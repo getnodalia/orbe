@@ -1,0 +1,1127 @@
+// SPDX-License-Identifier: MIT
+//! The inspector: what the editor knows about the selected node, as sections of typed fields.
+//!
+//! A node kind has a list of properties the engine reads (`position`, `mesh`, `energy`…), each
+//! with its type and the value the engine assumes when the scene says nothing. The inspector
+//! shows all of them, so a node can be moved or recoloured without knowing a property's name;
+//! those the scene sets are marked and can be taken back to the default with one click.
+//! Anything else a scene stores on a node is listed apart as plain text.
+
+use crate::app::Action;
+use crate::glyph;
+use crate::i18n::tr;
+use egui::{
+    pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, StrokeKind, Ui,
+    UiBuilder,
+};
+use nodalia_theme::creator::{layout, Look};
+use nodalia_theme::for_egui::color;
+use orbe_core::{Handle, Variant};
+use orbe_math::{Color, Vec2, Vec3};
+use orbe_scene::{Node, SceneTree};
+
+/// How a property is edited.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Field {
+    Bool,
+    Int,
+    /// A number: dragged by `speed` per pixel, kept inside `min..=max`.
+    Float {
+        min: f64,
+        max: f64,
+        speed: f64,
+    },
+    /// A rotation stored in radians and shown in degrees.
+    Angle,
+    Vec2,
+    Vec3,
+    /// Three rotations stored in radians and shown in degrees.
+    Euler,
+    Color,
+    Text,
+    /// One of a few values: the stored text and the English name shown.
+    Choice(&'static [(&'static str, &'static str)]),
+}
+
+/// One property of a node kind.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Spec {
+    pub key: &'static str,
+    /// English; the interface translates it.
+    pub label: &'static str,
+    pub field: Field,
+    /// What the engine uses when the scene does not set the property.
+    pub default: Variant,
+}
+
+/// A titled group of properties.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Section {
+    pub title: &'static str,
+    pub specs: Vec<Spec>,
+}
+
+const FIRST: f64 = 0.0;
+
+fn spec(key: &'static str, label: &'static str, field: Field, default: Variant) -> Spec {
+    Spec {
+        key,
+        label,
+        field,
+        default,
+    }
+}
+
+fn between(min: f64, max: f64, speed: f64) -> Field {
+    Field::Float { min, max, speed }
+}
+
+const WHITE: Color = Color {
+    r: 1.0,
+    g: 1.0,
+    b: 1.0,
+    a: 1.0,
+};
+
+/// The sections a node of `kind` shows; `root` is whether it is the scene's root.
+pub fn sections(kind: &str, root: bool) -> Vec<Section> {
+    let flat = kind.ends_with("2D");
+    let space = kind.ends_with("3D");
+    let mut out = Vec::new();
+    if flat {
+        out.push(Section {
+            title: "Transform",
+            specs: vec![
+                spec(
+                    "position",
+                    "Position",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(0.0, 0.0)),
+                ),
+                spec("rotation", "Rotation", Field::Angle, Variant::Float(FIRST)),
+                spec(
+                    "scale",
+                    "Scale",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(1.0, 1.0)),
+                ),
+            ],
+        });
+        out.push(Section {
+            title: "Appearance",
+            specs: vec![
+                spec("visible", "Visible", Field::Bool, Variant::Bool(true)),
+                spec("z_index", "Layer", Field::Int, Variant::Int(0)),
+                spec("modulate", "Tint", Field::Color, Variant::Color(WHITE)),
+            ],
+        });
+    }
+    if space {
+        out.push(Section {
+            title: "Transform",
+            specs: vec![
+                spec(
+                    "position",
+                    "Position",
+                    Field::Vec3,
+                    Variant::Vec3(Vec3::new(0.0, 0.0, 0.0)),
+                ),
+                spec(
+                    "rotation",
+                    "Rotation",
+                    Field::Euler,
+                    Variant::Vec3(Vec3::new(0.0, 0.0, 0.0)),
+                ),
+                spec(
+                    "scale",
+                    "Scale",
+                    Field::Vec3,
+                    Variant::Vec3(Vec3::new(1.0, 1.0, 1.0)),
+                ),
+            ],
+        });
+        out.push(Section {
+            title: "Appearance",
+            specs: vec![spec("visible", "Visible", Field::Bool, Variant::Bool(true))],
+        });
+    }
+    match kind {
+        "Sprite2D" => out.push(Section {
+            title: "Sprite",
+            specs: vec![
+                spec(
+                    "texture",
+                    "Texture",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec("centered", "Centered", Field::Bool, Variant::Bool(true)),
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(32.0, 32.0)),
+                ),
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec(
+                    "texture_filter",
+                    "Filter",
+                    Field::Choice(&[("nearest", "Pixels"), ("linear", "Smooth")]),
+                    Variant::Str("nearest".into()),
+                ),
+            ],
+        }),
+        "Polygon2D" => out.push(Section {
+            title: "Polygon",
+            specs: vec![spec("color", "Colour", Field::Color, Variant::Color(WHITE))],
+        }),
+        "Camera2D" => out.push(Section {
+            title: "Camera",
+            specs: vec![
+                spec(
+                    "zoom",
+                    "Zoom",
+                    between(0.01, 100.0, 0.01),
+                    Variant::Float(1.0),
+                ),
+                spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
+            ],
+        }),
+        "RigidBody2D" | "StaticBody2D" => {
+            let mut specs = vec![
+                spec(
+                    "shape",
+                    "Shape",
+                    Field::Choice(&[("box", "Box"), ("circle", "Circle")]),
+                    Variant::Str("box".into()),
+                ),
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(32.0, 32.0)),
+                ),
+                spec(
+                    "radius",
+                    "Radius",
+                    between(0.0, 1.0e6, 0.5),
+                    Variant::Float(16.0),
+                ),
+                spec(
+                    "friction",
+                    "Friction",
+                    between(0.0, 10.0, 0.01),
+                    Variant::Float(0.4),
+                ),
+                spec(
+                    "restitution",
+                    "Bounce",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.0),
+                ),
+            ];
+            if kind == "RigidBody2D" {
+                specs.push(spec(
+                    "density",
+                    "Density",
+                    between(0.0, 1.0e6, 0.05),
+                    Variant::Float(1.0),
+                ));
+                specs.push(spec(
+                    "velocity",
+                    "Velocity",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(0.0, 0.0)),
+                ));
+            }
+            out.push(Section {
+                title: "Physics",
+                specs,
+            });
+        }
+        "MeshInstance3D" => {
+            out.push(Section {
+                title: "Mesh",
+                specs: vec![
+                    spec(
+                        "mesh",
+                        "Shape",
+                        Field::Choice(&[
+                            ("cube", "Cube"),
+                            ("sphere", "Sphere"),
+                            ("plane", "Plane"),
+                        ]),
+                        Variant::Str(String::new()),
+                    ),
+                    spec(
+                        "size",
+                        "Size",
+                        Field::Vec3,
+                        Variant::Vec3(Vec3::new(1.0, 1.0, 1.0)),
+                    ),
+                    spec(
+                        "radius",
+                        "Radius",
+                        between(0.001, 1.0e6, 0.01),
+                        Variant::Float(0.5),
+                    ),
+                ],
+            });
+            out.push(Section {
+                title: "Material",
+                specs: vec![
+                    spec(
+                        "albedo",
+                        "Base colour",
+                        Field::Color,
+                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
+                    ),
+                    spec(
+                        "metallic",
+                        "Metallic",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.0),
+                    ),
+                    spec(
+                        "roughness",
+                        "Roughness",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.5),
+                    ),
+                ],
+            });
+        }
+        "Camera3D" => out.push(Section {
+            title: "Camera",
+            specs: vec![
+                spec(
+                    "fov",
+                    "Field of view",
+                    between(2.0, 178.0, 0.25),
+                    Variant::Float(70.0),
+                ),
+                spec(
+                    "near",
+                    "Near",
+                    between(0.001, 1.0e6, 0.01),
+                    Variant::Float(0.05),
+                ),
+                spec(
+                    "far",
+                    "Far",
+                    between(0.01, 1.0e7, 1.0),
+                    Variant::Float(4000.0),
+                ),
+                spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
+            ],
+        }),
+        "DirectionalLight3D" => out.push(Section {
+            title: "Lighting",
+            specs: vec![
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec(
+                    "energy",
+                    "Energy",
+                    between(0.0, 1.0e3, 0.02),
+                    Variant::Float(1.0),
+                ),
+            ],
+        }),
+        "AudioStreamPlayer" => out.push(Section {
+            title: "Sound",
+            specs: vec![
+                spec("stream", "Stream", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "volume",
+                    "Volume",
+                    between(0.0, 8.0, 0.01),
+                    Variant::Float(1.0),
+                ),
+                spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
+                spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
+            ],
+        }),
+        _ => {}
+    }
+    if root && space {
+        out.push(Section {
+            title: "Scene settings",
+            specs: vec![spec(
+                "ambient",
+                "Ambient light",
+                Field::Color,
+                Variant::Color(Color::new(0.1, 0.1, 0.1, 1.0)),
+            )],
+        });
+    }
+    if root && flat {
+        out.push(Section {
+            title: "Scene settings",
+            specs: vec![spec(
+                "gravity",
+                "Gravity",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(0.0, 980.0)),
+            )],
+        });
+    }
+    out
+}
+
+/// The keys the sections of `kind` cover.
+pub fn known(kind: &str, root: bool) -> Vec<&'static str> {
+    sections(kind, root)
+        .iter()
+        .flat_map(|s| s.specs.iter().map(|p| p.key))
+        .collect()
+}
+
+fn number(v: &Variant) -> Option<f64> {
+    match v {
+        Variant::Float(f) if f.is_finite() => Some(*f),
+        Variant::Int(i) => Some(*i as f64),
+        _ => None,
+    }
+}
+
+fn pair(v: &Variant) -> Option<[f64; 2]> {
+    match v {
+        Variant::Vec2(v) => Some([f64::from(v.x), f64::from(v.y)]),
+        other => number(other).map(|n| [n, n]),
+    }
+}
+
+fn triple(v: &Variant) -> Option<[f64; 3]> {
+    match v {
+        Variant::Vec3(v) => Some([f64::from(v.x), f64::from(v.y), f64::from(v.z)]),
+        other => number(other).map(|n| [n, n, n]),
+    }
+}
+
+/// How `value` is shown for `field`, with the stored value when it is not of the field's type.
+fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
+    let fits = match field {
+        Field::Bool => matches!(value, Variant::Bool(_)),
+        Field::Int => matches!(value, Variant::Int(_)),
+        Field::Float { .. } | Field::Angle => number(value).is_some(),
+        Field::Vec2 => pair(value).is_some(),
+        Field::Vec3 | Field::Euler => triple(value).is_some(),
+        Field::Color => matches!(value, Variant::Color(_)),
+        Field::Text | Field::Choice(_) => matches!(value, Variant::Str(_)),
+    };
+    if fits {
+        value.clone()
+    } else {
+        default.clone()
+    }
+}
+
+/// What a drag changed: the new stored value, or nothing.
+type Edit = Option<Variant>;
+
+const LABEL_WIDTH: f32 = 80.0;
+const ROW_HEIGHT: f32 = 28.0;
+const FIELD_HEIGHT: f32 = 26.0;
+const RESET_WIDTH: f32 = 22.0;
+
+/// Draws the typed sections of the node `h` and pushes what the person changes.
+pub fn show(
+    ui: &mut Ui,
+    look: &Look,
+    tree: &SceneTree,
+    h: Handle<Node>,
+    kind: &str,
+    actions: &mut Vec<Action>,
+) {
+    let salt = ui.make_persistent_id(format!("{h:?}"));
+    for section in sections(kind, h == tree.root()) {
+        if section_header(ui, look, section.title) {
+            for spec in section
+                .specs
+                .iter()
+                .filter(|s| relevant(kind, s.key, tree, h))
+            {
+                property(ui, look, tree, h, spec, salt, actions);
+            }
+            ui.add_space(4.0);
+        }
+    }
+}
+
+/// Whether the property matters for the node as it is now: a sphere has a radius and no size, a
+/// box body has a size and no radius.
+fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
+    let text = |k: &str| match tree.property(h, k) {
+        Some(Variant::Str(s)) => s.clone(),
+        _ => String::new(),
+    };
+    match (kind, key) {
+        ("MeshInstance3D", "size") => text("mesh") != "sphere",
+        ("MeshInstance3D", "radius") => text("mesh") == "sphere",
+        ("RigidBody2D" | "StaticBody2D", "size") => text("shape") != "circle",
+        ("RigidBody2D" | "StaticBody2D", "radius") => text("shape") == "circle",
+        _ => true,
+    }
+}
+
+/// A section's title with its fold arrow; true while it is open.
+fn section_header(ui: &mut Ui, look: &Look, title: &str) -> bool {
+    let p = &look.palette;
+    let id = ui.make_persistent_id(("section", title));
+    let open: bool = ui.data(|d| d.get_temp(id)).unwrap_or(true);
+    ui.add_space(4.0);
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr(title)));
+    if response.hovered() {
+        ui.painter().rect_filled(
+            rect,
+            CornerRadius::same(layout::CONTROL_RADIUS),
+            color(p.control_bg_hover).gamma_multiply(0.5),
+        );
+    }
+    let arrow = Rect::from_min_size(
+        pos2(rect.left() + 4.0, rect.center().y - 8.0),
+        vec2(16.0, 16.0),
+    );
+    glyph::paint(
+        ui,
+        arrow,
+        if open {
+            "chevron-down"
+        } else {
+            "chevron-right"
+        },
+        color(p.text_tertiary),
+    );
+    let galley = ui.painter().layout_no_wrap(
+        tr(title),
+        FontId::new(13.0, look.strong.clone()),
+        color(p.text_primary),
+    );
+    ui.painter().galley(
+        pos2(arrow.right() + 6.0, rect.center().y - galley.size().y / 2.0),
+        galley,
+        color(p.text_primary),
+    );
+    let next = if response.clicked() { !open } else { open };
+    if next != open {
+        ui.data_mut(|d| d.insert_temp(id, next));
+    }
+    next
+}
+
+/// One labelled row: the field, and a reset arrow when the scene sets the property.
+fn property(
+    ui: &mut Ui,
+    look: &Look,
+    tree: &SceneTree,
+    h: Handle<Node>,
+    spec: &Spec,
+    salt: Id,
+    actions: &mut Vec<Action>,
+) {
+    let p = &look.palette;
+    let current = tree.property(h, spec.key);
+    let set = current.is_some();
+    let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
+    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::hover());
+    let label_ink = if set {
+        color(p.text_primary)
+    } else {
+        color(p.text_secondary)
+    };
+    let galley = ui.painter().layout_no_wrap(
+        tr(spec.label),
+        FontId::new(12.5, look.medium.clone()),
+        label_ink,
+    );
+    ui.painter().galley(
+        pos2(row.left() + 4.0, row.center().y - galley.size().y / 2.0),
+        galley,
+        label_ink,
+    );
+    let field = Rect::from_min_max(
+        pos2(
+            row.left() + LABEL_WIDTH,
+            row.center().y - FIELD_HEIGHT / 2.0,
+        ),
+        pos2(
+            row.right() - RESET_WIDTH - 4.0,
+            row.center().y + FIELD_HEIGHT / 2.0,
+        ),
+    );
+    let id = salt.with(spec.key);
+    let (edit, ended) = editor(ui, look, spec, &value, set, field, id);
+    if set {
+        let reset = Rect::from_center_size(
+            pos2(row.right() - RESET_WIDTH / 2.0, row.center().y),
+            vec2(RESET_WIDTH, ROW_HEIGHT),
+        );
+        let response = ui.interact(reset, id.with("reset"), Sense::click());
+        let ink = if response.hovered() {
+            color(p.text_primary)
+        } else {
+            color(p.text_tertiary)
+        };
+        glyph::paint(
+            ui,
+            Rect::from_center_size(reset.center(), vec2(14.0, 14.0)),
+            "undo",
+            ink,
+        );
+        if response.on_hover_text(tr("Reset")).clicked() {
+            actions.push(Action::RemoveProperty(spec.key.to_string()));
+        }
+    }
+    if let Some(v) = edit {
+        actions.push(Action::SetValue(spec.key.to_string(), v));
+    }
+    if ended {
+        actions.push(Action::EndDrag);
+    }
+}
+
+/// The widget of a field, drawn in `rect`. Returns the edit and whether a drag or a typed entry
+/// just ended.
+fn editor(
+    ui: &mut Ui,
+    look: &Look,
+    spec: &Spec,
+    value: &Variant,
+    set: bool,
+    rect: Rect,
+    id: Id,
+) -> (Edit, bool) {
+    match spec.field {
+        Field::Bool => {
+            let mut on = matches!(value, Variant::Bool(true));
+            let changed = toggle(ui, look, &mut on, rect, id);
+            (changed.then_some(Variant::Bool(on)), changed)
+        }
+        Field::Int => {
+            let mut n = number(value).unwrap_or(0.0);
+            let range = (i64::MIN as f64, i64::MAX as f64);
+            let (changed, ended) = drag(ui, look, &mut n, 0.1, range, rect, None, set, "", true);
+            (changed.then_some(Variant::Int(n.round() as i64)), ended)
+        }
+        Field::Float { min, max, speed } => {
+            let mut n = number(value).unwrap_or(0.0);
+            let (changed, ended) = drag(
+                ui,
+                look,
+                &mut n,
+                speed,
+                (min, max),
+                rect,
+                None,
+                set,
+                "",
+                false,
+            );
+            (changed.then_some(Variant::Float(n)), ended)
+        }
+        Field::Angle => {
+            let mut deg = number(value).unwrap_or(0.0).to_degrees();
+            let range = (-1.0e5, 1.0e5);
+            let (changed, ended) =
+                drag(ui, look, &mut deg, 0.5, range, rect, None, set, "°", false);
+            (changed.then_some(Variant::Float(deg.to_radians())), ended)
+        }
+        Field::Vec2 => {
+            let mut v = pair(value).unwrap_or([0.0; 2]);
+            let (changed, ended) = axes(ui, look, &mut v, rect, set, false);
+            (
+                changed.then(|| Variant::Vec2(Vec2::new(v[0] as f32, v[1] as f32))),
+                ended,
+            )
+        }
+        Field::Vec3 | Field::Euler => {
+            let euler = spec.field == Field::Euler;
+            let mut v = triple(value).unwrap_or([0.0; 3]);
+            if euler {
+                v = v.map(f64::to_degrees);
+            }
+            let (changed, ended) = axes(ui, look, &mut v, rect, set, euler);
+            if euler {
+                v = v.map(f64::to_radians);
+            }
+            (
+                changed.then(|| Variant::Vec3(Vec3::new(v[0] as f32, v[1] as f32, v[2] as f32))),
+                ended,
+            )
+        }
+        Field::Color => {
+            let c = match value {
+                Variant::Color(c) => *c,
+                _ => WHITE,
+            };
+            let mut rgba = [c.r, c.g, c.b, c.a];
+            let changed = swatch(ui, look, &mut rgba, rect, id);
+            (
+                changed.then(|| Variant::Color(Color::new(rgba[0], rgba[1], rgba[2], rgba[3]))),
+                changed,
+            )
+        }
+        Field::Text => text(ui, look, value, set, rect, id),
+        Field::Choice(options) => {
+            let current = match value {
+                Variant::Str(s) => s.as_str(),
+                _ => "",
+            };
+            let picked = segments(ui, look, options, current, rect, id);
+            let changed = picked.is_some();
+            (picked.map(|s| Variant::Str(s.to_string())), changed)
+        }
+    }
+}
+
+/// A rounded field box at `rect`; `inside` draws in the space right of the optional `tag`.
+fn field_box(
+    ui: &mut Ui,
+    look: &Look,
+    rect: Rect,
+    tag: Option<(&str, Color32)>,
+    inside: impl FnOnce(&mut Ui),
+) {
+    let p = &look.palette;
+    let hovered = ui.rect_contains_pointer(rect);
+    let rounding = CornerRadius::same(layout::FIELD_RADIUS);
+    ui.painter()
+        .rect_filled(rect, rounding, color(p.control_field_bg));
+    ui.painter().rect_stroke(
+        rect,
+        rounding,
+        egui::Stroke::new(
+            1.0,
+            if hovered {
+                color(p.border_default)
+            } else {
+                color(p.border_subtle)
+            },
+        ),
+        StrokeKind::Inside,
+    );
+    let mut inner = rect.shrink2(vec2(4.0, 0.0));
+    if let Some((letter, ink)) = tag {
+        let galley = ui.painter().layout_no_wrap(
+            letter.to_owned(),
+            FontId::new(11.0, look.strong.clone()),
+            ink,
+        );
+        ui.painter().galley(
+            pos2(rect.left() + 8.0, rect.center().y - galley.size().y / 2.0),
+            galley,
+            ink,
+        );
+        inner.min.x = rect.left() + 18.0;
+    }
+    let inner = Rect::from_center_size(inner.center(), vec2(inner.width(), 20.0));
+    let mut child = ui.new_child(
+        UiBuilder::new()
+            .max_rect(inner)
+            .layout(Layout::centered_and_justified(egui::Direction::TopDown)),
+    );
+    child.spacing_mut().interact_size.y = inner.height();
+    child.spacing_mut().button_padding = vec2(2.0, 0.0);
+    inside(&mut child);
+}
+
+/// A number dragged or typed into a field box. Returns whether it changed and whether the
+/// drag or the entry ended.
+#[allow(clippy::too_many_arguments)]
+fn drag(
+    ui: &mut Ui,
+    look: &Look,
+    value: &mut f64,
+    speed: f64,
+    range: (f64, f64),
+    rect: Rect,
+    tag: Option<(&str, Color32)>,
+    set: bool,
+    suffix: &str,
+    whole: bool,
+) -> (bool, bool) {
+    let p = &look.palette;
+    let ink = if set {
+        color(p.text_primary)
+    } else {
+        color(p.text_tertiary)
+    };
+    let mut changed = false;
+    let mut ended = false;
+    field_box(ui, look, rect, tag, |ui| {
+        let v = ui.visuals_mut();
+        v.override_text_color = Some(ink);
+        for w in [
+            &mut v.widgets.inactive,
+            &mut v.widgets.hovered,
+            &mut v.widgets.active,
+        ] {
+            w.weak_bg_fill = Color32::TRANSPARENT;
+            w.bg_fill = Color32::TRANSPARENT;
+            w.bg_stroke = egui::Stroke::NONE;
+        }
+        v.widgets.hovered.fg_stroke.color = color(p.text_primary);
+        let mut widget = DragValue::new(value)
+            .speed(speed)
+            .range(range.0..=range.1)
+            .max_decimals(match (whole, suffix.is_empty()) {
+                (true, _) => 0,
+                (false, true) => 2,
+                (false, false) => 1,
+            });
+        if !suffix.is_empty() {
+            widget = widget.suffix(suffix);
+        }
+        let r = ui.add(widget);
+        changed = r.changed();
+        ended = r.drag_stopped() || r.lost_focus();
+    });
+    (changed, ended)
+}
+
+/// Two or three numbers side by side across `rect`, each tagged with its axis in the colour the
+/// handles use.
+fn axes<const N: usize>(
+    ui: &mut Ui,
+    look: &Look,
+    values: &mut [f64; N],
+    rect: Rect,
+    set: bool,
+    degrees: bool,
+) -> (bool, bool) {
+    let p = &look.palette;
+    let tints = [p.status_danger_fg, p.status_success_fg, p.status_info_fg];
+    let names = ["X", "Y", "Z"];
+    let gap = 6.0;
+    let each = ((rect.width() - gap * (N.saturating_sub(1)) as f32) / N.max(1) as f32).max(24.0);
+    let mut changed = false;
+    let mut ended = false;
+    for (i, v) in values.iter_mut().enumerate() {
+        let cell = Rect::from_min_size(
+            pos2(rect.left() + (each + gap) * i as f32, rect.top()),
+            vec2(each, rect.height()),
+        );
+        let tint = tints.get(i).copied().map(color);
+        let name = names.get(i).copied().unwrap_or("");
+        let (c, e) = drag(
+            ui,
+            look,
+            v,
+            if degrees { 0.5 } else { 0.05 },
+            (-1.0e7, 1.0e7),
+            cell,
+            tint.map(|t| (name, t)),
+            set,
+            if degrees { "°" } else { "" },
+            false,
+        );
+        changed |= c;
+        ended |= e;
+    }
+    (changed, ended)
+}
+
+/// A switch: a pill with a knob, filled with the accent while on.
+fn toggle(ui: &mut Ui, look: &Look, on: &mut bool, rect: Rect, id: Id) -> bool {
+    let p = &look.palette;
+    let size = vec2(36.0, 20.0);
+    let pill = Rect::from_min_size(pos2(rect.left(), rect.center().y - size.y / 2.0), size);
+    let response = ui.interact(pill, id, Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, true, *on, ""));
+    let mut changed = false;
+    if response.clicked() {
+        *on = !*on;
+        changed = true;
+    }
+    let t = ui.ctx().animate_bool_with_time(id, *on, 0.12);
+    let track = if *on {
+        color(p.accent_default)
+    } else {
+        color(p.control_track)
+    };
+    ui.painter()
+        .rect_filled(pill, CornerRadius::same(10), track);
+    let knob = pill.left() + 10.0 + t * (size.x - 20.0);
+    ui.painter().circle_filled(
+        pos2(knob, pill.center().y),
+        7.0,
+        if *on {
+            color(p.text_on_accent)
+        } else {
+            color(p.surface_panel)
+        },
+    );
+    changed
+}
+
+/// A colour swatch that opens the picker.
+fn swatch(ui: &mut Ui, look: &Look, rgba: &mut [f32; 4], rect: Rect, id: Id) -> bool {
+    let p = &look.palette;
+    let response = ui.interact(rect, id, Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "colour"));
+    let rounding = CornerRadius::same(layout::FIELD_RADIUS);
+    let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let fill = Color32::from_rgb(byte(rgba[0]), byte(rgba[1]), byte(rgba[2]));
+    ui.painter().rect_filled(rect, rounding, fill);
+    ui.painter().rect_stroke(
+        rect,
+        rounding,
+        egui::Stroke::new(
+            1.0,
+            if response.hovered() {
+                color(p.border_strong)
+            } else {
+                color(p.border_default)
+            },
+        ),
+        StrokeKind::Inside,
+    );
+    let hex = format!(
+        "#{:02X}{:02X}{:02X}",
+        byte(rgba[0]),
+        byte(rgba[1]),
+        byte(rgba[2])
+    );
+    let luma = 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2];
+    let ink = if luma > 0.55 {
+        Color32::from_rgb(20, 22, 26)
+    } else {
+        Color32::from_rgb(244, 245, 247)
+    };
+    let galley = ui
+        .painter()
+        .layout_no_wrap(hex, FontId::new(11.5, look.medium.clone()), ink);
+    ui.painter().galley(
+        pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0),
+        galley,
+        ink,
+    );
+    let mut changed = false;
+    egui::Popup::menu(&response).show(|ui| {
+        let mut picked = fill;
+        if egui::color_picker::color_picker_color32(
+            ui,
+            &mut picked,
+            egui::color_picker::Alpha::Opaque,
+        ) {
+            let [r, g, b, _] = picked.to_array();
+            *rgba = [
+                f32::from(r) / 255.0,
+                f32::from(g) / 255.0,
+                f32::from(b) / 255.0,
+                rgba[3],
+            ];
+            changed = true;
+        }
+    });
+    changed
+}
+
+/// A text field that commits when it loses focus.
+fn text(ui: &mut Ui, look: &Look, value: &Variant, set: bool, rect: Rect, id: Id) -> (Edit, bool) {
+    let p = &look.palette;
+    let stored = match value {
+        Variant::Str(s) => s.clone(),
+        _ => String::new(),
+    };
+    let mut buffer: String = ui
+        .data(|d| d.get_temp(id))
+        .unwrap_or_else(|| stored.clone());
+    let mut edit = None;
+    let mut ended = false;
+    field_box(ui, look, rect, None, |ui| {
+        ui.visuals_mut().override_text_color = Some(if set {
+            color(p.text_primary)
+        } else {
+            color(p.text_tertiary)
+        });
+        let r = ui.add(
+            egui::TextEdit::singleline(&mut buffer)
+                .frame(egui::Frame::NONE)
+                .desired_width(f32::INFINITY),
+        );
+        if r.has_focus() {
+            ui.data_mut(|d| d.insert_temp(id, buffer.clone()));
+        }
+        if r.lost_focus() {
+            ui.data_mut(|d| d.remove_temp::<String>(id));
+            if buffer != stored {
+                edit = Some(Variant::Str(buffer.clone()));
+            }
+            ended = true;
+        }
+    });
+    (edit, ended)
+}
+
+/// A few choices side by side, the current one filled. Returns the one just picked.
+fn segments(
+    ui: &mut Ui,
+    look: &Look,
+    options: &[(&'static str, &'static str)],
+    current: &str,
+    rect: Rect,
+    id: Id,
+) -> Option<&'static str> {
+    let p = &look.palette;
+    let rounding = CornerRadius::same(layout::FIELD_RADIUS);
+    ui.painter()
+        .rect_filled(rect, rounding, color(p.control_field_bg));
+    ui.painter().rect_stroke(
+        rect,
+        rounding,
+        egui::Stroke::new(1.0, color(p.border_subtle)),
+        StrokeKind::Inside,
+    );
+    let count = options.len().max(1) as f32;
+    let each = (rect.width() - 4.0) / count;
+    let inner_round = CornerRadius::same(layout::FIELD_RADIUS.saturating_sub(2));
+    let mut picked = None;
+    for (i, (value, name)) in options.iter().enumerate() {
+        let cell = Rect::from_min_size(
+            pos2(rect.left() + 2.0 + each * i as f32, rect.top() + 2.0),
+            vec2(each, rect.height() - 4.0),
+        );
+        let response = ui.interact(cell, id.with(*value), Sense::click());
+        let on = *value == current;
+        if on {
+            ui.painter()
+                .rect_filled(cell, inner_round, color(p.control_bg_hover));
+        } else if response.hovered() {
+            ui.painter().rect_filled(
+                cell,
+                inner_round,
+                color(p.control_bg_hover).gamma_multiply(0.5),
+            );
+        }
+        let ink = if on {
+            color(p.text_primary)
+        } else {
+            color(p.text_secondary)
+        };
+        let family = if on {
+            look.strong.clone()
+        } else {
+            look.medium.clone()
+        };
+        let galley = ui
+            .painter()
+            .layout_no_wrap(tr(name), FontId::new(12.0, family), ink);
+        ui.painter()
+            .galley(cell.center() - galley.size() / 2.0, galley, ink);
+        if response.clicked() && !on {
+            picked = Some(*value);
+        }
+    }
+    picked
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::i18n;
+    use orbe_editor::NODE_KINDS;
+
+    fn all_kinds() -> Vec<(&'static str, bool)> {
+        NODE_KINDS
+            .iter()
+            .flat_map(|k| [(*k, false), (*k, true)])
+            .collect()
+    }
+
+    #[test]
+    fn every_default_is_of_the_type_its_field_edits() {
+        for (kind, root) in all_kinds() {
+            for section in sections(kind, root) {
+                for s in &section.specs {
+                    let fits = match s.field {
+                        Field::Bool => matches!(s.default, Variant::Bool(_)),
+                        Field::Int => matches!(s.default, Variant::Int(_)),
+                        Field::Float { .. } | Field::Angle => {
+                            matches!(s.default, Variant::Float(_))
+                        }
+                        Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
+                        Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
+                        Field::Color => matches!(s.default, Variant::Color(_)),
+                        Field::Text | Field::Choice(_) => matches!(s.default, Variant::Str(_)),
+                    };
+                    assert!(fits, "{kind}.{} has a default of another type", s.key);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn no_key_is_listed_twice_for_one_kind() {
+        for (kind, root) in all_kinds() {
+            let mut keys = known(kind, root);
+            let n = keys.len();
+            keys.sort_unstable();
+            keys.dedup();
+            assert_eq!(keys.len(), n, "{kind} lists a property twice");
+        }
+    }
+
+    #[test]
+    fn every_text_the_inspector_shows_has_its_spanish() {
+        for (kind, root) in all_kinds() {
+            for section in sections(kind, root) {
+                assert!(i18n::is_translated(section.title), "{}", section.title);
+                for s in &section.specs {
+                    assert!(i18n::is_translated(s.label), "{}", s.label);
+                    if let Field::Choice(options) = s.field {
+                        for (_, name) in options {
+                            assert!(i18n::is_translated(name), "{name}");
+                        }
+                    }
+                }
+            }
+        }
+        for text in ["Reset", "More properties", "Add property"] {
+            assert!(i18n::is_translated(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn the_space_family_has_a_transform_in_degrees_and_the_flat_one_in_radians() {
+        let space = sections("MeshInstance3D", false);
+        let rotation = space
+            .iter()
+            .flat_map(|s| &s.specs)
+            .find(|s| s.key == "rotation");
+        assert_eq!(rotation.map(|s| s.field), Some(Field::Euler));
+        let flat = sections("Sprite2D", false);
+        let rotation = flat
+            .iter()
+            .flat_map(|s| &s.specs)
+            .find(|s| s.key == "rotation");
+        assert_eq!(rotation.map(|s| s.field), Some(Field::Angle));
+        assert!(sections("Node", false).is_empty());
+    }
+
+    #[test]
+    fn scene_settings_belong_to_the_root_only() {
+        assert!(known("Node3D", true).contains(&"ambient"));
+        assert!(!known("Node3D", false).contains(&"ambient"));
+        assert!(known("Node2D", true).contains(&"gravity"));
+        assert!(!known("MeshInstance3D", false).contains(&"ambient"));
+    }
+
+    #[test]
+    fn a_stored_value_of_another_type_is_shown_as_the_default() {
+        let default = Variant::Float(1.0);
+        let field = between(0.0, 1.0, 0.1);
+        assert_eq!(shown(field, &Variant::Str("x".into()), &default), default);
+        assert_eq!(
+            shown(field, &Variant::Float(0.25), &default),
+            Variant::Float(0.25)
+        );
+        assert_eq!(
+            shown(Field::Vec2, &Variant::Float(3.0), &Variant::Nil),
+            Variant::Float(3.0)
+        );
+        assert_eq!(pair(&Variant::Float(3.0)), Some([3.0, 3.0]));
+    }
+}

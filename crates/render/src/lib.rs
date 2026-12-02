@@ -32,8 +32,8 @@ pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };
 pub use pick::{
-    image_delta_to_world, image_to_world, outline, parent_world, pick, scene_camera,
-    world_to_image, world_transform,
+    guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick, scene_camera,
+    world_to_image, world_transform, Guide,
 };
 pub use raster::{check_size, render, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
 pub use texture::{Filter, Texture, Textures, MAX_TEXTURES};

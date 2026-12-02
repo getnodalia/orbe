@@ -3,7 +3,7 @@
 
 use crate::draw::{build_with_nodes, local_transform, Camera, Shape};
 use crate::texture::Textures;
-use orbe_core::Handle;
+use orbe_core::{Handle, Variant};
 use orbe_math::{Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 
@@ -58,15 +58,147 @@ pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
     parent_world(tree, node).then(local_transform(tree, node))
 }
 
-/// The corners of what `node` draws, in world coordinates, or `None` when it draws nothing.
+/// What the editor draws for a node that draws nothing itself, so that a body or a camera can be
+/// seen, clicked and moved even though the game never shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Guide {
+    /// A box body: its four corners in the world, clockwise from the top-left.
+    Box([Vec2; 4]),
+    /// A circle body: its centre in the world and its radius in world units.
+    Circle {
+        /// Where its centre is.
+        center: Vec2,
+        /// How far it reaches, in world units.
+        radius: f32,
+    },
+    /// A camera: the point it looks at.
+    Camera(Vec2),
+}
+
+/// Half the side of the square a camera is clicked and outlined by, in world units.
+const CAMERA_REACH: f32 = 16.0;
+
+/// Largest size or radius a guide is drawn at.
+const MAX_GUIDE: f32 = 1.0e6;
+
+fn number(tree: &SceneTree, node: Handle<Node>, key: &str) -> Option<f32> {
+    match tree.property(node, key)? {
+        Variant::Float(f) if f.is_finite() => Some(*f as f32),
+        Variant::Int(i) => Some(*i as f32),
+        _ => None,
+    }
+}
+
+fn vector(tree: &SceneTree, node: Handle<Node>, key: &str) -> Option<Vec2> {
+    match tree.property(node, key)? {
+        Variant::Vec2(v) if v.is_finite() => Some(*v),
+        other => number(tree, node, key)
+            .filter(|_| matches!(other, Variant::Float(_) | Variant::Int(_)))
+            .map(|n| Vec2::new(n, n)),
+    }
+}
+
+/// The guide of `node`: bodies as the physics sees them, cameras as a point. `None` for every
+/// other kind and for a node whose numbers are not finite.
+pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
+    let kind = tree.node(node)?.kind();
+    let world = world_transform(tree, node);
+    let centre = world.apply(Vec2::ZERO);
+    if !centre.is_finite() {
+        return None;
+    }
+    match kind {
+        "Camera2D" => Some(Guide::Camera(centre)),
+        "RigidBody2D" | "StaticBody2D" => {
+            let circle =
+                matches!(tree.property(node, "shape"), Some(Variant::Str(s)) if s == "circle");
+            if circle {
+                let radius = number(tree, node, "radius")
+                    .unwrap_or(16.0)
+                    .clamp(0.0, MAX_GUIDE);
+                let reach = world.apply_vector(Vec2::new(radius, 0.0));
+                let radius = (reach.x * reach.x + reach.y * reach.y).sqrt();
+                radius.is_finite().then_some(Guide::Circle {
+                    center: centre,
+                    radius,
+                })
+            } else {
+                let size = vector(tree, node, "size").unwrap_or(Vec2::new(32.0, 32.0));
+                let half = Vec2::new(
+                    (size.x / 2.0).abs().min(MAX_GUIDE),
+                    (size.y / 2.0).abs().min(MAX_GUIDE),
+                );
+                let corners = [
+                    world.apply(Vec2::new(-half.x, -half.y)),
+                    world.apply(Vec2::new(half.x, -half.y)),
+                    world.apply(Vec2::new(half.x, half.y)),
+                    world.apply(Vec2::new(-half.x, half.y)),
+                ];
+                corners
+                    .iter()
+                    .all(|c| c.is_finite())
+                    .then_some(Guide::Box(corners))
+            }
+        }
+        _ => None,
+    }
+}
+
+/// The guides of every node, in painting order.
+pub fn guides(tree: &SceneTree) -> Vec<(Handle<Node>, Guide)> {
+    tree.subtree(tree.root())
+        .into_iter()
+        .filter(|h| !matches!(tree.property(*h, "visible"), Some(Variant::Bool(false))))
+        .filter_map(|h| guide(tree, h).map(|g| (h, g)))
+        .collect()
+}
+
+impl Guide {
+    /// The four corners the editor selects it by.
+    pub fn corners(&self) -> Vec<Vec2> {
+        match self {
+            Guide::Box(corners) => corners.to_vec(),
+            Guide::Circle { center, radius } => square(*center, *radius),
+            Guide::Camera(at) => square(*at, CAMERA_REACH),
+        }
+    }
+
+    fn contains(&self, p: Vec2) -> bool {
+        match self {
+            Guide::Box(corners) => inside_polygon(p, corners),
+            Guide::Circle { center, radius } => {
+                let (dx, dy) = (p.x - center.x, p.y - center.y);
+                dx * dx + dy * dy <= radius * radius
+            }
+            Guide::Camera(at) => {
+                (p.x - at.x).abs() <= CAMERA_REACH && (p.y - at.y).abs() <= CAMERA_REACH
+            }
+        }
+    }
+}
+
+fn square(center: Vec2, reach: f32) -> Vec<Vec2> {
+    vec![
+        Vec2::new(center.x - reach, center.y - reach),
+        Vec2::new(center.x + reach, center.y - reach),
+        Vec2::new(center.x + reach, center.y + reach),
+        Vec2::new(center.x - reach, center.y + reach),
+    ]
+}
+
+/// The corners of what `node` draws, in world coordinates; a body or a camera, which draw
+/// nothing, give the corners of their [`Guide`]; `None` for anything else.
 pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Option<Vec<Vec2>> {
     let (list, nodes) = build_with_nodes(tree, textures);
-    let item = list
+    let Some(item) = list
         .items
         .iter()
         .zip(nodes)
         .find(|(_, n)| *n == node)
-        .map(|(item, _)| item)?;
+        .map(|(item, _)| item)
+    else {
+        return guide(tree, node).map(|g| g.corners());
+    };
     let local: Vec<Vec2> = match &item.shape {
         Shape::Rect(s) | Shape::Sprite { size: s, .. } => {
             vec![Vec2::ZERO, Vec2::new(s.x, 0.0), *s, Vec2::new(0.0, s.y)]
@@ -98,7 +230,8 @@ pub fn pick(tree: &SceneTree, textures: &Textures, world: Vec2) -> Option<Handle
         return None;
     }
     let (list, nodes) = build_with_nodes(tree, textures);
-    list.items
+    let drawn = list
+        .items
         .iter()
         .zip(nodes)
         .rev()
@@ -113,7 +246,14 @@ pub fn pick(tree: &SceneTree, textures: &Textures, world: Vec2) -> Option<Handle
                     Shape::Polygon(points) => inside_polygon(local, points),
                 }
         })
-        .map(|(_, node)| node)
+        .map(|(_, node)| node);
+    drawn.or_else(|| {
+        guides(tree)
+            .into_iter()
+            .rev()
+            .find(|(_, g)| g.contains(world))
+            .map(|(node, _)| node)
+    })
 }
 
 fn inside_rect(p: Vec2, size: Vec2) -> bool {
@@ -221,6 +361,72 @@ mod tests {
         assert_eq!(corners[0], Vec2::new(10.0, 0.0));
         assert_eq!(corners[2], Vec2::new(18.0, 8.0));
         assert!(outline(&t, &Textures::new(), a).is_none());
+    }
+
+    fn body(tree: &mut SceneTree, kind: &str, at: (f32, f32)) -> Handle<Node> {
+        let root = tree.root();
+        let name = format!("Body{}", tree.subtree(root).len());
+        let h = tree.add_child(root, &name, kind).unwrap();
+        tree.set_property(h, "position", Variant::Vec2(Vec2::new(at.0, at.1)))
+            .unwrap();
+        h
+    }
+
+    #[test]
+    fn bodies_and_cameras_are_seen_picked_and_outlined_though_they_draw_nothing() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let boxed = body(&mut t, "RigidBody2D", (100.0, 100.0));
+        t.set_property(boxed, "size", Variant::Vec2(Vec2::new(40.0, 20.0)))
+            .unwrap();
+        let ball = body(&mut t, "StaticBody2D", (300.0, 100.0));
+        t.set_property(ball, "shape", Variant::Str("circle".into()))
+            .unwrap();
+        t.set_property(ball, "radius", Variant::Float(10.0))
+            .unwrap();
+        let cam = body(&mut t, "Camera2D", (0.0, 0.0));
+        let tex = Textures::new();
+        assert_eq!(guides(&t).len(), 3);
+        // A box is centred on its position, as the physics has it.
+        assert_eq!(pick(&t, &tex, Vec2::new(119.0, 109.0)), Some(boxed));
+        assert_eq!(pick(&t, &tex, Vec2::new(121.0, 100.0)), None);
+        assert_eq!(pick(&t, &tex, Vec2::new(300.0, 109.0)), Some(ball));
+        assert_eq!(pick(&t, &tex, Vec2::new(312.0, 100.0)), None);
+        assert_eq!(pick(&t, &tex, Vec2::new(5.0, -5.0)), Some(cam));
+        let corners = outline(&t, &tex, boxed).unwrap();
+        assert_eq!(corners[0], Vec2::new(80.0, 90.0));
+        assert_eq!(corners[2], Vec2::new(120.0, 110.0));
+        let corners = outline(&t, &tex, ball).unwrap();
+        assert_eq!(
+            (corners[0], corners[2]),
+            (Vec2::new(290.0, 90.0), Vec2::new(310.0, 110.0))
+        );
+        // What is drawn is picked before the guides behind it.
+        let root = t.root();
+        let sprite = t.add_child(root, "Cover", "ColorRect").unwrap();
+        t.set_property(sprite, "size", Variant::Vec2(Vec2::new(500.0, 500.0)))
+            .unwrap();
+        assert_eq!(pick(&t, &tex, Vec2::new(100.0, 100.0)), Some(sprite));
+    }
+
+    #[test]
+    fn hostile_body_numbers_stay_finite_and_hidden_ones_are_left_out() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let b = body(&mut t, "RigidBody2D", (0.0, 0.0));
+        t.set_property(b, "size", Variant::Vec2(Vec2::new(f32::NAN, 1.0)))
+            .unwrap();
+        assert_eq!(guide(&t, b).map(|g| g.corners().len()), Some(4));
+        t.set_property(b, "position", Variant::Vec2(Vec2::new(f32::INFINITY, 0.0)))
+            .unwrap();
+        // A position that is not a number counts as the origin, as everywhere else.
+        let finite = guide(&t, b).map(|g| g.corners().iter().all(|c| c.is_finite()));
+        assert_eq!(finite, Some(true));
+        t.set_property(b, "position", Variant::Vec2(Vec2::ZERO))
+            .unwrap();
+        t.set_property(b, "size", Variant::Float(f64::MAX)).unwrap();
+        assert!(guide(&t, b).is_some());
+        t.set_property(b, "visible", Variant::Bool(false)).unwrap();
+        assert!(guides(&t).is_empty());
+        assert_eq!(pick(&t, &Textures::new(), Vec2::ZERO), None);
     }
 
     #[test]

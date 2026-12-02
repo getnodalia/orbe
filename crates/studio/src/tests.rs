@@ -846,3 +846,62 @@ fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
     assert_eq!(s.project.name, "Sun");
     std::fs::remove_dir_all(&folder).ok();
 }
+
+#[test]
+fn the_inspector_edits_typed_values_as_one_undo_step_and_resets_to_the_default() {
+    use orbe_core::Variant;
+    use orbe_math::Vec3;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("MeshInstance3D"));
+    let node = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    s.apply(Action::SetValue(
+        "position".into(),
+        Variant::Vec3(Vec3::new(1.0, 0.0, 0.0)),
+    ));
+    s.apply(Action::SetValue(
+        "position".into(),
+        Variant::Vec3(Vec3::new(2.0, 0.0, 0.0)),
+    ));
+    s.apply(Action::EndDrag);
+    s.apply(Action::SetValue(
+        "position".into(),
+        Variant::Vec3(Vec3::new(3.0, 0.0, 0.0)),
+    ));
+    assert_eq!(
+        s.editor.tree().property(node, "position"),
+        Some(&Variant::Vec3(Vec3::new(3.0, 0.0, 0.0)))
+    );
+    // The two sets before the drag ended are one step, the one after is another.
+    s.apply(Action::Undo);
+    assert_eq!(
+        s.editor.tree().property(node, "position"),
+        Some(&Variant::Vec3(Vec3::new(2.0, 0.0, 0.0)))
+    );
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().property(node, "position"), None);
+    s.apply(Action::Redo);
+    s.apply(Action::RemoveProperty("position".into()));
+    assert_eq!(s.editor.tree().property(node, "position"), None);
+    frame(&ctx, &mut s);
+    // Nothing selected: the value is refused and said so.
+    s.apply(Action::Deselect);
+    s.apply(Action::SetValue("position".into(), Variant::Nil));
+    assert!(s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
+fn the_inspector_draws_every_kind_of_node_even_with_properties_of_another_type() {
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    for kind in orbe_editor::NODE_KINDS {
+        s.apply(Action::Add(kind));
+        s.apply(Action::SetValue(
+            "position".into(),
+            Variant::Str("odd".into()),
+        ));
+        s.apply(Action::SetValue("scale".into(), Variant::Bool(true)));
+        s.apply(Action::SetValue("visible".into(), Variant::Float(2.0)));
+        frame(&ctx, &mut s);
+    }
+}
