@@ -24,6 +24,7 @@ mod menu;
 mod picker;
 mod play;
 mod settings;
+mod view3d;
 mod viewport;
 
 use std::process::ExitCode;

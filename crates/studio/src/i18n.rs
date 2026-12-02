@@ -10,6 +10,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Dark", "Oscuro"),
     ("Delete", "Eliminar"),
     ("Desktop", "Escritorio"),
+    (
+        "Drag to turn, Shift-drag to slide, scroll to zoom",
+        "Arrastra para girar, Mayús y arrastra para desplazar, rueda para acercar",
+    ),
     ("Duplicate", "Duplicar"),
     ("Edit", "Editar"),
     ("File", "Archivo"),

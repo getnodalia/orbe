@@ -8,7 +8,8 @@ use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
 use crate::settings::Settings;
-use crate::viewport::{Scene, Viewport};
+use crate::view3d::{self, Orbit};
+use crate::viewport::{Scene, View, Viewport};
 use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
     TextureHandle, TextureOptions, Ui, UiBuilder,
@@ -99,6 +100,10 @@ pub struct Studio {
     viewport: Viewport,
     /// The images the scene names.
     pub(crate) assets: Assets,
+    /// The editor's camera in a 3D scene.
+    pub(crate) orbit: Orbit,
+    /// Whether the camera has been pointed at the 3D scene being shown.
+    space_framed: bool,
     /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
     pub(crate) project: Project,
     name_buf: String,
@@ -154,6 +159,8 @@ impl Studio {
             viewport: Viewport::default(),
             assets: Assets::new(ctx),
             project: Project::default(),
+            orbit: Orbit::default(),
+            space_framed: false,
             name_buf: String::new(),
             name_for: None,
             editing: None,
@@ -798,6 +805,14 @@ impl Studio {
                     ui.set_min_size(ui.available_size());
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(tr("Game view")).strong());
+                        if self.play.is_none() && view3d::is_space(self.editor.tree()) {
+                            ui.label(
+                                RichText::new(tr(
+                                    "Drag to turn, Shift-drag to slide, scroll to zoom",
+                                ))
+                                .color(color(p.text_tertiary)),
+                            );
+                        }
                         if let Some(play) = &self.play {
                             ui.label(
                                 RichText::new(format!("{} · {:.1} s", tr("Playing"), play.time()))
@@ -845,11 +860,26 @@ impl Studio {
                     let camera = orbe_render::scene_camera(tree, textures);
                     let ctx = ui.ctx().clone();
                     let generation = self.assets.generation();
+                    let space = view3d::is_space(tree);
+                    if !space {
+                        self.space_framed = false;
+                    } else if !self.space_framed {
+                        self.space_framed = true;
+                        self.orbit.frame(&orbe_render3d::build_scene3d(tree));
+                    }
                     let scene = Scene {
                         tree,
                         revision,
                         textures,
                         generation,
+                        view: if space {
+                            View::Space {
+                                orbit: &self.orbit,
+                                free: !playing,
+                            }
+                        } else {
+                            View::Flat
+                        },
                     };
                     let Some(texture) = self.viewport.picture(&ctx, scene, w, h, clear) else {
                         return;
@@ -860,6 +890,35 @@ impl Studio {
                             .sense(egui::Sense::click_and_drag()),
                     );
                     self.view_rect = Some(response.rect);
+                    if space {
+                        // In space the camera is what the pointer moves; nothing is picked yet.
+                        if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
+                            let rel = pos - response.rect.min;
+                            play.mouse_at(Vec2::new(
+                                rel.x * scale_of(size, w),
+                                rel.y * scale_of(size, w),
+                            ));
+                        }
+                        if !playing {
+                            let (shift, wheel) =
+                                ui.input(|i| (i.modifiers.shift, i.smooth_scroll_delta.y));
+                            if response.dragged() {
+                                let d = response.drag_delta();
+                                let slide = shift
+                                    || response.dragged_by(egui::PointerButton::Middle)
+                                    || response.dragged_by(egui::PointerButton::Secondary);
+                                if slide {
+                                    self.orbit.pan(d.x, d.y);
+                                } else {
+                                    self.orbit.orbit(d.x, d.y);
+                                }
+                            }
+                            if response.hovered() && wheel != 0.0 {
+                                self.orbit.zoom(wheel / 40.0);
+                            }
+                        }
+                        return;
+                    }
                     // Pixels of the picture per point on screen.
                     let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
                     let to_world = |pos: egui::Pos2| {
@@ -991,6 +1050,15 @@ impl Studio {
     }
 }
 
+/// Pixels of the picture per point on screen, for a picture `w` pixels wide shown `size` large.
+fn scale_of(size: egui::Vec2, w: u32) -> f32 {
+    if size.x > 0.0 {
+        w as f32 / size.x
+    } else {
+        1.0
+    }
+}
+
 /// The hamburger button at the left of the top bar.
 fn menu_button(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
     let size = 28.0;
@@ -1026,7 +1094,7 @@ fn menu_button(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
 #[cfg(test)]
 impl Studio {
     /// What the game view was last drawn for.
-    pub(crate) fn viewport_key(&self) -> Option<(u64, u64, u32, u32, [u32; 4])> {
+    pub(crate) fn viewport_key(&self) -> Option<crate::viewport::Key> {
         self.viewport.key()
     }
 }
