@@ -5,15 +5,20 @@
 //! back an [`orbe_render::Image`]. The CPU rasteriser is the oracle: this backend is tested
 //! against it. Blending happens in linear light on a 16-bit float target and the result is encoded
 //! with the same function as the CPU path, so both agree except for the anti-aliasing of edges.
+//! Sprites are drawn too: each texture is uploaded as float RGBA and filtered in the shader.
 //!
 //! Creating a [`Gpu`] fails with [`GpuError::NoAdapter`] when the machine has no usable graphics
 //! device; callers fall back to the CPU rasteriser.
 
 use orbe_math::Color;
-use orbe_render::{build_mesh, check_size, DrawList, Image, RenderError, Vertex};
+use orbe_render::{
+    build_batches, check_size, Batch, DrawList, Filter, Image, RenderError, TexVertex, Texture,
+    Vertex,
+};
 use std::fmt;
+use std::sync::Arc;
 
-/// Most vertices one frame may use.
+/// Most vertices one frame may use, flat and textured together.
 pub const MAX_VERTICES: usize = 4_000_000;
 
 const COLOR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
@@ -44,6 +49,59 @@ fn vs_main(v: VertexIn) -> VertexOut {
 @fragment
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     return v.color;
+}
+"#;
+
+/// Draws sprites: the texel is fetched with `textureLoad` and filtered here, so the result follows
+/// the CPU rasteriser's sampling exactly and needs no float32 filtering support from the device.
+const TEXTURED_SHADER: &str = r#"
+struct Frame { size: vec2<f32> };
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(1) @binding(0) var tex: texture_2d<f32>;
+@group(1) @binding(1) var<uniform> params: vec4<u32>;
+
+struct VertexIn {
+    @location(0) position: vec2<f32>,
+    @location(1) uv: vec2<f32>,
+    @location(2) color: vec4<f32>,
+};
+
+struct VertexOut {
+    @builtin(position) clip: vec4<f32>,
+    @location(0) uv: vec2<f32>,
+    @location(1) color: vec4<f32>,
+};
+
+@vertex
+fn vs_main(v: VertexIn) -> VertexOut {
+    var out: VertexOut;
+    out.clip = vec4<f32>(v.position.x / frame.size.x * 2.0 - 1.0, 1.0 - v.position.y / frame.size.y * 2.0, 0.0, 1.0);
+    out.uv = v.uv;
+    out.color = v.color;
+    return out;
+}
+
+fn texel(p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
+    return textureLoad(tex, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
+}
+
+@fragment
+fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
+    let dims = vec2<i32>(textureDimensions(tex));
+    let f = clamp(v.uv, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0)) * vec2<f32>(dims);
+    var t: vec4<f32>;
+    if (params.x == 0u) {
+        t = texel(vec2<i32>(floor(f)), dims);
+    } else {
+        let g = f - vec2<f32>(0.5, 0.5);
+        let base = floor(g);
+        let w = g - base;
+        let p = vec2<i32>(base);
+        let top = mix(texel(p, dims), texel(p + vec2<i32>(1, 0), dims), w.x);
+        let bottom = mix(texel(p + vec2<i32>(0, 1), dims), texel(p + vec2<i32>(1, 1), dims), w.x);
+        t = mix(top, bottom, w.y);
+    }
+    return vec4<f32>(t.rgb * v.color.rgb, t.a * v.color.a);
 }
 "#;
 
@@ -82,11 +140,26 @@ impl From<RenderError> for GpuError {
     }
 }
 
+/// One batch with its GPU resources.
+enum Draw {
+    Flat {
+        buffer: wgpu::Buffer,
+        count: u32,
+    },
+    Textured {
+        buffer: wgpu::Buffer,
+        count: u32,
+        group: wgpu::BindGroup,
+        _params: wgpu::Buffer,
+    },
+}
+
 /// A graphics device ready to draw 2D draw lists offscreen.
 pub struct Gpu {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pipeline: wgpu::RenderPipeline,
+    textured: wgpu::RenderPipeline,
     adapter_name: String,
 }
 
@@ -129,69 +202,177 @@ impl Gpu {
             label: Some("orbe 2d"),
             source: wgpu::ShaderSource::Wgsl(SHADER.into()),
         });
-        let attributes = [
-            wgpu::VertexAttribute {
-                format: wgpu::VertexFormat::Float32x2,
-                offset: 0,
-                shader_location: 0,
+        let blend = Some(wgpu::BlendState {
+            color: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::SrcAlpha,
+                dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+                operation: wgpu::BlendOperation::Add,
             },
-            wgpu::VertexAttribute {
-                format: wgpu::VertexFormat::Float32x4,
-                offset: 8,
-                shader_location: 1,
+            alpha: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::One,
+                dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+                operation: wgpu::BlendOperation::Add,
             },
-        ];
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("orbe 2d"),
-            layout: None,
-            vertex: wgpu::VertexState {
-                module: &module,
-                entry_point: Some("vs_main"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[Some(wgpu::VertexBufferLayout {
-                    array_stride: std::mem::size_of::<Vertex>() as u64,
-                    step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &attributes,
-                })],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState {
-                count: SAMPLES,
-                mask: !0,
-                alpha_to_coverage_enabled: false,
-            },
-            fragment: Some(wgpu::FragmentState {
-                module: &module,
-                entry_point: Some("fs_main"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(wgpu::ColorTargetState {
-                    format: COLOR_FORMAT,
-                    // Source over, producing premultiplied colour like the CPU rasteriser.
-                    blend: Some(wgpu::BlendState {
-                        color: wgpu::BlendComponent {
-                            src_factor: wgpu::BlendFactor::SrcAlpha,
-                            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
-                            operation: wgpu::BlendOperation::Add,
-                        },
-                        alpha: wgpu::BlendComponent {
-                            src_factor: wgpu::BlendFactor::One,
-                            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
-                            operation: wgpu::BlendOperation::Add,
-                        },
-                    }),
-                    write_mask: wgpu::ColorWrites::ALL,
-                })],
-            }),
-            multiview_mask: None,
-            cache: None,
         });
+        let make = |label: &str,
+                    module: &wgpu::ShaderModule,
+                    layout: Option<&wgpu::PipelineLayout>,
+                    stride: usize,
+                    attributes: &[wgpu::VertexAttribute]| {
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some(label),
+                layout,
+                vertex: wgpu::VertexState {
+                    module,
+                    entry_point: Some("vs_main"),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    buffers: &[Some(wgpu::VertexBufferLayout {
+                        array_stride: stride as u64,
+                        step_mode: wgpu::VertexStepMode::Vertex,
+                        attributes,
+                    })],
+                },
+                primitive: wgpu::PrimitiveState::default(),
+                depth_stencil: None,
+                multisample: wgpu::MultisampleState {
+                    count: SAMPLES,
+                    mask: !0,
+                    alpha_to_coverage_enabled: false,
+                },
+                fragment: Some(wgpu::FragmentState {
+                    module,
+                    entry_point: Some("fs_main"),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: COLOR_FORMAT,
+                        // Source over, producing premultiplied colour like the CPU rasteriser.
+                        blend,
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                }),
+                multiview_mask: None,
+                cache: None,
+            })
+        };
+        let attr = |format, offset, shader_location| wgpu::VertexAttribute {
+            format,
+            offset,
+            shader_location,
+        };
+        use wgpu::VertexFormat::{Float32x2, Float32x4};
+        let pipeline = make(
+            "orbe 2d",
+            &module,
+            None,
+            std::mem::size_of::<Vertex>(),
+            &[attr(Float32x2, 0, 0), attr(Float32x4, 8, 1)],
+        );
+
+        let textured_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("orbe 2d textured"),
+            source: wgpu::ShaderSource::Wgsl(TEXTURED_SHADER.into()),
+        });
+        let uniform_entry = |binding, visibility| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility,
+            ty: wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Uniform,
+                has_dynamic_offset: false,
+                min_binding_size: None,
+            },
+            count: None,
+        };
+        let frame_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("orbe 2d textured frame"),
+            entries: &[uniform_entry(0, wgpu::ShaderStages::VERTEX)],
+        });
+        let texture_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("orbe 2d texture"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: false },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                uniform_entry(1, wgpu::ShaderStages::FRAGMENT),
+            ],
+        });
+        let textured_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("orbe 2d textured"),
+            bind_group_layouts: &[Some(&frame_layout), Some(&texture_layout)],
+            immediate_size: 0,
+        });
+        let textured = make(
+            "orbe 2d textured",
+            &textured_module,
+            Some(&textured_layout),
+            std::mem::size_of::<TexVertex>(),
+            &[
+                attr(Float32x2, 0, 0),
+                attr(Float32x2, 8, 1),
+                attr(Float32x4, 16, 2),
+            ],
+        );
         Ok(Gpu {
             device,
             queue,
             pipeline,
+            textured,
             adapter_name,
         })
+    }
+
+    /// Uploads `texture` as 32-bit float RGBA.
+    fn upload(&self, texture: &Texture, max_side: u32) -> Result<wgpu::TextureView, GpuError> {
+        let (w, h) = (texture.width(), texture.height());
+        if w > max_side || h > max_side {
+            return Err(GpuError::Image(RenderError::TooLarge));
+        }
+        let gpu_texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("orbe 2d sprite"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba32Float,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        let mut data = Vec::with_capacity(texture.texels().len() * 16);
+        for t in texture.texels() {
+            for f in t {
+                data.extend_from_slice(&f.to_le_bytes());
+            }
+        }
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &gpu_texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            &data,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(w * 16),
+                rows_per_image: Some(h),
+            },
+            wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+        );
+        Ok(gpu_texture.create_view(&wgpu::TextureViewDescriptor::default()))
     }
 
     /// The name of the adapter in use.
@@ -212,8 +393,15 @@ impl Gpu {
         if width > max_side || height > max_side {
             return Err(GpuError::Image(RenderError::TooLarge));
         }
-        let vertices = build_mesh(list, width, height);
-        if vertices.len() > MAX_VERTICES {
+        let batches = build_batches(list, width, height);
+        let total: usize = batches
+            .iter()
+            .map(|b| match b {
+                Batch::Colored(v) => v.len(),
+                Batch::Textured { vertices, .. } => vertices.len(),
+            })
+            .sum();
+        if total > MAX_VERTICES {
             return Err(GpuError::TooManyVertices);
         }
         let device = &self.device;
@@ -254,33 +442,102 @@ impl Gpu {
             bytes.extend_from_slice(&v.to_le_bytes());
         }
         self.queue.write_buffer(&uniform, 0, &bytes);
-        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("orbe 2d frame"),
-            layout: &self.pipeline.get_bind_group_layout(0),
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: uniform.as_entire_binding(),
-            }],
-        });
+        let frame_group = |pipeline: &wgpu::RenderPipeline| {
+            device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("orbe 2d frame"),
+                layout: &pipeline.get_bind_group_layout(0),
+                entries: &[wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: uniform.as_entire_binding(),
+                }],
+            })
+        };
+        let flat_frame = frame_group(&self.pipeline);
+        let textured_frame = frame_group(&self.textured);
 
-        let vertex_buffer = if vertices.is_empty() {
-            None
-        } else {
-            let mut data = Vec::with_capacity(vertices.len() * std::mem::size_of::<Vertex>());
-            for v in &vertices {
-                for f in v.position.iter().chain(v.color.iter()) {
-                    data.extend_from_slice(&f.to_le_bytes());
-                }
-            }
+        let vertex_buffer = |label: &str, data: &[u8]| {
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("orbe 2d vertices"),
+                label: Some(label),
                 size: data.len() as u64,
                 usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
-            self.queue.write_buffer(&buffer, 0, &data);
-            Some(buffer)
+            self.queue.write_buffer(&buffer, 0, data);
+            buffer
         };
+        let mut uploaded: Vec<(*const Texture, wgpu::TextureView)> = Vec::new();
+        let mut draws: Vec<Draw> = Vec::with_capacity(batches.len());
+        for batch in &batches {
+            match batch {
+                Batch::Colored(vertices) => {
+                    let mut data = Vec::with_capacity(vertices.len() * 24);
+                    for v in vertices {
+                        for f in v.position.iter().chain(v.color.iter()) {
+                            data.extend_from_slice(&f.to_le_bytes());
+                        }
+                    }
+                    draws.push(Draw::Flat {
+                        buffer: vertex_buffer("orbe 2d vertices", &data),
+                        count: vertices.len() as u32,
+                    });
+                }
+                Batch::Textured {
+                    texture,
+                    filter,
+                    vertices,
+                } => {
+                    let view = match uploaded
+                        .iter()
+                        .find(|(p, _)| std::ptr::eq(*p, Arc::as_ptr(texture)))
+                    {
+                        Some((_, view)) => view.clone(),
+                        None => {
+                            let view = self.upload(texture, max_side)?;
+                            uploaded.push((Arc::as_ptr(texture), view.clone()));
+                            view
+                        }
+                    };
+                    let params = device.create_buffer(&wgpu::BufferDescriptor {
+                        label: Some("orbe 2d texture parameters"),
+                        size: 16,
+                        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+                        mapped_at_creation: false,
+                    });
+                    let linear = u32::from(matches!(filter, Filter::Linear));
+                    let mut p = Vec::with_capacity(16);
+                    for v in [linear, 0, 0, 0] {
+                        p.extend_from_slice(&v.to_le_bytes());
+                    }
+                    self.queue.write_buffer(&params, 0, &p);
+                    let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                        label: Some("orbe 2d texture"),
+                        layout: &self.textured.get_bind_group_layout(1),
+                        entries: &[
+                            wgpu::BindGroupEntry {
+                                binding: 0,
+                                resource: wgpu::BindingResource::TextureView(&view),
+                            },
+                            wgpu::BindGroupEntry {
+                                binding: 1,
+                                resource: params.as_entire_binding(),
+                            },
+                        ],
+                    });
+                    let mut data = Vec::with_capacity(vertices.len() * 32);
+                    for v in vertices {
+                        for f in v.position.iter().chain(v.uv.iter()).chain(v.color.iter()) {
+                            data.extend_from_slice(&f.to_le_bytes());
+                        }
+                    }
+                    draws.push(Draw::Textured {
+                        buffer: vertex_buffer("orbe 2d sprite vertices", &data),
+                        count: vertices.len() as u32,
+                        group,
+                        _params: params,
+                    });
+                }
+            }
+        }
 
         let clear_a = f64::from(if clear.a.is_finite() {
             clear.a.clamp(0.0, 1.0)
@@ -326,11 +583,27 @@ impl Gpu {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            if let Some(buffer) = &vertex_buffer {
-                pass.set_pipeline(&self.pipeline);
-                pass.set_bind_group(0, &bind_group, &[]);
-                pass.set_vertex_buffer(0, buffer.slice(..));
-                pass.draw(0..vertices.len() as u32, 0..1);
+            for draw in &draws {
+                match draw {
+                    Draw::Flat { buffer, count } => {
+                        pass.set_pipeline(&self.pipeline);
+                        pass.set_bind_group(0, &flat_frame, &[]);
+                        pass.set_vertex_buffer(0, buffer.slice(..));
+                        pass.draw(0..*count, 0..1);
+                    }
+                    Draw::Textured {
+                        buffer,
+                        count,
+                        group,
+                        ..
+                    } => {
+                        pass.set_pipeline(&self.textured);
+                        pass.set_bind_group(0, &textured_frame, &[]);
+                        pass.set_bind_group(1, group, &[]);
+                        pass.set_vertex_buffer(0, buffer.slice(..));
+                        pass.draw(0..*count, 0..1);
+                    }
+                }
             }
         }
         encoder.copy_texture_to_buffer(

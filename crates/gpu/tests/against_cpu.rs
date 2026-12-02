@@ -10,9 +10,11 @@
 
 use orbe_core::Variant;
 use orbe_gpu::{Gpu, GpuError};
+use orbe_math::Transform2D;
 use orbe_math::{Color, Vec2};
-use orbe_render::{build_draw_list, render, DrawList, Image};
+use orbe_render::{build_draw_list, render, DrawItem, DrawList, Filter, Image, Shape, Texture};
 use orbe_scene::SceneTree;
+use std::sync::Arc;
 
 fn gpu() -> Option<Gpu> {
     match Gpu::new() {
@@ -128,4 +130,149 @@ fn refuses_bad_sizes() {
     let l = DrawList::default();
     assert!(gpu.render(&l, 0, 4, Color::default()).is_err());
     assert!(gpu.render(&l, 100_000, 4, Color::default()).is_err());
+}
+
+fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D) -> DrawList {
+    DrawList {
+        items: vec![
+            DrawItem {
+                world: Transform2D::IDENTITY,
+                z: 0,
+                shape: Shape::Rect(Vec2::new(32.0, 32.0)),
+                color: Color::new(0.0, 0.0, 0.5, 1.0),
+            },
+            DrawItem {
+                world,
+                z: 1,
+                shape: Shape::Sprite {
+                    size: Vec2::new(16.0, 16.0),
+                    texture: Arc::new(texture),
+                    filter,
+                },
+                color: tint,
+            },
+        ],
+        camera: None,
+    }
+}
+
+fn checker() -> Texture {
+    // Red, translucent green / blue, white.
+    Texture::from_rgba8(
+        2,
+        2,
+        &[
+            255, 0, 0, 255, 0, 255, 0, 128, //
+            0, 0, 255, 255, 255, 255, 255, 255,
+        ],
+    )
+    .unwrap()
+}
+
+fn close(a: [u8; 4], b: [u8; 4], tolerance: u8) -> bool {
+    a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= tolerance)
+}
+
+#[test]
+fn sprites_match_the_cpu_rasteriser() {
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.1, 0.1, 0.1, 1.0);
+    let at = Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, Vec2::new(8.0, 8.0));
+    for filter in [Filter::Nearest, Filter::Linear] {
+        let list = sprite_list(checker(), filter, Color::new(1.0, 1.0, 1.0, 1.0), at);
+        let cpu = render(&list, 32, 32, clear).unwrap();
+        let on_gpu = gpu.render(&list, 32, 32, clear).unwrap();
+        // Pixels well inside the sprite and outside it, away from edges and texel seams.
+        for (x, y) in [
+            (10, 10),
+            (13, 10),
+            (20, 10),
+            (10, 13),
+            (10, 20),
+            (20, 20),
+            (2, 2),
+            (30, 30),
+        ] {
+            let (c, g) = (cpu.pixel(x, y).unwrap(), on_gpu.pixel(x, y).unwrap());
+            assert!(
+                close(c, g, 3),
+                "{filter:?} at ({x},{y}): cpu {c:?} gpu {g:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn sprites_are_tinted_and_keep_alpha() {
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+    let at = Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, Vec2::new(8.0, 8.0));
+    let list = sprite_list(
+        checker(),
+        Filter::Nearest,
+        Color::new(0.5, 1.0, 1.0, 0.5),
+        at,
+    );
+    let cpu = render(&list, 32, 32, clear).unwrap();
+    let on_gpu = gpu.render(&list, 32, 32, clear).unwrap();
+    for (x, y) in [(10, 10), (20, 10), (10, 20), (20, 20)] {
+        let (c, g) = (cpu.pixel(x, y).unwrap(), on_gpu.pixel(x, y).unwrap());
+        assert!(close(c, g, 3), "tinted at ({x},{y}): cpu {c:?} gpu {g:?}");
+    }
+}
+
+#[test]
+fn rotated_sprites_keep_their_orientation() {
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+    let at = Transform2D::from_rotation_scale_origin(
+        std::f32::consts::FRAC_PI_2,
+        Vec2::ONE,
+        Vec2::new(24.0, 8.0),
+    );
+    let list = sprite_list(
+        checker(),
+        Filter::Nearest,
+        Color::new(1.0, 1.0, 1.0, 1.0),
+        at,
+    );
+    let cpu = render(&list, 32, 32, clear).unwrap();
+    let on_gpu = gpu.render(&list, 32, 32, clear).unwrap();
+    for (x, y) in [(20, 10), (20, 20), (10, 10), (10, 20), (16, 12)] {
+        let (c, g) = (cpu.pixel(x, y).unwrap(), on_gpu.pixel(x, y).unwrap());
+        assert!(close(c, g, 3), "rotated at ({x},{y}): cpu {c:?} gpu {g:?}");
+    }
+}
+
+#[test]
+fn many_sprites_and_degenerate_ones_do_not_fail() {
+    let Some(gpu) = gpu() else { return };
+    let tex = Arc::new(checker());
+    let mut items = Vec::new();
+    for i in 0..200 {
+        items.push(DrawItem {
+            world: Transform2D::from_rotation_scale_origin(
+                i as f32,
+                Vec2::ONE,
+                Vec2::new((i % 16) as f32 * 2.0, (i / 16) as f32 * 2.0),
+            ),
+            z: i,
+            shape: Shape::Sprite {
+                size: Vec2::new(if i % 7 == 0 { 0.0 } else { 3.0 }, 3.0),
+                texture: Arc::clone(&tex),
+                filter: if i % 2 == 0 {
+                    Filter::Linear
+                } else {
+                    Filter::Nearest
+                },
+            },
+            color: Color::new(1.0, 1.0, 1.0, if i % 11 == 0 { f32::NAN } else { 1.0 }),
+        });
+    }
+    let list = DrawList {
+        items,
+        camera: None,
+    };
+    let img = gpu.render(&list, 40, 40, Color::default()).unwrap();
+    assert_eq!((img.width(), img.height()), (40, 40));
 }

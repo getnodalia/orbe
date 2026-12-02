@@ -90,6 +90,11 @@ impl Texture {
         self.height
     }
 
+    /// The texels in row-major order, rows from the top: linear colour, straight alpha.
+    pub fn texels(&self) -> &[[f32; 4]] {
+        &self.texels
+    }
+
     fn texel(&self, x: i64, y: i64) -> [f32; 4] {
         let x = x.clamp(0, i64::from(self.width) - 1) as usize;
         let y = y.clamp(0, i64::from(self.height) - 1) as usize;

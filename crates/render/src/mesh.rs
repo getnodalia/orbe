@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 //! Triangles for GPU backends: the same shapes the CPU rasteriser draws, in the same order.
 
-use crate::draw::DrawList;
+use crate::draw::{DrawItem, DrawList, Shape};
 use crate::raster::screen_polygon;
+use crate::texture::{Filter, Texture};
 use orbe_math::Vec2;
+use std::sync::Arc;
 
 /// Most points of a polygon that are triangulated; larger ones are not drawn by GPU backends.
 pub const MAX_TRIANGULATED_POINTS: usize = 1024;
@@ -15,6 +17,33 @@ pub struct Vertex {
     pub position: [f32; 2],
     /// Linear RGBA with straight alpha.
     pub color: [f32; 4],
+}
+
+/// One corner of a textured triangle.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TexVertex {
+    /// Position in image pixels, origin at the top-left corner.
+    pub position: [f32; 2],
+    /// Texture coordinates, `0..=1` across the texture.
+    pub uv: [f32; 2],
+    /// Linear RGBA tint with straight alpha, multiplied with the texel.
+    pub color: [f32; 4],
+}
+
+/// A run of triangles painted the same way. Batches come in painting order.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Batch {
+    /// Flat colour triangles.
+    Colored(Vec<Vertex>),
+    /// Triangles painted with one texture.
+    Textured {
+        /// The image.
+        texture: Arc<Texture>,
+        /// How texels are sampled.
+        filter: Filter,
+        /// The triangles.
+        vertices: Vec<TexVertex>,
+    },
 }
 
 fn area2(poly: &[Vec2]) -> f32 {
@@ -90,24 +119,29 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
     Some(out)
 }
 
+/// The item's colour as clamped linear RGBA, or `None` when it is invisible or not finite.
+fn tint(item: &DrawItem) -> Option<[f32; 4]> {
+    let c = item.color;
+    if ![c.r, c.g, c.b, c.a].iter().all(|v| v.is_finite()) || c.a <= 0.0 {
+        return None;
+    }
+    Some([
+        c.r.clamp(0.0, 1.0),
+        c.g.clamp(0.0, 1.0),
+        c.b.clamp(0.0, 1.0),
+        c.a.min(1.0),
+    ])
+}
+
 /// The triangles of every item in `list` for an image of `width` x `height`, back to front.
+/// Sprites are left out; see [`build_batches`].
 pub fn build_mesh(list: &DrawList, width: u32, height: u32) -> Vec<Vertex> {
     let mut out = Vec::new();
     for item in &list.items {
-        if matches!(item.shape, crate::draw::Shape::Sprite { .. }) {
-            // Textures are not drawn by the GPU backend yet.
+        if matches!(item.shape, Shape::Sprite { .. }) {
             continue;
         }
-        let c = item.color;
-        if ![c.r, c.g, c.b, c.a].iter().all(|v| v.is_finite()) || c.a <= 0.0 {
-            continue;
-        }
-        let color = [
-            c.r.clamp(0.0, 1.0),
-            c.g.clamp(0.0, 1.0),
-            c.b.clamp(0.0, 1.0),
-            c.a.min(1.0),
-        ];
+        let Some(color) = tint(item) else { continue };
         let Some(pts) = screen_polygon(list, item, width, height) else {
             continue;
         };
@@ -123,6 +157,83 @@ pub fn build_mesh(list: &DrawList, width: u32, height: u32) -> Vec<Vertex> {
                     });
                 }
             }
+        }
+    }
+    out
+}
+
+/// Like [`build_mesh`], but sprites are included: the items become batches in painting order,
+/// with neighbouring items of the same kind (and texture) merged. Sprites whose quad is
+/// degenerate are skipped, as the CPU rasteriser does.
+pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
+    let mut out: Vec<Batch> = Vec::new();
+    for item in &list.items {
+        let Some(color) = tint(item) else { continue };
+        let Some(pts) = screen_polygon(list, item, width, height) else {
+            continue;
+        };
+        if let Shape::Sprite {
+            texture, filter, ..
+        } = &item.shape
+        {
+            let (Some(&p0), Some(&p1), Some(&p2), Some(&p3)) =
+                (pts.first(), pts.get(1), pts.get(2), pts.get(3))
+            else {
+                continue;
+            };
+            let det = (p1 - p0).cross(p3 - p0);
+            if !det.is_finite() || det.abs() <= f32::EPSILON {
+                continue;
+            }
+            let corner = |p: Vec2, u: f32, v: f32| TexVertex {
+                position: [p.x, p.y],
+                uv: [u, v],
+                color,
+            };
+            let quad = [
+                corner(p0, 0.0, 0.0),
+                corner(p1, 1.0, 0.0),
+                corner(p2, 1.0, 1.0),
+                corner(p0, 0.0, 0.0),
+                corner(p2, 1.0, 1.0),
+                corner(p3, 0.0, 1.0),
+            ];
+            if let Some(Batch::Textured {
+                texture: t,
+                filter: f,
+                vertices,
+            }) = out.last_mut()
+            {
+                if Arc::ptr_eq(t, texture) && f == filter {
+                    vertices.extend(quad);
+                    continue;
+                }
+            }
+            out.push(Batch::Textured {
+                texture: Arc::clone(texture),
+                filter: *filter,
+                vertices: quad.to_vec(),
+            });
+            continue;
+        }
+        let Some(tris) = triangulate(&pts) else {
+            continue;
+        };
+        let mut verts = Vec::with_capacity(tris.len() * 3);
+        for [a, b, c3] in tris {
+            for i in [a, b, c3] {
+                if let Some(p) = pts.get(i) {
+                    verts.push(Vertex {
+                        position: [p.x, p.y],
+                        color,
+                    });
+                }
+            }
+        }
+        if let Some(Batch::Colored(last)) = out.last_mut() {
+            last.extend(verts);
+        } else {
+            out.push(Batch::Colored(verts));
         }
     }
     out
@@ -201,5 +312,67 @@ mod tests {
         assert!(m[6..]
             .iter()
             .all(|vx| vx.position[0] >= 8.0 && vx.color[3] == 0.5));
+    }
+
+    #[test]
+    fn batches_keep_order_and_merge_neighbours() {
+        let tex = Arc::new(Texture::from_rgba8(1, 1, &[255, 255, 255, 255]).unwrap());
+        let rect = |x: f32| DrawItem {
+            world: Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, v(x, 0.0)),
+            z: 0,
+            shape: Shape::Rect(v(2.0, 2.0)),
+            color: Color::new(1.0, 0.0, 0.0, 1.0),
+        };
+        let sprite = |x: f32, t: &Arc<Texture>| DrawItem {
+            world: Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, v(x, 0.0)),
+            z: 0,
+            shape: Shape::Sprite {
+                size: v(2.0, 2.0),
+                texture: Arc::clone(t),
+                filter: Filter::Nearest,
+            },
+            color: Color::new(1.0, 1.0, 1.0, 1.0),
+        };
+        let other = Arc::new(Texture::from_rgba8(1, 1, &[0, 0, 0, 255]).unwrap());
+        let list = DrawList {
+            items: vec![
+                rect(0.0),
+                rect(3.0),
+                sprite(6.0, &tex),
+                sprite(9.0, &tex),
+                sprite(12.0, &other),
+                rect(15.0),
+            ],
+            camera: None,
+        };
+        let b = build_batches(&list, 32, 32);
+        assert_eq!(b.len(), 4);
+        assert!(matches!(&b[0], Batch::Colored(v) if v.len() == 12));
+        assert!(matches!(&b[1], Batch::Textured { vertices, .. } if vertices.len() == 12));
+        assert!(matches!(&b[2], Batch::Textured { vertices, .. } if vertices.len() == 6));
+        assert!(matches!(&b[3], Batch::Colored(v) if v.len() == 6));
+        if let Batch::Textured { vertices, .. } = &b[2] {
+            assert_eq!(vertices[0].uv, [0.0, 0.0]);
+            assert_eq!(vertices[2].uv, [1.0, 1.0]);
+        }
+    }
+
+    #[test]
+    fn degenerate_sprites_make_no_batch() {
+        let tex = Arc::new(Texture::from_rgba8(1, 1, &[255, 255, 255, 255]).unwrap());
+        let list = DrawList {
+            items: vec![DrawItem {
+                world: Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, v(0.0, 0.0)),
+                z: 0,
+                shape: Shape::Sprite {
+                    size: v(0.0, 4.0),
+                    texture: tex,
+                    filter: Filter::Linear,
+                },
+                color: Color::new(1.0, 1.0, 1.0, 1.0),
+            }],
+            camera: None,
+        };
+        assert!(build_batches(&list, 8, 8).is_empty());
     }
 }
