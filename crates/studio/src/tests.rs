@@ -759,7 +759,8 @@ fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
     s.apply(Action::SaveProject);
     assert!(matches!(s.status(), Some((_, true))));
 
-    let folder = std::env::temp_dir().join(format!("orbe-studio-project-{}", std::process::id()));
+    let folder =
+        std::env::temp_dir().join(format!("orbe-studio-project-window-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     s.path_text = folder.join("main.orbe").to_string_lossy().into_owned();
     s.draft.name = "Sun".into();
