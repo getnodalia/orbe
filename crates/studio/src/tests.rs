@@ -211,3 +211,59 @@ fn a_node_that_cannot_be_moved_is_left_alone() {
     frame(&ctx, &mut s);
     assert!(s.status().is_none());
 }
+
+fn answering(path: Option<std::path::PathBuf>) -> crate::picker::Launcher {
+    Box::new(move |_, _, _| {
+        let (sender, receiver) = std::sync::mpsc::channel();
+        sender.send(path.clone()).unwrap();
+        receiver
+    })
+}
+
+#[test]
+fn the_file_dialog_opens_and_saves_without_blocking() {
+    use crate::picker::Browse;
+    let dir = std::env::temp_dir().join(format!("orbe-studio-dialog-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Sprite2D"));
+    // Saving a scene with no file asks where, and a name without an extension gets one.
+    s.set_launcher(answering(Some(dir.join("level"))));
+    s.apply(Action::SaveOrAsk);
+    frame(&ctx, &mut s);
+    let saved = dir.join("level.orbe");
+    assert!(saved.is_file(), "{:?}", s.status());
+    // Opening another scene through the dialog replaces the current one.
+    let (ctx2, mut other) = studio();
+    other.set_launcher(answering(Some(saved.clone())));
+    other.apply(Action::Browse(Browse::Open));
+    frame(&ctx2, &mut other);
+    assert_eq!(other.editor.tree().len(), 2);
+    // Closing the dialog changes nothing and is not an error.
+    let (ctx3, mut cancelled) = studio();
+    cancelled.set_launcher(answering(None));
+    cancelled.apply(Action::Browse(Browse::Open));
+    frame(&ctx3, &mut cancelled);
+    assert!(cancelled.status().is_none());
+    assert_eq!(cancelled.editor.tree().len(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_dialog_that_never_answers_blocks_nothing_and_opens_only_once() {
+    use crate::picker::Browse;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+    let (ctx, mut s) = studio();
+    let launched = Arc::new(AtomicUsize::new(0));
+    let seen = launched.clone();
+    s.set_launcher(Box::new(move |_, _, _| {
+        seen.fetch_add(1, Ordering::SeqCst);
+        std::sync::mpsc::channel().1
+    }));
+    s.apply(Action::Browse(Browse::Open));
+    s.apply(Action::Browse(Browse::Save));
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    assert_eq!(launched.load(Ordering::SeqCst), 1);
+}

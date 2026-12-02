@@ -3,6 +3,7 @@
 
 use crate::chrome;
 use crate::i18n::{tr, tr_with};
+use crate::picker::{self, Browse, Launcher};
 use crate::settings::Settings;
 use crate::viewport::Viewport;
 use egui::{
@@ -18,6 +19,7 @@ use orbe_math::{Color, Vec2};
 use orbe_render::Textures;
 use orbe_scene::Node;
 use std::path::PathBuf;
+use std::sync::mpsc::Receiver;
 
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
@@ -33,6 +35,10 @@ pub enum Action {
     Redo,
     Open,
     Save,
+    /// Save, asking where first when the scene has no file yet.
+    SaveOrAsk,
+    /// Ask for a file with the system's dialog, then open or save there.
+    Browse(Browse),
     Rename(String),
     SetProperty(String, String),
     RemoveProperty(String),
@@ -66,6 +72,8 @@ pub struct Studio {
     logo: Option<TextureHandle>,
     ctx: Context,
     settings_path: Option<PathBuf>,
+    launcher: Launcher,
+    waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
 }
 
 /// Height of the top bar.
@@ -105,6 +113,8 @@ impl Studio {
             logo: None,
             ctx: ctx.clone(),
             settings_path: None,
+            launcher: picker::system(),
+            waiting: None,
         })
     }
 
@@ -150,6 +160,36 @@ impl Studio {
         }
     }
 
+    /// Replaces the file dialog (tests answer without a window).
+    #[cfg(test)]
+    pub(crate) fn set_launcher(&mut self, launcher: Launcher) {
+        self.launcher = launcher;
+    }
+
+    /// Acts on the file dialog's answer once it has come.
+    fn poll_dialog(&mut self, actions: &mut Vec<Action>) {
+        let Some((kind, receiver)) = &self.waiting else {
+            return;
+        };
+        let kind = *kind;
+        match receiver.try_recv() {
+            Ok(Some(path)) => {
+                self.waiting = None;
+                let path = match kind {
+                    Browse::Open => path,
+                    Browse::Save => picker::with_scene_extension(path),
+                };
+                self.path_text = path.to_string_lossy().into_owned();
+                actions.push(match kind {
+                    Browse::Open => Action::Open,
+                    Browse::Save => Action::Save,
+                });
+            }
+            Ok(None) | Err(std::sync::mpsc::TryRecvError::Disconnected) => self.waiting = None,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+        }
+    }
+
     /// Opens `path` at start-up.
     pub fn open_path(&mut self, path: &str) {
         self.path_text = path.to_string();
@@ -162,6 +202,7 @@ impl Studio {
         let ctx = &ctx;
         let look = Look::new(mode_of(ctx).palette_with(Accent::Orbe));
         let mut actions = Vec::new();
+        self.poll_dialog(&mut actions);
         self.shortcuts(ctx, &mut actions);
         self.top_bar(ui, &look, &mut actions);
         self.scene_panel(ui, &look, &mut actions);
@@ -185,8 +226,13 @@ impl Studio {
             } else if i.consume_key(Modifiers::COMMAND, Key::Z) {
                 actions.push(Action::Undo);
             }
-            if i.consume_key(Modifiers::COMMAND, Key::S) {
-                actions.push(Action::Save);
+            if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::S) {
+                actions.push(Action::Browse(Browse::Save));
+            } else if i.consume_key(Modifiers::COMMAND, Key::S) {
+                actions.push(Action::SaveOrAsk);
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::O) {
+                actions.push(Action::Browse(Browse::Open));
             }
         });
     }
@@ -234,6 +280,21 @@ impl Studio {
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
                 }
                 r
+            }
+            Action::SaveOrAsk => {
+                if self.path_text.trim().is_empty() {
+                    return self.apply(Action::Browse(Browse::Save));
+                }
+                return self.apply(Action::Save);
+            }
+            Action::Browse(kind) => {
+                if self.waiting.is_none() {
+                    let near = Some(PathBuf::from(self.path_text.trim()))
+                        .filter(|p| !p.as_os_str().is_empty());
+                    let receiver = (self.launcher)(kind, near, &self.ctx);
+                    self.waiting = Some((kind, receiver));
+                }
+                Ok(())
             }
             Action::Save => {
                 let path = PathBuf::from(self.path_text.trim());
@@ -362,17 +423,20 @@ impl Studio {
         }
         ui.label(RichText::new("Orbe").strong().size(16.0));
         ui.add_space(8.0);
-        if cr::secondary_button(ui, look, &tr("Open"), true).clicked() {
-            actions.push(Action::Open);
+        if cr::secondary_button(ui, look, &tr("Open"), self.waiting.is_none()).clicked() {
+            actions.push(Action::Browse(Browse::Open));
         }
-        if cr::primary_button(ui, look, &tr("Save"), true).clicked() {
-            actions.push(Action::Save);
+        if cr::primary_button(ui, look, &tr("Save"), self.waiting.is_none()).clicked() {
+            actions.push(Action::SaveOrAsk);
         }
-        ui.add(
+        let field = ui.add(
             TextEdit::singleline(&mut self.path_text)
                 .hint_text(tr("Scene file"))
                 .desired_width(220.0),
         );
+        if field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+            actions.push(Action::Open);
+        }
         ui.add_space(8.0);
         if cr::secondary_button(ui, look, &tr("Undo"), self.editor.can_undo()).clicked() {
             actions.push(Action::Undo);

@@ -21,6 +21,7 @@ orbe-render = { path = "../render" }
 orbe-image = { path = "../image" }
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
 egui = "0.37"
+rfd = "0.17"
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f", features = ["egui", "creator"] }
 
 [lints]
