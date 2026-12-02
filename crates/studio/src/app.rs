@@ -116,6 +116,8 @@ pub struct Studio {
     pub(crate) editor: Editor,
     pub(crate) path_text: String,
     status: Option<(String, bool)>,
+    /// The message last drawn and when it first appeared, so a success can fade.
+    status_seen: Option<(String, f64)>,
     viewport: Viewport,
     /// The images the scene names.
     pub(crate) assets: Assets,
@@ -185,6 +187,7 @@ impl Studio {
             editor,
             path_text: String::new(),
             status: None,
+            status_seen: None,
             viewport: Viewport::default(),
             assets: Assets::new(ctx),
             project: Project::default(),
@@ -720,17 +723,18 @@ impl Studio {
     }
 
     fn bar_row(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        let p = &look.palette;
         let menu = menu_button(ui, look, &tr("Main menu"));
         egui::Popup::menu(&menu).show(|ui| {
-            ui.set_min_width(200.0);
-            for (dialog, label) in [
-                (Dialog::Preferences, tr("Preferences")),
-                (Dialog::Shortcuts, tr("Keyboard shortcuts")),
-                (Dialog::About, tr_with("About {}", "Orbe")),
+            ui.set_min_width(220.0);
+            ui.spacing_mut().item_spacing.y = 2.0;
+            for (dialog, icon, label) in [
+                (Dialog::Preferences, "settings", tr("Preferences")),
+                (Dialog::Shortcuts, "keyboard", tr("Keyboard shortcuts")),
+                (Dialog::About, "info", tr_with("About {}", "Orbe")),
             ] {
-                if ui.button(label).clicked() {
+                if menu_row(ui, look, icon, &label).clicked() {
                     actions.push(Action::ShowDialog(Some(dialog)));
+                    ui.close();
                 }
             }
         });
@@ -793,16 +797,56 @@ impl Studio {
         } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
             actions.push(Action::Play);
         }
-        if self.editor.is_modified() {
-            ui.label(RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)));
+        // The notes sit at the right end: what is unsaved, and the last thing that happened.
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.add_space(8.0);
+            self.notes(ui, look);
+        });
+    }
+
+    /// The unsaved marker and the status message. A message that reports success fades after a few
+    /// seconds, because the path field already says what is open; a problem stays until the next
+    /// action.
+    fn notes(&mut self, ui: &mut Ui, look: &Look) {
+        const SHOWN: f64 = 4.0;
+        let p = &look.palette;
+        let now = ui.input(|i| i.time);
+        let current = self.status.as_ref().map(|(m, _)| m.clone());
+        let known = self.status_seen.as_ref().map(|(m, _)| m.clone());
+        if current != known {
+            self.status_seen = current.map(|m| (m, now));
         }
         if let Some((message, is_error)) = &self.status {
-            let ink = if *is_error {
-                color(p.status_danger_fg)
-            } else {
-                color(p.text_secondary)
-            };
-            ui.label(RichText::new(message).color(ink));
+            let since = self.status_seen.as_ref().map_or(now, |(_, t)| *t);
+            let fresh = now - since < SHOWN;
+            if *is_error || fresh {
+                let (ink, edge) = if *is_error {
+                    (color(p.status_danger_fg), color(p.status_danger_fg))
+                } else {
+                    (color(p.text_secondary), color(p.border_subtle))
+                };
+                Frame::NONE
+                    .fill(color(p.control_field_bg))
+                    .stroke(egui::Stroke::new(1.0, edge))
+                    .corner_radius(egui::CornerRadius::same(layout::CONTROL_RADIUS))
+                    .inner_margin(Margin::symmetric(10, 4))
+                    .show(ui, |ui| {
+                        ui.set_height(18.0);
+                        ui.add(egui::Label::new(RichText::new(message).color(ink)).truncate());
+                    });
+                if !*is_error {
+                    ui.ctx()
+                        .request_repaint_after(std::time::Duration::from_secs_f64(
+                            (SHOWN - (now - since)).max(0.05),
+                        ));
+                }
+            }
+        }
+        if self.editor.is_modified() {
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
+            ui.painter()
+                .circle_filled(rect.center(), 4.0, color(p.accent_default));
+            ui.label(RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)));
         }
     }
 
@@ -1127,6 +1171,9 @@ impl Studio {
                             .sense(egui::Sense::click_and_drag()),
                     );
                     self.view_rect = Some(response.rect);
+                    if !playing && tree.subtree(tree.root()).len() <= 1 {
+                        empty_hint(ui, look, response.rect);
+                    }
                     if space && !playing {
                         let cached = matches!(&self.space_scene, Some((r, _)) if *r == revision);
                         if !cached {
@@ -1322,6 +1369,61 @@ fn scale_of(size: egui::Vec2, w: u32) -> f32 {
     } else {
         1.0
     }
+}
+
+/// What the view says while the scene holds nothing but its root: where to start.
+fn empty_hint(ui: &Ui, look: &Look, area: Rect) {
+    let p = &look.palette;
+    let painter = ui.painter();
+    let centre = area.center();
+    painter.text(
+        pos2(centre.x, centre.y - 10.0),
+        egui::Align2::CENTER_CENTER,
+        tr("Empty scene"),
+        egui::FontId::new(18.0, look.strong.clone()),
+        color(p.text_secondary),
+    );
+    painter.text(
+        pos2(centre.x, centre.y + 16.0),
+        egui::Align2::CENTER_CENTER,
+        tr("Use Add node to start building your game."),
+        egui::FontId::new(13.0, look.medium.clone()),
+        color(p.text_tertiary),
+    );
+}
+
+/// One row of the main menu: an icon, the label, and a soft fill under the pointer.
+fn menu_row(ui: &mut Ui, look: &Look, icon: &str, label: &str) -> egui::Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(220.0, 32.0), egui::Sense::click());
+    if response.hovered() || response.has_focus() {
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(layout::CONTROL_RADIUS),
+            color(p.control_bg_hover),
+        );
+    }
+    let icon_rect = Rect::from_center_size(
+        pos2(rect.left() + 18.0, rect.center().y),
+        egui::vec2(16.0, 16.0),
+    );
+    if let Some(glyph) = icons::get(icon) {
+        icons::paint(
+            ui.painter(),
+            icon_rect,
+            glyph,
+            icons::Style::bold(color(p.text_secondary)),
+        );
+    }
+    ui.painter().text(
+        pos2(rect.left() + 36.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        label,
+        egui::FontId::new(13.5, look.medium.clone()),
+        color(p.text_primary),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    response
 }
 
 /// The hamburger button at the left of the top bar.

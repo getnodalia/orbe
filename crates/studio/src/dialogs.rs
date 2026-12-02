@@ -99,12 +99,9 @@ impl Studio {
     }
 
     fn preferences_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        let p = &look.palette;
-        ui.label(RichText::new(tr("Appearance")).strong());
-        ui.add_space(4.0);
+        section_title(ui, look, &tr("Appearance"));
         let current = ui.ctx().options(|o| o.theme_preference);
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Theme")).color(color(p.text_secondary)));
+        row(ui, look, &tr("Theme"), |ui| {
             for (preference, label) in [
                 (egui::ThemePreference::System, "System"),
                 (egui::ThemePreference::Light, "Light"),
@@ -116,9 +113,7 @@ impl Studio {
             }
         });
         if chrome::NDL_CONTROLS_POSSIBLE {
-            ui.add_space(layout::GAP);
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(tr("Window controls")).color(color(p.text_secondary)));
+            row(ui, look, &tr("Window controls"), |ui| {
                 for (ndl, label) in [(true, "Nodalia"), (false, "Desktop")] {
                     if cr::tab(ui, look, &tr(label), self.ndl_controls == ndl).clicked() {
                         actions.push(Action::SetNdlControls(ndl));
@@ -129,17 +124,69 @@ impl Studio {
     }
 }
 
-fn shortcuts_page(ui: &mut Ui, look: &Look) {
+/// The width of the label column of a settings row.
+pub const LABEL_WIDTH: f32 = 170.0;
+
+/// A heading that opens a group of settings.
+pub fn section_title(ui: &mut Ui, look: &Look, text: &str) {
+    ui.label(RichText::new(text).font(egui::FontId::new(13.5, look.strong.clone())));
+    ui.add_space(6.0);
+}
+
+/// One setting: its name in a column of its own, then the controls, all on a row as tall as a
+/// button so that every row of a window lines up.
+pub fn row(ui: &mut Ui, look: &Look, label: &str, controls: impl FnOnce(&mut Ui)) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let (rect, _) = ui.allocate_exact_size(
+            egui::vec2(LABEL_WIDTH, layout::BUTTON_HEIGHT),
+            egui::Sense::hover(),
+        );
+        ui.painter().text(
+            rect.left_center(),
+            egui::Align2::LEFT_CENTER,
+            label,
+            egui::TextStyle::Body.resolve(ui.style()),
+            color(look.palette.text_secondary),
+        );
+        controls(ui);
+    });
+    ui.add_space(4.0);
+}
+
+/// `keys` ("Ctrl+Shift+S") drawn as one small key cap per key.
+pub fn keycaps(ui: &mut Ui, look: &Look, keys: &str) {
     let p = &look.palette;
-    egui::Grid::new("shortcuts").num_columns(2).show(ui, |ui| {
-        for (keys, what) in shortcuts() {
-            ui.label(
-                RichText::new(keys)
-                    .monospace()
-                    .color(color(p.text_secondary)),
-            );
-            ui.label(tr(what));
-            ui.end_row();
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        for key in keys.split('+') {
+            egui::Frame::NONE
+                .fill(color(p.control_field_bg))
+                .stroke(egui::Stroke::new(1.0, color(p.border_default)))
+                .corner_radius(egui::CornerRadius::same(7))
+                .inner_margin(Margin::symmetric(8, 2))
+                .show(ui, |ui| {
+                    ui.label(
+                        RichText::new(key)
+                            .monospace()
+                            .size(12.0)
+                            .color(color(p.text_primary)),
+                    );
+                });
         }
     });
+}
+
+fn shortcuts_page(ui: &mut Ui, look: &Look) {
+    egui::Grid::new("shortcuts")
+        .num_columns(2)
+        .spacing([24.0, 10.0])
+        .min_col_width(150.0)
+        .show(ui, |ui| {
+            for (keys, what) in shortcuts() {
+                ui.label(RichText::new(tr(what)).color(color(look.palette.text_secondary)));
+                keycaps(ui, look, keys);
+                ui.end_row();
+            }
+        });
 }
