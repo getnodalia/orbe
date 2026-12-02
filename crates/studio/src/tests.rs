@@ -731,6 +731,50 @@ fn dragging_an_arrow_moves_the_selection_along_one_axis_as_one_undo_step() {
 }
 
 #[test]
+fn the_tool_decides_what_dragging_a_handle_does_and_choosing_one_never_edits() {
+    let (ctx, mut s) = space_studio();
+    let mesh = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    let revision = s.editor.revision();
+    s.apply(Action::Tool3(crate::gizmo3d::Tool::Scale));
+    assert_eq!(
+        s.editor.revision(),
+        revision,
+        "choosing a tool is not an edit"
+    );
+    let rect = s.view_rect.unwrap();
+    let camera = s.orbit.camera();
+    let aspect = rect.width() / rect.height();
+    let (origin, tips) = crate::gizmo3d::arrows(s.editor.tree(), mesh, &camera).unwrap();
+    let screen = |w| {
+        let (u, v) = camera.project(w, aspect).unwrap();
+        rect.min + egui::vec2(u * rect.width(), v * rect.height())
+    };
+    let (o, tip) = (screen(origin), screen(tips[0]));
+    let grab = o + (tip - o) * 0.5;
+    let drag_to = o + (tip - o) * 0.9;
+    frame_with(&ctx, &mut s, vec![pointer(grab)]);
+    frame_with(&ctx, &mut s, vec![button(grab, true)]);
+    frame_with(&ctx, &mut s, vec![pointer(drag_to)]);
+    frame_with(&ctx, &mut s, vec![pointer(drag_to + egui::vec2(0.5, 0.0))]);
+    frame_with(&ctx, &mut s, vec![button(drag_to, false)]);
+    let scale = match s.editor.tree().property(mesh, "scale") {
+        Some(orbe_core::Variant::Vec3(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    assert!(scale.x > 1.3, "{scale:?}");
+    assert!(
+        (scale.y - 1.0).abs() < 1e-3 && (scale.z - 1.0).abs() < 1e-3,
+        "{scale:?}"
+    );
+    assert!(
+        !matches!(s.editor.tree().property(mesh, "position"),
+            Some(orbe_core::Variant::Vec3(v)) if v.x.abs() > 1e-6),
+        "the node was not moved"
+    );
+}
+
+#[test]
 fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
     let (ctx, mut s) = space_studio();
     s.apply(Action::Select(s.editor.tree().root()));

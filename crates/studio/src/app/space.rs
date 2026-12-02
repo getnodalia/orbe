@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! What the pointer does in the 3D view while a scene is being edited: turn, slide and zoom the
-//! camera, pick a mesh, and drag the arrows that move the selection.
+//! camera, pick a mesh, and drag the handles that move, turn or scale the selection.
 
 use super::{Action, Studio};
-use crate::gizmo3d::{self, Axis};
+use crate::gizmo3d::{self, Axis, Tool};
+use crate::glyph;
 use crate::view3d;
 use egui::{Ui, Vec2};
 use nodalia_theme::creator::Look;
@@ -76,6 +77,18 @@ impl Studio {
         if response.hover_pos().and_then(grabbed).is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
         }
+        let key = |k: egui::Key| ui.input(|i| i.key_pressed(k) && !i.modifiers.any());
+        if response.hovered() && !ui.ctx().egui_wants_keyboard_input() {
+            for (k, mode) in [
+                (egui::Key::W, Tool::Move),
+                (egui::Key::E, Tool::Rotate),
+                (egui::Key::R, Tool::Scale),
+            ] {
+                if key(k) && self.tool3 != mode {
+                    actions.push(Action::Tool3(mode));
+                }
+            }
+        }
         let mut on_arrow = self.gizmo3.is_some();
         if response.drag_started() {
             let press = ui.input(|i| i.pointer.press_origin());
@@ -139,16 +152,69 @@ impl Studio {
             for (tip, tint) in tips.into_iter().zip(tints) {
                 let tint = color(tint);
                 painter.line_segment([origin, tip], egui::Stroke::new(2.5, tint));
-                let square = egui::Rect::from_center_size(tip, egui::vec2(11.0, 11.0));
-                painter.rect_filled(square, egui::CornerRadius::same(2), tint);
-                painter.rect_stroke(
-                    square,
-                    egui::CornerRadius::same(2),
-                    rim,
-                    egui::StrokeKind::Inside,
-                );
+                match self.tool3 {
+                    Tool::Rotate => {
+                        painter.circle(tip, 6.5, tint, rim);
+                    }
+                    mode => {
+                        let side = if mode == Tool::Scale { 14.0 } else { 11.0 };
+                        let square = egui::Rect::from_center_size(tip, egui::vec2(side, side));
+                        painter.rect_filled(square, egui::CornerRadius::same(2), tint);
+                        painter.rect_stroke(
+                            square,
+                            egui::CornerRadius::same(2),
+                            rim,
+                            egui::StrokeKind::Inside,
+                        );
+                    }
+                }
             }
             painter.circle(origin, 3.5, color(p.accent_default), rim);
+        }
+        self.tool_buttons(ui, look, response.rect, actions);
+    }
+
+    /// The three buttons in the corner of the 3D picture that choose what a handle does.
+    fn tool_buttons(&self, ui: &mut Ui, look: &Look, view: egui::Rect, actions: &mut Vec<Action>) {
+        let p = &look.palette;
+        let side = 30.0;
+        for (i, mode) in Tool::ALL.into_iter().enumerate() {
+            let rect = egui::Rect::from_min_size(
+                view.min + egui::vec2(10.0 + i as f32 * (side + 4.0), 10.0),
+                egui::vec2(side, side),
+            );
+            let response = ui.interact(
+                rect,
+                ui.make_persistent_id(("tool3", i)),
+                egui::Sense::click(),
+            );
+            let on = self.tool3 == mode;
+            let fill = if on {
+                color(p.accent_default)
+            } else if response.hovered() {
+                color(p.control_bg_hover)
+            } else {
+                color(p.surface_panel)
+            };
+            let ink = if on {
+                color(p.surface_panel)
+            } else {
+                color(p.text_primary)
+            };
+            let rounding = egui::CornerRadius::same(nodalia_theme::creator::layout::CONTROL_RADIUS);
+            ui.painter().rect_filled(rect, rounding, fill);
+            ui.painter().rect_stroke(
+                rect,
+                rounding,
+                egui::Stroke::new(1.0, color(p.border_default)),
+                egui::StrokeKind::Inside,
+            );
+            let icon =
+                egui::Rect::from_center_size(rect.center(), egui::vec2(glyph::SIZE, glyph::SIZE));
+            glyph::paint(ui, icon, mode.icon(), ink);
+            if response.clicked() {
+                actions.push(Action::Tool3(mode));
+            }
         }
     }
 }
