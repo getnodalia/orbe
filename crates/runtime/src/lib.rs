@@ -20,7 +20,15 @@
 //! | `mouse()` | The mouse position as a `vec2` |
 //! | `time()` | Seconds since the game started |
 //! | `print(value)` | Appends to [`Game::log`] |
+//!
+//! Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! `bodies` module for their properties), and animations added with [`Game::play_animation`]
+//! move node properties every update, before scripts run.
 
+mod bodies;
+
+use bodies::Bodies;
+use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, InputMap, InputState};
 use orbe_math::Vec2;
@@ -31,6 +39,8 @@ use orbe_script::{Host, Script, ScriptError, Vm};
 pub const MAX_SCRIPTS: usize = 10_000;
 /// Most lines the log keeps; older ones are dropped.
 pub const MAX_LOG_LINES: usize = 1_000;
+/// Most animations a game may play at once.
+pub const MAX_ANIMATIONS: usize = 1_000;
 
 /// A script that stopped because it failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,6 +49,11 @@ pub struct ScriptFailure {
     pub node: String,
     /// What went wrong.
     pub error: ScriptError,
+}
+
+struct Playing {
+    root: Handle<Node>,
+    player: Player,
 }
 
 struct Scripted {
@@ -56,6 +71,8 @@ pub struct Game {
     time: f64,
     log: Vec<String>,
     failures: Vec<ScriptFailure>,
+    bodies: Bodies,
+    players: Vec<Playing>,
 }
 
 /// The view of the game a running script gets.
@@ -167,8 +184,11 @@ impl Game {
     /// Starts a game from a scene. Every node with a string `script` property gets a script;
     /// a script that does not parse is recorded in [`Game::failures`] and skipped.
     pub fn new(tree: SceneTree, actions: InputMap) -> Game {
+        let bodies = Bodies::new(&tree);
         let mut game = Game {
             tree,
+            bodies,
+            players: Vec::new(),
             scripts: Vec::new(),
             actions,
             input: InputState::new(),
@@ -196,6 +216,33 @@ impl Game {
             }
         }
         game
+    }
+
+    /// Starts `animation` on the subtree under `root`: its tracks name nodes relative to `root`.
+    /// It plays once or loops as the animation says. At most [`MAX_ANIMATIONS`] play at once.
+    pub fn play_animation(&mut self, root: Handle<Node>, animation: Animation) -> bool {
+        if self.players.len() >= MAX_ANIMATIONS || self.tree.node(root).is_none() {
+            return false;
+        }
+        let mut player = Player::new(animation);
+        player.play();
+        self.players.push(Playing { root, player });
+        true
+    }
+
+    /// How many animations are still playing.
+    pub fn animation_count(&self) -> usize {
+        self.players.len()
+    }
+
+    /// How many nodes the physics world simulates.
+    pub fn body_count(&self) -> usize {
+        self.bodies.len()
+    }
+
+    /// Bodies that could not be created, as `path: reason`.
+    pub fn physics_problems(&self) -> &[String] {
+        self.bodies.problems()
     }
 
     /// The scene.
@@ -238,6 +285,18 @@ impl Game {
     pub fn update(&mut self, dt: f64) {
         let dt = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
         self.time += dt;
+        let step = dt as f32;
+        {
+            let Game { tree, players, .. } = &mut *self;
+            players.retain_mut(|p| {
+                if tree.node(p.root).is_none() {
+                    return false;
+                }
+                p.player.advance(step);
+                p.player.apply(tree, p.root);
+                p.player.playing()
+            });
+        }
         let Game {
             tree,
             scripts,
@@ -246,6 +305,7 @@ impl Game {
             time,
             log,
             failures,
+            ..
         } = self;
         let mut i = 0;
         while let Some(s) = scripts.get_mut(i) {
@@ -284,6 +344,7 @@ impl Game {
                 }
             }
         }
+        self.bodies.step(&mut self.tree, dt);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
     }

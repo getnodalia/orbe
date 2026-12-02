@@ -619,9 +619,11 @@ dependencies = [
 name = "orbe-runtime"
 version = "0.4.0-dev"
 dependencies = [
+ "orbe-anim",
  "orbe-core",
  "orbe-input",
  "orbe-math",
+ "orbe-physics",
  "orbe-scene",
  "orbe-script",
 ]
