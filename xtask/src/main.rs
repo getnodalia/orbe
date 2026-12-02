@@ -21,7 +21,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-input", 1),
     ("orbe-audio", 0),
     ("orbe-script", 2),
-    ("orbe-runtime", 3),
+    ("orbe-runtime", 4),
     ("orbe-render", 3),
     ("orbe-gpu", 4),
     ("orbe-physics3d", 2),

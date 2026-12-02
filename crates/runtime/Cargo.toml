@@ -13,6 +13,8 @@ orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
 orbe-script = { path = "../script" }
 orbe-input = { path = "../input" }
+orbe-anim = { path = "../anim" }
+orbe-physics = { path = "../physics" }
 
 [lints]
 workspace = true
