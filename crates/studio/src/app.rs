@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 //! The editor window: a top bar, the scene tree, the game view and the inspector.
 
+use crate::assets::Assets;
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
 use crate::settings::Settings;
-use crate::viewport::Viewport;
+use crate::viewport::{Scene, Viewport};
 use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
     TextureHandle, TextureOptions, Ui, UiBuilder,
@@ -18,7 +19,6 @@ use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::{Handle, Variant};
 use orbe_editor::{Editor, NODE_KINDS};
 use orbe_math::{Color, Vec2};
-use orbe_render::Textures;
 use orbe_scene::Node;
 use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
@@ -96,6 +96,8 @@ pub struct Studio {
     path_text: String,
     status: Option<(String, bool)>,
     viewport: Viewport,
+    /// The images the scene names.
+    pub(crate) assets: Assets,
     name_buf: String,
     name_for: Option<Handle<Node>>,
     editing: Option<(String, String)>,
@@ -147,6 +149,7 @@ impl Studio {
             path_text: String::new(),
             status: None,
             viewport: Viewport::default(),
+            assets: Assets::new(ctx),
             name_buf: String::new(),
             name_for: None,
             editing: None,
@@ -394,6 +397,7 @@ impl Studio {
                 let path = PathBuf::from(self.path_text.trim());
                 let r = self.editor.open(&path);
                 if r.is_ok() {
+                    self.assets.set_scene(Some(&path));
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
                 }
                 r
@@ -417,6 +421,7 @@ impl Studio {
                 let path = PathBuf::from(self.path_text.trim());
                 let r = self.editor.save(&path);
                 if r.is_ok() {
+                    self.assets.set_scene(Some(&path));
                     self.status = Some((tr_with("Saved {}", &self.path_text), false));
                 }
                 r
@@ -803,15 +808,30 @@ impl Studio {
                         Some(play) => play.frames(),
                         None => self.editor.revision(),
                     };
-                    let textures = Textures::new();
                     let tree = match &self.play {
                         Some(play) => play.tree(),
                         None => self.editor.tree(),
                     };
-                    let camera = orbe_render::scene_camera(tree, &textures);
+                    // A running game may change its images, so it is looked at twice a second.
+                    let stamp = if playing {
+                        revision / 30 * 2 + 1
+                    } else {
+                        revision * 2
+                    };
+                    if let Some(problem) = self.assets.refresh(tree, stamp).into_iter().next() {
+                        self.status = Some((problem, true));
+                    }
+                    let textures = self.assets.textures();
+                    let camera = orbe_render::scene_camera(tree, textures);
                     let ctx = ui.ctx().clone();
-                    let Some(texture) = self.viewport.picture(&ctx, tree, revision, w, h, clear)
-                    else {
+                    let generation = self.assets.generation();
+                    let scene = Scene {
+                        tree,
+                        revision,
+                        textures,
+                        generation,
+                    };
+                    let Some(texture) = self.viewport.picture(&ctx, scene, w, h, clear) else {
                         return;
                     };
                     let response = ui.add(
@@ -844,7 +864,7 @@ impl Studio {
                     };
                     let selection = self.editor.selection();
                     let outline = selection.and_then(|sel| {
-                        orbe_render::outline(self.editor.tree(), &textures, sel)
+                        orbe_render::outline(self.editor.tree(), textures, sel)
                             .map(|corners| (sel, corners))
                     });
                     // The origin, the scale handle and the rotate handle, in screen points.
@@ -900,7 +920,7 @@ impl Studio {
                     if let (true, false, Some(pos)) =
                         (picks, on_handle, response.interact_pointer_pos())
                     {
-                        let hit = orbe_render::pick(self.editor.tree(), &textures, to_world(pos));
+                        let hit = orbe_render::pick(self.editor.tree(), textures, to_world(pos));
                         actions.push(match hit {
                             Some(node) => Action::Select(node),
                             None => Action::Deselect,
@@ -986,7 +1006,7 @@ fn menu_button(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
 #[cfg(test)]
 impl Studio {
     /// What the game view was last drawn for.
-    pub(crate) fn viewport_key(&self) -> Option<(u64, u32, u32, [u32; 4])> {
+    pub(crate) fn viewport_key(&self) -> Option<(u64, u64, u32, u32, [u32; 4])> {
         self.viewport.key()
     }
 }

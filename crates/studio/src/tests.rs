@@ -463,3 +463,93 @@ fn a_handle_drag_that_cannot_start_or_a_playing_game_changes_nothing() {
     s.apply(Action::GizmoBegin(Kind::Scale, Vec2::new(5.0, 5.0)));
     assert!(s.status().is_some_and(|(_, error)| error));
 }
+
+/// A folder holding the logo as `art/logo.png`, and a scene with one sprite that names it.
+fn sprite_project(name: &str, texture: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("art")).unwrap();
+    std::fs::write(
+        dir.join("art/logo.png"),
+        include_bytes!("../../../misc/logo/hicolor/128x128/apps/dev.danielmiguelt.Orbe.png"),
+    )
+    .unwrap();
+    let scene = dir.join("level.orbe");
+    let mut editor = orbe_editor::Editor::new().unwrap();
+    let sprite = editor.add_node(editor.tree().root(), "Sprite2D").unwrap();
+    editor
+        .set_property(sprite, "texture", orbe_core::Variant::Str(texture.into()))
+        .unwrap();
+    editor.save(&scene).unwrap();
+    (dir, scene)
+}
+
+fn wait_for_images(ctx: &Context, s: &mut Studio) {
+    for _ in 0..400 {
+        frame(ctx, s);
+        if s.assets.pending() == 0 {
+            frame(ctx, s);
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    panic!("the images never arrived");
+}
+
+#[test]
+fn a_sprite_gets_its_image_from_the_project_folder() {
+    let (dir, scene) = sprite_project("sprite", "res://art/logo.png");
+    let (ctx, mut s) = studio();
+    frame(&ctx, &mut s);
+    let before = s.viewport_key();
+    s.open_path(&scene.to_string_lossy());
+    assert!(s.status().is_some_and(|(_, error)| !error));
+    wait_for_images(&ctx, &mut s);
+    assert!(s.assets.textures().get("res://art/logo.png").is_some());
+    assert_ne!(s.viewport_key(), before);
+    assert!(s.status().is_some_and(|(_, error)| !error));
+    // The picture was drawn again once the image arrived, and it is not asked for again.
+    let key = s.viewport_key();
+    frame(&ctx, &mut s);
+    assert_eq!(s.viewport_key(), key);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_plain_path_is_read_beside_the_scene() {
+    let (dir, scene) = sprite_project("plain", "art/logo.png");
+    let (ctx, mut s) = studio();
+    s.open_path(&scene.to_string_lossy());
+    wait_for_images(&ctx, &mut s);
+    assert!(s.assets.textures().get("art/logo.png").is_some());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_missing_or_hostile_image_is_reported_once_and_does_not_stop_the_view() {
+    for texture in ["res://art/missing.png", "res://../../etc/passwd.png"] {
+        let (dir, scene) = sprite_project("missing", texture);
+        let (ctx, mut s) = studio();
+        s.open_path(&scene.to_string_lossy());
+        wait_for_images(&ctx, &mut s);
+        let (message, error) = s.status().map(|(m, e)| (m.to_string(), e)).unwrap();
+        assert!(error && message.contains(texture), "{message}");
+        s.apply(Action::Select(s.editor.tree().root()));
+        frame(&ctx, &mut s);
+        assert!(s.assets.textures().get(texture).is_none());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn a_scene_without_a_file_cannot_load_images_and_says_so() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Sprite2D"));
+    s.apply(Action::SetProperty(
+        "texture".into(),
+        "\"res://art/logo.png\"".into(),
+    ));
+    frame(&ctx, &mut s);
+    assert!(s
+        .status()
+        .is_some_and(|(m, e)| e && m.contains("save the scene")));
+}
