@@ -132,11 +132,14 @@ impl Editor {
         self.selection = node.filter(|h| self.tree.node(*h).is_some());
     }
 
+<<<<<<< HEAD
     /// A number that changes whenever the scene does, for a view to know when to redraw.
     pub fn revision(&self) -> u64 {
         self.revision
     }
 
+=======
+>>>>>>> 961f3c0fcc1d38ea0cbbe8b0e05b00c076bdd584
     /// Whether there are edits since the scene was created, opened or saved.
     pub fn is_modified(&self) -> bool {
         self.revision != self.saved
