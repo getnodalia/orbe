@@ -731,6 +731,25 @@ fn dragging_an_arrow_moves_the_selection_along_one_axis_as_one_undo_step() {
 }
 
 #[test]
+fn a_game_that_asks_for_a_sound_in_an_unsaved_scene_says_to_save_and_stops_cleanly() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("AudioStreamPlayer"));
+    s.apply(Action::SetProperty("stream".into(), "\"boom.wav\"".into()));
+    s.apply(Action::SetProperty("autoplay".into(), "true".into()));
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let (message, problem) = s.status().expect("the request is reported");
+    assert!(problem && message.contains("save the scene"), "{message}");
+    assert!(
+        s.speaker.is_none(),
+        "no output is opened for a sound that cannot be found"
+    );
+    s.apply(Action::Stop);
+    assert!(s.speaker.is_none());
+}
+
+#[test]
 fn the_tool_decides_what_dragging_a_handle_does_and_choosing_one_never_edits() {
     let (ctx, mut s) = space_studio();
     let mesh = s.editor.selection().unwrap();

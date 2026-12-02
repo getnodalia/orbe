@@ -21,11 +21,13 @@
 //! | `time()` | Seconds since the game started |
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
-//! Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
 mod bodies;
+mod sound;
 
 use bodies::Bodies;
 use orbe_anim::{Animation, Player};
@@ -34,6 +36,8 @@ use orbe_input::{Event, InputMap, InputState};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
 use orbe_script::{Host, Script, ScriptError, Vm};
+use sound::Sounds;
+pub use sound::{SoundRequest, MAX_PENDING};
 
 /// Most scripted nodes a game may run.
 pub const MAX_SCRIPTS: usize = 10_000;
@@ -73,6 +77,7 @@ pub struct Game {
     failures: Vec<ScriptFailure>,
     bodies: Bodies,
     players: Vec<Playing>,
+    sounds: Sounds,
 }
 
 /// The view of the game a running script gets.
@@ -184,10 +189,13 @@ impl Game {
     /// Starts a game from a scene. Every node with a string `script` property gets a script;
     /// a script that does not parse is recorded in [`Game::failures`] and skipped.
     pub fn new(tree: SceneTree, actions: InputMap) -> Game {
+        let mut tree = tree;
         let bodies = Bodies::new(&tree);
+        let sounds = Sounds::new(&mut tree);
         let mut game = Game {
             tree,
             bodies,
+            sounds,
             players: Vec::new(),
             scripts: Vec::new(),
             actions,
@@ -345,8 +353,14 @@ impl Game {
             }
         }
         self.bodies.step(&mut self.tree, dt);
+        self.sounds.step(&mut self.tree);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
+    }
+
+    /// The sounds asked for since the last call, oldest first.
+    pub fn take_sounds(&mut self) -> Vec<SoundRequest> {
+        self.sounds.take()
     }
 
     /// The mouse position, for a front end to display.

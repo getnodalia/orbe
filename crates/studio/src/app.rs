@@ -140,6 +140,8 @@ pub struct Studio {
     waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
+    /// The sound output of the running game, opened when it first asks for a sound.
+    pub(crate) speaker: Option<crate::sound::Speaker>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// The rotate or scale handle being dragged.
@@ -199,6 +201,7 @@ impl Studio {
             launcher: picker::system(),
             waiting: None,
             play: None,
+            speaker: None,
             view_rect: None,
             gizmo: None,
             gizmo3: None,
@@ -404,6 +407,7 @@ impl Studio {
             Action::Play => {
                 self.gizmo = None;
                 self.gizmo3 = None;
+                self.speaker = None;
                 let play = Play::start(self.editor.tree(), self.project.input.clone());
                 self.status = play
                     .physics_problems()
@@ -415,6 +419,7 @@ impl Studio {
             }
             Action::Stop => {
                 self.play = None;
+                self.speaker = None;
                 self.viewport.forget();
                 Ok(())
             }
@@ -452,6 +457,7 @@ impl Studio {
             }
             Action::Open => {
                 self.play = None;
+                self.speaker = None;
                 let path = PathBuf::from(self.path_text.trim());
                 let r = self.editor.open(&path);
                 if r.is_ok() {
@@ -601,10 +607,42 @@ impl Studio {
             f64::from(i.stable_dt)
         });
         game.step(dt);
-        if let Some(news) = game.news() {
+        let news = game.news();
+        let sounds = game.take_sounds();
+        if let Some(news) = news {
             self.status = Some((news, true));
         }
+        self.play_sounds(sounds);
         ctx.request_repaint();
+    }
+
+    /// Starts the sounds a game asked for, opening the sound output the first time; whatever
+    /// goes wrong shows in the status line.
+    fn play_sounds(&mut self, sounds: Vec<orbe_runtime::SoundRequest>) {
+        for request in sounds {
+            let file = match self.assets.resolve(&request.stream, "wav", "WAV sounds") {
+                Ok(file) => file,
+                Err(e) => {
+                    self.status = Some((format!("{}: {e}", request.node), true));
+                    continue;
+                }
+            };
+            if self.speaker.is_none() {
+                match crate::sound::Speaker::open() {
+                    Ok(speaker) => self.speaker = Some(speaker),
+                    Err(e) => {
+                        self.status = Some((e, true));
+                        return;
+                    }
+                }
+            }
+            if let Some(speaker) = &self.speaker {
+                speaker.play(file, request.volume, request.looping);
+            }
+        }
+        if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
+            self.status = Some((problem, true));
+        }
     }
 
     /// Moves `node` by `delta` (world units): its position changes by that much as seen from its

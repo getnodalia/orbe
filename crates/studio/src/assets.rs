@@ -70,10 +70,21 @@ pub fn project_root(scene: &Path) -> Option<PathBuf> {
 /// The file a `texture` value names under `root`. `res://` paths start at the project root and
 /// plain ones at the scene's folder; neither may leave the root.
 pub fn locate(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
+    locate_as(root, scene_folder, value, "png", "PNG images")
+}
+
+/// Like [`locate`] for a file with the extension `extension`; `what` names such files in errors.
+pub fn locate_as(
+    root: &Path,
+    scene_folder: &Path,
+    value: &str,
+    extension: &str,
+    what: &str,
+) -> Result<PathBuf, String> {
     let (base, tail) = if value.starts_with("res://") {
         (root, value.to_string())
     } else if value.starts_with("user://") {
-        return Err("images in user:// are not loaded in the editor".into());
+        return Err("files in user:// are not loaded in the editor".into());
     } else if value.contains("://") || value.starts_with('/') {
         return Err("the path must be inside the project".into());
     } else {
@@ -83,8 +94,8 @@ pub fn locate(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, 
     if path.scheme() != Scheme::Res {
         return Err("the path must be inside the project".into());
     }
-    if path.extension().as_deref() != Some("png") {
-        return Err("only PNG images are loaded".into());
+    if path.extension().as_deref() != Some(extension) {
+        return Err(format!("only {what} are loaded"));
     }
     let mut file = base.to_path_buf();
     file.extend(path.segments());
@@ -160,6 +171,15 @@ impl Assets {
             self.seen.clear();
             self.pending = 0;
             self.generation += 1;
+        }
+    }
+
+    /// The file a `value` of the scene names, with the extension `extension` (`what` names such
+    /// files in errors); `Err` while the scene has no file or when the path is not allowed.
+    pub fn resolve(&self, value: &str, extension: &str, what: &str) -> Result<PathBuf, String> {
+        match (&self.root, &self.folder) {
+            (Some(root), Some(folder)) => locate_as(root, folder, value, extension, what),
+            _ => Err("save the scene to load its files".into()),
         }
     }
 

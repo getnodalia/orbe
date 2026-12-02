@@ -2040,6 +2040,7 @@ dependencies = [
  "eframe",
  "egui",
  "nodalia-theme",
+ "orbe-audio",
  "orbe-core",
  "orbe-editor",
  "orbe-image",

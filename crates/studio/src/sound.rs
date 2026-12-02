@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: MIT
+//! Sound while a game plays in the editor.
+//!
+//! A [`Speaker`] owns a thread that reads and decodes the WAV files a game asks for, mixes them
+//! with `orbe-audio` and writes the result as raw 32-bit float stereo to the standard input of a
+//! small system player (`paplay`, which PipeWire's pulse layer also provides, or `aplay`). The
+//! editor never waits for the disk, the decoder or the sound card, and a pipe that blocks only
+//! blocks that thread. Only Linux has an output so far; elsewhere [`Speaker::open`] says so.
+
+use orbe_audio::{Mixer, Sound};
+use std::collections::HashMap;
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Child, Command as Process, Stdio};
+use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
+use std::sync::Arc;
+
+/// The rate the mixer and the player work at.
+const RATE: u32 = 48_000;
+/// Frames mixed and written at a time (about 21 ms).
+const BLOCK: usize = 1024;
+/// Largest sound file read, in bytes.
+const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
+/// Most different sounds kept decoded.
+const MAX_CACHED: usize = 64;
+
+enum Command {
+    Play {
+        file: PathBuf,
+        volume: f32,
+        looping: bool,
+    },
+}
+
+/// The sound output of a running game.
+pub struct Speaker {
+    commands: Sender<Command>,
+    problems: Receiver<String>,
+}
+
+fn load(file: &PathBuf) -> Result<Sound, String> {
+    let len = std::fs::metadata(file).map_err(|e| e.to_string())?.len();
+    if len > MAX_FILE_BYTES {
+        return Err("the file is too large".into());
+    }
+    let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
+    Sound::from_wav(&bytes).map_err(|e| e.to_string())
+}
+
+/// The programs that can play raw float stereo from their standard input, with their arguments.
+fn players() -> Vec<(&'static str, Vec<&'static str>)> {
+    vec![
+        (
+            "paplay",
+            vec![
+                "--raw",
+                "--rate=48000",
+                "--channels=2",
+                "--format=float32le",
+            ],
+        ),
+        (
+            "aplay",
+            vec![
+                "-q", "-t", "raw", "-f", "FLOAT_LE", "-r", "48000", "-c", "2",
+            ],
+        ),
+    ]
+}
+
+fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) {
+    let Some(mut out) = child.stdin.take() else {
+        let _ = child.kill();
+        return;
+    };
+    let Some(mut mixer) = Mixer::new(RATE) else {
+        return;
+    };
+    let mut cache: HashMap<PathBuf, Arc<Sound>> = HashMap::new();
+    let mut block = vec![0.0f32; BLOCK * 2];
+    let mut bytes = Vec::with_capacity(block.len() * 4);
+    let mut play = |mixer: &mut Mixer, command: Command| {
+        let Command::Play {
+            file,
+            volume,
+            looping,
+        } = command;
+        let sound = match cache.get(&file) {
+            Some(sound) => Arc::clone(sound),
+            None => match load(&file) {
+                Ok(sound) => {
+                    let sound = Arc::new(sound);
+                    if cache.len() < MAX_CACHED {
+                        cache.insert(file.clone(), Arc::clone(&sound));
+                    }
+                    sound
+                }
+                Err(e) => {
+                    let _ = problems.send(format!("{}: {e}", file.display()));
+                    return;
+                }
+            },
+        };
+        mixer.play(sound, volume, 0.0, 1.0, looping);
+    };
+    'run: loop {
+        if mixer.voice_count() == 0 {
+            // Nothing to hear: wait for the next request instead of writing silence.
+            match commands.recv() {
+                Ok(command) => play(&mut mixer, command),
+                Err(_) => break,
+            }
+        }
+        loop {
+            match commands.try_recv() {
+                Ok(command) => play(&mut mixer, command),
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => break 'run,
+            }
+        }
+        mixer.mix(&mut block);
+        bytes.clear();
+        for sample in &block {
+            bytes.extend_from_slice(&sample.to_le_bytes());
+        }
+        if out.write_all(&bytes).is_err() {
+            break;
+        }
+    }
+    drop(out);
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+impl Speaker {
+    /// Opens the system's sound output, or says why it cannot.
+    pub fn open() -> Result<Speaker, String> {
+        if !cfg!(target_os = "linux") {
+            return Err("sound is not played on this system yet".into());
+        }
+        for (program, args) in players() {
+            if let Ok(speaker) = Speaker::through(program, &args) {
+                return Ok(speaker);
+            }
+        }
+        Err("no sound player found (install paplay or aplay)".into())
+    }
+
+    /// Writes the mix to the standard input of `program` run with `args`.
+    pub fn through(program: &str, args: &[&str]) -> Result<Speaker, String> {
+        let child = Process::new(program)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("{program}: {e}"))?;
+        let (commands, command_rx) = channel();
+        let (problem_tx, problems) = channel();
+        std::thread::Builder::new()
+            .name("orbe-sound".into())
+            .spawn(move || run(command_rx, problem_tx, child))
+            .map_err(|e| e.to_string())?;
+        Ok(Speaker { commands, problems })
+    }
+
+    /// Asks for the WAV file `file` to be played; whether it could be read is reported later by
+    /// [`Speaker::problem`].
+    pub fn play(&self, file: PathBuf, volume: f32, looping: bool) -> bool {
+        self.commands
+            .send(Command::Play {
+                file,
+                volume,
+                looping,
+            })
+            .is_ok()
+    }
+
+    /// The next file that could not be played, as `path: reason`.
+    pub fn problem(&self) -> Option<String> {
+        self.problems.try_recv().ok()
+    }
+}
+
+#[cfg(test)]
+#[cfg(unix)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    fn wav(frames: usize) -> Vec<u8> {
+        let samples: Vec<i16> = (0..frames)
+            .map(|i| ((i as f32 * 0.1).sin() * 12_000.0) as i16)
+            .collect();
+        let data_len = (samples.len() * 2) as u32;
+        let mut v = Vec::new();
+        v.extend_from_slice(b"RIFF");
+        v.extend_from_slice(&(36 + data_len).to_le_bytes());
+        v.extend_from_slice(b"WAVEfmt ");
+        v.extend_from_slice(&16u32.to_le_bytes());
+        v.extend_from_slice(&1u16.to_le_bytes());
+        v.extend_from_slice(&1u16.to_le_bytes());
+        v.extend_from_slice(&RATE.to_le_bytes());
+        v.extend_from_slice(&(RATE * 2).to_le_bytes());
+        v.extend_from_slice(&2u16.to_le_bytes());
+        v.extend_from_slice(&16u16.to_le_bytes());
+        v.extend_from_slice(b"data");
+        v.extend_from_slice(&data_len.to_le_bytes());
+        for s in samples {
+            v.extend_from_slice(&s.to_le_bytes());
+        }
+        v
+    }
+
+    fn temp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("orbe-studio-sound-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join(name)
+    }
+
+    #[test]
+    fn a_requested_wav_reaches_the_player_as_float_stereo_and_a_bad_one_is_reported() {
+        let sound = temp("tone.wav");
+        std::fs::write(&sound, wav(4800)).unwrap();
+        let out = temp("out.raw");
+        let _ = std::fs::remove_file(&out);
+        let speaker = Speaker::through("sh", &["-c", &format!("cat > '{}'", out.display())])
+            .expect("sh starts");
+        assert!(speaker.play(sound, 1.0, false));
+        assert!(speaker.play(temp("missing.wav"), 1.0, false));
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut problem = None;
+        while problem.is_none() && Instant::now() < deadline {
+            problem = speaker.problem();
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let problem = problem.expect("the missing file is reported");
+        assert!(problem.contains("missing.wav"), "{problem}");
+        // A block written is a whole number of stereo float frames and holds sound.
+        while std::fs::metadata(&out).map(|m| m.len()).unwrap_or(0) < (BLOCK * 8) as u64 {
+            assert!(Instant::now() < deadline, "the player got no audio");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        drop(speaker);
+        let bytes = std::fs::read(&out).unwrap();
+        assert_eq!(bytes.len() % 8, 0);
+        let peak = bytes
+            .chunks_exact(4)
+            .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs())
+            .fold(0.0f32, f32::max);
+        assert!(peak > 0.1 && peak <= 1.0, "{peak}");
+    }
+
+    #[test]
+    fn a_missing_player_program_is_an_error_not_a_crash() {
+        assert!(Speaker::through("orbe-no-such-player", &[]).is_err());
+    }
+}

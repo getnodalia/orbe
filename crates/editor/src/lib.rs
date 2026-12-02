@@ -41,6 +41,7 @@ pub const NODE_KINDS: &[&str] = &[
     "MeshInstance3D",
     "Camera3D",
     "DirectionalLight3D",
+    "AudioStreamPlayer",
 ];
 
 /// Why an editor action failed.
