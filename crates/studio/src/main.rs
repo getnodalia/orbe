@@ -16,6 +16,7 @@ mod app;
 mod chrome;
 mod dialogs;
 mod i18n;
+mod settings;
 mod viewport;
 
 use std::process::ExitCode;
@@ -35,6 +36,10 @@ fn main() -> ExitCode {
             path => open = Some(path.to_string()),
         }
     }
+    let settings_path = settings::Settings::default_path();
+    let settings = settings_path
+        .as_deref()
+        .map_or_else(settings::Settings::default, settings::Settings::load);
     let options = eframe::NativeOptions {
         viewport: chrome::frame(
             egui::ViewportBuilder::default()
@@ -42,7 +47,7 @@ fn main() -> ExitCode {
                 .with_app_id("dev.danielmiguelt.Orbe")
                 .with_inner_size([1280.0, 800.0])
                 .with_min_inner_size([800.0, 500.0]),
-            chrome::NDL_CONTROLS_POSSIBLE,
+            chrome::NDL_CONTROLS_POSSIBLE && settings.ndl_controls,
         ),
         ..Default::default()
     };
@@ -51,6 +56,7 @@ fn main() -> ExitCode {
         options,
         Box::new(move |cc| {
             let mut studio = app::Studio::new(&cc.egui_ctx)?;
+            studio.configure(settings, settings_path);
             if let Some(path) = &open {
                 studio.open_path(path);
             }

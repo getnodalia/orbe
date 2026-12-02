@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: MIT
+//! The editor's settings, kept in a small text file in the person's configuration folder.
+//! A missing, unreadable or odd file means the defaults; it never stops the editor.
+
+use egui::ThemePreference;
+use std::path::{Path, PathBuf};
+
+/// Largest settings file read, in bytes.
+const MAX_BYTES: u64 = 16 * 1024;
+
+/// What the person chose in Preferences.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    /// Light, dark or follow the system.
+    pub theme: ThemePreference,
+    /// Whether Orbe draws its own window controls (Linux only).
+    pub ndl_controls: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            theme: ThemePreference::System,
+            ndl_controls: true,
+        }
+    }
+}
+
+impl Settings {
+    /// The settings in `text`: `key = value` lines, `#` comments; anything else is skipped.
+    pub fn parse(text: &str) -> Settings {
+        let mut settings = Settings::default();
+        for line in text.lines() {
+            let line = line.trim();
+            if line.starts_with('#') {
+                continue;
+            }
+            let Some((key, value)) = line.split_once('=') else {
+                continue;
+            };
+            let value = value.trim().to_ascii_lowercase();
+            match key.trim().to_ascii_lowercase().as_str() {
+                "theme" => match value.as_str() {
+                    "system" => settings.theme = ThemePreference::System,
+                    "light" => settings.theme = ThemePreference::Light,
+                    "dark" => settings.theme = ThemePreference::Dark,
+                    _ => {}
+                },
+                "window_controls" => match value.as_str() {
+                    "nodalia" => settings.ndl_controls = true,
+                    "desktop" => settings.ndl_controls = false,
+                    _ => {}
+                },
+                _ => {}
+            }
+        }
+        settings
+    }
+
+    /// The settings as the text of the file.
+    pub fn to_text(self) -> String {
+        let theme = match self.theme {
+            ThemePreference::System => "system",
+            ThemePreference::Light => "light",
+            ThemePreference::Dark => "dark",
+        };
+        let controls = if self.ndl_controls {
+            "nodalia"
+        } else {
+            "desktop"
+        };
+        format!("# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\n")
+    }
+
+    /// Where the file lives: `orbe/studio.ini` in the configuration folder of the platform.
+    pub fn default_path() -> Option<PathBuf> {
+        let base = if cfg!(windows) {
+            std::env::var_os("APPDATA").map(PathBuf::from)
+        } else if cfg!(target_os = "macos") {
+            std::env::var_os("HOME")
+                .map(|h| PathBuf::from(h).join("Library").join("Application Support"))
+        } else {
+            std::env::var_os("XDG_CONFIG_HOME")
+                .filter(|v| !v.is_empty())
+                .map(PathBuf::from)
+                .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+        };
+        base.filter(|b| b.is_absolute())
+            .map(|b| b.join("orbe").join("studio.ini"))
+    }
+
+    /// The settings stored at `path`, or the defaults.
+    pub fn load(path: &Path) -> Settings {
+        let too_big = std::fs::metadata(path).map_or(true, |m| m.len() > MAX_BYTES);
+        if too_big {
+            return Settings::default();
+        }
+        std::fs::read_to_string(path).map_or_else(|_| Settings::default(), |t| Settings::parse(&t))
+    }
+
+    /// Writes the settings to `path` without ever leaving a half-written file.
+    pub fn save(&self, path: &Path) -> std::io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let temp = path.with_extension("ini.tmp");
+        std::fs::write(&temp, self.to_text())?;
+        std::fs::rename(&temp, path)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_round_trip() {
+        for theme in [
+            ThemePreference::System,
+            ThemePreference::Light,
+            ThemePreference::Dark,
+        ] {
+            for ndl_controls in [true, false] {
+                let s = Settings {
+                    theme,
+                    ndl_controls,
+                };
+                assert_eq!(Settings::parse(&s.to_text()), s);
+            }
+        }
+    }
+
+    #[test]
+    fn odd_text_means_the_defaults() {
+        let d = Settings::default();
+        assert_eq!(Settings::parse(""), d);
+        assert_eq!(
+            Settings::parse("\u{0}\u{1}= = ==\ntheme\ntheme = purple\n"),
+            d
+        );
+        assert_eq!(Settings::parse("# theme = dark\n"), d);
+        assert_eq!(
+            Settings::parse("  THEME =  Dark \n").theme,
+            ThemePreference::Dark
+        );
+    }
+
+    #[test]
+    fn a_missing_or_huge_file_means_the_defaults_and_saving_creates_the_folder() {
+        let dir = std::env::temp_dir().join(format!("orbe-settings-{}", std::process::id()));
+        let path = dir.join("nested").join("studio.ini");
+        assert_eq!(Settings::load(&path), Settings::default());
+        let s = Settings {
+            theme: ThemePreference::Light,
+            ndl_controls: false,
+        };
+        s.save(&path).unwrap();
+        assert_eq!(Settings::load(&path), s);
+        std::fs::write(&path, "x".repeat(20_000)).unwrap();
+        assert_eq!(Settings::load(&path), Settings::default());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
