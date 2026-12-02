@@ -1,0 +1,403 @@
+// SPDX-License-Identifier: MIT
+//! The editor window: a top bar, the scene tree, the game view and the inspector.
+
+use crate::i18n::{tr, tr_with};
+use crate::viewport::Viewport;
+use egui::{Context, Frame, Key, Margin, Modifiers, RichText, TextEdit, Ui};
+use nodalia_theme::creator::{self as cr, Look};
+use nodalia_theme::for_egui::{self, color, Appearance};
+use nodalia_theme::{Accent, Mode};
+use orbe_core::Handle;
+use orbe_editor::{Editor, NODE_KINDS};
+use orbe_math::Color;
+use orbe_scene::Node;
+use std::path::PathBuf;
+
+/// Something the person asked for, collected while drawing and applied afterwards.
+#[derive(Debug, PartialEq)]
+pub enum Action {
+    Select(Handle<Node>),
+    Add(&'static str),
+    Delete,
+    Duplicate,
+    Undo,
+    Redo,
+    Open,
+    Save,
+    Rename(String),
+    SetProperty(String, String),
+    RemoveProperty(String),
+}
+
+/// The editor.
+pub struct Studio {
+    pub(crate) editor: Editor,
+    path_text: String,
+    status: Option<(String, bool)>,
+    viewport: Viewport,
+    name_buf: String,
+    name_for: Option<Handle<Node>>,
+    editing: Option<(String, String)>,
+    new_key: String,
+    new_value: String,
+}
+
+fn mode_of(ctx: &Context) -> Mode {
+    if ctx.theme() == egui::Theme::Dark {
+        Mode::Dark
+    } else {
+        Mode::Light
+    }
+}
+
+impl Studio {
+    /// A new, empty scene.
+    pub fn new(ctx: &Context) -> Result<Studio, orbe_editor::EditError> {
+        for_egui::apply_system(
+            ctx,
+            &Appearance {
+                accent: Accent::Orbe,
+                ..Appearance::default()
+            },
+        );
+        let editor = Editor::new()?;
+        Ok(Studio {
+            editor,
+            path_text: String::new(),
+            status: None,
+            viewport: Viewport::default(),
+            name_buf: String::new(),
+            name_for: None,
+            editing: None,
+            new_key: String::new(),
+            new_value: String::new(),
+        })
+    }
+
+    /// Opens `path` at start-up.
+    pub fn open_path(&mut self, path: &str) {
+        self.path_text = path.to_string();
+        self.apply(Action::Open);
+    }
+
+    /// Draws one frame and applies what the person did.
+    pub fn show(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let ctx = &ctx;
+        let look = Look::new(mode_of(ctx).palette_with(Accent::Orbe));
+        let mut actions = Vec::new();
+        self.shortcuts(ctx, &mut actions);
+        self.top_bar(ui, &look, &mut actions);
+        self.scene_panel(ui, &look, &mut actions);
+        self.inspector_panel(ui, &look, &mut actions);
+        self.center_panel(ui, &look);
+        for action in actions {
+            self.apply(action);
+        }
+    }
+
+    fn shortcuts(&self, ctx: &Context, actions: &mut Vec<Action>) {
+        ctx.input_mut(|i| {
+            if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
+                || i.consume_key(Modifiers::COMMAND, Key::Y)
+            {
+                actions.push(Action::Redo);
+            } else if i.consume_key(Modifiers::COMMAND, Key::Z) {
+                actions.push(Action::Undo);
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::S) {
+                actions.push(Action::Save);
+            }
+        });
+    }
+
+    /// Does `action`; a failure becomes the status message.
+    pub fn apply(&mut self, action: Action) {
+        let selected = self.editor.selection();
+        let result: Result<(), orbe_editor::EditError> = match action {
+            Action::Select(h) => {
+                self.editor.select(Some(h));
+                Ok(())
+            }
+            Action::Add(kind) => {
+                let parent = selected.unwrap_or_else(|| self.editor.tree().root());
+                self.editor.add_node(parent, kind).map(|_| ())
+            }
+            Action::Delete => match selected {
+                Some(h) => self.editor.remove_node(h),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
+            Action::Duplicate => match selected {
+                Some(h) => self.editor.duplicate(h).map(|_| ()),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
+            Action::Undo => {
+                self.editor.undo();
+                Ok(())
+            }
+            Action::Redo => {
+                self.editor.redo();
+                Ok(())
+            }
+            Action::Open => {
+                let path = PathBuf::from(self.path_text.trim());
+                let r = self.editor.open(&path);
+                if r.is_ok() {
+                    self.status = Some((tr_with("Opened {}", &self.path_text), false));
+                }
+                r
+            }
+            Action::Save => {
+                let path = PathBuf::from(self.path_text.trim());
+                let r = self.editor.save(&path);
+                if r.is_ok() {
+                    self.status = Some((tr_with("Saved {}", &self.path_text), false));
+                }
+                r
+            }
+            Action::Rename(name) => match selected {
+                Some(h) => self.editor.rename(h, &name),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
+            Action::SetProperty(key, text) => match selected {
+                Some(h) => self.editor.set_property_text(h, &key, &text),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
+            Action::RemoveProperty(key) => match selected {
+                Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
+        };
+        if let Err(e) = result {
+            self.status = Some((e.to_string(), true));
+        }
+    }
+
+    /// The text of the status message and whether it reports a problem.
+    #[cfg(test)]
+    pub fn status(&self) -> Option<(&str, bool)> {
+        self.status.as_ref().map(|(m, e)| (m.as_str(), *e))
+    }
+
+    fn top_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let p = &look.palette;
+        egui::Panel::top("top-bar")
+            .frame(
+                Frame::NONE
+                    .fill(color(p.surface_window))
+                    .inner_margin(Margin::symmetric(12, 8)),
+            )
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("Orbe").strong().size(16.0));
+                    ui.add_space(8.0);
+                    if cr::secondary_button(ui, look, &tr("Open"), true).clicked() {
+                        actions.push(Action::Open);
+                    }
+                    if cr::primary_button(ui, look, &tr("Save"), true).clicked() {
+                        actions.push(Action::Save);
+                    }
+                    ui.add(
+                        TextEdit::singleline(&mut self.path_text)
+                            .hint_text(tr("Scene file"))
+                            .desired_width(220.0),
+                    );
+                    ui.add_space(8.0);
+                    if cr::secondary_button(ui, look, &tr("Undo"), self.editor.can_undo()).clicked()
+                    {
+                        actions.push(Action::Undo);
+                    }
+                    if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked()
+                    {
+                        actions.push(Action::Redo);
+                    }
+                    if self.editor.is_modified() {
+                        ui.label(
+                            RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)),
+                        );
+                    }
+                    if let Some((message, is_error)) = &self.status {
+                        let ink = if *is_error {
+                            color(p.status_danger_fg)
+                        } else {
+                            color(p.text_secondary)
+                        };
+                        ui.label(RichText::new(message).color(ink));
+                    }
+                });
+            });
+    }
+
+    fn island_frame(look: &Look) -> Frame {
+        cr::island(look)
+            .outer_margin(Margin::same(4))
+            .inner_margin(Margin::same(10))
+    }
+
+    fn scene_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        egui::Panel::left("scene")
+            .default_size(260.0)
+            .frame(Frame::NONE.fill(color(look.palette.surface_window)))
+            .show(ui, |ui| {
+                Self::island_frame(look).show(ui, |ui| {
+                    ui.set_min_size(ui.available_size());
+                    ui.label(RichText::new(tr("Scene")).strong());
+                    ui.add_space(4.0);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.menu_button(tr("Add node"), |ui| {
+                            for kind in NODE_KINDS {
+                                if ui.button(*kind).clicked() {
+                                    actions.push(Action::Add(kind));
+                                    ui.close();
+                                }
+                            }
+                        });
+                        if ui.button(tr("Duplicate")).clicked() {
+                            actions.push(Action::Duplicate);
+                        }
+                        if ui.button(tr("Delete")).clicked() {
+                            actions.push(Action::Delete);
+                        }
+                    });
+                    ui.add_space(6.0);
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        let tree = self.editor.tree();
+                        let selected = self.editor.selection();
+                        for h in tree.subtree(tree.root()) {
+                            let Some(node) = tree.node(h) else { continue };
+                            let depth = tree.depth(h).unwrap_or(0);
+                            ui.horizontal(|ui| {
+                                ui.add_space(depth as f32 * 14.0);
+                                if cr::nav_row(ui, look, node.name(), selected == Some(h), false)
+                                    .clicked()
+                                {
+                                    actions.push(Action::Select(h));
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+    }
+
+    fn inspector_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        egui::Panel::right("inspector")
+            .default_size(320.0)
+            .frame(Frame::NONE.fill(color(look.palette.surface_window)))
+            .show(ui, |ui| {
+                Self::island_frame(look).show(ui, |ui| {
+                    ui.set_min_size(ui.available_size());
+                    ui.label(RichText::new(tr("Inspector")).strong());
+                    ui.add_space(6.0);
+                    self.inspector(ui, look, actions);
+                });
+            });
+    }
+
+    fn inspector(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let Some(h) = self.editor.selection() else {
+            ui.label(
+                RichText::new(tr("Nothing is selected")).color(color(look.palette.text_tertiary)),
+            );
+            return;
+        };
+        let tree = self.editor.tree();
+        let Some(node) = tree.node(h) else { return };
+        if self.name_for != Some(h) {
+            self.name_for = Some(h);
+            self.name_buf = node.name().to_string();
+            self.editing = None;
+        }
+        ui.label(tr("Name"));
+        let name = ui.add(TextEdit::singleline(&mut self.name_buf).desired_width(f32::INFINITY));
+        if name.lost_focus() {
+            if self.name_buf != node.name() {
+                actions.push(Action::Rename(self.name_buf.clone()));
+            }
+            self.name_for = None;
+        }
+        ui.add_space(4.0);
+        ui.label(format!("{}: {}", tr("Kind"), node.kind()));
+        ui.add_space(8.0);
+        ui.label(RichText::new(tr("Properties")).strong());
+        let properties: Vec<(String, String)> = node
+            .properties()
+            .iter()
+            .map(|(k, v)| (k.clone(), v.to_text()))
+            .collect();
+        for (key, value) in properties {
+            ui.horizontal(|ui| {
+                ui.label(&key);
+                if ui.small_button("×").clicked() {
+                    actions.push(Action::RemoveProperty(key.clone()));
+                }
+            });
+            let mut text = match &self.editing {
+                Some((k, t)) if *k == key => t.clone(),
+                _ => value.clone(),
+            };
+            let r = ui.add(TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
+            if r.has_focus() || r.changed() {
+                self.editing = Some((key.clone(), text.clone()));
+            }
+            if r.lost_focus() {
+                if text != value {
+                    actions.push(Action::SetProperty(key.clone(), text));
+                }
+                self.editing = None;
+            }
+        }
+        ui.add_space(8.0);
+        ui.add(
+            TextEdit::singleline(&mut self.new_key)
+                .hint_text(tr("Name"))
+                .desired_width(f32::INFINITY),
+        );
+        ui.add(
+            TextEdit::singleline(&mut self.new_value)
+                .hint_text(tr("Value"))
+                .desired_width(f32::INFINITY),
+        );
+        if ui.button("+").clicked() && !self.new_key.is_empty() {
+            actions.push(Action::SetProperty(
+                std::mem::take(&mut self.new_key),
+                std::mem::take(&mut self.new_value),
+            ));
+        }
+    }
+
+    fn center_panel(&mut self, ui: &mut Ui, look: &Look) {
+        let p = &look.palette;
+        egui::CentralPanel::default()
+            .frame(Frame::NONE.fill(color(p.surface_window)))
+            .show(ui, |ui| {
+                Self::island_frame(look).show(ui, |ui| {
+                    ui.set_min_size(ui.available_size());
+                    ui.label(RichText::new(tr("Game view")).strong());
+                    ui.add_space(6.0);
+                    let size = ui.available_size();
+                    let ppp = ui.ctx().pixels_per_point();
+                    let (w, h) = ((size.x * ppp) as u32, (size.y * ppp) as u32);
+                    let c = p.surface_sunken;
+                    let linear = |v: u8| {
+                        let s = f32::from(v) / 255.0;
+                        if s <= 0.04045 {
+                            s / 12.92
+                        } else {
+                            ((s + 0.055) / 1.055).powf(2.4)
+                        }
+                    };
+                    // The renderer takes linear colours and encodes its picture for the screen.
+                    let clear = Color::new(linear(c.r), linear(c.g), linear(c.b), 1.0);
+                    let revision = self.editor.revision();
+                    let tree = self.editor.tree();
+                    if let Some(texture) =
+                        self.viewport
+                            .picture(&ui.ctx().clone(), tree, revision, w, h, clear)
+                    {
+                        ui.add(egui::Image::new(texture).fit_to_exact_size(size));
+                    }
+                });
+            });
+    }
+}
