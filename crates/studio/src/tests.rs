@@ -401,3 +401,65 @@ fn a_failing_script_is_reported_and_the_game_keeps_running() {
     frame(&ctx, &mut s);
     assert!(s.play.is_some());
 }
+
+#[test]
+fn the_handles_rotate_and_scale_the_selection_and_each_drag_is_one_step() {
+    use crate::gizmo::Kind;
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("ColorRect"));
+    let n = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("size".into(), "vec2(40, 40)".into()));
+    s.apply(Action::SetProperty(
+        "position".into(),
+        "vec2(10, 10)".into(),
+    ));
+    s.editor.end_gesture();
+    frame(&ctx, &mut s);
+    let origin = Vec2::new(10.0, 10.0);
+    s.apply(Action::GizmoBegin(Kind::Rotate, Vec2::new(60.0, 10.0)));
+    for step in 1..=4 {
+        let a = step as f32 * std::f32::consts::FRAC_PI_8;
+        s.apply(Action::GizmoTo(Vec2::new(
+            origin.x + 50.0 * a.cos(),
+            origin.y + 50.0 * a.sin(),
+        )));
+    }
+    s.apply(Action::EndDrag);
+    let turned = match s.editor.tree().property(n, "rotation") {
+        Some(Variant::Float(f)) => *f as f32,
+        other => panic!("{other:?}"),
+    };
+    assert!((turned - std::f32::consts::FRAC_PI_2).abs() < 1e-4);
+    s.apply(Action::GizmoBegin(Kind::Scale, Vec2::new(60.0, 10.0)));
+    s.apply(Action::GizmoTo(Vec2::new(10.0, 110.0)));
+    s.apply(Action::EndDrag);
+    assert_eq!(
+        s.editor.tree().property(n, "scale"),
+        Some(&Variant::Vec2(Vec2::new(2.0, 2.0)))
+    );
+    frame(&ctx, &mut s);
+    // Two drags, two steps back.
+    s.apply(Action::Undo);
+    assert!(s.editor.tree().property(n, "scale").is_none());
+    s.apply(Action::Undo);
+    assert!(s.editor.tree().property(n, "rotation").is_none());
+    assert!(s.status().is_none() || s.status().is_some_and(|(_, e)| !e));
+}
+
+#[test]
+fn a_handle_drag_that_cannot_start_or_a_playing_game_changes_nothing() {
+    use crate::gizmo::Kind;
+    use orbe_math::Vec2;
+    let (_ctx, mut s) = studio();
+    let before = s.editor.revision();
+    // On the node's own origin there is no direction or ratio to follow.
+    s.apply(Action::GizmoBegin(Kind::Scale, Vec2::ZERO));
+    s.apply(Action::GizmoTo(Vec2::new(9.0, 9.0)));
+    s.apply(Action::EndDrag);
+    assert_eq!(s.editor.revision(), before);
+    s.apply(Action::Play);
+    s.apply(Action::GizmoBegin(Kind::Scale, Vec2::new(5.0, 5.0)));
+    assert!(s.status().is_some_and(|(_, error)| error));
+}

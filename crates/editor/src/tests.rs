@@ -187,3 +187,25 @@ fn hostile_files_are_errors_not_crashes() {
     // The scene survived every failure.
     assert_eq!(e.tree().len(), 1);
 }
+
+#[test]
+fn a_finished_gesture_does_not_merge_with_the_next_one() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let set = |e: &mut Editor, x: f32| {
+        e.set_property(root, "position", Variant::Vec2(Vec2::new(x, 0.0)))
+            .unwrap();
+    };
+    set(&mut e, 1.0);
+    set(&mut e, 2.0);
+    e.end_gesture();
+    set(&mut e, 3.0);
+    set(&mut e, 4.0);
+    assert!(e.undo());
+    assert_eq!(
+        e.tree().property(root, "position"),
+        Some(&Variant::Vec2(Vec2::new(2.0, 0.0)))
+    );
+    assert!(e.undo());
+    assert!(e.tree().property(root, "position").is_none());
+}
