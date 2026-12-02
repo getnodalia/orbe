@@ -42,6 +42,7 @@ impl Studio {
                 Dialog::About => tr_with("About {}", "Orbe"),
                 Dialog::Preferences => tr("Preferences"),
                 Dialog::Shortcuts => tr("Keyboard shortcuts"),
+                Dialog::Project => tr("Project settings"),
             };
             let closed = about::heading(ui, look, &title, close_id).closed;
             ui.add_space(8.0);
@@ -49,6 +50,7 @@ impl Studio {
                 Dialog::About => self.about_page(ui, look),
                 Dialog::Preferences => self.preferences_page(ui, look, actions),
                 Dialog::Shortcuts => shortcuts_page(ui, look),
+                Dialog::Project => self.project_page(ui, look, actions),
             }
             closed
         });

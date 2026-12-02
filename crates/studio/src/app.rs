@@ -5,6 +5,7 @@ use crate::assets::{self, Assets};
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis};
+use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
@@ -58,6 +59,8 @@ pub enum Action {
     Save,
     /// Save, asking where first when the scene has no file yet.
     SaveOrAsk,
+    /// Write the project settings being edited to the project's `project.orbe`.
+    SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
     Rename(String),
@@ -99,12 +102,13 @@ pub enum Dialog {
     About,
     Preferences,
     Shortcuts,
+    Project,
 }
 
 /// The editor.
 pub struct Studio {
     pub(crate) editor: Editor,
-    path_text: String,
+    pub(crate) path_text: String,
     status: Option<(String, bool)>,
     viewport: Viewport,
     /// The images the scene names.
@@ -117,6 +121,8 @@ pub struct Studio {
     space_scene: Option<(u64, orbe_render3d::Scene3d)>,
     /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
     pub(crate) project: Project,
+    /// The project settings window's fields.
+    pub(crate) draft: crate::project_page::Draft,
     name_buf: String,
     name_for: Option<Handle<Node>>,
     editing: Option<(String, String)>,
@@ -172,6 +178,7 @@ impl Studio {
             viewport: Viewport::default(),
             assets: Assets::new(ctx),
             project: Project::default(),
+            draft: crate::project_page::Draft::default(),
             orbit: Orbit::default(),
             space_framed: false,
             space_scene: None,
@@ -478,7 +485,14 @@ impl Studio {
                 Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
+            Action::SaveProject => {
+                self.save_project();
+                Ok(())
+            }
             Action::ShowDialog(dialog) => {
+                if dialog == Some(Dialog::Project) && self.dialog != dialog {
+                    self.draft = crate::project_page::Draft::of(&self.project);
+                }
                 self.dialog = dialog;
                 Ok(())
             }
@@ -496,6 +510,30 @@ impl Studio {
         if let Err(e) = result {
             self.status = Some((e.to_string(), true));
         }
+    }
+
+    /// Writes the project settings being edited next to the scene's project folder.
+    fn save_project(&mut self) {
+        let scene = PathBuf::from(self.path_text.trim());
+        let Some(root) = assets::project_root(&scene).filter(|_| !scene.as_os_str().is_empty())
+        else {
+            self.status = Some((
+                tr("Save the scene first, so the project has a folder"),
+                true,
+            ));
+            return;
+        };
+        let saved = self
+            .draft
+            .project()
+            .and_then(|project| project.save(&root).map(|file| (project, file)));
+        self.status = Some(match saved {
+            Ok((project, file)) => {
+                self.project = project;
+                (tr_with("Saved {}", &file.display().to_string()), false)
+            }
+            Err(e) => (e.to_string(), true),
+        });
     }
 
     /// Tells the editor which file the scene is in: its images and its project settings are read
@@ -645,10 +683,11 @@ impl Studio {
         }
         ui.label(RichText::new("Orbe").strong().size(16.0));
         ui.add_space(8.0);
-        if cr::secondary_button(ui, look, &tr("Open"), self.waiting.is_none()).clicked() {
+        let idle = self.waiting.is_none();
+        if glyph::button(ui, look, "open", &tr("Open"), "", idle, false).clicked() {
             actions.push(Action::Browse(Browse::Open));
         }
-        if cr::primary_button(ui, look, &tr("Save"), self.waiting.is_none()).clicked() {
+        if glyph::button(ui, look, "save", &tr("Save"), "", idle, true).clicked() {
             actions.push(Action::SaveOrAsk);
         }
         let field = ui.add(
@@ -660,18 +699,41 @@ impl Studio {
             actions.push(Action::Open);
         }
         ui.add_space(8.0);
-        if cr::secondary_button(ui, look, &tr("Undo"), self.editor.can_undo()).clicked() {
+        if glyph::button(
+            ui,
+            look,
+            "undo",
+            "",
+            &tr("Undo"),
+            self.editor.can_undo(),
+            false,
+        )
+        .clicked()
+        {
             actions.push(Action::Undo);
         }
-        if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked() {
+        if glyph::button(
+            ui,
+            look,
+            "redo",
+            "",
+            &tr("Redo"),
+            self.editor.can_redo(),
+            false,
+        )
+        .clicked()
+        {
             actions.push(Action::Redo);
+        }
+        if glyph::button(ui, look, "settings", &tr("Project"), "", true, false).clicked() {
+            actions.push(Action::ShowDialog(Some(Dialog::Project)));
         }
         ui.add_space(8.0);
         if self.play.is_some() {
-            if cr::secondary_button(ui, look, &tr("Stop"), true).clicked() {
+            if glyph::button(ui, look, "stop", &tr("Stop"), "", true, false).clicked() {
                 actions.push(Action::Stop);
             }
-        } else if cr::primary_button(ui, look, &tr("Play"), true).clicked() {
+        } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
             actions.push(Action::Play);
         }
         if self.editor.is_modified() {
@@ -703,18 +765,28 @@ impl Studio {
                     ui.label(RichText::new(tr("Scene")).strong());
                     ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
-                        ui.menu_button(tr("Add node"), |ui| {
+                        let add = glyph::button(ui, look, "plus", &tr("Add node"), "", true, false);
+                        egui::Popup::menu(&add).show(|ui| {
                             for kind in NODE_KINDS {
-                                if ui.button(*kind).clicked() {
+                                let plain = color(look.palette.text_secondary);
+                                let row = ui.horizontal(|ui| {
+                                    glyph::node(ui, kind, plain);
+                                    ui.add(egui::Button::new(*kind).frame(false))
+                                });
+                                if row.inner.clicked() {
                                     actions.push(Action::Add(kind));
                                     ui.close();
                                 }
                             }
                         });
-                        if ui.button(tr("Duplicate")).clicked() {
+                        if glyph::button(ui, look, "copy", &tr("Duplicate"), "", true, false)
+                            .clicked()
+                        {
                             actions.push(Action::Duplicate);
                         }
-                        if ui.button(tr("Delete")).clicked() {
+                        if glyph::button(ui, look, "delete", &tr("Delete"), "", true, false)
+                            .clicked()
+                        {
                             actions.push(Action::Delete);
                         }
                     });
@@ -725,14 +797,17 @@ impl Studio {
                         for h in tree.subtree(tree.root()) {
                             let Some(node) = tree.node(h) else { continue };
                             let depth = tree.depth(h).unwrap_or(0);
-                            ui.horizontal(|ui| {
-                                ui.add_space(depth as f32 * 14.0);
-                                if cr::nav_row(ui, look, node.name(), selected == Some(h), false)
-                                    .clicked()
-                                {
-                                    actions.push(Action::Select(h));
-                                }
-                            });
+                            let row = glyph::tree_row(
+                                ui,
+                                look,
+                                depth,
+                                node.kind(),
+                                node.name(),
+                                selected == Some(h),
+                            );
+                            if row.clicked() {
+                                actions.push(Action::Select(h));
+                            }
                         }
                     });
                 });
@@ -776,7 +851,10 @@ impl Studio {
             self.name_for = None;
         }
         ui.add_space(4.0);
-        ui.label(format!("{}: {}", tr("Kind"), node.kind()));
+        ui.horizontal(|ui| {
+            glyph::node(ui, node.kind(), color(look.palette.text_secondary));
+            ui.label(format!("{}: {}", tr("Kind"), node.kind()));
+        });
         ui.add_space(8.0);
         ui.label(RichText::new(tr("Properties")).strong());
         let properties: Vec<(String, String)> = node

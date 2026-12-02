@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: MIT
+//! The project settings window: what the game is called, which scene it starts with, the dead zone
+//! of its sticks and the actions the input can trigger.
+
+use crate::app::{Action, Studio};
+use crate::i18n::tr;
+use egui::{RichText, TextEdit, Ui};
+use nodalia_theme::creator::{self as cr, layout, Look};
+use nodalia_theme::for_egui::color;
+use orbe_input::Input;
+use orbe_project::Project;
+
+/// What the window edits: the project as text fields, kept until it is saved.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Draft {
+    pub name: String,
+    pub main_scene: String,
+    pub dead_zone: f32,
+    /// Each action with its inputs, separated by spaces (`Key:Space Pad:0`).
+    pub actions: Vec<(String, String)>,
+    /// The name typed for an action not added yet.
+    pub new_action: String,
+}
+
+impl Draft {
+    /// The fields of `project`.
+    pub fn of(project: &Project) -> Draft {
+        Draft {
+            name: project.name.clone(),
+            main_scene: project.main_scene.clone().unwrap_or_default(),
+            dead_zone: project.input.deadzone(),
+            actions: project
+                .input
+                .actions()
+                .map(|action| {
+                    let inputs: Vec<String> = project
+                        .input
+                        .bindings(action)
+                        .iter()
+                        .filter_map(Input::to_text)
+                        .collect();
+                    (action.to_string(), inputs.join(" "))
+                })
+                .collect(),
+            new_action: String::new(),
+        }
+    }
+
+    /// The project the fields describe, or what is wrong with them.
+    pub fn project(&self) -> Result<Project, orbe_project::ProjectError> {
+        Project::from_parts(&self.name, &self.main_scene, self.dead_zone, &self.actions)
+    }
+
+    /// Adds the action typed in `new_action`, empty, unless it is there already or has no name.
+    pub fn add_action(&mut self) {
+        let name = self.new_action.trim().to_string();
+        if !name.is_empty() && !self.actions.iter().any(|(a, _)| *a == name) {
+            self.actions.push((name, String::new()));
+        }
+        self.new_action.clear();
+    }
+}
+
+/// The width of an action's name and of the field listing its inputs.
+const NAME_WIDTH: f32 = 120.0;
+const INPUT_WIDTH: f32 = 220.0;
+
+/// The most height the list of actions takes before it scrolls.
+const LIST_HEIGHT: f32 = 220.0;
+
+impl Studio {
+    pub(crate) fn project_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let p = &look.palette;
+        let label = |ui: &mut Ui, text: &str| {
+            ui.label(RichText::new(tr(text)).color(color(p.text_secondary)));
+        };
+        let draft = &mut self.draft;
+        label(ui, "Project name");
+        ui.add(TextEdit::singleline(&mut draft.name).desired_width(f32::INFINITY));
+        ui.add_space(layout::GAP);
+        label(ui, "Main scene");
+        ui.add(
+            TextEdit::singleline(&mut draft.main_scene)
+                .hint_text("res://level.orbe")
+                .desired_width(f32::INFINITY),
+        );
+        ui.add_space(layout::GAP);
+        ui.horizontal(|ui| {
+            label(ui, "Dead zone");
+            ui.add(
+                egui::DragValue::new(&mut draft.dead_zone)
+                    .range(0.0..=0.95)
+                    .speed(0.01)
+                    .fixed_decimals(2),
+            );
+        });
+        ui.add_space(layout::GAP);
+        label(ui, "Inputs");
+        let mut remove = None;
+        egui::ScrollArea::vertical()
+            .max_height(LIST_HEIGHT)
+            .show(ui, |ui| {
+                for (i, (name, inputs)) in draft.actions.iter_mut().enumerate() {
+                    ui.horizontal(|ui| {
+                        ui.add_sized(
+                            [NAME_WIDTH, 28.0],
+                            egui::Label::new(RichText::new(name.as_str()).monospace()).truncate(),
+                        );
+                        ui.add(
+                            TextEdit::singleline(inputs)
+                                .hint_text("Key:Space Pad:0")
+                                .desired_width(INPUT_WIDTH),
+                        );
+                        if cr::secondary_button(ui, look, &tr("Remove"), true).clicked() {
+                            remove = Some(i);
+                        }
+                    });
+                }
+            });
+        if let Some(i) = remove {
+            draft.actions.remove(i);
+        }
+        ui.horizontal(|ui| {
+            let field = ui.add(
+                TextEdit::singleline(&mut draft.new_action)
+                    .hint_text(tr("New action"))
+                    .desired_width(180.0),
+            );
+            let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            if cr::secondary_button(ui, look, &tr("Add action"), true).clicked() || enter {
+                draft.add_action();
+            }
+        });
+        ui.add_space(layout::GAP);
+        if cr::primary_button(ui, look, &tr("Save project"), true).clicked() {
+            actions.push(Action::SaveProject);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_fields_describe_the_project_and_come_back_the_same() {
+        let mut project = Project {
+            main_scene: Some("res://level.orbe".into()),
+            ..Project::default()
+        };
+        project.input.set_deadzone(0.4);
+        let draft = Draft::of(&project);
+        assert_eq!(draft.main_scene, "res://level.orbe");
+        assert!(draft
+            .actions
+            .iter()
+            .any(|(a, i)| a == "click" && i == "Mouse:0"));
+        assert_eq!(draft.project().unwrap(), project);
+    }
+
+    #[test]
+    fn a_new_action_is_added_once_and_a_bad_field_is_an_error() {
+        let mut draft = Draft::of(&Project::default());
+        let before = draft.actions.len();
+        draft.new_action = "  jump ".into();
+        draft.add_action();
+        draft.new_action = "jump".into();
+        draft.add_action();
+        draft.new_action = "   ".into();
+        draft.add_action();
+        assert_eq!(draft.actions.len(), before + 1);
+        assert!(draft.new_action.is_empty());
+        draft.actions.push(("bad name".into(), "Key:A".into()));
+        assert!(draft.project().is_err());
+        draft.actions.pop();
+        draft.dead_zone = 2.0;
+        assert!(draft.project().is_err());
+    }
+}

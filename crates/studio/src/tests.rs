@@ -745,3 +745,41 @@ fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
     frame_with(&ctx, &mut s, vec![pointer(egui::pos2(700.0, 430.0))]);
     assert_eq!(s.orbit, before);
 }
+
+#[test]
+fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
+    use crate::app::Dialog;
+    let (ctx, mut s) = studio();
+    s.project.name = "Moon".into();
+    s.apply(Action::ShowDialog(Some(Dialog::Project)));
+    frame(&ctx, &mut s);
+    assert_eq!(s.draft.name, "Moon", "opening the window fills the fields");
+
+    // Without a scene on disk there is no folder to save into.
+    s.apply(Action::SaveProject);
+    assert!(matches!(s.status(), Some((_, true))));
+
+    let folder =
+        std::env::temp_dir().join(format!("orbe-studio-project-window-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    s.path_text = folder.join("main.orbe").to_string_lossy().into_owned();
+    s.draft.name = "Sun".into();
+    s.draft.new_action = "jump".into();
+    s.draft.add_action();
+    if let Some(last) = s.draft.actions.last_mut() {
+        last.1 = "Key:Space".into();
+    }
+    s.apply(Action::SaveProject);
+    assert!(matches!(s.status(), Some((_, false))), "{:?}", s.status());
+    assert_eq!(s.project.name, "Sun");
+    let saved = orbe_project::Project::load(&folder).unwrap().unwrap();
+    assert_eq!(saved.name, "Sun");
+    assert!(saved.input.actions().any(|a| a == "jump"));
+
+    // A bad field is reported and leaves the saved project alone.
+    s.draft.dead_zone = f32::NAN;
+    s.apply(Action::SaveProject);
+    assert!(matches!(s.status(), Some((_, true))));
+    assert_eq!(s.project.name, "Sun");
+    std::fs::remove_dir_all(&folder).ok();
+}

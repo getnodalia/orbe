@@ -1,0 +1,277 @@
+// SPDX-License-Identifier: MIT
+//! The studio's icons: NDL's bold set, drawn beside the labels of buttons, in the scene tree and in
+//! menus. Node kinds get an icon and a category colour (flat nodes blue, 3D nodes coral, interface
+//! nodes green), so a scene reads at a glance.
+
+use egui::{pos2, vec2, Color32, FontId, Rect, Response, Sense, Ui, WidgetInfo};
+use nodalia_theme::creator::{layout, Look};
+use nodalia_theme::for_egui::color;
+use nodalia_theme::icons;
+
+/// The side of an icon beside a label, in points.
+pub const SIZE: f32 = 16.0;
+
+/// The family a node kind belongs to; it sets the icon's colour.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Category {
+    /// Nodes with no space of their own, and anything not recognised.
+    Plain,
+    /// Nodes of the flat (2D) world.
+    Flat,
+    /// Nodes of the 3D world.
+    Space,
+    /// Interface nodes.
+    Interface,
+}
+
+impl Category {
+    /// The colour of the family's icons, the same in every theme: they are chosen to read on the
+    /// light and the dark islands alike. `Plain` follows the text colour of the caller.
+    pub fn ink(self) -> Option<Color32> {
+        match self {
+            Category::Plain => None,
+            Category::Flat => Some(Color32::from_rgb(0x8d, 0xa5, 0xf3)),
+            Category::Space => Some(Color32::from_rgb(0xfc, 0x7f, 0x7f)),
+            Category::Interface => Some(Color32::from_rgb(0x8e, 0xef, 0x97)),
+        }
+    }
+}
+
+/// The NDL icon and the family of a node kind. A kind this editor does not know gets the icon of
+/// what its name suggests (`...Light3D` a bulb, `...Body2D` a disc), else a plain circle.
+pub fn node_icon(kind: &str) -> (&'static str, Category) {
+    let category = if kind.ends_with("2D") {
+        Category::Flat
+    } else if kind.ends_with("3D") {
+        Category::Space
+    } else if ["Control", "Label", "Button", "Container", "Panel"]
+        .iter()
+        .any(|word| kind.contains(word))
+    {
+        Category::Interface
+    } else {
+        Category::Plain
+    };
+    let name = match kind {
+        "Node" => "circle",
+        "Node2D" => "coordinates",
+        "Sprite2D" => "image",
+        "Polygon2D" => "polygon",
+        "Camera2D" | "Camera3D" => "camera",
+        "RigidBody2D" => "disc",
+        "StaticBody2D" => "square",
+        "Node3D" => "axis",
+        "MeshInstance3D" => "cube",
+        "DirectionalLight3D" => "sun",
+        _ if kind.contains("Light") => "bulb",
+        _ if kind.contains("Camera") => "camera",
+        _ if kind.contains("Body") => "disc",
+        _ if kind.contains("Mesh") => "cube",
+        _ if kind.contains("Sprite") || kind.contains("Texture") => "image",
+        _ if kind.contains("Audio") => "volume",
+        _ if kind.contains("Animation") => "animation-pane",
+        _ if kind.contains("Timer") => "clock",
+        _ if kind.contains("Label") || kind.contains("Text") => "text",
+        _ if kind.contains("Button") => "form-button",
+        _ if kind.contains("Panel") || kind.contains("Container") => "panel-right",
+        _ if kind.ends_with("2D") => "coordinates",
+        _ if kind.ends_with("3D") => "axis",
+        _ => "circle",
+    };
+    (name, category)
+}
+
+/// Paints the NDL icon `name` bold, in `ink`, filling `rect`. Nothing is drawn for a name the set
+/// does not have, which the tests rule out for every name used here.
+pub fn paint(ui: &Ui, rect: Rect, name: &str, ink: Color32) {
+    if let Some(icon) = icons::get(name) {
+        icons::paint(ui.painter(), rect, icon, icons::Style::bold(ink));
+    }
+}
+
+/// A node kind's icon in its family's colour (or `plain` for the plain family), `SIZE` wide.
+pub fn node(ui: &mut Ui, kind: &str, plain: Color32) -> Response {
+    let (name, category) = node_icon(kind);
+    let (rect, response) = ui.allocate_exact_size(vec2(SIZE, SIZE), Sense::hover());
+    paint(ui, rect, name, category.ink().unwrap_or(plain));
+    response
+}
+
+/// A button with an icon before its label, drawn like NDL's dialog buttons: `primary` filled in
+/// the text colour, otherwise outlined and filled only under the pointer. `label` may be empty
+/// for an icon-only button, which is then a square and reads `hint` when hovered.
+pub fn button(
+    ui: &mut Ui,
+    look: &Look,
+    name: &str,
+    label: &str,
+    hint: &str,
+    enabled: bool,
+    primary: bool,
+) -> Response {
+    let p = &look.palette;
+    let ink = match (enabled, primary) {
+        (false, _) => color(p.text_disabled),
+        (true, true) => color(p.surface_panel),
+        (true, false) => color(p.text_primary),
+    };
+    let galley = (!label.is_empty()).then(|| {
+        ui.painter().layout_no_wrap(
+            label.to_owned(),
+            FontId::new(13.0, look.medium.clone()),
+            ink,
+        )
+    });
+    let height = layout::BUTTON_HEIGHT;
+    let width = match &galley {
+        Some(g) => 12.0 + SIZE + 6.0 + g.size().x + 14.0,
+        None => height,
+    };
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(vec2(width, height), sense);
+    let accessible = if label.is_empty() { hint } else { label };
+    response.widget_info(|| WidgetInfo::labeled(egui::Role::Button, enabled, accessible));
+    let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
+    let hovered = enabled && response.hovered();
+    if primary {
+        let fill = match (enabled, hovered) {
+            (false, _) => color(p.control_bg_disabled),
+            (true, true) => color(p.text_primary).gamma_multiply(0.88),
+            (true, false) => color(p.text_primary),
+        };
+        ui.painter().rect_filled(rect, rounding, fill);
+    } else {
+        if hovered {
+            ui.painter()
+                .rect_filled(rect, rounding, color(p.control_bg_hover));
+        }
+        ui.painter().rect_stroke(
+            rect,
+            rounding,
+            egui::Stroke::new(1.0, color(p.border_default)),
+            egui::StrokeKind::Inside,
+        );
+    }
+    let icon_left = match &galley {
+        Some(_) => rect.left() + 12.0,
+        None => rect.center().x - SIZE / 2.0,
+    };
+    let icon_rect = Rect::from_min_size(
+        pos2(icon_left, rect.center().y - SIZE / 2.0),
+        vec2(SIZE, SIZE),
+    );
+    paint(ui, icon_rect, name, ink);
+    if let Some(galley) = galley {
+        let at = pos2(
+            icon_rect.right() + 6.0,
+            rect.center().y - galley.size().y / 2.0,
+        );
+        ui.painter().galley(at, galley, ink);
+    } else if hovered {
+        return response.on_hover_text(hint);
+    }
+    response
+}
+
+/// A row of the scene tree: indented by `depth`, the node kind's icon, then its name, the
+/// selected row filled like NDL's navigation rows.
+pub fn tree_row(
+    ui: &mut Ui,
+    look: &Look,
+    depth: usize,
+    kind: &str,
+    name: &str,
+    selected: bool,
+) -> Response {
+    let p = &look.palette;
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), layout::NAV_ROW), Sense::click());
+    response.widget_info(|| WidgetInfo::selected(egui::Role::Tab, true, selected, name));
+    let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
+    if selected {
+        ui.painter()
+            .rect_filled(rect, rounding, color(p.control_bg_hover));
+    } else if response.hovered() {
+        ui.painter().rect_filled(
+            rect,
+            rounding,
+            color(p.control_bg_hover).gamma_multiply(0.5),
+        );
+    }
+    let ink = if selected || response.hovered() {
+        color(p.text_primary)
+    } else {
+        color(p.text_secondary)
+    };
+    let indent = (depth.min(32) as f32) * 14.0;
+    let (icon_name, category) = node_icon(kind);
+    let icon = Rect::from_min_size(
+        pos2(rect.left() + 10.0 + indent, rect.center().y - SIZE / 2.0),
+        vec2(SIZE, SIZE),
+    );
+    paint(ui, icon, icon_name, category.ink().unwrap_or(ink));
+    let mut job = egui::text::LayoutJob::simple_singleline(
+        name.to_owned(),
+        FontId::new(13.0, look.medium.clone()),
+        ink,
+    );
+    let left = icon.right() + 8.0;
+    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.right() - 8.0 - left).max(0.0));
+    let galley = ui.painter().layout_job(job);
+    ui.painter().galley(
+        pos2(left, rect.center().y - galley.size().y / 2.0),
+        galley,
+        ink,
+    );
+    response
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use orbe_editor::NODE_KINDS;
+
+    #[test]
+    fn every_icon_the_studio_uses_exists_in_the_set() {
+        let mut names = vec![
+            "open", "save", "undo", "redo", "settings", "play", "stop", "plus", "copy", "delete",
+            "close", "menu",
+        ];
+        for kind in NODE_KINDS {
+            names.push(node_icon(kind).0);
+        }
+        for kind in [
+            "Light",
+            "Camera",
+            "Body",
+            "Mesh",
+            "Sprite",
+            "Audio",
+            "Animation",
+            "Timer",
+        ] {
+            names.push(node_icon(&format!("My{kind}")).0);
+        }
+        for name in ["Label", "Button", "Panel", "Thing2D", "Thing3D", "Other"] {
+            names.push(node_icon(name).0);
+        }
+        for name in names {
+            assert!(icons::get(name).is_some(), "NDL has no `{name}` icon");
+        }
+    }
+
+    #[test]
+    fn kinds_are_grouped_by_family() {
+        assert_eq!(node_icon("Sprite2D").1, Category::Flat);
+        assert_eq!(node_icon("Camera3D").1, Category::Space);
+        assert_eq!(node_icon("Label").1, Category::Interface);
+        assert_eq!(node_icon("Node").1, Category::Plain);
+        assert_eq!(node_icon("DirectionalLight3D").0, "sun");
+        assert_eq!(node_icon("MyLight").0, "bulb");
+        assert!(Category::Plain.ink().is_none());
+    }
+}
