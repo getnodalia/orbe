@@ -1977,6 +1977,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-project"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-input",
+]
+
+[[package]]
 name = "orbe-render"
 version = "0.4.0-dev"
 dependencies = [
@@ -2037,6 +2045,7 @@ dependencies = [
  "orbe-image",
  "orbe-input",
  "orbe-math",
+ "orbe-project",
  "orbe-render",
  "orbe-runtime",
  "orbe-scene",

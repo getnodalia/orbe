@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The editor window: a top bar, the scene tree, the game view and the inspector.
 
-use crate::assets::Assets;
+use crate::assets::{self, Assets};
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::i18n::{tr, tr_with};
@@ -19,8 +19,9 @@ use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::{Handle, Variant};
 use orbe_editor::{Editor, NODE_KINDS};
 use orbe_math::{Color, Vec2};
+use orbe_project::Project;
 use orbe_scene::Node;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
 /// Something the person asked for, collected while drawing and applied afterwards.
@@ -98,6 +99,8 @@ pub struct Studio {
     viewport: Viewport,
     /// The images the scene names.
     pub(crate) assets: Assets,
+    /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
+    pub(crate) project: Project,
     name_buf: String,
     name_for: Option<Handle<Node>>,
     editing: Option<(String, String)>,
@@ -150,6 +153,7 @@ impl Studio {
             status: None,
             viewport: Viewport::default(),
             assets: Assets::new(ctx),
+            project: Project::default(),
             name_buf: String::new(),
             name_for: None,
             editing: None,
@@ -346,7 +350,7 @@ impl Studio {
             }
             Action::Play => {
                 self.gizmo = None;
-                let play = Play::start(self.editor.tree());
+                let play = Play::start(self.editor.tree(), self.project.input.clone());
                 self.status = play
                     .physics_problems()
                     .first()
@@ -397,8 +401,8 @@ impl Studio {
                 let path = PathBuf::from(self.path_text.trim());
                 let r = self.editor.open(&path);
                 if r.is_ok() {
-                    self.assets.set_scene(Some(&path));
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
+                    self.set_scene_file(&path);
                 }
                 r
             }
@@ -421,8 +425,8 @@ impl Studio {
                 let path = PathBuf::from(self.path_text.trim());
                 let r = self.editor.save(&path);
                 if r.is_ok() {
-                    self.assets.set_scene(Some(&path));
                     self.status = Some((tr_with("Saved {}", &self.path_text), false));
+                    self.set_scene_file(&path);
                 }
                 r
             }
@@ -456,6 +460,22 @@ impl Studio {
         if let Err(e) = result {
             self.status = Some((e.to_string(), true));
         }
+    }
+
+    /// Tells the editor which file the scene is in: its images and its project settings are read
+    /// from the folders around it.
+    fn set_scene_file(&mut self, path: &Path) {
+        self.assets.set_scene(Some(path));
+        let loaded = assets::project_root(path)
+            .map(|root| Project::load(&root))
+            .unwrap_or(Ok(None));
+        self.project = match loaded {
+            Ok(project) => project.unwrap_or_default(),
+            Err(e) => {
+                self.status = Some((e.to_string(), true));
+                Project::default()
+            }
+        };
     }
 
     /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.

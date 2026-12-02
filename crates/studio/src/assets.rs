@@ -14,8 +14,6 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 /// Most distinct images one scene may ask for.
 const MAX_IMAGES: usize = 1024;
-/// The file that marks a project's folder.
-const PROJECT_FILE: &str = "project.godot";
 
 struct Job {
     epoch: u64,
@@ -54,7 +52,7 @@ pub struct Assets {
 }
 
 /// The folder `res://` means for a scene saved at `scene`: the nearest folder above it that holds
-/// a project file, or else the scene's own folder.
+/// a `project.orbe`, or else the scene's own folder.
 pub fn project_root(scene: &Path) -> Option<PathBuf> {
     let folder = scene.parent()?;
     let folder = if folder.as_os_str().is_empty() {
@@ -65,7 +63,7 @@ pub fn project_root(scene: &Path) -> Option<PathBuf> {
     let found = folder
         .ancestors()
         .take(32)
-        .find(|dir| dir.join(PROJECT_FILE).is_file());
+        .find(|dir| dir.join(orbe_project::FILE_NAME).is_file());
     Some(found.unwrap_or(folder).to_path_buf())
 }
 
@@ -293,7 +291,7 @@ mod tests {
         let deep = dir.join("a/b");
         std::fs::create_dir_all(&deep).unwrap();
         assert_eq!(project_root(&deep.join("s.orbe")), Some(deep.clone()));
-        std::fs::write(dir.join(PROJECT_FILE), "").unwrap();
+        std::fs::write(dir.join(orbe_project::FILE_NAME), "").unwrap();
         assert_eq!(project_root(&deep.join("s.orbe")), Some(dir.clone()));
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(project_root(Path::new("s.orbe")), Some(PathBuf::from(".")));

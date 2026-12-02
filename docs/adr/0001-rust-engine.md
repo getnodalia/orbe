@@ -28,8 +28,8 @@ Rules for the Rust engine:
 - The editor UI is egui with `nodalia-theme`; NDL's rules (window controls, hamburger menu, no
   decorative gradients) apply unchanged.
 - Everything is a command, and programmatic calls never open dialogs.
-- Projects made for the upstream engine keep opening: the importer reads `project.godot`
-  (rebrand: keep), `.tscn` and `.tres`; Orbe's own formats are the destination.
+- Orbe's own formats are the destination: `.orbe` scenes and `project.orbe` projects. Scenes and
+  resources made for the upstream engine are read by the importer (`orbe-import`) into them.
 
 ## Phases
 

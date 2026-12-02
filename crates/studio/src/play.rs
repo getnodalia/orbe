@@ -2,7 +2,7 @@
 //! Playing the scene inside the editor: a copy of it runs as a game, the scene being edited is
 //! never touched.
 
-use orbe_input::{Event, Input, InputMap};
+use orbe_input::{Event, InputMap};
 use orbe_math::Vec2;
 use orbe_runtime::Game;
 use orbe_scene::SceneTree;
@@ -17,39 +17,35 @@ pub struct Play {
     reported: usize,
 }
 
-/// The key code the game sees for an egui key: its position in egui's list, which is stable
-/// within one build.
+/// The key code the game sees for an egui key; a key Orbe has no name for gets one nothing is
+/// bound to.
 pub fn key_code(key: egui::Key) -> u32 {
-    key as u32
-}
-
-/// The actions every game gets until a scene brings its own: the arrows and WASD, accept on
-/// Space and Enter, and `click` on the primary mouse button.
-pub fn default_actions() -> InputMap {
     use egui::Key;
-    let mut map = InputMap::new();
-    let bindings: [(&str, &[Key]); 5] = [
-        ("ui_left", &[Key::ArrowLeft, Key::A]),
-        ("ui_right", &[Key::ArrowRight, Key::D]),
-        ("ui_up", &[Key::ArrowUp, Key::W]),
-        ("ui_down", &[Key::ArrowDown, Key::S]),
-        ("ui_accept", &[Key::Space, Key::Enter]),
-    ];
-    for (action, keys) in bindings {
-        for key in keys {
-            // The map refuses nothing here: five actions with two bindings each.
-            let _ = map.bind(action, Input::Key(key_code(*key)));
-        }
-    }
-    let _ = map.bind("click", Input::MouseButton(0));
-    map
+    let name = match key {
+        Key::ArrowLeft => "ArrowLeft",
+        Key::ArrowRight => "ArrowRight",
+        Key::ArrowUp => "ArrowUp",
+        Key::ArrowDown => "ArrowDown",
+        Key::Num0 => "Num0",
+        Key::Num1 => "Num1",
+        Key::Num2 => "Num2",
+        Key::Num3 => "Num3",
+        Key::Num4 => "Num4",
+        Key::Num5 => "Num5",
+        Key::Num6 => "Num6",
+        Key::Num7 => "Num7",
+        Key::Num8 => "Num8",
+        Key::Num9 => "Num9",
+        other => other.name(),
+    };
+    orbe_input::key_code(name).unwrap_or(u32::MAX)
 }
 
 impl Play {
-    /// Starts a game from a copy of `tree`.
-    pub fn start(tree: &SceneTree) -> Play {
+    /// Starts a game from a copy of `tree`, with `input` as its actions.
+    pub fn start(tree: &SceneTree, input: InputMap) -> Play {
         Play {
-            game: Game::new(tree.clone(), default_actions()),
+            game: Game::new(tree.clone(), input),
             frames: 0,
             reported: 0,
         }
@@ -110,5 +106,44 @@ impl Play {
     /// Problems found while building the physics world, as `path: reason`.
     pub fn physics_problems(&self) -> &[String] {
         self.game.physics_problems()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_keys_a_game_binds_have_names() {
+        use egui::Key;
+        for key in [
+            Key::A,
+            Key::Z,
+            Key::Num0,
+            Key::Num9,
+            Key::F1,
+            Key::F12,
+            Key::ArrowLeft,
+            Key::ArrowDown,
+            Key::Space,
+            Key::Enter,
+            Key::Escape,
+            Key::Tab,
+            Key::Backspace,
+            Key::Minus,
+            Key::Equals,
+            Key::Comma,
+            Key::Period,
+            Key::Slash,
+            Key::Backtick,
+        ] {
+            assert_ne!(key_code(key), u32::MAX, "{key:?}");
+        }
+        // Two keys never share a code.
+        let mut seen = std::collections::BTreeSet::new();
+        for key in Key::ALL {
+            let code = key_code(*key);
+            assert!(code == u32::MAX || seen.insert(code), "{key:?}");
+        }
     }
 }

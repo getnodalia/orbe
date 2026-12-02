@@ -1,0 +1,15 @@
+[package]
+name = "orbe-project"
+description = "Orbe's project file: the game's name, its first scene and its input map"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-input = { path = "../input" }
+
+[lints]
+workspace = true
