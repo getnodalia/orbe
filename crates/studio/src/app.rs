@@ -4,7 +4,7 @@
 use crate::assets::{self, Assets};
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
-use crate::gizmo3d::{self, Axis};
+use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
@@ -50,6 +50,8 @@ pub enum Action {
     EndDrag,
     /// Start dragging an arrow of the selection in space, with the pointer's ray at this.
     ArrowBegin(Axis, orbe_render3d::Ray),
+    /// Choose what dragging a handle in space does.
+    Tool3(Tool),
     /// The pointer's ray of an arrow drag is now this.
     ArrowTo(orbe_render3d::Ray),
     /// Run a copy of the scene as a game.
@@ -144,6 +146,8 @@ pub struct Studio {
     gizmo: Option<Drag>,
     /// An arrow of the selection being dragged in space.
     gizmo3: Option<gizmo3d::Drag>,
+    /// What dragging a handle of the selection in space does.
+    tool3: Tool,
     /// The menus exported to the desktop's top bar (Linux, when it has one to show them).
     #[cfg(target_os = "linux")]
     global_menu: Option<crate::linux_menu::GlobalMenu>,
@@ -198,6 +202,7 @@ impl Studio {
             view_rect: None,
             gizmo: None,
             gizmo3: None,
+            tool3: Tool::Move,
             #[cfg(target_os = "linux")]
             global_menu: None,
         })
@@ -373,11 +378,17 @@ impl Studio {
                 _ => Ok(()),
             },
             Action::ArrowBegin(axis, ray) => {
-                self.gizmo3 =
-                    selected.and_then(|h| gizmo3d::Drag::begin(self.editor.tree(), h, axis, &ray));
+                let mode = self.tool3;
+                self.gizmo3 = selected
+                    .and_then(|h| gizmo3d::Drag::begin(self.editor.tree(), h, mode, axis, &ray));
                 Ok(())
             }
-            Action::ArrowTo(ray) => match (selected, self.gizmo3.as_ref()) {
+            Action::Tool3(mode) => {
+                self.tool3 = mode;
+                self.gizmo3 = None;
+                Ok(())
+            }
+            Action::ArrowTo(ray) => match (selected, self.gizmo3.as_mut()) {
                 (Some(h), Some(drag)) => match drag.update(&ray) {
                     Some((key, value)) => self.editor.set_property(h, key, value),
                     None => Ok(()),
