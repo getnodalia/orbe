@@ -165,3 +165,49 @@ fn a_folder_that_cannot_be_written_is_reported_not_fatal() {
     frame(&ctx, &mut s);
     assert!(s.status().is_some_and(|(_, error)| error));
 }
+
+#[test]
+fn dragging_in_the_view_moves_the_selected_node_in_its_parents_space() {
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let parent = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("scale".into(), "vec2(2, 2)".into()));
+    s.apply(Action::Add("ColorRect"));
+    let child = s.editor.selection().unwrap();
+    s.apply(Action::MoveBy(Vec2::new(10.0, 4.0)));
+    // A world distance of (10, 4) is (5, 2) in a parent drawn at twice the size.
+    assert_eq!(
+        s.editor.tree().property(child, "position"),
+        Some(&Variant::Vec2(Vec2::new(5.0, 2.0)))
+    );
+    s.apply(Action::MoveBy(Vec2::new(10.0, 4.0)));
+    assert_eq!(
+        s.editor.tree().property(child, "position"),
+        Some(&Variant::Vec2(Vec2::new(10.0, 4.0)))
+    );
+    // A drag is one undo step however many frames it took.
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().property(child, "position"), None);
+    s.apply(Action::Select(parent));
+    s.apply(Action::Deselect);
+    assert_eq!(s.editor.selection(), None);
+    s.apply(Action::MoveBy(Vec2::new(1.0, 1.0)));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn a_node_that_cannot_be_moved_is_left_alone() {
+    use orbe_math::Vec2;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    s.apply(Action::SetProperty("scale".into(), "vec2(0, 0)".into()));
+    s.apply(Action::Add("Node2D"));
+    s.apply(Action::MoveBy(Vec2::new(5.0, 5.0)));
+    s.apply(Action::MoveBy(Vec2::new(f32::NAN, 5.0)));
+    s.apply(Action::MoveBy(Vec2::new(f32::INFINITY, 5.0)));
+    frame(&ctx, &mut s);
+    assert!(s.status().is_none());
+}

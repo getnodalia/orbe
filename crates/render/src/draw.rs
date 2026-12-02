@@ -130,7 +130,7 @@ fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
     }
 }
 
-fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
+pub(crate) fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
     let position = vec2(tree, h, "position").unwrap_or(Vec2::ZERO);
     let scale = vec2(tree, h, "scale").unwrap_or(Vec2::ONE);
     let rotation = tree.property(h, "rotation").and_then(number).unwrap_or(0.0);
@@ -157,7 +157,16 @@ pub fn build_draw_list(tree: &SceneTree) -> DrawList {
 /// Like [`build_draw_list`], and `Sprite2D` nodes whose `texture` property names an entry of
 /// `textures` are drawn too.
 pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
+    build_with_nodes(tree, textures).0
+}
+
+/// The draw list and, for each of its items, the node it came from.
+pub(crate) fn build_with_nodes(
+    tree: &SceneTree,
+    textures: &Textures,
+) -> (DrawList, Vec<Handle<Node>>) {
     let mut list = DrawList::default();
+    let mut nodes: Vec<Handle<Node>> = Vec::new();
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
@@ -189,6 +198,7 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
                             shape: Shape::Rect(size),
                             color: multiply(c, modulate),
                         });
+                        nodes.push(f.node);
                     }
                 }
                 "Polygon2D" => {
@@ -201,6 +211,7 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
                             shape: Shape::Polygon(points),
                             color: multiply(c, modulate),
                         });
+                        nodes.push(f.node);
                     }
                 }
                 "Sprite2D" => {
@@ -242,6 +253,7 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
                             },
                             color: multiply(c, modulate),
                         });
+                        nodes.push(f.node);
                     }
                 }
                 "Camera2D"
@@ -272,8 +284,11 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
             }
         }
     }
-    list.items.sort_by_key(|i| i.z);
-    list
+    let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
+    pairs.sort_by_key(|(item, _)| item.z);
+    let (items, nodes) = pairs.into_iter().unzip();
+    list.items = items;
+    (list, nodes)
 }
 
 #[cfg(test)]

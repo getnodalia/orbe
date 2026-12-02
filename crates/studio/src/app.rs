@@ -12,9 +12,10 @@ use egui::{
 use nodalia_theme::creator::{self as cr, Look};
 use nodalia_theme::for_egui::{self, color, Appearance};
 use nodalia_theme::{icons, Accent, Mode};
-use orbe_core::Handle;
+use orbe_core::{Handle, Variant};
 use orbe_editor::{Editor, NODE_KINDS};
-use orbe_math::Color;
+use orbe_math::{Color, Vec2};
+use orbe_render::Textures;
 use orbe_scene::Node;
 use std::path::PathBuf;
 
@@ -22,6 +23,9 @@ use std::path::PathBuf;
 #[derive(Debug, PartialEq)]
 pub enum Action {
     Select(Handle<Node>),
+    Deselect,
+    /// Move the selected node by a distance in the world.
+    MoveBy(Vec2),
     Add(&'static str),
     Delete,
     Duplicate,
@@ -162,7 +166,7 @@ impl Studio {
         self.top_bar(ui, &look, &mut actions);
         self.scene_panel(ui, &look, &mut actions);
         self.inspector_panel(ui, &look, &mut actions);
-        self.center_panel(ui, &look);
+        self.center_panel(ui, &look, &mut actions);
         self.dialogs(ctx, &look, &mut actions);
         if self.ndl_controls {
             chrome::resize_edges(ui, ui.max_rect());
@@ -195,6 +199,14 @@ impl Studio {
                 self.editor.select(Some(h));
                 Ok(())
             }
+            Action::Deselect => {
+                self.editor.select(None);
+                Ok(())
+            }
+            Action::MoveBy(delta) => match selected {
+                Some(h) => self.move_node(h, delta),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
             Action::Add(kind) => {
                 let parent = selected.unwrap_or_else(|| self.editor.tree().root());
                 self.editor.add_node(parent, kind).map(|_| ())
@@ -261,6 +273,26 @@ impl Studio {
         if let Err(e) = result {
             self.status = Some((e.to_string(), true));
         }
+    }
+
+    /// Moves `node` by `delta` (world units): its position changes by that much as seen from its
+    /// parent, so the node follows the pointer whatever its ancestors' scale or rotation.
+    fn move_node(&mut self, node: Handle<Node>, delta: Vec2) -> Result<(), orbe_editor::EditError> {
+        let parent = orbe_render::parent_world(self.editor.tree(), node);
+        let Some(inverse) = parent.inverse() else {
+            return Ok(());
+        };
+        let step = inverse.apply_vector(delta);
+        let current = match self.editor.tree().property(node, "position") {
+            Some(Variant::Vec2(v)) if v.is_finite() => *v,
+            _ => Vec2::ZERO,
+        };
+        let next = Vec2::new(current.x + step.x, current.y + step.y);
+        if !next.is_finite() {
+            return Ok(());
+        }
+        self.editor
+            .set_property(node, "position", Variant::Vec2(next))
     }
 
     /// The text of the status message and whether it reports a problem.
@@ -499,7 +531,7 @@ impl Studio {
         }
     }
 
-    fn center_panel(&mut self, ui: &mut Ui, look: &Look) {
+    fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
         egui::CentralPanel::default()
             .frame(Frame::NONE.fill(color(p.surface_window)))
@@ -523,12 +555,61 @@ impl Studio {
                     // The renderer takes linear colours and encodes its picture for the screen.
                     let clear = Color::new(linear(c.r), linear(c.g), linear(c.b), 1.0);
                     let revision = self.editor.revision();
+                    let textures = Textures::new();
+                    let camera = orbe_render::scene_camera(self.editor.tree(), &textures);
                     let tree = self.editor.tree();
-                    if let Some(texture) =
-                        self.viewport
-                            .picture(&ui.ctx().clone(), tree, revision, w, h, clear)
-                    {
-                        ui.add(egui::Image::new(texture).fit_to_exact_size(size));
+                    let ctx = ui.ctx().clone();
+                    let Some(texture) = self.viewport.picture(&ctx, tree, revision, w, h, clear)
+                    else {
+                        return;
+                    };
+                    let response = ui.add(
+                        egui::Image::new(texture)
+                            .fit_to_exact_size(size)
+                            .sense(egui::Sense::click_and_drag()),
+                    );
+                    // Pixels of the picture per point on screen.
+                    let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
+                    let to_world = |pos: egui::Pos2| {
+                        let rel = pos - response.rect.min;
+                        orbe_render::image_to_world(
+                            camera,
+                            w,
+                            h,
+                            Vec2::new(rel.x * scale, rel.y * scale),
+                        )
+                    };
+                    let picks = response.clicked() || response.drag_started();
+                    if let (true, Some(pos)) = (picks, response.interact_pointer_pos()) {
+                        let hit = orbe_render::pick(self.editor.tree(), &textures, to_world(pos));
+                        actions.push(match hit {
+                            Some(node) => Action::Select(node),
+                            None => Action::Deselect,
+                        });
+                    }
+                    if response.dragged() {
+                        let d = response.drag_delta();
+                        let pixels = Vec2::new(d.x * scale, d.y * scale);
+                        actions.push(Action::MoveBy(orbe_render::image_delta_to_world(
+                            camera, pixels,
+                        )));
+                    }
+                    if let Some(sel) = self.editor.selection() {
+                        if let Some(corners) =
+                            orbe_render::outline(self.editor.tree(), &textures, sel)
+                        {
+                            let points: Vec<egui::Pos2> = corners
+                                .iter()
+                                .map(|c| {
+                                    let img = orbe_render::world_to_image(camera, w, h, *c);
+                                    response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                                })
+                                .collect();
+                            ui.painter().add(egui::epaint::PathShape::closed_line(
+                                points,
+                                egui::Stroke::new(2.0, color(p.accent_default)),
+                            ));
+                        }
                     }
                 });
             });
