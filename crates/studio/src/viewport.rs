@@ -13,7 +13,7 @@ const MAX_SIDE: u32 = 2048;
 #[derive(Default)]
 pub struct Viewport {
     texture: Option<TextureHandle>,
-    drawn: Option<(u64, u32, u32)>,
+    drawn: Option<(u64, u32, u32, [u32; 4])>,
 }
 
 impl Viewport {
@@ -30,7 +30,18 @@ impl Viewport {
     ) -> Option<&TextureHandle> {
         let width = width.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
         let height = height.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
-        if self.drawn != Some((revision, width, height)) {
+        let key = (
+            revision,
+            width,
+            height,
+            [
+                clear.r.to_bits(),
+                clear.g.to_bits(),
+                clear.b.to_bits(),
+                clear.a.to_bits(),
+            ],
+        );
+        if self.drawn != Some(key) {
             let image = render(&build_draw_list(tree), width, height, clear).ok()?;
             let pixels = ColorImage::from_rgba_unmultiplied(
                 [image.width() as usize, image.height() as usize],
@@ -43,8 +54,14 @@ impl Viewport {
                         Some(ctx.load_texture("game-view", pixels, TextureOptions::LINEAR));
                 }
             }
-            self.drawn = Some((revision, width, height));
+            self.drawn = Some(key);
         }
         self.texture.as_ref()
+    }
+
+    /// What the picture was last drawn for.
+    #[cfg(test)]
+    pub fn key(&self) -> Option<(u64, u32, u32, [u32; 4])> {
+        self.drawn
     }
 }

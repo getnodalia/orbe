@@ -1801,6 +1801,7 @@ dependencies = [
  "nodalia-theme",
  "orbe-core",
  "orbe-editor",
+ "orbe-image",
  "orbe-math",
  "orbe-render",
  "orbe-scene",

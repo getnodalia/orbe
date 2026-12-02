@@ -13,6 +13,8 @@
 #![allow(missing_docs)]
 
 mod app;
+mod chrome;
+mod dialogs;
 mod i18n;
 mod viewport;
 
@@ -34,11 +36,14 @@ fn main() -> ExitCode {
         }
     }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("Orbe")
-            .with_app_id("dev.danielmiguelt.Orbe")
-            .with_inner_size([1280.0, 800.0])
-            .with_min_inner_size([800.0, 500.0]),
+        viewport: chrome::frame(
+            egui::ViewportBuilder::default()
+                .with_title("Orbe")
+                .with_app_id("dev.danielmiguelt.Orbe")
+                .with_inner_size([1280.0, 800.0])
+                .with_min_inner_size([800.0, 500.0]),
+            chrome::NDL_CONTROLS_POSSIBLE,
+        ),
         ..Default::default()
     };
     let result = eframe::run_native(
