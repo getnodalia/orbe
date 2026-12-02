@@ -646,14 +646,19 @@ fn dragging_in_the_view_turns_the_camera_and_never_edits_the_scene() {
     frame(&ctx, &mut s);
     let before = s.orbit;
     let revision = s.editor.revision();
-    let from = egui::pos2(610.0, 430.0);
+    // Off the middle, where the selection's arrows are.
+    let from = s.view_rect.unwrap().center() + egui::vec2(-150.0, 120.0);
     frame_with(&ctx, &mut s, vec![pointer(from)]);
     frame_with(&ctx, &mut s, vec![button(from, true)]);
     for step in 1..=4 {
-        let to = egui::pos2(610.0 + 20.0 * step as f32, 430.0);
+        let to = from + egui::vec2(20.0 * step as f32, 0.0);
         frame_with(&ctx, &mut s, vec![pointer(to)]);
     }
-    frame_with(&ctx, &mut s, vec![button(egui::pos2(690.0, 430.0), false)]);
+    frame_with(
+        &ctx,
+        &mut s,
+        vec![button(from + egui::vec2(80.0, 0.0), false)],
+    );
     assert_ne!(s.orbit, before, "the camera moved");
     assert_eq!(s.editor.revision(), revision, "the scene did not");
     // The picture follows the camera.
@@ -669,7 +674,7 @@ fn clicking_a_mesh_in_space_selects_it_and_clicking_the_sky_does_not() {
     s.apply(Action::Select(root));
     frame(&ctx, &mut s);
     let revision = s.editor.revision();
-    let centre = egui::pos2(610.0, 430.0);
+    let centre = s.view_rect.unwrap().center();
     frame_with(&ctx, &mut s, vec![pointer(centre)]);
     frame_with(&ctx, &mut s, vec![button(centre, true)]);
     frame_with(&ctx, &mut s, vec![button(centre, false)]);
@@ -680,6 +685,49 @@ fn clicking_a_mesh_in_space_selects_it_and_clicking_the_sky_does_not() {
     frame_with(&ctx, &mut s, vec![button(corner, true)]);
     frame_with(&ctx, &mut s, vec![button(corner, false)]);
     assert_ne!(s.editor.selection(), Some(mesh), "empty space");
+}
+
+#[test]
+fn dragging_an_arrow_moves_the_selection_along_one_axis_as_one_undo_step() {
+    let (ctx, mut s) = space_studio();
+    let mesh = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    let rect = s.view_rect.unwrap();
+    let camera = s.orbit.camera();
+    let aspect = rect.width() / rect.height();
+    let (origin, tips) = crate::gizmo3d::arrows(s.editor.tree(), mesh, &camera).unwrap();
+    let screen = |w| {
+        let (u, v) = camera.project(w, aspect).unwrap();
+        rect.min + egui::vec2(u * rect.width(), v * rect.height())
+    };
+    let (o, tip) = (screen(origin), screen(tips[0]));
+    let grab = o + (tip - o) * 0.6;
+    let step = (tip - o).normalized() * 24.0;
+    let revision = s.editor.revision();
+    frame_with(&ctx, &mut s, vec![pointer(grab)]);
+    frame_with(&ctx, &mut s, vec![button(grab, true)]);
+    let camera_before = s.orbit;
+    for n in 1..=3 {
+        frame_with(&ctx, &mut s, vec![pointer(grab + step * n as f32)]);
+    }
+    frame_with(&ctx, &mut s, vec![button(grab + step * 3.0, false)]);
+    assert_eq!(s.orbit, camera_before, "the camera stayed put");
+    let position = match s.editor.tree().property(mesh, "position") {
+        Some(orbe_core::Variant::Vec3(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    assert!(position.x > 0.2, "{position:?}");
+    assert!(
+        position.y.abs() < 1e-3 && position.z.abs() < 1e-3,
+        "{position:?}"
+    );
+    assert!(s.editor.revision() > revision);
+    s.apply(Action::Undo);
+    assert!(
+        !matches!(s.editor.tree().property(mesh, "position"),
+            Some(orbe_core::Variant::Vec3(v)) if v.x.abs() > 1e-6),
+        "one undo takes the whole drag back"
+    );
 }
 
 #[test]

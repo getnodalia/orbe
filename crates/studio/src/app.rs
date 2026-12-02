@@ -4,6 +4,7 @@
 use crate::assets::{self, Assets};
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
+use crate::gizmo3d::{self, Axis};
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
@@ -25,6 +26,8 @@ use orbe_scene::Node;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
+mod space;
+
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
 pub enum Action {
@@ -44,6 +47,10 @@ pub enum Action {
     GizmoTo(Vec2),
     /// A drag, of a handle or of the node itself, is over.
     EndDrag,
+    /// Start dragging an arrow of the selection in space, with the pointer's ray at this.
+    ArrowBegin(Axis, orbe_render3d::Ray),
+    /// The pointer's ray of an arrow drag is now this.
+    ArrowTo(orbe_render3d::Ray),
     /// Run a copy of the scene as a game.
     Play,
     /// Stop the game.
@@ -72,6 +79,8 @@ impl Action {
                 | Action::GizmoBegin(..)
                 | Action::GizmoTo(_)
                 | Action::EndDrag
+                | Action::ArrowBegin(..)
+                | Action::ArrowTo(_)
                 | Action::Add(_)
                 | Action::Delete
                 | Action::Duplicate
@@ -124,9 +133,11 @@ pub struct Studio {
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
-    view_rect: Option<Rect>,
+    pub(crate) view_rect: Option<Rect>,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
+    /// An arrow of the selection being dragged in space.
+    gizmo3: Option<gizmo3d::Drag>,
     /// The menus exported to the desktop's top bar (Linux, when it has one to show them).
     #[cfg(target_os = "linux")]
     global_menu: Option<crate::linux_menu::GlobalMenu>,
@@ -179,6 +190,7 @@ impl Studio {
             play: None,
             view_rect: None,
             gizmo: None,
+            gizmo3: None,
             #[cfg(target_os = "linux")]
             global_menu: None,
         })
@@ -353,13 +365,27 @@ impl Studio {
                 },
                 _ => Ok(()),
             },
+            Action::ArrowBegin(axis, ray) => {
+                self.gizmo3 =
+                    selected.and_then(|h| gizmo3d::Drag::begin(self.editor.tree(), h, axis, &ray));
+                Ok(())
+            }
+            Action::ArrowTo(ray) => match (selected, self.gizmo3.as_ref()) {
+                (Some(h), Some(drag)) => match drag.update(&ray) {
+                    Some((key, value)) => self.editor.set_property(h, key, value),
+                    None => Ok(()),
+                },
+                _ => Ok(()),
+            },
             Action::EndDrag => {
                 self.gizmo = None;
+                self.gizmo3 = None;
                 self.editor.end_gesture();
                 Ok(())
             }
             Action::Play => {
                 self.gizmo = None;
+                self.gizmo3 = None;
                 let play = Play::start(self.editor.tree(), self.project.input.clone());
                 self.status = play
                     .physics_problems()
@@ -909,51 +935,7 @@ impl Studio {
                             ));
                         }
                         if !playing {
-                            let (shift, wheel) =
-                                ui.input(|i| (i.modifiers.shift, i.smooth_scroll_delta.y));
-                            if response.dragged() {
-                                let d = response.drag_delta();
-                                let slide = shift
-                                    || response.dragged_by(egui::PointerButton::Middle)
-                                    || response.dragged_by(egui::PointerButton::Secondary);
-                                if slide {
-                                    self.orbit.pan(d.x, d.y);
-                                } else {
-                                    self.orbit.orbit(d.x, d.y);
-                                }
-                            }
-                            if response.hovered() && wheel != 0.0 {
-                                self.orbit.zoom(wheel / 40.0);
-                            }
-                            if let Some((_, objects)) = &self.space_scene {
-                                let camera = self.orbit.camera();
-                                let aspect = size.x / size.y.max(1.0);
-                                let at = |pos: egui::Pos2| {
-                                    let rel = pos - response.rect.min;
-                                    (rel.x / size.x.max(1.0), rel.y / size.y.max(1.0))
-                                };
-                                if let (true, Some(pos)) =
-                                    (response.clicked(), response.interact_pointer_pos())
-                                {
-                                    let (u, v) = at(pos);
-                                    actions.push(
-                                        match view3d::node_at(objects, &camera, u, v, aspect) {
-                                            Some(node) => Action::Select(node),
-                                            None => Action::Deselect,
-                                        },
-                                    );
-                                }
-                                if let Some(sel) = self.editor.selection() {
-                                    let stroke = egui::Stroke::new(2.0, color(p.accent_default));
-                                    for [a, b] in view3d::outline(objects, &camera, sel, aspect) {
-                                        let to_screen = |(u, v): (f32, f32)| {
-                                            response.rect.min + egui::vec2(u * size.x, v * size.y)
-                                        };
-                                        ui.painter()
-                                            .line_segment([to_screen(a), to_screen(b)], stroke);
-                                    }
-                                }
-                            }
+                            self.space_input(ui, look, &response, size, actions);
                         }
                         return;
                     }

@@ -17,6 +17,7 @@ mod assets;
 mod chrome;
 mod dialogs;
 mod gizmo;
+mod gizmo3d;
 mod i18n;
 #[cfg(target_os = "linux")]
 mod linux_menu;

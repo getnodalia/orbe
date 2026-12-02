@@ -188,6 +188,32 @@ fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
     }
 }
 
+/// Deepest chain of parents followed when working out where a node is.
+const MAX_DEPTH: usize = 256;
+
+/// The transform from the local space of `node`'s parent to the world: what a `position` is
+/// measured in. The identity for the root.
+pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Mat4 {
+    let mut chain = Vec::new();
+    let mut current = tree.node(node).and_then(Node::parent);
+    while let Some(h) = current {
+        if chain.len() >= MAX_DEPTH {
+            break;
+        }
+        chain.push(h);
+        current = tree.node(h).and_then(Node::parent);
+    }
+    chain
+        .into_iter()
+        .rev()
+        .fold(Mat4::IDENTITY, |world, h| world * local_transform(tree, h))
+}
+
+/// The transform from `node`'s own space to the world: its origin maps to where the node is.
+pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Mat4 {
+    parent_world(tree, node) * local_transform(tree, node)
+}
+
 /// Reads `tree` into a [`Scene3d`]. Hidden nodes hide their children; nodes whose transform is not
 /// a finite number are skipped. The root's `ambient` colour property sets the ambient light.
 pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
@@ -312,6 +338,29 @@ mod tests {
         assert_eq!(s.lights.len(), 1);
         assert_eq!(s.lights[0].direction, -Vec3::Z);
         assert_eq!(s.lights[0].energy, 2.0);
+    }
+
+    #[test]
+    fn world_and_parent_transforms_follow_the_chain() {
+        let (mut t, root) = tree();
+        let a = t.add_child(root, "A", "Node3D").unwrap();
+        t.set_property(a, "position", Variant::Vec3(Vec3::new(1.0, 0.0, 0.0)))
+            .unwrap();
+        t.set_property(a, "scale", Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)))
+            .unwrap();
+        let b = t.add_child(a, "B", "Node3D").unwrap();
+        t.set_property(b, "position", Variant::Vec3(Vec3::new(0.0, 3.0, 0.0)))
+            .unwrap();
+        assert_eq!(
+            world_transform(&t, b).transform_point(Vec3::ZERO),
+            Vec3::new(1.0, 6.0, 0.0)
+        );
+        // A position is measured in the parent's space, so its transform leaves out the node's own.
+        assert_eq!(
+            parent_world(&t, b).transform_point(Vec3::new(0.0, 3.0, 0.0)),
+            Vec3::new(1.0, 6.0, 0.0)
+        );
+        assert_eq!(parent_world(&t, root), Mat4::IDENTITY);
     }
 
     #[test]
