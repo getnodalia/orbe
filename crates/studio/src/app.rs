@@ -5,6 +5,7 @@ use crate::assets::{self, Assets};
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis};
+use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
@@ -682,10 +683,11 @@ impl Studio {
         }
         ui.label(RichText::new("Orbe").strong().size(16.0));
         ui.add_space(8.0);
-        if cr::secondary_button(ui, look, &tr("Open"), self.waiting.is_none()).clicked() {
+        let idle = self.waiting.is_none();
+        if glyph::button(ui, look, "open", &tr("Open"), "", idle, false).clicked() {
             actions.push(Action::Browse(Browse::Open));
         }
-        if cr::primary_button(ui, look, &tr("Save"), self.waiting.is_none()).clicked() {
+        if glyph::button(ui, look, "save", &tr("Save"), "", idle, true).clicked() {
             actions.push(Action::SaveOrAsk);
         }
         let field = ui.add(
@@ -697,21 +699,41 @@ impl Studio {
             actions.push(Action::Open);
         }
         ui.add_space(8.0);
-        if cr::secondary_button(ui, look, &tr("Undo"), self.editor.can_undo()).clicked() {
+        if glyph::button(
+            ui,
+            look,
+            "undo",
+            "",
+            &tr("Undo"),
+            self.editor.can_undo(),
+            false,
+        )
+        .clicked()
+        {
             actions.push(Action::Undo);
         }
-        if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked() {
+        if glyph::button(
+            ui,
+            look,
+            "redo",
+            "",
+            &tr("Redo"),
+            self.editor.can_redo(),
+            false,
+        )
+        .clicked()
+        {
             actions.push(Action::Redo);
         }
-        if cr::secondary_button(ui, look, &tr("Project"), true).clicked() {
+        if glyph::button(ui, look, "settings", &tr("Project"), "", true, false).clicked() {
             actions.push(Action::ShowDialog(Some(Dialog::Project)));
         }
         ui.add_space(8.0);
         if self.play.is_some() {
-            if cr::secondary_button(ui, look, &tr("Stop"), true).clicked() {
+            if glyph::button(ui, look, "stop", &tr("Stop"), "", true, false).clicked() {
                 actions.push(Action::Stop);
             }
-        } else if cr::primary_button(ui, look, &tr("Play"), true).clicked() {
+        } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
             actions.push(Action::Play);
         }
         if self.editor.is_modified() {
@@ -743,18 +765,28 @@ impl Studio {
                     ui.label(RichText::new(tr("Scene")).strong());
                     ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
-                        ui.menu_button(tr("Add node"), |ui| {
+                        let add = glyph::button(ui, look, "plus", &tr("Add node"), "", true, false);
+                        egui::Popup::menu(&add).show(|ui| {
                             for kind in NODE_KINDS {
-                                if ui.button(*kind).clicked() {
+                                let plain = color(look.palette.text_secondary);
+                                let row = ui.horizontal(|ui| {
+                                    glyph::node(ui, kind, plain);
+                                    ui.add(egui::Button::new(*kind).frame(false))
+                                });
+                                if row.inner.clicked() {
                                     actions.push(Action::Add(kind));
                                     ui.close();
                                 }
                             }
                         });
-                        if ui.button(tr("Duplicate")).clicked() {
+                        if glyph::button(ui, look, "copy", &tr("Duplicate"), "", true, false)
+                            .clicked()
+                        {
                             actions.push(Action::Duplicate);
                         }
-                        if ui.button(tr("Delete")).clicked() {
+                        if glyph::button(ui, look, "delete", &tr("Delete"), "", true, false)
+                            .clicked()
+                        {
                             actions.push(Action::Delete);
                         }
                     });
@@ -765,14 +797,17 @@ impl Studio {
                         for h in tree.subtree(tree.root()) {
                             let Some(node) = tree.node(h) else { continue };
                             let depth = tree.depth(h).unwrap_or(0);
-                            ui.horizontal(|ui| {
-                                ui.add_space(depth as f32 * 14.0);
-                                if cr::nav_row(ui, look, node.name(), selected == Some(h), false)
-                                    .clicked()
-                                {
-                                    actions.push(Action::Select(h));
-                                }
-                            });
+                            let row = glyph::tree_row(
+                                ui,
+                                look,
+                                depth,
+                                node.kind(),
+                                node.name(),
+                                selected == Some(h),
+                            );
+                            if row.clicked() {
+                                actions.push(Action::Select(h));
+                            }
                         }
                     });
                 });
@@ -816,7 +851,10 @@ impl Studio {
             self.name_for = None;
         }
         ui.add_space(4.0);
-        ui.label(format!("{}: {}", tr("Kind"), node.kind()));
+        ui.horizontal(|ui| {
+            glyph::node(ui, node.kind(), color(look.palette.text_secondary));
+            ui.label(format!("{}: {}", tr("Kind"), node.kind()));
+        });
         ui.add_space(8.0);
         ui.label(RichText::new(tr("Properties")).strong());
         let properties: Vec<(String, String)> = node
