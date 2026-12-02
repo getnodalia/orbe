@@ -104,6 +104,8 @@ pub struct Studio {
     pub(crate) orbit: Orbit,
     /// Whether the camera has been pointed at the 3D scene being shown.
     space_framed: bool,
+    /// The 3D scene as of an editor revision, for picking and outlining.
+    space_scene: Option<(u64, orbe_render3d::Scene3d)>,
     /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
     pub(crate) project: Project,
     name_buf: String,
@@ -161,6 +163,7 @@ impl Studio {
             project: Project::default(),
             orbit: Orbit::default(),
             space_framed: false,
+            space_scene: None,
             name_buf: String::new(),
             name_for: None,
             editing: None,
@@ -890,8 +893,14 @@ impl Studio {
                             .sense(egui::Sense::click_and_drag()),
                     );
                     self.view_rect = Some(response.rect);
+                    if space && !playing {
+                        let cached = matches!(&self.space_scene, Some((r, _)) if *r == revision);
+                        if !cached {
+                            self.space_scene = Some((revision, orbe_render3d::build_scene3d(tree)));
+                        }
+                    }
                     if space {
-                        // In space the camera is what the pointer moves; nothing is picked yet.
+                        // In space a drag moves the camera and a click picks the mesh under it.
                         if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
                             let rel = pos - response.rect.min;
                             play.mouse_at(Vec2::new(
@@ -915,6 +924,35 @@ impl Studio {
                             }
                             if response.hovered() && wheel != 0.0 {
                                 self.orbit.zoom(wheel / 40.0);
+                            }
+                            if let Some((_, objects)) = &self.space_scene {
+                                let camera = self.orbit.camera();
+                                let aspect = size.x / size.y.max(1.0);
+                                let at = |pos: egui::Pos2| {
+                                    let rel = pos - response.rect.min;
+                                    (rel.x / size.x.max(1.0), rel.y / size.y.max(1.0))
+                                };
+                                if let (true, Some(pos)) =
+                                    (response.clicked(), response.interact_pointer_pos())
+                                {
+                                    let (u, v) = at(pos);
+                                    actions.push(
+                                        match view3d::node_at(objects, &camera, u, v, aspect) {
+                                            Some(node) => Action::Select(node),
+                                            None => Action::Deselect,
+                                        },
+                                    );
+                                }
+                                if let Some(sel) = self.editor.selection() {
+                                    let stroke = egui::Stroke::new(2.0, color(p.accent_default));
+                                    for [a, b] in view3d::outline(objects, &camera, sel, aspect) {
+                                        let to_screen = |(u, v): (f32, f32)| {
+                                            response.rect.min + egui::vec2(u * size.x, v * size.y)
+                                        };
+                                        ui.painter()
+                                            .line_segment([to_screen(a), to_screen(b)], stroke);
+                                    }
+                                }
                             }
                         }
                         return;

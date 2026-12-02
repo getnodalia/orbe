@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! The 3D game view: an editor camera that orbits a point, and the scene drawn through it.
 
+use orbe_core::Handle;
 use orbe_math::{Color, Mat4, Quat, Vec3};
-use orbe_render3d::{build_scene3d, Camera3d, DirectionalLight, Scene3d};
-use orbe_scene::SceneTree;
+use orbe_render3d::{build_scene3d, pick, Camera3d, DirectionalLight, Scene3d};
+use orbe_scene::{Node, SceneTree};
 
 /// Radians of turn per pixel dragged.
 const TURN_PER_PIXEL: f32 = 0.008;
@@ -154,6 +155,49 @@ pub fn prepare(tree: &SceneTree, orbit: &Orbit, free: bool) -> Scene3d {
     scene
 }
 
+/// The node whose mesh is under the point `(u, v)` of a picture of the given `aspect` (see
+/// [`Camera3d::ray`]), seen through `camera`.
+pub fn node_at(
+    scene: &Scene3d,
+    camera: &Camera3d,
+    u: f32,
+    v: f32,
+    aspect: f32,
+) -> Option<Handle<Node>> {
+    let ray = camera.ray(u, v, aspect)?;
+    let hit = pick(scene, &ray)?;
+    scene.objects.get(hit.object)?.source
+}
+
+/// The edges of the box around `node`'s mesh as pairs of `(u, v)` points of the picture. Edges
+/// with an end behind the camera are left out.
+pub fn outline(
+    scene: &Scene3d,
+    camera: &Camera3d,
+    node: Handle<Node>,
+    aspect: f32,
+) -> Vec<[(f32, f32); 2]> {
+    let mut edges = Vec::new();
+    for object in scene.objects.iter().filter(|o| o.source == Some(node)) {
+        let corners = object.box_corners();
+        for from in 0..8usize {
+            for bit in [1usize, 2, 4] {
+                if from & bit != 0 {
+                    continue;
+                }
+                let (Some(a), Some(b)) = (corners.get(from), corners.get(from | bit)) else {
+                    continue;
+                };
+                if let (Some(a), Some(b)) = (camera.project(*a, aspect), camera.project(*b, aspect))
+                {
+                    edges.push([a, b]);
+                }
+            }
+        }
+    }
+    edges
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -234,5 +278,29 @@ mod tests {
         let own = prepare(&t, &orbit, false).camera.unwrap();
         assert_ne!(own, orbit.camera());
         assert_eq!(prepare(&t, &orbit, true).camera, Some(orbit.camera()));
+    }
+
+    #[test]
+    fn a_click_picks_the_mesh_under_it_and_the_outline_has_twelve_edges() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        let near = t.add_child(root, "Near", "MeshInstance3D").unwrap();
+        t.set_property(near, "mesh", Variant::from("cube")).unwrap();
+        let far = t.add_child(root, "Far", "MeshInstance3D").unwrap();
+        t.set_property(far, "mesh", Variant::from("cube")).unwrap();
+        t.set_property(far, "position", Variant::Vec3(Vec3::new(30.0, 0.0, 0.0)))
+            .unwrap();
+        let scene = build_scene3d(&t);
+        let mut orbit = Orbit::default();
+        orbit.frame(&scene);
+        let camera = orbit.camera();
+        // Both cubes are seen: aim at each one through the projection of its centre.
+        for (node, at) in [(near, Vec3::ZERO), (far, Vec3::new(30.0, 0.0, 0.0))] {
+            let (u, v) = camera.project(at, 1.5).unwrap();
+            assert_eq!(node_at(&scene, &camera, u, v, 1.5), Some(node));
+            assert_eq!(outline(&scene, &camera, node, 1.5).len(), 12);
+        }
+        assert_eq!(node_at(&scene, &camera, 0.99, 0.01, 1.5), None);
+        assert!(outline(&scene, &camera, root, 1.5).is_empty());
     }
 }

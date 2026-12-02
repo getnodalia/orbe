@@ -662,6 +662,27 @@ fn dragging_in_the_view_turns_the_camera_and_never_edits_the_scene() {
 }
 
 #[test]
+fn clicking_a_mesh_in_space_selects_it_and_clicking_the_sky_does_not() {
+    let (ctx, mut s) = space_studio();
+    let mesh = s.editor.selection().unwrap();
+    let root = s.editor.tree().root();
+    s.apply(Action::Select(root));
+    frame(&ctx, &mut s);
+    let revision = s.editor.revision();
+    let centre = egui::pos2(610.0, 430.0);
+    frame_with(&ctx, &mut s, vec![pointer(centre)]);
+    frame_with(&ctx, &mut s, vec![button(centre, true)]);
+    frame_with(&ctx, &mut s, vec![button(centre, false)]);
+    assert_eq!(s.editor.selection(), Some(mesh), "the cube in the middle");
+    assert_eq!(s.editor.revision(), revision, "picking is not an edit");
+    let corner = egui::pos2(300.0, 150.0);
+    frame_with(&ctx, &mut s, vec![pointer(corner)]);
+    frame_with(&ctx, &mut s, vec![button(corner, true)]);
+    frame_with(&ctx, &mut s, vec![button(corner, false)]);
+    assert_ne!(s.editor.selection(), Some(mesh), "empty space");
+}
+
+#[test]
 fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
     let (ctx, mut s) = space_studio();
     s.apply(Action::Select(s.editor.tree().root()));

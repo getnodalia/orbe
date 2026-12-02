@@ -19,10 +19,12 @@
 //! rather than fast, and it supports only directional lights, no shadows and no textures yet.
 
 mod mesh;
+mod pick;
 mod raster;
 mod scene;
 
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
+pub use pick::{pick, Hit, Ray};
 pub use raster::render3d;
 pub use scene::{
     build_scene3d, Camera3d, DirectionalLight, Material, Object, Scene3d, MAX_OBJECTS,

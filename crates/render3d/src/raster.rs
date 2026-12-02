@@ -406,6 +406,7 @@ mod tests {
                 albedo,
                 ..Material::default()
             },
+            source: None,
         }
     }
 
@@ -473,6 +474,7 @@ mod tests {
                 metallic: 0.0,
                 roughness: 0.3,
             },
+            source: None,
         };
         let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
         ball.material.metallic = 1.0;
@@ -506,6 +508,7 @@ mod tests {
             mesh: Arc::new(Mesh::plane(40.0, 40.0).unwrap()),
             world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
             material: Material::default(),
+            source: None,
         };
         let mut s = scene(vec![floor]);
         s.lights[0].direction = -Vec3::Y;
@@ -571,6 +574,7 @@ mod tests {
             mesh: Arc::new(Mesh::plane(1.0e30, 1.0e30).unwrap()),
             world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
             material: Material::default(),
+            source: None,
         };
         let mut s = scene(vec![big]);
         s.lights[0].direction = -Vec3::Y;
