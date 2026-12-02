@@ -16,6 +16,7 @@ mod app;
 mod chrome;
 mod dialogs;
 mod i18n;
+mod picker;
 mod settings;
 mod viewport;
 

@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: MIT
+//! Asking the person for a scene file with the system's own dialog, without freezing the editor.
+
+use egui::Context;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Receiver};
+
+/// What the dialog is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Browse {
+    /// Pick a scene to open.
+    Open,
+    /// Pick where to save the scene.
+    Save,
+}
+
+/// Starts a dialog and returns where its answer will arrive: `Some(path)` when the person
+/// chose one, `None` when they closed the dialog.
+pub type Launcher = Box<dyn Fn(Browse, Option<PathBuf>, &Context) -> Receiver<Option<PathBuf>>>;
+
+/// The system's file dialog, run on its own thread; the editor is woken when it answers.
+pub fn system() -> Launcher {
+    Box::new(|kind, near, ctx| {
+        let (sender, receiver) = channel();
+        let ctx = ctx.clone();
+        let spawned = std::thread::Builder::new()
+            .name("orbe-file-dialog".into())
+            .spawn({
+                let sender = sender.clone();
+                move || {
+                    let mut dialog =
+                        rfd::FileDialog::new().add_filter(crate::i18n::tr("Orbe scene"), &["orbe"]);
+                    if let Some(dir) = near.as_deref().and_then(Path::parent) {
+                        if dir.is_dir() {
+                            dialog = dialog.set_directory(dir);
+                        }
+                    }
+                    let chosen = match kind {
+                        Browse::Open => dialog.pick_file(),
+                        Browse::Save => dialog.set_file_name("scene.orbe").save_file(),
+                    };
+                    let _ = sender.send(chosen);
+                    ctx.request_repaint();
+                }
+            });
+        if spawned.is_err() {
+            let _ = sender.send(None);
+        }
+        receiver
+    })
+}
+
+/// The path with the extension scenes use, unless it has one already.
+pub fn with_scene_extension(path: PathBuf) -> PathBuf {
+    if path.extension().is_some() {
+        path
+    } else {
+        path.with_extension("orbe")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_chosen_name_gets_the_scene_extension() {
+        assert_eq!(
+            with_scene_extension(PathBuf::from("/a/level")),
+            PathBuf::from("/a/level.orbe")
+        );
+        assert_eq!(
+            with_scene_extension(PathBuf::from("/a/level.tscn")),
+            PathBuf::from("/a/level.tscn")
+        );
+    }
+}
