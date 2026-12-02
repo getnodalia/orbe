@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
 //! The editor window: a top bar, the scene tree, the game view and the inspector.
 
+use crate::chrome;
 use crate::i18n::{tr, tr_with};
 use crate::viewport::Viewport;
-use egui::{Context, Frame, Key, Margin, Modifiers, RichText, TextEdit, Ui};
+use egui::{
+    pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
+    TextureHandle, TextureOptions, Ui, UiBuilder,
+};
 use nodalia_theme::creator::{self as cr, Look};
 use nodalia_theme::for_egui::{self, color, Appearance};
-use nodalia_theme::{Accent, Mode};
+use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::Handle;
 use orbe_editor::{Editor, NODE_KINDS};
 use orbe_math::Color;
@@ -27,6 +31,17 @@ pub enum Action {
     Rename(String),
     SetProperty(String, String),
     RemoveProperty(String),
+    ShowDialog(Option<Dialog>),
+    SetTheme(egui::ThemePreference),
+    SetNdlControls(bool),
+}
+
+/// A window the hamburger menu opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dialog {
+    About,
+    Preferences,
+    Shortcuts,
 }
 
 /// The editor.
@@ -40,7 +55,15 @@ pub struct Studio {
     editing: Option<(String, String)>,
     new_key: String,
     new_value: String,
+    pub(crate) dialog: Option<Dialog>,
+    /// Whether Orbe draws the window's frame and controls itself (Linux only).
+    pub(crate) ndl_controls: bool,
+    logo: Option<TextureHandle>,
+    ctx: Context,
 }
+
+/// Height of the top bar.
+const BAR_HEIGHT: f32 = 48.0;
 
 fn mode_of(ctx: &Context) -> Mode {
     if ctx.theme() == egui::Theme::Dark {
@@ -71,7 +94,27 @@ impl Studio {
             editing: None,
             new_key: String::new(),
             new_value: String::new(),
+            dialog: None,
+            ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
+            logo: None,
+            ctx: ctx.clone(),
         })
+    }
+
+    /// Orbe's mark as a texture, decoded once.
+    pub(crate) fn logo(&mut self, ctx: &Context) -> Option<TextureHandle> {
+        if self.logo.is_none() {
+            let bytes = include_bytes!(
+                "../../../misc/logo/hicolor/128x128/apps/dev.danielmiguelt.Orbe.png"
+            );
+            let image = orbe_image::decode_png(bytes).ok()?;
+            let pixels = egui::ColorImage::from_rgba_unmultiplied(
+                [image.width as usize, image.height as usize],
+                &image.rgba,
+            );
+            self.logo = Some(ctx.load_texture("orbe-logo", pixels, TextureOptions::LINEAR));
+        }
+        self.logo.clone()
     }
 
     /// Opens `path` at start-up.
@@ -91,6 +134,10 @@ impl Studio {
         self.scene_panel(ui, &look, &mut actions);
         self.inspector_panel(ui, &look, &mut actions);
         self.center_panel(ui, &look);
+        self.dialogs(ctx, &look, &mut actions);
+        if self.ndl_controls {
+            chrome::resize_edges(ui, ui.max_rect());
+        }
         for action in actions {
             self.apply(action);
         }
@@ -167,6 +214,20 @@ impl Studio {
                 Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
+            Action::ShowDialog(dialog) => {
+                self.dialog = dialog;
+                Ok(())
+            }
+            Action::SetTheme(preference) => {
+                self.ctx.set_theme(preference);
+                Ok(())
+            }
+            Action::SetNdlControls(on) => {
+                self.ndl_controls = on && chrome::NDL_CONTROLS_POSSIBLE;
+                self.ctx
+                    .send_viewport_cmd(egui::ViewportCommand::Decorations(!self.ndl_controls));
+                Ok(())
+            }
         };
         if let Err(e) = result {
             self.status = Some((e.to_string(), true));
@@ -181,51 +242,94 @@ impl Studio {
 
     fn top_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
+        let ndl = self.ndl_controls;
+        let mode = mode_of(ui.ctx());
         egui::Panel::top("top-bar")
-            .frame(
-                Frame::NONE
-                    .fill(color(p.surface_window))
-                    .inner_margin(Margin::symmetric(12, 8)),
-            )
+            .exact_size(BAR_HEIGHT)
+            .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("Orbe").strong().size(16.0));
-                    ui.add_space(8.0);
-                    if cr::secondary_button(ui, look, &tr("Open"), true).clicked() {
-                        actions.push(Action::Open);
-                    }
-                    if cr::primary_button(ui, look, &tr("Save"), true).clicked() {
-                        actions.push(Action::Save);
-                    }
-                    ui.add(
-                        TextEdit::singleline(&mut self.path_text)
-                            .hint_text(tr("Scene file"))
-                            .desired_width(220.0),
-                    );
-                    ui.add_space(8.0);
-                    if cr::secondary_button(ui, look, &tr("Undo"), self.editor.can_undo()).clicked()
-                    {
-                        actions.push(Action::Undo);
-                    }
-                    if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked()
-                    {
-                        actions.push(Action::Redo);
-                    }
-                    if self.editor.is_modified() {
-                        ui.label(
-                            RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)),
-                        );
-                    }
-                    if let Some((message, is_error)) = &self.status {
-                        let ink = if *is_error {
-                            color(p.status_danger_fg)
-                        } else {
-                            color(p.text_secondary)
-                        };
-                        ui.label(RichText::new(message).color(ink));
-                    }
-                });
+                let bar = ui.max_rect();
+                if chrome::drags_window(ndl) {
+                    chrome::drag_area(ui, bar);
+                }
+                let controls_left = ndl && chrome::side() == nodalia_theme::titlebar::Side::Left;
+                let gap = 12.0;
+                let right = if ndl && !controls_left {
+                    chrome::CONTROLS_WIDTH
+                } else {
+                    gap
+                };
+                let left = if controls_left {
+                    chrome::CONTROLS_WIDTH + gap
+                } else {
+                    gap + chrome::leading_inset()
+                };
+                let inner = Rect::from_min_max(
+                    pos2(bar.left() + left, bar.top()),
+                    pos2(bar.right() - right, bar.bottom()),
+                );
+                ui.scope_builder(
+                    UiBuilder::new()
+                        .max_rect(inner)
+                        .layout(Layout::left_to_right(Align::Center)),
+                    |ui| self.bar_row(ui, look, actions),
+                );
+                if ndl {
+                    chrome::controls(ui, bar, p, mode);
+                }
             });
+    }
+
+    fn bar_row(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let p = &look.palette;
+        let menu = menu_button(ui, look, &tr("Main menu"));
+        egui::Popup::menu(&menu).show(|ui| {
+            ui.set_min_width(200.0);
+            for (dialog, label) in [
+                (Dialog::Preferences, "Preferences"),
+                (Dialog::Shortcuts, "Keyboard shortcuts"),
+                (Dialog::About, "About Orbe"),
+            ] {
+                if ui.button(tr(label)).clicked() {
+                    actions.push(Action::ShowDialog(Some(dialog)));
+                }
+            }
+        });
+        ui.add_space(4.0);
+        if let Some(logo) = self.logo(ui.ctx()) {
+            ui.add(egui::Image::new(&logo).fit_to_exact_size(egui::vec2(24.0, 24.0)));
+        }
+        ui.label(RichText::new("Orbe").strong().size(16.0));
+        ui.add_space(8.0);
+        if cr::secondary_button(ui, look, &tr("Open"), true).clicked() {
+            actions.push(Action::Open);
+        }
+        if cr::primary_button(ui, look, &tr("Save"), true).clicked() {
+            actions.push(Action::Save);
+        }
+        ui.add(
+            TextEdit::singleline(&mut self.path_text)
+                .hint_text(tr("Scene file"))
+                .desired_width(220.0),
+        );
+        ui.add_space(8.0);
+        if cr::secondary_button(ui, look, &tr("Undo"), self.editor.can_undo()).clicked() {
+            actions.push(Action::Undo);
+        }
+        if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked() {
+            actions.push(Action::Redo);
+        }
+        if self.editor.is_modified() {
+            ui.label(RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)));
+        }
+        if let Some((message, is_error)) = &self.status {
+            let ink = if *is_error {
+                color(p.status_danger_fg)
+            } else {
+                color(p.text_secondary)
+            };
+            ui.label(RichText::new(message).color(ink));
+        }
     }
 
     fn island_frame(look: &Look) -> Frame {
@@ -399,5 +503,45 @@ impl Studio {
                     }
                 });
             });
+    }
+}
+
+/// The hamburger button at the left of the top bar.
+fn menu_button(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
+    let size = 28.0;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
+    let p = &look.palette;
+    let fill = if response.hovered() {
+        color(p.control_bg_hover)
+    } else {
+        egui::Color32::TRANSPARENT
+    };
+    ui.painter()
+        .rect_filled(rect, egui::CornerRadius::same(10), fill);
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            rect.expand(2.0),
+            egui::CornerRadius::same(12),
+            egui::Stroke::new(2.0, color(p.border_focus)),
+            egui::StrokeKind::Outside,
+        );
+    }
+    if let Some(icon) = icons::get("menu") {
+        icons::paint(
+            ui.painter(),
+            rect.shrink(6.0),
+            icon,
+            icons::Style::bold(color(p.text_secondary)),
+        );
+    }
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    response.on_hover_text(label)
+}
+
+#[cfg(test)]
+impl Studio {
+    /// What the game view was last drawn for.
+    pub(crate) fn viewport_key(&self) -> Option<(u64, u32, u32, [u32; 4])> {
+        self.viewport.key()
     }
 }

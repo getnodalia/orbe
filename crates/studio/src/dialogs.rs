@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: MIT
+//! The windows the hamburger menu opens: Preferences, Keyboard shortcuts and About.
+
+use crate::app::{Action, Dialog, Studio};
+use crate::chrome;
+use crate::i18n::{tr, tr_with};
+use egui::{Context, Margin, RichText, Ui};
+use nodalia_theme::about::{self, Info, Link};
+use nodalia_theme::creator::{self as cr, layout, Look};
+use nodalia_theme::for_egui::color;
+
+/// Where the project lives on the web.
+pub const WEBSITE: &str = "https://getnodalia.com/orbe";
+/// Orbe's source.
+pub const SOURCE: &str = "https://github.com/getnodalia/orbe";
+
+/// The shortcuts the editor answers to, as (keys, what they do).
+pub fn shortcuts() -> [(&'static str, &'static str); 4] {
+    [
+        ("Ctrl+S", "Save"),
+        ("Ctrl+Z", "Undo"),
+        ("Ctrl+Shift+Z", "Redo"),
+        ("Ctrl+Y", "Redo"),
+    ]
+}
+
+impl Studio {
+    /// Draws the open window, if any, over the editor.
+    pub(crate) fn dialogs(&mut self, ctx: &Context, look: &Look, actions: &mut Vec<Action>) {
+        let Some(dialog) = self.dialog else { return };
+        let frame = cr::island(look)
+            .inner_margin(Margin::same(18))
+            .outer_margin(Margin::ZERO);
+        let id = egui::Id::unique("orbe-dialog");
+        let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
+            ui.set_width(about::measures::WIDTH);
+            let close_id = id.with("close");
+            let title = match dialog {
+                Dialog::About => tr_with("About {}", "Orbe"),
+                Dialog::Preferences => tr("Preferences"),
+                Dialog::Shortcuts => tr("Keyboard shortcuts"),
+            };
+            let closed = about::heading(ui, look, &title, close_id).closed;
+            ui.add_space(8.0);
+            match dialog {
+                Dialog::About => self.about_page(ui, look),
+                Dialog::Preferences => self.preferences_page(ui, look, actions),
+                Dialog::Shortcuts => shortcuts_page(ui, look),
+            }
+            closed
+        });
+        if response.inner || response.should_close() {
+            actions.push(Action::ShowDialog(None));
+        }
+    }
+
+    fn about_page(&mut self, ui: &mut Ui, look: &Look) {
+        let logo = self.logo(ui.ctx());
+        let version = tr_with("Version {}", env!("CARGO_PKG_VERSION"));
+        let tagline = tr("Game engine and editor for 2D and 3D games.");
+        let suite = tr("Part of Nodalia · Creator");
+        let (website, source) = (tr("Website"), tr("Source code"));
+        let links = [
+            Link {
+                label: &website,
+                url: WEBSITE,
+            },
+            Link {
+                label: &source,
+                url: SOURCE,
+            },
+        ];
+        let info = Info {
+            name: "Orbe",
+            version: &version,
+            tagline: &tagline,
+            suite: &suite,
+            links: &links,
+            footer: "MIT",
+        };
+        let page = about::page(ui, look, &info, |ui, rect| {
+            if let Some(texture) = logo {
+                ui.painter().image(
+                    texture.id(),
+                    rect,
+                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                    egui::Color32::WHITE,
+                );
+            }
+        });
+        if let Some(link) = page.picked.and_then(|i| links.get(i)) {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(link.url));
+        }
+    }
+
+    fn preferences_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let p = &look.palette;
+        ui.label(RichText::new(tr("Appearance")).strong());
+        ui.add_space(4.0);
+        let current = ui.ctx().options(|o| o.theme_preference);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(tr("Theme")).color(color(p.text_secondary)));
+            for (preference, label) in [
+                (egui::ThemePreference::System, "System"),
+                (egui::ThemePreference::Light, "Light"),
+                (egui::ThemePreference::Dark, "Dark"),
+            ] {
+                if cr::tab(ui, look, &tr(label), current == preference).clicked() {
+                    actions.push(Action::SetTheme(preference));
+                }
+            }
+        });
+        if chrome::NDL_CONTROLS_POSSIBLE {
+            ui.add_space(layout::GAP);
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(tr("Window controls")).color(color(p.text_secondary)));
+                for (ndl, label) in [(true, "Nodalia"), (false, "Desktop")] {
+                    if cr::tab(ui, look, &tr(label), self.ndl_controls == ndl).clicked() {
+                        actions.push(Action::SetNdlControls(ndl));
+                    }
+                }
+            });
+        }
+    }
+}
+
+fn shortcuts_page(ui: &mut Ui, look: &Look) {
+    let p = &look.palette;
+    egui::Grid::new("shortcuts").num_columns(2).show(ui, |ui| {
+        for (keys, what) in shortcuts() {
+            ui.label(
+                RichText::new(keys)
+                    .monospace()
+                    .color(color(p.text_secondary)),
+            );
+            ui.label(tr(what));
+            ui.end_row();
+        }
+    });
+}
