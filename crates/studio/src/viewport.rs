@@ -3,35 +3,54 @@
 
 use egui::{ColorImage, Context, TextureHandle, TextureOptions};
 use orbe_math::Color;
-use orbe_render::{build_draw_list, render, MAX_DIMENSION};
+use orbe_render::{build_draw_list_with, render, Textures, MAX_DIMENSION};
 use orbe_scene::SceneTree;
 
 /// Largest side of the picture, in pixels; a bigger view is drawn smaller and stretched.
 const MAX_SIDE: u32 = 2048;
 
+/// What a picture was drawn for: the scene's revision, the images' generation, the size and the
+/// clear colour.
+type Key = (u64, u64, u32, u32, [u32; 4]);
+
+/// What is drawn: a scene, the images it names, and how often each of them changed.
+#[derive(Clone, Copy)]
+pub struct Scene<'a> {
+    pub tree: &'a SceneTree,
+    pub revision: u64,
+    pub textures: &'a Textures,
+    pub generation: u64,
+}
+
 /// A cached picture of the scene.
 #[derive(Default)]
 pub struct Viewport {
     texture: Option<TextureHandle>,
-    drawn: Option<(u64, u32, u32, [u32; 4])>,
+    drawn: Option<Key>,
 }
 
 impl Viewport {
-    /// The picture of `tree` at `width` x `height` pixels, redrawn only when `revision` or the
-    /// size changed. `None` when the scene cannot be drawn at that size.
+    /// The picture of `tree` at `width` x `height` pixels, redrawn only when `revision`, the
+    /// `generation` of `textures` or the size changed. `None` when the scene cannot be drawn at that size.
     pub fn picture(
         &mut self,
         ctx: &Context,
-        tree: &SceneTree,
-        revision: u64,
+        scene: Scene,
         width: u32,
         height: u32,
         clear: Color,
     ) -> Option<&TextureHandle> {
+        let Scene {
+            tree,
+            revision,
+            textures,
+            generation,
+        } = scene;
         let width = width.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
         let height = height.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
         let key = (
             revision,
+            generation,
             width,
             height,
             [
@@ -42,7 +61,7 @@ impl Viewport {
             ],
         );
         if self.drawn != Some(key) {
-            let image = render(&build_draw_list(tree), width, height, clear).ok()?;
+            let image = render(&build_draw_list_with(tree, textures), width, height, clear).ok()?;
             let pixels = ColorImage::from_rgba_unmultiplied(
                 [image.width() as usize, image.height() as usize],
                 image.pixels(),
@@ -66,7 +85,7 @@ impl Viewport {
 
     /// What the picture was last drawn for.
     #[cfg(test)]
-    pub fn key(&self) -> Option<(u64, u32, u32, [u32; 4])> {
+    pub fn key(&self) -> Option<Key> {
         self.drawn
     }
 }

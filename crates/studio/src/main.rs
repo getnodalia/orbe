@@ -13,6 +13,7 @@
 #![allow(missing_docs)]
 
 mod app;
+mod assets;
 mod chrome;
 mod dialogs;
 mod gizmo;
