@@ -27,6 +27,8 @@ mod texture;
 pub use draw::{
     build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, MAX_POLYGON_POINTS,
 };
-pub use mesh::{build_mesh, triangulate, Vertex, MAX_TRIANGULATED_POINTS};
+pub use mesh::{
+    build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
+};
 pub use raster::{check_size, render, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
 pub use texture::{Filter, Texture, Textures, MAX_TEXTURES};
