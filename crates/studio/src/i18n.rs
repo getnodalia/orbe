@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: MIT
+//! Interface text. English is the key; Spanish comes from the sorted table below.
+
+/// Spanish texts by their English key, sorted by key (a test checks it).
+const SPANISH: &[(&str, &str)] = &[
+    ("Add node", "Añadir nodo"),
+    ("Delete", "Eliminar"),
+    ("Duplicate", "Duplicar"),
+    ("Game view", "Vista del juego"),
+    ("Inspector", "Inspector"),
+    ("Kind", "Tipo"),
+    ("Name", "Nombre"),
+    ("Nothing is selected", "No hay nada seleccionado"),
+    ("Open", "Abrir"),
+    ("Opened {}", "Abierto {}"),
+    ("Properties", "Propiedades"),
+    ("Redo", "Rehacer"),
+    ("Save", "Guardar"),
+    ("Saved {}", "Guardado {}"),
+    ("Scene", "Escena"),
+    ("Scene file", "Archivo de escena"),
+    ("Undo", "Deshacer"),
+    ("Unsaved changes", "Cambios sin guardar"),
+    ("Untitled", "Sin título"),
+    ("Value", "Valor"),
+];
+
+/// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
+pub fn spanish() -> bool {
+    ["ORBE_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|k| std::env::var(k).ok())
+        .find(|v| !v.is_empty())
+        .is_some_and(|v| v.to_ascii_lowercase().starts_with("es"))
+}
+
+/// `text` in the interface language.
+pub fn tr(text: &str) -> String {
+    translate(text, spanish())
+}
+
+/// `text` in Spanish when `es`, else as written.
+pub fn translate(text: &str, es: bool) -> String {
+    if es {
+        if let Ok(i) = SPANISH.binary_search_by(|(k, _)| (*k).cmp(text)) {
+            if let Some((_, v)) = SPANISH.get(i) {
+                return (*v).to_string();
+            }
+        }
+    }
+    text.to_string()
+}
+
+/// A text with one `{}` filled in.
+pub fn tr_with(text: &str, arg: &str) -> String {
+    tr(text).replacen("{}", arg, 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_table_is_sorted_and_complete() {
+        assert!(SPANISH.windows(2).all(|w| w[0].0 < w[1].0));
+        assert!(SPANISH.iter().all(|(_, es)| !es.is_empty()));
+    }
+
+    #[test]
+    fn unknown_texts_stay_in_english() {
+        assert_eq!(translate("Hello", true), "Hello");
+        assert_eq!(translate("Undo", true), "Deshacer");
+        assert_eq!(translate("Undo", false), "Undo");
+    }
+}

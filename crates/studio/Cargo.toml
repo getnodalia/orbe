@@ -1,0 +1,26 @@
+[package]
+name = "orbe-studio"
+description = "Orbe's Rust editor: a native egui app drawn in the Nodalia Design Language"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "orbe-studio"
+path = "src/main.rs"
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-scene = { path = "../scene" }
+orbe-editor = { path = "../editor" }
+orbe-render = { path = "../render" }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui = "0.37"
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f", features = ["egui", "creator"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: MIT
+//! Orbe's Rust editor. Early: it opens, edits and saves `.orbe` scenes and draws them with Orbe's
+//! own renderer. It does not replace the C++ editor yet.
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
+#![cfg_attr(windows, windows_subsystem = "windows")]
+#![allow(missing_docs)]
+
+mod app;
+mod i18n;
+mod viewport;
+
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    let mut open = None;
+    for arg in std::env::args().skip(1) {
+        match arg.as_str() {
+            "--version" | "-V" => {
+                println!("orbe-studio {}", env!("CARGO_PKG_VERSION"));
+                return ExitCode::SUCCESS;
+            }
+            "--help" | "-h" => {
+                println!("Usage: orbe-studio [scene.orbe]");
+                return ExitCode::SUCCESS;
+            }
+            path => open = Some(path.to_string()),
+        }
+    }
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("Orbe")
+            .with_app_id("dev.danielmiguelt.Orbe")
+            .with_inner_size([1280.0, 800.0])
+            .with_min_inner_size([800.0, 500.0]),
+        ..Default::default()
+    };
+    let result = eframe::run_native(
+        "Orbe",
+        options,
+        Box::new(move |cc| {
+            let mut studio = app::Studio::new(&cc.egui_ctx)?;
+            if let Some(path) = &open {
+                studio.open_path(path);
+            }
+            Ok(Box::new(Window(studio)))
+        }),
+    );
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("orbe-studio: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+struct Window(app::Studio);
+
+impl eframe::App for Window {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.0.show(ui);
+    }
+}
+
+#[cfg(test)]
+mod tests;
