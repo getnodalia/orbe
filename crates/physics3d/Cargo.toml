@@ -1,0 +1,15 @@
+[package]
+name = "orbe-physics3d"
+description = "Orbe's 3D rigid body physics: spheres and axis-aligned boxes, an impulse solver and ray casts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+
+[lints]
+workspace = true
