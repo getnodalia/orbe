@@ -553,3 +553,51 @@ fn a_scene_without_a_file_cannot_load_images_and_says_so() {
         .status()
         .is_some_and(|(m, e)| e && m.contains("save the scene")));
 }
+
+#[test]
+fn the_game_uses_the_input_map_of_the_project_around_the_scene() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-project-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join(orbe_project::FILE_NAME),
+        "orbe_project 1\nname = \"Walk\"\n[input]\nui_right = Key:J\n",
+    )
+    .unwrap();
+    let (ctx, mut s) = walker();
+    let scene = dir.join("level.orbe");
+    s.editor.save(&scene).unwrap();
+    s.open_path(&scene.to_string_lossy());
+    assert_eq!(s.project.name, "Walk");
+    assert!(s.status().is_some_and(|(_, error)| !error));
+    s.apply(Action::Play);
+    // The arrow no longer walks; the project's own key does.
+    frame_with(&ctx, &mut s, vec![key(egui::Key::ArrowRight, true)]);
+    for _ in 0..5 {
+        frame(&ctx, &mut s);
+    }
+    assert_eq!(s.play.as_ref().map(|p| root_x(p.tree())), Some(0.0));
+    frame_with(&ctx, &mut s, vec![key(egui::Key::J, true)]);
+    for _ in 0..10 {
+        frame(&ctx, &mut s);
+    }
+    assert!(s.play.as_ref().is_some_and(|p| root_x(p.tree()) > 1.0));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_broken_project_file_is_reported_and_the_defaults_are_used() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-badproject-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join(orbe_project::FILE_NAME),
+        "orbe_project 1\nname = 3\n",
+    )
+    .unwrap();
+    let (_ctx, mut s) = studio();
+    let scene = dir.join("level.orbe");
+    s.editor.save(&scene).unwrap();
+    s.open_path(&scene.to_string_lossy());
+    assert!(s.status().is_some_and(|(m, e)| e && m.contains("line 2")));
+    assert_eq!(s.project, orbe_project::Project::default());
+    std::fs::remove_dir_all(dir).unwrap();
+}

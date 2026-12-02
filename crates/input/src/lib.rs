@@ -9,6 +9,10 @@
 //! Hostile values (NaN or infinite axis readings, an enormous number of actions or bindings) are
 //! ignored or refused; nothing here panics.
 
+mod names;
+
+pub use names::{key_code, key_name};
+
 use orbe_math::Vec2;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -100,6 +104,11 @@ impl InputMap {
         if (0.0..1.0).contains(&deadzone) {
             self.deadzone = deadzone;
         }
+    }
+
+    /// The axis deadzone.
+    pub fn deadzone(&self) -> f32 {
+        self.deadzone
     }
 
     /// Binds `input` to `action`, creating the action when needed. Binding twice is harmless.

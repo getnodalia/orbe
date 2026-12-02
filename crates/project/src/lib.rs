@@ -1,0 +1,376 @@
+// SPDX-License-Identifier: MIT
+//! Orbe's project file (`project.orbe`), a line-based text format that sits in a game's root folder:
+//!
+//! ```text
+//! orbe_project 1
+//! name = "My game"
+//! main_scene = "res://level.orbe"
+//! deadzone = 0.3
+//!
+//! [input]
+//! jump = Key:Space Pad:0
+//! left = Key:ArrowLeft Key:A PadAxis:0-
+//! ```
+//!
+//! The folder holding the file is what `res://` means. `name`, `main_scene` and `deadzone` are
+//! optional; `[input]` lists each action with the inputs that trigger it, written as
+//! [`orbe_input::Input::to_text`] does. Blank lines and lines starting with `#` are ignored.
+//! Nothing here panics: a bad file is a [`ProjectError`] naming the line.
+
+use orbe_core::{ResPath, Scheme, Variant};
+use orbe_input::{Input, InputMap};
+use std::fmt;
+use std::path::{Path, PathBuf};
+
+/// The file a project is described by, in its root folder.
+pub const FILE_NAME: &str = "project.orbe";
+/// The format version this crate writes and reads.
+pub const FORMAT_VERSION: u32 = 1;
+/// Largest project file accepted, in bytes.
+pub const MAX_FILE_BYTES: usize = 1024 * 1024;
+/// Longest project name, in characters.
+pub const MAX_NAME_CHARS: usize = 128;
+/// Longest action name, in bytes.
+pub const MAX_ACTION_LEN: usize = 128;
+
+/// Why a project file was refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProjectError {
+    /// The line, counted from 1; 0 when the whole file is at fault.
+    pub line: usize,
+    /// What is wrong.
+    pub message: String,
+}
+
+impl fmt::Display for ProjectError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.line == 0 {
+            f.write_str(&self.message)
+        } else {
+            write!(f, "line {}: {}", self.line, self.message)
+        }
+    }
+}
+
+impl std::error::Error for ProjectError {}
+
+fn err(line: usize, message: impl Into<String>) -> ProjectError {
+    ProjectError {
+        line,
+        message: message.into(),
+    }
+}
+
+/// A game's settings.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Project {
+    /// What the game is called.
+    pub name: String,
+    /// The scene the game starts with, as a `res://` path.
+    pub main_scene: Option<String>,
+    /// The actions and what triggers them.
+    pub input: InputMap,
+}
+
+/// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
+/// [`MAX_ACTION_LEN`] bytes.
+pub fn valid_action(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_ACTION_LEN
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '.' | '-' | '/'))
+}
+
+/// The actions a new game starts with: the arrows and WASD, accept on Space and Enter, and
+/// `click` on the primary mouse button.
+pub fn default_input() -> InputMap {
+    let mut map = InputMap::new();
+    let bindings: [(&str, &[&str]); 5] = [
+        ("ui_left", &["ArrowLeft", "A"]),
+        ("ui_right", &["ArrowRight", "D"]),
+        ("ui_up", &["ArrowUp", "W"]),
+        ("ui_down", &["ArrowDown", "S"]),
+        ("ui_accept", &["Space", "Enter"]),
+    ];
+    for (action, keys) in bindings {
+        for key in keys {
+            if let Some(code) = orbe_input::key_code(key) {
+                // Five actions with two bindings each: the map refuses nothing.
+                let _ = map.bind(action, Input::Key(code));
+            }
+        }
+    }
+    let _ = map.bind("click", Input::MouseButton(0));
+    map
+}
+
+impl Default for Project {
+    fn default() -> Project {
+        Project {
+            name: "Untitled".to_string(),
+            main_scene: None,
+            input: default_input(),
+        }
+    }
+}
+
+impl Project {
+    /// The project as `project.orbe` text. Parsing it gives back an equal project (an input
+    /// that has no name, such as a key Orbe does not know, is left out).
+    pub fn to_text(&self) -> String {
+        let mut out = format!("orbe_project {FORMAT_VERSION}\n");
+        out.push_str(&format!(
+            "name = {}\n",
+            Variant::from(self.name.as_str()).to_text()
+        ));
+        if let Some(scene) = &self.main_scene {
+            out.push_str(&format!(
+                "main_scene = {}\n",
+                Variant::from(scene.as_str()).to_text()
+            ));
+        }
+        out.push_str(&format!("deadzone = {}\n", self.input.deadzone()));
+        out.push_str("\n[input]\n");
+        for action in self.input.actions() {
+            let inputs: Vec<String> = self
+                .input
+                .bindings(action)
+                .iter()
+                .filter_map(Input::to_text)
+                .collect();
+            out.push_str(&format!("{action} = {}\n", inputs.join(" ")));
+        }
+        out
+    }
+
+    /// Reads a project from `project.orbe` text.
+    pub fn from_text(text: &str) -> Result<Project, ProjectError> {
+        if text.len() > MAX_FILE_BYTES {
+            return Err(err(0, "the project file is too large"));
+        }
+        let mut lines = text
+            .lines()
+            .enumerate()
+            .map(|(i, l)| (i + 1, l.trim()))
+            .filter(|(_, l)| !l.is_empty() && !l.starts_with('#'));
+        let (hl, header) = lines
+            .next()
+            .ok_or_else(|| err(0, "the project file is empty"))?;
+        let version = header
+            .strip_prefix("orbe_project")
+            .map(str::trim)
+            .ok_or_else(|| err(hl, "expected `orbe_project <version>`"))?;
+        match version.parse::<u32>() {
+            Ok(FORMAT_VERSION) => {}
+            Ok(v) => {
+                return Err(err(
+                    hl,
+                    format!("project format version {v} is not supported"),
+                ))
+            }
+            Err(_) => return Err(err(hl, "the version must be a number")),
+        }
+
+        let mut project = Project {
+            name: "Untitled".to_string(),
+            main_scene: None,
+            input: InputMap::new(),
+        };
+        let mut in_input = false;
+        for (ln, line) in lines {
+            if line == "[input]" {
+                in_input = true;
+                continue;
+            }
+            if line.starts_with('[') {
+                return Err(err(ln, "unknown section"));
+            }
+            let (key, value) = line
+                .split_once('=')
+                .ok_or_else(|| err(ln, "expected `key = value`"))?;
+            let (key, value) = (key.trim(), value.trim());
+            if in_input {
+                if !valid_action(key) {
+                    return Err(err(ln, "invalid action name"));
+                }
+                // An action with no inputs is kept out of the map, so it round-trips.
+                for token in value.split_whitespace() {
+                    let input = Input::parse(token)
+                        .ok_or_else(|| err(ln, format!("`{token}` is not an input")))?;
+                    project
+                        .input
+                        .bind(key, input)
+                        .map_err(|e| err(ln, e.to_string()))?;
+                }
+                continue;
+            }
+            match key {
+                "name" => {
+                    let name = string(value, ln)?;
+                    if name.chars().count() > MAX_NAME_CHARS || name.chars().any(char::is_control) {
+                        return Err(err(ln, "invalid project name"));
+                    }
+                    project.name = name;
+                }
+                "main_scene" => {
+                    let scene = string(value, ln)?;
+                    match ResPath::parse(&scene) {
+                        Ok(p) if p.scheme() == Scheme::Res && !p.segments().is_empty() => {}
+                        _ => return Err(err(ln, "main_scene must be a `res://` path")),
+                    }
+                    project.main_scene = Some(scene);
+                }
+                "deadzone" => {
+                    let v: f32 = value
+                        .parse()
+                        .map_err(|_| err(ln, "the deadzone must be a number"))?;
+                    if !(0.0..1.0).contains(&v) {
+                        return Err(err(ln, "the deadzone must be from 0 up to 1"));
+                    }
+                    project.input.set_deadzone(v);
+                }
+                _ => return Err(err(ln, format!("unknown setting `{key}`"))),
+            }
+        }
+        Ok(project)
+    }
+
+    /// Reads the project in `folder`: `Ok(None)` when it has no project file.
+    pub fn load(folder: &Path) -> Result<Option<Project>, ProjectError> {
+        let file = folder.join(FILE_NAME);
+        let len = match std::fs::metadata(&file) {
+            Ok(m) if m.is_file() => m.len(),
+            Ok(_) => return Ok(None),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(err(0, format!("{}: {e}", file.display()))),
+        };
+        if len > MAX_FILE_BYTES as u64 {
+            return Err(err(0, format!("{}: the file is too large", file.display())));
+        }
+        let text = std::fs::read_to_string(&file)
+            .map_err(|e| err(0, format!("{}: {e}", file.display())))?;
+        Project::from_text(&text)
+            .map(Some)
+            .map_err(|e| ProjectError {
+                line: e.line,
+                message: format!("{}: {}", file.display(), e),
+            })
+    }
+
+    /// Saves the project in `folder`: written beside the file first, then renamed.
+    pub fn save(&self, folder: &Path) -> Result<PathBuf, ProjectError> {
+        let file = folder.join(FILE_NAME);
+        let tmp = folder.join(format!("{FILE_NAME}.tmp"));
+        std::fs::write(&tmp, self.to_text())
+            .and_then(|()| std::fs::rename(&tmp, &file))
+            .map_err(|e| err(0, format!("{}: {e}", file.display())))?;
+        Ok(file)
+    }
+}
+
+fn string(value: &str, line: usize) -> Result<String, ProjectError> {
+    match Variant::parse(value) {
+        Ok(Variant::Str(s)) => Ok(s),
+        Ok(_) => Err(err(line, "expected a quoted string")),
+        Err(e) => Err(err(line, e.to_string())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_project_has_the_standard_actions_and_round_trips() {
+        let mut p = Project {
+            name: "Mi \"juego\" ñ".into(),
+            main_scene: Some("res://levels/one.orbe".into()),
+            ..Project::default()
+        };
+        p.input.set_deadzone(0.35);
+        let _ = p.input.bind(
+            "pad_x",
+            Input::PadAxis {
+                axis: 2,
+                negative: true,
+            },
+        );
+        let back = Project::from_text(&p.to_text()).unwrap();
+        assert_eq!(back, p);
+        assert!(back.input.actions().any(|a| a == "ui_accept"));
+    }
+
+    #[test]
+    fn a_hand_written_file_is_read() {
+        let p = Project::from_text(
+            "# a game\norbe_project 1\nname = \"Demo\"\n\n[input]\njump = Key:Space Pad:0\nfire = Mouse:0\n",
+        )
+        .unwrap();
+        assert_eq!(p.name, "Demo");
+        assert_eq!(p.main_scene, None);
+        assert_eq!(p.input.bindings("jump").len(), 2);
+        // Only what the file lists: a project does not get the standard actions behind its back.
+        assert_eq!(p.input.actions().count(), 2);
+    }
+
+    #[test]
+    fn bad_files_name_their_line() {
+        for (text, line) in [
+            ("", 0),
+            ("orbe_scene 1\n", 1),
+            ("orbe_project 9\n", 1),
+            ("orbe_project x\n", 1),
+            ("orbe_project 1\nname = 3\n", 2),
+            ("orbe_project 1\nname = \"a\\u0007b\"\n", 2),
+            ("orbe_project 1\nmain_scene = \"/etc/passwd\"\n", 2),
+            ("orbe_project 1\nmain_scene = \"res://../x.orbe\"\n", 2),
+            ("orbe_project 1\nmain_scene = \"user://x.orbe\"\n", 2),
+            ("orbe_project 1\ndeadzone = 1\n", 2),
+            ("orbe_project 1\ndeadzone = nan\n", 2),
+            ("orbe_project 1\ncolour = 1\n", 2),
+            ("orbe_project 1\n[audio]\n", 2),
+            ("orbe_project 1\nname\n", 2),
+            ("orbe_project 1\n[input]\nbad name = Key:A\n", 3),
+            ("orbe_project 1\n[input]\na = Key:Nope\n", 3),
+        ] {
+            let e = Project::from_text(text).unwrap_err();
+            assert_eq!(e.line, line, "{text:?}: {e}");
+        }
+    }
+
+    #[test]
+    fn hostile_sizes_are_refused() {
+        let big = format!("orbe_project 1\n{}", "#".repeat(MAX_FILE_BYTES));
+        assert!(Project::from_text(&big).is_err());
+        let long = format!(
+            "orbe_project 1\nname = \"{}\"\n",
+            "x".repeat(MAX_NAME_CHARS + 1)
+        );
+        assert!(Project::from_text(&long).is_err());
+        // 65 distinct pad buttons cannot fit in 64 bindings.
+        let mut over = String::from("orbe_project 1\n[input]\na =");
+        for i in 0..=orbe_input::MAX_BINDINGS as u8 {
+            over.push_str(&format!(" Pad:{i}"));
+        }
+        assert!(Project::from_text(&over).is_err());
+    }
+
+    #[test]
+    fn the_folder_is_loaded_and_saved() {
+        let dir = std::env::temp_dir().join(format!("orbe-project-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(Project::load(&dir), Ok(None));
+        let p = Project::default();
+        let file = p.save(&dir).unwrap();
+        assert!(file.ends_with(FILE_NAME));
+        assert_eq!(Project::load(&dir).unwrap(), Some(p));
+        std::fs::write(dir.join(FILE_NAME), "nonsense").unwrap();
+        let e = Project::load(&dir).unwrap_err();
+        assert!(
+            e.message.contains(FILE_NAME) && e.message.contains("line 1"),
+            "{e}"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
