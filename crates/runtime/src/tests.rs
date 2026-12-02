@@ -256,3 +256,77 @@ fn animations_move_nodes_before_scripts_and_finish() {
     assert_eq!(g.tree().property(root, "x"), Some(&Variant::Float(10.0)));
     assert_eq!(g.animation_count(), 0);
 }
+
+fn with_player(props: &[(&str, Variant)]) -> (SceneTree, Handle<Node>) {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let p = t.add_child(root, "Boom", "AudioStreamPlayer").unwrap();
+    for (key, value) in props {
+        t.set_property(p, key, value.clone()).unwrap();
+    }
+    (t, p)
+}
+
+#[test]
+fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
+    let (t, p) = with_player(&[
+        ("stream", Variant::Str("res://boom.wav".into())),
+        ("autoplay", Variant::Bool(true)),
+        ("volume", Variant::Float(0.5)),
+        ("loop", Variant::Bool(true)),
+    ]);
+    let mut g = Game::new(t, InputMap::new());
+    assert!(
+        g.take_sounds().is_empty(),
+        "nothing before the first update"
+    );
+    g.update(0.016);
+    let sounds = g.take_sounds();
+    assert_eq!(
+        sounds,
+        [SoundRequest {
+            node: "Boom".into(),
+            stream: "res://boom.wav".into(),
+            volume: 0.5,
+            looping: true,
+        }]
+    );
+    assert_eq!(g.tree().property(p, "playing"), Some(&Variant::Bool(false)));
+    g.update(0.016);
+    assert!(g.take_sounds().is_empty(), "it does not ask again");
+}
+
+#[test]
+fn a_script_starts_a_sound_by_setting_playing_and_a_missing_stream_is_ignored() {
+    let (mut t, _) = with_player(&[("stream", Variant::Str("boom.wav".into()))]);
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::Str("fn _process(dt) { set(\"Boom\", \"playing\", true) }".into()),
+    )
+    .unwrap();
+    let silent = t.add_child(root, "Silent", "AudioStreamPlayer").unwrap();
+    t.set_property(silent, "playing", Variant::Bool(true))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.016);
+    let sounds = g.take_sounds();
+    assert_eq!(sounds.len(), 1, "{sounds:?}");
+    assert_eq!(sounds[0].stream, "boom.wav");
+    assert_eq!(sounds[0].volume, 1.0);
+    assert!(!sounds[0].looping);
+}
+
+#[test]
+fn a_listener_that_never_listens_does_not_make_requests_pile_up() {
+    let (t, p) = with_player(&[("stream", Variant::Str("boom.wav".into()))]);
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..(MAX_PENDING * 2) {
+        g.tree_mut()
+            .set_property(p, "playing", Variant::Bool(true))
+            .unwrap();
+        g.update(0.016);
+    }
+    assert_eq!(g.take_sounds().len(), MAX_PENDING);
+}

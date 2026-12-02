@@ -93,6 +93,11 @@ impl Play {
         None
     }
 
+    /// The sounds the game asked for since the last call.
+    pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
+        self.game.take_sounds()
+    }
+
     /// Seconds the game has run.
     pub fn time(&self) -> f64 {
         self.game.time()

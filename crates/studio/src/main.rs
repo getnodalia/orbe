@@ -27,6 +27,7 @@ mod picker;
 mod play;
 mod project_page;
 mod settings;
+mod sound;
 mod view3d;
 mod viewport;
 
