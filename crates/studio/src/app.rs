@@ -58,6 +58,8 @@ pub enum Action {
     Save,
     /// Save, asking where first when the scene has no file yet.
     SaveOrAsk,
+    /// Write the project settings being edited to the project's `project.orbe`.
+    SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
     Rename(String),
@@ -99,12 +101,13 @@ pub enum Dialog {
     About,
     Preferences,
     Shortcuts,
+    Project,
 }
 
 /// The editor.
 pub struct Studio {
     pub(crate) editor: Editor,
-    path_text: String,
+    pub(crate) path_text: String,
     status: Option<(String, bool)>,
     viewport: Viewport,
     /// The images the scene names.
@@ -117,6 +120,8 @@ pub struct Studio {
     space_scene: Option<(u64, orbe_render3d::Scene3d)>,
     /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
     pub(crate) project: Project,
+    /// The project settings window's fields.
+    pub(crate) draft: crate::project_page::Draft,
     name_buf: String,
     name_for: Option<Handle<Node>>,
     editing: Option<(String, String)>,
@@ -172,6 +177,7 @@ impl Studio {
             viewport: Viewport::default(),
             assets: Assets::new(ctx),
             project: Project::default(),
+            draft: crate::project_page::Draft::default(),
             orbit: Orbit::default(),
             space_framed: false,
             space_scene: None,
@@ -478,7 +484,14 @@ impl Studio {
                 Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
+            Action::SaveProject => {
+                self.save_project();
+                Ok(())
+            }
             Action::ShowDialog(dialog) => {
+                if dialog == Some(Dialog::Project) && self.dialog != dialog {
+                    self.draft = crate::project_page::Draft::of(&self.project);
+                }
                 self.dialog = dialog;
                 Ok(())
             }
@@ -496,6 +509,30 @@ impl Studio {
         if let Err(e) = result {
             self.status = Some((e.to_string(), true));
         }
+    }
+
+    /// Writes the project settings being edited next to the scene's project folder.
+    fn save_project(&mut self) {
+        let scene = PathBuf::from(self.path_text.trim());
+        let Some(root) = assets::project_root(&scene).filter(|_| !scene.as_os_str().is_empty())
+        else {
+            self.status = Some((
+                tr("Save the scene first, so the project has a folder"),
+                true,
+            ));
+            return;
+        };
+        let saved = self
+            .draft
+            .project()
+            .and_then(|project| project.save(&root).map(|file| (project, file)));
+        self.status = Some(match saved {
+            Ok((project, file)) => {
+                self.project = project;
+                (tr_with("Saved {}", &file.display().to_string()), false)
+            }
+            Err(e) => (e.to_string(), true),
+        });
     }
 
     /// Tells the editor which file the scene is in: its images and its project settings are read
@@ -665,6 +702,9 @@ impl Studio {
         }
         if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked() {
             actions.push(Action::Redo);
+        }
+        if cr::secondary_button(ui, look, &tr("Project"), true).clicked() {
+            actions.push(Action::ShowDialog(Some(Dialog::Project)));
         }
         ui.add_space(8.0);
         if self.play.is_some() {

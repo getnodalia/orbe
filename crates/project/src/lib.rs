@@ -144,6 +144,48 @@ impl Project {
         out
     }
 
+    /// A project from the parts an editor holds: `main_scene` is empty for none, and each action
+    /// comes with its inputs written as [`orbe_input::Input::to_text`] does, separated by spaces.
+    /// The same rules as a file's apply, and the error names the setting at fault.
+    pub fn from_parts(
+        name: &str,
+        main_scene: &str,
+        deadzone: f32,
+        actions: &[(String, String)],
+    ) -> Result<Project, ProjectError> {
+        let name = name.trim();
+        check_name(name).map_err(|m| err(0, m))?;
+        let main_scene = main_scene.trim();
+        if !main_scene.is_empty() {
+            check_main_scene(main_scene).map_err(|m| err(0, m))?;
+        }
+        check_deadzone(deadzone).map_err(|m| err(0, m))?;
+        let mut project = Project {
+            name: if name.is_empty() {
+                "Untitled".to_string()
+            } else {
+                name.to_string()
+            },
+            main_scene: (!main_scene.is_empty()).then(|| main_scene.to_string()),
+            input: InputMap::new(),
+        };
+        project.input.set_deadzone(deadzone);
+        for (action, inputs) in actions {
+            if !valid_action(action) {
+                return Err(err(0, format!("`{action}` is not a valid action name")));
+            }
+            for token in inputs.split_whitespace() {
+                let input = Input::parse(token)
+                    .ok_or_else(|| err(0, format!("{action}: `{token}` is not an input")))?;
+                project
+                    .input
+                    .bind(action, input)
+                    .map_err(|e| err(0, format!("{action}: {e}")))?;
+            }
+        }
+        Ok(project)
+    }
+
     /// Reads a project from `project.orbe` text.
     pub fn from_text(text: &str) -> Result<Project, ProjectError> {
         if text.len() > MAX_FILE_BYTES {
@@ -208,26 +250,19 @@ impl Project {
             match key {
                 "name" => {
                     let name = string(value, ln)?;
-                    if name.chars().count() > MAX_NAME_CHARS || name.chars().any(char::is_control) {
-                        return Err(err(ln, "invalid project name"));
-                    }
+                    check_name(&name).map_err(|m| err(ln, m))?;
                     project.name = name;
                 }
                 "main_scene" => {
                     let scene = string(value, ln)?;
-                    match ResPath::parse(&scene) {
-                        Ok(p) if p.scheme() == Scheme::Res && !p.segments().is_empty() => {}
-                        _ => return Err(err(ln, "main_scene must be a `res://` path")),
-                    }
+                    check_main_scene(&scene).map_err(|m| err(ln, m))?;
                     project.main_scene = Some(scene);
                 }
                 "deadzone" => {
                     let v: f32 = value
                         .parse()
                         .map_err(|_| err(ln, "the deadzone must be a number"))?;
-                    if !(0.0..1.0).contains(&v) {
-                        return Err(err(ln, "the deadzone must be from 0 up to 1"));
-                    }
+                    check_deadzone(v).map_err(|m| err(ln, m))?;
                     project.input.set_deadzone(v);
                 }
                 _ => return Err(err(ln, format!("unknown setting `{key}`"))),
@@ -266,6 +301,28 @@ impl Project {
             .and_then(|()| std::fs::rename(&tmp, &file))
             .map_err(|e| err(0, format!("{}: {e}", file.display())))?;
         Ok(file)
+    }
+}
+
+fn check_name(name: &str) -> Result<(), &'static str> {
+    if name.chars().count() > MAX_NAME_CHARS || name.chars().any(char::is_control) {
+        return Err("invalid project name");
+    }
+    Ok(())
+}
+
+fn check_main_scene(scene: &str) -> Result<(), &'static str> {
+    match ResPath::parse(scene) {
+        Ok(p) if p.scheme() == Scheme::Res && !p.segments().is_empty() => Ok(()),
+        _ => Err("main_scene must be a `res://` path"),
+    }
+}
+
+fn check_deadzone(v: f32) -> Result<(), &'static str> {
+    if (0.0..1.0).contains(&v) {
+        Ok(())
+    } else {
+        Err("the deadzone must be from 0 up to 1")
     }
 }
 
@@ -336,6 +393,37 @@ mod tests {
         ] {
             let e = Project::from_text(text).unwrap_err();
             assert_eq!(e.line, line, "{text:?}: {e}");
+        }
+    }
+
+    #[test]
+    fn parts_make_the_same_project_a_file_does_and_are_checked_the_same_way() {
+        let actions = [
+            ("jump".to_string(), "Key:Space Pad:0".to_string()),
+            ("empty".to_string(), "  ".to_string()),
+        ];
+        let p = Project::from_parts(" Demo ", "res://a.orbe", 0.25, &actions).unwrap();
+        assert_eq!(p.name, "Demo");
+        assert_eq!(p.main_scene.as_deref(), Some("res://a.orbe"));
+        assert_eq!(p.input.bindings("jump").len(), 2);
+        // An action without inputs is left out, as in a file, so it round-trips.
+        assert_eq!(Project::from_text(&p.to_text()).unwrap(), p);
+        assert_eq!(p.input.actions().count(), 1);
+        let none = Project::from_parts("", "", 0.0, &[]).unwrap();
+        assert_eq!((none.name.as_str(), none.main_scene), ("Untitled", None));
+        for (name, scene, dead, action, inputs) in [
+            ("a\u{7}b", "", 0.0, "x", ""),
+            ("a", "/etc/passwd", 0.0, "x", ""),
+            ("a", "", 1.0, "x", ""),
+            ("a", "", f32::NAN, "x", ""),
+            ("a", "", 0.0, "bad name", "Key:A"),
+            ("a", "", 0.0, "x", "Key:Nope"),
+        ] {
+            let parts = [(action.to_string(), inputs.to_string())];
+            assert!(
+                Project::from_parts(name, scene, dead, &parts).is_err(),
+                "{name:?} {scene:?} {dead} {action:?} {inputs:?}"
+            );
         }
     }
 

@@ -24,6 +24,7 @@ mod linux_menu;
 mod menu;
 mod picker;
 mod play;
+mod project_page;
 mod settings;
 mod view3d;
 mod viewport;
