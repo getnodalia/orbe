@@ -3,6 +3,7 @@
 
 use crate::chrome;
 use crate::i18n::{tr, tr_with};
+use crate::settings::Settings;
 use crate::viewport::Viewport;
 use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
@@ -60,6 +61,7 @@ pub struct Studio {
     pub(crate) ndl_controls: bool,
     logo: Option<TextureHandle>,
     ctx: Context,
+    settings_path: Option<PathBuf>,
 }
 
 /// Height of the top bar.
@@ -98,6 +100,7 @@ impl Studio {
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
             logo: None,
             ctx: ctx.clone(),
+            settings_path: None,
         })
     }
 
@@ -115,6 +118,32 @@ impl Studio {
             self.logo = Some(ctx.load_texture("orbe-logo", pixels, TextureOptions::LINEAR));
         }
         self.logo.clone()
+    }
+
+    /// Takes the saved choices and keeps saving later ones to `path` (none: they are not kept).
+    pub fn configure(&mut self, settings: Settings, path: Option<PathBuf>) {
+        self.ctx.set_theme(settings.theme);
+        self.ndl_controls = settings.ndl_controls && chrome::NDL_CONTROLS_POSSIBLE;
+        self.settings_path = path;
+    }
+
+    /// The choices as they stand now.
+    pub fn settings(&self) -> Settings {
+        Settings {
+            theme: self.ctx.options(|o| o.theme_preference),
+            ndl_controls: self.ndl_controls,
+        }
+    }
+
+    /// Keeps the choices; a failure is reported but never stops the editor.
+    fn persist(&mut self) -> Result<(), orbe_editor::EditError> {
+        match &self.settings_path {
+            Some(path) => self
+                .settings()
+                .save(path)
+                .map_err(|e| orbe_editor::EditError::Io(e.to_string())),
+            None => Ok(()),
+        }
     }
 
     /// Opens `path` at start-up.
@@ -220,13 +249,13 @@ impl Studio {
             }
             Action::SetTheme(preference) => {
                 self.ctx.set_theme(preference);
-                Ok(())
+                self.persist()
             }
             Action::SetNdlControls(on) => {
                 self.ndl_controls = on && chrome::NDL_CONTROLS_POSSIBLE;
                 self.ctx
                     .send_viewport_cmd(egui::ViewportCommand::Decorations(!self.ndl_controls));
-                Ok(())
+                self.persist()
             }
         };
         if let Err(e) = result {

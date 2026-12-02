@@ -131,3 +131,37 @@ fn the_game_view_follows_the_theme() {
     frame(&ctx, &mut s);
     assert_ne!(s.viewport_key(), light);
 }
+
+#[test]
+fn the_choices_are_kept_between_runs() {
+    use crate::settings::Settings;
+    let dir = std::env::temp_dir().join(format!("orbe-studio-keep-{}", std::process::id()));
+    let path = dir.join("studio.ini");
+    let (ctx, mut s) = studio();
+    s.configure(Settings::default(), Some(path.clone()));
+    s.apply(Action::SetTheme(egui::ThemePreference::Light));
+    s.apply(Action::SetNdlControls(false));
+    frame(&ctx, &mut s);
+    assert!(s.status().is_none());
+    let (ctx2, mut again) = studio();
+    again.configure(Settings::load(&path), None);
+    frame(&ctx2, &mut again);
+    assert_eq!(again.settings().theme, egui::ThemePreference::Light);
+    assert!(!again.settings().ndl_controls);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_folder_that_cannot_be_written_is_reported_not_fatal() {
+    use crate::settings::Settings;
+    let (ctx, mut s) = studio();
+    s.configure(
+        Settings::default(),
+        Some(std::path::PathBuf::from(
+            "/proc/orbe-cannot-write/studio.ini",
+        )),
+    );
+    s.apply(Action::SetTheme(egui::ThemePreference::Dark));
+    frame(&ctx, &mut s);
+    assert!(s.status().is_some_and(|(_, error)| error));
+}
