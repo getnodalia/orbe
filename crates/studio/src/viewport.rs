@@ -59,6 +59,11 @@ impl Viewport {
         self.texture.as_ref()
     }
 
+    /// Forgets the picture, so the next one is drawn whatever the revision.
+    pub fn forget(&mut self) {
+        self.drawn = None;
+    }
+
     /// What the picture was last drawn for.
     #[cfg(test)]
     pub fn key(&self) -> Option<(u64, u32, u32, [u32; 4])> {
