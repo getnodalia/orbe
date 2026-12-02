@@ -601,3 +601,78 @@ fn a_broken_project_file_is_reported_and_the_defaults_are_used() {
     assert_eq!(s.project, orbe_project::Project::default());
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+/// A studio holding a 3D scene: a box on a floor.
+fn space_studio() -> (Context, Studio) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node3D"));
+    let root = s.editor.tree().root();
+    let node = s.editor.tree().node(root).map(|n| n.children().to_vec());
+    let parent = node.and_then(|c| c.first().copied()).unwrap();
+    s.apply(Action::Select(parent));
+    s.apply(Action::Add("MeshInstance3D"));
+    s.apply(Action::SetProperty("mesh".into(), "\"cube\"".into()));
+    (ctx, s)
+}
+
+fn pointer(pos: egui::Pos2) -> egui::Event {
+    egui::Event::PointerMoved(pos)
+}
+
+fn button(pos: egui::Pos2, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    }
+}
+
+#[test]
+fn a_3d_scene_is_drawn_in_space_through_the_editor_camera() {
+    let (ctx, mut s) = space_studio();
+    frame(&ctx, &mut s);
+    let key = s.viewport_key().unwrap();
+    assert!(key.5.is_some(), "drawn in space");
+    // A flat scene is not.
+    let (ctx2, mut flat) = studio();
+    frame(&ctx2, &mut flat);
+    assert!(flat.viewport_key().unwrap().5.is_none());
+}
+
+#[test]
+fn dragging_in_the_view_turns_the_camera_and_never_edits_the_scene() {
+    let (ctx, mut s) = space_studio();
+    frame(&ctx, &mut s);
+    let before = s.orbit;
+    let revision = s.editor.revision();
+    let from = egui::pos2(610.0, 430.0);
+    frame_with(&ctx, &mut s, vec![pointer(from)]);
+    frame_with(&ctx, &mut s, vec![button(from, true)]);
+    for step in 1..=4 {
+        let to = egui::pos2(610.0 + 20.0 * step as f32, 430.0);
+        frame_with(&ctx, &mut s, vec![pointer(to)]);
+    }
+    frame_with(&ctx, &mut s, vec![button(egui::pos2(690.0, 430.0), false)]);
+    assert_ne!(s.orbit, before, "the camera moved");
+    assert_eq!(s.editor.revision(), revision, "the scene did not");
+    // The picture follows the camera.
+    frame(&ctx, &mut s);
+    assert_eq!(s.viewport_key().unwrap().5, Some((s.orbit.stamp(), true)));
+}
+
+#[test]
+fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
+    let (ctx, mut s) = space_studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("Camera3D"));
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(matches!(s.viewport_key(), Some(k) if k.5 == Some((s.orbit.stamp(), false))));
+    let before = s.orbit;
+    let from = egui::pos2(610.0, 430.0);
+    frame_with(&ctx, &mut s, vec![pointer(from)]);
+    frame_with(&ctx, &mut s, vec![button(from, true)]);
+    frame_with(&ctx, &mut s, vec![pointer(egui::pos2(700.0, 430.0))]);
+    assert_eq!(s.orbit, before);
+}
