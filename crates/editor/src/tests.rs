@@ -1,0 +1,189 @@
+use super::*;
+use orbe_math::Vec2;
+
+fn editor() -> Editor {
+    Editor::new().unwrap()
+}
+
+#[test]
+fn adding_names_and_selects_nodes() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Sprite2D").unwrap();
+    let b = e.add_node(root, "Sprite2D").unwrap();
+    assert_eq!(e.tree().node(a).unwrap().name(), "Sprite");
+    assert_eq!(e.tree().node(b).unwrap().name(), "Sprite2");
+    assert_eq!(e.selection(), Some(b));
+    assert!(e.is_modified());
+}
+
+#[test]
+fn undo_and_redo_walk_the_history() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    e.rename(a, "Player").unwrap();
+    e.remove_node(a).unwrap();
+    assert_eq!(e.tree().len(), 1);
+    assert!(e.undo());
+    assert_eq!(e.tree().node(a).unwrap().name(), "Player");
+    assert!(e.undo());
+    assert_eq!(e.tree().node(a).unwrap().name(), "Node");
+    assert!(e.redo());
+    assert_eq!(e.tree().node(a).unwrap().name(), "Player");
+    // A new edit drops what could be redone.
+    e.rename(a, "Hero").unwrap();
+    assert!(!e.can_redo());
+    while e.undo() {}
+    assert_eq!(e.tree().len(), 1);
+    assert!(!e.undo());
+}
+
+#[test]
+fn failed_edits_change_nothing() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    let steps = e.undo.len();
+    assert!(e.rename(a, "bad/name").is_err());
+    assert!(e.remove_node(root).is_err());
+    assert!(e.reparent(a, a).is_err());
+    assert!(e.set_property_text(a, "x", "vec2(").is_err());
+    assert!(e.set_property(a, "not valid", Variant::Nil).is_err());
+    assert_eq!(e.undo.len(), steps);
+    assert_eq!(e.tree().len(), 2);
+}
+
+#[test]
+fn dragging_a_value_is_one_undo_step() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    for x in 0..50 {
+        e.set_property(a, "position", Variant::Vec2(Vec2::new(x as f32, 0.0)))
+            .unwrap();
+    }
+    e.set_property(a, "scale", Variant::Float(2.0)).unwrap();
+    assert!(e.undo()); // scale
+    assert_eq!(e.tree().property(a, "scale"), None);
+    assert!(e.undo()); // all of position
+    assert_eq!(e.tree().property(a, "position"), None);
+}
+
+#[test]
+fn property_text_uses_the_scene_syntax() {
+    let mut e = editor();
+    let root = e.tree().root();
+    e.set_property_text(root, "position", " vec2(3, 4) ")
+        .unwrap();
+    assert_eq!(
+        e.tree().property(root, "position"),
+        Some(&Variant::Vec2(Vec2::new(3.0, 4.0)))
+    );
+    assert!(e.remove_property(root, "position").unwrap());
+    assert!(!e.remove_property(root, "position").unwrap());
+}
+
+#[test]
+fn duplicate_copies_the_subtree_with_new_names() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    e.set_property(a, "hp", Variant::Int(3)).unwrap();
+    let child = e.add_node(a, "Sprite2D").unwrap();
+    e.set_property(child, "z", Variant::Int(1)).unwrap();
+    let copy = e.duplicate(a).unwrap();
+    assert_ne!(copy, a);
+    assert_eq!(e.tree().node(copy).unwrap().name(), "Node2");
+    assert_eq!(e.tree().property(copy, "hp"), Some(&Variant::Int(3)));
+    let copied_child = e.tree().child_named(copy, "Sprite").unwrap();
+    assert_eq!(e.tree().property(copied_child, "z"), Some(&Variant::Int(1)));
+    assert_eq!(e.tree().len(), 5);
+    assert!(e.duplicate(root).is_err());
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 3);
+}
+
+#[test]
+fn removing_a_selected_node_selects_its_parent_and_undo_keeps_a_valid_selection() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    let b = e.add_node(a, "Node2D").unwrap();
+    e.remove_node(b).unwrap();
+    assert_eq!(e.selection(), Some(a));
+    e.select(Some(b));
+    assert_eq!(e.selection(), None);
+    e.undo();
+    e.undo();
+    assert!(e.selection().is_some());
+}
+
+#[test]
+fn duplicating_keeps_names_with_spaces() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    e.rename(a, "My Node").unwrap();
+    let copy = e.duplicate(a).unwrap();
+    assert_eq!(e.tree().node(copy).unwrap().name(), "My Node2");
+}
+
+#[test]
+fn history_is_bounded() {
+    let mut e = editor();
+    let root = e.tree().root();
+    for i in 0..(MAX_HISTORY + 50) {
+        e.set_property(root, "n", Variant::Int(i as i64)).unwrap();
+        e.rename(root, "Root").unwrap_or(());
+        e.add_node(root, "Node").ok();
+        e.select(Some(root));
+        e.remove_property(root, "n").unwrap();
+    }
+    assert!(e.undo.len() <= MAX_HISTORY);
+}
+
+#[test]
+fn save_and_open_round_trip_and_track_unsaved_work() {
+    let dir = std::env::temp_dir().join(format!("orbe-editor-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("scene.orbe");
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Sprite2D").unwrap();
+    e.set_property_text(a, "position", "vec2(1, 2)").unwrap();
+    assert!(e.is_modified());
+    e.save(&path).unwrap();
+    assert!(!e.is_modified());
+    assert!(!dir.join("scene.orbe.tmp").exists());
+    e.rename(a, "Moved").unwrap();
+    assert!(e.is_modified());
+
+    let mut other = editor();
+    other.open(&path).unwrap();
+    assert!(!other.is_modified());
+    assert!(!other.can_undo());
+    assert_eq!(other.to_text(), std::fs::read_to_string(&path).unwrap());
+    let sprite = other
+        .tree()
+        .child_named(other.tree().root(), "Sprite")
+        .unwrap();
+    assert_eq!(
+        other.tree().property(sprite, "position"),
+        Some(&Variant::Vec2(Vec2::new(1.0, 2.0)))
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn hostile_files_are_errors_not_crashes() {
+    let mut e = editor();
+    assert!(e.open_text("garbage").is_err());
+    assert!(e
+        .open_text("orbe_scene 1\nnode \"A\" \"Node2D\" parent \"nope\"\n")
+        .is_err());
+    assert!(e.open(Path::new("/definitely/not/here.orbe")).is_err());
+    assert!(e.save(Path::new("/definitely/not/here/x.orbe")).is_err());
+    // The scene survived every failure.
+    assert_eq!(e.tree().len(), 1);
+}

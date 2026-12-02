@@ -1,0 +1,18 @@
+[package]
+name = "orbe-editor"
+description = "Orbe's editor model: selection, undoable scene edits and scene files, with no user interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-scene = { path = "../scene" }
+
+[dev-dependencies]
+orbe-math = { path = "../math" }
+
+[lints]
+workspace = true
