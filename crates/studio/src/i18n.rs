@@ -25,6 +25,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Delete", "Eliminar"),
     ("Density", "Densidad"),
     ("Desktop", "Escritorio"),
+    (
+        "Drag to turn, Shift-drag to slide, scroll to zoom",
+        "Arrastra para girar, Mayús+arrastrar para desplazar, rueda para acercar",
+    ),
     ("Duplicate", "Duplicar"),
     ("Edit", "Editar"),
     ("Empty scene", "Escena vacía"),
@@ -107,10 +111,6 @@ const SPANISH: &[(&str, &str)] = &[
     ("Undo", "Deshacer"),
     ("Unsaved changes", "Cambios sin guardar"),
     ("Untitled", "Sin título"),
-    (
-        "Use Add node to start building your game.",
-        "Usa «Añadir nodo» para empezar a construir tu juego.",
-    ),
     ("Value", "Valor"),
     ("Velocity", "Velocidad"),
     ("Version {}", "Versión {}"),

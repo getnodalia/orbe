@@ -419,7 +419,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
 /// What a drag changed: the new stored value, or nothing.
 type Edit = Option<Variant>;
 
-const LABEL_WIDTH: f32 = 80.0;
+const LABEL_WIDTH: f32 = 96.0;
 const ROW_HEIGHT: f32 = 28.0;
 const FIELD_HEIGHT: f32 = 26.0;
 const RESET_WIDTH: f32 = 22.0;
