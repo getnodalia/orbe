@@ -1,0 +1,17 @@
+[package]
+name = "orbe-render3d"
+description = "Orbe's 3D renderer: meshes, a 3D draw list built from a scene tree, and a CPU reference rasteriser with physically based shading"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-render = { path = "../render" }
+orbe-scene = { path = "../scene" }
+
+[lints]
+workspace = true

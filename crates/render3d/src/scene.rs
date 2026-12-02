@@ -1,0 +1,332 @@
+// SPDX-License-Identifier: MIT
+//! Reads a scene tree into what the 3D rasteriser draws.
+
+use crate::mesh::Mesh;
+use orbe_core::{Handle, Variant};
+use orbe_math::{Color, Mat4, Quat, Vec3};
+use orbe_scene::{Node, SceneTree};
+use std::sync::Arc;
+
+/// Most objects one scene may draw; later ones are ignored.
+pub const MAX_OBJECTS: usize = 65_536;
+
+/// Metallic/roughness surface parameters.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Material {
+    /// Base colour in linear light; alpha is ignored.
+    pub albedo: Color,
+    /// `0.0` for a dielectric, `1.0` for a metal.
+    pub metallic: f32,
+    /// `0.0` mirror-like to `1.0` fully rough.
+    pub roughness: f32,
+}
+
+impl Default for Material {
+    fn default() -> Self {
+        Material {
+            albedo: Color::new(0.8, 0.8, 0.8, 1.0),
+            metallic: 0.0,
+            roughness: 0.5,
+        }
+    }
+}
+
+/// One mesh placed in the world.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Object {
+    /// The geometry.
+    pub mesh: Arc<Mesh>,
+    /// Local to world transform.
+    pub world: Mat4,
+    /// The surface.
+    pub material: Material,
+}
+
+/// A light as far away as the sun: it has a direction and no position.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DirectionalLight {
+    /// The way the light travels.
+    pub direction: Vec3,
+    /// Linear colour.
+    pub color: Color,
+    /// Brightness multiplier.
+    pub energy: f32,
+}
+
+/// A perspective camera that looks down its own -Z axis.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Camera3d {
+    /// Camera to world transform.
+    pub world: Mat4,
+    /// Vertical field of view in radians.
+    pub fov_y: f32,
+    /// Distance of the near plane.
+    pub near: f32,
+    /// Distance of the far plane.
+    pub far: f32,
+}
+
+impl Default for Camera3d {
+    fn default() -> Self {
+        Camera3d {
+            world: Mat4::IDENTITY,
+            fov_y: 70f32.to_radians(),
+            near: 0.05,
+            far: 4000.0,
+        }
+    }
+}
+
+/// A 3D scene ready to paint.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Scene3d {
+    /// Everything with geometry.
+    pub objects: Vec<Object>,
+    /// Directional lights.
+    pub lights: Vec<DirectionalLight>,
+    /// The active camera; without one nothing is drawn.
+    pub camera: Option<Camera3d>,
+    /// Light that reaches every surface from every direction.
+    pub ambient: Color,
+}
+
+impl Default for Scene3d {
+    fn default() -> Self {
+        Scene3d {
+            objects: Vec::new(),
+            lights: Vec::new(),
+            camera: None,
+            ambient: Color::new(0.1, 0.1, 0.1, 1.0),
+        }
+    }
+}
+
+fn number(v: &Variant) -> Option<f32> {
+    let n = match v {
+        Variant::Int(i) => *i as f32,
+        Variant::Float(f) => *f as f32,
+        _ => return None,
+    };
+    n.is_finite().then_some(n)
+}
+
+fn vec3(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec3> {
+    match tree.property(h, key)? {
+        Variant::Vec3(v) if v.is_finite() => Some(*v),
+        _ => None,
+    }
+}
+
+fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
+    match tree.property(h, key)? {
+        Variant::Color(c) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => Some(*c),
+        _ => None,
+    }
+}
+
+fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32> {
+    tree.property(h, key).and_then(number)
+}
+
+fn rotation(axis: Vec3, angle: f32) -> Mat4 {
+    Quat::from_axis_angle(axis, angle)
+        .map(Mat4::from_quat)
+        .unwrap_or(Mat4::IDENTITY)
+}
+
+/// Translation, then Y-X-Z Euler rotation in radians, then scale (applied to a point in that
+/// order from the right).
+fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
+    let position = vec3(tree, h, "position").unwrap_or(Vec3::ZERO);
+    let euler = vec3(tree, h, "rotation").unwrap_or(Vec3::ZERO);
+    let scale = vec3(tree, h, "scale").unwrap_or(Vec3::ONE);
+    Mat4::from_translation(position)
+        * rotation(Vec3::Y, euler.y)
+        * rotation(Vec3::X, euler.x)
+        * rotation(Vec3::Z, euler.z)
+        * Mat4::from_scale(scale)
+}
+
+fn finite(m: &Mat4) -> bool {
+    m.cols.iter().flatten().all(|v| v.is_finite())
+}
+
+fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
+    let Some(Variant::Str(kind)) = tree.property(h, "mesh") else {
+        return None;
+    };
+    match kind.as_str() {
+        "cube" | "box" => Mesh::cuboid(vec3(tree, h, "size").unwrap_or(Vec3::ONE)).ok(),
+        "plane" => {
+            let size = vec3(tree, h, "size").unwrap_or(Vec3::new(1.0, 0.0, 1.0));
+            Mesh::plane(size.x, size.z).ok()
+        }
+        "sphere" => Mesh::sphere(float(tree, h, "radius").unwrap_or(0.5), 32, 16).ok(),
+        _ => None,
+    }
+}
+
+/// Reads `tree` into a [`Scene3d`]. Hidden nodes hide their children; nodes whose transform is not
+/// a finite number are skipped. The root's `ambient` colour property sets the ambient light.
+pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
+    let mut scene = Scene3d::default();
+    if let Some(c) = color(tree, tree.root(), "ambient") {
+        scene.ambient = c;
+    }
+    let mut stack = vec![(tree.root(), Mat4::IDENTITY)];
+    while let Some((h, parent)) = stack.pop() {
+        let Some(node) = tree.node(h) else { continue };
+        if matches!(tree.property(h, "visible"), Some(Variant::Bool(false))) {
+            continue;
+        }
+        let world = parent * local_transform(tree, h);
+        if !finite(&world) {
+            continue;
+        }
+        match node.kind() {
+            "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
+                if let Some(mesh) = mesh_of(tree, h) {
+                    let d = Material::default();
+                    scene.objects.push(Object {
+                        mesh: Arc::new(mesh),
+                        world,
+                        material: Material {
+                            albedo: color(tree, h, "albedo").unwrap_or(d.albedo),
+                            metallic: float(tree, h, "metallic")
+                                .unwrap_or(d.metallic)
+                                .clamp(0.0, 1.0),
+                            roughness: float(tree, h, "roughness")
+                                .unwrap_or(d.roughness)
+                                .clamp(0.0, 1.0),
+                        },
+                    });
+                }
+            }
+            "Camera3D"
+                if scene.camera.is_none()
+                    && !matches!(tree.property(h, "enabled"), Some(Variant::Bool(false))) =>
+            {
+                let d = Camera3d::default();
+                let fov = float(tree, h, "fov")
+                    .filter(|f| *f > 1.0 && *f < 179.0)
+                    .map_or(d.fov_y, f32::to_radians);
+                let near = float(tree, h, "near")
+                    .filter(|n| *n > 0.0)
+                    .unwrap_or(d.near);
+                let far = float(tree, h, "far")
+                    .filter(|f| *f > near)
+                    .unwrap_or(d.far.max(near * 2.0));
+                scene.camera = Some(Camera3d {
+                    world,
+                    fov_y: fov,
+                    near,
+                    far,
+                });
+            }
+            "DirectionalLight3D" => {
+                // The light shines along the node's -Z axis.
+                let z = Vec3::new(world.cols[2][0], world.cols[2][1], world.cols[2][2]);
+                if let Some(direction) = (-z).normalized() {
+                    scene.lights.push(DirectionalLight {
+                        direction,
+                        color: color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
+                        energy: float(tree, h, "energy").unwrap_or(1.0).max(0.0),
+                    });
+                }
+            }
+            _ => {}
+        }
+        for &child in node.children().iter().rev() {
+            stack.push((child, world));
+        }
+    }
+    scene
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tree() -> (SceneTree, Handle<Node>) {
+        let t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        (t, root)
+    }
+
+    #[test]
+    fn builds_objects_camera_and_lights() {
+        let (mut t, root) = tree();
+        let body = t.add_child(root, "Body", "Node3D").unwrap();
+        t.set_property(body, "position", Variant::Vec3(Vec3::new(1.0, 2.0, 3.0)))
+            .unwrap();
+        let cube = t.add_child(body, "Cube", "MeshInstance3D").unwrap();
+        t.set_property(cube, "mesh", Variant::Str("cube".into()))
+            .unwrap();
+        t.set_property(cube, "metallic", Variant::Float(7.0))
+            .unwrap();
+        t.set_property(cube, "position", Variant::Vec3(Vec3::new(10.0, 0.0, 0.0)))
+            .unwrap();
+        let cam = t.add_child(root, "Cam", "Camera3D").unwrap();
+        t.set_property(cam, "fov", Variant::Float(90.0)).unwrap();
+        let sun = t.add_child(root, "Sun", "DirectionalLight3D").unwrap();
+        t.set_property(sun, "energy", Variant::Float(2.0)).unwrap();
+        let s = build_scene3d(&t);
+        assert_eq!(s.objects.len(), 1);
+        // Parent and child translations add up.
+        let o = &s.objects[0];
+        assert_eq!(
+            o.world.transform_point(Vec3::ZERO),
+            Vec3::new(11.0, 2.0, 3.0)
+        );
+        // Out-of-range material values are clamped.
+        assert_eq!(o.material.metallic, 1.0);
+        assert!((s.camera.unwrap().fov_y - 90f32.to_radians()).abs() < 1e-6);
+        assert_eq!(s.lights.len(), 1);
+        assert_eq!(s.lights[0].direction, -Vec3::Z);
+        assert_eq!(s.lights[0].energy, 2.0);
+    }
+
+    #[test]
+    fn rotation_turns_the_light() {
+        let (mut t, root) = tree();
+        let sun = t.add_child(root, "Sun", "DirectionalLight3D").unwrap();
+        // Pitch down 90 degrees: -Z becomes -Y.
+        t.set_property(
+            sun,
+            "rotation",
+            Variant::Vec3(Vec3::new(-std::f32::consts::FRAC_PI_2, 0.0, 0.0)),
+        )
+        .unwrap();
+        let d = build_scene3d(&t).lights[0].direction;
+        assert!((d - (-Vec3::Y)).length() < 1e-5, "{d:?}");
+    }
+
+    #[test]
+    fn hidden_unknown_and_hostile_nodes_are_skipped() {
+        let (mut t, root) = tree();
+        let mk = |t: &mut SceneTree, name: &str| {
+            let h = t.add_child(root, name, "MeshInstance3D").unwrap();
+            t.set_property(h, "mesh", Variant::Str("cube".into()))
+                .unwrap();
+            h
+        };
+        let hidden = mk(&mut t, "Hidden");
+        t.set_property(hidden, "visible", Variant::Bool(false))
+            .unwrap();
+        let nan = mk(&mut t, "Nan");
+        t.set_property(
+            nan,
+            "position",
+            Variant::Vec3(Vec3::new(f32::NAN, 0.0, 0.0)),
+        )
+        .unwrap();
+        let odd = t.add_child(root, "Odd", "MeshInstance3D").unwrap();
+        t.set_property(odd, "mesh", Variant::Str("teapot".into()))
+            .unwrap();
+        mk(&mut t, "Fine");
+        // A non-finite position is ignored as a property, so that node still draws at the origin.
+        let s = build_scene3d(&t);
+        assert_eq!(s.objects.len(), 2);
+        assert!(s.camera.is_none());
+    }
+}

@@ -1,0 +1,580 @@
+// SPDX-License-Identifier: MIT
+//! The CPU reference rasteriser.
+
+use crate::scene::{Camera3d, DirectionalLight, Material, Object, Scene3d};
+use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::{check_size, Image, RenderError, MAX_PIXELS};
+
+/// A corner of a triangle during clipping: everything shading needs, linear in view space.
+#[derive(Clone, Copy)]
+struct Corner {
+    view: Vec3,
+    world: Vec3,
+    normal: Vec3,
+}
+
+impl Corner {
+    fn lerp(self, o: Corner, t: f32) -> Corner {
+        Corner {
+            view: self.view.lerp(o.view, t),
+            world: self.world.lerp(o.world, t),
+            normal: self.normal.lerp(o.normal, t),
+        }
+    }
+}
+
+/// A corner after projection.
+#[derive(Clone, Copy)]
+struct Screen {
+    x: f32,
+    y: f32,
+    depth: f32,
+    inv_w: f32,
+    world: Vec3,
+    normal: Vec3,
+}
+
+fn row_dot(m: &Mat4, row: usize, v: Vec3) -> f32 {
+    let at = |c: usize| {
+        m.cols
+            .get(c)
+            .and_then(|col| col.get(row))
+            .copied()
+            .unwrap_or(0.0)
+    };
+    at(0) * v.x + at(1) * v.y + at(2) * v.z
+}
+
+/// Applies the matrix's 3x3 part to a direction.
+fn direction(m: &Mat4, v: Vec3) -> Vec3 {
+    Vec3::new(row_dot(m, 0, v), row_dot(m, 1, v), row_dot(m, 2, v))
+}
+
+/// The transpose of the inverse of the matrix's 3x3 part, which keeps normals perpendicular under
+/// non-uniform scale. `None` when the matrix cannot be inverted.
+fn normal_matrix(model: &Mat4) -> Option<Mat4> {
+    let mut linear = *model;
+    linear.cols[3] = [0.0, 0.0, 0.0, 1.0];
+    let inv = linear.inverse()?;
+    let mut t = Mat4::IDENTITY;
+    for (c, col) in t.cols.iter_mut().enumerate() {
+        for (r, v) in col.iter_mut().enumerate() {
+            *v = inv
+                .cols
+                .get(r)
+                .and_then(|x| x.get(c))
+                .copied()
+                .unwrap_or(0.0);
+        }
+    }
+    Some(t)
+}
+
+fn finite_or_zero(v: f32) -> f32 {
+    if v.is_finite() {
+        v
+    } else {
+        0.0
+    }
+}
+
+fn mul(a: Vec3, b: Vec3) -> Vec3 {
+    Vec3::new(a.x * b.x, a.y * b.y, a.z * b.z)
+}
+
+/// Metallic/roughness shading with a GGX specular lobe and a Lambert diffuse lobe.
+fn shade(
+    position: Vec3,
+    normal: Vec3,
+    eye: Vec3,
+    material: &Material,
+    lights: &[DirectionalLight],
+    ambient: Color,
+) -> [f32; 3] {
+    let Some(n) = normal.normalized() else {
+        return [0.0; 3];
+    };
+    let v = (eye - position).normalized().unwrap_or(n);
+    let albedo = Vec3::new(material.albedo.r, material.albedo.g, material.albedo.b);
+    let albedo = Vec3::new(
+        finite_or_zero(albedo.x).clamp(0.0, 1.0),
+        finite_or_zero(albedo.y).clamp(0.0, 1.0),
+        finite_or_zero(albedo.z).clamp(0.0, 1.0),
+    );
+    let metallic = material.metallic.clamp(0.0, 1.0);
+    let roughness = material.roughness.clamp(0.04, 1.0);
+    let a = roughness * roughness;
+    let a2 = a * a;
+    let k = (roughness + 1.0) * (roughness + 1.0) / 8.0;
+    let f0 = Vec3::new(0.04, 0.04, 0.04).lerp(albedo, metallic);
+    let diffuse_color = albedo * (1.0 - metallic);
+    let n_dot_v = n.dot(v).max(1e-4);
+    let g1 = |x: f32| x / (x * (1.0 - k) + k);
+
+    let mut out = mul(diffuse_color, Vec3::new(ambient.r, ambient.g, ambient.b));
+    for light in lights {
+        let Some(l) = (-light.direction).normalized() else {
+            continue;
+        };
+        let n_dot_l = n.dot(l);
+        if n_dot_l <= 0.0 {
+            continue;
+        }
+        let h = (l + v).normalized().unwrap_or(n);
+        let n_dot_h = n.dot(h).max(0.0);
+        let v_dot_h = v.dot(h).max(0.0);
+        let d_denom = n_dot_h * n_dot_h * (a2 - 1.0) + 1.0;
+        let d = a2 / (std::f32::consts::PI * d_denom * d_denom).max(1e-6);
+        let g = g1(n_dot_l) * g1(n_dot_v);
+        let fresnel = (1.0 - v_dot_h).powi(5);
+        let f = f0 + (Vec3::ONE - f0) * fresnel;
+        let specular = f * (d * g / (4.0 * n_dot_l * n_dot_v).max(1e-4));
+        let kd = (Vec3::ONE - f) * (1.0 / std::f32::consts::PI);
+        let diffuse = mul(kd, diffuse_color);
+        let radiance = Vec3::new(light.color.r, light.color.g, light.color.b)
+            * (finite_or_zero(light.energy).max(0.0) * n_dot_l);
+        out = out + mul(diffuse + specular, radiance);
+    }
+    [
+        finite_or_zero(out.x).clamp(0.0, 1.0),
+        finite_or_zero(out.y).clamp(0.0, 1.0),
+        finite_or_zero(out.z).clamp(0.0, 1.0),
+    ]
+}
+
+/// Cuts a polygon to the half-space in front of the near plane (`view.z <= -near`).
+fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
+    let mut out = Vec::with_capacity(poly.len() + 1);
+    let Some(mut prev) = poly.last().copied() else {
+        return out;
+    };
+    for &cur in poly {
+        let (dp, dc) = (-prev.view.z - near, -cur.view.z - near);
+        if (dp >= 0.0) != (dc >= 0.0) {
+            let t = dp / (dp - dc);
+            out.push(prev.lerp(cur, t));
+        }
+        if dc >= 0.0 {
+            out.push(cur);
+        }
+        prev = cur;
+    }
+    out
+}
+
+struct Target {
+    width: usize,
+    height: usize,
+    color: Vec<[f32; 4]>,
+    depth: Vec<f32>,
+}
+
+struct View<'a> {
+    camera: &'a Camera3d,
+    focal: f32,
+    aspect: f32,
+    eye: Vec3,
+}
+
+fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
+    let w = -c.view.z;
+    if w <= 0.0 {
+        return None;
+    }
+    let (near, far) = (view.camera.near, view.camera.far);
+    let x_ndc = view.focal / view.aspect * c.view.x / w;
+    let y_ndc = view.focal * c.view.y / w;
+    let z_ndc = (far / (near - far) * c.view.z + near * far / (near - far)) / w;
+    let s = Screen {
+        x: (x_ndc + 1.0) * 0.5 * target.width as f32,
+        y: (1.0 - y_ndc) * 0.5 * target.height as f32,
+        depth: z_ndc,
+        inv_w: 1.0 / w,
+        world: c.world,
+        normal: c.normal,
+    };
+    [s.x, s.y, s.depth, s.inv_w]
+        .iter()
+        .all(|v| v.is_finite())
+        .then_some(s)
+}
+
+fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
+    (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn fill(tri: [Screen; 3], target: &mut Target, material: &Material, scene: &Scene3d, view: &View) {
+    let [a, b, c] = tri;
+    let (pa, pb, pc) = ((a.x, a.y), (b.x, b.y), (c.x, c.y));
+    let area = edge(pa, pb, pc);
+    // Counter-clockwise triangles are clockwise once Y points down.
+    if !area.is_finite() || area >= -1e-9 {
+        return;
+    }
+    let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as usize;
+    let max_x = (a.x.max(b.x).max(c.x).ceil().max(0.0) as usize).min(target.width);
+    let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as usize;
+    let max_y = (a.y.max(b.y).max(c.y).ceil().max(0.0) as usize).min(target.height);
+    for y in min_y..max_y {
+        for x in min_x..max_x {
+            let p = (x as f32 + 0.5, y as f32 + 0.5);
+            let (l0, l1, l2) = (
+                edge(pb, pc, p) / area,
+                edge(pc, pa, p) / area,
+                edge(pa, pb, p) / area,
+            );
+            if l0 < 0.0 || l1 < 0.0 || l2 < 0.0 {
+                continue;
+            }
+            let depth = l0 * a.depth + l1 * b.depth + l2 * c.depth;
+            if !(0.0..=1.0).contains(&depth) {
+                continue;
+            }
+            let idx = y * target.width + x;
+            match target.depth.get(idx) {
+                Some(&d) if depth < d => {}
+                _ => continue,
+            }
+            let (w0, w1, w2) = (l0 * a.inv_w, l1 * b.inv_w, l2 * c.inv_w);
+            let sum = w0 + w1 + w2;
+            if sum <= 0.0 || !sum.is_finite() {
+                continue;
+            }
+            let (w0, w1, w2) = (w0 / sum, w1 / sum, w2 / sum);
+            let world = a.world * w0 + b.world * w1 + c.world * w2;
+            let normal = a.normal * w0 + b.normal * w1 + c.normal * w2;
+            let rgb = shade(
+                world,
+                normal,
+                view.eye,
+                material,
+                &scene.lights,
+                scene.ambient,
+            );
+            if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
+                *d = depth;
+                *px = [rgb[0], rgb[1], rgb[2], 1.0];
+            }
+        }
+    }
+}
+
+fn draw_object(
+    object: &Object,
+    scene: &Scene3d,
+    view: &View,
+    view_matrix: &Mat4,
+    target: &mut Target,
+) {
+    let Some(normals) = normal_matrix(&object.world) else {
+        return;
+    };
+    let mesh = &object.mesh;
+    let corner = |i: u32| -> Option<Corner> {
+        let p = *mesh.positions().get(i as usize)?;
+        let n = *mesh.normals().get(i as usize)?;
+        let world = object.world.transform_point(p);
+        Some(Corner {
+            view: view_matrix.transform_point(world),
+            world,
+            normal: direction(&normals, n),
+        })
+    };
+    for t in mesh.indices().chunks_exact(3) {
+        let (Some(&i0), Some(&i1), Some(&i2)) = (t.first(), t.get(1), t.get(2)) else {
+            continue;
+        };
+        let (Some(c0), Some(c1), Some(c2)) = (corner(i0), corner(i1), corner(i2)) else {
+            continue;
+        };
+        let poly = clip_near(&[c0, c1, c2], view.camera.near);
+        let Some(first) = poly.first().and_then(|c| project(*c, view, target)) else {
+            continue;
+        };
+        for pair in poly.get(1..).unwrap_or(&[]).windows(2) {
+            let (Some(p), Some(q)) = (
+                pair.first().and_then(|c| project(*c, view, target)),
+                pair.get(1).and_then(|c| project(*c, view, target)),
+            ) else {
+                continue;
+            };
+            fill([first, p, q], target, &object.material, scene, view);
+        }
+    }
+}
+
+/// Draws `scene` into a new `width` x `height` image on a background of `clear`. Without a camera
+/// only the background is drawn. Edges are anti-aliased by drawing at twice the size and
+/// averaging, unless the image is too large for that.
+pub fn render3d(
+    scene: &Scene3d,
+    width: u32,
+    height: u32,
+    clear: Color,
+) -> Result<Image, RenderError> {
+    check_size(width, height)?;
+    let samples: u32 = if u64::from(width) * u64::from(height) * 4 <= MAX_PIXELS / 4 {
+        2
+    } else {
+        1
+    };
+    let (w, h) = ((width * samples) as usize, (height * samples) as usize);
+    let alpha = if clear.a.is_finite() {
+        clear.a.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let premul = |v: f32| {
+        if v.is_finite() {
+            v.clamp(0.0, 1.0) * alpha
+        } else {
+            0.0
+        }
+    };
+    let background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    let mut target = Target {
+        width: w,
+        height: h,
+        color: vec![background; w * h],
+        depth: vec![f32::INFINITY; w * h],
+    };
+
+    if let Some(camera) = &scene.camera {
+        let ok = camera.fov_y.is_finite()
+            && camera.fov_y > 0.0
+            && camera.fov_y < std::f32::consts::PI
+            && camera.near.is_finite()
+            && camera.near > 0.0
+            && camera.far.is_finite()
+            && camera.far > camera.near;
+        if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
+            let view = View {
+                camera,
+                focal: 1.0 / (camera.fov_y / 2.0).tan(),
+                aspect: width as f32 / height as f32,
+                eye: camera.world.transform_point(Vec3::ZERO),
+            };
+            for object in &scene.objects {
+                draw_object(object, scene, &view, &view_matrix, &mut target);
+            }
+        }
+    }
+
+    let s = samples as usize;
+    let mut pixels = Vec::with_capacity(width as usize * height as usize);
+    for y in 0..height as usize {
+        for x in 0..width as usize {
+            let mut acc = [0.0f32; 4];
+            for sy in 0..s {
+                for sx in 0..s {
+                    if let Some(px) = target.color.get((y * s + sy) * w + x * s + sx) {
+                        for (a, v) in acc.iter_mut().zip(px) {
+                            *a += v;
+                        }
+                    }
+                }
+            }
+            let n = (s * s) as f32;
+            pixels.push(acc.map(|v| v / n));
+        }
+    }
+    Image::from_premultiplied_linear(width, height, &pixels)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mesh::Mesh;
+    use std::sync::Arc;
+
+    const CLEAR: Color = Color::new(0.0, 0.0, 0.0, 1.0);
+
+    fn sun_from_front() -> DirectionalLight {
+        DirectionalLight {
+            direction: -Vec3::Z,
+            color: Color::new(1.0, 1.0, 1.0, 1.0),
+            energy: 3.0,
+        }
+    }
+
+    fn cube_at(z: f32, size: f32, albedo: Color) -> Object {
+        Object {
+            mesh: Arc::new(Mesh::cuboid(Vec3::new(size, size, size)).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, 0.0, z)),
+            material: Material {
+                albedo,
+                ..Material::default()
+            },
+        }
+    }
+
+    fn scene(objects: Vec<Object>) -> Scene3d {
+        Scene3d {
+            objects,
+            lights: vec![sun_from_front()],
+            camera: Some(Camera3d::default()),
+            ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+        }
+    }
+
+    #[test]
+    fn a_lit_cube_fills_the_middle_and_leaves_the_corners() {
+        let s = scene(vec![cube_at(-3.0, 1.0, Color::new(1.0, 0.0, 0.0, 1.0))]);
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        let mid = img.pixel(16, 16).unwrap();
+        // A little white specular reaches the green and blue channels; red dominates.
+        assert!(
+            mid[0] > 100 && mid[0] > mid[1] && mid[1] == mid[2],
+            "{mid:?}"
+        );
+        assert_eq!(img.pixel(0, 0), Some([0, 0, 0, 255]));
+        assert_eq!(img.pixel(31, 31), Some([0, 0, 0, 255]));
+    }
+
+    #[test]
+    fn nearer_objects_hide_farther_ones_whatever_the_order() {
+        let red = cube_at(-3.0, 1.0, Color::new(1.0, 0.0, 0.0, 1.0));
+        let green = cube_at(-6.0, 4.0, Color::new(0.0, 1.0, 0.0, 1.0));
+        for objects in [vec![red.clone(), green.clone()], vec![green, red]] {
+            let img = render3d(&scene(objects), 32, 32, CLEAR).unwrap();
+            let mid = img.pixel(16, 16).unwrap();
+            assert!(
+                mid[0] > 100 && mid[0] > mid[1],
+                "centre should be red: {mid:?}"
+            );
+            let side = img.pixel(4, 16).unwrap();
+            assert!(side[1] > side[0], "edge should be green: {side:?}");
+        }
+    }
+
+    #[test]
+    fn the_light_direction_matters() {
+        let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0))]);
+        let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
+        // Shining from behind the cube leaves the visible face dark.
+        s.lights[0].direction = Vec3::Z;
+        let dark = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
+        assert!(lit[0] > 100);
+        assert_eq!(dark, [0, 0, 0, 255]);
+        // Ambient light alone lights it a little.
+        s.ambient = Color::new(0.5, 0.5, 0.5, 1.0);
+        let ambient = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
+        assert!(ambient[0] > 0 && ambient[0] < lit[0]);
+    }
+
+    #[test]
+    fn metal_and_plastic_look_different() {
+        let mut ball = Object {
+            mesh: Arc::new(Mesh::sphere(1.0, 32, 16).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, 0.0, -3.0)),
+            material: Material {
+                albedo: Color::new(0.9, 0.2, 0.2, 1.0),
+                metallic: 0.0,
+                roughness: 0.3,
+            },
+        };
+        let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
+        ball.material.metallic = 1.0;
+        let metal = render3d(&scene(vec![ball]), 32, 32, CLEAR).unwrap();
+        assert_ne!(plastic.pixel(16, 16), metal.pixel(16, 16));
+        // The sphere shows a round silhouette, not a square.
+        assert_eq!(plastic.pixel(5, 5), Some([0, 0, 0, 255]));
+    }
+
+    #[test]
+    fn back_faces_are_culled() {
+        // A cube whose triangles were wound the wrong way draws nothing from outside.
+        let mut mesh = Mesh::cuboid(Vec3::ONE).unwrap();
+        let mut idx = mesh.indices().to_vec();
+        for t in idx.chunks_exact_mut(3) {
+            t.swap(1, 2);
+        }
+        mesh = Mesh::new(mesh.positions().to_vec(), mesh.normals().to_vec(), idx).unwrap();
+        let mut o = cube_at(-3.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0));
+        o.mesh = Arc::new(mesh);
+        let img = render3d(&scene(vec![o]), 16, 16, CLEAR).unwrap();
+        // Only the faces that now face away from the camera's side are kept, which are hidden
+        // behind nothing: the image shows the far faces (normals point away from the light).
+        assert_eq!(img.pixel(8, 8), Some([0, 0, 0, 255]));
+    }
+
+    #[test]
+    fn geometry_crossing_the_near_plane_is_clipped_not_dropped() {
+        // A big floor under the camera stretches from far away to behind the eye.
+        let floor = Object {
+            mesh: Arc::new(Mesh::plane(40.0, 40.0).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
+            material: Material::default(),
+        };
+        let mut s = scene(vec![floor]);
+        s.lights[0].direction = -Vec3::Y;
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        // The lower half sees the floor, the upper half sees the sky.
+        assert!(img.pixel(16, 30).unwrap()[0] > 0);
+        assert_eq!(img.pixel(16, 2), Some([0, 0, 0, 255]));
+    }
+
+    #[test]
+    fn no_camera_means_background_only() {
+        let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0))]);
+        s.camera = None;
+        let img = render3d(&s, 8, 8, Color::new(0.0, 0.0, 1.0, 1.0)).unwrap();
+        assert_eq!(img.pixel(4, 4), Some([0, 0, 255, 255]));
+    }
+
+    #[test]
+    fn hostile_input_does_not_panic() {
+        assert!(render3d(&Scene3d::default(), 0, 4, CLEAR).is_err());
+        let mut s = scene(vec![cube_at(
+            -3.0,
+            1.0,
+            Color::new(f32::NAN, 1.0, 1.0, 1.0),
+        )]);
+        s.objects[0].material.roughness = f32::NAN;
+        s.objects[0].material.metallic = f32::INFINITY;
+        s.lights[0].energy = f32::NAN;
+        s.ambient = Color::new(f32::NAN, 0.0, 0.0, 1.0);
+        let _ = render3d(&s, 8, 8, CLEAR).unwrap();
+        // Singular, infinite and NaN transforms and cameras.
+        for world in [
+            Mat4::from_scale(Vec3::ZERO),
+            Mat4::from_translation(Vec3::new(f32::INFINITY, 0.0, 0.0)),
+            Mat4::from_scale(Vec3::new(f32::NAN, 1.0, 1.0)),
+        ] {
+            let mut s = scene(vec![cube_at(-3.0, 1.0, Color::default())]);
+            s.objects[0].world = world;
+            let _ = render3d(&s, 8, 8, CLEAR).unwrap();
+        }
+        for (fov, near, far) in [
+            (0.0, 0.1, 10.0),
+            (f32::NAN, 0.1, 10.0),
+            (1.0, 0.0, 10.0),
+            (1.0, 5.0, 1.0),
+            (4.0, 0.1, 10.0),
+        ] {
+            let mut s = scene(vec![cube_at(-3.0, 1.0, Color::default())]);
+            s.camera = Some(Camera3d {
+                fov_y: fov,
+                near,
+                far,
+                ..Camera3d::default()
+            });
+            let img = render3d(&s, 8, 8, CLEAR).unwrap();
+            assert_eq!(img.pixel(4, 4), Some([0, 0, 0, 255]));
+        }
+    }
+
+    #[test]
+    fn enormous_triangles_stay_inside_the_image() {
+        let big = Object {
+            mesh: Arc::new(Mesh::plane(1.0e30, 1.0e30).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
+            material: Material::default(),
+        };
+        let mut s = scene(vec![big]);
+        s.lights[0].direction = -Vec3::Y;
+        let img = render3d(&s, 16, 16, CLEAR).unwrap();
+        assert_eq!((img.width(), img.height()), (16, 16));
+    }
+}
