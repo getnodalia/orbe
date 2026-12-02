@@ -3,8 +3,10 @@
 //! of its sticks and the actions the input can trigger.
 
 use crate::app::{Action, Studio};
+use crate::dialogs::{row, section_title};
+use crate::glyph;
 use crate::i18n::tr;
-use egui::{RichText, TextEdit, Ui};
+use egui::{TextEdit, Ui};
 use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::color;
 use orbe_input::Input;
@@ -63,30 +65,25 @@ impl Draft {
 
 /// The width of an action's name and of the field listing its inputs.
 const NAME_WIDTH: f32 = 120.0;
-const INPUT_WIDTH: f32 = 220.0;
 
 /// The most height the list of actions takes before it scrolls.
 const LIST_HEIGHT: f32 = 220.0;
 
 impl Studio {
     pub(crate) fn project_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        let p = &look.palette;
-        let label = |ui: &mut Ui, text: &str| {
-            ui.label(RichText::new(tr(text)).color(color(p.text_secondary)));
-        };
         let draft = &mut self.draft;
-        label(ui, "Project name");
-        ui.add(TextEdit::singleline(&mut draft.name).desired_width(f32::INFINITY));
-        ui.add_space(layout::GAP);
-        label(ui, "Main scene");
-        ui.add(
-            TextEdit::singleline(&mut draft.main_scene)
-                .hint_text("res://level.orbe")
-                .desired_width(f32::INFINITY),
-        );
-        ui.add_space(layout::GAP);
-        ui.horizontal(|ui| {
-            label(ui, "Dead zone");
+        section_title(ui, look, &tr("Project"));
+        row(ui, look, &tr("Project name"), |ui| {
+            ui.add(TextEdit::singleline(&mut draft.name).desired_width(ui.available_width()));
+        });
+        row(ui, look, &tr("Main scene"), |ui| {
+            ui.add(
+                TextEdit::singleline(&mut draft.main_scene)
+                    .hint_text("res://level.orbe")
+                    .desired_width(ui.available_width()),
+            );
+        });
+        row(ui, look, &tr("Dead zone"), |ui| {
             ui.add(
                 egui::DragValue::new(&mut draft.dead_zone)
                     .range(0.0..=0.95)
@@ -95,43 +92,59 @@ impl Studio {
             );
         });
         ui.add_space(layout::GAP);
-        label(ui, "Inputs");
+        section_title(ui, look, &tr("Inputs"));
         let mut remove = None;
         egui::ScrollArea::vertical()
             .max_height(LIST_HEIGHT)
+            .auto_shrink([false, true])
             .show(ui, |ui| {
                 for (i, (name, inputs)) in draft.actions.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
-                        ui.add_sized(
-                            [NAME_WIDTH, 28.0],
-                            egui::Label::new(RichText::new(name.as_str()).monospace()).truncate(),
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        let (rect, _) = ui.allocate_exact_size(
+                            egui::vec2(NAME_WIDTH, layout::BUTTON_HEIGHT),
+                            egui::Sense::hover(),
                         );
+                        ui.painter().with_clip_rect(rect).text(
+                            rect.left_center(),
+                            egui::Align2::LEFT_CENTER,
+                            name.as_str(),
+                            egui::TextStyle::Monospace.resolve(ui.style()),
+                            color(look.palette.text_secondary),
+                        );
+                        let room = ui.available_width() - layout::BUTTON_HEIGHT - 14.0;
                         ui.add(
                             TextEdit::singleline(inputs)
                                 .hint_text("Key:Space Pad:0")
-                                .desired_width(INPUT_WIDTH),
+                                .desired_width(room.max(80.0)),
                         );
-                        if cr::secondary_button(ui, look, &tr("Remove"), true).clicked() {
+                        if glyph::button(ui, look, "delete", "", &tr("Remove"), true, false)
+                            .clicked()
+                        {
                             remove = Some(i);
                         }
                     });
+                    ui.add_space(2.0);
                 }
             });
         if let Some(i) = remove {
             draft.actions.remove(i);
         }
+        ui.add_space(4.0);
         ui.horizontal(|ui| {
             let field = ui.add(
                 TextEdit::singleline(&mut draft.new_action)
                     .hint_text(tr("New action"))
-                    .desired_width(180.0),
+                    .desired_width(NAME_WIDTH + 100.0),
             );
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if cr::secondary_button(ui, look, &tr("Add action"), true).clicked() || enter {
+            if glyph::button(ui, look, "plus", &tr("Add action"), "", true, false).clicked()
+                || enter
+            {
                 draft.add_action();
             }
         });
-        ui.add_space(layout::GAP);
+        ui.add_space(layout::GAP + 4.0);
         if cr::primary_button(ui, look, &tr("Save project"), true).clicked() {
             actions.push(Action::SaveProject);
         }
