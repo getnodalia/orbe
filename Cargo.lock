@@ -588,6 +588,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-physics3d"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-math",
+]
+
+[[package]]
 name = "orbe-render"
 version = "0.4.0-dev"
 dependencies = [
