@@ -17,6 +17,9 @@ mod chrome;
 mod dialogs;
 mod gizmo;
 mod i18n;
+#[cfg(target_os = "linux")]
+mod linux_menu;
+mod menu;
 mod picker;
 mod play;
 mod settings;
@@ -60,6 +63,7 @@ fn main() -> ExitCode {
         Box::new(move |cc| {
             let mut studio = app::Studio::new(&cc.egui_ctx)?;
             studio.configure(settings, settings_path);
+            studio.install_global_menu();
             if let Some(path) = &open {
                 studio.open_path(path);
             }

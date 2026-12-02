@@ -115,6 +115,9 @@ pub struct Studio {
     view_rect: Option<Rect>,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
+    /// The menus exported to the desktop's top bar (Linux, when it has one to show them).
+    #[cfg(target_os = "linux")]
+    global_menu: Option<crate::linux_menu::GlobalMenu>,
 }
 
 /// Height of the top bar.
@@ -159,6 +162,8 @@ impl Studio {
             play: None,
             view_rect: None,
             gizmo: None,
+            #[cfg(target_os = "linux")]
+            global_menu: None,
         })
     }
 
@@ -176,6 +181,20 @@ impl Studio {
             self.logo = Some(ctx.load_texture("orbe-logo", pixels, TextureOptions::LINEAR));
         }
         self.logo.clone()
+    }
+
+    /// Exports the menus to the desktop's top bar. Only where there is a bar that can show them
+    /// (Linux, on Wayland with Nodalix's registrar); anywhere else it does nothing.
+    pub fn install_global_menu(&mut self) {
+        #[cfg(target_os = "linux")]
+        {
+            let ctx = self.ctx.clone();
+            let wayland = std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty());
+            self.global_menu = crate::linux_menu::install(
+                std::sync::Arc::new(move || ctx.request_repaint()),
+                wayland,
+            );
+        }
     }
 
     /// Takes the saved choices and keeps saving later ones to `path` (none: they are not kept).
@@ -247,6 +266,14 @@ impl Studio {
         let look = Look::new(mode_of(ctx).palette_with(Accent::Orbe));
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
+        #[cfg(target_os = "linux")]
+        if let Some(menu) = &self.global_menu {
+            actions.extend(
+                menu.take()
+                    .into_iter()
+                    .map(crate::menu::MenuCommand::action),
+            );
+        }
         self.shortcuts(ctx, &mut actions);
         self.run_play(ctx);
         self.top_bar(ui, &look, &mut actions);
@@ -542,11 +569,11 @@ impl Studio {
         egui::Popup::menu(&menu).show(|ui| {
             ui.set_min_width(200.0);
             for (dialog, label) in [
-                (Dialog::Preferences, "Preferences"),
-                (Dialog::Shortcuts, "Keyboard shortcuts"),
-                (Dialog::About, "About Orbe"),
+                (Dialog::Preferences, tr("Preferences")),
+                (Dialog::Shortcuts, tr("Keyboard shortcuts")),
+                (Dialog::About, tr_with("About {}", "Orbe")),
             ] {
-                if ui.button(tr(label)).clicked() {
+                if ui.button(label).clicked() {
                     actions.push(Action::ShowDialog(Some(dialog)));
                 }
             }
