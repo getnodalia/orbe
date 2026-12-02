@@ -1804,8 +1804,10 @@ dependencies = [
  "orbe-core",
  "orbe-editor",
  "orbe-image",
+ "orbe-input",
  "orbe-math",
  "orbe-render",
+ "orbe-runtime",
  "orbe-scene",
  "rfd",
 ]

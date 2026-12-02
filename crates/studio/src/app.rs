@@ -4,6 +4,7 @@
 use crate::chrome;
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
+use crate::play::{self, Play};
 use crate::settings::Settings;
 use crate::viewport::Viewport;
 use egui::{
@@ -34,6 +35,10 @@ pub enum Action {
     Undo,
     Redo,
     Open,
+    /// Run a copy of the scene as a game.
+    Play,
+    /// Stop the game.
+    Stop,
     Save,
     /// Save, asking where first when the scene has no file yet.
     SaveOrAsk,
@@ -45,6 +50,26 @@ pub enum Action {
     ShowDialog(Option<Dialog>),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
+}
+
+impl Action {
+    /// Whether the action changes the scene being edited.
+    fn edits(&self) -> bool {
+        matches!(
+            self,
+            Action::Select(_)
+                | Action::Deselect
+                | Action::MoveBy(_)
+                | Action::Add(_)
+                | Action::Delete
+                | Action::Duplicate
+                | Action::Undo
+                | Action::Redo
+                | Action::Rename(_)
+                | Action::SetProperty(..)
+                | Action::RemoveProperty(_)
+        )
+    }
 }
 
 /// A window the hamburger menu opens.
@@ -74,6 +99,10 @@ pub struct Studio {
     settings_path: Option<PathBuf>,
     launcher: Launcher,
     waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
+    /// The game running in the game view, if any.
+    pub(crate) play: Option<Play>,
+    /// Where the game view was last drawn, to tell whether the pointer is over it.
+    view_rect: Option<Rect>,
 }
 
 /// Height of the top bar.
@@ -115,6 +144,8 @@ impl Studio {
             settings_path: None,
             launcher: picker::system(),
             waiting: None,
+            play: None,
+            view_rect: None,
         })
     }
 
@@ -204,6 +235,7 @@ impl Studio {
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
         self.shortcuts(ctx, &mut actions);
+        self.run_play(ctx);
         self.top_bar(ui, &look, &mut actions);
         self.scene_panel(ui, &look, &mut actions);
         self.inspector_panel(ui, &look, &mut actions);
@@ -234,13 +266,39 @@ impl Studio {
             if i.consume_key(Modifiers::COMMAND, Key::O) {
                 actions.push(Action::Browse(Browse::Open));
             }
+            if i.consume_key(Modifiers::NONE, Key::F5) {
+                actions.push(if self.play.is_some() {
+                    Action::Stop
+                } else {
+                    Action::Play
+                });
+            }
         });
     }
 
     /// Does `action`; a failure becomes the status message.
     pub fn apply(&mut self, action: Action) {
+        if self.play.is_some() && action.edits() {
+            self.status = Some((tr("Stop the game to edit the scene"), true));
+            return;
+        }
         let selected = self.editor.selection();
         let result: Result<(), orbe_editor::EditError> = match action {
+            Action::Play => {
+                let play = Play::start(self.editor.tree());
+                self.status = play
+                    .physics_problems()
+                    .first()
+                    .map(|problem| (problem.clone(), true));
+                self.play = Some(play);
+                self.viewport.forget();
+                Ok(())
+            }
+            Action::Stop => {
+                self.play = None;
+                self.viewport.forget();
+                Ok(())
+            }
             Action::Select(h) => {
                 self.editor.select(Some(h));
                 Ok(())
@@ -274,6 +332,7 @@ impl Studio {
                 Ok(())
             }
             Action::Open => {
+                self.play = None;
                 let path = PathBuf::from(self.path_text.trim());
                 let r = self.editor.open(&path);
                 if r.is_ok() {
@@ -334,6 +393,50 @@ impl Studio {
         if let Err(e) = result {
             self.status = Some((e.to_string(), true));
         }
+    }
+
+    /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.
+    fn run_play(&mut self, ctx: &Context) {
+        let Some(game) = &mut self.play else { return };
+        let typing = ctx.egui_wants_keyboard_input();
+        let over = self
+            .view_rect
+            .zip(ctx.input(|i| i.pointer.latest_pos()))
+            .is_some_and(|(rect, pos)| rect.contains(pos));
+        let dt = ctx.input(|i| {
+            for event in &i.events {
+                match event {
+                    egui::Event::Key {
+                        key,
+                        pressed,
+                        repeat: false,
+                        ..
+                    } if !typing => game.handle(orbe_input::Event::Button {
+                        input: orbe_input::Input::Key(play::key_code(*key)),
+                        down: *pressed,
+                    }),
+                    egui::Event::PointerButton {
+                        button, pressed, ..
+                    } if over || !*pressed => game.handle(orbe_input::Event::Button {
+                        input: orbe_input::Input::MouseButton(match button {
+                            egui::PointerButton::Primary => 0,
+                            egui::PointerButton::Secondary => 1,
+                            egui::PointerButton::Middle => 2,
+                            egui::PointerButton::Extra1 => 3,
+                            egui::PointerButton::Extra2 => 4,
+                        }),
+                        down: *pressed,
+                    }),
+                    _ => {}
+                }
+            }
+            f64::from(i.stable_dt)
+        });
+        game.step(dt);
+        if let Some(news) = game.news() {
+            self.status = Some((news, true));
+        }
+        ctx.request_repaint();
     }
 
     /// Moves `node` by `delta` (world units): its position changes by that much as seen from its
@@ -443,6 +546,14 @@ impl Studio {
         }
         if cr::secondary_button(ui, look, &tr("Redo"), self.editor.can_redo()).clicked() {
             actions.push(Action::Redo);
+        }
+        ui.add_space(8.0);
+        if self.play.is_some() {
+            if cr::secondary_button(ui, look, &tr("Stop"), true).clicked() {
+                actions.push(Action::Stop);
+            }
+        } else if cr::primary_button(ui, look, &tr("Play"), true).clicked() {
+            actions.push(Action::Play);
         }
         if self.editor.is_modified() {
             ui.label(RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)));
@@ -602,7 +713,18 @@ impl Studio {
             .show(ui, |ui| {
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
-                    ui.label(RichText::new(tr("Game view")).strong());
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(tr("Game view")).strong());
+                        if let Some(play) = &self.play {
+                            ui.label(
+                                RichText::new(format!("{} · {:.1} s", tr("Playing"), play.time()))
+                                    .color(color(p.text_tertiary)),
+                            );
+                            if let Some(line) = play.log().last() {
+                                ui.label(RichText::new(line).color(color(p.text_secondary)));
+                            }
+                        }
+                    });
                     ui.add_space(6.0);
                     let size = ui.available_size();
                     let ppp = ui.ctx().pixels_per_point();
@@ -618,10 +740,17 @@ impl Studio {
                     };
                     // The renderer takes linear colours and encodes its picture for the screen.
                     let clear = Color::new(linear(c.r), linear(c.g), linear(c.b), 1.0);
-                    let revision = self.editor.revision();
+                    let playing = self.play.is_some();
+                    let revision = match &self.play {
+                        Some(play) => play.frames(),
+                        None => self.editor.revision(),
+                    };
                     let textures = Textures::new();
-                    let camera = orbe_render::scene_camera(self.editor.tree(), &textures);
-                    let tree = self.editor.tree();
+                    let tree = match &self.play {
+                        Some(play) => play.tree(),
+                        None => self.editor.tree(),
+                    };
+                    let camera = orbe_render::scene_camera(tree, &textures);
                     let ctx = ui.ctx().clone();
                     let Some(texture) = self.viewport.picture(&ctx, tree, revision, w, h, clear)
                     else {
@@ -632,6 +761,7 @@ impl Studio {
                             .fit_to_exact_size(size)
                             .sense(egui::Sense::click_and_drag()),
                     );
+                    self.view_rect = Some(response.rect);
                     // Pixels of the picture per point on screen.
                     let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
                     let to_world = |pos: egui::Pos2| {
@@ -643,6 +773,13 @@ impl Studio {
                             Vec2::new(rel.x * scale, rel.y * scale),
                         )
                     };
+                    if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
+                        let rel = pos - response.rect.min;
+                        play.mouse_at(Vec2::new(rel.x * scale, rel.y * scale));
+                    }
+                    if playing {
+                        return;
+                    }
                     let picks = response.clicked() || response.drag_started();
                     if let (true, Some(pos)) = (picks, response.interact_pointer_pos()) {
                         let hit = orbe_render::pick(self.editor.tree(), &textures, to_world(pos));

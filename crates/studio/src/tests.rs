@@ -267,3 +267,137 @@ fn a_dialog_that_never_answers_blocks_nothing_and_opens_only_once() {
     frame(&ctx, &mut s);
     assert_eq!(launched.load(Ordering::SeqCst), 1);
 }
+
+fn frame_with(ctx: &Context, studio: &mut Studio, events: Vec<egui::Event>) {
+    let mut output = ctx.run_ui(
+        RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(1280.0, 800.0),
+            )),
+            events,
+            ..RawInput::default()
+        },
+        |ui| studio.show(ui),
+    );
+    output.textures_delta.clear();
+}
+
+fn key(key: egui::Key, pressed: bool) -> egui::Event {
+    egui::Event::Key {
+        key,
+        physical_key: Some(key),
+        pressed,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }
+}
+
+/// A studio whose root runs a script that walks right while "ui_right" is held.
+fn walker() -> (Context, Studio) {
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    s.editor
+        .set_property(root, "position", Variant::Vec2(Vec2::ZERO))
+        .unwrap();
+    s.editor
+        .set_property(
+            root,
+            "script",
+            Variant::Str(
+                "fn _process(dt) {\n let p = get(\".\", \"position\")\n \
+                 set(\".\", \"position\", p + vec2(axis(\"ui_left\", \"ui_right\") * 100 * dt, 0))\n}"
+                    .into(),
+            ),
+        )
+        .unwrap();
+    (ctx, s)
+}
+
+fn root_x(tree: &orbe_scene::SceneTree) -> f32 {
+    match tree.property(tree.root(), "position") {
+        Some(orbe_core::Variant::Vec2(v)) => v.x,
+        _ => f32::NAN,
+    }
+}
+
+#[test]
+fn the_game_runs_on_a_copy_and_the_scene_stays_as_it_was() {
+    let (ctx, mut s) = walker();
+    let revision = s.editor.revision();
+    s.apply(Action::Play);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::ArrowRight, true)]);
+    for _ in 0..10 {
+        frame(&ctx, &mut s);
+    }
+    let played = s.play.as_ref().map(|p| root_x(p.tree()));
+    assert!(
+        played.is_some_and(|x| x > 1.0),
+        "the game walked: {played:?}"
+    );
+    assert_eq!(root_x(s.editor.tree()), 0.0);
+    assert_eq!(s.editor.revision(), revision);
+    s.apply(Action::Stop);
+    assert!(s.play.is_none());
+    frame(&ctx, &mut s);
+    assert_eq!(root_x(s.editor.tree()), 0.0);
+}
+
+#[test]
+fn releasing_the_key_stops_the_walk() {
+    let (ctx, mut s) = walker();
+    s.apply(Action::Play);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::ArrowRight, true)]);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::ArrowRight, false)]);
+    let before = s.play.as_ref().map(|p| root_x(p.tree()));
+    for _ in 0..5 {
+        frame(&ctx, &mut s);
+    }
+    assert_eq!(s.play.as_ref().map(|p| root_x(p.tree())), before);
+}
+
+#[test]
+fn the_scene_cannot_be_edited_while_it_plays() {
+    let (ctx, mut s) = walker();
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    s.apply(Action::Add("Sprite2D"));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    assert_eq!(s.editor.tree().len(), 1);
+    s.apply(Action::Stop);
+    s.apply(Action::Add("Sprite2D"));
+    assert_eq!(s.editor.tree().len(), 2);
+}
+
+#[test]
+fn f5_toggles_the_game_and_opening_a_scene_stops_it() {
+    let (ctx, mut s) = walker();
+    frame_with(&ctx, &mut s, vec![key(egui::Key::F5, true)]);
+    assert!(s.play.is_some());
+    frame_with(&ctx, &mut s, vec![key(egui::Key::F5, true)]);
+    assert!(s.play.is_none());
+    s.apply(Action::Play);
+    s.open_path("/definitely/not/here.orbe");
+    assert!(s.play.is_none());
+}
+
+#[test]
+fn a_failing_script_is_reported_and_the_game_keeps_running() {
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    s.editor
+        .set_property(
+            root,
+            "script",
+            Variant::Str("fn _process(dt) { nope() }".into()),
+        )
+        .unwrap();
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(s.status().is_some_and(|(_, error)| error));
+    frame(&ctx, &mut s);
+    assert!(s.play.is_some());
+}
