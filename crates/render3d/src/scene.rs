@@ -40,6 +40,28 @@ pub struct Object {
     pub world: Mat4,
     /// The surface.
     pub material: Material,
+    /// The scene node it was read from, when it came from one.
+    pub source: Option<Handle<Node>>,
+}
+
+impl Object {
+    /// The eight corners of the box around the mesh, in world space.
+    pub fn box_corners(&self) -> [Vec3; 8] {
+        let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
+        let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
+        for p in self.mesh.positions() {
+            low = Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z));
+            high = Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z));
+        }
+        let at = |i: usize| {
+            self.world.transform_point(Vec3::new(
+                if i & 1 == 0 { low.x } else { high.x },
+                if i & 2 == 0 { low.y } else { high.y },
+                if i & 4 == 0 { low.z } else { high.z },
+            ))
+        };
+        [at(0), at(1), at(2), at(3), at(4), at(5), at(6), at(7)]
+    }
 }
 
 /// A light as far away as the sun: it has a direction and no position.
@@ -199,6 +221,7 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
                                 .unwrap_or(d.roughness)
                                 .clamp(0.0, 1.0),
                         },
+                        source: Some(h),
                     });
                 }
             }
@@ -280,6 +303,11 @@ mod tests {
         );
         // Out-of-range material values are clamped.
         assert_eq!(o.material.metallic, 1.0);
+        // Each object remembers its node, and its box is the mesh's box in the world.
+        assert_eq!(o.source, Some(cube));
+        let corners = o.box_corners();
+        assert!(corners.contains(&Vec3::new(10.5, 1.5, 2.5)), "{corners:?}");
+        assert!(corners.contains(&Vec3::new(11.5, 2.5, 3.5)), "{corners:?}");
         assert!((s.camera.unwrap().fov_y - 90f32.to_radians()).abs() < 1e-6);
         assert_eq!(s.lights.len(), 1);
         assert_eq!(s.lights[0].direction, -Vec3::Z);
