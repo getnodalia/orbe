@@ -7,6 +7,7 @@ use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
 use crate::i18n::{tr, tr_with};
+use crate::inspector;
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
 use crate::settings::Settings;
@@ -16,7 +17,7 @@ use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
     TextureHandle, TextureOptions, Ui, UiBuilder,
 };
-use nodalia_theme::creator::{self as cr, Look};
+use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::{self, color, Appearance};
 use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::{Handle, Variant};
@@ -67,6 +68,8 @@ pub enum Action {
     Browse(Browse),
     Rename(String),
     SetProperty(String, String),
+    /// Set a property of the selected node to a value the inspector built.
+    SetValue(String, Variant),
     RemoveProperty(String),
     ShowDialog(Option<Dialog>),
     SetTheme(egui::ThemePreference),
@@ -93,6 +96,7 @@ impl Action {
                 | Action::Redo
                 | Action::Rename(_)
                 | Action::SetProperty(..)
+                | Action::SetValue(..)
                 | Action::RemoveProperty(_)
         )
     }
@@ -498,6 +502,10 @@ impl Studio {
                 Some(h) => self.editor.set_property_text(h, &key, &text),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
+            Action::SetValue(key, value) => match selected {
+                Some(h) => self.editor.set_property(h, &key, value),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
             Action::RemoveProperty(key) => match selected {
                 Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
                 None => Err(orbe_editor::EditError::NoSelection),
@@ -811,9 +819,12 @@ impl Studio {
             .show(ui, |ui| {
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
-                    ui.label(RichText::new(tr("Scene")).strong());
+                    ui.label(
+                        RichText::new(tr("Scene"))
+                            .font(egui::FontId::new(13.5, look.strong.clone())),
+                    );
                     ui.add_space(4.0);
-                    ui.horizontal_wrapped(|ui| {
+                    ui.horizontal(|ui| {
                         let add = glyph::button(ui, look, "plus", &tr("Add node"), "", true, false);
                         egui::Popup::menu(&add).show(|ui| {
                             for kind in NODE_KINDS {
@@ -828,12 +839,12 @@ impl Studio {
                                 }
                             }
                         });
-                        if glyph::button(ui, look, "copy", &tr("Duplicate"), "", true, false)
+                        if glyph::button(ui, look, "copy", "", &tr("Duplicate"), true, false)
                             .clicked()
                         {
                             actions.push(Action::Duplicate);
                         }
-                        if glyph::button(ui, look, "delete", &tr("Delete"), "", true, false)
+                        if glyph::button(ui, look, "delete", "", &tr("Delete"), true, false)
                             .clicked()
                         {
                             actions.push(Action::Delete);
@@ -865,12 +876,15 @@ impl Studio {
 
     fn inspector_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         egui::Panel::right("inspector")
-            .default_size(320.0)
+            .default_size(340.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
-                    ui.label(RichText::new(tr("Inspector")).strong());
+                    ui.label(
+                        RichText::new(tr("Inspector"))
+                            .font(egui::FontId::new(13.5, look.strong.clone())),
+                    );
                     ui.add_space(6.0);
                     self.inspector(ui, look, actions);
                 });
@@ -878,10 +892,18 @@ impl Studio {
     }
 
     fn inspector(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let p = &look.palette;
         let Some(h) = self.editor.selection() else {
-            ui.label(
-                RichText::new(tr("Nothing is selected")).color(color(look.palette.text_tertiary)),
-            );
+            ui.add_space(24.0);
+            ui.vertical_centered(|ui| {
+                ui.label(RichText::new(tr("Nothing is selected")).color(color(p.text_secondary)));
+                ui.add_space(2.0);
+                ui.label(
+                    RichText::new(tr("Pick a node in the scene or in the view"))
+                        .size(12.0)
+                        .color(color(p.text_tertiary)),
+                );
+            });
             return;
         };
         let tree = self.editor.tree();
@@ -891,65 +913,121 @@ impl Studio {
             self.name_buf = node.name().to_string();
             self.editing = None;
         }
-        ui.label(tr("Name"));
-        let name = ui.add(TextEdit::singleline(&mut self.name_buf).desired_width(f32::INFINITY));
-        if name.lost_focus() {
-            if self.name_buf != node.name() {
-                actions.push(Action::Rename(self.name_buf.clone()));
-            }
-            self.name_for = None;
-        }
-        ui.add_space(4.0);
         ui.horizontal(|ui| {
-            glyph::node(ui, node.kind(), color(look.palette.text_secondary));
-            ui.label(format!("{}: {}", tr("Kind"), node.kind()));
-        });
-        ui.add_space(8.0);
-        ui.label(RichText::new(tr("Properties")).strong());
-        let properties: Vec<(String, String)> = node
-            .properties()
-            .iter()
-            .map(|(k, v)| (k.clone(), v.to_text()))
-            .collect();
-        for (key, value) in properties {
-            ui.horizontal(|ui| {
-                ui.label(&key);
-                if ui.small_button("×").clicked() {
-                    actions.push(Action::RemoveProperty(key.clone()));
+            ui.spacing_mut().item_spacing.x = 10.0;
+            let (tile, _) = ui.allocate_exact_size(egui::vec2(40.0, 40.0), egui::Sense::hover());
+            ui.painter().rect_filled(
+                tile,
+                egui::CornerRadius::same(12),
+                color(p.control_bg_hover),
+            );
+            let (icon, category) = glyph::node_icon(node.kind());
+            glyph::paint(
+                ui,
+                Rect::from_center_size(tile.center(), egui::vec2(24.0, 24.0)),
+                icon,
+                category.ink().unwrap_or(color(p.text_secondary)),
+            );
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 2.0;
+                let name = ui.add(
+                    TextEdit::singleline(&mut self.name_buf)
+                        .font(egui::FontId::new(15.0, look.strong.clone()))
+                        .desired_width(f32::INFINITY),
+                );
+                if name.lost_focus() {
+                    if self.name_buf != node.name() {
+                        actions.push(Action::Rename(self.name_buf.clone()));
+                    }
+                    self.name_for = None;
                 }
+                ui.label(
+                    RichText::new(node.kind())
+                        .size(12.0)
+                        .color(color(p.text_tertiary)),
+                );
             });
-            let mut text = match &self.editing {
-                Some((k, t)) if *k == key => t.clone(),
-                _ => value.clone(),
-            };
-            let r = ui.add(TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
-            if r.has_focus() || r.changed() {
-                self.editing = Some((key.clone(), text.clone()));
-            }
-            if r.lost_focus() {
-                if text != value {
-                    actions.push(Action::SetProperty(key.clone(), text));
+        });
+        ui.add_space(10.0);
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                inspector::show(ui, look, tree, h, node.kind(), actions);
+                let known = inspector::known(node.kind(), h == tree.root());
+                let extras: Vec<(String, String)> = node
+                    .properties()
+                    .iter()
+                    .filter(|(k, _)| !known.contains(&k.as_str()))
+                    .map(|(k, v)| (k.clone(), v.to_text()))
+                    .collect();
+                if !extras.is_empty() {
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(tr("More properties"))
+                            .font(egui::FontId::new(13.0, look.strong.clone())),
+                    );
+                    ui.add_space(4.0);
                 }
-                self.editing = None;
-            }
-        }
-        ui.add_space(8.0);
-        ui.add(
-            TextEdit::singleline(&mut self.new_key)
-                .hint_text(tr("Name"))
-                .desired_width(f32::INFINITY),
-        );
-        ui.add(
-            TextEdit::singleline(&mut self.new_value)
-                .hint_text(tr("Value"))
-                .desired_width(f32::INFINITY),
-        );
-        if ui.button("+").clicked() && !self.new_key.is_empty() {
-            actions.push(Action::SetProperty(
-                std::mem::take(&mut self.new_key),
-                std::mem::take(&mut self.new_value),
-            ));
-        }
+                for (key, value) in extras {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&key).color(color(p.text_secondary)));
+                        if glyph::button(ui, look, "close", "", &tr("Remove"), true, false)
+                            .clicked()
+                        {
+                            actions.push(Action::RemoveProperty(key.clone()));
+                        }
+                    });
+                    let mut text = match &self.editing {
+                        Some((k, t)) if *k == key => t.clone(),
+                        _ => value.clone(),
+                    };
+                    let r = ui.add(TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
+                    if r.has_focus() || r.changed() {
+                        self.editing = Some((key.clone(), text.clone()));
+                    }
+                    if r.lost_focus() {
+                        if text != value {
+                            actions.push(Action::SetProperty(key.clone(), text));
+                        }
+                        self.editing = None;
+                    }
+                }
+                ui.add_space(12.0);
+                ui.label(
+                    RichText::new(tr("Add property"))
+                        .font(egui::FontId::new(13.0, look.strong.clone())),
+                );
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    let each =
+                        ((ui.available_width() - 28.0 - layout::BUTTON_HEIGHT) / 2.0).max(40.0);
+                    ui.add(
+                        TextEdit::singleline(&mut self.new_key)
+                            .hint_text(tr("Name"))
+                            .desired_width(each),
+                    );
+                    ui.add(
+                        TextEdit::singleline(&mut self.new_value)
+                            .hint_text(tr("Value"))
+                            .desired_width(each),
+                    );
+                    let add = glyph::button(
+                        ui,
+                        look,
+                        "plus",
+                        "",
+                        &tr("Add property"),
+                        !self.new_key.is_empty(),
+                        false,
+                    );
+                    if add.clicked() {
+                        actions.push(Action::SetProperty(
+                            std::mem::take(&mut self.new_key),
+                            std::mem::take(&mut self.new_value),
+                        ));
+                    }
+                });
+            });
     }
 
     fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
@@ -960,7 +1038,10 @@ impl Studio {
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(tr("Game view")).strong());
+                        ui.label(
+                            RichText::new(tr("Game view"))
+                                .font(egui::FontId::new(13.5, look.strong.clone())),
+                        );
                         if self.play.is_none() && view3d::is_space(self.editor.tree()) {
                             ui.label(
                                 RichText::new(tr(
@@ -1167,6 +1248,43 @@ impl Studio {
                     }
                     if response.drag_stopped() {
                         actions.push(Action::EndDrag);
+                    }
+                    // Bodies and cameras draw nothing, so a quiet guide shows where they are.
+                    let selected = selection;
+                    let guide_ink = color(p.text_secondary);
+                    let guide_line = egui::Stroke::new(1.0, guide_ink.gamma_multiply(0.7));
+                    let guide_fill = guide_ink.gamma_multiply(0.08);
+                    for (node, guide) in orbe_render::guides(self.editor.tree()) {
+                        if Some(node) == selected {
+                            continue;
+                        }
+                        match guide {
+                            orbe_render::Guide::Box(corners) => {
+                                let points: Vec<egui::Pos2> =
+                                    corners.iter().map(|c| to_screen(*c)).collect();
+                                ui.painter().add(egui::epaint::PathShape::convex_polygon(
+                                    points, guide_fill, guide_line,
+                                ));
+                            }
+                            orbe_render::Guide::Circle { center, radius } => {
+                                let edge = to_screen(Vec2::new(center.x + radius, center.y));
+                                let c = to_screen(center);
+                                ui.painter()
+                                    .circle(c, (edge - c).length(), guide_fill, guide_line);
+                            }
+                            orbe_render::Guide::Camera(at) => {
+                                let c = to_screen(at);
+                                let chip = Rect::from_center_size(c, egui::vec2(24.0, 24.0));
+                                ui.painter().rect(
+                                    chip,
+                                    egui::CornerRadius::same(8),
+                                    color(p.surface_window),
+                                    guide_line,
+                                    egui::StrokeKind::Inside,
+                                );
+                                glyph::paint(ui, chip.shrink(5.0), "camera", guide_ink);
+                            }
+                        }
                     }
                     if let Some((_, corners)) = &outline {
                         let points: Vec<egui::Pos2> =

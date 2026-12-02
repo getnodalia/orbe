@@ -20,6 +20,7 @@ mod gizmo;
 mod gizmo3d;
 mod glyph;
 mod i18n;
+mod inspector;
 #[cfg(target_os = "linux")]
 mod linux_menu;
 mod menu;
