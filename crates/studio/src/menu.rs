@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: MIT
+//! The editor's menus as data: what the desktop's global menu shows on Linux and what a choice in
+//! it does.
+
+use crate::app::{Action, Dialog};
+use crate::i18n::{tr, tr_with};
+use crate::picker::Browse;
+
+/// Something the menus can ask for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MenuCommand {
+    About,
+    Preferences,
+    Shortcuts,
+    Open,
+    Save,
+    SaveAs,
+    Undo,
+    Redo,
+    Duplicate,
+    Delete,
+    Play,
+    Stop,
+}
+
+impl MenuCommand {
+    /// What choosing the item does.
+    pub fn action(self) -> Action {
+        match self {
+            MenuCommand::About => Action::ShowDialog(Some(Dialog::About)),
+            MenuCommand::Preferences => Action::ShowDialog(Some(Dialog::Preferences)),
+            MenuCommand::Shortcuts => Action::ShowDialog(Some(Dialog::Shortcuts)),
+            MenuCommand::Open => Action::Browse(Browse::Open),
+            MenuCommand::Save => Action::SaveOrAsk,
+            MenuCommand::SaveAs => Action::Browse(Browse::Save),
+            MenuCommand::Undo => Action::Undo,
+            MenuCommand::Redo => Action::Redo,
+            MenuCommand::Duplicate => Action::Duplicate,
+            MenuCommand::Delete => Action::Delete,
+            MenuCommand::Play => Action::Play,
+            MenuCommand::Stop => Action::Stop,
+        }
+    }
+}
+
+/// One row of a menu.
+#[derive(Clone, Debug, PartialEq)]
+pub enum MenuEntry {
+    Separator,
+    Item(String, MenuCommand),
+}
+
+/// The menus, in the order the top bar shows them, each with its title.
+pub fn tree() -> Vec<(String, Vec<MenuEntry>)> {
+    let item = |label: String, command| MenuEntry::Item(label, command);
+    vec![
+        (
+            "Orbe".to_string(),
+            vec![
+                item(tr_with("About {}", "Orbe"), MenuCommand::About),
+                MenuEntry::Separator,
+                item(tr("Preferences"), MenuCommand::Preferences),
+                item(tr("Keyboard shortcuts"), MenuCommand::Shortcuts),
+            ],
+        ),
+        (
+            tr("File"),
+            vec![
+                item(tr("Open"), MenuCommand::Open),
+                item(tr("Save"), MenuCommand::Save),
+                item(tr("Save as"), MenuCommand::SaveAs),
+            ],
+        ),
+        (
+            tr("Edit"),
+            vec![
+                item(tr("Undo"), MenuCommand::Undo),
+                item(tr("Redo"), MenuCommand::Redo),
+                MenuEntry::Separator,
+                item(tr("Duplicate"), MenuCommand::Duplicate),
+                item(tr("Delete"), MenuCommand::Delete),
+            ],
+        ),
+        (
+            tr("Game"),
+            vec![
+                item(tr("Play"), MenuCommand::Play),
+                item(tr("Stop"), MenuCommand::Stop),
+            ],
+        ),
+    ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_command_is_in_the_menus_once_and_means_something() {
+        let commands: Vec<MenuCommand> = tree()
+            .into_iter()
+            .flat_map(|(_, entries)| entries)
+            .filter_map(|e| match e {
+                MenuEntry::Item(_, c) => Some(c),
+                MenuEntry::Separator => None,
+            })
+            .collect();
+        assert_eq!(commands.len(), 12);
+        for (i, c) in commands.iter().enumerate() {
+            assert!(!commands[i + 1..].contains(c), "{c:?} twice");
+        }
+        assert_eq!(MenuCommand::Play.action(), Action::Play);
+        assert_eq!(MenuCommand::SaveAs.action(), Action::Browse(Browse::Save));
+    }
+}
