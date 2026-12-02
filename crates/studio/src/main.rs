@@ -15,6 +15,7 @@
 mod app;
 mod chrome;
 mod dialogs;
+mod gizmo;
 mod i18n;
 mod picker;
 mod play;

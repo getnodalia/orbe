@@ -53,6 +53,11 @@ pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
         })
 }
 
+/// The transform from `node`'s own space to the world: its origin maps to where the node is.
+pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
+    parent_world(tree, node).then(local_transform(tree, node))
+}
+
 /// The corners of what `node` draws, in world coordinates, or `None` when it draws nothing.
 pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Option<Vec<Vec2>> {
     let (list, nodes) = build_with_nodes(tree, textures);
@@ -260,5 +265,18 @@ mod tests {
             image_to_world(Some(flat), 10, 10, Vec2::new(3.0, 3.0)),
             Vec2::new(3.0, 3.0)
         );
+    }
+
+    #[test]
+    fn the_world_transform_puts_the_origin_where_the_node_is() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        t.set_property(root, "position", Variant::Vec2(Vec2::new(10.0, 0.0)))
+            .unwrap();
+        t.set_property(root, "scale", Variant::Vec2(Vec2::new(2.0, 2.0)))
+            .unwrap();
+        let child = rect(&mut t, "Child", (5.0, 3.0), 10.0);
+        let at = world_transform(&t, child).apply(Vec2::ZERO);
+        assert_eq!(at, Vec2::new(20.0, 6.0));
     }
 }

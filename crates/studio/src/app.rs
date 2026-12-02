@@ -2,6 +2,7 @@
 //! The editor window: a top bar, the scene tree, the game view and the inspector.
 
 use crate::chrome;
+use crate::gizmo::{self, Drag, Kind};
 use crate::i18n::{tr, tr_with};
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
@@ -35,6 +36,12 @@ pub enum Action {
     Undo,
     Redo,
     Open,
+    /// Start dragging a rotate or scale handle with the pointer at this world point.
+    GizmoBegin(Kind, Vec2),
+    /// The pointer of a handle drag is now at this world point.
+    GizmoTo(Vec2),
+    /// A drag, of a handle or of the node itself, is over.
+    EndDrag,
     /// Run a copy of the scene as a game.
     Play,
     /// Stop the game.
@@ -60,6 +67,9 @@ impl Action {
             Action::Select(_)
                 | Action::Deselect
                 | Action::MoveBy(_)
+                | Action::GizmoBegin(..)
+                | Action::GizmoTo(_)
+                | Action::EndDrag
                 | Action::Add(_)
                 | Action::Delete
                 | Action::Duplicate
@@ -103,6 +113,8 @@ pub struct Studio {
     pub(crate) play: Option<Play>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     view_rect: Option<Rect>,
+    /// The rotate or scale handle being dragged.
+    gizmo: Option<Drag>,
 }
 
 /// Height of the top bar.
@@ -146,6 +158,7 @@ impl Studio {
             waiting: None,
             play: None,
             view_rect: None,
+            gizmo: None,
         })
     }
 
@@ -284,7 +297,25 @@ impl Studio {
         }
         let selected = self.editor.selection();
         let result: Result<(), orbe_editor::EditError> = match action {
+            Action::GizmoBegin(kind, pointer) => {
+                self.gizmo =
+                    selected.and_then(|h| Drag::begin(kind, self.editor.tree(), h, pointer));
+                Ok(())
+            }
+            Action::GizmoTo(pointer) => match (selected, self.gizmo.as_mut()) {
+                (Some(h), Some(drag)) => match drag.update(pointer) {
+                    Some((key, value)) => self.editor.set_property(h, key, value),
+                    None => Ok(()),
+                },
+                _ => Ok(()),
+            },
+            Action::EndDrag => {
+                self.gizmo = None;
+                self.editor.end_gesture();
+                Ok(())
+            }
             Action::Play => {
+                self.gizmo = None;
                 let play = Play::start(self.editor.tree());
                 self.status = play
                     .physics_problems()
@@ -780,8 +811,68 @@ impl Studio {
                     if playing {
                         return;
                     }
+                    let to_screen = |world: Vec2| {
+                        let img = orbe_render::world_to_image(camera, w, h, world);
+                        response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                    };
+                    let selection = self.editor.selection();
+                    let outline = selection.and_then(|sel| {
+                        orbe_render::outline(self.editor.tree(), &textures, sel)
+                            .map(|corners| (sel, corners))
+                    });
+                    // The origin, the scale handle and the rotate handle, in screen points.
+                    let marks = outline.as_ref().and_then(|(sel, corners)| {
+                        let world = orbe_render::world_transform(self.editor.tree(), *sel);
+                        let origin = world.apply(Vec2::ZERO);
+                        let up = world.apply_vector(Vec2::new(0.0, -1.0));
+                        let o = to_screen(origin);
+                        let u = to_screen(Vec2::new(origin.x + up.x, origin.y + up.y));
+                        let on_screen: Vec<Vec2> = corners
+                            .iter()
+                            .map(|c| {
+                                let s = to_screen(*c);
+                                Vec2::new(s.x, s.y)
+                            })
+                            .collect();
+                        gizmo::handles(
+                            Vec2::new(o.x, o.y),
+                            Vec2::new(u.x - o.x, u.y - o.y),
+                            &on_screen,
+                            26.0,
+                        )
+                        .map(|(far, turn)| (o, pos2(far.x, far.y), pos2(turn.x, turn.y)))
+                    });
+                    let grabbed = |pos: egui::Pos2| {
+                        marks.and_then(|(_, far, turn)| {
+                            if (pos - turn).length() <= 10.0 {
+                                Some(Kind::Rotate)
+                            } else if (pos - far).length() <= 10.0 {
+                                Some(Kind::Scale)
+                            } else {
+                                None
+                            }
+                        })
+                    };
+                    if response.hover_pos().and_then(grabbed).is_some() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
+                    }
+                    let mut on_handle = self.gizmo.is_some();
+                    if response.drag_started() {
+                        let press = ui.input(|i| i.pointer.press_origin());
+                        if let Some((kind, pos)) = press.and_then(|pos| Some((grabbed(pos)?, pos)))
+                        {
+                            actions.push(Action::GizmoBegin(kind, to_world(pos)));
+                            on_handle = true;
+                        }
+                    } else if response.clicked()
+                        && response.interact_pointer_pos().and_then(grabbed).is_some()
+                    {
+                        on_handle = true;
+                    }
                     let picks = response.clicked() || response.drag_started();
-                    if let (true, Some(pos)) = (picks, response.interact_pointer_pos()) {
+                    if let (true, false, Some(pos)) =
+                        (picks, on_handle, response.interact_pointer_pos())
+                    {
                         let hit = orbe_render::pick(self.editor.tree(), &textures, to_world(pos));
                         actions.push(match hit {
                             Some(node) => Action::Select(node),
@@ -789,27 +880,43 @@ impl Studio {
                         });
                     }
                     if response.dragged() {
-                        let d = response.drag_delta();
-                        let pixels = Vec2::new(d.x * scale, d.y * scale);
-                        actions.push(Action::MoveBy(orbe_render::image_delta_to_world(
-                            camera, pixels,
-                        )));
+                        match (&self.gizmo, response.interact_pointer_pos()) {
+                            (Some(_), Some(pos)) => actions.push(Action::GizmoTo(to_world(pos))),
+                            _ if on_handle => {}
+                            _ => {
+                                let d = response.drag_delta();
+                                let pixels = Vec2::new(d.x * scale, d.y * scale);
+                                actions.push(Action::MoveBy(orbe_render::image_delta_to_world(
+                                    camera, pixels,
+                                )));
+                            }
+                        }
                     }
-                    if let Some(sel) = self.editor.selection() {
-                        if let Some(corners) =
-                            orbe_render::outline(self.editor.tree(), &textures, sel)
-                        {
-                            let points: Vec<egui::Pos2> = corners
-                                .iter()
-                                .map(|c| {
-                                    let img = orbe_render::world_to_image(camera, w, h, *c);
-                                    response.rect.min + egui::vec2(img.x / scale, img.y / scale)
-                                })
-                                .collect();
-                            ui.painter().add(egui::epaint::PathShape::closed_line(
-                                points,
-                                egui::Stroke::new(2.0, color(p.accent_default)),
-                            ));
+                    if response.drag_stopped() {
+                        actions.push(Action::EndDrag);
+                    }
+                    if let Some((_, corners)) = &outline {
+                        let points: Vec<egui::Pos2> =
+                            corners.iter().map(|c| to_screen(*c)).collect();
+                        let accent = color(p.accent_default);
+                        let painter = ui.painter();
+                        painter.add(egui::epaint::PathShape::closed_line(
+                            points,
+                            egui::Stroke::new(2.0, accent),
+                        ));
+                        if let Some((origin, far, turn)) = marks {
+                            let edge = egui::Stroke::new(2.0, color(p.surface_window));
+                            painter.line_segment([origin, turn], egui::Stroke::new(1.5, accent));
+                            painter.circle(origin, 3.0, accent, edge);
+                            painter.circle(turn, 6.0, accent, edge);
+                            let square = Rect::from_center_size(far, egui::vec2(11.0, 11.0));
+                            painter.rect_filled(square, egui::CornerRadius::same(2), accent);
+                            painter.rect_stroke(
+                                square,
+                                egui::CornerRadius::same(2),
+                                edge,
+                                egui::StrokeKind::Inside,
+                            );
                         }
                     }
                 });

@@ -185,6 +185,12 @@ impl Editor {
         }
     }
 
+    /// Ends a gesture: the next edit starts a step of its own even if it sets the same property
+    /// of the same node as the last one (a drag that ended, then another).
+    pub fn end_gesture(&mut self) {
+        self.last = Last::Other;
+    }
+
     /// Steps back one edit. Returns whether anything changed.
     pub fn undo(&mut self) -> bool {
         let Some(previous) = self.undo.pop() else {
