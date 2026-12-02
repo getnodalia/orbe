@@ -27,5 +27,6 @@ pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use pick::{pick, Hit, Ray};
 pub use raster::render3d;
 pub use scene::{
-    build_scene3d, Camera3d, DirectionalLight, Material, Object, Scene3d, MAX_OBJECTS,
+    build_scene3d, parent_world, world_transform, Camera3d, DirectionalLight, Material, Object,
+    Scene3d, MAX_OBJECTS,
 };
