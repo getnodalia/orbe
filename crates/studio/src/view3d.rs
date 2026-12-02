@@ -51,6 +51,16 @@ fn turn(axis: Vec3, angle: f32) -> Mat4 {
 }
 
 impl Orbit {
+    /// The point the camera looks at.
+    pub fn target(&self) -> Vec3 {
+        self.target
+    }
+
+    /// How far the camera is from that point.
+    pub fn distance(&self) -> f32 {
+        self.distance
+    }
+
     /// A number that changes whenever the camera moves.
     pub fn stamp(&self) -> u64 {
         self.stamp
@@ -198,6 +208,124 @@ pub fn outline(
     edges
 }
 
+/// Which world axis a grid line lies along, when it is one of the two through the origin.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GridAxis {
+    /// The line `z = 0`: it runs along the X axis.
+    X,
+    /// The line `x = 0`: it runs along the Z axis.
+    Z,
+}
+
+/// One piece of the ground grid, as two `(u, v)` points of the picture.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GridLine {
+    /// Where the piece starts.
+    pub from: (f32, f32),
+    /// Where it ends.
+    pub to: (f32, f32),
+    /// The axis it belongs to, if any.
+    pub axis: Option<GridAxis>,
+    /// How strongly to draw it, from `0.0` at the edge of the grid to `1.0` in the middle.
+    pub strength: f32,
+}
+
+/// Lines on each side of the middle of the grid.
+const GRID_HALF: i32 = 10;
+/// Pieces each line is cut into, so that a line goes behind a mesh and comes out the other side.
+const GRID_PIECES: i32 = 24;
+/// With more objects than this the pieces are not tested against them, to keep turning smooth.
+const GRID_OCCLUSION_LIMIT: usize = 24;
+
+/// The size of one grid square for a camera `distance` from what it looks at: 1, 2 or 5 times a
+/// power of ten, the biggest that keeps the whole grid in front of the camera, so it keeps its look
+/// as the camera comes closer or goes away.
+pub fn grid_step(distance: f32) -> f32 {
+    if !distance.is_finite() || distance <= 0.0 {
+        return 1.0;
+    }
+    let target = distance * 0.7 / GRID_HALF as f32;
+    let base = 10f32.powf(target.log10().floor());
+    let times = if target >= 5.0 * base {
+        5.0
+    } else if target >= 2.0 * base {
+        2.0
+    } else {
+        1.0
+    };
+    (base * times).clamp(0.001, 100_000.0)
+}
+
+/// The floor of the scene: lines on `y = 0` around `centre`, cut where a mesh stands in front of
+/// them and faded toward the edge. Pieces behind the camera are left out.
+pub fn ground_grid(
+    scene: &Scene3d,
+    camera: &Camera3d,
+    aspect: f32,
+    centre: Vec3,
+    step: f32,
+) -> Vec<GridLine> {
+    let mut out = Vec::new();
+    if !(step.is_finite() && step > 0.0 && centre.is_finite()) {
+        return out;
+    }
+    let eye = camera.world.transform_point(Vec3::ZERO);
+    let test = scene.objects.len() <= GRID_OCCLUSION_LIMIT;
+    let (cx, cz) = ((centre.x / step).round(), (centre.z / step).round());
+    let reach = GRID_HALF as f32 * step;
+    let seen = |p: Vec3| -> bool {
+        if !test {
+            return true;
+        }
+        let Some((u, v)) = camera.project(p, aspect) else {
+            return false;
+        };
+        let Some(ray) = camera.ray(u, v, aspect) else {
+            return false;
+        };
+        let to = Vec3::new(p.x - eye.x, p.y - eye.y, p.z - eye.z);
+        let away = to.dot(to).sqrt();
+        pick(scene, &ray).is_none_or(|hit| hit.distance >= away * 0.995 - 1.0e-3)
+    };
+    for along_x in [true, false] {
+        for i in -GRID_HALF..=GRID_HALF {
+            let fixed = if along_x {
+                cz + i as f32
+            } else {
+                cx + i as f32
+            } * step;
+            let strength = 1.0 - (i.abs() as f32 / (GRID_HALF as f32 + 1.0));
+            let axis = (fixed == 0.0).then_some(if along_x { GridAxis::X } else { GridAxis::Z });
+            let start = (if along_x { cx } else { cz }) * step - reach;
+            let at = |t: f32| {
+                if along_x {
+                    Vec3::new(start + t, 0.0, fixed)
+                } else {
+                    Vec3::new(fixed, 0.0, start + t)
+                }
+            };
+            let piece = 2.0 * reach / GRID_PIECES as f32;
+            for k in 0..GRID_PIECES {
+                let (a, b) = (at(k as f32 * piece), at((k + 1) as f32 * piece));
+                let mid = Vec3::new((a.x + b.x) / 2.0, 0.0, (a.z + b.z) / 2.0);
+                if let (Some(from), Some(to)) =
+                    (camera.project(a, aspect), camera.project(b, aspect))
+                {
+                    if seen(mid) {
+                        out.push(GridLine {
+                            from,
+                            to,
+                            axis,
+                            strength,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -302,5 +430,50 @@ mod tests {
         }
         assert_eq!(node_at(&scene, &camera, 0.99, 0.01, 1.5), None);
         assert!(outline(&scene, &camera, root, 1.5).is_empty());
+    }
+
+    #[test]
+    fn the_ground_grid_has_two_axes_fades_and_goes_behind_meshes() {
+        let t = cube_scene();
+        let scene = build_scene3d(&t);
+        let mut orbit = Orbit::default();
+        orbit.frame(&scene);
+        let camera = orbit.camera();
+        let step = grid_step(8.0);
+        assert_eq!(step, 0.5);
+        let lines = ground_grid(&scene, &camera, 1.5, Vec3::ZERO, step);
+        assert!(lines.iter().any(|l| l.axis == Some(GridAxis::X)));
+        assert!(lines.iter().any(|l| l.axis == Some(GridAxis::Z)));
+        assert!(lines.iter().all(|l| l.strength > 0.0 && l.strength <= 1.0));
+        // With a mesh standing on the floor in front of the camera, some pieces are hidden.
+        let bare = SceneTree::new("World", "Node3D").unwrap();
+        let empty = ground_grid(&build_scene3d(&bare), &camera, 1.5, Vec3::ZERO, step);
+        let mut blocked = SceneTree::new("World", "Node3D").unwrap();
+        let root = blocked.root();
+        let m = blocked.add_child(root, "Box", "MeshInstance3D").unwrap();
+        blocked
+            .set_property(m, "mesh", Variant::from("cube"))
+            .unwrap();
+        let hidden = ground_grid(&build_scene3d(&blocked), &camera, 1.5, Vec3::ZERO, step);
+        assert!(
+            hidden.len() < empty.len(),
+            "{} {}",
+            hidden.len(),
+            empty.len()
+        );
+    }
+
+    #[test]
+    fn the_grid_step_is_one_two_or_five_times_a_power_of_ten_and_hostile_numbers_give_no_grid() {
+        assert_eq!(grid_step(16.0), 1.0);
+        assert_eq!(grid_step(30.0), 2.0);
+        assert_eq!(grid_step(80.0), 5.0);
+        assert_eq!(grid_step(f32::NAN), 1.0);
+        assert_eq!(grid_step(-3.0), 1.0);
+        let scene = build_scene3d(&SceneTree::new("World", "Node3D").unwrap());
+        let camera = Orbit::default().camera();
+        assert!(ground_grid(&scene, &camera, 1.5, Vec3::new(f32::NAN, 0.0, 0.0), 1.0).is_empty());
+        assert!(ground_grid(&scene, &camera, 1.5, Vec3::ZERO, f32::INFINITY).is_empty());
+        assert!(ground_grid(&scene, &camera, 1.5, Vec3::ZERO, 0.0).is_empty());
     }
 }

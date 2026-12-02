@@ -140,6 +140,20 @@ impl Studio {
             });
         }
         let painter = ui.painter();
+        let step = view3d::grid_step(self.orbit.distance());
+        let ground = view3d::ground_grid(objects, &camera, aspect, self.orbit.target(), step);
+        let tints = [p.status_danger_fg, p.status_info_fg];
+        for line in ground {
+            let (base, weight) = match line.axis {
+                Some(view3d::GridAxis::X) => (color(tints[0]), 0.55),
+                Some(view3d::GridAxis::Z) => (color(tints[1]), 0.55),
+                None => (color(p.text_tertiary), 0.30),
+            };
+            painter.line_segment(
+                [to_screen(line.from), to_screen(line.to)],
+                egui::Stroke::new(1.0, base.gamma_multiply(weight * line.strength)),
+            );
+        }
         if let Some(sel) = self.editor.selection() {
             let stroke = egui::Stroke::new(2.0, color(p.accent_default));
             for [a, b] in view3d::outline(objects, &camera, sel, aspect) {
