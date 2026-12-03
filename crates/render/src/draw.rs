@@ -253,7 +253,29 @@ pub(crate) fn build_with_nodes(
                         };
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        if size.is_finite() && size > 0.0 {
+                        let font = match tree.property(f.node, "font") {
+                            Some(Variant::Str(path)) => Some(path.as_str()),
+                            _ => None,
+                        };
+                        let real = font
+                            .filter(|_| size.is_finite() && size > 0.0)
+                            .and_then(|path| textures.text_texture(path, text, size));
+                        if let Some(texture) = real {
+                            list.items.push(DrawItem {
+                                world,
+                                z,
+                                shape: Shape::Sprite {
+                                    size: Vec2::new(
+                                        texture.width() as f32,
+                                        texture.height() as f32,
+                                    ),
+                                    texture,
+                                    filter: Filter::Linear,
+                                },
+                                color: multiply(c, modulate),
+                            });
+                            nodes.push(f.node);
+                        } else if size.is_finite() && size > 0.0 {
                             let px = size.min(10_000.0) / 8.0;
                             for (x, y, n) in crate::text::runs(text) {
                                 list.items.push(DrawItem {
@@ -569,6 +591,47 @@ mod tests {
         t.set_property(l, "font_size", Variant::Float(f64::NAN))
             .unwrap();
         assert!(!build_draw_list(&t).items.is_empty());
+    }
+
+    #[test]
+    fn a_font_that_is_not_loaded_leaves_the_pixel_font() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Label").unwrap();
+        t.set_property(l, "text", Variant::Str("T".into())).unwrap();
+        t.set_property(l, "font", Variant::Str("res://missing.ttf".into()))
+            .unwrap();
+        let items = build_draw_list(&t).items;
+        assert!(!items.is_empty());
+        assert!(items.iter().all(|i| matches!(i.shape, Shape::Rect(_))));
+    }
+
+    /// With `ORBE_TEST_FONT` set to a font file, a label with that font is one smooth sprite.
+    #[test]
+    fn a_loaded_font_draws_the_label_as_one_sprite() {
+        let Ok(path) = std::env::var("ORBE_TEST_FONT") else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(path) else {
+            return;
+        };
+        let Ok(font) = crate::Font::from_bytes(bytes) else {
+            return;
+        };
+        let mut textures = Textures::new();
+        textures.insert_font("res://f.ttf", font);
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Label").unwrap();
+        t.set_property(l, "text", Variant::Str("Hola".into()))
+            .unwrap();
+        t.set_property(l, "font", Variant::Str("res://f.ttf".into()))
+            .unwrap();
+        t.set_property(l, "font_size", Variant::Float(32.0))
+            .unwrap();
+        let items = build_draw_list_with(&t, &textures).items;
+        assert_eq!(items.len(), 1);
+        assert!(matches!(items[0].shape, Shape::Sprite { .. }));
     }
 
     #[test]

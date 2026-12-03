@@ -4,7 +4,7 @@
 use egui::Context;
 use orbe_core::Variant;
 use orbe_core::{ResPath, Scheme};
-use orbe_render::{Texture, Textures};
+use orbe_render::{Font, Texture, Textures};
 use orbe_scene::SceneTree;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -19,12 +19,19 @@ struct Job {
     epoch: u64,
     key: String,
     file: PathBuf,
+    font: bool,
+}
+
+/// A file that was read and decoded.
+enum Loaded {
+    Image(Texture),
+    Font(Font),
 }
 
 struct Done {
     epoch: u64,
     key: String,
-    result: Result<Texture, String>,
+    result: Result<Loaded, String>,
 }
 
 /// The textures of the open scene.
@@ -102,13 +109,37 @@ pub fn locate_as(
     Ok(file)
 }
 
-fn load(file: &Path) -> Result<Texture, String> {
+fn load(file: &Path, font: bool) -> Result<Loaded, String> {
     let len = std::fs::metadata(file).map_err(|e| e.to_string())?.len();
     if len > MAX_FILE_BYTES {
         return Err("the file is too large".into());
     }
     let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
-    Texture::from_png(&bytes).map_err(|e| e.to_string())
+    if font {
+        Font::from_bytes(bytes)
+            .map(Loaded::Font)
+            .map_err(|e| e.to_string())
+    } else {
+        Texture::from_png(&bytes)
+            .map(Loaded::Image)
+            .map_err(|e| e.to_string())
+    }
+}
+
+/// The file a `font` value names: a `.ttf` or `.otf` inside the project.
+fn locate_font(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
+    let extension = if value.to_ascii_lowercase().ends_with(".otf") {
+        "otf"
+    } else {
+        "ttf"
+    };
+    locate_as(
+        root,
+        scene_folder,
+        value,
+        extension,
+        "TrueType and OpenType fonts",
+    )
 }
 
 impl Assets {
@@ -123,7 +154,7 @@ impl Assets {
             .name("orbe-assets".into())
             .spawn(move || {
                 while let Ok(job) = job_rx.recv() {
-                    let result = load(&job.file);
+                    let result = load(&job.file, job.font);
                     let sent = done_tx.send(Done {
                         epoch: job.epoch,
                         key: job.key,
@@ -210,8 +241,13 @@ impl Assets {
             }
             self.pending = self.pending.saturating_sub(1);
             match done.result {
-                Ok(texture) => {
+                Ok(Loaded::Image(texture)) => {
                     if self.textures.insert(&done.key, texture) {
+                        self.generation += 1;
+                    }
+                }
+                Ok(Loaded::Font(font)) => {
+                    if self.textures.insert_font(&done.key, font) {
                         self.generation += 1;
                     }
                 }
@@ -222,43 +258,57 @@ impl Assets {
             return problems;
         }
         self.scanned = Some(stamp);
-        let wanted: BTreeSet<&str> = tree
-            .subtree(tree.root())
-            .into_iter()
-            .filter_map(|h| match tree.property(h, "texture") {
-                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
-                _ => None,
-            })
-            .collect();
-        for value in wanted {
-            if self.seen.contains(value) {
+        let mut wanted: BTreeSet<(&str, bool)> = BTreeSet::new();
+        for h in tree.subtree(tree.root()) {
+            for (key, font) in [("texture", false), ("font", true)] {
+                if let Some(Variant::Str(s)) = tree.property(h, key) {
+                    if !s.is_empty() {
+                        wanted.insert((s.as_str(), font));
+                    }
+                }
+            }
+        }
+        for (value, font) in wanted {
+            // A font and an image never share an entry, whatever their paths.
+            let seen_key = if font {
+                format!("font:{value}")
+            } else {
+                value.to_string()
+            };
+            if self.seen.contains(&seen_key) {
                 continue;
             }
             if self.seen.len() >= MAX_IMAGES {
                 problems.push("the scene names too many images".into());
                 break;
             }
-            self.seen.insert(value.to_string());
+            self.seen.insert(seen_key.clone());
             let (Some(root), Some(folder)) = (self.root.clone(), self.folder.clone()) else {
                 if !self.told_unsaved {
                     self.told_unsaved = true;
                     problems.push("save the scene to load its images".into());
                 }
                 // Asked again once the scene has a file.
-                self.seen.remove(value);
+                self.seen.remove(&seen_key);
                 continue;
             };
-            match locate(&root, &folder, value) {
+            let located = if font {
+                locate_font(&root, &folder, value)
+            } else {
+                locate(&root, &folder, value)
+            };
+            match located {
                 Ok(file) => {
                     self.pending += 1;
                     let job = Job {
                         epoch: self.epoch,
                         key: value.to_string(),
                         file,
+                        font,
                     };
                     if self.jobs.send(job).is_err() {
                         self.pending -= 1;
-                        problems.push(format!("{value}: the image loader stopped"));
+                        problems.push(format!("{value}: the file loader stopped"));
                     }
                 }
                 Err(e) => problems.push(format!("{value}: {e}")),

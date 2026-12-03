@@ -15,11 +15,12 @@
 //!
 //! Scene properties read: `position`, `rotation` (radians), `scale`, `z_index` (relative to the
 //! parent), `visible` and `modulate` on every node (they inherit down the tree); `size` and
-//! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `width`, `closed` and `color` on `Line2D`; `text`, `font_size` (the height of eight font pixels, default 16) and `color` on `Label`, drawn with a built-in pixel font; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
+//! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `width`, `closed` and `color` on `Line2D`; `text`, `font_size` (the height of eight font pixels, default 16) and `color` on `Label`, drawn with the font named by `font` (a path in the [`Textures`] store) at `font_size` pixels per em, smoothed, or with a built-in pixel font when there is none; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
 //! `centered`, `texture_filter` (`"nearest"` or `"linear"`) and `color` on `Sprite2D`; `position`
 //! and `zoom` on `Camera2D`. The CPU rasteriser draws sprites; the GPU backend does not yet.
 
 mod draw;
+mod font;
 mod mesh;
 mod pick;
 mod raster;
@@ -29,6 +30,7 @@ mod texture;
 pub use draw::{
     build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, MAX_POLYGON_POINTS,
 };
+pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };
@@ -38,4 +40,4 @@ pub use pick::{
 };
 pub use raster::{check_size, render, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
 pub use text::{measure as measure_text, MAX_LABEL_CHARS};
-pub use texture::{Filter, Texture, Textures, MAX_TEXTURES};
+pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES};

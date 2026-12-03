@@ -2017,6 +2017,7 @@ dependencies = [
  "orbe-image",
  "orbe-math",
  "orbe-scene",
+ "skrifa",
 ]
 
 [[package]]
