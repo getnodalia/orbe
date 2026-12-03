@@ -1332,17 +1332,27 @@ impl Studio {
                             Vec2::new(rel.x * scale, rel.y * scale),
                         )
                     };
+                    let live_guides = if playing {
+                        orbe_render::guides(tree)
+                    } else {
+                        Vec::new()
+                    };
                     if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
                         let rel = pos - response.rect.min;
                         play.mouse_at(Vec2::new(rel.x * scale, rel.y * scale));
-                    }
-                    if playing {
-                        return;
                     }
                     let to_screen = |world: Vec2| {
                         let img = orbe_render::world_to_image(camera, w, h, world);
                         response.rect.min + egui::vec2(img.x / scale, img.y / scale)
                     };
+                    if playing {
+                        // A body draws nothing of its own, so the running game would show an
+                        // empty view for a scene made of bodies: their guides follow them.
+                        for (_, guide) in &live_guides {
+                            paint_guide(ui, look, guide, &to_screen, false);
+                        }
+                        return;
+                    }
                     let selection = self.editor.selection();
                     let outline = selection.and_then(|sel| {
                         orbe_render::outline(self.editor.tree(), textures, sel)
@@ -1424,40 +1434,9 @@ impl Studio {
                         actions.push(Action::EndDrag);
                     }
                     // Bodies and cameras draw nothing, so a quiet guide shows where they are.
-                    let selected = selection;
-                    let guide_ink = color(p.text_secondary);
-                    let guide_line = egui::Stroke::new(1.0, guide_ink.gamma_multiply(0.7));
-                    let guide_fill = guide_ink.gamma_multiply(0.08);
                     for (node, guide) in orbe_render::guides(self.editor.tree()) {
-                        if Some(node) == selected {
-                            continue;
-                        }
-                        match guide {
-                            orbe_render::Guide::Box(corners) => {
-                                let points: Vec<egui::Pos2> =
-                                    corners.iter().map(|c| to_screen(*c)).collect();
-                                ui.painter().add(egui::epaint::PathShape::convex_polygon(
-                                    points, guide_fill, guide_line,
-                                ));
-                            }
-                            orbe_render::Guide::Circle { center, radius } => {
-                                let edge = to_screen(Vec2::new(center.x + radius, center.y));
-                                let c = to_screen(center);
-                                ui.painter()
-                                    .circle(c, (edge - c).length(), guide_fill, guide_line);
-                            }
-                            orbe_render::Guide::Camera(at) => {
-                                let c = to_screen(at);
-                                let chip = Rect::from_center_size(c, egui::vec2(24.0, 24.0));
-                                ui.painter().rect(
-                                    chip,
-                                    egui::CornerRadius::same(8),
-                                    color(p.surface_window),
-                                    guide_line,
-                                    egui::StrokeKind::Inside,
-                                );
-                                glyph::paint(ui, chip.shrink(5.0), "camera", guide_ink);
-                            }
+                        if Some(node) != selection {
+                            paint_guide(ui, look, &guide, &to_screen, true);
                         }
                     }
                     if let Some((_, corners)) = &outline {
@@ -1486,6 +1465,44 @@ impl Studio {
                     }
                 });
             });
+    }
+}
+
+/// Paints one guide quietly: a body's shape, or (with `cameras`) a camera's chip.
+fn paint_guide(
+    ui: &Ui,
+    look: &Look,
+    guide: &orbe_render::Guide,
+    to_screen: &dyn Fn(Vec2) -> egui::Pos2,
+    cameras: bool,
+) {
+    let p = &look.palette;
+    let ink = color(p.text_secondary);
+    let line = egui::Stroke::new(1.0, ink.gamma_multiply(0.7));
+    let fill = ink.gamma_multiply(0.08);
+    match guide {
+        orbe_render::Guide::Box(corners) => {
+            let points: Vec<egui::Pos2> = corners.iter().map(|c| to_screen(*c)).collect();
+            ui.painter()
+                .add(egui::epaint::PathShape::convex_polygon(points, fill, line));
+        }
+        orbe_render::Guide::Circle { center, radius } => {
+            let edge = to_screen(Vec2::new(center.x + radius, center.y));
+            let c = to_screen(*center);
+            ui.painter().circle(c, (edge - c).length(), fill, line);
+        }
+        orbe_render::Guide::Camera(at) if cameras => {
+            let chip = Rect::from_center_size(to_screen(*at), egui::vec2(24.0, 24.0));
+            ui.painter().rect(
+                chip,
+                egui::CornerRadius::same(8),
+                color(p.surface_window),
+                line,
+                egui::StrokeKind::Inside,
+            );
+            glyph::paint(ui, chip.shrink(5.0), "camera", ink);
+        }
+        orbe_render::Guide::Camera(_) => {}
     }
 }
 
