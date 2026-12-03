@@ -24,8 +24,9 @@ orbe-player --export my-game/ out/my-game # a single runnable file for this plat
 
 ## What is not there yet
 
-- Sound: the player takes the sounds a game asks for but does not play them (the editor plays
-  them through a system player on Linux only).
+- Sound outside Linux: the player plays the game's WAV sounds from its pack through `orbe-speaker`,
+  which has an output on Linux only (it pipes the mix to `paplay` or `aplay`); on macOS and Windows
+  the game runs silent.
 - Other platforms: `--export` copies the player it runs as, so it exports for the platform you are
   on. Exporting for another one needs that platform's player build; the release workflows will ship
   them (`Target` in `orbe-export` names the three).

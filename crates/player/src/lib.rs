@@ -30,6 +30,10 @@ pub struct Content {
     pub textures: Textures,
     /// How many images were loaded.
     pub images: usize,
+    /// The game's files, for what a script or a sound asks for while it runs.
+    pack: Pack,
+    /// The folders the first scene sits in, where a plain path starts.
+    folder: Vec<String>,
     /// What could not be loaded, as `what: why`; the game still runs without it.
     pub problems: Vec<String>,
 }
@@ -102,8 +106,20 @@ impl Content {
             tree,
             textures,
             images,
+            pack: pack.clone(),
+            folder,
             problems,
         })
+    }
+
+    /// The WAV file a sound's `stream` value names: its name in the game and its bytes.
+    pub fn sound(&self, stream: &str) -> Result<(String, &[u8]), String> {
+        let key = key_for(&self.folder, stream).ok_or("the path must be inside the game")?;
+        if !key.to_ascii_lowercase().ends_with(".wav") {
+            return Err("only WAV sounds are played".into());
+        }
+        let bytes = self.pack.get(&key).ok_or("the sound is not in the game")?;
+        Ok((format!("res://{key}"), bytes))
     }
 }
 
@@ -211,6 +227,26 @@ mod tests {
         assert!(refused(&p).contains("a.orbe"));
         p.insert("a.orbe", vec![0xFF, 0xFE]).unwrap();
         assert!(!refused(&p).is_empty());
+    }
+
+    #[test]
+    fn a_sound_is_found_like_an_image_and_only_wav_is_played() {
+        let mut pack = game(&scene_with(&[]));
+        pack.insert("levels/hit.wav", vec![1, 2, 3]).unwrap();
+        pack.insert("music.ogg", vec![1]).unwrap();
+        let c = Content::from_pack(&pack).unwrap();
+        assert_eq!(
+            c.sound("hit.wav").unwrap(),
+            ("res://levels/hit.wav".to_string(), &[1u8, 2, 3][..])
+        );
+        assert_eq!(
+            c.sound("res://levels/hit.wav").unwrap().0,
+            "res://levels/hit.wav"
+        );
+        assert!(c.sound("music.ogg").is_err());
+        assert!(c.sound("missing.wav").is_err());
+        assert!(c.sound("../../x.wav").is_err());
+        assert!(c.sound("user://x.wav").is_err());
     }
 
     #[test]

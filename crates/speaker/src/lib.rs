@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: MIT
-//! Sound while a game plays in the editor.
+//! Sound while a game plays, in the editor or in an exported game.
 //!
 //! A [`Speaker`] owns a thread that reads and decodes the WAV files a game asks for, mixes them
 //! with `orbe-audio` and writes the result as raw 32-bit float stereo to the standard input of a
 //! small system player (`paplay`, which PipeWire's pulse layer also provides, or `aplay`). The
-//! editor never waits for the disk, the decoder or the sound card, and a pipe that blocks only
-//! blocks that thread. Only Linux has an output so far; elsewhere [`Speaker::open`] says so.
+//! game never waits for the disk, the decoder or the sound card, and a pipe that blocks only
+//! blocks that thread. A sound is a file on disk or bytes the caller already holds (an exported
+//! game keeps its sounds in its pack). Only Linux has an output so far; elsewhere
+//! [`Speaker::open`] says so.
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
 
 use orbe_audio::{Mixer, Sound};
 use std::collections::HashMap;
@@ -24,9 +34,28 @@ const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 /// Most different sounds kept decoded.
 const MAX_CACHED: usize = 64;
 
+/// Where a sound's WAV data comes from.
+#[derive(Clone, Debug)]
+enum Source {
+    /// A file, read when the sound is first needed.
+    File(PathBuf),
+    /// Bytes the caller holds, known by `name`.
+    Bytes(String, Arc<[u8]>),
+}
+
+impl Source {
+    /// What identifies the sound in the cache and in problems.
+    fn name(&self) -> String {
+        match self {
+            Source::File(path) => path.display().to_string(),
+            Source::Bytes(name, _) => name.clone(),
+        }
+    }
+}
+
 enum Command {
     Play {
-        file: PathBuf,
+        source: Source,
         volume: f32,
         looping: bool,
     },
@@ -38,13 +67,23 @@ pub struct Speaker {
     problems: Receiver<String>,
 }
 
-fn load(file: &PathBuf) -> Result<Sound, String> {
-    let len = std::fs::metadata(file).map_err(|e| e.to_string())?.len();
-    if len > MAX_FILE_BYTES {
-        return Err("the file is too large".into());
+fn load(source: &Source) -> Result<Sound, String> {
+    match source {
+        Source::File(file) => {
+            let len = std::fs::metadata(file).map_err(|e| e.to_string())?.len();
+            if len > MAX_FILE_BYTES {
+                return Err("the file is too large".into());
+            }
+            let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
+            Sound::from_wav(&bytes).map_err(|e| e.to_string())
+        }
+        Source::Bytes(_, bytes) => {
+            if bytes.len() as u64 > MAX_FILE_BYTES {
+                return Err("the file is too large".into());
+            }
+            Sound::from_wav(bytes).map_err(|e| e.to_string())
+        }
     }
-    let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
-    Sound::from_wav(&bytes).map_err(|e| e.to_string())
 }
 
 /// The programs that can play raw float stereo from their standard input, with their arguments.
@@ -76,27 +115,28 @@ fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) 
     let Some(mut mixer) = Mixer::new(RATE) else {
         return;
     };
-    let mut cache: HashMap<PathBuf, Arc<Sound>> = HashMap::new();
+    let mut cache: HashMap<String, Arc<Sound>> = HashMap::new();
     let mut block = vec![0.0f32; BLOCK * 2];
     let mut bytes = Vec::with_capacity(block.len() * 4);
     let mut play = |mixer: &mut Mixer, command: Command| {
         let Command::Play {
-            file,
+            source,
             volume,
             looping,
         } = command;
-        let sound = match cache.get(&file) {
+        let name = source.name();
+        let sound = match cache.get(&name) {
             Some(sound) => Arc::clone(sound),
-            None => match load(&file) {
+            None => match load(&source) {
                 Ok(sound) => {
                     let sound = Arc::new(sound);
                     if cache.len() < MAX_CACHED {
-                        cache.insert(file.clone(), Arc::clone(&sound));
+                        cache.insert(name, Arc::clone(&sound));
                     }
                     sound
                 }
                 Err(e) => {
-                    let _ = problems.send(format!("{}: {e}", file.display()));
+                    let _ = problems.send(format!("{name}: {e}"));
                     return;
                 }
             },
@@ -167,9 +207,18 @@ impl Speaker {
     /// Asks for the WAV file `file` to be played; whether it could be read is reported later by
     /// [`Speaker::problem`].
     pub fn play(&self, file: PathBuf, volume: f32, looping: bool) -> bool {
+        self.send(Source::File(file), volume, looping)
+    }
+
+    /// Asks for the WAV data `bytes`, known as `name` in the cache and in problems, to be played.
+    pub fn play_bytes(&self, name: &str, bytes: Arc<[u8]>, volume: f32, looping: bool) -> bool {
+        self.send(Source::Bytes(name.to_string(), bytes), volume, looping)
+    }
+
+    fn send(&self, source: Source, volume: f32, looping: bool) -> bool {
         self.commands
             .send(Command::Play {
-                file,
+                source,
                 volume,
                 looping,
             })
@@ -213,7 +262,7 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("orbe-studio-sound-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("orbe-speaker-sound-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir.join(name)
     }
@@ -249,6 +298,30 @@ mod tests {
             .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs())
             .fold(0.0f32, f32::max);
         assert!(peak > 0.1 && peak <= 1.0, "{peak}");
+    }
+
+    #[test]
+    fn sound_held_in_memory_is_played_and_bad_data_is_reported_by_name() {
+        let out = temp("bytes.raw");
+        let _ = std::fs::remove_file(&out);
+        let speaker = Speaker::through("sh", &["-c", &format!("cat > '{}'", out.display())])
+            .expect("sh starts");
+        let good: Arc<[u8]> = wav(4800).into();
+        assert!(speaker.play_bytes("res://tone.wav", good, 1.0, false));
+        assert!(speaker.play_bytes("res://bad.wav", Arc::from(&b"not a wav"[..]), 1.0, false));
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut problem = None;
+        while problem.is_none() && Instant::now() < deadline {
+            problem = speaker.problem();
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(problem
+            .expect("bad data is reported")
+            .starts_with("res://bad.wav"));
+        while std::fs::metadata(&out).map(|m| m.len()).unwrap_or(0) < (BLOCK * 8) as u64 {
+            assert!(Instant::now() < deadline, "the player got no audio");
+            std::thread::sleep(Duration::from_millis(20));
+        }
     }
 
     #[test]

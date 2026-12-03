@@ -1999,6 +1999,7 @@ dependencies = [
  "orbe-render3d",
  "orbe-runtime",
  "orbe-scene",
+ "orbe-speaker",
 ]
 
 [[package]]
@@ -2059,6 +2060,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-speaker"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-audio",
+]
+
+[[package]]
 name = "orbe-studio"
 version = "0.4.0-dev"
 dependencies = [
@@ -2077,6 +2085,7 @@ dependencies = [
  "orbe-render3d",
  "orbe-runtime",
  "orbe-scene",
+ "orbe-speaker",
  "rfd",
  "serde",
  "zbus",
