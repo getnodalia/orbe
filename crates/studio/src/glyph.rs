@@ -89,14 +89,6 @@ pub fn paint(ui: &Ui, rect: Rect, name: &str, ink: Color32) {
     }
 }
 
-/// A node kind's icon in its family's colour (or `plain` for the plain family), `SIZE` wide.
-pub fn node(ui: &mut Ui, kind: &str, plain: Color32) -> Response {
-    let (name, category) = node_icon(kind);
-    let (rect, response) = ui.allocate_exact_size(vec2(SIZE, SIZE), Sense::hover());
-    paint(ui, rect, name, category.ink().unwrap_or(plain));
-    response
-}
-
 /// A button with an icon before its label, drawn like NDL's dialog buttons: `primary` filled in
 /// the text colour, otherwise outlined and filled only under the pointer. `label` may be empty
 /// for an icon-only button, which is then a square and reads `hint` when hovered.

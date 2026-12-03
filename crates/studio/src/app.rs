@@ -985,15 +985,28 @@ impl Studio {
                     ui.horizontal(|ui| {
                         let add = glyph::button(ui, look, "plus", &tr("Add node"), "", true, false);
                         egui::Popup::menu(&add).show(|ui| {
-                            for kind in NODE_KINDS {
-                                let plain = color(look.palette.text_secondary);
-                                let row = ui.horizontal(|ui| {
-                                    glyph::node(ui, kind, plain);
-                                    ui.add(egui::Button::new(*kind).frame(false))
-                                });
-                                if row.inner.clicked() {
-                                    actions.push(Action::Add(kind));
-                                    ui.close();
+                            ui.set_min_width(220.0);
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            for (category, title) in [
+                                (glyph::Category::Plain, tr("General")),
+                                (glyph::Category::Flat, tr("2D")),
+                                (glyph::Category::Space, tr("3D")),
+                                (glyph::Category::Interface, tr("Interface")),
+                            ] {
+                                let kinds: Vec<&'static str> = NODE_KINDS
+                                    .iter()
+                                    .copied()
+                                    .filter(|k| glyph::node_icon(k).1 == category)
+                                    .collect();
+                                if kinds.is_empty() {
+                                    continue;
+                                }
+                                menu_heading(ui, look, &title);
+                                for kind in kinds {
+                                    if node_row(ui, look, kind).clicked() {
+                                        actions.push(Action::Add(kind));
+                                        ui.close();
+                                    }
                                 }
                             }
                         });
@@ -1537,6 +1550,51 @@ fn menu_row(ui: &mut Ui, look: &Look, icon: &str, label: &str) -> egui::Response
         color(p.text_primary),
     );
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    response
+}
+
+/// A small heading over a group of rows in a menu.
+fn menu_heading(ui: &mut Ui, look: &Look, title: &str) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(220.0, 24.0), egui::Sense::hover());
+    ui.painter().text(
+        pos2(rect.left() + 12.0, rect.bottom() - 4.0),
+        egui::Align2::LEFT_BOTTOM,
+        title,
+        egui::FontId::new(12.0, look.medium.clone()),
+        color(look.palette.text_secondary),
+    );
+}
+
+/// A row of the Add node menu: the kind's icon in its family's colour, then its name, on a pill
+/// that lights up under the pointer.
+fn node_row(ui: &mut Ui, look: &Look, kind: &str) -> egui::Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(220.0, 30.0), egui::Sense::click());
+    if response.hovered() || response.has_focus() {
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(layout::CONTROL_RADIUS),
+            color(p.control_bg_hover),
+        );
+    }
+    let (name, category) = glyph::node_icon(kind);
+    glyph::paint(
+        ui,
+        Rect::from_center_size(
+            pos2(rect.left() + 20.0, rect.center().y),
+            egui::vec2(16.0, 16.0),
+        ),
+        name,
+        category.ink().unwrap_or(color(p.text_secondary)),
+    );
+    ui.painter().text(
+        pos2(rect.left() + 38.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        kind,
+        egui::FontId::new(13.5, look.medium.clone()),
+        color(p.text_primary),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, kind));
     response
 }
 

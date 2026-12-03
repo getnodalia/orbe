@@ -3,6 +3,8 @@
 
 /// Spanish texts by their English key, sorted by key (a test checks it).
 const SPANISH: &[(&str, &str)] = &[
+    ("2D", "2D"),
+    ("3D", "3D"),
     ("About {}", "Acerca de {}"),
     ("Active", "Activa"),
     ("Add action", "Añadir acción"),
@@ -51,9 +53,11 @@ const SPANISH: &[(&str, &str)] = &[
     ("Friction", "Fricción"),
     ("Game", "Juego"),
     ("Game view", "Vista del juego"),
+    ("General", "General"),
     ("Gravity", "Gravedad"),
     ("Inputs", "Entradas"),
     ("Inspector", "Inspector"),
+    ("Interface", "Interfaz"),
     ("Keyboard shortcuts", "Atajos de teclado"),
     ("Kind", "Tipo"),
     ("Layer", "Capa"),
