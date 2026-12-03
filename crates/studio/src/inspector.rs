@@ -188,6 +188,19 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Polygon",
             specs: vec![spec("color", "Colour", Field::Color, Variant::Color(WHITE))],
         }),
+        "Line2D" => out.push(Section {
+            title: "Line",
+            specs: vec![
+                spec(
+                    "width",
+                    "Width",
+                    between(0.0, 1000.0, 0.5),
+                    Variant::Float(10.0),
+                ),
+                spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+            ],
+        }),
         "Camera2D" => out.push(Section {
             title: "Camera",
             specs: vec![

@@ -15,7 +15,7 @@
 //!
 //! Scene properties read: `position`, `rotation` (radians), `scale`, `z_index` (relative to the
 //! parent), `visible` and `modulate` on every node (they inherit down the tree); `size` and
-//! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
+//! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `width`, `closed` and `color` on `Line2D`; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
 //! `centered`, `texture_filter` (`"nearest"` or `"linear"`) and `color` on `Sprite2D`; `position`
 //! and `zoom` on `Camera2D`. The CPU rasteriser draws sprites; the GPU backend does not yet.
 

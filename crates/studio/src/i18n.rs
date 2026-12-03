@@ -24,6 +24,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Centered", "Centrado"),
     ("Circle", "Círculo"),
     ("Close", "Cerrar"),
+    ("Closed", "Cerrada"),
     ("Colour", "Color"),
     (
         "Could not start the export",
@@ -63,6 +64,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Layer", "Capa"),
     ("Light", "Claro"),
     ("Lighting", "Iluminación"),
+    ("Line", "Línea"),
     ("Loop", "Repetir"),
     ("Main menu", "Menú principal"),
     ("Main scene", "Escena principal"),
@@ -143,6 +145,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Visible", "Visible"),
     ("Volume", "Volumen"),
     ("Website", "Sitio web"),
+    ("Width", "Grosor"),
     ("Window controls", "Controles de ventana"),
     ("Zoom", "Zoom"),
     ("files", "archivos"),

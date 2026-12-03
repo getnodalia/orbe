@@ -57,6 +57,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "Node2D" => "coordinates",
         "Sprite2D" => "image",
         "Polygon2D" => "polygon",
+        "Line2D" => "line",
         "ColorRect" => "rectangle",
         "Camera2D" | "Camera3D" => "camera",
         "RigidBody2D" => "disc",
