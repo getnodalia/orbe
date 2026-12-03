@@ -381,6 +381,19 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
             ],
         }),
+        "Timer" => out.push(Section {
+            title: "Timer",
+            specs: vec![
+                spec(
+                    "wait_time",
+                    "Wait time",
+                    between(0.001, 3600.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec("one_shot", "One shot", Field::Bool, Variant::Bool(false)),
+                spec("autostart", "Autostart", Field::Bool, Variant::Bool(false)),
+            ],
+        }),
         _ => {}
     }
     if root && space {

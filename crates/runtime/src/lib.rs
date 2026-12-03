@@ -22,12 +22,13 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
 mod bodies;
 mod sound;
+mod timers;
 
 use bodies::Bodies;
 use orbe_anim::{Animation, Player};
@@ -38,6 +39,7 @@ use orbe_scene::{Node, SceneTree};
 use orbe_script::{Host, Script, ScriptError, Vm};
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
+use timers::Timers;
 
 /// Most scripted nodes a game may run.
 pub const MAX_SCRIPTS: usize = 10_000;
@@ -78,6 +80,7 @@ pub struct Game {
     bodies: Bodies,
     players: Vec<Playing>,
     sounds: Sounds,
+    timers: Timers,
 }
 
 /// The view of the game a running script gets.
@@ -192,10 +195,12 @@ impl Game {
         let mut tree = tree;
         let bodies = Bodies::new(&tree);
         let sounds = Sounds::new(&mut tree);
+        let timers = Timers::new(&mut tree);
         let mut game = Game {
             tree,
             bodies,
             sounds,
+            timers,
             players: Vec::new(),
             scripts: Vec::new(),
             actions,
@@ -305,6 +310,7 @@ impl Game {
                 p.player.playing()
             });
         }
+        let fired = self.timers.step(&mut self.tree, dt);
         let Game {
             tree,
             scripts,
@@ -336,6 +342,18 @@ impl Game {
                     result = Err(e);
                 } else if s.vm.has_function("_ready") {
                     result = s.vm.call("_ready", &[], &mut host).map(|_| ());
+                }
+            }
+            if result.is_ok() && s.vm.has_function("_timeout") {
+                let times = fired
+                    .iter()
+                    .find(|(h, _)| *h == s.node)
+                    .map_or(0, |(_, n)| *n);
+                for _ in 0..times {
+                    result = s.vm.call("_timeout", &[], &mut host).map(|_| ());
+                    if result.is_err() {
+                        break;
+                    }
                 }
             }
             if result.is_ok() && s.vm.has_function("_process") {

@@ -330,3 +330,91 @@ fn a_listener_that_never_listens_does_not_make_requests_pile_up() {
     }
     assert_eq!(g.take_sounds().len(), MAX_PENDING);
 }
+
+fn timer_scene(props: &[(&str, Variant)], script: Option<&str>) -> (SceneTree, Handle<Node>) {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let timer = t.add_child(root, "T", "Timer").unwrap();
+    for (k, v) in props {
+        t.set_property(timer, k, v.clone()).unwrap();
+    }
+    if let Some(src) = script {
+        t.set_property(timer, "script", Variant::Str(src.into()))
+            .unwrap();
+    }
+    (t, timer)
+}
+
+#[test]
+fn a_timer_times_out_every_wait_and_calls_its_script() {
+    let (t, timer) = timer_scene(
+        &[
+            ("wait_time", Variant::Float(0.5)),
+            ("autostart", Variant::Bool(true)),
+        ],
+        Some("fn _timeout() { print(\"tick\") }"),
+    );
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..4 {
+        g.update(0.25);
+    }
+    assert_eq!(g.log(), ["tick", "tick"]);
+    assert_eq!(g.tree().property(timer, "timeouts"), Some(&Variant::Int(2)));
+    assert_eq!(
+        g.tree().property(timer, "running"),
+        Some(&Variant::Bool(true))
+    );
+}
+
+#[test]
+fn a_one_shot_timer_stops_and_can_be_started_again() {
+    let (t, timer) = timer_scene(
+        &[
+            ("wait_time", Variant::Float(1.0)),
+            ("one_shot", Variant::Bool(true)),
+            ("autostart", Variant::Bool(true)),
+        ],
+        None,
+    );
+    let mut g = Game::new(t, InputMap::new());
+    g.update(1.5);
+    assert_eq!(g.tree().property(timer, "timeouts"), Some(&Variant::Int(1)));
+    assert_eq!(
+        g.tree().property(timer, "running"),
+        Some(&Variant::Bool(false))
+    );
+    g.update(5.0);
+    assert_eq!(g.tree().property(timer, "timeouts"), Some(&Variant::Int(1)));
+    g.tree_mut()
+        .set_property(timer, "running", Variant::Bool(true))
+        .unwrap();
+    g.update(1.0);
+    assert_eq!(g.tree().property(timer, "timeouts"), Some(&Variant::Int(2)));
+}
+
+#[test]
+fn a_stopped_timer_does_nothing_and_hostile_waits_are_bounded() {
+    let (t, timer) = timer_scene(&[("wait_time", Variant::Float(f64::NAN))], None);
+    let mut g = Game::new(t, InputMap::new());
+    g.update(10.0);
+    assert_eq!(g.tree().property(timer, "timeouts"), None);
+    // A tiny wait and a long frame report a bounded number of timeouts.
+    for w in [0.0, -5.0, 1e-12] {
+        let (t, timer) = timer_scene(
+            &[
+                ("wait_time", Variant::Float(w)),
+                ("autostart", Variant::Bool(true)),
+            ],
+            None,
+        );
+        let mut g = Game::new(t, InputMap::new());
+        g.update(1.0e6);
+        let Some(Variant::Int(n)) = g.tree().property(timer, "timeouts") else {
+            panic!("no timeouts for wait {w}");
+        };
+        assert!(
+            *n >= 1 && *n <= i64::from(timers::MAX_FIRES_PER_UPDATE),
+            "{w}: {n}"
+        );
+    }
+}
