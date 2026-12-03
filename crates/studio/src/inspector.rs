@@ -85,7 +85,8 @@ const WHITE: Color = Color {
 
 /// The sections a node of `kind` shows; `root` is whether it is the scene's root.
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
-    let flat = kind.ends_with("2D");
+    // A ColorRect is drawn in the flat world like the 2D kinds, though its name does not say so.
+    let flat = kind.ends_with("2D") || kind == "ColorRect";
     let space = kind.ends_with("3D");
     let mut out = Vec::new();
     if flat {
@@ -169,6 +170,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Choice(&[("nearest", "Pixels"), ("linear", "Smooth")]),
                     Variant::Str("nearest".into()),
                 ),
+            ],
+        }),
+        "ColorRect" => out.push(Section {
+            title: "Rectangle",
+            specs: vec![
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(100.0, 100.0)),
+                ),
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
             ],
         }),
         "Polygon2D" => out.push(Section {
