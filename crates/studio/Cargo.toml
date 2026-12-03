@@ -31,10 +31,9 @@ egui = "0.37"
 rfd = "0.17"
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f", features = ["egui", "creator"] }
 
-# The desktop's global menu, over D-Bus (linux_menu.rs).
+# The desktop's global menu (linux_menu.rs): the shared exporter from nodalia-design.
 [target.'cfg(target_os = "linux")'.dependencies]
-zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
-serde = { version = "1", features = ["derive"] }
+nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", rev = "fa9f561bd22930a4f75dad023234125e4f8192ae" }
 
 [lints]
 workspace = true
