@@ -1,0 +1,14 @@
+[package]
+name = "orbe-speaker"
+description = "Orbe's sound output: mixes the sounds a game asks for and plays them through the system"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-audio = { path = "../audio" }
+
+[lints]
+workspace = true

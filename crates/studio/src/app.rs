@@ -153,7 +153,7 @@ pub struct Studio {
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
     /// The sound output of the running game, opened when it first asks for a sound.
-    pub(crate) speaker: Option<crate::sound::Speaker>,
+    pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// The rotate or scale handle being dragged.
@@ -700,7 +700,7 @@ impl Studio {
                 }
             };
             if self.speaker.is_none() {
-                match crate::sound::Speaker::open() {
+                match orbe_speaker::Speaker::open() {
                     Ok(speaker) => self.speaker = Some(speaker),
                     Err(e) => {
                         self.status = Some((e, true));

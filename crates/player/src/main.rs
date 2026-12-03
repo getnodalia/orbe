@@ -20,8 +20,10 @@ use orbe_player::Content;
 use orbe_render::{build_draw_list_with, render, MAX_DIMENSION};
 use orbe_render3d::{build_scene3d, is_space, prepare, render3d, Orbit};
 use orbe_runtime::Game;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
 const MAX_STEP: f64 = 0.1;
@@ -200,6 +202,9 @@ struct Running {
     frames: u64,
     reported: usize,
     texture: Option<egui::TextureHandle>,
+    speaker: Option<orbe_speaker::Speaker>,
+    /// The sounds already copied out of the pack, by name.
+    sounds: HashMap<String, Arc<[u8]>>,
     last_error: Option<String>,
 }
 
@@ -221,6 +226,8 @@ impl Player {
                 frames: 0,
                 reported: 0,
                 texture: None,
+                speaker: None,
+                sounds: HashMap::new(),
                 last_error,
             }
         });
@@ -245,6 +252,43 @@ impl eframe::App for Player {
 }
 
 impl Running {
+    /// Starts the sounds the game asked for, opening the sound output the first time; whatever
+    /// goes wrong becomes the last error.
+    fn play_sounds(&mut self) {
+        for request in self.game.take_sounds() {
+            let (name, bytes) = match self.content.sound(&request.stream) {
+                Ok(found) => found,
+                Err(e) => {
+                    self.last_error = Some(format!("{}: {e}", request.node));
+                    continue;
+                }
+            };
+            if self.speaker.is_none() {
+                match orbe_speaker::Speaker::open() {
+                    Ok(speaker) => self.speaker = Some(speaker),
+                    Err(e) => {
+                        self.last_error = Some(e);
+                        return;
+                    }
+                }
+            }
+            let data = match self.sounds.get(&name) {
+                Some(data) => Arc::clone(data),
+                None => {
+                    let data: Arc<[u8]> = Arc::from(bytes);
+                    self.sounds.insert(name.clone(), Arc::clone(&data));
+                    data
+                }
+            };
+            if let Some(speaker) = &self.speaker {
+                speaker.play_bytes(&name, data, request.volume, request.looping);
+            }
+        }
+        if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
+            self.last_error = Some(problem);
+        }
+    }
+
     fn frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let dt = ctx.input(|i| {
             for event in &i.events {
@@ -289,8 +333,7 @@ impl Running {
             }
             self.reported = failures.len();
         }
-        // Sound is not played yet: the requests are taken so they do not pile up.
-        let _ = self.game.take_sounds();
+        self.play_sounds();
         let size = ui.available_size();
         let scale = (MAX_SIDE as f32 / size.x.max(size.y).max(1.0)).min(1.0);
         let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);
@@ -328,6 +371,16 @@ impl Running {
                             .fit_to_exact_size(size)
                             .sense(egui::Sense::hover()),
                     );
+                    if let Some(error) = &self.last_error {
+                        // The newest problem, small in the corner, so a game's mistakes are seen.
+                        ui.painter().text(
+                            response.rect.left_bottom() + egui::vec2(8.0, -8.0),
+                            egui::Align2::LEFT_BOTTOM,
+                            error,
+                            egui::FontId::proportional(13.0),
+                            egui::Color32::from_rgb(240, 120, 110),
+                        );
+                    }
                     if let Some(pos) = response.hover_pos() {
                         let rel = pos - response.rect.min;
                         self.game.handle(Event::MousePosition(Vec2::new(
