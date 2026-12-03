@@ -95,6 +95,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Project settings", "Ajustes del proyecto"),
     ("Properties", "Propiedades"),
     ("Radius", "Radio"),
+    ("Rectangle", "Rectángulo"),
     ("Redo", "Rehacer"),
     ("Remove", "Quitar"),
     ("Reset", "Restablecer"),

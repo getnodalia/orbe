@@ -933,3 +933,24 @@ fn the_window_draws_its_own_menus_when_no_top_bar_took_them() {
     frame(&ctx, &mut s);
     frame(&ctx, &mut s);
 }
+
+#[test]
+fn a_rectangle_can_be_added_edited_and_is_drawn() {
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("ColorRect"));
+    let rect = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("size".into(), "vec2(40, 20)".into()));
+    s.apply(Action::SetProperty(
+        "color".into(),
+        "Color(1, 0, 0, 1)".into(),
+    ));
+    frame(&ctx, &mut s);
+    assert!(matches!(
+        s.editor.tree().property(rect, "size"),
+        Some(Variant::Vec2(_))
+    ));
+    // The renderer draws it: one item in the draw list, so a game can be made of rectangles.
+    let list = orbe_render::build_draw_list(s.editor.tree());
+    assert_eq!(list.items.len(), 1);
+}

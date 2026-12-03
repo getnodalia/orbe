@@ -1,0 +1,20 @@
+# How far the Rust engine is from replacing the C++ tree
+
+Measured on 2026-12-03, with the numbers a person can recount. R9 (removing the C++ tree) starts
+only when every row below is met; today none of the big ones is.
+
+| What | C++ editor and engine | Rust engine | Notes |
+|---|---|---|---|
+| Registered scene classes | 445 (67 flat, 119 in space, 259 other) | 13 node kinds in the editor's Add node menu (`orbe_editor::NODE_KINDS`) | Interface (`Control`) nodes, text, tile maps, particles, navigation, animation trees and most 3D nodes are missing |
+| Lines of source | about 3.1 million (`core`, `scene`, `servers`, `drivers`, `modules`, `editor`, `platform`) | about 27,700 (`crates`, `xtask`) | Lines are a rough scale, not a measure of features |
+| Rendering | GPU, forward and mobile renderers, many effects | CPU reference rasteriser for 2D and 3D, a wgpu backend for 2D | No GPU backend for 3D, no shadows, post effects or text |
+| Scene formats read | text and binary scenes and resources | `.orbe` scenes, and upstream `.tscn`/`.tres` text files | `.scn`/`.res` binary files are not read; other resources are kept as markers |
+| Images and sound | many formats | PNG and WAV | No JPEG, WebP, SVG, Ogg or MP3 |
+| Physics | 2D and 3D engines, joints, queries, many shapes | 2D: circles and boxes; 3D: spheres and axis-aligned boxes | No joints, no polygons or capsules, no rotating 3D boxes |
+| Scripting | GDScript, C# | Orbe's own language | No bridge for existing scripts |
+| Export | Linux, macOS, Windows, web, Android, iOS | one runnable file with the player, for the platform the editor runs on (`docs/export.md`) | No web, no mobile, no other platform's player |
+| Sound output | every desktop | Linux only | |
+
+What is true today: a small 2D or 3D game can be built, played, saved and exported in the Rust
+editor, and the whole path is tested. It does not replace the C++ editor, which is still the
+one that ships.
