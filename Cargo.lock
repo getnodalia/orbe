@@ -1513,6 +1513,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-global-menu"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f75dad023234125e4f8192ae#fa9f561bd22930a4f75dad023234125e4f8192ae"
+dependencies = [
+ "serde",
+ "zbus",
+]
+
+[[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f#55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f"
@@ -2072,6 +2081,7 @@ version = "0.4.0-dev"
 dependencies = [
  "eframe",
  "egui",
+ "nodalia-global-menu",
  "nodalia-theme",
  "orbe-audio",
  "orbe-core",
@@ -2087,8 +2097,6 @@ dependencies = [
  "orbe-scene",
  "orbe-speaker",
  "rfd",
- "serde",
- "zbus",
 ]
 
 [[package]]
