@@ -170,6 +170,9 @@ pub struct Studio {
 /// Height of the top bar.
 const BAR_HEIGHT: f32 = 48.0;
 
+/// Height of the menu bar, when the window draws its own menus.
+const MENU_BAR_HEIGHT: f32 = 30.0;
+
 fn mode_of(ctx: &Context) -> Mode {
     if ctx.theme() == egui::Theme::Dark {
         Mode::Dark
@@ -362,6 +365,9 @@ impl Studio {
         self.shortcuts(ctx, &mut actions);
         self.run_play(ctx);
         self.top_bar(ui, &look, &mut actions);
+        if self.wants_menu_bar() {
+            self.menu_bar(ui, &look, &mut actions);
+        }
         self.scene_panel(ui, &look, &mut actions);
         self.inspector_panel(ui, &look, &mut actions);
         self.center_panel(ui, &look, &mut actions);
@@ -780,6 +786,53 @@ impl Studio {
                 if ndl {
                     chrome::controls(ui, bar, p, mode);
                 }
+            });
+    }
+
+    /// Whether the window draws the File, Edit and Game menus itself: only where no top bar took
+    /// them (macOS and Windows, and Linux without Nodalix's registrar).
+    pub fn wants_menu_bar(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        if let Some(menu) = &self.global_menu {
+            return !menu.is_shown();
+        }
+        true
+    }
+
+    /// A slim row of menus under the top bar. The Orbe menu is left out: its three entries are in
+    /// the hamburger menu.
+    fn menu_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        egui::Panel::top("menu-bar")
+            .exact_size(MENU_BAR_HEIGHT)
+            .frame(
+                Frame::NONE
+                    .fill(color(look.palette.surface_window))
+                    .inner_margin(Margin::symmetric(12, 0)),
+            )
+            .show(ui, |ui| {
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    for (title, entries) in crate::menu::tree().into_iter().skip(1) {
+                        let head = menu_title(ui, look, &title);
+                        egui::Popup::menu(&head).show(|ui| {
+                            ui.set_min_width(200.0);
+                            ui.spacing_mut().item_spacing.y = 2.0;
+                            for entry in entries {
+                                match entry {
+                                    crate::menu::MenuEntry::Separator => {
+                                        ui.separator();
+                                    }
+                                    crate::menu::MenuEntry::Item(label, command) => {
+                                        if menu_item(ui, look, &label).clicked() {
+                                            actions.push(command.action());
+                                            ui.close();
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                });
             });
     }
 
@@ -1478,6 +1531,57 @@ fn menu_row(ui: &mut Ui, look: &Look, icon: &str, label: &str) -> egui::Response
     }
     ui.painter().text(
         pos2(rect.left() + 36.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        label,
+        egui::FontId::new(13.5, look.medium.clone()),
+        color(p.text_primary),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    response
+}
+
+/// A menu's title in the menu bar: text on a soft pill that lights up when hovered or open.
+fn menu_title(ui: &mut Ui, look: &Look, title: &str) -> egui::Response {
+    let p = &look.palette;
+    let font = egui::FontId::new(13.5, look.medium.clone());
+    let galley = ui
+        .painter()
+        .layout_no_wrap(title.to_string(), font, color(p.text_primary));
+    let size = egui::vec2(galley.size().x + 20.0, 24.0);
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    if response.hovered()
+        || response.has_focus()
+        || egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&response))
+    {
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(10),
+            color(p.control_bg_hover),
+        );
+    }
+    ui.painter().galley(
+        pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0),
+        galley,
+        color(p.text_primary),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, title));
+    response
+}
+
+/// One entry of a menu in the menu bar: text only, like the rows of the hamburger menu without
+/// their icon.
+fn menu_item(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(200.0, 30.0), egui::Sense::click());
+    if response.hovered() || response.has_focus() {
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(layout::CONTROL_RADIUS),
+            color(p.control_bg_hover),
+        );
+    }
+    ui.painter().text(
+        pos2(rect.left() + 12.0, rect.center().y),
         egui::Align2::LEFT_CENTER,
         label,
         egui::FontId::new(13.5, look.medium.clone()),

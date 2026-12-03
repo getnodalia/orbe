@@ -680,7 +680,8 @@ fn clicking_a_mesh_in_space_selects_it_and_clicking_the_sky_does_not() {
     frame_with(&ctx, &mut s, vec![button(centre, false)]);
     assert_eq!(s.editor.selection(), Some(mesh), "the cube in the middle");
     assert_eq!(s.editor.revision(), revision, "picking is not an edit");
-    let corner = egui::pos2(300.0, 150.0);
+    // Near the view's own corner, below the tool buttons, wherever the bars above put the view.
+    let corner = s.view_rect.unwrap().min + egui::vec2(24.0, 90.0);
     frame_with(&ctx, &mut s, vec![pointer(corner)]);
     frame_with(&ctx, &mut s, vec![button(corner, true)]);
     frame_with(&ctx, &mut s, vec![button(corner, false)]);
@@ -921,4 +922,14 @@ fn exporting_needs_a_saved_scene_and_the_player_and_says_which_is_missing() {
         is_error && message.starts_with("The player is missing"),
         "{message}"
     );
+}
+
+#[test]
+fn the_window_draws_its_own_menus_when_no_top_bar_took_them() {
+    let (ctx, mut s) = studio();
+    // Nothing exported to a desktop bar: the window must offer File, Edit and Game itself, or
+    // "Export game" could not be reached at all.
+    assert!(s.wants_menu_bar());
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
 }
