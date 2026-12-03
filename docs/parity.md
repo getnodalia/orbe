@@ -5,9 +5,9 @@ only when every row below is met; today none of the big ones is.
 
 | What | C++ editor and engine | Rust engine | Notes |
 |---|---|---|---|
-| Registered scene classes | 445 (67 flat, 119 in space, 259 other) | 14 node kinds in the editor's Add node menu (`orbe_editor::NODE_KINDS`) | Interface (`Control`) nodes, text, tile maps, particles, navigation, animation trees and most 3D nodes are missing |
+| Registered scene classes | 445 (67 flat, 119 in space, 259 other) | 15 node kinds in the editor's Add node menu (`orbe_editor::NODE_KINDS`) | Interface (`Control`) nodes, text, tile maps, particles, navigation, animation trees and most 3D nodes are missing |
 | Lines of source | about 3.1 million (`core`, `scene`, `servers`, `drivers`, `modules`, `editor`, `platform`) | about 27,700 (`crates`, `xtask`) | Lines are a rough scale, not a measure of features |
-| Rendering | GPU, forward and mobile renderers, many effects | CPU reference rasteriser for 2D and 3D, a wgpu backend for 2D | No GPU backend for 3D, no shadows, post effects or text |
+| Rendering | GPU, forward and mobile renderers, many effects | CPU reference rasteriser for 2D and 3D, a wgpu backend for 2D | No GPU backend for 3D, no shadows or post effects; text is a built-in 5 by 7 pixel face (ASCII and Spanish letters), with no real fonts, no wrapping and no other scripts |
 | Scene formats read | text and binary scenes and resources | `.orbe` scenes, and upstream `.tscn`/`.tres` text files | `.scn`/`.res` binary files are not read; other resources are kept as markers |
 | Images and sound | many formats | PNG and WAV | No JPEG, WebP, SVG, Ogg or MP3 |
 | Physics | 2D and 3D engines, joints, queries, many shapes | 2D: circles and boxes; 3D: spheres and axis-aligned boxes | No joints, no polygons or capsules, no rotating 3D boxes |

@@ -36,6 +36,7 @@ pub const NODE_KINDS: &[&str] = &[
     "Polygon2D",
     "Line2D",
     "ColorRect",
+    "Label",
     "Camera2D",
     "RigidBody2D",
     "StaticBody2D",

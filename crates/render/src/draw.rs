@@ -245,6 +245,32 @@ pub(crate) fn build_with_nodes(
                         }
                     }
                 }
+                "Label" => {
+                    if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
+                        let size = match tree.property(f.node, "font_size") {
+                            Some(v) => number(v).unwrap_or(16.0),
+                            None => 16.0,
+                        };
+                        let c =
+                            color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+                        if size.is_finite() && size > 0.0 {
+                            let px = size.min(10_000.0) / 8.0;
+                            for (x, y, n) in crate::text::runs(text) {
+                                list.items.push(DrawItem {
+                                    world: world.then(Transform2D::from_rotation_scale_origin(
+                                        0.0,
+                                        Vec2::ONE,
+                                        Vec2::new(x as f32 * px, y as f32 * px),
+                                    )),
+                                    z,
+                                    shape: Shape::Rect(Vec2::new(n as f32 * px, px)),
+                                    color: multiply(c, modulate),
+                                });
+                                nodes.push(f.node);
+                            }
+                        }
+                    }
+                }
                 "Sprite2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
@@ -520,6 +546,29 @@ mod tests {
             "{:?}",
             first.shape
         );
+    }
+
+    #[test]
+    fn a_label_is_drawn_as_runs_of_pixels() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Label").unwrap();
+        // Nothing to draw until there is text.
+        assert!(build_draw_list(&t).items.is_empty());
+        t.set_property(l, "text", Variant::Str("T".into())).unwrap();
+        t.set_property(l, "font_size", Variant::Float(16.0))
+            .unwrap();
+        let items = build_draw_list(&t).items;
+        // The top bar of a T is one run five pixels wide; two units per pixel.
+        assert!(items
+            .iter()
+            .any(|i| i.shape == Shape::Rect(Vec2::new(10.0, 2.0))));
+        t.set_property(l, "font_size", Variant::Float(-1.0))
+            .unwrap();
+        assert!(build_draw_list(&t).items.is_empty());
+        t.set_property(l, "font_size", Variant::Float(f64::NAN))
+            .unwrap();
+        assert!(!build_draw_list(&t).items.is_empty());
     }
 
     #[test]

@@ -126,6 +126,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Stop", "Detener"),
     ("Stream", "Archivo"),
     ("System", "Sistema"),
+    ("Text", "Texto"),
     ("Texture", "Textura"),
     ("The export stopped", "La exportación se detuvo"),
     ("The player is missing: {}", "Falta el reproductor: {}"),
