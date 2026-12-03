@@ -1925,6 +1925,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-export"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-project",
+]
+
+[[package]]
 name = "orbe-gpu"
 version = "0.4.0-dev"
 dependencies = [
@@ -1974,6 +1982,23 @@ version = "0.4.0-dev"
 dependencies = [
  "orbe-core",
  "orbe-math",
+]
+
+[[package]]
+name = "orbe-player"
+version = "0.4.0-dev"
+dependencies = [
+ "eframe",
+ "egui",
+ "orbe-core",
+ "orbe-export",
+ "orbe-input",
+ "orbe-math",
+ "orbe-project",
+ "orbe-render",
+ "orbe-render3d",
+ "orbe-runtime",
+ "orbe-scene",
 ]
 
 [[package]]

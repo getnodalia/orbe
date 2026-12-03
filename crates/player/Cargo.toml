@@ -1,0 +1,33 @@
+[package]
+name = "orbe-player"
+description = "Orbe's player: runs an exported game, carried inside its own executable or given as a pack"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "orbe_player"
+path = "src/lib.rs"
+
+[[bin]]
+name = "orbe-player"
+path = "src/main.rs"
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-scene = { path = "../scene" }
+orbe-render = { path = "../render" }
+orbe-render3d = { path = "../render3d" }
+orbe-input = { path = "../input" }
+orbe-project = { path = "../project" }
+orbe-runtime = { path = "../runtime" }
+orbe-export = { path = "../export" }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui = "0.37"
+
+[lints]
+workspace = true

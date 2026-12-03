@@ -19,11 +19,13 @@
 //! rather than fast, and it supports only directional lights, no shadows and no textures yet.
 
 mod mesh;
+mod orbit;
 mod pick;
 mod raster;
 mod scene;
 
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
+pub use orbit::{is_space, prepare, Orbit};
 pub use pick::{pick, Hit, Ray};
 pub use raster::render3d;
 pub use scene::{
