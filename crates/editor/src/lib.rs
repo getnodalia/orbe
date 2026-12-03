@@ -45,6 +45,7 @@ pub const NODE_KINDS: &[&str] = &[
     "Camera3D",
     "DirectionalLight3D",
     "AudioStreamPlayer",
+    "Timer",
 ];
 
 /// Why an editor action failed.

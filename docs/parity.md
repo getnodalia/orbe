@@ -5,7 +5,7 @@ only when every row below is met; today none of the big ones is.
 
 | What | C++ editor and engine | Rust engine | Notes |
 |---|---|---|---|
-| Registered scene classes | 445 (67 flat, 119 in space, 259 other) | 15 node kinds in the editor's Add node menu (`orbe_editor::NODE_KINDS`) | Interface (`Control`) nodes, text, tile maps, particles, navigation, animation trees and most 3D nodes are missing |
+| Registered scene classes | 445 (67 flat, 119 in space, 259 other) | 16 node kinds in the editor's Add node menu (`orbe_editor::NODE_KINDS`) | Interface (`Control`) nodes, text layout, tile maps, particles, navigation, animation trees and most 3D nodes are missing |
 | Lines of source | about 3.1 million (`core`, `scene`, `servers`, `drivers`, `modules`, `editor`, `platform`) | about 27,700 (`crates`, `xtask`) | Lines are a rough scale, not a measure of features |
 | Rendering | GPU, forward and mobile renderers, many effects | CPU reference rasteriser for 2D and 3D, a wgpu backend for 2D | No GPU backend for 3D, no shadows or post effects; text is a built-in 5 by 7 pixel face (ASCII and Spanish letters) or, when a `Label` names a `.ttf`/`.otf` in its `font` property, that font drawn anti-aliased (one outline per glyph, no shaping, kerning or other scripts' layout), with no wrapping |
 | Scene formats read | text and binary scenes and resources | `.orbe` scenes, and upstream `.tscn`/`.tres` text files | `.scn`/`.res` binary files are not read; other resources are kept as markers |
