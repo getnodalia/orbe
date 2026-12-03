@@ -66,6 +66,10 @@ pub enum Action {
     SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
+    /// Export the game: checks it can be, then asks where to write it.
+    ExportGame,
+    /// Write the exported game to this file.
+    ExportTo(PathBuf),
     Rename(String),
     SetProperty(String, String),
     /// Set a property of the selected node to a value the inspector built.
@@ -144,6 +148,8 @@ pub struct Studio {
     settings_path: Option<PathBuf>,
     launcher: Launcher,
     waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
+    /// An export in progress, and where its answer will arrive.
+    exporting: Option<Receiver<crate::export::Outcome>>,
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
     /// The sound output of the running game, opened when it first asks for a sound.
@@ -207,6 +213,7 @@ impl Studio {
             settings_path: None,
             launcher: picker::system(),
             waiting: None,
+            exporting: None,
             play: None,
             speaker: None,
             view_rect: None,
@@ -289,19 +296,45 @@ impl Studio {
         match receiver.try_recv() {
             Ok(Some(path)) => {
                 self.waiting = None;
+                if kind == Browse::Export {
+                    actions.push(Action::ExportTo(path));
+                    return;
+                }
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
+                    Browse::Export => return,
                 };
                 self.path_text = path.to_string_lossy().into_owned();
                 actions.push(match kind {
                     Browse::Open => Action::Open,
-                    Browse::Save => Action::Save,
+                    Browse::Save | Browse::Export => Action::Save,
                 });
             }
             Ok(None) | Err(std::sync::mpsc::TryRecvError::Disconnected) => self.waiting = None,
             Err(std::sync::mpsc::TryRecvError::Empty) => {}
         }
+    }
+
+    /// Reports how the export in progress ended, once it has.
+    fn poll_export(&mut self) {
+        let Some(receiver) = &self.exporting else {
+            return;
+        };
+        let outcome = match receiver.try_recv() {
+            Ok(outcome) => outcome,
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(tr("The export stopped")),
+        };
+        self.exporting = None;
+        self.status = Some(match outcome {
+            Ok((file, files)) => (
+                tr_with("Exported {}", &file.display().to_string())
+                    + &format!(" ({} {})", files, tr("files")),
+                false,
+            ),
+            Err(e) => (e, true),
+        });
     }
 
     /// Opens `path` at start-up.
@@ -317,6 +350,7 @@ impl Studio {
         let look = Look::new(mode_of(ctx).palette_with(Accent::Orbe));
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
+        self.poll_export();
         #[cfg(target_os = "linux")]
         if let Some(menu) = &self.global_menu {
             actions.extend(
@@ -487,6 +521,33 @@ impl Studio {
                     self.waiting = Some((kind, receiver));
                 }
                 Ok(())
+            }
+            Action::ExportGame => {
+                let scene = self.path_text.trim();
+                if scene.is_empty() {
+                    self.status = Some((tr("Save the scene before exporting the game"), true));
+                    return;
+                }
+                if let Err(e) = crate::export::player_beside_editor() {
+                    self.status = Some((e, true));
+                    return;
+                }
+                return self.apply(Action::Browse(Browse::Export));
+            }
+            Action::ExportTo(out) => {
+                let scene = PathBuf::from(self.path_text.trim());
+                let Some(root) = assets::project_root(&scene) else {
+                    self.status = Some((tr("Save the scene before exporting the game"), true));
+                    return;
+                };
+                match crate::export::player_beside_editor() {
+                    Ok(player) => {
+                        self.exporting = Some(crate::export::start(root, player, out, &self.ctx));
+                        self.status = Some((tr("Exporting the game"), false));
+                    }
+                    Err(e) => self.status = Some((e, true)),
+                }
+                return;
             }
             Action::Save => {
                 let path = PathBuf::from(self.path_text.trim());

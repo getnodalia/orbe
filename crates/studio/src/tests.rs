@@ -905,3 +905,20 @@ fn the_inspector_draws_every_kind_of_node_even_with_properties_of_another_type()
         frame(&ctx, &mut s);
     }
 }
+
+#[test]
+fn exporting_needs_a_saved_scene_and_the_player_and_says_which_is_missing() {
+    let (_ctx, mut s) = studio();
+    s.apply(Action::ExportGame);
+    let (message, is_error) = s.status().unwrap();
+    assert!(is_error);
+    assert_eq!(message, "Save the scene before exporting the game");
+    // With a scene file named but no player beside the test program, the player is what is missing.
+    s.path_text = "/tmp/some/level.orbe".into();
+    s.apply(Action::ExportGame);
+    let (message, is_error) = s.status().unwrap();
+    assert!(
+        is_error && message.starts_with("The player is missing"),
+        "{message}"
+    );
+}

@@ -15,10 +15,18 @@ const SPANISH: &[(&str, &str)] = &[
     ("Bounce", "Rebote"),
     ("Box", "Caja"),
     ("Camera", "Cámara"),
+    (
+        "Cannot find the editor's folder",
+        "No se encuentra la carpeta del editor",
+    ),
     ("Centered", "Centrado"),
     ("Circle", "Círculo"),
     ("Close", "Cerrar"),
     ("Colour", "Color"),
+    (
+        "Could not start the export",
+        "No se pudo iniciar la exportación",
+    ),
     ("Cube", "Cubo"),
     ("Dark", "Oscuro"),
     ("Dead zone", "Zona muerta"),
@@ -33,6 +41,9 @@ const SPANISH: &[(&str, &str)] = &[
     ("Edit", "Editar"),
     ("Empty scene", "Escena vacía"),
     ("Energy", "Energía"),
+    ("Export game", "Exportar juego"),
+    ("Exported {}", "Exportado {}"),
+    ("Exporting the game", "Exportando el juego"),
     ("Far", "Lejos"),
     ("Field of view", "Campo de visión"),
     ("File", "Archivo"),
@@ -89,6 +100,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Save", "Guardar"),
     ("Save as", "Guardar como"),
     ("Save project", "Guardar proyecto"),
+    (
+        "Save the scene before exporting the game",
+        "Guarda la escena antes de exportar el juego",
+    ),
     ("Saved {}", "Guardado {}"),
     ("Scale", "Escala"),
     ("Scene", "Escena"),
@@ -105,7 +120,13 @@ const SPANISH: &[(&str, &str)] = &[
     ("Stream", "Archivo"),
     ("System", "Sistema"),
     ("Texture", "Textura"),
+    ("The export stopped", "La exportación se detuvo"),
+    ("The player is missing: {}", "Falta el reproductor: {}"),
     ("Theme", "Tema"),
+    (
+        "This platform has no player to export with",
+        "Esta plataforma no tiene reproductor para exportar",
+    ),
     ("Tint", "Tinte"),
     ("Transform", "Transformación"),
     ("Undo", "Deshacer"),
@@ -119,6 +140,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Website", "Sitio web"),
     ("Window controls", "Controles de ventana"),
     ("Zoom", "Zoom"),
+    ("files", "archivos"),
 ];
 
 /// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.

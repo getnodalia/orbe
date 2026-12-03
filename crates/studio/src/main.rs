@@ -16,6 +16,7 @@ mod app;
 mod assets;
 mod chrome;
 mod dialogs;
+mod export;
 mod gizmo;
 mod gizmo3d;
 mod glyph;
