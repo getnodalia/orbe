@@ -1,0 +1,245 @@
+// SPDX-License-Identifier: MIT
+//! What a game needs to run, read from its pack: the project, the first scene and the images the
+//! scene names. Nothing here opens a window, so it is tested without one.
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
+
+use orbe_core::{ResPath, Scheme, Variant};
+use orbe_export::Pack;
+use orbe_project::Project;
+use orbe_render::{Texture, Textures};
+use orbe_scene::SceneTree;
+use std::collections::BTreeSet;
+
+/// Most distinct images one game may load.
+pub const MAX_IMAGES: usize = 1024;
+
+/// A game ready to run.
+pub struct Content {
+    /// The game's settings.
+    pub project: Project,
+    /// The first scene.
+    pub tree: SceneTree,
+    /// The images the scene names, keyed by the value the scene gives.
+    pub textures: Textures,
+    /// How many images were loaded.
+    pub images: usize,
+    /// What could not be loaded, as `what: why`; the game still runs without it.
+    pub problems: Vec<String>,
+}
+
+/// The pack key a `value` of a scene in `scene_folder` names: `res://` paths start at the root and
+/// plain ones at the scene's folder, and neither may leave the root.
+pub fn key_for(scene_folder: &[String], value: &str) -> Option<String> {
+    let full = if value.starts_with("res://") {
+        value.to_string()
+    } else if value.contains("://") || value.starts_with('/') {
+        return None;
+    } else {
+        format!("res://{}/{value}", scene_folder.join("/"))
+    };
+    let path = ResPath::parse(&full).ok()?;
+    if path.scheme() != Scheme::Res || path.segments().is_empty() {
+        return None;
+    }
+    Some(path.segments().join("/"))
+}
+
+impl Content {
+    /// Reads the game in `pack`: its project, its main scene and that scene's images. A pack
+    /// without a usable project or first scene is an error; a missing or broken image is only a
+    /// problem.
+    pub fn from_pack(pack: &Pack) -> Result<Content, String> {
+        let project_bytes = pack
+            .get(orbe_project::FILE_NAME)
+            .ok_or_else(|| format!("the game has no {}", orbe_project::FILE_NAME))?;
+        let project_text =
+            std::str::from_utf8(project_bytes).map_err(|_| "the project file is not text")?;
+        let project = Project::from_text(project_text).map_err(|e| e.to_string())?;
+        let main = project
+            .main_scene
+            .clone()
+            .ok_or("the project has no main scene to start with")?;
+        let scene_bytes = pack
+            .get(&main)
+            .ok_or_else(|| format!("the main scene {main} is not in the game"))?;
+        let scene_text =
+            std::str::from_utf8(scene_bytes).map_err(|_| format!("{main} is not text"))?;
+        let tree = SceneTree::from_text(scene_text).map_err(|e| format!("{main}: {e}"))?;
+        let folder = scene_folder(&main);
+        let mut textures = Textures::new();
+        let mut problems = Vec::new();
+        let mut images = 0;
+        let wanted: BTreeSet<&str> = tree
+            .subtree(tree.root())
+            .into_iter()
+            .filter_map(|h| match tree.property(h, "texture") {
+                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
+                _ => None,
+            })
+            .collect();
+        for (n, value) in wanted.into_iter().enumerate() {
+            if n >= MAX_IMAGES {
+                problems.push("the scene names too many images".into());
+                break;
+            }
+            match load_texture(pack, &folder, value) {
+                Ok(texture) => {
+                    textures.insert(value, texture);
+                    images += 1;
+                }
+                Err(e) => problems.push(format!("{value}: {e}")),
+            }
+        }
+        Ok(Content {
+            project,
+            tree,
+            textures,
+            images,
+            problems,
+        })
+    }
+}
+
+/// The folders a `res://` scene path sits in.
+fn scene_folder(main: &str) -> Vec<String> {
+    match ResPath::parse(main) {
+        Ok(p) => {
+            let mut segments = p.segments().to_vec();
+            segments.pop();
+            segments
+        }
+        Err(_) => Vec::new(),
+    }
+}
+
+fn load_texture(pack: &Pack, folder: &[String], value: &str) -> Result<Texture, String> {
+    let key = key_for(folder, value).ok_or("the path must be inside the game")?;
+    if !key.to_ascii_lowercase().ends_with(".png") {
+        return Err("only PNG images are loaded".into());
+    }
+    let bytes = pack.get(&key).ok_or("the image is not in the game")?;
+    Texture::from_png(bytes).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn png() -> Vec<u8> {
+        include_bytes!("../../../misc/logo/hicolor/128x128/apps/dev.danielmiguelt.Orbe.png")
+            .to_vec()
+    }
+
+    fn refused(pack: &Pack) -> String {
+        match Content::from_pack(pack) {
+            Err(e) => e,
+            Ok(_) => String::new(),
+        }
+    }
+
+    fn game(scene: &str) -> Pack {
+        let mut p = Pack::new();
+        p.insert(
+            "project.orbe",
+            b"orbe_project 1\nname = \"G\"\nmain_scene = \"res://levels/one.orbe\"\n".to_vec(),
+        )
+        .unwrap();
+        p.insert("levels/one.orbe", scene.as_bytes().to_vec())
+            .unwrap();
+        p.insert("art/a.png", png()).unwrap();
+        p.insert("levels/b.png", png()).unwrap();
+        p
+    }
+
+    fn scene_with(textures: &[&str]) -> String {
+        let mut t = SceneTree::new("World", "Node2D").unwrap();
+        let root = t.root();
+        for (i, v) in textures.iter().enumerate() {
+            let s = t.add_child(root, &format!("S{i}"), "Sprite2D").unwrap();
+            t.set_property(s, "texture", Variant::from(*v)).unwrap();
+        }
+        t.to_text()
+    }
+
+    #[test]
+    fn a_game_is_read_with_its_images_found_from_the_root_and_from_the_scene() {
+        let pack = game(&scene_with(&["res://art/a.png", "b.png", "./b.png"]));
+        let c = Content::from_pack(&pack).unwrap();
+        assert_eq!(c.project.name, "G");
+        assert!(c.problems.is_empty(), "{:?}", c.problems);
+        assert!(c.textures.get("res://art/a.png").is_some());
+        assert!(c.textures.get("b.png").is_some());
+        assert_eq!(c.images, 3);
+    }
+
+    #[test]
+    fn a_bad_image_is_a_problem_and_the_game_still_loads() {
+        let pack = game(&scene_with(&[
+            "res://missing.png",
+            "../../x.png",
+            "res://../x.png",
+            "user://x.png",
+            "https://x/y.png",
+            "res://art/a.jpg",
+        ]));
+        let c = Content::from_pack(&pack).unwrap();
+        assert_eq!(c.problems.len(), 6, "{:?}", c.problems);
+        assert!(c.textures.get("res://missing.png").is_none());
+    }
+
+    #[test]
+    fn a_pack_without_a_project_or_first_scene_is_refused_with_a_reason() {
+        assert!(refused(&Pack::new()).contains("project.orbe"));
+        let mut p = Pack::new();
+        p.insert("project.orbe", b"orbe_project 1\n".to_vec())
+            .unwrap();
+        assert!(refused(&p).contains("main scene"));
+        p.insert(
+            "project.orbe",
+            b"orbe_project 1\nmain_scene = \"res://a.orbe\"\n".to_vec(),
+        )
+        .unwrap();
+        assert!(refused(&p).contains("not in the game"));
+        p.insert("a.orbe", b"garbage".to_vec()).unwrap();
+        assert!(refused(&p).contains("a.orbe"));
+        p.insert("a.orbe", vec![0xFF, 0xFE]).unwrap();
+        assert!(!refused(&p).is_empty());
+    }
+
+    #[test]
+    fn keys_never_leave_the_game() {
+        let folder = vec!["levels".to_string()];
+        assert_eq!(key_for(&folder, "b.png").as_deref(), Some("levels/b.png"));
+        assert_eq!(
+            key_for(&folder, "../art/a.png").as_deref(),
+            Some("art/a.png")
+        );
+        assert_eq!(key_for(&folder, "../../a.png"), None);
+        assert_eq!(key_for(&folder, "/etc/passwd"), None);
+        assert_eq!(key_for(&folder, "user://a"), None);
+        assert_eq!(key_for(&[], "res://x/../a.png").as_deref(), Some("a.png"));
+    }
+
+    #[test]
+    fn an_exported_game_loads_from_the_pack_it_carries() {
+        let dir = std::env::temp_dir().join(format!("orbe-player-e2e-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let player = dir.join("player");
+        std::fs::write(&player, b"not a real player").unwrap();
+        let pack = game(&scene_with(&["res://art/a.png"]));
+        let out = dir.join("game");
+        orbe_export::export_executable(&player, &pack, &out).unwrap();
+        let carried = orbe_export::embedded_pack(&out).unwrap().unwrap();
+        let c = Content::from_pack(&carried).unwrap();
+        assert_eq!((c.project.name.as_str(), c.images), ("G", 1));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: MIT
+//! Orbe's player. A game exported from the editor is this program with the game's pack appended,
+//! so it needs nothing beside it. For trying a game out it also takes a pack file or a project
+//! folder: `orbe-player [--check] [game.orbepack | project-folder]`.
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
+use eframe::egui;
+use orbe_export::Pack;
+use orbe_input::{Event, Input};
+use orbe_math::{Color, Vec2};
+use orbe_player::Content;
+use orbe_render::{build_draw_list_with, render, MAX_DIMENSION};
+use orbe_render3d::{build_scene3d, is_space, prepare, render3d, Orbit};
+use orbe_runtime::Game;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+/// Longest step the game takes at once, so a stalled window does not make it jump.
+const MAX_STEP: f64 = 0.1;
+/// Largest side of the picture, in pixels; a bigger window is drawn smaller and stretched.
+const MAX_SIDE: u32 = 1600;
+/// The colour behind the scene, linear.
+const CLEAR: Color = Color {
+    r: 0.012,
+    g: 0.014,
+    b: 0.02,
+    a: 1.0,
+};
+
+/// Where the game comes from.
+enum Source {
+    /// The pack carried by this program.
+    Embedded(Pack),
+    /// A pack file or a project folder given on the command line.
+    Given(PathBuf),
+}
+
+fn main() -> ExitCode {
+    let mut check = false;
+    let mut given = None;
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--version" | "-V" => {
+                println!("orbe-player {}", env!("CARGO_PKG_VERSION"));
+                return ExitCode::SUCCESS;
+            }
+            "--help" | "-h" => {
+                println!("Usage: orbe-player [--check] [game.orbepack | project-folder]");
+                println!("       orbe-player --export project-folder output-file");
+                return ExitCode::SUCCESS;
+            }
+            "--export" => {
+                return match (args.next(), args.next(), args.next()) {
+                    (Some(folder), Some(out), None) => export(Path::new(&folder), Path::new(&out)),
+                    _ => fail("--export takes a project folder and an output file", true),
+                };
+            }
+            "--check" => check = true,
+            path => given = Some(PathBuf::from(path)),
+        }
+    }
+    let source = match find_source(given) {
+        Ok(source) => source,
+        Err(e) => return fail(&e, check),
+    };
+    let loaded = load(source);
+    if check {
+        return match loaded {
+            Ok(content) => {
+                println!(
+                    "{}: ok ({} images, {} problems)",
+                    content.project.name,
+                    content.images,
+                    content.problems.len()
+                );
+                for p in &content.problems {
+                    println!("  {p}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => fail(&e, true),
+        };
+    }
+    let title = match &loaded {
+        Ok(c) if !c.project.name.is_empty() => c.project.name.clone(),
+        _ => "Orbe".to_string(),
+    };
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title(title.clone())
+            .with_inner_size([1280.0, 720.0])
+            .with_min_inner_size([320.0, 200.0]),
+        ..Default::default()
+    };
+    let result = eframe::run_native(
+        &title,
+        options,
+        Box::new(move |_cc| Ok(Box::new(Player::new(loaded)))),
+    );
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => fail(&e.to_string(), true),
+    }
+}
+
+/// Makes a game of the project in `folder` for the platform this player runs on: a copy of this
+/// program with the game's pack appended.
+fn export(folder: &Path, out: &Path) -> ExitCode {
+    let result = (|| -> Result<usize, String> {
+        let pack = Pack::from_folder(folder).map_err(|e| e.to_string())?;
+        let me = std::env::current_exe().map_err(|e| e.to_string())?;
+        orbe_export::export_executable(&me, &pack, out).map_err(|e| e.to_string())?;
+        Ok(pack.len())
+    })();
+    match result {
+        Ok(files) => {
+            println!("{}: {files} files", out.display());
+            ExitCode::SUCCESS
+        }
+        Err(e) => fail(&e, true),
+    }
+}
+
+fn fail(message: &str, print: bool) -> ExitCode {
+    if print {
+        eprintln!("orbe-player: {message}");
+    }
+    ExitCode::FAILURE
+}
+
+fn find_source(given: Option<PathBuf>) -> Result<Source, String> {
+    if let Some(path) = given {
+        return Ok(Source::Given(path));
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    match orbe_export::embedded_pack(&exe).map_err(|e| e.to_string())? {
+        Some(pack) => Ok(Source::Embedded(pack)),
+        None => Err("this player carries no game; give it a pack file or a project folder".into()),
+    }
+}
+
+fn load(source: Source) -> Result<Content, String> {
+    let pack = match source {
+        Source::Embedded(pack) => pack,
+        Source::Given(path) => pack_from(&path)?,
+    };
+    Content::from_pack(&pack).map_err(|e| e.to_string())
+}
+
+fn pack_from(path: &Path) -> Result<Pack, String> {
+    if path.is_dir() {
+        Pack::from_folder(path).map_err(|e| e.to_string())
+    } else {
+        // A pack file, or a program that carries one.
+        if let Some(pack) = orbe_export::embedded_pack(path).map_err(|e| e.to_string())? {
+            return Ok(pack);
+        }
+        let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        Pack::from_bytes(&bytes).map_err(|e| e.to_string())
+    }
+}
+
+/// The key code the game sees for an egui key; a key Orbe has no name for gets one nothing is
+/// bound to.
+fn key_code(key: egui::Key) -> u32 {
+    use egui::Key;
+    let name = match key {
+        Key::ArrowLeft => "ArrowLeft",
+        Key::ArrowRight => "ArrowRight",
+        Key::ArrowUp => "ArrowUp",
+        Key::ArrowDown => "ArrowDown",
+        Key::Num0 => "Num0",
+        Key::Num1 => "Num1",
+        Key::Num2 => "Num2",
+        Key::Num3 => "Num3",
+        Key::Num4 => "Num4",
+        Key::Num5 => "Num5",
+        Key::Num6 => "Num6",
+        Key::Num7 => "Num7",
+        Key::Num8 => "Num8",
+        Key::Num9 => "Num9",
+        other => other.name(),
+    };
+    orbe_input::key_code(name).unwrap_or(u32::MAX)
+}
+
+struct Running {
+    game: Game,
+    content: Content,
+    orbit: Orbit,
+    frames: u64,
+    reported: usize,
+    texture: Option<egui::TextureHandle>,
+    last_error: Option<String>,
+}
+
+struct Player {
+    state: Result<Running, String>,
+}
+
+impl Player {
+    fn new(loaded: Result<Content, String>) -> Player {
+        let state = loaded.map(|content| {
+            let mut orbit = Orbit::default();
+            orbit.frame(&build_scene3d(&content.tree));
+            let game = Game::new(content.tree.clone(), content.project.input.clone());
+            let last_error = content.problems.first().cloned();
+            Running {
+                game,
+                content,
+                orbit,
+                frames: 0,
+                reported: 0,
+                texture: None,
+                last_error,
+            }
+        });
+        Player { state }
+    }
+}
+
+impl eframe::App for Player {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        match &mut self.state {
+            Err(message) => {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    ui.centered_and_justified(|ui| {
+                        ui.label(message.as_str());
+                    });
+                });
+            }
+            Ok(running) => running.frame(ui, &ctx),
+        }
+    }
+}
+
+impl Running {
+    fn frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let dt = ctx.input(|i| {
+            for event in &i.events {
+                match event {
+                    egui::Event::Key {
+                        key,
+                        pressed,
+                        repeat: false,
+                        ..
+                    } => self.game.handle(Event::Button {
+                        input: Input::Key(key_code(*key)),
+                        down: *pressed,
+                    }),
+                    egui::Event::PointerButton {
+                        button, pressed, ..
+                    } => self.game.handle(Event::Button {
+                        input: Input::MouseButton(match button {
+                            egui::PointerButton::Primary => 0,
+                            egui::PointerButton::Secondary => 1,
+                            egui::PointerButton::Middle => 2,
+                            egui::PointerButton::Extra1 => 3,
+                            egui::PointerButton::Extra2 => 4,
+                        }),
+                        down: *pressed,
+                    }),
+                    _ => {}
+                }
+            }
+            f64::from(i.stable_dt)
+        });
+        let dt = if dt.is_finite() {
+            dt.clamp(0.0, MAX_STEP)
+        } else {
+            0.0
+        };
+        self.game.update(dt);
+        self.frames = self.frames.wrapping_add(1);
+        let failures = self.game.failures();
+        if failures.len() > self.reported {
+            if let Some(f) = failures.get(self.reported) {
+                self.last_error = Some(format!("{}: {}", f.node, f.error));
+            }
+            self.reported = failures.len();
+        }
+        // Sound is not played yet: the requests are taken so they do not pile up.
+        let _ = self.game.take_sounds();
+        let size = ui.available_size();
+        let scale = (MAX_SIDE as f32 / size.x.max(size.y).max(1.0)).min(1.0);
+        let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);
+        let h = ((size.y * scale) as u32).clamp(1, MAX_DIMENSION);
+        let tree = self.game.tree();
+        let image = if is_space(tree) {
+            render3d(&prepare(tree, &self.orbit, false), w, h, CLEAR)
+        } else {
+            render(
+                &build_draw_list_with(tree, &self.content.textures),
+                w,
+                h,
+                CLEAR,
+            )
+        };
+        if let Ok(image) = image {
+            let pixels = egui::ColorImage::from_rgba_unmultiplied(
+                [image.width() as usize, image.height() as usize],
+                image.pixels(),
+            );
+            match &mut self.texture {
+                Some(t) => t.set(pixels, egui::TextureOptions::LINEAR),
+                None => {
+                    self.texture =
+                        Some(ctx.load_texture("game", pixels, egui::TextureOptions::LINEAR));
+                }
+            }
+        }
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(egui::Color32::BLACK))
+            .show(ui, |ui| {
+                if let Some(texture) = &self.texture {
+                    let response = ui.add(
+                        egui::Image::new(texture)
+                            .fit_to_exact_size(size)
+                            .sense(egui::Sense::hover()),
+                    );
+                    if let Some(pos) = response.hover_pos() {
+                        let rel = pos - response.rect.min;
+                        self.game.handle(Event::MousePosition(Vec2::new(
+                            rel.x * (1.0 / scale),
+                            rel.y * (1.0 / scale),
+                        )));
+                    }
+                }
+            });
+        ctx.request_repaint();
+    }
+}

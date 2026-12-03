@@ -1,0 +1,17 @@
+[package]
+name = "orbe-export"
+description = "Orbe's exporter: packs a game's folder into one file and builds a runnable game from it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-project = { path = "../project" }
+
+[dev-dependencies]
+
+[lints]
+workspace = true
