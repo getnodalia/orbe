@@ -10,6 +10,7 @@
 //! also owns `space.unmade.GlobalMenu`. With any other registrar, or none, nothing is registered.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::menu::{self, MenuCommand, MenuEntry};
@@ -269,9 +270,15 @@ impl MenuObject {
 pub struct GlobalMenu {
     _conn: Connection,
     shared: Arc<Mutex<Shared>>,
+    shown: Arc<AtomicBool>,
 }
 
 impl GlobalMenu {
+    /// Whether the desktop's top bar took the menus. When it did not, the window shows its own.
+    pub fn is_shown(&self) -> bool {
+        self.shown.load(Ordering::Relaxed)
+    }
+
     /// The items chosen in the desktop's top bar since the last call.
     pub fn take(&self) -> Vec<MenuCommand> {
         std::mem::take(
@@ -300,7 +307,7 @@ fn nodalix_registrar(conn: &Connection) -> bool {
 }
 
 /// Hand the menu to the registrar, when it is Nodalix's.
-fn register(conn: &Connection) {
+fn register(conn: &Connection, shown: &AtomicBool) {
     let path = zbus::zvariant::ObjectPath::from_static_str_unchecked(MENU_PATH);
     let accepted = nodalix_registrar(conn)
         && conn
@@ -312,7 +319,7 @@ fn register(conn: &Connection) {
                 &(std::process::id(), path),
             )
             .is_ok();
-    let _ = accepted;
+    shown.store(accepted, Ordering::Relaxed);
 }
 
 /// Export the menus and register them with the desktop's registrar, now and whenever a registrar
@@ -336,9 +343,11 @@ pub fn install(wake: Wake, wayland: bool) -> Option<GlobalMenu> {
             return None;
         }
     };
-    register(&conn);
+    let shown = Arc::new(AtomicBool::new(false));
+    register(&conn, &shown);
     // The registrar may start after the launcher, or restart with the shell: register whenever it appears.
     let watch = conn.clone();
+    let watch_shown = shown.clone();
     let spawned = std::thread::Builder::new()
         .name("global-menu".into())
         .spawn(move || {
@@ -353,7 +362,7 @@ pub fn install(wake: Wake, wayland: bool) -> Option<GlobalMenu> {
                 if (args.name().as_str() == REGISTRAR || args.name().as_str() == NODALIX_MENU)
                     && args.new_owner().is_some()
                 {
-                    register(&watch);
+                    register(&watch, &watch_shown);
                 }
             }
         });
@@ -362,6 +371,7 @@ pub fn install(wake: Wake, wayland: bool) -> Option<GlobalMenu> {
     Some(GlobalMenu {
         _conn: conn,
         shared,
+        shown,
     })
 }
 
