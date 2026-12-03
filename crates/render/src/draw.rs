@@ -10,6 +10,9 @@ use std::sync::Arc;
 /// Most points a polygon may have; longer ones are skipped.
 pub const MAX_POLYGON_POINTS: usize = 65_536;
 
+/// Most points a `Line2D` may have; longer ones are skipped (each segment becomes shapes).
+pub const MAX_LINE_POINTS: usize = 4096;
+
 /// What to draw.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Shape {
@@ -90,7 +93,12 @@ fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
 }
 
 fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
-    let Variant::Array(items) = tree.property(h, "polygon")? else {
+    point_list(tree, h, "polygon", 3)
+}
+
+/// The points of an array property (pairs of numbers or vectors), at least `min` of them.
+fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Option<Vec<Vec2>> {
+    let Variant::Array(items) = tree.property(h, key)? else {
         return None;
     };
     if items.len() > MAX_POLYGON_POINTS * 2 {
@@ -119,7 +127,7 @@ fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
         })
     };
     let points = points?;
-    (points.len() >= 3 && points.len() <= MAX_POLYGON_POINTS && points.iter().all(|p| finite(*p)))
+    (points.len() >= min && points.len() <= MAX_POLYGON_POINTS && points.iter().all(|p| finite(*p)))
         .then_some(points)
 }
 
@@ -214,6 +222,29 @@ pub(crate) fn build_with_nodes(
                         nodes.push(f.node);
                     }
                 }
+                "Line2D" => {
+                    let width = match tree.property(f.node, "width") {
+                        Some(v) => number(v).unwrap_or(10.0),
+                        None => 10.0,
+                    };
+                    let closed =
+                        matches!(tree.property(f.node, "closed"), Some(Variant::Bool(true)));
+                    if let Some(points) =
+                        point_list(tree, f.node, "points", 2).filter(|p| p.len() <= MAX_LINE_POINTS)
+                    {
+                        let c =
+                            color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+                        for quad in line_polygons(&points, width, closed) {
+                            list.items.push(DrawItem {
+                                world,
+                                z,
+                                shape: Shape::Polygon(quad),
+                                color: multiply(c, modulate),
+                            });
+                            nodes.push(f.node);
+                        }
+                    }
+                }
                 "Sprite2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
@@ -289,6 +320,57 @@ pub(crate) fn build_with_nodes(
     let (items, nodes) = pairs.into_iter().unzip();
     list.items = items;
     (list, nodes)
+}
+
+/// The shapes that paint a polyline `width` wide: one quad per segment and a round joint at every
+/// vertex that two segments share. Empty for a non-finite or non-positive width.
+fn line_polygons(points: &[Vec2], width: f32, closed: bool) -> Vec<Vec<Vec2>> {
+    if !width.is_finite() || width <= 0.0 {
+        return Vec::new();
+    }
+    let half = width.min(1.0e6) / 2.0;
+    let mut out = Vec::new();
+    let n = points.len();
+    let segments = if closed && n > 2 {
+        n
+    } else {
+        n.saturating_sub(1)
+    };
+    for i in 0..segments {
+        let (Some(a), Some(b)) = (points.get(i), points.get((i + 1) % n)) else {
+            continue;
+        };
+        let d = Vec2::new(b.x - a.x, b.y - a.y);
+        let len = (d.x * d.x + d.y * d.y).sqrt();
+        if len > 0.0 && len.is_finite() {
+            let nx = -d.y / len * half;
+            let ny = d.x / len * half;
+            out.push(vec![
+                Vec2::new(a.x + nx, a.y + ny),
+                Vec2::new(b.x + nx, b.y + ny),
+                Vec2::new(b.x - nx, b.y - ny),
+                Vec2::new(a.x - nx, a.y - ny),
+            ]);
+        }
+    }
+    let joints: Vec<usize> = if closed && n > 2 {
+        (0..n).collect()
+    } else {
+        (1..n.saturating_sub(1)).collect()
+    };
+    for i in joints {
+        if let Some(c) = points.get(i) {
+            out.push(
+                (0..8)
+                    .map(|k| {
+                        let t = k as f32 * std::f32::consts::TAU / 8.0;
+                        Vec2::new(c.x + half * t.cos(), c.y + half * t.sin())
+                    })
+                    .collect(),
+            );
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -414,5 +496,61 @@ mod tests {
         t.set_property(s, "centered", Variant::Bool(false)).unwrap();
         let list = build_draw_list_with(&t, &store);
         assert_eq!(list.items[0].world.apply(Vec2::ZERO), Vec2::ZERO);
+    }
+
+    #[test]
+    fn a_line_becomes_a_quad_per_segment_and_a_joint_per_corner() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Line2D").unwrap();
+        let pts: Vec<Variant> = [0.0, 0.0, 10.0, 0.0, 10.0, 10.0]
+            .iter()
+            .map(|f| Variant::Float(*f))
+            .collect();
+        t.set_property(l, "points", Variant::Array(pts)).unwrap();
+        t.set_property(l, "width", Variant::Float(2.0)).unwrap();
+        // Two segments and one joint.
+        assert_eq!(build_draw_list(&t).items.len(), 3);
+        t.set_property(l, "closed", Variant::Bool(true)).unwrap();
+        // Three segments and three joints.
+        assert_eq!(build_draw_list(&t).items.len(), 6);
+        let first = &build_draw_list(&t).items[0];
+        assert!(
+            matches!(&first.shape, Shape::Polygon(q) if q[0] == Vec2::new(0.0, 1.0) && q[3] == Vec2::new(0.0, -1.0)),
+            "{:?}",
+            first.shape
+        );
+    }
+
+    #[test]
+    fn hostile_lines_draw_nothing() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Line2D").unwrap();
+        let nan: Vec<Variant> = vec![Variant::Float(f64::NAN); 4];
+        t.set_property(l, "points", Variant::Array(nan)).unwrap();
+        assert!(build_draw_list(&t).items.is_empty());
+        let ok: Vec<Variant> = [0.0, 0.0, 5.0, 0.0]
+            .iter()
+            .map(|f| Variant::Float(*f))
+            .collect();
+        t.set_property(l, "points", Variant::Array(ok)).unwrap();
+        for w in [-3.0, 0.0] {
+            t.set_property(l, "width", Variant::Float(w)).unwrap();
+            assert!(build_draw_list(&t).items.is_empty(), "width {w}");
+        }
+        // A width that is not a number is not drawn wildly: the default applies.
+        t.set_property(l, "width", Variant::Float(f64::NAN))
+            .unwrap();
+        assert_eq!(build_draw_list(&t).items.len(), 1);
+        // One point is not a line.
+        t.set_property(l, "width", Variant::Float(2.0)).unwrap();
+        t.set_property(
+            l,
+            "points",
+            Variant::Array(vec![Variant::Float(1.0), Variant::Float(1.0)]),
+        )
+        .unwrap();
+        assert!(build_draw_list(&t).items.is_empty());
     }
 }
