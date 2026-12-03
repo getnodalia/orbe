@@ -13,7 +13,7 @@
 use orbe_core::{ResPath, Scheme, Variant};
 use orbe_export::Pack;
 use orbe_project::Project;
-use orbe_render::{Texture, Textures};
+use orbe_render::{Font, Texture, Textures, MAX_FONTS};
 use orbe_scene::SceneTree;
 use std::collections::BTreeSet;
 
@@ -101,6 +101,26 @@ impl Content {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        let fonts: BTreeSet<&str> = tree
+            .subtree(tree.root())
+            .into_iter()
+            .filter_map(|h| match tree.property(h, "font") {
+                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
+                _ => None,
+            })
+            .collect();
+        for (n, value) in fonts.into_iter().enumerate() {
+            if n >= MAX_FONTS {
+                problems.push("the scene names too many fonts".into());
+                break;
+            }
+            match load_font(pack, &folder, value) {
+                Ok(font) => {
+                    textures.insert_font(value, font);
+                }
+                Err(e) => problems.push(format!("{value}: {e}")),
+            }
+        }
         Ok(Content {
             project,
             tree,
@@ -142,6 +162,16 @@ fn load_texture(pack: &Pack, folder: &[String], value: &str) -> Result<Texture, 
     }
     let bytes = pack.get(&key).ok_or("the image is not in the game")?;
     Texture::from_png(bytes).map_err(|e| e.to_string())
+}
+
+fn load_font(pack: &Pack, folder: &[String], value: &str) -> Result<Font, String> {
+    let key = key_for(folder, value).ok_or("the path must be inside the game")?;
+    let lower = key.to_ascii_lowercase();
+    if !lower.ends_with(".ttf") && !lower.ends_with(".otf") {
+        return Err("only TrueType and OpenType fonts are loaded".into());
+    }
+    let bytes = pack.get(&key).ok_or("the font is not in the game")?;
+    Font::from_bytes(bytes.to_vec()).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

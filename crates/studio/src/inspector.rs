@@ -192,6 +192,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Text",
             specs: vec![
                 spec("text", "Text", Field::Text, Variant::Str(String::new())),
+                spec("font", "Font", Field::Text, Variant::Str(String::new())),
                 spec(
                     "font_size",
                     "Size",

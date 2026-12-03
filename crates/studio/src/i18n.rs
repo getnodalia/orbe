@@ -51,6 +51,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Field of view", "Campo de visión"),
     ("File", "Archivo"),
     ("Filter", "Filtro"),
+    ("Font", "Fuente"),
     ("Friction", "Fricción"),
     ("Game", "Juego"),
     ("Game view", "Vista del juego"),

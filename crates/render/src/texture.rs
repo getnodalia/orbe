@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Textures: images a sprite is painted with.
 
+use crate::font::Font;
 use crate::raster::{RenderError, MAX_DIMENSION, MAX_PIXELS};
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 /// How a texture is sampled between texels.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -64,6 +65,30 @@ impl Texture {
             width,
             height,
             texels,
+        })
+    }
+
+    /// A white texture whose alpha is `alpha` (`width * height` bytes), for text and masks.
+    pub fn from_alpha(width: u32, height: u32, alpha: &[u8]) -> Result<Texture, RenderError> {
+        if width == 0 || height == 0 {
+            return Err(RenderError::EmptyImage);
+        }
+        if width > MAX_DIMENSION
+            || height > MAX_DIMENSION
+            || u64::from(width) * u64::from(height) > MAX_PIXELS
+        {
+            return Err(RenderError::TooLarge);
+        }
+        if alpha.len() as u64 != u64::from(width) * u64::from(height) {
+            return Err(RenderError::WrongLength);
+        }
+        Ok(Texture {
+            width,
+            height,
+            texels: alpha
+                .iter()
+                .map(|a| [1.0, 1.0, 1.0, f32::from(*a) / 255.0])
+                .collect(),
         })
     }
 
@@ -138,11 +163,23 @@ impl Texture {
     }
 }
 
+/// Drawn text by (font path, text, size in hundredths of a pixel).
+type TextCache = BTreeMap<(String, String, u32), Arc<Texture>>;
+
 /// The textures a scene can name, looked up by the path its `texture` property holds.
 #[derive(Clone, Debug, Default)]
 pub struct Textures {
     map: BTreeMap<String, Arc<Texture>>,
+    fonts: BTreeMap<String, Font>,
+    /// Text already drawn, so a label that does not change is not filled again every frame.
+    text: Arc<Mutex<TextCache>>,
 }
+
+/// Most fonts one store may hold.
+pub const MAX_FONTS: usize = 256;
+
+/// Most drawn texts a store keeps; the cache starts over when it is full.
+const MAX_CACHED_TEXTS: usize = 512;
 
 /// Most textures one store may hold.
 pub const MAX_TEXTURES: usize = 65_536;
@@ -160,6 +197,42 @@ impl Textures {
         }
         self.map.insert(path.to_string(), Arc::new(texture));
         true
+    }
+
+    /// Adds or replaces the font at `path`. Returns `false` when the store is full.
+    pub fn insert_font(&mut self, path: &str, font: Font) -> bool {
+        if self.fonts.len() >= MAX_FONTS && !self.fonts.contains_key(path) {
+            return false;
+        }
+        self.fonts.insert(path.to_string(), font);
+        if let Ok(mut cache) = self.text.lock() {
+            cache.clear();
+        }
+        true
+    }
+
+    /// Whether a font is stored at `path`.
+    pub fn has_font(&self, path: &str) -> bool {
+        self.fonts.contains_key(path)
+    }
+
+    /// `text` drawn with the font at `path` at `px` pixels per em, as a white texture whose alpha
+    /// is the glyph coverage. `None` when there is no such font or nothing to draw.
+    pub fn text_texture(&self, path: &str, text: &str, px: f32) -> Option<Arc<Texture>> {
+        let font = self.fonts.get(path)?;
+        let key = (path.to_string(), text.to_string(), px.to_bits());
+        if let Some(hit) = self.text.lock().ok().and_then(|c| c.get(&key).cloned()) {
+            return Some(hit);
+        }
+        let bmp = font.render(text, px)?;
+        let tex = Arc::new(Texture::from_alpha(bmp.width, bmp.height, &bmp.alpha).ok()?);
+        if let Ok(mut cache) = self.text.lock() {
+            if cache.len() >= MAX_CACHED_TEXTS {
+                cache.clear();
+            }
+            cache.insert(key, tex.clone());
+        }
+        Some(tex)
     }
 
     /// The texture at `path`.
