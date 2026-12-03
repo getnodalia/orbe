@@ -2068,6 +2068,7 @@ dependencies = [
  "orbe-audio",
  "orbe-core",
  "orbe-editor",
+ "orbe-export",
  "orbe-image",
  "orbe-input",
  "orbe-math",

@@ -22,6 +22,7 @@ pub enum MenuCommand {
     Play,
     Stop,
     ProjectSettings,
+    Export,
 }
 
 impl MenuCommand {
@@ -41,6 +42,7 @@ impl MenuCommand {
             MenuCommand::Play => Action::Play,
             MenuCommand::Stop => Action::Stop,
             MenuCommand::ProjectSettings => Action::ShowDialog(Some(Dialog::Project)),
+            MenuCommand::Export => Action::ExportGame,
         }
     }
 }
@@ -90,6 +92,7 @@ pub fn tree() -> Vec<(String, Vec<MenuEntry>)> {
                 item(tr("Stop"), MenuCommand::Stop),
                 MenuEntry::Separator,
                 item(tr("Project settings"), MenuCommand::ProjectSettings),
+                item(tr("Export game"), MenuCommand::Export),
             ],
         ),
     ]
@@ -109,7 +112,7 @@ mod tests {
                 MenuEntry::Separator => None,
             })
             .collect();
-        assert_eq!(commands.len(), 13);
+        assert_eq!(commands.len(), 14);
         for (i, c) in commands.iter().enumerate() {
             assert!(!commands[i + 1..].contains(c), "{c:?} twice");
         }

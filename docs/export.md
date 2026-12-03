@@ -11,6 +11,8 @@ game and runs it; it does not yet cover every platform, sound or the editor's me
   duplicates, absurd sizes and damaged contents.
 - A pack can be **carried by a program**: the program's bytes, the pack, then a 16-byte trailer. A
   game is therefore one file.
+- **Game ▸ Export game** in the editor packs the project of the open scene and writes one file
+  for the platform the editor runs on, using the `orbe-player` that sits beside the editor.
 - **`orbe-player`** runs a game. Its source is the pack carried by its own executable, or a pack
   file, or a project folder given on the command line.
 
@@ -27,6 +29,6 @@ orbe-player --export my-game/ out/my-game # a single runnable file for this plat
 - Other platforms: `--export` copies the player it runs as, so it exports for the platform you are
   on. Exporting for another one needs that platform's player build; the release workflows will ship
   them (`Target` in `orbe-export` names the three).
-- Web, and a menu entry in the editor.
+- Web.
 - Only `.orbe` scenes, PNG images and WAV sounds are read by the engine; nothing else is packed
   specially.
