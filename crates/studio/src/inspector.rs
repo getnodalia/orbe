@@ -227,6 +227,30 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
+        "Area2D" => out.push(Section {
+            title: "Area",
+            specs: vec![
+                spec(
+                    "shape",
+                    "Shape",
+                    Field::Choice(&[("box", "Box"), ("circle", "Circle")]),
+                    Variant::Str("box".into()),
+                ),
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(32.0, 32.0)),
+                ),
+                spec(
+                    "radius",
+                    "Radius",
+                    between(0.0, 1.0e6, 0.5),
+                    Variant::Float(16.0),
+                ),
+                spec("monitoring", "Active", Field::Bool, Variant::Bool(true)),
+            ],
+        }),
         "RigidBody2D" | "StaticBody2D" => {
             let mut specs = vec![
                 spec(
@@ -511,8 +535,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
     match (kind, key) {
         ("MeshInstance3D", "size") => text("mesh") != "sphere",
         ("MeshInstance3D", "radius") => text("mesh") == "sphere",
-        ("RigidBody2D" | "StaticBody2D", "size") => text("shape") != "circle",
-        ("RigidBody2D" | "StaticBody2D", "radius") => text("shape") == "circle",
+        ("RigidBody2D" | "StaticBody2D" | "Area2D", "size") => text("shape") != "circle",
+        ("RigidBody2D" | "StaticBody2D" | "Area2D", "radius") => text("shape") == "circle",
         _ => true,
     }
 }

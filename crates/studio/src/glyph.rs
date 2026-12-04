@@ -62,6 +62,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "Camera2D" | "Camera3D" => "camera",
         "RigidBody2D" => "disc",
         "StaticBody2D" => "square",
+        "Area2D" => "marquee",
         "Node3D" => "axis",
         "MeshInstance3D" => "cube",
         "DirectionalLight3D" => "sun",

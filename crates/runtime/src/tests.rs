@@ -418,3 +418,94 @@ fn a_stopped_timer_does_nothing_and_hostile_waits_are_bounded() {
         );
     }
 }
+
+fn area_at(
+    t: &mut SceneTree,
+    kind: &str,
+    name: &str,
+    at: (f32, f32),
+    size: (f32, f32),
+) -> Handle<Node> {
+    let root = t.root();
+    let h = t.add_child(root, name, kind).unwrap();
+    t.set_property(h, "position", Variant::Vec2(Vec2::new(at.0, at.1)))
+        .unwrap();
+    t.set_property(h, "size", Variant::Vec2(Vec2::new(size.0, size.1)))
+        .unwrap();
+    h
+}
+
+#[test]
+fn an_area_counts_what_overlaps_it_and_tells_its_script() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    t.set_property(t.root(), "gravity", Variant::Vec2(Vec2::ZERO))
+        .unwrap();
+    let area = area_at(&mut t, "Area2D", "Zone", (0.0, 0.0), (100.0, 100.0));
+    t.set_property(
+        area,
+        "script",
+        Variant::Str(
+            "fn _entered(p) { print(\"in \" + p) }\nfn _exited(p) { print(\"out \" + p) }".into(),
+        ),
+    )
+    .unwrap();
+    let ball = area_at(&mut t, "RigidBody2D", "Ball", (300.0, 0.0), (20.0, 20.0));
+    t.set_property(ball, "velocity", Variant::Vec2(Vec2::new(-200.0, 0.0)))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    assert_eq!(g.tree().property(area, "overlap_count"), None);
+    for _ in 0..120 {
+        g.update(1.0 / 60.0);
+    }
+    // After two seconds the ball has crossed the zone (at 200 per second) and is gone.
+    assert_eq!(g.log(), ["in Ball", "out Ball"], "{:?}", g.log());
+    assert_eq!(
+        g.tree().property(area, "overlap_count"),
+        Some(&Variant::Int(0))
+    );
+}
+
+#[test]
+fn overlap_shapes_and_hostile_areas() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let area = area_at(&mut t, "Area2D", "Zone", (0.0, 0.0), (10.0, 10.0));
+    let near = area_at(&mut t, "StaticBody2D", "Near", (9.0, 0.0), (10.0, 10.0));
+    // A circle just reaching the corner of the box counts; one just short does not.
+    let ring = area_at(&mut t, "StaticBody2D", "Ring", (8.0, 8.0), (1.0, 1.0));
+    t.set_property(ring, "shape", Variant::Str("circle".into()))
+        .unwrap();
+    t.set_property(ring, "radius", Variant::Float(4.2)).unwrap();
+    let far = area_at(&mut t, "StaticBody2D", "Far", (500.0, 0.0), (10.0, 10.0));
+    let bad = area_at(&mut t, "StaticBody2D", "Bad", (0.0, 0.0), (10.0, 10.0));
+    t.set_property(bad, "position", Variant::Vec2(Vec2::new(f32::NAN, 0.0)))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.0);
+    let Some(Variant::Array(list)) = g.tree().property(area, "overlapping") else {
+        panic!("no list");
+    };
+    let names: Vec<String> = list.iter().map(|v| format!("{v:?}")).collect();
+    assert_eq!(
+        g.tree().property(area, "overlap_count"),
+        Some(&Variant::Int(1)),
+        "{names:?} (near {near:?}, far {far:?})"
+    );
+    // The ring at (8, 8) with radius 4.2 is 4.24 from the corner (5, 5)... it reaches only when bigger.
+    g.tree_mut()
+        .set_property(ring, "radius", Variant::Float(4.3))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(
+        g.tree().property(area, "overlap_count"),
+        Some(&Variant::Int(2))
+    );
+    // Turning monitoring off silences it.
+    g.tree_mut()
+        .set_property(area, "monitoring", Variant::Bool(false))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(
+        g.tree().property(area, "overlap_count"),
+        Some(&Variant::Int(0))
+    );
+}

@@ -22,14 +22,17 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
+mod areas;
 mod bodies;
 mod sound;
 mod timers;
 
+use areas::Areas;
+pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
@@ -81,6 +84,8 @@ pub struct Game {
     players: Vec<Playing>,
     sounds: Sounds,
     timers: Timers,
+    areas: Areas,
+    area_events: Vec<AreaEvent>,
 }
 
 /// The view of the game a running script gets.
@@ -201,6 +206,8 @@ impl Game {
             bodies,
             sounds,
             timers,
+            areas: Areas::default(),
+            area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
             actions,
@@ -311,6 +318,7 @@ impl Game {
             });
         }
         let fired = self.timers.step(&mut self.tree, dt);
+        let area_events = std::mem::take(&mut self.area_events);
         let Game {
             tree,
             scripts,
@@ -356,6 +364,14 @@ impl Game {
                     }
                 }
             }
+            for e in area_events.iter().filter(|e| e.area == s.node) {
+                let name = if e.entered { "_entered" } else { "_exited" };
+                if result.is_ok() && s.vm.has_function(name) {
+                    result =
+                        s.vm.call(name, &[Variant::Str(e.other.clone())], &mut host)
+                            .map(|_| ());
+                }
+            }
             if result.is_ok() && s.vm.has_function("_process") {
                 result =
                     s.vm.call("_process", &[Variant::Float(dt)], &mut host)
@@ -372,6 +388,7 @@ impl Game {
         }
         self.bodies.step(&mut self.tree, dt);
         self.sounds.step(&mut self.tree);
+        self.area_events = self.areas.step(&mut self.tree);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
     }
