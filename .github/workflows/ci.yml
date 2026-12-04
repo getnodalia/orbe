@@ -28,6 +28,8 @@ jobs:
           persist-credentials: false
       - name: No upstream name has come back
         run: python3 scripts/rebrand.py check
+      - name: The installers agree on the files Orbe opens
+        run: python3 scripts/check-file-associations.py
 
   linux:
     name: Linux editor builds and tests
