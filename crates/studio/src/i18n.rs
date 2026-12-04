@@ -12,6 +12,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Add property", "Añadir propiedad"),
     ("Ambient light", "Luz ambiente"),
     ("Appearance", "Aspecto"),
+    ("Area", "Área"),
     ("Autoplay", "Reproducir al empezar"),
     ("Autostart", "Iniciar al empezar"),
     ("Base colour", "Color base"),

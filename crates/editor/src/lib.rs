@@ -40,6 +40,7 @@ pub const NODE_KINDS: &[&str] = &[
     "Camera2D",
     "RigidBody2D",
     "StaticBody2D",
+    "Area2D",
     "Node3D",
     "MeshInstance3D",
     "Camera3D",

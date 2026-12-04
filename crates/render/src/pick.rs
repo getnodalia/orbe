@@ -109,7 +109,7 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
     }
     match kind {
         "Camera2D" => Some(Guide::Camera(centre)),
-        "RigidBody2D" | "StaticBody2D" => {
+        "RigidBody2D" | "StaticBody2D" | "Area2D" => {
             let circle =
                 matches!(tree.property(node, "shape"), Some(Variant::Str(s)) if s == "circle");
             if circle {
