@@ -160,6 +160,30 @@
         <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe" Name="DesktopShortcutChoice" Value="[DESKTOPSHORTCUTCHOICE]" Type="string" />
         <!-- Win+R "orbe". -->
         <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\orbe.exe" Value="[#OrbeExe]" Type="string" />
+        <!-- The files Orbe opens, the same ones the macOS bundle and the desktop entry declare
+             (scripts/check-file-associations.py checks the three agree). ProgIds are how Explorer
+             opens a file with Orbe. Nothing here sets HKCR\.<ext>'s default value, so the user's
+             current default app is left alone; Orbe is offered under "Open with" and in Settings >
+             Default apps. -->
+        <RegistryValue Root="HKCU" Key="Software\Classes\Orbe.Project" Value="Orbe project" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Orbe.Project\DefaultIcon" Value="&quot;[#OrbeExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Orbe.Project\shell\open\command" Value="&quot;[#OrbeExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Orbe.Scene" Value="Orbe scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Orbe.Scene\DefaultIcon" Value="&quot;[#OrbeExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Orbe.Scene\shell\open\command" Value="&quot;[#OrbeExe]&quot; &quot;%1&quot;" Type="string" />
+        <!-- "Open with": Windows reads only the value names under OpenWithProgids; the data is
+             ignored (WiX rejects an empty Value, so it repeats the ProgId). -->
+        <RegistryValue Root="HKCU" Key="Software\Classes\.godot\OpenWithProgids" Name="Orbe.Project" Value="Orbe.Project" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\.scn\OpenWithProgids" Name="Orbe.Scene" Value="Orbe.Scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\.tscn\OpenWithProgids" Name="Orbe.Scene" Value="Orbe.Scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\.escn\OpenWithProgids" Name="Orbe.Scene" Value="Orbe.Scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe\Capabilities" Name="ApplicationName" Value="Orbe" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe\Capabilities" Name="ApplicationDescription" Value="Orbe game engine and editor" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe\Capabilities\FileAssociations" Name=".godot" Value="Orbe.Project" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe\Capabilities\FileAssociations" Name=".scn" Value="Orbe.Scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe\Capabilities\FileAssociations" Name=".tscn" Value="Orbe.Scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\Nodalia\Orbe\Capabilities\FileAssociations" Name=".escn" Value="Orbe.Scene" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\RegisteredApplications" Name="Orbe" Value="Software\Nodalia\Orbe\Capabilities" Type="string" />
         <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
         <RemoveFolder Id="RemoveSuiteFolder" Directory="NodaliaSuiteFolder" On="uninstall" />
         <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="LocalProgramsFolder" On="uninstall" />

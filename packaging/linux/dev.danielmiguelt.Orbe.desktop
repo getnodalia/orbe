@@ -12,5 +12,5 @@ Terminal=false
 StartupNotify=true
 StartupWMClass=Orbe
 Categories=Development;IDE;
-MimeType=application/x-godot-project;
+MimeType=application/x-godot-project;application/x-godot-scene;
 Keywords=game;engine;editor;2d;3d;videojuego;motor;
