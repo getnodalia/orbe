@@ -14,6 +14,7 @@ authors are credited in `NOTICE`.
 | The word "Orbe" in those files, as outlines | Sora Project Authors | [Sora](https://github.com/sora-xor/sora-font) (`Sora[wght].ttf` from nodalia-design) | SIL OFL 1.1 | the wordmark |
 | `crates/render/src/text.rs` (the glyph table) | Orbe contributors | original work: a 5 by 7 pixel face for printable ASCII, with accents composed from the plain letters | MIT | the text a `Label` draws without a font file |
 | `examples/lago-sereno/` | Orbe contributors | original work: a procedural valley, lake and dusk sky built from noise and two shaders, no imported art | MIT | the example project that ships with Orbe |
+| `crates/import/tests/data/{t.scn,t.res,g.res}` | Orbe contributors | original work: three tiny files (a scene, a resource and a compressed resource) saved by the C++ editor from a generated scene | MIT | tests of the binary importer |
 
 Still upstream's and to be replaced before the first release: the macOS document icons in
 `misc/dist/macos*` (the packaging in `packaging/macos` does not use them), the Android and Apple embedded splash images and icons.
