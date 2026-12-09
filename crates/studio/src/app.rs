@@ -506,6 +506,10 @@ impl Studio {
                 self.play = None;
                 self.speaker = None;
                 let path = PathBuf::from(self.path_text.trim());
+                if crate::foreign::is_foreign(&path) {
+                    self.import_scene(&path);
+                    return;
+                }
                 let r = self.editor.open(&path);
                 if r.is_ok() {
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
@@ -629,6 +633,27 @@ impl Studio {
             }
             Err(e) => (e.to_string(), true),
         });
+    }
+
+    /// Opens a scene made for another engine as a new Orbe scene. It is saved beside the original
+    /// and never over it; the images are found from the original's folders.
+    fn import_scene(&mut self, path: &Path) {
+        match crate::foreign::read(path) {
+            Ok(imported) => {
+                self.editor = Editor::from_tree(imported.tree);
+                self.path_text = crate::foreign::native_path(path)
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                self.set_scene_file(path);
+                let name = path.display().to_string();
+                let mut text = tr_with("Imported {}", &name);
+                if imported.notes > 0 {
+                    text += &format!(" ({} {})", imported.notes, tr("notes"));
+                }
+                self.status = Some((text, false));
+            }
+            Err(e) => self.status = Some((e, true)),
+        }
     }
 
     /// Tells the editor which file the scene is in: its images and its project settings are read

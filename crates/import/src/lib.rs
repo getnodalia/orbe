@@ -22,6 +22,7 @@
 mod binary;
 mod file;
 mod import;
+mod native;
 mod value;
 
 pub use binary::{import_binary_resource, import_binary_scene, is_binary};
@@ -29,3 +30,4 @@ pub use import::{
     import_resource, import_scene, Connection, ExtResource, ImportError, ResourceImport,
     SceneImport, SubResource, Warning, MAX_FILE_BYTES,
 };
+pub use native::externals_to_paths;

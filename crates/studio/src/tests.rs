@@ -954,3 +954,35 @@ fn a_rectangle_can_be_added_edited_and_is_drawn() {
     let list = orbe_render::build_draw_list(s.editor.tree());
     assert_eq!(list.items.len(), 1);
 }
+
+#[test]
+fn a_scene_made_for_another_engine_opens_as_a_new_scene_beside_it() {
+    let (ctx, mut s) = studio();
+    let folder = std::env::temp_dir().join(format!("orbe-studio-import-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).unwrap();
+    let from = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../import/tests/data/t.scn");
+    let file = folder.join("level.scn");
+    std::fs::copy(from, &file).unwrap();
+
+    s.open_path(&file.to_string_lossy());
+    frame(&ctx, &mut s);
+    assert!(matches!(s.status(), Some((_, false))), "{:?}", s.status());
+    assert!(s.editor.tree().len() >= 2, "the nodes were read");
+    // The converted scene is saved beside the original and never over it.
+    assert_eq!(s.path_text, folder.join("level.orbe").to_string_lossy());
+
+    // A scene already there is not overwritten without asking.
+    std::fs::write(folder.join("level.orbe"), "keep").unwrap();
+    s.open_path(&file.to_string_lossy());
+    assert!(s.path_text.is_empty());
+
+    // A broken file is an error and leaves the open scene as it was.
+    let bad = folder.join("bad.tscn");
+    std::fs::write(&bad, "nothing").unwrap();
+    let before = s.editor.tree().len();
+    s.open_path(&bad.to_string_lossy());
+    assert!(matches!(s.status(), Some((_, true))));
+    assert_eq!(s.editor.tree().len(), before);
+    let _ = std::fs::remove_dir_all(folder);
+}

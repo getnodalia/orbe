@@ -34,6 +34,10 @@ pub fn system() -> Launcher {
                     if kind != Browse::Export {
                         dialog = dialog.add_filter(crate::i18n::tr("Orbe scene"), &["orbe"]);
                     }
+                    if kind == Browse::Open {
+                        dialog = dialog
+                            .add_filter(crate::i18n::tr("Scenes to import"), &["tscn", "scn"]);
+                    }
                     if let Some(dir) = near.as_deref().and_then(Path::parent) {
                         if dir.is_dir() {
                             dialog = dialog.set_directory(dir);
