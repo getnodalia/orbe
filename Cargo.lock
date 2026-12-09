@@ -2087,6 +2087,7 @@ dependencies = [
  "orbe-core",
  "orbe-editor",
  "orbe-export",
+ "orbe-gpu",
  "orbe-image",
  "orbe-input",
  "orbe-math",

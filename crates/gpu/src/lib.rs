@@ -161,6 +161,7 @@ pub struct Gpu {
     pipeline: wgpu::RenderPipeline,
     textured: wgpu::RenderPipeline,
     adapter_name: String,
+    software: bool,
 }
 
 /// Converts an IEEE half float to `f32`.
@@ -184,16 +185,27 @@ fn half_to_f32(h: u16) -> f32 {
 impl Gpu {
     /// Opens the best available adapter.
     pub fn new() -> Result<Gpu, GpuError> {
-        pollster::block_on(Self::open())
+        pollster::block_on(Self::open(wgpu::Backends::all()))
     }
 
-    async fn open() -> Result<Gpu, GpuError> {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    /// Opens the best adapter among the native graphics APIs (Vulkan, Metal, Direct3D 12),
+    /// leaving OpenGL out. A program that already owns an OpenGL context, such as the editor's
+    /// window, must use this one: asking OpenGL for a second context can abort the process.
+    pub fn new_native() -> Result<Gpu, GpuError> {
+        pollster::block_on(Self::open(wgpu::Backends::PRIMARY))
+    }
+
+    async fn open(backends: wgpu::Backends) -> Result<Gpu, GpuError> {
+        let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
+        descriptor.backends = backends;
+        let instance = wgpu::Instance::new(descriptor);
         let adapter = instance
             .request_adapter(&wgpu::RequestAdapterOptions::default())
             .await
             .map_err(|_| GpuError::NoAdapter)?;
-        let adapter_name = adapter.get_info().name;
+        let info = adapter.get_info();
+        let adapter_name = info.name;
+        let software = info.device_type == wgpu::DeviceType::Cpu;
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor::default())
             .await
@@ -324,6 +336,7 @@ impl Gpu {
             pipeline,
             textured,
             adapter_name,
+            software,
         })
     }
 
@@ -373,6 +386,12 @@ impl Gpu {
             },
         );
         Ok(gpu_texture.create_view(&wgpu::TextureViewDescriptor::default()))
+    }
+
+    /// Whether the adapter is a software implementation running on the processor, which is no
+    /// faster than the CPU renderer.
+    pub fn is_software(&self) -> bool {
+        self.software
     }
 
     /// The name of the adapter in use.
