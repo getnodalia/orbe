@@ -17,6 +17,7 @@ orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
 orbe-editor = { path = "../editor" }
+orbe-import = { path = "../import" }
 orbe-render = { path = "../render" }
 orbe-gpu = { path = "../gpu" }
 orbe-render3d = { path = "../render3d" }

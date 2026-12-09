@@ -59,6 +59,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Game view", "Vista del juego"),
     ("General", "General"),
     ("Gravity", "Gravedad"),
+    ("Imported {}", "Importada {}"),
     ("Inputs", "Entradas"),
     ("Inspector", "Inspector"),
     ("Interface", "Interfaz"),
@@ -120,6 +121,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Scene", "Escena"),
     ("Scene file", "Archivo de escena"),
     ("Scene settings", "Ajustes de escena"),
+    ("Scenes to import", "Escenas para importar"),
     ("Shape", "Forma"),
     ("Size", "Tamaño"),
     ("Smooth", "Suave"),
@@ -156,6 +158,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Window controls", "Controles de ventana"),
     ("Zoom", "Zoom"),
     ("files", "archivos"),
+    ("notes", "avisos"),
 ];
 
 /// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
