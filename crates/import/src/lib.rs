@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! Importers for projects made for the upstream engine, so existing scenes and resources open in
-//! Orbe: `.tscn` text scenes ([`import_scene`]) and `.tres` text resources ([`import_resource`]).
+//! Orbe: `.tscn` text scenes ([`import_scene`]), `.tres` text resources ([`import_resource`]), and
+//! the binary `.scn` scenes ([`import_binary_scene`]) and `.res` resources
+//! ([`import_binary_resource`]).
 //!
 //! The text format is read from its public documentation. Importing never panics: malformed files
 //! give an [`ImportError`], and anything the importer does not understand is kept as a
@@ -17,10 +19,12 @@
 //! | rectangles, transforms, quaternions, planes, boxes, bases | `{"$rect2": [x, y, w, h]}`, `{"$transform3d": [..12..]}`, ... |
 //! | anything else unsupported | `{"$raw": "<source text>"}` with a warning |
 
+mod binary;
 mod file;
 mod import;
 mod value;
 
+pub use binary::{import_binary_resource, import_binary_scene, is_binary};
 pub use import::{
     import_resource, import_scene, Connection, ExtResource, ImportError, ResourceImport,
     SceneImport, SubResource, Warning, MAX_FILE_BYTES,
