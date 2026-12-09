@@ -148,6 +148,7 @@ fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D
                     size: Vec2::new(16.0, 16.0),
                     texture: Arc::new(texture),
                     filter,
+                    uv: orbe_render::FULL_UV,
                 },
                 color: tint,
             },
@@ -198,6 +199,39 @@ fn sprites_match_the_cpu_rasteriser() {
                 close(c, g, 3),
                 "{filter:?} at ({x},{y}): cpu {c:?} gpu {g:?}"
             );
+        }
+    }
+}
+
+#[test]
+fn a_frame_of_a_sheet_and_a_mirrored_sprite_match_the_cpu_rasteriser() {
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.1, 0.1, 0.1, 1.0);
+    let at = Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, Vec2::new(8.0, 8.0));
+    for uv in [
+        [0.5, 0.0, 1.0, 0.5],
+        [0.0, 0.5, 0.5, 1.0],
+        [1.0, 0.0, 0.0, 1.0],
+        [0.0, 1.0, 1.0, 0.0],
+    ] {
+        let mut list = sprite_list(
+            checker(),
+            Filter::Nearest,
+            Color::new(1.0, 1.0, 1.0, 1.0),
+            at,
+        );
+        if let Some(DrawItem {
+            shape: Shape::Sprite { uv: slot, .. },
+            ..
+        }) = list.items.get_mut(1)
+        {
+            *slot = uv;
+        }
+        let cpu = render(&list, 32, 32, clear).unwrap();
+        let on_gpu = gpu.render(&list, 32, 32, clear).unwrap();
+        for (x, y) in [(10, 10), (13, 10), (20, 10), (10, 20), (20, 20), (2, 2)] {
+            let (c, g) = (cpu.pixel(x, y).unwrap(), on_gpu.pixel(x, y).unwrap());
+            assert!(close(c, g, 3), "{uv:?} at ({x},{y}): cpu {c:?} gpu {g:?}");
         }
     }
 }
@@ -265,6 +299,7 @@ fn many_sprites_and_degenerate_ones_do_not_fail() {
                 } else {
                     Filter::Nearest
                 },
+                uv: orbe_render::FULL_UV,
             },
             color: Color::new(1.0, 1.0, 1.0, if i % 11 == 0 { f32::NAN } else { 1.0 }),
         });

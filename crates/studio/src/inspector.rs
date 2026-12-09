@@ -157,6 +157,21 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Str(String::new()),
                 ),
                 spec("centered", "Centered", Field::Bool, Variant::Bool(true)),
+                spec("hframes", "Columns", Field::Int, Variant::Int(1)),
+                spec("vframes", "Rows", Field::Int, Variant::Int(1)),
+                spec("frame", "Frame", Field::Int, Variant::Int(0)),
+                spec(
+                    "flip_h",
+                    "Flip horizontally",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
+                    "flip_v",
+                    "Flip vertically",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
                 spec(
                     "size",
                     "Size",
