@@ -2,8 +2,9 @@
 //! The game view: the scene drawn by Orbe's own renderer into a texture.
 
 use egui::{ColorImage, Context, TextureHandle, TextureOptions};
+use orbe_gpu::Gpu;
 use orbe_math::Color;
-use orbe_render::{build_draw_list_with, render, Textures, MAX_DIMENSION};
+use orbe_render::{build_draw_list_with, render, Image, Textures, MAX_DIMENSION};
 use orbe_render3d::render3d;
 use orbe_scene::SceneTree;
 
@@ -41,14 +42,95 @@ pub struct Scene<'a> {
     pub view: View<'a>,
 }
 
+/// Which renderer draws the flat view.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Renderer {
+    /// The graphics card when there is a real one, the processor otherwise.
+    Auto,
+    /// Always the processor: the reference renderer.
+    Cpu,
+    /// The graphics adapter even when it is a software one.
+    Gpu,
+}
+
+impl Renderer {
+    /// What `ORBE_RENDERER` (`cpu`, `gpu` or anything else for automatic) asks for.
+    pub fn from_env() -> Renderer {
+        match std::env::var("ORBE_RENDERER")
+            .map(|v| v.trim().to_ascii_lowercase())
+            .as_deref()
+        {
+            Ok("cpu") => Renderer::Cpu,
+            Ok("gpu") => Renderer::Gpu,
+            _ => Renderer::Auto,
+        }
+    }
+}
+
 /// A cached picture of the scene.
-#[derive(Default)]
 pub struct Viewport {
     texture: Option<TextureHandle>,
     drawn: Option<Key>,
+    renderer: Renderer,
+    /// The graphics device, opened the first time it is wanted; `Some(None)` when there is none.
+    gpu: Option<Option<Gpu>>,
+}
+
+impl Default for Viewport {
+    fn default() -> Self {
+        Viewport::new(Renderer::from_env())
+    }
 }
 
 impl Viewport {
+    /// A viewport that draws with `renderer`.
+    pub fn new(renderer: Renderer) -> Viewport {
+        Viewport {
+            texture: None,
+            drawn: None,
+            renderer,
+            gpu: None,
+        }
+    }
+
+    /// The graphics device for the flat view, opened on first use; `None` when the processor draws.
+    fn device(&mut self) -> Option<&Gpu> {
+        if self.renderer == Renderer::Cpu {
+            return None;
+        }
+        let keep_software = self.renderer == Renderer::Gpu;
+        self.gpu
+            .get_or_insert_with(|| {
+                // Never OpenGL: the window already owns a context, and a second one can abort the
+                // process. A panic while probing the adapters is the same as having none.
+                std::panic::catch_unwind(|| Gpu::new_native().ok())
+                    .ok()
+                    .flatten()
+                    .filter(|g| keep_software || !g.is_software())
+            })
+            .as_ref()
+    }
+
+    /// The flat view as an image. A graphics error falls back to the processor, which draws the
+    /// same draw list.
+    fn flat(
+        &mut self,
+        tree: &SceneTree,
+        textures: &Textures,
+        width: u32,
+        height: u32,
+        clear: Color,
+    ) -> Option<Image> {
+        let list = build_draw_list_with(tree, textures);
+        let on_gpu = self
+            .device()
+            .and_then(|g| g.render(&list, width, height, clear).ok());
+        match on_gpu {
+            Some(image) => Some(image),
+            None => render(&list, width, height, clear).ok(),
+        }
+    }
+
     /// The picture of `tree` at `width` x `height` pixels, redrawn only when `revision`, the
     /// `generation` of `textures` or the size changed. `None` when the scene cannot be drawn at that size.
     pub fn picture(
@@ -86,9 +168,7 @@ impl Viewport {
         );
         if self.drawn != Some(key) {
             let image = match view {
-                View::Flat => {
-                    render(&build_draw_list_with(tree, textures), width, height, clear).ok()?
-                }
+                View::Flat => self.flat(tree, textures, width, height, clear)?,
                 View::Space { orbit, free } => {
                     render3d(&view3d::prepare(tree, orbit, free), width, height, clear).ok()?
                 }
@@ -118,5 +198,60 @@ impl Viewport {
     #[cfg(test)]
     pub fn key(&self) -> Option<Key> {
         self.drawn
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+
+    fn scene() -> SceneTree {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let r = t.add_child(root, "Box", "ColorRect").unwrap();
+        t.set_property(r, "position", Variant::Vec2(Vec2::new(8.0, 4.0)))
+            .unwrap();
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(16.0, 12.0)))
+            .unwrap();
+        t.set_property(r, "color", Variant::Color(Color::new(1.0, 0.25, 0.0, 1.0)))
+            .unwrap();
+        t
+    }
+
+    #[test]
+    fn the_processor_is_used_when_asked_for_and_the_graphics_card_draws_the_same_picture() {
+        let tree = scene();
+        let textures = Textures::default();
+        let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+        let mut cpu = Viewport::new(Renderer::Cpu);
+        assert!(cpu.device().is_none());
+        let reference = cpu.flat(&tree, &textures, 32, 24, clear).unwrap();
+        let mut gpu = Viewport::new(Renderer::Gpu);
+        if gpu.device().is_none() {
+            eprintln!("skipped: no graphics adapter");
+            return;
+        }
+        let drawn = gpu.flat(&tree, &textures, 32, 24, clear).unwrap();
+        assert_eq!((drawn.width(), drawn.height()), (32, 24));
+        // A rectangle on whole pixels has no antialiased edge, so the pictures agree to rounding.
+        let worst = reference
+            .pixels()
+            .iter()
+            .zip(drawn.pixels())
+            .map(|(a, b)| a.abs_diff(*b))
+            .max()
+            .unwrap();
+        assert!(worst <= 2, "the pictures differ by {worst}");
+    }
+
+    #[test]
+    fn a_software_adapter_is_left_to_the_processor_unless_forced() {
+        let mut auto = Viewport::new(Renderer::Auto);
+        let mut forced = Viewport::new(Renderer::Gpu);
+        if let Some(g) = forced.device() {
+            assert_eq!(auto.device().is_some(), !g.is_software());
+        }
     }
 }
