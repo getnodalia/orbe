@@ -214,12 +214,8 @@ struct Header {
     internal: Vec<(String, u64)>,
 }
 
-fn read_header(r: &mut Reader) -> R<Header> {
-    let magic = r.take(4)?;
-    if magic == b"RSCC" {
-        return Err("compressed binary resources are not read yet".to_string());
-    }
-    if magic != b"RSRC" {
+fn read_header(r: &mut Reader, compressed: bool) -> R<Header> {
+    if !compressed && r.take(4)? != b"RSRC" {
         return Err("this is not a binary scene or resource".to_string());
     }
     let big = r.u32()? != 0;
@@ -573,13 +569,79 @@ fn read_file(data: &[u8]) -> R<File> {
     if data.len() > MAX_FILE_BYTES {
         return Err("the file is too large".to_string());
     }
+    if data.get(..4) == Some(b"RSCC") {
+        return read_plain(&inflate(data)?, true);
+    }
+    read_plain(data, false)
+}
+
+/// Compression mode of a compressed file that holds zstd blocks.
+const MODE_ZSTD: u32 = 2;
+
+/// The bytes inside a compressed file, without the magic: `RSCC`, the mode, the block size, the total size, one
+/// compressed size per block, then the blocks. Only zstd is read; the total and every block are
+/// checked, so a hostile size can neither allocate much nor read past the file.
+fn inflate(data: &[u8]) -> R<Vec<u8>> {
+    use std::io::Read;
+    let mut r = Reader {
+        data,
+        pos: 4,
+        big: false,
+        real64: false,
+    };
+    let mode = r.u32()?;
+    if mode != MODE_ZSTD {
+        return Err(format!(
+            "this compressed file uses method {mode}, and only zstd (2) is read"
+        ));
+    }
+    let block = r.u32()? as usize;
+    let total = r.u32()? as usize;
+    if block == 0 {
+        return Err("the compressed file has blocks of no size".to_string());
+    }
+    if total > MAX_FILE_BYTES {
+        return Err("the file is too large once decompressed".to_string());
+    }
+    let count = total / block + 1;
+    if count.checked_mul(4).is_none_or(|n| n > r.left()) {
+        return Err("the compressed file ends inside its block table".to_string());
+    }
+    let sizes = (0..count)
+        .map(|_| r.u32().map(|n| n as usize))
+        .collect::<R<Vec<_>>>()?;
+    let mut out = Vec::with_capacity(total.min(MAX_FILE_BYTES));
+    for (i, csize) in sizes.into_iter().enumerate() {
+        let expected = total.saturating_sub(i.saturating_mul(block)).min(block);
+        let packed = r.take(csize)?;
+        if expected == 0 {
+            continue;
+        }
+        let mut decoder = ruzstd::decoding::StreamingDecoder::new(packed)
+            .map_err(|e| format!("block {i} is not zstd data: {e}"))?;
+        let before = out.len();
+        decoder
+            .by_ref()
+            .take(expected as u64 + 1)
+            .read_to_end(&mut out)
+            .map_err(|e| format!("block {i} is damaged: {e}"))?;
+        if out.len() - before != expected {
+            return Err(format!("block {i} does not have the size the file says"));
+        }
+    }
+    Ok(out)
+}
+
+/// `compressed` says the bytes are a decompressed stream: it has no magic (`RSCC` took its
+/// place) and its offsets count from its own start.
+fn read_plain(data: &[u8], compressed: bool) -> R<File> {
     let mut r = Reader {
         data,
         pos: 0,
         big: false,
         real64: false,
     };
-    let header = read_header(&mut r)?;
+    let header = read_header(&mut r, compressed)?;
     let mut warnings = Vec::new();
     let mut ext_paths = Vec::new();
     let mut ext_resources = BTreeMap::new();
@@ -1400,8 +1462,18 @@ mod tests {
         assert!(!is_binary(b"[gd_scene]"));
         let e = import_binary_scene(b"[gd_scene]").unwrap_err();
         assert!(e.message.contains("not a binary"));
+        let mut cut = b"RSCC".to_vec();
+        for n in [MODE_ZSTD, 4096, 10] {
+            cut.extend(n.to_le_bytes());
+        }
+        let e = import_binary_scene(&cut).unwrap_err();
+        assert!(e.message.contains("ends"), "{e}");
         let e = import_binary_scene(b"RSCC\0\0\0\0").unwrap_err();
-        assert!(e.message.contains("compressed"));
+        assert!(e.message.contains("only zstd"), "{e}");
+        let mut other = b"RSCC".to_vec();
+        other.extend(3u32.to_le_bytes());
+        let e = import_binary_scene(&other).unwrap_err();
+        assert!(e.message.contains("only zstd"), "{e}");
         let e = import_binary_resource(&file("Resource", &[], &[], &[])).unwrap_err();
         assert!(e.message.contains("no resource"));
     }

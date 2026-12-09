@@ -11,6 +11,7 @@ rust-version.workspace = true
 orbe-core = { path = "../core" }
 orbe-scene = { path = "../scene" }
 orbe-math = { path = "../math" }
+ruzstd = { version = "0.9.1", default-features = false, features = ["std"] }
 
 [lints]
 workspace = true
