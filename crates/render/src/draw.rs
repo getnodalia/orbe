@@ -29,8 +29,48 @@ pub enum Shape {
         texture: Arc<Texture>,
         /// How texels are sampled.
         filter: Filter,
+        /// The part of the image that is shown, as `[u0, v0, u1, v1]` in `0..=1`: the whole image
+        /// is `FULL_UV`, a frame of a sheet is a smaller rectangle, and a flipped sprite swaps the
+        /// ends.
+        uv: [f32; 4],
     },
 }
+
+/// Most columns or rows a sprite sheet may be cut into.
+const MAX_CELLS: i64 = 4096;
+
+/// How a `Sprite2D` shows its texture: the number of columns and rows the image is cut into
+/// (`hframes`, `vframes`), and the rectangle of the one picked by `frame`, counted along the rows
+/// and clamped to the sheet. `flip_h` and `flip_v` mirror what is shown.
+fn sheet(tree: &SceneTree, node: Handle<Node>) -> ((i64, i64), [f32; 4]) {
+    let cells = |name: &str| match tree.property(node, name) {
+        Some(Variant::Int(n)) => (*n).clamp(1, MAX_CELLS),
+        _ => 1,
+    };
+    let (h, v) = (cells("hframes"), cells("vframes"));
+    let frame = match tree.property(node, "frame") {
+        Some(Variant::Int(n)) => (*n).clamp(0, h * v - 1),
+        _ => 0,
+    };
+    let (col, row) = (frame % h, frame / h);
+    let mut uv = [
+        col as f32 / h as f32,
+        row as f32 / v as f32,
+        (col + 1) as f32 / h as f32,
+        (row + 1) as f32 / v as f32,
+    ];
+    let flag = |name: &str| matches!(tree.property(node, name), Some(Variant::Bool(true)));
+    if flag("flip_h") {
+        uv.swap(0, 2);
+    }
+    if flag("flip_v") {
+        uv.swap(1, 3);
+    }
+    ((h, v), uv)
+}
+
+/// The whole of a texture.
+pub const FULL_UV: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
 /// One shape with everything needed to paint it.
 #[derive(Clone, Debug, PartialEq)]
@@ -271,6 +311,7 @@ pub(crate) fn build_with_nodes(
                                     ),
                                     texture,
                                     filter: Filter::Linear,
+                                    uv: FULL_UV,
                                 },
                                 color: multiply(c, modulate),
                             });
@@ -299,7 +340,11 @@ pub(crate) fn build_with_nodes(
                         _ => None,
                     };
                     if let Some(texture) = texture {
-                        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+                        let (cells, uv) = sheet(tree, f.node);
+                        let natural = Vec2::new(
+                            texture.width() as f32 / cells.0 as f32,
+                            texture.height() as f32 / cells.1 as f32,
+                        );
                         let size = vec2(tree, f.node, "size")
                             .filter(|s| s.x > 0.0 && s.y > 0.0)
                             .unwrap_or(natural);
@@ -329,6 +374,7 @@ pub(crate) fn build_with_nodes(
                                 size,
                                 texture,
                                 filter,
+                                uv,
                             },
                             color: multiply(c, modulate),
                         });
@@ -544,6 +590,61 @@ mod tests {
         t.set_property(s, "centered", Variant::Bool(false)).unwrap();
         let list = build_draw_list_with(&t, &store);
         assert_eq!(list.items[0].world.apply(Vec2::ZERO), Vec2::ZERO);
+    }
+
+    #[test]
+    fn a_sprite_sheet_shows_one_frame_and_flips_it() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", "Sprite2D").unwrap();
+        t.set_property(s, "texture", Variant::Str("res://a.png".into()))
+            .unwrap();
+        let mut store = Textures::new();
+        store.insert(
+            "res://a.png",
+            Texture::from_rgba8(6, 4, &[255; 96]).unwrap(),
+        );
+        let shown = |t: &SceneTree| match &build_draw_list_with(t, &store).items[0].shape {
+            Shape::Sprite { size, uv, .. } => (*size, *uv),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(shown(&t), (Vec2::new(6.0, 4.0), FULL_UV));
+        t.set_property(s, "hframes", Variant::Int(3)).unwrap();
+        t.set_property(s, "vframes", Variant::Int(2)).unwrap();
+        // The frames count along the rows: frame 4 is the middle one of the second row.
+        t.set_property(s, "frame", Variant::Int(4)).unwrap();
+        let (size, uv) = shown(&t);
+        assert_eq!(size, Vec2::new(2.0, 2.0));
+        assert_eq!(uv, [1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0]);
+        t.set_property(s, "flip_h", Variant::Bool(true)).unwrap();
+        t.set_property(s, "flip_v", Variant::Bool(true)).unwrap();
+        assert_eq!(shown(&t).1, [2.0 / 3.0, 1.0, 1.0 / 3.0, 0.5]);
+        // A frame past the sheet or before it shows the nearest one; nonsense cuts show the image.
+        t.set_property(s, "flip_h", Variant::Bool(false)).unwrap();
+        t.set_property(s, "flip_v", Variant::Bool(false)).unwrap();
+        for frame in [-5, 99, i64::MAX, i64::MIN] {
+            t.set_property(s, "frame", Variant::Int(frame)).unwrap();
+            let (_, uv) = shown(&t);
+            assert!(
+                uv.iter().all(|v| (0.0..=1.0).contains(v)),
+                "{frame}: {uv:?}"
+            );
+        }
+        for cells in [0, -3, i64::MAX] {
+            t.set_property(s, "hframes", Variant::Int(cells)).unwrap();
+            t.set_property(s, "vframes", Variant::Int(cells)).unwrap();
+            let (size, uv) = shown(&t);
+            assert!(size.is_finite() && size.x > 0.0, "{cells}: {size:?}");
+            assert!(
+                uv.iter().all(|v| (0.0..=1.0).contains(v)),
+                "{cells}: {uv:?}"
+            );
+        }
+        t.set_property(s, "hframes", Variant::Str("x".into()))
+            .unwrap();
+        t.set_property(s, "vframes", Variant::Float(f64::NAN))
+            .unwrap();
+        assert_eq!(shown(&t), (Vec2::new(6.0, 4.0), FULL_UV));
     }
 
     #[test]

@@ -28,7 +28,8 @@ mod text;
 mod texture;
 
 pub use draw::{
-    build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, MAX_POLYGON_POINTS,
+    build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, FULL_UV,
+    MAX_POLYGON_POINTS,
 };
 pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
 pub use mesh::{

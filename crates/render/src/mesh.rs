@@ -173,7 +173,10 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
             continue;
         };
         if let Shape::Sprite {
-            texture, filter, ..
+            texture,
+            filter,
+            uv,
+            ..
         } = &item.shape
         {
             let (Some(&p0), Some(&p1), Some(&p2), Some(&p3)) =
@@ -191,12 +194,12 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
                 color,
             };
             let quad = [
-                corner(p0, 0.0, 0.0),
-                corner(p1, 1.0, 0.0),
-                corner(p2, 1.0, 1.0),
-                corner(p0, 0.0, 0.0),
-                corner(p2, 1.0, 1.0),
-                corner(p3, 0.0, 1.0),
+                corner(p0, uv[0], uv[1]),
+                corner(p1, uv[2], uv[1]),
+                corner(p2, uv[2], uv[3]),
+                corner(p0, uv[0], uv[1]),
+                corner(p2, uv[2], uv[3]),
+                corner(p3, uv[0], uv[3]),
             ];
             if let Some(Batch::Textured {
                 texture: t,
@@ -330,6 +333,7 @@ mod tests {
                 size: v(2.0, 2.0),
                 texture: Arc::clone(t),
                 filter: Filter::Nearest,
+                uv: crate::draw::FULL_UV,
             },
             color: Color::new(1.0, 1.0, 1.0, 1.0),
         };
@@ -368,6 +372,7 @@ mod tests {
                     size: v(0.0, 4.0),
                     texture: tex,
                     filter: Filter::Linear,
+                    uv: crate::draw::FULL_UV,
                 },
                 color: Color::new(1.0, 1.0, 1.0, 1.0),
             }],

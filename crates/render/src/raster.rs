@@ -340,7 +340,10 @@ pub fn render(
                     continue;
                 }
                 if let Shape::Sprite {
-                    texture, filter, ..
+                    texture,
+                    filter,
+                    uv,
+                    ..
                 } = &item.shape
                 {
                     let Some(basis) = basis else { continue };
@@ -355,6 +358,8 @@ pub fn render(
                                 continue;
                             }
                             let (u, v) = basis.uv(p);
+                            let u = uv[0] + u * (uv[2] - uv[0]);
+                            let v = uv[1] + v * (uv[3] - uv[1]);
                             let t = texture.sample(u, v, *filter);
                             let sa = t[3] * a;
                             acc[0] += t[0] * src[0].min(1.0) * sa;
@@ -560,6 +565,7 @@ mod tests {
                 size: Vec2::new(4.0, 2.0),
                 texture: Arc::new(tex),
                 filter: Filter::Nearest,
+                uv: crate::draw::FULL_UV,
             },
             color: WHITE,
         };
@@ -574,6 +580,50 @@ mod tests {
     }
 
     #[test]
+    fn a_frame_of_a_sheet_paints_only_its_cells() {
+        // Red, green on top; blue, white below, each cell one texel.
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", "Sprite2D").unwrap();
+        t.set_property(s, "texture", Variant::Str("res://a.png".into()))
+            .unwrap();
+        t.set_property(s, "centered", Variant::Bool(false)).unwrap();
+        t.set_property(s, "size", Variant::Vec2(Vec2::new(4.0, 4.0)))
+            .unwrap();
+        t.set_property(s, "hframes", Variant::Int(2)).unwrap();
+        t.set_property(s, "vframes", Variant::Int(2)).unwrap();
+        let mut store = crate::Textures::new();
+        store.insert(
+            "res://a.png",
+            crate::Texture::from_rgba8(
+                2,
+                2,
+                &[
+                    255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255,
+                ],
+            )
+            .unwrap(),
+        );
+        let paint = |t: &SceneTree| {
+            let list = crate::draw::build_draw_list_with(t, &store);
+            render(&list, 4, 4, BLACK).unwrap()
+        };
+        for (frame, flip, colour) in [
+            (0, false, [255, 0, 0, 255]),
+            (1, false, [0, 255, 0, 255]),
+            (2, false, [0, 0, 255, 255]),
+            (3, false, [255, 255, 255, 255]),
+        ] {
+            t.set_property(s, "frame", Variant::Int(frame)).unwrap();
+            t.set_property(s, "flip_h", Variant::Bool(flip)).unwrap();
+            let img = paint(&t);
+            // A cell is a single texel, so the whole sprite is its colour.
+            assert_eq!(img.pixel(1, 1), Some(colour), "frame {frame} flip {flip}");
+            assert_eq!(img.pixel(2, 2), Some(colour), "frame {frame} flip {flip}");
+        }
+    }
+
+    #[test]
     fn degenerate_sprite_is_skipped_without_panicking() {
         use crate::texture::{Filter, Texture};
         use std::sync::Arc;
@@ -585,6 +635,7 @@ mod tests {
                 size: Vec2::new(4.0, 0.0),
                 texture: Arc::new(tex),
                 filter: Filter::Linear,
+                uv: crate::draw::FULL_UV,
             },
             color: WHITE,
         };
