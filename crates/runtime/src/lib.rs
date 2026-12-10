@@ -22,18 +22,20 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons (the `BaseButton` family) answer the left mouse button and call their own script's `_pressed()` and `_toggled(on)` (see the `buttons` module). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
 mod areas;
 mod bodies;
+mod buttons;
 mod sound;
 mod timers;
 
 use areas::Areas;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
+use buttons::Buttons;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, InputMap, InputState};
@@ -85,6 +87,7 @@ pub struct Game {
     sounds: Sounds,
     timers: Timers,
     areas: Areas,
+    buttons: Buttons,
     area_events: Vec<AreaEvent>,
 }
 
@@ -207,6 +210,7 @@ impl Game {
             sounds,
             timers,
             areas: Areas::default(),
+            buttons: Buttons::default(),
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
@@ -318,6 +322,7 @@ impl Game {
             });
         }
         let fired = self.timers.step(&mut self.tree, dt);
+        let clicks = self.buttons.step(&mut self.tree, &self.input);
         let area_events = std::mem::take(&mut self.area_events);
         let Game {
             tree,
@@ -370,6 +375,18 @@ impl Game {
                     result =
                         s.vm.call(name, &[Variant::Str(e.other.clone())], &mut host)
                             .map(|_| ());
+                }
+            }
+            for c in clicks.iter().filter(|c| c.node == s.node) {
+                if result.is_ok() && s.vm.has_function("_pressed") {
+                    result = s.vm.call("_pressed", &[], &mut host).map(|_| ());
+                }
+                if let Some(on) = c.toggled {
+                    if result.is_ok() && s.vm.has_function("_toggled") {
+                        result =
+                            s.vm.call("_toggled", &[Variant::Bool(on)], &mut host)
+                                .map(|_| ());
+                    }
                 }
             }
             if result.is_ok() && s.vm.has_function("_process") {
