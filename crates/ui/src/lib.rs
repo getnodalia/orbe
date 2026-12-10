@@ -337,9 +337,38 @@ fn place(
     } else {
         // Not a container: the children keep their own rectangles.
         for k in kids {
-            let own = own_rect(tree, k);
+            let own = anchored_rect(tree, k, size);
             put(k, own.position, own.size, out);
         }
+    }
+}
+
+const ANCHORS: [&str; 8] = [
+    "anchor_left",
+    "anchor_top",
+    "anchor_right",
+    "anchor_bottom",
+    "offset_left",
+    "offset_top",
+    "offset_right",
+    "offset_bottom",
+];
+
+/// The rectangle of a control that no container places, inside a parent of `parent` size. A control
+/// that sets any `anchor_*` or `offset_*` is placed from them (each edge is its anchor times the
+/// parent's size plus its offset); otherwise it keeps `position` and `size`.
+fn anchored_rect(tree: &SceneTree, h: Handle<Node>, parent: Vec2) -> Placed {
+    if !ANCHORS.iter().any(|k| tree.property(h, k).is_some()) {
+        return own_rect(tree, h);
+    }
+    let get = |k: &str| num(tree.property(h, k)).unwrap_or(0.0);
+    let left = get("anchor_left") * parent.x + get("offset_left");
+    let top = get("anchor_top") * parent.y + get("offset_top");
+    let right = get("anchor_right") * parent.x + get("offset_right");
+    let bottom = get("anchor_bottom") * parent.y + get("offset_bottom");
+    Placed {
+        position: Vec2::new(left, top),
+        size: Vec2::new((right - left).max(0.0), (bottom - top).max(0.0)),
     }
 }
 
@@ -453,6 +482,36 @@ mod tests {
     fn at(l: &Layout, h: Handle<Node>) -> (f32, f32, f32, f32) {
         let p = l.get(h).unwrap();
         (p.position.x, p.position.y, p.size.x, p.size.y)
+    }
+
+    #[test]
+    fn anchors_and_offsets_place_a_control_inside_its_parent() {
+        let (mut t, r) = scene("Control", (200.0, 100.0));
+        let c = t.add_child(r, "Full", "Control").unwrap();
+        t.set_property(c, "anchor_right", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(c, "anchor_bottom", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(c, "offset_left", Variant::Float(10.0))
+            .unwrap();
+        t.set_property(c, "offset_top", Variant::Float(5.0))
+            .unwrap();
+        let corner = t.add_child(r, "Corner", "Control").unwrap();
+        t.set_property(corner, "anchor_left", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(corner, "anchor_right", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(corner, "offset_left", Variant::Float(-40.0))
+            .unwrap();
+        t.set_property(corner, "offset_bottom", Variant::Float(20.0))
+            .unwrap();
+        let bad = t.add_child(r, "Bad", "Control").unwrap();
+        t.set_property(bad, "offset_right", Variant::Float(f64::NAN))
+            .unwrap();
+        let l = layout(&t);
+        assert_eq!(at(&l, c), (10.0, 5.0, 190.0, 95.0));
+        assert_eq!(at(&l, corner), (160.0, 0.0, 40.0, 20.0));
+        assert_eq!(at(&l, bad), (0.0, 0.0, 0.0, 0.0));
     }
 
     #[test]
