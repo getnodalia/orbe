@@ -178,8 +178,73 @@ fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
     }
 }
 
-pub(crate) fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Transform2D {
-    let position = vec2(tree, h, "position").unwrap_or(Vec2::ZERO);
+/// The items that paint `text` for `node`: one anti-aliased sprite when its `font` is loaded, else
+/// runs of pixels of the built-in face. Sized by `font_size` (16 when unset).
+#[allow(clippy::too_many_arguments)]
+fn text_items(
+    tree: &SceneTree,
+    textures: &Textures,
+    node: Handle<Node>,
+    world: Transform2D,
+    z: i64,
+    c: Color,
+    text: &str,
+    list: &mut DrawList,
+    nodes: &mut Vec<Handle<Node>>,
+) {
+    let size = match tree.property(node, "font_size") {
+        Some(v) => number(v).unwrap_or(16.0),
+        None => 16.0,
+    };
+    let font = match tree.property(node, "font") {
+        Some(Variant::Str(path)) => Some(path.as_str()),
+        _ => None,
+    };
+    let real = font
+        .filter(|_| size.is_finite() && size > 0.0)
+        .and_then(|path| textures.text_texture(path, text, size));
+    if let Some(texture) = real {
+        list.items.push(DrawItem {
+            world,
+            z,
+            shape: Shape::Sprite {
+                size: Vec2::new(texture.width() as f32, texture.height() as f32),
+                texture,
+                filter: Filter::Linear,
+                uv: FULL_UV,
+            },
+            color: c,
+        });
+        nodes.push(node);
+    } else if size.is_finite() && size > 0.0 {
+        let px = size.min(10_000.0) / 8.0;
+        for (x, y, n) in crate::text::runs(text) {
+            list.items.push(DrawItem {
+                world: world.then(Transform2D::from_rotation_scale_origin(
+                    0.0,
+                    Vec2::ONE,
+                    Vec2::new(x as f32 * px, y as f32 * px),
+                )),
+                z,
+                shape: Shape::Rect(Vec2::new(n as f32 * px, px)),
+                color: c,
+            });
+            nodes.push(node);
+        }
+    }
+}
+
+/// A node's own transform, with a control's position taken from `layout` when a container placed it.
+pub(crate) fn local_transform_in(
+    tree: &SceneTree,
+    layout: Option<&orbe_ui::Layout>,
+    h: Handle<Node>,
+) -> Transform2D {
+    let position = layout
+        .and_then(|l| l.get(h))
+        .map(|p| p.position)
+        .or_else(|| vec2(tree, h, "position"))
+        .unwrap_or(Vec2::ZERO);
     let scale = vec2(tree, h, "scale").unwrap_or(Vec2::ONE);
     let rotation = tree.property(h, "rotation").and_then(number).unwrap_or(0.0);
     Transform2D::from_rotation_scale_origin(rotation, scale, position)
@@ -215,6 +280,7 @@ pub(crate) fn build_with_nodes(
 ) -> (DrawList, Vec<Handle<Node>>) {
     let mut list = DrawList::default();
     let mut nodes: Vec<Handle<Node>> = Vec::new();
+    let layout = orbe_ui::layout(tree);
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
@@ -226,7 +292,9 @@ pub(crate) fn build_with_nodes(
             continue;
         };
         if !matches!(tree.property(f.node, "visible"), Some(Variant::Bool(false))) {
-            let world = f.world.then(local_transform(tree, f.node));
+            let world = f
+                .world
+                .then(local_transform_in(tree, Some(&layout), f.node));
             let z = f.z.saturating_add(match tree.property(f.node, "z_index") {
                 Some(Variant::Int(i)) => (*i).clamp(-4096, 4096),
                 _ => 0,
@@ -237,7 +305,11 @@ pub(crate) fn build_with_nodes(
             };
             match node.kind() {
                 "ColorRect" => {
-                    if let Some(size) = vec2(tree, f.node, "size") {
+                    let size = layout
+                        .get(f.node)
+                        .map(|p| p.size)
+                        .or_else(|| vec2(tree, f.node, "size"));
+                    if let Some(size) = size {
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         list.items.push(DrawItem {
@@ -287,50 +359,77 @@ pub(crate) fn build_with_nodes(
                 }
                 "Label" => {
                     if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
-                        let size = match tree.property(f.node, "font_size") {
-                            Some(v) => number(v).unwrap_or(16.0),
-                            None => 16.0,
-                        };
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        let font = match tree.property(f.node, "font") {
-                            Some(Variant::Str(path)) => Some(path.as_str()),
-                            _ => None,
+                        text_items(
+                            tree,
+                            textures,
+                            f.node,
+                            world,
+                            z,
+                            multiply(c, modulate),
+                            text,
+                            &mut list,
+                            &mut nodes,
+                        );
+                    }
+                }
+                "Panel" | "PanelContainer" => {
+                    if let Some(size) = layout.get(f.node).map(|p| p.size) {
+                        let c = color(tree, f.node, "color")
+                            .unwrap_or(Color::new(0.07, 0.08, 0.11, 1.0));
+                        list.items.push(DrawItem {
+                            world,
+                            z,
+                            shape: Shape::Rect(size),
+                            color: multiply(c, modulate),
+                        });
+                        nodes.push(f.node);
+                    }
+                }
+                kind if orbe_classes::is_a(kind, "BaseButton") => {
+                    if let Some(size) = layout.get(f.node).map(|p| p.size) {
+                        let pressed = matches!(
+                            tree.property(f.node, "button_pressed"),
+                            Some(Variant::Bool(true))
+                        );
+                        let face = if pressed {
+                            Color::new(0.12, 0.2, 0.42, 1.0)
+                        } else {
+                            Color::new(0.13, 0.15, 0.21, 1.0)
                         };
-                        let real = font
-                            .filter(|_| size.is_finite() && size > 0.0)
-                            .and_then(|path| textures.text_texture(path, text, size));
-                        if let Some(texture) = real {
-                            list.items.push(DrawItem {
-                                world,
+                        let face = color(tree, f.node, "color").unwrap_or(face);
+                        list.items.push(DrawItem {
+                            world,
+                            z,
+                            shape: Shape::Rect(size),
+                            color: multiply(face, modulate),
+                        });
+                        nodes.push(f.node);
+                        if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
+                            let fs = tree
+                                .property(f.node, "font_size")
+                                .and_then(number)
+                                .filter(|v| *v > 0.0)
+                                .unwrap_or(16.0)
+                                .min(10_000.0);
+                            let w = (text.chars().count() as f32 * 0.75 - 0.125) * fs;
+                            let centred = world.then(Transform2D::from_rotation_scale_origin(
+                                0.0,
+                                Vec2::ONE,
+                                Vec2::new((size.x - w) / 2.0, (size.y - fs * 0.875) / 2.0),
+                            ));
+                            text_items(
+                                tree,
+                                textures,
+                                f.node,
+                                centred,
                                 z,
-                                shape: Shape::Sprite {
-                                    size: Vec2::new(
-                                        texture.width() as f32,
-                                        texture.height() as f32,
-                                    ),
-                                    texture,
-                                    filter: Filter::Linear,
-                                    uv: FULL_UV,
-                                },
-                                color: multiply(c, modulate),
-                            });
-                            nodes.push(f.node);
-                        } else if size.is_finite() && size > 0.0 {
-                            let px = size.min(10_000.0) / 8.0;
-                            for (x, y, n) in crate::text::runs(text) {
-                                list.items.push(DrawItem {
-                                    world: world.then(Transform2D::from_rotation_scale_origin(
-                                        0.0,
-                                        Vec2::ONE,
-                                        Vec2::new(x as f32 * px, y as f32 * px),
-                                    )),
-                                    z,
-                                    shape: Shape::Rect(Vec2::new(n as f32 * px, px)),
-                                    color: multiply(c, modulate),
-                                });
-                                nodes.push(f.node);
-                            }
+                                multiply(Color::new(1.0, 1.0, 1.0, 1.0), modulate),
+                                text,
+                                &mut list,
+                                &mut nodes,
+                            );
                         }
                     }
                 }
@@ -733,6 +832,39 @@ mod tests {
         let items = build_draw_list_with(&t, &textures).items;
         assert_eq!(items.len(), 1);
         assert!(matches!(items[0].shape, Shape::Sprite { .. }));
+    }
+
+    #[test]
+    fn a_container_places_its_buttons_and_a_panel_draws_behind_them() {
+        let mut t = SceneTree::new("Menu", "VBoxContainer").unwrap();
+        let root = t.root();
+        t.set_property(root, "size", Variant::Vec2(Vec2::new(200.0, 100.0)))
+            .unwrap();
+        let panel = t.add_child(root, "Back", "Panel").unwrap();
+        t.set_property(
+            panel,
+            "custom_minimum_size",
+            Variant::Vec2(Vec2::new(10.0, 30.0)),
+        )
+        .unwrap();
+        let play = t.add_child(root, "Play", "Button").unwrap();
+        t.set_property(play, "text", Variant::Str("Go".into()))
+            .unwrap();
+        let list = build_draw_list(&t);
+        let rects: Vec<_> = list
+            .items
+            .iter()
+            .filter_map(|i| match i.shape {
+                Shape::Rect(size) if size.x > 20.0 => Some((i.world.origin, size)),
+                _ => None,
+            })
+            .collect();
+        // The panel fills the width at the top, the button sits under it after the separation.
+        assert_eq!(rects[0], (Vec2::new(0.0, 0.0), Vec2::new(200.0, 30.0)));
+        assert_eq!(rects[1].0, Vec2::new(0.0, 34.0));
+        assert_eq!(rects[1].1.x, 200.0);
+        // Its two letters are drawn on top, inside the button.
+        assert!(list.items.len() > 2);
     }
 
     #[test]

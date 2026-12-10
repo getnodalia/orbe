@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Finding what is under a point of the picture: the editor's way to select a node by clicking.
 
-use crate::draw::{build_with_nodes, local_transform, Camera, Shape};
+use crate::draw::{build_with_nodes, local_transform_in, Camera, Shape};
 use crate::texture::Textures;
 use orbe_core::{Handle, Variant};
 use orbe_math::{Transform2D, Vec2};
@@ -36,6 +36,10 @@ pub fn world_to_image(camera: Option<Camera>, width: u32, height: u32, point: Ve
 /// The transform from the local space of `node`'s parent to the world: what a position is
 /// measured in. The identity for the root.
 pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
+    parent_world_in(tree, &orbe_ui::layout(tree), node)
+}
+
+fn parent_world_in(tree: &SceneTree, layout: &orbe_ui::Layout, node: Handle<Node>) -> Transform2D {
     let mut chain = Vec::new();
     let mut current = tree.node(node).and_then(Node::parent);
     while let Some(h) = current {
@@ -49,13 +53,14 @@ pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
         .into_iter()
         .rev()
         .fold(Transform2D::IDENTITY, |world, h| {
-            world.then(local_transform(tree, h))
+            world.then(local_transform_in(tree, Some(layout), h))
         })
 }
 
 /// The transform from `node`'s own space to the world: its origin maps to where the node is.
 pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
-    parent_world(tree, node).then(local_transform(tree, node))
+    let layout = orbe_ui::layout(tree);
+    parent_world_in(tree, &layout, node).then(local_transform_in(tree, Some(&layout), node))
 }
 
 /// What the editor draws for a node that draws nothing itself, so that a body or a camera can be
