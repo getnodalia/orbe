@@ -460,10 +460,56 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     out
 }
 
+/// The properties the class table declares for `kind` that no hand-made section covers, one
+/// section per declaring class, the nearest class first. Their keys and titles are the names a
+/// scene stores (`custom_minimum_size`, `Control`), shown as written rather than as prose.
+fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
+    use orbe_classes::PropKind;
+    let taken: Vec<&str> = sections(kind, root)
+        .iter()
+        .flat_map(|s| s.specs.iter().map(|p| p.key))
+        .collect();
+    let mut seen: Vec<&str> = taken.clone();
+    let mut out = Vec::new();
+    for class in orbe_classes::chain(kind) {
+        let mut specs = Vec::new();
+        for p in class.props {
+            if seen.contains(&p.name) {
+                continue;
+            }
+            let (field, default) = match p.kind {
+                PropKind::Bool => (Field::Bool, p.default_value()),
+                PropKind::Int => (Field::Int, p.default_value()),
+                PropKind::Float => (between(-1.0e9, 1.0e9, 0.05), p.default_value()),
+                PropKind::Vector2 => (Field::Vec2, p.default_value()),
+                PropKind::Vector3 => (Field::Vec3, p.default_value()),
+                PropKind::Color => (Field::Color, p.default_value()),
+                PropKind::Str | PropKind::NodePath => (
+                    Field::Text,
+                    p.default_value().or(Some(Variant::Str(String::new()))),
+                ),
+                PropKind::Resource => (Field::Text, Some(Variant::Str(String::new()))),
+                PropKind::Other => continue,
+            };
+            let Some(default) = default else { continue };
+            seen.push(p.name);
+            specs.push(spec(p.name, p.name, field, default));
+        }
+        if !specs.is_empty() {
+            out.push(Section {
+                title: class.name,
+                specs,
+            });
+        }
+    }
+    out
+}
+
 /// The keys the sections of `kind` cover.
 pub fn known(kind: &str, root: bool) -> Vec<&'static str> {
     sections(kind, root)
         .iter()
+        .chain(generic_sections(kind, root).iter())
         .flat_map(|s| s.specs.iter().map(|p| p.key))
         .collect()
 }
@@ -526,8 +572,11 @@ pub fn show(
     actions: &mut Vec<Action>,
 ) {
     let salt = ui.make_persistent_id(format!("{h:?}"));
-    for section in sections(kind, h == tree.root()) {
-        if section_header(ui, look, section.title) {
+    let root = h == tree.root();
+    let hand_made = sections(kind, root).into_iter().map(|s| (s, true));
+    let from_table = generic_sections(kind, root).into_iter().map(|s| (s, false));
+    for (section, start_open) in hand_made.chain(from_table) {
+        if section_header(ui, look, section.title, start_open) {
             for spec in section
                 .specs
                 .iter()
@@ -557,10 +606,10 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
 }
 
 /// A section's title with its fold arrow; true while it is open.
-fn section_header(ui: &mut Ui, look: &Look, title: &str) -> bool {
+fn section_header(ui: &mut Ui, look: &Look, title: &str, start_open: bool) -> bool {
     let p = &look.palette;
     let id = ui.make_persistent_id(("section", title));
-    let open: bool = ui.data(|d| d.get_temp(id)).unwrap_or(true);
+    let open: bool = ui.data(|d| d.get_temp(id)).unwrap_or(start_open);
     ui.add_space(4.0);
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::click());
@@ -1121,6 +1170,53 @@ mod tests {
             .iter()
             .flat_map(|k| [(*k, false), (*k, true)])
             .collect()
+    }
+
+    #[test]
+    fn every_class_in_the_table_gets_typed_fields_without_a_key_twice() {
+        for class in orbe_classes::instantiable() {
+            for root in [false, true] {
+                let mut keys: Vec<&str> = Vec::new();
+                let all = sections(class.name, root)
+                    .into_iter()
+                    .chain(generic_sections(class.name, root));
+                for section in all {
+                    for s in &section.specs {
+                        keys.push(s.key);
+                        let fits = match s.field {
+                            Field::Bool => matches!(s.default, Variant::Bool(_)),
+                            Field::Int => matches!(s.default, Variant::Int(_)),
+                            Field::Float { .. } | Field::Angle => {
+                                matches!(s.default, Variant::Float(_))
+                            }
+                            Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
+                            Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
+                            Field::Color => matches!(s.default, Variant::Color(_)),
+                            Field::Text | Field::Choice(_) => {
+                                matches!(s.default, Variant::Str(_))
+                            }
+                        };
+                        assert!(fits, "{}.{}", class.name, s.key);
+                    }
+                }
+                let n = keys.len();
+                keys.sort_unstable();
+                keys.dedup();
+                assert_eq!(keys.len(), n, "{} lists a property twice", class.name);
+            }
+        }
+    }
+
+    #[test]
+    fn a_button_shows_what_its_ancestors_declare_after_what_it_adds() {
+        let titles: Vec<&str> = generic_sections("Button", false)
+            .iter()
+            .map(|s| s.title)
+            .collect();
+        assert_eq!(titles.first(), Some(&"Button"));
+        assert!(titles.contains(&"Control") && titles.contains(&"BaseButton"));
+        let keys = known("Button", false);
+        assert!(keys.contains(&"text") && keys.contains(&"custom_minimum_size"));
     }
 
     #[test]

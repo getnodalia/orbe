@@ -1917,6 +1917,14 @@ name = "orbe-audio"
 version = "0.4.0-dev"
 
 [[package]]
+name = "orbe-classes"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-math",
+]
+
+[[package]]
 name = "orbe-core"
 version = "0.4.0-dev"
 dependencies = [
@@ -2085,6 +2093,7 @@ dependencies = [
  "nodalia-global-menu",
  "nodalia-theme",
  "orbe-audio",
+ "orbe-classes",
  "orbe-core",
  "orbe-editor",
  "orbe-export",

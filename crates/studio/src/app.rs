@@ -21,7 +21,7 @@ use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::{self, color, Appearance};
 use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::{Handle, Variant};
-use orbe_editor::{Editor, NODE_KINDS};
+use orbe_editor::Editor;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
 use orbe_scene::Node;
@@ -136,6 +136,8 @@ pub struct Studio {
     /// The project settings window's fields.
     pub(crate) draft: crate::project_page::Draft,
     name_buf: String,
+    /// What is typed in the Add node search box.
+    add_query: String,
     name_for: Option<Handle<Node>>,
     editing: Option<(String, String)>,
     new_key: String,
@@ -205,6 +207,7 @@ impl Studio {
             space_framed: false,
             space_scene: None,
             name_buf: String::new(),
+            add_query: String::new(),
             name_for: None,
             editing: None,
             new_key: String::new(),
@@ -1010,30 +1013,47 @@ impl Studio {
                     ui.horizontal(|ui| {
                         let add = glyph::button(ui, look, "plus", &tr("Add node"), "", true, false);
                         egui::Popup::menu(&add).show(|ui| {
-                            ui.set_min_width(220.0);
+                            ui.set_width(240.0);
                             ui.spacing_mut().item_spacing.y = 2.0;
-                            for (category, title) in [
-                                (glyph::Category::Plain, tr("General")),
-                                (glyph::Category::Flat, tr("2D")),
-                                (glyph::Category::Space, tr("3D")),
-                                (glyph::Category::Interface, tr("Interface")),
-                            ] {
-                                let kinds: Vec<&'static str> = NODE_KINDS
-                                    .iter()
-                                    .copied()
-                                    .filter(|k| glyph::node_icon(k).1 == category)
-                                    .collect();
-                                if kinds.is_empty() {
-                                    continue;
-                                }
-                                menu_heading(ui, look, &title);
-                                for kind in kinds {
-                                    if node_row(ui, look, kind).clicked() {
-                                        actions.push(Action::Add(kind));
-                                        ui.close();
-                                    }
-                                }
+                            let search = ui.add(
+                                TextEdit::singleline(&mut self.add_query)
+                                    .hint_text(tr("Search nodes"))
+                                    .desired_width(240.0),
+                            );
+                            if !search.has_focus() && self.add_query.is_empty() {
+                                search.request_focus();
                             }
+                            ui.add_space(4.0);
+                            let query = self.add_query.trim().to_lowercase();
+                            egui::ScrollArea::vertical()
+                                .max_height(380.0)
+                                .show(ui, |ui| {
+                                    for (family, title) in [
+                                        (orbe_classes::Family::Plain, tr("General")),
+                                        (orbe_classes::Family::Flat, tr("2D")),
+                                        (orbe_classes::Family::Space, tr("3D")),
+                                        (orbe_classes::Family::Interface, tr("Interface")),
+                                    ] {
+                                        let kinds: Vec<&'static str> = orbe_classes::instantiable()
+                                            .filter(|c| orbe_classes::family(c.name) == family)
+                                            .map(|c| c.name)
+                                            .filter(|n| {
+                                                query.is_empty()
+                                                    || n.to_lowercase().contains(&query)
+                                            })
+                                            .collect();
+                                        if kinds.is_empty() {
+                                            continue;
+                                        }
+                                        menu_heading(ui, look, &title);
+                                        for kind in kinds {
+                                            if node_row(ui, look, kind).clicked() {
+                                                actions.push(Action::Add(kind));
+                                                ui.close();
+                                            }
+                                        }
+                                    }
+                                });
                         });
                         if glyph::button(ui, look, "copy", "", &tr("Duplicate"), true, false)
                             .clicked()
