@@ -1,0 +1,16 @@
+[package]
+name = "orbe-particles"
+description = "Orbe's particles: a CPUParticles2D emitter as a pure function of time"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-scene = { path = "../scene" }
+
+[lints]
+workspace = true
