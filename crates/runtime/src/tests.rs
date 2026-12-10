@@ -624,3 +624,60 @@ fn a_button_in_a_hidden_node_cannot_be_clicked() {
     g.update(0.016);
     assert!(g.log().is_empty());
 }
+
+fn key_down(g: &mut Game, name: &str) {
+    let code = orbe_input::key_code(name).unwrap();
+    g.handle(Event::Button {
+        input: Input::Key(code),
+        down: true,
+    });
+    g.update(0.016);
+    g.handle(Event::Button {
+        input: Input::Key(code),
+        down: false,
+    });
+    g.update(0.016);
+}
+
+#[test]
+fn tab_moves_focus_and_enter_clicks_the_focused_button() {
+    let (t, a, b) = click_scene();
+    let mut g = Game::new(t, InputMap::new());
+    let focused = |g: &Game, h| g.tree().property(h, "focused") == Some(&Variant::Bool(true));
+    key_down(&mut g, "Tab");
+    assert!(focused(&g, a) && !focused(&g, b));
+    key_down(&mut g, "Enter");
+    assert_eq!(g.log(), ["play"]);
+    key_down(&mut g, "Tab");
+    assert!(focused(&g, b) && !focused(&g, a));
+    key_down(&mut g, "Space");
+    assert_eq!(g.log(), ["play", "true"]);
+    key_down(&mut g, "Tab");
+    assert!(focused(&g, a), "focus wraps round");
+    key_down(&mut g, "ArrowUp");
+    assert!(focused(&g, b), "up goes back");
+}
+
+#[test]
+fn disabled_buttons_and_focus_mode_zero_are_skipped_and_a_click_focuses() {
+    let (mut t, a, b) = click_scene();
+    t.set_property(a, "focus_mode", Variant::Int(0)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    key_down(&mut g, "Tab");
+    assert_eq!(g.tree().property(b, "focused"), Some(&Variant::Bool(true)));
+    g.tree_mut()
+        .set_property(b, "disabled", Variant::Bool(true))
+        .unwrap();
+    key_down(&mut g, "Enter");
+    assert_eq!(g.tree().property(b, "focused"), Some(&Variant::Bool(false)));
+    assert!(g.log().is_empty());
+    g.tree_mut()
+        .set_property(b, "disabled", Variant::Bool(false))
+        .unwrap();
+    g.tree_mut()
+        .set_property(a, "focus_mode", Variant::Int(2))
+        .unwrap();
+    mouse(&mut g, 10.0, 5.0, Some(true));
+    g.update(0.016);
+    assert_eq!(g.tree().property(a, "focused"), Some(&Variant::Bool(true)));
+}

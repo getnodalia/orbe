@@ -393,8 +393,12 @@ pub(crate) fn build_with_nodes(
                             tree.property(f.node, "button_pressed"),
                             Some(Variant::Bool(true))
                         );
+                        let focused =
+                            matches!(tree.property(f.node, "focused"), Some(Variant::Bool(true)));
                         let face = if pressed {
                             Color::new(0.12, 0.2, 0.42, 1.0)
+                        } else if focused {
+                            Color::new(0.2, 0.27, 0.42, 1.0)
                         } else {
                             Color::new(0.13, 0.15, 0.21, 1.0)
                         };
