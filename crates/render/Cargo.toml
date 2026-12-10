@@ -12,6 +12,8 @@ orbe-core = { path = "../core" }
 orbe-image = { path = "../image" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
+orbe-ui = { path = "../ui" }
+orbe-classes = { path = "../classes" }
 skrifa = { version = "0.44", default-features = false, features = ["std"] }
 
 [lints]

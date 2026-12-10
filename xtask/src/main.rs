@@ -16,6 +16,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-core", 1),
     ("orbe-scene", 2),
     ("orbe-classes", 2),
+    ("orbe-ui", 3),
     ("orbe-import", 3),
     ("orbe-physics", 2),
     ("orbe-anim", 3),
@@ -27,12 +28,12 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-script", 2),
     ("orbe-runtime", 4),
     ("orbe-editor", 3),
-    ("orbe-render", 3),
-    ("orbe-gpu", 4),
+    ("orbe-render", 4),
+    ("orbe-gpu", 5),
     ("orbe-physics3d", 2),
-    ("orbe-render3d", 4),
-    ("orbe-studio", 5),
-    ("orbe-player", 5),
+    ("orbe-render3d", 5),
+    ("orbe-studio", 6),
+    ("orbe-player", 6),
 ];
 
 fn main() -> ExitCode {

@@ -1,0 +1,617 @@
+// SPDX-License-Identifier: MIT
+//! Interface layout: given a scene, where each `Control` ends up.
+//!
+//! A `Control` outside any container keeps the `position` and `size` it has. Inside a container
+//! (`BoxContainer` and its `VBoxContainer`/`HBoxContainer`, `MarginContainer`, `CenterContainer`,
+//! `GridContainer`, `PanelContainer`) the container decides both, from the children's minimum sizes
+//! (`custom_minimum_size`, or what the text of a `Label` or `Button` needs) and their size flags
+//! (`size_flags_horizontal`/`size_flags_vertical`: 1 fill, 2 expand, 4 centre, 8 end;
+//! `size_flags_stretch_ratio` shares the room expanding children split).
+//!
+//! Spacing follows the scene format's names for theme constants:
+//! `theme_override_constants/separation`, `.../h_separation`, `.../v_separation` (default 4) and
+//! `.../margin_left|top|right|bottom` (default 0). Everything read is hostile: non-finite or huge
+//! numbers are clamped, nesting is bounded.
+
+use orbe_core::{Handle, Variant};
+use orbe_math::Vec2;
+use orbe_scene::{Node, SceneTree};
+use std::collections::HashMap;
+
+/// Largest size or position accepted, so arithmetic cannot overflow to infinity.
+const LIMIT: f32 = 1.0e6;
+/// Deepest container nesting laid out.
+const MAX_DEPTH: usize = 64;
+/// Most columns a grid takes.
+const MAX_COLUMNS: usize = 1024;
+
+const FILL: i64 = 1;
+const EXPAND: i64 = 2;
+const CENTER: i64 = 4;
+const END: i64 = 8;
+
+/// Where a `Control` sits in its parent's space.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Placed {
+    /// Top-left corner.
+    pub position: Vec2,
+    /// Width and height.
+    pub size: Vec2,
+}
+
+/// The result of laying a scene out.
+#[derive(Debug, Default)]
+pub struct Layout {
+    placed: HashMap<Handle<Node>, Placed>,
+}
+
+impl Layout {
+    /// Where `node` is, when it is a `Control` (placed by a container or by its own properties).
+    pub fn get(&self, node: Handle<Node>) -> Option<Placed> {
+        self.placed.get(&node).copied()
+    }
+
+    /// How many controls were placed.
+    pub fn len(&self) -> usize {
+        self.placed.len()
+    }
+
+    /// Whether the scene has no controls.
+    pub fn is_empty(&self) -> bool {
+        self.placed.is_empty()
+    }
+}
+
+/// Lays out every `Control` of `tree`.
+pub fn layout(tree: &SceneTree) -> Layout {
+    let mut out = Layout::default();
+    for h in tree.subtree(tree.root()) {
+        if out.placed.contains_key(&h) || !is_control(tree, h) {
+            continue;
+        }
+        let min = min_size(tree, h, 0);
+        let own = own_rect(tree, h);
+        place(tree, h, own.position, max2(own.size, min), &mut out, 0);
+    }
+    out
+}
+
+fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h)
+        .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control"))
+}
+
+fn visible(tree: &SceneTree, h: Handle<Node>) -> bool {
+    !matches!(tree.property(h, "visible"), Some(Variant::Bool(false)))
+}
+
+fn num(v: Option<&Variant>) -> Option<f32> {
+    let f = match v? {
+        Variant::Float(f) => *f as f32,
+        Variant::Int(i) => *i as f32,
+        _ => return None,
+    };
+    f.is_finite().then_some(f.clamp(-LIMIT, LIMIT))
+}
+
+fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
+    match tree.property(h, key)? {
+        Variant::Vec2(v) if v.is_finite() => Some(Vec2::new(
+            v.x.clamp(-LIMIT, LIMIT),
+            v.y.clamp(-LIMIT, LIMIT),
+        )),
+        other => num(Some(other)).map(|n| Vec2::new(n, n)),
+    }
+}
+
+fn constant(tree: &SceneTree, h: Handle<Node>, name: &str, default: f32) -> f32 {
+    num(tree.property(h, &format!("theme_override_constants/{name}"))).unwrap_or(default)
+}
+
+fn flags(tree: &SceneTree, h: Handle<Node>, key: &str) -> i64 {
+    match tree.property(h, key) {
+        Some(Variant::Int(i)) => *i,
+        _ => FILL,
+    }
+}
+
+fn max2(a: Vec2, b: Vec2) -> Vec2 {
+    Vec2::new(a.x.max(b.x), a.y.max(b.y))
+}
+
+fn own_rect(tree: &SceneTree, h: Handle<Node>) -> Placed {
+    Placed {
+        position: vec2(tree, h, "position").unwrap_or(Vec2::ZERO),
+        size: vec2(tree, h, "size")
+            .map(|s| Vec2::new(s.x.max(0.0), s.y.max(0.0)))
+            .unwrap_or(Vec2::ZERO),
+    }
+}
+
+/// The smallest size a control accepts: what it needs for its own content, its children when it is
+/// a container, and `custom_minimum_size`.
+pub fn min_size(tree: &SceneTree, h: Handle<Node>, depth: usize) -> Vec2 {
+    let Some(node) = tree.node(h) else {
+        return Vec2::ZERO;
+    };
+    let custom = vec2(tree, h, "custom_minimum_size").unwrap_or(Vec2::ZERO);
+    let custom = Vec2::new(custom.x.max(0.0), custom.y.max(0.0));
+    if depth >= MAX_DEPTH {
+        return custom;
+    }
+    let kind = node.kind();
+    let content = if orbe_classes::is_a(kind, "BoxContainer") {
+        let vertical = vertical(tree, h);
+        let kids = managed_children(tree, h);
+        let sep = constant(tree, h, "separation", 4.0).max(0.0);
+        let mut main = 0.0f32;
+        let mut cross = 0.0f32;
+        for k in &kids {
+            let m = min_size(tree, *k, depth + 1);
+            let (a, b) = if vertical { (m.y, m.x) } else { (m.x, m.y) };
+            main += a;
+            cross = cross.max(b);
+        }
+        main += sep * kids.len().saturating_sub(1) as f32;
+        if vertical {
+            Vec2::new(cross, main)
+        } else {
+            Vec2::new(main, cross)
+        }
+    } else if kind == "MarginContainer" {
+        let (l, t, r, b) = margins(tree, h);
+        let inner = managed_children(tree, h)
+            .iter()
+            .fold(Vec2::ZERO, |m, k| max2(m, min_size(tree, *k, depth + 1)));
+        Vec2::new(inner.x + l + r, inner.y + t + b)
+    } else if kind == "PanelContainer" || kind == "CenterContainer" {
+        managed_children(tree, h)
+            .iter()
+            .fold(Vec2::ZERO, |m, k| max2(m, min_size(tree, *k, depth + 1)))
+    } else if kind == "GridContainer" {
+        let (cols, rows) = grid_tracks(tree, h, depth);
+        let (hs, vs) = grid_gaps(tree, h);
+        let w: f32 = cols.iter().sum::<f32>() + hs * cols.len().saturating_sub(1) as f32;
+        let hgt: f32 = rows.iter().sum::<f32>() + vs * rows.len().saturating_sub(1) as f32;
+        Vec2::new(w, hgt)
+    } else if orbe_classes::is_a(kind, "Label") {
+        text_size(tree, h, 0.0, 0.0)
+    } else if orbe_classes::is_a(kind, "BaseButton") {
+        text_size(tree, h, 16.0, 8.0)
+    } else {
+        Vec2::ZERO
+    };
+    max2(content, custom)
+}
+
+fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 {
+    let text = match tree.property(h, "text") {
+        Some(Variant::Str(s)) => s.as_str(),
+        _ => "",
+    };
+    let fs = num(tree.property(h, "font_size"))
+        .filter(|f| *f > 0.0)
+        .unwrap_or(16.0)
+        .min(1000.0);
+    let lines = text.split('\n').count().max(1) as f32;
+    let longest = text
+        .split('\n')
+        .map(|l| l.chars().count())
+        .max()
+        .unwrap_or(0) as f32;
+    let shown = if text.is_empty() { 0.0 } else { 1.0 };
+    Vec2::new(
+        longest * fs * 0.75 * shown + pad_x * 2.0,
+        lines * fs * 1.25 * shown + pad_y * 2.0,
+    )
+}
+
+fn vertical(tree: &SceneTree, h: Handle<Node>) -> bool {
+    match tree.node(h).map(Node::kind) {
+        Some("VBoxContainer") => true,
+        Some("HBoxContainer") => false,
+        _ => matches!(tree.property(h, "vertical"), Some(Variant::Bool(true))),
+    }
+}
+
+fn margins(tree: &SceneTree, h: Handle<Node>) -> (f32, f32, f32, f32) {
+    let m = |n: &str| constant(tree, h, n, 0.0).max(0.0);
+    (
+        m("margin_left"),
+        m("margin_top"),
+        m("margin_right"),
+        m("margin_bottom"),
+    )
+}
+
+/// The visible `Control` children a container lays out.
+fn managed_children(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
+    tree.node(h)
+        .map(|n| {
+            n.children()
+                .iter()
+                .copied()
+                .filter(|c| is_control(tree, *c) && visible(tree, *c))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn columns(tree: &SceneTree, h: Handle<Node>) -> usize {
+    match tree.property(h, "columns") {
+        Some(Variant::Int(i)) => (*i).clamp(1, MAX_COLUMNS as i64) as usize,
+        _ => 1,
+    }
+}
+
+fn grid_gaps(tree: &SceneTree, h: Handle<Node>) -> (f32, f32) {
+    (
+        constant(tree, h, "h_separation", 4.0).max(0.0),
+        constant(tree, h, "v_separation", 4.0).max(0.0),
+    )
+}
+
+/// Column widths and row heights from the children's minimum sizes.
+fn grid_tracks(tree: &SceneTree, h: Handle<Node>, depth: usize) -> (Vec<f32>, Vec<f32>) {
+    let cols = columns(tree, h);
+    let kids = managed_children(tree, h);
+    let rows = kids.len().div_ceil(cols);
+    let mut w = vec![0.0f32; cols.min(kids.len())];
+    let mut hh = vec![0.0f32; rows];
+    for (i, k) in kids.iter().enumerate() {
+        let m = min_size(tree, *k, depth + 1);
+        if let Some(c) = w.get_mut(i % cols) {
+            *c = c.max(m.x);
+        }
+        if let Some(r) = hh.get_mut(i / cols) {
+            *r = r.max(m.y);
+        }
+    }
+    (w, hh)
+}
+
+fn place(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    position: Vec2,
+    size: Vec2,
+    out: &mut Layout,
+    depth: usize,
+) {
+    out.placed.insert(h, Placed { position, size });
+    if depth >= MAX_DEPTH {
+        return;
+    }
+    let Some(node) = tree.node(h) else { return };
+    let kind = node.kind();
+    let kids = managed_children(tree, h);
+    let mut put = |k: Handle<Node>, p: Vec2, s: Vec2, out: &mut Layout| {
+        let s = max2(s, min_size(tree, k, depth + 1));
+        place(tree, k, p, s, out, depth + 1);
+    };
+    if orbe_classes::is_a(kind, "BoxContainer") {
+        box_layout(tree, h, &kids, size, out, depth, &mut put);
+    } else if kind == "MarginContainer" {
+        let (l, t, r, b) = margins(tree, h);
+        for k in kids {
+            put(
+                k,
+                Vec2::new(l, t),
+                Vec2::new((size.x - l - r).max(0.0), (size.y - t - b).max(0.0)),
+                out,
+            );
+        }
+    } else if kind == "PanelContainer" {
+        for k in kids {
+            put(k, Vec2::ZERO, size, out);
+        }
+    } else if kind == "CenterContainer" {
+        for k in kids {
+            let m = min_size(tree, k, depth + 1);
+            put(
+                k,
+                Vec2::new((size.x - m.x) / 2.0, (size.y - m.y) / 2.0),
+                m,
+                out,
+            );
+        }
+    } else if kind == "GridContainer" {
+        let cols = columns(tree, h);
+        let (w, hh) = grid_tracks(tree, h, depth);
+        let (hs, vs) = grid_gaps(tree, h);
+        for (i, k) in kids.iter().enumerate() {
+            let (c, r) = (i % cols, i / cols);
+            let x: f32 = w.iter().take(c).sum::<f32>() + hs * c as f32;
+            let y: f32 = hh.iter().take(r).sum::<f32>() + vs * r as f32;
+            let cell = Vec2::new(
+                w.get(c).copied().unwrap_or(0.0),
+                hh.get(r).copied().unwrap_or(0.0),
+            );
+            let m = min_size(tree, *k, depth + 1);
+            let fx = flags(tree, *k, "size_flags_horizontal");
+            let fy = flags(tree, *k, "size_flags_vertical");
+            let (px, sx) = across(fx, cell.x, m.x);
+            let (py, sy) = across(fy, cell.y, m.y);
+            put(*k, Vec2::new(x + px, y + py), Vec2::new(sx, sy), out);
+        }
+    } else {
+        // Not a container: the children keep their own rectangles.
+        for k in kids {
+            let own = own_rect(tree, k);
+            put(k, own.position, own.size, out);
+        }
+    }
+}
+
+/// Offset and length across a track of `room`, for a child needing `min` with `flags`.
+fn across(flags: i64, room: f32, min: f32) -> (f32, f32) {
+    if flags & FILL != 0 {
+        (0.0, room.max(min))
+    } else if flags & CENTER != 0 {
+        ((room - min) / 2.0, min)
+    } else if flags & END != 0 {
+        (room - min, min)
+    } else {
+        (0.0, min)
+    }
+}
+
+/// Places one child at a position with a size.
+type Put<'a> = dyn FnMut(Handle<Node>, Vec2, Vec2, &mut Layout) + 'a;
+
+fn box_layout(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    kids: &[Handle<Node>],
+    size: Vec2,
+    out: &mut Layout,
+    depth: usize,
+    put: &mut Put,
+) {
+    let vertical = vertical(tree, h);
+    let sep = constant(tree, h, "separation", 4.0).max(0.0);
+    let (main_room, cross_room) = if vertical {
+        (size.y, size.x)
+    } else {
+        (size.x, size.y)
+    };
+    let (main_key, cross_key) = if vertical {
+        ("size_flags_vertical", "size_flags_horizontal")
+    } else {
+        ("size_flags_horizontal", "size_flags_vertical")
+    };
+    let mins: Vec<Vec2> = kids.iter().map(|k| min_size(tree, *k, depth + 1)).collect();
+    let main_of = |m: Vec2| if vertical { m.y } else { m.x };
+    let cross_of = |m: Vec2| if vertical { m.x } else { m.y };
+    let gaps = sep * kids.len().saturating_sub(1) as f32;
+    let used: f32 = mins.iter().map(|m| main_of(*m)).sum::<f32>() + gaps;
+    let spare = (main_room - used).max(0.0);
+    let ratio = |k: Handle<Node>| {
+        num(tree.property(k, "size_flags_stretch_ratio"))
+            .filter(|r| *r > 0.0)
+            .unwrap_or(1.0)
+    };
+    let expanding: Vec<bool> = kids
+        .iter()
+        .map(|k| flags(tree, *k, main_key) & EXPAND != 0)
+        .collect();
+    let total: f32 = kids
+        .iter()
+        .zip(&expanding)
+        .filter(|(_, e)| **e)
+        .map(|(k, _)| ratio(*k))
+        .sum();
+    let start = if total > 0.0 {
+        0.0
+    } else {
+        match tree.property(h, "alignment") {
+            Some(Variant::Int(1)) => spare / 2.0,
+            Some(Variant::Int(2)) => spare,
+            _ => 0.0,
+        }
+    };
+    let mut cursor = start;
+    for (i, k) in kids.iter().enumerate() {
+        let min = mins.get(i).copied().unwrap_or(Vec2::ZERO);
+        let mut main = main_of(min);
+        if expanding.get(i).copied().unwrap_or(false) && total > 0.0 {
+            main += spare * ratio(*k) / total;
+        }
+        let (offset, cross) = across(flags(tree, *k, cross_key), cross_room, cross_of(min));
+        let (p, s) = if vertical {
+            (Vec2::new(offset, cursor), Vec2::new(cross, main))
+        } else {
+            (Vec2::new(cursor, offset), Vec2::new(main, cross))
+        };
+        put(*k, p, s, out);
+        cursor += main + sep;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn vec(x: f32, y: f32) -> Variant {
+        Variant::Vec2(Vec2::new(x, y))
+    }
+
+    fn scene(kind: &str, size: (f32, f32)) -> (SceneTree, Handle<Node>) {
+        let mut t = SceneTree::new("Root", kind).unwrap();
+        let r = t.root();
+        t.set_property(r, "size", vec(size.0, size.1)).unwrap();
+        (t, r)
+    }
+
+    fn child(t: &mut SceneTree, parent: Handle<Node>, name: &str, min: (f32, f32)) -> Handle<Node> {
+        let c = t.add_child(parent, name, "Control").unwrap();
+        t.set_property(c, "custom_minimum_size", vec(min.0, min.1))
+            .unwrap();
+        c
+    }
+
+    fn at(l: &Layout, h: Handle<Node>) -> (f32, f32, f32, f32) {
+        let p = l.get(h).unwrap();
+        (p.position.x, p.position.y, p.size.x, p.size.y)
+    }
+
+    #[test]
+    fn a_control_outside_a_container_keeps_its_own_rectangle() {
+        let (mut t, r) = scene("Control", (200.0, 100.0));
+        t.set_property(r, "position", vec(5.0, 6.0)).unwrap();
+        let l = layout(&t);
+        assert_eq!(at(&l, r), (5.0, 6.0, 200.0, 100.0));
+    }
+
+    #[test]
+    fn a_vertical_box_stacks_children_with_the_separation_and_fills_across() {
+        let (mut t, r) = scene("VBoxContainer", (100.0, 200.0));
+        let a = child(&mut t, r, "A", (10.0, 20.0));
+        let b = child(&mut t, r, "B", (30.0, 40.0));
+        let l = layout(&t);
+        assert_eq!(at(&l, a), (0.0, 0.0, 100.0, 20.0));
+        assert_eq!(at(&l, b), (0.0, 24.0, 100.0, 40.0));
+        t.set_property(r, "theme_override_constants/separation", Variant::Int(10))
+            .unwrap();
+        assert_eq!(at(&layout(&t), b).1, 30.0);
+    }
+
+    #[test]
+    fn expanding_children_share_the_spare_room_by_ratio() {
+        let (mut t, r) = scene("HBoxContainer", (200.0, 50.0));
+        let a = child(&mut t, r, "A", (20.0, 10.0));
+        let b = child(&mut t, r, "B", (20.0, 10.0));
+        let c = child(&mut t, r, "C", (20.0, 10.0));
+        for k in [b, c] {
+            t.set_property(k, "size_flags_horizontal", Variant::Int(FILL | EXPAND))
+                .unwrap();
+        }
+        t.set_property(c, "size_flags_stretch_ratio", Variant::Float(3.0))
+            .unwrap();
+        let l = layout(&t);
+        // 200 - 3*20 - 2*4 = 132 spare: B gets 33, C gets 99.
+        assert_eq!(at(&l, a), (0.0, 0.0, 20.0, 50.0));
+        assert_eq!(at(&l, b), (24.0, 0.0, 53.0, 50.0));
+        assert_eq!(at(&l, c), (81.0, 0.0, 119.0, 50.0));
+    }
+
+    #[test]
+    fn alignment_moves_a_box_that_does_not_expand() {
+        let (mut t, r) = scene("HBoxContainer", (100.0, 20.0));
+        let a = child(&mut t, r, "A", (20.0, 10.0));
+        t.set_property(r, "alignment", Variant::Int(1)).unwrap();
+        assert_eq!(at(&layout(&t), a).0, 40.0);
+        t.set_property(r, "alignment", Variant::Int(2)).unwrap();
+        assert_eq!(at(&layout(&t), a).0, 80.0);
+    }
+
+    #[test]
+    fn size_flags_across_centre_or_end_a_child() {
+        let (mut t, r) = scene("VBoxContainer", (100.0, 100.0));
+        let a = child(&mut t, r, "A", (20.0, 10.0));
+        t.set_property(a, "size_flags_horizontal", Variant::Int(CENTER))
+            .unwrap();
+        assert_eq!(at(&layout(&t), a), (40.0, 0.0, 20.0, 10.0));
+        t.set_property(a, "size_flags_horizontal", Variant::Int(END))
+            .unwrap();
+        assert_eq!(at(&layout(&t), a), (80.0, 0.0, 20.0, 10.0));
+    }
+
+    #[test]
+    fn margin_panel_and_centre_containers() {
+        let (mut t, r) = scene("MarginContainer", (100.0, 100.0));
+        for (k, v) in [
+            ("margin_left", 10),
+            ("margin_top", 20),
+            ("margin_right", 30),
+        ] {
+            t.set_property(r, &format!("theme_override_constants/{k}"), Variant::Int(v))
+                .unwrap();
+        }
+        let a = child(&mut t, r, "A", (1.0, 1.0));
+        assert_eq!(at(&layout(&t), a), (10.0, 20.0, 60.0, 80.0));
+
+        let (mut t, r) = scene("CenterContainer", (100.0, 50.0));
+        let a = child(&mut t, r, "A", (20.0, 10.0));
+        assert_eq!(at(&layout(&t), a), (40.0, 20.0, 20.0, 10.0));
+
+        let (mut t, r) = scene("PanelContainer", (100.0, 50.0));
+        let a = child(&mut t, r, "A", (1.0, 1.0));
+        assert_eq!(at(&layout(&t), a), (0.0, 0.0, 100.0, 50.0));
+    }
+
+    #[test]
+    fn a_grid_sizes_columns_and_rows_to_their_widest_and_tallest() {
+        let (mut t, r) = scene("GridContainer", (200.0, 200.0));
+        t.set_property(r, "columns", Variant::Int(2)).unwrap();
+        let a = child(&mut t, r, "A", (10.0, 10.0));
+        let b = child(&mut t, r, "B", (30.0, 20.0));
+        let c = child(&mut t, r, "C", (20.0, 5.0));
+        let l = layout(&t);
+        assert_eq!(at(&l, a), (0.0, 0.0, 20.0, 20.0));
+        assert_eq!(at(&l, b), (24.0, 0.0, 30.0, 20.0));
+        assert_eq!(at(&l, c), (0.0, 24.0, 20.0, 5.0));
+    }
+
+    #[test]
+    fn nested_containers_report_their_minimum_to_the_parent() {
+        let (mut t, r) = scene("HBoxContainer", (300.0, 100.0));
+        let inner = t.add_child(r, "Inner", "VBoxContainer").unwrap();
+        child(&mut t, inner, "A", (50.0, 10.0));
+        child(&mut t, inner, "B", (30.0, 10.0));
+        let after = child(&mut t, r, "After", (5.0, 5.0));
+        let l = layout(&t);
+        assert_eq!(at(&l, inner), (0.0, 0.0, 50.0, 100.0));
+        assert_eq!(at(&l, after).0, 54.0);
+    }
+
+    #[test]
+    fn a_label_and_a_button_need_room_for_their_text() {
+        let (mut t, r) = scene("VBoxContainer", (300.0, 300.0));
+        let l1 = t.add_child(r, "L", "Label").unwrap();
+        t.set_property(l1, "text", Variant::Str("Hola".into()))
+            .unwrap();
+        let b = t.add_child(r, "B", "Button").unwrap();
+        t.set_property(b, "text", Variant::Str("Jugar".into()))
+            .unwrap();
+        let l = layout(&t);
+        assert_eq!(l.get(l1).unwrap().size.y, 20.0);
+        assert!(l.get(b).unwrap().size.y > 20.0);
+        let empty = t.add_child(r, "E", "Label").unwrap();
+        assert_eq!(layout(&t).get(empty).unwrap().size, Vec2::new(300.0, 0.0));
+    }
+
+    #[test]
+    fn hidden_children_take_no_room_and_hostile_values_are_tamed() {
+        let (mut t, r) = scene("VBoxContainer", (100.0, 100.0));
+        let a = child(&mut t, r, "A", (10.0, 10.0));
+        let b = child(&mut t, r, "B", (10.0, 10.0));
+        t.set_property(a, "visible", Variant::Bool(false)).unwrap();
+        assert_eq!(at(&layout(&t), b).1, 0.0);
+        t.set_property(b, "custom_minimum_size", vec(f32::NAN, f32::INFINITY))
+            .unwrap();
+        t.set_property(r, "columns", Variant::Int(i64::MAX))
+            .unwrap();
+        t.set_property(
+            r,
+            "theme_override_constants/separation",
+            Variant::Float(f64::NAN),
+        )
+        .unwrap();
+        let l = layout(&t);
+        assert!(l.get(b).unwrap().size.x.is_finite());
+    }
+
+    #[test]
+    fn deep_nesting_stops() {
+        let mut t = SceneTree::new("Root", "VBoxContainer").unwrap();
+        let mut p = t.root();
+        for i in 0..500 {
+            match t.add_child(p, &format!("N{i}"), "VBoxContainer") {
+                Ok(c) => p = c,
+                Err(_) => break,
+            }
+        }
+        assert!(layout(&t).len() > 10);
+    }
+}
