@@ -16,6 +16,7 @@ path = "src/main.rs"
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
+orbe-classes = { path = "../classes" }
 orbe-editor = { path = "../editor" }
 orbe-import = { path = "../import" }
 orbe-render = { path = "../render" }

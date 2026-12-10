@@ -15,6 +15,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-image", 0),
     ("orbe-core", 1),
     ("orbe-scene", 2),
+    ("orbe-classes", 2),
     ("orbe-import", 3),
     ("orbe-physics", 2),
     ("orbe-anim", 3),

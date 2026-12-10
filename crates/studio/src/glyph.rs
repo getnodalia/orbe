@@ -40,7 +40,14 @@ impl Category {
 /// The NDL icon and the family of a node kind. A kind this editor does not know gets the icon of
 /// what its name suggests (`...Light3D` a bulb, `...Body2D` a disc), else a plain circle.
 pub fn node_icon(kind: &str) -> (&'static str, Category) {
-    let category = if kind.ends_with("2D") || kind == "ColorRect" {
+    let category = if let Some(class) = orbe_classes::class(kind) {
+        match orbe_classes::family(class.name) {
+            orbe_classes::Family::Plain => Category::Plain,
+            orbe_classes::Family::Flat => Category::Flat,
+            orbe_classes::Family::Space => Category::Space,
+            orbe_classes::Family::Interface => Category::Interface,
+        }
+    } else if kind.ends_with("2D") || kind == "ColorRect" {
         Category::Flat
     } else if kind.ends_with("3D") {
         Category::Space
@@ -262,7 +269,11 @@ mod tests {
     #[test]
     fn kinds_are_grouped_by_family() {
         assert_eq!(node_icon("Sprite2D").1, Category::Flat);
-        assert_eq!(node_icon("ColorRect").1, Category::Flat);
+        assert_eq!(
+            node_icon("ColorRect").1,
+            Category::Interface,
+            "a Control, as in a scene made elsewhere"
+        );
         assert_eq!(node_icon("Camera3D").1, Category::Space);
         assert_eq!(node_icon("Label").1, Category::Interface);
         assert_eq!(node_icon("Node").1, Category::Plain);

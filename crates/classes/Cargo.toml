@@ -1,0 +1,15 @@
+[package]
+name = "orbe-classes"
+description = "Orbe's table of node classes: parents, families and the properties each declares"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+
+[lints]
+workspace = true

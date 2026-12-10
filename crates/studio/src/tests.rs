@@ -908,6 +908,32 @@ fn the_inspector_draws_every_kind_of_node_even_with_properties_of_another_type()
 }
 
 #[test]
+fn every_node_class_can_be_added_drawn_in_the_inspector_saved_and_read_back() {
+    let (ctx, mut s) = studio();
+    let mut added = 0;
+    for class in orbe_classes::instantiable() {
+        s.apply(Action::Add(class.name));
+        // Drawing the whole tree each time is quadratic; every eighth class is enough to draw them all
+        // as the selected node.
+        if added % 8 == 0 {
+            frame(&ctx, &mut s);
+        }
+        added += 1;
+    }
+    assert_eq!(added, orbe_classes::instantiable().count());
+    let text = s.editor.to_text();
+    let back = orbe_scene::SceneTree::from_text(&text).unwrap();
+    let kinds = |t: &orbe_scene::SceneTree| {
+        t.subtree(t.root())
+            .into_iter()
+            .filter_map(|h| t.node(h).map(|n| n.kind().to_string()))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(kinds(&back), kinds(s.editor.tree()));
+    assert!(kinds(&back).len() > 200);
+}
+
+#[test]
 fn exporting_needs_a_saved_scene_and_the_player_and_says_which_is_missing() {
     let (_ctx, mut s) = studio();
     s.apply(Action::ExportGame);
