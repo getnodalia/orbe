@@ -509,3 +509,118 @@ fn overlap_shapes_and_hostile_areas() {
         Some(&Variant::Int(0))
     );
 }
+
+fn click_scene() -> (SceneTree, Handle<Node>, Handle<Node>) {
+    let mut t = SceneTree::new("Menu", "VBoxContainer").unwrap();
+    let r = t.root();
+    t.set_property(r, "size", Variant::Vec2(Vec2::new(200.0, 200.0)))
+        .unwrap();
+    let a = t.add_child(r, "Play", "Button").unwrap();
+    t.set_property(a, "text", Variant::Str("Play".into()))
+        .unwrap();
+    t.set_property(
+        a,
+        "script",
+        Variant::Str("fn _pressed() { print(\"play\") }".into()),
+    )
+    .unwrap();
+    let b = t.add_child(r, "Sound", "CheckButton").unwrap();
+    t.set_property(b, "text", Variant::Str("Sound".into()))
+        .unwrap();
+    t.set_property(b, "toggle_mode", Variant::Bool(true))
+        .unwrap();
+    t.set_property(
+        b,
+        "script",
+        Variant::Str("fn _toggled(on) { print(on) }".into()),
+    )
+    .unwrap();
+    (t, a, b)
+}
+
+fn mouse(g: &mut Game, x: f32, y: f32, down: Option<bool>) {
+    g.handle(Event::MousePosition(Vec2::new(x, y)));
+    if let Some(down) = down {
+        g.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+    }
+}
+
+#[test]
+fn a_click_inside_a_button_calls_its_pressed() {
+    let (t, a, _) = click_scene();
+    let mut g = Game::new(t, InputMap::new());
+    mouse(&mut g, 10.0, 5.0, Some(true));
+    g.update(0.016);
+    assert_eq!(
+        g.tree().property(a, "button_pressed"),
+        Some(&Variant::Bool(true))
+    );
+    assert!(g.log().is_empty());
+    mouse(&mut g, 10.0, 5.0, Some(false));
+    g.update(0.016);
+    assert_eq!(g.log(), ["play"]);
+    assert_eq!(
+        g.tree().property(a, "button_pressed"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
+fn releasing_outside_or_pressing_a_disabled_button_does_nothing() {
+    let (mut t, a, _) = click_scene();
+    t.set_property(a, "disabled", Variant::Bool(true)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    mouse(&mut g, 10.0, 5.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 10.0, 5.0, Some(false));
+    g.update(0.016);
+    assert!(g.log().is_empty());
+    g.tree_mut()
+        .set_property(a, "disabled", Variant::Bool(false))
+        .unwrap();
+    mouse(&mut g, 10.0, 5.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 150.0, 190.0, Some(false));
+    g.update(0.016);
+    assert!(g.log().is_empty());
+    assert_eq!(
+        g.tree().property(a, "button_pressed"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
+fn a_toggle_button_flips_and_reports_its_state() {
+    let (t, _, b) = click_scene();
+    let mut g = Game::new(t, InputMap::new());
+    // The second button sits below the first (its row is the text height plus padding, plus 4).
+    let y = 40.0;
+    for _ in 0..2 {
+        mouse(&mut g, 10.0, y, Some(true));
+        g.update(0.016);
+        mouse(&mut g, 10.0, y, Some(false));
+        g.update(0.016);
+    }
+    assert_eq!(g.log(), ["true", "false"]);
+    assert_eq!(
+        g.tree().property(b, "button_pressed"),
+        Some(&Variant::Bool(false))
+    );
+    assert_eq!(g.tree().property(b, "hovered"), Some(&Variant::Bool(true)));
+}
+
+#[test]
+fn a_button_in_a_hidden_node_cannot_be_clicked() {
+    let (mut t, _, _) = click_scene();
+    let r = t.root();
+    t.set_property(r, "visible", Variant::Bool(false)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    mouse(&mut g, 10.0, 5.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 10.0, 5.0, Some(false));
+    g.update(0.016);
+    assert!(g.log().is_empty());
+}

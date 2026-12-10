@@ -208,6 +208,21 @@ impl InputState {
         }
     }
 
+    /// Whether one physical input is held.
+    pub fn held(&self, input: Input) -> bool {
+        self.held.contains(&input)
+    }
+
+    /// Whether one physical input went down this frame.
+    pub fn went_down(&self, input: Input) -> bool {
+        self.pressed_now.contains(&input)
+    }
+
+    /// Whether one physical input went up this frame.
+    pub fn went_up(&self, input: Input) -> bool {
+        self.released_now.contains(&input)
+    }
+
     /// The last mouse position.
     pub fn mouse_position(&self) -> Vec2 {
         self.mouse
