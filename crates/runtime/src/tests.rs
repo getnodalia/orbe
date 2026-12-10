@@ -681,3 +681,29 @@ fn disabled_buttons_and_focus_mode_zero_are_skipped_and_a_click_focuses() {
     g.update(0.016);
     assert_eq!(g.tree().property(a, "focused"), Some(&Variant::Bool(true)));
 }
+
+#[test]
+fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let r = t.root();
+    let p = t.add_child(r, "Sparks", "CPUParticles2D").unwrap();
+    t.set_property(p, "amount", Variant::Int(6)).unwrap();
+    t.set_property(p, "one_shot", Variant::Bool(true)).unwrap();
+    t.set_property(p, "explosiveness", Variant::Float(1.0))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.5);
+    assert_eq!(
+        g.tree().property(p, "emitter_time"),
+        Some(&Variant::Float(0.5))
+    );
+    assert_eq!(orbe_particles::live(g.tree(), p).len(), 6);
+    for _ in 0..20 {
+        g.update(0.5);
+    }
+    assert_eq!(
+        g.tree().property(p, "emitting"),
+        Some(&Variant::Bool(false))
+    );
+    assert!(orbe_particles::live(g.tree(), p).is_empty());
+}

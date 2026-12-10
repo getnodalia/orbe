@@ -22,7 +22,7 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons (the `BaseButton` family) answer the left mouse button and call their own script's `_pressed()` and `_toggled(on)` (see the `buttons` module). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons (the `BaseButton` family) answer the left mouse button and call their own script's `_pressed()` and `_toggled(on)` (see the `buttons` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
@@ -323,6 +323,9 @@ impl Game {
         }
         let fired = self.timers.step(&mut self.tree, dt);
         let clicks = self.buttons.step(&mut self.tree, &self.input);
+        for h in self.tree.subtree(self.tree.root()) {
+            orbe_particles::advance(&mut self.tree, h, dt);
+        }
         let area_events = std::mem::take(&mut self.area_events);
         let Game {
             tree,

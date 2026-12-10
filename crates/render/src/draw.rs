@@ -437,6 +437,28 @@ pub(crate) fn build_with_nodes(
                         }
                     }
                 }
+                orbe_particles::KIND => {
+                    for q in orbe_particles::live(tree, f.node) {
+                        let side = 4.0 * q.scale;
+                        let half = side / 2.0;
+                        let (sin, cos) = q.rotation.sin_cos();
+                        let origin = Vec2::new(
+                            q.position.x - (cos * half - sin * half),
+                            q.position.y - (sin * half + cos * half),
+                        );
+                        list.items.push(DrawItem {
+                            world: world.then(Transform2D::from_rotation_scale_origin(
+                                q.rotation,
+                                Vec2::ONE,
+                                origin,
+                            )),
+                            z,
+                            shape: Shape::Rect(Vec2::new(side, side)),
+                            color: multiply(q.color, modulate),
+                        });
+                        nodes.push(f.node);
+                    }
+                }
                 "Sprite2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
@@ -869,6 +891,29 @@ mod tests {
         assert_eq!(rects[1].1.x, 200.0);
         // Its two letters are drawn on top, inside the button.
         assert!(list.items.len() > 2);
+    }
+
+    #[test]
+    fn an_emitter_draws_its_live_particles_as_squares() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let r = t.root();
+        let p = t.add_child(r, "Sparks", "CPUParticles2D").unwrap();
+        t.set_property(p, "amount", Variant::Int(5)).unwrap();
+        t.set_property(p, "explosiveness", Variant::Float(1.0))
+            .unwrap();
+        // Nothing has run yet: the clock reads zero, so only what is born at zero shows.
+        assert_eq!(build_draw_list(&t).items.len(), 5);
+        t.set_property(p, "emitter_time", Variant::Float(0.2))
+            .unwrap();
+        let list = build_draw_list(&t);
+        assert_eq!(list.items.len(), 5);
+        assert!(list
+            .items
+            .iter()
+            .all(|i| i.shape == Shape::Rect(Vec2::new(4.0, 4.0))));
+        t.set_property(p, "emitting", Variant::Bool(false)).unwrap();
+        t.set_property(p, "visible", Variant::Bool(false)).unwrap();
+        assert!(build_draw_list(&t).items.is_empty());
     }
 
     #[test]
