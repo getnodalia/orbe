@@ -108,3 +108,7 @@ shipping until the Rust one reaches parity.
   packages, and Foundation's `release-publish` publishes the release. Nobody pushes a tag by hand.
   Features bump the minor (0.1.0 → 0.2.0); a fix-only release bumps the patch. `main` carries a
   `-dev` version between releases.
+
+## Parity and superiority directive
+
+This repository follows Foundation's [parity and superiority directive](https://github.com/getnodalia/foundation/blob/main/standards/parity-directive.md): a pull request that implements, fixes or validates a feature updates the matching rows of this repository's parity matrix in the same PR ([schema](https://github.com/getnodalia/foundation/blob/main/standards/parity-matrix-schema.md)). The matrix in this repository is the source of truth.
