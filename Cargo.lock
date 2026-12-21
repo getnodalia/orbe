@@ -1986,6 +1986,13 @@ name = "orbe-math"
 version = "0.4.0-dev"
 
 [[package]]
+name = "orbe-navigation"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-math",
+]
+
+[[package]]
 name = "orbe-particles"
 version = "0.4.0-dev"
 dependencies = [
@@ -2069,6 +2076,7 @@ dependencies = [
  "orbe-core",
  "orbe-input",
  "orbe-math",
+ "orbe-navigation",
  "orbe-particles",
  "orbe-physics",
  "orbe-scene",

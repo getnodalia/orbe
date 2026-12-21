@@ -29,6 +29,7 @@
 mod areas;
 mod bodies;
 mod buttons;
+mod navigation;
 mod sound;
 mod timers;
 
@@ -36,6 +37,7 @@ use areas::Areas;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
 use buttons::Buttons;
+use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, InputMap, InputState};
@@ -88,6 +90,7 @@ pub struct Game {
     timers: Timers,
     areas: Areas,
     buttons: Buttons,
+    navigation: Navigation,
     area_events: Vec<AreaEvent>,
 }
 
@@ -211,6 +214,7 @@ impl Game {
             timers,
             areas: Areas::default(),
             buttons: Buttons::default(),
+            navigation: Navigation::default(),
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
@@ -326,6 +330,7 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
+        self.navigation.step(&mut self.tree);
         let area_events = std::mem::take(&mut self.area_events);
         let Game {
             tree,
