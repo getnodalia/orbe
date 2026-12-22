@@ -76,6 +76,11 @@ impl Play {
         self.game.point_at(world);
     }
 
+    /// Says which part of the scene shows.
+    pub fn see(&mut self, (least, most): (Vec2, Vec2)) {
+        self.game.see(least, most);
+    }
+
     /// Turns the wheel over the game.
     pub fn turn_wheel(&mut self, by: Vec2) {
         self.game.turn_wheel(by);

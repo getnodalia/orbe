@@ -20,8 +20,9 @@
 //! | `split_offset`, `dragging_enabled` | How far a split's grip is from its place, written when it is dragged, and whether it can be |
 //! | `follow_focus` | Whether a scrolled view moves to show the control the keyboard focuses, `false` by default |
 //! | `current_tab` | The page of a `TabContainer` that shows |
-//! | `popup/item_<n>/text`, `.../disabled`, `.../id` | The rows of a drop-down |
-//! | `popup_open`, `popup_row`, `popup_scroll` | Whether a drop-down is open, the row marked and how far it is scrolled, written by the runtime |
+//! | `popup/item_<n>/text`, `.../disabled`, `.../id`, `.../separator`, `.../checkable`, `.../checked` | The rows of a drop-down |
+//! | `popup/item_<n>/submenu` | The name of the `PopupMenu` inside a `MenuButton` that the row opens; its rows are `item_<n>/…` and can open others the same way |
+//! | `popup_open`, `popup_row`, `popup_scroll`, `popup_offset` | Whether a drop-down is open, the row marked, how far it is scrolled, and how far it is from its usual place to fit in what shows, written by the runtime |
 //! | `item_count`, `item_<n>/text`, `selected` | A list's rows and the one picked (-1: none), written by the runtime |
 //! | `item_<n>/level`, `item_<n>/collapsed` | How deep a row of a tree is, and whether what is inside it is hidden, written by the runtime |
 //! | `caret_line` | The line a `TextEdit` has its caret in |
@@ -42,7 +43,7 @@
 //!
 //! What happened is reported to the control's own script: `_pressed()`, `_toggled(on)`,
 //! `_value_changed(value)`, `_text_changed(text)`, `_item_collapsed(row)` (folded or unfolded), `_text_submitted(text)` (`Enter`),
-//! `_id_pressed(id)` (a `MenuButton`), `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
+//! `_id_pressed(id)` (a `MenuButton`, or the `PopupMenu` of the submenu when it has a script), `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
 //! script sets itself is not reported. The place of a control is its laid-out one (see `orbe-ui`)
 //! shifted by its ancestors, so it answers where it is drawn; an ancestor's rotation and scale are
 //! not considered. A text's caret, selection and history are in `fields` and `writing`.
@@ -114,6 +115,8 @@ pub(crate) struct Frame<'a> {
     /// Which of [`HELD`] were down when a key or button went down since the last update. A quick
     /// press can come and go, with the keys that go with it, before the game sees it.
     pub chord: Option<[bool; HELD.len()]>,
+    /// The part of the scene that shows.
+    pub seen: Option<(Vec2, Vec2)>,
     /// The widths of the letters as they are drawn.
     pub measure: Measure<'a>,
 }
@@ -359,6 +362,12 @@ pub(crate) fn bar_at(s: &orbe_ui::Scroll, p: Vec2) -> Option<bool> {
     }
 }
 
+/// What shows of the scene, from a control's `corner`.
+pub(crate) fn room(frame: &Frame, corner: Vec2) -> Option<(Vec2, Vec2)> {
+    let from = |p: Vec2| Vec2::new(p.x - corner.x, p.y - corner.y);
+    frame.seen.map(|(least, most)| (from(least), from(most)))
+}
+
 /// Where `h` is in the scene's space: its own place, shifted by every ancestor's.
 fn origin(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> Vec2 {
     let mut at = Some(h);
@@ -529,13 +538,15 @@ impl Controls {
         &mut self,
         tree: &mut SceneTree,
         h: Handle<Node>,
-        pointer: Vec2,
+        frame: &Frame,
         out: &mut Vec<Signal>,
     ) {
         click(tree, h, out);
         if orbe_ui::is_dropdown(tree, h) {
-            let size = orbe_ui::layout(tree).get(h).map(|p| p.size);
-            self.open = Open::new(tree, h, size.unwrap_or(Vec2::ZERO), pointer);
+            let layout = orbe_ui::layout(tree);
+            let size = layout.get(h).map_or(Vec2::ZERO, |p| p.size);
+            let room = room(frame, origin(tree, &layout, h));
+            self.open = Open::new(tree, h, size, frame.pointer, room);
         }
     }
 
@@ -772,7 +783,7 @@ impl Controls {
                     let _ = tree.set_property(h, "button_pressed", Variant::Bool(false));
                 }
                 if over(tree, h) && enabled(tree, h) {
-                    self.click(tree, h, frame.pointer, out);
+                    self.click(tree, h, frame, out);
                 }
             }
             _ => {}
@@ -923,7 +934,7 @@ impl Controls {
                 "ArrowUp" | "ArrowLeft" => false,
                 "Enter" | "Space" => {
                     if let (Some(h), Some(Kind::Button)) = (self.focus, kind) {
-                        self.click(tree, h, frame.pointer, out);
+                        self.click(tree, h, frame, out);
                     }
                     continue;
                 }

@@ -403,16 +403,23 @@ impl Painter<'_> {
         self.arrow(x, size.y / 2.0, self.on("popup_open"), ink);
     }
 
-    /// The rows of an open drop-down.
+    /// The rows of an open drop-down and of its submenus.
     fn popup(&mut self) {
+        for menu in orbe_ui::menus(self.tree, self.at.node, self.at.size) {
+            self.menu(&menu);
+        }
+    }
+
+    fn menu(&mut self, menu: &orbe_ui::Menu) {
+        // The drop-down says how all of them look.
         let h = self.at.node;
-        let Some((at, s)) = orbe_ui::choices(self.tree, h, self.at.size) else {
-            return;
-        };
-        let width = s.view.x + if s.bars.1 { BAR } else { 0.0 };
+        let (at, s) = (menu.at, menu.scroll);
         let first_item = self.list.items.len();
         let height = orbe_ui::row_height(self.tree, h);
-        let marked = usize::try_from(self.int("popup_row", -1)).ok();
+        let marked = match self.tree.property(menu.node, "popup_row") {
+            Some(Variant::Int(i)) => usize::try_from(*i).ok(),
+            _ => None,
+        };
         let first = (s.offset.y / height).floor().max(0.0) as usize;
         let last = ((s.offset.y + s.view.y) / height).ceil().max(0.0) as usize;
         // The rows are themed under a name of their own, not the button's.
@@ -421,29 +428,47 @@ impl Painter<'_> {
         let usual = ink("font_color").unwrap_or(WHITE);
         let off = ink("font_disabled_color").unwrap_or(HINT);
         let hovered = ink("font_hover_color").unwrap_or(usual);
-        for row in first..last.min(orbe_ui::row_count(self.tree, h)) {
+        let line = ink("font_separator_color").unwrap_or(EDGE);
+        for row in first..last.min(orbe_ui::row_count(self.tree, menu.node)) {
             let y = at.y + row as f32 * height - s.offset.y;
-            let on = orbe_ui::choice_enabled(self.tree, h, row);
+            let label = orbe_ui::choice_text(self.tree, menu.node, row);
+            if label.is_empty() && orbe_ui::choice_divides(self.tree, menu.node, row) {
+                let width = s.view.x - FIELD_PADDING * 2.0;
+                let y = (y + height / 2.0).floor();
+                self.rect(at.x + FIELD_PADDING, y, width, 1.0, line);
+                continue;
+            }
+            let on = orbe_ui::choice_enabled(self.tree, menu.node, row);
             let picked = marked == Some(row) && on;
             if picked {
                 let style = orbe_ui::theme_style(self.tree, h, part, "hover");
-                self.boxed(style, [0.0, y, s.view.x, height], FACE_PRESSED);
+                self.boxed(style, [at.x, y, s.view.x, height], FACE_PRESSED);
             }
-            let room = s.view.x - FIELD_PADDING * 2.0;
-            let label = orbe_ui::choice_text(self.tree, h, row);
-            let (text, _) = self.fitting(label, room);
             let ink = match (on, picked) {
                 (false, _) => off,
                 (_, true) => hovered,
                 _ => usual,
             };
-            self.text_in(FIELD_PADDING, y, height, &text, ink);
+            let room = s.view.x - FIELD_PADDING * 2.0 - menu.before - menu.after;
+            let (text, _) = self.fitting(label, room);
+            let x = at.x + FIELD_PADDING;
+            self.text_in(x + menu.before, y, height, &text, ink);
+            let side = self.font_size();
+            if let Some((mark, true)) = orbe_ui::choice_mark(self.tree, menu.node, row) {
+                self.mark(x, y + (height - side) / 2.0, side, mark, ink);
+            }
+            if orbe_ui::submenu(self.tree, menu.node, row).is_some() {
+                let points = [(-2.5, -5.0), (2.5, 0.0), (-2.5, 5.0)];
+                let points = points.map(|(x, y)| Vec2::new(x, y)).to_vec();
+                let x = at.x + s.view.x - FIELD_PADDING - 2.5;
+                self.shape(x, y + height / 2.0, Shape::Polygon(points), ink);
+            }
         }
         let origin = moved(self.at.world, at.x, at.y);
         let clip = Clip::new(origin, s.view, None);
         let rows = self.list.items.split_off(first_item);
         self.nodes.truncate(first_item);
-        let frame = [at.x - 1.0, at.y - 1.0, width + 2.0, s.view.y + 2.0];
+        let frame = [at.x - 1.0, at.y - 1.0, menu.width() + 2.0, s.view.y + 2.0];
         match orbe_ui::theme_style(self.tree, h, part, "panel") {
             Some(style) => self.styled(frame, &style),
             None => self.framed(frame, EDGE, FACE),
@@ -454,9 +479,30 @@ impl Painter<'_> {
         }
         if s.bars.1 {
             let (start, length) = s.thumb(true);
-            let x = s.view.x + 2.0;
+            let x = at.x + s.view.x + 2.0;
             self.rect(x, at.y, BAR - 4.0, s.view.y, TRACK);
             self.rect(x, at.y + start, BAR - 4.0, length, HINT);
+        }
+    }
+
+    /// A tick or a dot in a square of `side`.
+    fn mark(&mut self, x: f32, y: f32, side: f32, mark: orbe_ui::Mark, c: Color) {
+        let p = |x: f32, y: f32| Vec2::new(x * side, y * side);
+        match mark {
+            orbe_ui::Mark::Tick => {
+                // Its two strokes.
+                let short = vec![p(0.2, 0.52), p(0.3, 0.42), p(0.49, 0.61), p(0.42, 0.75)];
+                let long = vec![p(0.42, 0.75), p(0.35, 0.61), p(0.7, 0.24), p(0.81, 0.34)];
+                self.shape(x, y, Shape::Polygon(short), c);
+                self.shape(x, y, Shape::Polygon(long), c);
+            }
+            orbe_ui::Mark::Dot => {
+                let around = (0..16).map(|i| {
+                    let (sin, cos) = (i as f32 * std::f32::consts::TAU / 16.0).sin_cos();
+                    p(0.5 + cos * 0.2, 0.5 + sin * 0.2)
+                });
+                self.shape(x, y, Shape::Polygon(around.collect()), c);
+            }
         }
     }
 
@@ -480,12 +526,7 @@ impl Painter<'_> {
             let x = if on { width - knob - 3.0 } else { 3.0 };
             self.rect(x, y + 3.0, knob, knob, WHITE);
         } else if on {
-            let p = |x: f32, y: f32| Vec2::new(x * side, y * side);
-            // The two strokes of the tick.
-            let short = vec![p(0.2, 0.52), p(0.3, 0.42), p(0.49, 0.61), p(0.42, 0.75)];
-            let long = vec![p(0.42, 0.75), p(0.35, 0.61), p(0.7, 0.24), p(0.81, 0.34)];
-            self.shape(0.0, y, Shape::Polygon(short), WHITE);
-            self.shape(0.0, y, Shape::Polygon(long), WHITE);
+            self.mark(0.0, y, side, orbe_ui::Mark::Tick, WHITE);
         }
         let text = self.string("text").to_string();
         self.text(width + CHECK_GAP, &text, self.button_ink());
@@ -1098,6 +1139,52 @@ mod tests {
         t.set_property(o, "popup_open", Variant::Bool(false))
             .unwrap();
         assert!(shot(&t).pixel(30, 45).unwrap()[0] > 200);
+    }
+
+    #[test]
+    fn a_submenu_a_mark_and_a_line_are_drawn() {
+        let mut t = SceneTree::new("M", "MenuButton").unwrap();
+        let r = t.root();
+        let sub = t.add_child(r, "S", "PopupMenu").unwrap();
+        for (h, k, v) in [
+            (r, "size", Variant::Vec2(Vec2::new(60.0, 36.0))),
+            (r, "item_count", int(3)),
+            (r, "popup/item_0/checkable", int(1)),
+            (r, "popup/item_1/separator", Variant::Bool(true)),
+            (r, "popup/item_2/submenu", Variant::from("S")),
+            (r, "popup_open", Variant::Bool(true)),
+            (sub, "item_count", int(1)),
+            (sub, "popup_row", int(0)),
+        ] {
+            t.set_property(h, k, v).unwrap();
+        }
+        // Rows are 26 high from 36, and 60 wide.
+        let shot = |t: &SceneTree| {
+            let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+            render(&build_draw_list(t), 120, 120, clear).unwrap()
+        };
+        let lit = |f: &crate::Image, x: std::ops::Range<u32>, y: std::ops::Range<u32>| {
+            let on = |x, y| f.pixel(x, y).unwrap()[0] > 200;
+            y.flat_map(|y| x.clone().map(move |x| (x, y)))
+                .filter(|(x, y)| on(*x, *y))
+                .count()
+        };
+        let closed = shot(&t);
+        assert_eq!(
+            lit(&closed, 0..60, 36..62),
+            0,
+            "it can have a mark, but has none"
+        );
+        assert_ne!(closed.pixel(30, 75), closed.pixel(30, 71), "the line");
+        assert!(lit(&closed, 45..60, 88..114) > 10, "the arrow");
+        assert_eq!(closed.pixel(70, 101).unwrap()[..3], [0, 0, 0]);
+        t.set_property(r, "popup/item_0/checked", Variant::Bool(true))
+            .unwrap();
+        t.set_property(sub, "popup_open", Variant::Bool(true))
+            .unwrap();
+        let open = shot(&t);
+        assert!(lit(&open, 0..30, 36..62) > 10, "the tick");
+        assert_eq!(open.pixel(70, 101).unwrap()[..3], [0x1B, 0x2C, 0x5E]);
     }
 
     #[test]

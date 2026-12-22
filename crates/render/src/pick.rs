@@ -32,6 +32,17 @@ impl Shown {
         let (w, h) = self.size;
         (pixel, image_to_world(self.camera, w, h, pixel))
     }
+
+    /// The part of the scene the picture shows, from its least to its greatest corner.
+    pub fn seen(&self) -> (Vec2, Vec2) {
+        let (w, h) = self.size;
+        let at = |x, y| image_to_world(self.camera, w, h, Vec2::new(x, y));
+        let (a, b) = (at(0.0, 0.0), at(w as f32, h as f32));
+        (
+            Vec2::new(a.x.min(b.x), a.y.min(b.y)),
+            Vec2::new(a.x.max(b.x), a.y.max(b.y)),
+        )
+    }
 }
 
 /// The world point shown at `point`, a position in an image of `width` x `height` pixels drawn

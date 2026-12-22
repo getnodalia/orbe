@@ -26,7 +26,10 @@ pub use area::{
     area_scroll, area_selection, area_shift, line_height, text_caret, text_lines, AREA_TOP,
 };
 pub use arrange::Split;
-pub use choices::{choice_enabled, choice_text, choices, is_dropdown, POPUP_ROWS};
+pub use choices::{
+    choice_divides, choice_enabled, choice_id, choice_mark, choice_text, is_dropdown, menus,
+    submenu, unfolded, Mark, Menu, POPUP_ROWS,
+};
 pub use controls::{
     field_caret, field_first, grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP,
     FIELD_PADDING, GRABBER,

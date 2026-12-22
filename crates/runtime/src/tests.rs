@@ -1705,3 +1705,119 @@ fn a_quick_press_keeps_the_keys_that_went_with_it() {
     key_down(&mut g, "ArrowLeft");
     assert_eq!(g.copy(), None);
 }
+
+/// A `MenuButton` 150 by 36 whose third row opens `More`, whose second row opens `Deep`.
+fn menu() -> (Game, [Handle<Node>; 3]) {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let m = t.add_child(root, "M", "MenuButton").unwrap();
+    let more = t.add_child(m, "More", "PopupMenu").unwrap();
+    let deep = t.add_child(more, "Deep", "PopupMenu").unwrap();
+    let script = "fn _id_pressed(i) { print(\"id \" + str(i)) }";
+    for (h, k, v) in [
+        (m, "size", Variant::Vec2(Vec2::new(150.0, 36.0))),
+        (m, "item_count", Variant::Int(4)),
+        (m, "popup/item_2/submenu", Variant::from("More")),
+        (m, "script", Variant::from(script)),
+        (more, "item_count", Variant::Int(2)),
+        (more, "item_0/id", Variant::Int(10)),
+        (more, "item_1/submenu", Variant::from("Deep")),
+        (deep, "item_count", Variant::Int(2)),
+        (deep, "item_0/disabled", Variant::Bool(true)),
+        (deep, "item_1/id", Variant::Int(21)),
+    ] {
+        t.set_property(h, k, v).unwrap();
+    }
+    (Game::new(t, InputMap::new()), [m, more, deep])
+}
+
+fn point_at(g: &mut Game, x: f32, y: f32, seconds: f64) {
+    g.handle(Event::MousePosition(Vec2::new(x, y)));
+    g.update(seconds);
+}
+
+#[test]
+fn a_submenu_opens_under_a_resting_pointer_and_reports_its_ids() {
+    let (mut g, [m, more, deep]) = menu();
+    let open = |g: &Game| [m, more, deep].map(|h| is_open(g, h));
+    // Rows are 26 high from 36.
+    let row = |r: f32| 36.0 + 26.0 * r + 10.0;
+    click_at(&mut g, 20.0, 10.0);
+    point_at(&mut g, 20.0, row(2.0), 0.1);
+    assert_eq!(open(&g), [true, false, false], "not yet");
+    g.update(0.15);
+    assert_eq!(open(&g), [true, true, false]);
+    // On the way to it the pointer crosses another row.
+    point_at(&mut g, 140.0, row(3.0), 0.05);
+    assert_eq!(open(&g), [true, true, false]);
+    point_at(&mut g, 155.0, row(3.0), 0.05);
+    let marked = |g: &Game, h| g.tree().property(h, "popup_row").cloned();
+    assert_eq!(marked(&g, m), Some(Variant::Int(2)), "the row it came from");
+    assert_eq!(marked(&g, more), Some(Variant::Int(1)));
+    // A click opens one at once.
+    click_at(&mut g, 155.0, row(3.0));
+    assert_eq!(open(&g), [true, true, true]);
+    // The last starts where the second ends: 16 of gaps, 20 for the arrow.
+    click_at(&mut g, 195.0, row(3.0));
+    assert_eq!(open(&g), [true, true, true], "that row is off");
+    click_at(&mut g, 195.0, row(4.0));
+    assert_eq!(open(&g), [false, false, false]);
+    assert_eq!(g.log(), ["id 21"]);
+    // Resting on a row without one closes what is open, and clicking away closes it all.
+    click_at(&mut g, 20.0, 10.0);
+    click_at(&mut g, 20.0, row(2.0));
+    point_at(&mut g, 20.0, row(1.0), 0.3);
+    assert_eq!(open(&g), [true, false, false]);
+    click_at(&mut g, 20.0, row(2.0));
+    click_at(&mut g, 600.0, 400.0);
+    assert_eq!(open(&g), [false, false, false]);
+    assert_eq!(g.log(), ["id 21"]);
+}
+
+#[test]
+fn submenus_follow_the_keyboard() {
+    let (mut g, [m, more, deep]) = menu();
+    let open = |g: &Game| [m, more, deep].map(|h| is_open(g, h));
+    let keys = |g: &mut Game, names: &[&str]| names.iter().for_each(|k| key_down(g, k));
+    keys(&mut g, &["Tab", "Enter", "ArrowRight"]);
+    assert_eq!(open(&g), [true, false, false], "that row opens nothing");
+    keys(&mut g, &["ArrowDown", "ArrowDown", "ArrowRight"]);
+    assert_eq!(open(&g), [true, true, false]);
+    keys(&mut g, &["ArrowDown", "Enter"]);
+    assert_eq!(open(&g), [true, true, true]);
+    keys(&mut g, &["ArrowLeft"]);
+    assert_eq!(open(&g), [true, true, false]);
+    keys(&mut g, &["Escape"]);
+    assert_eq!(open(&g), [true, false, false]);
+    keys(&mut g, &["ArrowRight", "Enter"]);
+    assert_eq!(open(&g), [false, false, false]);
+    assert_eq!(g.log(), ["id 10"]);
+}
+
+#[test]
+fn menus_open_where_there_is_room() {
+    let (mut g, [m, more, deep]) = menu();
+    let by = |g: &Game, h| g.tree().property(h, "popup_offset").cloned();
+    let row = |r: f32| 36.0 + 26.0 * r + 10.0;
+    // The first is 150 wide, `More` 36.
+    g.see(Vec2::new(-200.0, -200.0), Vec2::new(180.0, 145.0));
+    click_at(&mut g, 20.0, 10.0);
+    assert_eq!(by(&g, m), None, "it fits under the button");
+    click_at(&mut g, 20.0, row(2.0));
+    // To the left; its two rows end at 140, which shows.
+    assert_eq!(by(&g, more), Some(Variant::Vec2(Vec2::new(-188.0, 0.0))));
+    click_at(&mut g, -30.0, row(3.0));
+    assert!(is_open(&g, deep), "its rows answer where they are drawn");
+    // To the right again, over the first; its rows would end at 166, so it is 21 higher.
+    assert_eq!(by(&g, deep), Some(Variant::Vec2(Vec2::new(0.0, -21.0))));
+    key_down(&mut g, "Tab");
+    // With no room under the button it opens over it.
+    g.see(Vec2::new(-200.0, -200.0), Vec2::new(400.0, 100.0));
+    click_at(&mut g, 20.0, 10.0);
+    assert_eq!(by(&g, m), Some(Variant::Vec2(Vec2::new(0.0, -140.0))));
+    // With none anywhere it stays.
+    key_down(&mut g, "Tab");
+    g.see(Vec2::new(-10.0, -10.0), Vec2::new(200.0, 100.0));
+    click_at(&mut g, 20.0, 10.0);
+    assert_eq!(by(&g, m), None);
+}

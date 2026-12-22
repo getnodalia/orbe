@@ -105,6 +105,7 @@ pub struct Game {
     controls: Controls,
     typed: String,
     cut: bool,
+    seen: Option<(Vec2, Vec2)>,
     chord: Option<[bool; controls::HELD.len()]>,
     wheel: Vec2,
     pointer: Option<Vec2>,
@@ -259,6 +260,7 @@ impl Game {
             controls: Controls::default(),
             typed: String::new(),
             cut: false,
+            seen: None,
             chord: None,
             wheel: Vec2::ZERO,
             pointer: None,
@@ -414,6 +416,13 @@ impl Game {
         }
     }
 
+    /// Says which part of the scene shows, from its least to its greatest corner, so that menus
+    /// open where there is room; until it is called there is room everywhere.
+    pub fn see(&mut self, least: Vec2, most: Vec2) {
+        let good = least.is_finite() && most.is_finite();
+        self.seen = good.then_some((least, most));
+    }
+
     /// Advances the game by `dt` seconds: new `_ready()` calls first, then `_process(dt)` on every
     /// script in tree order. Non-finite or negative `dt` counts as zero.
     ///
@@ -452,6 +461,7 @@ impl Game {
                 dt,
                 cut: std::mem::take(&mut self.cut),
                 chord: self.chord.take(),
+                seen: self.seen,
                 measure,
             },
         );

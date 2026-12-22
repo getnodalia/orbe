@@ -496,7 +496,7 @@ pub(crate) fn build_with_nodes(
                         crate::widgets::draw(
                             tree, &layout, textures, kind, &place, &mut list, &mut nodes,
                         );
-                        if orbe_ui::choices(tree, f.node, size).is_some() {
+                        if !orbe_ui::menus(tree, f.node, size).is_empty() {
                             popups.push(place);
                         }
                     }

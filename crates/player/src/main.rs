@@ -300,6 +300,9 @@ impl Running {
             self.game.handle(Event::MousePosition(pixel));
             self.game.point_at(world);
         }
+        if let Some((least, most)) = self.shown.map(|s| s.seen()) {
+            self.game.see(least, most);
+        }
         let mut copied = None;
         let dt = ctx.input(|i| {
             for event in &i.events {

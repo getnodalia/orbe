@@ -725,6 +725,9 @@ impl Studio {
             game.mouse_at(pixel);
             game.point_at(world);
         }
+        if let Some(shown) = &self.shown {
+            game.see(shown.seen());
+        }
         let mut copied = None;
         let dt = ctx.input(|i| {
             for event in &i.events {
