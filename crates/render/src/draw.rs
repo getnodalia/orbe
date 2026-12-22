@@ -389,6 +389,7 @@ pub(crate) fn build_with_nodes(
     let mut list = DrawList::default();
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
+    let mut popups = Vec::new();
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
@@ -516,6 +517,9 @@ pub(crate) fn build_with_nodes(
                         crate::widgets::draw(
                             tree, &layout, textures, kind, &place, &mut list, &mut nodes,
                         );
+                        if orbe_ui::choices(tree, f.node, size).is_some() {
+                            popups.push(place);
+                        }
                     }
                 }
                 orbe_particles::KIND => {
@@ -634,6 +638,11 @@ pub(crate) fn build_with_nodes(
                 });
             }
         }
+    }
+    // An open drop-down is over everything and nothing cuts it.
+    for mut place in popups {
+        place.z = i64::MAX;
+        crate::widgets::draw_popup(tree, &layout, textures, &place, &mut list, &mut nodes);
     }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
     pairs.sort_by_key(|(item, _)| item.z);

@@ -14,6 +14,10 @@ pub const BAR: f32 = 10.0;
 const THUMB: f32 = 20.0;
 /// Most rows an `ItemList` has and most tabs a `TabContainer` shows.
 pub const MAX_ROWS: usize = 10_000;
+/// How much further right each level of a `Tree` is.
+pub const INDENT: f32 = 16.0;
+/// How deep the rows of a `Tree` go.
+const MAX_LEVEL: usize = 64;
 /// Room at each side of a tab's title and of a row's text.
 pub const TAB_PADDING: f32 = 12.0;
 
@@ -252,7 +256,7 @@ pub fn tabs(tree: &SceneTree, h: Handle<Node>, width: f32) -> Vec<Tab> {
     out
 }
 
-/// How many rows an `ItemList` has (`item_count`).
+/// How many rows an `ItemList` or a `Tree` has (`item_count`).
 pub fn row_count(tree: &SceneTree, h: Handle<Node>) -> usize {
     match tree.property(h, "item_count") {
         Some(Variant::Int(i)) => usize::try_from(*i).unwrap_or(0).min(MAX_ROWS),
@@ -273,9 +277,69 @@ pub fn row_text(tree: &SceneTree, h: Handle<Node>, row: usize) -> &str {
     }
 }
 
-/// The view of an `ItemList` of `size` onto its rows.
+fn is_tree(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h).is_some_and(|n| n.kind() == "Tree")
+}
+
+/// How deep a row of a `Tree` is (`item_<number>/level`): it is inside the nearest row above it
+/// that is less deep.
+pub fn row_level(tree: &SceneTree, h: Handle<Node>, row: usize) -> usize {
+    match tree.property(h, &format!("item_{row}/level")) {
+        Some(Variant::Int(i)) if is_tree(tree, h) => {
+            usize::try_from(*i).unwrap_or(0).min(MAX_LEVEL)
+        }
+        _ => 0,
+    }
+}
+
+/// Whether a row has others inside it.
+pub fn row_folds(tree: &SceneTree, h: Handle<Node>, row: usize) -> bool {
+    row.saturating_add(1) < row_count(tree, h)
+        && row_level(tree, h, row.saturating_add(1)) > row_level(tree, h, row)
+}
+
+/// Whether what is inside a row is hidden (`item_<number>/collapsed`).
+pub fn row_is_folded(tree: &SceneTree, h: Handle<Node>, row: usize) -> bool {
+    row_folds(tree, h, row)
+        && tree.property(h, &format!("item_{row}/collapsed")) == Some(&Variant::Bool(true))
+}
+
+/// The rows that are not inside a folded one, in order.
+pub fn rows_shown(tree: &SceneTree, h: Handle<Node>) -> Vec<usize> {
+    let count = row_count(tree, h);
+    if !is_tree(tree, h) {
+        return (0..count).collect();
+    }
+    let mut out = Vec::new();
+    let mut folded = None;
+    for row in 0..count {
+        let level = row_level(tree, h, row);
+        if folded.is_some_and(|f| level > f) {
+            continue;
+        }
+        folded = row_is_folded(tree, h, row).then_some(level);
+        out.push(row);
+    }
+    out
+}
+
+/// Where a row's text starts. In a `Tree` the [`INDENT`] before it holds the mark that folds it.
+pub fn row_indent(tree: &SceneTree, h: Handle<Node>, row: usize) -> f32 {
+    if is_tree(tree, h) {
+        4.0 + (row_level(tree, h, row) + 1) as f32 * INDENT
+    } else {
+        crate::FIELD_PADDING
+    }
+}
+
+/// The view of an `ItemList` or a `Tree` of `size` onto its rows.
 pub fn list_scroll(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> Scroll {
-    let height = row_count(tree, h) as f32 * row_height(tree, h);
+    let rows = if is_tree(tree, h) {
+        rows_shown(tree, h).len()
+    } else {
+        row_count(tree, h)
+    };
+    let height = rows as f32 * row_height(tree, h);
     let long = height > size.y;
     let width = (size.x - if long { BAR } else { 0.0 }).max(0.0);
     let mut out = Scroll {
@@ -289,18 +353,38 @@ pub fn list_scroll(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> Scroll {
     out
 }
 
-/// The view of a `ScrollContainer` or an `ItemList`, once the scene is laid out.
+/// The view of a `ScrollContainer`, an `ItemList`, a `Tree` or a `TextEdit`, once the scene is laid out.
 pub fn scroll(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Option<Scroll> {
-    if tree.node(h)?.kind() == "ItemList" {
-        Some(list_scroll(tree, h, layout.get(h)?.size))
-    } else {
-        layout.scrolls.get(&h).copied()
+    match tree.node(h)?.kind() {
+        "ItemList" | "Tree" => Some(list_scroll(tree, h, layout.get(h)?.size)),
+        "TextEdit" => Some(crate::area_scroll(tree, h, layout.get(h)?.size)),
+        _ => layout.scrolls.get(&h).copied(),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tree_hides_what_is_inside_a_folded_row() {
+        let mut t = SceneTree::new("T", "Tree").unwrap();
+        let r = t.root();
+        let mut set = |k: &str, v: Variant| t.set_property(r, k, v).unwrap();
+        set("item_count", Variant::Int(5));
+        for (row, level) in [(1, 1), (2, 2), (3, 1)] {
+            set(&format!("item_{row}/level"), Variant::Int(level));
+        }
+        set("item_1/collapsed", Variant::Bool(true));
+        // Nothing inside: folding it means nothing.
+        set("item_3/collapsed", Variant::Bool(true));
+        assert_eq!(rows_shown(&t, r), [0, 1, 3, 4]);
+        assert!(row_is_folded(&t, r, 1) && !row_folds(&t, r, 3));
+        t.set_property(r, "item_0/collapsed", Variant::Bool(true))
+            .unwrap();
+        assert_eq!(rows_shown(&t, r), [0, 4]);
+        assert_eq!(list_scroll(&t, r, Vec2::new(50.0, 50.0)).content.y, 52.0);
+    }
     use crate::layout;
 
     fn at(x: f32, y: f32) -> Variant {

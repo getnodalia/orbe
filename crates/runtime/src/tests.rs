@@ -1334,3 +1334,178 @@ fn a_grip_is_dragged_between_the_minimums() {
         Some(&Variant::Int(108))
     );
 }
+
+fn dropdown(kind: &str) -> (Game, Handle<Node>) {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let d = t.add_child(root, "D", kind).unwrap();
+    let set = |t: &mut SceneTree, h, k: &str, v: Variant| t.set_property(h, k, v).unwrap();
+    // Rows are 26 high, under a button 36 high.
+    set(&mut t, d, "size", Variant::Vec2(Vec2::new(150.0, 36.0)));
+    set(&mut t, d, "item_count", Variant::Int(10));
+    for i in 0..10 {
+        let text = Variant::Str(format!("Row {i}"));
+        set(&mut t, d, &format!("popup/item_{i}/text"), text);
+    }
+    set(&mut t, d, "popup/item_1/disabled", Variant::Bool(true));
+    set(&mut t, d, "popup/item_2/id", Variant::Int(42));
+    let script = "fn _item_selected(i) { print(\"row \" + str(i)) }\n\
+                  fn _id_pressed(i) { print(\"id \" + str(i)) }";
+    set(&mut t, d, "script", Variant::Str(script.into()));
+    let b = t.add_child(root, "Below", "Button").unwrap();
+    set(&mut t, b, "position", Variant::Vec2(Vec2::new(0.0, 40.0)));
+    set(&mut t, b, "size", Variant::Vec2(Vec2::new(150.0, 300.0)));
+    let script = "fn _pressed() { print(\"below\") }";
+    set(&mut t, b, "script", Variant::Str(script.into()));
+    (Game::new(t, InputMap::new()), d)
+}
+
+fn is_open(g: &Game, h: Handle<Node>) -> bool {
+    g.tree().property(h, "popup_open") == Some(&Variant::Bool(true))
+}
+
+#[test]
+fn a_drop_down_picks_a_row_and_keeps_clicks_from_what_is_under_it() {
+    let (mut g, d) = dropdown("OptionButton");
+    click_at(&mut g, 20.0, 10.0);
+    assert!(is_open(&g, d));
+    click_at(&mut g, 20.0, 36.0 + 30.0);
+    assert!(is_open(&g, d), "a row that is off");
+    click_at(&mut g, 20.0, 36.0 + 60.0);
+    assert!(!is_open(&g, d));
+    // The same row again says nothing.
+    click_at(&mut g, 20.0, 10.0);
+    click_at(&mut g, 20.0, 36.0 + 60.0);
+    // Clicking away only closes it.
+    click_at(&mut g, 20.0, 10.0);
+    click_at(&mut g, 20.0, 330.0);
+    assert!(!is_open(&g, d));
+    assert_eq!(g.log(), ["row 2"]);
+    click_at(&mut g, 20.0, 330.0);
+    assert_eq!(g.log(), ["row 2", "below"]);
+}
+
+#[test]
+fn a_drop_down_follows_the_keyboard_and_a_menu_reports_ids() {
+    let (mut g, d) = dropdown("OptionButton");
+    key_down(&mut g, "Tab");
+    key_down(&mut g, "Enter");
+    assert!(is_open(&g, d));
+    key_down(&mut g, "ArrowDown");
+    key_down(&mut g, "Enter");
+    key_down(&mut g, "Space");
+    key_down(&mut g, "End");
+    let scroll = g.tree().property(d, "popup_scroll").cloned();
+    assert_eq!(scroll, Some(Variant::Int(52)), "eight of ten rows show");
+    key_down(&mut g, "Escape");
+    assert!(!is_open(&g, d));
+    assert_eq!(g.log(), ["row 2"], "it skipped the row that is off");
+    let (mut g, d) = dropdown("MenuButton");
+    click_at(&mut g, 20.0, 10.0);
+    click_at(&mut g, 20.0, 36.0 + 60.0);
+    assert!(!is_open(&g, d));
+    assert_eq!(g.log(), ["id 42"]);
+}
+
+#[test]
+fn a_number_is_typed_and_stepped() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let n = t.add_child(root, "N", "SpinBox").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(n, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(120.0, 40.0)));
+    set(&mut t, "value", Variant::Int(5));
+    set(&mut t, "max_value", Variant::Int(50));
+    let script = "fn _value_changed(v) { print(v) }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let mut g = Game::new(t, InputMap::new());
+    // The arrows are the last 20.
+    click_at(&mut g, 110.0, 5.0);
+    click_at(&mut g, 110.0, 35.0);
+    key_down(&mut g, "ArrowUp");
+    assert_eq!(g.log(), ["6", "5", "6"]);
+    key_down(&mut g, "Backspace");
+    g.type_text("1x2");
+    g.update(0.016);
+    assert_eq!(g.log().len(), 3, "not taken in yet");
+    key_down(&mut g, "Enter");
+    // Too much: the most it takes; nonsense: nothing.
+    g.type_text("99");
+    g.update(0.016);
+    click_at(&mut g, 300.0, 300.0);
+    click_at(&mut g, 10.0, 10.0);
+    g.type_text("--");
+    g.update(0.016);
+    key_down(&mut g, "Enter");
+    assert_eq!(g.log(), ["6", "5", "6", "12", "50"]);
+    let text = g.tree().property(n, "text").cloned();
+    assert_eq!(text, Some(Variant::from("50")));
+}
+
+#[test]
+fn a_tree_folds_with_the_mouse_and_the_keyboard() {
+    let mut t = SceneTree::new("Tree", "Tree").unwrap();
+    let r = t.root();
+    let mut set = |k: &str, v: Variant| t.set_property(r, k, v).unwrap();
+    set("size", Variant::Vec2(Vec2::new(200.0, 200.0)));
+    set("item_count", Variant::Int(4));
+    set("item_1/level", Variant::Int(1));
+    set("item_2/level", Variant::Int(1));
+    let script = "fn _item_selected(i) { print(i) }\n\
+                  fn _item_collapsed(i) { print(\"fold \" + str(i)) }";
+    set("script", Variant::Str(script.into()));
+    let mut g = Game::new(t, InputMap::new());
+    // Rows are 26 high; the mark is in the 16 before the text.
+    click_at(&mut g, 100.0, 60.0);
+    click_at(&mut g, 10.0, 10.0);
+    assert_eq!(g.log(), ["2", "fold 0", "0"], "the picked row was inside");
+    key_down(&mut g, "ArrowDown");
+    key_down(&mut g, "ArrowUp");
+    key_down(&mut g, "ArrowRight");
+    key_down(&mut g, "ArrowRight");
+    key_down(&mut g, "ArrowLeft");
+    assert_eq!(g.log()[3..], ["3", "0", "fold 0", "1", "0"]);
+    click_at(&mut g, 100.0, 190.0);
+    assert_eq!(g.log().len(), 8, "below the rows");
+}
+
+#[test]
+fn a_text_of_several_lines_is_edited() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let e = t.add_child(root, "E", "TextEdit").unwrap();
+    // Two lines of 20 fit, with 6 above and below.
+    let size = Variant::Vec2(Vec2::new(120.0, 52.0));
+    t.set_property(e, "size", size).unwrap();
+    t.set_property(e, "text", Variant::from("first\na\nthird"))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    let text = |g: &Game| match g.tree().property(e, "text") {
+        Some(Variant::Str(s)) => s.clone(),
+        _ => String::new(),
+    };
+    // After "fir", then down past the short line and back to the same column.
+    click_at(&mut g, 44.0, 12.0);
+    key_down(&mut g, "ArrowDown");
+    key_down(&mut g, "ArrowDown");
+    assert_eq!(offset(&g, e), 20, "the third line came into view");
+    g.type_text("-\r\n-");
+    g.update(0.016);
+    assert_eq!(text(&g), "first\na\nthi-\n-rd");
+    key_down(&mut g, "Home");
+    key_down(&mut g, "Backspace");
+    key_down(&mut g, "Enter");
+    key_down(&mut g, "ArrowLeft");
+    key_down(&mut g, "Delete");
+    key_down(&mut g, "Delete");
+    assert_eq!(text(&g), "first\na\nthi-rd");
+    key_down(&mut g, "Tab");
+    assert_eq!(text(&g), "first\na\nthi-rd");
+    g.tree_mut()
+        .set_property(e, "editable", Variant::Bool(false))
+        .unwrap();
+    click_at(&mut g, 44.0, 12.0);
+    g.type_text("no");
+    key_down(&mut g, "Enter");
+    assert_eq!(text(&g), "first\na\nthi-rd");
+}

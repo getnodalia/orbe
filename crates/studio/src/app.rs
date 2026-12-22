@@ -704,7 +704,8 @@ impl Studio {
     /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.
     fn run_play(&mut self, ctx: &Context) {
         let Some(game) = &mut self.play else { return };
-        let typing = ctx.egui_wants_keyboard_input();
+        // Only a text field of the editor keeps the keyboard from the game.
+        let typing = ctx.text_edit_focused();
         let over = self
             .view_rect
             .zip(ctx.input(|i| i.pointer.latest_pos()))
@@ -717,7 +718,7 @@ impl Studio {
                         pressed,
                         repeat: false,
                         ..
-                    } if !typing => game.handle(orbe_input::Event::Button {
+                    } if !typing || !*pressed => game.handle(orbe_input::Event::Button {
                         input: orbe_input::Input::Key(play::key_code(*key)),
                         down: *pressed,
                     }),
@@ -1387,6 +1388,7 @@ impl Studio {
                             .sense(egui::Sense::click_and_drag()),
                     );
                     self.view_rect = Some(response.rect);
+                    play::hold_keyboard(&response, playing);
                     if !playing && tree.subtree(tree.root()).len() <= 1 {
                         empty_hint(ui, look, response.rect);
                     }

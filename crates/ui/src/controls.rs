@@ -11,10 +11,12 @@ use orbe_scene::{Node, SceneTree};
 pub const GRABBER: f32 = 16.0;
 /// Room between a text field's edge and its text.
 pub const FIELD_PADDING: f32 = 8.0;
+/// Width of the column of a `SpinBox` that holds its two arrows.
+pub const ARROWS: f32 = 20.0;
 /// Room between a check box or switch and its text.
 pub const CHECK_GAP: f32 = 8.0;
 
-/// The numbers of a `Range` control (`ProgressBar`, `HSlider`, `VSlider`).
+/// The numbers of a `Range` control (`ProgressBar`, `HSlider`, `VSlider`, `SpinBox`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Range {
     /// Smallest value.
@@ -50,6 +52,22 @@ impl Range {
             max,
             step: float(tree, h, "step", 1.0).max(0.0),
             value: float(tree, h, "value", 0.0).clamp(min, max),
+        }
+    }
+
+    /// The value written with as many decimals as its step has, up to six.
+    pub fn text(&self) -> String {
+        let mut decimals = 0;
+        let mut scaled = self.step;
+        while decimals < 6 && (self.step == 0.0 || (scaled - scaled.round()).abs() > 1.0e-6) {
+            decimals += 1;
+            scaled *= 10.0;
+        }
+        let text = format!("{:.decimals$}", self.value);
+        if self.step == 0.0 {
+            text.trim_end_matches('0').trim_end_matches('.').to_string()
+        } else {
+            text
         }
     }
 
@@ -140,6 +158,24 @@ pub fn shown(advances: &[f32], caret: usize, width: f32) -> std::ops::Range<usiz
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_number_shows_the_decimals_of_its_step() {
+        let text = |step: f64, value: f64| {
+            Range {
+                min: -100.0,
+                max: 100.0,
+                step,
+                value,
+            }
+            .text()
+        };
+        assert_eq!(text(1.0, 20.0), "20");
+        assert_eq!(text(0.25, 1.5), "1.50");
+        assert_eq!(text(0.1, -0.30000000000000004), "-0.3");
+        assert_eq!(text(0.0, 1.5), "1.5");
+        assert_eq!(text(0.0, 20.0), "20");
+    }
 
     #[test]
     fn a_range_snaps_and_survives_hostile_numbers() {

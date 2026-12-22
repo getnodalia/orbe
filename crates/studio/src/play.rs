@@ -129,6 +129,26 @@ impl Play {
     }
 }
 
+/// Keeps the keyboard in the game view while a game runs, unless a text field of the editor has it:
+/// Tab, the arrows and Escape are the game's then, not a way around the editor.
+pub fn hold_keyboard(view: &egui::Response, playing: bool) {
+    if !playing {
+        view.surrender_focus();
+        return;
+    }
+    if !view.ctx.text_edit_focused() || view.clicked() {
+        view.request_focus();
+    }
+    let all = egui::EventFilter {
+        tab: true,
+        horizontal_arrows: true,
+        vertical_arrows: true,
+        escape: true,
+    };
+    view.ctx
+        .memory_mut(|m| m.set_focus_lock_filter(view.id, all));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

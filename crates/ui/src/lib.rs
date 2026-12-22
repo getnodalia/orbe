@@ -14,17 +14,24 @@
 //! `.../margin_left|top|right|bottom` (default 0). Everything read is hostile: non-finite or huge
 //! numbers are clamped, nesting is bounded.
 
+mod area;
 mod arrange;
+mod choices;
 mod controls;
 mod text;
 mod views;
 
+pub use area::{area_scroll, area_shift, line_height, text_caret, text_lines, AREA_TOP};
 pub use arrange::Split;
-pub use controls::{grabbed_fraction, grabber, shown, Range, CHECK_GAP, FIELD_PADDING, GRABBER};
+pub use choices::{choice_enabled, choice_text, choices, is_dropdown, POPUP_ROWS};
+pub use controls::{
+    grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP, FIELD_PADDING, GRABBER,
+};
 pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
 pub use views::{
-    current_tab, is_shown, list_scroll, pages, row_count, row_height, row_text, scroll, tab_height,
-    tab_tops, tabs, Scroll, Tab, BAR, MAX_ROWS, TAB_PADDING,
+    current_tab, is_shown, list_scroll, pages, row_count, row_folds, row_height, row_indent,
+    row_is_folded, row_level, row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Scroll,
+    Tab, BAR, INDENT, MAX_ROWS, TAB_PADDING,
 };
 
 use orbe_core::{Handle, Variant};
@@ -174,6 +181,8 @@ fn flags(tree: &SceneTree, h: Handle<Node>, key: &str) -> i64 {
     }
 }
 
+use max2 as vec_max;
+
 fn max2(a: Vec2, b: Vec2) -> Vec2 {
     Vec2::new(a.x.max(b.x), a.y.max(b.y))
 }
@@ -272,7 +281,7 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             max2(m, min_of(tree, *k, depth + 1, widths))
         });
         Vec2::new(inner.x, inner.y + tab_height(tree, h))
-    } else if kind == "ItemList" {
+    } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" {
         Vec2::new(font_size(tree, h) * 3.0, row_height(tree, h) * 2.0)
     } else if kind == "GridContainer" {
         let (cols, rows) = grid_tracks(tree, h, depth, widths);
@@ -297,11 +306,12 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         // Its pictures are not known here.
         Vec2::ZERO
     } else if orbe_classes::is_a(kind, "BaseButton") {
-        text_size(tree, h, 16.0, 8.0)
-    } else if kind == "LineEdit" {
+        choices::button_min(tree, h, text_size(tree, h, 16.0, 8.0))
+    } else if kind == "LineEdit" || kind == "SpinBox" {
         let fs = font_size(tree, h);
+        let arrows = if kind == "SpinBox" { ARROWS } else { 0.0 };
         Vec2::new(
-            fs * 0.75 * 4.0 + FIELD_PADDING * 2.0,
+            fs * 0.75 * 4.0 + FIELD_PADDING * 2.0 + arrows,
             fs * 1.25 + FIELD_PADDING * 2.0,
         )
     } else if kind == "HSlider" {

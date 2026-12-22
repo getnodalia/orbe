@@ -11,7 +11,7 @@ use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
-use orbe_ui::{Layout, Range, Scroll, BAR, CHECK_GAP, FIELD_PADDING, GRABBER, TAB_PADDING};
+use orbe_ui::{Layout, Range, Scroll, ARROWS, BAR, CHECK_GAP, FIELD_PADDING, GRABBER, TAB_PADDING};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -41,6 +41,9 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "ScrollContainer"
             | "TabContainer"
             | "ItemList"
+            | "SpinBox"
+            | "TextEdit"
+            | "Tree"
             | "TextureRect"
             | "NinePatchRect"
     ) || orbe_classes::is_a(kind, "Separator")
@@ -175,6 +178,12 @@ impl Painter<'_> {
     }
 
     fn button(&mut self) {
+        self.face();
+        let text = self.string("text").to_string();
+        self.centred(&text, if self.on("disabled") { HINT } else { WHITE });
+    }
+
+    fn face(&mut self) {
         let face = if self.on("button_pressed") {
             FACE_PRESSED
         } else if self.on("focused") {
@@ -187,8 +196,83 @@ impl Painter<'_> {
         let face = color(self.tree, self.at.node, "color").unwrap_or(face);
         let size = self.at.size;
         self.rect(0.0, 0.0, size.x, size.y, face);
-        let text = self.string("text").to_string();
-        self.centred(&text, if self.on("disabled") { HINT } else { WHITE });
+    }
+
+    /// A small triangle around (`x`, `y`) pointing up or down.
+    fn arrow(&mut self, x: f32, y: f32, up: bool, c: Color) {
+        let h = if up { -2.5 } else { 2.5 };
+        let mut points = vec![Vec2::new(-5.0, -h), Vec2::new(5.0, -h), Vec2::new(0.0, h)];
+        if up {
+            points.reverse();
+        }
+        self.shape(x, y, Shape::Polygon(points), c);
+    }
+
+    fn option(&mut self) {
+        // The button without a text of its own, then what is picked.
+        let size = self.at.size;
+        self.face();
+        let picked = match self.int("selected", -1) {
+            i if i >= 0 => {
+                let row = usize::try_from(i).unwrap_or(usize::MAX);
+                orbe_ui::choice_text(self.tree, self.at.node, row).to_string()
+            }
+            _ => self.string("text").to_string(),
+        };
+        let fs = self.font_size();
+        let ink = if self.on("disabled") { HINT } else { WHITE };
+        let room = size.x - fs - FIELD_PADDING * 3.0;
+        let (text, _) = self.fitting(&picked, room);
+        self.text(FIELD_PADDING, &text, ink);
+        let x = size.x - FIELD_PADDING - fs / 2.0;
+        self.arrow(x, size.y / 2.0, self.on("popup_open"), ink);
+    }
+
+    /// The rows of an open drop-down.
+    fn popup(&mut self) {
+        let h = self.at.node;
+        let Some((at, s)) = orbe_ui::choices(self.tree, h, self.at.size) else {
+            return;
+        };
+        let width = s.view.x + if s.bars.1 { BAR } else { 0.0 };
+        let first_item = self.list.items.len();
+        let height = orbe_ui::row_height(self.tree, h);
+        let marked = usize::try_from(self.int("popup_row", -1)).ok();
+        let first = (s.offset.y / height).floor().max(0.0) as usize;
+        let last = ((s.offset.y + s.view.y) / height).ceil().max(0.0) as usize;
+        for row in first..last.min(orbe_ui::row_count(self.tree, h)) {
+            let y = at.y + row as f32 * height - s.offset.y;
+            let on = orbe_ui::choice_enabled(self.tree, h, row);
+            if marked == Some(row) && on {
+                self.rect(0.0, y, s.view.x, height, FACE_PRESSED);
+            }
+            let room = s.view.x - FIELD_PADDING * 2.0;
+            let label = orbe_ui::choice_text(self.tree, h, row);
+            let (text, _) = self.fitting(label, room);
+            self.text_in(
+                FIELD_PADDING,
+                y,
+                height,
+                &text,
+                if on { WHITE } else { HINT },
+            );
+        }
+        let origin = moved(self.at.world, at.x, at.y);
+        let clip = Clip::new(origin, s.view, None);
+        let rows = self.list.items.split_off(first_item);
+        self.nodes.truncate(first_item);
+        let frame = [at.x - 1.0, at.y - 1.0, width + 2.0, s.view.y + 2.0];
+        self.framed(frame, EDGE, FACE);
+        for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
+            self.list.items.push(item);
+            self.nodes.push(h);
+        }
+        if s.bars.1 {
+            let (start, length) = s.thumb(true);
+            let x = s.view.x + 2.0;
+            self.rect(x, at.y, BAR - 4.0, s.view.y, TRACK);
+            self.rect(x, at.y + start, BAR - 4.0, length, HINT);
+        }
     }
 
     fn check(&mut self, switch: bool) {
@@ -334,26 +418,88 @@ impl Painter<'_> {
         };
         let first = (s.offset.y / height).floor().max(0.0) as usize;
         let last = ((s.offset.y + s.view.y) / height).ceil().max(0.0) as usize;
-        for row in first..last.min(orbe_ui::row_count(self.tree, h)) {
-            let y = row as f32 * height - s.offset.y;
+        let shown = orbe_ui::rows_shown(self.tree, h);
+        for (place, row) in shown.into_iter().enumerate().take(last).skip(first) {
+            let y = place as f32 * height - s.offset.y;
             if selected == Some(row) {
                 self.rect(1.0, y, s.view.x - 2.0, height, FACE_PRESSED);
             }
-            let room = s.view.x - FIELD_PADDING * 2.0;
+            let left = orbe_ui::row_indent(self.tree, h, row);
+            if orbe_ui::row_folds(self.tree, h, row) {
+                let folded = orbe_ui::row_is_folded(self.tree, h, row);
+                self.fold_mark(left - orbe_ui::INDENT / 2.0 - 2.0, y + height / 2.0, folded);
+            }
+            let room = s.view.x - left - FIELD_PADDING;
             let (text, _) = self.fitting(orbe_ui::row_text(self.tree, h, row), room);
-            self.text_in(FIELD_PADDING, y, height, &text, WHITE);
+            self.text_in(left, y, height, &text, WHITE);
         }
-        // The first and the last row may be half in view.
+        self.seen_through(first_item, &s, FACE);
+    }
+
+    /// Frames the control in `face` under the items drawn since `first_item`, cut to the view: the
+    /// first and the last row may be half in it.
+    fn seen_through(&mut self, first_item: usize, s: &Scroll, face: Color) {
+        let (h, size) = (self.at.node, self.at.size);
         let clip = Clip::new(self.at.world, s.view, None);
         let rows = self.list.items.split_off(first_item);
         self.nodes.truncate(first_item);
         let edge = if self.on("focused") { FILL } else { EDGE };
-        self.framed([0.0, 0.0, size.x, size.y], edge, FACE);
+        self.framed([0.0, 0.0, size.x, size.y], edge, face);
         for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
             self.list.items.push(item);
             self.nodes.push(h);
         }
-        self.bars(&s);
+        self.bars(s);
+    }
+
+    /// The mark beside a row that has others inside: pointing right when it is folded, or down.
+    fn fold_mark(&mut self, x: f32, y: f32, folded: bool) {
+        if folded {
+            let points = vec![
+                Vec2::new(-2.5, -5.0),
+                Vec2::new(2.5, 0.0),
+                Vec2::new(-2.5, 5.0),
+            ];
+            self.shape(x, y, Shape::Polygon(points), HINT);
+        } else {
+            self.arrow(x, y, false, HINT);
+        }
+    }
+
+    /// Text of several lines and its caret.
+    fn area(&mut self) {
+        let (h, size, tree) = (self.at.node, self.at.size, self.tree);
+        let first_item = self.list.items.len();
+        let s = orbe_ui::area_scroll(tree, h, size);
+        let height = orbe_ui::line_height(tree, h);
+        let (line, column) = orbe_ui::text_caret(tree, h);
+        let lines = orbe_ui::text_lines(tree, h);
+        let (advances, _) = self.advances(lines.get(line).copied().unwrap_or(""));
+        let before: f32 = advances.iter().take(column).sum();
+        let left = FIELD_PADDING - orbe_ui::area_shift(before, s.view.x);
+        let top = orbe_ui::AREA_TOP - s.offset.y;
+        if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
+            let hint = self.string("placeholder_text").to_string();
+            for (i, hint) in hint.split('\n').enumerate() {
+                let y = top + i as f32 * height;
+                if y > size.y {
+                    break;
+                }
+                self.text_in(FIELD_PADDING, y, height, hint, HINT);
+            }
+        }
+        let first = (-top / height).floor().max(0.0) as usize;
+        let last = ((s.view.y - top) / height).ceil().max(0.0) as usize;
+        for (i, text) in lines.iter().enumerate().take(last).skip(first) {
+            self.text_in(left, top + i as f32 * height, height, text, WHITE);
+        }
+        if self.on("focused") && !self.off("editable") {
+            let x = left + before - CARET_WIDTH / 2.0;
+            let y = top + line as f32 * height;
+            self.rect(x, y, CARET_WIDTH, height, WHITE);
+        }
+        let face = color(tree, h, "color").unwrap_or(FACE);
+        self.seen_through(first_item, &s, face);
     }
 
     fn int(&self, key: &str, default: i64) -> i64 {
@@ -462,13 +608,37 @@ impl Painter<'_> {
         }
     }
 
-    fn field(&mut self) {
+    /// A number: a field, and two arrows beside it.
+    fn spin(&mut self) {
         let size = self.at.size;
+        let focused = self.on("focused");
+        // While it is edited, what is typed; otherwise the value with its units.
+        let shown = if focused {
+            self.string("text").to_string()
+        } else {
+            let value = Range::read(self.tree, self.at.node).text();
+            format!("{}{value}{}", self.string("prefix"), self.string("suffix"))
+        };
+        self.field_of(Vec2::new((size.x - ARROWS).max(0.0), size.y), &shown);
+        let edge = if focused { FILL } else { EDGE };
+        let x = size.x - ARROWS;
+        self.framed([x - 1.0, 0.0, ARROWS + 1.0, size.y], edge, BUTTON);
+        let ink = if self.off("editable") { HINT } else { WHITE };
+        self.arrow(x + ARROWS / 2.0, size.y * 0.28, true, ink);
+        self.arrow(x + ARROWS / 2.0, size.y * 0.72, false, ink);
+    }
+
+    fn field(&mut self) {
+        let text = self.string("text").to_string();
+        self.field_of(self.at.size, &text);
+    }
+
+    fn field_of(&mut self, size: Vec2, text: &str) {
         let focused = self.on("focused");
         let edge = if focused { FILL } else { EDGE };
         let face = color(self.tree, self.at.node, "color").unwrap_or(FACE);
         self.framed([0.0, 0.0, size.x, size.y], edge, face);
-        let mut text: Vec<char> = self.string("text").chars().collect();
+        let mut text: Vec<char> = text.chars().collect();
         let hint = text.is_empty();
         if hint {
             text = self.string("placeholder_text").chars().collect();
@@ -499,6 +669,26 @@ impl Painter<'_> {
     }
 }
 
+/// Paints the rows of an open drop-down, which cover everything else.
+pub(crate) fn draw_popup(
+    tree: &SceneTree,
+    layout: &Layout,
+    textures: &Textures,
+    at: &Place,
+    list: &mut DrawList,
+    nodes: &mut Vec<Handle<Node>>,
+) {
+    Painter {
+        layout,
+        tree,
+        textures,
+        at,
+        list,
+        nodes,
+    }
+    .popup();
+}
+
 /// Paints one control.
 pub(crate) fn draw(
     tree: &SceneTree,
@@ -524,7 +714,10 @@ pub(crate) fn draw(
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
-        "ItemList" => p.rows(),
+        "ItemList" | "Tree" => p.rows(),
+        "TextEdit" => p.area(),
+        "OptionButton" => p.option(),
+        "SpinBox" => p.spin(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),
         "TextureRect" => p.image_in("texture", 0),
@@ -623,6 +816,88 @@ mod tests {
         set(&mut t, "button_pressed", Variant::Bool(false));
         set(&mut t, "disabled", Variant::Bool(true));
         assert_eq!(shown(&t)[..3], [255, 0, 0], "no picture of its own");
+    }
+
+    #[test]
+    fn a_drop_down_covers_what_is_drawn_after_it() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let at = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+        // Inside a view that would cut it.
+        let view = t.add_child(root, "View", "ScrollContainer").unwrap();
+        t.set_property(view, "size", at(100.0, 36.0)).unwrap();
+        let o = t.add_child(view, "O", "OptionButton").unwrap();
+        for (k, v) in [
+            ("item_count", int(2)),
+            ("popup/item_0/text", Variant::from("A")),
+            ("popup/item_1/text", Variant::from("B")),
+            ("popup_open", Variant::Bool(true)),
+            ("popup_row", int(1)),
+        ] {
+            t.set_property(o, k, v).unwrap();
+        }
+        let over = t.add_child(root, "Over", "ColorRect").unwrap();
+        t.set_property(over, "position", at(0.0, 40.0)).unwrap();
+        t.set_property(over, "size", at(100.0, 60.0)).unwrap();
+        let shot = |t: &SceneTree| {
+            let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+            render(&build_draw_list(t), 100, 100, clear).unwrap()
+        };
+        let open = shot(&t);
+        assert!(open.pixel(30, 45).unwrap()[0] < 60, "the first row");
+        assert_eq!(
+            open.pixel(30, 75).unwrap()[..3],
+            [0x1B, 0x2C, 0x5E],
+            "marked"
+        );
+        t.set_property(o, "popup_open", Variant::Bool(false))
+            .unwrap();
+        assert!(shot(&t).pixel(30, 45).unwrap()[0] > 200);
+    }
+
+    #[test]
+    fn a_tree_indents_its_rows_and_marks_those_that_fold() {
+        let rows = [
+            ("item_count", int(3)),
+            ("item_0/text", Variant::from("A")),
+            ("item_1/text", Variant::from("B")),
+            ("item_1/level", int(1)),
+            ("item_2/text", Variant::from("C")),
+        ];
+        let open = picture("Tree", 100, 80, &rows);
+        assert_eq!(white(&open, 0..20), 0);
+        assert!(white(&open, 20..36) > 0 && white(&open, 36..52) > 0);
+        let mut folded = rows.to_vec();
+        folded.push(("item_0/collapsed", Variant::Bool(true)));
+        let folded = picture("Tree", 100, 80, &folded);
+        assert_eq!(white(&folded, 36..52), 0);
+        let mark = |p: &Image| p.pixel(10, 13).unwrap()[0] > 60;
+        assert!(mark(&open) && mark(&folded));
+    }
+
+    #[test]
+    fn a_text_shows_its_lines_from_where_it_is_scrolled() {
+        let text = |props: &[(&str, Variant)]| white(&picture("TextEdit", 100, 40, props), 0..88);
+        let lines = ("text", Variant::from("\n\n\nHello"));
+        assert_eq!(text(std::slice::from_ref(&lines)), 0);
+        let down = text(&[lines, ("scroll_vertical", int(60))]);
+        assert!(down > 20);
+        let long = ("text", Variant::from("          Hello"));
+        assert_eq!(text(std::slice::from_ref(&long)), 0);
+        assert!(text(&[long, ("caret_column", int(15))]) > 20);
+    }
+
+    #[test]
+    fn a_number_shows_its_units_until_it_is_edited() {
+        let text = |props: &[(&str, Variant)]| white(&picture("SpinBox", 120, 40, props), 8..90);
+        let value = ("value", float(7.0));
+        let plain = text(std::slice::from_ref(&value));
+        let units = text(&[value.clone(), ("suffix", Variant::from("cm"))]);
+        assert!(plain > 0 && units > plain * 2);
+        let on = ("focused", Variant::Bool(true));
+        // Only the caret: nothing was typed.
+        let empty = text(&[value, ("text", Variant::from("")), on]);
+        assert!(empty > 0 && empty != plain);
     }
 
     #[test]
