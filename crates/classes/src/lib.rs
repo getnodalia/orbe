@@ -154,12 +154,30 @@ pub fn family(name: &str) -> Family {
     Family::Plain
 }
 
+/// A check box and a switch flip on each click unless they are told not to; the table only has what
+/// `BaseButton` declares.
+static FLIPS: Prop = Prop {
+    name: "toggle_mode",
+    kind: PropKind::Bool,
+    default: "true",
+    options: "",
+};
+
+/// `prop` as the class `name` has it.
+fn own(name: &str, prop: &'static Prop) -> &'static Prop {
+    if prop.name == FLIPS.name && (is_a(name, "CheckBox") || is_a(name, "CheckButton")) {
+        &FLIPS
+    } else {
+        prop
+    }
+}
+
 /// Every property of `name`, the root class's first, each class's own in declared order.
 pub fn props(name: &str) -> Vec<(&'static str, &'static Prop)> {
     let mut out = Vec::new();
     for c in chain(name).into_iter().rev() {
         for p in c.props {
-            out.push((c.name, p));
+            out.push((c.name, own(name, p)));
         }
     }
     out
@@ -170,6 +188,7 @@ pub fn find_prop(name: &str, prop: &str) -> Option<&'static Prop> {
     chain(name)
         .into_iter()
         .find_map(|c| c.props.iter().find(|p| p.name == prop))
+        .map(|p| own(name, p))
 }
 
 fn parse_default(kind: PropKind, text: &str) -> Option<Variant> {
@@ -246,6 +265,21 @@ fn unquote(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn check_boxes_and_switches_flip_by_default() {
+        for (kind, flips) in [
+            ("CheckBox", "true"),
+            ("CheckButton", "true"),
+            ("Button", "false"),
+        ] {
+            assert_eq!(find_prop(kind, "toggle_mode").unwrap().default, flips);
+            let listed = props(kind)
+                .into_iter()
+                .find(|(_, p)| p.name == "toggle_mode");
+            assert_eq!(listed.unwrap().1.default, flips);
+        }
+    }
 
     #[test]
     fn the_table_is_sorted_and_unique_so_lookup_works() {

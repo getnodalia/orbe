@@ -3,7 +3,8 @@
 //!
 //! A `Control` outside any container keeps the `position` and `size` it has. Inside a container
 //! (`BoxContainer` and its `VBoxContainer`/`HBoxContainer`, `MarginContainer`, `CenterContainer`,
-//! `GridContainer`, `PanelContainer`) the container decides both, from the children's minimum sizes
+//! `GridContainer`, `PanelContainer`, `ScrollContainer`, `TabContainer`, `FlowContainer`,
+//! `SplitContainer`, `AspectRatioContainer`) the container decides both, from the children's minimum sizes
 //! (`custom_minimum_size`, or what the text of a `Label` or `Button` needs) and their size flags
 //! (`size_flags_horizontal`/`size_flags_vertical`: 1 fill, 2 expand, 4 centre, 8 end;
 //! `size_flags_stretch_ratio` shares the room expanding children split).
@@ -13,9 +14,25 @@
 //! `.../margin_left|top|right|bottom` (default 0). Everything read is hostile: non-finite or huge
 //! numbers are clamped, nesting is bounded.
 
+mod area;
+mod arrange;
+mod choices;
+mod controls;
 mod text;
+mod views;
 
+pub use area::{area_scroll, area_shift, line_height, text_caret, text_lines, AREA_TOP};
+pub use arrange::Split;
+pub use choices::{choice_enabled, choice_text, choices, is_dropdown, POPUP_ROWS};
+pub use controls::{
+    grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP, FIELD_PADDING, GRABBER,
+};
 pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
+pub use views::{
+    current_tab, is_shown, list_scroll, pages, row_count, row_folds, row_height, row_indent,
+    row_is_folded, row_level, row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Scroll,
+    Tab, BAR, INDENT, MAX_ROWS, TAB_PADDING,
+};
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
@@ -47,12 +64,19 @@ pub struct Placed {
 #[derive(Debug, Default)]
 pub struct Layout {
     placed: HashMap<Handle<Node>, Placed>,
+    scrolls: HashMap<Handle<Node>, Scroll>,
+    splits: HashMap<Handle<Node>, Split>,
 }
 
 impl Layout {
     /// Where `node` is, when it is a `Control` (placed by a container or by its own properties).
     pub fn get(&self, node: Handle<Node>) -> Option<Placed> {
         self.placed.get(&node).copied()
+    }
+
+    /// The grip of `node`, when it is a `SplitContainer` with two children to share its room.
+    pub fn split(&self, node: Handle<Node>) -> Option<Split> {
+        self.splits.get(&node).copied()
     }
 
     /// How many controls were placed.
@@ -66,7 +90,8 @@ impl Layout {
     }
 }
 
-/// Widths that wrapping labels were given by the first pass, used to find their height.
+/// How long the first pass made the controls that break into lines (wrapping labels and flows),
+/// used to find how many lines they take.
 type Widths = HashMap<Handle<Node>, f32>;
 
 /// Lays out every `Control` of `tree`.
@@ -74,11 +99,19 @@ pub fn layout(tree: &SceneTree) -> Layout {
     let mut widths = Widths::new();
     let out = pass(tree, &widths);
     for (&h, placed) in &out.placed {
-        if wraps(tree, h) && placed.size.x > 0.0 {
-            widths.insert(h, placed.size.x);
+        let flows = tree
+            .node(h)
+            .is_some_and(|n| orbe_classes::is_a(n.kind(), "FlowContainer"));
+        let length = if flows && vertical(tree, h) {
+            placed.size.y
+        } else {
+            placed.size.x
+        };
+        if (flows || wraps(tree, h)) && length > 0.0 {
+            widths.insert(h, length);
         }
     }
-    // A wrapping label's height depends on the width it got, so lay out again knowing it.
+    // How many lines there are depends on the room given, so lay out again knowing it.
     if widths.is_empty() {
         out
     } else {
@@ -118,10 +151,6 @@ fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
         .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control"))
 }
 
-fn visible(tree: &SceneTree, h: Handle<Node>) -> bool {
-    !matches!(tree.property(h, "visible"), Some(Variant::Bool(false)))
-}
-
 fn num(v: Option<&Variant>) -> Option<f32> {
     let f = match v? {
         Variant::Float(f) => *f as f32,
@@ -151,6 +180,8 @@ fn flags(tree: &SceneTree, h: Handle<Node>, key: &str) -> i64 {
         _ => FILL,
     }
 }
+
+use max2 as vec_max;
 
 fn max2(a: Vec2, b: Vec2) -> Vec2 {
     Vec2::new(a.x.max(b.x), a.y.max(b.y))
@@ -209,6 +240,49 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
         })
+    } else if kind == "AspectRatioContainer" {
+        managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+            max2(m, min_of(tree, *k, depth + 1, widths))
+        })
+    } else if orbe_classes::is_a(kind, "FlowContainer") {
+        let mins = child_mins(tree, h, depth, widths);
+        arrange::flow_min(tree, h, &mins, widths.get(&h).copied())
+    } else if orbe_classes::is_a(kind, "SplitContainer") {
+        arrange::split_min(tree, h, &child_mins(tree, h, depth, widths))
+    } else if orbe_classes::is_a(kind, "Separator") {
+        let thick = constant(tree, h, "separation", 4.0).max(0.0);
+        if vertical(tree, h) {
+            Vec2::new(thick, 0.0)
+        } else {
+            Vec2::new(0.0, thick)
+        }
+    } else if kind == "ScrollContainer" {
+        // It only needs room along the axes it does not scroll.
+        let (sx, sy) = views::scrolls(tree, h);
+        let inner = managed_children(tree, h)
+            .first()
+            .map(|k| min_of(tree, *k, depth + 1, widths))
+            .unwrap_or(Vec2::ZERO);
+        Vec2::new(
+            if sx {
+                0.0
+            } else {
+                inner.x + if sy { BAR } else { 0.0 }
+            },
+            if sy {
+                0.0
+            } else {
+                inner.y + if sx { BAR } else { 0.0 }
+            },
+        )
+    } else if kind == "TabContainer" {
+        // As large as its largest page, so it keeps its size when the page changes.
+        let inner = pages(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+            max2(m, min_of(tree, *k, depth + 1, widths))
+        });
+        Vec2::new(inner.x, inner.y + tab_height(tree, h))
+    } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" {
+        Vec2::new(font_size(tree, h) * 3.0, row_height(tree, h) * 2.0)
     } else if kind == "GridContainer" {
         let (cols, rows) = grid_tracks(tree, h, depth, widths);
         let (hs, vs) = grid_gaps(tree, h);
@@ -221,12 +295,50 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         } else {
             text_size(tree, h, 0.0, 0.0)
         }
+    } else if kind == "CheckBox" || kind == "CheckButton" {
+        // The box is as wide as the text is high, the switch twice that.
+        let fs = font_size(tree, h);
+        let mark = if kind == "CheckBox" { fs } else { fs * 2.0 };
+        let text = text_size(tree, h, 0.0, 0.0);
+        let gap = if text.x > 0.0 { CHECK_GAP } else { 0.0 };
+        Vec2::new(mark + gap + text.x, fs * 1.25 + 8.0)
+    } else if kind == "TextureButton" {
+        // Its pictures are not known here.
+        Vec2::ZERO
     } else if orbe_classes::is_a(kind, "BaseButton") {
-        text_size(tree, h, 16.0, 8.0)
+        choices::button_min(tree, h, text_size(tree, h, 16.0, 8.0))
+    } else if kind == "LineEdit" || kind == "SpinBox" {
+        let fs = font_size(tree, h);
+        let arrows = if kind == "SpinBox" { ARROWS } else { 0.0 };
+        Vec2::new(
+            fs * 0.75 * 4.0 + FIELD_PADDING * 2.0 + arrows,
+            fs * 1.25 + FIELD_PADDING * 2.0,
+        )
+    } else if kind == "HSlider" {
+        Vec2::new(GRABBER * 3.0, GRABBER)
+    } else if kind == "VSlider" {
+        Vec2::new(GRABBER, GRABBER * 3.0)
+    } else if kind == "ProgressBar" {
+        let fs = font_size(tree, h);
+        Vec2::new(fs * 0.75 * 4.0, fs * 1.25 + 4.0)
     } else {
         Vec2::ZERO
     };
     max2(content, custom)
+}
+
+fn child_mins(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> Vec<Vec2> {
+    managed_children(tree, h)
+        .iter()
+        .map(|k| min_of(tree, *k, depth + 1, widths))
+        .collect()
+}
+
+/// How much of the spare room a child that expands takes, against the others.
+fn stretch(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    num(tree.property(h, "size_flags_stretch_ratio"))
+        .filter(|r| *r > 0.0)
+        .unwrap_or(1.0)
 }
 
 /// The room a wrapping label needs: no width of its own, and a height for the lines its text
@@ -236,10 +348,7 @@ fn wrapped_size(tree: &SceneTree, h: Handle<Node>, width: Option<f32>) -> Vec2 {
         Some(Variant::Str(s)) if !s.is_empty() => s.as_str(),
         _ => return Vec2::ZERO,
     };
-    let fs = num(tree.property(h, "font_size"))
-        .filter(|f| *f > 0.0)
-        .unwrap_or(16.0)
-        .min(1000.0);
+    let fs = font_size(tree, h);
     let mode = Wrap::from_value(tree.property(h, "autowrap_mode"));
     let lines = wrap(text, width.unwrap_or(0.0), mode, &|_| fs * 0.75).len();
     Vec2::new(0.0, lines as f32 * fs * 1.25)
@@ -250,10 +359,7 @@ fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 
         Some(Variant::Str(s)) => s.as_str(),
         _ => "",
     };
-    let fs = num(tree.property(h, "font_size"))
-        .filter(|f| *f > 0.0)
-        .unwrap_or(16.0)
-        .min(1000.0);
+    let fs = font_size(tree, h);
     let lines = text.split('\n').count().max(1) as f32;
     let longest = text
         .split('\n')
@@ -267,10 +373,18 @@ fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 
     )
 }
 
+/// The `font_size` of a control: 16 when unset or not usable.
+pub fn font_size(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    num(tree.property(h, "font_size"))
+        .filter(|f| *f > 0.0)
+        .unwrap_or(16.0)
+        .min(1000.0)
+}
+
 fn vertical(tree: &SceneTree, h: Handle<Node>) -> bool {
     match tree.node(h).map(Node::kind) {
-        Some("VBoxContainer") => true,
-        Some("HBoxContainer") => false,
+        Some("VBoxContainer" | "VFlowContainer" | "VSplitContainer" | "VSeparator") => true,
+        Some("HBoxContainer" | "HFlowContainer" | "HSplitContainer" | "HSeparator") => false,
         _ => matches!(tree.property(h, "vertical"), Some(Variant::Bool(true))),
     }
 }
@@ -292,7 +406,7 @@ fn managed_children(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
             n.children()
                 .iter()
                 .copied()
-                .filter(|c| is_control(tree, *c) && visible(tree, *c))
+                .filter(|c| is_control(tree, *c) && is_shown(tree, *c))
                 .collect()
         })
         .unwrap_or_default()
@@ -371,6 +485,45 @@ fn place(
     } else if kind == "PanelContainer" {
         for k in kids {
             put(k, Vec2::ZERO, size, out);
+        }
+    } else if kind == "AspectRatioContainer" {
+        for k in kids {
+            let p = arrange::aspect(tree, h, min_of(tree, k, depth + 1, widths), size);
+            put(k, p.position, p.size, out);
+        }
+    } else if orbe_classes::is_a(kind, "FlowContainer") {
+        let mins = child_mins(tree, h, depth, widths);
+        let places = arrange::flow(tree, h, &kids, &mins, size);
+        for (k, p) in kids.iter().zip(places) {
+            put(*k, p.position, p.size, out);
+        }
+    } else if orbe_classes::is_a(kind, "SplitContainer") {
+        match kids.as_slice() {
+            [] => {}
+            [k] => put(*k, Vec2::ZERO, size, out),
+            // Only the first two share it.
+            [a, b, ..] => {
+                let mins = [*a, *b].map(|k| min_of(tree, k, depth + 1, widths));
+                let (split, places) = arrange::split(tree, h, [*a, *b], mins, size);
+                out.splits.insert(h, split);
+                for (k, p) in [*a, *b].into_iter().zip(places) {
+                    put(k, p.position, p.size, out);
+                }
+            }
+        }
+    } else if kind == "ScrollContainer" {
+        if let Some(k) = kids.first().copied() {
+            let min = min_of(tree, k, depth + 1, widths);
+            let (scroll, content) = views::scroll_of(tree, h, k, size, min);
+            out.scrolls.insert(h, scroll);
+            let at = Vec2::new(-scroll.offset.x, -scroll.offset.y);
+            put(k, at, content, out);
+        }
+    } else if kind == "TabContainer" {
+        let top = tab_tops(tree, h, size).1;
+        let room = Vec2::new(size.x, (size.y - tab_height(tree, h)).max(0.0));
+        for k in kids {
+            put(k, Vec2::new(0.0, top), room, out);
         }
     } else if kind == "CenterContainer" {
         for k in kids {
@@ -487,11 +640,6 @@ fn box_layout(
     let gaps = sep * kids.len().saturating_sub(1) as f32;
     let used: f32 = mins.iter().map(|m| main_of(*m)).sum::<f32>() + gaps;
     let spare = (main_room - used).max(0.0);
-    let ratio = |k: Handle<Node>| {
-        num(tree.property(k, "size_flags_stretch_ratio"))
-            .filter(|r| *r > 0.0)
-            .unwrap_or(1.0)
-    };
     let expanding: Vec<bool> = kids
         .iter()
         .map(|k| flags(tree, *k, main_key) & EXPAND != 0)
@@ -500,7 +648,7 @@ fn box_layout(
         .iter()
         .zip(&expanding)
         .filter(|(_, e)| **e)
-        .map(|(k, _)| ratio(*k))
+        .map(|(k, _)| stretch(tree, *k))
         .sum();
     let start = if total > 0.0 {
         0.0
@@ -516,7 +664,7 @@ fn box_layout(
         let min = mins.get(i).copied().unwrap_or(Vec2::ZERO);
         let mut main = main_of(min);
         if expanding.get(i).copied().unwrap_or(false) && total > 0.0 {
-            main += spare * ratio(*k) / total;
+            main += spare * stretch(tree, *k) / total;
         }
         let (offset, cross) = across(flags(tree, *k, cross_key), cross_room, cross_of(min));
         let (p, s) = if vertical {

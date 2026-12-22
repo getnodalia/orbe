@@ -71,6 +71,21 @@ impl Play {
         self.game.handle(Event::MousePosition(position));
     }
 
+    /// Says which point of the scene the pointer is over.
+    pub fn point_at(&mut self, world: Vec2) {
+        self.game.point_at(world);
+    }
+
+    /// Turns the wheel over the game.
+    pub fn turn_wheel(&mut self, by: Vec2) {
+        self.game.turn_wheel(by);
+    }
+
+    /// Feeds typed text to the game.
+    pub fn type_text(&mut self, text: &str) {
+        self.game.type_text(text);
+    }
+
     /// Runs the game for `dt` seconds (a stalled frame counts as a short one).
     pub fn step(&mut self, dt: f64) {
         let dt = if dt.is_finite() {
@@ -112,6 +127,26 @@ impl Play {
     pub fn physics_problems(&self) -> &[String] {
         self.game.physics_problems()
     }
+}
+
+/// Keeps the keyboard in the game view while a game runs, unless a text field of the editor has it:
+/// Tab, the arrows and Escape are the game's then, not a way around the editor.
+pub fn hold_keyboard(view: &egui::Response, playing: bool) {
+    if !playing {
+        view.surrender_focus();
+        return;
+    }
+    if !view.ctx.text_edit_focused() || view.clicked() {
+        view.request_focus();
+    }
+    let all = egui::EventFilter {
+        tab: true,
+        horizontal_arrows: true,
+        vertical_arrows: true,
+        escape: true,
+    };
+    view.ctx
+        .memory_mut(|m| m.set_focus_lock_filter(view.id, all));
 }
 
 #[cfg(test)]

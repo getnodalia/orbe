@@ -153,7 +153,7 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
 pub fn guides(tree: &SceneTree) -> Vec<(Handle<Node>, Guide)> {
     tree.subtree(tree.root())
         .into_iter()
-        .filter(|h| !matches!(tree.property(*h, "visible"), Some(Variant::Bool(false))))
+        .filter(|h| orbe_ui::is_shown(tree, *h))
         .filter_map(|h| guide(tree, h).map(|g| (h, g)))
         .collect()
 }

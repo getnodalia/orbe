@@ -704,7 +704,8 @@ impl Studio {
     /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.
     fn run_play(&mut self, ctx: &Context) {
         let Some(game) = &mut self.play else { return };
-        let typing = ctx.egui_wants_keyboard_input();
+        // Only a text field of the editor keeps the keyboard from the game.
+        let typing = ctx.text_edit_focused();
         let over = self
             .view_rect
             .zip(ctx.input(|i| i.pointer.latest_pos()))
@@ -717,10 +718,13 @@ impl Studio {
                         pressed,
                         repeat: false,
                         ..
-                    } if !typing => game.handle(orbe_input::Event::Button {
+                    } if !typing || !*pressed => game.handle(orbe_input::Event::Button {
                         input: orbe_input::Input::Key(play::key_code(*key)),
                         down: *pressed,
                     }),
+                    egui::Event::Text(text) | egui::Event::Paste(text) if !typing => {
+                        game.type_text(text);
+                    }
                     egui::Event::PointerButton {
                         button, pressed, ..
                     } if over || !*pressed => game.handle(orbe_input::Event::Button {
@@ -733,6 +737,13 @@ impl Studio {
                         }),
                         down: *pressed,
                     }),
+                    egui::Event::MouseWheel { unit, delta, .. } if over => {
+                        game.turn_wheel(orbe_runtime::wheel_units(
+                            delta.x,
+                            delta.y,
+                            *unit == egui::MouseWheelUnit::Point,
+                        ));
+                    }
                     _ => {}
                 }
             }
@@ -1377,6 +1388,7 @@ impl Studio {
                             .sense(egui::Sense::click_and_drag()),
                     );
                     self.view_rect = Some(response.rect);
+                    play::hold_keyboard(&response, playing);
                     if !playing && tree.subtree(tree.root()).len() <= 1 {
                         empty_hint(ui, look, response.rect);
                     }
@@ -1426,6 +1438,7 @@ impl Studio {
                     if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
                         let rel = pos - response.rect.min;
                         play.mouse_at(Vec2::new(rel.x * scale, rel.y * scale));
+                        play.point_at(to_world(pos));
                     }
                     let to_screen = |world: Vec2| {
                         let img = orbe_render::world_to_image(camera, w, h, world);

@@ -1104,3 +1104,27 @@ fn b_paints_and_v_moves_while_the_pointer_is_over_the_view() {
     frame_with(&ctx, &mut s, vec![key(egui::Key::V, true)]);
     assert!(s.painting_layer().is_none());
 }
+
+#[test]
+fn a_running_game_keeps_tab_and_the_arrows() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("SpinBox"));
+    let node = s.editor.selection().unwrap();
+    s.apply(Action::Play);
+    for _ in 0..3 {
+        frame_with(&ctx, &mut s, Vec::new());
+    }
+    use egui::Key;
+    for k in [Key::Tab, Key::ArrowUp, Key::ArrowUp, Key::ArrowDown] {
+        frame_with(&ctx, &mut s, vec![key(k, true)]);
+        frame_with(&ctx, &mut s, vec![key(k, false)]);
+    }
+    let value = |s: &Studio| {
+        let tree = s.play.as_ref().unwrap().tree();
+        tree.property(node, "value").cloned()
+    };
+    assert_eq!(value(&s), Some(orbe_core::Variant::Float(1.0)));
+    s.apply(Action::Stop);
+    frame_with(&ctx, &mut s, Vec::new());
+    assert!(ctx.memory(|m| m.focused().is_none()));
+}

@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: MIT
+//! Which part of a picture goes where in a control: `TextureRect`, `TextureButton` and
+//! `NinePatchRect`.
+
+use crate::draw::FULL_UV;
+use orbe_math::Vec2;
+
+/// Properties that name an image file.
+pub const PICTURE_KEYS: [&str; 6] = [
+    "texture",
+    "texture_normal",
+    "texture_pressed",
+    "texture_hover",
+    "texture_disabled",
+    "texture_focused",
+];
+
+/// Most tiles one picture is repeated into; past that it is stretched.
+const MAX_TILES: f32 = 4096.0;
+
+/// A piece of a picture: where it goes (x, y, width, height) and what part of the picture it shows.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Piece {
+    pub to: [f32; 4],
+    pub uv: [f32; 4],
+}
+
+fn whole(x: f32, y: f32, s: Vec2) -> Piece {
+    Piece {
+        to: [x, y, s.x, s.y],
+        uv: FULL_UV,
+    }
+}
+
+/// How a picture of `natural` size covers a control of `size`, for a `stretch_mode`.
+pub(crate) fn stretched(natural: Vec2, size: Vec2, mode: i64) -> Vec<Piece> {
+    if natural.x <= 0.0 || natural.y <= 0.0 || size.x <= 0.0 || size.y <= 0.0 {
+        return Vec::new();
+    }
+    let ratio = Vec2::new(size.x / natural.x, size.y / natural.y);
+    let scaled = |k: f32| Vec2::new(natural.x * k, natural.y * k);
+    let centred = |s: Vec2| whole((size.x - s.x) / 2.0, (size.y - s.y) / 2.0, s);
+    match mode {
+        1 if ratio.x.ceil() * ratio.y.ceil() <= MAX_TILES => {
+            let mut out = Vec::new();
+            for row in 0..ratio.y.ceil() as usize {
+                for col in 0..ratio.x.ceil() as usize {
+                    let (x, y) = (col as f32 * natural.x, row as f32 * natural.y);
+                    // The last of each row and column is cut.
+                    let (w, h) = ((size.x - x).min(natural.x), (size.y - y).min(natural.y));
+                    out.push(Piece {
+                        to: [x, y, w, h],
+                        uv: [0.0, 0.0, w / natural.x, h / natural.y],
+                    });
+                }
+            }
+            out
+        }
+        2 => vec![whole(0.0, 0.0, natural)],
+        3 => vec![centred(natural)],
+        4 => vec![whole(0.0, 0.0, scaled(ratio.x.min(ratio.y)))],
+        5 => vec![centred(scaled(ratio.x.min(ratio.y)))],
+        6 => {
+            let big = scaled(ratio.x.max(ratio.y));
+            let (u, v) = (size.x / big.x, size.y / big.y);
+            vec![Piece {
+                to: [0.0, 0.0, size.x, size.y],
+                uv: [
+                    (1.0 - u) / 2.0,
+                    (1.0 - v) / 2.0,
+                    (1.0 + u) / 2.0,
+                    (1.0 + v) / 2.0,
+                ],
+            }]
+        }
+        _ => vec![whole(0.0, 0.0, size)],
+    }
+}
+
+/// Mirrors the pieces of a picture inside a control of `size`.
+pub(crate) fn flipped(pieces: &mut [Piece], size: Vec2, across: bool, down: bool) {
+    for p in pieces {
+        let [x, y, w, h] = p.to;
+        if across {
+            p.to[0] = size.x - x - w;
+            p.uv.swap(0, 2);
+        }
+        if down {
+            p.to[1] = size.y - y - h;
+            p.uv.swap(1, 3);
+        }
+    }
+}
+
+/// Where the cuts of one axis fall on the control and on the picture.
+fn cuts(size: f32, natural: f32, start: f32, end: f32) -> ([f32; 4], [f32; 4]) {
+    // Margins longer than the control or the picture shrink together.
+    let fit = |room: f32| {
+        let k = (room / (start + end).max(room)).min(1.0);
+        (start * k, end * k)
+    };
+    let (a, b) = fit(size);
+    let (u, v) = fit(natural);
+    (
+        [0.0, a, size - b, size],
+        [0.0, u / natural, 1.0 - v / natural, 1.0],
+    )
+}
+
+/// A picture whose corners keep their size, whose edges stretch along one axis and whose middle
+/// stretches along both. `margins` are left, top, right and bottom, in the picture's pixels.
+pub(crate) fn nine(natural: Vec2, size: Vec2, margins: [f32; 4], centre: bool) -> Vec<Piece> {
+    if natural.x <= 0.0 || natural.y <= 0.0 || size.x <= 0.0 || size.y <= 0.0 {
+        return Vec::new();
+    }
+    let [left, top, right, bottom] = margins.map(|m| m.max(0.0));
+    let (xs, us) = cuts(size.x, natural.x, left, right);
+    let (ys, vs) = cuts(size.y, natural.y, top, bottom);
+    let mut out = Vec::new();
+    for (row, (y, v)) in ys.windows(2).zip(vs.windows(2)).enumerate() {
+        for (col, (x, u)) in xs.windows(2).zip(us.windows(2)).enumerate() {
+            let ([x0, x1], [u0, u1], [y0, y1], [v0, v1]) = (x, u, y, v) else {
+                continue;
+            };
+            if x1 > x0 && y1 > y0 && (centre || (row, col) != (1, 1)) {
+                out.push(Piece {
+                    to: [*x0, *y0, x1 - x0, y1 - y0],
+                    uv: [*u0, *v0, *u1, *v1],
+                });
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn v(x: f32, y: f32) -> Vec2 {
+        Vec2::new(x, y)
+    }
+
+    #[test]
+    fn each_mode_puts_the_picture_where_it_says() {
+        let to = |mode| stretched(v(10.0, 20.0), v(100.0, 40.0), mode)[0].to;
+        assert_eq!(to(0), [0.0, 0.0, 100.0, 40.0]);
+        assert_eq!(to(2), [0.0, 0.0, 10.0, 20.0]);
+        assert_eq!(to(3), [45.0, 10.0, 10.0, 20.0]);
+        assert_eq!(to(4), [0.0, 0.0, 20.0, 40.0]);
+        assert_eq!(to(5), [40.0, 0.0, 20.0, 40.0]);
+        let covered = stretched(v(10.0, 20.0), v(100.0, 40.0), 6);
+        assert_eq!(covered[0].to, [0.0, 0.0, 100.0, 40.0]);
+        assert_eq!(covered[0].uv, [0.0, 0.4, 1.0, 0.6]);
+    }
+
+    #[test]
+    fn tiles_are_cut_at_the_edge_and_bounded() {
+        let t = stretched(v(10.0, 10.0), v(25.0, 10.0), 1);
+        assert_eq!(t.len(), 3);
+        assert_eq!(t[2].to, [20.0, 0.0, 5.0, 10.0]);
+        assert_eq!(t[2].uv, [0.0, 0.0, 0.5, 1.0]);
+        let mut mirrored = t.clone();
+        flipped(&mut mirrored, v(25.0, 10.0), true, false);
+        assert_eq!(mirrored[2].to, [0.0, 0.0, 5.0, 10.0]);
+        assert_eq!(mirrored[2].uv, [0.5, 0.0, 0.0, 1.0]);
+        assert_eq!(stretched(v(1.0, 1.0), v(1.0e6, 1.0e6), 1).len(), 1);
+        assert!(stretched(v(0.0, 1.0), v(5.0, 5.0), 1).is_empty());
+    }
+
+    #[test]
+    fn nine_pieces_keep_the_corners() {
+        let n = nine(v(30.0, 30.0), v(100.0, 50.0), [10.0; 4], true);
+        assert_eq!(n.len(), 9);
+        assert_eq!(n[0].to, [0.0, 0.0, 10.0, 10.0]);
+        assert_eq!(n[4].to, [10.0, 10.0, 80.0, 30.0]);
+        assert_eq!(n[8].to, [90.0, 40.0, 10.0, 10.0]);
+        assert_eq!(
+            nine(v(30.0, 30.0), v(100.0, 50.0), [10.0; 4], false).len(),
+            8
+        );
+        // No margins: the whole picture, once.
+        assert_eq!(nine(v(30.0, 30.0), v(9.0, 9.0), [0.0; 4], true).len(), 1);
+        // Margins larger than the control share it.
+        let tight = nine(v(30.0, 30.0), v(10.0, 10.0), [10.0; 4], true);
+        assert_eq!(tight.len(), 4);
+        assert_eq!(tight[3].to, [5.0, 5.0, 5.0, 5.0]);
+    }
+}

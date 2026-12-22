@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Turns a scene tree into a painting-ordered list of shapes.
 
+use crate::clip::Clip;
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
@@ -172,7 +173,7 @@ fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Optio
         .then_some(points)
 }
 
-fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
+pub(crate) fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
     match tree.property(h, key)? {
         Variant::Color(c) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => Some(*c),
         _ => None,
@@ -182,7 +183,7 @@ fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
 /// The items that paint `text` for `node`: one anti-aliased sprite when its `font` is loaded, else
 /// runs of pixels of the built-in face. Sized by `font_size` (16 when unset).
 #[allow(clippy::too_many_arguments)]
-fn text_items(
+pub(crate) fn text_items(
     tree: &SceneTree,
     textures: &Textures,
     node: Handle<Node>,
@@ -356,7 +357,7 @@ pub(crate) fn local_transform_in(
     Transform2D::from_rotation_scale_origin(rotation, scale, position)
 }
 
-fn multiply(a: Color, b: Color) -> Color {
+pub(crate) fn multiply(a: Color, b: Color) -> Color {
     Color::new(a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a)
 }
 
@@ -365,6 +366,7 @@ struct Frame {
     world: Transform2D,
     z: i64,
     modulate: Color,
+    clip: Option<Clip>,
 }
 
 /// Builds the draw list for a scene: shapes in painting order (by `z`, ties in tree order) and the
@@ -387,17 +389,20 @@ pub(crate) fn build_with_nodes(
     let mut list = DrawList::default();
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
+    let mut popups = Vec::new();
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
         z: 0,
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+        clip: None,
     }];
     while let Some(f) = stack.pop() {
         let Some(node) = tree.node(f.node) else {
             continue;
         };
-        if !matches!(tree.property(f.node, "visible"), Some(Variant::Bool(false))) {
+        if orbe_ui::is_shown(tree, f.node) {
+            let first = list.items.len();
             let world = f
                 .world
                 .then(local_transform_in(tree, Some(&layout), f.node));
@@ -490,7 +495,7 @@ pub(crate) fn build_with_nodes(
                 "Panel" | "PanelContainer" => {
                     if let Some(size) = layout.get(f.node).map(|p| p.size) {
                         let c = color(tree, f.node, "color")
-                            .unwrap_or(Color::new(0.07, 0.08, 0.11, 1.0));
+                            .unwrap_or(Color::new(0.007, 0.008, 0.0123, 1.0));
                         list.items.push(DrawItem {
                             world,
                             z,
@@ -500,53 +505,20 @@ pub(crate) fn build_with_nodes(
                         nodes.push(f.node);
                     }
                 }
-                kind if orbe_classes::is_a(kind, "BaseButton") => {
+                kind if crate::widgets::is_widget(kind) => {
                     if let Some(size) = layout.get(f.node).map(|p| p.size) {
-                        let pressed = matches!(
-                            tree.property(f.node, "button_pressed"),
-                            Some(Variant::Bool(true))
-                        );
-                        let focused =
-                            matches!(tree.property(f.node, "focused"), Some(Variant::Bool(true)));
-                        let face = if pressed {
-                            Color::new(0.12, 0.2, 0.42, 1.0)
-                        } else if focused {
-                            Color::new(0.2, 0.27, 0.42, 1.0)
-                        } else {
-                            Color::new(0.13, 0.15, 0.21, 1.0)
-                        };
-                        let face = color(tree, f.node, "color").unwrap_or(face);
-                        list.items.push(DrawItem {
+                        let place = crate::widgets::Place {
+                            node: f.node,
+                            size,
                             world,
                             z,
-                            shape: Shape::Rect(size),
-                            color: multiply(face, modulate),
-                        });
-                        nodes.push(f.node);
-                        if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
-                            let fs = tree
-                                .property(f.node, "font_size")
-                                .and_then(number)
-                                .filter(|v| *v > 0.0)
-                                .unwrap_or(16.0)
-                                .min(10_000.0);
-                            let w = (text.chars().count() as f32 * 0.75 - 0.125) * fs;
-                            let centred = world.then(Transform2D::from_rotation_scale_origin(
-                                0.0,
-                                Vec2::ONE,
-                                Vec2::new((size.x - w) / 2.0, (size.y - fs * 0.875) / 2.0),
-                            ));
-                            text_items(
-                                tree,
-                                textures,
-                                f.node,
-                                centred,
-                                z,
-                                multiply(Color::new(1.0, 1.0, 1.0, 1.0), modulate),
-                                text,
-                                &mut list,
-                                &mut nodes,
-                            );
+                            modulate,
+                        };
+                        crate::widgets::draw(
+                            tree, &layout, textures, kind, &place, &mut list, &mut nodes,
+                        );
+                        if orbe_ui::choices(tree, f.node, size).is_some() {
+                            popups.push(place);
                         }
                     }
                 }
@@ -641,6 +613,20 @@ pub(crate) fn build_with_nodes(
                 }
                 _ => {}
             }
+            let mut clip = f.clip;
+            if let Some(clip) = &clip {
+                let drawn = list.items.split_off(first);
+                nodes.truncate(first);
+                for item in drawn.into_iter().filter_map(|i| clip.apply(i)) {
+                    list.items.push(item);
+                    nodes.push(f.node);
+                }
+            }
+            if node.kind() == "ScrollContainer" {
+                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node) {
+                    clip = Some(Clip::new(world, s.view, clip.as_ref()));
+                }
+            }
             // Children are pushed in reverse so the first child is painted first.
             for &child in node.children().iter().rev() {
                 stack.push(Frame {
@@ -648,9 +634,15 @@ pub(crate) fn build_with_nodes(
                     world,
                     z,
                     modulate,
+                    clip: clip.clone(),
                 });
             }
         }
+    }
+    // An open drop-down is over everything and nothing cuts it.
+    for mut place in popups {
+        place.z = i64::MAX;
+        crate::widgets::draw_popup(tree, &layout, textures, &place, &mut list, &mut nodes);
     }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
     pairs.sort_by_key(|(item, _)| item.z);
