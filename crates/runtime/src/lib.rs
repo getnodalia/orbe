@@ -13,6 +13,8 @@
 //! | `get(path, key)` | A property of the node at `path` (`"."` is this node, `".."` its parent, `"/A/B"` from the root); `nil` when missing |
 //! | `set(path, key, value)` | Sets a property; fails the script when the node or key is invalid |
 //! | `exists(path)` | Whether that node exists |
+//! | `get_cell(path, cell)` | The sheet place of the tile at `cell` of a tile layer, or `nil` |
+//! | `set_cell(path, cell, tile)`, `erase_cell(path, cell)` | Puts or removes a tile |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
@@ -32,6 +34,7 @@ mod bodies;
 mod buttons;
 mod navigation;
 mod sound;
+mod tiles;
 mod timers;
 
 use animation::Animations;
@@ -156,6 +159,30 @@ impl Host for NodeHost<'_> {
                         .map(|_| Variant::Nil)
                         .map_err(|e| format!("set: {e}")),
                 )
+            }
+            ("set_cell", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at)), Some(Variant::Vec2(tile))) =
+                    (args.first(), args.get(1), args.get(2))
+                else {
+                    return bad();
+                };
+                Some(tiles::set(self.tree, self.node, path, *at, Some(*tile)))
+            }
+            ("erase_cell", 2) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(tiles::set(self.tree, self.node, path, *at, None))
+            }
+            ("get_cell", 2) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(tiles::get(self.tree, self.node, path, *at))
             }
             ("exists", 1) => match args.first() {
                 Some(Variant::Str(path)) => {

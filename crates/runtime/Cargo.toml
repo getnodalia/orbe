@@ -11,6 +11,7 @@ rust-version.workspace = true
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
+orbe-tiles = { path = "../tiles" }
 orbe-script = { path = "../script" }
 orbe-input = { path = "../input" }
 orbe-anim = { path = "../anim" }
