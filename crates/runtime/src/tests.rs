@@ -771,3 +771,168 @@ fn an_agent_heads_for_the_corner_of_the_wall() {
         Some(&Variant::Bool(true))
     );
 }
+
+fn dict(pairs: Vec<(&str, Variant)>) -> Variant {
+    Variant::Dict(pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+}
+
+fn slide(from: f32, to: f32, length: f64, looping: bool) -> Variant {
+    let key = |t: f64, x: f32| {
+        dict(vec![
+            ("time", Variant::Float(t)),
+            ("value", Variant::Vec2(Vec2::new(x, 0.0))),
+        ])
+    };
+    dict(vec![
+        ("length", Variant::Float(length)),
+        ("loop", Variant::Bool(looping)),
+        (
+            "tracks",
+            Variant::Array(vec![dict(vec![
+                ("node", Variant::Str("Sprite".into())),
+                ("property", Variant::Str("position".into())),
+                (
+                    "keys",
+                    Variant::Array(vec![key(0.0, from), key(length, to)]),
+                ),
+            ])]),
+        ),
+    ])
+}
+
+fn animated() -> (SceneTree, Handle<Node>, Handle<Node>, Handle<Node>) {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let sprite = t.add_child(root, "Sprite", "Node2D").unwrap();
+    let player = t.add_child(root, "Player", "AnimationPlayer").unwrap();
+    let animations = dict(vec![
+        ("walk", slide(0.0, 100.0, 1.0, true)),
+        ("idle", slide(0.0, 0.0, 1.0, true)),
+        ("hit", slide(0.0, 50.0, 0.5, false)),
+    ]);
+    t.set_property(player, "animations", animations).unwrap();
+    (t, root, sprite, player)
+}
+
+#[test]
+fn an_animation_player_plays_the_animation_it_is_told_to() {
+    let (mut t, _, sprite, player) = animated();
+    t.set_property(player, "current_animation", Variant::Str("walk".into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.5);
+    let x = |g: &Game| match g.tree().property(sprite, "position") {
+        Some(Variant::Vec2(v)) => v.x,
+        other => panic!("{other:?}"),
+    };
+    assert!((x(&g) - 50.0).abs() < 1.0, "{}", x(&g));
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(true))
+    );
+    // An unknown name plays nothing; an empty one stops.
+    g.tree_mut()
+        .set_property(player, "current_animation", Variant::Str("nope".into()))
+        .unwrap();
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
+fn autoplay_starts_and_a_one_shot_stops_at_its_end() {
+    let (mut t, _, sprite, player) = animated();
+    t.set_property(player, "autoplay", Variant::Str("hit".into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.25);
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(true))
+    );
+    g.update(0.5);
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(false))
+    );
+    match g.tree().property(sprite, "position") {
+        Some(Variant::Vec2(v)) => assert!((v.x - 50.0).abs() < 1e-3),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_state_machine_follows_conditions_and_the_end_of_an_animation() {
+    let (mut t, root, _, player) = animated();
+    let tree_node = t.add_child(root, "Tree", "AnimationTree").unwrap();
+    t.set_property(tree_node, "anim_player", Variant::Str("../Player".into()))
+        .unwrap();
+    let tr = |from: &str, to: &str, cond: Option<&str>, at_end: bool| {
+        let mut v = vec![
+            ("from", Variant::Str(from.into())),
+            ("to", Variant::Str(to.into())),
+            ("at_end", Variant::Bool(at_end)),
+        ];
+        if let Some(c) = cond {
+            v.push(("condition", Variant::Str(c.into())));
+        }
+        dict(v)
+    };
+    let machine = dict(vec![
+        ("start", Variant::Str("idle".into())),
+        (
+            "states",
+            dict(vec![
+                ("idle", Variant::Str("idle".into())),
+                ("run", Variant::Str("walk".into())),
+                ("hurt", Variant::Str("hit".into())),
+            ]),
+        ),
+        (
+            "transitions",
+            Variant::Array(vec![
+                tr("idle", "run", Some("moving"), false),
+                tr("run", "idle", Some("stopped"), false),
+                tr("hurt", "idle", None, true),
+            ]),
+        ),
+    ]);
+    t.set_property(tree_node, "tree_root", machine).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    let state = |g: &Game| g.tree().property(tree_node, "current_state").cloned();
+    assert_eq!(state(&g), Some(Variant::Str("idle".into())));
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(player, "current_animation"),
+        Some(&Variant::Str("idle".into()))
+    );
+    // The condition moves it, and the player follows.
+    g.tree_mut()
+        .set_property(tree_node, "conditions/moving", Variant::Bool(true))
+        .unwrap();
+    g.update(0.1);
+    assert_eq!(state(&g), Some(Variant::Str("run".into())));
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(player, "current_animation"),
+        Some(&Variant::Str("walk".into()))
+    );
+    // `run` stays until `stopped`; clear `moving` and jump to the one-shot, which returns only at
+    // its end.
+    g.tree_mut()
+        .set_property(tree_node, "conditions/moving", Variant::Bool(false))
+        .unwrap();
+    g.tree_mut()
+        .set_property(tree_node, "travel", Variant::Str("hurt".into()))
+        .unwrap();
+    g.update(0.1);
+    g.update(0.1);
+    assert_eq!(state(&g), Some(Variant::Str("hurt".into())));
+    for _ in 0..8 {
+        g.update(0.1);
+    }
+    assert_eq!(state(&g), Some(Variant::Str("idle".into())));
+}

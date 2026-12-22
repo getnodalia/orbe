@@ -26,6 +26,7 @@
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
+mod animation;
 mod areas;
 mod bodies;
 mod buttons;
@@ -33,6 +34,7 @@ mod navigation;
 mod sound;
 mod timers;
 
+use animation::Animations;
 use areas::Areas;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
@@ -91,6 +93,7 @@ pub struct Game {
     areas: Areas,
     buttons: Buttons,
     navigation: Navigation,
+    animations: Animations,
     area_events: Vec<AreaEvent>,
 }
 
@@ -215,6 +218,7 @@ impl Game {
             areas: Areas::default(),
             buttons: Buttons::default(),
             navigation: Navigation::default(),
+            animations: Animations::default(),
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
@@ -325,6 +329,7 @@ impl Game {
                 p.player.playing()
             });
         }
+        self.animations.step(&mut self.tree, step);
         let fired = self.timers.step(&mut self.tree, dt);
         let clicks = self.buttons.step(&mut self.tree, &self.input);
         for h in self.tree.subtree(self.tree.root()) {
