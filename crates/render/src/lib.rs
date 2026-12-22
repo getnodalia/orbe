@@ -38,6 +38,7 @@ pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };
+pub use orbe_ui::font;
 pub use pick::{
     guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick, scene_camera,
     world_to_image, world_transform, Guide,

@@ -261,13 +261,14 @@ impl Assets {
         let mut wanted: BTreeSet<(&str, bool)> = BTreeSet::new();
         for h in tree.subtree(tree.root()) {
             let keys = orbe_render::PICTURE_KEYS.map(|k| (k, false));
-            for (key, font) in keys.into_iter().chain([("font", true)]) {
+            for (key, font) in keys {
                 if let Some(Variant::Str(s)) = tree.property(h, key) {
                     if !s.is_empty() {
                         wanted.insert((s.as_str(), font));
                     }
                 }
             }
+            wanted.extend(orbe_render::font(tree, h).map(|s| (s, true)));
         }
         for (value, font) in wanted {
             // A font and an image never share an entry, whatever their paths.

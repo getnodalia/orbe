@@ -105,10 +105,7 @@ impl Content {
         let fonts: BTreeSet<&str> = tree
             .subtree(tree.root())
             .into_iter()
-            .filter_map(|h| match tree.property(h, "font") {
-                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
-                _ => None,
-            })
+            .filter_map(|h| orbe_render::font(&tree, h))
             .collect();
         for (n, value) in fonts.into_iter().enumerate() {
             if n >= MAX_FONTS {
