@@ -707,3 +707,300 @@ fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
     );
     assert!(orbe_particles::live(g.tree(), p).is_empty());
 }
+
+#[test]
+fn an_agent_heads_for_the_corner_of_the_wall() {
+    use std::collections::BTreeMap;
+    let sq = |x0: f32, y0: f32, x1: f32, y1: f32| {
+        Variant::Array(vec![
+            Variant::Vec2(Vec2::new(x0, y0)),
+            Variant::Vec2(Vec2::new(x1, y0)),
+            Variant::Vec2(Vec2::new(x1, y1)),
+            Variant::Vec2(Vec2::new(x0, y1)),
+        ])
+    };
+    let mut poly = BTreeMap::new();
+    poly.insert(
+        "outlines".to_string(),
+        Variant::Array(vec![sq(0.0, 0.0, 100.0, 100.0), sq(40.0, 30.0, 60.0, 70.0)]),
+    );
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let region = t.add_child(root, "Region", "NavigationRegion2D").unwrap();
+    t.set_property(region, "navigation_polygon", Variant::Dict(poly))
+        .unwrap();
+    let body = t.add_child(root, "Body", "Node2D").unwrap();
+    t.set_property(body, "position", Variant::Vec2(Vec2::new(10.0, 50.0)))
+        .unwrap();
+    let agent = t.add_child(body, "Agent", "NavigationAgent2D").unwrap();
+    t.set_property(
+        agent,
+        "target_position",
+        Variant::Vec2(Vec2::new(90.0, 50.0)),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.016);
+    let next = |g: &Game| match g.tree().property(agent, "next_path_position") {
+        Some(Variant::Vec2(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    let n = next(&g);
+    assert!(
+        (n.x - 40.0).abs() < 1e-3 && (n.y == 30.0 || n.y == 70.0),
+        "{n:?}"
+    );
+    assert_eq!(
+        g.tree().property(agent, "navigation_finished"),
+        Some(&Variant::Bool(false))
+    );
+    // Walk there: the next corner is then the other side of the obstacle.
+    g.tree_mut()
+        .set_property(body, "position", Variant::Vec2(n))
+        .unwrap();
+    g.update(0.016);
+    let n2 = next(&g);
+    assert!((n2.x - 60.0).abs() < 1e-3 && n2.y == n.y, "{n2:?}");
+    // Standing at the target is finished.
+    g.tree_mut()
+        .set_property(body, "position", Variant::Vec2(Vec2::new(90.0, 50.0)))
+        .unwrap();
+    g.update(0.016);
+    assert_eq!(
+        g.tree().property(agent, "navigation_finished"),
+        Some(&Variant::Bool(true))
+    );
+}
+
+fn dict(pairs: Vec<(&str, Variant)>) -> Variant {
+    Variant::Dict(pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+}
+
+fn slide(from: f32, to: f32, length: f64, looping: bool) -> Variant {
+    let key = |t: f64, x: f32| {
+        dict(vec![
+            ("time", Variant::Float(t)),
+            ("value", Variant::Vec2(Vec2::new(x, 0.0))),
+        ])
+    };
+    dict(vec![
+        ("length", Variant::Float(length)),
+        ("loop", Variant::Bool(looping)),
+        (
+            "tracks",
+            Variant::Array(vec![dict(vec![
+                ("node", Variant::Str("Sprite".into())),
+                ("property", Variant::Str("position".into())),
+                (
+                    "keys",
+                    Variant::Array(vec![key(0.0, from), key(length, to)]),
+                ),
+            ])]),
+        ),
+    ])
+}
+
+fn animated() -> (SceneTree, Handle<Node>, Handle<Node>, Handle<Node>) {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let sprite = t.add_child(root, "Sprite", "Node2D").unwrap();
+    let player = t.add_child(root, "Player", "AnimationPlayer").unwrap();
+    let animations = dict(vec![
+        ("walk", slide(0.0, 100.0, 1.0, true)),
+        ("idle", slide(0.0, 0.0, 1.0, true)),
+        ("hit", slide(0.0, 50.0, 0.5, false)),
+    ]);
+    t.set_property(player, "animations", animations).unwrap();
+    (t, root, sprite, player)
+}
+
+#[test]
+fn an_animation_player_plays_the_animation_it_is_told_to() {
+    let (mut t, _, sprite, player) = animated();
+    t.set_property(player, "current_animation", Variant::Str("walk".into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.5);
+    let x = |g: &Game| match g.tree().property(sprite, "position") {
+        Some(Variant::Vec2(v)) => v.x,
+        other => panic!("{other:?}"),
+    };
+    assert!((x(&g) - 50.0).abs() < 1.0, "{}", x(&g));
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(true))
+    );
+    // An unknown name plays nothing; an empty one stops.
+    g.tree_mut()
+        .set_property(player, "current_animation", Variant::Str("nope".into()))
+        .unwrap();
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
+fn autoplay_starts_and_a_one_shot_stops_at_its_end() {
+    let (mut t, _, sprite, player) = animated();
+    t.set_property(player, "autoplay", Variant::Str("hit".into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.25);
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(true))
+    );
+    g.update(0.5);
+    assert_eq!(
+        g.tree().property(player, "is_playing"),
+        Some(&Variant::Bool(false))
+    );
+    match g.tree().property(sprite, "position") {
+        Some(Variant::Vec2(v)) => assert!((v.x - 50.0).abs() < 1e-3),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_state_machine_follows_conditions_and_the_end_of_an_animation() {
+    let (mut t, root, _, player) = animated();
+    let tree_node = t.add_child(root, "Tree", "AnimationTree").unwrap();
+    t.set_property(tree_node, "anim_player", Variant::Str("../Player".into()))
+        .unwrap();
+    let tr = |from: &str, to: &str, cond: Option<&str>, at_end: bool| {
+        let mut v = vec![
+            ("from", Variant::Str(from.into())),
+            ("to", Variant::Str(to.into())),
+            ("at_end", Variant::Bool(at_end)),
+        ];
+        if let Some(c) = cond {
+            v.push(("condition", Variant::Str(c.into())));
+        }
+        dict(v)
+    };
+    let machine = dict(vec![
+        ("start", Variant::Str("idle".into())),
+        (
+            "states",
+            dict(vec![
+                ("idle", Variant::Str("idle".into())),
+                ("run", Variant::Str("walk".into())),
+                ("hurt", Variant::Str("hit".into())),
+            ]),
+        ),
+        (
+            "transitions",
+            Variant::Array(vec![
+                tr("idle", "run", Some("moving"), false),
+                tr("run", "idle", Some("stopped"), false),
+                tr("hurt", "idle", None, true),
+            ]),
+        ),
+    ]);
+    t.set_property(tree_node, "tree_root", machine).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    let state = |g: &Game| g.tree().property(tree_node, "current_state").cloned();
+    assert_eq!(state(&g), Some(Variant::Str("idle".into())));
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(player, "current_animation"),
+        Some(&Variant::Str("idle".into()))
+    );
+    // The condition moves it, and the player follows.
+    g.tree_mut()
+        .set_property(tree_node, "conditions/moving", Variant::Bool(true))
+        .unwrap();
+    g.update(0.1);
+    assert_eq!(state(&g), Some(Variant::Str("run".into())));
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(player, "current_animation"),
+        Some(&Variant::Str("walk".into()))
+    );
+    // `run` stays until `stopped`; clear `moving` and jump to the one-shot, which returns only at
+    // its end.
+    g.tree_mut()
+        .set_property(tree_node, "conditions/moving", Variant::Bool(false))
+        .unwrap();
+    g.tree_mut()
+        .set_property(tree_node, "travel", Variant::Str("hurt".into()))
+        .unwrap();
+    g.update(0.1);
+    g.update(0.1);
+    assert_eq!(state(&g), Some(Variant::Str("hurt".into())));
+    for _ in 0..8 {
+        g.update(0.1);
+    }
+    assert_eq!(state(&g), Some(Variant::Str("idle".into())));
+}
+
+fn floor_scene(script: &str, solid: bool) -> (SceneTree, Handle<Node>) {
+    let mut t = scene(script);
+    let root = t.root();
+    let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+    let cells: Vec<Variant> = (0..10)
+        .flat_map(|x| [x, 10, 0, 0].map(Variant::Int))
+        .collect();
+    t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+    t.set_property(map, "solid", Variant::Bool(solid)).unwrap();
+    let ball = t.add_child(root, "Ball", "RigidBody2D").unwrap();
+    t.set_property(ball, "position", Variant::Vec2(Vec2::new(40.0, 40.0)))
+        .unwrap();
+    t.set_property(ball, "size", Variant::Vec2(Vec2::new(16.0, 16.0)))
+        .unwrap();
+    (t, ball)
+}
+
+fn height(g: &Game, ball: Handle<Node>) -> f32 {
+    match g.tree().property(ball, "position") {
+        Some(Variant::Vec2(p)) => p.y,
+        other => panic!("no position: {other:?}"),
+    }
+}
+
+#[test]
+fn a_body_rests_on_solid_tiles_and_falls_when_they_are_erased() {
+    let (t, ball) = floor_scene(
+        "fn _process(dt) {\n if time() > 1.5 {\n  for x in range(10) { erase_cell(\"Map\", vec2(x, 10)) }\n }\n}",
+        true,
+    );
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..90 {
+        g.update(1.0 / 60.0);
+    }
+    // The floor's top is at y = 160 and the body is 16 tall.
+    assert!(
+        (height(&g, ball) - 152.0).abs() < 1.0,
+        "{}",
+        height(&g, ball)
+    );
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    for _ in 0..60 {
+        g.update(1.0 / 60.0);
+    }
+    assert!(height(&g, ball) > 200.0, "{}", height(&g, ball));
+}
+
+#[test]
+fn tiles_that_are_not_solid_do_not_block() {
+    let (t, ball) = floor_scene("", false);
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..90 {
+        g.update(1.0 / 60.0);
+    }
+    assert!(height(&g, ball) > 200.0, "{}", height(&g, ball));
+}
+
+#[test]
+fn scripts_read_and_write_cells() {
+    let (t, _) = floor_scene(
+        "fn _ready() {\n set_cell(\"Map\", vec2(-2, 3), vec2(4, 1))\n print(get_cell(\"Map\", vec2(-2, 3)))\n print(get_cell(\"Map\", vec2(99, 99)))\n}",
+        true,
+    );
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    assert_eq!(g.log(), ["(4, 1)", "nil"]);
+}

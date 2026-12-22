@@ -234,6 +234,60 @@ fn text_items(
     }
 }
 
+/// The tiles of a layer: sprites cut from its `texture`, or, without one, squares of its `color`
+/// (nothing when it has neither). Tiles outside the sheet are not drawn.
+#[allow(clippy::too_many_arguments)]
+fn tile_items(
+    tree: &SceneTree,
+    textures: &Textures,
+    node: Handle<Node>,
+    world: Transform2D,
+    z: i64,
+    modulate: Color,
+    list: &mut DrawList,
+    nodes: &mut Vec<Handle<Node>>,
+) {
+    let size = orbe_tiles::tile_size(tree, node);
+    let texture = match tree.property(node, "texture") {
+        Some(Variant::Str(path)) => textures.get(path),
+        _ => None,
+    };
+    let tint = color(tree, node, "color");
+    if texture.is_none() && tint.is_none() {
+        return;
+    }
+    let tint = multiply(tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)), modulate);
+    for ((x, y), (ax, ay)) in orbe_tiles::cells(tree, node) {
+        let shape = match &texture {
+            Some(t) => {
+                let (w, h) = (t.width() as f32, t.height() as f32);
+                let (u, v) = (f32::from(ax) * size.x, f32::from(ay) * size.y);
+                if u + size.x > w || v + size.y > h {
+                    continue;
+                }
+                Shape::Sprite {
+                    size,
+                    texture: Arc::clone(t),
+                    filter: Filter::Nearest,
+                    uv: [u / w, v / h, (u + size.x) / w, (v + size.y) / h],
+                }
+            }
+            None => Shape::Rect(size),
+        };
+        list.items.push(DrawItem {
+            world: world.then(Transform2D::from_rotation_scale_origin(
+                0.0,
+                Vec2::ONE,
+                Vec2::new(x as f32 * size.x, y as f32 * size.y),
+            )),
+            z,
+            shape,
+            color: tint,
+        });
+        nodes.push(node);
+    }
+}
+
 /// A node's own transform, with a control's position taken from `layout` when a container placed it.
 pub(crate) fn local_transform_in(
     tree: &SceneTree,
@@ -506,6 +560,11 @@ pub(crate) fn build_with_nodes(
                         nodes.push(f.node);
                     }
                 }
+                kind if orbe_tiles::is_layer(kind) => {
+                    tile_items(
+                        tree, textures, f.node, world, z, modulate, &mut list, &mut nodes,
+                    );
+                }
                 "Camera2D"
                     if list.camera.is_none()
                         && !matches!(
@@ -642,6 +701,26 @@ mod tests {
         assert_eq!(list.items[0].shape, Shape::Rect(Vec2::new(2.0, 2.0)));
         assert_eq!(list.items[1].z, 5);
         assert_eq!(list.items[1].color.a, 0.5);
+    }
+
+    #[test]
+    fn a_tile_layer_draws_a_square_per_cell() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+        let cells: Vec<Variant> = [0, 0, 0, 0, 2, -1, 0, 0]
+            .into_iter()
+            .map(Variant::Int)
+            .collect();
+        t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+        // Neither a sheet nor a colour: nothing to draw.
+        assert!(build_draw_list(&t).items.is_empty());
+        t.set_property(map, "color", Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0)))
+            .unwrap();
+        let list = build_draw_list(&t);
+        let places: Vec<Vec2> = list.items.iter().map(|i| i.world.origin).collect();
+        assert_eq!(places, [Vec2::new(0.0, 0.0), Vec2::new(32.0, -16.0)]);
+        assert_eq!(list.items[0].shape, Shape::Rect(Vec2::new(16.0, 16.0)));
     }
 
     #[test]

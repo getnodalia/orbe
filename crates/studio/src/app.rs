@@ -29,6 +29,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
 mod space;
+mod tiles;
 
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
@@ -75,6 +76,16 @@ pub enum Action {
     /// Set a property of the selected node to a value the inspector built.
     SetValue(String, Variant),
     RemoveProperty(String),
+    /// Choose whether a drag in the view paints tiles or moves the layer.
+    TileTool(bool),
+    /// Pick the tile of the sheet to paint.
+    Brush(u16, u16),
+    /// Paint, or erase, the cells on the line from one to another.
+    Paint {
+        from: (i32, i32),
+        to: (i32, i32),
+        erase: bool,
+    },
     ShowDialog(Option<Dialog>),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
@@ -103,6 +114,7 @@ impl Action {
                 | Action::SetProperty(..)
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
+                | Action::Paint { .. }
         )
     }
 }
@@ -161,6 +173,8 @@ pub struct Studio {
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
+    /// The tile paint tool.
+    pub(crate) tiles: tiles::TilePaint,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
     /// An arrow of the selection being dragged in space.
@@ -227,6 +241,7 @@ impl Studio {
             play: None,
             speaker: None,
             view_rect: None,
+            tiles: tiles::TilePaint::default(),
             gizmo: None,
             gizmo3: None,
             tool3: Tool::Move,
@@ -454,7 +469,18 @@ impl Studio {
                 },
                 _ => Ok(()),
             },
+            Action::TileTool(on) => {
+                self.tiles.on = on;
+                self.tiles.stroke = None;
+                Ok(())
+            }
+            Action::Brush(x, y) => {
+                self.tiles.brush = (x, y);
+                Ok(())
+            }
+            Action::Paint { from, to, erase } => self.paint_tiles(from, to, erase),
             Action::EndDrag => {
+                self.tiles.stroke = None;
                 self.gizmo = None;
                 self.gizmo3 = None;
                 self.editor.end_gesture();
@@ -1184,6 +1210,10 @@ impl Studio {
                     .properties()
                     .iter()
                     .filter(|(k, _)| !known.contains(&k.as_str()))
+                    // A layer's tiles are edited by painting them, not as a line of numbers.
+                    .filter(|(k, _)| {
+                        !(k.as_str() == orbe_tiles::CELLS && orbe_tiles::is_layer(node.kind()))
+                    })
                     .map(|(k, v)| (k.clone(), v.to_text()))
                     .collect();
                 if !extras.is_empty() {
@@ -1287,7 +1317,11 @@ impl Studio {
                         }
                     });
                     ui.add_space(6.0);
-                    let size = ui.available_size();
+                    let mut size = ui.available_size();
+                    let strip = self.tile_strip_height();
+                    if strip > 0.0 {
+                        size.y = (size.y - strip - ui.spacing().item_spacing.y).max(1.0);
+                    }
                     let ppp = ui.ctx().pixels_per_point();
                     let (w, h) = ((size.x * ppp) as u32, (size.y * ppp) as u32);
                     let c = p.surface_sunken;
@@ -1376,6 +1410,13 @@ impl Studio {
                         }
                         return;
                     }
+                    self.tile_keys(ui, &response, actions);
+                    if self.painting_layer().is_some() {
+                        self.tile_view(ui, look, &response, camera, (w, h), actions);
+                        self.tile_buttons(ui, look, response.rect, actions);
+                        self.tile_strip(ui, look, actions);
+                        return;
+                    }
                     // Pixels of the picture per point on screen.
                     let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
                     let to_world = |pos: egui::Pos2| {
@@ -1415,6 +1456,15 @@ impl Studio {
                     });
                     // The origin, the scale handle and the rotate handle, in screen points.
                     let marks = outline.as_ref().and_then(|(sel, corners)| {
+                        // A layer of tiles is moved, not turned or stretched.
+                        if self
+                            .editor
+                            .tree()
+                            .node(*sel)
+                            .is_some_and(|n| orbe_tiles::is_layer(n.kind()))
+                        {
+                            return None;
+                        }
                         let world = orbe_render::world_transform(self.editor.tree(), *sel);
                         let origin = world.apply(Vec2::ZERO);
                         let up = world.apply_vector(Vec2::new(0.0, -1.0));
@@ -1498,7 +1548,8 @@ impl Studio {
                         let points: Vec<egui::Pos2> =
                             corners.iter().map(|c| to_screen(*c)).collect();
                         let accent = color(p.accent_default);
-                        let painter = ui.painter();
+                        // Handles of a large node may lie outside the view: keep them in it.
+                        let painter = ui.painter_at(response.rect);
                         painter.add(egui::epaint::PathShape::closed_line(
                             points,
                             egui::Stroke::new(2.0, accent),
@@ -1518,6 +1569,7 @@ impl Studio {
                             );
                         }
                     }
+                    self.tile_buttons(ui, look, response.rect, actions);
                 });
             });
     }

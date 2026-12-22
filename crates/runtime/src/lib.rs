@@ -13,6 +13,8 @@
 //! | `get(path, key)` | A property of the node at `path` (`"."` is this node, `".."` its parent, `"/A/B"` from the root); `nil` when missing |
 //! | `set(path, key, value)` | Sets a property; fails the script when the node or key is invalid |
 //! | `exists(path)` | Whether that node exists |
+//! | `get_cell(path, cell)` | The sheet place of the tile at `cell` of a tile layer, or `nil` |
+//! | `set_cell(path, cell, tile)`, `erase_cell(path, cell)` | Puts or removes a tile |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
@@ -26,16 +28,21 @@
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
+mod animation;
 mod areas;
 mod bodies;
 mod buttons;
+mod navigation;
 mod sound;
+mod tiles;
 mod timers;
 
+use animation::Animations;
 use areas::Areas;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
 use buttons::Buttons;
+use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, InputMap, InputState};
@@ -88,6 +95,8 @@ pub struct Game {
     timers: Timers,
     areas: Areas,
     buttons: Buttons,
+    navigation: Navigation,
+    animations: Animations,
     area_events: Vec<AreaEvent>,
 }
 
@@ -151,6 +160,30 @@ impl Host for NodeHost<'_> {
                         .map_err(|e| format!("set: {e}")),
                 )
             }
+            ("set_cell", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at)), Some(Variant::Vec2(tile))) =
+                    (args.first(), args.get(1), args.get(2))
+                else {
+                    return bad();
+                };
+                Some(tiles::set(self.tree, self.node, path, *at, Some(*tile)))
+            }
+            ("erase_cell", 2) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(tiles::set(self.tree, self.node, path, *at, None))
+            }
+            ("get_cell", 2) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(tiles::get(self.tree, self.node, path, *at))
+            }
             ("exists", 1) => match args.first() {
                 Some(Variant::Str(path)) => {
                     Some(Ok(Variant::Bool(self.tree.find(self.node, path).is_some())))
@@ -211,6 +244,8 @@ impl Game {
             timers,
             areas: Areas::default(),
             buttons: Buttons::default(),
+            navigation: Navigation::default(),
+            animations: Animations::default(),
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
@@ -321,11 +356,13 @@ impl Game {
                 p.player.playing()
             });
         }
+        self.animations.step(&mut self.tree, step);
         let fired = self.timers.step(&mut self.tree, dt);
         let clicks = self.buttons.step(&mut self.tree, &self.input);
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
+        self.navigation.step(&mut self.tree);
         let area_events = std::mem::take(&mut self.area_events);
         let Game {
             tree,
