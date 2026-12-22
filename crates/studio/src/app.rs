@@ -78,6 +78,7 @@ pub enum Action {
     ShowDialog(Option<Dialog>),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
+    SetLoadingBanner(bool),
 }
 
 impl Action {
@@ -145,6 +146,8 @@ pub struct Studio {
     pub(crate) dialog: Option<Dialog>,
     /// Whether Orbe draws the window's frame and controls itself (Linux only).
     pub(crate) ndl_controls: bool,
+    /// Whether the next start shows the loading banner.
+    pub(crate) loading_banner: bool,
     logo: Option<TextureHandle>,
     ctx: Context,
     settings_path: Option<PathBuf>,
@@ -214,6 +217,7 @@ impl Studio {
             new_value: String::new(),
             dialog: None,
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
+            loading_banner: true,
             logo: None,
             ctx: ctx.clone(),
             settings_path: None,
@@ -265,6 +269,7 @@ impl Studio {
     pub fn configure(&mut self, settings: Settings, path: Option<PathBuf>) {
         self.ctx.set_theme(settings.theme);
         self.ndl_controls = settings.ndl_controls && chrome::NDL_CONTROLS_POSSIBLE;
+        self.loading_banner = settings.loading_banner;
         self.settings_path = path;
     }
 
@@ -273,6 +278,7 @@ impl Studio {
         Settings {
             theme: self.ctx.options(|o| o.theme_preference),
             ndl_controls: self.ndl_controls,
+            loading_banner: self.loading_banner,
         }
     }
 
@@ -606,6 +612,10 @@ impl Studio {
                 self.ndl_controls = on && chrome::NDL_CONTROLS_POSSIBLE;
                 self.ctx
                     .send_viewport_cmd(egui::ViewportCommand::Decorations(!self.ndl_controls));
+                self.persist()
+            }
+            Action::SetLoadingBanner(on) => {
+                self.loading_banner = on;
                 self.persist()
             }
         };

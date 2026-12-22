@@ -121,6 +121,13 @@ impl Studio {
                 }
             });
         }
+        row(ui, look, &tr("Loading banner"), |ui| {
+            for (on, label) in [(true, "Show"), (false, "Hide")] {
+                if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
+                    actions.push(Action::SetLoadingBanner(on));
+                }
+            }
+        });
     }
 }
 

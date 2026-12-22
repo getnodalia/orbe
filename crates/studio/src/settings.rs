@@ -15,6 +15,8 @@ pub struct Settings {
     pub theme: ThemePreference,
     /// Whether Orbe draws its own window controls (Linux only).
     pub ndl_controls: bool,
+    /// Whether the loading banner shows while the editor gets ready.
+    pub loading_banner: bool,
 }
 
 impl Default for Settings {
@@ -22,6 +24,7 @@ impl Default for Settings {
         Settings {
             theme: ThemePreference::System,
             ndl_controls: true,
+            loading_banner: true,
         }
     }
 }
@@ -51,6 +54,11 @@ impl Settings {
                     "desktop" => settings.ndl_controls = false,
                     _ => {}
                 },
+                "loading_banner" => match value.as_str() {
+                    "on" => settings.loading_banner = true,
+                    "off" => settings.loading_banner = false,
+                    _ => {}
+                },
                 _ => {}
             }
         }
@@ -69,7 +77,10 @@ impl Settings {
         } else {
             "desktop"
         };
-        format!("# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\n")
+        let banner = if self.loading_banner { "on" } else { "off" };
+        format!(
+            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\n"
+        )
     }
 
     /// Where the file lives: `orbe/studio.ini` in the configuration folder of the platform.
@@ -121,11 +132,14 @@ mod tests {
             ThemePreference::Dark,
         ] {
             for ndl_controls in [true, false] {
-                let s = Settings {
-                    theme,
-                    ndl_controls,
-                };
-                assert_eq!(Settings::parse(&s.to_text()), s);
+                for loading_banner in [true, false] {
+                    let s = Settings {
+                        theme,
+                        ndl_controls,
+                        loading_banner,
+                    };
+                    assert_eq!(Settings::parse(&s.to_text()), s);
+                }
             }
         }
     }

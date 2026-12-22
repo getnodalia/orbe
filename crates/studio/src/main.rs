@@ -30,6 +30,7 @@ mod picker;
 mod play;
 mod project_page;
 mod settings;
+mod splash;
 mod view3d;
 mod viewport;
 
@@ -69,13 +70,23 @@ fn main() -> ExitCode {
         "Orbe",
         options,
         Box::new(move |cc| {
-            let mut studio = app::Studio::new(&cc.egui_ctx)?;
-            studio.configure(settings, settings_path);
-            studio.install_global_menu();
-            if let Some(path) = &open {
-                studio.open_path(path);
-            }
-            Ok(Box::new(Window(studio)))
+            let banner = splash::banner(&cc.egui_ctx, &settings);
+            let load = move |ctx: &egui::Context, ()| {
+                Window(app::Studio::new(ctx).map(|mut studio| {
+                    studio.configure(settings, settings_path);
+                    studio.install_global_menu();
+                    if let Some(path) = &open {
+                        studio.open_path(path);
+                    }
+                    studio
+                }))
+            };
+            Ok(Box::new(nodalia_splash::Boot::start(
+                &cc.egui_ctx,
+                banner,
+                |_| (),
+                load,
+            )))
         }),
     );
     match result {
@@ -87,11 +98,17 @@ fn main() -> ExitCode {
     }
 }
 
-struct Window(app::Studio);
+/// The editor, or why it could not start.
+struct Window(Result<app::Studio, orbe_editor::EditError>);
 
 impl eframe::App for Window {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.0.show(ui);
+        match &mut self.0 {
+            Ok(studio) => studio.show(ui),
+            Err(e) => {
+                ui.centered_and_justified(|ui| ui.label(e.to_string()));
+            }
+        }
     }
 }
 

@@ -2143,6 +2143,9 @@ msgstr "Usar archivo de diálogos nativo"
 msgid "Expand to Title"
 msgstr "Expandir al título"
 
+msgid "Show Loading Banner"
+msgstr "Mostrar el banner de carga"
+
 msgid "Main Font Size"
 msgstr "Tamaño de fuente principal"
 
