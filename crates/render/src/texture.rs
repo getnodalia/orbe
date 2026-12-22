@@ -235,6 +235,11 @@ impl Textures {
         Some(tex)
     }
 
+    /// The advance of each character of `text` and the line height of the font at `path`.
+    pub fn text_metrics(&self, path: &str, text: &str, px: f32) -> Option<(Vec<(char, f32)>, f32)> {
+        self.fonts.get(path)?.metrics(text, px)
+    }
+
     /// The texture at `path`.
     pub fn get(&self, path: &str) -> Option<Arc<Texture>> {
         self.map.get(path).cloned()

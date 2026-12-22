@@ -1446,13 +1446,15 @@ impl Studio {
                     });
                     // The origin, the scale handle and the rotate handle, in screen points.
                     let marks = outline.as_ref().and_then(|(sel, corners)| {
-                        // A layer of tiles is moved, not turned or stretched.
-                        if self
-                            .editor
-                            .tree()
-                            .node(*sel)
-                            .is_some_and(|n| orbe_tiles::is_layer(n.kind()))
-                        {
+                        // A layer of tiles is moved, not turned or stretched, and a control
+                        // inside a container goes where the container puts it.
+                        let tree = self.editor.tree();
+                        let node = tree.node(*sel);
+                        let contained = node
+                            .and_then(|n| n.parent())
+                            .and_then(|p| tree.node(p))
+                            .is_some_and(|p| orbe_classes::is_a(p.kind(), "Container"));
+                        if contained || node.is_some_and(|n| orbe_tiles::is_layer(n.kind())) {
                             return None;
                         }
                         let world = orbe_render::world_transform(self.editor.tree(), *sel);

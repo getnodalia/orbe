@@ -13,6 +13,10 @@
 //! `.../margin_left|top|right|bottom` (default 0). Everything read is hostile: non-finite or huge
 //! numbers are clamped, nesting is bounded.
 
+mod text;
+
+pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
+
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
@@ -62,18 +66,51 @@ impl Layout {
     }
 }
 
+/// Widths that wrapping labels were given by the first pass, used to find their height.
+type Widths = HashMap<Handle<Node>, f32>;
+
 /// Lays out every `Control` of `tree`.
 pub fn layout(tree: &SceneTree) -> Layout {
+    let mut widths = Widths::new();
+    let out = pass(tree, &widths);
+    for (&h, placed) in &out.placed {
+        if wraps(tree, h) && placed.size.x > 0.0 {
+            widths.insert(h, placed.size.x);
+        }
+    }
+    // A wrapping label's height depends on the width it got, so lay out again knowing it.
+    if widths.is_empty() {
+        out
+    } else {
+        pass(tree, &widths)
+    }
+}
+
+fn pass(tree: &SceneTree, widths: &Widths) -> Layout {
     let mut out = Layout::default();
     for h in tree.subtree(tree.root()) {
         if out.placed.contains_key(&h) || !is_control(tree, h) {
             continue;
         }
-        let min = min_size(tree, h, 0);
+        let min = min_of(tree, h, 0, widths);
         let own = own_rect(tree, h);
-        place(tree, h, own.position, max2(own.size, min), &mut out, 0);
+        place(
+            tree,
+            h,
+            own.position,
+            max2(own.size, min),
+            &mut out,
+            0,
+            widths,
+        );
     }
     out
+}
+
+fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h)
+        .is_some_and(|n| orbe_classes::is_a(n.kind(), "Label"))
+        && Wrap::from_value(tree.property(h, "autowrap_mode")) != Wrap::Off
 }
 
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
@@ -131,6 +168,10 @@ fn own_rect(tree: &SceneTree, h: Handle<Node>) -> Placed {
 /// The smallest size a control accepts: what it needs for its own content, its children when it is
 /// a container, and `custom_minimum_size`.
 pub fn min_size(tree: &SceneTree, h: Handle<Node>, depth: usize) -> Vec2 {
+    min_of(tree, h, depth, &Widths::new())
+}
+
+fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> Vec2 {
     let Some(node) = tree.node(h) else {
         return Vec2::ZERO;
     };
@@ -147,7 +188,7 @@ pub fn min_size(tree: &SceneTree, h: Handle<Node>, depth: usize) -> Vec2 {
         let mut main = 0.0f32;
         let mut cross = 0.0f32;
         for k in &kids {
-            let m = min_size(tree, *k, depth + 1);
+            let m = min_of(tree, *k, depth + 1, widths);
             let (a, b) = if vertical { (m.y, m.x) } else { (m.x, m.y) };
             main += a;
             cross = cross.max(b);
@@ -160,28 +201,48 @@ pub fn min_size(tree: &SceneTree, h: Handle<Node>, depth: usize) -> Vec2 {
         }
     } else if kind == "MarginContainer" {
         let (l, t, r, b) = margins(tree, h);
-        let inner = managed_children(tree, h)
-            .iter()
-            .fold(Vec2::ZERO, |m, k| max2(m, min_size(tree, *k, depth + 1)));
+        let inner = managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+            max2(m, min_of(tree, *k, depth + 1, widths))
+        });
         Vec2::new(inner.x + l + r, inner.y + t + b)
     } else if kind == "PanelContainer" || kind == "CenterContainer" {
-        managed_children(tree, h)
-            .iter()
-            .fold(Vec2::ZERO, |m, k| max2(m, min_size(tree, *k, depth + 1)))
+        managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+            max2(m, min_of(tree, *k, depth + 1, widths))
+        })
     } else if kind == "GridContainer" {
-        let (cols, rows) = grid_tracks(tree, h, depth);
+        let (cols, rows) = grid_tracks(tree, h, depth, widths);
         let (hs, vs) = grid_gaps(tree, h);
         let w: f32 = cols.iter().sum::<f32>() + hs * cols.len().saturating_sub(1) as f32;
         let hgt: f32 = rows.iter().sum::<f32>() + vs * rows.len().saturating_sub(1) as f32;
         Vec2::new(w, hgt)
     } else if orbe_classes::is_a(kind, "Label") {
-        text_size(tree, h, 0.0, 0.0)
+        if wraps(tree, h) {
+            wrapped_size(tree, h, widths.get(&h).copied())
+        } else {
+            text_size(tree, h, 0.0, 0.0)
+        }
     } else if orbe_classes::is_a(kind, "BaseButton") {
         text_size(tree, h, 16.0, 8.0)
     } else {
         Vec2::ZERO
     };
     max2(content, custom)
+}
+
+/// The room a wrapping label needs: no width of its own, and a height for the lines its text
+/// takes at `width` (one per newline while the width is unknown).
+fn wrapped_size(tree: &SceneTree, h: Handle<Node>, width: Option<f32>) -> Vec2 {
+    let text = match tree.property(h, "text") {
+        Some(Variant::Str(s)) if !s.is_empty() => s.as_str(),
+        _ => return Vec2::ZERO,
+    };
+    let fs = num(tree.property(h, "font_size"))
+        .filter(|f| *f > 0.0)
+        .unwrap_or(16.0)
+        .min(1000.0);
+    let mode = Wrap::from_value(tree.property(h, "autowrap_mode"));
+    let lines = wrap(text, width.unwrap_or(0.0), mode, &|_| fs * 0.75).len();
+    Vec2::new(0.0, lines as f32 * fs * 1.25)
 }
 
 fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 {
@@ -252,14 +313,19 @@ fn grid_gaps(tree: &SceneTree, h: Handle<Node>) -> (f32, f32) {
 }
 
 /// Column widths and row heights from the children's minimum sizes.
-fn grid_tracks(tree: &SceneTree, h: Handle<Node>, depth: usize) -> (Vec<f32>, Vec<f32>) {
+fn grid_tracks(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    depth: usize,
+    widths: &Widths,
+) -> (Vec<f32>, Vec<f32>) {
     let cols = columns(tree, h);
     let kids = managed_children(tree, h);
     let rows = kids.len().div_ceil(cols);
     let mut w = vec![0.0f32; cols.min(kids.len())];
     let mut hh = vec![0.0f32; rows];
     for (i, k) in kids.iter().enumerate() {
-        let m = min_size(tree, *k, depth + 1);
+        let m = min_of(tree, *k, depth + 1, widths);
         if let Some(c) = w.get_mut(i % cols) {
             *c = c.max(m.x);
         }
@@ -277,6 +343,7 @@ fn place(
     size: Vec2,
     out: &mut Layout,
     depth: usize,
+    widths: &Widths,
 ) {
     out.placed.insert(h, Placed { position, size });
     if depth >= MAX_DEPTH {
@@ -286,11 +353,11 @@ fn place(
     let kind = node.kind();
     let kids = managed_children(tree, h);
     let mut put = |k: Handle<Node>, p: Vec2, s: Vec2, out: &mut Layout| {
-        let s = max2(s, min_size(tree, k, depth + 1));
-        place(tree, k, p, s, out, depth + 1);
+        let s = max2(s, min_of(tree, k, depth + 1, widths));
+        place(tree, k, p, s, out, depth + 1, widths);
     };
     if orbe_classes::is_a(kind, "BoxContainer") {
-        box_layout(tree, h, &kids, size, out, depth, &mut put);
+        box_layout(tree, h, &kids, size, out, depth, widths, &mut put);
     } else if kind == "MarginContainer" {
         let (l, t, r, b) = margins(tree, h);
         for k in kids {
@@ -307,7 +374,7 @@ fn place(
         }
     } else if kind == "CenterContainer" {
         for k in kids {
-            let m = min_size(tree, k, depth + 1);
+            let m = min_of(tree, k, depth + 1, widths);
             put(
                 k,
                 Vec2::new((size.x - m.x) / 2.0, (size.y - m.y) / 2.0),
@@ -317,7 +384,7 @@ fn place(
         }
     } else if kind == "GridContainer" {
         let cols = columns(tree, h);
-        let (w, hh) = grid_tracks(tree, h, depth);
+        let (w, hh) = grid_tracks(tree, h, depth, widths);
         let (hs, vs) = grid_gaps(tree, h);
         for (i, k) in kids.iter().enumerate() {
             let (c, r) = (i % cols, i / cols);
@@ -327,7 +394,7 @@ fn place(
                 w.get(c).copied().unwrap_or(0.0),
                 hh.get(r).copied().unwrap_or(0.0),
             );
-            let m = min_size(tree, *k, depth + 1);
+            let m = min_of(tree, *k, depth + 1, widths);
             let fx = flags(tree, *k, "size_flags_horizontal");
             let fy = flags(tree, *k, "size_flags_vertical");
             let (px, sx) = across(fx, cell.x, m.x);
@@ -388,6 +455,7 @@ fn across(flags: i64, room: f32, min: f32) -> (f32, f32) {
 /// Places one child at a position with a size.
 type Put<'a> = dyn FnMut(Handle<Node>, Vec2, Vec2, &mut Layout) + 'a;
 
+#[allow(clippy::too_many_arguments)]
 fn box_layout(
     tree: &SceneTree,
     h: Handle<Node>,
@@ -395,6 +463,7 @@ fn box_layout(
     size: Vec2,
     out: &mut Layout,
     depth: usize,
+    widths: &Widths,
     put: &mut Put,
 ) {
     let vertical = vertical(tree, h);
@@ -409,7 +478,10 @@ fn box_layout(
     } else {
         ("size_flags_horizontal", "size_flags_vertical")
     };
-    let mins: Vec<Vec2> = kids.iter().map(|k| min_size(tree, *k, depth + 1)).collect();
+    let mins: Vec<Vec2> = kids
+        .iter()
+        .map(|k| min_of(tree, *k, depth + 1, widths))
+        .collect();
     let main_of = |m: Vec2| if vertical { m.y } else { m.x };
     let cross_of = |m: Vec2| if vertical { m.x } else { m.y };
     let gaps = sep * kids.len().saturating_sub(1) as f32;
@@ -672,5 +744,35 @@ mod tests {
             }
         }
         assert!(layout(&t).len() > 10);
+    }
+}
+
+#[cfg(test)]
+mod wrapping_tests {
+    use super::*;
+
+    #[test]
+    fn a_wrapping_label_is_as_tall_as_its_lines_and_pushes_the_next_control_down() {
+        let mut t = SceneTree::new("Root", "VBoxContainer").unwrap();
+        let root = t.root();
+        t.set_property(root, "size", Variant::Vec2(Vec2::new(96.0, 400.0)))
+            .unwrap();
+        let label = t.add_child(root, "Text", "Label").unwrap();
+        // Twelve characters fit across 96 units at 8 units each (0.75 of a 10.66 size).
+        t.set_property(label, "font_size", Variant::Float(32.0 / 3.0))
+            .unwrap();
+        t.set_property(label, "autowrap_mode", Variant::Int(2))
+            .unwrap();
+        t.set_property(label, "text", Variant::Str("aaaa bbbb cccc dddd".into()))
+            .unwrap();
+        let after = t.add_child(root, "After", "Control").unwrap();
+        let l = layout(&t);
+        let label = l.get(label).unwrap();
+        assert_eq!(label.size.x, 96.0);
+        assert!(
+            (label.size.y - 2.0 * 32.0 / 3.0 * 1.25).abs() < 0.01,
+            "{label:?}"
+        );
+        assert!(l.get(after).unwrap().position.y >= label.size.y);
     }
 }

@@ -5,6 +5,7 @@ use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 /// Most points a polygon may have; longer ones are skipped.
@@ -234,6 +235,57 @@ fn text_items(
     }
 }
 
+/// What a label draws: each piece of text and where, inside its box of `size`. A label that
+/// neither wraps nor aligns is one piece at its origin, as before.
+fn label_lines(
+    tree: &SceneTree,
+    textures: &Textures,
+    node: Handle<Node>,
+    size: Option<Vec2>,
+    text: &str,
+) -> Vec<(Vec2, String)> {
+    let mode = orbe_ui::Wrap::from_value(tree.property(node, "autowrap_mode"));
+    let align = |key: &str| match tree.property(node, key) {
+        Some(Variant::Int(1)) => 0.5,
+        Some(Variant::Int(2)) => 1.0,
+        _ => 0.0,
+    };
+    let (across, down) = (align("horizontal_alignment"), align("vertical_alignment"));
+    let whole = || vec![(Vec2::ZERO, text.to_string())];
+    let Some(size) = size else { return whole() };
+    if mode == orbe_ui::Wrap::Off && across == 0.0 && down == 0.0 {
+        return whole();
+    }
+    let fs = tree
+        .property(node, "font_size")
+        .and_then(number)
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(16.0)
+        .min(1000.0);
+    let font = match tree.property(node, "font") {
+        Some(Variant::Str(path)) => textures.text_metrics(path, text, fs),
+        _ => None,
+    };
+    // The built-in face is monospaced: six font pixels a character, ten a line.
+    let (advances, line_height): (HashMap<char, f32>, f32) = match font {
+        Some((advances, line)) => (advances.into_iter().collect(), line),
+        None => (HashMap::new(), fs * 1.25),
+    };
+    let advance = |c: char| advances.get(&c).copied().unwrap_or(fs * 0.75);
+    let lines = orbe_ui::wrap(text, size.x, mode, &advance);
+    let top = (size.y - lines.len() as f32 * line_height).max(0.0) * down;
+    lines
+        .into_iter()
+        .enumerate()
+        .map(|(i, line)| {
+            let width: f32 = line.chars().map(&advance).sum();
+            let left = (size.x - width).max(0.0) * across;
+            (Vec2::new(left, top + i as f32 * line_height), line)
+        })
+        .filter(|(_, line)| !line.is_empty())
+        .collect()
+}
+
 /// The tiles of a layer: sprites cut from its `texture`, or, without one, squares of its `color`
 /// (nothing when it has neither). Tiles outside the sheet are not drawn.
 #[allow(clippy::too_many_arguments)]
@@ -415,17 +467,24 @@ pub(crate) fn build_with_nodes(
                     if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        text_items(
-                            tree,
-                            textures,
-                            f.node,
-                            world,
-                            z,
-                            multiply(c, modulate),
-                            text,
-                            &mut list,
-                            &mut nodes,
-                        );
+                        let size = layout.get(f.node).map(|p| p.size);
+                        for (offset, line) in label_lines(tree, textures, f.node, size, text) {
+                            text_items(
+                                tree,
+                                textures,
+                                f.node,
+                                world.then(Transform2D::from_rotation_scale_origin(
+                                    0.0,
+                                    Vec2::ONE,
+                                    offset,
+                                )),
+                                z,
+                                multiply(c, modulate),
+                                &line,
+                                &mut list,
+                                &mut nodes,
+                            );
+                        }
                     }
                 }
                 "Panel" | "PanelContainer" => {
@@ -701,6 +760,33 @@ mod tests {
         assert_eq!(list.items[0].shape, Shape::Rect(Vec2::new(2.0, 2.0)));
         assert_eq!(list.items[1].z, 5);
         assert_eq!(list.items[1].color.a, 0.5);
+    }
+
+    #[test]
+    fn a_wrapping_label_draws_its_lines_centred_in_its_box() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "Text", "Label").unwrap();
+        t.set_property(l, "size", Variant::Vec2(Vec2::new(42.0, 100.0)))
+            .unwrap();
+        t.set_property(l, "text", Variant::Str("ab cdefgh".into()))
+            .unwrap();
+        t.set_property(l, "font_size", Variant::Int(8)).unwrap();
+        t.set_property(l, "autowrap_mode", Variant::Int(2)).unwrap();
+        t.set_property(l, "horizontal_alignment", Variant::Int(1))
+            .unwrap();
+        t.set_property(l, "vertical_alignment", Variant::Int(2))
+            .unwrap();
+        let textures = Textures::new();
+        // Six units a character, ten a line: both words fit, one per line, at the bottom.
+        let lines = label_lines(&t, &textures, l, Some(Vec2::new(42.0, 100.0)), "ab cdefgh");
+        assert_eq!(
+            lines,
+            [
+                (Vec2::new(15.0, 80.0), "ab".to_string()),
+                (Vec2::new(3.0, 90.0), "cdefgh".to_string()),
+            ]
+        );
     }
 
     #[test]
