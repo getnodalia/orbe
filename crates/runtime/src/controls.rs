@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Interface controls answering the mouse and the keyboard: the `BaseButton` family (`Button`,
 //! `CheckBox`, `CheckButton`, `LinkButton`...), sliders (`HSlider`, `VSlider`), one-line text
-//! fields (`LineEdit`), scrolled views (`ScrollContainer`), pages with tabs (`TabContainer`) and
+//! fields (`LineEdit`), scrolled views (`ScrollContainer`), split views (`SplitContainer`), pages with tabs (`TabContainer`) and
 //! lists (`ItemList`).
 //!
 //! The left mouse button acts on the topmost enabled, visible control under the pointer. Properties:
@@ -15,9 +15,11 @@
 //! | `value` | A slider's value, between `min_value` and `max_value` in steps of `step` |
 //! | `text`, `caret_column`, `max_length` | A field's text, the character its caret is before, and the most characters it takes (0: no limit of its own) |
 //! | `scroll_vertical`, `scroll_horizontal` | How far a scrolled view or a list is moved; the wheel and the bars write them |
+//! | `split_offset`, `dragging_enabled` | How far a split's grip is from its place, written when it is dragged, and whether it can be |
 //! | `follow_focus` | Whether a scrolled view moves to show the control the keyboard focuses, `false` by default |
 //! | `current_tab` | The page of a `TabContainer` that shows |
 //! | `item_count`, `item_<n>/text`, `selected` | A list's rows and the one picked (-1: none), written by the runtime |
+//! | `grip_hovered` | Whether the pointer is over a split's grip, written by the runtime |
 //! | `hovered` | Whether the pointer is over it, written by the runtime |
 //! | `focus_mode` | `0` keeps keyboard focus away from it; any other value (the default is `2`) lets it take focus |
 //! | `focused` | Whether it has keyboard focus, written by the runtime |
@@ -33,7 +35,7 @@
 //!
 //! What happened is reported to the control's own script: `_pressed()`, `_toggled(on)`,
 //! `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)` (`Enter`),
-//! `_tab_changed(tab)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
+//! `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
 //! script sets itself is not reported. The place of a control is its laid-out one (see `orbe-ui`)
 //! shifted by its ancestors, so it answers where it is drawn; an ancestor's rotation and scale are
 //! not considered. Where a click puts the caret is worked out with the built-in letter width.
@@ -91,7 +93,7 @@ pub(crate) struct Frame<'a> {
 pub(crate) struct Controls {
     /// The control a click or drag started on.
     pressing: Option<Handle<Node>>,
-    /// The scroll bar being dragged: whether it is the upright one, and how far into its thumb the
+    /// The scroll bar or grip being dragged: whether it moves up and down, and how far into it the
     /// pointer took it.
     bar: Option<(bool, f32)>,
     /// The control with keyboard focus.
@@ -108,6 +110,7 @@ enum Kind {
     Scroll,
     Tabs,
     List,
+    Split,
 }
 
 fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
@@ -119,6 +122,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "ScrollContainer" => Some(Kind::Scroll),
         "TabContainer" => Some(Kind::Tabs),
         "ItemList" => Some(Kind::List),
+        _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
         _ => orbe_classes::is_a(kind, "BaseButton").then_some(Kind::Button),
     }
 }
@@ -128,6 +132,13 @@ fn enabled(tree: &SceneTree, h: Handle<Node>) -> bool {
     match kind_of(tree, h) {
         Some(Kind::Button) => !flag(tree, h, "disabled"),
         Some(Kind::Scroll | Kind::Tabs | Kind::List) => true,
+        Some(Kind::Split) => {
+            !flag(tree, h, "collapsed")
+                && !matches!(
+                    tree.property(h, "dragging_enabled"),
+                    Some(Variant::Bool(false))
+                )
+        }
         Some(_) => !matches!(tree.property(h, "editable"), Some(Variant::Bool(false))),
         None => false,
     }
@@ -209,7 +220,7 @@ fn key(name: &str) -> Input {
 
 fn focusable(tree: &SceneTree, h: Handle<Node>) -> bool {
     enabled(tree, h)
-        && kind_of(tree, h) != Some(Kind::Scroll)
+        && !matches!(kind_of(tree, h), Some(Kind::Scroll | Kind::Split))
         && !hidden(tree, h)
         && !matches!(tree.property(h, "focus_mode"), Some(Variant::Int(0)))
 }
@@ -417,6 +428,13 @@ impl Controls {
                 size,
             ))
         };
+        // How far into a split's grip the pointer is.
+        let in_grip = |tree: &SceneTree, h: Handle<Node>| -> Option<(bool, f32)> {
+            let s = layout.split(h)?;
+            let p = local(tree, h)?.0;
+            let into = if s.vertical { p.y } else { p.x } - s.at;
+            (into >= 0.0 && into < s.gap).then_some((s.vertical, into))
+        };
         let over = |tree: &SceneTree, h: Handle<Node>| -> bool {
             !hidden(tree, h)
                 && in_view(tree, &layout, h, frame.pointer)
@@ -429,7 +447,16 @@ impl Controls {
         for h in controls {
             let hovered = over(tree, *h);
             let _ = tree.set_property(*h, "hovered", Variant::Bool(hovered));
-            if hovered && enabled(tree, *h) {
+            let mut hit = hovered && enabled(tree, *h);
+            if kind_of(tree, *h) == Some(Kind::Split) {
+                // Only its grip answers; what is beside it is its children's.
+                hit = hit && in_grip(tree, *h).is_some();
+                let lit = hit || self.pressing == Some(*h);
+                if lit != flag(tree, *h, "grip_hovered") {
+                    let _ = tree.set_property(*h, "grip_hovered", Variant::Bool(lit));
+                }
+            }
+            if hit {
                 topmost = Some(*h);
                 if matches!(kind_of(tree, *h), Some(Kind::Scroll | Kind::List)) {
                     views.push(*h);
@@ -467,6 +494,7 @@ impl Controls {
                                 }
                             }
                         }
+                        Some(Kind::Split) => self.bar = in_grip(tree, h),
                         Some(Kind::Scroll | Kind::List) => {
                             if let (Some((p, size)), Some(s)) =
                                 (local(tree, h), orbe_ui::scroll(tree, &layout, h))
@@ -540,6 +568,24 @@ impl Controls {
                 {
                     let at = if vertical { p.y } else { p.x };
                     set_offset(tree, h, vertical, s.offset_for(vertical, at - into));
+                }
+            }
+            Some(Kind::Split) => {
+                if let (Some((vertical, into)), Some((p, _)), Some(s)) =
+                    (self.bar, local(tree, h), layout.split(h))
+                {
+                    let at = if vertical { p.y } else { p.x };
+                    let offset = s.offset_for(at - into).round();
+                    // Said only when it moves.
+                    if offset != s.offset_for(s.at).round() {
+                        let offset = Variant::Int(offset as i64);
+                        let _ = tree.set_property(h, "split_offset", offset.clone());
+                        out.push(Signal {
+                            node: h,
+                            name: "_dragged",
+                            arg: Some(offset),
+                        });
+                    }
                 }
             }
             Some(Kind::Button) if released => {

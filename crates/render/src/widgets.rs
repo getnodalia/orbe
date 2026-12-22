@@ -1,19 +1,24 @@
 // SPDX-License-Identifier: MIT
 //! How the controls a player uses look: buttons, check boxes, switches, sliders, progress bars and
-//! text fields, and the bars, tabs and rows of those that show a part of what they hold. Text is
+//! text fields, pictures, separators and the grip of a split, and the bars, tabs and rows of those
+//! that show a part of what they hold. Text is
 //! never cut through a letter: only the letters that fit are drawn.
 
 use crate::clip::Clip;
 use crate::draw::{color, multiply, text_items, DrawItem, DrawList, Shape};
-use crate::texture::Textures;
+use crate::pictures::{flipped, nine, stretched, Piece};
+use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 use orbe_ui::{Layout, Range, Scroll, BAR, CHECK_GAP, FIELD_PADDING, GRABBER, TAB_PADDING};
 use std::collections::HashMap;
+use std::sync::Arc;
 
 // Linear light, as every colour of a scene; the value on screen is beside each.
 const FACE: Color = Color::new(0.013, 0.016, 0.0262, 1.0); // #1E222D
+const BUTTON: Color = Color::new(0.0232, 0.0296, 0.0467, 1.0); // #2A303D
+const BUTTON_HOVERED: Color = Color::new(0.0369, 0.0482, 0.0762, 1.0); // #363E4E
 const FACE_FOCUSED: Color = Color::new(0.0232, 0.0369, 0.0844, 1.0); // #2A3652
 const FACE_PRESSED: Color = Color::new(0.011, 0.0252, 0.1119, 1.0); // #1B2C5E
 const TRACK: Color = Color::new(0.0423, 0.0529, 0.0844, 1.0); // #3A4152
@@ -36,7 +41,11 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "ScrollContainer"
             | "TabContainer"
             | "ItemList"
-    ) || orbe_classes::is_a(kind, "BaseButton")
+            | "TextureRect"
+            | "NinePatchRect"
+    ) || orbe_classes::is_a(kind, "Separator")
+        || orbe_classes::is_a(kind, "SplitContainer")
+        || orbe_classes::is_a(kind, "BaseButton")
 }
 
 /// Where a control is painted.
@@ -170,14 +179,16 @@ impl Painter<'_> {
             FACE_PRESSED
         } else if self.on("focused") {
             FACE_FOCUSED
+        } else if self.on("hovered") && !self.on("disabled") {
+            BUTTON_HOVERED
         } else {
-            FACE
+            BUTTON
         };
         let face = color(self.tree, self.at.node, "color").unwrap_or(face);
         let size = self.at.size;
         self.rect(0.0, 0.0, size.x, size.y, face);
         let text = self.string("text").to_string();
-        self.centred(&text, WHITE);
+        self.centred(&text, if self.on("disabled") { HINT } else { WHITE });
     }
 
     fn check(&mut self, switch: bool) {
@@ -345,6 +356,112 @@ impl Painter<'_> {
         self.bars(&s);
     }
 
+    fn int(&self, key: &str, default: i64) -> i64 {
+        match self.tree.property(self.at.node, key) {
+            Some(Variant::Int(i)) => *i,
+            _ => default,
+        }
+    }
+
+    fn image(&self, key: &str) -> Option<Arc<Texture>> {
+        self.textures.get(self.string(key))
+    }
+
+    fn pieces(&mut self, texture: &Arc<Texture>, pieces: Vec<Piece>) {
+        let filter = match self.tree.property(self.at.node, "texture_filter") {
+            Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
+            _ => Filter::Nearest,
+        };
+        let tint = color(self.tree, self.at.node, "color").unwrap_or(WHITE);
+        for p in pieces {
+            let [x, y, w, h] = p.to;
+            let shape = Shape::Sprite {
+                size: Vec2::new(w, h),
+                texture: Arc::clone(texture),
+                filter,
+                uv: p.uv,
+            };
+            self.shape(x, y, shape, tint);
+        }
+    }
+
+    /// The image named by `key`, spread as `stretch_mode` says.
+    fn image_in(&mut self, key: &str, default_mode: i64) {
+        let Some(texture) = self.image(key) else {
+            return;
+        };
+        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let mode = self.int("stretch_mode", default_mode);
+        let mut pieces = stretched(natural, self.at.size, mode);
+        flipped(
+            &mut pieces,
+            self.at.size,
+            self.on("flip_h"),
+            self.on("flip_v"),
+        );
+        self.pieces(&texture, pieces);
+    }
+
+    fn image_button(&mut self) {
+        let has = |key: &str| self.image(key).is_some();
+        let key = if self.on("disabled") && has("texture_disabled") {
+            "texture_disabled"
+        } else if self.on("button_pressed") && has("texture_pressed") {
+            "texture_pressed"
+        } else if self.on("hovered") && !self.on("disabled") && has("texture_hover") {
+            "texture_hover"
+        } else {
+            "texture_normal"
+        };
+        self.image_in(key, 2);
+        if self.on("focused") {
+            self.image_in("texture_focused", 2);
+        }
+    }
+
+    fn nine_patch(&mut self) {
+        let Some(texture) = self.image("texture") else {
+            return;
+        };
+        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let margins = ["left", "top", "right", "bottom"]
+            .map(|side| self.int(&format!("patch_margin_{side}"), 0) as f32);
+        let pieces = nine(natural, self.at.size, margins, !self.off("draw_center"));
+        self.pieces(&texture, pieces);
+    }
+
+    fn separator(&mut self, vertical: bool) {
+        let size = self.at.size;
+        let c = color(self.tree, self.at.node, "color").unwrap_or(TRACK);
+        if vertical {
+            self.rect(((size.x - 1.0) / 2.0).floor(), 0.0, 1.0, size.y, c);
+        } else {
+            self.rect(0.0, ((size.y - 1.0) / 2.0).floor(), size.x, 1.0, c);
+        }
+    }
+
+    /// The grip of a split: a short bar in the middle of its gap.
+    fn grip(&mut self) {
+        let Some(s) = self.layout.split(self.at.node) else {
+            return;
+        };
+        if self.int("dragger_visibility", 0) != 0 || s.gap <= 0.0 {
+            return;
+        }
+        let size = self.at.size;
+        let c = if self.on("grip_hovered") { HINT } else { EDGE };
+        let thick = s.gap.min(4.0);
+        let middle = s.at + (s.gap - thick) / 2.0;
+        let across = if s.vertical { size.x } else { size.y };
+        let long = across.min(32.0);
+        let start = (across - long) / 2.0;
+        if s.vertical {
+            self.rect(start, middle, long, thick, c);
+        } else {
+            self.rect(middle, start, thick, long, c);
+        }
+    }
+
     fn field(&mut self) {
         let size = self.at.size;
         let focused = self.on("focused");
@@ -410,6 +527,12 @@ pub(crate) fn draw(
         "ItemList" => p.rows(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),
+        "TextureRect" => p.image_in("texture", 0),
+        "TextureButton" => p.image_button(),
+        "NinePatchRect" => p.nine_patch(),
+        "HSeparator" => p.separator(false),
+        "VSeparator" => p.separator(true),
+        kind if orbe_classes::is_a(kind, "SplitContainer") => p.grip(),
         _ => p.button(),
     }
 }
@@ -466,6 +589,40 @@ mod tests {
         assert!(white(&off, 0..16) > 50 && white(&off, 17..100) == 0);
         let on = picture("CheckButton", 100, 28, &[on]);
         assert!(white(&on, 0..16) == 0 && white(&on, 16..32) > 50);
+    }
+
+    #[test]
+    fn a_picture_button_shows_the_picture_of_its_state() {
+        use crate::{build_draw_list_with, Texture, Textures};
+        let mut t = SceneTree::new("Control", "TextureButton").unwrap();
+        let n = t.root();
+        let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(n, k, v).unwrap();
+        set(&mut t, "size", Variant::Vec2(Vec2::new(8.0, 8.0)));
+        set(&mut t, "stretch_mode", int(0));
+        let mut images = Textures::new();
+        for (key, colour) in [
+            ("normal", [255, 0, 0, 255]),
+            ("pressed", [0, 255, 0, 255]),
+            ("hover", [0, 0, 255, 255]),
+        ] {
+            set(&mut t, &format!("texture_{key}"), Variant::from(key));
+            images.insert(key, Texture::from_rgba8(1, 1, &colour).unwrap());
+        }
+        let shown = |t: &SceneTree| {
+            let list = build_draw_list_with(t, &images);
+            render(&list, 8, 8, Color::new(0.0, 0.0, 0.0, 1.0))
+                .unwrap()
+                .pixel(4, 4)
+                .unwrap()
+        };
+        assert_eq!(shown(&t)[..3], [255, 0, 0]);
+        set(&mut t, "hovered", Variant::Bool(true));
+        assert_eq!(shown(&t)[..3], [0, 0, 255]);
+        set(&mut t, "button_pressed", Variant::Bool(true));
+        assert_eq!(shown(&t)[..3], [0, 255, 0]);
+        set(&mut t, "button_pressed", Variant::Bool(false));
+        set(&mut t, "disabled", Variant::Bool(true));
+        assert_eq!(shown(&t)[..3], [255, 0, 0], "no picture of its own");
     }
 
     #[test]

@@ -260,7 +260,8 @@ impl Assets {
         self.scanned = Some(stamp);
         let mut wanted: BTreeSet<(&str, bool)> = BTreeSet::new();
         for h in tree.subtree(tree.root()) {
-            for (key, font) in [("texture", false), ("font", true)] {
+            let keys = orbe_render::PICTURE_KEYS.map(|k| (k, false));
+            for (key, font) in keys.into_iter().chain([("font", true)]) {
                 if let Some(Variant::Str(s)) = tree.property(h, key) {
                     if !s.is_empty() {
                         wanted.insert((s.as_str(), font));

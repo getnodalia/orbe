@@ -1294,3 +1294,43 @@ fn a_list_is_picked_with_the_mouse_and_the_keyboard() {
     assert_eq!(g.log(), ["1", "2", "go 2", "4", "0"]);
     assert_eq!(offset(&g, r), 0);
 }
+
+#[test]
+fn a_grip_is_dragged_between_the_minimums() {
+    let mut t = SceneTree::new("Split", "HSplitContainer").unwrap();
+    let r = t.root();
+    let vec = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+    t.set_property(r, "size", vec(200.0, 50.0)).unwrap();
+    let script = "fn _dragged(offset) { print(offset) }";
+    t.set_property(r, "script", Variant::Str(script.into()))
+        .unwrap();
+    for name in ["A", "B"] {
+        let c = t.add_child(r, name, "Control").unwrap();
+        t.set_property(c, "custom_minimum_size", vec(40.0, 10.0))
+            .unwrap();
+    }
+    let mut g = Game::new(t, InputMap::new());
+    // Beside the grip, nothing.
+    mouse(&mut g, 100.0, 10.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 120.0, 10.0, Some(false));
+    g.update(0.016);
+    assert!(g.log().is_empty());
+    // The grip is 12 wide, from 40.
+    mouse(&mut g, 45.0, 10.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 75.0, 10.0, None);
+    g.update(0.016);
+    g.update(0.016);
+    mouse(&mut g, 900.0, 10.0, None);
+    g.update(0.016);
+    mouse(&mut g, 900.0, 10.0, Some(false));
+    g.update(0.016);
+    mouse(&mut g, 45.0, 10.0, None);
+    g.update(0.016);
+    assert_eq!(g.log(), ["30", "108"]);
+    assert_eq!(
+        g.tree().property(r, "split_offset"),
+        Some(&Variant::Int(108))
+    );
+}

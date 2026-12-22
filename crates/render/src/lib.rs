@@ -24,6 +24,7 @@ mod draw;
 mod font;
 mod mesh;
 mod pick;
+mod pictures;
 mod raster;
 mod text;
 mod texture;
@@ -41,6 +42,7 @@ pub use pick::{
     guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick, scene_camera,
     world_to_image, world_transform, Guide,
 };
+pub use pictures::PICTURE_KEYS;
 pub use raster::{check_size, render, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
 pub use text::{measure as measure_text, MAX_LABEL_CHARS};
 pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES};

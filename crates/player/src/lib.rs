@@ -83,7 +83,8 @@ impl Content {
         let wanted: BTreeSet<&str> = tree
             .subtree(tree.root())
             .into_iter()
-            .filter_map(|h| match tree.property(h, "texture") {
+            .flat_map(|h| orbe_render::PICTURE_KEYS.map(|key| tree.property(h, key)))
+            .filter_map(|value| match value {
                 Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
                 _ => None,
             })
@@ -212,6 +213,16 @@ mod tests {
             t.set_property(s, "texture", Variant::from(*v)).unwrap();
         }
         t.to_text()
+    }
+
+    #[test]
+    fn the_pictures_of_a_button_are_loaded_too() {
+        let scene = "orbe_scene 1\n\nnode \"B\" \"TextureButton\"\n\
+                     texture_normal = \"res://art/a.png\"\ntexture_hover = \"b.png\"\n";
+        let c = Content::from_pack(&game(scene)).unwrap();
+        assert!(c.problems.is_empty(), "{:?}", c.problems);
+        assert!(c.textures.get("res://art/a.png").is_some());
+        assert!(c.textures.get("b.png").is_some());
     }
 
     #[test]
