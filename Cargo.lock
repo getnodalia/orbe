@@ -2046,6 +2046,7 @@ dependencies = [
  "orbe-math",
  "orbe-particles",
  "orbe-scene",
+ "orbe-tiles",
  "orbe-ui",
  "skrifa",
 ]
@@ -2074,6 +2075,7 @@ dependencies = [
  "orbe-physics",
  "orbe-scene",
  "orbe-script",
+ "orbe-tiles",
  "orbe-ui",
 ]
 
@@ -2124,7 +2126,17 @@ dependencies = [
  "orbe-runtime",
  "orbe-scene",
  "orbe-speaker",
+ "orbe-tiles",
  "rfd",
+]
+
+[[package]]
+name = "orbe-tiles"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-math",
+ "orbe-scene",
 ]
 
 [[package]]

@@ -1012,3 +1012,95 @@ fn a_scene_made_for_another_engine_opens_as_a_new_scene_beside_it() {
     assert_eq!(s.editor.tree().len(), before);
     let _ = std::fs::remove_dir_all(folder);
 }
+
+fn tiles_in(s: &Studio) -> orbe_tiles::Cells {
+    let layer = s.editor.selection().unwrap();
+    orbe_tiles::cells(s.editor.tree(), layer)
+}
+
+#[test]
+fn a_stroke_paints_and_erases_and_is_one_undo_step() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::TileTool(true));
+    s.apply(Action::Brush(2, 1));
+    let paint = |from, to, erase| Action::Paint { from, to, erase };
+    s.apply(paint((0, 0), (0, 0), false));
+    s.apply(paint((0, 0), (3, 0), false));
+    s.apply(Action::EndDrag);
+    assert_eq!(tiles_in(&s).len(), 4);
+    assert_eq!(tiles_in(&s).get(&(3, 0)), Some(&(2, 1)));
+    s.apply(paint((1, 0), (2, 0), true));
+    s.apply(Action::EndDrag);
+    assert_eq!(tiles_in(&s).len(), 2);
+    s.apply(Action::Undo);
+    assert_eq!(tiles_in(&s).len(), 4);
+    s.apply(Action::Undo);
+    assert!(tiles_in(&s).is_empty());
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn painting_needs_a_selected_tile_layer() {
+    let (_ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let node = s.editor.selection().unwrap();
+    s.apply(Action::Paint {
+        from: (0, 0),
+        to: (5, 5),
+        erase: false,
+    });
+    assert_eq!(s.editor.tree().property(node, "cells"), None);
+}
+
+#[test]
+fn dragging_in_the_view_paints_tiles_without_moving_the_layer() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::SetProperty(
+        "color".into(),
+        "color(1, 0, 0, 1)".into(),
+    ));
+    s.apply(Action::TileTool(true));
+    for _ in 0..3 {
+        frame_with(&ctx, &mut s, Vec::new());
+    }
+    let start = s.view_rect.unwrap().center();
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let end = start + egui::vec2(120.0, 0.0);
+    frame_with(&ctx, &mut s, vec![egui::Event::PointerMoved(start)]);
+    frame_with(&ctx, &mut s, vec![button(start, true)]);
+    frame_with(&ctx, &mut s, vec![egui::Event::PointerMoved(end)]);
+    frame_with(&ctx, &mut s, vec![button(end, false)]);
+    frame_with(&ctx, &mut s, Vec::new());
+    let layer = s.editor.selection().unwrap();
+    assert!(tiles_in(&s).len() > 3, "{:?}", tiles_in(&s));
+    assert_eq!(s.editor.tree().property(layer, "position"), None);
+    s.apply(Action::Undo);
+    assert!(tiles_in(&s).is_empty());
+}
+
+#[test]
+fn b_paints_and_v_moves_while_the_pointer_is_over_the_view() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::SetProperty(
+        "color".into(),
+        "color(1, 0, 0, 1)".into(),
+    ));
+    for _ in 0..3 {
+        frame_with(&ctx, &mut s, Vec::new());
+    }
+    let over = s.view_rect.unwrap().center();
+    frame_with(&ctx, &mut s, vec![egui::Event::PointerMoved(over)]);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::B, true)]);
+    assert!(s.painting_layer().is_some());
+    frame_with(&ctx, &mut s, vec![key(egui::Key::B, false)]);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::V, true)]);
+    assert!(s.painting_layer().is_none());
+}

@@ -1,0 +1,16 @@
+[package]
+name = "orbe-tiles"
+description = "Orbe's tile layers: the cells of a map, their editing and the boxes they collide as"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-scene = { path = "../scene" }
+
+[lints]
+workspace = true

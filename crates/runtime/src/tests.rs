@@ -936,3 +936,71 @@ fn a_state_machine_follows_conditions_and_the_end_of_an_animation() {
     }
     assert_eq!(state(&g), Some(Variant::Str("idle".into())));
 }
+
+fn floor_scene(script: &str, solid: bool) -> (SceneTree, Handle<Node>) {
+    let mut t = scene(script);
+    let root = t.root();
+    let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+    let cells: Vec<Variant> = (0..10)
+        .flat_map(|x| [x, 10, 0, 0].map(Variant::Int))
+        .collect();
+    t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+    t.set_property(map, "solid", Variant::Bool(solid)).unwrap();
+    let ball = t.add_child(root, "Ball", "RigidBody2D").unwrap();
+    t.set_property(ball, "position", Variant::Vec2(Vec2::new(40.0, 40.0)))
+        .unwrap();
+    t.set_property(ball, "size", Variant::Vec2(Vec2::new(16.0, 16.0)))
+        .unwrap();
+    (t, ball)
+}
+
+fn height(g: &Game, ball: Handle<Node>) -> f32 {
+    match g.tree().property(ball, "position") {
+        Some(Variant::Vec2(p)) => p.y,
+        other => panic!("no position: {other:?}"),
+    }
+}
+
+#[test]
+fn a_body_rests_on_solid_tiles_and_falls_when_they_are_erased() {
+    let (t, ball) = floor_scene(
+        "fn _process(dt) {\n if time() > 1.5 {\n  for x in range(10) { erase_cell(\"Map\", vec2(x, 10)) }\n }\n}",
+        true,
+    );
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..90 {
+        g.update(1.0 / 60.0);
+    }
+    // The floor's top is at y = 160 and the body is 16 tall.
+    assert!(
+        (height(&g, ball) - 152.0).abs() < 1.0,
+        "{}",
+        height(&g, ball)
+    );
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    for _ in 0..60 {
+        g.update(1.0 / 60.0);
+    }
+    assert!(height(&g, ball) > 200.0, "{}", height(&g, ball));
+}
+
+#[test]
+fn tiles_that_are_not_solid_do_not_block() {
+    let (t, ball) = floor_scene("", false);
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..90 {
+        g.update(1.0 / 60.0);
+    }
+    assert!(height(&g, ball) > 200.0, "{}", height(&g, ball));
+}
+
+#[test]
+fn scripts_read_and_write_cells() {
+    let (t, _) = floor_scene(
+        "fn _ready() {\n set_cell(\"Map\", vec2(-2, 3), vec2(4, 1))\n print(get_cell(\"Map\", vec2(-2, 3)))\n print(get_cell(\"Map\", vec2(99, 99)))\n}",
+        true,
+    );
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    assert_eq!(g.log(), ["(4, 1)", "nil"]);
+}

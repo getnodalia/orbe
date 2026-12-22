@@ -187,6 +187,25 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "TileMapLayer" | "TileMap" => out.push(Section {
+            title: "Tiles",
+            specs: vec![
+                spec(
+                    "texture",
+                    "Texture",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "tile_size",
+                    "Tile size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(16.0, 16.0)),
+                ),
+                spec("solid", "Solid", Field::Bool, Variant::Bool(false)),
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+            ],
+        }),
         "ColorRect" => out.push(Section {
             title: "Rectangle",
             specs: vec![
