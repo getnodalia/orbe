@@ -260,6 +260,10 @@ static int init_display_scale = 0;
 static bool init_custom_scale_found = false;
 static float init_custom_scale = 1.0;
 static bool init_expand_to_title = false;
+// Editor setting `interface/editor/appearance/show_loading_banner`, read before the window opens.
+static bool show_editor_loading_banner = true;
+// Editor setting `interface/editor/appearance/loading_banner_minimum_time`, in seconds.
+static int editor_loading_banner_seconds = 0;
 static bool init_expand_to_title_found = false;
 #endif
 static bool use_custom_res = true;
@@ -3080,6 +3084,8 @@ Error Main::setup2(bool p_show_boot_logo) {
 					bool tablet_found = false;
 
 					bool ac_found = false;
+					bool loading_banner_found = false;
+					bool loading_banner_time_found = false;
 
 					if (editor) {
 						screen_property = "interface/editor/appearance/editor_screen";
@@ -3095,7 +3101,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 						prefer_wayland_found = true;
 					}
 
-					while (!screen_found || !init_expand_to_title_found || !init_display_scale_found || !init_custom_scale_found || !prefer_wayland_found || !tablet_found || !ac_found) {
+					while (!screen_found || !init_expand_to_title_found || !init_display_scale_found || !init_custom_scale_found || !prefer_wayland_found || !tablet_found || !ac_found || !loading_banner_found || !loading_banner_time_found) {
 						assign = Variant();
 						next_tag.fields.clear();
 						next_tag.name = String();
@@ -3137,6 +3143,12 @@ Error Main::setup2(bool p_show_boot_logo) {
 							} else if (!tablet_found && assign == "interface/editor/input/tablet_driver") {
 								tablet_driver_editor = value;
 								tablet_found = true;
+							} else if (!loading_banner_found && assign == "interface/editor/appearance/show_loading_banner") {
+								show_editor_loading_banner = value;
+								loading_banner_found = true;
+							} else if (!loading_banner_time_found && assign == "interface/editor/appearance/loading_banner_minimum_time") {
+								editor_loading_banner_seconds = CLAMP(int(value), 0, 5);
+								loading_banner_time_found = true;
 							}
 						}
 					}
@@ -3982,6 +3994,14 @@ void Main::setup_boot_logo() {
 			Ref<Image> splash = memnew(Image(boot_splash_png));
 #endif
 
+#ifdef TOOLS_ENABLED
+			if ((editor || project_manager) && !show_editor_loading_banner) {
+				// A transparent pixel leaves the plain background, as `show_image` does above.
+				splash->initialize_data(1, 1, false, Image::FORMAT_RGBA8);
+				splash->set_pixel(0, 0, Color(0, 0, 0, 0));
+			}
+#endif
+
 			MAIN_PRINT("Main: ClearColor");
 			RenderingServer::get_singleton()->set_default_clear_color(boot_bg_color);
 			MAIN_PRINT("Main: Image");
@@ -4178,6 +4198,11 @@ int Main::start() {
 	if (Engine::get_singleton()->is_editor_hint()) {
 		minimum_time_msec = 0;
 	}
+#ifdef TOOLS_ENABLED
+	if ((editor || project_manager) && !cmdline_tool && show_editor_loading_banner && DisplayServer::get_singleton()->get_name() != "headless") {
+		minimum_time_msec = uint64_t(editor_loading_banner_seconds) * 1000;
+	}
+#endif
 
 #ifdef TOOLS_ENABLED
 #ifdef MODULE_GDSCRIPT_ENABLED

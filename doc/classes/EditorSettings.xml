@@ -986,8 +986,14 @@
 			Expanding main editor window content to the title, if supported by [DisplayServer]. See [constant DisplayServer.WINDOW_FLAG_EXTEND_TO_TITLE].
 			Specific to the macOS platform.
 		</member>
+		<member name="interface/editor/appearance/loading_banner_minimum_time" type="int" setter="" getter="">
+			The least time, in seconds, the loading banner stays on screen when the project manager or the editor starts. With [code]0[/code] it closes as soon as they are ready. See also [member interface/editor/appearance/show_loading_banner].
+		</member>
 		<member name="interface/editor/appearance/project_manager_screen" type="int" setter="" getter="">
 			The preferred monitor to display the project manager.
+		</member>
+		<member name="interface/editor/appearance/show_loading_banner" type="bool" setter="" getter="">
+			If [code]true[/code], the project manager and the editor show Orbe's loading banner while they get ready. Turn it off to see a plain window instead. Takes effect the next time either starts.
 		</member>
 		<member name="interface/editor/appearance/show_renderer_selector" type="bool" setter="" getter="">
 			If [code]true[/code], a renderer selector that can be used to change the [member ProjectSettings.rendering/renderer/rendering_method] project setting will be shown in the top right of the main editor window.
@@ -1005,6 +1011,9 @@
 		</member>
 		<member name="interface/editor/appearance/use_native_file_dialogs" type="bool" setter="" getter="">
 			If [code]true[/code], editor UI uses OS native file/directory selection dialogs.
+		</member>
+		<member name="interface/editor/appearance/use_system_window_controls" type="bool" setter="" getter="">
+			If [code]true[/code], the editor window uses the desktop's own window controls instead of Orbe's. Only used on Linux; macOS and Windows always use the native controls.
 		</member>
 		<member name="interface/editor/behavior/automatically_open_screenshots" type="bool" setter="" getter="">
 			If [code]true[/code], automatically opens screenshots with the default program associated to [code].png[/code] files after a screenshot is taken using the [b]Editor &gt; Take Screenshot[/b] action.

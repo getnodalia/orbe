@@ -3,6 +3,7 @@
 //! A missing, unreadable or odd file means the defaults; it never stops the editor.
 
 use egui::ThemePreference;
+use nodalia_splash::preference::STAYS;
 use std::path::{Path, PathBuf};
 
 /// Largest settings file read, in bytes.
@@ -15,6 +16,10 @@ pub struct Settings {
     pub theme: ThemePreference,
     /// Whether Orbe draws its own window controls (Linux only).
     pub ndl_controls: bool,
+    /// Whether the loading banner shows while the editor gets ready.
+    pub loading_banner: bool,
+    /// How many seconds the banner stays at least, one of [`nodalia_splash::preference::STAYS`].
+    pub banner_stay: u64,
 }
 
 impl Default for Settings {
@@ -22,6 +27,8 @@ impl Default for Settings {
         Settings {
             theme: ThemePreference::System,
             ndl_controls: true,
+            loading_banner: true,
+            banner_stay: 0,
         }
     }
 }
@@ -51,6 +58,18 @@ impl Settings {
                     "desktop" => settings.ndl_controls = false,
                     _ => {}
                 },
+                "loading_banner" => match value.as_str() {
+                    "on" => settings.loading_banner = true,
+                    "off" => settings.loading_banner = false,
+                    _ => {}
+                },
+                "loading_banner_stay" => {
+                    settings.banner_stay = value
+                        .parse()
+                        .ok()
+                        .filter(|s| STAYS.contains(s))
+                        .unwrap_or_default();
+                }
                 _ => {}
             }
         }
@@ -69,7 +88,11 @@ impl Settings {
         } else {
             "desktop"
         };
-        format!("# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\n")
+        let banner = if self.loading_banner { "on" } else { "off" };
+        format!(
+            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\n",
+            self.banner_stay
+        )
     }
 
     /// Where the file lives: `orbe/studio.ini` in the configuration folder of the platform.
@@ -121,11 +144,17 @@ mod tests {
             ThemePreference::Dark,
         ] {
             for ndl_controls in [true, false] {
-                let s = Settings {
-                    theme,
-                    ndl_controls,
-                };
-                assert_eq!(Settings::parse(&s.to_text()), s);
+                for loading_banner in [true, false] {
+                    for banner_stay in STAYS {
+                        let s = Settings {
+                            theme,
+                            ndl_controls,
+                            loading_banner,
+                            banner_stay,
+                        };
+                        assert_eq!(Settings::parse(&s.to_text()), s);
+                    }
+                }
             }
         }
     }
@@ -139,6 +168,7 @@ mod tests {
             d
         );
         assert_eq!(Settings::parse("# theme = dark\n"), d);
+        assert_eq!(Settings::parse("loading_banner_stay = 9000\n"), d);
         assert_eq!(
             Settings::parse("  THEME =  Dark \n").theme,
             ThemePreference::Dark
@@ -153,6 +183,7 @@ mod tests {
         let s = Settings {
             theme: ThemePreference::Light,
             ndl_controls: false,
+            ..Settings::default()
         };
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path), s);

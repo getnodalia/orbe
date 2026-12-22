@@ -70,10 +70,15 @@ const SPANISH: &[(&str, &str)] = &[
         "Dale a la capa una textura o un color en el inspector",
     ),
     ("Gravity", "Gravedad"),
+    ("Hide", "Ocultar"),
     ("Imported {}", "Importada {}"),
     ("Inputs", "Entradas"),
     ("Inspector", "Inspector"),
     ("Interface", "Interfaz"),
+    (
+        "Keep the banner on screen",
+        "Mantener el banner en pantalla",
+    ),
     ("Keyboard shortcuts", "Atajos de teclado"),
     ("Kind", "Tipo"),
     ("Layer", "Capa"),
@@ -81,6 +86,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Light", "Claro"),
     ("Lighting", "Iluminación"),
     ("Line", "Línea"),
+    ("Loading banner", "Banner de carga"),
     ("Loop", "Repetir"),
     ("Main menu", "Menú principal"),
     ("Main scene", "Escena principal"),
@@ -149,6 +155,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Scenes to import", "Escenas para importar"),
     ("Search nodes", "Buscar nodos"),
     ("Shape", "Forma"),
+    ("Show", "Mostrar"),
     ("Size", "Tamaño"),
     ("Smart", "Inteligente"),
     ("Smooth", "Suave"),
@@ -157,6 +164,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Source code", "Código fuente"),
     ("Sphere", "Esfera"),
     ("Sprite", "Sprite"),
+    ("Starting…", "Iniciando…"),
     ("Stop", "Detener"),
     ("Stream", "Archivo"),
     ("System", "Sistema"),
@@ -193,6 +201,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Transform", "Transformación"),
     ("Undo", "Deshacer"),
     ("Unsaved changes", "Cambios sin guardar"),
+    ("Until ready", "Hasta estar listo"),
     ("Untitled", "Sin título"),
     ("Value", "Valor"),
     ("Velocity", "Velocidad"),
@@ -210,6 +219,15 @@ const SPANISH: &[(&str, &str)] = &[
     ("files", "archivos"),
     ("notes", "avisos"),
 ];
+
+/// The interface's language, for the shared banner's own texts.
+pub fn language() -> &'static str {
+    if spanish() {
+        "es"
+    } else {
+        "en"
+    }
+}
 
 /// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
 pub fn spanish() -> bool {
