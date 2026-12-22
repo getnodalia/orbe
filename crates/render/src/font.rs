@@ -50,6 +50,34 @@ impl Font {
         })
     }
 
+    /// How far the pen moves after each of `text`'s characters and from line to line, at `px`
+    /// pixels per em.
+    pub fn metrics(&self, text: &str, px: f32) -> Option<(Vec<(char, f32)>, f32)> {
+        if !px.is_finite() || px <= 0.0 {
+            return None;
+        }
+        let px = px.min(MAX_FONT_PIXELS);
+        let font = FontRef::from_index(&self.data, 0).ok()?;
+        let size = Size::new(px);
+        let loc = LocationRef::default();
+        let line = font.metrics(size, loc);
+        let line_height = (line.ascent - line.descent + line.leading).max(px * 0.5);
+        let charmap = font.charmap();
+        let glyph_metrics = font.glyph_metrics(size, loc);
+        let advances = text
+            .chars()
+            .take(crate::MAX_LABEL_CHARS)
+            .map(|c| {
+                let w = charmap
+                    .map(c)
+                    .and_then(|gid| glyph_metrics.advance_width(gid))
+                    .unwrap_or(0.0);
+                (c, w)
+            })
+            .collect();
+        Some((advances, line_height))
+    }
+
     /// Draws `text` with an em of `px` pixels. A newline starts a new line; a character the font
     /// lacks is skipped. `None` when there is nothing to draw or the result would be too large.
     pub fn render(&self, text: &str, px: f32) -> Option<TextBitmap> {
