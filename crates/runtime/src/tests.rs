@@ -707,3 +707,67 @@ fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
     );
     assert!(orbe_particles::live(g.tree(), p).is_empty());
 }
+
+#[test]
+fn an_agent_heads_for_the_corner_of_the_wall() {
+    use std::collections::BTreeMap;
+    let sq = |x0: f32, y0: f32, x1: f32, y1: f32| {
+        Variant::Array(vec![
+            Variant::Vec2(Vec2::new(x0, y0)),
+            Variant::Vec2(Vec2::new(x1, y0)),
+            Variant::Vec2(Vec2::new(x1, y1)),
+            Variant::Vec2(Vec2::new(x0, y1)),
+        ])
+    };
+    let mut poly = BTreeMap::new();
+    poly.insert(
+        "outlines".to_string(),
+        Variant::Array(vec![sq(0.0, 0.0, 100.0, 100.0), sq(40.0, 30.0, 60.0, 70.0)]),
+    );
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let region = t.add_child(root, "Region", "NavigationRegion2D").unwrap();
+    t.set_property(region, "navigation_polygon", Variant::Dict(poly))
+        .unwrap();
+    let body = t.add_child(root, "Body", "Node2D").unwrap();
+    t.set_property(body, "position", Variant::Vec2(Vec2::new(10.0, 50.0)))
+        .unwrap();
+    let agent = t.add_child(body, "Agent", "NavigationAgent2D").unwrap();
+    t.set_property(
+        agent,
+        "target_position",
+        Variant::Vec2(Vec2::new(90.0, 50.0)),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.016);
+    let next = |g: &Game| match g.tree().property(agent, "next_path_position") {
+        Some(Variant::Vec2(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    let n = next(&g);
+    assert!(
+        (n.x - 40.0).abs() < 1e-3 && (n.y == 30.0 || n.y == 70.0),
+        "{n:?}"
+    );
+    assert_eq!(
+        g.tree().property(agent, "navigation_finished"),
+        Some(&Variant::Bool(false))
+    );
+    // Walk there: the next corner is then the other side of the obstacle.
+    g.tree_mut()
+        .set_property(body, "position", Variant::Vec2(n))
+        .unwrap();
+    g.update(0.016);
+    let n2 = next(&g);
+    assert!((n2.x - 60.0).abs() < 1e-3 && n2.y == n.y, "{n2:?}");
+    // Standing at the target is finished.
+    g.tree_mut()
+        .set_property(body, "position", Variant::Vec2(Vec2::new(90.0, 50.0)))
+        .unwrap();
+    g.update(0.016);
+    assert_eq!(
+        g.tree().property(agent, "navigation_finished"),
+        Some(&Variant::Bool(true))
+    );
+}

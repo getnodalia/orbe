@@ -17,6 +17,7 @@ orbe-anim = { path = "../anim" }
 orbe-physics = { path = "../physics" }
 orbe-ui = { path = "../ui" }
 orbe-particles = { path = "../particles" }
+orbe-navigation = { path = "../navigation" }
 orbe-classes = { path = "../classes" }
 
 [lints]
