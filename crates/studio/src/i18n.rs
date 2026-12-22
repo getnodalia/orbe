@@ -72,6 +72,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Inputs", "Entradas"),
     ("Inspector", "Inspector"),
     ("Interface", "Interfaz"),
+    (
+        "Keep the banner on screen",
+        "Mantener el banner en pantalla",
+    ),
     ("Keyboard shortcuts", "Atajos de teclado"),
     ("Kind", "Tipo"),
     ("Layer", "Capa"),
@@ -188,6 +192,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Transform", "Transformación"),
     ("Undo", "Deshacer"),
     ("Unsaved changes", "Cambios sin guardar"),
+    ("Until ready", "Hasta estar listo"),
     ("Untitled", "Sin título"),
     ("Value", "Valor"),
     ("Velocity", "Velocidad"),
@@ -202,6 +207,15 @@ const SPANISH: &[(&str, &str)] = &[
     ("files", "archivos"),
     ("notes", "avisos"),
 ];
+
+/// The interface's language, for the shared banner's own texts.
+pub fn language() -> &'static str {
+    if spanish() {
+        "es"
+    } else {
+        "en"
+    }
+}
 
 /// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
 pub fn spanish() -> bool {

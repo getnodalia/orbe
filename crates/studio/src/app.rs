@@ -90,6 +90,7 @@ pub enum Action {
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
     SetLoadingBanner(bool),
+    SetBannerStay(u64),
 }
 
 impl Action {
@@ -160,6 +161,8 @@ pub struct Studio {
     pub(crate) ndl_controls: bool,
     /// Whether the next start shows the loading banner.
     pub(crate) loading_banner: bool,
+    /// How many seconds the banner stays at least.
+    pub(crate) banner_stay: u64,
     logo: Option<TextureHandle>,
     ctx: Context,
     settings_path: Option<PathBuf>,
@@ -232,6 +235,7 @@ impl Studio {
             dialog: None,
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
             loading_banner: true,
+            banner_stay: 0,
             logo: None,
             ctx: ctx.clone(),
             settings_path: None,
@@ -285,6 +289,7 @@ impl Studio {
         self.ctx.set_theme(settings.theme);
         self.ndl_controls = settings.ndl_controls && chrome::NDL_CONTROLS_POSSIBLE;
         self.loading_banner = settings.loading_banner;
+        self.banner_stay = settings.banner_stay;
         self.settings_path = path;
     }
 
@@ -294,6 +299,7 @@ impl Studio {
             theme: self.ctx.options(|o| o.theme_preference),
             ndl_controls: self.ndl_controls,
             loading_banner: self.loading_banner,
+            banner_stay: self.banner_stay,
         }
     }
 
@@ -642,6 +648,10 @@ impl Studio {
             }
             Action::SetLoadingBanner(on) => {
                 self.loading_banner = on;
+                self.persist()
+            }
+            Action::SetBannerStay(seconds) => {
+                self.banner_stay = seconds;
                 self.persist()
             }
         };

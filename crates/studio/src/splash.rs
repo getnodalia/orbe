@@ -2,7 +2,7 @@
 //! The loading banner: Orbe's portrait beside Thomas Cole's *The Titan's Goblet* while the window
 //! gets ready. The Nodalia apps share it (`nodalia-splash`).
 
-use crate::i18n::tr;
+use crate::i18n::{language, tr};
 use crate::settings::Settings;
 use nodalia_splash::{Colors, Splash};
 use nodalia_theme::for_egui::color;
@@ -34,11 +34,16 @@ pub fn banner(ctx: &egui::Context, settings: &Settings) -> Option<Splash> {
         color(p.control_track),
     );
     let mut splash = Splash::new("Orbe", env!("CARGO_PKG_VERSION"), colors)
-        .with_status(tr("Starting…"))
+        .with_status(&tr("Starting…"))
         .with_backdrop_jpeg(BACKDROP)
         .with_credit(CREDIT);
     if let Ok(icon) = orbe_image::decode_png(ICON) {
         splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
+    }
+    let folder = Settings::default_path().and_then(|p| Some(p.parent()?.to_path_buf()));
+    splash = splash.with_home(folder, &["studio.ini"], language());
+    if settings.banner_stay > 0 {
+        splash = splash.with_min_visible(std::time::Duration::from_secs(settings.banner_stay));
     }
     Some(splash)
 }

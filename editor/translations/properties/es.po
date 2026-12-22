@@ -2146,6 +2146,9 @@ msgstr "Expandir al título"
 msgid "Show Loading Banner"
 msgstr "Mostrar el banner de carga"
 
+msgid "Loading Banner Minimum Time"
+msgstr "Tiempo mínimo del banner de carga"
+
 msgid "Main Font Size"
 msgstr "Tamaño de fuente principal"
 

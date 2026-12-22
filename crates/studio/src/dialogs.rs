@@ -130,6 +130,20 @@ impl Studio {
                 }
             }
         });
+        if self.loading_banner {
+            row(ui, look, &tr("Keep the banner on screen"), |ui| {
+                for seconds in nodalia_splash::preference::STAYS {
+                    let label = if seconds == 0 {
+                        tr("Until ready")
+                    } else {
+                        format!("{seconds} s")
+                    };
+                    if cr::tab(ui, look, &label, self.banner_stay == seconds).clicked() {
+                        actions.push(Action::SetBannerStay(seconds));
+                    }
+                }
+            });
+        }
     }
 }
 
