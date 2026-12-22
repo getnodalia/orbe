@@ -29,16 +29,17 @@
 //! move node properties every update, before scripts run.
 
 mod animation;
-mod area;
 mod areas;
 mod bodies;
 mod controls;
 mod dropdown;
+mod fields;
 mod navigation;
 mod rows;
 mod sound;
 mod tiles;
 mod timers;
+mod writing;
 
 use animation::Animations;
 use areas::Areas;
@@ -46,6 +47,7 @@ pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
 pub use controls::wheel_units;
 use controls::{Controls, Frame};
+pub use fields::Measure;
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
@@ -102,6 +104,8 @@ pub struct Game {
     areas: Areas,
     controls: Controls,
     typed: String,
+    cut: bool,
+    chord: Option<[bool; controls::HELD.len()]>,
     wheel: Vec2,
     pointer: Option<Vec2>,
     navigation: Navigation,
@@ -254,6 +258,8 @@ impl Game {
             areas: Areas::default(),
             controls: Controls::default(),
             typed: String::new(),
+            cut: false,
+            chord: None,
             wheel: Vec2::ZERO,
             pointer: None,
             navigation: Navigation::default(),
@@ -348,6 +354,13 @@ impl Game {
 
     /// Feeds one input event; it is visible to scripts from the next [`Game::update`].
     pub fn handle(&mut self, event: Event) {
+        if matches!(event, Event::Button { down: true, .. }) {
+            let now = controls::held(&self.input);
+            let chord = self.chord.get_or_insert_default();
+            for (kept, now) in chord.iter_mut().zip(now) {
+                *kept |= now;
+            }
+        }
         self.input.handle(event);
     }
 
@@ -356,6 +369,32 @@ impl Game {
     pub fn type_text(&mut self, text: &str) {
         let room = MAX_TYPED.saturating_sub(self.typed.chars().count());
         self.typed.extend(text.chars().take(room));
+    }
+
+    /// Says which of the keys that go with others are held: shift, control, alt and the system's
+    /// own (Command on a Mac). They are the keys `Shift`, `Control`, `Alt` and `Super`.
+    pub fn hold(&mut self, shift: bool, control: bool, alt: bool, system: bool) {
+        let down = [shift, control, alt, system];
+        for (name, down) in controls::HELD.into_iter().zip(down) {
+            if let Some(code) = orbe_input::key_code(name) {
+                let input = orbe_input::Input::Key(code);
+                self.input.handle(Event::Button { input, down });
+            }
+        }
+    }
+
+    /// What the player selected in the focused text, for the clipboard. A `secret` field gives
+    /// nothing.
+    pub fn copy(&self) -> Option<String> {
+        self.controls.picked(&self.tree)
+    }
+
+    /// The same as [`Game::copy`], and the next [`Game::update`] takes it out of the text when it
+    /// can be changed.
+    pub fn cut(&mut self) -> Option<String> {
+        let text = self.copy();
+        self.cut = text.is_some();
+        text
     }
 
     /// Turns the wheel: `by` is how far to move the view under the pointer, in its own units,
@@ -377,7 +416,15 @@ impl Game {
 
     /// Advances the game by `dt` seconds: new `_ready()` calls first, then `_process(dt)` on every
     /// script in tree order. Non-finite or negative `dt` counts as zero.
+    ///
+    /// Clicks on a text are placed with the built-in letters; [`Game::update_with`] takes others.
     pub fn update(&mut self, dt: f64) {
+        self.update_with(dt, &fields::built_in);
+    }
+
+    /// The same as [`Game::update`], for a front end that draws with other letters: `measure` gives
+    /// the width of each letter of a text in a control's font.
+    pub fn update_with(&mut self, dt: f64, measure: Measure) {
         let dt = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
         self.time += dt;
         let step = dt as f32;
@@ -403,6 +450,9 @@ impl Game {
                 typed: &typed,
                 wheel: std::mem::replace(&mut self.wheel, Vec2::ZERO),
                 dt,
+                cut: std::mem::take(&mut self.cut),
+                chord: self.chord.take(),
+                measure,
             },
         );
         for h in self.tree.subtree(self.tree.root()) {

@@ -1509,3 +1509,199 @@ fn a_text_of_several_lines_is_edited() {
     key_down(&mut g, "Enter");
     assert_eq!(text(&g), "first\na\nthi-rd");
 }
+
+/// Presses a key while others are held.
+fn chord(g: &mut Game, held: &str, name: &str) {
+    let on = |k| held.contains(k);
+    g.hold(on('S'), on('C'), on('A'), on('M'));
+    key_down(g, name);
+    g.hold(false, false, false, false);
+}
+
+fn selected(g: &Game) -> String {
+    g.copy().unwrap_or_default()
+}
+
+#[test]
+fn a_field_selects_copies_cuts_and_undoes() {
+    let (mut g, h) = control_game("LineEdit", Vec2::new(200.0, 36.0), &[]);
+    click_at(&mut g, 20.0, 10.0);
+    g.type_text("one two");
+    g.update(0.016);
+    assert_eq!(g.copy(), None);
+    chord(&mut g, "S", "ArrowLeft");
+    chord(&mut g, "SC", "ArrowLeft");
+    assert_eq!(selected(&g), "two");
+    // An arrow closes the selection at its side.
+    key_down(&mut g, "ArrowRight");
+    assert_eq!((selected(&g), field(&g, h).1), (String::new(), 7));
+    chord(&mut g, "SC", "ArrowLeft");
+    g.type_text("2");
+    g.update(0.016);
+    assert_eq!(field(&g, h), ("one 2".into(), 5));
+    chord(&mut g, "S", "Home");
+    assert_eq!(g.cut(), Some("one 2".into()));
+    g.update(0.016);
+    assert_eq!(field(&g, h), (String::new(), 0));
+    for expected in ["one 2", "one two", ""] {
+        chord(&mut g, "C", "Z");
+        assert_eq!(field(&g, h).0, expected);
+    }
+    chord(&mut g, "SC", "Z");
+    chord(&mut g, "C", "Y");
+    assert_eq!(field(&g, h).0, "one 2");
+    // What a script writes is not undone.
+    g.tree_mut()
+        .set_property(h, "text", Variant::from("new"))
+        .unwrap();
+    chord(&mut g, "C", "Z");
+    assert_eq!(field(&g, h).0, "new");
+    chord(&mut g, "C", "A");
+    assert_eq!(selected(&g), "new");
+    // The selection goes with the focus.
+    click_at(&mut g, 500.0, 500.0);
+    assert_eq!(selected(&g), "");
+    assert_eq!(
+        g.tree().property(h, "selection_column"),
+        Some(&Variant::Int(-1))
+    );
+}
+
+#[test]
+fn a_secret_field_gives_nothing_away() {
+    let secret = [("secret", Variant::Bool(true))];
+    let (mut g, h) = control_game("LineEdit", Vec2::new(200.0, 36.0), &secret);
+    click_at(&mut g, 20.0, 10.0);
+    g.type_text("my key");
+    g.update(0.016);
+    chord(&mut g, "C", "A");
+    assert_eq!((g.copy(), g.cut()), (None, None));
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "my key");
+    // Nor does a word show where it ends.
+    key_down(&mut g, "End");
+    chord(&mut g, "C", "ArrowLeft");
+    assert_eq!(field(&g, h).1, 0);
+    key_down(&mut g, "End");
+    chord(&mut g, "C", "Backspace");
+    assert_eq!(field(&g, h).0, "");
+}
+
+#[test]
+fn the_mouse_selects_letters_words_and_lines() {
+    let text = [("text", Variant::from("one two three four"))];
+    // Room for 8 letters of 12.
+    let (mut g, h) = control_game("LineEdit", Vec2::new(112.0, 36.0), &text);
+    mouse(&mut g, 8.0, 10.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 8.0 + 36.0, 10.0, None);
+    g.update(0.016);
+    assert_eq!(selected(&g), "one");
+    // Out of the field the view follows, one letter a frame.
+    mouse(&mut g, 400.0, 10.0, None);
+    for _ in 0..3 {
+        g.update(0.016);
+    }
+    assert_eq!(selected(&g), "one two thr");
+    mouse(&mut g, 400.0, 10.0, Some(false));
+    g.update(0.016);
+    g.update(1.0);
+    // The field shows from the fifth letter now.
+    let first = g.tree().property(h, "scroll_column").cloned();
+    assert_eq!(first, Some(Variant::Int(4)));
+    click_at(&mut g, 8.0 + 18.0, 10.0);
+    assert_eq!((selected(&g), field(&g, h).1), (String::new(), 6));
+    click_at(&mut g, 8.0 + 18.0, 10.0);
+    assert_eq!(selected(&g), "two");
+    click_at(&mut g, 8.0 + 18.0, 10.0);
+    assert_eq!(selected(&g), "one two three four");
+    g.update(1.0);
+    click_at(&mut g, 9.0, 10.0);
+    assert_eq!(selected(&g), "", "too late to be another click");
+}
+
+#[test]
+fn a_text_of_several_lines_selects_across_them() {
+    let text = [("text", Variant::from("first\na\nthird"))];
+    let (mut g, h) = control_game("TextEdit", Vec2::new(200.0, 120.0), &text);
+    // After "fir", dragged to after "th" on the third line.
+    mouse(&mut g, 44.0, 12.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 32.0, 52.0, None);
+    g.update(0.016);
+    mouse(&mut g, 32.0, 52.0, Some(false));
+    g.update(0.016);
+    assert_eq!(selected(&g), "st\na\nth");
+    chord(&mut g, "S", "ArrowUp");
+    assert_eq!(selected(&g), "st\na");
+    g.type_text("X");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "firX\nthird");
+    chord(&mut g, "C", "Z");
+    assert_eq!(field(&g, h).0, "first\na\nthird");
+    assert_eq!(selected(&g), "st\na");
+    chord(&mut g, "C", "End");
+    chord(&mut g, "S", "PageUp");
+    assert_eq!(selected(&g), "\na\nthird");
+    // What cannot be changed can be copied.
+    g.tree_mut()
+        .set_property(h, "editable", Variant::Bool(false))
+        .unwrap();
+    chord(&mut g, "C", "A");
+    assert_eq!(g.cut(), Some("first\na\nthird".into()));
+    g.update(0.016);
+    chord(&mut g, "C", "Z");
+    assert_eq!(field(&g, h).0, "first\na\nthird");
+    g.tree_mut()
+        .set_property(h, "selecting_enabled", Variant::Bool(false))
+        .unwrap();
+    chord(&mut g, "C", "A");
+    assert_eq!(g.copy(), None);
+}
+
+#[test]
+fn a_number_is_selected_and_the_keyboard_can_select_all_it_reaches() {
+    let all = [
+        ("value", Variant::Float(125.0)),
+        ("max_value", Variant::Float(999.0)),
+        ("select_all_on_focus", Variant::Bool(true)),
+    ];
+    let (mut g, h) = control_game("SpinBox", Vec2::new(120.0, 36.0), &all);
+    key_down(&mut g, "Tab");
+    assert_eq!(selected(&g), "125");
+    g.type_text("7");
+    key_down(&mut g, "Enter");
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(7.0)));
+}
+
+#[test]
+fn clicks_land_on_the_letters_as_they_are_drawn() {
+    let text = [("text", Variant::from("iiWW"))];
+    let (mut g, h) = control_game("LineEdit", Vec2::new(200.0, 36.0), &text);
+    let widths = |_: &SceneTree, _: Handle<Node>, text: &str| -> Vec<f32> {
+        let wide = |c| if c == 'W' { 20.0 } else { 4.0 };
+        text.chars().map(wide).collect()
+    };
+    mouse(&mut g, 8.0 + 27.0, 10.0, Some(true));
+    g.update_with(0.016, &widths);
+    assert_eq!(field(&g, h).1, 3);
+}
+
+#[test]
+fn a_quick_press_keeps_the_keys_that_went_with_it() {
+    let (mut g, _) = control_game("LineEdit", Vec2::new(200.0, 36.0), &[]);
+    click_at(&mut g, 20.0, 10.0);
+    g.type_text("one two");
+    g.update(0.016);
+    let input = Input::Key(orbe_input::key_code("ArrowLeft").unwrap());
+    // All of it between two updates, as when frames are slow.
+    g.hold(true, false, false, false);
+    g.handle(Event::Button { input, down: true });
+    g.handle(Event::Button { input, down: false });
+    g.hold(false, false, false, false);
+    g.update(0.016);
+    assert_eq!(selected(&g), "o");
+    // It ends there.
+    key_down(&mut g, "ArrowLeft");
+    assert_eq!(g.copy(), None);
+}

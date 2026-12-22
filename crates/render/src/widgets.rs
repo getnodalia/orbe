@@ -27,6 +27,7 @@ const FACE_PRESSED: Color = Color::new(0.011, 0.0252, 0.1119, 1.0); // #1B2C5E
 const TRACK: Color = Color::new(0.0423, 0.0529, 0.0844, 1.0); // #3A4152
 const EDGE: Color = Color::new(0.1022, 0.1274, 0.1878, 1.0); // #5A6478
 const FILL: Color = Color::new(0.0497, 0.1746, 0.7084, 1.0); // #3F74DB
+const PICKED: Color = Color::new(0.0319, 0.0865, 0.3095, 1.0); // #325496
 const WHITE: Color = Color::new(1.0, 1.0, 1.0, 1.0);
 const HINT: Color = Color::new(0.2789, 0.314, 0.3916, 1.0); // #9098A8
 /// Thickness of a slider's track and of a caret.
@@ -34,6 +35,34 @@ const TRACK_WIDTH: f32 = 4.0;
 const CARET_WIDTH: f32 = 2.0;
 /// Straight pieces that make a rounded corner.
 const CORNER_STEPS: usize = 6;
+
+/// The width of each letter of `text` in the font of the control `h`, as it is drawn.
+pub fn letter_widths(
+    tree: &SceneTree,
+    textures: &Textures,
+    h: Handle<Node>,
+    text: &str,
+) -> Vec<f32> {
+    advances(tree, textures, h, text).0
+}
+
+/// The same, and whether they come from a real font.
+fn advances(
+    tree: &SceneTree,
+    textures: &Textures,
+    h: Handle<Node>,
+    text: &str,
+) -> (Vec<f32>, bool) {
+    let fs = orbe_ui::font_size(tree, h);
+    let real = orbe_ui::font(tree, h).and_then(|path| textures.text_metrics(path, text, fs));
+    let known = real.is_some();
+    let widths: HashMap<char, f32> = real.map(|r| r.0.into_iter().collect()).unwrap_or_default();
+    let advances = text
+        .chars()
+        .map(|c| widths.get(&c).copied().unwrap_or(fs * 0.75))
+        .collect();
+    (advances, known)
+}
 
 /// The outline of a `w` by `h` box with rounded corners.
 fn rounded(w: f32, h: f32, radius: f32) -> Vec<Vec2> {
@@ -251,17 +280,7 @@ impl Painter<'_> {
 
     /// The width of each character of `text`, and whether they come from a real font.
     fn advances(&self, text: &str) -> (Vec<f32>, bool) {
-        let fs = self.font_size();
-        let real = orbe_ui::font(self.tree, self.at.node)
-            .and_then(|path| self.textures.text_metrics(path, text, fs));
-        let known = real.is_some();
-        let widths: HashMap<char, f32> =
-            real.map(|r| r.0.into_iter().collect()).unwrap_or_default();
-        let advances = text
-            .chars()
-            .map(|c| widths.get(&c).copied().unwrap_or(fs * 0.75))
-            .collect();
-        (advances, known)
+        advances(self.tree, self.textures, self.at.node, text)
     }
 
     /// `text` starting at `x`, its capitals centred on the control's height.
@@ -519,7 +538,7 @@ impl Painter<'_> {
     /// The start of `text` that fits in `width`, and its width.
     fn fitting(&self, text: &str, width: f32) -> (String, f32) {
         let (advances, _) = self.advances(text);
-        let shown = orbe_ui::shown(&advances, 0, width);
+        let shown = orbe_ui::shown(&advances, 0, 0, width);
         let used = advances.get(shown.clone()).unwrap_or(&[]).iter().sum();
         (text.chars().take(shown.end).collect(), used)
     }
@@ -662,7 +681,7 @@ impl Painter<'_> {
         let lines = orbe_ui::text_lines(tree, h);
         let (advances, _) = self.advances(lines.get(line).copied().unwrap_or(""));
         let before: f32 = advances.iter().take(column).sum();
-        let left = FIELD_PADDING - orbe_ui::area_shift(before, s.view.x);
+        let left = FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
         let top = orbe_ui::AREA_TOP - s.offset.y;
         if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
             let hint = self.string("placeholder_text").to_string();
@@ -678,7 +697,27 @@ impl Painter<'_> {
         let first = (-top / height).floor().max(0.0) as usize;
         let last = ((s.view.y - top) / height).ceil().max(0.0) as usize;
         let ink = self.ink("font_color", WHITE);
+        let [from, to] = orbe_ui::area_selection(tree, h);
+        let picked = self.ink("selection_color", PICKED);
         for (i, text) in lines.iter().enumerate().take(last).skip(first) {
+            if self.on("focused") && from != to && from.0 <= i && i <= to.0 {
+                let (advances, _) = self.advances(text);
+                let up_to = |column: usize| advances.iter().take(column).sum::<f32>();
+                let start = if i == from.0 { up_to(from.1) } else { 0.0 };
+                // The break at the end of a line is selected too.
+                let end = if i == to.0 {
+                    up_to(to.1)
+                } else {
+                    up_to(usize::MAX) + self.font_size() / 4.0
+                };
+                self.rect(
+                    left + start,
+                    top + i as f32 * height,
+                    end - start,
+                    height,
+                    picked,
+                );
+            }
             self.text_in(left, top + i as f32 * height, height, text, ink);
         }
         if self.on("focused") && !self.off("editable") {
@@ -838,13 +877,26 @@ impl Painter<'_> {
         }
         let whole: String = text.iter().collect();
         let (advances, _) = self.advances(&whole);
-        let caret = match self.tree.property(self.at.node, "caret_column") {
-            Some(Variant::Int(i)) if !hint => usize::try_from(*i).unwrap_or(0).min(advances.len()),
-            _ => 0,
+        let (caret, picked) = if hint {
+            (0, 0..0)
+        } else {
+            orbe_ui::field_caret(self.tree, self.at.node, advances.len())
         };
         let room = (size.x - FIELD_PADDING * 2.0).max(0.0);
-        let shown = orbe_ui::shown(&advances, caret, room);
-        let before: f32 = advances.get(shown.start..caret).unwrap_or(&[]).iter().sum();
+        let first = orbe_ui::field_first(self.tree, self.at.node);
+        let shown = orbe_ui::shown(&advances, first, caret, room);
+        let up_to = |i: usize| -> f32 {
+            let part = shown.start..i.clamp(shown.start, shown.end);
+            advances.get(part).unwrap_or(&[]).iter().sum()
+        };
+        let before = up_to(caret);
+        let (from, to) = (up_to(picked.start), up_to(picked.end));
+        if focused && to > from {
+            let h = self.font_size() * 1.25;
+            let y = (size.y - h) / 2.0;
+            let c = self.ink("selection_color", PICKED);
+            self.rect(FIELD_PADDING + from, y, to - from, h, c);
+        }
         let part: String = text.get(shown).unwrap_or(&[]).iter().collect();
         let ink = if hint {
             self.ink("font_placeholder_color", HINT)
@@ -1212,6 +1264,44 @@ mod tests {
         }
         // The caret, drawn last, is after the last letter that fits (84 / 12 = 7 letters).
         assert_eq!(list.items.last().unwrap().world.origin.x, 8.0 + 84.0 - 1.0);
+    }
+
+    #[test]
+    fn what_is_selected_has_a_mark_behind_it() {
+        // Which part of a row of the picture is marked.
+        let marked = |kind: &str, props: &[(&str, Variant)], y: u32| {
+            let on = ("focused", Variant::Bool(true));
+            let image = picture(kind, 200, 90, &[props, &[on]].concat());
+            let blue = |x: &u32| {
+                let p = image.pixel(*x, y).unwrap_or_default();
+                p[2].abs_diff(150) < 4 && p[0].abs_diff(50) < 4
+            };
+            let first = (0..200).find(&blue).unwrap_or(0);
+            first..(0..200).rev().find(&blue).map_or(0, |x| x + 1)
+        };
+        let text = ("text", Variant::from("hello"));
+        let at = |k, v| (k, int(v));
+        let none = [
+            text.clone(),
+            at("caret_column", 1),
+            at("selection_column", -1),
+        ];
+        assert_eq!(marked("LineEdit", &none, 36), 0..0);
+        // From the second letter to the fifth, 12 wide each and 8 in; the caret is over its start.
+        let some = [text, at("caret_column", 1), at("selection_column", 4)];
+        assert_eq!(marked("LineEdit", &some, 36), 21..56);
+        let lines = [
+            ("text", Variant::from("ab\n\ncd")),
+            at("caret_line", 2),
+            at("caret_column", 1),
+            at("selection_line", 0),
+            at("selection_column", 1),
+        ];
+        // An empty line shows the break it ends with.
+        assert_eq!(marked("TextEdit", &lines, 7), 20..36);
+        assert_eq!(marked("TextEdit", &lines, 27), 8..12);
+        assert_eq!(marked("TextEdit", &lines, 47), 8..19);
+        assert_eq!(marked("TextEdit", &lines, 67), 0..0);
     }
 
     #[test]

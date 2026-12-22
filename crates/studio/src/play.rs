@@ -81,19 +81,35 @@ impl Play {
         self.game.turn_wheel(by);
     }
 
+    /// Says which modifier keys are held (see [`Game::hold`]).
+    pub fn hold(&mut self, shift: bool, control: bool, alt: bool, system: bool) {
+        self.game.hold(shift, control, alt, system);
+    }
+
+    /// What is selected in the game's focused text.
+    pub fn copy(&self) -> Option<String> {
+        self.game.copy()
+    }
+
+    /// The same, taken out of the text.
+    pub fn cut(&mut self) -> Option<String> {
+        self.game.cut()
+    }
+
     /// Feeds typed text to the game.
     pub fn type_text(&mut self, text: &str) {
         self.game.type_text(text);
     }
 
-    /// Runs the game for `dt` seconds (a stalled frame counts as a short one).
-    pub fn step(&mut self, dt: f64) {
+    /// Runs the game for `dt` seconds (a stalled frame counts as a short one); `measure` gives the
+    /// widths of the letters it is drawn with.
+    pub fn step(&mut self, dt: f64, measure: orbe_runtime::Measure) {
         let dt = if dt.is_finite() {
             dt.clamp(0.0, MAX_STEP)
         } else {
             0.0
         };
-        self.game.update(dt);
+        self.game.update_with(dt, measure);
         self.frames = self.frames.wrapping_add(1);
     }
 

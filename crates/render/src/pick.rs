@@ -10,6 +10,30 @@ use orbe_scene::{Node, SceneTree};
 /// Deepest chain of parents followed.
 const MAX_DEPTH: usize = 4096;
 
+/// How a picture of a scene is shown on screen, to know what is under a point of it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shown {
+    /// The picture's top left corner on screen.
+    pub corner: Vec2,
+    /// Pixels of the picture per point on screen.
+    pub scale: f32,
+    /// The camera the scene is drawn through.
+    pub camera: Option<Camera>,
+    /// The picture's width and height in pixels.
+    pub size: (u32, u32),
+}
+
+impl Shown {
+    /// The pixel of the picture and the point of the scene under a point of the screen.
+    pub fn under(&self, screen: Vec2) -> (Vec2, Vec2) {
+        let x = (screen.x - self.corner.x) * self.scale;
+        let y = (screen.y - self.corner.y) * self.scale;
+        let pixel = Vec2::new(x, y);
+        let (w, h) = self.size;
+        (pixel, image_to_world(self.camera, w, h, pixel))
+    }
+}
+
 /// The world point shown at `point`, a position in an image of `width` x `height` pixels drawn
 /// with `camera` (`None`: the world's origin is the image's top-left corner at scale one).
 pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {

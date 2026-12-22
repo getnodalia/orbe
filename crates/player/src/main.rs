@@ -206,6 +206,8 @@ struct Running {
     /// The sounds already copied out of the pack, by name.
     sounds: HashMap<String, Arc<[u8]>>,
     last_error: Option<String>,
+    /// How the scene was shown last.
+    shown: Option<orbe_render::Shown>,
 }
 
 struct Player {
@@ -229,6 +231,7 @@ impl Player {
                 speaker: None,
                 sounds: HashMap::new(),
                 last_error,
+                shown: None,
             }
         });
         Player { state }
@@ -290,6 +293,14 @@ impl Running {
     }
 
     fn frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        // Before the buttons, so that a click lands where it was made.
+        let pointer = ctx.input(|i| i.pointer.latest_pos());
+        if let (Some(shown), Some(pos)) = (&self.shown, pointer) {
+            let (pixel, world) = shown.under(Vec2::new(pos.x, pos.y));
+            self.game.handle(Event::MousePosition(pixel));
+            self.game.point_at(world);
+        }
+        let mut copied = None;
         let dt = ctx.input(|i| {
             for event in &i.events {
                 match event {
@@ -302,6 +313,11 @@ impl Running {
                         input: Input::Key(key_code(*key)),
                         down: *pressed,
                     }),
+                    egui::Event::ModifiersChanged(m) => {
+                        self.game.hold(m.shift, m.ctrl, m.alt, m.mac_cmd);
+                    }
+                    egui::Event::Copy => copied = self.game.copy(),
+                    egui::Event::Cut => copied = self.game.cut(),
                     egui::Event::Text(text) | egui::Event::Paste(text) => {
                         self.game.type_text(text);
                     }
@@ -327,14 +343,23 @@ impl Running {
                     _ => {}
                 }
             }
+            // Also when the window lost the keyboard and nothing said so.
+            let m = i.modifiers;
+            self.game.hold(m.shift, m.ctrl, m.alt, m.mac_cmd);
             f64::from(i.stable_dt)
         });
+        if let Some(text) = copied {
+            ctx.copy_text(text);
+        }
         let dt = if dt.is_finite() {
             dt.clamp(0.0, MAX_STEP)
         } else {
             0.0
         };
-        self.game.update(dt);
+        let textures = &self.content.textures;
+        self.game.update_with(dt, &|tree, h, text| {
+            orbe_render::letter_widths(tree, textures, h, text)
+        });
         self.frames = self.frames.wrapping_add(1);
         let failures = self.game.failures();
         if failures.len() > self.reported {
@@ -396,14 +421,12 @@ impl Running {
                             egui::Color32::from_rgb(240, 120, 110),
                         );
                     }
-                    if let Some(pos) = response.hover_pos() {
-                        let rel = pos - response.rect.min;
-                        // `scale` is pixels of the picture per point on screen.
-                        let at = Vec2::new(rel.x * scale, rel.y * scale);
-                        self.game.handle(Event::MousePosition(at));
-                        self.game
-                            .point_at(orbe_render::image_to_world(camera, w, h, at));
-                    }
+                    self.shown = Some(orbe_render::Shown {
+                        corner: Vec2::new(response.rect.min.x, response.rect.min.y),
+                        scale,
+                        camera,
+                        size: (w, h),
+                    });
                 }
             });
         ctx.request_repaint();

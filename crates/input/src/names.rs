@@ -80,6 +80,10 @@ const KEYS: &[&str] = &[
     "OpenBracket",
     "CloseBracket",
     "Backtick",
+    "Shift",
+    "Control",
+    "Alt",
+    "Super",
 ];
 
 /// The code of the key called `name` (`"A"`, `"ArrowLeft"`, `"Space"`…), if there is one.

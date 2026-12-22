@@ -170,6 +170,8 @@ pub struct Studio {
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
+    /// How the scene is shown there.
+    pub(crate) shown: Option<orbe_render::Shown>,
     /// The tile paint tool.
     pub(crate) tiles: tiles::TilePaint,
     /// The rotate or scale handle being dragged.
@@ -237,6 +239,7 @@ impl Studio {
             play: None,
             speaker: None,
             view_rect: None,
+            shown: None,
             tiles: tiles::TilePaint::default(),
             gizmo: None,
             gizmo3: None,
@@ -399,12 +402,15 @@ impl Studio {
     }
 
     fn shortcuts(&self, ctx: &Context, actions: &mut Vec<Action>) {
+        // In a running game they undo what is written in it.
+        let undoes = self.play.is_none() || ctx.text_edit_focused();
         ctx.input_mut(|i| {
-            if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
-                || i.consume_key(Modifiers::COMMAND, Key::Y)
+            if undoes
+                && (i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
+                    || i.consume_key(Modifiers::COMMAND, Key::Y))
             {
                 actions.push(Action::Redo);
-            } else if i.consume_key(Modifiers::COMMAND, Key::Z) {
+            } else if undoes && i.consume_key(Modifiers::COMMAND, Key::Z) {
                 actions.push(Action::Undo);
             }
             if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::S) {
@@ -706,10 +712,20 @@ impl Studio {
         let Some(game) = &mut self.play else { return };
         // Only a text field of the editor keeps the keyboard from the game.
         let typing = ctx.text_edit_focused();
+        let pointer = ctx.input(|i| i.pointer.latest_pos());
         let over = self
             .view_rect
-            .zip(ctx.input(|i| i.pointer.latest_pos()))
+            .zip(pointer)
             .is_some_and(|(rect, pos)| rect.contains(pos));
+        // Before the buttons, so that a click lands where it was made; and out of the view too
+        // while one is held, for what is dragged there.
+        let held = ctx.input(|i| i.pointer.any_down());
+        if let (Some(shown), Some(pos)) = (&self.shown, pointer.filter(|_| over || held)) {
+            let (pixel, world) = shown.under(Vec2::new(pos.x, pos.y));
+            game.mouse_at(pixel);
+            game.point_at(world);
+        }
+        let mut copied = None;
         let dt = ctx.input(|i| {
             for event in &i.events {
                 match event {
@@ -722,6 +738,11 @@ impl Studio {
                         input: orbe_input::Input::Key(play::key_code(*key)),
                         down: *pressed,
                     }),
+                    egui::Event::ModifiersChanged(m) => {
+                        game.hold(m.shift, m.ctrl, m.alt, m.mac_cmd);
+                    }
+                    egui::Event::Copy if !typing => copied = game.copy(),
+                    egui::Event::Cut if !typing => copied = game.cut(),
                     egui::Event::Text(text) | egui::Event::Paste(text) if !typing => {
                         game.type_text(text);
                     }
@@ -747,9 +768,18 @@ impl Studio {
                     _ => {}
                 }
             }
+            // Also when the window lost the keyboard and nothing said so.
+            let m = i.modifiers;
+            game.hold(m.shift, m.ctrl, m.alt, m.mac_cmd);
             f64::from(i.stable_dt)
         });
-        game.step(dt);
+        if let Some(text) = copied {
+            ctx.copy_text(text);
+        }
+        let textures = self.assets.textures();
+        game.step(dt, &|tree, h, text| {
+            orbe_render::letter_widths(tree, textures, h, text)
+        });
         let news = game.news();
         let sounds = game.take_sounds();
         if let Some(news) = news {
@@ -1388,6 +1418,12 @@ impl Studio {
                             .sense(egui::Sense::click_and_drag()),
                     );
                     self.view_rect = Some(response.rect);
+                    self.shown = Some(orbe_render::Shown {
+                        corner: Vec2::new(response.rect.min.x, response.rect.min.y),
+                        scale: scale_of(size, w),
+                        camera: camera.filter(|_| !space),
+                        size: (w, h),
+                    });
                     play::hold_keyboard(&response, playing);
                     if !playing && tree.subtree(tree.root()).len() <= 1 {
                         empty_hint(ui, look, response.rect);
@@ -1400,13 +1436,6 @@ impl Studio {
                     }
                     if space {
                         // In space a drag moves the camera and a click picks the mesh under it.
-                        if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
-                            let rel = pos - response.rect.min;
-                            play.mouse_at(Vec2::new(
-                                rel.x * scale_of(size, w),
-                                rel.y * scale_of(size, w),
-                            ));
-                        }
                         if !playing {
                             self.space_input(ui, look, &response, size, actions);
                         }
@@ -1435,11 +1464,6 @@ impl Studio {
                     } else {
                         Vec::new()
                     };
-                    if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
-                        let rel = pos - response.rect.min;
-                        play.mouse_at(Vec2::new(rel.x * scale, rel.y * scale));
-                        play.point_at(to_world(pos));
-                    }
                     let to_screen = |world: Vec2| {
                         let img = orbe_render::world_to_image(camera, w, h, world);
                         response.rect.min + egui::vec2(img.x / scale, img.y / scale)

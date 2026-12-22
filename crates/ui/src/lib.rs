@@ -22,11 +22,14 @@ mod text;
 mod theme;
 mod views;
 
-pub use area::{area_scroll, area_shift, line_height, text_caret, text_lines, AREA_TOP};
+pub use area::{
+    area_scroll, area_selection, area_shift, line_height, text_caret, text_lines, AREA_TOP,
+};
 pub use arrange::Split;
 pub use choices::{choice_enabled, choice_text, choices, is_dropdown, POPUP_ROWS};
 pub use controls::{
-    grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP, FIELD_PADDING, GRABBER,
+    field_caret, field_first, grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP,
+    FIELD_PADDING, GRABBER,
 };
 pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, theme_color, theme_style, Style};

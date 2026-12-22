@@ -1128,3 +1128,67 @@ fn a_running_game_keeps_tab_and_the_arrows() {
     frame_with(&ctx, &mut s, Vec::new());
     assert!(ctx.memory(|m| m.focused().is_none()));
 }
+
+#[test]
+fn a_text_of_the_game_is_clicked_copied_and_undone() {
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("LineEdit"));
+    let h = s.editor.selection().unwrap();
+    let set = |s: &mut Studio, k: &str, v: Variant| s.editor.set_property(h, k, v).unwrap();
+    set(&mut s, "size", Variant::Vec2(Vec2::new(200.0, 36.0)));
+    set(&mut s, "text", Variant::from("one"));
+    frame(&ctx, &mut s);
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    // The pointer comes and presses in one frame.
+    let shown = s.shown.unwrap();
+    let pos = egui::pos2(
+        shown.corner.x + 100.0 / shown.scale,
+        shown.corner.y + 10.0 / shown.scale,
+    );
+    let press = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let chord = |k| egui::Event::Key {
+        key: k,
+        physical_key: Some(k),
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::COMMAND | egui::Modifiers::CTRL,
+    };
+    let text = |s: &Studio| {
+        let tree = s.play.as_ref().unwrap().tree();
+        tree.property(h, "text").cloned()
+    };
+    frame_with(
+        &ctx,
+        &mut s,
+        vec![egui::Event::PointerMoved(pos), press(true)],
+    );
+    frame_with(&ctx, &mut s, vec![press(false)]);
+    frame_with(&ctx, &mut s, vec![egui::Event::Text("!".into())]);
+    assert_eq!(text(&s), Some(Variant::from("one!")));
+    let control = egui::Modifiers::COMMAND | egui::Modifiers::CTRL;
+    let mut held = |mut events: Vec<egui::Event>| {
+        events.insert(0, egui::Event::ModifiersChanged(control));
+        let input = RawInput {
+            events,
+            ..RawInput::default()
+        };
+        let mut output = ctx.run_ui(input, |ui| s.show(ui));
+        output.textures_delta.clear();
+        (text(&s), output.platform_output.commands)
+    };
+    // The keys are the game's, not the editor's.
+    assert_eq!(held(vec![chord(egui::Key::Z)]).0, Some("one".into()));
+    held(vec![chord(egui::Key::A)]);
+    let (left, commands) = held(vec![egui::Event::Cut]);
+    assert_eq!(left, Some("".into()));
+    assert!(commands.contains(&egui::OutputCommand::CopyText("one".into())));
+    assert!(s.status().is_none_or(|(_, error)| !error));
+}

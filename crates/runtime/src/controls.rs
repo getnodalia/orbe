@@ -14,6 +14,8 @@
 //! | `button_pressed` | Whether it looks pressed: held down while a click is under way, or on in toggle mode; written by the runtime (a script or the scene may also set a toggle) |
 //! | `value` | A slider's value, between `min_value` and `max_value` in steps of `step` |
 //! | `text`, `caret_column`, `max_length` | A field's text, the character its caret is before, and the most characters it takes (0: no limit of its own) |
+//! | `selection_column`, `selection_line` | Where the selection of a text started (it ends at the caret), -1 with none; written by the runtime. `selecting_enabled` turns it off, and with `select_all_on_focus` the keyboard selects all of a text it reaches |
+//! | `scroll_column` | The first letter a field shows |
 //! | `scroll_vertical`, `scroll_horizontal` | How far a scrolled view or a list is moved; the wheel and the bars write them |
 //! | `split_offset`, `dragging_enabled` | How far a split's grip is from its place, written when it is dragged, and whether it can be |
 //! | `follow_focus` | Whether a scrolled view moves to show the control the keyboard focuses, `false` by default |
@@ -43,10 +45,12 @@
 //! `_id_pressed(id)` (a `MenuButton`), `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
 //! script sets itself is not reported. The place of a control is its laid-out one (see `orbe-ui`)
 //! shifted by its ancestors, so it answers where it is drawn; an ancestor's rotation and scale are
-//! not considered. Where a click puts the caret is worked out with the built-in letter width.
+//! not considered. A text's caret, selection and history are in `fields` and `writing`.
 
 use crate::dropdown::{close, Open};
-use crate::{area, rows};
+use crate::fields::{self, Field, Measure};
+use crate::rows;
+use crate::writing::{History, Mods};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Input, InputState};
 use orbe_math::Vec2;
@@ -56,18 +60,22 @@ use orbe_scene::{Node, SceneTree};
 pub(crate) const CLICK: Input = Input::MouseButton(0);
 /// How far one notch of a mouse wheel scrolls.
 const NOTCH: f32 = 40.0;
-/// Most characters a field takes, whatever its `max_length`.
-const MAX_TEXT: usize = 10_000;
+/// Seconds between the clicks of a double click, and how far apart they may be.
+const AGAIN: (f64, f32) = (0.4, 4.0);
 /// Seconds a key is held before it repeats, and between repeats.
 const REPEAT: (f64, f64) = (0.4, 0.04);
 /// Keys that act again while they are held.
-const REPEATING: [&str; 6] = [
+const REPEATING: [&str; 10] = [
     "Backspace",
     "Delete",
     "ArrowLeft",
     "ArrowRight",
     "ArrowUp",
     "ArrowDown",
+    "PageUp",
+    "PageDown",
+    "Z",
+    "Y",
 ];
 
 /// Something a control reports to its own script.
@@ -79,6 +87,14 @@ pub(crate) struct Signal {
     pub name: &'static str,
     /// Its argument, if it takes one.
     pub arg: Option<Variant>,
+}
+
+/// The keys that go with others.
+pub(crate) const HELD: [&str; 4] = ["Shift", "Control", "Alt", "Super"];
+
+/// Which of [`HELD`] are down.
+pub(crate) fn held(input: &InputState) -> [bool; HELD.len()] {
+    HELD.map(|k| input.held(key(k)))
 }
 
 /// What the player did since the last update.
@@ -93,6 +109,21 @@ pub(crate) struct Frame<'a> {
     pub wheel: Vec2,
     /// Seconds since the last update.
     pub dt: f64,
+    /// Whether what is selected is to be taken away: it was cut.
+    pub cut: bool,
+    /// Which of [`HELD`] were down when a key or button went down since the last update. A quick
+    /// press can come and go, with the keys that go with it, before the game sees it.
+    pub chord: Option<[bool; HELD.len()]>,
+    /// The widths of the letters as they are drawn.
+    pub measure: Measure<'a>,
+}
+
+/// Clicks in a row at one place.
+struct Clicks {
+    node: Handle<Node>,
+    at: Vec2,
+    age: f64,
+    count: u32,
 }
 
 /// The controls of a running game.
@@ -111,6 +142,12 @@ pub(crate) struct Controls {
     focus: Option<Handle<Node>>,
     /// The key being held and the seconds until it acts again.
     repeat: Option<(&'static str, f64)>,
+    /// The last clicks on a text.
+    clicks: Option<Clicks>,
+    /// Where the selection being dragged started.
+    grab: Option<usize>,
+    /// What can be undone in the text written last.
+    history: History,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -199,35 +236,6 @@ fn set_value(tree: &mut SceneTree, h: Handle<Node>, value: f64, out: &mut Vec<Si
         name: "_value_changed",
         arg: Some(value),
     });
-}
-
-fn text_of(tree: &SceneTree, h: Handle<Node>) -> Vec<char> {
-    match tree.property(h, "text") {
-        Some(Variant::Str(s)) => s.chars().collect(),
-        _ => Vec::new(),
-    }
-}
-
-fn caret_of(tree: &SceneTree, h: Handle<Node>, length: usize) -> usize {
-    match tree.property(h, "caret_column") {
-        Some(Variant::Int(i)) => usize::try_from(*i).unwrap_or(0).min(length),
-        _ => 0,
-    }
-}
-
-fn set_caret(tree: &mut SceneTree, h: Handle<Node>, caret: usize) {
-    let caret = i64::try_from(caret).unwrap_or(0);
-    let _ = tree.set_property(h, "caret_column", Variant::Int(caret));
-}
-
-/// The caret position nearest to `x`, measured from a field's left edge.
-fn caret_at(tree: &SceneTree, h: Handle<Node>, width: f32, x: f32) -> usize {
-    let length = text_of(tree, h).len();
-    let letter = orbe_ui::font_size(tree, h) * 0.75;
-    let room = (width - orbe_ui::FIELD_PADDING * 2.0).max(0.0);
-    let start = orbe_ui::shown(&vec![letter; length], caret_of(tree, h, length), room).start;
-    let steps = ((x - orbe_ui::FIELD_PADDING) / letter).round().max(0.0);
-    start.saturating_add(steps as usize).min(length)
 }
 
 fn key(name: &str) -> Input {
@@ -374,7 +382,67 @@ fn origin(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> Vec2 {
     sum
 }
 
+/// The control as one that holds text, if it is, in a control of `size`.
+fn text_field<'a>(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    size: Vec2,
+    measure: Measure<'a>,
+) -> Option<Field<'a>> {
+    let kind = kind_of(tree, h)?;
+    let arrows = match kind {
+        Kind::Number => orbe_ui::ARROWS,
+        Kind::Field | Kind::Area => 0.0,
+        _ => return None,
+    };
+    Some(Field {
+        node: h,
+        lines: kind == Kind::Area,
+        size: Vec2::new((size.x - arrows).max(0.0), size.y),
+        measure,
+    })
+}
+
+/// The other keys held in this frame.
+fn mods(frame: &Frame) -> Mods {
+    let [shift, control, alt, system] = frame.chord.unwrap_or_else(|| held(frame.input));
+    Mods {
+        shift,
+        // Control on most desktops; Alt and Command on a Mac.
+        word: control || alt,
+        command: control || system,
+        ends: system,
+    }
+}
+
 impl Controls {
+    /// What is selected in the focused text and may be copied.
+    pub(crate) fn picked(&self, tree: &SceneTree) -> Option<String> {
+        let h = self.focus?;
+        let field = text_field(tree, h, Vec2::ZERO, &fields::built_in)?;
+        fields::picked(tree, h, field.lines)
+    }
+
+    /// Counts a click on a text: how many there have been in a row at that place.
+    fn count_click(&mut self, node: Handle<Node>, at: Vec2) -> u32 {
+        let near = |c: &&Clicks| {
+            c.node == node
+                && c.age <= AGAIN.0
+                && (c.at.x - at.x).abs() <= AGAIN.1
+                && (c.at.y - at.y).abs() <= AGAIN.1
+        };
+        let before = self.clicks.as_ref().filter(near).map_or(0, |c| c.count);
+        // A fourth click starts again.
+        let count = before % 3 + 1;
+        self.clicks = Some(Clicks {
+            node,
+            at,
+            age: 0.0,
+            count,
+        });
+        count
+    }
+
     /// Handles this frame's mouse and keyboard and returns what the controls report.
     pub(crate) fn step(&mut self, tree: &mut SceneTree, frame: &Frame) -> Vec<Signal> {
         let controls: Vec<Handle<Node>> = tree
@@ -388,11 +456,34 @@ impl Controls {
         }
         let mut out = Vec::new();
         let keys = self.keys(frame);
+        if let Some(c) = &mut self.clicks {
+            c.age += frame.dt;
+        }
+        if !keys.is_empty() || !frame.typed.is_empty() {
+            // Writing ends a selection being dragged and a run of clicks.
+            (self.clicks, self.grab) = (None, None);
+        }
+        let before = self.focus;
         if !self.dropped(tree, frame, &controls, &keys, &mut out) {
             self.mouse(tree, frame, &controls, &mut out);
             self.keyboard(tree, frame, &controls, &keys, &mut out);
         }
         self.numbers(tree, &controls, &mut out);
+        if let Some(h) = before.filter(|h| self.focus != Some(*h)) {
+            fields::unpick(tree, h);
+        }
+        let reached = self.focus.filter(|h| {
+            before != Some(*h)
+                && !frame.input.went_down(CLICK)
+                && flag(tree, *h, "select_all_on_focus")
+        });
+        if let Some(h) = reached {
+            let size = orbe_ui::layout(tree).get(h).map(|p| p.size);
+            let size = size.unwrap_or(Vec2::ZERO);
+            if let Some(field) = text_field(tree, h, size, frame.measure) {
+                field.pick_all(tree);
+            }
+        }
         for h in &controls {
             let on = self.focus == Some(*h);
             let _ = tree.set_property(*h, "focused", Variant::Bool(on));
@@ -463,7 +554,9 @@ impl Controls {
         if let Some(h) = focused.filter(|_| self.typing.is_none()) {
             let text = orbe_ui::Range::read(tree, h).text();
             if tree.property(h, "text") != Some(&Variant::from(text.as_str())) {
-                set_caret(tree, h, text.chars().count());
+                let end = i64::try_from(text.chars().count()).unwrap_or(0);
+                let _ = tree.set_property(h, "caret_column", Variant::Int(end));
+                fields::unpick(tree, h);
                 let _ = tree.set_property(h, "text", Variant::Str(text));
             }
         }
@@ -538,6 +631,8 @@ impl Controls {
         if frame.input.went_down(CLICK) {
             self.pressing = topmost;
             self.bar = None;
+            self.grab = None;
+            let before = self.focus;
             match topmost {
                 Some(h) => {
                     if focusable(tree, h) {
@@ -549,18 +644,15 @@ impl Controls {
                         }
                         Some(Kind::Field) => {
                             if let Some((p, size)) = local(tree, h) {
-                                let caret = caret_at(tree, h, size.x, p.x);
-                                set_caret(tree, h, caret);
+                                self.write_at(tree, frame, h, size, p);
                             }
                         }
                         Some(Kind::Number) => {
                             if let Some((p, size)) = local(tree, h) {
-                                let field = size.x - orbe_ui::ARROWS;
-                                if p.x >= field {
+                                if p.x >= size.x - orbe_ui::ARROWS {
                                     self.nudge(tree, h, p.y < size.y / 2.0, out);
-                                } else if self.typing == Some(h) {
-                                    let caret = caret_at(tree, h, field, p.x);
-                                    set_caret(tree, h, caret);
+                                } else if before == Some(h) {
+                                    self.write_at(tree, frame, h, size, p);
                                 }
                             }
                         }
@@ -593,7 +685,7 @@ impl Controls {
                                     };
                                     self.bar = Some((vertical, into));
                                 } else if kind_of(tree, h) == Some(Kind::Area) {
-                                    area::point(tree, h, size, p);
+                                    self.write_at(tree, frame, h, size, p);
                                 } else if kind_of(tree, h) != Some(Kind::Scroll) {
                                     rows::point(tree, h, size, p, out);
                                 }
@@ -635,6 +727,11 @@ impl Controls {
         let released = !frame.input.held(CLICK) || frame.input.went_up(CLICK);
         if released {
             self.pressing = None;
+        }
+        if let (Some(anchor), Some((p, size))) = (self.grab, local(tree, h)) {
+            if let Some(field) = text_field(tree, h, size, frame.measure) {
+                field.drag(tree, p, anchor);
+            }
         }
         match kind_of(tree, h) {
             Some(Kind::Slider { vertical }) if enabled(tree, h) => {
@@ -682,9 +779,26 @@ impl Controls {
         }
     }
 
+    /// Places the caret of a text, or selects a word or a line of it.
+    fn write_at(
+        &mut self,
+        tree: &mut SceneTree,
+        frame: &Frame,
+        h: Handle<Node>,
+        size: Vec2,
+        p: Vec2,
+    ) {
+        let clicks = self.count_click(h, frame.pointer);
+        self.history.pause();
+        if let Some(field) = text_field(tree, h, size, frame.measure) {
+            self.grab = field.press(tree, p, clicks, mods(frame).shift);
+        }
+    }
+
     /// The keys that act this frame: those that went down, and the held one when it repeats.
     fn keys(&mut self, frame: &Frame) -> Vec<&'static str> {
-        let mut acting: Vec<&'static str> = ["Tab", "Enter", "Space", "Escape", "Home", "End"]
+        let once = ["Tab", "Enter", "Space", "Escape", "Home", "End", "A"];
+        let mut acting: Vec<&'static str> = once
             .into_iter()
             .chain(REPEATING)
             .filter(|k| frame.input.went_down(key(k)))
@@ -724,29 +838,34 @@ impl Controls {
         if self.focus.is_some_and(|f| !order.contains(&f)) {
             self.focus = None;
         }
+        let m = mods(frame);
         let kind = self.focus.and_then(|f| kind_of(tree, f));
-        if let (Some(h), Some(Kind::Field)) = (self.focus, kind) {
-            edit(tree, h, frame.typed, keys, out);
-        }
-        if let (Some(h), Some(Kind::Area)) = (self.focus, kind) {
+        let field = self.focus.and_then(|h| {
             let size = orbe_ui::layout(tree).get(h).map(|p| p.size);
-            let size = size.unwrap_or(Vec2::ZERO);
-            area::edit(tree, h, frame.typed, keys, size, out);
-        }
-        if let (Some(h), Some(Kind::Number)) = (self.focus, kind) {
-            let typed: String = frame
-                .typed
-                .chars()
-                .map(|c| if c == ',' { '.' } else { c })
-                .filter(|c| c.is_ascii_digit() || matches!(c, '.' | '-'))
-                .collect();
-            let mut said = Vec::new();
-            edit(tree, h, &typed, keys, &mut said);
-            if said.iter().any(|s| s.name == "_text_changed") {
-                self.typing = Some(h);
+            text_field(tree, h, size.unwrap_or(Vec2::ZERO), frame.measure)
+        });
+        if let (Some(h), Some(field)) = (self.focus, field) {
+            let mut acting = keys.to_vec();
+            if frame.cut {
+                acting.push("Cut");
             }
-            if keys.contains(&"Enter") && self.typing.take().is_some() {
-                take_in(tree, h, out);
+            if kind == Some(Kind::Number) {
+                let typed: String = frame
+                    .typed
+                    .chars()
+                    .map(|c| if c == ',' { '.' } else { c })
+                    .filter(|c| c.is_ascii_digit() || matches!(c, '.' | '-'))
+                    .collect();
+                let mut said = Vec::new();
+                field.edit(tree, &typed, &acting, m, &mut self.history, &mut said);
+                if said.iter().any(|s| s.name == "_text_changed") {
+                    self.typing = Some(h);
+                }
+                if keys.contains(&"Enter") && self.typing.take().is_some() {
+                    take_in(tree, h, out);
+                }
+            } else {
+                field.edit(tree, frame.typed, &acting, m, &mut self.history, out);
             }
         }
         let mut target = self.focus;
@@ -834,72 +953,10 @@ impl Controls {
 
 /// Gives a number the value typed into it, when it is one.
 fn take_in(tree: &mut SceneTree, h: Handle<Node>, out: &mut Vec<Signal>) {
-    let text: String = text_of(tree, h).into_iter().collect();
+    let text: String = fields::read(tree, h, false).text.into_iter().collect();
     let r = orbe_ui::Range::read(tree, h);
     if let Some(value) = text.parse::<f64>().ok().filter(|v| v.is_finite()) {
         set_value(tree, h, r.snap(value), out);
-    }
-}
-
-/// Types into a field and applies its editing keys.
-fn edit(
-    tree: &mut SceneTree,
-    h: Handle<Node>,
-    typed: &str,
-    keys: &[&'static str],
-    out: &mut Vec<Signal>,
-) {
-    let mut text = text_of(tree, h);
-    let mut caret = caret_of(tree, h, text.len());
-    let most = match tree.property(h, "max_length") {
-        Some(Variant::Int(i)) if *i > 0 => usize::try_from(*i).unwrap_or(MAX_TEXT).min(MAX_TEXT),
-        _ => MAX_TEXT,
-    };
-    let mut changed = false;
-    let mut submitted = false;
-    for c in typed.chars().filter(|c| !c.is_control()) {
-        if text.len() >= most {
-            break;
-        }
-        text.insert(caret, c);
-        caret += 1;
-        changed = true;
-    }
-    for k in keys {
-        match *k {
-            "Backspace" if caret > 0 => {
-                caret -= 1;
-                text.remove(caret);
-                changed = true;
-            }
-            "Delete" if caret < text.len() => {
-                text.remove(caret);
-                changed = true;
-            }
-            "ArrowLeft" => caret = caret.saturating_sub(1),
-            "ArrowRight" => caret = (caret + 1).min(text.len()),
-            "Home" => caret = 0,
-            "End" => caret = text.len(),
-            "Enter" => submitted = true,
-            _ => {}
-        }
-    }
-    set_caret(tree, h, caret);
-    let text = Variant::Str(text.into_iter().collect());
-    if changed {
-        let _ = tree.set_property(h, "text", text.clone());
-        out.push(Signal {
-            node: h,
-            name: "_text_changed",
-            arg: Some(text.clone()),
-        });
-    }
-    if submitted {
-        out.push(Signal {
-            node: h,
-            name: "_text_submitted",
-            arg: Some(text),
-        });
     }
 }
 
