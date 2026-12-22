@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: MIT
 //! How the controls a player uses look: buttons, check boxes, switches, sliders, progress bars and
-//! text fields. Nothing is clipped here, so a text field only gives the letters that fit.
+//! text fields, and the bars, tabs and rows of those that show a part of what they hold. Text is
+//! never cut through a letter: only the letters that fit are drawn.
 
+use crate::clip::Clip;
 use crate::draw::{color, multiply, text_items, DrawItem, DrawList, Shape};
 use crate::texture::Textures;
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
-use orbe_ui::{Range, CHECK_GAP, FIELD_PADDING, GRABBER};
+use orbe_ui::{Layout, Range, Scroll, BAR, CHECK_GAP, FIELD_PADDING, GRABBER, TAB_PADDING};
 use std::collections::HashMap;
 
 // Linear light, as every colour of a scene; the value on screen is beside each.
@@ -25,8 +27,16 @@ const CARET_WIDTH: f32 = 2.0;
 
 /// Whether `kind` is one of the controls [`draw`] paints.
 pub(crate) fn is_widget(kind: &str) -> bool {
-    matches!(kind, "HSlider" | "VSlider" | "ProgressBar" | "LineEdit")
-        || orbe_classes::is_a(kind, "BaseButton")
+    matches!(
+        kind,
+        "HSlider"
+            | "VSlider"
+            | "ProgressBar"
+            | "LineEdit"
+            | "ScrollContainer"
+            | "TabContainer"
+            | "ItemList"
+    ) || orbe_classes::is_a(kind, "BaseButton")
 }
 
 /// Where a control is painted.
@@ -39,6 +49,7 @@ pub(crate) struct Place {
 }
 
 struct Painter<'a> {
+    layout: &'a Layout,
     tree: &'a SceneTree,
     textures: &'a Textures,
     at: &'a Place,
@@ -121,11 +132,16 @@ impl Painter<'_> {
 
     /// `text` starting at `x`, its capitals centred on the control's height.
     fn text(&mut self, x: f32, text: &str, c: Color) {
+        self.text_in(x, 0.0, self.at.size.y, text, c);
+    }
+
+    /// `text` starting at `x`, its capitals centred on the `band` that starts at `top`.
+    fn text_in(&mut self, x: f32, top: f32, band: f32, text: &str, c: Color) {
         let fs = self.font_size();
         let (_, real) = self.advances(text);
         // A real font's picture has room above and below its letters; the built-in one does not.
         let height = if real { fs * 1.25 } else { fs * 0.875 };
-        let world = moved(self.at.world, x, (self.at.size.y - height) / 2.0);
+        let world = moved(self.at.world, x, top + (band - height) / 2.0);
         let c = multiply(c, self.at.modulate);
         text_items(
             self.tree,
@@ -235,6 +251,100 @@ impl Painter<'_> {
         }
     }
 
+    /// The start of `text` that fits in `width`, and its width.
+    fn fitting(&self, text: &str, width: f32) -> (String, f32) {
+        let (advances, _) = self.advances(text);
+        let shown = orbe_ui::shown(&advances, 0, width);
+        let used = advances.get(shown.clone()).unwrap_or(&[]).iter().sum();
+        (text.chars().take(shown.end).collect(), used)
+    }
+
+    /// The bars of a scrolled view.
+    fn bars(&mut self, s: &Scroll) {
+        let thin = BAR - 4.0;
+        if s.bars.1 {
+            let (start, length) = s.thumb(true);
+            let x = s.view.x + 2.0;
+            self.rect(x, 0.0, thin, s.view.y, TRACK);
+            self.rect(x, start, thin, length, HINT);
+        }
+        if s.bars.0 {
+            let (start, length) = s.thumb(false);
+            let y = s.view.y + 2.0;
+            self.rect(0.0, y, s.view.x, thin, TRACK);
+            self.rect(start, y, length, thin, HINT);
+        }
+    }
+
+    fn scrolled(&mut self) {
+        if let Some(s) = orbe_ui::scroll(self.tree, self.layout, self.at.node) {
+            self.bars(&s);
+        }
+    }
+
+    fn tabs(&mut self) {
+        let (h, size) = (self.at.node, self.at.size);
+        let height = orbe_ui::tab_height(self.tree, h);
+        let (strip, page) = orbe_ui::tab_tops(self.tree, h, size);
+        self.rect(0.0, page, size.x, size.y - height, FACE);
+        if height <= 0.0 {
+            return;
+        }
+        let accent = color(self.tree, h, "color").unwrap_or(FILL);
+        let current = orbe_ui::current_tab(self.tree, h);
+        for (i, tab) in orbe_ui::tabs(self.tree, h, size.x).iter().enumerate() {
+            let on = i == current;
+            if on {
+                self.rect(tab.left, strip, tab.width, height, FACE);
+                let c = if self.on("focused") { WHITE } else { accent };
+                // The mark is on the side away from the page.
+                let y = if strip > 0.0 {
+                    strip + height - 2.0
+                } else {
+                    0.0
+                };
+                self.rect(tab.left, y, tab.width, 2.0, c);
+            }
+            let pad = TAB_PADDING.min(tab.width / 4.0);
+            let (title, used) = self.fitting(&tab.title, tab.width - pad * 2.0);
+            let x = tab.left + (tab.width - used) / 2.0;
+            self.text_in(x, strip, height, &title, if on { WHITE } else { HINT });
+        }
+    }
+
+    fn rows(&mut self) {
+        let (h, size) = (self.at.node, self.at.size);
+        let first_item = self.list.items.len();
+        let s = orbe_ui::list_scroll(self.tree, h, size);
+        let height = orbe_ui::row_height(self.tree, h);
+        let selected = match self.tree.property(h, "selected") {
+            Some(Variant::Int(i)) => usize::try_from(*i).ok(),
+            _ => None,
+        };
+        let first = (s.offset.y / height).floor().max(0.0) as usize;
+        let last = ((s.offset.y + s.view.y) / height).ceil().max(0.0) as usize;
+        for row in first..last.min(orbe_ui::row_count(self.tree, h)) {
+            let y = row as f32 * height - s.offset.y;
+            if selected == Some(row) {
+                self.rect(1.0, y, s.view.x - 2.0, height, FACE_PRESSED);
+            }
+            let room = s.view.x - FIELD_PADDING * 2.0;
+            let (text, _) = self.fitting(orbe_ui::row_text(self.tree, h, row), room);
+            self.text_in(FIELD_PADDING, y, height, &text, WHITE);
+        }
+        // The first and the last row may be half in view.
+        let clip = Clip::new(self.at.world, s.view, None);
+        let rows = self.list.items.split_off(first_item);
+        self.nodes.truncate(first_item);
+        let edge = if self.on("focused") { FILL } else { EDGE };
+        self.framed([0.0, 0.0, size.x, size.y], edge, FACE);
+        for item in rows.into_iter().filter_map(|i| clip.apply(i)) {
+            self.list.items.push(item);
+            self.nodes.push(h);
+        }
+        self.bars(&s);
+    }
+
     fn field(&mut self) {
         let size = self.at.size;
         let focused = self.on("focused");
@@ -275,6 +385,7 @@ impl Painter<'_> {
 /// Paints one control.
 pub(crate) fn draw(
     tree: &SceneTree,
+    layout: &Layout,
     textures: &Textures,
     kind: &str,
     at: &Place,
@@ -282,6 +393,7 @@ pub(crate) fn draw(
     nodes: &mut Vec<Handle<Node>>,
 ) {
     let mut p = Painter {
+        layout,
         tree,
         textures,
         at,
@@ -293,6 +405,9 @@ pub(crate) fn draw(
         "VSlider" => p.slider(true),
         "ProgressBar" => p.progress(),
         "LineEdit" => p.field(),
+        "ScrollContainer" => p.scrolled(),
+        "TabContainer" => p.tabs(),
+        "ItemList" => p.rows(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),
         _ => p.button(),
@@ -380,6 +495,75 @@ mod tests {
             assert!(!blue(p.pixel(outside.0, outside.1)), "mode {mode}");
         }
         assert!(white(&picture("ProgressBar", 100, 40, &[quarter]), 0..100) > 20);
+    }
+
+    #[test]
+    fn what_a_scrolled_view_does_not_show_is_not_drawn() {
+        let mut t = SceneTree::new("View", "ScrollContainer").unwrap();
+        let r = t.root();
+        let vec = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+        t.set_property(r, "size", vec(60.0, 40.0)).unwrap();
+        t.set_property(r, "scroll_vertical", int(90)).unwrap();
+        let c = t.add_child(r, "Tall", "ColorRect").unwrap();
+        t.set_property(c, "custom_minimum_size", vec(50.0, 100.0))
+            .unwrap();
+        let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+        let shot = |t: &SceneTree| render(&build_draw_list(t), 100, 120, clear).unwrap();
+        let p = shot(&t);
+        // It stops at the end (60), so the view is full and nothing is above or below it.
+        assert_eq!(white(&p, 0..100), 50 * 40);
+        assert_eq!(
+            crate::pick(&t, &crate::Textures::new(), Vec2::new(5.0, 50.0)),
+            None
+        );
+        // The thumb is at the bottom of its track.
+        assert!(p.pixel(55, 38).unwrap()[0] > p.pixel(55, 2).unwrap()[0]);
+    }
+
+    #[test]
+    fn a_list_shows_the_rows_in_view_and_tabs_their_page() {
+        let mut list = vec![("item_count", int(3)), ("selected", int(1))];
+        for (k, text) in [
+            ("item_0/text", "aaa"),
+            ("item_1/text", "b"),
+            ("item_2/text", ""),
+        ] {
+            list.push((k, Variant::Str(text.into())));
+        }
+        let p = picture("ItemList", 80, 30, &list);
+        let top = |p: &Image| {
+            (0..10)
+                .filter(|x| p.pixel(*x + 8, 13).unwrap()[0] > 200)
+                .count()
+        };
+        assert!(top(&p) > 0);
+        list.push(("scroll_vertical", int(26)));
+        assert!(picture("ItemList", 80, 30, &list).pixels() != p.pixels());
+
+        let mut t = SceneTree::new("Tabs", "TabContainer").unwrap();
+        let r = t.root();
+        let size = Variant::Vec2(Vec2::new(200.0, 80.0));
+        t.set_property(r, "size", size).unwrap();
+        for name in ["A", "B"] {
+            let page = t.add_child(r, name, "ColorRect").unwrap();
+            t.set_property(page, "visible", Variant::Bool(name == "A"))
+                .unwrap();
+        }
+        let pages = |t: &SceneTree| {
+            let full = crate::Shape::Rect(Vec2::new(200.0, 48.0));
+            let (list, nodes) = crate::draw::build_with_nodes(t, &crate::Textures::new());
+            let found = list
+                .items
+                .iter()
+                .zip(nodes)
+                .filter(|(i, n)| i.shape == full && *n != r);
+            found
+                .map(|(_, n)| t.node(n).unwrap().name().to_string())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(pages(&t), ["A"]);
+        t.set_property(r, "current_tab", int(1)).unwrap();
+        assert_eq!(pages(&t), ["B"]);
     }
 
     #[test]

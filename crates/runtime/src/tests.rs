@@ -1159,3 +1159,138 @@ fn controls_answer_where_the_camera_shows_them() {
         "scripts still read the picture's"
     );
 }
+
+/// A view 100 by 80 onto a column of six buttons 40 high, each printing its number.
+fn scroll_game() -> (Game, Handle<Node>) {
+    let mut t = SceneTree::new("View", "ScrollContainer").unwrap();
+    let r = t.root();
+    let vec = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+    t.set_property(r, "size", vec(100.0, 80.0)).unwrap();
+    let list = t.add_child(r, "List", "VBoxContainer").unwrap();
+    t.set_property(list, "theme_override_constants/separation", Variant::Int(0))
+        .unwrap();
+    for i in 0..6 {
+        let b = t.add_child(list, &format!("B{i}"), "Button").unwrap();
+        t.set_property(b, "custom_minimum_size", vec(80.0, 40.0))
+            .unwrap();
+        let script = format!("fn _pressed() {{ print({i}) }}");
+        t.set_property(b, "script", Variant::Str(script)).unwrap();
+    }
+    (Game::new(t, InputMap::new()), r)
+}
+
+fn click_at(g: &mut Game, x: f32, y: f32) {
+    mouse(g, x, y, Some(true));
+    g.update(0.016);
+    mouse(g, x, y, Some(false));
+    g.update(0.016);
+}
+
+fn offset(g: &Game, h: Handle<Node>) -> i64 {
+    match g.tree().property(h, "scroll_vertical") {
+        Some(Variant::Int(i)) => *i,
+        None => 0,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn the_wheel_scrolls_and_clicks_reach_only_what_shows() {
+    let (mut g, r) = scroll_game();
+    // The third button is below the view.
+    click_at(&mut g, 10.0, 90.0);
+    assert!(g.log().is_empty());
+    mouse(&mut g, 10.0, 10.0, None);
+    g.turn_wheel(Vec2::new(0.0, 80.0));
+    g.update(0.016);
+    assert_eq!(offset(&g, r), 80);
+    click_at(&mut g, 10.0, 10.0);
+    assert_eq!(g.log(), ["2"]);
+    g.turn_wheel(Vec2::new(f32::NAN, 0.0));
+    g.turn_wheel(Vec2::new(0.0, 1.0e9));
+    g.update(0.016);
+    assert_eq!(offset(&g, r), 160, "it stops at the end");
+}
+
+#[test]
+fn a_bar_is_dragged_from_where_it_was_taken() {
+    let (mut g, r) = scroll_game();
+    mouse(&mut g, 95.0, 5.0, Some(true));
+    g.update(0.016);
+    assert_eq!(offset(&g, r), 0, "taking it does not move it");
+    mouse(&mut g, 300.0, 500.0, None);
+    g.update(0.016);
+    assert_eq!(offset(&g, r), 160);
+    mouse(&mut g, 300.0, 5.0, None);
+    g.update(0.016);
+    assert_eq!(offset(&g, r), 0);
+}
+
+#[test]
+fn the_view_follows_the_focus_when_told() {
+    let (g, r) = scroll_game();
+    let mut t = g.tree().clone();
+    t.set_property(r, "follow_focus", Variant::Bool(true))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..4 {
+        key_down(&mut g, "Tab");
+    }
+    assert_eq!(offset(&g, r), 80);
+    key_down(&mut g, "Tab");
+    key_down(&mut g, "Tab");
+    key_down(&mut g, "Tab");
+    assert_eq!(offset(&g, r), 0, "back to the first");
+}
+
+#[test]
+fn tabs_open_their_page_and_only_it_answers() {
+    let mut t = SceneTree::new("Tabs", "TabContainer").unwrap();
+    let r = t.root();
+    t.set_property(r, "size", Variant::Vec2(Vec2::new(300.0, 100.0)))
+        .unwrap();
+    t.set_property(
+        r,
+        "script",
+        Variant::Str("fn _tab_changed(i) { print(i) }".into()),
+    )
+    .unwrap();
+    for name in ["One", "Two"] {
+        let b = t.add_child(r, name, "Button").unwrap();
+        let script = format!("fn _pressed() {{ print(\"{name}\") }}");
+        t.set_property(b, "script", Variant::Str(script)).unwrap();
+    }
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 10.0, 60.0);
+    // The second tab starts at 60.
+    click_at(&mut g, 70.0, 10.0);
+    click_at(&mut g, 10.0, 60.0);
+    click_at(&mut g, 70.0, 10.0);
+    key_down(&mut g, "ArrowLeft");
+    key_down(&mut g, "ArrowLeft");
+    assert_eq!(g.log(), ["One", "1", "Two", "0"]);
+}
+
+#[test]
+fn a_list_is_picked_with_the_mouse_and_the_keyboard() {
+    let mut t = SceneTree::new("List", "ItemList").unwrap();
+    let r = t.root();
+    t.set_property(r, "size", Variant::Vec2(Vec2::new(100.0, 52.0)))
+        .unwrap();
+    t.set_property(r, "item_count", Variant::Int(5)).unwrap();
+    let script = "fn _item_selected(i) { print(i) }\n\
+                  fn _item_activated(i) { print(\"go \" + str(i)) }";
+    t.set_property(r, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    // Rows are 26 high.
+    click_at(&mut g, 10.0, 30.0);
+    key_down(&mut g, "ArrowDown");
+    assert_eq!(offset(&g, r), 26, "the third row came into view");
+    key_down(&mut g, "Enter");
+    key_down(&mut g, "End");
+    key_down(&mut g, "ArrowDown");
+    key_down(&mut g, "Home");
+    assert_eq!(g.log(), ["1", "2", "go 2", "4", "0"]);
+    assert_eq!(offset(&g, r), 0);
+}

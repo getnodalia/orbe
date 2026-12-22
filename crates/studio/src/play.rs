@@ -76,6 +76,11 @@ impl Play {
         self.game.point_at(world);
     }
 
+    /// Turns the wheel over the game.
+    pub fn turn_wheel(&mut self, by: Vec2) {
+        self.game.turn_wheel(by);
+    }
+
     /// Feeds typed text to the game.
     pub fn type_text(&mut self, text: &str) {
         self.game.type_text(text);

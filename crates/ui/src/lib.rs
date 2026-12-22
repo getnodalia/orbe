@@ -3,7 +3,7 @@
 //!
 //! A `Control` outside any container keeps the `position` and `size` it has. Inside a container
 //! (`BoxContainer` and its `VBoxContainer`/`HBoxContainer`, `MarginContainer`, `CenterContainer`,
-//! `GridContainer`, `PanelContainer`) the container decides both, from the children's minimum sizes
+//! `GridContainer`, `PanelContainer`, `ScrollContainer`, `TabContainer`) the container decides both, from the children's minimum sizes
 //! (`custom_minimum_size`, or what the text of a `Label` or `Button` needs) and their size flags
 //! (`size_flags_horizontal`/`size_flags_vertical`: 1 fill, 2 expand, 4 centre, 8 end;
 //! `size_flags_stretch_ratio` shares the room expanding children split).
@@ -15,9 +15,14 @@
 
 mod controls;
 mod text;
+mod views;
 
 pub use controls::{grabbed_fraction, grabber, shown, Range, CHECK_GAP, FIELD_PADDING, GRABBER};
 pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
+pub use views::{
+    current_tab, is_shown, list_scroll, pages, row_count, row_height, row_text, scroll, tab_height,
+    tab_tops, tabs, Scroll, Tab, BAR, MAX_ROWS, TAB_PADDING,
+};
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
@@ -49,6 +54,7 @@ pub struct Placed {
 #[derive(Debug, Default)]
 pub struct Layout {
     placed: HashMap<Handle<Node>, Placed>,
+    scrolls: HashMap<Handle<Node>, Scroll>,
 }
 
 impl Layout {
@@ -118,10 +124,6 @@ fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
     tree.node(h)
         .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control"))
-}
-
-fn visible(tree: &SceneTree, h: Handle<Node>) -> bool {
-    !matches!(tree.property(h, "visible"), Some(Variant::Bool(false)))
 }
 
 fn num(v: Option<&Variant>) -> Option<f32> {
@@ -211,6 +213,33 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
         })
+    } else if kind == "ScrollContainer" {
+        // It only needs room along the axes it does not scroll.
+        let (sx, sy) = views::scrolls(tree, h);
+        let inner = managed_children(tree, h)
+            .first()
+            .map(|k| min_of(tree, *k, depth + 1, widths))
+            .unwrap_or(Vec2::ZERO);
+        Vec2::new(
+            if sx {
+                0.0
+            } else {
+                inner.x + if sy { BAR } else { 0.0 }
+            },
+            if sy {
+                0.0
+            } else {
+                inner.y + if sx { BAR } else { 0.0 }
+            },
+        )
+    } else if kind == "TabContainer" {
+        // As large as its largest page, so it keeps its size when the page changes.
+        let inner = pages(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+            max2(m, min_of(tree, *k, depth + 1, widths))
+        });
+        Vec2::new(inner.x, inner.y + tab_height(tree, h))
+    } else if kind == "ItemList" {
+        Vec2::new(font_size(tree, h) * 3.0, row_height(tree, h) * 2.0)
     } else if kind == "GridContainer" {
         let (cols, rows) = grid_tracks(tree, h, depth, widths);
         let (hs, vs) = grid_gaps(tree, h);
@@ -316,7 +345,7 @@ fn managed_children(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
             n.children()
                 .iter()
                 .copied()
-                .filter(|c| is_control(tree, *c) && visible(tree, *c))
+                .filter(|c| is_control(tree, *c) && is_shown(tree, *c))
                 .collect()
         })
         .unwrap_or_default()
@@ -395,6 +424,20 @@ fn place(
     } else if kind == "PanelContainer" {
         for k in kids {
             put(k, Vec2::ZERO, size, out);
+        }
+    } else if kind == "ScrollContainer" {
+        if let Some(k) = kids.first().copied() {
+            let min = min_of(tree, k, depth + 1, widths);
+            let (scroll, content) = views::scroll_of(tree, h, k, size, min);
+            out.scrolls.insert(h, scroll);
+            let at = Vec2::new(-scroll.offset.x, -scroll.offset.y);
+            put(k, at, content, out);
+        }
+    } else if kind == "TabContainer" {
+        let top = tab_tops(tree, h, size).1;
+        let room = Vec2::new(size.x, (size.y - tab_height(tree, h)).max(0.0));
+        for k in kids {
+            put(k, Vec2::new(0.0, top), room, out);
         }
     } else if kind == "CenterContainer" {
         for k in kids {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Turns a scene tree into a painting-ordered list of shapes.
 
+use crate::clip::Clip;
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
@@ -365,6 +366,7 @@ struct Frame {
     world: Transform2D,
     z: i64,
     modulate: Color,
+    clip: Option<Clip>,
 }
 
 /// Builds the draw list for a scene: shapes in painting order (by `z`, ties in tree order) and the
@@ -392,12 +394,14 @@ pub(crate) fn build_with_nodes(
         world: Transform2D::IDENTITY,
         z: 0,
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+        clip: None,
     }];
     while let Some(f) = stack.pop() {
         let Some(node) = tree.node(f.node) else {
             continue;
         };
-        if !matches!(tree.property(f.node, "visible"), Some(Variant::Bool(false))) {
+        if orbe_ui::is_shown(tree, f.node) {
+            let first = list.items.len();
             let world = f
                 .world
                 .then(local_transform_in(tree, Some(&layout), f.node));
@@ -509,7 +513,9 @@ pub(crate) fn build_with_nodes(
                             z,
                             modulate,
                         };
-                        crate::widgets::draw(tree, textures, kind, &place, &mut list, &mut nodes);
+                        crate::widgets::draw(
+                            tree, &layout, textures, kind, &place, &mut list, &mut nodes,
+                        );
                     }
                 }
                 orbe_particles::KIND => {
@@ -603,6 +609,20 @@ pub(crate) fn build_with_nodes(
                 }
                 _ => {}
             }
+            let mut clip = f.clip;
+            if let Some(clip) = &clip {
+                let drawn = list.items.split_off(first);
+                nodes.truncate(first);
+                for item in drawn.into_iter().filter_map(|i| clip.apply(i)) {
+                    list.items.push(item);
+                    nodes.push(f.node);
+                }
+            }
+            if node.kind() == "ScrollContainer" {
+                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node) {
+                    clip = Some(Clip::new(world, s.view, clip.as_ref()));
+                }
+            }
             // Children are pushed in reverse so the first child is painted first.
             for &child in node.children().iter().rev() {
                 stack.push(Frame {
@@ -610,6 +630,7 @@ pub(crate) fn build_with_nodes(
                     world,
                     z,
                     modulate,
+                    clip: clip.clone(),
                 });
             }
         }

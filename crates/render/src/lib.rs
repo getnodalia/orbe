@@ -19,6 +19,7 @@
 //! `centered`, `texture_filter` (`"nearest"` or `"linear"`) and `color` on `Sprite2D`; `position`
 //! and `zoom` on `Camera2D`. The CPU rasteriser draws sprites; the GPU backend does not yet.
 
+mod clip;
 mod draw;
 mod font;
 mod mesh;

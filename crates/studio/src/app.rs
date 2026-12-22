@@ -736,6 +736,13 @@ impl Studio {
                         }),
                         down: *pressed,
                     }),
+                    egui::Event::MouseWheel { unit, delta, .. } if over => {
+                        game.turn_wheel(orbe_runtime::wheel_units(
+                            delta.x,
+                            delta.y,
+                            *unit == egui::MouseWheelUnit::Point,
+                        ));
+                    }
                     _ => {}
                 }
             }

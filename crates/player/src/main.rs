@@ -317,6 +317,13 @@ impl Running {
                         }),
                         down: *pressed,
                     }),
+                    egui::Event::MouseWheel { unit, delta, .. } => {
+                        self.game.turn_wheel(orbe_runtime::wheel_units(
+                            delta.x,
+                            delta.y,
+                            *unit == egui::MouseWheelUnit::Point,
+                        ));
+                    }
                     _ => {}
                 }
             }
