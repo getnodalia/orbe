@@ -62,6 +62,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Game", "Juego"),
     ("Game view", "Vista del juego"),
     ("General", "General"),
+    (
+        "Give the layer a texture or a colour in the inspector",
+        "Dale a la capa una textura o un color en el inspector",
+    ),
     ("Gravity", "Gravedad"),
     ("Imported {}", "Importada {}"),
     ("Inputs", "Entradas"),
@@ -82,6 +86,8 @@ const SPANISH: &[(&str, &str)] = &[
     ("Metallic", "Metálico"),
     ("Minimize", "Minimizar"),
     ("More properties", "Más propiedades"),
+    ("Move (V)", "Mover (V)"),
+    ("Move a tile layer", "Mover una capa de casillas"),
     ("Name", "Nombre"),
     ("Near", "Cerca"),
     ("New action", "Nueva acción"),
@@ -92,6 +98,12 @@ const SPANISH: &[(&str, &str)] = &[
     ("Open", "Abrir"),
     ("Opened {}", "Abierto {}"),
     ("Orbe scene", "Escena de Orbe"),
+    ("Paint (B)", "Pintar (B)"),
+    ("Paint tiles", "Pintar casillas"),
+    (
+        "Painting with the layer's colour",
+        "Pintando con el color de la capa",
+    ),
     ("Part of Nodalia · Creator", "Parte de Nodalia · Creator"),
     ("Physics", "Física"),
     ("Pixels", "Píxeles"),
@@ -143,7 +155,23 @@ const SPANISH: &[(&str, &str)] = &[
     ("Text", "Texto"),
     ("Texture", "Textura"),
     ("The export stopped", "La exportación se detuvo"),
+    (
+        "The layer holds no more tiles",
+        "La capa no admite más casillas",
+    ),
     ("The player is missing: {}", "Falta el reproductor: {}"),
+    (
+        "The tile sheet is not loaded",
+        "La hoja de casillas no está cargada",
+    ),
+    (
+        "The tile sheet is smaller than one tile",
+        "La hoja de casillas es menor que una casilla",
+    ),
+    (
+        "The tile sheet is too large to show",
+        "La hoja de casillas es demasiado grande para mostrarla",
+    ),
     ("Theme", "Tema"),
     (
         "This platform has no player to export with",

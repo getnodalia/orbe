@@ -2133,6 +2133,7 @@ dependencies = [
  "orbe-runtime",
  "orbe-scene",
  "orbe-speaker",
+ "orbe-tiles",
  "rfd",
 ]
 

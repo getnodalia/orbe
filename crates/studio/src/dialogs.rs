@@ -15,7 +15,7 @@ pub const WEBSITE: &str = "https://getnodalia.com/orbe";
 pub const SOURCE: &str = "https://github.com/getnodalia/orbe";
 
 /// The shortcuts the editor answers to, as (keys, what they do).
-pub fn shortcuts() -> [(&'static str, &'static str); 7] {
+pub fn shortcuts() -> [(&'static str, &'static str); 9] {
     [
         ("Ctrl+O", "Open"),
         ("Ctrl+S", "Save"),
@@ -24,6 +24,8 @@ pub fn shortcuts() -> [(&'static str, &'static str); 7] {
         ("Ctrl+Shift+Z", "Redo"),
         ("Ctrl+Y", "Redo"),
         ("F5", "Play or stop"),
+        ("V", "Move a tile layer"),
+        ("B", "Paint tiles"),
     ]
 }
 
