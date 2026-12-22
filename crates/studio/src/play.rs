@@ -71,6 +71,16 @@ impl Play {
         self.game.handle(Event::MousePosition(position));
     }
 
+    /// Says which point of the scene the pointer is over.
+    pub fn point_at(&mut self, world: Vec2) {
+        self.game.point_at(world);
+    }
+
+    /// Feeds typed text to the game.
+    pub fn type_text(&mut self, text: &str) {
+        self.game.type_text(text);
+    }
+
     /// Runs the game for `dt` seconds (a stalled frame counts as a short one).
     pub fn step(&mut self, dt: f64) {
         let dt = if dt.is_finite() {

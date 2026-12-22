@@ -24,14 +24,14 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons (the `BaseButton` family) answer the left mouse button and call their own script's `_pressed()` and `_toggled(on)` (see the `buttons` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders and text fields answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)` and `_text_submitted(text)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
 //! `bodies` module for their properties), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
 mod animation;
 mod areas;
 mod bodies;
-mod buttons;
+mod controls;
 mod navigation;
 mod sound;
 mod tiles;
@@ -41,7 +41,7 @@ use animation::Animations;
 use areas::Areas;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::Bodies;
-use buttons::Buttons;
+use controls::{Controls, Frame};
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
@@ -57,6 +57,8 @@ use timers::Timers;
 pub const MAX_SCRIPTS: usize = 10_000;
 /// Most lines the log keeps; older ones are dropped.
 pub const MAX_LOG_LINES: usize = 1_000;
+/// Most typed characters one update takes.
+pub const MAX_TYPED: usize = 10_000;
 /// Most animations a game may play at once.
 pub const MAX_ANIMATIONS: usize = 1_000;
 
@@ -94,7 +96,9 @@ pub struct Game {
     sounds: Sounds,
     timers: Timers,
     areas: Areas,
-    buttons: Buttons,
+    controls: Controls,
+    typed: String,
+    pointer: Option<Vec2>,
     navigation: Navigation,
     animations: Animations,
     area_events: Vec<AreaEvent>,
@@ -243,7 +247,9 @@ impl Game {
             sounds,
             timers,
             areas: Areas::default(),
-            buttons: Buttons::default(),
+            controls: Controls::default(),
+            typed: String::new(),
+            pointer: None,
             navigation: Navigation::default(),
             animations: Animations::default(),
             area_events: Vec::new(),
@@ -339,6 +345,21 @@ impl Game {
         self.input.handle(event);
     }
 
+    /// Feeds typed (or pasted) text; the focused text field takes it at the next
+    /// [`Game::update`]. At most [`MAX_TYPED`] characters are kept for one update.
+    pub fn type_text(&mut self, text: &str) {
+        let room = MAX_TYPED.saturating_sub(self.typed.chars().count());
+        self.typed.extend(text.chars().take(room));
+    }
+
+    /// Says which point of the scene the pointer is over, for a front end that draws through a
+    /// camera; until it is called, controls take the mouse position as that point.
+    pub fn point_at(&mut self, world: Vec2) {
+        if world.is_finite() {
+            self.pointer = Some(world);
+        }
+    }
+
     /// Advances the game by `dt` seconds: new `_ready()` calls first, then `_process(dt)` on every
     /// script in tree order. Non-finite or negative `dt` counts as zero.
     pub fn update(&mut self, dt: f64) {
@@ -358,7 +379,16 @@ impl Game {
         }
         self.animations.step(&mut self.tree, step);
         let fired = self.timers.step(&mut self.tree, dt);
-        let clicks = self.buttons.step(&mut self.tree, &self.input);
+        let typed = std::mem::take(&mut self.typed);
+        let signals = self.controls.step(
+            &mut self.tree,
+            &Frame {
+                input: &self.input,
+                pointer: self.pointer.unwrap_or(self.input.mouse_position()),
+                typed: &typed,
+                dt,
+            },
+        );
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
@@ -417,16 +447,11 @@ impl Game {
                             .map(|_| ());
                 }
             }
-            for c in clicks.iter().filter(|c| c.node == s.node) {
-                if result.is_ok() && s.vm.has_function("_pressed") {
-                    result = s.vm.call("_pressed", &[], &mut host).map(|_| ());
-                }
-                if let Some(on) = c.toggled {
-                    if result.is_ok() && s.vm.has_function("_toggled") {
-                        result =
-                            s.vm.call("_toggled", &[Variant::Bool(on)], &mut host)
-                                .map(|_| ());
-                    }
+            for signal in signals.iter().filter(|c| c.node == s.node) {
+                if result.is_ok() && s.vm.has_function(signal.name) {
+                    result =
+                        s.vm.call(signal.name, signal.arg.as_slice(), &mut host)
+                            .map(|_| ());
                 }
             }
             if result.is_ok() && s.vm.has_function("_process") {

@@ -13,8 +13,10 @@
 //! `.../margin_left|top|right|bottom` (default 0). Everything read is hostile: non-finite or huge
 //! numbers are clamped, nesting is bounded.
 
+mod controls;
 mod text;
 
+pub use controls::{grabbed_fraction, grabber, shown, Range, CHECK_GAP, FIELD_PADDING, GRABBER};
 pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
 
 use orbe_core::{Handle, Variant};
@@ -221,8 +223,28 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         } else {
             text_size(tree, h, 0.0, 0.0)
         }
+    } else if kind == "CheckBox" || kind == "CheckButton" {
+        // The box is as wide as the text is high, the switch twice that.
+        let fs = font_size(tree, h);
+        let mark = if kind == "CheckBox" { fs } else { fs * 2.0 };
+        let text = text_size(tree, h, 0.0, 0.0);
+        let gap = if text.x > 0.0 { CHECK_GAP } else { 0.0 };
+        Vec2::new(mark + gap + text.x, fs * 1.25 + 8.0)
     } else if orbe_classes::is_a(kind, "BaseButton") {
         text_size(tree, h, 16.0, 8.0)
+    } else if kind == "LineEdit" {
+        let fs = font_size(tree, h);
+        Vec2::new(
+            fs * 0.75 * 4.0 + FIELD_PADDING * 2.0,
+            fs * 1.25 + FIELD_PADDING * 2.0,
+        )
+    } else if kind == "HSlider" {
+        Vec2::new(GRABBER * 3.0, GRABBER)
+    } else if kind == "VSlider" {
+        Vec2::new(GRABBER, GRABBER * 3.0)
+    } else if kind == "ProgressBar" {
+        let fs = font_size(tree, h);
+        Vec2::new(fs * 0.75 * 4.0, fs * 1.25 + 4.0)
     } else {
         Vec2::ZERO
     };
@@ -236,10 +258,7 @@ fn wrapped_size(tree: &SceneTree, h: Handle<Node>, width: Option<f32>) -> Vec2 {
         Some(Variant::Str(s)) if !s.is_empty() => s.as_str(),
         _ => return Vec2::ZERO,
     };
-    let fs = num(tree.property(h, "font_size"))
-        .filter(|f| *f > 0.0)
-        .unwrap_or(16.0)
-        .min(1000.0);
+    let fs = font_size(tree, h);
     let mode = Wrap::from_value(tree.property(h, "autowrap_mode"));
     let lines = wrap(text, width.unwrap_or(0.0), mode, &|_| fs * 0.75).len();
     Vec2::new(0.0, lines as f32 * fs * 1.25)
@@ -250,10 +269,7 @@ fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 
         Some(Variant::Str(s)) => s.as_str(),
         _ => "",
     };
-    let fs = num(tree.property(h, "font_size"))
-        .filter(|f| *f > 0.0)
-        .unwrap_or(16.0)
-        .min(1000.0);
+    let fs = font_size(tree, h);
     let lines = text.split('\n').count().max(1) as f32;
     let longest = text
         .split('\n')
@@ -265,6 +281,14 @@ fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 
         longest * fs * 0.75 * shown + pad_x * 2.0,
         lines * fs * 1.25 * shown + pad_y * 2.0,
     )
+}
+
+/// The `font_size` of a control: 16 when unset or not usable.
+pub fn font_size(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    num(tree.property(h, "font_size"))
+        .filter(|f| *f > 0.0)
+        .unwrap_or(16.0)
+        .min(1000.0)
 }
 
 fn vertical(tree: &SceneTree, h: Handle<Node>) -> bool {

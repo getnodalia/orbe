@@ -26,6 +26,7 @@ mod pick;
 mod raster;
 mod text;
 mod texture;
+mod widgets;
 
 pub use draw::{
     build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, FULL_UV,

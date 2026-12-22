@@ -527,8 +527,6 @@ fn click_scene() -> (SceneTree, Handle<Node>, Handle<Node>) {
     let b = t.add_child(r, "Sound", "CheckButton").unwrap();
     t.set_property(b, "text", Variant::Str("Sound".into()))
         .unwrap();
-    t.set_property(b, "toggle_mode", Variant::Bool(true))
-        .unwrap();
     t.set_property(
         b,
         "script",
@@ -1003,4 +1001,161 @@ fn scripts_read_and_write_cells() {
     let mut g = Game::new(t, InputMap::new());
     g.update(0.1);
     assert_eq!(g.log(), ["(4, 1)", "nil"]);
+}
+
+/// One control filling a 116 by 16 (or taller) box, whose script prints every report.
+fn control_game(kind: &str, size: Vec2, props: &[(&str, Variant)]) -> (Game, Handle<Node>) {
+    let mut t = SceneTree::new("Form", "Node2D").unwrap();
+    let r = t.root();
+    let h = t.add_child(r, "Field", kind).unwrap();
+    t.set_property(h, "size", Variant::Vec2(size)).unwrap();
+    let script = "fn _value_changed(v) { print(\"value \" + str(v)) }\n\
+                  fn _text_changed(t) { print(\"text \" + str(t)) }\n\
+                  fn _text_submitted(t) { print(\"sent \" + str(t)) }";
+    t.set_property(h, "script", Variant::Str(script.into()))
+        .unwrap();
+    for (k, v) in props {
+        t.set_property(h, k, v.clone()).unwrap();
+    }
+    (Game::new(t, InputMap::new()), h)
+}
+
+fn field(g: &Game, h: Handle<Node>) -> (String, i64) {
+    match (
+        g.tree().property(h, "text"),
+        g.tree().property(h, "caret_column"),
+    ) {
+        (Some(Variant::Str(s)), Some(Variant::Int(i))) => (s.clone(), *i),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_slider_follows_the_drag_and_reports_each_new_value() {
+    let (mut g, h) = control_game("HSlider", Vec2::new(116.0, 16.0), &[]);
+    mouse(&mut g, 58.0, 8.0, Some(true));
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(50.0)));
+    // The drag goes on outside the slider and stops at its end.
+    mouse(&mut g, 900.0, 300.0, None);
+    g.update(0.016);
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(100.0)));
+    assert_eq!(g.log(), ["value 50", "value 100"]);
+    mouse(&mut g, 900.0, 300.0, Some(false));
+    g.update(0.016);
+    mouse(&mut g, 8.0, 8.0, None);
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(100.0)));
+    // It kept the focus, so the arrows along it change it by a step.
+    key_down(&mut g, "ArrowLeft");
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(99.0)));
+}
+
+#[test]
+fn a_locked_slider_and_field_stay_as_they_are() {
+    let locked = [("editable", Variant::Bool(false))];
+    let (mut g, h) = control_game("VSlider", Vec2::new(16.0, 116.0), &locked);
+    mouse(&mut g, 8.0, 8.0, Some(true));
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), None);
+    let (mut g, h) = control_game("LineEdit", Vec2::new(116.0, 30.0), &locked);
+    mouse(&mut g, 8.0, 8.0, Some(true));
+    g.update(0.016);
+    g.type_text("no");
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "text"), None);
+}
+
+#[test]
+fn a_field_takes_what_is_typed_and_edits_at_its_caret() {
+    let (mut g, h) = control_game("LineEdit", Vec2::new(200.0, 36.0), &[]);
+    // Nothing has the focus yet.
+    g.type_text("lost");
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "text"), None);
+    mouse(&mut g, 20.0, 10.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 20.0, 10.0, Some(false));
+    g.type_text("a\u{f1}o\n\u{7}s");
+    g.update(0.016);
+    assert_eq!(field(&g, h), ("a\u{f1}os".into(), 4));
+    key_down(&mut g, "ArrowLeft");
+    key_down(&mut g, "Backspace");
+    assert_eq!(field(&g, h), ("a\u{f1}s".into(), 2));
+    key_down(&mut g, "Home");
+    key_down(&mut g, "Delete");
+    assert_eq!(field(&g, h), ("\u{f1}s".into(), 0));
+    key_down(&mut g, "Enter");
+    assert_eq!(
+        g.log(),
+        [
+            "text a\u{f1}os",
+            "text a\u{f1}s",
+            "text \u{f1}s",
+            "sent \u{f1}s"
+        ]
+    );
+    // A click puts the caret between the letters (12 wide, from 8).
+    mouse(&mut g, 21.0, 10.0, Some(true));
+    g.update(0.016);
+    assert_eq!(field(&g, h).1, 1);
+    // A click elsewhere takes the focus away.
+    mouse(&mut g, 21.0, 10.0, Some(false));
+    g.update(0.016);
+    mouse(&mut g, 500.0, 500.0, Some(true));
+    g.update(0.016);
+    g.type_text("x");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "\u{f1}s");
+}
+
+#[test]
+fn a_field_stops_at_its_longest_and_a_held_key_repeats() {
+    let most = [("max_length", Variant::Int(5))];
+    let (mut g, h) = control_game("LineEdit", Vec2::new(200.0, 36.0), &most);
+    mouse(&mut g, 20.0, 10.0, Some(true));
+    g.update(0.016);
+    g.type_text("abcdefgh");
+    g.update(0.016);
+    assert_eq!(field(&g, h), ("abcde".into(), 5));
+    let back = Input::Key(orbe_input::key_code("Backspace").unwrap());
+    g.handle(Event::Button {
+        input: back,
+        down: true,
+    });
+    g.update(0.15);
+    g.update(0.15);
+    g.update(0.15);
+    assert_eq!(field(&g, h).0, "abcd", "not yet");
+    for _ in 0..3 {
+        g.update(0.15);
+    }
+    assert_eq!(field(&g, h).0, "a");
+    g.handle(Event::Button {
+        input: back,
+        down: false,
+    });
+    g.update(0.5);
+    g.update(0.5);
+    assert_eq!(field(&g, h).0, "a");
+}
+
+#[test]
+fn controls_answer_where_the_camera_shows_them() {
+    let (t, _, _) = click_scene();
+    let mut g = Game::new(t, InputMap::new());
+    // The camera looks elsewhere: the pointer is at (400, 300) in the picture, over the button
+    // in the scene.
+    mouse(&mut g, 400.0, 300.0, Some(true));
+    g.point_at(Vec2::new(10.0, 5.0));
+    g.update(0.016);
+    mouse(&mut g, 400.0, 300.0, Some(false));
+    g.update(0.016);
+    assert_eq!(g.log(), ["play"]);
+    assert_eq!(
+        g.input.mouse_position(),
+        Vec2::new(400.0, 300.0),
+        "scripts still read the picture's"
+    );
 }

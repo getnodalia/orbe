@@ -172,7 +172,7 @@ fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Optio
         .then_some(points)
 }
 
-fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
+pub(crate) fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
     match tree.property(h, key)? {
         Variant::Color(c) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => Some(*c),
         _ => None,
@@ -182,7 +182,7 @@ fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
 /// The items that paint `text` for `node`: one anti-aliased sprite when its `font` is loaded, else
 /// runs of pixels of the built-in face. Sized by `font_size` (16 when unset).
 #[allow(clippy::too_many_arguments)]
-fn text_items(
+pub(crate) fn text_items(
     tree: &SceneTree,
     textures: &Textures,
     node: Handle<Node>,
@@ -356,7 +356,7 @@ pub(crate) fn local_transform_in(
     Transform2D::from_rotation_scale_origin(rotation, scale, position)
 }
 
-fn multiply(a: Color, b: Color) -> Color {
+pub(crate) fn multiply(a: Color, b: Color) -> Color {
     Color::new(a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a)
 }
 
@@ -490,7 +490,7 @@ pub(crate) fn build_with_nodes(
                 "Panel" | "PanelContainer" => {
                     if let Some(size) = layout.get(f.node).map(|p| p.size) {
                         let c = color(tree, f.node, "color")
-                            .unwrap_or(Color::new(0.07, 0.08, 0.11, 1.0));
+                            .unwrap_or(Color::new(0.007, 0.008, 0.0123, 1.0));
                         list.items.push(DrawItem {
                             world,
                             z,
@@ -500,54 +500,16 @@ pub(crate) fn build_with_nodes(
                         nodes.push(f.node);
                     }
                 }
-                kind if orbe_classes::is_a(kind, "BaseButton") => {
+                kind if crate::widgets::is_widget(kind) => {
                     if let Some(size) = layout.get(f.node).map(|p| p.size) {
-                        let pressed = matches!(
-                            tree.property(f.node, "button_pressed"),
-                            Some(Variant::Bool(true))
-                        );
-                        let focused =
-                            matches!(tree.property(f.node, "focused"), Some(Variant::Bool(true)));
-                        let face = if pressed {
-                            Color::new(0.12, 0.2, 0.42, 1.0)
-                        } else if focused {
-                            Color::new(0.2, 0.27, 0.42, 1.0)
-                        } else {
-                            Color::new(0.13, 0.15, 0.21, 1.0)
-                        };
-                        let face = color(tree, f.node, "color").unwrap_or(face);
-                        list.items.push(DrawItem {
+                        let place = crate::widgets::Place {
+                            node: f.node,
+                            size,
                             world,
                             z,
-                            shape: Shape::Rect(size),
-                            color: multiply(face, modulate),
-                        });
-                        nodes.push(f.node);
-                        if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
-                            let fs = tree
-                                .property(f.node, "font_size")
-                                .and_then(number)
-                                .filter(|v| *v > 0.0)
-                                .unwrap_or(16.0)
-                                .min(10_000.0);
-                            let w = (text.chars().count() as f32 * 0.75 - 0.125) * fs;
-                            let centred = world.then(Transform2D::from_rotation_scale_origin(
-                                0.0,
-                                Vec2::ONE,
-                                Vec2::new((size.x - w) / 2.0, (size.y - fs * 0.875) / 2.0),
-                            ));
-                            text_items(
-                                tree,
-                                textures,
-                                f.node,
-                                centred,
-                                z,
-                                multiply(Color::new(1.0, 1.0, 1.0, 1.0), modulate),
-                                text,
-                                &mut list,
-                                &mut nodes,
-                            );
-                        }
+                            modulate,
+                        };
+                        crate::widgets::draw(tree, textures, kind, &place, &mut list, &mut nodes);
                     }
                 }
                 orbe_particles::KIND => {

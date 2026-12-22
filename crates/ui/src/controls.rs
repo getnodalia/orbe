@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: MIT
+//! What the drawing and the running game must agree on for controls that hold a value: where a
+//! slider's grabber is for a value (and which value is under the pointer), and which part of a
+//! text field's text shows.
+
+use orbe_core::{Handle, Variant};
+use orbe_math::Vec2;
+use orbe_scene::{Node, SceneTree};
+
+/// Side of a slider's grabber.
+pub const GRABBER: f32 = 16.0;
+/// Room between a text field's edge and its text.
+pub const FIELD_PADDING: f32 = 8.0;
+/// Room between a check box or switch and its text.
+pub const CHECK_GAP: f32 = 8.0;
+
+/// The numbers of a `Range` control (`ProgressBar`, `HSlider`, `VSlider`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Range {
+    /// Smallest value.
+    pub min: f64,
+    /// Largest value, never below `min`.
+    pub max: f64,
+    /// Distance between the values it can take; 0 for any value.
+    pub step: f64,
+    /// Its value, between `min` and `max`.
+    pub value: f64,
+}
+
+fn float(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
+    let f = match tree.property(h, key) {
+        Some(Variant::Float(f)) => *f,
+        Some(Variant::Int(i)) => *i as f64,
+        _ => return default,
+    };
+    if f.is_finite() {
+        f.clamp(-1.0e12, 1.0e12)
+    } else {
+        default
+    }
+}
+
+impl Range {
+    /// Reads `min_value`, `max_value`, `step` and `value` (0, 100, 1 and 0 when unset).
+    pub fn read(tree: &SceneTree, h: Handle<Node>) -> Range {
+        let min = float(tree, h, "min_value", 0.0);
+        let max = float(tree, h, "max_value", 100.0).max(min);
+        Range {
+            min,
+            max,
+            step: float(tree, h, "step", 1.0).max(0.0),
+            value: float(tree, h, "value", 0.0).clamp(min, max),
+        }
+    }
+
+    /// How far the value is from the smallest (0) to the largest (1).
+    pub fn fraction(&self) -> f32 {
+        let span = self.max - self.min;
+        if span > 0.0 {
+            ((self.value - self.min) / span) as f32
+        } else {
+            0.0
+        }
+    }
+
+    /// The nearest value it can take to `value`.
+    pub fn snap(&self, value: f64) -> f64 {
+        let value = if value.is_finite() { value } else { self.min };
+        let stepped = if self.step > 0.0 {
+            self.min + ((value - self.min) / self.step).round() * self.step
+        } else {
+            value
+        };
+        stepped.clamp(self.min, self.max)
+    }
+
+    /// The value at `fraction` of the way from the smallest to the largest.
+    pub fn at(&self, fraction: f32) -> f64 {
+        let f = f64::from(fraction);
+        let f = if f.is_finite() {
+            f.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        self.snap(self.min + (self.max - self.min) * f)
+    }
+}
+
+/// Top-left corner of the grabber of a slider of `size` at `fraction`; an upright slider has its
+/// smallest value at the bottom.
+pub fn grabber(size: Vec2, vertical: bool, fraction: f32) -> Vec2 {
+    if vertical {
+        let room = (size.y - GRABBER).max(0.0);
+        Vec2::new((size.x - GRABBER) / 2.0, room * (1.0 - fraction))
+    } else {
+        let room = (size.x - GRABBER).max(0.0);
+        Vec2::new(room * fraction, (size.y - GRABBER) / 2.0)
+    }
+}
+
+/// The fraction whose grabber is centred at `point`, in the slider's own space.
+pub fn grabbed_fraction(size: Vec2, vertical: bool, point: Vec2) -> f32 {
+    let (length, at) = if vertical {
+        (size.y, size.y - point.y)
+    } else {
+        (size.x, point.x)
+    };
+    let room = length - GRABBER;
+    if room > 0.0 && at.is_finite() {
+        ((at - GRABBER / 2.0) / room).clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+/// Which characters of a text field show, as `start..end`, given the width of each, so that the
+/// caret (before character `caret`) is inside `width`.
+pub fn shown(advances: &[f32], caret: usize, width: f32) -> std::ops::Range<usize> {
+    let caret = caret.min(advances.len());
+    let mut start = caret;
+    let mut used = 0.0;
+    while let Some(a) = start.checked_sub(1).and_then(|i| advances.get(i)) {
+        if used + a > width {
+            break;
+        }
+        used += a;
+        start -= 1;
+    }
+    let mut end = caret;
+    while let Some(a) = advances.get(end) {
+        if used + a > width {
+            break;
+        }
+        used += a;
+        end += 1;
+    }
+    start..end
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_range_snaps_and_survives_hostile_numbers() {
+        let mut t = SceneTree::new("Bar", "HSlider").unwrap();
+        let h = t.root();
+        assert_eq!(Range::read(&t, h).at(0.504), 50.0);
+        t.set_property(h, "min_value", Variant::Float(10.0))
+            .unwrap();
+        t.set_property(h, "max_value", Variant::Float(-5.0))
+            .unwrap();
+        t.set_property(h, "value", Variant::Float(1.0e300)).unwrap();
+        let r = Range::read(&t, h);
+        assert_eq!((r.min, r.max, r.value), (10.0, 10.0, 10.0));
+        assert_eq!((r.fraction(), r.at(f32::NAN)), (0.0, 10.0));
+    }
+
+    #[test]
+    fn the_grabber_and_the_pointer_agree() {
+        for vertical in [false, true] {
+            let size = if vertical {
+                Vec2::new(16.0, 116.0)
+            } else {
+                Vec2::new(116.0, 16.0)
+            };
+            let corner = grabber(size, vertical, 0.25);
+            let centre = Vec2::new(corner.x + GRABBER / 2.0, corner.y + GRABBER / 2.0);
+            assert!((grabbed_fraction(size, vertical, centre) - 0.25).abs() < 1e-5);
+        }
+        assert_eq!(grabbed_fraction(Vec2::ZERO, false, Vec2::ZERO), 0.0);
+    }
+
+    #[test]
+    fn a_long_text_shows_the_part_round_the_caret() {
+        let ten = [10.0; 10];
+        assert_eq!(shown(&ten, 0, 35.0), 0..3);
+        assert_eq!(shown(&ten, 10, 35.0), 7..10);
+        assert_eq!(shown(&ten, 2, 35.0), 0..3);
+        assert_eq!(shown(&ten, 99, 1000.0), 0..10);
+        assert_eq!(shown(&[], 3, 10.0), 0..0);
+    }
+}

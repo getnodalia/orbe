@@ -302,6 +302,9 @@ impl Running {
                         input: Input::Key(key_code(*key)),
                         down: *pressed,
                     }),
+                    egui::Event::Text(text) | egui::Event::Paste(text) => {
+                        self.game.type_text(text);
+                    }
                     egui::Event::PointerButton {
                         button, pressed, ..
                     } => self.game.handle(Event::Button {
@@ -339,6 +342,11 @@ impl Running {
         let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);
         let h = ((size.y * scale) as u32).clamp(1, MAX_DIMENSION);
         let tree = self.game.tree();
+        let camera = if is_space(tree) {
+            None
+        } else {
+            orbe_render::scene_camera(tree, &self.content.textures)
+        };
         let image = if is_space(tree) {
             render3d(&prepare(tree, &self.orbit, false), w, h, CLEAR)
         } else {
@@ -383,10 +391,11 @@ impl Running {
                     }
                     if let Some(pos) = response.hover_pos() {
                         let rel = pos - response.rect.min;
-                        self.game.handle(Event::MousePosition(Vec2::new(
-                            rel.x * (1.0 / scale),
-                            rel.y * (1.0 / scale),
-                        )));
+                        // `scale` is pixels of the picture per point on screen.
+                        let at = Vec2::new(rel.x * scale, rel.y * scale);
+                        self.game.handle(Event::MousePosition(at));
+                        self.game
+                            .point_at(orbe_render::image_to_world(camera, w, h, at));
                     }
                 }
             });

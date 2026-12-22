@@ -721,6 +721,9 @@ impl Studio {
                         input: orbe_input::Input::Key(play::key_code(*key)),
                         down: *pressed,
                     }),
+                    egui::Event::Text(text) | egui::Event::Paste(text) if !typing => {
+                        game.type_text(text);
+                    }
                     egui::Event::PointerButton {
                         button, pressed, ..
                     } if over || !*pressed => game.handle(orbe_input::Event::Button {
@@ -1426,6 +1429,7 @@ impl Studio {
                     if let (Some(play), Some(pos)) = (&mut self.play, response.hover_pos()) {
                         let rel = pos - response.rect.min;
                         play.mouse_at(Vec2::new(rel.x * scale, rel.y * scale));
+                        play.point_at(to_world(pos));
                     }
                     let to_screen = |world: Vec2| {
                         let img = orbe_render::world_to_image(camera, w, h, world);
