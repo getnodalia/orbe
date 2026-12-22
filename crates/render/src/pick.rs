@@ -194,6 +194,22 @@ fn square(center: Vec2, reach: f32) -> Vec<Vec2> {
 /// The corners of what `node` draws, in world coordinates; a body or a camera, which draw
 /// nothing, give the corners of their [`Guide`]; `None` for anything else.
 pub fn outline(tree: &SceneTree, textures: &Textures, node: Handle<Node>) -> Option<Vec<Vec2>> {
+    // A control is outlined by the box the interface gave it, not by one of its letters.
+    if let Some(size) = orbe_ui::layout(tree).get(node).map(|p| p.size) {
+        if size.x > 0.0 && size.y > 0.0 {
+            let world = world_transform(tree, node);
+            let corners: Vec<Vec2> = [
+                Vec2::ZERO,
+                Vec2::new(size.x, 0.0),
+                size,
+                Vec2::new(0.0, size.y),
+            ]
+            .into_iter()
+            .map(|p| world.apply(p))
+            .collect();
+            return corners.iter().all(|p| p.is_finite()).then_some(corners);
+        }
+    }
     let (list, nodes) = build_with_nodes(tree, textures);
     let Some(item) = list
         .items
@@ -289,6 +305,21 @@ fn inside_polygon(p: Vec2, points: &[Vec2]) -> bool {
 mod tests {
     use super::*;
     use orbe_core::Variant;
+
+    #[test]
+    fn a_control_in_a_container_is_outlined_by_its_box() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let list = t.add_child(root, "List", "VBoxContainer").unwrap();
+        t.set_property(list, "size", Variant::Vec2(Vec2::new(200.0, 100.0)))
+            .unwrap();
+        let label = t.add_child(list, "Text", "Label").unwrap();
+        t.set_property(label, "text", Variant::Str("Hi".into()))
+            .unwrap();
+        let corners = outline(&t, &Textures::default(), label).unwrap();
+        assert_eq!(corners.len(), 4);
+        assert_eq!(corners[1].x - corners[0].x, 200.0);
+    }
 
     fn rect(tree: &mut SceneTree, name: &str, at: (f32, f32), size: f32) -> Handle<Node> {
         let root = tree.root();

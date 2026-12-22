@@ -41,6 +41,8 @@ pub enum Field {
     Text,
     /// One of a few values: the stored text and the English name shown.
     Choice(&'static [(&'static str, &'static str)]),
+    /// One of a few values stored as a number: its digits and the English name shown.
+    IntChoice(&'static [(&'static str, &'static str)]),
 }
 
 /// One property of a node kind.
@@ -234,6 +236,24 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(16.0),
                 ),
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec(
+                    "horizontal_alignment",
+                    "Align",
+                    Field::IntChoice(&[("0", "Left"), ("1", "Center"), ("2", "Right")]),
+                    Variant::Int(0),
+                ),
+                spec(
+                    "vertical_alignment",
+                    "Vertical",
+                    Field::IntChoice(&[("0", "Top"), ("1", "Middle"), ("2", "Bottom")]),
+                    Variant::Int(0),
+                ),
+                spec(
+                    "autowrap_mode",
+                    "Wrap",
+                    Field::IntChoice(&[("0", "Off"), ("2", "Words"), ("3", "Smart")]),
+                    Variant::Int(0),
+                ),
             ],
         }),
         "Line2D" => out.push(Section {
@@ -565,6 +585,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
         Field::Text | Field::Choice(_) => matches!(value, Variant::Str(_)),
+        Field::IntChoice(_) => matches!(value, Variant::Int(_)),
     };
     if fits {
         value.clone()
@@ -832,6 +853,18 @@ fn editor(
             let picked = segments(ui, look, options, current, rect, id);
             let changed = picked.is_some();
             (picked.map(|s| Variant::Str(s.to_string())), changed)
+        }
+        Field::IntChoice(options) => {
+            let current = match value {
+                Variant::Int(i) => i.to_string(),
+                _ => String::new(),
+            };
+            let picked = segments(ui, look, options, &current, rect, id);
+            let changed = picked.is_some();
+            (
+                picked.and_then(|s| s.parse().ok()).map(Variant::Int),
+                changed,
+            )
         }
     }
 }
@@ -1204,6 +1237,7 @@ mod tests {
                         keys.push(s.key);
                         let fits = match s.field {
                             Field::Bool => matches!(s.default, Variant::Bool(_)),
+                            Field::IntChoice(_) => matches!(s.default, Variant::Int(_)),
                             Field::Int => matches!(s.default, Variant::Int(_)),
                             Field::Float { .. } | Field::Angle => {
                                 matches!(s.default, Variant::Float(_))
@@ -1253,6 +1287,7 @@ mod tests {
                         Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                         Field::Color => matches!(s.default, Variant::Color(_)),
                         Field::Text | Field::Choice(_) => matches!(s.default, Variant::Str(_)),
+                        Field::IntChoice(_) => matches!(s.default, Variant::Int(_)),
                     };
                     assert!(fits, "{kind}.{} has a default of another type", s.key);
                 }
