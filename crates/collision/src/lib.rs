@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! The collision shapes of a scene's nodes, for the game that simulates them and the editor that
-//! draws them.
+//! draws them. This is about flat scenes; [`space`] is the same for those in three dimensions.
 //!
 //! A body or an area is made of its `CollisionShape2D` and `CollisionPolygon2D` children. One that
 //! has none is made of the shape in its own properties, a box of 32 by 32 unless they say
@@ -29,8 +29,10 @@ use orbe_scene::{Node, SceneTree};
 use std::f32::consts::{PI, TAU};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+pub mod space;
+
 /// Deepest a node may be for its place to be worked out.
-const MAX_DEPTH: usize = 1_024;
+pub(crate) const MAX_DEPTH: usize = 1_024;
 /// Half the length of a boundary, and how deep it is solid.
 const FAR: f32 = 50_000.0;
 /// The sides a circle is drawn with.
@@ -506,10 +508,12 @@ pub fn digest(value: Option<&Variant>, hasher: &mut impl Hasher) {
         Some(Variant::Int(i)) => i.hash(hasher),
         Some(Variant::Float(f)) => f.to_bits().hash(hasher),
         Some(Variant::Vec2(v)) => put(2, &[v.x.to_bits(), v.y.to_bits()]),
+        Some(Variant::Vec3(v)) => put(4, &[v.x.to_bits(), v.y.to_bits(), v.z.to_bits()]),
         Some(Variant::Str(s)) => s.hash(hasher),
         Some(Variant::Array(items)) => {
             items.len().hash(hasher);
-            for i in items.iter().take(MAX_OUTLINE * 2) {
+            // A few thousand of them, all along the list, tell long lists apart.
+            for i in items.iter().step_by(items.len() / (MAX_OUTLINE * 4) + 1) {
                 // Lists of lists do not describe shapes.
                 if !matches!(i, Variant::Array(_)) {
                     digest(Some(i), hasher);

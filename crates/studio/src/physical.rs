@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! What the inspector shows of the nodes the 2D physics reads: the shapes, the bodies, the joints
-//! and the rays.
+//! and the rays. Those of the 3D physics are in [`crate::solid`].
 
 use crate::inspector::{between, spec, Field, Section, Spec};
+use crate::solid;
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
@@ -31,7 +32,13 @@ fn length(key: &'static str, label: &'static str, default: f64) -> Spec {
     )
 }
 
-fn number(key: &'static str, label: &'static str, most: f64, speed: f64, default: f64) -> Spec {
+pub(crate) fn number(
+    key: &'static str,
+    label: &'static str,
+    most: f64,
+    speed: f64,
+    default: f64,
+) -> Spec {
     spec(
         key,
         label,
@@ -40,7 +47,7 @@ fn number(key: &'static str, label: &'static str, most: f64, speed: f64, default
     )
 }
 
-fn signed(key: &'static str, label: &'static str, speed: f64, default: f64) -> Spec {
+pub(crate) fn signed(key: &'static str, label: &'static str, speed: f64, default: f64) -> Spec {
     let field = between(-1.0e6, 1.0e6, speed);
     spec(key, label, field, Variant::Float(default))
 }
@@ -49,19 +56,19 @@ fn place(key: &'static str, label: &'static str, x: f32, y: f32) -> Spec {
     spec(key, label, Field::Vec2, Variant::Vec2(Vec2::new(x, y)))
 }
 
-fn switch(key: &'static str, label: &'static str, on: bool) -> Spec {
+pub(crate) fn switch(key: &'static str, label: &'static str, on: bool) -> Spec {
     spec(key, label, Field::Bool, Variant::Bool(on))
 }
 
-fn angle(key: &'static str, label: &'static str, default: f64) -> Spec {
+pub(crate) fn angle(key: &'static str, label: &'static str, default: f64) -> Spec {
     spec(key, label, Field::Angle, Variant::Float(default))
 }
 
-fn layers(key: &'static str, label: &'static str) -> Spec {
+pub(crate) fn layers(key: &'static str, label: &'static str) -> Spec {
     spec(key, label, Field::Layers, Variant::Int(1))
 }
 
-fn body(key: &'static str, label: &'static str) -> Spec {
+pub(crate) fn body(key: &'static str, label: &'static str) -> Spec {
     spec(key, label, Field::Body, Variant::Str(String::new()))
 }
 
@@ -91,7 +98,7 @@ fn one_way() -> Vec<Spec> {
     ]
 }
 
-fn reach() -> Section {
+pub(crate) fn reach() -> Section {
     Section {
         title: "Collision",
         specs: vec![
@@ -101,14 +108,14 @@ fn reach() -> Section {
     }
 }
 
-fn surface() -> [Spec; 2] {
+pub(crate) fn surface() -> [Spec; 2] {
     [
         number("friction", "Friction", 10.0, 0.01, 0.4),
         number("restitution", "Bounce", 1.0, 0.01, 0.0),
     ]
 }
 
-fn titled(title: &'static str, specs: Vec<Spec>) -> Section {
+pub(crate) fn titled(title: &'static str, specs: Vec<Spec>) -> Section {
     Section { title, specs }
 }
 
@@ -208,13 +215,16 @@ pub fn sections(kind: &str) -> Vec<Section> {
             length("length", "Length", 50.0),
             length("initial_offset", "Starts at", 25.0),
         ])],
-        _ => Vec::new(),
+        _ => solid::sections(kind),
     }
 }
 
 /// Whether `key` matters for the node as it is now: a circle has a radius and no size, and a body
 /// whose shapes are nodes of their own has none itself.
 pub fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
+    if tree.node(h).is_some_and(|n| n.kind().ends_with("3D")) {
+        return solid::relevant(key, tree, h);
+    }
     let on = |k: &str| orbe_collision::flag(tree, h, k, false);
     match key {
         "one_way_collision_margin" => return on("one_way_collision"),
@@ -251,11 +261,17 @@ pub fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
 
 /// The bodies a joint `from` can name and the path to each.
 pub fn bodies(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
+    let solid = tree.node(from).is_some_and(|n| n.kind().ends_with("3D"));
+    let is_body = if solid {
+        orbe_collision::space::is_body
+    } else {
+        orbe_collision::is_body
+    };
     tree.subtree(tree.root())
         .into_iter()
         .filter_map(|h| {
             let node = tree.node(h)?;
-            let path = orbe_collision::is_body(node.kind()).then(|| path(tree, from, h))??;
+            let path = is_body(node.kind()).then(|| path(tree, from, h))??;
             Some((path, node.name().to_string()))
         })
         .collect()
@@ -321,5 +337,13 @@ mod tests {
         );
         assert_eq!(t.find(joint, &found[0].0), Some(wheel));
         assert_eq!(t.find(joint, &found[1].0), Some(ground));
+        // A joint in space names bodies in space only.
+        let hinge = t.add_child(root, "Hinge", "HingeJoint3D").unwrap();
+        t.add_child(root, "Door", "RigidBody3D").unwrap();
+        assert_eq!(
+            bodies(&t, hinge),
+            [("../Door".to_string(), "Door".to_string())]
+        );
+        assert_eq!(bodies(&t, joint).len(), 2);
     }
 }

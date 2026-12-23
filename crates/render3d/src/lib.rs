@@ -26,9 +26,8 @@ mod scene;
 
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use orbit::{is_space, prepare, Orbit};
-pub use pick::{pick, Hit, Ray};
+pub use pick::{pick, Hit, Ray, View};
 pub use raster::render3d;
 pub use scene::{
-    build_scene3d, parent_world, world_transform, Camera3d, DirectionalLight, Material, Object,
-    Scene3d, MAX_OBJECTS,
+    build_scene3d, Camera3d, DirectionalLight, Material, Object, Scene3d, MAX_OBJECTS,
 };

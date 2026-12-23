@@ -120,19 +120,23 @@ impl Orbit {
 
     /// Looks at everything `scene` draws, from far enough to see all of it.
     pub fn frame(&mut self, scene: &Scene3d) {
+        self.frame_with(scene, []);
+    }
+
+    /// Like [`Orbit::frame`], for a scene that also has something at each of `more`.
+    pub fn frame_with(&mut self, scene: &Scene3d, more: impl IntoIterator<Item = Vec3>) {
+        let meshes = scene.objects.iter().flat_map(|object| {
+            let points = object.mesh.positions().iter();
+            points.map(|p| object.world.transform_point(*p))
+        });
+        let points = meshes.chain(more);
         let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
         let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
         let mut any = false;
-        for object in &scene.objects {
-            for p in object.mesh.positions() {
-                let w = object.world.transform_point(*p);
-                if !w.is_finite() {
-                    continue;
-                }
-                any = true;
-                low = Vec3::new(low.x.min(w.x), low.y.min(w.y), low.z.min(w.z));
-                high = Vec3::new(high.x.max(w.x), high.y.max(w.y), high.z.max(w.z));
-            }
+        for w in points.filter(|w| w.is_finite()) {
+            any = true;
+            low = Vec3::new(low.x.min(w.x), low.y.min(w.y), low.z.min(w.z));
+            high = Vec3::new(high.x.max(w.x), high.y.max(w.y), high.z.max(w.z));
         }
         if any {
             let middle = low.lerp(high, 0.5);
@@ -191,6 +195,9 @@ mod tests {
     fn the_camera_looks_at_its_target_from_its_distance() {
         let mut o = Orbit::default();
         o.frame(&build_scene3d(&cube_scene()));
+        let mut wide = Orbit::default();
+        wide.frame_with(&build_scene3d(&cube_scene()), [Vec3::X * 40.0]);
+        assert!(wide.distance() > o.distance() && wide.target().x > o.target().x);
         let c = o.camera();
         let eye = c.world.transform_point(Vec3::ZERO);
         let ahead = c.world.transform_point(Vec3::new(0.0, 0.0, -1.0));

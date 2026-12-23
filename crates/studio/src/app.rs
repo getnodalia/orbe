@@ -7,6 +7,7 @@ use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
 use crate::grips::{self, Grip};
+use crate::guides3d;
 use crate::i18n::{tr, tr_with};
 use crate::inspector;
 use crate::picker::{self, Browse, Launcher};
@@ -151,7 +152,7 @@ pub struct Studio {
     /// Whether the camera has been pointed at the 3D scene being shown.
     space_framed: bool,
     /// The 3D scene as of an editor revision, for picking and outlining.
-    space_scene: Option<(u64, orbe_render3d::Scene3d)>,
+    space_scene: Option<(u64, orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
     /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
     pub(crate) project: Project,
     /// The project settings window's fields.
@@ -1462,7 +1463,9 @@ impl Studio {
                         self.space_framed = false;
                     } else if !self.space_framed {
                         self.space_framed = true;
-                        self.orbit.frame(&orbe_render3d::build_scene3d(tree));
+                        let scene = orbe_render3d::build_scene3d(tree);
+                        let shapes = guides3d::points(&guides3d::guides(tree));
+                        self.orbit.frame_with(&scene, shapes);
                     }
                     let scene = Scene {
                         tree,
@@ -1498,14 +1501,20 @@ impl Studio {
                         empty_hint(ui, look, response.rect);
                     }
                     if space && !playing {
-                        let cached = matches!(&self.space_scene, Some((r, _)) if *r == revision);
+                        let cached = matches!(&self.space_scene, Some((r, ..)) if *r == revision);
                         if !cached {
-                            self.space_scene = Some((revision, orbe_render3d::build_scene3d(tree)));
+                            self.space_scene = Some((
+                                revision,
+                                orbe_render3d::build_scene3d(tree),
+                                guides3d::guides(tree),
+                            ));
                         }
                     }
                     if space {
                         // In space a drag moves the camera and a click picks the mesh under it.
-                        if !playing {
+                        if playing {
+                            space::paint_bare(ui, look, response.rect, tree, &self.orbit);
+                        } else {
                             self.space_input(ui, look, &response, size, actions);
                         }
                         return;

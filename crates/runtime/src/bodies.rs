@@ -3,24 +3,28 @@
 //!
 //! | Kind | What it is |
 //! |---|---|
-//! | `RigidBody2D` | Falls, collides and turns by itself |
-//! | `StaticBody2D` | Stays where the scene puts it |
-//! | `AnimatableBody2D` | Goes where animations and scripts put it, pushing and carrying what it meets |
-//! | `CharacterBody2D` | Moved by its script with `move_and_slide()` (see the `characters` module) |
+//! | `RigidBody2D`, `RigidBody3D` | Falls, collides and turns by itself |
+//! | `StaticBody2D`, `StaticBody3D` | Stays where the scene puts it |
+//! | `AnimatableBody2D`, `AnimatableBody3D` | Goes where animations and scripts put it, pushing and carrying what it meets |
+//! | `CharacterBody2D`, `CharacterBody3D` | Moved by its script with `move_and_slide()` (see the `characters` module) |
 //!
-//! What they are made of is in `orbe-collision`: their `CollisionShape2D` and `CollisionPolygon2D`
+//! What they are made of is in `orbe-collision`: their collision shape and collision polygon
 //! children, or their own `shape`. Properties of all of them: `friction`, `restitution`,
 //! `collision_layer` and `collision_mask` (bits; a body is stopped by those on a layer of its mask).
 //!
-//! A `RigidBody2D` also has `mass` (1; or `density`, for a mass that follows its size),
+//! A rigid body also has `mass` (1; or `density`, for a mass that follows its size),
 //! `velocity` and `angular_velocity`, `gravity_scale`, `linear_damp`, `angular_damp`,
 //! `constant_force`, `constant_torque`, `lock_rotation`, and `freeze` to hold it still. With
 //! `contact_monitor` its script gets `_entered(path)` and `_exited(path)` when it starts and stops
 //! touching something, `touching` lists the paths and `contact_count` says how many there are.
-//! A `StaticBody2D` or `AnimatableBody2D` with `constant_linear_velocity` or
+//! A static or animatable body with `constant_linear_velocity` or
 //! `constant_angular_velocity` carries what is on it along, like a conveyor belt.
 //!
-//! The root's `gravity` (a `vec2`, default `(0, 980)`) sets gravity.
+//! The root's `gravity` sets gravity: a `vec2` (default `(0, 980)`) for 2D bodies, a `vec3`
+//! (default `(0, -9.8, 0)`) for 3D ones. The two kinds are in worlds of their own and never meet.
+//! In 3D, `angular_velocity` and `constant_torque` are an axis times radians per second or torque,
+//! and `axis_lock_linear_x` to `axis_lock_angular_z` stop a rigid body from moving along an axis
+//! or turning around it.
 //!
 //! Tile layers (`TileMapLayer`, `TileMap`) with `solid` set are static too: their tiles are
 //! covered by boxes (see `orbe-tiles`), rebuilt when the tiles, the tile size or the place change.
@@ -32,84 +36,46 @@
 
 use crate::areas::AreaEvent;
 use crate::joints::Joints;
-use orbe_collision::{digest, flag, is_body, nearest_turn, number, put, vector, Pose};
+use crate::space::{kind_in, Motion, Space};
+use orbe_collision::{digest, flag, number};
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
-use orbe_physics::{BodyDef, BodyId, BodyKind, Shape, Traits, World};
 use orbe_scene::{Node, SceneTree};
-use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, HashSet};
-use std::hash::{Hash, Hasher};
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 /// Seconds simulated per physics step.
 pub(crate) const STEP: f64 = 1.0 / 60.0;
-/// Most steps one update may run; the rest of the time is dropped.
-const MAX_STEPS: u32 = 8;
-const DEFAULT_GRAVITY: Vec2 = Vec2 { x: 0.0, y: 980.0 };
 /// Most bodies one that watches its contacts tells about.
 const MAX_TOUCHING: usize = 64;
 
 /// A body node and its place in the physics world.
-struct Linked {
+struct Linked<S: Space> {
     /// `None` while its properties do not make a body.
-    body: Option<BodyId>,
+    body: Option<S::Id>,
     /// What it was made from.
     print: u64,
-    kind: BodyKind,
+    motion: Motion,
     /// Where the node was when it and the body last agreed.
-    seen: Pose,
-    velocity: Vec2,
-    spin: f32,
+    seen: Option<S::Pose>,
+    velocity: S::Vector,
+    spin: S::Spin,
     /// Whether `move_and_slide` moved it since the last step.
     walked: bool,
     /// What it touches, when it watches.
     touching: Vec<Handle<Node>>,
 }
 
-/// The static boxes of one solid tile layer.
-struct Tiles {
-    node: Handle<Node>,
-    key: u64,
-    bodies: Vec<BodyId>,
-}
-
 /// The physics world of a running game and the nodes it drives.
-pub(crate) struct Bodies {
-    pub(crate) world: World,
-    linked: HashMap<Handle<Node>, Linked>,
+pub(crate) struct Bodies<S: Space> {
+    pub(crate) world: S,
+    linked: HashMap<Handle<Node>, Linked<S>>,
     /// The body nodes in the order of the tree, parents first.
     order: Vec<Handle<Node>>,
     /// Which node each body is of.
-    owners: HashMap<BodyId, Handle<Node>>,
-    tiles: Vec<Tiles>,
-    joints: Joints,
-    carry: f64,
+    owners: HashMap<S::Id, Handle<Node>>,
+    extra: S::Extra,
+    joints: Joints<S>,
     problems: Vec<String>,
-}
-
-/// Whether `h` is a tile layer that blocks bodies.
-fn solid(tree: &SceneTree, h: Handle<Node>) -> bool {
-    tree.node(h).is_some_and(|n| orbe_tiles::is_layer(n.kind()))
-        && matches!(tree.property(h, "solid"), Some(Variant::Bool(true)))
-}
-
-/// Where `h` is in the scene's space: the sum of `position` up the tree.
-fn origin(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
-    let mut at = Some(h);
-    let mut sum = Vec2::ZERO;
-    for _ in 0..1024 {
-        let Some(n) = at else { break };
-        if let Some(p) = vector(tree, n, "position").filter(|p| p.is_finite()) {
-            sum = sum + p;
-        }
-        at = tree.node(n).and_then(Node::parent);
-    }
-    sum
-}
-
-/// Where the node stands in the scene.
-pub(crate) fn pose(tree: &SceneTree, h: Handle<Node>) -> Option<Pose> {
-    Pose::of(orbe_collision::world_transform(tree, h))
 }
 
 /// The bits of a layer or mask property.
@@ -122,12 +88,12 @@ pub(crate) fn bits(tree: &SceneTree, h: Handle<Node>, key: &str) -> u32 {
 }
 
 /// How the scene's node moves.
-fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<BodyKind> {
-    Some(match tree.node(h)?.kind() {
-        "RigidBody2D" if !flag(tree, h, "freeze", false) => BodyKind::Dynamic,
-        "RigidBody2D" if number(tree, h, "freeze_mode") == Some(1.0) => BodyKind::Kinematic,
-        "RigidBody2D" | "StaticBody2D" => BodyKind::Static,
-        "AnimatableBody2D" | "CharacterBody2D" => BodyKind::Kinematic,
+pub(crate) fn motion_of<S: Space>(tree: &SceneTree, h: Handle<Node>) -> Option<Motion> {
+    Some(match kind_in::<S>(tree, h)? {
+        "RigidBody" if !flag(tree, h, "freeze", false) => Motion::Dynamic,
+        "RigidBody" if number(tree, h, "freeze_mode") == Some(1.0) => Motion::Kinematic,
+        "RigidBody" | "StaticBody" => Motion::Static,
+        "AnimatableBody" | "CharacterBody" => Motion::Kinematic,
         _ => return None,
     })
 }
@@ -143,73 +109,38 @@ fn speed_key(tree: &SceneTree, h: Handle<Node>) -> &'static str {
 
 /// The linear and angular speed a node asks for: its own when it moves by itself, what it gives
 /// to others when it does not.
-fn speeds(tree: &SceneTree, h: Handle<Node>, kind: BodyKind) -> (Vec2, f32) {
-    let (linear, angular) = match kind {
-        BodyKind::Dynamic => (speed_key(tree, h), "angular_velocity"),
+fn speeds<S: Space>(tree: &SceneTree, h: Handle<Node>, motion: Motion) -> (S::Vector, S::Spin) {
+    let (linear, angular) = match motion {
+        Motion::Dynamic => (speed_key(tree, h), "angular_velocity"),
         _ => ("constant_linear_velocity", "constant_angular_velocity"),
     };
     (
-        vector(tree, h, linear)
-            .filter(|v| v.is_finite())
-            .unwrap_or(Vec2::ZERO),
-        number(tree, h, angular)
-            .filter(|w| w.is_finite())
-            .unwrap_or(0.0),
+        S::vector(tree, h, linear).unwrap_or(S::ZERO),
+        S::spin(tree, h, angular),
     )
 }
 
-fn traits(tree: &SceneTree, h: Handle<Node>) -> Traits {
-    let default = Traits::default();
-    let set = |key: &str, default: f32| number(tree, h, key).unwrap_or(default);
-    Traits {
-        restitution: set("restitution", default.restitution),
-        friction: set("friction", default.friction),
-        gravity_scale: set("gravity_scale", 1.0),
-        linear_damp: set("linear_damp", 0.0),
-        angular_damp: set("angular_damp", 0.0),
-        force: vector(tree, h, "constant_force").unwrap_or(Vec2::ZERO),
-        torque: set("constant_torque", 0.0),
-        layer: bits(tree, h, "collision_layer"),
-        mask: bits(tree, h, "collision_mask"),
-    }
-}
-
 /// A number that changes when the body has to be made anew.
-fn print(tree: &SceneTree, h: Handle<Node>, kind: BodyKind) -> u64 {
+fn print<S: Space>(tree: &SceneTree, h: Handle<Node>, motion: Motion) -> u64 {
     let mut hasher = DefaultHasher::new();
-    (kind as u8).hash(&mut hasher);
-    orbe_collision::fingerprint(tree, h).hash(&mut hasher);
-    for key in ["mass", "density", "lock_rotation"] {
+    motion.hash(&mut hasher);
+    S::fingerprint(tree, h).hash(&mut hasher);
+    for key in S::MADE_FROM {
         digest(tree.property(h, key), &mut hasher);
     }
     hasher.finish()
 }
 
-fn definition(tree: &SceneTree, h: Handle<Node>, kind: BodyKind, at: Pose) -> BodyDef {
-    let mut def = BodyDef::of(kind, orbe_collision::pieces(tree, h), at.position);
-    def.angle = at.angle;
-    match number(tree, h, "density") {
-        Some(d) if tree.property(h, "mass").is_none() => def.density = d,
-        _ => def.mass = Some(number(tree, h, "mass").unwrap_or(1.0)),
-    }
-    def.upright = flag(tree, h, "lock_rotation", false);
-    (def.linear_velocity, def.angular_velocity) = speeds(tree, h, kind);
-    def.traits = traits(tree, h);
-    def
-}
-
-impl Bodies {
+impl<S: Space> Bodies<S> {
     /// Reads every body node of the scene.
-    pub(crate) fn new(tree: &SceneTree) -> Bodies {
-        let gravity = vector(tree, tree.root(), "gravity").unwrap_or(DEFAULT_GRAVITY);
+    pub(crate) fn new(tree: &SceneTree) -> Bodies<S> {
         let mut bodies = Bodies {
-            world: World::new(gravity),
+            world: S::empty(),
             linked: HashMap::new(),
             order: Vec::new(),
             owners: HashMap::new(),
-            tiles: Vec::new(),
+            extra: S::Extra::default(),
             joints: Joints::default(),
-            carry: 0.0,
             problems: Vec::new(),
         };
         bodies.sync(tree);
@@ -217,7 +148,7 @@ impl Bodies {
     }
 
     /// The path of a node and why it is not in the world, once for each way it is wrong.
-    fn complain(&mut self, tree: &SceneTree, h: Handle<Node>, why: &dyn std::fmt::Display) {
+    fn complain(&mut self, tree: &SceneTree, h: Handle<Node>, why: &str) {
         const MOST: usize = 256;
         let line = format!("{}: {why}", tree.path_of(h).unwrap_or_default());
         if self.problems.len() < MOST && !self.problems.contains(&line) {
@@ -227,20 +158,18 @@ impl Bodies {
 
     /// Brings the world up to date with what the scene says now.
     fn sync(&mut self, tree: &SceneTree) {
-        if let Some(g) = vector(tree, tree.root(), "gravity") {
-            self.world.set_gravity(g);
+        if let Some(g) = S::vector(tree, tree.root(), "gravity") {
+            self.world.fall(g);
         }
-        self.order = tree
-            .subtree(tree.root())
-            .into_iter()
-            .filter(|h| tree.node(*h).is_some_and(|n| is_body(n.kind())))
-            .collect();
+        let nodes = tree.subtree(tree.root());
+        let moving = |h: &Handle<Node>| motion_of::<S>(tree, *h).is_some();
+        self.order = nodes.iter().copied().filter(moving).collect();
         let there: HashSet<Handle<Node>> = self.order.iter().copied().collect();
         let (world, owners) = (&mut self.world, &mut self.owners);
         self.linked.retain(|h, l| {
             let stays = there.contains(h);
             if let Some(b) = l.body.filter(|_| !stays) {
-                world.remove_body(b);
+                world.remove(b);
                 owners.remove(&b);
             }
             stays
@@ -248,61 +177,62 @@ impl Bodies {
         for h in self.order.clone() {
             self.sync_body(tree, h);
         }
-        self.sync_tiles(tree);
-        for (h, why) in self.joints.sync(&mut self.world, tree, &|n| {
+        let extra = self
+            .world
+            .sync_extra(&mut self.extra, &mut self.owners, tree, &nodes);
+        let joints = self.joints.sync(&mut self.world, tree, &nodes, &|n| {
             self.linked.get(&n).and_then(|l| l.body)
-        }) {
+        });
+        for (h, why) in extra.into_iter().chain(joints) {
             self.complain(tree, h, &why);
         }
     }
 
     /// Brings one body up to date with its node.
     fn sync_body(&mut self, tree: &SceneTree, h: Handle<Node>) {
-        let Some(kind) = kind_of(tree, h) else { return };
-        let at = pose(tree, h);
-        let print = print(tree, h, kind);
+        let Some(motion) = motion_of::<S>(tree, h) else {
+            return;
+        };
+        let at = S::pose(tree, h);
+        let print = print::<S>(tree, h, motion);
         let same = self.linked.get(&h).is_some_and(|l| l.print == print);
         if !same {
-            self.make(tree, h, kind, at, print);
+            self.make(tree, h, motion, at, print);
             return;
         }
         let Some(l) = self.linked.get_mut(&h) else {
             return;
         };
-        let (Some(id), Some(at)) = (l.body, at) else {
+        let moved = at != l.seen;
+        let (Some(id), Some(pose)) = (l.body, at) else {
             // It may be in a place now, or its place may be the only thing wrong.
-            if l.body.is_none() && at.is_some_and(|p| p != l.seen) {
-                self.make(tree, h, kind, at, print);
+            if l.body.is_none() && at.is_some() && moved {
+                self.make(tree, h, motion, at, print);
             }
             return;
         };
-        self.world.set_traits(id, traits(tree, h));
-        let moved = at != l.seen;
-        let near = self.world.body(id).map_or(0.0, |b| b.angle());
-        let angle = nearest_turn(at.angle, near);
-        let character = tree.node(h).is_some_and(|n| n.kind() == "CharacterBody2D");
-        match kind {
-            BodyKind::Kinematic if moved && !character => {
-                self.world.move_to(id, at.position, angle, STEP as f32);
-            }
-            BodyKind::Kinematic => {
+        self.world.refresh(id, tree, h);
+        let character = kind_in::<S>(tree, h) == Some("CharacterBody");
+        match motion {
+            Motion::Kinematic if moved && !character => self.world.lead(id, pose),
+            Motion::Kinematic => {
                 if moved {
-                    self.world.place(id, at.position, angle);
+                    self.world.put_body(id, pose);
                 }
                 if !l.walked {
-                    self.world.halt(id);
+                    self.world.still(id);
                 }
             }
-            BodyKind::Static | BodyKind::Dynamic => {
+            Motion::Static | Motion::Dynamic => {
                 if moved {
-                    self.world.place(id, at.position, angle);
+                    self.world.put_body(id, pose);
                 }
-                let (velocity, spin) = speeds(tree, h, kind);
+                let (velocity, spin) = speeds::<S>(tree, h, motion);
                 if velocity != l.velocity {
-                    self.world.set_linear_velocity(id, velocity);
+                    self.world.set_velocity(id, velocity);
                 }
                 if spin != l.spin {
-                    self.world.set_angular_velocity(id, spin);
+                    self.world.set_spin(id, spin);
                 }
                 (l.velocity, l.spin) = (velocity, spin);
             }
@@ -316,21 +246,13 @@ impl Bodies {
         &mut self,
         tree: &SceneTree,
         h: Handle<Node>,
-        kind: BodyKind,
-        at: Option<Pose>,
+        motion: Motion,
+        at: Option<S::Pose>,
         print: u64,
     ) {
-        let place = at.unwrap_or(Pose {
-            position: Vec2::new(f32::NAN, f32::NAN),
-            angle: 0.0,
-        });
-        let def = definition(tree, h, kind, place);
-        let (velocity, spin) = (def.linear_velocity, def.angular_velocity);
+        let (velocity, spin) = speeds::<S>(tree, h, motion);
         let old = self.linked.get(&h).and_then(|l| l.body);
-        let made = match old {
-            Some(id) => self.world.remake(id, def).map(|_| id),
-            None => self.world.add_body(def),
-        };
+        let made = self.world.make(old, tree, h, motion, at, (velocity, spin));
         let body = match made {
             Ok(id) => {
                 self.owners.insert(id, h);
@@ -338,7 +260,7 @@ impl Bodies {
             }
             Err(e) => {
                 if let Some(id) = old {
-                    self.world.remove_body(id);
+                    self.world.remove(id);
                     self.owners.remove(&id);
                 }
                 self.complain(tree, h, &e);
@@ -355,87 +277,14 @@ impl Bodies {
             Linked {
                 body,
                 print,
-                kind,
-                seen: place,
+                motion,
+                seen: at,
                 velocity,
                 spin,
                 walked: false,
                 touching,
             },
         );
-    }
-
-    /// Brings the boxes of the solid tile layers up to date.
-    fn sync_tiles(&mut self, tree: &SceneTree) {
-        let (world, owners) = (&mut self.world, &mut self.owners);
-        let mut clear = |bodies: &[BodyId]| {
-            for b in bodies {
-                world.remove_body(*b);
-                owners.remove(b);
-            }
-        };
-        self.tiles.retain(|t| {
-            let alive = solid(tree, t.node);
-            if !alive {
-                clear(&t.bodies);
-            }
-            alive
-        });
-        for h in tree.subtree(tree.root()) {
-            if !solid(tree, h) {
-                continue;
-            }
-            let size = orbe_tiles::tile_size(tree, h);
-            let origin = origin(tree, h);
-            let cells = orbe_tiles::cells(tree, h);
-            let mut hasher = DefaultHasher::new();
-            for v in [size.x, size.y, origin.x, origin.y] {
-                v.to_bits().hash(&mut hasher);
-            }
-            cells.keys().for_each(|c| c.hash(&mut hasher));
-            let traits = traits(tree, h);
-            (traits.layer, traits.mask).hash(&mut hasher);
-            let key = hasher.finish();
-            let at = self.tiles.iter().position(|t| t.node == h);
-            if at
-                .and_then(|i| self.tiles.get(i))
-                .is_some_and(|t| t.key == key)
-            {
-                continue;
-            }
-            if let Some(i) = at {
-                for b in self.tiles.swap_remove(i).bodies {
-                    self.world.remove_body(b);
-                    self.owners.remove(&b);
-                }
-            }
-            let mut bodies = Vec::new();
-            for block in orbe_tiles::blocks(&cells) {
-                let half = Vec2::new(block.w as f32 * size.x * 0.5, block.h as f32 * size.y * 0.5);
-                let centre = Vec2::new(
-                    origin.x + block.x as f32 * size.x + half.x,
-                    origin.y + block.y as f32 * size.y + half.y,
-                );
-                let mut def = BodyDef::new(BodyKind::Static, Shape::Box { half }, centre);
-                def.traits.layer = traits.layer;
-                def.traits.mask = traits.mask;
-                match self.world.add_body(def) {
-                    Ok(body) => {
-                        self.owners.insert(body, h);
-                        bodies.push(body);
-                    }
-                    Err(e) => {
-                        self.complain(tree, h, &e);
-                        break;
-                    }
-                }
-            }
-            self.tiles.push(Tiles {
-                node: h,
-                key,
-                bodies,
-            });
-        }
     }
 
     pub(crate) fn len(&self) -> usize {
@@ -447,23 +296,23 @@ impl Bodies {
     }
 
     /// The node a body is of.
-    pub(crate) fn owner(&self, id: BodyId) -> Option<Handle<Node>> {
+    pub(crate) fn owner(&self, id: S::Id) -> Option<Handle<Node>> {
         self.owners.get(&id).copied()
     }
 
     /// The body of a node, as the scene has it now.
-    pub(crate) fn body_of(&mut self, tree: &SceneTree, h: Handle<Node>) -> Option<BodyId> {
+    pub(crate) fn body_of(&mut self, tree: &SceneTree, h: Handle<Node>) -> Option<S::Id> {
         if !self.linked.contains_key(&h) {
             self.sync(tree);
         }
         let l = self.linked.get(&h)?;
-        let (id, kind, seen) = (l.body?, l.kind, l.seen);
+        let (id, motion, seen) = (l.body?, l.motion, l.seen);
         // A script may have moved it since: go on from there.
-        if kind != BodyKind::Static {
-            if let Some(at) = pose(tree, h).filter(|p| *p != seen) {
-                self.world.place(id, at.position, at.angle);
+        if motion != Motion::Static {
+            if let Some(at) = S::pose(tree, h).filter(|p| Some(*p) != seen) {
+                self.world.put_body(id, at);
                 if let Some(l) = self.linked.get_mut(&h) {
-                    l.seen = at;
+                    l.seen = Some(at);
                 }
             }
         }
@@ -475,19 +324,38 @@ impl Bodies {
         let Some(l) = self.linked.get_mut(&h) else {
             return;
         };
-        let Some(body) = l.body.and_then(|b| self.world.body(b)) else {
+        let Some(pose) = l.body.and_then(|b| self.world.pose_of(b)) else {
             return;
         };
-        put(
-            tree,
-            h,
-            Pose {
-                position: body.position(),
-                angle: body.angle(),
-            },
-        );
-        l.seen = pose(tree, h).unwrap_or(l.seen);
+        S::put(tree, h, pose);
+        l.seen = S::pose(tree, h).or(l.seen);
         l.walked |= walked;
+    }
+
+    /// Pushes or turns a rigid body at once with `how`, which says whether it did.
+    fn strike(
+        &mut self,
+        tree: &mut SceneTree,
+        h: Handle<Node>,
+        how: impl FnOnce(&mut S, S::Id) -> bool,
+    ) -> bool {
+        let Some(id) = self.body_of(tree, h) else {
+            return false;
+        };
+        let dynamic = |l: &&mut Linked<S>| l.motion == Motion::Dynamic;
+        let Some(l) = self.linked.get_mut(&h).filter(dynamic) else {
+            return false;
+        };
+        // What the script asked for before the push still counts.
+        let (velocity, spin) = speeds::<S>(tree, h, l.motion);
+        self.world.set_velocity(id, velocity);
+        self.world.set_spin(id, spin);
+        let done = how(&mut self.world, id);
+        if let Some(now) = self.world.speeds(id) {
+            (l.velocity, l.spin) = now;
+        }
+        write_speeds(tree, h, l);
+        done
     }
 
     /// Pushes a rigid body at once, at its centre or `at` this far from its place.
@@ -495,65 +363,38 @@ impl Bodies {
         &mut self,
         tree: &mut SceneTree,
         h: Handle<Node>,
-        impulse: Vec2,
-        at: Option<Vec2>,
+        impulse: S::Vector,
+        at: Option<S::Vector>,
     ) -> bool {
-        let Some(id) = self.body_of(tree, h) else {
-            return false;
-        };
-        let Some(l) = self
-            .linked
-            .get_mut(&h)
-            .filter(|l| l.kind == BodyKind::Dynamic)
-        else {
-            return false;
-        };
-        // What the script asked for before the push still counts.
-        let (velocity, spin) = speeds(tree, h, l.kind);
-        self.world.set_linear_velocity(id, velocity);
-        self.world.set_angular_velocity(id, spin);
-        let point = self.world.body(id).map(|b| match at {
-            Some(at) => b.position() + at,
-            None => b.centre(),
-        });
-        let done = point.is_some_and(|p| self.world.apply_impulse_at(id, impulse, p));
-        if let Some(body) = self.world.body(id) {
-            l.velocity = body.linear_velocity();
-            l.spin = body.angular_velocity();
-        }
-        write_speeds(tree, h, l);
-        done
+        self.strike(tree, h, |world, id| world.push(id, impulse, at))
     }
 
-    /// How many physics steps the next `dt` seconds take.
-    pub(crate) fn due(&mut self, dt: f64) -> u32 {
-        self.carry += dt;
-        let steps = (self.carry / STEP + 1e-6).floor();
-        if steps >= f64::from(MAX_STEPS) {
-            self.carry = 0.0;
-            return MAX_STEPS;
-        }
-        self.carry = (self.carry - steps * STEP).max(0.0);
-        steps as u32
+    /// Turns a rigid body at once.
+    pub(crate) fn twist(
+        &mut self,
+        tree: &mut SceneTree,
+        h: Handle<Node>,
+        impulse: S::Spin,
+    ) -> bool {
+        self.strike(tree, h, |world, id| world.twist(id, impulse))
     }
 
     /// Advances the simulation by one step and writes the results to the scene. Returns what
     /// bodies that watch their contacts started and stopped touching.
     pub(crate) fn step(&mut self, tree: &mut SceneTree) -> Vec<AreaEvent> {
         self.sync(tree);
-        self.world.step(STEP as f32);
+        self.world.advance();
         for h in self.order.clone() {
             let Some(l) = self.linked.get_mut(&h) else {
                 continue;
             };
-            if l.kind != BodyKind::Dynamic {
+            if l.motion != Motion::Dynamic {
                 continue;
             }
-            let Some(body) = l.body.and_then(|b| self.world.body(b)) else {
+            let Some(now) = l.body.and_then(|b| self.world.speeds(b)) else {
                 continue;
             };
-            l.velocity = body.linear_velocity();
-            l.spin = body.angular_velocity();
+            (l.velocity, l.spin) = now;
             write_speeds(tree, h, l);
             self.show(tree, h, false);
         }
@@ -572,13 +413,13 @@ impl Bodies {
                 continue;
             }
             let mut now: Vec<Handle<Node>> = Vec::new();
-            for (a, b, _) in self.world.contacts() {
+            for (a, b) in self.world.touching() {
                 let other = match l.body.filter(|_| watches) {
-                    Some(id) if id == *a => b,
-                    Some(id) if id == *b => a,
+                    Some(id) if id == a => b,
+                    Some(id) if id == b => a,
                     _ => continue,
                 };
-                if let Some(o) = self.owners.get(other) {
+                if let Some(o) = self.owners.get(&other) {
                     if now.len() < MAX_TOUCHING && !now.contains(o) {
                         now.push(*o);
                     }
@@ -612,9 +453,8 @@ impl Bodies {
     }
 }
 
-fn write_speeds(tree: &mut SceneTree, h: Handle<Node>, l: &Linked) {
+fn write_speeds<S: Space>(tree: &mut SceneTree, h: Handle<Node>, l: &Linked<S>) {
     let key = speed_key(tree, h);
-    let _ = tree.set_property(h, key, Variant::Vec2(l.velocity));
-    let spin = Variant::Float(f64::from(l.spin));
-    let _ = tree.set_property(h, "angular_velocity", spin);
+    let _ = tree.set_property(h, key, l.velocity.into());
+    let _ = tree.set_property(h, "angular_velocity", S::spin_value(l.spin));
 }

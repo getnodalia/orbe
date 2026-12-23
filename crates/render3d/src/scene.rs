@@ -2,8 +2,9 @@
 //! Reads a scene tree into what the 3D rasteriser draws.
 
 use crate::mesh::Mesh;
+use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Color, Mat4, Quat, Vec3};
+use orbe_math::{Color, Mat4, Vec3};
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
 
@@ -132,13 +133,6 @@ fn number(v: &Variant) -> Option<f32> {
     n.is_finite().then_some(n)
 }
 
-fn vec3(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec3> {
-    match tree.property(h, key)? {
-        Variant::Vec3(v) if v.is_finite() => Some(*v),
-        _ => None,
-    }
-}
-
 fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
     match tree.property(h, key)? {
         Variant::Color(c) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => Some(*c),
@@ -150,25 +144,6 @@ fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32> {
     tree.property(h, key).and_then(number)
 }
 
-fn rotation(axis: Vec3, angle: f32) -> Mat4 {
-    Quat::from_axis_angle(axis, angle)
-        .map(Mat4::from_quat)
-        .unwrap_or(Mat4::IDENTITY)
-}
-
-/// Translation, then Y-X-Z Euler rotation in radians, then scale (applied to a point in that
-/// order from the right).
-fn local_transform(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
-    let position = vec3(tree, h, "position").unwrap_or(Vec3::ZERO);
-    let euler = vec3(tree, h, "rotation").unwrap_or(Vec3::ZERO);
-    let scale = vec3(tree, h, "scale").unwrap_or(Vec3::ONE);
-    Mat4::from_translation(position)
-        * rotation(Vec3::Y, euler.y)
-        * rotation(Vec3::X, euler.x)
-        * rotation(Vec3::Z, euler.z)
-        * Mat4::from_scale(scale)
-}
-
 fn finite(m: &Mat4) -> bool {
     m.cols.iter().flatten().all(|v| v.is_finite())
 }
@@ -177,41 +152,22 @@ fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
     let Some(Variant::Str(kind)) = tree.property(h, "mesh") else {
         return None;
     };
+    let radius = float(tree, h, "radius").unwrap_or(0.5);
+    let height = float(tree, h, "height").unwrap_or(2.0);
     match kind.as_str() {
-        "cube" | "box" => Mesh::cuboid(vec3(tree, h, "size").unwrap_or(Vec3::ONE)).ok(),
+        "cube" | "box" => Mesh::cuboid(vector(tree, h, "size").unwrap_or(Vec3::ONE)).ok(),
         "plane" => {
-            let size = vec3(tree, h, "size").unwrap_or(Vec3::new(1.0, 0.0, 1.0));
+            let size = vector(tree, h, "size").unwrap_or(Vec3::new(1.0, 0.0, 1.0));
             Mesh::plane(size.x, size.z).ok()
         }
-        "sphere" => Mesh::sphere(float(tree, h, "radius").unwrap_or(0.5), 32, 16).ok(),
+        "sphere" => Mesh::sphere(radius, 32, 16).ok(),
+        "capsule" => Mesh::capsule(radius, height, 32).ok(),
+        "cylinder" => {
+            let top = float(tree, h, "top_radius").unwrap_or(radius);
+            Mesh::cylinder(top, radius, height, 32).ok()
+        }
         _ => None,
     }
-}
-
-/// Deepest chain of parents followed when working out where a node is.
-const MAX_DEPTH: usize = 256;
-
-/// The transform from the local space of `node`'s parent to the world: what a `position` is
-/// measured in. The identity for the root.
-pub fn parent_world(tree: &SceneTree, node: Handle<Node>) -> Mat4 {
-    let mut chain = Vec::new();
-    let mut current = tree.node(node).and_then(Node::parent);
-    while let Some(h) = current {
-        if chain.len() >= MAX_DEPTH {
-            break;
-        }
-        chain.push(h);
-        current = tree.node(h).and_then(Node::parent);
-    }
-    chain
-        .into_iter()
-        .rev()
-        .fold(Mat4::IDENTITY, |world, h| world * local_transform(tree, h))
-}
-
-/// The transform from `node`'s own space to the world: its origin maps to where the node is.
-pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Mat4 {
-    parent_world(tree, node) * local_transform(tree, node)
 }
 
 /// Reads `tree` into a [`Scene3d`]. Hidden nodes hide their children; nodes whose transform is not
@@ -295,6 +251,7 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use orbe_collision::space::{parent_transform, world_transform};
 
     fn tree() -> (SceneTree, Handle<Node>) {
         let t = SceneTree::new("World", "Node3D").unwrap();
@@ -357,10 +314,10 @@ mod tests {
         );
         // A position is measured in the parent's space, so its transform leaves out the node's own.
         assert_eq!(
-            parent_world(&t, b).transform_point(Vec3::new(0.0, 3.0, 0.0)),
+            parent_transform(&t, b).transform_point(Vec3::new(0.0, 3.0, 0.0)),
             Vec3::new(1.0, 6.0, 0.0)
         );
-        assert_eq!(parent_world(&t, root), Mat4::IDENTITY);
+        assert_eq!(parent_transform(&t, root), Mat4::IDENTITY);
     }
 
     #[test]

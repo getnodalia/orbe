@@ -161,6 +161,70 @@ impl Mesh {
         }
         Mesh::new(positions, normals, indices)
     }
+
+    /// A cylinder around Y, `height` tall and centred on the origin, or a cone when one of its
+    /// ends has no radius. `segments` is clamped to `3..=256`.
+    pub fn cylinder(top: f32, bottom: f32, height: f32, segments: u32) -> Result<Mesh, MeshError> {
+        let (top, bottom, half) = (top.abs(), bottom.abs(), height.abs() / 2.0);
+        // The side leans, and so does the way out of it.
+        let lean = (bottom - top).atan2(half * 2.0);
+        let up = Vec3::Y;
+        Mesh::turned(
+            &[
+                [(0.0, half, up), (top, half, up)],
+                [
+                    (top, half, Vec3::new(lean.cos(), lean.sin(), 0.0)),
+                    (bottom, -half, Vec3::new(lean.cos(), lean.sin(), 0.0)),
+                ],
+                [(bottom, -half, -up), (0.0, -half, -up)],
+            ],
+            segments,
+        )
+    }
+
+    /// A capsule around Y, `height` tall with its round ends and centred on the origin. One that is
+    /// no taller than it is wide is a sphere.
+    pub fn capsule(radius: f32, height: f32, segments: u32) -> Result<Mesh, MeshError> {
+        let radius = radius.abs();
+        let half = (height.abs() / 2.0 - radius).max(0.0);
+        let steps = 8;
+        let ring = |i: i32, end: f32| {
+            let angle = std::f32::consts::FRAC_PI_2 * i as f32 / steps as f32;
+            let out = Vec3::new(angle.sin(), angle.cos(), 0.0);
+            (radius * out.x, end + radius * out.y, out)
+        };
+        let mut bands = Vec::new();
+        for i in 0..steps {
+            bands.push([ring(i, half), ring(i + 1, half)]);
+        }
+        bands.push([ring(steps, half), ring(steps, -half)]);
+        for i in steps..2 * steps {
+            bands.push([ring(i, -half), ring(i + 1, -half)]);
+        }
+        Mesh::turned(&bands, segments)
+    }
+
+    /// What bands leave behind when they turn around Y. Each goes from one ring to the one below
+    /// it, a ring being its radius, its height and the way out there, with x away from the axis.
+    fn turned(bands: &[[(f32, f32, Vec3); 2]], segments: u32) -> Result<Mesh, MeshError> {
+        let s = segments.clamp(3, 256);
+        let (mut positions, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+        for band in bands {
+            let first = positions.len() as u32;
+            for (radius, y, out) in band {
+                for j in 0..=s {
+                    let (sin, cos) = (std::f32::consts::TAU * j as f32 / s as f32).sin_cos();
+                    positions.push(Vec3::new(radius * cos, *y, radius * sin));
+                    normals.push(Vec3::new(out.x * cos, out.y, out.x * sin));
+                }
+            }
+            for a in first..first + s {
+                let b = a + s + 1;
+                indices.extend([a, a + 1, b, a + 1, b + 1, b]);
+            }
+        }
+        Mesh::new(positions, normals, indices)
+    }
 }
 
 #[cfg(test)]
@@ -175,6 +239,28 @@ mod tests {
             // Zero-area triangles (sphere poles) have no direction.
             n.length_squared() < 1e-12 || n.dot(centre - around) > 0.0
         })
+    }
+
+    #[test]
+    fn turned_solids_wind_outward_and_have_their_measures() {
+        for (mesh, wide, tall) in [
+            (Mesh::cylinder(1.0, 1.0, 3.0, 24), 1.0, 1.5),
+            (Mesh::cylinder(0.0, 2.0, 3.0, 24), 2.0, 1.5),
+            (Mesh::capsule(0.5, 2.0, 24), 0.5, 1.0),
+            (Mesh::capsule(0.5, 0.2, 24), 0.5, 0.5),
+        ] {
+            let mesh = mesh.unwrap();
+            assert!(outward(&mesh, Vec3::ZERO));
+            let most = |f: fn(&Vec3) -> f32| mesh.positions().iter().map(f).fold(0.0, f32::max);
+            assert!((most(|p| p.x) - wide).abs() < 1e-5);
+            assert!((most(|p| p.y) - tall).abs() < 1e-5);
+            assert!(mesh
+                .normals()
+                .iter()
+                .all(|n| (n.length() - 1.0).abs() < 1e-5));
+        }
+        assert!(Mesh::cylinder(f32::NAN, 1.0, 1.0, 8).is_err());
+        assert!(Mesh::capsule(1.0, f32::INFINITY, 8).is_err());
     }
 
     #[test]

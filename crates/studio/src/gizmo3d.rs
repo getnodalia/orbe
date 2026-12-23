@@ -7,9 +7,10 @@
 //! pointer's ray; turning finds where the ray meets the plane across the axis and follows the angle
 //! of that point around the node.
 
+use orbe_collision::space::{parent_transform, world_transform};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec3;
-use orbe_render3d::{parent_world, world_transform, Camera3d, Ray};
+use orbe_render3d::{Camera3d, Ray};
 use orbe_scene::{Node, SceneTree};
 
 /// How far an arrow reaches, as a share of the distance from the camera to the node, so that it
@@ -172,7 +173,7 @@ impl Drag {
         ray: &Ray,
     ) -> Option<Drag> {
         let origin = world_transform(tree, node).transform_point(Vec3::ZERO);
-        let parent_inverse = parent_world(tree, node).inverse()?;
+        let parent_inverse = parent_transform(tree, node).inverse()?;
         let direction = axis.direction();
         let from = match tree.property(node, mode.property()) {
             Some(Variant::Vec3(v)) if v.is_finite() => *v,

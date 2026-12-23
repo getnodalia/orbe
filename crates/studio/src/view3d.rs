@@ -21,8 +21,8 @@ pub fn node_at(
     scene.objects.get(hit.object)?.source
 }
 
-/// The edges of the box around `node`'s mesh as pairs of `(u, v)` points of the picture. Edges
-/// with an end behind the camera are left out.
+/// The edges of the box around `node`'s mesh as pairs of `(u, v)` points of the picture. What
+/// is behind the camera is left out.
 pub fn outline(
     scene: &Scene3d,
     camera: &Camera3d,
@@ -30,6 +30,9 @@ pub fn outline(
     aspect: f32,
 ) -> Vec<[(f32, f32); 2]> {
     let mut edges = Vec::new();
+    let Some(view) = camera.view(aspect) else {
+        return edges;
+    };
     for object in scene.objects.iter().filter(|o| o.source == Some(node)) {
         let corners = object.box_corners();
         for from in 0..8usize {
@@ -40,10 +43,7 @@ pub fn outline(
                 let (Some(a), Some(b)) = (corners.get(from), corners.get(from | bit)) else {
                     continue;
                 };
-                if let (Some(a), Some(b)) = (camera.project(*a, aspect), camera.project(*b, aspect))
-                {
-                    edges.push([a, b]);
-                }
+                edges.extend(view.segment(*a, *b));
             }
         }
     }

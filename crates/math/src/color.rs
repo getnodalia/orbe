@@ -18,6 +18,19 @@ impl Color {
         Self { r, g, b, a }
     }
 
+    /// The same colour in linear light, when this one is sRGB as pickers and pictures give it.
+    /// Alpha stays.
+    pub fn to_linear(self) -> Color {
+        let part = |c: f32| {
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        Color::new(part(self.r), part(self.g), part(self.b), self.a)
+    }
+
     /// Parses `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` (the `#` is optional).
     pub fn from_hex(s: &str) -> Option<Color> {
         let s = s.strip_prefix('#').unwrap_or(s);
@@ -68,6 +81,13 @@ impl Color {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn half_grey_is_a_fifth_of_the_light() {
+        let c = Color::new(0.5, 1.0, 0.0, 0.5).to_linear();
+        assert!((c.r - 0.21404).abs() < 1e-4);
+        assert_eq!((c.g, c.b, c.a), (1.0, 0.0, 0.5));
+    }
 
     #[test]
     fn parses_all_forms() {

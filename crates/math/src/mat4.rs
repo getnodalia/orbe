@@ -80,6 +80,17 @@ impl Mat4 {
         )
     }
 
+    /// Transforms a direction: as [`Mat4::transform_point`], without the translation.
+    pub fn transform_vector(&self, v: Vec3) -> Vec3 {
+        let [x, y, z, _] = self.axes();
+        x * v.x + y * v.y + z * v.z
+    }
+
+    /// Where the x, y and z axes point, and the translation.
+    pub fn axes(&self) -> [Vec3; 4] {
+        self.cols.map(|[x, y, z, _]| Vec3::new(x, y, z))
+    }
+
     /// The inverse, or `None` when the matrix is singular or non-finite.
     pub fn inverse(&self) -> Option<Mat4> {
         let m: [f32; 16] = [
@@ -215,6 +226,14 @@ mod tests {
         let p = Vec3::new(0.5, 1.5, -2.5);
         let r = m.inverse().unwrap().transform_point(m.transform_point(p));
         assert!(approx_eq(r.x, p.x) && approx_eq(r.y, p.y) && approx_eq(r.z, p.z));
+    }
+
+    #[test]
+    fn directions_do_not_move() {
+        let m =
+            Mat4::from_translation(Vec3::new(1.0, 2.0, 3.0)) * Mat4::from_scale(Vec3::ONE * 2.0);
+        assert_eq!(m.transform_vector(Vec3::X), Vec3::X * 2.0);
+        assert_eq!(m.axes()[3], Vec3::new(1.0, 2.0, 3.0));
     }
 
     #[test]

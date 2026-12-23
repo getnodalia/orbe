@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! `Area2D` nodes: noticing what overlaps a region.
+//! `Area2D` and `Area3D` nodes: noticing what overlaps a region.
 //!
 //! An area does not collide: it only reports what is inside it. Properties:
 //!
@@ -16,15 +16,12 @@
 //! or `_exited(path)` with the path of the other node, on the next update. Areas look at
 //! bodies of every kind and at other areas, not at tile layers.
 
-use crate::bodies::{bits, pose};
-use orbe_collision::{flag, is_body, pieces};
+use crate::bodies::{bits, motion_of};
+use crate::space::{kind_in, Space};
+use orbe_collision::flag;
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
-use orbe_physics::{gap, Placed};
 use orbe_scene::{Node, SceneTree};
-
-/// The node kind that watches a region.
-pub const KIND: &str = "Area2D";
+use std::marker::PhantomData;
 
 /// Most nodes (areas and bodies together) looked at in one update; later ones are ignored.
 pub const MAX_COLLIDERS: usize = 2_048;
@@ -46,72 +43,52 @@ pub struct AreaEvent {
     pub entered: bool,
 }
 
-struct Collider {
+struct Collider<S: Space> {
     node: Handle<Node>,
-    shapes: Vec<Placed>,
-    /// What all of them are within.
-    least: Vec2,
-    most: Vec2,
+    region: S::Region,
     is_area: bool,
     layer: u32,
 }
 
 /// The areas of a running game and what each overlapped at the last step.
-#[derive(Default)]
-pub(crate) struct Areas {
+pub(crate) struct Areas<S> {
     previous: Vec<(Handle<Node>, Vec<Handle<Node>>)>,
+    space: PhantomData<S>,
 }
 
-fn collider(tree: &SceneTree, h: Handle<Node>, is_area: bool) -> Option<Collider> {
-    let at = pose(tree, h)?;
-    let shapes: Vec<Placed> = pieces(tree, h)
-        .iter()
-        .filter(|p| p.valid())
-        .map(|p| Placed::new(p, at.position, at.angle))
-        .collect();
-    let mut bounds = shapes.iter().map(Placed::bounds);
-    let (mut least, mut most) = bounds.next()?;
-    for (lo, hi) in bounds {
-        least = Vec2::new(least.x.min(lo.x), least.y.min(lo.y));
-        most = Vec2::new(most.x.max(hi.x), most.y.max(hi.y));
+impl<S> Default for Areas<S> {
+    fn default() -> Areas<S> {
+        Areas {
+            previous: Vec::new(),
+            space: PhantomData,
+        }
     }
-    (least.is_finite() && most.is_finite()).then_some(Collider {
-        node: h,
-        shapes,
-        least,
-        most,
-        is_area,
-        layer: bits(tree, h, "collision_layer"),
-    })
 }
 
-fn overlap(a: &Collider, b: &Collider) -> bool {
-    let near = a.least.x <= b.most.x
-        && b.least.x <= a.most.x
-        && a.least.y <= b.most.y
-        && b.least.y <= a.most.y;
-    near && a.shapes.iter().any(|p| {
-        b.shapes
-            .iter()
-            .any(|q| gap(p, q).is_some_and(|g| g.distance <= 0.0))
-    })
-}
-
-impl Areas {
+impl<S: Space> Areas<S> {
     /// Looks at the scene, writes `overlap_count` and `overlapping` to every area and returns what
     /// changed since the last call.
     pub(crate) fn step(&mut self, tree: &mut SceneTree) -> Vec<AreaEvent> {
-        let mut colliders = Vec::new();
-        for h in tree.subtree(tree.root()) {
-            let is_area = match tree.node(h).map(Node::kind) {
-                Some(KIND) => true,
-                Some(kind) if is_body(kind) => false,
-                _ => continue,
-            };
+        let areas = |h: &Handle<Node>| kind_in::<S>(tree, *h) == Some("Area");
+        let nodes = tree.subtree(tree.root());
+        if self.previous.is_empty() && !nodes.iter().any(areas) {
+            return Vec::new();
+        }
+        let mut colliders: Vec<Collider<S>> = Vec::new();
+        for h in nodes {
+            let is_area = areas(&h);
+            if !is_area && motion_of::<S>(tree, h).is_none() {
+                continue;
+            }
             if colliders.len() >= MAX_COLLIDERS {
                 break;
             }
-            colliders.extend(collider(tree, h, is_area));
+            colliders.extend(S::region(tree, h).map(|region| Collider {
+                node: h,
+                region,
+                is_area,
+                layer: bits(tree, h, "collision_layer"),
+            }));
         }
         let mut events = Vec::new();
         let mut now: Vec<(Handle<Node>, Vec<Handle<Node>>)> = Vec::new();
@@ -123,7 +100,7 @@ impl Areas {
                 for b in &colliders {
                     let seen = b.layer & mask != 0
                         && (!b.is_area || flag(tree, b.node, "monitorable", true));
-                    if b.node != a.node && seen && overlap(a, b) {
+                    if b.node != a.node && seen && S::overlap(&a.region, &b.region) {
                         inside.push(b.node);
                         if inside.len() >= MAX_OVERLAPS {
                             break;

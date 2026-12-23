@@ -639,6 +639,22 @@ impl World {
         }
     }
 
+    /// Turns a dynamic body by an impulse of torque.
+    pub fn apply_twist(&mut self, id: BodyId, twist: f32) -> bool {
+        match self.bodies.get_mut(id) {
+            Some(b) if b.kind == BodyKind::Dynamic && twist.is_finite() => {
+                let spin = b.angular_velocity + twist * b.inv_inertia;
+                b.angular_velocity = if spin.is_finite() {
+                    spin.clamp(-MAX_SPEED, MAX_SPEED)
+                } else {
+                    0.0
+                };
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// The contacts found by the last step: the two bodies and their manifold, with the normal
     /// pointing from the first to the second. Bodies made of several shapes may meet in several.
     pub fn contacts(&self) -> &[(BodyId, BodyId, Manifold)] {

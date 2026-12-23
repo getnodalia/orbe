@@ -145,7 +145,7 @@ impl Play {
     }
 
     /// Problems found while building the physics world, as `path: reason`.
-    pub fn physics_problems(&self) -> &[String] {
+    pub fn physics_problems(&self) -> Vec<String> {
         self.game.physics_problems()
     }
 }

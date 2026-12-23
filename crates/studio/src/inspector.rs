@@ -296,10 +296,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     spec(
                         "mesh",
                         "Shape",
-                        Field::Choice(&[
+                        Field::Pick(&[
                             ("cube", "Cube"),
                             ("sphere", "Sphere"),
                             ("plane", "Plane"),
+                            ("capsule", "Capsule"),
+                            ("cylinder", "Cylinder"),
                         ]),
                         Variant::Str(String::new()),
                     ),
@@ -314,6 +316,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         "Radius",
                         between(0.001, 1.0e6, 0.01),
                         Variant::Float(0.5),
+                    ),
+                    spec(
+                        "top_radius",
+                        "Top radius",
+                        between(0.0, 1.0e6, 0.01),
+                        Variant::Float(0.5),
+                    ),
+                    spec(
+                        "height",
+                        "Height",
+                        between(0.001, 1.0e6, 0.01),
+                        Variant::Float(2.0),
                     ),
                 ],
             });
@@ -572,8 +586,14 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         _ => String::new(),
     };
     match (kind, key) {
-        ("MeshInstance3D", "size") => text("mesh") != "sphere",
-        ("MeshInstance3D", "radius") => text("mesh") == "sphere",
+        ("MeshInstance3D", "size") => {
+            !matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
+        }
+        ("MeshInstance3D", "radius") => {
+            matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
+        }
+        ("MeshInstance3D", "height") => matches!(text("mesh").as_str(), "capsule" | "cylinder"),
+        ("MeshInstance3D", "top_radius") => text("mesh") == "cylinder",
         _ => physical::relevant(key, tree, h),
     }
 }

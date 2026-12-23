@@ -24,6 +24,7 @@ mod bodies;
 mod file;
 mod import;
 mod native;
+mod space;
 mod value;
 
 pub use binary::{import_binary_resource, import_binary_scene, is_binary};
