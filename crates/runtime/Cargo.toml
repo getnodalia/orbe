@@ -16,6 +16,7 @@ orbe-script = { path = "../script" }
 orbe-input = { path = "../input" }
 orbe-anim = { path = "../anim" }
 orbe-physics = { path = "../physics" }
+orbe-physics3d = { path = "../physics3d" }
 orbe-collision = { path = "../collision" }
 orbe-ui = { path = "../ui" }
 orbe-particles = { path = "../particles" }

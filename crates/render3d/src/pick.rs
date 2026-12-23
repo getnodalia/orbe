@@ -52,18 +52,65 @@ impl Camera3d {
     /// Where `point` appears on a picture whose width over height is `aspect`, as the `(u, v)` of
     /// [`Camera3d::ray`]. `None` for a point behind the near plane.
     pub fn project(&self, point: Vec3, aspect: f32) -> Option<(f32, f32)> {
-        if !usable(self, aspect) || !point.is_finite() {
-            return None;
-        }
-        let view = self.world.inverse()?.transform_point(point);
-        let depth = -view.z;
-        if depth <= self.near {
-            return None;
-        }
+        self.view(aspect)?.point(point)
+    }
+
+    /// What projects many points onto a picture whose width over height is `aspect`. `None` for a
+    /// camera that is not a place to look from.
+    pub fn view(&self, aspect: f32) -> Option<View> {
         let focal = 1.0 / (self.fov_y / 2.0).tan();
-        let u = (focal / aspect * view.x / depth + 1.0) * 0.5;
-        let v = (1.0 - focal * view.y / depth) * 0.5;
+        usable(self, aspect).then_some(())?;
+        Some(View {
+            inside: self.world.inverse()?,
+            across: focal / aspect,
+            up: focal,
+            near: self.near,
+        })
+    }
+}
+
+/// A camera made ready to project points, as the `(u, v)` of [`Camera3d::ray`].
+#[derive(Clone, Copy, Debug)]
+pub struct View {
+    inside: orbe_math::Mat4,
+    across: f32,
+    up: f32,
+    near: f32,
+}
+
+impl View {
+    fn flat(&self, p: Vec3) -> Option<(f32, f32)> {
+        let depth = -p.z;
+        let u = (self.across * p.x / depth + 1.0) * 0.5;
+        let v = (1.0 - self.up * p.y / depth) * 0.5;
         (u.is_finite() && v.is_finite()).then_some((u, v))
+    }
+
+    /// Where `point` appears. `None` behind the near plane.
+    pub fn point(&self, point: Vec3) -> Option<(f32, f32)> {
+        let p = self.inside.transform_point(point);
+        (p.is_finite() && -p.z > self.near).then(|| self.flat(p))?
+    }
+
+    /// The two ends of what is seen of the line from `a` to `b`: what is behind the near plane is
+    /// cut off. `None` when nothing is left.
+    pub fn segment(&self, a: Vec3, b: Vec3) -> Option<[(f32, f32); 2]> {
+        let [a, b] = [a, b].map(|p| self.inside.transform_point(p));
+        if !(a.is_finite() && b.is_finite()) {
+            return None;
+        }
+        let edge = -self.near * 1.001;
+        let cut = |from: Vec3, to: Vec3| {
+            if from.z <= edge {
+                from
+            } else {
+                from + (to - from) * ((edge - from.z) / (to.z - from.z))
+            }
+        };
+        if a.z > edge && b.z > edge {
+            return None;
+        }
+        Some([self.flat(cut(a, b))?, self.flat(cut(b, a))?])
     }
 }
 
@@ -132,6 +179,21 @@ pub fn pick(scene: &Scene3d, ray: &Ray) -> Option<Hit> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_line_that_goes_behind_the_camera_is_cut_at_it() {
+        let view = Camera3d::default().view(1.0).unwrap();
+        let ahead = Vec3::new(0.0, -1.0, -10.0);
+        let whole = view.segment(ahead, Vec3::new(1.0, -1.0, -10.0)).unwrap();
+        assert_eq!(Some(whole[0]), view.point(ahead));
+        let [from, to] = view.segment(ahead, Vec3::new(0.0, -1.0, 10.0)).unwrap();
+        // It goes straight down, out of the picture.
+        assert!((from.0 - 0.5).abs() < 1e-5 && (to.0 - 0.5).abs() < 1e-5);
+        assert!(to.1 > 1.0 && view.point(Vec3::new(0.0, -1.0, 10.0)).is_none());
+        let behind = Vec3::new(1.0, 1.0, 2.0);
+        assert!(view.segment(behind, behind + Vec3::X).is_none());
+        assert!(view.segment(ahead, Vec3::X * f32::NAN).is_none());
+    }
     use crate::mesh::Mesh;
     use crate::scene::Material;
     use orbe_math::Mat4;

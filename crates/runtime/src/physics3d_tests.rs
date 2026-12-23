@@ -1,0 +1,439 @@
+// SPDX-License-Identifier: MIT
+//! 3D bodies, characters, areas, joints and rays as a scene uses them.
+
+use super::*;
+use orbe_math::Vec3;
+
+type Values<'a> = &'a [(&'a str, Variant)];
+
+fn v(x: f32, y: f32, z: f32) -> Variant {
+    Variant::Vec3(Vec3::new(x, y, z))
+}
+
+fn text(s: &str) -> Variant {
+    Variant::Str(s.into())
+}
+
+fn num(n: f64) -> Variant {
+    Variant::Float(n)
+}
+
+fn world() -> SceneTree {
+    SceneTree::new("Root", "Node3D").unwrap()
+}
+
+fn add(t: &mut SceneTree, name: &str, kind: &str, set: Values) -> Handle<Node> {
+    let h = t.add_child(t.root(), name, kind).unwrap();
+    for (k, value) in set {
+        t.set_property(h, k, value.clone()).unwrap();
+    }
+    h
+}
+
+fn floor(t: &mut SceneTree) -> Handle<Node> {
+    let set = [
+        ("size", v(40.0, 1.0, 40.0)),
+        ("position", v(0.0, -0.5, 0.0)),
+    ];
+    add(t, "Floor", "StaticBody3D", &set)
+}
+
+fn run(t: SceneTree) -> Game {
+    Game::new(t, InputMap::new())
+}
+
+fn go(g: &mut Game, frames: usize) {
+    for _ in 0..frames {
+        g.update(1.0 / 60.0);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert!(
+        g.physics_problems().is_empty(),
+        "{:?}",
+        g.physics_problems()
+    );
+}
+
+fn vec_of(g: &Game, h: Handle<Node>, key: &str) -> Vec3 {
+    match g.tree().property(h, key) {
+        Some(Variant::Vec3(p)) => *p,
+        other => panic!("{key}: {other:?}"),
+    }
+}
+
+fn flag_of(g: &Game, h: Handle<Node>, key: &str) -> bool {
+    g.tree().property(h, key) == Some(&Variant::Bool(true))
+}
+
+fn close(a: Vec3, b: Vec3, by: f32) {
+    assert!((a - b).length() < by, "{a:?} is not {b:?}");
+}
+
+#[test]
+fn a_crate_falls_on_the_floor_and_its_node_follows() {
+    let mut t = world();
+    floor(&mut t);
+    let set = [
+        ("position", v(1.0, 3.0, -2.0)),
+        ("rotation", v(0.0, 0.5, 0.0)),
+    ];
+    let body = add(&mut t, "Crate", "RigidBody3D", &set);
+    let mut g = run(t);
+    assert_eq!(g.body_count(), 2);
+    go(&mut g, 30);
+    assert!(vec_of(&g, body, "velocity").y < -4.0, "it falls at 9.8");
+    go(&mut g, 150);
+    close(
+        vec_of(&g, body, "position"),
+        Vec3::new(1.0, 0.5, -2.0),
+        0.03,
+    );
+    close(vec_of(&g, body, "rotation"), Vec3::Y * 0.5, 0.02);
+}
+
+#[test]
+fn flat_and_deep_bodies_fall_their_own_way() {
+    let mut t = world();
+    let root = t.root();
+    t.set_property(root, "gravity", v(0.0, 0.0, 2.0)).unwrap();
+    let deep = add(&mut t, "Deep", "RigidBody3D", &[]);
+    let flat = add(&mut t, "Flat", "RigidBody2D", &[]);
+    let mut g = run(t);
+    go(&mut g, 60);
+    close(vec_of(&g, deep, "velocity"), Vec3::Z * 2.0, 0.05);
+    let Some(Variant::Vec2(v)) = g.tree().property(flat, "velocity") else {
+        panic!("no speed");
+    };
+    assert!((v.y - 980.0).abs() < 20.0);
+}
+
+#[test]
+fn a_shape_child_inside_a_turned_parent_is_where_it_looks() {
+    let mut t = world();
+    // The floor is a child turned a quarter around y and twice as large.
+    let place = add(&mut t, "Place", "Node3D", &[]);
+    let quarter = std::f32::consts::FRAC_PI_2;
+    t.set_property(place, "rotation", v(0.0, quarter, 0.0))
+        .unwrap();
+    t.set_property(place, "scale", v(2.0, 2.0, 2.0)).unwrap();
+    let body = t.add_child(place, "Shelf", "StaticBody3D").unwrap();
+    let shape = t.add_child(body, "Shape", "CollisionShape3D").unwrap();
+    t.set_property(shape, "position", v(3.0, 0.0, 0.0)).unwrap();
+    // It is now at z = -6.
+    let set = [("shape", text("sphere")), ("position", v(0.0, 3.0, -6.0))];
+    let on = add(&mut t, "On", "RigidBody3D", &set);
+    let set = [("shape", text("sphere")), ("position", v(6.0, 3.0, 0.0))];
+    let off = add(&mut t, "Off", "RigidBody3D", &set);
+    let mut g = run(t);
+    go(&mut g, 120);
+    close(vec_of(&g, on, "position"), Vec3::new(0.0, 1.5, -6.0), 0.05);
+    assert!(vec_of(&g, off, "position").y < -5.0);
+}
+
+#[test]
+fn locked_axes_and_frozen_bodies_stay() {
+    let mut t = world();
+    let locked = [
+        ("axis_lock_linear_y", Variant::Bool(true)),
+        ("velocity", v(1.0, 0.0, 0.0)),
+    ];
+    let slides = add(&mut t, "Slides", "RigidBody3D", &locked);
+    let frozen = [
+        ("freeze", Variant::Bool(true)),
+        ("position", v(0.0, 9.0, 0.0)),
+    ];
+    let stays = add(&mut t, "Stays", "RigidBody3D", &frozen);
+    let mut g = run(t);
+    go(&mut g, 60);
+    close(vec_of(&g, slides, "position"), Vec3::X, 0.05);
+    close(vec_of(&g, stays, "position"), Vec3::Y * 9.0, 1e-4);
+}
+
+#[test]
+fn a_moving_body_cannot_be_a_surface_and_the_game_says_so() {
+    let mut t = world();
+    let set = [("shape", text("boundary"))];
+    add(&mut t, "Ground", "StaticBody3D", &set);
+    add(&mut t, "Wrong", "RigidBody3D", &set);
+    let g = run(t);
+    assert_eq!(g.body_count(), 1);
+    let said = g.physics_problems();
+    assert!(said.len() == 1 && said[0].contains("Wrong"), "{said:?}");
+}
+
+const WALKER: &str = "fn _physics_process(delta) {
+    let v = get(\".\", \"velocity\")
+    let y = v[1] - 9.8 * delta
+    if get(\".\", \"jump\") and is_on_floor() { y = 5 }
+    set(\".\", \"velocity\", vec3(get(\".\", \"go\"), y, 0))
+    move_and_slide()
+    set(\".\", \"normal\", floor_normal())
+}";
+
+#[test]
+fn a_character_walks_stops_at_a_wall_and_jumps() {
+    let mut t = world();
+    floor(&mut t);
+    let wall = [("size", v(1.0, 4.0, 10.0)), ("position", v(4.0, 2.0, 0.0))];
+    add(&mut t, "Wall", "StaticBody3D", &wall);
+    let hero = add(
+        &mut t,
+        "Hero",
+        "CharacterBody3D",
+        &[
+            ("shape", text("capsule")),
+            ("position", v(0.0, 1.2, 0.0)),
+            ("go", num(2.0)),
+            ("jump", Variant::Bool(false)),
+            ("script", text(WALKER)),
+        ],
+    );
+    let mut g = run(t);
+    go(&mut g, 60);
+    assert!(flag_of(&g, hero, "on_floor") && !flag_of(&g, hero, "on_wall"));
+    close(vec_of(&g, hero, "normal"), Vec3::Y, 1e-3);
+    close(vec_of(&g, hero, "position"), Vec3::new(2.0, 1.0, 0.0), 0.06);
+    go(&mut g, 60);
+    assert!(flag_of(&g, hero, "on_wall"));
+    close(vec_of(&g, hero, "position"), Vec3::new(3.0, 1.0, 0.0), 0.06);
+    let _ = g.tree_mut().set_property(hero, "jump", Variant::Bool(true));
+    go(&mut g, 20);
+    assert!(!flag_of(&g, hero, "on_floor"));
+    assert!(vec_of(&g, hero, "position").y > 1.8);
+}
+
+#[test]
+fn a_character_rides_a_platform_an_animation_moves() {
+    let mut t = world();
+    let mover = "fn _physics_process(delta) {
+        set(\".\", \"position\", get(\".\", \"position\") + vec3(0, 0, delta))
+    }";
+    let set = [
+        ("size", v(4.0, 1.0, 4.0)),
+        ("position", v(0.0, -0.5, 0.0)),
+        ("script", text(mover)),
+    ];
+    add(&mut t, "Lift", "AnimatableBody3D", &set);
+    let set = [
+        ("position", v(0.0, 0.55, 0.0)),
+        ("go", num(0.0)),
+        ("script", text(WALKER)),
+    ];
+    let hero = add(&mut t, "Hero", "CharacterBody3D", &set);
+    let mut g = run(t);
+    go(&mut g, 90);
+    let at = vec_of(&g, hero, "position");
+    assert!(at.z > 1.2 && (at.y - 0.5).abs() < 0.05, "{at:?}");
+}
+
+#[test]
+fn scripts_push_turn_and_look_in_space() {
+    let mut t = world();
+    let root = t.root();
+    t.set_property(root, "gravity", v(0.0, 0.0, 0.0)).unwrap();
+    let ball = [
+        ("shape", text("sphere")),
+        ("mass", num(2.0)),
+        ("position", v(5.0, 0.0, 0.0)),
+    ];
+    let ball = add(&mut t, "Ball", "RigidBody3D", &ball);
+    let script = "fn _ready() {
+        apply_impulse(\"../Ball\", vec3(0, 4, 0))
+        apply_torque_impulse(\"../Ball\", vec3(0, 0, 0.1))
+        let hit = ray(vec3(0, 0, 0), vec3(9, 0, 0))
+        set(\".\", \"hit\", hit[\"position\"])
+        set(\".\", \"who\", hit[\"node\"])
+        set(\".\", \"none\", ray(vec3(0, 0, 0), vec3(-9, 0, 0)) == nil)
+        set(\".\", \"collided\", move_and_collide(vec3(9, 0, 0))[\"node\"])
+    }";
+    let hand = [
+        ("script", text(script)),
+        ("collision_layer", Variant::Int(0)),
+    ];
+    let hand = add(&mut t, "Hand", "CharacterBody3D", &hand);
+    let mut g = run(t);
+    g.update(0.0);
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    close(vec_of(&g, ball, "velocity"), Vec3::Y * 2.0, 1e-4);
+    // A solid ball of mass 2 and radius a half has an inertia of 0.2.
+    close(vec_of(&g, ball, "angular_velocity"), Vec3::Z * 0.5, 1e-3);
+    close(vec_of(&g, hand, "hit"), Vec3::X * 4.5, 1e-3);
+    assert_eq!(g.tree().property(hand, "who"), Some(&text("Ball")));
+    assert_eq!(g.tree().property(hand, "collided"), Some(&text("Ball")));
+    assert!(flag_of(&g, hand, "none"));
+    close(vec_of(&g, hand, "position"), Vec3::X * 4.0, 0.01);
+}
+
+#[test]
+fn ray_and_shape_casts_find_the_first_body() {
+    let mut t = world();
+    floor(&mut t);
+    let set = [
+        ("position", v(0.0, 2.0, 0.0)),
+        ("target_position", v(0.0, -4.0, 0.0)),
+    ];
+    let ray = add(&mut t, "Ray", "RayCast3D", &set);
+    let ball = add(&mut t, "Ball", "ShapeCast3D", &set);
+    t.set_property(ball, "shape", text("sphere")).unwrap();
+    let up = add(
+        &mut t,
+        "Up",
+        "RayCast3D",
+        &[("target_position", v(0.0, 5.0, 0.0))],
+    );
+    t.set_property(up, "position", v(0.0, 1.0, 0.0)).unwrap();
+    let mut g = run(t);
+    go(&mut g, 2);
+    assert!(flag_of(&g, ray, "colliding") && !flag_of(&g, up, "colliding"));
+    assert_eq!(g.tree().property(ray, "collider"), Some(&text("Floor")));
+    close(vec_of(&g, ray, "collision_point"), Vec3::ZERO, 1e-3);
+    close(vec_of(&g, ray, "collision_normal"), Vec3::Y, 1e-3);
+    let part = |h| match g.tree().property(h, "collision_fraction") {
+        Some(Variant::Float(f)) => *f,
+        other => panic!("{other:?}"),
+    };
+    assert!((part(ray) - 0.5).abs() < 1e-3 && (part(ball) - 0.375).abs() < 2e-3);
+}
+
+#[test]
+fn an_area_tells_who_enters_and_leaves() {
+    let mut t = world();
+    let script = "let log = \"\"
+        fn _entered(who) { log = log + \"+\" + who\n set(\".\", \"log\", log) }
+        fn _exited(who) { log = log + \"-\" + who\n set(\".\", \"log\", log) }";
+    let set = [("size", v(2.0, 1.0, 2.0)), ("script", text(script))];
+    let area = add(&mut t, "Zone", "Area3D", &set);
+    let set = [("shape", text("sphere")), ("position", v(0.0, 3.0, 0.0))];
+    add(&mut t, "Ball", "RigidBody3D", &set);
+    // Beside it, never in.
+    let set = [("shape", text("sphere")), ("position", v(3.0, 3.0, 0.0))];
+    add(&mut t, "Miss", "RigidBody3D", &set);
+    let mut g = run(t);
+    go(&mut g, 120);
+    assert_eq!(g.tree().property(area, "log"), Some(&text("+Ball-Ball")));
+}
+
+#[test]
+fn joints_hold_bodies_the_way_their_kind_says() {
+    let swinging = |kind: &str, set: Values| {
+        let mut t = world();
+        let post = add(&mut t, "Post", "StaticBody3D", &[]);
+        let arm = [
+            ("position", v(2.0, 0.0, 0.0)),
+            ("collision_mask", Variant::Int(0)),
+        ];
+        let arm = add(&mut t, "Arm", "RigidBody3D", &arm);
+        let joint = add(
+            &mut t,
+            "Joint",
+            kind,
+            &[("node_a", text("../Post")), ("node_b", text("../Arm"))],
+        );
+        for (k, value) in set {
+            t.set_property(joint, k, value.clone()).unwrap();
+        }
+        let mut g = run(t);
+        go(&mut g, 45);
+        let _ = post;
+        (vec_of(&g, arm, "position"), g, arm)
+    };
+    // A pin and a hinge around z let it swing down at the same distance.
+    for kind in ["PinJoint3D", "HingeJoint3D"] {
+        let (at, _, _) = swinging(kind, &[]);
+        assert!(
+            (at.length() - 2.0).abs() < 0.05 && at.y < -1.0,
+            "{kind} {at:?}"
+        );
+    }
+    // A hinge around another axis, or one with no room, holds it up.
+    let (at, _, _) = swinging(
+        "HingeJoint3D",
+        &[("rotation", v(std::f32::consts::FRAC_PI_2, 0.0, 0.0))],
+    );
+    close(at, Vec3::X * 2.0, 0.05);
+    let limits = [
+        ("angular_limit/enable", Variant::Bool(true)),
+        ("angular_limit/lower", num(-0.3)),
+        ("angular_limit/upper", num(0.3)),
+    ];
+    let (at, _, _) = swinging("HingeJoint3D", &limits);
+    close(
+        at,
+        Vec3::new(2.0 * 0.3f32.cos(), -2.0 * 0.3f32.sin(), 0.0),
+        0.06,
+    );
+    // A slider along the way down goes its unit and no further.
+    let down = [("rotation", v(0.0, 0.0, -std::f32::consts::FRAC_PI_2))];
+    let (at, _, _) = swinging("SliderJoint3D", &down);
+    close(at, Vec3::new(2.0, -1.0, 0.0), 0.05);
+    let (at, _, _) = swinging("Generic6DOFJoint3D", &[]);
+    close(at, Vec3::X * 2.0, 0.05);
+    let slack = [("linear_limit_y/lower_distance", num(-0.5))];
+    let (at, _, _) = swinging("Generic6DOFJoint3D", &slack);
+    close(at, Vec3::new(2.0, -0.5, 0.0), 0.05);
+    // Twisting is around the cone's x axis, which is where the arm is.
+    let (at, _, _) = swinging("ConeTwistJoint3D", &[("swing_span", num(0.4))]);
+    let leans = (-at.y).atan2(at.x);
+    assert!((leans - 0.4).abs() < 0.05, "{at:?}");
+}
+
+#[test]
+fn the_motor_of_a_hinge_turns_its_body_and_can_be_changed() {
+    let mut t = world();
+    let root = t.root();
+    t.set_property(root, "gravity", v(0.0, 0.0, 0.0)).unwrap();
+    let wheel = add(&mut t, "Wheel", "RigidBody3D", &[]);
+    let set = [
+        ("node_b", text("../Wheel")),
+        ("motor/enable", Variant::Bool(true)),
+        ("motor/target_velocity", num(3.0)),
+    ];
+    let joint = add(&mut t, "Axle", "HingeJoint3D", &set);
+    let mut g = run(t);
+    go(&mut g, 30);
+    close(vec_of(&g, wheel, "angular_velocity"), Vec3::Z * 3.0, 0.05);
+    let _ = g
+        .tree_mut()
+        .set_property(joint, "motor/target_velocity", num(-1.0));
+    go(&mut g, 30);
+    close(vec_of(&g, wheel, "angular_velocity"), -Vec3::Z, 0.05);
+}
+
+#[test]
+fn hostile_numbers_do_not_bring_the_game_down() {
+    let bad = [f32::NAN, f32::INFINITY, -f32::MAX, 0.0];
+    for b in bad {
+        let mut t = world();
+        floor(&mut t);
+        for kind in [
+            "RigidBody3D",
+            "CharacterBody3D",
+            "Area3D",
+            "ShapeCast3D",
+            "RayCast3D",
+            "HingeJoint3D",
+        ] {
+            for key in [
+                "position",
+                "rotation",
+                "scale",
+                "size",
+                "velocity",
+                "target_position",
+            ] {
+                let set = [
+                    (key, v(b, 1.0, b)),
+                    ("mass", num(f64::from(b))),
+                    ("node_a", text("../Floor")),
+                    ("script", text(WALKER)),
+                    ("go", num(f64::from(b))),
+                ];
+                add(&mut t, &format!("{kind}{key}"), kind, &set);
+            }
+        }
+        let mut g = run(t);
+        for _ in 0..5 {
+            g.update(1.0 / 60.0);
+        }
+    }
+}

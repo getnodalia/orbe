@@ -22,6 +22,7 @@ mod gizmo;
 mod gizmo3d;
 mod glyph;
 mod grips;
+mod guides3d;
 mod i18n;
 mod inspector;
 #[cfg(target_os = "linux")]
@@ -32,6 +33,7 @@ mod picker;
 mod play;
 mod project_page;
 mod settings;
+mod solid;
 mod splash;
 mod view3d;
 mod viewport;

@@ -1936,6 +1936,7 @@ dependencies = [
  "orbe-core",
  "orbe-math",
  "orbe-physics",
+ "orbe-physics3d",
  "orbe-scene",
 ]
 
@@ -2078,6 +2079,7 @@ dependencies = [
 name = "orbe-render3d"
 version = "0.4.0-dev"
 dependencies = [
+ "orbe-collision",
  "orbe-core",
  "orbe-math",
  "orbe-render",
@@ -2097,6 +2099,7 @@ dependencies = [
  "orbe-navigation",
  "orbe-particles",
  "orbe-physics",
+ "orbe-physics3d",
  "orbe-scene",
  "orbe-script",
  "orbe-tiles",

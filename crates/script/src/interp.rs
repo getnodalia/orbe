@@ -4,7 +4,7 @@
 use crate::parser::{BinOp, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
 use crate::ScriptError;
 use orbe_core::Variant;
-use orbe_math::Vec2;
+use orbe_math::{Vec2, Vec3};
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
@@ -415,6 +415,7 @@ impl Ctx<'_> {
                     .ok_or_else(|| ScriptError::new(e.line, "integer overflow")),
                 Variant::Float(f) => Ok(Variant::Float(-f)),
                 Variant::Vec2(v) => Ok(Variant::Vec2(Vec2::new(-v.x, -v.y))),
+                Variant::Vec3(v) => Ok(Variant::Vec3(-v)),
                 other => Err(ScriptError::new(
                     e.line,
                     format!("cannot negate a {}", other.type_name()),
@@ -537,6 +538,12 @@ impl Ctx<'_> {
                 }
                 _ => return fail("expects two numbers"),
             },
+            ("vec3", [x, y, z]) => match (num(x), num(y), num(z)) {
+                (Some(x), Some(y), Some(z)) if x.is_finite() && y.is_finite() && z.is_finite() => {
+                    Variant::Vec3(Vec3::new(x as f32, y as f32, z as f32))
+                }
+                _ => return fail("expects three numbers"),
+            },
             ("range", [n]) => match n {
                 Variant::Int(n) => return Some(self.range(0, *n, 1, line)),
                 _ => return fail("expects integers"),
@@ -598,8 +605,9 @@ impl Ctx<'_> {
                 return Some(finite(x.powf(y), line));
             }
             (
-                "len" | "str" | "int" | "float" | "type" | "vec2" | "range" | "append" | "keys"
-                | "has" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin" | "cos" | "pow",
+                "len" | "str" | "int" | "float" | "type" | "vec2" | "vec3" | "range" | "append"
+                | "keys" | "has" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin"
+                | "cos" | "pow",
                 _,
             ) => return fail("wrong arguments"),
             _ => return None,
@@ -639,6 +647,7 @@ fn to_text(v: &Variant) -> String {
         Variant::Float(f) => f.to_string(),
         Variant::Str(s) => s.clone(),
         Variant::Vec2(v) => format!("({}, {})", v.x, v.y),
+        Variant::Vec3(v) => format!("({}, {}, {})", v.x, v.y, v.z),
         Variant::Array(a) => format!("[{}]", a.iter().map(to_text).collect::<Vec<_>>().join(", ")),
         Variant::Dict(d) => format!(
             "{{{}}}",
@@ -679,6 +688,12 @@ fn read_index(base: &Variant, index: &Variant, line: u32) -> Res<Variant> {
         Variant::Vec2(v) => match index {
             Variant::Int(0) => Ok(Variant::Float(f64::from(v.x))),
             Variant::Int(1) => Ok(Variant::Float(f64::from(v.y))),
+            _ => Err(ScriptError::new(line, "index out of range")),
+        },
+        Variant::Vec3(v) => match index {
+            Variant::Int(0) => Ok(Variant::Float(f64::from(v.x))),
+            Variant::Int(1) => Ok(Variant::Float(f64::from(v.y))),
+            Variant::Int(2) => Ok(Variant::Float(f64::from(v.z))),
             _ => Err(ScriptError::new(line, "index out of range")),
         },
         other => Err(ScriptError::new(
@@ -774,6 +789,21 @@ fn binop(op: BinOp, a: Variant, b: Variant, line: u32, max_len: usize) -> Res<Va
             BinOp::Sub => Ok(Variant::Vec2(Vec2::new(x.x - y.x, x.y - y.y))),
             _ => Err(bad(&a, &b)),
         },
+        (Variant::Vec3(x), Variant::Vec3(y)) => match op {
+            BinOp::Add => Ok(Variant::Vec3(*x + *y)),
+            BinOp::Sub => Ok(Variant::Vec3(*x - *y)),
+            _ => Err(bad(&a, &b)),
+        },
+        (Variant::Vec3(v), s) | (s, Variant::Vec3(v)) if num(s).is_some() => {
+            let k = num(s).unwrap_or(0.0) as f32;
+            match op {
+                BinOp::Mul if k.is_finite() => Ok(Variant::Vec3(*v * k)),
+                BinOp::Div if matches!(a, Variant::Vec3(_)) && k != 0.0 && k.is_finite() => {
+                    Ok(Variant::Vec3(Vec3::new(v.x / k, v.y / k, v.z / k)))
+                }
+                _ => Err(bad(&a, &b)),
+            }
+        }
         (Variant::Vec2(v), s) | (s, Variant::Vec2(v)) if num(s).is_some() => {
             let k = num(s).unwrap_or(0.0) as f32;
             match op {

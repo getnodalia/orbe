@@ -9,22 +9,42 @@
 )]
 //! Orbe's 3D rigid body physics.
 //!
-//! A [`World`] holds spheres and axis-aligned boxes that are either static or dynamic.
-//! [`World::step`] moves them with semi-implicit Euler integration, finds collisions and resolves
-//! them with a sequential impulse solver with friction and restitution. Spheres roll and spin;
-//! boxes keep their orientation, so they slide and stack but never tumble. Rotating boxes, other
-//! shapes and joints are not there yet. [`World::raycast`] finds the first body along a ray.
+//! A [`World`] holds bodies made of balls, boxes, capsules, cylinders and convex solids
+//! ([`Hull::new`] finds the one around any points). They are static, kinematic (moved by the game)
+//! or dynamic; the ones forces do not move can also be floors without end and surfaces of any form
+//! ([`Mesh`]). [`World::step`] moves the dynamic ones with semi-implicit Euler integration, finds
+//! contacts (separating axes, closest points and face clipping, one test for every pair of shapes)
+//! and resolves them with a sequential impulse solver with friction and restitution that starts
+//! from what held the last step. Fast bodies stop at what they would have gone through. Joints
+//! ([`JointDef`]) tie bodies together with limits, motors and springs on each of six axes,
+//! [`World::ray`] and [`World::cast`] ask what is in the way, and [`World::walk`] moves a character
+//! that slides along walls and stands on floors. Stepping is deterministic: the same inputs give
+//! the same bodies, bit for bit, on the same platform.
 //!
-//! Stepping is deterministic: the same inputs give the same bodies, bit for bit, on the same
-//! platform. The world has no unit system and no fixed "up"; pick units and a gravity vector that
-//! fit the scene. Every number that enters is checked, bodies with non-finite or absurd values are
-//! refused, and nothing here panics.
+//! What it leaves out: the wobble of a fast spinning top (gyroscopic torque), stopping fast bodies
+//! at each other, and letting bodies at rest sleep.
+//!
+//! The world has no unit system and no fixed "up"; pick units and a gravity vector that fit the
+//! scene. Every number that enters is checked, bodies with non-finite or absurd values are refused,
+//! and nothing here panics.
 
 mod collide;
+mod hull;
+mod joint;
+mod matrix;
+mod mesh;
+mod query;
+mod shape;
+mod simplex;
 mod world;
 
-pub use collide::Manifold;
+pub use collide::{gap, touch, Contact, Gap, Manifold};
+pub use hull::{Hull, MAX_CORNERS, MAX_POINTS};
+pub use joint::{Axis, Joint, JointDef, JointId, Motor, Spring, Travel};
+pub use mesh::{Mesh, MAX_TRIANGLES};
+pub use query::{Hit, Volume, Walk, Walked};
+pub use shape::{Piece, Placed, Shape, MAX_PIECES};
 pub use world::{
-    Body, BodyDef, BodyId, BodyKind, PhysicsError, RayHit, Shape, World, MAX_BODIES, MAX_CONTACTS,
-    MAX_SPEED, MAX_STEP,
+    Body, BodyDef, BodyId, BodyKind, Locks, PhysicsError, Traits, World, MAX_BODIES, MAX_CONTACTS,
+    MAX_JOINTS, MAX_SPEED, MAX_STEP,
 };

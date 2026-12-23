@@ -69,6 +69,19 @@ fn functions_see_globals_but_not_caller_locals() {
 fn vectors() {
     let src = "let v = vec2(1, 2) * 3 + vec2(1, 1)\nlet x = v[0]";
     assert_eq!(global(src, "x"), Variant::Float(4.0));
+    let src = "let v = -vec3(1, 2, 3) * 2 + vec3(1, 1, 1) / 2 - vec3(0, 0, 1)\nlet x = v[2]\nlet s = str(v)";
+    assert_eq!(global(src, "x"), Variant::Float(-6.5));
+    assert_eq!(global(src, "s"), Variant::Str("(-1.5, -3.5, -6.5)".into()));
+    for wrong in [
+        "vec3(1, 2)",
+        "vec3(1, 2, nil)",
+        "vec3(1, 2, 3)[3]",
+        "vec3(1, 2, 3) + vec2(1, 2)",
+        "vec3(1, 2, 3) / 0",
+    ] {
+        let script = Script::parse(&format!("let x = {wrong}")).unwrap();
+        assert!(Vm::new(script).run(&mut Counter(0)).is_err(), "{wrong}");
+    }
 }
 
 struct Counter(i64);

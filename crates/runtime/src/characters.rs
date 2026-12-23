@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! `CharacterBody2D`: a body its own script moves.
+//! `CharacterBody2D` and `CharacterBody3D`: a body its own script moves.
 //!
 //! The script sets `velocity` and calls `move_and_slide()`, once for each `_physics_process` or
 //! `_process`. The body moves for that time, slides along what it meets, and `velocity` becomes
@@ -12,71 +12,60 @@
 //! |---|---|
 //! | `velocity` | How fast it wants to go |
 //! | `motion_mode` | 0 for a world with floors, 1 for one seen from above, where everything is a wall |
-//! | `up_direction` | The way up, `(0, -1)` |
+//! | `up_direction` | The way up, `(0, -1)` in 2D and `(0, 1, 0)` in 3D |
 //! | `floor_max_angle` | The steepest floor, in radians (45°) |
-//! | `floor_snap_length` | How far down it follows the floor (1) |
+//! | `floor_snap_length` | How far down it follows the floor (1; 0.1 in 3D) |
 //! | `floor_stop_on_slope` | Whether it stays put on a slope (`true`) |
 //! | `floor_constant_speed` | Whether slopes do not change its speed (`false`) |
 //! | `slide_on_ceiling` | Whether it slides along ceilings (`true`) |
-//! | `max_slides` | How often it may turn in one move (4) |
-//! | `safe_margin` | How far it stays from everything (0.08) |
+//! | `max_slides` | How often it may turn in one move (4; 6 in 3D) |
+//! | `safe_margin` | How far it stays from everything (0.08; 0.001 in 3D) |
 //! | `platform_on_leave` | What the platform it jumps off gives it: 0 its speed, 1 only its speed upwards, 2 nothing |
 
 use crate::bodies::Bodies;
-use orbe_collision::{flag, number, vector};
+use crate::space::{kind_in, Found, Space};
+use orbe_collision::number;
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
-use orbe_physics::{BodyId, Hit, Walk};
 use orbe_scene::{Node, SceneTree};
 use std::collections::{BTreeMap, HashMap};
 
 /// What a character touched after its last move.
-#[derive(Clone, Copy, Default)]
-pub(crate) struct Stance {
-    floor: Option<(BodyId, Vec2)>,
+pub(crate) struct Stance<S: Space> {
+    floor: Option<(S::Id, S::Vector)>,
     wall: bool,
     ceiling: bool,
 }
 
 /// What the characters of a game touch.
-#[derive(Default)]
-pub(crate) struct Characters {
-    stances: HashMap<Handle<Node>, Stance>,
+pub(crate) struct Characters<S: Space> {
+    stances: HashMap<Handle<Node>, Stance<S>>,
 }
 
-fn how(tree: &SceneTree, h: Handle<Node>) -> Walk {
-    let default = Walk::default();
-    let set = |key: &str, default: f32| {
-        number(tree, h, key)
-            .filter(|v| v.is_finite())
-            .unwrap_or(default)
-    };
-    Walk {
-        up: (number(tree, h, "motion_mode") != Some(1.0))
-            .then(|| vector(tree, h, "up_direction").unwrap_or(Vec2::new(0.0, -1.0))),
-        steepest: set("floor_max_angle", default.steepest),
-        snap: set("floor_snap_length", default.snap),
-        margin: set("safe_margin", default.margin),
-        slides: set("max_slides", default.slides as f32).clamp(1.0, 32.0) as u32,
-        stays: flag(tree, h, "floor_stop_on_slope", default.stays),
-        steady: flag(tree, h, "floor_constant_speed", default.steady),
-        glances: flag(tree, h, "slide_on_ceiling", default.glances),
+impl<S: Space> Default for Characters<S> {
+    fn default() -> Characters<S> {
+        Characters {
+            stances: HashMap::new(),
+        }
     }
 }
 
 /// What was met, for a script: `node`, `position` and `normal`.
-pub(crate) fn met(bodies: &Bodies, tree: &SceneTree, hit: &Hit) -> BTreeMap<String, Variant> {
+pub(crate) fn met<S: Space>(
+    bodies: &Bodies<S>,
+    tree: &SceneTree,
+    hit: &Found<S>,
+) -> BTreeMap<String, Variant> {
     let node = bodies.owner(hit.body).and_then(|h| tree.path_of(h));
     BTreeMap::from([
         ("node".to_string(), node.map_or(Variant::Nil, Variant::Str)),
-        ("position".to_string(), Variant::Vec2(hit.point)),
-        ("normal".to_string(), Variant::Vec2(hit.normal)),
+        ("position".to_string(), hit.point.into()),
+        ("normal".to_string(), hit.normal.into()),
     ])
 }
 
-impl Characters {
-    pub(crate) fn stance(&self, h: Handle<Node>) -> Stance {
-        self.stances.get(&h).copied().unwrap_or_default()
+impl<S: Space> Characters<S> {
+    pub(crate) fn stance(&self, h: Handle<Node>) -> Option<&Stance<S>> {
+        self.stances.get(&h)
     }
 
     /// Forgets the characters that are gone.
@@ -88,7 +77,7 @@ impl Characters {
     /// says why it cannot move.
     pub(crate) fn slide(
         &mut self,
-        bodies: &mut Bodies,
+        bodies: &mut Bodies<S>,
         tree: &mut SceneTree,
         h: Handle<Node>,
         dt: f64,
@@ -97,46 +86,41 @@ impl Characters {
         if dt <= 0.0 {
             return Ok(false);
         }
-        let velocity = vector(tree, h, "velocity").unwrap_or(Vec2::ZERO);
-        let how = how(tree, h);
-        let before = self.stance(h).floor.map(|f| f.0);
-        let ridden = before
-            .and_then(|f| bodies.world.body(f))
-            .zip(bodies.world.body(id))
-            .map(|(f, own)| f.velocity_at(own.position()))
-            .unwrap_or(Vec2::ZERO);
-        let Some(mut walked) = bodies.world.walk(id, velocity, dt as f32, before, &how) else {
+        let velocity = S::vector(tree, h, "velocity").unwrap_or(S::ZERO);
+        let before = self.stance(h).and_then(|s| s.floor).map(|f| f.0);
+        let ridden = before.map_or(S::ZERO, |f| bodies.world.ridden(f, id));
+        let walked = bodies.world.walk(id, velocity, dt as f32, before, tree, h);
+        let Some(mut walked) = walked else {
             return Err("move_and_slide: velocity is not a number".to_string());
         };
         if before.is_some() && walked.floor.is_none() {
-            let up = how.up.and_then(Vec2::normalized).unwrap_or(Vec2::ZERO);
             walked.velocity = walked.velocity
                 + match number(tree, h, "platform_on_leave") {
-                    Some(1.0) => up * ridden.dot(up).max(0.0),
-                    Some(2.0) => Vec2::ZERO,
+                    Some(1.0) => S::rise(tree, h, ridden),
+                    Some(2.0) => S::ZERO,
                     _ => ridden,
                 };
         }
         bodies.show(tree, h, true);
         let stance = Stance {
             floor: walked.floor,
-            wall: walked.wall.is_some(),
+            wall: walked.wall,
             ceiling: walked.ceiling,
         };
-        self.stances.insert(h, stance);
         for (key, value) in [
-            ("velocity", Variant::Vec2(walked.velocity)),
+            ("velocity", walked.velocity.into()),
             ("on_floor", Variant::Bool(stance.floor.is_some())),
             ("on_wall", Variant::Bool(stance.wall)),
             ("on_ceiling", Variant::Bool(stance.ceiling)),
         ] {
             let _ = tree.set_property(h, key, value);
         }
-        Ok(!walked.hits.is_empty())
+        self.stances.insert(h, stance);
+        Ok(walked.met)
     }
 }
 
-impl Stance {
+impl<S: Space> Stance<S> {
     pub(crate) fn on_floor(&self) -> bool {
         self.floor.is_some()
     }
@@ -146,19 +130,20 @@ impl Stance {
     pub(crate) fn on_ceiling(&self) -> bool {
         self.ceiling
     }
-    pub(crate) fn floor_normal(&self) -> Vec2 {
-        self.floor.map_or(Vec2::ZERO, |f| f.1)
+    pub(crate) fn floor_normal(&self) -> S::Vector {
+        self.floor.map_or(S::ZERO, |f| f.1)
     }
 }
 
-fn character(
-    bodies: &mut Bodies,
+fn character<S: Space>(
+    bodies: &mut Bodies<S>,
     tree: &SceneTree,
     h: Handle<Node>,
     what: &str,
-) -> Result<BodyId, String> {
-    if tree.node(h).map(Node::kind) != Some("CharacterBody2D") {
-        return Err(format!("{what}: this node is not a CharacterBody2D"));
+) -> Result<S::Id, String> {
+    if kind_in::<S>(tree, h) != Some("CharacterBody") {
+        let kind = S::ENDING;
+        return Err(format!("{what}: this node is not a CharacterBody{kind}"));
     }
     bodies
         .body_of(tree, h)
@@ -166,36 +151,21 @@ fn character(
 }
 
 /// Moves a character by `motion` until something is in the way, which is returned.
-pub(crate) fn collide(
-    bodies: &mut Bodies,
+pub(crate) fn collide<S: Space>(
+    bodies: &mut Bodies<S>,
     tree: &mut SceneTree,
     h: Handle<Node>,
-    motion: Vec2,
+    motion: S::Vector,
 ) -> Result<Variant, String> {
     let id = character(bodies, tree, h, "move_and_collide")?;
-    if !motion.is_finite() {
-        return Err("move_and_collide: motion is not a number".to_string());
-    }
-    let margin = how(tree, h).margin.clamp(0.0, 100.0);
-    let Some(body) = bodies.world.body(id) else {
-        return Ok(Variant::Nil);
-    };
-    let (pieces, at, angle) = (body.pieces().to_vec(), body.position(), body.angle());
-    let hit = bodies
-        .world
-        .cast(&pieces, at, angle, motion, body.traits().mask, &[id]);
-    let long = motion.length();
-    let free = hit.map_or(1.0, |h| {
-        (h.fraction - margin / long.max(f32::MIN_POSITIVE)).max(0.0)
-    });
-    let travel = motion * free;
-    if !bodies.world.place(id, at + travel, angle) {
-        return Err("move_and_collide: that is too far away".to_string());
+    let (travel, hit) = bodies.world.free_way(id, motion, tree, h);
+    if !bodies.world.shift(id, travel) {
+        return Err("move_and_collide: that is not a place it can go to".to_string());
     }
     bodies.show(tree, h, false);
     Ok(hit.map_or(Variant::Nil, |hit| {
         let mut found = met(bodies, tree, &hit);
-        found.insert("travel".to_string(), Variant::Vec2(travel));
+        found.insert("travel".to_string(), travel.into());
         Variant::Dict(found)
     }))
 }

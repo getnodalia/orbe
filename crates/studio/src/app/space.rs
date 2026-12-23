@@ -5,11 +5,13 @@
 use super::{Action, Studio};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
-use crate::view3d;
+use crate::guides3d::{self, from_segment, Guide, Looks, SIGN};
+use crate::view3d::{self, Orbit};
 use egui::{Ui, Vec2};
 use nodalia_theme::creator::Look;
 use nodalia_theme::for_egui::color;
-use orbe_render3d::Ray;
+use orbe_render3d::{Ray, View};
+use orbe_scene::SceneTree;
 
 /// How close, in points, a press must be to an arrow's tip or shaft to take it.
 const GRAB: f32 = 10.0;
@@ -17,16 +19,78 @@ const GRAB: f32 = 10.0;
 /// can still be clicked or dragged past with the camera.
 const HUB: f32 = 14.0;
 
-/// The distance of `p` from the segment `a b`.
-fn from_segment(p: egui::Pos2, a: egui::Pos2, b: egui::Pos2) -> f32 {
-    let ab = b - a;
-    let len2 = ab.length_sq();
-    let t = if len2 > 0.0 {
-        ((p - a).dot(ab) / len2).clamp(0.0, 1.0)
+/// Paints one guide: quietly, or in the accent when its node is `chosen`.
+fn paint_guide(
+    ui: &Ui,
+    look: &Look,
+    guide: &Guide,
+    chosen: bool,
+    view: &View,
+    to_screen: &dyn Fn((f32, f32)) -> egui::Pos2,
+) {
+    let p = &look.palette;
+    let (ink, line) = if chosen {
+        let ink = color(p.accent_default);
+        (ink, egui::Stroke::new(2.0, ink))
     } else {
-        0.0
+        let ink = color(p.text_secondary);
+        (ink, egui::Stroke::new(1.0, ink.gamma_multiply(0.6)))
     };
-    (p - (a + ab * t)).length()
+    let painter = ui.painter();
+    match &guide.look {
+        Looks::Lines { lines, active } => {
+            for (a, b) in lines {
+                let Some(ends) = view.segment(*a, *b) else {
+                    continue;
+                };
+                let ends = ends.map(to_screen);
+                if *active {
+                    painter.line_segment(ends, line);
+                } else {
+                    // What does not count is only hinted at.
+                    painter.extend(egui::Shape::dashed_line(&ends, line, 4.0, 4.0));
+                }
+            }
+        }
+        Looks::Sign { at, kind } => {
+            let Some(at) = view.point(*at) else { return };
+            let chip = egui::Rect::from_center_size(to_screen(at), egui::Vec2::splat(SIGN * 2.0));
+            painter.rect(
+                chip,
+                egui::CornerRadius::same(8),
+                color(p.surface_window),
+                line,
+                egui::StrokeKind::Inside,
+            );
+            glyph::paint(ui, chip.shrink(5.0), glyph::node_icon(kind).0, ink);
+        }
+    }
+}
+
+/// Paints what a running game draws nothing for, over its picture in `rect`.
+pub(super) fn paint_bare(
+    ui: &mut Ui,
+    look: &Look,
+    rect: egui::Rect,
+    tree: &SceneTree,
+    orbit: &Orbit,
+) {
+    let bare = guides3d::bare(tree);
+    if bare.is_empty() {
+        return;
+    }
+    let camera = view3d::prepare(tree, orbit, false).camera;
+    let aspect = rect.width() / rect.height().max(1.0);
+    let Some(view) = camera.and_then(|c| c.view(aspect)) else {
+        return;
+    };
+    let to_screen = |(u, v): (f32, f32)| rect.min + rect.size() * egui::vec2(u, v);
+    let whole = ui.clip_rect();
+    ui.set_clip_rect(whole.intersect(rect));
+    for guide in &bare {
+        paint_guide(ui, look, guide, false, &view, &to_screen);
+    }
+    ui.set_clip_rect(whole);
 }
 
 impl Studio {
@@ -125,7 +189,7 @@ impl Studio {
         if response.hovered() && wheel != 0.0 {
             self.orbit.zoom(wheel / 40.0);
         }
-        let Some((_, objects)) = &self.space_scene else {
+        let Some((_, objects, guides)) = &self.space_scene else {
             return;
         };
         if let (true, false, Some(pos)) = (
@@ -133,13 +197,28 @@ impl Studio {
             on_arrow,
             response.interact_pointer_pos(),
         ) {
+            // A sign is in front of everything, a mesh hides the lines behind it.
             let (u, v) = at(pos);
-            actions.push(match view3d::node_at(objects, &camera, u, v, aspect) {
-                Some(node) => Action::Select(node),
-                None => Action::Deselect,
-            });
+            let near = (pos - response.rect.min).to_pos2();
+            let guide = |lines| guides3d::taken(guides, &camera, size, near, lines);
+            let shape = |g: &guides3d::Guide| {
+                // The first click takes the body, the next one the shape it hit.
+                let chosen = self.editor.selection();
+                if response.double_clicked() || chosen == Some(g.owner) {
+                    g.node
+                } else {
+                    g.owner
+                }
+            };
+            let node = guide(false)
+                .map(|g| g.node)
+                .or_else(|| view3d::node_at(objects, &camera, u, v, aspect))
+                .or_else(|| guide(true).map(shape));
+            actions.push(node.map_or(Action::Deselect, Action::Select));
         }
-        let painter = ui.painter();
+        let painter = ui
+            .painter()
+            .with_clip_rect(ui.clip_rect().intersect(response.rect));
         let step = view3d::grid_step(self.orbit.distance());
         let ground = view3d::ground_grid(objects, &camera, aspect, self.orbit.target(), step);
         let tints = [p.status_danger_fg, p.status_info_fg];
@@ -153,6 +232,16 @@ impl Studio {
                 [to_screen(line.from), to_screen(line.to)],
                 egui::Stroke::new(1.0, base.gamma_multiply(weight * line.strength)),
             );
+        }
+        if let Some(view) = camera.view(aspect) {
+            let whole = ui.clip_rect();
+            ui.set_clip_rect(whole.intersect(response.rect));
+            for guide in guides {
+                let chosen = self.editor.selection();
+                let chosen = chosen == Some(guide.node) || chosen == Some(guide.owner);
+                paint_guide(ui, look, guide, chosen, &view, &to_screen);
+            }
+            ui.set_clip_rect(whole);
         }
         if let Some(sel) = self.editor.selection() {
             let stroke = egui::Stroke::new(2.0, color(p.accent_default));

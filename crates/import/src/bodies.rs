@@ -3,41 +3,48 @@
 //! them, which is where Orbe's physics reads them.
 
 use crate::import::SubResource;
+use crate::space;
 use orbe_core::Variant;
 use orbe_math::Vec2;
 use orbe_scene::SceneTree;
 use std::collections::BTreeMap;
 
-type Resources = BTreeMap<String, SubResource>;
-type Values = Vec<(&'static str, Variant)>;
+pub(crate) type Resources = BTreeMap<String, SubResource>;
+pub(crate) type Values = Vec<(&'static str, Variant)>;
 
 /// What the original engine takes when a scene says nothing and Orbe takes something else.
 const FRICTION: f64 = 1.0;
 const LINEAR_DAMP: f64 = 0.1;
-const ANGULAR_DAMP: f64 = 1.0;
+const FLAT_ANGULAR_DAMP: f64 = 1.0;
+const SPACE_ANGULAR_DAMP: f64 = 0.1;
 
-/// Replaces the collision shapes and the physics materials that are resources of the scene's own
-/// file by properties of the nodes that use them, spelling out the values the original engine
-/// assumes. A shape Orbe does not have keeps its marker and is disabled. Paths to other nodes become
+/// Replaces the collision shapes, the physics materials, the meshes and the surfaces that are
+/// resources of the scene's own file by properties of the nodes that use them, spelling out the values the original engine
+/// assumes. A shape Orbe does not have keeps its marker and is disabled. The transform
+/// of a 3D node becomes its `position`, `rotation` and `scale`. Paths to other nodes become
 /// plain text.
 pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) {
     for h in tree.subtree(tree.root()) {
         let Some(node) = tree.node(h) else { continue };
         let kind = node.kind();
-        let mut set: Values = Vec::new();
-        let mut gone = Vec::new();
+        let (mut set, mut gone) = space::values(node, resources);
         if matches!(kind, "CollisionShape2D" | "ShapeCast2D") {
-            set = match node
-                .properties()
-                .get("shape")
-                .and_then(|v| used(v, resources))
-            {
-                Some(shape) => shape_values(shape),
-                // Nothing to collide with, where Orbe would take a box.
-                None => vec![("disabled", Variant::Bool(true))],
-            };
+            set.extend(
+                match node
+                    .properties()
+                    .get("shape")
+                    .and_then(|v| used(v, resources))
+                {
+                    Some(shape) => shape_values(shape),
+                    // Nothing to collide with, where Orbe would take a box.
+                    None => vec![("disabled", Variant::Bool(true))],
+                },
+            );
         }
-        if matches!(kind, "RigidBody2D" | "StaticBody2D" | "AnimatableBody2D") {
+        if matches!(
+            kind.trim_end_matches("2D").trim_end_matches("3D"),
+            "RigidBody" | "StaticBody" | "AnimatableBody"
+        ) {
             let key = "physics_material_override";
             let given = node.properties().get(key);
             let material = given.and_then(|v| used(v, resources));
@@ -46,10 +53,15 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) {
                 gone.push(key);
             }
         }
-        if kind == "RigidBody2D" {
+        if matches!(kind, "RigidBody2D" | "RigidBody3D") {
+            let turning = if kind == "RigidBody2D" {
+                FLAT_ANGULAR_DAMP
+            } else {
+                SPACE_ANGULAR_DAMP
+            };
             for (key, mode, usual) in [
                 ("linear_damp", "linear_damp_mode", LINEAR_DAMP),
-                ("angular_damp", "angular_damp_mode", ANGULAR_DAMP),
+                ("angular_damp", "angular_damp_mode", turning),
             ] {
                 let own = node.properties().get(key).and_then(number).unwrap_or(0.0);
                 let alone = node.properties().get(mode).and_then(number) == Some(1.0);
@@ -81,7 +93,7 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) {
 }
 
 /// The resource of the same file that `value` names.
-fn used<'a>(value: &Variant, resources: &'a Resources) -> Option<&'a SubResource> {
+pub(crate) fn used<'a>(value: &Variant, resources: &'a Resources) -> Option<&'a SubResource> {
     match value {
         Variant::Dict(d) => match d.get("$sub") {
             Some(Variant::Str(id)) => resources.get(id),
@@ -91,7 +103,7 @@ fn used<'a>(value: &Variant, resources: &'a Resources) -> Option<&'a SubResource
     }
 }
 
-fn number(v: &Variant) -> Option<f64> {
+pub(crate) fn number(v: &Variant) -> Option<f64> {
     match v {
         Variant::Float(f) => Some(*f),
         Variant::Int(i) => Some(*i as f64),

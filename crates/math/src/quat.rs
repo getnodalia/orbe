@@ -42,6 +42,78 @@ impl Quat {
         })
     }
 
+    /// The rotation that turns the x and y axes to `x` and `y`. They need not be of length one, nor
+    /// quite at right angles: `y` only says which way round the turn is. `None` when they point the
+    /// same way or a number is not finite.
+    pub fn from_axes(x: Vec3, y: Vec3) -> Option<Quat> {
+        let x = x.normalized()?;
+        let y = y.normalized()?;
+        let y = (y - x * x.dot(y))
+            .normalized()
+            .filter(|_| x.cross(y).length() > 1e-6)?;
+        let z = x.cross(y);
+        // The largest part is found from the diagonal and the others from it, which stays exact.
+        let trace = x.x + y.y + z.z;
+        let q = if trace > 0.0 {
+            Quat {
+                x: y.z - z.y,
+                y: z.x - x.z,
+                z: x.y - y.x,
+                w: 1.0 + trace,
+            }
+        } else if x.x >= y.y && x.x >= z.z {
+            Quat {
+                x: 1.0 + x.x - y.y - z.z,
+                y: x.y + y.x,
+                z: x.z + z.x,
+                w: y.z - z.y,
+            }
+        } else if y.y >= z.z {
+            Quat {
+                x: x.y + y.x,
+                y: 1.0 + y.y - x.x - z.z,
+                z: y.z + z.y,
+                w: z.x - x.z,
+            }
+        } else {
+            Quat {
+                x: x.z + z.x,
+                y: y.z + z.y,
+                z: 1.0 + z.z - x.x - y.y,
+                w: x.y - y.x,
+            }
+        };
+        q.normalized()
+    }
+
+    /// The rotation of these angles in radians: around z first, then x, then y. `None` when one is
+    /// not finite.
+    pub fn from_euler(angles: Vec3) -> Option<Quat> {
+        Some(
+            Quat::from_axis_angle(Vec3::Y, angles.y).filter(|_| angles.is_finite())?
+                * Quat::from_axis_angle(Vec3::X, angles.x)?
+                * Quat::from_axis_angle(Vec3::Z, angles.z)?,
+        )
+    }
+
+    /// The angles that make this unit rotation with [`Quat::from_euler`]: x from a quarter turn
+    /// back to a quarter turn forward, y and z up to half a turn either way.
+    pub fn to_euler(self) -> Vec3 {
+        let (x, y, z) = (
+            self.rotate(Vec3::X),
+            self.rotate(Vec3::Y),
+            self.rotate(Vec3::Z),
+        );
+        let level = x.y.hypot(y.y);
+        let pitch = (-z.y).atan2(level);
+        if level > 1e-4 {
+            Vec3::new(pitch, z.x.atan2(z.z), x.y.atan2(y.y))
+        } else {
+            // Straight up or down, y and z turn the same way: y does it all.
+            Vec3::new(pitch, (-x.z).atan2(x.x), 0.0)
+        }
+    }
+
     /// Squared norm.
     pub fn length_squared(self) -> f32 {
         self.x * self.x + self.y * self.y + self.z * self.z + self.w * self.w
@@ -109,6 +181,43 @@ mod tests {
     #[test]
     fn zero_axis_is_none() {
         assert!(Quat::from_axis_angle(Vec3::ZERO, 1.0).is_none());
+    }
+
+    fn same(a: Quat, b: Quat) -> bool {
+        [Vec3::X, Vec3::Y, Vec3::Z]
+            .iter()
+            .all(|v| (a.rotate(*v) - b.rotate(*v)).length() < 2e-3)
+    }
+
+    #[test]
+    fn angles_and_axes_give_the_same_turn_back() {
+        for i in -8..=8 {
+            for j in -8..=8 {
+                for k in -8..=8 {
+                    let step = core::f32::consts::FRAC_PI_4 * 0.5;
+                    let angles = Vec3::new(i as f32, j as f32, k as f32) * step;
+                    let q = Quat::from_euler(angles).unwrap();
+                    assert!(
+                        same(q, Quat::from_euler(q.to_euler()).unwrap()),
+                        "{angles:?}"
+                    );
+                    let (x, y) = (q.rotate(Vec3::X), q.rotate(Vec3::Y));
+                    let axes = Quat::from_axes(x * 3.0, y * 0.5 + x).unwrap();
+                    assert!(same(q, axes), "{angles:?}");
+                }
+            }
+        }
+        // z first, then x, then y.
+        let q = Quat::from_euler(Vec3::new(FRAC_PI_2, 0.0, FRAC_PI_2)).unwrap();
+        assert!((q.rotate(Vec3::X) - Vec3::Z).length() < 1e-5);
+    }
+
+    #[test]
+    fn angles_and_axes_that_are_no_turn_are_none() {
+        assert!(Quat::from_axes(Vec3::X, Vec3::X * 2.0).is_none());
+        assert!(Quat::from_axes(Vec3::ZERO, Vec3::Y).is_none());
+        assert!(Quat::from_axes(Vec3::X, Vec3::new(f32::NAN, 1.0, 0.0)).is_none());
+        assert!(Quat::from_euler(Vec3::new(0.0, f32::INFINITY, 0.0)).is_none());
     }
 
     #[test]

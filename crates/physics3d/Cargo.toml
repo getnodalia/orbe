@@ -1,6 +1,6 @@
 [package]
 name = "orbe-physics3d"
-description = "Orbe's 3D rigid body physics: spheres and axis-aligned boxes, an impulse solver and ray casts"
+description = "Orbe 3D physics: convex and mesh shapes, an impulse solver, six-axis joints, queries and characters"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
