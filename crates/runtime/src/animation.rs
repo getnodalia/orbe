@@ -8,6 +8,12 @@
 //! (an empty name stops it); `autoplay` names the one that starts with the scene; `speed_scale`
 //! scales time. The player writes `is_playing` and `current_animation_position`.
 //!
+//! A track without a `property` makes things happen to its node: a key `{ time, call, args }` calls
+//! the function `call` of the node's script, if it has one, and a key `{ time, play }` lets the node,
+//! an `AudioStreamPlayer`, play that sound. They happen when the animation comes by their time, also
+//! at its start and at its end, before `_process`. What an `AnimationTree` does not let be heard makes
+//! nothing happen.
+//!
 //! With `playback_default_blend_time` a new animation comes in over that many seconds instead of at
 //! once. `interpolation` can also be "cubic", or "jump": a "step" that leaves the property as it is
 //! until its first key.
@@ -16,10 +22,10 @@
 //! `tree_root` says; see the `blending` module. Without a player it plays its own `animations`.
 //! `active` = false pauses it and gives the player back to itself.
 //!
-//! Not yet: method and audio tracks, and bones. The importer writes bezier curves out as keys.
+//! Not yet: bones. The importer writes bezier curves out as keys.
 
 use crate::blending::Graph;
-use orbe_anim::{Animation, Interpolation, Key, Player, Pose, Track};
+use orbe_anim::{Animation, Event, Interpolation, Key, Player, Pose, Track, What};
 use orbe_core::{Handle, Variant};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
@@ -36,6 +42,49 @@ struct Running {
     /// The animation that is going out, and for how long it has been.
     leaving: Option<(Player, f32)>,
     seen: bool,
+}
+
+/// A function an animation calls.
+pub(crate) struct Called {
+    /// The node whose script has it.
+    pub node: Handle<Node>,
+    pub name: String,
+    pub args: Vec<Variant>,
+}
+
+/// Most calls in one update.
+const MAX_CALLS: usize = 4096;
+
+/// Lets `events` happen to the nodes they name from `root`: sounds at once, and calls once the
+/// scripts have their turn.
+fn happen(tree: &mut SceneTree, root: Handle<Node>, events: Vec<Event>, calls: &mut Vec<Called>) {
+    for event in events {
+        let Some(node) = tree.find(root, &event.node) else {
+            continue;
+        };
+        match event.what {
+            What::Call { name, args } if calls.len() < MAX_CALLS => {
+                calls.push(Called { node, name, args });
+            }
+            What::Call { .. } => {}
+            What::Play(stream) => {
+                let _ = tree.set_property(node, "stream", Variant::Str(stream));
+                let _ = tree.set_property(node, "playing", Variant::Bool(true));
+            }
+        }
+    }
+}
+
+/// Moves `player` on and returns what it comes by. It `starts` in its first step.
+fn moved(player: &mut Player, dt: f32, starts: bool) -> Vec<Event> {
+    if !player.playing() {
+        return Vec::new();
+    }
+    let (from, by) = (player.time(), dt * player.speed());
+    let events = player.animation().passed(from, by, starts);
+    let events = events.into_iter().cloned().collect();
+    player.advance(dt);
+    events
 }
 
 /// The running animation players and trees of a scene.
@@ -70,7 +119,13 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
     };
     for t in tracks {
         let Variant::Dict(t) = t else { continue };
-        let (Some(node), Some(property)) = (text(t, "node"), text(t, "property")) else {
+        let Some(node) = text(t, "node") else {
+            continue;
+        };
+        let Some(property) = text(t, "property") else {
+            for event in events(node, t.get("keys")) {
+                let _ = anim.add_event(event);
+            }
             continue;
         };
         let mode = match text(t, "interpolation") {
@@ -99,6 +154,32 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
     Some(anim)
 }
 
+/// The keys of a track that makes things happen.
+fn events(node: &str, keys: Option<&Variant>) -> Vec<Event> {
+    let Some(Variant::Array(keys)) = keys else {
+        return Vec::new();
+    };
+    let read = |k: &Variant| {
+        let Variant::Dict(k) = k else { return None };
+        let what = match (text(k, "call"), text(k, "play")) {
+            (Some(name), _) => What::Call {
+                name: name.to_string(),
+                args: match k.get("args") {
+                    Some(Variant::Array(args)) => args.clone(),
+                    _ => Vec::new(),
+                },
+            },
+            (None, stream) => What::Play(stream?.to_string()),
+        };
+        Some(Event {
+            time: num(k.get("time"))?,
+            node: node.to_string(),
+            what,
+        })
+    };
+    keys.iter().filter_map(read).collect()
+}
+
 pub(crate) fn string(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
     match tree.property(h, key) {
         Some(Variant::Str(s)) => s.clone(),
@@ -107,8 +188,9 @@ pub(crate) fn string(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
 }
 
 impl Animations {
-    /// Advances every tree by `dt`, and every player that no tree plays.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f32) {
+    /// Advances every tree by `dt`, and every player that no tree plays. Returns what they call.
+    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f32) -> Vec<Called> {
+        let mut calls = Vec::new();
         let all = tree.subtree(tree.root());
         let kind = |h: &Handle<Node>, k: &str| tree.node(*h).is_some_and(|n| n.kind() == k);
         let trees: Vec<Handle<Node>> = all.iter().copied().filter(|h| kind(h, TREE)).collect();
@@ -117,19 +199,26 @@ impl Animations {
         self.players.retain(|p| players.contains(&p.node));
         let mut taken = Vec::new();
         for t in trees {
-            if let Some(p) = self.graph(tree, t, dt) {
+            if let Some(p) = self.graph(tree, t, dt, &mut calls) {
                 taken.push(p);
             }
         }
         for p in players {
             if !taken.contains(&p) {
-                self.player(tree, p, dt);
+                self.player(tree, p, dt, &mut calls);
             }
         }
+        calls
     }
 
     /// Plays the tree at `t`. Returns the player it plays, or `None` when it does not play.
-    fn graph(&mut self, tree: &mut SceneTree, t: Handle<Node>, dt: f32) -> Option<Handle<Node>> {
+    fn graph(
+        &mut self,
+        tree: &mut SceneTree,
+        t: Handle<Node>,
+        dt: f32,
+        calls: &mut Vec<Called>,
+    ) -> Option<Handle<Node>> {
         if matches!(tree.property(t, "active"), Some(Variant::Bool(false))) {
             return None;
         }
@@ -146,10 +235,13 @@ impl Animations {
             self.graphs.push((t, Graph::default()));
         }
         let (_, graph) = self.graphs.iter_mut().find(|(h, _)| *h == t)?;
-        graph.step(tree, t, player, dt).then_some(player)
+        let events = graph.step(tree, t, player, dt)?;
+        let from = tree.node(player).and_then(Node::parent).unwrap_or(player);
+        happen(tree, from, events, calls);
+        Some(player)
     }
 
-    fn player(&mut self, tree: &mut SceneTree, p: Handle<Node>, dt: f32) {
+    fn player(&mut self, tree: &mut SceneTree, p: Handle<Node>, dt: f32, calls: &mut Vec<Called>) {
         let at = match self.players.iter().position(|r| r.node == p) {
             Some(i) => i,
             None => {
@@ -174,7 +266,8 @@ impl Animations {
             }
         }
         let want = string(tree, p, "current_animation");
-        if want != run.name {
+        let starts = want != run.name;
+        if starts {
             run.name = want.clone();
             let old = run.player.take();
             run.leaving = old.filter(|_| !want.is_empty()).map(|p| (p, 0.0));
@@ -197,19 +290,20 @@ impl Animations {
         let (playing, pos) = match run.player.as_mut() {
             Some(pl) => {
                 pl.set_speed(speed);
-                pl.advance(dt);
+                let mut events = moved(pl, dt, starts);
                 let mut pose = Pose::of(pl.animation(), pl.time());
                 if let Some((old, gone)) = run.leaving.as_mut() {
                     *gone += dt;
                     if *gone < blend {
                         old.set_speed(speed);
-                        old.advance(dt);
+                        events.splice(0..0, moved(old, dt, false));
                         pose = Pose::of(old.animation(), old.time()).mix(pose, *gone / blend);
                     } else {
                         run.leaving = None;
                     }
                 }
                 pose.apply(tree, root);
+                happen(tree, root, events, calls);
                 (pl.playing(), pl.time())
             }
             None => (false, 0.0),

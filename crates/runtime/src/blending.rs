@@ -38,7 +38,7 @@
 //! that is one animation alone.
 
 use crate::animation::{decode, num, string, text};
-use orbe_anim::{shares, Animation, Pose};
+use orbe_anim::{shares, Animation, Event, Pose};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
@@ -104,6 +104,8 @@ struct Step<'a> {
     nodes: usize,
     /// Whether what is being played now is heard at all.
     heard: bool,
+    /// What the animations that are heard came by.
+    events: Vec<Event>,
 }
 
 fn part<'a>(d: &'a Dict, key: &str) -> &'a Variant {
@@ -130,17 +132,17 @@ fn done(gone: f32, whole: f32) -> f32 {
 
 impl Graph {
     /// Moves the tree node `this` on by `dt` seconds and gives the scene what it plays. Returns
-    /// whether it played: not without a root or a player.
+    /// what it came by, or `None` when it did not play: without a root or a player.
     pub(crate) fn step(
         &mut self,
         tree: &mut SceneTree,
         this: Handle<Node>,
         player: Handle<Node>,
         dt: f32,
-    ) -> bool {
+    ) -> Option<Vec<Event>> {
         let root = match tree.property(this, "tree_root") {
             Some(root @ (Variant::Dict(_) | Variant::Str(_))) => root.clone(),
-            _ => return false,
+            _ => return None,
         };
         let speed = num(tree.property(player, "speed_scale")).unwrap_or(1.0);
         let mut step = Step {
@@ -150,8 +152,10 @@ impl Graph {
             player,
             nodes: 0,
             heard: true,
+            events: Vec::new(),
         };
         let out = step.node(&root, "", dt * speed.clamp(-1000.0, 1000.0), 0);
+        let events = std::mem::take(&mut step.events);
         let from = tree.node(player).and_then(Node::parent).unwrap_or(player);
         out.pose.apply(tree, from);
         let (name, time) = out.alone.unwrap_or_default();
@@ -159,7 +163,7 @@ impl Graph {
         let _ = tree.set_property(player, "is_playing", Variant::Bool(out.left > 0.0));
         let time = Variant::Float(f64::from(time));
         let _ = tree.set_property(player, "current_animation_position", time);
-        true
+        Some(events)
     }
 
     /// Forgets where everything at `key` and below it was.
@@ -299,6 +303,11 @@ impl Step<'_> {
             left,
             alone: Some((name.to_string(), time)),
         };
+        if self.heard {
+            let (from, by) = last.map_or((first, 0.0), |t| (t, dt));
+            let passed = a.passed(from, by, last.is_none());
+            self.events.extend(passed.into_iter().cloned());
+        }
         self.graph
             .memory
             .insert(key.to_string(), Memory::Clock(time));

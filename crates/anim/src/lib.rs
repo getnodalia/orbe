@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
 //! Orbe's animation: keyframe [`Track`]s that drive node properties over time, grouped into an
-//! [`Animation`], a [`Player`] that advances one, and [`Pose`]s, which mix several.
+//! [`Animation`], a [`Player`] that advances one, and [`Pose`]s, which mix several. An animation can
+//! also make [`Event`]s happen: calls and sounds.
 //!
 //! A track targets one property of one node, named by its path from the node the animation is
 //! applied to. Sampling interpolates numbers, vectors and colours; every other value holds until
 //! the next key. Everything that enters an animation is validated, so applying one to any scene
 //! cannot panic: tracks whose node or property cannot be found are skipped.
 
+mod events;
 mod pose;
 
+pub use events::{Event, What};
 pub use pose::{shares, Pose};
 
 use orbe_core::{Handle, Variant};
@@ -194,13 +197,14 @@ impl Track {
     }
 }
 
-/// A named set of tracks of a given length.
+/// A named set of tracks and events of a given length.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Animation {
     name: String,
     length: f32,
     looping: bool,
     tracks: Vec<Track>,
+    events: Vec<Event>,
 }
 
 impl Animation {
@@ -214,6 +218,7 @@ impl Animation {
             length,
             looping,
             tracks: Vec::new(),
+            events: Vec::new(),
         })
     }
 
@@ -324,6 +329,11 @@ impl Player {
         if speed.is_finite() {
             self.speed = speed.clamp(-1000.0, 1000.0);
         }
+    }
+
+    /// The playback speed.
+    pub fn speed(&self) -> f32 {
+        self.speed
     }
 
     /// Starts or resumes playback from the current time.

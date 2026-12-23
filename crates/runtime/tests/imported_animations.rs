@@ -284,7 +284,7 @@ fn turns_in_space_take_the_short_way() {
 
 #[test]
 fn what_orbe_cannot_play_is_said() {
-    let tracks = "tracks/0/type = \"method\"\ntracks/0/path = NodePath(\"Sprite\")\ntracks/0/keys = {\n\"times\": PackedFloat32Array(0),\n\"values\": []\n}\n\
+    let tracks = "tracks/0/type = \"animation\"\ntracks/0/path = NodePath(\"Sprite\")\ntracks/0/keys = {\n\"times\": PackedFloat32Array(0),\n\"clips\": []\n}\n\
          tracks/1/type = \"position_3d\"\ntracks/1/path = NodePath(\"Skeleton3D:Hand\")\ntracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0)\n"
         .to_string()
         + &track(2, "Sprite:position", 1, &slide("1", 0));
@@ -293,6 +293,93 @@ fn what_orbe_cannot_play_is_said() {
     assert!(s.notes.iter().any(|n| n.contains("bone")));
     s.run(0.5);
     s.x_is(50.0);
+}
+
+/// The calls `[0]`, `[0.5]` and `[1]` at those times.
+const CALLS: &str = "tracks/0/type = \"method\"\ntracks/0/path = NodePath(\"Sprite\")\ntracks/0/keys = {\n\
+     \"times\": PackedFloat32Array(0, 0.5, 1),\n\"transitions\": PackedFloat32Array(1, 1, 1),\n\
+     \"values\": [{\n\"args\": [0.0],\n\"method\": &\"hit\"\n}, {\n\"args\": [0.5],\n\"method\": &\"hit\"\n}, {\n\"args\": [1.0],\n\"method\": &\"hit\"\n}]\n}\n";
+
+/// A step and what was said in it.
+type Said = (usize, Vec<String>);
+
+/// What each of `steps` steps of a fifth of a second calls.
+fn heard(s: &mut Stage, steps: usize) -> Vec<Said> {
+    let mut out = Vec::new();
+    for i in 0..steps {
+        let before = s.game.log().len();
+        s.game.update(0.2);
+        let new: Vec<String> = s.game.log().iter().skip(before).cloned().collect();
+        if !new.is_empty() {
+            out.push((i, new));
+        }
+    }
+    assert!(s.game.failures().is_empty(), "{:?}", s.game.failures());
+    out
+}
+
+fn steps(all: &[(usize, &[&str])]) -> Vec<Said> {
+    all.iter()
+        .map(|(i, said)| (*i, said.iter().map(|s| s.to_string()).collect()))
+        .collect()
+}
+
+#[test]
+fn calls_happen_when_the_animation_comes_by_them() {
+    let sprite = format!("{SPRITE}script = \"fn hit(n) {{ print(n) }}\"\n");
+    // What the C++ editor called in the same steps.
+    let once = steps(&[(0, &["0"]), (2, &["0.5"]), (4, &["1"])]);
+    let around = steps(&[
+        (0, &["0"]),
+        (2, &["0.5"]),
+        (4, &["1", "0"]),
+        (7, &["0.5"]),
+        (9, &["1", "0"]),
+        (12, &["0.5"]),
+    ]);
+    let back = steps(&[
+        (0, &["0"]),
+        (2, &["0.5"]),
+        (5, &["1"]),
+        (7, &["0.5"]),
+        (10, &["0"]),
+        (12, &["0.5"]),
+    ]);
+    for (mode, want) in [(0, once), (1, around), (2, back)] {
+        let more = format!("length = 1.0\nloop_mode = {mode}\n");
+        let mut s = Stage::playing(&more, CALLS, &sprite);
+        assert_eq!(s.notes, Vec::<String>::new());
+        let got = heard(&mut s, 13);
+        // At the turn of a round the last digit of the time decides between two steps.
+        let near = |(a, b): (&Said, &Said)| {
+            a.1 == b.1 && (a.0 == b.0 || mode == 2 && a.0.abs_diff(b.0) == 1)
+        };
+        assert_eq!(got.len(), want.len(), "{mode}: {got:?}");
+        assert!(got.iter().zip(&want).all(near), "{mode}: {got:?}");
+    }
+}
+
+#[test]
+fn a_sound_of_an_animation_is_played_by_its_node() {
+    let text = "[ext_resource type=\"AudioStream\" path=\"res://step.wav\" id=\"1\"]\n\
+         [sub_resource type=\"Animation\" id=\"a\"]\nlength = 1.0\n\
+         tracks/0/type = \"audio\"\ntracks/0/path = NodePath(\"Voice\")\ntracks/0/keys = {\n\
+         \"clips\": [{\n\"end_offset\": 0.0,\n\"start_offset\": 0.1,\n\"stream\": ExtResource(\"1\")\n}],\n\"times\": PackedFloat32Array(0.5)\n}\n\
+         [sub_resource type=\"AnimationLibrary\" id=\"lib\"]\n_data/move = SubResource(\"a\")\n\
+         [node name=\"Root\" type=\"Node2D\"]\n\
+         [node name=\"Voice\" type=\"AudioStreamPlayer\" parent=\".\"]\n\
+         [node name=\"Player\" type=\"AnimationPlayer\" parent=\".\"]\n\
+         libraries/ = SubResource(\"lib\")\nautoplay = &\"move\"\n";
+    let mut s = Stage::new(text);
+    assert_eq!(s.notes.len(), 1, "{:?}", s.notes);
+    s.run(0.25);
+    assert!(s.game.take_sounds().is_empty());
+    s.run(0.5);
+    let sounds = s.game.take_sounds();
+    assert_eq!(sounds.len(), 1);
+    assert_eq!(sounds[0].stream, "res://step.wav");
+    s.run(1.0);
+    assert!(s.game.take_sounds().is_empty());
 }
 
 #[test]

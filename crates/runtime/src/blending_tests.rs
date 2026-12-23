@@ -537,3 +537,73 @@ fn trees_that_make_no_sense_play_nothing_and_do_no_harm() {
     ]));
     s.run(0.2);
 }
+
+#[test]
+fn only_what_is_heard_calls_and_a_fade_calls_from_both() {
+    let calls = |name: &str, looping: bool| {
+        let key = |t: f64| {
+            dict([
+                ("time", float(t)),
+                ("call", "hit".into()),
+                (
+                    "args",
+                    Variant::Array(vec![Variant::Str(format!("{name}{t}"))]),
+                ),
+            ])
+        };
+        let keys = [0.0, 0.5, 1.0].map(key).to_vec();
+        let track = dict([("node", "Sprite".into()), ("keys", Variant::Array(keys))]);
+        dict([
+            ("length", float(1.0)),
+            ("loop", Variant::Bool(looping)),
+            ("tracks", Variant::Array(vec![track])),
+        ])
+    };
+    let stage = |root: Variant| {
+        let mut s = Stage::new(root);
+        let (player, sprite) = (s.player, s.sprite);
+        let mut tree = s.game.tree().clone();
+        let all = dict([("a", calls("a", false)), ("l", calls("l", true))]);
+        tree.set_property(player, "animations", all).unwrap();
+        tree.set_property(sprite, "script", "fn hit(n) { print(n) }".into())
+            .unwrap();
+        s.game = Game::new(tree, InputMap::new());
+        s
+    };
+    // What the C++ editor called in eight steps of a quarter.
+    let mixes: [(f64, &[&str]); 3] = [
+        (0.0, &["l0", "l0.5", "l1", "l0", "l0.5"]),
+        (0.3, &["l0", "a0", "l0.5", "a0.5", "l1", "l0", "a1", "l0.5"]),
+        (1.0, &["a0", "a0.5", "a1"]),
+    ];
+    for (amount, want) in mixes {
+        for sync in [false, true] {
+            let mut s = stage(dict([
+                ("type", "blend".into()),
+                ("a", "l".into()),
+                ("b", "a".into()),
+                ("amount", float(amount)),
+                ("sync", Variant::Bool(sync)),
+            ]));
+            for _ in 0..8 {
+                s.game.update(0.25);
+            }
+            assert_eq!(s.game.log(), want, "{amount} {sync}");
+        }
+    }
+    let mut s = stage(Variant::Nil);
+    let player = s.player;
+    let mut set = |key: &str, value: Variant| {
+        let tree = s.game.tree_mut();
+        tree.set_property(player, key, value).unwrap();
+    };
+    set("playback_default_blend_time", float(1.0));
+    set("current_animation", "l".into());
+    s.game.update(0.25);
+    let tree = s.game.tree_mut();
+    tree.set_property(player, "current_animation", "a".into())
+        .unwrap();
+    s.game.update(0.25);
+    s.game.update(0.25);
+    assert_eq!(s.game.log(), ["l0", "l0.5", "a0", "a0.5"]);
+}

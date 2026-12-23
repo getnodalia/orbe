@@ -585,7 +585,7 @@ impl Game {
                 p.player.playing()
             });
         }
-        self.animations.step(&mut self.tree, step);
+        let called = self.animations.step(&mut self.tree, step);
         let fired = self.timers.step(&mut self.tree, dt);
         let typed = std::mem::take(&mut self.typed);
         let signals = self.controls.step(
@@ -612,6 +612,11 @@ impl Game {
                 vm.run(host)?;
                 if vm.has_function("_ready") {
                     vm.call("_ready", &[], host)?;
+                }
+            }
+            for c in called.iter().filter(|c| c.node == node) {
+                if vm.has_function(&c.name) {
+                    vm.call(&c.name, &c.args, host)?;
                 }
             }
             if vm.has_function("_timeout") {

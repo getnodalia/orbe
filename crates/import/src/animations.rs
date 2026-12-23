@@ -189,6 +189,7 @@ fn animation_of(
     let mut length = get("length").and_then(float).unwrap_or(1.0).max(0.001);
     let mode = get("loop_mode").and_then(number).unwrap_or(0.0) as i64;
     let mut tracks: Vec<(Target, Keys)> = Vec::new();
+    let mut happening = Vec::new();
     for i in 0..MAX_TRACKS {
         let of = |what: &str| get(&format!("tracks/{i}/{what}"));
         let Some(Variant::Str(kind)) = of("type") else {
@@ -205,6 +206,18 @@ fn animation_of(
             Some(Variant::Str(p)) => p.as_str(),
             _ => "",
         };
+        if matches!(kind.as_str(), "method" | "audio") {
+            let node = from_parent(tree, player, path);
+            let events = events_of(kind, of("keys"), (length, mode == 2), notes);
+            notes.written += events.len();
+            if !events.is_empty() && notes.written <= MAX_ALL {
+                happening.push(Variant::Dict(Dict::from([
+                    ("node".to_string(), Variant::Str(node)),
+                    ("keys".to_string(), Variant::Array(events)),
+                ])));
+            }
+            continue;
+        }
         let Some(mut keys) = keys_of(kind, of("keys"), of("interp")) else {
             notes.say(format!(
                 "animation `{name}`: the `{kind}` track of `{path}` was left out: Orbe cannot play it"
@@ -253,6 +266,7 @@ fn animation_of(
         }
         out.push(written(target, keys));
     }
+    out.append(&mut happening);
     if mode == 2 {
         length *= 2.0;
     }
@@ -282,6 +296,65 @@ fn written(target: Target, keys: Keys) -> Variant {
         ("interpolation".to_string(), Variant::Str(way.to_string())),
         ("keys".to_string(), Variant::Array(list.collect())),
     ]))
+}
+
+/// The keys of a track of calls or sounds, in an animation of `length` seconds that goes `back` or
+/// not. Going back, it comes by all of them once more but those at its two ends.
+fn events_of(
+    kind: &str,
+    given: Option<&Variant>,
+    (length, back): (f32, bool),
+    notes: &mut Notes,
+) -> Vec<Variant> {
+    let Some(Variant::Dict(d)) = given else {
+        return Vec::new();
+    };
+    let times = floats(d.get("times")).unwrap_or_default();
+    let list = d.get(if kind == "audio" { "clips" } else { "values" });
+    let Some(Variant::Array(values)) = list else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for (time, value) in times.into_iter().zip(values).take(MAX_KEYS) {
+        let Variant::Dict(value) = value else {
+            continue;
+        };
+        if !(0.0..=length).contains(&time) {
+            continue;
+        }
+        let mut key = Dict::new();
+        if kind == "audio" {
+            let mut stream = value.get("stream").cloned().unwrap_or_default();
+            plain(&mut stream);
+            let Variant::Str(_) = stream else {
+                notes.say("a sound of an animation is not a file; it was left out".to_string());
+                continue;
+            };
+            let cut = |key: &str| value.get(key).and_then(number).unwrap_or(0.0) > 0.0;
+            if cut("start_offset") || cut("end_offset") {
+                notes.say("a sound of an animation is cut; in Orbe it plays whole".to_string());
+            }
+            key.insert("play".to_string(), stream);
+        } else {
+            let Some(name @ Variant::Str(_)) = value.get("method") else {
+                continue;
+            };
+            let mut args = value.get("args").cloned().unwrap_or_default();
+            if let Variant::Array(all) = &mut args {
+                all.iter_mut().for_each(plain);
+                key.insert("args".to_string(), args);
+            }
+            key.insert("call".to_string(), name.clone());
+        }
+        let twice = back && time > 0.0 && time < length;
+        for time in [Some(time), twice.then_some(2.0 * length - time)] {
+            let Some(time) = time else { continue };
+            let mut key = key.clone();
+            key.insert("time".to_string(), Variant::Float(f64::from(time)));
+            out.push(Variant::Dict(key));
+        }
+    }
+    out
 }
 
 fn floats(v: Option<&Variant>) -> Option<Vec<f32>> {
