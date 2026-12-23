@@ -2,6 +2,7 @@
 //! Reads a scene tree into what the 3D rasteriser draws.
 
 use crate::mesh::Mesh;
+use crate::model::{is_model_path, Models, Skin};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
@@ -41,6 +42,8 @@ pub struct Object {
     pub world: Mat4,
     /// The surface.
     pub material: Material,
+    /// The colour picture and how the surface is cut and culled.
+    pub skin: Skin,
     /// The scene node it was read from, when it came from one.
     pub source: Option<Handle<Node>>,
 }
@@ -170,9 +173,33 @@ fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
     }
 }
 
+/// The model file a node's `mesh` names, if it names one.
+fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
+    match tree.property(h, "mesh") {
+        Some(Variant::Str(s)) if is_model_path(s) => Some(s),
+        _ => None,
+    }
+}
+
+/// The model files the scene's meshes name, each once.
+pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
+    tree.subtree(tree.root())
+        .into_iter()
+        .filter(|&h| tree.node(h).is_some_and(|n| n.kind() == "MeshInstance3D"))
+        .filter_map(|h| model_of(tree, h))
+        .collect()
+}
+
 /// Reads `tree` into a [`Scene3d`]. Hidden nodes hide their children; nodes whose transform is not
 /// a finite number are skipped. The root's `ambient` colour property sets the ambient light.
 pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
+    build_scene3d_with(tree, &Models::default())
+}
+
+/// [`build_scene3d`] for a scene whose meshes may be model files: a `mesh` naming a `.glb` or
+/// `.gltf` file draws every part of that model from `models`, with the model's own materials.
+/// A model that is not in `models` draws nothing.
+pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
     let mut scene = Scene3d::default();
     if let Some(c) = color(tree, tree.root(), "ambient") {
         scene.ambient = c;
@@ -189,7 +216,19 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
         }
         match node.kind() {
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
-                if let Some(mesh) = mesh_of(tree, h) {
+                if let Some(path) = model_of(tree, h) {
+                    let parts = models.get(path).map_or(&[][..], |m| &m.parts);
+                    let room = MAX_OBJECTS - scene.objects.len();
+                    scene
+                        .objects
+                        .extend(parts.iter().take(room).map(|part| Object {
+                            mesh: Arc::clone(&part.mesh),
+                            world,
+                            material: part.material,
+                            skin: part.skin.clone(),
+                            source: Some(h),
+                        }));
+                } else if let Some(mesh) = mesh_of(tree, h) {
                     let d = Material::default();
                     scene.objects.push(Object {
                         mesh: Arc::new(mesh),
@@ -203,6 +242,7 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
                                 .unwrap_or(d.roughness)
                                 .clamp(0.0, 1.0),
                         },
+                        skin: Skin::default(),
                         source: Some(h),
                     });
                 }

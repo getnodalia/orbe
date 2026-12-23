@@ -2,7 +2,7 @@
 //! A camera that orbits a point and the scene drawn through it: what the editor looks at a 3D
 //! scene with, and what a game falls back to when its scene has no camera of its own.
 
-use crate::{build_scene3d, Camera3d, DirectionalLight, Scene3d};
+use crate::{build_scene3d_with, Camera3d, DirectionalLight, Models, Scene3d};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::SceneTree;
 
@@ -154,7 +154,12 @@ impl Orbit {
 /// `tree` read into a 3D scene. A scene without a light gets one so its shapes can be seen. The
 /// editor's `orbit` camera is used when `free` is set or when the scene has no camera of its own.
 pub fn prepare(tree: &SceneTree, orbit: &Orbit, free: bool) -> Scene3d {
-    let mut scene = build_scene3d(tree);
+    prepare_with(tree, &Models::default(), orbit, free)
+}
+
+/// [`prepare`] with the model files the scene's meshes name.
+pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool) -> Scene3d {
+    let mut scene = build_scene3d_with(tree, models);
     if scene.lights.is_empty() {
         let direction = Vec3::new(-0.4, -1.0, -0.6).normalized().unwrap_or(Vec3::Y);
         scene.lights.push(DirectionalLight {
@@ -172,6 +177,7 @@ pub fn prepare(tree: &SceneTree, orbit: &Orbit, free: bool) -> Scene3d {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::build_scene3d;
     use orbe_core::Variant;
 
     fn cube_scene() -> SceneTree {

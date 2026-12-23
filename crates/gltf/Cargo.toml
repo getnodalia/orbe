@@ -1,0 +1,15 @@
+[package]
+name = "orbe-gltf"
+description = "Reads glTF 2.0 and GLB models, such as the ones Relieve exports, into triangles and materials"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-math = { path = "../math" }
+serde_json = "1"
+
+[lints]
+workspace = true

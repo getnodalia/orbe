@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MIT
+#![allow(
+    missing_docs,
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::indexing_slicing
+)]
+
+use orbe_core::Variant;
+use orbe_math::{Color, Vec3};
+use orbe_render3d::{
+    build_scene3d_with, model_paths, render3d, Camera3d, Material, Mesh, Model3d, ModelPart, Models,
+    Skin,
+};
+use orbe_scene::SceneTree;
+use std::sync::Arc;
+
+fn scene() -> SceneTree {
+    let mut t = SceneTree::new("World", "Node3D").unwrap();
+    let root = t.root();
+    for (name, x) in [("A", -1.0), ("B", 1.0)] {
+        let n = t.add_child(root, name, "MeshInstance3D").unwrap();
+        t.set_property(n, "mesh", Variant::from("art/Vase.GLB"))
+            .unwrap();
+        t.set_property(n, "position", Variant::Vec3(Vec3::new(x, 0.0, 0.0)))
+            .unwrap();
+    }
+    t
+}
+
+/// A square facing +Z with a picture: red on the left, clear on the right.
+fn picture_square(cutoff: Option<f32>, double_sided: bool) -> Model3d {
+    let mesh = Mesh::new(
+        vec![
+            Vec3::new(-1.0, -1.0, 0.0),
+            Vec3::new(1.0, -1.0, 0.0),
+            Vec3::new(1.0, 1.0, 0.0),
+            Vec3::new(-1.0, 1.0, 0.0),
+        ],
+        vec![Vec3::Z; 4],
+        vec![0, 1, 2, 0, 2, 3],
+    )
+    .unwrap()
+    .with_uvs(vec![[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]])
+    .unwrap();
+    let texture = orbe_render::Texture::from_rgba8(
+        4,
+        1,
+        &[255, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 0, 0, 255, 0, 0],
+    )
+    .unwrap();
+    Model3d {
+        parts: vec![ModelPart {
+            mesh: Arc::new(mesh),
+            material: Material {
+                albedo: Color::new(1.0, 1.0, 1.0, 1.0),
+                ..Material::default()
+            },
+            skin: Skin {
+                texture: Some(Arc::new(texture)),
+                cutoff,
+                double_sided,
+            },
+        }],
+        warnings: Vec::new(),
+    }
+}
+
+/// The picture of the square seen from `z`, sampled a quarter of the way in from each side.
+fn seen(model: Model3d, z: f32) -> [[u8; 4]; 2] {
+    let tree = scene();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let mut s = build_scene3d_with(&tree, &models);
+    s.objects.truncate(1);
+    s.objects[0].world = orbe_math::Mat4::IDENTITY;
+    s.ambient = Color::new(1.0, 1.0, 1.0, 1.0);
+    let turn = if z < 0.0 {
+        orbe_math::Mat4::from_quat(
+            orbe_math::Quat::from_axis_angle(Vec3::Y, std::f32::consts::PI).unwrap(),
+        )
+    } else {
+        orbe_math::Mat4::IDENTITY
+    };
+    s.camera = Some(Camera3d {
+        world: orbe_math::Mat4::from_translation(Vec3::new(0.0, 0.0, z)) * turn,
+        ..Camera3d::default()
+    });
+    let image = render3d(&s, 40, 40, Color::new(0.0, 0.0, 1.0, 1.0)).unwrap();
+    [15usize, 25].map(|x| {
+        let at = (20 * 40 + x) * 4;
+        image.pixels()[at..at + 4].try_into().unwrap()
+    })
+}
+
+#[test]
+fn every_part_of_a_model_is_placed_by_each_node_that_names_it() {
+    let tree = scene();
+    assert_eq!(model_paths(&tree).into_iter().collect::<Vec<_>>(), ["art/Vase.GLB"]);
+    // Not read yet: nothing is drawn in its place.
+    assert!(build_scene3d_with(&tree, &Models::default())
+        .objects
+        .is_empty());
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", picture_square(None, false));
+    let s = build_scene3d_with(&tree, &models);
+    assert_eq!(s.objects.len(), 2);
+    assert!(s.objects.iter().all(|o| o.source.is_some()));
+}
+
+#[test]
+fn the_picture_colours_the_surface_and_cuts_it() {
+    let [left, right] = seen(picture_square(None, false), 2.5);
+    assert!(left[0] > 200 && left[1] < 40, "{left:?}");
+    assert!(right[1] > 200 && right[0] < 40, "{right:?}");
+    // With a cutoff the clear half shows what is behind.
+    let [left, right] = seen(picture_square(Some(0.5), false), 2.5);
+    assert!(left[0] > 200, "{left:?}");
+    assert!(right[2] > 200 && right[1] < 40, "{right:?}");
+}
+
+#[test]
+fn only_a_two_sided_surface_shows_its_back() {
+    let [a, b] = seen(picture_square(None, false), -2.5);
+    assert!(a[2] > 200 && b[2] > 200, "{a:?} {b:?}");
+    let [a, b] = seen(picture_square(None, true), -2.5);
+    assert!(a[2] < 40 && b[2] < 40, "{a:?} {b:?}");
+}
+
+#[test]
+fn a_model_file_that_cannot_be_read_is_an_error() {
+    assert!(Model3d::read(b"glTF", &mut |_| Err("none".into())).is_err());
+}

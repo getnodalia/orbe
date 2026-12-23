@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
+use crate::model::Skin;
 use crate::scene::{Camera3d, DirectionalLight, Material, Object, Scene3d};
 use orbe_math::{Color, Mat4, Vec3};
-use orbe_render::{check_size, Image, RenderError, MAX_PIXELS};
+use orbe_render::{check_size, Filter, Image, RenderError, MAX_PIXELS};
 
 /// A corner of a triangle during clipping: everything shading needs, linear in view space.
 #[derive(Clone, Copy)]
@@ -11,6 +12,8 @@ struct Corner {
     view: Vec3,
     world: Vec3,
     normal: Vec3,
+    /// Picture coordinates in x and y.
+    uv: Vec3,
 }
 
 impl Corner {
@@ -19,6 +22,7 @@ impl Corner {
             view: self.view.lerp(o.view, t),
             world: self.world.lerp(o.world, t),
             normal: self.normal.lerp(o.normal, t),
+            uv: self.uv.lerp(o.uv, t),
         }
     }
 }
@@ -32,6 +36,7 @@ struct Screen {
     inv_w: f32,
     world: Vec3,
     normal: Vec3,
+    uv: Vec3,
 }
 
 fn row_dot(m: &Mat4, row: usize, v: Vec3) -> f32 {
@@ -192,6 +197,7 @@ fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
         inv_w: 1.0 / w,
         world: c.world,
         normal: c.normal,
+        uv: c.uv,
     };
     [s.x, s.y, s.depth, s.inv_w]
         .iter()
@@ -204,12 +210,20 @@ fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn fill(tri: [Screen; 3], target: &mut Target, material: &Material, scene: &Scene3d, view: &View) {
+fn fill(
+    tri: [Screen; 3],
+    target: &mut Target,
+    material: &Material,
+    skin: &Skin,
+    scene: &Scene3d,
+    view: &View,
+) {
     let [a, b, c] = tri;
     let (pa, pb, pc) = ((a.x, a.y), (b.x, b.y), (c.x, c.y));
     let area = edge(pa, pb, pc);
     // Counter-clockwise triangles are clockwise once Y points down.
-    if !area.is_finite() || area >= -1e-9 {
+    let back = area > 0.0;
+    if !area.is_finite() || area.abs() <= 1e-9 || (back && !skin.double_sided) {
         return;
     }
     let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as usize;
@@ -244,11 +258,28 @@ fn fill(tri: [Screen; 3], target: &mut Target, material: &Material, scene: &Scen
             let (w0, w1, w2) = (w0 / sum, w1 / sum, w2 / sum);
             let world = a.world * w0 + b.world * w1 + c.world * w2;
             let normal = a.normal * w0 + b.normal * w1 + c.normal * w2;
+            // The back of a two-sided surface is lit from its own side.
+            let normal = if back { -normal } else { normal };
+            let mut surface = *material;
+            if let Some(texture) = &skin.texture {
+                // Pictures repeat outside 0..1, as glTF's default sampler does.
+                let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
+                let wrap = |v: f32| v - v.floor();
+                let texel = texture.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
+                if skin.cutoff.is_some_and(|c| texel[3] * material.albedo.a < c) {
+                    continue;
+                }
+                surface.albedo.r *= texel[0];
+                surface.albedo.g *= texel[1];
+                surface.albedo.b *= texel[2];
+            } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
+                continue;
+            }
             let rgb = shade(
                 world,
                 normal,
                 view.eye,
-                material,
+                &surface,
                 &scene.lights,
                 scene.ambient,
             );
@@ -279,6 +310,10 @@ fn draw_object(
             view: view_matrix.transform_point(world),
             world,
             normal: direction(&normals, n),
+            uv: mesh
+                .uvs()
+                .get(i as usize)
+                .map_or(Vec3::ZERO, |uv| Vec3::new(uv[0], uv[1], 0.0)),
         })
     };
     for t in mesh.indices().chunks_exact(3) {
@@ -299,7 +334,14 @@ fn draw_object(
             ) else {
                 continue;
             };
-            fill([first, p, q], target, &object.material, scene, view);
+            fill(
+                [first, p, q],
+                target,
+                &object.material,
+                &object.skin,
+                scene,
+                view,
+            );
         }
     }
 }
@@ -406,6 +448,7 @@ mod tests {
                 albedo,
                 ..Material::default()
             },
+            skin: Skin::default(),
             source: None,
         }
     }
@@ -474,6 +517,7 @@ mod tests {
                 metallic: 0.0,
                 roughness: 0.3,
             },
+            skin: Default::default(),
             source: None,
         };
         let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
@@ -508,6 +552,7 @@ mod tests {
             mesh: Arc::new(Mesh::plane(40.0, 40.0).unwrap()),
             world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
             material: Material::default(),
+            skin: Default::default(),
             source: None,
         };
         let mut s = scene(vec![floor]);
@@ -574,6 +619,7 @@ mod tests {
             mesh: Arc::new(Mesh::plane(1.0e30, 1.0e30).unwrap()),
             world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
             material: Material::default(),
+            skin: Default::default(),
             source: None,
         };
         let mut s = scene(vec![big]);

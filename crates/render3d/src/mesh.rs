@@ -42,6 +42,8 @@ pub struct Mesh {
     positions: Vec<Vec3>,
     normals: Vec<Vec3>,
     indices: Vec<u32>,
+    /// Picture coordinates, one per position, or empty.
+    uvs: Vec<[f32; 2]>,
 }
 
 impl Mesh {
@@ -70,7 +72,25 @@ impl Mesh {
             positions,
             normals,
             indices,
+            uvs: Vec::new(),
         })
+    }
+
+    /// The same mesh with picture coordinates, one per position.
+    pub fn with_uvs(mut self, uvs: Vec<[f32; 2]>) -> Result<Mesh, MeshError> {
+        if !uvs.is_empty() && uvs.len() != self.positions.len() {
+            return Err(MeshError::Mismatch);
+        }
+        if !uvs.iter().flatten().all(|v| v.is_finite()) {
+            return Err(MeshError::NotFinite);
+        }
+        self.uvs = uvs;
+        Ok(self)
+    }
+
+    /// Picture coordinates, one per position, or empty when the mesh has none.
+    pub fn uvs(&self) -> &[[f32; 2]] {
+        &self.uvs
     }
 
     /// Vertex positions.

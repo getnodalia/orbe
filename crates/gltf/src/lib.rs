@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: MIT
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
+//! Reads glTF 2.0 models, both the binary `.glb` form and the `.gltf` text form with its buffers,
+//! into triangles in model space with their materials.
+//!
+//! Every byte is untrusted: sizes, indices and offsets are checked, the node tree may not loop and
+//! the model is limited in size. What the reader cannot use (cameras, animations, skins, other
+//! image formats) is named in [`Model::warnings`] instead of being silently lost.
+
+mod access;
+mod base64;
+mod read;
+
+pub use read::load;
+
+use orbe_math::Vec3;
+use std::fmt;
+
+/// Largest model file or buffer that is read, in bytes.
+pub const MAX_BYTES: usize = 256 * 1024 * 1024;
+/// Most vertices one part may have.
+pub const MAX_PART_VERTICES: usize = 1 << 20;
+/// Most vertices a whole model may have, counting every copy a node places.
+pub const MAX_VERTICES: usize = 1 << 22;
+/// Most parts a model may have.
+pub const MAX_PARTS: usize = 4096;
+
+/// Why a model could not be read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GltfError(pub String);
+
+impl fmt::Display for GltfError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for GltfError {}
+
+/// How a part's surface looks.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Surface {
+    /// Base colour in linear light, with alpha.
+    pub base_color: [f32; 4],
+    /// `0.0` for a dielectric, `1.0` for a metal.
+    pub metallic: f32,
+    /// `0.0` mirror-like to `1.0` fully rough.
+    pub roughness: f32,
+    /// The colour picture, an index into [`Model::images`].
+    pub image: Option<usize>,
+    /// Texels with less alpha than this are left out (`alphaMode` `MASK`).
+    pub cutoff: Option<f32>,
+    /// Both sides of each triangle are seen.
+    pub double_sided: bool,
+}
+
+impl Default for Surface {
+    fn default() -> Self {
+        Surface {
+            base_color: [1.0; 4],
+            metallic: 1.0,
+            roughness: 1.0,
+            image: None,
+            cutoff: None,
+            double_sided: false,
+        }
+    }
+}
+
+/// Triangles that share one material, already placed by the model's node tree. The coordinates are
+/// glTF's: right-handed, Y up, in metres. Triangles wind counter-clockwise seen from outside.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Part {
+    /// Vertex positions.
+    pub positions: Vec<Vec3>,
+    /// Unit vertex normals, one per position.
+    pub normals: Vec<Vec3>,
+    /// Picture coordinates, one per position, or empty when the part has none.
+    pub uvs: Vec<[f32; 2]>,
+    /// Triangle corners, three indices per triangle.
+    pub indices: Vec<u32>,
+    /// The material.
+    pub surface: Surface,
+}
+
+/// A model read from a file.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Model {
+    /// Everything with geometry.
+    pub parts: Vec<Part>,
+    /// The picture files the materials name, still encoded.
+    pub images: Vec<Vec<u8>>,
+    /// What was left out, in plain words.
+    pub warnings: Vec<String>,
+}

@@ -204,6 +204,7 @@ mod tests {
             mesh: Arc::new(Mesh::cuboid(Vec3::ONE).unwrap()),
             world: Mat4::from_translation(at),
             material: Material::default(),
+            skin: Default::default(),
             source: None,
         }
     }
