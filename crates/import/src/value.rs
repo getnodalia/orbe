@@ -364,7 +364,8 @@ impl P {
             | "PackedFloat32Array" | "PackedFloat64Array" | "PackedVector2Array"
             | "PackedVector3Array" | "PackedColorArray" => {
                 self.pos += 1;
-                Ok(Variant::Array(self.list(')', depth, env)?))
+                let flat = self.list(')', depth, env)?;
+                Ok(Variant::Array(grouped(&name, flat)?))
             }
             _ => {
                 self.pos = open;
@@ -389,8 +390,65 @@ impl P {
     }
 }
 
+/// The items of a packed array: vectors and colours are written as their numbers one after
+/// another.
+fn grouped(name: &str, flat: Vec<Variant>) -> Result<Vec<Variant>, String> {
+    let each = match name {
+        "PackedVector2Array" => 2,
+        "PackedVector3Array" => 3,
+        "PackedColorArray" => 4,
+        _ => return Ok(flat),
+    };
+    // Some files write them as whole values.
+    if !flat
+        .iter()
+        .any(|v| matches!(v, Variant::Int(_) | Variant::Float(_)))
+    {
+        return Ok(flat);
+    }
+    let numbers: Option<Vec<f32>> = flat
+        .iter()
+        .map(|v| match v {
+            Variant::Int(i) => Some(*i as f32),
+            Variant::Float(f) => Some(*f as f32),
+            _ => None,
+        })
+        .collect();
+    let numbers = numbers.ok_or_else(|| format!("`{name}` mixes numbers and other values"))?;
+    let items = numbers.chunks(each).map(|part| match *part {
+        [x, y] => Some(Variant::Vec2(Vec2::new(x, y))),
+        [x, y, z] => Some(Variant::Vec3(Vec3::new(x, y, z))),
+        [r, g, b, a] => Some(Variant::Color(Color::new(r, g, b, a))),
+        _ => None,
+    });
+    if numbers.len() % each != 0 {
+        return Err(format!("`{name}` ends in the middle of an item"));
+    }
+    items
+        .collect::<Option<_>>()
+        .ok_or_else(|| format!("bad `{name}`"))
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn packed_vectors_and_colours_are_grouped() {
+        assert_eq!(
+            ok("PackedVector2Array(1, 2, 3.5, -4)"),
+            Variant::Array(vec![
+                Variant::Vec2(Vec2::new(1.0, 2.0)),
+                Variant::Vec2(Vec2::new(3.5, -4.0))
+            ])
+        );
+        assert_eq!(
+            ok("PackedVector3Array(1, 2, 3)"),
+            Variant::Array(vec![Variant::Vec3(Vec3::new(1.0, 2.0, 3.0))])
+        );
+        assert!(matches!(ok("PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)"),
+            Variant::Array(a) if a.len() == 2));
+        assert_eq!(ok("PackedVector2Array()"), Variant::Array(Vec::new()));
+    }
+
     use super::*;
 
     fn parse(text: &str, ext: &[(&str, &str)]) -> (Result<Variant, String>, Vec<String>) {

@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: MIT
+//! Puts the shapes and the surfaces an imported scene keeps as resources onto the nodes that use
+//! them, which is where Orbe's physics reads them.
+
+use crate::import::SubResource;
+use orbe_core::Variant;
+use orbe_math::Vec2;
+use orbe_scene::SceneTree;
+use std::collections::BTreeMap;
+
+type Resources = BTreeMap<String, SubResource>;
+type Values = Vec<(&'static str, Variant)>;
+
+/// What the original engine takes when a scene says nothing and Orbe takes something else.
+const FRICTION: f64 = 1.0;
+const LINEAR_DAMP: f64 = 0.1;
+const ANGULAR_DAMP: f64 = 1.0;
+
+/// Replaces the collision shapes and the physics materials that are resources of the scene's own
+/// file by properties of the nodes that use them, spelling out the values the original engine
+/// assumes. A shape Orbe does not have keeps its marker and is disabled. Paths to other nodes become
+/// plain text.
+pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) {
+    for h in tree.subtree(tree.root()) {
+        let Some(node) = tree.node(h) else { continue };
+        let kind = node.kind();
+        let mut set: Values = Vec::new();
+        let mut gone = Vec::new();
+        if matches!(kind, "CollisionShape2D" | "ShapeCast2D") {
+            set = match node
+                .properties()
+                .get("shape")
+                .and_then(|v| used(v, resources))
+            {
+                Some(shape) => shape_values(shape),
+                // Nothing to collide with, where Orbe would take a box.
+                None => vec![("disabled", Variant::Bool(true))],
+            };
+        }
+        if matches!(kind, "RigidBody2D" | "StaticBody2D" | "AnimatableBody2D") {
+            let key = "physics_material_override";
+            let given = node.properties().get(key);
+            let material = given.and_then(|v| used(v, resources));
+            set.extend(surface(material));
+            if material.is_some() {
+                gone.push(key);
+            }
+        }
+        if kind == "RigidBody2D" {
+            for (key, mode, usual) in [
+                ("linear_damp", "linear_damp_mode", LINEAR_DAMP),
+                ("angular_damp", "angular_damp_mode", ANGULAR_DAMP),
+            ] {
+                let own = node.properties().get(key).and_then(number).unwrap_or(0.0);
+                let alone = node.properties().get(mode).and_then(number) == Some(1.0);
+                let whole = if alone { own } else { own + usual };
+                set.push((key, Variant::Float(whole)));
+            }
+        }
+        let paths: Vec<(String, String)> = node
+            .properties()
+            .iter()
+            .filter_map(|(key, value)| match value {
+                Variant::Dict(d) if d.len() == 1 => match d.get("$nodepath") {
+                    Some(Variant::Str(path)) => Some((key.clone(), path.clone())),
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect();
+        for (key, path) in paths {
+            let _ = tree.set_property(h, &key, Variant::Str(path));
+        }
+        for (key, value) in set {
+            let _ = tree.set_property(h, key, value);
+        }
+        for key in gone {
+            tree.remove_property(h, key);
+        }
+    }
+}
+
+/// The resource of the same file that `value` names.
+fn used<'a>(value: &Variant, resources: &'a Resources) -> Option<&'a SubResource> {
+    match value {
+        Variant::Dict(d) => match d.get("$sub") {
+            Some(Variant::Str(id)) => resources.get(id),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn number(v: &Variant) -> Option<f64> {
+    match v {
+        Variant::Float(f) => Some(*f),
+        Variant::Int(i) => Some(*i as f64),
+        _ => None,
+    }
+}
+
+fn shape_values(shape: &SubResource) -> Values {
+    let of = |key: &str, default: Variant| shape.properties.get(key).cloned().unwrap_or(default);
+    let at = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+    let named = |name: &str| ("shape", Variant::Str(name.into()));
+    let none = || Variant::Array(Vec::new());
+    match shape.kind.as_str() {
+        "RectangleShape2D" => vec![named("box"), ("size", of("size", at(20.0, 20.0)))],
+        "CircleShape2D" => vec![
+            named("circle"),
+            ("radius", of("radius", Variant::Float(10.0))),
+        ],
+        "CapsuleShape2D" => vec![
+            named("capsule"),
+            ("radius", of("radius", Variant::Float(10.0))),
+            ("height", of("height", Variant::Float(30.0))),
+        ],
+        "SegmentShape2D" => vec![
+            named("segment"),
+            ("a", of("a", at(0.0, 0.0))),
+            ("b", of("b", at(0.0, 10.0))),
+        ],
+        "WorldBoundaryShape2D" => vec![
+            named("boundary"),
+            ("normal", of("normal", at(0.0, -1.0))),
+            ("distance", of("distance", Variant::Float(0.0))),
+        ],
+        "ConvexPolygonShape2D" => vec![named("polygon"), ("polygon", of("points", none()))],
+        "ConcavePolygonShape2D" => vec![named("lines"), ("segments", of("segments", none()))],
+        // Not a shape Orbe has: it stops nothing rather than being taken for a box.
+        _ => vec![("disabled", Variant::Bool(true))],
+    }
+}
+
+fn surface(material: Option<&SubResource>) -> Values {
+    let of = |key: &str| material.and_then(|m| m.properties.get(key));
+    let mut out = vec![(
+        "friction",
+        Variant::Float(of("friction").and_then(number).unwrap_or(FRICTION)),
+    )];
+    if let Some(bounce) = of("bounce").and_then(number) {
+        out.push(("restitution", Variant::Float(bounce)));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::import_scene;
+
+    fn scene(text: &str) -> SceneTree {
+        let mut s = import_scene(text).unwrap();
+        resources_to_properties(&mut s.tree, &s.sub_resources);
+        s.tree
+    }
+
+    fn read<'a>(t: &'a SceneTree, path: &str, key: &str) -> Option<&'a Variant> {
+        t.property(t.find(t.root(), path)?, key)
+    }
+
+    #[test]
+    fn shapes_materials_and_paths_land_on_the_nodes() {
+        let t = scene(
+            "[gd_scene format=3]\n\
+             [sub_resource type=\"RectangleShape2D\" id=\"box\"]\n\
+             [sub_resource type=\"CapsuleShape2D\" id=\"pill\"]\nradius = 6.0\n\
+             [sub_resource type=\"ConvexPolygonShape2D\" id=\"rock\"]\npoints = PackedVector2Array(0, 0, 9, 0, 0, 9)\n\
+             [sub_resource type=\"SeparationRayShape2D\" id=\"other\"]\n\
+             [sub_resource type=\"PhysicsMaterial\" id=\"ice\"]\nfriction = 0.1\nbounce = 0.5\n\
+             [node name=\"Root\" type=\"Node2D\"]\n\
+             [node name=\"Body\" type=\"RigidBody2D\" parent=\".\"]\nphysics_material_override = SubResource(\"ice\")\nlinear_damp = 0.4\nangular_damp = 2.0\nangular_damp_mode = 1\n\
+             [node name=\"A\" type=\"CollisionShape2D\" parent=\"Body\"]\nshape = SubResource(\"box\")\n\
+             [node name=\"B\" type=\"CollisionShape2D\" parent=\"Body\"]\nshape = SubResource(\"pill\")\n\
+             [node name=\"C\" type=\"CollisionShape2D\" parent=\"Body\"]\nshape = SubResource(\"rock\")\n\
+             [node name=\"D\" type=\"CollisionShape2D\" parent=\"Body\"]\nshape = SubResource(\"other\")\n\
+             [node name=\"E\" type=\"CollisionShape2D\" parent=\"Body\"]\n\
+             [node name=\"Ground\" type=\"StaticBody2D\" parent=\".\"]\n\
+             [node name=\"Pin\" type=\"PinJoint2D\" parent=\".\"]\nnode_a = NodePath(\"../Body\")\n",
+        );
+        let float = |n: f64| Some(Variant::Float(n));
+        let text = |s: &str| Some(Variant::Str(s.into()));
+        let got = |path: &str, key: &str| read(&t, path, key).cloned();
+        assert_eq!(got("Body/A", "shape"), text("box"));
+        assert_eq!(
+            got("Body/A", "size"),
+            Some(Variant::Vec2(Vec2::new(20.0, 20.0)))
+        );
+        assert_eq!(got("Body/B", "shape"), text("capsule"));
+        assert_eq!(got("Body/B", "radius"), float(6.0));
+        assert_eq!(got("Body/B", "height"), float(30.0));
+        assert_eq!(got("Body/C", "shape"), text("polygon"));
+        assert!(
+            matches!(got("Body/C", "polygon"), Some(Variant::Array(p)) if p.len() == 3
+            && p.iter().all(|v| matches!(v, Variant::Vec2(_))))
+        );
+        assert!(matches!(got("Body/D", "shape"), Some(Variant::Dict(_))));
+        assert_eq!(got("Body/D", "disabled"), Some(Variant::Bool(true)));
+        assert_eq!(got("Body/E", "disabled"), Some(Variant::Bool(true)));
+        assert_eq!(got("Body", "friction"), float(0.1));
+        assert_eq!(got("Body", "restitution"), float(0.5));
+        assert_eq!(got("Body", "physics_material_override"), None);
+        assert_eq!(got("Body", "linear_damp"), float(0.5));
+        assert_eq!(got("Body", "angular_damp"), float(2.0));
+        assert_eq!(got("Ground", "friction"), float(1.0));
+        assert_eq!(got("Pin", "node_a"), text("../Body"));
+    }
+}
