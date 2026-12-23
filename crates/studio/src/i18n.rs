@@ -5,11 +5,14 @@
 const SPANISH: &[(&str, &str)] = &[
     ("2D", "2D"),
     ("3D", "3D"),
+    ("3D model", "Modelo 3D"),
+    ("3D model from a file…", "Modelo 3D de un archivo…"),
     ("About {}", "Acerca de {}"),
     ("Active", "Activa"),
     ("Add action", "Añadir acción"),
     ("Add node", "Añadir nodo"),
     ("Add property", "Añadir propiedad"),
+    ("Added {}", "Añadido {}"),
     ("Align", "Alineación"),
     ("Ambient light", "Luz ambiente"),
     ("Appearance", "Aspecto"),
@@ -68,6 +71,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("End", "Fin"),
     ("Energy", "Energía"),
     ("Export game", "Exportar juego"),
+    (
+        "Export the model as a .glb file, or move it into the project",
+        "Exporta el modelo como .glb o muévelo dentro del proyecto",
+    ),
     ("Exported {}", "Exportado {}"),
     ("Exporting the game", "Exportando el juego"),
     ("Far", "Lejos"),
@@ -186,6 +193,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Save the scene before exporting the game",
         "Guarda la escena antes de exportar el juego",
     ),
+    (
+        "Save the scene first, so the model has a project to go in",
+        "Guarda antes la escena, para que el modelo tenga un proyecto",
+    ),
     ("Saved {}", "Guardado {}"),
     ("Scale", "Escala"),
     ("Scene", "Escena"),
@@ -225,6 +236,10 @@ const SPANISH: &[(&str, &str)] = &[
         "The layer holds no more tiles",
         "La capa no admite más casillas",
     ),
+    (
+        "The model's name cannot be used in a project",
+        "El nombre del modelo no se puede usar en un proyecto",
+    ),
     ("The player is missing: {}", "Falta el reproductor: {}"),
     ("The scene", "La escena"),
     (
@@ -240,6 +255,10 @@ const SPANISH: &[(&str, &str)] = &[
         "La hoja de casillas es demasiado grande para mostrarla",
     ),
     ("Theme", "Tema"),
+    (
+        "There are too many models with that name",
+        "Hay demasiados modelos con ese nombre",
+    ),
     (
         "This platform has no player to export with",
         "Esta plataforma no tiene reproductor para exportar",
@@ -277,6 +296,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Zoom", "Zoom"),
     ("files", "archivos"),
     ("notes", "avisos"),
+    (
+        "{}: the file is too large",
+        "{}: el archivo es demasiado grande",
+    ),
 ];
 
 /// The interface's language, for the shared banner's own texts.

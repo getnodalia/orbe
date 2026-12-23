@@ -93,6 +93,8 @@ pub enum Action {
         erase: bool,
     },
     ShowDialog(Option<Dialog>),
+    /// Put the model file in the scene as a new mesh.
+    AddModel(PathBuf),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
     SetLoadingBanner(bool),
@@ -115,6 +117,7 @@ impl Action {
                 | Action::ArrowBegin(..)
                 | Action::ArrowTo(_)
                 | Action::Add(_)
+                | Action::AddModel(_)
                 | Action::Delete
                 | Action::Duplicate
                 | Action::Undo
@@ -152,7 +155,7 @@ pub struct Studio {
     /// Whether the camera has been pointed at the 3D scene being shown.
     space_framed: bool,
     /// The 3D scene as of an editor revision, for picking and outlining.
-    space_scene: Option<(u64, orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
+    space_scene: Option<((u64, u64), orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
     /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
     pub(crate) project: Project,
     /// The project settings window's fields.
@@ -347,15 +350,19 @@ impl Studio {
                     actions.push(Action::ExportTo(path));
                     return;
                 }
+                if kind == Browse::Model {
+                    actions.push(Action::AddModel(path));
+                    return;
+                }
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
-                    Browse::Export => return,
+                    Browse::Export | Browse::Model => return,
                 };
                 self.path_text = path.to_string_lossy().into_owned();
                 actions.push(match kind {
                     Browse::Open => Action::Open,
-                    Browse::Save | Browse::Export => Action::Save,
+                    _ => Action::Save,
                 });
             }
             Ok(None) | Err(std::sync::mpsc::TryRecvError::Disconnected) => self.waiting = None,
@@ -398,6 +405,15 @@ impl Studio {
         let mut actions = Vec::new();
         self.poll_dialog(&mut actions);
         self.poll_export();
+        // Models dropped on the window go into the scene.
+        let dropped = ctx.input(|i| i.raw.dropped_files.clone());
+        actions.extend(
+            dropped
+                .into_iter()
+                .map(|f| f.path().to_path_buf())
+                .filter(|p| crate::models::is_model(p))
+                .map(Action::AddModel),
+        );
         #[cfg(target_os = "linux")]
         if let Some(menu) = &self.global_menu {
             actions.extend(
@@ -569,6 +585,10 @@ impl Studio {
                     (Ok(h), Some((key, value))) => self.editor.begin_with(h, key, value),
                     (added, _) => added.map(|_| ()),
                 }
+            }
+            Action::AddModel(file) => {
+                self.add_model(&file);
+                Ok(())
             }
             Action::Delete => match selected {
                 Some(h) => self.editor.remove_node(h),
@@ -760,6 +780,43 @@ impl Studio {
 
     /// Tells the editor which file the scene is in: its images and its project settings are read
     /// from the folders around it.
+    /// Adds a mesh that shows the model in `file`, copying it into the project if it is outside.
+    fn add_model(&mut self, file: &Path) {
+        let value = match self.assets.root() {
+            Some(root) => crate::models::bring(root, file),
+            None => Err(tr(
+                "Save the scene first, so the model has a project to go in",
+            )),
+        };
+        let parent = self
+            .editor
+            .selection()
+            .unwrap_or_else(|| self.editor.tree().root());
+        let base = file.file_stem().and_then(|s| s.to_str()).unwrap_or("Model");
+        let added = value.and_then(|value| {
+            let node = self
+                .editor
+                .add_named(parent, "MeshInstance3D", base)
+                .map_err(|e| e.to_string())?;
+            self.editor
+                .begin_with(node, "mesh", orbe_core::Variant::Str(value.clone()))
+                .map_err(|e| e.to_string())?;
+            Ok(value)
+        });
+        // The camera frames the scene again, so the new model is seen.
+        self.space_framed = false;
+        self.status = Some(match added {
+            Ok(value) => (tr_with("Added {}", &value), false),
+            Err(e) => (e, true),
+        });
+    }
+
+    /// Whether the message on show is a failure.
+    #[cfg(test)]
+    pub(crate) fn failed(&self) -> bool {
+        self.status.as_ref().is_some_and(|(_, error)| *error)
+    }
+
     fn set_scene_file(&mut self, path: &Path) {
         self.assets.set_scene(Some(path));
         let loaded = assets::project_root(path)
@@ -1183,6 +1240,13 @@ impl Studio {
                                             continue;
                                         }
                                         menu_heading(ui, look, &title);
+                                        if family == orbe_classes::Family::Space
+                                            && query.is_empty()
+                                            && model_row(ui, look).clicked()
+                                        {
+                                            actions.push(Action::Browse(Browse::Model));
+                                            ui.close();
+                                        }
                                         for kind in kinds {
                                             if node_row(ui, look, kind).clicked() {
                                                 actions.push(Action::Add(kind));
@@ -1462,8 +1526,9 @@ impl Studio {
                     if !space {
                         self.space_framed = false;
                     } else if !self.space_framed {
-                        self.space_framed = true;
-                        let scene = orbe_render3d::build_scene3d(tree);
+                        // Framed again once the models have arrived.
+                        self.space_framed = !self.assets.loading();
+                        let scene = orbe_render3d::build_scene3d_with(tree, self.assets.models());
                         let shapes = guides3d::points(&guides3d::guides(tree));
                         self.orbit.frame_with(&scene, shapes);
                     }
@@ -1471,6 +1536,7 @@ impl Studio {
                         tree,
                         revision,
                         textures,
+                        models: self.assets.models(),
                         generation,
                         view: if space {
                             View::Space {
@@ -1501,11 +1567,11 @@ impl Studio {
                         empty_hint(ui, look, response.rect);
                     }
                     if space && !playing {
-                        let cached = matches!(&self.space_scene, Some((r, ..)) if *r == revision);
+                        let cached = matches!(&self.space_scene, Some((r, ..)) if *r == (revision, generation));
                         if !cached {
                             self.space_scene = Some((
-                                revision,
-                                orbe_render3d::build_scene3d(tree),
+                                (revision, generation),
+                                orbe_render3d::build_scene3d_with(tree, self.assets.models()),
                                 guides3d::guides(tree),
                             ));
                         }
@@ -1931,6 +1997,16 @@ fn menu_heading(ui: &mut Ui, look: &Look, title: &str) {
 /// A row of the Add node menu: the kind's icon in its family's colour, then its name, on a pill
 /// that lights up under the pointer.
 fn node_row(ui: &mut Ui, look: &Look, kind: &str) -> egui::Response {
+    kind_row(ui, look, kind, kind)
+}
+
+/// The row that asks for a model file, under the 3D nodes.
+fn model_row(ui: &mut Ui, look: &Look) -> egui::Response {
+    kind_row(ui, look, "MeshInstance3D", &tr("3D model from a file…"))
+}
+
+/// A row with the icon of `kind` and `label`.
+fn kind_row(ui: &mut Ui, look: &Look, kind: &str, label: &str) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(egui::vec2(220.0, 30.0), egui::Sense::click());
     if response.hovered() || response.has_focus() {
@@ -1953,11 +2029,11 @@ fn node_row(ui: &mut Ui, look: &Look, kind: &str) -> egui::Response {
     ui.painter().text(
         pos2(rect.left() + 38.0, rect.center().y),
         egui::Align2::LEFT_CENTER,
-        kind,
+        label,
         egui::FontId::new(13.5, look.medium.clone()),
         color(p.text_primary),
     );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, kind));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     response
 }
 

@@ -1195,3 +1195,111 @@ fn a_text_of_the_game_is_clicked_copied_and_undone() {
     assert!(commands.contains(&egui::OutputCommand::CopyText("one".into())));
     assert!(s.status().is_none_or(|(_, error)| !error));
 }
+
+/// A glTF triangle strip of `triangles` triangles, its numbers in `shape.bin` beside it.
+fn write_model(folder: &std::path::Path, triangles: u32) {
+    let corners = triangles + 2;
+    let mut bin = Vec::new();
+    for i in 0..corners {
+        for v in [i as f32 / 2.0, (i % 2) as f32, 0.0] {
+            bin.extend(v.to_le_bytes());
+        }
+    }
+    std::fs::write(folder.join("shape.bin"), &bin).unwrap();
+    let n = bin.len();
+    let gltf = format!(
+        r#"{{"asset":{{"version":"2.0"}},"buffers":[{{"uri":"shape.bin","byteLength":{n}}}],
+        "bufferViews":[{{"buffer":0,"byteLength":{n}}}],
+        "accessors":[{{"bufferView":0,"componentType":5126,"count":{corners},"type":"VEC3"}}],
+        "meshes":[{{"primitives":[{{"mode":5,"attributes":{{"POSITION":0}}}}]}}]}}"#
+    );
+    std::fs::write(folder.join("shape.gltf"), gltf).unwrap();
+}
+
+#[test]
+fn a_model_is_loaded_and_loaded_again_when_it_is_written_again() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-model-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("art")).unwrap();
+    write_model(&dir.join("art"), 1);
+    let scene = dir.join("level.orbe");
+    let mut editor = orbe_editor::Editor::new().unwrap();
+    let mesh = editor
+        .add_node(editor.tree().root(), "MeshInstance3D")
+        .unwrap();
+    editor
+        .set_property(
+            mesh,
+            "mesh",
+            orbe_core::Variant::Str("art/shape.gltf".into()),
+        )
+        .unwrap();
+    editor.save(&scene).unwrap();
+    let (ctx, mut s) = studio();
+    s.open_path(&scene.to_string_lossy());
+    wait_for_images(&ctx, &mut s);
+    let triangles = |s: &Studio| {
+        let model = s.assets.models().get("art/shape.gltf").unwrap();
+        model.parts[0].mesh.indices().len() / 3
+    };
+    assert_eq!(triangles(&s), 1);
+    let before = s.viewport_key();
+    // Saved again, as from another program, and noticed without touching the editor.
+    write_model(&dir.join("art"), 2);
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    frame(&ctx, &mut s);
+    wait_for_images(&ctx, &mut s);
+    assert_eq!(triangles(&s), 2);
+    assert_ne!(s.viewport_key(), before);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[derive(Debug)]
+struct Dropped(std::path::PathBuf);
+
+impl egui::DroppedFile for Dropped {
+    fn path(&self) -> &std::path::Path {
+        &self.0
+    }
+
+    fn bytes(&self) -> Result<Vec<u8>, String> {
+        std::fs::read(&self.0).map_err(|e| e.to_string())
+    }
+}
+
+#[test]
+fn a_dropped_model_file_becomes_a_mesh_of_the_project() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-drop-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("game")).unwrap();
+    std::fs::write(dir.join("vase.glb"), b"not read here").unwrap();
+    let dropped = |ctx: &Context, s: &mut Studio| {
+        let mut output = ctx.run_ui(
+            RawInput {
+                dropped_files: vec![std::sync::Arc::new(Dropped(dir.join("vase.glb")))],
+                ..RawInput::default()
+            },
+            |ui| s.show(ui),
+        );
+        output.textures_delta.clear();
+    };
+    let (ctx, mut s) = studio();
+    frame(&ctx, &mut s);
+    // Without a saved scene there is no project to copy it into.
+    let before = s.editor.tree().len();
+    dropped(&ctx, &mut s);
+    assert_eq!(s.editor.tree().len(), before);
+    assert!(s.failed());
+
+    let scene = dir.join("game/level.orbe");
+    orbe_editor::Editor::new().unwrap().save(&scene).unwrap();
+    s.open_path(&scene.to_string_lossy());
+    dropped(&ctx, &mut s);
+    let mesh = s.editor.selection().unwrap();
+    let node = s.editor.tree().node(mesh).unwrap();
+    assert_eq!(node.name(), "vase");
+    assert_eq!(
+        node.properties().get("mesh"),
+        Some(&orbe_core::Variant::Str("res://models/vase.glb".into()))
+    );
+    assert!(dir.join("game/models/vase.glb").is_file());
+    std::fs::remove_dir_all(dir).unwrap();
+}

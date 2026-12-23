@@ -57,7 +57,7 @@ fn document(node: Value) -> Value {
 
 fn glb(doc: &Value, bin: &[u8]) -> Vec<u8> {
     let mut json = serde_json::to_vec(doc).unwrap();
-    while !json.len().is_multiple_of(4) {
+    while json.len() % 4 != 0 {
         json.push(b' ');
     }
     let mut out = b"glTF".to_vec();
@@ -85,7 +85,11 @@ fn a_glb_gives_its_triangles_material_and_picture() {
     assert_eq!(part.indices.len(), 3);
     assert_eq!(part.positions.len(), 3);
     // Without normals in the file the face's own is used.
-    assert!(part.normals.iter().all(|n| *n == Vec3::Z), "{:?}", part.normals);
+    assert!(
+        part.normals.iter().all(|n| *n == Vec3::Z),
+        "{:?}",
+        part.normals
+    );
     assert_eq!(part.uvs.len(), 3);
     assert_eq!(part.surface.base_color, [0.5, 0.25, 1.0, 1.0]);
     assert_eq!(part.surface.metallic, 0.0);
@@ -105,7 +109,11 @@ fn the_node_tree_places_the_mesh_and_a_mirror_keeps_it_facing_out() {
     ]);
     let model = read(&doc).unwrap();
     let part = &model.parts[0];
-    assert!(part.positions.contains(&Vec3::new(8.0, 0.0, 0.0)), "{:?}", part.positions);
+    assert!(
+        part.positions.contains(&Vec3::new(8.0, 0.0, 0.0)),
+        "{:?}",
+        part.positions
+    );
     // Still counter-clockwise from the front, with the normal the same way.
     let [p, q, r] = [0, 1, 2].map(|n| part.positions[part.indices[n] as usize]);
     assert!((q - p).cross(r - p).z > 0.0);
@@ -138,7 +146,10 @@ fn what_cannot_be_read_is_refused_or_named() {
         ("/bufferViews/0/byteLength", json!(u64::MAX)),
         ("/buffers/0/byteLength", json!(1000)),
         ("/nodes/0", json!({"children": [0]})),
-        ("/nodes/0", json!({"translation": [1e39, 0.0, 0.0], "mesh": 0, "matrix": [1e39]})),
+        (
+            "/nodes/0",
+            json!({"translation": [1e39, 0.0, 0.0], "mesh": 0, "matrix": [1e39]}),
+        ),
         ("/scenes/0/nodes", json!([7])),
         ("/meshes/0/primitives/0/indices", json!(2)),
     ] {

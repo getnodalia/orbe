@@ -266,7 +266,10 @@ fn fill(
                 let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
                 let wrap = |v: f32| v - v.floor();
                 let texel = texture.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
-                if skin.cutoff.is_some_and(|c| texel[3] * material.albedo.a < c) {
+                if skin
+                    .cutoff
+                    .is_some_and(|c| texel[3] * material.albedo.a < c)
+                {
                     continue;
                 }
                 surface.albedo.r *= texel[0];

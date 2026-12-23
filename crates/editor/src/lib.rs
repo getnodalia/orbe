@@ -282,6 +282,16 @@ impl Editor {
             .strip_suffix("2D")
             .or_else(|| kind.strip_suffix("3D"))
             .unwrap_or(kind);
+        self.add_named(parent, kind, base)
+    }
+
+    /// [`Editor::add_node`] with a name made from `base` instead of from the kind.
+    pub fn add_named(
+        &mut self,
+        parent: Handle<Node>,
+        kind: &str,
+        base: &str,
+    ) -> Result<Handle<Node>, EditError> {
         let name = self.unique_name(parent, base);
         let h = self.edit(Last::Other, |t| t.add_child(parent, &name, kind))?;
         self.selection = Some(h);

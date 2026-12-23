@@ -1,31 +1,61 @@
 // SPDX-License-Identifier: MIT
-//! The images a scene names, loaded from the project's folder off the window thread.
+//! The images, fonts and models a scene names, loaded from the project's folder off the window
+//! thread. A model file that changes on disk (saved again from Relieve, say) is read again.
 
 use egui::Context;
 use orbe_core::Variant;
 use orbe_core::{ResPath, Scheme};
 use orbe_render::{Font, Texture, Textures};
+use orbe_render3d::{model_paths, Model3d, Models};
 use orbe_scene::SceneTree;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::time::{Duration, Instant, SystemTime};
 
 /// Largest image file that is read, in bytes.
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 /// Most distinct images one scene may ask for.
 const MAX_IMAGES: usize = 1024;
+/// Most distinct model files one scene may ask for.
+const MAX_MODELS: usize = 256;
+/// How often the model files are looked at for changes.
+const WATCH_EVERY: Duration = Duration::from_secs(1);
 
 struct Job {
     epoch: u64,
     key: String,
     file: PathBuf,
-    font: bool,
+    kind: Kind,
+}
+
+/// What a file is read as.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Kind {
+    Image,
+    Font,
+    /// A model, with the project's folder its side files may not leave.
+    Model(PathBuf),
 }
 
 /// A file that was read and decoded.
 enum Loaded {
     Image(Texture),
     Font(Font),
+    Model(Model3d),
+}
+
+/// What tells whether a file was written again: its time and size, or nothing while it is missing.
+type Stamp = Option<(SystemTime, u64)>;
+
+fn stamp_of(file: &Path) -> Stamp {
+    let meta = std::fs::metadata(file).ok()?;
+    Some((meta.modified().ok()?, meta.len()))
+}
+
+struct Watched {
+    file: PathBuf,
+    stamp: Stamp,
 }
 
 struct Done {
@@ -34,9 +64,15 @@ struct Done {
     result: Result<Loaded, String>,
 }
 
-/// The textures of the open scene.
+/// The files of the open scene.
 pub struct Assets {
     textures: Textures,
+    models: Models,
+    /// The model files asked for, by the value the scene gives.
+    watched: BTreeMap<String, Watched>,
+    looked: Instant,
+    /// Wakes the window so a changed model is noticed while nothing else happens.
+    ctx: Context,
     /// Where `res://` starts, and where a plain relative path starts; none until the scene has a
     /// file.
     root: Option<PathBuf>,
@@ -101,7 +137,7 @@ pub fn locate_as(
     if path.scheme() != Scheme::Res {
         return Err("the path must be inside the project".into());
     }
-    if path.extension().as_deref() != Some(extension) {
+    if path.extension().map(|e| e.to_ascii_lowercase()).as_deref() != Some(extension) {
         return Err(format!("only {what} are loaded"));
     }
     let mut file = base.to_path_buf();
@@ -109,21 +145,59 @@ pub fn locate_as(
     Ok(file)
 }
 
-fn load(file: &Path, font: bool) -> Result<Loaded, String> {
+fn read_bytes(file: &Path) -> Result<Vec<u8>, String> {
     let len = std::fs::metadata(file).map_err(|e| e.to_string())?.len();
     if len > MAX_FILE_BYTES {
         return Err("the file is too large".into());
     }
-    let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
-    if font {
-        Font::from_bytes(bytes)
+    std::fs::read(file).map_err(|e| e.to_string())
+}
+
+fn load(file: &Path, kind: &Kind) -> Result<Loaded, String> {
+    let bytes = read_bytes(file)?;
+    match kind {
+        Kind::Font => Font::from_bytes(bytes)
             .map(Loaded::Font)
-            .map_err(|e| e.to_string())
-    } else {
-        Texture::from_png(&bytes)
+            .map_err(|e| e.to_string()),
+        Kind::Image => Texture::from_png(&bytes)
             .map(Loaded::Image)
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string()),
+        Kind::Model(root) => {
+            Model3d::read(&bytes, &mut |name| read_bytes(&beside(root, file, name)?))
+                .map(Loaded::Model)
+        }
     }
+}
+
+/// The file a `.gltf` names beside itself: relative to the model's folder and inside the project.
+fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
+    let outside = || "the path must be inside the project".to_string();
+    let folder = model
+        .parent()
+        .and_then(|p| p.strip_prefix(root).ok())
+        .ok_or_else(outside)?;
+    if name.contains("://") || name.starts_with('/') {
+        return Err(outside());
+    }
+    let mut parts = Vec::new();
+    for part in folder.components() {
+        parts.push(part.as_os_str().to_str().ok_or_else(outside)?);
+    }
+    parts.push(name);
+    let path = ResPath::parse(&format!("res://{}", parts.join("/"))).map_err(|_| outside())?;
+    let mut file = root.to_path_buf();
+    file.extend(path.segments());
+    Ok(file)
+}
+
+/// The file a `mesh` value names: a `.glb` or `.gltf` inside the project.
+pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
+    let extension = if value.to_ascii_lowercase().ends_with(".gltf") {
+        "gltf"
+    } else {
+        "glb"
+    };
+    locate_as(root, scene_folder, value, extension, "glTF models")
 }
 
 /// The file a `font` value names: a `.ttf` or `.otf` inside the project.
@@ -148,13 +222,14 @@ impl Assets {
     pub fn new(ctx: &Context) -> Assets {
         let (jobs, job_rx) = channel::<Job>();
         let (done_tx, done) = channel::<Done>();
+        let waker = ctx.clone();
         let ctx = ctx.clone();
         // The thread ends when the store is dropped and the job channel closes.
         let _ = std::thread::Builder::new()
             .name("orbe-assets".into())
             .spawn(move || {
                 while let Ok(job) = job_rx.recv() {
-                    let result = load(&job.file, job.font);
+                    let result = load(&job.file, &job.kind);
                     let sent = done_tx.send(Done {
                         epoch: job.epoch,
                         key: job.key,
@@ -168,6 +243,10 @@ impl Assets {
             });
         Assets {
             textures: Textures::new(),
+            models: Models::default(),
+            watched: BTreeMap::new(),
+            looked: Instant::now(),
+            ctx: waker,
             root: None,
             folder: None,
             told_unsaved: false,
@@ -199,6 +278,8 @@ impl Assets {
             self.root = root;
             self.epoch += 1;
             self.textures = Textures::new();
+            self.models = Models::default();
+            self.watched.clear();
             self.seen.clear();
             self.pending = 0;
             self.generation += 1;
@@ -219,7 +300,22 @@ impl Assets {
         &self.textures
     }
 
-    /// A number that changes whenever an image arrives.
+    /// Where `res://` starts, once the scene has a file.
+    pub fn root(&self) -> Option<&Path> {
+        self.root.as_deref()
+    }
+
+    /// The models loaded so far.
+    pub fn models(&self) -> &Models {
+        &self.models
+    }
+
+    /// Whether a file asked for has not arrived yet.
+    pub fn loading(&self) -> bool {
+        self.pending > 0
+    }
+
+    /// A number that changes whenever an image or a model arrives.
     pub fn generation(&self) -> u64 {
         self.generation
     }
@@ -251,9 +347,15 @@ impl Assets {
                         self.generation += 1;
                     }
                 }
+                Ok(Loaded::Model(model)) => {
+                    problems.extend(model.warnings.iter().map(|w| format!("{}: {w}", done.key)));
+                    self.models.insert(&done.key, model);
+                    self.generation += 1;
+                }
                 Err(e) => problems.push(format!("{}: {e}", done.key)),
             }
         }
+        self.watch(&mut problems);
         if self.scanned == Some(stamp) {
             return problems;
         }
@@ -306,7 +408,7 @@ impl Assets {
                         epoch: self.epoch,
                         key: value.to_string(),
                         file,
-                        font,
+                        kind: if font { Kind::Font } else { Kind::Image },
                     };
                     if self.jobs.send(job).is_err() {
                         self.pending -= 1;
@@ -316,7 +418,92 @@ impl Assets {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        self.ask_models(tree, &mut problems);
         problems
+    }
+
+    /// Asks for the model files `tree` names that were not asked for yet.
+    fn ask_models(&mut self, tree: &SceneTree, problems: &mut Vec<String>) {
+        for value in model_paths(tree) {
+            if self.watched.contains_key(value) {
+                continue;
+            }
+            let (Some(root), Some(folder)) = (&self.root, &self.folder) else {
+                if !self.told_unsaved {
+                    self.told_unsaved = true;
+                    problems.push("save the scene to load its models".into());
+                }
+                return;
+            };
+            if self.watched.len() >= MAX_MODELS {
+                problems.push("the scene names too many models".into());
+                return;
+            }
+            let root = root.clone();
+            match locate_model(&root, folder, value) {
+                Ok(file) => {
+                    let stamp = stamp_of(&file);
+                    self.send_model(value.to_string(), file.clone(), root, problems);
+                    self.watched
+                        .insert(value.to_string(), Watched { file, stamp });
+                }
+                Err(e) => problems.push(format!("{value}: {e}")),
+            }
+        }
+    }
+
+    fn send_model(
+        &mut self,
+        key: String,
+        file: PathBuf,
+        root: PathBuf,
+        problems: &mut Vec<String>,
+    ) {
+        self.pending += 1;
+        let job = Job {
+            epoch: self.epoch,
+            key,
+            file,
+            kind: Kind::Model(root),
+        };
+        if self.jobs.send(job).is_err() {
+            self.pending -= 1;
+            problems.push("the file loader stopped".into());
+        }
+    }
+
+    /// Reads again, at most once a second, the model files that were written since they were read.
+    fn watch(&mut self, problems: &mut Vec<String>) {
+        if self.watched.is_empty() {
+            return;
+        }
+        self.ctx.request_repaint_after(WATCH_EVERY);
+        if self.looked.elapsed() < WATCH_EVERY {
+            return;
+        }
+        self.look_again(problems);
+    }
+
+    fn look_again(&mut self, problems: &mut Vec<String>) {
+        self.looked = Instant::now();
+        let changed: Vec<(String, PathBuf)> = self
+            .watched
+            .iter_mut()
+            .filter_map(|(key, w)| {
+                let stamp = stamp_of(&w.file);
+                // A file that is gone for a moment, while it is being written, is left as it was.
+                (stamp.is_some() && stamp != w.stamp).then(|| {
+                    w.stamp = stamp;
+                    (key.clone(), w.file.clone())
+                })
+            })
+            .collect();
+        let Some(root) = self.root.clone() else {
+            return;
+        };
+        for (key, file) in changed {
+            self.send_model(key, file, root.clone(), problems);
+        }
     }
 }
 

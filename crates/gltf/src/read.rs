@@ -390,7 +390,11 @@ impl Reader<'_> {
         let normals = match normals {
             Some(n) => n
                 .into_iter()
-                .map(|n| (a * n.x + b * n.y + c * n.z).normalized().unwrap_or(Vec3::Y))
+                .map(|n| {
+                    (a * n.x + b * n.y + c * n.z)
+                        .normalized()
+                        .unwrap_or(Vec3::Y)
+                })
                 .collect(),
             None => {
                 // Flat shading, as the format asks: every triangle gets its own corners.

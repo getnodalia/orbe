@@ -9,8 +9,8 @@
 use orbe_core::Variant;
 use orbe_math::{Color, Vec3};
 use orbe_render3d::{
-    build_scene3d_with, model_paths, render3d, Camera3d, Material, Mesh, Model3d, ModelPart, Models,
-    Skin,
+    build_scene3d_with, model_paths, render3d, Camera3d, Material, Mesh, Model3d, ModelPart,
+    Models, Skin,
 };
 use orbe_scene::SceneTree;
 use std::sync::Arc;
@@ -96,7 +96,10 @@ fn seen(model: Model3d, z: f32) -> [[u8; 4]; 2] {
 #[test]
 fn every_part_of_a_model_is_placed_by_each_node_that_names_it() {
     let tree = scene();
-    assert_eq!(model_paths(&tree).into_iter().collect::<Vec<_>>(), ["art/Vase.GLB"]);
+    assert_eq!(
+        model_paths(&tree).into_iter().collect::<Vec<_>>(),
+        ["art/Vase.GLB"]
+    );
     // Not read yet: nothing is drawn in its place.
     assert!(build_scene3d_with(&tree, &Models::default())
         .objects

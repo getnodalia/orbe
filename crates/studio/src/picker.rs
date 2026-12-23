@@ -14,6 +14,8 @@ pub enum Browse {
     Save,
     /// Pick where to write the exported game.
     Export,
+    /// Pick a 3D model to put in the scene.
+    Model,
 }
 
 /// Starts a dialog and returns where its answer will arrive: `Some(path)` when the person
@@ -31,7 +33,9 @@ pub fn system() -> Launcher {
                 let sender = sender.clone();
                 move || {
                     let mut dialog = rfd::FileDialog::new();
-                    if kind != Browse::Export {
+                    if kind == Browse::Model {
+                        dialog = dialog.add_filter(crate::i18n::tr("3D model"), &["glb", "gltf"]);
+                    } else if kind != Browse::Export {
                         dialog = dialog.add_filter(crate::i18n::tr("Orbe scene"), &["orbe"]);
                     }
                     if kind == Browse::Open {
@@ -44,7 +48,7 @@ pub fn system() -> Launcher {
                         }
                     }
                     let chosen = match kind {
-                        Browse::Open => dialog.pick_file(),
+                        Browse::Open | Browse::Model => dialog.pick_file(),
                         Browse::Save => dialog.set_file_name("scene.orbe").save_file(),
                         Browse::Export => {
                             let root = near.as_deref().and_then(crate::assets::project_root);

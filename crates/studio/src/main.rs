@@ -28,6 +28,7 @@ mod inspector;
 #[cfg(target_os = "linux")]
 mod linux_menu;
 mod menu;
+mod models;
 mod physical;
 mod picker;
 mod play;

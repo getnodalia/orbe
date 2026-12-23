@@ -5,7 +5,7 @@ use egui::{ColorImage, Context, TextureHandle, TextureOptions};
 use orbe_gpu::Gpu;
 use orbe_math::Color;
 use orbe_render::{build_draw_list_with, render, Image, Textures, MAX_DIMENSION};
-use orbe_render3d::render3d;
+use orbe_render3d::{render3d, Models};
 use orbe_scene::SceneTree;
 
 use crate::view3d::{self, Orbit};
@@ -38,6 +38,7 @@ pub struct Scene<'a> {
     pub tree: &'a SceneTree,
     pub revision: u64,
     pub textures: &'a Textures,
+    pub models: &'a Models,
     pub generation: u64,
     pub view: View<'a>,
 }
@@ -145,6 +146,7 @@ impl Viewport {
             tree,
             revision,
             textures,
+            models,
             generation,
             view,
         } = scene;
@@ -170,7 +172,8 @@ impl Viewport {
             let image = match view {
                 View::Flat => self.flat(tree, textures, width, height, clear)?,
                 View::Space { orbit, free } => {
-                    render3d(&view3d::prepare(tree, orbit, free), width, height, clear).ok()?
+                    let scene = view3d::prepare_with(tree, models, orbit, free);
+                    render3d(&scene, width, height, clear).ok()?
                 }
             };
             let pixels = ColorImage::from_rgba_unmultiplied(
