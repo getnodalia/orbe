@@ -5,7 +5,7 @@
 
 use egui::{pos2, vec2, Color32, FontId, Rect, Response, Sense, Ui, WidgetInfo};
 use nodalia_theme::creator::{layout, Look};
-use nodalia_theme::for_egui::color;
+use nodalia_theme::for_egui::{color, control_fills};
 use nodalia_theme::icons;
 
 /// The side of an icon beside a label, in points.
@@ -111,7 +111,7 @@ pub fn paint(ui: &Ui, rect: Rect, name: &str, ink: Color32) {
 }
 
 /// A button with an icon before its label, drawn like NDL's dialog buttons: `primary` filled in
-/// the text colour, otherwise outlined and filled only under the pointer. `label` may be empty
+/// the text colour, otherwise a soft fill with no outline. `label` may be empty
 /// for an icon-only button, which is then a square and reads `hint` when hovered.
 pub fn button(
     ui: &mut Ui,
@@ -158,16 +158,18 @@ pub fn button(
         };
         ui.painter().rect_filled(rect, rounding, fill);
     } else {
-        if hovered {
-            ui.painter()
-                .rect_filled(rect, rounding, color(p.control_bg_hover));
-        }
-        ui.painter().rect_stroke(
-            rect,
-            rounding,
-            egui::Stroke::new(1.0, color(p.border_default)),
-            egui::StrokeKind::Inside,
-        );
+        // No outline: a fill a shade off the background that changes under the pointer.
+        let [rest, over, pressed] = control_fills(p);
+        let fill = if !enabled {
+            color(rest).gamma_multiply(0.5)
+        } else if response.is_pointer_button_down_on() {
+            color(pressed)
+        } else if hovered {
+            color(over)
+        } else {
+            color(rest)
+        };
+        ui.painter().rect_filled(rect, rounding, fill);
     }
     let icon_left = match &galley {
         Some(_) => rect.left() + 12.0,
@@ -251,8 +253,26 @@ mod tests {
     #[test]
     fn every_icon_the_studio_uses_exists_in_the_set() {
         let mut names = vec![
-            "open", "save", "undo", "redo", "settings", "play", "stop", "plus", "copy", "delete",
-            "close", "menu",
+            "open",
+            "save",
+            "undo",
+            "redo",
+            "settings",
+            "play",
+            "stop",
+            "plus",
+            "copy",
+            "delete",
+            "close",
+            "menu",
+            "folder",
+            "layers",
+            "file",
+            "cube",
+            "image",
+            "chevron-left",
+            "chevron-up",
+            "chevron-down",
         ];
         for kind in NODE_KINDS {
             names.push(node_icon(kind).0);

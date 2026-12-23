@@ -30,6 +30,8 @@ use orbe_scene::Node;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
+pub(crate) mod files;
+mod output;
 mod space;
 mod tiles;
 
@@ -95,6 +97,10 @@ pub enum Action {
     ShowDialog(Option<Dialog>),
     /// Put the model file in the scene as a new mesh.
     AddModel(PathBuf),
+    /// Put the picture file in the scene as a new sprite.
+    AddImage(PathBuf),
+    /// Open a scene picked among the project's files.
+    OpenFile(PathBuf),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
     SetLoadingBanner(bool),
@@ -118,6 +124,8 @@ impl Action {
                 | Action::ArrowTo(_)
                 | Action::Add(_)
                 | Action::AddModel(_)
+                | Action::AddImage(_)
+                | Action::OpenFile(_)
                 | Action::Delete
                 | Action::Duplicate
                 | Action::Undo
@@ -175,6 +183,12 @@ pub struct Studio {
     /// How many seconds the banner stays at least.
     pub(crate) banner_stay: u64,
     logo: Option<TextureHandle>,
+    /// Where the files panel is looking.
+    files: files::Files,
+    /// Whether the output panel shows the game's lines.
+    output_open: bool,
+    /// What the last game printed, kept after it stops.
+    last_log: Vec<String>,
     ctx: Context,
     settings_path: Option<PathBuf>,
     launcher: Launcher,
@@ -252,6 +266,9 @@ impl Studio {
             loading_banner: true,
             banner_stay: 0,
             logo: None,
+            files: files::Files::default(),
+            output_open: false,
+            last_log: Vec::new(),
             ctx: ctx.clone(),
             settings_path: None,
             launcher: picker::system(),
@@ -562,7 +579,9 @@ impl Studio {
                 Ok(())
             }
             Action::Stop => {
-                self.play = None;
+                if let Some(play) = self.play.take() {
+                    self.last_log = play.log().to_vec();
+                }
                 self.speaker = None;
                 self.viewport.forget();
                 Ok(())
@@ -585,6 +604,14 @@ impl Studio {
                     (Ok(h), Some((key, value))) => self.editor.begin_with(h, key, value),
                     (added, _) => added.map(|_| ()),
                 }
+            }
+            Action::AddImage(file) => {
+                self.add_image(&file);
+                return;
+            }
+            Action::OpenFile(file) => {
+                self.open_file(&file);
+                return;
             }
             Action::AddModel(file) => {
                 self.add_model(&file);
@@ -965,6 +992,12 @@ impl Studio {
             .set_property(node, "position", Variant::Vec2(next))
     }
 
+    /// What the last game printed.
+    #[cfg(test)]
+    pub(crate) fn last_log(&self) -> &[String] {
+        &self.last_log
+    }
+
     /// The text of the status message and whether it reports a problem.
     #[cfg(test)]
     pub fn status(&self) -> Option<(&str, bool)> {
@@ -1081,108 +1114,72 @@ impl Studio {
         ui.label(RichText::new("Orbe").strong().size(16.0));
         ui.add_space(8.0);
         let idle = self.waiting.is_none();
-        if glyph::button(ui, look, "open", &tr("Open"), "", idle, false).clicked() {
+        if glyph::button(ui, look, "open", "", &tr("Open"), idle, false).clicked() {
             actions.push(Action::Browse(Browse::Open));
         }
-        if glyph::button(ui, look, "save", &tr("Save"), "", idle, true).clicked() {
+        if glyph::button(ui, look, "save", "", &tr("Save"), idle, false).clicked() {
             actions.push(Action::SaveOrAsk);
         }
-        let field = ui.add(
-            TextEdit::singleline(&mut self.path_text)
-                .hint_text(tr("Scene file"))
-                .desired_width(220.0),
-        );
-        if field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-            actions.push(Action::Open);
-        }
         ui.add_space(8.0);
-        if glyph::button(
-            ui,
-            look,
-            "undo",
-            "",
-            &tr("Undo"),
-            self.editor.can_undo(),
-            false,
-        )
-        .clicked()
-        {
+        let (undo, redo) = (self.editor.can_undo(), self.editor.can_redo());
+        if glyph::button(ui, look, "undo", "", &tr("Undo"), undo, false).clicked() {
             actions.push(Action::Undo);
         }
-        if glyph::button(
-            ui,
-            look,
-            "redo",
-            "",
-            &tr("Redo"),
-            self.editor.can_redo(),
-            false,
-        )
-        .clicked()
-        {
+        if glyph::button(ui, look, "redo", "", &tr("Redo"), redo, false).clicked() {
             actions.push(Action::Redo);
         }
-        if glyph::button(ui, look, "settings", &tr("Project"), "", true, false).clicked() {
+        ui.add_space(8.0);
+        if glyph::button(ui, look, "settings", "", &tr("Project"), true, false).clicked() {
             actions.push(Action::ShowDialog(Some(Dialog::Project)));
         }
-        ui.add_space(8.0);
-        if self.play.is_some() {
-            if glyph::button(ui, look, "stop", &tr("Stop"), "", true, false).clicked() {
-                actions.push(Action::Stop);
-            }
-        } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
-            actions.push(Action::Play);
-        }
-        // The notes sit at the right end: what is unsaved, and the last thing that happened.
+        // Play sits at the right end, and what is being edited in the middle of what is left.
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.add_space(8.0);
-            self.notes(ui, look);
+            if self.play.is_some() {
+                if glyph::button(ui, look, "stop", &tr("Stop"), "", true, false).clicked() {
+                    actions.push(Action::Stop);
+                }
+            } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
+                actions.push(Action::Play);
+            }
+            ui.with_layout(
+                Layout::centered_and_justified(egui::Direction::LeftToRight),
+                |ui| self.title(ui, look),
+            );
         });
     }
 
-    /// The unsaved marker and the status message. A message that reports success fades after a few
-    /// seconds, because the path field already says what is open; a problem stays until the next
-    /// action.
-    fn notes(&mut self, ui: &mut Ui, look: &Look) {
-        const SHOWN: f64 = 4.0;
+    /// The name of the scene on show and of its game, with a dot while there is work unsaved.
+    fn title(&self, ui: &mut Ui, look: &Look) {
         let p = &look.palette;
-        let now = ui.input(|i| i.time);
-        let current = self.status.as_ref().map(|(m, _)| m.clone());
-        let known = self.status_seen.as_ref().map(|(m, _)| m.clone());
-        if current != known {
-            self.status_seen = current.map(|m| (m, now));
-        }
-        if let Some((message, is_error)) = &self.status {
-            let since = self.status_seen.as_ref().map_or(now, |(_, t)| *t);
-            let fresh = now - since < SHOWN;
-            if *is_error || fresh {
-                let (ink, edge) = if *is_error {
-                    (color(p.status_danger_fg), color(p.status_danger_fg))
-                } else {
-                    (color(p.text_secondary), color(p.border_subtle))
-                };
-                Frame::NONE
-                    .fill(color(p.control_field_bg))
-                    .stroke(egui::Stroke::new(1.0, edge))
-                    .corner_radius(egui::CornerRadius::same(layout::CONTROL_RADIUS))
-                    .inner_margin(Margin::symmetric(10, 4))
-                    .show(ui, |ui| {
-                        ui.set_height(18.0);
-                        ui.add(egui::Label::new(RichText::new(message).color(ink)).truncate());
-                    });
-                if !*is_error {
-                    ui.ctx()
-                        .request_repaint_after(std::time::Duration::from_secs_f64(
-                            (SHOWN - (now - since)).max(0.05),
-                        ));
-                }
-            }
-        }
+        let mut text = self.document_title();
         if self.editor.is_modified() {
-            let (rect, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
-            ui.painter()
-                .circle_filled(rect.center(), 4.0, color(p.accent_default));
-            ui.label(RichText::new(tr("Unsaved changes")).color(color(p.text_tertiary)));
+            text = format!("● {text}");
+        }
+        let response = ui.add(
+            egui::Label::new(
+                RichText::new(text)
+                    .font(egui::FontId::new(13.5, look.medium.clone()))
+                    .color(color(p.text_secondary)),
+            )
+            .truncate(),
+        );
+        if self.editor.is_modified() {
+            response.on_hover_text(tr("Unsaved changes"));
+        }
+    }
+
+    /// "level.orbe — My game", or "Untitled" before the scene has a file.
+    pub(crate) fn document_title(&self) -> String {
+        let file = Path::new(self.path_text.trim())
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map_or_else(|| tr("Untitled scene"), str::to_string);
+        // A scene with no project.orbe has only the default name, which says nothing.
+        let unnamed = Project::default().name;
+        match self.project.name.trim() {
+            name if name.is_empty() || name == unnamed => file,
+            name => format!("{file} — {name}"),
         }
     }
 
@@ -1194,9 +1191,22 @@ impl Studio {
 
     fn scene_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         egui::Panel::left("scene")
+            .show_separator_line(false)
             .default_size(260.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {
+                egui::Panel::bottom("files")
+                    .show_separator_line(false)
+                    .resizable(true)
+                    .default_size((ui.available_height() * 0.4).max(160.0))
+                    .size_range(120.0..=(ui.available_height() - 200.0).max(120.0))
+                    .frame(Frame::NONE)
+                    .show(ui, |ui| {
+                        Self::island_frame(look).show(ui, |ui| {
+                            ui.set_min_size(ui.available_size());
+                            self.files(ui, look, actions);
+                        });
+                    });
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
                     ui.label(
@@ -1291,6 +1301,7 @@ impl Studio {
 
     fn inspector_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         egui::Panel::right("inspector")
+            .show_separator_line(false)
             .default_size(340.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {
@@ -1454,6 +1465,24 @@ impl Studio {
         egui::CentralPanel::default()
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
+                // Two ids, so the height of one state is not remembered by the other.
+                let panel = if self.output_open {
+                    egui::Panel::bottom("output-open")
+                        .resizable(true)
+                        .default_size(180.0)
+                        .size_range(120.0..=420.0)
+                } else {
+                    egui::Panel::bottom("output")
+                        .resizable(false)
+                        .exact_size(62.0)
+                };
+                let panel = panel.show_separator_line(false).frame(Frame::NONE);
+                panel.show(ui, |ui| {
+                    Self::island_frame(look).show(ui, |ui| {
+                        ui.set_min_size(ui.available_size());
+                        self.output(ui, look);
+                    });
+                });
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
                     ui.horizontal(|ui| {
@@ -1474,9 +1503,6 @@ impl Studio {
                                 RichText::new(format!("{} · {:.1} s", tr("Playing"), play.time()))
                                     .color(color(p.text_tertiary)),
                             );
-                            if let Some(line) = play.log().last() {
-                                ui.label(RichText::new(line).color(color(p.text_secondary)));
-                            }
                         }
                     });
                     ui.add_space(6.0);

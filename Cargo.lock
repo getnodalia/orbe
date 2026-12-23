@@ -1545,7 +1545,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f#55ef2eccee0ca0fda67bd1d31bfabb1a82ea098f"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=45c9df5de2edf7a03a1d29723589c0b3a5e12562#45c9df5de2edf7a03a1d29723589c0b3a5e12562"
 dependencies = [
  "egui",
 ]

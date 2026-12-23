@@ -1303,3 +1303,81 @@ fn a_dropped_model_file_becomes_a_mesh_of_the_project() {
     assert!(dir.join("game/models/vase.glb").is_file());
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn the_files_panel_lists_folders_first_and_hides_dot_files() {
+    use crate::app::files::{list, Kind};
+    let folder = std::env::temp_dir().join(format!("orbe-studio-files-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(folder.join("art")).unwrap();
+    for name in [
+        "b.orbe",
+        "a.png",
+        "ship.glb",
+        "notes.txt",
+        ".hidden",
+        "b.bak",
+    ] {
+        std::fs::write(folder.join(name), b"x").unwrap();
+    }
+    let (entries, more) = list(&folder);
+    let seen: Vec<(&str, Kind)> = entries.iter().map(|e| (e.name.as_str(), e.kind)).collect();
+    assert_eq!(
+        seen,
+        [
+            ("art", Kind::Folder),
+            ("a.png", Kind::Image),
+            ("b.orbe", Kind::Scene),
+            ("notes.txt", Kind::Other),
+            ("ship.glb", Kind::Model),
+        ]
+    );
+    assert!(!more);
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+#[test]
+fn files_of_the_project_are_added_and_opening_never_drops_unsaved_work() {
+    let (ctx, mut s) = studio();
+    let folder = std::env::temp_dir().join(format!("orbe-studio-open-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("hero.png"), b"x").unwrap();
+    let scene = folder.join("level.orbe");
+
+    s.path_text = scene.to_string_lossy().into_owned();
+    s.apply(Action::Save);
+    assert_eq!(s.document_title(), "level.orbe");
+
+    s.apply(Action::AddImage(folder.join("hero.png")));
+    let sprite = s.editor.selection().unwrap();
+    assert_eq!(
+        s.editor.tree().property(sprite, "texture"),
+        Some(&orbe_core::Variant::Str("res://hero.png".into()))
+    );
+
+    // The new sprite is not saved yet, so another scene is not opened over it.
+    s.apply(Action::OpenFile(scene.clone()));
+    assert!(s.failed(), "{:?}", s.status());
+    assert_eq!(s.editor.tree().len(), 2);
+
+    s.apply(Action::Save);
+    s.apply(Action::OpenFile(scene));
+    assert!(!s.failed(), "{:?}", s.status());
+    frame(&ctx, &mut s);
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+#[test]
+fn what_the_game_printed_stays_after_it_stops() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::SetProperty(
+        "script".into(),
+        "\"fn _ready() { print(\\\"hello\\\"); }\"".into(),
+    ));
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    s.apply(Action::Stop);
+    assert_eq!(s.last_log(), ["hello"]);
+}

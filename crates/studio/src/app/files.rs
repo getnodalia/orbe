@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: MIT
+//! The project's files, under the scene tree: browse the folder `res://` means, open a scene
+//! with a double click, or put a model or an image into the scene.
+
+use super::*;
+use std::time::{Duration, Instant};
+
+/// The most entries a folder shows; a folder with more says so.
+const SHOWN: usize = 500;
+/// How long a listing is trusted before the folder is read again.
+const FRESH: Duration = Duration::from_secs(2);
+
+/// What a file is, as far as the editor can use it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Kind {
+    Folder,
+    Scene,
+    Model,
+    Image,
+    Other,
+}
+
+impl Kind {
+    pub(crate) fn of(path: &Path, folder: bool) -> Kind {
+        if folder {
+            return Kind::Folder;
+        }
+        let extension = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(str::to_ascii_lowercase);
+        match extension.as_deref() {
+            Some("orbe") if !path.ends_with(orbe_project::FILE_NAME) => Kind::Scene,
+            Some("tscn" | "scn") => Kind::Scene,
+            Some("png") => Kind::Image,
+            _ if crate::models::is_model(path) => Kind::Model,
+            _ => Kind::Other,
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            Kind::Folder => "folder",
+            Kind::Scene => "layers",
+            Kind::Model => "cube",
+            Kind::Image => "image",
+            Kind::Other => "file",
+        }
+    }
+}
+
+/// One entry of the folder on show.
+#[derive(Clone, Debug)]
+pub(crate) struct Entry {
+    pub(crate) path: PathBuf,
+    pub(crate) name: String,
+    pub(crate) kind: Kind,
+}
+
+/// Where the panel is looking.
+#[derive(Default)]
+pub(crate) struct Files {
+    /// The folder on show, below the project's root.
+    below: PathBuf,
+    listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
+}
+
+/// Folders first, then by name; names starting with a dot are left out. The flag says whether
+/// the folder had more than is shown.
+pub(crate) fn list(folder: &Path) -> (Vec<Entry>, bool) {
+    let Ok(read) = std::fs::read_dir(folder) else {
+        return (Vec::new(), false);
+    };
+    let mut entries = Vec::new();
+    let mut more = false;
+    for entry in read.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        // Dot files and the editor's backups are not the person's files.
+        if name.starts_with('.') || name.ends_with(".bak") {
+            continue;
+        }
+        if entries.len() >= SHOWN {
+            more = true;
+            break;
+        }
+        let path = entry.path();
+        let kind = Kind::of(&path, path.is_dir());
+        entries.push(Entry { path, name, kind });
+    }
+    entries.sort_by(|a, b| {
+        (a.kind != Kind::Folder, a.name.to_lowercase())
+            .cmp(&(b.kind != Kind::Folder, b.name.to_lowercase()))
+    });
+    (entries, more)
+}
+
+impl Studio {
+    /// The files island.
+    pub(super) fn files(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
+        let p = &look.palette;
+        let root = self.assets.root().map(Path::to_path_buf);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(tr("Files")).font(egui::FontId::new(13.5, look.strong.clone())));
+            if !self.files.below.as_os_str().is_empty() {
+                ui.label(
+                    RichText::new(self.files.below.display().to_string())
+                        .size(12.0)
+                        .color(color(p.text_tertiary)),
+                );
+            }
+        });
+        ui.add_space(4.0);
+        let Some(root) = root else {
+            ui.label(
+                RichText::new(tr("Save the scene to see its project's files"))
+                    .color(color(p.text_tertiary)),
+            );
+            return;
+        };
+        let mut folder = root.join(&self.files.below);
+        if !folder.is_dir() {
+            self.files.below = PathBuf::new();
+            folder = root;
+        }
+        let stale = self
+            .files
+            .listed
+            .as_ref()
+            .is_none_or(|(of, at, ..)| *of != folder || at.elapsed() > FRESH);
+        if stale {
+            let (entries, more) = list(&folder);
+            self.files.listed = Some((folder, Instant::now(), entries, more));
+        }
+        let Some((_, _, entries, more)) = &self.files.listed else {
+            return;
+        };
+        let mut into = None;
+        egui::ScrollArea::vertical()
+            .id_salt("files")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if !self.files.below.as_os_str().is_empty()
+                    && file_row(ui, look, "chevron-left", &tr("Back"), true).clicked()
+                {
+                    into = self.files.below.parent().map(Path::to_path_buf);
+                }
+                for entry in entries {
+                    let usable = entry.kind != Kind::Other;
+                    let row = file_row(ui, look, entry.kind.icon(), &entry.name, usable);
+                    let row = match entry.kind {
+                        Kind::Scene => row.on_hover_text(tr("Double-click to open")),
+                        Kind::Model | Kind::Image => {
+                            row.on_hover_text(tr("Double-click to add to the scene"))
+                        }
+                        Kind::Folder | Kind::Other => row,
+                    };
+                    match entry.kind {
+                        Kind::Folder if row.clicked() => {
+                            into = Some(self.files.below.join(&entry.name));
+                        }
+                        Kind::Scene if row.double_clicked() => {
+                            actions.push(Action::OpenFile(entry.path.clone()));
+                        }
+                        Kind::Model if row.double_clicked() => {
+                            actions.push(Action::AddModel(entry.path.clone()));
+                        }
+                        Kind::Image if row.double_clicked() => {
+                            actions.push(Action::AddImage(entry.path.clone()));
+                        }
+                        _ => {}
+                    }
+                }
+                if *more {
+                    ui.label(
+                        RichText::new(tr("This folder has more files than are shown"))
+                            .color(color(p.text_tertiary)),
+                    );
+                }
+            });
+        if let Some(below) = into {
+            self.files.below = below;
+        }
+    }
+
+    /// Adds a sprite that shows the picture in `file`.
+    pub(super) fn add_image(&mut self, file: &Path) {
+        let value = match self.assets.root() {
+            Some(root) => crate::models::bring(root, file),
+            None => Err(tr("Save the scene to see its project's files")),
+        };
+        let parent = self
+            .editor
+            .selection()
+            .unwrap_or_else(|| self.editor.tree().root());
+        let base = file
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Sprite");
+        let added = value.and_then(|value| {
+            let node = self
+                .editor
+                .add_named(parent, "Sprite2D", base)
+                .map_err(|e| e.to_string())?;
+            self.editor
+                .begin_with(node, "texture", Variant::Str(value.clone()))
+                .map_err(|e| e.to_string())?;
+            Ok(value)
+        });
+        self.status = Some(match added {
+            Ok(value) => (tr_with("Added {}", &value), false),
+            Err(e) => (e, true),
+        });
+    }
+
+    /// Opens a scene picked among the project's files, unless that would lose unsaved work.
+    pub(super) fn open_file(&mut self, file: &Path) {
+        if self.editor.is_modified() {
+            self.status = Some((tr("Save the scene before opening another one"), true));
+            return;
+        }
+        self.path_text = file.to_string_lossy().into_owned();
+        self.apply(Action::Open);
+    }
+}
+
+/// One file: its icon, then its name, filled softly under the pointer.
+fn file_row(ui: &mut Ui, look: &Look, icon: &str, name: &str, usable: bool) -> egui::Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), layout::NAV_ROW),
+        egui::Sense::click(),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, usable, name));
+    if usable && response.hovered() {
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(layout::CONTROL_RADIUS),
+            color(p.control_bg_hover),
+        );
+    }
+    let ink = if usable {
+        color(p.text_primary)
+    } else {
+        color(p.text_tertiary)
+    };
+    let icon_rect = Rect::from_min_size(
+        pos2(rect.left() + 10.0, rect.center().y - glyph::SIZE / 2.0),
+        egui::vec2(glyph::SIZE, glyph::SIZE),
+    );
+    glyph::paint(ui, icon_rect, icon, color(p.text_secondary));
+    let left = icon_rect.right() + 8.0;
+    let mut job = egui::text::LayoutJob::simple_singleline(
+        name.to_owned(),
+        egui::FontId::new(13.0, look.medium.clone()),
+        ink,
+    );
+    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.right() - 8.0 - left).max(0.0));
+    let galley = ui.painter().layout_job(job);
+    ui.painter().galley(
+        pos2(left, rect.center().y - galley.size().y / 2.0),
+        galley,
+        ink,
+    );
+    response
+}

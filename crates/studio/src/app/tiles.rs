@@ -195,12 +195,6 @@ impl Studio {
             };
             let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
             ui.painter().rect_filled(rect, rounding, fill);
-            ui.painter().rect_stroke(
-                rect,
-                rounding,
-                egui::Stroke::new(1.0, color(p.border_default)),
-                egui::StrokeKind::Inside,
-            );
             let at = Rect::from_center_size(rect.center(), egui::vec2(glyph::SIZE, glyph::SIZE));
             glyph::paint(ui, at, icon, ink);
             if response.on_hover_text(tr(hint)).clicked() {

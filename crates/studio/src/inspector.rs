@@ -16,7 +16,7 @@ use egui::{
     UiBuilder,
 };
 use nodalia_theme::creator::{layout, Look};
-use nodalia_theme::for_egui::color;
+use nodalia_theme::for_egui::{color, field_fill};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
@@ -871,20 +871,14 @@ fn field_box(
     let hovered = ui.rect_contains_pointer(rect);
     let rounding = CornerRadius::same(layout::FIELD_RADIUS);
     ui.painter()
-        .rect_filled(rect, rounding, color(p.control_field_bg));
-    ui.painter().rect_stroke(
-        rect,
-        rounding,
-        egui::Stroke::new(
-            1.0,
-            if hovered {
-                color(p.border_default)
-            } else {
-                color(p.border_subtle)
-            },
-        ),
-        StrokeKind::Inside,
-    );
+        .rect_filled(rect, rounding, color(field_fill(p)));
+    if hovered {
+        ui.painter().rect_filled(
+            rect,
+            rounding,
+            color(p.control_bg_hover).gamma_multiply(0.35),
+        );
+    }
     let mut inner = rect.shrink2(vec2(4.0, 0.0));
     if let Some((letter, ink)) = tag {
         let galley = ui.painter().layout_no_wrap(
@@ -1056,7 +1050,7 @@ fn swatch(ui: &mut Ui, look: &Look, rgba: &mut [f32; 4], rect: Rect, id: Id) -> 
             if response.hovered() {
                 color(p.border_strong)
             } else {
-                color(p.border_default)
+                color(p.border_subtle)
             },
         ),
         StrokeKind::Inside,
@@ -1151,13 +1145,7 @@ fn segments(
     let p = &look.palette;
     let rounding = CornerRadius::same(layout::FIELD_RADIUS);
     ui.painter()
-        .rect_filled(rect, rounding, color(p.control_field_bg));
-    ui.painter().rect_stroke(
-        rect,
-        rounding,
-        egui::Stroke::new(1.0, color(p.border_subtle)),
-        StrokeKind::Inside,
-    );
+        .rect_filled(rect, rounding, color(field_fill(p)));
     let count = options.len().max(1) as f32;
     let each = (rect.width() - 4.0) / count;
     let inner_round = CornerRadius::same(layout::FIELD_RADIUS.saturating_sub(2));
@@ -1219,19 +1207,8 @@ fn pick_one(
     let response = ui.interact(rect, id, Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, name));
     let rounding = CornerRadius::same(layout::FIELD_RADIUS);
-    let edge = if response.hovered() {
-        p.border_default
-    } else {
-        p.border_subtle
-    };
     ui.painter()
-        .rect_filled(rect, rounding, color(p.control_field_bg));
-    ui.painter().rect_stroke(
-        rect,
-        rounding,
-        egui::Stroke::new(1.0, color(edge)),
-        StrokeKind::Inside,
-    );
+        .rect_filled(rect, rounding, color(field_fill(p)));
     let arrow =
         Rect::from_center_size(pos2(rect.right() - 13.0, rect.center().y), vec2(12.0, 12.0));
     glyph::paint(ui, arrow, "chevron-down", color(p.text_tertiary));

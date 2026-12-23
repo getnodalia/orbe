@@ -20,6 +20,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("At rest", "En reposo"),
     ("Autoplay", "Reproducir al empezar"),
     ("Autostart", "Iniciar al empezar"),
+    ("Back", "Atrás"),
     ("Base colour", "Color base"),
     ("Body A", "Cuerpo A"),
     ("Body B", "Cuerpo B"),
@@ -61,6 +62,11 @@ const SPANISH: &[(&str, &str)] = &[
     ("Disabled", "Desactivada"),
     ("Distance", "Distancia"),
     (
+        "Double-click to add to the scene",
+        "Doble clic para añadir a la escena",
+    ),
+    ("Double-click to open", "Doble clic para abrir"),
+    (
         "Drag to turn, Shift-drag to slide, scroll to zoom",
         "Arrastra para girar, Mayús+arrastrar para desplazar, rueda para acercar",
     ),
@@ -80,6 +86,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Far", "Lejos"),
     ("Field of view", "Campo de visión"),
     ("File", "Archivo"),
+    ("Files", "Archivos"),
     ("Filter", "Filtro"),
     ("Flip horizontally", "Voltear horizontalmente"),
     ("Flip vertically", "Voltear verticalmente"),
@@ -151,6 +158,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Open", "Abrir"),
     ("Opened {}", "Abierto {}"),
     ("Orbe scene", "Escena de Orbe"),
+    ("Output", "Salida"),
     ("Paint (B)", "Pintar (B)"),
     ("Paint tiles", "Pintar casillas"),
     (
@@ -194,8 +202,16 @@ const SPANISH: &[(&str, &str)] = &[
         "Guarda la escena antes de exportar el juego",
     ),
     (
+        "Save the scene before opening another one",
+        "Guarda la escena antes de abrir otra",
+    ),
+    (
         "Save the scene first, so the model has a project to go in",
         "Guarda antes la escena, para que el modelo tenga un proyecto",
+    ),
+    (
+        "Save the scene to see its project's files",
+        "Guarda la escena para ver los archivos de su proyecto",
     ),
     ("Saved {}", "Guardado {}"),
     ("Scale", "Escala"),
@@ -260,6 +276,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Hay demasiados modelos con ese nombre",
     ),
     (
+        "This folder has more files than are shown",
+        "Esta carpeta tiene más archivos de los que se muestran",
+    ),
+    (
         "This platform has no player to export with",
         "Esta plataforma no tiene reproductor para exportar",
     ),
@@ -278,6 +298,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Unsaved changes", "Cambios sin guardar"),
     ("Until ready", "Hasta estar listo"),
     ("Untitled", "Sin título"),
+    ("Untitled scene", "Escena sin título"),
     ("Upright", "Sin girar"),
     ("Value", "Valor"),
     ("Velocity", "Velocidad"),
@@ -289,6 +310,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Walks", "Camina"),
     ("Way out", "Salida"),
     ("Website", "Sitio web"),
+    (
+        "What the game prints appears here",
+        "Aquí aparece lo que escribe el juego",
+    ),
     ("Width", "Grosor"),
     ("Window controls", "Controles de ventana"),
     ("Words", "Palabras"),
