@@ -44,7 +44,7 @@ struct Running {
     seen: bool,
 }
 
-/// A function an animation calls.
+/// A function of a script to call.
 pub(crate) struct Called {
     /// The node whose script has it.
     pub node: Handle<Node>,

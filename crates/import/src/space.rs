@@ -23,6 +23,8 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
             // Nothing to collide with, where Orbe would take a box.
             None => set.push(("disabled", Variant::Bool(true))),
         },
+        "NavigationRegion2D" => set.extend(walkable("navigation_polygon", node, resources)),
+        "NavigationRegion3D" => set.extend(walkable("navigation_mesh", node, resources)),
         "MeshInstance3D" => {
             let mesh = resource("mesh");
             set.extend(mesh.map(mesh_values).unwrap_or_default());
@@ -49,6 +51,18 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
 
 /// The place, turn and size of a transform: three rows of its axes and then its origin. One that
 /// is squashed flat or is not numbers is no use.
+/// The surface a region uses, as what it is made of.
+fn walkable(
+    key: &'static str,
+    node: &Node,
+    resources: &Resources,
+) -> Option<(&'static str, Variant)> {
+    let mesh = used(node.properties().get(key)?, resources)?;
+    let parts = ["vertices", "polygons", "outlines"].into_iter();
+    let given = parts.filter_map(|k| Some((k.to_string(), mesh.properties.get(k)?.clone())));
+    Some((key, Variant::Dict(given.collect())))
+}
+
 fn placement(value: &Variant) -> Option<Values> {
     let Variant::Dict(d) = value else { return None };
     let Some(Variant::Array(items)) = d.get("$transform3d") else {
