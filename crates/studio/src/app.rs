@@ -6,6 +6,7 @@ use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
+use crate::grips::{self, Grip};
 use crate::i18n::{tr, tr_with};
 use crate::inspector;
 use crate::picker::{self, Browse, Launcher};
@@ -46,8 +47,12 @@ pub enum Action {
     Open,
     /// Start dragging a rotate or scale handle with the pointer at this world point.
     GizmoBegin(Kind, Vec2),
-    /// The pointer of a handle drag is now at this world point.
+    /// The pointer of a handle or grip drag is now at this world point.
     GizmoTo(Vec2),
+    /// Start dragging a grip of the selection's shape with the pointer at this world point.
+    GripBegin(Grip, Vec2),
+    /// Take a point out of the selection's polygon or line.
+    RemovePoint(usize),
     /// A drag, of a handle or of the node itself, is over.
     EndDrag,
     /// Start dragging an arrow of the selection in space, with the pointer's ray at this.
@@ -103,6 +108,8 @@ impl Action {
                 | Action::MoveBy(_)
                 | Action::GizmoBegin(..)
                 | Action::GizmoTo(_)
+                | Action::GripBegin(..)
+                | Action::RemovePoint(_)
                 | Action::EndDrag
                 | Action::ArrowBegin(..)
                 | Action::ArrowTo(_)
@@ -182,6 +189,8 @@ pub struct Studio {
     pub(crate) tiles: tiles::TilePaint,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
+    /// The drag of a grip of its shape.
+    grip: Option<grips::Drag>,
     /// An arrow of the selection being dragged in space.
     gizmo3: Option<gizmo3d::Drag>,
     /// What dragging a handle of the selection in space does.
@@ -250,6 +259,7 @@ impl Studio {
             shown: None,
             tiles: tiles::TilePaint::default(),
             gizmo: None,
+            grip: None,
             gizmo3: None,
             tool3: Tool::Move,
             #[cfg(target_os = "linux")]
@@ -456,13 +466,34 @@ impl Studio {
                     selected.and_then(|h| Drag::begin(kind, self.editor.tree(), h, pointer));
                 Ok(())
             }
-            Action::GizmoTo(pointer) => match (selected, self.gizmo.as_mut()) {
-                (Some(h), Some(drag)) => match drag.update(pointer) {
-                    Some((key, value)) => self.editor.set_property(h, key, value),
+            Action::GizmoTo(pointer) => {
+                let values = if let Some(drag) = self.grip.as_mut() {
+                    drag.update(pointer)
+                } else {
+                    let drag = self.gizmo.as_mut();
+                    drag.and_then(|d| d.update(pointer)).into_iter().collect()
+                };
+                match selected {
+                    Some(h) => self.editor.set_properties(h, values),
                     None => Ok(()),
-                },
-                _ => Ok(()),
-            },
+                }
+            }
+            Action::GripBegin(grip, pointer) => {
+                self.grip =
+                    selected.and_then(|h| grips::Drag::begin(grip, self.editor.tree(), h, pointer));
+                Ok(())
+            }
+            Action::RemovePoint(i) => {
+                let less = selected.and_then(|h| {
+                    let (key, value) = grips::without(self.editor.tree(), h, i)?;
+                    Some((h, key, value))
+                });
+                self.editor.end_gesture();
+                match less {
+                    Some((h, key, value)) => self.editor.set_property(h, key, value),
+                    None => Ok(()),
+                }
+            }
             Action::ArrowBegin(axis, ray) => {
                 let mode = self.tool3;
                 self.gizmo3 = selected
@@ -494,12 +525,14 @@ impl Studio {
             Action::EndDrag => {
                 self.tiles.stroke = None;
                 self.gizmo = None;
+                self.grip = None;
                 self.gizmo3 = None;
                 self.editor.end_gesture();
                 Ok(())
             }
             Action::Play => {
                 self.gizmo = None;
+                self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
                 let play = Play::start(self.editor.tree(), self.project.input.clone());
@@ -527,11 +560,14 @@ impl Studio {
             }
             Action::MoveBy(delta) => match selected {
                 Some(h) => self.move_node(h, delta),
-                None => Err(orbe_editor::EditError::NoSelection),
+                None => Ok(()),
             },
             Action::Add(kind) => {
                 let parent = selected.unwrap_or_else(|| self.editor.tree().root());
-                self.editor.add_node(parent, kind).map(|_| ())
+                match (self.editor.add_node(parent, kind), grips::fresh(kind)) {
+                    (Ok(h), Some((key, value))) => self.editor.begin_with(h, key, value),
+                    (added, _) => added.map(|_| ()),
+                }
             }
             Action::Delete => match selected {
                 Some(h) => self.editor.remove_node(h),
@@ -624,7 +660,17 @@ impl Studio {
                 None => Err(orbe_editor::EditError::NoSelection),
             },
             Action::SetValue(key, value) => match selected {
-                Some(h) => self.editor.set_property(h, &key, value),
+                Some(h) => {
+                    let also = match &value {
+                        Variant::Str(shape) if key == "shape" => {
+                            grips::reshaped(self.editor.tree(), h, shape)
+                        }
+                        _ => None,
+                    };
+                    let mut values = vec![(key.as_str(), value)];
+                    values.extend(also);
+                    self.editor.set_properties(h, values)
+                }
                 None => Err(orbe_editor::EditError::NoSelection),
             },
             Action::RemoveProperty(key) => match selected {
@@ -1483,7 +1529,7 @@ impl Studio {
                         )
                     };
                     let live_guides = if playing {
-                        orbe_render::guides(tree)
+                        orbe_render::bare_guides(tree, textures)
                     } else {
                         Vec::new()
                     };
@@ -1494,9 +1540,12 @@ impl Studio {
                     if playing {
                         // A body draws nothing of its own, so the running game would show an
                         // empty view for a scene made of bodies: their guides follow them.
+                        let whole = ui.clip_rect();
+                        ui.set_clip_rect(whole.intersect(response.rect));
                         for (_, guide) in &live_guides {
-                            paint_guide(ui, look, guide, &to_screen, false);
+                            paint_guide(ui, look, guide, "", &to_screen, false);
                         }
+                        ui.set_clip_rect(whole);
                         return;
                     }
                     let selection = self.editor.selection();
@@ -1504,6 +1553,18 @@ impl Studio {
                         orbe_render::outline(self.editor.tree(), textures, sel)
                             .map(|corners| (sel, corners))
                     });
+                    // What of its own shape can be held, in screen points.
+                    let held_by: Vec<(Grip, egui::Pos2)> = match selection {
+                        Some(sel) if outline.is_some() => {
+                            let world = orbe_render::world_transform(self.editor.tree(), sel);
+                            grips::grips(self.editor.tree(), sel)
+                                .into_iter()
+                                .map(|(grip, at)| (grip, to_screen(world.apply(at))))
+                                .collect()
+                        }
+                        _ => Vec::new(),
+                    };
+                    let held_by = roomy(held_by);
                     // The origin, the scale handle and the rotate handle, in screen points.
                     let marks = outline.as_ref().and_then(|(sel, corners)| {
                         // A layer of tiles is moved, not turned or stretched, and a control
@@ -1537,12 +1598,27 @@ impl Studio {
                         )
                         .map(|(far, turn)| (o, pos2(far.x, far.y), pos2(turn.x, turn.y)))
                     });
+                    let scales = held_by.is_empty();
+                    let grip_at = |pos: egui::Pos2| {
+                        held_by
+                            .iter()
+                            .map(|(grip, at)| (*grip, (*at - pos).length()))
+                            .filter(|(_, d)| *d <= 10.0)
+                            .min_by(|a, b| {
+                                let rank = |g: &Grip| matches!(g, Grip::Insert(_));
+                                rank(&a.0).cmp(&rank(&b.0)).then(a.1.total_cmp(&b.1))
+                            })
+                            .map(|(grip, _)| grip)
+                    };
                     let grabbed = |pos: egui::Pos2| {
+                        if let Some(grip) = grip_at(pos) {
+                            return Some(Held::Grip(grip));
+                        }
                         marks.and_then(|(_, far, turn)| {
                             if (pos - turn).length() <= 10.0 {
-                                Some(Kind::Rotate)
-                            } else if (pos - far).length() <= 10.0 {
-                                Some(Kind::Scale)
+                                Some(Held::Handle(Kind::Rotate))
+                            } else if scales && (pos - far).length() <= 10.0 {
+                                Some(Held::Handle(Kind::Scale))
                             } else {
                                 None
                             }
@@ -1551,12 +1627,22 @@ impl Studio {
                     if response.hover_pos().and_then(grabbed).is_some() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                     }
-                    let mut on_handle = self.gizmo.is_some();
+                    let mut on_handle = self.gizmo.is_some() || self.grip.is_some();
+                    if response.secondary_clicked() {
+                        let at = response.interact_pointer_pos().and_then(grip_at);
+                        if let Some(Grip::Point(i)) = at {
+                            actions.push(Action::RemovePoint(i));
+                        }
+                    }
                     if response.drag_started() {
                         let press = ui.input(|i| i.pointer.press_origin());
-                        if let Some((kind, pos)) = press.and_then(|pos| Some((grabbed(pos)?, pos)))
+                        if let Some((held, pos)) = press.and_then(|pos| Some((grabbed(pos)?, pos)))
                         {
-                            actions.push(Action::GizmoBegin(kind, to_world(pos)));
+                            let at = to_world(pos);
+                            actions.push(match held {
+                                Held::Handle(kind) => Action::GizmoBegin(kind, at),
+                                Held::Grip(grip) => Action::GripBegin(grip, at),
+                            });
                             on_handle = true;
                         }
                     } else if response.clicked()
@@ -1568,15 +1654,24 @@ impl Studio {
                     if let (true, false, Some(pos)) =
                         (picks, on_handle, response.interact_pointer_pos())
                     {
-                        let hit = orbe_render::pick(self.editor.tree(), textures, to_world(pos));
+                        let tree = self.editor.tree();
+                        let hit = orbe_render::pick(tree, textures, to_world(pos)).map(|hit| {
+                            // A body goes by its shapes: only a second click gets to one of them.
+                            if response.double_clicked() || selection == Some(hit) {
+                                hit
+                            } else {
+                                body_of(tree, hit).unwrap_or(hit)
+                            }
+                        });
                         actions.push(match hit {
                             Some(node) => Action::Select(node),
                             None => Action::Deselect,
                         });
                     }
                     if response.dragged() {
-                        match (&self.gizmo, response.interact_pointer_pos()) {
-                            (Some(_), Some(pos)) => actions.push(Action::GizmoTo(to_world(pos))),
+                        let holds = self.gizmo.is_some() || self.grip.is_some();
+                        match (holds, response.interact_pointer_pos()) {
+                            (true, Some(pos)) => actions.push(Action::GizmoTo(to_world(pos))),
                             _ if on_handle => {}
                             _ => {
                                 let d = response.drag_delta();
@@ -1591,34 +1686,51 @@ impl Studio {
                         actions.push(Action::EndDrag);
                     }
                     // Bodies and cameras draw nothing, so a quiet guide shows where they are.
+                    let whole = ui.clip_rect();
+                    ui.set_clip_rect(whole.intersect(response.rect));
                     for (node, guide) in orbe_render::guides(self.editor.tree()) {
-                        if Some(node) != selection {
-                            paint_guide(ui, look, &guide, &to_screen, true);
+                        let chosen = Some(node) == selection;
+                        // A chosen node is drawn below, and a sign keeps its sign.
+                        if !chosen || matches!(guide, orbe_render::Guide::Mark { .. }) {
+                            let kind = self.editor.tree().node(node).map_or("", |n| n.kind());
+                            paint_guide(ui, look, &guide, kind, &to_screen, true);
                         }
                     }
-                    if let Some((_, corners)) = &outline {
-                        let points: Vec<egui::Pos2> =
-                            corners.iter().map(|c| to_screen(*c)).collect();
+                    ui.set_clip_rect(whole);
+                    if let Some((sel, corners)) = &outline {
                         let accent = color(p.accent_default);
                         // Handles of a large node may lie outside the view: keep them in it.
                         let painter = ui.painter_at(response.rect);
-                        painter.add(egui::epaint::PathShape::closed_line(
-                            points,
-                            egui::Stroke::new(2.0, accent),
-                        ));
+                        let mut lines = grips::strokes(self.editor.tree(), *sel);
+                        if lines.is_empty() {
+                            lines.push((corners.clone(), true));
+                        }
+                        for (points, closed) in lines {
+                            let points = points.iter().map(|c| to_screen(*c)).collect();
+                            let stroke = egui::Stroke::new(2.0, accent);
+                            painter.add(if closed {
+                                egui::epaint::PathShape::closed_line(points, stroke)
+                            } else {
+                                egui::epaint::PathShape::line(points, stroke)
+                            });
+                        }
                         if let Some((origin, far, turn)) = marks {
                             let edge = egui::Stroke::new(2.0, color(p.surface_window));
                             painter.line_segment([origin, turn], egui::Stroke::new(1.5, accent));
                             painter.circle(origin, 3.0, accent, edge);
                             painter.circle(turn, 6.0, accent, edge);
-                            let square = Rect::from_center_size(far, egui::vec2(11.0, 11.0));
-                            painter.rect_filled(square, egui::CornerRadius::same(2), accent);
-                            painter.rect_stroke(
-                                square,
-                                egui::CornerRadius::same(2),
-                                edge,
-                                egui::StrokeKind::Inside,
-                            );
+                            if scales {
+                                knob(&painter, far, 11.0, accent, edge);
+                            }
+                        }
+                        let window = color(p.surface_window);
+                        for (grip, at) in &held_by {
+                            if matches!(grip, Grip::Insert(_)) {
+                                // Where there is no point yet: a small hollow dot.
+                                painter.circle(*at, 3.5, window, egui::Stroke::new(1.5, accent));
+                            } else {
+                                knob(&painter, *at, 10.0, accent, egui::Stroke::new(2.0, window));
+                            }
                         }
                     }
                     self.tile_buttons(ui, look, response.rect, actions);
@@ -1627,42 +1739,108 @@ impl Studio {
     }
 }
 
-/// Paints one guide quietly: a body's shape, or (with `cameras`) a camera's chip.
+/// What a press in the view holds on to.
+enum Held {
+    Handle(Kind),
+    Grip(Grip),
+}
+
+/// A square to drag.
+fn knob(
+    painter: &egui::Painter,
+    at: egui::Pos2,
+    size: f32,
+    fill: egui::Color32,
+    edge: egui::Stroke,
+) {
+    let square = Rect::from_center_size(at, egui::vec2(size, size));
+    let round = egui::CornerRadius::same(2);
+    painter.rect(square, round, fill, edge, egui::StrokeKind::Inside);
+}
+
+/// The grips without the ones that add a point where there is no room between two others.
+fn roomy(all: Vec<(Grip, egui::Pos2)>) -> Vec<(Grip, egui::Pos2)> {
+    let points: Vec<egui::Pos2> = all
+        .iter()
+        .filter(|(g, _)| matches!(g, Grip::Point(_)))
+        .map(|(_, at)| *at)
+        .collect();
+    all.into_iter()
+        .filter(|(g, at)| match g {
+            Grip::Insert(i) => points.get(*i).is_none_or(|p| (*p - *at).length() >= 14.0),
+            _ => true,
+        })
+        .collect()
+}
+
+/// The body or area the collision shape `node` belongs to.
+fn body_of(tree: &orbe_scene::SceneTree, node: Handle<Node>) -> Option<Handle<Node>> {
+    let shape = tree.node(node)?;
+    let parent = shape.parent()?;
+    let owns = orbe_collision::has_shapes(tree.node(parent)?.kind());
+    (orbe_collision::is_shape(shape.kind()) && owns).then_some(parent)
+}
+
+/// Paints one guide quietly: a shape, a ray, or (with `marks`) the sign of a node of `kind`.
 fn paint_guide(
     ui: &Ui,
     look: &Look,
     guide: &orbe_render::Guide,
+    kind: &str,
     to_screen: &dyn Fn(Vec2) -> egui::Pos2,
-    cameras: bool,
+    marks: bool,
 ) {
+    use orbe_render::Guide;
     let p = &look.palette;
     let ink = color(p.text_secondary);
     let line = egui::Stroke::new(1.0, ink.gamma_multiply(0.7));
     let fill = ink.gamma_multiply(0.08);
-    match guide {
-        orbe_render::Guide::Box(corners) => {
-            let points: Vec<egui::Pos2> = corners.iter().map(|c| to_screen(*c)).collect();
+    let active = match guide {
+        Guide::Shape { active, .. } | Guide::Ray { active, .. } => *active,
+        Guide::Mark { .. } if !marks => return,
+        Guide::Mark { .. } => true,
+    };
+    for (points, closed) in guide.lines() {
+        let points: Vec<egui::Pos2> = points.iter().map(|c| to_screen(*c)).collect();
+        if !active {
+            // What does not count is only hinted at.
+            let mut around = points.clone();
+            around.extend(points.first().filter(|_| *closed));
             ui.painter()
-                .add(egui::epaint::PathShape::convex_polygon(points, fill, line));
+                .extend(egui::Shape::dashed_line(&around, line, 4.0, 4.0));
+        } else if *closed {
+            let mut shape = egui::epaint::PathShape::closed_line(points.clone(), line);
+            if matches!(guide, Guide::Shape { .. }) && convex(&points) {
+                shape.fill = fill;
+            }
+            ui.painter().add(shape);
+        } else {
+            ui.painter()
+                .add(egui::epaint::PathShape::line(points, line));
         }
-        orbe_render::Guide::Circle { center, radius } => {
-            let edge = to_screen(Vec2::new(center.x + radius, center.y));
-            let c = to_screen(*center);
-            ui.painter().circle(c, (edge - c).length(), fill, line);
-        }
-        orbe_render::Guide::Camera(at) if cameras => {
-            let chip = Rect::from_center_size(to_screen(*at), egui::vec2(24.0, 24.0));
-            ui.painter().rect(
-                chip,
-                egui::CornerRadius::same(8),
-                color(p.surface_window),
-                line,
-                egui::StrokeKind::Inside,
-            );
-            glyph::paint(ui, chip.shrink(5.0), "camera", ink);
-        }
-        orbe_render::Guide::Camera(_) => {}
     }
+    if let Guide::Mark { at, .. } = guide {
+        let chip = Rect::from_center_size(to_screen(*at), egui::vec2(24.0, 24.0));
+        ui.painter().rect(
+            chip,
+            egui::CornerRadius::same(8),
+            color(p.surface_window),
+            line,
+            egui::StrokeKind::Inside,
+        );
+        glyph::paint(ui, chip.shrink(5.0), glyph::node_icon(kind).0, ink);
+    }
+}
+
+/// Whether an outline turns the same way all along, which is what can be filled.
+fn convex(points: &[egui::Pos2]) -> bool {
+    let next = |n: usize| points.iter().cycle().skip(n);
+    let mut turns = points.iter().zip(next(1)).zip(next(2)).map(|((a, b), c)| {
+        let (u, v) = (*b - *a, *c - *b);
+        u.x * v.y - u.y * v.x
+    });
+    let left = turns.clone().any(|t| t > 1e-3);
+    !(left && turns.any(|t| t < -1e-3))
 }
 
 /// Pixels of the picture per point on screen, for a picture `w` pixels wide shown `size` large.

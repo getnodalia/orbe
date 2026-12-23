@@ -21,11 +21,13 @@ mod foreign;
 mod gizmo;
 mod gizmo3d;
 mod glyph;
+mod grips;
 mod i18n;
 mod inspector;
 #[cfg(target_os = "linux")]
 mod linux_menu;
 mod menu;
+mod physical;
 mod picker;
 mod play;
 mod project_page;

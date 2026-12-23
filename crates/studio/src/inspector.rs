@@ -10,6 +10,7 @@
 use crate::app::Action;
 use crate::glyph;
 use crate::i18n::tr;
+use crate::physical;
 use egui::{
     pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, StrokeKind, Ui,
     UiBuilder,
@@ -43,6 +44,12 @@ pub enum Field {
     Choice(&'static [(&'static str, &'static str)]),
     /// One of a few values stored as a number: its digits and the English name shown.
     IntChoice(&'static [(&'static str, &'static str)]),
+    /// One of more values than fit side by side: the stored text and the English name shown.
+    Pick(&'static [(&'static str, &'static str)]),
+    /// The path to a body of the scene.
+    Body,
+    /// The first eight of the 32 collision layers, one bit each.
+    Layers,
 }
 
 /// One property of a node kind.
@@ -65,7 +72,7 @@ pub struct Section {
 
 const FIRST: f64 = 0.0;
 
-fn spec(key: &'static str, label: &'static str, field: Field, default: Variant) -> Spec {
+pub(crate) fn spec(key: &'static str, label: &'static str, field: Field, default: Variant) -> Spec {
     Spec {
         key,
         label,
@@ -74,7 +81,7 @@ fn spec(key: &'static str, label: &'static str, field: Field, default: Variant) 
     }
 }
 
-fn between(min: f64, max: f64, speed: f64) -> Field {
+pub(crate) fn between(min: f64, max: f64, speed: f64) -> Field {
     Field::Float { min, max, speed }
 }
 
@@ -148,6 +155,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             specs: vec![spec("visible", "Visible", Field::Bool, Variant::Bool(true))],
         });
     }
+    out.extend(physical::sections(kind));
     match kind {
         "Sprite2D" => out.push(Section {
             title: "Sprite",
@@ -281,82 +289,6 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
-        "Area2D" => out.push(Section {
-            title: "Area",
-            specs: vec![
-                spec(
-                    "shape",
-                    "Shape",
-                    Field::Choice(&[("box", "Box"), ("circle", "Circle")]),
-                    Variant::Str("box".into()),
-                ),
-                spec(
-                    "size",
-                    "Size",
-                    Field::Vec2,
-                    Variant::Vec2(Vec2::new(32.0, 32.0)),
-                ),
-                spec(
-                    "radius",
-                    "Radius",
-                    between(0.0, 1.0e6, 0.5),
-                    Variant::Float(16.0),
-                ),
-                spec("monitoring", "Active", Field::Bool, Variant::Bool(true)),
-            ],
-        }),
-        "RigidBody2D" | "StaticBody2D" => {
-            let mut specs = vec![
-                spec(
-                    "shape",
-                    "Shape",
-                    Field::Choice(&[("box", "Box"), ("circle", "Circle")]),
-                    Variant::Str("box".into()),
-                ),
-                spec(
-                    "size",
-                    "Size",
-                    Field::Vec2,
-                    Variant::Vec2(Vec2::new(32.0, 32.0)),
-                ),
-                spec(
-                    "radius",
-                    "Radius",
-                    between(0.0, 1.0e6, 0.5),
-                    Variant::Float(16.0),
-                ),
-                spec(
-                    "friction",
-                    "Friction",
-                    between(0.0, 10.0, 0.01),
-                    Variant::Float(0.4),
-                ),
-                spec(
-                    "restitution",
-                    "Bounce",
-                    between(0.0, 1.0, 0.01),
-                    Variant::Float(0.0),
-                ),
-            ];
-            if kind == "RigidBody2D" {
-                specs.push(spec(
-                    "density",
-                    "Density",
-                    between(0.0, 1.0e6, 0.05),
-                    Variant::Float(1.0),
-                ));
-                specs.push(spec(
-                    "velocity",
-                    "Velocity",
-                    Field::Vec2,
-                    Variant::Vec2(Vec2::new(0.0, 0.0)),
-                ));
-            }
-            out.push(Section {
-                title: "Physics",
-                specs,
-            });
-        }
         "MeshInstance3D" => {
             out.push(Section {
                 title: "Mesh",
@@ -584,8 +516,10 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         Field::Vec2 => pair(value).is_some(),
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
-        Field::Text | Field::Choice(_) => matches!(value, Variant::Str(_)),
-        Field::IntChoice(_) => matches!(value, Variant::Int(_)),
+        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body => {
+            matches!(value, Variant::Str(_))
+        }
+        Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
     };
     if fits {
         value.clone()
@@ -616,12 +550,13 @@ pub fn show(
     let hand_made = sections(kind, root).into_iter().map(|s| (s, true));
     let from_table = generic_sections(kind, root).into_iter().map(|s| (s, false));
     for (section, start_open) in hand_made.chain(from_table) {
-        if section_header(ui, look, section.title, start_open) {
-            for spec in section
-                .specs
-                .iter()
-                .filter(|s| relevant(kind, s.key, tree, h))
-            {
+        let specs: Vec<&Spec> = section
+            .specs
+            .iter()
+            .filter(|s| relevant(kind, s.key, tree, h))
+            .collect();
+        if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
+            for spec in specs {
                 property(ui, look, tree, h, spec, salt, actions);
             }
             ui.add_space(4.0);
@@ -639,9 +574,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
     match (kind, key) {
         ("MeshInstance3D", "size") => text("mesh") != "sphere",
         ("MeshInstance3D", "radius") => text("mesh") == "sphere",
-        ("RigidBody2D" | "StaticBody2D" | "Area2D", "size") => text("shape") != "circle",
-        ("RigidBody2D" | "StaticBody2D" | "Area2D", "radius") => text("shape") == "circle",
-        _ => true,
+        _ => physical::relevant(key, tree, h),
     }
 }
 
@@ -733,7 +666,20 @@ fn property(
         ),
     );
     let id = salt.with(spec.key);
-    let (edit, ended) = editor(ui, look, spec, &value, set, field, id);
+    let (edit, ended) = if spec.field == Field::Body {
+        let bodies = physical::bodies(tree, h);
+        let named = match &value {
+            Variant::Str(path) => path.as_str(),
+            _ => "",
+        };
+        let mut rows = vec![(String::new(), tr("The scene"))];
+        rows.extend(bodies);
+        let picked = pick_one(ui, look, &rows, named, field, id);
+        let changed = picked.is_some();
+        (picked.map(Variant::Str), changed)
+    } else {
+        editor(ui, look, spec, &value, set, field, id)
+    };
     if set {
         let reset = Rect::from_center_size(
             pos2(row.right() - RESET_WIDTH / 2.0, row.center().y),
@@ -853,6 +799,30 @@ fn editor(
             let picked = segments(ui, look, options, current, rect, id);
             let changed = picked.is_some();
             (picked.map(|s| Variant::Str(s.to_string())), changed)
+        }
+        Field::Pick(options) => {
+            let current = match value {
+                Variant::Str(s) => s.as_str(),
+                _ => "",
+            };
+            let rows: Vec<(String, String)> = options
+                .iter()
+                .map(|(key, name)| (key.to_string(), tr(name)))
+                .collect();
+            let picked = pick_one(ui, look, &rows, current, rect, id);
+            let changed = picked.is_some();
+            (picked.map(Variant::Str), changed)
+        }
+        // Drawn by `property`, which knows the scene.
+        Field::Body => (None, false),
+        Field::Layers => {
+            let bits = match value {
+                Variant::Int(i) => *i,
+                _ => 0,
+            };
+            let flipped = layers(ui, look, bits, rect, id);
+            let changed = flipped.is_some();
+            (flipped.map(Variant::Int), changed)
         }
         Field::IntChoice(options) => {
             let current = match value {
@@ -1211,6 +1181,142 @@ fn segments(
     picked
 }
 
+/// A field that opens a menu of `rows`, each what is stored and the name shown. Returns what was
+/// just picked. A stored value that is none of them is shown as it is.
+fn pick_one(
+    ui: &mut Ui,
+    look: &Look,
+    rows: &[(String, String)],
+    current: &str,
+    rect: Rect,
+    id: Id,
+) -> Option<String> {
+    let p = &look.palette;
+    let name = rows
+        .iter()
+        .find(|(key, _)| key == current)
+        .map_or(current, |(_, name)| name.as_str());
+    let response = ui.interact(rect, id, Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, name));
+    let rounding = CornerRadius::same(layout::FIELD_RADIUS);
+    let edge = if response.hovered() {
+        p.border_default
+    } else {
+        p.border_subtle
+    };
+    ui.painter()
+        .rect_filled(rect, rounding, color(p.control_field_bg));
+    ui.painter().rect_stroke(
+        rect,
+        rounding,
+        egui::Stroke::new(1.0, color(edge)),
+        StrokeKind::Inside,
+    );
+    let arrow =
+        Rect::from_center_size(pos2(rect.right() - 13.0, rect.center().y), vec2(12.0, 12.0));
+    glyph::paint(ui, arrow, "chevron-down", color(p.text_tertiary));
+    let words = Rect::from_min_max(rect.min, pos2(arrow.left() - 4.0, rect.bottom()));
+    ui.painter().with_clip_rect(words).text(
+        pos2(rect.left() + 8.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        name,
+        FontId::new(12.5, look.medium.clone()),
+        color(p.text_primary),
+    );
+    let mut picked = None;
+    egui::Popup::menu(&response).show(|ui| {
+        // As wide as its field, and wider only for a name that needs it.
+        let longest = rows.iter().fold(0.0_f32, |widest, (_, name)| {
+            let font = FontId::new(13.0, look.medium.clone());
+            let words = ui
+                .painter()
+                .layout_no_wrap(name.clone(), font, Color32::PLACEHOLDER);
+            widest.max(words.size().x)
+        });
+        let margin = ui.spacing().menu_margin.sum().x;
+        ui.set_width((longest + 40.0).clamp(rect.width() - margin, 280.0));
+        ui.spacing_mut().item_spacing.y = 2.0;
+        egui::ScrollArea::vertical()
+            .max_height(320.0)
+            .show(ui, |ui| {
+                for (key, name) in rows {
+                    if menu_line(ui, look, name, key == current).clicked() {
+                        picked = (key != current).then(|| key.clone());
+                        ui.close();
+                    }
+                }
+            });
+    });
+    picked
+}
+
+/// A row of a field's menu, with a check on the one in force.
+fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
+    let p = &look.palette;
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+    if response.hovered() || response.has_focus() {
+        ui.painter().rect_filled(
+            rect,
+            CornerRadius::same(layout::CONTROL_RADIUS),
+            color(p.control_bg_hover),
+        );
+    }
+    ui.painter().text(
+        pos2(rect.left() + 10.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        name,
+        FontId::new(13.0, look.medium.clone()),
+        color(p.text_primary),
+    );
+    if on {
+        let mark = pos2(rect.right() - 14.0, rect.center().y);
+        let mark = Rect::from_center_size(mark, vec2(14.0, 14.0));
+        glyph::paint(ui, mark, "check", color(p.text_secondary));
+    }
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, name));
+    response
+}
+
+/// Eight switches in a row, one per layer. Returns the bits with the one just clicked flipped.
+fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64> {
+    let p = &look.palette;
+    let each = rect.width() / 8.0;
+    let mut out = None;
+    for i in 0..8_u8 {
+        let on = bits & (1 << i) != 0;
+        let number = (i + 1).to_string();
+        let left = rect.left() + each * f32::from(i);
+        let cell = Rect::from_min_size(pos2(left, rect.top() + 2.0), vec2(each, 22.0));
+        let cell = cell.shrink2(vec2(1.0, 0.0));
+        let response = ui.interact(cell, id.with(i), Sense::click());
+        response
+            .widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, &number));
+        let fill = match (on, response.hovered()) {
+            (true, _) => p.accent_default,
+            (false, true) => p.control_bg_hover,
+            (false, false) => p.control_field_bg,
+        };
+        let ink = if on {
+            p.text_on_accent
+        } else {
+            p.text_secondary
+        };
+        ui.painter()
+            .rect_filled(cell, CornerRadius::same(5), color(fill));
+        ui.painter().text(
+            cell.center(),
+            egui::Align2::CENTER_CENTER,
+            number,
+            FontId::new(11.0, look.strong.clone()),
+            color(ink),
+        );
+        if response.clicked() {
+            out = Some(bits ^ (1 << i));
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1237,7 +1343,9 @@ mod tests {
                         keys.push(s.key);
                         let fits = match s.field {
                             Field::Bool => matches!(s.default, Variant::Bool(_)),
-                            Field::IntChoice(_) => matches!(s.default, Variant::Int(_)),
+                            Field::IntChoice(_) | Field::Layers => {
+                                matches!(s.default, Variant::Int(_))
+                            }
                             Field::Int => matches!(s.default, Variant::Int(_)),
                             Field::Float { .. } | Field::Angle => {
                                 matches!(s.default, Variant::Float(_))
@@ -1245,7 +1353,7 @@ mod tests {
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
-                            Field::Text | Field::Choice(_) => {
+                            Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body => {
                                 matches!(s.default, Variant::Str(_))
                             }
                         };
@@ -1286,8 +1394,10 @@ mod tests {
                         Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                         Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                         Field::Color => matches!(s.default, Variant::Color(_)),
-                        Field::Text | Field::Choice(_) => matches!(s.default, Variant::Str(_)),
-                        Field::IntChoice(_) => matches!(s.default, Variant::Int(_)),
+                        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body => {
+                            matches!(s.default, Variant::Str(_))
+                        }
+                        Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
                     };
                     assert!(fits, "{kind}.{} has a default of another type", s.key);
                 }
@@ -1313,7 +1423,10 @@ mod tests {
                 assert!(i18n::is_translated(section.title), "{}", section.title);
                 for s in &section.specs {
                     assert!(i18n::is_translated(s.label), "{}", s.label);
-                    if let Field::Choice(options) = s.field {
+                    if let Field::Choice(options)
+                    | Field::IntChoice(options)
+                    | Field::Pick(options) = s.field
+                    {
                         for (_, name) in options {
                             assert!(i18n::is_translated(name), "{name}");
                         }
@@ -1321,7 +1434,7 @@ mod tests {
                 }
             }
         }
-        for text in ["Reset", "More properties", "Add property"] {
+        for text in ["The scene", "Reset", "More properties", "Add property"] {
             assert!(i18n::is_translated(text), "{text}");
         }
     }

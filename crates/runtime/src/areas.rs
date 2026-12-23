@@ -5,17 +5,22 @@
 //!
 //! | Property | Meaning |
 //! |---|---|
-//! | `shape`, `size`, `radius`, `position` | The region, as for a body (`"box"` or `"circle"`); a box is axis-aligned here |
+//! | `shape`, `size`, `radius`… | The region, as for a body: its collision shape children, or its own (see `orbe-collision`) |
 //! | `monitoring` | Whether it looks at all, `true` by default |
+//! | `monitorable` | Whether other areas see it, `true` by default |
+//! | `collision_layer`, `collision_mask` | It sees what is on a layer of its mask |
 //! | `overlap_count` | How many bodies and other areas overlap it, written by the runtime |
 //! | `overlapping` | Their paths (the first 64), written by the runtime |
 //!
 //! When something starts or stops overlapping, the area's own script (if any) gets `_entered(path)`
 //! or `_exited(path)` with the path of the other node, on the next update. Areas look at
-//! `RigidBody2D`, `StaticBody2D` and other `Area2D` nodes that have `position`s in the same space.
+//! bodies of every kind and at other areas, not at tile layers.
 
+use crate::bodies::{bits, pose};
+use orbe_collision::{flag, is_body, pieces};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
+use orbe_physics::{gap, Placed};
 use orbe_scene::{Node, SceneTree};
 
 /// The node kind that watches a region.
@@ -41,16 +46,14 @@ pub struct AreaEvent {
     pub entered: bool,
 }
 
-#[derive(Clone, Copy)]
-enum Region {
-    Box { centre: Vec2, half: Vec2 },
-    Circle { centre: Vec2, radius: f32 },
-}
-
 struct Collider {
     node: Handle<Node>,
-    region: Region,
+    shapes: Vec<Placed>,
+    /// What all of them are within.
+    least: Vec2,
+    most: Vec2,
     is_area: bool,
+    layer: u32,
 }
 
 /// The areas of a running game and what each overlapped at the last step.
@@ -59,73 +62,39 @@ pub(crate) struct Areas {
     previous: Vec<(Handle<Node>, Vec<Handle<Node>>)>,
 }
 
-fn number(v: Option<&Variant>) -> Option<f32> {
-    match v? {
-        Variant::Float(f) => Some(*f as f32),
-        Variant::Int(i) => Some(*i as f32),
-        _ => None,
+fn collider(tree: &SceneTree, h: Handle<Node>, is_area: bool) -> Option<Collider> {
+    let at = pose(tree, h)?;
+    let shapes: Vec<Placed> = pieces(tree, h)
+        .iter()
+        .filter(|p| p.valid())
+        .map(|p| Placed::new(p, at.position, at.angle))
+        .collect();
+    let mut bounds = shapes.iter().map(Placed::bounds);
+    let (mut least, mut most) = bounds.next()?;
+    for (lo, hi) in bounds {
+        least = Vec2::new(least.x.min(lo.x), least.y.min(lo.y));
+        most = Vec2::new(most.x.max(hi.x), most.y.max(hi.y));
     }
-}
-
-fn region_of(tree: &SceneTree, h: Handle<Node>) -> Option<Region> {
-    let centre = match tree.property(h, "position") {
-        Some(Variant::Vec2(v)) => *v,
-        _ => Vec2::ZERO,
-    };
-    if !centre.x.is_finite() || !centre.y.is_finite() {
-        return None;
-    }
-    if matches!(tree.property(h, "shape"), Some(Variant::Str(s)) if s == "circle") {
-        let radius = number(tree.property(h, "radius")).unwrap_or(16.0);
-        return (radius.is_finite() && radius >= 0.0).then_some(Region::Circle { centre, radius });
-    }
-    let size = match tree.property(h, "size") {
-        Some(Variant::Vec2(v)) => *v,
-        _ => Vec2::new(32.0, 32.0),
-    };
-    if !size.x.is_finite() || !size.y.is_finite() {
-        return None;
-    }
-    Some(Region::Box {
-        centre,
-        half: Vec2::new(size.x.abs() * 0.5, size.y.abs() * 0.5),
+    (least.is_finite() && most.is_finite()).then_some(Collider {
+        node: h,
+        shapes,
+        least,
+        most,
+        is_area,
+        layer: bits(tree, h, "collision_layer"),
     })
 }
 
-fn overlap(a: Region, b: Region) -> bool {
-    match (a, b) {
-        (
-            Region::Circle {
-                centre: c1,
-                radius: r1,
-            },
-            Region::Circle {
-                centre: c2,
-                radius: r2,
-            },
-        ) => {
-            let (dx, dy) = (c1.x - c2.x, c1.y - c2.y);
-            let r = r1 + r2;
-            dx * dx + dy * dy <= r * r
-        }
-        (
-            Region::Box {
-                centre: c1,
-                half: h1,
-            },
-            Region::Box {
-                centre: c2,
-                half: h2,
-            },
-        ) => (c1.x - c2.x).abs() <= h1.x + h2.x && (c1.y - c2.y).abs() <= h1.y + h2.y,
-        (Region::Circle { centre, radius }, Region::Box { centre: bc, half })
-        | (Region::Box { centre: bc, half }, Region::Circle { centre, radius }) => {
-            let nx = centre.x.clamp(bc.x - half.x, bc.x + half.x);
-            let ny = centre.y.clamp(bc.y - half.y, bc.y + half.y);
-            let (dx, dy) = (centre.x - nx, centre.y - ny);
-            dx * dx + dy * dy <= radius * radius
-        }
-    }
+fn overlap(a: &Collider, b: &Collider) -> bool {
+    let near = a.least.x <= b.most.x
+        && b.least.x <= a.most.x
+        && a.least.y <= b.most.y
+        && b.least.y <= a.most.y;
+    near && a.shapes.iter().any(|p| {
+        b.shapes
+            .iter()
+            .any(|q| gap(p, q).is_some_and(|g| g.distance <= 0.0))
+    })
 }
 
 impl Areas {
@@ -136,31 +105,25 @@ impl Areas {
         for h in tree.subtree(tree.root()) {
             let is_area = match tree.node(h).map(Node::kind) {
                 Some(KIND) => true,
-                Some("RigidBody2D" | "StaticBody2D") => false,
+                Some(kind) if is_body(kind) => false,
                 _ => continue,
             };
             if colliders.len() >= MAX_COLLIDERS {
                 break;
             }
-            if let Some(region) = region_of(tree, h) {
-                colliders.push(Collider {
-                    node: h,
-                    region,
-                    is_area,
-                });
-            }
+            colliders.extend(collider(tree, h, is_area));
         }
         let mut events = Vec::new();
         let mut now: Vec<(Handle<Node>, Vec<Handle<Node>>)> = Vec::new();
         for a in colliders.iter().filter(|c| c.is_area) {
-            let watching = !matches!(
-                tree.property(a.node, "monitoring"),
-                Some(Variant::Bool(false))
-            );
+            let watching = flag(tree, a.node, "monitoring", true);
+            let mask = bits(tree, a.node, "collision_mask");
             let mut inside = Vec::new();
             if watching {
                 for b in &colliders {
-                    if b.node != a.node && overlap(a.region, b.region) {
+                    let seen = b.layer & mask != 0
+                        && (!b.is_area || flag(tree, b.node, "monitorable", true));
+                    if b.node != a.node && seen && overlap(a, b) {
                         inside.push(b.node);
                         if inside.len() >= MAX_OVERLAPS {
                             break;

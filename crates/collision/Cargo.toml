@@ -1,0 +1,17 @@
+[package]
+name = "orbe-collision"
+description = "Orbe's 2D collision shapes in a scene: which nodes have them, what they are and where they stand"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-core = { path = "../core" }
+orbe-math = { path = "../math" }
+orbe-physics = { path = "../physics" }
+orbe-scene = { path = "../scene" }
+
+[lints]
+workspace = true

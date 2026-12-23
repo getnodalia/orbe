@@ -13,6 +13,7 @@ name = "orbe-studio"
 path = "src/main.rs"
 
 [dependencies]
+orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }

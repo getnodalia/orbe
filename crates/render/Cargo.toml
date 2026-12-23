@@ -8,6 +8,7 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
 orbe-image = { path = "../image" }
 orbe-math = { path = "../math" }

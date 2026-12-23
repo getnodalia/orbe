@@ -193,8 +193,11 @@ fn dragging_in_the_view_moves_the_selected_node_in_its_parents_space() {
     s.apply(Action::Select(parent));
     s.apply(Action::Deselect);
     assert_eq!(s.editor.selection(), None);
+    // Dragging over nothing moves nothing, and there is nothing to complain about.
     s.apply(Action::MoveBy(Vec2::new(1.0, 1.0)));
-    assert!(s.status().is_some_and(|(_, error)| error));
+    assert!(!s.status().is_some_and(|(_, error)| error));
+    assert_eq!(s.editor.tree().property(parent, "position"), None);
+    assert_eq!(s.editor.tree().property(child, "position"), None);
     frame(&ctx, &mut s);
 }
 

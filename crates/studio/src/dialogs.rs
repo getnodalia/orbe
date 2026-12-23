@@ -15,7 +15,7 @@ pub const WEBSITE: &str = "https://getnodalia.com/orbe";
 pub const SOURCE: &str = "https://github.com/getnodalia/orbe";
 
 /// The shortcuts the editor answers to, as (keys, what they do).
-pub fn shortcuts() -> [(&'static str, &'static str); 9] {
+pub fn shortcuts() -> [(&'static str, &'static str); 10] {
     [
         ("Ctrl+O", "Open"),
         ("Ctrl+S", "Save"),
@@ -26,6 +26,7 @@ pub fn shortcuts() -> [(&'static str, &'static str); 9] {
         ("F5", "Play or stop"),
         ("V", "Move a tile layer"),
         ("B", "Paint tiles"),
+        ("Right click", "Remove a point"),
     ]
 }
 
@@ -190,7 +191,7 @@ pub fn keycaps(ui: &mut Ui, look: &Look, keys: &str) {
                 .inner_margin(Margin::symmetric(8, 2))
                 .show(ui, |ui| {
                     ui.label(
-                        RichText::new(key)
+                        RichText::new(tr(key))
                             .monospace()
                             .size(12.0)
                             .color(color(p.text_primary)),
