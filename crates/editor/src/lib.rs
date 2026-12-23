@@ -54,6 +54,8 @@ pub const NODE_KINDS: &[&str] = &[
     "MeshInstance3D",
     "Camera3D",
     "DirectionalLight3D",
+    "OmniLight3D",
+    "SpotLight3D",
     "RigidBody3D",
     "StaticBody3D",
     "CharacterBody3D",

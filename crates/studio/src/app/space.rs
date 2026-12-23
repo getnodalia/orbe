@@ -52,7 +52,12 @@ fn paint_guide(
                 }
             }
         }
-        Looks::Sign { at, kind } => {
+        Looks::Sign { at, kind, reach } => {
+            if chosen {
+                for [a, b] in reach.iter().filter_map(|(a, b)| view.segment(*a, *b)) {
+                    painter.line_segment([to_screen(a), to_screen(b)], line);
+                }
+            }
             let Some(at) = view.point(*at) else { return };
             let chip = egui::Rect::from_center_size(to_screen(at), egui::Vec2::splat(SIGN * 2.0));
             painter.rect(

@@ -8,10 +8,12 @@
     clippy::indexing_slicing
 )]
 
-use orbe_gpu::{Gpu, GpuError, MAX_LIGHTS};
+use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
-use orbe_render3d::{render3d, Camera3d, DirectionalLight, Material, Mesh, Object, Scene3d, Skin};
+use orbe_render3d::{
+    render3d, Camera3d, Light, LightKind, Material, Mesh, Object, Scene3d, Skin, MAX_LIGHTS,
+};
 use std::sync::Arc;
 
 const CLEAR: Color = Color::new(0.1, 0.1, 0.15, 1.0);
@@ -91,16 +93,16 @@ fn scene() -> Scene3d {
             ),
         ],
         lights: vec![
-            DirectionalLight {
-                direction: Vec3::new(-0.3, -1.0, -0.6),
-                color: Color::new(1.0, 0.95, 0.9, 1.0),
-                energy: 3.0,
-            },
-            DirectionalLight {
-                direction: Vec3::new(1.0, 0.0, -0.2),
-                color: Color::new(0.2, 0.3, 1.0, 1.0),
-                energy: 1.0,
-            },
+            Light::directional(
+                Vec3::new(-0.3, -1.0, -0.6),
+                Color::new(1.0, 0.95, 0.9, 1.0),
+                3.0,
+            ),
+            Light::directional(
+                Vec3::new(1.0, 0.0, -0.2),
+                Color::new(0.2, 0.3, 1.0, 1.0),
+                1.0,
+            ),
         ],
         camera: Some(Camera3d::default()),
         ambient: Color::new(0.1, 0.1, 0.1, 1.0),
@@ -147,12 +149,70 @@ fn hostile_scenes_are_drawn_or_refused_without_panicking() {
     broken.lights[0].energy = f32::NAN;
     broken.ambient = Color::new(f32::NAN, 0.0, 0.0, 1.0);
     gpu.render3d(&broken, 16, 16, CLEAR).unwrap();
+    // Lights past the limit are left out, and a card is not asked for more maps than it has.
     let mut bright = scene();
     bright.lights = vec![bright.lights[0]; MAX_LIGHTS + 1];
-    assert!(matches!(
-        gpu.render3d(&bright, 16, 16, CLEAR),
-        Err(GpuError::TooManyLights)
-    ));
+    for light in &mut bright.lights {
+        light.shadows = true;
+    }
+    gpu.render3d(&bright, 16, 16, CLEAR).unwrap();
+}
+
+/// The same scene lit by a sun, a bulb, a spotlight and a wide spotlight, all casting shadows.
+#[test]
+fn shadows_bulbs_and_spotlights_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let above = Vec3::new(0.4, 2.5, -3.0);
+    let spot = |angle: f32| LightKind::Spot {
+        position: above,
+        direction: Vec3::new(-0.2, -1.0, -0.4),
+        range: 12.0,
+        attenuation: 1.0,
+        angle: angle.to_radians(),
+        angle_attenuation: 1.0,
+    };
+    let kinds = [
+        LightKind::Directional {
+            direction: Vec3::new(-0.5, -1.0, -0.3),
+        },
+        LightKind::Point {
+            position: above,
+            range: 12.0,
+            attenuation: 1.0,
+        },
+        spot(35.0),
+        spot(80.0),
+    ];
+    let mut scene = scene();
+    // A floor small enough for the sun's map to be fine.
+    scene.objects[2] = object(
+        Mesh::plane(8.0, 8.0).unwrap(),
+        Vec3::new(0.0, -1.2, -4.0),
+        Color::new(0.6, 0.6, 0.6, 1.0),
+        Skin::default(),
+    );
+    for kind in kinds {
+        let light = Light {
+            kind,
+            color: Color::new(1.0, 1.0, 1.0, 1.0),
+            energy: 6.0,
+            shadows: true,
+        };
+        scene.lights = vec![light];
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.01, "{kind:?}: {share} of the pixels differ");
+        // And the shadow really is there.
+        scene.lights = vec![Light {
+            shadows: false,
+            ..light
+        }];
+        let open = render3d(&scene, 160, 120, CLEAR).unwrap();
+        assert!(differing(&reference, &open, 8) > 0.01, "{kind:?}");
+    }
+    // A scene that stops casting after one that did still draws.
+    gpu.render3d(&scene, 64, 48, CLEAR).unwrap();
 }
 
 /// Not a check: prints how long each renderer takes. Run with

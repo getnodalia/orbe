@@ -34,7 +34,7 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 .or(of_mesh);
             set.extend(material.map(material_values).unwrap_or_default());
         }
-        "DirectionalLight3D" => {
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
             if let Some(Variant::Color(c)) = node.properties().get("light_color") {
                 set.push(("color", Variant::Color(c.to_linear())));
                 gone.push("light_color");
@@ -402,5 +402,25 @@ mod tests {
         assert!(matches!(got(&t, "Ring", "mesh"), Some(Variant::Dict(_))));
         assert_eq!(got(&t, "Sun", "energy"), float(2.0));
         assert_eq!(got(&t, "Sun", "light_color"), None);
+    }
+
+    #[test]
+    fn bulbs_and_spotlights_keep_their_colour_energy_and_reach() {
+        let t = scene(
+            "[node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Bulb\" type=\"OmniLight3D\" parent=\".\"]\n\
+             light_energy = 3.0\n\
+             light_color = Color(1, 0, 0, 1)\n\
+             omni_range = 7.0\n\
+             shadow_enabled = true\n",
+        );
+        assert_eq!(got(&t, "Bulb", "energy"), Some(Variant::Float(3.0)));
+        assert_eq!(
+            got(&t, "Bulb", "color"),
+            Some(Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0)))
+        );
+        assert_eq!(got(&t, "Bulb", "light_energy"), None);
+        assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
+        assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
     }
 }

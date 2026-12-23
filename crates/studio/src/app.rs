@@ -152,6 +152,8 @@ pub enum Dialog {
 pub struct Studio {
     pub(crate) editor: Editor,
     pub(crate) path_text: String,
+    /// The file the scene in the editor came from or was last saved to.
+    opened: String,
     status: Option<(String, bool)>,
     /// The message last drawn and when it first appeared, so a success can fade.
     status_seen: Option<(String, f64)>,
@@ -246,6 +248,7 @@ impl Studio {
         Ok(Studio {
             editor,
             path_text: String::new(),
+            opened: String::new(),
             status: None,
             status_seen: None,
             viewport: Viewport::default(),
@@ -645,6 +648,8 @@ impl Studio {
                 if r.is_ok() {
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
                     self.set_scene_file(&path);
+                } else {
+                    self.keep_the_open_file(&path);
                 }
                 r
             }
@@ -801,7 +806,19 @@ impl Studio {
                 }
                 self.status = Some((text, false));
             }
-            Err(e) => self.status = Some((e, true)),
+            Err(e) => {
+                self.status = Some((e, true));
+                self.keep_the_open_file(path);
+            }
+        }
+    }
+
+    /// After `path` could not be opened: the scene on screen still belongs to its own file, so
+    /// saving must not write over the one that failed. A file that does not exist yet keeps the
+    /// name, to be created by saving.
+    fn keep_the_open_file(&mut self, path: &Path) {
+        if path.exists() {
+            self.path_text = self.opened.clone();
         }
     }
 
@@ -845,6 +862,7 @@ impl Studio {
     }
 
     fn set_scene_file(&mut self, path: &Path) {
+        self.opened = self.path_text.clone();
         self.assets.set_scene(Some(path));
         let loaded = assets::project_root(path)
             .map(|root| Project::load(&root))

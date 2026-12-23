@@ -1,0 +1,361 @@
+// SPDX-License-Identifier: MIT
+//! Lights: the sun, bulbs and spotlights, and the depth views that give them shadows.
+//!
+//! [`rig`] turns a scene's lights into the numbers both renderers shade with, so the processor and
+//! the graphics card cannot disagree about where a light reaches or where its shadow falls.
+
+use crate::scene::Scene3d;
+use orbe_math::{Color, Mat4, Vec3};
+
+/// Most lights one scene may shine; later ones are ignored.
+pub const MAX_LIGHTS: usize = 128;
+/// Most depth views shadows may use. A sun or a narrow spotlight takes one, a bulb or a wide
+/// spotlight six; a light that no longer fits shines without a shadow.
+pub const MAX_SHADOW_VIEWS: usize = 16;
+/// Width and height of one shadow view's depth map.
+pub const SHADOW_SIZE: u32 = 1024;
+
+/// Spotlights up to this half angle, in radians, fit their shadow in one view.
+const ONE_VIEW_ANGLE: f32 = 75.0 * std::f32::consts::PI / 180.0;
+
+/// Where a light is and which way it shines.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum LightKind {
+    /// As far away as the sun: it has a direction and no position.
+    Directional {
+        /// The way the light travels.
+        direction: Vec3,
+    },
+    /// A bulb that shines every way and fades out at `range`.
+    Point {
+        /// Where it is.
+        position: Vec3,
+        /// Distance at which nothing is left of it.
+        range: f32,
+        /// How fast it fades: the exponent of the distance.
+        attenuation: f32,
+    },
+    /// A cone of light.
+    Spot {
+        /// Where it is.
+        position: Vec3,
+        /// The axis of the cone, the way the light travels.
+        direction: Vec3,
+        /// Distance at which nothing is left of it.
+        range: f32,
+        /// How fast it fades: the exponent of the distance.
+        attenuation: f32,
+        /// Half the opening of the cone, in radians.
+        angle: f32,
+        /// How fast it fades towards the rim of the cone.
+        angle_attenuation: f32,
+    },
+}
+
+/// One light of a scene.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Light {
+    /// Where it is and how it spreads.
+    pub kind: LightKind,
+    /// Linear colour.
+    pub color: Color,
+    /// Brightness multiplier.
+    pub energy: f32,
+    /// Whether things in its way leave a shadow.
+    pub shadows: bool,
+}
+
+impl Light {
+    /// A sun shining along `direction`, without a shadow.
+    pub fn directional(direction: Vec3, color: Color, energy: f32) -> Light {
+        Light {
+            kind: LightKind::Directional { direction },
+            color,
+            energy,
+            shadows: false,
+        }
+    }
+}
+
+/// A light ready to shade with: every number finite and in range.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RigLight {
+    /// 0 for a sun, 1 for a bulb, 2 for a spotlight.
+    pub kind: u32,
+    /// Towards the light for a sun, the light's place otherwise.
+    pub vector: Vec3,
+    /// The way a spotlight points.
+    pub axis: Vec3,
+    /// Colour times energy.
+    pub radiance: Vec3,
+    /// One over the range; zero for a sun.
+    pub inv_range: f32,
+    /// Cosine of a spotlight's half angle.
+    pub cos_angle: f32,
+    /// Exponent of the fade with distance.
+    pub attenuation: f32,
+    /// Exponent of the fade towards a spotlight's rim.
+    pub angle_attenuation: f32,
+    /// The first of its views in [`Rig::views`], when it casts a shadow.
+    pub view: Option<usize>,
+    /// Whether it has six views, one for each side of a box around it.
+    pub cube: bool,
+    /// The width of a shadow texel in the world is `texel[0] + texel[1] * distance`.
+    pub texel: [f32; 2],
+}
+
+/// The lights of a scene and the depth views their shadows need.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Rig {
+    /// Lights that can light something.
+    pub lights: Vec<RigLight>,
+    /// World to clip space, depth from 0 to 1, one for each shadow view.
+    pub views: Vec<Mat4>,
+}
+
+fn finite(v: Vec3) -> bool {
+    [v.x, v.y, v.z].iter().all(|x| x.is_finite())
+}
+
+fn channel(v: f32) -> f32 {
+    if v.is_finite() {
+        v.max(0.0)
+    } else {
+        0.0
+    }
+}
+
+fn within(v: f32, low: f32, high: f32) -> f32 {
+    if v.is_finite() {
+        v.clamp(low, high)
+    } else {
+        low
+    }
+}
+
+/// A matrix from its rows.
+fn rows(r: [[f32; 4]; 4]) -> Mat4 {
+    let mut m = Mat4::IDENTITY;
+    for (c, col) in m.cols.iter_mut().enumerate() {
+        for (i, v) in col.iter_mut().enumerate() {
+            *v = r.get(i).and_then(|row| row.get(c)).copied().unwrap_or(0.0);
+        }
+    }
+    m
+}
+
+/// The three axes of a view that looks along `forward`, which must be a unit vector.
+fn axes(forward: Vec3) -> (Vec3, Vec3, Vec3) {
+    let helper = if forward.y.abs() < 0.99 {
+        Vec3::Y
+    } else {
+        Vec3::X
+    };
+    let right = forward.cross(helper).normalized().unwrap_or(Vec3::X);
+    let up = right.cross(forward);
+    (right, up, forward)
+}
+
+/// The row that measures a point along `axis` from `origin`, scaled by `scale`.
+fn along(axis: Vec3, origin: Vec3, scale: f32) -> [f32; 4] {
+    [
+        axis.x * scale,
+        axis.y * scale,
+        axis.z * scale,
+        -axis.dot(origin) * scale,
+    ]
+}
+
+/// A view from `origin` along `forward` that sees `tan` to each side and between `near` and `far`.
+fn perspective(origin: Vec3, forward: Vec3, tan: f32, near: f32, far: f32) -> Mat4 {
+    let (r, u, f) = axes(forward);
+    let depth = far / (far - near);
+    let mut z = along(f, origin, depth);
+    z[3] -= near * depth;
+    rows([
+        along(r, origin, 1.0 / tan),
+        along(u, origin, 1.0 / tan),
+        z,
+        along(f, origin, 1.0),
+    ])
+}
+
+/// The box around everything in the scene, as its centre and the radius of the ball around it.
+fn bounds(scene: &Scene3d) -> Option<(Vec3, f32)> {
+    let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
+    let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
+    for object in &scene.objects {
+        for p in object.box_corners() {
+            if finite(p) {
+                low = Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z));
+                high = Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z));
+            }
+        }
+    }
+    let centre = (low + high) * 0.5;
+    let radius = (high - low).length() * 0.5;
+    (finite(centre) && radius.is_finite() && radius > 0.0).then_some((centre, radius))
+}
+
+/// The six sides of a box, in the order both renderers pick them: +X, -X, +Y, -Y, +Z, -Z.
+fn sides() -> [Vec3; 6] {
+    [Vec3::X, -Vec3::X, Vec3::Y, -Vec3::Y, Vec3::Z, -Vec3::Z]
+}
+
+impl RigLight {
+    fn new(light: &Light) -> Option<RigLight> {
+        let c = light.color;
+        let energy = channel(light.energy);
+        let radiance = Vec3::new(c.r * energy, c.g * energy, c.b * energy);
+        let mut out = RigLight {
+            kind: 0,
+            vector: Vec3::ZERO,
+            axis: Vec3::ZERO,
+            radiance: Vec3::new(
+                channel(radiance.x),
+                channel(radiance.y),
+                channel(radiance.z),
+            ),
+            inv_range: 0.0,
+            cos_angle: -1.0,
+            attenuation: 0.0,
+            angle_attenuation: 1.0,
+            view: None,
+            cube: false,
+            texel: [0.0, 0.0],
+        };
+        match light.kind {
+            LightKind::Directional { direction } => {
+                out.vector = (-direction).normalized()?;
+            }
+            LightKind::Point {
+                position,
+                range,
+                attenuation,
+            } => {
+                out.kind = 1;
+                out.vector = position;
+                out.inv_range = 1.0 / range;
+                out.attenuation = within(attenuation, 0.0, 8.0);
+                out.cube = true;
+            }
+            LightKind::Spot {
+                position,
+                direction,
+                range,
+                attenuation,
+                angle,
+                angle_attenuation,
+            } => {
+                out.kind = 2;
+                out.vector = position;
+                out.axis = direction.normalized()?;
+                out.inv_range = 1.0 / range;
+                out.attenuation = within(attenuation, 0.0, 8.0);
+                let angle = within(angle, 0.02, std::f32::consts::PI - 0.02);
+                out.cos_angle = angle.cos();
+                out.angle_attenuation = within(angle_attenuation, 0.001, 8.0);
+                out.cube = angle > ONE_VIEW_ANGLE;
+            }
+        }
+        let placed = finite(out.vector) && finite(out.axis);
+        let reaches = out.kind == 0 || (out.inv_range.is_finite() && out.inv_range > 0.0);
+        (placed && reaches).then_some(out)
+    }
+
+    /// Appends the views this light's shadow needs, when they still fit.
+    fn cast(
+        &mut self,
+        light: &Light,
+        bounds: Option<(Vec3, f32)>,
+        views: &mut Vec<Mat4>,
+    ) -> Option<()> {
+        let count = if self.cube { 6 } else { 1 };
+        if views.len() + count > MAX_SHADOW_VIEWS {
+            return None;
+        }
+        let first = views.len();
+        let size = SHADOW_SIZE as f32;
+        match light.kind {
+            LightKind::Directional { .. } => {
+                // One flat view across everything in the scene.
+                let (centre, radius) = bounds?;
+                let forward = -self.vector;
+                let (r, u, f) = axes(forward);
+                let half = radius * 1.02;
+                let back = radius * 1.1;
+                let origin = centre - forward * back;
+                views.push(rows([
+                    along(r, origin, 1.0 / half),
+                    along(u, origin, 1.0 / half),
+                    along(f, origin, 1.0 / (back * 2.0)),
+                    [0.0, 0.0, 0.0, 1.0],
+                ]));
+                self.texel = [2.0 * half / size, 0.0];
+            }
+            LightKind::Point { range, .. } | LightKind::Spot { range, .. } => {
+                let near = (range * 0.002).clamp(0.001, 0.1);
+                let far = range.max(near * 2.0);
+                // A little wider than needed, so smoothing at an edge stays on the map.
+                let margin = 1.0 + 4.0 / size;
+                let tan = if self.cube {
+                    for side in sides() {
+                        views.push(perspective(self.vector, side, margin, near, far));
+                    }
+                    margin
+                } else {
+                    let tan = self.cos_angle.acos().tan() * margin;
+                    views.push(perspective(self.vector, self.axis, tan, near, far));
+                    tan
+                };
+                self.texel = [0.0, 2.0 * tan / size];
+            }
+        }
+        self.view = Some(first);
+        Some(())
+    }
+}
+
+/// The scene's lights made ready to shade with.
+pub fn rig(scene: &Scene3d) -> Rig {
+    let mut out = Rig::default();
+    let mut around = None;
+    for light in scene.lights.iter().take(MAX_LIGHTS) {
+        let Some(mut ready) = RigLight::new(light) else {
+            continue;
+        };
+        if light.shadows {
+            let around = *around.get_or_insert_with(|| bounds(scene));
+            // A light that cannot have its shadow still shines.
+            let _ = ready.cast(light, around, &mut out.views);
+        }
+        out.lights.push(ready);
+    }
+    out
+}
+
+impl RigLight {
+    /// The unit vector from `at` towards the light, the part of the light that gets that far and
+    /// the distance to it. `None` where nothing arrives.
+    pub(crate) fn reach(&self, at: Vec3) -> Option<(Vec3, f32, f32)> {
+        if self.kind == 0 {
+            return Some((self.vector, 1.0, 0.0));
+        }
+        let offset = self.vector - at;
+        let distance = offset.length();
+        if !distance.is_finite() || distance <= 1e-6 {
+            return None;
+        }
+        let towards = offset * (1.0 / distance);
+        // Fades with a power of the distance and reaches zero smoothly at the range.
+        let edge = (distance * self.inv_range).powi(4);
+        let window = (1.0 - edge).max(0.0);
+        let mut part = window * window * distance.max(1e-4).powf(-self.attenuation);
+        if self.kind == 2 {
+            let cosine = (-towards).dot(self.axis).max(self.cos_angle);
+            let rim = ((1.0 - cosine) / (1.0 - self.cos_angle)).max(1e-4);
+            part *= (1.0 - rim.powf(self.angle_attenuation)).max(0.0);
+        }
+        (part > 0.0 && part.is_finite()).then_some((towards, part, distance))
+    }
+}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Reads a scene tree into what the 3D rasteriser draws.
 
+use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, Models, Skin};
 use orbe_collision::space::{local_transform, vector};
@@ -68,17 +69,6 @@ impl Object {
     }
 }
 
-/// A light as far away as the sun: it has a direction and no position.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct DirectionalLight {
-    /// The way the light travels.
-    pub direction: Vec3,
-    /// Linear colour.
-    pub color: Color,
-    /// Brightness multiplier.
-    pub energy: f32,
-}
-
 /// A perspective camera that looks down its own -Z axis.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera3d {
@@ -108,8 +98,8 @@ impl Default for Camera3d {
 pub struct Scene3d {
     /// Everything with geometry.
     pub objects: Vec<Object>,
-    /// Directional lights.
-    pub lights: Vec<DirectionalLight>,
+    /// The lights, of which the first [`MAX_LIGHTS`] shine.
+    pub lights: Vec<Light>,
     /// The active camera; without one nothing is drawn.
     pub camera: Option<Camera3d>,
     /// Light that reaches every surface from every direction.
@@ -171,6 +161,40 @@ fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
         }
         _ => None,
     }
+}
+
+/// The light a light node shines, along its -Z axis and from its place.
+fn light_of(tree: &SceneTree, h: Handle<Node>, kind: &str, world: &Mat4) -> Option<Light> {
+    let z = Vec3::new(world.cols[2][0], world.cols[2][1], world.cols[2][2]);
+    let position = world.transform_point(Vec3::ZERO);
+    let or = |key: &str, d: f32| float(tree, h, key).unwrap_or(d);
+    let kind = match kind {
+        "OmniLight3D" => LightKind::Point {
+            position,
+            range: Some(or("omni_range", 5.0)).filter(|r| *r > 0.0)?,
+            attenuation: or("omni_attenuation", 1.0),
+        },
+        "SpotLight3D" => LightKind::Spot {
+            position,
+            direction: (-z).normalized()?,
+            range: Some(or("spot_range", 5.0)).filter(|r| *r > 0.0)?,
+            attenuation: or("spot_attenuation", 1.0),
+            angle: or("spot_angle", 45.0).to_radians(),
+            angle_attenuation: or("spot_angle_attenuation", 1.0),
+        },
+        _ => LightKind::Directional {
+            direction: (-z).normalized()?,
+        },
+    };
+    Some(Light {
+        kind,
+        color: color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
+        energy: or("energy", 1.0).max(0.0),
+        shadows: matches!(
+            tree.property(h, "shadow_enabled"),
+            Some(Variant::Bool(true))
+        ),
+    })
 }
 
 /// The model file a node's `mesh` names, if it names one.
@@ -268,16 +292,10 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     far,
                 });
             }
-            "DirectionalLight3D" => {
-                // The light shines along the node's -Z axis.
-                let z = Vec3::new(world.cols[2][0], world.cols[2][1], world.cols[2][2]);
-                if let Some(direction) = (-z).normalized() {
-                    scene.lights.push(DirectionalLight {
-                        direction,
-                        color: color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
-                        energy: float(tree, h, "energy").unwrap_or(1.0).max(0.0),
-                    });
-                }
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
+                if scene.lights.len() < MAX_LIGHTS =>
+            {
+                scene.lights.extend(light_of(tree, h, node.kind(), &world));
             }
             _ => {}
         }
@@ -333,7 +351,12 @@ mod tests {
         assert!(corners.contains(&Vec3::new(11.5, 2.5, 3.5)), "{corners:?}");
         assert!((s.camera.unwrap().fov_y - 90f32.to_radians()).abs() < 1e-6);
         assert_eq!(s.lights.len(), 1);
-        assert_eq!(s.lights[0].direction, -Vec3::Z);
+        assert_eq!(
+            s.lights[0].kind,
+            LightKind::Directional {
+                direction: -Vec3::Z
+            }
+        );
         assert_eq!(s.lights[0].energy, 2.0);
     }
 
@@ -371,8 +394,43 @@ mod tests {
             Variant::Vec3(Vec3::new(-std::f32::consts::FRAC_PI_2, 0.0, 0.0)),
         )
         .unwrap();
-        let d = build_scene3d(&t).lights[0].direction;
+        let LightKind::Directional { direction: d } = build_scene3d(&t).lights[0].kind else {
+            panic!("a sun");
+        };
         assert!((d - (-Vec3::Y)).length() < 1e-5, "{d:?}");
+    }
+
+    #[test]
+    fn bulbs_and_spotlights_are_read_with_their_place_and_reach() {
+        let (mut t, root) = tree();
+        let bulb = t.add_child(root, "Bulb", "OmniLight3D").unwrap();
+        t.set_property(bulb, "position", Variant::Vec3(Vec3::new(1.0, 2.0, 0.0)))
+            .unwrap();
+        t.set_property(bulb, "omni_range", Variant::Float(8.0))
+            .unwrap();
+        t.set_property(bulb, "shadow_enabled", Variant::Bool(true))
+            .unwrap();
+        let spot = t.add_child(root, "Spot", "SpotLight3D").unwrap();
+        t.set_property(spot, "spot_angle", Variant::Float(30.0))
+            .unwrap();
+        let dead = t.add_child(root, "Dead", "OmniLight3D").unwrap();
+        t.set_property(dead, "omni_range", Variant::Float(-1.0))
+            .unwrap();
+        let lights = build_scene3d(&t).lights;
+        assert_eq!(lights.len(), 2);
+        assert_eq!(
+            lights[0].kind,
+            LightKind::Point {
+                position: Vec3::new(1.0, 2.0, 0.0),
+                range: 8.0,
+                attenuation: 1.0
+            }
+        );
+        assert!(lights[0].shadows && !lights[1].shadows);
+        let LightKind::Spot { angle, range, .. } = lights[1].kind else {
+            panic!("a spotlight");
+        };
+        assert!((angle - 30f32.to_radians()).abs() < 1e-6 && range == 5.0);
     }
 
     #[test]

@@ -1381,3 +1381,22 @@ fn what_the_game_printed_stays_after_it_stops() {
     s.apply(Action::Stop);
     assert_eq!(s.last_log(), ["hello"]);
 }
+
+#[test]
+fn a_scene_that_will_not_open_is_never_saved_over() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-broken-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let good = dir.join("good.orbe");
+    let broken = dir.join("broken.orbe");
+    let (_, mut s) = studio();
+    s.path_text = good.to_string_lossy().into_owned();
+    s.apply(Action::Save);
+    std::fs::write(&broken, "not a scene").unwrap();
+    s.path_text = broken.to_string_lossy().into_owned();
+    s.apply(Action::Open);
+    assert!(s.status().is_some_and(|(_, error)| error));
+    s.apply(Action::SaveOrAsk);
+    assert_eq!(std::fs::read_to_string(&broken).unwrap(), "not a scene");
+    assert_eq!(s.path_text, good.to_string_lossy());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

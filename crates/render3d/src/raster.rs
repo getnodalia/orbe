@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
+use crate::light::{rig, Rig};
 use crate::model::Skin;
-use crate::scene::{Camera3d, DirectionalLight, Material, Object, Scene3d};
+use crate::scene::{Camera3d, Material, Object, Scene3d};
+use crate::shadow::Maps;
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, Filter, Image, RenderError, MAX_PIXELS};
 
@@ -93,7 +95,7 @@ fn shade(
     normal: Vec3,
     eye: Vec3,
     material: &Material,
-    lights: &[DirectionalLight],
+    lighting: &Lighting,
     ambient: Color,
 ) -> [f32; 3] {
     let Some(n) = normal.normalized() else {
@@ -117,8 +119,8 @@ fn shade(
     let g1 = |x: f32| x / (x * (1.0 - k) + k);
 
     let mut out = mul(diffuse_color, Vec3::new(ambient.r, ambient.g, ambient.b));
-    for light in lights {
-        let Some(l) = (-light.direction).normalized() else {
+    for light in &lighting.rig.lights {
+        let Some((l, part, distance)) = light.reach(position) else {
             continue;
         };
         let n_dot_l = n.dot(l);
@@ -136,8 +138,10 @@ fn shade(
         let specular = f * (d * g / (4.0 * n_dot_l * n_dot_v).max(1e-4));
         let kd = (Vec3::ONE - f) * (1.0 / std::f32::consts::PI);
         let diffuse = mul(kd, diffuse_color);
-        let radiance = Vec3::new(light.color.r, light.color.g, light.color.b)
-            * (finite_or_zero(light.energy).max(0.0) * n_dot_l);
+        let seen = lighting
+            .maps
+            .visible(&lighting.rig, light, position, n, l, distance);
+        let radiance = light.radiance * (part * seen * n_dot_l);
         out = out + mul(diffuse + specular, radiance);
     }
     [
@@ -167,6 +171,12 @@ fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
     out
 }
 
+/// The scene's lights and their shadow maps.
+struct Lighting {
+    rig: Rig,
+    maps: Maps,
+}
+
 struct Target {
     width: usize,
     height: usize,
@@ -179,6 +189,7 @@ struct View<'a> {
     focal: f32,
     aspect: f32,
     eye: Vec3,
+    lighting: Lighting,
 }
 
 fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
@@ -283,7 +294,7 @@ fn fill(
                 normal,
                 view.eye,
                 &surface,
-                &scene.lights,
+                &view.lighting,
                 scene.ambient,
             );
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
@@ -394,7 +405,10 @@ pub fn render3d(
             && camera.far.is_finite()
             && camera.far > camera.near;
         if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
+            let rig = rig(scene);
+            let maps = Maps::new(scene, &rig);
             let view = View {
+                lighting: Lighting { rig, maps },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
                 aspect: width as f32 / height as f32,
@@ -430,17 +444,14 @@ pub fn render3d(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::light::{rig, Light, LightKind, MAX_LIGHTS};
     use crate::mesh::Mesh;
     use std::sync::Arc;
 
     const CLEAR: Color = Color::new(0.0, 0.0, 0.0, 1.0);
 
-    fn sun_from_front() -> DirectionalLight {
-        DirectionalLight {
-            direction: -Vec3::Z,
-            color: Color::new(1.0, 1.0, 1.0, 1.0),
-            energy: 3.0,
-        }
+    fn sun_from_front() -> Light {
+        Light::directional(-Vec3::Z, Color::new(1.0, 1.0, 1.0, 1.0), 3.0)
     }
 
     fn cube_at(z: f32, size: f32, albedo: Color) -> Object {
@@ -500,7 +511,7 @@ mod tests {
         let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0))]);
         let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
         // Shining from behind the cube leaves the visible face dark.
-        s.lights[0].direction = Vec3::Z;
+        s.lights[0].kind = LightKind::Directional { direction: Vec3::Z };
         let dark = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
         assert!(lit[0] > 100);
         assert_eq!(dark, [0, 0, 0, 255]);
@@ -559,7 +570,9 @@ mod tests {
             source: None,
         };
         let mut s = scene(vec![floor]);
-        s.lights[0].direction = -Vec3::Y;
+        s.lights[0].kind = LightKind::Directional {
+            direction: -Vec3::Y,
+        };
         let img = render3d(&s, 32, 32, CLEAR).unwrap();
         // The lower half sees the floor, the upper half sees the sky.
         assert!(img.pixel(16, 30).unwrap()[0] > 0);
@@ -626,8 +639,170 @@ mod tests {
             source: None,
         };
         let mut s = scene(vec![big]);
-        s.lights[0].direction = -Vec3::Y;
+        s.lights[0].kind = LightKind::Directional {
+            direction: -Vec3::Y,
+        };
         let img = render3d(&s, 16, 16, CLEAR).unwrap();
         assert_eq!((img.width(), img.height()), (16, 16));
+    }
+
+    /// A floor lit straight from above, a plate hanging over its middle, seen from above.
+    fn shaded_floor(kind: LightKind, shadows: bool) -> Scene3d {
+        let floor = Object {
+            mesh: Arc::new(Mesh::cuboid(Vec3::new(8.0, 0.2, 8.0)).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, -0.1, 0.0)),
+            material: Material::default(),
+            skin: Skin::default(),
+            source: None,
+        };
+        let plate = Object {
+            mesh: Arc::new(Mesh::cuboid(Vec3::new(1.0, 0.1, 1.0)).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, 1.0, 0.0)),
+            ..floor.clone()
+        };
+        // Looking down at a slant, so the floor under the plate's side is in view.
+        let pitch = -std::f32::consts::FRAC_PI_4;
+        let (sin, cos) = pitch.sin_cos();
+        let mut world = Mat4::from_translation(Vec3::new(0.0, 6.0, 6.0));
+        world.cols[1] = [0.0, cos, sin, 0.0];
+        world.cols[2] = [0.0, -sin, cos, 0.0];
+        Scene3d {
+            objects: vec![floor, plate],
+            lights: vec![Light {
+                kind,
+                color: Color::new(1.0, 1.0, 1.0, 1.0),
+                energy: if matches!(kind, LightKind::Directional { .. }) {
+                    2.0
+                } else {
+                    12.0
+                },
+                shadows,
+            }],
+            camera: Some(Camera3d {
+                world,
+                ..Camera3d::default()
+            }),
+            ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+        }
+    }
+
+    fn brightness(img: &Image, scene: &Scene3d, at: Vec3) -> u8 {
+        let camera = scene.camera.unwrap();
+        let v = camera.world.inverse().unwrap().transform_point(at);
+        let focal = 1.0 / (camera.fov_y / 2.0).tan();
+        let (x, y) = (focal * v.x / -v.z, focal * v.y / -v.z);
+        let px = ((x + 1.0) * 0.5 * img.width() as f32) as u32;
+        let py = ((1.0 - y) * 0.5 * img.height() as f32) as u32;
+        img.pixel(px, py).unwrap()[0]
+    }
+
+    fn kinds() -> [LightKind; 4] {
+        let above = Vec3::new(0.0, 3.0, 0.0);
+        let spot = |angle: f32| LightKind::Spot {
+            position: above,
+            direction: -Vec3::Y,
+            range: 20.0,
+            attenuation: 1.0,
+            angle: angle.to_radians(),
+            angle_attenuation: 1.0,
+        };
+        [
+            LightKind::Directional {
+                direction: -Vec3::Y,
+            },
+            LightKind::Point {
+                position: above,
+                range: 20.0,
+                attenuation: 1.0,
+            },
+            spot(60.0),
+            // Too wide for one view.
+            spot(85.0),
+        ]
+    }
+
+    #[test]
+    fn every_light_leaves_a_shadow_only_where_something_is_in_the_way() {
+        for kind in kinds() {
+            let lit = shaded_floor(kind, false);
+            let shaded = shaded_floor(kind, true);
+            let open = render3d(&lit, 128, 128, CLEAR).unwrap();
+            let cast = render3d(&shaded, 128, 128, CLEAR).unwrap();
+            // Under the plate, where the camera can see past it.
+            let under = Vec3::new(0.0, 0.0, 0.3);
+            let beside = Vec3::new(1.8, 0.0, 0.0);
+            assert!(brightness(&open, &lit, under) > 30, "{kind:?}");
+            assert!(
+                brightness(&cast, &shaded, under) < 5,
+                "{kind:?}: {}",
+                brightness(&cast, &shaded, under)
+            );
+            let (a, b) = (
+                brightness(&open, &lit, beside),
+                brightness(&cast, &shaded, beside),
+            );
+            assert!(a > 30 && a.abs_diff(b) <= 1, "{kind:?}: {a} {b}");
+            // The plate's own top is not shadowed by itself.
+            let top = Vec3::new(0.0, 1.05, 0.0);
+            let (a, b) = (
+                brightness(&open, &lit, top),
+                brightness(&cast, &shaded, top),
+            );
+            assert!(a.abs_diff(b) <= 1, "{kind:?}: {a} {b}");
+        }
+    }
+
+    #[test]
+    fn a_bulb_fades_with_distance_and_a_spotlight_stays_in_its_cone() {
+        let [_, point, _, _] = kinds();
+        let s = shaded_floor(point, false);
+        let img = render3d(&s, 128, 128, CLEAR).unwrap();
+        let near = brightness(&img, &s, Vec3::new(1.0, 0.0, 0.0));
+        let far = brightness(&img, &s, Vec3::new(3.0, 0.0, 0.0));
+        assert!(near > far && far > 0, "{near} {far}");
+        let narrow = LightKind::Spot {
+            position: Vec3::new(0.0, 3.0, 0.0),
+            direction: -Vec3::Y,
+            range: 20.0,
+            attenuation: 1.0,
+            angle: 20f32.to_radians(),
+            angle_attenuation: 1.0,
+        };
+        let s = shaded_floor(narrow, false);
+        let img = render3d(&s, 128, 128, CLEAR).unwrap();
+        assert!(brightness(&img, &s, Vec3::new(0.0, 0.0, 0.3)) > 10);
+        assert_eq!(brightness(&img, &s, Vec3::new(2.5, 0.0, 0.0)), 0);
+    }
+
+    #[test]
+    fn hostile_lights_and_too_many_shadows_are_no_trouble() {
+        let mut s = shaded_floor(
+            LightKind::Point {
+                position: Vec3::new(f32::NAN, 1.0, 0.0),
+                range: f32::INFINITY,
+                attenuation: f32::NAN,
+            },
+            true,
+        );
+        assert!(rig(&s).lights.is_empty());
+        render3d(&s, 16, 16, CLEAR).unwrap();
+        let [_, point, _, _] = kinds();
+        let bulb = shaded_floor(point, true).lights[0];
+        s.lights = vec![bulb; 3];
+        let ready = rig(&s);
+        // Two bulbs take twelve views; the third shines without a shadow.
+        assert_eq!(ready.views.len(), 12);
+        assert_eq!(ready.lights.len(), 3);
+        assert_eq!(ready.lights[2].view, None);
+        s.lights = vec![bulb; 500];
+        assert_eq!(rig(&s).lights.len(), MAX_LIGHTS);
+        // Shadows with nothing to cast them on.
+        s.objects.clear();
+        s.lights = vec![Light {
+            shadows: true,
+            ..sun_from_front()
+        }];
+        assert!(rig(&s).views.is_empty());
+        render3d(&s, 16, 16, CLEAR).unwrap();
     }
 }

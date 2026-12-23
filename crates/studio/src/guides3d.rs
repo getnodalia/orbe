@@ -6,7 +6,7 @@ use orbe_collision::flag;
 use orbe_collision::space::{
     figure, has_shapes, is_shape, sources, vector, world_transform, Figure,
 };
-use orbe_core::Handle;
+use orbe_core::{Handle, Variant};
 use orbe_math::{Mat4, Vec3};
 use orbe_render3d::Camera3d;
 use orbe_scene::{Node, SceneTree};
@@ -34,8 +34,13 @@ pub enum Looks {
         lines: Vec<(Vec3, Vec3)>,
         active: bool,
     },
-    /// The sign of a node of `kind`.
-    Sign { at: Vec3, kind: String },
+    /// The sign of a node of `kind`, and the lines that show how far it reaches, drawn while it
+    /// is chosen.
+    Sign {
+        at: Vec3,
+        kind: String,
+        reach: Vec<(Vec3, Vec3)>,
+    },
 }
 
 fn placed(figure: &Figure, by: Mat4) -> Vec<(Vec3, Vec3)> {
@@ -48,6 +53,58 @@ fn placed(figure: &Figure, by: Mat4) -> Vec<(Vec3, Vec3)> {
 
 fn has_sign(kind: &str) -> bool {
     kind == "Camera3D" || kind.ends_with("Light3D") || kind.ends_with("Joint3D")
+}
+
+/// How far a light reaches and which way it shines.
+fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
+    let number = |key: &str, default: f32| match tree.property(h, key) {
+        Some(Variant::Float(v)) if v.is_finite() => *v as f32,
+        Some(Variant::Int(v)) => *v as f32,
+        _ => default,
+    };
+    let world = world_transform(tree, h);
+    let at = world.transform_point(Vec3::ZERO);
+    let axis = |v: Vec3| world.transform_vector(v).normalized();
+    let (Some(x), Some(y), Some(ahead)) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z)) else {
+        return Vec::new();
+    };
+    let circle = |centre: Vec3, a: Vec3, b: Vec3, radius: f32| {
+        const STEPS: u8 = 32;
+        let point = move |i: u8| {
+            let turn = f32::from(i) / f32::from(STEPS) * std::f32::consts::TAU;
+            centre + (a * turn.cos() + b * turn.sin()) * radius
+        };
+        (0..STEPS).map(move |i| (point(i), point(i + 1)))
+    };
+    let mut lines: Vec<(Vec3, Vec3)> = Vec::new();
+    match kind {
+        "OmniLight3D" => {
+            let range = number("omni_range", 5.0).max(0.0);
+            lines.extend(circle(at, Vec3::X, Vec3::Y, range));
+            lines.extend(circle(at, Vec3::Y, Vec3::Z, range));
+            lines.extend(circle(at, Vec3::Z, Vec3::X, range));
+        }
+        "SpotLight3D" => {
+            let range = number("spot_range", 5.0).max(0.0);
+            let angle = number("spot_angle", 45.0).clamp(1.0, 179.0).to_radians();
+            let centre = at + ahead * (range * angle.cos());
+            let radius = range * angle.sin();
+            lines.extend(circle(centre, x, y, radius));
+            for side in [x, -x, y, -y] {
+                lines.push((at, centre + side * radius));
+            }
+        }
+        "DirectionalLight3D" => {
+            let tip = at + ahead * 1.5;
+            lines.push((at, tip));
+            for side in [x, -x, y, -y] {
+                lines.push((tip, tip + (side - ahead) * 0.2));
+            }
+        }
+        _ => {}
+    }
+    lines.retain(|(a, b)| a.is_finite() && b.is_finite());
+    lines
 }
 
 /// The guides of every node that is shown.
@@ -100,6 +157,7 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
             Looks::Sign {
                 at: world_transform(tree, h).transform_point(Vec3::ZERO),
                 kind: kind.to_string(),
+                reach: reach(tree, h, kind),
             }
         } else {
             continue;
@@ -204,7 +262,6 @@ pub fn taken<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use orbe_core::Variant;
 
     fn scene() -> (SceneTree, [Handle<Node>; 5]) {
         let mut t = SceneTree::new("World", "Node3D").unwrap();
@@ -279,5 +336,22 @@ mod tests {
         assert_eq!(take(edge, true), Some(shape));
         assert_eq!(take(edge, false), None);
         assert_eq!(take(egui::pos2(5.0, 5.0), true), None);
+    }
+
+    #[test]
+    fn a_light_shows_how_far_it_reaches() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        let bulb = t.add_child(root, "Bulb", "OmniLight3D").unwrap();
+        t.set_property(bulb, "omni_range", Variant::Float(3.0))
+            .unwrap();
+        let lines = reach(&t, bulb, "OmniLight3D");
+        assert_eq!(lines.len(), 96);
+        assert!(lines.iter().all(|(a, _)| (a.length() - 3.0).abs() < 1e-4));
+        let spot = t.add_child(root, "Spot", "SpotLight3D").unwrap();
+        // A circle and four edges of the cone, all ending within the range.
+        let lines = reach(&t, spot, "SpotLight3D");
+        assert_eq!(lines.len(), 36);
+        assert!(lines.iter().all(|(_, b)| b.length() <= 5.0 + 1e-4));
     }
 }

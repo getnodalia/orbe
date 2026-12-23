@@ -14,8 +14,6 @@
 
 mod three;
 
-pub use three::MAX_LIGHTS;
-
 use orbe_math::Color;
 use orbe_render::{
     build_batches, check_size, srgb_byte, Batch, DrawList, Filter, Image, RenderError, TexVertex,
@@ -162,8 +160,6 @@ pub enum GpuError {
     TooManyVertices,
     /// Reading the result back failed.
     Readback(String),
-    /// The 3D scene has more lights than [`MAX_LIGHTS`].
-    TooManyLights,
 }
 
 impl fmt::Display for GpuError {
@@ -173,7 +169,6 @@ impl fmt::Display for GpuError {
             GpuError::Device(e) => write!(f, "could not create a graphics device: {e}"),
             GpuError::Image(e) => write!(f, "{e}"),
             GpuError::TooManyVertices => f.write_str("the frame has too many vertices"),
-            GpuError::TooManyLights => f.write_str("the scene has too many lights"),
             GpuError::Readback(e) => write!(f, "could not read the image back: {e}"),
         }
     }

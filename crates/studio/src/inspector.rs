@@ -92,6 +92,45 @@ const WHITE: Color = Color {
     a: 1.0,
 };
 
+/// What a light node shines like.
+fn light_section(kind: &str) -> Section {
+    let mut specs = vec![
+        spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+        spec(
+            "energy",
+            "Energy",
+            between(0.0, 1.0e3, 0.02),
+            Variant::Float(1.0),
+        ),
+    ];
+    let number = |key, label, low, high, speed, value| {
+        spec(key, label, between(low, high, speed), Variant::Float(value))
+    };
+    match kind {
+        "OmniLight3D" => specs.extend([
+            number("omni_range", "Range", 0.01, 1.0e5, 0.05, 5.0),
+            number("omni_attenuation", "Attenuation", 0.0, 8.0, 0.01, 1.0),
+        ]),
+        "SpotLight3D" => specs.extend([
+            number("spot_range", "Range", 0.01, 1.0e5, 0.05, 5.0),
+            number("spot_angle", "Angle", 1.0, 179.0, 0.25, 45.0),
+            number("spot_attenuation", "Attenuation", 0.0, 8.0, 0.01, 1.0),
+            number("spot_angle_attenuation", "Edge fade", 0.01, 8.0, 0.01, 1.0),
+        ]),
+        _ => {}
+    }
+    specs.push(spec(
+        "shadow_enabled",
+        "Shadows",
+        Field::Bool,
+        Variant::Bool(false),
+    ));
+    Section {
+        title: "Lighting",
+        specs,
+    }
+}
+
 /// The sections a node of `kind` shows; `root` is whether it is the scene's root.
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
@@ -379,18 +418,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
-        "DirectionalLight3D" => out.push(Section {
-            title: "Lighting",
-            specs: vec![
-                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec(
-                    "energy",
-                    "Energy",
-                    between(0.0, 1.0e3, 0.02),
-                    Variant::Float(1.0),
-                ),
-            ],
-        }),
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
         "AudioStreamPlayer" => out.push(Section {
             title: "Sound",
             specs: vec![
@@ -455,6 +483,10 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
         .flat_map(|s| s.specs.iter().map(|p| p.key))
         .collect();
     let mut seen: Vec<&str> = taken.clone();
+    if taken.contains(&"shadow_enabled") {
+        // Imported lights have these turned into `color` and `energy`, which are what shine.
+        seen.extend(["light_color", "light_energy"]);
+    }
     let mut out = Vec::new();
     for class in orbe_classes::chain(kind) {
         let mut specs = Vec::new();
@@ -1475,5 +1507,15 @@ mod tests {
             Variant::Float(3.0)
         );
         assert_eq!(pair(&Variant::Float(3.0)), Some([3.0, 3.0]));
+    }
+
+    #[test]
+    fn every_light_has_shadows_and_only_one_name_for_its_colour() {
+        for kind in ["DirectionalLight3D", "OmniLight3D", "SpotLight3D"] {
+            let keys = known(kind, false);
+            assert!(keys.contains(&"shadow_enabled") && keys.contains(&"energy"));
+            assert!(!keys.contains(&"light_color") && !keys.contains(&"light_energy"));
+        }
+        assert!(known("SpotLight3D", false).contains(&"spot_angle"));
     }
 }
