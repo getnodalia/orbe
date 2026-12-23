@@ -311,6 +311,12 @@ fn hostile_navigation_nodes_do_no_harm() {
                     "path_height_offset",
                     "path_postprocessing",
                     "navigation_layers",
+                    "avoidance_enabled",
+                    "velocity",
+                    "radius",
+                    "max_speed",
+                    "neighbor_distance",
+                    "max_neighbors",
                 ],
             ),
             ("Body", &["position", "scale"]),
@@ -324,4 +330,70 @@ fn hostile_navigation_nodes_do_no_harm() {
             }
         }
     }
+}
+
+/// Two agents, each driven by a script that wants to go straight through the other and moves as
+/// it is told.
+fn head_on() -> SceneTree {
+    let mut t = SceneTree::new("World", "Node2D").unwrap();
+    for (name, x, speed) in [("Left", 0.0, 50.0), ("Right", 100.0, -50.0)] {
+        add(&mut t, "", "Node2D", name, &[("position", v2(x, 0.0))]);
+        let script = "fn _velocity_computed(v) { set(\"..\", \"position\", get(\"..\", \"position\") + v / 60.0) }";
+        add(
+            &mut t,
+            name,
+            "NavigationAgent2D",
+            "Agent",
+            &[
+                ("avoidance_enabled", Variant::Bool(true)),
+                ("velocity", v2(speed, 0.0)),
+                ("script", Variant::Str(script.into())),
+            ],
+        );
+    }
+    t
+}
+
+fn x_and_y(g: &Game, path: &str) -> Vec2 {
+    match get(g, path, "position") {
+        Variant::Vec2(p) => p,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn agents_that_avoid_each_other_pass_without_touching() {
+    let mut g = Game::new(head_on(), InputMap::new());
+    let mut closest = f32::MAX;
+    for _ in 0..180 {
+        g.update(1.0 / 60.0);
+        closest = closest.min((x_and_y(&g, "Left") - x_and_y(&g, "Right")).length());
+    }
+    assert!(closest > 19.8, "{closest}");
+    assert!(x_and_y(&g, "Left").x > 100.0, "{:?}", x_and_y(&g, "Left"));
+    assert!(x_and_y(&g, "Right").x < 0.0);
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+}
+
+#[test]
+fn an_agent_goes_round_an_obstacle_and_one_without_avoidance_is_left_alone() {
+    let mut t = head_on();
+    add(
+        &mut t,
+        "",
+        "NavigationObstacle2D",
+        "Post",
+        &[("position", v2(30.0, 1.0)), ("radius", Variant::Float(8.0))],
+    );
+    let right = t.find(t.root(), "Right/Agent").unwrap();
+    t.set_property(right, "avoidance_enabled", Variant::Bool(false))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..90 {
+        g.update(1.0 / 60.0);
+        let from_post = x_and_y(&g, "Left") - Vec2::new(30.0, 1.0);
+        assert!(from_post.length() > 17.5, "{from_post:?}");
+    }
+    assert!(x_and_y(&g, "Left").x > 40.0, "{:?}", x_and_y(&g, "Left"));
+    assert_eq!(x_and_y(&g, "Right"), Vec2::new(100.0, 0.0));
 }

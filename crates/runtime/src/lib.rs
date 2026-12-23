@@ -29,7 +29,7 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()` and `_navigation_finished()` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
 //! `bodies` module for their kinds and properties, `joints` for what ties them together, `characters` for those a script moves and `rays` for `RayCast2D` and `RayCast3D`), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
@@ -605,7 +605,7 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
-        called.extend(self.navigation.step(&mut self.tree));
+        called.extend(self.navigation.step(&mut self.tree, step));
         let area_events = std::mem::take(&mut self.area_events);
         self.each_script(dt, |node, first, vm, host| {
             if first {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! `NavigationRegion2D` and `3D`, `NavigationLink2D` and `3D`, and `NavigationAgent2D` and `3D` at
-//! run time.
+//! `NavigationRegion2D` and `3D`, `NavigationLink2D` and `3D`, `NavigationAgent2D` and `3D` and
+//! `NavigationObstacle2D` and `3D` at run time.
 //!
 //! All the enabled regions of a scene make one map in 2D and another in 3D, wherever their nodes
 //! stand and however they are turned and scaled. Open edges of different regions that are close
@@ -30,14 +30,24 @@
 //!
 //! Its own script is told with `_path_changed()`, `_waypoint_reached(position)`,
 //! `_target_reached()` and `_navigation_finished()`. Something else moves the parent, such as a
-//! script of its own. Agents do not avoid each other yet.
+//! script of its own.
+//!
+//! # Keeping clear of others
+//!
+//! An agent with `avoidance_enabled` also takes its `velocity`, the one its script would like, and
+//! every update writes `safe_velocity`, the nearest to it that runs into nothing, and calls
+//! `_velocity_computed(safe_velocity)`. It goes by `radius`, `max_speed`, `neighbor_distance`,
+//! `max_neighbors`, `time_horizon_agents`, `avoidance_layers`, `avoidance_mask` and
+//! `avoidance_priority`, and in 3D by `height`. An obstacle with a `radius` is gone round as it is,
+//! or as its `velocity` says it moves; obstacles made of `vertices` are not yet.
 
 use crate::animation::Called;
 use orbe_collision::{flag, number, space};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Vec2, Vec3};
 use orbe_navigation::{
-    length, triangles, Agent, Area, Event, Goal, Link, Map, Margins, Shape, MAX_POLYGONS,
+    length, safe_velocity, triangles, Agent, Area, Event, Goal, Link, Map, Margins, Mover, Shape,
+    Wish, MAX_POLYGONS,
 };
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
@@ -45,6 +55,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 /// Most corners a region may have.
 const MAX_CORNERS: usize = 4 * MAX_POLYGONS;
+/// Most agents and obstacles of a scene that keep clear of each other.
+const MAX_MOVERS: usize = 4096;
 /// How deep the lists of a region may be.
 const MAX_DEPTH: usize = 4;
 
@@ -53,6 +65,9 @@ struct Kind {
     region: &'static str,
     link: &'static str,
     agent: &'static str,
+    obstacle: &'static str,
+    /// The usual radius, neighbour distance and greatest speed of an agent.
+    body: [f32; 3],
     mesh: &'static str,
     margins: Margins,
     /// The usual distances of an agent: to a point, to the target and off its way.
@@ -63,6 +78,8 @@ const FLAT: Kind = Kind {
     region: "NavigationRegion2D",
     link: "NavigationLink2D",
     agent: "NavigationAgent2D",
+    obstacle: "NavigationObstacle2D",
+    body: [10.0, 500.0, 100.0],
     mesh: "navigation_polygon",
     margins: Margins {
         edges: 1.0,
@@ -75,6 +92,8 @@ const DEEP: Kind = Kind {
     region: "NavigationRegion3D",
     link: "NavigationLink3D",
     agent: "NavigationAgent3D",
+    obstacle: "NavigationObstacle3D",
+    body: [0.5, 50.0, 10.0],
     mesh: "navigation_mesh",
     margins: Margins {
         edges: 0.25,
@@ -93,10 +112,10 @@ pub(crate) struct Navigation {
 impl Navigation {
     /// Brings the maps up to date and lets every agent look where it is. Returns the functions to
     /// call in the scripts of the agents.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree) -> Vec<Called> {
+    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f32) -> Vec<Called> {
         let all = tree.subtree(tree.root());
-        let mut calls = self.flat.step(tree, &all, &FLAT);
-        calls.extend(self.deep.step(tree, &all, &DEEP));
+        let mut calls = self.flat.step(tree, &all, &FLAT, dt);
+        calls.extend(self.deep.step(tree, &all, &DEEP, dt));
         calls
     }
 }
@@ -107,10 +126,18 @@ struct World {
     /// Tells one state of the regions from another.
     version: u64,
     agents: HashMap<Handle<Node>, Agent>,
+    /// The velocity each agent that keeps clear of others was last given.
+    speeds: HashMap<Handle<Node>, Vec2>,
 }
 
 impl World {
-    fn step(&mut self, tree: &mut SceneTree, all: &[Handle<Node>], kind: &Kind) -> Vec<Called> {
+    fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        all: &[Handle<Node>],
+        kind: &Kind,
+        dt: f32,
+    ) -> Vec<Called> {
         let of = |name: &str| -> Vec<Handle<Node>> {
             all.iter()
                 .copied()
@@ -119,6 +146,7 @@ impl World {
         };
         let agents = of(kind.agent);
         self.agents.retain(|h, _| agents.contains(h));
+        self.speeds.retain(|h, _| agents.contains(h));
         if agents.is_empty() {
             return Vec::new();
         }
@@ -128,6 +156,7 @@ impl World {
             nodes
         };
         let (regions, links) = (used(kind.region), used(kind.link));
+        let obstacles = used(kind.obstacle);
         let version = fingerprint(tree, &regions, &links, kind);
         if version != self.version {
             let areas: Vec<Area> = regions.iter().map(|h| area(tree, *h, kind)).collect();
@@ -135,10 +164,115 @@ impl World {
             self.map = Map::new(&areas, &links, kind.margins);
             self.version = version;
         }
-        agents
-            .into_iter()
-            .flat_map(|h| self.follow(tree, h, kind))
-            .collect()
+        let mut calls: Vec<Called> = agents
+            .iter()
+            .flat_map(|h| self.follow(tree, *h, kind))
+            .collect();
+        calls.extend(self.keep_clear(tree, &agents, &obstacles, kind, dt));
+        calls
+    }
+
+    /// Gives every agent that wants to keep clear of others the velocity to do it with.
+    fn keep_clear(
+        &mut self,
+        tree: &mut SceneTree,
+        agents: &[Handle<Node>],
+        obstacles: &[Handle<Node>],
+        kind: &Kind,
+        dt: f32,
+    ) -> Vec<Called> {
+        let flat = kind.agent == FLAT.agent;
+        let [radius, distance, max_speed] = kind.body;
+        let avoiding: Vec<Handle<Node>> = agents
+            .iter()
+            .copied()
+            .filter(|h| flag(tree, *h, "avoidance_enabled", false))
+            .take(MAX_MOVERS)
+            .collect();
+        self.speeds.retain(|h, _| avoiding.contains(h));
+        if avoiding.is_empty() || dt <= 0.0 {
+            return Vec::new();
+        }
+        let size = |h: Handle<Node>, key: &str, usual: f32| {
+            number(tree, h, key)
+                .filter(|n| n.is_finite() && *n >= 0.0)
+                .unwrap_or(usual)
+        };
+        let bits = |h: Handle<Node>, key: &str| match tree.property(h, key) {
+            // The 32 layers are the bits of the number.
+            Some(Variant::Int(i)) => *i as u32,
+            _ => 1,
+        };
+        // Everything that can be in the way: what it is, and the heights it takes up.
+        let mut movers: Vec<(Handle<Node>, Mover, [f32; 2])> = Vec::new();
+        for &h in &avoiding {
+            let body = tree.node(h).and_then(Node::parent).unwrap_or(h);
+            let at = place(tree, body)(Vec3::ZERO);
+            let mover = Mover {
+                position: Vec2::new(at.x, at.z),
+                velocity: self.speeds.get(&h).copied().unwrap_or(Vec2::ZERO),
+                radius: size(h, "radius", radius),
+                priority: size(h, "avoidance_priority", 1.0),
+                layers: bits(h, "avoidance_layers"),
+                yields: true,
+            };
+            movers.push((h, mover, [at.y, at.y + size(h, "height", 1.0)]));
+        }
+        for &h in obstacles.iter().take(MAX_MOVERS) {
+            let round = size(h, "radius", 0.0);
+            if round <= 0.0 || !flag(tree, h, "avoidance_enabled", true) {
+                continue;
+            }
+            let at = place(tree, h)(Vec3::ZERO);
+            let velocity = point(tree.property(h, "velocity")).unwrap_or(Vec3::ZERO);
+            let mover = Mover {
+                position: Vec2::new(at.x, at.z),
+                velocity: Vec2::new(velocity.x, velocity.z),
+                radius: round,
+                priority: f32::MAX,
+                layers: bits(h, "avoidance_layers"),
+                yields: false,
+            };
+            movers.push((h, mover, [at.y, at.y + size(h, "height", 1.0)]));
+        }
+        let mut chosen = Vec::new();
+        for (h, me, heights) in movers.iter().take(avoiding.len()) {
+            let wanted = point(tree.property(*h, "velocity")).unwrap_or(Vec3::ZERO);
+            let wish = Wish {
+                velocity: Vec2::new(wanted.x, wanted.z),
+                max_speed: size(*h, "max_speed", max_speed),
+                horizon: size(*h, "time_horizon_agents", 1.0),
+                distance: size(*h, "neighbor_distance", distance),
+                neighbours: size(*h, "max_neighbors", 10.0) as usize,
+                mask: bits(*h, "avoidance_mask"),
+            };
+            let others: Vec<Mover> = movers
+                .iter()
+                .filter(|(other, _, theirs)| {
+                    let level = flat || (theirs[0] <= heights[1] && heights[0] <= theirs[1]);
+                    other != h && level
+                })
+                .map(|(_, m, _)| *m)
+                .collect();
+            chosen.push((*h, safe_velocity(me, &wish, &others, dt), wanted.y));
+        }
+        let mut calls = Vec::new();
+        for (h, safe, rising) in chosen {
+            self.speeds.insert(h, safe);
+            let value = if flat {
+                Variant::Vec2(safe)
+            } else {
+                Variant::Vec3(Vec3::new(safe.x, rising, safe.y))
+            };
+            // The node is in the tree and the name is good: this cannot fail.
+            let _ = tree.set_property(h, "safe_velocity", value.clone());
+            calls.push(Called {
+                node: h,
+                name: "_velocity_computed".to_string(),
+                args: vec![value],
+            });
+        }
+        calls
     }
 
     fn follow(&mut self, tree: &mut SceneTree, h: Handle<Node>, kind: &Kind) -> Vec<Called> {
