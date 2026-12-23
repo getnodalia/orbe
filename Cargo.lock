@@ -1930,6 +1930,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-collision"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+ "orbe-math",
+ "orbe-physics",
+ "orbe-scene",
+]
+
+[[package]]
 name = "orbe-core"
 version = "0.4.0-dev"
 dependencies = [
@@ -2053,6 +2063,7 @@ name = "orbe-render"
 version = "0.4.0-dev"
 dependencies = [
  "orbe-classes",
+ "orbe-collision",
  "orbe-core",
  "orbe-image",
  "orbe-math",
@@ -2079,6 +2090,7 @@ version = "0.4.0-dev"
 dependencies = [
  "orbe-anim",
  "orbe-classes",
+ "orbe-collision",
  "orbe-core",
  "orbe-input",
  "orbe-math",
@@ -2125,6 +2137,7 @@ dependencies = [
  "nodalia-theme",
  "orbe-audio",
  "orbe-classes",
+ "orbe-collision",
  "orbe-core",
  "orbe-editor",
  "orbe-export",

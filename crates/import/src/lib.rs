@@ -20,12 +20,14 @@
 //! | anything else unsupported | `{"$raw": "<source text>"}` with a warning |
 
 mod binary;
+mod bodies;
 mod file;
 mod import;
 mod native;
 mod value;
 
 pub use binary::{import_binary_resource, import_binary_scene, is_binary};
+pub use bodies::resources_to_properties;
 pub use import::{
     import_resource, import_scene, Connection, ExtResource, ImportError, ResourceImport,
     SceneImport, SubResource, Warning, MAX_FILE_BYTES,

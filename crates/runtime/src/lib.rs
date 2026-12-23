@@ -2,8 +2,8 @@
 //! Orbe's game runtime: the glue that makes a scene alive.
 //!
 //! A node whose `script` property holds script source gets its own [`orbe_script::Vm`]. A [`Game`]
-//! calls `_ready()` on every scripted node once, then `_process(delta)` every frame, feeding
-//! scripts the input state. A script that fails is stopped and its error recorded; it never takes
+//! calls `_ready()` on every scripted node once, then `_process(delta)` every frame and
+//! `_physics_process(delta)` before every physics step of 1/60 s, feeding scripts the input state. A script that fails is stopped and its error recorded; it never takes
 //! the game down.
 //!
 //! Functions a script can call, besides the language's built-ins:
@@ -19,22 +19,29 @@
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
 //! | `vector(left, right, up, down)` | A `vec2` |
+//! | `move_and_slide()`, `move_and_collide(motion)` | Move this `CharacterBody2D` (see the `characters` module) |
+//! | `is_on_floor()`, `is_on_wall()`, `is_on_ceiling()`, `floor_normal()` | What it touched when it last moved |
+//! | `apply_impulse(path, impulse)`, `apply_impulse(path, impulse, at)` | Pushes a `RigidBody2D` at once, at its centre or `at` this far from its place |
+//! | `ray(from, to)`, `ray(from, to, mask)` | The first body between two places of the scene: `{node, position, normal}`, or `nil` |
 //! | `mouse()` | The mouse position as a `vec2` |
 //! | `time()` | Seconds since the game started |
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `RigidBody2D` and `StaticBody2D` are simulated by `orbe-physics` (see the
-//! `bodies` module for their properties), and animations added with [`Game::play_animation`]
+//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Bodies are simulated by `orbe-physics` (see the
+//! `bodies` module for their kinds and properties, `joints` for what ties them together, `characters` for those a script moves and `rays` for `RayCast2D`), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
 mod animation;
 mod areas;
 mod bodies;
+mod characters;
 mod controls;
 mod dropdown;
 mod fields;
+mod joints;
 mod navigation;
+mod rays;
 mod rows;
 mod sound;
 mod tiles;
@@ -44,7 +51,8 @@ mod writing;
 use animation::Animations;
 use areas::Areas;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
-use bodies::Bodies;
+use bodies::{Bodies, STEP};
+use characters::Characters;
 pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
@@ -98,6 +106,7 @@ pub struct Game {
     log: Vec<String>,
     failures: Vec<ScriptFailure>,
     bodies: Bodies,
+    characters: Characters,
     players: Vec<Playing>,
     sounds: Sounds,
     timers: Timers,
@@ -120,8 +129,12 @@ struct NodeHost<'a> {
     actions: &'a InputMap,
     input: &'a InputState,
     log: &'a mut Vec<String>,
+    bodies: &'a mut Bodies,
+    characters: &'a mut Characters,
     node: Handle<Node>,
     time: f64,
+    /// How long the call being made is for.
+    delta: f64,
 }
 
 fn text(v: &Variant) -> String {
@@ -150,13 +163,14 @@ impl Host for NodeHost<'_> {
                 else {
                     return bad();
                 };
-                let value = self
-                    .tree
-                    .find(self.node, path)
-                    .and_then(|h| self.tree.property(h, key))
-                    .cloned()
-                    .unwrap_or(Variant::Nil);
-                Some(Ok(value))
+                let value = self.tree.find(self.node, path).and_then(|h| {
+                    // What the scene does not say is what the node's class says.
+                    self.tree.property(h, key).cloned().or_else(|| {
+                        let kind = self.tree.node(h)?.kind();
+                        orbe_classes::find_prop(kind, key)?.default_value()
+                    })
+                });
+                Some(Ok(value.unwrap_or(Variant::Nil)))
             }
             ("set", 3) => {
                 let (Some(Variant::Str(path)), Some(Variant::Str(key)), Some(value)) =
@@ -228,6 +242,73 @@ impl Host for NodeHost<'_> {
                 action(2)?,
                 action(3)?,
             )))),
+            ("move_and_slide", 0) => Some(
+                self.characters
+                    .slide(self.bodies, self.tree, self.node, self.delta)
+                    .map(Variant::Bool),
+            ),
+            ("move_and_collide", 1) => {
+                let Some(Variant::Vec2(motion)) = args.first() else {
+                    return bad();
+                };
+                Some(characters::collide(
+                    self.bodies,
+                    self.tree,
+                    self.node,
+                    *motion,
+                ))
+            }
+            ("is_on_floor", 0) => Some(Ok(Variant::Bool(
+                self.characters.stance(self.node).on_floor(),
+            ))),
+            ("is_on_wall", 0) => Some(Ok(Variant::Bool(
+                self.characters.stance(self.node).on_wall(),
+            ))),
+            ("is_on_ceiling", 0) => Some(Ok(Variant::Bool(
+                self.characters.stance(self.node).on_ceiling(),
+            ))),
+            ("floor_normal", 0) => Some(Ok(Variant::Vec2(
+                self.characters.stance(self.node).floor_normal(),
+            ))),
+            ("apply_impulse", 2 | 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(impulse))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let at = match args.get(2) {
+                    Some(Variant::Vec2(at)) => Some(*at),
+                    None => None,
+                    _ => return bad(),
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("apply_impulse: no node at `{path}`")));
+                };
+                let done = self.bodies.push(self.tree, h, *impulse, at);
+                Some(if done {
+                    Ok(Variant::Nil)
+                } else {
+                    Err(format!(
+                        "apply_impulse: `{path}` is not a rigid body that can move"
+                    ))
+                })
+            }
+            ("ray", 2 | 3) => {
+                let (Some(Variant::Vec2(from)), Some(Variant::Vec2(to))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let mask = match args.get(2) {
+                    Some(Variant::Int(m)) => (*m & 0xffff_ffff) as u32,
+                    None => u32::MAX,
+                    _ => return bad(),
+                };
+                let hit = self.bodies.world.ray(*from, *to, mask, &[]);
+                Some(Ok(hit.map_or(Variant::Nil, |h| {
+                    Variant::Dict(characters::met(self.bodies, self.tree, &h))
+                })))
+            }
             ("mouse", 0) => Some(Ok(Variant::Vec2(self.input.mouse_position()))),
             ("time", 0) => Some(Ok(Variant::Float(self.time))),
             ("print", 1) => {
@@ -254,6 +335,7 @@ impl Game {
         let mut game = Game {
             tree,
             bodies,
+            characters: Characters::default(),
             sounds,
             timers,
             areas: Areas::default(),
@@ -424,7 +506,8 @@ impl Game {
     }
 
     /// Advances the game by `dt` seconds: new `_ready()` calls first, then `_process(dt)` on every
-    /// script in tree order. Non-finite or negative `dt` counts as zero.
+    /// script in tree order, then `_physics_process` and a physics step for each 1/60 s that has gone
+    /// by. Non-finite or negative `dt` counts as zero.
     ///
     /// Clicks on a text are placed with the built-in letters; [`Game::update_with`] takes others.
     pub fn update(&mut self, dt: f64) {
@@ -470,85 +553,89 @@ impl Game {
         }
         self.navigation.step(&mut self.tree);
         let area_events = std::mem::take(&mut self.area_events);
-        let Game {
-            tree,
-            scripts,
-            actions,
-            input,
-            time,
-            log,
-            failures,
-            ..
-        } = self;
+        self.each_script(dt, |node, first, vm, host| {
+            if first {
+                vm.run(host)?;
+                if vm.has_function("_ready") {
+                    vm.call("_ready", &[], host)?;
+                }
+            }
+            if vm.has_function("_timeout") {
+                let times = fired.iter().find(|(h, _)| *h == node).map_or(0, |f| f.1);
+                for _ in 0..times {
+                    vm.call("_timeout", &[], host)?;
+                }
+            }
+            for e in area_events.iter().filter(|e| e.area == node) {
+                let name = if e.entered { "_entered" } else { "_exited" };
+                if vm.has_function(name) {
+                    vm.call(name, &[Variant::Str(e.other.clone())], host)?;
+                }
+            }
+            for signal in signals.iter().filter(|c| c.node == node) {
+                if vm.has_function(signal.name) {
+                    vm.call(signal.name, signal.arg.as_slice(), host)?;
+                }
+            }
+            if vm.has_function("_process") {
+                vm.call("_process", &[Variant::Float(dt)], host)?;
+            }
+            Ok(())
+        });
+        let mut touched = Vec::new();
+        for _ in 0..self.bodies.due(dt) {
+            self.each_script(STEP, |_, _, vm, host| {
+                if vm.has_function("_physics_process") {
+                    vm.call("_physics_process", &[Variant::Float(STEP)], host)?;
+                }
+                Ok(())
+            });
+            touched.extend(self.bodies.step(&mut self.tree));
+            rays::step(&mut self.bodies, &mut self.tree);
+        }
+        self.characters.tidy(&self.tree);
+        self.sounds.step(&mut self.tree);
+        self.area_events = self.areas.step(&mut self.tree);
+        touched.truncate(MAX_AREA_EVENTS);
+        self.area_events.append(&mut touched);
+        // "Just pressed" lasts one update: clear it once scripts have seen it.
+        self.input.begin_frame();
+    }
+
+    /// Lets every script do something for `delta` seconds, in tree order: `call` gets its node,
+    /// whether it is the first time and the script. One that fails is stopped and written down.
+    fn each_script(
+        &mut self,
+        delta: f64,
+        mut call: impl FnMut(Handle<Node>, bool, &mut Vm, &mut NodeHost) -> Result<(), ScriptError>,
+    ) {
         let mut i = 0;
-        while let Some(s) = scripts.get_mut(i) {
-            if tree.node(s.node).is_none() {
-                scripts.remove(i);
+        while let Some(s) = self.scripts.get_mut(i) {
+            if self.tree.node(s.node).is_none() {
+                self.scripts.remove(i);
                 continue;
             }
             let mut host = NodeHost {
-                tree,
-                actions,
-                input,
-                log,
+                tree: &mut self.tree,
+                actions: &self.actions,
+                input: &self.input,
+                log: &mut self.log,
+                bodies: &mut self.bodies,
+                characters: &mut self.characters,
                 node: s.node,
-                time: *time,
+                time: self.time,
+                delta,
             };
-            let mut result = Ok(());
-            if !s.ready_done {
-                s.ready_done = true;
-                if let Err(e) = s.vm.run(&mut host) {
-                    result = Err(e);
-                } else if s.vm.has_function("_ready") {
-                    result = s.vm.call("_ready", &[], &mut host).map(|_| ());
-                }
-            }
-            if result.is_ok() && s.vm.has_function("_timeout") {
-                let times = fired
-                    .iter()
-                    .find(|(h, _)| *h == s.node)
-                    .map_or(0, |(_, n)| *n);
-                for _ in 0..times {
-                    result = s.vm.call("_timeout", &[], &mut host).map(|_| ());
-                    if result.is_err() {
-                        break;
-                    }
-                }
-            }
-            for e in area_events.iter().filter(|e| e.area == s.node) {
-                let name = if e.entered { "_entered" } else { "_exited" };
-                if result.is_ok() && s.vm.has_function(name) {
-                    result =
-                        s.vm.call(name, &[Variant::Str(e.other.clone())], &mut host)
-                            .map(|_| ());
-                }
-            }
-            for signal in signals.iter().filter(|c| c.node == s.node) {
-                if result.is_ok() && s.vm.has_function(signal.name) {
-                    result =
-                        s.vm.call(signal.name, signal.arg.as_slice(), &mut host)
-                            .map(|_| ());
-                }
-            }
-            if result.is_ok() && s.vm.has_function("_process") {
-                result =
-                    s.vm.call("_process", &[Variant::Float(dt)], &mut host)
-                        .map(|_| ());
-            }
-            match result {
+            let first = !std::mem::replace(&mut s.ready_done, true);
+            match call(s.node, first, &mut s.vm, &mut host) {
                 Ok(()) => i += 1,
                 Err(error) => {
-                    let node = tree.path_of(s.node).unwrap_or_default();
-                    failures.push(ScriptFailure { node, error });
-                    scripts.remove(i);
+                    let node = self.tree.path_of(s.node).unwrap_or_default();
+                    self.failures.push(ScriptFailure { node, error });
+                    self.scripts.remove(i);
                 }
             }
         }
-        self.bodies.step(&mut self.tree, dt);
-        self.sounds.step(&mut self.tree);
-        self.area_events = self.areas.step(&mut self.tree);
-        // "Just pressed" lasts one update: clear it once scripts have seen it.
-        self.input.begin_frame();
     }
 
     /// The sounds asked for since the last call, oldest first.
@@ -562,5 +649,7 @@ impl Game {
     }
 }
 
+#[cfg(test)]
+mod physics_tests;
 #[cfg(test)]
 mod tests;

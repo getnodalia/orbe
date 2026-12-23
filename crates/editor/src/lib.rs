@@ -40,7 +40,16 @@ pub const NODE_KINDS: &[&str] = &[
     "Camera2D",
     "RigidBody2D",
     "StaticBody2D",
+    "CharacterBody2D",
+    "AnimatableBody2D",
     "Area2D",
+    "CollisionShape2D",
+    "CollisionPolygon2D",
+    "RayCast2D",
+    "ShapeCast2D",
+    "PinJoint2D",
+    "DampedSpringJoint2D",
+    "GrooveJoint2D",
     "Node3D",
     "MeshInstance3D",
     "Camera3D",
@@ -293,6 +302,36 @@ impl Editor {
         self.edit(Last::Property(node, key.to_string()), |t| {
             t.set_property(node, key, value)
         })
+    }
+
+    /// Sets several properties of a node as one step.
+    pub fn set_properties(
+        &mut self,
+        node: Handle<Node>,
+        values: Vec<(&str, Variant)>,
+    ) -> Result<(), EditError> {
+        if values.is_empty() {
+            return Ok(());
+        }
+        let keys: Vec<&str> = values.iter().map(|(k, _)| *k).collect();
+        self.edit(Last::Property(node, keys.join("\n")), |t| {
+            for (key, value) in values {
+                t.set_property(node, key, value)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Sets a property of the node just added, as part of adding it.
+    pub fn begin_with(
+        &mut self,
+        node: Handle<Node>,
+        key: &str,
+        value: Variant,
+    ) -> Result<(), EditError> {
+        self.tree.set_property(node, key, value)?;
+        self.revision += 1;
+        Ok(())
     }
 
     /// Sets a property from text in the scene file's value syntax, such as `vec2(1, 2)`.

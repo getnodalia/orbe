@@ -3,7 +3,8 @@
 
 use crate::draw::{build_with_nodes, local_transform_in, Camera, Shape};
 use crate::texture::Textures;
-use orbe_core::{Handle, Variant};
+use orbe_collision as collision;
+use orbe_core::Handle;
 use orbe_math::{Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 
@@ -98,90 +99,184 @@ pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
     parent_world_in(tree, &layout, node).then(local_transform_in(tree, Some(&layout), node))
 }
 
-/// What the editor draws for a node that draws nothing itself, so that a body or a camera can be
-/// seen, clicked and moved even though the game never shows it.
+/// What the editor draws for a node that draws nothing itself, so that a body, a joint or a camera
+/// can be seen, clicked and moved even though the game never shows it. All of it is in the world.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Guide {
-    /// A box body: its four corners in the world, clockwise from the top-left.
-    Box([Vec2; 4]),
-    /// A circle body: its centre in the world and its radius in world units.
-    Circle {
-        /// Where its centre is.
-        center: Vec2,
-        /// How far it reaches, in world units.
-        radius: f32,
+    /// The outline of a collision shape, or of a body or area with a shape of its own.
+    Shape {
+        /// Its lines and whether each closes on itself. Empty for a body whose shapes are nodes
+        /// of their own, which are drawn as theirs.
+        lines: Vec<(Vec<Vec2>, bool)>,
+        /// The corners of the box around it, turned as the node is.
+        corners: [Vec2; 4],
+        /// Whether it counts: a disabled shape does not.
+        active: bool,
     },
-    /// A camera: the point it looks at.
-    Camera(Vec2),
+    /// Where a ray, or a shape that is cast, looks: its lines and the box around them.
+    Ray {
+        /// The way it looks and what it moves.
+        lines: Vec<(Vec<Vec2>, bool)>,
+        /// The corners of the box around it.
+        corners: [Vec2; 4],
+        /// Whether it is enabled.
+        active: bool,
+    },
+    /// A point with a sign: a camera, a joint.
+    Mark {
+        /// Where it is.
+        at: Vec2,
+        /// How far a joint reaches, if it has a length.
+        lines: Vec<(Vec<Vec2>, bool)>,
+    },
 }
 
-/// Half the side of the square a camera is clicked and outlined by, in world units.
-const CAMERA_REACH: f32 = 16.0;
+/// Half the side of the square a mark is clicked and outlined by, in world units.
+const MARK_REACH: f32 = 16.0;
 
-/// Largest size or radius a guide is drawn at.
-const MAX_GUIDE: f32 = 1.0e6;
+/// How near a bare line is clicked, in world units.
+const LINE_REACH: f32 = 6.0;
 
-fn number(tree: &SceneTree, node: Handle<Node>, key: &str) -> Option<f32> {
-    match tree.property(node, key)? {
-        Variant::Float(f) if f.is_finite() => Some(*f as f32),
-        Variant::Int(i) => Some(*i as f32),
-        _ => None,
+/// Farthest from the scene's origin a guide is drawn.
+const MAX_GUIDE: f32 = 1.0e7;
+
+type Lines = Vec<(Vec<Vec2>, bool)>;
+
+fn moved(lines: &Lines, by: Transform2D) -> Lines {
+    lines
+        .iter()
+        .map(|(p, closed)| (p.iter().map(|p| by.apply(*p)).collect(), *closed))
+        .collect()
+}
+
+/// The corners of the box around `lines`, which are in a node's own space, at least `least` on
+/// each side; as `world` moves them.
+fn corners_around(lines: &Lines, least: f32, world: Transform2D) -> [Vec2; 4] {
+    let mut low = Vec2::new(f32::INFINITY, f32::INFINITY);
+    let mut high = -low;
+    for p in lines.iter().flat_map(|(p, _)| p) {
+        low = Vec2::new(low.x.min(p.x), low.y.min(p.y));
+        high = Vec2::new(high.x.max(p.x), high.y.max(p.y));
     }
-}
-
-fn vector(tree: &SceneTree, node: Handle<Node>, key: &str) -> Option<Vec2> {
-    match tree.property(node, key)? {
-        Variant::Vec2(v) if v.is_finite() => Some(*v),
-        other => number(tree, node, key)
-            .filter(|_| matches!(other, Variant::Float(_) | Variant::Int(_)))
-            .map(|n| Vec2::new(n, n)),
+    if !(low.is_finite() && high.is_finite()) {
+        (low, high) = (Vec2::ZERO, Vec2::ZERO);
     }
+    let grow = |low: f32, high: f32| ((least - (high - low)) * 0.5).max(0.0);
+    let by = Vec2::new(grow(low.x, high.x), grow(low.y, high.y));
+    let (low, high) = (low - by, high + by);
+    [
+        world.apply(low),
+        world.apply(Vec2::new(high.x, low.y)),
+        world.apply(high),
+        world.apply(Vec2::new(low.x, high.y)),
+    ]
 }
 
-/// The guide of `node`: bodies as the physics sees them, cameras as a point. `None` for every
-/// other kind and for a node whose numbers are not finite.
+fn drawable(lines: &Lines) -> bool {
+    lines
+        .iter()
+        .flat_map(|(p, _)| p)
+        .all(|p| p.x.abs() <= MAX_GUIDE && p.y.abs() <= MAX_GUIDE)
+}
+
+/// Whether the shapes of the body or area `node` are nodes of their own.
+fn shaped_by_children(tree: &SceneTree, node: Handle<Node>) -> bool {
+    collision::sources(tree, node).first() != Some(&node)
+}
+
+/// The guide of `node`: shapes as the physics sees them, rays, joints and cameras. `None` for
+/// every other kind and for a node that is nowhere.
 pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
     let kind = tree.node(node)?.kind();
     let world = world_transform(tree, node);
-    let centre = world.apply(Vec2::ZERO);
-    if !centre.is_finite() {
+    let at = world.origin;
+    if !at.is_finite() {
         return None;
     }
-    match kind {
-        "Camera2D" => Some(Guide::Camera(centre)),
-        "RigidBody2D" | "StaticBody2D" | "Area2D" => {
-            let circle =
-                matches!(tree.property(node, "shape"), Some(Variant::Str(s)) if s == "circle");
-            if circle {
-                let radius = number(tree, node, "radius")
-                    .unwrap_or(16.0)
-                    .clamp(0.0, MAX_GUIDE);
-                let reach = world.apply_vector(Vec2::new(radius, 0.0));
-                let radius = (reach.x * reach.x + reach.y * reach.y).sqrt();
-                radius.is_finite().then_some(Guide::Circle {
-                    center: centre,
-                    radius,
-                })
-            } else {
-                let size = vector(tree, node, "size").unwrap_or(Vec2::new(32.0, 32.0));
-                let half = Vec2::new(
-                    (size.x / 2.0).abs().min(MAX_GUIDE),
-                    (size.y / 2.0).abs().min(MAX_GUIDE),
-                );
-                let corners = [
-                    world.apply(Vec2::new(-half.x, -half.y)),
-                    world.apply(Vec2::new(half.x, -half.y)),
-                    world.apply(Vec2::new(half.x, half.y)),
-                    world.apply(Vec2::new(-half.x, half.y)),
-                ];
-                corners
-                    .iter()
-                    .all(|c| c.is_finite())
-                    .then_some(Guide::Box(corners))
+    let on = |key: &str, default: bool| collision::flag(tree, node, key, default);
+    let guide = match kind {
+        "Camera2D" | "PinJoint2D" => Guide::Mark {
+            at,
+            lines: Vec::new(),
+        },
+        "DampedSpringJoint2D" | "GrooveJoint2D" => {
+            let length = collision::number(tree, node, "length").unwrap_or(50.0);
+            let end = Vec2::new(0.0, length);
+            let foot = Vec2::new(5.0, 0.0);
+            let lines = vec![
+                (vec![Vec2::ZERO, end], false),
+                (vec![end - foot, end + foot], false),
+            ];
+            Guide::Mark {
+                at,
+                lines: moved(&lines, world),
             }
         }
-        _ => None,
-    }
+        "RayCast2D" | "ShapeCast2D" => {
+            let to =
+                collision::vector(tree, node, "target_position").unwrap_or(Vec2::new(0.0, 50.0));
+            let mut lines = vec![(vec![Vec2::ZERO, to], false)];
+            if let Some(way) = to.normalized() {
+                let back = to - way * 8.0;
+                let side = Vec2::new(-way.y, way.x) * 5.0;
+                lines.push((vec![back + side, to, back - side], false));
+            }
+            if kind == "ShapeCast2D" {
+                let shape = collision::figure(tree, node).outline();
+                let there = Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, to);
+                lines.extend(moved(&shape, there));
+                lines.extend(shape);
+            }
+            Guide::Ray {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: moved(&lines, world),
+                active: on("enabled", true),
+            }
+        }
+        _ if collision::is_shape(kind) => {
+            let lines = collision::figure(tree, node).outline();
+            Guide::Shape {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: moved(&lines, world),
+                active: !on("disabled", false),
+            }
+        }
+        _ if collision::has_shapes(kind) => {
+            let parted = shaped_by_children(tree, node);
+            let mut lines = Vec::new();
+            for source in collision::sources(tree, node) {
+                let shape = collision::figure(tree, source).outline();
+                if source == node {
+                    lines.extend(shape);
+                } else {
+                    lines.extend(moved(&shape, collision::local_transform(tree, source)));
+                }
+            }
+            Guide::Shape {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: if parted {
+                    Vec::new()
+                } else {
+                    moved(&lines, world)
+                },
+                active: true,
+            }
+        }
+        _ => return None,
+    };
+    let fits = match &guide {
+        Guide::Shape { lines, corners, .. } | Guide::Ray { lines, corners, .. } => {
+            drawable(lines) && drawable(&vec![(corners.to_vec(), true)])
+        }
+        Guide::Mark { lines, .. } => drawable(lines),
+    };
+    // A shape that cannot be drawn still has a place to take the node by.
+    let lines = Vec::new();
+    Some(if fits {
+        guide
+    } else {
+        Guide::Mark { at, lines }
+    })
 }
 
 /// The guides of every node, in painting order.
@@ -193,28 +288,78 @@ pub fn guides(tree: &SceneTree) -> Vec<(Handle<Node>, Guide)> {
         .collect()
 }
 
+/// The guides that stand for what a running game would not show: the shapes of the bodies and
+/// areas with nothing drawn in them.
+pub fn bare_guides(tree: &SceneTree, textures: &Textures) -> Vec<(Handle<Node>, Guide)> {
+    let (_, drawn) = build_with_nodes(tree, textures);
+    let mut covered = std::collections::HashSet::new();
+    for mut h in drawn {
+        while covered.insert(h) {
+            match tree.node(h).and_then(Node::parent) {
+                Some(parent) => h = parent,
+                None => break,
+            }
+        }
+    }
+    guides(tree)
+        .into_iter()
+        .filter(|(h, g)| {
+            let owner = tree
+                .node(*h)
+                .and_then(Node::parent)
+                .filter(|_| tree.node(*h).is_some_and(|n| collision::is_shape(n.kind())));
+            matches!(g, Guide::Shape { active: true, .. })
+                && !covered.contains(&owner.unwrap_or(*h))
+        })
+        .collect()
+}
+
 impl Guide {
     /// The four corners the editor selects it by.
     pub fn corners(&self) -> Vec<Vec2> {
         match self {
-            Guide::Box(corners) => corners.to_vec(),
-            Guide::Circle { center, radius } => square(*center, *radius),
-            Guide::Camera(at) => square(*at, CAMERA_REACH),
+            Guide::Shape { corners, .. } | Guide::Ray { corners, .. } => corners.to_vec(),
+            Guide::Mark { at, .. } => square(*at, MARK_REACH),
+        }
+    }
+
+    /// The lines it is drawn with.
+    pub fn lines(&self) -> &[(Vec<Vec2>, bool)] {
+        match self {
+            Guide::Shape { lines, .. } | Guide::Ray { lines, .. } | Guide::Mark { lines, .. } => {
+                lines
+            }
         }
     }
 
     fn contains(&self, p: Vec2) -> bool {
-        match self {
-            Guide::Box(corners) => inside_polygon(p, corners),
-            Guide::Circle { center, radius } => {
-                let (dx, dy) = (p.x - center.x, p.y - center.y);
-                dx * dx + dy * dy <= radius * radius
-            }
-            Guide::Camera(at) => {
-                (p.x - at.x).abs() <= CAMERA_REACH && (p.y - at.y).abs() <= CAMERA_REACH
+        if let Guide::Mark { at, .. } = self {
+            if (p.x - at.x).abs() <= MARK_REACH && (p.y - at.y).abs() <= MARK_REACH {
+                return true;
             }
         }
+        self.lines().iter().any(|(points, closed)| {
+            if *closed {
+                return inside_polygon(p, points);
+            }
+            points.windows(2).any(|s| match s {
+                [a, b] => near_segment(p, *a, *b) <= LINE_REACH,
+                _ => false,
+            })
+        })
     }
+}
+
+/// How far `p` is from the line between `a` and `b`.
+fn near_segment(p: Vec2, a: Vec2, b: Vec2) -> f32 {
+    let along = b - a;
+    let whole = along.dot(along);
+    let t = if whole > 0.0 {
+        ((p - a).dot(along) / whole).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (p - (a + along * t)).length()
 }
 
 fn square(center: Vec2, reach: f32) -> Vec<Vec2> {
@@ -555,5 +700,79 @@ mod tests {
         let child = rect(&mut t, "Child", (5.0, 3.0), 10.0);
         let at = world_transform(&t, child).apply(Vec2::ZERO);
         assert_eq!(at, Vec2::new(20.0, 6.0));
+    }
+
+    fn child(t: &mut SceneTree, of: Handle<Node>, kind: &str, at: (f32, f32)) -> Handle<Node> {
+        let h = t.add_child(of, kind, kind).unwrap();
+        let at = Variant::Vec2(Vec2::new(at.0, at.1));
+        t.set_property(h, "position", at).unwrap();
+        h
+    }
+
+    #[test]
+    fn a_body_leaves_its_shapes_to_the_nodes_that_are_them() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let body = child(&mut t, root, "StaticBody2D", (100.0, 0.0));
+        let shape = child(&mut t, body, "CollisionShape2D", (0.0, 50.0));
+        t.set_property(shape, "size", Variant::Vec2(Vec2::new(20.0, 10.0)))
+            .unwrap();
+        let Some(Guide::Shape { lines, corners, .. }) = guide(&t, body) else {
+            panic!("a body has a shape");
+        };
+        assert!(lines.is_empty());
+        assert_eq!(corners[0], Vec2::new(90.0, 44.0));
+        assert_eq!(corners[2], Vec2::new(110.0, 56.0));
+        let Some(Guide::Shape { lines, active, .. }) = guide(&t, shape) else {
+            panic!("a shape has a guide");
+        };
+        assert!(active && lines[0].1);
+        assert_eq!(lines[0].0[0], Vec2::new(90.0, 45.0));
+        t.set_property(shape, "disabled", Variant::Bool(true))
+            .unwrap();
+        assert!(matches!(
+            guide(&t, shape),
+            Some(Guide::Shape { active: false, .. })
+        ));
+    }
+
+    #[test]
+    fn rays_and_joints_show_how_far_they_reach() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let ray = child(&mut t, root, "RayCast2D", (10.0, 0.0));
+        let to = Variant::Vec2(Vec2::new(40.0, 0.0));
+        t.set_property(ray, "target_position", to).unwrap();
+        let g = guide(&t, ray).unwrap();
+        assert_eq!(g.lines()[0].0, [Vec2::new(10.0, 0.0), Vec2::new(50.0, 0.0)]);
+        let spring = child(&mut t, root, "DampedSpringJoint2D", (0.0, 5.0));
+        t.set_property(spring, "length", Variant::Float(30.0))
+            .unwrap();
+        let g = guide(&t, spring).unwrap();
+        assert_eq!(g.lines()[0].0[1], Vec2::new(0.0, 35.0));
+        let pin = child(&mut t, root, "PinJoint2D", (7.0, 8.0));
+        let at = Vec2::new(7.0, 8.0);
+        let lines = Vec::new();
+        assert_eq!(guide(&t, pin), Some(Guide::Mark { at, lines }));
+        assert_eq!(guide(&t, root), None);
+    }
+
+    #[test]
+    fn a_running_game_is_shown_only_the_shapes_with_nothing_drawn_in_them() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let tex = Textures::new();
+        let body = child(&mut t, root, "RigidBody2D", (0.0, 0.0));
+        let shape = child(&mut t, body, "CollisionShape2D", (0.0, 0.0));
+        child(&mut t, root, "RayCast2D", (0.0, 0.0));
+        child(&mut t, root, "Camera2D", (0.0, 0.0));
+        let seen = |t: &SceneTree| -> Vec<Handle<Node>> {
+            bare_guides(t, &tex).into_iter().map(|(h, _)| h).collect()
+        };
+        assert_eq!(seen(&t), [body, shape]);
+        let paint = child(&mut t, body, "ColorRect", (0.0, 0.0));
+        t.set_property(paint, "size", Variant::Vec2(Vec2::new(9.0, 9.0)))
+            .unwrap();
+        assert!(seen(&t).is_empty());
     }
 }

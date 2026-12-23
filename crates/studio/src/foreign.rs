@@ -4,7 +4,9 @@
 
 use std::path::{Path, PathBuf};
 
-use orbe_import::{externals_to_paths, import_binary_scene, import_scene, is_binary};
+use orbe_import::{
+    externals_to_paths, import_binary_scene, import_scene, is_binary, resources_to_properties,
+};
 use orbe_scene::{SceneTree, MAX_FILE_BYTES};
 
 /// A scene read from a file that is not Orbe's own.
@@ -39,6 +41,7 @@ pub fn read(path: &Path) -> Result<Imported, String> {
     .map_err(|e| fail(&e))?;
     let mut tree = scene.tree;
     externals_to_paths(&mut tree);
+    resources_to_properties(&mut tree, &scene.sub_resources);
     Ok(Imported {
         tree,
         notes: scene.warnings.len(),
