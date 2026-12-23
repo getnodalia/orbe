@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
 //! Orbe's animation: keyframe [`Track`]s that drive node properties over time, grouped into an
-//! [`Animation`], and a [`Player`] that advances one.
+//! [`Animation`], a [`Player`] that advances one, and [`Pose`]s, which mix several.
 //!
 //! A track targets one property of one node, named by its path from the node the animation is
 //! applied to. Sampling interpolates numbers, vectors and colours; every other value holds until
 //! the next key. Everything that enters an animation is validated, so applying one to any scene
 //! cannot panic: tracks whose node or property cannot be found are skipped.
 
+mod pose;
+
+pub use pose::{shares, Pose};
+
 use orbe_core::{Handle, Variant};
-use orbe_math::Color;
 use orbe_scene::{valid_property, Node, SceneTree};
 use std::fmt;
 
@@ -57,8 +60,12 @@ impl std::error::Error for AnimError {}
 pub enum Interpolation {
     /// Hold the earlier key's value until the next key.
     Step,
+    /// Like [`Interpolation::Step`], and leave the property as it is until the first key.
+    Jump,
     /// Blend linearly where the values allow it, otherwise hold.
     Linear,
+    /// Go through the keys in a smooth curve where the values allow it, otherwise hold.
+    Cubic,
 }
 
 /// A value at a time.
@@ -77,31 +84,6 @@ pub struct Track {
     property: String,
     interpolation: Interpolation,
     keys: Vec<Key>,
-}
-
-fn lerp(a: f32, b: f32, t: f32) -> f32 {
-    a + (b - a) * t
-}
-
-/// Blends two values, or `None` when they cannot be blended.
-fn blend(a: &Variant, b: &Variant, t: f32) -> Option<Variant> {
-    Some(match (a, b) {
-        (Variant::Float(x), Variant::Float(y)) => {
-            Variant::Float(f64::from(lerp(*x as f32, *y as f32, t)))
-        }
-        (Variant::Int(x), Variant::Int(y)) => {
-            Variant::Int(lerp(*x as f32, *y as f32, t).round() as i64)
-        }
-        (Variant::Vec2(x), Variant::Vec2(y)) => Variant::Vec2(x.lerp(*y, t)),
-        (Variant::Vec3(x), Variant::Vec3(y)) => Variant::Vec3(x.lerp(*y, t)),
-        (Variant::Color(x), Variant::Color(y)) => Variant::Color(Color::new(
-            lerp(x.r, y.r, t),
-            lerp(x.g, y.g, t),
-            lerp(x.b, y.b, t),
-            lerp(x.a, y.a, t),
-        )),
-        _ => return None,
-    })
 }
 
 impl Track {
@@ -149,10 +131,14 @@ impl Track {
         &self.keys
     }
 
-    /// The value at time `t`: the first key's before it, the last key's after the last.
+    /// The value at time `t`: the first key's before it, the last key's after the last. `None` before
+    /// the first key of a track that jumps.
     pub fn sample(&self, t: f32) -> Option<Variant> {
         let first = self.keys.first()?;
         let last = self.keys.last()?;
+        if self.interpolation == Interpolation::Jump && t < first.time {
+            return None;
+        }
         if !t.is_finite() || t <= first.time {
             return Some(first.value.clone());
         }
@@ -162,15 +148,49 @@ impl Track {
         // The first key strictly after `t`; there is always one before it.
         let after = self.keys.partition_point(|k| k.time <= t);
         let (a, b) = (self.keys.get(after.checked_sub(1)?)?, self.keys.get(after)?);
-        if self.interpolation == Interpolation::Linear {
-            let span = b.time - a.time;
-            if span > 0.0 {
-                if let Some(v) = blend(&a.value, &b.value, (t - a.time) / span) {
-                    return Some(v);
-                }
+        let span = b.time - a.time;
+        if matches!(
+            self.interpolation,
+            Interpolation::Linear | Interpolation::Cubic
+        ) && span > 0.0
+        {
+            let part = f64::from((t - a.time) / span);
+            let blended = match self.interpolation {
+                Interpolation::Cubic => self.curve(after, part),
+                _ => pose::sum(&[(&a.value, 1.0 - part), (&b.value, part)]),
+            };
+            if let Some(v) = blended {
+                return Some(v);
             }
         }
         Some(a.value.clone())
+    }
+
+    /// The point `part` of the way from the key before `after` to that key, on the Catmull-Rom curve
+    /// through the four keys around it, spaced as their times are: straight lines through each pair
+    /// of keys, and mixes of those, by the pyramid of Barry and Goldman.
+    /// At the ends, where there is no key to come from or to go to, it starts and stops gently.
+    fn curve(&self, after: usize, part: f64) -> Option<Variant> {
+        let from = after.checked_sub(1)?;
+        let (a, b) = (self.keys.get(from)?, self.keys.get(after)?);
+        let before = from.checked_sub(1).and_then(|i| self.keys.get(i));
+        let before = before.unwrap_or(a);
+        let next = self.keys.get(after + 1).unwrap_or(b);
+        let gap = |from: &Key, to: &Key| f64::from(to.time) - f64::from(from.time);
+        let (early, span, late) = (gap(before, a), gap(a, b), gap(b, next));
+        let t = part * span;
+        // How far along each line is. Without a neighbour there is no line, only its key.
+        let first = if early > 0.0 { t / early } else { 0.0 };
+        let last = if late > 0.0 { (t - span) / late } else { 0.0 };
+        let low = (1.0 - part) * (1.0 - (t + early) / (span + early));
+        let high = part * t / (span + late);
+        let middle = 1.0 - low - high;
+        pose::sum(&[
+            (&before.value, -first * low),
+            (&a.value, (1.0 + first) * low + (1.0 - part) * middle),
+            (&b.value, part * middle + (1.0 - last) * high),
+            (&next.value, last * high),
+        ])
     }
 }
 
@@ -354,7 +374,33 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use orbe_math::Vec2;
+    use orbe_math::{Color, Vec2};
+
+    #[test]
+    fn a_smooth_track_goes_through_its_keys_without_corners() {
+        let keys = floats(&[(0.0, 0.0), (1.0, 4.0), (3.0, 4.0), (4.0, 0.0)]);
+        let t = Track::new(".", "x", Interpolation::Cubic, keys).unwrap();
+        let at = |s: f32| match t.sample(s) {
+            Some(Variant::Float(f)) => f,
+            other => panic!("{other:?}"),
+        };
+        for (s, v) in [(0.0, 0.0), (1.0, 4.0), (3.0, 4.0), (4.0, 0.0)] {
+            assert!((at(s) - v).abs() < 1e-6);
+        }
+        // Even about the middle, above the straight line, and with one slope at a key.
+        assert!(at(2.0) > 4.3 && (at(1.5) - at(2.5)).abs() < 1e-6);
+        let slope = |s: f32| (at(s + 1e-3) - at(s)) / 1e-3;
+        assert!((slope(0.999) - slope(1.0)).abs() < 0.05);
+        // Keys on a line stay on it, between two others.
+        let line = floats(&[(0.0, 0.0), (1.0, 1.0), (4.0, 4.0), (6.0, 6.0)]);
+        let line = Track::new(".", "x", Interpolation::Cubic, line).unwrap();
+        for s in [1.3, 2.7, 3.9] {
+            let Some(Variant::Float(v)) = line.sample(s) else {
+                panic!("no number");
+            };
+            assert!((v - f64::from(s)).abs() < 1e-5);
+        }
+    }
 
     fn key(time: f32, value: Variant) -> Key {
         Key { time, value }

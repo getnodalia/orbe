@@ -35,6 +35,7 @@
 
 mod animation;
 mod areas;
+mod blending;
 mod bodies;
 mod characters;
 mod controls;
@@ -714,6 +715,8 @@ impl Game {
     }
 }
 
+#[cfg(test)]
+mod blending_tests;
 #[cfg(test)]
 mod physics3d_tests;
 #[cfg(test)]

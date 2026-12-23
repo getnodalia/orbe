@@ -23,5 +23,8 @@ orbe-particles = { path = "../particles" }
 orbe-navigation = { path = "../navigation" }
 orbe-classes = { path = "../classes" }
 
+[dev-dependencies]
+orbe-import = { path = "../import" }
+
 [lints]
 workspace = true

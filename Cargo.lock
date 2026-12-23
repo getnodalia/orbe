@@ -2094,6 +2094,7 @@ dependencies = [
  "orbe-classes",
  "orbe-collision",
  "orbe-core",
+ "orbe-import",
  "orbe-input",
  "orbe-math",
  "orbe-navigation",
