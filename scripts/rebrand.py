@@ -73,7 +73,10 @@ class Rules:
             text = k.sub(hold, text)
         for f, t in self.pairs:
             text = text.replace(f, t)
-        return re.sub(r"\0(\d+)\0", lambda m: kept[int(m.group(1))], text)
+        # Newest first: a span kept later can hold the placeholder of an earlier one.
+        for i in reversed(range(len(kept))):
+            text = text.replace(f"\0{i}\0", kept[i])
+        return text
 
     def path(self, p: str) -> str:
         for f, t in self.path_pairs:
@@ -97,6 +100,20 @@ def text_of(path: Path) -> str | None:
         return data.decode("utf-8")
     except UnicodeDecodeError:
         return None
+
+
+def left_placeholder(path: Path) -> bool:
+    """Whether a text file holds a placeholder of `Rules.line` that was never put back."""
+    if path.is_symlink() or not path.is_file():
+        return False
+    data = path.read_bytes()
+    if not re.search(rb"\0\d+\0", data):
+        return False
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
 
 
 def rewrite(rules: Rules, text: str) -> str:
@@ -152,6 +169,10 @@ def check(rules: Rules, root: Path) -> int:
         if rules.path(rel) != rel:
             print(f"{rel}: path still uses an upstream name")
             found += 1
+        if left_placeholder(root / rel):
+            print(f"{rel}: damaged, a kept text was not put back")
+            found += 1
+            continue
         text = text_of(root / rel)
         if text is None:
             continue

@@ -29,6 +29,7 @@ mod raster;
 mod text;
 mod texture;
 mod widgets;
+pub use widgets::letter_widths;
 
 pub use draw::{
     build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, FULL_UV,
@@ -38,9 +39,10 @@ pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };
+pub use orbe_ui::font;
 pub use pick::{
     guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick, scene_camera,
-    world_to_image, world_transform, Guide,
+    world_to_image, world_transform, Guide, Shown,
 };
 pub use pictures::PICTURE_KEYS;
 pub use raster::{check_size, render, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};

@@ -194,15 +194,13 @@ pub(crate) fn text_items(
     list: &mut DrawList,
     nodes: &mut Vec<Handle<Node>>,
 ) {
-    let size = match tree.property(node, "font_size") {
-        Some(v) => number(v).unwrap_or(16.0),
-        None => 16.0,
+    // A size of its own that makes no sense draws nothing.
+    let sized = tree.property(node, "font_size").and_then(number);
+    let size = match sized {
+        Some(own) if own <= 0.0 => own,
+        _ => orbe_ui::font_size(tree, node),
     };
-    let font = match tree.property(node, "font") {
-        Some(Variant::Str(path)) => Some(path.as_str()),
-        _ => None,
-    };
-    let real = font
+    let real = orbe_ui::font(tree, node)
         .filter(|_| size.is_finite() && size > 0.0)
         .and_then(|path| textures.text_texture(path, text, size));
     if let Some(texture) = real {
@@ -257,16 +255,8 @@ fn label_lines(
     if mode == orbe_ui::Wrap::Off && across == 0.0 && down == 0.0 {
         return whole();
     }
-    let fs = tree
-        .property(node, "font_size")
-        .and_then(number)
-        .filter(|v| v.is_finite() && *v > 0.0)
-        .unwrap_or(16.0)
-        .min(1000.0);
-    let font = match tree.property(node, "font") {
-        Some(Variant::Str(path)) => textures.text_metrics(path, text, fs),
-        _ => None,
-    };
+    let fs = orbe_ui::font_size(tree, node);
+    let font = orbe_ui::font(tree, node).and_then(|path| textures.text_metrics(path, text, fs));
     // The built-in face is monospaced: six font pixels a character, ten a line.
     let (advances, line_height): (HashMap<char, f32>, f32) = match font {
         Some((advances, line)) => (advances.into_iter().collect(), line),
@@ -470,8 +460,10 @@ pub(crate) fn build_with_nodes(
                 }
                 "Label" => {
                     if let Some(Variant::Str(text)) = tree.property(f.node, "text") {
-                        let c =
-                            color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+                        let c = color(tree, f.node, "theme_override_colors/font_color")
+                            .or_else(|| color(tree, f.node, "color"))
+                            .or_else(|| orbe_ui::theme_color(tree, f.node, None, "font_color"))
+                            .unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         let size = layout.get(f.node).map(|p| p.size);
                         for (offset, line) in label_lines(tree, textures, f.node, size, text) {
                             text_items(
@@ -492,19 +484,6 @@ pub(crate) fn build_with_nodes(
                         }
                     }
                 }
-                "Panel" | "PanelContainer" => {
-                    if let Some(size) = layout.get(f.node).map(|p| p.size) {
-                        let c = color(tree, f.node, "color")
-                            .unwrap_or(Color::new(0.007, 0.008, 0.0123, 1.0));
-                        list.items.push(DrawItem {
-                            world,
-                            z,
-                            shape: Shape::Rect(size),
-                            color: multiply(c, modulate),
-                        });
-                        nodes.push(f.node);
-                    }
-                }
                 kind if crate::widgets::is_widget(kind) => {
                     if let Some(size) = layout.get(f.node).map(|p| p.size) {
                         let place = crate::widgets::Place {
@@ -517,7 +496,7 @@ pub(crate) fn build_with_nodes(
                         crate::widgets::draw(
                             tree, &layout, textures, kind, &place, &mut list, &mut nodes,
                         );
-                        if orbe_ui::choices(tree, f.node, size).is_some() {
+                        if !orbe_ui::menus(tree, f.node, size).is_empty() {
                             popups.push(place);
                         }
                     }

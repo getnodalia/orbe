@@ -131,12 +131,25 @@ pub fn grabbed_fraction(size: Vec2, vertical: bool, point: Vec2) -> f32 {
     }
 }
 
-/// Which characters of a text field show, as `start..end`, given the width of each, so that the
-/// caret (before character `caret`) is inside `width`.
-pub fn shown(advances: &[f32], caret: usize, width: f32) -> std::ops::Range<usize> {
+/// Which characters of a text field show, as `start..end`, given the width of each. The first one
+/// is `first`, or the nearest with which the caret (before character `caret`) is inside `width` and
+/// no room is left after the last character.
+pub fn shown(advances: &[f32], first: usize, caret: usize, width: f32) -> std::ops::Range<usize> {
     let caret = caret.min(advances.len());
-    let mut start = caret;
-    let mut used = 0.0;
+    let mut start = first.min(caret);
+    let mut used: f32 = advances.get(start..caret).unwrap_or(&[]).iter().sum();
+    while used > width && start < caret {
+        used -= advances.get(start).copied().unwrap_or(0.0);
+        start += 1;
+    }
+    let mut end = caret;
+    while let Some(a) = advances.get(end) {
+        if used + a > width {
+            return start..end;
+        }
+        used += a;
+        end += 1;
+    }
     while let Some(a) = start.checked_sub(1).and_then(|i| advances.get(i)) {
         if used + a > width {
             break;
@@ -144,15 +157,40 @@ pub fn shown(advances: &[f32], caret: usize, width: f32) -> std::ops::Range<usiz
         used += a;
         start -= 1;
     }
-    let mut end = caret;
-    while let Some(a) = advances.get(end) {
-        if used + a > width {
-            break;
-        }
-        used += a;
-        end += 1;
-    }
     start..end
+}
+
+/// A count kept in a property; 0 when it is missing or below.
+pub(crate) fn count(tree: &SceneTree, h: Handle<Node>, key: &str) -> usize {
+    match tree.property(h, key) {
+        Some(Variant::Int(i)) => usize::try_from(*i).unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// Whether a control with text has a place its selection started at.
+pub(crate) fn picks(tree: &SceneTree, h: Handle<Node>) -> bool {
+    matches!(tree.property(h, "selection_column"), Some(Variant::Int(i)) if *i >= 0)
+}
+
+/// The caret of a one-line field of `length` characters, and the characters that are selected.
+pub fn field_caret(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    length: usize,
+) -> (usize, std::ops::Range<usize>) {
+    let caret = count(tree, h, "caret_column").min(length);
+    let other = if picks(tree, h) {
+        count(tree, h, "selection_column").min(length)
+    } else {
+        caret
+    };
+    (caret, caret.min(other)..caret.max(other))
+}
+
+/// The first character a one-line field shows, before it is moved to show the caret.
+pub fn field_first(tree: &SceneTree, h: Handle<Node>) -> usize {
+    count(tree, h, "scroll_column")
 }
 
 #[cfg(test)]
@@ -210,10 +248,14 @@ mod tests {
     #[test]
     fn a_long_text_shows_the_part_round_the_caret() {
         let ten = [10.0; 10];
-        assert_eq!(shown(&ten, 0, 35.0), 0..3);
-        assert_eq!(shown(&ten, 10, 35.0), 7..10);
-        assert_eq!(shown(&ten, 2, 35.0), 0..3);
-        assert_eq!(shown(&ten, 99, 1000.0), 0..10);
-        assert_eq!(shown(&[], 3, 10.0), 0..0);
+        assert_eq!(shown(&ten, 0, 0, 35.0), 0..3);
+        assert_eq!(shown(&ten, 0, 10, 35.0), 7..10);
+        assert_eq!(shown(&ten, 0, 2, 35.0), 0..3);
+        assert_eq!(shown(&ten, 0, 99, 1000.0), 0..10);
+        assert_eq!(shown(&[], 4, 3, 10.0), 0..0);
+        // It stays where it was while the caret shows, and leaves no room at the end.
+        assert_eq!(shown(&ten, 4, 5, 35.0), 4..7);
+        assert_eq!(shown(&ten, 4, 1, 35.0), 1..4);
+        assert_eq!(shown(&ten, 9, 9, 35.0), 7..10);
     }
 }

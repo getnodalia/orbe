@@ -9,7 +9,7 @@
 //! (`size_flags_horizontal`/`size_flags_vertical`: 1 fill, 2 expand, 4 centre, 8 end;
 //! `size_flags_stretch_ratio` shares the room expanding children split).
 //!
-//! Spacing follows the scene format's names for theme constants:
+//! Spacing follows the scene format's names for theme constants, on the control or in a theme:
 //! `theme_override_constants/separation`, `.../h_separation`, `.../v_separation` (default 4) and
 //! `.../margin_left|top|right|bottom` (default 0). Everything read is hostile: non-finite or huge
 //! numbers are clamped, nesting is bounded.
@@ -19,15 +19,23 @@ mod arrange;
 mod choices;
 mod controls;
 mod text;
+mod theme;
 mod views;
 
-pub use area::{area_scroll, area_shift, line_height, text_caret, text_lines, AREA_TOP};
+pub use area::{
+    area_scroll, area_selection, area_shift, line_height, text_caret, text_lines, AREA_TOP,
+};
 pub use arrange::Split;
-pub use choices::{choice_enabled, choice_text, choices, is_dropdown, POPUP_ROWS};
+pub use choices::{
+    choice_divides, choice_enabled, choice_id, choice_mark, choice_text, is_dropdown, menus,
+    submenu, unfolded, Mark, Menu, POPUP_ROWS,
+};
 pub use controls::{
-    grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP, FIELD_PADDING, GRABBER,
+    field_caret, field_first, grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP,
+    FIELD_PADDING, GRABBER,
 };
 pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
+pub use theme::{font, font_size, theme_color, theme_style, Style};
 pub use views::{
     current_tab, is_shown, list_scroll, pages, row_count, row_folds, row_height, row_indent,
     row_is_folded, row_level, row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Scroll,
@@ -38,6 +46,7 @@ use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
+use theme::constant;
 
 /// Largest size or position accepted, so arithmetic cannot overflow to infinity.
 const LIMIT: f32 = 1.0e6;
@@ -168,10 +177,6 @@ fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
         )),
         other => num(Some(other)).map(|n| Vec2::new(n, n)),
     }
-}
-
-fn constant(tree: &SceneTree, h: Handle<Node>, name: &str, default: f32) -> f32 {
-    num(tree.property(h, &format!("theme_override_constants/{name}"))).unwrap_or(default)
 }
 
 fn flags(tree: &SceneTree, h: Handle<Node>, key: &str) -> i64 {
@@ -371,14 +376,6 @@ fn text_size(tree: &SceneTree, h: Handle<Node>, pad_x: f32, pad_y: f32) -> Vec2 
         longest * fs * 0.75 * shown + pad_x * 2.0,
         lines * fs * 1.25 * shown + pad_y * 2.0,
     )
-}
-
-/// The `font_size` of a control: 16 when unset or not usable.
-pub fn font_size(tree: &SceneTree, h: Handle<Node>) -> f32 {
-    num(tree.property(h, "font_size"))
-        .filter(|f| *f > 0.0)
-        .unwrap_or(16.0)
-        .min(1000.0)
 }
 
 fn vertical(tree: &SceneTree, h: Handle<Node>) -> bool {
