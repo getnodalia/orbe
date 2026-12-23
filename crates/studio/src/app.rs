@@ -1222,6 +1222,11 @@ impl Studio {
                             egui::ScrollArea::vertical()
                                 .max_height(380.0)
                                 .show(ui, |ui| {
+                                    // First, so it is found without scrolling the list.
+                                    if query.is_empty() && model_row(ui, look).clicked() {
+                                        actions.push(Action::Browse(Browse::Model));
+                                        ui.close();
+                                    }
                                     for (family, title) in [
                                         (orbe_classes::Family::Plain, tr("General")),
                                         (orbe_classes::Family::Flat, tr("2D")),
@@ -1240,13 +1245,6 @@ impl Studio {
                                             continue;
                                         }
                                         menu_heading(ui, look, &title);
-                                        if family == orbe_classes::Family::Space
-                                            && query.is_empty()
-                                            && model_row(ui, look).clicked()
-                                        {
-                                            actions.push(Action::Browse(Browse::Model));
-                                            ui.close();
-                                        }
                                         for kind in kinds {
                                             if node_row(ui, look, kind).clicked() {
                                                 actions.push(Action::Add(kind));
@@ -2000,7 +1998,7 @@ fn node_row(ui: &mut Ui, look: &Look, kind: &str) -> egui::Response {
     kind_row(ui, look, kind, kind)
 }
 
-/// The row that asks for a model file, under the 3D nodes.
+/// The row that asks for a model file, at the top of the Add node menu.
 fn model_row(ui: &mut Ui, look: &Look) -> egui::Response {
     kind_row(ui, look, "MeshInstance3D", &tr("3D model from a file…"))
 }
