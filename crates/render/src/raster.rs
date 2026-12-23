@@ -142,7 +142,8 @@ impl Image {
     }
 }
 
-fn srgb_byte(linear: f32) -> u8 {
+/// The 8-bit sRGB value of a linear light value, as every renderer stores it.
+pub fn srgb_byte(linear: f32) -> u8 {
     let c = if linear.is_finite() {
         linear.clamp(0.0, 1.0)
     } else {

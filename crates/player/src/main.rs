@@ -14,6 +14,7 @@
 
 use eframe::egui;
 use orbe_export::Pack;
+use orbe_gpu::{Gpu, Renderer};
 use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
 use orbe_player::Content;
@@ -199,6 +200,9 @@ struct Running {
     game: Game,
     content: Content,
     orbit: Orbit,
+    renderer: Renderer,
+    /// The graphics device for 3D, opened when a scene first needs it.
+    gpu: Option<Option<Gpu>>,
     frames: u64,
     reported: usize,
     texture: Option<egui::TextureHandle>,
@@ -225,6 +229,8 @@ impl Player {
                 game,
                 content,
                 orbit,
+                renderer: Renderer::from_env(),
+                gpu: None,
                 frames: 0,
                 reported: 0,
                 texture: None,
@@ -384,7 +390,12 @@ impl Running {
         };
         let image = if is_space(tree) {
             let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
-            render3d(&scene, w, h, CLEAR)
+            let renderer = self.renderer;
+            let gpu = self.gpu.get_or_insert_with(|| renderer.open()).as_ref();
+            match gpu.and_then(|g| g.render3d(&scene, w, h, CLEAR).ok()) {
+                Some(image) => Ok(image),
+                None => render3d(&scene, w, h, CLEAR),
+            }
         } else {
             render(
                 &build_draw_list_with(tree, &self.content.textures),

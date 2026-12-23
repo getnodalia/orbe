@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: MIT
+//! The 3D pass must agree with the CPU rasteriser. The tests skip when the machine has no
+//! graphics adapter.
+#![allow(
+    missing_docs,
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::indexing_slicing
+)]
+
+use orbe_gpu::{Gpu, GpuError, MAX_LIGHTS};
+use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::{Image, Texture};
+use orbe_render3d::{render3d, Camera3d, DirectionalLight, Material, Mesh, Object, Scene3d, Skin};
+use std::sync::Arc;
+
+const CLEAR: Color = Color::new(0.1, 0.1, 0.15, 1.0);
+
+fn gpu() -> Option<Gpu> {
+    match Gpu::new() {
+        Ok(g) => {
+            eprintln!("using adapter: {}", g.adapter_name());
+            Some(g)
+        }
+        Err(GpuError::NoAdapter | GpuError::Device(_)) => {
+            eprintln!("skipped: no usable graphics adapter");
+            None
+        }
+        Err(e) => panic!("unexpected error: {e}"),
+    }
+}
+
+fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
+    Object {
+        mesh: Arc::new(mesh),
+        world: Mat4::from_translation(at) * Mat4::from_scale(Vec3::new(1.0, 1.3, 1.0)),
+        material: Material {
+            albedo,
+            metallic: 0.3,
+            roughness: 0.35,
+        },
+        skin,
+        source: None,
+    }
+}
+
+/// A sphere, a cube with a picture that has holes, a floor that crosses the near plane, and two
+/// lights.
+fn scene() -> Scene3d {
+    let texels: Vec<u8> = (0..16)
+        .flat_map(|i| {
+            if (i / 4 + i % 4) % 2 == 0 {
+                [240, 200, 40, 255]
+            } else {
+                [30, 90, 200, if i == 5 { 0 } else { 255 }]
+            }
+        })
+        .collect();
+    let picture = Skin {
+        texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
+        cutoff: Some(0.5),
+        double_sided: true,
+    };
+    let cube = Mesh::cuboid(Vec3::new(1.2, 1.2, 1.2)).unwrap();
+    let uvs = (0..cube.positions().len())
+        .map(|i| [[0.0, 0.0], [1.5, 0.0], [1.5, 1.5], [0.0, 1.5]][i % 4])
+        .collect();
+    let cube = cube.with_uvs(uvs).unwrap();
+    let mut turned = object(
+        cube,
+        Vec3::new(1.0, 0.1, -4.0),
+        Color::new(1.0, 1.0, 1.0, 1.0),
+        picture,
+    );
+    turned.world =
+        turned.world * Mat4::from_quat(orbe_math::Quat::from_axis_angle(Vec3::Y, 0.6).unwrap());
+    Scene3d {
+        objects: vec![
+            object(
+                Mesh::sphere(0.8, 24, 12).unwrap(),
+                Vec3::new(-0.9, 0.0, -4.0),
+                Color::new(0.9, 0.2, 0.2, 1.0),
+                Skin::default(),
+            ),
+            turned,
+            object(
+                Mesh::plane(30.0, 30.0).unwrap(),
+                Vec3::new(0.0, -1.2, 0.0),
+                Color::new(0.6, 0.6, 0.6, 1.0),
+                Skin::default(),
+            ),
+        ],
+        lights: vec![
+            DirectionalLight {
+                direction: Vec3::new(-0.3, -1.0, -0.6),
+                color: Color::new(1.0, 0.95, 0.9, 1.0),
+                energy: 3.0,
+            },
+            DirectionalLight {
+                direction: Vec3::new(1.0, 0.0, -0.2),
+                color: Color::new(0.2, 0.3, 1.0, 1.0),
+                energy: 1.0,
+            },
+        ],
+        camera: Some(Camera3d::default()),
+        ambient: Color::new(0.1, 0.1, 0.1, 1.0),
+    }
+}
+
+/// The share of pixels that differ by more than `by` in any channel.
+fn differing(a: &Image, b: &Image, by: u8) -> f64 {
+    assert_eq!((a.width(), a.height()), (b.width(), b.height()));
+    let pixels = a.pixels().chunks_exact(4).zip(b.pixels().chunks_exact(4));
+    let off = pixels
+        .filter(|(x, y)| x.iter().zip(*y).any(|(p, q)| p.abs_diff(*q) > by))
+        .count();
+    off as f64 / f64::from(a.width() * a.height())
+}
+
+#[test]
+fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let scene = scene();
+    for (w, h) in [(160, 120), (97, 131)] {
+        let reference = render3d(&scene, w, h, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, w, h, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 3);
+        // Only samples exactly on an edge may fall to the other side.
+        assert!(share < 0.005, "{w}x{h}: {share} of the pixels differ");
+    }
+    // The second picture of the same scene comes from what is already on the card.
+    let again = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    assert_eq!(again, gpu.render3d(&scene, 160, 120, CLEAR).unwrap());
+}
+
+#[test]
+fn hostile_scenes_are_drawn_or_refused_without_panicking() {
+    let Some(gpu) = gpu() else { return };
+    let empty = gpu.render3d(&Scene3d::default(), 8, 8, CLEAR).unwrap();
+    assert_eq!(empty, render3d(&Scene3d::default(), 8, 8, CLEAR).unwrap());
+    assert!(gpu.render3d(&scene(), 0, 8, CLEAR).is_err());
+    assert!(gpu.render3d(&scene(), 100_000, 8, CLEAR).is_err());
+    let mut broken = scene();
+    broken.objects[0].world = Mat4::from_scale(Vec3::ZERO);
+    broken.objects[1].material.roughness = f32::NAN;
+    broken.objects[2].world = Mat4::from_translation(Vec3::new(f32::INFINITY, 0.0, 0.0));
+    broken.lights[0].energy = f32::NAN;
+    broken.ambient = Color::new(f32::NAN, 0.0, 0.0, 1.0);
+    gpu.render3d(&broken, 16, 16, CLEAR).unwrap();
+    let mut bright = scene();
+    bright.lights = vec![bright.lights[0]; MAX_LIGHTS + 1];
+    assert!(matches!(
+        gpu.render3d(&bright, 16, 16, CLEAR),
+        Err(GpuError::TooManyLights)
+    ));
+}
+
+/// Not a check: prints how long each renderer takes. Run with
+/// `cargo test --release -p orbe-gpu --test space -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement, not a check"]
+fn timing() {
+    let Some(gpu) = gpu() else { return };
+    let scene = scene();
+    for (w, h) in [(640, 360), (1280, 720)] {
+        gpu.render3d(&scene, w, h, CLEAR).unwrap();
+        let start = std::time::Instant::now();
+        for _ in 0..20 {
+            gpu.render3d(&scene, w, h, CLEAR).unwrap();
+        }
+        let card = start.elapsed() / 20;
+        let start = std::time::Instant::now();
+        for _ in 0..5 {
+            render3d(&scene, w, h, CLEAR).unwrap();
+        }
+        let processor = start.elapsed() / 5;
+        eprintln!("{w}x{h}: card {card:?}, processor {processor:?}");
+    }
+}

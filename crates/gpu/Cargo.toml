@@ -1,6 +1,6 @@
 [package]
 name = "orbe-gpu"
-description = "Orbe's wgpu backend: draws a 2D draw list on the GPU, tested against the CPU rasteriser"
+description = "Orbe's wgpu backend: draws 2D draw lists and 3D scenes on the GPU, tested against the CPU rasteriser"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,6 +10,7 @@ rust-version.workspace = true
 [dependencies]
 orbe-math = { path = "../math" }
 orbe-render = { path = "../render" }
+orbe-render3d = { path = "../render3d" }
 wgpu = "30"
 pollster = "0.4"
 

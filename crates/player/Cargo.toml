@@ -22,6 +22,7 @@ orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
 orbe-render = { path = "../render" }
 orbe-render3d = { path = "../render3d" }
+orbe-gpu = { path = "../gpu" }
 orbe-input = { path = "../input" }
 orbe-project = { path = "../project" }
 orbe-runtime = { path = "../runtime" }

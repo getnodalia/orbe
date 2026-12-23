@@ -1,0 +1,692 @@
+// SPDX-License-Identifier: MIT
+//! The 3D pass: the scene [`orbe_render3d::render3d`] draws, on the graphics card.
+//!
+//! The shader is a port of the CPU rasteriser's shading and picture sampling. The scene is drawn
+//! at twice the size and averaged, as the CPU does, so both agree to rounding except where a
+//! triangle's edge falls exactly on a sample. Meshes and pictures stay on the card between
+//! frames.
+
+use crate::{Gpu, GpuError, COLOR_FORMAT};
+use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
+use orbe_render3d::{Mesh, Object, Scene3d};
+use std::collections::HashMap;
+use std::sync::{Arc, PoisonError};
+
+/// Most directional lights one picture may have on the card.
+pub const MAX_LIGHTS: usize = 16;
+
+const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+/// Bytes of one vertex: position, normal and picture coordinates.
+const STRIDE: u64 = 32;
+/// Floats in the frame's uniform: view matrix, projection, eye, ambient, count and the lights.
+const FRAME_FLOATS: usize = 16 + 4 * 4 + MAX_LIGHTS * 8;
+/// Floats in one object's uniform: two matrices, colour and settings.
+const OBJECT_FLOATS: usize = 16 + 16 + 4 + 4;
+
+const SHADER: &str = r#"
+struct Light { towards: vec4<f32>, radiance: vec4<f32> };
+struct Frame {
+    view: mat4x4<f32>,
+    projection: vec4<f32>,
+    eye: vec4<f32>,
+    ambient: vec4<f32>,
+    count: vec4<f32>,
+    lights: array<Light, 16>,
+};
+struct Object {
+    model: mat4x4<f32>,
+    normal: mat4x4<f32>,
+    albedo: vec4<f32>,
+    // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided
+    surface: vec4<f32>,
+};
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(1) @binding(0) var<uniform> object: Object;
+@group(1) @binding(1) var picture: texture_2d<f32>;
+
+struct VertexIn {
+    @location(0) position: vec3<f32>,
+    @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>,
+};
+
+struct VertexOut {
+    @builtin(position) clip: vec4<f32>,
+    @location(0) world: vec3<f32>,
+    @location(1) normal: vec3<f32>,
+    @location(2) uv: vec2<f32>,
+};
+
+@vertex
+fn vs_main(v: VertexIn) -> VertexOut {
+    var out: VertexOut;
+    let world = object.model * vec4<f32>(v.position, 1.0);
+    let view = frame.view * world;
+    let p = frame.projection;
+    out.clip = vec4<f32>(p.x * view.x, p.y * view.y, p.z * view.z + p.w, -view.z);
+    out.world = world.xyz;
+    out.normal = (object.normal * vec4<f32>(v.normal, 0.0)).xyz;
+    out.uv = v.uv;
+    return out;
+}
+
+fn texel(p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
+    return textureLoad(picture, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
+}
+
+fn sample(uv: vec2<f32>) -> vec4<f32> {
+    let dims = vec2<i32>(textureDimensions(picture));
+    let g = fract(uv) * vec2<f32>(dims) - vec2<f32>(0.5, 0.5);
+    let base = floor(g);
+    let w = g - base;
+    let p = vec2<i32>(base);
+    let top = mix(texel(p, dims), texel(p + vec2<i32>(1, 0), dims), w.x);
+    let bottom = mix(texel(p + vec2<i32>(0, 1), dims), texel(p + vec2<i32>(1, 1), dims), w.x);
+    return mix(top, bottom, w.y);
+}
+
+const PI: f32 = 3.14159265358979;
+
+@fragment
+fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    let flags = u32(object.surface.w);
+    if (!front && (flags & 2u) == 0u) { discard; }
+    var albedo = object.albedo.rgb;
+    var alpha = object.albedo.a;
+    if ((flags & 1u) != 0u) {
+        let t = sample(v.uv);
+        albedo = albedo * t.rgb;
+        alpha = alpha * t.a;
+    }
+    if (object.surface.z >= 0.0 && alpha < object.surface.z) { discard; }
+    var n = v.normal;
+    if (!front) { n = -n; }
+    let length_squared = dot(n, n);
+    if (!(length_squared > 0.0)) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
+    n = n / sqrt(length_squared);
+    let to_eye = frame.eye.xyz - v.world;
+    var view = n;
+    if (dot(to_eye, to_eye) > 0.0) { view = normalize(to_eye); }
+    let metallic = object.surface.x;
+    let roughness = object.surface.y;
+    let a = roughness * roughness;
+    let a2 = a * a;
+    let k = (roughness + 1.0) * (roughness + 1.0) / 8.0;
+    let f0 = mix(vec3<f32>(0.04), albedo, metallic);
+    let diffuse_color = albedo * (1.0 - metallic);
+    let n_dot_v = max(dot(n, view), 1e-4);
+    var out = diffuse_color * frame.ambient.rgb;
+    let count = u32(frame.count.x);
+    for (var i = 0u; i < count; i = i + 1u) {
+        let l = frame.lights[i].towards.xyz;
+        let n_dot_l = dot(n, l);
+        if (n_dot_l <= 0.0) { continue; }
+        var h = n;
+        if (dot(l + view, l + view) > 0.0) { h = normalize(l + view); }
+        let n_dot_h = max(dot(n, h), 0.0);
+        let v_dot_h = max(dot(view, h), 0.0);
+        let denom = n_dot_h * n_dot_h * (a2 - 1.0) + 1.0;
+        let d = a2 / max(PI * denom * denom, 1e-6);
+        let g = (n_dot_l / (n_dot_l * (1.0 - k) + k)) * (n_dot_v / (n_dot_v * (1.0 - k) + k));
+        let fresnel = pow(max(1.0 - v_dot_h, 0.0), 5.0);
+        let f = f0 + (vec3<f32>(1.0) - f0) * fresnel;
+        let specular = f * (d * g / max(4.0 * n_dot_l * n_dot_v, 1e-4));
+        let diffuse = (vec3<f32>(1.0) - f) * (1.0 / PI) * diffuse_color;
+        out = out + (diffuse + specular) * frame.lights[i].radiance.rgb * n_dot_l;
+    }
+    return vec4<f32>(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+}
+"#;
+
+/// Averages blocks of 2x2 samples into the picture.
+const RESOLVE_SHADER: &str = r#"
+@group(0) @binding(0) var samples: texture_2d<f32>;
+
+@vertex
+fn vs_main(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+    let p = vec2<f32>(f32((i << 1u) & 2u), f32(i & 2u));
+    return vec4<f32>(p * 2.0 - vec2<f32>(1.0, 1.0), 0.0, 1.0);
+}
+
+@fragment
+fn fs_main(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
+    let p = vec2<i32>(at.xy) * 2;
+    return (textureLoad(samples, p, 0)
+        + textureLoad(samples, p + vec2<i32>(1, 0), 0)
+        + textureLoad(samples, p + vec2<i32>(0, 1), 0)
+        + textureLoad(samples, p + vec2<i32>(1, 1), 0)) * 0.25;
+}
+"#;
+
+/// A mesh on the card. The source is held so its address keeps naming it.
+struct MeshBuffers {
+    _source: Arc<Mesh>,
+    vertices: wgpu::Buffer,
+    indices: wgpu::Buffer,
+    count: u32,
+    frame: u64,
+}
+
+struct Picture {
+    _source: Option<Arc<Texture>>,
+    view: wgpu::TextureView,
+    frame: u64,
+}
+
+/// What stays on the card between pictures.
+#[derive(Default)]
+pub(crate) struct Cache {
+    meshes: HashMap<usize, MeshBuffers>,
+    pictures: HashMap<usize, Picture>,
+    frame: u64,
+}
+
+pub(crate) struct Pipelines {
+    scene: wgpu::RenderPipeline,
+    resolve: wgpu::RenderPipeline,
+}
+
+impl Pipelines {
+    pub(crate) fn new(device: &wgpu::Device) -> Pipelines {
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("orbe 3d"),
+            source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+        });
+        let resolve_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("orbe 3d resolve"),
+            source: wgpu::ShaderSource::Wgsl(RESOLVE_SHADER.into()),
+        });
+        let attr = |format, offset, shader_location| wgpu::VertexAttribute {
+            format,
+            offset,
+            shader_location,
+        };
+        use wgpu::VertexFormat::{Float32x2, Float32x3};
+        let attributes = [
+            attr(Float32x3, 0, 0),
+            attr(Float32x3, 12, 1),
+            attr(Float32x2, 24, 2),
+        ];
+        let target = [Some(wgpu::ColorTargetState {
+            format: COLOR_FORMAT,
+            blend: None,
+            write_mask: wgpu::ColorWrites::ALL,
+        })];
+        let scene = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("orbe 3d"),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &module,
+                entry_point: Some("vs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                buffers: &[Some(wgpu::VertexBufferLayout {
+                    array_stride: STRIDE,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &attributes,
+                })],
+            },
+            // Back faces are dropped in the shader, so one pipeline serves both kinds.
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: DEPTH_FORMAT,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &module,
+                entry_point: Some("fs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                targets: &target,
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+        let resolve = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("orbe 3d resolve"),
+            layout: None,
+            vertex: wgpu::VertexState {
+                module: &resolve_module,
+                entry_point: Some("vs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                buffers: &[],
+            },
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: wgpu::MultisampleState::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &resolve_module,
+                entry_point: Some("fs_main"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                targets: &target,
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+        Pipelines { scene, resolve }
+    }
+}
+
+fn bytes(floats: &[f32]) -> Vec<u8> {
+    floats.iter().flat_map(|f| f.to_le_bytes()).collect()
+}
+
+fn finite(v: f32, or: f32) -> f32 {
+    if v.is_finite() {
+        v
+    } else {
+        or
+    }
+}
+
+fn unit(v: f32) -> f32 {
+    finite(v, 0.0).clamp(0.0, 1.0)
+}
+
+/// The matrix as sixteen floats, column after column.
+fn columns(m: &Mat4) -> impl Iterator<Item = f32> + '_ {
+    m.cols.iter().flatten().copied()
+}
+
+/// The inverse transpose of the 3x3 part, which keeps normals perpendicular under uneven scale.
+fn normal_matrix(model: &Mat4) -> Option<Mat4> {
+    let mut linear = *model;
+    linear.cols[3] = [0.0, 0.0, 0.0, 1.0];
+    let inverse = linear.inverse()?;
+    let mut out = Mat4::IDENTITY;
+    for (c, col) in out.cols.iter_mut().enumerate() {
+        for (r, v) in col.iter_mut().enumerate() {
+            *v = inverse
+                .cols
+                .get(r)
+                .and_then(|x| x.get(c))
+                .copied()
+                .unwrap_or(0.0);
+        }
+    }
+    Some(out)
+}
+
+/// The frame's uniform, or `None` when the scene has no camera that can see.
+fn frame_uniform(scene: &Scene3d, aspect: f32) -> Result<Option<Vec<f32>>, GpuError> {
+    let Some(camera) = &scene.camera else {
+        return Ok(None);
+    };
+    let ok = camera.fov_y.is_finite()
+        && camera.fov_y > 0.0
+        && camera.fov_y < std::f32::consts::PI
+        && camera.near.is_finite()
+        && camera.near > 0.0
+        && camera.far.is_finite()
+        && camera.far > camera.near;
+    let (true, Some(view)) = (ok, camera.world.inverse()) else {
+        return Ok(None);
+    };
+    let focal = 1.0 / (camera.fov_y / 2.0).tan();
+    let (near, far) = (camera.near, camera.far);
+    let eye = camera.world.transform_point(Vec3::ZERO);
+    let mut out: Vec<f32> = columns(&view).collect();
+    out.extend([
+        focal / aspect,
+        focal,
+        far / (near - far),
+        near * far / (near - far),
+    ]);
+    out.extend([eye.x, eye.y, eye.z, 0.0]);
+    let a = scene.ambient;
+    out.extend([finite(a.r, 0.0), finite(a.g, 0.0), finite(a.b, 0.0), 0.0]);
+    let lights: Vec<[f32; 8]> = scene
+        .lights
+        .iter()
+        .filter_map(|light| {
+            let l = (-light.direction).normalized()?;
+            let energy = finite(light.energy, 0.0).max(0.0);
+            let c = light.color;
+            Some([
+                l.x,
+                l.y,
+                l.z,
+                0.0,
+                finite(c.r * energy, 0.0),
+                finite(c.g * energy, 0.0),
+                finite(c.b * energy, 0.0),
+                0.0,
+            ])
+        })
+        .collect();
+    if lights.len() > MAX_LIGHTS {
+        return Err(GpuError::TooManyLights);
+    }
+    out.extend([lights.len() as f32, 0.0, 0.0, 0.0]);
+    out.extend(lights.iter().flatten());
+    out.resize(FRAME_FLOATS, 0.0);
+    Ok(Some(out))
+}
+
+/// One object's uniform, or `None` when its transform flattens it or is not a number.
+fn object_uniform(object: &Object) -> Option<Vec<f32>> {
+    let normal = normal_matrix(&object.world)?;
+    let mut out: Vec<f32> = columns(&object.world).chain(columns(&normal)).collect();
+    if !out.iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let m = &object.material;
+    out.extend([
+        unit(m.albedo.r),
+        unit(m.albedo.g),
+        unit(m.albedo.b),
+        finite(m.albedo.a, 1.0),
+    ]);
+    let flags = u32::from(object.skin.texture.is_some()) + 2 * u32::from(object.skin.double_sided);
+    out.extend([
+        finite(m.metallic, 0.0).clamp(0.0, 1.0),
+        finite(m.roughness, 1.0).clamp(0.04, 1.0),
+        object.skin.cutoff.map_or(-1.0, |c| finite(c, 0.5).max(0.0)),
+        flags as f32,
+    ]);
+    Some(out)
+}
+
+impl Gpu {
+    fn buffer(&self, label: &str, usage: wgpu::BufferUsages, data: &[u8]) -> wgpu::Buffer {
+        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some(label),
+            size: data.len() as u64,
+            usage: usage | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        self.queue.write_buffer(&buffer, 0, data);
+        buffer
+    }
+
+    /// The mesh's buffers, uploaded the first time it is drawn.
+    fn mesh<'c>(&self, cache: &'c mut Cache, mesh: &Arc<Mesh>) -> &'c MeshBuffers {
+        let frame = cache.frame;
+        let entry = cache
+            .meshes
+            .entry(Arc::as_ptr(mesh) as usize)
+            .or_insert_with(|| {
+                let uvs = mesh.uvs();
+                let data: Vec<f32> = mesh
+                    .positions()
+                    .iter()
+                    .zip(mesh.normals())
+                    .enumerate()
+                    .flat_map(|(i, (p, n))| {
+                        let uv = uvs.get(i).copied().unwrap_or([0.0, 0.0]);
+                        [p.x, p.y, p.z, n.x, n.y, n.z, uv[0], uv[1]]
+                    })
+                    .collect();
+                let indices: Vec<u8> = mesh
+                    .indices()
+                    .iter()
+                    .flat_map(|i| i.to_le_bytes())
+                    .collect();
+                MeshBuffers {
+                    _source: Arc::clone(mesh),
+                    vertices: self.buffer(
+                        "orbe 3d vertices",
+                        wgpu::BufferUsages::VERTEX,
+                        &bytes(&data),
+                    ),
+                    indices: self.buffer("orbe 3d indices", wgpu::BufferUsages::INDEX, &indices),
+                    count: mesh.indices().len() as u32,
+                    frame,
+                }
+            });
+        entry.frame = frame;
+        entry
+    }
+
+    /// The picture on the card; a white one for surfaces without.
+    fn picture(
+        &self,
+        cache: &mut Cache,
+        texture: Option<&Arc<Texture>>,
+    ) -> Result<wgpu::TextureView, GpuError> {
+        let frame = cache.frame;
+        let key = texture.map_or(0, |t| Arc::as_ptr(t) as usize);
+        if let Some(found) = cache.pictures.get_mut(&key) {
+            found.frame = frame;
+            return Ok(found.view.clone());
+        }
+        let max_side = self.device.limits().max_texture_dimension_2d;
+        let view = match texture {
+            Some(t) => self.upload(t, max_side)?,
+            None => {
+                let white = Texture::from_rgba8(1, 1, &[255; 4])?;
+                self.upload(&white, max_side)?
+            }
+        };
+        cache.pictures.insert(
+            key,
+            Picture {
+                _source: texture.cloned(),
+                view: view.clone(),
+                frame,
+            },
+        );
+        Ok(view)
+    }
+
+    /// Draws `scene` into a new `width` x `height` image on a background of `clear`, as
+    /// [`orbe_render3d::render3d`] does.
+    pub fn render3d(
+        &self,
+        scene: &Scene3d,
+        width: u32,
+        height: u32,
+        clear: Color,
+    ) -> Result<Image, GpuError> {
+        check_size(width, height)?;
+        // A device that refuses something must not take the program with it.
+        let invalid = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let memory = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        let drawn = self.draw3d(scene, width, height, clear);
+        let failed = [
+            pollster::block_on(memory.pop()),
+            pollster::block_on(invalid.pop()),
+        ];
+        if let Some(error) = failed.into_iter().flatten().next() {
+            *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Cache::default();
+            return Err(GpuError::Device(error.to_string()));
+        }
+        drawn
+    }
+
+    fn draw3d(
+        &self,
+        scene: &Scene3d,
+        width: u32,
+        height: u32,
+        clear: Color,
+    ) -> Result<Image, GpuError> {
+        let device = &self.device;
+        let max_side = device.limits().max_texture_dimension_2d;
+        if width > max_side || height > max_side {
+            return Err(GpuError::Image(RenderError::TooLarge));
+        }
+        // The same rule as the processor's renderer for when to draw at twice the size.
+        let twice = u64::from(width) * u64::from(height) * 4 <= MAX_PIXELS / 4
+            && width.max(height) * 2 <= max_side;
+        let samples = if twice { 2 } else { 1 };
+        let target = |w: u32, h: u32, format, usage| {
+            device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("orbe 3d target"),
+                size: wgpu::Extent3d {
+                    width: w,
+                    height: h,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format,
+                usage,
+                view_formats: &[],
+            })
+        };
+        let drawn_usage = wgpu::TextureUsages::RENDER_ATTACHMENT
+            | if twice {
+                wgpu::TextureUsages::TEXTURE_BINDING
+            } else {
+                wgpu::TextureUsages::COPY_SRC
+            };
+        let color = target(width * samples, height * samples, COLOR_FORMAT, drawn_usage);
+        let depth = target(
+            width * samples,
+            height * samples,
+            DEPTH_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT,
+        );
+        let color_view = color.create_view(&wgpu::TextureViewDescriptor::default());
+        let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
+
+        let frame = frame_uniform(scene, width as f32 / height as f32)?;
+        let mut cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
+        cache.frame = cache.frame.wrapping_add(1);
+        let mut draws = Vec::new();
+        let frame_group = frame.map(|floats| {
+            let uniform = self.buffer(
+                "orbe 3d frame",
+                wgpu::BufferUsages::UNIFORM,
+                &bytes(&floats),
+            );
+            device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("orbe 3d frame"),
+                layout: &self.space.scene.get_bind_group_layout(0),
+                entries: &[wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: uniform.as_entire_binding(),
+                }],
+            })
+        });
+        if frame_group.is_some() {
+            for object in &scene.objects {
+                let Some(floats) = object_uniform(object) else {
+                    continue;
+                };
+                debug_assert_eq!(floats.len(), OBJECT_FLOATS);
+                let view = self.picture(&mut cache, object.skin.texture.as_ref())?;
+                let uniform = self.buffer(
+                    "orbe 3d object",
+                    wgpu::BufferUsages::UNIFORM,
+                    &bytes(&floats),
+                );
+                let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    label: Some("orbe 3d object"),
+                    layout: &self.space.scene.get_bind_group_layout(1),
+                    entries: &[
+                        wgpu::BindGroupEntry {
+                            binding: 0,
+                            resource: uniform.as_entire_binding(),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 1,
+                            resource: wgpu::BindingResource::TextureView(&view),
+                        },
+                    ],
+                });
+                let mesh = self.mesh(&mut cache, &object.mesh);
+                draws.push((
+                    mesh.vertices.clone(),
+                    mesh.indices.clone(),
+                    mesh.count,
+                    group,
+                ));
+            }
+        }
+        // What this picture did not use leaves the card.
+        let now = cache.frame;
+        cache.meshes.retain(|_, m| m.frame == now);
+        cache.pictures.retain(|_, p| p.frame == now);
+        drop(cache);
+
+        let alpha = unit(clear.a);
+        let premul = |v: f32| f64::from(unit(v) * alpha);
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("orbe 3d"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &color_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color {
+                            r: premul(clear.r),
+                            g: premul(clear.g),
+                            b: premul(clear.b),
+                            a: f64::from(alpha),
+                        }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Discard,
+                    }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            if let Some(frame_group) = &frame_group {
+                pass.set_pipeline(&self.space.scene);
+                pass.set_bind_group(0, frame_group, &[]);
+                for (vertices, indices, count, group) in &draws {
+                    pass.set_bind_group(1, group, &[]);
+                    pass.set_vertex_buffer(0, vertices.slice(..));
+                    pass.set_index_buffer(indices.slice(..), wgpu::IndexFormat::Uint32);
+                    pass.draw_indexed(0..*count, 0, 0..1);
+                }
+            }
+        }
+        if !twice {
+            return self.read_back(encoder, &color, width, height);
+        }
+        let resolved = target(
+            width,
+            height,
+            COLOR_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        );
+        let resolved_view = resolved.create_view(&wgpu::TextureViewDescriptor::default());
+        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("orbe 3d resolve"),
+            layout: &self.space.resolve.get_bind_group_layout(0),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&color_view),
+            }],
+        });
+        {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("orbe 3d resolve"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &resolved_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_pipeline(&self.space.resolve);
+            pass.set_bind_group(0, &group, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        self.read_back(encoder, &resolved, width, height)
+    }
+}
