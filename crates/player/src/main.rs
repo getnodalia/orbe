@@ -18,7 +18,7 @@ use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
 use orbe_player::Content;
 use orbe_render::{build_draw_list_with, render, MAX_DIMENSION};
-use orbe_render3d::{build_scene3d, is_space, prepare, render3d, Orbit};
+use orbe_render3d::{build_scene3d_with, is_space, prepare_with, render3d, Orbit};
 use orbe_runtime::Game;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -218,7 +218,7 @@ impl Player {
     fn new(loaded: Result<Content, String>) -> Player {
         let state = loaded.map(|content| {
             let mut orbit = Orbit::default();
-            orbit.frame(&build_scene3d(&content.tree));
+            orbit.frame(&build_scene3d_with(&content.tree, &content.models));
             let game = Game::new(content.tree.clone(), content.project.input.clone());
             let last_error = content.problems.first().cloned();
             Running {
@@ -383,7 +383,8 @@ impl Running {
             orbe_render::scene_camera(tree, &self.content.textures)
         };
         let image = if is_space(tree) {
-            render3d(&prepare(tree, &self.orbit, false), w, h, CLEAR)
+            let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
+            render3d(&scene, w, h, CLEAR)
         } else {
             render(
                 &build_draw_list_with(tree, &self.content.textures),

@@ -14,11 +14,14 @@ use orbe_core::{ResPath, Scheme, Variant};
 use orbe_export::Pack;
 use orbe_project::Project;
 use orbe_render::{Font, Texture, Textures, MAX_FONTS};
+use orbe_render3d::{model_paths, Model3d, Models};
 use orbe_scene::SceneTree;
 use std::collections::BTreeSet;
 
 /// Most distinct images one game may load.
 pub const MAX_IMAGES: usize = 1024;
+/// Most distinct model files one game may load.
+pub const MAX_MODELS: usize = 256;
 
 /// A game ready to run.
 pub struct Content {
@@ -30,6 +33,8 @@ pub struct Content {
     pub textures: Textures,
     /// How many images were loaded.
     pub images: usize,
+    /// The model files the scene's meshes name.
+    pub models: Models,
     /// The game's files, for what a script or a sound asks for while it runs.
     pack: Pack,
     /// The folders the first scene sits in, where a plain path starts.
@@ -119,8 +124,23 @@ impl Content {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        let mut models = Models::default();
+        for (n, value) in model_paths(&tree).into_iter().enumerate() {
+            if n >= MAX_MODELS {
+                problems.push("the scene names too many models".into());
+                break;
+            }
+            match load_model(pack, &folder, value) {
+                Ok(model) => {
+                    problems.extend(model.warnings.iter().map(|w| format!("{value}: {w}")));
+                    models.insert(value, model);
+                }
+                Err(e) => problems.push(format!("{value}: {e}")),
+            }
+        }
         Ok(Content {
             project,
+            models,
             tree,
             textures,
             images,
@@ -139,6 +159,19 @@ impl Content {
         let bytes = self.pack.get(&key).ok_or("the sound is not in the game")?;
         Ok((format!("res://{key}"), bytes))
     }
+}
+
+/// Reads the model file `value` names, and the files it names beside itself.
+fn load_model(pack: &Pack, folder: &[String], value: &str) -> Result<Model3d, String> {
+    let key = key_for(folder, value).ok_or("the path must be inside the game")?;
+    let bytes = pack.get(&key).ok_or("the model is not in the game")?;
+    let beside = scene_folder(&format!("res://{key}"));
+    Model3d::read(bytes, &mut |name| {
+        let key = key_for(&beside, name).ok_or("the path must be inside the game")?;
+        pack.get(&key)
+            .map(<[u8]>::to_vec)
+            .ok_or_else(|| "the file is not in the game".into())
+    })
 }
 
 /// The folders a `res://` scene path sits in.
@@ -285,6 +318,32 @@ mod tests {
         assert!(c.sound("missing.wav").is_err());
         assert!(c.sound("../../x.wav").is_err());
         assert!(c.sound("user://x.wav").is_err());
+    }
+
+    #[test]
+    fn a_model_and_the_file_beside_it_are_read_from_the_pack() {
+        let gltf = br#"{"asset":{"version":"2.0"},"buffers":[{"uri":"t.bin","byteLength":36}],
+            "bufferViews":[{"buffer":0,"byteLength":36}],
+            "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"}],
+            "meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}]}"#;
+        let mut bin = Vec::new();
+        for v in [0.0f32, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0] {
+            bin.extend(v.to_le_bytes());
+        }
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        for (name, mesh) in [("A", "../art/t.gltf"), ("B", "res://art/gone.glb")] {
+            let n = t.add_child(root, name, "MeshInstance3D").unwrap();
+            t.set_property(n, "mesh", Variant::from(mesh)).unwrap();
+        }
+        let mut p = game(&t.to_text());
+        p.insert("art/t.gltf", gltf.to_vec()).unwrap();
+        p.insert("art/t.bin", bin).unwrap();
+        let c = Content::from_pack(&p).unwrap();
+        let model = c.models.get("../art/t.gltf").unwrap();
+        assert_eq!(model.parts.len(), 1);
+        assert_eq!(c.problems.len(), 1, "{:?}", c.problems);
+        assert!(c.problems[0].starts_with("res://art/gone.glb: "));
     }
 
     #[test]
