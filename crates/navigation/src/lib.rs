@@ -12,7 +12,7 @@ mod agent;
 mod avoid;
 mod map;
 pub use agent::{Agent, Event, Goal};
-pub use avoid::{safe_velocity, Mover, Wish, MAX_NEIGHBOURS};
+pub use avoid::{safe_velocity, Mover, Wall, Wish, MAX_NEIGHBOURS};
 pub use map::{length, Area, Link, Map, Margins, Shape, MAX_POLYGONS};
 
 use orbe_math::Vec2;

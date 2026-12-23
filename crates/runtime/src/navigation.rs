@@ -39,7 +39,9 @@
 //! `_velocity_computed(safe_velocity)`. It goes by `radius`, `max_speed`, `neighbor_distance`,
 //! `max_neighbors`, `time_horizon_agents`, `avoidance_layers`, `avoidance_mask` and
 //! `avoidance_priority`, and in 3D by `height`. An obstacle with a `radius` is gone round as it is,
-//! or as its `velocity` says it moves; obstacles made of `vertices` are not yet.
+//! or as its `velocity` says it moves. The outline its `vertices` draw stands still: wound one way
+//! it keeps agents out of it, and the other way in, from the first axis to the second (`x` to `z`
+//! in 3D). `time_horizon_obstacles` says how long ahead an agent minds it.
 
 use crate::animation::Called;
 use orbe_collision::{flag, number, space};
@@ -47,7 +49,7 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{Vec2, Vec3};
 use orbe_navigation::{
     length, safe_velocity, triangles, Agent, Area, Event, Goal, Link, Map, Margins, Mover, Shape,
-    Wish, MAX_POLYGONS,
+    Wall, Wish, MAX_POLYGONS,
 };
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
@@ -57,6 +59,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 const MAX_CORNERS: usize = 4 * MAX_POLYGONS;
 /// Most agents and obstacles of a scene that keep clear of each other.
 const MAX_MOVERS: usize = 4096;
+/// Most edges of obstacles in a scene.
+const MAX_WALLS: usize = 16_384;
 /// How deep the lists of a region may be.
 const MAX_DEPTH: usize = 4;
 
@@ -235,6 +239,37 @@ impl World {
             };
             movers.push((h, mover, [at.y, at.y + size(h, "height", 1.0)]));
         }
+        // The edges of the outlines, with the heights each takes up.
+        let mut walls: Vec<(Wall, [f32; 2])> = Vec::new();
+        for &h in obstacles.iter().take(MAX_MOVERS) {
+            if !flag(tree, h, "avoidance_enabled", true) {
+                continue;
+            }
+            let Some(Variant::Array(vertices)) = tree.property(h, "vertices") else {
+                continue;
+            };
+            let at = place(tree, h);
+            let corners: Vec<Vec3> = vertices
+                .iter()
+                .take(MAX_WALLS - walls.len())
+                .filter_map(|v| point(Some(v)))
+                .map(&at)
+                .collect();
+            if corners.len() < 2 {
+                continue;
+            }
+            let layers = bits(h, "avoidance_layers");
+            let base = at(Vec3::ZERO).y;
+            let heights = [base, base + size(h, "height", 1.0)];
+            for (a, b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+                let wall = Wall {
+                    from: Vec2::new(a.x, a.z),
+                    to: Vec2::new(b.x, b.z),
+                    layers,
+                };
+                walls.push((wall, heights));
+            }
+        }
         let mut chosen = Vec::new();
         for (h, me, heights) in movers.iter().take(avoiding.len()) {
             let wanted = point(tree.property(*h, "velocity")).unwrap_or(Vec3::ZERO);
@@ -242,6 +277,7 @@ impl World {
                 velocity: Vec2::new(wanted.x, wanted.z),
                 max_speed: size(*h, "max_speed", max_speed),
                 horizon: size(*h, "time_horizon_agents", 1.0),
+                wall_horizon: size(*h, "time_horizon_obstacles", 0.0),
                 distance: size(*h, "neighbor_distance", distance),
                 neighbours: size(*h, "max_neighbors", 10.0) as usize,
                 mask: bits(*h, "avoidance_mask"),
@@ -254,7 +290,13 @@ impl World {
                 })
                 .map(|(_, m, _)| *m)
                 .collect();
-            chosen.push((*h, safe_velocity(me, &wish, &others, dt), wanted.y));
+            let around: Vec<Wall> = walls
+                .iter()
+                .filter(|(_, theirs)| flat || (theirs[0] <= heights[1] && heights[0] <= theirs[1]))
+                .map(|(w, _)| *w)
+                .collect();
+            let safe = safe_velocity(me, &wish, &others, &around, dt);
+            chosen.push((*h, safe, wanted.y));
         }
         let mut calls = Vec::new();
         for (h, safe, rising) in chosen {

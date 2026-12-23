@@ -317,6 +317,8 @@ fn hostile_navigation_nodes_do_no_harm() {
                     "max_speed",
                     "neighbor_distance",
                     "max_neighbors",
+                    "vertices",
+                    "time_horizon_obstacles",
                 ],
             ),
             ("Body", &["position", "scale"]),
@@ -396,4 +398,28 @@ fn an_agent_goes_round_an_obstacle_and_one_without_avoidance_is_left_alone() {
     }
     assert!(x_and_y(&g, "Left").x > 40.0, "{:?}", x_and_y(&g, "Left"));
     assert_eq!(x_and_y(&g, "Right"), Vec2::new(100.0, 0.0));
+}
+
+#[test]
+fn an_agent_stops_at_the_outline_of_an_obstacle() {
+    let mut t = head_on();
+    let right = t.find(t.root(), "Right/Agent").unwrap();
+    t.set_property(right, "avoidance_enabled", Variant::Bool(false))
+        .unwrap();
+    let corners = [(30.0, -40.0), (60.0, -40.0), (60.0, 40.0), (30.0, 40.0)];
+    let vertices = corners.iter().map(|c| v2(c.0, c.1)).collect();
+    add(
+        &mut t,
+        "",
+        "NavigationObstacle2D",
+        "Block",
+        &[("vertices", Variant::Array(vertices))],
+    );
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..120 {
+        g.update(1.0 / 60.0);
+        assert!(x_and_y(&g, "Left").x < 20.5, "{:?}", x_and_y(&g, "Left"));
+    }
+    assert!(x_and_y(&g, "Left").x > 19.0, "{:?}", x_and_y(&g, "Left"));
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
 }

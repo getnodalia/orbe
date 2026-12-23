@@ -4,6 +4,9 @@
 //! This is the optimal reciprocal collision avoidance of van den Berg, Guy, Lin and Manocha: each
 //! other thing forbids half of the plane of velocities, and the one chosen is the nearest to the
 //! wanted one that no half forbids. Two that avoid each other each take half of the turn.
+//!
+//! A wall is an edge that does not move and takes no turn: the speed towards its nearest point is
+//! held to what can be covered before touching it. What walls forbid is never given up for others.
 
 use orbe_math::Vec2;
 
@@ -32,6 +35,18 @@ pub struct Mover {
     pub yields: bool,
 }
 
+/// An edge of something that stands still. It is in the way of those on the right of the line
+/// from `from` to `to`, where an angle grows from the first axis to the second.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Wall {
+    /// Where it starts.
+    pub from: Vec2,
+    /// Where it ends.
+    pub to: Vec2,
+    /// The layers it is on.
+    pub layers: u32,
+}
+
 /// What a mover would like to do.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Wish {
@@ -41,6 +56,8 @@ pub struct Wish {
     pub max_speed: f32,
     /// For how long ahead the chosen velocity has to be safe.
     pub horizon: f32,
+    /// The same, for walls.
+    pub wall_horizon: f32,
     /// How far it looks.
     pub distance: f32,
     /// How many others it takes into account.
@@ -70,8 +87,8 @@ fn normal(v: Vec2) -> Vec2 {
 }
 
 /// The velocity `me` should take for the next `dt` seconds: as near to what it wishes as it can be
-/// without running into any of `others`.
-pub fn safe_velocity(me: &Mover, wish: &Wish, others: &[Mover], dt: f32) -> Vec2 {
+/// without running into any of `others` or `walls`.
+pub fn safe_velocity(me: &Mover, wish: &Wish, others: &[Mover], walls: &[Wall], dt: f32) -> Vec2 {
     let speed = if wish.max_speed.is_finite() {
         wish.max_speed.max(0.0)
     } else {
@@ -101,17 +118,16 @@ pub fn safe_velocity(me: &Mover, wish: &Wish, others: &[Mover], dt: f32) -> Vec2
     near.sort_by(|a, b| a.0.total_cmp(&b.0));
     near.truncate(wish.neighbours.min(MAX_NEIGHBOURS));
 
-    let lines: Vec<Line> = near
-        .iter()
-        .map(|(_, o)| {
-            let share = if o.yields && o.priority <= me.priority {
-                0.5
-            } else {
-                1.0
-            };
-            forbidden(me, o, horizon, step, share)
-        })
-        .collect();
+    let mut lines = against(me, wish, walls, speed, step);
+    let fixed = lines.len();
+    lines.extend(near.iter().map(|(_, o)| {
+        let share = if o.yields && o.priority <= me.priority {
+            0.5
+        } else {
+            1.0
+        };
+        forbidden(me, o, horizon, step, share)
+    }));
 
     let wanted = if lines.is_empty() {
         wish.velocity
@@ -121,10 +137,62 @@ pub fn safe_velocity(me: &Mover, wish: &Wish, others: &[Mover], dt: f32) -> Vec2
         Vec2::new(v.x * cos - v.y * sin, v.x * sin + v.y * cos)
     };
     let (failed, mut best) = solve(&lines, speed, wanted, false);
-    if failed < lines.len() {
-        best = least_bad(&lines, failed, speed, best);
+    // When the walls alone cannot all be kept, the nearest ones have been.
+    if failed >= fixed && failed < lines.len() {
+        best = least_bad(&lines, fixed, failed, speed, best);
     }
     best
+}
+
+/// The lines that keep `me` clear of the walls within reach, the nearest first.
+fn against(me: &Mover, wish: &Wish, walls: &[Wall], speed: f32, dt: f32) -> Vec<Line> {
+    let horizon = if wish.wall_horizon.is_finite() {
+        wish.wall_horizon.max(dt)
+    } else {
+        dt
+    };
+    let radius = me.radius.max(0.0);
+    let mut near: Vec<(f32, Vec2)> = walls
+        .iter()
+        .filter(|w| w.from.is_finite() && w.to.is_finite() && w.layers & wish.mask != 0)
+        .filter_map(|w| {
+            let along = w.to - w.from;
+            let long = along.dot(along);
+            // Only from the side it faces.
+            if long <= EPSILON || det(along, me.position - w.from) > 0.0 {
+                return None;
+            }
+            let t = ((me.position - w.from).dot(along) / long).clamp(0.0, 1.0);
+            let apart = me.position - (w.from + along * t);
+            let gap = apart.length();
+            if gap - radius > speed * (horizon + dt) {
+                return None;
+            }
+            let out = if gap > EPSILON {
+                apart * (1.0 / gap)
+            } else {
+                normal(Vec2::new(along.y, -along.x))
+            };
+            Some((gap, out))
+        })
+        .collect();
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near.truncate(MAX_NEIGHBOURS);
+    near.iter()
+        .map(|&(gap, out)| {
+            let room = gap - radius;
+            // Touching it: get apart within this step, as fast as it can.
+            let least = if room > 0.0 {
+                -room / horizon
+            } else {
+                (-room / dt).min(speed)
+            };
+            Line {
+                point: out * least,
+                direction: Vec2::new(out.y, -out.x),
+            }
+        })
+        .collect()
 }
 
 /// The line that keeps `me` clear of `other`.
@@ -232,33 +300,31 @@ fn solve(lines: &[Line], speed: f32, wanted: Vec2, outward: bool) -> (usize, Vec
     (lines.len(), result)
 }
 
-/// When no velocity keeps every line, the one that breaks them by the least.
-fn least_bad(lines: &[Line], first: usize, speed: f32, mut result: Vec2) -> Vec2 {
+/// When no velocity keeps every line, the one that breaks them by the least. The first `fixed`
+/// lines are kept whatever happens.
+fn least_bad(lines: &[Line], fixed: usize, first: usize, speed: f32, mut result: Vec2) -> Vec2 {
     let mut worst = 0.0;
     for (i, line) in lines.iter().enumerate().skip(first) {
         if det(line.direction, line.point - result) <= worst {
             continue;
         }
-        let balanced: Vec<Line> = lines
-            .iter()
-            .take(i)
-            .filter_map(|other| {
-                let cross = det(line.direction, other.direction);
-                let point = if cross.abs() <= EPSILON {
-                    if line.direction.dot(other.direction) > 0.0 {
-                        return None;
-                    }
-                    (line.point + other.point) * 0.5
-                } else {
-                    let t = det(other.direction, line.point - other.point) / cross;
-                    line.point + line.direction * t
-                };
-                Some(Line {
-                    point,
-                    direction: normal(other.direction - line.direction),
-                })
+        let between = lines.iter().take(i).skip(fixed).filter_map(|other| {
+            let cross = det(line.direction, other.direction);
+            let point = if cross.abs() <= EPSILON {
+                if line.direction.dot(other.direction) > 0.0 {
+                    return None;
+                }
+                (line.point + other.point) * 0.5
+            } else {
+                let t = det(other.direction, line.point - other.point) / cross;
+                line.point + line.direction * t
+            };
+            Some(Line {
+                point,
+                direction: normal(other.direction - line.direction),
             })
-            .collect();
+        });
+        let balanced: Vec<Line> = lines.iter().take(fixed).copied().chain(between).collect();
         let into = Vec2::new(-line.direction.y, line.direction.x);
         let (failed, better) = solve(&balanced, speed, into, true);
         if failed >= balanced.len() {
