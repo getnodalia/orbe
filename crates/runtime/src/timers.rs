@@ -12,8 +12,8 @@
 //! | `time_left` | Seconds until the next timeout, written by the runtime |
 //! | `timeouts` | How many timeouts there have been, written by the runtime |
 //!
-//! At each timeout the node's own script (if it has one) gets a call to `_timeout()`. Only timers
-//! in the scene when the game starts are watched.
+//! At each timeout the node's own script (if it has one) gets a call to `_timeout()`. Timers a
+//! script brings in with `spawn` are watched too.
 
 use orbe_core::{Handle, Variant};
 use orbe_scene::{Node, SceneTree};
@@ -57,30 +57,47 @@ fn wait_time(tree: &SceneTree, h: Handle<Node>) -> f64 {
 }
 
 impl Timers {
-    /// Finds the timers in `tree` and arms the ones that start by themselves.
-    pub(crate) fn new(tree: &mut SceneTree) -> Timers {
-        let mut timers = Vec::new();
-        for h in tree.subtree(tree.root()) {
-            if tree.node(h).map(Node::kind) == Some(KIND) {
-                if flag(tree, h, "autostart") {
-                    let _ = tree.set_property(h, "running", Variant::Bool(true));
-                }
-                timers.push(Timer {
-                    node: h,
-                    active: false,
-                    left: 0.0,
-                });
-            }
+    /// Watches the node at `h` if it is a timer.
+    pub(crate) fn watch(&mut self, tree: &mut SceneTree, h: Handle<Node>) {
+        if tree.node(h).map(Node::kind) != Some(KIND) {
+            return;
         }
-        Timers { timers }
+        if flag(tree, h, "autostart") {
+            let _ = tree.set_property(h, "running", Variant::Bool(true));
+        }
+        self.timers.push(Timer {
+            node: h,
+            active: false,
+            left: 0.0,
+        });
+    }
+
+    /// Keeps only the timers of nodes that moved to another tree, each where it was.
+    pub(crate) fn carry(&mut self, moved: &crate::globals::Moved) {
+        self.timers.retain_mut(|t| match moved.get(&t.node) {
+            Some(new) => {
+                t.node = *new;
+                true
+            }
+            None => false,
+        });
     }
 
     /// Advances every timer by `dt` seconds and returns how many times each one timed out.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, u32)> {
+    /// Those of the nodes in `still` wait.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        dt: f64,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) -> Vec<(Handle<Node>, u32)> {
         self.timers.retain(|t| tree.node(t.node).is_some());
         let mut fired = Vec::new();
         for t in &mut self.timers {
             let h = t.node;
+            if still.contains(&h) {
+                continue;
+            }
             let wait = wait_time(tree, h);
             let asked = flag(tree, h, "running");
             if asked && !t.active {

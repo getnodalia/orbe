@@ -146,7 +146,7 @@ fn nearest_in(object: &Object, ray: &Ray) -> Option<f32> {
             .map(|p| object.world.transform_point(*p))
     };
     let mut best: Option<f32> = None;
-    for tri in mesh.indices().chunks_exact(3) {
+    for tri in mesh.indices().as_chunks::<3>().0 {
         let (Some(&i), Some(&j), Some(&k)) = (tri.first(), tri.get(1), tri.get(2)) else {
             continue;
         };
@@ -204,6 +204,7 @@ mod tests {
             mesh: Arc::new(Mesh::cuboid(Vec3::ONE).unwrap()),
             world: Mat4::from_translation(at),
             material: Material::default(),
+            skin: Default::default(),
             source: None,
         }
     }

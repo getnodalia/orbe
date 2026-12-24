@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-//! Painting tiles in the flat view: with a tile layer selected and the paint tool on, a drag
-//! paints the picked tile, the secondary button erases, and the sheet below the view picks it.
+//! Painting tiles in the flat view: with a tile layer selected, the brush paints along a drag,
+//! the rectangle fills the box dragged over and the bucket fills a patch of one tile. The
+//! secondary button erases with any of them, and the sheet below the view picks the tile.
 
 use super::{Action, Studio};
 use crate::glyph;
@@ -13,6 +14,7 @@ use orbe_math::Vec2;
 use orbe_render::Camera;
 use orbe_scene::Node;
 use orbe_tiles::{Cells, MAX_ATLAS, MAX_CELLS};
+use std::collections::BTreeSet;
 
 /// Height of the tile sheet under the view, and of the line that replaces it.
 const SHEET_HEIGHT: f32 = 120.0;
@@ -25,14 +27,30 @@ const SHEET_TILE: f32 = 32.0;
 const MAX_LINE: i64 = 4096;
 const MAX_GRID: i32 = 200;
 
+/// What the pointer does to a selected tile layer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum TileTool {
+    /// Drags move the layer.
+    #[default]
+    Move,
+    /// Drags paint along their way.
+    Brush,
+    /// Drags fill the box between where they start and end.
+    Rectangle,
+    /// A click fills the patch of one tile it lands on.
+    Bucket,
+}
+
 /// The paint tool's state.
 #[derive(Default)]
 pub(crate) struct TilePaint {
-    /// Whether a drag paints (rather than moving the layer).
-    pub(crate) on: bool,
+    /// The tool in the hand.
+    pub(crate) tool: TileTool,
+    /// Whether the drag under way erases.
+    pub(crate) erasing: bool,
     /// The tile of the sheet that is painted, as (column, row).
     pub(crate) brush: (u16, u16),
-    /// The last cell of the stroke being dragged.
+    /// The last cell of the stroke being dragged, or where a rectangle started.
     pub(crate) stroke: Option<(i32, i32)>,
     /// The sheet as uploaded for display, with the path and asset generation it was made from.
     sheet: Option<(String, u64, TextureHandle)>,
@@ -55,6 +73,64 @@ fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
             (at(a.0, dx), at(a.1, dy))
         })
         .collect()
+}
+
+/// The cells of the box with `a` and `b` as opposite corners, or `None` when there are more than
+/// a layer holds.
+fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
+    let (x0, x1) = (a.0.min(b.0), a.0.max(b.0));
+    let (y0, y1) = (a.1.min(b.1), a.1.max(b.1));
+    let width = i64::from(x1) - i64::from(x0) + 1;
+    let height = i64::from(y1) - i64::from(y0) + 1;
+    if width.saturating_mul(height) > MAX_CELLS as i64 {
+        return None;
+    }
+    Some(
+        (y0..=y1)
+            .flat_map(|y| (x0..=x1).map(move |x| (x, y)))
+            .collect(),
+    )
+}
+
+/// The patch `start` is part of: cells holding the same tile that touch by a side. An empty patch
+/// only counts inside the box around the painted tiles; `None` when it has no end there.
+fn patch(map: &Cells, start: (i32, i32)) -> Option<Vec<(i32, i32)>> {
+    let tile = map.get(&start);
+    let inside = if tile.is_some() {
+        None
+    } else {
+        let xs = || map.keys().map(|c| c.0);
+        let ys = || map.keys().map(|c| c.1);
+        let area = (xs().min()?..=xs().max()?, ys().min()?..=ys().max()?);
+        if !area.0.contains(&start.0) || !area.1.contains(&start.1) {
+            return None;
+        }
+        Some(area)
+    };
+    let mut seen = BTreeSet::from([start]);
+    let mut found = vec![start];
+    let mut next = 0;
+    while let Some(&(x, y)) = found.get(next) {
+        next += 1;
+        let around = [
+            (x.saturating_sub(1), y),
+            (x.saturating_add(1), y),
+            (x, y.saturating_sub(1)),
+            (x, y.saturating_add(1)),
+        ];
+        for cell in around {
+            let fits = inside
+                .as_ref()
+                .is_none_or(|(xs, ys)| xs.contains(&cell.0) && ys.contains(&cell.1));
+            if fits && map.get(&cell) == tile && seen.insert(cell) {
+                if found.len() >= MAX_CELLS {
+                    return None;
+                }
+                found.push(cell);
+            }
+        }
+    }
+    Some(found)
 }
 
 fn srgb(linear: f32) -> u8 {
@@ -80,7 +156,8 @@ impl Studio {
 
     /// The layer a drag would paint.
     pub(crate) fn painting_layer(&self) -> Option<Handle<Node>> {
-        self.tile_layer().filter(|_| self.tiles.on)
+        self.tile_layer()
+            .filter(|_| self.tiles.tool != TileTool::Move)
     }
 
     fn sheet_path(&self, node: Handle<Node>) -> Option<&str> {
@@ -118,12 +195,54 @@ impl Studio {
         to: (i32, i32),
         erase: bool,
     ) -> Result<(), orbe_editor::EditError> {
+        self.set_tiles(line(from, to), erase)
+    }
+
+    /// Paints (or erases) the box with `from` and `to` as corners.
+    pub(crate) fn box_tiles(
+        &mut self,
+        from: (i32, i32),
+        to: (i32, i32),
+        erase: bool,
+    ) -> Result<(), orbe_editor::EditError> {
+        match rectangle(from, to) {
+            Some(cells) => self.set_tiles(cells, erase),
+            None => {
+                self.status = Some((tr("The layer holds no more tiles"), true));
+                Ok(())
+            }
+        }
+    }
+
+    /// Paints (or erases) the patch under `at`.
+    pub(crate) fn fill_tiles(
+        &mut self,
+        at: (i32, i32),
+        erase: bool,
+    ) -> Result<(), orbe_editor::EditError> {
+        let Some(node) = self.tile_layer() else {
+            return Ok(());
+        };
+        match patch(&orbe_tiles::cells(self.editor.tree(), node), at) {
+            Some(cells) => self.set_tiles(cells, erase),
+            None => {
+                self.status = Some((tr("Nothing closes this space in"), true));
+                Ok(())
+            }
+        }
+    }
+
+    fn set_tiles(
+        &mut self,
+        cells: Vec<(i32, i32)>,
+        erase: bool,
+    ) -> Result<(), orbe_editor::EditError> {
         let Some(node) = self.tile_layer() else {
             return Ok(());
         };
         let before: Cells = orbe_tiles::cells(self.editor.tree(), node);
         let mut map = before.clone();
-        for cell in line(from, to) {
+        for cell in cells {
             if erase {
                 map.remove(&cell);
             } else if map.len() < MAX_CELLS || map.contains_key(&cell) {
@@ -140,20 +259,26 @@ impl Studio {
             .set_property(node, orbe_tiles::CELLS, orbe_tiles::encode(&map))
     }
 
-    /// V moves the layer, B paints, while the pointer is over the view.
+    /// V moves the layer, B paints, R draws rectangles and F fills, while the pointer is over
+    /// the view.
     pub(crate) fn tile_keys(&self, ui: &Ui, view: &egui::Response, actions: &mut Vec<Action>) {
         if self.tile_layer().is_none() || !view.hovered() || ui.ctx().egui_wants_keyboard_input() {
             return;
         }
         let pressed = |k: egui::Key| ui.input(|i| i.key_pressed(k) && !i.modifiers.any());
-        for (key, on) in [(egui::Key::V, false), (egui::Key::B, true)] {
-            if pressed(key) && self.tiles.on != on {
-                actions.push(Action::TileTool(on));
+        for (key, tool) in [
+            (egui::Key::V, TileTool::Move),
+            (egui::Key::B, TileTool::Brush),
+            (egui::Key::R, TileTool::Rectangle),
+            (egui::Key::F, TileTool::Bucket),
+        ] {
+            if pressed(key) && self.tiles.tool != tool {
+                actions.push(Action::TileTool(tool));
             }
         }
     }
 
-    /// The Move and Paint buttons in the corner of the view, while a tile layer is selected.
+    /// The tool buttons in the corner of the view, while a tile layer is selected.
     pub(crate) fn tile_buttons(
         &self,
         ui: &mut Ui,
@@ -166,9 +291,14 @@ impl Studio {
         }
         let p = &look.palette;
         let side = 30.0;
-        for (i, (on, icon, hint)) in [(false, "move", "Move (V)"), (true, "brush", "Paint (B)")]
-            .into_iter()
-            .enumerate()
+        for (i, (tool, icon, hint)) in [
+            (TileTool::Move, "move", "Move (V)"),
+            (TileTool::Brush, "brush", "Paint (B)"),
+            (TileTool::Rectangle, "rectangle", "Rectangle (R)"),
+            (TileTool::Bucket, "fill", "Fill (F)"),
+        ]
+        .into_iter()
+        .enumerate()
         {
             let rect = Rect::from_min_size(
                 view.min + egui::vec2(10.0 + i as f32 * (side + 4.0), 10.0),
@@ -180,7 +310,7 @@ impl Studio {
                 egui::Sense::click(),
             );
             response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr(hint)));
-            let active = self.tiles.on == on;
+            let active = self.tiles.tool == tool;
             let fill = if active {
                 color(p.accent_default)
             } else if response.hovered() {
@@ -195,16 +325,10 @@ impl Studio {
             };
             let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
             ui.painter().rect_filled(rect, rounding, fill);
-            ui.painter().rect_stroke(
-                rect,
-                rounding,
-                egui::Stroke::new(1.0, color(p.border_default)),
-                egui::StrokeKind::Inside,
-            );
             let at = Rect::from_center_size(rect.center(), egui::vec2(glyph::SIZE, glyph::SIZE));
             glyph::paint(ui, at, icon, ink);
             if response.on_hover_text(tr(hint)).clicked() {
-                actions.push(Action::TileTool(on));
+                actions.push(Action::TileTool(tool));
             }
         }
     }
@@ -240,30 +364,53 @@ impl Studio {
             orbe_tiles::cell_at(inverse.apply(at), size)
         };
 
+        let tool = self.tiles.tool;
         let erasing = ui.input(|i| i.pointer.secondary_down());
-        let painting = view.dragged_by(egui::PointerButton::Primary)
-            || view.dragged_by(egui::PointerButton::Secondary)
-            || view.clicked()
-            || view.secondary_clicked();
-        if painting {
-            let erase = view.dragged_by(egui::PointerButton::Secondary) || view.secondary_clicked();
-            if let Some(cell) = view.interact_pointer_pos().and_then(cell_of) {
-                // A drag is only known to be one after it has moved: start it where it was pressed.
-                let pressed = view
-                    .drag_started()
-                    .then(|| ui.input(|i| i.pointer.press_origin()))
-                    .flatten()
-                    .and_then(cell_of);
-                let from = self.tiles.stroke.or(pressed).unwrap_or(cell);
-                actions.push(Action::Paint {
-                    from,
-                    to: cell,
-                    erase,
-                });
-                self.tiles.stroke = Some(cell);
+        let clicked = view.clicked() || view.secondary_clicked();
+        let dragged = view.dragged_by(egui::PointerButton::Primary)
+            || view.dragged_by(egui::PointerButton::Secondary);
+        let under = view.interact_pointer_pos().and_then(cell_of);
+        // A drag is only known to be one after it has moved: it starts where it was pressed.
+        let pressed = view
+            .drag_started()
+            .then(|| ui.input(|i| i.pointer.press_origin()))
+            .flatten()
+            .and_then(cell_of);
+        if dragged {
+            self.tiles.erasing = view.dragged_by(egui::PointerButton::Secondary);
+        } else if clicked {
+            self.tiles.erasing = view.secondary_clicked();
+        }
+        let erase = self.tiles.erasing;
+        match tool {
+            TileTool::Move => {}
+            TileTool::Brush => {
+                if let Some(cell) = under.filter(|_| dragged || clicked) {
+                    let from = self.tiles.stroke.or(pressed).unwrap_or(cell);
+                    actions.push(Action::Paint {
+                        from,
+                        to: cell,
+                        erase,
+                    });
+                    self.tiles.stroke = Some(cell);
+                }
+            }
+            TileTool::Rectangle => {
+                if view.drag_started() {
+                    self.tiles.stroke = pressed;
+                }
+                if let Some(to) = under.filter(|_| view.drag_stopped() || clicked) {
+                    let from = self.tiles.stroke.unwrap_or(to);
+                    actions.push(Action::PaintBox { from, to, erase });
+                }
+            }
+            TileTool::Bucket => {
+                if let Some(at) = under.filter(|_| clicked) {
+                    actions.push(Action::Fill { at, erase });
+                }
             }
         }
-        if view.drag_stopped() || view.clicked() || view.secondary_clicked() {
+        if view.drag_stopped() || clicked {
             actions.push(Action::EndDrag);
         }
 
@@ -274,7 +421,7 @@ impl Studio {
         self.tile_grid(ui, look, view.rect, size, &cell_of, &to_screen);
         let buttons = Rect::from_min_size(
             view.rect.min + egui::vec2(10.0, 10.0),
-            egui::vec2(64.0, 30.0),
+            egui::vec2(132.0, 30.0),
         );
         let hovered = view.hover_pos().filter(|p| !buttons.contains(*p));
         if let Some((x, y)) = hovered.and_then(cell_of) {
@@ -285,8 +432,15 @@ impl Studio {
             } else {
                 p.accent_default
             });
-            let (x, y) = (x as f32, y as f32);
-            let corners = [(x, y), (x + 1.0, y), (x + 1.0, y + 1.0), (x, y + 1.0)]
+            // The box a rectangle would fill, or the one cell under the pointer.
+            let start = self
+                .tiles
+                .stroke
+                .filter(|_| tool == TileTool::Rectangle && dragged)
+                .unwrap_or((x, y));
+            let (x0, x1) = (start.0.min(x) as f32, start.0.max(x) as f32 + 1.0);
+            let (y0, y1) = (start.1.min(y) as f32, start.1.max(y) as f32 + 1.0);
+            let corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
                 .map(|(x, y)| to_screen(Vec2::new(x * size.x, y * size.y)));
             ui.painter_at(view.rect)
                 .add(egui::epaint::PathShape::closed_line(
@@ -434,7 +588,37 @@ impl Studio {
 
 #[cfg(test)]
 mod tests {
-    use super::line;
+    use super::{line, patch, rectangle, Cells};
+
+    #[test]
+    fn a_box_covers_both_corners_and_is_bounded() {
+        let cells = rectangle((2, 1), (0, 0)).unwrap();
+        assert_eq!(cells.len(), 6);
+        assert!(cells.contains(&(0, 0)) && cells.contains(&(2, 1)));
+        assert_eq!(rectangle((-1_000_000, 0), (1_000_000, 100)), None);
+    }
+
+    #[test]
+    fn a_patch_stops_at_other_tiles_and_at_the_painted_box() {
+        // A ring of one tile around a hole, and a different tile beside it.
+        let mut map = Cells::new();
+        for cell in rectangle((0, 0), (2, 2)).unwrap() {
+            map.insert(cell, (0, 0));
+        }
+        map.remove(&(1, 1));
+        map.insert((3, 0), (1, 0));
+        assert_eq!(patch(&map, (0, 0)).map(|p| p.len()), Some(8));
+        assert_eq!(patch(&map, (3, 0)), Some(vec![(3, 0)]));
+        assert_eq!(patch(&map, (1, 1)), Some(vec![(1, 1)]));
+        assert_eq!(patch(&map, (9, 9)), None);
+        assert_eq!(patch(&Cells::new(), (0, 0)), None);
+    }
+
+    #[test]
+    fn a_hole_too_large_to_fill_is_refused() {
+        let map = Cells::from([((0, 0), (0, 0)), ((100_000, 100_000), (0, 0))]);
+        assert_eq!(patch(&map, (5, 5)), None);
+    }
 
     #[test]
     fn a_fast_drag_leaves_no_gaps() {

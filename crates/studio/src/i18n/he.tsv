@@ -1,0 +1,898 @@
+1 Shadow	צל אחד
+1024 Shadows	1024 צללים
+16 Shadows	16 צללים
+16x (Slow)	16× (איטי)
+256 Shadows	256 צללים
+2D	2D
+2× (Average)	2× (בינוני)
+2× (Faster)	2× (מהיר יותר)
+3D	3D
+3D model	מודל תלת־ממדי
+3D model from a file…	מודל תלת־ממדי מקובץ…
+4 Shadows	4 צללים
+4× (Fast)	4× (מהיר)
+4× (Slow)	4× (איטי)
+64 Shadows	64 צללים
+6DOFJoint	6DOFJoint
+8× (Average)	8× (בינוני)
+8× (Slowest)	8× (האיטי ביותר)
+A body or area comes into this area	גוף או אזור נכנס לאזור הזה
+A body or area leaves this area	גוף או אזור יוצא מהאזור הזה
+A direction from four actions	כיוון משילוב של ארבע פעולות
+A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
+A number at random between two	מספר אקראי בין שניים
+A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
+A script can call	סקריפט יכול לקרוא ל
+A value arrives from another player	ערך מגיע משחקן אחר
+ACES	ACES
+About {}	אודות {}
+Absolute	מוחלט
+Accessibility	נגישות
+Action	פעולה
+Active	פעיל
+Add	הוספה
+Add Upward Velocity	הוספת מהירות כלפי מעלה
+Add Velocity	הוספת מהירות
+Add action	הוספת פעולה
+Add autoload	הוספת טעינה אוטומטית
+Add bus	הוספת ערוץ
+Add key	הוספת מפתח
+Add node	הוספת צומת
+Add property	הוספת מאפיין
+Add to group	הוספה לקבוצה
+Added {}	נוסף: {}
+Align	יישור
+Align to Velocity	יישור למהירות
+All	הכול
+All at once	הכול בבת אחת
+Alpha	אלפא
+Alpha Edge Blend	מיזוג קצוות אלפא
+Alpha Edge Clip	חיתוך קצוות אלפא
+Alpha Hash	האש של אלפא
+Always	תמיד
+Always (Slow)	תמיד (איטי)
+Always Show	הצג תמיד
+Ambient light	אור סביבתי
+Amount	כמות
+An item of a list of several is picked or left	פריט ברשימה מרובה נבחר או מבוטל
+An item of this list is chosen	נבחר פריט מהרשימה הזו
+Anchors	עוגנים
+Angle	זווית
+Animating	מונפש
+Animation	אנימציה
+Another player joins	שחקן נוסף מצטרף
+Another player leaves	שחקן אחר עוזב
+Another scene…	סצנה אחרת…
+Another tab is shown	מוצגת לשונית אחרת
+Any	כל אחד
+Appearance	מראה
+Application Menu	תפריט היישום
+Arbitrary	שרירותי
+Area	אזור
+AreaLight3D Atlas	אטלס AreaLight3D
+AreaLight3D Cluster	אשכול AreaLight3D
+Arrow	חץ
+Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTTPRequest
+Assertive	נחרץ
+Assistant	עוזר
+At rest	במנוחה
+At the end	בסוף
+At the end and expand	בסוף והרחב
+At the start	בהתחלה
+Attenuation	הנחתה
+Audio buses	ערוצי שמע
+Auto	אוטומטי
+Autoloads	טעינות אוטומטיות
+Autoplay	ניגון אוטומטי
+Autostart	הפעלה אוטומטית
+Back	אחורה
+Base colour	צבע בסיס
+Based on Application Locale	לפי שפת היישום
+Based on System Locale	לפי שפת המערכת
+Basis	בסיס
+Before every physics step	לפני כל צעד פיזיקלי
+Begin	התחלה
+Begin to End	מההתחלה לסוף
+Bevel	שיפוע
+Bilinear (Fastest)	בילינארי (הכי מהיר)
+Bilinear (Left and Right)	בילינארי (שמאל וימין)
+Bilinear (Top and Bottom)	בילינארי (למעלה ולמטה)
+Billboard	שלט פרסומת
+Block	בלוק
+Blue	כחול
+Body A	גוף A
+Body B	גוף B
+Both	שניהם
+Both sides	שני הצדדים
+Bottom	למטה
+Bottom Left	שמאלה למטה
+Bottom Right	ימינה למטה
+Bottom Wide	רחב למטה
+Bottom and Right	למטה וימינה
+Bottom edge	קצה תחתון
+Bottom margin	שוליים תחתונים
+Bottom to Top	מלמטה למעלה
+Bounce	קפיצה
+Boundary	גבול
+Boundless ground	קרקע אינסופית
+Box	קופסה
+Box (Local)	קופסה (מקומי)
+Busy	עסוק
+Button Press	לחיצת כפתור
+Button Release	שחרור כפתור
+Call a function	קריאה לפונקציה
+Call a function later	קריאה לפונקציה מאוחר יותר
+Call a function of another script	קריאה לפונקציה של סקריפט אחר
+Calls and sounds	קריאות וצלילים
+Camera	מצלמה
+Can Drop	ניתן להניח
+Can be seen	ניתן לראות
+Cancel	ביטול
+Cancel button	כפתור ביטול
+Cannot find the editor's folder	לא ניתן למצוא את תיקיית העורך
+Canvas Items	פריטי קנבס
+Capsule	קפסולה
+Cast Ray	שליחת קרן
+Cast Shape	שליחת צורה
+Center	מרכז
+Center Bottom	מרכז למטה
+Center Left	מרכז שמאלה
+Center Right	מרכז ימינה
+Center Top	מרכז למעלה
+Center of Main Window Screen	מרכז מסך החלון הראשי
+Center of Other Screen	מרכז המסך האחר
+Center of Primary Screen	מרכז המסך הראשי
+Center of Screen With Keyboard Focus	מרכז המסך שיש בו מיקוד מקלדת
+Center of Screen With Mouse Pointer	מרכז המסך שיש בו מצביע העכבר
+Centered	ממורכז
+Centred	ממורכז
+Centred and expand	ממורכז והרחב
+Change a property of a node	שינוי מאפיין של צומת
+Change the game's language	שינוי שפת המשחק
+Character	תו
+Characters After Shaping	תווים אחרי עיצוב
+Characters Before Shaping	תווים לפני עיצוב
+Circ	מעגלי
+Circle	מעגל
+Clamp to Border	הידוק לגבול
+Clamp to Edge	הידוק לקצה
+Click	לחיצה
+Clip + Draw	חיתוך + ציור
+Clip Only	חיתוך בלבד
+Clockwise	בכיוון השעון
+Clockwise and Counter Clockwise	בכיוון השעון ונגדו
+Close	סגור
+Closed	סגור
+Collision	התנגשות
+Colour	צבע
+Colour at the end	צבע בסוף
+Colours at birth	צבעים בלידה
+Colours over life	צבעים לאורך החיים
+Columns	עמודות
+Combine	שילוב
+Combine-Replace	שילוב-החלפה
+Cone (Local)	חרוט (מקומי)
+ConeJoint	ConeJoint
+Conform to controller	התאמה לבקר
+Connect	חיבור
+Connect…	חיבור…
+Constant Color	צבע קבוע
+Container	מיכל
+Continue	המשך
+Convex solid	גוף קמור
+Conveyor	מסוע
+Copy	העתקה
+Corridorfunnel	Corridorfunnel
+Could not start the export	לא ניתן להתחיל את הייצוא
+Counter Clockwise	נגד כיוון השעון
+Cover	כיסוי
+Create an animation to move the nodes beside this player	יצירת אנימציה שמזיזה את הצמתים ליד הנגן הזה
+Cross	צלב
+Cross-fade (s)	מעבר הדרגתי (שנ׳)
+Cube	קובייה
+Cubic	מעוקב
+Curve graph	גרף העקומה
+Custom	מותאם אישית
+Custom Color	צבע מותאם אישית
+Custom Sky	שמיים מותאמים אישית
+Cut	גזירה
+Cylinder	גליל
+Cylinder (Local)	גליל (מקומי)
+Damping	שיכוך
+Dark	כהה
+Dead zone	אזור מת
+Decal Atlas	אטלס מדבקות
+Decal Cluster	אשכול מדבקות
+Default	ברירת מחדל
+Deferred	נדחה
+Delete	מחיקה
+Delete animation	מחיקת אנימציה
+Delete key	מחיקת מפתח
+Dependencies	תלויות
+Depth	עומק
+Desktop	שולחן עבודה
+Dialog	תיבת דו-שיח
+Directed Points	נקודות מכוונות
+Direction	כיוון
+Directional Shadow Map	מפת צללים כיוונית
+Directional Shadow Splits	חלוקות צל כיווני
+Disable Mesh LOD	השבתת LOD של רשת
+Disabled	מושבת
+Disabled (Fastest)	מושבת (הכי מהיר)
+Discard	השלכה
+Distance	מרחק
+Do Nothing	לא לעשות כלום
+Dominant	דומיננטי
+Dots	נקודות
+Double-Sided	דו־צדדי
+Double-click to add to the scene	לחיצה כפולה להוספה לסצנה
+Double-click to open	לחיצה כפולה לפתיחה
+Drag	גרירה
+Drag Center	גרירת המרכז
+Drag to turn, Shift-drag to slide, scroll to zoom	גרירה לסיבוב, Shift + גרירה להזזה, גלילה לזום
+Drags sideways	נגרר הצידה
+Drags up and down	נגרר למעלה ולמטה
+Dual Paraboloid	פרבולואיד כפול
+Duplicate	שכפול
+Dynamic	דינמי
+Edge fade	דעיכת קצוות
+Edgecentered	ממורכז לקצה
+Edges	קצוות
+Edit	עריכה
+Edit script	עריכת סקריפט
+Elastic	אלסטי
+Ellipsis	אליפסיס
+Ellipsis (6+ Characters)	אליפסיס (6+ תווים)
+Ellipsis (Always)	אליפסיס (תמיד)
+Ellipsoid (Local)	אליפסואיד (מקומי)
+Email	דוא"ל
+Emitting	פולט
+Empty a cell of a layer	ריקון תא של שכבה
+Empty scene	סצנה ריקה
+Enabled	מופעל
+End	סוף
+End to Begin	מהסוף להתחלה
+Ends slowly	מסתיים לאט
+Energy	אנרגיה
+Enter is pressed in this field	הוקש Enter בשדה הזה
+Environment	סביבה
+Even	זוגי
+Every frame	כל פריים
+Exclusive Fullscreen	מסך מלא בלעדי
+Expand	הרחבה
+Expected {}	צפוי: {}
+Expo	מעריכי
+Export game	ייצוא המשחק
+Export the model as a .glb file, or move it into the project	ייצוא המודל כקובץ .glb, או העברה אליו לתוך הפרויקט
+Exported {}	יוצא: {}
+Exporting the game	המשחק מיוצא
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (מהיר)
+FSR 2.2 (Slow)	FSR 2.2 (איטי)
+FXAA (Fast)	FXAA (מהיר)
+Far	רחוק
+Fastest	הכי מהיר
+Field of view	שדה ראייה
+File	קובץ
+File System	מערכת קבצים
+Files	קבצים
+Fill	מילוי
+Fill (F)	מילוי (F)
+Fill and expand	מילוי והרחבה
+Filmic	קולנועית
+Filter	מסנן
+First frame	פריים ראשון
+Fit	התאמה
+Fit Height	התאמה לגובה
+Fit Height Proportional	התאמה לגובה יחסית
+Fit Width	התאמה לרוחב
+Fit Width Proportional	התאמה לרוחב יחסית
+Fit to LineEdit	התאמה ל-LineEdit
+Fit to Text	התאמה לטקסט
+Fixed	קבוע
+Fixed Top Left	קבוע שמאלה למעלה
+Flip horizontally	הפיכה אופקית
+Flip vertically	הפיכה אנכית
+Floating	צף
+Floats	מספרים עשרוניים
+Floor hold	החזקה על הקרקע
+Following	עוקב
+Following a path	עוקב אחרי נתיב
+Follows smoothly	עוקב בחלקות
+Font	גופן
+Forbidden	אסור
+Force Continuous	כפיית רציף
+Force Hide	כפיית הסתרה
+Force Show	כפיית הצגה
+Fractional	שברי
+Frame	פריים
+Frames	פריימים
+Frames per second	פריימים לשנייה
+Friction	חיכוך
+From	מ
+From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
+Frozen	קפוא
+Frustum	פירמידה חתוכה
+Full	מלא
+Full Rect	מלבן מלא
+Fullscreen	מסך מלא
+Function	פונקציה
+Function name	שם פונקציה
+Functions	פונקציות
+Game	משחק
+Game view	תצוגת המשחק
+General	כללי
+Give the layer a texture or a colour in the inspector	תנו לשכבה מרקם או צבע במפקח
+Give the signal and the function a name	תנו שם לאות ולפונקציה
+Glyphs (Layout Direction)	גליפים (כיוון פריסה)
+Glyphs (Left-to-Right)	גליפים (משמאל לימין)
+Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
+Go to another scene	מעבר לסצנה אחרת
+Gravity	כוח משיכה
+Green	ירוק
+Grounded	על הקרקע
+Group name	שם הקבוצה
+Groups	קבוצות
+HCenter Wide	מרכז אופקי רחב
+Hears here	שומע מכאן
+Height	גובה
+Height Controls Width	הגובה קובע את הרוחב
+Help	עזרה
+Help Menu	תפריט עזרה
+Hidden	מוסתר
+Hidden and Collapsed	מוסתר וכווץ
+Hide	הסתרה
+High	גבוה
+HingeJoint	HingeJoint
+Horizontal Resize	שינוי גודל אופקי
+Horizontal Split	פיצול אופקי
+Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
+Humanoid	דמוי אדם
+I-Beam	סמן טקסט
+Idle	ממתין
+Ignore	התעלמות
+Ignore Size	התעלמות מהגודל
+Image	תמונה
+Image offset	היסט התמונה
+Image tiling	ריצוף התמונה
+Immediate	מיידי
+Imported {}	יובא: {}
+In	פנימה
+InOut	פנימה והחוצה
+Index	אינדקס
+Inherit	ירושה
+Inherited	מורש
+Inputs	קלטים
+Inspector	מפקח
+Integer	מספר שלם
+Interface	ממשק
+Internal Buffer	מאגר פנימי
+Intersection	חיתוך
+Inverse	הפוך
+Inverse Square	ריבוע הפוך
+Is on	מופעל
+It cannot be moved there	אי אפשר להזיז לשם
+Join the game of a host	הצטרפות למשחק של מארח
+Joining the host did not work	ההצטרפות למארח נכשלה
+Joint	מפרק
+Jumps	קופץ
+Keep	שמירה
+Keep Active	שמירה פעילה
+Keep Aspect	שמירה על יחס גובה-רוחב
+Keep Aspect Centered	שמירה על יחס גובה-רוחב ממורכז
+Keep Aspect Covered	שמירה על יחס גובה-רוחב מכסה
+Keep Centered	שמירה ממורכזת
+Keep Height	שמירה על הגובה
+Keep Size	שמירה על הגודל
+Keep Width	שמירה על הרוחב
+Keep the banner on screen	שמירת הבאנר על המסך
+KeepActive	KeepActive
+Keyboard shortcuts	קיצורי מקלדת
+Kind	סוג
+Kinematic	קינמטי
+Landscape	לרוחב
+Largest	הגדול ביותר
+Last frame	פריים אחרון
+Layer	שכבה
+Least braking	הבלימה הקטנה ביותר
+Leave the network game	עזיבת המשחק ברשת
+Left	שמאל
+Left Hand	יד שמאל
+Left Wide	שמאל רחב
+Left edge	קצה שמאלי
+Left margin	שוליים שמאליים
+Left to Right	משמאל לימין
+Left-to-Right	משמאל לימין
+Length	אורך
+Lifetime	משך חיים
+Light	אור
+Light Only	אור בלבד
+Light and Sky	אור ושמיים
+Lighting	תאורה
+Limited	מוגבל
+Line	קו
+Line {}	שורה {}
+Linear	ליניארי
+Linear Mipmap	מיפמאפ ליניארי
+Linear Mipmap Anisotropic	מיפמאפ ליניארי אניזוטרופי
+Lines	קווים
+List	רשימה
+Listen to a signal of a node	האזנה לאות של צומת
+Loading banner	באנר טעינה
+Local Billboard	שלט פרסומת מקומי
+Logarithmic	לוגריתמי
+Looks at	מביט אל
+Loop	לולאה
+Low	נמוך
+Made of	עשוי מ
+Main Diagonal Resize	שינוי גודל לאורך האלכסון הראשי
+Main Thread	חוט ראשי
+Main menu	תפריט ראשי
+Main scene	סצנה ראשית
+Make Static	הפיכה לסטטית
+Margin	שוליים
+Mass	מסה
+Material	חומר
+Maximize	הגדלה למקסימום
+Maximize First	הגדלה למקסימום קודם
+Maximized	מוגדל למקסימום
+Medium	בינוני
+Mesh	רשת
+Message	הודעה
+MetalFX (Spatial - Fast)	MetalFX (מרחבי - מהיר)
+MetalFX (Temporal - Slow)	MetalFX (זמני - איטי)
+Metallic	מתכתי
+Middle	אמצע
+Minimize	הקטנה
+Minimized	מוקטן
+Mirror	מראה
+Mirror Clamp to Edge	מראה מהודק לקצה
+Mirrored Repeat	מראה חוזר
+Mix	מיזוג
+Moment (s)	רגע (s)
+More properties	מאפיינים נוספים
+Most braking	הבלימה החזקה ביותר
+Motion Vectors	וקטורי תנועה
+Motor	מנוע
+Move	הזזה
+Move (V)	הזזה (V)
+Move a character, sliding along walls	הזזת דמות בהחלקה לאורך קירות
+Move a tile layer	הזזת שכבת אריחים
+Move to	העבר אל
+Move until something is hit	הזז עד שמשהו ייפגע
+Moved; {} scenes updated	הועבר; {} סצנות עודכנו
+Moves	זז
+Multi	מרובה
+Multiline	רב־שורתי
+Name	שם
+Near	קרוב
+Nearest	הקרוב ביותר
+Nearest (Fastest)	הקרוב ביותר (הכי מהיר)
+Nearest Mipmap	מיפמאפ הקרוב ביותר
+Nearest Mipmap Anisotropic	מיפמאפ אניזוטרופי הקרוב ביותר
+Never	לעולם לא
+Never Show	לעולם אל תציג
+New	חדש
+New action	פעולה חדשה
+New scene based on this one	סצנה חדשה שמבוססת על זו
+New script	סקריפט חדש
+Next Frame	הפריים הבא
+No errors	אין שגיאות
+No node matches	אין צומת תואם
+No variables here	אין כאן משתנים
+Nodalia	Nodalia
+Node	צומת
+None	ללא
+None (Fast)	ללא (מהיר)
+None set	לא הוגדר
+Normal Buffer	מאגר נורמלים
+Nothing closes this space in	שום דבר לא סוגר את החלל הזה
+Nothing is connected to this node's signals	שום דבר לא מחובר לאותות של הצומת הזה
+Nothing is selected	לא נבחר דבר
+Number	מספר
+OK button	כפתור אישור
+Occlusion Culling Buffer	מאגר חיתוך הסתרות
+Off	כבוי
+Offset	היסט
+OmniLight3D Cluster	אשכול OmniLight3D
+On	מופעל
+On Hover	במעבר עכבר
+Once	פעם אחת
+Once (Fast)	פעם אחת (מהיר)
+One	אחד
+One shot	ירייה בודדת
+One way	חד־כיווני
+Only the view	רק התצוגה
+Opaque Pre-Pass	מעבר מקדים של אטומים
+Open	פתיחה
+Open Any	פתיחת כל אחד
+Open File	פתיחת קובץ
+Open Files	פתיחת קבצים
+Open Folder	פתיחת תיקייה
+Opened {}	נפתח: {}
+Orbe scene	סצנת Orbe
+Oriented	מכוון
+Orthogonal	אורתוגונלי
+Orthogonal (Fast)	אורתוגונלי (מהיר)
+Out	יציאה
+OutIn	יציאה ואז כניסה
+Output	פלט
+Overdraw	ציור כפול
+Overlay	שכבת-על
+PCF13 (Slow)	PCF13 (איטי)
+PCF5 (Average)	PCF5 (בינוני)
+PSSM 2 Splits (Average)	PSSM עם 2 חלוקות (בינוני)
+PSSM 4 Splits (Slow)	PSSM עם 4 חלוקות (איטי)
+Paint (B)	צביעה (B)
+Paint tiles	צביעת אריחים
+Painting with the layer's colour	צביעה בצבע השכבה
+Panorama	פנורמה
+Parent	הורה
+Part of Nodalia · Creator	חלק מ־Nodalia · Creator
+Particles	חלקיקים
+Pass (Propagate Up)	מעבר (הפצה כלפי מעלה)
+Pass through	מעבר דרך
+Password	סיסמה
+Paste inside	הדבקה בפנים
+Path	נתיב
+Pausable	ניתן להשהיה
+Pause or resume the game	השהיה או המשך של המשחק
+Performance	ביצועים
+Perspective	פרספקטיבה
+Phone	טלפון
+Physics	פיזיקה
+Pick a node in the scene or in the view	בחרו צומת בסצנה או בתצוגה
+PinJoint	PinJoint
+Pixels	פיקסלים
+Plane	מישור
+Play	ניגון
+Play a sound	ניגון צליל
+Play on start	ניגון בהתחלה
+Play or stop	ניגון או עצירה
+Playing	מתנגן
+Plays	מנגן
+Point	נקודה
+Pointing Hand	יד מצביעה
+Points	נקודות
+Polite	מנומס
+Polygon	מצולע
+Position	מיקום
+Preferences	העדפות
+Pressed by sliding in	נלחץ בהחלקה פנימה
+Pressed texture	תמונה בלחיצה
+Project	פרויקט
+Project name	שם הפרויקט
+Project settings	הגדרות הפרויקט
+Properties	מאפיינים
+Push a rigid body	דחיפת גוף קשיח
+Put a scene in the game	הכנסת סצנה למשחק
+Put a tile in a layer	הנחת אריח בשכבה
+Put it in the open scene	הכניסו אותו לסצנה הפתוחה
+Quad	מרובע
+Quart	רביעית
+Quaternion	קווטרניון
+Quint	חמישית
+Radius	רדיוס
+Range	טווח
+Ray	קרן
+Reaches	מגיע
+Read a property of a node	קריאת מאפיין של צומת
+Recessive	מופנם
+Rect	מלבן
+Rectangle	מלבן
+Rectangle (R)	מלבן (R)
+Red	אדום
+Redo	בצע שוב
+ReflectionProbe Cluster	אשכול ReflectionProbe
+Reinhard	Reinhard
+Remove	הסרה
+Remove a point	הסרת נקודה
+Rename	שינוי שם
+Renamed; {} scenes updated	שונה שמו; {} סצנות עודכנו
+Repeat	חזרה
+Repeats	חוזר
+Replace	החלפה
+Replace all	החלפת הכול
+Replace with	החלפה ב
+Replace-Combine	החלפה-שילוב
+Reserve	שמירה בצד
+Reset	איפוס
+Resources	משאבים
+Restore	שחזור
+Reverse Lifetime	משך חיים הפוך
+Right	ימין
+Right Hand	יד ימין
+Right Wide	ימין רחב
+Right click	לחיצה ימנית
+Right edge	קצה ימני
+Right margin	שוליים ימניים
+Right to Left	מימין לשמאל
+Right-to-Left	מימין לשמאל
+Ring	טבעת
+Rotation	סיבוב
+Rotation Only	סיבוב בלבד
+Roughness	חספוסיות
+Round	מעוגל
+Row	שורה
+Rows	שורות
+SDFGI Cascades	מדרגות SDFGI
+SDFGI Probes	בדיקות SDFGI
+SMAA (Average)	SMAA (בינוני)
+Sample	דגימה
+Save	שמירה
+Save as	שמירה בשם
+Save project	שמירת הפרויקט
+Save the scene before exporting the game	שמרו את הסצנה לפני ייצוא המשחק
+Save the scene before opening another one	שמרו את הסצנה לפני פתיחת אחרת
+Save the scene before renaming files	שמרו את הסצנה לפני שינוי שם של קבצים
+Save the scene before renaming or moving files	שמרו את הסצנה לפני שינוי שם או העברה של קבצים
+Save the scene first, so the model has a project to go in	שמרו קודם את הסצנה, כדי שלמודל יהיה פרויקט שאליו הוא שייך
+Save the scene to see its project's files	שמרו את הסצנה כדי לראות את קבצי הפרויקט
+Saved {}	נשמר: {}
+Scale	קנה מידה
+Scene	סצנה
+Scene Luminance	בהירות הסצנה
+Scene dock	לוח הסצנה
+Scene file	קובץ סצנה
+Scene inside	סצנה בתוך
+Scene settings	הגדרות הסצנה
+Scenes to import	סצנות לייבוא
+Script	סקריפט
+Scroll Pans	גלילה מזיזה את התצוגה
+Scroll Zooms	גלילה מגדילה
+Search	חיפוש
+Search (Ctrl+F)	חיפוש (Ctrl+F)
+Search nodes	חיפוש צמתים
+Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשני
+Seconds since the game began	שניות מאז תחילת המשחק
+Segment	קטע
+Segments	קטעים
+Select a node beside the player to key it	בחרו צומת ליד הנגן כדי ליצור לו מפתח
+Select a node to write its script	בחרו צומת כדי לכתוב את הסקריפט שלו
+Select a node, put the playhead on a moment and press Add key	בחרו צומת, הציבו את ראש הניגון ברגע מסוים ולחצו הוספת מפתח
+Self	עצמו
+Send a value to the others, or to one	שליחת ערך לאחרים או לאחד
+Shadow Atlas	אטלס צללים
+Shadows	צללים
+Shadows Only	צללים בלבד
+Shape	צורה
+Shape keys	מפתחות צורה
+Sharp	חד
+Show	הצג
+Show Active Only	הצג פעילים בלבד
+Show Always	הצג תמיד
+Show Never	לעולם אל תציג
+Signal	אות
+Signals	אותות
+Sine	סינוס
+Single	יחיד
+Size	גודל
+Size at the end	גודל בסוף
+Size over life	גודל לאורך החיים
+Skip parent	דילוג על ההורה
+Sky Only	שמיים בלבד
+SliderJoint	SliderJoint
+Slow at both ends	איטי בשני הקצוות
+Slowest	האיטי ביותר
+Smallest	הקטן ביותר
+Smart	חכם
+Smooth	חלק
+Smooth curve	עקומה חלקה
+Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
+Softness	רכות
+Solid	מלא
+Solids	גופים מלאים
+Sound	צליל
+Sound file	קובץ קול
+Source code	קוד מקור
+SpecificBone	SpecificBone
+Speed	מהירות
+Sphere	כדור
+Sphere Surface	משטח כדור
+Spin	סחרור
+SpotLight3D Cluster	אשכול SpotLight3D
+Spread	פיזור
+Spring	קפיץ
+Sprite	ספרייט
+Start	התחלה
+Starting…	מתחיל…
+Starts at	מתחיל ב
+Starts slowly	מתחיל לאט
+Static	סטטי
+Steepest	התלול ביותר
+Steps	צעדים
+Stereo	סטריאו
+Stiffness	קשיחות
+Stop	עצירה
+Stop listening to it	הפסק להאזין לו
+Stopped at line {}	נעצר בשורה {}
+Straight	ישר
+Stream	זרם
+Strength	עוצמה
+Stretch	מתיחה
+Sub Thread	תת־חוט
+Subdivide	חלוקה
+Subtract	חיסור
+Subtraction	חיסור
+Surface	משטח
+Surround	הקפה
+Swap the docks	החלפת צדדים בין הלוחות
+Swing	נדנוד
+System	מערכת
+Tab to write it	Tab לכתיבה
+Take a node out of the game	הוצאת צומת מהמשחק
+Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
+Tell whoever is connected	ליידע את כל המחוברים
+Text	טקסט
+Texture	מרקם
+That file is not in the project	הקובץ הזה אינו בפרויקט
+That name cannot be used	אי אפשר להשתמש בשם הזה
+The engine calls	המנוע קורא ל
+The export stopped	הייצוא נעצר
+The first thing between two points	הראשון בין שתי נקודות
+The function {} is written twice	הפונקציה {} כתובה פעמיים
+The game's language	שפת המשחק
+The host is gone	המארח איננו
+The layer holds no more tiles	לשכבה אין יותר אריחים
+The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
+The navigation agent arrives	סוכן הניווט מגיע
+The nodes inside a node	הצמתים שבתוך צומת
+The nodes of a group	הצמתים של קבוצה
+The numbers of the other players	המספרים של השחקנים האחרים
+The player is missing: {}	הנגן חסר: {}
+The project file keeps its name	קובץ הפרויקט שומר על שמו
+The project file stays where it is	קובץ הפרויקט נשאר במקומו
+The scene	הסצנה
+The text of this field changes	הטקסט בשדה הזה משתנה
+The tile sheet is not loaded	גיליון האריחים לא נטען
+The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
+The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The words of a key for a number of things	המילים של מפתח לפי כמות
+The words of a key in the game's language	המילים של מפתח בשפת המשחק
+Theme	ערכת נושא
+There are too many models with that name	יש יותר מדי מודלים בשם הזה
+There is already a file with that name	כבר יש קובץ בשם הזה
+There is no node to paste	אין צומת להדביק
+This button is pressed	הכפתור הזה לחוץ
+This button is switched	הכפתור הזה הוחלף
+This folder has more files than are shown	בתיקייה הזו יש יותר קבצים ממה שמוצג
+This game has joined the host	המשחק הזה הצטרף למארח
+This node	הצומת הזה
+This node is in no group	הצומת הזה לא נמצא באף קבוצה
+This platform has no player to export with	לפלטפורמה הזו אין נגן לייצוא באמצעותו
+This player's number	המספר של השחקן הזה
+This script comes from another engine and does not run here	הסקריפט הזה מגיע ממנוע אחר ולא פועל כאן
+This slider or bar changes	המחוון או הפס הזה משתנים
+This timer runs out	הטיימר הזה מסתיים
+Thumbnails	תמונות מוקטנות
+Tile	אריח
+Tile Fit	התאמת אריחים
+Tile size	גודל אריח
+Tiles	אריחים
+Timeline	ציר זמן
+Timer	טיימר
+Tint	גוון
+Title	כותרת
+To	אל
+Toggle	מיתוג
+Tone curve	עקומת גוונים
+Top	למעלה
+Top Left	שמאל למעלה
+Top Right	ימין למעלה
+Top Wide	רחב למעלה
+Top and Left	למעלה ושמאל
+Top edge	קצה עליון
+Top margin	שוליים עליונים
+Top radius	רדיוס עליון
+Top to Bottom	מלמעלה למטה
+Touch button	לחצן מגע
+TouchScreen Only	מסך מגע בלבד
+Trails	עקבות
+Transform	טרנספורמציה
+Translations	תרגומים
+Trim Characters	קיצוץ תווים
+Trim Nothing	ללא קיצוץ
+Trim Words	קיצוץ מילים
+Turn a node to face a point	סיבוב צומת כך שיפנה לנקודה
+Turns from	מסתובב מ
+Turns to	מסתובב אל
+Turns with the path	מסתובב עם הנתיב
+Twist	פיתול
+Uncontrolled	לא נשלט
+Undo	ביטול
+Unexpected character {}	תו לא צפוי {}
+Union	איחוד
+Unobstructed	לא חסום
+Unsaved changes	שינויים שלא נשמרו
+Unshaded	ללא הצללה
+Until ready	עד מוכנות
+Untitled	ללא שם
+Untitled scene	סצנה ללא שם
+Upright	זקוף
+Use Add node to start building your game.	השתמשו ב"הוספת צומת" כדי להתחיל לבנות את המשחק שלכם.
+User Data	נתוני משתמש
+VCenter Wide	ממורכז אנכית רחב
+Value	ערך
+Velocity	מהירות
+Version {}	גרסה {}
+Vertical	אנכי
+Vertical Resize	שינוי גודל אנכי
+Vertical Split	פיצול אנכי
+View	תצוגה
+View Depth	עומק תצוגה
+Viewport	חלון תצוגה
+Visible	גלוי
+Volume	עוצמה
+VoxelGI Albedo	אלבדו של VoxelGI
+VoxelGI Emission	פליטה של VoxelGI
+VoxelGI Lighting	תאורה של VoxelGI
+VoxelGI/SDFGI Buffer	מאגר VoxelGI/SDFGI
+Wait	המתנה
+Wait time	זמן המתנה
+Walks	הולך
+Way out	מוצא
+Website	אתר אינטרנט
+What the game prints appears here	מה שהמשחק מדפיס מופיע כאן
+When Moved (Fast)	בזמן הזזה (מהיר)
+When Parent Visible	כשההורה גלוי
+When Paused	במצב השהיה
+When Touched	בעת מגע
+When Visible	כשגלוי
+When the node enters the game	כשהצומת נכנס למשחק
+Where the pointer is	היכן שנמצא הסמן
+Whether a character stands on the floor	אם דמות עומדת על הקרקע
+Whether an action is held	אם הפעולה מוחזקת
+Whether an action was just pressed	אם הפעולה נלחצה זה עתה
+Whether an action was just released	אם הפעולה שוחררה זה עתה
+Whether the game is paused	האם המשחק מושהה
+Whether there is a node there	אם יש שם צומת
+While playing, {}	בזמן הניגון, {}
+Width	רוחב
+Width Controls Height	הרוחב קובע את הגובה
+Window Menu	תפריט חלון
+Window controls	פקדי חלון
+Windowed	בחלון
+Wireframe	מסגרת חוטים
+Word	מילה
+Word (Smart)	מילה (חכם)
+Word Ellipsis	אליפסיס למילים
+Word Ellipsis (6+ Characters)	אליפסיס למילים (6+ תווים)
+Word Ellipsis (Always)	אליפסיס למילים (תמיד)
+Words	מילים
+World (Global)	עולם (גלובלי)
+Wrap	מעטפת שורות
+Write its own script	כתיבת סקריפט משלכם
+Write to the output	כתיבה לפלט
+X-Axis	ציר X
+Y-Axis	ציר Y
+Y-Billboard	שלט Y
+Z-Axis	ציר Z
+Zero	אפס
+Zoom	זום
+a function name	שם של פונקציה
+a loop variable	משתנה לולאה
+a name after `.`	שם אחרי `.`
+a node that is gone	צומת שכבר לא קיים
+a parameter name	שם של פרמטר
+a variable name	שם של משתנה
+animation	אנימציה
+bad number	מספר לא תקין
+cannot assign to this	לא ניתן להשים כאן
+expected `,` or a closing bracket	צפוי `,` או סוגר סוגר
+expected an expression	צפוי ביטוי
+expected the end of the statement	צפוי סוף של הפקודה
+files	קבצים
+functions can only be defined at the top level	ניתן להגדיר פונקציות רק ברמה העליונה
+game	משחק
+integer is too large	המספר השלם גדול מדי
+missing `}`	חסר `}`
+nested too deeply	קינון עמוק מדי
+nodes	צמתים
+notes	הערות
+script is too large	הסקריפט גדול מדי
+string literal is too long	מחרוזת ליטרלית ארוכה מדי
+unknown escape	רצף בריחה לא מוכר
+unterminated string	מחרוזת לא סגורה
+{} has no script yet	ל־{} אין עדיין סקריפט
+{} nodes picked: changes go to those of this class	נבחרו {} צמתים: השינויים יחולו על אלה מהמחלקה הזו
+{}: the file is too large	{}: הקובץ גדול מדי

@@ -2,9 +2,10 @@
 //! A camera that orbits a point and the scene drawn through it: what the editor looks at a 3D
 //! scene with, and what a game falls back to when its scene has no camera of its own.
 
-use crate::{build_scene3d, Camera3d, DirectionalLight, Scene3d};
+use crate::{build_scene3d_with, Camera3d, Light, Models, Scene3d};
+use orbe_core::Variant;
 use orbe_math::{Color, Mat4, Quat, Vec3};
-use orbe_scene::SceneTree;
+use orbe_scene::{Node, SceneTree};
 
 /// Radians of turn per pixel dragged.
 const TURN_PER_PIXEL: f32 = 0.008;
@@ -154,24 +155,67 @@ impl Orbit {
 /// `tree` read into a 3D scene. A scene without a light gets one so its shapes can be seen. The
 /// editor's `orbit` camera is used when `free` is set or when the scene has no camera of its own.
 pub fn prepare(tree: &SceneTree, orbit: &Orbit, free: bool) -> Scene3d {
-    let mut scene = build_scene3d(tree);
+    prepare_with(tree, &Models::default(), orbit, free)
+}
+
+/// [`prepare`] with the model files the scene's meshes name.
+pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool) -> Scene3d {
+    let mut scene = build_scene3d_with(tree, models);
     if scene.lights.is_empty() {
         let direction = Vec3::new(-0.4, -1.0, -0.6).normalized().unwrap_or(Vec3::Y);
-        scene.lights.push(DirectionalLight {
+        scene.lights.push(Light::directional(
             direction,
-            color: Color::new(1.0, 1.0, 1.0, 1.0),
-            energy: 3.0,
-        });
+            Color::new(1.0, 1.0, 1.0, 1.0),
+            3.0,
+        ));
     }
     if free || scene.camera.is_none() {
         scene.camera = Some(orbit.camera());
     }
+    if let Some(camera) = scene.camera {
+        face_camera(&mut scene, tree, &camera);
+    }
     scene
+}
+
+/// Turns the pictures and words of `scene` whose node asks for it with `billboard` towards
+/// `camera`: fully (1), or only about the vertical (2). Calling it again with another camera
+/// turns them anew.
+pub fn face_camera(scene: &mut Scene3d, tree: &SceneTree, camera: &Camera3d) {
+    for object in &mut scene.objects {
+        let Some(h) = object.source else { continue };
+        let kind = tree.node(h).map(Node::kind);
+        if !matches!(kind, Some("Sprite3D" | "Label3D")) {
+            continue;
+        }
+        let upright = match tree.property(h, "billboard") {
+            Some(Variant::Int(1)) => false,
+            Some(Variant::Int(2)) => true,
+            _ => continue,
+        };
+        let back = camera.world.transform_vector(Vec3::Z);
+        let turned = if upright {
+            let level = Vec3::new(back.x, 0.0, back.z);
+            level
+                .normalized()
+                .and_then(|back| Quat::from_axes(Vec3::Y.cross(back), Vec3::Y))
+        } else {
+            let axis = |v| camera.world.transform_vector(v);
+            Quat::from_axes(axis(Vec3::X), axis(Vec3::Y))
+        };
+        let Some(turned) = turned else { continue };
+        let world = object.world;
+        let size = |v| world.transform_vector(v).length();
+        object.world = Mat4::from_translation(world.transform_point(Vec3::ZERO))
+            * Mat4::from_quat(turned)
+            * Mat4::from_scale(Vec3::new(size(Vec3::X), size(Vec3::Y), size(Vec3::Z)));
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::build_scene3d;
     use orbe_core::Variant;
 
     fn cube_scene() -> SceneTree {
@@ -252,5 +296,31 @@ mod tests {
         let own = prepare(&t, &orbit, false).camera.unwrap();
         assert_ne!(own, orbit.camera());
         assert_eq!(prepare(&t, &orbit, true).camera, Some(orbit.camera()));
+    }
+
+    #[test]
+    fn a_billboard_turns_to_whoever_looks() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "Name", "Label3D").unwrap();
+        t.set_property(l, "text", Variant::Str("I".into())).unwrap();
+        t.set_property(l, "billboard", Variant::Int(1)).unwrap();
+        let mut orbit = Orbit::default();
+        for _ in 0..2 {
+            let scene = prepare(&t, &orbit, true);
+            let camera = scene.camera.unwrap();
+            let [words] = &scene.objects[..] else {
+                panic!()
+            };
+            let faces = words.world.transform_vector(Vec3::Z).normalized().unwrap();
+            let back = camera.world.transform_vector(Vec3::Z).normalized().unwrap();
+            assert!((faces - back).length() < 1e-4, "{faces:?} {back:?}");
+            orbit.orbit(1.0, 0.3);
+        }
+        t.set_property(l, "billboard", Variant::Int(2)).unwrap();
+        let [words] = &prepare(&t, &orbit, true).objects[..] else {
+            panic!()
+        };
+        assert!(words.world.transform_vector(Vec3::Z).y.abs() < 1e-4);
     }
 }

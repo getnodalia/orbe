@@ -34,7 +34,36 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 .or(of_mesh);
             set.extend(material.map(material_values).unwrap_or_default());
         }
-        "DirectionalLight3D" => {
+        "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
+        | "CSGMesh3D" => {
+            set.extend(
+                resource("material")
+                    .map(material_values)
+                    .unwrap_or_default(),
+            );
+            if node.kind() == "CSGMesh3D" {
+                set.extend(resource("mesh").map(mesh_values).unwrap_or_default());
+            }
+        }
+        "GPUParticles2D" | "GPUParticles3D" => {
+            let flat = node.kind() == "GPUParticles2D";
+            if let Some(m) = resource("process_material") {
+                if m.kind == "ParticleProcessMaterial" {
+                    set.extend(particle_values(m, flat));
+                    gone.push("process_material");
+                }
+            }
+            if let Some(mesh) = resource("draw_pass_1") {
+                set.extend(mesh_values(mesh));
+            }
+        }
+        "CPUParticles3D" => set.extend(resource("mesh").map(mesh_values).unwrap_or_default()),
+        "WorldEnvironment" => {
+            if let Some(environment) = resource("environment") {
+                set.extend(environment_values(environment, resources));
+            }
+        }
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
             if let Some(Variant::Color(c)) = node.properties().get("light_color") {
                 set.push(("color", Variant::Color(c.to_linear())));
                 gone.push("light_color");
@@ -49,8 +78,124 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
     (set, gone)
 }
 
+/// What a `ParticleProcessMaterial` says, as the settings of the emitter that uses it. It keeps
+/// directions in three dimensions and pulls up to down, also for a 2D emitter.
+fn particle_values(material: &SubResource, flat: bool) -> Values {
+    let vector = |key: &str, default: Vec3| match material.properties.get(key) {
+        Some(Variant::Vec3(v)) => *v,
+        _ => default,
+    };
+    let in_place = |v: Vec3| {
+        if flat {
+            Variant::Vec2(Vec2::new(v.x, v.y))
+        } else {
+            Variant::Vec3(v)
+        }
+    };
+    let as_is = |key: &'static str, default: Variant| (key, or(material, key, default));
+    let number = |key: &'static str, default: f64| as_is(key, Variant::Float(default));
+    let renamed = |from: &str, to: &'static str| (to, or(material, from, Variant::Float(1.0)));
+    let mut set = vec![
+        (
+            "direction",
+            in_place(vector("direction", Vec3::new(1.0, 0.0, 0.0))),
+        ),
+        (
+            "gravity",
+            in_place(vector("gravity", Vec3::new(0.0, -9.8, 0.0))),
+        ),
+        number("spread", 45.0),
+        number("initial_velocity_min", 0.0),
+        number("initial_velocity_max", 0.0),
+        number("angle_min", 0.0),
+        number("angle_max", 0.0),
+        number("angular_velocity_min", 0.0),
+        number("angular_velocity_max", 0.0),
+        number("damping_min", 0.0),
+        number("damping_max", 0.0),
+        renamed("scale_min", "scale_amount_min"),
+        renamed("scale_max", "scale_amount_max"),
+        as_is("emission_shape", Variant::Int(0)),
+        number("emission_sphere_radius", 1.0),
+        number("emission_ring_radius", 1.0),
+        number("emission_ring_inner_radius", 0.0),
+        as_is(
+            "color",
+            Variant::Color(orbe_math::Color::new(1.0, 1.0, 1.0, 1.0)),
+        ),
+    ];
+    let extents = vector("emission_box_extents", Vec3::ONE);
+    set.push(if flat {
+        ("emission_rect_extents", in_place(extents))
+    } else {
+        ("emission_box_extents", in_place(extents))
+    });
+    set
+}
+
 /// The place, turn and size of a transform: three rows of its axes and then its origin. One that
 /// is squashed flat or is not numbers is no use.
+/// What an `Environment` resource says, as the properties of the node that holds it. Its colours
+/// are written for a screen and Orbe lights with linear ones.
+fn environment_values(environment: &SubResource, resources: &Resources) -> Values {
+    let properties = &environment.properties;
+    let number_of = |key: &str| properties.get(key).and_then(number);
+    let colour = |of: &SubResource, key: &str| match of.properties.get(key) {
+        Some(Variant::Color(c)) => Some(Variant::Color(c.to_linear())),
+        _ => None,
+    };
+    let mut set = Vec::new();
+    // Background: 1 a colour, 2 a sky. Ambient source: 2 a colour.
+    match number_of("background_mode").map(|m| m as i64) {
+        Some(1) => {
+            set.extend(colour(environment, "background_color").map(|c| ("background_color", c)))
+        }
+        Some(2) => {
+            set.push(("sky_enabled", Variant::Bool(true)));
+            let sky = properties.get("sky").and_then(|v| used(v, resources));
+            let material = sky.and_then(|s| used(s.properties.get("sky_material")?, resources));
+            if let Some(m) = material {
+                if let Some(path @ Variant::Str(_)) = match m.properties.get("panorama") {
+                    Some(Variant::Dict(d)) => d.get("$ext"),
+                    _ => None,
+                } {
+                    set.push(("sky_panorama", path.clone()));
+                }
+                let from = [
+                    ("sky_top_color", "sky_top_color"),
+                    ("sky_horizon_color", "sky_horizon_color"),
+                    ("ground_color", "ground_bottom_color"),
+                ];
+                set.extend(
+                    from.into_iter()
+                        .filter_map(|(to, key)| Some((to, colour(m, key)?))),
+                );
+            }
+        }
+        _ => {}
+    }
+    set.extend(colour(environment, "ambient_light_color").map(|c| ("ambient_light_color", c)));
+    set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
+    for key in [
+        "ambient_light_energy",
+        "fog_density",
+        "tonemap_exposure",
+        "glow_intensity",
+        "glow_hdr_threshold",
+    ] {
+        set.extend(number_of(key).map(|n| (key, Variant::Float(n))));
+    }
+    if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
+        set.push(("tonemap_mode", mode.clone()));
+    }
+    for key in ["fog_enabled", "glow_enabled"] {
+        if let Some(Variant::Bool(on)) = properties.get(key) {
+            set.push((key, Variant::Bool(*on)));
+        }
+    }
+    set
+}
+
 /// The surface a region uses, as what it is made of.
 fn walkable(
     key: &'static str,
@@ -162,7 +307,7 @@ fn turned_over(faces: Variant) -> Variant {
     let Variant::Array(mut corners) = faces else {
         return faces;
     };
-    for face in corners.chunks_exact_mut(3) {
+    for face in corners.as_chunks_mut::<3>().0 {
         face.swap(1, 2);
     }
     Variant::Array(corners)
@@ -230,11 +375,32 @@ fn material_values(material: &SubResource) -> Values {
         Some(Variant::Color(c)) => c.to_linear(),
         _ => orbe_math::Color::new(1.0, 1.0, 1.0, 1.0),
     };
-    vec![
+    let mut values = vec![
         ("albedo", Variant::Color(albedo)),
         ("metallic", or(material, "metallic", Variant::Float(0.0))),
         ("roughness", or(material, "roughness", Variant::Float(1.0))),
-    ]
+    ];
+    // The first two of its three numbers tile and move the pictures.
+    for (from, to) in [("uv1_scale", "uv_scale"), ("uv1_offset", "uv_offset")] {
+        if let Some(Variant::Vec3(v)) = material.properties.get(from) {
+            values.push((to, Variant::Vec2(orbe_math::Vec2::new(v.x, v.y))));
+        }
+    }
+    let relief = material.properties.get("normal_enabled") == Some(&Variant::Bool(true));
+    for (from, to, wanted) in [
+        ("albedo_texture", "texture", true),
+        ("normal_texture", "normal_map", relief),
+    ] {
+        // A file of its own is written as a marker that holds its path.
+        let file = match material.properties.get(from) {
+            Some(Variant::Dict(d)) => d.get("$ext"),
+            _ => None,
+        };
+        if let Some(path @ Variant::Str(_)) = file.filter(|_| wanted) {
+            values.push((to, path.clone()));
+        }
+    }
+    values
 }
 
 #[cfg(test)]
@@ -261,6 +427,29 @@ mod tests {
             Some(Variant::Vec3(v)) => v,
             other => panic!("{path} {key}: {other:?}"),
         }
+    }
+
+    #[test]
+    fn the_pictures_of_a_material_come_with_it() {
+        let t = scene(
+            "[ext_resource type=\"Texture2D\" path=\"res://wall.png\" id=\"1\"]\n\
+             [ext_resource type=\"Texture2D\" path=\"res://bumps.png\" id=\"2\"]\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"m\"]\n\
+             albedo_texture = ExtResource(\"1\")\nnormal_enabled = true\n\
+             normal_texture = ExtResource(\"2\")\n\
+             [sub_resource type=\"BoxMesh\" id=\"b\"]\n\
+             [node name=\"R\" type=\"Node3D\"]\n\
+             [node name=\"Wall\" type=\"MeshInstance3D\" parent=\".\"]\n\
+             mesh = SubResource(\"b\")\nsurface_material_override/0 = SubResource(\"m\")\n",
+        );
+        assert_eq!(
+            got(&t, "Wall", "texture"),
+            Some(Variant::Str("res://wall.png".into()))
+        );
+        assert_eq!(
+            got(&t, "Wall", "normal_map"),
+            Some(Variant::Str("res://bumps.png".into()))
+        );
     }
 
     #[test]
@@ -402,5 +591,99 @@ mod tests {
         assert!(matches!(got(&t, "Ring", "mesh"), Some(Variant::Dict(_))));
         assert_eq!(got(&t, "Sun", "energy"), float(2.0));
         assert_eq!(got(&t, "Sun", "light_color"), None);
+    }
+
+    #[test]
+    fn bulbs_and_spotlights_keep_their_colour_energy_and_reach() {
+        let t = scene(
+            "[node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Bulb\" type=\"OmniLight3D\" parent=\".\"]\n\
+             light_energy = 3.0\n\
+             light_color = Color(1, 0, 0, 1)\n\
+             omni_range = 7.0\n\
+             shadow_enabled = true\n",
+        );
+        assert_eq!(got(&t, "Bulb", "energy"), Some(Variant::Float(3.0)));
+        assert_eq!(
+            got(&t, "Bulb", "color"),
+            Some(Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0)))
+        );
+        assert_eq!(got(&t, "Bulb", "light_energy"), None);
+        assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
+        assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
+    }
+
+    #[test]
+    fn a_world_environment_keeps_its_sky_and_fog() {
+        let t = scene(
+            "[sub_resource type=\"ProceduralSkyMaterial\" id=\"m\"]\n\
+             sky_top_color = Color(0, 0, 1, 1)\n\
+             ground_bottom_color = Color(0, 1, 0, 1)\n\
+             [sub_resource type=\"Sky\" id=\"s\"]\n\
+             sky_material = SubResource(\"m\")\n\
+             [sub_resource type=\"Environment\" id=\"e\"]\n\
+             background_mode = 2\n\
+             sky = SubResource(\"s\")\n\
+             fog_enabled = true\n\
+             fog_density = 0.05\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
+             environment = SubResource(\"e\")\n",
+        );
+        let colour = |key| got(&t, "World", key);
+        assert_eq!(colour("sky_enabled"), Some(Variant::Bool(true)));
+        assert_eq!(
+            colour("sky_top_color"),
+            Some(Variant::Color(Color::new(0.0, 0.0, 1.0, 1.0)))
+        );
+        assert_eq!(
+            colour("ground_color"),
+            Some(Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)))
+        );
+        assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
+    }
+
+    #[test]
+    fn a_panorama_sky_keeps_its_picture() {
+        let t = scene(
+            "[ext_resource type=\"Texture2D\" path=\"res://sky.png\" id=\"1\"]\n\
+             [sub_resource type=\"PanoramaSkyMaterial\" id=\"m\"]\n\
+             panorama = ExtResource(\"1\")\n\
+             [sub_resource type=\"Sky\" id=\"s\"]\n\
+             sky_material = SubResource(\"m\")\n\
+             [sub_resource type=\"Environment\" id=\"e\"]\n\
+             background_mode = 2\n\
+             sky = SubResource(\"s\")\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
+             environment = SubResource(\"e\")\n",
+        );
+        let picture = Variant::Str("res://sky.png".into());
+        assert_eq!(got(&t, "World", "sky_panorama"), Some(picture));
+    }
+
+    #[test]
+    fn a_particle_material_becomes_the_settings_of_its_emitter() {
+        let scene = scene(
+            "[sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+             direction = Vector3(0, -1, 0)\ngravity = Vector3(0, 98, 0)\nspread = 10.0\n\
+             initial_velocity_min = 5.0\nscale_min = 2.0\nemission_shape = 3\n\
+             emission_box_extents = Vector3(4, 5, 6)\n\
+             [node name=\"Root\" type=\"Node2D\"]\n\
+             [node name=\"Sparks\" type=\"GPUParticles2D\" parent=\".\"]\n\
+             process_material = SubResource(\"p\")\n",
+        );
+        let sparks = scene.find(scene.root(), "Sparks").unwrap();
+        let got = |key: &str| scene.property(sparks, key).cloned();
+        assert_eq!(got("direction"), Some(Variant::Vec2(Vec2::new(0.0, -1.0))));
+        assert_eq!(got("gravity"), Some(Variant::Vec2(Vec2::new(0.0, 98.0))));
+        assert_eq!(got("initial_velocity_min"), Some(Variant::Float(5.0)));
+        assert_eq!(got("scale_amount_min"), Some(Variant::Float(2.0)));
+        assert_eq!(got("scale_amount_max"), Some(Variant::Float(1.0)));
+        assert_eq!(
+            got("emission_rect_extents"),
+            Some(Variant::Vec2(Vec2::new(4.0, 5.0)))
+        );
+        assert_eq!(got("process_material"), None);
     }
 }

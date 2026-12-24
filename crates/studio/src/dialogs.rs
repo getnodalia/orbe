@@ -15,7 +15,7 @@ pub const WEBSITE: &str = "https://getnodalia.com/orbe";
 pub const SOURCE: &str = "https://github.com/getnodalia/orbe";
 
 /// The shortcuts the editor answers to, as (keys, what they do).
-pub fn shortcuts() -> [(&'static str, &'static str); 10] {
+pub fn shortcuts() -> [(&'static str, &'static str); 20] {
     [
         ("Ctrl+O", "Open"),
         ("Ctrl+S", "Save"),
@@ -23,7 +23,17 @@ pub fn shortcuts() -> [(&'static str, &'static str); 10] {
         ("Ctrl+Z", "Undo"),
         ("Ctrl+Shift+Z", "Redo"),
         ("Ctrl+Y", "Redo"),
+        ("Ctrl+X", "Cut"),
+        ("Ctrl+C", "Copy"),
+        ("Ctrl+V", "Paste inside"),
+        ("Ctrl+D", "Duplicate"),
+        ("Del", "Delete"),
+        ("F2", "Rename"),
         ("F5", "Play or stop"),
+        ("Ctrl+1", "Scene dock"),
+        ("Ctrl+2", "Inspector"),
+        ("Ctrl+Shift+F", "Only the view"),
+        ("Ctrl", "Snap to the grid while dragging"),
         ("V", "Move a tile layer"),
         ("B", "Paint tiles"),
         ("Right click", "Remove a point"),
@@ -39,7 +49,10 @@ impl Studio {
             .outer_margin(Margin::ZERO);
         let id = egui::Id::unique("orbe-dialog");
         let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
-            ui.set_width(about::measures::WIDTH);
+            ui.set_width(match dialog {
+                Dialog::Preferences => PREFERENCES_WIDTH,
+                _ => about::measures::WIDTH,
+            });
             let close_id = id.with("close");
             let title = match dialog {
                 Dialog::About => tr_with("About {}", "Orbe"),
@@ -51,7 +64,7 @@ impl Studio {
             ui.add_space(8.0);
             match dialog {
                 Dialog::About => self.about_page(ui, look),
-                Dialog::Preferences => self.preferences_page(ui, look, actions),
+                Dialog::Preferences => scrolling(ui, |ui| self.preferences_page(ui, look, actions)),
                 Dialog::Shortcuts => shortcuts_page(ui, look),
                 Dialog::Project => self.project_page(ui, look, actions),
             }
@@ -63,7 +76,6 @@ impl Studio {
     }
 
     fn about_page(&mut self, ui: &mut Ui, look: &Look) {
-        let logo = self.logo(ui.ctx());
         let version = tr_with("Version {}", env!("CARGO_PKG_VERSION"));
         let tagline = tr("Game engine and editor for 2D and 3D games.");
         let suite = tr("Part of Nodalia · Creator");
@@ -87,7 +99,7 @@ impl Studio {
             footer: "MIT",
         };
         let page = about::page(ui, look, &info, |ui, rect| {
-            if let Some(texture) = logo {
+            if let Some(texture) = Self::logo(ui.ctx(), rect.width()) {
                 ui.painter().image(
                     texture.id(),
                     rect,
@@ -124,6 +136,12 @@ impl Studio {
                 }
             });
         }
+        if nodalia_app_icon::installed(ui.ctx()) {
+            let language = crate::i18n::language();
+            row(ui, look, nodalia_app_icon::texts(language).title, |ui| {
+                ui.vertical(|ui| nodalia_app_icon::preferences(ui, language));
+            });
+        }
         row(ui, look, &tr("Loading banner"), |ui| {
             for (on, label) in [(true, "Show"), (false, "Hide")] {
                 if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
@@ -145,8 +163,16 @@ impl Studio {
                 }
             });
         }
+        if self.assistant_rt.assistant.is_some() {
+            ui.add_space(8.0);
+            section_title(ui, look, &crate::assistant::name());
+            self.assistant_preferences(ui, look);
+        }
     }
 }
+
+/// The width of Preferences: the three drawings of the app icon fit on one line.
+const PREFERENCES_WIDTH: f32 = 540.0;
 
 /// The width of the label column of a settings row.
 pub const LABEL_WIDTH: f32 = 170.0;
@@ -201,16 +227,28 @@ pub fn keycaps(ui: &mut Ui, look: &Look, keys: &str) {
     });
 }
 
+/// Shows a dialog page that scrolls when the window is too short for all of it.
+fn scrolling(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    let room = (ui.ctx().content_rect().height() - 140.0).max(120.0);
+    egui::ScrollArea::vertical()
+        .max_height(room)
+        .min_scrolled_height(room)
+        .auto_shrink([false, true])
+        .show(ui, add);
+}
+
 fn shortcuts_page(ui: &mut Ui, look: &Look) {
-    egui::Grid::new("shortcuts")
-        .num_columns(2)
-        .spacing([24.0, 10.0])
-        .min_col_width(150.0)
-        .show(ui, |ui| {
-            for (keys, what) in shortcuts() {
-                ui.label(RichText::new(tr(what)).color(color(look.palette.text_secondary)));
-                keycaps(ui, look, keys);
-                ui.end_row();
-            }
-        });
+    scrolling(ui, |ui| {
+        egui::Grid::new("shortcuts")
+            .num_columns(2)
+            .spacing([24.0, 10.0])
+            .min_col_width(150.0)
+            .show(ui, |ui| {
+                for (keys, what) in shortcuts() {
+                    ui.label(RichText::new(tr(what)).color(color(look.palette.text_secondary)));
+                    keycaps(ui, look, keys);
+                    ui.end_row();
+                }
+            });
+    });
 }

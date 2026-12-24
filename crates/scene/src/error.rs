@@ -22,12 +22,15 @@ pub enum SceneError {
     TooManyNodes,
     /// The root cannot be removed or moved.
     RootIsFixed,
+    /// A node already has [`crate::MAX_CONNECTIONS`] connections.
+    TooManyConnections,
 }
 
 impl fmt::Display for SceneError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             SceneError::InvalidName => "invalid node name",
+            SceneError::TooManyConnections => "the node has too many connections",
             SceneError::InvalidKind => "invalid node type",
             SceneError::InvalidProperty => "invalid property name",
             SceneError::DuplicateName => "a sibling already has that name",

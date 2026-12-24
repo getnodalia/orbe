@@ -22,12 +22,14 @@ orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
 orbe-render = { path = "../render" }
 orbe-render3d = { path = "../render3d" }
+orbe-gpu = { path = "../gpu" }
 orbe-input = { path = "../input" }
 orbe-project = { path = "../project" }
 orbe-runtime = { path = "../runtime" }
 orbe-export = { path = "../export" }
+orbe-pad = { path = "../pad" }
 orbe-speaker = { path = "../speaker" }
-eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "links", "wayland", "x11"] }
 egui = "0.37"
 
 [lints]

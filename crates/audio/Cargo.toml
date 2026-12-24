@@ -1,11 +1,14 @@
 [package]
 name = "orbe-audio"
-description = "Orbe's audio: WAV decoding and a deterministic software mixer"
+description = "Orbe's audio: WAV, Ogg Vorbis and MP3 decoding and a deterministic software mixer"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+
+[dependencies]
+nanomp3 = { version = "0.2", default-features = false, features = ["alloc", "layer12", "wide"] }
 
 [lints]
 workspace = true

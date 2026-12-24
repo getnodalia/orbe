@@ -1,0 +1,898 @@
+1 Shadow	1 影
+1024 Shadows	1024 影
+16 Shadows	16 影
+16x (Slow)	16x（低速）
+256 Shadows	256 影
+2D	2D
+2× (Average)	2×（標準）
+2× (Faster)	2×（高速）
+3D	3D
+3D model	3Dモデル
+3D model from a file…	ファイルから3Dモデル…
+4 Shadows	4 影
+4× (Fast)	4×（高速）
+4× (Slow)	4×（低速）
+64 Shadows	64 影
+6DOFJoint	6DOFJoint
+8× (Average)	8×（標準）
+8× (Slowest)	8×（最低速）
+A body or area comes into this area	このエリアに物体または領域が入る
+A body or area leaves this area	このエリアから物体または領域が出る
+A direction from four actions	4つのアクションからの方向
+A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
+A number at random between two	2つの間のランダムな数
+A scene cannot hold itself	シーンは自分自身を含めることができません
+A script can call	スクリプトから呼び出せるもの
+A value arrives from another player	別のプレイヤーから値が届く
+ACES	ACES
+About {}	{}について
+Absolute	絶対
+Accessibility	アクセシビリティ
+Action	アクション
+Active	有効
+Add	追加
+Add Upward Velocity	上向きの速度を加算
+Add Velocity	速度を加算
+Add action	アクションを追加
+Add autoload	オートロードを追加
+Add bus	バスを追加
+Add key	キーを追加
+Add node	ノードを追加
+Add property	プロパティを追加
+Add to group	グループに追加
+Added {}	{}を追加しました
+Align	整列
+Align to Velocity	速度に合わせる
+All	すべて
+All at once	一度にすべて
+Alpha	アルファ
+Alpha Edge Blend	アルファ縁ブレンド
+Alpha Edge Clip	アルファ縁クリップ
+Alpha Hash	アルファハッシュ
+Always	常に
+Always (Slow)	常に（低速）
+Always Show	常に表示
+Ambient light	環境光
+Amount	量
+An item of a list of several is picked or left	複数選択リストの項目が選択または解除される
+An item of this list is chosen	このリストの項目が選ばれる
+Anchors	アンカー
+Angle	角度
+Animating	アニメーション中
+Animation	アニメーション
+Another player joins	別のプレイヤーが参加
+Another player leaves	別のプレイヤーが退出
+Another scene…	別のシーン…
+Another tab is shown	別のタブが表示される
+Any	任意
+Appearance	外観
+Application Menu	アプリケーションメニュー
+Arbitrary	任意
+Area	エリア
+AreaLight3D Atlas	AreaLight3D アトラス
+AreaLight3D Cluster	AreaLight3D クラスター
+Arrow	矢印
+Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問い合わせる
+Assertive	強い通知
+Assistant	アシスタント
+At rest	静止時
+At the end	終了時
+At the end and expand	終了時に広げる
+At the start	開始時
+Attenuation	減衰
+Audio buses	オーディオバス
+Auto	自動
+Autoloads	オートロード
+Autoplay	自動再生
+Autostart	自動開始
+Back	戻る
+Base colour	ベースカラー
+Based on Application Locale	アプリの言語に従う
+Based on System Locale	システムの言語に従う
+Basis	基底
+Before every physics step	物理ステップごとに前
+Begin	開始
+Begin to End	始点から終点
+Bevel	ベベル
+Bilinear (Fastest)	バイリニア（最速）
+Bilinear (Left and Right)	バイリニア（左右）
+Bilinear (Top and Bottom)	バイリニア（上下）
+Billboard	ビルボード
+Block	ブロック
+Blue	青
+Body A	物体A
+Body B	物体B
+Both	両方
+Both sides	両面
+Bottom	下
+Bottom Left	左下
+Bottom Right	右下
+Bottom Wide	下（幅いっぱい）
+Bottom and Right	下と右
+Bottom edge	下端
+Bottom margin	下余白
+Bottom to Top	下から上
+Bounce	バウンス
+Boundary	境界
+Boundless ground	無限の地面
+Box	ボックス
+Box (Local)	ボックス（ローカル）
+Busy	使用中
+Button Press	ボタン押下
+Button Release	ボタン解放
+Call a function	関数を呼び出す
+Call a function later	後で関数を呼び出す
+Call a function of another script	別のスクリプトの関数を呼び出す
+Calls and sounds	呼び出しと音
+Camera	カメラ
+Can Drop	ドロップ可能
+Can be seen	見える
+Cancel	キャンセル
+Cancel button	キャンセルボタン
+Cannot find the editor's folder	エディターのフォルダーが見つかりません
+Canvas Items	キャンバスアイテム
+Capsule	カプセル
+Cast Ray	レイを飛ばす
+Cast Shape	形状を飛ばす
+Center	中央
+Center Bottom	中央下
+Center Left	左中央
+Center Right	右中央
+Center Top	中央上
+Center of Main Window Screen	メインウィンドウのある画面の中央
+Center of Other Screen	別の画面の中央
+Center of Primary Screen	プライマリ画面の中央
+Center of Screen With Keyboard Focus	キーボードフォーカスのある画面の中央
+Center of Screen With Mouse Pointer	マウスポインターのある画面の中央
+Centered	中央揃え
+Centred	中央揃え
+Centred and expand	中央揃えして広げる
+Change a property of a node	ノードのプロパティを変更
+Change the game's language	ゲームの言語を変更
+Character	文字
+Characters After Shaping	整形後の文字
+Characters Before Shaping	整形前の文字
+Circ	円形
+Circle	円
+Clamp to Border	境界で固定
+Clamp to Edge	端で固定
+Click	クリック
+Clip + Draw	クリップ＋描画
+Clip Only	クリップのみ
+Clockwise	時計回り
+Clockwise and Counter Clockwise	時計回りと反時計回り
+Close	閉じる
+Closed	閉
+Collision	衝突
+Colour	色
+Colour at the end	終了時の色
+Colours at birth	生成時の色
+Colours over life	寿命中の色
+Columns	列
+Combine	結合
+Combine-Replace	結合して置換
+Cone (Local)	円錐（ローカル）
+ConeJoint	ConeJoint
+Conform to controller	コントローラーに合わせる
+Connect	接続
+Connect…	接続…
+Constant Color	定数カラー
+Container	コンテナ
+Continue	続行
+Convex solid	凸形状
+Conveyor	コンベア
+Copy	コピー
+Corridorfunnel	Corridorfunnel
+Could not start the export	エクスポートを開始できませんでした
+Counter Clockwise	反時計回り
+Cover	覆う
+Create an animation to move the nodes beside this player	このプレーヤーの横にあるノードを動かすアニメーションを作成
+Cross	十字
+Cross-fade (s)	クロスフェード（秒）
+Cube	立方体
+Cubic	三次
+Curve graph	カーブのグラフ
+Custom	カスタム
+Custom Color	カスタムカラー
+Custom Sky	カスタム空
+Cut	切り取り
+Cylinder	円柱
+Cylinder (Local)	円柱（ローカル）
+Damping	減衰
+Dark	ダーク
+Dead zone	デッドゾーン
+Decal Atlas	デカールアトラス
+Decal Cluster	デカールクラスター
+Default	既定
+Deferred	遅延
+Delete	削除
+Delete animation	アニメーションを削除
+Delete key	キーを削除
+Dependencies	依存関係
+Depth	深度
+Desktop	デスクトップ
+Dialog	ダイアログ
+Directed Points	方向付きの点
+Direction	方向
+Directional Shadow Map	ディレクショナル影マップ
+Directional Shadow Splits	ディレクショナル影の分割
+Disable Mesh LOD	メッシュのLODを無効化
+Disabled	無効
+Disabled (Fastest)	無効（最速）
+Discard	破棄
+Distance	距離
+Do Nothing	何もしない
+Dominant	優勢
+Dots	ドット
+Double-Sided	両面
+Double-click to add to the scene	ダブルクリックでシーンに追加
+Double-click to open	ダブルクリックで開く
+Drag	ドラッグ
+Drag Center	中心をドラッグ
+Drag to turn, Shift-drag to slide, scroll to zoom	ドラッグで回転、Shift＋ドラッグで移動、スクロールでズーム
+Drags sideways	横方向にドラッグ
+Drags up and down	上下にドラッグ
+Dual Paraboloid	デュアル放物面
+Duplicate	複製
+Dynamic	動的
+Edge fade	縁のフェード
+Edgecentered	Edgecentered
+Edges	辺
+Edit	編集
+Edit script	スクリプトを編集
+Elastic	弾性
+Ellipsis	省略記号
+Ellipsis (6+ Characters)	省略記号（6文字以上）
+Ellipsis (Always)	省略記号（常に）
+Ellipsoid (Local)	楕円体（ローカル）
+Email	メール
+Emitting	放出中
+Empty a cell of a layer	レイヤーのセルを空にする
+Empty scene	空のシーン
+Enabled	有効
+End	終了
+End to Begin	終点から始点
+Ends slowly	ゆっくり終わる
+Energy	エネルギー
+Enter is pressed in this field	このフィールドでEnterが押された
+Environment	環境
+Even	偶数
+Every frame	毎フレーム
+Exclusive Fullscreen	排他的フルスクリーン
+Expand	展開
+Expected {}	{}が必要です
+Expo	指数
+Export game	ゲームをエクスポート
+Export the model as a .glb file, or move it into the project	モデルを.glbファイルとしてエクスポートするか、プロジェクトに移動
+Exported {}	{}をエクスポートしました
+Exporting the game	ゲームをエクスポート中
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0（高速）
+FSR 2.2 (Slow)	FSR 2.2（低速）
+FXAA (Fast)	FXAA（高速）
+Far	遠方
+Fastest	最速
+Field of view	視野角
+File	ファイル
+File System	ファイルシステム
+Files	ファイル
+Fill	塗りつぶし
+Fill (F)	塗りつぶし (F)
+Fill and expand	塗りつぶして広げる
+Filmic	フィルミック
+Filter	フィルター
+First frame	最初のフレーム
+Fit	フィット
+Fit Height	高さに合わせる
+Fit Height Proportional	高さに合わせる（比率維持）
+Fit Width	幅に合わせる
+Fit Width Proportional	幅に合わせる（比率維持）
+Fit to LineEdit	LineEditに合わせる
+Fit to Text	テキストに合わせる
+Fixed	固定
+Fixed Top Left	左上に固定
+Flip horizontally	左右反転
+Flip vertically	上下反転
+Floating	浮動
+Floats	浮く
+Floor hold	床で保持
+Following	追従
+Following a path	パスに沿って追従
+Follows smoothly	滑らかに追従
+Font	フォント
+Forbidden	禁止
+Force Continuous	強制連続
+Force Hide	強制非表示
+Force Show	強制表示
+Fractional	小数
+Frame	フレーム
+Frames	フレーム
+Frames per second	毎秒フレーム数
+Friction	摩擦
+From	開始
+From -1 to 1 between two actions	2つのアクション間の -1 から 1
+Frozen	凍結
+Frustum	視錐台
+Full	全体
+Full Rect	全体の矩形
+Fullscreen	フルスクリーン
+Function	関数
+Function name	関数名
+Functions	関数
+Game	ゲーム
+Game view	ゲームビュー
+General	一般
+Give the layer a texture or a colour in the inspector	インスペクターでレイヤーにテクスチャまたは色を設定
+Give the signal and the function a name	シグナルと関数に名前を付ける
+Glyphs (Layout Direction)	グリフ（レイアウト方向）
+Glyphs (Left-to-Right)	グリフ（左から右）
+Glyphs (Right-to-Left)	グリフ（右から左）
+Go to another scene	別のシーンへ移動
+Gravity	重力
+Green	緑
+Grounded	接地
+Group name	グループ名
+Groups	グループ
+HCenter Wide	水平中央（幅いっぱい）
+Hears here	ここで聞く
+Height	高さ
+Height Controls Width	高さで幅を制御
+Help	ヘルプ
+Help Menu	ヘルプメニュー
+Hidden	非表示
+Hidden and Collapsed	非表示と折りたたみ
+Hide	非表示
+High	高
+HingeJoint	HingeJoint
+Horizontal Resize	水平方向のサイズ変更
+Horizontal Split	水平分割
+Host a game that others can join	他の人が参加できるゲームを開く
+Humanoid	ヒューマノイド
+I-Beam	Iビーム
+Idle	アイドル
+Ignore	無視
+Ignore Size	サイズを無視
+Image	画像
+Image offset	画像のオフセット
+Image tiling	画像の繰り返し
+Immediate	即時
+Imported {}	{}をインポートしました
+In	入
+InOut	入出
+Index	インデックス
+Inherit	継承
+Inherited	継承済み
+Inputs	入力
+Inspector	インスペクター
+Integer	整数
+Interface	インターフェース
+Internal Buffer	内部バッファー
+Intersection	交差
+Inverse	逆
+Inverse Square	逆二乗
+Is on	オンかどうか
+It cannot be moved there	そこには移動できません
+Join the game of a host	ホストのゲームに参加する
+Joining the host did not work	ホストへの参加に失敗した
+Joint	ジョイント
+Jumps	ジャンプ
+Keep	保持
+Keep Active	有効を維持
+Keep Aspect	縦横比を維持
+Keep Aspect Centered	縦横比を維持して中央揃え
+Keep Aspect Covered	縦横比を維持して覆う
+Keep Centered	中央を維持
+Keep Height	高さを維持
+Keep Size	サイズを維持
+Keep Width	幅を維持
+Keep the banner on screen	バナーを画面に表示したままにする
+KeepActive	KeepActive
+Keyboard shortcuts	キーボードショートカット
+Kind	種類
+Kinematic	キネマティック
+Landscape	横向き
+Largest	最大
+Last frame	最後のフレーム
+Layer	レイヤー
+Least braking	最小ブレーキ
+Leave the network game	ネットワークゲームから抜ける
+Left	左
+Left Hand	左手
+Left Wide	左（幅いっぱい）
+Left edge	左端
+Left margin	左余白
+Left to Right	左から右
+Left-to-Right	左から右
+Length	長さ
+Lifetime	寿命
+Light	ライト
+Light Only	ライトのみ
+Light and Sky	ライトと空
+Lighting	ライティング
+Limited	制限あり
+Line	線
+Line {}	行 {}
+Linear	線形
+Linear Mipmap	線形ミップマップ
+Linear Mipmap Anisotropic	線形ミップマップ（異方性）
+Lines	行
+List	リスト
+Listen to a signal of a node	ノードのシグナルを受け取る
+Loading banner	読み込み中のバナー
+Local Billboard	ローカルビルボード
+Logarithmic	対数
+Looks at	注視先
+Loop	ループ
+Low	低
+Made of	構成
+Main Diagonal Resize	主対角線方向のサイズ変更
+Main Thread	メインスレッド
+Main menu	メインメニュー
+Main scene	メインシーン
+Make Static	静的にする
+Margin	余白
+Mass	質量
+Material	マテリアル
+Maximize	最大化
+Maximize First	先に最大化
+Maximized	最大化済み
+Medium	中
+Mesh	メッシュ
+Message	メッセージ
+MetalFX (Spatial - Fast)	MetalFX（空間・高速）
+MetalFX (Temporal - Slow)	MetalFX（時間・低速）
+Metallic	金属
+Middle	中央
+Minimize	最小化
+Minimized	最小化済み
+Mirror	ミラー
+Mirror Clamp to Edge	ミラー（端で固定）
+Mirrored Repeat	ミラーリピート
+Mix	ミックス
+Moment (s)	モーメント (s)
+More properties	その他のプロパティ
+Most braking	最大ブレーキ
+Motion Vectors	モーションベクトル
+Motor	モーター
+Move	移動
+Move (V)	移動 (V)
+Move a character, sliding along walls	キャラクターを移動（壁沿いに滑る）
+Move a tile layer	タイルレイヤーを移動
+Move to	移動先
+Move until something is hit	何かに当たるまで移動
+Moved; {} scenes updated	移動しました。{}個のシーンを更新
+Moves	移動
+Multi	複数
+Multiline	複数行
+Name	名前
+Near	近距離
+Nearest	最近傍
+Nearest (Fastest)	最近傍（最速）
+Nearest Mipmap	最近傍ミップマップ
+Nearest Mipmap Anisotropic	最近傍ミップマップ（異方性）
+Never	なし
+Never Show	表示しない
+New	新規
+New action	新しいアクション
+New scene based on this one	これを元に新しいシーン
+New script	新規スクリプト
+Next Frame	次のフレーム
+No errors	エラーなし
+No node matches	一致するノードがありません
+No variables here	ここには変数がありません
+Nodalia	Nodalia
+Node	ノード
+None	なし
+None (Fast)	なし（高速）
+None set	未設定
+Normal Buffer	法線バッファー
+Nothing closes this space in	この空間を閉じるものがない
+Nothing is connected to this node's signals	このノードのシグナルには何も接続されていません
+Nothing is selected	何も選択されていません
+Number	数値
+OK button	OKボタン
+Occlusion Culling Buffer	オクルージョンカリングバッファー
+Off	オフ
+Offset	オフセット
+OmniLight3D Cluster	OmniLight3D クラスター
+On	オン
+On Hover	ホバー時
+Once	一度
+Once (Fast)	一度（高速）
+One	1
+One shot	ワンショット
+One way	一方向
+Only the view	ビューのみ
+Opaque Pre-Pass	不透明プリパス
+Open	開く
+Open Any	任意を開く
+Open File	ファイルを開く
+Open Files	ファイルを開く
+Open Folder	フォルダーを開く
+Opened {}	{}を開きました
+Orbe scene	Orbeシーン
+Oriented	向き付き
+Orthogonal	正投影
+Orthogonal (Fast)	正投影（高速）
+Out	出
+OutIn	出入
+Output	出力
+Overdraw	オーバードロー
+Overlay	オーバーレイ
+PCF13 (Slow)	PCF13（低速）
+PCF5 (Average)	PCF5（標準）
+PSSM 2 Splits (Average)	PSSM 2分割（標準）
+PSSM 4 Splits (Slow)	PSSM 4分割（低速）
+Paint (B)	ペイント (B)
+Paint tiles	タイルを描く
+Painting with the layer's colour	レイヤーの色で描画
+Panorama	パノラマ
+Parent	親
+Part of Nodalia · Creator	Nodalia · Creator の一部
+Particles	パーティクル
+Pass (Propagate Up)	パス（上へ伝播）
+Pass through	通過
+Password	パスワード
+Paste inside	内側に貼り付け
+Path	パス
+Pausable	一時停止可能
+Pause or resume the game	ゲームを一時停止または再開する
+Performance	パフォーマンス
+Perspective	透視投影
+Phone	電話
+Physics	物理
+Pick a node in the scene or in the view	シーンまたはビューでノードを選択
+PinJoint	PinJoint
+Pixels	ピクセル
+Plane	平面
+Play	再生
+Play a sound	サウンドを再生
+Play on start	開始時に再生
+Play or stop	再生または停止
+Playing	再生中
+Plays	再生する
+Point	点
+Pointing Hand	ポインティングハンド
+Points	点
+Polite	丁寧
+Polygon	ポリゴン
+Position	位置
+Preferences	環境設定
+Pressed by sliding in	スライドして入ると押す
+Pressed texture	押下時のテクスチャ
+Project	プロジェクト
+Project name	プロジェクト名
+Project settings	プロジェクト設定
+Properties	プロパティ
+Push a rigid body	剛体を押す
+Put a scene in the game	ゲームにシーンを配置
+Put a tile in a layer	レイヤーにタイルを配置
+Put it in the open scene	開いているシーンに配置
+Quad	クアッド
+Quart	四次
+Quaternion	クォータニオン
+Quint	五次
+Radius	半径
+Range	範囲
+Ray	レイ
+Reaches	到達
+Read a property of a node	ノードのプロパティを読み取る
+Recessive	劣性
+Rect	矩形
+Rectangle	長方形
+Rectangle (R)	長方形 (R)
+Red	赤
+Redo	やり直し
+ReflectionProbe Cluster	ReflectionProbe クラスター
+Reinhard	Reinhard
+Remove	削除
+Remove a point	点を削除
+Rename	名前を変更
+Renamed; {} scenes updated	名前を変更しました。{}個のシーンを更新
+Repeat	繰り返し
+Repeats	繰り返す
+Replace	置換
+Replace all	すべて置換
+Replace with	置換後
+Replace-Combine	置換して結合
+Reserve	予約
+Reset	リセット
+Resources	リソース
+Restore	復元
+Reverse Lifetime	寿命を逆転
+Right	右
+Right Hand	右手
+Right Wide	右（幅いっぱい）
+Right click	右クリック
+Right edge	右端
+Right margin	右余白
+Right to Left	右から左
+Right-to-Left	右から左
+Ring	リング
+Rotation	回転
+Rotation Only	回転のみ
+Roughness	粗さ
+Round	丸め
+Row	行
+Rows	行
+SDFGI Cascades	SDFGI カスケード
+SDFGI Probes	SDFGI プローブ
+SMAA (Average)	SMAA（標準）
+Sample	サンプル
+Save	保存
+Save as	名前を付けて保存
+Save project	プロジェクトを保存
+Save the scene before exporting the game	ゲームをエクスポートする前にシーンを保存してください
+Save the scene before opening another one	別のシーンを開く前にシーンを保存してください
+Save the scene before renaming files	ファイル名を変更する前にシーンを保存してください
+Save the scene before renaming or moving files	ファイル名を変更または移動する前にシーンを保存してください
+Save the scene first, so the model has a project to go in	モデルを配置するプロジェクトができるように、先にシーンを保存してください
+Save the scene to see its project's files	プロジェクトのファイルを表示するにはシーンを保存してください
+Saved {}	{}を保存しました
+Scale	スケール
+Scene	シーン
+Scene Luminance	シーンの輝度
+Scene dock	シーンパネル
+Scene file	シーンファイル
+Scene inside	内部のシーン
+Scene settings	シーン設定
+Scenes to import	インポートするシーン
+Script	スクリプト
+Scroll Pans	スクロールで移動
+Scroll Zooms	スクロールでズーム
+Search	検索
+Search (Ctrl+F)	検索 (Ctrl+F)
+Search nodes	ノードを検索
+Secondary Diagonal Resize	副対角線方向のサイズ変更
+Seconds since the game began	ゲーム開始からの秒数
+Segment	セグメント
+Segments	セグメント
+Select a node beside the player to key it	プレーヤーの横にあるノードを選んでキーを打つ
+Select a node to write its script	スクリプトを書くノードを選択
+Select a node, put the playhead on a moment and press Add key	ノードを選び、再生ヘッドを時点に合わせて「キーを追加」を押す
+Self	自身
+Send a value to the others, or to one	他の全員または一人に値を送る
+Shadow Atlas	影アトラス
+Shadows	影
+Shadows Only	影のみ
+Shape	形状
+Shape keys	シェイプキー
+Sharp	シャープ
+Show	表示
+Show Active Only	有効なものだけ表示
+Show Always	常に表示
+Show Never	表示しない
+Signal	シグナル
+Signals	シグナル
+Sine	正弦
+Single	単一
+Size	サイズ
+Size at the end	終了時のサイズ
+Size over life	寿命中のサイズ
+Skip parent	親をスキップ
+Sky Only	空のみ
+SliderJoint	SliderJoint
+Slow at both ends	両端で低速
+Slowest	最低速
+Smallest	最小
+Smart	スマート
+Smooth	滑らか
+Smooth curve	滑らかな曲線
+Snap to the grid while dragging	ドラッグ中にグリッドにスナップ
+Softness	柔らかさ
+Solid	実体
+Solids	実体
+Sound	サウンド
+Sound file	サウンドファイル
+Source code	ソースコード
+SpecificBone	SpecificBone
+Speed	速度
+Sphere	球
+Sphere Surface	球面
+Spin	回転
+SpotLight3D Cluster	SpotLight3D クラスター
+Spread	広がり
+Spring	スプリング
+Sprite	スプライト
+Start	開始
+Starting…	開始中…
+Starts at	開始位置
+Starts slowly	ゆっくり開始
+Static	静的
+Steepest	最急
+Steps	ステップ
+Stereo	ステレオ
+Stiffness	剛性
+Stop	停止
+Stop listening to it	受信をやめる
+Stopped at line {}	{} 行目で停止
+Straight	直線
+Stream	ストリーム
+Strength	強さ
+Stretch	伸縮
+Sub Thread	サブスレッド
+Subdivide	分割
+Subtract	減算
+Subtraction	減算
+Surface	面
+Surround	サラウンド
+Swap the docks	パネルを入れ替える
+Swing	揺れ
+System	システム
+Tab to write it	Tabキーで記述
+Take a node out of the game	ゲームからノードを取り除く
+Take a property to a value over time	時間をかけてプロパティを値まで変化させる
+Tell whoever is connected	接続先に通知
+Text	テキスト
+Texture	テクスチャ
+That file is not in the project	そのファイルはプロジェクトにありません
+That name cannot be used	その名前は使用できません
+The engine calls	エンジンが呼び出す
+The export stopped	エクスポートが停止しました
+The first thing between two points	2点の間で最初に現れるもの
+The function {} is written twice	関数 {} が2回定義されています
+The game's language	ゲームの言語
+The host is gone	ホストがいなくなった
+The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
+The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
+The navigation agent arrives	ナビゲーションエージェントが到着する
+The nodes inside a node	ノードの中にあるノード
+The nodes of a group	グループのノード
+The numbers of the other players	他のプレイヤーの番号
+The player is missing: {}	プレーヤーが見つかりません: {}
+The project file keeps its name	プロジェクトファイルは名前を維持する
+The project file stays where it is	プロジェクトファイルはその場所に残る
+The scene	シーン
+The text of this field changes	このフィールドのテキストが変わる
+The tile sheet is not loaded	タイルシートが読み込まれていません
+The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
+The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The words of a key for a number of things	個数に応じたキーの言葉
+The words of a key in the game's language	ゲームの言語でのキーの文章
+Theme	テーマ
+There are too many models with that name	その名前のモデルが多すぎます
+There is already a file with that name	その名前のファイルは既にあります
+There is no node to paste	貼り付けるノードがありません
+This button is pressed	このボタンが押された
+This button is switched	このボタンが切り替えられた
+This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります
+This game has joined the host	このゲームがホストに参加した
+This node	このノード
+This node is in no group	このノードはどのグループにも属していません
+This platform has no player to export with	このプラットフォームにはエクスポート用のプレーヤーがありません
+This player's number	このプレイヤーの番号
+This script comes from another engine and does not run here	このスクリプトは別のエンジン由来のため、ここでは実行されません
+This slider or bar changes	このスライダーまたはバーが変わる
+This timer runs out	このタイマーが終了する
+Thumbnails	サムネイル
+Tile	タイル
+Tile Fit	タイルに合わせる
+Tile size	タイルサイズ
+Tiles	タイル
+Timeline	タイムライン
+Timer	タイマー
+Tint	ティント
+Title	タイトル
+To	終点
+Toggle	切り替え
+Tone curve	トーンカーブ
+Top	上
+Top Left	左上
+Top Right	右上
+Top Wide	上（幅いっぱい）
+Top and Left	上と左
+Top edge	上端
+Top margin	上余白
+Top radius	上部の半径
+Top to Bottom	上から下
+Touch button	タッチボタン
+TouchScreen Only	タッチスクリーンのみ
+Trails	軌跡
+Transform	変形
+Translations	翻訳
+Trim Characters	文字単位で省略
+Trim Nothing	省略しない
+Trim Words	単語単位で省略
+Turn a node to face a point	ノードを点の方向へ向ける
+Turns from	回転の開始
+Turns to	回転の終了
+Turns with the path	パスに沿って回転
+Twist	ねじり
+Uncontrolled	制御なし
+Undo	元に戻す
+Unexpected character {}	予期しない文字 {}
+Union	和
+Unobstructed	遮るものなし
+Unsaved changes	未保存の変更
+Unshaded	シェーディングなし
+Until ready	準備ができるまで
+Untitled	無題
+Untitled scene	無題のシーン
+Upright	直立
+Use Add node to start building your game.	「ノードを追加」を使ってゲームの作成を始めましょう。
+User Data	ユーザーデータ
+VCenter Wide	垂直中央（幅いっぱい）
+Value	値
+Velocity	速度
+Version {}	バージョン {}
+Vertical	垂直
+Vertical Resize	垂直方向のサイズ変更
+Vertical Split	垂直分割
+View	表示
+View Depth	表示深度
+Viewport	ビューポート
+Visible	表示
+Volume	音量
+VoxelGI Albedo	VoxelGI アルベド
+VoxelGI Emission	VoxelGI 放射
+VoxelGI Lighting	VoxelGI ライティング
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI バッファー
+Wait	待機
+Wait time	待ち時間
+Walks	歩行
+Way out	出口
+Website	ウェブサイト
+What the game prints appears here	ゲームの出力がここに表示されます
+When Moved (Fast)	移動時（高速）
+When Parent Visible	親が表示されているとき
+When Paused	一時停止時
+When Touched	タッチ時
+When Visible	表示時
+When the node enters the game	ノードがゲームに入ったとき
+Where the pointer is	ポインターのある位置
+Whether a character stands on the floor	キャラクターが床に立っているかどうか
+Whether an action is held	アクションが押され続けているかどうか
+Whether an action was just pressed	アクションが押されたばかりかどうか
+Whether an action was just released	アクションが離されたばかりかどうか
+Whether the game is paused	ゲームが一時停止中かどうか
+Whether there is a node there	そこにノードがあるかどうか
+While playing, {}	再生中、{}
+Width	幅
+Width Controls Height	幅で高さを制御
+Window Menu	ウィンドウメニュー
+Window controls	ウィンドウの操作ボタン
+Windowed	ウィンドウ
+Wireframe	ワイヤーフレーム
+Word	単語
+Word (Smart)	単語（スマート）
+Word Ellipsis	単語の省略記号
+Word Ellipsis (6+ Characters)	単語の省略記号（6文字以上）
+Word Ellipsis (Always)	単語の省略記号（常に）
+Words	単語
+World (Global)	ワールド（グローバル）
+Wrap	折り返し
+Write its own script	独自のスクリプトを書く
+Write to the output	出力に書き込む
+X-Axis	X軸
+Y-Axis	Y軸
+Y-Billboard	Yビルボード
+Z-Axis	Z軸
+Zero	ゼロ
+Zoom	ズーム
+a function name	関数名
+a loop variable	ループ変数
+a name after `.`	`.` の後の名前
+a node that is gone	存在しなくなったノード
+a parameter name	パラメーター名
+a variable name	変数名
+animation	アニメーション
+bad number	不正な数値
+cannot assign to this	これには代入できません
+expected `,` or a closing bracket	`,` または閉じ括弧が必要です
+expected an expression	式が必要です
+expected the end of the statement	文の終わりが必要です
+files	ファイル
+functions can only be defined at the top level	関数はトップレベルでのみ定義できます
+game	ゲーム
+integer is too large	整数が大きすぎます
+missing `}`	`}` がありません
+nested too deeply	ネストが深すぎます
+nodes	ノード
+notes	メモ
+script is too large	スクリプトが大きすぎます
+string literal is too long	文字列リテラルが長すぎます
+unknown escape	不明なエスケープ
+unterminated string	文字列が閉じられていません
+{} has no script yet	{} にはまだスクリプトがありません
+{} nodes picked: changes go to those of this class	{} 個のノードを選択中: 変更はこのクラスのノードに適用されます
+{}: the file is too large	{}: ファイルが大きすぎます

@@ -18,32 +18,73 @@ mod area;
 mod arrange;
 mod choices;
 mod controls;
+mod picker;
+mod rich;
 mod text;
 mod theme;
 mod views;
 
+/// The kind of a node whose descendants are drawn over the screen: the camera neither moves nor
+/// magnifies them, and they start from the layer's `offset`, whatever holds the layer.
+pub const CANVAS_LAYER: &str = "CanvasLayer";
+
+/// Whether the kind draws over the screen rather than the world, as a `CanvasLayer` does.
+pub fn is_canvas_layer(kind: &str) -> bool {
+    matches!(kind, CANVAS_LAYER | "ParallaxBackground")
+}
+
+/// How a `CanvasLayer` places what it holds on the screen: turned and sized about its `offset`.
+pub fn layer_transform(tree: &SceneTree, layer: Handle<Node>) -> Transform2D {
+    let offset = vec2(tree, layer, "offset").unwrap_or(Vec2::ZERO);
+    let scale = vec2(tree, layer, "scale").unwrap_or(Vec2::ONE);
+    let rotation = num(tree.property(layer, "rotation")).unwrap_or(0.0);
+    Transform2D::from_rotation_scale_origin(rotation, scale, offset)
+}
+
+/// The nearest `CanvasLayer` that holds `h`, or `h` itself when it is one.
+pub fn canvas_layer(
+    tree: &orbe_scene::SceneTree,
+    h: orbe_core::Handle<orbe_scene::Node>,
+) -> Option<orbe_core::Handle<orbe_scene::Node>> {
+    let mut at = Some(h);
+    let mut guard = 0;
+    while let Some(n) = at.filter(|_| guard < 4096) {
+        let node = tree.node(n)?;
+        if is_canvas_layer(node.kind()) {
+            return Some(n);
+        }
+        at = node.parent();
+        guard += 1;
+    }
+    None
+}
+
 pub use area::{
-    area_scroll, area_selection, area_shift, line_height, text_caret, text_lines, AREA_TOP,
+    area_row_of, area_rows, area_scroll, area_selection, area_shift, area_wraps, gutter,
+    gutter_digits, line_height, text_caret, text_lines, Advances, Row, AREA_TOP,
 };
 pub use arrange::Split;
 pub use choices::{
-    choice_divides, choice_enabled, choice_id, choice_mark, choice_text, is_dropdown, menus,
-    submenu, unfolded, Mark, Menu, POPUP_ROWS,
+    bar_titles, choice_divides, choice_enabled, choice_id, choice_mark, choice_text, is_dropdown,
+    menus, submenu, unfolded, BarTitle, Mark, Menu, POPUP_ROWS,
 };
 pub use controls::{
-    field_caret, field_first, grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP,
-    FIELD_PADDING, GRABBER,
+    bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,
+    is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
 };
-pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
+pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
+pub use rich::{Look, Rich};
+pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, theme_color, theme_style, Style};
 pub use views::{
-    current_tab, is_shown, list_scroll, pages, row_count, row_folds, row_height, row_indent,
-    row_is_folded, row_level, row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Scroll,
-    Tab, BAR, INDENT, MAX_ROWS, TAB_PADDING,
+    current_tab, fold_height, fold_title, fold_tops, is_folded, is_shown, list_scroll, pages,
+    picking, row_count, row_folds, row_height, row_indent, row_is_folded, row_is_picked, row_level,
+    row_text, rows_shown, scroll, tab_count, tab_height, tab_tops, tabs, Picking, Scroll, Tab, BAR,
+    FOLD_MARK, INDENT, MAX_ROWS, TAB_PADDING,
 };
 
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
+use orbe_math::{Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
 use theme::constant;
@@ -156,8 +197,9 @@ fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
 }
 
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
-    tree.node(h)
-        .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control"))
+    tree.node(h).is_some_and(|n| {
+        orbe_classes::is_a(n.kind(), "Control") || is_dialog(n.kind()) || is_popup(n.kind())
+    })
 }
 
 fn num(v: Option<&Variant>) -> Option<f32> {
@@ -207,6 +249,19 @@ pub fn min_size(tree: &SceneTree, h: Handle<Node>, depth: usize) -> Vec2 {
     min_of(tree, h, depth, &Widths::new())
 }
 
+/// The room a `SubViewportContainer` that does not stretch needs: the picture of its viewport.
+fn viewport_size(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
+    if matches!(tree.property(h, "stretch"), Some(Variant::Bool(true))) {
+        return Vec2::ZERO;
+    }
+    tree.node(h)
+        .into_iter()
+        .flat_map(|n| n.children())
+        .filter(|c| tree.node(**c).is_some_and(|n| n.kind() == "SubViewport"))
+        .map(|c| vec2(tree, *c, "size").unwrap_or(Vec2::new(512.0, 512.0)))
+        .fold(Vec2::ZERO, max2)
+}
+
 fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> Vec2 {
     let Some(node) = tree.node(h) else {
         return Vec2::ZERO;
@@ -217,7 +272,12 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         return custom;
     }
     let kind = node.kind();
-    let content = if orbe_classes::is_a(kind, "BoxContainer") {
+    let content = if kind == "SubViewportContainer" {
+        viewport_size(tree, h)
+    } else if kind == "ColorPicker" {
+        // A box of its own making: its panel.
+        picker::picker_size(tree, h)
+    } else if orbe_classes::is_a(kind, "BoxContainer") {
         let vertical = vertical(tree, h);
         let kids = managed_children(tree, h);
         let sep = constant(tree, h, "separation", 4.0).max(0.0);
@@ -241,7 +301,7 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             max2(m, min_of(tree, *k, depth + 1, widths))
         });
         Vec2::new(inner.x + l + r, inner.y + t + b)
-    } else if kind == "PanelContainer" || kind == "CenterContainer" {
+    } else if matches!(kind, "PanelContainer" | "PopupPanel" | "CenterContainer") {
         managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
         })
@@ -286,7 +346,27 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             max2(m, min_of(tree, *k, depth + 1, widths))
         });
         Vec2::new(inner.x, inner.y + tab_height(tree, h))
-    } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" {
+    } else if kind == "TabBar" {
+        let width = tabs(tree, h, LIMIT).iter().map(|t| t.width).sum();
+        Vec2::new(width, tab_height(tree, h))
+    } else if kind == "FoldableContainer" {
+        // As wide as its title and what it holds, folded or not, so folding keeps the width.
+        let inner = tree.node(h).map_or(Vec2::ZERO, |n| {
+            n.children()
+                .iter()
+                .filter(|c| is_control(tree, **c))
+                .fold(Vec2::ZERO, |m, c| {
+                    max2(m, min_of(tree, *c, depth + 1, widths))
+                })
+        });
+        let letters = fold_title(tree, h).chars().count() as f32;
+        let title = letters * font_size(tree, h) * 0.75;
+        let tall = if is_folded(tree, h) { 0.0 } else { inner.y };
+        Vec2::new(
+            inner.x.max(title + FOLD_MARK + FIELD_PADDING * 2.0),
+            tall + fold_height(tree, h),
+        )
+    } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" || kind == "CodeEdit" {
         Vec2::new(font_size(tree, h) * 3.0, row_height(tree, h) * 2.0)
     } else if kind == "GridContainer" {
         let (cols, rows) = grid_tracks(tree, h, depth, widths);
@@ -319,6 +399,12 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             fs * 0.75 * 4.0 + FIELD_PADDING * 2.0 + arrows,
             fs * 1.25 + FIELD_PADDING * 2.0,
         )
+    } else if is_dialog(kind) {
+        Vec2::new(216.0, 100.0)
+    } else if kind == "HScrollBar" {
+        Vec2::new(GRABBER * 3.0, BAR)
+    } else if kind == "VScrollBar" {
+        Vec2::new(BAR, GRABBER * 3.0)
     } else if kind == "HSlider" {
         Vec2::new(GRABBER * 3.0, GRABBER)
     } else if kind == "VSlider" {
@@ -479,7 +565,7 @@ fn place(
                 out,
             );
         }
-    } else if kind == "PanelContainer" {
+    } else if kind == "PanelContainer" || kind == "PopupPanel" {
         for k in kids {
             put(k, Vec2::ZERO, size, out);
         }
@@ -519,6 +605,12 @@ fn place(
     } else if kind == "TabContainer" {
         let top = tab_tops(tree, h, size).1;
         let room = Vec2::new(size.x, (size.y - tab_height(tree, h)).max(0.0));
+        for k in kids {
+            put(k, Vec2::new(0.0, top), room, out);
+        }
+    } else if kind == "FoldableContainer" {
+        let top = fold_tops(tree, h, size).1;
+        let room = Vec2::new(size.x, (size.y - fold_height(tree, h)).max(0.0));
         for k in kids {
             put(k, Vec2::new(0.0, top), room, out);
         }

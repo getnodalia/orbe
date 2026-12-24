@@ -6,7 +6,9 @@
 //! `{ node, property, interpolation ("linear" or "step"), keys: [{ time, value }] }` and `node` is
 //! a path from the player's parent. Setting `current_animation` plays that animation from its start
 //! (an empty name stops it); `autoplay` names the one that starts with the scene; `speed_scale`
-//! scales time. The player writes `is_playing` and `current_animation_position`.
+//! scales time. The player writes `is_playing` and `current_animation_position`. When an animation
+//! that does not loop comes to its end, the player calls its script's `_animation_finished()`, which is
+//! a signal too.
 //!
 //! A track without a `property` makes things happen to its node: a key `{ time, call, args }` calls
 //! the function `call` of the node's script, if it has one, and a key `{ time, play }` lets the node,
@@ -92,6 +94,8 @@ fn moved(player: &mut Player, dt: f32, starts: bool) -> Vec<Event> {
 pub(crate) struct Animations {
     players: Vec<Running>,
     graphs: Vec<(Handle<Node>, Graph)>,
+    /// The players whose animation came to its end in the last step.
+    ended: Vec<Handle<Node>>,
 }
 
 pub(crate) fn num(v: Option<&Variant>) -> Option<f32> {
@@ -107,6 +111,11 @@ pub(crate) fn text<'a>(d: &'a BTreeMap<String, Variant>, k: &str) -> Option<&'a 
         Some(Variant::Str(s)) => Some(s.as_str()),
         _ => None,
     }
+}
+
+/// The animation kept as `v` in the `animations` of a player, under `name`.
+pub fn decode_animation(name: &str, v: &Variant) -> Option<Animation> {
+    decode(name, v)
 }
 
 pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
@@ -134,21 +143,24 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
             Some("cubic") => Interpolation::Cubic,
             _ => Interpolation::Linear,
         };
-        let keys: Vec<Key> = match t.get("keys") {
+        let (keys, eases): (Vec<Key>, Vec<f32>) = match t.get("keys") {
             Some(Variant::Array(ks)) => ks
                 .iter()
                 .filter_map(|k| match k {
-                    Variant::Dict(k) => Some(Key {
-                        time: num(k.get("time"))?,
-                        value: k.get("value")?.clone(),
-                    }),
+                    Variant::Dict(k) => Some((
+                        Key {
+                            time: num(k.get("time"))?,
+                            value: k.get("value")?.clone(),
+                        },
+                        num(k.get("transition")).unwrap_or(1.0),
+                    )),
                     _ => None,
                 })
-                .collect(),
+                .unzip(),
             _ => continue,
         };
         if let Ok(track) = Track::new(node, property, mode, keys) {
-            let _ = anim.add_track(track);
+            let _ = anim.add_track(track.with_eases(eases));
         }
     }
     Some(anim)
@@ -189,7 +201,18 @@ pub(crate) fn string(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
 
 impl Animations {
     /// Advances every tree by `dt`, and every player that no tree plays. Returns what they call.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f32) -> Vec<Called> {
+    /// Takes the players that finished since the last time.
+    pub(crate) fn take_ended(&mut self) -> Vec<Handle<Node>> {
+        std::mem::take(&mut self.ended)
+    }
+
+    /// Those of the nodes in `still` wait.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        dt: f32,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) -> Vec<Called> {
         let mut calls = Vec::new();
         let all = tree.subtree(tree.root());
         let kind = |h: &Handle<Node>, k: &str| tree.node(*h).is_some_and(|n| n.kind() == k);
@@ -199,12 +222,18 @@ impl Animations {
         self.players.retain(|p| players.contains(&p.node));
         let mut taken = Vec::new();
         for t in trees {
+            if still.contains(&t) {
+                // The player it plays waits with it.
+                let path = string(tree, t, "anim_player");
+                taken.extend(tree.find(t, &path));
+                continue;
+            }
             if let Some(p) = self.graph(tree, t, dt, &mut calls) {
                 taken.push(p);
             }
         }
         for p in players {
-            if !taken.contains(&p) {
+            if !taken.contains(&p) && !still.contains(&p) {
                 self.player(tree, p, dt, &mut calls);
             }
         }
@@ -290,6 +319,7 @@ impl Animations {
         let (playing, pos) = match run.player.as_mut() {
             Some(pl) => {
                 pl.set_speed(speed);
+                let was = pl.playing();
                 let mut events = moved(pl, dt, starts);
                 let mut pose = Pose::of(pl.animation(), pl.time());
                 if let Some((old, gone)) = run.leaving.as_mut() {
@@ -304,6 +334,9 @@ impl Animations {
                 }
                 pose.apply(tree, root);
                 happen(tree, root, events, calls);
+                if was && !pl.playing() {
+                    self.ended.push(p);
+                }
                 (pl.playing(), pl.time())
             }
             None => (false, 0.0),

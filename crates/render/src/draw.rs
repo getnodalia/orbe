@@ -2,6 +2,7 @@
 //! Turns a scene tree into a painting-ordered list of shapes.
 
 use crate::clip::Clip;
+use crate::lights::{self, Lighting, MAX_LIGHTS};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
@@ -38,6 +39,20 @@ pub enum Shape {
     },
 }
 
+/// A circle as the polygon that draws it.
+fn disc(middle: Vec2, radius: f32) -> Vec<Vec2> {
+    const SIDES: u16 = 32;
+    (0..SIDES)
+        .map(|i| {
+            let turn = f32::from(i) / f32::from(SIDES) * std::f32::consts::TAU;
+            Vec2::new(
+                middle.x + radius * turn.cos(),
+                middle.y + radius * turn.sin(),
+            )
+        })
+        .collect()
+}
+
 /// Most columns or rows a sprite sheet may be cut into.
 const MAX_CELLS: i64 = 4096;
 
@@ -71,6 +86,30 @@ fn sheet(tree: &SceneTree, node: Handle<Node>) -> ((i64, i64), [f32; 4]) {
     ((h, v), uv)
 }
 
+/// The part of the image a sprite with `region_enabled` shows: its size in pixels and `uv` (the
+/// frame within it) moved into it. The whole image when it is off or the rectangle is empty.
+fn region(tree: &SceneTree, node: Handle<Node>, whole: Vec2, uv: [f32; 4]) -> (Vec2, [f32; 4]) {
+    let on = matches!(
+        tree.property(node, "region_enabled"),
+        Some(Variant::Bool(true))
+    );
+    let rect = tree
+        .property(node, "region_rect")
+        .and_then(Variant::as_rect);
+    match rect {
+        Some([x, y, w, h]) if on && w > 0.0 && h > 0.0 && whole.x > 0.0 && whole.y > 0.0 => {
+            let across = |u: f32| ((x + u * w) / whole.x).clamp(0.0, 1.0);
+            let down = |v: f32| ((y + v * h) / whole.y).clamp(0.0, 1.0);
+            let [u0, v0, u1, v1] = uv;
+            (
+                Vec2::new(w, h),
+                [across(u0), down(v0), across(u1), down(v1)],
+            )
+        }
+        _ => (whole, uv),
+    }
+}
+
 /// The whole of a texture.
 pub const FULL_UV: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
@@ -85,6 +124,9 @@ pub struct DrawItem {
     pub shape: Shape,
     /// Colour with the inherited `modulate` already applied.
     pub color: Color,
+    /// Whether `world` is in pixels of the picture, which the camera does not move: an item of a
+    /// `CanvasLayer`.
+    pub fixed: bool,
 }
 
 /// The view onto the world.
@@ -94,14 +136,48 @@ pub struct Camera {
     pub center: Vec2,
     /// Magnification.
     pub zoom: Vec2,
+    /// The top left corner the view may not go past.
+    pub low: Vec2,
+    /// The bottom right corner the view may not go past.
+    pub high: Vec2,
+}
+
+impl Camera {
+    /// A camera that may look anywhere.
+    pub fn new(center: Vec2, zoom: Vec2) -> Camera {
+        Camera {
+            center,
+            zoom,
+            low: Vec2::new(f32::NEG_INFINITY, f32::NEG_INFINITY),
+            high: Vec2::new(f32::INFINITY, f32::INFINITY),
+        }
+    }
+
+    /// The world point shown at the centre of a `width` by `height` image: the centre, moved so
+    /// the view stays within the limits. A view wider than its limits sits between them.
+    pub fn eye(&self, width: u32, height: u32) -> Vec2 {
+        let hold = |at: f32, low: f32, high: f32, size: u32, zoom: f32| {
+            let half = size as f32 / 2.0 / zoom;
+            if !half.is_finite() {
+                return at;
+            }
+            let (min, max) = (low + half, high - half);
+            if min <= max {
+                at.clamp(min, max)
+            } else {
+                (min + max) / 2.0
+            }
+        };
+        Vec2::new(
+            hold(self.center.x, self.low.x, self.high.x, width, self.zoom.x),
+            hold(self.center.y, self.low.y, self.high.y, height, self.zoom.y),
+        )
+    }
 }
 
 impl Default for Camera {
     fn default() -> Self {
-        Camera {
-            center: Vec2::ZERO,
-            zoom: Vec2::ONE,
-        }
+        Camera::new(Vec2::ZERO, Vec2::ONE)
     }
 }
 
@@ -112,6 +188,8 @@ pub struct DrawList {
     pub items: Vec<DrawItem>,
     /// The active camera, or `None` to look at the origin from the top-left corner of the image.
     pub camera: Option<Camera>,
+    /// How the world is lit, or `None` while no 2D light is on.
+    pub lighting: Option<Lighting>,
 }
 
 fn finite(v: Vec2) -> bool {
@@ -127,7 +205,7 @@ fn number(v: &Variant) -> Option<f32> {
     f.is_finite().then_some(f)
 }
 
-fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
+pub(crate) fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
     match tree.property(h, key)? {
         Variant::Vec2(v) if finite(*v) => Some(*v),
         other => number(other).map(|n| Vec2::new(n, n)),
@@ -136,6 +214,14 @@ fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
 
 fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
     point_list(tree, h, "polygon", 3)
+}
+
+/// Where a `MultiMeshInstance2D` repeats its picture (`instances`, a list of places), no more
+/// than [`MAX_LINE_POINTS`].
+fn instances(tree: &SceneTree, h: Handle<Node>) -> Vec<Vec2> {
+    let mut places = point_list(tree, h, "instances", 0).unwrap_or_default();
+    places.truncate(MAX_LINE_POINTS);
+    places
 }
 
 /// The points of an array property (pairs of numbers or vectors), at least `min` of them.
@@ -160,11 +246,10 @@ fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Optio
     } else {
         let nums: Option<Vec<f32>> = items.iter().map(number).collect();
         nums.map(|n| {
-            n.chunks_exact(2)
-                .filter_map(|c| match c {
-                    [x, y] => Some(Vec2::new(*x, *y)),
-                    _ => None,
-                })
+            n.as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&[x, y]| Vec2::new(x, y))
                 .collect()
         })
     };
@@ -214,6 +299,7 @@ pub(crate) fn text_items(
                 uv: FULL_UV,
             },
             color: c,
+            fixed: false,
         });
         nodes.push(node);
     } else if size.is_finite() && size > 0.0 {
@@ -228,6 +314,7 @@ pub(crate) fn text_items(
                 z,
                 shape: Shape::Rect(Vec2::new(n as f32 * px, px)),
                 color: c,
+                fixed: false,
             });
             nodes.push(node);
         }
@@ -250,28 +337,87 @@ fn label_lines(
         _ => 0.0,
     };
     let (across, down) = (align("horizontal_alignment"), align("vertical_alignment"));
-    let whole = || vec![(Vec2::ZERO, text.to_string())];
-    let Some(size) = size else { return whole() };
-    if mode == orbe_ui::Wrap::Off && across == 0.0 && down == 0.0 {
+    let int = |key: &str, default| match tree.property(node, key) {
+        Some(Variant::Int(i)) => *i,
+        _ => default,
+    };
+    let clip = matches!(tree.property(node, "clip_text"), Some(Variant::Bool(true)));
+    let overrun = int("text_overrun_behavior", 0);
+    let skipped = usize::try_from(int("lines_skipped", 0)).unwrap_or(0);
+    let most = usize::try_from(int("max_lines_visible", -1)).ok();
+    let text = match tree.property(node, "uppercase") {
+        Some(Variant::Bool(true)) => text.to_uppercase(),
+        _ => text.to_string(),
+    };
+    // How much of the text shows yet, as when it is typed out.
+    let shown = usize::try_from(int("visible_characters", -1))
+        .ok()
+        .or_else(|| match tree.property(node, "visible_ratio") {
+            Some(Variant::Float(r)) if *r < 1.0 => {
+                Some((r.max(0.0) * text.chars().count() as f64) as usize)
+            }
+            _ => None,
+        });
+    let cut = clip || overrun > 0 || skipped > 0 || most.is_some() || shown.is_some();
+    let whole = || vec![(Vec2::ZERO, text.clone())];
+    let Some(size) = size else {
+        return match shown {
+            Some(n) => vec![(Vec2::ZERO, text.chars().take(n).collect())],
+            None => whole(),
+        };
+    };
+    if mode == orbe_ui::Wrap::Off && across == 0.0 && down == 0.0 && !cut {
         return whole();
     }
     let fs = orbe_ui::font_size(tree, node);
-    let font = orbe_ui::font(tree, node).and_then(|path| textures.text_metrics(path, text, fs));
-    // The built-in face is monospaced: six font pixels a character, ten a line.
+    let font = orbe_ui::font(tree, node).and_then(|path| textures.text_metrics(path, &text, fs));
+    // The built-in face is monospaced: six font pixels a character, ten a line. It has no
+    // ellipsis of its own.
+    let mut mark = match tree.property(node, "ellipsis_char") {
+        Some(Variant::Str(s)) if !s.is_empty() => s.chars().take(4).collect(),
+        _ if font.is_some() => "\u{2026}".to_string(),
+        _ => "...".to_string(),
+    };
+    if font.is_none() && mark == "\u{2026}" {
+        mark = "...".to_string();
+    }
     let (advances, line_height): (HashMap<char, f32>, f32) = match font {
         Some((advances, line)) => (advances.into_iter().collect(), line),
         None => (HashMap::new(), fs * 1.25),
     };
     let advance = |c: char| advances.get(&c).copied().unwrap_or(fs * 0.75);
-    let lines = orbe_ui::wrap(text, size.x, mode, &advance);
+    let mut lines: Vec<String> = orbe_ui::wrap(&text, size.x, mode, &advance)
+        .into_iter()
+        .skip(skipped)
+        .collect();
+    let mut room = most.unwrap_or(usize::MAX);
+    if clip || overrun > 0 {
+        // Only the lines the box has height for, and at least one.
+        room = room.min(((size.y / line_height).floor() as usize).max(1));
+    }
+    let more = lines.len() > room;
+    lines.truncate(room);
+    let count = lines.len();
+    for (i, line) in lines.iter_mut().enumerate() {
+        let after = more && i + 1 == count;
+        if overrun > 0 {
+            *line = orbe_ui::shorten(line, size.x, overrun, &mark, after, &advance);
+        } else if clip {
+            *line = orbe_ui::shorten(line, size.x, 1, &mark, false, &advance);
+        }
+    }
+    // Where the lines go is settled by the whole text, so typing it out does not move it.
     let top = (size.y - lines.len() as f32 * line_height).max(0.0) * down;
+    let mut left_to_show = shown.unwrap_or(usize::MAX);
     lines
         .into_iter()
         .enumerate()
         .map(|(i, line)| {
             let width: f32 = line.chars().map(&advance).sum();
             let left = (size.x - width).max(0.0) * across;
-            (Vec2::new(left, top + i as f32 * line_height), line)
+            let part: String = line.chars().take(left_to_show).collect();
+            left_to_show = left_to_show.saturating_sub(line.chars().count());
+            (Vec2::new(left, top + i as f32 * line_height), part)
         })
         .filter(|(_, line)| !line.is_empty())
         .collect()
@@ -301,31 +447,56 @@ fn tile_items(
     }
     let tint = multiply(tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)), modulate);
     for ((x, y), (ax, ay)) in orbe_tiles::cells(tree, node) {
+        let transposed = ax & orbe_tiles::TRANSPOSE != 0;
         let shape = match &texture {
             Some(t) => {
                 let (w, h) = (t.width() as f32, t.height() as f32);
-                let (u, v) = (f32::from(ax) * size.x, f32::from(ay) * size.y);
+                let column = f32::from(ax & orbe_tiles::COLUMN);
+                let (u, v) = (column * size.x, f32::from(ay) * size.y);
                 if u + size.x > w || v + size.y > h {
                     continue;
                 }
+                let mut uv = [u / w, v / h, (u + size.x) / w, (v + size.y) / h];
+                // The mirrors are of what shows; on a swapped tile they run along the other side.
+                let (mut across, mut down) =
+                    (ax & orbe_tiles::FLIP_H != 0, ax & orbe_tiles::FLIP_V != 0);
+                if transposed {
+                    std::mem::swap(&mut across, &mut down);
+                }
+                if across {
+                    uv.swap(0, 2);
+                }
+                if down {
+                    uv.swap(1, 3);
+                }
                 Shape::Sprite {
-                    size,
+                    size: if transposed {
+                        Vec2::new(size.y, size.x)
+                    } else {
+                        size
+                    },
                     texture: Arc::clone(t),
                     filter: Filter::Nearest,
-                    uv: [u / w, v / h, (u + size.x) / w, (v + size.y) / h],
+                    uv,
                 }
             }
             None => Shape::Rect(size),
         };
+        let mut place = Transform2D::from_rotation_scale_origin(
+            0.0,
+            Vec2::ONE,
+            Vec2::new(x as f32 * size.x, y as f32 * size.y),
+        );
+        if transposed && matches!(shape, Shape::Sprite { .. }) {
+            place.x = Vec2::new(0.0, 1.0);
+            place.y = Vec2::new(1.0, 0.0);
+        }
         list.items.push(DrawItem {
-            world: world.then(Transform2D::from_rotation_scale_origin(
-                0.0,
-                Vec2::ONE,
-                Vec2::new(x as f32 * size.x, y as f32 * size.y),
-            )),
+            world: world.then(place),
             z,
             shape,
             color: tint,
+            fixed: false,
         });
         nodes.push(node);
     }
@@ -337,6 +508,12 @@ pub(crate) fn local_transform_in(
     layout: Option<&orbe_ui::Layout>,
     h: Handle<Node>,
 ) -> Transform2D {
+    if tree
+        .node(h)
+        .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
+    {
+        return orbe_ui::layer_transform(tree, h);
+    }
     let position = layout
         .and_then(|l| l.get(h))
         .map(|p| p.position)
@@ -357,6 +534,9 @@ struct Frame {
     z: i64,
     modulate: Color,
     clip: Option<Clip>,
+    fixed: bool,
+    /// Inside a `SubViewport`: where its picture starts and what it shows.
+    view: Option<(Transform2D, Clip)>,
 }
 
 /// Builds the draw list for a scene: shapes in painting order (by `z`, ties in tree order) and the
@@ -371,6 +551,25 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
     build_with_nodes(tree, textures).0
 }
 
+/// What a `Camera2D` at `origin` looks at: where smoothing has got it to while a game runs, moved
+/// by its offset and held by its limits.
+pub(crate) fn camera(tree: &SceneTree, node: Handle<Node>, origin: Vec2, zoom: Vec2) -> Camera {
+    let at = vec2(tree, node, "screen_center").unwrap_or(origin);
+    let offset = vec2(tree, node, "offset").unwrap_or(Vec2::ZERO);
+    let mut camera = Camera::new(at + offset, zoom);
+    if !matches!(
+        tree.property(node, "limit_enabled"),
+        Some(Variant::Bool(false))
+    ) {
+        let limit = |name, none| tree.property(node, name).and_then(number).unwrap_or(none);
+        camera.low.x = limit("limit_left", camera.low.x);
+        camera.low.y = limit("limit_top", camera.low.y);
+        camera.high.x = limit("limit_right", camera.high.x);
+        camera.high.y = limit("limit_bottom", camera.high.y);
+    }
+    camera
+}
+
 /// The draw list and, for each of its items, the node it came from.
 pub(crate) fn build_with_nodes(
     tree: &SceneTree,
@@ -380,12 +579,17 @@ pub(crate) fn build_with_nodes(
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
     let mut popups = Vec::new();
+    let mut lights = Vec::new();
+    let mut walls = Vec::new();
+    let mut sun: Option<[f32; 3]> = None;
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
         z: 0,
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
         clip: None,
+        fixed: false,
+        view: None,
     }];
     while let Some(f) = stack.pop() {
         let Some(node) = tree.node(f.node) else {
@@ -393,6 +597,39 @@ pub(crate) fn build_with_nodes(
         };
         if orbe_ui::is_shown(tree, f.node) {
             let first = list.items.len();
+            // A canvas layer starts afresh over the screen, its `layer` above all the world.
+            let layer = orbe_ui::is_canvas_layer(node.kind());
+            let f = if layer {
+                let above = match tree.property(f.node, "layer") {
+                    Some(Variant::Int(i)) => (*i).clamp(-128, 128),
+                    // A parallax background sits behind the world.
+                    _ if node.kind() == "ParallaxBackground" => -100,
+                    _ => 1,
+                };
+                match f.view {
+                    // Inside a viewport the screen is its picture.
+                    Some((screen, clip)) => Frame {
+                        node: f.node,
+                        world: screen,
+                        z: f.z.saturating_add(above),
+                        modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+                        clip: Some(clip.clone()),
+                        fixed: f.fixed,
+                        view: Some((screen, clip)),
+                    },
+                    None => Frame {
+                        node: f.node,
+                        world: Transform2D::IDENTITY,
+                        z: above << 32,
+                        modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+                        clip: None,
+                        fixed: true,
+                        view: None,
+                    },
+                }
+            } else {
+                f
+            };
             let world = f
                 .world
                 .then(local_transform_in(tree, Some(&layout), f.node));
@@ -404,6 +641,7 @@ pub(crate) fn build_with_nodes(
                 Some(m) => multiply(f.modulate, m),
                 None => f.modulate,
             };
+            let lit = (lights.len(), walls.len(), sun);
             match node.kind() {
                 "ColorRect" => {
                     let size = layout
@@ -418,12 +656,14 @@ pub(crate) fn build_with_nodes(
                             z,
                             shape: Shape::Rect(size),
                             color: multiply(c, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
                 }
                 "Polygon2D" => {
                     if let Some(points) = polygon(tree, f.node) {
+                        let points = crate::skin::deform(tree, f.node, points);
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         list.items.push(DrawItem {
@@ -431,6 +671,7 @@ pub(crate) fn build_with_nodes(
                             z,
                             shape: Shape::Polygon(points),
                             color: multiply(c, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
@@ -447,12 +688,20 @@ pub(crate) fn build_with_nodes(
                     {
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+                        let points =
+                            if matches!(tree.property(f.node, "smooth"), Some(Variant::Bool(true)))
+                            {
+                                orbe_math::smooth2(&points, closed)
+                            } else {
+                                points
+                            };
                         for quad in line_polygons(&points, width, closed) {
                             list.items.push(DrawItem {
                                 world,
                                 z,
                                 shape: Shape::Polygon(quad),
                                 color: multiply(c, modulate),
+                                fixed: false,
                             });
                             nodes.push(f.node);
                         }
@@ -465,7 +714,9 @@ pub(crate) fn build_with_nodes(
                             .or_else(|| orbe_ui::theme_color(tree, f.node, None, "font_color"))
                             .unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         let size = layout.get(f.node).map(|p| p.size);
-                        for (offset, line) in label_lines(tree, textures, f.node, size, text) {
+                        for (offset, line) in
+                            label_lines(tree, textures, f.node, size, tree.said(f.node, text))
+                        {
                             text_items(
                                 tree,
                                 textures,
@@ -496,20 +747,43 @@ pub(crate) fn build_with_nodes(
                         crate::widgets::draw(
                             tree, &layout, textures, kind, &place, &mut list, &mut nodes,
                         );
-                        if !orbe_ui::menus(tree, f.node, size).is_empty() {
+                        if !orbe_ui::menus(tree, f.node, size).is_empty()
+                            || orbe_ui::picker(tree, f.node, size).is_some()
+                        {
                             popups.push(place);
                         }
                     }
                 }
-                orbe_particles::KIND => {
+                orbe_particles::KIND | orbe_particles::GPU_KIND => {
+                    // A picture at its own size, or a small square, both scaled per particle.
+                    let texture = match tree.property(f.node, "texture") {
+                        Some(Variant::Str(path)) => textures.get(path),
+                        _ => None,
+                    };
+                    let natural = texture.as_ref().map_or(Vec2::new(4.0, 4.0), |t| {
+                        Vec2::new(t.width() as f32, t.height() as f32)
+                    });
+                    let filter = match tree.property(f.node, "texture_filter") {
+                        Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
+                        _ => Filter::Nearest,
+                    };
                     for q in orbe_particles::live(tree, f.node) {
-                        let side = 4.0 * q.scale;
-                        let half = side / 2.0;
+                        let size = natural * q.scale;
+                        let half = size * 0.5;
                         let (sin, cos) = q.rotation.sin_cos();
                         let origin = Vec2::new(
-                            q.position.x - (cos * half - sin * half),
-                            q.position.y - (sin * half + cos * half),
+                            q.position.x - (cos * half.x - sin * half.y),
+                            q.position.y - (sin * half.x + cos * half.y),
                         );
+                        let shape = match &texture {
+                            Some(texture) => Shape::Sprite {
+                                size,
+                                texture: Arc::clone(texture),
+                                filter,
+                                uv: FULL_UV,
+                            },
+                            None => Shape::Rect(size),
+                        };
                         list.items.push(DrawItem {
                             world: world.then(Transform2D::from_rotation_scale_origin(
                                 q.rotation,
@@ -517,23 +791,106 @@ pub(crate) fn build_with_nodes(
                                 origin,
                             )),
                             z,
-                            shape: Shape::Rect(Vec2::new(side, side)),
+                            shape,
                             color: multiply(q.color, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
                 }
-                "Sprite2D" => {
+                // A button on the screen: its picture from the top left corner, or a faint
+                // square while it has none.
+                "TouchScreenButton" => {
+                    let pressed =
+                        matches!(tree.property(f.node, "pressed"), Some(Variant::Bool(true)));
+                    let picture = |key: &str| match tree.property(f.node, key) {
+                        Some(Variant::Str(path)) => textures.get(path),
+                        _ => None,
+                    };
+                    let normal = picture("texture_normal");
+                    let shown = picture("texture_pressed")
+                        .filter(|_| pressed)
+                        .or_else(|| normal.clone());
+                    let size = vec2(tree, f.node, "size")
+                        .filter(|s| s.x > 0.0 && s.y > 0.0)
+                        .or_else(|| {
+                            normal
+                                .as_ref()
+                                .map(|t| Vec2::new(t.width() as f32, t.height() as f32))
+                        })
+                        .unwrap_or(Vec2::new(64.0, 64.0));
+                    let fade = if pressed { 0.3 } else { 0.12 };
+                    let (shape, color) = match shown {
+                        Some(texture) => (
+                            Shape::Sprite {
+                                texture,
+                                size,
+                                uv: FULL_UV,
+                                filter: Filter::Linear,
+                            },
+                            modulate,
+                        ),
+                        None => (
+                            Shape::Rect(size),
+                            multiply(modulate, Color::new(1.0, 1.0, 1.0, fade)),
+                        ),
+                    };
+                    list.items.push(DrawItem {
+                        world,
+                        color,
+                        z,
+                        shape,
+                        fixed: false,
+                    });
+                    nodes.push(f.node);
+                }
+                // A stick: its ring, and the knob where it is pushed to.
+                "VirtualJoystick" => {
+                    let number = |key: &str, or: f32| match tree.property(f.node, key) {
+                        Some(Variant::Float(v)) => *v as f32,
+                        Some(Variant::Int(v)) => *v as f32,
+                        _ => or,
+                    };
+                    let held =
+                        matches!(tree.property(f.node, "pressed"), Some(Variant::Bool(true)));
+                    if number("visibility_mode", 0.0) as i32 == 1 && !held {
+                        continue;
+                    }
+                    let size = vec2(tree, f.node, "size")
+                        .filter(|s| s.x > 0.0 && s.y > 0.0)
+                        .unwrap_or(Vec2::new(64.0, 64.0));
+                    let ratio =
+                        vec2(tree, f.node, "initial_offset_ratio").unwrap_or(Vec2::new(0.5, 0.5));
+                    let middle = vec2(tree, f.node, "stick_middle")
+                        .unwrap_or(Vec2::new(size.x * ratio.x, size.y * ratio.y));
+                    let push = vec2(tree, f.node, "stick").unwrap_or(Vec2::ZERO);
+                    let radius = number("joystick_size", 100.0).max(2.0) / 2.0;
+                    let knob = number("tip_size", 50.0).max(2.0) / 2.0;
+                    let at = Vec2::new(middle.x + push.x * radius, middle.y + push.y * radius);
+                    for (middle, radius, fade) in [
+                        (middle, radius, 0.15),
+                        (at, knob, if held { 0.6 } else { 0.35 }),
+                    ] {
+                        list.items.push(DrawItem {
+                            world,
+                            color: multiply(modulate, Color::new(1.0, 1.0, 1.0, fade)),
+                            z,
+                            shape: Shape::Polygon(disc(middle, radius)),
+                            fixed: false,
+                        });
+                        nodes.push(f.node);
+                    }
+                }
+                "Sprite2D" | "AnimatedSprite2D" | "MultiMeshInstance2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
                         _ => None,
                     };
                     if let Some(texture) = texture {
                         let (cells, uv) = sheet(tree, f.node);
-                        let natural = Vec2::new(
-                            texture.width() as f32 / cells.0 as f32,
-                            texture.height() as f32 / cells.1 as f32,
-                        );
+                        let whole = Vec2::new(texture.width() as f32, texture.height() as f32);
+                        let (part, uv) = region(tree, f.node, whole, uv);
+                        let natural = Vec2::new(part.x / cells.0 as f32, part.y / cells.1 as f32);
                         let size = vec2(tree, f.node, "size")
                             .filter(|s| s.x > 0.0 && s.y > 0.0)
                             .unwrap_or(natural);
@@ -556,18 +913,29 @@ pub(crate) fn build_with_nodes(
                         };
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        list.items.push(DrawItem {
-                            world,
-                            z,
-                            shape: Shape::Sprite {
-                                size,
-                                texture,
-                                filter,
-                                uv,
-                            },
-                            color: multiply(c, modulate),
-                        });
-                        nodes.push(f.node);
+                        let places = match node.kind() {
+                            "MultiMeshInstance2D" => instances(tree, f.node),
+                            _ => vec![Vec2::ZERO],
+                        };
+                        for at in places {
+                            list.items.push(DrawItem {
+                                world: world.then(Transform2D::from_rotation_scale_origin(
+                                    0.0,
+                                    Vec2::ONE,
+                                    at,
+                                )),
+                                z,
+                                shape: Shape::Sprite {
+                                    size,
+                                    texture: texture.clone(),
+                                    filter,
+                                    uv,
+                                },
+                                color: multiply(c, modulate),
+                                fixed: false,
+                            });
+                            nodes.push(f.node);
+                        }
                     }
                 }
                 kind if orbe_tiles::is_layer(kind) => {
@@ -575,8 +943,25 @@ pub(crate) fn build_with_nodes(
                         tree, textures, f.node, world, z, modulate, &mut list, &mut nodes,
                     );
                 }
+                "PointLight2D" if !f.fixed && lights.len() < MAX_LIGHTS => {
+                    lights.extend(lights::point(tree, textures, f.node, world));
+                }
+                "LightOccluder2D" if !f.fixed => {
+                    if let Some(points) = point_list(tree, f.node, "polygon", 2) {
+                        lights::wall(&points, world, &mut walls);
+                    }
+                }
+                "DirectionalLight2D" if !f.fixed => {
+                    if let Some(added) = lights::sun(tree, f.node) {
+                        let sum = sun.get_or_insert([0.0; 3]);
+                        for (s, a) in sum.iter_mut().zip(added) {
+                            *s += a;
+                        }
+                    }
+                }
                 "Camera2D"
-                    if list.camera.is_none()
+                    if f.view.is_none()
+                        && list.camera.is_none()
                         && !matches!(
                             tree.property(f.node, "enabled"),
                             Some(Variant::Bool(false))
@@ -585,12 +970,20 @@ pub(crate) fn build_with_nodes(
                     let zoom = vec2(tree, f.node, "zoom")
                         .filter(|z| z.x > 0.0 && z.y > 0.0)
                         .unwrap_or(Vec2::ONE);
-                    list.camera = Some(Camera {
-                        center: world.origin,
-                        zoom,
-                    });
+                    list.camera = Some(camera(tree, f.node, world.origin, zoom));
                 }
                 _ => {}
+            }
+            // What lights a viewport does not light the screen.
+            if f.view.is_some() {
+                lights.truncate(lit.0);
+                walls.truncate(lit.1);
+                sun = lit.2;
+            }
+            if f.fixed {
+                for item in list.items.iter_mut().skip(first) {
+                    item.fixed = true;
+                }
             }
             let mut clip = f.clip;
             if let Some(clip) = &clip {
@@ -602,18 +995,46 @@ pub(crate) fn build_with_nodes(
                 }
             }
             if node.kind() == "ScrollContainer" {
-                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node) {
+                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node, &|_, _, _| Vec::new()) {
                     clip = Some(Clip::new(world, s.view, clip.as_ref()));
                 }
+            }
+            let mut view = f.view.clone();
+            let mut inner = world;
+            if node.kind() == "SubViewport" {
+                // Only a container shows what a viewport holds.
+                let Some(shown) = crate::viewport::shown(tree, &layout, f.node) else {
+                    continue;
+                };
+                let screen = world.then(shown.scale);
+                let picture = Clip::new(screen, shown.size, clip.as_ref());
+                if !shown.transparent {
+                    let back = DrawItem {
+                        world: screen,
+                        z,
+                        shape: Shape::Rect(shown.size),
+                        color: multiply(crate::viewport::BACKGROUND, modulate),
+                        fixed: f.fixed,
+                    };
+                    if let Some(back) = picture.apply(back) {
+                        list.items.push(back);
+                        nodes.push(f.node);
+                    }
+                }
+                inner = screen.then(shown.camera);
+                clip = Some(picture.clone());
+                view = Some((screen, picture));
             }
             // Children are pushed in reverse so the first child is painted first.
             for &child in node.children().iter().rev() {
                 stack.push(Frame {
                     node: child,
-                    world,
+                    world: inner,
                     z,
                     modulate,
                     clip: clip.clone(),
+                    fixed: f.fixed,
+                    view: view.clone(),
                 });
             }
         }
@@ -621,13 +1042,87 @@ pub(crate) fn build_with_nodes(
     // An open drop-down is over everything and nothing cuts it.
     for mut place in popups {
         place.z = i64::MAX;
+        let first = list.items.len();
+        let fixed = orbe_ui::canvas_layer(tree, place.node).is_some();
         crate::widgets::draw_popup(tree, &layout, textures, &place, &mut list, &mut nodes);
+        for item in list.items.iter_mut().skip(first) {
+            item.fixed = fixed;
+        }
+    }
+    // A `CanvasModulate` tints the world; what a canvas layer holds is left as it is.
+    let tint = tree
+        .subtree(tree.root())
+        .into_iter()
+        .filter(|h| tree.node(*h).is_some_and(|n| n.kind() == "CanvasModulate"))
+        .find(|h| orbe_ui::is_shown(tree, *h))
+        .and_then(|h| match tree.property(h, "color") {
+            Some(Variant::Color(c)) => Some(*c),
+            _ => None,
+        });
+    if !lights.is_empty() || sun.is_some() {
+        // Lights add to the darkness, so the tint is applied with them rather than to the items.
+        let dark = tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+        let mut ambient = [dark.r, dark.g, dark.b];
+        for (a, s) in ambient.iter_mut().zip(sun.unwrap_or_default()) {
+            *a += s;
+        }
+        list.lighting = Some(Lighting {
+            ambient,
+            lights,
+            walls,
+        });
+    } else if let Some(tint) = tint {
+        for item in list.items.iter_mut().filter(|i| !i.fixed) {
+            item.color = multiply(item.color, tint);
+        }
     }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
+    repeated(tree, &mut pairs);
     pairs.sort_by_key(|(item, _)| item.z);
     let (items, nodes) = pairs.into_iter().unzip();
     list.items = items;
     (list, nodes)
+}
+
+/// Most items a list reaches by repeating layers.
+const MAX_REPEATED: usize = 100_000;
+
+/// Draws again what each repeating `Parallax2D` holds, as many times as its `repeat_copies`
+/// say, a `repeat_size` apart.
+fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
+    for layer in tree.subtree(tree.root()) {
+        let every = match tree.node(layer).map(|n| n.kind()) {
+            Some("Parallax2D") => "repeat_size",
+            Some("ParallaxLayer") => "motion_mirroring",
+            _ => continue,
+        };
+        let (Some(size), Some(copies)) =
+            (vec2(tree, layer, every), vec2(tree, layer, "repeat_copies"))
+        else {
+            continue;
+        };
+        let held = tree.subtree(layer);
+        let originals: Vec<(DrawItem, Handle<Node>)> = pairs
+            .iter()
+            .filter(|(_, node)| held.contains(node))
+            .cloned()
+            .collect();
+        // The counts are bounded where they are worked out, and again here.
+        let count = |v: f32| v.clamp(0.0, 32.0) as u8;
+        for row in 0..=count(copies.y) {
+            for column in 0..=count(copies.x) {
+                if (row, column) == (0, 0) || pairs.len() + originals.len() > MAX_REPEATED {
+                    continue;
+                }
+                let step = Vec2::new(size.x * f32::from(column), size.y * f32::from(row));
+                pairs.extend(originals.iter().map(|(item, node)| {
+                    let mut item = item.clone();
+                    item.world.origin = item.world.origin + step;
+                    (item, *node)
+                }));
+            }
+        }
+    }
 }
 
 /// The shapes that paint a polyline `width` wide: one quad per segment and a round joint at every
@@ -711,6 +1206,108 @@ mod tests {
     }
 
     #[test]
+    fn a_point_light_brightens_what_is_near_it_in_a_dark_scene() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(300.0, 1.0)))
+            .unwrap();
+        let lamp = t.add_child(root, "Lamp", "PointLight2D").unwrap();
+        let list = build_draw_list(&t);
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let image = crate::render(&list, 300, 1, black).unwrap();
+        let red = |x: usize| image.pixels()[x * 4];
+        assert!(red(0) > 240, "{}", red(0));
+        assert!(red(0) > red(64) && red(64) > red(100));
+        assert_eq!(red(200), 0);
+        t.set_property(lamp, "enabled", Variant::Bool(false))
+            .unwrap();
+        let off = build_draw_list(&t);
+        assert!(off.lighting.is_none());
+        let sun = t.add_child(root, "Sun", "DirectionalLight2D").unwrap();
+        t.set_property(sun, "energy", Variant::Float(0.5)).unwrap();
+        assert_eq!(build_draw_list(&t).lighting.unwrap().ambient, [0.5; 3]);
+    }
+
+    #[test]
+    fn an_occluder_casts_a_shadow_from_a_light_that_wants_them() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(100.0, 40.0)))
+            .unwrap();
+        let lamp = t.add_child(root, "Lamp", "PointLight2D").unwrap();
+        t.set_property(lamp, "position", Variant::Vec2(Vec2::new(10.0, 20.0)))
+            .unwrap();
+        let wall = t.add_child(root, "Wall", "LightOccluder2D").unwrap();
+        let points = [(40.0, 10.0), (44.0, 10.0), (44.0, 30.0), (40.0, 30.0)]
+            .map(|(x, y)| Variant::Vec2(Vec2::new(x, y)));
+        t.set_property(wall, "polygon", Variant::Array(points.to_vec()))
+            .unwrap();
+        let behind = |t: &SceneTree| {
+            let black = Color::new(0.0, 0.0, 0.0, 1.0);
+            let image = crate::render(&build_draw_list(t), 100, 40, black).unwrap();
+            image.pixels()[(20 * 100 + 60) * 4]
+        };
+        assert!(behind(&t) > 100);
+        t.set_property(lamp, "shadow_enabled", Variant::Bool(true))
+            .unwrap();
+        assert_eq!(behind(&t), 0);
+    }
+
+    #[test]
+    fn a_canvas_modulate_tints_the_world_but_not_a_canvas_layer() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.5, 0.5, 1.0, 1.0)),
+        )
+        .unwrap();
+        t.add_child(root, "World", "ColorRect").unwrap();
+        let over = t.add_child(root, "Over", "CanvasLayer").unwrap();
+        t.add_child(over, "Hud", "ColorRect").unwrap();
+        let list = build_draw_list(&t);
+        let colour = |fixed| list.items.iter().find(|i| i.fixed == fixed).unwrap().color;
+        assert_eq!(colour(false).r, colour(true).r * 0.5);
+        assert_eq!(colour(false).b, colour(true).b);
+    }
+
+    #[test]
+    fn a_repeating_layer_draws_what_it_holds_again() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let far = t.add_child(root, "Far", "Parallax2D").unwrap();
+        rect(&mut t, far, "Hill", 1.0);
+        rect(&mut t, root, "Near", 1.0);
+        for (key, value) in [("repeat_size", 10.0), ("repeat_copies", 2.0)] {
+            t.set_property(far, key, Variant::Vec2(Vec2::new(value, 0.0)))
+                .unwrap();
+        }
+        let list = build_draw_list(&t);
+        let mut at: Vec<f32> = list.items.iter().map(|i| i.world.origin.x).collect();
+        at.sort_by(f32::total_cmp);
+        assert_eq!(list.items.len(), 4, "{at:?}");
+        assert_eq!(at[3] - at[1], 20.0, "{at:?}");
+    }
+
+    #[test]
     fn z_order_visibility_and_modulate() {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let root = t.root();
@@ -761,6 +1358,41 @@ mod tests {
     }
 
     #[test]
+    fn a_label_is_typed_out_and_cut_short() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let l = t.add_child(t.root(), "Text", "Label").unwrap();
+        t.set_property(l, "font_size", Variant::Int(8)).unwrap();
+        let textures = Textures::new();
+        let size = Some(Vec2::new(42.0, 10.0));
+        let lines = |t: &SceneTree, text: &str| -> Vec<String> {
+            let lines = label_lines(t, &textures, l, size, text);
+            lines.into_iter().map(|(_, line)| line).collect()
+        };
+        t.set_property(l, "uppercase", Variant::Bool(true)).unwrap();
+        t.set_property(l, "visible_characters", Variant::Int(3))
+            .unwrap();
+        assert_eq!(lines(&t, "hello"), ["HEL"]);
+        t.set_property(l, "visible_characters", Variant::Int(-1))
+            .unwrap();
+        t.set_property(l, "visible_ratio", Variant::Float(0.5))
+            .unwrap();
+        assert_eq!(lines(&t, "hello!"), ["HEL"]);
+        t.set_property(l, "visible_ratio", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(l, "uppercase", Variant::Bool(false))
+            .unwrap();
+        t.set_property(l, "text_overrun_behavior", Variant::Int(5))
+            .unwrap();
+        assert_eq!(lines(&t, "a long name"), ["a lo..."]);
+        t.set_property(l, "text_overrun_behavior", Variant::Int(0))
+            .unwrap();
+        t.set_property(l, "clip_text", Variant::Bool(true)).unwrap();
+        assert_eq!(lines(&t, "abcdefghij\nsecond"), ["abcdefg"]);
+        t.set_property(l, "lines_skipped", Variant::Int(1)).unwrap();
+        assert_eq!(lines(&t, "one\ntwo"), ["two"]);
+    }
+
+    #[test]
     fn a_tile_layer_draws_a_square_per_cell() {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let root = t.root();
@@ -778,6 +1410,36 @@ mod tests {
         let places: Vec<Vec2> = list.items.iter().map(|i| i.world.origin).collect();
         assert_eq!(places, [Vec2::new(0.0, 0.0), Vec2::new(32.0, -16.0)]);
         assert_eq!(list.items[0].shape, Shape::Rect(Vec2::new(16.0, 16.0)));
+    }
+
+    #[test]
+    fn a_turned_tile_is_mirrored_and_swapped() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+        t.set_property(map, "texture", Variant::from("sheet.png"))
+            .unwrap();
+        let mut textures = Textures::new();
+        textures.insert(
+            "sheet.png",
+            Texture::from_rgba8(32, 16, &[255; 32 * 16 * 4]).unwrap(),
+        );
+        let mut shown = |column: u16| {
+            let cells = [0, 0, i64::from(column), 0].map(Variant::Int).to_vec();
+            t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+            let list = build_draw_list_with(&t, &textures);
+            let item = &list.items[0];
+            let Shape::Sprite { uv, .. } = &item.shape else {
+                panic!("a sprite");
+            };
+            (*uv, item.world.x)
+        };
+        let straight = Vec2::new(1.0, 0.0);
+        assert_eq!(shown(1), ([0.5, 0.0, 1.0, 1.0], straight));
+        assert_eq!(shown(1 | orbe_tiles::FLIP_H).0, [1.0, 0.0, 0.5, 1.0]);
+        // Swapped, then mirrored left to right: that runs down the sheet.
+        let turned = shown(1 | orbe_tiles::TRANSPOSE | orbe_tiles::FLIP_H);
+        assert_eq!(turned, ([0.5, 1.0, 1.0, 0.0], Vec2::new(0.0, 1.0)));
     }
 
     #[test]
@@ -804,10 +1466,7 @@ mod tests {
         let list = build_draw_list(&t);
         assert_eq!(
             list.camera,
-            Some(Camera {
-                center: Vec2::new(3.0, 4.0),
-                zoom: Vec2::new(2.0, 2.0)
-            })
+            Some(Camera::new(Vec2::new(3.0, 4.0), Vec2::new(2.0, 2.0)))
         );
         assert_eq!(list.items.len(), 1);
         assert!(matches!(&list.items[0].shape, Shape::Polygon(pts) if pts.len() == 3));
@@ -830,6 +1489,29 @@ mod tests {
         assert_eq!(list.items.len(), 1);
         assert_eq!(list.items[0].z, 4096);
         assert_eq!(list.items[0].world, Transform2D::IDENTITY);
+    }
+
+    #[test]
+    fn a_multimesh_repeats_its_picture_at_each_place() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", "MultiMeshInstance2D").unwrap();
+        t.set_property(s, "texture", Variant::Str("res://a.png".into()))
+            .unwrap();
+        let places = vec![
+            Variant::Vec2(Vec2::new(10.0, 0.0)),
+            Variant::Vec2(Vec2::new(30.0, 5.0)),
+        ];
+        t.set_property(s, "instances", Variant::Array(places))
+            .unwrap();
+        let mut store = Textures::new();
+        store.insert(
+            "res://a.png",
+            Texture::from_rgba8(4, 4, &[255; 64]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &store);
+        let origins: Vec<Vec2> = list.items.iter().map(|i| i.world.origin).collect();
+        assert_eq!(origins, [Vec2::new(8.0, -2.0), Vec2::new(28.0, 3.0)]);
     }
 
     #[test]
@@ -901,6 +1583,20 @@ mod tests {
                 "{cells}: {uv:?}"
             );
         }
+        t.set_property(s, "hframes", Variant::Int(2)).unwrap();
+        t.set_property(s, "vframes", Variant::Int(1)).unwrap();
+        t.set_property(s, "frame", Variant::Int(1)).unwrap();
+        t.set_property(s, "region_enabled", Variant::Bool(true))
+            .unwrap();
+        let (whole, _) = shown(&t);
+        let part = [0.0, 0.0, whole.x, whole.y];
+        t.set_property(s, "region_rect", Variant::rect(part))
+            .unwrap();
+        let (size, uv) = shown(&t);
+        assert_eq!(size.x, whole.x / 2.0);
+        assert!(uv.iter().all(|v| (0.0..=1.0).contains(v)), "{uv:?}");
+        t.set_property(s, "region_enabled", Variant::Bool(false))
+            .unwrap();
         t.set_property(s, "hframes", Variant::Str("x".into()))
             .unwrap();
         t.set_property(s, "vframes", Variant::Float(f64::NAN))
@@ -1053,6 +1749,29 @@ mod tests {
     }
 
     #[test]
+    fn an_emitter_with_a_texture_draws_it_at_its_size() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let r = t.root();
+        let p = t.add_child(r, "Sparks", "CPUParticles2D").unwrap();
+        t.set_property(p, "amount", Variant::Int(3)).unwrap();
+        t.set_property(p, "explosiveness", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(p, "texture", Variant::Str("res://dot.png".into()))
+            .unwrap();
+        let mut textures = Textures::new();
+        textures.insert(
+            "res://dot.png",
+            Texture::from_rgba8(6, 2, &[255; 48]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &textures);
+        assert_eq!(list.items.len(), 3);
+        assert!(list.items.iter().all(|i| matches!(
+            &i.shape,
+            Shape::Sprite { size, .. } if *size == Vec2::new(6.0, 2.0)
+        )));
+    }
+
+    #[test]
     fn hostile_lines_draw_nothing() {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let root = t.root();
@@ -1082,5 +1801,32 @@ mod tests {
         )
         .unwrap();
         assert!(build_draw_list(&t).items.is_empty());
+    }
+
+    #[test]
+    fn a_canvas_layer_stays_on_the_screen_over_the_world() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let cam = t.add_child(root, "Cam", "Camera2D").unwrap();
+        t.set_property(cam, "position", Variant::Vec2(Vec2::new(500.0, 0.0)))
+            .unwrap();
+        let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+        t.set_property(hud, "offset", Variant::Vec2(Vec2::new(2.0, 3.0)))
+            .unwrap();
+        let score = t.add_child(hud, "Score", "ColorRect").unwrap();
+        let ground = t.add_child(root, "Ground", "ColorRect").unwrap();
+        for h in [score, ground] {
+            t.set_property(h, "size", Variant::Vec2(Vec2::new(8.0, 8.0)))
+                .unwrap();
+        }
+        let list = build_draw_list(&t);
+        // Drawn last although it comes first in the tree, and where the screen has it.
+        let top = list.items.last().unwrap();
+        assert!(top.fixed);
+        assert_eq!(top.world.origin, Vec2::new(2.0, 3.0));
+        assert!(!list.items.first().unwrap().fixed);
+        let textures = Textures::new();
+        let at = |world, pixel| crate::pick(&t, &textures, world, pixel);
+        assert_eq!(at(Vec2::new(505.0, 5.0), Vec2::new(5.0, 5.0)), Some(score));
     }
 }

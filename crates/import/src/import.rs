@@ -60,7 +60,7 @@ pub struct SubResource {
 }
 
 /// A signal connection between two nodes.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Connection {
     /// Signal name.
     pub signal: String,
@@ -72,6 +72,44 @@ pub struct Connection {
     pub method: String,
     /// Connection flags.
     pub flags: i64,
+    /// Values handed to the method after those of the signal.
+    pub binds: Vec<Variant>,
+}
+
+/// Writes the connections on the nodes that emit, in Orbe's own form. The upstream engine names
+/// bodies and areas apart where Orbe has one signal for both.
+/// The connection flag for one that is heard only once.
+const ONE_SHOT: i64 = 4;
+
+pub(crate) fn wire(tree: &mut SceneTree, found: &[Connection]) {
+    for c in found {
+        let root = tree.root();
+        let (Some(from), Some(to)) = (tree.find(root, &c.from), tree.find(root, &c.to)) else {
+            continue;
+        };
+        let Some(target) = orbe_scene::relative_path(tree, from, to) else {
+            continue;
+        };
+        let signal = match c.signal.as_str() {
+            "body_entered" | "area_entered" => "entered",
+            "body_exited" | "area_exited" => "exited",
+            "index_pressed" => "id_pressed",
+            other => other,
+        };
+        let mut list = orbe_scene::connections(tree, from);
+        let new = orbe_scene::Connection {
+            signal: signal.to_string(),
+            target,
+            function: c.method.clone(),
+            once: c.flags & ONE_SHOT != 0,
+            binds: c.binds.clone(),
+        };
+        if !list.contains(&new) {
+            list.push(new);
+            // A list too long to keep is cut there, not an error.
+            let _ = orbe_scene::set_connections(tree, from, &list);
+        }
+    }
 }
 
 /// An imported scene.
@@ -294,9 +332,9 @@ pub fn import_scene(text: &str) -> Result<SceneImport, ImportError> {
                         return_or_warn(
                             &mut warnings,
                             sec.line,
-                            "node without a type overrides a node of an instanced scene; kept as `Node`",
+                            "node without a type overrides a node of an instanced scene; it takes that node's type",
                         );
-                        "Node".to_string()
+                        orbe_scene::PLACEHOLDER_KIND.to_string()
                     }
                 };
                 let handle = match tree.as_mut() {
@@ -335,6 +373,12 @@ pub fn import_scene(text: &str) -> Result<SceneImport, ImportError> {
                             to,
                             method,
                             flags: attr_int(sec, "flags").unwrap_or(0),
+                            binds: match sec.attr("binds").map(|raw| {
+                                read_value(sec.line, raw, &defs.ext_paths, &mut warnings)
+                            }) {
+                                Some(Variant::Array(binds)) => binds,
+                                _ => Vec::new(),
+                            },
                         })
                     }
                     _ => return_or_warn(
@@ -354,7 +398,8 @@ pub fn import_scene(text: &str) -> Result<SceneImport, ImportError> {
         }
     }
     let _ = current;
-    let tree = tree.ok_or_else(|| fail(0, "the scene has no nodes"))?;
+    let mut tree = tree.ok_or_else(|| fail(0, "the scene has no nodes"))?;
+    wire(&mut tree, &connections);
     Ok(SceneImport {
         tree,
         ext_resources: defs.ext_resources,
@@ -514,6 +559,17 @@ position = Vector2(100, 0)
         let s = import_scene(SCENE).unwrap();
         assert!(s.warnings.is_empty(), "{:?}", s.warnings);
         let t = &s.tree;
+        let sprite = t.find(t.root(), "Sprite").unwrap();
+        assert_eq!(
+            orbe_scene::connections(t, sprite),
+            [orbe_scene::Connection {
+                once: false,
+                binds: Vec::new(),
+                signal: "ready".into(),
+                target: "..".into(),
+                function: "_on_ready".into(),
+            }]
+        );
         assert_eq!(t.len(), 4);
         let root = t.root();
         assert_eq!(t.node(root).unwrap().kind(), "Node2D");
@@ -543,7 +599,8 @@ position = Vector2(100, 0)
                 from: "Sprite".into(),
                 to: ".".into(),
                 method: "_on_ready".into(),
-                flags: 3
+                flags: 3,
+                binds: Vec::new()
             }]
         );
     }

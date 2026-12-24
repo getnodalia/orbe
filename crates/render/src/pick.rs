@@ -4,7 +4,7 @@
 use crate::draw::{build_with_nodes, local_transform_in, Camera, Shape};
 use crate::texture::Textures;
 use orbe_collision as collision;
-use orbe_core::Handle;
+use orbe_core::{Handle, Variant};
 use orbe_math::{Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 
@@ -50,10 +50,13 @@ impl Shown {
 /// with `camera` (`None`: the world's origin is the image's top-left corner at scale one).
 pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => Vec2::new(
-            (point.x - width as f32 / 2.0) / c.zoom.x + c.center.x,
-            (point.y - height as f32 / 2.0) / c.zoom.y + c.center.y,
-        ),
+        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => {
+            let eye = c.eye(width, height);
+            Vec2::new(
+                (point.x - width as f32 / 2.0) / c.zoom.x + eye.x,
+                (point.y - height as f32 / 2.0) / c.zoom.y + eye.y,
+            )
+        }
         _ => point,
     }
 }
@@ -61,10 +64,13 @@ pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Ve
 /// Where the world point `point` is in the image: the inverse of [`image_to_world`].
 pub fn world_to_image(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) => Vec2::new(
-            (point.x - c.center.x) * c.zoom.x + width as f32 / 2.0,
-            (point.y - c.center.y) * c.zoom.y + height as f32 / 2.0,
-        ),
+        Some(c) => {
+            let eye = c.eye(width, height);
+            Vec2::new(
+                (point.x - eye.x) * c.zoom.x + width as f32 / 2.0,
+                (point.y - eye.y) * c.zoom.y + height as f32 / 2.0,
+            )
+        }
         None => point,
     }
 }
@@ -89,14 +95,32 @@ fn parent_world_in(tree: &SceneTree, layout: &orbe_ui::Layout, node: Handle<Node
         .into_iter()
         .rev()
         .fold(Transform2D::IDENTITY, |world, h| {
-            world.then(local_transform_in(tree, Some(layout), h))
+            after(tree, layout, world, h)
         })
+}
+
+/// `world` then the node's own transform; a canvas layer leaves its parents behind.
+fn after(
+    tree: &SceneTree,
+    layout: &orbe_ui::Layout,
+    world: Transform2D,
+    h: Handle<Node>,
+) -> Transform2D {
+    let own = local_transform_in(tree, Some(layout), h);
+    if tree
+        .node(h)
+        .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
+    {
+        own
+    } else {
+        world.then(own)
+    }
 }
 
 /// The transform from `node`'s own space to the world: its origin maps to where the node is.
 pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
     let layout = orbe_ui::layout(tree);
-    parent_world_in(tree, &layout, node).then(local_transform_in(tree, Some(&layout), node))
+    after(tree, &layout, parent_world_in(tree, &layout, node), node)
 }
 
 /// What the editor draws for a node that draws nothing itself, so that a body, a joint or a camera
@@ -199,6 +223,65 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
             at,
             lines: Vec::new(),
         },
+        "DirectionalLight2D" => Guide::Mark {
+            at,
+            lines: Vec::new(),
+        },
+        "PointLight2D" => {
+            // The reach of a light without a picture; a picture has its own shape.
+            let scale = collision::number(tree, node, "texture_scale").unwrap_or(1.0);
+            let plain = !matches!(
+                tree.property(node, "texture"),
+                Some(Variant::Str(path)) if !path.is_empty()
+            );
+            let lines = if plain && scale > 0.0 {
+                let radius = crate::lights::PLAIN_RADIUS * scale;
+                let circle = (0..=32_u8)
+                    .map(|i| {
+                        let a = std::f32::consts::TAU * f32::from(i) / 32.0;
+                        Vec2::new(radius * a.cos(), radius * a.sin())
+                    })
+                    .collect();
+                vec![(circle, false)]
+            } else {
+                Vec::new()
+            };
+            Guide::Mark {
+                at,
+                lines: moved(&lines, world),
+            }
+        }
+        "LightOccluder2D" => {
+            let mut points = collision::points(tree, node, "polygon");
+            points.extend(points.first().copied());
+            let lines = vec![(points, false)];
+            Guide::Shape {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: moved(&lines, world),
+                active: true,
+            }
+        }
+        "Path2D" => {
+            let mut points = collision::points(tree, node, "points");
+            if on("smooth", false) {
+                points = orbe_math::smooth2(&points, on("closed", false));
+            }
+            if on("closed", false) {
+                points.extend(points.first().copied());
+            }
+            if points.len() < 2 {
+                return Some(Guide::Mark {
+                    at,
+                    lines: Vec::new(),
+                });
+            }
+            let lines = vec![(points, false)];
+            Guide::Ray {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: moved(&lines, world),
+                active: true,
+            }
+        }
         "DampedSpringJoint2D" | "GrooveJoint2D" => {
             let length = collision::number(tree, node, "length").unwrap_or(50.0);
             let end = Vec2::new(0.0, length);
@@ -425,9 +508,15 @@ pub fn scene_camera(tree: &SceneTree, textures: &Textures) -> Option<Camera> {
     build_with_nodes(tree, textures).0.camera
 }
 
-/// The node drawn topmost at the world point `world`, or `None` when nothing is there.
-pub fn pick(tree: &SceneTree, textures: &Textures, world: Vec2) -> Option<Handle<Node>> {
-    if !world.is_finite() {
+/// The node drawn topmost at the world point `world`, which is the pixel `pixel` of the picture,
+/// or `None` when nothing is there.
+pub fn pick(
+    tree: &SceneTree,
+    textures: &Textures,
+    world: Vec2,
+    pixel: Vec2,
+) -> Option<Handle<Node>> {
+    if !world.is_finite() || !pixel.is_finite() {
         return None;
     }
     let (list, nodes) = build_with_nodes(tree, textures);
@@ -440,7 +529,7 @@ pub fn pick(tree: &SceneTree, textures: &Textures, world: Vec2) -> Option<Handle
             let Some(inverse) = item.world.inverse() else {
                 return false;
             };
-            let local = inverse.apply(world);
+            let local = inverse.apply(if item.fixed { pixel } else { world });
             local.is_finite()
                 && match &item.shape {
                     Shape::Rect(size) | Shape::Sprite { size, .. } => inside_rect(local, *size),
@@ -517,11 +606,23 @@ mod tests {
         let back = rect(&mut t, "Back", (0.0, 0.0), 100.0);
         let front = rect(&mut t, "Front", (50.0, 50.0), 100.0);
         let tex = Textures::new();
-        assert_eq!(pick(&t, &tex, Vec2::new(10.0, 10.0)), Some(back));
-        assert_eq!(pick(&t, &tex, Vec2::new(75.0, 75.0)), Some(front));
-        assert_eq!(pick(&t, &tex, Vec2::new(500.0, 5.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(10.0, 10.0), Vec2::new(10.0, 10.0)),
+            Some(back)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(75.0, 75.0), Vec2::new(75.0, 75.0)),
+            Some(front)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(500.0, 5.0), Vec2::new(500.0, 5.0)),
+            None
+        );
         t.set_property(back, "z_index", Variant::Int(9)).unwrap();
-        assert_eq!(pick(&t, &tex, Vec2::new(75.0, 75.0)), Some(back));
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(75.0, 75.0), Vec2::new(75.0, 75.0)),
+            Some(back)
+        );
     }
 
     #[test]
@@ -537,10 +638,19 @@ mod tests {
         t.set_property(p, "scale", Variant::Vec2(Vec2::new(2.0, 2.0)))
             .unwrap();
         let tex = Textures::new();
-        assert_eq!(pick(&t, &tex, Vec2::new(4.0, 4.0)), Some(p));
-        assert_eq!(pick(&t, &tex, Vec2::new(18.0, 18.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(4.0, 4.0), Vec2::new(4.0, 4.0)),
+            Some(p)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(18.0, 18.0), Vec2::new(18.0, 18.0)),
+            None
+        );
         t.set_property(p, "visible", Variant::Bool(false)).unwrap();
-        assert_eq!(pick(&t, &tex, Vec2::new(4.0, 4.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(4.0, 4.0), Vec2::new(4.0, 4.0)),
+            None
+        );
     }
 
     #[test]
@@ -550,9 +660,23 @@ mod tests {
         t.set_property(r, "scale", Variant::Vec2(Vec2::new(0.0, 0.0)))
             .unwrap();
         let tex = Textures::new();
-        assert_eq!(pick(&t, &tex, Vec2::new(1.0, 1.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(f32::NAN, 0.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(f32::INFINITY, 0.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(1.0, 1.0), Vec2::new(1.0, 1.0)),
+            None
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(f32::NAN, 0.0), Vec2::new(f32::NAN, 0.0)),
+            None
+        );
+        assert_eq!(
+            pick(
+                &t,
+                &tex,
+                Vec2::new(f32::INFINITY, 0.0),
+                Vec2::new(f32::INFINITY, 0.0)
+            ),
+            None
+        );
     }
 
     #[test]
@@ -603,11 +727,26 @@ mod tests {
         let tex = Textures::new();
         assert_eq!(guides(&t).len(), 3);
         // A box is centred on its position, as the physics has it.
-        assert_eq!(pick(&t, &tex, Vec2::new(119.0, 109.0)), Some(boxed));
-        assert_eq!(pick(&t, &tex, Vec2::new(121.0, 100.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(300.0, 109.0)), Some(ball));
-        assert_eq!(pick(&t, &tex, Vec2::new(312.0, 100.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(5.0, -5.0)), Some(cam));
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(119.0, 109.0), Vec2::new(119.0, 109.0)),
+            Some(boxed)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(121.0, 100.0), Vec2::new(121.0, 100.0)),
+            None
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(300.0, 109.0), Vec2::new(300.0, 109.0)),
+            Some(ball)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(312.0, 100.0), Vec2::new(312.0, 100.0)),
+            None
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(5.0, -5.0), Vec2::new(5.0, -5.0)),
+            Some(cam)
+        );
         let corners = outline(&t, &tex, boxed).unwrap();
         assert_eq!(corners[0], Vec2::new(80.0, 90.0));
         assert_eq!(corners[2], Vec2::new(120.0, 110.0));
@@ -621,7 +760,10 @@ mod tests {
         let sprite = t.add_child(root, "Cover", "ColorRect").unwrap();
         t.set_property(sprite, "size", Variant::Vec2(Vec2::new(500.0, 500.0)))
             .unwrap();
-        assert_eq!(pick(&t, &tex, Vec2::new(100.0, 100.0)), Some(sprite));
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(100.0, 100.0), Vec2::new(100.0, 100.0)),
+            Some(sprite)
+        );
     }
 
     #[test]
@@ -642,19 +784,29 @@ mod tests {
         assert!(guide(&t, b).is_some());
         t.set_property(b, "visible", Variant::Bool(false)).unwrap();
         assert!(guides(&t).is_empty());
-        assert_eq!(pick(&t, &Textures::new(), Vec2::ZERO), None);
+        assert_eq!(pick(&t, &Textures::new(), Vec2::ZERO, Vec2::ZERO), None);
     }
 
     #[test]
     fn world_and_image_points_are_inverse() {
-        let cam = Camera {
-            center: Vec2::new(3.0, -4.0),
-            zoom: Vec2::new(2.0, 4.0),
-        };
+        let cam = Camera::new(Vec2::new(3.0, -4.0), Vec2::new(2.0, 4.0));
         let p = Vec2::new(7.0, 9.0);
         let image = world_to_image(Some(cam), 200, 100, p);
         assert_eq!(image_to_world(Some(cam), 200, 100, image), p);
         assert_eq!(world_to_image(None, 200, 100, p), p);
+    }
+
+    #[test]
+    fn limits_hold_the_view_and_a_narrow_room_sits_in_the_middle() {
+        let mut cam = Camera::new(Vec2::new(0.0, 500.0), Vec2::new(2.0, 2.0));
+        cam.low = Vec2::new(0.0, 0.0);
+        cam.high = Vec2::new(1000.0, 40.0);
+        // A 200 by 100 image at twice the size shows 100 by 50 of the world.
+        assert_eq!(cam.eye(200, 100), Vec2::new(50.0, 20.0));
+        assert_eq!(
+            image_to_world(Some(cam), 200, 100, Vec2::ZERO),
+            Vec2::new(0.0, -5.0)
+        );
     }
 
     #[test]
@@ -663,10 +815,7 @@ mod tests {
             image_to_world(None, 100, 100, Vec2::new(5.0, 6.0)),
             Vec2::new(5.0, 6.0)
         );
-        let cam = Camera {
-            center: Vec2::new(10.0, 20.0),
-            zoom: Vec2::new(2.0, 2.0),
-        };
+        let cam = Camera::new(Vec2::new(10.0, 20.0), Vec2::new(2.0, 2.0));
         assert_eq!(
             image_to_world(Some(cam), 100, 80, Vec2::new(50.0, 40.0)),
             Vec2::new(10.0, 20.0)
@@ -679,10 +828,7 @@ mod tests {
             image_delta_to_world(Some(cam), Vec2::new(10.0, 4.0)),
             Vec2::new(5.0, 2.0)
         );
-        let flat = Camera {
-            center: Vec2::ZERO,
-            zoom: Vec2::new(0.0, 0.0),
-        };
+        let flat = Camera::new(Vec2::ZERO, Vec2::new(0.0, 0.0));
         assert_eq!(
             image_to_world(Some(flat), 10, 10, Vec2::new(3.0, 3.0)),
             Vec2::new(3.0, 3.0)

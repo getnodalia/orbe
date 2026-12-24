@@ -14,11 +14,12 @@
 
 use eframe::egui;
 use orbe_export::Pack;
+use orbe_gpu::{Gpu, Renderer};
 use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
 use orbe_player::Content;
 use orbe_render::{build_draw_list_with, render, MAX_DIMENSION};
-use orbe_render3d::{build_scene3d, is_space, prepare, render3d, Orbit};
+use orbe_render3d::{build_scene3d_with, is_space, prepare_with, render3d, Orbit};
 use orbe_runtime::Game;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -199,10 +200,17 @@ struct Running {
     game: Game,
     content: Content,
     orbit: Orbit,
+    renderer: Renderer,
+    /// The graphics device for 3D, opened when a scene first needs it.
+    gpu: Option<Option<Gpu>>,
     frames: u64,
     reported: usize,
     texture: Option<egui::TextureHandle>,
     speaker: Option<orbe_speaker::Speaker>,
+    /// Bus volumes set while there is no sound output yet.
+    bus_volumes: Vec<(String, f32)>,
+    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
+    pads: orbe_pad::Pads,
     /// The sounds already copied out of the pack, by name.
     sounds: HashMap<String, Arc<[u8]>>,
     last_error: Option<String>,
@@ -218,17 +226,25 @@ impl Player {
     fn new(loaded: Result<Content, String>) -> Player {
         let state = loaded.map(|content| {
             let mut orbit = Orbit::default();
-            orbit.frame(&build_scene3d(&content.tree));
-            let game = Game::new(content.tree.clone(), content.project.input.clone());
+            let mut game = content.game();
+            if let Some(folder) = orbe_runtime::save_folder(&content.project.name) {
+                game.set_save_folder(folder);
+            }
+            orbit.frame(&build_scene3d_with(game.tree(), &content.models));
             let last_error = content.problems.first().cloned();
             Running {
                 game,
+                pads: orbe_pad::Pads::new(),
                 content,
                 orbit,
+                renderer: Renderer::from_env(),
+                gpu: None,
                 frames: 0,
                 reported: 0,
                 texture: None,
                 speaker: None,
+                bus_volumes: Vec::new(),
+                bus_effects: Vec::new(),
                 sounds: HashMap::new(),
                 last_error,
                 shown: None,
@@ -258,7 +274,24 @@ impl Running {
     /// Starts the sounds the game asked for, opening the sound output the first time; whatever
     /// goes wrong becomes the last error.
     fn play_sounds(&mut self) {
-        for request in self.game.take_sounds() {
+        let buses = self.game.take_bus_volumes();
+        let effects = self.game.take_bus_effects();
+        let requests = self.game.take_sounds();
+        if let Some(speaker) = &self.speaker {
+            for (name, volume) in &buses {
+                speaker.set_bus_volume(name, *volume);
+            }
+        } else {
+            self.bus_volumes.extend(buses);
+        }
+        if let Some(speaker) = &self.speaker {
+            for (name, effect, value) in &effects {
+                speaker.set_bus_effect(name, *effect, *value);
+            }
+        } else {
+            self.bus_effects.extend(effects);
+        }
+        for request in requests {
             let (name, bytes) = match self.content.sound(&request.stream) {
                 Ok(found) => found,
                 Err(e) => {
@@ -268,7 +301,16 @@ impl Running {
             };
             if self.speaker.is_none() {
                 match orbe_speaker::Speaker::open() {
-                    Ok(speaker) => self.speaker = Some(speaker),
+                    Ok(speaker) => {
+                        // What was set before there was anything to hear.
+                        for (name, volume) in std::mem::take(&mut self.bus_volumes) {
+                            speaker.set_bus_volume(&name, volume);
+                        }
+                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
+                            speaker.set_bus_effect(&name, effect, value);
+                        }
+                        self.speaker = Some(speaker);
+                    }
                     Err(e) => {
                         self.last_error = Some(e);
                         return;
@@ -284,8 +326,21 @@ impl Running {
                 }
             };
             if let Some(speaker) = &self.speaker {
-                speaker.play_bytes(&name, data, request.volume, request.looping);
+                let how = orbe_speaker::How {
+                    volume: request.volume,
+                    pan: request.pan,
+                    pitch: request.pitch,
+                    looping: request.looping,
+                    bus: request.bus,
+                    tag: request.node,
+                };
+                speaker.play_bytes(&name, data, how);
             }
+        }
+        if let Some(speaker) = &self.speaker {
+            let mut held = self.game.held_sounds();
+            held.sort();
+            speaker.hold(&held);
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
             self.last_error = Some(problem);
@@ -302,6 +357,9 @@ impl Running {
         }
         if let Some((least, most)) = self.shown.map(|s| s.seen()) {
             self.game.see(least, most);
+        }
+        for event in self.pads.events() {
+            self.game.handle(event);
         }
         let mut copied = None;
         let dt = ctx.input(|i| {
@@ -372,6 +430,9 @@ impl Running {
             self.reported = failures.len();
         }
         self.play_sounds();
+        for link in self.game.take_links() {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(link));
+        }
         let size = ui.available_size();
         let scale = (MAX_SIDE as f32 / size.x.max(size.y).max(1.0)).min(1.0);
         let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);
@@ -383,7 +444,13 @@ impl Running {
             orbe_render::scene_camera(tree, &self.content.textures)
         };
         let image = if is_space(tree) {
-            render3d(&prepare(tree, &self.orbit, false), w, h, CLEAR)
+            let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
+            let renderer = self.renderer;
+            let gpu = self.gpu.get_or_insert_with(|| renderer.open()).as_ref();
+            match gpu.and_then(|g| g.render3d(&scene, w, h, CLEAR).ok()) {
+                Some(image) => Ok(image),
+                None => render3d(&scene, w, h, CLEAR),
+            }
         } else {
             render(
                 &build_draw_list_with(tree, &self.content.textures),

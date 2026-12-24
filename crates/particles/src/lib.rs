@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! `CPUParticles2D` emitters as a pure function of time.
+//! `CPUParticles2D` and `CPUParticles3D` emitters as a pure function of time. `GPUParticles2D` and
+//! `GPUParticles3D` nodes are simulated the same way, with the settings on the node itself.
 //!
 //! An emitter node keeps two runtime properties, written by [`advance`]: `emitter_time` (seconds it
 //! has been running, speed-scaled, starting at `preprocess`) and `emit_stop` (the time emission
@@ -16,13 +17,33 @@
 //! rectangle, ring), `emission_sphere_radius`, `emission_rect_extents`, `emission_ring_radius`,
 //! `emission_ring_inner_radius`, `direction`, `spread`, `gravity`, `initial_velocity_min/max`,
 //! `angle_min/max`, `angular_velocity_min/max` (degrees), `scale_amount_min/max` and `color`.
-//! Not yet: textures, curves and ramps, damping and accelerations, hue variation, animation,
+//! `color_ramp`, `color_initial_ramp` and `scale_amount_curve` (see `ramp`).
+//! Not yet: textures, accelerations, hue variation, animation,
 //! emission from point lists, and world-space trails (particles always follow the node).
 //! Everything read is hostile: numbers are clamped and `amount` is capped.
 
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2};
 use orbe_scene::{Node, SceneTree};
+
+mod ramp;
+mod three;
+use ramp::{tint, Curve, Ramp};
+pub use three::{live_3d, Particle3d, KIND_3D};
+/// The 2D emitter meant for the graphics card, simulated like [`KIND`].
+pub const GPU_KIND: &str = "GPUParticles2D";
+/// The 3D emitter meant for the graphics card, simulated like [`KIND_3D`].
+pub const GPU_KIND_3D: &str = "GPUParticles3D";
+
+/// Whether a node of this kind is a 2D emitter.
+pub fn is_2d(kind: &str) -> bool {
+    kind == KIND || kind == GPU_KIND
+}
+
+/// Whether a node of this kind is a 3D emitter.
+pub fn is_3d(kind: &str) -> bool {
+    kind == KIND_3D || kind == GPU_KIND_3D
+}
 
 /// The node kind this crate simulates.
 pub const KIND: &str = "CPUParticles2D";
@@ -66,6 +87,14 @@ pub struct Emitter {
     angular: (f32, f32),
     scale: (f32, f32),
     color: Color,
+    /// The colour a particle has turned into when it dies.
+    color_end: Option<Color>,
+    /// How many times its size a particle has become when it dies.
+    scale_end: f32,
+    ramp: Ramp,
+    born: Ramp,
+    curve: Curve,
+    damping: (f32, f32),
 }
 
 fn num(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
@@ -125,7 +154,7 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 {
 impl Emitter {
     /// Reads the settings of the emitter `h`, when it is one.
     pub fn read(tree: &SceneTree, h: Handle<Node>) -> Option<Emitter> {
-        if tree.node(h)?.kind() != KIND {
+        if !is_2d(tree.node(h)?.kind()) {
             return None;
         }
         let dir = vec2(tree, h, "direction", Vec2::new(1.0, 0.0));
@@ -155,6 +184,17 @@ impl Emitter {
                 Some(Variant::Color(c)) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => *c,
                 _ => Color::new(1.0, 1.0, 1.0, 1.0),
             },
+            color_end: match tree.property(h, "color_end") {
+                Some(Variant::Color(c)) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => {
+                    Some(*c)
+                }
+                _ => None,
+            },
+            scale_end: num(tree, h, "scale_end", 1.0).clamp(0.0, 1000.0) as f32,
+            ramp: Ramp::read(tree, h, "color_ramp"),
+            born: Ramp::read(tree, h, "color_initial_ramp"),
+            curve: Curve::read(tree, h, "scale_amount_curve"),
+            damping: pair(tree, h, "damping_min", "damping_max", 0.0),
         })
     }
 
@@ -231,21 +271,40 @@ impl Emitter {
                 let age = age as f32;
                 let angle = base + (u(0) * 2.0 - 1.0) * self.spread.to_radians();
                 let speed = lerp(self.velocity.0, self.velocity.1, u(1));
-                let velocity = Vec2::new(angle.cos() * speed, angle.sin() * speed);
                 let start = self.spawn_point(self.seed, i as u64, cycle);
+                // Damping takes speed away from the launch until it stops; gravity goes on.
+                let brake = lerp(self.damping.0, self.damping.1, u(7)).max(0.0);
+                let travel = if brake > 0.0 && speed != 0.0 {
+                    let t = age.min(speed.abs() / brake);
+                    (speed.abs() * t - 0.5 * brake * t * t).copysign(speed)
+                } else {
+                    speed * age
+                };
                 let position = Vec2::new(
-                    start.x + velocity.x * age + 0.5 * self.gravity.x * age * age,
-                    start.y + velocity.y * age + 0.5 * self.gravity.y * age * age,
+                    start.x + angle.cos() * travel + 0.5 * self.gravity.x * age * age,
+                    start.y + angle.sin() * travel + 0.5 * self.gravity.y * age * age,
                 );
                 let rotation = lerp(self.angle.0, self.angle.1, u(4)).to_radians()
                     + lerp(self.angular.0, self.angular.1, u(5)).to_radians() * age;
-                let scale = lerp(self.scale.0, self.scale.1, u(6)).max(0.0);
+                let lived = (f64::from(age) / life).clamp(0.0, 1.0) as f32;
+                let scale = lerp(self.scale.0, self.scale.1, u(6)).max(0.0)
+                    * lerp(1.0, self.scale_end, lived)
+                    * self.curve.at(lived);
+                let color = self.color_end.map_or(self.color, |end| {
+                    Color::new(
+                        lerp(self.color.r, end.r, lived),
+                        lerp(self.color.g, end.g, lived),
+                        lerp(self.color.b, end.b, lived),
+                        lerp(self.color.a, end.a, lived),
+                    )
+                });
+                let color = tint(tint(color, self.ramp.at(lived)), self.born.at(u(8)));
                 if position.is_finite() && rotation.is_finite() {
                     out.push(Particle {
                         position,
                         rotation,
                         scale,
-                        color: self.color,
+                        color,
                     });
                 }
             }
@@ -274,9 +333,14 @@ pub fn live(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle> {
 /// `speed_scale`, stops emission when `emitting` turns off or a one-shot cycle ends, and restarts
 /// when `emitting` turns on again.
 pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
-    let Some(e) = Emitter::read(tree, h) else {
+    if !tree
+        .node(h)
+        .is_some_and(|n| is_2d(n.kind()) || is_3d(n.kind()))
+    {
         return;
-    };
+    }
+    let lifetime = num(tree, h, "lifetime", 1.0).clamp(MIN_LIFETIME, 1.0e6);
+    let one_shot = flag(tree, h, "one_shot", false);
     let emitting = flag(tree, h, "emitting", true);
     let started = tree.property(h, "emitter_time").is_some();
     let (mut t, mut stop) = clock(tree, h);
@@ -290,14 +354,14 @@ pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
         stop = None;
     }
     t += dt.max(0.0) * num(tree, h, "speed_scale", 1.0).clamp(0.0, 1.0e3);
-    if emitting && e.one_shot && t >= e.lifetime {
-        stop = Some(e.lifetime);
+    if emitting && one_shot && t >= lifetime {
+        stop = Some(lifetime);
         let _ = tree.set_property(h, "emitting", Variant::Bool(false));
     } else if !emitting && stop.is_none() {
         stop = Some(t);
     }
     // The run is over once every particle has died: keep the clock bounded.
-    let end = stop.map_or(f64::INFINITY, |s| s + e.lifetime * 2.0);
+    let end = stop.map_or(f64::INFINITY, |s| s + lifetime * 2.0);
     t = t.min(end).min(1.0e9);
     let _ = tree.set_property(h, "emitter_time", Variant::Float(t));
     let _ = tree.set_property(h, "emit_stop", Variant::Float(stop.unwrap_or(-1.0)));
@@ -330,6 +394,30 @@ mod tests {
             ("initial_velocity_min", f(100.0)),
             ("initial_velocity_max", f(100.0)),
         ]
+    }
+
+    #[test]
+    fn a_particle_brakes_stops_and_changes_colour_and_size_as_it_lives() {
+        let mut settings = still(1);
+        settings.extend([
+            ("damping_min", f(200.0)),
+            ("damping_max", f(200.0)),
+            ("color_end", Variant::Color(Color::new(1.0, 0.0, 0.0, 0.0))),
+            ("scale_end", f(3.0)),
+        ]);
+        let (t, p) = emitter(&settings);
+        let e = Emitter::read(&t, p).unwrap();
+        let [q] = e.particles(0.25, None)[..] else {
+            panic!()
+        };
+        // 100 per second losing 200 per second each second: it stops at 25 after half a second.
+        assert!((q.position.x - 18.75).abs() < 1.0e-3, "{q:?}");
+        assert!((q.scale - 1.5).abs() < 1.0e-3);
+        assert!((q.color.g - 0.75).abs() < 1.0e-3 && (q.color.a - 0.75).abs() < 1.0e-3);
+        let [q] = e.particles(0.75, None)[..] else {
+            panic!()
+        };
+        assert!((q.position.x - 25.0).abs() < 1.0e-3, "{q:?}");
     }
 
     #[test]

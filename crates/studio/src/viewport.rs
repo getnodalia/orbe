@@ -3,9 +3,10 @@
 
 use egui::{ColorImage, Context, TextureHandle, TextureOptions};
 use orbe_gpu::Gpu;
+pub use orbe_gpu::Renderer;
 use orbe_math::Color;
 use orbe_render::{build_draw_list_with, render, Image, Textures, MAX_DIMENSION};
-use orbe_render3d::render3d;
+use orbe_render3d::{render3d, Models};
 use orbe_scene::SceneTree;
 
 use crate::view3d::{self, Orbit};
@@ -38,33 +39,9 @@ pub struct Scene<'a> {
     pub tree: &'a SceneTree,
     pub revision: u64,
     pub textures: &'a Textures,
+    pub models: &'a Models,
     pub generation: u64,
     pub view: View<'a>,
-}
-
-/// Which renderer draws the flat view.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Renderer {
-    /// The graphics card when there is a real one, the processor otherwise.
-    Auto,
-    /// Always the processor: the reference renderer.
-    Cpu,
-    /// The graphics adapter even when it is a software one.
-    Gpu,
-}
-
-impl Renderer {
-    /// What `ORBE_RENDERER` (`cpu`, `gpu` or anything else for automatic) asks for.
-    pub fn from_env() -> Renderer {
-        match std::env::var("ORBE_RENDERER")
-            .map(|v| v.trim().to_ascii_lowercase())
-            .as_deref()
-        {
-            Ok("cpu") => Renderer::Cpu,
-            Ok("gpu") => Renderer::Gpu,
-            _ => Renderer::Auto,
-        }
-    }
 }
 
 /// A cached picture of the scene.
@@ -93,22 +70,10 @@ impl Viewport {
         }
     }
 
-    /// The graphics device for the flat view, opened on first use; `None` when the processor draws.
+    /// The graphics device, opened on first use; `None` when the processor draws.
     fn device(&mut self) -> Option<&Gpu> {
-        if self.renderer == Renderer::Cpu {
-            return None;
-        }
-        let keep_software = self.renderer == Renderer::Gpu;
-        self.gpu
-            .get_or_insert_with(|| {
-                // Never OpenGL: the window already owns a context, and a second one can abort the
-                // process. A panic while probing the adapters is the same as having none.
-                std::panic::catch_unwind(|| Gpu::new_native().ok())
-                    .ok()
-                    .flatten()
-                    .filter(|g| keep_software || !g.is_software())
-            })
-            .as_ref()
+        let renderer = self.renderer;
+        self.gpu.get_or_insert_with(|| renderer.open()).as_ref()
     }
 
     /// The flat view as an image. A graphics error falls back to the processor, which draws the
@@ -122,8 +87,10 @@ impl Viewport {
         clear: Color,
     ) -> Option<Image> {
         let list = build_draw_list_with(tree, textures);
+        // Lit scenes are drawn by the processor.
         let on_gpu = self
             .device()
+            .filter(|_| list.lighting.is_none())
             .and_then(|g| g.render(&list, width, height, clear).ok());
         match on_gpu {
             Some(image) => Some(image),
@@ -145,6 +112,7 @@ impl Viewport {
             tree,
             revision,
             textures,
+            models,
             generation,
             view,
         } = scene;
@@ -170,7 +138,14 @@ impl Viewport {
             let image = match view {
                 View::Flat => self.flat(tree, textures, width, height, clear)?,
                 View::Space { orbit, free } => {
-                    render3d(&view3d::prepare(tree, orbit, free), width, height, clear).ok()?
+                    let scene = view3d::prepare_with(tree, models, orbit, free);
+                    let on_gpu = self
+                        .device()
+                        .and_then(|g| g.render3d(&scene, width, height, clear).ok());
+                    match on_gpu {
+                        Some(image) => image,
+                        None => render3d(&scene, width, height, clear).ok()?,
+                    }
                 }
             };
             let pixels = ColorImage::from_rgba_unmultiplied(

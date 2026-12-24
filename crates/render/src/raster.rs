@@ -142,7 +142,8 @@ impl Image {
     }
 }
 
-fn srgb_byte(linear: f32) -> u8 {
+/// The 8-bit sRGB value of a linear light value, as every renderer stores it.
+pub fn srgb_byte(linear: f32) -> u8 {
     let c = if linear.is_finite() {
         linear.clamp(0.0, 1.0)
     } else {
@@ -184,7 +185,7 @@ pub(crate) fn screen_polygon(
 ) -> Option<Vec<Vec2>> {
     let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
     let (center, zoom) = match list.camera {
-        Some(c) => (c.center, c.zoom),
+        Some(c) => (c.eye(width, height), c.zoom),
         None => (half, Vec2::ONE),
     };
     let local: Vec<Vec2> = match &item.shape {
@@ -197,7 +198,7 @@ pub(crate) fn screen_polygon(
         .iter()
         .map(|&p| {
             let w = item.world.apply(p);
-            match list.camera {
+            match list.camera.filter(|_| !item.fixed) {
                 // The camera centre maps to the image centre, scaled by the zoom.
                 Some(_) => Vec2::new(
                     (w.x - center.x) * zoom.x + half.x,
@@ -272,7 +273,16 @@ pub fn render(
     };
     let mut buf = vec![[premul(clear.r), premul(clear.g), premul(clear.b), clear_a]; w * h];
 
+    let lightmap = list
+        .lighting
+        .as_ref()
+        .map(|l| l.map(list.camera, width, height));
+
     for item in &list.items {
+        let lit = |at: usize| match lightmap.as_ref().filter(|_| !item.fixed) {
+            Some(map) => map.get(at).copied().unwrap_or([1.0; 3]),
+            None => [1.0; 3],
+        };
         let Some(pts) = screen_polygon(list, item, width, height) else {
             continue;
         };
@@ -371,6 +381,9 @@ pub fn render(
                     let n = (SAMPLES * SAMPLES) as f32;
                     if let Some(px) = buf.get_mut(y * w + x) {
                         let cov = acc[3] / n;
+                        for (s, l) in acc.iter_mut().zip(lit(y * w + x)) {
+                            *s *= l;
+                        }
                         for (d, s) in px.iter_mut().zip(acc.iter()) {
                             *d = s / n + *d * (1.0 - cov);
                         }
@@ -379,7 +392,9 @@ pub fn render(
                 }
                 let cov = a * hits as f32 / (SAMPLES * SAMPLES) as f32;
                 if let Some(px) = buf.get_mut(y * w + x) {
-                    for (d, s) in px.iter_mut().zip(src.iter().chain(std::iter::once(&1.0))) {
+                    let [r, g, b] = lit(y * w + x);
+                    let shaded = [src[0] * r, src[1] * g, src[2] * b, 1.0];
+                    for (d, s) in px.iter_mut().zip(shaded.iter()) {
                         *d = s * cov + *d * (1.0 - cov);
                     }
                 }
@@ -407,6 +422,7 @@ mod tests {
             z: 0,
             shape: Shape::Rect(Vec2::new(w, h)),
             color,
+            fixed: false,
         }
     }
 
@@ -435,6 +451,7 @@ mod tests {
                 Color::new(1.0, 0.0, 0.0, 1.0),
             )],
             camera: None,
+            lighting: None,
         };
         let img = render(&l, 8, 4, BLACK).unwrap();
         assert_eq!(img.pixel(0, 0), Some([0, 0, 0, 255]));
@@ -451,6 +468,7 @@ mod tests {
         let l = DrawList {
             items: vec![rect_item(0.0, 0.0, 0.5, 1.0, WHITE)],
             camera: None,
+            lighting: None,
         };
         let img = render(&l, 1, 1, BLACK).unwrap();
         // Half the pixel is white in linear light: 0.5 linear encodes to 188 in sRGB.
@@ -463,6 +481,7 @@ mod tests {
         let l = DrawList {
             items: vec![rect_item(0.0, 0.0, 1.0, 1.0, half)],
             camera: None,
+            lighting: None,
         };
         let img = render(&l, 1, 1, BLACK).unwrap();
         assert_eq!(img.pixel(0, 0), Some([188, 188, 188, 255]));
@@ -502,11 +521,13 @@ mod tests {
                 Vec2::new(0.0, 8.0),
             ]),
             color: WHITE,
+            fixed: false,
         };
         let img = render(
             &DrawList {
                 items: vec![tri],
                 camera: None,
+                lighting: None,
             },
             8,
             8,
@@ -525,6 +546,7 @@ mod tests {
             &DrawList {
                 items: vec![spin],
                 camera: None,
+                lighting: None,
             },
             8,
             8,
@@ -546,6 +568,7 @@ mod tests {
                 let l = DrawList {
                     items: vec![item],
                     camera: None,
+                    lighting: None,
                 };
                 let _ = render(&l, 4, 4, Color::new(a, b, a, b));
             }
@@ -568,10 +591,12 @@ mod tests {
                 uv: crate::draw::FULL_UV,
             },
             color: WHITE,
+            fixed: false,
         };
         let list = DrawList {
             items: vec![item],
             camera: None,
+            lighting: None,
         };
         let img = render(&list, 6, 4, BLACK).unwrap();
         assert_eq!(img.pixel(1, 1), Some([255, 0, 0, 255]));
@@ -638,10 +663,12 @@ mod tests {
                 uv: crate::draw::FULL_UV,
             },
             color: WHITE,
+            fixed: false,
         };
         let list = DrawList {
             items: vec![item],
             camera: None,
+            lighting: None,
         };
         assert!(render(&list, 4, 4, BLACK).is_ok());
     }

@@ -4,7 +4,7 @@
 //! [`Space`] is what the runtime needs from a physics world. The 2D one is in the `flat` module and
 //! the 3D one in `deep`; bodies, areas, characters, joints and rays are written once for both.
 
-use crate::areas::{AreaEvent, Areas};
+use crate::areas::{self, AreaEvent, Areas};
 use crate::bodies::Bodies;
 use crate::characters::Characters;
 use crate::rays;
@@ -63,7 +63,7 @@ pub(crate) trait Space: Sized {
         + Add<Output = Self::Vector>
         + Mul<f32, Output = Self::Vector>;
     /// How fast something turns.
-    type Spin: Copy + PartialEq;
+    type Spin: Copy + PartialEq + Default;
     /// Where a node stands.
     type Pose: Copy + PartialEq;
     /// Everything within the shapes of a node.
@@ -75,6 +75,8 @@ pub(crate) trait Space: Sized {
     const ENDING: &'static str;
     /// The vector that goes nowhere.
     const ZERO: Self::Vector;
+    /// How things fall when the scene does not say.
+    const GRAVITY: Self::Vector;
     /// Properties that a body is made from, besides its shape.
     const MADE_FROM: &'static [&'static str];
 
@@ -82,6 +84,8 @@ pub(crate) trait Space: Sized {
     fn empty() -> Self;
     /// Sets how things fall.
     fn fall(&mut self, gravity: Self::Vector);
+    /// How long a vector is.
+    fn strength(vector: Self::Vector) -> f32;
 
     /// A vector in a property, when its numbers are finite.
     fn vector(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Self::Vector>;
@@ -91,6 +95,8 @@ pub(crate) trait Space: Sized {
     fn spin_value(spin: Self::Spin) -> Variant;
     /// Where a node stands in the scene.
     fn pose(tree: &SceneTree, h: Handle<Node>) -> Option<Self::Pose>;
+    /// Where the point `local` of a node's own space is in the scene.
+    fn point(tree: &SceneTree, h: Handle<Node>, local: Self::Vector) -> Self::Vector;
     /// Moves a node there.
     fn put(tree: &mut SceneTree, h: Handle<Node>, pose: Self::Pose);
     /// A number that changes when the shapes of a node do.
@@ -160,6 +166,10 @@ pub(crate) trait Space: Sized {
     /// The region of a node.
     fn region(tree: &SceneTree, h: Handle<Node>) -> Option<Self::Region>;
     fn overlap(a: &Self::Region, b: &Self::Region) -> bool;
+    /// The region of a node that blocks bodies without being one, such as a solid tile layer.
+    fn solid_region(_tree: &SceneTree, _h: Handle<Node>) -> Option<Self::Region> {
+        None
+    }
 
     /// Moves the body of a character by `velocity` for `dt` seconds, along what it meets. It stood
     /// on `floor` before.
@@ -214,6 +224,7 @@ macro_rules! shared {
         type Vector = $vector;
 
         const ZERO: $vector = $vector::ZERO;
+        const GRAVITY: $vector = GRAVITY;
 
         fn empty() -> Self {
             $engine::World::new(GRAVITY)
@@ -221,6 +232,10 @@ macro_rules! shared {
 
         fn fall(&mut self, gravity: $vector) {
             self.set_gravity(gravity);
+        }
+
+        fn strength(vector: $vector) -> f32 {
+            vector.length_squared().sqrt()
         }
 
         fn vector(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<$vector> {
@@ -482,6 +497,7 @@ impl<S: Space> Physics<S> {
     /// Goes on for one step. Returns what bodies that watch their contacts started and stopped
     /// touching.
     pub(crate) fn step(&mut self, tree: &mut SceneTree) -> Vec<AreaEvent> {
+        areas::pull(&mut self.bodies, tree);
         let events = self.bodies.step(tree);
         rays::step(&mut self.bodies, tree);
         events

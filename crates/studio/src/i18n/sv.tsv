@@ -1,0 +1,898 @@
+1 Shadow	1 skugga
+1024 Shadows	1024 skuggor
+16 Shadows	16 skuggor
+16x (Slow)	16× (långsam)
+256 Shadows	256 skuggor
+2D	2D
+2× (Average)	2× (medel)
+2× (Faster)	2× (snabbare)
+3D	3D
+3D model	3D-modell
+3D model from a file…	3D-modell från fil…
+4 Shadows	4 skuggor
+4× (Fast)	4× (snabb)
+4× (Slow)	4× (långsam)
+64 Shadows	64 skuggor
+6DOFJoint	6DOFJoint
+8× (Average)	8× (medel)
+8× (Slowest)	8× (långsammast)
+A body or area comes into this area	En kropp eller ett område kommer in i detta område
+A body or area leaves this area	En kropp eller ett område lämnar detta område
+A direction from four actions	En riktning från fyra åtgärder
+A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
+A number at random between two	Ett slumpmässigt tal mellan två
+A scene cannot hold itself	En scen kan inte innehålla sig själv
+A script can call	Ett skript kan anropa
+A value arrives from another player	Ett värde kommer från en annan spelare
+ACES	ACES
+About {}	Om {}
+Absolute	Absolut
+Accessibility	Tillgänglighet
+Action	Åtgärd
+Active	Aktiv
+Add	Lägg till
+Add Upward Velocity	Lägg till uppåtriktad hastighet
+Add Velocity	Lägg till hastighet
+Add action	Lägg till åtgärd
+Add autoload	Lägg till autoload
+Add bus	Lägg till buss
+Add key	Lägg till nyckel
+Add node	Lägg till nod
+Add property	Lägg till egenskap
+Add to group	Lägg till i grupp
+Added {}	Lade till {}
+Align	Justera
+Align to Velocity	Justera efter hastighet
+All	Alla
+All at once	Alla på en gång
+Alpha	Alfa
+Alpha Edge Blend	Alfakantblandning
+Alpha Edge Clip	Alfakantklippning
+Alpha Hash	Alfa-hash
+Always	Alltid
+Always (Slow)	Alltid (långsam)
+Always Show	Visa alltid
+Ambient light	Omgivningsljus
+Amount	Mängd
+An item of a list of several is picked or left	En post i en flervalslista markeras eller avmarkeras
+An item of this list is chosen	Ett objekt i listan väljs
+Anchors	Ankare
+Angle	Vinkel
+Animating	Animerar
+Animation	Animation
+Another player joins	En annan spelare går med
+Another player leaves	En annan spelare lämnar
+Another scene…	En annan scen…
+Another tab is shown	En annan flik visas
+Any	Någon
+Appearance	Utseende
+Application Menu	Programmeny
+Arbitrary	Godtycklig
+Area	Område
+AreaLight3D Atlas	AreaLight3D-atlas
+AreaLight3D Cluster	AreaLight3D-kluster
+Arrow	Pil
+Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
+Assertive	Bestämd
+Assistant	Assistent
+At rest	I vila
+At the end	I slutet
+At the end and expand	I slutet och expandera
+At the start	I början
+Attenuation	Dämpning
+Audio buses	Ljudbussar
+Auto	Auto
+Autoloads	Autoloads
+Autoplay	Automatisk uppspelning
+Autostart	Starta automatiskt
+Back	Bakåt
+Base colour	Basfärg
+Based on Application Locale	Enligt programmets språk
+Based on System Locale	Enligt systemets språk
+Basis	Bas
+Before every physics step	Före varje fysiksteg
+Begin	Början
+Begin to End	Från början till slut
+Bevel	Fas
+Bilinear (Fastest)	Bilinjär (snabbast)
+Bilinear (Left and Right)	Bilinjär (vänster och höger)
+Bilinear (Top and Bottom)	Bilinjär (upp och ner)
+Billboard	Billboard
+Block	Block
+Blue	Blå
+Body A	Kropp A
+Body B	Kropp B
+Both	Båda
+Both sides	Båda sidor
+Bottom	Nederst
+Bottom Left	Nedre vänster
+Bottom Right	Nedre höger
+Bottom Wide	Nederst, bred
+Bottom and Right	Nederst och höger
+Bottom edge	Nedre kant
+Bottom margin	Nedre marginal
+Bottom to Top	Nedifrån och upp
+Bounce	Studs
+Boundary	Gräns
+Boundless ground	Obegränsad mark
+Box	Låda
+Box (Local)	Låda (lokal)
+Busy	Upptagen
+Button Press	Knapp nedtryckt
+Button Release	Knapp uppsläppt
+Call a function	Anropa en funktion
+Call a function later	Anropa en funktion senare
+Call a function of another script	Anropa en funktion i ett annat skript
+Calls and sounds	Anrop och ljud
+Camera	Kamera
+Can Drop	Kan släppas
+Can be seen	Kan ses
+Cancel	Avbryt
+Cancel button	Avbryt-knapp
+Cannot find the editor's folder	Kan inte hitta redigerarens mapp
+Canvas Items	Canvasobjekt
+Capsule	Kapsel
+Cast Ray	Kasta stråle
+Cast Shape	Kasta form
+Center	Mitten
+Center Bottom	Mitten nederst
+Center Left	Mitten vänster
+Center Right	Mitten höger
+Center Top	Mitten upptill
+Center of Main Window Screen	Mitten av huvudfönstrets skärm
+Center of Other Screen	Mitten av annan skärm
+Center of Primary Screen	Mitten av primär skärm
+Center of Screen With Keyboard Focus	Mitten av skärmen med tangentbordsfokus
+Center of Screen With Mouse Pointer	Mitten av skärmen med muspekaren
+Centered	Centrerad
+Centred	Centrerad
+Centred and expand	Centrerad och expandera
+Change a property of a node	Ändra en egenskap hos en nod
+Change the game's language	Byt spelets språk
+Character	Karaktär
+Characters After Shaping	Tecken efter formning
+Characters Before Shaping	Tecken före formning
+Circ	Circ
+Circle	Cirkel
+Clamp to Border	Fäst vid kant
+Clamp to Edge	Fäst vid kant
+Click	Klick
+Clip + Draw	Klipp + rita
+Clip Only	Endast klipp
+Clockwise	Medsols
+Clockwise and Counter Clockwise	Medsols och motsols
+Close	Stäng
+Closed	Stängd
+Collision	Kollision
+Colour	Färg
+Colour at the end	Färg vid slutet
+Colours at birth	Färger vid födseln
+Colours over life	Färger under livstiden
+Columns	Kolumner
+Combine	Kombinera
+Combine-Replace	Kombinera-ersätt
+Cone (Local)	Kon (lokal)
+ConeJoint	ConeJoint
+Conform to controller	Anpassa till kontrollen
+Connect	Anslut
+Connect…	Anslut…
+Constant Color	Konstant färg
+Container	Behållare
+Continue	Fortsätt
+Convex solid	Konvext fast ämne
+Conveyor	Transportband
+Copy	Kopiera
+Corridorfunnel	Corridorfunnel
+Could not start the export	Det gick inte att starta exporten
+Counter Clockwise	Motsols
+Cover	Täck
+Create an animation to move the nodes beside this player	Skapa en animation som flyttar noderna bredvid den här spelaren
+Cross	Kors
+Cross-fade (s)	Övertoning (s)
+Cube	Kub
+Cubic	Kubisk
+Curve graph	Kurvdiagram
+Custom	Anpassad
+Custom Color	Anpassad färg
+Custom Sky	Anpassad himmel
+Cut	Klipp ut
+Cylinder	Cylinder
+Cylinder (Local)	Cylinder (lokal)
+Damping	Dämpning
+Dark	Mörk
+Dead zone	Dödzon
+Decal Atlas	Dekalatlas
+Decal Cluster	Dekalkluster
+Default	Standard
+Deferred	Uppskjuten
+Delete	Ta bort
+Delete animation	Ta bort animation
+Delete key	Ta bort nyckel
+Dependencies	Beroenden
+Depth	Djup
+Desktop	Skrivbord
+Dialog	Dialog
+Directed Points	Riktade punkter
+Direction	Riktning
+Directional Shadow Map	Riktad skuggkarta
+Directional Shadow Splits	Riktade skuggdelningar
+Disable Mesh LOD	Inaktivera nät-LOD
+Disabled	Inaktiverad
+Disabled (Fastest)	Inaktiverad (snabbast)
+Discard	Kassera
+Distance	Avstånd
+Do Nothing	Gör ingenting
+Dominant	Dominerande
+Dots	Punkter
+Double-Sided	Dubbelsidig
+Double-click to add to the scene	Dubbelklicka för att lägga till i scenen
+Double-click to open	Dubbelklicka för att öppna
+Drag	Dra
+Drag Center	Dra från mitten
+Drag to turn, Shift-drag to slide, scroll to zoom	Dra för att vrida, Skift + dra för att skjuta, rulla för att zooma
+Drags sideways	Dras åt sidan
+Drags up and down	Dras upp och ner
+Dual Paraboloid	Dubbel paraboloid
+Duplicate	Duplicera
+Dynamic	Dynamisk
+Edge fade	Kantutjämning
+Edgecentered	Edgecentered
+Edges	Kanter
+Edit	Redigera
+Edit script	Redigera skript
+Elastic	Elastisk
+Ellipsis	Ellips
+Ellipsis (6+ Characters)	Ellips (från 6 tecken)
+Ellipsis (Always)	Ellips (alltid)
+Ellipsoid (Local)	Ellipsoid (lokal)
+Email	E-post
+Emitting	Sänder ut
+Empty a cell of a layer	Töm en cell i ett lager
+Empty scene	Tom scen
+Enabled	Aktiverad
+End	Slut
+End to Begin	Slut till början
+Ends slowly	Slutar långsamt
+Energy	Energi
+Enter is pressed in this field	Enter trycks i detta fält
+Environment	Miljö
+Even	Jämna
+Every frame	Varje bildruta
+Exclusive Fullscreen	Exklusiv helskärm
+Expand	Expandera
+Expected {}	Förväntade {}
+Expo	Exponentiell
+Export game	Exportera spel
+Export the model as a .glb file, or move it into the project	Exportera modellen som en .glb-fil eller flytta den till projektet
+Exported {}	Exporterade {}
+Exporting the game	Exporterar spelet
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (snabb)
+FSR 2.2 (Slow)	FSR 2.2 (långsam)
+FXAA (Fast)	FXAA (snabb)
+Far	Avlägsen
+Fastest	Snabbast
+Field of view	Synfält
+File	Fil
+File System	Filsystem
+Files	Filer
+Fill	Fyll
+Fill (F)	Fyll (F)
+Fill and expand	Fyll och expandera
+Filmic	Filmisk
+Filter	Filter
+First frame	Första bildrutan
+Fit	Passa
+Fit Height	Passa höjd
+Fit Height Proportional	Passa höjd proportionellt
+Fit Width	Passa bredd
+Fit Width Proportional	Passa bredd proportionellt
+Fit to LineEdit	Passa till LineEdit
+Fit to Text	Passa till text
+Fixed	Fast
+Fixed Top Left	Fast uppe till vänster
+Flip horizontally	Vänd horisontellt
+Flip vertically	Vänd vertikalt
+Floating	Flytande
+Floats	Flyter
+Floor hold	Håll kvar på marken
+Following	Följer
+Following a path	Följer en väg
+Follows smoothly	Följer mjukt
+Font	Typsnitt
+Forbidden	Förbjudet
+Force Continuous	Tvinga kontinuerlig
+Force Hide	Tvinga dold
+Force Show	Tvinga synlig
+Fractional	Bråkdel
+Frame	Bildruta
+Frames	Bildrutor
+Frames per second	Bildrutor per sekund
+Friction	Friktion
+From	Från
+From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
+Frozen	Fryst
+Frustum	Stympad pyramid
+Full	Full
+Full Rect	Hel rektangel
+Fullscreen	Helskärm
+Function	Funktion
+Function name	Funktionsnamn
+Functions	Funktioner
+Game	Spel
+Game view	Spelvy
+General	Allmänt
+Give the layer a texture or a colour in the inspector	Ge lagret en textur eller en färg i inspektorn
+Give the signal and the function a name	Ge signalen och funktionen ett namn
+Glyphs (Layout Direction)	Glyfer (layoutriktning)
+Glyphs (Left-to-Right)	Glyfer (vänster till höger)
+Glyphs (Right-to-Left)	Glyfer (höger till vänster)
+Go to another scene	Gå till en annan scen
+Gravity	Gravitation
+Green	Grön
+Grounded	På marken
+Group name	Gruppnamn
+Groups	Grupper
+HCenter Wide	Mitten horisontellt, bred
+Hears here	Hör härifrån
+Height	Höjd
+Height Controls Width	Höjd styr bredd
+Help	Hjälp
+Help Menu	Hjälpmeny
+Hidden	Dold
+Hidden and Collapsed	Dold och ihopfälld
+Hide	Dölj
+High	Hög
+HingeJoint	HingeJoint
+Horizontal Resize	Storleksändra horisontellt
+Horizontal Split	Horisontell delning
+Host a game that others can join	Var värd för ett spel som andra kan gå med i
+Humanoid	Humanoid
+I-Beam	Textmarkör
+Idle	Vilande
+Ignore	Ignorera
+Ignore Size	Ignorera storlek
+Image	Bild
+Image offset	Förskjutning av bild
+Image tiling	Upprepning av bild
+Immediate	Omedelbar
+Imported {}	Importerade {}
+In	In
+InOut	InOut
+Index	Index
+Inherit	Ärv
+Inherited	Ärvd
+Inputs	Indata
+Inspector	Inspektor
+Integer	Heltal
+Interface	Gränssnitt
+Internal Buffer	Intern buffer
+Intersection	Snitt
+Inverse	Invers
+Inverse Square	Invers kvadrat
+Is on	Är på
+It cannot be moved there	Det går inte att flytta dit
+Join the game of a host	Gå med i en värds spel
+Joining the host did not work	Det gick inte att ansluta till värden
+Joint	Led
+Jumps	Hoppar
+Keep	Behåll
+Keep Active	Behåll aktiv
+Keep Aspect	Behåll proportioner
+Keep Aspect Centered	Behåll proportioner, centrerad
+Keep Aspect Covered	Behåll proportioner, täck
+Keep Centered	Behåll centrerad
+Keep Height	Behåll höjd
+Keep Size	Behåll storlek
+Keep Width	Behåll bredd
+Keep the banner on screen	Håll bannern på skärmen
+KeepActive	KeepActive
+Keyboard shortcuts	Kortkommandon
+Kind	Typ
+Kinematic	Kinematisk
+Landscape	Liggande
+Largest	Största
+Last frame	Sista bildrutan
+Layer	Lager
+Least braking	Minst bromsning
+Leave the network game	Lämna nätverksspelet
+Left	Vänster
+Left Hand	Vänster hand
+Left Wide	Vänster, bred
+Left edge	Vänster kant
+Left margin	Vänster marginal
+Left to Right	Vänster till höger
+Left-to-Right	Vänster-till-höger
+Length	Längd
+Lifetime	Livslängd
+Light	Ljus
+Light Only	Endast ljus
+Light and Sky	Ljus och himmel
+Lighting	Belysning
+Limited	Begränsad
+Line	Linje
+Line {}	Rad {}
+Linear	Linjär
+Linear Mipmap	Linjär mipmap
+Linear Mipmap Anisotropic	Linjär anisotrop mipmap
+Lines	Linjer
+List	Lista
+Listen to a signal of a node	Lyssna på en signal från en nod
+Loading banner	Laddningsbanner
+Local Billboard	Lokal billboard
+Logarithmic	Logaritmisk
+Looks at	Tittar på
+Loop	Slinga
+Low	Låg
+Made of	Gjord av
+Main Diagonal Resize	Storleksändra längs huvuddiagonalen
+Main Thread	Huvudtråd
+Main menu	Huvudmeny
+Main scene	Huvudscen
+Make Static	Gör statisk
+Margin	Marginal
+Mass	Massa
+Material	Material
+Maximize	Maximera
+Maximize First	Maximera först
+Maximized	Maximerad
+Medium	Medel
+Mesh	Mesh
+Message	Meddelande
+MetalFX (Spatial - Fast)	MetalFX (rumsligt – snabb)
+MetalFX (Temporal - Slow)	MetalFX (tidsmässigt – långsam)
+Metallic	Metallisk
+Middle	Mitten
+Minimize	Minimera
+Minimized	Minimerad
+Mirror	Spegel
+Mirror Clamp to Edge	Spegel med kant-klämning
+Mirrored Repeat	Spegel med upprepning
+Mix	Blanda
+Moment (s)	Ögonblick (s)
+More properties	Fler egenskaper
+Most braking	Mest bromsning
+Motion Vectors	Rörelsevektorer
+Motor	Motor
+Move	Flytta
+Move (V)	Flytta (V)
+Move a character, sliding along walls	Flytta en karaktär och glid längs väggar
+Move a tile layer	Flytta ett kakellager
+Move to	Flytta till
+Move until something is hit	Flytta tills något träffas
+Moved; {} scenes updated	Flyttade; {} scener uppdaterade
+Moves	Flyttar
+Multi	Flera
+Multiline	Flerrad
+Name	Namn
+Near	Nära
+Nearest	Närmaste
+Nearest (Fastest)	Närmaste (snabbast)
+Nearest Mipmap	Närmaste mipmap
+Nearest Mipmap Anisotropic	Närmaste anisotrop mipmap
+Never	Aldrig
+Never Show	Visa aldrig
+New	Ny
+New action	Ny åtgärd
+New scene based on this one	Ny scen baserad på den här
+New script	Nytt skript
+Next Frame	Nästa bildruta
+No errors	Inga fel
+No node matches	Ingen nod matchar
+No variables here	Inga variabler här
+Nodalia	Nodalia
+Node	Nod
+None	Ingen
+None (Fast)	Ingen (snabb)
+None set	Ingen angiven
+Normal Buffer	Normalbuffer
+Nothing closes this space in	Inget stänger det här utrymmet i
+Nothing is connected to this node's signals	Inget är anslutet till den här nodens signaler
+Nothing is selected	Inget är markerat
+Number	Tal
+OK button	OK-knapp
+Occlusion Culling Buffer	Ocklusionsbuffer
+Off	Av
+Offset	Förskjutning
+OmniLight3D Cluster	OmniLight3D-kluster
+On	På
+On Hover	Vid hovring
+Once	En gång
+Once (Fast)	En gång (snabb)
+One	En
+One shot	Engångs
+One way	Enkelriktad
+Only the view	Endast vyn
+Opaque Pre-Pass	Opak förpass
+Open	Öppna
+Open Any	Öppna valfri
+Open File	Öppna fil
+Open Files	Öppna filer
+Open Folder	Öppna mapp
+Opened {}	Öppnade {}
+Orbe scene	Orbe-scen
+Oriented	Orienterad
+Orthogonal	Ortogonal
+Orthogonal (Fast)	Ortogonal (snabb)
+Out	Ut
+OutIn	OutIn
+Output	Utdata
+Overdraw	Överritning
+Overlay	Överlägg
+PCF13 (Slow)	PCF13 (långsam)
+PCF5 (Average)	PCF5 (medel)
+PSSM 2 Splits (Average)	PSSM 2 delningar (medel)
+PSSM 4 Splits (Slow)	PSSM 4 delningar (långsam)
+Paint (B)	Måla (B)
+Paint tiles	Måla kakel
+Painting with the layer's colour	Målar med lagrets färg
+Panorama	Panorama
+Parent	Förälder
+Part of Nodalia · Creator	Del av Nodalia · Creator
+Particles	Partiklar
+Pass (Propagate Up)	Passera (förmedla uppåt)
+Pass through	Passera igenom
+Password	Lösenord
+Paste inside	Klistra in i
+Path	Sökväg
+Pausable	Kan pausas
+Pause or resume the game	Pausa eller återuppta spelet
+Performance	Prestanda
+Perspective	Perspektiv
+Phone	Telefon
+Physics	Fysik
+Pick a node in the scene or in the view	Välj en nod i scenen eller i vyn
+PinJoint	PinJoint
+Pixels	Pixlar
+Plane	Plan
+Play	Spela
+Play a sound	Spela upp ett ljud
+Play on start	Spela vid start
+Play or stop	Spela eller stoppa
+Playing	Spelar
+Plays	Spelar
+Point	Punkt
+Pointing Hand	Pekande hand
+Points	Punkter
+Polite	Artig
+Polygon	Polygon
+Position	Position
+Preferences	Inställningar
+Pressed by sliding in	Trycks när fingret glider in
+Pressed texture	Nedtryckt textur
+Project	Projekt
+Project name	Projektnamn
+Project settings	Projektinställningar
+Properties	Egenskaper
+Push a rigid body	Knuffa en stel kropp
+Put a scene in the game	Lägg en scen i spelet
+Put a tile in a layer	Lägg en kakel i ett lager
+Put it in the open scene	Lägg den i den öppna scenen
+Quad	Fyrhörning
+Quart	Kvart
+Quaternion	Kvaternion
+Quint	Kvint
+Radius	Radie
+Range	Intervall
+Ray	Stråle
+Reaches	Når
+Read a property of a node	Läs en egenskap hos en nod
+Recessive	Recessiv
+Rect	Rektangel
+Rectangle	Rektangel
+Rectangle (R)	Rektangel (R)
+Red	Röd
+Redo	Gör om
+ReflectionProbe Cluster	ReflectionProbe-kluster
+Reinhard	Reinhard
+Remove	Ta bort
+Remove a point	Ta bort en punkt
+Rename	Byt namn
+Renamed; {} scenes updated	Bytt namn; {} scener uppdaterade
+Repeat	Upprepa
+Repeats	Upprepas
+Replace	Ersätt
+Replace all	Ersätt alla
+Replace with	Ersätt med
+Replace-Combine	Ersätt-kombinera
+Reserve	Reservera
+Reset	Återställ
+Resources	Resurser
+Restore	Återställ
+Reverse Lifetime	Omvänd livslängd
+Right	Höger
+Right Hand	Höger hand
+Right Wide	Höger, bred
+Right click	Högerklick
+Right edge	Höger kant
+Right margin	Höger marginal
+Right to Left	Höger till vänster
+Right-to-Left	Höger-till-vänster
+Ring	Ring
+Rotation	Rotation
+Rotation Only	Endast rotation
+Roughness	Råhet
+Round	Rund
+Row	Rad
+Rows	Rader
+SDFGI Cascades	SDFGI-kaskader
+SDFGI Probes	SDFGI-sonder
+SMAA (Average)	SMAA (medel)
+Sample	Sampel
+Save	Spara
+Save as	Spara som
+Save project	Spara projekt
+Save the scene before exporting the game	Spara scenen innan du exporterar spelet
+Save the scene before opening another one	Spara scenen innan du öppnar en annan
+Save the scene before renaming files	Spara scenen innan du byter namn på filer
+Save the scene before renaming or moving files	Spara scenen innan du byter namn på eller flyttar filer
+Save the scene first, so the model has a project to go in	Spara scenen först, så att modellen får ett projekt att hamna i
+Save the scene to see its project's files	Spara scenen för att se projektets filer
+Saved {}	Sparade {}
+Scale	Skala
+Scene	Scen
+Scene Luminance	Scenens luminans
+Scene dock	Scenpanel
+Scene file	Scenfil
+Scene inside	Scen inuti
+Scene settings	Sceninställningar
+Scenes to import	Scener att importera
+Script	Skript
+Scroll Pans	Rullning panorerar
+Scroll Zooms	Rullning zoomar
+Search	Sök
+Search (Ctrl+F)	Sök (Ctrl+F)
+Search nodes	Sök noder
+Secondary Diagonal Resize	Storleksändra längs sekundärdiagonalen
+Seconds since the game began	Sekunder sedan spelet startade
+Segment	Segment
+Segments	Segment
+Select a node beside the player to key it	Välj en nod bredvid spelaren för att sätta en nyckel
+Select a node to write its script	Välj en nod för att skriva dess skript
+Select a node, put the playhead on a moment and press Add key	Välj en nod, placera uppspelningshuvudet på ett ögonblick och tryck på Lägg till nyckel
+Self	Själv
+Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
+Shadow Atlas	Skuggatlas
+Shadows	Skuggor
+Shadows Only	Endast skuggor
+Shape	Form
+Shape keys	Formnycklar
+Sharp	Skarp
+Show	Visa
+Show Active Only	Visa endast aktiva
+Show Always	Visa alltid
+Show Never	Visa aldrig
+Signal	Signal
+Signals	Signaler
+Sine	Sinus
+Single	Enkel
+Size	Storlek
+Size at the end	Storlek i slutet
+Size over life	Storlek under livstiden
+Skip parent	Hoppa över förälder
+Sky Only	Endast himmel
+SliderJoint	SliderJoint
+Slow at both ends	Långsam i båda ändar
+Slowest	Långsammast
+Smallest	Minsta
+Smart	Smart
+Smooth	Jämn
+Smooth curve	Mjuk kurva
+Snap to the grid while dragging	Fäst vid rutnätet vid dragning
+Softness	Mjukhet
+Solid	Fast
+Solids	Fasta ämnen
+Sound	Ljud
+Sound file	Ljudfil
+Source code	Källkod
+SpecificBone	SpecificBone
+Speed	Hastighet
+Sphere	Sfär
+Sphere Surface	Sfärisk yta
+Spin	Snurra
+SpotLight3D Cluster	SpotLight3D-kluster
+Spread	Spridning
+Spring	Fjäder
+Sprite	Sprite
+Start	Start
+Starting…	Startar…
+Starts at	Börjar vid
+Starts slowly	Startar långsamt
+Static	Statisk
+Steepest	Brantast
+Steps	Steg
+Stereo	Stereo
+Stiffness	Styvhet
+Stop	Stopp
+Stop listening to it	Sluta lyssna på den
+Stopped at line {}	Stoppad på rad {}
+Straight	Rak
+Stream	Ström
+Strength	Styrka
+Stretch	Töj ut
+Sub Thread	Underordnad tråd
+Subdivide	Dela upp
+Subtract	Subtrahera
+Subtraction	Subtraktion
+Surface	Yta
+Surround	Omgivning
+Swap the docks	Byt plats på panelerna
+Swing	Gunga
+System	System
+Tab to write it	Tabb för att skriva den
+Take a node out of the game	Ta en nod ur spelet
+Take a property to a value over time	Låt en egenskap nå ett värde över tid
+Tell whoever is connected	Berätta för den som är ansluten
+Text	Text
+Texture	Textur
+That file is not in the project	Den filen finns inte i projektet
+That name cannot be used	Det namnet kan inte användas
+The engine calls	Motorn anropar
+The export stopped	Exporten stoppades
+The first thing between two points	Det första mellan två punkter
+The function {} is written twice	Funktionen {} är skriven två gånger
+The game's language	Spelets språk
+The host is gone	Värden är borta
+The layer holds no more tiles	Lagret har inga fler kakel
+The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
+The navigation agent arrives	Navigeringsagenten anländer
+The nodes inside a node	Noderna inuti en nod
+The nodes of a group	Noderna i en grupp
+The numbers of the other players	De andra spelarnas nummer
+The player is missing: {}	Spelaren saknas: {}
+The project file keeps its name	Projektfilen behåller sitt namn
+The project file stays where it is	Projektfilen ligger kvar där den är
+The scene	Scenen
+The text of this field changes	Den här fältets text ändras
+The tile sheet is not loaded	Kakelbladet är inte laddat
+The tile sheet is smaller than one tile	Kakelbladet är mindre än ett kakel
+The tile sheet is too large to show	Kakelbladet är för stort för att visas
+The words of a key for a number of things	En nyckels ord för ett antal
+The words of a key in the game's language	Orden för en nyckel på spelets språk
+Theme	Tema
+There are too many models with that name	Det finns för många modeller med det namnet
+There is already a file with that name	Det finns redan en fil med det namnet
+There is no node to paste	Det finns ingen nod att klistra in
+This button is pressed	Den här knappen är nedtryckt
+This button is switched	Den här knappen är påslagen
+This folder has more files than are shown	Den här mappen har fler filer än som visas
+This game has joined the host	Det här spelet har anslutit till värden
+This node	Den här noden
+This node is in no group	Den här noden ingår i ingen grupp
+This platform has no player to export with	Den här plattformen har ingen spelare att exportera med
+This player's number	Den här spelarens nummer
+This script comes from another engine and does not run here	Det här skriptet kommer från en annan motor och körs inte här
+This slider or bar changes	Det här reglaget eller stapeln ändras
+This timer runs out	Den här timern går ut
+Thumbnails	Miniatyrer
+Tile	Kakel
+Tile Fit	Anpassa kakel
+Tile size	Kakelstorlek
+Tiles	Kakel
+Timeline	Tidslinje
+Timer	Timer
+Tint	Nyans
+Title	Titel
+To	Till
+Toggle	Växla
+Tone curve	Tonkurva
+Top	Topp
+Top Left	Övre vänster
+Top Right	Övre höger
+Top Wide	Topp, bred
+Top and Left	Topp och vänster
+Top edge	Övre kant
+Top margin	Övre marginal
+Top radius	Övre radie
+Top to Bottom	Uppifrån och ned
+Touch button	Pekknapp
+TouchScreen Only	Endast pekskärm
+Trails	Spår
+Transform	Transformera
+Translations	Översättningar
+Trim Characters	Trimma tecken
+Trim Nothing	Trimma inget
+Trim Words	Trimma ord
+Turn a node to face a point	Vrid en nod mot en punkt
+Turns from	Vänder från
+Turns to	Vänder till
+Turns with the path	Vänder med vägen
+Twist	Vrid
+Uncontrolled	Okontrollerad
+Undo	Ångra
+Unexpected character {}	Oväntat tecken {}
+Union	Union
+Unobstructed	Ohindrad
+Unsaved changes	Osparade ändringar
+Unshaded	Oskuggad
+Until ready	Tills klar
+Untitled	Namnlös
+Untitled scene	Namnlös scen
+Upright	Upprätt
+Use Add node to start building your game.	Använd Lägg till nod för att börja bygga ditt spel.
+User Data	Användardata
+VCenter Wide	Mitten vertikalt, bred
+Value	Värde
+Velocity	Hastighet
+Version {}	Version {}
+Vertical	Vertikal
+Vertical Resize	Storleksändra vertikalt
+Vertical Split	Vertikal delning
+View	Visa
+View Depth	Visningsdjup
+Viewport	Visningsfönster
+Visible	Synlig
+Volume	Volym
+VoxelGI Albedo	VoxelGI Albedo
+VoxelGI Emission	VoxelGI Emission
+VoxelGI Lighting	VoxelGI Lighting
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
+Wait	Vänta
+Wait time	Väntetid
+Walks	Går
+Way out	Utväg
+Website	Webbplats
+What the game prints appears here	Det spelet skriver ut visas här
+When Moved (Fast)	Vid flyttning (snabb)
+When Parent Visible	När föräldern är synlig
+When Paused	När pausad
+When Touched	När den vidrörs
+When Visible	När synlig
+When the node enters the game	När noden kommer in i spelet
+Where the pointer is	Där pekaren är
+Whether a character stands on the floor	Om en karaktär står på golvet
+Whether an action is held	Om en åtgärd hålls nedtryckt
+Whether an action was just pressed	Om en åtgärd just trycktes ned
+Whether an action was just released	Om en åtgärd just släpptes
+Whether the game is paused	Om spelet är pausat
+Whether there is a node there	Om det finns en nod där
+While playing, {}	Under uppspelning, {}
+Width	Bredd
+Width Controls Height	Bredd styr höjd
+Window Menu	Fönstermeny
+Window controls	Fönsterkontroller
+Windowed	Fönsterläge
+Wireframe	Tråd
+Word	Ord
+Word (Smart)	Ord (smart)
+Word Ellipsis	Ellips efter ord
+Word Ellipsis (6+ Characters)	Ellips efter ord (från 6 tecken)
+Word Ellipsis (Always)	Ellips efter ord (alltid)
+Words	Ord
+World (Global)	Världen (global)
+Wrap	Radbrytning
+Write its own script	Skriv ett eget skript
+Write to the output	Skriv till utdata
+X-Axis	X-axel
+Y-Axis	Y-axel
+Y-Billboard	Y-billboard
+Z-Axis	Z-axel
+Zero	Noll
+Zoom	Zoom
+a function name	ett funktionsnamn
+a loop variable	en loopvariabel
+a name after `.`	ett namn efter `.`
+a node that is gone	en nod som inte längre finns
+a parameter name	ett parameternamn
+a variable name	ett variabelnamn
+animation	animation
+bad number	ogiltigt tal
+cannot assign to this	kan inte tilldelas här
+expected `,` or a closing bracket	förväntade `,` eller en avslutande parentes
+expected an expression	förväntade ett uttryck
+expected the end of the statement	förväntade slutet på satsen
+files	filer
+functions can only be defined at the top level	funktioner kan bara definieras på översta nivån
+game	spel
+integer is too large	heltalet är för stort
+missing `}`	saknar `}`
+nested too deeply	nästlat för djupt
+nodes	noder
+notes	anteckningar
+script is too large	skriptet är för stort
+string literal is too long	strängliteralen är för lång
+unknown escape	okänd escape-sekvens
+unterminated string	oavslutad sträng
+{} has no script yet	{} har inget skript än
+{} nodes picked: changes go to those of this class	{} noder valda: ändringarna gäller de av den här klassen
+{}: the file is too large	{}: filen är för stor

@@ -13,37 +13,94 @@
 //! | `collision_fraction` | How much of the way there is free, from 0 to 1 |
 //!
 //! A shape cast moves a shape instead of a point; its shape is in its own properties, as for a
-//! collision shape. Areas are not looked for, and a ray does not see what it starts inside of.
+//! collision shape. Areas are looked for too when `collide_with_areas` is `true`, and bodies are
+//! left out when `collide_with_bodies` is `false`. A ray does not see what it starts inside of.
 
 use crate::bodies::{bits, Bodies};
-use crate::space::{kind_in, Space};
+use crate::space::{kind_in, Found, Motion, Space};
 use orbe_collision::flag;
+use orbe_core::Handle;
 use orbe_core::Variant;
 use orbe_scene::{Node, SceneTree};
+use std::collections::HashMap;
+
+/// The areas of the scene as a world of their own, so that rays can meet them.
+struct Zones<S: Space> {
+    world: S,
+    owners: HashMap<S::Id, Handle<Node>>,
+}
+
+impl<S: Space> Zones<S> {
+    fn of(tree: &SceneTree) -> Zones<S> {
+        let mut world = S::empty();
+        let mut owners = HashMap::new();
+        for h in tree.subtree(tree.root()) {
+            if kind_in::<S>(tree, h) != Some("Area") || owners.len() >= MAX_ZONES {
+                continue;
+            }
+            let still = (S::ZERO, S::Spin::default());
+            // An area with no shape yet makes no body.
+            if let Ok(id) = world.make(None, tree, h, Motion::Static, S::pose(tree, h), still) {
+                owners.insert(id, h);
+            }
+        }
+        Zones { world, owners }
+    }
+}
+
+/// Most areas rays look at.
+const MAX_ZONES: usize = 4096;
 
 /// Looks along every ray of the scene and writes what it found.
 pub(crate) fn step<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
+    let mut zones: Option<Zones<S>> = None;
     for h in tree.subtree(tree.root()) {
+        if kind_in::<S>(tree, h) == Some("SpringArm") {
+            arm::<S>(bodies, tree, h);
+            continue;
+        }
         let shape = match kind_in::<S>(tree, h) {
             Some("RayCast") => false,
             Some("ShapeCast") => true,
             _ => continue,
         };
-        let mut hit = None;
+        // What was met: how, and the node it belongs to.
+        let mut met: Option<(Found<S>, Option<Handle<Node>>)> = None;
         if flag(tree, h, "enabled", true) {
             let mask = bits(tree, h, "collision_mask");
             let parent = tree.node(h).and_then(Node::parent);
-            let skip: Vec<_> = parent
-                .filter(|_| flag(tree, h, "exclude_parent", true))
-                .and_then(|p| bodies.body_of(tree, p))
-                .into_iter()
-                .collect();
-            hit = bodies.world.look(tree, h, shape, mask, &skip);
+            let parent = parent.filter(|_| flag(tree, h, "exclude_parent", true));
+            if flag(tree, h, "collide_with_bodies", true) {
+                let skip: Vec<_> = parent
+                    .and_then(|p| bodies.body_of(tree, p))
+                    .into_iter()
+                    .collect();
+                met = bodies.world.look(tree, h, shape, mask, &skip).map(|f| {
+                    let owner = bodies.owner(f.body);
+                    (f, owner)
+                });
+            }
+            if flag(tree, h, "collide_with_areas", false) {
+                let zones = zones.get_or_insert_with(|| Zones::of(tree));
+                let skip: Vec<_> = zones
+                    .owners
+                    .iter()
+                    .filter(|(_, n)| Some(**n) == parent)
+                    .map(|(id, _)| *id)
+                    .collect();
+                if let Some(f) = zones.world.look(tree, h, shape, mask, &skip) {
+                    if met.as_ref().is_none_or(|(m, _)| f.fraction < m.fraction) {
+                        let owner = zones.owners.get(&f.body).copied();
+                        met = Some((f, owner));
+                    }
+                }
+            }
         }
-        let node = hit
+        let node = met
             .as_ref()
-            .and_then(|h| bodies.owner(h.body))
+            .and_then(|(_, n)| *n)
             .and_then(|n| tree.path_of(n));
+        let hit = met.map(|(f, _)| f);
         let (point, normal) = hit
             .as_ref()
             .map_or((S::ZERO, S::ZERO), |h| (h.point, h.normal));
@@ -57,5 +114,37 @@ pub(crate) fn step<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
         ] {
             let _ = tree.set_property(h, key, value);
         }
+    }
+}
+
+/// Shortens a `SpringArm3D` to what its ray along +Z meets: the arm's children sit at that
+/// distance, `spring_length` when nothing is in the way, less `margin` when something is.
+fn arm<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree, h: Handle<Node>) {
+    let number = |key, default: f32| match tree.property(h, key) {
+        Some(Variant::Float(f)) if f.is_finite() => *f as f32,
+        Some(Variant::Int(i)) => *i as f32,
+        _ => default,
+    };
+    let length = number("spring_length", 1.0).clamp(0.0, 1.0e6);
+    let margin = number("margin", 0.01).max(0.0);
+    let mask = bits(tree, h, "collision_mask");
+    let target = Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, length));
+    let _ = tree.set_property(h, "target_position", target);
+    let skip: Vec<_> = tree
+        .node(h)
+        .and_then(Node::parent)
+        .and_then(|p| bodies.body_of(tree, p))
+        .into_iter()
+        .collect();
+    let reach = bodies
+        .world
+        .look(tree, h, false, mask, &skip)
+        .map_or(length, |f| (f.fraction * length - margin).max(0.0));
+    let children = tree
+        .node(h)
+        .map_or_else(Vec::new, |n| n.children().to_vec());
+    for child in children {
+        let at = Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, reach));
+        let _ = tree.set_property(child, "position", at);
     }
 }

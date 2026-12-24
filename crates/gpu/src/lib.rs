@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's wgpu backend for the 2D renderer.
+//! Orbe's wgpu backend for the 2D and 3D renderers.
+//!
+//! [`Gpu::render3d`] draws an [`orbe_render3d::Scene3d`] as the CPU rasteriser of that crate does.
 //!
 //! [`Gpu`] draws the same [`orbe_render::DrawList`] the CPU rasteriser draws, offscreen, and gives
 //! back an [`orbe_render::Image`]. The CPU rasteriser is the oracle: this backend is tested
@@ -10,13 +12,15 @@
 //! Creating a [`Gpu`] fails with [`GpuError::NoAdapter`] when the machine has no usable graphics
 //! device; callers fall back to the CPU rasteriser.
 
+mod three;
+
 use orbe_math::Color;
 use orbe_render::{
-    build_batches, check_size, Batch, DrawList, Filter, Image, RenderError, TexVertex, Texture,
-    Vertex,
+    build_batches, check_size, srgb_byte, Batch, DrawList, Filter, Image, RenderError, TexVertex,
+    Texture, Vertex,
 };
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Most vertices one frame may use, flat and textured together.
 pub const MAX_VERTICES: usize = 4_000_000;
@@ -105,6 +109,44 @@ fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
 }
 "#;
 
+/// Which renderer draws.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Renderer {
+    /// The graphics card when there is a real one, the processor otherwise.
+    Auto,
+    /// Always the processor: the reference renderer.
+    Cpu,
+    /// The graphics adapter even when it is a software one.
+    Gpu,
+}
+
+impl Renderer {
+    /// What `ORBE_RENDERER` (`cpu`, `gpu` or anything else for automatic) asks for.
+    pub fn from_env() -> Renderer {
+        match std::env::var("ORBE_RENDERER")
+            .map(|v| v.trim().to_ascii_lowercase())
+            .as_deref()
+        {
+            Ok("cpu") => Renderer::Cpu,
+            Ok("gpu") => Renderer::Gpu,
+            _ => Renderer::Auto,
+        }
+    }
+
+    /// The graphics device this choice draws with, or `None` when the processor should. Safe to
+    /// call with a window open: it never touches OpenGL, where a second context can abort the
+    /// process, and a panic while probing the adapters is the same as having none.
+    pub fn open(self) -> Option<Gpu> {
+        if self == Renderer::Cpu {
+            return None;
+        }
+        std::panic::catch_unwind(|| Gpu::new_native().ok())
+            .ok()
+            .flatten()
+            .filter(|g| self == Renderer::Gpu || !g.is_software())
+    }
+}
+
 /// Why the GPU could not draw.
 #[derive(Debug)]
 pub enum GpuError {
@@ -162,6 +204,8 @@ pub struct Gpu {
     textured: wgpu::RenderPipeline,
     adapter_name: String,
     software: bool,
+    space: three::Pipelines,
+    cache: std::sync::Mutex<three::Cache>,
 }
 
 /// Converts an IEEE half float to `f32`.
@@ -180,6 +224,36 @@ fn half_to_f32(h: u16) -> f32 {
         }
         e => sign * (1.0 + man / 1024.0) * 2f32.powi(e - 15),
     }
+}
+
+/// The stored byte of every half float, for the opaque pixels that make up most pictures.
+fn opaque_bytes() -> &'static [u8] {
+    static TABLE: OnceLock<Vec<u8>> = OnceLock::new();
+    TABLE.get_or_init(|| (0..=u16::MAX).map(|h| srgb_byte(half_to_f32(h))).collect())
+}
+
+/// One premultiplied linear pixel as straight sRGB bytes, as [`Image::from_premultiplied_linear`]
+/// stores it.
+fn to_bytes(halves: [u16; 4], table: &[u8]) -> [u8; 4] {
+    const ONE: u16 = 0x3c00;
+    let [r, g, b, a] = halves;
+    if a == ONE {
+        let byte = |h: u16| table.get(usize::from(h)).copied().unwrap_or(0);
+        return [byte(r), byte(g), byte(b), 255];
+    }
+    let [r, g, b, a] = halves.map(half_to_f32);
+    let straight = |v: f32| srgb_byte(if a > 0.0 { v / a } else { 0.0 });
+    let alpha = if a.is_finite() {
+        a.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    [
+        straight(r),
+        straight(g),
+        straight(b),
+        (alpha * 255.0 + 0.5) as u8,
+    ]
 }
 
 impl Gpu {
@@ -330,7 +404,10 @@ impl Gpu {
                 attr(Float32x4, 16, 2),
             ],
         );
+        let space = three::Pipelines::new(&device);
         Ok(Gpu {
+            space,
+            cache: Default::default(),
             device,
             queue,
             pipeline,
@@ -570,15 +647,6 @@ impl Gpu {
                 0.0
             }
         };
-        let row_bytes = width as usize * 8;
-        let padded = row_bytes.div_ceil(256) * 256;
-        let readback = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("orbe 2d readback"),
-            size: (padded * height as usize) as u64,
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -625,9 +693,34 @@ impl Gpu {
                 }
             }
         }
+        self.read_back(encoder, &resolved, width, height)
+    }
+
+    /// Submits `encoder` and reads the float picture in `texture` back.
+    fn read_back(
+        &self,
+        mut encoder: wgpu::CommandEncoder,
+        texture: &wgpu::Texture,
+        width: u32,
+        height: u32,
+    ) -> Result<Image, GpuError> {
+        let device = &self.device;
+        let size = wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        };
+        let row_bytes = width as usize * 8;
+        let padded = row_bytes.div_ceil(256) * 256;
+        let readback = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("orbe readback"),
+            size: (padded * height as usize) as u64,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
         encoder.copy_texture_to_buffer(
             wgpu::TexelCopyTextureInfo {
-                texture: &resolved,
+                texture,
                 mip_level: 0,
                 origin: wgpu::Origin3d::ZERO,
                 aspect: wgpu::TextureAspect::All,
@@ -658,21 +751,18 @@ impl Gpu {
         let data = slice
             .get_mapped_range()
             .map_err(|e| GpuError::Readback(e.to_string()))?;
-        let mut pixels: Vec<[f32; 4]> = Vec::with_capacity(width as usize * height as usize);
+        let mut bytes: Vec<u8> = Vec::with_capacity(width as usize * height as usize * 4);
+        let table = opaque_bytes();
         for row in data.chunks(padded).take(height as usize) {
-            for texel in row.get(..row_bytes).unwrap_or(&[]).chunks_exact(8) {
-                let mut c = [0.0f32; 4];
-                for (out, h) in c.iter_mut().zip(texel.chunks_exact(2)) {
-                    if let [lo, hi] = h {
-                        *out = half_to_f32(u16::from_le_bytes([*lo, *hi]));
-                    }
-                }
-                pixels.push(c);
+            for texel in row.get(..row_bytes).unwrap_or(&[]).as_chunks::<8>().0 {
+                let [r0, r1, g0, g1, b0, b1, a0, a1] = *texel;
+                let halves = [[r0, r1], [g0, g1], [b0, b1], [a0, a1]].map(u16::from_le_bytes);
+                bytes.extend(to_bytes(halves, table));
             }
         }
         drop(data);
         readback.unmap();
-        Ok(Image::from_premultiplied_linear(width, height, &pixels)?)
+        Ok(Image::from_rgba(width, height, bytes)?)
     }
 }
 
@@ -689,5 +779,18 @@ mod tests {
         assert!(half_to_f32(0x7c00).is_infinite());
         assert!(half_to_f32(0x7e00).is_nan());
         assert!(half_to_f32(0x0001) > 0.0);
+    }
+
+    #[test]
+    fn the_quick_conversion_stores_what_the_reference_one_does() {
+        let table = opaque_bytes();
+        for h in (0..=u16::MAX).step_by(97) {
+            for a in [0x3c00, 0x3800, 0x0000, 0x7e00] {
+                let halves = [h, h.wrapping_add(13), 0x3400, a];
+                let linear = halves.map(half_to_f32);
+                let reference = Image::from_premultiplied_linear(1, 1, &[linear]).unwrap();
+                assert_eq!(to_bytes(halves, table).as_slice(), reference.pixels());
+            }
+        }
     }
 }

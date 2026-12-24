@@ -2,12 +2,12 @@
 //! Sound while a game plays, in the editor or in an exported game.
 //!
 //! A [`Speaker`] owns a thread that reads and decodes the WAV files a game asks for, mixes them
-//! with `orbe-audio` and writes the result as raw 32-bit float stereo to the standard input of a
-//! small system player (`paplay`, which PipeWire's pulse layer also provides, or `aplay`). The
-//! game never waits for the disk, the decoder or the sound card, and a pipe that blocks only
+//! with `orbe-audio` and plays the result. On Linux it writes raw 32-bit float stereo to the
+//! standard input of a small system player (`paplay`, which PipeWire's pulse layer also
+//! provides, or `aplay`); on Windows and macOS it feeds the default output device. The game
+//! never waits for the disk, the decoder or the sound card, and an output that blocks only
 //! blocks that thread. A sound is a file on disk or bytes the caller already holds (an exported
-//! game keeps its sounds in its pack). Only Linux has an output so far; elsewhere
-//! [`Speaker::open`] says so.
+//! game keeps its sounds in its pack).
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -17,6 +17,11 @@
     clippy::unreachable
 )]
 
+#[cfg(any(windows, target_os = "macos"))]
+mod device;
+mod feed;
+
+pub use orbe_audio::Effect;
 use orbe_audio::{Mixer, Sound};
 use std::collections::HashMap;
 use std::io::Write;
@@ -53,18 +58,49 @@ impl Source {
     }
 }
 
+/// How a sound is to be played.
+#[derive(Clone, Debug, PartialEq)]
+pub struct How {
+    /// Loudness, `1` as recorded.
+    pub volume: f32,
+    /// From `-1` (left) to `1` (right).
+    pub pan: f32,
+    /// How fast, `1` as recorded.
+    pub pitch: f32,
+    /// Whether it repeats.
+    pub looping: bool,
+    /// The bus it plays on; empty for the master one.
+    pub bus: String,
+    /// What [`Speaker::hold`] knows the sound by; empty for one nothing holds.
+    pub tag: String,
+}
+
+impl Default for How {
+    fn default() -> How {
+        How {
+            volume: 1.0,
+            pan: 0.0,
+            pitch: 1.0,
+            looping: false,
+            bus: String::new(),
+            tag: String::new(),
+        }
+    }
+}
+
 enum Command {
-    Play {
-        source: Source,
-        volume: f32,
-        looping: bool,
-    },
+    Play { source: Source, how: How },
+    Bus(String, f32),
+    BusEffect(String, Effect, f32),
+    Hold(Vec<String>),
 }
 
 /// The sound output of a running game.
 pub struct Speaker {
     commands: Sender<Command>,
     problems: Receiver<String>,
+    /// What was last asked to be held, so that asking again says nothing.
+    held: std::sync::Mutex<Vec<String>>,
 }
 
 fn load(source: &Source) -> Result<Sound, String> {
@@ -75,18 +111,19 @@ fn load(source: &Source) -> Result<Sound, String> {
                 return Err("the file is too large".into());
             }
             let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
-            Sound::from_wav(&bytes).map_err(|e| e.to_string())
+            Sound::decode(&bytes).map_err(|e| e.to_string())
         }
         Source::Bytes(_, bytes) => {
             if bytes.len() as u64 > MAX_FILE_BYTES {
                 return Err("the file is too large".into());
             }
-            Sound::from_wav(bytes).map_err(|e| e.to_string())
+            Sound::decode(bytes).map_err(|e| e.to_string())
         }
     }
 }
 
 /// The programs that can play raw float stereo from their standard input, with their arguments.
+#[cfg(not(any(windows, target_os = "macos")))]
 fn players() -> Vec<(&'static str, Vec<&'static str>)> {
     vec![
         (
@@ -107,23 +144,63 @@ fn players() -> Vec<(&'static str, Vec<&'static str>)> {
     ]
 }
 
-fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) {
-    let Some(mut out) = child.stdin.take() else {
-        let _ = child.kill();
-        return;
-    };
-    let Some(mut mixer) = Mixer::new(RATE) else {
-        return;
-    };
+/// Where the mixed blocks of stereo frames go.
+trait Sink {
+    /// Writes a block, waiting while the output is full; `false` once it takes no more.
+    fn write(&mut self, block: &[f32]) -> bool;
+}
+
+/// A player program's standard input, stopped with the sink.
+struct Pipe {
+    child: Child,
+    bytes: Vec<u8>,
+}
+
+impl Sink for Pipe {
+    fn write(&mut self, block: &[f32]) -> bool {
+        self.bytes.clear();
+        for sample in block {
+            self.bytes.extend_from_slice(&sample.to_le_bytes());
+        }
+        match self.child.stdin.as_mut() {
+            Some(out) => out.write_all(&self.bytes).is_ok(),
+            None => false,
+        }
+    }
+}
+
+impl Drop for Pipe {
+    fn drop(&mut self) {
+        drop(self.child.stdin.take());
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn run(
+    commands: Receiver<Command>,
+    problems: Sender<String>,
+    mut mixer: Mixer,
+    out: &mut dyn Sink,
+) {
     let mut cache: HashMap<String, Arc<Sound>> = HashMap::new();
     let mut block = vec![0.0f32; BLOCK * 2];
-    let mut bytes = Vec::with_capacity(block.len() * 4);
     let mut play = |mixer: &mut Mixer, command: Command| {
-        let Command::Play {
-            source,
-            volume,
-            looping,
-        } = command;
+        let (source, how) = match command {
+            Command::Play { source, how } => (source, how),
+            Command::Bus(name, volume) => {
+                mixer.set_bus(&name, volume);
+                return;
+            }
+            Command::BusEffect(name, effect, value) => {
+                mixer.set_effect(&name, effect, value);
+                return;
+            }
+            Command::Hold(tags) => {
+                mixer.hold(&tags);
+                return;
+            }
+        };
         let name = source.name();
         let sound = match cache.get(&name) {
             Some(sound) => Arc::clone(sound),
@@ -141,10 +218,13 @@ fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) 
                 }
             },
         };
-        mixer.play(sound, volume, 0.0, 1.0, looping);
+        if let Some(voice) = mixer.play(sound, how.volume, how.pan, how.pitch, how.looping) {
+            mixer.route(voice, &how.bus);
+            mixer.tag(voice, &how.tag);
+        }
     };
     'run: loop {
-        if mixer.voice_count() == 0 {
+        if mixer.is_idle() {
             // Nothing to hear: wait for the next request instead of writing silence.
             match commands.recv() {
                 Ok(command) => play(&mut mixer, command),
@@ -159,22 +239,25 @@ fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) 
             }
         }
         mixer.mix(&mut block);
-        bytes.clear();
-        for sample in &block {
-            bytes.extend_from_slice(&sample.to_le_bytes());
-        }
-        if out.write_all(&bytes).is_err() {
+        if !out.write(&block) {
             break;
         }
     }
-    drop(out);
-    let _ = child.kill();
-    let _ = child.wait();
 }
 
 impl Speaker {
     /// Opens the system's sound output, or says why it cannot.
     pub fn open() -> Result<Speaker, String> {
+        Speaker::system()
+    }
+
+    #[cfg(any(windows, target_os = "macos"))]
+    fn system() -> Result<Speaker, String> {
+        device::open()
+    }
+
+    #[cfg(not(any(windows, target_os = "macos")))]
+    fn system() -> Result<Speaker, String> {
         if !cfg!(target_os = "linux") {
             return Err("sound is not played on this system yet".into());
         }
@@ -199,30 +282,59 @@ impl Speaker {
         let (problem_tx, problems) = channel();
         std::thread::Builder::new()
             .name("orbe-sound".into())
-            .spawn(move || run(command_rx, problem_tx, child))
+            .spawn(move || {
+                let mut pipe = Pipe {
+                    child,
+                    bytes: Vec::with_capacity(BLOCK * 8),
+                };
+                if let Some(mixer) = Mixer::new(RATE) {
+                    run(command_rx, problem_tx, mixer, &mut pipe);
+                }
+            })
             .map_err(|e| e.to_string())?;
-        Ok(Speaker { commands, problems })
+        Ok(Speaker {
+            commands,
+            problems,
+            held: std::sync::Mutex::default(),
+        })
     }
 
     /// Asks for the WAV file `file` to be played; whether it could be read is reported later by
     /// [`Speaker::problem`].
-    pub fn play(&self, file: PathBuf, volume: f32, looping: bool) -> bool {
-        self.send(Source::File(file), volume, looping)
+    pub fn play(&self, file: PathBuf, how: How) -> bool {
+        self.send(Source::File(file), how)
     }
 
     /// Asks for the WAV data `bytes`, known as `name` in the cache and in problems, to be played.
-    pub fn play_bytes(&self, name: &str, bytes: Arc<[u8]>, volume: f32, looping: bool) -> bool {
-        self.send(Source::Bytes(name.to_string(), bytes), volume, looping)
+    pub fn play_bytes(&self, name: &str, bytes: Arc<[u8]>, how: How) -> bool {
+        self.send(Source::Bytes(name.to_string(), bytes), how)
     }
 
-    fn send(&self, source: Source, volume: f32, looping: bool) -> bool {
+    /// Sets the volume of a bus for the sounds on it, those playing too.
+    pub fn set_bus_volume(&self, name: &str, volume: f32) -> bool {
         self.commands
-            .send(Command::Play {
-                source,
-                volume,
-                looping,
-            })
+            .send(Command::Bus(name.to_string(), volume))
             .is_ok()
+    }
+
+    /// Puts an effect on a bus, changes it or, with zero, takes it off.
+    pub fn set_bus_effect(&self, name: &str, effect: Effect, value: f32) -> bool {
+        self.commands
+            .send(Command::BusEffect(name.to_string(), effect, value))
+            .is_ok()
+    }
+
+    fn send(&self, source: Source, how: How) -> bool {
+        self.commands.send(Command::Play { source, how }).is_ok()
+    }
+
+    /// Holds the sounds with these tags where they are and lets the others go on.
+    pub fn hold(&self, tags: &[String]) {
+        let mut held = self.held.lock().unwrap_or_else(|e| e.into_inner());
+        if *held != tags {
+            *held = tags.to_vec();
+            let _ = self.commands.send(Command::Hold(held.clone()));
+        }
     }
 
     /// The next file that could not be played, as `path: reason`.
@@ -275,8 +387,8 @@ mod tests {
         let _ = std::fs::remove_file(&out);
         let speaker = Speaker::through("sh", &["-c", &format!("cat > '{}'", out.display())])
             .expect("sh starts");
-        assert!(speaker.play(sound, 1.0, false));
-        assert!(speaker.play(temp("missing.wav"), 1.0, false));
+        assert!(speaker.play(sound, How::default()));
+        assert!(speaker.play(temp("missing.wav"), How::default()));
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut problem = None;
         while problem.is_none() && Instant::now() < deadline {
@@ -294,7 +406,9 @@ mod tests {
         let bytes = std::fs::read(&out).unwrap();
         assert_eq!(bytes.len() % 8, 0);
         let peak = bytes
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs())
             .fold(0.0f32, f32::max);
         assert!(peak > 0.1 && peak <= 1.0, "{peak}");
@@ -307,8 +421,12 @@ mod tests {
         let speaker = Speaker::through("sh", &["-c", &format!("cat > '{}'", out.display())])
             .expect("sh starts");
         let good: Arc<[u8]> = wav(4800).into();
-        assert!(speaker.play_bytes("res://tone.wav", good, 1.0, false));
-        assert!(speaker.play_bytes("res://bad.wav", Arc::from(&b"not a wav"[..]), 1.0, false));
+        assert!(speaker.play_bytes("res://tone.wav", good, How::default()));
+        assert!(speaker.play_bytes(
+            "res://bad.wav",
+            Arc::from(&b"not a wav"[..]),
+            How::default()
+        ));
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut problem = None;
         while problem.is_none() && Instant::now() < deadline {

@@ -58,8 +58,8 @@ fn list(tree: &SceneTree, node: Handle<Node>) -> Option<List> {
         _ => "",
     };
     let (key, least, closed, loose) = match (kind, shape) {
-        ("Polygon2D" | "CollisionPolygon2D", _) => ("polygon", 3, true, true),
-        ("Line2D", _) => ("points", 2, flag(tree, node, "closed", false), true),
+        ("Polygon2D" | "CollisionPolygon2D" | "LightOccluder2D", _) => ("polygon", 3, true, true),
+        ("Line2D" | "Path2D", _) => ("points", 2, flag(tree, node, "closed", false), true),
         (_, "polygon") if own_shape(tree, node) => ("polygon", 3, true, true),
         (_, "lines") if own_shape(tree, node) => ("segments", 2, false, false),
         _ => return None,
@@ -285,8 +285,10 @@ pub fn fresh(kind: &str) -> Option<(&'static str, Variant)> {
     let square = [(-32.0, -32.0), (32.0, -32.0), (32.0, 32.0), (-32.0, 32.0)];
     let square = square.map(|(x, y)| Vec2::new(x, y));
     match kind {
-        "Polygon2D" | "CollisionPolygon2D" => Some(("polygon", stored(&square))),
-        "Line2D" => Some((
+        "Polygon2D" | "CollisionPolygon2D" | "LightOccluder2D" => {
+            Some(("polygon", stored(&square)))
+        }
+        "Line2D" | "Path2D" => Some((
             "points",
             stored(&[Vec2::new(-48.0, 0.0), Vec2::new(48.0, 0.0)]),
         )),

@@ -37,7 +37,8 @@ pub(crate) fn get(
     Ok(orbe_tiles::cells(tree, h)
         .get(&cell(at)?)
         .map_or(Variant::Nil, |&(x, y)| {
-            Variant::Vec2(Vec2::new(f32::from(x), f32::from(y)))
+            let column = x & orbe_tiles::COLUMN;
+            Variant::Vec2(Vec2::new(f32::from(column), f32::from(y)))
         }))
 }
 

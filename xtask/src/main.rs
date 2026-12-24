@@ -13,6 +13,7 @@ use std::process::{Command, ExitCode};
 const LAYERS: &[(&str, u8)] = &[
     ("orbe-math", 0),
     ("orbe-image", 0),
+    ("orbe-gltf", 2),
     ("orbe-core", 1),
     ("orbe-scene", 2),
     ("orbe-classes", 2),
@@ -25,19 +26,21 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-tiles", 3),
     ("orbe-collision", 3),
     ("orbe-input", 1),
+    ("orbe-net", 2),
     ("orbe-project", 2),
     ("orbe-export", 3),
     ("orbe-audio", 0),
     ("orbe-speaker", 1),
+    ("orbe-pad", 2),
     ("orbe-script", 2),
     ("orbe-runtime", 4),
     ("orbe-editor", 3),
     ("orbe-render", 4),
-    ("orbe-gpu", 5),
+    ("orbe-gpu", 6),
     ("orbe-physics3d", 2),
     ("orbe-render3d", 5),
-    ("orbe-studio", 6),
-    ("orbe-player", 6),
+    ("orbe-studio", 7),
+    ("orbe-player", 7),
 ];
 
 fn main() -> ExitCode {

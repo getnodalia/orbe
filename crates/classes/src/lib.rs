@@ -104,6 +104,44 @@ pub enum Family {
 /// The longest inheritance chain followed; real chains are under ten.
 const MAX_CHAIN: usize = 32;
 
+/// A list property of Orbe's own, edited row by row.
+const fn list(name: &'static str, default: &'static str) -> Prop {
+    Prop {
+        name,
+        kind: PropKind::Other,
+        default,
+        options: "",
+    }
+}
+
+const GRID_MAP: &[Prop] = &[
+    Prop {
+        name: "mesh",
+        kind: PropKind::Str,
+        default: "\"cube\"",
+        options: "",
+    },
+    list("cells", "Array[Vector3]([])"),
+    Prop {
+        name: "use_collision",
+        kind: PropKind::Bool,
+        default: "true",
+        options: "",
+    },
+];
+const INSTANCES_2D: &[Prop] = &[list("instances", "Array[Vector2]([])")];
+const INSTANCES_3D: &[Prop] = &[list("instances", "Array[Vector3]([])")];
+
+/// The properties Orbe adds to a class that the table, a record of the scene format, does not have.
+pub fn extras(name: &str) -> &'static [Prop] {
+    match name {
+        "GridMap" => GRID_MAP,
+        "MultiMeshInstance2D" => INSTANCES_2D,
+        "MultiMeshInstance3D" => INSTANCES_3D,
+        _ => &[],
+    }
+}
+
 /// Every class, sorted by name.
 pub fn all() -> &'static [Class] {
     table::CLASSES
@@ -176,7 +214,7 @@ fn own(name: &str, prop: &'static Prop) -> &'static Prop {
 pub fn props(name: &str) -> Vec<(&'static str, &'static Prop)> {
     let mut out = Vec::new();
     for c in chain(name).into_iter().rev() {
-        for p in c.props {
+        for p in c.props.iter().chain(extras(c.name)) {
             out.push((c.name, own(name, p)));
         }
     }
@@ -187,7 +225,12 @@ pub fn props(name: &str) -> Vec<(&'static str, &'static Prop)> {
 pub fn find_prop(name: &str, prop: &str) -> Option<&'static Prop> {
     chain(name)
         .into_iter()
-        .find_map(|c| c.props.iter().find(|p| p.name == prop))
+        .find_map(|c| {
+            c.props
+                .iter()
+                .chain(extras(c.name))
+                .find(|p| p.name == prop)
+        })
         .map(|p| own(name, p))
 }
 

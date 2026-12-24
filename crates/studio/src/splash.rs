@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! The loading banner: Orbe's portrait beside Thomas Cole's *The Titan's Goblet* while the window
+//! The loading banner: Orbe's icon beside Thomas Cole's *The Titan's Goblet* while the window
 //! gets ready. The Nodalia apps share it (`nodalia-splash`).
 
 use crate::i18n::{language, tr};
@@ -9,8 +9,6 @@ use nodalia_theme::for_egui::color;
 use nodalia_theme::{Accent, Mode};
 
 const BACKDROP: &[u8] = include_bytes!("../../../assets/splash/orbe.jpg");
-const ICON: &[u8] =
-    include_bytes!("../../../misc/logo/hicolor/128x128/apps/dev.danielmiguelt.Orbe.png");
 /// Who painted the picture, as the banner prints it.
 const CREDIT: &str = "Thomas Cole, 1833";
 
@@ -37,9 +35,8 @@ pub fn banner(ctx: &egui::Context, settings: &Settings) -> Option<Splash> {
         .with_status(&tr("Starting…"))
         .with_backdrop_jpeg(BACKDROP)
         .with_credit(CREDIT);
-    if let Ok(icon) = orbe_image::decode_png(ICON) {
-        splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
-    }
+    let icon = crate::app_icon().picture(256);
+    splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
     let folder = Settings::default_path().and_then(|p| Some(p.parent()?.to_path_buf()));
     splash = splash.with_home(folder, &["studio.ini"], language());
     if settings.banner_stay > 0 {

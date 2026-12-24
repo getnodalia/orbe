@@ -10,7 +10,9 @@ rust-version.workspace = true
 [dependencies]
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
+orbe-gltf = { path = "../gltf" }
 orbe-math = { path = "../math" }
+orbe-particles = { path = "../particles" }
 orbe-render = { path = "../render" }
 orbe-scene = { path = "../scene" }
 

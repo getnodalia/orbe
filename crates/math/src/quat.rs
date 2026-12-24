@@ -134,6 +134,33 @@ impl Quat {
         }
     }
 
+    /// The unit quaternion a fraction `t` of the shortest way from `self` to `to`, both unit.
+    pub fn slerp(self, to: Quat, t: f32) -> Quat {
+        let mut dot = self.x * to.x + self.y * to.y + self.z * to.z + self.w * to.w;
+        let sign = if dot < 0.0 { -1.0 } else { 1.0 };
+        dot *= sign;
+        // Nearly the same direction: the straight line is as good and does not divide by zero.
+        let (a, b) = if dot > 0.9995 {
+            (1.0 - t, t)
+        } else {
+            let angle = dot.acos();
+            let inverse = angle.sin().recip();
+            (
+                ((1.0 - t) * angle).sin() * inverse,
+                (t * angle).sin() * inverse,
+            )
+        };
+        let b = b * sign;
+        Quat {
+            x: self.x * a + to.x * b,
+            y: self.y * a + to.y * b,
+            z: self.z * a + to.z * b,
+            w: self.w * a + to.w * b,
+        }
+        .normalized()
+        .unwrap_or(self)
+    }
+
     /// The conjugate (the inverse for a unit quaternion).
     pub fn conjugate(self) -> Quat {
         Quat {
@@ -170,6 +197,24 @@ mod tests {
     use super::*;
     use crate::approx_eq;
     use core::f32::consts::FRAC_PI_2;
+
+    #[test]
+    fn slerp_goes_the_shortest_way_at_a_steady_pace() {
+        let end = Quat::from_axis_angle(Vec3::Y, FRAC_PI_2).unwrap();
+        let third = Quat::from_axis_angle(Vec3::Y, FRAC_PI_2 / 3.0).unwrap();
+        for to in [
+            end,
+            Quat {
+                x: -end.x,
+                y: -end.y,
+                z: -end.z,
+                w: -end.w,
+            },
+        ] {
+            let at = Quat::IDENTITY.slerp(to, 1.0 / 3.0);
+            assert!(approx_eq(at.y.abs(), third.y) && approx_eq(at.w.abs(), third.w));
+        }
+    }
 
     #[test]
     fn quarter_turn_about_y() {

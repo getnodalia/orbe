@@ -5,7 +5,7 @@
 
 use egui::{pos2, vec2, Color32, FontId, Rect, Response, Sense, Ui, WidgetInfo};
 use nodalia_theme::creator::{layout, Look};
-use nodalia_theme::for_egui::color;
+use nodalia_theme::for_egui::{color, control_fills};
 use nodalia_theme::icons;
 
 /// The side of an icon beside a label, in points.
@@ -61,11 +61,15 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
     };
     let name = match kind {
         "Node" => "circle",
+        orbe_scene::PLACEHOLDER_KIND => "layers",
         "Node2D" => "coordinates",
         "Sprite2D" => "image",
         "Polygon2D" => "polygon",
         "Line2D" => "line",
+        "Path2D" | "Path3D" => "polyline",
+        "PathFollow2D" | "PathFollow3D" => "move",
         "ColorRect" => "rectangle",
+        "CanvasLayer" => "layers",
         "Camera2D" | "Camera3D" => "camera",
         "RigidBody2D" | "RigidBody3D" => "disc",
         "StaticBody2D" | "StaticBody3D" => "square",
@@ -83,11 +87,14 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "Area2D" | "Area3D" => "marquee",
         "Node3D" => "axis",
         "MeshInstance3D" => "cube",
+        k if k.starts_with("CSG") => "cube",
         "DirectionalLight3D" => "sun",
+        "LightOccluder2D" => "square",
         _ if kind.contains("Light") => "bulb",
         _ if kind.contains("Camera") => "camera",
         _ if kind.contains("Body") => "disc",
         _ if kind.contains("Mesh") => "cube",
+        _ if kind.contains("TileMap") => "grid",
         _ if kind.contains("Sprite") || kind.contains("Texture") => "image",
         _ if kind.contains("Audio") => "volume",
         _ if kind.contains("Animation") => "animation-pane",
@@ -111,7 +118,7 @@ pub fn paint(ui: &Ui, rect: Rect, name: &str, ink: Color32) {
 }
 
 /// A button with an icon before its label, drawn like NDL's dialog buttons: `primary` filled in
-/// the text colour, otherwise outlined and filled only under the pointer. `label` may be empty
+/// the text colour, otherwise a soft fill with no outline. `label` may be empty
 /// for an icon-only button, which is then a square and reads `hint` when hovered.
 pub fn button(
     ui: &mut Ui,
@@ -158,16 +165,18 @@ pub fn button(
         };
         ui.painter().rect_filled(rect, rounding, fill);
     } else {
-        if hovered {
-            ui.painter()
-                .rect_filled(rect, rounding, color(p.control_bg_hover));
-        }
-        ui.painter().rect_stroke(
-            rect,
-            rounding,
-            egui::Stroke::new(1.0, color(p.border_default)),
-            egui::StrokeKind::Inside,
-        );
+        // No outline: a fill a shade off the background that changes under the pointer.
+        let [rest, over, pressed] = control_fills(p);
+        let fill = if !enabled {
+            color(rest).gamma_multiply(0.5)
+        } else if response.is_pointer_button_down_on() {
+            color(pressed)
+        } else if hovered {
+            color(over)
+        } else {
+            color(rest)
+        };
+        ui.painter().rect_filled(rect, rounding, fill);
     }
     let icon_left = match &galley {
         Some(_) => rect.left() + 12.0,
@@ -190,8 +199,20 @@ pub fn button(
     response
 }
 
+/// What a row of the scene tree stands for.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Place {
+    /// A node of this scene.
+    Own,
+    /// A node that holds another scene.
+    Holder,
+    /// A node that a held scene brings.
+    Inner,
+}
+
 /// A row of the scene tree: indented by `depth`, the node kind's icon, then its name, the
-/// selected row filled like NDL's navigation rows.
+/// selected row filled like NDL's navigation rows. A node that holds another scene (`held`) is
+/// marked at the end of its row.
 pub fn tree_row(
     ui: &mut Ui,
     look: &Look,
@@ -199,10 +220,13 @@ pub fn tree_row(
     kind: &str,
     name: &str,
     selected: bool,
+    place: Place,
 ) -> Response {
     let p = &look.palette;
-    let (rect, response) =
-        ui.allocate_exact_size(vec2(ui.available_width(), layout::NAV_ROW), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(
+        vec2(ui.available_width(), layout::NAV_ROW),
+        Sense::click_and_drag(),
+    );
     response.widget_info(|| WidgetInfo::selected(egui::Role::Tab, true, selected, name));
     let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
     if selected {
@@ -217,6 +241,8 @@ pub fn tree_row(
     }
     let ink = if selected || response.hovered() {
         color(p.text_primary)
+    } else if place == Place::Inner {
+        color(p.text_tertiary)
     } else {
         color(p.text_secondary)
     };
@@ -226,14 +252,28 @@ pub fn tree_row(
         pos2(rect.left() + 10.0 + indent, rect.center().y - SIZE / 2.0),
         vec2(SIZE, SIZE),
     );
-    paint(ui, icon, icon_name, category.ink().unwrap_or(ink));
+    paint(
+        ui,
+        icon,
+        icon_name,
+        category
+            .ink()
+            .filter(|_| place != Place::Inner)
+            .unwrap_or(ink),
+    );
     let mut job = egui::text::LayoutJob::simple_singleline(
         name.to_owned(),
         FontId::new(13.0, look.medium.clone()),
         ink,
     );
     let left = icon.right() + 8.0;
-    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.right() - 8.0 - left).max(0.0));
+    let mut end = rect.right() - 8.0;
+    if place == Place::Holder {
+        let mark = Rect::from_center_size(pos2(end - 7.0, rect.center().y), vec2(14.0, 14.0));
+        paint(ui, mark, "layers", color(p.text_tertiary));
+        end = mark.left() - 6.0;
+    }
+    job.wrap = egui::text::TextWrapping::truncate_at_width((end - left).max(0.0));
     let galley = ui.painter().layout_job(job);
     ui.painter().galley(
         pos2(left, rect.center().y - galley.size().y / 2.0),
@@ -251,8 +291,28 @@ mod tests {
     #[test]
     fn every_icon_the_studio_uses_exists_in_the_set() {
         let mut names = vec![
-            "open", "save", "undo", "redo", "settings", "play", "stop", "plus", "copy", "delete",
-            "close", "menu",
+            "open",
+            "save",
+            "undo",
+            "redo",
+            "settings",
+            "play",
+            "stop",
+            "plus",
+            "copy",
+            "delete",
+            "close",
+            "menu",
+            "folder",
+            "layers",
+            "file",
+            "cube",
+            "image",
+            "chevron-left",
+            "chevron-up",
+            "chevron-down",
+            "list",
+            "search",
         ];
         for kind in NODE_KINDS {
             names.push(node_icon(kind).0);

@@ -116,6 +116,65 @@ pub fn grabber(size: Vec2, vertical: bool, fraction: f32) -> Vec2 {
     }
 }
 
+/// Height of a dialog's title bar.
+pub const DIALOG_TITLE: f32 = 28.0;
+
+/// Whether `kind` is a dialog: a box with a title, a message and buttons that answer it.
+pub fn is_dialog(kind: &str) -> bool {
+    matches!(kind, "AcceptDialog" | "ConfirmationDialog")
+}
+
+/// Whether the kind is a popup: it shows over the game and goes when pressed outside.
+pub fn is_popup(kind: &str) -> bool {
+    matches!(kind, "Popup" | "PopupPanel")
+}
+
+/// The buttons of a dialog of `size`, each `[x, y, width, height]`: OK at the right and, on a
+/// `ConfirmationDialog`, Cancel beside it.
+pub fn dialog_buttons(kind: &str, size: Vec2) -> ([f32; 4], Option<[f32; 4]>) {
+    let (wide, tall, gap) = (96.0, 28.0, 8.0);
+    let y = (size.y - tall - gap).max(0.0);
+    let ok = [(size.x - wide - gap).max(0.0), y, wide, tall];
+    let cancel = [(ok[0] - wide - gap).max(0.0), y, wide, tall];
+    (ok, (kind == "ConfirmationDialog").then_some(cancel))
+}
+
+/// Shortest thumb a scroll bar draws.
+const MIN_THUMB: f32 = 8.0;
+
+/// Where the thumb of an `HScrollBar` or `VScrollBar` of `length` is, as its start and length:
+/// as long as its `page` is of the whole range, and as far along as its value is of what is
+/// left.
+pub fn bar_thumb(tree: &SceneTree, h: Handle<Node>, length: f32) -> (f32, f32) {
+    let r = Range::read(tree, h);
+    let (span, page) = (r.max - r.min, float(tree, h, "page", 0.0));
+    if !(span > 0.0 && length > 0.0) {
+        return (0.0, length.max(0.0));
+    }
+    let page = page.clamp(0.0, span);
+    let long = ((page / span) as f32 * length).max(MIN_THUMB).min(length);
+    let travel = span - page;
+    let along = if travel > 0.0 {
+        ((r.value - r.min) / travel).clamp(0.0, 1.0) as f32
+    } else {
+        0.0
+    };
+    ((length - long) * along, long)
+}
+
+/// The value of a scroll bar of `length` whose thumb starts at `start`, not snapped to its step.
+pub fn bar_value(tree: &SceneTree, h: Handle<Node>, length: f32, start: f32) -> f64 {
+    let r = Range::read(tree, h);
+    let (_, long) = bar_thumb(tree, h, length);
+    let room = length - long;
+    let travel = r.max - r.min - float(tree, h, "page", 0.0).clamp(0.0, (r.max - r.min).max(0.0));
+    if room > 0.0 && travel > 0.0 && start.is_finite() {
+        r.min + f64::from((start / room).clamp(0.0, 1.0)) * travel
+    } else {
+        r.min
+    }
+}
+
 /// The fraction whose grabber is centred at `point`, in the slider's own space.
 pub fn grabbed_fraction(size: Vec2, vertical: bool, point: Vec2) -> f32 {
     let (length, at) = if vertical {

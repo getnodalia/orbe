@@ -21,6 +21,8 @@ orbe-collision = { path = "../collision" }
 orbe-ui = { path = "../ui" }
 orbe-particles = { path = "../particles" }
 orbe-navigation = { path = "../navigation" }
+orbe-net = { path = "../net" }
+orbe-audio = { path = "../audio" }
 orbe-classes = { path = "../classes" }
 
 [dev-dependencies]

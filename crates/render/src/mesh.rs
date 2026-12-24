@@ -304,10 +304,12 @@ mod tests {
             z: 0,
             shape: Shape::Rect(v(2.0, 2.0)),
             color: Color::new(1.0, 0.0, 0.0, a),
+            fixed: false,
         };
         let list = DrawList {
             items: vec![item(0.0, 1.0), item(5.0, 0.0), item(8.0, 0.5)],
             camera: None,
+            lighting: None,
         };
         let m = build_mesh(&list, 16, 16);
         assert_eq!(m.len(), 12);
@@ -325,6 +327,7 @@ mod tests {
             z: 0,
             shape: Shape::Rect(v(2.0, 2.0)),
             color: Color::new(1.0, 0.0, 0.0, 1.0),
+            fixed: false,
         };
         let sprite = |x: f32, t: &Arc<Texture>| DrawItem {
             world: Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, v(x, 0.0)),
@@ -336,6 +339,7 @@ mod tests {
                 uv: crate::draw::FULL_UV,
             },
             color: Color::new(1.0, 1.0, 1.0, 1.0),
+            fixed: false,
         };
         let other = Arc::new(Texture::from_rgba8(1, 1, &[0, 0, 0, 255]).unwrap());
         let list = DrawList {
@@ -348,6 +352,7 @@ mod tests {
                 rect(15.0),
             ],
             camera: None,
+            lighting: None,
         };
         let b = build_batches(&list, 32, 32);
         assert_eq!(b.len(), 4);
@@ -375,8 +380,10 @@ mod tests {
                     uv: crate::draw::FULL_UV,
                 },
                 color: Color::new(1.0, 1.0, 1.0, 1.0),
+                fixed: false,
             }],
             camera: None,
+            lighting: None,
         };
         assert!(build_batches(&list, 8, 8).is_empty());
     }

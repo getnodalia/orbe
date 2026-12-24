@@ -18,6 +18,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Most actions a map may hold.
 pub const MAX_ACTIONS: usize = 4096;
+/// How many numbers a pad's buttons and axes take: the plain ones hear every pad, and pad `n`
+/// (from 1, up to [`PAD_PLAYERS`]) has its own starting at `n` times this.
+pub const PAD_BUTTONS: u8 = 32;
+/// The same for axes.
+pub const PAD_AXES: u8 = 16;
+/// The pads that can be told apart.
+pub const PAD_PLAYERS: u8 = 4;
 /// Most bindings one action may hold.
 pub const MAX_BINDINGS: usize = 64;
 
@@ -166,6 +173,10 @@ pub struct InputState {
     released_now: BTreeSet<Input>,
     axes: BTreeMap<u8, f32>,
     mouse: Vec2,
+    /// Actions held by something other than a bound input, such as a button on the screen.
+    acted: BTreeMap<String, f32>,
+    acted_now: BTreeSet<String>,
+    unacted_now: BTreeSet<String>,
 }
 
 impl InputState {
@@ -178,6 +189,30 @@ impl InputState {
     pub fn begin_frame(&mut self) {
         self.pressed_now.clear();
         self.released_now.clear();
+        self.acted_now.clear();
+        self.unacted_now.clear();
+    }
+
+    /// Holds exactly `actions`, whatever the bound inputs say: a button on the screen presses
+    /// its action this way. Each comes with how strongly it is held, 0 to 1; one at 0 is not held.
+    pub fn hold_actions(&mut self, mut actions: BTreeMap<String, f32>) {
+        actions.retain(|_, s| *s > 0.0);
+        for s in actions.values_mut() {
+            *s = s.min(1.0);
+        }
+        self.acted_now.extend(
+            actions
+                .keys()
+                .filter(|a| !self.acted.contains_key(*a))
+                .cloned(),
+        );
+        self.unacted_now.extend(
+            self.acted
+                .keys()
+                .filter(|a| !actions.contains_key(*a))
+                .cloned(),
+        );
+        self.acted = actions;
     }
 
     /// Feeds one event.
@@ -247,10 +282,11 @@ impl InputState {
 
     /// The strongest activation among the action's inputs, 0 to 1.
     pub fn strength(&self, map: &InputMap, action: &str) -> f32 {
+        let acted = self.acted.get(action).copied().unwrap_or(0.0);
         map.bindings(action)
             .iter()
             .map(|&i| self.input_strength(i, map.deadzone))
-            .fold(0.0, f32::max)
+            .fold(acted, f32::max)
     }
 
     /// Whether the action is active.
@@ -263,6 +299,7 @@ impl InputState {
         map.bindings(action)
             .iter()
             .any(|i| self.pressed_now.contains(i))
+            || self.acted_now.contains(action)
     }
 
     /// Whether a button bound to the action went up this frame.
@@ -270,6 +307,7 @@ impl InputState {
         map.bindings(action)
             .iter()
             .any(|i| self.released_now.contains(i))
+            || self.unacted_now.contains(action)
     }
 
     /// A signed reading from two actions: `positive` minus `negative`, from -1 to 1.

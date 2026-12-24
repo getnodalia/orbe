@@ -7,7 +7,8 @@
 //!   (default 16×16);
 //! - `texture`: the tile sheet, a grid of tiles of that size;
 //! - `cells`: an array of integers, four per tile: cell column, cell row, sheet column, sheet row.
-//!   A later entry for the same cell replaces an earlier one;
+//!   A later entry for the same cell replaces an earlier one. The sheet column may carry
+//!   [`FLIP_H`], [`FLIP_V`] and [`TRANSPOSE`];
 //! - `solid`: when true every tile blocks physics bodies.
 //!
 //! Cell `(0, 0)` has its top-left corner at the layer's origin.
@@ -23,6 +24,14 @@ pub const MAX_CELLS: usize = 65_536;
 pub const MAX_COORD: i64 = 1_000_000;
 /// Largest sheet column or row.
 pub const MAX_ATLAS: i64 = 4095;
+/// Added to a sheet column: the tile is mirrored left to right.
+pub const FLIP_H: u16 = 0x1000;
+/// Added to a sheet column: the tile is mirrored top to bottom.
+pub const FLIP_V: u16 = 0x2000;
+/// Added to a sheet column: the tile's rows and columns are swapped, before any mirroring.
+pub const TRANSPOSE: u16 = 0x4000;
+/// The bits of a sheet column that are the column itself.
+pub const COLUMN: u16 = 0x0FFF;
 /// The property that holds the tiles.
 pub const CELLS: &str = "cells";
 
@@ -62,10 +71,14 @@ pub fn cells(tree: &SceneTree, node: Handle<Node>) -> Cells {
     let Some(Variant::Array(items)) = tree.property(node, CELLS) else {
         return out;
     };
-    for entry in items.chunks_exact(4).take(MAX_CELLS) {
-        let [x, y, ax, ay] = entry else { continue };
+    for entry in items.as_chunks::<4>().0.iter().take(MAX_CELLS) {
+        let [x, y, ax, ay] = entry;
         let cell = (int(x).and_then(coord), int(y).and_then(coord));
-        let tile = (int(ax).and_then(atlas), int(ay).and_then(atlas));
+        let turned = i64::from(FLIP_H | FLIP_V | TRANSPOSE);
+        let across = int(ax)
+            .filter(|&v| v >= 0 && v & !(turned | i64::from(COLUMN)) == 0)
+            .and_then(|v| u16::try_from(v).ok());
+        let tile = (across, int(ay).and_then(atlas));
         if let ((Some(x), Some(y)), (Some(ax), Some(ay))) = (cell, tile) {
             out.insert((x, y), (ax, ay));
         }
@@ -179,6 +192,15 @@ mod tests {
         let map = cells(&t, l);
         assert_eq!(map.len(), 1);
         assert_eq!(map.get(&(1, 2)), Some(&(3, 1)));
+    }
+
+    #[test]
+    fn a_sheet_column_may_say_how_the_tile_is_turned() {
+        let turned = i64::from(3 | FLIP_H | TRANSPOSE);
+        let (t, l) = layer(&[0, 0, turned, 1, 1, 0, 0x8000, 0]);
+        let map = cells(&t, l);
+        assert_eq!(map.len(), 1);
+        assert_eq!(map.get(&(0, 0)).map(|c| c.0 & COLUMN), Some(3));
     }
 
     #[test]

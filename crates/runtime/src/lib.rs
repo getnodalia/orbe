@@ -2,7 +2,7 @@
 //! Orbe's game runtime: the glue that makes a scene alive.
 //!
 //! A node whose `script` property holds script source gets its own [`orbe_script::Vm`]. A [`Game`]
-//! calls `_ready()` on every scripted node once, then `_process(delta)` every frame and
+//! calls `_ready()` on every scripted node once, then `_input(event)` for every key, button, pointer move and pad axis, `_process(delta)` every frame and
 //! `_physics_process(delta)` before every physics step of 1/60 s, feeding scripts the input state. A script that fails is stopped and its error recorded; it never takes
 //! the game down.
 //!
@@ -29,49 +29,76 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). A node with an `instance` property
+//! holds another scene, and scripts add, remove and switch scenes (see the `spawning` module). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)`, `_multi_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
 //! `bodies` module for their kinds and properties, `joints` for what ties them together, `characters` for those a script moves and `rays` for `RayCast2D` and `RayCast3D`), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
+mod aim;
 mod animation;
 mod areas;
 mod blending;
 mod bodies;
+mod bones;
 mod characters;
 mod controls;
 mod deep;
 mod dropdown;
 mod fields;
 mod flat;
+mod globals;
 mod joints;
+mod motion;
 mod navigation;
+mod network;
+mod pause;
+mod picker;
+mod po;
 mod rays;
+mod remote;
 mod rows;
+mod saves;
+mod solids;
 mod sound;
 mod space;
+mod spawning;
 mod tiles;
 mod timers;
+mod touch;
+mod translations;
+mod tweens;
+mod vehicles;
+mod web;
 mod writing;
 
+pub use animation::decode_animation;
 use animation::Animations;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::STEP;
 pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
+pub use globals::MAX_GLOBALS;
+pub use motion::ClipLengths;
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
-use orbe_input::{Event, InputMap, InputState};
+use orbe_input::{Event, Input, InputMap, InputState};
 use orbe_math::Vec2;
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
-use orbe_script::{Host, Script, ScriptError, Vm};
+use orbe_script::{Host, Script, ScriptError, Stop, Vm};
+pub use solids::Shaper;
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
+use spawning::{listeners, Orders, Scenes};
+pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
 use timers::Timers;
+pub use translations::Translations;
 
 /// Most scripted nodes a game may run.
 pub const MAX_SCRIPTS: usize = 10_000;
@@ -105,10 +132,20 @@ struct Scripted {
     ready_done: bool,
 }
 
+pub use saves::save_folder;
+
+/// The lines to stop at, by the path of the node whose script has them.
+pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
+
 /// A running game: scene, scripts, input and time.
 pub struct Game {
     tree: SceneTree,
     scripts: Vec<Scripted>,
+    breakpoints: Breakpoints,
+    /// The seconds each node's script has taken since last asked, while that is measured.
+    costs: Option<HashMap<Handle<Node>, f64>>,
+    /// The first breakpoint reached and not yet asked for.
+    stopped: Option<(String, Stop)>,
     actions: InputMap,
     input: InputState,
     time: f64,
@@ -123,6 +160,8 @@ pub struct Game {
     timers: Timers,
     controls: Controls,
     typed: String,
+    /// What happened on the devices since the last update, for `_input`.
+    events: Vec<Variant>,
     cut: bool,
     seen: Option<(Vec2, Vec2)>,
     chord: Option<[bool; controls::HELD.len()]>,
@@ -131,6 +170,31 @@ pub struct Game {
     navigation: Navigation,
     animations: Animations,
     area_events: Vec<AreaEvent>,
+    scenes: Scenes,
+    orders: Orders,
+    /// How long the animations of the models last.
+    clips: ClipLengths,
+    /// The top node of each autoload.
+    globals: Vec<Handle<Node>>,
+    /// What the autoloads' scripts declare for every other script.
+    shared: Script,
+    /// Where the random numbers are at.
+    seed: u64,
+    tweens: tweens::Tweens,
+    links: Vec<String>,
+    saves: saves::Saves,
+    shaper: Option<Shaper>,
+    net: orbe_net::Net,
+    web: web::Web,
+    translations: Translations,
+    /// What each key says in the language of `words_in`.
+    words: Arc<BTreeMap<String, String>>,
+    words_in: Option<String>,
+    /// The language `tr` answers in; empty says the first one of the file.
+    locale: String,
+    /// Whether `pause(true)` holds the game.
+    paused: bool,
+    touch: touch::Touch,
 }
 
 /// The view of the game a running script gets.
@@ -142,9 +206,39 @@ struct NodeHost<'a> {
     flat: &'a mut Physics<Flat>,
     deep: &'a mut Physics<Deep>,
     node: Handle<Node>,
+    scenes: &'a mut Scenes,
+    orders: &'a mut Orders,
+    /// Where the random numbers are at.
+    seed: &'a mut u64,
+    tweens: &'a mut tweens::Tweens,
+    saves: &'a mut saves::Saves,
+    sounds: &'a mut Sounds,
+    net: &'a mut orbe_net::Net,
+    web: &'a mut web::Web,
+    translations: &'a Translations,
+    locale: &'a mut String,
+    paused: &'a mut bool,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
+}
+
+fn number(v: &Variant) -> Option<f64> {
+    match v {
+        Variant::Int(i) => Some(*i as f64),
+        Variant::Float(f) => Some(*f),
+        _ => None,
+    }
+}
+
+/// The next number from 0 up to 1 (splitmix64).
+fn random(seed: &mut u64) -> f64 {
+    *seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let mut z = *seed;
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^= z >> 31;
+    (z >> 11) as f64 / (1u64 << 53) as f64
 }
 
 fn text(v: &Variant) -> String {
@@ -156,6 +250,15 @@ fn text(v: &Variant) -> String {
         Variant::Float(f) => f.to_string(),
         Variant::Vec2(v) => format!("({}, {})", v.x, v.y),
         Variant::Vec3(v) => format!("({}, {}, {})", v.x, v.y, v.z),
+        // Lists and dictionaries show what is in them.
+        Variant::Array(a) => format!("[{}]", a.iter().map(text).collect::<Vec<_>>().join(", ")),
+        Variant::Dict(d) => format!(
+            "{{{}}}",
+            d.iter()
+                .map(|(k, v)| format!("{k}: {}", text(v)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         other => format!("<{}>", other.type_name()),
     }
 }
@@ -183,6 +286,74 @@ fn walking<S: Space>(
     })
 }
 
+/// Most device events kept for `_input` between two updates.
+const MAX_EVENTS: usize = 128;
+
+/// An event as `_input` is handed it: a dictionary with its `type` and what goes with it.
+/// `mouse` is where the pointer was before it.
+fn described(event: Event, mouse: Vec2) -> Variant {
+    let text = |s: &str| Variant::Str(s.to_string());
+    let number = |n: u8| Variant::Int(i64::from(n));
+    let button = |kind: &str, key: &'static str, value: Variant, down: bool| {
+        vec![
+            ("type", text(kind)),
+            (key, value),
+            ("pressed", Variant::Bool(down)),
+        ]
+    };
+    let parts = match event {
+        Event::Button {
+            input: Input::Key(code),
+            down,
+        } => button(
+            "key",
+            "key",
+            text(orbe_input::key_name(code).unwrap_or("")),
+            down,
+        ),
+        Event::Button {
+            input: Input::MouseButton(n),
+            down,
+        } => {
+            let mut parts = button("mouse_button", "button", number(n), down);
+            parts.push(("position", Variant::Vec2(mouse)));
+            parts
+        }
+        Event::Button {
+            input: Input::PadButton(n),
+            down,
+        } => button("pad_button", "button", number(n), down),
+        // A device never reports an axis direction as a button.
+        Event::Button {
+            input: Input::PadAxis { axis, .. },
+            down,
+        } => button("pad_button", "button", number(axis), down),
+        Event::Axis { axis, value } => vec![
+            ("type", text("pad_axis")),
+            ("axis", number(axis)),
+            ("value", Variant::Float(value.into())),
+        ],
+        Event::MousePosition(at) => vec![
+            ("type", text("mouse_motion")),
+            ("position", Variant::Vec2(at)),
+            ("relative", Variant::Vec2(at - mouse)),
+        ],
+    };
+    Variant::Dict(parts.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+}
+
+/// Most web addresses waiting to be opened.
+const MAX_LINKS: usize = 4;
+/// Longest web address that is opened.
+const MAX_URI: usize = 2048;
+
+/// Whether `uri` is one a game may open: a web page, never a file or another program.
+fn web_address(uri: &str) -> bool {
+    uri.len() <= MAX_URI
+        && (uri.starts_with("https://") || uri.starts_with("http://"))
+        && !uri.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
 /// The first body between two places, for a script.
 fn first_between<S: Space>(
     physics: &Physics<S>,
@@ -198,13 +369,204 @@ fn first_between<S: Space>(
 }
 
 impl Host for NodeHost<'_> {
+    /// A name the script does not declare is a property of its node: what the scene says, or what
+    /// the node's class says.
+    fn property(&mut self, name: &str) -> Option<Variant> {
+        self.tree.property(self.node, name).cloned().or_else(|| {
+            let kind = self.tree.node(self.node)?.kind();
+            orbe_classes::find_prop(kind, name)?.default_value()
+        })
+    }
+
+    fn set_property(&mut self, name: &str, value: Variant) -> Result<(), String> {
+        self.tree
+            .set_property(self.node, name, value)
+            .map_err(|e| format!("{name}: {e}"))
+    }
+
     fn call(&mut self, name: &str, args: &[Variant]) -> Option<Result<Variant, String>> {
         let action = |i: usize| match args.get(i) {
             Some(Variant::Str(s)) => Some(s.as_str()),
             _ => None,
         };
         let bad = || Some(Err(format!("{name}: wrong arguments")));
+        if name.starts_with("net_") {
+            if let Some(done) = network::call(self.net, name, args) {
+                return Some(done);
+            }
+        }
         match (name, args.len()) {
+            ("after", 2) => {
+                let (Some(seconds), Some(Variant::Str(function))) =
+                    (args.first().and_then(number), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.tweens
+                        .after(self.node, seconds, function)
+                        .map(|()| Variant::Nil),
+                )
+            }
+            ("tween", 4 | 5) => {
+                let (Some(Variant::Str(path)), Some(Variant::Str(key)), Some(to), Some(seconds)) = (
+                    args.first(),
+                    args.get(1),
+                    args.get(2),
+                    args.get(3).and_then(number),
+                ) else {
+                    return bad();
+                };
+                let ease = match args.get(4) {
+                    None => Some(tweens::Ease::Linear),
+                    Some(Variant::Str(s)) => tweens::Ease::of(s),
+                    Some(_) => None,
+                };
+                let Some(ease) = ease else {
+                    return bad();
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("tween: no node at `{path}`")));
+                };
+                let from = self.tree.property(h, key).cloned().or_else(|| {
+                    let kind = self.tree.node(h)?.kind();
+                    orbe_classes::find_prop(kind, key)?.default_value()
+                });
+                let Some(from) = from else {
+                    return Some(Err(format!("tween: `{path}` has no `{key}`")));
+                };
+                Some(
+                    self.tweens
+                        .tween(h, key, from, to.clone(), seconds, ease)
+                        .map(|()| Variant::Nil),
+                )
+            }
+            ("set_bus_volume", 2) => {
+                let (Some(Variant::Str(bus)), Some(volume)) =
+                    (args.first(), args.get(1).and_then(number))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.sounds
+                        .set_bus(bus, volume)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_bus_volume: {e}")),
+                )
+            }
+            ("set_bus_effect", 3) => {
+                let (Some(Variant::Str(bus)), Some(Variant::Str(effect)), Some(value)) =
+                    (args.first(), args.get(1), args.get(2).and_then(number))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.sounds
+                        .set_effect(bus, effect, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_bus_effect: {e}")),
+                )
+            }
+            ("tr", 1) => {
+                let Some(Variant::Str(key)) = args.first() else {
+                    return bad();
+                };
+                let said = self.translations.text(key, self.locale).to_string();
+                Some(Ok(Variant::Str(said)))
+            }
+            ("tr_n", 2) => {
+                let (Some(Variant::Str(key)), Some(Variant::Int(count))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let said = self.translations.plural(key, *count, self.locale);
+                Some(Ok(Variant::Str(said.to_string())))
+            }
+            ("set_locale", 1) => {
+                let Some(Variant::Str(code)) = args.first() else {
+                    return bad();
+                };
+                self.locale.clone_from(code);
+                Some(Ok(Variant::Nil))
+            }
+            ("locale", 0) => Some(Ok(Variant::Str(self.locale.clone()))),
+            ("pause", 1) => {
+                let Some(Variant::Bool(on)) = args.first() else {
+                    return bad();
+                };
+                *self.paused = *on;
+                Some(Ok(Variant::Nil))
+            }
+            ("paused", 0) => Some(Ok(Variant::Bool(*self.paused))),
+            ("request", 2..=4) => {
+                let (Some(path), Some(url)) = (action(0), action(1)) else {
+                    return bad();
+                };
+                let body = match args.get(2) {
+                    None | Some(Variant::Nil) => None,
+                    Some(Variant::Str(body)) => Some(body.clone()),
+                    Some(_) => return bad(),
+                };
+                let how = match args.get(3) {
+                    None => None,
+                    Some(Variant::Dict(how)) => Some(how),
+                    Some(_) => return bad(),
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("request: no node {path}")));
+                };
+                Some(
+                    self.web
+                        .request(self.tree, h, url, body, how)
+                        .map(Variant::Bool)
+                        .map_err(|e| format!("request: {e}")),
+                )
+            }
+            ("bus_volume", 1) => {
+                let Some(Variant::Str(bus)) = args.first() else {
+                    return bad();
+                };
+                Some(Ok(Variant::Float(f64::from(self.sounds.bus(bus)))))
+            }
+            ("save", 2) => {
+                let (Some(Variant::Str(name)), Some(value)) = (args.first(), args.get(1)) else {
+                    return bad();
+                };
+                Some(
+                    self.saves
+                        .save(name, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("save: {e}")),
+                )
+            }
+            // `load(name)`, or `load(name, value)` to get `value` while nothing is saved.
+            ("load", 1 | 2) => {
+                let Some(Variant::Str(name)) = args.first() else {
+                    return bad();
+                };
+                Some(
+                    self.saves
+                        .load(name)
+                        .map(|v| v.or_else(|| args.get(1).cloned()).unwrap_or_default())
+                        .map_err(|e| format!("load: {e}")),
+                )
+            }
+            ("random", 0 | 2) => {
+                let unit = random(self.seed);
+                Some(Ok(match args {
+                    [] => Variant::Float(unit),
+                    [Variant::Int(a), Variant::Int(b)] if a <= b => {
+                        let span = (*b - *a) as f64 + 1.0;
+                        Variant::Int(a.saturating_add((unit * span) as i64).min(*b))
+                    }
+                    [a, b] => match (number(a), number(b)) {
+                        (Some(a), Some(b)) => Variant::Float(a + (b - a) * unit),
+                        _ => return bad(),
+                    },
+                    _ => return bad(),
+                }))
+            }
             ("get", 2) => {
                 let (Some(Variant::Str(path)), Some(Variant::Str(key))) =
                     (args.first(), args.get(1))
@@ -234,6 +596,19 @@ impl Host for NodeHost<'_> {
                         .set_property(h, key, value.clone())
                         .map(|_| Variant::Nil)
                         .map_err(|e| format!("set: {e}")),
+                )
+            }
+            ("look_at", 2) => {
+                let (Some(Variant::Str(path)), Some(target)) = (args.first(), args.get(1)) else {
+                    return bad();
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("look_at: no node at `{path}`")));
+                };
+                Some(
+                    aim::look_at(self.tree, h, target)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("look_at: {e}")),
                 )
             }
             ("set_cell", 3) => {
@@ -373,7 +748,7 @@ impl Host for NodeHost<'_> {
                 self.log.push(line.chars().take(1_000).collect());
                 Some(Ok(Variant::Nil))
             }
-            _ => None,
+            _ => spawning::call(name, args, self.tree, self.node, self.scenes, self.orders),
         }
     }
 }
@@ -382,19 +757,93 @@ impl Game {
     /// Starts a game from a scene. Every node with a string `script` property gets a script;
     /// a script that does not parse is recorded in [`Game::failures`] and skipped.
     pub fn new(tree: SceneTree, actions: InputMap) -> Game {
-        let mut tree = tree;
-        let (flat, deep) = (Physics::new(&tree), Physics::new(&tree));
-        let sounds = Sounds::new(&mut tree);
-        let timers = Timers::new(&mut tree);
-        let mut game = Game {
+        Game::with_scenes(
             tree,
-            flat,
-            deep,
+            actions,
+            Box::new(|_| Err("no scene files".to_string())),
+        )
+    }
+
+    /// The same as [`Game::new`], with `load` to read the scenes that nodes hold and that scripts
+    /// spawn or change to. A scene that cannot be read is recorded in [`Game::failures`].
+    pub fn with_scenes(tree: SceneTree, actions: InputMap, load: SceneLoader) -> Game {
+        Game::with_globals(tree, actions, load, &[])
+    }
+
+    /// Says where `save` and `load` keep their files. Without it what is saved lasts as long as
+    /// the game.
+    pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
+        self.saves.set_folder(folder);
+    }
+
+    /// Says how the triangles of a CSG solid are had, so those with `use_collision` are stood on
+    /// and bumped into, now and in the scenes that come later.
+    pub fn set_shaper(&mut self, shaper: Shaper) {
+        for h in self.tree.subtree(self.tree.root()) {
+            solids::make(&mut self.tree, &shaper, h);
+        }
+        self.shaper = Some(shaper);
+    }
+
+    /// Gives `tr` the words of the game.
+    pub fn set_translations(&mut self, translations: Translations) {
+        self.translations = translations;
+        self.words_in = None;
+        self.speak();
+    }
+
+    /// The language `tr` answers in, such as `es` or `pt_BR`.
+    pub fn set_locale(&mut self, code: &str) {
+        self.locale = code.to_string();
+        self.speak();
+    }
+
+    /// Hands the tree the words of the language in use, so controls show them.
+    fn speak(&mut self) {
+        if self.words_in.as_deref() != Some(self.locale.as_str()) {
+            self.words = Arc::new(self.translations.all(&self.locale));
+            self.words_in = Some(self.locale.clone());
+        }
+        self.tree.set_words(Arc::clone(&self.words));
+    }
+
+    /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
+    /// that are as big as their picture.
+    pub fn set_picture_size(&mut self, path: &str, width: f32, height: f32) {
+        self.touch.set_picture(path, Vec2::new(width, height));
+    }
+
+    /// Says how long the animations of the models last, so that one that does not loop can
+    /// stop and call `_animation_finished`.
+    pub fn set_model_clips(&mut self, clips: ClipLengths) {
+        self.clips = clips;
+    }
+
+    /// The same as [`Game::with_scenes`], keeping the scenes of `globals` (a name and a path each:
+    /// a project's autoloads) in the game whatever scene it changes to. At most [`MAX_GLOBALS`].
+    pub fn with_globals(
+        tree: SceneTree,
+        actions: InputMap,
+        load: SceneLoader,
+        globals: &[(String, String)],
+    ) -> Game {
+        let mut game = Game {
+            flat: Physics::new(&tree),
+            deep: Physics::new(&tree),
+            tree,
+            clips: ClipLengths::new(),
             carry: 0.0,
-            sounds,
-            timers,
+            sounds: Sounds::default(),
+            translations: Translations::default(),
+            words: Arc::default(),
+            words_in: None,
+            locale: String::new(),
+            paused: false,
+            touch: touch::Touch::default(),
+            timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
+            events: Vec::new(),
             cut: false,
             seen: None,
             chord: None,
@@ -405,32 +854,197 @@ impl Game {
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
+            breakpoints: Breakpoints::new(),
+            costs: None,
+            stopped: None,
             actions,
             input: InputState::new(),
             time: 0.0,
             log: Vec::new(),
             failures: Vec::new(),
+            scenes: Scenes::new(load),
+            orders: Orders::default(),
+            globals: Vec::new(),
+            shared: Script::default(),
+            seed: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_nanos() as u64),
+            tweens: tweens::Tweens::default(),
+            saves: saves::Saves::default(),
+            shaper: None,
+            net: orbe_net::Net::default(),
+            links: Vec::new(),
+            web: web::Web::default(),
         };
-        for h in game.tree.subtree(game.tree.root()) {
-            let Some(Variant::Str(source)) = game.tree.property(h, "script") else {
+        let root = game.tree.root();
+        for problem in game.scenes.fill(&mut game.tree, root) {
+            game.fail(problem);
+        }
+        let (tops, problems) = globals::load(&mut game.tree, &mut game.scenes, globals);
+        for problem in problems {
+            game.fail(problem);
+        }
+        game.globals = tops;
+        game.start_scene();
+        game
+    }
+
+    fn fail(&mut self, message: String) {
+        self.failures.push(ScriptFailure {
+            node: ".".to_string(),
+            error: ScriptError { message, line: 0 },
+        });
+    }
+
+    /// Starts the whole tree, the autoloads first so the scene finds them ready.
+    fn start_scene(&mut self) {
+        let mut nodes: Vec<Handle<Node>> = self
+            .globals
+            .iter()
+            .flat_map(|g| self.tree.subtree(*g))
+            .collect();
+        let first: std::collections::HashSet<Handle<Node>> = nodes.iter().copied().collect();
+        let rest = self.tree.subtree(self.tree.root());
+        nodes.extend(rest.into_iter().filter(|h| !first.contains(h)));
+        self.attach_nodes(&nodes);
+    }
+
+    /// Whether `h` is an autoload or under one.
+    fn in_a_global(&self, h: Handle<Node>) -> bool {
+        let mut at = Some(h);
+        while let Some(node) = at {
+            if self.globals.contains(&node) {
+                return true;
+            }
+            at = self.tree.node(node).and_then(Node::parent);
+        }
+        false
+    }
+
+    /// Starts the scripts, timers and sounds of the subtree at `top`.
+    fn attach(&mut self, top: Handle<Node>) {
+        self.attach_nodes(&self.tree.subtree(top));
+    }
+
+    fn attach_nodes(&mut self, nodes: &[Handle<Node>]) {
+        for &h in nodes {
+            self.timers.watch(&mut self.tree, h);
+            self.sounds.watch(&mut self.tree, h);
+            bones::remember(&mut self.tree, h);
+            if let Some(shaper) = &self.shaper {
+                solids::make(&mut self.tree, shaper, h);
+            }
+            listeners(&mut self.tree, h, "ready", &[], &mut self.orders.mail);
+            let Some(Variant::Str(source)) = self.tree.property(h, "script") else {
                 continue;
             };
-            if game.scripts.len() >= MAX_SCRIPTS {
-                break;
+            if self.scripts.len() >= MAX_SCRIPTS {
+                continue;
             }
             match Script::parse(source) {
-                Ok(script) => game.scripts.push(Scripted {
-                    node: h,
-                    vm: Vm::new(script),
-                    ready_done: false,
-                }),
+                Ok(mut script) => {
+                    // The classes of the autoloads' scripts, attached first, serve every script.
+                    if self.in_a_global(h) {
+                        self.shared.adopt(&script);
+                    }
+                    script.adopt(&self.shared);
+                    self.scripts.push(Scripted {
+                        node: h,
+                        vm: Vm::new(script),
+                        ready_done: false,
+                    });
+                }
                 Err(error) => {
-                    let node = game.tree.path_of(h).unwrap_or_default();
-                    game.failures.push(ScriptFailure { node, error });
+                    let node = self.tree.path_of(h).unwrap_or_default();
+                    self.failures.push(ScriptFailure { node, error });
                 }
             }
         }
-        game
+    }
+
+    /// Keeps the web address of every `LinkButton` pressed, up to a few at a time.
+    fn note_links(&mut self, signals: &[controls::Signal]) {
+        for s in signals.iter().filter(|s| s.name == "_pressed") {
+            if self.links.len() >= MAX_LINKS {
+                return;
+            }
+            let link = self
+                .tree
+                .node(s.node)
+                .filter(|n| n.kind() == "LinkButton")
+                .and_then(|_| self.tree.property(s.node, "uri"));
+            if let Some(Variant::Str(uri)) = link {
+                if web_address(uri) {
+                    self.links.push(uri.clone());
+                }
+            }
+        }
+    }
+
+    /// Carries out what the scripts asked for that waits for the end of an update.
+    fn obey(&mut self) {
+        for h in std::mem::take(&mut self.orders.gone) {
+            let _ = self.tree.remove(h);
+        }
+        let Some(mut tree) = self.orders.next.take() else {
+            return;
+        };
+        // The autoloads go on to the new scene with all they hold.
+        let mut moved = globals::Moved::new();
+        let mut tops = Vec::new();
+        let mut problems = Vec::new();
+        for &g in &self.globals {
+            let Some(name) = self.tree.node(g).map(Node::name) else {
+                continue;
+            };
+            let (top, said) = globals::graft(&self.tree, g, &mut tree, name, &mut moved);
+            tops.extend(top);
+            problems.extend(said);
+        }
+        self.flat = Physics::new(&tree);
+        self.deep = Physics::new(&tree);
+        self.tree = tree;
+        self.globals = tops;
+        self.carry = 0.0;
+        self.timers.carry(&moved);
+        self.sounds.carry(&moved);
+        self.controls = Controls::default();
+        self.navigation = Navigation::default();
+        self.animations = Animations::default();
+        self.area_events = Vec::new();
+        self.players = Vec::new();
+        self.scripts.retain_mut(|s| match moved.get(&s.node) {
+            Some(new) => {
+                s.node = *new;
+                true
+            }
+            None => false,
+        });
+        // What the autoloads were still to hear and to start goes with them.
+        let mut orders = std::mem::take(&mut self.orders);
+        orders.born.retain_mut(|h| match moved.get(h) {
+            Some(new) => {
+                *h = *new;
+                true
+            }
+            None => false,
+        });
+        orders.mail.retain_mut(|c| match moved.get(&c.node) {
+            Some(new) => {
+                c.node = *new;
+                true
+            }
+            None => false,
+        });
+        self.orders.born = orders.born;
+        self.orders.mail = orders.mail;
+        for problem in problems {
+            self.fail(problem);
+        }
+        let kept: std::collections::HashSet<Handle<Node>> = moved.values().copied().collect();
+        let rest = self.tree.subtree(self.tree.root());
+        let new: Vec<Handle<Node>> = rest.into_iter().filter(|h| !kept.contains(h)).collect();
+        self.attach_nodes(&new);
     }
 
     /// Starts `animation` on the subtree under `root`: its tracks name nodes relative to `root`.
@@ -498,6 +1112,10 @@ impl Game {
             for (kept, now) in chord.iter_mut().zip(now) {
                 *kept |= now;
             }
+        }
+        if self.events.len() < MAX_EVENTS {
+            self.events
+                .push(described(event, self.input.mouse_position()));
         }
         self.input.handle(event);
     }
@@ -574,25 +1192,52 @@ impl Game {
         let dt = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
         self.time += dt;
         let step = dt as f32;
+        for h in std::mem::take(&mut self.orders.born) {
+            self.attach(h);
+        }
+        let mail = std::mem::take(&mut self.orders.mail);
+        let still = pause::stopped(&self.tree, self.paused);
         {
             let Game { tree, players, .. } = &mut *self;
             players.retain_mut(|p| {
                 if tree.node(p.root).is_none() {
                     return false;
                 }
+                if still.contains(&p.root) {
+                    return true;
+                }
                 p.player.advance(step);
                 p.player.apply(tree, p.root);
                 p.player.playing()
             });
         }
-        let mut called = self.animations.step(&mut self.tree, step);
-        let fired = self.timers.step(&mut self.tree, dt);
+        let due = self.tweens.step(&mut self.tree, step.into(), &still);
+        let mut called = self.animations.step(&mut self.tree, step, &still);
+        called.extend(due.into_iter().map(|(node, name)| animation::Called {
+            node,
+            name,
+            args: Vec::new(),
+        }));
+        called.extend(mail);
+        let fired = self.timers.step(&mut self.tree, dt, &still);
         let typed = std::mem::take(&mut self.typed);
-        let signals = self.controls.step(
+        let (touched_signals, actions) = self.touch.step(
+            &mut self.tree,
+            &touch::Pointer {
+                input: &self.input,
+                world: self.pointer.unwrap_or(self.input.mouse_position()),
+                screen: self.input.mouse_position(),
+            },
+            &still,
+        );
+        // Before the scripts run, so they see the actions this update.
+        self.input.hold_actions(actions);
+        let mut signals = self.controls.step(
             &mut self.tree,
             &Frame {
                 input: &self.input,
                 pointer: self.pointer.unwrap_or(self.input.mouse_position()),
+                screen: self.input.mouse_position(),
                 typed: &typed,
                 wheel: std::mem::replace(&mut self.wheel, Vec2::ZERO),
                 dt,
@@ -600,13 +1245,82 @@ impl Game {
                 chord: self.chord.take(),
                 seen: self.seen,
                 measure,
+                still: &still,
             },
         );
+        signals.extend(touched_signals);
+        self.note_links(&signals);
+        remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
-            orbe_particles::advance(&mut self.tree, h, dt);
+            if !still.contains(&h) {
+                orbe_particles::advance(&mut self.tree, h, dt);
+            }
         }
-        called.extend(self.navigation.step(&mut self.tree, step));
+        let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen, &still);
+        let ended = self.animations.take_ended();
+        moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
+        let found = if self.paused {
+            Vec::new()
+        } else {
+            self.navigation.step(&mut self.tree, step)
+        };
         let area_events = std::mem::take(&mut self.area_events);
+        // What happened to a node also reaches whoever is connected to it.
+        let mut heard = Vec::new();
+        for c in &found {
+            let signal = c.name.trim_start_matches('_');
+            listeners(&mut self.tree, c.node, signal, &c.args, &mut heard);
+        }
+        for (node, times) in &fired {
+            for _ in 0..*times {
+                listeners(&mut self.tree, *node, "timeout", &[], &mut heard);
+            }
+        }
+        for e in &area_events {
+            let signal = if e.entered { "entered" } else { "exited" };
+            let other = [Variant::Str(e.other.clone())];
+            listeners(&mut self.tree, e.area, signal, &other, &mut heard);
+        }
+        for s in &signals {
+            let signal = s.name.trim_start_matches('_');
+            listeners(&mut self.tree, s.node, signal, s.arg.as_slice(), &mut heard);
+        }
+        for (node, function) in moved {
+            let signal = function.trim_start_matches('_');
+            listeners(&mut self.tree, node, signal, &[], &mut heard);
+            called.push(animation::Called {
+                node,
+                name: function.to_string(),
+                args: Vec::new(),
+            });
+        }
+        for (node, reply) in self.web.poll() {
+            let args = vec![reply];
+            listeners(&mut self.tree, node, "request_completed", &args, &mut heard);
+            called.push(animation::Called {
+                node,
+                name: "_request_completed".to_string(),
+                args,
+            });
+        }
+        called.extend(found);
+        called.extend(heard);
+        let online: Vec<_> = self
+            .net
+            .poll()
+            .into_iter()
+            .filter(|e| {
+                !network::taken(
+                    &mut self.tree,
+                    e,
+                    &mut self.scenes,
+                    &mut self.orders,
+                    &mut called,
+                )
+            })
+            .map(network::called)
+            .collect();
+        let events = std::mem::take(&mut self.events);
         self.each_script(dt, |node, first, vm, host| {
             if first {
                 vm.run(host)?;
@@ -636,29 +1350,46 @@ impl Game {
                     vm.call(signal.name, signal.arg.as_slice(), host)?;
                 }
             }
-            if vm.has_function("_process") {
+            for (name, args) in &online {
+                if vm.has_function(name) {
+                    vm.call(name, args, host)?;
+                }
+            }
+            if vm.has_function("_input") && !still.contains(&node) {
+                for event in &events {
+                    vm.call("_input", std::slice::from_ref(event), host)?;
+                }
+            }
+            if vm.has_function("_process") && !still.contains(&node) {
                 vm.call("_process", &[Variant::Float(dt)], host)?;
             }
             Ok(())
         });
         let mut touched = Vec::new();
         for _ in 0..self.due(dt) {
-            self.each_script(STEP, |_, _, vm, host| {
-                if vm.has_function("_physics_process") {
+            self.each_script(STEP, |node, _, vm, host| {
+                if vm.has_function("_physics_process") && !still.contains(&node) {
                     vm.call("_physics_process", &[Variant::Float(STEP)], host)?;
                 }
                 Ok(())
             });
-            touched.extend(self.flat.step(&mut self.tree));
-            touched.extend(self.deep.step(&mut self.tree));
+            // The physics world stands still while the game is paused.
+            if !self.paused {
+                touched.extend(self.flat.step(&mut self.tree));
+                vehicles::drive(&mut self.deep.bodies, &mut self.tree);
+                touched.extend(self.deep.step(&mut self.tree));
+            }
         }
-        self.sounds.step(&mut self.tree);
+        self.sounds.step(&mut self.tree, self.seen, &still);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);
         self.area_events.append(&mut touched);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
+        network::share(&mut self.net, &mut self.tree, dt);
+        self.obey();
+        self.speak();
     }
 
     /// How many physics steps the next `dt` seconds take.
@@ -686,6 +1417,13 @@ impl Game {
                 self.scripts.remove(i);
                 continue;
             }
+            let path = if self.breakpoints.is_empty() {
+                None
+            } else {
+                self.tree.path_of(s.node)
+            };
+            let lines = path.as_ref().and_then(|p| self.breakpoints.get(p));
+            s.vm.set_breakpoints(lines.cloned().unwrap_or_default());
             let mut host = NodeHost {
                 tree: &mut self.tree,
                 actions: &self.actions,
@@ -694,11 +1432,30 @@ impl Game {
                 flat: &mut self.flat,
                 deep: &mut self.deep,
                 node: s.node,
+                scenes: &mut self.scenes,
+                orders: &mut self.orders,
+                seed: &mut self.seed,
+                tweens: &mut self.tweens,
+                saves: &mut self.saves,
+                sounds: &mut self.sounds,
+                net: &mut self.net,
+                web: &mut self.web,
+                translations: &self.translations,
+                locale: &mut self.locale,
+                paused: &mut self.paused,
                 time: self.time,
                 delta,
             };
             let first = !std::mem::replace(&mut s.ready_done, true);
-            match call(s.node, first, &mut s.vm, &mut host) {
+            let began = self.costs.as_ref().map(|_| std::time::Instant::now());
+            let outcome = call(s.node, first, &mut s.vm, &mut host);
+            if let (Some(costs), Some(began)) = (&mut self.costs, began) {
+                *costs.entry(s.node).or_default() += began.elapsed().as_secs_f64();
+            }
+            if let (Some(stop), Some(path)) = (s.vm.take_stop(), path) {
+                self.stopped.get_or_insert((path, stop));
+            }
+            match outcome {
                 Ok(()) => i += 1,
                 Err(error) => {
                     let node = self.tree.path_of(s.node).unwrap_or_default();
@@ -709,9 +1466,79 @@ impl Game {
         }
     }
 
+    /// Starts or stops measuring the time each script takes.
+    pub fn set_profiling(&mut self, on: bool) {
+        if on != self.costs.is_some() {
+            self.costs = on.then(HashMap::new);
+        }
+    }
+
+    /// The seconds each script took since the last call, by its node's path; empty unless
+    /// [`Game::set_profiling`] is on.
+    pub fn take_profile(&mut self) -> Vec<(String, f64)> {
+        let Some(costs) = &mut self.costs else {
+            return Vec::new();
+        };
+        std::mem::take(costs)
+            .into_iter()
+            .filter_map(|(h, took)| Some((self.tree.path_of(h)?, took)))
+            .collect()
+    }
+
+    /// The lines of scripts to report when they are reached (see [`Game::take_stop`]).
+    pub fn set_breakpoints(&mut self, breakpoints: Breakpoints) {
+        self.breakpoints = breakpoints;
+    }
+
+    /// The first breakpoint reached since the last call, with the path of its node. The update
+    /// it was reached in is carried out to the end.
+    pub fn take_stop(&mut self) -> Option<(String, Stop)> {
+        self.stopped.take()
+    }
+
+    /// The bus effects scripts set since the last call, as bus, effect and value (zero takes
+    /// the effect off).
+    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_audio::Effect, f32)> {
+        self.sounds.take_effects()
+    }
+
+    /// The bus volumes scripts set since the last call, to be applied before the sounds.
+    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
+        self.sounds.take_buses()
+    }
+
+    /// Sets the volume each sound bus starts at; the host hears of them with the next
+    /// [`Game::take_bus_volumes`]. A blank name or a volume that is not a number is left out.
+    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
+        for (name, volume) in buses {
+            // The project checked them; one that is not right is not worth stopping the game.
+            let _ = self.sounds.set_bus(name, f64::from(*volume));
+        }
+    }
+
     /// The sounds asked for since the last call, oldest first.
     pub fn take_sounds(&mut self) -> Vec<SoundRequest> {
         self.sounds.take()
+    }
+
+    /// The audio players that stand still now (a paused game, a `process_mode`), by their path,
+    /// for a front end to hold what they are playing.
+    pub fn held_sounds(&self) -> Vec<String> {
+        pause::stopped(&self.tree, self.paused)
+            .into_iter()
+            .filter(|h| {
+                self.tree.node(*h).is_some_and(|n| {
+                    matches!(n.kind(), sound::KIND | sound::KIND_2D | sound::KIND_3D)
+                })
+            })
+            .filter_map(|h| self.tree.path_of(h))
+            .collect()
+    }
+
+    /// The web addresses of `LinkButton`s pressed since the last call, for a front end to open in
+    /// the person's browser. Only `http` and `https` ones are given.
+    pub fn take_links(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.links)
     }
 
     /// The mouse position, for a front end to display.
@@ -723,10 +1550,14 @@ impl Game {
 #[cfg(test)]
 mod blending_tests;
 #[cfg(test)]
+mod globals_tests;
+#[cfg(test)]
 mod navigation_tests;
 #[cfg(test)]
 mod physics3d_tests;
 #[cfg(test)]
 mod physics_tests;
+#[cfg(test)]
+mod spawning_tests;
 #[cfg(test)]
 mod tests;

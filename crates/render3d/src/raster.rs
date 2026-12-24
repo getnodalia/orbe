@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
-use crate::scene::{Camera3d, DirectionalLight, Material, Object, Scene3d};
+use crate::bloom::add_glow;
+use crate::environment::panorama_uv;
+use crate::environment::{Environment, Sky, Tonemap};
+use crate::light::{rig, Rig};
+use crate::model::Skin;
+use crate::scene::{Camera3d, Material, Object, Scene3d};
+use crate::shadow::Maps;
 use orbe_math::{Color, Mat4, Vec3};
-use orbe_render::{check_size, Image, RenderError, MAX_PIXELS};
+use orbe_render::Texture;
+use orbe_render::{check_size, Filter, Image, RenderError, MAX_PIXELS};
 
 /// A corner of a triangle during clipping: everything shading needs, linear in view space.
 #[derive(Clone, Copy)]
@@ -11,6 +18,8 @@ struct Corner {
     view: Vec3,
     world: Vec3,
     normal: Vec3,
+    /// Picture coordinates in x and y.
+    uv: Vec3,
 }
 
 impl Corner {
@@ -19,6 +28,7 @@ impl Corner {
             view: self.view.lerp(o.view, t),
             world: self.world.lerp(o.world, t),
             normal: self.normal.lerp(o.normal, t),
+            uv: self.uv.lerp(o.uv, t),
         }
     }
 }
@@ -32,6 +42,7 @@ struct Screen {
     inv_w: f32,
     world: Vec3,
     normal: Vec3,
+    uv: Vec3,
 }
 
 fn row_dot(m: &Mat4, row: usize, v: Vec3) -> f32 {
@@ -88,9 +99,13 @@ fn shade(
     normal: Vec3,
     eye: Vec3,
     material: &Material,
-    lights: &[DirectionalLight],
+    lighting: &Lighting,
     ambient: Color,
 ) -> [f32; 3] {
+    if material.unlit {
+        let c = material.albedo;
+        return [c.r, c.g, c.b].map(|x| finite_or_zero(x).clamp(0.0, 1.0));
+    }
     let Some(n) = normal.normalized() else {
         return [0.0; 3];
     };
@@ -112,8 +127,8 @@ fn shade(
     let g1 = |x: f32| x / (x * (1.0 - k) + k);
 
     let mut out = mul(diffuse_color, Vec3::new(ambient.r, ambient.g, ambient.b));
-    for light in lights {
-        let Some(l) = (-light.direction).normalized() else {
+    for light in &lighting.rig.lights {
+        let Some((l, part, distance)) = light.reach(position) else {
             continue;
         };
         let n_dot_l = n.dot(l);
@@ -131,15 +146,15 @@ fn shade(
         let specular = f * (d * g / (4.0 * n_dot_l * n_dot_v).max(1e-4));
         let kd = (Vec3::ONE - f) * (1.0 / std::f32::consts::PI);
         let diffuse = mul(kd, diffuse_color);
-        let radiance = Vec3::new(light.color.r, light.color.g, light.color.b)
-            * (finite_or_zero(light.energy).max(0.0) * n_dot_l);
+        let seen = lighting
+            .maps
+            .visible(&lighting.rig, light, position, n, l, distance);
+        let radiance = light.radiance * (part * seen * n_dot_l);
         out = out + mul(diffuse + specular, radiance);
     }
-    [
-        finite_or_zero(out.x).clamp(0.0, 1.0),
-        finite_or_zero(out.y).clamp(0.0, 1.0),
-        finite_or_zero(out.z).clamp(0.0, 1.0),
-    ]
+    let e = material.emission;
+    out = (out + Vec3::new(e.r, e.g, e.b)) * lighting.exposure;
+    [out.x, out.y, out.z].map(|x| lighting.tonemap.apply(finite_or_zero(x)).clamp(0.0, 1.0))
 }
 
 /// Cuts a polygon to the half-space in front of the near plane (`view.z <= -near`).
@@ -162,6 +177,16 @@ fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
     out
 }
 
+/// The scene's lights and their shadow maps.
+struct Lighting {
+    rig: Rig,
+    maps: Maps,
+    /// What the light on surfaces is multiplied by.
+    exposure: f32,
+    /// How what is brighter than white is brought into the picture.
+    tonemap: Tonemap,
+}
+
 struct Target {
     width: usize,
     height: usize,
@@ -174,6 +199,7 @@ struct View<'a> {
     focal: f32,
     aspect: f32,
     eye: Vec3,
+    lighting: Lighting,
 }
 
 fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
@@ -192,6 +218,7 @@ fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
         inv_w: 1.0 / w,
         world: c.world,
         normal: c.normal,
+        uv: c.uv,
     };
     [s.x, s.y, s.depth, s.inv_w]
         .iter()
@@ -199,23 +226,66 @@ fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
         .then_some(s)
 }
 
+/// Which way a triangle's picture runs in the world: along its `u` and against its `v`.
+fn tangents(tri: &[Screen; 3]) -> Option<(Vec3, Vec3)> {
+    let [a, b, c] = tri;
+    let (e1, e2) = (b.world - a.world, c.world - a.world);
+    let (d1, d2) = (b.uv - a.uv, c.uv - a.uv);
+    let det = d1.x * d2.y - d2.x * d1.y;
+    if !det.is_finite() || det.abs() <= 1e-12 {
+        return None;
+    }
+    let sign = det.signum();
+    let along_u = (e1 * d2.y - e2 * d1.y) * sign;
+    let against_v = (e1 * d2.x - e2 * d1.x) * sign;
+    Some((along_u, against_v))
+}
+
+/// The normal a normal map's texel gives a surface facing `normal`.
+fn bend(normal: Vec3, frame: (Vec3, Vec3), texel: [f32; 4], strength: f32) -> Vec3 {
+    let (along_u, against_v) = frame;
+    let Some(n) = normal.normalized() else {
+        return normal;
+    };
+    let Some(t) = (along_u - n * n.dot(along_u)).normalized() else {
+        return normal;
+    };
+    let mut up = n.cross(t);
+    if up.dot(against_v) < 0.0 {
+        up = -up;
+    }
+    let [r, g, b, _] = texel;
+    let out =
+        t * ((r * 2.0 - 1.0) * strength) + up * ((g * 2.0 - 1.0) * strength) + n * (b * 2.0 - 1.0);
+    out.normalized().unwrap_or(normal)
+}
+
 fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
     (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
 }
 
 #[allow(clippy::too_many_arguments)]
-fn fill(tri: [Screen; 3], target: &mut Target, material: &Material, scene: &Scene3d, view: &View) {
+fn fill(
+    tri: [Screen; 3],
+    target: &mut Target,
+    material: &Material,
+    skin: &Skin,
+    scene: &Scene3d,
+    view: &View,
+) {
     let [a, b, c] = tri;
     let (pa, pb, pc) = ((a.x, a.y), (b.x, b.y), (c.x, c.y));
     let area = edge(pa, pb, pc);
     // Counter-clockwise triangles are clockwise once Y points down.
-    if !area.is_finite() || area >= -1e-9 {
+    let back = area > 0.0;
+    if !area.is_finite() || area.abs() <= 1e-9 || (back && !skin.double_sided) {
         return;
     }
     let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as usize;
     let max_x = (a.x.max(b.x).max(c.x).ceil().max(0.0) as usize).min(target.width);
     let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as usize;
     let max_y = (a.y.max(b.y).max(c.y).ceil().max(0.0) as usize).min(target.height);
+    let frame = skin.normal.as_ref().and_then(|_| tangents(&tri));
     for y in min_y..max_y {
         for x in min_x..max_x {
             let p = (x as f32 + 0.5, y as f32 + 0.5);
@@ -244,14 +314,56 @@ fn fill(tri: [Screen; 3], target: &mut Target, material: &Material, scene: &Scen
             let (w0, w1, w2) = (w0 / sum, w1 / sum, w2 / sum);
             let world = a.world * w0 + b.world * w1 + c.world * w2;
             let normal = a.normal * w0 + b.normal * w1 + c.normal * w2;
-            let rgb = shade(
+            // The back of a two-sided surface is lit from its own side.
+            let mut normal = if back { -normal } else { normal };
+            let mut surface = *material;
+            // Pictures repeat outside 0..1, as glTF's default sampler does.
+            let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
+            let wrap = |v: f32| v - v.floor();
+            let texel = |t: &orbe_render::Texture| t.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
+            if let Some(texture) = &skin.texture {
+                let texel = texel(texture);
+                if skin
+                    .cutoff
+                    .is_some_and(|c| texel[3] * material.albedo.a < c)
+                {
+                    continue;
+                }
+                surface.albedo.r *= texel[0];
+                surface.albedo.g *= texel[1];
+                surface.albedo.b *= texel[2];
+            } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
+                continue;
+            }
+            if let Some(map) = &skin.metal_rough {
+                let [_, rough, metal, _] = texel(map);
+                surface.roughness *= rough;
+                surface.metallic *= metal;
+            }
+            if let Some(glow) = &skin.glow {
+                let light = texel(glow);
+                surface.emission.r *= light[0];
+                surface.emission.g *= light[1];
+                surface.emission.b *= light[2];
+            }
+            if let (Some((map, strength)), Some(frame)) = (&skin.normal, frame) {
+                normal = bend(normal, frame, texel(map), *strength);
+            }
+            let mut rgb = shade(
                 world,
                 normal,
                 view.eye,
-                material,
-                &scene.lights,
+                &surface,
+                &view.lighting,
                 scene.ambient,
             );
+            if let Some(fog) = &scene.environment.fog {
+                let part = fog.amount((world - view.eye).length());
+                let into = [fog.color.r, fog.color.g, fog.color.b];
+                for (c, f) in rgb.iter_mut().zip(into) {
+                    *c += (finite_or_zero(f).clamp(0.0, 1.0) - *c) * part;
+                }
+            }
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
                 *d = depth;
                 *px = [rgb[0], rgb[1], rgb[2], 1.0];
@@ -279,9 +391,13 @@ fn draw_object(
             view: view_matrix.transform_point(world),
             world,
             normal: direction(&normals, n),
+            uv: mesh
+                .uvs()
+                .get(i as usize)
+                .map_or(Vec3::ZERO, |uv| Vec3::new(uv[0], uv[1], 0.0)),
         })
     };
-    for t in mesh.indices().chunks_exact(3) {
+    for t in mesh.indices().as_chunks::<3>().0 {
         let (Some(&i0), Some(&i1), Some(&i2)) = (t.first(), t.get(1), t.get(2)) else {
             continue;
         };
@@ -299,8 +415,44 @@ fn draw_object(
             ) else {
                 continue;
             };
-            fill([first, p, q], target, &object.material, scene, view);
+            fill(
+                [first, p, q],
+                target,
+                &object.material,
+                &object.skin,
+                scene,
+                view,
+            );
         }
+    }
+}
+
+/// A colour as an opaque pixel of the target.
+fn opaque(c: Color) -> [f32; 4] {
+    let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
+    [part(c.r), part(c.g), part(c.b), 1.0]
+}
+
+/// Fills the target with the sky, seen along the way of each sample.
+fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Target) {
+    let (width, height) = (target.width.max(1), target.height as f32);
+    let camera = &view.camera.world;
+    let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
+    let (right, up, forward) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
+    let across = view.aspect / view.focal;
+    for (i, px) in target.color.iter_mut().enumerate() {
+        let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
+        let y = 1.0 - ((i / width) as f32 + 0.5) / height * 2.0;
+        let towards = right * (x * across) + up * (y / view.focal) + forward;
+        let seen = match panorama {
+            Some(picture) => {
+                let (u, v) = panorama_uv(towards);
+                let [r, g, b, _] = picture.sample(u, v, Filter::Linear);
+                Color::new(r, g, b, 1.0)
+            }
+            None => sky.at(towards),
+        };
+        *px = opaque(seen);
     }
 }
 
@@ -332,7 +484,10 @@ pub fn render3d(
             0.0
         }
     };
-    let background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    let mut background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    if let Some(c) = scene.environment.background {
+        background = opaque(c);
+    }
     let mut target = Target {
         width: w,
         height: h,
@@ -349,12 +504,24 @@ pub fn render3d(
             && camera.far.is_finite()
             && camera.far > camera.near;
         if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
+            let rig = rig(scene);
+            let maps = Maps::new(scene, &rig);
+            let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
             let view = View {
+                lighting: Lighting {
+                    rig,
+                    maps,
+                    exposure,
+                    tonemap: scene.environment.tonemap,
+                },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
                 aspect: width as f32 / height as f32,
                 eye: camera.world.transform_point(Vec3::ZERO),
             };
+            if let Some(sky) = &scene.environment.sky {
+                draw_sky(sky, scene.panorama.as_deref(), &view, &mut target);
+            }
             for object in &scene.objects {
                 draw_object(object, scene, &view, &view_matrix, &mut target);
             }
@@ -379,23 +546,50 @@ pub fn render3d(
             pixels.push(acc.map(|v| v / n));
         }
     }
-    Image::from_premultiplied_linear(width, height, &pixels)
+    let image = Image::from_premultiplied_linear(width, height, &pixels)?;
+    Ok(finish(image, &scene.environment, clear))
+}
+
+/// What is done to the finished picture, by this renderer and by the card's one.
+pub fn finish(image: Image, environment: &Environment, clear: Color) -> Image {
+    match &environment.glow {
+        Some(glow) => {
+            // The backdrop the caller chose is not a light: a pale one would fog everything over.
+            // A background or sky of the scene's own glows like anything else.
+            let backdrop = (environment.background.is_none() && environment.sky.is_none())
+                .then(|| encoded(clear))
+                .flatten();
+            add_glow(image, glow, backdrop)
+        }
+        None => image,
+    }
+}
+
+/// The bytes a pixel of `clear` ends up as.
+fn encoded(clear: Color) -> Option<[u8; 4]> {
+    let a = if clear.a.is_finite() {
+        clear.a.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let pixel = [clear.r * a, clear.g * a, clear.b * a, a];
+    Image::from_premultiplied_linear(1, 1, &[pixel])
+        .ok()?
+        .pixel(0, 0)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment::Fog;
+    use crate::light::{rig, Light, LightKind, MAX_LIGHTS};
     use crate::mesh::Mesh;
     use std::sync::Arc;
 
     const CLEAR: Color = Color::new(0.0, 0.0, 0.0, 1.0);
 
-    fn sun_from_front() -> DirectionalLight {
-        DirectionalLight {
-            direction: -Vec3::Z,
-            color: Color::new(1.0, 1.0, 1.0, 1.0),
-            energy: 3.0,
-        }
+    fn sun_from_front() -> Light {
+        Light::directional(-Vec3::Z, Color::new(1.0, 1.0, 1.0, 1.0), 3.0)
     }
 
     fn cube_at(z: f32, size: f32, albedo: Color) -> Object {
@@ -406,16 +600,19 @@ mod tests {
                 albedo,
                 ..Material::default()
             },
+            skin: Skin::default(),
             source: None,
         }
     }
 
     fn scene(objects: Vec<Object>) -> Scene3d {
         Scene3d {
+            panorama: None,
             objects,
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+            environment: Environment::default(),
         }
     }
 
@@ -450,11 +647,64 @@ mod tests {
     }
 
     #[test]
+    fn a_sky_is_drawn_behind_and_fog_takes_far_things() {
+        let mut s = scene(vec![cube_at(-30.0, 8.0, Color::new(1.0, 0.0, 0.0, 1.0))]);
+        s.environment.sky = Some(Sky {
+            top: Color::new(0.0, 0.0, 1.0, 1.0),
+            horizon: Color::new(1.0, 1.0, 1.0, 1.0),
+            ground: Color::new(0.0, 0.0, 0.0, 1.0),
+        });
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        let (top, low) = (img.pixel(16, 0).unwrap(), img.pixel(16, 31).unwrap());
+        assert!(top[2] > top[0], "{top:?}");
+        assert!(low[0] == low[2] && low[0] < top[2], "{low:?}");
+        let clear = img.pixel(16, 16).unwrap();
+        s.environment.fog = Some(Fog {
+            color: Color::new(0.0, 1.0, 0.0, 1.0),
+            density: 1.0,
+        });
+        let hidden = render3d(&s, 32, 32, CLEAR).unwrap().pixel(16, 16).unwrap();
+        assert!(clear[0] > clear[1], "{clear:?}");
+        assert_eq!(hidden, [0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn a_panorama_shows_its_top_row_above_and_its_bottom_row_below() {
+        let mut s = scene(Vec::new());
+        s.environment.sky = Some(Sky {
+            top: CLEAR,
+            horizon: CLEAR,
+            ground: CLEAR,
+        });
+        // Two rows: red above, green below.
+        let bytes = [255, 0, 0, 255, 0, 255, 0, 255];
+        s.panorama = Some(Arc::new(Texture::from_rgba8(1, 2, &bytes).unwrap()));
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        let (top, low) = (img.pixel(16, 0).unwrap(), img.pixel(16, 31).unwrap());
+        assert!(top[0] > top[1] && low[1] > low[0], "{top:?} {low:?}");
+    }
+
+    #[test]
+    fn exposure_dims_surfaces_and_a_background_replaces_the_clear_one() {
+        let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(0.5, 0.5, 0.5, 1.0))]);
+        let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
+        s.environment = Environment {
+            background: Some(Color::new(0.0, 1.0, 0.0, 1.0)),
+            exposure: 0.25,
+            tonemap: Tonemap::Linear,
+            ..Environment::default()
+        };
+        let img = render3d(&s, 16, 16, CLEAR).unwrap();
+        assert!(img.pixel(8, 8).unwrap()[0] < lit[0]);
+        assert_eq!(img.pixel(0, 0), Some([0, 255, 0, 255]));
+    }
+
+    #[test]
     fn the_light_direction_matters() {
         let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0))]);
         let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
         // Shining from behind the cube leaves the visible face dark.
-        s.lights[0].direction = Vec3::Z;
+        s.lights[0].kind = LightKind::Directional { direction: Vec3::Z };
         let dark = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
         assert!(lit[0] > 100);
         assert_eq!(dark, [0, 0, 0, 255]);
@@ -473,7 +723,10 @@ mod tests {
                 albedo: Color::new(0.9, 0.2, 0.2, 1.0),
                 metallic: 0.0,
                 roughness: 0.3,
+                unlit: false,
+                emission: Color::new(0.0, 0.0, 0.0, 1.0),
             },
+            skin: Default::default(),
             source: None,
         };
         let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
@@ -489,7 +742,7 @@ mod tests {
         // A cube whose triangles were wound the wrong way draws nothing from outside.
         let mut mesh = Mesh::cuboid(Vec3::ONE).unwrap();
         let mut idx = mesh.indices().to_vec();
-        for t in idx.chunks_exact_mut(3) {
+        for t in idx.as_chunks_mut::<3>().0 {
             t.swap(1, 2);
         }
         mesh = Mesh::new(mesh.positions().to_vec(), mesh.normals().to_vec(), idx).unwrap();
@@ -508,10 +761,13 @@ mod tests {
             mesh: Arc::new(Mesh::plane(40.0, 40.0).unwrap()),
             world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
             material: Material::default(),
+            skin: Default::default(),
             source: None,
         };
         let mut s = scene(vec![floor]);
-        s.lights[0].direction = -Vec3::Y;
+        s.lights[0].kind = LightKind::Directional {
+            direction: -Vec3::Y,
+        };
         let img = render3d(&s, 32, 32, CLEAR).unwrap();
         // The lower half sees the floor, the upper half sees the sky.
         assert!(img.pixel(16, 30).unwrap()[0] > 0);
@@ -574,11 +830,228 @@ mod tests {
             mesh: Arc::new(Mesh::plane(1.0e30, 1.0e30).unwrap()),
             world: Mat4::from_translation(Vec3::new(0.0, -1.0, 0.0)),
             material: Material::default(),
+            skin: Default::default(),
             source: None,
         };
         let mut s = scene(vec![big]);
-        s.lights[0].direction = -Vec3::Y;
+        s.lights[0].kind = LightKind::Directional {
+            direction: -Vec3::Y,
+        };
         let img = render3d(&s, 16, 16, CLEAR).unwrap();
         assert_eq!((img.width(), img.height()), (16, 16));
+    }
+
+    /// A floor lit straight from above, a plate hanging over its middle, seen from above.
+    fn shaded_floor(kind: LightKind, shadows: bool) -> Scene3d {
+        let floor = Object {
+            mesh: Arc::new(Mesh::cuboid(Vec3::new(8.0, 0.2, 8.0)).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, -0.1, 0.0)),
+            material: Material::default(),
+            skin: Skin::default(),
+            source: None,
+        };
+        let plate = Object {
+            mesh: Arc::new(Mesh::cuboid(Vec3::new(1.0, 0.1, 1.0)).unwrap()),
+            world: Mat4::from_translation(Vec3::new(0.0, 1.0, 0.0)),
+            ..floor.clone()
+        };
+        // Looking down at a slant, so the floor under the plate's side is in view.
+        let pitch = -std::f32::consts::FRAC_PI_4;
+        let (sin, cos) = pitch.sin_cos();
+        let mut world = Mat4::from_translation(Vec3::new(0.0, 6.0, 6.0));
+        world.cols[1] = [0.0, cos, sin, 0.0];
+        world.cols[2] = [0.0, -sin, cos, 0.0];
+        Scene3d {
+            panorama: None,
+            objects: vec![floor, plate],
+            lights: vec![Light {
+                kind,
+                color: Color::new(1.0, 1.0, 1.0, 1.0),
+                energy: if matches!(kind, LightKind::Directional { .. }) {
+                    2.0
+                } else {
+                    12.0
+                },
+                shadows,
+            }],
+            camera: Some(Camera3d {
+                world,
+                ..Camera3d::default()
+            }),
+            ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+            environment: Environment::default(),
+        }
+    }
+
+    fn brightness(img: &Image, scene: &Scene3d, at: Vec3) -> u8 {
+        let camera = scene.camera.unwrap();
+        let v = camera.world.inverse().unwrap().transform_point(at);
+        let focal = 1.0 / (camera.fov_y / 2.0).tan();
+        let (x, y) = (focal * v.x / -v.z, focal * v.y / -v.z);
+        let px = ((x + 1.0) * 0.5 * img.width() as f32) as u32;
+        let py = ((1.0 - y) * 0.5 * img.height() as f32) as u32;
+        img.pixel(px, py).unwrap()[0]
+    }
+
+    fn kinds() -> [LightKind; 4] {
+        let above = Vec3::new(0.0, 3.0, 0.0);
+        let spot = |angle: f32| LightKind::Spot {
+            position: above,
+            direction: -Vec3::Y,
+            range: 20.0,
+            attenuation: 1.0,
+            angle: angle.to_radians(),
+            angle_attenuation: 1.0,
+        };
+        [
+            LightKind::Directional {
+                direction: -Vec3::Y,
+            },
+            LightKind::Point {
+                position: above,
+                range: 20.0,
+                attenuation: 1.0,
+            },
+            spot(60.0),
+            // Too wide for one view.
+            spot(85.0),
+        ]
+    }
+
+    #[test]
+    fn every_light_leaves_a_shadow_only_where_something_is_in_the_way() {
+        for kind in kinds() {
+            let lit = shaded_floor(kind, false);
+            let shaded = shaded_floor(kind, true);
+            let open = render3d(&lit, 128, 128, CLEAR).unwrap();
+            let cast = render3d(&shaded, 128, 128, CLEAR).unwrap();
+            // Under the plate, where the camera can see past it.
+            let under = Vec3::new(0.0, 0.0, 0.3);
+            let beside = Vec3::new(1.8, 0.0, 0.0);
+            assert!(brightness(&open, &lit, under) > 30, "{kind:?}");
+            assert!(
+                brightness(&cast, &shaded, under) < 5,
+                "{kind:?}: {}",
+                brightness(&cast, &shaded, under)
+            );
+            let (a, b) = (
+                brightness(&open, &lit, beside),
+                brightness(&cast, &shaded, beside),
+            );
+            assert!(a > 30 && a.abs_diff(b) <= 1, "{kind:?}: {a} {b}");
+            // The plate's own top is not shadowed by itself.
+            let top = Vec3::new(0.0, 1.05, 0.0);
+            let (a, b) = (
+                brightness(&open, &lit, top),
+                brightness(&cast, &shaded, top),
+            );
+            assert!(a.abs_diff(b) <= 1, "{kind:?}: {a} {b}");
+        }
+    }
+
+    #[test]
+    fn a_bulb_fades_with_distance_and_a_spotlight_stays_in_its_cone() {
+        let [_, point, _, _] = kinds();
+        let s = shaded_floor(point, false);
+        let img = render3d(&s, 128, 128, CLEAR).unwrap();
+        let near = brightness(&img, &s, Vec3::new(1.0, 0.0, 0.0));
+        let far = brightness(&img, &s, Vec3::new(3.0, 0.0, 0.0));
+        assert!(near > far && far > 0, "{near} {far}");
+        let narrow = LightKind::Spot {
+            position: Vec3::new(0.0, 3.0, 0.0),
+            direction: -Vec3::Y,
+            range: 20.0,
+            attenuation: 1.0,
+            angle: 20f32.to_radians(),
+            angle_attenuation: 1.0,
+        };
+        let s = shaded_floor(narrow, false);
+        let img = render3d(&s, 128, 128, CLEAR).unwrap();
+        assert!(brightness(&img, &s, Vec3::new(0.0, 0.0, 0.3)) > 10);
+        assert_eq!(brightness(&img, &s, Vec3::new(2.5, 0.0, 0.0)), 0);
+    }
+
+    #[test]
+    fn hostile_lights_and_too_many_shadows_are_no_trouble() {
+        let mut s = shaded_floor(
+            LightKind::Point {
+                position: Vec3::new(f32::NAN, 1.0, 0.0),
+                range: f32::INFINITY,
+                attenuation: f32::NAN,
+            },
+            true,
+        );
+        assert!(rig(&s).lights.is_empty());
+        render3d(&s, 16, 16, CLEAR).unwrap();
+        let [_, point, _, _] = kinds();
+        let bulb = shaded_floor(point, true).lights[0];
+        s.lights = vec![bulb; 3];
+        let ready = rig(&s);
+        // Two bulbs take twelve views; the third shines without a shadow.
+        assert_eq!(ready.views.len(), 12);
+        assert_eq!(ready.lights.len(), 3);
+        assert_eq!(ready.lights[2].view, None);
+        s.lights = vec![bulb; 500];
+        assert_eq!(rig(&s).lights.len(), MAX_LIGHTS);
+        // Shadows with nothing to cast them on.
+        s.objects.clear();
+        s.lights = vec![Light {
+            shadows: true,
+            ..sun_from_front()
+        }];
+        assert!(rig(&s).views.is_empty());
+        render3d(&s, 16, 16, CLEAR).unwrap();
+    }
+
+    #[test]
+    fn a_glowing_surface_shows_without_light() {
+        let material = Material {
+            albedo: Color::new(0.0, 0.0, 0.0, 1.0),
+            emission: Color::new(0.5, 0.25, 0.0, 1.0),
+            ..Material::default()
+        };
+        let rig = Rig::default();
+        let maps = Maps::new(&Scene3d::default(), &rig);
+        let lighting = Lighting {
+            rig,
+            maps,
+            exposure: 1.0,
+            tonemap: Tonemap::Linear,
+        };
+        let eye = Vec3::new(0.0, 0.0, 2.0);
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let [r, g, b] = shade(
+            Vec3::ZERO,
+            Vec3::new(0.0, 0.0, 1.0),
+            eye,
+            &material,
+            &lighting,
+            black,
+        );
+        assert!((r - 0.5).abs() < 1e-6 && (g - 0.25).abs() < 1e-6 && b == 0.0);
+    }
+}
+
+#[cfg(test)]
+mod map_tests {
+    use super::*;
+
+    #[test]
+    fn a_normal_map_tilts_towards_the_side_its_texel_says() {
+        // The picture runs along +x, and its "up" is +y.
+        let frame = (Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0));
+        let facing = Vec3::new(0.0, 0.0, 1.0);
+        let right = bend(facing, frame, [1.0, 0.5, 0.75, 1.0], 1.0);
+        assert!(right.x > 0.5 && right.y.abs() < 0.01 && right.z > 0.0);
+        let up = bend(facing, frame, [0.5, 1.0, 0.75, 1.0], 1.0);
+        assert!(up.y > 0.5 && up.x.abs() < 0.01);
+        let flat = bend(facing, frame, [0.5, 0.5, 1.0, 1.0], 1.0);
+        assert!((flat - facing).length() < 0.01);
+        // No strength, or a frame of no size, leaves the surface as it was.
+        assert!((bend(facing, frame, [1.0, 0.5, 1.0, 1.0], 0.0) - facing).length() < 0.01);
+        assert_eq!(
+            bend(facing, (Vec3::ZERO, Vec3::ZERO), [1.0; 4], 1.0),
+            facing
+        );
     }
 }

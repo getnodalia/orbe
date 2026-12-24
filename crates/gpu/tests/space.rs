@@ -1,0 +1,336 @@
+// SPDX-License-Identifier: MIT
+//! The 3D pass must agree with the CPU rasteriser. The tests skip when the machine has no
+//! graphics adapter.
+#![allow(
+    missing_docs,
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::indexing_slicing
+)]
+
+use orbe_gpu::{Gpu, GpuError};
+use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::{Image, Texture};
+use orbe_render3d::{
+    render3d, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d, Skin,
+    Sky, Tonemap, MAX_LIGHTS,
+};
+use std::sync::Arc;
+
+const CLEAR: Color = Color::new(0.1, 0.1, 0.15, 1.0);
+
+fn gpu() -> Option<Gpu> {
+    match Gpu::new() {
+        Ok(g) => {
+            eprintln!("using adapter: {}", g.adapter_name());
+            Some(g)
+        }
+        Err(GpuError::NoAdapter | GpuError::Device(_)) => {
+            eprintln!("skipped: no usable graphics adapter");
+            None
+        }
+        Err(e) => panic!("unexpected error: {e}"),
+    }
+}
+
+fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
+    Object {
+        mesh: Arc::new(mesh),
+        world: Mat4::from_translation(at) * Mat4::from_scale(Vec3::new(1.0, 1.3, 1.0)),
+        material: Material {
+            albedo,
+            metallic: 0.3,
+            roughness: 0.35,
+            unlit: false,
+            emission: Color::new(0.0, 0.0, 0.0, 1.0),
+        },
+        skin,
+        source: None,
+    }
+}
+
+/// A sphere, a cube with a picture that has holes, a floor that crosses the near plane, and two
+/// lights.
+fn scene() -> Scene3d {
+    let texels: Vec<u8> = (0..16)
+        .flat_map(|i| {
+            if (i / 4 + i % 4) % 2 == 0 {
+                [240, 200, 40, 255]
+            } else {
+                [30, 90, 200, if i == 5 { 0 } else { 255 }]
+            }
+        })
+        .collect();
+    let picture = Skin {
+        texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
+        cutoff: Some(0.5),
+        double_sided: true,
+        ..Skin::default()
+    };
+    let cube = Mesh::cuboid(Vec3::new(1.2, 1.2, 1.2)).unwrap();
+    let uvs = (0..cube.positions().len())
+        .map(|i| [[0.0, 0.0], [1.5, 0.0], [1.5, 1.5], [0.0, 1.5]][i % 4])
+        .collect();
+    let cube = cube.with_uvs(uvs).unwrap();
+    let mut turned = object(
+        cube,
+        Vec3::new(1.0, 0.1, -4.0),
+        Color::new(1.0, 1.0, 1.0, 1.0),
+        picture,
+    );
+    turned.world =
+        turned.world * Mat4::from_quat(orbe_math::Quat::from_axis_angle(Vec3::Y, 0.6).unwrap());
+    Scene3d {
+        objects: vec![
+            object(
+                Mesh::sphere(0.8, 24, 12).unwrap(),
+                Vec3::new(-0.9, 0.0, -4.0),
+                Color::new(0.9, 0.2, 0.2, 1.0),
+                Skin::default(),
+            ),
+            turned,
+            object(
+                Mesh::plane(30.0, 30.0).unwrap(),
+                Vec3::new(0.0, -1.2, 0.0),
+                Color::new(0.6, 0.6, 0.6, 1.0),
+                Skin::default(),
+            ),
+        ],
+        lights: vec![
+            Light::directional(
+                Vec3::new(-0.3, -1.0, -0.6),
+                Color::new(1.0, 0.95, 0.9, 1.0),
+                3.0,
+            ),
+            Light::directional(
+                Vec3::new(1.0, 0.0, -0.2),
+                Color::new(0.2, 0.3, 1.0, 1.0),
+                1.0,
+            ),
+        ],
+        camera: Some(Camera3d::default()),
+        ambient: Color::new(0.1, 0.1, 0.1, 1.0),
+        environment: Environment::default(),
+        panorama: None,
+    }
+}
+
+/// The share of pixels that differ by more than `by` in any channel.
+fn differing(a: &Image, b: &Image, by: u8) -> f64 {
+    assert_eq!((a.width(), a.height()), (b.width(), b.height()));
+    let pixels = a
+        .pixels()
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.pixels().as_chunks::<4>().0);
+    let off = pixels
+        .filter(|(x, y)| x.iter().zip(y.iter()).any(|(p, q)| p.abs_diff(*q) > by))
+        .count();
+    off as f64 / f64::from(a.width() * a.height())
+}
+
+/// A normal map of four tilts and a glow picture, on the sphere-sized cube that already has
+/// coordinates.
+#[test]
+fn normal_and_glow_maps_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let map = |bytes: [[u8; 4]; 4]| Arc::new(Texture::from_data8(2, 2, &bytes.concat()).unwrap());
+    let normals = map([
+        [200, 128, 230, 255],
+        [56, 128, 230, 255],
+        [128, 200, 230, 255],
+        [128, 56, 230, 255],
+    ]);
+    let glow = map([
+        [255, 0, 0, 255],
+        [0, 0, 0, 255],
+        [0, 0, 0, 255],
+        [0, 255, 0, 255],
+    ]);
+    let plain = scene();
+    let mut mapped = plain.clone();
+    let cube = &mut mapped.objects[1];
+    cube.skin.normal = Some((normals, 1.0));
+    cube.skin.glow = Some(glow);
+    cube.material.emission = Color::new(0.5, 0.5, 0.5, 1.0);
+    cube.material.metallic = 1.0;
+    cube.material.roughness = 0.8;
+    cube.skin.metal_rough = Some(map([
+        [0, 80, 255, 255],
+        [0, 255, 0, 255],
+        [0, 160, 128, 255],
+        [0, 60, 40, 255],
+    ]));
+    for (w, h) in [(160, 120), (97, 131)] {
+        let reference = render3d(&mapped, w, h, CLEAR).unwrap();
+        let drawn = gpu.render3d(&mapped, w, h, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.02, "{w}x{h}: {share} of the pixels differ");
+        let without = render3d(&plain, w, h, CLEAR).unwrap();
+        assert!(differing(&reference, &without, 8) > 0.02);
+    }
+}
+
+#[test]
+fn a_panorama_sky_looks_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let texels: Vec<u8> = (0..32_u8)
+        .flat_map(|i| [i * 7, 255 - i * 7, 120, 255])
+        .collect();
+    let mut outdoors = scene();
+    outdoors.environment.sky = Some(Sky {
+        top: CLEAR,
+        horizon: CLEAR,
+        ground: CLEAR,
+    });
+    outdoors.panorama = Some(Arc::new(Texture::from_rgba8(8, 4, &texels).unwrap()));
+    let reference = render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 4);
+    assert!(share < 0.02, "{share} of the pixels differ");
+}
+
+#[test]
+fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let scene = scene();
+    for (w, h) in [(160, 120), (97, 131)] {
+        let reference = render3d(&scene, w, h, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, w, h, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 3);
+        // Only samples exactly on an edge may fall to the other side.
+        assert!(share < 0.005, "{w}x{h}: {share} of the pixels differ");
+    }
+    // Sky, fog and exposure agree too.
+    let mut outdoors = scene.clone();
+    outdoors.environment = Environment {
+        background: None,
+        glow: Some(orbe_render3d::Glow {
+            intensity: 1.0,
+            threshold: 0.5,
+        }),
+        sky: Some(Sky {
+            top: Color::new(0.1, 0.2, 0.6, 1.0),
+            horizon: Color::new(0.6, 0.6, 0.6, 1.0),
+            ground: Color::new(0.1, 0.08, 0.05, 1.0),
+        }),
+        fog: Some(Fog {
+            color: Color::new(0.5, 0.55, 0.6, 1.0),
+            density: 0.15,
+        }),
+        exposure: 0.8,
+        tonemap: Tonemap::Aces,
+    };
+    let reference = render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 3);
+    assert!(share < 0.005, "outdoors: {share} of the pixels differ");
+    assert!(differing(&reference, &render3d(&scene, 160, 120, CLEAR).unwrap(), 8) > 0.2);
+    // The second picture of the same scene comes from what is already on the card.
+    let again = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    assert_eq!(again, gpu.render3d(&scene, 160, 120, CLEAR).unwrap());
+}
+
+#[test]
+fn hostile_scenes_are_drawn_or_refused_without_panicking() {
+    let Some(gpu) = gpu() else { return };
+    let empty = gpu.render3d(&Scene3d::default(), 8, 8, CLEAR).unwrap();
+    assert_eq!(empty, render3d(&Scene3d::default(), 8, 8, CLEAR).unwrap());
+    assert!(gpu.render3d(&scene(), 0, 8, CLEAR).is_err());
+    assert!(gpu.render3d(&scene(), 100_000, 8, CLEAR).is_err());
+    let mut broken = scene();
+    broken.objects[0].world = Mat4::from_scale(Vec3::ZERO);
+    broken.objects[1].material.roughness = f32::NAN;
+    broken.objects[2].world = Mat4::from_translation(Vec3::new(f32::INFINITY, 0.0, 0.0));
+    broken.lights[0].energy = f32::NAN;
+    broken.ambient = Color::new(f32::NAN, 0.0, 0.0, 1.0);
+    gpu.render3d(&broken, 16, 16, CLEAR).unwrap();
+    // Lights past the limit are left out, and a card is not asked for more maps than it has.
+    let mut bright = scene();
+    bright.lights = vec![bright.lights[0]; MAX_LIGHTS + 1];
+    for light in &mut bright.lights {
+        light.shadows = true;
+    }
+    gpu.render3d(&bright, 16, 16, CLEAR).unwrap();
+}
+
+/// The same scene lit by a sun, a bulb, a spotlight and a wide spotlight, all casting shadows.
+#[test]
+fn shadows_bulbs_and_spotlights_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let above = Vec3::new(0.4, 2.5, -3.0);
+    let spot = |angle: f32| LightKind::Spot {
+        position: above,
+        direction: Vec3::new(-0.2, -1.0, -0.4),
+        range: 12.0,
+        attenuation: 1.0,
+        angle: angle.to_radians(),
+        angle_attenuation: 1.0,
+    };
+    let kinds = [
+        LightKind::Directional {
+            direction: Vec3::new(-0.5, -1.0, -0.3),
+        },
+        LightKind::Point {
+            position: above,
+            range: 12.0,
+            attenuation: 1.0,
+        },
+        spot(35.0),
+        spot(80.0),
+    ];
+    let mut scene = scene();
+    // A floor small enough for the sun's map to be fine.
+    scene.objects[2] = object(
+        Mesh::plane(8.0, 8.0).unwrap(),
+        Vec3::new(0.0, -1.2, -4.0),
+        Color::new(0.6, 0.6, 0.6, 1.0),
+        Skin::default(),
+    );
+    for kind in kinds {
+        let light = Light {
+            kind,
+            color: Color::new(1.0, 1.0, 1.0, 1.0),
+            energy: 6.0,
+            shadows: true,
+        };
+        scene.lights = vec![light];
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.01, "{kind:?}: {share} of the pixels differ");
+        // And the shadow really is there.
+        scene.lights = vec![Light {
+            shadows: false,
+            ..light
+        }];
+        let open = render3d(&scene, 160, 120, CLEAR).unwrap();
+        assert!(differing(&reference, &open, 8) > 0.01, "{kind:?}");
+    }
+    // A scene that stops casting after one that did still draws.
+    gpu.render3d(&scene, 64, 48, CLEAR).unwrap();
+}
+
+/// Not a check: prints how long each renderer takes. Run with
+/// `cargo test --release -p orbe-gpu --test space -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement, not a check"]
+fn timing() {
+    let Some(gpu) = gpu() else { return };
+    let scene = scene();
+    for (w, h) in [(640, 360), (1280, 720)] {
+        gpu.render3d(&scene, w, h, CLEAR).unwrap();
+        let start = std::time::Instant::now();
+        for _ in 0..20 {
+            gpu.render3d(&scene, w, h, CLEAR).unwrap();
+        }
+        let card = start.elapsed() / 20;
+        let start = std::time::Instant::now();
+        for _ in 0..5 {
+            render3d(&scene, w, h, CLEAR).unwrap();
+        }
+        let processor = start.elapsed() / 5;
+        eprintln!("{w}x{h}: card {card:?}, processor {processor:?}");
+    }
+}

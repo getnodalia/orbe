@@ -84,6 +84,32 @@ impl Variant {
         }
     }
 
+    /// A rectangle, as scene files and imports store it: `{"$rect2": [x, y, w, h]}`.
+    pub fn rect(numbers: [f32; 4]) -> Variant {
+        let items = numbers.map(|n| Variant::Float(f64::from(n))).to_vec();
+        let mut map = std::collections::BTreeMap::new();
+        map.insert("$rect2".to_string(), Variant::Array(items));
+        Variant::Dict(map)
+    }
+
+    /// The x, y, width and height of a rectangle (or of a plain list of four finite numbers).
+    pub fn as_rect(&self) -> Option<[f32; 4]> {
+        let items = match self {
+            Variant::Array(items) => items,
+            other => match other.get("$rect2")? {
+                Variant::Array(items) => items,
+                _ => return None,
+            },
+        };
+        match items.as_slice() {
+            [x, y, w, h] => {
+                let part = |v: &Variant| v.as_float().map(|n| n as f32).filter(|n| n.is_finite());
+                Some([part(x)?, part(y)?, part(w)?, part(h)?])
+            }
+            _ => None,
+        }
+    }
+
     /// Looks up a key in a dictionary.
     pub fn get(&self, key: &str) -> Option<&Variant> {
         if let Variant::Dict(d) = self {

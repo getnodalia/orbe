@@ -37,6 +37,56 @@ impl Texture {
     /// Decodes 8-bit sRGB RGBA bytes (`width * height * 4`, straight alpha), the format image
     /// files hold. The size must be within the limits of [`crate::render`].
     pub fn from_rgba8(width: u32, height: u32, bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::from_bytes(width, height, bytes, srgb_to_linear)
+    }
+
+    /// Texels that hold numbers and not colour, from bytes already decoded.
+    ///
+    /// # Errors
+    /// The same as [`Texture::from_rgba8`].
+    pub fn from_data8(width: u32, height: u32, bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::from_bytes(width, height, bytes, |b| f32::from(b) / 255.0)
+    }
+
+    /// A colour picture read back as the numbers its bytes held.
+    ///
+    /// # Errors
+    /// The same as [`Texture::from_rgba8`].
+    pub fn as_data(&self) -> Result<Texture, RenderError> {
+        let byte = |c: f32| {
+            let v = if c <= 0.003_130_8 {
+                c * 12.92
+            } else {
+                1.055 * c.powf(1.0 / 2.4) - 0.055
+            };
+            (v * 255.0).round().clamp(0.0, 255.0) as u8
+        };
+        let bytes: Vec<u8> = self
+            .texels
+            .iter()
+            .flat_map(|[r, g, b, a]| {
+                let a = (a * 255.0).round().clamp(0.0, 255.0) as u8;
+                [byte(*r), byte(*g), byte(*b), a]
+            })
+            .collect();
+        Texture::from_data8(self.width, self.height, &bytes)
+    }
+
+    /// Reads a picture that holds numbers and not colour, such as a normal map: each byte
+    /// becomes `byte / 255` as it is.
+    ///
+    /// # Errors
+    /// The same as [`Texture::from_image`].
+    pub fn from_image_data(bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::decoded(bytes, |b| f32::from(b) / 255.0)
+    }
+
+    fn from_bytes(
+        width: u32,
+        height: u32,
+        bytes: &[u8],
+        value: fn(u8) -> f32,
+    ) -> Result<Texture, RenderError> {
         if width == 0 || height == 0 {
             return Err(RenderError::EmptyImage);
         }
@@ -50,16 +100,10 @@ impl Texture {
             return Err(RenderError::WrongLength);
         }
         let texels = bytes
-            .chunks_exact(4)
-            .map(|c| match c {
-                [r, g, b, a] => [
-                    srgb_to_linear(*r),
-                    srgb_to_linear(*g),
-                    srgb_to_linear(*b),
-                    f32::from(*a) / 255.0,
-                ],
-                _ => [0.0; 4],
-            })
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|[r, g, b, a]| [value(*r), value(*g), value(*b), f32::from(*a) / 255.0])
             .collect();
         Ok(Texture {
             width,
@@ -92,17 +136,21 @@ impl Texture {
         })
     }
 
-    /// Decodes a PNG file into a texture.
-    pub fn from_png(bytes: &[u8]) -> Result<Texture, RenderError> {
+    /// Decodes a PNG, JPEG or SVG file into a texture.
+    pub fn from_image(bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::decoded(bytes, srgb_to_linear)
+    }
+
+    fn decoded(bytes: &[u8], value: fn(u8) -> f32) -> Result<Texture, RenderError> {
         use orbe_image::ImageError;
-        let img = orbe_image::decode_png(bytes).map_err(|e| match e {
+        let img = orbe_image::decode(bytes).map_err(|e| match e {
             ImageError::TooLarge => RenderError::TooLarge,
             ImageError::Truncated => RenderError::Undecodable("the image file is cut short"),
             ImageError::Corrupt(why) | ImageError::Unsupported(why) => {
                 RenderError::Undecodable(why)
             }
         })?;
-        Texture::from_rgba8(img.width, img.height, &img.rgba)
+        Texture::from_bytes(img.width, img.height, &img.rgba, value)
     }
 
     /// Width in texels.
@@ -240,6 +288,13 @@ impl Textures {
         self.fonts.get(path)?.metrics(text, px)
     }
 
+    /// The path and size in pixels of every texture.
+    pub fn sizes(&self) -> impl Iterator<Item = (&str, u32, u32)> {
+        self.map
+            .iter()
+            .map(|(path, t)| (path.as_str(), t.width(), t.height()))
+    }
+
     /// The texture at `path`.
     pub fn get(&self, path: &str) -> Option<Arc<Texture>> {
         self.map.get(path).cloned()
@@ -276,7 +331,7 @@ mod tests {
     #[test]
     fn bad_sizes_are_refused() {
         assert_eq!(Texture::from_rgba8(0, 1, &[]), Err(RenderError::EmptyImage));
-        assert!(Texture::from_png(b"nope").is_err());
+        assert!(Texture::from_image(b"nope").is_err());
         let png = [
             0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48,
             0x44, 0x52, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
@@ -285,7 +340,7 @@ mod tests {
             0x11, 0x99, 0x76, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60,
             0x82,
         ];
-        let tex = Texture::from_png(&png).unwrap();
+        let tex = Texture::from_image(&png).unwrap();
         assert_eq!((tex.width(), tex.height()), (2, 1));
         assert_eq!(tex.sample(0.25, 0.5, Filter::Nearest), [1.0, 0.0, 0.0, 1.0]);
         assert_eq!(

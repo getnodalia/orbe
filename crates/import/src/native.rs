@@ -2,12 +2,13 @@
 //! Makes an imported scene read the way Orbe's own scenes do.
 
 use orbe_core::Variant;
-use orbe_scene::SceneTree;
+use orbe_scene::{SceneTree, INSTANCE_KEY};
 
 /// Replaces every `{"$ext": "res://path"}` property value with the plain `res://path` string,
 /// which is how Orbe's own scenes name a texture, a font or a script, and removes the ones whose
 /// resource could not be found. Resources inside the file (`$sub`), node paths and the other
-/// markers stay as they are.
+/// markers stay as they are. A node that held another scene is pointed at that scene's Orbe file,
+/// the one saving the converted scene writes.
 pub fn externals_to_paths(tree: &mut SceneTree) {
     for h in tree.subtree(tree.root()) {
         let Some(node) = tree.node(h) else { continue };
@@ -31,6 +32,14 @@ pub fn externals_to_paths(tree: &mut SceneTree) {
                 None => {
                     tree.remove_property(h, &key);
                 }
+            }
+        }
+        if let Some(Variant::Str(path)) = tree.property(h, "meta/scene") {
+            let stem = path
+                .strip_suffix(".tscn")
+                .or_else(|| path.strip_suffix(".scn"));
+            if let Some(native) = stem.map(|stem| format!("{stem}.orbe")) {
+                let _ = tree.set_property(h, INSTANCE_KEY, Variant::Str(native));
             }
         }
     }
@@ -64,5 +73,20 @@ mod tests {
             s.tree.property(kid, "frames"),
             Some(Variant::Dict(_))
         ));
+    }
+
+    #[test]
+    fn an_instanced_scene_is_held_by_its_orbe_file() {
+        let text = "[gd_scene format=3]\n\
+                    [ext_resource type=\"PackedScene\" path=\"res://e/enemy.tscn\" id=\"1\"]\n\
+                    [node name=\"R\" type=\"Node2D\"]\n\
+                    [node name=\"E\" parent=\".\" instance=ExtResource(\"1\")]\n";
+        let mut tree = import_scene(text).unwrap().tree;
+        externals_to_paths(&mut tree);
+        let e = tree.find(tree.root(), "E").unwrap();
+        assert_eq!(
+            tree.property(e, "instance"),
+            Some(&Variant::from("res://e/enemy.orbe"))
+        );
     }
 }

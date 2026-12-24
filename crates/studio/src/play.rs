@@ -4,7 +4,7 @@
 
 use orbe_input::{Event, InputMap};
 use orbe_math::Vec2;
-use orbe_runtime::Game;
+use orbe_runtime::{ClipLengths, Game, SceneLoader};
 use orbe_scene::SceneTree;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
@@ -14,7 +14,10 @@ const MAX_STEP: f64 = 0.1;
 pub struct Play {
     game: Game,
     frames: u64,
+    pads: orbe_pad::Pads,
     reported: usize,
+    /// The generation of the loaded files whose model animations the game knows.
+    knows: Option<u64>,
 }
 
 /// The key code the game sees for an egui key; a key Orbe has no name for gets one nothing is
@@ -42,13 +45,63 @@ pub fn key_code(key: egui::Key) -> u32 {
 }
 
 impl Play {
-    /// Starts a game from a copy of `tree`, with `input` as its actions.
-    pub fn start(tree: &SceneTree, input: InputMap) -> Play {
-        Play {
-            game: Game::new(tree.clone(), input),
+    /// Starts a game from a copy of `tree`, with `input` as its actions and `scenes` to read the
+    /// scenes it holds and spawns. `autoload` are the project's autoloads.
+    pub fn start(
+        tree: &SceneTree,
+        input: InputMap,
+        scenes: SceneLoader,
+        autoload: &[(String, String)],
+    ) -> Play {
+        let mut play = Play {
+            game: Game::with_globals(tree.clone(), input, scenes, autoload),
             frames: 0,
+            pads: orbe_pad::Pads::new(),
             reported: 0,
+            knows: None,
+        };
+        play.cut_solids();
+        play
+    }
+
+    /// Gives the game its words and the language to speak.
+    pub fn set_words(&mut self, words: orbe_runtime::Translations, locale: &str) {
+        self.game.set_translations(words);
+        self.game.set_locale(locale);
+    }
+
+    /// Starts each sound bus at the project's volume.
+    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
+        self.game.set_buses(buses);
+    }
+
+    /// Says where the game keeps what its scripts save.
+    pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
+        self.game.set_save_folder(folder);
+    }
+
+    /// Tells the game how long the model animations last, when the loaded files have changed.
+    pub fn know_models(&mut self, generation: u64, lengths: impl FnOnce() -> ClipLengths) {
+        if self.knows != Some(generation) {
+            self.knows = Some(generation);
+            self.game.set_model_clips(lengths());
         }
+    }
+
+    /// Tells the game how big the pictures read so far are.
+    pub fn know_pictures<'a>(&mut self, sizes: impl Iterator<Item = (&'a str, u32, u32)>) {
+        for (path, width, height) in sizes {
+            self.game
+                .set_picture_size(path, width as f32, height as f32);
+        }
+    }
+
+    /// Says how CSG solids are cut, so those that collide can be stood on. The model files a
+    /// CSG mesh names are not at hand here.
+    fn cut_solids(&mut self) {
+        self.game.set_shaper(Box::new(|tree, h| {
+            orbe_render3d::node_triangles(tree, h, &Default::default())
+        }));
     }
 
     /// The scene as the game has changed it so far.
@@ -59,6 +112,13 @@ impl Play {
     /// How many frames have run; the picture is redrawn whenever it changes.
     pub fn frames(&self) -> u64 {
         self.frames
+    }
+
+    /// Feeds the game what the gamepads did since the last call.
+    pub fn read_pads(&mut self) {
+        for event in self.pads.events() {
+            self.game.handle(event);
+        }
     }
 
     /// Feeds one input event to the game.
@@ -118,6 +178,11 @@ impl Play {
         self.frames = self.frames.wrapping_add(1);
     }
 
+    /// Every script that stopped with an error so far.
+    pub fn failures(&self) -> &[orbe_runtime::ScriptFailure] {
+        self.game.failures()
+    }
+
     /// The newest script failure or physics problem not yet reported, as text.
     pub fn news(&mut self) -> Option<String> {
         let failures = self.game.failures();
@@ -129,9 +194,51 @@ impl Play {
         None
     }
 
+    /// Whether the time each script takes is measured.
+    pub fn set_profiling(&mut self, on: bool) {
+        self.game.set_profiling(on);
+    }
+
+    /// The seconds each script took since the last call, by its node's path.
+    pub fn take_profile(&mut self) -> Vec<(String, f64)> {
+        self.game.take_profile()
+    }
+
+    /// Reports when one of these lines is reached.
+    pub fn set_breakpoints(&mut self, breakpoints: orbe_runtime::Breakpoints) {
+        self.game.set_breakpoints(breakpoints);
+    }
+
+    /// The first breakpoint reached since the last call.
+    pub fn take_stop(&mut self) -> Option<(String, orbe_script::Stop)> {
+        self.game.take_stop()
+    }
+
+    /// The bus effects the game set since the last call.
+    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_speaker::Effect, f32)> {
+        self.game.take_bus_effects()
+    }
+
+    /// The bus volumes the game set since the last call.
+    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
+        self.game.take_bus_volumes()
+    }
+
     /// The sounds the game asked for since the last call.
     pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
         self.game.take_sounds()
+    }
+
+    /// The web addresses of links pressed since the last call.
+    pub fn take_links(&mut self) -> Vec<String> {
+        self.game.take_links()
+    }
+
+    /// The audio players that stand still, sorted, for their sounds to be held.
+    pub fn held_sounds(&self) -> Vec<String> {
+        let mut held = self.game.held_sounds();
+        held.sort();
+        held
     }
 
     /// Seconds the game has run.

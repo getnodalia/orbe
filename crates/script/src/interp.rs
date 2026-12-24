@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 //! The tree-walking interpreter.
 
-use crate::parser::{BinOp, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
+use crate::parser::{BinOp, ClassDef, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
 use crate::ScriptError;
 use orbe_core::Variant;
 use orbe_math::{Vec2, Vec3};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 type Scope = BTreeMap<String, Variant>;
@@ -37,6 +37,16 @@ pub trait Host {
     /// Calls the host function `name`. Returns `None` when the host has no such function, so the
     /// script gets an "unknown function" error; `Some(Err(message))` fails the script.
     fn call(&mut self, name: &str, args: &[Variant]) -> Option<Result<Variant, String>>;
+
+    /// The value of a name the script does not declare, such as a property of what runs it.
+    fn property(&mut self, _name: &str) -> Option<Variant> {
+        None
+    }
+
+    /// Writes the property `name`, which [`Host::property`] gave.
+    fn set_property(&mut self, _name: &str, _value: Variant) -> Result<(), String> {
+        Ok(())
+    }
 }
 
 /// A host that offers nothing.
@@ -48,9 +58,56 @@ impl Host for NoHost {
     }
 }
 
+/// The variables a script had when it first reached a line that asks to stop, and after each line
+/// it ran from there. The script is not held there: it goes on, and this is what it saw.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Stop {
+    /// The line reached, counted from 1.
+    pub line: u32,
+    /// The variables seen from that line, those of the function first and the script's after.
+    pub variables: Vec<(String, Variant)>,
+    /// The lines run next, as each was about to run, until the call ended.
+    pub after: Vec<Step>,
+}
+
+/// One line run after a [`Stop`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct Step {
+    /// The line, counted from 1.
+    pub line: u32,
+    /// The variables seen from it.
+    pub variables: Vec<(String, Variant)>,
+}
+
+/// The most variables a [`Stop`] keeps.
+const MAX_STOPPED: usize = 200;
+/// The most [`Step`]s it keeps.
+const MAX_STEPS: usize = 200;
+/// The most of a list or of a text kept of a value seen.
+const MAX_SEEN: usize = 64;
+
+/// A value cut to what is worth showing, so that keeping many of them stays cheap.
+fn brief(value: &Variant, depth: u32) -> Variant {
+    match value {
+        Variant::Str(s) => Variant::Str(s.chars().take(MAX_SEEN * 4).collect()),
+        Variant::Array(_) if depth >= 2 => Variant::Str("[…]".to_string()),
+        Variant::Array(items) => Variant::Array(
+            items
+                .iter()
+                .take(MAX_SEEN)
+                .map(|v| brief(v, depth + 1))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
 /// A script and its global variables.
 pub struct Vm {
+    breakpoints: BTreeSet<u32>,
+    stop: Option<Stop>,
     functions: BTreeMap<String, Rc<FnDef>>,
+    classes: BTreeMap<String, Rc<ClassDef>>,
     body: Vec<Stmt>,
     globals: Scope,
     limits: Limits,
@@ -66,9 +123,12 @@ impl Vm {
     pub fn with_limits(script: Script, limits: Limits) -> Vm {
         Vm {
             functions: script.functions,
+            classes: script.classes,
             body: script.body,
             globals: Scope::new(),
             limits,
+            breakpoints: BTreeSet::new(),
+            stop: None,
         }
     }
 
@@ -83,6 +143,16 @@ impl Vm {
     /// Calls the script function `name` with `args`.
     pub fn call(&mut self, name: &str, args: &[Variant], host: &mut dyn Host) -> Res<Variant> {
         self.with_ctx(host, |ctx| ctx.call_user(name, args, 0))
+    }
+
+    /// The lines to [`Stop`] at. Replaces those of before.
+    pub fn set_breakpoints(&mut self, lines: BTreeSet<u32>) {
+        self.breakpoints = lines;
+    }
+
+    /// The first line of [`Vm::set_breakpoints`] reached since the last call, with what was seen.
+    pub fn take_stop(&mut self) -> Option<Stop> {
+        self.stop.take()
     }
 
     /// The value of a global variable.
@@ -107,11 +177,14 @@ impl Vm {
     ) -> Res<T> {
         let mut ctx = Ctx {
             functions: &self.functions,
+            classes: &self.classes,
             host,
             frames: vec![vec![std::mem::take(&mut self.globals)]],
             steps: 0,
             depth: 0,
             limits: self.limits,
+            breakpoints: &self.breakpoints,
+            stop: &mut self.stop,
         };
         let result = f(&mut ctx);
         // Frame 0 is always the globals, whatever happened.
@@ -126,6 +199,12 @@ impl Vm {
     }
 }
 
+/// The key of an object's dictionary that names its class.
+const CLASS_KEY: &str = "class";
+
+/// Most classes one extends in a row.
+const MAX_LINEAGE: usize = 16;
+
 enum Flow {
     Normal,
     Break,
@@ -135,6 +214,7 @@ enum Flow {
 
 struct Ctx<'a> {
     functions: &'a BTreeMap<String, Rc<FnDef>>,
+    classes: &'a BTreeMap<String, Rc<ClassDef>>,
     host: &'a mut dyn Host,
     /// Frame 0 holds the globals; each call pushes a frame of scopes.
     frames: Vec<Vec<Scope>>,
@@ -142,6 +222,8 @@ struct Ctx<'a> {
     /// Rust recursion in progress (statements and expressions), bounded by [`MAX_DEPTH`].
     depth: u32,
     limits: Limits,
+    breakpoints: &'a BTreeSet<u32>,
+    stop: &'a mut Option<Stop>,
 }
 
 /// Deepest combined nesting of statements and expressions being evaluated at once; it keeps the
@@ -158,6 +240,32 @@ fn num(v: &Variant) -> Option<f64> {
         Variant::Float(f) => Some(*f),
         _ => None,
     }
+}
+
+/// The numbers of a number or a vector, and how many components it is of.
+fn parts_of(v: &Variant) -> Option<(Vec<f64>, usize)> {
+    match v {
+        Variant::Vec2(v) => Some((vec![v.x.into(), v.y.into()], 2)),
+        Variant::Vec3(v) => Some((vec![v.x.into(), v.y.into(), v.z.into()], 3)),
+        other => num(other).map(|n| (vec![n], 1)),
+    }
+}
+
+/// A number or a vector of `kind` components made of `parts`.
+fn of_parts(parts: &[f64], kind: usize, line: u32) -> Res<Variant> {
+    if !parts.iter().all(|p| (*p as f32).is_finite()) {
+        return finite(f64::NAN, line);
+    }
+    let part = |i: usize| parts.get(i).copied().unwrap_or_default();
+    Ok(match kind {
+        2 => Variant::Vec2(Vec2::new(part(0) as f32, part(1) as f32)),
+        3 => Variant::Vec3(Vec3::new(part(0) as f32, part(1) as f32, part(2) as f32)),
+        _ => Variant::Float(part(0)),
+    })
+}
+
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    a.iter().zip(b).map(|(a, b)| a * b).sum()
 }
 
 fn values_equal(a: &Variant, b: &Variant) -> bool {
@@ -224,13 +332,41 @@ impl Ctx<'_> {
     }
 
     fn lookup(&mut self, name: &str) -> Option<Variant> {
-        self.find_mut(name).map(|v| v.clone())
+        match self.find_mut(name) {
+            Some(v) => Some(v.clone()),
+            None => match name {
+                "PI" => Some(Variant::Float(std::f64::consts::PI)),
+                "TAU" => Some(Variant::Float(std::f64::consts::TAU)),
+                _ => self.host.property(name),
+            },
+        }
     }
 
     fn define(&mut self, name: &str, value: Variant) {
         if let Some(scope) = self.frames.last_mut().and_then(|f| f.last_mut()) {
             scope.insert(name.to_string(), value);
         }
+    }
+
+    /// The variables seen from here, the innermost first; a name hides the same one further out.
+    fn seen(&self) -> Vec<(String, Variant)> {
+        let top = self.frames.len().saturating_sub(1);
+        let local = self.frames.get(top).filter(|_| top > 0);
+        let scopes = local
+            .into_iter()
+            .flat_map(|f| f.iter().rev())
+            .chain(self.frames.first().into_iter().flat_map(|f| f.iter().rev()));
+        let mut names = BTreeSet::new();
+        let mut out = Vec::new();
+        for (name, value) in scopes.flat_map(|s| s.iter()) {
+            if out.len() >= MAX_STOPPED {
+                break;
+            }
+            if names.insert(name) {
+                out.push((name.clone(), brief(value, 0)));
+            }
+        }
+        out
     }
 
     // ---- statements ----
@@ -266,6 +402,26 @@ impl Ctx<'_> {
 
     fn exec_inner(&mut self, s: &Stmt) -> Res<Flow> {
         self.step(s.line)?;
+        let kept = self.stop.as_ref().map(|stop| stop.after.len());
+        match kept {
+            None if self.breakpoints.contains(&s.line) => {
+                *self.stop = Some(Stop {
+                    line: s.line,
+                    variables: self.seen(),
+                    after: Vec::new(),
+                });
+            }
+            Some(kept) if kept < MAX_STEPS => {
+                let step = Step {
+                    line: s.line,
+                    variables: self.seen(),
+                };
+                if let Some(stop) = self.stop.as_mut() {
+                    stop.after.push(step);
+                }
+            }
+            _ => {}
+        }
         match &s.kind {
             StmtKind::Let(name, e) => {
                 let v = self.eval(e)?;
@@ -302,6 +458,20 @@ impl Ctx<'_> {
                         Flow::Return(v) => return Ok(Flow::Return(v)),
                         Flow::Normal | Flow::Continue => {}
                     }
+                }
+            }
+            StmtKind::Match(value, arms, otherwise) => {
+                let value = self.eval(value)?;
+                for (values, body) in arms {
+                    for wanted in values {
+                        self.step(s.line)?;
+                        if values_equal(&value, &self.eval(wanted)?) {
+                            return self.exec_block(body);
+                        }
+                    }
+                }
+                if let Some(body) = otherwise {
+                    return self.exec_block(body);
                 }
             }
             StmtKind::For(name, iter, body) => {
@@ -358,19 +528,19 @@ impl Ctx<'_> {
         line: u32,
     ) -> Res<()> {
         let max_len = self.limits.max_len;
-        let Some(var) = self.find_mut(name) else {
+        if let Some(var) = self.find_mut(name) {
+            return write(var, indices, op, rhs, line, max_len);
+        }
+        let Some(mut property) = self.host.property(name) else {
             return Err(ScriptError::new(
                 line,
                 format!("`{name}` is not defined (use `let`)"),
             ));
         };
-        let slot = place(var, indices, line)?;
-        let new = match op {
-            None => rhs,
-            Some(op) => binop(op, slot.clone(), rhs, line, max_len)?,
-        };
-        *slot = new;
-        Ok(())
+        write(&mut property, indices, op, rhs, line, max_len)?;
+        self.host
+            .set_property(name, property)
+            .map_err(|e| ScriptError::new(line, e))
     }
 
     // ---- expressions ----
@@ -447,18 +617,27 @@ impl Ctx<'_> {
                 read_index(&b, &i, e.line)
             }
             ExprKind::Call(name, args) => {
-                let mut values = Vec::with_capacity(args.len());
-                for a in args {
-                    values.push(self.eval(a)?);
-                }
+                let values = self.values(args)?;
                 self.call(name, &values, e.line)
             }
+            ExprKind::Method(target, name, args) => self.method(target, name, args, e.line),
         }
+    }
+
+    fn values(&mut self, args: &[Expr]) -> Res<Vec<Variant>> {
+        let mut values = Vec::with_capacity(args.len());
+        for a in args {
+            values.push(self.eval(a)?);
+        }
+        Ok(values)
     }
 
     fn call(&mut self, name: &str, args: &[Variant], line: u32) -> Res<Variant> {
         if self.functions.contains_key(name) {
             return self.call_user(name, args, line);
+        }
+        if self.classes.contains_key(name) {
+            return self.make(name, args, line);
         }
         if let Some(r) = self.builtin(name, args, line) {
             return r;
@@ -476,6 +655,18 @@ impl Ctx<'_> {
             .get(name)
             .cloned()
             .ok_or_else(|| ScriptError::new(line, format!("unknown function `{name}`")))?;
+        self.invoke(name, &def, None, args, line).map(|(v, _)| v)
+    }
+
+    /// Runs `def` with `args`, and with `self` when it is a method, which comes back as it ends.
+    fn invoke(
+        &mut self,
+        name: &str,
+        def: &FnDef,
+        this: Option<Variant>,
+        args: &[Variant],
+        line: u32,
+    ) -> Res<(Variant, Option<Variant>)> {
         if args.len() != def.params.len() {
             return Err(ScriptError::new(
                 line,
@@ -491,17 +682,132 @@ impl Ctx<'_> {
         }
         self.step(line)?;
         let mut scope = Scope::new();
+        let method = this.is_some();
+        if let Some(this) = this {
+            scope.insert("self".to_string(), this);
+        }
         for (p, a) in def.params.iter().zip(args) {
             scope.insert(p.clone(), a.clone());
         }
         self.frames.push(vec![scope]);
         let depth = self.frames.len();
         let r = self.exec_block_in_place(&def.body);
+        let this = self
+            .frames
+            .get_mut(depth - 1)
+            .and_then(|f| f.first_mut())
+            .filter(|_| method)
+            .and_then(|s| s.remove("self"));
         self.frames.truncate(depth - 1);
         match r? {
-            Flow::Return(v) => Ok(v),
-            _ => Ok(Variant::Nil),
+            Flow::Return(v) => Ok((v, this)),
+            _ => Ok((Variant::Nil, this)),
         }
+    }
+
+    /// The class `name` and those it extends, the furthest first.
+    fn lineage(&self, name: &str, line: u32) -> Res<Vec<Rc<ClassDef>>> {
+        let mut out = Vec::new();
+        let mut next = Some(name);
+        while let Some(name) = next {
+            if out.len() >= MAX_LINEAGE {
+                return Err(ScriptError::new(line, "classes extend each other"));
+            }
+            let class = self
+                .classes
+                .get(name)
+                .ok_or_else(|| ScriptError::new(line, format!("unknown class `{name}`")))?;
+            out.push(Rc::clone(class));
+            next = class.base.as_deref();
+        }
+        out.reverse();
+        Ok(out)
+    }
+
+    fn method_of(&self, class: &str, name: &str, line: u32) -> Res<Option<Rc<FnDef>>> {
+        let lineage = self.lineage(class, line)?;
+        Ok(lineage
+            .iter()
+            .rev()
+            .find_map(|c| c.methods.get(name).cloned()))
+    }
+
+    /// A new object of `class`: its fields, then `init` with `args` if it has one.
+    fn make(&mut self, class: &str, args: &[Variant], line: u32) -> Res<Variant> {
+        let mut object = BTreeMap::new();
+        object.insert(CLASS_KEY.to_string(), Variant::Str(class.to_string()));
+        for c in self.lineage(class, line)? {
+            for (field, value) in &c.fields {
+                let value = self.eval(value)?;
+                object.insert(field.clone(), value);
+            }
+        }
+        let object = Variant::Dict(object);
+        match self.method_of(class, "init", line)? {
+            Some(init) => {
+                let (_, made) = self.invoke(class, &init, Some(object), args, line)?;
+                Ok(made.unwrap_or(Variant::Nil))
+            }
+            None if args.is_empty() => Ok(object),
+            None => Err(ScriptError::new(
+                line,
+                format!("`{class}` has no `init`, so it takes no arguments"),
+            )),
+        }
+    }
+
+    /// `target.name(args)`. What the method does to `self` is written back to `target` when it
+    /// is a variable or a part of one.
+    fn method(&mut self, target: &Expr, name: &str, args: &[Expr], line: u32) -> Res<Variant> {
+        // The place is worked out once, so that its indices are not evaluated twice.
+        let mut indices = Vec::new();
+        let mut base = target;
+        while let ExprKind::Index(inner, index) = &base.kind {
+            indices.push(self.eval(index)?);
+            base = inner;
+        }
+        indices.reverse();
+        let (mut object, variable) = match &base.kind {
+            ExprKind::Var(v) => {
+                let value = self.lookup(v);
+                let value =
+                    value.ok_or_else(|| ScriptError::new(line, format!("`{v}` is not defined")))?;
+                (value, Some(v))
+            }
+            _ => (self.eval(base)?, None),
+        };
+        for index in &indices {
+            object = read_index(&object, index, line)?;
+        }
+        let class = match &object {
+            Variant::Dict(d) => match d.get(CLASS_KEY) {
+                Some(Variant::Str(class)) => class.clone(),
+                _ => String::new(),
+            },
+            _ => String::new(),
+        };
+        let def = if class.is_empty() {
+            None
+        } else {
+            self.method_of(&class, name, line)?
+        };
+        let Some(def) = def else {
+            let what = if class.is_empty() {
+                format!("a {}", object.type_name())
+            } else {
+                format!("`{class}`")
+            };
+            return Err(ScriptError::new(
+                line,
+                format!("{what} has no method `{name}`"),
+            ));
+        };
+        let args = self.values(args)?;
+        let (out, this) = self.invoke(name, &def, Some(object), &args, line)?;
+        if let (Some(variable), Some(this)) = (variable, this) {
+            self.assign(variable, &indices, None, this, line)?;
+        }
+        Ok(out)
     }
 
     /// The built-in functions; `None` when `name` is not one of them.
@@ -565,7 +871,6 @@ impl Ctx<'_> {
             ("keys", [Variant::Dict(d)]) => {
                 Variant::Array(d.keys().cloned().map(Variant::Str).collect())
             }
-            ("has", [Variant::Dict(d), Variant::Str(k)]) => Variant::Bool(d.contains_key(k)),
             ("abs", [v]) => match v {
                 Variant::Int(i) => match i.checked_abs() {
                     Some(a) => Variant::Int(a),
@@ -598,6 +903,158 @@ impl Ctx<'_> {
                 };
                 return Some(finite(y, line));
             }
+            ("round", [v]) | ("tan", [v]) => {
+                let Some(x) = num(v) else {
+                    return fail("expects a number");
+                };
+                let y = if name == "round" { x.round() } else { x.tan() };
+                return Some(finite(y, line));
+            }
+            ("sign", [v]) => match v {
+                Variant::Int(i) => Variant::Int(i.signum()),
+                Variant::Float(f) if *f == 0.0 => Variant::Float(0.0),
+                Variant::Float(f) => Variant::Float(f.signum()),
+                _ => return fail("expects a number"),
+            },
+            ("atan2", [y, x]) => {
+                let (Some(y), Some(x)) = (num(y), num(x)) else {
+                    return fail("expects two numbers");
+                };
+                return Some(finite(y.atan2(x), line));
+            }
+            ("clamp", [v, low, high]) => {
+                let (Some(x), Some(a), Some(b)) = (num(v), num(low), num(high)) else {
+                    return fail("expects three numbers");
+                };
+                if x < a {
+                    low.clone()
+                } else if x > b {
+                    high.clone()
+                } else {
+                    v.clone()
+                }
+            }
+            ("lerp", [a, b, t]) => {
+                let Some(t) = num(t) else {
+                    return fail("expects a number to go by");
+                };
+                let (Some((x, kind)), Some((y, other))) = (parts_of(a), parts_of(b)) else {
+                    return fail("expects numbers or vectors");
+                };
+                if kind != other {
+                    return fail("expects two of a kind");
+                }
+                let out: Vec<f64> = x.iter().zip(&y).map(|(x, y)| x + (y - x) * t).collect();
+                return Some(of_parts(&out, kind, line));
+            }
+            // Between two angles the short way round.
+            ("lerp_angle", [a, b, t]) => {
+                let (Some(x), Some(y), Some(t)) = (num(a), num(b), num(t)) else {
+                    return fail("expects three numbers");
+                };
+                let turn = std::f64::consts::TAU;
+                let short = (y - x + turn / 2.0).rem_euclid(turn) - turn / 2.0;
+                return Some(finite(x + short * t, line));
+            }
+            ("length", [v]) => match parts_of(v) {
+                Some((x, 2 | 3)) => return Some(finite(dot(&x, &x).sqrt(), line)),
+                _ => return fail("expects a vector"),
+            },
+            ("normalized", [v]) => match parts_of(v) {
+                Some((x, kind @ (2 | 3))) => {
+                    let length = dot(&x, &x).sqrt();
+                    let out: Vec<f64> = x
+                        .iter()
+                        .map(|x| if length > 0.0 { x / length } else { 0.0 })
+                        .collect();
+                    return Some(of_parts(&out, kind, line));
+                }
+                _ => return fail("expects a vector"),
+            },
+            ("distance", [a, b]) | ("dot", [a, b]) => {
+                let (Some((x, kind @ (2 | 3))), Some((y, other))) = (parts_of(a), parts_of(b))
+                else {
+                    return fail("expects two vectors");
+                };
+                if kind != other {
+                    return fail("expects two of a kind");
+                }
+                let value = if name == "dot" {
+                    dot(&x, &y)
+                } else {
+                    let apart: Vec<f64> = x.iter().zip(&y).map(|(x, y)| x - y).collect();
+                    dot(&apart, &apart).sqrt()
+                };
+                return Some(finite(value, line));
+            }
+            ("exp", [v]) | ("log", [v]) | ("asin", [v]) | ("acos", [v]) | ("atan", [v]) => {
+                let Some(x) = num(v) else {
+                    return fail("expects a number");
+                };
+                let y = match name {
+                    "exp" => x.exp(),
+                    "log" => x.ln(),
+                    "asin" => x.asin(),
+                    "acos" => x.acos(),
+                    _ => x.atan(),
+                };
+                return Some(finite(y, line));
+            }
+            ("deg_to_rad", [v]) | ("rad_to_deg", [v]) => {
+                let Some(x) = num(v) else {
+                    return fail("expects a number");
+                };
+                let y = match name {
+                    "deg_to_rad" => x.to_radians(),
+                    _ => x.to_degrees(),
+                };
+                return Some(finite(y, line));
+            }
+            ("pi", []) => return Some(finite(std::f64::consts::PI, line)),
+            ("move_toward", [from, to, step]) => {
+                let (Some(a), Some(b), Some(step)) = (num(from), num(to), num(step)) else {
+                    return fail("expects three numbers");
+                };
+                let y = if (b - a).abs() <= step {
+                    b
+                } else {
+                    a + step.copysign(b - a)
+                };
+                return Some(finite(y, line));
+            }
+            ("snapped", [v, step]) => {
+                let (Some(x), Some(step)) = (num(v), num(step)) else {
+                    return fail("expects two numbers");
+                };
+                let y = if step == 0.0 {
+                    x
+                } else {
+                    (x / step).round() * step
+                };
+                return Some(finite(y, line));
+            }
+            ("wrap", [v, low, high]) => {
+                let (Some(x), Some(a), Some(b)) = (num(v), num(low), num(high)) else {
+                    return fail("expects three numbers");
+                };
+                let y = if b == a {
+                    a
+                } else {
+                    a + (x - a).rem_euclid(b - a)
+                };
+                return Some(finite(y, line));
+            }
+            ("smoothstep", [from, to, v]) => {
+                let (Some(a), Some(b), Some(x)) = (num(from), num(to), num(v)) else {
+                    return fail("expects three numbers");
+                };
+                let t = if a == b {
+                    f64::from(u8::from(x >= a))
+                } else {
+                    ((x - a) / (b - a)).clamp(0.0, 1.0)
+                };
+                return Some(finite(t * t * (3.0 - 2.0 * t), line));
+            }
             ("pow", [a, b]) => {
                 let (Some(x), Some(y)) = (num(a), num(b)) else {
                     return fail("expects two numbers");
@@ -606,11 +1063,17 @@ impl Ctx<'_> {
             }
             (
                 "len" | "str" | "int" | "float" | "type" | "vec2" | "vec3" | "range" | "append"
-                | "keys" | "has" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin"
-                | "cos" | "pow",
+                | "keys" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin" | "cos"
+                | "pow" | "round" | "tan" | "sign" | "atan2" | "clamp" | "lerp" | "length"
+                | "normalized" | "distance" | "dot" | "exp" | "log" | "asin" | "acos" | "atan"
+                | "deg_to_rad" | "rad_to_deg" | "pi" | "move_toward" | "snapped" | "wrap"
+                | "smoothstep" | "lerp_angle",
                 _,
             ) => return fail("wrong arguments"),
-            _ => return None,
+            _ => {
+                return crate::library::call(name, args, self.limits.max_len)
+                    .map(|r| r.map_err(|m| ScriptError::new(line, format!("{name}: {m}"))))
+            }
         };
         Some(Ok(r))
     }
@@ -639,7 +1102,7 @@ impl Ctx<'_> {
     }
 }
 
-fn to_text(v: &Variant) -> String {
+pub(crate) fn to_text(v: &Variant) -> String {
     match v {
         Variant::Nil => "nil".to_string(),
         Variant::Bool(b) => b.to_string(),
@@ -685,22 +1148,94 @@ fn read_index(base: &Variant, index: &Variant, line: u32) -> Res<Variant> {
             Variant::Str(k) => Ok(d.get(k).cloned().unwrap_or_default()),
             _ => Err(ScriptError::new(line, "dictionary keys must be strings")),
         },
-        Variant::Vec2(v) => match index {
-            Variant::Int(0) => Ok(Variant::Float(f64::from(v.x))),
-            Variant::Int(1) => Ok(Variant::Float(f64::from(v.y))),
-            _ => Err(ScriptError::new(line, "index out of range")),
-        },
-        Variant::Vec3(v) => match index {
-            Variant::Int(0) => Ok(Variant::Float(f64::from(v.x))),
-            Variant::Int(1) => Ok(Variant::Float(f64::from(v.y))),
-            Variant::Int(2) => Ok(Variant::Float(f64::from(v.z))),
-            _ => Err(ScriptError::new(line, "index out of range")),
-        },
+        Variant::Vec2(v) => component(&[v.x, v.y], "xy", index, line),
+        Variant::Vec3(v) => component(&[v.x, v.y, v.z], "xyz", index, line),
+        Variant::Color(c) => component(&[c.r, c.g, c.b, c.a], "rgba", index, line),
         other => Err(ScriptError::new(
             line,
             format!("cannot index a {}", other.type_name()),
         )),
     }
+}
+
+/// Puts `rhs`, or `var op rhs`, where `indices` lead to inside `var`.
+fn write(
+    var: &mut Variant,
+    indices: &[Variant],
+    op: Option<BinOp>,
+    rhs: Variant,
+    line: u32,
+    max_len: usize,
+) -> Res<()> {
+    let new_from = |old: Variant, rhs: Variant| match op {
+        None => Ok(rhs),
+        Some(op) => binop(op, old, rhs, line, max_len),
+    };
+    // The part of a vector or a colour is not a value of its own, so it is written through.
+    if let Some((last, path)) = indices.split_last() {
+        let owner = place(var, path, line)?;
+        if matches!(
+            owner,
+            Variant::Vec2(_) | Variant::Vec3(_) | Variant::Color(_)
+        ) {
+            let new = new_from(read_index(owner, last, line)?, rhs)?;
+            return write_part(owner, last, &new, line);
+        }
+    }
+    let slot = place(var, indices, line)?;
+    *slot = new_from(slot.clone(), rhs)?;
+    Ok(())
+}
+
+/// Which component `index` names: by its place, or by its letter in `names`.
+fn part_of(names: &str, index: &Variant, line: u32) -> Res<usize> {
+    match index {
+        Variant::Str(name) => names
+            .chars()
+            .position(|c| name.chars().eq([c]))
+            .ok_or_else(|| ScriptError::new(line, format!("there is no component `{name}`"))),
+        other => index_of(other, names.len(), line),
+    }
+}
+
+fn component(values: &[f32], names: &str, index: &Variant, line: u32) -> Res<Variant> {
+    let i = part_of(names, index, line)?;
+    let value = values.get(i).copied().unwrap_or_default();
+    Ok(Variant::Float(f64::from(value)))
+}
+
+/// Writes one component of a vector or a colour.
+fn write_part(owner: &mut Variant, index: &Variant, value: &Variant, line: u32) -> Res<()> {
+    let number = match value {
+        Variant::Int(i) => *i as f32,
+        Variant::Float(f) => *f as f32,
+        other => {
+            return Err(ScriptError::new(
+                line,
+                format!("a component must be a number, not a {}", other.type_name()),
+            ))
+        }
+    };
+    let slot = match owner {
+        Variant::Vec2(v) => match part_of("xy", index, line)? {
+            0 => &mut v.x,
+            _ => &mut v.y,
+        },
+        Variant::Vec3(v) => match part_of("xyz", index, line)? {
+            0 => &mut v.x,
+            1 => &mut v.y,
+            _ => &mut v.z,
+        },
+        Variant::Color(c) => match part_of("rgba", index, line)? {
+            0 => &mut c.r,
+            1 => &mut c.g,
+            2 => &mut c.b,
+            _ => &mut c.a,
+        },
+        _ => return Err(ScriptError::new(line, "cannot assign to this")),
+    };
+    *slot = number;
+    Ok(())
 }
 
 /// The slot `indices` leads to inside `var`; a missing dictionary key is created as `nil`.

@@ -42,6 +42,8 @@ pub struct Mesh {
     positions: Vec<Vec3>,
     normals: Vec<Vec3>,
     indices: Vec<u32>,
+    /// Picture coordinates, one per position, or empty.
+    uvs: Vec<[f32; 2]>,
 }
 
 impl Mesh {
@@ -57,7 +59,7 @@ impl Mesh {
         if positions.len() > MAX_MESH_VERTICES {
             return Err(MeshError::TooLarge);
         }
-        if positions.len() != normals.len() || indices.len() % 3 != 0 {
+        if positions.len() != normals.len() || !indices.len().is_multiple_of(3) {
             return Err(MeshError::Mismatch);
         }
         if indices.iter().any(|&i| i as usize >= positions.len()) {
@@ -70,7 +72,25 @@ impl Mesh {
             positions,
             normals,
             indices,
+            uvs: Vec::new(),
         })
+    }
+
+    /// The same mesh with picture coordinates, one per position.
+    pub fn with_uvs(mut self, uvs: Vec<[f32; 2]>) -> Result<Mesh, MeshError> {
+        if !uvs.is_empty() && uvs.len() != self.positions.len() {
+            return Err(MeshError::Mismatch);
+        }
+        if !uvs.iter().flatten().all(|v| v.is_finite()) {
+            return Err(MeshError::NotFinite);
+        }
+        self.uvs = uvs;
+        Ok(self)
+    }
+
+    /// Picture coordinates, one per position, or empty when the mesh has none.
+    pub fn uvs(&self) -> &[[f32; 2]] {
+        &self.uvs
     }
 
     /// Vertex positions.
@@ -106,7 +126,14 @@ impl Mesh {
         let mut positions = Vec::with_capacity(24);
         let mut normals = Vec::with_capacity(24);
         let mut indices = Vec::with_capacity(36);
+        let mut uvs = Vec::with_capacity(24);
         for (n, u, v) in faces {
+            // The picture stands upright on the sides; on top its upper edge is towards -Z.
+            let up = if n.y == 0.0 { Vec3::Y } else { Vec3::Z * -n.y };
+            let right = up.cross(n);
+            for p in [n - u - v, n + u - v, n + u + v, n - u + v] {
+                uvs.push([0.5 + p.dot(right) / 2.0, 0.5 - p.dot(up) / 2.0]);
+            }
             let base = positions.len() as u32;
             let (c, u, v) = (scale(n, h), scale(u, h), scale(v, h));
             for p in [c - u - v, c + u - v, c + u + v, c - u + v] {
@@ -115,7 +142,7 @@ impl Mesh {
             }
             indices.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
         }
-        Mesh::new(positions, normals, indices)
+        Mesh::new(positions, normals, indices)?.with_uvs(uvs)
     }
 
     /// A flat rectangle in the XZ plane facing +Y, `width` along X and `depth` along Z.
@@ -125,7 +152,12 @@ impl Mesh {
         }
         let (u, v) = (Vec3::Z * (depth.abs() / 2.0), Vec3::X * (width.abs() / 2.0));
         let positions = vec![-u - v, u - v, u + v, -u + v];
-        Mesh::new(positions, vec![Vec3::Y; 4], vec![0, 1, 2, 0, 2, 3])
+        Mesh::new(positions, vec![Vec3::Y; 4], vec![0, 1, 2, 0, 2, 3])?.with_uvs(vec![
+            [0.0, 0.0],
+            [0.0, 1.0],
+            [1.0, 1.0],
+            [1.0, 0.0],
+        ])
     }
 
     /// A UV sphere centred on the origin. `segments` (around) and `rings` (pole to pole) are
@@ -138,6 +170,7 @@ impl Mesh {
         let (s, r) = (segments.clamp(3, 256), rings.clamp(2, 256));
         let mut positions = Vec::with_capacity(((s + 1) * (r + 1)) as usize);
         let mut normals = Vec::with_capacity(positions.capacity());
+        let mut uvs = Vec::with_capacity(positions.capacity());
         for i in 0..=r {
             let theta = std::f32::consts::PI * i as f32 / r as f32;
             for j in 0..=s {
@@ -149,6 +182,8 @@ impl Mesh {
                 );
                 positions.push(n * radius);
                 normals.push(n);
+                // Seen from outside, the picture reads from left to right.
+                uvs.push([1.0 - j as f32 / s as f32, i as f32 / r as f32]);
             }
         }
         let mut indices = Vec::with_capacity((s * r * 6) as usize);
@@ -159,7 +194,7 @@ impl Mesh {
                 indices.extend([a, a + 1, b, a + 1, b + 1, b]);
             }
         }
-        Mesh::new(positions, normals, indices)
+        Mesh::new(positions, normals, indices)?.with_uvs(uvs)
     }
 
     /// A cylinder around Y, `height` tall and centred on the origin, or a cone when one of its
@@ -209,13 +244,26 @@ impl Mesh {
     fn turned(bands: &[[(f32, f32, Vec3); 2]], segments: u32) -> Result<Mesh, MeshError> {
         let s = segments.clamp(3, 256);
         let (mut positions, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+        let mut uvs = Vec::new();
+        let heights = bands.iter().flatten().map(|(_, y, _)| *y);
+        let top = heights.clone().fold(f32::MIN, f32::max);
+        let tall = (top - heights.fold(f32::MAX, f32::min)).max(f32::EPSILON);
         for band in bands {
+            // A flat end shows the picture as seen from outside; the rest wraps it around.
+            let flat = band.iter().all(|(_, _, out)| out.x == 0.0);
+            let wide = band.iter().map(|(r, _, _)| *r).fold(f32::EPSILON, f32::max) * 2.0;
             let first = positions.len() as u32;
             for (radius, y, out) in band {
                 for j in 0..=s {
                     let (sin, cos) = (std::f32::consts::TAU * j as f32 / s as f32).sin_cos();
                     positions.push(Vec3::new(radius * cos, *y, radius * sin));
                     normals.push(Vec3::new(out.x * cos, out.y, out.x * sin));
+                    uvs.push(if flat {
+                        let (x, z) = (radius * cos, radius * sin);
+                        [0.5 + x / wide, 0.5 + z * out.y.signum() / wide]
+                    } else {
+                        [1.0 - j as f32 / s as f32, (top - y) / tall]
+                    });
                 }
             }
             for a in first..first + s {
@@ -223,7 +271,7 @@ impl Mesh {
                 indices.extend([a, a + 1, b, a + 1, b + 1, b]);
             }
         }
-        Mesh::new(positions, normals, indices)
+        Mesh::new(positions, normals, indices)?.with_uvs(uvs)
     }
 }
 
@@ -231,8 +279,31 @@ impl Mesh {
 mod tests {
     use super::*;
 
+    #[test]
+    fn every_shape_has_a_picture_coordinate_at_each_corner() {
+        let shapes = [
+            Mesh::cuboid(Vec3::ONE).unwrap(),
+            Mesh::plane(2.0, 3.0).unwrap(),
+            Mesh::sphere(1.0, 12, 6).unwrap(),
+            Mesh::cylinder(0.5, 1.0, 2.0, 12).unwrap(),
+            Mesh::capsule(0.5, 2.0, 12).unwrap(),
+        ];
+        for mesh in shapes {
+            assert_eq!(mesh.uvs().len(), mesh.positions().len());
+            let inside = |v: f32| (-0.001..=1.001).contains(&v);
+            assert!(mesh.uvs().iter().all(|[u, v]| inside(*u) && inside(*v)));
+        }
+        // The front of a box stands upright and reads left to right.
+        let cube = Mesh::cuboid(Vec3::ONE).unwrap();
+        for ((p, n), [u, v]) in cube.positions().iter().zip(cube.normals()).zip(cube.uvs()) {
+            if *n == Vec3::Z {
+                assert_eq!([*u, *v], [p.x + 0.5, 0.5 - p.y]);
+            }
+        }
+    }
+
     fn outward(mesh: &Mesh, around: Vec3) -> bool {
-        mesh.indices().chunks_exact(3).all(|t| {
+        mesh.indices().as_chunks::<3>().0.iter().all(|t| {
             let p = |i: usize| mesh.positions()[t[i] as usize];
             let n = (p(1) - p(0)).cross(p(2) - p(0));
             let centre = (p(0) + p(1) + p(2)) / 3.0;

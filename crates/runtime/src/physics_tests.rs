@@ -375,6 +375,37 @@ fn a_ray_sees_the_first_body_on_its_layers() {
 }
 
 #[test]
+fn a_ray_sees_areas_only_when_asked_to() {
+    let mut t = world();
+    let root = t.root();
+    let ray = add(
+        &mut t,
+        root,
+        "Ray",
+        "RayCast2D",
+        &[("target_position", Variant::Vec2(v(200.0, 0.0)))],
+    );
+    add(&mut t, root, "Water", "Area2D", &[at(60.0, 0.0)]);
+    add(&mut t, root, "Wall", "StaticBody2D", &[at(150.0, 0.0)]);
+    let mut g = run(t);
+    go(&mut g, 1);
+    let seen = |g: &Game| g.tree().property(ray, "collider").cloned();
+    let set = |g: &mut Game, key: &str, on: bool| {
+        g.tree_mut()
+            .set_property(ray, key, Variant::Bool(on))
+            .unwrap();
+        go(g, 1);
+    };
+    assert_eq!(seen(&g), Some(Variant::Str("Wall".into())));
+    set(&mut g, "collide_with_areas", true);
+    assert_eq!(seen(&g), Some(Variant::Str("Water".into())));
+    set(&mut g, "collide_with_bodies", false);
+    assert_eq!(seen(&g), Some(Variant::Str("Water".into())));
+    set(&mut g, "collide_with_areas", false);
+    assert_eq!(seen(&g), Some(Variant::Nil));
+}
+
+#[test]
 fn a_body_that_watches_hears_what_it_touches() {
     let mut t = world();
     let root = t.root();
@@ -577,4 +608,88 @@ fn a_script_reads_what_the_scene_leaves_to_the_class() {
     let mut g = run(t);
     go(&mut g, 1);
     assert_eq!(g.log(), ["1", "nil"]);
+}
+
+#[test]
+fn an_area_changes_how_a_body_inside_it_falls() {
+    let fall = |mode: i64, strength: f64| {
+        let mut t = world();
+        let root = t.root();
+        add(
+            &mut t,
+            root,
+            "Water",
+            "Area2D",
+            &[
+                size(4000.0, 4000.0),
+                ("gravity_space_override", Variant::Int(mode)),
+                ("gravity", Variant::Float(strength)),
+            ],
+        );
+        let ball = add(&mut t, root, "Ball", "RigidBody2D", &[size(10.0, 10.0)]);
+        let mut g = run(t);
+        go(&mut g, 60);
+        match g.tree().property(ball, "position") {
+            Some(Variant::Vec2(p)) => p.y,
+            _ => 0.0,
+        }
+    };
+    let normal = fall(0, 980.0);
+    assert!(fall(3, 0.0) < normal * 0.1, "{} {normal}", fall(3, 0.0));
+    assert!(fall(1, 980.0) > normal * 1.7);
+    assert!(fall(3, -980.0) < 0.0);
+}
+
+#[test]
+fn an_area_can_pull_bodies_towards_a_point() {
+    let mut t = world();
+    let root = t.root();
+    add(
+        &mut t,
+        root,
+        "Planet",
+        "Area2D",
+        &[
+            size(4000.0, 4000.0),
+            ("gravity_space_override", Variant::Int(3)),
+            ("gravity_point", Variant::Bool(true)),
+            ("gravity_point_center", Variant::Vec2(Vec2::new(300.0, 0.0))),
+        ],
+    );
+    let ball = add(&mut t, root, "Ball", "RigidBody2D", &[size(10.0, 10.0)]);
+    let mut g = run(t);
+    go(&mut g, 30);
+    let Some(Variant::Vec2(p)) = g.tree().property(ball, "position") else {
+        panic!("no position");
+    };
+    // The first step still falls, before the area has looked.
+    assert!(p.x > 50.0 && p.y.abs() < p.x * 0.1, "{p:?}");
+}
+
+#[test]
+fn an_area_slows_the_bodies_inside_it() {
+    let fall = |mode: i64| {
+        let mut t = world();
+        let root = t.root();
+        add(
+            &mut t,
+            root,
+            "Honey",
+            "Area2D",
+            &[
+                size(4000.0, 4000.0),
+                ("linear_damp_space_override", Variant::Int(mode)),
+                ("linear_damp", Variant::Float(10.0)),
+            ],
+        );
+        let ball = add(&mut t, root, "Ball", "RigidBody2D", &[size(10.0, 10.0)]);
+        let mut g = run(t);
+        go(&mut g, 60);
+        match g.tree().property(ball, "position") {
+            Some(Variant::Vec2(p)) => p.y,
+            _ => 0.0,
+        }
+    };
+    let (free, slowed) = (fall(0), fall(1));
+    assert!(slowed > 0.0 && slowed < free * 0.4, "{slowed} {free}");
 }

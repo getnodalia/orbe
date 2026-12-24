@@ -15,14 +15,28 @@
 //! for i in range(10) { total += fib(i) }
 //! ```
 //!
+//! ```text
+//! class Enemy {
+//!     let health = 10
+//!     fn hit(damage) { self.health -= damage }
+//! }
+//! let orc = Enemy()
+//! orc.hit(3)
+//! ```
+//!
+//! A class may `extends` another, and an `init` method takes the arguments it is made with.
+//! Objects are dictionaries with a `class` key, so they are values too: `let b = a` copies it,
+//! and a method changes the variable it is called on.
+//!
 //! Statements end at a newline or `;`. Values are [`orbe_core::Variant`]s; arrays and
 //! dictionaries are values, so `a[i] = v` changes the variable `a` and nothing else.
 
 mod interp;
 mod lexer;
+mod library;
 mod parser;
 
-pub use interp::{Host, Limits, NoHost, Vm};
+pub use interp::{Host, Limits, NoHost, Step, Stop, Vm};
 pub use parser::Script;
 
 use std::fmt;

@@ -7,13 +7,22 @@
 //! main_scene = "res://level.orbe"
 //! deadzone = 0.3
 //!
+//! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
+//!
+//! [buses]
+//! Music = 0.8
+//!
+//! [autoload]
+//! Music = "res://music.orbe"
+//!
 //! [input]
 //! jump = Key:Space Pad:0
 //! left = Key:ArrowLeft Key:A PadAxis:0-
 //! ```
 //!
 //! The folder holding the file is what `res://` means. `name`, `main_scene` and `deadzone` are
-//! optional; `[input]` lists each action with the inputs that trigger it, written as
+//! optional; `[autoload]` lists scenes kept in the game whatever scene is
+//! showing, each under its name; `[input]` lists each action with the inputs that trigger it, written as
 //! [`orbe_input::Input::to_text`] does. Blank lines and lines starting with `#` are ignored.
 //! Nothing here panics: a bad file is a [`ProjectError`] naming the line.
 
@@ -32,6 +41,30 @@ pub const MAX_FILE_BYTES: usize = 1024 * 1024;
 pub const MAX_NAME_CHARS: usize = 128;
 /// Longest action name, in bytes.
 pub const MAX_ACTION_LEN: usize = 128;
+/// Most sound buses a project names.
+pub const MAX_BUSES: usize = 32;
+/// The loudest a bus starts, four times as loud as its sounds.
+pub const MAX_BUS_VOLUME: f32 = 4.0;
+
+fn add_bus(buses: &mut Vec<(String, f32)>, name: &str, volume: f32) -> Result<(), String> {
+    if name.is_empty() || name.contains(['=', '[', '\n', '\r']) || name.starts_with('#') {
+        return Err(format!("`{name}` is not a bus name"));
+    }
+    if !(0.0..=MAX_BUS_VOLUME).contains(&volume) {
+        return Err(format!("{name}: a volume is from 0 to {MAX_BUS_VOLUME}"));
+    }
+    if buses.iter().any(|(n, _)| n == name) {
+        return Err(format!("the bus `{name}` is there twice"));
+    }
+    if buses.len() >= MAX_BUSES {
+        return Err(format!("there are {MAX_BUSES} buses at most"));
+    }
+    buses.push((name.to_string(), volume));
+    Ok(())
+}
+
+/// Most autoloads a project names.
+pub const MAX_AUTOLOADS: usize = 64;
 
 /// Why a project file was refused.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,6 +103,12 @@ pub struct Project {
     pub main_scene: Option<String>,
     /// The actions and what triggers them.
     pub input: InputMap,
+    /// Scenes kept in the game whatever scene is showing: a node name and a `res://` path each.
+    pub autoload: Vec<(String, String)>,
+    /// The CSV file with the game's words in several languages, as a `res://` path.
+    pub translations: Option<String>,
+    /// The volume each sound bus starts at (`[buses]`), from 0 to [`MAX_BUS_VOLUME`].
+    pub buses: Vec<(String, f32)>,
 }
 
 /// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
@@ -111,6 +150,9 @@ impl Default for Project {
             name: "Untitled".to_string(),
             main_scene: None,
             input: default_input(),
+            autoload: Vec::new(),
+            translations: None,
+            buses: Vec::new(),
         }
     }
 }
@@ -130,7 +172,28 @@ impl Project {
                 Variant::from(scene.as_str()).to_text()
             ));
         }
+        if let Some(file) = &self.translations {
+            out.push_str(&format!(
+                "translations = {}\n",
+                Variant::from(file.as_str()).to_text()
+            ));
+        }
         out.push_str(&format!("deadzone = {}\n", self.input.deadzone()));
+        if !self.autoload.is_empty() {
+            out.push_str("\n[autoload]\n");
+            for (name, path) in &self.autoload {
+                out.push_str(&format!(
+                    "{name} = {}\n",
+                    Variant::from(path.as_str()).to_text()
+                ));
+            }
+        }
+        if !self.buses.is_empty() {
+            out.push_str("\n[buses]\n");
+            for (name, volume) in &self.buses {
+                out.push_str(&format!("{name} = {volume}\n"));
+            }
+        }
         out.push_str("\n[input]\n");
         for action in self.input.actions() {
             let inputs: Vec<String> = self
@@ -152,6 +215,7 @@ impl Project {
         main_scene: &str,
         deadzone: f32,
         actions: &[(String, String)],
+        autoload: &[(String, String)],
     ) -> Result<Project, ProjectError> {
         let name = name.trim();
         check_name(name).map_err(|m| err(0, m))?;
@@ -168,7 +232,14 @@ impl Project {
             },
             main_scene: (!main_scene.is_empty()).then(|| main_scene.to_string()),
             input: InputMap::new(),
+            autoload: Vec::new(),
+            translations: None,
+            buses: Vec::new(),
         };
+        for (global, path) in autoload {
+            add_autoload(&mut project.autoload, global.trim(), path.trim())
+                .map_err(|m| err(0, m))?;
+        }
         project.input.set_deadzone(deadzone);
         for (action, inputs) in actions {
             if !valid_action(action) {
@@ -184,6 +255,27 @@ impl Project {
             }
         }
         Ok(project)
+    }
+
+    /// Names the CSV file of the game's words, or none when `file` is blank.
+    pub fn set_translations(&mut self, file: &str) -> Result<(), ProjectError> {
+        let file = file.trim();
+        if !file.is_empty() {
+            check_translations(file).map_err(|m| err(0, m))?;
+        }
+        self.translations = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
+    }
+
+    /// Sets the volume each sound bus starts at. A name is not blank, has no `=`, `[` or line
+    /// break and is given once; a volume is from 0 to [`MAX_BUS_VOLUME`].
+    pub fn set_buses(&mut self, buses: &[(String, f32)]) -> Result<(), ProjectError> {
+        let mut kept = Vec::new();
+        for (name, volume) in buses {
+            add_bus(&mut kept, name.trim(), *volume).map_err(|m| err(0, m))?;
+        }
+        self.buses = kept;
+        Ok(())
     }
 
     /// Reads a project from `project.orbe` text.
@@ -218,11 +310,18 @@ impl Project {
             name: "Untitled".to_string(),
             main_scene: None,
             input: InputMap::new(),
+            autoload: Vec::new(),
+            translations: None,
+            buses: Vec::new(),
         };
         let mut in_input = false;
+        let mut in_autoload = false;
+        let mut in_buses = false;
         for (ln, line) in lines {
-            if line == "[input]" {
-                in_input = true;
+            if matches!(line, "[input]" | "[autoload]" | "[buses]") {
+                in_input = line == "[input]";
+                in_autoload = line == "[autoload]";
+                in_buses = line == "[buses]";
                 continue;
             }
             if line.starts_with('[') {
@@ -232,6 +331,18 @@ impl Project {
                 .split_once('=')
                 .ok_or_else(|| err(ln, "expected `key = value`"))?;
             let (key, value) = (key.trim(), value.trim());
+            if in_autoload {
+                let path = string(value, ln)?;
+                add_autoload(&mut project.autoload, key, &path).map_err(|m| err(ln, m))?;
+                continue;
+            }
+            if in_buses {
+                let volume: f32 = value
+                    .parse()
+                    .map_err(|_| err(ln, "a volume must be a number"))?;
+                add_bus(&mut project.buses, key, volume).map_err(|m| err(ln, m))?;
+                continue;
+            }
             if in_input {
                 if !valid_action(key) {
                     return Err(err(ln, "invalid action name"));
@@ -257,6 +368,11 @@ impl Project {
                     let scene = string(value, ln)?;
                     check_main_scene(&scene).map_err(|m| err(ln, m))?;
                     project.main_scene = Some(scene);
+                }
+                "translations" => {
+                    let file = string(value, ln)?;
+                    check_translations(&file).map_err(|m| err(ln, m))?;
+                    project.translations = Some(file);
                 }
                 "deadzone" => {
                     let v: f32 = value
@@ -304,6 +420,33 @@ impl Project {
     }
 }
 
+/// Whether `name` can name an autoload's node.
+pub fn valid_autoload(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_ACTION_LEN
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ' '))
+}
+
+fn add_autoload(list: &mut Vec<(String, String)>, name: &str, path: &str) -> Result<(), String> {
+    if !valid_autoload(name) {
+        return Err(format!("`{name}` is not a valid autoload name"));
+    }
+    if list.iter().any(|(n, _)| n == name) {
+        return Err(format!("the autoload `{name}` is there twice"));
+    }
+    if list.len() >= MAX_AUTOLOADS {
+        return Err("too many autoloads".to_string());
+    }
+    match ResPath::parse(path) {
+        Ok(p) if p.scheme() == Scheme::Res && !p.segments().is_empty() => {}
+        _ => return Err(format!("{name}: an autoload is a `res://` path")),
+    }
+    list.push((name.to_string(), path.to_string()));
+    Ok(())
+}
+
 fn check_name(name: &str) -> Result<(), &'static str> {
     if name.chars().count() > MAX_NAME_CHARS || name.chars().any(char::is_control) {
         return Err("invalid project name");
@@ -315,6 +458,24 @@ fn check_main_scene(scene: &str) -> Result<(), &'static str> {
     match ResPath::parse(scene) {
         Ok(p) if p.scheme() == Scheme::Res && !p.segments().is_empty() => Ok(()),
         _ => Err("main_scene must be a `res://` path"),
+    }
+}
+
+/// The paths a `translations` value names, separated by commas.
+pub fn translation_files(value: &str) -> impl Iterator<Item = &str> {
+    value.split(',').map(str::trim).filter(|f| !f.is_empty())
+}
+
+fn check_translations(value: &str) -> Result<(), &'static str> {
+    let is = |file: &str, extension: &str| {
+        ResPath::parse(file).is_ok_and(|p| p.scheme() == Scheme::Res)
+            && file.to_ascii_lowercase().ends_with(extension)
+    };
+    let files: Vec<&str> = translation_files(value).collect();
+    match files.as_slice() {
+        [one] if is(one, ".csv") => Ok(()),
+        [_, ..] if files.iter().all(|f| is(f, ".po")) => Ok(()),
+        _ => Err("translations must be a `res://` path to a .csv file, or to .po files"),
     }
 }
 
@@ -339,10 +500,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn translations_are_one_csv_or_po_files() {
+        assert!(check_translations("res://a.csv").is_ok());
+        assert!(check_translations("res://es.po, res://i18n/fr.po").is_ok());
+        assert!(check_translations("res://a.csv, res://es.po").is_err());
+        assert!(check_translations("es.po").is_err());
+        assert!(check_translations(" , ").is_err());
+    }
+
+    #[test]
+    fn the_buses_come_back_and_a_bad_one_is_refused() {
+        let mut p = Project::default();
+        p.set_buses(&[("Music".into(), 0.5), ("Effects".into(), 1.0)])
+            .unwrap();
+        assert_eq!(Project::from_text(&p.to_text()), Ok(p.clone()));
+        for bad in [("", 1.0), ("a=b", 1.0), ("Loud", 9.0), ("Odd", f32::NAN)] {
+            assert!(p.set_buses(&[(bad.0.into(), bad.1)]).is_err(), "{bad:?}");
+        }
+        assert!(p
+            .set_buses(&[("A".into(), 1.0), (" A ".into(), 1.0)])
+            .is_err());
+        assert_eq!(p.buses.len(), 2);
+    }
+
+    #[test]
     fn a_new_project_has_the_standard_actions_and_round_trips() {
         let mut p = Project {
             name: "Mi \"juego\" ñ".into(),
             main_scene: Some("res://levels/one.orbe".into()),
+            translations: Some("res://words.csv".to_string()),
             ..Project::default()
         };
         p.input.set_deadzone(0.35);
@@ -402,14 +588,14 @@ mod tests {
             ("jump".to_string(), "Key:Space Pad:0".to_string()),
             ("empty".to_string(), "  ".to_string()),
         ];
-        let p = Project::from_parts(" Demo ", "res://a.orbe", 0.25, &actions).unwrap();
+        let p = Project::from_parts(" Demo ", "res://a.orbe", 0.25, &actions, &[]).unwrap();
         assert_eq!(p.name, "Demo");
         assert_eq!(p.main_scene.as_deref(), Some("res://a.orbe"));
         assert_eq!(p.input.bindings("jump").len(), 2);
         // An action without inputs is left out, as in a file, so it round-trips.
         assert_eq!(Project::from_text(&p.to_text()).unwrap(), p);
         assert_eq!(p.input.actions().count(), 1);
-        let none = Project::from_parts("", "", 0.0, &[]).unwrap();
+        let none = Project::from_parts("", "", 0.0, &[], &[]).unwrap();
         assert_eq!((none.name.as_str(), none.main_scene), ("Untitled", None));
         for (name, scene, dead, action, inputs) in [
             ("a\u{7}b", "", 0.0, "x", ""),
@@ -421,7 +607,7 @@ mod tests {
         ] {
             let parts = [(action.to_string(), inputs.to_string())];
             assert!(
-                Project::from_parts(name, scene, dead, &parts).is_err(),
+                Project::from_parts(name, scene, dead, &parts, &[]).is_err(),
                 "{name:?} {scene:?} {dead} {action:?} {inputs:?}"
             );
         }
@@ -460,5 +646,23 @@ mod tests {
             "{e}"
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn autoloads_come_back_and_bad_ones_are_refused() {
+        let text = "orbe_project 1\n[autoload]\nMusic = \"res://music.orbe\"\n\
+                    Save = \"res://save.orbe\"\n[input]\n";
+        let p = Project::from_text(text).unwrap();
+        assert_eq!(p.autoload.len(), 2);
+        assert_eq!(p.autoload[0].0, "Music");
+        assert_eq!(Project::from_text(&p.to_text()).unwrap(), p);
+        for bad in [
+            "a/b = \"res://x.orbe\"",
+            "A = \"x.orbe\"",
+            "A = \"res://x.orbe\"\nA = \"res://y.orbe\"",
+        ] {
+            let text = format!("orbe_project 1\n[autoload]\n{bad}\n");
+            assert!(Project::from_text(&text).is_err(), "{bad}");
+        }
     }
 }

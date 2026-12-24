@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: MIT
+#![allow(
+    missing_docs,
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::indexing_slicing
+)]
+
+use orbe_core::Variant;
+use orbe_math::{Color, Vec3};
+use orbe_render3d::{
+    build_scene3d_with, model_paths, render3d, Camera3d, Material, Mesh, Model3d, ModelPart,
+    Models, Skin,
+};
+use orbe_scene::SceneTree;
+use std::sync::Arc;
+
+fn scene() -> SceneTree {
+    let mut t = SceneTree::new("World", "Node3D").unwrap();
+    let root = t.root();
+    for (name, x) in [("A", -1.0), ("B", 1.0)] {
+        let n = t.add_child(root, name, "MeshInstance3D").unwrap();
+        t.set_property(n, "mesh", Variant::from("art/Vase.GLB"))
+            .unwrap();
+        t.set_property(n, "position", Variant::Vec3(Vec3::new(x, 0.0, 0.0)))
+            .unwrap();
+    }
+    t
+}
+
+/// A square facing +Z with a picture: red on the left, clear on the right.
+fn picture_square(cutoff: Option<f32>, double_sided: bool) -> Model3d {
+    let mesh = Mesh::new(
+        vec![
+            Vec3::new(-1.0, -1.0, 0.0),
+            Vec3::new(1.0, -1.0, 0.0),
+            Vec3::new(1.0, 1.0, 0.0),
+            Vec3::new(-1.0, 1.0, 0.0),
+        ],
+        vec![Vec3::Z; 4],
+        vec![0, 1, 2, 0, 2, 3],
+    )
+    .unwrap()
+    .with_uvs(vec![[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]])
+    .unwrap();
+    let texture = orbe_render::Texture::from_rgba8(
+        4,
+        1,
+        &[255, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 0, 0, 255, 0, 0],
+    )
+    .unwrap();
+    Model3d::of(vec![ModelPart {
+        node: None,
+        bones: None,
+        shapes: None,
+        mesh: Arc::new(mesh),
+        material: Material {
+            albedo: Color::new(1.0, 1.0, 1.0, 1.0),
+            ..Material::default()
+        },
+        skin: Skin {
+            texture: Some(Arc::new(texture)),
+            cutoff,
+            double_sided,
+            ..Skin::default()
+        },
+    }])
+}
+
+/// The picture of the square seen from `z`, sampled a quarter of the way in from each side.
+fn seen(model: Model3d, z: f32) -> [[u8; 4]; 2] {
+    let tree = scene();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let mut s = build_scene3d_with(&tree, &models);
+    s.objects.truncate(1);
+    s.objects[0].world = orbe_math::Mat4::IDENTITY;
+    s.ambient = Color::new(1.0, 1.0, 1.0, 1.0);
+    let turn = if z < 0.0 {
+        orbe_math::Mat4::from_quat(
+            orbe_math::Quat::from_axis_angle(Vec3::Y, std::f32::consts::PI).unwrap(),
+        )
+    } else {
+        orbe_math::Mat4::IDENTITY
+    };
+    s.camera = Some(Camera3d {
+        world: orbe_math::Mat4::from_translation(Vec3::new(0.0, 0.0, z)) * turn,
+        ..Camera3d::default()
+    });
+    let image = render3d(&s, 40, 40, Color::new(0.0, 0.0, 1.0, 1.0)).unwrap();
+    [15usize, 25].map(|x| {
+        let at = (20 * 40 + x) * 4;
+        image.pixels()[at..at + 4].try_into().unwrap()
+    })
+}
+
+#[test]
+fn every_part_of_a_model_is_placed_by_each_node_that_names_it() {
+    let tree = scene();
+    assert_eq!(
+        model_paths(&tree).into_iter().collect::<Vec<_>>(),
+        ["art/Vase.GLB"]
+    );
+    // Not read yet: nothing is drawn in its place.
+    assert!(build_scene3d_with(&tree, &Models::default())
+        .objects
+        .is_empty());
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", picture_square(None, false));
+    let s = build_scene3d_with(&tree, &models);
+    assert_eq!(s.objects.len(), 2);
+    assert!(s.objects.iter().all(|o| o.source.is_some()));
+}
+
+#[test]
+fn the_picture_colours_the_surface_and_cuts_it() {
+    let [left, right] = seen(picture_square(None, false), 2.5);
+    assert!(left[0] > 200 && left[1] < 40, "{left:?}");
+    assert!(right[1] > 200 && right[0] < 40, "{right:?}");
+    // With a cutoff the clear half shows what is behind.
+    let [left, right] = seen(picture_square(Some(0.5), false), 2.5);
+    assert!(left[0] > 200, "{left:?}");
+    assert!(right[2] > 200 && right[1] < 40, "{right:?}");
+}
+
+#[test]
+fn only_a_two_sided_surface_shows_its_back() {
+    let [a, b] = seen(picture_square(None, false), -2.5);
+    assert!(a[2] > 200 && b[2] > 200, "{a:?} {b:?}");
+    let [a, b] = seen(picture_square(None, true), -2.5);
+    assert!(a[2] < 40 && b[2] < 40, "{a:?} {b:?}");
+}
+
+#[test]
+fn a_model_file_that_cannot_be_read_is_an_error() {
+    assert!(Model3d::read(b"glTF", &mut |_| Err("none".into())).is_err());
+}
+
+#[test]
+fn a_model_animation_the_file_does_not_have_leaves_it_at_rest() {
+    let mut tree = scene();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", picture_square(None, false));
+    let rest = build_scene3d_with(&tree, &models);
+    let nodes: Vec<_> = tree.subtree(tree.root());
+    for h in nodes {
+        tree.set_property(h, "model_animation", orbe_core::Variant::Str("walk".into()))
+            .unwrap();
+    }
+    let asked = build_scene3d_with(&tree, &models);
+    let worlds = |s: &orbe_render3d::Scene3d| s.objects.iter().map(|o| o.world).collect::<Vec<_>>();
+    assert_eq!(worlds(&rest), worlds(&asked));
+}
+
+/// One triangle with a shape key that pulls its second corner one unit along X.
+const MORPH: &str = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":2,"targets":[{"POSITION":1}]}]}],"buffers":[{"byteLength":78,"uri":"data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAIA"}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":36},{"buffer":0,"byteOffset":72,"byteLength":6}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"},{"bufferView":1,"componentType":5126,"count":3,"type":"VEC3"},{"bufferView":2,"componentType":5123,"count":3,"type":"SCALAR"}]}"#;
+
+#[test]
+fn shape_weights_move_a_model_without_an_animation() {
+    let mut tree = scene();
+    let model = Model3d::read(MORPH.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let widest = |tree: &SceneTree| {
+        let s = build_scene3d_with(tree, &models);
+        s.objects[0]
+            .mesh
+            .positions()
+            .iter()
+            .fold(0.0_f32, |w, p| w.max(p.x))
+    };
+    assert_eq!(widest(&tree), 1.0);
+    for h in tree.subtree(tree.root()) {
+        let weights = Variant::Array(vec![Variant::Float(0.5)]);
+        tree.set_property(h, "shape_weights", weights).unwrap();
+    }
+    assert_eq!(widest(&tree), 1.5);
+}
+
+/// One triangle whose node `body` has a bone `hand` that `reach` slides from one unit to three.
+const ARM: &str = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"name":"body","mesh":0,"children":[1]},{"name":"hand","translation":[1,0,0]}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}],"buffers":[{"byteLength":76,"uri":"data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAABAAIAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAQEAAAAAAAAAAAA=="}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":6},{"buffer":0,"byteOffset":44,"byteLength":8},{"buffer":0,"byteOffset":52,"byteLength":24}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"},{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"},{"bufferView":2,"componentType":5126,"count":2,"type":"SCALAR"},{"bufferView":3,"componentType":5126,"count":2,"type":"VEC3"}],"animations":[{"name":"reach","samplers":[{"input":2,"output":3}],"channels":[{"sampler":0,"target":{"node":1,"path":"translation"}}]}]}"#;
+
+#[test]
+fn a_bone_attachment_follows_the_bone_of_its_parent() {
+    let mut tree = scene();
+    let model = Model3d::read(ARM.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let root = tree.root();
+    let body = tree.child_named(root, "A").unwrap();
+    let held = tree.add_child(body, "Held", "BoneAttachment3D").unwrap();
+    tree.set_property(held, "bone_name", Variant::from("hand"))
+        .unwrap();
+    let thing = tree.add_child(held, "Thing", "MeshInstance3D").unwrap();
+    tree.set_property(thing, "mesh", Variant::from("cube"))
+        .unwrap();
+    let across = |tree: &SceneTree| {
+        let s = build_scene3d_with(tree, &models);
+        let o = s.objects.iter().find(|o| o.source == Some(thing)).unwrap();
+        o.world.transform_point(Vec3::ZERO).x
+    };
+    // The body stands at -1; the hand is one unit further along.
+    assert_eq!(across(&tree), 0.0);
+    tree.set_property(body, "model_animation", Variant::from("reach"))
+        .unwrap();
+    tree.set_property(body, "model_time", Variant::Float(1.0))
+        .unwrap();
+    tree.set_property(body, "model_loop", Variant::Bool(false))
+        .unwrap();
+    assert_eq!(across(&tree), 2.0);
+}

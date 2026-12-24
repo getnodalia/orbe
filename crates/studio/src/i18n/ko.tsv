@@ -1,0 +1,898 @@
+1 Shadow	1 그림자
+1024 Shadows	1024 그림자
+16 Shadows	16 그림자
+16x (Slow)	16배 (느림)
+256 Shadows	256 그림자
+2D	2D
+2× (Average)	2배 (보통)
+2× (Faster)	2배 (더 빠름)
+3D	3D
+3D model	3D 모델
+3D model from a file…	파일에서 3D 모델…
+4 Shadows	4 그림자
+4× (Fast)	4배 (빠름)
+4× (Slow)	4배 (느림)
+64 Shadows	64 그림자
+6DOFJoint	6DOFJoint
+8× (Average)	8배 (보통)
+8× (Slowest)	8배 (가장 느림)
+A body or area comes into this area	물체 또는 영역이 이 영역에 들어올 때
+A body or area leaves this area	물체 또는 영역이 이 영역에서 나갈 때
+A direction from four actions	네 가지 동작으로 정해지는 방향
+A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
+A number at random between two	두 값 사이의 임의의 숫자
+A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
+A script can call	스크립트에서 호출할 수 있음
+A value arrives from another player	다른 플레이어로부터 값이 도착함
+ACES	ACES
+About {}	{} 정보
+Absolute	절대
+Accessibility	접근성
+Action	액션
+Active	활성
+Add	추가
+Add Upward Velocity	위쪽 속도 더하기
+Add Velocity	속도 더하기
+Add action	동작 추가
+Add autoload	자동 로드 추가
+Add bus	버스 추가
+Add key	키 추가
+Add node	노드 추가
+Add property	속성 추가
+Add to group	그룹에 추가
+Added {}	{} 추가됨
+Align	정렬
+Align to Velocity	속도에 맞춤
+All	전체
+All at once	한꺼번에
+Alpha	알파
+Alpha Edge Blend	알파 가장자리 혼합
+Alpha Edge Clip	알파 가장자리 자르기
+Alpha Hash	알파 해시
+Always	항상
+Always (Slow)	항상 (느림)
+Always Show	항상 표시
+Ambient light	환경광
+Amount	양
+An item of a list of several is picked or left	다중 선택 목록의 항목이 선택되거나 해제됨
+An item of this list is chosen	이 목록에서 항목 하나가 선택됨
+Anchors	앵커
+Angle	각도
+Animating	애니메이션 재생 중
+Animation	애니메이션
+Another player joins	다른 플레이어가 참가함
+Another player leaves	다른 플레이어가 나감
+Another scene…	다른 씬…
+Another tab is shown	다른 탭이 표시됨
+Any	아무거나
+Appearance	모양
+Application Menu	애플리케이션 메뉴
+Arbitrary	임의
+Area	영역
+AreaLight3D Atlas	AreaLight3D 아틀라스
+AreaLight3D Cluster	AreaLight3D 클러스터
+Arrow	화살표
+Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
+Assertive	적극적
+Assistant	어시스턴트
+At rest	정지 상태
+At the end	끝에서
+At the end and expand	끝에서 확장
+At the start	시작에서
+Attenuation	감쇠
+Audio buses	오디오 버스
+Auto	자동
+Autoloads	자동 로드
+Autoplay	자동 재생
+Autostart	자동 시작
+Back	뒤로
+Base colour	기본 색상
+Based on Application Locale	앱 로케일 기준
+Based on System Locale	시스템 로케일 기준
+Basis	기저
+Before every physics step	모든 물리 단계 전
+Begin	시작
+Begin to End	시작에서 끝으로
+Bevel	베벨
+Bilinear (Fastest)	바이리니어 (가장 빠름)
+Bilinear (Left and Right)	바이리니어 (좌우)
+Bilinear (Top and Bottom)	바이리니어 (상하)
+Billboard	빌보드
+Block	블록
+Blue	파랑
+Body A	물체 A
+Body B	물체 B
+Both	둘 다
+Both sides	양면
+Bottom	아래
+Bottom Left	왼쪽 아래
+Bottom Right	오른쪽 아래
+Bottom Wide	아래 넓게
+Bottom and Right	아래 및 오른쪽
+Bottom edge	아래쪽 가장자리
+Bottom margin	아래 여백
+Bottom to Top	아래에서 위로
+Bounce	튕기기
+Boundary	경계
+Boundless ground	무한 바닥
+Box	상자
+Box (Local)	상자 (로컬)
+Busy	바쁨
+Button Press	버튼 누름
+Button Release	버튼 놓음
+Call a function	함수 호출
+Call a function later	나중에 함수 호출
+Call a function of another script	다른 스크립트의 함수 호출
+Calls and sounds	호출과 소리
+Camera	카메라
+Can Drop	놓을 수 있음
+Can be seen	보임
+Cancel	취소
+Cancel button	취소 버튼
+Cannot find the editor's folder	편집기 폴더를 찾을 수 없습니다
+Canvas Items	캔버스 항목
+Capsule	캡슐
+Cast Ray	광선 발사
+Cast Shape	도형 발사
+Center	가운데
+Center Bottom	가운데 아래
+Center Left	가운데 왼쪽
+Center Right	가운데 오른쪽
+Center Top	가운데 위
+Center of Main Window Screen	주 창이 있는 화면의 중앙
+Center of Other Screen	다른 화면의 중앙
+Center of Primary Screen	기본 화면의 중앙
+Center of Screen With Keyboard Focus	키보드 포커스가 있는 화면의 중앙
+Center of Screen With Mouse Pointer	마우스 포인터가 있는 화면의 중앙
+Centered	가운데 정렬
+Centred	가운데 정렬
+Centred and expand	가운데 정렬 후 확장
+Change a property of a node	노드의 속성 변경
+Change the game's language	게임 언어 바꾸기
+Character	문자
+Characters After Shaping	형성 후 문자
+Characters Before Shaping	형성 전 문자
+Circ	원형
+Circle	원
+Clamp to Border	테두리에 고정
+Clamp to Edge	가장자리에 고정
+Click	클릭
+Clip + Draw	자르기 + 그리기
+Clip Only	자르기만
+Clockwise	시계 방향
+Clockwise and Counter Clockwise	시계 방향 및 반시계 방향
+Close	닫기
+Closed	닫힘
+Collision	충돌
+Colour	색
+Colour at the end	끝에서의 색
+Colours at birth	생성 시 색
+Colours over life	수명 동안의 색
+Columns	열
+Combine	결합
+Combine-Replace	결합-교체
+Cone (Local)	원뿔 (로컬)
+ConeJoint	ConeJoint
+Conform to controller	컨트롤러에 맞춤
+Connect	연결
+Connect…	연결…
+Constant Color	상수 색상
+Container	컨테이너
+Continue	계속
+Convex solid	볼록 솔리드
+Conveyor	컨베이어
+Copy	복사
+Corridorfunnel	Corridorfunnel
+Could not start the export	내보내기를 시작할 수 없습니다
+Counter Clockwise	반시계 방향
+Cover	덮기
+Create an animation to move the nodes beside this player	이 플레이어 옆의 노드를 움직이는 애니메이션 만들기
+Cross	십자
+Cross-fade (s)	크로스페이드(초)
+Cube	큐브
+Cubic	3차
+Curve graph	곡선 그래프
+Custom	사용자 지정
+Custom Color	사용자 지정 색상
+Custom Sky	사용자 지정 하늘
+Cut	잘라내기
+Cylinder	원기둥
+Cylinder (Local)	원기둥 (로컬)
+Damping	감쇠
+Dark	어둡게
+Dead zone	데드존
+Decal Atlas	데칼 아틀라스
+Decal Cluster	데칼 클러스터
+Default	기본값
+Deferred	지연
+Delete	삭제
+Delete animation	애니메이션 삭제
+Delete key	키 삭제
+Dependencies	종속성
+Depth	깊이
+Desktop	데스크톱
+Dialog	대화 상자
+Directed Points	방향 있는 점
+Direction	방향
+Directional Shadow Map	방향성 그림자 맵
+Directional Shadow Splits	방향성 그림자 분할
+Disable Mesh LOD	메시 LOD 끄기
+Disabled	비활성화
+Disabled (Fastest)	비활성화 (가장 빠름)
+Discard	버리기
+Distance	거리
+Do Nothing	아무 것도 하지 않음
+Dominant	우세
+Dots	점
+Double-Sided	양면
+Double-click to add to the scene	더블클릭하여 씬에 추가
+Double-click to open	더블클릭하여 열기
+Drag	드래그
+Drag Center	중심 드래그
+Drag to turn, Shift-drag to slide, scroll to zoom	드래그로 회전, Shift+드래그로 이동, 스크롤로 확대/축소
+Drags sideways	좌우로 드래그
+Drags up and down	위아래로 드래그
+Dual Paraboloid	이중 파라볼로이드
+Duplicate	복제
+Dynamic	동적
+Edge fade	가장자리 페이드
+Edgecentered	Edgecentered
+Edges	가장자리
+Edit	편집
+Edit script	스크립트 편집
+Elastic	탄성
+Ellipsis	생략 부호
+Ellipsis (6+ Characters)	생략 부호 (6자 이상)
+Ellipsis (Always)	생략 부호 (항상)
+Ellipsoid (Local)	타원체 (로컬)
+Email	이메일
+Emitting	방출 중
+Empty a cell of a layer	레이어 셀 비우기
+Empty scene	빈 씬
+Enabled	활성화됨
+End	끝
+End to Begin	끝에서 시작으로
+Ends slowly	천천히 끝남
+Energy	에너지
+Enter is pressed in this field	이 필드에서 Enter를 누름
+Environment	환경
+Even	짝수
+Every frame	매 프레임
+Exclusive Fullscreen	배타적 전체 화면
+Expand	확장
+Expected {}	{} 예상됨
+Expo	지수
+Export game	게임 내보내기
+Export the model as a .glb file, or move it into the project	모델을 .glb 파일로 내보내거나 프로젝트로 옮기기
+Exported {}	{} 내보냄
+Exporting the game	게임 내보내는 중
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (빠름)
+FSR 2.2 (Slow)	FSR 2.2 (느림)
+FXAA (Fast)	FXAA (빠름)
+Far	먼
+Fastest	가장 빠름
+Field of view	시야각
+File	파일
+File System	파일 시스템
+Files	파일
+Fill	채우기
+Fill (F)	채우기 (F)
+Fill and expand	채우고 확장
+Filmic	필름
+Filter	필터
+First frame	첫 프레임
+Fit	맞춤
+Fit Height	높이 맞춤
+Fit Height Proportional	비율 유지 높이 맞춤
+Fit Width	너비 맞춤
+Fit Width Proportional	비율 유지 너비 맞춤
+Fit to LineEdit	LineEdit에 맞춤
+Fit to Text	텍스트에 맞춤
+Fixed	고정
+Fixed Top Left	왼쪽 위 고정
+Flip horizontally	가로로 뒤집기
+Flip vertically	세로로 뒤집기
+Floating	떠 있음
+Floats	떠다님
+Floor hold	바닥에서 유지
+Following	따라가는 중
+Following a path	경로를 따라가기
+Follows smoothly	부드럽게 따라감
+Font	글꼴
+Forbidden	금지됨
+Force Continuous	강제 연속
+Force Hide	강제 숨기기
+Force Show	강제 표시
+Fractional	소수
+Frame	프레임
+Frames	프레임
+Frames per second	초당 프레임
+Friction	마찰
+From	시작
+From -1 to 1 between two actions	두 동작 사이 -1에서 1까지
+Frozen	고정됨
+Frustum	절두체
+Full	전체
+Full Rect	전체 사각형
+Fullscreen	전체 화면
+Function	함수
+Function name	함수 이름
+Functions	함수
+Game	게임
+Game view	게임 뷰
+General	일반
+Give the layer a texture or a colour in the inspector	인스펙터에서 레이어에 텍스처나 색을 지정하세요
+Give the signal and the function a name	시그널과 함수에 이름을 지정하세요
+Glyphs (Layout Direction)	글리프 (레이아웃 방향)
+Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
+Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
+Go to another scene	다른 씬으로 이동
+Gravity	중력
+Green	녹색
+Grounded	바닥에 닿음
+Group name	그룹 이름
+Groups	그룹
+HCenter Wide	가운데 넓게 (가로)
+Hears here	여기서 듣기
+Height	높이
+Height Controls Width	높이가 너비를 제어
+Help	도움말
+Help Menu	도움말 메뉴
+Hidden	숨김
+Hidden and Collapsed	숨김 및 접힘
+Hide	숨기기
+High	높음
+HingeJoint	HingeJoint
+Horizontal Resize	가로 크기 조절
+Horizontal Split	가로 분할
+Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
+Humanoid	휴머노이드
+I-Beam	I-빔
+Idle	대기
+Ignore	무시
+Ignore Size	크기 무시
+Image	이미지
+Image offset	이미지 오프셋
+Image tiling	이미지 반복
+Immediate	즉시
+Imported {}	{} 가져옴
+In	들어옴
+InOut	들어옴-나감
+Index	인덱스
+Inherit	상속
+Inherited	상속됨
+Inputs	입력
+Inspector	인스펙터
+Integer	정수
+Interface	인터페이스
+Internal Buffer	내부 버퍼
+Intersection	교차
+Inverse	역
+Inverse Square	역제곱
+Is on	켜짐
+It cannot be moved there	그곳으로는 이동할 수 없습니다
+Join the game of a host	호스트의 게임에 참가
+Joining the host did not work	호스트 참가에 실패함
+Joint	조인트
+Jumps	점프
+Keep	유지
+Keep Active	활성 상태 유지
+Keep Aspect	비율 유지
+Keep Aspect Centered	가운데 정렬하며 비율 유지
+Keep Aspect Covered	덮으며 비율 유지
+Keep Centered	가운데 유지
+Keep Height	높이 유지
+Keep Size	크기 유지
+Keep Width	너비 유지
+Keep the banner on screen	배너를 화면에 유지
+KeepActive	KeepActive
+Keyboard shortcuts	키보드 단축키
+Kind	종류
+Kinematic	키네마틱
+Landscape	가로 방향
+Largest	가장 큼
+Last frame	마지막 프레임
+Layer	레이어
+Least braking	제동 최소
+Leave the network game	네트워크 게임 나가기
+Left	왼쪽
+Left Hand	왼손
+Left Wide	왼쪽 넓게
+Left edge	왼쪽 가장자리
+Left margin	왼쪽 여백
+Left to Right	왼쪽에서 오른쪽
+Left-to-Right	왼쪽에서 오른쪽
+Length	길이
+Lifetime	수명
+Light	빛
+Light Only	빛만
+Light and Sky	빛과 하늘
+Lighting	조명
+Limited	제한됨
+Line	선
+Line {}	{} 줄
+Linear	선형
+Linear Mipmap	선형 밉맵
+Linear Mipmap Anisotropic	선형 이방성 밉맵
+Lines	줄
+List	목록
+Listen to a signal of a node	노드의 시그널 듣기
+Loading banner	로딩 배너
+Local Billboard	로컬 빌보드
+Logarithmic	로그
+Looks at	바라보는 곳
+Loop	루프
+Low	낮음
+Made of	구성 요소
+Main Diagonal Resize	주 대각선 크기 조절
+Main Thread	메인 스레드
+Main menu	메인 메뉴
+Main scene	메인 씬
+Make Static	정적으로 만들기
+Margin	여백
+Mass	질량
+Material	재질
+Maximize	최대화
+Maximize First	먼저 최대화
+Maximized	최대화됨
+Medium	중간
+Mesh	메시
+Message	메시지
+MetalFX (Spatial - Fast)	MetalFX (공간 - 빠름)
+MetalFX (Temporal - Slow)	MetalFX (시간 - 느림)
+Metallic	금속성
+Middle	가운데
+Minimize	최소화
+Minimized	최소화됨
+Mirror	거울
+Mirror Clamp to Edge	거울 가장자리 고정
+Mirrored Repeat	거울 반복
+Mix	혼합
+Moment (s)	모멘트 (초)
+More properties	더 많은 속성
+Most braking	최대 제동
+Motion Vectors	모션 벡터
+Motor	모터
+Move	이동
+Move (V)	이동 (V)
+Move a character, sliding along walls	캐릭터를 벽을 따라 미끄러지며 이동
+Move a tile layer	타일 레이어 이동
+Move to	다음으로 이동
+Move until something is hit	무언가에 부딪힐 때까지 이동
+Moved; {} scenes updated	이동됨; 씬 {}개 업데이트됨
+Moves	이동함
+Multi	다중
+Multiline	여러 줄
+Name	이름
+Near	가까움
+Nearest	가장 가까움
+Nearest (Fastest)	가장 가까움 (가장 빠름)
+Nearest Mipmap	가장 가까운 밉맵
+Nearest Mipmap Anisotropic	가장 가까운 이방성 밉맵
+Never	안 함
+Never Show	표시 안 함
+New	새로 만들기
+New action	새 동작
+New scene based on this one	이것을 기반으로 한 새 씬
+New script	새 스크립트
+Next Frame	다음 프레임
+No errors	오류 없음
+No node matches	일치하는 노드 없음
+No variables here	여기에는 변수가 없습니다
+Nodalia	Nodalia
+Node	노드
+None	없음
+None (Fast)	없음 (빠름)
+None set	설정 안 됨
+Normal Buffer	노멀 버퍼
+Nothing closes this space in	이 공간을 닫는 것이 없음
+Nothing is connected to this node's signals	이 노드의 시그널에 연결된 것이 없음
+Nothing is selected	선택된 항목 없음
+Number	숫자
+OK button	확인 버튼
+Occlusion Culling Buffer	오클루전 컬링 버퍼
+Off	끔
+Offset	오프셋
+OmniLight3D Cluster	OmniLight3D 클러스터
+On	켬
+On Hover	마우스 올렸을 때
+Once	한 번
+Once (Fast)	한 번 (빠름)
+One	하나
+One shot	한 번 재생
+One way	단방향
+Only the view	뷰만 보기
+Opaque Pre-Pass	불투명 사전 패스
+Open	열기
+Open Any	아무거나 열기
+Open File	파일 열기
+Open Files	파일 열기
+Open Folder	폴더 열기
+Opened {}	{} 열림
+Orbe scene	Orbe 씬
+Oriented	방향 지정
+Orthogonal	직교
+Orthogonal (Fast)	직교 (빠름)
+Out	나감
+OutIn	나감-들어옴
+Output	출력
+Overdraw	오버드로
+Overlay	오버레이
+PCF13 (Slow)	PCF13 (느림)
+PCF5 (Average)	PCF5 (보통)
+PSSM 2 Splits (Average)	PSSM 2분할 (보통)
+PSSM 4 Splits (Slow)	PSSM 4분할 (느림)
+Paint (B)	페인트 (B)
+Paint tiles	타일 칠하기
+Painting with the layer's colour	레이어 색상으로 칠하기
+Panorama	파노라마
+Parent	부모
+Part of Nodalia · Creator	Nodalia · Creator의 일부
+Particles	파티클
+Pass (Propagate Up)	통과 (위로 전파)
+Pass through	통과
+Password	비밀번호
+Paste inside	안에 붙여넣기
+Path	경로
+Pausable	일시 정지 가능
+Pause or resume the game	게임 일시 정지 또는 재개
+Performance	성능
+Perspective	원근
+Phone	휴대폰
+Physics	물리
+Pick a node in the scene or in the view	씬이나 뷰에서 노드를 고르세요
+PinJoint	PinJoint
+Pixels	픽셀
+Plane	평면
+Play	재생
+Play a sound	소리 재생
+Play on start	시작 시 재생
+Play or stop	재생 또는 정지
+Playing	재생 중
+Plays	재생함
+Point	점
+Pointing Hand	가리키는 손
+Points	점
+Polite	정중함
+Polygon	다각형
+Position	위치
+Preferences	환경설정
+Pressed by sliding in	밀어 들어오면 눌림
+Pressed texture	눌렸을 때 텍스처
+Project	프로젝트
+Project name	프로젝트 이름
+Project settings	프로젝트 설정
+Properties	속성
+Push a rigid body	강체 밀기
+Put a scene in the game	게임에 씬 넣기
+Put a tile in a layer	레이어에 타일 넣기
+Put it in the open scene	열린 씬에 넣기
+Quad	쿼드
+Quart	4차
+Quaternion	쿼터니언
+Quint	5차
+Radius	반지름
+Range	범위
+Ray	광선
+Reaches	도달함
+Read a property of a node	노드의 속성 읽기
+Recessive	열성
+Rect	사각형
+Rectangle	직사각형
+Rectangle (R)	직사각형 (R)
+Red	빨강
+Redo	다시 실행
+ReflectionProbe Cluster	ReflectionProbe 클러스터
+Reinhard	Reinhard
+Remove	제거
+Remove a point	점 제거
+Rename	이름 바꾸기
+Renamed; {} scenes updated	이름 바뀜; 씬 {}개 업데이트됨
+Repeat	반복
+Repeats	반복함
+Replace	바꾸기
+Replace all	모두 바꾸기
+Replace with	다음으로 바꾸기
+Replace-Combine	바꾸기-결합
+Reserve	예약
+Reset	재설정
+Resources	리소스
+Restore	복원
+Reverse Lifetime	수명 역전
+Right	오른쪽
+Right Hand	오른손
+Right Wide	오른쪽 넓게
+Right click	오른쪽 클릭
+Right edge	오른쪽 가장자리
+Right margin	오른쪽 여백
+Right to Left	오른쪽에서 왼쪽
+Right-to-Left	오른쪽에서 왼쪽
+Ring	고리
+Rotation	회전
+Rotation Only	회전만
+Roughness	거칠기
+Round	둥글게
+Row	행
+Rows	행
+SDFGI Cascades	SDFGI 캐스케이드
+SDFGI Probes	SDFGI 프로브
+SMAA (Average)	SMAA (보통)
+Sample	샘플
+Save	저장
+Save as	다른 이름으로 저장
+Save project	프로젝트 저장
+Save the scene before exporting the game	게임을 내보내기 전에 씬을 저장하세요
+Save the scene before opening another one	다른 씬을 열기 전에 씬을 저장하세요
+Save the scene before renaming files	파일 이름을 바꾸기 전에 씬을 저장하세요
+Save the scene before renaming or moving files	파일 이름을 바꾸거나 옮기기 전에 씬을 저장하세요
+Save the scene first, so the model has a project to go in	모델이 들어갈 프로젝트가 생기도록 먼저 씬을 저장하세요
+Save the scene to see its project's files	프로젝트 파일을 보려면 씬을 저장하세요
+Saved {}	{} 저장됨
+Scale	배율
+Scene	씬
+Scene Luminance	씬 휘도
+Scene dock	장면 패널
+Scene file	씬 파일
+Scene inside	씬 내부
+Scene settings	씬 설정
+Scenes to import	가져올 씬
+Script	스크립트
+Scroll Pans	스크롤은 이동
+Scroll Zooms	스크롤은 확대/축소
+Search	검색
+Search (Ctrl+F)	검색 (Ctrl+F)
+Search nodes	노드 검색
+Secondary Diagonal Resize	보조 대각선 크기 조절
+Seconds since the game began	게임 시작 후 경과 초
+Segment	세그먼트
+Segments	세그먼트
+Select a node beside the player to key it	재생기 옆의 노드를 선택해 키를 지정하세요
+Select a node to write its script	스크립트를 작성할 노드를 선택하세요
+Select a node, put the playhead on a moment and press Add key	노드를 선택하고, 재생 헤드를 특정 시점에 두고 키 추가를 누르세요
+Self	자기 자신
+Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
+Shadow Atlas	그림자 아틀라스
+Shadows	그림자
+Shadows Only	그림자만
+Shape	형태
+Shape keys	셰이프 키
+Sharp	날카롭게
+Show	표시
+Show Active Only	활성 항목만 표시
+Show Always	항상 표시
+Show Never	표시 안 함
+Signal	시그널
+Signals	시그널
+Sine	사인
+Single	단일
+Size	크기
+Size at the end	끝에서 크기
+Size over life	수명 동안의 크기
+Skip parent	부모 건너뛰기
+Sky Only	하늘만
+SliderJoint	SliderJoint
+Slow at both ends	양 끝에서 느리게
+Slowest	가장 느림
+Smallest	가장 작게
+Smart	스마트
+Smooth	부드럽게
+Smooth curve	부드러운 곡선
+Snap to the grid while dragging	드래그하는 동안 격자에 맞춤
+Softness	부드러움
+Solid	솔리드
+Solids	솔리드
+Sound	소리
+Sound file	사운드 파일
+Source code	소스 코드
+SpecificBone	SpecificBone
+Speed	속도
+Sphere	구
+Sphere Surface	구 표면
+Spin	회전
+SpotLight3D Cluster	SpotLight3D 클러스터
+Spread	확산
+Spring	스프링
+Sprite	스프라이트
+Start	시작
+Starting…	시작하는 중…
+Starts at	시작 위치
+Starts slowly	천천히 시작
+Static	정적
+Steepest	가장 가파름
+Steps	단계
+Stereo	스테레오
+Stiffness	강성
+Stop	정지
+Stop listening to it	듣기 중지
+Stopped at line {}	{}번째 줄에서 멈춤
+Straight	직선
+Stream	스트림
+Strength	강도
+Stretch	늘이기
+Sub Thread	하위 스레드
+Subdivide	세분화
+Subtract	빼기
+Subtraction	빼기
+Surface	표면
+Surround	서라운드
+Swap the docks	패널 좌우 바꾸기
+Swing	흔들기
+System	시스템
+Tab to write it	Tab으로 입력
+Take a node out of the game	게임에서 노드 빼기
+Take a property to a value over time	시간에 따라 속성을 값까지 변경
+Tell whoever is connected	연결된 대상에게 알림
+Text	텍스트
+Texture	텍스처
+That file is not in the project	해당 파일은 프로젝트에 없습니다
+That name cannot be used	해당 이름은 사용할 수 없습니다
+The engine calls	엔진이 호출함
+The export stopped	내보내기가 중지됨
+The first thing between two points	두 점 사이에서 먼저 만나는 것
+The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
+The game's language	게임 언어
+The host is gone	호스트가 사라짐
+The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
+The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
+The navigation agent arrives	내비게이션 에이전트가 도착함
+The nodes inside a node	노드 안에 있는 노드
+The nodes of a group	그룹의 노드들
+The numbers of the other players	다른 플레이어들의 번호
+The player is missing: {}	재생기가 없습니다: {}
+The project file keeps its name	프로젝트 파일은 이름을 유지함
+The project file stays where it is	프로젝트 파일은 제자리에 남음
+The scene	씬
+The text of this field changes	이 필드의 텍스트가 바뀜
+The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
+The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
+The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
+The words of a key for a number of things	개수에 따른 키의 문구
+The words of a key in the game's language	게임 언어로 된 키의 문구
+Theme	테마
+There are too many models with that name	그 이름의 모델이 너무 많습니다
+There is already a file with that name	그 이름의 파일이 이미 있습니다
+There is no node to paste	붙여넣을 노드가 없습니다
+This button is pressed	이 버튼이 눌림
+This button is switched	이 버튼이 전환됨
+This folder has more files than are shown	이 폴더에는 표시된 것보다 파일이 많습니다
+This game has joined the host	이 게임이 호스트에 참가함
+This node	이 노드
+This node is in no group	이 노드는 어떤 그룹에도 속하지 않습니다
+This platform has no player to export with	이 플랫폼에는 내보낼 때 쓸 재생기가 없습니다
+This player's number	이 플레이어의 번호
+This script comes from another engine and does not run here	이 스크립트는 다른 엔진에서 왔으며 여기서는 실행되지 않습니다
+This slider or bar changes	이 슬라이더 또는 막대가 바뀜
+This timer runs out	이 타이머가 끝남
+Thumbnails	미리보기
+Tile	타일
+Tile Fit	타일 맞춤
+Tile size	타일 크기
+Tiles	타일
+Timeline	타임라인
+Timer	타이머
+Tint	틴트
+Title	제목
+To	대상
+Toggle	전환
+Tone curve	톤 커브
+Top	위
+Top Left	왼쪽 위
+Top Right	오른쪽 위
+Top Wide	위 넓게
+Top and Left	위 및 왼쪽
+Top edge	위쪽 가장자리
+Top margin	위 여백
+Top radius	위쪽 반지름
+Top to Bottom	위에서 아래로
+Touch button	터치 버튼
+TouchScreen Only	터치스크린 전용
+Trails	궤적
+Transform	변형
+Translations	번역
+Trim Characters	문자 단위로 줄이기
+Trim Nothing	자르지 않음
+Trim Words	단어 단위로 줄이기
+Turn a node to face a point	노드를 한 점을 향해 돌립니다
+Turns from	회전 시작
+Turns to	회전 끝
+Turns with the path	경로를 따라 회전
+Twist	비틀기
+Uncontrolled	제어되지 않음
+Undo	실행 취소
+Unexpected character {}	예기치 않은 문자 {}
+Union	합집합
+Unobstructed	막힘 없음
+Unsaved changes	저장되지 않은 변경 사항
+Unshaded	음영 없음
+Until ready	준비될 때까지
+Untitled	제목 없음
+Untitled scene	제목 없는 씬
+Upright	똑바로
+Use Add node to start building your game.	'노드 추가'를 사용해 게임 만들기를 시작하세요.
+User Data	사용자 데이터
+VCenter Wide	세로 가운데 넓게
+Value	값
+Velocity	속도
+Version {}	버전 {}
+Vertical	세로
+Vertical Resize	세로 크기 조절
+Vertical Split	세로 분할
+View	보기
+View Depth	뷰 깊이
+Viewport	뷰포트
+Visible	보임
+Volume	볼륨
+VoxelGI Albedo	VoxelGI 알베도
+VoxelGI Emission	VoxelGI 방출
+VoxelGI Lighting	VoxelGI 조명
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI 버퍼
+Wait	대기
+Wait time	대기 시간
+Walks	걷기
+Way out	출구
+Website	웹사이트
+What the game prints appears here	게임이 출력하는 내용이 여기에 표시됩니다
+When Moved (Fast)	이동 시 (빠름)
+When Parent Visible	부모가 보일 때
+When Paused	일시 정지 시
+When Touched	터치 시
+When Visible	보일 때
+When the node enters the game	노드가 게임에 들어올 때
+Where the pointer is	포인터가 있는 곳
+Whether a character stands on the floor	캐릭터가 바닥에 서 있는지 여부
+Whether an action is held	동작이 눌려 있는지 여부
+Whether an action was just pressed	동작이 막 눌렸는지 여부
+Whether an action was just released	동작이 막 떨어졌는지 여부
+Whether the game is paused	게임이 일시 정지되었는지 여부
+Whether there is a node there	그곳에 노드가 있는지 여부
+While playing, {}	재생 중, {}
+Width	너비
+Width Controls Height	너비가 높이를 제어
+Window Menu	창 메뉴
+Window controls	창 컨트롤
+Windowed	창 모드
+Wireframe	와이어프레임
+Word	단어
+Word (Smart)	단어 (스마트)
+Word Ellipsis	단어 생략 부호
+Word Ellipsis (6+ Characters)	단어 생략 부호 (6자 이상)
+Word Ellipsis (Always)	단어 생략 부호 (항상)
+Words	단어
+World (Global)	월드 (전역)
+Wrap	줄 바꿈
+Write its own script	직접 스크립트 작성
+Write to the output	출력에 쓰기
+X-Axis	X축
+Y-Axis	Y축
+Y-Billboard	Y 빌보드
+Z-Axis	Z축
+Zero	0
+Zoom	확대/축소
+a function name	함수 이름
+a loop variable	루프 변수
+a name after `.`	`.` 뒤의 이름
+a node that is gone	사라진 노드
+a parameter name	매개변수 이름
+a variable name	변수 이름
+animation	애니메이션
+bad number	잘못된 숫자
+cannot assign to this	이것에는 대입할 수 없습니다
+expected `,` or a closing bracket	`,` 또는 닫는 괄호가 필요합니다
+expected an expression	식이 필요합니다
+expected the end of the statement	문의 끝이 필요합니다
+files	파일
+functions can only be defined at the top level	함수는 최상위 수준에서만 정의할 수 있습니다
+game	게임
+integer is too large	정수가 너무 큽니다
+missing `}`	`}`가 없습니다
+nested too deeply	너무 깊게 중첩됨
+nodes	노드
+notes	메모
+script is too large	스크립트가 너무 큽니다
+string literal is too long	문자열 리터럴이 너무 깁니다
+unknown escape	알 수 없는 이스케이프
+unterminated string	닫히지 않은 문자열
+{} has no script yet	{}에 아직 스크립트가 없습니다
+{} nodes picked: changes go to those of this class	노드 {}개 선택됨: 변경 사항은 이 클래스의 노드에 적용됩니다
+{}: the file is too large	{}: 파일이 너무 큽니다

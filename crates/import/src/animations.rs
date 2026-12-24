@@ -509,7 +509,12 @@ fn target(
     }
     let parent = tree.node(player).and_then(Node::parent).unwrap_or(player);
     let there = tree.find(parent, &node).and_then(|h| tree.node(h));
-    let light = there.is_some_and(|n| n.kind() == "DirectionalLight3D");
+    let light = there.is_some_and(|n| {
+        matches!(
+            n.kind(),
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
+        )
+    });
     let own = match *names.as_slice() {
         ["rotation_degrees"] => {
             for k in &mut keys.keys {

@@ -90,9 +90,11 @@ pub(crate) fn bits(tree: &SceneTree, h: Handle<Node>, key: &str) -> u32 {
 /// How the scene's node moves.
 pub(crate) fn motion_of<S: Space>(tree: &SceneTree, h: Handle<Node>) -> Option<Motion> {
     Some(match kind_in::<S>(tree, h)? {
-        "RigidBody" if !flag(tree, h, "freeze", false) => Motion::Dynamic,
-        "RigidBody" if number(tree, h, "freeze_mode") == Some(1.0) => Motion::Kinematic,
-        "RigidBody" | "StaticBody" => Motion::Static,
+        "RigidBody" | "VehicleBody" if !flag(tree, h, "freeze", false) => Motion::Dynamic,
+        "RigidBody" | "VehicleBody" if number(tree, h, "freeze_mode") == Some(1.0) => {
+            Motion::Kinematic
+        }
+        "RigidBody" | "VehicleBody" | "StaticBody" => Motion::Static,
         "AnimatableBody" | "CharacterBody" => Motion::Kinematic,
         _ => return None,
     })
@@ -367,6 +369,23 @@ impl<S: Space> Bodies<S> {
         at: Option<S::Vector>,
     ) -> bool {
         self.strike(tree, h, |world, id| world.push(id, impulse, at))
+    }
+
+    /// Changes the speed of a rigid body by `by`, whatever it weighs.
+    pub(crate) fn hasten(
+        &mut self,
+        tree: &mut SceneTree,
+        h: Handle<Node>,
+        by: S::Vector,
+        keep: f32,
+    ) -> bool {
+        self.strike(tree, h, |world, id| match world.speeds(id) {
+            Some((velocity, _)) => {
+                world.set_velocity(id, velocity * keep + by);
+                true
+            }
+            None => false,
+        })
     }
 
     /// Turns a rigid body at once.

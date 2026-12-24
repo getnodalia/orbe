@@ -22,12 +22,15 @@
 mod clip;
 mod draw;
 mod font;
+mod lights;
 mod mesh;
 mod pick;
 mod pictures;
 mod raster;
+mod skin;
 mod text;
 mod texture;
+mod viewport;
 mod widgets;
 pub use widgets::letter_widths;
 
@@ -36,6 +39,7 @@ pub use draw::{
     MAX_POLYGON_POINTS,
 };
 pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
+pub use lights::{Light, Lighting, MAX_LIGHTS, MAX_WALLS, PLAIN_RADIUS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };
@@ -44,7 +48,7 @@ pub use pick::{
     bare_guides, guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick,
     scene_camera, world_to_image, world_transform, Guide, Shown,
 };
-pub use pictures::PICTURE_KEYS;
-pub use raster::{check_size, render, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
-pub use text::{measure as measure_text, MAX_LABEL_CHARS};
+pub use pictures::{picture_paths, PICTURE_KEYS};
+pub use raster::{check_size, render, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
+pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
 pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES};

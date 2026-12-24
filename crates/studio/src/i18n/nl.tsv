@@ -1,0 +1,898 @@
+1 Shadow	1 schaduw
+1024 Shadows	1024 schaduwen
+16 Shadows	16 schaduwen
+16x (Slow)	16x (Traag)
+256 Shadows	256 schaduwen
+2D	2D
+2× (Average)	2× (Gemiddeld)
+2× (Faster)	2× (Sneller)
+3D	3D
+3D model	3D-model
+3D model from a file…	3D-model uit een bestand…
+4 Shadows	4 schaduwen
+4× (Fast)	4× (Snel)
+4× (Slow)	4× (Traag)
+64 Shadows	64 schaduwen
+6DOFJoint	6DOFJoint
+8× (Average)	8× (Gemiddeld)
+8× (Slowest)	8× (Traagst)
+A body or area comes into this area	Een lichaam of gebied komt dit gebied binnen
+A body or area leaves this area	Een lichaam of gebied verlaat dit gebied
+A direction from four actions	Een richting uit vier acties
+A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
+A number at random between two	Een willekeurig getal tussen twee
+A scene cannot hold itself	Een scène kan zichzelf niet bevatten
+A script can call	Een script kan aanroepen
+A value arrives from another player	Er komt een waarde van een andere speler
+ACES	ACES
+About {}	Over {}
+Absolute	Absoluut
+Accessibility	Toegankelijkheid
+Action	Actie
+Active	Actief
+Add	Toevoegen
+Add Upward Velocity	Opwaartse snelheid toevoegen
+Add Velocity	Snelheid toevoegen
+Add action	Actie toevoegen
+Add autoload	Autoload toevoegen
+Add bus	Bus toevoegen
+Add key	Sleutel toevoegen
+Add node	Node toevoegen
+Add property	Eigenschap toevoegen
+Add to group	Toevoegen aan groep
+Added {}	{} toegevoegd
+Align	Uitlijnen
+Align to Velocity	Uitlijnen op snelheid
+All	Alle
+All at once	Allemaal tegelijk
+Alpha	Alfa
+Alpha Edge Blend	Alfa-randmenging
+Alpha Edge Clip	Alfa-randknipping
+Alpha Hash	Alfa-hash
+Always	Altijd
+Always (Slow)	Altijd (traag)
+Always Show	Altijd tonen
+Ambient light	Omgevingslicht
+Amount	Hoeveelheid
+An item of a list of several is picked or left	Een item van een meervoudige lijst wordt gekozen of losgelaten
+An item of this list is chosen	Een item uit deze lijst wordt gekozen
+Anchors	Ankers
+Angle	Hoek
+Animating	Animeren
+Animation	Animatie
+Another player joins	Een andere speler doet mee
+Another player leaves	Een andere speler gaat weg
+Another scene…	Een andere scène…
+Another tab is shown	Een ander tabblad wordt getoond
+Any	Elk
+Appearance	Uiterlijk
+Application Menu	Applicatiemenu
+Arbitrary	Willekeurig
+Area	Gebied
+AreaLight3D Atlas	AreaLight3D-atlas
+AreaLight3D Cluster	AreaLight3D-cluster
+Arrow	Pijl
+Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPRequest
+Assertive	Assertief
+Assistant	Assistent
+At rest	In rust
+At the end	Aan het einde
+At the end and expand	Aan het einde en uitbreiden
+At the start	Aan het begin
+Attenuation	Demping
+Audio buses	Audiobussen
+Auto	Auto
+Autoloads	Autoloads
+Autoplay	Automatisch afspelen
+Autostart	Automatisch starten
+Back	Terug
+Base colour	Basiskleur
+Based on Application Locale	Op basis van applicatietaal
+Based on System Locale	Op basis van systeemtaal
+Basis	Basis
+Before every physics step	Vóór elke natuurkundige stap
+Begin	Begin
+Begin to End	Begin tot einde
+Bevel	Afschuining
+Bilinear (Fastest)	Bilineair (snelst)
+Bilinear (Left and Right)	Bilineair (links en rechts)
+Bilinear (Top and Bottom)	Bilineair (boven en onder)
+Billboard	Billboard
+Block	Blok
+Blue	Blauw
+Body A	Lichaam A
+Body B	Lichaam B
+Both	Beide
+Both sides	Beide zijden
+Bottom	Onder
+Bottom Left	Linksonder
+Bottom Right	Rechtsonder
+Bottom Wide	Onder breed
+Bottom and Right	Onder en rechts
+Bottom edge	Onderrand
+Bottom margin	Ondermarge
+Bottom to Top	Van onder naar boven
+Bounce	Stuiteren
+Boundary	Grens
+Boundless ground	Grenzeloze grond
+Box	Doos
+Box (Local)	Doos (lokaal)
+Busy	Bezig
+Button Press	Knop ingedrukt
+Button Release	Knop losgelaten
+Call a function	Een functie aanroepen
+Call a function later	Een functie later aanroepen
+Call a function of another script	Een functie van een ander script aanroepen
+Calls and sounds	Oproepen en geluiden
+Camera	Camera
+Can Drop	Kan neerzetten
+Can be seen	Kan worden gezien
+Cancel	Annuleren
+Cancel button	Annuleerknop
+Cannot find the editor's folder	Kan de map van de editor niet vinden
+Canvas Items	Canvas-items
+Capsule	Capsule
+Cast Ray	Straal afvuren
+Cast Shape	Vorm afvuren
+Center	Midden
+Center Bottom	Midden onder
+Center Left	Midden links
+Center Right	Midden rechts
+Center Top	Midden boven
+Center of Main Window Screen	Midden van het hoofdvenster
+Center of Other Screen	Midden van een ander scherm
+Center of Primary Screen	Midden van het primaire scherm
+Center of Screen With Keyboard Focus	Midden van het scherm met toetsenbordfocus
+Center of Screen With Mouse Pointer	Midden van het scherm met muisaanwijzer
+Centered	Gecentreerd
+Centred	Gecentreerd
+Centred and expand	Gecentreerd en uitbreiden
+Change a property of a node	Een eigenschap van een node wijzigen
+Change the game's language	De taal van het spel wijzigen
+Character	Teken
+Characters After Shaping	Tekens na vormgeving
+Characters Before Shaping	Tekens vóór vormgeving
+Circ	Cirkelvormig
+Circle	Cirkel
+Clamp to Border	Vastklemmen aan rand
+Clamp to Edge	Vastklemmen aan kant
+Click	Klik
+Clip + Draw	Knippen + tekenen
+Clip Only	Alleen knippen
+Clockwise	Met de klok mee
+Clockwise and Counter Clockwise	Met en tegen de klok in
+Close	Sluiten
+Closed	Gesloten
+Collision	Botsing
+Colour	Kleur
+Colour at the end	Kleur aan het einde
+Colours at birth	Kleuren bij geboorte
+Colours over life	Kleuren tijdens het leven
+Columns	Kolommen
+Combine	Combineren
+Combine-Replace	Combineren-vervangen
+Cone (Local)	Kegel (lokaal)
+ConeJoint	ConeJoint
+Conform to controller	Aanpassen aan controller
+Connect	Verbinden
+Connect…	Verbinden…
+Constant Color	Constante kleur
+Container	Container
+Continue	Doorgaan
+Convex solid	Convexe massieve vorm
+Conveyor	Transportband
+Copy	Kopiëren
+Corridorfunnel	Corridorfunnel
+Could not start the export	Kon de export niet starten
+Counter Clockwise	Tegen de klok in
+Cover	Bedekken
+Create an animation to move the nodes beside this player	Maak een animatie om de nodes naast deze speler te verplaatsen
+Cross	Kruis
+Cross-fade (s)	Overvloeien (s)
+Cube	Kubus
+Cubic	Kubisch
+Curve graph	Curvegrafiek
+Custom	Aangepast
+Custom Color	Aangepaste kleur
+Custom Sky	Aangepaste lucht
+Cut	Knippen
+Cylinder	Cilinder
+Cylinder (Local)	Cilinder (lokaal)
+Damping	Demping
+Dark	Donker
+Dead zone	Dode zone
+Decal Atlas	Decal-atlas
+Decal Cluster	Decal-cluster
+Default	Standaard
+Deferred	Uitgesteld
+Delete	Verwijderen
+Delete animation	Animatie verwijderen
+Delete key	Sleutel verwijderen
+Dependencies	Afhankelijkheden
+Depth	Diepte
+Desktop	Bureaublad
+Dialog	Dialoog
+Directed Points	Gerichte punten
+Direction	Richting
+Directional Shadow Map	Richtingsschaduwkaart
+Directional Shadow Splits	Richtingsschaduwsplitsingen
+Disable Mesh LOD	Mesh-LOD uitschakelen
+Disabled	Uitgeschakeld
+Disabled (Fastest)	Uitgeschakeld (snelst)
+Discard	Weggooien
+Distance	Afstand
+Do Nothing	Niets doen
+Dominant	Dominant
+Dots	Stippen
+Double-Sided	Dubbelzijdig
+Double-click to add to the scene	Dubbelklik om aan de scène toe te voegen
+Double-click to open	Dubbelklik om te openen
+Drag	Slepen
+Drag Center	Midden slepen
+Drag to turn, Shift-drag to slide, scroll to zoom	Slepen om te draaien, Shift-slepen om te schuiven, scrollen om te zoomen
+Drags sideways	Sleept zijwaarts
+Drags up and down	Sleept omhoog en omlaag
+Dual Paraboloid	Dubbele paraboloïde
+Duplicate	Dupliceren
+Dynamic	Dynamisch
+Edge fade	Randvervaging
+Edgecentered	Edgecentered
+Edges	Randen
+Edit	Bewerken
+Edit script	Script bewerken
+Elastic	Elastisch
+Ellipsis	Weglatingsteken
+Ellipsis (6+ Characters)	Weglatingsteken (6+ tekens)
+Ellipsis (Always)	Weglatingsteken (altijd)
+Ellipsoid (Local)	Ellipsoïde (lokaal)
+Email	E-mail
+Emitting	Zendt uit
+Empty a cell of a layer	Een cel van een laag leegmaken
+Empty scene	Lege scène
+Enabled	Ingeschakeld
+End	Einde
+End to Begin	Einde tot begin
+Ends slowly	Eindigt langzaam
+Energy	Energie
+Enter is pressed in this field	Enter is ingedrukt in dit veld
+Environment	Omgeving
+Even	Even
+Every frame	Elk frame
+Exclusive Fullscreen	Exclusief volledig scherm
+Expand	Uitbreiden
+Expected {}	Verwacht {}
+Expo	Exponentieel
+Export game	Spel exporteren
+Export the model as a .glb file, or move it into the project	Exporteer het model als .glb-bestand, of verplaats het naar het project
+Exported {}	{} geëxporteerd
+Exporting the game	Het spel wordt geëxporteerd
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (Snel)
+FSR 2.2 (Slow)	FSR 2.2 (Traag)
+FXAA (Fast)	FXAA (Snel)
+Far	Ver
+Fastest	Snelst
+Field of view	Gezichtsveld
+File	Bestand
+File System	Bestandssysteem
+Files	Bestanden
+Fill	Vullen
+Fill (F)	Vullen (F)
+Fill and expand	Vullen en uitbreiden
+Filmic	Filmisch
+Filter	Filter
+First frame	Eerste frame
+Fit	Passend maken
+Fit Height	Hoogte passend maken
+Fit Height Proportional	Hoogte passend maken, proportioneel
+Fit Width	Breedte passend maken
+Fit Width Proportional	Breedte passend maken, proportioneel
+Fit to LineEdit	Passend maken voor LineEdit
+Fit to Text	Passend maken voor tekst
+Fixed	Vast
+Fixed Top Left	Vast linksboven
+Flip horizontally	Horizontaal spiegelen
+Flip vertically	Verticaal spiegelen
+Floating	Zwevend
+Floats	Zweeft
+Floor hold	Op de grond houden
+Following	Volgend
+Following a path	Een pad volgen
+Follows smoothly	Volgt soepel
+Font	Lettertype
+Forbidden	Verboden
+Force Continuous	Continu forceren
+Force Hide	Verbergen forceren
+Force Show	Tonen forceren
+Fractional	Breuk
+Frame	Frame
+Frames	Frames
+Frames per second	Frames per seconde
+Friction	Wrijving
+From	Van
+From -1 to 1 between two actions	Van -1 tot 1 tussen twee acties
+Frozen	Bevroren
+Frustum	Frustum
+Full	Vol
+Full Rect	Volledig rechthoek
+Fullscreen	Volledig scherm
+Function	Functie
+Function name	Functienaam
+Functions	Functies
+Game	Spel
+Game view	Spelweergave
+General	Algemeen
+Give the layer a texture or a colour in the inspector	Geef de laag een textuur of kleur in de inspecteur
+Give the signal and the function a name	Geef het signaal en de functie een naam
+Glyphs (Layout Direction)	Glyphs (lay-outrichting)
+Glyphs (Left-to-Right)	Glyphs (links naar rechts)
+Glyphs (Right-to-Left)	Glyphs (rechts naar links)
+Go to another scene	Ga naar een andere scène
+Gravity	Zwaartekracht
+Green	Groen
+Grounded	Op de grond
+Group name	Groepsnaam
+Groups	Groepen
+HCenter Wide	Midden breed horizontaal
+Hears here	Luistert hier
+Height	Hoogte
+Height Controls Width	Hoogte bepaalt breedte
+Help	Help
+Help Menu	Helpmenu
+Hidden	Verborgen
+Hidden and Collapsed	Verborgen en ingeklapt
+Hide	Verbergen
+High	Hoog
+HingeJoint	HingeJoint
+Horizontal Resize	Horizontaal formaat wijzigen
+Horizontal Split	Horizontaal splitsen
+Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+Humanoid	Humanoïde
+I-Beam	I-balk
+Idle	Inactief
+Ignore	Negeren
+Ignore Size	Grootte negeren
+Image	Afbeelding
+Image offset	Verschuiving van afbeelding
+Image tiling	Herhaling van afbeelding
+Immediate	Direct
+Imported {}	{} geïmporteerd
+In	In
+InOut	In-uit
+Index	Index
+Inherit	Overerven
+Inherited	Overgeërfd
+Inputs	Invoer
+Inspector	Inspecteur
+Integer	Geheel getal
+Interface	Interface
+Internal Buffer	Interne buffer
+Intersection	Doorsnede
+Inverse	Omgekeerd
+Inverse Square	Omgekeerd kwadraat
+Is on	Staat aan
+It cannot be moved there	Het kan daar niet worden verplaatst
+Join the game of a host	Meedoen met het spel van een host
+Joining the host did not work	Deelnemen bij de host is mislukt
+Joint	Gewricht
+Jumps	Springt
+Keep	Behouden
+Keep Active	Actief houden
+Keep Aspect	Verhouding behouden
+Keep Aspect Centered	Verhouding behouden, gecentreerd
+Keep Aspect Covered	Verhouding behouden, bedekkend
+Keep Centered	Gecentreerd houden
+Keep Height	Hoogte behouden
+Keep Size	Grootte behouden
+Keep Width	Breedte behouden
+Keep the banner on screen	Banner op het scherm houden
+KeepActive	KeepActive
+Keyboard shortcuts	Sneltoetsen
+Kind	Soort
+Kinematic	Kinematisch
+Landscape	Liggend
+Largest	Grootst
+Last frame	Laatste frame
+Layer	Laag
+Least braking	Minste remming
+Leave the network game	Het netwerkspel verlaten
+Left	Links
+Left Hand	Linkerhand
+Left Wide	Links breed
+Left edge	Linkerrand
+Left margin	Linkermarge
+Left to Right	Links naar rechts
+Left-to-Right	Links-naar-rechts
+Length	Lengte
+Lifetime	Levensduur
+Light	Licht
+Light Only	Alleen licht
+Light and Sky	Licht en lucht
+Lighting	Verlichting
+Limited	Beperkt
+Line	Lijn
+Line {}	Lijn {}
+Linear	Lineair
+Linear Mipmap	Lineaire mipmap
+Linear Mipmap Anisotropic	Anisotrope lineaire mipmap
+Lines	Lijnen
+List	Lijst
+Listen to a signal of a node	Luisteren naar een signaal van een node
+Loading banner	Laadbanner
+Local Billboard	Lokale billboard
+Logarithmic	Logaritmisch
+Looks at	Kijkt naar
+Loop	Lus
+Low	Laag
+Made of	Bestaat uit
+Main Diagonal Resize	Hoofddiagonaal formaat wijzigen
+Main Thread	Hoofdthread
+Main menu	Hoofdmenu
+Main scene	Hoofdscène
+Make Static	Statisch maken
+Margin	Marge
+Mass	Massa
+Material	Materiaal
+Maximize	Maximaliseren
+Maximize First	Eerst maximaliseren
+Maximized	Gemaximaliseerd
+Medium	Gemiddeld
+Mesh	Mesh
+Message	Bericht
+MetalFX (Spatial - Fast)	MetalFX (ruimtelijk - snel)
+MetalFX (Temporal - Slow)	MetalFX (temporeel - traag)
+Metallic	Metallic
+Middle	Midden
+Minimize	Minimaliseren
+Minimized	Geminimaliseerd
+Mirror	Spiegel
+Mirror Clamp to Edge	Spiegel klemmen aan rand
+Mirrored Repeat	Spiegelherhaling
+Mix	Mengen
+Moment (s)	Moment (s)
+More properties	Meer eigenschappen
+Most braking	Maximale remming
+Motion Vectors	Bewegingsvectoren
+Motor	Motor
+Move	Verplaatsen
+Move (V)	Verplaatsen (V)
+Move a character, sliding along walls	Een personage verplaatsen, langs muren glijdend
+Move a tile layer	Een tegellaag verplaatsen
+Move to	Verplaatsen naar
+Move until something is hit	Verplaatsen tot iets geraakt wordt
+Moved; {} scenes updated	Verplaatst; {} scènes bijgewerkt
+Moves	Verplaatst
+Multi	Meerdere
+Multiline	Meerregelig
+Name	Naam
+Near	Dichtbij
+Nearest	Dichtstbijzijnde
+Nearest (Fastest)	Dichtstbijzijnde (snelst)
+Nearest Mipmap	Dichtstbijzijnde mipmap
+Nearest Mipmap Anisotropic	Dichtstbijzijnde anisotrope mipmap
+Never	Nooit
+Never Show	Nooit tonen
+New	Nieuw
+New action	Nieuwe actie
+New scene based on this one	Nieuwe scène op basis van deze
+New script	Nieuw script
+Next Frame	Volgend frame
+No errors	Geen fouten
+No node matches	Geen node komt overeen
+No variables here	Hier zijn geen variabelen
+Nodalia	Nodalia
+Node	Node
+None	Geen
+None (Fast)	Geen (snel)
+None set	Niet ingesteld
+Normal Buffer	Normaalbuffer
+Nothing closes this space in	Niets sluit deze ruimte af
+Nothing is connected to this node's signals	Niets is verbonden met de signalen van deze node
+Nothing is selected	Niets is geselecteerd
+Number	Getal
+OK button	OK-knop
+Occlusion Culling Buffer	Occlusion culling-buffer
+Off	Uit
+Offset	Verschuiving
+OmniLight3D Cluster	OmniLight3D-cluster
+On	Aan
+On Hover	Bij aanwijzen
+Once	Eenmaal
+Once (Fast)	Eenmaal (snel)
+One	Eén
+One shot	Eenmalig
+One way	Eenrichtingsverkeer
+Only the view	Alleen de weergave
+Opaque Pre-Pass	Ondoorzichtige voorpas
+Open	Openen
+Open Any	Alles openen
+Open File	Bestand openen
+Open Files	Bestanden openen
+Open Folder	Map openen
+Opened {}	{} geopend
+Orbe scene	Orbe-scène
+Oriented	Georiënteerd
+Orthogonal	Orthogonaal
+Orthogonal (Fast)	Orthogonaal (snel)
+Out	Uit
+OutIn	Uit-in
+Output	Uitvoer
+Overdraw	Overtekening
+Overlay	Overlay
+PCF13 (Slow)	PCF13 (traag)
+PCF5 (Average)	PCF5 (gemiddeld)
+PSSM 2 Splits (Average)	PSSM 2 splitsingen (gemiddeld)
+PSSM 4 Splits (Slow)	PSSM 4 splitsingen (traag)
+Paint (B)	Schilderen (B)
+Paint tiles	Tegels schilderen
+Painting with the layer's colour	Schilderen met de kleur van de laag
+Panorama	Panorama
+Parent	Ouder
+Part of Nodalia · Creator	Onderdeel van Nodalia · Creator
+Particles	Deeltjes
+Pass (Propagate Up)	Doorgeven (omhoog verspreiden)
+Pass through	Doorlaten
+Password	Wachtwoord
+Paste inside	Plakken binnen
+Path	Pad
+Pausable	Pauzeerbaar
+Pause or resume the game	Het spel pauzeren of hervatten
+Performance	Prestaties
+Perspective	Perspectief
+Phone	Telefoon
+Physics	Natuurkunde
+Pick a node in the scene or in the view	Kies een node in de scène of in het beeld
+PinJoint	PinJoint
+Pixels	Pixels
+Plane	Vlak
+Play	Afspelen
+Play a sound	Een geluid afspelen
+Play on start	Afspelen bij start
+Play or stop	Afspelen of stoppen
+Playing	Speelt
+Plays	Speelt af
+Point	Punt
+Pointing Hand	Wijzende hand
+Points	Punten
+Polite	Beleefd
+Polygon	Veelhoek
+Position	Positie
+Preferences	Voorkeuren
+Pressed by sliding in	Indrukken door erop te schuiven
+Pressed texture	Ingedrukte textuur
+Project	Project
+Project name	Projectnaam
+Project settings	Projectinstellingen
+Properties	Eigenschappen
+Push a rigid body	Een star lichaam duwen
+Put a scene in the game	Een scène in het spel plaatsen
+Put a tile in a layer	Een tegel in een laag plaatsen
+Put it in the open scene	Plaats het in de open scène
+Quad	Quad
+Quart	Kwart
+Quaternion	Quaternion
+Quint	Kwint
+Radius	Straal
+Range	Bereik
+Ray	Straal
+Reaches	Bereikt
+Read a property of a node	Een eigenschap van een node lezen
+Recessive	Recessief
+Rect	Rechthoek
+Rectangle	Rechthoek
+Rectangle (R)	Rechthoek (R)
+Red	Rood
+Redo	Opnieuw
+ReflectionProbe Cluster	ReflectionProbe-cluster
+Reinhard	Reinhard
+Remove	Verwijderen
+Remove a point	Een punt verwijderen
+Rename	Hernoemen
+Renamed; {} scenes updated	Hernoemd; {} scènes bijgewerkt
+Repeat	Herhalen
+Repeats	Herhaalt
+Replace	Vervangen
+Replace all	Alles vervangen
+Replace with	Vervangen door
+Replace-Combine	Vervangen-combineren
+Reserve	Reserveren
+Reset	Resetten
+Resources	Bronnen
+Restore	Herstellen
+Reverse Lifetime	Levensduur omkeren
+Right	Rechts
+Right Hand	Rechterhand
+Right Wide	Rechts breed
+Right click	Rechts klikken
+Right edge	Rechterrand
+Right margin	Rechtermarge
+Right to Left	Rechts naar links
+Right-to-Left	Rechts-naar-links
+Ring	Ring
+Rotation	Rotatie
+Rotation Only	Alleen rotatie
+Roughness	Ruwheid
+Round	Afgerond
+Row	Rij
+Rows	Rijen
+SDFGI Cascades	SDFGI-cascades
+SDFGI Probes	SDFGI-probes
+SMAA (Average)	SMAA (gemiddeld)
+Sample	Monster
+Save	Opslaan
+Save as	Opslaan als
+Save project	Project opslaan
+Save the scene before exporting the game	Sla de scène op voordat je het spel exporteert
+Save the scene before opening another one	Sla de scène op voordat je een andere opent
+Save the scene before renaming files	Sla de scène op voordat je bestanden hernoemt
+Save the scene before renaming or moving files	Sla de scène op voordat je bestanden hernoemt of verplaatst
+Save the scene first, so the model has a project to go in	Sla de scène eerst op, zodat het model een project heeft om in te komen
+Save the scene to see its project's files	Sla de scène op om de bestanden van het project te zien
+Saved {}	{} opgeslagen
+Scale	Schaal
+Scene	Scène
+Scene Luminance	Scènehelderheid
+Scene dock	Scènepaneel
+Scene file	Scènebestand
+Scene inside	Scène binnenin
+Scene settings	Scèneinstellingen
+Scenes to import	Te importeren scènes
+Script	Script
+Scroll Pans	Scrollen verschuift
+Scroll Zooms	Scrollen zoomt
+Search	Zoeken
+Search (Ctrl+F)	Zoeken (Ctrl+F)
+Search nodes	Nodes zoeken
+Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
+Seconds since the game began	Seconden sinds het spel startte
+Segment	Segment
+Segments	Segmenten
+Select a node beside the player to key it	Selecteer een node naast de speler om er een sleutel voor in te stellen
+Select a node to write its script	Selecteer een node om het script te schrijven
+Select a node, put the playhead on a moment and press Add key	Selecteer een node, zet de afspeelkop op een moment en druk op Sleutel toevoegen
+Self	Zelf
+Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
+Shadow Atlas	Schaduwatlas
+Shadows	Schaduwen
+Shadows Only	Alleen schaduwen
+Shape	Vorm
+Shape keys	Vormsleutels
+Sharp	Scherp
+Show	Tonen
+Show Active Only	Alleen actieve tonen
+Show Always	Altijd tonen
+Show Never	Nooit tonen
+Signal	Signaal
+Signals	Signalen
+Sine	Sinus
+Single	Enkel
+Size	Grootte
+Size at the end	Grootte aan het einde
+Size over life	Grootte tijdens het leven
+Skip parent	Ouder overslaan
+Sky Only	Alleen lucht
+SliderJoint	SliderJoint
+Slow at both ends	Traag aan beide uiteinden
+Slowest	Traagst
+Smallest	Kleinst
+Smart	Slim
+Smooth	Glad
+Smooth curve	Vloeiende kromme
+Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
+Softness	Zachtheid
+Solid	Massief
+Solids	Massieve vormen
+Sound	Geluid
+Sound file	Geluidsbestand
+Source code	Broncode
+SpecificBone	SpecificBone
+Speed	Snelheid
+Sphere	Bol
+Sphere Surface	Boloppervlak
+Spin	Draaien
+SpotLight3D Cluster	SpotLight3D-cluster
+Spread	Spreiding
+Spring	Veer
+Sprite	Sprite
+Start	Start
+Starting…	Starten…
+Starts at	Start bij
+Starts slowly	Start langzaam
+Static	Statisch
+Steepest	Steilst
+Steps	Stappen
+Stereo	Stereo
+Stiffness	Stijfheid
+Stop	Stoppen
+Stop listening to it	Stop met luisteren ernaar
+Stopped at line {}	Gestopt bij regel {}
+Straight	Recht
+Stream	Stroom
+Strength	Sterkte
+Stretch	Uitrekken
+Sub Thread	Subthread
+Subdivide	Onderverdelen
+Subtract	Aftrekken
+Subtraction	Aftrekking
+Surface	Oppervlak
+Surround	Surround
+Swap the docks	Panelen verwisselen
+Swing	Zwaaien
+System	Systeem
+Tab to write it	Tab om het te typen
+Take a node out of the game	Een node uit het spel halen
+Take a property to a value over time	Een eigenschap over tijd naar een waarde brengen
+Tell whoever is connected	Laat iedereen die is verbonden het weten
+Text	Tekst
+Texture	Textuur
+That file is not in the project	Dat bestand staat niet in het project
+That name cannot be used	Die naam kan niet worden gebruikt
+The engine calls	De engine roept aan
+The export stopped	De export is gestopt
+The first thing between two points	Het eerste tussen twee punten
+The function {} is written twice	De functie {} is twee keer geschreven
+The game's language	De taal van het spel
+The host is gone	De host is weg
+The layer holds no more tiles	De laag bevat geen tegels meer
+The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
+The navigation agent arrives	De navigatie-agent arriveert
+The nodes inside a node	De knopen binnen een knoop
+The nodes of a group	De nodes van een groep
+The numbers of the other players	De nummers van de andere spelers
+The player is missing: {}	De speler ontbreekt: {}
+The project file keeps its name	Het projectbestand behoudt zijn naam
+The project file stays where it is	Het projectbestand blijft waar het is
+The scene	De scène
+The text of this field changes	De tekst van dit veld verandert
+The tile sheet is not loaded	Het tegelblad is niet geladen
+The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
+The tile sheet is too large to show	Het tegelblad is te groot om te tonen
+The words of a key for a number of things	De woorden van een sleutel voor een aantal
+The words of a key in the game's language	De woorden van een sleutel in de taal van het spel
+Theme	Thema
+There are too many models with that name	Er zijn te veel modellen met die naam
+There is already a file with that name	Er bestaat al een bestand met die naam
+There is no node to paste	Er is geen node om te plakken
+This button is pressed	Deze knop is ingedrukt
+This button is switched	Deze knop is ingeschakeld
+This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
+This game has joined the host	Dit spel doet mee bij de host
+This node	Deze node
+This node is in no group	Deze node zit in geen enkele groep
+This platform has no player to export with	Dit platform heeft geen speler om mee te exporteren
+This player's number	Het nummer van deze speler
+This script comes from another engine and does not run here	Dit script komt uit een andere engine en wordt hier niet uitgevoerd
+This slider or bar changes	Deze schuifregelaar of balk verandert
+This timer runs out	Deze timer loopt af
+Thumbnails	Miniaturen
+Tile	Tegel
+Tile Fit	Tegel passend maken
+Tile size	Tegelgrootte
+Tiles	Tegels
+Timeline	Tijdlijn
+Timer	Timer
+Tint	Tint
+Title	Titel
+To	Naar
+Toggle	Schakelen
+Tone curve	Tooncurve
+Top	Boven
+Top Left	Linksboven
+Top Right	Rechtsboven
+Top Wide	Boven breed
+Top and Left	Boven en links
+Top edge	Bovenrand
+Top margin	Bovenmarge
+Top radius	Bovenste straal
+Top to Bottom	Van boven naar onder
+Touch button	Aanraakknop
+TouchScreen Only	Alleen aanraakscherm
+Trails	Sporen
+Transform	Transformeren
+Translations	Vertalingen
+Trim Characters	Tekens afkappen
+Trim Nothing	Niets afkappen
+Trim Words	Woorden afkappen
+Turn a node to face a point	Een knoop naar een punt draaien
+Turns from	Draait van
+Turns to	Draait naar
+Turns with the path	Draait met het pad
+Twist	Draaien
+Uncontrolled	Ongecontroleerd
+Undo	Ongedaan maken
+Unexpected character {}	Onverwacht teken {}
+Union	Vereniging
+Unobstructed	Onbelemmerd
+Unsaved changes	Niet-opgeslagen wijzigingen
+Unshaded	Zonder schaduw
+Until ready	Tot klaar
+Untitled	Naamloos
+Untitled scene	Naamloze scène
+Upright	Rechtop
+Use Add node to start building your game.	Gebruik Node toevoegen om je spel te gaan bouwen.
+User Data	Gebruikersgegevens
+VCenter Wide	Midden breed verticaal
+Value	Waarde
+Velocity	Snelheid
+Version {}	Versie {}
+Vertical	Verticaal
+Vertical Resize	Verticaal formaat wijzigen
+Vertical Split	Verticaal splitsen
+View	Beeld
+View Depth	Zichtdiepte
+Viewport	Viewport
+Visible	Zichtbaar
+Volume	Volume
+VoxelGI Albedo	VoxelGI-albedo
+VoxelGI Emission	VoxelGI-emissie
+VoxelGI Lighting	VoxelGI-verlichting
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
+Wait	Wachten
+Wait time	Wachttijd
+Walks	Loopt
+Way out	Uitweg
+Website	Website
+What the game prints appears here	Wat het spel afdrukt, verschijnt hier
+When Moved (Fast)	Bij verplaatsing (snel)
+When Parent Visible	Wanneer ouder zichtbaar is
+When Paused	Bij pauze
+When Touched	Bij aanraking
+When Visible	Wanneer zichtbaar
+When the node enters the game	Wanneer de node het spel binnenkomt
+Where the pointer is	Waar de aanwijzer is
+Whether a character stands on the floor	Of een personage op de vloer staat
+Whether an action is held	Of een actie wordt vastgehouden
+Whether an action was just pressed	Of een actie zojuist is ingedrukt
+Whether an action was just released	Of een actie zojuist is losgelaten
+Whether the game is paused	Of het spel gepauzeerd is
+Whether there is a node there	Of er daar een node is
+While playing, {}	Tijdens het afspelen, {}
+Width	Breedte
+Width Controls Height	Breedte bepaalt hoogte
+Window Menu	Vensermenu
+Window controls	Vensterbediening
+Windowed	In venster
+Wireframe	Draadmodel
+Word	Woord
+Word (Smart)	Woord (slim)
+Word Ellipsis	Woordweglatingsteken
+Word Ellipsis (6+ Characters)	Woordweglatingsteken (6+ tekens)
+Word Ellipsis (Always)	Woordweglatingsteken (altijd)
+Words	Woorden
+World (Global)	Wereld (globaal)
+Wrap	Terugloop
+Write its own script	Eigen script schrijven
+Write to the output	Naar de uitvoer schrijven
+X-Axis	X-as
+Y-Axis	Y-as
+Y-Billboard	Y-billboard
+Z-Axis	Z-as
+Zero	Nul
+Zoom	Zoomen
+a function name	een functienaam
+a loop variable	een lusvariabele
+a name after `.`	een naam na `.`
+a node that is gone	een node die weg is
+a parameter name	een parameternaam
+a variable name	een variabelenaam
+animation	animatie
+bad number	ongeldig getal
+cannot assign to this	kan hieraan niet toewijzen
+expected `,` or a closing bracket	verwacht `,` of een sluithaakje
+expected an expression	verwacht een expressie
+expected the end of the statement	verwacht het einde van de instructie
+files	bestanden
+functions can only be defined at the top level	functies kunnen alleen op het hoogste niveau worden gedefinieerd
+game	spel
+integer is too large	geheel getal is te groot
+missing `}`	ontbrekende `}`
+nested too deeply	te diep genest
+nodes	knooppunten
+notes	notities
+script is too large	script is te groot
+string literal is too long	stringliteral is te lang
+unknown escape	onbekende escape
+unterminated string	niet-afgesloten string
+{} has no script yet	{} heeft nog geen script
+{} nodes picked: changes go to those of this class	{} nodes geselecteerd: wijzigingen gaan naar die van deze klasse
+{}: the file is too large	{}: het bestand is te groot

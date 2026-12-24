@@ -288,6 +288,9 @@ fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
             node: "Boom".into(),
             stream: "res://boom.wav".into(),
             volume: 0.5,
+            pan: 0.0,
+            pitch: 1.0,
+            bus: String::new(),
             looping: true,
         }]
     );
@@ -1050,6 +1053,69 @@ fn a_slider_follows_the_drag_and_reports_each_new_value() {
     // It kept the focus, so the arrows along it change it by a step.
     key_down(&mut g, "ArrowLeft");
     assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(99.0)));
+}
+
+#[test]
+fn a_dialog_is_answered_by_its_buttons_and_keys_and_holds_everything_else() {
+    let mut t = SceneTree::new("Form", "Node2D").unwrap();
+    let root = t.root();
+    let under = t.add_child(root, "Under", "Button").unwrap();
+    t.set_property(under, "size", Variant::Vec2(Vec2::new(300.0, 200.0)))
+        .unwrap();
+    let ask = t.add_child(root, "Ask", "ConfirmationDialog").unwrap();
+    t.set_property(ask, "size", Variant::Vec2(Vec2::new(300.0, 120.0)))
+        .unwrap();
+    let script = "fn _confirmed() { print(\"yes\") }\nfn _canceled() { print(\"no\") }";
+    t.set_property(ask, "script", Variant::Str(script.into()))
+        .unwrap();
+    t.set_property(
+        under,
+        "script",
+        Variant::Str("fn _pressed() { print(\"under\") }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    // OK is at the right, Cancel beside it.
+    click_at(&mut g, 280.0, 100.0);
+    assert_eq!(g.log(), ["yes"]);
+    assert_eq!(
+        g.tree().property(ask, "visible"),
+        Some(&Variant::Bool(false))
+    );
+    // Shown again, what is under it cannot be pressed.
+    let show = |g: &mut Game| {
+        g.tree_mut()
+            .set_property(ask, "visible", Variant::Bool(true))
+            .unwrap();
+    };
+    show(&mut g);
+    click_at(&mut g, 20.0, 150.0);
+    assert_eq!(g.log(), ["yes"]);
+    click_at(&mut g, 180.0, 100.0);
+    assert_eq!(g.log(), ["yes", "no"]);
+    show(&mut g);
+    key_down(&mut g, "Escape");
+    assert_eq!(g.log(), ["yes", "no", "no"]);
+}
+
+#[test]
+fn a_scroll_bar_pages_beside_its_thumb_and_follows_it_when_dragged() {
+    let page = [("page", Variant::Float(20.0))];
+    let (mut g, h) = control_game("HScrollBar", Vec2::new(100.0, 12.0), &page);
+    // The thumb is 20 long at the start; a click beyond it moves a page.
+    click_at(&mut g, 90.0, 6.0);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(20.0)));
+    // Held on the thumb, it follows the pointer and stops a page short of the end.
+    mouse(&mut g, 30.0, 6.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 900.0, 6.0, None);
+    g.update(0.016);
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(80.0)));
+    mouse(&mut g, 900.0, 6.0, Some(false));
+    g.update(0.016);
+    key_down(&mut g, "ArrowRight");
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(80.0)));
 }
 
 #[test]
@@ -1820,4 +1886,1282 @@ fn menus_open_where_there_is_room() {
     g.see(Vec2::new(-10.0, -10.0), Vec2::new(200.0, 100.0));
     click_at(&mut g, 20.0, 10.0);
     assert_eq!(by(&g, m), None);
+}
+
+#[test]
+fn a_button_of_a_canvas_layer_is_clicked_where_it_is_on_the_screen() {
+    let mut tree = SceneTree::new("Root", "Node2D").unwrap();
+    let root = tree.root();
+    let hud = tree.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let button = tree.add_child(hud, "B", "Button").unwrap();
+    tree.set_property(button, "size", Variant::Vec2(Vec2::new(40.0, 20.0)))
+        .unwrap();
+    let script = "fn _pressed() { print(\"hit\") }";
+    tree.set_property(button, "script", Variant::from(script))
+        .unwrap();
+    let mut game = Game::new(tree, InputMap::new());
+    // The camera has the pointer far away in the world.
+    game.point_at(Vec2::new(900.0, 900.0));
+    for down in [true, false] {
+        mouse(&mut game, 10.0, 10.0, Some(down));
+        game.update(0.016);
+    }
+    assert!(game.log().iter().any(|l| l == "hit"), "{:?}", game.log());
+}
+
+#[test]
+fn a_one_shot_tells_its_script_once_when_it_ends() {
+    let (mut t, _, sprite, player) = animated();
+    t.set_property(player, "autoplay", Variant::Str("hit".into()))
+        .unwrap();
+    let script = "fn _animation_finished() { set(\"../Sprite\", \"rotation\", get(\"../Sprite\", \"rotation\") + 1.0) }";
+    t.set_property(player, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..8 {
+        g.update(0.25);
+    }
+    assert_eq!(
+        g.tree().property(sprite, "rotation"),
+        Some(&Variant::Float(1.0))
+    );
+}
+
+#[test]
+fn a_script_reads_and_writes_its_node_by_name() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let body = t.add_child(root, "Body", "Node2D").unwrap();
+    let script = "fn _process(delta) {\n position.x += 10 * delta\n rotation = 1.0\n \
+                  let scale = 3\n scale += 1\n }";
+    t.set_property(body, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.5);
+    g.update(0.5);
+    let property = |name| g.tree().property(body, name).cloned();
+    match property("position") {
+        Some(Variant::Vec2(v)) => assert!((v.x - 10.0).abs() < 1e-4, "{v:?}"),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(property("rotation"), Some(Variant::Float(1.0)));
+    // A variable of the script's own hides the property.
+    assert_eq!(property("scale"), None);
+}
+
+#[test]
+fn random_numbers_stay_between_their_ends() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let script = "let low = 9\nlet high = 0\nfor i in range(200) {\n let r = random(2, 5)\n \
+                  low = min(low, r)\n high = max(high, r)\n }\n \
+                  fn _ready() { position = vec2(low, high)\n rotation = random() }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(root, "position"),
+        Some(&Variant::Vec2(Vec2::new(2.0, 5.0)))
+    );
+    assert!(matches!(
+        g.tree().property(root, "rotation"),
+        Some(Variant::Float(r)) if (0.0..1.0).contains(r)
+    ));
+}
+
+#[test]
+fn a_tween_takes_a_property_there_and_after_calls_later() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let script = "fn _ready() {\n tween(\".\", \"position\", vec2(100, 0), 1.0)\n \
+                  after(0.5, \"half\")\n }\n fn half() { rotation = position.x }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..8 {
+        g.update(0.125);
+    }
+    for _ in 0..4 {
+        g.update(0.125);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(
+        g.tree().property(root, "position"),
+        Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))
+    );
+    // Called half a second on, half of the way there.
+    match g.tree().property(root, "rotation") {
+        Some(Variant::Float(x)) => assert!((35.0..65.0).contains(x), "{x}"),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_signal_carries_several_values_and_a_one_shot_connection_is_heard_once() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let script = "let count = 0\n\
+        fn _ready() { connect(\".\", \"hit\", \"on_hit\", true) }\n\
+        fn on_hit(a, b) { print(a + b) }\n\
+        fn _process(delta) { count += 1\n if count < 4 { emit(\"hit\", 2, 3) } }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, orbe_input::InputMap::default());
+    for _ in 0..6 {
+        g.update(1.0 / 60.0);
+    }
+    assert_eq!(g.log(), ["5"], "{:?}", g.failures());
+}
+
+#[test]
+fn a_connection_hands_its_own_values_after_the_signals() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let script = "let count = 0\n\
+        fn _ready() { connect(\".\", \"hit\", \"on_hit\", [\"left\"]) }\n\
+        fn on_hit(power, side) { print(side + str(power)) }\n\
+        fn _process(delta) { count += 1\n if count == 2 { emit(\"hit\", 4) } }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, orbe_input::InputMap::default());
+    for _ in 0..4 {
+        g.update(1.0 / 60.0);
+    }
+    assert_eq!(g.log(), ["left4"], "{:?}", g.failures());
+}
+
+#[test]
+fn a_run_that_lists_its_pictures_shows_each_for_its_time() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let s = t.add_child(root, "Hero", "AnimatedSprite2D").unwrap();
+    let shot = |x: f32, time: f64| {
+        Variant::Dict(
+            [
+                ("texture".to_string(), Variant::from("a.png")),
+                ("region".to_string(), Variant::rect([x, 0.0, 8.0, 8.0])),
+                ("time".to_string(), Variant::Float(time)),
+            ]
+            .into(),
+        )
+    };
+    let run = Variant::Dict(
+        [
+            (
+                "frames".to_string(),
+                Variant::Array(vec![shot(0.0, 2.0), shot(8.0, 1.0)]),
+            ),
+            ("fps".to_string(), Variant::Float(10.0)),
+            ("loop".to_string(), Variant::Bool(false)),
+        ]
+        .into(),
+    );
+    let runs = Variant::Dict([("walk".to_string(), run)].into());
+    t.set_property(s, "animations", runs).unwrap();
+    t.set_property(s, "animation", Variant::from("walk"))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    let left = |g: &Game| {
+        g.tree()
+            .property(s, "region_rect")
+            .and_then(Variant::as_rect)
+            .map(|r| r[0])
+    };
+    game.update(0.15);
+    assert_eq!(left(&game), Some(0.0));
+    game.update(0.1);
+    assert_eq!(left(&game), Some(8.0));
+    game.update(0.5);
+    assert_eq!(left(&game), Some(8.0));
+    assert_eq!(
+        game.tree().property(s, "playing"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
+fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    for (name, x) in [("Right", 100.0), ("Far", 500.0)] {
+        let p = t.add_child(root, name, "AudioStreamPlayer2D").unwrap();
+        t.set_property(p, "position", Variant::Vec2(Vec2::new(x, 0.0)))
+            .unwrap();
+        t.set_property(p, "stream", Variant::Str("a.wav".into()))
+            .unwrap();
+        t.set_property(p, "max_distance", Variant::Float(200.0))
+            .unwrap();
+        t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    }
+    let mut game = Game::new(t, InputMap::default());
+    game.see(Vec2::new(-200.0, -100.0), Vec2::new(200.0, 100.0));
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
+    assert_eq!((heard("Right").volume, heard("Right").pan), (0.5, 0.5));
+    assert_eq!(heard("Far").volume, 0.0);
+}
+
+#[test]
+fn a_current_audio_listener_hears_in_place_of_the_view() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let ear = t.add_child(root, "Ear", "AudioListener2D").unwrap();
+    t.set_property(ear, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(ear, "current", Variant::Bool(true)).unwrap();
+    let p = t.add_child(root, "Here", "AudioStreamPlayer2D").unwrap();
+    t.set_property(p, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(p, "stream", Variant::Str("a.wav".into()))
+        .unwrap();
+    t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.see(Vec2::new(-200.0, -100.0), Vec2::new(200.0, 100.0));
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    assert_eq!((sounds[0].volume, sounds[0].pan), (1.0, 0.0));
+}
+
+#[test]
+fn a_3d_sound_is_heard_by_the_camera() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let camera = t.add_child(root, "Eye", "Camera3D").unwrap();
+    t.set_property(
+        camera,
+        "position",
+        Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, 10.0)),
+    )
+    .unwrap();
+    for (name, x, z) in [("Near", 0.0, 8.0), ("Side", 40.0, 10.0)] {
+        let p = t.add_child(root, name, "AudioStreamPlayer3D").unwrap();
+        t.set_property(
+            p,
+            "position",
+            Variant::Vec3(orbe_math::Vec3::new(x, 0.0, z)),
+        )
+        .unwrap();
+        t.set_property(p, "stream", Variant::Str("a.wav".into()))
+            .unwrap();
+        t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    }
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
+    assert_eq!((heard("Near").volume, heard("Near").pan), (1.0, 0.0));
+    assert_eq!((heard("Side").volume, heard("Side").pan), (0.25, 1.0));
+}
+
+#[test]
+fn a_remote_transform_carries_its_target_and_a_spring_arm_stops_at_walls() {
+    use orbe_math::Vec3;
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let remote = t.add_child(root, "Remote", "RemoteTransform2D").unwrap();
+    let other = t.add_child(root, "Other", "Node2D").unwrap();
+    t.set_property(remote, "position", Variant::Vec2(Vec2::new(30.0, 40.0)))
+        .unwrap();
+    t.set_property(remote, "remote_path", Variant::Str("../Other".into()))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    assert_eq!(
+        game.tree().property(other, "position"),
+        Some(&Variant::Vec2(Vec2::new(30.0, 40.0)))
+    );
+
+    let mut t = SceneTree::new("World", "Node3D").unwrap();
+    let root = t.root();
+    let wall = t.add_child(root, "Wall", "StaticBody3D").unwrap();
+    t.set_property(wall, "position", Variant::Vec3(Vec3::new(0.0, 0.0, 3.0)))
+        .unwrap();
+    let shape = t.add_child(wall, "Box", "CollisionShape3D").unwrap();
+    for (key, value) in [
+        ("shape", Variant::Str("box".into())),
+        ("size", Variant::Vec3(Vec3::new(4.0, 4.0, 1.0))),
+    ] {
+        t.set_property(shape, key, value).unwrap();
+    }
+    let arm = t.add_child(root, "Arm", "SpringArm3D").unwrap();
+    t.set_property(arm, "spring_length", Variant::Float(10.0))
+        .unwrap();
+    let eye = t.add_child(arm, "Eye", "Camera3D").unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    for _ in 0..3 {
+        game.update(0.02);
+    }
+    let Some(Variant::Vec3(at)) = game.tree().property(eye, "position") else {
+        panic!("{:?}", game.failures());
+    };
+    // The wall's near face is 2.5 along +Z, less the margin.
+    assert!((at.z - 2.49).abs() < 0.05, "{at:?}");
+}
+
+#[test]
+fn an_area_sees_solid_tiles() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let area = area_at(&mut t, "Area2D", "Feet", (8.0, 8.0), (10.0, 10.0));
+    let root = t.root();
+    let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+    let cells = [0, 0, 0, 0].map(Variant::Int).to_vec();
+    t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.0);
+    let count = |g: &Game| g.tree().property(area, "overlap_count").cloned();
+    assert_eq!(count(&g), Some(Variant::Int(0)), "not solid");
+    g.tree_mut()
+        .set_property(map, "solid", Variant::Bool(true))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(count(&g), Some(Variant::Int(1)));
+    g.tree_mut()
+        .set_property(area, "position", Variant::Vec2(Vec2::new(80.0, 8.0)))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(count(&g), Some(Variant::Int(0)));
+}
+
+#[test]
+fn a_script_saves_a_value_and_reads_it_back() {
+    let mut tree = SceneTree::new("Root", "Node2D").unwrap();
+    let root = tree.root();
+    let script = r#"
+fn _ready() {
+    print(load("best", 0))
+    save("best", [12, "ana"])
+    print(load("best"))
+    save("best", nil)
+    print(load("best", "none"))
+}
+"#;
+    tree.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut game = Game::new(tree, InputMap::new());
+    game.update(1.0 / 60.0);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["0", "[12, ana]", "none"]);
+}
+
+#[test]
+fn a_script_sets_the_volume_of_a_bus() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("set_bus_volume(\"Music\", 9)\nlet heard = bus_volume(\"Music\")\nlet other = bus_volume(\"Effects\")\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert_eq!(game.take_bus_volumes(), [("Music".to_string(), 4.0)]);
+    assert!(game.take_bus_volumes().is_empty());
+}
+
+#[test]
+fn a_script_puts_effects_on_a_bus_and_the_front_end_takes_them() {
+    use orbe_audio::Effect;
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("set_bus_effect(\"Music\", \"lowpass\", 800)\nset_bus_effect(\"Music\", \"lowpass\", 500)\nset_bus_effect(\"Master\", \"reverb\", 0.5)\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.take_bus_effects(),
+        [
+            ("Music".to_string(), Effect::LowPass, 500.0),
+            ("Master".to_string(), Effect::Reverb, 0.5)
+        ]
+    );
+    assert!(game.take_bus_effects().is_empty());
+}
+
+#[test]
+fn a_script_speaks_the_language_it_is_set_to() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("print(tr(\"HI\"))\nset_locale(\"es_ES\")\nprint(tr(\"HI\") + \" \" + locale())\nprint(tr(\"other\"))\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.set_translations(Translations::parse("key,en,es\nHI,Hello,Hola\n").unwrap());
+    game.set_locale("en");
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["Hello", "Hola es_ES", "other"]);
+}
+
+#[test]
+fn two_games_meet_over_the_network_and_talk() {
+    let script = |body: &str| {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        t.set_property(root, "script", Variant::Str(body.to_string()))
+            .unwrap();
+        Game::new(t, InputMap::new())
+    };
+    let mut host = script(
+        "fn _ready() {\n print(\"port \" + str(net_host(0)))\n}\n\
+         fn _net_message(from, data) {\n print(str(from) + \" says \" + data)\n net_send(\"welcome\", from)\n}\n",
+    );
+    host.update(0.02);
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    let port = host.log()[0].strip_prefix("port ").unwrap().to_string();
+    let mut guest = script(&format!(
+        "fn _ready() {{\n net_join(\"127.0.0.1\", {port})\n}}\n\
+         fn _net_connected(id) {{\n net_send(\"hello from \" + str(net_id()))\n}}\n\
+         fn _net_message(from, data) {{\n print(data)\n}}\n"
+    ));
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if !guest.log().is_empty() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    assert!(guest.failures().is_empty(), "{:?}", guest.failures());
+    assert_eq!(host.log()[1], "2 says hello from 2");
+    assert_eq!(guest.log(), ["welcome"]);
+}
+
+#[test]
+fn a_list_of_several_picks_rows_with_ctrl_shift_and_space() {
+    let list = |mode: i64| {
+        let mut t = SceneTree::new("List", "ItemList").unwrap();
+        let r = t.root();
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(100.0, 200.0)))
+            .unwrap();
+        t.set_property(r, "item_count", Variant::Int(5)).unwrap();
+        t.set_property(r, "select_mode", Variant::Int(mode))
+            .unwrap();
+        (Game::new(t, InputMap::new()), r)
+    };
+    let picked = |g: &Game, r| -> Vec<usize> {
+        (0..5)
+            .filter(|row| orbe_ui::row_is_picked(g.tree(), r, *row))
+            .collect()
+    };
+    let (mut g, r) = list(1);
+    // Rows are 26 high.
+    click_at(&mut g, 10.0, 30.0);
+    assert_eq!(picked(&g, r), [1]);
+    key_down(&mut g, "ArrowDown");
+    assert_eq!(picked(&g, r), [2], "the arrows move the mark");
+    key_down(&mut g, "Space");
+    assert_eq!(picked(&g, r), Vec::<usize>::new());
+
+    let (mut g, r) = list(2);
+    click_at(&mut g, 10.0, 30.0);
+    click_at(&mut g, 10.0, 90.0);
+    assert_eq!(picked(&g, r), [1, 3], "every click switches a row");
+    click_at(&mut g, 10.0, 30.0);
+    assert_eq!(picked(&g, r), [3]);
+}
+
+#[test]
+fn a_pause_stops_the_game_but_not_the_nodes_that_answer_while_it_holds() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let world = t.add_child(root, "World", "Node2D").unwrap();
+    t.set_property(
+        world,
+        "script",
+        Variant::from("let n = 0\nfn _process(dt) { n += 1\n set(\".\", \"x\", n) }\n"),
+    )
+    .unwrap();
+    let clock = t.add_child(world, "Clock", "Timer").unwrap();
+    t.set_property(clock, "wait_time", Variant::Float(10.0))
+        .unwrap();
+    t.set_property(clock, "running", Variant::Bool(true))
+        .unwrap();
+    let menu = t.add_child(root, "Menu", "Node2D").unwrap();
+    t.set_property(menu, "process_mode", Variant::Int(2))
+        .unwrap();
+    t.set_property(
+        menu,
+        "script",
+        Variant::from(
+            "let beats = 0\nfn _process(dt) {\n  beats += 1\n  if beats == 3 { pause(false) }\n  print(paused())\n}\n",
+        ),
+    )
+    .unwrap();
+    let switch = t.add_child(root, "Switch", "Node").unwrap();
+    t.set_property(switch, "script", Variant::from("pause(true)\n"))
+        .unwrap();
+
+    let mut game = Game::new(t, InputMap::new());
+    let x = |game: &Game| game.tree().property(world, "x").cloned();
+    let left = |game: &Game| game.tree().property(clock, "time_left").cloned();
+    // The first update runs the script that pauses; from the next one the world holds.
+    game.update(1.0);
+    let (held_x, held_left) = (x(&game), left(&game));
+    game.update(1.0);
+    game.update(1.0);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!((x(&game), left(&game)), (held_x.clone(), held_left.clone()));
+    // The menu ran while paused and let the game go on.
+    assert_eq!(game.log(), ["true", "true"]);
+    game.update(1.0);
+    assert_eq!(game.log(), ["true", "true", "false"]);
+    game.update(1.0);
+    assert_ne!((x(&game), left(&game)), (held_x, held_left));
+    assert_eq!(game.log().len(), 3);
+}
+
+#[test]
+fn a_disabled_node_and_what_hangs_from_it_never_move() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let off = t.add_child(root, "Off", "Node2D").unwrap();
+    t.set_property(off, "process_mode", Variant::Int(4))
+        .unwrap();
+    let child = t.add_child(off, "Child", "Node2D").unwrap();
+    t.set_property(
+        child,
+        "script",
+        Variant::from("fn _process(dt) { print(\"moved\") }\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert!(game.log().is_empty(), "{:?}", game.log());
+}
+
+#[test]
+fn a_touch_button_holds_its_action_while_it_is_touched() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let button = t.add_child(hud, "Jump", "TouchScreenButton").unwrap();
+    t.set_property(button, "position", Variant::Vec2(Vec2::new(100.0, 100.0)))
+        .unwrap();
+    t.set_property(button, "action", Variant::from("jump"))
+        .unwrap();
+    t.set_property(button, "texture_normal", Variant::from("res://jump.png"))
+        .unwrap();
+    t.set_property(
+        button,
+        "script",
+        Variant::from("fn _pressed() { print(\"down\") }\nfn _released() { print(\"up\") }\n"),
+    )
+    .unwrap();
+    let watcher = t.add_child(root, "Watcher", "Node").unwrap();
+    t.set_property(
+        watcher,
+        "script",
+        Variant::from(
+            "fn _process(dt) {\n if just_pressed(\"jump\") { print(\"jumped\") }\n if pressed(\"jump\") { print(\"held\") }\n if just_released(\"jump\") { print(\"landed\") }\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let click = |game: &mut Game, x: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, 110.0)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // A touch outside does nothing.
+    click(&mut game, 90.0, true);
+    click(&mut game, 90.0, false);
+    assert!(game.log().is_empty(), "{:?}", game.log());
+    // The picture is wider than the default side once the front end says so.
+    game.set_picture_size("res://jump.png", 200.0, 64.0);
+    click(&mut game, 250.0, true);
+    assert_eq!(game.log(), ["down", "jumped", "held"]);
+    game.update(0.1);
+    click(&mut game, 250.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.log(),
+        ["down", "jumped", "held", "held", "up", "landed"]
+    );
+}
+
+#[test]
+fn a_color_picker_in_the_scene_is_dragged_like_a_slider() {
+    let mut t = SceneTree::new("Root", "Control").unwrap();
+    let root = t.root();
+    let picker = t.add_child(root, "Picker", "ColorPicker").unwrap();
+    t.set_property(picker, "edit_alpha", Variant::Bool(false))
+        .unwrap();
+    t.set_property(
+        picker,
+        "script",
+        Variant::from("fn _color_changed(c) { print(\"changed\") }\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let drag = |game: &mut Game, x: f32, y: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, y)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // The square starts 8 in: its top right corner is pure red.
+    drag(&mut game, 100.0, 100.0, true);
+    drag(&mut game, 167.999, 8.0, true);
+    drag(&mut game, 167.999, 8.0, false);
+    // Once let go, moving the mouse changes nothing.
+    drag(&mut game, 10.0, 100.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["changed", "changed"]);
+    let color = game.tree().property(picker, "color").cloned();
+    assert!(
+        matches!(color, Some(Variant::Color(c)) if c.r > 0.99 && c.g < 0.01 && c.b < 0.01),
+        "{color:?}"
+    );
+}
+
+#[test]
+fn a_node_turns_to_look_at_a_point() {
+    use orbe_math::Vec3;
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let holder = t.add_child(root, "Holder", "Node3D").unwrap();
+    t.set_property(holder, "rotation", Variant::Vec3(Vec3::new(0.0, PI, 0.0)))
+        .unwrap();
+    let eye = t.add_child(holder, "Eye", "Node3D").unwrap();
+    let flat = t.add_child(root, "Flat", "Node2D").unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::from(
+            "fn _ready() {\n look_at(\"Holder/Eye\", vec3(5, 0, 0))\n look_at(\"Flat\", vec2(0, 7))\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    // Turned half round by its holder, it turns a quarter the other way to face +X.
+    let Some(Variant::Vec3(r)) = game.tree().property(eye, "rotation") else {
+        panic!("no rotation");
+    };
+    assert!((r.y - FRAC_PI_2).abs() < 1e-4 && r.x.abs() < 1e-4, "{r:?}");
+    let Some(Variant::Float(a)) = game.tree().property(flat, "rotation") else {
+        panic!("no rotation");
+    };
+    assert!((*a as f32 - FRAC_PI_2).abs() < 1e-4, "{a}");
+}
+
+#[test]
+fn a_code_editor_indents_and_keeps_its_line_numbers_clear_of_the_text() {
+    let props = [
+        ("text", Variant::from("fn f() {")),
+        ("indent_automatic", Variant::Bool(true)),
+        ("indent_size", Variant::Int(2)),
+        ("gutters_draw_line_numbers", Variant::Bool(true)),
+    ];
+    let (mut g, h) = control_game("CodeEdit", Vec2::new(300.0, 120.0), &props);
+    // Past the numbers, far to the right of the first line: the caret goes to its end.
+    click_at(&mut g, 250.0, 12.0);
+    key_down(&mut g, "Enter");
+    assert_eq!(field(&g, h).0, "fn f() {\n  ");
+    g.type_text("x");
+    g.update(0.016);
+    key_down(&mut g, "Enter");
+    assert_eq!(field(&g, h).0, "fn f() {\n  x\n  ");
+    // Tab writes and the editor keeps the focus.
+    key_down(&mut g, "Tab");
+    g.type_text("y");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "fn f() {\n  x\n    y");
+}
+
+#[test]
+fn a_profiled_game_says_what_each_script_took() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let busy = t.add_child(root, "Busy", "Node2D").unwrap();
+    t.set_property(
+        busy,
+        "script",
+        Variant::from("fn _process(d) { let x = 0 }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.02);
+    assert!(g.take_profile().is_empty());
+    g.set_profiling(true);
+    g.update(0.02);
+    let costs = g.take_profile();
+    assert_eq!(
+        costs.iter().map(|c| c.0.as_str()).collect::<Vec<_>>(),
+        ["Busy"]
+    );
+    assert!(g.take_profile().is_empty());
+}
+
+#[test]
+fn a_game_starts_its_buses_at_the_project_volumes() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("fn _ready() { print(str(bus_volume(\"Music\"))) }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.set_buses(&[("Music".into(), 0.5)]);
+    g.update(0.02);
+    assert_eq!(g.log(), ["0.5"]);
+    assert_eq!(g.take_bus_volumes(), [("Music".to_string(), 0.5)]);
+}
+
+#[test]
+fn a_button_inside_a_viewport_is_not_pressed_where_it_is_not() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let holder = t.add_child(root, "Map", "SubViewportContainer").unwrap();
+    let view = t.add_child(holder, "View", "SubViewport").unwrap();
+    let button = t.add_child(view, "Go", "Button").unwrap();
+    t.set_property(button, "size", Variant::Vec2(Vec2::new(40.0, 20.0)))
+        .unwrap();
+    t.set_property(
+        button,
+        "script",
+        Variant::from("fn _pressed() { print(\"pressed\") }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 5.0, 5.0);
+    assert!(g.log().is_empty(), "{:?}", g.log());
+}
+
+#[test]
+fn a_button_in_a_sized_canvas_layer_is_pressed_where_it_shows() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let layer = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    t.set_property(layer, "offset", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(layer, "scale", Variant::Vec2(Vec2::new(2.0, 2.0)))
+        .unwrap();
+    let button = t.add_child(layer, "Go", "Button").unwrap();
+    t.set_property(button, "size", Variant::Vec2(Vec2::new(40.0, 20.0)))
+        .unwrap();
+    t.set_property(
+        button,
+        "script",
+        Variant::from("fn _pressed() { print(\"pressed\") }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 50.0, 10.0);
+    assert!(g.log().is_empty(), "{:?}", g.log());
+    click_at(&mut g, 170.0, 30.0);
+    assert_eq!(g.log(), ["pressed"]);
+}
+
+#[test]
+fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let stick = t.add_child(hud, "Stick", "VirtualJoystick").unwrap();
+    t.set_property(stick, "size", Variant::Vec2(Vec2::new(200.0, 200.0)))
+        .unwrap();
+    let watcher = t.add_child(root, "Watcher", "Node").unwrap();
+    t.set_property(
+        watcher,
+        "script",
+        Variant::from(
+            "fn _process(dt) {\n if pressed(\"ui_right\") { print(strength(\"ui_right\")) }\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let touch = |game: &mut Game, x: f32, y: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, y)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // The middle is at (100, 100) and the ring is 50 out: halfway is 25.
+    touch(&mut game, 100.0, 100.0, true);
+    assert!(game.log().is_empty(), "{:?}", game.log());
+    touch(&mut game, 125.0, 100.0, true);
+    // Far beyond the ring, even outside the node, it holds all the way.
+    touch(&mut game, 500.0, 100.0, true);
+    touch(&mut game, 500.0, 100.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["0.5", "1"]);
+}
+
+#[test]
+fn a_wrapped_text_moves_and_answers_by_the_rows_it_shows() {
+    let text = [("text", Variant::from("aaaa bbbb"))];
+    // Room for five or six letters of 12 beside the bar, so the text shows in two rows.
+    let (mut g, h) = control_game("TextEdit", Vec2::new(96.0, 80.0), &text);
+    g.tree_mut()
+        .set_property(h, "wrap_mode", Variant::Int(1))
+        .unwrap();
+    click_at(&mut g, 8.0, 12.0);
+    key_down(&mut g, "ArrowDown");
+    g.type_text("X");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aaaa Xbbbb");
+    key_down(&mut g, "ArrowUp");
+    g.type_text("Y");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aaaa Xbbbb".replacen("aaaa ", "aYaaa ", 1));
+    // A click on the second row lands in it.
+    click_at(&mut g, 8.0, 32.0);
+    g.type_text("Z");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aYaaa ZXbbbb");
+}
+
+#[test]
+fn a_foldable_container_folds_and_hides_what_it_holds() {
+    let title = [("title", Variant::from("Options"))];
+    let (mut g, h) = control_game("FoldableContainer", Vec2::new(160.0, 100.0), &title);
+    let button = g.tree_mut().add_child(h, "Ok", "Button").unwrap();
+    let pressed = |g: &Game| g.tree().property(button, "button_pressed").cloned();
+    g.update(0.016);
+    // The button fills the room under the title, which is 32 high.
+    mouse(&mut g, 80.0, 60.0, Some(true));
+    g.update(0.016);
+    assert_eq!(pressed(&g), Some(Variant::Bool(true)));
+    mouse(&mut g, 80.0, 60.0, Some(false));
+    g.update(0.016);
+    click_at(&mut g, 40.0, 12.0);
+    assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(true)));
+    mouse(&mut g, 80.0, 60.0, Some(true));
+    g.update(0.016);
+    assert_ne!(pressed(&g), Some(Variant::Bool(true)), "it is hidden");
+    mouse(&mut g, 80.0, 60.0, Some(false));
+    g.update(0.016);
+    key_down(&mut g, "Enter");
+    assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(false)));
+}
+
+#[test]
+fn a_bone_remembers_where_it_started_so_its_skin_follows() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let skeleton = t.add_child(root, "Skeleton", "Skeleton2D").unwrap();
+    let arm = t.add_child(skeleton, "Arm", "Bone2D").unwrap();
+    t.set_property(arm, "position", Variant::Vec2(Vec2::new(10.0, 0.0)))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    let rest = game.tree().property(arm, "rest").cloned().unwrap();
+    let six = [1.0, 0.0, 0.0, 1.0, 10.0, 0.0].map(Variant::Float);
+    assert_eq!(
+        rest.get("$transform2d"),
+        Some(&Variant::Array(six.to_vec()))
+    );
+}
+
+#[test]
+fn a_script_asks_a_web_server_and_hears_the_answer() {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let _ = stream.read(&mut [0; 2048]).unwrap();
+        let answer = "HTTP/1.1 200 OK\r\ncontent-length: 12\r\n\r\n{\"best\": 41}";
+        stream.write_all(answer.as_bytes()).unwrap();
+    });
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let ask = t.add_child(root, "Ask", "HTTPRequest").unwrap();
+    let script = format!(
+        "fn _ready() {{ request(\".\", \"{url}\") }}\n\
+         fn _request_completed(reply) {{ \
+         set(\".\", \"best\", parse_json(reply[\"body\"])[\"best\"] + 1) }}"
+    );
+    t.set_property(ask, "script", Variant::from(script.as_str()))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    for _ in 0..500 {
+        game.update(0.016);
+        if game.tree().property(ask, "best").is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(
+        game.failures().is_empty(),
+        "{:?}",
+        game.failures().first().map(|f| &f.error)
+    );
+    assert_eq!(game.tree().property(ask, "best"), Some(&Variant::Int(42)));
+    server.join().unwrap();
+}
+
+#[test]
+fn a_menu_bar_opens_its_menus_and_moves_between_them() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let bar = t.add_child(root, "Bar", "MenuBar").unwrap();
+    let set = |t: &mut SceneTree, h, k: &str, v: Variant| t.set_property(h, k, v).unwrap();
+    set(&mut t, bar, "size", Variant::Vec2(Vec2::new(300.0, 32.0)));
+    for name in ["File", "Edit"] {
+        let menu = t.add_child(bar, name, "PopupMenu").unwrap();
+        set(&mut t, menu, "item_count", Variant::Int(2));
+        for i in 0..2 {
+            let text = Variant::Str(format!("{name} {i}"));
+            set(&mut t, menu, &format!("item_{i}/text"), text);
+        }
+        let script = format!("fn _id_pressed(i) {{ print(\"{name} \" + str(i)) }}");
+        set(&mut t, menu, "script", Variant::Str(script));
+    }
+    let titles = orbe_ui::bar_titles(&t, bar);
+    let (file, edit) = (titles[0].clone(), titles[1].clone());
+    let mut g = Game::new(t, InputMap::new());
+    let open = |g: &Game, m| g.tree().property(m, "popup_open") == Some(&Variant::Bool(true));
+    click_at(&mut g, file.x + 5.0, 10.0);
+    assert!(open(&g, file.menu) && !open(&g, edit.menu));
+    // The pointer on the next title changes the menu.
+    mouse(&mut g, edit.x + 5.0, 10.0, None);
+    g.update(0.016);
+    assert!(!open(&g, file.menu) && open(&g, edit.menu));
+    // Its second row is picked.
+    let row = orbe_ui::row_height(g.tree(), bar);
+    click_at(&mut g, edit.x + 5.0, 32.0 + row * 1.5);
+    assert_eq!(g.log(), ["Edit 1"]);
+    assert!(!open(&g, edit.menu));
+}
+
+#[test]
+fn a_colour_button_opens_a_panel_and_picks_from_it() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let b = t.add_child(root, "C", "ColorPickerButton").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(b, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(60.0, 32.0)));
+    let script = "fn _color_changed(c) { print(\"changed\") }\n\
+                  fn _popup_closed() { print(\"closed\") }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 10.0, 10.0);
+    let size = Vec2::new(60.0, 32.0);
+    let p = orbe_ui::picker(g.tree(), b, size).expect("open");
+    // The top right corner of the square is the hue at full strength: red.
+    let [x, y, w, _] = p.square;
+    click_at(&mut g, x + w - 0.01, y);
+    let color = orbe_ui::picker_color(g.tree(), b);
+    assert!(
+        color.r > 0.99 && color.g < 0.01 && color.b < 0.01,
+        "{color:?}"
+    );
+    // A third of the way down the hues is green.
+    let [x, y, w, h] = p.hue;
+    click_at(&mut g, x + w / 2.0, y + h / 3.0);
+    let color = orbe_ui::picker_color(g.tree(), b);
+    assert!(color.g > 0.99 && color.r < 0.02, "{color:?}");
+    let [x, y, w, h] = p.alpha.expect("alpha");
+    click_at(&mut g, x + w / 2.0, y + h / 2.0);
+    assert!((orbe_ui::picker_color(g.tree(), b).a - 0.5).abs() < 0.01);
+    click_at(&mut g, 700.0, 500.0);
+    assert!(orbe_ui::picker(g.tree(), b, size).is_none());
+    assert_eq!(g.log(), ["changed", "changed", "changed", "closed"]);
+}
+
+#[test]
+fn a_tab_bar_changes_tab_by_click_and_keys() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let b = t.add_child(root, "T", "TabBar").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(b, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(300.0, 32.0)));
+    set(&mut t, "tab_count", Variant::Int(3));
+    for i in 0..3 {
+        let title = Variant::Str(format!("Tab {i}"));
+        set(&mut t, &format!("tab_{i}/title"), title);
+    }
+    let script = "fn _tab_changed(i) { print(\"tab \" + str(i)) }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let second = orbe_ui::tabs(&t, b, 300.0)[1].clone();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, second.left + 5.0, 10.0);
+    assert_eq!(g.log(), ["tab 1"]);
+    key_down(&mut g, "ArrowRight");
+    assert_eq!(g.log(), ["tab 1", "tab 2"]);
+}
+
+#[test]
+fn a_3d_notifier_hears_the_camera_turn_to_it_and_away() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    t.add_child(root, "Eye", "Camera3D").unwrap();
+    let n = t.add_child(root, "N", "VisibleOnScreenNotifier3D").unwrap();
+    let at = |z: f32| Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, z));
+    t.set_property(n, "position", at(-10.0)).unwrap();
+    let script = "fn _screen_entered() { print(\"in\") }\n\
+                  fn _screen_exited() { print(\"out\") }";
+    t.set_property(n, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.see(Vec2::ZERO, Vec2::new(640.0, 360.0));
+    g.update(0.016);
+    assert_eq!(g.log(), ["in"]);
+    // Behind the camera.
+    g.tree_mut().set_property(n, "position", at(10.0)).unwrap();
+    g.update(0.016);
+    assert_eq!(g.log(), ["in", "out"]);
+}
+
+#[test]
+fn a_popup_goes_when_pressed_outside_or_escaped() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let p = t.add_child(root, "P", "PopupPanel").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(p, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(100.0, 60.0)));
+    let script = "fn _popup_hide() { print(\"hidden\") }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let mut g = Game::new(t, InputMap::new());
+    let shown = |g: &Game| g.tree().property(p, "visible") != Some(&Variant::Bool(false));
+    click_at(&mut g, 20.0, 20.0);
+    assert!(shown(&g));
+    click_at(&mut g, 300.0, 200.0);
+    assert!(!shown(&g));
+    g.tree_mut()
+        .set_property(p, "visible", Variant::Bool(true))
+        .unwrap();
+    g.update(0.016);
+    key_down(&mut g, "Escape");
+    assert!(!shown(&g));
+    assert_eq!(g.log(), ["hidden", "hidden"]);
+}
+
+#[test]
+fn a_synchronizer_keeps_the_guests_like_the_host() {
+    let scene = |script: &str| {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let ball = t.add_child(root, "Ball", "Node2D").unwrap();
+        t.set_property(ball, "position", Variant::Vec2(Vec2::ZERO))
+            .unwrap();
+        let sync = t
+            .add_child(ball, "Sync", "MultiplayerSynchronizer")
+            .unwrap();
+        let names = vec![Variant::Str("position".into())];
+        t.set_property(sync, "properties", Variant::Array(names))
+            .unwrap();
+        t.set_property(root, "script", Variant::Str(script.into()))
+            .unwrap();
+        (Game::new(t, InputMap::new()), ball)
+    };
+    let (mut host, moved) = scene("fn _ready() { print(str(net_host(0))) }");
+    host.update(0.02);
+    let port = host.log()[0].clone();
+    let (mut guest, seen) = scene(&format!(
+        "fn _ready() {{ net_join(\"127.0.0.1\", {port}) }}\n\
+         fn _net_message(from, data) {{ print(\"script heard\") }}"
+    ));
+    let there = Variant::Vec2(Vec2::new(40.0, 7.0));
+    host.tree_mut()
+        .set_property(moved, "position", there.clone())
+        .unwrap();
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if guest.tree().property(seen, "position") == Some(&there) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(guest.tree().property(seen, "position"), Some(&there));
+    assert!(guest.log().is_empty());
+}
+
+#[test]
+fn a_spawner_makes_on_the_guest_what_the_host_spawns() {
+    let game = |script: String| {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let spawner = t.add_child(root, "Spawner", "MultiplayerSpawner").unwrap();
+        let scenes = vec![Variant::Str("res://coin.orbe".into())];
+        t.set_property(spawner, "spawnable_scenes", Variant::Array(scenes))
+            .unwrap();
+        t.set_property(root, "script", Variant::Str(script))
+            .unwrap();
+        Game::with_scenes(
+            t,
+            InputMap::new(),
+            Box::new(|_| SceneTree::new("Coin", "Node2D").map_err(|e| e.to_string())),
+        )
+    };
+    let mut host = game(
+        "fn _ready() { print(str(net_host(0))) }\n\
+         fn _peer_joined(id) { spawn(\"res://coin.orbe\", \".\", vec2(5, 6)) }"
+            .to_string(),
+    );
+    host.update(0.02);
+    let port = host.log()[0].clone();
+    let mut guest = game(format!("fn _ready() {{ net_join(\"127.0.0.1\", {port}) }}"));
+    let coin = |g: &Game| g.tree().find(g.tree().root(), "Coin");
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if coin(&guest).is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    let c = coin(&guest).expect("the coin");
+    assert_eq!(
+        guest.tree().property(c, "position"),
+        Some(&Variant::Vec2(Vec2::new(5.0, 6.0)))
+    );
+}
+
+#[test]
+fn a_player_calls_a_remote_function_and_no_other() {
+    let game = |script: String| {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        t.set_property(root, "script", Variant::Str(script))
+            .unwrap();
+        Game::new(t, InputMap::new())
+    };
+    let mut host = game(
+        "fn _ready() { print(str(net_host(0))) }\n\
+         fn rpc_hit(from, damage) { print(str(from) + \" \" + str(damage)) }\n\
+         fn secret(from) { print(\"no\") }"
+            .to_string(),
+    );
+    host.update(0.02);
+    let port = host.log()[0].clone();
+    let mut guest = game(format!(
+        "fn _ready() {{ net_join(\"127.0.0.1\", {port}) }}\n\
+         fn _net_connected(id) {{ net_send({{\"$call\": \".\", \"function\": \"secret\", \"args\": []}})\n \
+         net_call(\".\", \"rpc_hit\", [3]) }}"
+    ));
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if host.log().len() > 1 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    assert!(guest.failures().is_empty(), "{:?}", guest.failures());
+    assert_eq!(host.log().get(1..), Some(&["2 3".to_string()][..]));
+}
+
+#[test]
+fn a_paused_game_holds_its_sounds() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    t.add_child(root, "Music", "AudioStreamPlayer").unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::Str("fn _ready() { pause(true) }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    assert!(g.held_sounds().is_empty());
+    g.update(0.02);
+    assert_eq!(g.held_sounds(), ["Music"]);
+}
+
+#[test]
+fn a_link_button_opens_web_pages_only() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let l = t.add_child(root, "Site", "LinkButton").unwrap();
+    t.set_property(l, "size", Variant::Vec2(Vec2::new(100.0, 30.0)))
+        .unwrap();
+    t.set_property(l, "uri", Variant::Str("https://example.org".into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 20.0, 10.0);
+    assert_eq!(g.take_links(), ["https://example.org"]);
+    for odd in ["file:///etc/passwd", "https://a b", "javascript:alert(1)"] {
+        g.tree_mut()
+            .set_property(l, "uri", Variant::Str(odd.into()))
+            .unwrap();
+        click_at(&mut g, 20.0, 10.0);
+        assert!(g.take_links().is_empty(), "{odd}");
+    }
+}
+
+#[test]
+fn scripts_hear_each_input_event_as_it_was() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let script =
+        "fn _input(e) {\n if e.type == \"key\" { print(e.key + \" \" + str(e.pressed)) }\n \
+                  if e.type == \"mouse_motion\" { print(str(e.relative.x)) }\n}";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.02);
+    key_down(&mut g, "A");
+    g.handle(Event::MousePosition(Vec2::new(7.0, 0.0)));
+    g.update(0.02);
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log(), ["A true", "A false", "7"]);
+}
+
+#[test]
+fn controls_show_their_texts_in_the_language_being_played() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let l = t.add_child(root, "Title", "Label").unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::Str("fn _ready() { set_locale(\"es\") }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.set_translations(Translations::parse("key,en,es\nPLAY,Play,Jugar\n").unwrap());
+    assert_eq!(g.tree().said(l, "PLAY"), "Play");
+    g.update(0.02);
+    assert_eq!(g.tree().said(l, "PLAY"), "Jugar");
+    assert_eq!(g.tree().said(l, "Other"), "Other");
+    g.tree_mut()
+        .set_property(root, "auto_translate_mode", Variant::Int(2))
+        .unwrap();
+    assert_eq!(g.tree().said(l, "PLAY"), "PLAY");
+}
+
+#[test]
+fn a_grid_map_can_be_stood_on() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let g = t.add_child(root, "Floor", "GridMap").unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.set_shaper(Box::new(|_, _| {
+        vec![[
+            orbe_math::Vec3::ZERO,
+            orbe_math::Vec3::X,
+            orbe_math::Vec3::Y,
+        ]]
+    }));
+    assert!(game.tree().find(g, "CSGSolid").is_some());
 }

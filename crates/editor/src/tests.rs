@@ -209,3 +209,149 @@ fn a_finished_gesture_does_not_merge_with_the_next_one() {
     assert!(e.undo());
     assert!(e.tree().property(root, "position").is_none());
 }
+
+#[test]
+fn connecting_writes_the_function_and_the_wire_as_one_step() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let button = e.add_node(root, "Button").unwrap();
+    let wire = orbe_scene::Connection {
+        once: false,
+        binds: Vec::new(),
+        signal: "pressed".into(),
+        target: "..".into(),
+        function: "open".into(),
+    };
+    e.connect(
+        button,
+        wire.clone(),
+        Some((root, "fn open() {\n}\n".into())),
+    )
+    .unwrap();
+    assert_eq!(
+        orbe_scene::connections(e.tree(), button),
+        std::slice::from_ref(&wire)
+    );
+    assert!(e.tree().property(root, "script").is_some());
+    assert!(e.undo());
+    assert!(orbe_scene::connections(e.tree(), button).is_empty());
+    assert!(e.tree().property(root, "script").is_none());
+    assert!(e.redo());
+    e.disconnect(button, 0).unwrap();
+    assert!(e
+        .tree()
+        .property(button, orbe_scene::CONNECTIONS_KEY)
+        .is_none());
+}
+
+#[test]
+fn a_chain_of_nodes_is_one_step_and_keeps_what_is_there() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let held = e.add_named(root, "Node2D", "Held").unwrap();
+    let path = [
+        ("Body".to_string(), "Node2D".to_string()),
+        ("Skin".to_string(), "Sprite2D".to_string()),
+    ];
+    let skin = e.add_chain(held, &path).unwrap();
+    assert_eq!(e.selection(), Some(skin));
+    assert_eq!(e.tree().path_of(skin).unwrap(), "Held/Body/Skin");
+    assert_eq!(e.add_chain(held, &path).unwrap(), skin);
+    assert_eq!(e.tree().len(), 4);
+    assert!(e.undo());
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 2);
+}
+
+#[test]
+fn a_copied_node_is_pasted_here_or_in_another_scene() {
+    let mut e = Editor::new().unwrap();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    e.add_node(a, "Sprite2D").unwrap();
+    let text = e.copy_text(a).unwrap();
+    assert!(e.paste_text(root, &text).unwrap());
+    let pasted = e.selection().unwrap();
+    assert_ne!(pasted, a);
+    assert_eq!(e.tree().node(pasted).unwrap().children().len(), 1);
+    assert!(e.undo());
+    let mut other = Editor::new().unwrap();
+    let there = other.tree().root();
+    assert!(other.paste_text(there, &text).unwrap());
+    assert!(!other.paste_text(there, "hello").unwrap());
+    assert!(!other.paste_text(there, &other.to_text()).unwrap());
+}
+
+#[test]
+fn several_nodes_are_picked_copied_duplicated_and_removed_together() {
+    let mut e = Editor::new().unwrap();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    let inner = e.add_node(a, "Node2D").unwrap();
+    let b = e.add_node(root, "Sprite2D").unwrap();
+    let c = e.add_node(root, "Sprite2D").unwrap();
+    e.select(Some(a));
+    e.toggle(inner);
+    e.toggle(b);
+    e.toggle(root);
+    assert_eq!((e.selected_count(), e.selection()), (4, Some(root)));
+    // The root and what is inside another picked node are left to it.
+    assert_eq!(e.picked(), vec![a, b]);
+    e.toggle(root);
+    assert_eq!(e.selected_count(), 3);
+    let text = e.copy_picked_text().unwrap();
+    e.duplicate_picked().unwrap();
+    assert_eq!((e.tree().len(), e.picked().len()), (8, 2));
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 5);
+    assert!(e.paste_text(c, &text).unwrap());
+    assert_eq!(e.tree().node(c).unwrap().children().len(), 2);
+    e.select(Some(b));
+    e.toggle(c);
+    e.set_picked_text("visible", "false").unwrap();
+    assert_eq!(e.tree().property(b, "visible"), Some(&Variant::Bool(false)));
+    assert_eq!(e.tree().property(c, "visible"), Some(&Variant::Bool(false)));
+    e.remove_picked().unwrap();
+    assert_eq!(e.tree().len(), 3);
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 8);
+    e.select(Some(root));
+    assert!(e.remove_picked().is_err());
+}
+
+#[test]
+fn moving_several_nodes_is_one_undo_step() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    let b = e.add_node(root, "Node2D").unwrap();
+    for x in [1.0, 2.0] {
+        let at = Variant::Vec2(Vec2::new(x, 0.0));
+        e.set_positions(&[(a, at.clone()), (b, at)]).unwrap();
+    }
+    assert!(e.undo());
+    assert_eq!(e.tree().property(a, "position"), None);
+    assert_eq!(e.tree().property(b, "position"), None);
+}
+
+#[test]
+fn a_batch_is_one_step_and_a_failed_one_leaves_nothing() -> Result<(), EditError> {
+    let mut editor = Editor::new()?;
+    let root = editor.tree().root();
+    editor.batch(|e| {
+        let a = e.add_node(root, "Node2D")?;
+        e.rename(a, "Player")
+    })?;
+    assert_eq!(editor.undo_depth(), 1);
+    let before = editor.to_text();
+    let failed: Result<(), EditError> = editor.batch(|e| {
+        e.add_node(root, "Node2D")?;
+        Err(EditError::NoSelection)
+    });
+    assert!(failed.is_err());
+    assert_eq!(editor.to_text(), before);
+    assert_eq!(editor.undo_depth(), 1);
+    assert!(editor.undo());
+    assert_eq!(editor.tree().len(), 1);
+    Ok(())
+}

@@ -52,7 +52,12 @@ fn paint_guide(
                 }
             }
         }
-        Looks::Sign { at, kind } => {
+        Looks::Sign { at, kind, reach } => {
+            if chosen {
+                for [a, b] in reach.iter().filter_map(|(a, b)| view.segment(*a, *b)) {
+                    painter.line_segment([to_screen(a), to_screen(b)], line);
+                }
+            }
             let Some(at) = view.point(*at) else { return };
             let chip = egui::Rect::from_center_size(to_screen(at), egui::Vec2::splat(SIGN * 2.0));
             painter.rect(
@@ -118,7 +123,11 @@ impl Studio {
         };
         // The arrows of the selection, as screen points: its place and the three tips.
         let arrows = self.editor.selection().and_then(|sel| {
-            let (origin, tips) = gizmo3d::arrows(self.editor.tree(), sel, &camera)?;
+            let (origin, tips) = gizmo3d::arrows(
+                self.preview.tree().as_deref().unwrap_or(self.editor.tree()),
+                sel,
+                &camera,
+            )?;
             let screen = |w| camera.project(w, aspect).map(to_screen);
             Some((
                 screen(origin)?,
@@ -188,6 +197,9 @@ impl Studio {
         }
         if response.hovered() && wheel != 0.0 {
             self.orbit.zoom(wheel / 40.0);
+        }
+        if let Some((_, objects, _)) = &mut self.space_scene {
+            view3d::face_camera(objects, self.editor.tree(), &camera);
         }
         let Some((_, objects, guides)) = &self.space_scene else {
             return;
@@ -306,12 +318,6 @@ impl Studio {
             };
             let rounding = egui::CornerRadius::same(nodalia_theme::creator::layout::CONTROL_RADIUS);
             ui.painter().rect_filled(rect, rounding, fill);
-            ui.painter().rect_stroke(
-                rect,
-                rounding,
-                egui::Stroke::new(1.0, color(p.border_default)),
-                egui::StrokeKind::Inside,
-            );
             let icon =
                 egui::Rect::from_center_size(rect.center(), egui::vec2(glyph::SIZE, glyph::SIZE));
             glyph::paint(ui, icon, mode.icon(), ink);

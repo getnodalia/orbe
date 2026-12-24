@@ -2,7 +2,7 @@
 //! The editor's menus as data: what the desktop's global menu shows on Linux and what a choice in
 //! it does.
 
-use crate::app::{Action, Dialog};
+use crate::app::{Action, Dialog, Dock};
 use crate::i18n::{tr, tr_with};
 use crate::picker::Browse;
 
@@ -17,12 +17,21 @@ pub enum MenuCommand {
     SaveAs,
     Undo,
     Redo,
+    Cut,
+    Copy,
+    Paste,
     Duplicate,
     Delete,
     Play,
     Stop,
     ProjectSettings,
     Export,
+    SceneDock,
+    Inspector,
+    SwapDocks,
+    OnlyView,
+    /// The speed of the running game.
+    Performance,
 }
 
 impl MenuCommand {
@@ -37,12 +46,20 @@ impl MenuCommand {
             MenuCommand::SaveAs => Action::Browse(Browse::Save),
             MenuCommand::Undo => Action::Undo,
             MenuCommand::Redo => Action::Redo,
+            MenuCommand::Cut => Action::CutNode,
+            MenuCommand::Copy => Action::CopyNode,
+            MenuCommand::Paste => Action::PasteNode(None),
             MenuCommand::Duplicate => Action::Duplicate,
             MenuCommand::Delete => Action::Delete,
             MenuCommand::Play => Action::Play,
             MenuCommand::Stop => Action::Stop,
             MenuCommand::ProjectSettings => Action::ShowDialog(Some(Dialog::Project)),
             MenuCommand::Export => Action::ExportGame,
+            MenuCommand::SceneDock => Action::Dock(Dock::Scene),
+            MenuCommand::Inspector => Action::Dock(Dock::Inspector),
+            MenuCommand::SwapDocks => Action::Dock(Dock::Swap),
+            MenuCommand::OnlyView => Action::Dock(Dock::OnlyView),
+            MenuCommand::Performance => Action::Dock(Dock::Performance),
         }
     }
 }
@@ -81,8 +98,22 @@ pub fn tree() -> Vec<(String, Vec<MenuEntry>)> {
                 item(tr("Undo"), MenuCommand::Undo),
                 item(tr("Redo"), MenuCommand::Redo),
                 MenuEntry::Separator,
+                item(tr("Cut"), MenuCommand::Cut),
+                item(tr("Copy"), MenuCommand::Copy),
+                item(tr("Paste inside"), MenuCommand::Paste),
                 item(tr("Duplicate"), MenuCommand::Duplicate),
                 item(tr("Delete"), MenuCommand::Delete),
+            ],
+        ),
+        (
+            tr("View"),
+            vec![
+                item(tr("Scene dock"), MenuCommand::SceneDock),
+                item(tr("Inspector"), MenuCommand::Inspector),
+                item(tr("Swap the docks"), MenuCommand::SwapDocks),
+                MenuEntry::Separator,
+                item(tr("Only the view"), MenuCommand::OnlyView),
+                item(tr("Performance"), MenuCommand::Performance),
             ],
         ),
         (
@@ -112,7 +143,7 @@ mod tests {
                 MenuEntry::Separator => None,
             })
             .collect();
-        assert_eq!(commands.len(), 14);
+        assert_eq!(commands.len(), 22);
         for (i, c) in commands.iter().enumerate() {
             assert!(!commands[i + 1..].contains(c), "{c:?} twice");
         }

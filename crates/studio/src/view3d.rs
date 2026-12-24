@@ -3,7 +3,7 @@
 
 use orbe_core::Handle;
 use orbe_math::Vec3;
-pub use orbe_render3d::{is_space, prepare, Orbit};
+pub use orbe_render3d::{face_camera, is_space, prepare, prepare_with, Orbit};
 use orbe_render3d::{pick, Camera3d, Scene3d};
 use orbe_scene::Node;
 
