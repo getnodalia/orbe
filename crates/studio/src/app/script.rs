@@ -86,6 +86,7 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("change_scene(scene)", "Go to another scene"),
     ("send(path, function)", "Call a function of another script"),
     ("group(name)", "The nodes of a group"),
+    ("children(path)", "The nodes inside a node"),
     ("emit(signal, values…)", "Tell whoever is connected"),
     (
         "connect(path, signal, function)",

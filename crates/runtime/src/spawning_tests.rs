@@ -177,3 +177,16 @@ fn ready_is_a_signal_too_also_for_what_is_spawned() {
     assert!(g.failures().is_empty(), "{:?}", g.failures());
     assert_eq!(g.log(), ["born"]);
 }
+
+#[test]
+fn a_script_goes_through_the_children_of_a_node() {
+    let main = format!(
+        "node \"W\" \"Node2D\"\n{}node \"Bag\" \"Node2D\" parent \".\"\n\
+         node \"Coin\" \"Node2D\" parent \"Bag\"\nnode \"Key\" \"Node2D\" parent \"Bag\"\n",
+        script("fn _ready() { print(str(children(\"Bag\")))\n print(str(len(children(\"Bag/Coin\")))) }")
+    );
+    let mut g = game(&main, &[]);
+    g.update(0.05);
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log(), ["[/Bag/Coin, /Bag/Key]", "0"]);
+}

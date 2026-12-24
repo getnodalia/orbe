@@ -2591,6 +2591,30 @@ fn a_code_editor_indents_and_keeps_its_line_numbers_clear_of_the_text() {
 }
 
 #[test]
+fn a_profiled_game_says_what_each_script_took() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let busy = t.add_child(root, "Busy", "Node2D").unwrap();
+    t.set_property(
+        busy,
+        "script",
+        Variant::from("fn _process(d) { let x = 0 }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.02);
+    assert!(g.take_profile().is_empty());
+    g.set_profiling(true);
+    g.update(0.02);
+    let costs = g.take_profile();
+    assert_eq!(
+        costs.iter().map(|c| c.0.as_str()).collect::<Vec<_>>(),
+        ["Busy"]
+    );
+    assert!(g.take_profile().is_empty());
+}
+
+#[test]
 fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

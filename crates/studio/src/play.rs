@@ -189,6 +189,16 @@ impl Play {
         None
     }
 
+    /// Whether the time each script takes is measured.
+    pub fn set_profiling(&mut self, on: bool) {
+        self.game.set_profiling(on);
+    }
+
+    /// The seconds each script took since the last call, by its node's path.
+    pub fn take_profile(&mut self) -> Vec<(String, f64)> {
+        self.game.take_profile()
+    }
+
     /// Reports when one of these lines is reached.
     pub fn set_breakpoints(&mut self, breakpoints: orbe_runtime::Breakpoints) {
         self.game.set_breakpoints(breakpoints);

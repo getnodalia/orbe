@@ -972,6 +972,10 @@ const SPANISH: &[(&str, &str)] = &[
         "The navigation agent arrives",
         "El agente de navegación llega",
     ),
+    (
+        "The nodes inside a node",
+        "Los nodos que hay dentro de un nodo",
+    ),
     ("The nodes of a group", "Los nodos de un grupo"),
     (
         "The numbers of the other players",

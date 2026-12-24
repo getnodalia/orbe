@@ -732,6 +732,7 @@ The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
 The navigation agent arrives	내비게이션 에이전트가 도착함
+The nodes inside a node	노드 안에 있는 노드
 The nodes of a group	그룹의 노드들
 The numbers of the other players	다른 플레이어들의 번호
 The player is missing: {}	재생기가 없습니다: {}

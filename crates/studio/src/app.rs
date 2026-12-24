@@ -38,6 +38,7 @@ pub(crate) mod files;
 mod groups;
 pub(crate) mod outline;
 mod output;
+mod profiler;
 pub(crate) mod script;
 mod signals;
 mod snap;
@@ -313,6 +314,8 @@ pub struct Studio {
     performance: bool,
     /// Seconds a frame and a game step take, smoothed.
     pace: (f64, f64),
+    /// What the last frames and scripts cost, for the performance card.
+    profiler: profiler::Profiler,
     /// Where the files panel is looking.
     files: files::Files,
     pub(crate) assistant_rt: crate::assistant::Runtime,
@@ -426,6 +429,7 @@ impl Studio {
             docks_swapped: false,
             performance: false,
             pace: (0.0, 0.0),
+            profiler: Default::default(),
             files: files::Files::default(),
             assistant_rt: Default::default(),
             snapping: false,
@@ -897,6 +901,7 @@ impl Studio {
             }
             Action::Play => {
                 self.pace = (0.0, 0.0);
+                self.profiler = Default::default();
                 self.gizmo = None;
                 self.grip = None;
                 self.gizmo3 = None;
@@ -1430,6 +1435,7 @@ impl Studio {
         game.know_models(assets.generation(), || assets.models().clip_lengths());
         let textures = self.assets.textures();
         game.know_pictures(textures.sizes());
+        game.set_profiling(self.performance);
         let began = std::time::Instant::now();
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)
@@ -1443,6 +1449,9 @@ impl Studio {
             }
         };
         self.pace = (smooth(self.pace.0, dt), smooth(self.pace.1, took));
+        if self.performance {
+            self.profiler.record(dt, took, &game.take_profile());
+        }
         self.stopped = game.take_stop();
         self.stop_step = 0;
         let news = game.news();
@@ -2459,6 +2468,7 @@ impl Studio {
                         if playing {
                             space::paint_bare(ui, look, response.rect, tree, &self.orbit);
                             self.debug_card(ui.ctx(), look, response.rect);
+                            self.performance_card(ui.ctx(), look, response.rect);
                         } else {
                             self.space_input(ui, look, &response, size, actions);
                         }
@@ -2506,6 +2516,7 @@ impl Studio {
                         }
                         ui.set_clip_rect(whole);
                         self.debug_card(ui.ctx(), look, response.rect);
+                            self.performance_card(ui.ctx(), look, response.rect);
                         return;
                     }
                     if self.snapping {
