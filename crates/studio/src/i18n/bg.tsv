@@ -35,6 +35,7 @@ Add Upward Velocity	Добави възходяща скорост
 Add Velocity	Добави скорост
 Add action	Добави действие
 Add autoload	Добави автозареждане
+Add bus	Добавяне на шина
 Add key	Добави ключ
 Add node	Добави възел
 Add property	Добави свойство
@@ -79,6 +80,7 @@ At the end	В края
 At the end and expand	В края и разшири
 At the start	В началото
 Attenuation	Затихване
+Audio buses	Аудио шини
 Auto	Автоматично
 Autoloads	Автозареждания
 Autoplay	Автоматично възпроизвеждане
@@ -351,6 +353,8 @@ Idle	Бездействие
 Ignore	Игнорирай
 Ignore Size	Игнорирай размера
 Image	Изображение
+Image offset	Отместване на изображението
+Image tiling	Повторение на изображението
 Immediate	Незабавно
 Imported {}	Импортирано: {}
 In	Вход

@@ -35,6 +35,7 @@ Add Upward Velocity	添加向上速度
 Add Velocity	添加速度
 Add action	添加动作
 Add autoload	添加自动加载
+Add bus	添加总线
 Add key	添加关键帧
 Add node	添加节点
 Add property	添加属性
@@ -79,6 +80,7 @@ At the end	在末尾
 At the end and expand	在末尾并扩展
 At the start	在开头
 Attenuation	衰减
+Audio buses	音频总线
 Auto	自动
 Autoloads	自动加载
 Autoplay	自动播放
@@ -351,6 +353,8 @@ Idle	空闲
 Ignore	忽略
 Ignore Size	忽略大小
 Image	图像
+Image offset	图像偏移
+Image tiling	图像平铺
 Immediate	立即
 Imported {}	已导入 {}
 In	内部

@@ -35,6 +35,7 @@ Add Upward Velocity	Legg til oppadgående fart
 Add Velocity	Legg til fart
 Add action	Legg til handling
 Add autoload	Legg til autoload
+Add bus	Legg til buss
 Add key	Legg til nøkkel
 Add node	Legg til node
 Add property	Legg til egenskap
@@ -79,6 +80,7 @@ At the end	Til slutt
 At the end and expand	Til slutt og utvid
 At the start	Ved start
 Attenuation	Dempning
+Audio buses	Lydbusser
 Auto	Auto
 Autoloads	Autoloads
 Autoplay	Autospill
@@ -351,6 +353,8 @@ Idle	Inaktiv
 Ignore	Ignorer
 Ignore Size	Ignorer størrelse
 Image	Bilde
+Image offset	Bildeforskyvning
+Image tiling	Bildegjentakelse
 Immediate	Umiddelbar
 Imported {}	{} importert
 In	Inn

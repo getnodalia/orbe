@@ -30,6 +30,7 @@ mod raster;
 mod skin;
 mod text;
 mod texture;
+mod viewport;
 mod widgets;
 pub use widgets::letter_widths;
 

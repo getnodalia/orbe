@@ -13,8 +13,12 @@
 //! A text that depends on a number has a row for each form its language has, named after the
 //! key: `APPLES.one`, `APPLES.few`, `APPLES.many`, `APPLES.other`, and `.zero` and `.two` for
 //! Arabic and Hebrew. The forms follow the CLDR plural rules for whole numbers.
+//!
+//! Gettext `.po` files are read too, one for each language.
 
 use std::collections::BTreeMap;
+
+use crate::po::Po;
 
 /// Largest file read, in bytes.
 pub const MAX_BYTES: usize = 4 * 1024 * 1024;
@@ -112,6 +116,69 @@ impl Translations {
         })
     }
 
+    /// Reads the files a project names, each with its path: one CSV table, or gettext `.po`
+    /// files, one for each language.
+    pub fn read(files: &[(&str, &str)]) -> Result<Translations, String> {
+        match files {
+            [(path, text)] if path.to_ascii_lowercase().ends_with(".csv") => {
+                Translations::parse(text)
+            }
+            _ => Translations::parse_po(files),
+        }
+    }
+
+    /// The words of the `.po` files. The first column is what the keys themselves say, so a
+    /// language nothing translates hears the keys.
+    fn parse_po(files: &[(&str, &str)]) -> Result<Translations, String> {
+        if files.len() >= MAX_LOCALES {
+            return Err(format!("there are more than {MAX_LOCALES} languages"));
+        }
+        if files.iter().map(|(_, text)| text.len()).sum::<usize>() > MAX_BYTES {
+            return Err("the translations files are too large".into());
+        }
+        let mut locales = vec!["en".to_string()];
+        let mut rows: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut put = |key: String, column: usize, said: &str| {
+            let row = rows.entry(key).or_default();
+            if row.len() <= column {
+                row.resize(column + 1, String::new());
+            }
+            if let Some(cell) = row.get_mut(column) {
+                said.clone_into(cell);
+            }
+        };
+        for (path, text) in files {
+            let po = Po::parse(text, MAX_KEYS).map_err(|e| format!("{path}: {e}"))?;
+            // Without a header, the file is named after its language.
+            let stem = path.rsplit('/').next().unwrap_or_default();
+            let stem = stem.split('.').next().unwrap_or_default();
+            let locale = normal(po.language.as_deref().unwrap_or(stem));
+            let column = match locales.iter().position(|l| *l == locale) {
+                Some(column) => column,
+                None => {
+                    locales.push(locale.clone());
+                    locales.len() - 1
+                }
+            };
+            for entry in po.entries {
+                let first = entry.said.first().map_or("", String::as_str);
+                put(entry.id.clone(), column, first);
+                let Some(plural) = &entry.plural else {
+                    continue;
+                };
+                put(format!("{}.one", entry.id), 0, &entry.id);
+                put(format!("{}.other", entry.id), 0, plural);
+                for (form, said) in forms_of(&locale, &entry.said) {
+                    put(format!("{}.{form}", entry.id), column, said);
+                }
+            }
+        }
+        if rows.len() > MAX_KEYS * 7 {
+            return Err(format!("there are more than {MAX_KEYS} keys"));
+        }
+        Ok(Translations { locales, rows })
+    }
+
     /// The column that speaks `locale`: the same code, else the same language, else the first.
     fn column(&self, locale: &str) -> usize {
         let wanted = normal(locale);
@@ -163,6 +230,28 @@ impl Translations {
             .find(|t| !t.is_empty())
             .unwrap_or(key)
     }
+}
+
+/// The form each `msgstr[n]` of a plural entry is for: gettext numbers the forms a language
+/// has from the fewest up, and the last one also serves for `other`.
+fn forms_of<'a>(locale: &str, said: &'a [String]) -> Vec<(&'static str, &'a str)> {
+    let mut forms: Vec<&'static str> = ["zero", "one", "two", "few", "many", "other"]
+        .into_iter()
+        .filter(|f| (0..=200).any(|n| form(locale, n) == *f))
+        .collect();
+    if forms.len() != said.len() && said.len() == 2 {
+        forms = vec!["one", "other"];
+    }
+    let mut out: Vec<_> = forms
+        .into_iter()
+        .zip(said.iter().map(String::as_str))
+        .collect();
+    if let Some(last) = said.last() {
+        if !out.iter().any(|(f, _)| *f == "other") {
+            out.push(("other", last));
+        }
+    }
+    out
 }
 
 /// Which form `locale` uses for a whole number of things.
@@ -248,6 +337,25 @@ mod tests {
             ["one", "one", "few", "few"]
         );
         assert_eq!(form("de", i64::MIN), "other");
+    }
+
+    #[test]
+    fn po_files_speak_a_language_each() {
+        let es = "msgid \"Play\"\nmsgstr \"Jugar\"\n\nmsgid \"apple\"\nmsgid_plural \"apples\"\nmsgstr[0] \"manzana\"\nmsgstr[1] \"manzanas\"\n";
+        let ru = "msgid \"\"\nmsgstr \"Language: ru\\n\"\n\nmsgid \"apple\"\nmsgid_plural \"apples\"\nmsgstr[0] \"яблоко\"\nmsgstr[1] \"яблока\"\nmsgstr[2] \"яблок\"\n";
+        let t = Translations::read(&[("res://es.po", es), ("res://words.po", ru)]).unwrap();
+        assert_eq!(t.text("Play", "es_ES"), "Jugar");
+        assert_eq!(t.text("Play", "fr"), "Play");
+        assert_eq!(t.text("Play", "ru"), "Play");
+        assert_eq!(t.plural("apple", 2, "es"), "manzanas");
+        assert_eq!(t.plural("apple", 1, "en"), "apple");
+        assert_eq!(t.plural("apple", 3, "de"), "apples");
+        assert_eq!(
+            [1, 3, 5].map(|n| t.plural("apple", n, "ru")),
+            ["яблоко", "яблока", "яблок"]
+        );
+        let csv = Translations::read(&[("res://words.CSV", "key,en\nA,a\n")]).unwrap();
+        assert_eq!(csv.text("A", "en"), "a");
     }
 
     #[test]

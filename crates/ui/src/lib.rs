@@ -241,6 +241,19 @@ pub fn min_size(tree: &SceneTree, h: Handle<Node>, depth: usize) -> Vec2 {
     min_of(tree, h, depth, &Widths::new())
 }
 
+/// The room a `SubViewportContainer` that does not stretch needs: the picture of its viewport.
+fn viewport_size(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
+    if matches!(tree.property(h, "stretch"), Some(Variant::Bool(true))) {
+        return Vec2::ZERO;
+    }
+    tree.node(h)
+        .into_iter()
+        .flat_map(|n| n.children())
+        .filter(|c| tree.node(**c).is_some_and(|n| n.kind() == "SubViewport"))
+        .map(|c| vec2(tree, *c, "size").unwrap_or(Vec2::new(512.0, 512.0)))
+        .fold(Vec2::ZERO, max2)
+}
+
 fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> Vec2 {
     let Some(node) = tree.node(h) else {
         return Vec2::ZERO;
@@ -251,7 +264,9 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         return custom;
     }
     let kind = node.kind();
-    let content = if kind == "ColorPicker" {
+    let content = if kind == "SubViewportContainer" {
+        viewport_size(tree, h)
+    } else if kind == "ColorPicker" {
         // A box of its own making: its panel.
         picker::picker_size(tree, h)
     } else if orbe_classes::is_a(kind, "BoxContainer") {

@@ -53,6 +53,7 @@ mod navigation;
 mod network;
 mod pause;
 mod picker;
+mod po;
 mod rays;
 mod remote;
 mod rows;
@@ -1504,6 +1505,15 @@ impl Game {
     /// The bus volumes scripts set since the last call, to be applied before the sounds.
     pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
         self.sounds.take_buses()
+    }
+
+    /// Sets the volume each sound bus starts at; the host hears of them with the next
+    /// [`Game::take_bus_volumes`]. A blank name or a volume that is not a number is left out.
+    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
+        for (name, volume) in buses {
+            // The project checked them; one that is not right is not worth stopping the game.
+            let _ = self.sounds.set_bus(name, f64::from(*volume));
+        }
     }
 
     /// The sounds asked for since the last call, oldest first.

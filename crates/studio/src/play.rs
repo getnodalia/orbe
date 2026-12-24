@@ -70,6 +70,11 @@ impl Play {
         self.game.set_locale(locale);
     }
 
+    /// Starts each sound bus at the project's volume.
+    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
+        self.game.set_buses(buses);
+    }
+
     /// Says where the game keeps what its scripts save.
     pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
         self.game.set_save_folder(folder);

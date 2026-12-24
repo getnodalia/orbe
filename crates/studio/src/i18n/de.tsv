@@ -35,6 +35,7 @@ Add Upward Velocity	Aufwärtsgeschwindigkeit hinzufügen
 Add Velocity	Geschwindigkeit hinzufügen
 Add action	Aktion hinzufügen
 Add autoload	Autoload hinzufügen
+Add bus	Bus hinzufügen
 Add key	Schlüssel hinzufügen
 Add node	Knoten hinzufügen
 Add property	Eigenschaft hinzufügen
@@ -79,6 +80,7 @@ At the end	Am Ende
 At the end and expand	Am Ende und erweitern
 At the start	Am Anfang
 Attenuation	Dämpfung
+Audio buses	Audiobusse
 Auto	Automatisch
 Autoloads	Autoloads
 Autoplay	Automatische Wiedergabe
@@ -351,6 +353,8 @@ Idle	Inaktiv
 Ignore	Ignorieren
 Ignore Size	Größe ignorieren
 Image	Bild
+Image offset	Bildversatz
+Image tiling	Bildwiederholung
 Immediate	Sofort
 Imported {}	{} importiert
 In	Ein

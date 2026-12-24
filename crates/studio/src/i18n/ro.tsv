@@ -35,6 +35,7 @@ Add Upward Velocity	Adaugă viteză ascendentă
 Add Velocity	Adaugă viteză
 Add action	Adaugă acțiune
 Add autoload	Adaugă autoload
+Add bus	Adaugă magistrală
 Add key	Adaugă cheie
 Add node	Adaugă nod
 Add property	Adaugă proprietate
@@ -79,6 +80,7 @@ At the end	La sfârșit
 At the end and expand	La sfârșit și extinde
 At the start	La început
 Attenuation	Atenuare
+Audio buses	Magistrale audio
 Auto	Automat
 Autoloads	Autoload-uri
 Autoplay	Redare automată
@@ -351,6 +353,8 @@ Idle	Inactiv
 Ignore	Ignoră
 Ignore Size	Ignoră dimensiunea
 Image	Imagine
+Image offset	Decalaj imagine
+Image tiling	Repetare imagine
 Immediate	Imediat
 Imported {}	Importat: {}
 In	În

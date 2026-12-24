@@ -35,6 +35,7 @@ Add Upward Velocity	Tilføj opadgående hastighed
 Add Velocity	Tilføj hastighed
 Add action	Tilføj handling
 Add autoload	Tilføj autoload
+Add bus	Tilføj bus
 Add key	Tilføj nøgle
 Add node	Tilføj node
 Add property	Tilføj egenskab
@@ -79,6 +80,7 @@ At the end	Til sidst
 At the end and expand	Til sidst og udvid
 At the start	Fra start
 Attenuation	Dæmpning
+Audio buses	Lydbusser
 Auto	Auto
 Autoloads	Autoloads
 Autoplay	Automatisk afspilning
@@ -351,6 +353,8 @@ Idle	Inaktiv
 Ignore	Ignorér
 Ignore Size	Ignorér størrelse
 Image	Billede
+Image offset	Forskydning af billede
+Image tiling	Gentagelse af billede
 Immediate	Øjeblikkelig
 Imported {}	Importeret {}
 In	Ind

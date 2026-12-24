@@ -912,6 +912,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         Variant::Str(String::new()),
                     ),
                     spec(
+                        "uv_scale",
+                        "Image tiling",
+                        Field::Vec2,
+                        Variant::Vec2(Vec2::new(1.0, 1.0)),
+                    ),
+                    spec(
+                        "uv_offset",
+                        "Image offset",
+                        Field::Vec2,
+                        Variant::Vec2(Vec2::ZERO),
+                    ),
+                    spec(
                         "metallic",
                         "Metallic",
                         between(0.0, 1.0, 0.01),
@@ -1027,6 +1039,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         "Relief map",
                         Field::Text,
                         Variant::Str(String::new()),
+                    ),
+                    spec(
+                        "uv_scale",
+                        "Image tiling",
+                        Field::Vec2,
+                        Variant::Vec2(Vec2::new(1.0, 1.0)),
+                    ),
+                    spec(
+                        "uv_offset",
+                        "Image offset",
+                        Field::Vec2,
+                        Variant::Vec2(Vec2::ZERO),
                     ),
                     spec(
                         "metallic",
@@ -1519,8 +1543,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         // A model file brings its own shape and materials, and may bring animations.
         (
             "MeshInstance3D",
-            "size" | "albedo" | "texture" | "normal_map" | "metallic" | "roughness" | "emission"
-            | "emission_energy",
+            "size" | "albedo" | "texture" | "normal_map" | "uv_scale" | "uv_offset" | "metallic"
+            | "roughness" | "emission" | "emission_energy",
         ) if is_model_path(&text("mesh")) => false,
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))

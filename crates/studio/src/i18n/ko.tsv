@@ -35,6 +35,7 @@ Add Upward Velocity	위쪽 속도 더하기
 Add Velocity	속도 더하기
 Add action	동작 추가
 Add autoload	자동 로드 추가
+Add bus	버스 추가
 Add key	키 추가
 Add node	노드 추가
 Add property	속성 추가
@@ -79,6 +80,7 @@ At the end	끝에서
 At the end and expand	끝에서 확장
 At the start	시작에서
 Attenuation	감쇠
+Audio buses	오디오 버스
 Auto	자동
 Autoloads	자동 로드
 Autoplay	자동 재생
@@ -351,6 +353,8 @@ Idle	대기
 Ignore	무시
 Ignore Size	크기 무시
 Image	이미지
+Image offset	이미지 오프셋
+Image tiling	이미지 반복
 Immediate	즉시
 Imported {}	{} 가져옴
 In	들어옴

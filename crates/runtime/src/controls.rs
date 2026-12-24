@@ -342,11 +342,17 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
     matches!(tree.property(h, key), Some(Variant::Bool(true)))
 }
 
+fn kind_name(tree: &SceneTree, h: Handle<Node>) -> &str {
+    tree.node(h).map_or("", Node::kind)
+}
+
+/// Whether `h` takes no input: it or what holds it is hidden, or it is inside a `SubViewport`,
+/// whose picture the pointer does not reach.
 pub(crate) fn hidden(tree: &SceneTree, h: Handle<Node>) -> bool {
     let mut at = Some(h);
     let mut guard = 0;
     while let Some(n) = at {
-        if !orbe_ui::is_shown(tree, n) {
+        if !orbe_ui::is_shown(tree, n) || kind_name(tree, n) == "SubViewport" {
             return true;
         }
         guard += 1;

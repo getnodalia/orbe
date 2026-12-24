@@ -35,6 +35,7 @@ Add Upward Velocity	Lisää nousunopeus
 Add Velocity	Lisää nopeus
 Add action	Lisää toiminto
 Add autoload	Lisää automaattilataus
+Add bus	Lisää väylä
 Add key	Lisää avain
 Add node	Lisää solmu
 Add property	Lisää ominaisuus
@@ -79,6 +80,7 @@ At the end	Lopussa
 At the end and expand	Lopussa ja laajenna
 At the start	Alussa
 Attenuation	Vaimennus
+Audio buses	Ääniväylät
 Auto	Automaattinen
 Autoloads	Automaattilataukset
 Autoplay	Automaattinen toisto
@@ -351,6 +353,8 @@ Idle	Lepotila
 Ignore	Ohita
 Ignore Size	Ohita koko
 Image	Kuva
+Image offset	Kuvan siirtymä
+Image tiling	Kuvan toisto
 Immediate	Välitön
 Imported {}	Tuotu: {}
 In	Sisään

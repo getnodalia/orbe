@@ -28,6 +28,10 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+Las imágenes de las formas 3D integradas se pueden repetir y desplazar.
+`SubViewportContainer` muestra su `SubViewport` con su propia cámara: sirve para un minimapa o una segunda vista.
+Las traducciones también se leen de ficheros `.po` de gettext, uno por idioma.
+Los ajustes del proyecto tienen buses de audio con el volumen al que empieza cada uno.
 Ver, Rendimiento muestra una gráfica de los últimos fotogramas y los scripts que más tiempo consumen.
 Los scripts pueden recorrer los hijos de un nodo con `children`.
 `CodeEdit` funciona: números de línea, sangría con Tab y sangría automática al pulsar Intro.
@@ -106,6 +110,10 @@ Los scripts pueden girar un nodo 2D o 3D hacia un punto con `look_at` y girar en
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+The pictures on built-in 3D shapes can be tiled and moved.
+A `SubViewportContainer` shows its `SubViewport` through its own camera, for a minimap or a second view.
+Translations are also read from gettext `.po` files, one for each language.
+Project settings have audio buses, each with the volume it starts at.
 View, Performance shows a graph of the last frames and the scripts that take longest.
 Scripts can go through the children of a node with `children`.
 `CodeEdit` works: line numbers, indenting with Tab and automatic indentation on Enter.

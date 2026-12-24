@@ -35,6 +35,7 @@ Add Upward Velocity	Adicionar velocidade para cima
 Add Velocity	Adicionar velocidade
 Add action	Adicionar ação
 Add autoload	Adicionar autoload
+Add bus	Adicionar barramento
 Add key	Adicionar chave
 Add node	Adicionar nó
 Add property	Adicionar propriedade
@@ -79,6 +80,7 @@ At the end	No final
 At the end and expand	No final e expandir
 At the start	No início
 Attenuation	Atenuação
+Audio buses	Barramentos de áudio
 Auto	Automático
 Autoloads	Autoloads
 Autoplay	Reprodução automática
@@ -351,6 +353,8 @@ Idle	Ocioso
 Ignore	Ignorar
 Ignore Size	Ignorar tamanho
 Image	Imagem
+Image offset	Deslocamento da imagem
+Image tiling	Repetição da imagem
 Immediate	Imediato
 Imported {}	{} importado
 In	Entrada
