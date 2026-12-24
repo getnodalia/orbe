@@ -2,12 +2,12 @@
 //! Sound while a game plays, in the editor or in an exported game.
 //!
 //! A [`Speaker`] owns a thread that reads and decodes the WAV files a game asks for, mixes them
-//! with `orbe-audio` and writes the result as raw 32-bit float stereo to the standard input of a
-//! small system player (`paplay`, which PipeWire's pulse layer also provides, or `aplay`). The
-//! game never waits for the disk, the decoder or the sound card, and a pipe that blocks only
+//! with `orbe-audio` and plays the result. On Linux it writes raw 32-bit float stereo to the
+//! standard input of a small system player (`paplay`, which PipeWire's pulse layer also
+//! provides, or `aplay`); on Windows and macOS it feeds the default output device. The game
+//! never waits for the disk, the decoder or the sound card, and an output that blocks only
 //! blocks that thread. A sound is a file on disk or bytes the caller already holds (an exported
-//! game keeps its sounds in its pack). Only Linux has an output so far; elsewhere
-//! [`Speaker::open`] says so.
+//! game keeps its sounds in its pack).
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -16,6 +16,10 @@
     clippy::todo,
     clippy::unreachable
 )]
+
+#[cfg(any(windows, target_os = "macos"))]
+mod device;
+mod feed;
 
 use orbe_audio::{Mixer, Sound};
 use std::collections::HashMap;
@@ -87,6 +91,7 @@ fn load(source: &Source) -> Result<Sound, String> {
 }
 
 /// The programs that can play raw float stereo from their standard input, with their arguments.
+#[cfg(not(any(windows, target_os = "macos")))]
 fn players() -> Vec<(&'static str, Vec<&'static str>)> {
     vec![
         (
@@ -107,17 +112,47 @@ fn players() -> Vec<(&'static str, Vec<&'static str>)> {
     ]
 }
 
-fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) {
-    let Some(mut out) = child.stdin.take() else {
-        let _ = child.kill();
-        return;
-    };
-    let Some(mut mixer) = Mixer::new(RATE) else {
-        return;
-    };
+/// Where the mixed blocks of stereo frames go.
+trait Sink {
+    /// Writes a block, waiting while the output is full; `false` once it takes no more.
+    fn write(&mut self, block: &[f32]) -> bool;
+}
+
+/// A player program's standard input, stopped with the sink.
+struct Pipe {
+    child: Child,
+    bytes: Vec<u8>,
+}
+
+impl Sink for Pipe {
+    fn write(&mut self, block: &[f32]) -> bool {
+        self.bytes.clear();
+        for sample in block {
+            self.bytes.extend_from_slice(&sample.to_le_bytes());
+        }
+        match self.child.stdin.as_mut() {
+            Some(out) => out.write_all(&self.bytes).is_ok(),
+            None => false,
+        }
+    }
+}
+
+impl Drop for Pipe {
+    fn drop(&mut self) {
+        drop(self.child.stdin.take());
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn run(
+    commands: Receiver<Command>,
+    problems: Sender<String>,
+    mut mixer: Mixer,
+    out: &mut dyn Sink,
+) {
     let mut cache: HashMap<String, Arc<Sound>> = HashMap::new();
     let mut block = vec![0.0f32; BLOCK * 2];
-    let mut bytes = Vec::with_capacity(block.len() * 4);
     let mut play = |mixer: &mut Mixer, command: Command| {
         let Command::Play {
             source,
@@ -159,22 +194,25 @@ fn run(commands: Receiver<Command>, problems: Sender<String>, mut child: Child) 
             }
         }
         mixer.mix(&mut block);
-        bytes.clear();
-        for sample in &block {
-            bytes.extend_from_slice(&sample.to_le_bytes());
-        }
-        if out.write_all(&bytes).is_err() {
+        if !out.write(&block) {
             break;
         }
     }
-    drop(out);
-    let _ = child.kill();
-    let _ = child.wait();
 }
 
 impl Speaker {
     /// Opens the system's sound output, or says why it cannot.
     pub fn open() -> Result<Speaker, String> {
+        Speaker::system()
+    }
+
+    #[cfg(any(windows, target_os = "macos"))]
+    fn system() -> Result<Speaker, String> {
+        device::open()
+    }
+
+    #[cfg(not(any(windows, target_os = "macos")))]
+    fn system() -> Result<Speaker, String> {
         if !cfg!(target_os = "linux") {
             return Err("sound is not played on this system yet".into());
         }
@@ -199,7 +237,15 @@ impl Speaker {
         let (problem_tx, problems) = channel();
         std::thread::Builder::new()
             .name("orbe-sound".into())
-            .spawn(move || run(command_rx, problem_tx, child))
+            .spawn(move || {
+                let mut pipe = Pipe {
+                    child,
+                    bytes: Vec::with_capacity(BLOCK * 8),
+                };
+                if let Some(mixer) = Mixer::new(RATE) {
+                    run(command_rx, problem_tx, mixer, &mut pipe);
+                }
+            })
             .map_err(|e| e.to_string())?;
         Ok(Speaker { commands, problems })
     }
