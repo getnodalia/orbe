@@ -3,7 +3,7 @@
 
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
-use crate::model::{is_model_path, Model3d, ModelPart, Models, Skin};
+use crate::model::{is_model_path, picture_mesh, Model3d, ModelPart, Models, Skin};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
@@ -22,6 +22,8 @@ pub struct Material {
     pub metallic: f32,
     /// `0.0` mirror-like to `1.0` fully rough.
     pub roughness: f32,
+    /// Shown in its own colour, whatever the lights.
+    pub unlit: bool,
 }
 
 impl Default for Material {
@@ -30,6 +32,7 @@ impl Default for Material {
             albedo: Color::new(0.8, 0.8, 0.8, 1.0),
             metallic: 0.0,
             roughness: 0.5,
+            unlit: false,
         }
     }
 }
@@ -205,6 +208,57 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
     }
 }
 
+/// The picture a `Sprite3D` shows, if it names one.
+fn picture_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
+    match tree.property(h, "texture") {
+        Some(Variant::Str(s)) if !s.is_empty() => Some(s),
+        _ => None,
+    }
+}
+
+/// The rectangle a `Sprite3D` draws: the frame of its picture it shows, at its size.
+fn sprite(tree: &SceneTree, h: Handle<Node>, model: &Model3d, world: Mat4) -> Option<Object> {
+    let part = model.parts.first()?;
+    let texture = part.skin.texture.as_ref()?;
+    let cells = |key| {
+        float(tree, h, key)
+            .unwrap_or(1.0)
+            .clamp(1.0, 4096.0)
+            .floor()
+    };
+    let (across, down) = (cells("hframes"), cells("vframes"));
+    let frame = float(tree, h, "frame")
+        .unwrap_or(0.0)
+        .clamp(0.0, across * down - 1.0)
+        .floor();
+    let mesh = if across > 1.0 || down > 1.0 {
+        let (column, row) = (frame % across, (frame / across).floor());
+        let part = [
+            column / across,
+            row / down,
+            (column + 1.0) / across,
+            (row + 1.0) / down,
+        ];
+        let (w, h) = (texture.width() as f32, texture.height() as f32);
+        Arc::new(picture_mesh(w / across, h / down, part).ok()?)
+    } else {
+        Arc::clone(&part.mesh)
+    };
+    let size = float(tree, h, "pixel_size")
+        .filter(|s| *s > 0.0)
+        .unwrap_or(0.01);
+    Some(Object {
+        mesh,
+        world: world * Mat4::from_scale(Vec3::new(size, size, size)),
+        material: Material {
+            albedo: color(tree, h, "modulate").unwrap_or(part.material.albedo),
+            ..part.material
+        },
+        skin: part.skin.clone(),
+        source: Some(h),
+    })
+}
+
 /// A moment of a model's animation.
 struct Pose {
     /// Where the nodes are.
@@ -272,8 +326,11 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
 pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
     tree.subtree(tree.root())
         .into_iter()
-        .filter(|&h| tree.node(h).is_some_and(|n| n.kind() == "MeshInstance3D"))
-        .filter_map(|h| model_of(tree, h))
+        .filter_map(|h| match tree.node(h)?.kind() {
+            "MeshInstance3D" => model_of(tree, h),
+            "Sprite3D" => picture_of(tree, h),
+            _ => None,
+        })
         .collect()
 }
 
@@ -334,11 +391,18 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                             roughness: float(tree, h, "roughness")
                                 .unwrap_or(d.roughness)
                                 .clamp(0.0, 1.0),
+                            unlit: false,
                         },
                         skin: Skin::default(),
                         source: Some(h),
                     });
                 }
+            }
+            "Sprite3D" if scene.objects.len() < MAX_OBJECTS => {
+                let model = picture_of(tree, h).and_then(|p| models.get(p));
+                scene
+                    .objects
+                    .extend(model.and_then(|m| sprite(tree, h, m, world)));
             }
             orbe_particles::KIND_3D => {
                 // One small mesh per live particle, all sharing one shape.
@@ -570,5 +634,29 @@ mod tests {
         let scene = build_scene3d(&t);
         assert_eq!(scene.objects.len(), 5);
         assert!(scene.objects.iter().all(|o| o.source == Some(p)));
+    }
+
+    #[test]
+    fn a_3d_sprite_shows_the_frame_of_its_picture_unlit() {
+        let (mut t, root) = tree();
+        let p = t.add_child(root, "Sign", "Sprite3D").unwrap();
+        t.set_property(p, "texture", Variant::Str("sign.svg".into()))
+            .unwrap();
+        t.set_property(p, "hframes", Variant::Int(2)).unwrap();
+        t.set_property(p, "frame", Variant::Int(1)).unwrap();
+        assert!(model_paths(&t).contains("sign.svg"));
+        let svg =
+            br##"<svg width="20" height="10"><rect width="20" height="10" fill="#f00"/></svg>"##;
+        let model = Model3d::read(svg, &mut |_| Err("none".into())).unwrap();
+        let mut models = Models::default();
+        models.insert("sign.svg", model);
+        let scene = build_scene3d_with(&t, &models);
+        let [sprite] = &scene.objects[..] else {
+            panic!()
+        };
+        assert!(sprite.material.unlit);
+        assert_eq!(sprite.mesh.uvs().first().map(|uv| uv[0]), Some(0.5));
+        let right = sprite.mesh.positions().get(1).map(|p| p.x);
+        assert_eq!(right, Some(5.0), "half the picture is ten pixels wide");
     }
 }

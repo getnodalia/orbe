@@ -494,6 +494,22 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "Sprite3D" => out.push(Section {
+            title: "Sprite",
+            specs: vec![
+                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "pixel_size",
+                    "Pixel size",
+                    between(0.0001, 10.0, 0.001),
+                    Variant::Float(0.01),
+                ),
+                spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec("hframes", "Columns", Field::Int, Variant::Int(1)),
+                spec("vframes", "Rows", Field::Int, Variant::Int(1)),
+                spec("frame", "Frame", Field::Int, Variant::Int(0)),
+            ],
+        }),
         "PathFollow2D" => out.push(Section {
             title: "Following a path",
             specs: vec![

@@ -98,6 +98,10 @@ fn shade(
     lighting: &Lighting,
     ambient: Color,
 ) -> [f32; 3] {
+    if material.unlit {
+        let c = material.albedo;
+        return [c.r, c.g, c.b].map(|x| finite_or_zero(x).clamp(0.0, 1.0));
+    }
     let Some(n) = normal.normalized() else {
         return [0.0; 3];
     };
@@ -530,6 +534,7 @@ mod tests {
                 albedo: Color::new(0.9, 0.2, 0.2, 1.0),
                 metallic: 0.0,
                 roughness: 0.3,
+                unlit: false,
             },
             skin: Default::default(),
             source: None,

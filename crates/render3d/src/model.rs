@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! Model files (`.glb`, `.gltf`) ready to draw, and the store a scene's meshes look them up in.
 
-use crate::mesh::Mesh;
 use crate::scene::Material;
-use orbe_math::Color;
+use crate::{mesh::Mesh, MeshError};
+use orbe_math::{Color, Vec3};
 use orbe_render::Texture;
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -42,6 +42,26 @@ pub struct ModelPart {
     pub skin: Skin,
 }
 
+/// A rectangle facing +Z, `width` by `height`, showing the part of a picture between
+/// `[left, top, right, bottom]` (from 0 to 1).
+pub(crate) fn picture_mesh(width: f32, height: f32, part: [f32; 4]) -> Result<Mesh, MeshError> {
+    let (x, y) = (width / 2.0, height / 2.0);
+    let [left, top, right, bottom] = part;
+    let positions = vec![
+        Vec3::new(-x, -y, 0.0),
+        Vec3::new(x, -y, 0.0),
+        Vec3::new(x, y, 0.0),
+        Vec3::new(-x, y, 0.0),
+    ];
+    let normals = vec![Vec3::new(0.0, 0.0, 1.0); 4];
+    Mesh::new(positions, normals, vec![0, 1, 2, 0, 2, 3])?.with_uvs(vec![
+        [left, bottom],
+        [right, bottom],
+        [right, top],
+        [left, top],
+    ])
+}
+
 /// A model ready to draw.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Model3d {
@@ -53,13 +73,51 @@ pub struct Model3d {
     pub warnings: Vec<String>,
 }
 
+/// Whether the bytes begin like a PNG, JPEG or SVG picture.
+fn is_picture(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"\x89PNG")
+        || bytes.starts_with(&[0xff, 0xd8, 0xff])
+        || bytes.trim_ascii_start().starts_with(b"<")
+}
+
 impl Model3d {
+    /// A flat, unlit picture as a model: one rectangle as many units wide and high as the picture
+    /// has pixels, centred on the origin and facing +Z. A `Sprite3D` scales it by its
+    /// `pixel_size`.
+    fn picture(bytes: &[u8]) -> Result<Model3d, String> {
+        let texture = Texture::from_image(bytes).map_err(|e| e.to_string())?;
+        let (w, h) = (texture.width() as f32, texture.height() as f32);
+        let mesh = picture_mesh(w, h, [0.0, 0.0, 1.0, 1.0]).map_err(|e| e.to_string())?;
+        Ok(Model3d {
+            parts: vec![ModelPart {
+                node: None,
+                bones: None,
+                shapes: None,
+                mesh: Arc::new(mesh),
+                material: Material {
+                    albedo: Color::new(1.0, 1.0, 1.0, 1.0),
+                    unlit: true,
+                    ..Material::default()
+                },
+                skin: Skin {
+                    texture: Some(Arc::new(texture)),
+                    cutoff: Some(0.5),
+                    double_sided: true,
+                },
+            }],
+            ..Model3d::default()
+        })
+    }
+
     /// Reads a model file, glTF or `.obj`, told apart by how it starts. `open` is asked for the
     /// files it names beside itself.
     pub fn read(
         bytes: &[u8],
         open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
     ) -> Result<Model3d, String> {
+        if is_picture(bytes) {
+            return Model3d::picture(bytes);
+        }
         let gltf = bytes.starts_with(b"glTF")
             || bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{');
         let model = if gltf {
@@ -98,6 +156,7 @@ impl Model3d {
                     albedo: Color::new(r, g, b, a),
                     metallic: s.metallic,
                     roughness: s.roughness,
+                    unlit: false,
                 },
                 skin: Skin {
                     texture: s.image.and_then(|i| textures.get(i).cloned().flatten()),

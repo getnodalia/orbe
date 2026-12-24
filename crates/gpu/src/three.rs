@@ -31,7 +31,7 @@ struct Object {
     model: mat4x4<f32>,
     normal: mat4x4<f32>,
     albedo: vec4<f32>,
-    // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided
+    // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit
     surface: vec4<f32>,
 };
 @group(1) @binding(0) var<uniform> object: Object;
@@ -189,6 +189,7 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         alpha = alpha * t.a;
     }
     if (object.surface.z >= 0.0 && alpha < object.surface.z) { discard; }
+    if ((flags & 4u) != 0u) { return vec4<f32>(clamp(albedo, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0); }
     var n = v.normal;
     if (!front) { n = -n; }
     let length_squared = dot(n, n);
@@ -598,7 +599,9 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
         unit(m.albedo.b),
         finite(m.albedo.a, 1.0),
     ]);
-    let flags = u32::from(object.skin.texture.is_some()) + 2 * u32::from(object.skin.double_sided);
+    let flags = u32::from(object.skin.texture.is_some())
+        + 2 * u32::from(object.skin.double_sided)
+        + 4 * u32::from(m.unlit);
     out.extend([
         finite(m.metallic, 0.0).clamp(0.0, 1.0),
         finite(m.roughness, 1.0).clamp(0.04, 1.0),

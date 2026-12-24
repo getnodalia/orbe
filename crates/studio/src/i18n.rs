@@ -628,6 +628,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Elige un nodo en la escena o en la vista",
     ),
     ("PinJoint", "Pasador"),
+    ("Pixel size", "Tamaño del píxel"),
     ("Pixels", "Píxeles"),
     ("Plane", "Plano"),
     ("Play", "Jugar"),
