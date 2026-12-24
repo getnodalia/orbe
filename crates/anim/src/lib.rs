@@ -12,7 +12,7 @@ mod edit;
 mod events;
 mod pose;
 
-pub use edit::{Clip, Lane, MIN_LENGTH};
+pub use edit::{Clip, Happening, Lane, MIN_LENGTH};
 pub use events::{Event, What};
 pub use pose::{shares, Pose};
 

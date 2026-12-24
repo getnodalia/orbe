@@ -10,7 +10,7 @@ use crate::inspector::{self, pick_one, toggle, Field};
 use egui::{pos2, vec2, Id, Rect, RichText, Sense, Stroke, Ui};
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::color;
-use orbe_anim::{Clip, MIN_LENGTH};
+use orbe_anim::{Clip, Happening, MIN_LENGTH};
 use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
 use orbe_scene::{Node, SceneTree};
@@ -42,6 +42,8 @@ pub(crate) struct Timeline {
     chosen: Option<(usize, usize)>,
     /// The name being typed for the animation.
     renaming: Option<String>,
+    /// The function or sound being typed for the chosen key.
+    typing: Option<String>,
 }
 
 /// The animations of the player, as stored.
@@ -388,25 +390,28 @@ impl Studio {
             (Some(h), Some(_)) => keyable(tree, h),
             _ => Vec::new(),
         };
-        let hint = if properties.is_empty() {
-            tr("Select a node beside the player to key it")
-        } else {
-            String::new()
-        };
-        let response = glyph::button(
-            ui,
-            look,
-            "plus",
-            &tr("Add key"),
-            &hint,
-            !properties.is_empty(),
-            true,
-        );
+        // Calls and sounds go to the node beside the player, or else to the player's parent.
+        let target = path.clone().unwrap_or_else(|| ".".to_string());
+        let response = glyph::button(ui, look, "plus", &tr("Add key"), "", true, true);
         egui::Popup::menu(&response).show(|ui| {
             ui.set_min_width(190.0);
             egui::ScrollArea::vertical()
                 .max_height(260.0)
                 .show(ui, |ui| {
+                    for (label, what) in [
+                        ("Call a function", Happening::Call("on_key")),
+                        ("Play a sound", Happening::Play("sound.wav")),
+                    ] {
+                        if ui.button(tr(label)).clicked() {
+                            self.timeline.chosen =
+                                clip.set_happening(&target, self.timeline.time, what);
+                            self.timeline.typing = None;
+                            ui.close();
+                        }
+                    }
+                    if !properties.is_empty() {
+                        ui.separator();
+                    }
                     for (key, label, value) in &properties {
                         if ui.button(label).clicked() {
                             if let Some(path) = &path {
@@ -436,6 +441,13 @@ impl Studio {
         // In the room over the names, so choosing a key moves nothing.
         let ease_at = Rect::from_min_size(ruler.min, vec2(160.0, RULER));
         ease_picker(ui, look, clip, self.timeline.chosen, ease_at);
+        happening_field(
+            ui,
+            clip,
+            self.timeline.chosen,
+            &mut self.timeline.typing,
+            ease_at,
+        );
         let x_of = |t: f32| span.left() + span.width() * (t / length).clamp(0.0, 1.0);
         let time_at = |x: f32| ((x - span.left()) / span.width()).clamp(0.0, 1.0) * length;
         let scrub = ui.interact(
@@ -556,6 +568,7 @@ impl Studio {
                             Sense::click_and_drag(),
                         );
                         if r.clicked() || r.drag_started() {
+                            self.timeline.typing = None;
                             self.timeline.chosen = Some((index, key));
                             self.timeline.time = time;
                             self.timeline.preview = true;
@@ -579,7 +592,12 @@ impl Studio {
                         } else {
                             color(p.text_secondary)
                         };
-                        let r = if chosen || r.hovered() { 6.0 } else { 5.0 };
+                        let r_key = r;
+                        let r = if chosen || r_key.hovered() { 6.0 } else { 5.0 };
+                        let does = lane.happening(key).map(|what| match what {
+                            Happening::Call(name) => format!("{}: {name}", tr("Call a function")),
+                            Happening::Play(file) => format!("{}: {file}", tr("Play a sound")),
+                        });
                         ui.painter().add(egui::Shape::convex_polygon(
                             vec![
                                 at + vec2(0.0, -r),
@@ -590,6 +608,9 @@ impl Studio {
                             ink,
                             Stroke::NONE,
                         ));
+                        if let Some(does) = does {
+                            r_key.on_hover_text(does);
+                        }
                     }
                 }
                 if let Some((lane, key, to)) = moved {
@@ -655,6 +676,62 @@ fn ease_picker(
     if let Some(next) = pick_one(ui, look, &rows, &current, rect, id) {
         if let Some((_, value, _)) = EASINGS.iter().find(|(id, _, _)| *id == next) {
             clip.set_ease(lane, key, *value);
+        }
+    }
+}
+
+/// The function or sound of the chosen key, typed in place.
+fn happening_field(
+    ui: &mut Ui,
+    clip: &mut Clip,
+    chosen: Option<(usize, usize)>,
+    typing: &mut Option<String>,
+    rect: Rect,
+) {
+    let Some((lane, key)) = chosen else {
+        return;
+    };
+    let Some((play, was)) = clip.lanes().get(lane).and_then(|l| {
+        Some(match l.happening(key)? {
+            Happening::Call(name) => (false, name.to_string()),
+            Happening::Play(file) => (true, file.to_string()),
+        })
+    }) else {
+        return;
+    };
+    let mut typed = typing.clone().unwrap_or_else(|| was.clone());
+    let hint = if play {
+        tr("Sound file")
+    } else {
+        tr("Function name")
+    };
+    // No taller than the ruler it sits beside.
+    let tall = ui.spacing().interact_size.y;
+    ui.spacing_mut().interact_size.y = rect.height();
+    let field = ui.place(
+        rect,
+        egui::TextEdit::singleline(&mut typed)
+            .id_salt("timeline-happening")
+            .margin(egui::Margin::symmetric(8, 1))
+            .align(egui::Align2::LEFT_CENTER)
+            .font(egui::FontId::proportional(12.0))
+            .hint_text(hint),
+    );
+    ui.spacing_mut().interact_size.y = tall;
+    if field.has_focus() || field.changed() {
+        *typing = Some(typed.clone());
+    }
+    // Written when the field is left, so a word typed is one step to undo.
+    if field.lost_focus() {
+        *typing = None;
+        let typed = typed.trim();
+        if !typed.is_empty() && typed != was {
+            let what = if play {
+                Happening::Play(typed)
+            } else {
+                Happening::Call(typed)
+            };
+            clip.change_happening(lane, key, what);
         }
     }
 }
