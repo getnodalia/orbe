@@ -37,7 +37,8 @@ fn parameters(signal: &str, emitter_code: &str) -> &'static str {
         "text_changed" | "text_submitted" => "text",
         "item_selected" | "tab_changed" => "index",
         "id_pressed" => "id",
-        "ready" | "pressed" | "timeout" | "target_reached" => "",
+        "ready" | "pressed" | "timeout" | "target_reached" | "animation_finished"
+        | "path_finished" => "",
         custom => {
             // A script's own signal carries a value when it emits one.
             let with_value = format!("emit(\"{custom}\",");
@@ -67,6 +68,8 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "TabContainer" | "TabBar" => &["tab_changed"],
         "Area2D" | "Area3D" => &["entered", "exited"],
         "Timer" => &["timeout"],
+        "AnimationPlayer" | "AnimatedSprite2D" => &["animation_finished"],
+        "PathFollow2D" => &["path_finished"],
         "NavigationAgent2D" | "NavigationAgent3D" => &["target_reached"],
         _ => &[],
     };

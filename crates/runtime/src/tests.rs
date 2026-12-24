@@ -1842,3 +1842,21 @@ fn a_button_of_a_canvas_layer_is_clicked_where_it_is_on_the_screen() {
     }
     assert!(game.log().iter().any(|l| l == "hit"), "{:?}", game.log());
 }
+
+#[test]
+fn a_one_shot_tells_its_script_once_when_it_ends() {
+    let (mut t, _, sprite, player) = animated();
+    t.set_property(player, "autoplay", Variant::Str("hit".into()))
+        .unwrap();
+    let script = "fn _animation_finished() { set(\"../Sprite\", \"rotation\", get(\"../Sprite\", \"rotation\") + 1.0) }";
+    t.set_property(player, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..8 {
+        g.update(0.25);
+    }
+    assert_eq!(
+        g.tree().property(sprite, "rotation"),
+        Some(&Variant::Float(1.0))
+    );
+}

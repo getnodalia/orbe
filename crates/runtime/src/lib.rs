@@ -752,7 +752,9 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
-        let moved = motion::step(&mut self.tree, dt);
+        let mut moved = motion::step(&mut self.tree, dt);
+        let ended = self.animations.take_ended();
+        moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
         let found = self.navigation.step(&mut self.tree, step);
         let area_events = std::mem::take(&mut self.area_events);
         // What happened to a node also reaches whoever is connected to it.
