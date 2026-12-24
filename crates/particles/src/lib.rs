@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! `CPUParticles2D` emitters as a pure function of time.
+//! `CPUParticles2D` and `CPUParticles3D` emitters as a pure function of time.
 //!
 //! An emitter node keeps two runtime properties, written by [`advance`]: `emitter_time` (seconds it
 //! has been running, speed-scaled, starting at `preprocess`) and `emit_stop` (the time emission
@@ -23,6 +23,9 @@
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2};
 use orbe_scene::{Node, SceneTree};
+
+mod three;
+pub use three::{live_3d, Particle3d, KIND_3D};
 
 /// The node kind this crate simulates.
 pub const KIND: &str = "CPUParticles2D";
@@ -304,9 +307,11 @@ pub fn live(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle> {
 /// `speed_scale`, stops emission when `emitting` turns off or a one-shot cycle ends, and restarts
 /// when `emitting` turns on again.
 pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
-    let Some(e) = Emitter::read(tree, h) else {
+    if !matches!(tree.node(h).map(Node::kind), Some(KIND | KIND_3D)) {
         return;
-    };
+    }
+    let lifetime = num(tree, h, "lifetime", 1.0).clamp(MIN_LIFETIME, 1.0e6);
+    let one_shot = flag(tree, h, "one_shot", false);
     let emitting = flag(tree, h, "emitting", true);
     let started = tree.property(h, "emitter_time").is_some();
     let (mut t, mut stop) = clock(tree, h);
@@ -320,14 +325,14 @@ pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
         stop = None;
     }
     t += dt.max(0.0) * num(tree, h, "speed_scale", 1.0).clamp(0.0, 1.0e3);
-    if emitting && e.one_shot && t >= e.lifetime {
-        stop = Some(e.lifetime);
+    if emitting && one_shot && t >= lifetime {
+        stop = Some(lifetime);
         let _ = tree.set_property(h, "emitting", Variant::Bool(false));
     } else if !emitting && stop.is_none() {
         stop = Some(t);
     }
     // The run is over once every particle has died: keep the clock bounded.
-    let end = stop.map_or(f64::INFINITY, |s| s + e.lifetime * 2.0);
+    let end = stop.map_or(f64::INFINITY, |s| s + lifetime * 2.0);
     t = t.min(end).min(1.0e9);
     let _ = tree.set_property(h, "emitter_time", Variant::Float(t));
     let _ = tree.set_property(h, "emit_stop", Variant::Float(stop.unwrap_or(-1.0)));

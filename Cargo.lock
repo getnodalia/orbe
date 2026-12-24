@@ -2298,6 +2298,7 @@ dependencies = [
  "orbe-core",
  "orbe-gltf",
  "orbe-math",
+ "orbe-particles",
  "orbe-render",
  "orbe-scene",
 ]

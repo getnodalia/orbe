@@ -340,6 +340,32 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     });
                 }
             }
+            orbe_particles::KIND_3D => {
+                // One small mesh per live particle, all sharing one shape.
+                let shape =
+                    mesh_of(tree, h).or_else(|| Mesh::cuboid(Vec3::new(0.1, 0.1, 0.1)).ok());
+                if let Some(mesh) = shape.map(Arc::new) {
+                    let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
+                    let d = Material::default();
+                    for q in orbe_particles::live_3d(tree, h).into_iter().take(room) {
+                        let world = world
+                            * Mat4::from_translation(q.position)
+                            * Mat4::from_scale(Vec3::new(q.scale, q.scale, q.scale));
+                        if finite(&world) && q.scale > 0.0 {
+                            scene.objects.push(Object {
+                                mesh: Arc::clone(&mesh),
+                                world,
+                                material: Material {
+                                    albedo: q.color,
+                                    ..d
+                                },
+                                skin: Skin::default(),
+                                source: Some(h),
+                            });
+                        }
+                    }
+                }
+            }
             "Camera3D"
                 if scene.camera.is_none()
                     && !matches!(tree.property(h, "enabled"), Some(Variant::Bool(false))) =>
@@ -529,5 +555,20 @@ mod tests {
         let s = build_scene3d(&t);
         assert_eq!(s.objects.len(), 2);
         assert!(s.camera.is_none());
+    }
+
+    #[test]
+    fn a_3d_emitter_is_drawn_as_small_meshes() {
+        let (mut t, root) = tree();
+        let p = t
+            .add_child(root, "Sparks", orbe_particles::KIND_3D)
+            .unwrap();
+        t.set_property(p, "amount", Variant::Int(5)).unwrap();
+        t.set_property(p, "explosiveness", Variant::Float(1.0))
+            .unwrap();
+        orbe_particles::advance(&mut t, p, 0.1);
+        let scene = build_scene3d(&t);
+        assert_eq!(scene.objects.len(), 5);
+        assert!(scene.objects.iter().all(|o| o.source == Some(p)));
     }
 }
