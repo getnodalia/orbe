@@ -873,10 +873,28 @@ impl Painter<'_> {
         let Some(texture) = self.image("texture") else {
             return;
         };
-        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let full = Vec2::new(texture.width() as f32, texture.height() as f32);
+        // `region_rect` cuts the picture out of a larger one; empty means all of it.
+        let [x, y, w, h] = self
+            .tree
+            .property(self.at.node, "region_rect")
+            .and_then(Variant::as_rect)
+            .filter(|r| r[2] > 0.0 && r[3] > 0.0)
+            .unwrap_or([0.0, 0.0, full.x, full.y]);
         let margins = ["left", "top", "right", "bottom"]
             .map(|side| self.int(&format!("patch_margin_{side}"), 0) as f32);
-        let pieces = nine(natural, self.at.size, margins, !self.off("draw_center"));
+        let modes = ["horizontal", "vertical"].map(|a| self.int(&format!("axis_stretch_{a}"), 0));
+        let centre = !self.off("draw_center");
+        let mut pieces = nine(Vec2::new(w, h), self.at.size, margins, centre, modes);
+        for p in &mut pieces {
+            let [u0, v0, u1, v1] = p.uv;
+            p.uv = [
+                (x + u0 * w) / full.x,
+                (y + v0 * h) / full.y,
+                (x + u1 * w) / full.x,
+                (y + v1 * h) / full.y,
+            ];
+        }
         self.pieces(&texture, pieces);
     }
 
