@@ -1098,6 +1098,41 @@ fn a_dropped_node_moves_in_one_undo_step() {
 }
 
 #[test]
+fn several_nodes_are_picked_and_changed_together() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let a = s.editor.selection().unwrap();
+    let root = s.editor.tree().root();
+    s.apply(Action::Select(root));
+    s.apply(Action::Add("Node2D"));
+    let b = s.editor.selection().unwrap();
+    s.apply(Action::Select(root));
+    s.apply(Action::Add("Node2D"));
+    let c = s.editor.selection().unwrap();
+    s.apply(Action::Select(c));
+    s.apply(Action::SelectRange(a));
+    assert_eq!(s.editor.selected_count(), 3);
+    s.apply(Action::Toggle(b));
+    s.apply(Action::SetProperty("visible".into(), "false".into()));
+    frame(&ctx, &mut s);
+    let off = Some(&orbe_core::Variant::Bool(false));
+    assert_eq!(s.editor.tree().property(a, "visible"), off);
+    assert_eq!(s.editor.tree().property(c, "visible"), off);
+    assert_eq!(s.editor.tree().property(b, "visible"), None);
+    // Dragging one of them takes both.
+    s.apply(Action::Drop {
+        node: a,
+        onto: b,
+        drop: crate::app::outline::Drop::Into,
+    });
+    assert_eq!(s.editor.tree().node(b).unwrap().children(), [a, c]);
+    s.apply(Action::Delete);
+    assert_eq!(s.editor.tree().len(), 2);
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 4);
+}
+
+#[test]
 fn a_node_is_copied_cut_and_pasted() {
     let (ctx, mut s) = studio();
     let root = s.editor.tree().root();

@@ -280,3 +280,40 @@ fn a_copied_node_is_pasted_here_or_in_another_scene() {
     assert!(!other.paste_text(there, "hello").unwrap());
     assert!(!other.paste_text(there, &other.to_text()).unwrap());
 }
+
+#[test]
+fn several_nodes_are_picked_copied_duplicated_and_removed_together() {
+    let mut e = Editor::new().unwrap();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    let inner = e.add_node(a, "Node2D").unwrap();
+    let b = e.add_node(root, "Sprite2D").unwrap();
+    let c = e.add_node(root, "Sprite2D").unwrap();
+    e.select(Some(a));
+    e.toggle(inner);
+    e.toggle(b);
+    e.toggle(root);
+    assert_eq!((e.selected_count(), e.selection()), (4, Some(root)));
+    // The root and what is inside another picked node are left to it.
+    assert_eq!(e.picked(), vec![a, b]);
+    e.toggle(root);
+    assert_eq!(e.selected_count(), 3);
+    let text = e.copy_picked_text().unwrap();
+    e.duplicate_picked().unwrap();
+    assert_eq!((e.tree().len(), e.picked().len()), (8, 2));
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 5);
+    assert!(e.paste_text(c, &text).unwrap());
+    assert_eq!(e.tree().node(c).unwrap().children().len(), 2);
+    e.select(Some(b));
+    e.toggle(c);
+    e.set_picked_text("visible", "false").unwrap();
+    assert_eq!(e.tree().property(b, "visible"), Some(&Variant::Bool(false)));
+    assert_eq!(e.tree().property(c, "visible"), Some(&Variant::Bool(false)));
+    e.remove_picked().unwrap();
+    assert_eq!(e.tree().len(), 3);
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 8);
+    e.select(Some(root));
+    assert!(e.remove_picked().is_err());
+}

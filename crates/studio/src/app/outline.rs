@@ -151,6 +151,28 @@ impl Studio {
             .map(|_| (moved, h, drop))
     }
 
+    /// Picks the run of nodes from the selected one to `to`, as the tree lists them.
+    pub(crate) fn select_range(&mut self, to: Handle<Node>) {
+        let tree = self.editor.tree();
+        let order = tree.subtree(tree.root());
+        let place = |h| order.iter().position(|o| *o == h);
+        let from = self.editor.selection().and_then(place);
+        let (Some(from), Some(end)) = (from, place(to)) else {
+            self.editor.select(Some(to));
+            return;
+        };
+        let mut run: Vec<_> = order
+            .iter()
+            .copied()
+            .take(from.max(end) + 1)
+            .skip(from.min(end))
+            .collect();
+        if end < from {
+            run.reverse();
+        }
+        self.editor.select_all_of(&run);
+    }
+
     /// Moves `moved` to where dropping it on `target` puts it.
     pub(crate) fn drop_node(
         &mut self,
@@ -158,6 +180,9 @@ impl Studio {
         target: Handle<Node>,
         drop: Drop,
     ) -> Result<(), orbe_editor::EditError> {
+        if self.editor.is_selected(moved) && self.editor.selected_count() > 1 {
+            return self.drop_picked(target, drop);
+        }
         let tree = self.editor.tree();
         let Some((parent, index)) = landing(tree, moved, target, drop) else {
             return Ok(());
@@ -171,6 +196,47 @@ impl Studio {
         }
         let values = staying(tree, moved, parent);
         self.editor.move_node(moved, parent, index, values)
+    }
+
+    /// Moves every picked node to where dropping one of them on `target` puts it.
+    fn drop_picked(
+        &mut self,
+        target: Handle<Node>,
+        drop: Drop,
+    ) -> Result<(), orbe_editor::EditError> {
+        let nodes = self.editor.picked();
+        let tree = self.editor.tree();
+        // All of them must be able to go there, or none moves.
+        let lands: Vec<_> = nodes
+            .iter()
+            .map(|&n| landing(tree, n, target, drop))
+            .collect();
+        let Some(Some((parent, _))) = lands.first().copied() else {
+            return Ok(());
+        };
+        if nodes.contains(&target) || lands.iter().any(Option::is_none) {
+            return Ok(());
+        }
+        let others: Vec<_> = tree
+            .node(parent)
+            .map(|p| p.children().to_vec())
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|c| !nodes.contains(c))
+            .collect();
+        let at = others.iter().position(|c| *c == target);
+        let index = match (drop, at) {
+            (Drop::Before, Some(at)) => at,
+            (Drop::After, Some(at)) => at + 1,
+            // Below a row that shows what it holds, the next place is inside it.
+            (Drop::After, None) => 0,
+            _ => others.len(),
+        };
+        let moves = nodes
+            .iter()
+            .map(|&n| (n, staying(tree, n, parent)))
+            .collect();
+        self.editor.move_nodes(moves, parent, index)
     }
 }
 

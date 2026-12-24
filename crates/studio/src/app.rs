@@ -45,6 +45,10 @@ pub(crate) mod timeline;
 #[derive(Debug, PartialEq)]
 pub enum Action {
     Select(Handle<Node>),
+    /// Pick a node besides those picked, or let it go.
+    Toggle(Handle<Node>),
+    /// Pick every node between the selected one and this one in the tree.
+    SelectRange(Handle<Node>),
     Deselect,
     /// Move the selected node by a distance in the world.
     MoveBy(Vec2),
@@ -173,6 +177,8 @@ impl Action {
         matches!(
             self,
             Action::Select(_)
+                | Action::Toggle(_)
+                | Action::SelectRange(_)
                 | Action::Deselect
                 | Action::MoveBy(_)
                 | Action::GizmoBegin(..)
@@ -630,11 +636,7 @@ impl Studio {
     }
 
     fn copy_node(&mut self) -> Result<(), orbe_editor::EditError> {
-        let h = self
-            .editor
-            .selection()
-            .ok_or(orbe_editor::EditError::NoSelection)?;
-        let text = self.editor.copy_text(h)?;
+        let text = self.editor.copy_picked_text()?;
         self.clipboard = Some(text.clone());
         self.to_system = Some(text);
         Ok(())
@@ -667,6 +669,8 @@ impl Studio {
             && !matches!(
                 action,
                 Action::Select(_)
+                    | Action::Toggle(_)
+                    | Action::SelectRange(_)
                     | Action::Deselect
                     | Action::EndDrag
                     | Action::SetAnimations(..)
@@ -811,6 +815,14 @@ impl Studio {
                 self.editor.select(Some(h));
                 Ok(())
             }
+            Action::Toggle(h) => {
+                self.editor.toggle(h);
+                Ok(())
+            }
+            Action::SelectRange(to) => {
+                self.select_range(to);
+                Ok(())
+            }
             Action::Deselect => {
                 self.editor.select(None);
                 Ok(())
@@ -876,24 +888,15 @@ impl Studio {
                 Ok(())
             }
             Action::Drop { node, onto, drop } => self.drop_node(node, onto, drop),
-            Action::Delete => match selected {
-                Some(h) => self.editor.remove_node(h),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::Delete => self.editor.remove_picked(),
             Action::CopyNode => self.copy_node(),
-            Action::CutNode => match selected {
-                Some(h) => self.copy_node().and_then(|()| self.editor.remove_node(h)),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::CutNode => self.copy_node().and_then(|()| self.editor.remove_picked()),
             Action::PasteNode(text) => self.paste_node(text),
             Action::RenameNode => {
                 self.renaming_node = true;
                 Ok(())
             }
-            Action::Duplicate => match selected {
-                Some(h) => self.editor.duplicate(h).map(|_| ()),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::Duplicate => self.editor.duplicate_picked(),
             Action::Undo => {
                 self.editor.undo();
                 Ok(())
@@ -974,10 +977,7 @@ impl Studio {
                 Some(h) => self.editor.rename(h, &name),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
-            Action::SetProperty(key, text) => match selected {
-                Some(h) => self.editor.set_property_text(h, &key, &text),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::SetProperty(key, text) => self.editor.set_picked_text(&key, &text),
             Action::SetScript(h, code) => {
                 self.editor
                     .set_property(h, script::SCRIPT_KEY, Variant::Str(code))
@@ -1638,7 +1638,6 @@ impl Studio {
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         let own = self.editor.tree();
                         let tree = copy.as_deref().unwrap_or(own);
-                        let selected = self.editor.selection();
                         for h in tree.subtree(tree.root()) {
                             let Some(node) = tree.node(h) else { continue };
                             let depth = tree.depth(h).unwrap_or(0);
@@ -1657,7 +1656,7 @@ impl Studio {
                                 depth,
                                 node.kind(),
                                 node.name(),
-                                selected == Some(h),
+                                self.editor.is_selected(h),
                                 place,
                             );
                             let own_node = place != glyph::Place::Inner;
@@ -1670,11 +1669,15 @@ impl Studio {
                                 actions.push(Action::DropFile(file, h));
                             }
                             if own_node {
-                                row.context_menu(|ui| node_menu(ui, h, actions));
+                                let picked = self.editor.is_selected(h);
+                                row.context_menu(|ui| node_menu(ui, h, picked, actions));
                             }
                             if row.clicked() {
+                                let held = ui.input(|i| i.modifiers);
                                 actions.push(match place {
                                     glyph::Place::Inner => Action::Override(h),
+                                    _ if held.command => Action::Toggle(h),
+                                    _ if held.shift => Action::SelectRange(h),
                                     _ => Action::Select(h),
                                 });
                             }
@@ -1770,6 +1773,18 @@ impl Studio {
                 );
             });
         });
+        if self.editor.selected_count() > 1 {
+            ui.add_space(6.0);
+            let count = self.editor.selected_count().to_string();
+            ui.label(
+                RichText::new(tr_with(
+                    "{} nodes picked: changes go to those of this class",
+                    &count,
+                ))
+                .size(12.0)
+                .color(color(p.text_tertiary)),
+            );
+        }
         if let Some(Variant::Str(value)) = mine.properties().get(orbe_scene::INSTANCE_KEY) {
             ui.add_space(10.0);
             ui.label(
@@ -2705,7 +2720,7 @@ impl Studio {
 }
 
 /// What the secondary button offers on a row of the scene tree.
-fn node_menu(ui: &mut Ui, h: Handle<Node>, actions: &mut Vec<Action>) {
+fn node_menu(ui: &mut Ui, h: Handle<Node>, picked: bool, actions: &mut Vec<Action>) {
     let choices = [
         ("Rename", Action::RenameNode),
         ("Cut", Action::CutNode),
@@ -2716,7 +2731,11 @@ fn node_menu(ui: &mut Ui, h: Handle<Node>, actions: &mut Vec<Action>) {
     ];
     for (label, action) in choices {
         if ui.button(tr(label)).clicked() {
-            actions.push(Action::Select(h));
+            // On one of several picked nodes the menu acts on all of them.
+            let one = matches!(action, Action::RenameNode | Action::PasteNode(_));
+            if one || !picked {
+                actions.push(Action::Select(h));
+            }
             actions.push(action);
             ui.close();
         }

@@ -1034,6 +1034,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("unterminated string", "Falta cerrar las comillas"),
     ("{} has no script yet", "{} aún no tiene guion"),
     (
+        "{} nodes picked: changes go to those of this class",
+        "{} nodos elegidos: los cambios van a los de esta clase",
+    ),
+    (
         "{}: the file is too large",
         "{}: el archivo es demasiado grande",
     ),
