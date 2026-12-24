@@ -331,7 +331,7 @@ fn in_view(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>, at: Vec2
     while let Some(n) = next {
         if kind_of(tree, n) == Some(Kind::Scroll) {
             let o = origin(tree, layout, n);
-            let shown = orbe_ui::scroll(tree, layout, n).is_none_or(|s| {
+            let shown = orbe_ui::scroll(tree, layout, n, &fields::built_in).is_none_or(|s| {
                 let p = Vec2::new(at.x - o.x, at.y - o.y);
                 p.x >= 0.0 && p.y >= 0.0 && p.x < s.view.x && p.y < s.view.y
             });
@@ -388,7 +388,7 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>) {
             let layout = orbe_ui::layout(tree);
             let (inner, outer) = (origin(tree, &layout, h), origin(tree, &layout, n));
             let size = layout.get(h).map(|p| p.size).unwrap_or(Vec2::ZERO);
-            if let Some(s) = orbe_ui::scroll(tree, &layout, n) {
+            if let Some(s) = orbe_ui::scroll(tree, &layout, n, &fields::built_in) {
                 let y = inner.y - outer.y + s.offset.y;
                 let x = inner.x - outer.x + s.offset.x;
                 set_offset(tree, n, true, into_view(s.offset.y, s.view.y, y, size.y));
@@ -799,9 +799,10 @@ impl Controls {
                             }
                         }
                         Some(Kind::Scroll | Kind::List { .. } | Kind::Area) => {
-                            if let (Some((p, size)), Some(s)) =
-                                (local(tree, h), orbe_ui::scroll(tree, &layout, h))
-                            {
+                            if let (Some((p, size)), Some(s)) = (
+                                local(tree, h),
+                                orbe_ui::scroll(tree, &layout, h, frame.measure),
+                            ) {
                                 if let Some(vertical) = bar_at(&s, p) {
                                     let at = if vertical { p.y } else { p.x };
                                     let (start, length) = s.thumb(vertical);
@@ -837,7 +838,7 @@ impl Controls {
             }
             // The innermost view comes last.
             for h in views.iter().rev() {
-                let Some(s) = orbe_ui::scroll(tree, &layout, *h) else {
+                let Some(s) = orbe_ui::scroll(tree, &layout, *h, frame.measure) else {
                     continue;
                 };
                 let (at, most) = if vertical {
@@ -883,9 +884,11 @@ impl Controls {
                 }
             }
             Some(Kind::Scroll | Kind::List { .. } | Kind::Area) => {
-                if let (Some((vertical, into)), Some((p, _)), Some(s)) =
-                    (self.bar, local(tree, h), orbe_ui::scroll(tree, &layout, h))
-                {
+                if let (Some((vertical, into)), Some((p, _)), Some(s)) = (
+                    self.bar,
+                    local(tree, h),
+                    orbe_ui::scroll(tree, &layout, h, frame.measure),
+                ) {
                     let at = if vertical { p.y } else { p.x };
                     set_offset(tree, h, vertical, s.offset_for(vertical, at - into));
                 }

@@ -8,7 +8,9 @@ use crate::writing::{History, Mods, Writing};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
-use orbe_ui::{area_scroll, line_height, text_caret, AREA_TOP, FIELD_PADDING};
+use orbe_ui::{
+    area_row_of, area_rows, area_scroll, line_height, text_caret, Row, AREA_TOP, FIELD_PADDING,
+};
 
 /// Most characters a one-line field takes, whatever its `max_length`, and a text of several lines.
 const MAX_LINE: usize = 10_000;
@@ -105,6 +107,19 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, w: &Writing) -> String {
     w.text.iter().collect()
 }
 
+/// How far into `row` the caret can be: a row that goes on in the next one ends before its last
+/// character.
+fn last_column(rows: &[Row], row: &Row) -> usize {
+    let end = Row {
+        start: row.start + row.len,
+        ..*row
+    };
+    let goes_on = rows
+        .iter()
+        .any(|r| r.line == end.line && r.start == end.start && *r != *row);
+    row.len.saturating_sub(usize::from(goes_on))
+}
+
 /// The place between letters nearest to `x`.
 fn nearest(advances: &[f32], x: f32) -> usize {
     let mut at = 0.0;
@@ -150,11 +165,12 @@ impl Field<'_> {
             }
             return;
         }
-        let s = area_scroll(tree, h, size);
+        let s = area_scroll(tree, h, size, self.measure);
         let height = line_height(tree, h);
         // With the room above and below, so the first and last line show it.
         let around = height + AREA_TOP * 2.0;
-        let line = w.place(w.caret).0;
+        let (at, column) = w.place(w.caret);
+        let line = area_row_of(&area_rows(tree, h, size, self.measure), at, column);
         let offset = into_view(s.offset.y, s.view.y, line as f32 * height, around);
         if offset != s.offset.y {
             set_offset(tree, h, true, offset);
@@ -193,17 +209,21 @@ impl Field<'_> {
             let part = widths.get(shown.clone()).unwrap_or(&[]);
             return shown.start + nearest(part, p.x - FIELD_PADDING);
         }
-        let s = area_scroll(tree, h, self.size);
+        let s = area_scroll(tree, h, self.size, self.measure);
         let height = line_height(tree, h);
         let shift = orbe_ui::area_shift(tree, h, self.before(tree, w, w.caret), s.view.x);
         let y = p.y.clamp(-height, s.view.y + height);
-        let line = ((y + s.offset.y - AREA_TOP) / height).max(0.0) as usize;
-        let start = w.at(line.min(w.place(w.text.len()).0), 0);
-        let letters = w.text.get(w.line(start)).unwrap_or(&[]);
+        let at = ((y + s.offset.y - AREA_TOP) / height).max(0.0) as usize;
+        let rows = area_rows(tree, h, self.size, self.measure);
+        let Some(row) = rows.get(at.min(rows.len().saturating_sub(1))) else {
+            return 0;
+        };
+        let start = w.at(row.line, row.start);
+        let letters = w.text.get(start..start + row.len).unwrap_or(&[]);
         let widths = (self.measure)(tree, h, &letters.iter().collect::<String>());
         let step = orbe_ui::font_size(tree, h);
         let x = p.x.clamp(-step, s.view.x + step);
-        start + nearest(&widths, x + shift - FIELD_PADDING)
+        start + nearest(&widths, x + shift - FIELD_PADDING).min(last_column(&rows, row))
     }
 
     /// Answers a press at `p`, the `clicks`th in a row there: one places the caret, two select a
@@ -363,7 +383,28 @@ impl Field<'_> {
             "PageDown" => (false, page),
             _ => return false,
         };
-        let (line, _) = w.place(w.caret);
+        let (line, column) = w.place(w.caret);
+        if orbe_ui::area_wraps(tree, self.node) {
+            // Up and down go by the rows on screen, keeping how far into one the caret is.
+            let rows = area_rows(tree, self.node, self.size, self.measure);
+            let from = area_row_of(&rows, line, column);
+            let to = if up {
+                from.saturating_sub(by)
+            } else {
+                (from + by).min(rows.len().saturating_sub(1))
+            };
+            if let (Some(a), Some(b)) = (rows.get(from), rows.get(to)) {
+                *aim = if to != from {
+                    b.start + (column - a.start).min(last_column(&rows, b))
+                } else if up {
+                    0
+                } else {
+                    w.line(w.caret).len()
+                };
+                w.go(w.at(b.line, *aim), m.shift);
+                return true;
+            }
+        }
         let last = w.place(w.text.len()).0;
         let to = if up {
             line.saturating_sub(by)

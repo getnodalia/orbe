@@ -855,7 +855,9 @@ impl Painter<'_> {
     }
 
     fn scrolled(&mut self) {
-        if let Some(s) = orbe_ui::scroll(self.tree, self.layout, self.at.node) {
+        if let Some(s) = orbe_ui::scroll(self.tree, self.layout, self.at.node, &|t, h, s| {
+            advances(t, self.textures, h, s).0
+        }) {
             self.bars(&s);
         }
     }
@@ -967,12 +969,23 @@ impl Painter<'_> {
     fn area(&mut self) {
         let (h, size, tree) = (self.at.node, self.at.size, self.tree);
         let first_item = self.list.items.len();
-        let s = orbe_ui::area_scroll(tree, h, size);
+        let textures = self.textures;
+        let measure = |t: &SceneTree, h: Handle<Node>, s: &str| advances(t, textures, h, s).0;
+        let s = orbe_ui::area_scroll(tree, h, size, &measure);
         let height = orbe_ui::line_height(tree, h);
         let (line, column) = orbe_ui::text_caret(tree, h);
         let lines = orbe_ui::text_lines(tree, h);
-        let (advances, _) = self.advances(lines.get(line).copied().unwrap_or(""));
-        let before: f32 = advances.iter().take(column).sum();
+        let rows = orbe_ui::area_rows(tree, h, size, &measure);
+        // The part of its line a row shows.
+        let part = |r: &orbe_ui::Row| -> String {
+            let text = lines.get(r.line).copied().unwrap_or("");
+            text.chars().skip(r.start).take(r.len).collect()
+        };
+        let current = orbe_ui::area_row_of(&rows, line, column);
+        let before: f32 = rows.get(current).map_or(0.0, |r| {
+            let (advances, _) = self.advances(&part(r));
+            advances.iter().take(column - r.start).sum()
+        });
         let left = FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
         let top = orbe_ui::AREA_TOP - s.offset.y;
         if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
@@ -991,30 +1004,38 @@ impl Painter<'_> {
         let ink = self.ink("font_color", WHITE);
         let [from, to] = orbe_ui::area_selection(tree, h);
         let picked = self.ink("selection_color", PICKED);
-        for (i, text) in lines.iter().enumerate().take(last).skip(first) {
-            if self.on("focused") && from != to && from.0 <= i && i <= to.0 {
-                let (advances, _) = self.advances(text);
+        for (i, row) in rows.iter().enumerate().take(last).skip(first) {
+            let text = part(row);
+            let y = top + i as f32 * height;
+            // The characters of the row that are selected.
+            let ends = rows.get(i + 1).is_none_or(|next| next.line != row.line);
+            let selected = self.on("focused")
+                && from != to
+                && from < (row.line, row.start + row.len + usize::from(ends))
+                && to > (row.line, row.start);
+            if selected {
+                let (advances, _) = self.advances(&text);
                 let up_to = |column: usize| advances.iter().take(column).sum::<f32>();
-                let start = if i == from.0 { up_to(from.1) } else { 0.0 };
-                // The break at the end of a line is selected too.
-                let end = if i == to.0 {
-                    up_to(to.1)
+                let start = if from.0 == row.line {
+                    up_to(from.1.saturating_sub(row.start))
                 } else {
-                    up_to(usize::MAX) + self.font_size() / 4.0
+                    0.0
                 };
-                self.rect(
-                    left + start,
-                    top + i as f32 * height,
-                    end - start,
-                    height,
-                    picked,
-                );
+                let end = if to.0 == row.line && to.1 <= row.start + row.len {
+                    up_to(to.1.saturating_sub(row.start))
+                } else if ends {
+                    // The break at the end of a line is selected too.
+                    up_to(usize::MAX) + self.font_size() / 4.0
+                } else {
+                    up_to(usize::MAX)
+                };
+                self.rect(left + start, y, end - start, height, picked);
             }
-            self.text_in(left, top + i as f32 * height, height, text, ink);
+            self.text_in(left, y, height, &text, ink);
         }
         if self.on("focused") && !self.off("editable") {
             let x = left + before - CARET_WIDTH / 2.0;
-            let y = top + line as f32 * height;
+            let y = top + current as f32 * height;
             self.rect(x, y, CARET_WIDTH, height, self.ink("caret_color", WHITE));
         }
         let face = color(tree, h, "color").unwrap_or(FACE);

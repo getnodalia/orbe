@@ -873,7 +873,7 @@ pub(crate) fn build_with_nodes(
                 }
             }
             if node.kind() == "ScrollContainer" {
-                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node) {
+                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node, &|_, _, _| Vec::new()) {
                     clip = Some(Clip::new(world, s.view, clip.as_ref()));
                 }
             }

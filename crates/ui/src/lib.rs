@@ -46,7 +46,8 @@ pub fn canvas_layer(
 }
 
 pub use area::{
-    area_scroll, area_selection, area_shift, line_height, text_caret, text_lines, AREA_TOP,
+    area_row_of, area_rows, area_scroll, area_selection, area_shift, area_wraps, line_height,
+    text_caret, text_lines, Advances, Row, AREA_TOP,
 };
 pub use arrange::Split;
 pub use choices::{

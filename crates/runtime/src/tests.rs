@@ -2495,3 +2495,27 @@ fn a_touch_button_holds_its_action_while_it_is_touched() {
         ["down", "jumped", "held", "held", "up", "landed"]
     );
 }
+
+#[test]
+fn a_wrapped_text_moves_and_answers_by_the_rows_it_shows() {
+    let text = [("text", Variant::from("aaaa bbbb"))];
+    // Room for five or six letters of 12 beside the bar, so the text shows in two rows.
+    let (mut g, h) = control_game("TextEdit", Vec2::new(96.0, 80.0), &text);
+    g.tree_mut()
+        .set_property(h, "wrap_mode", Variant::Int(1))
+        .unwrap();
+    click_at(&mut g, 8.0, 12.0);
+    key_down(&mut g, "ArrowDown");
+    g.type_text("X");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aaaa Xbbbb");
+    key_down(&mut g, "ArrowUp");
+    g.type_text("Y");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aaaa Xbbbb".replacen("aaaa ", "aYaaa ", 1));
+    // A click on the second row lands in it.
+    click_at(&mut g, 8.0, 32.0);
+    g.type_text("Z");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aYaaa ZXbbbb");
+}
