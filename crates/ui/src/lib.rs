@@ -51,8 +51,8 @@ pub use area::{
 };
 pub use arrange::Split;
 pub use choices::{
-    choice_divides, choice_enabled, choice_id, choice_mark, choice_text, is_dropdown, menus,
-    submenu, unfolded, Mark, Menu, POPUP_ROWS,
+    bar_titles, choice_divides, choice_enabled, choice_id, choice_mark, choice_text, is_dropdown,
+    menus, submenu, unfolded, BarTitle, Mark, Menu, POPUP_ROWS,
 };
 pub use controls::{
     bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,

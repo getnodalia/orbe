@@ -2599,3 +2599,37 @@ fn a_script_asks_a_web_server_and_hears_the_answer() {
     assert_eq!(game.tree().property(ask, "best"), Some(&Variant::Int(42)));
     server.join().unwrap();
 }
+
+#[test]
+fn a_menu_bar_opens_its_menus_and_moves_between_them() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let bar = t.add_child(root, "Bar", "MenuBar").unwrap();
+    let set = |t: &mut SceneTree, h, k: &str, v: Variant| t.set_property(h, k, v).unwrap();
+    set(&mut t, bar, "size", Variant::Vec2(Vec2::new(300.0, 32.0)));
+    for name in ["File", "Edit"] {
+        let menu = t.add_child(bar, name, "PopupMenu").unwrap();
+        set(&mut t, menu, "item_count", Variant::Int(2));
+        for i in 0..2 {
+            let text = Variant::Str(format!("{name} {i}"));
+            set(&mut t, menu, &format!("item_{i}/text"), text);
+        }
+        let script = format!("fn _id_pressed(i) {{ print(\"{name} \" + str(i)) }}");
+        set(&mut t, menu, "script", Variant::Str(script));
+    }
+    let titles = orbe_ui::bar_titles(&t, bar);
+    let (file, edit) = (titles[0].clone(), titles[1].clone());
+    let mut g = Game::new(t, InputMap::new());
+    let open = |g: &Game, m| g.tree().property(m, "popup_open") == Some(&Variant::Bool(true));
+    click_at(&mut g, file.x + 5.0, 10.0);
+    assert!(open(&g, file.menu) && !open(&g, edit.menu));
+    // The pointer on the next title changes the menu.
+    mouse(&mut g, edit.x + 5.0, 10.0, None);
+    g.update(0.016);
+    assert!(!open(&g, file.menu) && open(&g, edit.menu));
+    // Its second row is picked.
+    let row = orbe_ui::row_height(g.tree(), bar);
+    click_at(&mut g, edit.x + 5.0, 32.0 + row * 1.5);
+    assert_eq!(g.log(), ["Edit 1"]);
+    assert!(!open(&g, edit.menu));
+}

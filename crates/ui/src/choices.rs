@@ -18,8 +18,52 @@ const MENUS: usize = 16;
 pub fn is_dropdown(tree: &SceneTree, h: Handle<Node>) -> bool {
     matches!(
         tree.node(h).map(Node::kind),
-        Some("OptionButton" | "MenuButton")
+        Some("OptionButton" | "MenuButton" | "MenuBar")
     )
+}
+
+/// A title of a `MenuBar`: one of the `PopupMenu`s inside it, side by side.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BarTitle {
+    /// The menu it opens.
+    pub menu: Handle<Node>,
+    /// Where it starts, from the bar's left edge.
+    pub x: f32,
+    /// How wide it is.
+    pub width: f32,
+    /// Its words: the menu's `title`, or else its name.
+    pub text: String,
+}
+
+/// The titles of a `MenuBar`, left to right; a hidden menu has none.
+pub fn bar_titles(tree: &SceneTree, h: Handle<Node>) -> Vec<BarTitle> {
+    let Some(node) = tree.node(h).filter(|n| n.kind() == "MenuBar") else {
+        return Vec::new();
+    };
+    let letters = font_size(tree, h) * 0.75;
+    let mut x = 0.0;
+    let mut out = Vec::new();
+    for menu in node.children().iter().copied() {
+        let Some(child) = tree.node(menu).filter(|n| n.kind() == "PopupMenu") else {
+            continue;
+        };
+        if tree.property(menu, "visible") == Some(&Variant::Bool(false)) {
+            continue;
+        }
+        let text = match tree.property(menu, "title") {
+            Some(Variant::Str(s)) if !s.is_empty() => s.to_string(),
+            _ => child.name().to_string(),
+        };
+        let width = (text.chars().count() as f32 * letters).min(LIMIT) + FIELD_PADDING * 3.0;
+        out.push(BarTitle {
+            menu,
+            x,
+            width,
+            text,
+        });
+        x += width;
+    }
+    out
 }
 
 /// What a row says about `key`. The rows of a drop-down are `popup/item_<n>`, those of the
@@ -115,6 +159,10 @@ fn longest(tree: &SceneTree, menu: Handle<Node>, looks: Handle<Node>) -> f32 {
 
 /// The room a drop-down's button needs, given what its own `text` takes.
 pub(crate) fn button_min(tree: &SceneTree, h: Handle<Node>, own: Vec2) -> Vec2 {
+    if tree.node(h).map(Node::kind) == Some("MenuBar") {
+        let width = bar_titles(tree, h).iter().map(|t| t.width).sum();
+        return vec_max(own, Vec2::new(width, font_size(tree, h) * 1.25 + 12.0));
+    }
     if tree.node(h).map(Node::kind) != Some("OptionButton") {
         return own;
     }
@@ -196,11 +244,26 @@ impl Menu {
 /// inside another. Empty while it is closed or has no rows.
 pub fn menus(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> Vec<Menu> {
     let open = is_dropdown(tree, h) && is_on(tree.property(h, "popup_open"));
-    if !open || row_count(tree, h) == 0 {
+    if !open {
         return Vec::new();
     }
     let height = row_height(tree, h);
-    let mut last = Menu::new(tree, h, h, Vec2::new(0.0, size.y), size.x);
+    // The bar's rows are those of the menu under its open title.
+    let (first, x, least) = if tree.node(h).map(Node::kind) == Some("MenuBar") {
+        let Some(title) = bar_titles(tree, h)
+            .into_iter()
+            .find(|t| is_on(tree.property(t.menu, "popup_open")))
+        else {
+            return Vec::new();
+        };
+        (title.menu, title.x, title.width)
+    } else {
+        (h, 0.0, size.x)
+    };
+    if row_count(tree, first) == 0 {
+        return Vec::new();
+    }
+    let mut last = Menu::new(tree, first, h, Vec2::new(x, size.y), least);
     let mut out = vec![last];
     while out.len() < MENUS {
         let Some((row, sub)) = unfolded(tree, last.node) else {

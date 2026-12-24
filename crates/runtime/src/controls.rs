@@ -189,6 +189,8 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "TextEdit" => Some(Kind::Area),
         "AcceptDialog" | "ConfirmationDialog" => Some(Kind::Dialog),
         "FoldableContainer" => Some(Kind::Fold),
+        // Its titles press like buttons.
+        "MenuBar" => Some(Kind::Button),
         _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
         _ => orbe_classes::is_a(kind, "BaseButton").then_some(Kind::Button),
     }
@@ -647,13 +649,26 @@ impl Controls {
         frame: &Frame,
         out: &mut Vec<Signal>,
     ) {
-        click(tree, h, out);
+        let bar = tree.node(h).map(Node::kind) == Some("MenuBar");
+        if !bar {
+            click(tree, h, out);
+        }
         if orbe_ui::is_dropdown(tree, h) {
             let layout = orbe_ui::layout(tree);
             let size = layout.get(h).map_or(Vec2::ZERO, |p| p.size);
             let room = room(frame, origin(tree, &layout, h))
                 .filter(|_| orbe_ui::canvas_layer(tree, h).is_none());
-            self.open = Open::new(tree, h, size, frame.at(tree, h), room);
+            let pointer = frame.at(tree, h);
+            self.open = if bar {
+                let corner = origin(tree, &layout, h);
+                let local = Vec2::new(pointer.x - corner.x, pointer.y - corner.y);
+                // From the keyboard, the pointer may be far: then the first menu.
+                let over = local.y >= 0.0 && local.y < size.y;
+                let local = if over { local } else { Vec2::new(-1.0, 0.0) };
+                Open::bar(tree, h, size, local, pointer, room)
+            } else {
+                Open::new(tree, h, size, pointer, room)
+            };
         }
     }
 

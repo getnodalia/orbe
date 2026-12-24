@@ -112,6 +112,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "PanelContainer"
             | "FoldableContainer"
             | "ReferenceRect"
+            | "MenuBar"
     ) || orbe_classes::is_a(kind, "Separator")
         || orbe_classes::is_a(kind, "SplitContainer")
         || orbe_classes::is_a(kind, "BaseButton")
@@ -572,6 +573,22 @@ impl Painter<'_> {
         self.text(FIELD_PADDING, &text, ink);
         let x = size.x - FIELD_PADDING - fs / 2.0;
         self.arrow(x, size.y / 2.0, self.on("popup_open"), ink);
+    }
+
+    /// The titles of a `MenuBar`, the one whose menu shows standing out.
+    fn menu_bar(&mut self) {
+        let size = self.at.size;
+        let ink = self.button_ink();
+        for title in orbe_ui::bar_titles(self.tree, self.at.node) {
+            let open = matches!(
+                self.tree.property(title.menu, "popup_open"),
+                Some(Variant::Bool(true))
+            );
+            if open {
+                self.rect(title.x, 0.0, title.width, size.y, FACE_PRESSED);
+            }
+            self.text(title.x + FIELD_PADDING * 1.5, &title.text, ink);
+        }
     }
 
     /// The rows of an open drop-down and of its submenus.
@@ -1394,6 +1411,7 @@ pub(crate) fn draw(
         "ItemList" | "Tree" => p.rows(),
         "TextEdit" => p.area(),
         "OptionButton" => p.option(),
+        "MenuBar" => p.menu_bar(),
         "SpinBox" => p.spin(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),
@@ -1634,6 +1652,37 @@ mod tests {
         let open = shot(&t);
         assert!(lit(&open, 0..30, 36..62) > 10, "the tick");
         assert_eq!(open.pixel(70, 101).unwrap()[..3], [0x1B, 0x2C, 0x5E]);
+    }
+
+    #[test]
+    fn a_menu_bar_draws_its_titles_and_the_open_menu() {
+        let mut t = SceneTree::new("B", "MenuBar").unwrap();
+        let r = t.root();
+        let menu = t.add_child(r, "File", "PopupMenu").unwrap();
+        for (h, k, v) in [
+            (r, "size", Variant::Vec2(Vec2::new(120.0, 32.0))),
+            (menu, "item_count", int(1)),
+            (menu, "item_0/text", Variant::from("New")),
+        ] {
+            t.set_property(h, k, v).unwrap();
+        }
+        let shot = |t: &SceneTree| {
+            let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+            render(&build_draw_list(t), 120, 80, clear).unwrap()
+        };
+        let lit = |p: &Image, rows: std::ops::Range<u32>| {
+            rows.flat_map(|y| (0..60).map(move |x| (x, y)))
+                .filter(|(x, y)| p.pixel(*x, *y).unwrap()[0] > 150)
+                .count()
+        };
+        let closed = shot(&t);
+        assert!(lit(&closed, 0..32) > 10, "the title");
+        assert_eq!(lit(&closed, 34..60), 0);
+        for h in [r, menu] {
+            t.set_property(h, "popup_open", Variant::Bool(true))
+                .unwrap();
+        }
+        assert!(lit(&shot(&t), 34..60) > 10, "its row");
     }
 
     #[test]
