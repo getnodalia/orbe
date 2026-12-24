@@ -172,6 +172,8 @@ pub struct Game {
     clips: ClipLengths,
     /// The top node of each autoload.
     globals: Vec<Handle<Node>>,
+    /// What the autoloads' scripts declare for every other script.
+    shared: Script,
     /// Where the random numbers are at.
     seed: u64,
     tweens: tweens::Tweens,
@@ -836,6 +838,7 @@ impl Game {
             scenes: Scenes::new(load),
             orders: Orders::default(),
             globals: Vec::new(),
+            shared: Script::default(),
             seed: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos() as u64),
@@ -879,6 +882,18 @@ impl Game {
         self.attach_nodes(&nodes);
     }
 
+    /// Whether `h` is an autoload or under one.
+    fn in_a_global(&self, h: Handle<Node>) -> bool {
+        let mut at = Some(h);
+        while let Some(node) = at {
+            if self.globals.contains(&node) {
+                return true;
+            }
+            at = self.tree.node(node).and_then(Node::parent);
+        }
+        false
+    }
+
     /// Starts the scripts, timers and sounds of the subtree at `top`.
     fn attach(&mut self, top: Handle<Node>) {
         self.attach_nodes(&self.tree.subtree(top));
@@ -900,11 +915,18 @@ impl Game {
                 continue;
             }
             match Script::parse(source) {
-                Ok(script) => self.scripts.push(Scripted {
-                    node: h,
-                    vm: Vm::new(script),
-                    ready_done: false,
-                }),
+                Ok(mut script) => {
+                    // The classes of the autoloads' scripts, attached first, serve every script.
+                    if self.in_a_global(h) {
+                        self.shared.adopt(&script);
+                    }
+                    script.adopt(&self.shared);
+                    self.scripts.push(Scripted {
+                        node: h,
+                        vm: Vm::new(script),
+                        ready_done: false,
+                    });
+                }
                 Err(error) => {
                     let node = self.tree.path_of(h).unwrap_or_default();
                     self.failures.push(ScriptFailure { node, error });
