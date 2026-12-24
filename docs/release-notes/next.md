@@ -26,6 +26,7 @@
 - **Barras de desplazamiento.** `HScrollBar` y `VScrollBar` sueltas se arrastran, avanzan por páginas y avisan con `_value_changed`.
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
+- **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
 
 ## English
 
@@ -64,3 +65,4 @@
 - **Scroll bars.** `HScrollBar` and `VScrollBar` of their own drag, page and report `_value_changed`.
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
+- **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).

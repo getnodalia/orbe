@@ -70,6 +70,12 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 gone.extend(["sprite_frames", "autoplay"]);
             }
         }
+        // A dialog of the original waits to be popped up.
+        if matches!(kind, "AcceptDialog" | "ConfirmationDialog")
+            && !node.properties().contains_key("visible")
+        {
+            set.push(("visible", Variant::Bool(false)));
+        }
         if kind.starts_with("CPUParticles") {
             let given = node.properties();
             for key in ["color_ramp", "color_initial_ramp", "scale_amount_curve"] {

@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Kan släppas
 Can be seen	Kan ses
 Cancel	Avbryt
+Cancel button	Avbryt-knapp
 Cannot find the editor's folder	Kan inte hitta redigerarens mapp
 Canvas Items	Canvasobjekt
 Capsule	Kapsel
@@ -205,6 +206,7 @@ Delete key	Ta bort nyckel
 Dependencies	Beroenden
 Depth	Djup
 Desktop	Skrivbord
+Dialog	Dialog
 Directed Points	Riktade punkter
 Direction	Riktning
 Directional Shadow Map	Riktad skuggkarta
@@ -429,6 +431,7 @@ Maximize First	Maximera först
 Maximized	Maximerad
 Medium	Medel
 Mesh	Mesh
+Message	Meddelande
 MetalFX (Spatial - Fast)	MetalFX (rumsligt – snabb)
 MetalFX (Temporal - Slow)	MetalFX (tidsmässigt – långsam)
 Metallic	Metallisk
@@ -480,6 +483,7 @@ Nothing closes this space in	Inget stänger det här utrymmet i
 Nothing is connected to this node's signals	Inget är anslutet till den här nodens signaler
 Nothing is selected	Inget är markerat
 Number	Tal
+OK button	OK-knapp
 Occlusion Culling Buffer	Ocklusionsbuffer
 Off	Av
 Offset	Förskjutning
@@ -756,6 +760,7 @@ Tiles	Kakel
 Timeline	Tidslinje
 Timer	Timer
 Tint	Nyans
+Title	Titel
 To	Till
 Toggle	Växla
 Tone curve	Tonkurva

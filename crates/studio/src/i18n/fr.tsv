@@ -124,6 +124,7 @@ Camera	Caméra
 Can Drop	Peut être déposé
 Can be seen	Peut être vu
 Cancel	Annuler
+Cancel button	Bouton Annuler
 Cannot find the editor's folder	Impossible de trouver le dossier de l'éditeur
 Canvas Items	Éléments de canevas
 Capsule	Capsule
@@ -205,6 +206,7 @@ Delete key	Supprimer la clé
 Dependencies	Dépendances
 Depth	Profondeur
 Desktop	Bureau
+Dialog	Dialogue
 Directed Points	Points orientés
 Direction	Direction
 Directional Shadow Map	Carte d'ombres directionnelle
@@ -429,6 +431,7 @@ Maximize First	Maximiser d'abord
 Maximized	Maximisée
 Medium	Moyen
 Mesh	Maillage
+Message	Message
 MetalFX (Spatial - Fast)	MetalFX (spatial - rapide)
 MetalFX (Temporal - Slow)	MetalFX (temporel - lent)
 Metallic	Métallique
@@ -480,6 +483,7 @@ Nothing closes this space in	Rien ne ferme cet espace
 Nothing is connected to this node's signals	Rien n'est connecté aux signaux de ce nœud
 Nothing is selected	Aucune sélection
 Number	Nombre
+OK button	Bouton OK
 Occlusion Culling Buffer	Tampon de découpe par occlusion
 Off	Désactivé
 Offset	Décalage
@@ -756,6 +760,7 @@ Tiles	Tuiles
 Timeline	Chronologie
 Timer	Minuteur
 Tint	Teinte
+Title	Titre
 To	Vers
 Toggle	Bascule
 Tone curve	Courbe de tons

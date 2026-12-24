@@ -124,6 +124,7 @@ Camera	Cameră
 Can Drop	Poate fi lăsat
 Can be seen	Poate fi văzut
 Cancel	Anulează
+Cancel button	Buton Anulare
 Cannot find the editor's folder	Nu se găsește folderul editorului
 Canvas Items	Elemente canvas
 Capsule	Capsulă
@@ -205,6 +206,7 @@ Delete key	Șterge cheia
 Dependencies	Dependențe
 Depth	Adâncime
 Desktop	Desktop
+Dialog	Dialog
 Directed Points	Puncte orientate
 Direction	Direcție
 Directional Shadow Map	Hartă de umbre direcționale
@@ -429,6 +431,7 @@ Maximize First	Maximizează primul
 Maximized	Maximizat
 Medium	Mediu
 Mesh	Mesh
+Message	Mesaj
 MetalFX (Spatial - Fast)	MetalFX (spațial, rapid)
 MetalFX (Temporal - Slow)	MetalFX (temporal, lent)
 Metallic	Metalic
@@ -480,6 +483,7 @@ Nothing closes this space in	Nimic nu închide acest spațiu în
 Nothing is connected to this node's signals	Niciun semnal al acestui nod nu este conectat
 Nothing is selected	Nimic selectat
 Number	Număr
+OK button	Buton OK
 Occlusion Culling Buffer	Buffer de culling de ocluzie
 Off	Oprit
 Offset	Decalaj
@@ -756,6 +760,7 @@ Tiles	Dale
 Timeline	Cronologie
 Timer	Cronometru
 Tint	Nuanță
+Title	Titlu
 To	Până la
 Toggle	Comută
 Tone curve	Curbă tonală

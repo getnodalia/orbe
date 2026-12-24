@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Ejthető
 Can be seen	Látható
 Cancel	Mégse
+Cancel button	Mégse gomb
 Cannot find the editor's folder	A szerkesztő mappája nem található
 Canvas Items	Vászonelemek
 Capsule	Kapszula
@@ -205,6 +206,7 @@ Delete key	Kulcs törlése
 Dependencies	Függőségek
 Depth	Mélység
 Desktop	Asztal
+Dialog	Párbeszédablak
 Directed Points	Irányított pontok
 Direction	Irány
 Directional Shadow Map	Irányfény árnyéktérképe
@@ -429,6 +431,7 @@ Maximize First	Először maximalizálás
 Maximized	Maximalizálva
 Medium	Közepes
 Mesh	Háló
+Message	Üzenet
 MetalFX (Spatial - Fast)	MetalFX (térbeli – gyors)
 MetalFX (Temporal - Slow)	MetalFX (időbeli – lassú)
 Metallic	Fémes
@@ -480,6 +483,7 @@ Nothing closes this space in	Semmi sem zárja le ezt a teret
 Nothing is connected to this node's signals	A csomópont jelei nincsenek összekötve
 Nothing is selected	Nincs kijelölve semmi
 Number	Szám
+OK button	OK gomb
 Occlusion Culling Buffer	Takarás-kizárási puffer
 Off	Ki
 Offset	Eltolás
@@ -756,6 +760,7 @@ Tiles	Csempék
 Timeline	Idővonal
 Timer	Időzítő
 Tint	Árnyalat
+Title	Cím
 To	Ide
 Toggle	Kapcsoló
 Tone curve	Tónusgörbe

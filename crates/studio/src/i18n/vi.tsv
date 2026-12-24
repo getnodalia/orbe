@@ -124,6 +124,7 @@ Camera	Camera
 Can Drop	Có thể thả
 Can be seen	Có thể thấy
 Cancel	Hủy
+Cancel button	Nút Hủy
 Cannot find the editor's folder	Không tìm thấy thư mục của trình chỉnh sửa
 Canvas Items	Mục canvas
 Capsule	Viên nang
@@ -205,6 +206,7 @@ Delete key	Xóa khóa
 Dependencies	Phụ thuộc
 Depth	Độ sâu
 Desktop	Máy tính để bàn
+Dialog	Hộp thoại
 Directed Points	Các điểm có hướng
 Direction	Hướng
 Directional Shadow Map	Bản đồ bóng định hướng
@@ -429,6 +431,7 @@ Maximize First	Phóng to trước
 Maximized	Đã phóng to
 Medium	Trung bình
 Mesh	Mesh
+Message	Thông báo
 MetalFX (Spatial - Fast)	MetalFX (Không gian - Nhanh)
 MetalFX (Temporal - Slow)	MetalFX (Thời gian - Chậm)
 Metallic	Kim loại
@@ -480,6 +483,7 @@ Nothing closes this space in	Không có gì đóng khoảng không này trong
 Nothing is connected to this node's signals	Chưa có gì được kết nối với tín hiệu của nút này
 Nothing is selected	Chưa chọn gì
 Number	Số
+OK button	Nút OK
 Occlusion Culling Buffer	Bộ đệm loại bỏ khuất
 Off	Tắt
 Offset	Độ lệch
@@ -756,6 +760,7 @@ Tiles	Các ô
 Timeline	Dòng thời gian
 Timer	Bộ hẹn giờ
 Tint	Sắc thái
+Title	Tiêu đề
 To	Đến
 Toggle	Bật tắt
 Tone curve	Đường cong tông màu

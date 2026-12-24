@@ -124,6 +124,7 @@ Camera	კამერა
 Can Drop	შეიძლება დაგდება
 Can be seen	ჩანს
 Cancel	გაუქმება
+Cancel button	გაუქმების ღილაკი
 Cannot find the editor's folder	რედაქტორის საქაღალდე ვერ მოიძებნა
 Canvas Items	ტილოს ელემენტები
 Capsule	კაფსულა
@@ -205,6 +206,7 @@ Delete key	გასაღების წაშლა
 Dependencies	დამოკიდებულებები
 Depth	სიღრმე
 Desktop	სამუშაო მაგიდა
+Dialog	დიალოგი
 Directed Points	მიმართული წერტილები
 Direction	მიმართულება
 Directional Shadow Map	მიმართული ჩრდილების რუკა
@@ -429,6 +431,7 @@ Maximize First	ჯერ მაქსიმიზაცია
 Maximized	მაქსიმიზებული
 Medium	საშუალო
 Mesh	მესჰი
+Message	შეტყობინება
 MetalFX (Spatial - Fast)	MetalFX (სივრცითი - სწრაფი)
 MetalFX (Temporal - Slow)	MetalFX (დროითი - ნელი)
 Metallic	მეტალური
@@ -480,6 +483,7 @@ Nothing closes this space in	ამ სივრცეს არაფერი 
 Nothing is connected to this node's signals	ამ კვანძის სიგნალებზე არაფერია მიერთებული
 Nothing is selected	არაფერია არჩეული
 Number	რიცხვი
+OK button	ღილაკი OK
 Occlusion Culling Buffer	ოკლუზიური კულინგის ბუფერი
 Off	გამორთული
 Offset	წანაცვლება
@@ -756,6 +760,7 @@ Tiles	ტაილები
 Timeline	ტაიმლაინი
 Timer	ტაიმერი
 Tint	ტონი
+Title	სათაური
 To	მიზნობრივი
 Toggle	გადართვა
 Tone curve	ტონების მრუდი

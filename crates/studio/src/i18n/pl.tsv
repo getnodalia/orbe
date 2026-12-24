@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Można upuścić
 Can be seen	Można zobaczyć
 Cancel	Anuluj
+Cancel button	Przycisk Anuluj
 Cannot find the editor's folder	Nie można znaleźć folderu edytora
 Canvas Items	Elementy canvas
 Capsule	Kapsuła
@@ -205,6 +206,7 @@ Delete key	Usuń klucz
 Dependencies	Zależności
 Depth	Głębokość
 Desktop	Pulpit
+Dialog	Okno dialogowe
 Directed Points	Punkty skierowane
 Direction	Kierunek
 Directional Shadow Map	Mapa cieni kierunkowych
@@ -429,6 +431,7 @@ Maximize First	Najpierw maksymalizuj
 Maximized	Zmaksymalizowany
 Medium	Średni
 Mesh	Siatka
+Message	Komunikat
 MetalFX (Spatial - Fast)	MetalFX (przestrzenny - szybki)
 MetalFX (Temporal - Slow)	MetalFX (czasowy - wolny)
 Metallic	Metaliczny
@@ -480,6 +483,7 @@ Nothing closes this space in	Nic nie zamyka tej przestrzeni
 Nothing is connected to this node's signals	Żadne sygnały tego węzła nie są połączone
 Nothing is selected	Nic nie jest zaznaczone
 Number	Liczba
+OK button	Przycisk OK
 Occlusion Culling Buffer	Bufor occlusion culling
 Off	Wyłączony
 Offset	Przesunięcie
@@ -756,6 +760,7 @@ Tiles	Kafelki
 Timeline	Oś czasu
 Timer	Licznik czasu
 Tint	Odcień
+Title	Tytuł
 To	Do
 Toggle	Przełącz
 Tone curve	Krzywa tonalna

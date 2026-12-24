@@ -124,6 +124,7 @@ Camera	카메라
 Can Drop	놓을 수 있음
 Can be seen	보임
 Cancel	취소
+Cancel button	취소 버튼
 Cannot find the editor's folder	편집기 폴더를 찾을 수 없습니다
 Canvas Items	캔버스 항목
 Capsule	캡슐
@@ -205,6 +206,7 @@ Delete key	키 삭제
 Dependencies	종속성
 Depth	깊이
 Desktop	데스크톱
+Dialog	대화 상자
 Directed Points	방향 있는 점
 Direction	방향
 Directional Shadow Map	방향성 그림자 맵
@@ -429,6 +431,7 @@ Maximize First	먼저 최대화
 Maximized	최대화됨
 Medium	중간
 Mesh	메시
+Message	메시지
 MetalFX (Spatial - Fast)	MetalFX (공간 - 빠름)
 MetalFX (Temporal - Slow)	MetalFX (시간 - 느림)
 Metallic	금속성
@@ -480,6 +483,7 @@ Nothing closes this space in	이 공간을 닫는 것이 없음
 Nothing is connected to this node's signals	이 노드의 시그널에 연결된 것이 없음
 Nothing is selected	선택된 항목 없음
 Number	숫자
+OK button	확인 버튼
 Occlusion Culling Buffer	오클루전 컬링 버퍼
 Off	끔
 Offset	오프셋
@@ -756,6 +760,7 @@ Tiles	타일
 Timeline	타임라인
 Timer	타이머
 Tint	틴트
+Title	제목
 To	대상
 Toggle	전환
 Tone curve	톤 커브

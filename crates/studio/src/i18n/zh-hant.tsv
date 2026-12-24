@@ -124,6 +124,7 @@ Camera	攝影機
 Can Drop	可放下
 Can be seen	可見
 Cancel	取消
+Cancel button	取消按鈕
 Cannot find the editor's folder	找不到編輯器資料夾
 Canvas Items	畫布項目
 Capsule	膠囊
@@ -205,6 +206,7 @@ Delete key	刪除關鍵影格
 Dependencies	相依項目
 Depth	深度
 Desktop	桌面
+Dialog	對話框
 Directed Points	定向點
 Direction	方向
 Directional Shadow Map	定向陰影貼圖
@@ -429,6 +431,7 @@ Maximize First	優先最大化
 Maximized	已最大化
 Medium	中
 Mesh	網格
+Message	訊息
 MetalFX (Spatial - Fast)	MetalFX（空間 - 快）
 MetalFX (Temporal - Slow)	MetalFX（時間 - 慢）
 Metallic	金屬
@@ -480,6 +483,7 @@ Nothing closes this space in	沒有任何東西能封閉此空間
 Nothing is connected to this node's signals	此節點的訊號沒有連接任何東西
 Nothing is selected	未選取任何項目
 Number	數字
+OK button	確定按鈕
 Occlusion Culling Buffer	遮蔽剔除緩衝區
 Off	關
 Offset	位移
@@ -756,6 +760,7 @@ Tiles	圖塊
 Timeline	時間軸
 Timer	計時器
 Tint	色調
+Title	標題
 To	至
 Toggle	切換
 Tone curve	色調曲線

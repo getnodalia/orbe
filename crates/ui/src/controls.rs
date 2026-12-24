@@ -116,6 +116,24 @@ pub fn grabber(size: Vec2, vertical: bool, fraction: f32) -> Vec2 {
     }
 }
 
+/// Height of a dialog's title bar.
+pub const DIALOG_TITLE: f32 = 28.0;
+
+/// Whether `kind` is a dialog: a box with a title, a message and buttons that answer it.
+pub fn is_dialog(kind: &str) -> bool {
+    matches!(kind, "AcceptDialog" | "ConfirmationDialog")
+}
+
+/// The buttons of a dialog of `size`, each `[x, y, width, height]`: OK at the right and, on a
+/// `ConfirmationDialog`, Cancel beside it.
+pub fn dialog_buttons(kind: &str, size: Vec2) -> ([f32; 4], Option<[f32; 4]>) {
+    let (wide, tall, gap) = (96.0, 28.0, 8.0);
+    let y = (size.y - tall - gap).max(0.0);
+    let ok = [(size.x - wide - gap).max(0.0), y, wide, tall];
+    let cancel = [(ok[0] - wide - gap).max(0.0), y, wide, tall];
+    (ok, (kind == "ConfirmationDialog").then_some(cancel))
+}
+
 /// Shortest thumb a scroll bar draws.
 const MIN_THUMB: f32 = 8.0;
 

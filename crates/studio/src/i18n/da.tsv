@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Kan slippes
 Can be seen	Kan ses
 Cancel	Annuller
+Cancel button	Annuller-knap
 Cannot find the editor's folder	Kan ikke finde editorens mappe
 Canvas Items	Canvas-elementer
 Capsule	Kapsel
@@ -205,6 +206,7 @@ Delete key	Slet nøgle
 Dependencies	Afhængigheder
 Depth	Dybde
 Desktop	Skrivebord
+Dialog	Dialog
 Directed Points	Rettede punkter
 Direction	Retning
 Directional Shadow Map	Retningsbestemt skyggekort
@@ -429,6 +431,7 @@ Maximize First	Maksimér først
 Maximized	Maksimeret
 Medium	Medium
 Mesh	Mesh
+Message	Besked
 MetalFX (Spatial - Fast)	MetalFX (rumlig - hurtig)
 MetalFX (Temporal - Slow)	MetalFX (tidsmæssig - langsom)
 Metallic	Metallisk
@@ -480,6 +483,7 @@ Nothing closes this space in	Intet lukker dette rum
 Nothing is connected to this node's signals	Intet er forbundet til denne nodes signaler
 Nothing is selected	Intet er valgt
 Number	Tal
+OK button	OK-knap
 Occlusion Culling Buffer	Buffer til occlusion culling
 Off	Fra
 Offset	Forskydning
@@ -756,6 +760,7 @@ Tiles	Fliser
 Timeline	Tidslinje
 Timer	Timer
 Tint	Farvetone
+Title	Titel
 To	Til
 Toggle	Skift
 Tone curve	Tonekurve

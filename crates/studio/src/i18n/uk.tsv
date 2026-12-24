@@ -124,6 +124,7 @@ Camera	Камера
 Can Drop	Можна скинути
 Can be seen	Видно
 Cancel	Скасувати
+Cancel button	Кнопка скасування
 Cannot find the editor's folder	Не вдається знайти папку редактора
 Canvas Items	Елементи полотна
 Capsule	Капсула
@@ -205,6 +206,7 @@ Delete key	Видалити ключ
 Dependencies	Залежності
 Depth	Глибина
 Desktop	Стільниця
+Dialog	Діалог
 Directed Points	Спрямовані точки
 Direction	Напрямок
 Directional Shadow Map	Карта тіней спрямованого світла
@@ -429,6 +431,7 @@ Maximize First	Розгорнути першим
 Maximized	Розгорнуто
 Medium	Середній
 Mesh	Меш
+Message	Повідомлення
 MetalFX (Spatial - Fast)	MetalFX (просторовий, швидко)
 MetalFX (Temporal - Slow)	MetalFX (часовий, повільно)
 Metallic	Металевий
@@ -480,6 +483,7 @@ Nothing closes this space in	Ніщо не закриває цей прості�
 Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
 Nothing is selected	Нічого не вибрано
 Number	Число
+OK button	Кнопка ОК
 Occlusion Culling Buffer	Буфер відсіювання оклюзією
 Off	Вимкнено
 Offset	Зміщення
@@ -756,6 +760,7 @@ Tiles	Плитки
 Timeline	Часова шкала
 Timer	Таймер
 Tint	Відтінок
+Title	Заголовок
 To	До
 Toggle	Перемикач
 Tone curve	Тонова крива

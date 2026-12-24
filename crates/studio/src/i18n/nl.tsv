@@ -124,6 +124,7 @@ Camera	Camera
 Can Drop	Kan neerzetten
 Can be seen	Kan worden gezien
 Cancel	Annuleren
+Cancel button	Annuleerknop
 Cannot find the editor's folder	Kan de map van de editor niet vinden
 Canvas Items	Canvas-items
 Capsule	Capsule
@@ -205,6 +206,7 @@ Delete key	Sleutel verwijderen
 Dependencies	Afhankelijkheden
 Depth	Diepte
 Desktop	Bureaublad
+Dialog	Dialoog
 Directed Points	Gerichte punten
 Direction	Richting
 Directional Shadow Map	Richtingsschaduwkaart
@@ -429,6 +431,7 @@ Maximize First	Eerst maximaliseren
 Maximized	Gemaximaliseerd
 Medium	Gemiddeld
 Mesh	Mesh
+Message	Bericht
 MetalFX (Spatial - Fast)	MetalFX (ruimtelijk - snel)
 MetalFX (Temporal - Slow)	MetalFX (temporeel - traag)
 Metallic	Metallic
@@ -480,6 +483,7 @@ Nothing closes this space in	Niets sluit deze ruimte af
 Nothing is connected to this node's signals	Niets is verbonden met de signalen van deze node
 Nothing is selected	Niets is geselecteerd
 Number	Getal
+OK button	OK-knop
 Occlusion Culling Buffer	Occlusion culling-buffer
 Off	Uit
 Offset	Verschuiving
@@ -756,6 +760,7 @@ Tiles	Tegels
 Timeline	Tijdlijn
 Timer	Timer
 Tint	Tint
+Title	Titel
 To	Naar
 Toggle	Schakelen
 Tone curve	Tooncurve

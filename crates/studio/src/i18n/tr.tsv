@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Bırakılabilir
 Can be seen	Görülebilir
 Cancel	İptal
+Cancel button	İptal düğmesi
 Cannot find the editor's folder	Düzenleyicinin klasörü bulunamadı
 Canvas Items	Tuval öğeleri
 Capsule	Kapsül
@@ -205,6 +206,7 @@ Delete key	Anahtarı sil
 Dependencies	Bağımlılıklar
 Depth	Derinlik
 Desktop	Masaüstü
+Dialog	İletişim kutusu
 Directed Points	Yönlendirilmiş noktalar
 Direction	Yön
 Directional Shadow Map	Yönlü gölge haritası
@@ -429,6 +431,7 @@ Maximize First	Önce büyüt
 Maximized	Büyütülmüş
 Medium	Orta
 Mesh	Mesh
+Message	İleti
 MetalFX (Spatial - Fast)	MetalFX (Uzamsal - Hızlı)
 MetalFX (Temporal - Slow)	MetalFX (Zamansal - Yavaş)
 Metallic	Metalik
@@ -480,6 +483,7 @@ Nothing closes this space in	Hiçbir şey bu alanı kapatmıyor
 Nothing is connected to this node's signals	Bu düğümün sinyallerine hiçbir şey bağlı değil
 Nothing is selected	Hiçbir şey seçilmedi
 Number	Sayı
+OK button	Tamam düğmesi
 Occlusion Culling Buffer	Örtüşme eleme arabelleği
 Off	Kapalı
 Offset	Ofset
@@ -756,6 +760,7 @@ Tiles	Kiremitler
 Timeline	Zaman çizelgesi
 Timer	Zamanlayıcı
 Tint	Renk tonu
+Title	Başlık
 To	Hedef
 Toggle	Geçiş
 Tone curve	Ton eğrisi

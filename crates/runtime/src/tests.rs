@@ -1056,6 +1056,49 @@ fn a_slider_follows_the_drag_and_reports_each_new_value() {
 }
 
 #[test]
+fn a_dialog_is_answered_by_its_buttons_and_keys_and_holds_everything_else() {
+    let mut t = SceneTree::new("Form", "Node2D").unwrap();
+    let root = t.root();
+    let under = t.add_child(root, "Under", "Button").unwrap();
+    t.set_property(under, "size", Variant::Vec2(Vec2::new(300.0, 200.0)))
+        .unwrap();
+    let ask = t.add_child(root, "Ask", "ConfirmationDialog").unwrap();
+    t.set_property(ask, "size", Variant::Vec2(Vec2::new(300.0, 120.0)))
+        .unwrap();
+    let script = "fn _confirmed() { print(\"yes\") }\nfn _canceled() { print(\"no\") }";
+    t.set_property(ask, "script", Variant::Str(script.into()))
+        .unwrap();
+    t.set_property(
+        under,
+        "script",
+        Variant::Str("fn _pressed() { print(\"under\") }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    // OK is at the right, Cancel beside it.
+    click_at(&mut g, 280.0, 100.0);
+    assert_eq!(g.log(), ["yes"]);
+    assert_eq!(
+        g.tree().property(ask, "visible"),
+        Some(&Variant::Bool(false))
+    );
+    // Shown again, what is under it cannot be pressed.
+    let show = |g: &mut Game| {
+        g.tree_mut()
+            .set_property(ask, "visible", Variant::Bool(true))
+            .unwrap();
+    };
+    show(&mut g);
+    click_at(&mut g, 20.0, 150.0);
+    assert_eq!(g.log(), ["yes"]);
+    click_at(&mut g, 180.0, 100.0);
+    assert_eq!(g.log(), ["yes", "no"]);
+    show(&mut g);
+    key_down(&mut g, "Escape");
+    assert_eq!(g.log(), ["yes", "no", "no"]);
+}
+
+#[test]
 fn a_scroll_bar_pages_beside_its_thumb_and_follows_it_when_dragged() {
     let page = [("page", Variant::Float(20.0))];
     let (mut g, h) = control_game("HScrollBar", Vec2::new(100.0, 12.0), &page);

@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Bisa dijatuhkan
 Can be seen	Bisa dilihat
 Cancel	Batal
+Cancel button	Tombol Batal
 Cannot find the editor's folder	Tidak dapat menemukan folder editor
 Canvas Items	Item kanvas
 Capsule	Kapsul
@@ -205,6 +206,7 @@ Delete key	Hapus kunci
 Dependencies	Dependensi
 Depth	Kedalaman
 Desktop	Desktop
+Dialog	Dialog
 Directed Points	Titik terarah
 Direction	Arah
 Directional Shadow Map	Peta bayangan direksional
@@ -429,6 +431,7 @@ Maximize First	Maksimalkan dulu
 Maximized	Dimaksimalkan
 Medium	Sedang
 Mesh	Mesh
+Message	Pesan
 MetalFX (Spatial - Fast)	MetalFX (Spasial - Cepat)
 MetalFX (Temporal - Slow)	MetalFX (Temporal - Lambat)
 Metallic	Logam
@@ -480,6 +483,7 @@ Nothing closes this space in	Tidak ada yang menutup ruang ini
 Nothing is connected to this node's signals	Tidak ada yang terhubung ke sinyal node ini
 Nothing is selected	Tidak ada yang dipilih
 Number	Angka
+OK button	Tombol OK
 Occlusion Culling Buffer	Buffer occlusion culling
 Off	Mati
 Offset	Offset
@@ -756,6 +760,7 @@ Tiles	Tile
 Timeline	Linimasa
 Timer	Pengatur waktu
 Tint	Rona
+Title	Judul
 To	Ke
 Toggle	Alihkan
 Tone curve	Kurva nada

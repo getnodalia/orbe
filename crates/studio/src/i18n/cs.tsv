@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Lze vložit
 Can be seen	Lze vidět
 Cancel	Zrušit
+Cancel button	Tlačítko Zrušit
 Cannot find the editor's folder	Nelze najít složku editoru
 Canvas Items	Položky plátna
 Capsule	Kapsle
@@ -205,6 +206,7 @@ Delete key	Smazat klíč
 Dependencies	Závislosti
 Depth	Hloubka
 Desktop	Plocha
+Dialog	Dialog
 Directed Points	Směrované body
 Direction	Směr
 Directional Shadow Map	Mapa stínů směrového světla
@@ -429,6 +431,7 @@ Maximize First	Nejprve maximalizovat
 Maximized	Maximalizováno
 Medium	Střední
 Mesh	Síť
+Message	Zpráva
 MetalFX (Spatial - Fast)	MetalFX (prostorové - rychlé)
 MetalFX (Temporal - Slow)	MetalFX (časové - pomalé)
 Metallic	Kovové
@@ -480,6 +483,7 @@ Nothing closes this space in	Nic tento prostor neuzavírá
 Nothing is connected to this node's signals	K signálům tohoto uzlu není nic připojeno
 Nothing is selected	Nic není vybráno
 Number	Číslo
+OK button	Tlačítko OK
 Occlusion Culling Buffer	Vyrovnávací paměť pro vyřazení zakrytého
 Off	Vypnuto
 Offset	Posun
@@ -756,6 +760,7 @@ Tiles	Dlaždice
 Timeline	Časová osa
 Timer	Časovač
 Tint	Odstín
+Title	Nadpis
 To	Do
 Toggle	Přepínač
 Tone curve	Tónová křivka

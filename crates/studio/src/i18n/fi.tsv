@@ -124,6 +124,7 @@ Camera	Kamera
 Can Drop	Voi pudottaa
 Can be seen	Voidaan nähdä
 Cancel	Peruuta
+Cancel button	Peruuta-painike
 Cannot find the editor's folder	Editorin kansiota ei löydy
 Canvas Items	Canvas-kohteet
 Capsule	Kapseli
@@ -205,6 +206,7 @@ Delete key	Poista avain
 Dependencies	Riippuvuudet
 Depth	Syvyys
 Desktop	Työpöytä
+Dialog	Valintaikkuna
 Directed Points	Suunnatut pisteet
 Direction	Suunta
 Directional Shadow Map	Suuntavalon varjokartta
@@ -429,6 +431,7 @@ Maximize First	Suurenna ensin
 Maximized	Suurennettu
 Medium	Keskikokoinen
 Mesh	Verkko
+Message	Viesti
 MetalFX (Spatial - Fast)	MetalFX (avaruudellinen – nopea)
 MetalFX (Temporal - Slow)	MetalFX (ajallinen – hidas)
 Metallic	Metallinen
@@ -480,6 +483,7 @@ Nothing closes this space in	Mikään ei sulje tätä tilaa
 Nothing is connected to this node's signals	Mikään ei ole yhdistetty tämän solmun signaaleihin
 Nothing is selected	Mitään ei ole valittu
 Number	Luku
+OK button	OK-painike
 Occlusion Culling Buffer	Peittymisen karsintapuskuri
 Off	Pois
 Offset	Siirtymä
@@ -756,6 +760,7 @@ Tiles	Laatat
 Timeline	Aikajana
 Timer	Ajastin
 Tint	Sävytys
+Title	Otsikko
 To	Kohteeseen
 Toggle	Vaihda
 Tone curve	Sävykäyrä

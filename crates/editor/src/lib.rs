@@ -50,6 +50,8 @@ pub const NODE_KINDS: &[&str] = &[
     "LightOccluder2D",
     "Parallax2D",
     "VisibleOnScreenNotifier2D",
+    "AcceptDialog",
+    "ConfirmationDialog",
     "Marker2D",
     "Marker3D",
     "AudioListener2D",

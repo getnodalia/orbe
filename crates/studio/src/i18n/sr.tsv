@@ -124,6 +124,7 @@ Camera	Камера
 Can Drop	Може да се испусти
 Can be seen	Може се видети
 Cancel	Откажи
+Cancel button	Дугме Откажи
 Cannot find the editor's folder	Не могу да пронађем фасциклу уређивача
 Canvas Items	Ставке платна
 Capsule	Капсула
@@ -205,6 +206,7 @@ Delete key	Обриши кључ
 Dependencies	Зависности
 Depth	Дубина
 Desktop	Радна површина
+Dialog	Дијалог
 Directed Points	Усмерене тачке
 Direction	Смер
 Directional Shadow Map	Мапа сенки усмереног светла
@@ -429,6 +431,7 @@ Maximize First	Увећај прво
 Maximized	Увећано
 Medium	Средње
 Mesh	Мрежа
+Message	Порука
 MetalFX (Spatial - Fast)	MetalFX (просторно, брзо)
 MetalFX (Temporal - Slow)	MetalFX (временско, споро)
 Metallic	Металик
@@ -480,6 +483,7 @@ Nothing closes this space in	Ништа не затвара овај прост�
 Nothing is connected to this node's signals	Ништа није повезано са сигналима овог чвора
 Nothing is selected	Ништа није изабрано
 Number	Број
+OK button	Дугме У реду
 Occlusion Culling Buffer	Бафер оклузионог одсецања
 Off	Искључено
 Offset	Помак
@@ -756,6 +760,7 @@ Tiles	Плочице
 Timeline	Временска линија
 Timer	Тајмер
 Tint	Нијанса
+Title	Наслов
 To	До
 Toggle	Укључи/искључи
 Tone curve	Тонска крива

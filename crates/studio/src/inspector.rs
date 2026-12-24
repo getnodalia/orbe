@@ -1044,6 +1044,27 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
+        "AcceptDialog" | "ConfirmationDialog" => {
+            let text = |key, title| spec(key, title, Field::Text, Variant::Str(String::new()));
+            let mut specs = vec![
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::new(300.0, 120.0)),
+                ),
+                text("title", "Title"),
+                text("dialog_text", "Message"),
+                text("ok_button_text", "OK button"),
+            ];
+            if kind == "ConfirmationDialog" {
+                specs.push(text("cancel_button_text", "Cancel button"));
+            }
+            out.push(Section {
+                title: "Dialog",
+                specs,
+            });
+        }
         "AudioListener2D" | "AudioListener3D" => out.push(Section {
             title: "Sound",
             specs: vec![spec(

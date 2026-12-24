@@ -124,6 +124,7 @@ Camera	كاميرا
 Can Drop	يمكن الإفلات
 Can be seen	يمكن رؤيته
 Cancel	إلغاء
+Cancel button	زر الإلغاء
 Cannot find the editor's folder	تعذّر العثور على مجلد المحرر
 Canvas Items	عناصر اللوحة
 Capsule	كبسولة
@@ -205,6 +206,7 @@ Delete key	حذف المفتاح
 Dependencies	التبعيات
 Depth	العمق
 Desktop	سطح المكتب
+Dialog	حوار
 Directed Points	نقاط موجهة
 Direction	الاتجاه
 Directional Shadow Map	خريطة الظل الاتجاهي
@@ -429,6 +431,7 @@ Maximize First	تكبير أولًا
 Maximized	مكبّر
 Medium	متوسط
 Mesh	الشبكة
+Message	الرسالة
 MetalFX (Spatial - Fast)	MetalFX (مكاني - سريع)
 MetalFX (Temporal - Slow)	MetalFX (زمني - بطيء)
 Metallic	معدني
@@ -480,6 +483,7 @@ Nothing closes this space in	لا شيء يغلق هذه المساحة
 Nothing is connected to this node's signals	لا شيء متصل بإشارات هذه العقدة
 Nothing is selected	لم يُحدَّد شيء
 Number	رقم
+OK button	زر موافق
 Occlusion Culling Buffer	مخزن الحجب المؤقت
 Off	إيقاف
 Offset	الإزاحة
@@ -756,6 +760,7 @@ Tiles	البلاطات
 Timeline	الخط الزمني
 Timer	المؤقت
 Tint	تلوين
+Title	العنوان
 To	إلى
 Toggle	تبديل
 Tone curve	منحنى الدرجات

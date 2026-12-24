@@ -38,7 +38,7 @@ fn parameters(signal: &str, emitter_code: &str) -> &'static str {
         "item_selected" | "multi_selected" | "tab_changed" => "index",
         "id_pressed" => "id",
         "ready" | "pressed" | "timeout" | "target_reached" | "animation_finished"
-        | "path_finished" => "",
+        | "path_finished" | "confirmed" | "canceled" => "",
         custom => {
             // A script's own signal carries a value when it emits one.
             let with_value = format!("emit(\"{custom}\",");
@@ -56,6 +56,8 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
     let own: &[&str] = match kind {
         "Button" | "TextureButton" | "LinkButton" => &["pressed"],
         "CheckBox" | "CheckButton" => &["pressed", "toggled"],
+        "AcceptDialog" => &["confirmed"],
+        "ConfirmationDialog" => &["confirmed", "canceled"],
         "OptionButton" => &["item_selected", "pressed"],
         "MenuButton" => &["id_pressed", "pressed"],
         "PopupMenu" => &["id_pressed"],

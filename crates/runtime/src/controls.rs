@@ -167,6 +167,7 @@ enum Kind {
     List { folds: bool },
     Area,
     Split,
+    Dialog,
 }
 
 fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
@@ -183,6 +184,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "ItemList" => Some(Kind::List { folds: false }),
         "Tree" => Some(Kind::List { folds: true }),
         "TextEdit" => Some(Kind::Area),
+        "AcceptDialog" | "ConfirmationDialog" => Some(Kind::Dialog),
         _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
         _ => orbe_classes::is_a(kind, "BaseButton").then_some(Kind::Button),
     }
@@ -192,7 +194,14 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
 fn enabled(tree: &SceneTree, h: Handle<Node>) -> bool {
     match kind_of(tree, h) {
         Some(Kind::Button) => !flag(tree, h, "disabled"),
-        Some(Kind::Scroll | Kind::Tabs | Kind::List { .. } | Kind::Area | Kind::Bar { .. }) => true,
+        Some(
+            Kind::Scroll
+            | Kind::Tabs
+            | Kind::List { .. }
+            | Kind::Area
+            | Kind::Bar { .. }
+            | Kind::Dialog,
+        ) => true,
         Some(Kind::Split) => {
             !flag(tree, h, "collapsed")
                 && !matches!(
@@ -257,13 +266,38 @@ fn page_of(tree: &SceneTree, h: Handle<Node>) -> f64 {
     page.clamp(0.0, r.max - r.min)
 }
 
+/// The button of the dialog `h` at `p` from its corner: 1 OK, 2 Cancel, 0 none.
+fn dialog_button(tree: &SceneTree, h: Handle<Node>, size: Vec2, p: Vec2) -> i64 {
+    let kind = tree.node(h).map_or("", Node::kind);
+    let (ok, cancel) = orbe_ui::dialog_buttons(kind, size);
+    let on = |[x, y, w, height]: [f32; 4]| p.x >= x && p.y >= y && p.x < x + w && p.y < y + height;
+    match () {
+        () if on(ok) => 1,
+        () if cancel.is_some_and(on) => 2,
+        () => 0,
+    }
+}
+
+/// Closes the dialog `h` and says how it was answered.
+fn answer(tree: &mut SceneTree, h: Handle<Node>, accepted: bool, out: &mut Vec<Signal>) {
+    let _ = tree.set_property(h, "visible", Variant::Bool(false));
+    out.push(Signal {
+        node: h,
+        name: if accepted { "_confirmed" } else { "_canceled" },
+        arg: None,
+    });
+}
+
 fn key(name: &str) -> Input {
     Input::Key(orbe_input::key_code(name).unwrap_or(u32::MAX))
 }
 
 fn focusable(tree: &SceneTree, h: Handle<Node>) -> bool {
     enabled(tree, h)
-        && !matches!(kind_of(tree, h), Some(Kind::Scroll | Kind::Split))
+        && !matches!(
+            kind_of(tree, h),
+            Some(Kind::Scroll | Kind::Split | Kind::Dialog)
+        )
         && !hidden(tree, h)
         && !matches!(tree.property(h, "focus_mode"), Some(Variant::Int(0)))
 }
@@ -492,17 +526,35 @@ impl Controls {
 
     /// Handles this frame's mouse and keyboard and returns what the controls report.
     pub(crate) fn step(&mut self, tree: &mut SceneTree, frame: &Frame) -> Vec<Signal> {
-        let controls: Vec<Handle<Node>> = tree
+        let mut controls: Vec<Handle<Node>> = tree
             .subtree(tree.root())
             .into_iter()
             .filter(|h| kind_of(tree, *h).is_some())
             .collect();
+        // A dialog that shows takes every answer until it is closed.
+        let dialog = controls
+            .iter()
+            .rev()
+            .copied()
+            .find(|h| kind_of(tree, *h) == Some(Kind::Dialog) && !hidden(tree, *h));
+        if let Some(d) = dialog {
+            let inside = tree.subtree(d);
+            controls.retain(|h| inside.contains(h));
+        }
         if controls.is_empty() {
             *self = Controls::default();
             return Vec::new();
         }
         let mut out = Vec::new();
         let keys = self.keys(frame);
+        // Escape closes the dialog and Enter accepts it, unless something in it takes them.
+        if let Some(d) = dialog.filter(|_| self.open.is_none()) {
+            let free = self.focus.is_none_or(|f| !controls.contains(&f));
+            if keys.contains(&"Escape") || free && keys.contains(&"Enter") {
+                answer(tree, d, !keys.contains(&"Escape"), &mut out);
+                return out;
+            }
+        }
         if let Some(c) = &mut self.clicks {
             c.age += frame.dt;
         }
@@ -658,6 +710,12 @@ impl Controls {
             let hovered = over(tree, *h);
             let _ = tree.set_property(*h, "hovered", Variant::Bool(hovered));
             let mut hit = hovered && enabled(tree, *h);
+            if kind_of(tree, *h) == Some(Kind::Dialog) {
+                let button = local(tree, *h)
+                    .filter(|_| hovered)
+                    .map_or(0, |(p, size)| dialog_button(tree, *h, size, p));
+                let _ = tree.set_property(*h, "hovered_button", Variant::Int(button));
+            }
             if kind_of(tree, *h) == Some(Kind::Split) {
                 // Only its grip answers; what is beside it is its children's.
                 hit = hit && in_grip(tree, *h).is_some();
@@ -845,6 +903,14 @@ impl Controls {
                             name: "_dragged",
                             arg: Some(offset),
                         });
+                    }
+                }
+            }
+            Some(Kind::Dialog) if released => {
+                if let Some((p, size)) = local(tree, h) {
+                    let pressed = dialog_button(tree, h, size, p);
+                    if pressed != 0 {
+                        answer(tree, h, pressed == 1, out);
                     }
                 }
             }

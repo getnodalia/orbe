@@ -124,6 +124,7 @@ Camera	מצלמה
 Can Drop	ניתן להניח
 Can be seen	ניתן לראות
 Cancel	ביטול
+Cancel button	כפתור ביטול
 Cannot find the editor's folder	לא ניתן למצוא את תיקיית העורך
 Canvas Items	פריטי קנבס
 Capsule	קפסולה
@@ -205,6 +206,7 @@ Delete key	מחיקת מפתח
 Dependencies	תלויות
 Depth	עומק
 Desktop	שולחן עבודה
+Dialog	תיבת דו-שיח
 Directed Points	נקודות מכוונות
 Direction	כיוון
 Directional Shadow Map	מפת צללים כיוונית
@@ -429,6 +431,7 @@ Maximize First	הגדלה למקסימום קודם
 Maximized	מוגדל למקסימום
 Medium	בינוני
 Mesh	רשת
+Message	הודעה
 MetalFX (Spatial - Fast)	MetalFX (מרחבי - מהיר)
 MetalFX (Temporal - Slow)	MetalFX (זמני - איטי)
 Metallic	מתכתי
@@ -480,6 +483,7 @@ Nothing closes this space in	שום דבר לא סוגר את החלל הזה
 Nothing is connected to this node's signals	שום דבר לא מחובר לאותות של הצומת הזה
 Nothing is selected	לא נבחר דבר
 Number	מספר
+OK button	כפתור אישור
 Occlusion Culling Buffer	מאגר חיתוך הסתרות
 Off	כבוי
 Offset	היסט
@@ -756,6 +760,7 @@ Tiles	אריחים
 Timeline	ציר זמן
 Timer	טיימר
 Tint	גוון
+Title	כותרת
 To	אל
 Toggle	מיתוג
 Tone curve	עקומת גוונים

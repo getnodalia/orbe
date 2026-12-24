@@ -124,6 +124,7 @@ Camera	Камера
 Can Drop	Можно бросить
 Can be seen	Видно
 Cancel	Отмена
+Cancel button	Кнопка отмены
 Cannot find the editor's folder	Не удаётся найти папку редактора
 Canvas Items	Элементы канвы
 Capsule	Капсула
@@ -205,6 +206,7 @@ Delete key	Удалить ключ
 Dependencies	Зависимости
 Depth	Глубина
 Desktop	Рабочий стол
+Dialog	Диалог
 Directed Points	Направленные точки
 Direction	Направление
 Directional Shadow Map	Карта теней направленного света
@@ -429,6 +431,7 @@ Maximize First	Развернуть первым
 Maximized	Развёрнуто
 Medium	Средний
 Mesh	Меш
+Message	Сообщение
 MetalFX (Spatial - Fast)	MetalFX (пространственный, быстро)
 MetalFX (Temporal - Slow)	MetalFX (временной, медленно)
 Metallic	Металлический
@@ -480,6 +483,7 @@ Nothing closes this space in	Ничто не закрывает это прос�
 Nothing is connected to this node's signals	К сигналам этого узла ничего не подключено
 Nothing is selected	Ничего не выбрано
 Number	Число
+OK button	Кнопка ОК
 Occlusion Culling Buffer	Буфер отсечения окклюзией
 Off	Выкл.
 Offset	Смещение
@@ -756,6 +760,7 @@ Tiles	Тайлы
 Timeline	Таймлайн
 Timer	Таймер
 Tint	Оттенок
+Title	Заголовок
 To	До
 Toggle	Переключатель
 Tone curve	Тоновая кривая

@@ -124,6 +124,7 @@ Camera	カメラ
 Can Drop	ドロップ可能
 Can be seen	見える
 Cancel	キャンセル
+Cancel button	キャンセルボタン
 Cannot find the editor's folder	エディターのフォルダーが見つかりません
 Canvas Items	キャンバスアイテム
 Capsule	カプセル
@@ -205,6 +206,7 @@ Delete key	キーを削除
 Dependencies	依存関係
 Depth	深度
 Desktop	デスクトップ
+Dialog	ダイアログ
 Directed Points	方向付きの点
 Direction	方向
 Directional Shadow Map	ディレクショナル影マップ
@@ -429,6 +431,7 @@ Maximize First	先に最大化
 Maximized	最大化済み
 Medium	中
 Mesh	メッシュ
+Message	メッセージ
 MetalFX (Spatial - Fast)	MetalFX（空間・高速）
 MetalFX (Temporal - Slow)	MetalFX（時間・低速）
 Metallic	金属
@@ -480,6 +483,7 @@ Nothing closes this space in	この空間を閉じるものがない
 Nothing is connected to this node's signals	このノードのシグナルには何も接続されていません
 Nothing is selected	何も選択されていません
 Number	数値
+OK button	OKボタン
 Occlusion Culling Buffer	オクルージョンカリングバッファー
 Off	オフ
 Offset	オフセット
@@ -756,6 +760,7 @@ Tiles	タイル
 Timeline	タイムライン
 Timer	タイマー
 Tint	ティント
+Title	タイトル
 To	終点
 Toggle	切り替え
 Tone curve	トーンカーブ

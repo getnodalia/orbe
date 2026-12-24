@@ -54,8 +54,8 @@ pub use choices::{
     submenu, unfolded, Mark, Menu, POPUP_ROWS,
 };
 pub use controls::{
-    bar_thumb, bar_value, field_caret, field_first, grabbed_fraction, grabber, shown, Range,
-    ARROWS, CHECK_GAP, FIELD_PADDING, GRABBER,
+    bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,
+    is_dialog, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
 };
 pub use rich::{Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
@@ -181,7 +181,7 @@ fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
 
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
     tree.node(h)
-        .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control"))
+        .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control") || is_dialog(n.kind()))
 }
 
 fn num(v: Option<&Variant>) -> Option<f32> {
@@ -343,6 +343,8 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             fs * 0.75 * 4.0 + FIELD_PADDING * 2.0 + arrows,
             fs * 1.25 + FIELD_PADDING * 2.0,
         )
+    } else if is_dialog(kind) {
+        Vec2::new(216.0, 100.0)
     } else if kind == "HScrollBar" {
         Vec2::new(GRABBER * 3.0, BAR)
     } else if kind == "VScrollBar" {

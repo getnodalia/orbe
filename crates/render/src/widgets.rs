@@ -96,6 +96,8 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "TextureProgressBar"
             | "RichTextLabel"
             | "HScrollBar"
+            | "AcceptDialog"
+            | "ConfirmationDialog"
             | "VScrollBar"
             | "LineEdit"
             | "ScrollContainer"
@@ -410,6 +412,57 @@ impl Painter<'_> {
                 start += length;
             }
             at += line.len();
+        }
+    }
+
+    /// An `AcceptDialog` or `ConfirmationDialog`: its title, message and answering buttons.
+    fn dialog(&mut self, kind: &str) {
+        let size = self.at.size;
+        let face = color(self.tree, self.at.node, "color").unwrap_or(PANEL);
+        self.boxed(self.style("panel"), [0.0, 0.0, size.x, size.y], face);
+        let bar = orbe_ui::DIALOG_TITLE;
+        self.rect(0.0, 0.0, size.x, bar, TRACK);
+        let ink = self.ink("font_color", WHITE);
+        let title = self.string("title").to_string();
+        self.text_in(FIELD_PADDING * 2.0, 0.0, bar, &title, ink);
+        let text = self.string("dialog_text").to_string();
+        let room = (size.x - FIELD_PADDING * 4.0).max(0.0);
+        let (advances, _) = self.advances(&text);
+        let widths: HashMap<char, f32> = text.chars().zip(advances).collect();
+        let advance = |c: char| widths.get(&c).copied().unwrap_or(0.0);
+        let band = self.font_size() * 1.25;
+        for (i, line) in wrap(&text, room, Wrap::WordSmart, &advance)
+            .iter()
+            .enumerate()
+        {
+            let top = bar + FIELD_PADDING + i as f32 * band;
+            if top + band > size.y - 36.0 {
+                break;
+            }
+            self.text_in(FIELD_PADDING * 2.0, top, band, line, ink);
+        }
+        let (ok, cancel) = orbe_ui::dialog_buttons(kind, size);
+        let hovered = self.int("hovered_button", 0);
+        let buttons = [
+            (Some(ok), "ok_button_text", "OK", 1),
+            (cancel, "cancel_button_text", "Cancel", 2),
+        ];
+        for (rect, key, unset, number) in buttons {
+            let Some([x, y, w, h]) = rect else { continue };
+            let face = if hovered == number {
+                BUTTON_HOVERED
+            } else {
+                BUTTON
+            };
+            self.rect(x, y, w, h, face);
+            let label = match self.string(key) {
+                "" => unset,
+                own => own,
+            }
+            .to_string();
+            let (advances, _) = self.advances(&label);
+            let wide: f32 = advances.iter().sum();
+            self.text_in(x + (w - wide) / 2.0, y, h, &label, ink);
         }
     }
 
@@ -1251,6 +1304,8 @@ pub(crate) fn draw(
         "TextureProgressBar" => p.picture_progress(),
         "RichTextLabel" => p.rich(),
         "HScrollBar" => p.scroll_bar(false),
+        "AcceptDialog" => p.dialog("AcceptDialog"),
+        "ConfirmationDialog" => p.dialog("ConfirmationDialog"),
         "VScrollBar" => p.scroll_bar(true),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
@@ -1602,6 +1657,16 @@ mod tests {
         let typed = ("visible_characters", int(4));
         let part = picture("RichTextLabel", 200, 60, &[("text", text), on, typed]);
         assert_eq!(red(&part, 0..60), 0);
+    }
+
+    #[test]
+    fn a_confirmation_dialog_draws_two_buttons_and_an_accept_one() {
+        let lit = |p: &Image, x| p.pixel(x, 80).unwrap()[0];
+        let two = picture("ConfirmationDialog", 240, 100, &[]);
+        let one = picture("AcceptDialog", 240, 100, &[]);
+        // Where Cancel is, only the confirmation dialog has a button.
+        assert!(lit(&two, 100) != lit(&one, 100));
+        assert_eq!(lit(&two, 200), lit(&one, 200));
     }
 
     #[test]
