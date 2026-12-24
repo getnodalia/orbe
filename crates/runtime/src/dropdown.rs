@@ -325,7 +325,7 @@ impl Open {
         let row = under.and_then(|m| {
             let p = from(m);
             let inside = p.x < m.scroll.view.x;
-            inside.then(|| (m.node, ((p.y + m.scroll.offset.y) / height) as usize))
+            inside.then_some((m.node, ((p.y + m.scroll.offset.y) / height) as usize))
         });
         if self.pointer != pointer {
             self.pointer = pointer;
