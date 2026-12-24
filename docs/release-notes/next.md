@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Selector de color.** `ColorPickerButton` abre un panel con saturación y brillo, tono y opacidad, y avisa con `color_changed`.
 **Barra de menús.** `MenuBar` muestra en fila los `PopupMenu` que contiene, con ratón y teclado.
 **Sonido MP3.** Los juegos reproducen archivos MP3 además de WAV y Ogg. Orbe pide ahora Rust 1.89 o posterior para compilarse.
 **Imágenes WebP.** Las texturas pueden ser WebP, con o sin pérdida.
@@ -77,6 +78,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Colour picker.** `ColorPickerButton` opens a panel of saturation and value, hue and opacity, and reports `color_changed`.
 **Menu bar.** `MenuBar` shows the `PopupMenu`s inside it side by side, with mouse and keyboard.
 **MP3 sound.** Games play MP3 files besides WAV and Ogg. Building Orbe now needs Rust 1.89 or later.
 **WebP pictures.** Textures can be WebP, lossy or lossless.

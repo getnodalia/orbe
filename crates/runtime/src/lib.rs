@@ -51,6 +51,7 @@ mod motion;
 mod navigation;
 mod network;
 mod pause;
+mod picker;
 mod rays;
 mod remote;
 mod rows;

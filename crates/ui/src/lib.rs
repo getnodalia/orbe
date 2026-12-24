@@ -18,6 +18,7 @@ mod area;
 mod arrange;
 mod choices;
 mod controls;
+mod picker;
 mod rich;
 mod text;
 mod theme;
@@ -58,6 +59,7 @@ pub use controls::{
     bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,
     is_dialog, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
 };
+pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
 pub use rich::{Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, theme_color, theme_style, Style};

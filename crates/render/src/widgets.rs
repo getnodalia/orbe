@@ -591,10 +591,101 @@ impl Painter<'_> {
         }
     }
 
+    /// A button showing the colour it holds, over a chequer while it lets through.
+    fn swatch(&mut self) {
+        self.face();
+        let size = self.at.size;
+        let color = orbe_ui::picker_color(self.tree, self.at.node);
+        let at = [4.0, 4.0, size.x - 8.0, size.y - 8.0];
+        if color.a < 1.0 {
+            self.chequer(at);
+        }
+        let [x, y, w, h] = at;
+        self.rect(x, y, w, h, color);
+    }
+
+    /// Light and dark squares, to show through what is not opaque.
+    fn chequer(&mut self, [x, y, w, h]: [f32; 4]) {
+        const SIDE: f32 = 6.0;
+        self.rect(x, y, w, h, Color::new(0.8, 0.8, 0.8, 1.0));
+        let dark = Color::new(0.5, 0.5, 0.5, 1.0);
+        let cells = |long: f32| (long / SIDE).ceil().clamp(0.0, 512.0) as usize;
+        for row in 0..cells(h) {
+            for column in (row % 2..cells(w)).step_by(2) {
+                let (dx, dy) = (column as f32 * SIDE, row as f32 * SIDE);
+                self.rect(x + dx, y + dy, SIDE.min(w - dx), SIDE.min(h - dy), dark);
+            }
+        }
+    }
+
+    /// The panel of an open `ColorPickerButton`.
+    fn picker(&mut self, p: &orbe_ui::Picker) {
+        // Cells of the square and pieces of a strip.
+        const CELLS: usize = 32;
+        const PIECES: usize = 40;
+        let (hue, saturation, value) = orbe_ui::picker_hsv(self.tree, self.at.node);
+        let color = orbe_ui::picker_color(self.tree, self.at.node);
+        self.framed(p.panel, EDGE, FACE);
+        let [x, y, w, h] = p.square;
+        let (cw, ch) = (w / CELLS as f32, h / CELLS as f32);
+        for row in 0..CELLS {
+            for column in 0..CELLS {
+                let s = (column as f32 + 0.5) / CELLS as f32;
+                let v = 1.0 - (row as f32 + 0.5) / CELLS as f32;
+                let c = orbe_ui::from_hsv(hue, s, v, 1.0);
+                self.rect(x + column as f32 * cw, y + row as f32 * ch, cw, ch, c);
+            }
+        }
+        self.cross(x + saturation * w, y + (1.0 - value) * h);
+        let [x, y, w, h] = p.hue;
+        let step = h / PIECES as f32;
+        for n in 0..PIECES {
+            let c = orbe_ui::from_hsv((n as f32 + 0.5) / PIECES as f32, 1.0, 1.0, 1.0);
+            self.rect(x, y + n as f32 * step, w, step, c);
+        }
+        self.level(x, y + hue * h, w);
+        if let Some([x, y, w, h]) = p.alpha {
+            self.chequer([x, y, w, h]);
+            let step = h / PIECES as f32;
+            for n in 0..PIECES {
+                let a = 1.0 - (n as f32 + 0.5) / PIECES as f32;
+                let c = Color::new(color.r, color.g, color.b, a);
+                self.rect(x, y + n as f32 * step, w, step, c);
+            }
+            self.level(x, y + (1.0 - color.a) * h, w);
+        }
+    }
+
+    /// Where the square's colour is: a small ring of white inside black.
+    fn cross(&mut self, x: f32, y: f32) {
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        for (side, c) in [(5.0, black), (4.0, WHITE)] {
+            self.rect(x - side, y - side, side * 2.0, 1.0, c);
+            self.rect(x - side, y + side - 1.0, side * 2.0, 1.0, c);
+            self.rect(x - side, y - side, 1.0, side * 2.0, c);
+            self.rect(x + side - 1.0, y - side, 1.0, side * 2.0, c);
+        }
+    }
+
+    /// Where a strip's value is.
+    fn level(&mut self, x: f32, y: f32, w: f32) {
+        self.rect(
+            x - 2.0,
+            y - 2.0,
+            w + 4.0,
+            4.0,
+            Color::new(0.0, 0.0, 0.0, 1.0),
+        );
+        self.rect(x - 1.0, y - 1.0, w + 2.0, 2.0, WHITE);
+    }
+
     /// The rows of an open drop-down and of its submenus.
     fn popup(&mut self) {
         for menu in orbe_ui::menus(self.tree, self.at.node, self.at.size) {
             self.menu(&menu);
+        }
+        if let Some(picker) = orbe_ui::picker(self.tree, self.at.node, self.at.size) {
+            self.picker(&picker);
         }
     }
 
@@ -1412,6 +1503,7 @@ pub(crate) fn draw(
         "TextEdit" => p.area(),
         "OptionButton" => p.option(),
         "MenuBar" => p.menu_bar(),
+        "ColorPickerButton" => p.swatch(),
         "SpinBox" => p.spin(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),

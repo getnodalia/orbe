@@ -2633,3 +2633,38 @@ fn a_menu_bar_opens_its_menus_and_moves_between_them() {
     assert_eq!(g.log(), ["Edit 1"]);
     assert!(!open(&g, edit.menu));
 }
+
+#[test]
+fn a_colour_button_opens_a_panel_and_picks_from_it() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let b = t.add_child(root, "C", "ColorPickerButton").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(b, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(60.0, 32.0)));
+    let script = "fn _color_changed(c) { print(\"changed\") }\n\
+                  fn _popup_closed() { print(\"closed\") }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 10.0, 10.0);
+    let size = Vec2::new(60.0, 32.0);
+    let p = orbe_ui::picker(g.tree(), b, size).expect("open");
+    // The top right corner of the square is the hue at full strength: red.
+    let [x, y, w, _] = p.square;
+    click_at(&mut g, x + w - 0.01, y);
+    let color = orbe_ui::picker_color(g.tree(), b);
+    assert!(
+        color.r > 0.99 && color.g < 0.01 && color.b < 0.01,
+        "{color:?}"
+    );
+    // A third of the way down the hues is green.
+    let [x, y, w, h] = p.hue;
+    click_at(&mut g, x + w / 2.0, y + h / 3.0);
+    let color = orbe_ui::picker_color(g.tree(), b);
+    assert!(color.g > 0.99 && color.r < 0.02, "{color:?}");
+    let [x, y, w, h] = p.alpha.expect("alpha");
+    click_at(&mut g, x + w / 2.0, y + h / 2.0);
+    assert!((orbe_ui::picker_color(g.tree(), b).a - 0.5).abs() < 0.01);
+    click_at(&mut g, 700.0, 500.0);
+    assert!(orbe_ui::picker(g.tree(), b, size).is_none());
+    assert_eq!(g.log(), ["changed", "changed", "changed", "closed"]);
+}

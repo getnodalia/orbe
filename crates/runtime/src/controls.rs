@@ -50,6 +50,7 @@
 
 use crate::dropdown::{close, Open};
 use crate::fields::{self, Field, Measure};
+use crate::picker::Picking;
 use crate::rows;
 use crate::writing::{History, Mods};
 use orbe_core::{Handle, Variant};
@@ -143,6 +144,8 @@ pub(crate) struct Controls {
     bar: Option<(bool, f32)>,
     /// The drop-down that is open.
     open: Option<Open>,
+    /// The colour panel that is open.
+    picking: Option<Picking>,
     /// The number being typed into, until it is taken in.
     typing: Option<Handle<Node>>,
     /// The control with keyboard focus.
@@ -566,7 +569,7 @@ impl Controls {
         let mut out = Vec::new();
         let keys = self.keys(frame);
         // Escape closes the dialog and Enter accepts it, unless something in it takes them.
-        if let Some(d) = dialog.filter(|_| self.open.is_none()) {
+        if let Some(d) = dialog.filter(|_| self.open.is_none() && self.picking.is_none()) {
             let free = self.focus.is_none_or(|f| !controls.contains(&f));
             if keys.contains(&"Escape") || free && keys.contains(&"Enter") {
                 answer(tree, d, !keys.contains(&"Escape"), &mut out);
@@ -581,7 +584,9 @@ impl Controls {
             (self.clicks, self.grab) = (None, None);
         }
         let before = self.focus;
-        if !self.dropped(tree, frame, &controls, &keys, &mut out) {
+        if !self.dropped(tree, frame, &controls, &keys, &mut out)
+            && !self.coloured(tree, frame, &controls, &keys, &mut out)
+        {
             self.mouse(tree, frame, &controls, &mut out);
             self.keyboard(tree, frame, &controls, &keys, &mut out);
         }
@@ -641,6 +646,41 @@ impl Controls {
         true
     }
 
+    /// Gives the frame to the open colour panel, if there is one.
+    fn coloured(
+        &mut self,
+        tree: &mut SceneTree,
+        frame: &Frame,
+        controls: &[Handle<Node>],
+        keys: &[&'static str],
+        out: &mut Vec<Signal>,
+    ) -> bool {
+        let Some(mut picking) = self.picking.take() else {
+            return false;
+        };
+        let h = picking.node;
+        let layout = orbe_ui::layout(tree);
+        let size = layout.get(h).map(|p| p.size);
+        // The game may have taken it away, hidden it or turned it off meanwhile.
+        let usable = controls.contains(&h) && enabled(tree, h) && !hidden(tree, h);
+        let Some(size) = size.filter(|_| usable) else {
+            crate::picker::close(tree, h, out);
+            return false;
+        };
+        for c in controls {
+            if flag(tree, *c, "hovered") {
+                let _ = tree.set_property(*c, "hovered", Variant::Bool(false));
+            }
+        }
+        let corner = origin(tree, &layout, h);
+        let pointer = frame.at(tree, h);
+        let local = Vec2::new(pointer.x - corner.x, pointer.y - corner.y);
+        if picking.update(tree, frame, local, size, keys, out) {
+            self.picking = Some(picking);
+        }
+        true
+    }
+
     /// Clicks a button, and opens it when it is a drop-down.
     fn click(
         &mut self,
@@ -652,6 +692,13 @@ impl Controls {
         let bar = tree.node(h).map(Node::kind) == Some("MenuBar");
         if !bar {
             click(tree, h, out);
+        }
+        if tree.node(h).map(Node::kind) == Some("ColorPickerButton") {
+            let layout = orbe_ui::layout(tree);
+            let size = layout.get(h).map_or(Vec2::ZERO, |p| p.size);
+            let room = room(frame, origin(tree, &layout, h))
+                .filter(|_| orbe_ui::canvas_layer(tree, h).is_none());
+            self.picking = Some(Picking::new(tree, h, size, room));
         }
         if orbe_ui::is_dropdown(tree, h) {
             let layout = orbe_ui::layout(tree);
