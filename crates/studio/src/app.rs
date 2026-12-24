@@ -2694,6 +2694,26 @@ impl Studio {
                             paint_guide(ui, look, &guide, kind, &to_screen, true);
                         }
                     }
+                    // A reference rectangle shows its border here even when the game hides it.
+                    for node in copy.subtree(copy.root()) {
+                        if copy.node(node).map(|n| n.kind()) != Some("ReferenceRect") {
+                            continue;
+                        }
+                        if let Some(corners) = orbe_render::outline(copy, textures, node) {
+                            let rgba = match copy.property(node, "border_color") {
+                                Some(Variant::Color(c)) => [c.r, c.g, c.b, c.a],
+                                _ => [1.0, 0.0, 0.0, 1.0],
+                            };
+                            let [r, g, b, a] = rgba.map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8);
+                            let stroke = egui::Stroke::new(
+                                1.0,
+                                egui::Color32::from_rgba_unmultiplied(r, g, b, a),
+                            );
+                            let points = corners.iter().map(|c| to_screen(*c)).collect();
+                            ui.painter()
+                                .add(egui::epaint::PathShape::closed_line(points, stroke));
+                        }
+                    }
                     ui.set_clip_rect(whole);
                     // The other picked nodes are outlined too, without handles.
                     if self.editor.selected_count() > 1 && !previewing {

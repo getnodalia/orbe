@@ -111,6 +111,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "Panel"
             | "PanelContainer"
             | "FoldableContainer"
+            | "ReferenceRect"
     ) || orbe_classes::is_a(kind, "Separator")
         || orbe_classes::is_a(kind, "SplitContainer")
         || orbe_classes::is_a(kind, "BaseButton")
@@ -281,6 +282,27 @@ impl Painter<'_> {
                 self.shape(x, y, Shape::Polygon(inner), face);
             }
         }
+    }
+
+    /// The border of a `ReferenceRect`, for the game only when `editor_only` is off: the editor
+    /// draws its own.
+    fn reference(&mut self) {
+        if self.tree.property(self.at.node, "editor_only") != Some(&Variant::Bool(false)) {
+            return;
+        }
+        let size = self.at.size;
+        let red = Color::new(1.0, 0.0, 0.0, 1.0);
+        let c = color(self.tree, self.at.node, "border_color").unwrap_or(red);
+        let w = match self.tree.property(self.at.node, "border_width") {
+            Some(Variant::Float(w)) if w.is_finite() => (*w as f32).max(0.0),
+            _ => 1.0,
+        }
+        .min(size.x / 2.0)
+        .min(size.y / 2.0);
+        self.rect(0.0, 0.0, size.x, w, c);
+        self.rect(0.0, size.y - w, size.x, w, c);
+        self.rect(0.0, w, w, size.y - w * 2.0, c);
+        self.rect(size.x - w, w, w, size.y - w * 2.0, c);
     }
 
     fn panel(&mut self) {
@@ -1368,6 +1390,7 @@ pub(crate) fn draw(
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
         "FoldableContainer" => p.foldable(),
+        "ReferenceRect" => p.reference(),
         "ItemList" | "Tree" => p.rows(),
         "TextEdit" => p.area(),
         "OptionButton" => p.option(),
@@ -1413,6 +1436,19 @@ mod tests {
             }
         }
         n
+    }
+
+    #[test]
+    fn a_reference_rectangle_shows_in_the_game_only_when_asked() {
+        let red = |p: &Image| {
+            p.pixel(0, 10)
+                .is_some_and(|c| c[0] > 200 && c[1] < 60 && c[2] < 60)
+        };
+        assert!(!red(&picture("ReferenceRect", 40, 30, &[])));
+        let shown = [("editor_only", Variant::Bool(false))];
+        let p = picture("ReferenceRect", 40, 30, &shown);
+        assert!(red(&p));
+        assert!(p.pixel(20, 15).is_some_and(|c| c[0] < 60), "hollow");
     }
 
     fn blue(c: Option<[u8; 4]>) -> bool {
