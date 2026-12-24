@@ -186,7 +186,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "LineEdit" => Some(Kind::Field),
         "SpinBox" => Some(Kind::Number),
         "ScrollContainer" => Some(Kind::Scroll),
-        "TabContainer" => Some(Kind::Tabs),
+        "TabContainer" | "TabBar" => Some(Kind::Tabs),
         "ItemList" => Some(Kind::List { folds: false }),
         "Tree" => Some(Kind::List { folds: true }),
         "TextEdit" => Some(Kind::Area),
@@ -1149,7 +1149,7 @@ impl Controls {
                     }
                 }
                 if let (Some(h), Some(Kind::Tabs)) = (self.focus, kind) {
-                    let n = orbe_ui::pages(tree, h).len();
+                    let n = orbe_ui::tab_count(tree, h);
                     let at = orbe_ui::current_tab(tree, h);
                     let to = if k == "ArrowRight" {
                         at.saturating_add(1)

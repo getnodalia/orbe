@@ -163,6 +163,18 @@ pub fn pages(tree: &SceneTree, h: Handle<Node>) -> Vec<Handle<Node>> {
         .collect()
 }
 
+/// How many tabs a `TabContainer` (its pages) or a `TabBar` (`tab_count`) has.
+pub fn tab_count(tree: &SceneTree, h: Handle<Node>) -> usize {
+    if tree.node(h).map(Node::kind) == Some("TabBar") {
+        match tree.property(h, "tab_count") {
+            Some(Variant::Int(i)) => usize::try_from(*i).unwrap_or(0).min(MAX_ROWS),
+            _ => 0,
+        }
+    } else {
+        pages(tree, h).len()
+    }
+}
+
 /// Which page of a `TabContainer` shows: `current_tab`, the first when unset.
 pub fn current_tab(tree: &SceneTree, h: Handle<Node>) -> usize {
     match tree.property(h, "current_tab") {
@@ -254,18 +266,21 @@ pub fn tab_tops(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> (f32, f32) {
     }
 }
 
-/// The tabs of a `TabContainer` `width` wide. A title is `tab_<number>/title`, or the page's name.
+/// The tabs of a `TabContainer` or a `TabBar` `width` wide. A title is `tab_<number>/title`, or the
+/// page's name.
 /// Tabs that do not fit share the width.
 pub fn tabs(tree: &SceneTree, h: Handle<Node>, width: f32) -> Vec<Tab> {
     let letter = font_size(tree, h) * 0.75;
     let pages = pages(tree, h);
-    let most = width / pages.len().max(1) as f32;
-    let mut out: Vec<Tab> = Vec::with_capacity(pages.len());
-    for (i, page) in pages.iter().enumerate() {
+    let count = tab_count(tree, h);
+    let most = width / count.max(1) as f32;
+    let mut out: Vec<Tab> = Vec::with_capacity(count);
+    for i in 0..count {
         let title = match tree.property(h, &format!("tab_{i}/title")) {
             Some(Variant::Str(s)) if !s.is_empty() => s.clone(),
-            _ => tree
-                .node(*page)
+            _ => pages
+                .get(i)
+                .and_then(|p| tree.node(*p))
                 .map(|n| n.name().to_string())
                 .unwrap_or_default(),
         };

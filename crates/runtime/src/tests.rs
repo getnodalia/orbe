@@ -2668,3 +2668,25 @@ fn a_colour_button_opens_a_panel_and_picks_from_it() {
     assert!(orbe_ui::picker(g.tree(), b, size).is_none());
     assert_eq!(g.log(), ["changed", "changed", "changed", "closed"]);
 }
+
+#[test]
+fn a_tab_bar_changes_tab_by_click_and_keys() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let b = t.add_child(root, "T", "TabBar").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(b, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(300.0, 32.0)));
+    set(&mut t, "tab_count", Variant::Int(3));
+    for i in 0..3 {
+        let title = Variant::Str(format!("Tab {i}"));
+        set(&mut t, &format!("tab_{i}/title"), title);
+    }
+    let script = "fn _tab_changed(i) { print(\"tab \" + str(i)) }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let second = orbe_ui::tabs(&t, b, 300.0)[1].clone();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, second.left + 5.0, 10.0);
+    assert_eq!(g.log(), ["tab 1"]);
+    key_down(&mut g, "ArrowRight");
+    assert_eq!(g.log(), ["tab 1", "tab 2"]);
+}

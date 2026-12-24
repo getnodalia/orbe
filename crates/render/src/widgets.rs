@@ -113,6 +113,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "FoldableContainer"
             | "ReferenceRect"
             | "MenuBar"
+            | "TabBar"
     ) || orbe_classes::is_a(kind, "Separator")
         || orbe_classes::is_a(kind, "SplitContainer")
         || orbe_classes::is_a(kind, "BaseButton")
@@ -487,6 +488,34 @@ impl Painter<'_> {
             let (advances, _) = self.advances(&label);
             let wide: f32 = advances.iter().sum();
             self.text_in(x + (w - wide) / 2.0, y, h, &label, ink);
+        }
+    }
+
+    /// A `LinkButton`: words in the accent colour, underlined unless `underline` says.
+    fn link(&mut self) {
+        let text = self.string("text").to_string();
+        let accent = color(self.tree, self.at.node, "color").unwrap_or(FILL);
+        let ink = if self.on("disabled") {
+            self.ink("font_disabled_color", HINT)
+        } else if self.on("hovered") {
+            self.ink("font_hover_color", WHITE)
+        } else {
+            self.ink("font_color", accent)
+        };
+        let (text, used) = self.fitting(&text, self.at.size.x);
+        self.text(0.0, &text, ink);
+        let underline = match self.int("underline", 0) {
+            1 => self.on("hovered"),
+            2 => false,
+            _ => true,
+        };
+        if underline {
+            let y = (self.at.size.y + self.font_size()) / 2.0 + 1.0;
+            self.rect(0.0, y.floor(), used, 1.0, ink);
+        }
+        if self.on("focused") {
+            let size = self.at.size;
+            self.focus([0.0, 0.0, size.x, size.y], 0.0);
         }
     }
 
@@ -998,7 +1027,10 @@ impl Painter<'_> {
         let height = orbe_ui::tab_height(self.tree, h);
         let (strip, page) = orbe_ui::tab_tops(self.tree, h, size);
         let panel = orbe_ui::theme_style(self.tree, h, None, "panel");
-        self.boxed(panel, [0.0, page, size.x, size.y - height], FACE);
+        // A bar is only its row of tabs.
+        if self.tree.node(h).map(Node::kind) == Some("TabContainer") {
+            self.boxed(panel, [0.0, page, size.x, size.y - height], FACE);
+        }
         if height <= 0.0 {
             return;
         }
@@ -1496,7 +1528,8 @@ pub(crate) fn draw(
         "VScrollBar" => p.scroll_bar(true),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
-        "TabContainer" => p.tabs(),
+        "TabContainer" | "TabBar" => p.tabs(),
+        "LinkButton" => p.link(),
         "FoldableContainer" => p.foldable(),
         "ReferenceRect" => p.reference(),
         "ItemList" | "Tree" => p.rows(),

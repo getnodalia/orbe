@@ -66,8 +66,8 @@ pub use theme::{font, font_size, theme_color, theme_style, Style};
 pub use views::{
     current_tab, fold_height, fold_title, fold_tops, is_folded, is_shown, list_scroll, pages,
     picking, row_count, row_folds, row_height, row_indent, row_is_folded, row_is_picked, row_level,
-    row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Picking, Scroll, Tab, BAR, FOLD_MARK,
-    INDENT, MAX_ROWS, TAB_PADDING,
+    row_text, rows_shown, scroll, tab_count, tab_height, tab_tops, tabs, Picking, Scroll, Tab, BAR,
+    FOLD_MARK, INDENT, MAX_ROWS, TAB_PADDING,
 };
 
 use orbe_core::{Handle, Variant};
@@ -314,6 +314,9 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             max2(m, min_of(tree, *k, depth + 1, widths))
         });
         Vec2::new(inner.x, inner.y + tab_height(tree, h))
+    } else if kind == "TabBar" {
+        let width = tabs(tree, h, LIMIT).iter().map(|t| t.width).sum();
+        Vec2::new(width, tab_height(tree, h))
     } else if kind == "FoldableContainer" {
         // As wide as its title and what it holds, folded or not, so folding keeps the width.
         let inner = tree.node(h).map_or(Vec2::ZERO, |n| {
