@@ -68,6 +68,8 @@ pub(crate) const MESH: &str = "MeshInstance3D";
 pub(crate) const PARALLAX: &str = "Parallax2D";
 /// What says when it comes into view and leaves it.
 pub(crate) const NOTIFIER: &str = "VisibleOnScreenNotifier2D";
+/// A notifier that also stops another node while it is out of view.
+const ENABLER: &str = "VisibleOnScreenEnabler2D";
 
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
@@ -170,7 +172,8 @@ pub(crate) fn step(
 ) -> Vec<(Handle<Node>, &'static str)> {
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
-        if still.contains(&h) {
+        // An enabler goes on while stopped, or it could not wake what it stopped.
+        if still.contains(&h) && tree.node(h).map(Node::kind) != Some(ENABLER) {
             continue;
         }
         let ended = match tree.node(h).map(Node::kind) {
@@ -188,6 +191,13 @@ pub(crate) fn step(
                 None
             }
             Some(NOTIFIER) => noticed(tree, h, view),
+            Some(ENABLER) => {
+                let seen = noticed(tree, h, view);
+                if view.is_some() {
+                    enable(tree, h);
+                }
+                seen
+            }
             _ => None,
         };
         finished.extend(ended.map(|function| (h, function)));
@@ -365,6 +375,30 @@ fn noticed(
     } else {
         "_screen_exited"
     })
+}
+
+/// Gives the node `enable_node_path` names the `process_mode` an enabler wants for it: disabled
+/// out of view, and in view as `enable_mode` says (as its parent, always, or when paused).
+fn enable(tree: &mut SceneTree, h: Handle<Node>) {
+    let path = match tree.property(h, "enable_node_path") {
+        Some(Variant::Str(path)) => path.as_str(),
+        _ => "..",
+    };
+    let Some(target) = tree.find(h, path) else {
+        return;
+    };
+    let mode = if !flag(tree, h, "on_screen", false) {
+        4
+    } else {
+        match tree.property(h, "enable_mode") {
+            Some(Variant::Int(1)) => 3,
+            Some(Variant::Int(2)) => 2,
+            _ => 0,
+        }
+    };
+    if tree.property(target, "process_mode") != Some(&Variant::Int(mode)) {
+        let _ = tree.set_property(target, "process_mode", Variant::Int(mode));
+    }
 }
 
 /// The run `animation` names in `animations`, when both say so.
@@ -1071,5 +1105,31 @@ mod tests {
             panic!("no place");
         };
         assert!((*at - Vec3::new(4.0, 0.0, 4.0)).length() < 1e-4);
+    }
+
+    #[test]
+    fn an_enabler_stops_its_node_out_of_view_and_wakes_it() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let enemy = t.add_child(root, "Enemy", "Node2D").unwrap();
+        let seen = t
+            .add_child(enemy, "Seen", "VisibleOnScreenEnabler2D")
+            .unwrap();
+        set(
+            &mut t,
+            enemy,
+            "position",
+            Variant::Vec2(Vec2::new(500.0, 0.0)),
+        );
+        let at = |t: &mut SceneTree, x: f32| {
+            let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
+            let still = crate::pause::stopped(t, false);
+            step(t, 0.1, &ClipLengths::new(), view, &still)
+        };
+        let mode = |t: &SceneTree| t.property(enemy, "process_mode").cloned();
+        assert!(at(&mut t, 0.0).is_empty());
+        assert_eq!(mode(&t), Some(Variant::Int(4)));
+        assert_eq!(at(&mut t, 400.0), [(seen, "_screen_entered")]);
+        assert_eq!(mode(&t), Some(Variant::Int(0)));
     }
 }

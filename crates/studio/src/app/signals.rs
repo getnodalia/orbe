@@ -71,6 +71,9 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "TextEdit" => &["text_changed"],
         "TabContainer" | "TabBar" => &["tab_changed"],
         "Area2D" | "Area3D" => &["entered", "exited"],
+        "VisibleOnScreenNotifier2D" | "VisibleOnScreenEnabler2D" => {
+            &["screen_entered", "screen_exited"]
+        }
         "Timer" => &["timeout"],
         "AnimationPlayer" | "AnimatedSprite2D" => &["animation_finished"],
         "PathFollow2D" | "PathFollow3D" => &["path_finished"],
