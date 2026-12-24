@@ -634,3 +634,31 @@ fn an_area_can_pull_bodies_towards_a_point() {
     // The first step still falls, before the area has looked.
     assert!(p.x > 50.0 && p.y.abs() < p.x * 0.1, "{p:?}");
 }
+
+#[test]
+fn an_area_slows_the_bodies_inside_it() {
+    let fall = |mode: i64| {
+        let mut t = world();
+        let root = t.root();
+        add(
+            &mut t,
+            root,
+            "Honey",
+            "Area2D",
+            &[
+                size(4000.0, 4000.0),
+                ("linear_damp_space_override", Variant::Int(mode)),
+                ("linear_damp", Variant::Float(10.0)),
+            ],
+        );
+        let ball = add(&mut t, root, "Ball", "RigidBody2D", &[size(10.0, 10.0)]);
+        let mut g = run(t);
+        go(&mut g, 60);
+        match g.tree().property(ball, "position") {
+            Some(Variant::Vec2(p)) => p.y,
+            _ => 0.0,
+        }
+    };
+    let (free, slowed) = (fall(0), fall(1));
+    assert!(slowed > 0.0 && slowed < free * 0.4, "{slowed} {free}");
+}

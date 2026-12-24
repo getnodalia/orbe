@@ -370,10 +370,16 @@ impl<S: Space> Bodies<S> {
     }
 
     /// Changes the speed of a rigid body by `by`, whatever it weighs.
-    pub(crate) fn hasten(&mut self, tree: &mut SceneTree, h: Handle<Node>, by: S::Vector) -> bool {
+    pub(crate) fn hasten(
+        &mut self,
+        tree: &mut SceneTree,
+        h: Handle<Node>,
+        by: S::Vector,
+        keep: f32,
+    ) -> bool {
         self.strike(tree, h, |world, id| match world.speeds(id) {
             Some((velocity, _)) => {
-                world.set_velocity(id, velocity + by);
+                world.set_velocity(id, velocity * keep + by);
                 true
             }
             None => false,

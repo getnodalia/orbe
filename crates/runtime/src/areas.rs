@@ -16,7 +16,8 @@
 //! the world's (`1` and `2`) or takes its place (`3` and `4`), and its gravity is `gravity_direction`
 //! times `gravity`. With `gravity_point` it pulls towards `gravity_point_center` (in the area's own
 //! space) instead; `gravity_point_unit_distance` makes it weaken with the square of the distance,
-//! being `gravity` at that distance.
+//! being `gravity` at that distance. `linear_damp_space_override` slows the bodies inside with
+//! `linear_damp` in the same two ways.
 //!
 //! When something starts or stops overlapping, the area's own script (if any) gets `_entered(path)`
 //! or `_exited(path)` with the path of the other node, on the next update. Areas look at
@@ -38,19 +39,34 @@ pub const MAX_LISTED: usize = 64;
 /// Most enter and exit events kept between two updates.
 pub const MAX_EVENTS: usize = 256;
 
-/// Lets the areas that override gravity pull the rigid bodies they held at the last look.
+/// The damping a body gives itself.
+fn own_damping(tree: &SceneTree, body: Handle<Node>) -> f32 {
+    match tree.property(body, "linear_damp") {
+        Some(Variant::Float(d)) if d.is_finite() => *d as f32,
+        Some(Variant::Int(d)) => *d as f32,
+        _ => 0.0,
+    }
+}
+
+/// Lets the areas that override gravity or damping act on the rigid bodies they held at the last
+/// look.
 pub(crate) fn pull<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
     let world = S::vector(tree, tree.root(), "gravity").unwrap_or(S::GRAVITY);
     let undone = world * -1.0;
-    let mut pulls: Vec<(Handle<Node>, S::Vector)> = Vec::new();
+    let mut pulls: Vec<(Handle<Node>, S::Vector, f32)> = Vec::new();
     for h in tree.subtree(tree.root()) {
         if kind_in::<S>(tree, h) != Some("Area") {
             continue;
         }
-        let mode = match tree.property(h, "gravity_space_override") {
-            Some(Variant::Int(m @ 1..=4)) => *m,
-            _ => continue,
+        let way = |key| match tree.property(h, key) {
+            Some(Variant::Int(m @ 1..=4)) => Some(*m),
+            _ => None,
         };
+        let mode = way("gravity_space_override");
+        let damping = way("linear_damp_space_override");
+        if mode.is_none() && damping.is_none() {
+            continue;
+        }
         let Some(Variant::Array(inside)) = tree.property(h, "overlapping") else {
             continue;
         };
@@ -64,9 +80,8 @@ pub(crate) fn pull<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
             Some(Variant::Int(g)) => Some(g as f32),
             _ => None,
         };
-        let Some(strength) = number("gravity") else {
-            continue;
-        };
+        let strength = number("gravity").unwrap_or(0.0);
+        let damp = number("linear_damp").unwrap_or(0.0);
         let down = S::GRAVITY * (1.0 / S::strength(S::GRAVITY));
         let centre =
             matches!(tree.property(h, "gravity_point"), Some(Variant::Bool(true))).then(|| {
@@ -98,19 +113,30 @@ pub(crate) fn pull<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
                 }
                 None => straight,
             };
-            if mode >= 3 {
-                change = change + undone;
+            match mode {
+                Some(mode) if mode >= 3 => change = change + undone,
+                Some(_) => {}
+                None => change = S::ZERO,
             }
-            pulls.push((body, change));
+            // The body's own damping is already in the world: replacing it takes it back out.
+            let drag = damping.map_or(0.0, |way| {
+                if way >= 3 {
+                    damp - own_damping(tree, body)
+                } else {
+                    damp
+                }
+            });
+            pulls.push((body, change, drag));
         }
     }
-    for (body, change) in pulls {
+    for (body, change, drag) in pulls {
         let scale = match tree.property(body, "gravity_scale") {
             Some(Variant::Float(s)) if s.is_finite() => *s as f32,
             Some(Variant::Int(s)) => *s as f32,
             _ => 1.0,
         };
-        bodies.hasten(tree, body, change * (scale * STEP as f32));
+        let keep = (1.0 - drag * STEP as f32).max(0.0);
+        bodies.hasten(tree, body, change * (scale * STEP as f32), keep);
     }
 }
 
