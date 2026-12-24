@@ -487,6 +487,7 @@ Once (Fast)	Én gang (hurtig)
 One	Én
 One shot	Enkelt
 One way	Envejs
+Only the view	Kun visningen
 Opaque Pre-Pass	Forpas for uigennemsigtige
 Open	Åbn
 Open Any	Åbn hvilken som helst
@@ -611,6 +612,7 @@ Saved {}	Gemt {}
 Scale	Skala
 Scene	Scene
 Scene Luminance	Scenens lysstyrke
+Scene dock	Scenepanel
 Scene file	Scenefil
 Scene inside	Scene indeni
 Scene settings	Sceneindstillinger
@@ -693,6 +695,7 @@ Subtract	Træk fra
 Subtraction	Subtraktion
 Surface	Overflade
 Surround	Omgiv
+Swap the docks	Byt panelerne
 Swing	Sving
 System	System
 Tab to write it	Tab for at skrive den
@@ -786,6 +789,7 @@ Version {}	Version {}
 Vertical	Lodret
 Vertical Resize	Lodret størrelsesændring
 Vertical Split	Lodret opdeling
+View	Vis
 View Depth	Visningsdybde
 Viewport	Visningsport
 Visible	Synlig

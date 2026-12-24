@@ -487,6 +487,7 @@ Once (Fast)	Egyszer (gyors)
 One	Egy
 One shot	Egylövetes
 One way	Egyirányú
+Only the view	Csak a nézet
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása
 Open	Megnyitás
 Open Any	Bármelyik megnyitása
@@ -611,6 +612,7 @@ Saved {}	Mentve: {}
 Scale	Méretarány
 Scene	Jelenet
 Scene Luminance	Jelenet fényereje
+Scene dock	Jelenetpanel
 Scene file	Jelenetfájl
 Scene inside	Jelenet belül
 Scene settings	Jelenetbeállítások
@@ -693,6 +695,7 @@ Subtract	Kivonás
 Subtraction	Kivonás
 Surface	Felület
 Surround	Körülvétel
+Swap the docks	Panelek felcserélése
 Swing	Lendítés
 System	Rendszer
 Tab to write it	Tab a beírásához
@@ -786,6 +789,7 @@ Version {}	{}. verzió
 Vertical	Függőleges
 Vertical Resize	Függőleges átméretezés
 Vertical Split	Függőleges felosztás
+View	Nézet
 View Depth	Nézet mélysége
 Viewport	Nézetablak
 Visible	Látható

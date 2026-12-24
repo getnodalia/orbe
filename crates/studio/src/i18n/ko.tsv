@@ -487,6 +487,7 @@ Once (Fast)	한 번 (빠름)
 One	하나
 One shot	한 번 재생
 One way	단방향
+Only the view	뷰만 보기
 Opaque Pre-Pass	불투명 사전 패스
 Open	열기
 Open Any	아무거나 열기
@@ -611,6 +612,7 @@ Saved {}	{} 저장됨
 Scale	배율
 Scene	씬
 Scene Luminance	씬 휘도
+Scene dock	장면 패널
 Scene file	씬 파일
 Scene inside	씬 내부
 Scene settings	씬 설정
@@ -693,6 +695,7 @@ Subtract	빼기
 Subtraction	빼기
 Surface	표면
 Surround	서라운드
+Swap the docks	패널 좌우 바꾸기
 Swing	흔들기
 System	시스템
 Tab to write it	Tab으로 입력
@@ -786,6 +789,7 @@ Version {}	버전 {}
 Vertical	세로
 Vertical Resize	세로 크기 조절
 Vertical Split	세로 분할
+View	보기
 View Depth	뷰 깊이
 Viewport	뷰포트
 Visible	보임

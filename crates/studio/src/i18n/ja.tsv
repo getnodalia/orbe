@@ -487,6 +487,7 @@ Once (Fast)	一度（高速）
 One	1
 One shot	ワンショット
 One way	一方向
+Only the view	ビューのみ
 Opaque Pre-Pass	不透明プリパス
 Open	開く
 Open Any	任意を開く
@@ -611,6 +612,7 @@ Saved {}	{}を保存しました
 Scale	スケール
 Scene	シーン
 Scene Luminance	シーンの輝度
+Scene dock	シーンパネル
 Scene file	シーンファイル
 Scene inside	内部のシーン
 Scene settings	シーン設定
@@ -693,6 +695,7 @@ Subtract	減算
 Subtraction	減算
 Surface	面
 Surround	サラウンド
+Swap the docks	パネルを入れ替える
 Swing	揺れ
 System	システム
 Tab to write it	Tabキーで記述
@@ -786,6 +789,7 @@ Version {}	バージョン {}
 Vertical	垂直
 Vertical Resize	垂直方向のサイズ変更
 Vertical Split	垂直分割
+View	表示
 View Depth	表示深度
 Viewport	ビューポート
 Visible	表示

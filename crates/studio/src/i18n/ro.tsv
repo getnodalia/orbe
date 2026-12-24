@@ -487,6 +487,7 @@ Once (Fast)	Odată (rapid)
 One	Unu
 One shot	Lovitură unică
 One way	Sens unic
+Only the view	Doar vederea
 Opaque Pre-Pass	Pre-pas opac
 Open	Deschide
 Open Any	Deschide oricare
@@ -611,6 +612,7 @@ Saved {}	Salvat: {}
 Scale	Scară
 Scene	Scenă
 Scene Luminance	Luminanță scenă
+Scene dock	Panoul scenei
 Scene file	Fișier de scenă
 Scene inside	Scenă în interior
 Scene settings	Setările scenei
@@ -693,6 +695,7 @@ Subtract	Scade
 Subtraction	Scădere
 Surface	Suprafață
 Surround	Înconjurător
+Swap the docks	Inversează panourile
 Swing	Balansare
 System	Sistem
 Tab to write it	Apasă Tab pentru a scrie
@@ -786,6 +789,7 @@ Version {}	Versiunea {}
 Vertical	Vertical
 Vertical Resize	Redimensionare verticală
 Vertical Split	Divizare verticală
+View	Vizualizare
 View Depth	Adâncime de vizualizare
 Viewport	Viewport
 Visible	Vizibil

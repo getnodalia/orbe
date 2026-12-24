@@ -487,6 +487,7 @@ Once (Fast)	En gång (snabb)
 One	En
 One shot	Engångs
 One way	Enkelriktad
+Only the view	Endast vyn
 Opaque Pre-Pass	Opak förpass
 Open	Öppna
 Open Any	Öppna valfri
@@ -611,6 +612,7 @@ Saved {}	Sparade {}
 Scale	Skala
 Scene	Scen
 Scene Luminance	Scenens luminans
+Scene dock	Scenpanel
 Scene file	Scenfil
 Scene inside	Scen inuti
 Scene settings	Sceninställningar
@@ -693,6 +695,7 @@ Subtract	Subtrahera
 Subtraction	Subtraktion
 Surface	Yta
 Surround	Omgivning
+Swap the docks	Byt plats på panelerna
 Swing	Gunga
 System	System
 Tab to write it	Tabb för att skriva den
@@ -786,6 +789,7 @@ Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Storleksändra vertikalt
 Vertical Split	Vertikal delning
+View	Visa
 View Depth	Visningsdjup
 Viewport	Visningsfönster
 Visible	Synlig

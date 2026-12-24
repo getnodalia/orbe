@@ -487,6 +487,7 @@ Once (Fast)	Eenmaal (snel)
 One	Eén
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
+Only the view	Alleen de weergave
 Opaque Pre-Pass	Ondoorzichtige voorpas
 Open	Openen
 Open Any	Alles openen
@@ -611,6 +612,7 @@ Saved {}	{} opgeslagen
 Scale	Schaal
 Scene	Scène
 Scene Luminance	Scènehelderheid
+Scene dock	Scènepaneel
 Scene file	Scènebestand
 Scene inside	Scène binnenin
 Scene settings	Scèneinstellingen
@@ -693,6 +695,7 @@ Subtract	Aftrekken
 Subtraction	Aftrekking
 Surface	Oppervlak
 Surround	Surround
+Swap the docks	Panelen verwisselen
 Swing	Zwaaien
 System	Systeem
 Tab to write it	Tab om het te typen
@@ -786,6 +789,7 @@ Version {}	Versie {}
 Vertical	Verticaal
 Vertical Resize	Verticaal formaat wijzigen
 Vertical Split	Verticaal splitsen
+View	Beeld
 View Depth	Zichtdiepte
 Viewport	Viewport
 Visible	Zichtbaar

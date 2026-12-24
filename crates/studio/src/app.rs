@@ -46,6 +46,19 @@ mod thumbs;
 pub(crate) mod tiles;
 pub(crate) mod timeline;
 
+/// What the View menu does to the panels around the view.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dock {
+    /// Show or hide the scene tree and the files.
+    Scene,
+    /// Show or hide the inspector.
+    Inspector,
+    /// Trade the sides of the two.
+    Swap,
+    /// Hide both, or bring both back.
+    OnlyView,
+}
+
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
 pub enum Action {
@@ -150,6 +163,8 @@ pub enum Action {
         erase: bool,
     },
     ShowDialog(Option<Dialog>),
+    /// Show, hide or move the panels around the view.
+    Dock(Dock),
     /// Put the model file in the scene as a new mesh.
     AddModel(PathBuf),
     /// Put another scene inside this one.
@@ -289,6 +304,9 @@ pub struct Studio {
     pub(crate) loading_banner: bool,
     /// How many seconds the banner stays at least.
     pub(crate) banner_stay: u64,
+    scene_dock: bool,
+    inspector_dock: bool,
+    docks_swapped: bool,
     logo: Option<TextureHandle>,
     /// Where the files panel is looking.
     files: files::Files,
@@ -397,6 +415,9 @@ impl Studio {
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
             loading_banner: true,
             banner_stay: 0,
+            scene_dock: true,
+            inspector_dock: true,
+            docks_swapped: false,
             logo: None,
             files: files::Files::default(),
             assistant_rt: Default::default(),
@@ -465,6 +486,9 @@ impl Studio {
         self.ndl_controls = settings.ndl_controls && chrome::NDL_CONTROLS_POSSIBLE;
         self.loading_banner = settings.loading_banner;
         self.banner_stay = settings.banner_stay;
+        self.scene_dock = settings.scene_dock;
+        self.inspector_dock = settings.inspector;
+        self.docks_swapped = settings.docks_swapped;
         self.settings_path = path;
     }
 
@@ -475,7 +499,24 @@ impl Studio {
             ndl_controls: self.ndl_controls,
             loading_banner: self.loading_banner,
             banner_stay: self.banner_stay,
+            scene_dock: self.scene_dock,
+            inspector: self.inspector_dock,
+            docks_swapped: self.docks_swapped,
         }
+    }
+
+    fn arrange(&mut self, dock: Dock) -> Result<(), orbe_editor::EditError> {
+        match dock {
+            Dock::Scene => self.scene_dock = !self.scene_dock,
+            Dock::Inspector => self.inspector_dock = !self.inspector_dock,
+            Dock::Swap => self.docks_swapped = !self.docks_swapped,
+            Dock::OnlyView => {
+                let back = !(self.scene_dock || self.inspector_dock);
+                self.scene_dock = back;
+                self.inspector_dock = back;
+            }
+        }
+        self.persist()
     }
 
     /// Keeps the choices; a failure is reported but never stops the editor.
@@ -593,13 +634,17 @@ impl Studio {
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);
         }
-        self.scene_panel(ui, &look, &mut actions);
+        if self.scene_dock {
+            self.scene_panel(ui, &look, &mut actions);
+        }
         if self.assistant_panel(ui, &look) {
             actions.push(Action::ShowDialog(Some(Dialog::Preferences)));
         }
         // In a narrow window the chat takes the inspector's place: with both, the game view
         // is too small to see what the assistant builds.
-        if !(self.assistant_is_open() && ui.ctx().content_rect().width() < NARROW) {
+        if self.inspector_dock
+            && !(self.assistant_is_open() && ui.ctx().content_rect().width() < NARROW)
+        {
             self.inspector_panel(ui, &look, &mut actions);
         }
         self.center_panel(ui, &look, &mut actions);
@@ -671,6 +716,15 @@ impl Studio {
             }
             if i.consume_key(Modifiers::NONE, Key::F2) {
                 actions.push(Action::RenameNode);
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::Num1) {
+                actions.push(Action::Dock(Dock::Scene));
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::Num2) {
+                actions.push(Action::Dock(Dock::Inspector));
+            }
+            if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::F) {
+                actions.push(Action::Dock(Dock::OnlyView));
             }
         });
     }
@@ -965,6 +1019,7 @@ impl Studio {
             Action::Drop { node, onto, drop } => self.drop_node(node, onto, drop),
             Action::Delete => self.editor.remove_picked(),
             Action::CopyNode => self.copy_node(),
+            Action::Dock(dock) => self.arrange(dock),
             Action::CutNode => self.copy_node().and_then(|()| self.editor.remove_picked()),
             Action::PasteNode(text) => self.paste_node(text),
             Action::RenameNode => {
@@ -1681,8 +1736,12 @@ impl Studio {
     }
 
     fn scene_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        egui::Panel::left("scene")
-            .show_separator_line(false)
+        let side = if self.docks_swapped {
+            egui::Panel::right("scene")
+        } else {
+            egui::Panel::left("scene")
+        };
+        side.show_separator_line(false)
             .default_size(260.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {
@@ -1829,8 +1888,12 @@ impl Studio {
     }
 
     fn inspector_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        egui::Panel::right("inspector")
-            .show_separator_line(false)
+        let side = if self.docks_swapped {
+            egui::Panel::left("inspector")
+        } else {
+            egui::Panel::right("inspector")
+        };
+        side.show_separator_line(false)
             .default_size(340.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {

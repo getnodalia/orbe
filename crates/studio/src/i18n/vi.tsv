@@ -487,6 +487,7 @@ Once (Fast)	Một lần (Nhanh)
 One	Một
 One shot	Phát một lần
 One way	Một chiều
+Only the view	Chỉ khung nhìn
 Opaque Pre-Pass	Pre-pass không trong suốt
 Open	Mở
 Open Any	Mở bất kỳ
@@ -611,6 +612,7 @@ Saved {}	Đã lưu {}
 Scale	Tỷ lệ
 Scene	Cảnh
 Scene Luminance	Độ sáng cảnh
+Scene dock	Bảng cảnh
 Scene file	Tệp cảnh
 Scene inside	Cảnh bên trong
 Scene settings	Cài đặt cảnh
@@ -693,6 +695,7 @@ Subtract	Trừ
 Subtraction	Phép trừ
 Surface	Bề mặt
 Surround	Xung quanh
+Swap the docks	Đổi chỗ hai bảng
 Swing	Đung đưa
 System	Hệ thống
 Tab to write it	Nhấn Tab để viết
@@ -786,6 +789,7 @@ Version {}	Phiên bản {}
 Vertical	Dọc
 Vertical Resize	Đổi kích thước theo chiều dọc
 Vertical Split	Chia dọc
+View	Xem
 View Depth	Độ sâu khung nhìn
 Viewport	Khung nhìn
 Visible	Hiển thị

@@ -487,6 +487,7 @@ Once (Fast)	Une fois (rapide)
 One	Un
 One shot	Ponctuel
 One way	Sens unique
+Only the view	La vue seule
 Opaque Pre-Pass	Pré-passe des opaques
 Open	Ouvrir
 Open Any	Ouvrir n'importe lequel
@@ -611,6 +612,7 @@ Saved {}	{} enregistré
 Scale	Échelle
 Scene	Scène
 Scene Luminance	Luminosité de la scène
+Scene dock	Panneau de la scène
 Scene file	Fichier de scène
 Scene inside	Scène dedans
 Scene settings	Paramètres de la scène
@@ -693,6 +695,7 @@ Subtract	Soustraire
 Subtraction	Soustraction
 Surface	Surface
 Surround	Entourer
+Swap the docks	Échanger les panneaux
 Swing	Balancement
 System	Système
 Tab to write it	Tab pour l'écrire
@@ -786,6 +789,7 @@ Version {}	Version {}
 Vertical	Vertical
 Vertical Resize	Redimensionnement vertical
 Vertical Split	Division verticale
+View	Affichage
 View Depth	Profondeur de vue
 Viewport	Fenêtre d'affichage
 Visible	Visible

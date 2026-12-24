@@ -487,6 +487,7 @@ Once (Fast)	Веднъж (бързо)
 One	Едно
 One shot	Еднократно
 One way	Една посока
+Only the view	Само изгледът
 Opaque Pre-Pass	Предварителен проход на непрозрачното
 Open	Отвори
 Open Any	Отвори всеки
@@ -611,6 +612,7 @@ Saved {}	Запазено: {}
 Scale	Мащаб
 Scene	Сцена
 Scene Luminance	Яркост на сцената
+Scene dock	Панел на сцената
 Scene file	Файл на сцена
 Scene inside	Сцена вътре
 Scene settings	Настройки на сцената
@@ -693,6 +695,7 @@ Subtract	Изваждане
 Subtraction	Изваждане
 Surface	Повърхност
 Surround	Заобикаляне
+Swap the docks	Размяна на панелите
 Swing	Люлеене
 System	Система
 Tab to write it	Tab за писане
@@ -786,6 +789,7 @@ Version {}	Версия {}
 Vertical	Вертикално
 Vertical Resize	Вертикална промяна на размера
 Vertical Split	Вертикално разделяне
+View	Изглед
 View Depth	Дълбочина на изгледа
 Viewport	Изглед
 Visible	Видим

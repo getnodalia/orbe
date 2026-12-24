@@ -14,6 +14,7 @@
 - **Curvas de tonos.** `WorldEnvironment` admite Reinhard, cinematográfica y ACES, para que las luces fuertes no se quemen.
 - **Iconos en listas y árboles.** Cada fila puede llevar una imagen (`item_<n>/icon`).
 - **Clases en los guiones.** `class` con campos, métodos, `init` y `extends`, para dar forma a enemigos, objetos o inventarios.
+- **Paneles a tu gusto.** El menú Ver oculta o muestra el panel de escena y el inspector, los cambia de lado o deja solo la vista (Ctrl+1, Ctrl+2, Ctrl+Mayús+F). El editor lo recuerda.
 
 ## English
 
@@ -40,3 +41,4 @@
 - **Tone curves.** `WorldEnvironment` offers Reinhard, filmic and ACES, so strong lights do not burn out.
 - **Icons in lists and trees.** Each row can carry a picture (`item_<n>/icon`).
 - **Classes in scripts.** `class` with fields, methods, `init` and `extends`, to give shape to enemies, items or inventories.
+- **Panels your way.** The View menu hides or shows the scene dock and the inspector, swaps their sides or leaves only the view (Ctrl+1, Ctrl+2, Ctrl+Shift+F). The editor remembers it.

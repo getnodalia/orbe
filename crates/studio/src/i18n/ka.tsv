@@ -487,6 +487,7 @@ Once (Fast)	ერთხელ (სწრაფი)
 One	ერთი
 One shot	ერთჯერადი
 One way	ცალმხრივი
+Only the view	მხოლოდ ხედი
 Opaque Pre-Pass	გაუმჭვირვალე წინასწარი გავლა
 Open	გახსნა
 Open Any	ნებისმიერის გახსნა
@@ -611,6 +612,7 @@ Saved {}	შენახულია {}
 Scale	მასშტაბი
 Scene	სცენა
 Scene Luminance	სცენის სიკაშკაშე
+Scene dock	სცენის პანელი
 Scene file	სცენის ფაილი
 Scene inside	სცენა შიგნით
 Scene settings	სცენის პარამეტრები
@@ -693,6 +695,7 @@ Subtract	გამოკლება
 Subtraction	გამოკლება
 Surface	ზედაპირი
 Surround	გარშემო
+Swap the docks	პანელების გაცვლა
 Swing	ქანაობა
 System	სისტემა
 Tab to write it	Tab დასაწერად
@@ -786,6 +789,7 @@ Version {}	ვერსია {}
 Vertical	ვერტიკალური
 Vertical Resize	ვერტიკალური ზომის შეცვლა
 Vertical Split	ვერტიკალური გაყოფა
+View	ხედი
 View Depth	ხედის სიღრმე
 Viewport	ხედვის პორტი
 Visible	ხილული

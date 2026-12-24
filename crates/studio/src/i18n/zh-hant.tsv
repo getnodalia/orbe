@@ -487,6 +487,7 @@ Once (Fast)	一次（快）
 One	一
 One shot	單次
 One way	單向
+Only the view	僅檢視
 Opaque Pre-Pass	不透明預通道
 Open	開啟
 Open Any	開啟任意
@@ -611,6 +612,7 @@ Saved {}	已儲存 {}
 Scale	縮放
 Scene	場景
 Scene Luminance	場景亮度
+Scene dock	場景面板
 Scene file	場景檔案
 Scene inside	場景內
 Scene settings	場景設定
@@ -693,6 +695,7 @@ Subtract	減去
 Subtraction	減法
 Surface	表面
 Surround	環境
+Swap the docks	交換兩側面板
 Swing	擺動
 System	系統
 Tab to write it	按下 Tab 開始輸入
@@ -786,6 +789,7 @@ Version {}	版本 {}
 Vertical	垂直
 Vertical Resize	垂直調整大小
 Vertical Split	垂直分割
+View	檢視
 View Depth	檢視深度
 Viewport	視埠
 Visible	可見

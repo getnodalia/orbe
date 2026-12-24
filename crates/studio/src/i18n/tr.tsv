@@ -487,6 +487,7 @@ Once (Fast)	Bir kez (Hızlı)
 One	Bir
 One shot	Tek atımlık
 One way	Tek yönlü
+Only the view	Yalnızca görünüm
 Opaque Pre-Pass	Opak ön geçiş
 Open	Aç
 Open Any	Herhangi birini aç
@@ -611,6 +612,7 @@ Saved {}	{} kaydedildi
 Scale	Ölçek
 Scene	Sahne
 Scene Luminance	Sahne parlaklığı
+Scene dock	Sahne paneli
 Scene file	Sahne dosyası
 Scene inside	İçinde sahne
 Scene settings	Sahne ayarları
@@ -693,6 +695,7 @@ Subtract	Çıkar
 Subtraction	Çıkarma
 Surface	Yüzey
 Surround	Çevre
+Swap the docks	Panelleri yer değiştir
 Swing	Salınım
 System	Sistem
 Tab to write it	Yazmak için Tab
@@ -786,6 +789,7 @@ Version {}	Sürüm {}
 Vertical	Dikey
 Vertical Resize	Dikey yeniden boyutlandırma
 Vertical Split	Dikey bölme
+View	Görünüm
 View Depth	Görünüm derinliği
 Viewport	Görüntü alanı
 Visible	Görünür

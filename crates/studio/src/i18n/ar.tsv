@@ -487,6 +487,7 @@ Once (Fast)	مرة واحدة (سريع)
 One	واحد
 One shot	لقطة واحدة
 One way	اتجاه واحد
+Only the view	العرض فقط
 Opaque Pre-Pass	تمرير مسبق للمعتم
 Open	فتح
 Open Any	فتح أي
@@ -611,6 +612,7 @@ Saved {}	حُفظ {}
 Scale	المقياس
 Scene	المشهد
 Scene Luminance	سطوع المشهد
+Scene dock	لوحة المشهد
 Scene file	ملف المشهد
 Scene inside	مشهد داخل
 Scene settings	إعدادات المشهد
@@ -693,6 +695,7 @@ Subtract	طرح
 Subtraction	الطرح
 Surface	السطح
 Surround	محيط
+Swap the docks	تبديل اللوحتين
 Swing	تأرجح
 System	النظام
 Tab to write it	Tab للكتابة
@@ -786,6 +789,7 @@ Version {}	الإصدار {}
 Vertical	عمودي
 Vertical Resize	تغيير الحجم عموديًا
 Vertical Split	تقسيم عمودي
+View	عرض
 View Depth	عمق العرض
 Viewport	منفذ العرض
 Visible	مرئي

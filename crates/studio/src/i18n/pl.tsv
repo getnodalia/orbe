@@ -487,6 +487,7 @@ Once (Fast)	Raz (szybki)
 One	Jeden
 One shot	Jednorazowo
 One way	Jednokierunkowy
+Only the view	Tylko widok
 Opaque Pre-Pass	Nieprzezroczyste przejście wstępne
 Open	Otwórz
 Open Any	Otwórz dowolny
@@ -611,6 +612,7 @@ Saved {}	Zapisano {}
 Scale	Skala
 Scene	Scena
 Scene Luminance	Jasność sceny
+Scene dock	Panel sceny
 Scene file	Plik sceny
 Scene inside	Scena wewnątrz
 Scene settings	Ustawienia sceny
@@ -693,6 +695,7 @@ Subtract	Odejmij
 Subtraction	Odejmowanie
 Surface	Powierzchnia
 Surround	Dźwięk przestrzenny
+Swap the docks	Zamień panele
 Swing	Wahadło
 System	System
 Tab to write it	Tab, aby to wpisać
@@ -786,6 +789,7 @@ Version {}	Wersja {}
 Vertical	Pionowy
 Vertical Resize	Zmiana rozmiaru w pionie
 Vertical Split	Podział pionowy
+View	Widok
 View Depth	Głębia widoku
 Viewport	Viewport
 Visible	Widoczny

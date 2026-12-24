@@ -487,6 +487,7 @@ Once (Fast)	פעם אחת (מהיר)
 One	אחד
 One shot	ירייה בודדת
 One way	חד־כיווני
+Only the view	רק התצוגה
 Opaque Pre-Pass	מעבר מקדים של אטומים
 Open	פתיחה
 Open Any	פתיחת כל אחד
@@ -611,6 +612,7 @@ Saved {}	נשמר: {}
 Scale	קנה מידה
 Scene	סצנה
 Scene Luminance	בהירות הסצנה
+Scene dock	לוח הסצנה
 Scene file	קובץ סצנה
 Scene inside	סצנה בתוך
 Scene settings	הגדרות הסצנה
@@ -693,6 +695,7 @@ Subtract	חיסור
 Subtraction	חיסור
 Surface	משטח
 Surround	הקפה
+Swap the docks	החלפת צדדים בין הלוחות
 Swing	נדנוד
 System	מערכת
 Tab to write it	Tab לכתיבה
@@ -786,6 +789,7 @@ Version {}	גרסה {}
 Vertical	אנכי
 Vertical Resize	שינוי גודל אנכי
 Vertical Split	פיצול אנכי
+View	תצוגה
 View Depth	עומק תצוגה
 Viewport	חלון תצוגה
 Visible	גלוי

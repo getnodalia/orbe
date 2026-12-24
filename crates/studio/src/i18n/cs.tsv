@@ -487,6 +487,7 @@ Once (Fast)	Jednou (rychlé)
 One	Jedna
 One shot	Jednorázové
 One way	Jednosměrné
+Only the view	Jen pohled
 Opaque Pre-Pass	Předběžný průchod neprůhledných
 Open	Otevřít
 Open Any	Otevřít jakýkoli
@@ -611,6 +612,7 @@ Saved {}	Uloženo: {}
 Scale	Měřítko
 Scene	Scéna
 Scene Luminance	Jas scény
+Scene dock	Panel scény
 Scene file	Soubor scény
 Scene inside	Scéna uvnitř
 Scene settings	Nastavení scény
@@ -693,6 +695,7 @@ Subtract	Odečíst
 Subtraction	Odečítání
 Surface	Povrch
 Surround	Obklopit
+Swap the docks	Prohodit panely
 Swing	Kývání
 System	Systém
 Tab to write it	Tab pro zápis
@@ -786,6 +789,7 @@ Version {}	Verze {}
 Vertical	Svisle
 Vertical Resize	Změna velikosti svisle
 Vertical Split	Svislé rozdělení
+View	Zobrazení
 View Depth	Hloubka zobrazení
 Viewport	Výřez
 Visible	Viditelné

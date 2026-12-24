@@ -487,6 +487,7 @@ Once (Fast)	Kerran (nopea)
 One	Yksi
 One shot	Yksittäinen
 One way	Yksisuuntainen
+Only the view	Vain näkymä
 Opaque Pre-Pass	Peittävien esiohitus
 Open	Avaa
 Open Any	Avaa mikä tahansa
@@ -611,6 +612,7 @@ Saved {}	Tallennettu: {}
 Scale	Mittakaava
 Scene	Kohtaus
 Scene Luminance	Kohtauksen kirkkaus
+Scene dock	Näkymäpaneeli
 Scene file	Kohtaustiedosto
 Scene inside	Kohtaus sisällä
 Scene settings	Kohtauksen asetukset
@@ -693,6 +695,7 @@ Subtract	Vähennä
 Subtraction	Vähennyslasku
 Surface	Pinta
 Surround	Ympäröi
+Swap the docks	Vaihda paneelit päittäin
 Swing	Heilahdus
 System	Järjestelmä
 Tab to write it	Tab kirjoittaaksesi sen
@@ -786,6 +789,7 @@ Version {}	Versio {}
 Vertical	Pysty
 Vertical Resize	Pystysuuntainen koon muutos
 Vertical Split	Pystysuuntainen jako
+View	Näytä
 View Depth	Näkymän syvyys
 Viewport	Näkymä
 Visible	Näkyvissä

@@ -487,6 +487,7 @@ Once (Fast)	Sekali (Cepat)
 One	Satu
 One shot	Sekali jalan
 One way	Satu arah
+Only the view	Hanya tampilan
 Opaque Pre-Pass	Pra-pass buram
 Open	Buka
 Open Any	Buka apa pun
@@ -611,6 +612,7 @@ Saved {}	{} disimpan
 Scale	Skala
 Scene	Adegan
 Scene Luminance	Luminansi adegan
+Scene dock	Panel adegan
 Scene file	Berkas adegan
 Scene inside	Adegan di dalam
 Scene settings	Pengaturan adegan
@@ -693,6 +695,7 @@ Subtract	Kurangi
 Subtraction	Pengurangan
 Surface	Permukaan
 Surround	Surround
+Swap the docks	Tukar panel
 Swing	Ayun
 System	Sistem
 Tab to write it	Tab untuk menulisnya
@@ -786,6 +789,7 @@ Version {}	Versi {}
 Vertical	Vertikal
 Vertical Resize	Ubah ukuran vertikal
 Vertical Split	Pisah vertikal
+View	Tampilan
 View Depth	Kedalaman tampilan
 Viewport	Viewport
 Visible	Terlihat

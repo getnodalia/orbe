@@ -487,6 +487,7 @@ Once (Fast)	Jednom (brzo)
 One	Jedan
 One shot	Jednokratno
 One way	Jednosmjerno
+Only the view	Samo prikaz
 Opaque Pre-Pass	Pretprolaz neprozirnih
 Open	Otvori
 Open Any	Otvori bilo koji
@@ -611,6 +612,7 @@ Saved {}	Sačuvano: {}
 Scale	Skala
 Scene	Scena
 Scene Luminance	Osvjetljenost scene
+Scene dock	Panel scene
 Scene file	Datoteka scene
 Scene inside	Scena unutra
 Scene settings	Postavke scene
@@ -693,6 +695,7 @@ Subtract	Oduzmi
 Subtraction	Oduzimanje
 Surface	Površina
 Surround	Okruži
+Swap the docks	Zamijeni panele
 Swing	Njihanje
 System	Sistem
 Tab to write it	Tab za pisanje
@@ -786,6 +789,7 @@ Version {}	Verzija {}
 Vertical	Vertikalno
 Vertical Resize	Vertikalno mijenjanje veličine
 Vertical Split	Vertikalna podjela
+View	Prikaz
 View Depth	Dubina prikaza
 Viewport	Prikaz
 Visible	Vidljivo
