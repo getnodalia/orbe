@@ -38,6 +38,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Una dirección a partir de cuatro acciones",
     ),
     (
+        "A filter, echo or reverb on a bus",
+        "Un filtro, eco o reverberación en un bus",
+    ),
+    (
         "A kept value, or the second one while there is none",
         "Un valor guardado, o el segundo mientras no haya ninguno",
     ),

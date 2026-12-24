@@ -185,11 +185,17 @@ impl Play {
         self.game.take_stop()
     }
 
-    /// The sounds the game asked for since the last call.
+    /// The bus effects the game set since the last call.
+    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_speaker::Effect, f32)> {
+        self.game.take_bus_effects()
+    }
+
+    /// The bus volumes the game set since the last call.
     pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
         self.game.take_bus_volumes()
     }
 
+    /// The sounds the game asked for since the last call.
     pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
         self.game.take_sounds()
     }

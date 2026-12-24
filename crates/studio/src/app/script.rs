@@ -101,6 +101,10 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ),
     ("bus_volume(bus)", "The volume of a bus"),
     (
+        "set_bus_effect(bus, effect, value)",
+        "A filter, echo or reverb on a bus",
+    ),
+    (
         "save(name, value)",
         "Keep a value for the next time the game runs",
     ),

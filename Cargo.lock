@@ -2696,6 +2696,7 @@ name = "orbe-runtime"
 version = "0.4.0-dev"
 dependencies = [
  "orbe-anim",
+ "orbe-audio",
  "orbe-classes",
  "orbe-collision",
  "orbe-core",

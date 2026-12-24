@@ -339,6 +339,7 @@ pub struct Studio {
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Bus volumes set while there is no sound output yet.
     bus_volumes: Vec<(String, f32)>,
+    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// How the scene is shown there.
@@ -437,6 +438,7 @@ impl Studio {
             stop_step: 0,
             speaker: None,
             bus_volumes: Vec::new(),
+            bus_effects: Vec::new(),
             view_rect: None,
             shown: None,
             tiles: tiles::TilePaint::default(),
@@ -895,6 +897,9 @@ impl Studio {
                 self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
+                // Nothing set by the last run carries into this one.
+                self.bus_volumes.clear();
+                self.bus_effects.clear();
                 self.run_errors.clear();
                 self.stopped = None;
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
@@ -1422,11 +1427,13 @@ impl Studio {
         self.stop_step = 0;
         let news = game.news();
         let buses = game.take_bus_volumes();
+        let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
         if let Some(news) = news {
             self.status = Some((news, true));
         }
         self.set_buses(buses);
+        self.set_effects(effects);
         self.play_sounds(sounds);
         ctx.request_repaint();
     }
@@ -1440,6 +1447,18 @@ impl Studio {
                 }
             }
             None => self.bus_volumes.extend(buses),
+        }
+    }
+
+    /// Puts the bus effects a game set, or keeps them until there is sound output.
+    fn set_effects(&mut self, effects: Vec<(String, orbe_speaker::Effect, f32)>) {
+        match &self.speaker {
+            Some(speaker) => {
+                for (name, effect, value) in effects {
+                    speaker.set_bus_effect(&name, effect, value);
+                }
+            }
+            None => self.bus_effects.extend(effects),
         }
     }
 
@@ -1467,6 +1486,9 @@ impl Studio {
                     Ok(speaker) => {
                         for (name, volume) in std::mem::take(&mut self.bus_volumes) {
                             speaker.set_bus_volume(&name, volume);
+                        }
+                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
+                            speaker.set_bus_effect(&name, effect, value);
                         }
                         self.speaker = Some(speaker);
                     }

@@ -2178,6 +2178,30 @@ fn a_script_sets_the_volume_of_a_bus() {
 }
 
 #[test]
+fn a_script_puts_effects_on_a_bus_and_the_front_end_takes_them() {
+    use orbe_audio::Effect;
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("set_bus_effect(\"Music\", \"lowpass\", 800)\nset_bus_effect(\"Music\", \"lowpass\", 500)\nset_bus_effect(\"Master\", \"reverb\", 0.5)\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.take_bus_effects(),
+        [
+            ("Music".to_string(), Effect::LowPass, 500.0),
+            ("Master".to_string(), Effect::Reverb, 0.5)
+        ]
+    );
+    assert!(game.take_bus_effects().is_empty());
+}
+
+#[test]
 fn two_games_meet_over_the_network_and_talk() {
     let script = |body: &str| {
         let mut t = SceneTree::new("Root", "Node").unwrap();

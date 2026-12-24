@@ -19,6 +19,7 @@
 A body or area comes into this area	물체 또는 영역이 이 영역에 들어올 때
 A body or area leaves this area	물체 또는 영역이 이 영역에서 나갈 때
 A direction from four actions	네 가지 동작으로 정해지는 방향
+A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
 A number at random between two	두 값 사이의 임의의 숫자
 A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
 A script can call	스크립트에서 호출할 수 있음

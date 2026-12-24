@@ -27,6 +27,7 @@
 //! end, which owns the output device. Players a script brings in
 //! with `spawn` are watched too.
 
+use orbe_audio::Effect;
 use orbe_core::{Handle, Variant};
 use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
@@ -35,6 +36,9 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Most sound requests kept between two calls of [`crate::Game::take_sounds`]; later ones are
 /// dropped, so a front end that never listens does not grow without limit.
 pub const MAX_PENDING: usize = 256;
+
+/// Most changes of bus effects kept between two calls of [`crate::Game::take_bus_effects`].
+const MAX_CHANGES: usize = 256;
 
 /// Most buses a game gives volumes to.
 const MAX_BUSES: usize = 64;
@@ -163,6 +167,8 @@ pub(crate) struct Sounds {
     buses: BTreeMap<String, f32>,
     /// Bus volumes set since the front end last asked.
     changed: BTreeSet<String>,
+    /// Bus effects set since the front end last asked.
+    effects: Vec<(String, Effect, f32)>,
 }
 
 fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
@@ -238,6 +244,35 @@ impl Sounds {
         self.buses.insert(name.to_string(), volume);
         self.changed.insert(name.to_string());
         Ok(())
+    }
+
+    /// Puts an effect on a bus, changes it or, with zero, takes it off.
+    pub(crate) fn set_effect(
+        &mut self,
+        name: &str,
+        effect: &str,
+        value: f64,
+    ) -> Result<(), String> {
+        if name.is_empty() || !value.is_finite() || value < 0.0 {
+            return Err("a bus has a name, and an effect a value of zero or more".into());
+        }
+        let Some(effect) = Effect::named(effect) else {
+            return Err(format!(
+                "there is no effect `{effect}`: lowpass, highpass, echo or reverb"
+            ));
+        };
+        // Only the last value of each matters.
+        self.effects.retain(|(n, e, _)| n != name || *e != effect);
+        if self.effects.len() >= MAX_CHANGES {
+            return Err("too many bus effects at once".into());
+        }
+        self.effects.push((name.to_string(), effect, value as f32));
+        Ok(())
+    }
+
+    /// The bus effects set since the last call.
+    pub(crate) fn take_effects(&mut self) -> Vec<(String, Effect, f32)> {
+        std::mem::take(&mut self.effects)
     }
 
     /// The volume of a bus, `1` while nothing has set it.

@@ -355,6 +355,19 @@ impl Host for NodeHost<'_> {
                         .map_err(|e| format!("set_bus_volume: {e}")),
                 )
             }
+            ("set_bus_effect", 3) => {
+                let (Some(Variant::Str(bus)), Some(Variant::Str(effect)), Some(value)) =
+                    (args.first(), args.get(1), args.get(2).and_then(number))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.sounds
+                        .set_effect(bus, effect, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_bus_effect: {e}")),
+                )
+            }
             ("bus_volume", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
@@ -1146,6 +1159,12 @@ impl Game {
     /// it was reached in is carried out to the end.
     pub fn take_stop(&mut self) -> Option<(String, Stop)> {
         self.stopped.take()
+    }
+
+    /// The bus effects scripts set since the last call, as bus, effect and value (zero takes
+    /// the effect off).
+    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_audio::Effect, f32)> {
+        self.sounds.take_effects()
     }
 
     /// The bus volumes scripts set since the last call, to be applied before the sounds.
