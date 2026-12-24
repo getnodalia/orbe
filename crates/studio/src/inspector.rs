@@ -508,6 +508,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("hframes", "Columns", Field::Int, Variant::Int(1)),
                 spec("vframes", "Rows", Field::Int, Variant::Int(1)),
                 spec("frame", "Frame", Field::Int, Variant::Int(0)),
+                spec(
+                    "billboard",
+                    "Faces the camera",
+                    Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
+                    Variant::Int(0),
+                ),
             ],
         }),
         "Label3D" => out.push(Section {
@@ -521,6 +527,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(0.05),
                 ),
                 spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec(
+                    "billboard",
+                    "Faces the camera",
+                    Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
+                    Variant::Int(0),
+                ),
             ],
         }),
         "PathFollow2D" => out.push(Section {

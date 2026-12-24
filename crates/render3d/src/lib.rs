@@ -33,7 +33,7 @@ mod shadow;
 pub use light::{rig, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use model::{is_model_path, Model3d, ModelPart, Models, Skin};
-pub use orbit::{is_space, prepare, prepare_with, Orbit};
+pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
 pub use raster::render3d;
 pub use scene::{

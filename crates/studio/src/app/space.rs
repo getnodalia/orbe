@@ -198,6 +198,9 @@ impl Studio {
         if response.hovered() && wheel != 0.0 {
             self.orbit.zoom(wheel / 40.0);
         }
+        if let Some((_, objects, _)) = &mut self.space_scene {
+            view3d::face_camera(objects, self.editor.tree(), &camera);
+        }
         let Some((_, objects, guides)) = &self.space_scene else {
             return;
         };
