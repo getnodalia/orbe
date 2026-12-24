@@ -124,6 +124,11 @@ pub fn is_dialog(kind: &str) -> bool {
     matches!(kind, "AcceptDialog" | "ConfirmationDialog")
 }
 
+/// Whether the kind is a popup: it shows over the game and goes when pressed outside.
+pub fn is_popup(kind: &str) -> bool {
+    matches!(kind, "Popup" | "PopupPanel")
+}
+
 /// The buttons of a dialog of `size`, each `[x, y, width, height]`: OK at the right and, on a
 /// `ConfirmationDialog`, Cancel beside it.
 pub fn dialog_buttons(kind: &str, size: Vec2) -> ([f32; 4], Option<[f32; 4]>) {

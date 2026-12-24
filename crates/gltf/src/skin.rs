@@ -107,10 +107,12 @@ fn skeleton(
     }
     let inverse_bind = match index(skin, "inverseBindMatrices") {
         Some(a) => numbers(doc, buffers, a, 16)?
-            .chunks_exact(16)
+            .as_chunks::<16>()
+            .0
+            .iter()
             .map(|c| {
                 let mut m = Mat4::IDENTITY;
-                for (col, from) in m.cols.iter_mut().zip(c.chunks_exact(4)) {
+                for (col, from) in m.cols.iter_mut().zip(c.as_chunks::<4>().0) {
                     for (to, v) in col.iter_mut().zip(from) {
                         *to = *v as f32;
                     }
@@ -152,8 +154,10 @@ pub(crate) fn read(
     let weight_values = numbers(doc, buffers, w, 4)?;
     let mut all = Vec::with_capacity(joint_values.len() / 4);
     for (j, w) in joint_values
-        .chunks_exact(4)
-        .zip(weight_values.chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(weight_values.as_chunks::<4>().0)
     {
         let mut ids = [0u16; 4];
         let mut weights = [0.0f32; 4];

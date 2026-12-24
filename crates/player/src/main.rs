@@ -332,9 +332,15 @@ impl Running {
                     pitch: request.pitch,
                     looping: request.looping,
                     bus: request.bus,
+                    tag: request.node,
                 };
                 speaker.play_bytes(&name, data, how);
             }
+        }
+        if let Some(speaker) = &self.speaker {
+            let mut held = self.game.held_sounds();
+            held.sort();
+            speaker.hold(&held);
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
             self.last_error = Some(problem);
@@ -424,6 +430,9 @@ impl Running {
             self.reported = failures.len();
         }
         self.play_sounds();
+        for link in self.game.take_links() {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(link));
+        }
         let size = ui.available_size();
         let scale = (MAX_SIDE as f32 / size.x.max(size.y).max(1.0)).min(1.0);
         let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);

@@ -29,10 +29,7 @@ pub(crate) fn points(curve: &SubResource, flat: bool) -> Option<Variant> {
         .collect::<Option<_>>()?;
     let mut out: Vec<Vec3> = Vec::new();
     let mut before: Option<(Vec3, Vec3)> = None;
-    for knot in vectors.chunks_exact(3) {
-        let &[lead_in, lead_out, at] = knot else {
-            return None;
-        };
+    for &[lead_in, lead_out, at] in vectors.as_chunks::<3>().0 {
         match before {
             None => out.push(at),
             Some((from, leaving)) => {

@@ -71,6 +71,7 @@ Area	Područje
 AreaLight3D Atlas	Atlas za AreaLight3D
 AreaLight3D Cluster	Klaster za AreaLight3D
 Arrow	Strelica
+Ask a web server from an HTTPRequest	Pitajte web server iz HTTPRequest
 Assertive	Asertivno
 Assistant	Asistent
 At rest	U mirovanju
@@ -188,6 +189,7 @@ Cross	Krst
 Cross-fade (s)	Pretapanje (s)
 Cube	Kocka
 Cubic	Kubno
+Curve graph	Grafikon krive
 Custom	Prilagođeno
 Custom Color	Prilagođena boja
 Custom Sky	Prilagođeno nebo
@@ -740,6 +742,7 @@ The text of this field changes	Tekst ovog polja se mijenja
 The tile sheet is not loaded	List s pločicama nije učitan
 The tile sheet is smaller than one tile	List s pločicama je manji od jedne pločice
 The tile sheet is too large to show	List s pločicama je prevelik za prikaz
+The words of a key for a number of things	Riječi ključa prema broju
 The words of a key in the game's language	Riječi ključa na jeziku igre
 Theme	Tema
 There are too many models with that name	Previše je modela s tim nazivom

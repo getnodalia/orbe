@@ -56,11 +56,15 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
     let own: &[&str] = match kind {
         "Button" | "TextureButton" | "LinkButton" => &["pressed"],
         "CheckBox" | "CheckButton" => &["pressed", "toggled"],
+        "Popup" | "PopupPanel" => &["popup_hide"],
         "AcceptDialog" => &["confirmed"],
         "FoldableContainer" => &["folding_changed"],
+        "HTTPRequest" => &["request_completed"],
         "ConfirmationDialog" => &["confirmed", "canceled"],
         "TouchScreenButton" => &["pressed", "released"],
         "OptionButton" => &["item_selected", "pressed"],
+        "ColorPicker" => &["color_changed"],
+        "ColorPickerButton" => &["color_changed", "popup_closed", "pressed"],
         "MenuButton" => &["id_pressed", "pressed"],
         "PopupMenu" => &["id_pressed"],
         "ItemList" => &["item_selected", "multi_selected"],
@@ -71,9 +75,10 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "TextEdit" => &["text_changed"],
         "TabContainer" | "TabBar" => &["tab_changed"],
         "Area2D" | "Area3D" => &["entered", "exited"],
-        "VisibleOnScreenNotifier2D" | "VisibleOnScreenEnabler2D" => {
-            &["screen_entered", "screen_exited"]
-        }
+        "VisibleOnScreenNotifier2D"
+        | "VisibleOnScreenNotifier3D"
+        | "VisibleOnScreenEnabler2D"
+        | "VisibleOnScreenEnabler3D" => &["screen_entered", "screen_exited"],
         "Timer" => &["timeout"],
         "AnimationPlayer" | "AnimatedSprite2D" => &["animation_finished"],
         "PathFollow2D" | "PathFollow3D" => &["path_finished"],

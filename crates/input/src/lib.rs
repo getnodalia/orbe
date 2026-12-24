@@ -174,7 +174,7 @@ pub struct InputState {
     axes: BTreeMap<u8, f32>,
     mouse: Vec2,
     /// Actions held by something other than a bound input, such as a button on the screen.
-    acted: BTreeSet<String>,
+    acted: BTreeMap<String, f32>,
     acted_now: BTreeSet<String>,
     unacted_now: BTreeSet<String>,
 }
@@ -194,12 +194,24 @@ impl InputState {
     }
 
     /// Holds exactly `actions`, whatever the bound inputs say: a button on the screen presses
-    /// its action this way.
-    pub fn hold_actions(&mut self, actions: BTreeSet<String>) {
-        self.acted_now
-            .extend(actions.difference(&self.acted).cloned());
-        self.unacted_now
-            .extend(self.acted.difference(&actions).cloned());
+    /// its action this way. Each comes with how strongly it is held, 0 to 1; one at 0 is not held.
+    pub fn hold_actions(&mut self, mut actions: BTreeMap<String, f32>) {
+        actions.retain(|_, s| *s > 0.0);
+        for s in actions.values_mut() {
+            *s = s.min(1.0);
+        }
+        self.acted_now.extend(
+            actions
+                .keys()
+                .filter(|a| !self.acted.contains_key(*a))
+                .cloned(),
+        );
+        self.unacted_now.extend(
+            self.acted
+                .keys()
+                .filter(|a| !actions.contains_key(*a))
+                .cloned(),
+        );
         self.acted = actions;
     }
 
@@ -270,13 +282,11 @@ impl InputState {
 
     /// The strongest activation among the action's inputs, 0 to 1.
     pub fn strength(&self, map: &InputMap, action: &str) -> f32 {
-        if self.acted.contains(action) {
-            return 1.0;
-        }
+        let acted = self.acted.get(action).copied().unwrap_or(0.0);
         map.bindings(action)
             .iter()
             .map(|&i| self.input_strength(i, map.deadzone))
-            .fold(0.0, f32::max)
+            .fold(acted, f32::max)
     }
 
     /// Whether the action is active.

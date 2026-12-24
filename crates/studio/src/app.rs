@@ -1449,12 +1449,19 @@ impl Studio {
         let buses = game.take_bus_volumes();
         let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
+        let held = game.held_sounds();
+        for link in game.take_links() {
+            ctx.open_url(egui::OpenUrl::new_tab(link));
+        }
         if let Some(news) = news {
             self.status = Some((news, true));
         }
         self.set_buses(buses);
         self.set_effects(effects);
         self.play_sounds(sounds);
+        if let Some(speaker) = &self.speaker {
+            speaker.hold(&held);
+        }
         ctx.request_repaint();
     }
 
@@ -1502,21 +1509,22 @@ impl Studio {
     /// goes wrong shows in the status line.
     fn play_sounds(&mut self, sounds: Vec<orbe_runtime::SoundRequest>) {
         for request in sounds {
-            let extension = if request.stream.to_ascii_lowercase().ends_with(".ogg") {
-                "ogg"
-            } else {
-                "wav"
-            };
-            let file = match self
-                .assets
-                .resolve(&request.stream, extension, "WAV and Ogg sounds")
-            {
-                Ok(file) => file,
-                Err(e) => {
-                    self.status = Some((format!("{}: {e}", request.node), true));
-                    continue;
-                }
-            };
+            let lower = request.stream.to_ascii_lowercase();
+            let extension = ["ogg", "mp3"]
+                .into_iter()
+                .find(|e| lower.rsplit_once('.').is_some_and(|(_, x)| x == *e))
+                .unwrap_or("wav");
+            let file =
+                match self
+                    .assets
+                    .resolve(&request.stream, extension, "WAV, Ogg and MP3 sounds")
+                {
+                    Ok(file) => file,
+                    Err(e) => {
+                        self.status = Some((format!("{}: {e}", request.node), true));
+                        continue;
+                    }
+                };
             if self.speaker.is_none() {
                 match orbe_speaker::Speaker::open() {
                     Ok(speaker) => {
@@ -1541,6 +1549,7 @@ impl Studio {
                     pitch: request.pitch,
                     looping: request.looping,
                     bus: request.bus,
+                    tag: request.node,
                 };
                 speaker.play(file, how);
             }

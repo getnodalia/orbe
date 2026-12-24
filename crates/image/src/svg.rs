@@ -761,7 +761,13 @@ impl<'a> Painter<'a> {
             let Some(pixels) = self.image.rgba.get_mut(at..at + width as usize * 4) else {
                 break;
             };
-            for (x, (pixel, cover)) in pixels.chunks_exact_mut(4).zip(&cover).enumerate() {
+            for (x, (pixel, cover)) in pixels
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&cover)
+                .enumerate()
+            {
                 if *cover > 0.0 {
                     let color = brush.color([x as f32 + 0.5, row as f32 + 0.5]);
                     over(pixel, color, cover.min(1.0) * alpha);

@@ -110,8 +110,11 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "NinePatchRect"
             | "Panel"
             | "PanelContainer"
+            | "PopupPanel"
             | "FoldableContainer"
             | "ReferenceRect"
+            | "MenuBar"
+            | "TabBar"
     ) || orbe_classes::is_a(kind, "Separator")
         || orbe_classes::is_a(kind, "SplitContainer")
         || orbe_classes::is_a(kind, "BaseButton")
@@ -156,6 +159,11 @@ impl Painter<'_> {
             self.tree.property(self.at.node, key),
             Some(Variant::Bool(false))
         )
+    }
+
+    /// A text property as it is shown: translated when it is a key.
+    fn words(&self, key: &str) -> String {
+        self.tree.said(self.at.node, self.string(key)).to_string()
     }
 
     fn string(&self, key: &str) -> &str {
@@ -359,7 +367,7 @@ impl Painter<'_> {
     /// Lines that start below the box are not drawn.
     fn rich(&mut self) {
         let size = self.at.size;
-        let source = self.string("text");
+        let source = self.tree.said(self.at.node, self.string("text"));
         let mut rich = if self.on("bbcode_enabled") {
             Rich::parse(source)
         } else {
@@ -446,9 +454,9 @@ impl Painter<'_> {
         let bar = orbe_ui::DIALOG_TITLE;
         self.rect(0.0, 0.0, size.x, bar, TRACK);
         let ink = self.ink("font_color", WHITE);
-        let title = self.string("title").to_string();
+        let title = self.words("title");
         self.text_in(FIELD_PADDING * 2.0, 0.0, bar, &title, ink);
-        let text = self.string("dialog_text").to_string();
+        let text = self.words("dialog_text");
         let room = (size.x - FIELD_PADDING * 4.0).max(0.0);
         let (advances, _) = self.advances(&text);
         let widths: HashMap<char, f32> = text.chars().zip(advances).collect();
@@ -489,9 +497,43 @@ impl Painter<'_> {
         }
     }
 
+    /// A `LinkButton`: words in the accent colour, underlined unless `underline` says.
+    fn link(&mut self) {
+        let text = self
+            .tree
+            .said(self.at.node, self.string("text"))
+            .to_string();
+        let accent = color(self.tree, self.at.node, "color").unwrap_or(FILL);
+        let ink = if self.on("disabled") {
+            self.ink("font_disabled_color", HINT)
+        } else if self.on("hovered") {
+            self.ink("font_hover_color", WHITE)
+        } else {
+            self.ink("font_color", accent)
+        };
+        let (text, used) = self.fitting(&text, self.at.size.x);
+        self.text(0.0, &text, ink);
+        let underline = match self.int("underline", 0) {
+            1 => self.on("hovered"),
+            2 => false,
+            _ => true,
+        };
+        if underline {
+            let y = (self.at.size.y + self.font_size()) / 2.0 + 1.0;
+            self.rect(0.0, y.floor(), used, 1.0, ink);
+        }
+        if self.on("focused") {
+            let size = self.at.size;
+            self.focus([0.0, 0.0, size.x, size.y], 0.0);
+        }
+    }
+
     fn button(&mut self) {
         self.face();
-        let text = self.string("text").to_string();
+        let text = self
+            .tree
+            .said(self.at.node, self.string("text"))
+            .to_string();
         self.centred(&text, self.button_ink());
     }
 
@@ -561,9 +603,13 @@ impl Painter<'_> {
         let picked = match self.int("selected", -1) {
             i if i >= 0 => {
                 let row = usize::try_from(i).unwrap_or(usize::MAX);
-                orbe_ui::choice_text(self.tree, self.at.node, row).to_string()
+                let text = orbe_ui::choice_text(self.tree, self.at.node, row);
+                self.tree.said(self.at.node, text).to_string()
             }
-            _ => self.string("text").to_string(),
+            _ => self
+                .tree
+                .said(self.at.node, self.string("text"))
+                .to_string(),
         };
         let fs = self.font_size();
         let ink = self.button_ink();
@@ -574,10 +620,125 @@ impl Painter<'_> {
         self.arrow(x, size.y / 2.0, self.on("popup_open"), ink);
     }
 
+    /// The titles of a `MenuBar`, the one whose menu shows standing out.
+    fn menu_bar(&mut self) {
+        let size = self.at.size;
+        let ink = self.button_ink();
+        for title in orbe_ui::bar_titles(self.tree, self.at.node) {
+            let open = matches!(
+                self.tree.property(title.menu, "popup_open"),
+                Some(Variant::Bool(true))
+            );
+            if open {
+                self.rect(title.x, 0.0, title.width, size.y, FACE_PRESSED);
+            }
+            let text = self.tree.said(title.menu, &title.text).to_string();
+            self.text(title.x + FIELD_PADDING * 1.5, &text, ink);
+        }
+    }
+
+    /// A button showing the colour it holds, over a chequer while it lets through.
+    fn swatch(&mut self) {
+        self.face();
+        let size = self.at.size;
+        let color = orbe_ui::picker_color(self.tree, self.at.node);
+        let at = [4.0, 4.0, size.x - 8.0, size.y - 8.0];
+        if color.a < 1.0 {
+            self.chequer(at);
+        }
+        let [x, y, w, h] = at;
+        self.rect(x, y, w, h, color);
+    }
+
+    /// A `ColorPicker`.
+    fn placed_picker(&mut self) {
+        if let Some(picker) = orbe_ui::picker(self.tree, self.at.node, self.at.size) {
+            self.picker(&picker);
+        }
+    }
+
+    /// Light and dark squares, to show through what is not opaque.
+    fn chequer(&mut self, [x, y, w, h]: [f32; 4]) {
+        const SIDE: f32 = 6.0;
+        self.rect(x, y, w, h, Color::new(0.8, 0.8, 0.8, 1.0));
+        let dark = Color::new(0.5, 0.5, 0.5, 1.0);
+        let cells = |long: f32| (long / SIDE).ceil().clamp(0.0, 512.0) as usize;
+        for row in 0..cells(h) {
+            for column in (row % 2..cells(w)).step_by(2) {
+                let (dx, dy) = (column as f32 * SIDE, row as f32 * SIDE);
+                self.rect(x + dx, y + dy, SIDE.min(w - dx), SIDE.min(h - dy), dark);
+            }
+        }
+    }
+
+    /// The panel of an open `ColorPickerButton`.
+    fn picker(&mut self, p: &orbe_ui::Picker) {
+        // Cells of the square and pieces of a strip.
+        const CELLS: usize = 32;
+        const PIECES: usize = 40;
+        let (hue, saturation, value) = orbe_ui::picker_hsv(self.tree, self.at.node);
+        let color = orbe_ui::picker_color(self.tree, self.at.node);
+        self.framed(p.panel, EDGE, FACE);
+        let [x, y, w, h] = p.square;
+        let (cw, ch) = (w / CELLS as f32, h / CELLS as f32);
+        for row in 0..CELLS {
+            for column in 0..CELLS {
+                let s = (column as f32 + 0.5) / CELLS as f32;
+                let v = 1.0 - (row as f32 + 0.5) / CELLS as f32;
+                let c = orbe_ui::from_hsv(hue, s, v, 1.0);
+                self.rect(x + column as f32 * cw, y + row as f32 * ch, cw, ch, c);
+            }
+        }
+        self.cross(x + saturation * w, y + (1.0 - value) * h);
+        let [x, y, w, h] = p.hue;
+        let step = h / PIECES as f32;
+        for n in 0..PIECES {
+            let c = orbe_ui::from_hsv((n as f32 + 0.5) / PIECES as f32, 1.0, 1.0, 1.0);
+            self.rect(x, y + n as f32 * step, w, step, c);
+        }
+        self.level(x, y + hue * h, w);
+        if let Some([x, y, w, h]) = p.alpha {
+            self.chequer([x, y, w, h]);
+            let step = h / PIECES as f32;
+            for n in 0..PIECES {
+                let a = 1.0 - (n as f32 + 0.5) / PIECES as f32;
+                let c = Color::new(color.r, color.g, color.b, a);
+                self.rect(x, y + n as f32 * step, w, step, c);
+            }
+            self.level(x, y + (1.0 - color.a) * h, w);
+        }
+    }
+
+    /// Where the square's colour is: a small ring of white inside black.
+    fn cross(&mut self, x: f32, y: f32) {
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        for (side, c) in [(5.0, black), (4.0, WHITE)] {
+            self.rect(x - side, y - side, side * 2.0, 1.0, c);
+            self.rect(x - side, y + side - 1.0, side * 2.0, 1.0, c);
+            self.rect(x - side, y - side, 1.0, side * 2.0, c);
+            self.rect(x + side - 1.0, y - side, 1.0, side * 2.0, c);
+        }
+    }
+
+    /// Where a strip's value is.
+    fn level(&mut self, x: f32, y: f32, w: f32) {
+        self.rect(
+            x - 2.0,
+            y - 2.0,
+            w + 4.0,
+            4.0,
+            Color::new(0.0, 0.0, 0.0, 1.0),
+        );
+        self.rect(x - 1.0, y - 1.0, w + 2.0, 2.0, WHITE);
+    }
+
     /// The rows of an open drop-down and of its submenus.
     fn popup(&mut self) {
         for menu in orbe_ui::menus(self.tree, self.at.node, self.at.size) {
             self.menu(&menu);
+        }
+        if let Some(picker) = orbe_ui::picker(self.tree, self.at.node, self.at.size) {
+            self.picker(&picker);
         }
     }
 
@@ -602,7 +763,9 @@ impl Painter<'_> {
         let line = ink("font_separator_color").unwrap_or(EDGE);
         for row in first..last.min(orbe_ui::row_count(self.tree, menu.node)) {
             let y = at.y + row as f32 * height - s.offset.y;
-            let label = orbe_ui::choice_text(self.tree, menu.node, row);
+            let label = self
+                .tree
+                .said(menu.node, orbe_ui::choice_text(self.tree, menu.node, row));
             if label.is_empty() && orbe_ui::choice_divides(self.tree, menu.node, row) {
                 let width = s.view.x - FIELD_PADDING * 2.0;
                 let y = (y + height / 2.0).floor();
@@ -699,7 +862,10 @@ impl Painter<'_> {
         } else if on {
             self.mark(0.0, y, side, orbe_ui::Mark::Tick, WHITE);
         }
-        let text = self.string("text").to_string();
+        let text = self
+            .tree
+            .said(self.at.node, self.string("text"))
+            .to_string();
         self.text(width + CHECK_GAP, &text, self.button_ink());
     }
 
@@ -890,7 +1056,10 @@ impl Painter<'_> {
         let height = orbe_ui::tab_height(self.tree, h);
         let (strip, page) = orbe_ui::tab_tops(self.tree, h, size);
         let panel = orbe_ui::theme_style(self.tree, h, None, "panel");
-        self.boxed(panel, [0.0, page, size.x, size.y - height], FACE);
+        // A bar is only its row of tabs.
+        if self.tree.node(h).map(Node::kind) == Some("TabContainer") {
+            self.boxed(panel, [0.0, page, size.x, size.y - height], FACE);
+        }
         if height <= 0.0 {
             return;
         }
@@ -917,7 +1086,10 @@ impl Painter<'_> {
                 self.rect(tab.left, y, tab.width, 2.0, c);
             }
             let pad = TAB_PADDING.min(tab.width / 4.0);
-            let (title, used) = self.fitting(&tab.title, tab.width - pad * 2.0);
+            let (title, used) = self.fitting(
+                self.tree.said(self.at.node, &tab.title),
+                tab.width - pad * 2.0,
+            );
             let x = tab.left + (tab.width - used) / 2.0;
             let ink = if on {
                 self.ink("font_selected_color", WHITE)
@@ -952,7 +1124,8 @@ impl Painter<'_> {
         let middle = title_top + height / 2.0;
         self.fold_mark(FIELD_PADDING + 6.0, middle, folded);
         let room = size.x - orbe_ui::FOLD_MARK - FIELD_PADDING * 2.0;
-        let (title, used) = self.fitting(orbe_ui::fold_title(self.tree, h), room);
+        let (title, used) =
+            self.fitting(self.tree.said(h, orbe_ui::fold_title(self.tree, h)), room);
         let left = FIELD_PADDING + orbe_ui::FOLD_MARK;
         let x = match self.tree.property(h, "title_alignment") {
             Some(Variant::Int(1)) => left + (room - used) / 2.0,
@@ -1047,7 +1220,7 @@ impl Painter<'_> {
         let left = FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
         let top = orbe_ui::AREA_TOP - s.offset.y;
         if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
-            let hint = self.string("placeholder_text").to_string();
+            let hint = self.words("placeholder_text");
             for (i, hint) in hint.split('\n').enumerate() {
                 let y = top + i as f32 * height;
                 if y > size.y {
@@ -1292,7 +1465,7 @@ impl Painter<'_> {
         let mut text: Vec<char> = text.chars().collect();
         let hint = text.is_empty();
         if hint {
-            text = self.string("placeholder_text").chars().collect();
+            text = self.words("placeholder_text").chars().collect();
         } else if self.on("secret") {
             // The built-in letters have no bullet.
             let real = self.advances("*").1;
@@ -1388,19 +1561,23 @@ pub(crate) fn draw(
         "VScrollBar" => p.scroll_bar(true),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
-        "TabContainer" => p.tabs(),
+        "TabContainer" | "TabBar" => p.tabs(),
+        "LinkButton" => p.link(),
         "FoldableContainer" => p.foldable(),
         "ReferenceRect" => p.reference(),
         "ItemList" | "Tree" => p.rows(),
         "TextEdit" => p.area(),
         "OptionButton" => p.option(),
+        "MenuBar" => p.menu_bar(),
+        "ColorPickerButton" => p.swatch(),
+        "ColorPicker" => p.placed_picker(),
         "SpinBox" => p.spin(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),
         "TextureRect" => p.image_in("texture", 0),
         "TextureButton" => p.image_button(),
         "NinePatchRect" => p.nine_patch(),
-        "Panel" | "PanelContainer" => p.panel(),
+        "Panel" | "PanelContainer" | "PopupPanel" => p.panel(),
         "HSeparator" => p.separator(false),
         "VSeparator" => p.separator(true),
         kind if orbe_classes::is_a(kind, "SplitContainer") => p.grip(),
@@ -1634,6 +1811,37 @@ mod tests {
         let open = shot(&t);
         assert!(lit(&open, 0..30, 36..62) > 10, "the tick");
         assert_eq!(open.pixel(70, 101).unwrap()[..3], [0x1B, 0x2C, 0x5E]);
+    }
+
+    #[test]
+    fn a_menu_bar_draws_its_titles_and_the_open_menu() {
+        let mut t = SceneTree::new("B", "MenuBar").unwrap();
+        let r = t.root();
+        let menu = t.add_child(r, "File", "PopupMenu").unwrap();
+        for (h, k, v) in [
+            (r, "size", Variant::Vec2(Vec2::new(120.0, 32.0))),
+            (menu, "item_count", int(1)),
+            (menu, "item_0/text", Variant::from("New")),
+        ] {
+            t.set_property(h, k, v).unwrap();
+        }
+        let shot = |t: &SceneTree| {
+            let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+            render(&build_draw_list(t), 120, 80, clear).unwrap()
+        };
+        let lit = |p: &Image, rows: std::ops::Range<u32>| {
+            rows.flat_map(|y| (0..60).map(move |x| (x, y)))
+                .filter(|(x, y)| p.pixel(*x, *y).unwrap()[0] > 150)
+                .count()
+        };
+        let closed = shot(&t);
+        assert!(lit(&closed, 0..32) > 10, "the title");
+        assert_eq!(lit(&closed, 34..60), 0);
+        for h in [r, menu] {
+            t.set_property(h, "popup_open", Variant::Bool(true))
+                .unwrap();
+        }
+        assert!(lit(&shot(&t), 34..60) > 10, "its row");
     }
 
     #[test]

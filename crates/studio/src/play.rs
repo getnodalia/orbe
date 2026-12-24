@@ -214,6 +214,18 @@ impl Play {
         self.game.take_sounds()
     }
 
+    /// The web addresses of links pressed since the last call.
+    pub fn take_links(&mut self) -> Vec<String> {
+        self.game.take_links()
+    }
+
+    /// The audio players that stand still, sorted, for their sounds to be held.
+    pub fn held_sounds(&self) -> Vec<String> {
+        let mut held = self.game.held_sounds();
+        held.sort();
+        held
+    }
+
     /// Seconds the game has run.
     pub fn time(&self) -> f64 {
         self.game.time()

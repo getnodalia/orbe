@@ -94,7 +94,7 @@ pub struct ClassDef {
 }
 
 /// A parsed script: its functions, its classes and its top-level statements.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Script {
     pub(crate) functions: BTreeMap<String, Rc<FnDef>>,
     pub(crate) classes: BTreeMap<String, Rc<ClassDef>>,
@@ -102,6 +102,15 @@ pub struct Script {
 }
 
 impl Script {
+    /// Takes in the classes of `other` that this script does not declare itself.
+    pub fn adopt(&mut self, other: &Script) {
+        for (name, class) in &other.classes {
+            self.classes
+                .entry(name.clone())
+                .or_insert_with(|| Rc::clone(class));
+        }
+    }
+
     /// Parses `source`.
     pub fn parse(source: &str) -> Result<Script, ScriptError> {
         let tokens = lex(source)?;

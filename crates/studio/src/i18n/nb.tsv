@@ -71,6 +71,7 @@ Area	Område
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klynge
 Arrow	Pil
+Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
 Assistant	Assistent
 At rest	I hvile
@@ -188,6 +189,7 @@ Cross	Kors
 Cross-fade (s)	Overtoning (s)
 Cube	Kube
 Cubic	Kubisk
+Curve graph	Kurvegraf
 Custom	Egendefinert
 Custom Color	Egendefinert farge
 Custom Sky	Egendefinert himmel
@@ -740,6 +742,7 @@ The text of this field changes	Teksten i dette feltet endres
 The tile sheet is not loaded	Flisarket er ikke lastet
 The tile sheet is smaller than one tile	Flisarket er mindre enn én flis
 The tile sheet is too large to show	Flisarket er for stort til å vises
+The words of a key for a number of things	Ordene til en nøkkel etter antall
 The words of a key in the game's language	Ordene for en nøkkel på spillets språk
 Theme	Tema
 There are too many models with that name	Det er for mange modeller med det navnet

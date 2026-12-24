@@ -71,6 +71,7 @@ Area	Alan
 AreaLight3D Atlas	AreaLight3D Atlası
 AreaLight3D Cluster	AreaLight3D Kümesi
 Arrow	Ok
+Ask a web server from an HTTPRequest	HTTPRequest ile bir web sunucusuna sor
 Assertive	Kararlı
 Assistant	Asistan
 At rest	Dinlenmede
@@ -188,6 +189,7 @@ Cross	Çapraz
 Cross-fade (s)	Çapraz geçiş (sn)
 Cube	Küp
 Cubic	Kübik
+Curve graph	Eğri grafiği
 Custom	Özel
 Custom Color	Özel renk
 Custom Sky	Özel gökyüzü
@@ -740,6 +742,7 @@ The text of this field changes	Bu alanın metni değişir
 The tile sheet is not loaded	Kiremit sayfası yüklenmedi
 The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
 The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
+The words of a key for a number of things	Bir anahtarın sayıya göre metni
 The words of a key in the game's language	Bir anahtarın oyun dilindeki metni
 Theme	Tema
 There are too many models with that name	Bu adla çok fazla model var

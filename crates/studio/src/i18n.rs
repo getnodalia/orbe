@@ -116,6 +116,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("AreaLight3D Atlas", "Atlas de luces de área"),
     ("AreaLight3D Cluster", "Grupo de luces de área"),
     ("Arrow", "Flecha"),
+    (
+        "Ask a web server from an HTTPRequest",
+        "Pedir algo a un servidor web desde un HTTPRequest",
+    ),
     ("Assertive", "Con prioridad"),
     ("Assistant", "Asistente"),
     ("At rest", "En reposo"),
@@ -270,6 +274,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Cross-fade (s)", "Fundido (s)"),
     ("Cube", "Cubo"),
     ("Cubic", "Cúbica"),
+    ("Curve graph", "Gráfica de la curva"),
     ("Custom", "Personalizado"),
     ("Custom Color", "Color propio"),
     ("Custom Sky", "Cielo propio"),
@@ -999,6 +1004,10 @@ const SPANISH: &[(&str, &str)] = &[
         "La hoja de casillas es demasiado grande para mostrarla",
     ),
     ("The volume of a bus", "El volumen de un bus"),
+    (
+        "The words of a key for a number of things",
+        "El texto de una clave según la cantidad",
+    ),
     (
         "The words of a key in the game's language",
         "El texto de una clave en el idioma del juego",

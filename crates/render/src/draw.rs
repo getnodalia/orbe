@@ -39,6 +39,20 @@ pub enum Shape {
     },
 }
 
+/// A circle as the polygon that draws it.
+fn disc(middle: Vec2, radius: f32) -> Vec<Vec2> {
+    const SIDES: u16 = 32;
+    (0..SIDES)
+        .map(|i| {
+            let turn = f32::from(i) / f32::from(SIDES) * std::f32::consts::TAU;
+            Vec2::new(
+                middle.x + radius * turn.cos(),
+                middle.y + radius * turn.sin(),
+            )
+        })
+        .collect()
+}
+
 /// Most columns or rows a sprite sheet may be cut into.
 const MAX_CELLS: i64 = 4096;
 
@@ -202,6 +216,14 @@ fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
     point_list(tree, h, "polygon", 3)
 }
 
+/// Where a `MultiMeshInstance2D` repeats its picture (`instances`, a list of places), no more
+/// than [`MAX_LINE_POINTS`].
+fn instances(tree: &SceneTree, h: Handle<Node>) -> Vec<Vec2> {
+    let mut places = point_list(tree, h, "instances", 0).unwrap_or_default();
+    places.truncate(MAX_LINE_POINTS);
+    places
+}
+
 /// The points of an array property (pairs of numbers or vectors), at least `min` of them.
 fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Option<Vec<Vec2>> {
     let Variant::Array(items) = tree.property(h, key)? else {
@@ -224,11 +246,10 @@ fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Optio
     } else {
         let nums: Option<Vec<f32>> = items.iter().map(number).collect();
         nums.map(|n| {
-            n.chunks_exact(2)
-                .filter_map(|c| match c {
-                    [x, y] => Some(Vec2::new(*x, *y)),
-                    _ => None,
-                })
+            n.as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&[x, y]| Vec2::new(x, y))
                 .collect()
         })
     };
@@ -465,7 +486,7 @@ pub(crate) fn local_transform_in(
 ) -> Transform2D {
     if tree
         .node(h)
-        .is_some_and(|n| n.kind() == orbe_ui::CANVAS_LAYER)
+        .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
     {
         let offset = vec2(tree, h, "offset").unwrap_or(Vec2::ZERO);
         return Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, offset);
@@ -551,10 +572,12 @@ pub(crate) fn build_with_nodes(
         if orbe_ui::is_shown(tree, f.node) {
             let first = list.items.len();
             // A canvas layer starts afresh over the screen, its `layer` above all the world.
-            let layer = node.kind() == orbe_ui::CANVAS_LAYER;
+            let layer = orbe_ui::is_canvas_layer(node.kind());
             let f = if layer {
                 let above = match tree.property(f.node, "layer") {
                     Some(Variant::Int(i)) => (*i).clamp(-128, 128),
+                    // A parallax background sits behind the world.
+                    _ if node.kind() == "ParallaxBackground" => -100,
                     _ => 1,
                 };
                 Frame {
@@ -600,6 +623,7 @@ pub(crate) fn build_with_nodes(
                 }
                 "Polygon2D" => {
                     if let Some(points) = polygon(tree, f.node) {
+                        let points = crate::skin::deform(tree, f.node, points);
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         list.items.push(DrawItem {
@@ -650,7 +674,9 @@ pub(crate) fn build_with_nodes(
                             .or_else(|| orbe_ui::theme_color(tree, f.node, None, "font_color"))
                             .unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         let size = layout.get(f.node).map(|p| p.size);
-                        for (offset, line) in label_lines(tree, textures, f.node, size, text) {
+                        for (offset, line) in
+                            label_lines(tree, textures, f.node, size, tree.said(f.node, text))
+                        {
                             text_items(
                                 tree,
                                 textures,
@@ -681,7 +707,9 @@ pub(crate) fn build_with_nodes(
                         crate::widgets::draw(
                             tree, &layout, textures, kind, &place, &mut list, &mut nodes,
                         );
-                        if !orbe_ui::menus(tree, f.node, size).is_empty() {
+                        if !orbe_ui::menus(tree, f.node, size).is_empty()
+                            || orbe_ui::picker(tree, f.node, size).is_some()
+                        {
                             popups.push(place);
                         }
                     }
@@ -776,7 +804,44 @@ pub(crate) fn build_with_nodes(
                     });
                     nodes.push(f.node);
                 }
-                "Sprite2D" | "AnimatedSprite2D" => {
+                // A stick: its ring, and the knob where it is pushed to.
+                "VirtualJoystick" => {
+                    let number = |key: &str, or: f32| match tree.property(f.node, key) {
+                        Some(Variant::Float(v)) => *v as f32,
+                        Some(Variant::Int(v)) => *v as f32,
+                        _ => or,
+                    };
+                    let held =
+                        matches!(tree.property(f.node, "pressed"), Some(Variant::Bool(true)));
+                    if number("visibility_mode", 0.0) as i32 == 1 && !held {
+                        continue;
+                    }
+                    let size = vec2(tree, f.node, "size")
+                        .filter(|s| s.x > 0.0 && s.y > 0.0)
+                        .unwrap_or(Vec2::new(64.0, 64.0));
+                    let ratio =
+                        vec2(tree, f.node, "initial_offset_ratio").unwrap_or(Vec2::new(0.5, 0.5));
+                    let middle = vec2(tree, f.node, "stick_middle")
+                        .unwrap_or(Vec2::new(size.x * ratio.x, size.y * ratio.y));
+                    let push = vec2(tree, f.node, "stick").unwrap_or(Vec2::ZERO);
+                    let radius = number("joystick_size", 100.0).max(2.0) / 2.0;
+                    let knob = number("tip_size", 50.0).max(2.0) / 2.0;
+                    let at = Vec2::new(middle.x + push.x * radius, middle.y + push.y * radius);
+                    for (middle, radius, fade) in [
+                        (middle, radius, 0.15),
+                        (at, knob, if held { 0.6 } else { 0.35 }),
+                    ] {
+                        list.items.push(DrawItem {
+                            world,
+                            color: multiply(modulate, Color::new(1.0, 1.0, 1.0, fade)),
+                            z,
+                            shape: Shape::Polygon(disc(middle, radius)),
+                            fixed: false,
+                        });
+                        nodes.push(f.node);
+                    }
+                }
+                "Sprite2D" | "AnimatedSprite2D" | "MultiMeshInstance2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
                         _ => None,
@@ -808,19 +873,29 @@ pub(crate) fn build_with_nodes(
                         };
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        list.items.push(DrawItem {
-                            world,
-                            z,
-                            shape: Shape::Sprite {
-                                size,
-                                texture,
-                                filter,
-                                uv,
-                            },
-                            color: multiply(c, modulate),
-                            fixed: false,
-                        });
-                        nodes.push(f.node);
+                        let places = match node.kind() {
+                            "MultiMeshInstance2D" => instances(tree, f.node),
+                            _ => vec![Vec2::ZERO],
+                        };
+                        for at in places {
+                            list.items.push(DrawItem {
+                                world: world.then(Transform2D::from_rotation_scale_origin(
+                                    0.0,
+                                    Vec2::ONE,
+                                    at,
+                                )),
+                                z,
+                                shape: Shape::Sprite {
+                                    size,
+                                    texture: texture.clone(),
+                                    filter,
+                                    uv,
+                                },
+                                color: multiply(c, modulate),
+                                fixed: false,
+                            });
+                            nodes.push(f.node);
+                        }
                     }
                 }
                 kind if orbe_tiles::is_layer(kind) => {
@@ -942,16 +1017,16 @@ const MAX_REPEATED: usize = 100_000;
 /// say, a `repeat_size` apart.
 fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
     for layer in tree.subtree(tree.root()) {
-        let parallax = tree.node(layer).is_some_and(|n| n.kind() == "Parallax2D");
-        let (Some(size), Some(copies)) = (
-            vec2(tree, layer, "repeat_size"),
-            vec2(tree, layer, "repeat_copies"),
-        ) else {
+        let every = match tree.node(layer).map(|n| n.kind()) {
+            Some("Parallax2D") => "repeat_size",
+            Some("ParallaxLayer") => "motion_mirroring",
+            _ => continue,
+        };
+        let (Some(size), Some(copies)) =
+            (vec2(tree, layer, every), vec2(tree, layer, "repeat_copies"))
+        else {
             continue;
         };
-        if !parallax {
-            continue;
-        }
         let held = tree.subtree(layer);
         let originals: Vec<(DrawItem, Handle<Node>)> = pairs
             .iter()
@@ -1310,6 +1385,29 @@ mod tests {
         assert_eq!(list.items.len(), 1);
         assert_eq!(list.items[0].z, 4096);
         assert_eq!(list.items[0].world, Transform2D::IDENTITY);
+    }
+
+    #[test]
+    fn a_multimesh_repeats_its_picture_at_each_place() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", "MultiMeshInstance2D").unwrap();
+        t.set_property(s, "texture", Variant::Str("res://a.png".into()))
+            .unwrap();
+        let places = vec![
+            Variant::Vec2(Vec2::new(10.0, 0.0)),
+            Variant::Vec2(Vec2::new(30.0, 5.0)),
+        ];
+        t.set_property(s, "instances", Variant::Array(places))
+            .unwrap();
+        let mut store = Textures::new();
+        store.insert(
+            "res://a.png",
+            Texture::from_rgba8(4, 4, &[255; 64]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &store);
+        let origins: Vec<Vec2> = list.items.iter().map(|i| i.world.origin).collect();
+        assert_eq!(origins, [Vec2::new(8.0, -2.0), Vec2::new(28.0, 3.0)]);
     }
 
     #[test]

@@ -71,6 +71,7 @@ Area	區域
 AreaLight3D Atlas	AreaLight3D 圖集
 AreaLight3D Cluster	AreaLight3D 叢集
 Arrow	箭頭
+Ask a web server from an HTTPRequest	透過 HTTPRequest 請求網頁伺服器
 Assertive	強勢
 Assistant	助理
 At rest	靜止
@@ -188,6 +189,7 @@ Cross	十字
 Cross-fade (s)	交叉淡化（秒）
 Cube	立方體
 Cubic	三次方
+Curve graph	曲線圖
 Custom	自訂
 Custom Color	自訂顏色
 Custom Sky	自訂天空
@@ -740,6 +742,7 @@ The text of this field changes	此欄位的文字有變動
 The tile sheet is not loaded	圖塊集未載入
 The tile sheet is smaller than one tile	圖塊集小於一個圖塊
 The tile sheet is too large to show	圖塊集太大，無法顯示
+The words of a key for a number of things	依數量取鍵的文字
 The words of a key in the game's language	鍵在遊戲語言中的文字
 Theme	主題
 There are too many models with that name	同名模型太多

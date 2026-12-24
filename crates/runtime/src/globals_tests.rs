@@ -86,3 +86,19 @@ fn an_autoload_keeps_its_name_and_a_missing_one_is_told() {
     assert_eq!(kind("State2").as_deref(), Some("Node2D"));
     assert_eq!(g.failures().len(), 2);
 }
+
+#[test]
+fn a_class_of_an_autoload_serves_every_script() {
+    let library = format!(
+        "node \"L\" \"Node\"\n{}",
+        script("class Coin {\n let worth = 5\n fn double() { return self.worth * 2 }\n }")
+    );
+    let main = format!(
+        "node \"Main\" \"Node\"\n{}",
+        script("fn _ready() { print(str(Coin().double())) }")
+    );
+    let mut g = game(&main, vec![("lib", library)], &[("Lib", "lib")]);
+    g.update(0.02);
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log(), ["10"]);
+}

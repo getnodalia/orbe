@@ -71,6 +71,7 @@ Area	エリア
 AreaLight3D Atlas	AreaLight3D アトラス
 AreaLight3D Cluster	AreaLight3D クラスター
 Arrow	矢印
+Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問い合わせる
 Assertive	強い通知
 Assistant	アシスタント
 At rest	静止時
@@ -188,6 +189,7 @@ Cross	十字
 Cross-fade (s)	クロスフェード（秒）
 Cube	立方体
 Cubic	三次
+Curve graph	カーブのグラフ
 Custom	カスタム
 Custom Color	カスタムカラー
 Custom Sky	カスタム空
@@ -740,6 +742,7 @@ The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The words of a key for a number of things	個数に応じたキーの言葉
 The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
 There are too many models with that name	その名前のモデルが多すぎます

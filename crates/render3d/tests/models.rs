@@ -176,3 +176,36 @@ fn shape_weights_move_a_model_without_an_animation() {
     }
     assert_eq!(widest(&tree), 1.5);
 }
+
+/// One triangle whose node `body` has a bone `hand` that `reach` slides from one unit to three.
+const ARM: &str = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"name":"body","mesh":0,"children":[1]},{"name":"hand","translation":[1,0,0]}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}],"buffers":[{"byteLength":76,"uri":"data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAABAAIAAAAAAAAAAACAPwAAgD8AAAAAAAAAAAAAQEAAAAAAAAAAAA=="}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":6},{"buffer":0,"byteOffset":44,"byteLength":8},{"buffer":0,"byteOffset":52,"byteLength":24}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"},{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"},{"bufferView":2,"componentType":5126,"count":2,"type":"SCALAR"},{"bufferView":3,"componentType":5126,"count":2,"type":"VEC3"}],"animations":[{"name":"reach","samplers":[{"input":2,"output":3}],"channels":[{"sampler":0,"target":{"node":1,"path":"translation"}}]}]}"#;
+
+#[test]
+fn a_bone_attachment_follows_the_bone_of_its_parent() {
+    let mut tree = scene();
+    let model = Model3d::read(ARM.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let root = tree.root();
+    let body = tree.child_named(root, "A").unwrap();
+    let held = tree.add_child(body, "Held", "BoneAttachment3D").unwrap();
+    tree.set_property(held, "bone_name", Variant::from("hand"))
+        .unwrap();
+    let thing = tree.add_child(held, "Thing", "MeshInstance3D").unwrap();
+    tree.set_property(thing, "mesh", Variant::from("cube"))
+        .unwrap();
+    let across = |tree: &SceneTree| {
+        let s = build_scene3d_with(tree, &models);
+        let o = s.objects.iter().find(|o| o.source == Some(thing)).unwrap();
+        o.world.transform_point(Vec3::ZERO).x
+    };
+    // The body stands at -1; the hand is one unit further along.
+    assert_eq!(across(&tree), 0.0);
+    tree.set_property(body, "model_animation", Variant::from("reach"))
+        .unwrap();
+    tree.set_property(body, "model_time", Variant::Float(1.0))
+        .unwrap();
+    tree.set_property(body, "model_loop", Variant::Bool(false))
+        .unwrap();
+    assert_eq!(across(&tree), 2.0);
+}

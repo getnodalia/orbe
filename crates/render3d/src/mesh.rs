@@ -59,7 +59,7 @@ impl Mesh {
         if positions.len() > MAX_MESH_VERTICES {
             return Err(MeshError::TooLarge);
         }
-        if positions.len() != normals.len() || indices.len() % 3 != 0 {
+        if positions.len() != normals.len() || !indices.len().is_multiple_of(3) {
             return Err(MeshError::Mismatch);
         }
         if indices.iter().any(|&i| i as usize >= positions.len()) {
@@ -303,7 +303,7 @@ mod tests {
     }
 
     fn outward(mesh: &Mesh, around: Vec3) -> bool {
-        mesh.indices().chunks_exact(3).all(|t| {
+        mesh.indices().as_chunks::<3>().0.iter().all(|t| {
             let p = |i: usize| mesh.positions()[t[i] as usize];
             let n = (p(1) - p(0)).cross(p(2) - p(0));
             let centre = (p(0) + p(1) + p(2)) / 3.0;

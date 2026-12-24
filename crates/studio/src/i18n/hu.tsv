@@ -71,6 +71,7 @@ Area	Terület
 AreaLight3D Atlas	AreaLight3D-atlasz
 AreaLight3D Cluster	AreaLight3D-klaszter
 Arrow	Nyíl
+Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
 Assistant	Asszisztens
 At rest	Nyugalomban
@@ -188,6 +189,7 @@ Cross	Kereszt
 Cross-fade (s)	Átúsztatás (mp)
 Cube	Kocka
 Cubic	Köbös
+Curve graph	Görbe grafikonja
 Custom	Egyéni
 Custom Color	Egyéni szín
 Custom Sky	Egyéni égbolt
@@ -740,6 +742,7 @@ The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The words of a key for a number of things	Egy kulcs szövege a darabszám szerint
 The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
 There are too many models with that name	Túl sok modell van ezzel a névvel

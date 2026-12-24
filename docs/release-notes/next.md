@@ -28,6 +28,34 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Plurales en las traducciones.** `tr_n(clave, cantidad)` elige la forma que pide cada idioma.
+**Curvas y degradados a la vista.** El tamaño a lo largo de la vida de las partículas se edita arrastrando puntos en una gráfica, y sus colores se ven en una franja.
+**`ColorPicker` en la escena.** El panel de color se puede colocar dentro de la interfaz, no solo abrirlo desde un botón.
+**Joystick en pantalla.** `VirtualJoystick` mantiene cuatro acciones con la fuerza con la que se empuja.
+**Objetos sujetos a un hueso.** `BoneAttachment3D` sigue el hueso `bone_name` del modelo de su padre, con su animación.
+**Textos en los scripts.** `format`, `pad_zeros` y `repeat`.
+**Más matemáticas en los scripts.** `move_toward`, `snapped`, `wrap`, `smoothstep`, `exp`, `log`, arcos y conversión de grados y radianes.
+**Mapas de bloques 3D.** `GridMap` coloca una forma en las celdas de una rejilla y se puede pisar; las listas de celdas e instancias se editan en el inspector.
+**Clases compartidas.** Las clases declaradas en los scripts de los autoloads se pueden usar desde cualquier script.
+**Peticiones web completas.** `request` acepta método (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`) y cabeceras propias.
+**Textos traducidos solos.** Si un texto de un control (etiqueta, botón, menú, pestaña, diálogo…) es una clave de la tabla de traducciones, el juego muestra su traducción (`auto_translate_mode` lo desactiva).
+**Llamadas remotas.** `net_call` ejecuta en otro jugador una función `rpc_…` de un nodo; ninguna otra se puede llamar desde fuera.
+**Eventos en los scripts.** `_input(event)` recibe cada tecla, botón, movimiento del puntero y eje del mando.
+**Enlaces.** `LinkButton` abre su `uri` web en el navegador, y los enlaces de Acerca de en el editor ahora se abren.
+**Sonidos en pausa.** Al pausar el juego (o con `process_mode`), los sonidos que ya sonaban se detienen y siguen por donde iban al reanudar.
+**Aparición en red.** Un `MultiplayerSpawner` crea y quita en los invitados las escenas de `spawnable_scenes` que el anfitrión genera bajo `spawn_path`.
+**Sincronización en red.** Un `MultiplayerSynchronizer` mantiene en los invitados las propiedades que indica `properties` tal como las tiene el anfitrión.
+**Fondos con parallax.** `ParallaxBackground` y `ParallaxLayer` mueven cada capa a su ritmo con la cámara y la repiten con `motion_mirroring`.
+**Repetición de mallas.** `MultiMeshInstance3D` dibuja una malla en cada posición de `instances` compartiendo sus triángulos, y `MultiMeshInstance2D` hace lo mismo con una imagen.
+**Ventanas emergentes.** `PopupPanel` se muestra sobre el juego y se cierra al pulsar fuera o con Escape, avisando con `popup_hide`.
+**Avisos en pantalla en 3D.** `VisibleOnScreenNotifier3D` y `VisibleOnScreenEnabler3D` saben si la cámara ve su caja.
+**TabBar y LinkButton.** `TabBar` se dibuja y cambia de pestaña con ratón y teclado; `LinkButton` se ve como un enlace.
+**Selector de color.** `ColorPickerButton` abre un panel con saturación y brillo, tono y opacidad, y avisa con `color_changed`.
+**Barra de menús.** `MenuBar` muestra en fila los `PopupMenu` que contiene, con ratón y teclado.
+**Sonido MP3.** Los juegos reproducen archivos MP3 además de WAV y Ogg. Orbe pide ahora Rust 1.89 o posterior para compilarse.
+**Imágenes WebP.** Las texturas pueden ser WebP, con o sin pérdida.
+**Peticiones web.** Los scripts piden a un servidor con un nodo `HTTPRequest` (para clasificaciones o contenido en línea) y leen JSON con `parse_json`.
+**Esqueletos 2D.** Los polígonos (`Polygon2D`) se deforman siguiendo los huesos (`Bone2D`) de un `Skeleton2D` según sus pesos, para animar personajes por partes sin cortes.
 **ReferenceRect.** Un marco de guía que se ve en el editor (y en el juego si desactivas `editor_only`).
 **VisibleOnScreenEnabler2D.** Detiene un nodo mientras está fuera de la pantalla y lo despierta al verlo, para que los enemigos lejanos no gasten tiempo.
 **Contenedor plegable (FoldableContainer).** Un panel con título que se pliega con un clic o con Intro y oculta lo que contiene.
@@ -74,6 +102,34 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Plurals in translations.** `tr_n(key, count)` picks the form each language asks for.
+**Curves and ramps at a glance.** The size over a particle's life is edited by dragging points on a graph, and its colours show as a strip.
+**`ColorPicker` in the scene.** The colour panel can sit in the interface, not only open from a button.
+**On-screen joystick.** `VirtualJoystick` holds four actions as strongly as it is pushed.
+**Things held by a bone.** `BoneAttachment3D` follows the `bone_name` bone of its parent's model, animation included.
+**Script texts.** `format`, `pad_zeros` and `repeat`.
+**More script maths.** `move_toward`, `snapped`, `wrap`, `smoothstep`, `exp`, `log`, arc functions and degree/radian conversion.
+**3D block maps.** `GridMap` places a shape in the cells of a grid and can be stood on; its cell list and instance lists are edited in the inspector.
+**Shared classes.** Classes declared in the autoloads' scripts can be used from every script.
+**Fuller web requests.** `request` takes a method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`) and your own headers.
+**Texts translate themselves.** A control text (label, button, menu, tab, dialog…) that is a key of the translations shows its translation in the game (`auto_translate_mode` turns it off).
+**Remote calls.** `net_call` runs a node's `rpc_…` function on another player; no other function can be called from outside.
+**Events in scripts.** `_input(event)` is handed every key, button, pointer move and pad axis.
+**Links.** `LinkButton` opens its web `uri` in the browser, and the links in the editor's About window now open.
+**Sounds held while paused.** Pausing the game (or `process_mode`) holds sounds already playing, and they go on from where they were.
+**Network spawning.** A `MultiplayerSpawner` makes and removes on the guests the scenes in `spawnable_scenes` that the host spawns under `spawn_path`.
+**Network synchronisation.** A `MultiplayerSynchronizer` keeps the properties named in `properties` on every guest as the host has them.
+**Parallax backgrounds.** `ParallaxBackground` and `ParallaxLayer` move each layer at its own pace with the camera and repeat it with `motion_mirroring`.
+**Repeated meshes.** `MultiMeshInstance3D` draws one mesh at every place in `instances`, sharing its triangles, and `MultiMeshInstance2D` does the same with a picture.
+**Popups.** `PopupPanel` shows over the game and goes when pressed outside or with Escape, reporting `popup_hide`.
+**On-screen notices in 3D.** `VisibleOnScreenNotifier3D` and `VisibleOnScreenEnabler3D` know whether the camera sees their box.
+**TabBar and LinkButton.** `TabBar` is drawn and changes tab by mouse and keyboard; `LinkButton` looks like a link.
+**Colour picker.** `ColorPickerButton` opens a panel of saturation and value, hue and opacity, and reports `color_changed`.
+**Menu bar.** `MenuBar` shows the `PopupMenu`s inside it side by side, with mouse and keyboard.
+**MP3 sound.** Games play MP3 files besides WAV and Ogg. Building Orbe now needs Rust 1.89 or later.
+**WebP pictures.** Textures can be WebP, lossy or lossless.
+**Web requests.** Scripts ask a server through an `HTTPRequest` node (for leaderboards or online content) and read JSON with `parse_json`.
+**2D skeletons.** `Polygon2D` skins follow the `Bone2D`s of a `Skeleton2D` by their weights, to animate characters without seams.
 **ReferenceRect.** A guide frame shown in the editor (and in the game with `editor_only` off).
 **VisibleOnScreenEnabler2D.** Stops a node while it is off screen and wakes it when seen, so far enemies cost nothing.
 **Foldable container (FoldableContainer).** A titled panel that folds with a click or Enter and hides what it holds.

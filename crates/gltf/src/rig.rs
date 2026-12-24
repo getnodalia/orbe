@@ -126,6 +126,7 @@ impl Shapes {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Rig {
     rest: Vec<Rest>,
+    names: Vec<String>,
     parent: Vec<Option<usize>>,
     /// Every node after its parent.
     order: Vec<usize>,
@@ -204,6 +205,11 @@ impl Channel {
 }
 
 impl Rig {
+    /// The first node the file calls `name`, which is how a bone is asked for.
+    pub fn node_named(&self, name: &str) -> Option<usize> {
+        self.names.iter().position(|n| n == name)
+    }
+
     /// The animation called `name`.
     pub fn clip(&self, name: &str) -> Option<&Clip> {
         self.clips.iter().find(|c| c.name == name)
@@ -327,7 +333,7 @@ fn floats<const N: usize>(v: &Value, key: &str) -> Option<[f32; N]> {
 fn rest(node: &Value) -> Rest {
     let matrix = floats::<16>(node, "matrix").map(|m| {
         let mut out = Mat4::IDENTITY;
-        for (col, from) in out.cols.iter_mut().zip(m.chunks_exact(4)) {
+        for (col, from) in out.cols.iter_mut().zip(m.as_chunks::<4>().0) {
             for (to, v) in col.iter_mut().zip(from) {
                 *to = *v;
             }
@@ -424,7 +430,7 @@ fn shapes(
     let each = if between == Between::Cubic { 3 } else { 1 };
     let per_key = times.len().checked_mul(each).filter(|n| *n > 0);
     let Some(width) = per_key
-        .filter(|n| values.len() % *n == 0)
+        .filter(|n| values.len().is_multiple_of(*n))
         .map(|n| values.len() / n)
         .filter(|w| (1..=crate::MAX_SHAPES).contains(w))
     else {
@@ -552,6 +558,15 @@ pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String
         warn("some animation channels could not be read".to_string());
     }
     Rig {
+        names: nodes
+            .iter()
+            .map(|n| {
+                n.get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string()
+            })
+            .collect(),
         rest: rests,
         parent,
         order,

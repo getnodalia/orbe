@@ -71,6 +71,7 @@ Area	אזור
 AreaLight3D Atlas	אטלס AreaLight3D
 AreaLight3D Cluster	אשכול AreaLight3D
 Arrow	חץ
+Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTTPRequest
 Assertive	נחרץ
 Assistant	עוזר
 At rest	במנוחה
@@ -188,6 +189,7 @@ Cross	צלב
 Cross-fade (s)	מעבר הדרגתי (שנ׳)
 Cube	קובייה
 Cubic	מעוקב
+Curve graph	גרף העקומה
 Custom	מותאם אישית
 Custom Color	צבע מותאם אישית
 Custom Sky	שמיים מותאמים אישית
@@ -740,6 +742,7 @@ The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The words of a key for a number of things	המילים של מפתח לפי כמות
 The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
 There are too many models with that name	יש יותר מדי מודלים בשם הזה

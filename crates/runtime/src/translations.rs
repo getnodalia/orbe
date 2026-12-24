@@ -9,6 +9,10 @@
 //! ```
 //!
 //! An empty or missing cell says what the first language says.
+//!
+//! A text that depends on a number has a row for each form its language has, named after the
+//! key: `APPLES.one`, `APPLES.few`, `APPLES.many`, `APPLES.other`, and `.zero` and `.two` for
+//! Arabic and Hebrew. The forms follow the CLDR plural rules for whole numbers.
 
 use std::collections::BTreeMap;
 
@@ -122,6 +126,31 @@ impl Translations {
             .unwrap_or(0)
     }
 
+    /// Every key with what it says in `locale`.
+    pub fn all(&self, locale: &str) -> BTreeMap<String, String> {
+        self.rows
+            .keys()
+            .map(|k| (k.clone(), self.text(k, locale).to_string()))
+            .collect()
+    }
+
+    /// What `key` says for `count` things in `locale`: the row of the language's form, else
+    /// `key.other`, else what `key` says.
+    pub fn plural<'a>(&'a self, key: &'a str, count: i64, locale: &str) -> &'a str {
+        let spoken = self
+            .locales
+            .get(self.column(locale))
+            .map_or("", String::as_str);
+        [form(spoken, count), "other"]
+            .into_iter()
+            .find_map(|form| {
+                let row = format!("{key}.{form}");
+                let (row, _) = self.rows.get_key_value(&row)?;
+                Some(self.text(row, locale))
+            })
+            .unwrap_or_else(|| self.text(key, locale))
+    }
+
     /// What `key` says in `locale`, or the key itself when nothing says it.
     pub fn text<'a>(&'a self, key: &'a str, locale: &str) -> &'a str {
         let Some(row) = self.rows.get(key) else {
@@ -133,6 +162,43 @@ impl Translations {
             .map(String::as_str)
             .find(|t| !t.is_empty())
             .unwrap_or(key)
+    }
+}
+
+/// Which form `locale` uses for a whole number of things.
+fn form(locale: &str, count: i64) -> &'static str {
+    let n = count.unsigned_abs();
+    let (ten, hundred) = (n % 10, n % 100);
+    let few_ending = (2..=4).contains(&ten) && !(12..=14).contains(&hundred);
+    match locale.split('_').next().unwrap_or_default() {
+        "ja" | "zh" | "ko" | "vi" | "th" | "id" | "ms" | "ka" => "other",
+        "fr" | "pt" if n <= 1 => "one",
+        "ar" => match (n, hundred) {
+            (0, _) => "zero",
+            (1, _) => "one",
+            (2, _) => "two",
+            (_, 3..=10) => "few",
+            (_, 11..=99) => "many",
+            _ => "other",
+        },
+        "he" => match n {
+            1 => "one",
+            2 => "two",
+            _ => "other",
+        },
+        "pl" if n == 1 => "one",
+        "pl" if few_ending => "few",
+        "pl" => "many",
+        "ru" | "uk" if ten == 1 && hundred != 11 => "one",
+        "ru" | "uk" if few_ending => "few",
+        "ru" | "uk" => "many",
+        "sr" | "bs" | "hr" if ten == 1 && hundred != 11 => "one",
+        "sr" | "bs" | "hr" if few_ending => "few",
+        "cs" | "sk" if (2..=4).contains(&n) => "few",
+        "ro" if n == 0 || (n != 1 && (1..=19).contains(&hundred)) => "few",
+        "cs" | "sk" | "ro" | "sr" | "bs" | "hr" if n != 1 => "other",
+        _ if n == 1 => "one",
+        _ => "other",
     }
 }
 
@@ -155,6 +221,33 @@ mod tests {
         assert_eq!(t.text("HELLO", "es"), "¡Hola,\nmundo!");
         assert_eq!(t.text("HELLO", "pt_BR"), "Hello, \"you\"");
         assert_eq!(t.text("GONE", "es"), "GONE");
+    }
+
+    #[test]
+    fn a_number_picks_the_form_of_its_language() {
+        let t = Translations::parse(
+            "key,en,pl,ja\nA.one,apple,jabłko,りんご\nA.few,,jabłka,\nA.many,,jabłek,\nA.other,apples,,りんご\nB,boxes,pudła,箱\n",
+        )
+        .unwrap();
+        let said = |n, l| t.plural("A", n, l);
+        assert_eq!((said(1, "en"), said(0, "en")), ("apple", "apples"));
+        assert_eq!(
+            (said(1, "pl"), said(22, "pl"), said(12, "pl"), said(5, "pl")),
+            ("jabłko", "jabłka", "jabłek", "jabłek")
+        );
+        assert_eq!(said(1, "ja"), "りんご");
+        assert_eq!(t.plural("B", 3, "pl"), "pudła");
+        assert_eq!(t.plural("GONE", 3, "pl"), "GONE");
+        assert_eq!(
+            [
+                form("fr", 0),
+                form("ru", 21),
+                form("ar", 103),
+                form("ro", 101)
+            ],
+            ["one", "one", "few", "few"]
+        );
+        assert_eq!(form("de", i64::MIN), "other");
     }
 
     #[test]

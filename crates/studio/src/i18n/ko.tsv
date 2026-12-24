@@ -71,6 +71,7 @@ Area	영역
 AreaLight3D Atlas	AreaLight3D 아틀라스
 AreaLight3D Cluster	AreaLight3D 클러스터
 Arrow	화살표
+Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
 Assertive	적극적
 Assistant	어시스턴트
 At rest	정지 상태
@@ -188,6 +189,7 @@ Cross	십자
 Cross-fade (s)	크로스페이드(초)
 Cube	큐브
 Cubic	3차
+Curve graph	곡선 그래프
 Custom	사용자 지정
 Custom Color	사용자 지정 색상
 Custom Sky	사용자 지정 하늘
@@ -740,6 +742,7 @@ The text of this field changes	이 필드의 텍스트가 바뀜
 The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
 The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
 The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
+The words of a key for a number of things	개수에 따른 키의 문구
 The words of a key in the game's language	게임 언어로 된 키의 문구
 Theme	테마
 There are too many models with that name	그 이름의 모델이 너무 많습니다

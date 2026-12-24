@@ -307,7 +307,7 @@ fn turned_over(faces: Variant) -> Variant {
     let Variant::Array(mut corners) = faces else {
         return faces;
     };
-    for face in corners.chunks_exact_mut(3) {
+    for face in corners.as_chunks_mut::<3>().0 {
         face.swap(1, 2);
     }
     Variant::Array(corners)

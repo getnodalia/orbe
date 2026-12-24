@@ -71,6 +71,7 @@ Area	区域
 AreaLight3D Atlas	AreaLight3D 图集
 AreaLight3D Cluster	AreaLight3D 簇
 Arrow	箭头
+Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
 Assistant	助手
 At rest	静止
@@ -188,6 +189,7 @@ Cross	十字
 Cross-fade (s)	交叉淡化（秒）
 Cube	立方体
 Cubic	三次
+Curve graph	曲线图
 Custom	自定义
 Custom Color	自定义颜色
 Custom Sky	自定义天空
@@ -740,6 +742,7 @@ The text of this field changes	此字段的文本发生了变化
 The tile sheet is not loaded	瓦片集未加载
 The tile sheet is smaller than one tile	瓦片集小于一个瓦片
 The tile sheet is too large to show	瓦片集太大，无法显示
+The words of a key for a number of things	按数量取键的文字
 The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
 There are too many models with that name	同名模型太多

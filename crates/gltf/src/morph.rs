@@ -85,11 +85,10 @@ fn differences(
     };
     Ok(Some(
         numbers(doc, buffers, i, 3)?
-            .chunks_exact(3)
-            .filter_map(|c| match c {
-                [x, y, z] => Some(Vec3::new(*x as f32, *y as f32, *z as f32)),
-                _ => None,
-            })
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|&[x, y, z]| Vec3::new(x as f32, y as f32, z as f32))
             .collect(),
     ))
 }

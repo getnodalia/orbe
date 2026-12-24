@@ -144,7 +144,7 @@ fn draw(object: &Object, view: &Mat4, map: &mut [f32]) {
             uv: mesh.uvs().get(i as usize).copied().unwrap_or([0.0, 0.0]),
         })
     };
-    for t in mesh.indices().chunks_exact(3) {
+    for t in mesh.indices().as_chunks::<3>().0 {
         let (Some(&i0), Some(&i1), Some(&i2)) = (t.first(), t.get(1), t.get(2)) else {
             continue;
         };

@@ -71,6 +71,7 @@ Area	Oblast
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Shluk AreaLight3D
 Arrow	Šipka
+Ask a web server from an HTTPRequest	Zeptat se webového serveru z HTTPRequest
 Assertive	Důrazné
 Assistant	Asistent
 At rest	V klidu
@@ -188,6 +189,7 @@ Cross	Kříž
 Cross-fade (s)	Prolínání (s)
 Cube	Krychle
 Cubic	Kubické
+Curve graph	Graf křivky
 Custom	Vlastní
 Custom Color	Vlastní barva
 Custom Sky	Vlastní obloha
@@ -740,6 +742,7 @@ The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+The words of a key for a number of things	Slova klíče podle počtu
 The words of a key in the game's language	Slova klíče v jazyce hry
 Theme	Motiv
 There are too many models with that name	Modelů s tímto názvem je příliš mnoho

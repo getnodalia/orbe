@@ -73,7 +73,7 @@ impl Filter {
     fn process(&mut self, frames: &mut [f32]) {
         let [b0, b1, b2] = self.b;
         let [a1, a2] = self.a;
-        for frame in frames.chunks_exact_mut(2) {
+        for frame in frames.as_chunks_mut::<2>().0 {
             for (sample, z) in frame.iter_mut().zip(self.state.iter_mut()) {
                 let [z1, z2] = *z;
                 let x = *sample;
@@ -132,7 +132,7 @@ impl Room {
     fn process(&mut self, frames: &mut [f32]) {
         let feedback = 0.7 + 0.18 * self.amount;
         let wet = 0.6 * self.amount;
-        for frame in frames.chunks_exact_mut(2) {
+        for frame in frames.as_chunks_mut::<2>().0 {
             let sides = self.combs.iter_mut().zip(self.passes.iter_mut());
             for (sample, (combs, passes)) in frame.iter_mut().zip(sides) {
                 let dry = *sample;
@@ -196,7 +196,7 @@ impl Chain {
             filter.process(frames);
         }
         if let Some(lines) = &mut self.echo {
-            for frame in frames.chunks_exact_mut(2) {
+            for frame in frames.as_chunks_mut::<2>().0 {
                 for (sample, line) in frame.iter_mut().zip(lines.iter_mut()) {
                     let dry = *sample;
                     let back = line.tick(|old| dry + old * ECHO_FEEDBACK);

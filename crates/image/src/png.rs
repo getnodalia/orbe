@@ -272,7 +272,9 @@ pub fn decode_png(bytes: &[u8]) -> Result<Image, ImageError> {
                     return Err(ImageError::Corrupt("bad palette"));
                 }
                 extras.palette = data
-                    .chunks_exact(3)
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
                     .map(|c| [at(c, 0), at(c, 1), at(c, 2)])
                     .collect();
             }

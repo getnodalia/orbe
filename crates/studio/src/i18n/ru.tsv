@@ -71,6 +71,7 @@ Area	Область
 AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Arrow	Стрелка
+Ask a web server from an HTTPRequest	Запрос к веб-серверу из HTTPRequest
 Assertive	Настойчивый
 Assistant	Ассистент
 At rest	В покое
@@ -188,6 +189,7 @@ Cross	Крест
 Cross-fade (s)	Плавный переход (с)
 Cube	Куб
 Cubic	Кубический
+Curve graph	График кривой
 Custom	Свой
 Custom Color	Свой цвет
 Custom Sky	Своё небо
@@ -740,6 +742,7 @@ The text of this field changes	Текст этого поля меняется
 The tile sheet is not loaded	Набор тайлов не загружен
 The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
 The tile sheet is too large to show	Набор тайлов слишком велик для показа
+The words of a key for a number of things	Слова ключа для количества
 The words of a key in the game's language	Текст ключа на языке игры
 Theme	Тема
 There are too many models with that name	Слишком много моделей с таким именем

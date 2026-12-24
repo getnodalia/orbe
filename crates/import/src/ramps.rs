@@ -68,7 +68,7 @@ pub(crate) fn curve(resource: &SubResource) -> Option<Variant> {
     };
     let mut out: Vec<Variant> = Vec::new();
     let mut before: Option<(Vec2, f32)> = None;
-    for knot in data.chunks_exact(5).take(MOST) {
+    for knot in data.as_chunks::<5>().0.iter().take(MOST) {
         let Some(Variant::Vec2(at)) = knot.first() else {
             return None;
         };

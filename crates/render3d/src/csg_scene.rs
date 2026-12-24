@@ -66,9 +66,11 @@ type Triangles = Vec<[(Vec3, Vec3); 3]>;
 
 fn of_mesh(mesh: &Mesh, smooth: bool) -> Triangles {
     mesh.indices()
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .filter_map(|c| {
-            let &[a, b, c] = c else { return None };
+            let &[a, b, c] = c;
             let at = |i: u32| {
                 let p = *mesh.positions().get(i as usize)?;
                 Some((p, *mesh.normals().get(i as usize)?))

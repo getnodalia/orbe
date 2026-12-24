@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! Still bodies for the CSG solids that ask for one with `use_collision`. Cutting the solids is
+//! Still bodies for the CSG solids that ask for one with `use_collision`, and for `GridMap`s,
+//! which have one unless `use_collision` is off. Cutting the solids is
 //! the renderer's work, so whoever starts the game says how their triangles are had.
 
 use orbe_core::{Handle, Variant};
@@ -18,13 +19,15 @@ fn csg(tree: &SceneTree, h: Handle<Node>) -> bool {
 
 /// Puts a concave still body under `h` when it tops a solid that collides.
 pub(crate) fn make(tree: &mut SceneTree, shaper: &Shaper, h: Handle<Node>) {
-    let wanted = csg(tree, h)
+    let grid = tree.node(h).is_some_and(|n| n.kind() == "GridMap")
+        && tree.property(h, "use_collision") != Some(&Variant::Bool(false));
+    let solid = csg(tree, h)
         && matches!(tree.property(h, "use_collision"), Some(Variant::Bool(true)))
         && !tree
             .node(h)
             .and_then(|n| n.parent())
-            .is_some_and(|p| csg(tree, p))
-        && tree.find(h, "CSGSolid").is_none();
+            .is_some_and(|p| csg(tree, p));
+    let wanted = (grid || solid) && tree.find(h, "CSGSolid").is_none();
     if !wanted {
         return;
     }

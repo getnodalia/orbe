@@ -70,6 +70,9 @@ pub(crate) const PARALLAX: &str = "Parallax2D";
 pub(crate) const NOTIFIER: &str = "VisibleOnScreenNotifier2D";
 /// A notifier that also stops another node while it is out of view.
 const ENABLER: &str = "VisibleOnScreenEnabler2D";
+/// The same pair for a box in 3D, seen by the camera.
+const NOTIFIER_3D: &str = "VisibleOnScreenNotifier3D";
+const ENABLER_3D: &str = "VisibleOnScreenEnabler3D";
 
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
@@ -173,7 +176,8 @@ pub(crate) fn step(
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
         // An enabler goes on while stopped, or it could not wake what it stopped.
-        if still.contains(&h) && tree.node(h).map(Node::kind) != Some(ENABLER) {
+        if still.contains(&h) && !matches!(tree.node(h).map(Node::kind), Some(ENABLER | ENABLER_3D))
+        {
             continue;
         }
         let ended = match tree.node(h).map(Node::kind) {
@@ -190,9 +194,21 @@ pub(crate) fn step(
                 scroll(tree, h, dt, view);
                 None
             }
+            Some("ParallaxLayer") => {
+                backdrop(tree, h, view);
+                None
+            }
             Some(NOTIFIER) => noticed(tree, h, view),
             Some(ENABLER) => {
                 let seen = noticed(tree, h, view);
+                if view.is_some() {
+                    enable(tree, h);
+                }
+                seen
+            }
+            Some(NOTIFIER_3D) => noticed_3d(tree, h, view),
+            Some(ENABLER_3D) => {
+                let seen = noticed_3d(tree, h, view);
                 if view.is_some() {
                     enable(tree, h);
                 }
@@ -311,8 +327,20 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Ve
     if speed != Vec2::ZERO && drift.is_finite() {
         let _ = tree.set_property(h, "parallax_drift", Variant::Vec2(drift));
     }
-    let mut at =
+    let at =
         home + offset + drift + Vec2::new(least.x * (1.0 - scale.x), least.y * (1.0 - scale.y));
+    place_repeating(tree, h, at, repeat, (least, most));
+}
+
+/// Puts a layer at `at`, or, along an axis that repeats every `repeat`, just before the view
+/// with `repeat_copies` saying how many more times to draw it to cover the view.
+fn place_repeating(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    at: Vec2,
+    repeat: Vec2,
+    (least, most): (Vec2, Vec2),
+) {
     // Starts within one repeat before the view, with as many copies after it as cover it.
     let fill = |at: f32, low: f32, high: f32, size: f32| {
         if size >= 1.0 {
@@ -324,7 +352,7 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Ve
     };
     let (x, across) = fill(at.x, least.x, most.x, repeat.x);
     let (y, down) = fill(at.y, least.y, most.y, repeat.y);
-    at = Vec2::new(x, y);
+    let at = Vec2::new(x, y);
     if repeat.x >= 1.0 || repeat.y >= 1.0 {
         let copies = Vec2::new(across, down);
         let _ = tree.set_property(h, "repeat_copies", Variant::Vec2(copies));
@@ -334,12 +362,106 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Ve
     }
 }
 
+/// Moves a `ParallaxLayer` of a `ParallaxBackground`, which draws over the screen: the camera's
+/// way (times the background's `scroll_base_scale`, plus its offsets) times the layer's
+/// `motion_scale`, from its `motion_offset` and where the scene had it; along an axis with a
+/// `motion_mirroring` it repeats to cover the screen.
+fn backdrop(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
+    let Some((least, most)) = view else {
+        return;
+    };
+    let Some(back) = tree.node(h).and_then(|n| n.parent()).filter(|p| {
+        tree.node(*p)
+            .is_some_and(|n| n.kind() == "ParallaxBackground")
+    }) else {
+        return;
+    };
+    let home = point(tree, h, "parallax_home")
+        .or_else(|| point(tree, h, "position"))
+        .unwrap_or(Vec2::ZERO);
+    let _ = tree.set_property(h, "parallax_home", Variant::Vec2(home));
+    let one = Vec2::new(1.0, 1.0);
+    let base = point(tree, back, "scroll_base_scale").unwrap_or(one);
+    let shift = point(tree, back, "scroll_base_offset").unwrap_or(Vec2::ZERO)
+        + point(tree, back, "scroll_offset").unwrap_or(Vec2::ZERO);
+    let way = shift - Vec2::new(least.x * base.x, least.y * base.y);
+    let scale = point(tree, h, "motion_scale").unwrap_or(one);
+    let offset = point(tree, h, "motion_offset").unwrap_or(Vec2::ZERO);
+    let at = home + offset + Vec2::new(way.x * scale.x, way.y * scale.y);
+    let repeat = point(tree, h, "motion_mirroring").unwrap_or(Vec2::ZERO);
+    place_repeating(tree, h, at, repeat, (Vec2::ZERO, most - least));
+}
+
 /// The corner and the size of a notifier's `rect`, as imported or as a list of four numbers.
 fn noticed_rect(tree: &SceneTree, h: Handle<Node>) -> (Vec2, Vec2) {
     match tree.property(h, "rect").and_then(Variant::as_rect) {
         Some([x, y, w, height]) => (Vec2::new(x, y), Vec2::new(w, height)),
         None => (Vec2::new(-10.0, -10.0), Vec2::new(20.0, 20.0)),
     }
+}
+
+/// Whether the camera has come to see a 3D notifier's box (`aabb`), or stopped. The box is out
+/// only when all of it is past one side of what the camera sees, so it may count as seen a little
+/// early near a corner. Without a camera nothing is seen.
+fn noticed_3d(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    view: Option<(Vec2, Vec2)>,
+) -> Option<&'static str> {
+    let (least, most) = view?;
+    let size = most - least;
+    let now = crate::sound::listener(tree).is_some_and(|camera| {
+        let Some(into) = orbe_collision::space::world_transform(tree, camera).inverse() else {
+            return false;
+        };
+        let fov = number(tree, camera, "fov", 70.0);
+        let fov = if fov > 1.0 && fov < 179.0 { fov } else { 70.0 };
+        let near = number(tree, camera, "near", 0.05).max(0.001) as f32;
+        let far = number(tree, camera, "far", 4000.0) as f32;
+        let tall = ((fov as f32).to_radians() / 2.0).tan();
+        let wide = tall * (size.x / size.y.max(1.0));
+        let world = orbe_collision::space::world_transform(tree, h);
+        let [x, y, z, w, height, d] = noticed_box(tree, h);
+        let corners: [Vec3; 8] = std::array::from_fn(|i| {
+            let at = |bit: usize, low: f32, long: f32| if i & bit == 0 { low } else { low + long };
+            let corner = Vec3::new(at(1, x, w), at(2, y, height), at(4, z, d));
+            into.transform_point(world.transform_point(corner))
+        });
+        // How far past each side a corner is; the camera looks down its own -Z.
+        let sides: [&dyn Fn(Vec3) -> f32; 6] = [
+            &|p| p.z + near,
+            &|p| -p.z - far,
+            &|p| p.x + p.z * wide,
+            &|p| -p.x + p.z * wide,
+            &|p| p.y + p.z * tall,
+            &|p| -p.y + p.z * tall,
+        ];
+        !sides
+            .iter()
+            .any(|past| corners.iter().all(|c| past(*c) > 0.0))
+    });
+    seen_now(tree, h, now)
+}
+
+/// The box of a 3D notifier as its corner and size: `{"$aabb": [x, y, z, w, h, d]}`, or two
+/// units around the node.
+fn noticed_box(tree: &SceneTree, h: Handle<Node>) -> [f32; 6] {
+    let usual = [-1.0, -1.0, -1.0, 2.0, 2.0, 2.0];
+    let Some(Variant::Dict(d)) = tree.property(h, "aabb") else {
+        return usual;
+    };
+    let Some(Variant::Array(items)) = d.get("$aabb") else {
+        return usual;
+    };
+    let mut out = usual;
+    for (to, from) in out.iter_mut().zip(items) {
+        match from {
+            Variant::Float(f) if f.is_finite() => *to = *f as f32,
+            Variant::Int(i) => *to = *i as f32,
+            _ => {}
+        }
+    }
+    out
 }
 
 /// Whether a notifier's rectangle has come into the view or left it since the last update.
@@ -365,6 +487,11 @@ fn noticed(
         .iter()
         .fold(corners[0], |a, b| Vec2::new(a.x.max(b.x), a.y.max(b.y)));
     let now = low.x < most.x && high.x > least.x && low.y < most.y && high.y > least.y;
+    seen_now(tree, h, now)
+}
+
+/// Keeps whether a notifier is in view and says which way it went.
+fn seen_now(tree: &mut SceneTree, h: Handle<Node>, now: bool) -> Option<&'static str> {
     let before = flag(tree, h, "on_screen", false);
     if now == before {
         return None;
@@ -895,6 +1022,31 @@ mod tests {
         assert_eq!(look(&mut t, 15.0), at(0.0));
         assert_eq!(look(&mut t, 50.0), at(30.0));
         assert_eq!(look(&mut t, 0.0), at(20.0));
+    }
+
+    #[test]
+    fn a_parallax_background_layer_moves_and_mirrors_over_the_screen() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let back = t.add_child(root, "Back", "ParallaxBackground").unwrap();
+        let layer = t.add_child(back, "Far", "ParallaxLayer").unwrap();
+        let set = |t: &mut SceneTree, k: &str, x: f32, y: f32| {
+            t.set_property(layer, k, Variant::Vec2(Vec2::new(x, y)))
+                .unwrap();
+        };
+        set(&mut t, "motion_scale", 0.5, 1.0);
+        set(&mut t, "motion_mirroring", 80.0, 0.0);
+        let view = Some((Vec2::new(100.0, 0.0), Vec2::new(300.0, 100.0)));
+        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+        // Half of 100 behind, wrapped to start just before the screen.
+        assert_eq!(
+            t.property(layer, "position"),
+            Some(&Variant::Vec2(Vec2::new(-50.0, 0.0)))
+        );
+        assert_eq!(
+            t.property(layer, "repeat_copies"),
+            Some(&Variant::Vec2(Vec2::new(3.0, 0.0)))
+        );
     }
 
     #[test]

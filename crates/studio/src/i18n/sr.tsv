@@ -71,6 +71,7 @@ Area	Област
 AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Arrow	Стрелица
+Ask a web server from an HTTPRequest	Питајте веб сервер из HTTPRequest
 Assertive	Асертивно
 Assistant	Асистент
 At rest	Мирује
@@ -188,6 +189,7 @@ Cross	Крст
 Cross-fade (s)	Претапање (с)
 Cube	Коцка
 Cubic	Кубично
+Curve graph	Графикон криве
 Custom	Прилагођено
 Custom Color	Прилагођена боја
 Custom Sky	Прилагођено небо
@@ -740,6 +742,7 @@ The text of this field changes	Текст овог поља се мења
 The tile sheet is not loaded	Скуп плочица није учитан
 The tile sheet is smaller than one tile	Скуп плочица је мањи од једне плочице
 The tile sheet is too large to show	Скуп плочица је превелик за приказ
+The words of a key for a number of things	Речи кључа према броју
 The words of a key in the game's language	Речи кључа на језику игре
 Theme	Тема
 There are too many models with that name	Има превише модела са тим именом

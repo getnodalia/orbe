@@ -754,11 +754,10 @@ impl Gpu {
         let mut bytes: Vec<u8> = Vec::with_capacity(width as usize * height as usize * 4);
         let table = opaque_bytes();
         for row in data.chunks(padded).take(height as usize) {
-            for texel in row.get(..row_bytes).unwrap_or(&[]).chunks_exact(8) {
-                if let [r0, r1, g0, g1, b0, b1, a0, a1] = *texel {
-                    let halves = [[r0, r1], [g0, g1], [b0, b1], [a0, a1]].map(u16::from_le_bytes);
-                    bytes.extend(to_bytes(halves, table));
-                }
+            for texel in row.get(..row_bytes).unwrap_or(&[]).as_chunks::<8>().0 {
+                let [r0, r1, g0, g1, b0, b1, a0, a1] = *texel;
+                let halves = [[r0, r1], [g0, g1], [b0, b1], [a0, a1]].map(u16::from_le_bytes);
+                bytes.extend(to_bytes(halves, table));
             }
         }
         drop(data);

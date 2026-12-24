@@ -71,6 +71,7 @@ Area	Obszar
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Klaster AreaLight3D
 Arrow	Strzałka
+Ask a web server from an HTTPRequest	Zapytaj serwer WWW przez HTTPRequest
 Assertive	Asertywny
 Assistant	Asystent
 At rest	W spoczynku
@@ -188,6 +189,7 @@ Cross	Krzyż
 Cross-fade (s)	Przenikanie (s)
 Cube	Sześcian
 Cubic	Sześcienny
+Curve graph	Wykres krzywej
 Custom	Niestandardowy
 Custom Color	Niestandardowy kolor
 Custom Sky	Niestandardowe niebo
@@ -740,6 +742,7 @@ The text of this field changes	Tekst w tym polu się zmienia
 The tile sheet is not loaded	Arkusz kafelków nie jest wczytany
 The tile sheet is smaller than one tile	Arkusz kafelków jest mniejszy niż jeden kafelek
 The tile sheet is too large to show	Arkusz kafelków jest za duży, by go pokazać
+The words of a key for a number of things	Słowa klucza dla danej liczby
 The words of a key in the game's language	Tekst klucza w języku gry
 Theme	Motyw
 There are too many models with that name	Jest zbyt wiele modeli o tej nazwie

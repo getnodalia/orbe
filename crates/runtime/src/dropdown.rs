@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: MIT
-//! An open drop-down (`OptionButton`, `MenuButton`) and its submenus: it takes the mouse and the
+//! An open drop-down (`OptionButton`, `MenuButton`, `MenuBar`) and its submenus: it takes the mouse and the
 //! keyboard until a row is picked or it is closed.
 //!
 //! A row that names a `submenu` opens it when the pointer rests on it, when it is clicked and with
 //! `ArrowRight` or `Enter`; `ArrowLeft` and `Escape` go back. A submenu stays while the pointer
 //! crosses other rows on its way to it.
+//!
+//! A `MenuBar` shows one of its `PopupMenu`s under its title; `ArrowLeft`, `ArrowRight` and the
+//! pointer moving over another title change which.
 
 use crate::controls::{bar_at, into_view, room, Frame, Signal, CLICK};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
-use orbe_ui::{choice_enabled, menus, row_count, row_height, submenu, unfolded, Menu};
+use orbe_ui::{bar_titles, choice_enabled, menus, row_count, row_height, submenu, unfolded, Menu};
 
 /// Seconds the pointer rests on a row before its submenu opens, unless `submenu_popup_delay` says.
 const REST: f64 = 0.2;
@@ -45,6 +48,10 @@ fn get(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<usize> {
 /// Closes a drop-down and its submenus.
 pub(crate) fn close(tree: &mut SceneTree, h: Handle<Node>) {
     fold(tree, h);
+    for title in bar_titles(tree, h) {
+        fold(tree, title.menu);
+        let _ = tree.set_property(title.menu, "popup_open", Variant::Bool(false));
+    }
     let _ = tree.set_property(h, "popup_open", Variant::Bool(false));
 }
 
@@ -96,6 +103,60 @@ impl Open {
         let first = (0..rows).find(|r| choice_enabled(tree, h, *r));
         open.mark(tree, h, row.or(first).unwrap_or(0), size);
         Some(open)
+    }
+
+    /// Opens a `MenuBar` at the title under `pointer`, a point from its corner, or else at its
+    /// first. `None` when no menu of it has rows.
+    pub(crate) fn bar(
+        tree: &mut SceneTree,
+        h: Handle<Node>,
+        size: Vec2,
+        local: Vec2,
+        pointer: Vec2,
+        room: Option<(Vec2, Vec2)>,
+    ) -> Option<Self> {
+        let titles = bar_titles(tree, h);
+        let menu = titles
+            .iter()
+            .find(|t| local.x >= t.x && local.x < t.x + t.width)
+            .or_else(|| titles.iter().find(|t| row_count(tree, t.menu) > 0))
+            .map(|t| t.menu)
+            .filter(|m| row_count(tree, *m) > 0)?;
+        let mut open = Self {
+            node: h,
+            active: menu,
+            pointer,
+            bar: None,
+            rest: None,
+            room,
+        };
+        open.switch(tree, menu, size);
+        Some(open)
+    }
+
+    /// Shows the menu of another title of the bar.
+    fn switch(&mut self, tree: &mut SceneTree, menu: Handle<Node>, size: Vec2) {
+        let h = self.node;
+        close(tree, h);
+        let _ = tree.set_property(h, "popup_open", Variant::Bool(true));
+        let _ = tree.set_property(menu, "popup_open", Variant::Bool(true));
+        let _ = tree.set_property(menu, "popup_row", Variant::Int(-1));
+        let _ = tree.set_property(menu, "popup_scroll", Variant::Int(0));
+        self.active = menu;
+        self.rest = None;
+        self.bar = None;
+        self.place(tree, menu, size);
+    }
+
+    /// The menu of the title `step` places from the open one, going round.
+    fn neighbour(&self, tree: &SceneTree, menu: Handle<Node>, step: usize) -> Option<Handle<Node>> {
+        let titles: Vec<_> = bar_titles(tree, self.node)
+            .into_iter()
+            .filter(|t| row_count(tree, t.menu) > 0)
+            .collect();
+        let at = titles.iter().position(|t| t.menu == menu)?;
+        let to = at.saturating_add(step) % titles.len();
+        titles.get(to).map(|t| t.menu).filter(|m| *m != menu)
     }
 
     /// Moves a menu that just opened from its usual place to one that shows: a drop-down over its
@@ -181,7 +242,7 @@ impl Open {
         }
         let h = self.node;
         close(tree, h);
-        if tree.node(h).map(Node::kind) == Some("MenuButton") {
+        if matches!(tree.node(h).map(Node::kind), Some("MenuButton" | "MenuBar")) {
             // A submenu with a script of its own hears it; else the button does.
             let own =
                 matches!(tree.property(menu, "script"), Some(Variant::Str(s)) if !s.is_empty());
@@ -235,6 +296,28 @@ impl Open {
         let from =
             |m: &Menu| Vec2::new(pointer.x - corner.x - m.at.x, pointer.y - corner.y - m.at.y);
         // The last one is over the others.
+        // A title of a bar under the pointer.
+        let local = Vec2::new(pointer.x - corner.x, pointer.y - corner.y);
+        let title = bar_titles(tree, self.node)
+            .into_iter()
+            .find(|t| {
+                local.y >= 0.0 && local.y < size.y && local.x >= t.x && local.x < t.x + t.width
+            })
+            .map(|t| t.menu);
+        let shown_now = shown.first().map(|m| m.node);
+        if let Some(menu) = title.filter(|m| row_count(tree, *m) > 0) {
+            let moved = self.pointer != pointer;
+            let hover =
+                moved && tree.property(self.node, "switch_on_hover") != Some(&Variant::Bool(false));
+            self.pointer = pointer;
+            if Some(menu) != shown_now && (hover || frame.input.went_down(CLICK)) {
+                self.switch(tree, menu, size);
+            } else if Some(menu) == shown_now && frame.input.went_down(CLICK) {
+                close(tree, self.node);
+                return false;
+            }
+            return true;
+        }
         let under = shown.iter().rev().find(|m| {
             let p = from(m);
             p.x >= 0.0 && p.y >= 0.0 && p.x < m.width() && p.y < m.scroll.view.y
@@ -314,7 +397,7 @@ impl Open {
             let shown = menus(tree, self.node, size);
             let place = shown.iter().position(|m| m.node == self.active);
             let place = place.unwrap_or_else(|| {
-                self.active = self.node;
+                self.active = shown.first().map_or(self.node, |m| m.node);
                 0
             });
             let menu = self.active;
@@ -322,6 +405,21 @@ impl Open {
             let rows = row_count(tree, menu);
             let at = get(tree, menu, "popup_row");
             let on = |r: &usize| choice_enabled(tree, menu, *r);
+            // At the top of a bar the arrows go from title to title.
+            let deeper = at.and_then(|at| submenu(tree, menu, at)).is_some();
+            let step = match *k {
+                "ArrowLeft" if place == 0 => Some(bar_titles(tree, self.node).len().max(1) - 1),
+                "ArrowRight" if place == 0 && !deeper => Some(1),
+                _ => None,
+            };
+            if let Some(next) = step.and_then(|s| self.neighbour(tree, menu, s)) {
+                self.switch(tree, next, size);
+                let count = row_count(tree, next);
+                if let Some(row) = (0..count).find(|r| choice_enabled(tree, next, *r)) {
+                    self.mark(tree, next, row, size);
+                }
+                continue;
+            }
             let to = match *k {
                 "ArrowDown" => (at.map_or(0, |r| r.saturating_add(1))..rows).find(on),
                 "ArrowUp" => (0..at.unwrap_or(rows).min(rows)).rev().find(on),

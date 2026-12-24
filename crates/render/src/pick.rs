@@ -109,7 +109,7 @@ fn after(
     let own = local_transform_in(tree, Some(layout), h);
     if tree
         .node(h)
-        .is_some_and(|n| n.kind() == orbe_ui::CANVAS_LAYER)
+        .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
     {
         own
     } else {

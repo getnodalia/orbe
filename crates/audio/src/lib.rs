@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's audio layer: sound data, WAV and Ogg Vorbis decoders and a deterministic software mixer.
+//! Orbe's audio layer: sound data, WAV, Ogg Vorbis and MP3 decoders and a deterministic software mixer.
 //!
 //! This crate never touches a sound device. [`Mixer::mix`] fills a buffer of interleaved stereo
 //! `f32` frames, and a platform backend hands that buffer to the operating system. Because mixing
@@ -9,6 +9,7 @@
 //! error instead of panicking.
 
 mod effects;
+mod mp3;
 mod ogg;
 mod vorbis;
 
@@ -58,7 +59,7 @@ impl Sound {
             return None;
         }
         let ch = usize::from(channels);
-        if samples.len() % ch != 0 || samples.len() / ch > MAX_FRAMES {
+        if !samples.len().is_multiple_of(ch) || samples.len() / ch > MAX_FRAMES {
             return None;
         }
         Some(Sound {
@@ -100,10 +101,12 @@ impl Sound {
         (l, r)
     }
 
-    /// Decodes a WAV or Ogg Vorbis file, told apart by how it starts.
+    /// Decodes a WAV, Ogg Vorbis or MP3 file, told apart by how it starts.
     pub fn decode(data: &[u8]) -> Result<Sound, AudioError> {
         if data.starts_with(b"OggS") {
             vorbis::decode(data)
+        } else if mp3::looks_like(data) {
+            mp3::decode(data)
         } else {
             Sound::from_wav(data)
         }
@@ -226,6 +229,8 @@ struct Voice {
     pitch: f32,
     looping: bool,
     bus: String,
+    /// What the caller calls this voice, to hold it by.
+    tag: String,
 }
 
 /// Mixes voices into interleaved stereo `f32` frames at a fixed output rate.
@@ -234,6 +239,7 @@ pub struct Mixer {
     master: f32,
     next_id: u64,
     voices: Vec<Voice>,
+    held: std::collections::BTreeSet<String>,
     buses: std::collections::BTreeMap<String, f32>,
     effects: std::collections::BTreeMap<String, Chain>,
     /// Where the voices of a bus with effects are mixed before those are applied.
@@ -253,6 +259,7 @@ impl Mixer {
             master: 1.0,
             next_id: 0,
             voices: Vec::new(),
+            held: std::collections::BTreeSet::new(),
             buses: std::collections::BTreeMap::new(),
             effects: std::collections::BTreeMap::new(),
             scratch: Vec::new(),
@@ -309,6 +316,19 @@ impl Mixer {
         }
     }
 
+    /// Names a playing voice, so it can be held by [`Mixer::hold`].
+    pub fn tag(&mut self, id: VoiceId, tag: &str) {
+        if let Some(voice) = self.voices.iter_mut().find(|v| v.id == id) {
+            voice.tag = tag.to_string();
+        }
+    }
+
+    /// Holds the voices with these tags, now and later, where they are: they make no sound and do
+    /// not move on until a later call leaves their tag out.
+    pub fn hold(&mut self, tags: &[String]) {
+        self.held = tags.iter().filter(|t| !t.is_empty()).cloned().collect();
+    }
+
     /// Number of voices currently playing.
     pub fn voice_count(&self) -> usize {
         self.voices.len()
@@ -339,6 +359,7 @@ impl Mixer {
             pitch: finite_or(pitch, 1.0).clamp(0.01, 16.0),
             looping,
             bus: String::new(),
+            tag: String::new(),
         });
         Some(id)
     }
@@ -369,7 +390,12 @@ impl Mixer {
             self.scratch.clear();
             self.scratch.resize(out.len(), 0.0);
             let bus = self.buses.get(name).copied().unwrap_or(1.0);
-            for voice in self.voices.iter_mut().filter(|v| v.bus == *name) {
+            let held = &self.held;
+            for voice in self
+                .voices
+                .iter_mut()
+                .filter(|v| v.bus == *name && !held.contains(&v.tag))
+            {
                 render(voice, &mut self.scratch, bus * master, rate);
             }
             chain.process(&mut self.scratch);
@@ -378,7 +404,9 @@ impl Mixer {
             }
         }
         for voice in &mut self.voices {
-            if voice.bus != MASTER && self.effects.contains_key(&voice.bus) {
+            if self.held.contains(&voice.tag)
+                || voice.bus != MASTER && self.effects.contains_key(&voice.bus)
+            {
                 continue;
             }
             let bus = self.buses.get(&voice.bus).copied().unwrap_or(1.0);
@@ -412,7 +440,7 @@ fn render(voice: &mut Voice, out: &mut [f32], gain: f32, rate: u32) {
     let angle = (f64::from(voice.pan) + 1.0) * std::f64::consts::FRAC_PI_4;
     let gl = (angle.cos() as f32) * voice.volume * gain;
     let gr = (angle.sin() as f32) * voice.volume * gain;
-    for frame in out.chunks_exact_mut(2) {
+    for frame in out.as_chunks_mut::<2>().0 {
         if voice.position >= frames as f64 {
             if voice.looping {
                 voice.position %= frames as f64;
@@ -433,10 +461,9 @@ fn render(voice: &mut Voice, out: &mut [f32], gain: f32, rate: u32) {
         let (l1, r1) = voice.sound.frame(next);
         let l = l0 + (l1 - l0) * t;
         let r = r0 + (r1 - r0) * t;
-        if let [fl, fr] = frame {
-            *fl += l * gl;
-            *fr += r * gr;
-        }
+        let [fl, fr] = frame;
+        *fl += l * gl;
+        *fr += r * gr;
         voice.position += step;
     }
 }
@@ -656,5 +683,20 @@ mod tests {
         assert_eq!(mixer.effects.len(), MAX_BUSES);
         assert_eq!(Effect::named("reverb"), Some(Effect::Reverb));
         assert_eq!(Effect::named("chorus"), None);
+    }
+
+    #[test]
+    fn a_held_voice_waits_and_goes_on_from_where_it_was() {
+        let sound = std::sync::Arc::new(Sound::new(100, 1, vec![0.5; 20]).unwrap());
+        let mut mixer = Mixer::new(100).unwrap();
+        let id = mixer.play(sound, 1.0, 0.0, 1.0, false).unwrap();
+        mixer.tag(id, "Music");
+        mixer.hold(&["Music".to_string()]);
+        let mut out = vec![0.0; 40];
+        mixer.mix(&mut out);
+        assert!(out.iter().all(|s| *s == 0.0) && mixer.is_playing(id));
+        mixer.hold(&[]);
+        mixer.mix(&mut out);
+        assert!(out.iter().any(|s| *s != 0.0) && !mixer.is_playing(id));
     }
 }

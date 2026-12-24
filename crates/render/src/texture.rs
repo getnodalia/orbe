@@ -100,11 +100,10 @@ impl Texture {
             return Err(RenderError::WrongLength);
         }
         let texels = bytes
-            .chunks_exact(4)
-            .map(|c| match c {
-                [r, g, b, a] => [value(*r), value(*g), value(*b), f32::from(*a) / 255.0],
-                _ => [0.0; 4],
-            })
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|[r, g, b, a]| [value(*r), value(*g), value(*b), f32::from(*a) / 255.0])
             .collect();
         Ok(Texture {
             width,

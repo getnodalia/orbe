@@ -71,6 +71,7 @@ Area	Area
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Kluster AreaLight3D
 Arrow	Panah
+Ask a web server from an HTTPRequest	Meminta ke server web dari HTTPRequest
 Assertive	Tegas
 Assistant	Asisten
 At rest	Diam
@@ -188,6 +189,7 @@ Cross	Silang
 Cross-fade (s)	Peralihan (d)
 Cube	Kubus
 Cubic	Kubik
+Curve graph	Grafik kurva
 Custom	Kustom
 Custom Color	Warna kustom
 Custom Sky	Langit kustom
@@ -740,6 +742,7 @@ The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+The words of a key for a number of things	Kata-kata sebuah kunci menurut jumlah
 The words of a key in the game's language	Kata dari sebuah kunci dalam bahasa gim
 Theme	Tema
 There are too many models with that name	Terlalu banyak model dengan nama itu
