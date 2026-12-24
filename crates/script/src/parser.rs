@@ -64,12 +64,17 @@ pub enum StmtKind {
     },
     If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>),
     While(Expr, Vec<Stmt>),
+    /// `match value { a, b { .. } else { .. } }`: the first arm with an equal value runs.
+    Match(Expr, Vec<Arm>, Option<Vec<Stmt>>),
     For(String, Expr, Vec<Stmt>),
     Return(Option<Expr>),
     Break,
     Continue,
     Expr(Expr),
 }
+
+/// The values an arm of `match` answers to, and what it does.
+pub type Arm = (Vec<Expr>, Vec<Stmt>);
 
 #[derive(Debug)]
 pub struct FnDef {
@@ -241,6 +246,40 @@ impl Parser {
         }
     }
 
+    fn arms(&mut self, value: Expr) -> Result<StmtKind, ScriptError> {
+        self.enter()?;
+        self.skip_newlines();
+        self.expect(&Tok::LBrace, "`{`")?;
+        let mut arms = Vec::new();
+        let mut otherwise = None;
+        loop {
+            self.skip_separators();
+            match self.peek() {
+                Tok::RBrace => {
+                    self.pos += 1;
+                    break;
+                }
+                Tok::Eof => return self.err("missing `}`"),
+                _ if otherwise.is_some() => return self.err("`else` is the last arm of `match`"),
+                Tok::Else => {
+                    self.pos += 1;
+                    otherwise = Some(self.block()?);
+                }
+                _ => {
+                    let mut values = vec![self.expr()?];
+                    while self.peek() == &Tok::Comma {
+                        self.pos += 1;
+                        self.skip_newlines();
+                        values.push(self.expr()?);
+                    }
+                    arms.push((values, self.block()?));
+                }
+            }
+        }
+        self.depth -= 1;
+        Ok(StmtKind::Match(value, arms, otherwise))
+    }
+
     fn statement(&mut self) -> Result<Stmt, ScriptError> {
         let line = self.line();
         let kind = match self.peek().clone() {
@@ -281,6 +320,11 @@ impl Parser {
                 self.pos += 1;
                 let cond = self.expr()?;
                 StmtKind::While(cond, self.block()?)
+            }
+            Tok::Match => {
+                self.pos += 1;
+                let value = self.expr()?;
+                self.arms(value)?
             }
             Tok::For => {
                 self.pos += 1;

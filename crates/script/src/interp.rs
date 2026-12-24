@@ -450,6 +450,20 @@ impl Ctx<'_> {
                     }
                 }
             }
+            StmtKind::Match(value, arms, otherwise) => {
+                let value = self.eval(value)?;
+                for (values, body) in arms {
+                    for wanted in values {
+                        self.step(s.line)?;
+                        if values_equal(&value, &self.eval(wanted)?) {
+                            return self.exec_block(body);
+                        }
+                    }
+                }
+                if let Some(body) = otherwise {
+                    return self.exec_block(body);
+                }
+            }
             StmtKind::For(name, iter, body) => {
                 let items: Vec<Variant> = match self.eval(iter)? {
                     Variant::Array(a) => a,

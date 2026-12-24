@@ -32,6 +32,24 @@ fn control_flow() {
 }
 
 #[test]
+fn match_runs_the_first_arm_with_an_equal_value() {
+    let src = "fn name(n) {\n match n {\n 0 { return \"none\" }\n 1, 2 { return \"few\" }\n \
+               else { return \"many\" }\n }\n}\nlet r = [name(0), name(2), name(2.0), name(9)]\n\
+               let kept = \"x\"\nmatch \"a\" { \"b\" { kept = \"y\" } }\n";
+    let vm = run(src).unwrap();
+    let said = ["none", "few", "few", "many"];
+    assert_eq!(
+        vm.global("r"),
+        Some(&Variant::Array(
+            said.iter().map(|s| Variant::from(*s)).collect()
+        ))
+    );
+    assert_eq!(vm.global("kept"), Some(&Variant::from("x")));
+    assert!(Script::parse("match 1 { else { } 2 { } }").is_err());
+    assert!(Script::parse("match 1 { 2 { }").is_err());
+}
+
+#[test]
 fn arrays_dictionaries_and_strings() {
     let src = "let a = [1, 2, 3]\na[1] = 20\na[2] += 5\nlet d = {\"k\": [0, 0]}\n\
                d[\"k\"][1] = 9\nd[\"new\"] = 1\nlet n = len(a) + len(d)\nlet s = \"ab\" + \"c\"";
