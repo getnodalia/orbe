@@ -194,6 +194,10 @@ pub(crate) fn step(
                 scroll(tree, h, dt, view);
                 None
             }
+            Some("ParallaxLayer") => {
+                backdrop(tree, h, view);
+                None
+            }
             Some(NOTIFIER) => noticed(tree, h, view),
             Some(ENABLER) => {
                 let seen = noticed(tree, h, view);
@@ -323,8 +327,20 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Ve
     if speed != Vec2::ZERO && drift.is_finite() {
         let _ = tree.set_property(h, "parallax_drift", Variant::Vec2(drift));
     }
-    let mut at =
+    let at =
         home + offset + drift + Vec2::new(least.x * (1.0 - scale.x), least.y * (1.0 - scale.y));
+    place_repeating(tree, h, at, repeat, (least, most));
+}
+
+/// Puts a layer at `at`, or, along an axis that repeats every `repeat`, just before the view
+/// with `repeat_copies` saying how many more times to draw it to cover the view.
+fn place_repeating(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    at: Vec2,
+    repeat: Vec2,
+    (least, most): (Vec2, Vec2),
+) {
     // Starts within one repeat before the view, with as many copies after it as cover it.
     let fill = |at: f32, low: f32, high: f32, size: f32| {
         if size >= 1.0 {
@@ -336,7 +352,7 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Ve
     };
     let (x, across) = fill(at.x, least.x, most.x, repeat.x);
     let (y, down) = fill(at.y, least.y, most.y, repeat.y);
-    at = Vec2::new(x, y);
+    let at = Vec2::new(x, y);
     if repeat.x >= 1.0 || repeat.y >= 1.0 {
         let copies = Vec2::new(across, down);
         let _ = tree.set_property(h, "repeat_copies", Variant::Vec2(copies));
@@ -344,6 +360,36 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Ve
     if at.is_finite() {
         let _ = tree.set_property(h, "position", Variant::Vec2(at));
     }
+}
+
+/// Moves a `ParallaxLayer` of a `ParallaxBackground`, which draws over the screen: the camera's
+/// way (times the background's `scroll_base_scale`, plus its offsets) times the layer's
+/// `motion_scale`, from its `motion_offset` and where the scene had it; along an axis with a
+/// `motion_mirroring` it repeats to cover the screen.
+fn backdrop(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
+    let Some((least, most)) = view else {
+        return;
+    };
+    let Some(back) = tree.node(h).and_then(|n| n.parent()).filter(|p| {
+        tree.node(*p)
+            .is_some_and(|n| n.kind() == "ParallaxBackground")
+    }) else {
+        return;
+    };
+    let home = point(tree, h, "parallax_home")
+        .or_else(|| point(tree, h, "position"))
+        .unwrap_or(Vec2::ZERO);
+    let _ = tree.set_property(h, "parallax_home", Variant::Vec2(home));
+    let one = Vec2::new(1.0, 1.0);
+    let base = point(tree, back, "scroll_base_scale").unwrap_or(one);
+    let shift = point(tree, back, "scroll_base_offset").unwrap_or(Vec2::ZERO)
+        + point(tree, back, "scroll_offset").unwrap_or(Vec2::ZERO);
+    let way = shift - Vec2::new(least.x * base.x, least.y * base.y);
+    let scale = point(tree, h, "motion_scale").unwrap_or(one);
+    let offset = point(tree, h, "motion_offset").unwrap_or(Vec2::ZERO);
+    let at = home + offset + Vec2::new(way.x * scale.x, way.y * scale.y);
+    let repeat = point(tree, h, "motion_mirroring").unwrap_or(Vec2::ZERO);
+    place_repeating(tree, h, at, repeat, (Vec2::ZERO, most - least));
 }
 
 /// The corner and the size of a notifier's `rect`, as imported or as a list of four numbers.
@@ -976,6 +1022,31 @@ mod tests {
         assert_eq!(look(&mut t, 15.0), at(0.0));
         assert_eq!(look(&mut t, 50.0), at(30.0));
         assert_eq!(look(&mut t, 0.0), at(20.0));
+    }
+
+    #[test]
+    fn a_parallax_background_layer_moves_and_mirrors_over_the_screen() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let back = t.add_child(root, "Back", "ParallaxBackground").unwrap();
+        let layer = t.add_child(back, "Far", "ParallaxLayer").unwrap();
+        let set = |t: &mut SceneTree, k: &str, x: f32, y: f32| {
+            t.set_property(layer, k, Variant::Vec2(Vec2::new(x, y)))
+                .unwrap();
+        };
+        set(&mut t, "motion_scale", 0.5, 1.0);
+        set(&mut t, "motion_mirroring", 80.0, 0.0);
+        let view = Some((Vec2::new(100.0, 0.0), Vec2::new(300.0, 100.0)));
+        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+        // Half of 100 behind, wrapped to start just before the screen.
+        assert_eq!(
+            t.property(layer, "position"),
+            Some(&Variant::Vec2(Vec2::new(-50.0, 0.0)))
+        );
+        assert_eq!(
+            t.property(layer, "repeat_copies"),
+            Some(&Variant::Vec2(Vec2::new(3.0, 0.0)))
+        );
     }
 
     #[test]

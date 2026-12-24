@@ -483,7 +483,7 @@ fn origin(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> Vec2 {
         }
         if tree
             .node(n)
-            .is_some_and(|node| node.kind() == orbe_ui::CANVAS_LAYER)
+            .is_some_and(|node| orbe_ui::is_canvas_layer(node.kind()))
         {
             if let Some(Variant::Vec2(v)) = tree.property(n, "offset") {
                 if v.is_finite() {

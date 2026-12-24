@@ -28,6 +28,11 @@ mod views;
 /// magnifies them, and they start from the layer's `offset`, whatever holds the layer.
 pub const CANVAS_LAYER: &str = "CanvasLayer";
 
+/// Whether the kind draws over the screen rather than the world, as a `CanvasLayer` does.
+pub fn is_canvas_layer(kind: &str) -> bool {
+    matches!(kind, CANVAS_LAYER | "ParallaxBackground")
+}
+
 /// The nearest `CanvasLayer` that holds `h`, or `h` itself when it is one.
 pub fn canvas_layer(
     tree: &orbe_scene::SceneTree,
@@ -37,7 +42,7 @@ pub fn canvas_layer(
     let mut guard = 0;
     while let Some(n) = at.filter(|_| guard < 4096) {
         let node = tree.node(n)?;
-        if node.kind() == CANVAS_LAYER {
+        if is_canvas_layer(node.kind()) {
             return Some(n);
         }
         at = node.parent();

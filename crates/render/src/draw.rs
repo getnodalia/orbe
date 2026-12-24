@@ -473,7 +473,7 @@ pub(crate) fn local_transform_in(
 ) -> Transform2D {
     if tree
         .node(h)
-        .is_some_and(|n| n.kind() == orbe_ui::CANVAS_LAYER)
+        .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
     {
         let offset = vec2(tree, h, "offset").unwrap_or(Vec2::ZERO);
         return Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, offset);
@@ -559,10 +559,12 @@ pub(crate) fn build_with_nodes(
         if orbe_ui::is_shown(tree, f.node) {
             let first = list.items.len();
             // A canvas layer starts afresh over the screen, its `layer` above all the world.
-            let layer = node.kind() == orbe_ui::CANVAS_LAYER;
+            let layer = orbe_ui::is_canvas_layer(node.kind());
             let f = if layer {
                 let above = match tree.property(f.node, "layer") {
                     Some(Variant::Int(i)) => (*i).clamp(-128, 128),
+                    // A parallax background sits behind the world.
+                    _ if node.kind() == "ParallaxBackground" => -100,
                     _ => 1,
                 };
                 Frame {
@@ -963,16 +965,16 @@ const MAX_REPEATED: usize = 100_000;
 /// say, a `repeat_size` apart.
 fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
     for layer in tree.subtree(tree.root()) {
-        let parallax = tree.node(layer).is_some_and(|n| n.kind() == "Parallax2D");
-        let (Some(size), Some(copies)) = (
-            vec2(tree, layer, "repeat_size"),
-            vec2(tree, layer, "repeat_copies"),
-        ) else {
+        let every = match tree.node(layer).map(|n| n.kind()) {
+            Some("Parallax2D") => "repeat_size",
+            Some("ParallaxLayer") => "motion_mirroring",
+            _ => continue,
+        };
+        let (Some(size), Some(copies)) =
+            (vec2(tree, layer, every), vec2(tree, layer, "repeat_copies"))
+        else {
             continue;
         };
-        if !parallax {
-            continue;
-        }
         let held = tree.subtree(layer);
         let originals: Vec<(DrawItem, Handle<Node>)> = pairs
             .iter()
