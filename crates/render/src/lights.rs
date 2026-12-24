@@ -4,7 +4,8 @@
 //! While a scene has a light that is on, each point of the world is shown as its own colour times
 //! the darkness of the scene (its `CanvasModulate`, or white) plus the light that reaches it, so
 //! lights add up. What a canvas layer holds is not lit, nor is the background behind everything.
-//! There are no shadows.
+//! A light with `shadow_enabled` does not reach past the edges of the `LightOccluder2D` nodes
+//! (their closed `polygon`); shadows have sharp edges and sun-like lights cast none.
 
 use std::sync::Arc;
 
@@ -22,6 +23,9 @@ pub const PLAIN_RADIUS: f32 = 128.0;
 /// Most lights one scene is lit with; later ones are left out.
 pub const MAX_LIGHTS: usize = 128;
 
+/// Most occluder edges a scene casts shadows with; later ones are left out.
+pub const MAX_WALLS: usize = 512;
+
 /// One point light.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Light {
@@ -33,6 +37,8 @@ pub struct Light {
     color: [f32; 3],
     /// The picture that shapes it; without one it fades evenly from the middle.
     texture: Option<Arc<Texture>>,
+    /// Where its shadows are cast from, if it casts any.
+    shadows_from: Option<Vec2>,
 }
 
 /// How a lit scene is shaded.
@@ -42,6 +48,8 @@ pub struct Lighting {
     pub ambient: [f32; 3],
     /// The lights that stand somewhere.
     pub lights: Vec<Light>,
+    /// The occluder edges, in world points.
+    pub walls: Vec<(Vec2, Vec2)>,
 }
 
 fn number(tree: &SceneTree, h: Handle<Node>, key: &str, unset: f32) -> f32 {
@@ -102,12 +110,37 @@ pub(crate) fn point(
         Vec2::ONE,
         offset,
     ));
+    let shadows = matches!(
+        tree.property(h, "shadow_enabled"),
+        Some(Variant::Bool(true))
+    );
     Some(Light {
         to_local: placed.inverse()?,
         half,
         color,
         texture,
+        shadows_from: shadows.then_some(world.origin),
     })
+}
+
+/// Adds the edges of the closed outline `points`, standing at `world`, to `walls`.
+pub(crate) fn wall(points: &[Vec2], world: Transform2D, walls: &mut Vec<(Vec2, Vec2)>) {
+    let mut from = points.last().map(|p| world.apply(*p));
+    for point in points {
+        let to = world.apply(*point);
+        if let Some(from) = from {
+            if walls.len() < MAX_WALLS && from.is_finite() && to.is_finite() {
+                walls.push((from, to));
+            }
+        }
+        from = Some(to);
+    }
+}
+
+/// Whether the straight way from `a` to `b` crosses the edge from `c` to `d`.
+fn crosses(a: Vec2, b: Vec2, (c, d): (Vec2, Vec2)) -> bool {
+    let side = |o: Vec2, p: Vec2, q: Vec2| (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+    side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0
 }
 
 /// What a `DirectionalLight2D` adds everywhere.
@@ -158,7 +191,16 @@ impl Lighting {
                     None => p,
                 };
                 let mut sum = self.ambient;
-                for added in self.lights.iter().filter_map(|l| l.at(world)) {
+                for light in &self.lights {
+                    let Some(added) = light.at(world) else {
+                        continue;
+                    };
+                    let hidden = light
+                        .shadows_from
+                        .is_some_and(|from| self.walls.iter().any(|w| crosses(from, world, *w)));
+                    if hidden {
+                        continue;
+                    }
                     for (s, a) in sum.iter_mut().zip(added) {
                         *s += a;
                     }

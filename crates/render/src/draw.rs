@@ -475,6 +475,7 @@ pub(crate) fn build_with_nodes(
     let layout = orbe_ui::layout(tree);
     let mut popups = Vec::new();
     let mut lights = Vec::new();
+    let mut walls = Vec::new();
     let mut sun: Option<[f32; 3]> = None;
     let mut stack = vec![Frame {
         node: tree.root(),
@@ -718,6 +719,11 @@ pub(crate) fn build_with_nodes(
                 "PointLight2D" if !f.fixed && lights.len() < MAX_LIGHTS => {
                     lights.extend(lights::point(tree, textures, f.node, world));
                 }
+                "LightOccluder2D" if !f.fixed => {
+                    if let Some(points) = point_list(tree, f.node, "polygon", 2) {
+                        lights::wall(&points, world, &mut walls);
+                    }
+                }
                 "DirectionalLight2D" if !f.fixed => {
                     if let Some(added) = lights::sun(tree, f.node) {
                         let sum = sun.get_or_insert([0.0; 3]);
@@ -799,7 +805,11 @@ pub(crate) fn build_with_nodes(
         for (a, s) in ambient.iter_mut().zip(sun.unwrap_or_default()) {
             *a += s;
         }
-        list.lighting = Some(Lighting { ambient, lights });
+        list.lighting = Some(Lighting {
+            ambient,
+            lights,
+            walls,
+        });
     } else if let Some(tint) = tint {
         for item in list.items.iter_mut().filter(|i| !i.fixed) {
             item.color = multiply(item.color, tint);
@@ -921,6 +931,39 @@ mod tests {
         let sun = t.add_child(root, "Sun", "DirectionalLight2D").unwrap();
         t.set_property(sun, "energy", Variant::Float(0.5)).unwrap();
         assert_eq!(build_draw_list(&t).lighting.unwrap().ambient, [0.5; 3]);
+    }
+
+    #[test]
+    fn an_occluder_casts_a_shadow_from_a_light_that_wants_them() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(100.0, 40.0)))
+            .unwrap();
+        let lamp = t.add_child(root, "Lamp", "PointLight2D").unwrap();
+        t.set_property(lamp, "position", Variant::Vec2(Vec2::new(10.0, 20.0)))
+            .unwrap();
+        let wall = t.add_child(root, "Wall", "LightOccluder2D").unwrap();
+        let points = [(40.0, 10.0), (44.0, 10.0), (44.0, 30.0), (40.0, 30.0)]
+            .map(|(x, y)| Variant::Vec2(Vec2::new(x, y)));
+        t.set_property(wall, "polygon", Variant::Array(points.to_vec()))
+            .unwrap();
+        let behind = |t: &SceneTree| {
+            let black = Color::new(0.0, 0.0, 0.0, 1.0);
+            let image = crate::render(&build_draw_list(t), 100, 40, black).unwrap();
+            image.pixels()[(20 * 100 + 60) * 4]
+        };
+        assert!(behind(&t) > 100);
+        t.set_property(lamp, "shadow_enabled", Variant::Bool(true))
+            .unwrap();
+        assert_eq!(behind(&t), 0);
     }
 
     #[test]

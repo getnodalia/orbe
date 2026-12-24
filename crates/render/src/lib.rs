@@ -37,7 +37,7 @@ pub use draw::{
     MAX_POLYGON_POINTS,
 };
 pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
-pub use lights::{Light, Lighting, MAX_LIGHTS, PLAIN_RADIUS};
+pub use lights::{Light, Lighting, MAX_LIGHTS, MAX_WALLS, PLAIN_RADIUS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };

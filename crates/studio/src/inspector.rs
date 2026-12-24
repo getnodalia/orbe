@@ -778,6 +778,12 @@ fn light_2d_section(kind: &str) -> Section {
                 Variant::Float(1.0),
             ),
             spec("offset", "Offset", Field::Vec2, Variant::Vec2(Vec2::ZERO)),
+            spec(
+                "shadow_enabled",
+                "Shadows",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
         ]);
     }
     Section {

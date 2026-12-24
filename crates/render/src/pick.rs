@@ -251,6 +251,16 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
                 lines: moved(&lines, world),
             }
         }
+        "LightOccluder2D" => {
+            let mut points = collision::points(tree, node, "polygon");
+            points.extend(points.first().copied());
+            let lines = vec![(points, false)];
+            Guide::Shape {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: moved(&lines, world),
+                active: true,
+            }
+        }
         "Path2D" => {
             let mut points = collision::points(tree, node, "points");
             if on("closed", false) {
