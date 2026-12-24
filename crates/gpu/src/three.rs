@@ -19,9 +19,9 @@ const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 const STRIDE: u64 = 32;
 /// Floats one light takes in the frame's uniform.
 const LIGHT_FLOATS: usize = 20;
-/// Floats in the frame's uniform: view matrix, projection, eye, ambient, count, the shadow views
-/// and the lights.
-const FRAME_FLOATS: usize = 16 + 4 * 4 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS;
+/// Floats in the frame's uniform: view matrix, projection, eye, ambient, count, fog, sky, the
+/// camera's axes, the shadow views and the lights.
+const FRAME_FLOATS: usize = 16 + 4 * 11 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS;
 /// Floats in one object's uniform: two matrices, colour and settings.
 const OBJECT_FLOATS: usize = 16 + 16 + 4 + 4 + 4;
 
@@ -106,7 +106,17 @@ struct Frame {
     projection: vec4<f32>,
     eye: vec4<f32>,
     ambient: vec4<f32>,
+    // Lights, exposure.
     count: vec4<f32>,
+    // Colour and density; no density is no fog.
+    fog: vec4<f32>,
+    sky_top: vec4<f32>,
+    sky_horizon: vec4<f32>,
+    sky_ground: vec4<f32>,
+    // The camera's right, up and forward, each scaled to reach the edge of the picture.
+    right: vec4<f32>,
+    up: vec4<f32>,
+    forward: vec4<f32>,
     shadows: array<mat4x4<f32>, 16>,
     lights: array<Light, 128>,
 };
@@ -179,6 +189,12 @@ fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, d
 
 const PI: f32 = 3.14159265358979;
 
+// The colour thickened by the fog between it and the eye.
+fn fogged(rgb: vec3<f32>, position: vec3<f32>) -> vec3<f32> {
+    let part = 1.0 - exp(-frame.fog.w * length(position - frame.eye.xyz));
+    return mix(rgb, frame.fog.rgb, clamp(part, 0.0, 1.0));
+}
+
 @fragment
 fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
     let flags = u32(object.surface.w);
@@ -191,7 +207,10 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         alpha = alpha * t.a;
     }
     if (object.surface.z >= 0.0 && alpha < object.surface.z) { discard; }
-    if ((flags & 4u) != 0u) { return vec4<f32>(clamp(albedo, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0); }
+    if ((flags & 4u) != 0u) {
+        let plain = clamp(albedo, vec3<f32>(0.0), vec3<f32>(1.0));
+        return vec4<f32>(fogged(plain, v.world), 1.0);
+    }
     var n = v.normal;
     if (!front) { n = -n; }
     let length_squared = dot(n, n);
@@ -247,8 +266,33 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         let seen = visible(i, v.world, n, l, distance);
         out = out + (diffuse + specular) * frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
     }
-    out = out + object.emission.rgb;
-    return vec4<f32>(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+    out = (out + object.emission.rgb) * frame.count.y;
+    return vec4<f32>(fogged(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world), 1.0);
+}
+
+struct SkyOut {
+    @builtin(position) clip: vec4<f32>,
+    @location(0) at: vec2<f32>,
+};
+
+@vertex
+fn vs_sky(@builtin(vertex_index) i: u32) -> SkyOut {
+    var out: SkyOut;
+    let p = vec2<f32>(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - vec2<f32>(1.0, 1.0);
+    out.clip = vec4<f32>(p, 0.0, 1.0);
+    out.at = p;
+    return out;
+}
+
+@fragment
+fn fs_sky(v: SkyOut) -> @location(0) vec4<f32> {
+    let towards = frame.right.xyz * v.at.x + frame.up.xyz * v.at.y + frame.forward.xyz;
+    var up = 0.0;
+    if (dot(towards, towards) > 0.0) { up = normalize(towards).y; }
+    var other = frame.sky_top.rgb;
+    if (up < 0.0) { other = frame.sky_ground.rgb; }
+    let rgb = mix(frame.sky_horizon.rgb, other, sqrt(clamp(abs(up), 0.0, 1.0)));
+    return vec4<f32>(clamp(rgb, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
 }
 "#;
 
@@ -306,6 +350,7 @@ struct ShadowMaps {
 
 pub(crate) struct Pipelines {
     scene: wgpu::RenderPipeline,
+    sky: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     resolve: wgpu::RenderPipeline,
     frame_layout: wgpu::BindGroupLayout,
@@ -466,8 +511,43 @@ impl Pipelines {
             multiview_mask: None,
             cache: None,
         });
+        // A triangle over the whole picture, behind everything that is drawn after it.
+        let sky = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("orbe 3d sky"),
+            layout: Some(
+                &device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                    label: Some("orbe 3d sky"),
+                    bind_group_layouts: &[Some(&frame_layout)],
+                    immediate_size: 0,
+                }),
+            ),
+            vertex: wgpu::VertexState {
+                module: &module,
+                entry_point: Some("vs_sky"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                buffers: &[],
+            },
+            primitive: wgpu::PrimitiveState::default(),
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: DEPTH_FORMAT,
+                depth_write_enabled: Some(false),
+                depth_compare: Some(wgpu::CompareFunction::Always),
+                stencil: wgpu::StencilState::default(),
+                bias: wgpu::DepthBiasState::default(),
+            }),
+            multisample: wgpu::MultisampleState::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &module,
+                entry_point: Some("fs_sky"),
+                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                targets: &target,
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
         Pipelines {
             scene,
+            sky,
             shadow,
             resolve,
             frame_layout,
@@ -550,7 +630,29 @@ fn frame_uniform(
     out.extend([eye.x, eye.y, eye.z, 0.0]);
     let a = scene.ambient;
     out.extend([finite(a.r, 0.0), finite(a.g, 0.0), finite(a.b, 0.0), 0.0]);
-    out.extend([lights.len() as f32, 0.0, 0.0, 0.0]);
+    let env = &scene.environment;
+    out.extend([
+        lights.len() as f32,
+        finite(env.exposure, 0.0).max(0.0),
+        0.0,
+        0.0,
+    ]);
+    let rgb = |c: Color| [unit(c.r), unit(c.g), unit(c.b)];
+    let [r, g, b] = env.fog.map_or([0.0; 3], |f| rgb(f.color));
+    let density = env.fog.map_or(0.0, |f| finite(f.density, 0.0).max(0.0));
+    out.extend([r, g, b, density]);
+    let sky = env.sky.map_or([[0.0; 3]; 3], |s| {
+        [rgb(s.top), rgb(s.horizon), rgb(s.ground)]
+    });
+    out.extend(sky.iter().flat_map(|[r, g, b]| [*r, *g, *b, 0.0]));
+    let axis = |v: Vec3| camera.world.transform_point(v) - eye;
+    for v in [
+        axis(Vec3::X) * (aspect / focal),
+        axis(Vec3::Y) * (1.0 / focal),
+        axis(-Vec3::Z),
+    ] {
+        out.extend([v.x, v.y, v.z, 0.0]);
+    }
     let start = out.len();
     out.extend(views.iter().take(MAX_SHADOW_VIEWS).flat_map(columns));
     out.resize(start + MAX_SHADOW_VIEWS * 16, 0.0);
@@ -891,6 +993,10 @@ impl Gpu {
         cache.pictures.retain(|_, p| p.frame == now);
         drop(cache);
 
+        let clear = scene
+            .environment
+            .background
+            .map_or(clear, |c| Color::new(c.r, c.g, c.b, 1.0));
         let alpha = unit(clear.a);
         let premul = |v: f32| f64::from(unit(v) * alpha);
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
@@ -963,6 +1069,11 @@ impl Gpu {
                 multiview_mask: None,
             });
             if let Some(frame_group) = &frame_group {
+                if scene.environment.sky.is_some() {
+                    pass.set_pipeline(&self.space.sky);
+                    pass.set_bind_group(0, frame_group, &[]);
+                    pass.draw(0..3, 0..1);
+                }
                 pass.set_pipeline(&self.space.scene);
                 pass.set_bind_group(0, frame_group, &[]);
                 for (vertices, indices, count, group) in &draws {

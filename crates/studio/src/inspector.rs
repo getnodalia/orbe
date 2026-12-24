@@ -781,6 +781,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "WorldEnvironment" => out.extend(environment_sections()),
         "MeshInstance3D" => {
             out.push(Section {
                 title: "Mesh",
@@ -993,6 +994,62 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         });
     }
     out
+}
+
+/// What a `WorldEnvironment` says of its sky, light and fog.
+fn environment_sections() -> [Section; 3] {
+    let tint = |key, title, r, g, b| {
+        spec(
+            key,
+            title,
+            Field::Color,
+            Variant::Color(Color::new(r, g, b, 1.0)),
+        )
+    };
+    let flag = |key, title| spec(key, title, Field::Bool, Variant::Bool(false));
+    [
+        Section {
+            title: "Sky",
+            specs: vec![
+                flag("sky_enabled", "Show sky"),
+                tint("sky_top_color", "Above", 0.12, 0.17, 0.26),
+                tint("sky_horizon_color", "Horizon", 0.37, 0.39, 0.41),
+                tint("ground_color", "Ground", 0.033, 0.023, 0.015),
+                tint("background_color", "Background", 0.0, 0.0, 0.0),
+            ],
+        },
+        Section {
+            title: "Lighting",
+            specs: vec![
+                tint("ambient_light_color", "Ambient light", 0.1, 0.1, 0.1),
+                spec(
+                    "ambient_light_energy",
+                    "Energy",
+                    between(0.0, 16.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "tonemap_exposure",
+                    "Exposure",
+                    between(0.0, 16.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+            ],
+        },
+        Section {
+            title: "Fog",
+            specs: vec![
+                flag("fog_enabled", "Fog"),
+                tint("fog_light_color", "Color", 0.23, 0.27, 0.33),
+                spec(
+                    "fog_density",
+                    "Density",
+                    between(0.0, 4.0, 0.001),
+                    Variant::Float(0.01),
+                ),
+            ],
+        },
+    ]
 }
 
 /// The properties the class table declares for `kind` that no hand-made section covers, one
@@ -1214,6 +1271,15 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             "MeshInstance3D",
             "size" | "albedo" | "metallic" | "roughness" | "emission" | "emission_energy",
         ) if is_model_path(&text("mesh")) => false,
+        ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
+            matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
+        }
+        ("WorldEnvironment", "background_color") => {
+            !matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
+        }
+        ("WorldEnvironment", "fog_light_color" | "fog_density") => {
+            matches!(tree.property(h, "fog_enabled"), Some(Variant::Bool(true)))
+        }
         (_, "region_rect") => matches!(
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))

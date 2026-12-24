@@ -12,7 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Camera3d, Light, LightKind, Material, Mesh, Object, Scene3d, Skin, MAX_LIGHTS,
+    render3d, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d, Skin,
+    Sky, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -108,6 +109,7 @@ fn scene() -> Scene3d {
         ],
         camera: Some(Camera3d::default()),
         ambient: Color::new(0.1, 0.1, 0.1, 1.0),
+        environment: Environment::default(),
     }
 }
 
@@ -132,6 +134,26 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
         // Only samples exactly on an edge may fall to the other side.
         assert!(share < 0.005, "{w}x{h}: {share} of the pixels differ");
     }
+    // Sky, fog and exposure agree too.
+    let mut outdoors = scene.clone();
+    outdoors.environment = Environment {
+        background: None,
+        sky: Some(Sky {
+            top: Color::new(0.1, 0.2, 0.6, 1.0),
+            horizon: Color::new(0.6, 0.6, 0.6, 1.0),
+            ground: Color::new(0.1, 0.08, 0.05, 1.0),
+        }),
+        fog: Some(Fog {
+            color: Color::new(0.5, 0.55, 0.6, 1.0),
+            density: 0.15,
+        }),
+        exposure: 0.8,
+    };
+    let reference = render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 3);
+    assert!(share < 0.005, "outdoors: {share} of the pixels differ");
+    assert!(differing(&reference, &render3d(&scene, 160, 120, CLEAR).unwrap(), 8) > 0.2);
     // The second picture of the same scene comes from what is already on the card.
     let again = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
     assert_eq!(again, gpu.render3d(&scene, 160, 120, CLEAR).unwrap());

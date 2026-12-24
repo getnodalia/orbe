@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Reads a scene tree into what the 3D rasteriser draws.
 
+use crate::environment::{self, Environment};
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, picture_mesh, Model3d, ModelPart, Models, Skin};
@@ -110,6 +111,8 @@ pub struct Scene3d {
     pub camera: Option<Camera3d>,
     /// Light that reaches every surface from every direction.
     pub ambient: Color,
+    /// The sky, the fog and the rest of what surrounds the scene.
+    pub environment: Environment,
 }
 
 impl Default for Scene3d {
@@ -119,6 +122,7 @@ impl Default for Scene3d {
             lights: Vec::new(),
             camera: None,
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
+            environment: Environment::default(),
         }
     }
 }
@@ -132,14 +136,14 @@ fn number(v: &Variant) -> Option<f32> {
     n.is_finite().then_some(n)
 }
 
-fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
+pub(crate) fn color(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Color> {
     match tree.property(h, key)? {
         Variant::Color(c) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => Some(*c),
         _ => None,
     }
 }
 
-fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32> {
+pub(crate) fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32> {
     tree.property(h, key).and_then(number)
 }
 
@@ -405,6 +409,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
     if let Some(c) = color(tree, tree.root(), "ambient") {
         scene.ambient = c;
     }
+    let mut surrounded = false;
     let mut stack = vec![(tree.root(), Mat4::IDENTITY)];
     while let Some((h, parent)) = stack.pop() {
         let Some(node) = tree.node(h) else { continue };
@@ -416,6 +421,13 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             continue;
         }
         match node.kind() {
+            // The first one in the scene rules.
+            "WorldEnvironment" if !surrounded => {
+                surrounded = true;
+                let (environment, ambient) = environment::read(tree, h);
+                scene.environment = environment;
+                scene.ambient = ambient.unwrap_or(scene.ambient);
+            }
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 if let Some(path) = model_of(tree, h) {
                     let model = models.get(path);

@@ -34,6 +34,11 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 .or(of_mesh);
             set.extend(material.map(material_values).unwrap_or_default());
         }
+        "WorldEnvironment" => {
+            if let Some(environment) = resource("environment") {
+                set.extend(environment_values(environment, resources));
+            }
+        }
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
             if let Some(Variant::Color(c)) = node.properties().get("light_color") {
                 set.push(("color", Variant::Color(c.to_linear())));
@@ -51,6 +56,50 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
 
 /// The place, turn and size of a transform: three rows of its axes and then its origin. One that
 /// is squashed flat or is not numbers is no use.
+/// What an `Environment` resource says, as the properties of the node that holds it. Its colours
+/// are written for a screen and Orbe lights with linear ones.
+fn environment_values(environment: &SubResource, resources: &Resources) -> Values {
+    let properties = &environment.properties;
+    let number_of = |key: &str| properties.get(key).and_then(number);
+    let colour = |of: &SubResource, key: &str| match of.properties.get(key) {
+        Some(Variant::Color(c)) => Some(Variant::Color(c.to_linear())),
+        _ => None,
+    };
+    let mut set = Vec::new();
+    // Background: 1 a colour, 2 a sky. Ambient source: 2 a colour.
+    match number_of("background_mode").map(|m| m as i64) {
+        Some(1) => {
+            set.extend(colour(environment, "background_color").map(|c| ("background_color", c)))
+        }
+        Some(2) => {
+            set.push(("sky_enabled", Variant::Bool(true)));
+            let sky = properties.get("sky").and_then(|v| used(v, resources));
+            let material = sky.and_then(|s| used(s.properties.get("sky_material")?, resources));
+            if let Some(m) = material {
+                let from = [
+                    ("sky_top_color", "sky_top_color"),
+                    ("sky_horizon_color", "sky_horizon_color"),
+                    ("ground_color", "ground_bottom_color"),
+                ];
+                set.extend(
+                    from.into_iter()
+                        .filter_map(|(to, key)| Some((to, colour(m, key)?))),
+                );
+            }
+        }
+        _ => {}
+    }
+    set.extend(colour(environment, "ambient_light_color").map(|c| ("ambient_light_color", c)));
+    set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
+    for key in ["ambient_light_energy", "fog_density", "tonemap_exposure"] {
+        set.extend(number_of(key).map(|n| (key, Variant::Float(n))));
+    }
+    if let Some(Variant::Bool(on)) = properties.get("fog_enabled") {
+        set.push(("fog_enabled", Variant::Bool(*on)));
+    }
+    set
+}
+
 /// The surface a region uses, as what it is made of.
 fn walkable(
     key: &'static str,
@@ -422,5 +471,35 @@ mod tests {
         assert_eq!(got(&t, "Bulb", "light_energy"), None);
         assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
         assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
+    }
+
+    #[test]
+    fn a_world_environment_keeps_its_sky_and_fog() {
+        let t = scene(
+            "[sub_resource type=\"ProceduralSkyMaterial\" id=\"m\"]\n\
+             sky_top_color = Color(0, 0, 1, 1)\n\
+             ground_bottom_color = Color(0, 1, 0, 1)\n\
+             [sub_resource type=\"Sky\" id=\"s\"]\n\
+             sky_material = SubResource(\"m\")\n\
+             [sub_resource type=\"Environment\" id=\"e\"]\n\
+             background_mode = 2\n\
+             sky = SubResource(\"s\")\n\
+             fog_enabled = true\n\
+             fog_density = 0.05\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
+             environment = SubResource(\"e\")\n",
+        );
+        let colour = |key| got(&t, "World", key);
+        assert_eq!(colour("sky_enabled"), Some(Variant::Bool(true)));
+        assert_eq!(
+            colour("sky_top_color"),
+            Some(Variant::Color(Color::new(0.0, 0.0, 1.0, 1.0)))
+        );
+        assert_eq!(
+            colour("ground_color"),
+            Some(Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)))
+        );
+        assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
     }
 }

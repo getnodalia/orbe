@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
+use crate::environment::Sky;
 use crate::light::{rig, Rig};
 use crate::model::Skin;
 use crate::scene::{Camera3d, Material, Object, Scene3d};
@@ -149,7 +150,7 @@ fn shade(
         out = out + mul(diffuse + specular, radiance);
     }
     let e = material.emission;
-    out = out + Vec3::new(e.r, e.g, e.b);
+    out = (out + Vec3::new(e.r, e.g, e.b)) * lighting.exposure;
     [
         finite_or_zero(out.x).clamp(0.0, 1.0),
         finite_or_zero(out.y).clamp(0.0, 1.0),
@@ -181,6 +182,8 @@ fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
 struct Lighting {
     rig: Rig,
     maps: Maps,
+    /// What the light on surfaces is multiplied by.
+    exposure: f32,
 }
 
 struct Target {
@@ -295,7 +298,7 @@ fn fill(
             } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
                 continue;
             }
-            let rgb = shade(
+            let mut rgb = shade(
                 world,
                 normal,
                 view.eye,
@@ -303,6 +306,13 @@ fn fill(
                 &view.lighting,
                 scene.ambient,
             );
+            if let Some(fog) = &scene.environment.fog {
+                let part = fog.amount((world - view.eye).length());
+                let into = [fog.color.r, fog.color.g, fog.color.b];
+                for (c, f) in rgb.iter_mut().zip(into) {
+                    *c += (finite_or_zero(f).clamp(0.0, 1.0) - *c) * part;
+                }
+            }
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
                 *d = depth;
                 *px = [rgb[0], rgb[1], rgb[2], 1.0];
@@ -366,6 +376,27 @@ fn draw_object(
     }
 }
 
+/// A colour as an opaque pixel of the target.
+fn opaque(c: Color) -> [f32; 4] {
+    let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
+    [part(c.r), part(c.g), part(c.b), 1.0]
+}
+
+/// Fills the target with the sky, seen along the way of each sample.
+fn draw_sky(sky: &Sky, view: &View, target: &mut Target) {
+    let (width, height) = (target.width.max(1), target.height as f32);
+    let camera = &view.camera.world;
+    let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
+    let (right, up, forward) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
+    let across = view.aspect / view.focal;
+    for (i, px) in target.color.iter_mut().enumerate() {
+        let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
+        let y = 1.0 - ((i / width) as f32 + 0.5) / height * 2.0;
+        let towards = right * (x * across) + up * (y / view.focal) + forward;
+        *px = opaque(sky.at(towards));
+    }
+}
+
 /// Draws `scene` into a new `width` x `height` image on a background of `clear`. Without a camera
 /// only the background is drawn. Edges are anti-aliased by drawing at twice the size and
 /// averaging, unless the image is too large for that.
@@ -394,7 +425,10 @@ pub fn render3d(
             0.0
         }
     };
-    let background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    let mut background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    if let Some(c) = scene.environment.background {
+        background = opaque(c);
+    }
     let mut target = Target {
         width: w,
         height: h,
@@ -413,13 +447,21 @@ pub fn render3d(
         if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
             let rig = rig(scene);
             let maps = Maps::new(scene, &rig);
+            let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
             let view = View {
-                lighting: Lighting { rig, maps },
+                lighting: Lighting {
+                    rig,
+                    maps,
+                    exposure,
+                },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
                 aspect: width as f32 / height as f32,
                 eye: camera.world.transform_point(Vec3::ZERO),
             };
+            if let Some(sky) = &scene.environment.sky {
+                draw_sky(sky, &view, &mut target);
+            }
             for object in &scene.objects {
                 draw_object(object, scene, &view, &view_matrix, &mut target);
             }
@@ -450,6 +492,7 @@ pub fn render3d(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment::{Environment, Fog};
     use crate::light::{rig, Light, LightKind, MAX_LIGHTS};
     use crate::mesh::Mesh;
     use std::sync::Arc;
@@ -479,6 +522,7 @@ mod tests {
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+            environment: Environment::default(),
         }
     }
 
@@ -510,6 +554,42 @@ mod tests {
             let side = img.pixel(4, 16).unwrap();
             assert!(side[1] > side[0], "edge should be green: {side:?}");
         }
+    }
+
+    #[test]
+    fn a_sky_is_drawn_behind_and_fog_takes_far_things() {
+        let mut s = scene(vec![cube_at(-30.0, 8.0, Color::new(1.0, 0.0, 0.0, 1.0))]);
+        s.environment.sky = Some(Sky {
+            top: Color::new(0.0, 0.0, 1.0, 1.0),
+            horizon: Color::new(1.0, 1.0, 1.0, 1.0),
+            ground: Color::new(0.0, 0.0, 0.0, 1.0),
+        });
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        let (top, low) = (img.pixel(16, 0).unwrap(), img.pixel(16, 31).unwrap());
+        assert!(top[2] > top[0], "{top:?}");
+        assert!(low[0] == low[2] && low[0] < top[2], "{low:?}");
+        let clear = img.pixel(16, 16).unwrap();
+        s.environment.fog = Some(Fog {
+            color: Color::new(0.0, 1.0, 0.0, 1.0),
+            density: 1.0,
+        });
+        let hidden = render3d(&s, 32, 32, CLEAR).unwrap().pixel(16, 16).unwrap();
+        assert!(clear[0] > clear[1], "{clear:?}");
+        assert_eq!(hidden, [0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn exposure_dims_surfaces_and_a_background_replaces_the_clear_one() {
+        let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(0.5, 0.5, 0.5, 1.0))]);
+        let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
+        s.environment = Environment {
+            background: Some(Color::new(0.0, 1.0, 0.0, 1.0)),
+            exposure: 0.25,
+            ..Environment::default()
+        };
+        let img = render3d(&s, 16, 16, CLEAR).unwrap();
+        assert!(img.pixel(8, 8).unwrap()[0] < lit[0]);
+        assert_eq!(img.pixel(0, 0), Some([0, 255, 0, 255]));
     }
 
     #[test]
@@ -691,6 +771,7 @@ mod tests {
                 ..Camera3d::default()
             }),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+            environment: Environment::default(),
         }
     }
 
@@ -823,7 +904,11 @@ mod tests {
         };
         let rig = Rig::default();
         let maps = Maps::new(&Scene3d::default(), &rig);
-        let lighting = Lighting { rig, maps };
+        let lighting = Lighting {
+            rig,
+            maps,
+            exposure: 1.0,
+        };
         let eye = Vec3::new(0.0, 0.0, 2.0);
         let black = Color::new(0.0, 0.0, 0.0, 1.0);
         let [r, g, b] = shade(
