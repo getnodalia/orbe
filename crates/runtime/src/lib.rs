@@ -52,6 +52,7 @@ mod rays;
 mod remote;
 mod rows;
 mod saves;
+mod solids;
 mod sound;
 mod space;
 mod spawning;
@@ -79,6 +80,7 @@ use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
 use orbe_script::{Host, Script, ScriptError, Stop, Vm};
+pub use solids::Shaper;
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
@@ -163,6 +165,7 @@ pub struct Game {
     seed: u64,
     tweens: tweens::Tweens,
     saves: saves::Saves,
+    shaper: Option<Shaper>,
 }
 
 /// The view of the game a running script gets.
@@ -584,6 +587,15 @@ impl Game {
         self.saves.set_folder(folder);
     }
 
+    /// Says how the triangles of a CSG solid are had, so those with `use_collision` are stood on
+    /// and bumped into, now and in the scenes that come later.
+    pub fn set_shaper(&mut self, shaper: Shaper) {
+        for h in self.tree.subtree(self.tree.root()) {
+            solids::make(&mut self.tree, &shaper, h);
+        }
+        self.shaper = Some(shaper);
+    }
+
     /// Says how long the animations of the models last, so that one that does not loop can
     /// stop and call `_animation_finished`.
     pub fn set_model_clips(&mut self, clips: ClipLengths) {
@@ -633,6 +645,7 @@ impl Game {
                 .map_or(0, |d| d.as_nanos() as u64),
             tweens: tweens::Tweens::default(),
             saves: saves::Saves::default(),
+            shaper: None,
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -676,6 +689,9 @@ impl Game {
         for &h in nodes {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
+            if let Some(shaper) = &self.shaper {
+                solids::make(&mut self.tree, shaper, h);
+            }
             listeners(&mut self.tree, h, "ready", &[], &mut self.orders.mail);
             let Some(Variant::Str(source)) = self.tree.property(h, "script") else {
                 continue;

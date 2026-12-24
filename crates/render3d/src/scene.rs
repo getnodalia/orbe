@@ -501,16 +501,23 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
 /// same shape is made of. Empty for a node that draws nothing.
 pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
     let built;
-    let meshes: Vec<&Mesh> = match model_of(tree, h) {
-        Some(path) => models
-            .get(path)
-            .map_or(&[][..], |m| &m.parts)
-            .iter()
-            .map(|part| part.mesh.as_ref())
-            .collect(),
-        None => {
-            built = mesh_of(tree, h);
-            built.iter().collect()
+    let solid;
+    let kind = tree.node(h).map_or("", |n| n.kind());
+    let meshes: Vec<&Mesh> = if csg_scene::is_csg(kind) {
+        solid = csg_scene::parts(tree, h, models);
+        solid.iter().map(|part| part.mesh.as_ref()).collect()
+    } else {
+        match model_of(tree, h) {
+            Some(path) => models
+                .get(path)
+                .map_or(&[][..], |m| &m.parts)
+                .iter()
+                .map(|part| part.mesh.as_ref())
+                .collect(),
+            None => {
+                built = mesh_of(tree, h);
+                built.iter().collect()
+            }
         }
     };
     meshes

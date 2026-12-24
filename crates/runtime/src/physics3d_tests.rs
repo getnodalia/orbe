@@ -542,3 +542,28 @@ fn a_car_rides_on_its_wheels_drives_and_steers() {
     go(&mut g, 180);
     assert!(vec_of(&g, car, "velocity").length() < 0.3, "it stops");
 }
+
+#[test]
+fn a_csg_floor_with_collision_holds_what_falls_on_it() {
+    let mut t = SceneTree::new("World", "Node3D").unwrap();
+    let ground = add(
+        &mut t,
+        "Ground",
+        "CSGBox3D",
+        &[("use_collision", Variant::Bool(true))],
+    );
+    let mut game = Game::new(t, InputMap::new());
+    game.set_shaper(Box::new(|_, _| {
+        let at = |x: f32, z: f32| Vec3::new(x, 0.0, z);
+        vec![
+            [at(-5.0, -5.0), at(-5.0, 5.0), at(5.0, 5.0)],
+            [at(-5.0, -5.0), at(5.0, 5.0), at(5.0, -5.0)],
+        ]
+    }));
+    let body = game.tree().find(ground, "CSGSolid").unwrap();
+    assert_eq!(
+        game.tree().node(body).map(|n| n.kind()),
+        Some("StaticBody3D")
+    );
+    assert!(game.tree().property(body, "faces").is_some());
+}

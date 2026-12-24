@@ -53,13 +53,15 @@ impl Play {
         scenes: SceneLoader,
         autoload: &[(String, String)],
     ) -> Play {
-        Play {
+        let mut play = Play {
             game: Game::with_globals(tree.clone(), input, scenes, autoload),
             frames: 0,
             pads: orbe_pad::Pads::new(),
             reported: 0,
             knows: None,
-        }
+        };
+        play.cut_solids();
+        play
     }
 
     /// Says where the game keeps what its scripts save.
@@ -73,6 +75,14 @@ impl Play {
             self.knows = Some(generation);
             self.game.set_model_clips(lengths());
         }
+    }
+
+    /// Says how CSG solids are cut, so those that collide can be stood on. The model files a
+    /// CSG mesh names are not at hand here.
+    fn cut_solids(&mut self) {
+        self.game.set_shaper(Box::new(|tree, h| {
+            orbe_render3d::node_triangles(tree, h, &Default::default())
+        }));
     }
 
     /// The scene as the game has changed it so far.

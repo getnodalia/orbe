@@ -184,6 +184,10 @@ impl Content {
             &self.project.autoload,
         );
         game.set_model_clips(self.models.clip_lengths());
+        let models = self.models.clone();
+        game.set_shaper(Box::new(move |tree, h| {
+            orbe_render3d::node_triangles(tree, h, &models)
+        }));
         game
     }
 
