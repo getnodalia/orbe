@@ -36,6 +36,7 @@ mod output;
 pub(crate) mod script;
 mod signals;
 mod space;
+mod thumbs;
 mod tiles;
 pub(crate) mod timeline;
 

@@ -2,8 +2,9 @@
 //! The project's files, under the scene tree: browse the folder `res://` means, open a scene
 //! with a double click, or put a model or an image into the scene.
 
+use super::thumbs::Thumbs;
 use super::*;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 /// The most entries a folder shows; a folder with more says so.
 const SHOWN: usize = 500;
@@ -55,6 +56,8 @@ pub(crate) struct Entry {
     pub(crate) path: PathBuf,
     pub(crate) name: String,
     pub(crate) kind: Kind,
+    /// When an image was last written, so its thumbnail follows it.
+    written: Option<SystemTime>,
 }
 
 /// Where the panel is looking.
@@ -65,6 +68,7 @@ pub(crate) struct Files {
     listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
     /// The file being given another name, and what has been typed.
     renaming: Option<Naming>,
+    thumbs: Thumbs,
 }
 
 /// A name being typed for a file.
@@ -97,7 +101,15 @@ pub(crate) fn list(folder: &Path) -> (Vec<Entry>, bool) {
         }
         let path = entry.path();
         let kind = Kind::of(&path, path.is_dir());
-        entries.push(Entry { path, name, kind });
+        let written = (kind == Kind::Image)
+            .then(|| entry.metadata().ok()?.modified().ok())
+            .flatten();
+        entries.push(Entry {
+            path,
+            name,
+            kind,
+            written,
+        });
     }
     entries.sort_by(|a, b| {
         (a.kind != Kind::Folder, a.name.to_lowercase())
@@ -159,7 +171,7 @@ impl Studio {
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 if !self.files.below.as_os_str().is_empty()
-                    && file_row(ui, look, "chevron-left", &tr("Back"), true).clicked()
+                    && file_row(ui, look, "chevron-left", &tr("Back"), true, None).clicked()
                 {
                     into = self.files.below.parent().map(Path::to_path_buf);
                 }
@@ -184,7 +196,16 @@ impl Studio {
                         continue;
                     }
                     let usable = entry.kind != Kind::Other;
-                    let row = file_row(ui, look, entry.kind.icon(), &entry.name, usable);
+                    // Only rows that show ask for their picture.
+                    let thumb = entry
+                        .written
+                        .filter(|_| {
+                            let next = ui.available_rect_before_wrap().top();
+                            next < ui.clip_rect().bottom()
+                                && next + layout::NAV_ROW > ui.clip_rect().top()
+                        })
+                        .and_then(|when| self.files.thumbs.get(ui.ctx(), &entry.path, when));
+                    let row = file_row(ui, look, entry.kind.icon(), &entry.name, usable, thumb);
                     let row = match entry.kind {
                         Kind::Scene => row.on_hover_text(tr("Double-click to open")),
                         Kind::Model | Kind::Image => {
@@ -351,7 +372,14 @@ impl Studio {
 }
 
 /// One file: its icon, then its name, filled softly under the pointer.
-fn file_row(ui: &mut Ui, look: &Look, icon: &str, name: &str, usable: bool) -> egui::Response {
+fn file_row(
+    ui: &mut Ui,
+    look: &Look,
+    icon: &str,
+    name: &str,
+    usable: bool,
+    thumb: Option<egui::TextureHandle>,
+) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(
         egui::vec2(ui.available_width(), layout::NAV_ROW),
@@ -374,7 +402,21 @@ fn file_row(ui: &mut Ui, look: &Look, icon: &str, name: &str, usable: bool) -> e
         pos2(rect.left() + 10.0, rect.center().y - glyph::SIZE / 2.0),
         egui::vec2(glyph::SIZE, glyph::SIZE),
     );
-    glyph::paint(ui, icon_rect, icon, color(p.text_secondary));
+    match thumb {
+        // The picture itself, a little larger than an icon, in the same place.
+        Some(picture) => {
+            let size = picture.size_vec2();
+            let side = icon_rect.width() + 4.0;
+            let size = size * (side / size.x.max(size.y).max(1.0));
+            ui.painter().image(
+                picture.id(),
+                Rect::from_center_size(icon_rect.center(), size),
+                Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                egui::Color32::WHITE,
+            );
+        }
+        None => glyph::paint(ui, icon_rect, icon, color(p.text_secondary)),
+    }
     let left = icon_rect.right() + 8.0;
     let mut job = egui::text::LayoutJob::simple_singleline(
         name.to_owned(),
