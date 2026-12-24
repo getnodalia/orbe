@@ -22,7 +22,7 @@ mod interp;
 mod lexer;
 mod parser;
 
-pub use interp::{Host, Limits, NoHost, Stop, Vm};
+pub use interp::{Host, Limits, NoHost, Step, Stop, Vm};
 pub use parser::Script;
 
 use std::fmt;

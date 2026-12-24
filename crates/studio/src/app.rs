@@ -303,6 +303,8 @@ pub struct Studio {
     pub(crate) play: Option<Play>,
     /// The breakpoint the running game is held at.
     pub(crate) stopped: Option<(String, orbe_script::Stop)>,
+    /// The step after that stop being looked at; zero is the stop itself.
+    pub(crate) stop_step: usize,
     /// The sound output of the running game, opened when it first asks for a sound.
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
@@ -395,6 +397,7 @@ impl Studio {
             exporting: None,
             play: None,
             stopped: None,
+            stop_step: 0,
             speaker: None,
             view_rect: None,
             shown: None,
@@ -1305,6 +1308,7 @@ impl Studio {
             orbe_render::letter_widths(tree, textures, h, text)
         });
         self.stopped = game.take_stop();
+        self.stop_step = 0;
         let news = game.news();
         let sounds = game.take_sounds();
         if let Some(news) = news {

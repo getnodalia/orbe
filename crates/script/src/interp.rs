@@ -58,18 +58,49 @@ impl Host for NoHost {
     }
 }
 
-/// The variables a script had when it first reached a line that asks to stop. The script is not
-/// held there: it goes on, and this is what it saw.
+/// The variables a script had when it first reached a line that asks to stop, and after each line
+/// it ran from there. The script is not held there: it goes on, and this is what it saw.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Stop {
     /// The line reached, counted from 1.
     pub line: u32,
     /// The variables seen from that line, those of the function first and the script's after.
     pub variables: Vec<(String, Variant)>,
+    /// The lines run next, as each was about to run, until the call ended.
+    pub after: Vec<Step>,
+}
+
+/// One line run after a [`Stop`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct Step {
+    /// The line, counted from 1.
+    pub line: u32,
+    /// The variables seen from it.
+    pub variables: Vec<(String, Variant)>,
 }
 
 /// The most variables a [`Stop`] keeps.
 const MAX_STOPPED: usize = 200;
+/// The most [`Step`]s it keeps.
+const MAX_STEPS: usize = 200;
+/// The most of a list or of a text kept of a value seen.
+const MAX_SEEN: usize = 64;
+
+/// A value cut to what is worth showing, so that keeping many of them stays cheap.
+fn brief(value: &Variant, depth: u32) -> Variant {
+    match value {
+        Variant::Str(s) => Variant::Str(s.chars().take(MAX_SEEN * 4).collect()),
+        Variant::Array(_) if depth >= 2 => Variant::Str("[…]".to_string()),
+        Variant::Array(items) => Variant::Array(
+            items
+                .iter()
+                .take(MAX_SEEN)
+                .map(|v| brief(v, depth + 1))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
 
 /// A script and its global variables.
 pub struct Vm {
@@ -322,7 +353,7 @@ impl Ctx<'_> {
                 break;
             }
             if names.insert(name) {
-                out.push((name.clone(), value.clone()));
+                out.push((name.clone(), brief(value, 0)));
             }
         }
         out
@@ -361,11 +392,25 @@ impl Ctx<'_> {
 
     fn exec_inner(&mut self, s: &Stmt) -> Res<Flow> {
         self.step(s.line)?;
-        if self.stop.is_none() && self.breakpoints.contains(&s.line) {
-            *self.stop = Some(Stop {
-                line: s.line,
-                variables: self.seen(),
-            });
+        let kept = self.stop.as_ref().map(|stop| stop.after.len());
+        match kept {
+            None if self.breakpoints.contains(&s.line) => {
+                *self.stop = Some(Stop {
+                    line: s.line,
+                    variables: self.seen(),
+                    after: Vec::new(),
+                });
+            }
+            Some(kept) if kept < MAX_STEPS => {
+                let step = Step {
+                    line: s.line,
+                    variables: self.seen(),
+                };
+                if let Some(stop) = self.stop.as_mut() {
+                    stop.after.push(step);
+                }
+            }
+            _ => {}
         }
         match &s.kind {
             StmtKind::Let(name, e) => {
