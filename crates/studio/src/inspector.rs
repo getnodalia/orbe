@@ -664,6 +664,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
+        "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
         "AudioStreamPlayer" | "AudioStreamPlayer2D" => out.push(Section {
             title: "Sound",
             specs: [
@@ -749,6 +750,40 @@ fn is_layer_set(name: &str) -> bool {
         || name.ends_with("_layers")
         || matches!(name, "collision_layer" | "visibility_layer")
         || (name.ends_with("_mask") && name != "button_mask")
+}
+
+fn light_2d_section(kind: &str) -> Section {
+    let mut specs = vec![
+        spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+        spec(
+            "energy",
+            "Energy",
+            between(0.0, 16.0, 0.02),
+            Variant::Float(1.0),
+        ),
+        spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
+    ];
+    if kind == "PointLight2D" {
+        specs.extend([
+            spec(
+                "texture",
+                "Texture",
+                Field::Text,
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "texture_scale",
+                "Size",
+                between(0.01, 64.0, 0.02),
+                Variant::Float(1.0),
+            ),
+            spec("offset", "Offset", Field::Vec2, Variant::Vec2(Vec2::ZERO)),
+        ]);
+    }
+    Section {
+        title: "Light source",
+        specs,
+    }
 }
 
 fn generic_sections(kind: &str, root: bool) -> Vec<Section> {

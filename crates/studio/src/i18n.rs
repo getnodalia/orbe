@@ -469,6 +469,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Light", "Claro"),
     ("Light Only", "Solo luz"),
     ("Light and Sky", "Luz y cielo"),
+    ("Light source", "Luz"),
     ("Lighting", "Iluminación"),
     ("Limited", "Con límites"),
     ("Line", "Línea"),

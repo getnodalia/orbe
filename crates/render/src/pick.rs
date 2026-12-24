@@ -4,7 +4,7 @@
 use crate::draw::{build_with_nodes, local_transform_in, Camera, Shape};
 use crate::texture::Textures;
 use orbe_collision as collision;
-use orbe_core::Handle;
+use orbe_core::{Handle, Variant};
 use orbe_math::{Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 
@@ -223,6 +223,34 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
             at,
             lines: Vec::new(),
         },
+        "DirectionalLight2D" => Guide::Mark {
+            at,
+            lines: Vec::new(),
+        },
+        "PointLight2D" => {
+            // The reach of a light without a picture; a picture has its own shape.
+            let scale = collision::number(tree, node, "texture_scale").unwrap_or(1.0);
+            let plain = !matches!(
+                tree.property(node, "texture"),
+                Some(Variant::Str(path)) if !path.is_empty()
+            );
+            let lines = if plain && scale > 0.0 {
+                let radius = crate::lights::PLAIN_RADIUS * scale;
+                let circle = (0..=32_u8)
+                    .map(|i| {
+                        let a = std::f32::consts::TAU * f32::from(i) / 32.0;
+                        Vec2::new(radius * a.cos(), radius * a.sin())
+                    })
+                    .collect();
+                vec![(circle, false)]
+            } else {
+                Vec::new()
+            };
+            Guide::Mark {
+                at,
+                lines: moved(&lines, world),
+            }
+        }
         "Path2D" => {
             let mut points = collision::points(tree, node, "points");
             if on("closed", false) {

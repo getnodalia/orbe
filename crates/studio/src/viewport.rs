@@ -87,8 +87,10 @@ impl Viewport {
         clear: Color,
     ) -> Option<Image> {
         let list = build_draw_list_with(tree, textures);
+        // Lit scenes are drawn by the processor.
         let on_gpu = self
             .device()
+            .filter(|_| list.lighting.is_none())
             .and_then(|g| g.render(&list, width, height, clear).ok());
         match on_gpu {
             Some(image) => Some(image),

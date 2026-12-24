@@ -42,6 +42,8 @@ pub const NODE_KINDS: &[&str] = &[
     "Label",
     "Camera2D",
     "CanvasModulate",
+    "DirectionalLight2D",
+    "PointLight2D",
     "Parallax2D",
     "VisibleOnScreenNotifier2D",
     "CanvasLayer",

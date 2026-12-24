@@ -2,6 +2,7 @@
 //! Turns a scene tree into a painting-ordered list of shapes.
 
 use crate::clip::Clip;
+use crate::lights::{self, Lighting, MAX_LIGHTS};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
@@ -173,6 +174,8 @@ pub struct DrawList {
     pub items: Vec<DrawItem>,
     /// The active camera, or `None` to look at the origin from the top-left corner of the image.
     pub camera: Option<Camera>,
+    /// How the world is lit, or `None` while no 2D light is on.
+    pub lighting: Option<Lighting>,
 }
 
 fn finite(v: Vec2) -> bool {
@@ -471,6 +474,8 @@ pub(crate) fn build_with_nodes(
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
     let mut popups = Vec::new();
+    let mut lights = Vec::new();
+    let mut sun: Option<[f32; 3]> = None;
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
@@ -710,6 +715,17 @@ pub(crate) fn build_with_nodes(
                         tree, textures, f.node, world, z, modulate, &mut list, &mut nodes,
                     );
                 }
+                "PointLight2D" if !f.fixed && lights.len() < MAX_LIGHTS => {
+                    lights.extend(lights::point(tree, textures, f.node, world));
+                }
+                "DirectionalLight2D" if !f.fixed => {
+                    if let Some(added) = lights::sun(tree, f.node) {
+                        let sum = sun.get_or_insert([0.0; 3]);
+                        for (s, a) in sum.iter_mut().zip(added) {
+                            *s += a;
+                        }
+                    }
+                }
                 "Camera2D"
                     if list.camera.is_none()
                         && !matches!(
@@ -776,7 +792,15 @@ pub(crate) fn build_with_nodes(
             Some(Variant::Color(c)) => Some(*c),
             _ => None,
         });
-    if let Some(tint) = tint {
+    if !lights.is_empty() || sun.is_some() {
+        // Lights add to the darkness, so the tint is applied with them rather than to the items.
+        let dark = tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+        let mut ambient = [dark.r, dark.g, dark.b];
+        for (a, s) in ambient.iter_mut().zip(sun.unwrap_or_default()) {
+            *a += s;
+        }
+        list.lighting = Some(Lighting { ambient, lights });
+    } else if let Some(tint) = tint {
         for item in list.items.iter_mut().filter(|i| !i.fixed) {
             item.color = multiply(item.color, tint);
         }
@@ -866,6 +890,37 @@ mod tests {
         assert_eq!(list.items.len(), 1);
         let w = list.items[0].world;
         assert_eq!(w.apply(Vec2::new(1.0, 1.0)), Vec2::new(12.0, 7.0));
+    }
+
+    #[test]
+    fn a_point_light_brightens_what_is_near_it_in_a_dark_scene() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(300.0, 1.0)))
+            .unwrap();
+        let lamp = t.add_child(root, "Lamp", "PointLight2D").unwrap();
+        let list = build_draw_list(&t);
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let image = crate::render(&list, 300, 1, black).unwrap();
+        let red = |x: usize| image.pixels()[x * 4];
+        assert!(red(0) > 240, "{}", red(0));
+        assert!(red(0) > red(64) && red(64) > red(100));
+        assert_eq!(red(200), 0);
+        t.set_property(lamp, "enabled", Variant::Bool(false))
+            .unwrap();
+        let off = build_draw_list(&t);
+        assert!(off.lighting.is_none());
+        let sun = t.add_child(root, "Sun", "DirectionalLight2D").unwrap();
+        t.set_property(sun, "energy", Variant::Float(0.5)).unwrap();
+        assert_eq!(build_draw_list(&t).lighting.unwrap().ambient, [0.5; 3]);
     }
 
     #[test]

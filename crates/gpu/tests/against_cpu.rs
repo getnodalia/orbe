@@ -156,6 +156,7 @@ fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D
             },
         ],
         camera: None,
+        lighting: None,
     }
 }
 
@@ -310,6 +311,7 @@ fn many_sprites_and_degenerate_ones_do_not_fail() {
     let list = DrawList {
         items,
         camera: None,
+        lighting: None,
     };
     let img = gpu.render(&list, 40, 40, Color::default()).unwrap();
     assert_eq!((img.width(), img.height()), (40, 40));
