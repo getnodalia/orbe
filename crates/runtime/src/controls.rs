@@ -721,7 +721,8 @@ impl Controls {
                                 } else if kind_of(tree, h) == Some(Kind::Area) {
                                     self.write_at(tree, frame, h, size, p);
                                 } else if kind_of(tree, h) != Some(Kind::Scroll) {
-                                    rows::point(tree, h, size, p, out);
+                                    let held = mods(frame);
+                                    rows::point(tree, h, size, p, [held.shift, held.command], out);
                                 }
                             }
                         }
@@ -912,7 +913,7 @@ impl Controls {
                     ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].contains(&k)
                 }
                 Some(Kind::List { folds }) => {
-                    ["ArrowUp", "ArrowDown", "Home", "End", "Enter"].contains(&k)
+                    ["ArrowUp", "ArrowDown", "Home", "End", "Enter", "Space"].contains(&k)
                         || folds && ["ArrowLeft", "ArrowRight"].contains(&k)
                 }
                 _ => false,

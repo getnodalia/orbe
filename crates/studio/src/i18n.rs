@@ -86,6 +86,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Ambient light", "Luz ambiente"),
     ("Amount", "Cantidad"),
     (
+        "An item of a list of several is picked or left",
+        "Se marca o se desmarca un elemento de una lista múltiple",
+    ),
+    (
         "An item of this list is chosen",
         "Se elige un elemento de esta lista",
     ),

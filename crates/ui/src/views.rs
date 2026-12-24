@@ -264,6 +264,37 @@ pub fn row_count(tree: &SceneTree, h: Handle<Node>) -> usize {
     }
 }
 
+/// How the rows of a list are picked (`select_mode`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Picking {
+    /// One row at a time.
+    Single,
+    /// Several, with `Ctrl` and `Shift`.
+    Multi,
+    /// Every click switches a row on or off.
+    Toggle,
+}
+
+/// The way the rows of `h` are picked: an `ItemList` may take several.
+pub fn picking(tree: &SceneTree, h: Handle<Node>) -> Picking {
+    let list = tree.node(h).is_some_and(|n| n.kind() == "ItemList");
+    match tree.property(h, "select_mode") {
+        Some(Variant::Int(1)) if list => Picking::Multi,
+        Some(Variant::Int(2)) if list => Picking::Toggle,
+        _ => Picking::Single,
+    }
+}
+
+/// Whether a row is picked: the one in `selected`, or in a list of several the ones marked
+/// `item_<number>/selected`.
+pub fn row_is_picked(tree: &SceneTree, h: Handle<Node>, row: usize) -> bool {
+    if picking(tree, h) == Picking::Single {
+        matches!(tree.property(h, "selected"), Some(Variant::Int(i)) if usize::try_from(*i) == Ok(row))
+    } else {
+        tree.property(h, &format!("item_{row}/selected")) == Some(&Variant::Bool(true))
+    }
+}
+
 /// The height of a row of an `ItemList`.
 pub fn row_height(tree: &SceneTree, h: Handle<Node>) -> f32 {
     font_size(tree, h) * 1.25 + 6.0

@@ -2211,3 +2211,37 @@ fn two_games_meet_over_the_network_and_talk() {
     assert_eq!(host.log()[1], "2 says hello from 2");
     assert_eq!(guest.log(), ["welcome"]);
 }
+
+#[test]
+fn a_list_of_several_picks_rows_with_ctrl_shift_and_space() {
+    let list = |mode: i64| {
+        let mut t = SceneTree::new("List", "ItemList").unwrap();
+        let r = t.root();
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(100.0, 200.0)))
+            .unwrap();
+        t.set_property(r, "item_count", Variant::Int(5)).unwrap();
+        t.set_property(r, "select_mode", Variant::Int(mode))
+            .unwrap();
+        (Game::new(t, InputMap::new()), r)
+    };
+    let picked = |g: &Game, r| -> Vec<usize> {
+        (0..5)
+            .filter(|row| orbe_ui::row_is_picked(g.tree(), r, *row))
+            .collect()
+    };
+    let (mut g, r) = list(1);
+    // Rows are 26 high.
+    click_at(&mut g, 10.0, 30.0);
+    assert_eq!(picked(&g, r), [1]);
+    key_down(&mut g, "ArrowDown");
+    assert_eq!(picked(&g, r), [2], "the arrows move the mark");
+    key_down(&mut g, "Space");
+    assert_eq!(picked(&g, r), Vec::<usize>::new());
+
+    let (mut g, r) = list(2);
+    click_at(&mut g, 10.0, 30.0);
+    click_at(&mut g, 10.0, 90.0);
+    assert_eq!(picked(&g, r), [1, 3], "every click switches a row");
+    click_at(&mut g, 10.0, 30.0);
+    assert_eq!(picked(&g, r), [3]);
+}

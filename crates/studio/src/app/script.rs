@@ -36,6 +36,10 @@ pub(crate) const CALLBACKS: &[(&str, &str)] = &[
     ("_text_changed(text)", "The text of this field changes"),
     ("_text_submitted(text)", "Enter is pressed in this field"),
     ("_item_selected(index)", "An item of this list is chosen"),
+    (
+        "_multi_selected(index)",
+        "An item of a list of several is picked or left",
+    ),
     ("_tab_changed(index)", "Another tab is shown"),
     ("_target_reached()", "The navigation agent arrives"),
     ("_peer_joined(id)", "Another player joins"),

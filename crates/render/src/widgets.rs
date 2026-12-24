@@ -691,10 +691,6 @@ impl Painter<'_> {
         let first_item = self.list.items.len();
         let s = orbe_ui::list_scroll(self.tree, h, size);
         let height = orbe_ui::row_height(self.tree, h);
-        let selected = match self.tree.property(h, "selected") {
-            Some(Variant::Int(i)) => usize::try_from(*i).ok(),
-            _ => None,
-        };
         let first = (s.offset.y / height).floor().max(0.0) as usize;
         let last = ((s.offset.y + s.view.y) / height).ceil().max(0.0) as usize;
         let shown = orbe_ui::rows_shown(self.tree, h);
@@ -703,7 +699,8 @@ impl Painter<'_> {
         let mark = orbe_ui::theme_style(self.tree, h, None, "selected");
         for (place, row) in shown.into_iter().enumerate().take(last).skip(first) {
             let y = place as f32 * height - s.offset.y;
-            if selected == Some(row) {
+            let chosen = orbe_ui::row_is_picked(self.tree, h, row);
+            if chosen {
                 self.boxed(mark, [1.0, y, s.view.x - 2.0, height], FACE_PRESSED);
             }
             let left = orbe_ui::row_indent(self.tree, h, row);
@@ -713,7 +710,7 @@ impl Painter<'_> {
             }
             let room = s.view.x - left - FIELD_PADDING;
             let (text, _) = self.fitting(orbe_ui::row_text(self.tree, h, row), room);
-            let ink = if selected == Some(row) { picked } else { usual };
+            let ink = if chosen { picked } else { usual };
             self.text_in(left, y, height, &text, ink);
         }
         self.seen_through(first_item, &s, "panel", FACE);

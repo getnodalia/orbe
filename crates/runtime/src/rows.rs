@@ -5,7 +5,7 @@ use crate::controls::{into_view, set_offset, Signal};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
-use orbe_ui::{row_folds, row_is_folded, row_level, rows_shown};
+use orbe_ui::{row_folds, row_is_folded, row_level, rows_shown, Picking};
 
 fn say(h: Handle<Node>, name: &'static str, row: usize) -> Signal {
     Signal {
@@ -45,6 +45,39 @@ fn select(tree: &mut SceneTree, h: Handle<Node>, row: usize, size: Vec2, out: &m
     out.push(said);
 }
 
+/// Marks a row of a list of several as picked or not, and reports it when that changes it.
+fn mark(tree: &mut SceneTree, h: Handle<Node>, row: usize, on: bool, out: &mut Vec<Signal>) {
+    if orbe_ui::row_is_picked(tree, h, row) != on {
+        let _ = tree.set_property(h, &format!("item_{row}/selected"), Variant::Bool(on));
+        out.push(say(h, "_multi_selected", row));
+    }
+}
+
+/// A click on a row of a list that takes several, with `Shift` or `Ctrl` held or not.
+fn pick_several(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    row: usize,
+    [shift, ctrl]: [bool; 2],
+    out: &mut Vec<Signal>,
+) {
+    let toggled = !orbe_ui::row_is_picked(tree, h, row);
+    if orbe_ui::picking(tree, h) == Picking::Toggle || ctrl {
+        mark(tree, h, row, toggled, out);
+    } else {
+        // `Shift` picks from the last row clicked without it to this one.
+        let from = selected(tree, h).filter(|_| shift).unwrap_or(row);
+        let range = from.min(row)..=from.max(row);
+        for other in 0..orbe_ui::row_count(tree, h) {
+            mark(tree, h, other, range.contains(&other), out);
+        }
+        if shift {
+            return;
+        }
+    }
+    let _ = tree.set_property(h, "selected", Variant::Int(i64::try_from(row).unwrap_or(0)));
+}
+
 /// Folds or unfolds a row of a tree. A picked row that goes out of sight passes to the folded one.
 fn fold(tree: &mut SceneTree, h: Handle<Node>, row: usize, size: Vec2, out: &mut Vec<Signal>) {
     let folded = !row_is_folded(tree, h, row);
@@ -61,6 +94,7 @@ pub(crate) fn point(
     h: Handle<Node>,
     size: Vec2,
     p: Vec2,
+    held: [bool; 2],
     out: &mut Vec<Signal>,
 ) {
     let s = orbe_ui::list_scroll(tree, h, size);
@@ -71,6 +105,8 @@ pub(crate) fn point(
     let mark = orbe_ui::row_indent(tree, h, row) - orbe_ui::INDENT;
     if row_folds(tree, h, row) && p.x >= mark && p.x < mark + orbe_ui::INDENT {
         fold(tree, h, row, size, out);
+    } else if orbe_ui::picking(tree, h) != Picking::Single {
+        pick_several(tree, h, row, held, out);
     } else {
         select(tree, h, row, size, out);
     }
@@ -87,6 +123,10 @@ pub(crate) fn key(tree: &mut SceneTree, h: Handle<Node>, k: &str, out: &mut Vec<
     let size = size.unwrap_or(Vec2::ZERO);
     let place = at.and_then(|row| shown.iter().position(|r| *r == row));
     let row = match (k, at, place) {
+        (" " | "Space", Some(row), _) if orbe_ui::picking(tree, h) != Picking::Single => {
+            let on = !orbe_ui::row_is_picked(tree, h, row);
+            return mark(tree, h, row, on, out);
+        }
         ("Enter", at, _) => {
             out.extend(at.map(|row| say(h, "_item_activated", row)));
             return;
@@ -116,4 +156,8 @@ pub(crate) fn key(tree: &mut SceneTree, h: Handle<Node>, k: &str, out: &mut Vec<
         (_, _, Some(i)) => shown.get(i + 1).copied().unwrap_or(*last),
     };
     select(tree, h, row, size, out);
+    // In a list of several the mark moves with the arrows, unless every row is switched alone.
+    if orbe_ui::picking(tree, h) == Picking::Multi {
+        pick_several(tree, h, row, [false, false], out);
+    }
 }
