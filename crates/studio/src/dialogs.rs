@@ -46,7 +46,10 @@ impl Studio {
             .outer_margin(Margin::ZERO);
         let id = egui::Id::unique("orbe-dialog");
         let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
-            ui.set_width(about::measures::WIDTH);
+            ui.set_width(match dialog {
+                Dialog::Preferences => PREFERENCES_WIDTH,
+                _ => about::measures::WIDTH,
+            });
             let close_id = id.with("close");
             let title = match dialog {
                 Dialog::About => tr_with("About {}", "Orbe"),
@@ -164,6 +167,9 @@ impl Studio {
         }
     }
 }
+
+/// The width of Preferences: the three drawings of the app icon fit on one line.
+const PREFERENCES_WIDTH: f32 = 540.0;
 
 /// The width of the label column of a settings row.
 pub const LABEL_WIDTH: f32 = 170.0;
