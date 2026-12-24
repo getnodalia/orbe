@@ -67,6 +67,8 @@ pub struct Surface {
     pub cutoff: Option<f32>,
     /// Both sides of each triangle are seen.
     pub double_sided: bool,
+    /// Light the surface gives off, in linear light.
+    pub emissive: [f32; 3],
 }
 
 impl Default for Surface {
@@ -78,6 +80,7 @@ impl Default for Surface {
             image: None,
             cutoff: None,
             double_sided: false,
+            emissive: [0.0; 3],
         }
     }
 }

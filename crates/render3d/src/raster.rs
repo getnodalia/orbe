@@ -148,6 +148,8 @@ fn shade(
         let radiance = light.radiance * (part * seen * n_dot_l);
         out = out + mul(diffuse + specular, radiance);
     }
+    let e = material.emission;
+    out = out + Vec3::new(e.r, e.g, e.b);
     [
         finite_or_zero(out.x).clamp(0.0, 1.0),
         finite_or_zero(out.y).clamp(0.0, 1.0),
@@ -535,6 +537,7 @@ mod tests {
                 metallic: 0.0,
                 roughness: 0.3,
                 unlit: false,
+                emission: Color::new(0.0, 0.0, 0.0, 1.0),
             },
             skin: Default::default(),
             source: None,
@@ -809,5 +812,28 @@ mod tests {
         }];
         assert!(rig(&s).views.is_empty());
         render3d(&s, 16, 16, CLEAR).unwrap();
+    }
+
+    #[test]
+    fn a_glowing_surface_shows_without_light() {
+        let material = Material {
+            albedo: Color::new(0.0, 0.0, 0.0, 1.0),
+            emission: Color::new(0.5, 0.25, 0.0, 1.0),
+            ..Material::default()
+        };
+        let rig = Rig::default();
+        let maps = Maps::new(&Scene3d::default(), &rig);
+        let lighting = Lighting { rig, maps };
+        let eye = Vec3::new(0.0, 0.0, 2.0);
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let [r, g, b] = shade(
+            Vec3::ZERO,
+            Vec3::new(0.0, 0.0, 1.0),
+            eye,
+            &material,
+            &lighting,
+            black,
+        );
+        assert!((r - 0.5).abs() < 1e-6 && (g - 0.25).abs() < 1e-6 && b == 0.0);
     }
 }

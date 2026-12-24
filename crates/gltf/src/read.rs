@@ -290,6 +290,18 @@ impl Reader<'_> {
             let cutoff = m.get("alphaCutoff").and_then(Value::as_f64).unwrap_or(0.5);
             out.cutoff = Some(cutoff as f32);
         }
+        if let Some(e) = floats::<3>(m, "emissiveFactor") {
+            let strength = m
+                .get("extensions")
+                .and_then(|x| x.get("KHR_materials_emissive_strength"))
+                .and_then(|x| x.get("emissiveStrength"))
+                .and_then(Value::as_f64)
+                .map_or(1.0, |v| (v as f32).clamp(0.0, 16.0));
+            out.emissive = e.map(|c| c.clamp(0.0, 1.0) * strength);
+        }
+        if m.get("emissiveTexture").is_some() {
+            self.warn("glow pictures are not drawn yet, only the glow colour");
+        }
         let Some(pbr) = m.get("pbrMetallicRoughness") else {
             return out;
         };

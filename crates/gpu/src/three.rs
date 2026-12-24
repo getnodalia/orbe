@@ -23,7 +23,7 @@ const LIGHT_FLOATS: usize = 20;
 /// and the lights.
 const FRAME_FLOATS: usize = 16 + 4 * 4 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS;
 /// Floats in one object's uniform: two matrices, colour and settings.
-const OBJECT_FLOATS: usize = 16 + 16 + 4 + 4;
+const OBJECT_FLOATS: usize = 16 + 16 + 4 + 4 + 4;
 
 /// What the scene's and the shadows' shaders know of one object.
 const OBJECT_SHADER: &str = r#"
@@ -33,6 +33,8 @@ struct Object {
     albedo: vec4<f32>,
     // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit
     surface: vec4<f32>,
+    // The light the surface gives off.
+    emission: vec4<f32>,
 };
 @group(1) @binding(0) var<uniform> object: Object;
 @group(1) @binding(1) var picture: texture_2d<f32>;
@@ -245,6 +247,7 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         let seen = visible(i, v.world, n, l, distance);
         out = out + (diffuse + specular) * frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
     }
+    out = out + object.emission.rgb;
     return vec4<f32>(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
 }
 "#;
@@ -607,6 +610,12 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
         finite(m.roughness, 1.0).clamp(0.04, 1.0),
         object.skin.cutoff.map_or(-1.0, |c| finite(c, 0.5).max(0.0)),
         flags as f32,
+    ]);
+    out.extend([
+        finite(m.emission.r, 0.0).max(0.0),
+        finite(m.emission.g, 0.0).max(0.0),
+        finite(m.emission.b, 0.0).max(0.0),
+        0.0,
     ]);
     Some(out)
 }

@@ -24,6 +24,8 @@ pub struct Material {
     pub roughness: f32,
     /// Shown in its own colour, whatever the lights.
     pub unlit: bool,
+    /// Light the surface gives off by itself, in linear light, added to what reaches it.
+    pub emission: Color,
 }
 
 impl Default for Material {
@@ -33,6 +35,7 @@ impl Default for Material {
             metallic: 0.0,
             roughness: 0.5,
             unlit: false,
+            emission: Color::new(0.0, 0.0, 0.0, 1.0),
         }
     }
 }
@@ -302,6 +305,17 @@ fn label(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Option<Object> {
     })
 }
 
+/// What a mesh gives off: its `emission` colour times `emission_energy`.
+fn glow(tree: &SceneTree, h: Handle<Node>) -> Color {
+    let Some(c) = color(tree, h, "emission") else {
+        return Material::default().emission;
+    };
+    let energy = float(tree, h, "emission_energy")
+        .unwrap_or(1.0)
+        .clamp(0.0, 16.0);
+    Color::new(c.r * energy, c.g * energy, c.b * energy, 1.0)
+}
+
 /// A moment of a model's animation.
 struct Pose {
     /// Where the nodes are.
@@ -435,6 +449,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                                 .unwrap_or(d.roughness)
                                 .clamp(0.0, 1.0),
                             unlit: false,
+                            emission: glow(tree, h),
                         },
                         skin: Skin::default(),
                         source: Some(h),

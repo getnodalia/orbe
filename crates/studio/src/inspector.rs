@@ -859,6 +859,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         Variant::Float(0.0),
                     ),
                     spec(
+                        "emission",
+                        "Glow",
+                        Field::Color,
+                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+                    ),
+                    spec(
+                        "emission_energy",
+                        "Glow strength",
+                        between(0.0, 16.0, 0.05),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
                         "roughness",
                         "Roughness",
                         between(0.0, 1.0, 0.01),
@@ -1198,11 +1210,10 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
     };
     match (kind, key) {
         // A model file brings its own shape and materials, and may bring animations.
-        ("MeshInstance3D", "size" | "albedo" | "metallic" | "roughness")
-            if is_model_path(&text("mesh")) =>
-        {
-            false
-        }
+        (
+            "MeshInstance3D",
+            "size" | "albedo" | "metallic" | "roughness" | "emission" | "emission_energy",
+        ) if is_model_path(&text("mesh")) => false,
         (_, "region_rect") => matches!(
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))

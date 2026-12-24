@@ -157,6 +157,10 @@ impl Model3d {
                     metallic: s.metallic,
                     roughness: s.roughness,
                     unlit: false,
+                    emission: {
+                        let [r, g, b] = s.emissive;
+                        Color::new(r, g, b, 1.0)
+                    },
                 },
                 skin: Skin {
                     texture: s.image.and_then(|i| textures.get(i).cloned().flatten()),

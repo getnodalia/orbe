@@ -41,6 +41,7 @@ fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
             metallic: 0.3,
             roughness: 0.35,
             unlit: false,
+            emission: Color::new(0.0, 0.0, 0.0, 1.0),
         },
         skin,
         source: None,

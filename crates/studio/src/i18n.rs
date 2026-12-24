@@ -396,6 +396,8 @@ const SPANISH: &[(&str, &str)] = &[
         "Give the signal and the function a name",
         "Pon nombre a la señal y a la función",
     ),
+    ("Glow", "Brillo propio"),
+    ("Glow strength", "Intensidad"),
     ("Glyphs (Layout Direction)", "Glifos (según la dirección)"),
     ("Glyphs (Left-to-Right)", "Glifos (izquierda a derecha)"),
     ("Glyphs (Right-to-Left)", "Glifos (derecha a izquierda)"),
