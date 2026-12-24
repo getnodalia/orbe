@@ -807,6 +807,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Shadows", "Sombras"),
     ("Shadows Only", "Solo sombras"),
     ("Shape", "Forma"),
+    ("Shape keys", "Formas clave"),
     ("Sharp", "Afilado"),
     ("Show", "Mostrar"),
     ("Show Active Only", "Mostrar solo el activo"),

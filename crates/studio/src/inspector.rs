@@ -852,6 +852,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         Variant::Float(2.0),
                     ),
                     spec(
+                        "shape_weights",
+                        "Shape keys",
+                        Field::List(Item::Float),
+                        Variant::Array(Vec::new()),
+                    ),
+                    spec(
                         "model_animation",
                         "Animation",
                         Field::Clip,
@@ -1346,7 +1352,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
         ),
-        ("MeshInstance3D", "model_animation") => is_model_path(&text("mesh")),
+        ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
         ("MeshInstance3D", "model_playing" | "model_loop" | "model_speed" | "model_time") => {
             is_model_path(&text("mesh")) && !text("model_animation").is_empty()
         }

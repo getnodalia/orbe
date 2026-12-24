@@ -359,6 +359,8 @@ struct Pose {
     moved: Vec<Mat4>,
     /// The shape key weights the clip sets, by node.
     weights: Vec<(usize, Vec<f32>)>,
+    /// The weights the node's `shape_weights` sets for every shaped part, over the clip's.
+    set: Option<Vec<f32>>,
 }
 
 impl Pose {
@@ -370,6 +372,9 @@ impl Pose {
                 .map_or_else(|_| Arc::clone(&part.mesh), Arc::new)
         };
         let reshaped = part.shapes.as_ref().and_then(|shapes| {
+            if let Some(weights) = &self.set {
+                return Some(shapes.apply(weights));
+            }
             let node = shapes.node?;
             let (_, weights) = self.weights.iter().find(|(n, _)| *n == node)?;
             Some(shapes.apply(weights))
@@ -400,18 +405,50 @@ impl Pose {
 }
 
 /// The pose the node asks for: `model_animation` names the clip, `model_time` says when, and
-/// `model_loop` (on by default) whether it starts again.
+/// `model_loop` (on by default) whether it starts again. `shape_weights` sets the shape keys,
+/// with or without a clip.
 fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
-    let Some(Variant::Str(name)) = tree.property(h, "model_animation") else {
+    let set = shape_weights(tree, h);
+    let clip = match tree.property(h, "model_animation") {
+        Some(Variant::Str(name)) => {
+            let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
+            let time = float(tree, h, "model_time").unwrap_or(0.0);
+            model
+                .rig
+                .worlds_at(name, time, looping)
+                .zip(model.rig.pose(name, time, looping))
+                .map(|(worlds, moved)| (worlds, moved, model.rig.weights_at(name, time, looping)))
+        }
+        _ => None,
+    };
+    let (worlds, moved, weights) = match clip {
+        Some(clip) => clip,
+        None if set.is_some() => (model.rig.rest_worlds(), Vec::new(), Vec::new()),
+        None => return None,
+    };
+    Some(Pose {
+        worlds,
+        moved,
+        weights,
+        set,
+    })
+}
+
+/// The numbers of a node's `shape_weights`, when it has any.
+fn shape_weights(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<f32>> {
+    let Some(Variant::Array(items)) = tree.property(h, "shape_weights") else {
         return None;
     };
-    let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
-    let time = float(tree, h, "model_time").unwrap_or(0.0);
-    Some(Pose {
-        worlds: model.rig.worlds_at(name, time, looping)?,
-        moved: model.rig.pose(name, time, looping)?,
-        weights: model.rig.weights_at(name, time, looping),
-    })
+    let weights: Vec<f32> = items
+        .iter()
+        .take(orbe_gltf::MAX_SHAPES)
+        .map(|v| match v {
+            Variant::Float(f) => *f as f32,
+            Variant::Int(i) => *i as f32,
+            _ => 0.0,
+        })
+        .collect();
+    (!weights.is_empty()).then_some(weights)
 }
 
 /// The model files the scene's meshes name, each once.
