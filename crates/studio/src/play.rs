@@ -4,7 +4,7 @@
 
 use orbe_input::{Event, InputMap};
 use orbe_math::Vec2;
-use orbe_runtime::{Game, SceneLoader};
+use orbe_runtime::{ClipLengths, Game, SceneLoader};
 use orbe_scene::SceneTree;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
@@ -15,6 +15,8 @@ pub struct Play {
     game: Game,
     frames: u64,
     reported: usize,
+    /// The generation of the loaded files whose model animations the game knows.
+    knows: Option<u64>,
 }
 
 /// The key code the game sees for an egui key; a key Orbe has no name for gets one nothing is
@@ -54,6 +56,15 @@ impl Play {
             game: Game::with_globals(tree.clone(), input, scenes, autoload),
             frames: 0,
             reported: 0,
+            knows: None,
+        }
+    }
+
+    /// Tells the game how long the model animations last, when the loaded files have changed.
+    pub fn know_models(&mut self, generation: u64, lengths: impl FnOnce() -> ClipLengths) {
+        if self.knows != Some(generation) {
+            self.knows = Some(generation);
+            self.game.set_model_clips(lengths());
         }
     }
 

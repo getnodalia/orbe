@@ -66,6 +66,7 @@ pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
 pub use globals::MAX_GLOBALS;
+pub use motion::ClipLengths;
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
@@ -142,6 +143,8 @@ pub struct Game {
     area_events: Vec<AreaEvent>,
     scenes: Scenes,
     orders: Orders,
+    /// How long the animations of the models last.
+    clips: ClipLengths,
     /// The top node of each autoload.
     globals: Vec<Handle<Node>>,
     /// Where the random numbers are at.
@@ -509,6 +512,12 @@ impl Game {
         Game::with_globals(tree, actions, load, &[])
     }
 
+    /// Says how long the animations of the models last, so that one that does not loop can
+    /// stop and call `_animation_finished`.
+    pub fn set_model_clips(&mut self, clips: ClipLengths) {
+        self.clips = clips;
+    }
+
     /// The same as [`Game::with_scenes`], keeping the scenes of `globals` (a name and a path each:
     /// a project's autoloads) in the game whatever scene it changes to. At most [`MAX_GLOBALS`].
     pub fn with_globals(
@@ -521,6 +530,7 @@ impl Game {
             flat: Physics::new(&tree),
             deep: Physics::new(&tree),
             tree,
+            clips: ClipLengths::new(),
             carry: 0.0,
             sounds: Sounds::default(),
             timers: Timers::default(),
@@ -862,7 +872,7 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
-        let mut moved = motion::step(&mut self.tree, dt);
+        let mut moved = motion::step(&mut self.tree, dt, &self.clips);
         let ended = self.animations.take_ended();
         moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
         let found = self.navigation.step(&mut self.tree, step);

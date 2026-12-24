@@ -1136,6 +1136,8 @@ impl Studio {
         if let Some(text) = copied {
             ctx.copy_text(text);
         }
+        let assets = &self.assets;
+        game.know_models(assets.generation(), || assets.models().clip_lengths());
         let textures = self.assets.textures();
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)

@@ -171,7 +171,7 @@ impl Content {
     pub fn game(&self) -> Game {
         let scenes = Rc::clone(&self.scenes);
         let folder = self.folder.clone();
-        Game::with_globals(
+        let mut game = Game::with_globals(
             self.tree.clone(),
             self.project.input.clone(),
             Box::new(move |value| {
@@ -182,7 +182,9 @@ impl Content {
                     .ok_or_else(|| "the scene is not in the game".into())
             }),
             &self.project.autoload,
-        )
+        );
+        game.set_model_clips(self.models.clip_lengths());
+        game
     }
 
     /// The WAV or Ogg file a sound's `stream` value names: its name in the game and its bytes.
