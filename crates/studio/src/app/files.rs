@@ -148,6 +148,7 @@ impl Studio {
         };
         let mut into = None;
         let mut renaming = self.files.renaming.take();
+        let project = self.assets.root().map(Path::to_path_buf);
         egui::ScrollArea::vertical()
             .id_salt("files")
             .auto_shrink([false, false])
@@ -193,6 +194,26 @@ impl Studio {
                             actions.push(Action::AddScene(entry.path.clone()));
                             ui.close();
                         }
+                        if let Some(project) = &project {
+                            ui.menu_button(tr("Move to"), |ui| {
+                                for folder in crate::rename::folders(project) {
+                                    // Not where it already is, nor inside itself.
+                                    if entry.path.parent() == Some(&folder)
+                                        || folder.starts_with(&entry.path)
+                                    {
+                                        continue;
+                                    }
+                                    let name = folder.strip_prefix(project).map_or_else(
+                                        |_| folder.display().to_string(),
+                                        |below| format!("res://{}", below.display()),
+                                    );
+                                    if ui.button(name).clicked() {
+                                        actions.push(Action::MoveFile(entry.path.clone(), folder));
+                                        ui.close();
+                                    }
+                                }
+                            });
+                        }
                         if ui.button(tr("Rename")).clicked() {
                             renaming = Some(Naming {
                                 path: entry.path.clone(),
@@ -234,15 +255,33 @@ impl Studio {
     /// Renames a project file and reads the open scene again if it now says something else. A
     /// scene with unsaved changes would overwrite what the rename wrote, so it is saved first.
     pub(super) fn rename_file(&mut self, file: &Path, name: &str) {
+        self.relocate_file(file, "Renamed; {} scenes updated", |root| {
+            crate::rename::rename(root, file, name)
+        });
+    }
+
+    /// Moves a project file into another folder of the project.
+    pub(super) fn move_file(&mut self, file: &Path, folder: &Path) {
+        self.relocate_file(file, "Moved; {} scenes updated", |root| {
+            crate::rename::move_into(root, file, folder)
+        });
+    }
+
+    fn relocate_file(
+        &mut self,
+        file: &Path,
+        said: &'static str,
+        put: impl FnOnce(&Path) -> Result<crate::rename::Renamed, String>,
+    ) {
         if self.editor.is_modified() {
-            self.status = Some((tr("Save the scene before renaming files"), true));
+            self.status = Some((tr("Save the scene before renaming or moving files"), true));
             return;
         }
         let Some(root) = self.assets.root().map(Path::to_path_buf) else {
             return;
         };
         let open = PathBuf::from(&self.opened);
-        let done = crate::rename::rename(&root, file, name);
+        let done = put(&root);
         self.files.listed = None;
         match done {
             Ok(done) => {
@@ -259,10 +298,7 @@ impl Studio {
                 if now.is_file() {
                     self.open_file(&now);
                 }
-                self.status = Some((
-                    tr_with("Renamed; {} scenes updated", &done.updated.to_string()),
-                    false,
-                ));
+                self.status = Some((tr_with(said, &done.updated.to_string()), false));
             }
             Err(e) => self.status = Some((e, true)),
         }

@@ -120,6 +120,7 @@ pub enum Action {
     /// Open a scene picked among the project's files.
     /// Give a file of the project another name.
     RenameFile(PathBuf, String),
+    MoveFile(PathBuf, PathBuf),
     OpenFile(PathBuf),
     /// Write the animations of a player; true while a key is being dragged, so that the whole
     /// drag is one undo step.
@@ -158,6 +159,7 @@ impl Action {
                 | Action::AddImage(_)
                 | Action::OpenFile(_)
                 | Action::RenameFile(..)
+                | Action::MoveFile(..)
                 | Action::Delete
                 | Action::Duplicate
                 | Action::Undo
@@ -737,6 +739,10 @@ impl Studio {
             }
             Action::OpenFile(file) => {
                 self.open_file(&file);
+                return;
+            }
+            Action::MoveFile(file, folder) => {
+                self.move_file(&file, &folder);
                 return;
             }
             Action::RenameFile(file, name) => {

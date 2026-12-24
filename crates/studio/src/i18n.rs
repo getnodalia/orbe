@@ -198,6 +198,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Inspector", "Inspector"),
     ("Interface", "Interfaz"),
     ("Is on", "Está en"),
+    ("It cannot be moved there", "No se puede mover ahí"),
     ("Joint", "Unión"),
     ("Jumps", "Saltos"),
     (
@@ -244,7 +245,12 @@ const SPANISH: &[(&str, &str)] = &[
         "Mueve un personaje deslizando por las paredes",
     ),
     ("Move a tile layer", "Mover una capa de casillas"),
+    ("Move to", "Mover a"),
     ("Move until something is hit", "Mueve hasta chocar con algo"),
+    (
+        "Moved; {} scenes updated",
+        "Movido; {} escenas actualizadas",
+    ),
     ("Moves", "Movimiento"),
     ("Name", "Nombre"),
     ("Near", "Cerca"),
@@ -340,8 +346,8 @@ const SPANISH: &[(&str, &str)] = &[
         "Guarda la escena antes de abrir otra",
     ),
     (
-        "Save the scene before renaming files",
-        "Guarda la escena antes de cambiar nombres",
+        "Save the scene before renaming or moving files",
+        "Guarda la escena antes de renombrar o mover archivos",
     ),
     (
         "Save the scene first, so the model has a project to go in",
@@ -451,6 +457,10 @@ const SPANISH: &[(&str, &str)] = &[
     (
         "The project file keeps its name",
         "El archivo del proyecto conserva su nombre",
+    ),
+    (
+        "The project file stays where it is",
+        "El archivo del proyecto no se mueve",
     ),
     ("The scene", "La escena"),
     (
