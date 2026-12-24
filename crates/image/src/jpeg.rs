@@ -694,6 +694,7 @@ pub fn decode_jpeg(bytes: &[u8]) -> Result<Image, ImageError> {
     let mut tables = Tables::default();
     let mut frame: Option<Frame> = None;
     let mut scans = 0;
+    let mut orientation = 1;
     let mut at = 2;
     loop {
         // Anything between segments is skipped up to the next marker.
@@ -724,6 +725,9 @@ pub fn decode_jpeg(bytes: &[u8]) -> Result<Image, ImageError> {
             0xdb => quant_tables(body, &mut tables)?,
             0xc4 => huffman_tables(body, &mut tables)?,
             0xdd => tables.restart = word(body, 0)?,
+            0xe1 if body.starts_with(b"Exif\0\0") => {
+                orientation = exif_orientation(body.get(6..).unwrap_or(&[])).unwrap_or(1);
+            }
             0xee if body.starts_with(b"Adobe") => tables.transform = body.get(11).copied(),
             0xc0..=0xc2 => {
                 if frame.is_some() {
@@ -752,7 +756,73 @@ pub fn decode_jpeg(bytes: &[u8]) -> Result<Image, ImageError> {
     if scans == 0 {
         return Err(corrupt("no scan"));
     }
-    picture(&frame, &tables)
+    picture(&frame, &tables).map(|image| oriented(image, orientation))
+}
+
+/// The orientation an Exif block says, from 1 to 8, if it says one.
+fn exif_orientation(tiff: &[u8]) -> Option<u16> {
+    let little = match tiff.get(..2)? {
+        b"II" => true,
+        b"MM" => false,
+        _ => return None,
+    };
+    let short = |at: usize| -> Option<u16> {
+        let b: [u8; 2] = tiff.get(at..at.checked_add(2)?)?.try_into().ok()?;
+        Some(if little {
+            u16::from_le_bytes(b)
+        } else {
+            u16::from_be_bytes(b)
+        })
+    };
+    let long = |at: usize| -> Option<u32> {
+        let b: [u8; 4] = tiff.get(at..at.checked_add(4)?)?.try_into().ok()?;
+        Some(if little {
+            u32::from_le_bytes(b)
+        } else {
+            u32::from_be_bytes(b)
+        })
+    };
+    let directory = usize::try_from(long(4)?).ok()?;
+    let entries = usize::from(short(directory)?);
+    (0..entries)
+        .filter_map(|i| directory.checked_add(2 + 12 * i))
+        .find(|at| short(*at) == Some(0x0112))
+        .and_then(|at| short(at + 8))
+        .filter(|o| (1..=8).contains(o))
+}
+
+/// `image` turned and mirrored the way its Exif orientation says it is to be seen.
+fn oriented(image: Image, orientation: u16) -> Image {
+    if orientation <= 1 {
+        return image;
+    }
+    let (width, height) = (image.width as usize, image.height as usize);
+    let (out_width, out_height) = if orientation >= 5 {
+        (height, width)
+    } else {
+        (width, height)
+    };
+    let mut rgba = Vec::with_capacity(image.rgba.len());
+    for y in 0..out_height {
+        for x in 0..out_width {
+            let (from_x, from_y) = match orientation {
+                2 => (width - 1 - x, y),
+                3 => (width - 1 - x, height - 1 - y),
+                4 => (x, height - 1 - y),
+                5 => (y, x),
+                6 => (y, height - 1 - x),
+                7 => (width - 1 - y, height - 1 - x),
+                _ => (width - 1 - y, x),
+            };
+            let at = (from_y * width + from_x) * 4;
+            rgba.extend_from_slice(image.rgba.get(at..at + 4).unwrap_or(&[0; 4]));
+        }
+    }
+    Image {
+        width: out_width as u32,
+        height: out_height as u32,
+        rgba,
+    }
 }
 
 #[cfg(test)]
@@ -763,6 +833,53 @@ mod data;
 mod tests {
     use super::data::*;
     use super::*;
+
+    /// `FULL` with an Exif block saying `orientation`.
+    fn turned(orientation: u8, little: bool) -> Vec<u8> {
+        let mut tiff: Vec<u8> = if little {
+            b"II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0".to_vec()
+        } else {
+            b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01".to_vec()
+        };
+        tiff.extend(if little {
+            [orientation, 0, 0, 0]
+        } else {
+            [0, orientation, 0, 0]
+        });
+        let mut body = b"Exif\0\0".to_vec();
+        body.extend(tiff);
+        let mut file = vec![0xff, 0xd8, 0xff, 0xe1];
+        file.extend((body.len() as u16 + 2).to_be_bytes());
+        file.extend(body);
+        file.extend(&FULL[2..]);
+        file
+    }
+
+    #[test]
+    fn the_exif_orientation_turns_the_picture() {
+        let upright = decode_jpeg(FULL).unwrap();
+        let pixel = |i: &Image, x: u32, y: u32| {
+            let at = ((y * i.width + x) * 4) as usize;
+            i.rgba[at..at + 4].to_vec()
+        };
+        let (w, h) = (upright.width, upright.height);
+        for (orientation, little) in (1..=8).zip([true, false].into_iter().cycle()) {
+            let image = decode_jpeg(&turned(orientation, little)).unwrap();
+            let size = if orientation >= 5 { (h, w) } else { (w, h) };
+            assert_eq!((image.width, image.height), size, "{orientation}");
+            // Where the top left corner of the stored picture ends up.
+            let (x, y) = match orientation {
+                1 | 5 => (0, 0),
+                2 => (w - 1, 0),
+                3 => (w - 1, h - 1),
+                4 => (0, h - 1),
+                6 => (h - 1, 0),
+                7 => (h - 1, w - 1),
+                _ => (0, w - 1),
+            };
+            assert_eq!(pixel(&image, x, y), pixel(&upright, 0, 0), "{orientation}");
+        }
+    }
 
     #[test]
     fn pictures_read_as_libjpeg_reads_them() {
