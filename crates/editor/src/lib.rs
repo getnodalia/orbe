@@ -34,6 +34,8 @@ pub const NODE_KINDS: &[&str] = &[
     "Node2D",
     "Sprite2D",
     "Polygon2D",
+    "Skeleton2D",
+    "Bone2D",
     "Line2D",
     "AnimatedSprite2D",
     "Path2D",

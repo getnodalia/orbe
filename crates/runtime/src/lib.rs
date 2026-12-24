@@ -38,6 +38,7 @@ mod animation;
 mod areas;
 mod blending;
 mod bodies;
+mod bones;
 mod characters;
 mod controls;
 mod deep;
@@ -767,6 +768,7 @@ impl Game {
         for &h in nodes {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
+            bones::remember(&mut self.tree, h);
             if let Some(shaper) = &self.shaper {
                 solids::make(&mut self.tree, shaper, h);
             }

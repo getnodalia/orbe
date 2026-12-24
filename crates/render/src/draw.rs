@@ -600,6 +600,7 @@ pub(crate) fn build_with_nodes(
                 }
                 "Polygon2D" => {
                     if let Some(points) = polygon(tree, f.node) {
+                        let points = crate::skin::deform(tree, f.node, points);
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         list.items.push(DrawItem {

@@ -2543,3 +2543,21 @@ fn a_foldable_container_folds_and_hides_what_it_holds() {
     key_down(&mut g, "Enter");
     assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(false)));
 }
+
+#[test]
+fn a_bone_remembers_where_it_started_so_its_skin_follows() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let skeleton = t.add_child(root, "Skeleton", "Skeleton2D").unwrap();
+    let arm = t.add_child(skeleton, "Arm", "Bone2D").unwrap();
+    t.set_property(arm, "position", Variant::Vec2(Vec2::new(10.0, 0.0)))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    let rest = game.tree().property(arm, "rest").cloned().unwrap();
+    let six = [1.0, 0.0, 0.0, 1.0, 10.0, 0.0].map(Variant::Float);
+    assert_eq!(
+        rest.get("$transform2d"),
+        Some(&Variant::Array(six.to_vec()))
+    );
+}

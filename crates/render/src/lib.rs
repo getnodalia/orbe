@@ -27,6 +27,7 @@ mod mesh;
 mod pick;
 mod pictures;
 mod raster;
+mod skin;
 mod text;
 mod texture;
 mod widgets;
