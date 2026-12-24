@@ -179,6 +179,7 @@ struct NodeHost<'a> {
     seed: &'a mut u64,
     tweens: &'a mut tweens::Tweens,
     saves: &'a mut saves::Saves,
+    sounds: &'a mut Sounds,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -328,6 +329,25 @@ impl Host for NodeHost<'_> {
                         .tween(h, key, from, to.clone(), seconds, ease)
                         .map(|()| Variant::Nil),
                 )
+            }
+            ("set_bus_volume", 2) => {
+                let (Some(Variant::Str(bus)), Some(volume)) =
+                    (args.first(), args.get(1).and_then(number))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.sounds
+                        .set_bus(bus, volume)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_bus_volume: {e}")),
+                )
+            }
+            ("bus_volume", 1) => {
+                let Some(Variant::Str(bus)) = args.first() else {
+                    return bad();
+                };
+                Some(Ok(Variant::Float(f64::from(self.sounds.bus(bus)))))
             }
             ("save", 2) => {
                 let (Some(Variant::Str(name)), Some(value)) = (args.first(), args.get(1)) else {
@@ -1063,6 +1083,7 @@ impl Game {
                 seed: &mut self.seed,
                 tweens: &mut self.tweens,
                 saves: &mut self.saves,
+                sounds: &mut self.sounds,
                 time: self.time,
                 delta,
             };
@@ -1091,6 +1112,11 @@ impl Game {
     /// it was reached in is carried out to the end.
     pub fn take_stop(&mut self) -> Option<(String, Stop)> {
         self.stopped.take()
+    }
+
+    /// The bus volumes scripts set since the last call, to be applied before the sounds.
+    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
+        self.sounds.take_buses()
     }
 
     /// The sounds asked for since the last call, oldest first.

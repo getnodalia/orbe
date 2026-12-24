@@ -83,6 +83,11 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
     ("time()", "Seconds since the game began"),
     (
+        "set_bus_volume(bus, volume)",
+        "How loud the sounds of a bus are",
+    ),
+    ("bus_volume(bus)", "The volume of a bus"),
+    (
         "save(name, value)",
         "Keep a value for the next time the game runs",
     ),

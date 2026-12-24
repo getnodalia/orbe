@@ -150,6 +150,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Boundless ground", "Suelo sin fin"),
     ("Box", "Caja"),
     ("Box (Local)", "Caja (local)"),
+    ("Bus", "Bus"),
     ("Busy", "Ocupado"),
     ("Button Press", "Al pulsar"),
     ("Button Release", "Al soltar"),
@@ -433,6 +434,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Horizon", "Horizonte"),
     ("Horizontal Resize", "Tamaño horizontal"),
     ("Horizontal Split", "Dividir en horizontal"),
+    (
+        "How loud the sounds of a bus are",
+        "Lo alto que suenan los sonidos de un bus",
+    ),
     ("Humanoid", "Humanoide"),
     ("I-Beam", "Cursor de texto"),
     ("Idle", "Inactivo"),
@@ -928,6 +933,7 @@ const SPANISH: &[(&str, &str)] = &[
         "The tile sheet is too large to show",
         "La hoja de casillas es demasiado grande para mostrarla",
     ),
+    ("The volume of a bus", "El volumen de un bus"),
     ("Theme", "Tema"),
     (
         "There are too many models with that name",
