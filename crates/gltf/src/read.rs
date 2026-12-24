@@ -128,7 +128,7 @@ fn local(node: &Value) -> Mat4 {
 }
 
 /// The meshes the scene places, each with where it goes.
-fn placed(doc: &Value) -> Result<Vec<(usize, Mat4)>, GltfError> {
+fn placed(doc: &Value) -> Result<Vec<(usize, Mat4, Option<usize>)>, GltfError> {
     let nodes = doc
         .get("nodes")
         .and_then(Value::as_array)
@@ -139,7 +139,7 @@ fn placed(doc: &Value) -> Result<Vec<(usize, Mat4)>, GltfError> {
             .get("meshes")
             .and_then(Value::as_array)
             .map_or(0, Vec::len);
-        return Ok((0..meshes).map(|m| (m, Mat4::IDENTITY)).collect());
+        return Ok((0..meshes).map(|m| (m, Mat4::IDENTITY, None)).collect());
     }
     let scene = index(doc, "scene").unwrap_or(0);
     let mut stack: Vec<(usize, Mat4)> = match doc
@@ -166,7 +166,9 @@ fn placed(doc: &Value) -> Result<Vec<(usize, Mat4)>, GltfError> {
         }
         let world = parent * local(node);
         if let Some(mesh) = index(node, "mesh") {
-            out.push((mesh, world));
+            // A skinned mesh is placed by its bones, which are not animated yet.
+            let moves = node.get("skin").is_none().then_some(i);
+            out.push((mesh, world, moves));
         }
         if let Some(children) = node.get("children").and_then(Value::as_array) {
             for child in children.iter().rev().filter_map(Value::as_u64) {
@@ -317,6 +319,7 @@ impl Reader<'_> {
         &mut self,
         primitive: &Value,
         world: &Mat4,
+        node: Option<usize>,
         open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
     ) -> Result<(), GltfError> {
         let mode = primitive.get("mode").and_then(Value::as_u64).unwrap_or(4);
@@ -436,6 +439,7 @@ impl Reader<'_> {
         }
         let surface = self.surface(primitive, open);
         self.model.parts.push(Part {
+            node,
             positions,
             normals,
             uvs,
@@ -511,16 +515,18 @@ pub fn load(
         model: Model::default(),
         vertices: 0,
     };
-    if doc.get("animations").is_some() {
-        reader.warn("the model's animations are not played yet");
+    let mut unread = Vec::new();
+    reader.model.rig = crate::rig::read(&doc, &buffers, &mut |w| unread.push(w));
+    for warning in unread {
+        reader.warn(warning);
     }
-    for (mesh, world) in placed(&doc)? {
+    for (mesh, world, node) in placed(&doc)? {
         let primitives = item(&doc, "meshes", mesh)?
             .get("primitives")
             .and_then(Value::as_array)
             .ok_or_else(|| error("a mesh has no parts"))?;
         for primitive in primitives {
-            reader.part(primitive, &world, open)?;
+            reader.part(primitive, &world, node, open)?;
         }
     }
     if reader.model.parts.is_empty() {

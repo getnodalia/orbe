@@ -17,8 +17,10 @@
 mod access;
 mod base64;
 mod read;
+mod rig;
 
 pub use read::load;
+pub use rig::{Clip, Rig};
 
 use orbe_math::Vec3;
 use std::fmt;
@@ -78,6 +80,8 @@ impl Default for Surface {
 /// glTF's: right-handed, Y up, in metres. Triangles wind counter-clockwise seen from outside.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Part {
+    /// The node that places it, when an animation can move it.
+    pub node: Option<usize>,
     /// Vertex positions.
     pub positions: Vec<Vec3>,
     /// Unit vertex normals, one per position.
@@ -97,6 +101,8 @@ pub struct Model {
     pub parts: Vec<Part>,
     /// The picture files the materials name, still encoded.
     pub images: Vec<Vec<u8>>,
+    /// The node tree and the animations.
+    pub rig: Rig,
     /// What was left out, in plain words.
     pub warnings: Vec<String>,
 }

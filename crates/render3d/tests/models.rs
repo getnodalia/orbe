@@ -50,7 +50,9 @@ fn picture_square(cutoff: Option<f32>, double_sided: bool) -> Model3d {
     )
     .unwrap();
     Model3d {
+        rig: Default::default(),
         parts: vec![ModelPart {
+            node: None,
             mesh: Arc::new(mesh),
             material: Material {
                 albedo: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -133,4 +135,20 @@ fn only_a_two_sided_surface_shows_its_back() {
 #[test]
 fn a_model_file_that_cannot_be_read_is_an_error() {
     assert!(Model3d::read(b"glTF", &mut |_| Err("none".into())).is_err());
+}
+
+#[test]
+fn a_model_animation_the_file_does_not_have_leaves_it_at_rest() {
+    let mut tree = scene();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", picture_square(None, false));
+    let rest = build_scene3d_with(&tree, &models);
+    let nodes: Vec<_> = tree.subtree(tree.root());
+    for h in nodes {
+        tree.set_property(h, "model_animation", orbe_core::Variant::Str("walk".into()))
+            .unwrap();
+    }
+    let asked = build_scene3d_with(&tree, &models);
+    let worlds = |s: &orbe_render3d::Scene3d| s.objects.iter().map(|o| o.world).collect::<Vec<_>>();
+    assert_eq!(worlds(&rest), worlds(&asked));
 }

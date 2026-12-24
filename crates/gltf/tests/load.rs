@@ -167,8 +167,15 @@ fn what_cannot_be_read_is_refused_or_named() {
         }
         assert!(result.is_err(), "{change}: {result:?}");
     }
+    // An animation that moves nothing is no animation; one that names missing data says so.
     let mut animated = good.clone();
     animated["animations"] = json!([{}]);
+    let model = read(&animated).unwrap();
+    assert!(model.rig.clips.is_empty() && model.warnings.is_empty());
+    animated["animations"] = json!([{
+        "samplers": [{"input": 9, "output": 9}],
+        "channels": [{"sampler": 0, "target": {"node": 0, "path": "scale"}}]
+    }]);
     assert_eq!(read(&animated).unwrap().warnings.len(), 1);
 }
 
@@ -185,4 +192,118 @@ fn hostile_bytes_are_errors() {
     }
     assert!(load(b"not a model", &mut none).is_err());
     assert!(load(b"glTF", &mut none).is_err());
+}
+
+/// The triangle with an animation on its node: it moves two units along X over one second and
+/// turns a quarter about Y over two.
+fn animated(interpolation: &str) -> Model {
+    let mut bin = triangle_bytes();
+    let cubic = interpolation == "CUBICSPLINE";
+    let start = bin.len();
+    for t in [0.0f32, 1.0] {
+        bin.extend(t.to_le_bytes());
+    }
+    let turns = bin.len();
+    for t in [0.0f32, 2.0] {
+        bin.extend(t.to_le_bytes());
+    }
+    let moves = bin.len();
+    let keys: &[[f32; 3]] = if cubic {
+        // Tangent in, value, tangent out, for each key.
+        &[
+            [0.0; 3],
+            [0.0; 3],
+            [0.0; 3],
+            [0.0; 3],
+            [2.0, 0.0, 0.0],
+            [0.0; 3],
+        ]
+    } else {
+        &[[0.0; 3], [2.0, 0.0, 0.0]]
+    };
+    for v in keys.iter().flatten() {
+        bin.extend(v.to_le_bytes());
+    }
+    let rotations = bin.len();
+    let half = std::f32::consts::FRAC_PI_4;
+    for v in [0.0, 0.0, 0.0, 1.0, 0.0, half.sin(), 0.0, half.cos()] {
+        bin.extend(f32::to_le_bytes(v));
+    }
+    let mut doc = document(json!({"mesh": 0}));
+    doc["buffers"] = json!([{ "byteLength": bin.len() }]);
+    let views = doc["bufferViews"].as_array_mut().unwrap();
+    for (at, len) in [
+        (start, 8),
+        (turns, 8),
+        (moves, rotations - moves),
+        (rotations, 32),
+    ] {
+        views.push(json!({"buffer": 0, "byteOffset": at, "byteLength": len}));
+    }
+    let accessors = doc["accessors"].as_array_mut().unwrap();
+    accessors.push(json!({"bufferView": 3, "componentType": 5126, "count": 2, "type": "SCALAR"}));
+    accessors.push(json!({"bufferView": 4, "componentType": 5126, "count": 2, "type": "SCALAR"}));
+    accessors
+        .push(json!({"bufferView": 5, "componentType": 5126, "count": keys.len(), "type": "VEC3"}));
+    accessors.push(json!({"bufferView": 6, "componentType": 5126, "count": 2, "type": "VEC4"}));
+    doc["animations"] = json!([{
+        "name": "slide",
+        "samplers": [
+            {"input": 3, "output": 5, "interpolation": interpolation},
+            {"input": 4, "output": 6}
+        ],
+        "channels": [
+            {"sampler": 0, "target": {"node": 0, "path": "translation"}},
+            {"sampler": 1, "target": {"node": 0, "path": "rotation"}},
+            {"sampler": 7, "target": {"node": 0, "path": "scale"}}
+        ]
+    }]);
+    load(&glb(&doc, &bin), &mut none).unwrap()
+}
+
+fn moved(model: &Model, time: f32, looping: bool) -> Vec3 {
+    let pose = model.rig.pose("slide", time, looping).unwrap();
+    pose[model.parts[0].node.unwrap()].transform_point(Vec3::ZERO)
+}
+
+fn close(a: Vec3, b: Vec3) -> bool {
+    (a - b).length() < 1.0e-5
+}
+
+#[test]
+fn an_animation_moves_the_node_that_places_the_part() {
+    let model = animated("LINEAR");
+    assert!(
+        model.warnings.iter().all(|w| !w.contains("animation")),
+        "{:?}",
+        model.warnings
+    );
+    let clip = model.rig.clip("slide").unwrap();
+    assert_eq!(clip.duration, 2.0);
+    assert!(close(moved(&model, 0.0, true), Vec3::ZERO));
+    assert!(close(moved(&model, 0.5, true), Vec3::new(1.0, 0.0, 0.0)));
+    // Past its last key a channel holds it; a looping clip starts again after its longest.
+    assert!(close(moved(&model, 1.5, true), Vec3::new(2.0, 0.0, 0.0)));
+    assert!(close(moved(&model, 2.5, true), Vec3::new(1.0, 0.0, 0.0)));
+    assert!(close(moved(&model, 9.0, false), Vec3::new(2.0, 0.0, 0.0)));
+    // A quarter turn about Y carries +X to -Z, after the node's own move.
+    let pose = model.rig.pose("slide", 2.0, false).unwrap();
+    assert!(close(
+        pose[0].transform_point(Vec3::X),
+        Vec3::new(2.0, 0.0, -1.0)
+    ));
+    assert_eq!(model.rig.pose("jump", 0.0, true), None);
+}
+
+#[test]
+fn steps_hold_and_splines_ease() {
+    let step = animated("STEP");
+    assert!(close(moved(&step, 0.99, true), Vec3::ZERO));
+    let spline = animated("CUBICSPLINE");
+    // With flat tangents the curve starts slowly and passes the middle at the middle.
+    assert!(close(
+        moved(&spline, 0.25, true),
+        Vec3::new(0.3125, 0.0, 0.0)
+    ));
+    assert!(close(moved(&spline, 0.5, true), Vec3::new(1.0, 0.0, 0.0)));
 }

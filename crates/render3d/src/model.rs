@@ -28,6 +28,8 @@ pub struct Skin {
 /// One mesh of a model with its material, placed in the model's own space.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModelPart {
+    /// The node of the model's rig that places it, when an animation can move it.
+    pub node: Option<usize>,
     /// The geometry.
     pub mesh: Arc<Mesh>,
     /// The surface.
@@ -41,6 +43,8 @@ pub struct ModelPart {
 pub struct Model3d {
     /// Everything with geometry.
     pub parts: Vec<ModelPart>,
+    /// The model's node tree and animations.
+    pub rig: orbe_gltf::Rig,
     /// What was left out, in plain words.
     pub warnings: Vec<String>,
 }
@@ -74,6 +78,7 @@ impl Model3d {
                 .and_then(|m| m.with_uvs(part.uvs))
                 .map_err(|e| e.to_string())?;
             parts.push(ModelPart {
+                node: part.node,
                 mesh: Arc::new(mesh),
                 material: Material {
                     albedo: Color::new(r, g, b, a),
@@ -87,7 +92,11 @@ impl Model3d {
                 },
             });
         }
-        Ok(Model3d { parts, warnings })
+        Ok(Model3d {
+            parts,
+            rig: model.rig,
+            warnings,
+        })
     }
 }
 

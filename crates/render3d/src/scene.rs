@@ -3,7 +3,7 @@
 
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
-use crate::model::{is_model_path, Models, Skin};
+use crate::model::{is_model_path, Model3d, Models, Skin};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
@@ -205,6 +205,17 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
     }
 }
 
+/// The pose of the model's animation that the node asks for: `model_animation` names it,
+/// `model_time` says when, and `model_loop` (on by default) whether it starts again.
+fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Vec<Mat4>> {
+    let Some(Variant::Str(name)) = tree.property(h, "model_animation") else {
+        return None;
+    };
+    let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
+    let time = float(tree, h, "model_time").unwrap_or(0.0);
+    model.rig.pose(name, time, looping)
+}
+
 /// The model files the scene's meshes name, each once.
 pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
     tree.subtree(tree.root())
@@ -241,17 +252,22 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
         match node.kind() {
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 if let Some(path) = model_of(tree, h) {
-                    let parts = models.get(path).map_or(&[][..], |m| &m.parts);
+                    let model = models.get(path);
+                    let parts = model.map_or(&[][..], |m| &m.parts);
+                    let pose = model.and_then(|m| pose_of(tree, h, m));
                     let room = MAX_OBJECTS - scene.objects.len();
-                    scene
-                        .objects
-                        .extend(parts.iter().take(room).map(|part| Object {
+                    scene.objects.extend(parts.iter().take(room).map(|part| {
+                        Object {
                             mesh: Arc::clone(&part.mesh),
-                            world,
+                            world: part
+                                .node
+                                .and_then(|n| pose.as_ref()?.get(n))
+                                .map_or(world, |moved| world * *moved),
                             material: part.material,
                             skin: part.skin.clone(),
                             source: Some(h),
-                        }));
+                        }
+                    }));
                 } else if let Some(mesh) = mesh_of(tree, h) {
                     let d = Material::default();
                     scene.objects.push(Object {

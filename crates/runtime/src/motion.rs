@@ -12,6 +12,14 @@
 //! | `frame` | The frame shown |
 //! | `frame_time` | Seconds the frame has shown, written by the runtime |
 //!
+//! | `MeshInstance3D` with a model file | Meaning |
+//! |---|---|
+//! | `model_animation` | The model's animation that plays, none when empty |
+//! | `model_speed` | How fast, `1` by default; negative plays backwards |
+//! | `model_loop` | Whether it starts again, `true` by default |
+//! | `model_playing` | Whether it moves, `true` by default |
+//! | `model_time` | Seconds into the animation, written by the runtime |
+//!
 //! | `PathFollow2D` | Meaning |
 //! |---|---|
 //! | `progress` | How far along the path it is, in pixels |
@@ -36,6 +44,9 @@ pub(crate) const FOLLOW: &str = "PathFollow2D";
 /// The camera that may follow smoothly.
 pub(crate) const CAMERA: &str = "Camera2D";
 
+/// The mesh that may hold a model with animations of its own.
+pub(crate) const MESH: &str = "MeshInstance3D";
+
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
 
@@ -59,6 +70,18 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
     }
 }
 
+/// Moves the clock of a model's animation; what it looks like then is worked out when drawn,
+/// which also wraps a looping animation and holds the end of one that does not loop.
+fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
+    let named =
+        matches!(tree.property(h, "model_animation"), Some(Variant::Str(s)) if !s.is_empty());
+    if !named || !flag(tree, h, "model_playing", true) {
+        return;
+    }
+    let time = number(tree, h, "model_time", 0.0) + dt * number(tree, h, "model_speed", 1.0);
+    let _ = tree.set_property(h, "model_time", Variant::Float(time));
+}
+
 /// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
 /// function to call.
 pub(crate) fn step(tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
@@ -67,6 +90,10 @@ pub(crate) fn step(tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static
         let ended = match tree.node(h).map(Node::kind) {
             Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
+            Some(MESH) => {
+                play_model(tree, h, dt);
+                None
+            }
             Some(CAMERA) => {
                 smooth(tree, h, dt);
                 None
@@ -232,6 +259,22 @@ mod tests {
         assert_eq!(frame(&t), 2);
         assert!(step(&mut t, 0.5).is_empty());
         assert!(!flag(&t, s, "playing", true));
+    }
+
+    #[test]
+    fn a_model_animation_keeps_time_while_it_plays() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let m = t.add_child(root, "M", MESH).unwrap();
+        step(&mut t, 0.5);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.0, "nothing is named");
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        set(&mut t, m, "model_speed", Variant::Float(2.0));
+        step(&mut t, 0.5);
+        assert_eq!(number(&t, m, "model_time", 0.0), 1.0);
+        set(&mut t, m, "model_playing", Variant::Bool(false));
+        step(&mut t, 0.5);
+        assert_eq!(number(&t, m, "model_time", 0.0), 1.0);
     }
 
     #[test]

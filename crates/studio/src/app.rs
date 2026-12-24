@@ -1609,7 +1609,16 @@ impl Studio {
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                inspector::show(ui, look, tree, h, node.kind(), actions);
+                let clips: Vec<&str> = match tree.property(h, "mesh") {
+                    Some(Variant::Str(path)) => self
+                        .assets
+                        .models()
+                        .get(path)
+                        .map(|m| m.rig.clips.iter().map(|c| c.name.as_str()).collect())
+                        .unwrap_or_default(),
+                    _ => Vec::new(),
+                };
+                inspector::show(ui, look, tree, h, node.kind(), &clips, actions);
                 signals::show(
                     ui,
                     look,

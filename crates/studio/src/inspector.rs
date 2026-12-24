@@ -19,6 +19,7 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, field_fill};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
+use orbe_render3d::is_model_path;
 use orbe_scene::{Node, SceneTree};
 
 /// How a property is edited.
@@ -48,6 +49,8 @@ pub enum Field {
     Pick(&'static [(&'static str, &'static str)]),
     /// The path to a body of the scene.
     Body,
+    /// One of the animations of the node's model file, or none.
+    Clip,
     /// The first eight of the 32 collision layers, one bit each.
     Layers,
 }
@@ -468,6 +471,26 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.001, 1.0e6, 0.01),
                         Variant::Float(2.0),
                     ),
+                    spec(
+                        "model_animation",
+                        "Animation",
+                        Field::Clip,
+                        Variant::Str(String::new()),
+                    ),
+                    spec("model_playing", "Plays", Field::Bool, Variant::Bool(true)),
+                    spec("model_loop", "Repeats", Field::Bool, Variant::Bool(true)),
+                    spec(
+                        "model_speed",
+                        "Speed",
+                        between(-100.0, 100.0, 0.01),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
+                        "model_time",
+                        "Moment (s)",
+                        between(0.0, 1.0e6, 0.01),
+                        Variant::Float(0.0),
+                    ),
                 ],
             });
             out.push(Section {
@@ -662,7 +685,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         Field::Vec2 => pair(value).is_some(),
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
-        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body => {
+        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body | Field::Clip => {
             matches!(value, Variant::Str(_))
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
@@ -689,6 +712,7 @@ pub fn show(
     tree: &SceneTree,
     h: Handle<Node>,
     kind: &str,
+    clips: &[&str],
     actions: &mut Vec<Action>,
 ) {
     let salt = ui.make_persistent_id(format!("{h:?}"));
@@ -703,7 +727,7 @@ pub fn show(
             .collect();
         if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
             for spec in specs {
-                property(ui, look, tree, h, spec, salt, actions);
+                property(ui, look, tree, h, spec, (salt, clips), actions);
             }
             ui.add_space(4.0);
         }
@@ -718,6 +742,16 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         _ => String::new(),
     };
     match (kind, key) {
+        // A model file brings its own shape and materials, and may bring animations.
+        ("MeshInstance3D", "size" | "albedo" | "metallic" | "roughness")
+            if is_model_path(&text("mesh")) =>
+        {
+            false
+        }
+        ("MeshInstance3D", "model_animation") => is_model_path(&text("mesh")),
+        ("MeshInstance3D", "model_playing" | "model_loop" | "model_speed" | "model_time") => {
+            is_model_path(&text("mesh")) && !text("model_animation").is_empty()
+        }
         ("MeshInstance3D", "size") => {
             !matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
         }
@@ -784,7 +818,7 @@ fn property(
     tree: &SceneTree,
     h: Handle<Node>,
     spec: &Spec,
-    salt: Id,
+    (salt, clips): (Id, &[&str]),
     actions: &mut Vec<Action>,
 ) {
     let p = &look.palette;
@@ -826,6 +860,16 @@ fn property(
         };
         let mut rows = vec![(String::new(), tr("The scene"))];
         rows.extend(bodies);
+        let picked = pick_one(ui, look, &rows, named, field, id);
+        let changed = picked.is_some();
+        (picked.map(Variant::Str), changed)
+    } else if spec.field == Field::Clip {
+        let named = match &value {
+            Variant::Str(name) => name.as_str(),
+            _ => "",
+        };
+        let mut rows = vec![(String::new(), tr("None"))];
+        rows.extend(clips.iter().map(|c| (c.to_string(), c.to_string())));
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
@@ -965,8 +1009,8 @@ fn editor(
             let changed = picked.is_some();
             (picked.map(Variant::Str), changed)
         }
-        // Drawn by `property`, which knows the scene.
-        Field::Body => (None, false),
+        // Drawn by `property`, which knows the scene and the model.
+        Field::Body | Field::Clip => (None, false),
         Field::Layers => {
             let bits = match value {
                 Variant::Int(i) => *i,
@@ -1482,7 +1526,11 @@ mod tests {
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
-                            Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body => {
+                            Field::Text
+                            | Field::Choice(_)
+                            | Field::Pick(_)
+                            | Field::Body
+                            | Field::Clip => {
                                 matches!(s.default, Variant::Str(_))
                             }
                         };
@@ -1523,7 +1571,11 @@ mod tests {
                         Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                         Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                         Field::Color => matches!(s.default, Variant::Color(_)),
-                        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body => {
+                        Field::Text
+                        | Field::Choice(_)
+                        | Field::Pick(_)
+                        | Field::Body
+                        | Field::Clip => {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
