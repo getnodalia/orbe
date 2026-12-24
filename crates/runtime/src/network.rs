@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Multiplayer as scripts use it: `net_host`, `net_join`, `net_send` and their companions, and
+//! Multiplayer as scripts use it: `net_host`, `net_join`, `net_send`, `net_call` and their companions, and
 //! the `_peer_joined`, `_net_message` and other functions the engine calls back.
 
 use std::collections::BTreeMap;
@@ -8,10 +8,19 @@ use orbe_core::{Handle, Variant};
 use orbe_net::{Event, Net, HOST};
 use orbe_scene::{Node, SceneTree, INSTANCE_KEY, PLACEHOLDER_KIND};
 
+use crate::animation::Called;
 use crate::spawning::{Orders, Scenes, MAX_GAME_NODES};
 
 /// What marks a message as a synchronizer's and not a script's.
 const SYNC: &str = "$sync";
+/// What marks a message as a call of a function on a node.
+const CALL: &str = "$call";
+/// How the name of a function other players may call starts; no other is run for them.
+const REMOTE: &str = "rpc_";
+/// Most arguments such a call carries.
+const MAX_ARGS: usize = 8;
+/// Most such calls taken between two updates.
+const MAX_CALLS: usize = 256;
 /// The node that keeps others the same as the host has them.
 const SYNCHRONIZER: &str = "MultiplayerSynchronizer";
 /// The node that makes and removes on the guests what the host spawns.
@@ -223,13 +232,15 @@ pub(crate) fn share(net: &mut Net, tree: &mut SceneTree, dt: f64) {
     }
 }
 
-/// Whether `event` is a synchronizer's or a spawner's message. One from the host is applied
-/// through the same node here; from anybody else it is ignored.
+/// Whether `event` is the engine's own message and not one for the scripts. A synchronizer's or a
+/// spawner's from the host is applied through the same node here and from anybody else ignored. A
+/// call from any player goes into `calls`, with who sent it before its arguments.
 pub(crate) fn taken(
     tree: &mut SceneTree,
     event: &Event,
     scenes: &mut Scenes,
     orders: &mut Orders,
+    calls: &mut Vec<Called>,
 ) -> bool {
     let Event::Message {
         from,
@@ -238,6 +249,26 @@ pub(crate) fn taken(
     else {
         return false;
     };
+    if let Some(Variant::Str(path)) = message.get(CALL) {
+        let name = match message.get("function") {
+            Some(Variant::Str(n)) if n.starts_with(REMOTE) => Some(n),
+            _ => None,
+        };
+        let node = tree.find(tree.root(), path);
+        if let (Some(node), Some(name), Some(Variant::Array(args))) =
+            (node, name, message.get("args"))
+        {
+            if args.len() <= MAX_ARGS && calls.len() < MAX_CALLS {
+                let sender = std::iter::once(Variant::Int((*from).into()));
+                calls.push(Called {
+                    node,
+                    name: name.clone(),
+                    args: sender.chain(args.iter().cloned()).collect(),
+                });
+            }
+        }
+        return true;
+    }
     if let Some(Variant::Str(path)) = message.get(SPAWNED) {
         let spawner = (*from == HOST)
             .then(|| tree.find(tree.root(), path))
@@ -286,6 +317,30 @@ pub(crate) fn called(event: Event) -> (&'static str, Vec<Variant>) {
     }
 }
 
+/// Asks player `to`, or every other one, to call `function` on the node at `path`.
+fn remote(
+    net: &mut Net,
+    path: &str,
+    function: &str,
+    args: &[Variant],
+    to: Option<u32>,
+) -> Result<(), String> {
+    if !function.starts_with(REMOTE) {
+        return Err(format!(
+            "only functions that start with {REMOTE} are called"
+        ));
+    }
+    if args.len() > MAX_ARGS {
+        return Err(format!("at most {MAX_ARGS} arguments go with a call"));
+    }
+    let message = BTreeMap::from([
+        (CALL.to_string(), Variant::Str(path.to_string())),
+        ("function".to_string(), Variant::Str(function.to_string())),
+        ("args".to_string(), Variant::Array(args.to_vec())),
+    ]);
+    net.send(&Variant::Dict(message), to)
+}
+
 /// One `net_` function of the script language, `None` for any other name.
 pub(crate) fn call(net: &mut Net, name: &str, args: &[Variant]) -> Option<Result<Variant, String>> {
     let bad = || Err("wrong arguments".to_string());
@@ -307,6 +362,16 @@ pub(crate) fn call(net: &mut Net, name: &str, args: &[Variant]) -> Option<Result
             Ok(to) if to > 0 => net.send(data, Some(to)).map(|()| Variant::Nil),
             _ => bad(),
         },
+        ("net_call", [Variant::Str(path), Variant::Str(function), Variant::Array(args)]) => {
+            remote(net, path, function, args, None).map(|()| Variant::Nil)
+        }
+        (
+            "net_call",
+            [Variant::Str(path), Variant::Str(function), Variant::Array(args), Variant::Int(to)],
+        ) => match u32::try_from(*to) {
+            Ok(to) if to > 0 => remote(net, path, function, args, Some(to)).map(|()| Variant::Nil),
+            _ => bad(),
+        },
         ("net_id", []) => Ok(Variant::Int(i64::from(net.id()))),
         ("net_peers", []) => Ok(Variant::Array(
             net.peers()
@@ -314,7 +379,11 @@ pub(crate) fn call(net: &mut Net, name: &str, args: &[Variant]) -> Option<Result
                 .map(|p| Variant::Int(i64::from(p)))
                 .collect(),
         )),
-        ("net_host" | "net_join" | "net_leave" | "net_send" | "net_id" | "net_peers", _) => bad(),
+        (
+            "net_host" | "net_join" | "net_leave" | "net_send" | "net_call" | "net_id"
+            | "net_peers",
+            _,
+        ) => bad(),
         _ => return None,
     };
     Some(done.map_err(|e| format!("{name}: {e}")))

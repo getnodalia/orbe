@@ -2820,6 +2820,41 @@ fn a_spawner_makes_on_the_guest_what_the_host_spawns() {
 }
 
 #[test]
+fn a_player_calls_a_remote_function_and_no_other() {
+    let game = |script: String| {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        t.set_property(root, "script", Variant::Str(script))
+            .unwrap();
+        Game::new(t, InputMap::new())
+    };
+    let mut host = game(
+        "fn _ready() { print(str(net_host(0))) }\n\
+         fn rpc_hit(from, damage) { print(str(from) + \" \" + str(damage)) }\n\
+         fn secret(from) { print(\"no\") }"
+            .to_string(),
+    );
+    host.update(0.02);
+    let port = host.log()[0].clone();
+    let mut guest = game(format!(
+        "fn _ready() {{ net_join(\"127.0.0.1\", {port}) }}\n\
+         fn _net_connected(id) {{ net_send({{\"$call\": \".\", \"function\": \"secret\", \"args\": []}})\n \
+         net_call(\".\", \"rpc_hit\", [3]) }}"
+    ));
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if host.log().len() > 1 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    assert!(guest.failures().is_empty(), "{:?}", guest.failures());
+    assert_eq!(host.log().get(1..), Some(&["2 3".to_string()][..]));
+}
+
+#[test]
 fn a_paused_game_holds_its_sounds() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let root = t.root();

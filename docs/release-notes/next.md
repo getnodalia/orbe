@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Llamadas remotas.** `net_call` ejecuta en otro jugador una función `rpc_…` de un nodo; ninguna otra se puede llamar desde fuera.
 **Eventos en los scripts.** `_input(event)` recibe cada tecla, botón, movimiento del puntero y eje del mando.
 **Enlaces.** `LinkButton` abre su `uri` web en el navegador, y los enlaces de Acerca de en el editor ahora se abren.
 **Sonidos en pausa.** Al pausar el juego (o con `process_mode`), los sonidos que ya sonaban se detienen y siguen por donde iban al reanudar.
@@ -88,6 +89,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Remote calls.** `net_call` runs a node's `rpc_…` function on another player; no other function can be called from outside.
 **Events in scripts.** `_input(event)` is handed every key, button, pointer move and pad axis.
 **Links.** `LinkButton` opens its web `uri` in the browser, and the links in the editor's About window now open.
 **Sounds held while paused.** Pausing the game (or `process_mode`) holds sounds already playing, and they go on from where they were.

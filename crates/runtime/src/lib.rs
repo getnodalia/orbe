@@ -1237,7 +1237,15 @@ impl Game {
             .net
             .poll()
             .into_iter()
-            .filter(|e| !network::taken(&mut self.tree, e, &mut self.scenes, &mut self.orders))
+            .filter(|e| {
+                !network::taken(
+                    &mut self.tree,
+                    e,
+                    &mut self.scenes,
+                    &mut self.orders,
+                    &mut called,
+                )
+            })
             .map(network::called)
             .collect();
         let events = std::mem::take(&mut self.events);
