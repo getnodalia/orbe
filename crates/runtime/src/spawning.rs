@@ -8,7 +8,10 @@
 
 use crate::animation::Called;
 use orbe_core::{Handle, Variant};
-use orbe_scene::{Node, SceneTree, INSTANCE_KEY, PLACEHOLDER_KIND};
+use orbe_scene::{
+    connections, relative_path, set_connections, Connection, Node, SceneTree, INSTANCE_KEY,
+    MAX_CONNECTIONS, PLACEHOLDER_KIND,
+};
 use std::collections::HashMap;
 
 /// Reads the scene a path names, or says why it cannot.
@@ -78,6 +81,28 @@ fn find(tree: &SceneTree, from: Handle<Node>, path: &str) -> Result<Handle<Node>
         .ok_or_else(|| format!("no node at `{path}`"))
 }
 
+/// Queues a call for every node connected to `signal` of `node`, up to [`MAX_MESSAGES`].
+pub(crate) fn listeners(
+    tree: &SceneTree,
+    node: Handle<Node>,
+    signal: &str,
+    args: &[Variant],
+    calls: &mut Vec<Called>,
+) {
+    for c in connections(tree, node) {
+        if c.signal != signal || calls.len() >= MAX_MESSAGES {
+            continue;
+        }
+        if let Some(target) = tree.find(node, &c.target) {
+            calls.push(Called {
+                node: target,
+                name: c.function,
+                args: args.to_vec(),
+            });
+        }
+    }
+}
+
 /// Answers the calls of this module; `None` for any other name.
 pub(crate) fn call(
     name: &str,
@@ -125,6 +150,34 @@ pub(crate) fn call(
                 name: function.to_string(),
                 args: args.get(2).cloned().into_iter().collect(),
             });
+            Ok(Variant::Nil)
+        })(),
+        ("emit", 1 | 2) => text(0).map(|signal| {
+            let value: Vec<Variant> = args.get(1).cloned().into_iter().collect();
+            listeners(tree, node, signal, &value, &mut orders.mail);
+            Variant::Nil
+        }),
+        ("connect" | "disconnect", 3) => (|| {
+            let (path, signal, function) = (text(0)?, text(1)?, text(2)?);
+            let source = find(tree, node, path).map_err(|e| format!("{name}: {e}"))?;
+            let target = relative_path(tree, source, node)
+                .ok_or_else(|| format!("{name}: this node is gone"))?;
+            let new = Connection {
+                signal: signal.to_string(),
+                target,
+                function: function.to_string(),
+            };
+            let mut list = connections(tree, source);
+            let held = list.contains(&new);
+            if name == "disconnect" {
+                list.retain(|c| *c != new);
+            } else if !held {
+                if list.len() >= MAX_CONNECTIONS {
+                    return Err("connect: the node has too many connections".to_string());
+                }
+                list.push(new);
+            }
+            set_connections(tree, source, &list).map_err(|e| format!("{name}: {e}"))?;
             Ok(Variant::Nil)
         })(),
         ("group", 1) => text(0).map(|group| {

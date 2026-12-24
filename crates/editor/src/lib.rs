@@ -17,7 +17,7 @@
 //! makes the editor testable without a window.
 
 use orbe_core::{Handle, Variant};
-use orbe_scene::{FormatError, Node, SceneError, SceneTree};
+use orbe_scene::{Connection, FormatError, Node, SceneError, SceneTree};
 use std::fmt;
 use std::path::Path;
 
@@ -310,12 +310,52 @@ impl Editor {
 
     /// Renames a node.
     pub fn rename(&mut self, node: Handle<Node>, name: &str) -> Result<(), EditError> {
-        self.edit(Last::Other, |t| t.rename(node, name))
+        self.edit(Last::Other, |t| {
+            orbe_scene::keeping_connections(t, |t| t.rename(node, name))
+        })
     }
 
     /// Moves a node, with its subtree, under a new parent.
     pub fn reparent(&mut self, node: Handle<Node>, parent: Handle<Node>) -> Result<(), EditError> {
-        self.edit(Last::Other, |t| t.reparent(node, parent))
+        self.edit(Last::Other, |t| {
+            orbe_scene::keeping_connections(t, |t| t.reparent(node, parent))
+        })
+    }
+
+    /// Connects a signal of `node`, and writes the given script (the listening node's, with the
+    /// function it lacked) in the same step.
+    pub fn connect(
+        &mut self,
+        node: Handle<Node>,
+        connection: Connection,
+        script: Option<(Handle<Node>, String)>,
+    ) -> Result<(), EditError> {
+        self.edit(Last::Other, |t| {
+            let mut list = orbe_scene::connections(t, node);
+            if !list.contains(&connection) {
+                if list.len() >= orbe_scene::MAX_CONNECTIONS {
+                    return Err(SceneError::TooManyConnections);
+                }
+                list.push(connection);
+                orbe_scene::set_connections(t, node, &list)?;
+            }
+            if let Some((listener, code)) = script {
+                t.set_property(listener, "script", Variant::Str(code))?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Takes away the connection at `index` of those `node` has.
+    pub fn disconnect(&mut self, node: Handle<Node>, index: usize) -> Result<(), EditError> {
+        self.edit(Last::Other, |t| {
+            let mut list = orbe_scene::connections(t, node);
+            if index < list.len() {
+                list.remove(index);
+                orbe_scene::set_connections(t, node, &list)?;
+            }
+            Ok(())
+        })
     }
 
     /// Sets a property. Consecutive sets of one property of one node share an undo step.

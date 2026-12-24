@@ -131,3 +131,49 @@ fn a_script_that_spawns_without_end_is_stopped() {
     assert!(!g.failures().is_empty());
     assert!(g.tree().len() <= crate::MAX_GAME_NODES);
 }
+
+#[test]
+fn a_signal_reaches_whoever_is_connected_to_it() {
+    let main = format!(
+        "node \"W\" \"Node2D\"\n\
+         node \"Clock\" \"Timer\" parent \".\"\n\
+         wait_time = 0.1\nautostart = true\none_shot = true\n\
+         connections = [[\"timeout\", \"../Door\", \"ring\"]]\n\
+         node \"Door\" \"Node2D\" parent \".\"\n{}\
+         node \"Lever\" \"Node2D\" parent \".\"\n{}",
+        script(
+            "fn ring() { print(\"ring\") }\n\
+             fn opened(by) { print(\"opened \" + str(by)) }\n\
+             fn _ready() { connect(\"../Lever\", \"pulled\", \"opened\") }"
+        ),
+        script(
+            "let n = 0\n\
+             fn _process(dt) {\n\
+               n += 1\n\
+               if n == 2 { emit(\"pulled\", 7) }\n\
+               if n == 4 { disconnect(\"/Lever\", \"pulled\", \"opened\") }\n\
+             }"
+        )
+    );
+    let mut g = game(&main, &[]);
+    for _ in 0..10 {
+        g.update(0.05);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log(), ["ring", "opened 7"]);
+}
+
+#[test]
+fn ready_is_a_signal_too_also_for_what_is_spawned() {
+    let main = format!(
+        "node \"W\" \"Node2D\"\n{}",
+        script("fn born() { print(\"born\") }\nfn _ready() { spawn(\"b\") }")
+    );
+    let child = "node \"B\" \"Node2D\"\nconnections = [[\"ready\", \"..\", \"born\"]]\n";
+    let mut g = game(&main, &[("b", child.to_string())]);
+    for _ in 0..4 {
+        g.update(0.05);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log(), ["born"]);
+}

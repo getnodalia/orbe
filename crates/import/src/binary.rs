@@ -1016,8 +1016,9 @@ pub fn import_binary_scene(data: &[u8]) -> Result<SceneImport, ImportError> {
             set(t, h, key, value.clone(), &mut warnings);
         }
     }
-    let tree = tree.ok_or_else(|| fail("the scene has no nodes".to_string()))?;
+    let mut tree = tree.ok_or_else(|| fail("the scene has no nodes".to_string()))?;
     let connections = read_connections(bundled, &names, &node_paths, &paths, &mut warnings);
+    crate::import::wire(&mut tree, &connections);
     let sub = sub_resources(&mut rest);
     Ok(SceneImport {
         tree,
@@ -1349,6 +1350,13 @@ mod tests {
         );
         assert_eq!(c.from, "Kid");
         assert_eq!(c.to, ".");
+        // The emitting node carries it in Orbe's own form.
+        let wired = orbe_scene::connections(&s.tree, kid);
+        assert_eq!(wired.len(), 1);
+        assert_eq!(
+            (wired[0].signal.as_str(), wired[0].target.as_str()),
+            ("pressed", "..")
+        );
         assert_eq!(s.ext_resources["0"].path, "res://icon.png");
     }
 

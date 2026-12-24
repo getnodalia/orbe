@@ -33,6 +33,7 @@ use std::sync::mpsc::Receiver;
 pub(crate) mod files;
 mod output;
 pub(crate) mod script;
+mod signals;
 mod space;
 mod tiles;
 
@@ -84,6 +85,14 @@ pub enum Action {
     SetProperty(String, String),
     /// Write the script of a node.
     SetScript(Handle<Node>, String),
+    /// Connect a signal of a node, with the listener's script if it had to gain the function.
+    Connect(
+        Handle<Node>,
+        orbe_scene::Connection,
+        Option<(Handle<Node>, String)>,
+    ),
+    /// Take away one of a node's connections.
+    Disconnect(Handle<Node>, usize),
     /// Show the selected node's script in place of the game view, or the view again.
     ShowScript(bool),
     /// Set a property of the selected node to a value the inspector built.
@@ -141,6 +150,8 @@ impl Action {
                 | Action::Rename(_)
                 | Action::SetProperty(..)
                 | Action::SetScript(..)
+                | Action::Connect(..)
+                | Action::Disconnect(..)
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
@@ -185,6 +196,8 @@ pub struct Studio {
     /// What is typed in the Add node search box.
     add_query: String,
     name_for: Option<Handle<Node>>,
+    /// The connection being made in the inspector.
+    wiring: Option<signals::Wiring>,
     editing: Option<(String, String)>,
     new_key: String,
     new_value: String,
@@ -275,6 +288,7 @@ impl Studio {
             name_buf: String::new(),
             add_query: String::new(),
             name_for: None,
+            wiring: None,
             editing: None,
             new_key: String::new(),
             new_value: String::new(),
@@ -742,6 +756,8 @@ impl Studio {
                 self.editor
                     .set_property(h, script::SCRIPT_KEY, Variant::Str(code))
             }
+            Action::Connect(h, connection, code) => self.editor.connect(h, connection, code),
+            Action::Disconnect(h, index) => self.editor.disconnect(h, index),
             Action::ShowScript(open) => {
                 self.script.open = open;
                 self.script.focused = false;
@@ -1243,19 +1259,22 @@ impl Studio {
     /// The name of the scene on show and of its game, with a dot while there is work unsaved.
     fn title(&self, ui: &mut Ui, look: &Look) {
         let p = &look.palette;
-        let mut text = self.document_title();
+        let text = self.document_title();
+        let font = egui::FontId::new(13.5, look.medium.clone());
+        let ink = color(p.text_secondary);
+        let width = ui
+            .painter()
+            .layout_no_wrap(text.clone(), font.clone(), ink)
+            .size()
+            .x;
+        let response =
+            ui.add(egui::Label::new(RichText::new(text).font(font).color(ink)).truncate());
+        // Painted beside the centred name: the fonts have no dot character to write it with.
         if self.editor.is_modified() {
-            text = format!("● {text}");
-        }
-        let response = ui.add(
-            egui::Label::new(
-                RichText::new(text)
-                    .font(egui::FontId::new(13.5, look.medium.clone()))
-                    .color(color(p.text_secondary)),
-            )
-            .truncate(),
-        );
-        if self.editor.is_modified() {
+            let rect = response.rect;
+            let x = (rect.center().x - width / 2.0 - 10.0).max(rect.left() + 4.0);
+            ui.painter()
+                .circle_filled(egui::pos2(x, rect.center().y), 3.5, ink);
             response.on_hover_text(tr("Unsaved changes"));
         }
     }
@@ -1514,6 +1533,15 @@ impl Studio {
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 inspector::show(ui, look, tree, h, node.kind(), actions);
+                signals::show(
+                    ui,
+                    look,
+                    tree,
+                    h,
+                    &mut self.wiring,
+                    self.play.is_none(),
+                    actions,
+                );
                 let known = inspector::known(node.kind(), h == tree.root());
                 let extras: Vec<(String, String)> = node
                     .properties()
@@ -1521,6 +1549,8 @@ impl Studio {
                     // The scene a node holds has its own row above.
                     .filter(|(k, _)| k.as_str() != orbe_scene::INSTANCE_KEY)
                     .filter(|(k, _)| !known.contains(&k.as_str()))
+                    // Connections have their own section.
+                    .filter(|(k, _)| k.as_str() != orbe_scene::CONNECTIONS_KEY)
                     // The script has its own editor.
                     .filter(|(k, _)| k.as_str() != script::SCRIPT_KEY)
                     // A layer's tiles are edited by painting them, not as a line of numbers.

@@ -73,7 +73,7 @@ use orbe_script::{Host, Script, ScriptError, Vm};
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
-use spawning::{Orders, Scenes};
+use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 use timers::Timers;
 
@@ -446,6 +446,7 @@ impl Game {
         for h in self.tree.subtree(top) {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
+            listeners(&self.tree, h, "ready", &[], &mut self.orders.mail);
             let Some(Variant::Str(source)) = self.tree.property(h, "script") else {
                 continue;
             };
@@ -667,8 +668,30 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
-        called.extend(self.navigation.step(&mut self.tree, step));
+        let found = self.navigation.step(&mut self.tree, step);
         let area_events = std::mem::take(&mut self.area_events);
+        // What happened to a node also reaches whoever is connected to it.
+        let mut heard = Vec::new();
+        for c in &found {
+            let signal = c.name.trim_start_matches('_');
+            listeners(&self.tree, c.node, signal, &c.args, &mut heard);
+        }
+        for (node, times) in &fired {
+            for _ in 0..*times {
+                listeners(&self.tree, *node, "timeout", &[], &mut heard);
+            }
+        }
+        for e in &area_events {
+            let signal = if e.entered { "entered" } else { "exited" };
+            let other = [Variant::Str(e.other.clone())];
+            listeners(&self.tree, e.area, signal, &other, &mut heard);
+        }
+        for s in &signals {
+            let signal = s.name.trim_start_matches('_');
+            listeners(&self.tree, s.node, signal, s.arg.as_slice(), &mut heard);
+        }
+        called.extend(found);
+        called.extend(heard);
         self.each_script(dt, |node, first, vm, host| {
             if first {
                 vm.run(host)?;

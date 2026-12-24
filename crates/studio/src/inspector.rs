@@ -1223,7 +1223,7 @@ fn segments(
 
 /// A field that opens a menu of `rows`, each what is stored and the name shown. Returns what was
 /// just picked. A stored value that is none of them is shown as it is.
-fn pick_one(
+pub(crate) fn pick_one(
     ui: &mut Ui,
     look: &Look,
     rows: &[(String, String)],

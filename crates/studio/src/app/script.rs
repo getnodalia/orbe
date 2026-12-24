@@ -66,6 +66,12 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("change_scene(scene)", "Go to another scene"),
     ("send(path, function)", "Call a function of another script"),
     ("group(name)", "The nodes of a group"),
+    ("emit(signal, value)", "Tell whoever is connected"),
+    (
+        "connect(path, signal, function)",
+        "Listen to a signal of a node",
+    ),
+    ("disconnect(path, signal, function)", "Stop listening to it"),
     ("set_cell(path, cell, tile)", "Put a tile in a layer"),
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
     ("time()", "Seconds since the game began"),

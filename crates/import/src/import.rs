@@ -74,6 +74,37 @@ pub struct Connection {
     pub flags: i64,
 }
 
+/// Writes the connections on the nodes that emit, in Orbe's own form. The upstream engine names
+/// bodies and areas apart where Orbe has one signal for both.
+pub(crate) fn wire(tree: &mut SceneTree, found: &[Connection]) {
+    for c in found {
+        let root = tree.root();
+        let (Some(from), Some(to)) = (tree.find(root, &c.from), tree.find(root, &c.to)) else {
+            continue;
+        };
+        let Some(target) = orbe_scene::relative_path(tree, from, to) else {
+            continue;
+        };
+        let signal = match c.signal.as_str() {
+            "body_entered" | "area_entered" => "entered",
+            "body_exited" | "area_exited" => "exited",
+            "index_pressed" => "id_pressed",
+            other => other,
+        };
+        let mut list = orbe_scene::connections(tree, from);
+        let new = orbe_scene::Connection {
+            signal: signal.to_string(),
+            target,
+            function: c.method.clone(),
+        };
+        if !list.contains(&new) {
+            list.push(new);
+            // A list too long to keep is cut there, not an error.
+            let _ = orbe_scene::set_connections(tree, from, &list);
+        }
+    }
+}
+
 /// An imported scene.
 #[derive(Debug)]
 pub struct SceneImport {
@@ -354,7 +385,8 @@ pub fn import_scene(text: &str) -> Result<SceneImport, ImportError> {
         }
     }
     let _ = current;
-    let tree = tree.ok_or_else(|| fail(0, "the scene has no nodes"))?;
+    let mut tree = tree.ok_or_else(|| fail(0, "the scene has no nodes"))?;
+    wire(&mut tree, &connections);
     Ok(SceneImport {
         tree,
         ext_resources: defs.ext_resources,
@@ -514,6 +546,15 @@ position = Vector2(100, 0)
         let s = import_scene(SCENE).unwrap();
         assert!(s.warnings.is_empty(), "{:?}", s.warnings);
         let t = &s.tree;
+        let sprite = t.find(t.root(), "Sprite").unwrap();
+        assert_eq!(
+            orbe_scene::connections(t, sprite),
+            [orbe_scene::Connection {
+                signal: "ready".into(),
+                target: "..".into(),
+                function: "_on_ready".into(),
+            }]
+        );
         assert_eq!(t.len(), 4);
         let root = t.root();
         assert_eq!(t.node(root).unwrap().kind(), "Node2D");

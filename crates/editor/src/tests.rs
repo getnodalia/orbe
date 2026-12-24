@@ -209,3 +209,35 @@ fn a_finished_gesture_does_not_merge_with_the_next_one() {
     assert!(e.undo());
     assert!(e.tree().property(root, "position").is_none());
 }
+
+#[test]
+fn connecting_writes_the_function_and_the_wire_as_one_step() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let button = e.add_node(root, "Button").unwrap();
+    let wire = orbe_scene::Connection {
+        signal: "pressed".into(),
+        target: "..".into(),
+        function: "open".into(),
+    };
+    e.connect(
+        button,
+        wire.clone(),
+        Some((root, "fn open() {\n}\n".into())),
+    )
+    .unwrap();
+    assert_eq!(
+        orbe_scene::connections(e.tree(), button),
+        std::slice::from_ref(&wire)
+    );
+    assert!(e.tree().property(root, "script").is_some());
+    assert!(e.undo());
+    assert!(orbe_scene::connections(e.tree(), button).is_empty());
+    assert!(e.tree().property(root, "script").is_none());
+    assert!(e.redo());
+    e.disconnect(button, 0).unwrap();
+    assert!(e
+        .tree()
+        .property(button, orbe_scene::CONNECTIONS_KEY)
+        .is_none());
+}

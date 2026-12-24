@@ -1505,3 +1505,25 @@ fn a_node_without_a_script_and_a_broken_one_both_draw() {
     s.apply(Action::Deselect);
     frame(&ctx, &mut s);
 }
+
+#[test]
+fn a_signal_is_connected_from_the_inspector_and_runs_in_the_game() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Button"));
+    let button = s.editor.selection().unwrap();
+    let root = s.editor.tree().root();
+    s.apply(Action::Connect(
+        button,
+        orbe_scene::Connection {
+            signal: "pressed".into(),
+            target: "..".into(),
+            function: "open".into(),
+        },
+        Some((root, "fn open() {\n    print(\"open\")\n}\n".into())),
+    ));
+    frame(&ctx, &mut s);
+    assert!(s.status().is_none_or(|(_, error)| !error));
+    assert_eq!(orbe_scene::connections(s.editor.tree(), button).len(), 1);
+    s.apply(Action::Undo);
+    assert!(orbe_scene::connections(s.editor.tree(), button).is_empty());
+}
