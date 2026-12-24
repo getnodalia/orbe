@@ -143,6 +143,7 @@ Centered	Di tengah
 Centred	Di tengah
 Centred and expand	Di tengah dan perluas
 Change a property of a node	Ubah properti sebuah node
+Change the game's language	Ganti bahasa gim
 Character	Karakter
 Characters After Shaping	Karakter setelah pembentukan
 Characters Before Shaping	Karakter sebelum pembentukan
@@ -713,6 +714,7 @@ The engine calls	Mesin memanggil
 The export stopped	Ekspor dihentikan
 The first thing between two points	Hal pertama di antara dua titik
 The function {} is written twice	Fungsi {} ditulis dua kali
+The game's language	Bahasa gim
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
@@ -727,6 +729,7 @@ The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+The words of a key in the game's language	Kata dari sebuah kunci dalam bahasa gim
 Theme	Tema
 There are too many models with that name	Terlalu banyak model dengan nama itu
 There is already a file with that name	Sudah ada berkas dengan nama itu
@@ -765,6 +768,7 @@ Top to Bottom	Atas ke bawah
 TouchScreen Only	Layar sentuh saja
 Trails	Jejak
 Transform	Transformasi
+Translations	Terjemahan
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata

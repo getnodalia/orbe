@@ -143,6 +143,7 @@ Centered	中央揃え
 Centred	中央揃え
 Centred and expand	中央揃えして広げる
 Change a property of a node	ノードのプロパティを変更
+Change the game's language	ゲームの言語を変更
 Character	文字
 Characters After Shaping	整形後の文字
 Characters Before Shaping	整形前の文字
@@ -713,6 +714,7 @@ The engine calls	エンジンが呼び出す
 The export stopped	エクスポートが停止しました
 The first thing between two points	2点の間で最初に現れるもの
 The function {} is written twice	関数 {} が2回定義されています
+The game's language	ゲームの言語
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
@@ -727,6 +729,7 @@ The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
 There are too many models with that name	その名前のモデルが多すぎます
 There is already a file with that name	その名前のファイルは既にあります
@@ -765,6 +768,7 @@ Top to Bottom	上から下
 TouchScreen Only	タッチスクリーンのみ
 Trails	軌跡
 Transform	変形
+Translations	翻訳
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略

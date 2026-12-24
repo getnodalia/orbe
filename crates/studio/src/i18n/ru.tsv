@@ -143,6 +143,7 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру и растянуть
 Change a property of a node	Изменить свойство узла
+Change the game's language	Сменить язык игры
 Character	Персонаж
 Characters After Shaping	Символы после формирования
 Characters Before Shaping	Символы до формирования
@@ -713,6 +714,7 @@ The engine calls	Движок вызывает
 The export stopped	Экспорт остановлен
 The first thing between two points	Первое, что встречается между двумя точками
 The function {} is written twice	Функция {} записана дважды
+The game's language	Язык игры
 The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
 The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
@@ -727,6 +729,7 @@ The text of this field changes	Текст этого поля меняется
 The tile sheet is not loaded	Набор тайлов не загружен
 The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
 The tile sheet is too large to show	Набор тайлов слишком велик для показа
+The words of a key in the game's language	Текст ключа на языке игры
 Theme	Тема
 There are too many models with that name	Слишком много моделей с таким именем
 There is already a file with that name	Файл с таким именем уже есть
@@ -765,6 +768,7 @@ Top to Bottom	Сверху вниз
 TouchScreen Only	Только сенсорный экран
 Trails	Следы
 Transform	Трансформация
+Translations	Переводы
 Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова

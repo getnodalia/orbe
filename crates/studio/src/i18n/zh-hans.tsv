@@ -143,6 +143,7 @@ Centered	居中
 Centred	居中
 Centred and expand	居中并扩展
 Change a property of a node	更改节点的属性
+Change the game's language	更改游戏语言
 Character	角色
 Characters After Shaping	整形后的字符
 Characters Before Shaping	整形前的字符
@@ -713,6 +714,7 @@ The engine calls	引擎调用
 The export stopped	导出已停止
 The first thing between two points	两点之间的第一个相交
 The function {} is written twice	函数 {} 被写了两次
+The game's language	游戏语言
 The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
 The model's name cannot be used in a project	模型名称不能在项目中使用
@@ -727,6 +729,7 @@ The text of this field changes	此字段的文本发生了变化
 The tile sheet is not loaded	瓦片集未加载
 The tile sheet is smaller than one tile	瓦片集小于一个瓦片
 The tile sheet is too large to show	瓦片集太大，无法显示
+The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
 There are too many models with that name	同名模型太多
 There is already a file with that name	已存在同名文件
@@ -765,6 +768,7 @@ Top to Bottom	从上到下
 TouchScreen Only	仅触摸屏
 Trails	轨迹
 Transform	变换
+Translations	翻译
 Trim Characters	修剪字符
 Trim Nothing	不修剪
 Trim Words	修剪单词

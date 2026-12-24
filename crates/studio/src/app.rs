@@ -916,6 +916,11 @@ impl Studio {
                     .physics_problems()
                     .first()
                     .map(|problem| (problem.clone(), true));
+                match self.game_words() {
+                    Ok(Some(words)) => play.set_words(words, crate::i18n::language()),
+                    Ok(None) => {}
+                    Err(e) => self.status = Some((e, true)),
+                }
                 self.play = Some(play);
                 self.viewport.forget();
                 Ok(())
@@ -1448,6 +1453,22 @@ impl Studio {
             }
             None => self.bus_volumes.extend(buses),
         }
+    }
+
+    /// The words of the project's translations file, or why they cannot be had.
+    fn game_words(&self) -> Result<Option<orbe_runtime::Translations>, String> {
+        let Some(value) = &self.project.translations else {
+            return Ok(None);
+        };
+        let file = self.assets.resolve(value, "csv", "CSV translations")?;
+        let size = std::fs::metadata(&file).map_err(|e| format!("{value}: {e}"))?;
+        if size.len() > 4 * 1024 * 1024 {
+            return Err(format!("{value}: the translations file is too large"));
+        }
+        let text = std::fs::read_to_string(&file).map_err(|e| format!("{value}: {e}"))?;
+        orbe_runtime::Translations::parse(&text)
+            .map(Some)
+            .map_err(|e| format!("{value}: {e}"))
     }
 
     /// Puts the bus effects a game set, or keeps them until there is sound output.

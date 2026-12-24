@@ -59,6 +59,7 @@ mod space;
 mod spawning;
 mod tiles;
 mod timers;
+mod translations;
 mod tweens;
 mod vehicles;
 mod writing;
@@ -89,6 +90,7 @@ use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 use std::collections::{BTreeMap, BTreeSet};
 use timers::Timers;
+pub use translations::Translations;
 
 /// Most scripted nodes a game may run.
 pub const MAX_SCRIPTS: usize = 10_000;
@@ -168,6 +170,9 @@ pub struct Game {
     saves: saves::Saves,
     shaper: Option<Shaper>,
     net: orbe_net::Net,
+    translations: Translations,
+    /// The language `tr` answers in; empty says the first one of the file.
+    locale: String,
 }
 
 /// The view of the game a running script gets.
@@ -187,6 +192,8 @@ struct NodeHost<'a> {
     saves: &'a mut saves::Saves,
     sounds: &'a mut Sounds,
     net: &'a mut orbe_net::Net,
+    translations: &'a Translations,
+    locale: &'a mut String,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -368,6 +375,21 @@ impl Host for NodeHost<'_> {
                         .map_err(|e| format!("set_bus_effect: {e}")),
                 )
             }
+            ("tr", 1) => {
+                let Some(Variant::Str(key)) = args.first() else {
+                    return bad();
+                };
+                let said = self.translations.text(key, self.locale).to_string();
+                Some(Ok(Variant::Str(said)))
+            }
+            ("set_locale", 1) => {
+                let Some(Variant::Str(code)) = args.first() else {
+                    return bad();
+                };
+                self.locale.clone_from(code);
+                Some(Ok(Variant::Nil))
+            }
+            ("locale", 0) => Some(Ok(Variant::Str(self.locale.clone()))),
             ("bus_volume", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
@@ -617,6 +639,16 @@ impl Game {
         self.shaper = Some(shaper);
     }
 
+    /// Gives `tr` the words of the game.
+    pub fn set_translations(&mut self, translations: Translations) {
+        self.translations = translations;
+    }
+
+    /// The language `tr` answers in, such as `es` or `pt_BR`.
+    pub fn set_locale(&mut self, code: &str) {
+        self.locale = code.to_string();
+    }
+
     /// Says how long the animations of the models last, so that one that does not loop can
     /// stop and call `_animation_finished`.
     pub fn set_model_clips(&mut self, clips: ClipLengths) {
@@ -638,6 +670,8 @@ impl Game {
             clips: ClipLengths::new(),
             carry: 0.0,
             sounds: Sounds::default(),
+            translations: Translations::default(),
+            locale: String::new(),
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
@@ -1131,6 +1165,8 @@ impl Game {
                 saves: &mut self.saves,
                 sounds: &mut self.sounds,
                 net: &mut self.net,
+                translations: &self.translations,
+                locale: &mut self.locale,
                 time: self.time,
                 delta,
             };

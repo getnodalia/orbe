@@ -2202,6 +2202,24 @@ fn a_script_puts_effects_on_a_bus_and_the_front_end_takes_them() {
 }
 
 #[test]
+fn a_script_speaks_the_language_it_is_set_to() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("print(tr(\"HI\"))\nset_locale(\"es_ES\")\nprint(tr(\"HI\") + \" \" + locale())\nprint(tr(\"other\"))\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.set_translations(Translations::parse("key,en,es\nHI,Hello,Hola\n").unwrap());
+    game.set_locale("en");
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["Hello", "Hola es_ES", "other"]);
+}
+
+#[test]
 fn two_games_meet_over_the_network_and_talk() {
     let script = |body: &str| {
         let mut t = SceneTree::new("Root", "Node").unwrap();

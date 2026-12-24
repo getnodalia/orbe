@@ -64,6 +64,12 @@ impl Play {
         play
     }
 
+    /// Gives the game its words and the language to speak.
+    pub fn set_words(&mut self, words: orbe_runtime::Translations, locale: &str) {
+        self.game.set_translations(words);
+        self.game.set_locale(locale);
+    }
+
     /// Says where the game keeps what its scripts save.
     pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
         self.game.set_save_folder(folder);

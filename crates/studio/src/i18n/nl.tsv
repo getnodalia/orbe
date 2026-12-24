@@ -143,6 +143,7 @@ Centered	Gecentreerd
 Centred	Gecentreerd
 Centred and expand	Gecentreerd en uitbreiden
 Change a property of a node	Een eigenschap van een node wijzigen
+Change the game's language	De taal van het spel wijzigen
 Character	Teken
 Characters After Shaping	Tekens na vormgeving
 Characters Before Shaping	Tekens vóór vormgeving
@@ -713,6 +714,7 @@ The engine calls	De engine roept aan
 The export stopped	De export is gestopt
 The first thing between two points	Het eerste tussen twee punten
 The function {} is written twice	De functie {} is twee keer geschreven
+The game's language	De taal van het spel
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
@@ -727,6 +729,7 @@ The text of this field changes	De tekst van dit veld verandert
 The tile sheet is not loaded	Het tegelblad is niet geladen
 The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
 The tile sheet is too large to show	Het tegelblad is te groot om te tonen
+The words of a key in the game's language	De woorden van een sleutel in de taal van het spel
 Theme	Thema
 There are too many models with that name	Er zijn te veel modellen met die naam
 There is already a file with that name	Er bestaat al een bestand met die naam
@@ -765,6 +768,7 @@ Top to Bottom	Van boven naar onder
 TouchScreen Only	Alleen aanraakscherm
 Trails	Sporen
 Transform	Transformeren
+Translations	Vertalingen
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen

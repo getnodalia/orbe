@@ -143,6 +143,7 @@ Centered	Căn giữa
 Centred	Căn giữa
 Centred and expand	Căn giữa và mở rộng
 Change a property of a node	Đổi một thuộc tính của nút
+Change the game's language	Đổi ngôn ngữ trò chơi
 Character	Nhân vật
 Characters After Shaping	Ký tự sau khi định hình
 Characters Before Shaping	Ký tự trước khi định hình
@@ -713,6 +714,7 @@ The engine calls	Động cơ gọi
 The export stopped	Xuất đã dừng
 The first thing between two points	Điều đầu tiên giữa hai điểm
 The function {} is written twice	Hàm {} được viết hai lần
+The game's language	Ngôn ngữ của trò chơi
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
@@ -727,6 +729,7 @@ The text of this field changes	Văn bản của trường này thay đổi
 The tile sheet is not loaded	Bảng ô chưa được tải
 The tile sheet is smaller than one tile	Bảng ô nhỏ hơn một ô
 The tile sheet is too large to show	Bảng ô quá lớn để hiển thị
+The words of a key in the game's language	Lời của một khóa theo ngôn ngữ trò chơi
 Theme	Chủ đề
 There are too many models with that name	Có quá nhiều mô hình với tên đó
 There is already a file with that name	Đã có tệp với tên đó
@@ -765,6 +768,7 @@ Top to Bottom	Từ trên xuống dưới
 TouchScreen Only	Chỉ màn hình cảm ứng
 Trails	Vệt
 Transform	Biến đổi
+Translations	Bản dịch
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ

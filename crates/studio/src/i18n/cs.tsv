@@ -143,6 +143,7 @@ Centered	Na střed
 Centred	Na střed
 Centred and expand	Na střed a roztáhnout
 Change a property of a node	Změnit vlastnost uzlu
+Change the game's language	Změnit jazyk hry
 Character	Znak
 Characters After Shaping	Znaky po tvarování
 Characters Before Shaping	Znaky před tvarováním
@@ -713,6 +714,7 @@ The engine calls	Engine volá
 The export stopped	Export byl zastaven
 The first thing between two points	První věc mezi dvěma body
 The function {} is written twice	Funkce {} je napsána dvakrát
+The game's language	Jazyk hry
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
@@ -727,6 +729,7 @@ The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+The words of a key in the game's language	Slova klíče v jazyce hry
 Theme	Motiv
 There are too many models with that name	Modelů s tímto názvem je příliš mnoho
 There is already a file with that name	Soubor s tímto názvem už existuje
@@ -765,6 +768,7 @@ Top to Bottom	Shora dolů
 TouchScreen Only	Pouze dotykový displej
 Trails	Stopy
 Transform	Transformace
+Translations	Překlady
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova

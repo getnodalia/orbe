@@ -143,6 +143,7 @@ Centered	ממורכז
 Centred	ממורכז
 Centred and expand	ממורכז והרחב
 Change a property of a node	שינוי מאפיין של צומת
+Change the game's language	שינוי שפת המשחק
 Character	תו
 Characters After Shaping	תווים אחרי עיצוב
 Characters Before Shaping	תווים לפני עיצוב
@@ -713,6 +714,7 @@ The engine calls	המנוע קורא ל
 The export stopped	הייצוא נעצר
 The first thing between two points	הראשון בין שתי נקודות
 The function {} is written twice	הפונקציה {} כתובה פעמיים
+The game's language	שפת המשחק
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
@@ -727,6 +729,7 @@ The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
 There are too many models with that name	יש יותר מדי מודלים בשם הזה
 There is already a file with that name	כבר יש קובץ בשם הזה
@@ -765,6 +768,7 @@ Top to Bottom	מלמעלה למטה
 TouchScreen Only	מסך מגע בלבד
 Trails	עקבות
 Transform	טרנספורמציה
+Translations	תרגומים
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים

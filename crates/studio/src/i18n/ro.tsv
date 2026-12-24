@@ -143,6 +143,7 @@ Centered	Centrat
 Centred	Centrat
 Centred and expand	Centrat și extins
 Change a property of a node	Schimbă o proprietate a unui nod
+Change the game's language	Schimbă limba jocului
 Character	Caracter
 Characters After Shaping	Caractere după formatare
 Characters Before Shaping	Caractere înainte de formatare
@@ -713,6 +714,7 @@ The engine calls	Motorul apelează
 The export stopped	Exportul s-a oprit
 The first thing between two points	Primul lucru dintre două puncte
 The function {} is written twice	Funcția {} este scrisă de două ori
+The game's language	Limba jocului
 The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
@@ -727,6 +729,7 @@ The text of this field changes	Textul acestui câmp se schimbă
 The tile sheet is not loaded	Foaia de dale nu este încărcată
 The tile sheet is smaller than one tile	Foaia de dale este mai mică decât o dală
 The tile sheet is too large to show	Foaia de dale este prea mare pentru a fi afișată
+The words of a key in the game's language	Cuvintele unei chei în limba jocului
 Theme	Temă
 There are too many models with that name	Există prea multe modele cu acest nume
 There is already a file with that name	Există deja un fișier cu acest nume
@@ -765,6 +768,7 @@ Top to Bottom	De sus în jos
 TouchScreen Only	Doar ecran tactil
 Trails	Urme
 Transform	Transformare
+Translations	Traduceri
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele

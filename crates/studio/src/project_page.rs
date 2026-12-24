@@ -17,6 +17,8 @@ use orbe_project::Project;
 pub struct Draft {
     pub name: String,
     pub main_scene: String,
+    /// The CSV file of the game's words, empty for none.
+    pub translations: String,
     pub dead_zone: f32,
     /// Each action with its inputs, separated by spaces (`Key:Space Pad:0`).
     pub actions: Vec<(String, String)>,
@@ -32,6 +34,7 @@ impl Draft {
         Draft {
             name: project.name.clone(),
             main_scene: project.main_scene.clone().unwrap_or_default(),
+            translations: project.translations.clone().unwrap_or_default(),
             dead_zone: project.input.deadzone(),
             actions: project
                 .input
@@ -53,13 +56,15 @@ impl Draft {
 
     /// The project the fields describe, or what is wrong with them.
     pub fn project(&self) -> Result<Project, orbe_project::ProjectError> {
-        Project::from_parts(
+        let mut project = Project::from_parts(
             &self.name,
             &self.main_scene,
             self.dead_zone,
             &self.actions,
             &self.autoload,
-        )
+        )?;
+        project.set_translations(&self.translations)?;
+        Ok(project)
     }
 
     /// Adds the action typed in `new_action`, empty, unless it is there already or has no name.
@@ -91,6 +96,13 @@ impl Studio {
             ui.add(
                 TextEdit::singleline(&mut draft.main_scene)
                     .hint_text("res://level.orbe")
+                    .desired_width(ui.available_width()),
+            );
+        });
+        row(ui, look, &tr("Translations"), |ui| {
+            ui.add(
+                TextEdit::singleline(&mut draft.translations)
+                    .hint_text("res://text.csv")
                     .desired_width(ui.available_width()),
             );
         });
@@ -209,6 +221,7 @@ mod tests {
     fn the_fields_describe_the_project_and_come_back_the_same() {
         let mut project = Project {
             main_scene: Some("res://level.orbe".into()),
+            translations: Some("res://words.csv".into()),
             ..Project::default()
         };
         project.input.set_deadzone(0.4);

@@ -218,6 +218,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Change a property of a node",
         "Cambia una propiedad de un nodo",
     ),
+    ("Change the game's language", "Cambia el idioma del juego"),
     ("Character", "Personaje"),
     ("Characters After Shaping", "Letras después de componer"),
     ("Characters Before Shaping", "Letras antes de componer"),
@@ -938,6 +939,7 @@ const SPANISH: &[(&str, &str)] = &[
         "The function {} is written twice",
         "La función {} está escrita dos veces",
     ),
+    ("The game's language", "El idioma del juego"),
     ("The host is gone", "El anfitrión ya no está"),
     (
         "The layer holds no more tiles",
@@ -983,6 +985,10 @@ const SPANISH: &[(&str, &str)] = &[
         "La hoja de casillas es demasiado grande para mostrarla",
     ),
     ("The volume of a bus", "El volumen de un bus"),
+    (
+        "The words of a key in the game's language",
+        "El texto de una clave en el idioma del juego",
+    ),
     ("Theme", "Tema"),
     (
         "There are too many models with that name",
@@ -1057,6 +1063,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("TouchScreen Only", "Solo pantalla táctil"),
     ("Trails", "Estelas"),
     ("Transform", "Transformación"),
+    ("Translations", "Traducciones"),
     ("Trim Characters", "Recortar letras"),
     ("Trim Nothing", "No recortar"),
     ("Trim Words", "Recortar palabras"),

@@ -143,6 +143,7 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру та розтягнути
 Change a property of a node	Змінити властивість вузла
+Change the game's language	Змінити мову гри
 Character	Персонаж
 Characters After Shaping	Символи після формування
 Characters Before Shaping	Символи до формування
@@ -713,6 +714,7 @@ The engine calls	Рушій викликає
 The export stopped	Експорт зупинено
 The first thing between two points	Перше між двома точками
 The function {} is written twice	Функцію {} написано двічі
+The game's language	Мова гри
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
@@ -727,6 +729,7 @@ The text of this field changes	Текст цього поля змінюєтьс
 The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
+The words of a key in the game's language	Текст ключа мовою гри
 Theme	Тема
 There are too many models with that name	Забагато моделей із такою назвою
 There is already a file with that name	Файл із такою назвою вже є
@@ -765,6 +768,7 @@ Top to Bottom	Зверху вниз
 TouchScreen Only	Лише сенсорний екран
 Trails	Сліди
 Transform	Перетворення
+Translations	Переклади
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова

@@ -143,6 +143,7 @@ Centered	Centrirano
 Centred	Centrirano
 Centred and expand	Centrirano i prošireno
 Change a property of a node	Promijeni svojstvo čvora
+Change the game's language	Promijeni jezik igre
 Character	Znak
 Characters After Shaping	Znakovi nakon oblikovanja
 Characters Before Shaping	Znakovi prije oblikovanja
@@ -713,6 +714,7 @@ The engine calls	Motor poziva
 The export stopped	Izvoz je zaustavljen
 The first thing between two points	Prvo između dvije tačke
 The function {} is written twice	Funkcija {} je napisana dvaput
+The game's language	Jezik igre
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
 The model's name cannot be used in a project	Naziv modela ne može se koristiti u projektu
@@ -727,6 +729,7 @@ The text of this field changes	Tekst ovog polja se mijenja
 The tile sheet is not loaded	List s pločicama nije učitan
 The tile sheet is smaller than one tile	List s pločicama je manji od jedne pločice
 The tile sheet is too large to show	List s pločicama je prevelik za prikaz
+The words of a key in the game's language	Riječi ključa na jeziku igre
 Theme	Tema
 There are too many models with that name	Previše je modela s tim nazivom
 There is already a file with that name	Datoteka s tim nazivom već postoji
@@ -765,6 +768,7 @@ Top to Bottom	Od vrha do dna
 TouchScreen Only	Samo ekran osjetljiv na dodir
 Trails	Tragovi
 Transform	Transformacija
+Translations	Prijevodi
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi

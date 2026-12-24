@@ -143,6 +143,7 @@ Centered	Centrato
 Centred	Centrato
 Centred and expand	Centrato ed espanso
 Change a property of a node	Modifica una proprietà di un nodo
+Change the game's language	Cambia la lingua del gioco
 Character	Carattere
 Characters After Shaping	Caratteri dopo lo shaping
 Characters Before Shaping	Caratteri prima dello shaping
@@ -713,6 +714,7 @@ The engine calls	Il motore chiama
 The export stopped	L'esportazione si è fermata
 The first thing between two points	La prima cosa tra due punti
 The function {} is written twice	La funzione {} è scritta due volte
+The game's language	La lingua del gioco
 The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
 The model's name cannot be used in a project	Il nome del modello non può essere usato in un progetto
@@ -727,6 +729,7 @@ The text of this field changes	Il testo di questo campo cambia
 The tile sheet is not loaded	Il foglio di tile non è caricato
 The tile sheet is smaller than one tile	Il foglio di tile è più piccolo di un tile
 The tile sheet is too large to show	Il foglio di tile è troppo grande per essere mostrato
+The words of a key in the game's language	Le parole di una chiave nella lingua del gioco
 Theme	Tema
 There are too many models with that name	Ci sono troppi modelli con quel nome
 There is already a file with that name	Esiste già un file con quel nome
@@ -765,6 +768,7 @@ Top to Bottom	Dall'alto verso il basso
 TouchScreen Only	Solo schermo tattile
 Trails	Scie
 Transform	Trasformazione
+Translations	Traduzioni
 Trim Characters	Taglia caratteri
 Trim Nothing	Non tagliare
 Trim Words	Taglia parole

@@ -143,6 +143,7 @@ Centered	Középre igazítva
 Centred	Középre igazítva
 Centred and expand	Középre igazítva és kibontva
 Change a property of a node	Csomópont tulajdonságának módosítása
+Change the game's language	A játék nyelvének váltása
 Character	Karakter
 Characters After Shaping	Karakterek alakítás után
 Characters Before Shaping	Karakterek alakítás előtt
@@ -713,6 +714,7 @@ The engine calls	A motor meghívja
 The export stopped	Az exportálás leállt
 The first thing between two points	Az első dolog két pont között
 The function {} is written twice	A(z) {} függvény kétszer van megírva
+The game's language	A játék nyelve
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
 The model's name cannot be used in a project	A modell neve nem használható projektben
@@ -727,6 +729,7 @@ The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
 There are too many models with that name	Túl sok modell van ezzel a névvel
 There is already a file with that name	Már van fájl ezzel a névvel
@@ -765,6 +768,7 @@ Top to Bottom	Fentről lefelé
 TouchScreen Only	Csak érintőképernyő
 Trails	Nyomok
 Transform	Transzformáció
+Translations	Fordítások
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása

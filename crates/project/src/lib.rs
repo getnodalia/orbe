@@ -7,6 +7,8 @@
 //! main_scene = "res://level.orbe"
 //! deadzone = 0.3
 //!
+//! translations = "res://text.csv"
+//!
 //! [autoload]
 //! Music = "res://music.orbe"
 //!
@@ -78,6 +80,8 @@ pub struct Project {
     pub input: InputMap,
     /// Scenes kept in the game whatever scene is showing: a node name and a `res://` path each.
     pub autoload: Vec<(String, String)>,
+    /// The CSV file with the game's words in several languages, as a `res://` path.
+    pub translations: Option<String>,
 }
 
 /// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
@@ -120,6 +124,7 @@ impl Default for Project {
             main_scene: None,
             input: default_input(),
             autoload: Vec::new(),
+            translations: None,
         }
     }
 }
@@ -137,6 +142,12 @@ impl Project {
             out.push_str(&format!(
                 "main_scene = {}\n",
                 Variant::from(scene.as_str()).to_text()
+            ));
+        }
+        if let Some(file) = &self.translations {
+            out.push_str(&format!(
+                "translations = {}\n",
+                Variant::from(file.as_str()).to_text()
             ));
         }
         out.push_str(&format!("deadzone = {}\n", self.input.deadzone()));
@@ -188,6 +199,7 @@ impl Project {
             main_scene: (!main_scene.is_empty()).then(|| main_scene.to_string()),
             input: InputMap::new(),
             autoload: Vec::new(),
+            translations: None,
         };
         for (global, path) in autoload {
             add_autoload(&mut project.autoload, global.trim(), path.trim())
@@ -208,6 +220,16 @@ impl Project {
             }
         }
         Ok(project)
+    }
+
+    /// Names the CSV file of the game's words, or none when `file` is blank.
+    pub fn set_translations(&mut self, file: &str) -> Result<(), ProjectError> {
+        let file = file.trim();
+        if !file.is_empty() {
+            check_translations(file).map_err(|m| err(0, m))?;
+        }
+        self.translations = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
     }
 
     /// Reads a project from `project.orbe` text.
@@ -243,6 +265,7 @@ impl Project {
             main_scene: None,
             input: InputMap::new(),
             autoload: Vec::new(),
+            translations: None,
         };
         let mut in_input = false;
         let mut in_autoload = false;
@@ -289,6 +312,11 @@ impl Project {
                     let scene = string(value, ln)?;
                     check_main_scene(&scene).map_err(|m| err(ln, m))?;
                     project.main_scene = Some(scene);
+                }
+                "translations" => {
+                    let file = string(value, ln)?;
+                    check_translations(&file).map_err(|m| err(ln, m))?;
+                    project.translations = Some(file);
                 }
                 "deadzone" => {
                     let v: f32 = value
@@ -377,6 +405,13 @@ fn check_main_scene(scene: &str) -> Result<(), &'static str> {
     }
 }
 
+fn check_translations(file: &str) -> Result<(), &'static str> {
+    match ResPath::parse(file) {
+        Ok(p) if p.scheme() == Scheme::Res && file.to_ascii_lowercase().ends_with(".csv") => Ok(()),
+        _ => Err("translations must be a `res://` path to a .csv file"),
+    }
+}
+
 fn check_deadzone(v: f32) -> Result<(), &'static str> {
     if (0.0..1.0).contains(&v) {
         Ok(())
@@ -402,6 +437,7 @@ mod tests {
         let mut p = Project {
             name: "Mi \"juego\" ñ".into(),
             main_scene: Some("res://levels/one.orbe".into()),
+            translations: Some("res://words.csv".to_string()),
             ..Project::default()
         };
         p.input.set_deadzone(0.35);

@@ -143,6 +143,7 @@ Centered	في المنتصف
 Centred	في المنتصف
 Centred and expand	في المنتصف والتوسيع
 Change a property of a node	تغيير خاصية عقدة
+Change the game's language	تغيير لغة اللعبة
 Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
 Characters Before Shaping	الحروف قبل التشكيل
@@ -713,6 +714,7 @@ The engine calls	يستدعي المحرك
 The export stopped	توقف التصدير
 The first thing between two points	أول شيء بين نقطتين
 The function {} is written twice	الدالة {} مكتوبة مرتين
+The game's language	لغة اللعبة
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
@@ -727,6 +729,7 @@ The text of this field changes	يتغير نص هذا الحقل
 The tile sheet is not loaded	ورقة البلاطات غير محمّلة
 The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
 The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
+The words of a key in the game's language	نص المفتاح بلغة اللعبة
 Theme	السمة
 There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
 There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
@@ -765,6 +768,7 @@ Top to Bottom	من الأعلى إلى الأسفل
 TouchScreen Only	شاشة اللمس فقط
 Trails	الآثار
 Transform	التحويل
+Translations	الترجمات
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات

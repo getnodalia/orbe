@@ -143,6 +143,7 @@ Centered	가운데 정렬
 Centred	가운데 정렬
 Centred and expand	가운데 정렬 후 확장
 Change a property of a node	노드의 속성 변경
+Change the game's language	게임 언어 바꾸기
 Character	문자
 Characters After Shaping	형성 후 문자
 Characters Before Shaping	형성 전 문자
@@ -713,6 +714,7 @@ The engine calls	엔진이 호출함
 The export stopped	내보내기가 중지됨
 The first thing between two points	두 점 사이에서 먼저 만나는 것
 The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
+The game's language	게임 언어
 The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
@@ -727,6 +729,7 @@ The text of this field changes	이 필드의 텍스트가 바뀜
 The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
 The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
 The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
+The words of a key in the game's language	게임 언어로 된 키의 문구
 Theme	테마
 There are too many models with that name	그 이름의 모델이 너무 많습니다
 There is already a file with that name	그 이름의 파일이 이미 있습니다
@@ -765,6 +768,7 @@ Top to Bottom	위에서 아래로
 TouchScreen Only	터치스크린 전용
 Trails	궤적
 Transform	변형
+Translations	번역
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기

@@ -100,6 +100,9 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "How loud the sounds of a bus are",
     ),
     ("bus_volume(bus)", "The volume of a bus"),
+    ("tr(key)", "The words of a key in the game's language"),
+    ("set_locale(code)", "Change the game's language"),
+    ("locale()", "The game's language"),
     (
         "set_bus_effect(bus, effect, value)",
         "A filter, echo or reverb on a bus",

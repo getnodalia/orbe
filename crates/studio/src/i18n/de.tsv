@@ -143,6 +143,7 @@ Centered	Zentriert
 Centred	Zentriert
 Centred and expand	Zentriert und erweitern
 Change a property of a node	Eigenschaft eines Knotens ändern
+Change the game's language	Die Sprache des Spiels ändern
 Character	Zeichen
 Characters After Shaping	Zeichen nach Formung
 Characters Before Shaping	Zeichen vor Formung
@@ -713,6 +714,7 @@ The engine calls	Die Engine ruft auf
 The export stopped	Der Export wurde angehalten
 The first thing between two points	Das Erste zwischen zwei Punkten
 The function {} is written twice	Die Funktion {} ist zweimal geschrieben
+The game's language	Die Sprache des Spiels
 The host is gone	Der Host ist weg
 The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
 The model's name cannot be used in a project	Der Name des Modells kann nicht in einem Projekt verwendet werden
@@ -727,6 +729,7 @@ The text of this field changes	Der Text dieses Feldes ändert sich
 The tile sheet is not loaded	Das Kachelblatt ist nicht geladen
 The tile sheet is smaller than one tile	Das Kachelblatt ist kleiner als eine Kachel
 The tile sheet is too large to show	Das Kachelblatt ist zu groß zum Anzeigen
+The words of a key in the game's language	Der Text eines Schlüssels in der Sprache des Spiels
 Theme	Design
 There are too many models with that name	Es gibt zu viele Modelle mit diesem Namen
 There is already a file with that name	Es gibt bereits eine Datei mit diesem Namen
@@ -765,6 +768,7 @@ Top to Bottom	Von oben nach unten
 TouchScreen Only	Nur Touchscreen
 Trails	Spuren
 Transform	Transformation
+Translations	Übersetzungen
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden

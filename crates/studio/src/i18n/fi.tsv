@@ -143,6 +143,7 @@ Centered	Keskitetty
 Centred	Keskitetty
 Centred and expand	Keskitetty ja laajenna
 Change a property of a node	Muuta solmun ominaisuutta
+Change the game's language	Vaihda pelin kieli
 Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
 Characters Before Shaping	Merkit ennen muotoilua
@@ -713,6 +714,7 @@ The engine calls	Moottori kutsuu
 The export stopped	Vienti pysähtyi
 The first thing between two points	Ensimmäinen asia kahden pisteen välillä
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
+The game's language	Pelin kieli
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
@@ -727,6 +729,7 @@ The text of this field changes	Tämän kentän teksti muuttuu
 The tile sheet is not loaded	Laattalevy ei ole ladattu
 The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
 The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
+The words of a key in the game's language	Avaimen teksti pelin kielellä
 Theme	Teema
 There are too many models with that name	Samalla nimellä on liian monta mallia
 There is already a file with that name	Samanniminen tiedosto on jo olemassa
@@ -765,6 +768,7 @@ Top to Bottom	Ylhäältä alas
 TouchScreen Only	Vain kosketusnäyttö
 Trails	Jäljet
 Transform	Muunnos
+Translations	Käännökset
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat

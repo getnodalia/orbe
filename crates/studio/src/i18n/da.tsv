@@ -143,6 +143,7 @@ Centered	Centreret
 Centred	Centreret
 Centred and expand	Centreret og udvid
 Change a property of a node	Ændr en egenskab for en node
+Change the game's language	Skift spillets sprog
 Character	Tegn
 Characters After Shaping	Tegn efter formning
 Characters Before Shaping	Tegn før formning
@@ -713,6 +714,7 @@ The engine calls	Motoren kalder
 The export stopped	Eksporten stoppede
 The first thing between two points	Det første mellem to punkter
 The function {} is written twice	Funktionen {} er skrevet to gange
+The game's language	Spillets sprog
 The host is gone	Værten er væk
 The layer holds no more tiles	Laget har ikke flere fliser
 The model's name cannot be used in a project	Modellens navn kan ikke bruges i et projekt
@@ -727,6 +729,7 @@ The text of this field changes	Teksten i dette felt ændres
 The tile sheet is not loaded	Flisearket er ikke indlæst
 The tile sheet is smaller than one tile	Flisearket er mindre end én flise
 The tile sheet is too large to show	Flisearket er for stort til at vise
+The words of a key in the game's language	Ordene for en nøgle på spillets sprog
 Theme	Tema
 There are too many models with that name	Der er for mange modeller med det navn
 There is already a file with that name	Der findes allerede en fil med det navn
@@ -765,6 +768,7 @@ Top to Bottom	Top til bund
 TouchScreen Only	Kun berøringsskærm
 Trails	Spor
 Transform	Transformation
+Translations	Oversættelser
 Trim Characters	Trim tegn
 Trim Nothing	Trim intet
 Trim Words	Trim ord

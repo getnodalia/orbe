@@ -143,6 +143,7 @@ Centered	Wyśrodkowany
 Centred	Wyśrodkowany
 Centred and expand	Wyśrodkowany i rozwinięty
 Change a property of a node	Zmień właściwość węzła
+Change the game's language	Zmień język gry
 Character	Znak
 Characters After Shaping	Znaki po kształtowaniu
 Characters Before Shaping	Znaki przed kształtowaniem
@@ -713,6 +714,7 @@ The engine calls	Silnik wywołuje
 The export stopped	Eksport został zatrzymany
 The first thing between two points	Pierwsza rzecz między dwoma punktami
 The function {} is written twice	Funkcja {} jest zapisana dwa razy
+The game's language	Język gry
 The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
@@ -727,6 +729,7 @@ The text of this field changes	Tekst w tym polu się zmienia
 The tile sheet is not loaded	Arkusz kafelków nie jest wczytany
 The tile sheet is smaller than one tile	Arkusz kafelków jest mniejszy niż jeden kafelek
 The tile sheet is too large to show	Arkusz kafelków jest za duży, by go pokazać
+The words of a key in the game's language	Tekst klucza w języku gry
 Theme	Motyw
 There are too many models with that name	Jest zbyt wiele modeli o tej nazwie
 There is already a file with that name	Plik o tej nazwie już istnieje
@@ -765,6 +768,7 @@ Top to Bottom	Od góry do dołu
 TouchScreen Only	Tylko ekran dotykowy
 Trails	Ślady
 Transform	Transformacja
+Translations	Tłumaczenia
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa

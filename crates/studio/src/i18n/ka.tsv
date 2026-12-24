@@ -143,6 +143,7 @@ Centered	ცენტრში
 Centred	ცენტრში
 Centred and expand	ცენტრში და გაფართოება
 Change a property of a node	კვანძის თვისების შეცვლა
+Change the game's language	თამაშის ენის შეცვლა
 Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
 Characters Before Shaping	სიმბოლოები ფორმირებამდე
@@ -713,6 +714,7 @@ The engine calls	ძრავა იძახებს
 The export stopped	ექსპორტი შეწყდა
 The first thing between two points	პირველი, რაც ორ წერტილს შორისაა
 The function {} is written twice	ფუნქცია {} ორჯერ არის დაწერილი
+The game's language	თამაშის ენა
 The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
 The model's name cannot be used in a project	მოდელის სახელი პროექტში ვერ გამოიყენება
@@ -727,6 +729,7 @@ The text of this field changes	ამ ველის ტექსტი იც�
 The tile sheet is not loaded	ტაილების ფურცელი არ არის ჩატვირთული
 The tile sheet is smaller than one tile	ტაილების ფურცელი ერთ ტაილზე პატარაა
 The tile sheet is too large to show	ტაილების ფურცელი ძალიან დიდია საჩვენებლად
+The words of a key in the game's language	გასაღების ტექსტი თამაშის ენაზე
 Theme	თემა
 There are too many models with that name	ამ სახელით მოდელები ძალიან ბევრია
 There is already a file with that name	ამ სახელით ფაილი უკვე არსებობს
@@ -765,6 +768,7 @@ Top to Bottom	ზევიდან ქვევით
 TouchScreen Only	მხოლოდ სენსორული ეკრანი
 Trails	კვალი
 Transform	გარდაქმნა
+Translations	თარგმანები
 Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა

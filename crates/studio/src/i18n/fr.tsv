@@ -143,6 +143,7 @@ Centered	Centré
 Centred	Centré
 Centred and expand	Centré et étendu
 Change a property of a node	Modifier une propriété d'un nœud
+Change the game's language	Changer la langue du jeu
 Character	Caractère
 Characters After Shaping	Caractères après mise en forme
 Characters Before Shaping	Caractères avant mise en forme
@@ -713,6 +714,7 @@ The engine calls	Le moteur appelle
 The export stopped	L'export s'est arrêté
 The first thing between two points	Le premier élément entre deux points
 The function {} is written twice	La fonction {} est écrite deux fois
+The game's language	La langue du jeu
 The host is gone	L'hôte n'est plus là
 The layer holds no more tiles	Le calque ne contient plus de tuiles
 The model's name cannot be used in a project	Le nom du modèle ne peut pas être utilisé dans un projet
@@ -727,6 +729,7 @@ The text of this field changes	Le texte de ce champ change
 The tile sheet is not loaded	La planche de tuiles n'est pas chargée
 The tile sheet is smaller than one tile	La planche de tuiles est plus petite qu'une tuile
 The tile sheet is too large to show	La planche de tuiles est trop grande pour être affichée
+The words of a key in the game's language	Le texte d'une clé dans la langue du jeu
 Theme	Thème
 There are too many models with that name	Il existe trop de modèles avec ce nom
 There is already a file with that name	Un fichier portant ce nom existe déjà
@@ -765,6 +768,7 @@ Top to Bottom	De haut en bas
 TouchScreen Only	Écran tactile uniquement
 Trails	Traînées
 Transform	Transformation
+Translations	Traductions
 Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots

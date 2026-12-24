@@ -143,6 +143,7 @@ Centered	Ortalanmış
 Centred	Ortalanmış
 Centred and expand	Ortalanmış ve genişlet
 Change a property of a node	Bir düğümün özelliğini değiştir
+Change the game's language	Oyunun dilini değiştir
 Character	Karakter
 Characters After Shaping	Şekillendirmeden sonraki karakterler
 Characters Before Shaping	Şekillendirmeden önceki karakterler
@@ -713,6 +714,7 @@ The engine calls	Motor çağırır
 The export stopped	Dışa aktarma durdu
 The first thing between two points	İki nokta arasındaki ilk şey
 The function {} is written twice	{} işlevi iki kez yazılmış
+The game's language	Oyunun dili
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
@@ -727,6 +729,7 @@ The text of this field changes	Bu alanın metni değişir
 The tile sheet is not loaded	Kiremit sayfası yüklenmedi
 The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
 The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
+The words of a key in the game's language	Bir anahtarın oyun dilindeki metni
 Theme	Tema
 There are too many models with that name	Bu adla çok fazla model var
 There is already a file with that name	Bu adla zaten bir dosya var
@@ -765,6 +768,7 @@ Top to Bottom	Yukarıdan aşağı
 TouchScreen Only	Yalnızca dokunmatik ekran
 Trails	İzler
 Transform	Dönüşüm
+Translations	Çeviriler
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp

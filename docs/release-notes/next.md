@@ -18,6 +18,7 @@
 - **Efectos de sonido.** Un guion pone filtros (paso bajo y alto), eco o reverberación en un bus con `set_bus_effect`, o en todo con `Master`.
 - **Curvas suaves.** Los caminos (`Path2D`, `Path3D`) y las líneas (`Line2D`) pueden curvarse pasando por sus puntos con la opción **Curva suave**.
 - **Fundido entre animaciones.** Al cambiar la animación de un modelo, la nueva puede entrar poco a poco (**Fundido**).
+- **Juegos en varios idiomas.** El proyecto señala un CSV de traducciones (Ajustes del proyecto, Traducciones) y los guiones piden cada texto con `tr`, cambian de idioma con `set_locale` y lo preguntan con `locale`.
 
 ## English
 
@@ -48,3 +49,4 @@
 - **Sound effects.** A script puts filters (low pass and high pass), echo or reverb on a bus with `set_bus_effect`, or on everything with `Master`.
 - **Smooth curves.** Paths (`Path2D`, `Path3D`) and lines (`Line2D`) can bend through their points with **Smooth curve**.
 - **Cross-fade between animations.** When a model's animation changes, the new one can take over gradually (**Cross-fade**).
+- **Games in several languages.** The project names a CSV of translations (Project settings, Translations) and scripts ask for each text with `tr`, change language with `set_locale` and read it with `locale`.

@@ -143,6 +143,7 @@ Centered	Центрирано
 Centred	Центрирано
 Centred and expand	Центрирано и разширено
 Change a property of a node	Промени свойство на възел
+Change the game's language	Смяна на езика на играта
 Character	Знак
 Characters After Shaping	Знаците след оформяне
 Characters Before Shaping	Знаците преди оформяне
@@ -713,6 +714,7 @@ The engine calls	Двигателят извиква
 The export stopped	Експортът спря
 The first thing between two points	Първото между две точки
 The function {} is written twice	Функцията {} е записана два пъти
+The game's language	Езикът на играта
 The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
 The model's name cannot be used in a project	Името на модела не може да се използва в проект
@@ -727,6 +729,7 @@ The text of this field changes	Текстът на полето се проме�
 The tile sheet is not loaded	Листът с плочки не е зареден
 The tile sheet is smaller than one tile	Листът с плочки е по-малък от една плочка
 The tile sheet is too large to show	Листът с плочки е твърде голям за показване
+The words of a key in the game's language	Думите на ключ на езика на играта
 Theme	Тема
 There are too many models with that name	Има твърде много модели с това име
 There is already a file with that name	Вече има файл с това име
@@ -765,6 +768,7 @@ Top to Bottom	Отгоре надолу
 TouchScreen Only	Само сензорен екран
 Trails	Следи
 Transform	Трансформация
+Translations	Преводи
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите

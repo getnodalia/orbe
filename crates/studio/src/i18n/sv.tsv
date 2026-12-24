@@ -143,6 +143,7 @@ Centered	Centrerad
 Centred	Centrerad
 Centred and expand	Centrerad och expandera
 Change a property of a node	Ändra en egenskap hos en nod
+Change the game's language	Byt spelets språk
 Character	Karaktär
 Characters After Shaping	Tecken efter formning
 Characters Before Shaping	Tecken före formning
@@ -713,6 +714,7 @@ The engine calls	Motorn anropar
 The export stopped	Exporten stoppades
 The first thing between two points	Det första mellan två punkter
 The function {} is written twice	Funktionen {} är skriven två gånger
+The game's language	Spelets språk
 The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
 The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
@@ -727,6 +729,7 @@ The text of this field changes	Den här fältets text ändras
 The tile sheet is not loaded	Kakelbladet är inte laddat
 The tile sheet is smaller than one tile	Kakelbladet är mindre än ett kakel
 The tile sheet is too large to show	Kakelbladet är för stort för att visas
+The words of a key in the game's language	Orden för en nyckel på spelets språk
 Theme	Tema
 There are too many models with that name	Det finns för många modeller med det namnet
 There is already a file with that name	Det finns redan en fil med det namnet
@@ -765,6 +768,7 @@ Top to Bottom	Uppifrån och ned
 TouchScreen Only	Endast pekskärm
 Trails	Spår
 Transform	Transformera
+Translations	Översättningar
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
