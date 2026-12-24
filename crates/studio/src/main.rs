@@ -74,11 +74,13 @@ fn main() -> ExitCode {
     let settings = settings_path
         .as_deref()
         .map_or_else(settings::Settings::default, settings::Settings::load);
+    let icon = app_icon();
     let options = eframe::NativeOptions {
         viewport: chrome::frame(
             egui::ViewportBuilder::default()
                 .with_title("Orbe")
                 .with_app_id("dev.danielmiguelt.Orbe")
+                .with_icon(icon.window_icon())
                 .with_inner_size([1280.0, 800.0])
                 .with_min_inner_size([800.0, 500.0]),
             chrome::NDL_CONTROLS_POSSIBLE && settings.ndl_controls,
@@ -93,6 +95,9 @@ fn main() -> ExitCode {
             cc.egui_ctx
                 .options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             let banner = splash::banner(&cc.egui_ctx, &settings);
+            if let Err(e) = icon.install(&cc.egui_ctx) {
+                eprintln!("orbe-studio: the chosen icon could not be shown: {e}");
+            }
             let load = move |ctx: &egui::Context, ()| {
                 Window(app::Studio::new(ctx).map(|mut studio| {
                     studio.configure(settings, settings_path);
@@ -119,6 +124,12 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Orbe's icon in the drawing the person chose in Preferences.
+fn app_icon() -> nodalia_app_icon::Chooser {
+    let folder = settings::Settings::default_path().and_then(|p| Some(p.parent()?.to_path_buf()));
+    nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::ORBE, folder)
 }
 
 /// The editor, or why it could not start.

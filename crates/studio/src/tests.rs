@@ -117,8 +117,9 @@ fn round_controls_are_drawn_on_linux_only() {
 
 #[test]
 fn the_mark_decodes() {
-    let (ctx, mut s) = studio();
-    assert!(s.logo(&ctx).is_some());
+    let ctx = Context::default();
+    // Drawn at the size it is shown, so its thin strokes survive in the title bar.
+    assert_eq!(Studio::logo(&ctx, 24.0).map(|t| t.size()), Some([24, 24]));
 }
 
 #[test]

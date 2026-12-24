@@ -49,7 +49,10 @@ impl Studio {
             .outer_margin(Margin::ZERO);
         let id = egui::Id::unique("orbe-dialog");
         let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
-            ui.set_width(about::measures::WIDTH);
+            ui.set_width(match dialog {
+                Dialog::Preferences => PREFERENCES_WIDTH,
+                _ => about::measures::WIDTH,
+            });
             let close_id = id.with("close");
             let title = match dialog {
                 Dialog::About => tr_with("About {}", "Orbe"),
@@ -73,7 +76,6 @@ impl Studio {
     }
 
     fn about_page(&mut self, ui: &mut Ui, look: &Look) {
-        let logo = self.logo(ui.ctx());
         let version = tr_with("Version {}", env!("CARGO_PKG_VERSION"));
         let tagline = tr("Game engine and editor for 2D and 3D games.");
         let suite = tr("Part of Nodalia · Creator");
@@ -97,7 +99,7 @@ impl Studio {
             footer: "MIT",
         };
         let page = about::page(ui, look, &info, |ui, rect| {
-            if let Some(texture) = logo {
+            if let Some(texture) = Self::logo(ui.ctx(), rect.width()) {
                 ui.painter().image(
                     texture.id(),
                     rect,
@@ -134,6 +136,12 @@ impl Studio {
                 }
             });
         }
+        if nodalia_app_icon::installed(ui.ctx()) {
+            let language = crate::i18n::language();
+            row(ui, look, nodalia_app_icon::texts(language).title, |ui| {
+                ui.vertical(|ui| nodalia_app_icon::preferences(ui, language));
+            });
+        }
         row(ui, look, &tr("Loading banner"), |ui| {
             for (on, label) in [(true, "Show"), (false, "Hide")] {
                 if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
@@ -162,6 +170,9 @@ impl Studio {
         }
     }
 }
+
+/// The width of Preferences: the three drawings of the app icon fit on one line.
+const PREFERENCES_WIDTH: f32 = 540.0;
 
 /// The width of the label column of a settings row.
 pub const LABEL_WIDTH: f32 = 170.0;

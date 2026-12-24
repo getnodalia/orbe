@@ -100,7 +100,7 @@ bin/orbe.linuxbsd.editor.x86_64
 | Area | State |
 |---|---|
 | Engine and editor | Working on Linux, macOS and Windows; Windows verified by CI alone |
-| App icon | Done: portrait of John von Neumann |
+| App icon | Done: the face of John von Neumann, with two more drawings to choose in Preferences |
 | Nodalia interface | Done: NDL themes, islands, pill tabs, bold icons, hamburger menu, Nodalia window controls on Linux |
 | Global menu | Done on Linux (D-Bus), in the top bar of the shell |
 | Installable packages | Linux, macOS (DMG) and Windows, built by CI for every release |

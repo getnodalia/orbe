@@ -13,6 +13,7 @@
 - **Listas de selección múltiple.** `ItemList` admite `select_mode`: con `Ctrl` y `Mayús`, o marcando con cada clic, y avisa con `_multi_selected`.
 - **Curvas de tonos.** `WorldEnvironment` admite Reinhard, cinematográfica y ACES, para que las luces fuertes no se quemen.
 - **Iconos en listas y árboles.** Cada fila puede llevar una imagen (`item_<n>/icon`).
+- Icono nuevo, dibujado por Nodalia. En Preferencias puedes cambiarlo por otros dos dibujos.
 - **Clases en los guiones.** `class` con campos, métodos, `init` y `extends`, para dar forma a enemigos, objetos o inventarios.
 - **Paneles a tu gusto.** El menú Ver oculta o muestra el panel de escena y el inspector, los cambia de lado o deja solo la vista (Ctrl+1, Ctrl+2, Ctrl+Mayús+F). El editor lo recuerda.
 - **Efectos de sonido.** Un guion pone filtros (paso bajo y alto), eco o reverberación en un bus con `set_bus_effect`, o en todo con `Master`.
@@ -91,6 +92,7 @@ Los scripts pueden girar un nodo 2D o 3D hacia un punto con `look_at` y girar en
 - **Lists that take several.** `ItemList` honours `select_mode`: with `Ctrl` and `Shift`, or switching a row with every click, and calls `_multi_selected`.
 - **Tone curves.** `WorldEnvironment` offers Reinhard, filmic and ACES, so strong lights do not burn out.
 - **Icons in lists and trees.** Each row can carry a picture (`item_<n>/icon`).
+- A new icon, drawn by Nodalia. Preferences lets you switch to two other drawings.
 - **Classes in scripts.** `class` with fields, methods, `init` and `extends`, to give shape to enemies, items or inventories.
 - **Panels your way.** The View menu hides or shows the scene dock and the inspector, swaps their sides or leaves only the view (Ctrl+1, Ctrl+2, Ctrl+Shift+F). The editor remembers it.
 - **Sound effects.** A script puts filters (low pass and high pass), echo or reverb on a bus with `set_bus_effect`, or on everything with `Master`.
