@@ -16,6 +16,7 @@ authors are credited in `NOTICE`.
 | `crates/render/src/text.rs` (the glyph table) | Orbe contributors | original work: a 5 by 7 pixel face for printable ASCII, with accents composed from the plain letters | MIT | the text a `Label` draws without a font file |
 | `examples/lago-sereno/` | Orbe contributors | original work: a procedural valley, lake and dusk sky built from noise and two shaders, no imported art | MIT | the example project that ships with Orbe |
 | `crates/import/tests/data/{t.scn,t.res,g.res,big.scn}` | Orbe contributors | original work: four small files (a scene, a resource, a compressed resource and a compressed scene of 401 nodes) saved by the C++ editor from a generated scene | MIT | tests of the binary importer |
+| `crates/audio/tests/data/{mono,stereo}.{ogg,s16}` | Orbe contributors | original work: generated tones and noise, encoded and decoded back with ffmpeg | MIT | tests of the Ogg Vorbis decoder |
 
 Still upstream's and to be replaced before the first release: the macOS document icons in
 `misc/dist/macos*` (the packaging in `packaging/macos` does not use them), the Android and Apple embedded splash images and icons.

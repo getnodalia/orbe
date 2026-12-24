@@ -1114,7 +1114,15 @@ impl Studio {
     /// goes wrong shows in the status line.
     fn play_sounds(&mut self, sounds: Vec<orbe_runtime::SoundRequest>) {
         for request in sounds {
-            let file = match self.assets.resolve(&request.stream, "wav", "WAV sounds") {
+            let extension = if request.stream.to_ascii_lowercase().ends_with(".ogg") {
+                "ogg"
+            } else {
+                "wav"
+            };
+            let file = match self
+                .assets
+                .resolve(&request.stream, extension, "WAV and Ogg sounds")
+            {
                 Ok(file) => file,
                 Err(e) => {
                     self.status = Some((format!("{}: {e}", request.node), true));

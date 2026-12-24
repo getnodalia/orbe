@@ -1,6 +1,6 @@
 [package]
 name = "orbe-audio"
-description = "Orbe's audio: WAV decoding and a deterministic software mixer"
+description = "Orbe's audio: WAV and Ogg Vorbis decoding and a deterministic software mixer"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

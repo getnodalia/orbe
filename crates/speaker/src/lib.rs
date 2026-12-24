@@ -75,13 +75,13 @@ fn load(source: &Source) -> Result<Sound, String> {
                 return Err("the file is too large".into());
             }
             let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
-            Sound::from_wav(&bytes).map_err(|e| e.to_string())
+            Sound::decode(&bytes).map_err(|e| e.to_string())
         }
         Source::Bytes(_, bytes) => {
             if bytes.len() as u64 > MAX_FILE_BYTES {
                 return Err("the file is too large".into());
             }
-            Sound::from_wav(bytes).map_err(|e| e.to_string())
+            Sound::decode(bytes).map_err(|e| e.to_string())
         }
     }
 }

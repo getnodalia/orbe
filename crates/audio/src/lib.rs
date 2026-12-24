@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's audio layer: sound data, a WAV decoder and a deterministic software mixer.
+//! Orbe's audio layer: sound data, WAV and Ogg Vorbis decoders and a deterministic software mixer.
 //!
 //! This crate never touches a sound device. [`Mixer::mix`] fills a buffer of interleaved stereo
 //! `f32` frames, and a platform backend hands that buffer to the operating system. Because mixing
 //! is a pure function of the mixer's state, it is testable and reproducible.
 //!
-//! Sound files are hostile input: [`Sound::from_wav`] bounds every size it reads and returns an
+//! Sound files are hostile input: [`Sound::decode`] bounds every size it reads and returns an
 //! error instead of panicking.
+
+mod ogg;
+mod vorbis;
 
 use std::fmt;
 
@@ -18,7 +21,7 @@ pub const MAX_VOICES: usize = 256;
 /// Why a sound could not be decoded.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AudioError {
-    /// The data is not a RIFF/WAVE file or is cut short.
+    /// The data is not the format it claims to be or is cut short.
     Malformed(&'static str),
     /// The encoding is valid but not supported.
     Unsupported(&'static str),
@@ -29,8 +32,8 @@ pub enum AudioError {
 impl fmt::Display for AudioError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            AudioError::Malformed(m) => write!(f, "malformed WAV: {m}"),
-            AudioError::Unsupported(m) => write!(f, "unsupported WAV: {m}"),
+            AudioError::Malformed(m) => write!(f, "malformed sound file: {m}"),
+            AudioError::Unsupported(m) => write!(f, "unsupported sound file: {m}"),
             AudioError::TooLong => write!(f, "sound is too long"),
         }
     }
@@ -94,6 +97,15 @@ impl Sound {
             l
         };
         (l, r)
+    }
+
+    /// Decodes a WAV or Ogg Vorbis file, told apart by how it starts.
+    pub fn decode(data: &[u8]) -> Result<Sound, AudioError> {
+        if data.starts_with(b"OggS") {
+            vorbis::decode(data)
+        } else {
+            Sound::from_wav(data)
+        }
     }
 
     /// Decodes a RIFF/WAVE file: PCM 8, 16, 24 or 32 bit and IEEE float 32 bit, mono or stereo.

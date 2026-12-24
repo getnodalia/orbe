@@ -185,11 +185,12 @@ impl Content {
         )
     }
 
-    /// The WAV file a sound's `stream` value names: its name in the game and its bytes.
+    /// The WAV or Ogg file a sound's `stream` value names: its name in the game and its bytes.
     pub fn sound(&self, stream: &str) -> Result<(String, &[u8]), String> {
         let key = key_for(&self.folder, stream).ok_or("the path must be inside the game")?;
-        if !key.to_ascii_lowercase().ends_with(".wav") {
-            return Err("only WAV sounds are played".into());
+        let lower = key.to_ascii_lowercase();
+        if !lower.ends_with(".wav") && !lower.ends_with(".ogg") {
+            return Err("only WAV and Ogg Vorbis sounds are played".into());
         }
         let bytes = self.pack.get(&key).ok_or("the sound is not in the game")?;
         Ok((format!("res://{key}"), bytes))
