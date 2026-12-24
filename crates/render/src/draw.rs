@@ -205,7 +205,7 @@ fn number(v: &Variant) -> Option<f32> {
     f.is_finite().then_some(f)
 }
 
-fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
+pub(crate) fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
     match tree.property(h, key)? {
         Variant::Vec2(v) if finite(*v) => Some(*v),
         other => number(other).map(|n| Vec2::new(n, n)),
@@ -512,6 +512,8 @@ struct Frame {
     modulate: Color,
     clip: Option<Clip>,
     fixed: bool,
+    /// Inside a `SubViewport`: where its picture starts and what it shows.
+    view: Option<(Transform2D, Clip)>,
 }
 
 /// Builds the draw list for a scene: shapes in painting order (by `z`, ties in tree order) and the
@@ -528,7 +530,7 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
 
 /// What a `Camera2D` at `origin` looks at: where smoothing has got it to while a game runs, moved
 /// by its offset and held by its limits.
-fn camera(tree: &SceneTree, node: Handle<Node>, origin: Vec2, zoom: Vec2) -> Camera {
+pub(crate) fn camera(tree: &SceneTree, node: Handle<Node>, origin: Vec2, zoom: Vec2) -> Camera {
     let at = vec2(tree, node, "screen_center").unwrap_or(origin);
     let offset = vec2(tree, node, "offset").unwrap_or(Vec2::ZERO);
     let mut camera = Camera::new(at + offset, zoom);
@@ -564,6 +566,7 @@ pub(crate) fn build_with_nodes(
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
         clip: None,
         fixed: false,
+        view: None,
     }];
     while let Some(f) = stack.pop() {
         let Some(node) = tree.node(f.node) else {
@@ -580,13 +583,26 @@ pub(crate) fn build_with_nodes(
                     _ if node.kind() == "ParallaxBackground" => -100,
                     _ => 1,
                 };
-                Frame {
-                    node: f.node,
-                    world: Transform2D::IDENTITY,
-                    z: above << 32,
-                    modulate: Color::new(1.0, 1.0, 1.0, 1.0),
-                    clip: None,
-                    fixed: true,
+                match f.view {
+                    // Inside a viewport the screen is its picture.
+                    Some((screen, clip)) => Frame {
+                        node: f.node,
+                        world: screen,
+                        z: f.z.saturating_add(above),
+                        modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+                        clip: Some(clip.clone()),
+                        fixed: f.fixed,
+                        view: Some((screen, clip)),
+                    },
+                    None => Frame {
+                        node: f.node,
+                        world: Transform2D::IDENTITY,
+                        z: above << 32,
+                        modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+                        clip: None,
+                        fixed: true,
+                        view: None,
+                    },
                 }
             } else {
                 f
@@ -602,6 +618,7 @@ pub(crate) fn build_with_nodes(
                 Some(m) => multiply(f.modulate, m),
                 None => f.modulate,
             };
+            let lit = (lights.len(), walls.len(), sun);
             match node.kind() {
                 "ColorRect" => {
                     let size = layout
@@ -920,7 +937,8 @@ pub(crate) fn build_with_nodes(
                     }
                 }
                 "Camera2D"
-                    if list.camera.is_none()
+                    if f.view.is_none()
+                        && list.camera.is_none()
                         && !matches!(
                             tree.property(f.node, "enabled"),
                             Some(Variant::Bool(false))
@@ -932,6 +950,12 @@ pub(crate) fn build_with_nodes(
                     list.camera = Some(camera(tree, f.node, world.origin, zoom));
                 }
                 _ => {}
+            }
+            // What lights a viewport does not light the screen.
+            if f.view.is_some() {
+                lights.truncate(lit.0);
+                walls.truncate(lit.1);
+                sun = lit.2;
             }
             if f.fixed {
                 for item in list.items.iter_mut().skip(first) {
@@ -952,15 +976,42 @@ pub(crate) fn build_with_nodes(
                     clip = Some(Clip::new(world, s.view, clip.as_ref()));
                 }
             }
+            let mut view = f.view.clone();
+            let mut inner = world;
+            if node.kind() == "SubViewport" {
+                // Only a container shows what a viewport holds.
+                let Some(shown) = crate::viewport::shown(tree, &layout, f.node) else {
+                    continue;
+                };
+                let screen = world.then(shown.scale);
+                let picture = Clip::new(screen, shown.size, clip.as_ref());
+                if !shown.transparent {
+                    let back = DrawItem {
+                        world: screen,
+                        z,
+                        shape: Shape::Rect(shown.size),
+                        color: multiply(crate::viewport::BACKGROUND, modulate),
+                        fixed: f.fixed,
+                    };
+                    if let Some(back) = picture.apply(back) {
+                        list.items.push(back);
+                        nodes.push(f.node);
+                    }
+                }
+                inner = screen.then(shown.camera);
+                clip = Some(picture.clone());
+                view = Some((screen, picture));
+            }
             // Children are pushed in reverse so the first child is painted first.
             for &child in node.children().iter().rev() {
                 stack.push(Frame {
                     node: child,
-                    world,
+                    world: inner,
                     z,
                     modulate,
                     clip: clip.clone(),
                     fixed: f.fixed,
+                    view: view.clone(),
                 });
             }
         }
