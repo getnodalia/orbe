@@ -96,16 +96,15 @@ pub(crate) fn layer(
     if uses.len() > 1 {
         notes.say("a tile layer draws from several sheets; only the most used one is kept".into());
     }
-    if cells.iter().any(|c| c[5] & TURNED != 0) {
-        notes.say("mirrored or turned tiles are drawn as they are on the sheet".into());
-    }
     let kept = cells
         .iter()
         .filter(|c| Some(c[2]) == main)
-        .flat_map(|&[x, y, _, ax, ay, _]| {
+        .flat_map(|&[x, y, _, ax, ay, turned]| {
             // Cells left of or above the origin have negative numbers.
             let signed = |v: u16| i64::from(i16::from_le_bytes(v.to_le_bytes()));
-            [signed(x), signed(y), i64::from(ax), i64::from(ay)].map(Variant::Int)
+            // `orbe-tiles` keeps how a tile is turned in the same bits of its sheet column.
+            let column = (ax & !TURNED) | (turned & TURNED);
+            [signed(x), signed(y), i64::from(column), i64::from(ay)].map(Variant::Int)
         })
         .collect();
     let mut out: Values = vec![("cells", Variant::Array(kept))];
@@ -190,6 +189,44 @@ mod tests {
         assert_eq!(read("tile_map_data"), None);
         assert_eq!(read("tile_set"), None);
         assert_eq!(notes.len(), 1, "{notes:?}");
+    }
+
+    #[test]
+    fn a_turned_tile_keeps_how_it_is_turned() {
+        let mut bytes = vec![0, 0];
+        for v in [1u16, 0, 0, 2, 1, 0x5000] {
+            bytes.extend(v.to_le_bytes());
+        }
+        let data = Variant::Dict(
+            [(
+                "$raw".to_string(),
+                Variant::Str(format!(
+                    "PackedByteArray({})",
+                    bytes
+                        .iter()
+                        .map(u8::to_string)
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )),
+            )]
+            .into_iter()
+            .collect(),
+        );
+        let out = super::layer(
+            &data,
+            None,
+            &Default::default(),
+            &mut crate::animations::Notes::new(),
+        )
+        .unwrap();
+        let column = i64::from(2u16 | 0x5000);
+        assert_eq!(
+            out.first(),
+            Some(&(
+                "cells",
+                Variant::Array([1, 0, column, 1].map(Variant::Int).to_vec())
+            ))
+        );
     }
 
     #[test]

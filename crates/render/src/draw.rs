@@ -447,28 +447,52 @@ fn tile_items(
     }
     let tint = multiply(tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)), modulate);
     for ((x, y), (ax, ay)) in orbe_tiles::cells(tree, node) {
+        let transposed = ax & orbe_tiles::TRANSPOSE != 0;
         let shape = match &texture {
             Some(t) => {
                 let (w, h) = (t.width() as f32, t.height() as f32);
-                let (u, v) = (f32::from(ax) * size.x, f32::from(ay) * size.y);
+                let column = f32::from(ax & orbe_tiles::COLUMN);
+                let (u, v) = (column * size.x, f32::from(ay) * size.y);
                 if u + size.x > w || v + size.y > h {
                     continue;
                 }
+                let mut uv = [u / w, v / h, (u + size.x) / w, (v + size.y) / h];
+                // The mirrors are of what shows; on a swapped tile they run along the other side.
+                let (mut across, mut down) =
+                    (ax & orbe_tiles::FLIP_H != 0, ax & orbe_tiles::FLIP_V != 0);
+                if transposed {
+                    std::mem::swap(&mut across, &mut down);
+                }
+                if across {
+                    uv.swap(0, 2);
+                }
+                if down {
+                    uv.swap(1, 3);
+                }
                 Shape::Sprite {
-                    size,
+                    size: if transposed {
+                        Vec2::new(size.y, size.x)
+                    } else {
+                        size
+                    },
                     texture: Arc::clone(t),
                     filter: Filter::Nearest,
-                    uv: [u / w, v / h, (u + size.x) / w, (v + size.y) / h],
+                    uv,
                 }
             }
             None => Shape::Rect(size),
         };
+        let mut place = Transform2D::from_rotation_scale_origin(
+            0.0,
+            Vec2::ONE,
+            Vec2::new(x as f32 * size.x, y as f32 * size.y),
+        );
+        if transposed && matches!(shape, Shape::Sprite { .. }) {
+            place.x = Vec2::new(0.0, 1.0);
+            place.y = Vec2::new(1.0, 0.0);
+        }
         list.items.push(DrawItem {
-            world: world.then(Transform2D::from_rotation_scale_origin(
-                0.0,
-                Vec2::ONE,
-                Vec2::new(x as f32 * size.x, y as f32 * size.y),
-            )),
+            world: world.then(place),
             z,
             shape,
             color: tint,
@@ -1386,6 +1410,36 @@ mod tests {
         let places: Vec<Vec2> = list.items.iter().map(|i| i.world.origin).collect();
         assert_eq!(places, [Vec2::new(0.0, 0.0), Vec2::new(32.0, -16.0)]);
         assert_eq!(list.items[0].shape, Shape::Rect(Vec2::new(16.0, 16.0)));
+    }
+
+    #[test]
+    fn a_turned_tile_is_mirrored_and_swapped() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+        t.set_property(map, "texture", Variant::from("sheet.png"))
+            .unwrap();
+        let mut textures = Textures::new();
+        textures.insert(
+            "sheet.png",
+            Texture::from_rgba8(32, 16, &[255; 32 * 16 * 4]).unwrap(),
+        );
+        let mut shown = |column: u16| {
+            let cells = [0, 0, i64::from(column), 0].map(Variant::Int).to_vec();
+            t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+            let list = build_draw_list_with(&t, &textures);
+            let item = &list.items[0];
+            let Shape::Sprite { uv, .. } = &item.shape else {
+                panic!("a sprite");
+            };
+            (*uv, item.world.x)
+        };
+        let straight = Vec2::new(1.0, 0.0);
+        assert_eq!(shown(1), ([0.5, 0.0, 1.0, 1.0], straight));
+        assert_eq!(shown(1 | orbe_tiles::FLIP_H).0, [1.0, 0.0, 0.5, 1.0]);
+        // Swapped, then mirrored left to right: that runs down the sheet.
+        let turned = shown(1 | orbe_tiles::TRANSPOSE | orbe_tiles::FLIP_H);
+        assert_eq!(turned, ([0.5, 1.0, 1.0, 0.0], Vec2::new(0.0, 1.0)));
     }
 
     #[test]
