@@ -174,6 +174,7 @@ enum Kind {
     Split,
     Dialog,
     Fold,
+    Picker,
 }
 
 fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
@@ -192,6 +193,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "TextEdit" => Some(Kind::Area),
         "AcceptDialog" | "ConfirmationDialog" | "Popup" | "PopupPanel" => Some(Kind::Dialog),
         "FoldableContainer" => Some(Kind::Fold),
+        "ColorPicker" => Some(Kind::Picker),
         // Its titles press like buttons.
         "MenuBar" => Some(Kind::Button),
         _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
@@ -689,7 +691,9 @@ impl Controls {
         // The game may have taken it away, hidden it or turned it off meanwhile.
         let usable = controls.contains(&h) && enabled(tree, h) && !hidden(tree, h);
         let Some(size) = size.filter(|_| usable) else {
-            crate::picker::close(tree, h, out);
+            if !picking.placed {
+                crate::picker::close(tree, h, out);
+            }
             return false;
         };
         for c in controls {
@@ -883,6 +887,14 @@ impl Controls {
                                 let top = orbe_ui::fold_tops(tree, h, size).0;
                                 if p.y >= top && p.y < top + orbe_ui::fold_height(tree, h) {
                                     fold(tree, h, out);
+                                }
+                            }
+                        }
+                        Some(Kind::Picker) => {
+                            if let Some((p, size)) = local(tree, h) {
+                                let mut picking = Picking::placed(h);
+                                if picking.update(tree, frame, p, size, &[], out) {
+                                    self.picking = Some(picking);
                                 }
                             }
                         }

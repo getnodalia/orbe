@@ -650,6 +650,13 @@ impl Painter<'_> {
         self.rect(x, y, w, h, color);
     }
 
+    /// A `ColorPicker`.
+    fn placed_picker(&mut self) {
+        if let Some(picker) = orbe_ui::picker(self.tree, self.at.node, self.at.size) {
+            self.picker(&picker);
+        }
+    }
+
     /// Light and dark squares, to show through what is not opaque.
     fn chequer(&mut self, [x, y, w, h]: [f32; 4]) {
         const SIDE: f32 = 6.0;
@@ -1563,6 +1570,7 @@ pub(crate) fn draw(
         "OptionButton" => p.option(),
         "MenuBar" => p.menu_bar(),
         "ColorPickerButton" => p.swatch(),
+        "ColorPicker" => p.placed_picker(),
         "SpinBox" => p.spin(),
         "CheckBox" => p.check(false),
         "CheckButton" => p.check(true),

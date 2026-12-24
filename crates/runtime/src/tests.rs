@@ -2497,6 +2497,43 @@ fn a_touch_button_holds_its_action_while_it_is_touched() {
 }
 
 #[test]
+fn a_color_picker_in_the_scene_is_dragged_like_a_slider() {
+    let mut t = SceneTree::new("Root", "Control").unwrap();
+    let root = t.root();
+    let picker = t.add_child(root, "Picker", "ColorPicker").unwrap();
+    t.set_property(picker, "edit_alpha", Variant::Bool(false))
+        .unwrap();
+    t.set_property(
+        picker,
+        "script",
+        Variant::from("fn _color_changed(c) { print(\"changed\") }\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let drag = |game: &mut Game, x: f32, y: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, y)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // The square starts 8 in: its top right corner is pure red.
+    drag(&mut game, 100.0, 100.0, true);
+    drag(&mut game, 167.999, 8.0, true);
+    drag(&mut game, 167.999, 8.0, false);
+    // Once let go, moving the mouse changes nothing.
+    drag(&mut game, 10.0, 100.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["changed", "changed"]);
+    let color = game.tree().property(picker, "color").cloned();
+    assert!(
+        matches!(color, Some(Variant::Color(c)) if c.r > 0.99 && c.g < 0.01 && c.b < 0.01),
+        "{color:?}"
+    );
+}
+
+#[test]
 fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

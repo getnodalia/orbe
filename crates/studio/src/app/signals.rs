@@ -63,6 +63,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "ConfirmationDialog" => &["confirmed", "canceled"],
         "TouchScreenButton" => &["pressed", "released"],
         "OptionButton" => &["item_selected", "pressed"],
+        "ColorPicker" => &["color_changed"],
         "ColorPickerButton" => &["color_changed", "popup_closed", "pressed"],
         "MenuButton" => &["id_pressed", "pressed"],
         "PopupMenu" => &["id_pressed"],

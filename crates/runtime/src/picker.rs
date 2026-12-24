@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! An open `ColorPickerButton`: it takes the mouse and the keyboard until a press outside its
 //! panel, `Escape` or `Tab` closes it. Reports `_color_changed(color)` and `_popup_closed`.
+//! A `ColorPicker` is only held while it is being dragged.
 
 use crate::controls::{Frame, Signal, CLICK};
 use orbe_core::{Handle, Variant};
@@ -21,6 +22,8 @@ pub(crate) struct Picking {
     /// The button it belongs to.
     pub node: Handle<Node>,
     drag: Option<Part>,
+    /// Whether the panel is part of the scene rather than open over it.
+    pub placed: bool,
 }
 
 fn inside(r: [f32; 4], p: Vec2) -> bool {
@@ -68,6 +71,16 @@ impl Picking {
         Self {
             node: h,
             drag: None,
+            placed: false,
+        }
+    }
+
+    /// Takes hold of a `ColorPicker` that was pressed.
+    pub(crate) fn placed(h: Handle<Node>) -> Self {
+        Self {
+            node: h,
+            drag: None,
+            placed: true,
         }
     }
 
@@ -85,12 +98,12 @@ impl Picking {
         let Some(p) = picker(tree, h, size) else {
             return false;
         };
-        if keys.contains(&"Escape") || keys.contains(&"Tab") {
+        if !self.placed && (keys.contains(&"Escape") || keys.contains(&"Tab")) {
             close(tree, h, out);
             return false;
         }
         if frame.input.went_down(CLICK) {
-            if !inside(p.panel, local) {
+            if !self.placed && !inside(p.panel, local) {
                 close(tree, h, out);
                 return false;
             }
@@ -108,6 +121,10 @@ impl Picking {
             self.drag = None;
         }
         let Some(part) = self.drag else {
+            // One in the scene lets go with the mouse.
+            if self.placed {
+                return false;
+            }
             return true;
         };
         let [x, y, w, height] = match part {

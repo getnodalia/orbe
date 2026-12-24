@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The panel a `ColorPickerButton` opens: a square of saturation and value, a strip of hues and,
-//! unless `edit_alpha` is off, one of how opaque the colour is.
+//! unless `edit_alpha` is off, one of how opaque the colour is. A `ColorPicker` is that panel
+//! laid in place.
 
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2};
@@ -26,21 +27,43 @@ pub struct Picker {
     pub alpha: Option<[f32; 4]>,
 }
 
-/// The panel of a `ColorPickerButton` of `size` while `popup_open` says it shows.
+/// The size of the panel a `ColorPicker` shows.
+pub(crate) fn picker_size(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
+    let strips = if tree.property(h, "edit_alpha") == Some(&Variant::Bool(false)) {
+        1.0
+    } else {
+        2.0
+    };
+    Vec2::new(
+        SQUARE + strips * (STRIP + PAD) + PAD * 2.0,
+        SQUARE + PAD * 2.0,
+    )
+}
+
+/// The panel of a `ColorPickerButton` of `size` while `popup_open` says it shows, or that of a
+/// `ColorPicker`, from the control's corner.
 pub fn picker(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> Option<Picker> {
-    if tree.node(h).map(Node::kind) != Some("ColorPickerButton")
-        || tree.property(h, "popup_open") != Some(&Variant::Bool(true))
+    let placed = tree.node(h).map(Node::kind) == Some("ColorPicker");
+    if !placed
+        && (tree.node(h).map(Node::kind) != Some("ColorPickerButton")
+            || tree.property(h, "popup_open") != Some(&Variant::Bool(true)))
     {
         return None;
     }
     let alpha = tree.property(h, "edit_alpha") != Some(&Variant::Bool(false));
-    let strips = if alpha { 2.0 } else { 1.0 };
     let by = match tree.property(h, "popup_offset") {
         Some(Variant::Vec2(v)) if v.is_finite() => *v,
         _ => Vec2::ZERO,
     };
-    let (x, y) = (by.x, size.y + by.y);
-    let width = SQUARE + strips * (STRIP + PAD) + PAD * 2.0;
+    let (x, y) = if placed {
+        (0.0, 0.0)
+    } else {
+        (by.x, size.y + by.y)
+    };
+    let Vec2 {
+        x: width,
+        y: height,
+    } = picker_size(tree, h);
     let strip = |n: f32| {
         [
             x + PAD * 2.0 + SQUARE + n * (STRIP + PAD),
@@ -50,7 +73,7 @@ pub fn picker(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> Option<Picker> {
         ]
     };
     Some(Picker {
-        panel: [x, y, width, SQUARE + PAD * 2.0],
+        panel: [x, y, width, height],
         square: [x + PAD, y + PAD, SQUARE, SQUARE],
         hue: strip(0.0),
         alpha: alpha.then(|| strip(1.0)),

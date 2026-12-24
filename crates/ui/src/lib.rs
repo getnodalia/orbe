@@ -251,7 +251,10 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         return custom;
     }
     let kind = node.kind();
-    let content = if orbe_classes::is_a(kind, "BoxContainer") {
+    let content = if kind == "ColorPicker" {
+        // A box of its own making: its panel.
+        picker::picker_size(tree, h)
+    } else if orbe_classes::is_a(kind, "BoxContainer") {
         let vertical = vertical(tree, h);
         let kids = managed_children(tree, h);
         let sep = constant(tree, h, "separation", 4.0).max(0.0);
