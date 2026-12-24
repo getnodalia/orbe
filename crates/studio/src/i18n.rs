@@ -31,6 +31,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Add key", "Añadir fotograma"),
     ("Add node", "Añadir nodo"),
     ("Add property", "Añadir propiedad"),
+    ("Add to group", "Añadir al grupo"),
     ("Added {}", "Añadido {}"),
     ("Align", "Alineación"),
     ("Ambient light", "Luz ambiente"),
@@ -183,6 +184,8 @@ const SPANISH: &[(&str, &str)] = &[
     ),
     ("Go to another scene", "Pasa a otra escena"),
     ("Gravity", "Gravedad"),
+    ("Group name", "Nombre del grupo"),
+    ("Groups", "Grupos"),
     ("Height", "Altura"),
     ("Hide", "Ocultar"),
     ("Imported {}", "Importada {}"),
@@ -447,6 +450,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Esta carpeta tiene más archivos de los que se muestran",
     ),
     ("This node", "Este nodo"),
+    (
+        "This node is in no group",
+        "Este nodo no está en ningún grupo",
+    ),
     (
         "This platform has no player to export with",
         "Esta plataforma no tiene reproductor para exportar",

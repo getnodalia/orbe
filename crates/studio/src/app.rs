@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
 pub(crate) mod files;
+mod groups;
 mod output;
 pub(crate) mod script;
 mod signals;
@@ -208,6 +209,8 @@ pub struct Studio {
     name_for: Option<Handle<Node>>,
     /// The connection being made in the inspector.
     wiring: Option<signals::Wiring>,
+    /// The group name being typed in the inspector.
+    group_draft: String,
     /// The animation being edited under the view.
     pub(crate) timeline: timeline::Timeline,
     editing: Option<(String, String)>,
@@ -303,6 +306,7 @@ impl Studio {
             add_query: String::new(),
             name_for: None,
             wiring: None,
+            group_draft: String::new(),
             timeline: Default::default(),
             editing: None,
             new_key: String::new(),
@@ -1615,10 +1619,21 @@ impl Studio {
                     self.play.is_none(),
                     actions,
                 );
+                groups::show(
+                    ui,
+                    look,
+                    tree,
+                    h,
+                    &mut self.group_draft,
+                    self.play.is_none(),
+                    actions,
+                );
                 let known = inspector::known(node.kind(), h == tree.root());
                 let extras: Vec<(String, String)> = node
                     .properties()
                     .iter()
+                    // Groups have their own section above.
+                    .filter(|(k, _)| !groups::KEYS.contains(&k.as_str()))
                     // The scene a node holds has its own row above.
                     .filter(|(k, _)| k.as_str() != orbe_scene::INSTANCE_KEY)
                     .filter(|(k, _)| !known.contains(&k.as_str()))
