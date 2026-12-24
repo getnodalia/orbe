@@ -143,6 +143,8 @@ pub struct Game {
     orders: Orders,
     /// The top node of each autoload.
     globals: Vec<Handle<Node>>,
+    /// Where the random numbers are at.
+    seed: u64,
 }
 
 /// The view of the game a running script gets.
@@ -156,9 +158,29 @@ struct NodeHost<'a> {
     node: Handle<Node>,
     scenes: &'a mut Scenes,
     orders: &'a mut Orders,
+    /// Where the random numbers are at.
+    seed: &'a mut u64,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
+}
+
+fn number(v: &Variant) -> Option<f64> {
+    match v {
+        Variant::Int(i) => Some(*i as f64),
+        Variant::Float(f) => Some(*f),
+        _ => None,
+    }
+}
+
+/// The next number from 0 up to 1 (splitmix64).
+fn random(seed: &mut u64) -> f64 {
+    *seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let mut z = *seed;
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^= z >> 31;
+    (z >> 11) as f64 / (1u64 << 53) as f64
 }
 
 fn text(v: &Variant) -> String {
@@ -234,6 +256,21 @@ impl Host for NodeHost<'_> {
         };
         let bad = || Some(Err(format!("{name}: wrong arguments")));
         match (name, args.len()) {
+            ("random", 0 | 2) => {
+                let unit = random(self.seed);
+                Some(Ok(match args {
+                    [] => Variant::Float(unit),
+                    [Variant::Int(a), Variant::Int(b)] if a <= b => {
+                        let span = (*b - *a) as f64 + 1.0;
+                        Variant::Int(a.saturating_add((unit * span) as i64).min(*b))
+                    }
+                    [a, b] => match (number(a), number(b)) {
+                        (Some(a), Some(b)) => Variant::Float(a + (b - a) * unit),
+                        _ => return bad(),
+                    },
+                    _ => return bad(),
+                }))
+            }
             ("get", 2) => {
                 let (Some(Variant::Str(path)), Some(Variant::Str(key))) =
                     (args.first(), args.get(1))
@@ -459,6 +496,9 @@ impl Game {
             scenes: Scenes::new(load),
             orders: Orders::default(),
             globals: Vec::new(),
+            seed: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_nanos() as u64),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -893,6 +933,7 @@ impl Game {
                 node: s.node,
                 scenes: &mut self.scenes,
                 orders: &mut self.orders,
+                seed: &mut self.seed,
                 time: self.time,
                 delta,
             };

@@ -42,6 +42,7 @@ pub(crate) const CALLBACKS: &[(&str, &str)] = &[
 /// Functions a script can call, with what they do.
 pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("get(path, property)", "Read a property of a node"),
+    ("random(low, high)", "A number at random between two"),
     ("set(path, property, value)", "Change a property of a node"),
     ("exists(path)", "Whether there is a node there"),
     ("pressed(action)", "Whether an action is held"),
@@ -80,8 +81,36 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
 
 /// Names the language itself gives, coloured like the engine's.
 const LANGUAGE: &[&str] = &[
-    "len", "str", "int", "float", "type", "vec2", "vec3", "range", "append", "keys", "has", "abs",
-    "min", "max", "floor", "ceil", "sqrt", "sin", "cos", "pow",
+    "len",
+    "str",
+    "int",
+    "float",
+    "type",
+    "vec2",
+    "vec3",
+    "range",
+    "append",
+    "keys",
+    "has",
+    "abs",
+    "min",
+    "max",
+    "floor",
+    "ceil",
+    "sqrt",
+    "sin",
+    "cos",
+    "pow",
+    "round",
+    "tan",
+    "sign",
+    "atan2",
+    "clamp",
+    "lerp",
+    "length",
+    "normalized",
+    "distance",
+    "dot",
 ];
 
 const KEYWORDS: &[&str] = &[

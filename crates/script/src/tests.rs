@@ -212,3 +212,27 @@ fn a_dot_reads_and_writes_components_and_keys() {
     assert!(Script::parse("let a = b.").is_err());
     assert!(Script::parse("let a = b.1").is_err());
 }
+
+#[test]
+fn the_maths_a_game_needs() {
+    let src = "let a = vec2(3, 4)\nlet l = length(a)\nlet n = normalized(a).x\n\
+               let d = distance(a, vec2(0, 0))\nlet m = lerp(0, 10, 0.5)\n\
+               let v = lerp(vec2(0, 0), a, 2).y\nlet c = clamp(12, 0, 10) + clamp(-1, 0, 10)\n\
+               let s = sign(-3) + round(2.5)\nlet p = dot(a, a) + atan2(0, 1) + PI - PI";
+    let vm = run(src).unwrap();
+    let value = |n| vm.global(n).cloned().unwrap();
+    assert_eq!(value("l"), Variant::Float(5.0));
+    assert_eq!(value("d"), Variant::Float(5.0));
+    assert_eq!(value("m"), Variant::Float(5.0));
+    assert_eq!(value("v"), Variant::Float(8.0));
+    assert_eq!(value("c"), Variant::Int(10));
+    assert_eq!(value("s"), Variant::Float(2.0));
+    assert_eq!(value("p"), Variant::Float(25.0));
+    assert!(matches!(value("n"), Variant::Float(x) if (x - 0.6).abs() < 1e-6));
+    assert_eq!(
+        global("let x = length(normalized(vec2(0, 0)))", "x"),
+        Variant::Float(0.0)
+    );
+    assert!(run("let x = lerp(1, vec2(1, 1), 0.5)").is_err());
+    assert!(run("let x = distance(1, 2)").is_err());
+}

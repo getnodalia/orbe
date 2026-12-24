@@ -170,6 +170,32 @@ fn num(v: &Variant) -> Option<f64> {
     }
 }
 
+/// The numbers of a number or a vector, and how many components it is of.
+fn parts_of(v: &Variant) -> Option<(Vec<f64>, usize)> {
+    match v {
+        Variant::Vec2(v) => Some((vec![v.x.into(), v.y.into()], 2)),
+        Variant::Vec3(v) => Some((vec![v.x.into(), v.y.into(), v.z.into()], 3)),
+        other => num(other).map(|n| (vec![n], 1)),
+    }
+}
+
+/// A number or a vector of `kind` components made of `parts`.
+fn of_parts(parts: &[f64], kind: usize, line: u32) -> Res<Variant> {
+    if !parts.iter().all(|p| (*p as f32).is_finite()) {
+        return finite(f64::NAN, line);
+    }
+    let part = |i: usize| parts.get(i).copied().unwrap_or_default();
+    Ok(match kind {
+        2 => Variant::Vec2(Vec2::new(part(0) as f32, part(1) as f32)),
+        3 => Variant::Vec3(Vec3::new(part(0) as f32, part(1) as f32, part(2) as f32)),
+        _ => Variant::Float(part(0)),
+    })
+}
+
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    a.iter().zip(b).map(|(a, b)| a * b).sum()
+}
+
 fn values_equal(a: &Variant, b: &Variant) -> bool {
     match (num(a), num(b)) {
         (Some(x), Some(y)) => x == y,
@@ -236,7 +262,11 @@ impl Ctx<'_> {
     fn lookup(&mut self, name: &str) -> Option<Variant> {
         match self.find_mut(name) {
             Some(v) => Some(v.clone()),
-            None => self.host.property(name),
+            None => match name {
+                "PI" => Some(Variant::Float(std::f64::consts::PI)),
+                "TAU" => Some(Variant::Float(std::f64::consts::TAU)),
+                _ => self.host.property(name),
+            },
         }
     }
 
@@ -611,6 +641,81 @@ impl Ctx<'_> {
                 };
                 return Some(finite(y, line));
             }
+            ("round", [v]) | ("tan", [v]) => {
+                let Some(x) = num(v) else {
+                    return fail("expects a number");
+                };
+                let y = if name == "round" { x.round() } else { x.tan() };
+                return Some(finite(y, line));
+            }
+            ("sign", [v]) => match v {
+                Variant::Int(i) => Variant::Int(i.signum()),
+                Variant::Float(f) if *f == 0.0 => Variant::Float(0.0),
+                Variant::Float(f) => Variant::Float(f.signum()),
+                _ => return fail("expects a number"),
+            },
+            ("atan2", [y, x]) => {
+                let (Some(y), Some(x)) = (num(y), num(x)) else {
+                    return fail("expects two numbers");
+                };
+                return Some(finite(y.atan2(x), line));
+            }
+            ("clamp", [v, low, high]) => {
+                let (Some(x), Some(a), Some(b)) = (num(v), num(low), num(high)) else {
+                    return fail("expects three numbers");
+                };
+                if x < a {
+                    low.clone()
+                } else if x > b {
+                    high.clone()
+                } else {
+                    v.clone()
+                }
+            }
+            ("lerp", [a, b, t]) => {
+                let Some(t) = num(t) else {
+                    return fail("expects a number to go by");
+                };
+                let (Some((x, kind)), Some((y, other))) = (parts_of(a), parts_of(b)) else {
+                    return fail("expects numbers or vectors");
+                };
+                if kind != other {
+                    return fail("expects two of a kind");
+                }
+                let out: Vec<f64> = x.iter().zip(&y).map(|(x, y)| x + (y - x) * t).collect();
+                return Some(of_parts(&out, kind, line));
+            }
+            ("length", [v]) => match parts_of(v) {
+                Some((x, 2 | 3)) => return Some(finite(dot(&x, &x).sqrt(), line)),
+                _ => return fail("expects a vector"),
+            },
+            ("normalized", [v]) => match parts_of(v) {
+                Some((x, kind @ (2 | 3))) => {
+                    let length = dot(&x, &x).sqrt();
+                    let out: Vec<f64> = x
+                        .iter()
+                        .map(|x| if length > 0.0 { x / length } else { 0.0 })
+                        .collect();
+                    return Some(of_parts(&out, kind, line));
+                }
+                _ => return fail("expects a vector"),
+            },
+            ("distance", [a, b]) | ("dot", [a, b]) => {
+                let (Some((x, kind @ (2 | 3))), Some((y, other))) = (parts_of(a), parts_of(b))
+                else {
+                    return fail("expects two vectors");
+                };
+                if kind != other {
+                    return fail("expects two of a kind");
+                }
+                let value = if name == "dot" {
+                    dot(&x, &y)
+                } else {
+                    let apart: Vec<f64> = x.iter().zip(&y).map(|(x, y)| x - y).collect();
+                    dot(&apart, &apart).sqrt()
+                };
+                return Some(finite(value, line));
+            }
             ("pow", [a, b]) => {
                 let (Some(x), Some(y)) = (num(a), num(b)) else {
                     return fail("expects two numbers");
@@ -620,7 +725,8 @@ impl Ctx<'_> {
             (
                 "len" | "str" | "int" | "float" | "type" | "vec2" | "vec3" | "range" | "append"
                 | "keys" | "has" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin"
-                | "cos" | "pow",
+                | "cos" | "pow" | "round" | "tan" | "sign" | "atan2" | "clamp" | "lerp" | "length"
+                | "normalized" | "distance" | "dot",
                 _,
             ) => return fail("wrong arguments"),
             _ => return None,

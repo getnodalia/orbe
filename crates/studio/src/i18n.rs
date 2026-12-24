@@ -20,6 +20,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Una dirección a partir de cuatro acciones",
     ),
     (
+        "A number at random between two",
+        "Un número al azar entre dos",
+    ),
+    (
         "A scene cannot hold itself",
         "Una escena no puede contenerse a sí misma",
     ),

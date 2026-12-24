@@ -1882,3 +1882,24 @@ fn a_script_reads_and_writes_its_node_by_name() {
     // A variable of the script's own hides the property.
     assert_eq!(property("scale"), None);
 }
+
+#[test]
+fn random_numbers_stay_between_their_ends() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let script = "let low = 9\nlet high = 0\nfor i in range(200) {\n let r = random(2, 5)\n \
+                  low = min(low, r)\n high = max(high, r)\n }\n \
+                  fn _ready() { position = vec2(low, high)\n rotation = random() }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    assert_eq!(
+        g.tree().property(root, "position"),
+        Some(&Variant::Vec2(Vec2::new(2.0, 5.0)))
+    );
+    assert!(matches!(
+        g.tree().property(root, "rotation"),
+        Some(Variant::Float(r)) if (0.0..1.0).contains(r)
+    ));
+}
