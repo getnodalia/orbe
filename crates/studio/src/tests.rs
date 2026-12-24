@@ -1098,6 +1098,28 @@ fn a_dropped_node_moves_in_one_undo_step() {
 }
 
 #[test]
+fn dragging_with_ctrl_keeps_to_the_grid() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let h = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    s.snapping = true;
+    let at = |s: &Studio| match s.editor.tree().property(h, "position") {
+        Some(orbe_core::Variant::Vec2(v)) => *v,
+        _ => orbe_math::Vec2::ZERO,
+    };
+    // Small steps add up until they reach the next line of the grid.
+    for _ in 0..3 {
+        s.apply(Action::MoveBy(orbe_math::Vec2::new(3.0, 0.0)));
+    }
+    assert_eq!(at(&s), orbe_math::Vec2::new(8.0, 0.0));
+    s.apply(Action::EndDrag);
+    s.snapping = false;
+    s.apply(Action::MoveBy(orbe_math::Vec2::new(1.0, 0.0)));
+    assert_eq!(at(&s), orbe_math::Vec2::new(9.0, 0.0));
+}
+
+#[test]
 fn several_nodes_are_picked_and_changed_together() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));

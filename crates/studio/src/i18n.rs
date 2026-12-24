@@ -745,6 +745,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("SliderJoint", "Corredera"),
     ("Smart", "Inteligente"),
     ("Smooth", "Suave"),
+    (
+        "Snap to the grid while dragging",
+        "Ajustar a la rejilla al arrastrar",
+    ),
     ("Softness", "Blandura"),
     ("Solid", "Sólido"),
     ("Solids", "Sólidos"),

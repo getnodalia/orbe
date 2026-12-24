@@ -36,6 +36,7 @@ pub(crate) mod outline;
 mod output;
 pub(crate) mod script;
 mod signals;
+mod snap;
 mod space;
 mod thumbs;
 pub(crate) mod tiles;
@@ -281,6 +282,10 @@ pub struct Studio {
     logo: Option<TextureHandle>,
     /// Where the files panel is looking.
     files: files::Files,
+    /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
+    pub(crate) snapping: bool,
+    /// Where a node dragged in the view would be without rounding.
+    free: Option<(Handle<Node>, Vec2)>,
     /// Whether the output panel shows the game's lines.
     output_open: bool,
     /// What the last game printed, kept after it stops.
@@ -375,6 +380,8 @@ impl Studio {
             banner_stay: 0,
             logo: None,
             files: files::Files::default(),
+            snapping: false,
+            free: None,
             output_open: false,
             last_log: Vec::new(),
             run_errors: Vec::new(),
@@ -554,6 +561,7 @@ impl Studio {
             );
         }
         self.shortcuts(ctx, &mut actions);
+        self.snapping = ctx.input(|i| i.modifiers.command);
         self.node_keys(ctx, &mut actions);
         self.run_play(ctx);
         self.top_bar(ui, &look, &mut actions);
@@ -717,6 +725,13 @@ impl Studio {
                     let drag = self.gizmo.as_mut();
                     drag.and_then(|d| d.update(pointer)).into_iter().collect()
                 };
+                let values = match self.snapping {
+                    true => values
+                        .into_iter()
+                        .map(|(key, value)| (key, snap::rounded(key, value)))
+                        .collect(),
+                    false => values,
+                };
                 match selected {
                     Some(h) => self.editor.set_properties(h, values),
                     None => Ok(()),
@@ -756,7 +771,13 @@ impl Studio {
             }
             Action::ArrowTo(ray) => match (selected, self.gizmo3.as_mut()) {
                 (Some(h), Some(drag)) => match drag.update(&ray) {
-                    Some((key, value)) => self.editor.set_property(h, key, value),
+                    Some((key, value)) => {
+                        let value = match self.snapping {
+                            true => snap::rounded(key, value),
+                            false => value,
+                        };
+                        self.editor.set_property(h, key, value)
+                    }
                     None => Ok(()),
                 },
                 _ => Ok(()),
@@ -774,6 +795,7 @@ impl Studio {
             Action::PaintBox { from, to, erase } => self.box_tiles(from, to, erase),
             Action::Fill { at, erase } => self.fill_tiles(at, erase),
             Action::EndDrag => {
+                self.free = None;
                 self.tiles.stroke = None;
                 self.gizmo = None;
                 self.grip = None;
@@ -1331,10 +1353,20 @@ impl Studio {
             Some(Variant::Vec2(v)) if v.is_finite() => *v,
             _ => Vec2::ZERO,
         };
+        // Small moves add up in the unrounded place until they reach the next step of the grid.
+        let current = match self.free {
+            Some((held, at)) if held == node => at,
+            _ => current,
+        };
         let next = Vec2::new(current.x + step.x, current.y + step.y);
         if !next.is_finite() {
             return Ok(());
         }
+        self.free = Some((node, next));
+        let next = match self.snapping {
+            true => snap::place(next),
+            false => next,
+        };
         self.editor
             .set_property(node, "position", Variant::Vec2(next))
     }
