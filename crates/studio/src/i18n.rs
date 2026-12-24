@@ -55,6 +55,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Add Velocity", "Sumar velocidad"),
     ("Add action", "Añadir acción"),
     ("Add autoload", "Añadir carga automática"),
+    ("Add item", "Añadir elemento"),
     ("Add key", "Añadir fotograma"),
     ("Add node", "Añadir nodo"),
     ("Add property", "Añadir propiedad"),
@@ -1080,6 +1081,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("unknown escape", "Secuencia de escape desconocida"),
     ("unterminated string", "Falta cerrar las comillas"),
     ("{} has no script yet", "{} aún no tiene guion"),
+    ("{} items", "{} elementos"),
     (
         "{} nodes picked: changes go to those of this class",
         "{} nodos elegidos: los cambios van a los de esta clase",

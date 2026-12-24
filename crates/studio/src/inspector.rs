@@ -9,7 +9,7 @@
 
 use crate::app::Action;
 use crate::glyph;
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_with};
 use crate::physical;
 use egui::{
     pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, StrokeKind, Ui,
@@ -57,6 +57,67 @@ pub enum Field {
     Rect,
     /// A set of 32 layers, one bit each: the first eight, and the rest when opened.
     Layers,
+    /// A list of values of one kind: its length, and a row for each when opened.
+    List(Item),
+}
+
+/// What a list holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Item {
+    Int,
+    Float,
+    Text,
+    Vec2,
+    Vec3,
+    Color,
+}
+
+/// The most rows of a list that are shown.
+const MAX_ROWS: usize = 64;
+
+impl Item {
+    /// What the list a class table declares by `default` holds, if it is edited here.
+    fn of(default: &str) -> Option<Item> {
+        let name = match default.strip_prefix("Array[") {
+            Some(rest) => rest.split_once(']')?.0,
+            None => default.split_once('(')?.0,
+        };
+        Some(match name {
+            "int" | "PackedByteArray" | "PackedInt32Array" | "PackedInt64Array" => Item::Int,
+            "float" | "PackedFloat32Array" | "PackedFloat64Array" => Item::Float,
+            "String" | "StringName" | "NodePath" | "PackedStringArray" => Item::Text,
+            "Vector2" | "PackedVector2Array" => Item::Vec2,
+            "Vector3" | "PackedVector3Array" => Item::Vec3,
+            "Color" | "PackedColorArray" => Item::Color,
+            _ => return None,
+        })
+    }
+
+    fn field(self) -> Field {
+        match self {
+            Item::Int => Field::Int,
+            Item::Float => Field::Float {
+                min: -1.0e9,
+                max: 1.0e9,
+                speed: 0.05,
+            },
+            Item::Text => Field::Text,
+            Item::Vec2 => Field::Vec2,
+            Item::Vec3 => Field::Vec3,
+            Item::Color => Field::Color,
+        }
+    }
+
+    fn blank(self) -> Variant {
+        match self {
+            Item::Int => Variant::Int(0),
+            Item::Float => Variant::Float(0.0),
+            Item::Text => Variant::Str(String::new()),
+            Item::Vec2 => Variant::Vec2(Vec2::ZERO),
+            Item::Vec3 => Variant::Vec3(Vec3::new(0.0, 0.0, 0.0)),
+            Item::Color => Variant::Color(WHITE),
+        }
+    }
 }
 
 /// One property of a node kind.
@@ -835,7 +896,10 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                 PropKind::Other if p.default.starts_with("Rect2(") => {
                     (Field::Rect, Some(Variant::rect([0.0; 4])))
                 }
-                PropKind::Other => continue,
+                PropKind::Other => match Item::of(p.default) {
+                    Some(item) => (Field::List(item), Some(Variant::Array(Vec::new()))),
+                    None => continue,
+                },
             };
             let Some(default) = default else { continue };
             seen.push(p.name);
@@ -896,6 +960,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
         Field::Rect => value.as_rect().is_some(),
+        Field::List(_) => matches!(value, Variant::Array(_)),
     };
     if fits {
         value.clone()
@@ -1040,6 +1105,13 @@ fn property(
     let lines = match spec.field {
         Field::Rect => 2.0,
         Field::Layers if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => 4.0,
+        // The length, a row for each, and the one that adds.
+        Field::List(_) if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => {
+            match &value {
+                Variant::Array(items) => items.len().min(MAX_ROWS) as f32 + 2.0,
+                _ => 1.0,
+            }
+        }
         _ => 1.0,
     };
     let (row, _) = ui.allocate_exact_size(
@@ -1065,7 +1137,7 @@ fn property(
             .on_hover_text(tr(spec.label));
     }
     // The open layer boxes are named beside their first line.
-    let middle = if spec.field == Field::Layers {
+    let middle = if matches!(spec.field, Field::Layers | Field::List(_)) {
         row.top() + ROW_HEIGHT / 2.0
     } else {
         row.center().y
@@ -1217,18 +1289,26 @@ fn editor(
                 )
             };
             let (mut corner, mut size) = ([x, y], [w, h]);
-            let top = ui.push_id("corner", |ui| {
-                axes(ui, look, &mut corner, line(0.0), set, false)
-            });
-            let low = ui.push_id("size", |ui| {
-                labelled_axes(ui, look, &mut size, ["W", "H"], line(1.0), set, false)
-            });
-            let changed = top.inner.0 || low.inner.0;
+            let top = axes(
+                &mut aside(ui, "corner"),
+                look,
+                &mut corner,
+                line(0.0),
+                set,
+                false,
+            );
+            let low = labelled_axes(
+                &mut aside(ui, "size"),
+                look,
+                &mut size,
+                ["W", "H"],
+                line(1.0),
+                set,
+                false,
+            );
+            let changed = top.0 || low.0;
             let numbers = [corner[0], corner[1], size[0], size[1]].map(|n| n as f32);
-            (
-                changed.then(|| Variant::rect(numbers)),
-                top.inner.1 || low.inner.1,
-            )
+            (changed.then(|| Variant::rect(numbers)), top.1 || low.1)
         }
         Field::Color => {
             let c = match value {
@@ -1276,6 +1356,10 @@ fn editor(
         }
         // Drawn by `property`, which knows the scene and the model.
         Field::Body | Field::Clip => (None, false),
+        Field::List(item) => match value {
+            Variant::Array(items) => list(ui, look, item, items, set, rect, id),
+            _ => (None, false),
+        },
         Field::Layers => {
             let bits = match value {
                 Variant::Int(i) => *i,
@@ -1766,6 +1850,114 @@ fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
     response
 }
 
+/// A place to draw widgets with ids of their own without taking room: the row's space is already
+/// theirs.
+fn aside(ui: &mut Ui, salt: impl egui::AsIdSalt) -> Ui {
+    ui.new_child(UiBuilder::new().id_salt(salt))
+}
+
+/// A list: a button with its length that opens it, then a row for each value with a cross to
+/// take it out, and a button that adds one like the last.
+fn list(
+    ui: &mut Ui,
+    look: &Look,
+    item: Item,
+    items: &[Variant],
+    set: bool,
+    rect: Rect,
+    id: Id,
+) -> (Edit, bool) {
+    let open = ui.data(|d| d.get_temp(id)) == Some(true);
+    let line = |n: usize| {
+        Rect::from_min_size(
+            pos2(rect.left(), rect.top() + ROW_HEIGHT * n as f32),
+            vec2(rect.width(), FIELD_HEIGHT),
+        )
+    };
+    let count = tr_with("{} items", &items.len().to_string());
+    if row_button(ui, look, &count, line(0), id.with("open")) {
+        ui.data_mut(|d| d.insert_temp(id, !open));
+    }
+    if !open {
+        return (None, false);
+    }
+    let mut edit = None;
+    let mut ended = false;
+    let one = spec("", "", item.field(), item.blank());
+    for (i, value) in items.iter().take(MAX_ROWS).enumerate() {
+        let row = line(i + 1);
+        let cross = Rect::from_min_max(pos2(row.right() - 22.0, row.top()), row.max);
+        let field = Rect::from_min_max(row.min, pos2(cross.left() - 4.0, row.bottom()));
+        let value = shown(one.field, value, &one.default);
+        let (changed, over) = editor(
+            &mut aside(ui, (id, i)),
+            look,
+            &one,
+            &value,
+            set,
+            field,
+            id.with(i),
+        );
+        ended |= over;
+        if let Some(changed) = changed {
+            let mut all = items.to_vec();
+            if let Some(slot) = all.get_mut(i) {
+                *slot = changed;
+                edit = Some(Variant::Array(all));
+            }
+        }
+        let response = ui.interact(cross, id.with(("remove", i)), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Remove")));
+        let ink = if response.hovered() {
+            look.palette.text_primary
+        } else {
+            look.palette.text_tertiary
+        };
+        glyph::paint(
+            ui,
+            Rect::from_center_size(cross.center(), vec2(12.0, 12.0)),
+            "delete",
+            color(ink),
+        );
+        if response.clicked() {
+            let mut all = items.to_vec();
+            all.remove(i);
+            edit = Some(Variant::Array(all));
+            ended = true;
+        }
+    }
+    let after = line(items.len().min(MAX_ROWS) + 1);
+    if row_button(ui, look, &tr("Add item"), after, id.with("add")) {
+        let mut all = items.to_vec();
+        all.push(items.last().cloned().unwrap_or_else(|| item.blank()));
+        edit = Some(Variant::Array(all));
+        ended = true;
+    }
+    (edit, ended)
+}
+
+/// A button filling a field's place.
+fn row_button(ui: &mut Ui, look: &Look, label: &str, rect: Rect, id: Id) -> bool {
+    let p = &look.palette;
+    let response = ui.interact(rect, id, Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    let fill = if response.hovered() {
+        p.control_bg_hover
+    } else {
+        field_fill(p)
+    };
+    ui.painter()
+        .rect_filled(rect, CornerRadius::same(layout::FIELD_RADIUS), color(fill));
+    ui.painter().text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        label,
+        FontId::new(12.5, look.medium.clone()),
+        color(p.text_secondary),
+    );
+    response.clicked()
+}
+
 /// The layer boxes: eight to a row, one row until the arrow at the end opens all 32.
 fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64> {
     let p = &look.palette;
@@ -1897,6 +2089,7 @@ mod tests {
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
+                            Field::List(_) => matches!(s.default, Variant::Array(_)),
                             Field::Text
                             | Field::Choice(_)
                             | Field::Pick(_)
@@ -1914,6 +2107,20 @@ mod tests {
                 assert_eq!(keys.len(), n, "{} lists a property twice", class.name);
             }
         }
+    }
+
+    #[test]
+    fn lists_say_what_they_hold() {
+        assert_eq!(Item::of("PackedVector2Array()"), Some(Item::Vec2));
+        assert_eq!(Item::of("Array[int]([])"), Some(Item::Int));
+        assert_eq!(Item::of("PackedStringArray()"), Some(Item::Text));
+        assert_eq!(Item::of("Array[Texture2D]([])"), None);
+        assert_eq!(Item::of("Transform2D(1, 0, 0, 1, 0, 0)"), None);
+        let listed = generic_sections("Polygon2D", false)
+            .iter()
+            .flat_map(|s| &s.specs)
+            .any(|s| s.field == Field::List(Item::Color));
+        assert!(listed, "vertex colours");
     }
 
     #[test]
@@ -1966,6 +2173,7 @@ mod tests {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
+                        Field::List(_) => matches!(s.default, Variant::Array(_)),
                     };
                     assert!(fits, "{kind}.{} has a default of another type", s.key);
                 }
