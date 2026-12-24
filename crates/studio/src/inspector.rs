@@ -384,6 +384,48 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(1.0),
                 ),
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
+                spec(
+                    "offset",
+                    "Offset",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::ZERO),
+                ),
+                spec(
+                    "position_smoothing_enabled",
+                    "Follows smoothly",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
+                    "position_smoothing_speed",
+                    "Speed",
+                    between(0.1, 100.0, 0.1),
+                    Variant::Float(5.0),
+                ),
+                spec(
+                    "limit_left",
+                    "Left edge",
+                    Field::Int,
+                    Variant::Int(-10_000_000),
+                ),
+                spec(
+                    "limit_top",
+                    "Top edge",
+                    Field::Int,
+                    Variant::Int(-10_000_000),
+                ),
+                spec(
+                    "limit_right",
+                    "Right edge",
+                    Field::Int,
+                    Variant::Int(10_000_000),
+                ),
+                spec(
+                    "limit_bottom",
+                    "Bottom edge",
+                    Field::Int,
+                    Variant::Int(10_000_000),
+                ),
             ],
         }),
         "MeshInstance3D" => {

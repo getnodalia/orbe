@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! What moves by itself as the game runs: `AnimatedSprite2D` going through the frames of its sheet,
-//! and `PathFollow2D` travelling along the `Path2D` that holds it.
+//! `PathFollow2D` travelling along the `Path2D` that holds it, and a `Camera2D` with smoothing
+//! catching up with where it is (its `position_smoothing_speed`, written to `screen_center`).
 //!
 //! | `AnimatedSprite2D` | Meaning |
 //! |---|---|
@@ -31,6 +32,9 @@ pub(crate) const SPRITE: &str = "AnimatedSprite2D";
 pub(crate) const PATH: &str = "Path2D";
 /// What travels along it.
 pub(crate) const FOLLOW: &str = "PathFollow2D";
+
+/// The camera that may follow smoothly.
+pub(crate) const CAMERA: &str = "Camera2D";
 
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
@@ -63,11 +67,32 @@ pub(crate) fn step(tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static
         let ended = match tree.node(h).map(Node::kind) {
             Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
+            Some(CAMERA) => {
+                smooth(tree, h, dt);
+                None
+            }
             _ => None,
         };
         finished.extend(ended.map(|function| (h, function)));
     }
     finished
+}
+
+/// Brings a smoothed camera nearer to where it is, and leaves the others where they are.
+fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
+    if !flag(tree, h, "position_smoothing_enabled", false) {
+        return;
+    }
+    let target = orbe_collision::world_transform(tree, h).origin;
+    let speed = number(tree, h, "position_smoothing_speed", 5.0);
+    let part = (speed * dt).clamp(0.0, 1.0) as f32;
+    // It starts where the camera is, so the game does not open with a sweep.
+    let at = match tree.property(h, "screen_center") {
+        Some(Variant::Vec2(v)) if v.x.is_finite() && v.y.is_finite() => *v,
+        _ => target,
+    };
+    let next = at + (target - at) * part;
+    let _ = tree.set_property(h, "screen_center", Variant::Vec2(next));
 }
 
 fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
@@ -236,5 +261,29 @@ mod tests {
         set(&mut t, f, "loop", Variant::Bool(true));
         step(&mut t, 0.5);
         assert_eq!(place(&t), Vec2::new(5.0, 0.0));
+    }
+
+    #[test]
+    fn a_smoothed_camera_catches_up_and_an_unsmoothed_one_is_left_alone() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let camera = t.add_child(root, "Cam", "Camera2D").unwrap();
+        step(&mut t, 0.1);
+        assert_eq!(t.property(camera, "screen_center"), None);
+        t.set_property(camera, "position_smoothing_enabled", Variant::Bool(true))
+            .unwrap();
+        step(&mut t, 0.1);
+        t.set_property(camera, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+            .unwrap();
+        step(&mut t, 0.1);
+        assert_eq!(
+            t.property(camera, "screen_center"),
+            Some(&Variant::Vec2(Vec2::new(50.0, 0.0)))
+        );
+        step(&mut t, 10.0);
+        assert_eq!(
+            t.property(camera, "screen_center"),
+            Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))
+        );
     }
 }

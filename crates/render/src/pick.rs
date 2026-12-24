@@ -50,10 +50,13 @@ impl Shown {
 /// with `camera` (`None`: the world's origin is the image's top-left corner at scale one).
 pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => Vec2::new(
-            (point.x - width as f32 / 2.0) / c.zoom.x + c.center.x,
-            (point.y - height as f32 / 2.0) / c.zoom.y + c.center.y,
-        ),
+        Some(c) if c.zoom.x != 0.0 && c.zoom.y != 0.0 => {
+            let eye = c.eye(width, height);
+            Vec2::new(
+                (point.x - width as f32 / 2.0) / c.zoom.x + eye.x,
+                (point.y - height as f32 / 2.0) / c.zoom.y + eye.y,
+            )
+        }
         _ => point,
     }
 }
@@ -61,10 +64,13 @@ pub fn image_to_world(camera: Option<Camera>, width: u32, height: u32, point: Ve
 /// Where the world point `point` is in the image: the inverse of [`image_to_world`].
 pub fn world_to_image(camera: Option<Camera>, width: u32, height: u32, point: Vec2) -> Vec2 {
     match camera {
-        Some(c) => Vec2::new(
-            (point.x - c.center.x) * c.zoom.x + width as f32 / 2.0,
-            (point.y - c.center.y) * c.zoom.y + height as f32 / 2.0,
-        ),
+        Some(c) => {
+            let eye = c.eye(width, height);
+            Vec2::new(
+                (point.x - eye.x) * c.zoom.x + width as f32 / 2.0,
+                (point.y - eye.y) * c.zoom.y + height as f32 / 2.0,
+            )
+        }
         None => point,
     }
 }
@@ -742,14 +748,24 @@ mod tests {
 
     #[test]
     fn world_and_image_points_are_inverse() {
-        let cam = Camera {
-            center: Vec2::new(3.0, -4.0),
-            zoom: Vec2::new(2.0, 4.0),
-        };
+        let cam = Camera::new(Vec2::new(3.0, -4.0), Vec2::new(2.0, 4.0));
         let p = Vec2::new(7.0, 9.0);
         let image = world_to_image(Some(cam), 200, 100, p);
         assert_eq!(image_to_world(Some(cam), 200, 100, image), p);
         assert_eq!(world_to_image(None, 200, 100, p), p);
+    }
+
+    #[test]
+    fn limits_hold_the_view_and_a_narrow_room_sits_in_the_middle() {
+        let mut cam = Camera::new(Vec2::new(0.0, 500.0), Vec2::new(2.0, 2.0));
+        cam.low = Vec2::new(0.0, 0.0);
+        cam.high = Vec2::new(1000.0, 40.0);
+        // A 200 by 100 image at twice the size shows 100 by 50 of the world.
+        assert_eq!(cam.eye(200, 100), Vec2::new(50.0, 20.0));
+        assert_eq!(
+            image_to_world(Some(cam), 200, 100, Vec2::ZERO),
+            Vec2::new(0.0, -5.0)
+        );
     }
 
     #[test]
@@ -758,10 +774,7 @@ mod tests {
             image_to_world(None, 100, 100, Vec2::new(5.0, 6.0)),
             Vec2::new(5.0, 6.0)
         );
-        let cam = Camera {
-            center: Vec2::new(10.0, 20.0),
-            zoom: Vec2::new(2.0, 2.0),
-        };
+        let cam = Camera::new(Vec2::new(10.0, 20.0), Vec2::new(2.0, 2.0));
         assert_eq!(
             image_to_world(Some(cam), 100, 80, Vec2::new(50.0, 40.0)),
             Vec2::new(10.0, 20.0)
@@ -774,10 +787,7 @@ mod tests {
             image_delta_to_world(Some(cam), Vec2::new(10.0, 4.0)),
             Vec2::new(5.0, 2.0)
         );
-        let flat = Camera {
-            center: Vec2::ZERO,
-            zoom: Vec2::new(0.0, 0.0),
-        };
+        let flat = Camera::new(Vec2::ZERO, Vec2::new(0.0, 0.0));
         assert_eq!(
             image_to_world(Some(flat), 10, 10, Vec2::new(3.0, 3.0)),
             Vec2::new(3.0, 3.0)

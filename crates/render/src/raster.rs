@@ -185,7 +185,7 @@ pub(crate) fn screen_polygon(
 ) -> Option<Vec<Vec2>> {
     let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
     let (center, zoom) = match list.camera {
-        Some(c) => (c.center, c.zoom),
+        Some(c) => (c.eye(width, height), c.zoom),
         None => (half, Vec2::ONE),
     };
     let local: Vec<Vec2> = match &item.shape {

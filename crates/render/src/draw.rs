@@ -97,14 +97,48 @@ pub struct Camera {
     pub center: Vec2,
     /// Magnification.
     pub zoom: Vec2,
+    /// The top left corner the view may not go past.
+    pub low: Vec2,
+    /// The bottom right corner the view may not go past.
+    pub high: Vec2,
+}
+
+impl Camera {
+    /// A camera that may look anywhere.
+    pub fn new(center: Vec2, zoom: Vec2) -> Camera {
+        Camera {
+            center,
+            zoom,
+            low: Vec2::new(f32::NEG_INFINITY, f32::NEG_INFINITY),
+            high: Vec2::new(f32::INFINITY, f32::INFINITY),
+        }
+    }
+
+    /// The world point shown at the centre of a `width` by `height` image: the centre, moved so
+    /// the view stays within the limits. A view wider than its limits sits between them.
+    pub fn eye(&self, width: u32, height: u32) -> Vec2 {
+        let hold = |at: f32, low: f32, high: f32, size: u32, zoom: f32| {
+            let half = size as f32 / 2.0 / zoom;
+            if !half.is_finite() {
+                return at;
+            }
+            let (min, max) = (low + half, high - half);
+            if min <= max {
+                at.clamp(min, max)
+            } else {
+                (min + max) / 2.0
+            }
+        };
+        Vec2::new(
+            hold(self.center.x, self.low.x, self.high.x, width, self.zoom.x),
+            hold(self.center.y, self.low.y, self.high.y, height, self.zoom.y),
+        )
+    }
 }
 
 impl Default for Camera {
     fn default() -> Self {
-        Camera {
-            center: Vec2::ZERO,
-            zoom: Vec2::ONE,
-        }
+        Camera::new(Vec2::ZERO, Vec2::ONE)
     }
 }
 
@@ -385,6 +419,25 @@ pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
     build_with_nodes(tree, textures).0
 }
 
+/// What a `Camera2D` at `origin` looks at: where smoothing has got it to while a game runs, moved
+/// by its offset and held by its limits.
+fn camera(tree: &SceneTree, node: Handle<Node>, origin: Vec2, zoom: Vec2) -> Camera {
+    let at = vec2(tree, node, "screen_center").unwrap_or(origin);
+    let offset = vec2(tree, node, "offset").unwrap_or(Vec2::ZERO);
+    let mut camera = Camera::new(at + offset, zoom);
+    if !matches!(
+        tree.property(node, "limit_enabled"),
+        Some(Variant::Bool(false))
+    ) {
+        let limit = |name, none| tree.property(node, name).and_then(number).unwrap_or(none);
+        camera.low.x = limit("limit_left", camera.low.x);
+        camera.low.y = limit("limit_top", camera.low.y);
+        camera.high.x = limit("limit_right", camera.high.x);
+        camera.high.y = limit("limit_bottom", camera.high.y);
+    }
+    camera
+}
+
 /// The draw list and, for each of its items, the node it came from.
 pub(crate) fn build_with_nodes(
     tree: &SceneTree,
@@ -623,10 +676,7 @@ pub(crate) fn build_with_nodes(
                     let zoom = vec2(tree, f.node, "zoom")
                         .filter(|z| z.x > 0.0 && z.y > 0.0)
                         .unwrap_or(Vec2::ONE);
-                    list.camera = Some(Camera {
-                        center: world.origin,
-                        zoom,
-                    });
+                    list.camera = Some(camera(tree, f.node, world.origin, zoom));
                 }
                 _ => {}
             }
@@ -853,10 +903,7 @@ mod tests {
         let list = build_draw_list(&t);
         assert_eq!(
             list.camera,
-            Some(Camera {
-                center: Vec2::new(3.0, 4.0),
-                zoom: Vec2::new(2.0, 2.0)
-            })
+            Some(Camera::new(Vec2::new(3.0, 4.0), Vec2::new(2.0, 2.0)))
         );
         assert_eq!(list.items.len(), 1);
         assert!(matches!(&list.items[0].shape, Shape::Polygon(pts) if pts.len() == 3));
