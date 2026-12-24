@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+Los scripts pueden girar un nodo 2D o 3D hacia un punto con `look_at` y girar entre dos ángulos por el camino corto con `lerp_angle`.
 **Plurales en las traducciones.** `tr_n(clave, cantidad)` elige la forma que pide cada idioma.
 **Curvas y degradados a la vista.** El tamaño a lo largo de la vida de las partículas se edita arrastrando puntos en una gráfica, y sus colores se ven en una franja.
 **`ColorPicker` en la escena.** El panel de color se puede colocar dentro de la interfaz, no solo abrirlo desde un botón.
@@ -100,6 +101,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+Scripts can turn a 2D or 3D node to face a point with `look_at`, and go between two angles the short way with `lerp_angle`.
 **Plurals in translations.** `tr_n(key, count)` picks the form each language asks for.
 **Curves and ramps at a glance.** The size over a particle's life is edited by dragging points on a graph, and its colours show as a strip.
 **`ColorPicker` in the scene.** The colour panel can sit in the interface, not only open from a button.
