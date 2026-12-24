@@ -2600,6 +2600,7 @@ name = "orbe-net"
 version = "0.4.0-dev"
 dependencies = [
  "orbe-core",
+ "ureq",
 ]
 
 [[package]]
@@ -2728,6 +2729,7 @@ version = "0.4.0-dev"
 dependencies = [
  "orbe-core",
  "orbe-math",
+ "serde_json",
 ]
 
 [[package]]

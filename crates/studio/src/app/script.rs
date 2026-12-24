@@ -106,6 +106,10 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("pause(on)", "Pause or resume the game"),
     ("paused()", "Whether the game is paused"),
     (
+        "request(path, url, body)",
+        "Ask a web server from an HTTPRequest",
+    ),
+    (
         "set_bus_effect(bus, effect, value)",
         "A filter, echo or reverb on a bus",
     ),
@@ -156,6 +160,8 @@ const LANGUAGE: &[&str] = &[
     "remove",
     "sort",
     "reverse",
+    "parse_json",
+    "to_json",
     "abs",
     "min",
     "max",
@@ -204,6 +210,8 @@ const TAKES: &[&str] = &[
     "remove(from, at)",
     "sort(list)",
     "reverse(value)",
+    "parse_json(text)",
+    "to_json(value)",
     "abs(x)",
     "min(a, b)",
     "max(a, b)",

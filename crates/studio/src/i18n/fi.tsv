@@ -71,6 +71,7 @@ Area	Alue
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klusteri
 Arrow	Nuoli
+Ask a web server from an HTTPRequest	Kysy verkkopalvelimelta HTTPRequest-solmulla
 Assertive	Vahva
 Assistant	Avustaja
 At rest	Levossa

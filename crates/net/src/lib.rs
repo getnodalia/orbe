@@ -15,6 +15,8 @@
     clippy::unreachable
 )]
 
+pub mod http;
+
 use orbe_core::Variant;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{ErrorKind, Read, Write};

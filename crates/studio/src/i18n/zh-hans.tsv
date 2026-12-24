@@ -71,6 +71,7 @@ Area	区域
 AreaLight3D Atlas	AreaLight3D 图集
 AreaLight3D Cluster	AreaLight3D 簇
 Arrow	箭头
+Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
 Assistant	助手
 At rest	静止

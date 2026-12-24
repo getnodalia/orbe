@@ -71,6 +71,7 @@ Area	區域
 AreaLight3D Atlas	AreaLight3D 圖集
 AreaLight3D Cluster	AreaLight3D 叢集
 Arrow	箭頭
+Ask a web server from an HTTPRequest	透過 HTTPRequest 請求網頁伺服器
 Assertive	強勢
 Assistant	助理
 At rest	靜止

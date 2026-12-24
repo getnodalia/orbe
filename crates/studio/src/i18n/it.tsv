@@ -71,6 +71,7 @@ Area	Area
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
 Arrow	Freccia
+Ask a web server from an HTTPRequest	Interroga un server web da un HTTPRequest
 Assertive	Assertivo
 Assistant	Assistente
 At rest	A riposo

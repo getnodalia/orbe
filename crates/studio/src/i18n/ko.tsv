@@ -71,6 +71,7 @@ Area	영역
 AreaLight3D Atlas	AreaLight3D 아틀라스
 AreaLight3D Cluster	AreaLight3D 클러스터
 Arrow	화살표
+Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
 Assertive	적극적
 Assistant	어시스턴트
 At rest	정지 상태

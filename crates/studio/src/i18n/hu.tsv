@@ -71,6 +71,7 @@ Area	Terület
 AreaLight3D Atlas	AreaLight3D-atlasz
 AreaLight3D Cluster	AreaLight3D-klaszter
 Arrow	Nyíl
+Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
 Assistant	Asszisztens
 At rest	Nyugalomban

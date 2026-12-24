@@ -71,6 +71,7 @@ Area	Bereich
 AreaLight3D Atlas	AreaLight3D-Atlas
 AreaLight3D Cluster	AreaLight3D-Cluster
 Arrow	Pfeil
+Ask a web server from an HTTPRequest	Einen Webserver über ein HTTPRequest fragen
 Assertive	Nachdrücklich
 Assistant	Assistent
 At rest	Im Ruhezustand

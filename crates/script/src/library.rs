@@ -20,6 +20,8 @@ pub(crate) const NAMES: &[&str] = &[
     "remove",
     "sort",
     "reverse",
+    "parse_json",
+    "to_json",
 ];
 
 const TOO_LARGE: &str = "value is too large";
@@ -143,7 +145,69 @@ fn run(name: &str, args: &[Variant], max: usize) -> Result<Variant, String> {
         }
         ("sort", [Array(a)]) => sorted(a).and_then(list),
         ("reverse", [Array(a)]) => list(a.iter().rev().cloned().collect()),
+        // `nil` when the text is not JSON or is too large to hold.
+        ("parse_json", [Str(s)]) => Ok(serde_json::from_str(s)
+            .ok()
+            .and_then(|v| from_json(v, max))
+            .unwrap_or(Variant::Nil)),
+        ("to_json", [v]) => text(into_json(v).to_string()),
         _ => Err("wrong arguments".to_string()),
+    }
+}
+
+/// A JSON value as the language holds it, `None` when a text or a list has more than `max` items.
+/// The parser bounds how deep it goes.
+fn from_json(v: serde_json::Value, max: usize) -> Option<Variant> {
+    use serde_json::Value;
+    Some(match v {
+        Value::Null => Variant::Nil,
+        Value::Bool(b) => Variant::Bool(b),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => Variant::Int(i),
+            None => Variant::Float(n.as_f64()?),
+        },
+        Value::String(s) => {
+            if s.chars().count() > max {
+                return None;
+            }
+            Variant::Str(s)
+        }
+        Value::Array(a) => {
+            if a.len() > max {
+                return None;
+            }
+            let items: Option<Vec<_>> = a.into_iter().map(|v| from_json(v, max)).collect();
+            Variant::Array(items?)
+        }
+        Value::Object(o) => {
+            if o.len() > max {
+                return None;
+            }
+            let entries: Option<_> = o
+                .into_iter()
+                .map(|(k, v)| from_json(v, max).map(|v| (k, v)))
+                .collect();
+            Variant::Dict(entries?)
+        }
+    })
+}
+
+/// A value as JSON; vectors and colours are lists of their parts.
+fn into_json(v: &Variant) -> serde_json::Value {
+    use serde_json::Value;
+    match v {
+        Variant::Nil => Value::Null,
+        Variant::Bool(b) => Value::from(*b),
+        Variant::Int(i) => Value::from(*i),
+        Variant::Float(f) => Value::from(*f),
+        Variant::Str(s) => Value::from(s.as_str()),
+        Variant::Vec2(v) => Value::from(vec![v.x, v.y]),
+        Variant::Vec3(v) => Value::from(vec![v.x, v.y, v.z]),
+        Variant::Color(c) => Value::from(vec![c.r, c.g, c.b, c.a]),
+        Variant::Array(a) => Value::Array(a.iter().map(into_json).collect()),
+        Variant::Dict(d) => {
+            Value::Object(d.iter().map(|(k, v)| (k.clone(), into_json(v))).collect())
+        }
     }
 }
 

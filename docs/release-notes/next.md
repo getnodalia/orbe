@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Peticiones web.** Los scripts piden a un servidor con un nodo `HTTPRequest` (para clasificaciones o contenido en línea) y leen JSON con `parse_json`.
 **Esqueletos 2D.** Los polígonos (`Polygon2D`) se deforman siguiendo los huesos (`Bone2D`) de un `Skeleton2D` según sus pesos, para animar personajes por partes sin cortes.
 **ReferenceRect.** Un marco de guía que se ve en el editor (y en el juego si desactivas `editor_only`).
 **VisibleOnScreenEnabler2D.** Detiene un nodo mientras está fuera de la pantalla y lo despierta al verlo, para que los enemigos lejanos no gasten tiempo.
@@ -73,6 +74,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Web requests.** Scripts ask a server through an `HTTPRequest` node (for leaderboards or online content) and read JSON with `parse_json`.
 **2D skeletons.** `Polygon2D` skins follow the `Bone2D`s of a `Skeleton2D` by their weights, to animate characters without seams.
 **ReferenceRect.** A guide frame shown in the editor (and in the game with `editor_only` off).
 **VisibleOnScreenEnabler2D.** Stops a node while it is off screen and wakes it when seen, so far enemies cost nothing.

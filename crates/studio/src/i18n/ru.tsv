@@ -71,6 +71,7 @@ Area	Область
 AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Arrow	Стрелка
+Ask a web server from an HTTPRequest	Запрос к веб-серверу из HTTPRequest
 Assertive	Настойчивый
 Assistant	Ассистент
 At rest	В покое

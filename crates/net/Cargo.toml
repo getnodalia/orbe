@@ -9,6 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 orbe-core = { path = "../core" }
+ureq = "3"
 
 [lints]
 workspace = true

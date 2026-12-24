@@ -116,6 +116,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("AreaLight3D Atlas", "Atlas de luces de área"),
     ("AreaLight3D Cluster", "Grupo de luces de área"),
     ("Arrow", "Flecha"),
+    (
+        "Ask a web server from an HTTPRequest",
+        "Pedir algo a un servidor web desde un HTTPRequest",
+    ),
     ("Assertive", "Con prioridad"),
     ("Assistant", "Asistente"),
     ("At rest", "En reposo"),

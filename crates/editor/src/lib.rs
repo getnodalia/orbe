@@ -108,6 +108,7 @@ pub const NODE_KINDS: &[&str] = &[
     "AudioStreamPlayer2D",
     "AudioStreamPlayer3D",
     "Timer",
+    "HTTPRequest",
 ];
 
 /// Why an editor action failed.

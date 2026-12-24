@@ -2561,3 +2561,41 @@ fn a_bone_remembers_where_it_started_so_its_skin_follows() {
         Some(&Variant::Array(six.to_vec()))
     );
 }
+
+#[test]
+fn a_script_asks_a_web_server_and_hears_the_answer() {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let _ = stream.read(&mut [0; 2048]).unwrap();
+        let answer = "HTTP/1.1 200 OK\r\ncontent-length: 12\r\n\r\n{\"best\": 41}";
+        stream.write_all(answer.as_bytes()).unwrap();
+    });
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let ask = t.add_child(root, "Ask", "HTTPRequest").unwrap();
+    let script = format!(
+        "fn _ready() {{ request(\".\", \"{url}\") }}\n\
+         fn _request_completed(reply) {{ \
+         set(\".\", \"best\", parse_json(reply[\"body\"])[\"best\"] + 1) }}"
+    );
+    t.set_property(ask, "script", Variant::from(script.as_str()))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    for _ in 0..500 {
+        game.update(0.016);
+        if game.tree().property(ask, "best").is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(
+        game.failures().is_empty(),
+        "{:?}",
+        game.failures().first().map(|f| &f.error)
+    );
+    assert_eq!(game.tree().property(ask, "best"), Some(&Variant::Int(42)));
+    server.join().unwrap();
+}

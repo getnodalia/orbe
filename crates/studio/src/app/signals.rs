@@ -58,6 +58,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "CheckBox" | "CheckButton" => &["pressed", "toggled"],
         "AcceptDialog" => &["confirmed"],
         "FoldableContainer" => &["folding_changed"],
+        "HTTPRequest" => &["request_completed"],
         "ConfirmationDialog" => &["confirmed", "canceled"],
         "TouchScreenButton" => &["pressed", "released"],
         "OptionButton" => &["item_selected", "pressed"],

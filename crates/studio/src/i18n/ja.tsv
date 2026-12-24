@@ -71,6 +71,7 @@ Area	エリア
 AreaLight3D Atlas	AreaLight3D アトラス
 AreaLight3D Cluster	AreaLight3D クラスター
 Arrow	矢印
+Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問い合わせる
 Assertive	強い通知
 Assistant	アシスタント
 At rest	静止時

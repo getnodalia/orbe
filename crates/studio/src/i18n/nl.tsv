@@ -71,6 +71,7 @@ Area	Gebied
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-cluster
 Arrow	Pijl
+Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPRequest
 Assertive	Assertief
 Assistant	Assistent
 At rest	In rust

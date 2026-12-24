@@ -65,6 +65,7 @@ mod touch;
 mod translations;
 mod tweens;
 mod vehicles;
+mod web;
 mod writing;
 
 pub use animation::decode_animation;
@@ -173,6 +174,7 @@ pub struct Game {
     saves: saves::Saves,
     shaper: Option<Shaper>,
     net: orbe_net::Net,
+    web: web::Web,
     translations: Translations,
     /// The language `tr` answers in; empty says the first one of the file.
     locale: String,
@@ -198,6 +200,7 @@ struct NodeHost<'a> {
     saves: &'a mut saves::Saves,
     sounds: &'a mut Sounds,
     net: &'a mut orbe_net::Net,
+    web: &'a mut web::Web,
     translations: &'a Translations,
     locale: &'a mut String,
     paused: &'a mut bool,
@@ -405,6 +408,25 @@ impl Host for NodeHost<'_> {
                 Some(Ok(Variant::Nil))
             }
             ("paused", 0) => Some(Ok(Variant::Bool(*self.paused))),
+            ("request", 2 | 3) => {
+                let (Some(path), Some(url)) = (action(0), action(1)) else {
+                    return bad();
+                };
+                let body = match args.get(2) {
+                    None => None,
+                    Some(Variant::Str(body)) => Some(body.clone()),
+                    Some(_) => return bad(),
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("request: no node {path}")));
+                };
+                Some(
+                    self.web
+                        .request(self.tree, h, url, body)
+                        .map(Variant::Bool)
+                        .map_err(|e| format!("request: {e}")),
+                )
+            }
             ("bus_volume", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
@@ -725,6 +747,7 @@ impl Game {
             saves: saves::Saves::default(),
             shaper: None,
             net: orbe_net::Net::default(),
+            web: web::Web::default(),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -1101,6 +1124,15 @@ impl Game {
                 args: Vec::new(),
             });
         }
+        for (node, reply) in self.web.poll() {
+            let args = vec![reply];
+            listeners(&mut self.tree, node, "request_completed", &args, &mut heard);
+            called.push(animation::Called {
+                node,
+                name: "_request_completed".to_string(),
+                args,
+            });
+        }
         called.extend(found);
         called.extend(heard);
         let online: Vec<_> = self.net.poll().into_iter().map(network::called).collect();
@@ -1215,6 +1247,7 @@ impl Game {
                 saves: &mut self.saves,
                 sounds: &mut self.sounds,
                 net: &mut self.net,
+                web: &mut self.web,
                 translations: &self.translations,
                 locale: &mut self.locale,
                 paused: &mut self.paused,
