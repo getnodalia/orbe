@@ -29,6 +29,7 @@ orbe-image = { path = "../image" }
 orbe-input = { path = "../input" }
 orbe-project = { path = "../project" }
 orbe-runtime = { path = "../runtime" }
+orbe-script = { path = "../script" }
 orbe-audio = { path = "../audio" }
 orbe-export = { path = "../export" }
 orbe-speaker = { path = "../speaker" }

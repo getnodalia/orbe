@@ -2183,6 +2183,7 @@ dependencies = [
  "orbe-render3d",
  "orbe-runtime",
  "orbe-scene",
+ "orbe-script",
  "orbe-speaker",
  "orbe-tiles",
  "rfd",

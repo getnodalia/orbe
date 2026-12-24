@@ -32,6 +32,7 @@ use std::sync::mpsc::Receiver;
 
 pub(crate) mod files;
 mod output;
+pub(crate) mod script;
 mod space;
 mod tiles;
 
@@ -81,6 +82,10 @@ pub enum Action {
     ExportTo(PathBuf),
     Rename(String),
     SetProperty(String, String),
+    /// Write the script of a node.
+    SetScript(Handle<Node>, String),
+    /// Show the selected node's script in place of the game view, or the view again.
+    ShowScript(bool),
     /// Set a property of the selected node to a value the inspector built.
     SetValue(String, Variant),
     RemoveProperty(String),
@@ -135,6 +140,7 @@ impl Action {
                 | Action::Redo
                 | Action::Rename(_)
                 | Action::SetProperty(..)
+                | Action::SetScript(..)
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
@@ -212,6 +218,8 @@ pub struct Studio {
     pub(crate) shown: Option<orbe_render::Shown>,
     /// The tile paint tool.
     pub(crate) tiles: tiles::TilePaint,
+    /// The script of the selected node, when it is open in the middle.
+    pub(crate) script: script::ScriptEditor,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
     /// The drag of a grip of its shape.
@@ -288,6 +296,7 @@ impl Studio {
             view_rect: None,
             shown: None,
             tiles: tiles::TilePaint::default(),
+            script: Default::default(),
             gizmo: None,
             grip: None,
             gizmo3: None,
@@ -472,7 +481,9 @@ impl Studio {
 
     fn shortcuts(&self, ctx: &Context, actions: &mut Vec<Action>) {
         // In a running game they undo what is written in it.
-        let undoes = self.play.is_none() || ctx.text_edit_focused();
+        // The script has its own undo while it is being written.
+        let writing = self.script.open && self.script.focused;
+        let undoes = !writing && (self.play.is_none() || ctx.text_edit_focused());
         ctx.input_mut(|i| {
             if undoes
                 && (i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
@@ -727,6 +738,15 @@ impl Studio {
                 Some(h) => self.editor.set_property_text(h, &key, &text),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
+            Action::SetScript(h, code) => {
+                self.editor
+                    .set_property(h, script::SCRIPT_KEY, Variant::Str(code))
+            }
+            Action::ShowScript(open) => {
+                self.script.open = open;
+                self.script.focused = false;
+                Ok(())
+            }
             Action::SetValue(key, value) => match selected {
                 Some(h) => {
                     let also = match &value {
@@ -1477,6 +1497,19 @@ impl Studio {
             });
         }
         ui.add_space(10.0);
+        let scripted = node.properties().contains_key(script::SCRIPT_KEY);
+        let label = if scripted {
+            tr("Edit script")
+        } else {
+            tr("New script")
+        };
+        if glyph::button(ui, look, "code", &label, "", self.play.is_none(), false).clicked() {
+            if !scripted {
+                actions.push(Action::SetScript(h, script::NEW_SCRIPT.to_string()));
+            }
+            actions.push(Action::ShowScript(true));
+        }
+        ui.add_space(8.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -1488,6 +1521,8 @@ impl Studio {
                     // The scene a node holds has its own row above.
                     .filter(|(k, _)| k.as_str() != orbe_scene::INSTANCE_KEY)
                     .filter(|(k, _)| !known.contains(&k.as_str()))
+                    // The script has its own editor.
+                    .filter(|(k, _)| k.as_str() != script::SCRIPT_KEY)
                     // A layer's tiles are edited by painting them, not as a line of numbers.
                     .filter(|(k, _)| {
                         !(k.as_str() == orbe_tiles::CELLS && orbe_tiles::is_layer(node.kind()))
@@ -1603,12 +1638,20 @@ impl Studio {
                 });
                 Self::island_frame(look).show(ui, |ui| {
                     ui.set_min_size(ui.available_size());
+                    // A running game is watched, not written.
+                    let writing = self.script.open && self.play.is_none();
                     ui.horizontal(|ui| {
-                        ui.label(
-                            RichText::new(tr("Game view"))
-                                .font(egui::FontId::new(13.5, look.strong.clone())),
-                        );
-                        if self.play.is_none() && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
+                        for (icon, label, script) in
+                            [("view", tr("Game view"), false), ("code", tr("Script"), true)]
+                        {
+                            let on = writing == script;
+                            let usable = self.play.is_none() || !script;
+                            if glyph::button(ui, look, icon, &label, "", usable, on).clicked() {
+                                actions.push(Action::ShowScript(script));
+                            }
+                        }
+                        ui.add_space(6.0);
+                        if !writing && self.play.is_none() && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
                             ui.label(
                                 RichText::new(tr(
                                     "Drag to turn, Shift-drag to slide, scroll to zoom",
@@ -1624,6 +1667,12 @@ impl Studio {
                         }
                     });
                     ui.add_space(6.0);
+                    if writing {
+                        self.view_rect = None;
+                        self.shown = None;
+                        self.script_view(ui, look, actions);
+                        return;
+                    }
                     let mut size = ui.available_size();
                     let strip = self.tile_strip_height();
                     if strip > 0.0 {

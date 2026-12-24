@@ -1442,3 +1442,66 @@ fn a_scene_goes_inside_another_and_plays() {
     assert_eq!(s.editor.tree().len(), 2);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The script of the selected node, as the scene keeps it.
+fn script_of(s: &Studio) -> String {
+    let h = s.editor.selection().unwrap();
+    match s.editor.tree().property(h, "script") {
+        Some(orbe_core::Variant::Str(code)) => code.clone(),
+        other => format!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_script_is_written_in_its_own_editor_and_undo_stays_in_it() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Sprite2D"));
+    let h = s.editor.selection().unwrap();
+    s.apply(Action::SetScript(h, "fn _ready() {}".to_string()));
+    s.apply(Action::ShowScript(true));
+    frame(&ctx, &mut s);
+    ctx.memory_mut(|m| m.request_focus(crate::app::script::code_id(h)));
+    frame(&ctx, &mut s);
+    // The cursor goes before the closing brace, and Enter indents the line.
+    frame_with(&ctx, &mut s, vec![key(egui::Key::End, true)]);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::ArrowLeft, true)]);
+    frame_with(&ctx, &mut s, vec![key(egui::Key::Enter, true)]);
+    frame(&ctx, &mut s);
+    frame_with(&ctx, &mut s, vec![egui::Event::Text("x = 1".to_string())]);
+    frame(&ctx, &mut s);
+    assert_eq!(script_of(&s), "fn _ready() {\n    x = 1}");
+
+    // Undo is the text's own while it is written: the node stays.
+    let mut undo = key(egui::Key::Z, true);
+    if let egui::Event::Key { modifiers, .. } = &mut undo {
+        *modifiers = egui::Modifiers::COMMAND;
+    }
+    let nodes = s.editor.tree().len();
+    frame_with(&ctx, &mut s, vec![undo]);
+    frame(&ctx, &mut s);
+    assert_eq!(s.editor.tree().len(), nodes);
+    assert_eq!(s.editor.selection(), Some(h));
+
+    // The game is shown while it runs, and the script comes back after.
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(s.view_rect.is_some());
+    s.apply(Action::Stop);
+    frame(&ctx, &mut s);
+    assert!(s.view_rect.is_none());
+}
+
+#[test]
+fn a_node_without_a_script_and_a_broken_one_both_draw() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::ShowScript(true));
+    frame(&ctx, &mut s);
+    s.apply(Action::Add("Node2D"));
+    let h = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    s.apply(Action::SetScript(h, "fn oops( {\n".to_string()));
+    frame(&ctx, &mut s);
+    assert!(!s.failed());
+    s.apply(Action::Deselect);
+    frame(&ctx, &mut s);
+}
