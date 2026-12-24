@@ -62,8 +62,8 @@ pub fn cells(tree: &SceneTree, node: Handle<Node>) -> Cells {
     let Some(Variant::Array(items)) = tree.property(node, CELLS) else {
         return out;
     };
-    for entry in items.chunks_exact(4).take(MAX_CELLS) {
-        let [x, y, ax, ay] = entry else { continue };
+    for entry in items.as_chunks::<4>().0.iter().take(MAX_CELLS) {
+        let [x, y, ax, ay] = entry;
         let cell = (int(x).and_then(coord), int(y).and_then(coord));
         let tile = (int(ax).and_then(atlas), int(ay).and_then(atlas));
         if let ((Some(x), Some(y)), (Some(ax), Some(ay))) = (cell, tile) {

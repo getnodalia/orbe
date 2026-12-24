@@ -92,8 +92,8 @@ fn bright(image: &Image, threshold: f32, backdrop: Option<[u8; 4]>) -> Light {
     let (width, height) = (w.div_ceil(SHRINK), h.div_ceil(SHRINK));
     let mut pixels = vec![[0.0f32; 3]; width * height];
     for (y, row) in image.pixels().chunks_exact(w * 4).enumerate() {
-        for (x, px) in row.chunks_exact(4).enumerate() {
-            let &[r, g, b, a] = px else { continue };
+        for (x, px) in row.as_chunks::<4>().0.iter().enumerate() {
+            let &[r, g, b, a] = px;
             if backdrop == Some([r, g, b, a]) {
                 continue;
             }
@@ -130,7 +130,7 @@ pub(crate) fn add_glow(image: Image, glow: &Glow, backdrop: Option<[u8; 4]>) -> 
     }
     let (width, height) = (image.width(), image.height());
     let mut bytes = image.pixels().to_vec();
-    for (i, px) in bytes.chunks_exact_mut(4).enumerate() {
+    for (i, px) in bytes.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let x = (i % width as usize) as f32;
         let y = (i / width as usize) as f32;
         let at = |v: f32| (v + 0.5) / SHRINK as f32 - 0.5;

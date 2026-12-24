@@ -637,8 +637,8 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
     let shape: Vec<[Vec3; 3]> = meshes
         .into_iter()
         .flat_map(|mesh| {
-            mesh.indices().chunks_exact(3).filter_map(|c| {
-                let &[a, b, c] = c else { return None };
+            mesh.indices().as_chunks::<3>().0.iter().filter_map(|c| {
+                let &[a, b, c] = c;
                 let at = |i: u32| mesh.positions().get(i as usize).copied();
                 Some([at(a)?, at(b)?, at(c)?])
             })

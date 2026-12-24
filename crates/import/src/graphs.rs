@@ -205,7 +205,7 @@ impl Reader<'_> {
     fn wired(&mut self, r: &SubResource, path: &str, depth: usize) -> Variant {
         let mut wires: BTreeMap<(String, i64), String> = BTreeMap::new();
         if let Some(Variant::Array(all)) = r.properties.get("node_connections") {
-            for wire in all.chunks_exact(3) {
+            for wire in all.as_chunks::<3>().0 {
                 if let [Variant::Str(to), Variant::Int(slot), Variant::Str(from)] = wire {
                     wires.insert((to.clone(), *slot), from.clone());
                 }
@@ -352,7 +352,7 @@ impl Reader<'_> {
         }
         let mut transitions: Vec<(i64, Variant)> = Vec::new();
         if let Some(Variant::Array(all)) = r.properties.get("transitions") {
-            for one in all.chunks_exact(3) {
+            for one in all.as_chunks::<3>().0 {
                 if let [Variant::Str(from), Variant::Str(to), how] = one {
                     transitions.push(self.transition(from, to, how, path));
                 }

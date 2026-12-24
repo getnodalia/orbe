@@ -303,7 +303,7 @@ mod tests {
     }
 
     fn outward(mesh: &Mesh, around: Vec3) -> bool {
-        mesh.indices().chunks_exact(3).all(|t| {
+        mesh.indices().as_chunks::<3>().0.iter().all(|t| {
             let p = |i: usize| mesh.positions()[t[i] as usize];
             let n = (p(1) - p(0)).cross(p(2) - p(0));
             let centre = (p(0) + p(1) + p(2)) / 3.0;

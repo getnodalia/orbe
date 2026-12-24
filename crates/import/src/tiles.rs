@@ -77,13 +77,13 @@ pub(crate) fn layer(
     let cells: Vec<[u16; 6]> = data
         .get(2..)
         .unwrap_or(&[])
-        .chunks_exact(CELL)
+        .as_chunks::<CELL>()
+        .0
+        .iter()
         .take(MOST)
         .filter_map(|c| {
-            let mut words = c
-                .chunks_exact(2)
-                .map(|w| <[u8; 2]>::try_from(w).map(u16::from_le_bytes));
-            let mut next = || words.next()?.ok();
+            let mut words = c.as_chunks::<2>().0.iter().map(|w| u16::from_le_bytes(*w));
+            let mut next = || words.next();
             Some([next()?, next()?, next()?, next()?, next()?, next()?])
         })
         .collect();

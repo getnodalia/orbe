@@ -327,7 +327,7 @@ fn floats<const N: usize>(v: &Value, key: &str) -> Option<[f32; N]> {
 fn rest(node: &Value) -> Rest {
     let matrix = floats::<16>(node, "matrix").map(|m| {
         let mut out = Mat4::IDENTITY;
-        for (col, from) in out.cols.iter_mut().zip(m.chunks_exact(4)) {
+        for (col, from) in out.cols.iter_mut().zip(m.as_chunks::<4>().0) {
             for (to, v) in col.iter_mut().zip(from) {
                 *to = *v;
             }

@@ -112,7 +112,7 @@ fn floats<const N: usize>(v: &Value, key: &str) -> Option<[f32; N]> {
 fn local(node: &Value) -> Mat4 {
     if let Some(m) = floats::<16>(node, "matrix") {
         let mut out = Mat4::IDENTITY;
-        for (col, from) in out.cols.iter_mut().zip(m.chunks_exact(4)) {
+        for (col, from) in out.cols.iter_mut().zip(m.as_chunks::<4>().0) {
             for (to, v) in col.iter_mut().zip(from) {
                 *to = *v;
             }
@@ -180,18 +180,17 @@ fn placed(doc: &Value) -> Result<Vec<(usize, Mat4, Option<usize>)>, GltfError> {
 
 fn vectors(values: &[f64]) -> Vec<Vec3> {
     values
-        .chunks_exact(3)
-        .filter_map(|c| match c {
-            [x, y, z] => Some(Vec3::new(*x as f32, *y as f32, *z as f32)),
-            _ => None,
-        })
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|&[x, y, z]| Vec3::new(x as f32, y as f32, z as f32))
         .collect()
 }
 
 /// The triangles of a primitive as a list, whatever way the file strings them.
 fn triangles(order: &[u32], mode: u64) -> Vec<u32> {
     match mode {
-        4 => order.chunks_exact(3).flatten().copied().collect(),
+        4 => order.as_chunks::<3>().0.iter().flatten().copied().collect(),
         5 => order
             .windows(3)
             .enumerate()
@@ -386,11 +385,10 @@ impl Reader<'_> {
         };
         let uvs: Vec<[f32; 2]> = match index(attributes, "TEXCOORD_0") {
             Some(i) => numbers(self.doc, self.buffers, i, 2)?
-                .chunks_exact(2)
-                .filter_map(|c| match c {
-                    [u, v] => Some([*u as f32, *v as f32]),
-                    _ => None,
-                })
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&[u, v]| [u as f32, v as f32])
                 .collect(),
             None => Vec::new(),
         };
@@ -411,7 +409,7 @@ impl Reader<'_> {
             .map(|p| world.transform_point(p))
             .collect();
         if mirrored {
-            for t in indices.chunks_exact_mut(3) {
+            for t in indices.as_chunks_mut::<3>().0 {
                 t.swap(1, 2);
             }
         }
@@ -441,12 +439,11 @@ impl Reader<'_> {
                         .collect();
                 }
                 let normals: Vec<Vec3> = flat
-                    .chunks_exact(3)
-                    .flat_map(|t| {
-                        let n = match t {
-                            [p, q, r] => (*q - *p).cross(*r - *p).normalized().unwrap_or(Vec3::Y),
-                            _ => Vec3::Y,
-                        };
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
+                    .flat_map(|[p, q, r]| {
+                        let n = (*q - *p).cross(*r - *p).normalized().unwrap_or(Vec3::Y);
                         [n; 3]
                     })
                     .collect();

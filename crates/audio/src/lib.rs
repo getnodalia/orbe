@@ -440,7 +440,7 @@ fn render(voice: &mut Voice, out: &mut [f32], gain: f32, rate: u32) {
     let angle = (f64::from(voice.pan) + 1.0) * std::f64::consts::FRAC_PI_4;
     let gl = (angle.cos() as f32) * voice.volume * gain;
     let gr = (angle.sin() as f32) * voice.volume * gain;
-    for frame in out.chunks_exact_mut(2) {
+    for frame in out.as_chunks_mut::<2>().0 {
         if voice.position >= frames as f64 {
             if voice.looping {
                 voice.position %= frames as f64;
@@ -461,10 +461,9 @@ fn render(voice: &mut Voice, out: &mut [f32], gain: f32, rate: u32) {
         let (l1, r1) = voice.sound.frame(next);
         let l = l0 + (l1 - l0) * t;
         let r = r0 + (r1 - r0) * t;
-        if let [fl, fr] = frame {
-            *fl += l * gl;
-            *fr += r * gr;
-        }
+        let [fl, fr] = frame;
+        *fl += l * gl;
+        *fr += r * gr;
         voice.position += step;
     }
 }

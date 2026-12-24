@@ -1091,7 +1091,9 @@ mod tests {
         let sound = decode(file).unwrap();
         assert_eq!((sound.channels(), sound.sample_rate()), (channels, 22_050));
         let expected: Vec<f32> = pcm
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])) / 32768.0)
             .collect();
         // The length is the source's; ffmpeg's output is padded or short by part of a block.

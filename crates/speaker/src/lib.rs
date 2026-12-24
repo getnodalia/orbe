@@ -406,7 +406,9 @@ mod tests {
         let bytes = std::fs::read(&out).unwrap();
         assert_eq!(bytes.len() % 8, 0);
         let peak = bytes
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs())
             .fold(0.0f32, f32::max);
         assert!(peak > 0.1 && peak <= 1.0, "{peak}");

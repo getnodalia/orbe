@@ -85,11 +85,10 @@ fn points(tree: &SceneTree, h: Handle<Node>, key: &str, most: usize) -> Vec<Vec3
         let by_three = numbers?;
         Some(
             by_three
-                .chunks_exact(3)
-                .filter_map(|c| match c {
-                    [x, y, z] => Some(Vec3::new(*x, *y, *z)),
-                    _ => None,
-                })
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|&[x, y, z]| Vec3::new(x, y, z))
                 .collect(),
         )
     });
@@ -267,8 +266,10 @@ pub fn figure(tree: &SceneTree, h: Handle<Node>) -> Figure {
         "convex" => Figure::Convex(points(tree, h, "points", orbe_physics3d::MAX_POINTS)),
         "concave" => Figure::Faces {
             triangles: points(tree, h, "faces", MAX_TRIANGLES * 3)
-                .chunks_exact(3)
-                .filter_map(|c| <[Vec3; 3]>::try_from(c).ok())
+                .as_chunks::<3>()
+                .0
+                .to_vec()
+                .into_iter()
                 .collect(),
             both: flag(tree, h, "backface_collision", false),
         },

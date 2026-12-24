@@ -232,11 +232,10 @@ fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Optio
     } else {
         let nums: Option<Vec<f32>> = items.iter().map(number).collect();
         nums.map(|n| {
-            n.chunks_exact(2)
-                .filter_map(|c| match c {
-                    [x, y] => Some(Vec2::new(*x, *y)),
-                    _ => None,
-                })
+            n.as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&[x, y]| Vec2::new(x, y))
                 .collect()
         })
     };

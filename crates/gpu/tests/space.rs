@@ -118,9 +118,14 @@ fn scene() -> Scene3d {
 /// The share of pixels that differ by more than `by` in any channel.
 fn differing(a: &Image, b: &Image, by: u8) -> f64 {
     assert_eq!((a.width(), a.height()), (b.width(), b.height()));
-    let pixels = a.pixels().chunks_exact(4).zip(b.pixels().chunks_exact(4));
+    let pixels = a
+        .pixels()
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.pixels().as_chunks::<4>().0);
     let off = pixels
-        .filter(|(x, y)| x.iter().zip(*y).any(|(p, q)| p.abs_diff(*q) > by))
+        .filter(|(x, y)| x.iter().zip(y.iter()).any(|(p, q)| p.abs_diff(*q) > by))
         .count();
     off as f64 / f64::from(a.width() * a.height())
 }

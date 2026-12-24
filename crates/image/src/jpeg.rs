@@ -543,13 +543,13 @@ fn read_scan(
 /// The inverse cosine transform of a block of dequantized coefficients, into samples.
 fn inverse(coefficients: &[f32; 64], basis: &[[f32; 8]; 8]) -> [u8; 64] {
     let mut rows = [[0f32; 8]; 8];
-    for (row, input) in rows.iter_mut().zip(coefficients.chunks_exact(8)) {
+    for (row, input) in rows.iter_mut().zip(coefficients.as_chunks::<8>().0) {
         for (out, weights) in row.iter_mut().zip(basis) {
             *out = input.iter().zip(weights).map(|(c, w)| c * w).sum();
         }
     }
     let mut samples = [0u8; 64];
-    for (line, weights) in samples.chunks_exact_mut(8).zip(basis) {
+    for (line, weights) in samples.as_chunks_mut::<8>().0.iter_mut().zip(basis) {
         for (x, sample) in line.iter_mut().enumerate() {
             let value: f32 = rows
                 .iter()
@@ -602,7 +602,12 @@ fn plane(frame: &Frame, c: &Component, tables: &Tables) -> Result<Plane, ImageEr
             *v = f32::from(k) * step;
         }
         let (x, y) = (i % c.across * 8, i / c.across * 8);
-        for (line, from) in inverse(&values, &basis).chunks_exact(8).enumerate() {
+        for (line, from) in inverse(&values, &basis)
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .enumerate()
+        {
             let at = (y + line) * stride + x;
             if let Some(to) = samples.get_mut(at..at + 8) {
                 to.copy_from_slice(from);
@@ -647,7 +652,7 @@ fn picture(frame: &Frame, tables: &Tables) -> Result<Image, ImageError> {
     let rgb = tables.transform == Some(0) || frame.components.iter().map(|c| c.id).eq(*b"RGB");
     let mut rgba = vec![255u8; frame.width * frame.height * 4];
     for (y, line) in rgba.chunks_exact_mut(frame.width * 4).enumerate() {
-        for (x, pixel) in line.chunks_exact_mut(4).enumerate() {
+        for (x, pixel) in line.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             let mut values = [128f32; 3];
             for (value, (plane, across, down)) in values.iter_mut().zip(&planes) {
                 let (Some(&(x0, x1, fx)), Some(&(y0, y1, fy))) = (across.get(x), down.get(y))
@@ -896,7 +901,9 @@ mod tests {
             assert_eq!((image.width, image.height), (23, 19), "{name}");
             let got: Vec<u8> = image
                 .rgba
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .flat_map(|p| [p[0], p[1], p[2]])
                 .collect();
             let apart: Vec<u32> = got

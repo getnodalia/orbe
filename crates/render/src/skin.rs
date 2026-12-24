@@ -78,7 +78,7 @@ fn skinned(tree: &SceneTree, h: Handle<Node>, points: &[Vec2]) -> Option<Vec<Vec
     let back = into.inverse()?;
     let mut sum = vec![Vec2::ZERO; points.len()];
     let mut total = vec![0.0f32; points.len()];
-    for pair in bones.chunks_exact(2).take(MAX_BONES) {
+    for pair in bones.as_chunks::<2>().0.iter().take(MAX_BONES) {
         let [Variant::Str(name), Variant::Array(weights)] = pair else {
             continue;
         };

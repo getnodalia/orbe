@@ -267,11 +267,10 @@ pub fn figure(tree: &SceneTree, h: Handle<Node>) -> Figure {
         "polygon" => Figure::Polygon(points(tree, h, "polygon")),
         "lines" => Figure::Lines(
             points(tree, h, "segments")
-                .chunks_exact(2)
-                .filter_map(|p| match p {
-                    [a, b] => Some((*a, *b)),
-                    _ => None,
-                })
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&[a, b]| (a, b))
                 .collect(),
         ),
         "boundary" => Figure::Boundary {

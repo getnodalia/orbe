@@ -30,7 +30,7 @@ pub fn decode_webp(bytes: &[u8]) -> Result<Image, ImageError> {
         data
     } else {
         let mut out = Vec::with_capacity(data.len() / 3 * 4);
-        for p in data.chunks_exact(3) {
+        for p in data.as_chunks::<3>().0 {
             out.extend_from_slice(p);
             out.push(255);
         }

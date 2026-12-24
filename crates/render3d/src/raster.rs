@@ -397,7 +397,7 @@ fn draw_object(
                 .map_or(Vec3::ZERO, |uv| Vec3::new(uv[0], uv[1], 0.0)),
         })
     };
-    for t in mesh.indices().chunks_exact(3) {
+    for t in mesh.indices().as_chunks::<3>().0 {
         let (Some(&i0), Some(&i1), Some(&i2)) = (t.first(), t.get(1), t.get(2)) else {
             continue;
         };
@@ -742,7 +742,7 @@ mod tests {
         // A cube whose triangles were wound the wrong way draws nothing from outside.
         let mut mesh = Mesh::cuboid(Vec3::ONE).unwrap();
         let mut idx = mesh.indices().to_vec();
-        for t in idx.chunks_exact_mut(3) {
+        for t in idx.as_chunks_mut::<3>().0 {
             t.swap(1, 2);
         }
         mesh = Mesh::new(mesh.positions().to_vec(), mesh.normals().to_vec(), idx).unwrap();
