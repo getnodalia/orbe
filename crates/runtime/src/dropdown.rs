@@ -224,18 +224,16 @@ impl Open {
         size: Vec2,
         out: &mut Vec<Signal>,
     ) -> bool {
-        self.room = room(frame, corner);
+        self.room =
+            room(frame, corner).filter(|_| orbe_ui::canvas_layer(tree, self.node).is_none());
+        let pointer = frame.at(tree, self.node);
         let shown = menus(tree, self.node, size);
         if shown.is_empty() {
             return false;
         }
         let height = row_height(tree, self.node);
-        let from = |m: &Menu| {
-            Vec2::new(
-                frame.pointer.x - corner.x - m.at.x,
-                frame.pointer.y - corner.y - m.at.y,
-            )
-        };
+        let from =
+            |m: &Menu| Vec2::new(pointer.x - corner.x - m.at.x, pointer.y - corner.y - m.at.y);
         // The last one is over the others.
         let under = shown.iter().rev().find(|m| {
             let p = from(m);
@@ -246,8 +244,8 @@ impl Open {
             let inside = p.x < m.scroll.view.x;
             inside.then(|| (m.node, ((p.y + m.scroll.offset.y) / height) as usize))
         });
-        if self.pointer != frame.pointer {
-            self.pointer = frame.pointer;
+        if self.pointer != pointer {
+            self.pointer = pointer;
             match row.filter(|(menu, row)| choice_enabled(tree, *menu, *row)) {
                 Some((menu, row)) => self.come(tree, &shown, menu, row),
                 None => self.rest = None,

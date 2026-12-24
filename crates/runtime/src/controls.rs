@@ -104,6 +104,8 @@ pub(crate) struct Frame<'a> {
     pub input: &'a InputState,
     /// Where the pointer is in the scene.
     pub pointer: Vec2,
+    /// Where the pointer is on the screen, for the controls of a canvas layer.
+    pub screen: Vec2,
     /// What was typed.
     pub typed: &'a str,
     /// How far the wheel turned: positive shows what is further down or right.
@@ -368,6 +370,17 @@ pub(crate) fn room(frame: &Frame, corner: Vec2) -> Option<(Vec2, Vec2)> {
     frame.seen.map(|(least, most)| (from(least), from(most)))
 }
 
+impl Frame<'_> {
+    /// The pointer as the control `h` has it.
+    pub(crate) fn at(&self, tree: &SceneTree, h: Handle<Node>) -> Vec2 {
+        if orbe_ui::canvas_layer(tree, h).is_some() {
+            self.screen
+        } else {
+            self.pointer
+        }
+    }
+}
+
 /// Where `h` is in the scene's space: its own place, shifted by every ancestor's.
 fn origin(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> Vec2 {
     let mut at = Some(h);
@@ -384,6 +397,17 @@ fn origin(tree: &SceneTree, layout: &orbe_ui::Layout, h: Handle<Node>) -> Vec2 {
         sum = Vec2::new(sum.x + here.x, sum.y + here.y);
         guard += 1;
         if guard > 1024 {
+            break;
+        }
+        if tree
+            .node(n)
+            .is_some_and(|node| node.kind() == orbe_ui::CANVAS_LAYER)
+        {
+            if let Some(Variant::Vec2(v)) = tree.property(n, "offset") {
+                if v.is_finite() {
+                    sum = Vec2::new(sum.x - here.x + v.x, sum.y - here.y + v.y);
+                }
+            }
             break;
         }
         at = tree.node(n).and_then(Node::parent);
@@ -545,8 +569,9 @@ impl Controls {
         if orbe_ui::is_dropdown(tree, h) {
             let layout = orbe_ui::layout(tree);
             let size = layout.get(h).map_or(Vec2::ZERO, |p| p.size);
-            let room = room(frame, origin(tree, &layout, h));
-            self.open = Open::new(tree, h, size, frame.pointer, room);
+            let room = room(frame, origin(tree, &layout, h))
+                .filter(|_| orbe_ui::canvas_layer(tree, h).is_none());
+            self.open = Open::new(tree, h, size, frame.at(tree, h), room);
         }
     }
 
@@ -596,10 +621,8 @@ impl Controls {
         let local = |tree: &SceneTree, h: Handle<Node>| -> Option<(Vec2, Vec2)> {
             let size = layout.get(h)?.size;
             let o = origin(tree, &layout, h);
-            Some((
-                Vec2::new(frame.pointer.x - o.x, frame.pointer.y - o.y),
-                size,
-            ))
+            let pointer = frame.at(tree, h);
+            Some((Vec2::new(pointer.x - o.x, pointer.y - o.y), size))
         };
         // How far into a split's grip the pointer is.
         let in_grip = |tree: &SceneTree, h: Handle<Node>| -> Option<(bool, f32)> {
@@ -610,7 +633,7 @@ impl Controls {
         };
         let over = |tree: &SceneTree, h: Handle<Node>| -> bool {
             !hidden(tree, h)
-                && in_view(tree, &layout, h, frame.pointer)
+                && in_view(tree, &layout, h, frame.at(tree, h))
                 && local(tree, h).is_some_and(|(p, size)| {
                     p.x >= 0.0 && p.y >= 0.0 && p.x < size.x && p.y < size.y
                 })
@@ -799,7 +822,7 @@ impl Controls {
         size: Vec2,
         p: Vec2,
     ) {
-        let clicks = self.count_click(h, frame.pointer);
+        let clicks = self.count_click(h, frame.at(tree, h));
         self.history.pause();
         if let Some(field) = text_field(tree, h, size, frame.measure) {
             self.grab = field.press(tree, p, clicks, mods(frame).shift);

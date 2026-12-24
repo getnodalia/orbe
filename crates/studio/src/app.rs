@@ -1913,14 +1913,18 @@ impl Studio {
                     }
                     // Pixels of the picture per point on screen.
                     let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
-                    let to_world = |pos: egui::Pos2| {
+                    let to_pixel = |pos: egui::Pos2| {
                         let rel = pos - response.rect.min;
-                        orbe_render::image_to_world(
-                            camera,
-                            w,
-                            h,
-                            Vec2::new(rel.x * scale, rel.y * scale),
-                        )
+                        Vec2::new(rel.x * scale, rel.y * scale)
+                    };
+                    // A node of a canvas layer is edited where it is on the screen.
+                    let scene_camera = camera;
+                    let fixed = self.editor.selection().is_some_and(|sel| {
+                        orbe_ui::canvas_layer(self.editor.tree(), sel).is_some()
+                    });
+                    let camera = camera.filter(|_| !fixed);
+                    let to_world = |pos: egui::Pos2| {
+                        orbe_render::image_to_world(camera, w, h, to_pixel(pos))
                     };
                     let live_guides = if playing {
                         orbe_render::bare_guides(tree, textures)
@@ -2051,7 +2055,9 @@ impl Studio {
                     {
                         let tree = self.editor.tree();
                         let copy = shown.as_deref().unwrap_or(tree);
-                        let hit = orbe_render::pick(copy, textures, to_world(pos))
+                        let pixel = to_pixel(pos);
+                        let world = orbe_render::image_to_world(scene_camera, w, h, pixel);
+                        let hit = orbe_render::pick(copy, textures, world, pixel)
                             .and_then(|hit| crate::instances::owner(tree, copy, hit))
                             .map(|hit| {
                             // A body goes by its shapes: only a second click gets to one of them.

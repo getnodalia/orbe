@@ -23,6 +23,7 @@ orbe-tiles = { path = "../tiles" }
 orbe-classes = { path = "../classes" }
 orbe-editor = { path = "../editor" }
 orbe-import = { path = "../import" }
+orbe-ui = { path = "../ui" }
 orbe-render = { path = "../render" }
 orbe-gpu = { path = "../gpu" }
 orbe-render3d = { path = "../render3d" }

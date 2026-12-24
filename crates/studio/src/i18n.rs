@@ -243,6 +243,7 @@ const SPANISH: &[(&str, &str)] = &[
     ),
     ("Nothing is selected", "No hay nada seleccionado"),
     ("Off", "No"),
+    ("Offset", "Desplazamiento"),
     ("One shot", "Una sola vez"),
     ("One way", "Un solo sentido"),
     ("Open", "Abrir"),

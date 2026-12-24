@@ -1821,3 +1821,24 @@ fn menus_open_where_there_is_room() {
     click_at(&mut g, 20.0, 10.0);
     assert_eq!(by(&g, m), None);
 }
+
+#[test]
+fn a_button_of_a_canvas_layer_is_clicked_where_it_is_on_the_screen() {
+    let mut tree = SceneTree::new("Root", "Node2D").unwrap();
+    let root = tree.root();
+    let hud = tree.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let button = tree.add_child(hud, "B", "Button").unwrap();
+    tree.set_property(button, "size", Variant::Vec2(Vec2::new(40.0, 20.0)))
+        .unwrap();
+    let script = "fn _pressed() { print(\"hit\") }";
+    tree.set_property(button, "script", Variant::from(script))
+        .unwrap();
+    let mut game = Game::new(tree, InputMap::new());
+    // The camera has the pointer far away in the world.
+    game.point_at(Vec2::new(900.0, 900.0));
+    for down in [true, false] {
+        mouse(&mut game, 10.0, 10.0, Some(down));
+        game.update(0.016);
+    }
+    assert!(game.log().iter().any(|l| l == "hit"), "{:?}", game.log());
+}

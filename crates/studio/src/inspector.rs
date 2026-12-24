@@ -316,6 +316,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
             ],
         }),
+        "CanvasLayer" => out.push(Section {
+            title: "Layer",
+            specs: vec![
+                spec("layer", "Layer", Field::Int, Variant::Int(1)),
+                spec(
+                    "offset",
+                    "Offset",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::ZERO),
+                ),
+            ],
+        }),
         "Camera2D" => out.push(Section {
             title: "Camera",
             specs: vec![

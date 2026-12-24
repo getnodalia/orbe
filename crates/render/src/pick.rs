@@ -89,14 +89,32 @@ fn parent_world_in(tree: &SceneTree, layout: &orbe_ui::Layout, node: Handle<Node
         .into_iter()
         .rev()
         .fold(Transform2D::IDENTITY, |world, h| {
-            world.then(local_transform_in(tree, Some(layout), h))
+            after(tree, layout, world, h)
         })
+}
+
+/// `world` then the node's own transform; a canvas layer leaves its parents behind.
+fn after(
+    tree: &SceneTree,
+    layout: &orbe_ui::Layout,
+    world: Transform2D,
+    h: Handle<Node>,
+) -> Transform2D {
+    let own = local_transform_in(tree, Some(layout), h);
+    if tree
+        .node(h)
+        .is_some_and(|n| n.kind() == orbe_ui::CANVAS_LAYER)
+    {
+        own
+    } else {
+        world.then(own)
+    }
 }
 
 /// The transform from `node`'s own space to the world: its origin maps to where the node is.
 pub fn world_transform(tree: &SceneTree, node: Handle<Node>) -> Transform2D {
     let layout = orbe_ui::layout(tree);
-    parent_world_in(tree, &layout, node).then(local_transform_in(tree, Some(&layout), node))
+    after(tree, &layout, parent_world_in(tree, &layout, node), node)
 }
 
 /// What the editor draws for a node that draws nothing itself, so that a body, a joint or a camera
@@ -425,9 +443,15 @@ pub fn scene_camera(tree: &SceneTree, textures: &Textures) -> Option<Camera> {
     build_with_nodes(tree, textures).0.camera
 }
 
-/// The node drawn topmost at the world point `world`, or `None` when nothing is there.
-pub fn pick(tree: &SceneTree, textures: &Textures, world: Vec2) -> Option<Handle<Node>> {
-    if !world.is_finite() {
+/// The node drawn topmost at the world point `world`, which is the pixel `pixel` of the picture,
+/// or `None` when nothing is there.
+pub fn pick(
+    tree: &SceneTree,
+    textures: &Textures,
+    world: Vec2,
+    pixel: Vec2,
+) -> Option<Handle<Node>> {
+    if !world.is_finite() || !pixel.is_finite() {
         return None;
     }
     let (list, nodes) = build_with_nodes(tree, textures);
@@ -440,7 +464,7 @@ pub fn pick(tree: &SceneTree, textures: &Textures, world: Vec2) -> Option<Handle
             let Some(inverse) = item.world.inverse() else {
                 return false;
             };
-            let local = inverse.apply(world);
+            let local = inverse.apply(if item.fixed { pixel } else { world });
             local.is_finite()
                 && match &item.shape {
                     Shape::Rect(size) | Shape::Sprite { size, .. } => inside_rect(local, *size),
@@ -517,11 +541,23 @@ mod tests {
         let back = rect(&mut t, "Back", (0.0, 0.0), 100.0);
         let front = rect(&mut t, "Front", (50.0, 50.0), 100.0);
         let tex = Textures::new();
-        assert_eq!(pick(&t, &tex, Vec2::new(10.0, 10.0)), Some(back));
-        assert_eq!(pick(&t, &tex, Vec2::new(75.0, 75.0)), Some(front));
-        assert_eq!(pick(&t, &tex, Vec2::new(500.0, 5.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(10.0, 10.0), Vec2::new(10.0, 10.0)),
+            Some(back)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(75.0, 75.0), Vec2::new(75.0, 75.0)),
+            Some(front)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(500.0, 5.0), Vec2::new(500.0, 5.0)),
+            None
+        );
         t.set_property(back, "z_index", Variant::Int(9)).unwrap();
-        assert_eq!(pick(&t, &tex, Vec2::new(75.0, 75.0)), Some(back));
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(75.0, 75.0), Vec2::new(75.0, 75.0)),
+            Some(back)
+        );
     }
 
     #[test]
@@ -537,10 +573,19 @@ mod tests {
         t.set_property(p, "scale", Variant::Vec2(Vec2::new(2.0, 2.0)))
             .unwrap();
         let tex = Textures::new();
-        assert_eq!(pick(&t, &tex, Vec2::new(4.0, 4.0)), Some(p));
-        assert_eq!(pick(&t, &tex, Vec2::new(18.0, 18.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(4.0, 4.0), Vec2::new(4.0, 4.0)),
+            Some(p)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(18.0, 18.0), Vec2::new(18.0, 18.0)),
+            None
+        );
         t.set_property(p, "visible", Variant::Bool(false)).unwrap();
-        assert_eq!(pick(&t, &tex, Vec2::new(4.0, 4.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(4.0, 4.0), Vec2::new(4.0, 4.0)),
+            None
+        );
     }
 
     #[test]
@@ -550,9 +595,23 @@ mod tests {
         t.set_property(r, "scale", Variant::Vec2(Vec2::new(0.0, 0.0)))
             .unwrap();
         let tex = Textures::new();
-        assert_eq!(pick(&t, &tex, Vec2::new(1.0, 1.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(f32::NAN, 0.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(f32::INFINITY, 0.0)), None);
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(1.0, 1.0), Vec2::new(1.0, 1.0)),
+            None
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(f32::NAN, 0.0), Vec2::new(f32::NAN, 0.0)),
+            None
+        );
+        assert_eq!(
+            pick(
+                &t,
+                &tex,
+                Vec2::new(f32::INFINITY, 0.0),
+                Vec2::new(f32::INFINITY, 0.0)
+            ),
+            None
+        );
     }
 
     #[test]
@@ -603,11 +662,26 @@ mod tests {
         let tex = Textures::new();
         assert_eq!(guides(&t).len(), 3);
         // A box is centred on its position, as the physics has it.
-        assert_eq!(pick(&t, &tex, Vec2::new(119.0, 109.0)), Some(boxed));
-        assert_eq!(pick(&t, &tex, Vec2::new(121.0, 100.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(300.0, 109.0)), Some(ball));
-        assert_eq!(pick(&t, &tex, Vec2::new(312.0, 100.0)), None);
-        assert_eq!(pick(&t, &tex, Vec2::new(5.0, -5.0)), Some(cam));
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(119.0, 109.0), Vec2::new(119.0, 109.0)),
+            Some(boxed)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(121.0, 100.0), Vec2::new(121.0, 100.0)),
+            None
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(300.0, 109.0), Vec2::new(300.0, 109.0)),
+            Some(ball)
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(312.0, 100.0), Vec2::new(312.0, 100.0)),
+            None
+        );
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(5.0, -5.0), Vec2::new(5.0, -5.0)),
+            Some(cam)
+        );
         let corners = outline(&t, &tex, boxed).unwrap();
         assert_eq!(corners[0], Vec2::new(80.0, 90.0));
         assert_eq!(corners[2], Vec2::new(120.0, 110.0));
@@ -621,7 +695,10 @@ mod tests {
         let sprite = t.add_child(root, "Cover", "ColorRect").unwrap();
         t.set_property(sprite, "size", Variant::Vec2(Vec2::new(500.0, 500.0)))
             .unwrap();
-        assert_eq!(pick(&t, &tex, Vec2::new(100.0, 100.0)), Some(sprite));
+        assert_eq!(
+            pick(&t, &tex, Vec2::new(100.0, 100.0), Vec2::new(100.0, 100.0)),
+            Some(sprite)
+        );
     }
 
     #[test]
@@ -642,7 +719,7 @@ mod tests {
         assert!(guide(&t, b).is_some());
         t.set_property(b, "visible", Variant::Bool(false)).unwrap();
         assert!(guides(&t).is_empty());
-        assert_eq!(pick(&t, &Textures::new(), Vec2::ZERO), None);
+        assert_eq!(pick(&t, &Textures::new(), Vec2::ZERO, Vec2::ZERO), None);
     }
 
     #[test]

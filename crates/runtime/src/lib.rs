@@ -738,6 +738,7 @@ impl Game {
             &Frame {
                 input: &self.input,
                 pointer: self.pointer.unwrap_or(self.input.mouse_position()),
+                screen: self.input.mouse_position(),
                 typed: &typed,
                 wheel: std::mem::replace(&mut self.wheel, Vec2::ZERO),
                 dt,

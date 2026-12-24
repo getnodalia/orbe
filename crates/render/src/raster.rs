@@ -198,7 +198,7 @@ pub(crate) fn screen_polygon(
         .iter()
         .map(|&p| {
             let w = item.world.apply(p);
-            match list.camera {
+            match list.camera.filter(|_| !item.fixed) {
                 // The camera centre maps to the image centre, scaled by the zoom.
                 Some(_) => Vec2::new(
                     (w.x - center.x) * zoom.x + half.x,
@@ -408,6 +408,7 @@ mod tests {
             z: 0,
             shape: Shape::Rect(Vec2::new(w, h)),
             color,
+            fixed: false,
         }
     }
 
@@ -503,6 +504,7 @@ mod tests {
                 Vec2::new(0.0, 8.0),
             ]),
             color: WHITE,
+            fixed: false,
         };
         let img = render(
             &DrawList {
@@ -569,6 +571,7 @@ mod tests {
                 uv: crate::draw::FULL_UV,
             },
             color: WHITE,
+            fixed: false,
         };
         let list = DrawList {
             items: vec![item],
@@ -639,6 +642,7 @@ mod tests {
                 uv: crate::draw::FULL_UV,
             },
             color: WHITE,
+            fixed: false,
         };
         let list = DrawList {
             items: vec![item],

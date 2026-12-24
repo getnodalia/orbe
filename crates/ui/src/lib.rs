@@ -22,6 +22,28 @@ mod text;
 mod theme;
 mod views;
 
+/// The kind of a node whose descendants are drawn over the screen: the camera neither moves nor
+/// magnifies them, and they start from the layer's `offset`, whatever holds the layer.
+pub const CANVAS_LAYER: &str = "CanvasLayer";
+
+/// The nearest `CanvasLayer` that holds `h`, or `h` itself when it is one.
+pub fn canvas_layer(
+    tree: &orbe_scene::SceneTree,
+    h: orbe_core::Handle<orbe_scene::Node>,
+) -> Option<orbe_core::Handle<orbe_scene::Node>> {
+    let mut at = Some(h);
+    let mut guard = 0;
+    while let Some(n) = at.filter(|_| guard < 4096) {
+        let node = tree.node(n)?;
+        if node.kind() == CANVAS_LAYER {
+            return Some(n);
+        }
+        at = node.parent();
+        guard += 1;
+    }
+    None
+}
+
 pub use area::{
     area_scroll, area_selection, area_shift, line_height, text_caret, text_lines, AREA_TOP,
 };

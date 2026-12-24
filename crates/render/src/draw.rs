@@ -85,6 +85,9 @@ pub struct DrawItem {
     pub shape: Shape,
     /// Colour with the inherited `modulate` already applied.
     pub color: Color,
+    /// Whether `world` is in pixels of the picture, which the camera does not move: an item of a
+    /// `CanvasLayer`.
+    pub fixed: bool,
 }
 
 /// The view onto the world.
@@ -214,6 +217,7 @@ pub(crate) fn text_items(
                 uv: FULL_UV,
             },
             color: c,
+            fixed: false,
         });
         nodes.push(node);
     } else if size.is_finite() && size > 0.0 {
@@ -228,6 +232,7 @@ pub(crate) fn text_items(
                 z,
                 shape: Shape::Rect(Vec2::new(n as f32 * px, px)),
                 color: c,
+                fixed: false,
             });
             nodes.push(node);
         }
@@ -326,6 +331,7 @@ fn tile_items(
             z,
             shape,
             color: tint,
+            fixed: false,
         });
         nodes.push(node);
     }
@@ -337,6 +343,13 @@ pub(crate) fn local_transform_in(
     layout: Option<&orbe_ui::Layout>,
     h: Handle<Node>,
 ) -> Transform2D {
+    if tree
+        .node(h)
+        .is_some_and(|n| n.kind() == orbe_ui::CANVAS_LAYER)
+    {
+        let offset = vec2(tree, h, "offset").unwrap_or(Vec2::ZERO);
+        return Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, offset);
+    }
     let position = layout
         .and_then(|l| l.get(h))
         .map(|p| p.position)
@@ -357,6 +370,7 @@ struct Frame {
     z: i64,
     modulate: Color,
     clip: Option<Clip>,
+    fixed: bool,
 }
 
 /// Builds the draw list for a scene: shapes in painting order (by `z`, ties in tree order) and the
@@ -386,6 +400,7 @@ pub(crate) fn build_with_nodes(
         z: 0,
         modulate: Color::new(1.0, 1.0, 1.0, 1.0),
         clip: None,
+        fixed: false,
     }];
     while let Some(f) = stack.pop() {
         let Some(node) = tree.node(f.node) else {
@@ -393,6 +408,24 @@ pub(crate) fn build_with_nodes(
         };
         if orbe_ui::is_shown(tree, f.node) {
             let first = list.items.len();
+            // A canvas layer starts afresh over the screen, its `layer` above all the world.
+            let layer = node.kind() == orbe_ui::CANVAS_LAYER;
+            let f = if layer {
+                let above = match tree.property(f.node, "layer") {
+                    Some(Variant::Int(i)) => (*i).clamp(-128, 128),
+                    _ => 1,
+                };
+                Frame {
+                    node: f.node,
+                    world: Transform2D::IDENTITY,
+                    z: above << 32,
+                    modulate: Color::new(1.0, 1.0, 1.0, 1.0),
+                    clip: None,
+                    fixed: true,
+                }
+            } else {
+                f
+            };
             let world = f
                 .world
                 .then(local_transform_in(tree, Some(&layout), f.node));
@@ -418,6 +451,7 @@ pub(crate) fn build_with_nodes(
                             z,
                             shape: Shape::Rect(size),
                             color: multiply(c, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
@@ -431,6 +465,7 @@ pub(crate) fn build_with_nodes(
                             z,
                             shape: Shape::Polygon(points),
                             color: multiply(c, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
@@ -453,6 +488,7 @@ pub(crate) fn build_with_nodes(
                                 z,
                                 shape: Shape::Polygon(quad),
                                 color: multiply(c, modulate),
+                                fixed: false,
                             });
                             nodes.push(f.node);
                         }
@@ -519,6 +555,7 @@ pub(crate) fn build_with_nodes(
                             z,
                             shape: Shape::Rect(Vec2::new(side, side)),
                             color: multiply(q.color, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
@@ -566,6 +603,7 @@ pub(crate) fn build_with_nodes(
                                 uv,
                             },
                             color: multiply(c, modulate),
+                            fixed: false,
                         });
                         nodes.push(f.node);
                     }
@@ -592,6 +630,11 @@ pub(crate) fn build_with_nodes(
                 }
                 _ => {}
             }
+            if f.fixed {
+                for item in list.items.iter_mut().skip(first) {
+                    item.fixed = true;
+                }
+            }
             let mut clip = f.clip;
             if let Some(clip) = &clip {
                 let drawn = list.items.split_off(first);
@@ -614,6 +657,7 @@ pub(crate) fn build_with_nodes(
                     z,
                     modulate,
                     clip: clip.clone(),
+                    fixed: f.fixed,
                 });
             }
         }
@@ -621,7 +665,12 @@ pub(crate) fn build_with_nodes(
     // An open drop-down is over everything and nothing cuts it.
     for mut place in popups {
         place.z = i64::MAX;
+        let first = list.items.len();
+        let fixed = orbe_ui::canvas_layer(tree, place.node).is_some();
         crate::widgets::draw_popup(tree, &layout, textures, &place, &mut list, &mut nodes);
+        for item in list.items.iter_mut().skip(first) {
+            item.fixed = fixed;
+        }
     }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
     pairs.sort_by_key(|(item, _)| item.z);
@@ -1082,5 +1131,32 @@ mod tests {
         )
         .unwrap();
         assert!(build_draw_list(&t).items.is_empty());
+    }
+
+    #[test]
+    fn a_canvas_layer_stays_on_the_screen_over_the_world() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let cam = t.add_child(root, "Cam", "Camera2D").unwrap();
+        t.set_property(cam, "position", Variant::Vec2(Vec2::new(500.0, 0.0)))
+            .unwrap();
+        let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+        t.set_property(hud, "offset", Variant::Vec2(Vec2::new(2.0, 3.0)))
+            .unwrap();
+        let score = t.add_child(hud, "Score", "ColorRect").unwrap();
+        let ground = t.add_child(root, "Ground", "ColorRect").unwrap();
+        for h in [score, ground] {
+            t.set_property(h, "size", Variant::Vec2(Vec2::new(8.0, 8.0)))
+                .unwrap();
+        }
+        let list = build_draw_list(&t);
+        // Drawn last although it comes first in the tree, and where the screen has it.
+        let top = list.items.last().unwrap();
+        assert!(top.fixed);
+        assert_eq!(top.world.origin, Vec2::new(2.0, 3.0));
+        assert!(!list.items.first().unwrap().fixed);
+        let textures = Textures::new();
+        let at = |world, pixel| crate::pick(&t, &textures, world, pixel);
+        assert_eq!(at(Vec2::new(505.0, 5.0), Vec2::new(5.0, 5.0)), Some(score));
     }
 }

@@ -162,6 +162,7 @@ impl Painter<'_> {
             z: self.at.z,
             shape,
             color: multiply(c, self.at.modulate),
+            fixed: false,
         });
         self.nodes.push(self.at.node);
     }
@@ -1277,7 +1278,12 @@ mod tests {
         // It stops at the end (60), so the view is full and nothing is above or below it.
         assert_eq!(white(&p, 0..100), 50 * 40);
         assert_eq!(
-            crate::pick(&t, &crate::Textures::new(), Vec2::new(5.0, 50.0)),
+            crate::pick(
+                &t,
+                &crate::Textures::new(),
+                Vec2::new(5.0, 50.0),
+                Vec2::new(5.0, 50.0)
+            ),
             None
         );
         // The thumb is at the bottom of its track.

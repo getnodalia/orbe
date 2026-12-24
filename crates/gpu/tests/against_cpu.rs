@@ -140,6 +140,7 @@ fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D
                 z: 0,
                 shape: Shape::Rect(Vec2::new(32.0, 32.0)),
                 color: Color::new(0.0, 0.0, 0.5, 1.0),
+                fixed: false,
             },
             DrawItem {
                 world,
@@ -151,6 +152,7 @@ fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D
                     uv: orbe_render::FULL_UV,
                 },
                 color: tint,
+                fixed: false,
             },
         ],
         camera: None,
@@ -302,6 +304,7 @@ fn many_sprites_and_degenerate_ones_do_not_fail() {
                 uv: orbe_render::FULL_UV,
             },
             color: Color::new(1.0, 1.0, 1.0, if i % 11 == 0 { f32::NAN } else { 1.0 }),
+            fixed: false,
         });
     }
     let list = DrawList {

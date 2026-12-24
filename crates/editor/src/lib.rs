@@ -38,6 +38,7 @@ pub const NODE_KINDS: &[&str] = &[
     "ColorRect",
     "Label",
     "Camera2D",
+    "CanvasLayer",
     "RigidBody2D",
     "StaticBody2D",
     "CharacterBody2D",
