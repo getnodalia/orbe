@@ -1860,3 +1860,25 @@ fn a_one_shot_tells_its_script_once_when_it_ends() {
         Some(&Variant::Float(1.0))
     );
 }
+
+#[test]
+fn a_script_reads_and_writes_its_node_by_name() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let body = t.add_child(root, "Body", "Node2D").unwrap();
+    let script = "fn _process(delta) {\n position.x += 10 * delta\n rotation = 1.0\n \
+                  let scale = 3\n scale += 1\n }";
+    t.set_property(body, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.5);
+    g.update(0.5);
+    let property = |name| g.tree().property(body, name).cloned();
+    match property("position") {
+        Some(Variant::Vec2(v)) => assert!((v.x - 10.0).abs() < 1e-4, "{v:?}"),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(property("rotation"), Some(Variant::Float(1.0)));
+    // A variable of the script's own hides the property.
+    assert_eq!(property("scale"), None);
+}

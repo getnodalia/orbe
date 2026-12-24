@@ -37,6 +37,16 @@ pub trait Host {
     /// Calls the host function `name`. Returns `None` when the host has no such function, so the
     /// script gets an "unknown function" error; `Some(Err(message))` fails the script.
     fn call(&mut self, name: &str, args: &[Variant]) -> Option<Result<Variant, String>>;
+
+    /// The value of a name the script does not declare, such as a property of what runs it.
+    fn property(&mut self, _name: &str) -> Option<Variant> {
+        None
+    }
+
+    /// Writes the property `name`, which [`Host::property`] gave.
+    fn set_property(&mut self, _name: &str, _value: Variant) -> Result<(), String> {
+        Ok(())
+    }
 }
 
 /// A host that offers nothing.
@@ -224,7 +234,10 @@ impl Ctx<'_> {
     }
 
     fn lookup(&mut self, name: &str) -> Option<Variant> {
-        self.find_mut(name).map(|v| v.clone())
+        match self.find_mut(name) {
+            Some(v) => Some(v.clone()),
+            None => self.host.property(name),
+        }
     }
 
     fn define(&mut self, name: &str, value: Variant) {
@@ -358,30 +371,19 @@ impl Ctx<'_> {
         line: u32,
     ) -> Res<()> {
         let max_len = self.limits.max_len;
-        let Some(var) = self.find_mut(name) else {
+        if let Some(var) = self.find_mut(name) {
+            return write(var, indices, op, rhs, line, max_len);
+        }
+        let Some(mut property) = self.host.property(name) else {
             return Err(ScriptError::new(
                 line,
                 format!("`{name}` is not defined (use `let`)"),
             ));
         };
-        let new_from = |old: Variant, rhs: Variant| match op {
-            None => Ok(rhs),
-            Some(op) => binop(op, old, rhs, line, max_len),
-        };
-        // The part of a vector or a colour is not a value of its own, so it is written through.
-        if let Some((last, path)) = indices.split_last() {
-            let owner = place(var, path, line)?;
-            if matches!(
-                owner,
-                Variant::Vec2(_) | Variant::Vec3(_) | Variant::Color(_)
-            ) {
-                let new = new_from(read_index(owner, last, line)?, rhs)?;
-                return write_part(owner, last, &new, line);
-            }
-        }
-        let slot = place(var, indices, line)?;
-        *slot = new_from(slot.clone(), rhs)?;
-        Ok(())
+        write(&mut property, indices, op, rhs, line, max_len)?;
+        self.host
+            .set_property(name, property)
+            .map_err(|e| ScriptError::new(line, e))
     }
 
     // ---- expressions ----
@@ -704,6 +706,35 @@ fn read_index(base: &Variant, index: &Variant, line: u32) -> Res<Variant> {
             format!("cannot index a {}", other.type_name()),
         )),
     }
+}
+
+/// Puts `rhs`, or `var op rhs`, where `indices` lead to inside `var`.
+fn write(
+    var: &mut Variant,
+    indices: &[Variant],
+    op: Option<BinOp>,
+    rhs: Variant,
+    line: u32,
+    max_len: usize,
+) -> Res<()> {
+    let new_from = |old: Variant, rhs: Variant| match op {
+        None => Ok(rhs),
+        Some(op) => binop(op, old, rhs, line, max_len),
+    };
+    // The part of a vector or a colour is not a value of its own, so it is written through.
+    if let Some((last, path)) = indices.split_last() {
+        let owner = place(var, path, line)?;
+        if matches!(
+            owner,
+            Variant::Vec2(_) | Variant::Vec3(_) | Variant::Color(_)
+        ) {
+            let new = new_from(read_index(owner, last, line)?, rhs)?;
+            return write_part(owner, last, &new, line);
+        }
+    }
+    let slot = place(var, indices, line)?;
+    *slot = new_from(slot.clone(), rhs)?;
+    Ok(())
 }
 
 /// Which component `index` names: by its place, or by its letter in `names`.

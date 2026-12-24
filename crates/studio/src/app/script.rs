@@ -137,6 +137,8 @@ pub(crate) struct ScriptEditor {
     picked: usize,
     /// What is searched for, while the search field shows.
     search: Option<String>,
+    /// The properties of the node whose script shows.
+    properties: Vec<&'static str>,
     /// What the matches are replaced with.
     replacement: String,
     /// Characters to show as selected at the next frame.
@@ -301,9 +303,10 @@ fn declared(code: &str) -> Vec<String> {
     out
 }
 
-/// The names to offer with the cursor after `cursor` characters of `code`: none inside a comment
+/// The names to offer with the cursor after `cursor` characters of `code`, the node's `properties`
+/// among them: none inside a comment
 /// or a string, before two letters of a word, or in the middle of one.
-pub(crate) fn offer(code: &str, cursor: usize) -> Option<Offer> {
+pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Offer> {
     if code.len() > COLOURED_UP_TO {
         return None;
     }
@@ -350,6 +353,11 @@ pub(crate) fn offer(code: &str, cursor: usize) -> Option<Offer> {
         );
     } else {
         names.extend(declared(code).into_iter().map(|n| (n.clone(), n)));
+        names.extend(
+            properties
+                .iter()
+                .map(|n| ((*n).to_string(), (*n).to_string())),
+        );
         names.extend(FUNCTIONS.iter().map(|(s, _)| call(name_of(s))));
         names.extend(LANGUAGE.iter().map(|n| call((*n).to_string())));
         names.extend(
@@ -489,6 +497,15 @@ impl Studio {
         let played = ran.is_some();
         let problem = parse.or(ran);
         let id = code_id(h);
+        let kind = self.editor.tree().node(h).map(|n| n.kind().to_string());
+        self.script.properties = kind
+            .map(|k| {
+                orbe_classes::props(&k)
+                    .iter()
+                    .map(|(_, p)| p.name)
+                    .collect()
+            })
+            .unwrap_or_default();
         let mut text = code.clone();
         let mut insert: Option<(&str, bool)> = None;
 
@@ -813,7 +830,7 @@ impl Studio {
                                 let next = cursor
                                     .filter(|_| typing && !chosen && !dismissed && accept.is_none())
                                     .filter(|_| output.response.has_focus())
-                                    .and_then(|c| offer(text, c));
+                                    .and_then(|c| offer(text, c, &self.script.properties));
                                 if let Some(next) = next {
                                     if self.script.picked >= next.names.len() || *text != before {
                                         self.script.picked = 0;
@@ -940,7 +957,7 @@ mod tests {
     #[test]
     fn names_are_offered_for_the_word_being_typed() {
         let names = |code: &str| {
-            offer(code, code.chars().count())
+            offer(code, code.chars().count(), &[])
                 .map(|o| o.names.into_iter().map(|n| n.1).collect::<Vec<_>>())
         };
         assert_eq!(names("    pre"), Some(vec!["pressed(".to_string()]));
@@ -952,12 +969,18 @@ mod tests {
         for quiet in ["", "p", "# pre", "\"pre", "12", "print", "ñ "] {
             assert_eq!(names(quiet), None, "{quiet:?}");
         }
-        assert_eq!(offer("pre(", 3).unwrap().names[0].1, "pressed");
-        assert_eq!(offer("prex", 3), None);
+        assert_eq!(offer("pre(", 3, &[]).unwrap().names[0].1, "pressed");
+        assert_eq!(offer("prex", 3, &[]), None);
         assert_eq!(
             completed("a pre b", 2, 5, "pressed("),
             ("a pressed( b".to_string(), 10)
         );
+    }
+
+    #[test]
+    fn the_properties_of_the_node_are_offered() {
+        let names = offer("pos", 3, &["position", "rotation"]).map(|o| o.names);
+        assert_eq!(names, Some(vec![("position".into(), "position".into())]));
     }
 
     #[test]

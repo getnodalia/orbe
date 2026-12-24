@@ -212,6 +212,21 @@ fn first_between<S: Space>(
 }
 
 impl Host for NodeHost<'_> {
+    /// A name the script does not declare is a property of its node: what the scene says, or what
+    /// the node's class says.
+    fn property(&mut self, name: &str) -> Option<Variant> {
+        self.tree.property(self.node, name).cloned().or_else(|| {
+            let kind = self.tree.node(self.node)?.kind();
+            orbe_classes::find_prop(kind, name)?.default_value()
+        })
+    }
+
+    fn set_property(&mut self, name: &str, value: Variant) -> Result<(), String> {
+        self.tree
+            .set_property(self.node, name, value)
+            .map_err(|e| format!("{name}: {e}"))
+    }
+
     fn call(&mut self, name: &str, args: &[Variant]) -> Option<Result<Variant, String>> {
         let action = |i: usize| match args.get(i) {
             Some(Variant::Str(s)) => Some(s.as_str()),
