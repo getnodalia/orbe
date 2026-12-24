@@ -70,7 +70,6 @@ impl Studio {
     }
 
     fn about_page(&mut self, ui: &mut Ui, look: &Look) {
-        let logo = self.logo(ui.ctx());
         let version = tr_with("Version {}", env!("CARGO_PKG_VERSION"));
         let tagline = tr("Game engine and editor for 2D and 3D games.");
         let suite = tr("Part of Nodalia · Creator");
@@ -94,7 +93,7 @@ impl Studio {
             footer: "MIT",
         };
         let page = about::page(ui, look, &info, |ui, rect| {
-            if let Some(texture) = logo {
+            if let Some(texture) = Self::logo(ui.ctx(), rect.width()) {
                 ui.painter().image(
                     texture.id(),
                     rect,

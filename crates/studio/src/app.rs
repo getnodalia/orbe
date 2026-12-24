@@ -18,7 +18,7 @@ use crate::view3d::{self, Orbit};
 use crate::viewport::{Scene, View, Viewport};
 use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
-    TextureHandle, TextureOptions, Ui, UiBuilder,
+    TextureHandle, Ui, UiBuilder,
 };
 use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::{self, color, Appearance};
@@ -288,7 +288,6 @@ pub struct Studio {
     pub(crate) loading_banner: bool,
     /// How many seconds the banner stays at least.
     pub(crate) banner_stay: u64,
-    logo: Option<TextureHandle>,
     /// Where the files panel is looking.
     files: files::Files,
     /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
@@ -393,7 +392,6 @@ impl Studio {
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
             loading_banner: true,
             banner_stay: 0,
-            logo: None,
             files: files::Files::default(),
             snapping: false,
             free: Vec::new(),
@@ -423,20 +421,14 @@ impl Studio {
         })
     }
 
-    /// Orbe's mark as a texture, decoded once.
-    pub(crate) fn logo(&mut self, ctx: &Context) -> Option<TextureHandle> {
-        if self.logo.is_none() {
-            let bytes = include_bytes!(
-                "../../../misc/logo/hicolor/128x128/apps/dev.danielmiguelt.Orbe.png"
-            );
-            let image = orbe_image::decode_png(bytes).ok()?;
-            let pixels = egui::ColorImage::from_rgba_unmultiplied(
-                [image.width as usize, image.height as usize],
-                &image.rgba,
-            );
-            self.logo = Some(ctx.load_texture("orbe-logo", pixels, TextureOptions::LINEAR));
-        }
-        self.logo.clone()
+    /// Orbe's mark at `points`, drawn at that size so it stays sharp; made once per size.
+    pub(crate) fn logo(ctx: &Context, points: f32) -> Option<TextureHandle> {
+        nodalia_app_icon::texture(
+            ctx,
+            &nodalia_app_icon::apps::ORBE,
+            nodalia_app_icon::Style::Face,
+            points,
+        )
     }
 
     /// Exports the menus to the desktop's top bar. Only where there is a bar that can show them
@@ -1542,7 +1534,7 @@ impl Studio {
             }
         });
         ui.add_space(4.0);
-        if let Some(logo) = self.logo(ui.ctx()) {
+        if let Some(logo) = Self::logo(ui.ctx(), 24.0) {
             ui.add(egui::Image::new(&logo).fit_to_exact_size(egui::vec2(24.0, 24.0)));
         }
         ui.label(RichText::new("Orbe").strong().size(16.0));
