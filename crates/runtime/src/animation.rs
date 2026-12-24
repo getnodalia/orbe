@@ -109,6 +109,11 @@ pub(crate) fn text<'a>(d: &'a BTreeMap<String, Variant>, k: &str) -> Option<&'a 
     }
 }
 
+/// The animation kept as `v` in the `animations` of a player, under `name`.
+pub fn decode_animation(name: &str, v: &Variant) -> Option<Animation> {
+    decode(name, v)
+}
+
 pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
     let Variant::Dict(d) = v else { return None };
     let length = num(d.get("length"))?;

@@ -55,6 +55,7 @@ mod tiles;
 mod timers;
 mod writing;
 
+pub use animation::decode_animation;
 use animation::Animations;
 pub use areas::{AreaEvent, MAX_EVENTS as MAX_AREA_EVENTS};
 use bodies::STEP;

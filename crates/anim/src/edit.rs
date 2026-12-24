@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: MIT
+//! Editing the animations an `AnimationPlayer` keeps in its scene, without losing what an editor
+//! does not show: a [`Clip`] is read from the stored value, changed, and written back.
+
+use crate::{MAX_KEYS, MAX_LENGTH, MAX_TRACKS};
+use orbe_core::Variant;
+use std::collections::BTreeMap;
+
+/// Two keys closer than this are one key.
+const SAME: f32 = 0.0005;
+/// The shortest animation an editor makes.
+pub const MIN_LENGTH: f32 = 0.1;
+
+type Fields = BTreeMap<String, Variant>;
+
+/// One animation as an editor sees it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Clip {
+    length: f32,
+    looping: bool,
+    lanes: Vec<Lane>,
+    rest: Fields,
+}
+
+/// One row of a timeline: the keys of one property of a node, or the things that happen to it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lane {
+    keys: Vec<(f32, Fields)>,
+    rest: Fields,
+}
+
+fn number(v: Option<&Variant>) -> Option<f32> {
+    match v {
+        Some(Variant::Float(f)) if f.is_finite() => Some(*f as f32),
+        Some(Variant::Int(i)) => Some(*i as f32),
+        _ => None,
+    }
+}
+
+fn text<'a>(fields: &'a Fields, key: &str) -> Option<&'a str> {
+    match fields.get(key) {
+        Some(Variant::Str(s)) => Some(s),
+        _ => None,
+    }
+}
+
+/// A time kept to the millisecond and inside what an animation may last.
+fn tidy(time: f32) -> f32 {
+    if time.is_finite() {
+        (time.clamp(0.0, MAX_LENGTH) * 1000.0).round() / 1000.0
+    } else {
+        0.0
+    }
+}
+
+fn stored(time: f32) -> Variant {
+    // Through the decimal text, so 0.1 is written as 0.1 and not as the nearest `f32`.
+    Variant::Float(format!("{time}").parse().unwrap_or(0.0))
+}
+
+impl Lane {
+    /// The path of the node, from the parent of the player.
+    pub fn node(&self) -> &str {
+        text(&self.rest, "node").unwrap_or(".")
+    }
+
+    /// The animated property; `None` for a row of calls and sounds.
+    pub fn property(&self) -> Option<&str> {
+        text(&self.rest, "property")
+    }
+
+    /// How values go from one key to the next: `linear`, `cubic`, `step` or `jump`.
+    pub fn interpolation(&self) -> &str {
+        text(&self.rest, "interpolation").unwrap_or("linear")
+    }
+
+    /// The times of the keys, in order.
+    pub fn times(&self) -> impl Iterator<Item = f32> + '_ {
+        self.keys.iter().map(|k| k.0)
+    }
+
+    /// The value of the key at `index`, for a property row.
+    pub fn value(&self, index: usize) -> Option<&Variant> {
+        self.keys.get(index)?.1.get("value")
+    }
+}
+
+impl Clip {
+    /// An empty animation of `length` seconds.
+    pub fn new(length: f32) -> Clip {
+        let mut clip = Clip {
+            length: MIN_LENGTH,
+            looping: false,
+            lanes: Vec::new(),
+            rest: Fields::new(),
+        };
+        clip.set_length(length);
+        clip
+    }
+
+    /// Reads a stored animation; `None` when it is not one.
+    pub fn read(value: &Variant) -> Option<Clip> {
+        let Variant::Dict(fields) = value else {
+            return None;
+        };
+        let mut rest = fields.clone();
+        let length = number(rest.remove("length").as_ref())?;
+        let looping = matches!(rest.remove("loop"), Some(Variant::Bool(true)));
+        let tracks = match rest.remove("tracks") {
+            Some(Variant::Array(tracks)) => tracks,
+            _ => Vec::new(),
+        };
+        let lanes = tracks
+            .into_iter()
+            .take(MAX_TRACKS)
+            .filter_map(|t| {
+                let Variant::Dict(mut fields) = t else {
+                    return None;
+                };
+                let keys = match fields.remove("keys") {
+                    Some(Variant::Array(keys)) => keys,
+                    _ => Vec::new(),
+                };
+                let mut keys: Vec<(f32, Fields)> = keys
+                    .into_iter()
+                    .take(MAX_KEYS)
+                    .filter_map(|k| match k {
+                        Variant::Dict(k) => Some((number(k.get("time"))?, k)),
+                        _ => None,
+                    })
+                    .collect();
+                keys.sort_by(|a, b| a.0.total_cmp(&b.0));
+                Some(Lane { keys, rest: fields })
+            })
+            .collect();
+        Some(Clip {
+            length: length.clamp(0.001, MAX_LENGTH),
+            looping,
+            lanes,
+            rest,
+        })
+    }
+
+    /// The value the scene stores.
+    pub fn write(&self) -> Variant {
+        let tracks = self
+            .lanes
+            .iter()
+            .map(|lane| {
+                let mut fields = lane.rest.clone();
+                let keys = lane
+                    .keys
+                    .iter()
+                    .map(|(time, key)| {
+                        let mut key = key.clone();
+                        key.insert("time".to_string(), stored(*time));
+                        Variant::Dict(key)
+                    })
+                    .collect();
+                fields.insert("keys".to_string(), Variant::Array(keys));
+                Variant::Dict(fields)
+            })
+            .collect();
+        let mut fields = self.rest.clone();
+        fields.insert("length".to_string(), stored(self.length));
+        fields.insert("loop".to_string(), Variant::Bool(self.looping));
+        fields.insert("tracks".to_string(), Variant::Array(tracks));
+        Variant::Dict(fields)
+    }
+
+    /// Length in seconds.
+    pub fn length(&self) -> f32 {
+        self.length
+    }
+
+    /// Whether it starts again at its end.
+    pub fn looping(&self) -> bool {
+        self.looping
+    }
+
+    /// Sets whether it starts again at its end.
+    pub fn set_looping(&mut self, looping: bool) {
+        self.looping = looping;
+    }
+
+    /// The time of the last key, or 0.
+    pub fn last_key(&self) -> f32 {
+        self.lanes
+            .iter()
+            .filter_map(|l| l.keys.last().map(|k| k.0))
+            .fold(0.0, f32::max)
+    }
+
+    /// Changes the length. It never ends before its last key, which would leave that row unplayed.
+    pub fn set_length(&mut self, length: f32) {
+        let length = tidy(length).max(MIN_LENGTH);
+        self.length = length.max(self.last_key());
+    }
+
+    /// The rows.
+    pub fn lanes(&self) -> &[Lane] {
+        &self.lanes
+    }
+
+    /// Puts a key of `property` of `node` at `time`, adding the row when there is none and
+    /// replacing the key that was at that time.
+    pub fn set_key(&mut self, node: &str, property: &str, time: f32, value: Variant) {
+        let time = tidy(time).min(self.length);
+        let at = self
+            .lanes
+            .iter()
+            .position(|l| l.node() == node && l.property() == Some(property));
+        let lane = match at {
+            Some(i) => i,
+            None => {
+                if self.lanes.len() >= MAX_TRACKS {
+                    return;
+                }
+                let mut rest = Fields::new();
+                rest.insert("node".to_string(), Variant::Str(node.to_string()));
+                rest.insert("property".to_string(), Variant::Str(property.to_string()));
+                rest.insert(
+                    "interpolation".to_string(),
+                    Variant::Str("linear".to_string()),
+                );
+                self.lanes.push(Lane {
+                    keys: Vec::new(),
+                    rest,
+                });
+                self.lanes.len() - 1
+            }
+        };
+        let Some(lane) = self.lanes.get_mut(lane) else {
+            return;
+        };
+        let mut key = Fields::new();
+        key.insert("value".to_string(), value);
+        put(&mut lane.keys, time, key);
+    }
+
+    /// Moves a key to another time, taking the place of the one there. Returns its new index.
+    pub fn move_key(&mut self, lane: usize, key: usize, time: f32) -> Option<usize> {
+        let time = tidy(time).min(self.length);
+        let lane = self.lanes.get_mut(lane)?;
+        if key >= lane.keys.len() {
+            return None;
+        }
+        let (_, fields) = lane.keys.remove(key);
+        put(&mut lane.keys, time, fields)
+    }
+
+    /// Takes a key away; a row left without keys goes with it.
+    pub fn remove_key(&mut self, lane: usize, key: usize) {
+        let Some(row) = self.lanes.get_mut(lane) else {
+            return;
+        };
+        if key < row.keys.len() {
+            row.keys.remove(key);
+        }
+        if row.keys.is_empty() {
+            self.lanes.remove(lane);
+        }
+    }
+
+    /// Takes a whole row away.
+    pub fn remove_lane(&mut self, lane: usize) {
+        if lane < self.lanes.len() {
+            self.lanes.remove(lane);
+        }
+    }
+
+    /// Sets how a row goes from key to key.
+    pub fn set_interpolation(&mut self, lane: usize, how: &str) {
+        if let Some(lane) = self.lanes.get_mut(lane) {
+            lane.rest
+                .insert("interpolation".to_string(), Variant::Str(how.to_string()));
+        }
+    }
+}
+
+/// Puts a key in its place in time order and returns where.
+fn put(keys: &mut Vec<(f32, Fields)>, time: f32, fields: Fields) -> Option<usize> {
+    if let Some(i) = keys.iter().position(|k| (k.0 - time).abs() < SAME) {
+        *keys.get_mut(i)? = (time, fields);
+        return Some(i);
+    }
+    if keys.len() >= MAX_KEYS {
+        return None;
+    }
+    let at = keys.partition_point(|k| k.0 < time);
+    keys.insert(at, (time, fields));
+    Some(at)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn times(clip: &Clip, lane: usize) -> Vec<f32> {
+        clip.lanes()[lane].times().collect()
+    }
+
+    #[test]
+    fn keys_are_set_moved_and_removed() {
+        let mut c = Clip::new(2.0);
+        c.set_key("Box", "rotation", 1.0, Variant::Float(1.0));
+        c.set_key("Box", "rotation", 0.0, Variant::Float(0.0));
+        c.set_key("Box", "rotation", 1.0, Variant::Float(2.0));
+        assert_eq!(times(&c, 0), [0.0, 1.0]);
+        assert_eq!(c.lanes()[0].value(1), Some(&Variant::Float(2.0)));
+        assert_eq!(c.move_key(0, 0, 1.5), Some(1));
+        assert_eq!(times(&c, 0), [1.0, 1.5]);
+        // Past the end it stops at the end, and the length never cuts a key off.
+        c.move_key(0, 1, 9.0);
+        c.set_length(0.5);
+        assert_eq!(c.length(), 2.0);
+        c.remove_key(0, 1);
+        c.remove_key(0, 0);
+        assert!(c.lanes().is_empty());
+    }
+
+    #[test]
+    fn what_is_not_shown_survives_a_round_trip() {
+        let stored = Variant::parse(
+            "{\"length\": 1.5, \"loop\": true, \"note\": \"kept\", \"tracks\": [{\"node\": \".\", \
+             \"keys\": [{\"time\": 0.5, \"call\": \"boom\", \"args\": [1]}]}]}",
+        )
+        .unwrap();
+        let clip = Clip::read(&stored).unwrap();
+        assert_eq!(clip.lanes()[0].property(), None);
+        assert_eq!(Clip::read(&clip.write()), Some(clip.clone()));
+        assert_eq!(clip.write(), stored);
+    }
+
+    #[test]
+    fn what_is_written_plays() {
+        let mut c = Clip::new(1.0);
+        c.set_key(".", "rotation", 0.0, Variant::Float(0.0));
+        c.set_key(".", "rotation", 1.0, Variant::Float(2.0));
+        c.set_interpolation(0, "step");
+        assert_eq!(c.lanes()[0].interpolation(), "step");
+        assert!(Clip::read(&Variant::Int(1)).is_none());
+    }
+}

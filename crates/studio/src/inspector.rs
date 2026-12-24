@@ -1033,7 +1033,7 @@ fn axes<const N: usize>(
 }
 
 /// A switch: a pill with a knob, filled with the accent while on.
-fn toggle(ui: &mut Ui, look: &Look, on: &mut bool, rect: Rect, id: Id) -> bool {
+pub(crate) fn toggle(ui: &mut Ui, look: &Look, on: &mut bool, rect: Rect, id: Id) -> bool {
     let p = &look.palette;
     let size = vec2(36.0, 20.0);
     let pill = Rect::from_min_size(pos2(rect.left(), rect.center().y - size.y / 2.0), size);

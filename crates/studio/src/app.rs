@@ -36,6 +36,7 @@ pub(crate) mod script;
 mod signals;
 mod space;
 mod tiles;
+pub(crate) mod timeline;
 
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
@@ -117,6 +118,13 @@ pub enum Action {
     AddImage(PathBuf),
     /// Open a scene picked among the project's files.
     OpenFile(PathBuf),
+    /// Write the animations of a player; true while a key is being dragged, so that the whole
+    /// drag is one undo step.
+    SetAnimations(Handle<Node>, Variant, bool),
+    /// Choose which animation a player starts with the game; empty for none.
+    SetAutoplay(Handle<Node>, String),
+    /// Show the timeline of a player.
+    ShowTimeline(Handle<Node>),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
     SetLoadingBanner(bool),
@@ -152,6 +160,8 @@ impl Action {
                 | Action::SetScript(..)
                 | Action::Connect(..)
                 | Action::Disconnect(..)
+                | Action::SetAnimations(..)
+                | Action::SetAutoplay(..)
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
@@ -198,6 +208,8 @@ pub struct Studio {
     name_for: Option<Handle<Node>>,
     /// The connection being made in the inspector.
     wiring: Option<signals::Wiring>,
+    /// The animation being edited under the view.
+    pub(crate) timeline: timeline::Timeline,
     editing: Option<(String, String)>,
     new_key: String,
     new_value: String,
@@ -289,6 +301,7 @@ impl Studio {
             add_query: String::new(),
             name_for: None,
             wiring: None,
+            timeline: Default::default(),
             editing: None,
             new_key: String::new(),
             new_value: String::new(),
@@ -532,7 +545,44 @@ impl Studio {
             return;
         }
         let selected = self.editor.selection();
+        // A change to the scene shows the scene again, not a moment of an animation.
+        if action.edits()
+            && !matches!(
+                action,
+                Action::Select(_)
+                    | Action::Deselect
+                    | Action::EndDrag
+                    | Action::SetAnimations(..)
+                    | Action::SetAutoplay(..)
+            )
+        {
+            self.timeline.leave_preview();
+        }
         let result: Result<(), orbe_editor::EditError> = match action {
+            Action::SetAnimations(player, value, dragging) => {
+                if !dragging {
+                    self.editor.end_gesture();
+                }
+                let r = self
+                    .editor
+                    .set_property(player, timeline::ANIMATIONS_KEY, value);
+                if !dragging {
+                    self.editor.end_gesture();
+                }
+                r
+            }
+            Action::SetAutoplay(player, name) => {
+                if name.is_empty() {
+                    self.editor.remove_property(player, "autoplay").map(|_| ())
+                } else {
+                    self.editor
+                        .set_property(player, "autoplay", Variant::Str(name))
+                }
+            }
+            Action::ShowTimeline(player) => {
+                self.timeline.open(player);
+                Ok(())
+            }
             Action::GizmoBegin(kind, pointer) => {
                 self.gizmo =
                     selected.and_then(|h| Drag::begin(kind, self.editor.tree(), h, pointer));
@@ -1528,6 +1578,11 @@ impl Studio {
             }
             actions.push(Action::ShowScript(true));
         }
+        if node.kind() == "AnimationPlayer"
+            && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()
+        {
+            actions.push(Action::ShowTimeline(h));
+        }
         ui.add_space(8.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
@@ -1549,6 +1604,11 @@ impl Studio {
                     // The scene a node holds has its own row above.
                     .filter(|(k, _)| k.as_str() != orbe_scene::INSTANCE_KEY)
                     .filter(|(k, _)| !known.contains(&k.as_str()))
+                    // Animations are edited in the timeline.
+                    .filter(|(k, _)| {
+                        !(k.as_str() == timeline::ANIMATIONS_KEY
+                            && node.kind() == "AnimationPlayer")
+                    })
                     // Connections have their own section.
                     .filter(|(k, _)| k.as_str() != orbe_scene::CONNECTIONS_KEY)
                     // The script has its own editor.
@@ -1645,11 +1705,25 @@ impl Studio {
         } else {
             None
         };
+        self.timeline.follow(&self.editor);
+        let posed = match &self.play {
+            None => self
+                .timeline
+                .posed(self.editor.tree(), shown.as_deref(), ui.ctx()),
+            Some(_) => None,
+        };
+        let previewing = posed.is_some();
         egui::CentralPanel::default()
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
+                let timeline = self.timeline.player().filter(|_| self.play.is_none());
                 // Two ids, so the height of one state is not remembered by the other.
-                let panel = if self.output_open {
+                let panel = if timeline.is_some() {
+                    egui::Panel::bottom("timeline")
+                        .resizable(true)
+                        .default_size(230.0)
+                        .size_range(150.0..=460.0)
+                } else if self.output_open {
                     egui::Panel::bottom("output-open")
                         .resizable(true)
                         .default_size(180.0)
@@ -1663,7 +1737,11 @@ impl Studio {
                 panel.show(ui, |ui| {
                     Self::island_frame(look).show(ui, |ui| {
                         ui.set_min_size(ui.available_size());
-                        self.output(ui, look);
+                        if timeline.is_some() {
+                            self.timeline_panel(ui, look, actions);
+                        } else {
+                            self.output(ui, look);
+                        }
                     });
                 });
                 Self::island_frame(look).show(ui, |ui| {
@@ -1724,11 +1802,21 @@ impl Studio {
                     let playing = self.play.is_some();
                     let revision = match &self.play {
                         Some(play) => play.frames(),
-                        None => self.editor.revision() + (self.preview.generation() << 32),
+                        None => {
+                            let still = self.editor.revision() + (self.preview.generation() << 32);
+                            match previewing {
+                                // Every moment of an animation is a picture of its own.
+                                true => still ^ self.timeline.stamp(),
+                                false => still,
+                            }
+                        }
                     };
                     let tree = match &self.play {
                         Some(play) => play.tree(),
-                        None => shown.as_deref().unwrap_or(self.editor.tree()),
+                        None => posed
+                            .as_ref()
+                            .or(shown.as_deref())
+                            .unwrap_or(self.editor.tree()),
                     };
                     // A running game may change its images, so it is looked at twice a second.
                     let stamp = if playing {
@@ -1844,7 +1932,8 @@ impl Studio {
                         ui.set_clip_rect(whole);
                         return;
                     }
-                    let selection = self.editor.selection();
+                    // While a moment of an animation is shown, no handles: they are of the scene.
+                    let selection = self.editor.selection().filter(|_| !previewing);
                     let outline = selection.and_then(|sel| {
                         orbe_render::outline(self.editor.tree(), textures, sel)
                             .map(|corners| (sel, corners))

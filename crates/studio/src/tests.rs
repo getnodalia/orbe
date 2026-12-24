@@ -1527,3 +1527,53 @@ fn a_signal_is_connected_from_the_inspector_and_runs_in_the_game() {
     s.apply(Action::Undo);
     assert!(orbe_scene::connections(s.editor.tree(), button).is_empty());
 }
+
+#[test]
+fn an_animation_is_keyed_previewed_and_undone() {
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let door = s.editor.selection().unwrap();
+    s.apply(Action::Deselect);
+    s.apply(Action::Add("AnimationPlayer"));
+    let player = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    assert_eq!(s.timeline.player(), Some(player));
+    let path = crate::app::timeline::path_from(s.editor.tree(), player, door).unwrap();
+    let mut clip = orbe_anim::Clip::new(2.0);
+    clip.set_key(
+        &path,
+        "position",
+        0.0,
+        Variant::Vec2(orbe_math::Vec2::new(0.0, 0.0)),
+    );
+    clip.set_key(
+        &path,
+        "position",
+        2.0,
+        Variant::Vec2(orbe_math::Vec2::new(100.0, 0.0)),
+    );
+    let clips = std::collections::BTreeMap::from([("open".to_string(), clip.write())]);
+    s.apply(Action::SetAnimations(player, Variant::Dict(clips), false));
+    frame(&ctx, &mut s);
+    assert_eq!(s.timeline.animation, "open");
+    s.timeline.preview = true;
+    s.timeline.time = 1.0;
+    let tree = s.editor.tree();
+    let posed = s.timeline.posed(tree, None, &ctx).unwrap();
+    let shown = posed.find(posed.root(), &path).unwrap();
+    assert_eq!(
+        posed.property(shown, "position"),
+        Some(&Variant::Vec2(orbe_math::Vec2::new(50.0, 0.0)))
+    );
+    // The preview is only a view: the scene keeps what it had.
+    assert_ne!(
+        tree.property(door, "position"),
+        posed.property(shown, "position")
+    );
+    frame(&ctx, &mut s);
+    s.apply(Action::Undo);
+    assert!(crate::app::timeline::clips(s.editor.tree(), player).is_empty());
+    assert!(!s.timeline.preview);
+    frame(&ctx, &mut s);
+}

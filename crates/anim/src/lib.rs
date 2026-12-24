@@ -8,9 +8,11 @@
 //! the next key. Everything that enters an animation is validated, so applying one to any scene
 //! cannot panic: tracks whose node or property cannot be found are skipped.
 
+mod edit;
 mod events;
 mod pose;
 
+pub use edit::{Clip, Lane, MIN_LENGTH};
 pub use events::{Event, What};
 pub use pose::{shares, Pose};
 
