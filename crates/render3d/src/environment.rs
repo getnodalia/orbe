@@ -34,6 +34,15 @@ impl Sky {
     }
 }
 
+/// Where an equirectangular picture of the sky is seen towards `direction`: across from 0 to 1
+/// once round, with -Z in the middle, and down from straight up to straight down.
+pub fn panorama_uv(direction: Vec3) -> (f32, f32) {
+    let d = direction.normalized().unwrap_or(-Vec3::Z);
+    let u = 0.5 + d.x.atan2(-d.z) / std::f32::consts::TAU;
+    let v = d.y.clamp(-1.0, 1.0).acos() / std::f32::consts::PI;
+    (u, v)
+}
+
 /// Fog that thickens with distance from the eye.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fog {

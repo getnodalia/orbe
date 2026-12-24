@@ -1163,6 +1163,12 @@ fn environment_sections() -> [Section; 4] {
                 tint("sky_horizon_color", "Horizon", 0.37, 0.39, 0.41),
                 tint("ground_color", "Ground", 0.033, 0.023, 0.015),
                 tint("background_color", "Background", 0.0, 0.0, 0.0),
+                spec(
+                    "sky_panorama",
+                    "Panorama",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
             ],
         },
         Section {

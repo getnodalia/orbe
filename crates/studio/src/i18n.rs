@@ -676,6 +676,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Painting with the layer's colour",
         "Pintando con el color de la capa",
     ),
+    ("Panorama", "Panorámica"),
     ("Parallax", "Paralaje"),
     ("Parent", "Padre"),
     ("Part of Nodalia · Creator", "Parte de Nodalia · Creator"),

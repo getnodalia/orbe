@@ -331,6 +331,14 @@ fn vs_sky(@builtin(vertex_index) i: u32) -> SkyOut {
 @fragment
 fn fs_sky(v: SkyOut) -> @location(0) vec4<f32> {
     let towards = frame.right.xyz * v.at.x + frame.up.xyz * v.at.y + frame.forward.xyz;
+    // count.w: a picture of the sky is bound.
+    if (frame.count.w > 0.5 && dot(towards, towards) > 0.0) {
+        let d = normalize(towards);
+        let u = 0.5 + atan2(d.x, -d.z) / (2.0 * PI);
+        let down = acos(clamp(d.y, -1.0, 1.0)) / PI;
+        let seen = sample(picture, vec2<f32>(u, clamp(down, 0.0, 0.99999)));
+        return vec4<f32>(clamp(seen.rgb, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+    }
     var up = 0.0;
     if (dot(towards, towards) > 0.0) { up = normalize(towards).y; }
     var other = frame.sky_top.rgb;
@@ -582,13 +590,7 @@ impl Pipelines {
         // A triangle over the whole picture, behind everything that is drawn after it.
         let sky = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("orbe 3d sky"),
-            layout: Some(
-                &device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                    label: Some("orbe 3d sky"),
-                    bind_group_layouts: &[Some(&frame_layout)],
-                    immediate_size: 0,
-                }),
-            ),
+            layout: Some(&layout(&frame_layout)),
             vertex: wgpu::VertexState {
                 module: &module,
                 entry_point: Some("vs_sky"),
@@ -703,7 +705,7 @@ fn frame_uniform(
         lights.len() as f32,
         finite(env.exposure, 0.0).max(0.0),
         f32::from(env.tonemap.number()),
-        0.0,
+        f32::from(u8::from(scene.panorama.is_some())),
     ]);
     let rgb = |c: Color| [unit(c.r), unit(c.g), unit(c.b)];
     let [r, g, b] = env.fog.map_or([0.0; 3], |f| rgb(f.color));
@@ -1078,6 +1080,35 @@ impl Gpu {
                 ));
             }
         }
+        let sky_group = if frame_group.is_some() && scene.environment.sky.is_some() {
+            let panorama = self.picture(&mut cache, scene.panorama.as_ref())?;
+            let white = self.picture(&mut cache, None)?;
+            let uniform = self.buffer(
+                "orbe 3d sky",
+                wgpu::BufferUsages::UNIFORM,
+                &bytes(&[0.0; OBJECT_FLOATS]),
+            );
+            let view = |binding, view| wgpu::BindGroupEntry {
+                binding,
+                resource: wgpu::BindingResource::TextureView(view),
+            };
+            Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("orbe 3d sky"),
+                layout: &self.space.object_layout,
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: uniform.as_entire_binding(),
+                    },
+                    view(1, &panorama),
+                    view(2, &white),
+                    view(3, &white),
+                    view(4, &white),
+                ],
+            }))
+        } else {
+            None
+        };
         // What this picture did not use leaves the card.
         let now = cache.frame;
         cache.meshes.retain(|_, m| m.frame == now);
@@ -1160,9 +1191,10 @@ impl Gpu {
                 multiview_mask: None,
             });
             if let Some(frame_group) = &frame_group {
-                if scene.environment.sky.is_some() {
+                if let Some(sky_group) = &sky_group {
                     pass.set_pipeline(&self.space.sky);
                     pass.set_bind_group(0, frame_group, &[]);
+                    pass.set_bind_group(1, sky_group, &[]);
                     pass.draw(0..3, 0..1);
                 }
                 pass.set_pipeline(&self.space.scene);

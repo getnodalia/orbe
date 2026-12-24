@@ -111,6 +111,7 @@ fn scene() -> Scene3d {
         camera: Some(Camera3d::default()),
         ambient: Color::new(0.1, 0.1, 0.1, 1.0),
         environment: Environment::default(),
+        panorama: None,
     }
 }
 
@@ -164,6 +165,25 @@ fn normal_and_glow_maps_look_the_same_on_the_card_as_on_the_processor() {
         let without = render3d(&plain, w, h, CLEAR).unwrap();
         assert!(differing(&reference, &without, 8) > 0.02);
     }
+}
+
+#[test]
+fn a_panorama_sky_looks_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let texels: Vec<u8> = (0..32_u8)
+        .flat_map(|i| [i * 7, 255 - i * 7, 120, 255])
+        .collect();
+    let mut outdoors = scene();
+    outdoors.environment.sky = Some(Sky {
+        top: CLEAR,
+        horizon: CLEAR,
+        ground: CLEAR,
+    });
+    outdoors.panorama = Some(Arc::new(Texture::from_rgba8(8, 4, &texels).unwrap()));
+    let reference = render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 4);
+    assert!(share < 0.02, "{share} of the pixels differ");
 }
 
 #[test]

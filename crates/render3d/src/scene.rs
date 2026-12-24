@@ -9,6 +9,7 @@ use crate::model::{is_model_path, picture_mesh, Model3d, ModelPart, Models, Skin
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
 
@@ -114,6 +115,8 @@ pub struct Scene3d {
     pub ambient: Color,
     /// The sky, the fog and the rest of what surrounds the scene.
     pub environment: Environment,
+    /// An equirectangular picture drawn in place of the sky's colours, when it shows one.
+    pub panorama: Option<Arc<Texture>>,
 }
 
 impl Default for Scene3d {
@@ -124,6 +127,7 @@ impl Default for Scene3d {
             camera: None,
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
             environment: Environment::default(),
+            panorama: None,
         }
     }
 }
@@ -512,6 +516,7 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
             },
             Some("Sprite3D") => [picture_of(tree, h), None],
+            Some("WorldEnvironment") => [string_of(tree, h, "sky_panorama"), None],
             // The shot it shows now and those it may change to.
             Some("AnimatedSprite3D") => {
                 shots.extend(orbe_render::picture_paths(tree, h));
@@ -596,6 +601,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 let (environment, ambient) = environment::read(tree, h);
                 scene.environment = environment;
                 scene.ambient = ambient.unwrap_or(scene.ambient);
+                if environment.sky.is_some() {
+                    scene.panorama = named(tree, h, "sky_panorama", models)
+                        .and_then(Model3d::picture_texture)
+                        .cloned();
+                }
             }
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 if let Some(path) = model_of(tree, h) {

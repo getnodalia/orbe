@@ -155,6 +155,12 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
             let sky = properties.get("sky").and_then(|v| used(v, resources));
             let material = sky.and_then(|s| used(s.properties.get("sky_material")?, resources));
             if let Some(m) = material {
+                if let Some(path @ Variant::Str(_)) = match m.properties.get("panorama") {
+                    Some(Variant::Dict(d)) => d.get("$ext"),
+                    _ => None,
+                } {
+                    set.push(("sky_panorama", path.clone()));
+                }
                 let from = [
                     ("sky_top_color", "sky_top_color"),
                     ("sky_horizon_color", "sky_horizon_color"),
@@ -629,6 +635,25 @@ mod tests {
             Some(Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)))
         );
         assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
+    }
+
+    #[test]
+    fn a_panorama_sky_keeps_its_picture() {
+        let t = scene(
+            "[ext_resource type=\"Texture2D\" path=\"res://sky.png\" id=\"1\"]\n\
+             [sub_resource type=\"PanoramaSkyMaterial\" id=\"m\"]\n\
+             panorama = ExtResource(\"1\")\n\
+             [sub_resource type=\"Sky\" id=\"s\"]\n\
+             sky_material = SubResource(\"m\")\n\
+             [sub_resource type=\"Environment\" id=\"e\"]\n\
+             background_mode = 2\n\
+             sky = SubResource(\"s\")\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
+             environment = SubResource(\"e\")\n",
+        );
+        let picture = Variant::Str("res://sky.png".into());
+        assert_eq!(got(&t, "World", "sky_panorama"), Some(picture));
     }
 
     #[test]
