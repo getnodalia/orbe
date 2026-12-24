@@ -1971,3 +1971,103 @@ fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
     assert_eq!((heard("Right").volume, heard("Right").pan), (0.5, 0.5));
     assert_eq!(heard("Far").volume, 0.0);
 }
+
+#[test]
+fn a_3d_sound_is_heard_by_the_camera() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let camera = t.add_child(root, "Eye", "Camera3D").unwrap();
+    t.set_property(
+        camera,
+        "position",
+        Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, 10.0)),
+    )
+    .unwrap();
+    for (name, x, z) in [("Near", 0.0, 8.0), ("Side", 40.0, 10.0)] {
+        let p = t.add_child(root, name, "AudioStreamPlayer3D").unwrap();
+        t.set_property(
+            p,
+            "position",
+            Variant::Vec3(orbe_math::Vec3::new(x, 0.0, z)),
+        )
+        .unwrap();
+        t.set_property(p, "stream", Variant::Str("a.wav".into()))
+            .unwrap();
+        t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    }
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
+    assert_eq!((heard("Near").volume, heard("Near").pan), (1.0, 0.0));
+    assert_eq!((heard("Side").volume, heard("Side").pan), (0.25, 1.0));
+}
+
+#[test]
+fn a_remote_transform_carries_its_target_and_a_spring_arm_stops_at_walls() {
+    use orbe_math::Vec3;
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let remote = t.add_child(root, "Remote", "RemoteTransform2D").unwrap();
+    let other = t.add_child(root, "Other", "Node2D").unwrap();
+    t.set_property(remote, "position", Variant::Vec2(Vec2::new(30.0, 40.0)))
+        .unwrap();
+    t.set_property(remote, "remote_path", Variant::Str("../Other".into()))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    assert_eq!(
+        game.tree().property(other, "position"),
+        Some(&Variant::Vec2(Vec2::new(30.0, 40.0)))
+    );
+
+    let mut t = SceneTree::new("World", "Node3D").unwrap();
+    let root = t.root();
+    let wall = t.add_child(root, "Wall", "StaticBody3D").unwrap();
+    t.set_property(wall, "position", Variant::Vec3(Vec3::new(0.0, 0.0, 3.0)))
+        .unwrap();
+    let shape = t.add_child(wall, "Box", "CollisionShape3D").unwrap();
+    for (key, value) in [
+        ("shape", Variant::Str("box".into())),
+        ("size", Variant::Vec3(Vec3::new(4.0, 4.0, 1.0))),
+    ] {
+        t.set_property(shape, key, value).unwrap();
+    }
+    let arm = t.add_child(root, "Arm", "SpringArm3D").unwrap();
+    t.set_property(arm, "spring_length", Variant::Float(10.0))
+        .unwrap();
+    let eye = t.add_child(arm, "Eye", "Camera3D").unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    for _ in 0..3 {
+        game.update(0.02);
+    }
+    let Some(Variant::Vec3(at)) = game.tree().property(eye, "position") else {
+        panic!("{:?}", game.failures());
+    };
+    // The wall's near face is 2.5 along +Z, less the margin.
+    assert!((at.z - 2.49).abs() < 0.05, "{at:?}");
+}
+
+#[test]
+fn an_area_sees_solid_tiles() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let area = area_at(&mut t, "Area2D", "Feet", (8.0, 8.0), (10.0, 10.0));
+    let root = t.root();
+    let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+    let cells = [0, 0, 0, 0].map(Variant::Int).to_vec();
+    t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.0);
+    let count = |g: &Game| g.tree().property(area, "overlap_count").cloned();
+    assert_eq!(count(&g), Some(Variant::Int(0)), "not solid");
+    g.tree_mut()
+        .set_property(map, "solid", Variant::Bool(true))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(count(&g), Some(Variant::Int(1)));
+    g.tree_mut()
+        .set_property(area, "position", Variant::Vec2(Vec2::new(80.0, 8.0)))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(count(&g), Some(Variant::Int(0)));
+}

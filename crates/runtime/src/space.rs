@@ -166,6 +166,10 @@ pub(crate) trait Space: Sized {
     /// The region of a node.
     fn region(tree: &SceneTree, h: Handle<Node>) -> Option<Self::Region>;
     fn overlap(a: &Self::Region, b: &Self::Region) -> bool;
+    /// The region of a node that blocks bodies without being one, such as a solid tile layer.
+    fn solid_region(_tree: &SceneTree, _h: Handle<Node>) -> Option<Self::Region> {
+        None
+    }
 
     /// Moves the body of a character by `velocity` for `dt` seconds, along what it meets. It stood
     /// on `floor` before.

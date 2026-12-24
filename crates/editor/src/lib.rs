@@ -38,6 +38,9 @@ pub const NODE_KINDS: &[&str] = &[
     "AnimatedSprite2D",
     "Path2D",
     "PathFollow2D",
+    "Path3D",
+    "PathFollow3D",
+    "RemoteTransform2D",
     "ColorRect",
     "Label",
     "Camera2D",
@@ -66,6 +69,12 @@ pub const NODE_KINDS: &[&str] = &[
     "DirectionalLight3D",
     "OmniLight3D",
     "SpotLight3D",
+    "CPUParticles3D",
+    "Sprite3D",
+    "Label3D",
+    "WorldEnvironment",
+    "RemoteTransform3D",
+    "SpringArm3D",
     "RigidBody3D",
     "StaticBody3D",
     "CharacterBody3D",
@@ -82,6 +91,7 @@ pub const NODE_KINDS: &[&str] = &[
     "Generic6DOFJoint3D",
     "AudioStreamPlayer",
     "AudioStreamPlayer2D",
+    "AudioStreamPlayer3D",
     "Timer",
 ];
 
@@ -606,6 +616,20 @@ impl Editor {
         self.edit(Last::Property(node, keys.join("\n")), |t| {
             for (key, value) in values {
                 t.set_property(node, key, value)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Places several nodes at once. Consecutive places of the same nodes share an undo step.
+    pub fn set_positions(&mut self, places: &[(Handle<Node>, Variant)]) -> Result<(), EditError> {
+        let Some(&(first, _)) = places.first() else {
+            return Ok(());
+        };
+        let key = format!("position of {}", places.len());
+        self.edit(Last::Property(first, key), |t| {
+            for (node, value) in places {
+                t.set_property(*node, "position", value.clone())?;
             }
             Ok(())
         })

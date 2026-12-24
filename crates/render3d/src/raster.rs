@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
+use crate::bloom::add_glow;
+use crate::environment::{Environment, Sky};
 use crate::light::{rig, Rig};
 use crate::model::Skin;
 use crate::scene::{Camera3d, Material, Object, Scene3d};
@@ -98,6 +100,10 @@ fn shade(
     lighting: &Lighting,
     ambient: Color,
 ) -> [f32; 3] {
+    if material.unlit {
+        let c = material.albedo;
+        return [c.r, c.g, c.b].map(|x| finite_or_zero(x).clamp(0.0, 1.0));
+    }
     let Some(n) = normal.normalized() else {
         return [0.0; 3];
     };
@@ -144,6 +150,8 @@ fn shade(
         let radiance = light.radiance * (part * seen * n_dot_l);
         out = out + mul(diffuse + specular, radiance);
     }
+    let e = material.emission;
+    out = (out + Vec3::new(e.r, e.g, e.b)) * lighting.exposure;
     [
         finite_or_zero(out.x).clamp(0.0, 1.0),
         finite_or_zero(out.y).clamp(0.0, 1.0),
@@ -175,6 +183,8 @@ fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
 struct Lighting {
     rig: Rig,
     maps: Maps,
+    /// What the light on surfaces is multiplied by.
+    exposure: f32,
 }
 
 struct Target {
@@ -216,6 +226,40 @@ fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
         .then_some(s)
 }
 
+/// Which way a triangle's picture runs in the world: along its `u` and against its `v`.
+fn tangents(tri: &[Screen; 3]) -> Option<(Vec3, Vec3)> {
+    let [a, b, c] = tri;
+    let (e1, e2) = (b.world - a.world, c.world - a.world);
+    let (d1, d2) = (b.uv - a.uv, c.uv - a.uv);
+    let det = d1.x * d2.y - d2.x * d1.y;
+    if !det.is_finite() || det.abs() <= 1e-12 {
+        return None;
+    }
+    let sign = det.signum();
+    let along_u = (e1 * d2.y - e2 * d1.y) * sign;
+    let against_v = (e1 * d2.x - e2 * d1.x) * sign;
+    Some((along_u, against_v))
+}
+
+/// The normal a normal map's texel gives a surface facing `normal`.
+fn bend(normal: Vec3, frame: (Vec3, Vec3), texel: [f32; 4], strength: f32) -> Vec3 {
+    let (along_u, against_v) = frame;
+    let Some(n) = normal.normalized() else {
+        return normal;
+    };
+    let Some(t) = (along_u - n * n.dot(along_u)).normalized() else {
+        return normal;
+    };
+    let mut up = n.cross(t);
+    if up.dot(against_v) < 0.0 {
+        up = -up;
+    }
+    let [r, g, b, _] = texel;
+    let out =
+        t * ((r * 2.0 - 1.0) * strength) + up * ((g * 2.0 - 1.0) * strength) + n * (b * 2.0 - 1.0);
+    out.normalized().unwrap_or(normal)
+}
+
 fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
     (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
 }
@@ -241,6 +285,7 @@ fn fill(
     let max_x = (a.x.max(b.x).max(c.x).ceil().max(0.0) as usize).min(target.width);
     let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as usize;
     let max_y = (a.y.max(b.y).max(c.y).ceil().max(0.0) as usize).min(target.height);
+    let frame = skin.normal.as_ref().and_then(|_| tangents(&tri));
     for y in min_y..max_y {
         for x in min_x..max_x {
             let p = (x as f32 + 0.5, y as f32 + 0.5);
@@ -270,13 +315,14 @@ fn fill(
             let world = a.world * w0 + b.world * w1 + c.world * w2;
             let normal = a.normal * w0 + b.normal * w1 + c.normal * w2;
             // The back of a two-sided surface is lit from its own side.
-            let normal = if back { -normal } else { normal };
+            let mut normal = if back { -normal } else { normal };
             let mut surface = *material;
+            // Pictures repeat outside 0..1, as glTF's default sampler does.
+            let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
+            let wrap = |v: f32| v - v.floor();
+            let texel = |t: &orbe_render::Texture| t.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
             if let Some(texture) = &skin.texture {
-                // Pictures repeat outside 0..1, as glTF's default sampler does.
-                let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
-                let wrap = |v: f32| v - v.floor();
-                let texel = texture.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
+                let texel = texel(texture);
                 if skin
                     .cutoff
                     .is_some_and(|c| texel[3] * material.albedo.a < c)
@@ -289,7 +335,21 @@ fn fill(
             } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
                 continue;
             }
-            let rgb = shade(
+            if let Some(map) = &skin.metal_rough {
+                let [_, rough, metal, _] = texel(map);
+                surface.roughness *= rough;
+                surface.metallic *= metal;
+            }
+            if let Some(glow) = &skin.glow {
+                let light = texel(glow);
+                surface.emission.r *= light[0];
+                surface.emission.g *= light[1];
+                surface.emission.b *= light[2];
+            }
+            if let (Some((map, strength)), Some(frame)) = (&skin.normal, frame) {
+                normal = bend(normal, frame, texel(map), *strength);
+            }
+            let mut rgb = shade(
                 world,
                 normal,
                 view.eye,
@@ -297,6 +357,13 @@ fn fill(
                 &view.lighting,
                 scene.ambient,
             );
+            if let Some(fog) = &scene.environment.fog {
+                let part = fog.amount((world - view.eye).length());
+                let into = [fog.color.r, fog.color.g, fog.color.b];
+                for (c, f) in rgb.iter_mut().zip(into) {
+                    *c += (finite_or_zero(f).clamp(0.0, 1.0) - *c) * part;
+                }
+            }
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
                 *d = depth;
                 *px = [rgb[0], rgb[1], rgb[2], 1.0];
@@ -360,6 +427,27 @@ fn draw_object(
     }
 }
 
+/// A colour as an opaque pixel of the target.
+fn opaque(c: Color) -> [f32; 4] {
+    let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
+    [part(c.r), part(c.g), part(c.b), 1.0]
+}
+
+/// Fills the target with the sky, seen along the way of each sample.
+fn draw_sky(sky: &Sky, view: &View, target: &mut Target) {
+    let (width, height) = (target.width.max(1), target.height as f32);
+    let camera = &view.camera.world;
+    let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
+    let (right, up, forward) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
+    let across = view.aspect / view.focal;
+    for (i, px) in target.color.iter_mut().enumerate() {
+        let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
+        let y = 1.0 - ((i / width) as f32 + 0.5) / height * 2.0;
+        let towards = right * (x * across) + up * (y / view.focal) + forward;
+        *px = opaque(sky.at(towards));
+    }
+}
+
 /// Draws `scene` into a new `width` x `height` image on a background of `clear`. Without a camera
 /// only the background is drawn. Edges are anti-aliased by drawing at twice the size and
 /// averaging, unless the image is too large for that.
@@ -388,7 +476,10 @@ pub fn render3d(
             0.0
         }
     };
-    let background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    let mut background = [premul(clear.r), premul(clear.g), premul(clear.b), alpha];
+    if let Some(c) = scene.environment.background {
+        background = opaque(c);
+    }
     let mut target = Target {
         width: w,
         height: h,
@@ -407,13 +498,21 @@ pub fn render3d(
         if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
             let rig = rig(scene);
             let maps = Maps::new(scene, &rig);
+            let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
             let view = View {
-                lighting: Lighting { rig, maps },
+                lighting: Lighting {
+                    rig,
+                    maps,
+                    exposure,
+                },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
                 aspect: width as f32 / height as f32,
                 eye: camera.world.transform_point(Vec3::ZERO),
             };
+            if let Some(sky) = &scene.environment.sky {
+                draw_sky(sky, &view, &mut target);
+            }
             for object in &scene.objects {
                 draw_object(object, scene, &view, &view_matrix, &mut target);
             }
@@ -438,12 +537,22 @@ pub fn render3d(
             pixels.push(acc.map(|v| v / n));
         }
     }
-    Image::from_premultiplied_linear(width, height, &pixels)
+    let image = Image::from_premultiplied_linear(width, height, &pixels)?;
+    Ok(finish(image, &scene.environment))
+}
+
+/// What is done to the finished picture, by this renderer and by the card's one.
+pub fn finish(image: Image, environment: &Environment) -> Image {
+    match &environment.glow {
+        Some(glow) => add_glow(image, glow),
+        None => image,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment::Fog;
     use crate::light::{rig, Light, LightKind, MAX_LIGHTS};
     use crate::mesh::Mesh;
     use std::sync::Arc;
@@ -473,6 +582,7 @@ mod tests {
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+            environment: Environment::default(),
         }
     }
 
@@ -507,6 +617,42 @@ mod tests {
     }
 
     #[test]
+    fn a_sky_is_drawn_behind_and_fog_takes_far_things() {
+        let mut s = scene(vec![cube_at(-30.0, 8.0, Color::new(1.0, 0.0, 0.0, 1.0))]);
+        s.environment.sky = Some(Sky {
+            top: Color::new(0.0, 0.0, 1.0, 1.0),
+            horizon: Color::new(1.0, 1.0, 1.0, 1.0),
+            ground: Color::new(0.0, 0.0, 0.0, 1.0),
+        });
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        let (top, low) = (img.pixel(16, 0).unwrap(), img.pixel(16, 31).unwrap());
+        assert!(top[2] > top[0], "{top:?}");
+        assert!(low[0] == low[2] && low[0] < top[2], "{low:?}");
+        let clear = img.pixel(16, 16).unwrap();
+        s.environment.fog = Some(Fog {
+            color: Color::new(0.0, 1.0, 0.0, 1.0),
+            density: 1.0,
+        });
+        let hidden = render3d(&s, 32, 32, CLEAR).unwrap().pixel(16, 16).unwrap();
+        assert!(clear[0] > clear[1], "{clear:?}");
+        assert_eq!(hidden, [0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn exposure_dims_surfaces_and_a_background_replaces_the_clear_one() {
+        let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(0.5, 0.5, 0.5, 1.0))]);
+        let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
+        s.environment = Environment {
+            background: Some(Color::new(0.0, 1.0, 0.0, 1.0)),
+            exposure: 0.25,
+            ..Environment::default()
+        };
+        let img = render3d(&s, 16, 16, CLEAR).unwrap();
+        assert!(img.pixel(8, 8).unwrap()[0] < lit[0]);
+        assert_eq!(img.pixel(0, 0), Some([0, 255, 0, 255]));
+    }
+
+    #[test]
     fn the_light_direction_matters() {
         let mut s = scene(vec![cube_at(-3.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0))]);
         let lit = render3d(&s, 16, 16, CLEAR).unwrap().pixel(8, 8).unwrap();
@@ -530,6 +676,8 @@ mod tests {
                 albedo: Color::new(0.9, 0.2, 0.2, 1.0),
                 metallic: 0.0,
                 roughness: 0.3,
+                unlit: false,
+                emission: Color::new(0.0, 0.0, 0.0, 1.0),
             },
             skin: Default::default(),
             source: None,
@@ -683,6 +831,7 @@ mod tests {
                 ..Camera3d::default()
             }),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
+            environment: Environment::default(),
         }
     }
 
@@ -804,5 +953,56 @@ mod tests {
         }];
         assert!(rig(&s).views.is_empty());
         render3d(&s, 16, 16, CLEAR).unwrap();
+    }
+
+    #[test]
+    fn a_glowing_surface_shows_without_light() {
+        let material = Material {
+            albedo: Color::new(0.0, 0.0, 0.0, 1.0),
+            emission: Color::new(0.5, 0.25, 0.0, 1.0),
+            ..Material::default()
+        };
+        let rig = Rig::default();
+        let maps = Maps::new(&Scene3d::default(), &rig);
+        let lighting = Lighting {
+            rig,
+            maps,
+            exposure: 1.0,
+        };
+        let eye = Vec3::new(0.0, 0.0, 2.0);
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let [r, g, b] = shade(
+            Vec3::ZERO,
+            Vec3::new(0.0, 0.0, 1.0),
+            eye,
+            &material,
+            &lighting,
+            black,
+        );
+        assert!((r - 0.5).abs() < 1e-6 && (g - 0.25).abs() < 1e-6 && b == 0.0);
+    }
+}
+
+#[cfg(test)]
+mod map_tests {
+    use super::*;
+
+    #[test]
+    fn a_normal_map_tilts_towards_the_side_its_texel_says() {
+        // The picture runs along +x, and its "up" is +y.
+        let frame = (Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0));
+        let facing = Vec3::new(0.0, 0.0, 1.0);
+        let right = bend(facing, frame, [1.0, 0.5, 0.75, 1.0], 1.0);
+        assert!(right.x > 0.5 && right.y.abs() < 0.01 && right.z > 0.0);
+        let up = bend(facing, frame, [0.5, 1.0, 0.75, 1.0], 1.0);
+        assert!(up.y > 0.5 && up.x.abs() < 0.01);
+        let flat = bend(facing, frame, [0.5, 0.5, 1.0, 1.0], 1.0);
+        assert!((flat - facing).length() < 0.01);
+        // No strength, or a frame of no size, leaves the surface as it was.
+        assert!((bend(facing, frame, [1.0, 0.5, 1.0, 1.0], 0.0) - facing).length() < 0.01);
+        assert_eq!(
+            bend(facing, (Vec3::ZERO, Vec3::ZERO), [1.0; 4], 1.0),
+            facing
+        );
     }
 }

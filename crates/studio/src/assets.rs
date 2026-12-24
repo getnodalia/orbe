@@ -200,7 +200,7 @@ fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
 /// The file a `mesh` value names: a `.glb`, `.gltf` or `.obj` inside the project.
 pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
     let lower = value.to_ascii_lowercase();
-    let extension = ["gltf", "obj"]
+    let extension = ["gltf", "obj", "png", "jpg", "jpeg", "svg"]
         .into_iter()
         .find(|e| lower.ends_with(&format!(".{e}")))
         .unwrap_or("glb");

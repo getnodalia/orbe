@@ -317,3 +317,18 @@ fn several_nodes_are_picked_copied_duplicated_and_removed_together() {
     e.select(Some(root));
     assert!(e.remove_picked().is_err());
 }
+
+#[test]
+fn moving_several_nodes_is_one_undo_step() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    let b = e.add_node(root, "Node2D").unwrap();
+    for x in [1.0, 2.0] {
+        let at = Variant::Vec2(Vec2::new(x, 0.0));
+        e.set_positions(&[(a, at.clone()), (b, at)]).unwrap();
+    }
+    assert!(e.undo());
+    assert_eq!(e.tree().property(a, "position"), None);
+    assert_eq!(e.tree().property(b, "position"), None);
+}

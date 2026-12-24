@@ -12,7 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Camera3d, Light, LightKind, Material, Mesh, Object, Scene3d, Skin, MAX_LIGHTS,
+    render3d, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d, Skin,
+    Sky, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -40,6 +41,8 @@ fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
             albedo,
             metallic: 0.3,
             roughness: 0.35,
+            unlit: false,
+            emission: Color::new(0.0, 0.0, 0.0, 1.0),
         },
         skin,
         source: None,
@@ -62,6 +65,7 @@ fn scene() -> Scene3d {
         texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
         cutoff: Some(0.5),
         double_sided: true,
+        ..Skin::default()
     };
     let cube = Mesh::cuboid(Vec3::new(1.2, 1.2, 1.2)).unwrap();
     let uvs = (0..cube.positions().len())
@@ -106,6 +110,7 @@ fn scene() -> Scene3d {
         ],
         camera: Some(Camera3d::default()),
         ambient: Color::new(0.1, 0.1, 0.1, 1.0),
+        environment: Environment::default(),
     }
 }
 
@@ -119,6 +124,48 @@ fn differing(a: &Image, b: &Image, by: u8) -> f64 {
     off as f64 / f64::from(a.width() * a.height())
 }
 
+/// A normal map of four tilts and a glow picture, on the sphere-sized cube that already has
+/// coordinates.
+#[test]
+fn normal_and_glow_maps_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let map = |bytes: [[u8; 4]; 4]| Arc::new(Texture::from_data8(2, 2, &bytes.concat()).unwrap());
+    let normals = map([
+        [200, 128, 230, 255],
+        [56, 128, 230, 255],
+        [128, 200, 230, 255],
+        [128, 56, 230, 255],
+    ]);
+    let glow = map([
+        [255, 0, 0, 255],
+        [0, 0, 0, 255],
+        [0, 0, 0, 255],
+        [0, 255, 0, 255],
+    ]);
+    let plain = scene();
+    let mut mapped = plain.clone();
+    let cube = &mut mapped.objects[1];
+    cube.skin.normal = Some((normals, 1.0));
+    cube.skin.glow = Some(glow);
+    cube.material.emission = Color::new(0.5, 0.5, 0.5, 1.0);
+    cube.material.metallic = 1.0;
+    cube.material.roughness = 0.8;
+    cube.skin.metal_rough = Some(map([
+        [0, 80, 255, 255],
+        [0, 255, 0, 255],
+        [0, 160, 128, 255],
+        [0, 60, 40, 255],
+    ]));
+    for (w, h) in [(160, 120), (97, 131)] {
+        let reference = render3d(&mapped, w, h, CLEAR).unwrap();
+        let drawn = gpu.render3d(&mapped, w, h, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.02, "{w}x{h}: {share} of the pixels differ");
+        let without = render3d(&plain, w, h, CLEAR).unwrap();
+        assert!(differing(&reference, &without, 8) > 0.02);
+    }
+}
+
 #[test]
 fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
     let Some(gpu) = gpu() else { return };
@@ -130,6 +177,30 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
         // Only samples exactly on an edge may fall to the other side.
         assert!(share < 0.005, "{w}x{h}: {share} of the pixels differ");
     }
+    // Sky, fog and exposure agree too.
+    let mut outdoors = scene.clone();
+    outdoors.environment = Environment {
+        background: None,
+        glow: Some(orbe_render3d::Glow {
+            intensity: 1.0,
+            threshold: 0.5,
+        }),
+        sky: Some(Sky {
+            top: Color::new(0.1, 0.2, 0.6, 1.0),
+            horizon: Color::new(0.6, 0.6, 0.6, 1.0),
+            ground: Color::new(0.1, 0.08, 0.05, 1.0),
+        }),
+        fog: Some(Fog {
+            color: Color::new(0.5, 0.55, 0.6, 1.0),
+            density: 0.15,
+        }),
+        exposure: 0.8,
+    };
+    let reference = render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 3);
+    assert!(share < 0.005, "outdoors: {share} of the pixels differ");
+    assert!(differing(&reference, &render3d(&scene, 160, 120, CLEAR).unwrap(), 8) > 0.2);
     // The second picture of the same scene comes from what is already on the card.
     let again = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
     assert_eq!(again, gpu.render3d(&scene, 160, 120, CLEAR).unwrap());

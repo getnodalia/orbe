@@ -67,6 +67,18 @@ pub struct Surface {
     pub cutoff: Option<f32>,
     /// Both sides of each triangle are seen.
     pub double_sided: bool,
+    /// Light the surface gives off, in linear light.
+    pub emissive: [f32; 3],
+    /// The picture that varies the roughness (in green) and the metal (in blue) point by point,
+    /// an index into [`Model::images`].
+    pub metal_rough_image: Option<usize>,
+    /// The picture that colours that light, an index into [`Model::images`].
+    pub emissive_image: Option<usize>,
+    /// The picture that tilts the surface point by point (a tangent-space normal map, `+Y` up),
+    /// an index into [`Model::images`].
+    pub normal_image: Option<usize>,
+    /// How strongly the normal picture tilts it.
+    pub normal_scale: f32,
 }
 
 impl Default for Surface {
@@ -78,6 +90,11 @@ impl Default for Surface {
             image: None,
             cutoff: None,
             double_sided: false,
+            emissive: [0.0; 3],
+            metal_rough_image: None,
+            emissive_image: None,
+            normal_image: None,
+            normal_scale: 1.0,
         }
     }
 }

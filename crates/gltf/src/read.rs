@@ -290,6 +290,25 @@ impl Reader<'_> {
             let cutoff = m.get("alphaCutoff").and_then(Value::as_f64).unwrap_or(0.5);
             out.cutoff = Some(cutoff as f32);
         }
+        if let Some(e) = floats::<3>(m, "emissiveFactor") {
+            let strength = m
+                .get("extensions")
+                .and_then(|x| x.get("KHR_materials_emissive_strength"))
+                .and_then(|x| x.get("emissiveStrength"))
+                .and_then(Value::as_f64)
+                .map_or(1.0, |v| (v as f32).clamp(0.0, 16.0));
+            out.emissive = e.map(|c| c.clamp(0.0, 1.0) * strength);
+        }
+        if let Some(texture) = m.get("emissiveTexture") {
+            out.emissive_image = self.picture(texture, open);
+        }
+        if let Some(texture) = m.get("normalTexture") {
+            out.normal_image = self.picture(texture, open);
+            out.normal_scale = texture
+                .get("scale")
+                .and_then(Value::as_f64)
+                .map_or(1.0, |v| (v as f32).clamp(-8.0, 8.0));
+        }
         let Some(pbr) = m.get("pbrMetallicRoughness") else {
             return out;
         };
@@ -304,8 +323,8 @@ impl Reader<'_> {
         };
         out.metallic = factor("metallicFactor");
         out.roughness = factor("roughnessFactor");
-        if pbr.get("metallicRoughnessTexture").is_some() || m.get("normalTexture").is_some() {
-            self.warn("roughness, metal and normal pictures are not drawn yet");
+        if let Some(texture) = pbr.get("metallicRoughnessTexture") {
+            out.metal_rough_image = self.picture(texture, open);
         }
         if let Some(t) = pbr.get("baseColorTexture") {
             out.image = self.picture(t, open);

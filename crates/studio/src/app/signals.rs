@@ -69,7 +69,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "Area2D" | "Area3D" => &["entered", "exited"],
         "Timer" => &["timeout"],
         "AnimationPlayer" | "AnimatedSprite2D" => &["animation_finished"],
-        "PathFollow2D" => &["path_finished"],
+        "PathFollow2D" | "PathFollow3D" => &["path_finished"],
         "NavigationAgent2D" | "NavigationAgent3D" => &["target_reached"],
         _ => &[],
     };

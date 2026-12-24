@@ -49,6 +49,7 @@ mod joints;
 mod motion;
 mod navigation;
 mod rays;
+mod remote;
 mod rows;
 mod sound;
 mod space;
@@ -878,6 +879,7 @@ impl Game {
                 measure,
             },
         );
+        remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }

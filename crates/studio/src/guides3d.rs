@@ -51,6 +51,37 @@ fn placed(figure: &Figure, by: Mat4) -> Vec<(Vec3, Vec3)> {
         .collect()
 }
 
+/// The line a `Path3D` draws, with a small cross on each of its points.
+fn way(tree: &SceneTree, h: Handle<Node>) -> Vec<(Vec3, Vec3)> {
+    let Some(Variant::Array(items)) = tree.property(h, "points") else {
+        return Vec::new();
+    };
+    let world = world_transform(tree, h);
+    let mut points: Vec<Vec3> = items
+        .iter()
+        .take(MAX_GUIDES)
+        .filter_map(|v| match v {
+            Variant::Vec3(p) => Some(world.transform_point(*p)),
+            _ => None,
+        })
+        .filter(|p| p.is_finite())
+        .collect();
+    let mut lines = Vec::new();
+    for p in &points {
+        for side in [Vec3::X, Vec3::Y, Vec3::Z] {
+            lines.push((*p - side * 0.08, *p + side * 0.08));
+        }
+    }
+    if flag(tree, h, "closed", false) {
+        points.extend(points.first().copied());
+    }
+    lines.extend(points.windows(2).filter_map(|pair| match pair {
+        [a, b] => Some((*a, *b)),
+        _ => None,
+    }));
+    lines
+}
+
 fn has_sign(kind: &str) -> bool {
     kind == "Camera3D" || kind.ends_with("Light3D") || kind.ends_with("Joint3D")
 }
@@ -133,6 +164,11 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
         } else if has_shapes(kind) && sources(tree, h).first() == Some(&h) {
             Looks::Lines {
                 lines: placed(&figure(tree, h), world_transform(tree, h)),
+                active: true,
+            }
+        } else if kind == "Path3D" {
+            Looks::Lines {
+                lines: way(tree, h),
                 active: true,
             }
         } else if matches!(kind, "RayCast3D" | "ShapeCast3D") {

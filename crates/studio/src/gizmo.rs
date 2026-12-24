@@ -120,7 +120,7 @@ impl Drag {
 }
 
 /// Where the two handles of a node are, in screen points: the scale handle at the corner of its
-/// outline farthest from its origin, the rotate handle beyond that distance along the node's
+/// outline farthest from its origin, the rotate handle just past the outline along the node's
 /// own upward direction. `None` when there is nothing to hold on to.
 pub fn handles(
     origin: Vec2,
@@ -137,11 +137,14 @@ pub fn handles(
     if !origin.is_finite() || !length.is_finite() || length < 1e-6 {
         return None;
     }
-    let reach = distance(origin, far) + reach_beyond;
-    let rotate = Vec2::new(
-        origin.x + up.x / length * reach,
-        origin.y + up.y / length * reach,
-    );
+    let (x, y) = (up.x / length, up.y / length);
+    let above = corners
+        .iter()
+        .map(|c| (c.x - origin.x) * x + (c.y - origin.y) * y)
+        .filter(|d| d.is_finite())
+        .fold(0.0, f32::max);
+    let reach = above + reach_beyond;
+    let rotate = Vec2::new(origin.x + x * reach, origin.y + y * reach);
     Some((far, rotate))
 }
 
@@ -238,7 +241,7 @@ mod tests {
     }
 
     #[test]
-    fn the_handles_sit_beyond_the_far_corner() {
+    fn the_scale_handle_takes_the_far_corner_and_the_turn_one_sits_above() {
         let o = Vec2::new(0.0, 0.0);
         let corners = [
             Vec2::new(0.0, 0.0),
@@ -247,7 +250,8 @@ mod tests {
         ];
         let (far, turn) = handles(o, Vec2::new(0.0, -1.0), &corners, 20.0).unwrap();
         assert_eq!(far, Vec2::new(30.0, 40.0));
-        assert_eq!(turn, Vec2::new(0.0, -70.0));
+        // Nothing of the outline is above the origin, so the turn handle stays close to it.
+        assert_eq!(turn, Vec2::new(0.0, -20.0));
         assert!(handles(o, Vec2::ZERO, &corners, 20.0).is_none());
         assert!(handles(o, Vec2::new(0.0, -1.0), &[], 20.0).is_none());
     }

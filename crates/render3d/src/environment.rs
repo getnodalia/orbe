@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: MIT
+//! What surrounds a 3D scene: its background or sky, the light that comes from everywhere, fog
+//! and exposure. A `WorldEnvironment` node says them.
+
+use orbe_core::Handle;
+use orbe_math::{Color, Vec3};
+use orbe_scene::{Node, SceneTree};
+
+use crate::scene::{color, float};
+use orbe_core::Variant;
+
+/// The sky drawn behind everything: a horizon that turns into the sky above and the ground below.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sky {
+    /// Straight up.
+    pub top: Color,
+    /// All around, level with the eye.
+    pub horizon: Color,
+    /// Straight down.
+    pub ground: Color,
+}
+
+impl Sky {
+    /// The colour seen towards `direction`, which need not be of length one.
+    pub fn at(&self, direction: Vec3) -> Color {
+        let up = direction.normalized().map_or(0.0, |d| d.y);
+        let (other, t) = if up >= 0.0 {
+            (self.top, up)
+        } else {
+            (self.ground, -up)
+        };
+        // The change is quicker near the horizon, as in a clear sky.
+        mix(self.horizon, other, t.clamp(0.0, 1.0).sqrt())
+    }
+}
+
+/// Fog that thickens with distance from the eye.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Fog {
+    /// What far things fade into.
+    pub color: Color,
+    /// How fast they fade, per unit of distance.
+    pub density: f32,
+}
+
+impl Fog {
+    /// The share of the fog's colour at `distance`.
+    pub fn amount(&self, distance: f32) -> f32 {
+        let a = 1.0 - (-self.density * distance).exp();
+        if a.is_finite() {
+            a.clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    }
+}
+
+/// The glow around bright things.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Glow {
+    /// How much light spreads out.
+    pub intensity: f32,
+    /// How bright something has to be, in linear light up to 1, before it glows.
+    pub threshold: f32,
+}
+
+/// What a `WorldEnvironment` adds to a scene.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Environment {
+    /// A plain background in place of the one the picture was asked for.
+    pub background: Option<Color>,
+    /// The sky, drawn in place of the background.
+    pub sky: Option<Sky>,
+    /// The fog.
+    pub fog: Option<Fog>,
+    /// What the light on surfaces is multiplied by.
+    pub exposure: f32,
+    /// The glow.
+    pub glow: Option<Glow>,
+}
+
+impl Default for Environment {
+    fn default() -> Self {
+        Environment {
+            background: None,
+            sky: None,
+            fog: None,
+            exposure: 1.0,
+            glow: None,
+        }
+    }
+}
+
+fn mix(a: Color, b: Color, t: f32) -> Color {
+    Color::new(
+        a.r + (b.r - a.r) * t,
+        a.g + (b.g - a.g) * t,
+        a.b + (b.b - a.b) * t,
+        a.a + (b.a - a.a) * t,
+    )
+}
+
+fn on(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
+    matches!(tree.property(h, key), Some(Variant::Bool(true)))
+}
+
+/// Reads the `WorldEnvironment` node `h`: the environment, and the ambient light if it says one.
+pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Color>) {
+    let at_least_zero = |key: &str, or: f32| float(tree, h, key).unwrap_or(or).max(0.0);
+    let sky = on(tree, h, "sky_enabled").then(|| Sky {
+        top: color(tree, h, "sky_top_color").unwrap_or(Color::new(0.12, 0.17, 0.26, 1.0)),
+        horizon: color(tree, h, "sky_horizon_color").unwrap_or(Color::new(0.37, 0.39, 0.41, 1.0)),
+        ground: color(tree, h, "ground_color").unwrap_or(Color::new(0.033, 0.023, 0.015, 1.0)),
+    });
+    let fog = on(tree, h, "fog_enabled").then(|| Fog {
+        color: color(tree, h, "fog_light_color").unwrap_or(Color::new(0.23, 0.27, 0.33, 1.0)),
+        density: at_least_zero("fog_density", 0.01),
+    });
+    // Pictures end at full white, so a threshold above that would never glow.
+    let glow = on(tree, h, "glow_enabled").then(|| Glow {
+        intensity: at_least_zero("glow_intensity", 0.8),
+        threshold: at_least_zero("glow_hdr_threshold", 0.8).min(0.95),
+    });
+    let ambient = color(tree, h, "ambient_light_color").map(|c| {
+        let e = at_least_zero("ambient_light_energy", 1.0);
+        Color::new(c.r * e, c.g * e, c.b * e, 1.0)
+    });
+    let environment = Environment {
+        background: color(tree, h, "background_color"),
+        sky,
+        fog,
+        exposure: at_least_zero("tonemap_exposure", 1.0),
+        glow,
+    };
+    (environment, ambient)
+}

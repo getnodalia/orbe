@@ -10,7 +10,7 @@ use orbe_collision::{
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_physics::{
-    gap, BodyDef, BodyId, BodyKind, JointDef, JointId, JointKind, Placed, Shape, World,
+    gap, BodyDef, BodyId, BodyKind, JointDef, JointId, JointKind, Piece, Placed, Shape, World,
 };
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
@@ -31,6 +31,23 @@ pub(crate) struct Region {
     /// What all of them are within.
     least: Vec2,
     most: Vec2,
+}
+
+impl Region {
+    /// The shapes with the box around all of them; none without shapes.
+    fn around(shapes: Vec<Placed>) -> Option<Region> {
+        let mut bounds = shapes.iter().map(Placed::bounds);
+        let (mut least, mut most) = bounds.next()?;
+        for (lo, hi) in bounds {
+            least = Vec2::new(least.x.min(lo.x), least.y.min(lo.y));
+            most = Vec2::new(most.x.max(hi.x), most.y.max(hi.y));
+        }
+        (least.is_finite() && most.is_finite()).then_some(Region {
+            shapes,
+            least,
+            most,
+        })
+    }
 }
 
 /// Whether `h` is a tile layer that blocks bodies.
@@ -264,17 +281,27 @@ impl Space for World {
             .filter(|p| p.valid())
             .map(|p| Placed::new(p, at.position, at.angle))
             .collect();
-        let mut bounds = shapes.iter().map(Placed::bounds);
-        let (mut least, mut most) = bounds.next()?;
-        for (lo, hi) in bounds {
-            least = Vec2::new(least.x.min(lo.x), least.y.min(lo.y));
-            most = Vec2::new(most.x.max(hi.x), most.y.max(hi.y));
+        Region::around(shapes)
+    }
+
+    fn solid_region(tree: &SceneTree, h: Handle<Node>) -> Option<Region> {
+        if !solid(tree, h) {
+            return None;
         }
-        (least.is_finite() && most.is_finite()).then_some(Region {
-            shapes,
-            least,
-            most,
-        })
+        let size = orbe_tiles::tile_size(tree, h);
+        let origin = origin(tree, h);
+        let shapes = orbe_tiles::blocks(&orbe_tiles::cells(tree, h))
+            .iter()
+            .map(|block| {
+                let half = Vec2::new(block.w as f32 * size.x * 0.5, block.h as f32 * size.y * 0.5);
+                let centre = Vec2::new(
+                    origin.x + block.x as f32 * size.x + half.x,
+                    origin.y + block.y as f32 * size.y + half.y,
+                );
+                Placed::new(&Piece::from(Shape::Box { half }), centre, 0.0)
+            })
+            .collect();
+        Region::around(shapes)
     }
 
     fn overlap(a: &Region, b: &Region) -> bool {
