@@ -3,7 +3,9 @@
 //! `NinePatchRect`.
 
 use crate::draw::FULL_UV;
+use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
+use orbe_scene::{Node, SceneTree};
 
 /// Properties that name an image file.
 pub const PICTURE_KEYS: [&str; 6] = [
@@ -14,6 +16,19 @@ pub const PICTURE_KEYS: [&str; 6] = [
     "texture_disabled",
     "texture_focused",
 ];
+
+/// Every image file the node `h` names: those of [`PICTURE_KEYS`] and the icons of its rows.
+pub fn picture_paths(tree: &SceneTree, h: Handle<Node>) -> Vec<&str> {
+    let named = |key: &str| match tree.property(h, key) {
+        Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
+        _ => None,
+    };
+    let mut out: Vec<&str> = PICTURE_KEYS.iter().filter_map(|k| named(k)).collect();
+    out.extend(
+        (0..orbe_ui::row_count(tree, h)).filter_map(|row| named(&format!("item_{row}/icon"))),
+    );
+    out
+}
 
 /// Most tiles one picture is repeated into; past that it is stretched.
 const MAX_TILES: f32 = 4096.0;

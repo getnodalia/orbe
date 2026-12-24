@@ -12,6 +12,7 @@
 - **Multijugador.** Un jugador abre la partida con `net_host` y los demás se unen con `net_join`; se envían valores con `net_send` y el motor avisa con `_peer_joined`, `_peer_left` y `_net_message`. Va por TCP y sin cifrado: pensado para redes de confianza.
 - **Listas de selección múltiple.** `ItemList` admite `select_mode`: con `Ctrl` y `Mayús`, o marcando con cada clic, y avisa con `_multi_selected`.
 - **Curvas de tonos.** `WorldEnvironment` admite Reinhard, cinematográfica y ACES, para que las luces fuertes no se quemen.
+- **Iconos en listas y árboles.** Cada fila puede llevar una imagen (`item_<n>/icon`).
 
 ## English
 
@@ -36,3 +37,4 @@
 - **Multiplayer.** One player hosts with `net_host` and the others join with `net_join`; they send values with `net_send` and the engine calls `_peer_joined`, `_peer_left` and `_net_message`. It runs over TCP without encryption: meant for networks you trust.
 - **Lists that take several.** `ItemList` honours `select_mode`: with `Ctrl` and `Shift`, or switching a row with every click, and calls `_multi_selected`.
 - **Tone curves.** `WorldEnvironment` offers Reinhard, filmic and ACES, so strong lights do not burn out.
+- **Icons in lists and trees.** Each row can carry a picture (`item_<n>/icon`).

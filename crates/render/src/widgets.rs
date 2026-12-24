@@ -703,11 +703,12 @@ impl Painter<'_> {
             if chosen {
                 self.boxed(mark, [1.0, y, s.view.x - 2.0, height], FACE_PRESSED);
             }
-            let left = orbe_ui::row_indent(self.tree, h, row);
+            let mut left = orbe_ui::row_indent(self.tree, h, row);
             if orbe_ui::row_folds(self.tree, h, row) {
                 let folded = orbe_ui::row_is_folded(self.tree, h, row);
                 self.fold_mark(left - orbe_ui::INDENT / 2.0 - 2.0, y + height / 2.0, folded);
             }
+            left += self.row_icon(row, left, y, height);
             let room = s.view.x - left - FIELD_PADDING;
             let (text, _) = self.fitting(orbe_ui::row_text(self.tree, h, row), room);
             let ink = if chosen { picked } else { usual };
@@ -830,6 +831,23 @@ impl Painter<'_> {
             };
             self.shape(x, y, shape, tint);
         }
+    }
+
+    /// Draws the icon of a row (`item_<number>/icon`), as tall as the row allows, and returns the
+    /// room it takes.
+    fn row_icon(&mut self, row: usize, x: f32, y: f32, height: f32) -> f32 {
+        let Some(texture) = self.image(&format!("item_{row}/icon")) else {
+            return 0.0;
+        };
+        let box_side = (height - 4.0).max(0.0);
+        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let mut pieces = stretched(natural, Vec2::new(box_side, box_side), 5);
+        for p in &mut pieces {
+            p.to[0] += x;
+            p.to[1] += y + 2.0;
+        }
+        self.pieces(&texture, pieces);
+        box_side + 4.0
     }
 
     /// The image named by `key`, spread as `stretch_mode` says.
@@ -1107,6 +1125,29 @@ mod tests {
 
     fn float(f: f64) -> Variant {
         Variant::Float(f)
+    }
+
+    #[test]
+    fn a_row_of_a_list_shows_its_icon_before_its_text() {
+        use crate::{build_draw_list_with, Shape, Texture, Textures};
+        let mut t = SceneTree::new("List", "ItemList").unwrap();
+        let r = t.root();
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(80.0, 30.0)))
+            .unwrap();
+        t.set_property(r, "item_count", Variant::Int(1)).unwrap();
+        t.set_property(r, "item_0/icon", Variant::Str("red.png".into()))
+            .unwrap();
+        assert_eq!(crate::picture_paths(&t, r), ["red.png"]);
+        let mut images = Textures::new();
+        images.insert(
+            "red.png",
+            Texture::from_rgba8(1, 1, &[255, 0, 0, 255]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &images);
+        assert!(list
+            .items
+            .iter()
+            .any(|i| matches!(i.shape, Shape::Sprite { .. })));
     }
 
     #[test]
