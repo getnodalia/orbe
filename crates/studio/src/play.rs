@@ -176,6 +176,10 @@ impl Play {
     }
 
     /// The sounds the game asked for since the last call.
+    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
+        self.game.take_bus_volumes()
+    }
+
     pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
         self.game.take_sounds()
     }

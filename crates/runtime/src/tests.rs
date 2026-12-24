@@ -289,6 +289,8 @@ fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
             stream: "res://boom.wav".into(),
             volume: 0.5,
             pan: 0.0,
+            pitch: 1.0,
+            bus: String::new(),
             looping: true,
         }]
     );
@@ -2091,4 +2093,20 @@ fn _ready() {
     game.update(1.0 / 60.0);
     assert!(game.failures().is_empty(), "{:?}", game.failures());
     assert_eq!(game.log(), ["0", "[12, ana]", "none"]);
+}
+
+#[test]
+fn a_script_sets_the_volume_of_a_bus() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("set_bus_volume(\"Music\", 9)\nlet heard = bus_volume(\"Music\")\nlet other = bus_volume(\"Effects\")\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert_eq!(game.take_bus_volumes(), [("Music".to_string(), 4.0)]);
+    assert!(game.take_bus_volumes().is_empty());
 }

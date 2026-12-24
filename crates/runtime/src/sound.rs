@@ -8,6 +8,8 @@
 //! |---|---|
 //! | `stream` | The sound file, a path the front end resolves (`res://` or relative) |
 //! | `volume` | Loudness, `1` by default |
+//! | `pitch` | How fast it plays, and so how high: `1` by default, `2` an octave up |
+//! | `bus` | The group whose volume scripts set with `set_bus_volume`, such as `Music` |
 //! | `loop` | Whether the sound repeats until the game stops, `false` by default |
 //! | `autoplay` | Whether it starts with the game, `false` by default |
 //! | `playing` | Set it to `true` (from a script, an animation, the editor) to start the sound; it reads `false` again once the request is made |
@@ -28,10 +30,14 @@
 use orbe_core::{Handle, Variant};
 use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Most sound requests kept between two calls of [`crate::Game::take_sounds`]; later ones are
 /// dropped, so a front end that never listens does not grow without limit.
 pub const MAX_PENDING: usize = 256;
+
+/// Most buses a game gives volumes to.
+const MAX_BUSES: usize = 64;
 
 /// The node kind that plays sounds.
 pub const KIND: &str = "AudioStreamPlayer";
@@ -59,8 +65,12 @@ pub struct SoundRequest {
     pub volume: f32,
     /// Where it is heard, from `-1` (left) to `1` (right).
     pub pan: f32,
+    /// How fast it plays; above zero, `1` as recorded.
+    pub pitch: f32,
     /// Whether the sound repeats.
     pub looping: bool,
+    /// The bus it plays on; empty for the master one.
+    pub bus: String,
 }
 
 fn number(tree: &SceneTree, h: Handle<Node>, key: &str, unset: f32) -> f32 {
@@ -150,6 +160,9 @@ fn placed_3d(tree: &SceneTree, h: Handle<Node>) -> (f32, f32) {
 pub(crate) struct Sounds {
     players: Vec<Handle<Node>>,
     pending: Vec<SoundRequest>,
+    buses: BTreeMap<String, f32>,
+    /// Bus volumes set since the front end last asked.
+    changed: BTreeSet<String>,
 }
 
 fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
@@ -203,9 +216,44 @@ impl Sounds {
                 stream: stream.clone(),
                 volume: volume * gain,
                 pan,
+                pitch: number(tree, h, "pitch", 1.0),
                 looping: flag(tree, h, "loop"),
+                bus: match tree.property(h, "bus") {
+                    Some(Variant::Str(bus)) => bus.clone(),
+                    _ => String::new(),
+                },
             });
         }
+    }
+
+    /// Sets the volume of a bus, from `0` to `4`. Says why not when it cannot.
+    pub(crate) fn set_bus(&mut self, name: &str, volume: f64) -> Result<(), String> {
+        if name.is_empty() || !volume.is_finite() {
+            return Err("a bus has a name and a finite volume".into());
+        }
+        if self.buses.len() >= MAX_BUSES && !self.buses.contains_key(name) {
+            return Err(format!("there are {MAX_BUSES} buses at most"));
+        }
+        let volume = volume.clamp(0.0, 4.0) as f32;
+        self.buses.insert(name.to_string(), volume);
+        self.changed.insert(name.to_string());
+        Ok(())
+    }
+
+    /// The volume of a bus, `1` while nothing has set it.
+    pub(crate) fn bus(&self, name: &str) -> f32 {
+        self.buses.get(name).copied().unwrap_or(1.0)
+    }
+
+    /// The buses whose volume changed since the last call, with their volumes.
+    pub(crate) fn take_buses(&mut self) -> Vec<(String, f32)> {
+        std::mem::take(&mut self.changed)
+            .into_iter()
+            .map(|name| {
+                let volume = self.bus(&name);
+                (name, volume)
+            })
+            .collect()
     }
 
     pub(crate) fn take(&mut self) -> Vec<SoundRequest> {

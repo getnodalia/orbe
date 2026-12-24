@@ -13,7 +13,7 @@ use std::process::{Command, ExitCode};
 const LAYERS: &[(&str, u8)] = &[
     ("orbe-math", 0),
     ("orbe-image", 0),
-    ("orbe-gltf", 1),
+    ("orbe-gltf", 2),
     ("orbe-core", 1),
     ("orbe-scene", 2),
     ("orbe-classes", 2),

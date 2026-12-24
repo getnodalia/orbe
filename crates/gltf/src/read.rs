@@ -3,8 +3,9 @@
 
 use crate::access::{error, index, item, numbers, view};
 use crate::{
-    base64, GltfError, Model, Part, Surface, MAX_BYTES, MAX_PARTS, MAX_PART_VERTICES, MAX_VERTICES,
+    GltfError, Model, Part, Surface, MAX_BYTES, MAX_PARTS, MAX_PART_VERTICES, MAX_VERTICES,
 };
+use orbe_core::base64;
 use orbe_math::{Mat4, Quat, Vec3};
 use serde_json::Value;
 

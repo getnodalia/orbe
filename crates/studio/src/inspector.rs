@@ -535,6 +535,35 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "Parallax2D" => out.push(Section {
+            title: "Parallax",
+            specs: vec![
+                spec(
+                    "scroll_scale",
+                    "Follows the view",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(1.0, 1.0)),
+                ),
+                spec(
+                    "scroll_offset",
+                    "Offset",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::ZERO),
+                ),
+                spec(
+                    "autoscroll",
+                    "Moves by itself",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::ZERO),
+                ),
+                spec(
+                    "repeat_size",
+                    "Repeats every",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::ZERO),
+                ),
+            ],
+        }),
         "PathFollow2D" => out.push(Section {
             title: "Following a path",
             specs: vec![
@@ -924,6 +953,13 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.0, 8.0, 0.01),
                         Variant::Float(1.0),
                     ),
+                    spec(
+                        "pitch",
+                        "Pitch",
+                        between(0.01, 16.0, 0.01),
+                        Variant::Float(1.0),
+                    ),
+                    spec("bus", "Bus", Field::Text, Variant::Str(String::new())),
                     spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
                     spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
                 ],

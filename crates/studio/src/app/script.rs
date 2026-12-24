@@ -83,6 +83,11 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
     ("time()", "Seconds since the game began"),
     (
+        "set_bus_volume(bus, volume)",
+        "How loud the sounds of a bus are",
+    ),
+    ("bus_volume(bus)", "The volume of a bus"),
+    (
         "save(name, value)",
         "Keep a value for the next time the game runs",
     ),
@@ -308,8 +313,8 @@ fn hint(
 }
 
 const KEYWORDS: &[&str] = &[
-    "let", "fn", "if", "else", "while", "for", "in", "return", "break", "continue", "true",
-    "false", "nil", "and", "or", "not",
+    "let", "fn", "if", "else", "while", "match", "for", "in", "return", "break", "continue",
+    "true", "false", "nil", "and", "or", "not",
 ];
 
 /// The parse of a node's script as of an editor revision, and what was wrong with it.

@@ -202,6 +202,12 @@ fn decode_sample(c: &[u8], bits: u16, is_float: bool) -> f32 {
     }
 }
 
+/// The bus every sound ends up on.
+pub const MASTER: &str = "Master";
+
+/// Most buses a mixer keeps volumes for.
+const MAX_BUSES: usize = 64;
+
 /// Identifies a playing voice. Ids are never reused within one [`Mixer`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct VoiceId(u64);
@@ -215,6 +221,7 @@ struct Voice {
     pan: f32,
     pitch: f32,
     looping: bool,
+    bus: String,
 }
 
 /// Mixes voices into interleaved stereo `f32` frames at a fixed output rate.
@@ -223,6 +230,7 @@ pub struct Mixer {
     master: f32,
     next_id: u64,
     voices: Vec<Voice>,
+    buses: std::collections::BTreeMap<String, f32>,
 }
 
 impl Mixer {
@@ -236,6 +244,7 @@ impl Mixer {
             master: 1.0,
             next_id: 0,
             voices: Vec::new(),
+            buses: std::collections::BTreeMap::new(),
         })
     }
 
@@ -243,6 +252,27 @@ impl Mixer {
     pub fn set_master(&mut self, volume: f32) {
         if volume.is_finite() {
             self.master = volume.clamp(0.0, 4.0);
+        }
+    }
+
+    /// The volume of the bus `name`, clamped to `0.0..=4.0`: every voice on it, playing or to
+    /// come, is scaled by it. `Master` scales them all. Non-finite values are ignored.
+    pub fn set_bus(&mut self, name: &str, volume: f32) {
+        if !volume.is_finite() {
+            return;
+        }
+        let volume = volume.clamp(0.0, 4.0);
+        if name == MASTER {
+            self.master = volume;
+        } else if self.buses.len() < MAX_BUSES || self.buses.contains_key(name) {
+            self.buses.insert(name.to_string(), volume);
+        }
+    }
+
+    /// Puts a playing voice on the bus `name`.
+    pub fn route(&mut self, id: VoiceId, name: &str) {
+        if let Some(voice) = self.voices.iter_mut().find(|v| v.id == id) {
+            voice.bus = name.to_string();
         }
     }
 
@@ -275,6 +305,7 @@ impl Mixer {
             pan: finite_or(pan, 0.0).clamp(-1.0, 1.0),
             pitch: finite_or(pitch, 1.0).clamp(0.01, 16.0),
             looping,
+            bus: String::new(),
         });
         Some(id)
     }
@@ -306,8 +337,9 @@ impl Mixer {
             let step = f64::from(voice.pitch) * f64::from(voice.sound.sample_rate()) / rate;
             // Equal-power pan.
             let angle = (f64::from(voice.pan) + 1.0) * std::f64::consts::FRAC_PI_4;
-            let gl = (angle.cos() as f32) * voice.volume * master;
-            let gr = (angle.sin() as f32) * voice.volume * master;
+            let bus = self.buses.get(&voice.bus).copied().unwrap_or(1.0);
+            let gl = (angle.cos() as f32) * voice.volume * bus * master;
+            let gr = (angle.sin() as f32) * voice.volume * bus * master;
             for frame in out.chunks_exact_mut(2) {
                 if voice.position >= frames as f64 {
                     if voice.looping {
@@ -458,5 +490,23 @@ mod tests {
             assert!(m.play(sound.clone(), 1.0, 0.0, 1.0, true).is_some());
         }
         assert!(m.play(sound, 1.0, 0.0, 1.0, true).is_none());
+    }
+
+    #[test]
+    fn a_bus_scales_the_sounds_on_it_while_they_play() {
+        let sound = Arc::new(Sound::new(10, 1, vec![0.5; 100]).unwrap());
+        let mut mixer = Mixer::new(10).unwrap();
+        let music = mixer.play(sound, 1.0, -1.0, 1.0, true).unwrap();
+        mixer.route(music, "Music");
+        let mut out = [0.0; 2];
+        mixer.mix(&mut out);
+        assert!((out[0] - 0.5).abs() < 1e-6, "{out:?}");
+        mixer.set_bus("Music", 0.5);
+        mixer.set_bus("Music", f32::NAN);
+        mixer.mix(&mut out);
+        assert!((out[0] - 0.25).abs() < 1e-6, "{out:?}");
+        mixer.set_bus(MASTER, 0.0);
+        mixer.mix(&mut out);
+        assert_eq!(out, [0.0, 0.0]);
     }
 }

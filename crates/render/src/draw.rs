@@ -816,10 +816,52 @@ pub(crate) fn build_with_nodes(
         }
     }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
+    repeated(tree, &mut pairs);
     pairs.sort_by_key(|(item, _)| item.z);
     let (items, nodes) = pairs.into_iter().unzip();
     list.items = items;
     (list, nodes)
+}
+
+/// Most items a list reaches by repeating layers.
+const MAX_REPEATED: usize = 100_000;
+
+/// Draws again what each repeating `Parallax2D` holds, as many times as its `repeat_copies`
+/// say, a `repeat_size` apart.
+fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
+    for layer in tree.subtree(tree.root()) {
+        let parallax = tree.node(layer).is_some_and(|n| n.kind() == "Parallax2D");
+        let (Some(size), Some(copies)) = (
+            vec2(tree, layer, "repeat_size"),
+            vec2(tree, layer, "repeat_copies"),
+        ) else {
+            continue;
+        };
+        if !parallax {
+            continue;
+        }
+        let held = tree.subtree(layer);
+        let originals: Vec<(DrawItem, Handle<Node>)> = pairs
+            .iter()
+            .filter(|(_, node)| held.contains(node))
+            .cloned()
+            .collect();
+        // The counts are bounded where they are worked out, and again here.
+        let count = |v: f32| v.clamp(0.0, 32.0) as u8;
+        for row in 0..=count(copies.y) {
+            for column in 0..=count(copies.x) {
+                if (row, column) == (0, 0) || pairs.len() + originals.len() > MAX_REPEATED {
+                    continue;
+                }
+                let step = Vec2::new(size.x * f32::from(column), size.y * f32::from(row));
+                pairs.extend(originals.iter().map(|(item, node)| {
+                    let mut item = item.clone();
+                    item.world.origin = item.world.origin + step;
+                    (item, *node)
+                }));
+            }
+        }
+    }
 }
 
 /// The shapes that paint a polyline `width` wide: one quad per segment and a round joint at every
@@ -984,6 +1026,24 @@ mod tests {
         let colour = |fixed| list.items.iter().find(|i| i.fixed == fixed).unwrap().color;
         assert_eq!(colour(false).r, colour(true).r * 0.5);
         assert_eq!(colour(false).b, colour(true).b);
+    }
+
+    #[test]
+    fn a_repeating_layer_draws_what_it_holds_again() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let far = t.add_child(root, "Far", "Parallax2D").unwrap();
+        rect(&mut t, far, "Hill", 1.0);
+        rect(&mut t, root, "Near", 1.0);
+        for (key, value) in [("repeat_size", 10.0), ("repeat_copies", 2.0)] {
+            t.set_property(far, key, Variant::Vec2(Vec2::new(value, 0.0)))
+                .unwrap();
+        }
+        let list = build_draw_list(&t);
+        let mut at: Vec<f32> = list.items.iter().map(|i| i.world.origin.x).collect();
+        at.sort_by(f32::total_cmp);
+        assert_eq!(list.items.len(), 4, "{at:?}");
+        assert_eq!(at[3] - at[1], 20.0, "{at:?}");
     }
 
     #[test]
