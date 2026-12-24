@@ -202,6 +202,14 @@ fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
     point_list(tree, h, "polygon", 3)
 }
 
+/// Where a `MultiMeshInstance2D` repeats its picture (`instances`, a list of places), no more
+/// than [`MAX_LINE_POINTS`].
+fn instances(tree: &SceneTree, h: Handle<Node>) -> Vec<Vec2> {
+    let mut places = point_list(tree, h, "instances", 0).unwrap_or_default();
+    places.truncate(MAX_LINE_POINTS);
+    places
+}
+
 /// The points of an array property (pairs of numbers or vectors), at least `min` of them.
 fn point_list(tree: &SceneTree, h: Handle<Node>, key: &str, min: usize) -> Option<Vec<Vec2>> {
     let Variant::Array(items) = tree.property(h, key)? else {
@@ -779,7 +787,7 @@ pub(crate) fn build_with_nodes(
                     });
                     nodes.push(f.node);
                 }
-                "Sprite2D" | "AnimatedSprite2D" => {
+                "Sprite2D" | "AnimatedSprite2D" | "MultiMeshInstance2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
                         _ => None,
@@ -811,19 +819,29 @@ pub(crate) fn build_with_nodes(
                         };
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        list.items.push(DrawItem {
-                            world,
-                            z,
-                            shape: Shape::Sprite {
-                                size,
-                                texture,
-                                filter,
-                                uv,
-                            },
-                            color: multiply(c, modulate),
-                            fixed: false,
-                        });
-                        nodes.push(f.node);
+                        let places = match node.kind() {
+                            "MultiMeshInstance2D" => instances(tree, f.node),
+                            _ => vec![Vec2::ZERO],
+                        };
+                        for at in places {
+                            list.items.push(DrawItem {
+                                world: world.then(Transform2D::from_rotation_scale_origin(
+                                    0.0,
+                                    Vec2::ONE,
+                                    at,
+                                )),
+                                z,
+                                shape: Shape::Sprite {
+                                    size,
+                                    texture: texture.clone(),
+                                    filter,
+                                    uv,
+                                },
+                                color: multiply(c, modulate),
+                                fixed: false,
+                            });
+                            nodes.push(f.node);
+                        }
                     }
                 }
                 kind if orbe_tiles::is_layer(kind) => {
@@ -1313,6 +1331,29 @@ mod tests {
         assert_eq!(list.items.len(), 1);
         assert_eq!(list.items[0].z, 4096);
         assert_eq!(list.items[0].world, Transform2D::IDENTITY);
+    }
+
+    #[test]
+    fn a_multimesh_repeats_its_picture_at_each_place() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", "MultiMeshInstance2D").unwrap();
+        t.set_property(s, "texture", Variant::Str("res://a.png".into()))
+            .unwrap();
+        let places = vec![
+            Variant::Vec2(Vec2::new(10.0, 0.0)),
+            Variant::Vec2(Vec2::new(30.0, 5.0)),
+        ];
+        t.set_property(s, "instances", Variant::Array(places))
+            .unwrap();
+        let mut store = Textures::new();
+        store.insert(
+            "res://a.png",
+            Texture::from_rgba8(4, 4, &[255; 64]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &store);
+        let origins: Vec<Vec2> = list.items.iter().map(|i| i.world.origin).collect();
+        assert_eq!(origins, [Vec2::new(8.0, -2.0), Vec2::new(28.0, 3.0)]);
     }
 
     #[test]

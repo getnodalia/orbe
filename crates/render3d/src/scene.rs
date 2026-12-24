@@ -244,6 +244,54 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
     }
 }
 
+/// What the node `h` at `world` draws from its `mesh`: a built-in shape, or every part of a model.
+fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec<Object> {
+    let Some(path) = model_of(tree, h) else {
+        return mesh_of(tree, h)
+            .map(|mesh| Object {
+                mesh: Arc::new(mesh),
+                world,
+                material: surface_of(tree, h),
+                skin: pictures(tree, h, models),
+                source: Some(h),
+            })
+            .into_iter()
+            .collect();
+    };
+    let model = models.get(path);
+    let parts = model.map_or(&[][..], |m| &m.parts);
+    let pose = model.and_then(|m| pose_of(tree, h, m));
+    parts
+        .iter()
+        .take(MAX_OBJECTS)
+        .map(|part| {
+            let (mesh, world) = match &pose {
+                Some(pose) => pose.place(part, world),
+                None => (Arc::clone(&part.mesh), world),
+            };
+            Object {
+                mesh,
+                world,
+                material: part.material,
+                skin: part.skin.clone(),
+                source: Some(h),
+            }
+        })
+        .collect()
+}
+
+/// The places a `MultiMeshInstance3D` draws its mesh at: the finite `vec3`s of `instances`.
+fn places(tree: &SceneTree, h: Handle<Node>) -> impl Iterator<Item = Vec3> + '_ {
+    let list = match tree.property(h, "instances") {
+        Some(Variant::Array(list)) => list.as_slice(),
+        _ => &[],
+    };
+    list.iter().filter_map(|v| match v {
+        Variant::Vec3(p) if p.x.is_finite() && p.y.is_finite() && p.z.is_finite() => Some(*p),
+        _ => None,
+    })
+}
+
 /// The picture a node shows, if it names one.
 fn picture_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
     string_of(tree, h, "texture")
@@ -511,7 +559,7 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .into_iter()
         .flat_map(|h| match tree.node(h).map(|n| n.kind()) {
             // A model brings its own pictures; a built-in shape wears those the node names.
-            Some("MeshInstance3D") => match model_of(tree, h) {
+            Some("MeshInstance3D" | "MultiMeshInstance3D") => match model_of(tree, h) {
                 Some(model) => [Some(model), None],
                 None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
             },
@@ -608,33 +656,22 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 }
             }
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
-                if let Some(path) = model_of(tree, h) {
-                    let model = models.get(path);
-                    let parts = model.map_or(&[][..], |m| &m.parts);
-                    let pose = model.and_then(|m| pose_of(tree, h, m));
-                    let room = MAX_OBJECTS - scene.objects.len();
-                    scene.objects.extend(parts.iter().take(room).map(|part| {
-                        let (mesh, world) = match &pose {
-                            Some(pose) => pose.place(part, world),
-                            None => (Arc::clone(&part.mesh), world),
-                        };
-                        Object {
-                            mesh,
-                            world,
-                            material: part.material,
-                            skin: part.skin.clone(),
-                            source: Some(h),
-                        }
-                    }));
-                } else if let Some(mesh) = mesh_of(tree, h) {
-                    scene.objects.push(Object {
-                        mesh: Arc::new(mesh),
-                        world,
-                        material: surface_of(tree, h),
-                        skin: pictures(tree, h, models),
-                        source: Some(h),
-                    });
-                }
+                let room = MAX_OBJECTS - scene.objects.len();
+                let drawn = drawn(tree, h, world, models);
+                scene.objects.extend(drawn.into_iter().take(room));
+            }
+            // One mesh drawn at each of the places of `instances`, sharing its triangles.
+            "MultiMeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
+                let base = drawn(tree, h, Mat4::IDENTITY, models);
+                let room = MAX_OBJECTS - scene.objects.len();
+                let copies = places(tree, h).flat_map(|at| {
+                    let place = world * Mat4::from_translation(at);
+                    base.iter().map(move |o| Object {
+                        world: place * o.world,
+                        ..o.clone()
+                    })
+                });
+                scene.objects.extend(copies.take(room));
             }
             // The topmost node of a solid draws it whole.
             kind if csg_scene::is_csg(kind) && !inside_csg(tree, h) => {
@@ -1010,5 +1047,25 @@ mod tests {
             assert!(out.dot(a + b + c) > 0.0, "{a:?} {b:?} {c:?}");
         }
         assert!(node_triangles(&t, root, &Models::default()).is_empty());
+    }
+
+    #[test]
+    fn a_multimesh_draws_one_mesh_at_each_place() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let m = t.add_child(root, "Grass", "MultiMeshInstance3D").unwrap();
+        t.set_property(m, "mesh", Variant::from("cube")).unwrap();
+        let places = [1.0, 4.0, 9.0].map(|x| Variant::Vec3(Vec3::new(x, 0.0, 0.0)));
+        t.set_property(m, "instances", Variant::Array(places.to_vec()))
+            .unwrap();
+        let scene = build_scene3d(&t);
+        assert_eq!(scene.objects.len(), 3);
+        let at: Vec<f32> = scene
+            .objects
+            .iter()
+            .map(|o| o.world.transform_point(Vec3::ZERO).x)
+            .collect();
+        assert_eq!(at, [1.0, 4.0, 9.0]);
+        assert!(Arc::ptr_eq(&scene.objects[0].mesh, &scene.objects[2].mesh));
     }
 }
