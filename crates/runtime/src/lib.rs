@@ -1305,6 +1305,20 @@ impl Game {
         self.sounds.take()
     }
 
+    /// The audio players that stand still now (a paused game, a `process_mode`), by their path,
+    /// for a front end to hold what they are playing.
+    pub fn held_sounds(&self) -> Vec<String> {
+        pause::stopped(&self.tree, self.paused)
+            .into_iter()
+            .filter(|h| {
+                self.tree.node(*h).is_some_and(|n| {
+                    matches!(n.kind(), sound::KIND | sound::KIND_2D | sound::KIND_3D)
+                })
+            })
+            .filter_map(|h| self.tree.path_of(h))
+            .collect()
+    }
+
     /// The mouse position, for a front end to display.
     pub fn mouse_position(&self) -> Vec2 {
         self.input.mouse_position()

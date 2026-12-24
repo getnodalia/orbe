@@ -71,6 +71,8 @@ pub struct How {
     pub looping: bool,
     /// The bus it plays on; empty for the master one.
     pub bus: String,
+    /// What [`Speaker::hold`] knows the sound by; empty for one nothing holds.
+    pub tag: String,
 }
 
 impl Default for How {
@@ -81,6 +83,7 @@ impl Default for How {
             pitch: 1.0,
             looping: false,
             bus: String::new(),
+            tag: String::new(),
         }
     }
 }
@@ -89,12 +92,15 @@ enum Command {
     Play { source: Source, how: How },
     Bus(String, f32),
     BusEffect(String, Effect, f32),
+    Hold(Vec<String>),
 }
 
 /// The sound output of a running game.
 pub struct Speaker {
     commands: Sender<Command>,
     problems: Receiver<String>,
+    /// What was last asked to be held, so that asking again says nothing.
+    held: std::sync::Mutex<Vec<String>>,
 }
 
 fn load(source: &Source) -> Result<Sound, String> {
@@ -190,6 +196,10 @@ fn run(
                 mixer.set_effect(&name, effect, value);
                 return;
             }
+            Command::Hold(tags) => {
+                mixer.hold(&tags);
+                return;
+            }
         };
         let name = source.name();
         let sound = match cache.get(&name) {
@@ -210,6 +220,7 @@ fn run(
         };
         if let Some(voice) = mixer.play(sound, how.volume, how.pan, how.pitch, how.looping) {
             mixer.route(voice, &how.bus);
+            mixer.tag(voice, &how.tag);
         }
     };
     'run: loop {
@@ -281,7 +292,11 @@ impl Speaker {
                 }
             })
             .map_err(|e| e.to_string())?;
-        Ok(Speaker { commands, problems })
+        Ok(Speaker {
+            commands,
+            problems,
+            held: std::sync::Mutex::default(),
+        })
     }
 
     /// Asks for the WAV file `file` to be played; whether it could be read is reported later by
@@ -311,6 +326,15 @@ impl Speaker {
 
     fn send(&self, source: Source, how: How) -> bool {
         self.commands.send(Command::Play { source, how }).is_ok()
+    }
+
+    /// Holds the sounds with these tags where they are and lets the others go on.
+    pub fn hold(&self, tags: &[String]) {
+        let mut held = self.held.lock().unwrap_or_else(|e| e.into_inner());
+        if *held != tags {
+            *held = tags.to_vec();
+            let _ = self.commands.send(Command::Hold(held.clone()));
+        }
     }
 
     /// The next file that could not be played, as `path: reason`.

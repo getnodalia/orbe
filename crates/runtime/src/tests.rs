@@ -2818,3 +2818,20 @@ fn a_spawner_makes_on_the_guest_what_the_host_spawns() {
         Some(&Variant::Vec2(Vec2::new(5.0, 6.0)))
     );
 }
+
+#[test]
+fn a_paused_game_holds_its_sounds() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    t.add_child(root, "Music", "AudioStreamPlayer").unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::Str("fn _ready() { pause(true) }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    assert!(g.held_sounds().is_empty());
+    g.update(0.02);
+    assert_eq!(g.held_sounds(), ["Music"]);
+}

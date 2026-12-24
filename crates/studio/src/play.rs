@@ -214,6 +214,13 @@ impl Play {
         self.game.take_sounds()
     }
 
+    /// The audio players that stand still, sorted, for their sounds to be held.
+    pub fn held_sounds(&self) -> Vec<String> {
+        let mut held = self.game.held_sounds();
+        held.sort();
+        held
+    }
+
     /// Seconds the game has run.
     pub fn time(&self) -> f64 {
         self.game.time()

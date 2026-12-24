@@ -1457,12 +1457,16 @@ impl Studio {
         let buses = game.take_bus_volumes();
         let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
+        let held = game.held_sounds();
         if let Some(news) = news {
             self.status = Some((news, true));
         }
         self.set_buses(buses);
         self.set_effects(effects);
         self.play_sounds(sounds);
+        if let Some(speaker) = &self.speaker {
+            speaker.hold(&held);
+        }
         ctx.request_repaint();
     }
 
@@ -1550,6 +1554,7 @@ impl Studio {
                     pitch: request.pitch,
                     looping: request.looping,
                     bus: request.bus,
+                    tag: request.node,
                 };
                 speaker.play(file, how);
             }

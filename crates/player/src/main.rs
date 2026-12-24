@@ -332,9 +332,15 @@ impl Running {
                     pitch: request.pitch,
                     looping: request.looping,
                     bus: request.bus,
+                    tag: request.node,
                 };
                 speaker.play_bytes(&name, data, how);
             }
+        }
+        if let Some(speaker) = &self.speaker {
+            let mut held = self.game.held_sounds();
+            held.sort();
+            speaker.hold(&held);
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
             self.last_error = Some(problem);
