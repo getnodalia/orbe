@@ -60,6 +60,11 @@ impl Play {
         }
     }
 
+    /// Says where the game keeps what its scripts save.
+    pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
+        self.game.set_save_folder(folder);
+    }
+
     /// Tells the game how long the model animations last, when the loaded files have changed.
     pub fn know_models(&mut self, generation: u64, lengths: impl FnOnce() -> ClipLengths) {
         if self.knows != Some(generation) {

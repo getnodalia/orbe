@@ -51,6 +51,7 @@ mod navigation;
 mod rays;
 mod remote;
 mod rows;
+mod saves;
 mod sound;
 mod space;
 mod spawning;
@@ -117,6 +118,8 @@ struct Scripted {
     ready_done: bool,
 }
 
+pub use saves::save_folder;
+
 /// The lines to stop at, by the path of the node whose script has them.
 pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
 
@@ -158,6 +161,7 @@ pub struct Game {
     /// Where the random numbers are at.
     seed: u64,
     tweens: tweens::Tweens,
+    saves: saves::Saves,
 }
 
 /// The view of the game a running script gets.
@@ -174,6 +178,7 @@ struct NodeHost<'a> {
     /// Where the random numbers are at.
     seed: &'a mut u64,
     tweens: &'a mut tweens::Tweens,
+    saves: &'a mut saves::Saves,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -206,6 +211,15 @@ fn text(v: &Variant) -> String {
         Variant::Float(f) => f.to_string(),
         Variant::Vec2(v) => format!("({}, {})", v.x, v.y),
         Variant::Vec3(v) => format!("({}, {}, {})", v.x, v.y, v.z),
+        // Lists and dictionaries show what is in them.
+        Variant::Array(a) => format!("[{}]", a.iter().map(text).collect::<Vec<_>>().join(", ")),
+        Variant::Dict(d) => format!(
+            "{{{}}}",
+            d.iter()
+                .map(|(k, v)| format!("{k}: {}", text(v)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         other => format!("<{}>", other.type_name()),
     }
 }
@@ -313,6 +327,29 @@ impl Host for NodeHost<'_> {
                     self.tweens
                         .tween(h, key, from, to.clone(), seconds, ease)
                         .map(|()| Variant::Nil),
+                )
+            }
+            ("save", 2) => {
+                let (Some(Variant::Str(name)), Some(value)) = (args.first(), args.get(1)) else {
+                    return bad();
+                };
+                Some(
+                    self.saves
+                        .save(name, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("save: {e}")),
+                )
+            }
+            // `load(name)`, or `load(name, value)` to get `value` while nothing is saved.
+            ("load", 1 | 2) => {
+                let Some(Variant::Str(name)) = args.first() else {
+                    return bad();
+                };
+                Some(
+                    self.saves
+                        .load(name)
+                        .map(|v| v.or_else(|| args.get(1).cloned()).unwrap_or_default())
+                        .map_err(|e| format!("load: {e}")),
                 )
             }
             ("random", 0 | 2) => {
@@ -520,6 +557,12 @@ impl Game {
         Game::with_globals(tree, actions, load, &[])
     }
 
+    /// Says where `save` and `load` keep their files. Without it what is saved lasts as long as
+    /// the game.
+    pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
+        self.saves.set_folder(folder);
+    }
+
     /// Says how long the animations of the models last, so that one that does not loop can
     /// stop and call `_animation_finished`.
     pub fn set_model_clips(&mut self, clips: ClipLengths) {
@@ -568,6 +611,7 @@ impl Game {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos() as u64),
             tweens: tweens::Tweens::default(),
+            saves: saves::Saves::default(),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -1018,6 +1062,7 @@ impl Game {
                 orders: &mut self.orders,
                 seed: &mut self.seed,
                 tweens: &mut self.tweens,
+                saves: &mut self.saves,
                 time: self.time,
                 delta,
             };

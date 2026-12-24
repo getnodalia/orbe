@@ -2071,3 +2071,24 @@ fn an_area_sees_solid_tiles() {
     g.update(0.0);
     assert_eq!(count(&g), Some(Variant::Int(0)));
 }
+
+#[test]
+fn a_script_saves_a_value_and_reads_it_back() {
+    let mut tree = SceneTree::new("Root", "Node2D").unwrap();
+    let root = tree.root();
+    let script = r#"
+fn _ready() {
+    print(load("best", 0))
+    save("best", [12, "ana"])
+    print(load("best"))
+    save("best", nil)
+    print(load("best", "none"))
+}
+"#;
+    tree.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut game = Game::new(tree, InputMap::new());
+    game.update(1.0 / 60.0);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["0", "[12, ana]", "none"]);
+}

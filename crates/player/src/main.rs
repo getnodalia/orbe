@@ -222,7 +222,10 @@ impl Player {
     fn new(loaded: Result<Content, String>) -> Player {
         let state = loaded.map(|content| {
             let mut orbit = Orbit::default();
-            let game = content.game();
+            let mut game = content.game();
+            if let Some(folder) = orbe_runtime::save_folder(&content.project.name) {
+                game.set_save_folder(folder);
+            }
             orbit.frame(&build_scene3d_with(game.tree(), &content.models));
             let last_error = content.problems.first().cloned();
             Running {

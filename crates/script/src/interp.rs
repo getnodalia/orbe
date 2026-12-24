@@ -711,7 +711,6 @@ impl Ctx<'_> {
             ("keys", [Variant::Dict(d)]) => {
                 Variant::Array(d.keys().cloned().map(Variant::Str).collect())
             }
-            ("has", [Variant::Dict(d), Variant::Str(k)]) => Variant::Bool(d.contains_key(k)),
             ("abs", [v]) => match v {
                 Variant::Int(i) => match i.checked_abs() {
                     Some(a) => Variant::Int(a),
@@ -827,12 +826,15 @@ impl Ctx<'_> {
             }
             (
                 "len" | "str" | "int" | "float" | "type" | "vec2" | "vec3" | "range" | "append"
-                | "keys" | "has" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin"
-                | "cos" | "pow" | "round" | "tan" | "sign" | "atan2" | "clamp" | "lerp" | "length"
+                | "keys" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin" | "cos"
+                | "pow" | "round" | "tan" | "sign" | "atan2" | "clamp" | "lerp" | "length"
                 | "normalized" | "distance" | "dot",
                 _,
             ) => return fail("wrong arguments"),
-            _ => return None,
+            _ => {
+                return crate::library::call(name, args, self.limits.max_len)
+                    .map(|r| r.map_err(|m| ScriptError::new(line, format!("{name}: {m}"))))
+            }
         };
         Some(Ok(r))
     }
@@ -861,7 +863,7 @@ impl Ctx<'_> {
     }
 }
 
-fn to_text(v: &Variant) -> String {
+pub(crate) fn to_text(v: &Variant) -> String {
     match v {
         Variant::Nil => "nil".to_string(),
         Variant::Bool(b) => b.to_string(),

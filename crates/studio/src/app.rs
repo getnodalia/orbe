@@ -830,12 +830,15 @@ impl Studio {
                 self.run_errors.clear();
                 self.stopped = None;
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
-                let play = Play::start(
+                let mut play = Play::start(
                     self.editor.tree(),
                     self.project.input.clone(),
                     scenes,
                     &self.project.autoload,
                 );
+                if let Some(folder) = orbe_runtime::save_folder(&self.project.name) {
+                    play.set_save_folder(folder);
+                }
                 self.status = play
                     .physics_problems()
                     .first()

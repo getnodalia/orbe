@@ -82,6 +82,14 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("set_cell(path, cell, tile)", "Put a tile in a layer"),
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
     ("time()", "Seconds since the game began"),
+    (
+        "save(name, value)",
+        "Keep a value for the next time the game runs",
+    ),
+    (
+        "load(name, value)",
+        "A kept value, or the second one while there is none",
+    ),
     ("print(value)", "Write to the output"),
 ];
 
@@ -98,6 +106,20 @@ const LANGUAGE: &[&str] = &[
     "append",
     "keys",
     "has",
+    "upper",
+    "lower",
+    "trim",
+    "split",
+    "join",
+    "replace",
+    "find",
+    "starts_with",
+    "ends_with",
+    "slice",
+    "insert",
+    "remove",
+    "sort",
+    "reverse",
     "abs",
     "min",
     "max",
@@ -1232,7 +1254,11 @@ mod tests {
         assert_eq!(names("    pre"), Some(vec!["pressed(".to_string()]));
         assert_eq!(
             names("let speed = 1\nfn f() { sp"),
-            Some(vec!["speed".to_string(), "spawn(".to_string()])
+            Some(vec![
+                "speed".to_string(),
+                "spawn(".to_string(),
+                "split(".to_string()
+            ])
         );
         assert_eq!(names("fn _re"), Some(vec!["_ready()".to_string()]));
         for quiet in ["", "p", "# pre", "\"pre", "12", "print", "ñ "] {
