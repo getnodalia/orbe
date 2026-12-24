@@ -75,12 +75,13 @@ use orbe_math::Vec2;
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
-use orbe_script::{Host, Script, ScriptError, Vm};
+use orbe_script::{Host, Script, ScriptError, Stop, Vm};
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
+use std::collections::{BTreeMap, BTreeSet};
 use timers::Timers;
 
 /// Most scripted nodes a game may run.
@@ -115,10 +116,16 @@ struct Scripted {
     ready_done: bool,
 }
 
+/// The lines to stop at, by the path of the node whose script has them.
+pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
+
 /// A running game: scene, scripts, input and time.
 pub struct Game {
     tree: SceneTree,
     scripts: Vec<Scripted>,
+    breakpoints: Breakpoints,
+    /// The first breakpoint reached and not yet asked for.
+    stopped: Option<(String, Stop)>,
     actions: InputMap,
     input: InputState,
     time: f64,
@@ -546,6 +553,8 @@ impl Game {
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
+            breakpoints: Breakpoints::new(),
+            stopped: None,
             actions,
             input: InputState::new(),
             time: 0.0,
@@ -988,6 +997,13 @@ impl Game {
                 self.scripts.remove(i);
                 continue;
             }
+            let path = if self.breakpoints.is_empty() {
+                None
+            } else {
+                self.tree.path_of(s.node)
+            };
+            let lines = path.as_ref().and_then(|p| self.breakpoints.get(p));
+            s.vm.set_breakpoints(lines.cloned().unwrap_or_default());
             let mut host = NodeHost {
                 tree: &mut self.tree,
                 actions: &self.actions,
@@ -1004,7 +1020,11 @@ impl Game {
                 delta,
             };
             let first = !std::mem::replace(&mut s.ready_done, true);
-            match call(s.node, first, &mut s.vm, &mut host) {
+            let outcome = call(s.node, first, &mut s.vm, &mut host);
+            if let (Some(stop), Some(path)) = (s.vm.take_stop(), path) {
+                self.stopped.get_or_insert((path, stop));
+            }
+            match outcome {
                 Ok(()) => i += 1,
                 Err(error) => {
                     let node = self.tree.path_of(s.node).unwrap_or_default();
@@ -1013,6 +1033,17 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// The lines of scripts to report when they are reached (see [`Game::take_stop`]).
+    pub fn set_breakpoints(&mut self, breakpoints: Breakpoints) {
+        self.breakpoints = breakpoints;
+    }
+
+    /// The first breakpoint reached since the last call, with the path of its node. The update
+    /// it was reached in is carried out to the end.
+    pub fn take_stop(&mut self) -> Option<(String, Stop)> {
+        self.stopped.take()
     }
 
     /// The sounds asked for since the last call, oldest first.

@@ -182,6 +182,8 @@ pub(crate) struct ScriptEditor {
     select: Option<(usize, usize)>,
     /// The characters of the last match, marked while the search field shows.
     found: Option<(usize, usize)>,
+    /// The lines the game stops at when played, by the path of their node.
+    pub(crate) breakpoints: orbe_runtime::Breakpoints,
 }
 
 /// What a stretch of code is, for its colour.
@@ -811,7 +813,15 @@ impl Studio {
                 text.insert_str(byte, signature);
             }
         }
-        self.code_box(ui, look, id, &mut text, problem.map(|e| e.line));
+        let path = self.editor.tree().path_of(h);
+        self.code_box(
+            ui,
+            look,
+            id,
+            &mut text,
+            problem.map(|e| e.line),
+            path.as_deref(),
+        );
         if text != code {
             actions.push(Action::SetScript(h, text));
         }
@@ -908,6 +918,7 @@ impl Studio {
         id: egui::Id,
         text: &mut String,
         problem_line: Option<u32>,
+        node: Option<&str>,
     ) {
         let p = &look.palette;
         let font = FontId::monospace(CODE_SIZE);
@@ -991,10 +1002,13 @@ impl Studio {
                     .show(ui, |ui| {
                         ui.horizontal_top(|ui| {
                             ui.spacing_mut().item_spacing.x = 0.0;
-                            let (margin, _) = ui.allocate_exact_size(
+                            let (margin, gutter_click) = ui.allocate_exact_size(
                                 egui::vec2(gutter, room.y),
-                                egui::Sense::hover(),
+                                egui::Sense::click(),
                             );
+                            let clicked = gutter_click
+                                .interact_pointer_pos()
+                                .filter(|_| gutter_click.clicked());
                             // Under the text, so filled in once the line is known.
                             let mark = ui.painter().add(egui::Shape::Noop);
                             let match_mark = ui.painter().add(egui::Shape::Noop);
@@ -1025,6 +1039,28 @@ impl Studio {
                                     let fill = color(p.status_danger_bg);
                                     ui.painter()
                                         .set(mark, egui::Shape::rect_filled(band, 4.0, fill));
+                                }
+                                let line = i as u32 + 1;
+                                if let Some(node) = node {
+                                    let band = top + row.rect().top()..top + row.rect().bottom();
+                                    if clicked.is_some_and(|c| band.contains(&c.y)) {
+                                        let lines = self
+                                            .script
+                                            .breakpoints
+                                            .entry(node.to_string())
+                                            .or_default();
+                                        if !lines.remove(&line) {
+                                            lines.insert(line);
+                                        }
+                                    }
+                                    let held = self.script.breakpoints.get(node);
+                                    if held.is_some_and(|l| l.contains(&line)) {
+                                        ui.painter().circle_filled(
+                                            pos2(margin.left() + 5.0, y),
+                                            4.0,
+                                            color(p.status_danger_fg),
+                                        );
+                                    }
                                 }
                                 ui.painter().text(
                                     pos2(margin.right() - 10.0, y),

@@ -151,6 +151,16 @@ impl Play {
         None
     }
 
+    /// Reports when one of these lines is reached.
+    pub fn set_breakpoints(&mut self, breakpoints: orbe_runtime::Breakpoints) {
+        self.game.set_breakpoints(breakpoints);
+    }
+
+    /// The first breakpoint reached since the last call.
+    pub fn take_stop(&mut self) -> Option<(String, orbe_script::Stop)> {
+        self.game.take_stop()
+    }
+
     /// The sounds the game asked for since the last call.
     pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
         self.game.take_sounds()

@@ -236,3 +236,21 @@ fn the_maths_a_game_needs() {
     assert!(run("let x = lerp(1, vec2(1, 1), 0.5)").is_err());
     assert!(run("let x = distance(1, 2)").is_err());
 }
+
+#[test]
+fn a_breakpoint_reports_what_was_seen_and_the_script_goes_on() {
+    let source = "let total = 1\nfn f(n) {\n    let twice = n * 2\n    total += twice\n    return total\n}\n";
+    let mut vm = Vm::new(Script::parse(source).unwrap());
+    vm.set_breakpoints([4].into_iter().collect());
+    vm.run(&mut NoHost).unwrap();
+    assert_eq!(vm.take_stop(), None);
+    assert_eq!(
+        vm.call("f", &[Variant::Int(5)], &mut NoHost),
+        Ok(Variant::Int(11))
+    );
+    let stop = vm.take_stop().unwrap();
+    assert_eq!(stop.line, 4);
+    let names: Vec<&str> = stop.variables.iter().map(|v| v.0.as_str()).collect();
+    assert_eq!(names, ["n", "twice", "total"]);
+    assert_eq!(stop.variables[2].1, Variant::Int(1));
+}
