@@ -2047,3 +2047,27 @@ fn a_remote_transform_carries_its_target_and_a_spring_arm_stops_at_walls() {
     // The wall's near face is 2.5 along +Z, less the margin.
     assert!((at.z - 2.49).abs() < 0.05, "{at:?}");
 }
+
+#[test]
+fn an_area_sees_solid_tiles() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let area = area_at(&mut t, "Area2D", "Feet", (8.0, 8.0), (10.0, 10.0));
+    let root = t.root();
+    let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+    let cells = [0, 0, 0, 0].map(Variant::Int).to_vec();
+    t.set_property(map, "cells", Variant::Array(cells)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.0);
+    let count = |g: &Game| g.tree().property(area, "overlap_count").cloned();
+    assert_eq!(count(&g), Some(Variant::Int(0)), "not solid");
+    g.tree_mut()
+        .set_property(map, "solid", Variant::Bool(true))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(count(&g), Some(Variant::Int(1)));
+    g.tree_mut()
+        .set_property(area, "position", Variant::Vec2(Vec2::new(80.0, 8.0)))
+        .unwrap();
+    g.update(0.0);
+    assert_eq!(count(&g), Some(Variant::Int(0)));
+}

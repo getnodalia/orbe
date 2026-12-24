@@ -21,7 +21,7 @@
 //!
 //! When something starts or stops overlapping, the area's own script (if any) gets `_entered(path)`
 //! or `_exited(path)` with the path of the other node, on the next update. Areas look at
-//! bodies of every kind and at other areas, not at tile layers.
+//! bodies of every kind, at other areas and at solid tile layers.
 
 use crate::bodies::{bits, motion_of, Bodies, STEP};
 use crate::space::{kind_in, Space};
@@ -185,13 +185,15 @@ impl<S: Space> Areas<S> {
         let mut colliders: Vec<Collider<S>> = Vec::new();
         for h in nodes {
             let is_area = areas(&h);
-            if !is_area && motion_of::<S>(tree, h).is_none() {
-                continue;
-            }
+            let region = if is_area || motion_of::<S>(tree, h).is_some() {
+                S::region(tree, h)
+            } else {
+                S::solid_region(tree, h)
+            };
             if colliders.len() >= MAX_COLLIDERS {
                 break;
             }
-            colliders.extend(S::region(tree, h).map(|region| Collider {
+            colliders.extend(region.map(|region| Collider {
                 node: h,
                 region,
                 is_area,
