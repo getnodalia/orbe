@@ -523,6 +523,7 @@ Password	Adgangskode
 Paste inside	Indsæt indeni
 Path	Sti
 Pausable	Kan sættes på pause
+Performance	Ydelse
 Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
@@ -860,9 +861,11 @@ expected an expression	forventede et udtryk
 expected the end of the statement	forventede slutningen af sætningen
 files	filer
 functions can only be defined at the top level	funktioner kan kun defineres på øverste niveau
+game	spil
 integer is too large	heltal er for stort
 missing `}`	mangler `}`
 nested too deeply	indlejret for dybt
+nodes	noder
 notes	noter
 script is too large	script er for stort
 string literal is too long	strengliteral er for lang

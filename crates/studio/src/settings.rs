@@ -26,6 +26,8 @@ pub struct Settings {
     pub inspector: bool,
     /// Whether the two docks trade sides.
     pub docks_swapped: bool,
+    /// Whether the game's speed is shown while it plays.
+    pub performance: bool,
 }
 
 impl Default for Settings {
@@ -38,6 +40,7 @@ impl Default for Settings {
             scene_dock: true,
             inspector: true,
             docks_swapped: false,
+            performance: false,
         }
     }
 }
@@ -75,6 +78,7 @@ impl Settings {
                 "scene_dock" => settings.scene_dock = value != "off",
                 "inspector" => settings.inspector = value != "off",
                 "docks" => settings.docks_swapped = value == "swapped",
+                "performance" => settings.performance = value == "on",
                 "loading_banner_stay" => {
                     settings.banner_stay = value
                         .parse()
@@ -108,8 +112,9 @@ impl Settings {
         } else {
             "usual"
         };
+        let performance = shown(self.performance);
         format!(
-            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\nscene_dock = {scene}\ninspector = {inspector}\ndocks = {docks}\n",
+            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\nscene_dock = {scene}\ninspector = {inspector}\ndocks = {docks}\nperformance = {performance}\n",
             self.banner_stay
         )
     }
@@ -173,6 +178,7 @@ mod tests {
                             scene_dock: false,
                             inspector: true,
                             docks_swapped: true,
+                            performance: true,
                         };
                         assert_eq!(Settings::parse(&s.to_text()), s);
                     }

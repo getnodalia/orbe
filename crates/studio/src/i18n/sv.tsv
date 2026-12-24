@@ -523,6 +523,7 @@ Password	Lösenord
 Paste inside	Klistra in i
 Path	Sökväg
 Pausable	Kan pausas
+Performance	Prestanda
 Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
@@ -860,9 +861,11 @@ expected an expression	förväntade ett uttryck
 expected the end of the statement	förväntade slutet på satsen
 files	filer
 functions can only be defined at the top level	funktioner kan bara definieras på översta nivån
+game	spel
 integer is too large	heltalet är för stort
 missing `}`	saknar `}`
 nested too deeply	nästlat för djupt
+nodes	noder
 notes	anteckningar
 script is too large	skriptet är för stort
 string literal is too long	strängliteralen är för lång

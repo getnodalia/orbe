@@ -523,6 +523,7 @@ Password	كلمة المرور
 Paste inside	لصق داخل
 Path	المسار
 Pausable	قابل للإيقاف المؤقت
+Performance	الأداء
 Perspective	منظور
 Phone	الهاتف
 Physics	الفيزياء
@@ -860,9 +861,11 @@ expected an expression	متوقع تعبير
 expected the end of the statement	متوقع نهاية العبارة
 files	ملفات
 functions can only be defined at the top level	لا يمكن تعريف الدوال إلا في المستوى الأعلى
+game	اللعبة
 integer is too large	العدد الصحيح كبير جدًا
 missing `}`	`}` مفقود
 nested too deeply	متداخل بعمق زائد
+nodes	عقد
 notes	ملاحظات
 script is too large	السكربت كبير جدًا
 string literal is too long	النص الحرفي طويل جدًا

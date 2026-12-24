@@ -523,6 +523,7 @@ Password	Salasana
 Paste inside	Liitä sisään
 Path	Polku
 Pausable	Voidaan keskeyttää
+Performance	Suorituskyky
 Perspective	Perspektiivi
 Phone	Puhelin
 Physics	Fysiikka
@@ -860,9 +861,11 @@ expected an expression	odotettiin lauseketta
 expected the end of the statement	odotettiin lauseen loppua
 files	tiedostot
 functions can only be defined at the top level	funktioita voi määritellä vain ylimmällä tasolla
+game	peli
 integer is too large	kokonaisluku on liian suuri
 missing `}`	puuttuu `}`
 nested too deeply	liian syvälle sisennetty
+nodes	solmua
 notes	muistiinpanot
 script is too large	skripti on liian suuri
 string literal is too long	merkkijonoliteraali on liian pitkä

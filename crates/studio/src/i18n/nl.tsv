@@ -523,6 +523,7 @@ Password	Wachtwoord
 Paste inside	Plakken binnen
 Path	Pad
 Pausable	Pauzeerbaar
+Performance	Prestaties
 Perspective	Perspectief
 Phone	Telefoon
 Physics	Natuurkunde
@@ -860,9 +861,11 @@ expected an expression	verwacht een expressie
 expected the end of the statement	verwacht het einde van de instructie
 files	bestanden
 functions can only be defined at the top level	functies kunnen alleen op het hoogste niveau worden gedefinieerd
+game	spel
 integer is too large	geheel getal is te groot
 missing `}`	ontbrekende `}`
 nested too deeply	te diep genest
+nodes	knooppunten
 notes	notities
 script is too large	script is te groot
 string literal is too long	stringliteral is te lang

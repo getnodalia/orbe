@@ -523,6 +523,7 @@ Password	密码
 Paste inside	粘贴到内部
 Path	路径
 Pausable	可暂停
+Performance	性能
 Perspective	透视
 Phone	手机
 Physics	物理
@@ -860,9 +861,11 @@ expected an expression	应为表达式
 expected the end of the statement	应为语句结束
 files	文件
 functions can only be defined at the top level	函数只能在顶层定义
+game	游戏
 integer is too large	整数太大
 missing `}`	缺少 `}`
 nested too deeply	嵌套过深
+nodes	节点
 notes	注释
 script is too large	脚本太大
 string literal is too long	字符串字面量太长

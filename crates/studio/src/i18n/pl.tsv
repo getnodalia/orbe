@@ -523,6 +523,7 @@ Password	Hasło
 Paste inside	Wklej do środka
 Path	Ścieżka
 Pausable	Można wstrzymać
+Performance	Wydajność
 Perspective	Perspektywa
 Phone	Telefon
 Physics	Fizyka
@@ -860,9 +861,11 @@ expected an expression	oczekiwano wyrażenia
 expected the end of the statement	oczekiwano końca instrukcji
 files	pliki
 functions can only be defined at the top level	funkcje można definiować tylko na najwyższym poziomie
+game	gra
 integer is too large	liczba całkowita jest za duża
 missing `}`	brak `}`
 nested too deeply	zbyt głębokie zagnieżdżenie
+nodes	węzłów
 notes	notatki
 script is too large	skrypt jest za duży
 string literal is too long	literał tekstowy jest za długi

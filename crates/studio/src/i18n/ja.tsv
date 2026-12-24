@@ -523,6 +523,7 @@ Password	パスワード
 Paste inside	内側に貼り付け
 Path	パス
 Pausable	一時停止可能
+Performance	パフォーマンス
 Perspective	透視投影
 Phone	電話
 Physics	物理
@@ -860,9 +861,11 @@ expected an expression	式が必要です
 expected the end of the statement	文の終わりが必要です
 files	ファイル
 functions can only be defined at the top level	関数はトップレベルでのみ定義できます
+game	ゲーム
 integer is too large	整数が大きすぎます
 missing `}`	`}` がありません
 nested too deeply	ネストが深すぎます
+nodes	ノード
 notes	メモ
 script is too large	スクリプトが大きすぎます
 string literal is too long	文字列リテラルが長すぎます

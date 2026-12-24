@@ -523,6 +523,7 @@ Password	Парола
 Paste inside	Постави вътре
 Path	Път
 Pausable	Може да се постави на пауза
+Performance	Производителност
 Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
@@ -860,9 +861,11 @@ expected an expression	очаква се израз
 expected the end of the statement	очаква се край на оператора
 files	файлове
 functions can only be defined at the top level	функции могат да се дефинират само на най-горното ниво
+game	игра
 integer is too large	цялото число е твърде голямо
 missing `}`	липсва `}`
 nested too deeply	твърде дълбоко вложено
+nodes	възли
 notes	бележки
 script is too large	скриптът е твърде голям
 string literal is too long	низовият литерал е твърде дълъг

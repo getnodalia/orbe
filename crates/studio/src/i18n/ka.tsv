@@ -523,6 +523,7 @@ Password	პაროლი
 Paste inside	ჩასმა შიგნით
 Path	გზა
 Pausable	შეჩერებადი
+Performance	წარმადობა
 Perspective	პერსპექტივა
 Phone	ტელეფონი
 Physics	ფიზიკა
@@ -860,9 +861,11 @@ expected an expression	მოსალოდნელია გამოსა�
 expected the end of the statement	მოსალოდნელია გამოსახულების დასასრული
 files	ფაილები
 functions can only be defined at the top level	ფუნქციების განსაზღვრა მხოლოდ უმაღლეს დონეზეა შესაძლებელი
+game	თამაში
 integer is too large	მთელი რიცხვი ძალიან დიდია
 missing `}`	აკლია `}`
 nested too deeply	ძალიან ღრმად ჩალაგებული
+nodes	კვანძი
 notes	შენიშვნები
 script is too large	სკრიპტი ძალიან დიდია
 string literal is too long	სტრიქონის ლიტერალი ძალიან გრძელია

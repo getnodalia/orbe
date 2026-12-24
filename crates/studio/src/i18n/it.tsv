@@ -523,6 +523,7 @@ Password	Password
 Paste inside	Incolla dentro
 Path	Percorso
 Pausable	Sospendibile
+Performance	Prestazioni
 Perspective	Prospettiva
 Phone	Telefono
 Physics	Fisica
@@ -860,9 +861,11 @@ expected an expression	atteso un'espressione
 expected the end of the statement	atteso la fine dell'istruzione
 files	file
 functions can only be defined at the top level	le funzioni possono essere definite solo al livello superiore
+game	gioco
 integer is too large	intero troppo grande
 missing `}`	`}` mancante
 nested too deeply	annidato troppo in profondità
+nodes	nodi
 notes	note
 script is too large	script troppo grande
 string literal is too long	letterale stringa troppo lungo

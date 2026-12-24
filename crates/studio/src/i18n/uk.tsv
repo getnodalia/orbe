@@ -523,6 +523,7 @@ Password	Пароль
 Paste inside	Вставити всередину
 Path	Шлях
 Pausable	Можна призупинити
+Performance	Продуктивність
 Perspective	Перспектива
 Phone	Телефон
 Physics	Фізика
@@ -860,9 +861,11 @@ expected an expression	очікувався вираз
 expected the end of the statement	очікувався кінець інструкції
 files	файли
 functions can only be defined at the top level	функції можна визначати лише на верхньому рівні
+game	гра
 integer is too large	ціле число завелике
 missing `}`	бракує `}`
 nested too deeply	занадто глибоке вкладення
+nodes	вузлів
 notes	нотатки
 script is too large	скрипт завеликий
 string literal is too long	рядковий літерал задовгий

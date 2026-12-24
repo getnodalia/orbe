@@ -57,6 +57,8 @@ pub enum Dock {
     Swap,
     /// Hide both, or bring both back.
     OnlyView,
+    /// Show or hide the speed of the running game.
+    Performance,
 }
 
 /// Something the person asked for, collected while drawing and applied afterwards.
@@ -307,6 +309,10 @@ pub struct Studio {
     scene_dock: bool,
     inspector_dock: bool,
     docks_swapped: bool,
+    /// Whether the speed of the running game is shown.
+    performance: bool,
+    /// Seconds a frame and a game step take, smoothed.
+    pace: (f64, f64),
     logo: Option<TextureHandle>,
     /// Where the files panel is looking.
     files: files::Files,
@@ -419,6 +425,8 @@ impl Studio {
             scene_dock: true,
             inspector_dock: true,
             docks_swapped: false,
+            performance: false,
+            pace: (0.0, 0.0),
             logo: None,
             files: files::Files::default(),
             assistant_rt: Default::default(),
@@ -491,6 +499,7 @@ impl Studio {
         self.scene_dock = settings.scene_dock;
         self.inspector_dock = settings.inspector;
         self.docks_swapped = settings.docks_swapped;
+        self.performance = settings.performance;
         self.settings_path = path;
     }
 
@@ -504,6 +513,7 @@ impl Studio {
             scene_dock: self.scene_dock,
             inspector: self.inspector_dock,
             docks_swapped: self.docks_swapped,
+            performance: self.performance,
         }
     }
 
@@ -512,6 +522,7 @@ impl Studio {
             Dock::Scene => self.scene_dock = !self.scene_dock,
             Dock::Inspector => self.inspector_dock = !self.inspector_dock,
             Dock::Swap => self.docks_swapped = !self.docks_swapped,
+            Dock::Performance => self.performance = !self.performance,
             Dock::OnlyView => {
                 let back = !(self.scene_dock || self.inspector_dock);
                 self.scene_dock = back;
@@ -893,6 +904,7 @@ impl Studio {
                 Ok(())
             }
             Action::Play => {
+                self.pace = (0.0, 0.0);
                 self.gizmo = None;
                 self.grip = None;
                 self.gizmo3 = None;
@@ -1425,9 +1437,19 @@ impl Studio {
         let assets = &self.assets;
         game.know_models(assets.generation(), || assets.models().clip_lengths());
         let textures = self.assets.textures();
+        let began = std::time::Instant::now();
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)
         });
+        let took = began.elapsed().as_secs_f64();
+        let smooth = |was: f64, now: f64| {
+            if was > 0.0 {
+                was * 0.95 + now * 0.05
+            } else {
+                now
+            }
+        };
+        self.pace = (smooth(self.pace.0, dt), smooth(self.pace.1, took));
         self.stopped = game.take_stop();
         self.stop_step = 0;
         let news = game.news();
@@ -2304,6 +2326,19 @@ impl Studio {
                                 RichText::new(format!("{} · {:.1} s", tr("Playing"), play.time()))
                                     .color(color(p.text_tertiary)),
                             );
+                            if self.performance && self.pace.0 > 0.0 {
+                                let tree = play.tree();
+                                let text = format!(
+                                    "{:.0} fps · {:.1} ms · {} {:.1} ms · {} {}",
+                                    1.0 / self.pace.0,
+                                    self.pace.0 * 1000.0,
+                                    tr("game"),
+                                    self.pace.1 * 1000.0,
+                                    tree.subtree(tree.root()).len(),
+                                    tr("nodes"),
+                                );
+                                ui.label(RichText::new(text).color(color(p.text_tertiary)));
+                            }
                         }
                     });
                     ui.add_space(6.0);

@@ -523,6 +523,7 @@ Password	Kata sandi
 Paste inside	Tempel di dalam
 Path	Jalur
 Pausable	Dapat dijeda
+Performance	Performa
 Perspective	Perspektif
 Phone	Ponsel
 Physics	Fisika
@@ -860,9 +861,11 @@ expected an expression	diharapkan sebuah ekspresi
 expected the end of the statement	diharapkan akhir pernyataan
 files	berkas
 functions can only be defined at the top level	fungsi hanya dapat didefinisikan di tingkat teratas
+game	gim
 integer is too large	bilangan bulat terlalu besar
 missing `}`	`}` hilang
 nested too deeply	bersarang terlalu dalam
+nodes	simpul
 notes	catatan
 script is too large	skrip terlalu besar
 string literal is too long	literal string terlalu panjang

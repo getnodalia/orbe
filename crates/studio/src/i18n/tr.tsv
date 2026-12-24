@@ -523,6 +523,7 @@ Password	Parola
 Paste inside	İçine yapıştır
 Path	Yol
 Pausable	Duraklatılabilir
+Performance	Performans
 Perspective	Perspektif
 Phone	Telefon
 Physics	Fizik
@@ -860,9 +861,11 @@ expected an expression	bir ifade bekleniyordu
 expected the end of the statement	deyimin sonu bekleniyordu
 files	dosyalar
 functions can only be defined at the top level	işlevler yalnızca en üst düzeyde tanımlanabilir
+game	oyun
 integer is too large	tam sayı çok büyük
 missing `}`	`}` eksik
 nested too deeply	çok derin iç içe
+nodes	düğüm
 notes	notlar
 script is too large	betik çok büyük
 string literal is too long	dize sabiti çok uzun

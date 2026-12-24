@@ -523,6 +523,7 @@ Password	Mật khẩu
 Paste inside	Dán vào trong
 Path	Đường dẫn
 Pausable	Có thể tạm dừng
+Performance	Hiệu năng
 Perspective	Phối cảnh
 Phone	Điện thoại
 Physics	Vật lý
@@ -860,9 +861,11 @@ expected an expression	mong đợi một biểu thức
 expected the end of the statement	mong đợi kết thúc câu lệnh
 files	tệp
 functions can only be defined at the top level	hàm chỉ có thể được định nghĩa ở cấp cao nhất
+game	trò chơi
 integer is too large	số nguyên quá lớn
 missing `}`	thiếu `}`
 nested too deeply	lồng quá sâu
+nodes	nút
 notes	ghi chú
 script is too large	script quá lớn
 string literal is too long	chuỗi ký tự quá dài

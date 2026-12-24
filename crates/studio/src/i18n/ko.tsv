@@ -523,6 +523,7 @@ Password	비밀번호
 Paste inside	안에 붙여넣기
 Path	경로
 Pausable	일시 정지 가능
+Performance	성능
 Perspective	원근
 Phone	휴대폰
 Physics	물리
@@ -860,9 +861,11 @@ expected an expression	식이 필요합니다
 expected the end of the statement	문의 끝이 필요합니다
 files	파일
 functions can only be defined at the top level	함수는 최상위 수준에서만 정의할 수 있습니다
+game	게임
 integer is too large	정수가 너무 큽니다
 missing `}`	`}`가 없습니다
 nested too deeply	너무 깊게 중첩됨
+nodes	노드
 notes	메모
 script is too large	스크립트가 너무 큽니다
 string literal is too long	문자열 리터럴이 너무 깁니다

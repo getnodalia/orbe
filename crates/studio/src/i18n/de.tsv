@@ -523,6 +523,7 @@ Password	Passwort
 Paste inside	Innerhalb einfügen
 Path	Pfad
 Pausable	Pausierbar
+Performance	Leistung
 Perspective	Perspektive
 Phone	Telefon
 Physics	Physik
@@ -860,9 +861,11 @@ expected an expression	erwartet einen Ausdruck
 expected the end of the statement	erwartet das Ende der Anweisung
 files	Dateien
 functions can only be defined at the top level	Funktionen können nur auf oberster Ebene definiert werden
+game	Spiel
 integer is too large	Ganzzahl ist zu groß
 missing `}`	`}` fehlt
 nested too deeply	zu tief verschachtelt
+nodes	Knoten
 notes	Notizen
 script is too large	Skript ist zu groß
 string literal is too long	Zeichenkettenliteral ist zu lang

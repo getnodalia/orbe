@@ -523,6 +523,7 @@ Password	Jelszó
 Paste inside	Beillesztés belülre
 Path	Útvonal
 Pausable	Szüneteltethető
+Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
 Physics	Fizika
@@ -860,9 +861,11 @@ expected an expression	kifejezés várt
 expected the end of the statement	utasítás vége várt
 files	fájlok
 functions can only be defined at the top level	függvényeket csak a legfelső szinten lehet definiálni
+game	játék
 integer is too large	az egész szám túl nagy
 missing `}`	hiányzik a `}`
 nested too deeply	túl mélyen egymásba ágyazott
+nodes	csomópont
 notes	jegyzetek
 script is too large	a szkript túl nagy
 string literal is too long	a szövegliterál túl hosszú

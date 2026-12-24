@@ -30,6 +30,8 @@ pub enum MenuCommand {
     Inspector,
     SwapDocks,
     OnlyView,
+    /// The speed of the running game.
+    Performance,
 }
 
 impl MenuCommand {
@@ -57,6 +59,7 @@ impl MenuCommand {
             MenuCommand::Inspector => Action::Dock(Dock::Inspector),
             MenuCommand::SwapDocks => Action::Dock(Dock::Swap),
             MenuCommand::OnlyView => Action::Dock(Dock::OnlyView),
+            MenuCommand::Performance => Action::Dock(Dock::Performance),
         }
     }
 }
@@ -110,6 +113,7 @@ pub fn tree() -> Vec<(String, Vec<MenuEntry>)> {
                 item(tr("Swap the docks"), MenuCommand::SwapDocks),
                 MenuEntry::Separator,
                 item(tr("Only the view"), MenuCommand::OnlyView),
+                item(tr("Performance"), MenuCommand::Performance),
             ],
         ),
         (
@@ -139,7 +143,7 @@ mod tests {
                 MenuEntry::Separator => None,
             })
             .collect();
-        assert_eq!(commands.len(), 21);
+        assert_eq!(commands.len(), 22);
         for (i, c) in commands.iter().enumerate() {
             assert!(!commands[i + 1..].contains(c), "{c:?} twice");
         }

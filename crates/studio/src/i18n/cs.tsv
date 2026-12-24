@@ -523,6 +523,7 @@ Password	Heslo
 Paste inside	Vložit dovnitř
 Path	Cesta
 Pausable	Lze pozastavit
+Performance	Výkon
 Perspective	Perspektiva
 Phone	Telefon
 Physics	Fyzika
@@ -860,9 +861,11 @@ expected an expression	očekáván výraz
 expected the end of the statement	očekáván konec příkazu
 files	soubory
 functions can only be defined at the top level	funkce lze definovat pouze na nejvyšší úrovni
+game	hra
 integer is too large	celé číslo je příliš velké
 missing `}`	chybí `}`
 nested too deeply	příliš hluboké vnoření
+nodes	uzlů
 notes	poznámky
 script is too large	skript je příliš velký
 string literal is too long	řetězcový literál je příliš dlouhý

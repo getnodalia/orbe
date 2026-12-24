@@ -22,6 +22,7 @@
 - **Barras con imágenes.** `TextureProgressBar` llena su imagen desde un lado, desde el centro o girando (para barras de vida y esperas circulares), con fondo, marco y tintes.
 - **Texto con formato.** `RichTextLabel` entiende BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), ajusta las líneas y puede escribirse letra a letra.
 - **Sprites animados en 3D.** `AnimatedSprite3D` reproduce sus secuencias de imágenes en el espacio. Además, las imágenes que solo nombran los fotogramas de una secuencia ya se cargan en el editor y en el juego exportado (antes salían en blanco).
+- **Rendimiento a la vista.** Ver, Rendimiento muestra mientras juegas los fotogramas por segundo, el tiempo de fotograma y de juego y el número de nodos.
 
 ## English
 
@@ -56,3 +57,4 @@
 - **Picture progress bars.** `TextureProgressBar` fills its picture from a side, from the middle or round a centre (for health bars and cooldown dials), with an under and an over picture and tints.
 - **Formatted text.** `RichTextLabel` reads BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), wraps its lines and can be typed out letter by letter.
 - **Animated sprites in 3D.** `AnimatedSprite3D` plays its runs of pictures in space. The pictures only the frames of a run name are now loaded in the editor and in exported games too (they drew nothing before).
+- **Speed at a glance.** View, Performance shows frames per second, frame and game step times and the node count while the game plays.

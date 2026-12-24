@@ -523,6 +523,7 @@ Password	סיסמה
 Paste inside	הדבקה בפנים
 Path	נתיב
 Pausable	ניתן להשהיה
+Performance	ביצועים
 Perspective	פרספקטיבה
 Phone	טלפון
 Physics	פיזיקה
@@ -860,9 +861,11 @@ expected an expression	צפוי ביטוי
 expected the end of the statement	צפוי סוף של הפקודה
 files	קבצים
 functions can only be defined at the top level	ניתן להגדיר פונקציות רק ברמה העליונה
+game	משחק
 integer is too large	המספר השלם גדול מדי
 missing `}`	חסר `}`
 nested too deeply	קינון עמוק מדי
+nodes	צמתים
 notes	הערות
 script is too large	הסקריפט גדול מדי
 string literal is too long	מחרוזת ליטרלית ארוכה מדי

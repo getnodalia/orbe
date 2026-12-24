@@ -523,6 +523,7 @@ Password	Mot de passe
 Paste inside	Coller à l'intérieur
 Path	Chemin
 Pausable	Peut être mis en pause
+Performance	Performances
 Perspective	Perspective
 Phone	Téléphone
 Physics	Physique
@@ -860,9 +861,11 @@ expected an expression	expression attendue
 expected the end of the statement	fin d'instruction attendue
 files	fichiers
 functions can only be defined at the top level	les fonctions ne peuvent être définies qu'au niveau supérieur
+game	jeu
 integer is too large	entier trop grand
 missing `}`	`}` manquant
 nested too deeply	imbrication trop profonde
+nodes	nœuds
 notes	notes
 script is too large	script trop grand
 string literal is too long	littéral de chaîne trop long

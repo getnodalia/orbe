@@ -523,6 +523,7 @@ Password	Lozinka
 Paste inside	Zalijepi unutra
 Path	Putanja
 Pausable	Može se pauzirati
+Performance	Performanse
 Perspective	Perspektiva
 Phone	Telefon
 Physics	Fizika
@@ -860,9 +861,11 @@ expected an expression	očekivan izraz
 expected the end of the statement	očekivan kraj naredbe
 files	datoteke
 functions can only be defined at the top level	funkcije se mogu definisati samo na najvišem nivou
+game	igra
 integer is too large	cijeli broj je prevelik
 missing `}`	nedostaje `}`
 nested too deeply	preduboko ugniježđeno
+nodes	čvorovi
 notes	bilješke
 script is too large	skripta je prevelika
 string literal is too long	string literal je predugačak

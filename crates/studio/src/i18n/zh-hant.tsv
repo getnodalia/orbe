@@ -523,6 +523,7 @@ Password	密碼
 Paste inside	貼入內部
 Path	路徑
 Pausable	可暫停
+Performance	效能
 Perspective	透視
 Phone	手機
 Physics	物理
@@ -860,9 +861,11 @@ expected an expression	預期運算式
 expected the end of the statement	預期陳述式結尾
 files	檔案
 functions can only be defined at the top level	函式只能在最上層定義
+game	遊戲
 integer is too large	整數太大
 missing `}`	缺少 `}`
 nested too deeply	巢狀層級過深
+nodes	節點
 notes	備註
 script is too large	腳本太大
 string literal is too long	字串常值太長

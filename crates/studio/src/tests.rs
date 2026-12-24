@@ -161,6 +161,8 @@ fn the_view_menu_hides_and_swaps_the_docks_and_they_stay_that_way() {
     let (ctx, mut s) = studio();
     s.configure(Settings::default(), Some(path.clone()));
     s.apply(Action::Dock(Dock::Scene));
+    s.apply(Action::Dock(Dock::Performance));
+    assert!(s.settings().performance);
     s.apply(Action::Dock(Dock::Swap));
     frame(&ctx, &mut s);
     let kept = Settings::load(&path);

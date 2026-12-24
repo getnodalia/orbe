@@ -523,6 +523,7 @@ Password	Parolă
 Paste inside	Lipește în interior
 Path	Cale
 Pausable	Poate fi pus pe pauză
+Performance	Performanță
 Perspective	Perspectivă
 Phone	Telefon
 Physics	Fizică
@@ -860,9 +861,11 @@ expected an expression	se aștepta o expresie
 expected the end of the statement	se aștepta sfârșitul instrucțiunii
 files	fișiere
 functions can only be defined at the top level	funcțiile pot fi definite doar la nivelul superior
+game	joc
 integer is too large	numărul întreg este prea mare
 missing `}`	lipsește `}`
 nested too deeply	imbricat prea adânc
+nodes	noduri
 notes	note
 script is too large	scriptul este prea mare
 string literal is too long	șirul de caractere este prea lung
