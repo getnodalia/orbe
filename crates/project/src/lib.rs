@@ -7,7 +7,7 @@
 //! main_scene = "res://level.orbe"
 //! deadzone = 0.3
 //!
-//! translations = "res://text.csv"
+//! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
 //!
 //! [buses]
 //! Music = 0.8
@@ -461,10 +461,21 @@ fn check_main_scene(scene: &str) -> Result<(), &'static str> {
     }
 }
 
-fn check_translations(file: &str) -> Result<(), &'static str> {
-    match ResPath::parse(file) {
-        Ok(p) if p.scheme() == Scheme::Res && file.to_ascii_lowercase().ends_with(".csv") => Ok(()),
-        _ => Err("translations must be a `res://` path to a .csv file"),
+/// The paths a `translations` value names, separated by commas.
+pub fn translation_files(value: &str) -> impl Iterator<Item = &str> {
+    value.split(',').map(str::trim).filter(|f| !f.is_empty())
+}
+
+fn check_translations(value: &str) -> Result<(), &'static str> {
+    let is = |file: &str, extension: &str| {
+        ResPath::parse(file).is_ok_and(|p| p.scheme() == Scheme::Res)
+            && file.to_ascii_lowercase().ends_with(extension)
+    };
+    let files: Vec<&str> = translation_files(value).collect();
+    match files.as_slice() {
+        [one] if is(one, ".csv") => Ok(()),
+        [_, ..] if files.iter().all(|f| is(f, ".po")) => Ok(()),
+        _ => Err("translations must be a `res://` path to a .csv file, or to .po files"),
     }
 }
 
@@ -487,6 +498,15 @@ fn string(value: &str, line: usize) -> Result<String, ProjectError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn translations_are_one_csv_or_po_files() {
+        assert!(check_translations("res://a.csv").is_ok());
+        assert!(check_translations("res://es.po, res://i18n/fr.po").is_ok());
+        assert!(check_translations("res://a.csv, res://es.po").is_err());
+        assert!(check_translations("es.po").is_err());
+        assert!(check_translations(" , ").is_err());
+    }
 
     #[test]
     fn the_buses_come_back_and_a_bad_one_is_refused() {

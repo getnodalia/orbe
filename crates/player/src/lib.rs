@@ -161,13 +161,19 @@ impl Content {
             }
         }
         let words = project.translations.as_ref().and_then(|value| {
-            let read = key_for(&folder, value)
-                .and_then(|key| pack.get(&key))
-                .ok_or_else(|| "it is not in the game".to_string())
-                .and_then(|bytes| {
-                    std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_string())
+            let read = orbe_project::translation_files(value)
+                .map(|file| {
+                    key_for(&folder, file)
+                        .and_then(|key| pack.get(&key))
+                        .ok_or_else(|| format!("{file} is not in the game"))
+                        .and_then(|bytes| {
+                            std::str::from_utf8(bytes)
+                                .map(|text| (file, text))
+                                .map_err(|_| format!("{file} is not UTF-8 text"))
+                        })
                 })
-                .and_then(Translations::parse);
+                .collect::<Result<Vec<_>, String>>()
+                .and_then(|files| Translations::read(&files));
             match read {
                 Ok(words) => Some(words),
                 Err(e) => {

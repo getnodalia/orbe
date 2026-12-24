@@ -1487,18 +1487,28 @@ impl Studio {
         }
     }
 
-    /// The words of the project's translations file, or why they cannot be had.
+    /// The words of the project's translations files, or why they cannot be had.
     fn game_words(&self) -> Result<Option<orbe_runtime::Translations>, String> {
         let Some(value) = &self.project.translations else {
             return Ok(None);
         };
-        let file = self.assets.resolve(value, "csv", "CSV translations")?;
-        let size = std::fs::metadata(&file).map_err(|e| format!("{value}: {e}"))?;
-        if size.len() > 4 * 1024 * 1024 {
-            return Err(format!("{value}: the translations file is too large"));
+        let mut read = Vec::new();
+        for name in orbe_project::translation_files(value) {
+            let extension = if name.to_ascii_lowercase().ends_with(".po") {
+                "po"
+            } else {
+                "csv"
+            };
+            let file = self.assets.resolve(name, extension, "translations")?;
+            let size = std::fs::metadata(&file).map_err(|e| format!("{name}: {e}"))?;
+            if size.len() > 4 * 1024 * 1024 {
+                return Err(format!("{name}: the translations file is too large"));
+            }
+            let text = std::fs::read_to_string(&file).map_err(|e| format!("{name}: {e}"))?;
+            read.push((name, text));
         }
-        let text = std::fs::read_to_string(&file).map_err(|e| format!("{value}: {e}"))?;
-        orbe_runtime::Translations::parse(&text)
+        let files: Vec<(&str, &str)> = read.iter().map(|(n, t)| (*n, t.as_str())).collect();
+        orbe_runtime::Translations::read(&files)
             .map(Some)
             .map_err(|e| format!("{value}: {e}"))
     }
