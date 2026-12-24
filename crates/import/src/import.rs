@@ -76,6 +76,9 @@ pub struct Connection {
 
 /// Writes the connections on the nodes that emit, in Orbe's own form. The upstream engine names
 /// bodies and areas apart where Orbe has one signal for both.
+/// The connection flag for one that is heard only once.
+const ONE_SHOT: i64 = 4;
+
 pub(crate) fn wire(tree: &mut SceneTree, found: &[Connection]) {
     for c in found {
         let root = tree.root();
@@ -96,6 +99,7 @@ pub(crate) fn wire(tree: &mut SceneTree, found: &[Connection]) {
             signal: signal.to_string(),
             target,
             function: c.method.clone(),
+            once: c.flags & ONE_SHOT != 0,
         };
         if !list.contains(&new) {
             list.push(new);
@@ -550,6 +554,7 @@ position = Vector2(100, 0)
         assert_eq!(
             orbe_scene::connections(t, sprite),
             [orbe_scene::Connection {
+                once: false,
                 signal: "ready".into(),
                 target: "..".into(),
                 function: "_on_ready".into(),

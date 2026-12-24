@@ -286,6 +286,7 @@ fn section(
                 )
                 .map(|code| (listener, code));
                 let connection = Connection {
+                    once: false,
                     signal: w.signal.clone(),
                     target: w.target.clone(),
                     function,

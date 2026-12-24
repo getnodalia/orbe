@@ -1528,6 +1528,7 @@ fn a_signal_is_connected_from_the_inspector_and_runs_in_the_game() {
     s.apply(Action::Connect(
         button,
         orbe_scene::Connection {
+            once: false,
             signal: "pressed".into(),
             target: "..".into(),
             function: "open".into(),

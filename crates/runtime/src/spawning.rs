@@ -83,23 +83,33 @@ fn find(tree: &SceneTree, from: Handle<Node>, path: &str) -> Result<Handle<Node>
 
 /// Queues a call for every node connected to `signal` of `node`, up to [`MAX_MESSAGES`].
 pub(crate) fn listeners(
-    tree: &SceneTree,
+    tree: &mut SceneTree,
     node: Handle<Node>,
     signal: &str,
     args: &[Variant],
     calls: &mut Vec<Called>,
 ) {
-    for c in connections(tree, node) {
+    let list = connections(tree, node);
+    let mut spent = Vec::new();
+    for c in &list {
         if c.signal != signal || calls.len() >= MAX_MESSAGES {
             continue;
         }
         if let Some(target) = tree.find(node, &c.target) {
             calls.push(Called {
                 node: target,
-                name: c.function,
+                name: c.function.clone(),
                 args: args.to_vec(),
             });
+            if c.once {
+                spent.push(c.clone());
+            }
         }
+    }
+    if !spent.is_empty() {
+        let left: Vec<Connection> = list.into_iter().filter(|c| !spent.contains(c)).collect();
+        // Writing a shorter list back cannot fail for a node that was just read.
+        let _ = set_connections(tree, node, &left);
     }
 }
 
@@ -152,13 +162,18 @@ pub(crate) fn call(
             });
             Ok(Variant::Nil)
         })(),
-        ("emit", 1 | 2) => text(0).map(|signal| {
-            let value: Vec<Variant> = args.get(1).cloned().into_iter().collect();
-            listeners(tree, node, signal, &value, &mut orders.mail);
+        ("emit", 1..=5) => text(0).map(|signal| {
+            let values = args.get(1..).unwrap_or(&[]);
+            listeners(tree, node, signal, values, &mut orders.mail);
             Variant::Nil
         }),
-        ("connect" | "disconnect", 3) => (|| {
+        ("connect" | "disconnect", 3) | ("connect", 4) => (|| {
             let (path, signal, function) = (text(0)?, text(1)?, text(2)?);
+            let once = match args.get(3) {
+                None => false,
+                Some(Variant::Bool(once)) => *once,
+                Some(_) => return Err(format!("{name}: wrong arguments")),
+            };
             let source = find(tree, node, path).map_err(|e| format!("{name}: {e}"))?;
             let target = relative_path(tree, source, node)
                 .ok_or_else(|| format!("{name}: this node is gone"))?;
@@ -166,11 +181,14 @@ pub(crate) fn call(
                 signal: signal.to_string(),
                 target,
                 function: function.to_string(),
+                once,
             };
             let mut list = connections(tree, source);
             let held = list.contains(&new);
             if name == "disconnect" {
-                list.retain(|c| *c != new);
+                list.retain(|c| {
+                    (&c.signal, &c.target, &c.function) != (&new.signal, &new.target, &new.function)
+                });
             } else if !held {
                 if list.len() >= MAX_CONNECTIONS {
                     return Err("connect: the node has too many connections".to_string());

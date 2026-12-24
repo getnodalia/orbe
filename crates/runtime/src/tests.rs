@@ -1930,3 +1930,20 @@ fn a_tween_takes_a_property_there_and_after_calls_later() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn a_signal_carries_several_values_and_a_one_shot_connection_is_heard_once() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let script = "let count = 0\n\
+        fn _ready() { connect(\".\", \"hit\", \"on_hit\", true) }\n\
+        fn on_hit(a, b) { print(a + b) }\n\
+        fn _process(delta) { count += 1\n if count < 4 { emit(\"hit\", 2, 3) } }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, orbe_input::InputMap::default());
+    for _ in 0..6 {
+        g.update(1.0 / 60.0);
+    }
+    assert_eq!(g.log(), ["5"], "{:?}", g.failures());
+}

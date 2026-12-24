@@ -591,7 +591,7 @@ impl Game {
         for &h in nodes {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
-            listeners(&self.tree, h, "ready", &[], &mut self.orders.mail);
+            listeners(&mut self.tree, h, "ready", &[], &mut self.orders.mail);
             let Some(Variant::Str(source)) = self.tree.property(h, "script") else {
                 continue;
             };
@@ -871,25 +871,25 @@ impl Game {
         let mut heard = Vec::new();
         for c in &found {
             let signal = c.name.trim_start_matches('_');
-            listeners(&self.tree, c.node, signal, &c.args, &mut heard);
+            listeners(&mut self.tree, c.node, signal, &c.args, &mut heard);
         }
         for (node, times) in &fired {
             for _ in 0..*times {
-                listeners(&self.tree, *node, "timeout", &[], &mut heard);
+                listeners(&mut self.tree, *node, "timeout", &[], &mut heard);
             }
         }
         for e in &area_events {
             let signal = if e.entered { "entered" } else { "exited" };
             let other = [Variant::Str(e.other.clone())];
-            listeners(&self.tree, e.area, signal, &other, &mut heard);
+            listeners(&mut self.tree, e.area, signal, &other, &mut heard);
         }
         for s in &signals {
             let signal = s.name.trim_start_matches('_');
-            listeners(&self.tree, s.node, signal, s.arg.as_slice(), &mut heard);
+            listeners(&mut self.tree, s.node, signal, s.arg.as_slice(), &mut heard);
         }
         for (node, function) in moved {
             let signal = function.trim_start_matches('_');
-            listeners(&self.tree, node, signal, &[], &mut heard);
+            listeners(&mut self.tree, node, signal, &[], &mut heard);
             called.push(animation::Called {
                 node,
                 name: function.to_string(),

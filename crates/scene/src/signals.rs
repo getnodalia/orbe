@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Signals: what a node says when something happens to it, and who listens. A node keeps its
-//! listeners in its `connections` property as `[signal, target, function]` rows, the target
-//! written as a path from the node itself, so a subtree can be moved or instanced whole.
+//! listeners in its `connections` property as `[signal, target, function]` rows (with a fourth
+//! `true` for one that is heard only once), the target written as a path from the node itself, so a subtree can be moved or instanced whole.
 
 use crate::{Node, SceneError, SceneTree};
 use orbe_core::{Handle, Variant};
@@ -21,6 +21,8 @@ pub struct Connection {
     pub target: String,
     /// The function of the target's script that is called.
     pub function: String,
+    /// The connection is taken away after the first time it is heard.
+    pub once: bool,
 }
 
 /// The connections written on `node`. Rows that are not three texts are passed over.
@@ -32,11 +34,12 @@ pub fn connections(tree: &SceneTree, node: Handle<Node>) -> Vec<Connection> {
         .take(MAX_CONNECTIONS)
         .filter_map(|row| match row {
             Variant::Array(row) => match row.as_slice() {
-                [Variant::Str(signal), Variant::Str(target), Variant::Str(function)] => {
+                [Variant::Str(signal), Variant::Str(target), Variant::Str(function), rest @ ..] => {
                     Some(Connection {
                         signal: signal.clone(),
                         target: target.clone(),
                         function: function.clone(),
+                        once: matches!(rest, [Variant::Bool(true)]),
                     })
                 }
                 _ => None,
@@ -52,11 +55,15 @@ pub fn connections_value(list: &[Connection]) -> Variant {
         list.iter()
             .take(MAX_CONNECTIONS)
             .map(|c| {
-                Variant::Array(vec![
+                let mut row = vec![
                     Variant::Str(c.signal.clone()),
                     Variant::Str(c.target.clone()),
                     Variant::Str(c.function.clone()),
-                ])
+                ];
+                if c.once {
+                    row.push(Variant::Bool(true));
+                }
+                Variant::Array(row)
             })
             .collect(),
     )
@@ -177,6 +184,7 @@ mod tests {
             signal: "pressed".into(),
             target: target.into(),
             function: "open".into(),
+            once: false,
         };
         set_connections(&mut t, c, &[wire("../A/B"), wire("../Gone")]).unwrap();
         keeping_connections(&mut t, |t| t.rename(a, "Left")).unwrap();
@@ -192,6 +200,7 @@ mod tests {
             signal: "pressed".into(),
             target: "../C".into(),
             function: "open".into(),
+            once: false,
         }];
         set_connections(&mut t, a, &list).unwrap();
         assert_eq!(connections(&t, a), list);
