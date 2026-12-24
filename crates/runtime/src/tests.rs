@@ -1971,3 +1971,34 @@ fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
     assert_eq!((heard("Right").volume, heard("Right").pan), (0.5, 0.5));
     assert_eq!(heard("Far").volume, 0.0);
 }
+
+#[test]
+fn a_3d_sound_is_heard_by_the_camera() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let camera = t.add_child(root, "Eye", "Camera3D").unwrap();
+    t.set_property(
+        camera,
+        "position",
+        Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, 10.0)),
+    )
+    .unwrap();
+    for (name, x, z) in [("Near", 0.0, 8.0), ("Side", 40.0, 10.0)] {
+        let p = t.add_child(root, name, "AudioStreamPlayer3D").unwrap();
+        t.set_property(
+            p,
+            "position",
+            Variant::Vec3(orbe_math::Vec3::new(x, 0.0, z)),
+        )
+        .unwrap();
+        t.set_property(p, "stream", Variant::Str("a.wav".into()))
+            .unwrap();
+        t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    }
+    let mut game = Game::new(t, InputMap::default());
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
+    assert_eq!((heard("Near").volume, heard("Near").pan), (1.0, 0.0));
+    assert_eq!((heard("Side").volume, heard("Side").pan), (0.25, 1.0));
+}

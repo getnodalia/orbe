@@ -726,7 +726,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }),
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
         "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
-        "AudioStreamPlayer" | "AudioStreamPlayer2D" => out.push(Section {
+        "AudioStreamPlayer" | "AudioStreamPlayer2D" | "AudioStreamPlayer3D" => out.push(Section {
             title: "Sound",
             specs: [
                 vec![
@@ -753,6 +753,21 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                             "Fade curve",
                             between(0.0, 16.0, 0.05),
                             Variant::Float(1.0),
+                        ),
+                    ]
+                } else if kind == "AudioStreamPlayer3D" {
+                    vec![
+                        spec(
+                            "unit_size",
+                            "Full within",
+                            between(0.0, 1.0e6, 0.1),
+                            Variant::Float(10.0),
+                        ),
+                        spec(
+                            "max_distance",
+                            "Reach",
+                            between(0.0, 1.0e6, 1.0),
+                            Variant::Float(0.0),
                         ),
                     ]
                 } else {

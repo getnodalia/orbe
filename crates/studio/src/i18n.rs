@@ -375,6 +375,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Frustum", "Tronco de pirámide"),
     ("Full", "Completo"),
     ("Full Rect", "Todo el espacio"),
+    ("Full within", "Volumen pleno hasta"),
     ("Fullscreen", "Pantalla completa"),
     ("Function", "Función"),
     ("Function name", "Nombre de la función"),

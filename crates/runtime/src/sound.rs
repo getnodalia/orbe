@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! `AudioStreamPlayer` and `AudioStreamPlayer2D` nodes: asking for a sound to be played.
+//! `AudioStreamPlayer`, `AudioStreamPlayer2D` and `AudioStreamPlayer3D` nodes: asking for a sound
+//! to be played.
 //!
 //! The runtime makes no noise itself. A player node has these properties:
 //!
@@ -16,12 +17,16 @@
 //! `attenuation` (`1` is a straight line), and leans to the side it is on. Both are worked out
 //! when the sound starts and not again while it plays.
 //!
+//! An `AudioStreamPlayer3D` is heard by the first active `Camera3D`: at full volume within
+//! `unit_size` (`10` by default) and fading as one over the distance beyond it, to nothing at
+//! `max_distance` when that is above zero, leaning to the side of the camera it is on.
+//!
 //! Each request becomes a [`SoundRequest`] that [`crate::Game::take_sounds`] hands to the front
 //! end, which owns the output device. Players a script brings in
 //! with `spawn` are watched too.
 
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
+use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 
 /// Most sound requests kept between two calls of [`crate::Game::take_sounds`]; later ones are
@@ -33,6 +38,12 @@ pub const KIND: &str = "AudioStreamPlayer";
 
 /// The node kind that plays sounds from a place in a 2D scene.
 pub const KIND_2D: &str = "AudioStreamPlayer2D";
+
+/// The node kind that plays sounds from a place in a 3D scene.
+pub const KIND_3D: &str = "AudioStreamPlayer3D";
+
+/// The distance within which a 3D player is heard in full when it does not say.
+const DEFAULT_UNIT: f32 = 10.0;
 
 /// How far a 2D player is heard when it does not say.
 const DEFAULT_REACH: f32 = 2000.0;
@@ -85,6 +96,55 @@ fn placed(tree: &SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) -> (f32
     (gain, pan)
 }
 
+/// The first active `Camera3D` of the tree, which is who hears.
+fn listener(tree: &SceneTree) -> Option<Handle<Node>> {
+    let mut next = vec![tree.root()];
+    while let Some(h) = next.pop() {
+        let node = tree.node(h)?;
+        if node.kind() == "Camera3D"
+            && !matches!(tree.property(h, "enabled"), Some(Variant::Bool(false)))
+        {
+            return Some(h);
+        }
+        next.extend(node.children().iter().rev());
+    }
+    None
+}
+
+/// How loud (from `0` to `1`) and to which side a 3D player is heard by the camera; full and
+/// centred when there is none.
+fn placed_3d(tree: &SceneTree, h: Handle<Node>) -> (f32, f32) {
+    let Some(camera) = listener(tree) else {
+        return (1.0, 0.0);
+    };
+    let ear = orbe_collision::space::world_transform(tree, camera);
+    let at = orbe_collision::space::world_transform(tree, h).transform_point(Vec3::ZERO);
+    let origin = ear.transform_point(Vec3::ZERO);
+    let right = ear.transform_vector(Vec3::new(1.0, 0.0, 0.0));
+    let (dx, dy, dz) = (at.x - origin.x, at.y - origin.y, at.z - origin.z);
+    let distance = (dx * dx + dy * dy + dz * dz).sqrt();
+    let reach = number(tree, h, "max_distance", 0.0);
+    let unit = number(tree, h, "unit_size", DEFAULT_UNIT).max(0.0);
+    if !distance.is_finite() || (reach > 0.0 && distance >= reach) {
+        return (0.0, 0.0);
+    }
+    let mut gain = if distance > unit {
+        unit / distance
+    } else {
+        1.0
+    };
+    if reach > 0.0 {
+        gain *= 1.0 - distance / reach;
+    }
+    let width = (right.x * right.x + right.y * right.y + right.z * right.z).sqrt() * distance;
+    let pan = if width > 1e-6 {
+        ((dx * right.x + dy * right.y + dz * right.z) / width).clamp(-1.0, 1.0)
+    } else {
+        0.0
+    };
+    (gain, pan)
+}
+
 /// The players of a running game.
 #[derive(Default)]
 pub(crate) struct Sounds {
@@ -99,7 +159,7 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
 impl Sounds {
     /// Watches the node at `h` if it is a sound player.
     pub(crate) fn watch(&mut self, tree: &mut SceneTree, h: Handle<Node>) {
-        if !matches!(tree.node(h).map(Node::kind), Some(KIND | KIND_2D)) {
+        if !matches!(tree.node(h).map(Node::kind), Some(KIND | KIND_2D | KIND_3D)) {
             return;
         }
         self.players.push(h);
@@ -133,10 +193,10 @@ impl Sounds {
                 continue;
             }
             let volume = number(tree, h, "volume", 1.0).max(0.0);
-            let (gain, pan) = if tree.node(h).map(Node::kind) == Some(KIND_2D) {
-                placed(tree, h, view)
-            } else {
-                (1.0, 0.0)
+            let (gain, pan) = match tree.node(h).map(Node::kind) {
+                Some(KIND_2D) => placed(tree, h, view),
+                Some(KIND_3D) => placed_3d(tree, h),
+                _ => (1.0, 0.0),
             };
             self.pending.push(SoundRequest {
                 node: tree.path_of(h).unwrap_or_default(),
