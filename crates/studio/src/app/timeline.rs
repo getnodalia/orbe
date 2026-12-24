@@ -366,7 +366,6 @@ impl Studio {
                     self.timeline.chosen = None;
                 }
             }
-            ease_picker(ui, look, &mut clip, self.timeline.chosen);
         });
         ui.add_space(4.0);
         dragging |= self.tracks(ui, look, &mut clip);
@@ -434,6 +433,9 @@ impl Studio {
             pos2(ruler.left() + NAMES_WIDTH + 8.0, ruler.top()),
             vec2(width, RULER),
         );
+        // In the room over the names, so choosing a key moves nothing.
+        let ease_at = Rect::from_min_size(ruler.min, vec2(160.0, RULER));
+        ease_picker(ui, look, clip, self.timeline.chosen, ease_at);
         let x_of = |t: f32| span.left() + span.width() * (t / length).clamp(0.0, 1.0);
         let time_at = |x: f32| ((x - span.left()) / span.width()).clamp(0.0, 1.0) * length;
         let scrub = ui.interact(
@@ -623,10 +625,14 @@ const EASINGS: [(&str, f32, &str); 4] = [
     ("-2", -2.0, "Slow at both ends"),
 ];
 
-/// How the chosen key eases into the next. Its room is there even with nothing to show, so
-/// choosing a key moves nothing.
-fn ease_picker(ui: &mut Ui, look: &Look, clip: &mut Clip, chosen: Option<(usize, usize)>) {
-    let (rect, _) = ui.allocate_exact_size(vec2(150.0, 24.0), Sense::hover());
+/// How the chosen key eases into the next, where a chosen key can.
+fn ease_picker(
+    ui: &mut Ui,
+    look: &Look,
+    clip: &mut Clip,
+    chosen: Option<(usize, usize)>,
+    rect: Rect,
+) {
     let Some((lane, key)) = chosen else {
         return;
     };
