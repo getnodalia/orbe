@@ -742,6 +742,7 @@ The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The words of a key for a number of things	個数に応じたキーの言葉
 The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
 There are too many models with that name	その名前のモデルが多すぎます

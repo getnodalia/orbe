@@ -1005,6 +1005,10 @@ const SPANISH: &[(&str, &str)] = &[
     ),
     ("The volume of a bus", "El volumen de un bus"),
     (
+        "The words of a key for a number of things",
+        "El texto de una clave según la cantidad",
+    ),
+    (
         "The words of a key in the game's language",
         "El texto de una clave en el idioma del juego",
     ),

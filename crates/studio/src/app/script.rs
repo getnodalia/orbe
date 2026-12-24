@@ -101,6 +101,10 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ),
     ("bus_volume(bus)", "The volume of a bus"),
     ("tr(key)", "The words of a key in the game's language"),
+    (
+        "tr_n(key, count)",
+        "The words of a key for a number of things",
+    ),
     ("set_locale(code)", "Change the game's language"),
     ("locale()", "The game's language"),
     ("pause(on)", "Pause or resume the game"),

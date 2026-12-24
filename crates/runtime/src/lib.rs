@@ -470,6 +470,15 @@ impl Host for NodeHost<'_> {
                 let said = self.translations.text(key, self.locale).to_string();
                 Some(Ok(Variant::Str(said)))
             }
+            ("tr_n", 2) => {
+                let (Some(Variant::Str(key)), Some(Variant::Int(count))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let said = self.translations.plural(key, *count, self.locale);
+                Some(Ok(Variant::Str(said.to_string())))
+            }
             ("set_locale", 1) => {
                 let Some(Variant::Str(code)) = args.first() else {
                     return bad();
