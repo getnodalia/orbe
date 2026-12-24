@@ -92,7 +92,7 @@ impl Texture {
         })
     }
 
-    /// Decodes a PNG or JPEG file into a texture.
+    /// Decodes a PNG, JPEG or SVG file into a texture.
     pub fn from_image(bytes: &[u8]) -> Result<Texture, RenderError> {
         use orbe_image::ImageError;
         let img = orbe_image::decode(bytes).map_err(|e| match e {

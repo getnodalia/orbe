@@ -252,7 +252,7 @@ fn scene_folder(main: &str) -> Vec<String> {
     }
 }
 
-const IMAGE_EXTENSIONS: [&str; 3] = [".png", ".jpg", ".jpeg"];
+const IMAGE_EXTENSIONS: [&str; 4] = [".png", ".jpg", ".jpeg", ".svg"];
 
 fn load_texture(pack: &Pack, folder: &[String], value: &str) -> Result<Texture, String> {
     let key = key_for(folder, value).ok_or("the path must be inside the game")?;
