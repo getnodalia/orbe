@@ -1903,3 +1903,30 @@ fn random_numbers_stay_between_their_ends() {
         Some(Variant::Float(r)) if (0.0..1.0).contains(r)
     ));
 }
+
+#[test]
+fn a_tween_takes_a_property_there_and_after_calls_later() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let script = "fn _ready() {\n tween(\".\", \"position\", vec2(100, 0), 1.0)\n \
+                  after(0.5, \"half\")\n }\n fn half() { rotation = position.x }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    for _ in 0..8 {
+        g.update(0.125);
+    }
+    for _ in 0..4 {
+        g.update(0.125);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(
+        g.tree().property(root, "position"),
+        Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))
+    );
+    // Called half a second on, half of the way there.
+    match g.tree().property(root, "rotation") {
+        Some(Variant::Float(x)) => assert!((35.0..65.0).contains(x), "{x}"),
+        other => panic!("{other:?}"),
+    }
+}

@@ -69,6 +69,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Bounce", "Rebote"),
     ("Boundless ground", "Suelo sin fin"),
     ("Box", "Caja"),
+    ("Call a function later", "Llama a una función más tarde"),
     (
         "Call a function of another script",
         "Llama a una función de otro guion",
@@ -411,6 +412,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("System", "Sistema"),
     ("Tab to write it", "Tab para escribirlo"),
     ("Take a node out of the game", "Quita un nodo del juego"),
+    (
+        "Take a property to a value over time",
+        "Lleva una propiedad a un valor poco a poco",
+    ),
     ("Tell whoever is connected", "Avisa a quien esté conectado"),
     ("Text", "Texto"),
     ("Texture", "Textura"),

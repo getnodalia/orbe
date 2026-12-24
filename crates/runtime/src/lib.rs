@@ -55,6 +55,7 @@ mod space;
 mod spawning;
 mod tiles;
 mod timers;
+mod tweens;
 mod writing;
 
 pub use animation::decode_animation;
@@ -145,6 +146,7 @@ pub struct Game {
     globals: Vec<Handle<Node>>,
     /// Where the random numbers are at.
     seed: u64,
+    tweens: tweens::Tweens,
 }
 
 /// The view of the game a running script gets.
@@ -160,6 +162,7 @@ struct NodeHost<'a> {
     orders: &'a mut Orders,
     /// Where the random numbers are at.
     seed: &'a mut u64,
+    tweens: &'a mut tweens::Tweens,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -256,6 +259,51 @@ impl Host for NodeHost<'_> {
         };
         let bad = || Some(Err(format!("{name}: wrong arguments")));
         match (name, args.len()) {
+            ("after", 2) => {
+                let (Some(seconds), Some(Variant::Str(function))) =
+                    (args.first().and_then(number), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.tweens
+                        .after(self.node, seconds, function)
+                        .map(|()| Variant::Nil),
+                )
+            }
+            ("tween", 4 | 5) => {
+                let (Some(Variant::Str(path)), Some(Variant::Str(key)), Some(to), Some(seconds)) = (
+                    args.first(),
+                    args.get(1),
+                    args.get(2),
+                    args.get(3).and_then(number),
+                ) else {
+                    return bad();
+                };
+                let ease = match args.get(4) {
+                    None => Some(tweens::Ease::Linear),
+                    Some(Variant::Str(s)) => tweens::Ease::of(s),
+                    Some(_) => None,
+                };
+                let Some(ease) = ease else {
+                    return bad();
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("tween: no node at `{path}`")));
+                };
+                let from = self.tree.property(h, key).cloned().or_else(|| {
+                    let kind = self.tree.node(h)?.kind();
+                    orbe_classes::find_prop(kind, key)?.default_value()
+                });
+                let Some(from) = from else {
+                    return Some(Err(format!("tween: `{path}` has no `{key}`")));
+                };
+                Some(
+                    self.tweens
+                        .tween(h, key, from, to.clone(), seconds, ease)
+                        .map(|()| Variant::Nil),
+                )
+            }
             ("random", 0 | 2) => {
                 let unit = random(self.seed);
                 Some(Ok(match args {
@@ -499,6 +547,7 @@ impl Game {
             seed: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos() as u64),
+            tweens: tweens::Tweens::default(),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -785,7 +834,13 @@ impl Game {
                 p.player.playing()
             });
         }
+        let due = self.tweens.step(&mut self.tree, step.into());
         let mut called = self.animations.step(&mut self.tree, step);
+        called.extend(due.into_iter().map(|(node, name)| animation::Called {
+            node,
+            name,
+            args: Vec::new(),
+        }));
         called.extend(mail);
         let fired = self.timers.step(&mut self.tree, dt);
         let typed = std::mem::take(&mut self.typed);
@@ -934,6 +989,7 @@ impl Game {
                 scenes: &mut self.scenes,
                 orders: &mut self.orders,
                 seed: &mut self.seed,
+                tweens: &mut self.tweens,
                 time: self.time,
                 delta,
             };

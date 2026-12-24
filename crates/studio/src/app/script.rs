@@ -43,6 +43,11 @@ pub(crate) const CALLBACKS: &[(&str, &str)] = &[
 pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("get(path, property)", "Read a property of a node"),
     ("random(low, high)", "A number at random between two"),
+    (
+        "tween(path, property, to, seconds)",
+        "Take a property to a value over time",
+    ),
+    ("after(seconds, function)", "Call a function later"),
     ("set(path, property, value)", "Change a property of a node"),
     ("exists(path)", "Whether there is a node there"),
     ("pressed(action)", "Whether an action is held"),
