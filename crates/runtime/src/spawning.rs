@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! What a script does to the shape of the game: `spawn`, `destroy`, `change_scene`, `send` and
-//! `group`.
+//! What a script does to the shape of the game: `spawn`, `destroy`, `change_scene`, `send`,
+//! `children` and `group`.
 //!
 //! A spawned node is in the tree at once, so the script can go on to set it up; its own script
 //! starts at the next update. What is destroyed, and a change of scene, happen when the update
@@ -203,6 +203,16 @@ pub(crate) fn call(
             set_connections(tree, source, &list).map_err(|e| format!("{name}: {e}"))?;
             Ok(Variant::Nil)
         })(),
+        ("children", 1) => text(0).and_then(|path| {
+            let h = find(tree, node, path).map_err(|e| format!("children: {e}"))?;
+            let kept = tree
+                .node(h)
+                .map(|n| n.children().to_vec())
+                .unwrap_or_default();
+            Ok(Variant::Array(
+                kept.into_iter().map(|c| path_text(tree, c)).collect(),
+            ))
+        }),
         ("group", 1) => text(0).map(|group| {
             let inside = |h: &Handle<Node>| {
                 ["groups", "meta/groups"].iter().any(|key| {
