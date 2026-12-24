@@ -30,6 +30,7 @@ use orbe_scene::Node;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
+mod boxing;
 mod debug;
 pub(crate) mod files;
 mod groups;
@@ -49,6 +50,8 @@ pub enum Action {
     Select(Handle<Node>),
     /// Pick a node besides those picked, or let it go.
     Toggle(Handle<Node>),
+    /// Pick these nodes, and no others.
+    SelectMany(Vec<Handle<Node>>),
     /// Pick every node between the selected one and this one in the tree.
     SelectRange(Handle<Node>),
     Deselect,
@@ -179,6 +182,7 @@ impl Action {
         matches!(
             self,
             Action::Select(_)
+                | Action::SelectMany(_)
                 | Action::Toggle(_)
                 | Action::SelectRange(_)
                 | Action::Deselect
@@ -286,7 +290,9 @@ pub struct Studio {
     /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
     pub(crate) snapping: bool,
     /// Where a node dragged in the view would be without rounding.
-    free: Option<(Handle<Node>, Vec2)>,
+    free: Vec<(Handle<Node>, Vec2)>,
+    /// Where in the view a box being dragged to pick nodes began.
+    boxing: Option<egui::Pos2>,
     /// Whether the output panel shows the game's lines.
     output_open: bool,
     /// What the last game printed, kept after it stops.
@@ -386,7 +392,8 @@ impl Studio {
             logo: None,
             files: files::Files::default(),
             snapping: false,
-            free: None,
+            free: Vec::new(),
+            boxing: None,
             output_open: false,
             last_log: Vec::new(),
             run_errors: Vec::new(),
@@ -684,6 +691,7 @@ impl Studio {
             && !matches!(
                 action,
                 Action::Select(_)
+                    | Action::SelectMany(_)
                     | Action::Toggle(_)
                     | Action::SelectRange(_)
                     | Action::Deselect
@@ -802,7 +810,7 @@ impl Studio {
             Action::PaintBox { from, to, erase } => self.box_tiles(from, to, erase),
             Action::Fill { at, erase } => self.fill_tiles(at, erase),
             Action::EndDrag => {
-                self.free = None;
+                self.free.clear();
                 self.tiles.stroke = None;
                 self.gizmo = None;
                 self.grip = None;
@@ -870,9 +878,20 @@ impl Studio {
                 }
             }
             Action::MoveBy(delta) => match selected {
-                Some(h) => self.move_node(h, delta),
+                // Every picked node goes along; the root alone moves by itself.
+                Some(h) => {
+                    let mut nodes = self.editor.picked();
+                    if nodes.is_empty() || self.editor.selected_count() < 2 {
+                        nodes = vec![h];
+                    }
+                    self.move_nodes(&nodes, delta)
+                }
                 None => Ok(()),
             },
+            Action::SelectMany(nodes) => {
+                self.editor.select_all_of(&nodes);
+                Ok(())
+            }
             Action::Add(kind) => {
                 let parent = selected.unwrap_or_else(|| self.editor.tree().root());
                 match (self.editor.add_node(parent, kind), grips::fresh(kind)) {
@@ -1355,36 +1374,43 @@ impl Studio {
         }
     }
 
-    /// Moves `node` by `delta` (world units): its position changes by that much as seen from its
-    /// parent, so the node follows the pointer whatever its ancestors' scale or rotation.
-    fn move_node(&mut self, node: Handle<Node>, delta: Vec2) -> Result<(), orbe_editor::EditError> {
+    /// Moves `nodes` by `delta` (world units): each position changes by that much as seen from
+    /// its parent, so the nodes follow the pointer whatever their ancestors' scale or rotation.
+    fn move_nodes(
+        &mut self,
+        nodes: &[Handle<Node>],
+        delta: Vec2,
+    ) -> Result<(), orbe_editor::EditError> {
         let copy = self.preview.tree();
         let tree = copy.as_deref().unwrap_or(self.editor.tree());
-        let parent = orbe_render::parent_world(tree, node);
-        let Some(inverse) = parent.inverse() else {
-            return Ok(());
-        };
-        let step = inverse.apply_vector(delta);
-        let current = match tree.property(node, "position") {
-            Some(Variant::Vec2(v)) if v.is_finite() => *v,
-            _ => Vec2::ZERO,
-        };
         // Small moves add up in the unrounded place until they reach the next step of the grid.
-        let current = match self.free {
-            Some((held, at)) if held == node => at,
-            _ => current,
-        };
-        let next = Vec2::new(current.x + step.x, current.y + step.y);
-        if !next.is_finite() {
-            return Ok(());
+        let mut free = Vec::with_capacity(nodes.len());
+        let mut places = Vec::with_capacity(nodes.len());
+        for &node in nodes {
+            let parent = orbe_render::parent_world(tree, node);
+            let Some(inverse) = parent.inverse() else {
+                continue;
+            };
+            let step = inverse.apply_vector(delta);
+            let held = self.free.iter().find(|(h, _)| *h == node);
+            let current = match (held, tree.property(node, "position")) {
+                (Some((_, at)), _) => *at,
+                (None, Some(Variant::Vec2(v))) if v.is_finite() => *v,
+                (None, _) => Vec2::ZERO,
+            };
+            let next = Vec2::new(current.x + step.x, current.y + step.y);
+            if !next.is_finite() {
+                continue;
+            }
+            free.push((node, next));
+            let next = match self.snapping {
+                true => snap::place(next),
+                false => next,
+            };
+            places.push((node, Variant::Vec2(next)));
         }
-        self.free = Some((node, next));
-        let next = match self.snapping {
-            true => snap::place(next),
-            false => next,
-        };
-        self.editor
-            .set_property(node, "position", Variant::Vec2(next))
+        self.free = free;
+        self.editor.set_positions(&places)
     }
 
     /// What the last game printed.
@@ -2257,6 +2283,9 @@ impl Studio {
                         self.debug_card(ui.ctx(), look, response.rect);
                         return;
                     }
+                    if self.snapping {
+                        boxing::grid(&ui.painter_at(response.rect), look, &to_world, &to_screen);
+                    }
                     // While a moment of an animation is shown, no handles: they are of the scene.
                     let selection = self.editor.selection().filter(|_| !previewing);
                     let outline = selection.and_then(|sel| {
@@ -2378,12 +2407,41 @@ impl Studio {
                                 body_of(tree, hit).unwrap_or(hit)
                             }
                         });
-                        actions.push(match hit {
-                            Some(node) => Action::Select(node),
-                            None => Action::Deselect,
-                        });
+                        match hit {
+                            // A drag on a picked node keeps the others picked and moves all.
+                            Some(node)
+                                if response.drag_started() && self.editor.is_selected(node) => {}
+                            Some(node) => actions.push(Action::Select(node)),
+                            None => {
+                                if response.drag_started() {
+                                    self.boxing = ui.input(|i| i.pointer.press_origin());
+                                }
+                                actions.push(Action::Deselect);
+                            }
+                        }
                     }
-                    if response.dragged() {
+                    if let Some(from) = self.boxing {
+                        let on_view = |node: Handle<Node>, world: Vec2| {
+                            // A canvas layer stays put whatever the camera does.
+                            let by = match orbe_ui::canvas_layer(seen, node) {
+                                Some(_) => None,
+                                None => scene_camera,
+                            };
+                            let img = orbe_render::world_to_image(by, w, h, world);
+                            response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                        };
+                        if let Some(end) = response.interact_pointer_pos() {
+                            let area = Rect::from_two_pos(from, end);
+                            boxing::paint(&ui.painter_at(response.rect), area, look);
+                            if response.drag_stopped() {
+                                let found = boxing::inside(seen, textures, area, &on_view);
+                                actions.push(Action::SelectMany(found));
+                            }
+                        }
+                        if !response.dragged() {
+                            self.boxing = None;
+                        }
+                    } else if response.dragged() {
                         let holds = self.gizmo.is_some() || self.grip.is_some();
                         match (holds, response.interact_pointer_pos()) {
                             (true, Some(pos)) => actions.push(Action::GizmoTo(to_world(pos))),
@@ -2413,6 +2471,22 @@ impl Studio {
                         }
                     }
                     ui.set_clip_rect(whole);
+                    // The other picked nodes are outlined too, without handles.
+                    if self.editor.selected_count() > 1 && !previewing {
+                        let painter = ui.painter_at(response.rect);
+                        let accent = color(p.accent_default);
+                        for node in seen.subtree(seen.root()) {
+                            if Some(node) == selection || !self.editor.is_selected(node) {
+                                continue;
+                            }
+                            if let Some(corners) = orbe_render::outline(seen, textures, node) {
+                                let points = corners.iter().map(|c| to_screen(*c)).collect();
+                                let stroke = egui::Stroke::new(1.5, accent);
+                                painter
+                                    .add(egui::epaint::PathShape::closed_line(points, stroke));
+                            }
+                        }
+                    }
                     if let Some((sel, corners)) = &outline {
                         let accent = color(p.accent_default);
                         // Handles of a large node may lie outside the view: keep them in it.

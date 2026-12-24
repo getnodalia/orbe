@@ -621,6 +621,20 @@ impl Editor {
         })
     }
 
+    /// Places several nodes at once. Consecutive places of the same nodes share an undo step.
+    pub fn set_positions(&mut self, places: &[(Handle<Node>, Variant)]) -> Result<(), EditError> {
+        let Some(&(first, _)) = places.first() else {
+            return Ok(());
+        };
+        let key = format!("position of {}", places.len());
+        self.edit(Last::Property(first, key), |t| {
+            for (node, value) in places {
+                t.set_property(*node, "position", value.clone())?;
+            }
+            Ok(())
+        })
+    }
+
     /// Sets a property of the node just added, as part of adding it.
     pub fn begin_with(
         &mut self,
