@@ -35,6 +35,7 @@ Add Upward Velocity	Dodaj uzlaznu brzinu
 Add Velocity	Dodaj brzinu
 Add action	Dodaj radnju
 Add autoload	Dodaj automatsko učitavanje
+Add bus	Dodaj sabirnicu
 Add key	Dodaj ključ
 Add node	Dodaj čvor
 Add property	Dodaj svojstvo
@@ -79,6 +80,7 @@ At the end	Na kraju
 At the end and expand	Na kraju i proširi
 At the start	Na početku
 Attenuation	Slabljenje
+Audio buses	Audio sabirnice
 Auto	Automatski
 Autoloads	Automatska učitavanja
 Autoplay	Automatska reprodukcija

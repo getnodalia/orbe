@@ -9,6 +9,9 @@
 //!
 //! translations = "res://text.csv"
 //!
+//! [buses]
+//! Music = 0.8
+//!
 //! [autoload]
 //! Music = "res://music.orbe"
 //!
@@ -38,6 +41,28 @@ pub const MAX_FILE_BYTES: usize = 1024 * 1024;
 pub const MAX_NAME_CHARS: usize = 128;
 /// Longest action name, in bytes.
 pub const MAX_ACTION_LEN: usize = 128;
+/// Most sound buses a project names.
+pub const MAX_BUSES: usize = 32;
+/// The loudest a bus starts, four times as loud as its sounds.
+pub const MAX_BUS_VOLUME: f32 = 4.0;
+
+fn add_bus(buses: &mut Vec<(String, f32)>, name: &str, volume: f32) -> Result<(), String> {
+    if name.is_empty() || name.contains(['=', '[', '\n', '\r']) || name.starts_with('#') {
+        return Err(format!("`{name}` is not a bus name"));
+    }
+    if !(0.0..=MAX_BUS_VOLUME).contains(&volume) {
+        return Err(format!("{name}: a volume is from 0 to {MAX_BUS_VOLUME}"));
+    }
+    if buses.iter().any(|(n, _)| n == name) {
+        return Err(format!("the bus `{name}` is there twice"));
+    }
+    if buses.len() >= MAX_BUSES {
+        return Err(format!("there are {MAX_BUSES} buses at most"));
+    }
+    buses.push((name.to_string(), volume));
+    Ok(())
+}
+
 /// Most autoloads a project names.
 pub const MAX_AUTOLOADS: usize = 64;
 
@@ -82,6 +107,8 @@ pub struct Project {
     pub autoload: Vec<(String, String)>,
     /// The CSV file with the game's words in several languages, as a `res://` path.
     pub translations: Option<String>,
+    /// The volume each sound bus starts at (`[buses]`), from 0 to [`MAX_BUS_VOLUME`].
+    pub buses: Vec<(String, f32)>,
 }
 
 /// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
@@ -125,6 +152,7 @@ impl Default for Project {
             input: default_input(),
             autoload: Vec::new(),
             translations: None,
+            buses: Vec::new(),
         }
     }
 }
@@ -158,6 +186,12 @@ impl Project {
                     "{name} = {}\n",
                     Variant::from(path.as_str()).to_text()
                 ));
+            }
+        }
+        if !self.buses.is_empty() {
+            out.push_str("\n[buses]\n");
+            for (name, volume) in &self.buses {
+                out.push_str(&format!("{name} = {volume}\n"));
             }
         }
         out.push_str("\n[input]\n");
@@ -200,6 +234,7 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            buses: Vec::new(),
         };
         for (global, path) in autoload {
             add_autoload(&mut project.autoload, global.trim(), path.trim())
@@ -229,6 +264,17 @@ impl Project {
             check_translations(file).map_err(|m| err(0, m))?;
         }
         self.translations = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
+    }
+
+    /// Sets the volume each sound bus starts at. A name is not blank, has no `=`, `[` or line
+    /// break and is given once; a volume is from 0 to [`MAX_BUS_VOLUME`].
+    pub fn set_buses(&mut self, buses: &[(String, f32)]) -> Result<(), ProjectError> {
+        let mut kept = Vec::new();
+        for (name, volume) in buses {
+            add_bus(&mut kept, name.trim(), *volume).map_err(|m| err(0, m))?;
+        }
+        self.buses = kept;
         Ok(())
     }
 
@@ -266,13 +312,16 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            buses: Vec::new(),
         };
         let mut in_input = false;
         let mut in_autoload = false;
+        let mut in_buses = false;
         for (ln, line) in lines {
-            if line == "[input]" || line == "[autoload]" {
+            if matches!(line, "[input]" | "[autoload]" | "[buses]") {
                 in_input = line == "[input]";
-                in_autoload = !in_input;
+                in_autoload = line == "[autoload]";
+                in_buses = line == "[buses]";
                 continue;
             }
             if line.starts_with('[') {
@@ -285,6 +334,13 @@ impl Project {
             if in_autoload {
                 let path = string(value, ln)?;
                 add_autoload(&mut project.autoload, key, &path).map_err(|m| err(ln, m))?;
+                continue;
+            }
+            if in_buses {
+                let volume: f32 = value
+                    .parse()
+                    .map_err(|_| err(ln, "a volume must be a number"))?;
+                add_bus(&mut project.buses, key, volume).map_err(|m| err(ln, m))?;
                 continue;
             }
             if in_input {
@@ -431,6 +487,21 @@ fn string(value: &str, line: usize) -> Result<String, ProjectError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_buses_come_back_and_a_bad_one_is_refused() {
+        let mut p = Project::default();
+        p.set_buses(&[("Music".into(), 0.5), ("Effects".into(), 1.0)])
+            .unwrap();
+        assert_eq!(Project::from_text(&p.to_text()), Ok(p.clone()));
+        for bad in [("", 1.0), ("a=b", 1.0), ("Loud", 9.0), ("Odd", f32::NAN)] {
+            assert!(p.set_buses(&[(bad.0.into(), bad.1)]).is_err(), "{bad:?}");
+        }
+        assert!(p
+            .set_buses(&[("A".into(), 1.0), (" A ".into(), 1.0)])
+            .is_err());
+        assert_eq!(p.buses.len(), 2);
+    }
 
     #[test]
     fn a_new_project_has_the_standard_actions_and_round_trips() {

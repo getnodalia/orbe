@@ -35,6 +35,7 @@ Add Upward Velocity	הוספת מהירות כלפי מעלה
 Add Velocity	הוספת מהירות
 Add action	הוספת פעולה
 Add autoload	הוספת טעינה אוטומטית
+Add bus	הוספת ערוץ
 Add key	הוספת מפתח
 Add node	הוספת צומת
 Add property	הוספת מאפיין
@@ -79,6 +80,7 @@ At the end	בסוף
 At the end and expand	בסוף והרחב
 At the start	בהתחלה
 Attenuation	הנחתה
+Audio buses	ערוצי שמע
 Auto	אוטומטי
 Autoloads	טעינות אוטומטיות
 Autoplay	ניגון אוטומטי

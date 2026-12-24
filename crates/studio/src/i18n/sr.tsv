@@ -35,6 +35,7 @@ Add Upward Velocity	Додај брзину нагоре
 Add Velocity	Додај брзину
 Add action	Додај радњу
 Add autoload	Додај аутоучитавање
+Add bus	Додај магистралу
 Add key	Додај кључ
 Add node	Додај чвор
 Add property	Додај својство
@@ -79,6 +80,7 @@ At the end	На крају
 At the end and expand	На крају и растегни
 At the start	На почетку
 Attenuation	Слабљење
+Audio buses	Аудио магистрале
 Auto	Аутоматски
 Autoloads	Аутоучитавања
 Autoplay	Аутоматска репродукција

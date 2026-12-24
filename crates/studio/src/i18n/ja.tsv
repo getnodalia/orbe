@@ -35,6 +35,7 @@ Add Upward Velocity	上向きの速度を加算
 Add Velocity	速度を加算
 Add action	アクションを追加
 Add autoload	オートロードを追加
+Add bus	バスを追加
 Add key	キーを追加
 Add node	ノードを追加
 Add property	プロパティを追加
@@ -79,6 +80,7 @@ At the end	終了時
 At the end and expand	終了時に広げる
 At the start	開始時
 Attenuation	減衰
+Audio buses	オーディオバス
 Auto	自動
 Autoloads	オートロード
 Autoplay	自動再生

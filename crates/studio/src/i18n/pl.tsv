@@ -35,6 +35,7 @@ Add Upward Velocity	Dodaj prędkość w górę
 Add Velocity	Dodaj prędkość
 Add action	Dodaj akcję
 Add autoload	Dodaj autoload
+Add bus	Dodaj szynę
 Add key	Dodaj klucz
 Add node	Dodaj węzeł
 Add property	Dodaj właściwość
@@ -79,6 +80,7 @@ At the end	Na końcu
 At the end and expand	Na końcu i rozwiń
 At the start	Na początku
 Attenuation	Tłumienie
+Audio buses	Szyny audio
 Auto	Auto
 Autoloads	Autoloady
 Autoplay	Autoodtwarzanie

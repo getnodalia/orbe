@@ -35,6 +35,7 @@ Add Upward Velocity	ზევით სიჩქარის დამატე�
 Add Velocity	სიჩქარის დამატება
 Add action	მოქმედების დამატება
 Add autoload	ავტოჩატვირთვის დამატება
+Add bus	სალტის დამატება
 Add key	გასაღების დამატება
 Add node	კვანძის დამატება
 Add property	თვისების დამატება
@@ -79,6 +80,7 @@ At the end	ბოლოს
 At the end and expand	ბოლოს და გაფართოება
 At the start	დასაწყისში
 Attenuation	ჩაქრობა
+Audio buses	აუდიო სალტეები
 Auto	ავტო
 Autoloads	ავტოჩატვირთვები
 Autoplay	ავტოგაშვება

@@ -2615,6 +2615,23 @@ fn a_profiled_game_says_what_each_script_took() {
 }
 
 #[test]
+fn a_game_starts_its_buses_at_the_project_volumes() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("fn _ready() { print(str(bus_volume(\"Music\"))) }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.set_buses(&[("Music".into(), 0.5)]);
+    g.update(0.02);
+    assert_eq!(g.log(), ["0.5"]);
+    assert_eq!(g.take_bus_volumes(), [("Music".to_string(), 0.5)]);
+}
+
+#[test]
 fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

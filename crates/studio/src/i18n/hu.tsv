@@ -35,6 +35,7 @@ Add Upward Velocity	Felfelé irányuló sebesség hozzáadása
 Add Velocity	Sebesség hozzáadása
 Add action	Művelet hozzáadása
 Add autoload	Automatikus betöltés hozzáadása
+Add bus	Busz hozzáadása
 Add key	Kulcs hozzáadása
 Add node	Csomópont hozzáadása
 Add property	Tulajdonság hozzáadása
@@ -79,6 +80,7 @@ At the end	A végén
 At the end and expand	A végén és kibontva
 At the start	Az elején
 Attenuation	Csillapítás
+Audio buses	Hangbuszok
 Auto	Automatikus
 Autoloads	Automatikus betöltések
 Autoplay	Automatikus lejátszás

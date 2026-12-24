@@ -35,6 +35,7 @@ Add Upward Velocity	Opwaartse snelheid toevoegen
 Add Velocity	Snelheid toevoegen
 Add action	Actie toevoegen
 Add autoload	Autoload toevoegen
+Add bus	Bus toevoegen
 Add key	Sleutel toevoegen
 Add node	Node toevoegen
 Add property	Eigenschap toevoegen
@@ -79,6 +80,7 @@ At the end	Aan het einde
 At the end and expand	Aan het einde en uitbreiden
 At the start	Aan het begin
 Attenuation	Demping
+Audio buses	Audiobussen
 Auto	Auto
 Autoloads	Autoloads
 Autoplay	Automatisch afspelen

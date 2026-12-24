@@ -35,6 +35,7 @@ Add Upward Velocity	Přidat rychlost nahoru
 Add Velocity	Přidat rychlost
 Add action	Přidat akci
 Add autoload	Přidat automatické načtení
+Add bus	Přidat sběrnici
 Add key	Přidat klíč
 Add node	Přidat uzel
 Add property	Přidat vlastnost
@@ -79,6 +80,7 @@ At the end	Na konci
 At the end and expand	Na konci a roztáhnout
 At the start	Na začátku
 Attenuation	Útlum
+Audio buses	Zvukové sběrnice
 Auto	Automaticky
 Autoloads	Automatická načtení
 Autoplay	Automatické přehrávání

@@ -35,6 +35,7 @@ Add Upward Velocity	Thêm vận tốc hướng lên
 Add Velocity	Thêm vận tốc
 Add action	Thêm hành động
 Add autoload	Thêm autoload
+Add bus	Thêm bus
 Add key	Thêm khóa
 Add node	Thêm nút
 Add property	Thêm thuộc tính
@@ -79,6 +80,7 @@ At the end	Ở cuối
 At the end and expand	Ở cuối và mở rộng
 At the start	Ở đầu
 Attenuation	Suy giảm
+Audio buses	Bus âm thanh
 Auto	Tự động
 Autoloads	Autoload
 Autoplay	Tự động phát

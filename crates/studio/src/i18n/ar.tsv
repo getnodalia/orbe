@@ -35,6 +35,7 @@ Add Upward Velocity	إضافة سرعة لأعلى
 Add Velocity	إضافة سرعة
 Add action	إضافة إجراء
 Add autoload	إضافة تحميل تلقائي
+Add bus	إضافة ناقل
 Add key	إضافة مفتاح
 Add node	إضافة عقدة
 Add property	إضافة خاصية
@@ -79,6 +80,7 @@ At the end	في النهاية
 At the end and expand	في النهاية والتوسيع
 At the start	في البداية
 Attenuation	التخميد
+Audio buses	نواقل الصوت
 Auto	تلقائي
 Autoloads	التحميلات التلقائية
 Autoplay	تشغيل تلقائي

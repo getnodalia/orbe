@@ -35,6 +35,7 @@ Add Upward Velocity	新增向上速度
 Add Velocity	新增速度
 Add action	新增動作
 Add autoload	新增自動載入
+Add bus	新增匯流排
 Add key	新增關鍵影格
 Add node	新增節點
 Add property	新增屬性
@@ -79,6 +80,7 @@ At the end	在結尾
 At the end and expand	在結尾並展開
 At the start	在開頭
 Attenuation	衰減
+Audio buses	音訊匯流排
 Auto	自動
 Autoloads	自動載入
 Autoplay	自動播放

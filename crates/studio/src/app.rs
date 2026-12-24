@@ -926,6 +926,7 @@ impl Studio {
                     scenes,
                     &self.project.autoload,
                 );
+                play.set_buses(&self.project.buses);
                 if let Some(folder) = orbe_runtime::save_folder(&self.project.name) {
                     play.set_save_folder(folder);
                 }

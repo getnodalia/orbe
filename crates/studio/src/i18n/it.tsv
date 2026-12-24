@@ -35,6 +35,7 @@ Add Upward Velocity	Aggiungi velocità verso l'alto
 Add Velocity	Aggiungi velocità
 Add action	Aggiungi azione
 Add autoload	Aggiungi autoload
+Add bus	Aggiungi bus
 Add key	Aggiungi chiave
 Add node	Aggiungi nodo
 Add property	Aggiungi proprietà
@@ -79,6 +80,7 @@ At the end	Alla fine
 At the end and expand	Alla fine ed espandi
 At the start	All'inizio
 Attenuation	Attenuazione
+Audio buses	Bus audio
 Auto	Automatico
 Autoloads	Autoload
 Autoplay	Riproduzione automatica

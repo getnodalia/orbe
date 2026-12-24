@@ -35,6 +35,7 @@ Add Upward Velocity	Yukarı hız ekle
 Add Velocity	Hız ekle
 Add action	Eylem ekle
 Add autoload	Otomatik yükleme ekle
+Add bus	Veri yolu ekle
 Add key	Anahtar ekle
 Add node	Düğüm ekle
 Add property	Özellik ekle
@@ -79,6 +80,7 @@ At the end	Sonunda
 At the end and expand	Sonunda ve genişlet
 At the start	Başında
 Attenuation	Zayıflama
+Audio buses	Ses veri yolları
 Auto	Otomatik
 Autoloads	Otomatik yüklemeler
 Autoplay	Otomatik oynat

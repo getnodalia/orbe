@@ -35,6 +35,7 @@ Add Upward Velocity	Додати швидкість угору
 Add Velocity	Додати швидкість
 Add action	Додати дію
 Add autoload	Додати автозавантаження
+Add bus	Додати шину
 Add key	Додати ключ
 Add node	Додати вузол
 Add property	Додати властивість
@@ -79,6 +80,7 @@ At the end	Наприкінці
 At the end and expand	Наприкінці та розтягнути
 At the start	На початку
 Attenuation	Загасання
+Audio buses	Аудіошини
 Auto	Авто
 Autoloads	Автозавантаження
 Autoplay	Автовідтворення
