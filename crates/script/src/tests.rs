@@ -378,3 +378,17 @@ fn mistakes_with_classes_are_said() {
         "calls are nested too deeply"
     );
 }
+
+#[test]
+fn game_maths_is_at_hand() {
+    let number = |expr: &str| match global(&format!("let x = {expr}"), "x") {
+        Variant::Float(x) => x,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(number("move_toward(0, 10, 3)"), 3.0);
+    assert_eq!(number("snapped(17, 5)"), 15.0);
+    assert_eq!(number("wrap(370, 0, 360)"), 10.0);
+    assert_eq!(number("smoothstep(0, 10, 5)"), 0.5);
+    assert_eq!(number("round(rad_to_deg(pi()))"), 180.0);
+    assert_eq!(number("log(exp(2))"), 2.0);
+}

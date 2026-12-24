@@ -978,6 +978,74 @@ impl Ctx<'_> {
                 };
                 return Some(finite(value, line));
             }
+            ("exp", [v]) | ("log", [v]) | ("asin", [v]) | ("acos", [v]) | ("atan", [v]) => {
+                let Some(x) = num(v) else {
+                    return fail("expects a number");
+                };
+                let y = match name {
+                    "exp" => x.exp(),
+                    "log" => x.ln(),
+                    "asin" => x.asin(),
+                    "acos" => x.acos(),
+                    _ => x.atan(),
+                };
+                return Some(finite(y, line));
+            }
+            ("deg_to_rad", [v]) | ("rad_to_deg", [v]) => {
+                let Some(x) = num(v) else {
+                    return fail("expects a number");
+                };
+                let y = match name {
+                    "deg_to_rad" => x.to_radians(),
+                    _ => x.to_degrees(),
+                };
+                return Some(finite(y, line));
+            }
+            ("pi", []) => return Some(finite(std::f64::consts::PI, line)),
+            ("move_toward", [from, to, step]) => {
+                let (Some(a), Some(b), Some(step)) = (num(from), num(to), num(step)) else {
+                    return fail("expects three numbers");
+                };
+                let y = if (b - a).abs() <= step {
+                    b
+                } else {
+                    a + step.copysign(b - a)
+                };
+                return Some(finite(y, line));
+            }
+            ("snapped", [v, step]) => {
+                let (Some(x), Some(step)) = (num(v), num(step)) else {
+                    return fail("expects two numbers");
+                };
+                let y = if step == 0.0 {
+                    x
+                } else {
+                    (x / step).round() * step
+                };
+                return Some(finite(y, line));
+            }
+            ("wrap", [v, low, high]) => {
+                let (Some(x), Some(a), Some(b)) = (num(v), num(low), num(high)) else {
+                    return fail("expects three numbers");
+                };
+                let y = if b == a {
+                    a
+                } else {
+                    a + (x - a).rem_euclid(b - a)
+                };
+                return Some(finite(y, line));
+            }
+            ("smoothstep", [from, to, v]) => {
+                let (Some(a), Some(b), Some(x)) = (num(from), num(to), num(v)) else {
+                    return fail("expects three numbers");
+                };
+                let t = if a == b {
+                    f64::from(u8::from(x >= a))
+                } else {
+                    ((x - a) / (b - a)).clamp(0.0, 1.0)
+                };
+                return Some(finite(t * t * (3.0 - 2.0 * t), line));
+            }
             ("pow", [a, b]) => {
                 let (Some(x), Some(y)) = (num(a), num(b)) else {
                     return fail("expects two numbers");
@@ -988,7 +1056,9 @@ impl Ctx<'_> {
                 "len" | "str" | "int" | "float" | "type" | "vec2" | "vec3" | "range" | "append"
                 | "keys" | "abs" | "min" | "max" | "floor" | "ceil" | "sqrt" | "sin" | "cos"
                 | "pow" | "round" | "tan" | "sign" | "atan2" | "clamp" | "lerp" | "length"
-                | "normalized" | "distance" | "dot",
+                | "normalized" | "distance" | "dot" | "exp" | "log" | "asin" | "acos" | "atan"
+                | "deg_to_rad" | "rad_to_deg" | "pi" | "move_toward" | "snapped" | "wrap"
+                | "smoothstep",
                 _,
             ) => return fail("wrong arguments"),
             _ => {

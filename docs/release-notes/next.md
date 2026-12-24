@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Más matemáticas en los scripts.** `move_toward`, `snapped`, `wrap`, `smoothstep`, `exp`, `log`, arcos y conversión de grados y radianes.
 **Mapas de bloques 3D.** `GridMap` coloca una forma en las celdas de una rejilla y se puede pisar; las listas de celdas e instancias se editan en el inspector.
 **Clases compartidas.** Las clases declaradas en los scripts de los autoloads se pueden usar desde cualquier script.
 **Peticiones web completas.** `request` acepta método (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`) y cabeceras propias.
@@ -93,6 +94,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**More script maths.** `move_toward`, `snapped`, `wrap`, `smoothstep`, `exp`, `log`, arc functions and degree/radian conversion.
 **3D block maps.** `GridMap` places a shape in the cells of a grid and can be stood on; its cell list and instance lists are edited in the inspector.
 **Shared classes.** Classes declared in the autoloads' scripts can be used from every script.
 **Fuller web requests.** `request` takes a method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`) and your own headers.
