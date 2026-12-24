@@ -92,10 +92,10 @@ impl Texture {
         })
     }
 
-    /// Decodes a PNG file into a texture.
-    pub fn from_png(bytes: &[u8]) -> Result<Texture, RenderError> {
+    /// Decodes a PNG or JPEG file into a texture.
+    pub fn from_image(bytes: &[u8]) -> Result<Texture, RenderError> {
         use orbe_image::ImageError;
-        let img = orbe_image::decode_png(bytes).map_err(|e| match e {
+        let img = orbe_image::decode(bytes).map_err(|e| match e {
             ImageError::TooLarge => RenderError::TooLarge,
             ImageError::Truncated => RenderError::Undecodable("the image file is cut short"),
             ImageError::Corrupt(why) | ImageError::Unsupported(why) => {
@@ -276,7 +276,7 @@ mod tests {
     #[test]
     fn bad_sizes_are_refused() {
         assert_eq!(Texture::from_rgba8(0, 1, &[]), Err(RenderError::EmptyImage));
-        assert!(Texture::from_png(b"nope").is_err());
+        assert!(Texture::from_image(b"nope").is_err());
         let png = [
             0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48,
             0x44, 0x52, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
@@ -285,7 +285,7 @@ mod tests {
             0x11, 0x99, 0x76, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60,
             0x82,
         ];
-        let tex = Texture::from_png(&png).unwrap();
+        let tex = Texture::from_image(&png).unwrap();
         assert_eq!((tex.width(), tex.height()), (2, 1));
         assert_eq!(tex.sample(0.25, 0.5, Filter::Nearest), [1.0, 0.0, 0.0, 1.0]);
         assert_eq!(

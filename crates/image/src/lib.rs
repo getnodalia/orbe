@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's own image decoding. Today that is PNG (all colour types and bit depths, not
-//! interlaced), through a built-in inflate. Every input is hostile: sizes are capped before
-//! anything is allocated, every checksum is verified, and nothing panics.
+//! Orbe's own image decoding: PNG (all colour types and bit depths, not interlaced), through a
+//! built-in inflate, and JPEG (baseline and progressive). Every input is hostile: sizes are capped
+//! before anything is allocated, checksums are verified where the format has them, and nothing
+//! panics.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -12,10 +13,21 @@
 )]
 
 mod inflate;
+mod jpeg;
 mod png;
 
 pub use inflate::{inflate, zlib_decompress};
+pub use jpeg::decode_jpeg;
 pub use png::decode_png;
+
+/// Decodes a PNG or JPEG file, told apart by how it starts.
+pub fn decode(bytes: &[u8]) -> Result<Image, ImageError> {
+    if bytes.starts_with(&[0xff, 0xd8]) {
+        decode_jpeg(bytes)
+    } else {
+        decode_png(bytes)
+    }
+}
 
 /// Largest width or height accepted.
 pub const MAX_DIMENSION: u32 = 16_384;

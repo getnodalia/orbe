@@ -56,10 +56,12 @@ impl Model3d {
         let textures: Vec<Option<Arc<Texture>>> = model
             .images
             .iter()
-            .map(|bytes| match Texture::from_png(bytes) {
+            .map(|bytes| match Texture::from_image(bytes) {
                 Ok(texture) => Some(Arc::new(texture)),
                 Err(e) => {
-                    warnings.push(format!("a picture was left out (only PNG is read): {e}"));
+                    warnings.push(format!(
+                        "a picture was left out (only PNG and JPEG are read): {e}"
+                    ));
                     None
                 }
             })

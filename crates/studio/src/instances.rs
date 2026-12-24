@@ -32,7 +32,7 @@ fn read(scene: &Path, value: &str) -> Result<(PathBuf, SceneTree), String> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let file = locate_as(&root, folder, value, "orbe", "Orbe scenes")?;
+    let file = locate_as(&root, folder, value, &["orbe"], "Orbe scenes")?;
     let meta = std::fs::metadata(&file).map_err(|e| e.to_string())?;
     if meta.len() > MAX_SCENE_BYTES {
         return Err("the file is too large".into());
@@ -51,7 +51,7 @@ pub fn file_of(scene: &Path, value: &str) -> Option<PathBuf> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    locate_as(&root, folder, value, "orbe", "Orbe scenes")
+    locate_as(&root, folder, value, &["orbe"], "Orbe scenes")
         .ok()
         .filter(|f| f.is_file())
 }

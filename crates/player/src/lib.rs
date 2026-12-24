@@ -249,13 +249,16 @@ fn scene_folder(main: &str) -> Vec<String> {
     }
 }
 
+const IMAGE_EXTENSIONS: [&str; 3] = [".png", ".jpg", ".jpeg"];
+
 fn load_texture(pack: &Pack, folder: &[String], value: &str) -> Result<Texture, String> {
     let key = key_for(folder, value).ok_or("the path must be inside the game")?;
-    if !key.to_ascii_lowercase().ends_with(".png") {
-        return Err("only PNG images are loaded".into());
+    let lower = key.to_ascii_lowercase();
+    if !IMAGE_EXTENSIONS.iter().any(|e| lower.ends_with(e)) {
+        return Err("only PNG and JPEG images are loaded".into());
     }
     let bytes = pack.get(&key).ok_or("the image is not in the game")?;
-    Texture::from_png(bytes).map_err(|e| e.to_string())
+    Texture::from_image(bytes).map_err(|e| e.to_string())
 }
 
 fn load_font(pack: &Pack, folder: &[String], value: &str) -> Result<Font, String> {

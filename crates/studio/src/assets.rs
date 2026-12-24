@@ -113,15 +113,21 @@ pub fn project_root(scene: &Path) -> Option<PathBuf> {
 /// The file a `texture` value names under `root`. `res://` paths start at the project root and
 /// plain ones at the scene's folder; neither may leave the root.
 pub fn locate(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
-    locate_as(root, scene_folder, value, "png", "PNG images")
+    locate_as(
+        root,
+        scene_folder,
+        value,
+        &["png", "jpg", "jpeg"],
+        "PNG and JPEG images",
+    )
 }
 
-/// Like [`locate`] for a file with the extension `extension`; `what` names such files in errors.
+/// Like [`locate`] for a file with one of `extensions`; `what` names such files in errors.
 pub fn locate_as(
     root: &Path,
     scene_folder: &Path,
     value: &str,
-    extension: &str,
+    extensions: &[&str],
     what: &str,
 ) -> Result<PathBuf, String> {
     let (base, tail) = if value.starts_with("res://") {
@@ -137,7 +143,8 @@ pub fn locate_as(
     if path.scheme() != Scheme::Res {
         return Err("the path must be inside the project".into());
     }
-    if path.extension().map(|e| e.to_ascii_lowercase()).as_deref() != Some(extension) {
+    let extension = path.extension().map(|e| e.to_ascii_lowercase());
+    if !extension.is_some_and(|e| extensions.contains(&e.as_str())) {
         return Err(format!("only {what} are loaded"));
     }
     let mut file = base.to_path_buf();
@@ -159,7 +166,7 @@ fn load(file: &Path, kind: &Kind) -> Result<Loaded, String> {
         Kind::Font => Font::from_bytes(bytes)
             .map(Loaded::Font)
             .map_err(|e| e.to_string()),
-        Kind::Image => Texture::from_png(&bytes)
+        Kind::Image => Texture::from_image(&bytes)
             .map(Loaded::Image)
             .map_err(|e| e.to_string()),
         Kind::Model(root) => {
@@ -197,7 +204,7 @@ pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<Pat
     } else {
         "glb"
     };
-    locate_as(root, scene_folder, value, extension, "glTF models")
+    locate_as(root, scene_folder, value, &[extension], "glTF models")
 }
 
 /// The file a `font` value names: a `.ttf` or `.otf` inside the project.
@@ -211,7 +218,7 @@ fn locate_font(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf,
         root,
         scene_folder,
         value,
-        extension,
+        &[extension],
         "TrueType and OpenType fonts",
     )
 }
@@ -290,7 +297,7 @@ impl Assets {
     /// files in errors); `Err` while the scene has no file or when the path is not allowed.
     pub fn resolve(&self, value: &str, extension: &str, what: &str) -> Result<PathBuf, String> {
         match (&self.root, &self.folder) {
-            (Some(root), Some(folder)) => locate_as(root, folder, value, extension, what),
+            (Some(root), Some(folder)) => locate_as(root, folder, value, &[extension], what),
             _ => Err("save the scene to load its files".into()),
         }
     }
@@ -537,7 +544,7 @@ mod tests {
             "file:///etc/a.png",
             "res://a\\b.png",
             "user://a.png",
-            "res://a.jpg",
+            "res://a.webp",
             "res://noext",
         ] {
             assert!(locate(root, root, bad).is_err(), "{bad}");
