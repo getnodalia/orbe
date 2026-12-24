@@ -197,14 +197,14 @@ fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(file)
 }
 
-/// The file a `mesh` value names: a `.glb` or `.gltf` inside the project.
+/// The file a `mesh` value names: a `.glb`, `.gltf` or `.obj` inside the project.
 pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
-    let extension = if value.to_ascii_lowercase().ends_with(".gltf") {
-        "gltf"
-    } else {
-        "glb"
-    };
-    locate_as(root, scene_folder, value, &[extension], "glTF models")
+    let lower = value.to_ascii_lowercase();
+    let extension = ["gltf", "obj"]
+        .into_iter()
+        .find(|e| lower.ends_with(&format!(".{e}")))
+        .unwrap_or("glb");
+    locate_as(root, scene_folder, value, &[extension], "3D models")
 }
 
 /// The file a `font` value names: a `.ttf` or `.otf` inside the project.

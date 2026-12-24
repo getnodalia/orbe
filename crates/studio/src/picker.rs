@@ -36,7 +36,8 @@ pub fn system() -> Launcher {
                 move || {
                     let mut dialog = rfd::FileDialog::new();
                     if kind == Browse::Model {
-                        dialog = dialog.add_filter(crate::i18n::tr("3D model"), &["glb", "gltf"]);
+                        dialog =
+                            dialog.add_filter(crate::i18n::tr("3D model"), &["glb", "gltf", "obj"]);
                     } else if kind != Browse::Export {
                         dialog = dialog.add_filter(crate::i18n::tr("Orbe scene"), &["orbe"]);
                     }

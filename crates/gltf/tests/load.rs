@@ -462,3 +462,53 @@ fn a_sparse_accessor_that_names_a_missing_element_is_refused() {
     doc["accessors"][3]["sparse"]["count"] = json!(4);
     assert!(load(&glb(&doc, &bin), &mut none).is_err());
 }
+
+#[test]
+fn an_obj_gives_its_faces_grouped_by_material_with_their_pictures() {
+    let obj = "mtllib m.mtl\n\
+        v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\n\
+        vt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\n\
+        usemtl red\nf 1/1 2/2 3/3 4/4\n\
+        usemtl plain\nvn 0 0 1\nf -4//1 -3//1 -2//1\n";
+    let mtl = "newmtl red\nKd 1 0 0\nd 0.5\nmap_Kd -s 1 1 1 tex.png\n";
+    let mut open = |name: &str| match name {
+        "m.mtl" => Ok(mtl.as_bytes().to_vec()),
+        "tex.png" => Ok(vec![7]),
+        other => Err(format!("no {other}")),
+    };
+    let model = orbe_gltf::load_obj(obj.as_bytes(), &mut open).unwrap();
+    assert!(model.warnings.is_empty(), "{:?}", model.warnings);
+    let [quad, triangle] = model.parts.as_slice() else {
+        panic!("{:?}", model.parts)
+    };
+    assert_eq!(quad.indices, [0, 1, 2, 0, 2, 3]);
+    assert!(
+        quad.normals.iter().all(|n| *n == Vec3::Z),
+        "{:?}",
+        quad.normals
+    );
+    // The bottom left corner of the picture is its lower one.
+    assert_eq!(quad.uvs[0], [0.0, 1.0]);
+    assert_eq!(quad.surface.base_color, [1.0, 0.0, 0.0, 0.5]);
+    assert_eq!(quad.surface.image, Some(0));
+    assert_eq!(model.images, vec![vec![7]]);
+    assert_eq!(triangle.positions.len(), 3);
+    assert!(triangle.uvs.is_empty());
+}
+
+#[test]
+fn a_broken_obj_is_refused() {
+    for text in [
+        "",
+        "v 0 0 0\nf 1 2 3\n",
+        "v 0 0\n",
+        "v 0 0 NaN\n",
+        "v 0 0 0\nf 0 0 0\n",
+        "v 0 0 0\nf 1 -2 1\n",
+    ] {
+        assert!(
+            orbe_gltf::load_obj(text.as_bytes(), &mut none).is_err(),
+            "{text:?}"
+        );
+    }
+}

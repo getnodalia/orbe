@@ -11,7 +11,7 @@ use std::sync::Arc;
 /// Whether a `mesh` value names a model file.
 pub fn is_model_path(value: &str) -> bool {
     let lower = value.to_ascii_lowercase();
-    lower.ends_with(".glb") || lower.ends_with(".gltf")
+    [".glb", ".gltf", ".obj"].iter().any(|e| lower.ends_with(e))
 }
 
 /// How a surface takes its colour picture.
@@ -54,12 +54,20 @@ pub struct Model3d {
 }
 
 impl Model3d {
-    /// Reads a model file. `open` is asked for the files a `.gltf` names beside itself.
+    /// Reads a model file, glTF or `.obj`, told apart by how it starts. `open` is asked for the
+    /// files it names beside itself.
     pub fn read(
         bytes: &[u8],
         open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
     ) -> Result<Model3d, String> {
-        let model = orbe_gltf::load(bytes, open).map_err(|e| e.to_string())?;
+        let gltf = bytes.starts_with(b"glTF")
+            || bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{');
+        let model = if gltf {
+            orbe_gltf::load(bytes, open)
+        } else {
+            orbe_gltf::load_obj(bytes, open)
+        }
+        .map_err(|e| e.to_string())?;
         let mut warnings = model.warnings;
         let textures: Vec<Option<Arc<Texture>>> = model
             .images

@@ -7,7 +7,7 @@
     clippy::todo,
     clippy::unreachable
 )]
-//! Reads glTF 2.0 models, both the binary `.glb` form and the `.gltf` text form with its buffers,
+//! Reads Wavefront `.obj` models ([`load_obj`]) and glTF 2.0 models, both the binary `.glb` form and the `.gltf` text form with its buffers,
 //! into triangles in model space with their materials.
 //!
 //! Every byte is untrusted: sizes, indices and offsets are checked, the node tree may not loop and
@@ -17,11 +17,13 @@
 mod access;
 mod base64;
 mod morph;
+mod obj;
 mod read;
 mod rig;
 mod skin;
 
 pub use morph::{Morph, MAX_SHAPES};
+pub use obj::load_obj;
 pub use read::load;
 pub use rig::{Clip, Rig};
 pub use skin::{Skinning, MAX_JOINTS};
