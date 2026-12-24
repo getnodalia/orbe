@@ -78,6 +78,8 @@ pub const NODE_KINDS: &[&str] = &[
     "RemoteTransform3D",
     "SpringArm3D",
     "RigidBody3D",
+    "VehicleBody3D",
+    "VehicleWheel3D",
     "StaticBody3D",
     "CharacterBody3D",
     "AnimatableBody3D",

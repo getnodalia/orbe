@@ -90,9 +90,11 @@ pub(crate) fn bits(tree: &SceneTree, h: Handle<Node>, key: &str) -> u32 {
 /// How the scene's node moves.
 pub(crate) fn motion_of<S: Space>(tree: &SceneTree, h: Handle<Node>) -> Option<Motion> {
     Some(match kind_in::<S>(tree, h)? {
-        "RigidBody" if !flag(tree, h, "freeze", false) => Motion::Dynamic,
-        "RigidBody" if number(tree, h, "freeze_mode") == Some(1.0) => Motion::Kinematic,
-        "RigidBody" | "StaticBody" => Motion::Static,
+        "RigidBody" | "VehicleBody" if !flag(tree, h, "freeze", false) => Motion::Dynamic,
+        "RigidBody" | "VehicleBody" if number(tree, h, "freeze_mode") == Some(1.0) => {
+            Motion::Kinematic
+        }
+        "RigidBody" | "VehicleBody" | "StaticBody" => Motion::Static,
         "AnimatableBody" | "CharacterBody" => Motion::Kinematic,
         _ => return None,
     })

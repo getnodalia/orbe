@@ -58,6 +58,7 @@ mod spawning;
 mod tiles;
 mod timers;
 mod tweens;
+mod vehicles;
 mod writing;
 
 pub use animation::decode_animation;
@@ -1026,6 +1027,7 @@ impl Game {
                 Ok(())
             });
             touched.extend(self.flat.step(&mut self.tree));
+            vehicles::drive(&mut self.deep.bodies, &mut self.tree);
             touched.extend(self.deep.step(&mut self.tree));
         }
         self.sounds.step(&mut self.tree, self.seen);

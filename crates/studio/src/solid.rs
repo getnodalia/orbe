@@ -98,7 +98,7 @@ pub fn sections(kind: &str) -> Vec<Section> {
             ];
             vec![shape(), titled("Area", watch), reach()]
         }
-        "RigidBody3D" => {
+        "RigidBody3D" | "VehicleBody3D" => {
             let mut specs = vec![
                 number("mass", "Mass", 1.0e6, 0.05, 1.0),
                 signed("gravity_scale", "Gravity", 0.01, 1.0),

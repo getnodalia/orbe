@@ -471,3 +471,74 @@ fn a_crate_rests_on_the_solid_surface_under_a_mesh() {
         0.05,
     );
 }
+
+#[test]
+fn a_car_rides_on_its_wheels_drives_and_steers() {
+    let mut t = world();
+    floor(&mut t);
+    let car = add(
+        &mut t,
+        "Car",
+        "VehicleBody3D",
+        &[
+            ("position", v(0.0, 1.2, 0.0)),
+            ("mass", Variant::Float(40.0)),
+        ],
+    );
+    let mut wheels = Vec::new();
+    for (i, (x, z)) in [(-0.6, 0.8), (0.6, 0.8), (-0.6, -0.8), (0.6, -0.8)]
+        .into_iter()
+        .enumerate()
+    {
+        let w = t
+            .add_child(car, &format!("Wheel{i}"), "VehicleWheel3D")
+            .unwrap();
+        for (key, value) in [
+            ("position", v(x, -0.3, z)),
+            ("suspension_stiffness", Variant::Float(60.0)),
+            ("damping_compression", Variant::Float(6.0)),
+            ("damping_relaxation", Variant::Float(7.0)),
+            ("use_as_traction", Variant::Bool(z < 0.0)),
+            ("use_as_steering", Variant::Bool(z > 0.0)),
+        ] {
+            t.set_property(w, key, value).unwrap();
+        }
+        wheels.push(w);
+    }
+    let mut g = run(t);
+    go(&mut g, 120);
+    let rest = vec_of(&g, car, "position");
+    // Its box is half a unit under its middle: the springs keep it off the floor.
+    assert!(rest.y > 0.8 && rest.y < 1.2, "{rest:?}");
+    eprintln!(
+        "REST {rest:?} {:?} {:?}",
+        vec_of(&g, car, "velocity"),
+        vec_of(&g, car, "rotation")
+    );
+    assert!(vec_of(&g, car, "velocity").length() < 0.1);
+    let hung = vec_of(&g, wheels[0], "position");
+    assert!(hung.y < -0.3 && hung.x == -0.6, "{hung:?}");
+
+    g.tree_mut()
+        .set_property(car, "engine_force", Variant::Float(80.0))
+        .unwrap();
+    go(&mut g, 120);
+    let driven = vec_of(&g, car, "position");
+    assert!(driven.z > 3.0 && driven.x.abs() < 0.2, "{driven:?}");
+
+    g.tree_mut()
+        .set_property(car, "steering", Variant::Float(0.3))
+        .unwrap();
+    go(&mut g, 90);
+    assert!(vec_of(&g, car, "position").x > 0.5, "it turns to its left");
+    assert_eq!(vec_of(&g, wheels[0], "rotation").y, 0.3);
+
+    g.tree_mut()
+        .set_property(car, "engine_force", Variant::Float(0.0))
+        .unwrap();
+    g.tree_mut()
+        .set_property(car, "brake", Variant::Float(5.0))
+        .unwrap();
+    go(&mut g, 180);
+    assert!(vec_of(&g, car, "velocity").length() < 0.3, "it stops");
+}
