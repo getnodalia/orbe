@@ -14,6 +14,7 @@ const MAX_STEP: f64 = 0.1;
 pub struct Play {
     game: Game,
     frames: u64,
+    pads: orbe_pad::Pads,
     reported: usize,
     /// The generation of the loaded files whose model animations the game knows.
     knows: Option<u64>,
@@ -55,6 +56,7 @@ impl Play {
         Play {
             game: Game::with_globals(tree.clone(), input, scenes, autoload),
             frames: 0,
+            pads: orbe_pad::Pads::new(),
             reported: 0,
             knows: None,
         }
@@ -81,6 +83,13 @@ impl Play {
     /// How many frames have run; the picture is redrawn whenever it changes.
     pub fn frames(&self) -> u64 {
         self.frames
+    }
+
+    /// Feeds the game what the gamepads did since the last call.
+    pub fn read_pads(&mut self) {
+        for event in self.pads.events() {
+            self.game.handle(event);
+        }
     }
 
     /// Feeds one input event to the game.

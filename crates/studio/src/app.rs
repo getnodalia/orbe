@@ -1280,6 +1280,7 @@ impl Studio {
         if let Some(shown) = &self.shown {
             game.see(shown.seen());
         }
+        game.read_pads();
         let mut copied = None;
         let dt = ctx.input(|i| {
             for event in &i.events {
