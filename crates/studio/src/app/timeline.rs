@@ -366,6 +366,7 @@ impl Studio {
                     self.timeline.chosen = None;
                 }
             }
+            ease_picker(ui, look, &mut clip, self.timeline.chosen);
         });
         ui.add_space(4.0);
         dragging |= self.tracks(ui, look, &mut clip);
@@ -611,6 +612,44 @@ impl Studio {
             Stroke::new(1.5, color(p.accent_default)),
         );
         dragging
+    }
+}
+
+/// The easings the picker offers, with the number each stores.
+const EASINGS: [(&str, f32, &str); 4] = [
+    ("1", 1.0, "Even"),
+    ("2", 2.0, "Starts slowly"),
+    ("0.5", 0.5, "Ends slowly"),
+    ("-2", -2.0, "Slow at both ends"),
+];
+
+/// How the chosen key eases into the next. Its room is there even with nothing to show, so
+/// choosing a key moves nothing.
+fn ease_picker(ui: &mut Ui, look: &Look, clip: &mut Clip, chosen: Option<(usize, usize)>) {
+    let (rect, _) = ui.allocate_exact_size(vec2(150.0, 24.0), Sense::hover());
+    let Some((lane, key)) = chosen else {
+        return;
+    };
+    let ease = clip.lanes().get(lane).and_then(|l| {
+        let blends = matches!(l.interpolation(), "linear" | "cubic");
+        (l.property().is_some() && blends && key < l.times().count()).then(|| l.ease(key))
+    });
+    let Some(ease) = ease else {
+        return;
+    };
+    let rows: Vec<(String, String)> = EASINGS
+        .iter()
+        .map(|(id, _, name)| (id.to_string(), tr(name)))
+        .collect();
+    let current = EASINGS
+        .iter()
+        .find(|(_, value, _)| *value == ease)
+        .map_or_else(|| tr("Custom"), |(id, _, _)| id.to_string());
+    let id = Id::unique("timeline-ease");
+    if let Some(next) = pick_one(ui, look, &rows, &current, rect, id) {
+        if let Some((_, value, _)) = EASINGS.iter().find(|(id, _, _)| *id == next) {
+            clip.set_ease(lane, key, *value);
+        }
     }
 }
 

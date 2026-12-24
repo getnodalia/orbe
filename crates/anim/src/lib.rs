@@ -89,6 +89,26 @@ pub struct Track {
     property: String,
     interpolation: Interpolation,
     keys: Vec<Key>,
+    /// How the way that starts at each key is eased; a key without one goes evenly.
+    eases: Vec<f32>,
+}
+
+/// How far along something is after `part` of its time: above 1 it starts slowly, between 0 and 1
+/// it ends slowly, below 0 it does both, and 1 is even.
+pub fn eased(part: f64, ease: f32) -> f64 {
+    let x = part.clamp(0.0, 1.0);
+    let ease = f64::from(ease);
+    if ease == 0.0 {
+        0.0
+    } else if ease >= 1.0 {
+        x.powf(ease)
+    } else if ease > 0.0 {
+        1.0 - (1.0 - x).powf(1.0 / ease)
+    } else if x < 0.5 {
+        0.5 * (2.0 * x).powf(-ease)
+    } else {
+        1.0 - 0.5 * (2.0 - 2.0 * x).powf(-ease)
+    }
 }
 
 impl Track {
@@ -118,7 +138,19 @@ impl Track {
             property: property.to_string(),
             interpolation,
             keys,
+            eases: Vec::new(),
         })
+    }
+
+    /// The same track with the way from each key to the next eased, in the order of the keys
+    /// (see [`eased`]). A value that is not finite goes evenly.
+    #[must_use]
+    pub fn with_eases(mut self, eases: Vec<f32>) -> Track {
+        self.eases = eases
+            .into_iter()
+            .map(|e| if e.is_finite() { e } else { 1.0 })
+            .collect();
+        self
     }
 
     /// Path of the animated node.
@@ -160,6 +192,8 @@ impl Track {
         ) && span > 0.0
         {
             let part = f64::from((t - a.time) / span);
+            let ease = self.eases.get(after - 1).copied().unwrap_or(1.0);
+            let part = eased(part, ease);
             let blended = match self.interpolation {
                 Interpolation::Cubic => self.curve(after, part),
                 _ => pose::sum(&[(&a.value, 1.0 - part), (&b.value, part)]),
@@ -423,6 +457,20 @@ mod tests {
             .iter()
             .map(|&(t, v)| key(t, Variant::Float(v)))
             .collect()
+    }
+
+    #[test]
+    fn an_eased_way_starts_or_ends_slowly() {
+        let keys = floats(&[(0.0, 0.0), (1.0, 100.0), (2.0, 0.0)]);
+        let track = Track::new(".", "x", Interpolation::Linear, keys)
+            .unwrap()
+            .with_eases(vec![2.0, f32::NAN]);
+        assert_eq!(track.sample(0.5), Some(Variant::Float(25.0)));
+        // A value that is not a number, and a key without one, go evenly.
+        assert_eq!(track.sample(1.5), Some(Variant::Float(50.0)));
+        assert_eq!(eased(0.5, 0.5), 0.75);
+        assert_eq!(eased(0.25, -2.0), 0.125);
+        assert_eq!(eased(0.5, 1.0), 0.5);
     }
 
     #[test]

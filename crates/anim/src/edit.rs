@@ -83,6 +83,14 @@ impl Lane {
     pub fn value(&self, index: usize) -> Option<&Variant> {
         self.keys.get(index)?.1.get("value")
     }
+
+    /// How the way that starts at a key is eased (see [`crate::eased`]); 1 is even.
+    pub fn ease(&self, index: usize) -> f32 {
+        self.keys
+            .get(index)
+            .and_then(|(_, k)| number(k.get("transition")))
+            .unwrap_or(1.0)
+    }
 }
 
 impl Clip {
@@ -234,6 +242,12 @@ impl Clip {
             return;
         };
         let mut key = Fields::new();
+        // A key keyed again keeps how it is eased.
+        if let Some((_, old)) = lane.keys.iter().find(|k| (k.0 - time).abs() < SAME) {
+            if let Some(ease) = old.get("transition") {
+                key.insert("transition".to_string(), ease.clone());
+            }
+        }
         key.insert("value".to_string(), value);
         put(&mut lane.keys, time, key);
     }
@@ -247,6 +261,18 @@ impl Clip {
         }
         let (_, fields) = lane.keys.remove(key);
         put(&mut lane.keys, time, fields)
+    }
+
+    /// Eases the way that starts at a key; 1 goes evenly.
+    pub fn set_ease(&mut self, lane: usize, key: usize, ease: f32) {
+        let Some((_, fields)) = self.lanes.get_mut(lane).and_then(|l| l.keys.get_mut(key)) else {
+            return;
+        };
+        if ease == 1.0 || !ease.is_finite() {
+            fields.remove("transition");
+        } else {
+            fields.insert("transition".to_string(), stored(ease));
+        }
     }
 
     /// Takes a key away; a row left without keys goes with it.
@@ -298,6 +324,22 @@ mod tests {
 
     fn times(clip: &Clip, lane: usize) -> Vec<f32> {
         clip.lanes()[lane].times().collect()
+    }
+
+    #[test]
+    fn a_keys_easing_is_kept_when_keyed_again_and_moved() {
+        let mut c = Clip::new(2.0);
+        c.set_key(".", "x", 0.0, Variant::Float(1.0));
+        c.set_key(".", "x", 1.0, Variant::Float(2.0));
+        assert_eq!(c.lanes()[0].ease(0), 1.0);
+        c.set_ease(0, 0, 2.0);
+        c.set_key(".", "x", 0.0, Variant::Float(5.0));
+        let moved = c.move_key(0, 0, 0.5).unwrap();
+        let read = Clip::read(&c.write()).unwrap();
+        assert_eq!(read.lanes()[0].ease(moved), 2.0);
+        c.set_ease(0, moved, 1.0);
+        assert_eq!(c.lanes()[0].ease(moved), 1.0);
+        c.set_ease(7, 7, 2.0);
     }
 
     #[test]
