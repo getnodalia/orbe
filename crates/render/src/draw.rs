@@ -743,6 +743,21 @@ pub(crate) fn build_with_nodes(
             item.fixed = fixed;
         }
     }
+    // A `CanvasModulate` tints the world; what a canvas layer holds is left as it is.
+    let tint = tree
+        .subtree(tree.root())
+        .into_iter()
+        .filter(|h| tree.node(*h).is_some_and(|n| n.kind() == "CanvasModulate"))
+        .find(|h| orbe_ui::is_shown(tree, *h))
+        .and_then(|h| match tree.property(h, "color") {
+            Some(Variant::Color(c)) => Some(*c),
+            _ => None,
+        });
+    if let Some(tint) = tint {
+        for item in list.items.iter_mut().filter(|i| !i.fixed) {
+            item.color = multiply(item.color, tint);
+        }
+    }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
     pairs.sort_by_key(|(item, _)| item.z);
     let (items, nodes) = pairs.into_iter().unzip();
@@ -828,6 +843,26 @@ mod tests {
         assert_eq!(list.items.len(), 1);
         let w = list.items[0].world;
         assert_eq!(w.apply(Vec2::new(1.0, 1.0)), Vec2::new(12.0, 7.0));
+    }
+
+    #[test]
+    fn a_canvas_modulate_tints_the_world_but_not_a_canvas_layer() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.5, 0.5, 1.0, 1.0)),
+        )
+        .unwrap();
+        t.add_child(root, "World", "ColorRect").unwrap();
+        let over = t.add_child(root, "Over", "CanvasLayer").unwrap();
+        t.add_child(over, "Hud", "ColorRect").unwrap();
+        let list = build_draw_list(&t);
+        let colour = |fixed| list.items.iter().find(|i| i.fixed == fixed).unwrap().color;
+        assert_eq!(colour(false).r, colour(true).r * 0.5);
+        assert_eq!(colour(false).b, colour(true).b);
     }
 
     #[test]
