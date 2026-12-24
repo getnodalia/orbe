@@ -172,6 +172,7 @@ pub struct Game {
     /// Where the random numbers are at.
     seed: u64,
     tweens: tweens::Tweens,
+    links: Vec<String>,
     saves: saves::Saves,
     shaper: Option<Shaper>,
     net: orbe_net::Net,
@@ -271,6 +272,18 @@ fn walking<S: Space>(
         "is_on_wall" => Variant::Bool(stance.is_some_and(|s| s.on_wall())),
         _ => Variant::Bool(stance.is_some_and(|s| s.on_ceiling())),
     })
+}
+
+/// Most web addresses waiting to be opened.
+const MAX_LINKS: usize = 4;
+/// Longest web address that is opened.
+const MAX_URI: usize = 2048;
+
+/// Whether `uri` is one a game may open: a web page, never a file or another program.
+fn web_address(uri: &str) -> bool {
+    uri.len() <= MAX_URI
+        && (uri.starts_with("https://") || uri.starts_with("http://"))
+        && !uri.chars().any(|c| c.is_control() || c.is_whitespace())
 }
 
 /// The first body between two places, for a script.
@@ -748,6 +761,7 @@ impl Game {
             saves: saves::Saves::default(),
             shaper: None,
             net: orbe_net::Net::default(),
+            links: Vec::new(),
             web: web::Web::default(),
         };
         let root = game.tree.root();
@@ -812,6 +826,25 @@ impl Game {
                 Err(error) => {
                     let node = self.tree.path_of(h).unwrap_or_default();
                     self.failures.push(ScriptFailure { node, error });
+                }
+            }
+        }
+    }
+
+    /// Keeps the web address of every `LinkButton` pressed, up to a few at a time.
+    fn note_links(&mut self, signals: &[controls::Signal]) {
+        for s in signals.iter().filter(|s| s.name == "_pressed") {
+            if self.links.len() >= MAX_LINKS {
+                return;
+            }
+            let link = self
+                .tree
+                .node(s.node)
+                .filter(|n| n.kind() == "LinkButton")
+                .and_then(|_| self.tree.property(s.node, "uri"));
+            if let Some(Variant::Str(uri)) = link {
+                if web_address(uri) {
+                    self.links.push(uri.clone());
                 }
             }
         }
@@ -1081,6 +1114,7 @@ impl Game {
             },
         );
         signals.extend(touched_signals);
+        self.note_links(&signals);
         remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
             if !still.contains(&h) {
@@ -1317,6 +1351,12 @@ impl Game {
             })
             .filter_map(|h| self.tree.path_of(h))
             .collect()
+    }
+
+    /// The web addresses of `LinkButton`s pressed since the last call, for a front end to open in
+    /// the person's browser. Only `http` and `https` ones are given.
+    pub fn take_links(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.links)
     }
 
     /// The mouse position, for a front end to display.

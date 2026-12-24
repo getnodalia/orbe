@@ -1458,6 +1458,9 @@ impl Studio {
         let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
         let held = game.held_sounds();
+        for link in game.take_links() {
+            ctx.open_url(egui::OpenUrl::new_tab(link));
+        }
         if let Some(news) = news {
             self.status = Some((news, true));
         }

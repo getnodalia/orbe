@@ -2835,3 +2835,24 @@ fn a_paused_game_holds_its_sounds() {
     g.update(0.02);
     assert_eq!(g.held_sounds(), ["Music"]);
 }
+
+#[test]
+fn a_link_button_opens_web_pages_only() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let l = t.add_child(root, "Site", "LinkButton").unwrap();
+    t.set_property(l, "size", Variant::Vec2(Vec2::new(100.0, 30.0)))
+        .unwrap();
+    t.set_property(l, "uri", Variant::Str("https://example.org".into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 20.0, 10.0);
+    assert_eq!(g.take_links(), ["https://example.org"]);
+    for odd in ["file:///etc/passwd", "https://a b", "javascript:alert(1)"] {
+        g.tree_mut()
+            .set_property(l, "uri", Variant::Str(odd.into()))
+            .unwrap();
+        click_at(&mut g, 20.0, 10.0);
+        assert!(g.take_links().is_empty(), "{odd}");
+    }
+}

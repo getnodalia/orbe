@@ -41,7 +41,7 @@ orbe-audio = { path = "../audio" }
 orbe-export = { path = "../export" }
 orbe-pad = { path = "../pad" }
 orbe-speaker = { path = "../speaker" }
-eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "system_fonts", "wayland", "x11"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
 egui = "0.37"
 rfd = "0.17"
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui", "creator"] }
