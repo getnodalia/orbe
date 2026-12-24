@@ -17,6 +17,9 @@ pub enum MenuCommand {
     SaveAs,
     Undo,
     Redo,
+    Cut,
+    Copy,
+    Paste,
     Duplicate,
     Delete,
     Play,
@@ -37,6 +40,9 @@ impl MenuCommand {
             MenuCommand::SaveAs => Action::Browse(Browse::Save),
             MenuCommand::Undo => Action::Undo,
             MenuCommand::Redo => Action::Redo,
+            MenuCommand::Cut => Action::CutNode,
+            MenuCommand::Copy => Action::CopyNode,
+            MenuCommand::Paste => Action::PasteNode(None),
             MenuCommand::Duplicate => Action::Duplicate,
             MenuCommand::Delete => Action::Delete,
             MenuCommand::Play => Action::Play,
@@ -81,6 +87,9 @@ pub fn tree() -> Vec<(String, Vec<MenuEntry>)> {
                 item(tr("Undo"), MenuCommand::Undo),
                 item(tr("Redo"), MenuCommand::Redo),
                 MenuEntry::Separator,
+                item(tr("Cut"), MenuCommand::Cut),
+                item(tr("Copy"), MenuCommand::Copy),
+                item(tr("Paste inside"), MenuCommand::Paste),
                 item(tr("Duplicate"), MenuCommand::Duplicate),
                 item(tr("Delete"), MenuCommand::Delete),
             ],
@@ -112,7 +121,7 @@ mod tests {
                 MenuEntry::Separator => None,
             })
             .collect();
-        assert_eq!(commands.len(), 14);
+        assert_eq!(commands.len(), 17);
         for (i, c) in commands.iter().enumerate() {
             assert!(!commands[i + 1..].contains(c), "{c:?} twice");
         }

@@ -27,12 +27,13 @@
 //! | `loop` | Whether the end leads back to the start, `true` by default |
 //! | `rotates` | Whether it turns the way the path goes, `true` by default |
 //!
-//! A sprite that ends calls its script's `_animation_finished()`; a follower that reaches the end of
+//! A sprite or a model that ends calls its script's `_animation_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
+use std::collections::BTreeMap;
 
 /// The sprite that animates itself.
 pub(crate) const SPRITE: &str = "AnimatedSprite2D";
@@ -70,30 +71,51 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
     }
 }
 
+/// How long the animations of the models last, in seconds: by the model's `mesh` value, then by
+/// name. The runtime does not read model files, so whoever does tells it.
+pub type ClipLengths = BTreeMap<String, BTreeMap<String, f32>>;
+
 /// Moves the clock of a model's animation; what it looks like then is worked out when drawn,
-/// which also wraps a looping animation and holds the end of one that does not loop.
-fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
-    let named =
-        matches!(tree.property(h, "model_animation"), Some(Variant::Str(s)) if !s.is_empty());
-    if !named || !flag(tree, h, "model_playing", true) {
-        return;
+/// which also wraps a looping animation. Says whether one that does not loop has just ended.
+fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLengths) -> bool {
+    let Some(Variant::Str(name)) = tree.property(h, "model_animation") else {
+        return false;
+    };
+    if name.is_empty() || !flag(tree, h, "model_playing", true) {
+        return false;
     }
-    let time = number(tree, h, "model_time", 0.0) + dt * number(tree, h, "model_speed", 1.0);
+    let length = match tree.property(h, "mesh") {
+        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name)).copied(),
+        _ => None,
+    };
+    let speed = number(tree, h, "model_speed", 1.0);
+    let mut time = number(tree, h, "model_time", 0.0) + dt * speed;
+    let mut ended = false;
+    if let Some(length) = length.filter(|_| !flag(tree, h, "model_loop", true)) {
+        let length = f64::from(length);
+        ended = (speed > 0.0 && time >= length) || (speed < 0.0 && time <= 0.0);
+        if ended {
+            time = time.clamp(0.0, length.max(0.0));
+            let _ = tree.set_property(h, "model_playing", Variant::Bool(false));
+        }
+    }
     let _ = tree.set_property(h, "model_time", Variant::Float(time));
+    ended
 }
 
 /// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
 /// function to call.
-pub(crate) fn step(tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
+pub(crate) fn step(
+    tree: &mut SceneTree,
+    dt: f64,
+    clips: &ClipLengths,
+) -> Vec<(Handle<Node>, &'static str)> {
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
         let ended = match tree.node(h).map(Node::kind) {
             Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
-            Some(MESH) => {
-                play_model(tree, h, dt);
-                None
-            }
+            Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
             Some(CAMERA) => {
                 smooth(tree, h, dt);
                 None
@@ -248,17 +270,41 @@ mod tests {
         set(&mut t, s, "last_frame", Variant::Int(2));
         set(&mut t, s, "fps", Variant::Int(10));
         let frame = |t: &SceneTree| number(t, s, "frame", -1.0) as i64;
-        assert!(step(&mut t, 0.0).is_empty());
+        assert!(step_with(&mut t, 0.0).is_empty());
         assert_eq!(frame(&t), 1);
-        step(&mut t, 0.11);
+        step_with(&mut t, 0.11);
         assert_eq!(frame(&t), 2);
-        step(&mut t, 0.1);
+        step_with(&mut t, 0.1);
         assert_eq!(frame(&t), 1);
         set(&mut t, s, "loop", Variant::Bool(false));
-        assert_eq!(step(&mut t, 0.5), [(s, "_animation_finished")]);
+        assert_eq!(step_with(&mut t, 0.5), [(s, "_animation_finished")]);
         assert_eq!(frame(&t), 2);
-        assert!(step(&mut t, 0.5).is_empty());
+        assert!(step_with(&mut t, 0.5).is_empty());
         assert!(!flag(&t, s, "playing", true));
+    }
+
+    fn step_with(t: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
+        step(t, dt, &ClipLengths::new())
+    }
+
+    #[test]
+    fn a_model_animation_that_does_not_loop_ends_once() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let m = t.add_child(t.root(), "M", MESH).unwrap();
+        let mesh = "res://hero.glb";
+        for (key, value) in [
+            ("mesh", Variant::Str(mesh.into())),
+            ("model_animation", Variant::Str("wave".into())),
+            ("model_loop", Variant::Bool(false)),
+        ] {
+            t.set_property(m, key, value).unwrap();
+        }
+        let waves = BTreeMap::from([("wave".to_string(), 1.0)]);
+        let clips = ClipLengths::from([(mesh.to_string(), waves)]);
+        assert!(step(&mut t, 0.6, &clips).is_empty());
+        assert_eq!(step(&mut t, 0.6, &clips), [(m, "_animation_finished")]);
+        assert_eq!(t.property(m, "model_time"), Some(&Variant::Float(1.0)));
+        assert!(step(&mut t, 0.6, &clips).is_empty());
     }
 
     #[test]
@@ -266,14 +312,14 @@ mod tests {
         let mut t = SceneTree::new("Root", "Node3D").unwrap();
         let root = t.root();
         let m = t.add_child(root, "M", MESH).unwrap();
-        step(&mut t, 0.5);
+        step_with(&mut t, 0.5);
         assert_eq!(number(&t, m, "model_time", 0.0), 0.0, "nothing is named");
         set(&mut t, m, "model_animation", Variant::Str("walk".into()));
         set(&mut t, m, "model_speed", Variant::Float(2.0));
-        step(&mut t, 0.5);
+        step_with(&mut t, 0.5);
         assert_eq!(number(&t, m, "model_time", 0.0), 1.0);
         set(&mut t, m, "model_playing", Variant::Bool(false));
-        step(&mut t, 0.5);
+        step_with(&mut t, 0.5);
         assert_eq!(number(&t, m, "model_time", 0.0), 1.0);
     }
 
@@ -292,17 +338,17 @@ mod tests {
             Some(Variant::Vec2(v)) => *v,
             _ => Vec2::ZERO,
         };
-        assert!(step(&mut t, 0.5).is_empty());
+        assert!(step_with(&mut t, 0.5).is_empty());
         assert_eq!(place(&t), Vec2::new(5.0, 0.0));
-        assert!(step(&mut t, 1.0).is_empty());
+        assert!(step_with(&mut t, 1.0).is_empty());
         assert_eq!(place(&t), Vec2::new(10.0, 5.0));
         let turned = number(&t, f, "rotation", 0.0);
         assert!((turned - std::f64::consts::FRAC_PI_2).abs() < 1.0e-6);
-        assert_eq!(step(&mut t, 5.0), [(f, "_path_finished")]);
+        assert_eq!(step_with(&mut t, 5.0), [(f, "_path_finished")]);
         assert_eq!(place(&t), Vec2::new(10.0, 10.0));
-        assert!(step(&mut t, 5.0).is_empty());
+        assert!(step_with(&mut t, 5.0).is_empty());
         set(&mut t, f, "loop", Variant::Bool(true));
-        step(&mut t, 0.5);
+        step_with(&mut t, 0.5);
         assert_eq!(place(&t), Vec2::new(5.0, 0.0));
     }
 
@@ -311,19 +357,19 @@ mod tests {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let root = t.root();
         let camera = t.add_child(root, "Cam", "Camera2D").unwrap();
-        step(&mut t, 0.1);
+        step_with(&mut t, 0.1);
         assert_eq!(t.property(camera, "screen_center"), None);
         t.set_property(camera, "position_smoothing_enabled", Variant::Bool(true))
             .unwrap();
-        step(&mut t, 0.1);
+        step_with(&mut t, 0.1);
         t.set_property(camera, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
             .unwrap();
-        step(&mut t, 0.1);
+        step_with(&mut t, 0.1);
         assert_eq!(
             t.property(camera, "screen_center"),
             Some(&Variant::Vec2(Vec2::new(50.0, 0.0)))
         );
-        step(&mut t, 10.0);
+        step_with(&mut t, 10.0);
         assert_eq!(
             t.property(camera, "screen_center"),
             Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))

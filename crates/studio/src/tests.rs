@@ -1,3 +1,4 @@
+use crate::app::tiles::TileTool;
 use crate::app::{Action, Studio};
 use egui::{Context, RawInput};
 
@@ -1025,7 +1026,7 @@ fn tiles_in(s: &Studio) -> orbe_tiles::Cells {
 fn a_stroke_paints_and_erases_and_is_one_undo_step() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("TileMapLayer"));
-    s.apply(Action::TileTool(true));
+    s.apply(Action::TileTool(TileTool::Brush));
     s.apply(Action::Brush(2, 1));
     let paint = |from, to, erase| Action::Paint { from, to, erase };
     s.apply(paint((0, 0), (0, 0), false));
@@ -1040,6 +1041,135 @@ fn a_stroke_paints_and_erases_and_is_one_undo_step() {
     assert_eq!(tiles_in(&s).len(), 4);
     s.apply(Action::Undo);
     assert!(tiles_in(&s).is_empty());
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn a_box_and_a_bucket_are_one_undo_step_each() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::TileTool(TileTool::Rectangle));
+    s.apply(Action::PaintBox {
+        from: (0, 0),
+        to: (2, 2),
+        erase: false,
+    });
+    s.apply(Action::EndDrag);
+    assert_eq!(tiles_in(&s).len(), 9);
+    s.apply(Action::Brush(1, 0));
+    s.apply(Action::Fill {
+        at: (1, 1),
+        erase: false,
+    });
+    s.apply(Action::EndDrag);
+    assert!(tiles_in(&s).values().all(|tile| *tile == (1, 0)));
+    s.apply(Action::Fill {
+        at: (0, 0),
+        erase: true,
+    });
+    s.apply(Action::EndDrag);
+    assert!(tiles_in(&s).is_empty());
+    s.apply(Action::Undo);
+    assert_eq!(tiles_in(&s).len(), 9);
+    s.apply(Action::Undo);
+    assert!(tiles_in(&s).values().all(|tile| *tile == (0, 0)));
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn a_dropped_node_moves_in_one_undo_step() {
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    s.apply(Action::Add("Node2D"));
+    let holder = s.editor.selection().unwrap();
+    s.apply(Action::Select(root));
+    s.apply(Action::Add("Sprite2D"));
+    let sprite = s.editor.selection().unwrap();
+    let parent = |s: &Studio| s.editor.tree().node(sprite).and_then(|n| n.parent());
+    s.apply(Action::Drop {
+        node: sprite,
+        onto: holder,
+        drop: crate::app::outline::Drop::Into,
+    });
+    assert_eq!(parent(&s), Some(holder));
+    s.apply(Action::Undo);
+    assert_eq!(parent(&s), Some(root));
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn dragging_with_ctrl_keeps_to_the_grid() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let h = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    s.snapping = true;
+    let at = |s: &Studio| match s.editor.tree().property(h, "position") {
+        Some(orbe_core::Variant::Vec2(v)) => *v,
+        _ => orbe_math::Vec2::ZERO,
+    };
+    // Small steps add up until they reach the next line of the grid.
+    for _ in 0..3 {
+        s.apply(Action::MoveBy(orbe_math::Vec2::new(3.0, 0.0)));
+    }
+    assert_eq!(at(&s), orbe_math::Vec2::new(8.0, 0.0));
+    s.apply(Action::EndDrag);
+    s.snapping = false;
+    s.apply(Action::MoveBy(orbe_math::Vec2::new(1.0, 0.0)));
+    assert_eq!(at(&s), orbe_math::Vec2::new(9.0, 0.0));
+}
+
+#[test]
+fn several_nodes_are_picked_and_changed_together() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let a = s.editor.selection().unwrap();
+    let root = s.editor.tree().root();
+    s.apply(Action::Select(root));
+    s.apply(Action::Add("Node2D"));
+    let b = s.editor.selection().unwrap();
+    s.apply(Action::Select(root));
+    s.apply(Action::Add("Node2D"));
+    let c = s.editor.selection().unwrap();
+    s.apply(Action::Select(c));
+    s.apply(Action::SelectRange(a));
+    assert_eq!(s.editor.selected_count(), 3);
+    s.apply(Action::Toggle(b));
+    s.apply(Action::SetProperty("visible".into(), "false".into()));
+    frame(&ctx, &mut s);
+    let off = Some(&orbe_core::Variant::Bool(false));
+    assert_eq!(s.editor.tree().property(a, "visible"), off);
+    assert_eq!(s.editor.tree().property(c, "visible"), off);
+    assert_eq!(s.editor.tree().property(b, "visible"), None);
+    // Dragging one of them takes both.
+    s.apply(Action::Drop {
+        node: a,
+        onto: b,
+        drop: crate::app::outline::Drop::Into,
+    });
+    assert_eq!(s.editor.tree().node(b).unwrap().children(), [a, c]);
+    s.apply(Action::Delete);
+    assert_eq!(s.editor.tree().len(), 2);
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 4);
+}
+
+#[test]
+fn a_node_is_copied_cut_and_pasted() {
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    s.apply(Action::PasteNode(None));
+    s.apply(Action::Add("Sprite2D"));
+    s.apply(Action::CopyNode);
+    s.apply(Action::Select(root));
+    s.apply(Action::PasteNode(None));
+    let held = |s: &Studio| s.editor.tree().node(root).map(|n| n.children().len());
+    assert_eq!(held(&s), Some(2));
+    s.apply(Action::CutNode);
+    assert_eq!(held(&s), Some(1));
+    s.apply(Action::Select(root));
+    s.apply(Action::PasteNode(Some("not a node".to_string())));
+    assert_eq!(held(&s), Some(1));
     frame(&ctx, &mut s);
 }
 
@@ -1064,7 +1194,7 @@ fn dragging_in_the_view_paints_tiles_without_moving_the_layer() {
         "color".into(),
         "color(1, 0, 0, 1)".into(),
     ));
-    s.apply(Action::TileTool(true));
+    s.apply(Action::TileTool(TileTool::Brush));
     for _ in 0..3 {
         frame_with(&ctx, &mut s, Vec::new());
     }
@@ -1448,6 +1578,29 @@ fn a_scene_goes_inside_another_and_plays() {
     assert!(s.editor.tree().node(own).unwrap().properties().is_empty());
     s.apply(Action::Undo);
     assert_eq!(s.editor.tree().len(), 2);
+
+    // A file dropped on a node of the tree goes under it.
+    s.apply(Action::DropFile(dir.join("enemies/enemy.orbe"), root));
+    assert_eq!(s.editor.tree().len(), 3, "{:?}", s.status());
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 2);
+
+    // A new scene can take after one, and follows it.
+    s.apply(Action::Save);
+    s.apply(Action::DeriveScene(dir.join("enemies/enemy.orbe")));
+    frame(&ctx, &mut s);
+    assert!(s.path_text.ends_with("enemy_2.orbe"), "{:?}", s.status());
+    let copy = s.filled().unwrap();
+    assert!(copy.find(copy.root(), "Body").is_some());
+    assert_eq!(s.editor.tree().len(), 1);
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    let game = s.playing_tree().unwrap();
+    assert!(game.find(game.root(), "Body").is_some());
+    s.apply(Action::Stop);
+    s.path_text = level.to_string_lossy().into_owned();
+    s.apply(Action::Open);
+    frame(&ctx, &mut s);
 
     // A scene cannot go inside itself.
     s.apply(Action::AddScene(level.clone()));

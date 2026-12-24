@@ -6,6 +6,7 @@
 use super::*;
 use egui::text::{CCursor, CCursorRange, LayoutJob};
 use egui::{Color32, FontId, TextFormat};
+use orbe_scene::SceneTree;
 use orbe_script::{Script, ScriptError};
 
 /// The property a node's script is kept in.
@@ -168,6 +169,8 @@ pub(crate) struct ScriptEditor {
     cursor: Option<usize>,
     /// The names offered in the last frame, and which is picked.
     offer: Option<(egui::Id, Offer)>,
+    /// The nodes the script being edited can name.
+    nodes: Vec<Named>,
     picked: usize,
     /// What is searched for, while the search field shows.
     search: Option<String>,
@@ -337,10 +340,159 @@ fn declared(code: &str) -> Vec<String> {
     out
 }
 
+/// Most nodes whose paths are offered.
+const NODES: usize = 512;
+
+/// The calls whose first argument is the path of a node.
+const TAKE_PATHS: &[&str] = &[
+    "apply_impulse",
+    "connect",
+    "destroy",
+    "disconnect",
+    "erase_cell",
+    "exists",
+    "get",
+    "get_cell",
+    "send",
+    "set",
+    "set_cell",
+    "tween",
+];
+
+/// A node a script can name: its path from the script's node, and its class. The script's own node
+/// is `.`.
+pub(crate) type Named = (String, String);
+
+/// The nodes `h` can name, with `h` first: itself, what it holds, its siblings and its parent.
+pub(crate) fn named(tree: &SceneTree, h: Handle<Node>) -> Vec<Named> {
+    let mut out: Vec<Named> = Vec::new();
+    let add = |out: &mut Vec<Named>, path: String, at: Handle<Node>| {
+        if let Some(node) = tree.node(at) {
+            out.push((path, node.kind().to_string()));
+        }
+    };
+    add(&mut out, ".".to_string(), h);
+    let mut held: Vec<(String, Handle<Node>)> = vec![(String::new(), h)];
+    let mut next = 0;
+    while let Some((path, at)) = held.get(next).cloned() {
+        next += 1;
+        let Some(node) = tree.node(at) else {
+            continue;
+        };
+        for child in node.children() {
+            if held.len() >= NODES {
+                break;
+            }
+            let Some(name) = tree.node(*child).map(Node::name) else {
+                continue;
+            };
+            let below = if path.is_empty() {
+                name.to_string()
+            } else {
+                format!("{path}/{name}")
+            };
+            add(&mut out, below.clone(), *child);
+            held.push((below, *child));
+        }
+    }
+    if let Some(parent) = tree.node(h).and_then(Node::parent) {
+        let beside = tree.node(parent).map(|p| p.children().to_vec());
+        for other in beside.unwrap_or_default().into_iter().take(NODES) {
+            if other != h {
+                if let Some(name) = tree.node(other).map(Node::name) {
+                    add(&mut out, format!("../{name}"), other);
+                }
+            }
+        }
+        add(&mut out, "..".to_string(), parent);
+    }
+    out
+}
+
+/// What the text being typed inside quotes stands for.
+enum Asked<'a> {
+    Path,
+    Property(&'a str),
+}
+
+/// Reads the call that `head`, the code before an opening quote, is in the middle of.
+fn asked(head: &str) -> Option<Asked<'_>> {
+    let call = |text: &str| {
+        let text = text.trim_end().strip_suffix('(')?.trim_end();
+        let name = text.rsplit(|c: char| !word_char(c)).next()?;
+        TAKE_PATHS.contains(&name).then_some(())
+    };
+    let head = head.trim_end();
+    if call(head).is_some() {
+        return Some(Asked::Path);
+    }
+    // The second argument: a property of the node the first one named.
+    let first = head.strip_suffix(',')?.trim_end().strip_suffix('"')?;
+    let (before, path) = first.rsplit_once('"')?;
+    call(before)?;
+    let name = before
+        .trim_end()
+        .strip_suffix('(')?
+        .trim_end()
+        .rsplit(|c: char| !word_char(c))
+        .next()?;
+    ["get", "set", "tween"]
+        .contains(&name)
+        .then_some(Asked::Property(path))
+}
+
+/// The paths or property names to offer when the cursor is inside the quotes of a call that asks
+/// for them.
+fn quoted(code: &str, byte: usize, cursor: usize, nodes: &[Named]) -> Option<Offer> {
+    let (range, _) = parts(code)
+        .into_iter()
+        .find(|(r, p)| matches!(p, Part::Text) && r.start < byte && byte <= r.end)?;
+    let text = code.get(range.clone())?;
+    let closed = text.len() > 1 && text.ends_with('"');
+    if closed && byte == range.end {
+        return None;
+    }
+    let typed = code.get(range.start + 1..byte)?;
+    let names: Vec<&str> = match asked(code.get(..range.start)?)? {
+        Asked::Path => nodes
+            .iter()
+            .map(|(path, _)| path.as_str())
+            .filter(|path| *path != ".")
+            .collect(),
+        Asked::Property(path) => {
+            let path = if path.is_empty() { "." } else { path };
+            let (_, kind) = nodes.iter().find(|(p, _)| p == path)?;
+            orbe_classes::props(kind)
+                .iter()
+                .map(|(_, p)| p.name)
+                .collect()
+        }
+    };
+    let ending = if closed { "" } else { "\"" };
+    let mut kept: Vec<(String, String)> = Vec::new();
+    for name in names {
+        if name != typed && name.starts_with(typed) && !kept.iter().any(|(n, _)| n == name) {
+            kept.push((name.to_string(), format!("{name}{ending}")));
+        }
+    }
+    kept.truncate(OFFERED);
+    (!kept.is_empty()).then(|| Offer {
+        start: cursor - typed.chars().count(),
+        names: kept,
+    })
+}
+
 /// The names to offer with the cursor after `cursor` characters of `code`, the node's `properties`
 /// among them: none inside a comment
-/// or a string, before two letters of a word, or in the middle of one.
-pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Offer> {
+/// or a string, before two letters of a word, or in the middle of one. After a dot, the parts of a
+/// vector or a colour are offered at once, and inside the quotes of a call that asks for one, the
+/// path of one of `nodes` or a property of it.
+pub(crate) fn offer(
+    code: &str,
+    cursor: usize,
+    properties: &[&str],
+    nodes: &[Named],
+) -> Option<Offer> {
     if code.len() > COLOURED_UP_TO {
         return None;
     }
@@ -352,12 +504,18 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
     if after.chars().next().is_some_and(word_char) {
         return None;
     }
+    if let Some(inside) = quoted(code, byte, cursor, nodes) {
+        return Some(inside);
+    }
     let typed: String = {
         let mut back: Vec<char> = before.chars().rev().take_while(|c| word_char(*c)).collect();
         back.reverse();
         back.into_iter().collect()
     };
-    if typed.chars().count() < 2 || typed.starts_with(|c: char| c.is_ascii_digit()) {
+    let head = before.get(..before.len() - typed.len()).unwrap_or("");
+    let members = head.strip_suffix('.').map(|owner| parts_after(code, owner));
+    let short = members.is_none() && typed.chars().count() < 2;
+    if short || typed.starts_with(|c: char| c.is_ascii_digit()) {
         return None;
     }
     let quiet = parts(code)
@@ -366,7 +524,6 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
     if quiet {
         return None;
     }
-    let head = before.get(..before.len() - typed.len()).unwrap_or("");
     let naming = head.trim_end().ends_with("fn") && head.ends_with(' ');
     let called = after.starts_with('(');
     let name_of = |signature: &str| signature.split('(').next().unwrap_or("").to_string();
@@ -379,7 +536,9 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
         (name, text)
     };
     let mut names: Vec<(String, String)> = Vec::new();
-    if naming {
+    if let Some(members) = members {
+        names.extend(members.iter().map(|n| ((*n).to_string(), (*n).to_string())));
+    } else if naming {
         names.extend(
             CALLBACKS
                 .iter()
@@ -411,6 +570,43 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
         start: cursor - typed.chars().count(),
         names: kept,
     })
+}
+
+/// The parts of what is written in `owner`, just before a dot: a vector's or a colour's when its
+/// name or the value `code` gives it says which, and nothing otherwise.
+fn parts_after(code: &str, owner: &str) -> &'static [&'static str] {
+    const PLANE: &[&str] = &["x", "y"];
+    const SPACE: &[&str] = &["x", "y", "z"];
+    const COLOUR: &[&str] = &["r", "g", "b", "a"];
+    let mut name: Vec<char> = owner.chars().rev().take_while(|c| word_char(*c)).collect();
+    name.reverse();
+    let name: String = name.into_iter().collect();
+    if name.is_empty() || name.starts_with(|c: char| c.is_ascii_digit()) {
+        return &[];
+    }
+    // What the script itself gives it says most.
+    for line in code.lines() {
+        let line = line.trim_start();
+        let Some((left, right)) = line.split_once('=') else {
+            continue;
+        };
+        if left.trim().trim_start_matches("let ").trim() != name {
+            continue;
+        }
+        for (made, parts) in [("vec2(", PLANE), ("vec3(", SPACE), ("color(", COLOUR)] {
+            if right.trim_start().starts_with(made) {
+                return parts;
+            }
+        }
+    }
+    let ends = |endings: &[&str]| endings.iter().any(|e| name.ends_with(e));
+    if ends(&["color", "modulate", "albedo"]) {
+        COLOUR
+    } else if name == "size" || ends(&["position", "scale", "velocity", "offset", "gravity"]) {
+        SPACE
+    } else {
+        &[]
+    }
 }
 
 /// `code` with the word from `start` to `cursor` replaced by `name`, and where the cursor goes.
@@ -540,6 +736,7 @@ impl Studio {
                     .collect()
             })
             .unwrap_or_default();
+        self.script.nodes = named(self.editor.tree(), h);
         let mut text = code.clone();
         let mut insert: Option<(&str, bool)> = None;
 
@@ -864,7 +1061,9 @@ impl Studio {
                                 let next = cursor
                                     .filter(|_| typing && !chosen && !dismissed && accept.is_none())
                                     .filter(|_| output.response.has_focus())
-                                    .and_then(|c| offer(text, c, &self.script.properties));
+                                    .and_then(|c| {
+                                        offer(text, c, &self.script.properties, &self.script.nodes)
+                                    });
                                 if let Some(next) = next {
                                     if self.script.picked >= next.names.len() || *text != before {
                                         self.script.picked = 0;
@@ -991,7 +1190,7 @@ mod tests {
     #[test]
     fn names_are_offered_for_the_word_being_typed() {
         let names = |code: &str| {
-            offer(code, code.chars().count(), &[])
+            offer(code, code.chars().count(), &[], &[])
                 .map(|o| o.names.into_iter().map(|n| n.1).collect::<Vec<_>>())
         };
         assert_eq!(names("    pre"), Some(vec!["pressed(".to_string()]));
@@ -1003,8 +1202,8 @@ mod tests {
         for quiet in ["", "p", "# pre", "\"pre", "12", "print", "ñ "] {
             assert_eq!(names(quiet), None, "{quiet:?}");
         }
-        assert_eq!(offer("pre(", 3, &[]).unwrap().names[0].1, "pressed");
-        assert_eq!(offer("prex", 3, &[]), None);
+        assert_eq!(offer("pre(", 3, &[], &[]).unwrap().names[0].1, "pressed");
+        assert_eq!(offer("prex", 3, &[], &[]), None);
         assert_eq!(
             completed("a pre b", 2, 5, "pressed("),
             ("a pressed( b".to_string(), 10)
@@ -1012,9 +1211,65 @@ mod tests {
     }
 
     #[test]
+    fn the_parts_of_a_vector_or_a_colour_are_offered_after_a_dot() {
+        let names = |code: &str| {
+            offer(code, code.chars().count(), &[], &[])
+                .map(|o| o.names.into_iter().map(|n| n.0).collect::<Vec<_>>())
+                .unwrap_or_default()
+        };
+        assert_eq!(names("position."), ["x", "y", "z"]);
+        assert_eq!(names("self_modulate."), ["r", "g", "b", "a"]);
+        assert_eq!(names("let v = vec2(1, 2)\nv."), ["x", "y"]);
+        assert_eq!(
+            names("let tint = color(1, 1, 1, 1)\ntint."),
+            ["r", "g", "b", "a"]
+        );
+        assert!(names("speed.").is_empty());
+        assert!(names("1.").is_empty());
+        assert!(names("\"position.").is_empty());
+    }
+
+    #[test]
     fn the_properties_of_the_node_are_offered() {
-        let names = offer("pos", 3, &["position", "rotation"]).map(|o| o.names);
+        let names = offer("pos", 3, &["position", "rotation"], &[]).map(|o| o.names);
         assert_eq!(names, Some(vec![("position".into(), "position".into())]));
+    }
+
+    #[test]
+    fn paths_and_their_properties_are_offered_inside_quotes() {
+        let mut tree = SceneTree::new("Nivel", "Node2D").unwrap();
+        let root = tree.root();
+        let hero = tree.add_child(root, "Hero", "Node2D").unwrap();
+        tree.add_child(hero, "Sword", "Sprite2D").unwrap();
+        tree.add_child(root, "Door", "Area2D").unwrap();
+        let nodes = named(&tree, hero);
+        let paths: Vec<&str> = nodes.iter().map(|n| n.0.as_str()).collect();
+        assert_eq!(paths, [".", "Sword", "../Door", ".."]);
+        let first = |code: &str| {
+            offer(code, code.chars().count(), &[], &nodes)
+                .map(|o| o.names.iter().map(|n| n.1.clone()).collect::<Vec<_>>())
+        };
+        assert_eq!(first("get(\"Sw"), Some(vec!["Sword\"".to_string()]));
+        assert_eq!(
+            first("destroy(\""),
+            Some(vec![
+                "Sword\"".to_string(),
+                "../Door\"".to_string(),
+                "..\"".to_string(),
+            ])
+        );
+        assert_eq!(first("set(\"Sword\", \"flip_h"), None);
+        assert!(first("set(\"Sword\", \"flip")
+            .unwrap()
+            .contains(&"flip_h\"".to_string()));
+        assert!(first("x = get(\"\", \"posi")
+            .unwrap()
+            .contains(&"position\"".to_string()));
+        assert_eq!(first("print(\"Sw"), None);
+        assert_eq!(first("get(\"../Door\")"), None);
+        // With the quote already closed, only the name goes in.
+        let inside = offer("send(\"Sw\", \"f\")", 8, &[], &nodes).unwrap();
+        assert_eq!(inside.names[0].1, "Sword");
     }
 
     #[test]

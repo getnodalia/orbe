@@ -124,6 +124,18 @@ impl Models {
         self.0.insert(value.to_string(), Arc::new(model));
     }
 
+    /// How long every animation of every model lasts, in seconds, by model and then by name.
+    pub fn clip_lengths(&self) -> BTreeMap<String, BTreeMap<String, f32>> {
+        self.0
+            .iter()
+            .map(|(value, model)| {
+                let clips = model.rig.clips.iter();
+                let lengths = clips.map(|c| (c.name.clone(), c.duration)).collect();
+                (value.clone(), lengths)
+            })
+            .collect()
+    }
+
     /// The model `value` names, once it has been read.
     pub fn get(&self, value: &str) -> Option<&Model3d> {
         self.0.get(value).map(Arc::as_ref)

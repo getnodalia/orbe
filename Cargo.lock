@@ -2321,6 +2321,7 @@ dependencies = [
  "orbe-import",
  "orbe-input",
  "orbe-math",
+ "orbe-particles",
  "orbe-project",
  "orbe-render",
  "orbe-render3d",

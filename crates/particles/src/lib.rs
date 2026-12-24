@@ -66,6 +66,11 @@ pub struct Emitter {
     angular: (f32, f32),
     scale: (f32, f32),
     color: Color,
+    /// The colour a particle has turned into when it dies.
+    color_end: Option<Color>,
+    /// How many times its size a particle has become when it dies.
+    scale_end: f32,
+    damping: (f32, f32),
 }
 
 fn num(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
@@ -155,6 +160,14 @@ impl Emitter {
                 Some(Variant::Color(c)) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => *c,
                 _ => Color::new(1.0, 1.0, 1.0, 1.0),
             },
+            color_end: match tree.property(h, "color_end") {
+                Some(Variant::Color(c)) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => {
+                    Some(*c)
+                }
+                _ => None,
+            },
+            scale_end: num(tree, h, "scale_end", 1.0).clamp(0.0, 1000.0) as f32,
+            damping: pair(tree, h, "damping_min", "damping_max", 0.0),
         })
     }
 
@@ -231,21 +244,38 @@ impl Emitter {
                 let age = age as f32;
                 let angle = base + (u(0) * 2.0 - 1.0) * self.spread.to_radians();
                 let speed = lerp(self.velocity.0, self.velocity.1, u(1));
-                let velocity = Vec2::new(angle.cos() * speed, angle.sin() * speed);
                 let start = self.spawn_point(self.seed, i as u64, cycle);
+                // Damping takes speed away from the launch until it stops; gravity goes on.
+                let brake = lerp(self.damping.0, self.damping.1, u(7)).max(0.0);
+                let travel = if brake > 0.0 && speed != 0.0 {
+                    let t = age.min(speed.abs() / brake);
+                    (speed.abs() * t - 0.5 * brake * t * t).copysign(speed)
+                } else {
+                    speed * age
+                };
                 let position = Vec2::new(
-                    start.x + velocity.x * age + 0.5 * self.gravity.x * age * age,
-                    start.y + velocity.y * age + 0.5 * self.gravity.y * age * age,
+                    start.x + angle.cos() * travel + 0.5 * self.gravity.x * age * age,
+                    start.y + angle.sin() * travel + 0.5 * self.gravity.y * age * age,
                 );
                 let rotation = lerp(self.angle.0, self.angle.1, u(4)).to_radians()
                     + lerp(self.angular.0, self.angular.1, u(5)).to_radians() * age;
-                let scale = lerp(self.scale.0, self.scale.1, u(6)).max(0.0);
+                let lived = (f64::from(age) / life).clamp(0.0, 1.0) as f32;
+                let scale = lerp(self.scale.0, self.scale.1, u(6)).max(0.0)
+                    * lerp(1.0, self.scale_end, lived);
+                let color = self.color_end.map_or(self.color, |end| {
+                    Color::new(
+                        lerp(self.color.r, end.r, lived),
+                        lerp(self.color.g, end.g, lived),
+                        lerp(self.color.b, end.b, lived),
+                        lerp(self.color.a, end.a, lived),
+                    )
+                });
                 if position.is_finite() && rotation.is_finite() {
                     out.push(Particle {
                         position,
                         rotation,
                         scale,
-                        color: self.color,
+                        color,
                     });
                 }
             }
@@ -330,6 +360,30 @@ mod tests {
             ("initial_velocity_min", f(100.0)),
             ("initial_velocity_max", f(100.0)),
         ]
+    }
+
+    #[test]
+    fn a_particle_brakes_stops_and_changes_colour_and_size_as_it_lives() {
+        let mut settings = still(1);
+        settings.extend([
+            ("damping_min", f(200.0)),
+            ("damping_max", f(200.0)),
+            ("color_end", Variant::Color(Color::new(1.0, 0.0, 0.0, 0.0))),
+            ("scale_end", f(3.0)),
+        ]);
+        let (t, p) = emitter(&settings);
+        let e = Emitter::read(&t, p).unwrap();
+        let [q] = e.particles(0.25, None)[..] else {
+            panic!()
+        };
+        // 100 per second losing 200 per second each second: it stops at 25 after half a second.
+        assert!((q.position.x - 18.75).abs() < 1.0e-3, "{q:?}");
+        assert!((q.scale - 1.5).abs() < 1.0e-3);
+        assert!((q.color.g - 0.75).abs() < 1.0e-3 && (q.color.a - 0.75).abs() < 1.0e-3);
+        let [q] = e.particles(0.75, None)[..] else {
+            panic!()
+        };
+        assert!((q.position.x - 25.0).abs() < 1.0e-3, "{q:?}");
     }
 
     #[test]

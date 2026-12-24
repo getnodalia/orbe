@@ -47,6 +47,8 @@ pub enum Field {
     IntChoice(&'static [(&'static str, &'static str)]),
     /// One of more values than fit side by side: the stored text and the English name shown.
     Pick(&'static [(&'static str, &'static str)]),
+    /// One of the numbered values of a class property: its names as the class table writes them.
+    Enum(&'static str),
     /// The path to a body of the scene.
     Body,
     /// One of the animations of the node's model file, or none.
@@ -255,6 +257,88 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("loop", "Loop", Field::Bool, Variant::Bool(true)),
                 spec("first_frame", "First frame", Field::Int, Variant::Int(0)),
                 spec("last_frame", "Last frame", Field::Int, Variant::Int(-1)),
+            ],
+        }),
+        orbe_particles::KIND => out.push(Section {
+            title: "Particles",
+            specs: vec![
+                spec("emitting", "Emitting", Field::Bool, Variant::Bool(true)),
+                spec("amount", "Amount", Field::Int, Variant::Int(8)),
+                spec(
+                    "lifetime",
+                    "Lifetime",
+                    between(0.01, 600.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec("one_shot", "Once", Field::Bool, Variant::Bool(false)),
+                spec(
+                    "explosiveness",
+                    "All at once",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "direction",
+                    "Direction",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::new(1.0, 0.0)),
+                ),
+                spec(
+                    "spread",
+                    "Spread",
+                    between(0.0, 180.0, 1.0),
+                    Variant::Float(45.0),
+                ),
+                spec(
+                    "initial_velocity_min",
+                    "Slowest",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "initial_velocity_max",
+                    "Fastest",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "damping_min",
+                    "Least braking",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "damping_max",
+                    "Most braking",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "scale_amount_min",
+                    "Smallest",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "scale_amount_max",
+                    "Largest",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "scale_end",
+                    "Size at the end",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec(
+                    "color_end",
+                    "Colour at the end",
+                    Field::Color,
+                    Variant::Color(WHITE),
+                ),
+                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
             ],
         }),
         "PathFollow2D" => out.push(Section {
@@ -619,6 +703,15 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
             }
             let (field, default) = match p.kind {
                 PropKind::Bool => (Field::Bool, p.default_value()),
+                PropKind::Int if !p.options.is_empty() => {
+                    (Field::Enum(p.options), p.default_value())
+                }
+                // Flags, offered as the ways a control can share the room.
+                PropKind::Int
+                    if matches!(p.name, "size_flags_horizontal" | "size_flags_vertical") =>
+                {
+                    (Field::Enum(SIZE_FLAGS), p.default_value())
+                }
                 PropKind::Int => (Field::Int, p.default_value()),
                 PropKind::Float => (between(-1.0e9, 1.0e9, 0.05), p.default_value()),
                 PropKind::Vector2 => (Field::Vec2, p.default_value()),
@@ -680,7 +773,7 @@ fn triple(v: &Variant) -> Option<[f64; 3]> {
 fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     let fits = match field {
         Field::Bool => matches!(value, Variant::Bool(_)),
-        Field::Int => matches!(value, Variant::Int(_)),
+        Field::Int | Field::Enum(_) => matches!(value, Variant::Int(_)),
         Field::Float { .. } | Field::Angle => number(value).is_some(),
         Field::Vec2 => pair(value).is_some(),
         Field::Vec3 | Field::Euler => triple(value).is_some(),
@@ -832,11 +925,19 @@ fn property(
     } else {
         color(p.text_secondary)
     };
-    let galley = ui.painter().layout_no_wrap(
+    let mut name = egui::text::LayoutJob::simple_singleline(
         tr(spec.label),
         FontId::new(12.5, look.medium.clone()),
         label_ink,
     );
+    // A long name ends in dots before the field, and is read whole under the pointer.
+    name.wrap = egui::text::TextWrapping::truncate_at_width(LABEL_WIDTH - 10.0);
+    let galley = ui.painter().layout_job(name);
+    if galley.elided {
+        let words = Rect::from_min_size(row.min, vec2(LABEL_WIDTH - 6.0, row.height()));
+        ui.interact(words, salt.with(("name", spec.key)), Sense::hover())
+            .on_hover_text(tr(spec.label));
+    }
     ui.painter().galley(
         pos2(row.left() + 4.0, row.center().y - galley.size().y / 2.0),
         galley,
@@ -1007,6 +1108,18 @@ fn editor(
             let changed = picked.is_some();
             (picked.map(Variant::Str), changed)
         }
+        Field::Enum(options) => {
+            let current = match value {
+                Variant::Int(i) => i.to_string(),
+                _ => String::new(),
+            };
+            let picked = pick_one(ui, look, &numbered(options), &current, rect, id);
+            let changed = picked.is_some();
+            (
+                picked.and_then(|s| s.parse().ok()).map(Variant::Int),
+                changed,
+            )
+        }
         // Drawn by `property`, which knows the scene and the model.
         Field::Body | Field::Clip => (None, false),
         Field::Layers => {
@@ -1031,6 +1144,34 @@ fn editor(
             )
         }
     }
+}
+
+/// What `size_flags_horizontal` and `size_flags_vertical` may say: 1 fills, 2 takes spare room,
+/// 4 sits in the middle and 8 at the end.
+const SIZE_FLAGS: &str = "At the start:0,Fill:1,Expand:2,Fill and expand:3,Centred:4,\
+Centred and expand:6,At the end:8,At the end and expand:10";
+
+/// The values of a class property and their shown names, from `"Name,Other:5,Next"`: a name
+/// without a number follows the one before, from zero.
+fn numbered(options: &str) -> Vec<(String, String)> {
+    let mut next = 0_i64;
+    options
+        .split(',')
+        .map(|part| {
+            let (name, value) = match part.rsplit_once(':') {
+                Some((name, value)) => value.parse().map_or((part, next), |v| (name, v)),
+                None => (part, next),
+            };
+            next = value.saturating_add(1);
+            // As an easing curve, "Back" is a name, not the way back.
+            let shown = if name == "Back" && options.contains("Bounce") {
+                name.to_string()
+            } else {
+                tr(name)
+            };
+            (value.to_string(), shown)
+        })
+        .collect()
 }
 
 /// A rounded field box at `rect`; `inside` draws in the space right of the optional `tag`.
@@ -1501,6 +1642,17 @@ fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_values_of_a_property_are_numbered_as_the_class_says() {
+        let values = |o: &str| numbered(o).into_iter().map(|r| r.0).collect::<Vec<_>>();
+        assert_eq!(values("Off,On,Auto"), ["0", "1", "2"]);
+        assert_eq!(
+            values("Custom:-1,Full Rect:15,Top Left:0,Top Right"),
+            ["-1", "15", "0", "1"]
+        );
+        assert_eq!(values("Ellipsis (6+ Characters),Off"), ["0", "1"]);
+    }
+
     use super::*;
     use crate::i18n;
     use orbe_editor::NODE_KINDS;
@@ -1536,7 +1688,7 @@ mod tests {
                             Field::IntChoice(_) | Field::Layers => {
                                 matches!(s.default, Variant::Int(_))
                             }
-                            Field::Int => matches!(s.default, Variant::Int(_)),
+                            Field::Int | Field::Enum(_) => matches!(s.default, Variant::Int(_)),
                             Field::Float { .. } | Field::Angle => {
                                 matches!(s.default, Variant::Float(_))
                             }
@@ -1581,7 +1733,7 @@ mod tests {
                 for s in &section.specs {
                     let fits = match s.field {
                         Field::Bool => matches!(s.default, Variant::Bool(_)),
-                        Field::Int => matches!(s.default, Variant::Int(_)),
+                        Field::Int | Field::Enum(_) => matches!(s.default, Variant::Int(_)),
                         Field::Float { .. } | Field::Angle => {
                             matches!(s.default, Variant::Float(_))
                         }

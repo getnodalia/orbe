@@ -591,14 +591,35 @@ pub(crate) fn build_with_nodes(
                     }
                 }
                 orbe_particles::KIND => {
+                    // A picture at its own size, or a small square, both scaled per particle.
+                    let texture = match tree.property(f.node, "texture") {
+                        Some(Variant::Str(path)) => textures.get(path),
+                        _ => None,
+                    };
+                    let natural = texture.as_ref().map_or(Vec2::new(4.0, 4.0), |t| {
+                        Vec2::new(t.width() as f32, t.height() as f32)
+                    });
+                    let filter = match tree.property(f.node, "texture_filter") {
+                        Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
+                        _ => Filter::Nearest,
+                    };
                     for q in orbe_particles::live(tree, f.node) {
-                        let side = 4.0 * q.scale;
-                        let half = side / 2.0;
+                        let size = natural * q.scale;
+                        let half = size * 0.5;
                         let (sin, cos) = q.rotation.sin_cos();
                         let origin = Vec2::new(
-                            q.position.x - (cos * half - sin * half),
-                            q.position.y - (sin * half + cos * half),
+                            q.position.x - (cos * half.x - sin * half.y),
+                            q.position.y - (sin * half.x + cos * half.y),
                         );
+                        let shape = match &texture {
+                            Some(texture) => Shape::Sprite {
+                                size,
+                                texture: Arc::clone(texture),
+                                filter,
+                                uv: FULL_UV,
+                            },
+                            None => Shape::Rect(size),
+                        };
                         list.items.push(DrawItem {
                             world: world.then(Transform2D::from_rotation_scale_origin(
                                 q.rotation,
@@ -606,7 +627,7 @@ pub(crate) fn build_with_nodes(
                                 origin,
                             )),
                             z,
-                            shape: Shape::Rect(Vec2::new(side, side)),
+                            shape,
                             color: multiply(q.color, modulate),
                             fixed: false,
                         });
@@ -1146,6 +1167,29 @@ mod tests {
         t.set_property(p, "emitting", Variant::Bool(false)).unwrap();
         t.set_property(p, "visible", Variant::Bool(false)).unwrap();
         assert!(build_draw_list(&t).items.is_empty());
+    }
+
+    #[test]
+    fn an_emitter_with_a_texture_draws_it_at_its_size() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let r = t.root();
+        let p = t.add_child(r, "Sparks", "CPUParticles2D").unwrap();
+        t.set_property(p, "amount", Variant::Int(3)).unwrap();
+        t.set_property(p, "explosiveness", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(p, "texture", Variant::Str("res://dot.png".into()))
+            .unwrap();
+        let mut textures = Textures::new();
+        textures.insert(
+            "res://dot.png",
+            Texture::from_rgba8(6, 2, &[255; 48]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &textures);
+        assert_eq!(list.items.len(), 3);
+        assert!(list.items.iter().all(|i| matches!(
+            &i.shape,
+            Shape::Sprite { size, .. } if *size == Vec2::new(6.0, 2.0)
+        )));
     }
 
     #[test]

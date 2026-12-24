@@ -92,6 +92,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         _ if kind.contains("Camera") => "camera",
         _ if kind.contains("Body") => "disc",
         _ if kind.contains("Mesh") => "cube",
+        _ if kind.contains("TileMap") => "grid",
         _ if kind.contains("Sprite") || kind.contains("Texture") => "image",
         _ if kind.contains("Audio") => "volume",
         _ if kind.contains("Animation") => "animation-pane",
@@ -220,8 +221,10 @@ pub fn tree_row(
     place: Place,
 ) -> Response {
     let p = &look.palette;
-    let (rect, response) =
-        ui.allocate_exact_size(vec2(ui.available_width(), layout::NAV_ROW), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(
+        vec2(ui.available_width(), layout::NAV_ROW),
+        Sense::click_and_drag(),
+    );
     response.widget_info(|| WidgetInfo::selected(egui::Role::Tab, true, selected, name));
     let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
     if selected {

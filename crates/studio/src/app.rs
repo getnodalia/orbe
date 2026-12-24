@@ -32,17 +32,24 @@ use std::sync::mpsc::Receiver;
 
 pub(crate) mod files;
 mod groups;
+pub(crate) mod outline;
 mod output;
 pub(crate) mod script;
 mod signals;
+mod snap;
 mod space;
-mod tiles;
+mod thumbs;
+pub(crate) mod tiles;
 pub(crate) mod timeline;
 
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
 pub enum Action {
     Select(Handle<Node>),
+    /// Pick a node besides those picked, or let it go.
+    Toggle(Handle<Node>),
+    /// Pick every node between the selected one and this one in the tree.
+    SelectRange(Handle<Node>),
     Deselect,
     /// Move the selected node by a distance in the world.
     MoveBy(Vec2),
@@ -101,7 +108,7 @@ pub enum Action {
     SetValue(String, Variant),
     RemoveProperty(String),
     /// Choose whether a drag in the view paints tiles or moves the layer.
-    TileTool(bool),
+    TileTool(tiles::TileTool),
     /// Pick the tile of the sheet to paint.
     Brush(u16, u16),
     /// Paint, or erase, the cells on the line from one to another.
@@ -110,11 +117,39 @@ pub enum Action {
         to: (i32, i32),
         erase: bool,
     },
+    /// Copy the selected node, or take it out of the scene as well.
+    CopyNode,
+    CutNode,
+    /// Paste inside the selected node: the given text, or the node last copied.
+    PasteNode(Option<String>),
+    /// Give the selected node's name the keyboard.
+    RenameNode,
+    /// Move a node to where it was dropped in the scene tree.
+    Drop {
+        node: Handle<Node>,
+        onto: Handle<Node>,
+        drop: outline::Drop,
+    },
+    /// Paint or erase the box between two cells of the selected tile layer.
+    PaintBox {
+        from: (i32, i32),
+        to: (i32, i32),
+        erase: bool,
+    },
+    /// Paint or erase the patch under a cell of the selected tile layer.
+    Fill {
+        at: (i32, i32),
+        erase: bool,
+    },
     ShowDialog(Option<Dialog>),
     /// Put the model file in the scene as a new mesh.
     AddModel(PathBuf),
     /// Put another scene inside this one.
     AddScene(PathBuf),
+    /// Add a scene, model or picture of the Files panel under a node.
+    DropFile(PathBuf, Handle<Node>),
+    /// Make a scene that takes after this one, and open it.
+    DeriveScene(PathBuf),
     /// Put the picture file in the scene as a new sprite.
     AddImage(PathBuf),
     /// Open a scene picked among the project's files.
@@ -143,6 +178,8 @@ impl Action {
         matches!(
             self,
             Action::Select(_)
+                | Action::Toggle(_)
+                | Action::SelectRange(_)
                 | Action::Deselect
                 | Action::MoveBy(_)
                 | Action::GizmoBegin(..)
@@ -157,11 +194,15 @@ impl Action {
                 | Action::AddModel(_)
                 | Action::AddScene(_)
                 | Action::AddImage(_)
+                | Action::DropFile(..)
                 | Action::OpenFile(_)
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
                 | Action::Delete
+                | Action::Drop { .. }
                 | Action::Duplicate
+                | Action::CutNode
+                | Action::PasteNode(_)
                 | Action::Undo
                 | Action::Redo
                 | Action::Rename(_)
@@ -174,6 +215,8 @@ impl Action {
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
+                | Action::PaintBox { .. }
+                | Action::Fill { .. }
         )
     }
 }
@@ -212,6 +255,11 @@ pub struct Studio {
     /// The project settings window's fields.
     pub(crate) draft: crate::project_page::Draft,
     name_buf: String,
+    /// The node last copied, as text, and the text still to be put on the system's clipboard.
+    clipboard: Option<String>,
+    to_system: Option<String>,
+    /// Whether the name in the inspector should take the keyboard.
+    renaming_node: bool,
     /// What is typed in the Add node search box.
     add_query: String,
     name_for: Option<Handle<Node>>,
@@ -234,6 +282,10 @@ pub struct Studio {
     logo: Option<TextureHandle>,
     /// Where the files panel is looking.
     files: files::Files,
+    /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
+    pub(crate) snapping: bool,
+    /// Where a node dragged in the view would be without rounding.
+    free: Option<(Handle<Node>, Vec2)>,
     /// Whether the output panel shows the game's lines.
     output_open: bool,
     /// What the last game printed, kept after it stops.
@@ -311,6 +363,9 @@ impl Studio {
             space_framed: false,
             space_scene: None,
             name_buf: String::new(),
+            clipboard: None,
+            to_system: None,
+            renaming_node: false,
             add_query: String::new(),
             name_for: None,
             wiring: None,
@@ -325,6 +380,8 @@ impl Studio {
             banner_stay: 0,
             logo: None,
             files: files::Files::default(),
+            snapping: false,
+            free: None,
             output_open: false,
             last_log: Vec::new(),
             run_errors: Vec::new(),
@@ -504,6 +561,8 @@ impl Studio {
             );
         }
         self.shortcuts(ctx, &mut actions);
+        self.snapping = ctx.input(|i| i.modifiers.command);
+        self.node_keys(ctx, &mut actions);
         self.run_play(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
@@ -518,6 +577,9 @@ impl Studio {
         }
         for action in actions {
             self.apply(action);
+        }
+        if let Some(text) = self.to_system.take() {
+            ctx.copy_text(text);
         }
     }
 
@@ -553,6 +615,56 @@ impl Studio {
         });
     }
 
+    /// The keys that act on the selected node, when nothing is being typed.
+    fn node_keys(&self, ctx: &Context, actions: &mut Vec<Action>) {
+        if self.play.is_some() || ctx.egui_wants_keyboard_input() || self.dialog.is_some() {
+            return;
+        }
+        ctx.input_mut(|i| {
+            for event in &i.events {
+                match event {
+                    egui::Event::Copy => actions.push(Action::CopyNode),
+                    egui::Event::Cut => actions.push(Action::CutNode),
+                    egui::Event::Paste(text) => {
+                        actions.push(Action::PasteNode(Some(text.clone())));
+                    }
+                    _ => {}
+                }
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::D) {
+                actions.push(Action::Duplicate);
+            }
+            if i.consume_key(Modifiers::NONE, Key::Delete) {
+                actions.push(Action::Delete);
+            }
+            if i.consume_key(Modifiers::NONE, Key::F2) {
+                actions.push(Action::RenameNode);
+            }
+        });
+    }
+
+    fn copy_node(&mut self) -> Result<(), orbe_editor::EditError> {
+        let text = self.editor.copy_picked_text()?;
+        self.clipboard = Some(text.clone());
+        self.to_system = Some(text);
+        Ok(())
+    }
+
+    fn paste_node(&mut self, text: Option<String>) -> Result<(), orbe_editor::EditError> {
+        let parent = self
+            .editor
+            .selection()
+            .unwrap_or_else(|| self.editor.tree().root());
+        let Some(text) = text.or_else(|| self.clipboard.clone()) else {
+            self.status = Some((tr("There is no node to paste"), true));
+            return Ok(());
+        };
+        if !self.editor.paste_text(parent, &text)? {
+            self.status = Some((tr("There is no node to paste"), true));
+        }
+        Ok(())
+    }
+
     /// Does `action`; a failure becomes the status message.
     pub fn apply(&mut self, action: Action) {
         if self.play.is_some() && action.edits() {
@@ -565,6 +677,8 @@ impl Studio {
             && !matches!(
                 action,
                 Action::Select(_)
+                    | Action::Toggle(_)
+                    | Action::SelectRange(_)
                     | Action::Deselect
                     | Action::EndDrag
                     | Action::SetAnimations(..)
@@ -611,6 +725,13 @@ impl Studio {
                     let drag = self.gizmo.as_mut();
                     drag.and_then(|d| d.update(pointer)).into_iter().collect()
                 };
+                let values = match self.snapping {
+                    true => values
+                        .into_iter()
+                        .map(|(key, value)| (key, snap::rounded(key, value)))
+                        .collect(),
+                    false => values,
+                };
                 match selected {
                     Some(h) => self.editor.set_properties(h, values),
                     None => Ok(()),
@@ -650,13 +771,19 @@ impl Studio {
             }
             Action::ArrowTo(ray) => match (selected, self.gizmo3.as_mut()) {
                 (Some(h), Some(drag)) => match drag.update(&ray) {
-                    Some((key, value)) => self.editor.set_property(h, key, value),
+                    Some((key, value)) => {
+                        let value = match self.snapping {
+                            true => snap::rounded(key, value),
+                            false => value,
+                        };
+                        self.editor.set_property(h, key, value)
+                    }
                     None => Ok(()),
                 },
                 _ => Ok(()),
             },
-            Action::TileTool(on) => {
-                self.tiles.on = on;
+            Action::TileTool(tool) => {
+                self.tiles.tool = tool;
                 self.tiles.stroke = None;
                 Ok(())
             }
@@ -665,7 +792,10 @@ impl Studio {
                 Ok(())
             }
             Action::Paint { from, to, erase } => self.paint_tiles(from, to, erase),
+            Action::PaintBox { from, to, erase } => self.box_tiles(from, to, erase),
+            Action::Fill { at, erase } => self.fill_tiles(at, erase),
             Action::EndDrag => {
+                self.free = None;
                 self.tiles.stroke = None;
                 self.gizmo = None;
                 self.grip = None;
@@ -705,6 +835,14 @@ impl Studio {
             }
             Action::Select(h) => {
                 self.editor.select(Some(h));
+                Ok(())
+            }
+            Action::Toggle(h) => {
+                self.editor.toggle(h);
+                Ok(())
+            }
+            Action::SelectRange(to) => {
+                self.select_range(to);
                 Ok(())
             }
             Action::Deselect => {
@@ -753,18 +891,34 @@ impl Studio {
                 self.add_scene(&file);
                 Ok(())
             }
+            Action::DeriveScene(file) => {
+                self.derive_scene(&file);
+                return;
+            }
+            Action::DropFile(file, onto) => {
+                self.editor.select(Some(onto));
+                match files::Kind::of(&file, file.is_dir()) {
+                    files::Kind::Scene => self.add_scene(&file),
+                    files::Kind::Model => self.add_model(&file),
+                    files::Kind::Image => self.add_image(&file),
+                    _ => {}
+                }
+                return;
+            }
             Action::AddModel(file) => {
                 self.add_model(&file);
                 Ok(())
             }
-            Action::Delete => match selected {
-                Some(h) => self.editor.remove_node(h),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
-            Action::Duplicate => match selected {
-                Some(h) => self.editor.duplicate(h).map(|_| ()),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::Drop { node, onto, drop } => self.drop_node(node, onto, drop),
+            Action::Delete => self.editor.remove_picked(),
+            Action::CopyNode => self.copy_node(),
+            Action::CutNode => self.copy_node().and_then(|()| self.editor.remove_picked()),
+            Action::PasteNode(text) => self.paste_node(text),
+            Action::RenameNode => {
+                self.renaming_node = true;
+                Ok(())
+            }
+            Action::Duplicate => self.editor.duplicate_picked(),
             Action::Undo => {
                 self.editor.undo();
                 Ok(())
@@ -845,10 +999,7 @@ impl Studio {
                 Some(h) => self.editor.rename(h, &name),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
-            Action::SetProperty(key, text) => match selected {
-                Some(h) => self.editor.set_property_text(h, &key, &text),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::SetProperty(key, text) => self.editor.set_picked_text(&key, &text),
             Action::SetScript(h, code) => {
                 self.editor
                     .set_property(h, script::SCRIPT_KEY, Variant::Str(code))
@@ -1136,6 +1287,8 @@ impl Studio {
         if let Some(text) = copied {
             ctx.copy_text(text);
         }
+        let assets = &self.assets;
+        game.know_models(assets.generation(), || assets.models().clip_lengths());
         let textures = self.assets.textures();
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)
@@ -1200,10 +1353,20 @@ impl Studio {
             Some(Variant::Vec2(v)) if v.is_finite() => *v,
             _ => Vec2::ZERO,
         };
+        // Small moves add up in the unrounded place until they reach the next step of the grid.
+        let current = match self.free {
+            Some((held, at)) if held == node => at,
+            _ => current,
+        };
         let next = Vec2::new(current.x + step.x, current.y + step.y);
         if !next.is_finite() {
             return Ok(());
         }
+        self.free = Some((node, next));
+        let next = match self.snapping {
+            true => snap::place(next),
+            false => next,
+        };
         self.editor
             .set_property(node, "position", Variant::Vec2(next))
     }
@@ -1507,7 +1670,6 @@ impl Studio {
                     egui::ScrollArea::vertical().show(ui, |ui| {
                         let own = self.editor.tree();
                         let tree = copy.as_deref().unwrap_or(own);
-                        let selected = self.editor.selection();
                         for h in tree.subtree(tree.root()) {
                             let Some(node) = tree.node(h) else { continue };
                             let depth = tree.depth(h).unwrap_or(0);
@@ -1526,12 +1688,28 @@ impl Studio {
                                 depth,
                                 node.kind(),
                                 node.name(),
-                                selected == Some(h),
+                                self.editor.is_selected(h),
                                 place,
                             );
+                            let own_node = place != glyph::Place::Inner;
+                            if let Some((node, onto, drop)) =
+                                self.outline_drag(ui, look, &row, h, own_node)
+                            {
+                                actions.push(Action::Drop { node, onto, drop });
+                            }
+                            if let Some(file) = self.file_over_row(ui, look, &row, own_node) {
+                                actions.push(Action::DropFile(file, h));
+                            }
+                            if own_node {
+                                let picked = self.editor.is_selected(h);
+                                row.context_menu(|ui| node_menu(ui, h, picked, actions));
+                            }
                             if row.clicked() {
+                                let held = ui.input(|i| i.modifiers);
                                 actions.push(match place {
                                     glyph::Place::Inner => Action::Override(h),
+                                    _ if held.command => Action::Toggle(h),
+                                    _ if held.shift => Action::SelectRange(h),
                                     _ => Action::Select(h),
                                 });
                             }
@@ -1611,6 +1789,9 @@ impl Studio {
                         .font(egui::FontId::new(15.0, look.strong.clone()))
                         .desired_width(f32::INFINITY),
                 );
+                if std::mem::take(&mut self.renaming_node) {
+                    name.request_focus();
+                }
                 if name.lost_focus() {
                     if self.name_buf != node.name() {
                         actions.push(Action::Rename(self.name_buf.clone()));
@@ -1624,6 +1805,18 @@ impl Studio {
                 );
             });
         });
+        if self.editor.selected_count() > 1 {
+            ui.add_space(6.0);
+            let count = self.editor.selected_count().to_string();
+            ui.label(
+                RichText::new(tr_with(
+                    "{} nodes picked: changes go to those of this class",
+                    &count,
+                ))
+                .size(12.0)
+                .color(color(p.text_tertiary)),
+            );
+        }
         if let Some(Variant::Str(value)) = mine.properties().get(orbe_scene::INSTANCE_KEY) {
             ui.add_space(10.0);
             ui.label(
@@ -2555,5 +2748,28 @@ impl Studio {
     /// What the game view was last drawn for.
     pub(crate) fn viewport_key(&self) -> Option<crate::viewport::Key> {
         self.viewport.key()
+    }
+}
+
+/// What the secondary button offers on a row of the scene tree.
+fn node_menu(ui: &mut Ui, h: Handle<Node>, picked: bool, actions: &mut Vec<Action>) {
+    let choices = [
+        ("Rename", Action::RenameNode),
+        ("Cut", Action::CutNode),
+        ("Copy", Action::CopyNode),
+        ("Paste inside", Action::PasteNode(None)),
+        ("Duplicate", Action::Duplicate),
+        ("Delete", Action::Delete),
+    ];
+    for (label, action) in choices {
+        if ui.button(tr(label)).clicked() {
+            // On one of several picked nodes the menu acts on all of them.
+            let one = matches!(action, Action::RenameNode | Action::PasteNode(_));
+            if one || !picked {
+                actions.push(Action::Select(h));
+            }
+            actions.push(action);
+            ui.close();
+        }
     }
 }
