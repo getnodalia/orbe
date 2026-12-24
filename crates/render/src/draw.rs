@@ -560,7 +560,7 @@ pub(crate) fn build_with_nodes(
                         nodes.push(f.node);
                     }
                 }
-                "Sprite2D" => {
+                "Sprite2D" | "AnimatedSprite2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
                         _ => None,

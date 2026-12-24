@@ -46,6 +46,7 @@ mod fields;
 mod flat;
 mod globals;
 mod joints;
+mod motion;
 mod navigation;
 mod rays;
 mod rows;
@@ -751,6 +752,7 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
+        let moved = motion::step(&mut self.tree, dt);
         let found = self.navigation.step(&mut self.tree, step);
         let area_events = std::mem::take(&mut self.area_events);
         // What happened to a node also reaches whoever is connected to it.
@@ -772,6 +774,15 @@ impl Game {
         for s in &signals {
             let signal = s.name.trim_start_matches('_');
             listeners(&self.tree, s.node, signal, s.arg.as_slice(), &mut heard);
+        }
+        for (node, function) in moved {
+            let signal = function.trim_start_matches('_');
+            listeners(&self.tree, node, signal, &[], &mut heard);
+            called.push(animation::Called {
+                node,
+                name: function.to_string(),
+                args: Vec::new(),
+            });
         }
         called.extend(found);
         called.extend(heard);

@@ -1,0 +1,240 @@
+// SPDX-License-Identifier: MIT
+//! What moves by itself as the game runs: `AnimatedSprite2D` going through the frames of its sheet,
+//! and `PathFollow2D` travelling along the `Path2D` that holds it.
+//!
+//! | `AnimatedSprite2D` | Meaning |
+//! |---|---|
+//! | `first_frame`, `last_frame` | The frames of the sheet (`hframes` by `vframes`) it goes through; `last_frame` below zero is the last of the sheet |
+//! | `fps` | Frames per second, `10` by default |
+//! | `loop` | Whether it starts again after the last, `true` by default |
+//! | `playing` | Whether it moves, `true` by default; `false` after the last frame of one that does not loop |
+//! | `frame` | The frame shown |
+//! | `frame_time` | Seconds the frame has shown, written by the runtime |
+//!
+//! | `PathFollow2D` | Meaning |
+//! |---|---|
+//! | `progress` | How far along the path it is, in pixels |
+//! | `speed` | Pixels per second it goes on by itself, `0` by default |
+//! | `loop` | Whether the end leads back to the start, `true` by default |
+//! | `rotates` | Whether it turns the way the path goes, `true` by default |
+//!
+//! A sprite that ends calls its script's `_animation_finished()`; a follower that reaches the end of
+//! a path without looping calls `_path_finished()`. Both are signals too.
+
+use orbe_core::{Handle, Variant};
+use orbe_math::Vec2;
+use orbe_scene::{Node, SceneTree};
+
+/// The sprite that animates itself.
+pub(crate) const SPRITE: &str = "AnimatedSprite2D";
+/// The line something travels along.
+pub(crate) const PATH: &str = "Path2D";
+/// What travels along it.
+pub(crate) const FOLLOW: &str = "PathFollow2D";
+
+/// Most frames passed in one update, so a long wait cannot stall the game.
+const MAX_STEPS: u32 = 256;
+
+fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
+    let v = match tree.property(h, key) {
+        Some(Variant::Float(v)) => *v,
+        Some(Variant::Int(v)) => *v as f64,
+        _ => default,
+    };
+    if v.is_finite() {
+        v.clamp(-1.0e9, 1.0e9)
+    } else {
+        default
+    }
+}
+
+fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
+    match tree.property(h, key) {
+        Some(Variant::Bool(b)) => *b,
+        _ => default,
+    }
+}
+
+/// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
+/// function to call.
+pub(crate) fn step(tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
+    let mut finished = Vec::new();
+    for h in tree.subtree(tree.root()) {
+        let ended = match tree.node(h).map(Node::kind) {
+            Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
+            Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
+            _ => None,
+        };
+        finished.extend(ended.map(|function| (h, function)));
+    }
+    finished
+}
+
+fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
+    if !flag(tree, h, "playing", true) {
+        return false;
+    }
+    let cells = |key| (number(tree, h, key, 1.0) as i64).clamp(1, 4096);
+    let end = cells("hframes") * cells("vframes") - 1;
+    let first = (number(tree, h, "first_frame", 0.0) as i64).clamp(0, end);
+    let last = match number(tree, h, "last_frame", -1.0) as i64 {
+        n if n < 0 => end,
+        n => n.clamp(first, end),
+    };
+    let fps = number(tree, h, "fps", 10.0).clamp(0.0, 1000.0);
+    if fps <= 0.0 {
+        return false;
+    }
+    let mut frame = number(tree, h, "frame", 0.0) as i64;
+    let mut waited = number(tree, h, "frame_time", 0.0).max(0.0) + dt;
+    if frame < first || frame > last {
+        frame = first;
+    }
+    let wait = 1.0 / fps;
+    let mut done = false;
+    let mut steps = 0;
+    while waited >= wait && steps < MAX_STEPS {
+        waited -= wait;
+        steps += 1;
+        if frame < last {
+            frame += 1;
+        } else if flag(tree, h, "loop", true) {
+            frame = first;
+        } else {
+            done = true;
+            waited = 0.0;
+            break;
+        }
+    }
+    let _ = tree.set_property(h, "frame", Variant::Int(frame));
+    let _ = tree.set_property(h, "frame_time", Variant::Float(waited.min(wait)));
+    if done {
+        let _ = tree.set_property(h, "playing", Variant::Bool(false));
+    }
+    done
+}
+
+/// The point `along` a line, and the direction it goes there.
+fn at(points: &[Vec2], along: f64) -> Option<(Vec2, f32)> {
+    let mut left = along;
+    let mut last = None;
+    for pair in points.windows(2) {
+        let [a, b] = pair else { continue };
+        let d = *b - *a;
+        let length = f64::from(d.x.hypot(d.y));
+        if length <= 0.0 || !length.is_finite() {
+            continue;
+        }
+        let way = d.y.atan2(d.x);
+        if left <= length {
+            return Some((*a + d * (left / length) as f32, way));
+        }
+        left -= length;
+        last = Some((*b, way));
+    }
+    last
+}
+
+fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
+    let Some(path) = tree
+        .node(h)
+        .and_then(Node::parent)
+        .filter(|p| tree.node(*p).is_some_and(|n| n.kind() == PATH))
+    else {
+        return false;
+    };
+    let mut points = orbe_collision::points(tree, path, "points");
+    if flag(tree, path, "closed", false) {
+        points.extend(points.first().copied());
+    }
+    let length: f64 = points
+        .windows(2)
+        .filter_map(|pair| match pair {
+            [a, b] => Some(f64::from((b.x - a.x).hypot(b.y - a.y))),
+            _ => None,
+        })
+        .sum();
+    if length <= 0.0 || !length.is_finite() {
+        return false;
+    }
+    let before = number(tree, h, "progress", 0.0);
+    let speed = number(tree, h, "speed", 0.0);
+    let mut now = before + speed * dt;
+    let mut done = false;
+    if flag(tree, h, "loop", true) {
+        now = now.rem_euclid(length);
+    } else {
+        now = now.clamp(0.0, length);
+        done = speed > 0.0 && now >= length && before < length
+            || speed < 0.0 && now <= 0.0 && before > 0.0;
+    }
+    let _ = tree.set_property(h, "progress", Variant::Float(now));
+    if let Some((point, way)) = at(&points, now) {
+        let _ = tree.set_property(h, "position", Variant::Vec2(point));
+        if flag(tree, h, "rotates", true) {
+            let _ = tree.set_property(h, "rotation", Variant::Float(f64::from(way)));
+        }
+    }
+    done
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn set(t: &mut SceneTree, h: Handle<Node>, key: &str, v: Variant) {
+        t.set_property(h, key, v).unwrap();
+    }
+
+    #[test]
+    fn a_sprite_goes_through_its_frames_and_ends_once() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", SPRITE).unwrap();
+        set(&mut t, s, "hframes", Variant::Int(4));
+        set(&mut t, s, "first_frame", Variant::Int(1));
+        set(&mut t, s, "last_frame", Variant::Int(2));
+        set(&mut t, s, "fps", Variant::Int(10));
+        let frame = |t: &SceneTree| number(t, s, "frame", -1.0) as i64;
+        assert!(step(&mut t, 0.0).is_empty());
+        assert_eq!(frame(&t), 1);
+        step(&mut t, 0.11);
+        assert_eq!(frame(&t), 2);
+        step(&mut t, 0.1);
+        assert_eq!(frame(&t), 1);
+        set(&mut t, s, "loop", Variant::Bool(false));
+        assert_eq!(step(&mut t, 0.5), [(s, "_animation_finished")]);
+        assert_eq!(frame(&t), 2);
+        assert!(step(&mut t, 0.5).is_empty());
+        assert!(!flag(&t, s, "playing", true));
+    }
+
+    #[test]
+    fn a_follower_goes_along_its_path_and_turns_with_it() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let path = t.add_child(root, "Path", PATH).unwrap();
+        let points = [0.0, 0.0, 10.0, 0.0, 10.0, 10.0];
+        let points = points.map(Variant::Float).to_vec();
+        set(&mut t, path, "points", Variant::Array(points));
+        let f = t.add_child(path, "F", FOLLOW).unwrap();
+        set(&mut t, f, "speed", Variant::Float(10.0));
+        set(&mut t, f, "loop", Variant::Bool(false));
+        let place = |t: &SceneTree| match t.property(f, "position") {
+            Some(Variant::Vec2(v)) => *v,
+            _ => Vec2::ZERO,
+        };
+        assert!(step(&mut t, 0.5).is_empty());
+        assert_eq!(place(&t), Vec2::new(5.0, 0.0));
+        assert!(step(&mut t, 1.0).is_empty());
+        assert_eq!(place(&t), Vec2::new(10.0, 5.0));
+        let turned = number(&t, f, "rotation", 0.0);
+        assert!((turned - std::f64::consts::FRAC_PI_2).abs() < 1.0e-6);
+        assert_eq!(step(&mut t, 5.0), [(f, "_path_finished")]);
+        assert_eq!(place(&t), Vec2::new(10.0, 10.0));
+        assert!(step(&mut t, 5.0).is_empty());
+        set(&mut t, f, "loop", Variant::Bool(true));
+        step(&mut t, 0.5);
+        assert_eq!(place(&t), Vec2::new(5.0, 0.0));
+    }
+}

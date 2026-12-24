@@ -196,7 +196,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     }
     out.extend(physical::sections(kind));
     match kind {
-        "Sprite2D" => out.push(Section {
+        "Sprite2D" | "AnimatedSprite2D" => out.push(Section {
             title: "Sprite",
             specs: vec![
                 spec(
@@ -235,6 +235,52 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Str("nearest".into()),
                 ),
             ],
+        }),
+        _ => {}
+    }
+    match kind {
+        "AnimatedSprite2D" => out.push(Section {
+            title: "Frames",
+            specs: vec![
+                spec("playing", "Animating", Field::Bool, Variant::Bool(true)),
+                spec(
+                    "fps",
+                    "Frames per second",
+                    between(0.0, 1000.0, 0.5),
+                    Variant::Float(10.0),
+                ),
+                spec("loop", "Loop", Field::Bool, Variant::Bool(true)),
+                spec("first_frame", "First frame", Field::Int, Variant::Int(0)),
+                spec("last_frame", "Last frame", Field::Int, Variant::Int(-1)),
+            ],
+        }),
+        "PathFollow2D" => out.push(Section {
+            title: "Following a path",
+            specs: vec![
+                spec(
+                    "progress",
+                    "Distance",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "speed",
+                    "Speed",
+                    between(-10_000.0, 10_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec("loop", "Loop", Field::Bool, Variant::Bool(true)),
+                spec(
+                    "rotates",
+                    "Turns with the path",
+                    Field::Bool,
+                    Variant::Bool(true),
+                ),
+            ],
+        }),
+        "Path2D" => out.push(Section {
+            title: "Path",
+            specs: vec![spec("closed", "Closed", Field::Bool, Variant::Bool(false))],
         }),
         "TileMapLayer" | "TileMap" => out.push(Section {
             title: "Tiles",

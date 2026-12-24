@@ -66,6 +66,8 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "Sprite2D" => "image",
         "Polygon2D" => "polygon",
         "Line2D" => "line",
+        "Path2D" => "polyline",
+        "PathFollow2D" => "move",
         "ColorRect" => "rectangle",
         "CanvasLayer" => "layers",
         "Camera2D" | "Camera3D" => "camera",

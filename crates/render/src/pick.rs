@@ -217,6 +217,24 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
             at,
             lines: Vec::new(),
         },
+        "Path2D" => {
+            let mut points = collision::points(tree, node, "points");
+            if on("closed", false) {
+                points.extend(points.first().copied());
+            }
+            if points.len() < 2 {
+                return Some(Guide::Mark {
+                    at,
+                    lines: Vec::new(),
+                });
+            }
+            let lines = vec![(points, false)];
+            Guide::Ray {
+                corners: corners_around(&lines, LINE_REACH * 2.0, world),
+                lines: moved(&lines, world),
+                active: true,
+            }
+        }
         "DampedSpringJoint2D" | "GrooveJoint2D" => {
             let length = collision::number(tree, node, "length").unwrap_or(50.0);
             let end = Vec2::new(0.0, length);
