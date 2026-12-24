@@ -79,6 +79,11 @@ fn rounded(w: f32, h: f32, radius: f32) -> Vec<Vec2> {
     points
 }
 
+/// Most marks a slider draws.
+const MAX_TICKS: i64 = 256;
+/// The length of a mark.
+const TICK: f32 = 4.0;
+
 /// Whether `kind` is one of the controls [`draw`] paints.
 pub(crate) fn is_widget(kind: &str) -> bool {
     matches!(
@@ -551,10 +556,40 @@ impl Painter<'_> {
             self.boxed(track, [0.0, y, size.x, TRACK_WIDTH], TRACK);
             self.boxed(done, [0.0, y, g.x + half, TRACK_WIDTH], fill);
         }
+        self.ticks(vertical);
         let edge = if self.on("focused") { fill } else { EDGE };
         let knob = if self.off("editable") { HINT } else { WHITE };
         self.rect(g.x, g.y, GRABBER, GRABBER, edge);
         self.rect(g.x + 2.0, g.y + 2.0, GRABBER - 4.0, GRABBER - 4.0, knob);
+    }
+
+    /// The marks of a slider with a `tick_count`, spread over the way the grabber travels; the two
+    /// at the ends only with `ticks_on_borders`.
+    fn ticks(&mut self, vertical: bool) {
+        let count = match self.tree.property(self.at.node, "tick_count") {
+            Some(Variant::Int(n)) => (*n).clamp(0, MAX_TICKS),
+            _ => return,
+        };
+        if count < 2 {
+            return;
+        }
+        let size = self.at.size;
+        let borders = self.on("ticks_on_borders");
+        for i in 0..count {
+            if !borders && (i == 0 || i == count - 1) {
+                continue;
+            }
+            let g = orbe_ui::grabber(size, vertical, i as f32 / (count - 1) as f32);
+            if vertical {
+                let y = (g.y + GRABBER / 2.0 - 0.5).round();
+                let x = (size.x - TRACK_WIDTH) / 2.0 + TRACK_WIDTH + 2.0;
+                self.rect(x, y, TICK, 1.0, HINT);
+            } else {
+                let x = (g.x + GRABBER / 2.0 - 0.5).round();
+                let y = (size.y - TRACK_WIDTH) / 2.0 + TRACK_WIDTH + 2.0;
+                self.rect(x, y, 1.0, TICK, HINT);
+            }
+        }
     }
 
     fn progress(&mut self) {
@@ -1057,6 +1092,27 @@ mod tests {
 
     fn float(f: f64) -> Variant {
         Variant::Float(f)
+    }
+
+    #[test]
+    fn a_slider_marks_its_ticks() {
+        let marks = |borders| {
+            let p = picture(
+                "HSlider",
+                116,
+                28,
+                &[
+                    ("tick_count", int(3)),
+                    ("ticks_on_borders", Variant::Bool(borders)),
+                ],
+            );
+            // Past the grabber, which rests at the left, under the track.
+            (20..p.width())
+                .filter(|&x| p.pixel(x, 20).is_some_and(|c| c[0] > 60))
+                .count()
+        };
+        assert_eq!(marks(false), 1);
+        assert_eq!(marks(true), 2);
     }
 
     #[test]
