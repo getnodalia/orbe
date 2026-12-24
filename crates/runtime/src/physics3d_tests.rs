@@ -437,3 +437,37 @@ fn hostile_numbers_do_not_bring_the_game_down() {
         }
     }
 }
+
+#[test]
+fn a_crate_rests_on_the_solid_surface_under_a_mesh() {
+    let mut t = world();
+    let set = [("position", v(0.0, -1.0, 0.0))];
+    let ground = add(&mut t, "Ground", "MeshInstance3D", &set);
+    let solid = t.add_child(ground, "Solid", "StaticBody3D").unwrap();
+    // Two triangles facing up, as the editor writes a flat mesh.
+    let at = |x: f32, z: f32| v(x, 0.0, z);
+    let faces = vec![
+        at(-5.0, -5.0),
+        at(-5.0, 5.0),
+        at(5.0, 5.0),
+        at(-5.0, -5.0),
+        at(5.0, 5.0),
+        at(5.0, -5.0),
+    ];
+    t.set_property(solid, "shape", text("concave")).unwrap();
+    t.set_property(solid, "faces", Variant::Array(faces))
+        .unwrap();
+    let body = add(
+        &mut t,
+        "Crate",
+        "RigidBody3D",
+        &[("position", v(0.0, 2.0, 0.0))],
+    );
+    let mut g = run(t);
+    go(&mut g, 180);
+    close(
+        vec_of(&g, body, "position"),
+        Vec3::new(0.0, -0.5, 0.0),
+        0.05,
+    );
+}

@@ -67,6 +67,15 @@ fn joint(mut rest: Vec<Spec>) -> Vec<Section> {
     vec![titled("Joint", specs)]
 }
 
+/// Whether one of the node's children already gives it a still body.
+pub fn has_body(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h).is_some_and(|node| {
+        node.children()
+            .iter()
+            .any(|c| tree.node(*c).map(Node::kind) == Some("StaticBody3D"))
+    })
+}
+
 /// The sections of a node the 3D physics reads; none for any other kind.
 pub fn sections(kind: &str) -> Vec<Section> {
     match kind {

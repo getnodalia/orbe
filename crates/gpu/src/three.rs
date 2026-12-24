@@ -932,7 +932,7 @@ impl Gpu {
             *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Cache::default();
             return Err(GpuError::Device(error.to_string()));
         }
-        drawn.map(|image| finish(image, &scene.environment))
+        drawn.map(|image| finish(image, &scene.environment, clear))
     }
 
     fn draw3d(

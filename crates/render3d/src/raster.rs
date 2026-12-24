@@ -538,15 +538,35 @@ pub fn render3d(
         }
     }
     let image = Image::from_premultiplied_linear(width, height, &pixels)?;
-    Ok(finish(image, &scene.environment))
+    Ok(finish(image, &scene.environment, clear))
 }
 
 /// What is done to the finished picture, by this renderer and by the card's one.
-pub fn finish(image: Image, environment: &Environment) -> Image {
+pub fn finish(image: Image, environment: &Environment, clear: Color) -> Image {
     match &environment.glow {
-        Some(glow) => add_glow(image, glow),
+        Some(glow) => {
+            // The backdrop the caller chose is not a light: a pale one would fog everything over.
+            // A background or sky of the scene's own glows like anything else.
+            let backdrop = (environment.background.is_none() && environment.sky.is_none())
+                .then(|| encoded(clear))
+                .flatten();
+            add_glow(image, glow, backdrop)
+        }
         None => image,
     }
+}
+
+/// The bytes a pixel of `clear` ends up as.
+fn encoded(clear: Color) -> Option<[u8; 4]> {
+    let a = if clear.a.is_finite() {
+        clear.a.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let pixel = [clear.r * a, clear.g * a, clear.b * a, a];
+    Image::from_premultiplied_linear(1, 1, &[pixel])
+        .ok()?
+        .pixel(0, 0)
 }
 
 #[cfg(test)]

@@ -515,6 +515,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Main menu", "Menú principal"),
     ("Main scene", "Escena principal"),
     ("Make Static", "Hacer fijo"),
+    ("Make solid", "Hacer sólido"),
     ("Margin", "Margen"),
     ("Mass", "Masa"),
     ("Material", "Material"),
@@ -932,6 +933,14 @@ const SPANISH: &[(&str, &str)] = &[
     (
         "This folder has more files than are shown",
         "Esta carpeta tiene más archivos de los que se muestran",
+    ),
+    (
+        "This mesh has nothing to make solid",
+        "Esta malla no tiene nada que hacer sólido",
+    ),
+    (
+        "This mesh is too detailed to make solid",
+        "Esta malla tiene demasiado detalle para hacerla sólida",
     ),
     ("This node", "Este nodo"),
     (

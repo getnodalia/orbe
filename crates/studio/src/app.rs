@@ -13,6 +13,7 @@ use crate::inspector;
 use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
 use crate::settings::Settings;
+use crate::solid;
 use crate::view3d::{self, Orbit};
 use crate::viewport::{Scene, View, Viewport};
 use egui::{
@@ -58,6 +59,8 @@ pub enum Action {
     /// Move the selected node by a distance in the world.
     MoveBy(Vec2),
     Add(&'static str),
+    /// Give a mesh a still body of its own shape, which things stand on and bump into.
+    MakeSolid(Handle<Node>),
     Delete,
     Duplicate,
     Undo,
@@ -195,6 +198,7 @@ impl Action {
                 | Action::ArrowBegin(..)
                 | Action::ArrowTo(_)
                 | Action::Add(_)
+                | Action::MakeSolid(_)
                 | Action::Override(_)
                 | Action::AddModel(_)
                 | Action::AddScene(_)
@@ -898,6 +902,10 @@ impl Studio {
                     (Ok(h), Some((key, value))) => self.editor.begin_with(h, key, value),
                     (added, _) => added.map(|_| ()),
                 }
+            }
+            Action::MakeSolid(mesh) => {
+                self.make_solid(mesh);
+                Ok(())
             }
             Action::AddImage(file) => {
                 self.add_image(&file);
@@ -1896,6 +1904,21 @@ impl Studio {
                 actions.push(Action::SetScript(h, script::NEW_SCRIPT.to_string()));
             }
             actions.push(Action::ShowScript(true));
+        }
+        if node.kind() == "MeshInstance3D"
+            && !solid::has_body(tree, h)
+            && glyph::button(
+                ui,
+                look,
+                "square",
+                &tr("Make solid"),
+                "",
+                self.play.is_none(),
+                false,
+            )
+            .clicked()
+        {
+            actions.push(Action::MakeSolid(h));
         }
         if node.kind() == "AnimationPlayer"
             && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()

@@ -118,6 +118,9 @@ pub(crate) fn list(folder: &Path) -> (Vec<Entry>, bool) {
     (entries, more)
 }
 
+/// The most triangles a mesh can be made solid with: they are written into the scene file.
+const MAX_SOLID_TRIANGLES: usize = 100_000;
+
 impl Studio {
     /// The files island.
     pub(super) fn files(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
@@ -394,6 +397,36 @@ impl Studio {
             Ok(value) => (tr_with("Added {}", &value), false),
             Err(e) => (e, true),
         });
+    }
+
+    /// Gives the mesh a still body of its own shape, as a child, so what moves in the game stands
+    /// on it and bumps into it.
+    pub(super) fn make_solid(&mut self, mesh: Handle<Node>) {
+        let triangles =
+            orbe_render3d::node_triangles(self.editor.tree(), mesh, self.assets.models());
+        let problem = if triangles.is_empty() {
+            Some(tr("This mesh has nothing to make solid"))
+        } else if triangles.len() > MAX_SOLID_TRIANGLES {
+            Some(tr("This mesh is too detailed to make solid"))
+        } else {
+            None
+        };
+        if let Some(problem) = problem {
+            self.status = Some((problem, true));
+            return;
+        }
+        let faces = Variant::Array(triangles.into_iter().flatten().map(Variant::Vec3).collect());
+        let added = self
+            .editor
+            .add_named(mesh, "StaticBody3D", "Solid")
+            .and_then(|body| {
+                self.editor
+                    .begin_with(body, "shape", Variant::Str("concave".into()))?;
+                self.editor.begin_with(body, "faces", faces)
+            });
+        if let Err(e) = added {
+            self.status = Some((e.to_string(), true));
+        }
     }
 
     /// Makes a scene that takes after `base` and opens it, unless that would lose unsaved work.
