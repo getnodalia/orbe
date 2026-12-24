@@ -788,6 +788,7 @@ Translations	翻訳
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
+Turn a node to face a point	ノードを点の方向へ向ける
 Turns from	回転の開始
 Turns to	回転の終了
 Turns with the path	パスに沿って回転

@@ -34,6 +34,7 @@
 //! `bodies` module for their kinds and properties, `joints` for what ties them together, `characters` for those a script moves and `rays` for `RayCast2D` and `RayCast3D`), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
+mod aim;
 mod animation;
 mod areas;
 mod blending;
@@ -592,6 +593,19 @@ impl Host for NodeHost<'_> {
                         .set_property(h, key, value.clone())
                         .map(|_| Variant::Nil)
                         .map_err(|e| format!("set: {e}")),
+                )
+            }
+            ("look_at", 2) => {
+                let (Some(Variant::Str(path)), Some(target)) = (args.first(), args.get(1)) else {
+                    return bad();
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("look_at: no node at `{path}`")));
+                };
+                Some(
+                    aim::look_at(self.tree, h, target)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("look_at: {e}")),
                 )
             }
             ("set_cell", 3) => {

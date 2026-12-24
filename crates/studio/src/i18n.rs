@@ -1092,6 +1092,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Trim Characters", "Recortar letras"),
     ("Trim Nothing", "No recortar"),
     ("Trim Words", "Recortar palabras"),
+    (
+        "Turn a node to face a point",
+        "Girar un nodo para que mire a un punto",
+    ),
     ("Turns from", "Gira desde"),
     ("Turns to", "Gira hasta"),
     ("Turns with the path", "Gira con el camino"),

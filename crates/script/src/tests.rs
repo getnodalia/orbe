@@ -407,3 +407,14 @@ fn texts_are_put_together() {
     assert_eq!(text("repeat(\"ab\", 3)"), "ababab");
     assert!(run("repeat(\"ab\", 100000000)").is_err());
 }
+
+#[test]
+fn an_angle_goes_the_short_way_round() {
+    assert_eq!(
+        global(
+            "let out = round(rad_to_deg(lerp_angle(deg_to_rad(350), deg_to_rad(10), 0.5)))",
+            "out"
+        ),
+        Variant::Float(360.0)
+    );
+}

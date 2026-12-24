@@ -2534,6 +2534,63 @@ fn a_color_picker_in_the_scene_is_dragged_like_a_slider() {
 }
 
 #[test]
+fn a_node_turns_to_look_at_a_point() {
+    use orbe_math::Vec3;
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let holder = t.add_child(root, "Holder", "Node3D").unwrap();
+    t.set_property(holder, "rotation", Variant::Vec3(Vec3::new(0.0, PI, 0.0)))
+        .unwrap();
+    let eye = t.add_child(holder, "Eye", "Node3D").unwrap();
+    let flat = t.add_child(root, "Flat", "Node2D").unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::from(
+            "fn _ready() {\n look_at(\"Holder/Eye\", vec3(5, 0, 0))\n look_at(\"Flat\", vec2(0, 7))\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    // Turned half round by its holder, it turns a quarter the other way to face +X.
+    let Some(Variant::Vec3(r)) = game.tree().property(eye, "rotation") else {
+        panic!("no rotation");
+    };
+    assert!((r.y - FRAC_PI_2).abs() < 1e-4 && r.x.abs() < 1e-4, "{r:?}");
+    let Some(Variant::Float(a)) = game.tree().property(flat, "rotation") else {
+        panic!("no rotation");
+    };
+    assert!((*a as f32 - FRAC_PI_2).abs() < 1e-4, "{a}");
+}
+
+#[test]
+fn a_code_editor_indents_and_keeps_its_line_numbers_clear_of_the_text() {
+    let props = [
+        ("text", Variant::from("fn f() {")),
+        ("indent_automatic", Variant::Bool(true)),
+        ("indent_size", Variant::Int(2)),
+        ("gutters_draw_line_numbers", Variant::Bool(true)),
+    ];
+    let (mut g, h) = control_game("CodeEdit", Vec2::new(300.0, 120.0), &props);
+    // Past the numbers, far to the right of the first line: the caret goes to its end.
+    click_at(&mut g, 250.0, 12.0);
+    key_down(&mut g, "Enter");
+    assert_eq!(field(&g, h).0, "fn f() {\n  ");
+    g.type_text("x");
+    g.update(0.016);
+    key_down(&mut g, "Enter");
+    assert_eq!(field(&g, h).0, "fn f() {\n  x\n  ");
+    // Tab writes and the editor keeps the focus.
+    key_down(&mut g, "Tab");
+    g.type_text("y");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "fn f() {\n  x\n    y");
+}
+
+#[test]
 fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

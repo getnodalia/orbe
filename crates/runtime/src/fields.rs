@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! The controls that hold text being written: `LineEdit`, `SpinBox` and `TextEdit`. What is written
+//! The controls that hold text being written: `LineEdit`, `SpinBox`, `TextEdit` and `CodeEdit`. What is written
 //! lives in the node's properties; this reads it, applies the player's keys and pointer, and puts
 //! it back so that the caret shows.
 
@@ -105,6 +105,39 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, w: &Writing) -> String {
         return String::from(own.unwrap_or('•')).repeat(w.text.len());
     }
     w.text.iter().collect()
+}
+
+/// What a `CodeEdit` adds to what is written: the Tab key writes an indent, and with
+/// `indent_automatic` a new line starts where the one before it did, one indent further in after
+/// an opening mark.
+fn indent(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    w: &Writing,
+    typed: &mut Vec<char>,
+    keys: &[&'static str],
+    m: Mods,
+) {
+    let size = match tree.property(h, "indent_size") {
+        Some(Variant::Int(i)) => usize::try_from(*i).unwrap_or(4).clamp(1, 16),
+        _ => 4,
+    };
+    if keys.contains(&"Tab") && !m.shift && !m.command {
+        typed.extend(std::iter::repeat_n(' ', size));
+    }
+    if !flag(tree, h, "indent_automatic", false) || !keys.contains(&"Enter") {
+        return;
+    }
+    let at = w.selected().start.min(w.text.len());
+    let before = w.text.get(w.line(at).start..at).unwrap_or(&[]);
+    let mut lead = before.iter().take_while(|c| **c == ' ').count();
+    let last = before.iter().rev().find(|c| !c.is_whitespace());
+    if matches!(last, Some(':' | '{' | '[' | '(')) {
+        lead += size;
+    }
+    if let Some(i) = typed.iter().position(|c| *c == '\n') {
+        typed.splice(i + 1..i + 1, std::iter::repeat_n(' ', lead));
+    }
 }
 
 /// How far into `row` the caret can be: a row that goes on in the next one ends before its last
@@ -222,7 +255,7 @@ impl Field<'_> {
         let letters = w.text.get(start..start + row.len).unwrap_or(&[]);
         let widths = (self.measure)(tree, h, &letters.iter().collect::<String>());
         let step = orbe_ui::font_size(tree, h);
-        let x = p.x.clamp(-step, s.view.x + step);
+        let x = p.x.clamp(-step, s.view.x + step) - orbe_ui::gutter(tree, h);
         start + nearest(&widths, x + shift - FIELD_PADDING).min(last_column(&rows, row))
     }
 
@@ -305,11 +338,14 @@ impl Field<'_> {
         };
         let mut changed = false;
         let entered = keys.iter().filter(|k| **k == "Enter").map(|_| '\n');
-        let typed: Vec<char> = typed
+        let mut typed: Vec<char> = typed
             .chars()
             .chain(entered)
             .filter(|c| !c.is_control() || self.lines && *c == '\n')
             .collect();
+        if tree.node(h).is_some_and(|n| n.kind() == "CodeEdit") {
+            indent(tree, h, &w, &mut typed, keys, m);
+        }
         if writes && history.write(&mut w, &typed, most) {
             changed = true;
             aim = self.column(&w);

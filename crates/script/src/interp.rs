@@ -947,6 +947,15 @@ impl Ctx<'_> {
                 let out: Vec<f64> = x.iter().zip(&y).map(|(x, y)| x + (y - x) * t).collect();
                 return Some(of_parts(&out, kind, line));
             }
+            // Between two angles the short way round.
+            ("lerp_angle", [a, b, t]) => {
+                let (Some(x), Some(y), Some(t)) = (num(a), num(b), num(t)) else {
+                    return fail("expects three numbers");
+                };
+                let turn = std::f64::consts::TAU;
+                let short = (y - x + turn / 2.0).rem_euclid(turn) - turn / 2.0;
+                return Some(finite(x + short * t, line));
+            }
             ("length", [v]) => match parts_of(v) {
                 Some((x, 2 | 3)) => return Some(finite(dot(&x, &x).sqrt(), line)),
                 _ => return fail("expects a vector"),
@@ -1058,7 +1067,7 @@ impl Ctx<'_> {
                 | "pow" | "round" | "tan" | "sign" | "atan2" | "clamp" | "lerp" | "length"
                 | "normalized" | "distance" | "dot" | "exp" | "log" | "asin" | "acos" | "atan"
                 | "deg_to_rad" | "rad_to_deg" | "pi" | "move_toward" | "snapped" | "wrap"
-                | "smoothstep",
+                | "smoothstep" | "lerp_angle",
                 _,
             ) => return fail("wrong arguments"),
             _ => {

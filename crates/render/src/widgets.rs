@@ -105,6 +105,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "ItemList"
             | "SpinBox"
             | "TextEdit"
+            | "CodeEdit"
             | "Tree"
             | "TextureRect"
             | "NinePatchRect"
@@ -1217,7 +1218,8 @@ impl Painter<'_> {
             let (advances, _) = self.advances(&part(r));
             advances.iter().take(column - r.start).sum()
         });
-        let left = FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
+        let gutter = orbe_ui::gutter(tree, h);
+        let left = gutter + FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
         let top = orbe_ui::AREA_TOP - s.offset.y;
         if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
             let hint = self.words("placeholder_text");
@@ -1227,7 +1229,7 @@ impl Painter<'_> {
                     break;
                 }
                 let ink = self.ink("font_placeholder_color", HINT);
-                self.text_in(FIELD_PADDING, y, height, hint, ink);
+                self.text_in(gutter + FIELD_PADDING, y, height, hint, ink);
             }
         }
         let first = (-top / height).floor().max(0.0) as usize;
@@ -1270,6 +1272,32 @@ impl Painter<'_> {
             self.rect(x, y, CARET_WIDTH, height, self.ink("caret_color", WHITE));
         }
         let face = color(tree, h, "color").unwrap_or(FACE);
+        if gutter > 0.0 {
+            // The numbers stand over what has been moved to the left of the text.
+            self.rect(0.0, 0.0, gutter, s.view.y, face);
+            let digits = orbe_ui::gutter_digits(tree, h);
+            let zeros = matches!(
+                tree.property(h, "gutters_zero_pad_line_numbers"),
+                Some(Variant::Bool(true))
+            );
+            for (i, row) in rows.iter().enumerate().take(last).skip(first) {
+                // A line broken over several rows is numbered once.
+                if row.start != 0 {
+                    continue;
+                }
+                let n = row.line + 1;
+                let number = if zeros {
+                    format!("{n:0digits$}")
+                } else {
+                    format!("{n:>digits$}")
+                };
+                let (advances, _) = self.advances(&number);
+                let wide: f32 = advances.iter().sum();
+                let x = (gutter - wide - FIELD_PADDING / 2.0).max(0.0);
+                let ink = self.ink("line_number_color", HINT);
+                self.text_in(x, top + i as f32 * height, height, &number, ink);
+            }
+        }
         self.seen_through(first_item, &s, "normal", face);
     }
 
@@ -1566,7 +1594,7 @@ pub(crate) fn draw(
         "FoldableContainer" => p.foldable(),
         "ReferenceRect" => p.reference(),
         "ItemList" | "Tree" => p.rows(),
-        "TextEdit" => p.area(),
+        "TextEdit" | "CodeEdit" => p.area(),
         "OptionButton" => p.option(),
         "MenuBar" => p.menu_bar(),
         "ColorPickerButton" => p.swatch(),

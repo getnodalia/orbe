@@ -448,7 +448,7 @@ pub fn scroll(
 ) -> Option<Scroll> {
     match tree.node(h)?.kind() {
         "ItemList" | "Tree" => Some(list_scroll(tree, h, layout.get(h)?.size)),
-        "TextEdit" => Some(crate::area_scroll(tree, h, layout.get(h)?.size, advances)),
+        "TextEdit" | "CodeEdit" => Some(crate::area_scroll(tree, h, layout.get(h)?.size, advances)),
         _ => layout.scrolls.get(&h).copied(),
     }
 }
