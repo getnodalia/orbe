@@ -156,7 +156,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Floats", "Flota"),
     ("Floor hold", "Agarre"),
     ("Following a path", "Recorrido"),
-    ("Follows smoothly", "Sigue con suavidad"),
+    ("Follows smoothly", "Suavizada"),
     ("Font", "Fuente"),
     ("Frame", "Fotograma"),
     ("Frames", "Fotogramas"),
