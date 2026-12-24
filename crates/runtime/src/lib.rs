@@ -94,7 +94,7 @@ pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 use timers::Timers;
 pub use translations::Translations;
@@ -141,6 +141,8 @@ pub struct Game {
     tree: SceneTree,
     scripts: Vec<Scripted>,
     breakpoints: Breakpoints,
+    /// The seconds each node's script has taken since last asked, while that is measured.
+    costs: Option<HashMap<Handle<Node>, f64>>,
     /// The first breakpoint reached and not yet asked for.
     stopped: Option<(String, Stop)>,
     actions: InputMap,
@@ -852,6 +854,7 @@ impl Game {
             players: Vec::new(),
             scripts: Vec::new(),
             breakpoints: Breakpoints::new(),
+            costs: None,
             stopped: None,
             actions,
             input: InputState::new(),
@@ -1443,7 +1446,11 @@ impl Game {
                 delta,
             };
             let first = !std::mem::replace(&mut s.ready_done, true);
+            let began = self.costs.as_ref().map(|_| std::time::Instant::now());
             let outcome = call(s.node, first, &mut s.vm, &mut host);
+            if let (Some(costs), Some(began)) = (&mut self.costs, began) {
+                *costs.entry(s.node).or_default() += began.elapsed().as_secs_f64();
+            }
             if let (Some(stop), Some(path)) = (s.vm.take_stop(), path) {
                 self.stopped.get_or_insert((path, stop));
             }
@@ -1456,6 +1463,25 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// Starts or stops measuring the time each script takes.
+    pub fn set_profiling(&mut self, on: bool) {
+        if on != self.costs.is_some() {
+            self.costs = on.then(HashMap::new);
+        }
+    }
+
+    /// The seconds each script took since the last call, by its node's path; empty unless
+    /// [`Game::set_profiling`] is on.
+    pub fn take_profile(&mut self) -> Vec<(String, f64)> {
+        let Some(costs) = &mut self.costs else {
+            return Vec::new();
+        };
+        std::mem::take(costs)
+            .into_iter()
+            .filter_map(|(h, took)| Some((self.tree.path_of(h)?, took)))
+            .collect()
     }
 
     /// The lines of scripts to report when they are reached (see [`Game::take_stop`]).

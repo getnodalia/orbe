@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+Ver, Rendimiento muestra una gráfica de los últimos fotogramas y los scripts que más tiempo consumen.
 Los scripts pueden recorrer los hijos de un nodo con `children`.
 `CodeEdit` funciona: números de línea, sangría con Tab y sangría automática al pulsar Intro.
 Los scripts pueden girar un nodo 2D o 3D hacia un punto con `look_at` y girar entre dos ángulos por el camino corto con `lerp_angle`.
@@ -103,6 +104,7 @@ Los scripts pueden girar un nodo 2D o 3D hacia un punto con `look_at` y girar en
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+View, Performance shows a graph of the last frames and the scripts that take longest.
 Scripts can go through the children of a node with `children`.
 `CodeEdit` works: line numbers, indenting with Tab and automatic indentation on Enter.
 Scripts can turn a 2D or 3D node to face a point with `look_at`, and go between two angles the short way with `lerp_angle`.
