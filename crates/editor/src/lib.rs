@@ -73,6 +73,7 @@ pub const NODE_KINDS: &[&str] = &[
     "GPUParticles2D",
     "GPUParticles3D",
     "Sprite3D",
+    "AnimatedSprite3D",
     "Label3D",
     "WorldEnvironment",
     "RemoteTransform3D",

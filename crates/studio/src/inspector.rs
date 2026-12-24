@@ -202,6 +202,32 @@ fn light_section(kind: &str) -> Section {
     }
 }
 
+/// The settings of a picture standing in space.
+fn sprite_3d() -> Section {
+    Section {
+        title: "Sprite",
+        specs: vec![
+            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            spec(
+                "pixel_size",
+                "Pixel size",
+                between(0.0001, 10.0, 0.001),
+                Variant::Float(0.01),
+            ),
+            spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec("hframes", "Columns", Field::Int, Variant::Int(1)),
+            spec("vframes", "Rows", Field::Int, Variant::Int(1)),
+            spec("frame", "Frame", Field::Int, Variant::Int(0)),
+            spec(
+                "billboard",
+                "Faces the camera",
+                Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
+                Variant::Int(0),
+            ),
+        ],
+    }
+}
+
 /// The sections a node of `kind` shows; `root` is whether it is the scene's root.
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
@@ -307,10 +333,11 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "AnimatedSprite3D" => out.push(sprite_3d()),
         _ => {}
     }
     match kind {
-        "AnimatedSprite2D" => out.push(Section {
+        "AnimatedSprite2D" | "AnimatedSprite3D" => out.push(Section {
             title: "Frames",
             specs: vec![
                 spec("playing", "Animating", Field::Bool, Variant::Bool(true)),
@@ -530,28 +557,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "Sprite3D" => out.push(Section {
-            title: "Sprite",
-            specs: vec![
-                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-                spec(
-                    "pixel_size",
-                    "Pixel size",
-                    between(0.0001, 10.0, 0.001),
-                    Variant::Float(0.01),
-                ),
-                spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec("hframes", "Columns", Field::Int, Variant::Int(1)),
-                spec("vframes", "Rows", Field::Int, Variant::Int(1)),
-                spec("frame", "Frame", Field::Int, Variant::Int(0)),
-                spec(
-                    "billboard",
-                    "Faces the camera",
-                    Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
-                    Variant::Int(0),
-                ),
-            ],
-        }),
+        "Sprite3D" => out.push(sprite_3d()),
         "Label3D" => out.push(Section {
             title: "Text",
             specs: vec![

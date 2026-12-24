@@ -27,11 +27,41 @@ pub fn picture_paths(tree: &SceneTree, h: Handle<Node>) -> Vec<&str> {
         _ => None,
     };
     let mut out: Vec<&str> = PICTURE_KEYS.iter().filter_map(|k| named(k)).collect();
+    out.extend(shot_pictures(tree, h));
     out.extend(
         (0..orbe_ui::row_count(tree, h)).filter_map(|row| named(&format!("item_{row}/icon"))),
     );
     out
 }
+
+/// The pictures the runs of an animated sprite list of their own (`animations`).
+fn shot_pictures(tree: &SceneTree, h: Handle<Node>) -> Vec<&str> {
+    let Some(Variant::Dict(runs)) = tree.property(h, "animations") else {
+        return Vec::new();
+    };
+    runs.values()
+        .filter_map(|run| match run {
+            Variant::Dict(run) => run.get("frames"),
+            _ => None,
+        })
+        .filter_map(|shots| match shots {
+            Variant::Array(shots) => Some(shots),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|shot| match shot {
+            Variant::Dict(shot) => match shot.get("texture") {
+                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
+                _ => None,
+            },
+            _ => None,
+        })
+        .take(MAX_SHOT_PICTURES)
+        .collect()
+}
+
+/// Most pictures the runs of one sprite are read for.
+const MAX_SHOT_PICTURES: usize = 1024;
 
 /// Most tiles one picture is repeated into; past that it is stretched.
 const MAX_TILES: f32 = 4096.0;

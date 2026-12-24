@@ -21,6 +21,7 @@
 - **Juegos en varios idiomas.** El proyecto señala un CSV de traducciones (Ajustes del proyecto, Traducciones) y los guiones piden cada texto con `tr`, cambian de idioma con `set_locale` y lo preguntan con `locale`.
 - **Barras con imágenes.** `TextureProgressBar` llena su imagen desde un lado, desde el centro o girando (para barras de vida y esperas circulares), con fondo, marco y tintes.
 - **Texto con formato.** `RichTextLabel` entiende BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), ajusta las líneas y puede escribirse letra a letra.
+- **Sprites animados en 3D.** `AnimatedSprite3D` reproduce sus secuencias de imágenes en el espacio. Además, las imágenes que solo nombran los fotogramas de una secuencia ya se cargan en el editor y en el juego exportado (antes salían en blanco).
 
 ## English
 
@@ -54,3 +55,4 @@
 - **Games in several languages.** The project names a CSV of translations (Project settings, Translations) and scripts ask for each text with `tr`, change language with `set_locale` and read it with `locale`.
 - **Picture progress bars.** `TextureProgressBar` fills its picture from a side, from the middle or round a centre (for health bars and cooldown dials), with an under and an over picture and tints.
 - **Formatted text.** `RichTextLabel` reads BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), wraps its lines and can be typed out letter by letter.
+- **Animated sprites in 3D.** `AnimatedSprite3D` plays its runs of pictures in space. The pictures only the frames of a run name are now loaded in the editor and in exported games too (they drew nothing before).

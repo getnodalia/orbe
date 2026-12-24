@@ -45,6 +45,8 @@ use std::collections::BTreeMap;
 
 /// The sprite that animates itself.
 pub(crate) const SPRITE: &str = "AnimatedSprite2D";
+/// The same, standing in space.
+const SPRITE_3D: &str = "AnimatedSprite3D";
 /// The line something travels along.
 pub(crate) const PATH: &str = "Path2D";
 /// Something that travels along a line in space.
@@ -168,7 +170,7 @@ pub(crate) fn step(
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
         let ended = match tree.node(h).map(Node::kind) {
-            Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
+            Some(SPRITE | SPRITE_3D) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(FOLLOW_3D) => follow_3d(tree, h, dt).then_some("_path_finished"),
             Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
@@ -983,6 +985,16 @@ mod tests {
         );
         step(&mut t, 0.1, &ClipLengths::new(), view);
         assert_eq!(point(&t, camera, "screen_center"), Some(Vec2::ZERO));
+    }
+
+    #[test]
+    fn a_sprite_in_space_animates_like_a_flat_one() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", SPRITE_3D).unwrap();
+        set(&mut t, s, "hframes", Variant::Int(4));
+        step(&mut t, 0.25, &ClipLengths::new(), None);
+        assert_eq!(t.property(s, "frame"), Some(&Variant::Int(2)));
     }
 
     #[test]
