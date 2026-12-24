@@ -38,6 +38,8 @@ pub const NODE_KINDS: &[&str] = &[
     "AnimatedSprite2D",
     "Path2D",
     "PathFollow2D",
+    "Path3D",
+    "PathFollow3D",
     "RemoteTransform2D",
     "ColorRect",
     "Label",

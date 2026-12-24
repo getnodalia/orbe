@@ -207,7 +207,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Clockwise", "Sentido horario"),
     ("Clockwise and Counter Clockwise", "Horario y antihorario"),
     ("Close", "Cerrar"),
-    ("Closed", "Cerrada"),
+    ("Closed", "Cerrado"),
     ("Collision", "Colisión"),
     ("Colour", "Color"),
     ("Colour at the end", "Color al final"),

@@ -29,11 +29,14 @@
 //! | `loop` | Whether the end leads back to the start, `true` by default |
 //! | `rotates` | Whether it turns the way the path goes, `true` by default |
 //!
+//! A `PathFollow3D` does the same along the `points` (a list of 3D places) of its parent `Path3D`,
+//! `progress` and `speed` in units, facing along the way with its -Z when `rotates`.
+//!
 //! A sprite or a model that ends calls its script's `_animation_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
+use orbe_math::{Quat, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 
@@ -41,6 +44,12 @@ use std::collections::BTreeMap;
 pub(crate) const SPRITE: &str = "AnimatedSprite2D";
 /// The line something travels along.
 pub(crate) const PATH: &str = "Path2D";
+/// Something that travels along a line in space.
+const FOLLOW_3D: &str = "PathFollow3D";
+/// The line in space something travels along.
+const PATH_3D: &str = "Path3D";
+/// Most corners a 3D path is read with.
+const MAX_CORNERS: usize = 10_000;
 /// What travels along it.
 pub(crate) const FOLLOW: &str = "PathFollow2D";
 
@@ -123,6 +132,7 @@ pub(crate) fn step(
         let ended = match tree.node(h).map(Node::kind) {
             Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
+            Some(FOLLOW_3D) => follow_3d(tree, h, dt).then_some("_path_finished"),
             Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
             Some(CAMERA) => {
                 let half = view.map(|(least, most)| (most - least) * 0.5);
@@ -356,6 +366,110 @@ fn run_number(
     }
 }
 
+/// The corners of a `Path3D`, the first again at the end when it is closed.
+fn way_points(tree: &SceneTree, path: Handle<Node>) -> Vec<Vec3> {
+    let Some(Variant::Array(items)) = tree.property(path, "points") else {
+        return Vec::new();
+    };
+    let mut points: Vec<Vec3> = items
+        .iter()
+        .take(MAX_CORNERS)
+        .filter_map(|v| match v {
+            Variant::Vec3(p) if p.is_finite() => Some(*p),
+            _ => None,
+        })
+        .collect();
+    if flag(tree, path, "closed", false) {
+        points.extend(points.first().copied());
+    }
+    points
+}
+
+/// The point `along` a line in 3D, and the direction it goes there.
+fn at_3d(points: &[Vec3], along: f64) -> Option<(Vec3, Vec3)> {
+    let mut left = along;
+    let mut last = None;
+    for pair in points.windows(2) {
+        let [a, b] = pair else { continue };
+        let d = *b - *a;
+        let length = f64::from(d.length());
+        if length <= 0.0 || !length.is_finite() {
+            continue;
+        }
+        let way = d * (1.0 / length as f32);
+        if left <= length {
+            return Some((*a + d * (left / length) as f32, way));
+        }
+        left -= length;
+        last = Some((*b, way));
+    }
+    last
+}
+
+/// The turns that point -Z along `way`, keeping upright.
+fn facing(way: Vec3) -> Option<Vec3> {
+    let back = -way;
+    let side = Vec3::Y.cross(back).normalized().unwrap_or(Vec3::X);
+    let up = back.cross(side);
+    Quat::from_axes(side, up).map(Quat::to_euler)
+}
+
+fn follow_3d(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
+    let Some(path) = tree
+        .node(h)
+        .and_then(Node::parent)
+        .filter(|p| tree.node(*p).is_some_and(|n| n.kind() == PATH_3D))
+    else {
+        return false;
+    };
+    let points = way_points(tree, path);
+    let length: f64 = points
+        .windows(2)
+        .filter_map(|pair| match pair {
+            [a, b] => Some(f64::from((*b - *a).length())),
+            _ => None,
+        })
+        .sum();
+    let Some((now, done)) = advance_progress(tree, h, dt, length) else {
+        return false;
+    };
+    if let Some((point, way)) = at_3d(&points, now) {
+        let _ = tree.set_property(h, "position", Variant::Vec3(point));
+        if flag(tree, h, "rotates", true) {
+            if let Some(angles) = facing(way) {
+                let _ = tree.set_property(h, "rotation", Variant::Vec3(angles));
+            }
+        }
+    }
+    done
+}
+
+/// Moves a follower's `progress` along a path `length` long. Returns where it is now and whether
+/// it just reached an end; `None` for a path with no length.
+fn advance_progress(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    dt: f64,
+    length: f64,
+) -> Option<(f64, bool)> {
+    if length <= 0.0 || !length.is_finite() {
+        return None;
+    }
+    let before = number(tree, h, "progress", 0.0);
+    let speed = number(tree, h, "speed", 0.0);
+    let mut now = before + speed * dt;
+    let mut done = false;
+    if flag(tree, h, "loop", true) {
+        now = now.rem_euclid(length);
+    } else {
+        now = now.clamp(0.0, length);
+        done = speed > 0.0 && now >= length && before < length
+            || speed < 0.0 && now <= 0.0 && before > 0.0;
+    }
+    let _ = tree.set_property(h, "progress", Variant::Float(now));
+    Some((now, done))
+}
+
 /// The point `along` a line, and the direction it goes there.
 fn at(points: &[Vec2], along: f64) -> Option<(Vec2, f32)> {
     let mut left = along;
@@ -396,21 +510,9 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
             _ => None,
         })
         .sum();
-    if length <= 0.0 || !length.is_finite() {
+    let Some((now, done)) = advance_progress(tree, h, dt, length) else {
         return false;
-    }
-    let before = number(tree, h, "progress", 0.0);
-    let speed = number(tree, h, "speed", 0.0);
-    let mut now = before + speed * dt;
-    let mut done = false;
-    if flag(tree, h, "loop", true) {
-        now = now.rem_euclid(length);
-    } else {
-        now = now.clamp(0.0, length);
-        done = speed > 0.0 && now >= length && before < length
-            || speed < 0.0 && now <= 0.0 && before > 0.0;
-    }
-    let _ = tree.set_property(h, "progress", Variant::Float(now));
+    };
     if let Some((point, way)) = at(&points, now) {
         let _ = tree.set_property(h, "position", Variant::Vec2(point));
         if flag(tree, h, "rotates", true) {
@@ -647,5 +749,40 @@ mod tests {
         animate(&mut t, s, 0.0);
         assert_eq!(t.property(s, "playing"), Some(&Variant::Bool(true)));
         assert_eq!(t.property(s, "frame"), Some(&Variant::Int(0)));
+    }
+
+    #[test]
+    fn a_follower_travels_a_path_in_space_facing_ahead() {
+        let mut tree = SceneTree::new("Root", "Node3D").unwrap();
+        let root = tree.root();
+        let path = tree.add_child(root, "Way", "Path3D").unwrap();
+        let points = [
+            Vec3::ZERO,
+            Vec3::new(4.0, 0.0, 0.0),
+            Vec3::new(4.0, 0.0, 4.0),
+        ];
+        let points = points.map(Variant::Vec3).to_vec();
+        tree.set_property(path, "points", Variant::Array(points))
+            .unwrap();
+        let car = tree.add_child(path, "Car", "PathFollow3D").unwrap();
+        tree.set_property(car, "speed", Variant::Float(1.0))
+            .unwrap();
+        tree.set_property(car, "loop", Variant::Bool(false))
+            .unwrap();
+        assert!(!follow_3d(&mut tree, car, 2.0));
+        let Some(Variant::Vec3(at)) = tree.property(car, "position") else {
+            panic!("no place");
+        };
+        assert!((*at - Vec3::new(2.0, 0.0, 0.0)).length() < 1e-4);
+        let Some(Variant::Vec3(turn)) = tree.property(car, "rotation") else {
+            panic!("no turn");
+        };
+        let ahead = Quat::from_euler(*turn).unwrap().rotate(-Vec3::Z);
+        assert!((ahead - Vec3::X).length() < 1e-4, "{ahead:?}");
+        assert!(follow_3d(&mut tree, car, 60.0));
+        let Some(Variant::Vec3(at)) = tree.property(car, "position") else {
+            panic!("no place");
+        };
+        assert!((*at - Vec3::new(4.0, 0.0, 4.0)).length() < 1e-4);
     }
 }

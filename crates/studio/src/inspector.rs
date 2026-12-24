@@ -547,6 +547,42 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "Path3D" => out.push(Section {
+            title: "Path",
+            specs: vec![
+                spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec(
+                    "points",
+                    "Points",
+                    Field::List(Item::Vec3),
+                    Variant::Array(Vec::new()),
+                ),
+            ],
+        }),
+        "PathFollow3D" => out.push(Section {
+            title: "Following a path",
+            specs: vec![
+                spec(
+                    "progress",
+                    "Distance",
+                    between(0.0, 100_000.0, 0.1),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "speed",
+                    "Speed",
+                    between(-10_000.0, 10_000.0, 0.1),
+                    Variant::Float(0.0),
+                ),
+                spec("loop", "Loop", Field::Bool, Variant::Bool(true)),
+                spec(
+                    "rotates",
+                    "Turns with the path",
+                    Field::Bool,
+                    Variant::Bool(true),
+                ),
+            ],
+        }),
         "Path2D" => out.push(Section {
             title: "Path",
             specs: vec![spec("closed", "Closed", Field::Bool, Variant::Bool(false))],
