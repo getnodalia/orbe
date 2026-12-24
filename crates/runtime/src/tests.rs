@@ -2736,3 +2736,44 @@ fn a_popup_goes_when_pressed_outside_or_escaped() {
     assert!(!shown(&g));
     assert_eq!(g.log(), ["hidden", "hidden"]);
 }
+
+#[test]
+fn a_synchronizer_keeps_the_guests_like_the_host() {
+    let scene = |script: &str| {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let ball = t.add_child(root, "Ball", "Node2D").unwrap();
+        t.set_property(ball, "position", Variant::Vec2(Vec2::ZERO))
+            .unwrap();
+        let sync = t
+            .add_child(ball, "Sync", "MultiplayerSynchronizer")
+            .unwrap();
+        let names = vec![Variant::Str("position".into())];
+        t.set_property(sync, "properties", Variant::Array(names))
+            .unwrap();
+        t.set_property(root, "script", Variant::Str(script.into()))
+            .unwrap();
+        (Game::new(t, InputMap::new()), ball)
+    };
+    let (mut host, moved) = scene("fn _ready() { print(str(net_host(0))) }");
+    host.update(0.02);
+    let port = host.log()[0].clone();
+    let (mut guest, seen) = scene(&format!(
+        "fn _ready() {{ net_join(\"127.0.0.1\", {port}) }}\n\
+         fn _net_message(from, data) {{ print(\"script heard\") }}"
+    ));
+    let there = Variant::Vec2(Vec2::new(40.0, 7.0));
+    host.tree_mut()
+        .set_property(moved, "position", there.clone())
+        .unwrap();
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if guest.tree().property(seen, "position") == Some(&there) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(guest.tree().property(seen, "position"), Some(&there));
+    assert!(guest.log().is_empty());
+}

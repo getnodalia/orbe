@@ -1136,7 +1136,13 @@ impl Game {
         }
         called.extend(found);
         called.extend(heard);
-        let online: Vec<_> = self.net.poll().into_iter().map(network::called).collect();
+        let online: Vec<_> = self
+            .net
+            .poll()
+            .into_iter()
+            .filter(|e| !network::taken(&mut self.tree, e))
+            .map(network::called)
+            .collect();
         self.each_script(dt, |node, first, vm, host| {
             if first {
                 vm.run(host)?;
@@ -1198,6 +1204,7 @@ impl Game {
         self.area_events.append(&mut touched);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
+        network::share(&mut self.net, &mut self.tree, dt);
         self.obey();
     }
 

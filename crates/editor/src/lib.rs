@@ -65,6 +65,7 @@ pub const NODE_KINDS: &[&str] = &[
     "AudioListener2D",
     "AudioListener3D",
     "CanvasLayer",
+    "MultiplayerSynchronizer",
     "ParallaxBackground",
     "ParallaxLayer",
     "RigidBody2D",
