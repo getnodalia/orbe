@@ -2,6 +2,7 @@
 use crate::SceneError;
 use orbe_core::{Arena, Handle, Variant};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 /// Most nodes a tree may hold.
 pub const MAX_NODES: usize = 1_000_000;
@@ -79,6 +80,8 @@ impl Node {
 pub struct SceneTree {
     arena: Arena<Node>,
     root: Handle<Node>,
+    /// What each text key says in the language being played; empty while editing.
+    words: Arc<BTreeMap<String, String>>,
 }
 
 impl SceneTree {
@@ -96,7 +99,33 @@ impl SceneTree {
                 children: Vec::new(),
             })
             .ok_or(SceneError::TooManyNodes)?;
-        Ok(SceneTree { arena, root })
+        Ok(SceneTree {
+            arena,
+            root,
+            words: Arc::default(),
+        })
+    }
+
+    /// Sets what the texts of the controls say: each key and its words.
+    pub fn set_words(&mut self, words: Arc<BTreeMap<String, String>>) {
+        self.words = words;
+    }
+
+    /// What `text`, a text of the node `h`, is shown as: its translation, or itself. A node with
+    /// `auto_translate_mode` 2, or under one and not saying 1, keeps its own text.
+    pub fn said<'a>(&'a self, h: Handle<Node>, text: &'a str) -> &'a str {
+        let Some(said) = self.words.get(text) else {
+            return text;
+        };
+        let mut at = self.arena.get(h);
+        while let Some(node) = at {
+            match node.properties().get("auto_translate_mode") {
+                Some(Variant::Int(2)) => return text,
+                Some(Variant::Int(1)) => break,
+                _ => at = node.parent.and_then(|p| self.arena.get(p)),
+            }
+        }
+        said
     }
 
     /// The root node.

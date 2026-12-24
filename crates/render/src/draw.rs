@@ -661,7 +661,9 @@ pub(crate) fn build_with_nodes(
                             .or_else(|| orbe_ui::theme_color(tree, f.node, None, "font_color"))
                             .unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
                         let size = layout.get(f.node).map(|p| p.size);
-                        for (offset, line) in label_lines(tree, textures, f.node, size, text) {
+                        for (offset, line) in
+                            label_lines(tree, textures, f.node, size, tree.said(f.node, text))
+                        {
                             text_items(
                                 tree,
                                 textures,

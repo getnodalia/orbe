@@ -2909,3 +2909,26 @@ fn scripts_hear_each_input_event_as_it_was() {
     assert!(g.failures().is_empty(), "{:?}", g.failures());
     assert_eq!(g.log(), ["A true", "A false", "7"]);
 }
+
+#[test]
+fn controls_show_their_texts_in_the_language_being_played() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let l = t.add_child(root, "Title", "Label").unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::Str("fn _ready() { set_locale(\"es\") }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.set_translations(Translations::parse("key,en,es\nPLAY,Play,Jugar\n").unwrap());
+    assert_eq!(g.tree().said(l, "PLAY"), "Play");
+    g.update(0.02);
+    assert_eq!(g.tree().said(l, "PLAY"), "Jugar");
+    assert_eq!(g.tree().said(l, "Other"), "Other");
+    g.tree_mut()
+        .set_property(root, "auto_translate_mode", Variant::Int(2))
+        .unwrap();
+    assert_eq!(g.tree().said(l, "PLAY"), "PLAY");
+}

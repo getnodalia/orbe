@@ -122,6 +122,14 @@ impl Translations {
             .unwrap_or(0)
     }
 
+    /// Every key with what it says in `locale`.
+    pub fn all(&self, locale: &str) -> BTreeMap<String, String> {
+        self.rows
+            .keys()
+            .map(|k| (k.clone(), self.text(k, locale).to_string()))
+            .collect()
+    }
+
     /// What `key` says in `locale`, or the key itself when nothing says it.
     pub fn text<'a>(&'a self, key: &'a str, locale: &str) -> &'a str {
         let Some(row) = self.rows.get(key) else {

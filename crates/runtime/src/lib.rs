@@ -94,6 +94,7 @@ use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use timers::Timers;
 pub use translations::Translations;
 
@@ -180,6 +181,9 @@ pub struct Game {
     net: orbe_net::Net,
     web: web::Web,
     translations: Translations,
+    /// What each key says in the language of `words_in`.
+    words: Arc<BTreeMap<String, String>>,
+    words_in: Option<String>,
     /// The language `tr` answers in; empty says the first one of the file.
     locale: String,
     /// Whether `pause(true)` holds the game.
@@ -751,11 +755,23 @@ impl Game {
     /// Gives `tr` the words of the game.
     pub fn set_translations(&mut self, translations: Translations) {
         self.translations = translations;
+        self.words_in = None;
+        self.speak();
     }
 
     /// The language `tr` answers in, such as `es` or `pt_BR`.
     pub fn set_locale(&mut self, code: &str) {
         self.locale = code.to_string();
+        self.speak();
+    }
+
+    /// Hands the tree the words of the language in use, so controls show them.
+    fn speak(&mut self) {
+        if self.words_in.as_deref() != Some(self.locale.as_str()) {
+            self.words = Arc::new(self.translations.all(&self.locale));
+            self.words_in = Some(self.locale.clone());
+        }
+        self.tree.set_words(Arc::clone(&self.words));
     }
 
     /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
@@ -786,6 +802,8 @@ impl Game {
             carry: 0.0,
             sounds: Sounds::default(),
             translations: Translations::default(),
+            words: Arc::default(),
+            words_in: None,
             locale: String::new(),
             paused: false,
             touch: touch::Touch::default(),
@@ -1317,6 +1335,7 @@ impl Game {
         self.input.begin_frame();
         network::share(&mut self.net, &mut self.tree, dt);
         self.obey();
+        self.speak();
     }
 
     /// How many physics steps the next `dt` seconds take.

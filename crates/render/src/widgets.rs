@@ -362,7 +362,7 @@ impl Painter<'_> {
     /// Lines that start below the box are not drawn.
     fn rich(&mut self) {
         let size = self.at.size;
-        let source = self.string("text");
+        let source = self.tree.said(self.at.node, self.string("text"));
         let mut rich = if self.on("bbcode_enabled") {
             Rich::parse(source)
         } else {
@@ -494,7 +494,10 @@ impl Painter<'_> {
 
     /// A `LinkButton`: words in the accent colour, underlined unless `underline` says.
     fn link(&mut self) {
-        let text = self.string("text").to_string();
+        let text = self
+            .tree
+            .said(self.at.node, self.string("text"))
+            .to_string();
         let accent = color(self.tree, self.at.node, "color").unwrap_or(FILL);
         let ink = if self.on("disabled") {
             self.ink("font_disabled_color", HINT)
@@ -522,7 +525,10 @@ impl Painter<'_> {
 
     fn button(&mut self) {
         self.face();
-        let text = self.string("text").to_string();
+        let text = self
+            .tree
+            .said(self.at.node, self.string("text"))
+            .to_string();
         self.centred(&text, self.button_ink());
     }
 
@@ -594,7 +600,10 @@ impl Painter<'_> {
                 let row = usize::try_from(i).unwrap_or(usize::MAX);
                 orbe_ui::choice_text(self.tree, self.at.node, row).to_string()
             }
-            _ => self.string("text").to_string(),
+            _ => self
+                .tree
+                .said(self.at.node, self.string("text"))
+                .to_string(),
         };
         let fs = self.font_size();
         let ink = self.button_ink();
@@ -837,7 +846,10 @@ impl Painter<'_> {
         } else if on {
             self.mark(0.0, y, side, orbe_ui::Mark::Tick, WHITE);
         }
-        let text = self.string("text").to_string();
+        let text = self
+            .tree
+            .said(self.at.node, self.string("text"))
+            .to_string();
         self.text(width + CHECK_GAP, &text, self.button_ink());
     }
 
