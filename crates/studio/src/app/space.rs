@@ -123,7 +123,11 @@ impl Studio {
         };
         // The arrows of the selection, as screen points: its place and the three tips.
         let arrows = self.editor.selection().and_then(|sel| {
-            let (origin, tips) = gizmo3d::arrows(self.editor.tree(), sel, &camera)?;
+            let (origin, tips) = gizmo3d::arrows(
+                self.preview.tree().as_deref().unwrap_or(self.editor.tree()),
+                sel,
+                &camera,
+            )?;
             let screen = |w| camera.project(w, aspect).map(to_screen);
             Some((
                 screen(origin)?,

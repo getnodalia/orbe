@@ -556,6 +556,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Window controls", "Controles de ventana"),
     ("Words", "Palabras"),
     ("Wrap", "Ajuste"),
+    ("Write its own script", "Escribirle un guion propio"),
     ("Write to the output", "Escribe en la salida"),
     ("Zoom", "Zoom"),
     ("a function name", "el nombre de una función"),

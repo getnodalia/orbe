@@ -113,6 +113,11 @@ impl Preview {
         self.generation
     }
 
+    /// The copy built last, if any node held a scene then.
+    pub fn tree(&self) -> Option<Rc<SceneTree>> {
+        self.tree.clone()
+    }
+
     /// The filled-in copy of `tree`, or `None` when no node holds a scene, and what went wrong
     /// while it was built.
     pub fn refresh(
@@ -154,6 +159,27 @@ impl Preview {
         self.tree = Some(Rc::new(full));
         (self.tree.clone(), problems)
     }
+}
+
+/// The name and type of each node on a way down the tree, outermost first.
+type Steps = Vec<(String, String)>;
+
+/// The nodes that lead from a node `tree` has down to `inner`, a node of its filled-in copy:
+/// that node, and the name and type of each step below it.
+pub fn chain(
+    tree: &SceneTree,
+    copy: &SceneTree,
+    inner: orbe_core::Handle<Node>,
+) -> Option<(orbe_core::Handle<Node>, Steps)> {
+    let mut at = inner;
+    let mut steps = Vec::new();
+    while tree.node(at).is_none() {
+        let node = copy.node(at)?;
+        steps.push((node.name().to_string(), node.kind().to_string()));
+        at = node.parent()?;
+    }
+    steps.reverse();
+    Some((at, steps))
 }
 
 /// The node of `tree` that `picked`, a node of its filled-in copy, is or sits in.

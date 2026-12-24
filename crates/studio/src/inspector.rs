@@ -709,7 +709,7 @@ const RESET_WIDTH: f32 = 22.0;
 pub fn show(
     ui: &mut Ui,
     look: &Look,
-    tree: &SceneTree,
+    (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     kind: &str,
     clips: &[&str],
@@ -727,7 +727,7 @@ pub fn show(
             .collect();
         if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
             for spec in specs {
-                property(ui, look, tree, h, spec, (salt, clips), actions);
+                property(ui, look, (own, tree), h, spec, (salt, clips), actions);
             }
             ui.add_space(4.0);
         }
@@ -815,7 +815,7 @@ fn section_header(ui: &mut Ui, look: &Look, title: &str, start_open: bool) -> bo
 fn property(
     ui: &mut Ui,
     look: &Look,
-    tree: &SceneTree,
+    (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     spec: &Spec,
     (salt, clips): (Id, &[&str]),
@@ -823,7 +823,8 @@ fn property(
 ) {
     let p = &look.palette;
     let current = tree.property(h, spec.key);
-    let set = current.is_some();
+    // A value a held scene brings is shown, and is not one this scene set.
+    let set = own.property(h, spec.key).is_some();
     let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
     let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::hover());
     let label_ink = if set {

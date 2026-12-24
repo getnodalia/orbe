@@ -196,6 +196,17 @@ pub fn button(
     response
 }
 
+/// What a row of the scene tree stands for.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Place {
+    /// A node of this scene.
+    Own,
+    /// A node that holds another scene.
+    Holder,
+    /// A node that a held scene brings.
+    Inner,
+}
+
 /// A row of the scene tree: indented by `depth`, the node kind's icon, then its name, the
 /// selected row filled like NDL's navigation rows. A node that holds another scene (`held`) is
 /// marked at the end of its row.
@@ -206,7 +217,7 @@ pub fn tree_row(
     kind: &str,
     name: &str,
     selected: bool,
-    held: bool,
+    place: Place,
 ) -> Response {
     let p = &look.palette;
     let (rect, response) =
@@ -225,6 +236,8 @@ pub fn tree_row(
     }
     let ink = if selected || response.hovered() {
         color(p.text_primary)
+    } else if place == Place::Inner {
+        color(p.text_tertiary)
     } else {
         color(p.text_secondary)
     };
@@ -234,7 +247,15 @@ pub fn tree_row(
         pos2(rect.left() + 10.0 + indent, rect.center().y - SIZE / 2.0),
         vec2(SIZE, SIZE),
     );
-    paint(ui, icon, icon_name, category.ink().unwrap_or(ink));
+    paint(
+        ui,
+        icon,
+        icon_name,
+        category
+            .ink()
+            .filter(|_| place != Place::Inner)
+            .unwrap_or(ink),
+    );
     let mut job = egui::text::LayoutJob::simple_singleline(
         name.to_owned(),
         FontId::new(13.0, look.medium.clone()),
@@ -242,7 +263,7 @@ pub fn tree_row(
     );
     let left = icon.right() + 8.0;
     let mut end = rect.right() - 8.0;
-    if held {
+    if place == Place::Holder {
         let mark = Rect::from_center_size(pos2(end - 7.0, rect.center().y), vec2(14.0, 14.0));
         paint(ui, mark, "layers", color(p.text_tertiary));
         end = mark.left() - 6.0;

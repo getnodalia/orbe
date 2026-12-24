@@ -241,3 +241,22 @@ fn connecting_writes_the_function_and_the_wire_as_one_step() {
         .property(button, orbe_scene::CONNECTIONS_KEY)
         .is_none());
 }
+
+#[test]
+fn a_chain_of_nodes_is_one_step_and_keeps_what_is_there() {
+    let mut e = editor();
+    let root = e.tree().root();
+    let held = e.add_named(root, "Node2D", "Held").unwrap();
+    let path = [
+        ("Body".to_string(), "Node2D".to_string()),
+        ("Skin".to_string(), "Sprite2D".to_string()),
+    ];
+    let skin = e.add_chain(held, &path).unwrap();
+    assert_eq!(e.selection(), Some(skin));
+    assert_eq!(e.tree().path_of(skin).unwrap(), "Held/Body/Skin");
+    assert_eq!(e.add_chain(held, &path).unwrap(), skin);
+    assert_eq!(e.tree().len(), 4);
+    assert!(e.undo());
+    assert!(e.undo());
+    assert_eq!(e.tree().len(), 2);
+}

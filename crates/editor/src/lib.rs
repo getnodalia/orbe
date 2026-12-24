@@ -304,6 +304,28 @@ impl Editor {
         Ok(h)
     }
 
+    /// Gives the nodes named by `path` (name and type, outermost first) a place under `parent`,
+    /// as one step, and selects the last: how a node of a placed scene is changed in this one.
+    /// Nodes already there are kept.
+    pub fn add_chain(
+        &mut self,
+        parent: Handle<Node>,
+        path: &[(String, String)],
+    ) -> Result<Handle<Node>, EditError> {
+        let h = self.edit(Last::Other, |t| {
+            let mut at = parent;
+            for (name, kind) in path {
+                at = match t.child_named(at, name) {
+                    Some(there) => there,
+                    None => t.add_child(at, name, kind)?,
+                };
+            }
+            Ok(at)
+        })?;
+        self.selection = Some(h);
+        Ok(h)
+    }
+
     /// Removes a node with everything below it. The root cannot be removed.
     pub fn remove_node(&mut self, node: Handle<Node>) -> Result<(), EditError> {
         let parent = self.tree.node(node).and_then(Node::parent);

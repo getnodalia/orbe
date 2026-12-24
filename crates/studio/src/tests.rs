@@ -1436,6 +1436,19 @@ fn a_scene_goes_inside_another_and_plays() {
     );
     s.apply(Action::Stop);
 
+    // What the held scene brings is changed here by giving it a place in this one.
+    let inner = {
+        let copy = s.filled().unwrap();
+        copy.find(copy.root(), "Enemy/Body").unwrap()
+    };
+    assert!(s.editor.tree().node(inner).is_none());
+    s.apply(Action::Override(inner));
+    let own = s.editor.selection().unwrap();
+    assert_eq!(s.editor.tree().path_of(own).unwrap(), "Enemy/Body");
+    assert!(s.editor.tree().node(own).unwrap().properties().is_empty());
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 2);
+
     // A scene cannot go inside itself.
     s.apply(Action::AddScene(level.clone()));
     assert!(s.status().is_some_and(|(_, error)| error));

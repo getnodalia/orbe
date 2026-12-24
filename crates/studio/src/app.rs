@@ -128,6 +128,8 @@ pub enum Action {
     SetAutoplay(Handle<Node>, String),
     /// Show the timeline of a player.
     ShowTimeline(Handle<Node>),
+    /// Selects a node a held scene brings, giving it a place in this one.
+    Override(Handle<Node>),
     SetTheme(egui::ThemePreference),
     SetNdlControls(bool),
     SetLoadingBanner(bool),
@@ -150,6 +152,7 @@ impl Action {
                 | Action::ArrowBegin(..)
                 | Action::ArrowTo(_)
                 | Action::Add(_)
+                | Action::Override(_)
                 | Action::AddModel(_)
                 | Action::AddScene(_)
                 | Action::AddImage(_)
@@ -594,8 +597,9 @@ impl Studio {
                 Ok(())
             }
             Action::GizmoBegin(kind, pointer) => {
-                self.gizmo =
-                    selected.and_then(|h| Drag::begin(kind, self.editor.tree(), h, pointer));
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.gizmo = selected.and_then(|h| Drag::begin(kind, tree, h, pointer));
                 Ok(())
             }
             Action::GizmoTo(pointer) => {
@@ -611,13 +615,16 @@ impl Studio {
                 }
             }
             Action::GripBegin(grip, pointer) => {
-                self.grip =
-                    selected.and_then(|h| grips::Drag::begin(grip, self.editor.tree(), h, pointer));
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.grip = selected.and_then(|h| grips::Drag::begin(grip, tree, h, pointer));
                 Ok(())
             }
             Action::RemovePoint(i) => {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
                 let less = selected.and_then(|h| {
-                    let (key, value) = grips::without(self.editor.tree(), h, i)?;
+                    let (key, value) = grips::without(tree, h, i)?;
                     Some((h, key, value))
                 });
                 self.editor.end_gesture();
@@ -628,8 +635,10 @@ impl Studio {
             }
             Action::ArrowBegin(axis, ray) => {
                 let mode = self.tool3;
-                self.gizmo3 = selected
-                    .and_then(|h| gizmo3d::Drag::begin(self.editor.tree(), h, mode, axis, &ray));
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.gizmo3 =
+                    selected.and_then(|h| gizmo3d::Drag::begin(tree, h, mode, axis, &ray));
                 Ok(())
             }
             Action::Tool3(mode) => {
@@ -699,6 +708,17 @@ impl Studio {
             Action::Deselect => {
                 self.editor.select(None);
                 Ok(())
+            }
+            Action::Override(inner) => {
+                let tree = self.editor.tree();
+                let found = self
+                    .preview
+                    .tree()
+                    .and_then(|copy| crate::instances::chain(tree, &copy, inner));
+                match found {
+                    Some((parent, path)) => self.editor.add_chain(parent, &path).map(|_| ()),
+                    None => Ok(()),
+                }
             }
             Action::MoveBy(delta) => match selected {
                 Some(h) => self.move_node(h, delta),
@@ -838,7 +858,9 @@ impl Studio {
                 Some(h) => {
                     let also = match &value {
                         Variant::Str(shape) if key == "shape" => {
-                            grips::reshaped(self.editor.tree(), h, shape)
+                            let copy = self.preview.tree();
+                            let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                            grips::reshaped(tree, h, shape)
                         }
                         _ => None,
                     };
@@ -1161,12 +1183,14 @@ impl Studio {
     /// Moves `node` by `delta` (world units): its position changes by that much as seen from its
     /// parent, so the node follows the pointer whatever its ancestors' scale or rotation.
     fn move_node(&mut self, node: Handle<Node>, delta: Vec2) -> Result<(), orbe_editor::EditError> {
-        let parent = orbe_render::parent_world(self.editor.tree(), node);
+        let copy = self.preview.tree();
+        let tree = copy.as_deref().unwrap_or(self.editor.tree());
+        let parent = orbe_render::parent_world(tree, node);
         let Some(inverse) = parent.inverse() else {
             return Ok(());
         };
         let step = inverse.apply_vector(delta);
-        let current = match self.editor.tree().property(node, "position") {
+        let current = match tree.property(node, "position") {
             Some(Variant::Vec2(v)) if v.is_finite() => *v,
             _ => Vec2::ZERO,
         };
@@ -1473,12 +1497,23 @@ impl Studio {
                         }
                     });
                     ui.add_space(6.0);
+                    let copy = self.filled();
                     egui::ScrollArea::vertical().show(ui, |ui| {
-                        let tree = self.editor.tree();
+                        let own = self.editor.tree();
+                        let tree = copy.as_deref().unwrap_or(own);
                         let selected = self.editor.selection();
                         for h in tree.subtree(tree.root()) {
                             let Some(node) = tree.node(h) else { continue };
                             let depth = tree.depth(h).unwrap_or(0);
+                            let place = match own.node(h) {
+                                None => glyph::Place::Inner,
+                                Some(n)
+                                    if n.properties().contains_key(orbe_scene::INSTANCE_KEY) =>
+                                {
+                                    glyph::Place::Holder
+                                }
+                                Some(_) => glyph::Place::Own,
+                            };
                             let row = glyph::tree_row(
                                 ui,
                                 look,
@@ -1486,10 +1521,13 @@ impl Studio {
                                 node.kind(),
                                 node.name(),
                                 selected == Some(h),
-                                node.properties().contains_key(orbe_scene::INSTANCE_KEY),
+                                place,
                             );
                             if row.clicked() {
-                                actions.push(Action::Select(h));
+                                actions.push(match place {
+                                    glyph::Place::Inner => Action::Override(h),
+                                    _ => Action::Select(h),
+                                });
                             }
                         }
                     });
@@ -1530,8 +1568,16 @@ impl Studio {
             });
             return;
         };
-        let tree = self.editor.tree();
-        let Some(node) = tree.node(h) else { return };
+        let copy = self.filled();
+        let own = self.editor.tree();
+        // What the node is with what its scene brings, and what this scene says of it.
+        let tree = copy
+            .as_deref()
+            .filter(|c| c.node(h).is_some())
+            .unwrap_or(own);
+        let (Some(node), Some(mine)) = (tree.node(h), own.node(h)) else {
+            return;
+        };
         if self.name_for != Some(h) {
             self.name_for = Some(h);
             self.name_buf = node.name().to_string();
@@ -1572,7 +1618,7 @@ impl Studio {
                 );
             });
         });
-        if let Some(Variant::Str(value)) = node.properties().get(orbe_scene::INSTANCE_KEY) {
+        if let Some(Variant::Str(value)) = mine.properties().get(orbe_scene::INSTANCE_KEY) {
             ui.add_space(10.0);
             ui.label(
                 RichText::new(tr("Scene inside"))
@@ -1595,9 +1641,12 @@ impl Studio {
             });
         }
         ui.add_space(10.0);
-        let scripted = node.properties().contains_key(script::SCRIPT_KEY);
+        let scripted = mine.properties().contains_key(script::SCRIPT_KEY);
+        let held = node.properties().contains_key(script::SCRIPT_KEY);
         let label = if scripted {
             tr("Edit script")
+        } else if held {
+            tr("Write its own script")
         } else {
             tr("New script")
         };
@@ -1625,11 +1674,11 @@ impl Studio {
                         .unwrap_or_default(),
                     _ => Vec::new(),
                 };
-                inspector::show(ui, look, tree, h, node.kind(), &clips, actions);
+                inspector::show(ui, look, (own, tree), h, node.kind(), &clips, actions);
                 signals::show(
                     ui,
                     look,
-                    tree,
+                    own,
                     h,
                     &mut self.wiring,
                     self.play.is_none(),
@@ -1638,14 +1687,14 @@ impl Studio {
                 groups::show(
                     ui,
                     look,
-                    tree,
+                    own,
                     h,
                     &mut self.group_draft,
                     self.play.is_none(),
                     actions,
                 );
                 let known = inspector::known(node.kind(), h == tree.root());
-                let extras: Vec<(String, String)> = node
+                let extras: Vec<(String, String)> = mine
                     .properties()
                     .iter()
                     // Groups have their own section above.
@@ -1738,22 +1787,27 @@ impl Studio {
             });
     }
 
+    /// The open scene with the scenes its nodes hold filled in, brought up to date; `None` while
+    /// playing or when no node holds one.
+    pub(crate) fn filled(&mut self) -> Option<std::rc::Rc<orbe_scene::SceneTree>> {
+        if self.play.is_some() {
+            return None;
+        }
+        let scene = self.scene_file();
+        let revision = self.editor.revision();
+        let (copy, problems) = self
+            .preview
+            .refresh(self.editor.tree(), revision, scene.as_deref());
+        if let Some(problem) = problems.into_iter().next() {
+            self.status = Some((problem, true));
+        }
+        copy
+    }
+
     fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
         // What the view draws while editing: held scenes are filled in.
-        let shown = if self.play.is_none() {
-            let scene = self.scene_file();
-            let revision = self.editor.revision();
-            let (copy, problems) =
-                self.preview
-                    .refresh(self.editor.tree(), revision, scene.as_deref());
-            if let Some(problem) = problems.into_iter().next() {
-                self.status = Some((problem, true));
-            }
-            copy
-        } else {
-            None
-        };
+        let shown = self.filled();
         self.timeline.follow(&self.editor);
         let posed = match &self.play {
             None => self
@@ -1958,8 +2012,9 @@ impl Studio {
                     };
                     // A node of a canvas layer is edited where it is on the screen.
                     let scene_camera = camera;
+                    let seen = shown.as_deref().unwrap_or(self.editor.tree());
                     let fixed = self.editor.selection().is_some_and(|sel| {
-                        orbe_ui::canvas_layer(self.editor.tree(), sel).is_some()
+                        orbe_ui::canvas_layer(seen, sel).is_some()
                     });
                     let camera = camera.filter(|_| !fixed);
                     let to_world = |pos: egui::Pos2| {
@@ -1988,14 +2043,14 @@ impl Studio {
                     // While a moment of an animation is shown, no handles: they are of the scene.
                     let selection = self.editor.selection().filter(|_| !previewing);
                     let outline = selection.and_then(|sel| {
-                        orbe_render::outline(self.editor.tree(), textures, sel)
+                        orbe_render::outline(seen, textures, sel)
                             .map(|corners| (sel, corners))
                     });
                     // What of its own shape can be held, in screen points.
                     let held_by: Vec<(Grip, egui::Pos2)> = match selection {
                         Some(sel) if outline.is_some() => {
-                            let world = orbe_render::world_transform(self.editor.tree(), sel);
-                            grips::grips(self.editor.tree(), sel)
+                            let world = orbe_render::world_transform(seen, sel);
+                            grips::grips(seen, sel)
                                 .into_iter()
                                 .map(|(grip, at)| (grip, to_screen(world.apply(at))))
                                 .collect()
@@ -2007,7 +2062,7 @@ impl Studio {
                     let marks = outline.as_ref().and_then(|(sel, corners)| {
                         // A layer of tiles is moved, not turned or stretched, and a control
                         // inside a container goes where the container puts it.
-                        let tree = self.editor.tree();
+                        let tree = seen;
                         let node = tree.node(*sel);
                         let contained = node
                             .and_then(|n| n.parent())
@@ -2016,7 +2071,7 @@ impl Studio {
                         if contained || node.is_some_and(|n| orbe_tiles::is_layer(n.kind())) {
                             return None;
                         }
-                        let world = orbe_render::world_transform(self.editor.tree(), *sel);
+                        let world = orbe_render::world_transform(seen, *sel);
                         let origin = world.apply(Vec2::ZERO);
                         let up = world.apply_vector(Vec2::new(0.0, -1.0));
                         let o = to_screen(origin);
@@ -2145,7 +2200,7 @@ impl Studio {
                         let accent = color(p.accent_default);
                         // Handles of a large node may lie outside the view: keep them in it.
                         let painter = ui.painter_at(response.rect);
-                        let mut lines = grips::strokes(self.editor.tree(), *sel);
+                        let mut lines = grips::strokes(seen, *sel);
                         if lines.is_empty() {
                             lines.push((corners.clone(), true));
                         }
