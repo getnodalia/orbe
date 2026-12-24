@@ -1522,6 +1522,12 @@ fn a_scene_goes_inside_another_and_plays() {
     s.apply(Action::Undo);
     assert_eq!(s.editor.tree().len(), 2);
 
+    // A file dropped on a node of the tree goes under it.
+    s.apply(Action::DropFile(dir.join("enemies/enemy.orbe"), root));
+    assert_eq!(s.editor.tree().len(), 3, "{:?}", s.status());
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 2);
+
     // A new scene can take after one, and follows it.
     s.apply(Action::Save);
     s.apply(Action::DeriveScene(dir.join("enemies/enemy.orbe")));

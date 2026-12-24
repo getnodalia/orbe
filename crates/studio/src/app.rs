@@ -141,6 +141,8 @@ pub enum Action {
     AddModel(PathBuf),
     /// Put another scene inside this one.
     AddScene(PathBuf),
+    /// Add a scene, model or picture of the Files panel under a node.
+    DropFile(PathBuf, Handle<Node>),
     /// Make a scene that takes after this one, and open it.
     DeriveScene(PathBuf),
     /// Put the picture file in the scene as a new sprite.
@@ -185,6 +187,7 @@ impl Action {
                 | Action::AddModel(_)
                 | Action::AddScene(_)
                 | Action::AddImage(_)
+                | Action::DropFile(..)
                 | Action::OpenFile(_)
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
@@ -856,6 +859,16 @@ impl Studio {
             }
             Action::DeriveScene(file) => {
                 self.derive_scene(&file);
+                return;
+            }
+            Action::DropFile(file, onto) => {
+                self.editor.select(Some(onto));
+                match files::Kind::of(&file, file.is_dir()) {
+                    files::Kind::Scene => self.add_scene(&file),
+                    files::Kind::Model => self.add_model(&file),
+                    files::Kind::Image => self.add_image(&file),
+                    _ => {}
+                }
                 return;
             }
             Action::AddModel(file) => {
@@ -1652,6 +1665,9 @@ impl Studio {
                                 self.outline_drag(ui, look, &row, h, own_node)
                             {
                                 actions.push(Action::Drop { node, onto, drop });
+                            }
+                            if let Some(file) = self.file_over_row(ui, look, &row, own_node) {
+                                actions.push(Action::DropFile(file, h));
                             }
                             if own_node {
                                 row.context_menu(|ui| node_menu(ui, h, actions));
