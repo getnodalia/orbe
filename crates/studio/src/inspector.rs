@@ -259,6 +259,88 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("last_frame", "Last frame", Field::Int, Variant::Int(-1)),
             ],
         }),
+        orbe_particles::KIND => out.push(Section {
+            title: "Particles",
+            specs: vec![
+                spec("emitting", "Emitting", Field::Bool, Variant::Bool(true)),
+                spec("amount", "Amount", Field::Int, Variant::Int(8)),
+                spec(
+                    "lifetime",
+                    "Lifetime",
+                    between(0.01, 600.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec("one_shot", "Once", Field::Bool, Variant::Bool(false)),
+                spec(
+                    "explosiveness",
+                    "All at once",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "direction",
+                    "Direction",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::new(1.0, 0.0)),
+                ),
+                spec(
+                    "spread",
+                    "Spread",
+                    between(0.0, 180.0, 1.0),
+                    Variant::Float(45.0),
+                ),
+                spec(
+                    "initial_velocity_min",
+                    "Slowest",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "initial_velocity_max",
+                    "Fastest",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "damping_min",
+                    "Least braking",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "damping_max",
+                    "Most braking",
+                    between(0.0, 100_000.0, 1.0),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "scale_amount_min",
+                    "Smallest",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "scale_amount_max",
+                    "Largest",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "scale_end",
+                    "Size at the end",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(1.0),
+                ),
+                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
+                spec(
+                    "color_end",
+                    "Colour at the end",
+                    Field::Color,
+                    Variant::Color(WHITE),
+                ),
+                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            ],
+        }),
         "PathFollow2D" => out.push(Section {
             title: "Following a path",
             specs: vec![

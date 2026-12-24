@@ -18,6 +18,7 @@ nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
+orbe-particles = { path = "../particles" }
 orbe-scene = { path = "../scene" }
 orbe-tiles = { path = "../tiles" }
 orbe-classes = { path = "../classes" }
