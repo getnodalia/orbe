@@ -1,0 +1,840 @@
+1 Shadow	1 ombre
+1024 Shadows	1024 ombres
+16 Shadows	16 ombres
+16x (Slow)	16× (lent)
+256 Shadows	256 ombres
+2D	2D
+2× (Average)	2× (moyen)
+2× (Faster)	2× (plus rapide)
+3D	3D
+3D model	Modèle 3D
+3D model from a file…	Modèle 3D depuis un fichier…
+4 Shadows	4 ombres
+4× (Fast)	4× (rapide)
+4× (Slow)	4× (lent)
+64 Shadows	64 ombres
+6DOFJoint	6DOFJoint
+8× (Average)	8× (moyen)
+8× (Slowest)	8× (le plus lent)
+A body or area comes into this area	Un corps ou une zone entre dans cette zone
+A body or area leaves this area	Un corps ou une zone quitte cette zone
+A direction from four actions	Une direction à partir de quatre actions
+A number at random between two	Un nombre aléatoire entre deux bornes
+A scene cannot hold itself	Une scène ne peut pas se contenir elle-même
+A script can call	Un script peut appeler
+About {}	À propos de {}
+Absolute	Absolu
+Accessibility	Accessibilité
+Active	Actif
+Add	Ajouter
+Add Upward Velocity	Ajouter une vitesse ascendante
+Add Velocity	Ajouter une vitesse
+Add action	Ajouter une action
+Add autoload	Ajouter un autoload
+Add key	Ajouter une clé
+Add node	Ajouter un nœud
+Add property	Ajouter une propriété
+Add to group	Ajouter au groupe
+Added {}	{} ajouté
+Align	Aligner
+Align to Velocity	Aligner sur la vitesse
+All	Tous
+All at once	Tous à la fois
+Alpha	Alpha
+Alpha Edge Blend	Fusion des bords alpha
+Alpha Edge Clip	Découpe des bords alpha
+Alpha Hash	Hachage alpha
+Always	Toujours
+Always (Slow)	Toujours (lent)
+Always Show	Toujours afficher
+Ambient light	Lumière ambiante
+Amount	Quantité
+An item of this list is chosen	Un élément de cette liste est choisi
+Anchors	Ancres
+Angle	Angle
+Animating	Animation en cours
+Animation	Animation
+Another scene…	Une autre scène…
+Another tab is shown	Un autre onglet est affiché
+Any	N'importe lequel
+Appearance	Apparence
+Application Menu	Menu de l'application
+Arbitrary	Arbitraire
+Area	Zone
+AreaLight3D Atlas	Atlas AreaLight3D
+AreaLight3D Cluster	Cluster AreaLight3D
+Arrow	Flèche
+Assertive	Assertif
+At rest	Au repos
+At the end	À la fin
+At the end and expand	À la fin et étendre
+At the start	Au début
+Attenuation	Atténuation
+Auto	Auto
+Autoloads	Autoloads
+Autoplay	Lecture automatique
+Autostart	Démarrage automatique
+Back	Retour
+Base colour	Couleur de base
+Based on Application Locale	Selon la langue de l'application
+Based on System Locale	Selon la langue du système
+Basis	Base
+Before every physics step	Avant chaque pas de physique
+Begin	Début
+Begin to End	Du début à la fin
+Bevel	Biseau
+Bilinear (Fastest)	Bilinéaire (le plus rapide)
+Bilinear (Left and Right)	Bilinéaire (gauche et droite)
+Bilinear (Top and Bottom)	Bilinéaire (haut et bas)
+Billboard	Panneau
+Block	Bloc
+Blue	Bleu
+Body A	Corps A
+Body B	Corps B
+Both	Les deux
+Both sides	Les deux côtés
+Bottom	Bas
+Bottom Left	Bas gauche
+Bottom Right	Bas droite
+Bottom Wide	Bas large
+Bottom and Right	Bas et droite
+Bottom edge	Bord inférieur
+Bottom margin	Marge inférieure
+Bottom to Top	Du bas vers le haut
+Bounce	Rebond
+Boundary	Limite
+Boundless ground	Sol infini
+Box	Boîte
+Box (Local)	Boîte (local)
+Busy	Occupé
+Button Press	Appui sur un bouton
+Button Release	Relâchement d'un bouton
+Call a function	Appeler une fonction
+Call a function later	Appeler une fonction plus tard
+Call a function of another script	Appeler une fonction d'un autre script
+Calls and sounds	Appels et sons
+Camera	Caméra
+Can Drop	Peut être déposé
+Can be seen	Peut être vu
+Cancel	Annuler
+Cannot find the editor's folder	Impossible de trouver le dossier de l'éditeur
+Canvas Items	Éléments de canevas
+Capsule	Capsule
+Cast Ray	Lancer un rayon
+Cast Shape	Lancer une forme
+Center	Centre
+Center Bottom	Centre bas
+Center Left	Centre gauche
+Center Right	Centre droite
+Center Top	Centre haut
+Center of Main Window Screen	Centre de l'écran de la fenêtre principale
+Center of Other Screen	Centre de l'autre écran
+Center of Primary Screen	Centre de l'écran principal
+Center of Screen With Keyboard Focus	Centre de l'écran qui a le focus clavier
+Center of Screen With Mouse Pointer	Centre de l'écran qui contient le pointeur de la souris
+Centered	Centré
+Centred	Centré
+Centred and expand	Centré et étendu
+Change a property of a node	Modifier une propriété d'un nœud
+Character	Caractère
+Characters After Shaping	Caractères après mise en forme
+Characters Before Shaping	Caractères avant mise en forme
+Circ	Circulaire
+Circle	Cercle
+Clamp to Border	Serrer sur la bordure
+Clamp to Edge	Serrer sur le bord
+Click	Clic
+Clip + Draw	Découper + dessiner
+Clip Only	Découper uniquement
+Clockwise	Sens horaire
+Clockwise and Counter Clockwise	Sens horaire et anti-horaire
+Close	Fermer
+Closed	Fermé
+Collision	Collision
+Colour	Couleur
+Colour at the end	Couleur à la fin
+Columns	Colonnes
+Combine	Combiner
+Combine-Replace	Combiner-remplacer
+Cone (Local)	Cône (local)
+ConeJoint	ConeJoint
+Conform to controller	Se conformer au contrôleur
+Connect	Connecter
+Connect…	Connecter…
+Constant Color	Couleur constante
+Container	Conteneur
+Continue	Continuer
+Convex solid	Solide convexe
+Conveyor	Convoyeur
+Copy	Copier
+Corridorfunnel	Corridorfunnel
+Could not start the export	L'export n'a pas pu démarrer
+Counter Clockwise	Sens anti-horaire
+Cover	Couverture
+Create an animation to move the nodes beside this player	Créer une animation pour déplacer les nœuds à côté de ce lecteur
+Cross	Croix
+Cube	Cube
+Cubic	Cubique
+Custom	Personnalisé
+Custom Color	Couleur personnalisée
+Custom Sky	Ciel personnalisé
+Cut	Couper
+Cylinder	Cylindre
+Cylinder (Local)	Cylindre (local)
+Damping	Amortissement
+Dark	Sombre
+Dead zone	Zone morte
+Decal Atlas	Atlas de décalcomanies
+Decal Cluster	Cluster de décalcomanies
+Default	Par défaut
+Deferred	Différé
+Delete	Supprimer
+Delete animation	Supprimer l'animation
+Delete key	Supprimer la clé
+Dependencies	Dépendances
+Depth	Profondeur
+Desktop	Bureau
+Directed Points	Points orientés
+Direction	Direction
+Directional Shadow Map	Carte d'ombres directionnelle
+Directional Shadow Splits	Découpage des ombres directionnelles
+Disable Mesh LOD	Désactiver le LOD du maillage
+Disabled	Désactivé
+Disabled (Fastest)	Désactivé (le plus rapide)
+Discard	Ignorer
+Distance	Distance
+Do Nothing	Ne rien faire
+Dominant	Dominant
+Dots	Points
+Double-Sided	Double face
+Double-click to add to the scene	Double-cliquer pour ajouter à la scène
+Double-click to open	Double-cliquer pour ouvrir
+Drag	Glisser
+Drag Center	Glisser le centre
+Drag to turn, Shift-drag to slide, scroll to zoom	Glisser pour tourner, Shift + glisser pour faire glisser, molette pour zoomer
+Drags sideways	Glisse latéralement
+Drags up and down	Glisse de haut en bas
+Dual Paraboloid	Paraboloïde double
+Duplicate	Dupliquer
+Dynamic	Dynamique
+Edge fade	Fondu des bords
+Edgecentered	Centré sur le bord
+Edges	Bords
+Edit	Modifier
+Edit script	Modifier le script
+Elastic	Élastique
+Ellipsis	Points de suspension
+Ellipsis (6+ Characters)	Points de suspension (6+ caractères)
+Ellipsis (Always)	Points de suspension (toujours)
+Ellipsoid (Local)	Ellipsoïde (local)
+Email	E-mail
+Emitting	Émet
+Empty a cell of a layer	Vider une cellule d'un calque
+Empty scene	Scène vide
+Enabled	Activé
+End	Fin
+End to Begin	De la fin au début
+Ends slowly	Se termine lentement
+Energy	Énergie
+Enter is pressed in this field	Enter est pressé dans ce champ
+Environment	Environnement
+Even	Pair
+Every frame	Chaque image
+Exclusive Fullscreen	Plein écran exclusif
+Expand	Étendre
+Expected {}	Attendu : {}
+Expo	Exponentiel
+Export game	Exporter le jeu
+Export the model as a .glb file, or move it into the project	Exporter le modèle en fichier .glb, ou le déplacer dans le projet
+Exported {}	{} exporté
+Exporting the game	Export du jeu en cours
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (rapide)
+FSR 2.2 (Slow)	FSR 2.2 (lent)
+FXAA (Fast)	FXAA (rapide)
+Far	Lointain
+Fastest	Le plus rapide
+Field of view	Champ de vision
+File	Fichier
+File System	Système de fichiers
+Files	Fichiers
+Fill	Remplir
+Fill (F)	Remplir (F)
+Fill and expand	Remplir et étendre
+Filter	Filtre
+First frame	Première image
+Fit	Ajuster
+Fit Height	Ajuster à la hauteur
+Fit Height Proportional	Ajuster à la hauteur proportionnellement
+Fit Width	Ajuster à la largeur
+Fit Width Proportional	Ajuster à la largeur proportionnellement
+Fit to LineEdit	Ajuster à LineEdit
+Fit to Text	Ajuster au texte
+Fixed	Fixe
+Fixed Top Left	Fixe en haut à gauche
+Flip horizontally	Retourner horizontalement
+Flip vertically	Retourner verticalement
+Floating	Flottant
+Floats	Flottants
+Floor hold	Maintien au sol
+Following	Suivi
+Following a path	Suivre un chemin
+Follows smoothly	Suit en douceur
+Font	Police
+Forbidden	Interdit
+Force Continuous	Forcer continu
+Force Hide	Forcer masqué
+Force Show	Forcer affiché
+Fractional	Fractionnaire
+Frame	Image
+Frames	Images
+Frames per second	Images par seconde
+Friction	Frottement
+From	De
+From -1 to 1 between two actions	De -1 à 1 entre deux actions
+Frozen	Figé
+Frustum	Tronc de pyramide
+Full	Plein
+Full Rect	Rectangle plein
+Fullscreen	Plein écran
+Function	Fonction
+Function name	Nom de la fonction
+Functions	Fonctions
+Game	Jeu
+Game view	Vue du jeu
+General	Général
+Give the layer a texture or a colour in the inspector	Donnez au calque une texture ou une couleur dans l'inspecteur
+Give the signal and the function a name	Donnez un nom au signal et à la fonction
+Glyphs (Layout Direction)	Glyphes (sens de mise en page)
+Glyphs (Left-to-Right)	Glyphes (de gauche à droite)
+Glyphs (Right-to-Left)	Glyphes (de droite à gauche)
+Go to another scene	Aller vers une autre scène
+Gravity	Gravité
+Green	Vert
+Grounded	Au sol
+Group name	Nom du groupe
+Groups	Groupes
+HCenter Wide	Centré horizontalement large
+Height	Hauteur
+Height Controls Width	La hauteur détermine la largeur
+Help	Aide
+Help Menu	Menu Aide
+Hidden	Masqué
+Hidden and Collapsed	Masqué et réduit
+Hide	Masquer
+High	Élevée
+HingeJoint	HingeJoint
+Horizontal Resize	Redimensionnement horizontal
+Horizontal Split	Division horizontale
+Humanoid	Humanoïde
+I-Beam	Curseur I
+Idle	Inactif
+Ignore	Ignorer
+Ignore Size	Ignorer la taille
+Image	Image
+Immediate	Immédiat
+Imported {}	{} importé
+In	Entrée
+InOut	Entrée et sortie
+Index	Index
+Inherit	Hériter
+Inherited	Hérité
+Inputs	Entrées
+Inspector	Inspecteur
+Integer	Entier
+Interface	Interface
+Internal Buffer	Tampon interne
+Intersection	Intersection
+Inverse	Inverse
+Inverse Square	Carré inverse
+Is on	Est activé
+It cannot be moved there	Impossible de le déplacer là
+Joint	Articulation
+Jumps	Saute
+Keep	Conserver
+Keep Active	Conserver actif
+Keep Aspect	Conserver les proportions
+Keep Aspect Centered	Conserver les proportions centré
+Keep Aspect Covered	Conserver les proportions couvrant
+Keep Centered	Conserver centré
+Keep Height	Conserver la hauteur
+Keep Size	Conserver la taille
+Keep Width	Conserver la largeur
+Keep the banner on screen	Garder la bannière à l'écran
+KeepActive	KeepActive
+Keyboard shortcuts	Raccourcis clavier
+Kind	Genre
+Kinematic	Cinématique
+Landscape	Paysage
+Largest	Le plus grand
+Last frame	Dernière image
+Layer	Calque
+Least braking	Freinage minimal
+Left	Gauche
+Left Hand	Main gauche
+Left Wide	Gauche large
+Left edge	Bord gauche
+Left margin	Marge gauche
+Left to Right	De gauche à droite
+Left-to-Right	De gauche à droite
+Length	Longueur
+Lifetime	Durée de vie
+Light	Lumière
+Light Only	Lumière seule
+Light and Sky	Lumière et ciel
+Lighting	Éclairage
+Limited	Limité
+Line	Ligne
+Line {}	Ligne {}
+Linear	Linéaire
+Linear Mipmap	Mipmap linéaire
+Linear Mipmap Anisotropic	Mipmap linéaire anisotrope
+Lines	Lignes
+List	Liste
+Listen to a signal of a node	Écouter un signal d'un nœud
+Loading banner	Bannière de chargement
+Local Billboard	Panneau local
+Logarithmic	Logarithmique
+Looks at	Regarde vers
+Loop	Boucle
+Low	Bas
+Made of	Constitué de
+Main Diagonal Resize	Redimensionnement sur la diagonale principale
+Main Thread	Thread principal
+Main menu	Menu principal
+Main scene	Scène principale
+Make Static	Rendre statique
+Margin	Marge
+Mass	Masse
+Material	Matériau
+Maximize	Maximiser
+Maximize First	Maximiser d'abord
+Maximized	Maximisée
+Medium	Moyen
+Mesh	Maillage
+MetalFX (Spatial - Fast)	MetalFX (spatial - rapide)
+MetalFX (Temporal - Slow)	MetalFX (temporel - lent)
+Metallic	Métallique
+Middle	Milieu
+Minimize	Minimiser
+Minimized	Minimisée
+Mirror	Miroir
+Mirror Clamp to Edge	Miroir, bord serré
+Mirrored Repeat	Répétition en miroir
+Mix	Mélange
+Moment (s)	Moment (s)
+More properties	Plus de propriétés
+Most braking	Freinage maximal
+Motion Vectors	Vecteurs de mouvement
+Motor	Moteur
+Move	Déplacer
+Move (V)	Déplacer (V)
+Move a character, sliding along walls	Déplacer un personnage en glissant le long des murs
+Move a tile layer	Déplacer un calque de tuiles
+Move to	Déplacer vers
+Move until something is hit	Déplacer jusqu'à ce que quelque chose soit touché
+Moved; {} scenes updated	Déplacé ; {} scènes mises à jour
+Moves	Déplacements
+Multi	Multi
+Multiline	Multiligne
+Name	Nom
+Near	Proche
+Nearest	Le plus proche
+Nearest (Fastest)	Le plus proche (le plus rapide)
+Nearest Mipmap	Mipmap le plus proche
+Nearest Mipmap Anisotropic	Mipmap anisotrope le plus proche
+Never	Jamais
+Never Show	Ne jamais afficher
+New	Nouveau
+New action	Nouvelle action
+New scene based on this one	Nouvelle scène basée sur celle-ci
+New script	Nouveau script
+Next Frame	Image suivante
+No errors	Aucune erreur
+No node matches	Aucun nœud ne correspond
+No variables here	Aucune variable ici
+Nodalia	Nodalia
+Node	Nœud
+None	Aucun
+None (Fast)	Aucun (rapide)
+None set	Aucun défini
+Normal Buffer	Tampon des normales
+Nothing closes this space in	Rien ne ferme cet espace
+Nothing is connected to this node's signals	Rien n'est connecté aux signaux de ce nœud
+Nothing is selected	Aucune sélection
+Number	Nombre
+Occlusion Culling Buffer	Tampon de découpe par occlusion
+Off	Désactivé
+Offset	Décalage
+OmniLight3D Cluster	Cluster OmniLight3D
+On	Activé
+On Hover	Au survol
+Once	Une fois
+Once (Fast)	Une fois (rapide)
+One	Un
+One shot	Ponctuel
+One way	Sens unique
+Opaque Pre-Pass	Pré-passe des opaques
+Open	Ouvrir
+Open Any	Ouvrir n'importe lequel
+Open File	Ouvrir un fichier
+Open Files	Ouvrir des fichiers
+Open Folder	Ouvrir un dossier
+Opened {}	{} ouvert
+Orbe scene	Scène Orbe
+Oriented	Orienté
+Orthogonal	Orthogonal
+Orthogonal (Fast)	Orthogonal (rapide)
+Out	Sortie
+OutIn	Sortie puis entrée
+Output	Sortie
+Overdraw	Surdessin
+Overlay	Superposition
+PCF13 (Slow)	PCF13 (lent)
+PCF5 (Average)	PCF5 (moyen)
+PSSM 2 Splits (Average)	PSSM 2 divisions (moyen)
+PSSM 4 Splits (Slow)	PSSM 4 divisions (lent)
+Paint (B)	Peindre (B)
+Paint tiles	Peindre des tuiles
+Painting with the layer's colour	Peindre avec la couleur du calque
+Parent	Parent
+Part of Nodalia · Creator	Élément de Nodalia · Creator
+Particles	Particules
+Pass (Propagate Up)	Passer (propager vers le haut)
+Pass through	Traversant
+Password	Mot de passe
+Paste inside	Coller à l'intérieur
+Path	Chemin
+Pausable	Peut être mis en pause
+Perspective	Perspective
+Phone	Téléphone
+Physics	Physique
+Pick a node in the scene or in the view	Choisissez un nœud dans la scène ou dans la vue
+PinJoint	PinJoint
+Pixels	Pixels
+Plane	Plan
+Play	Lecture
+Play a sound	Jouer un son
+Play on start	Lire au démarrage
+Play or stop	Lire ou arrêter
+Playing	En lecture
+Plays	Joue
+Point	Point
+Pointing Hand	Main pointant
+Points	Points
+Polite	Poli
+Polygon	Polygone
+Position	Position
+Preferences	Préférences
+Project	Projet
+Project name	Nom du projet
+Project settings	Paramètres du projet
+Properties	Propriétés
+Push a rigid body	Pousser un corps rigide
+Put a scene in the game	Placer une scène dans le jeu
+Put a tile in a layer	Placer une tuile dans un calque
+Put it in the open scene	Placez-le dans la scène ouverte
+Quad	Quadrilatère
+Quart	Quart
+Quaternion	Quaternion
+Quint	Quinte
+Radius	Rayon
+Range	Plage
+Ray	Rayon
+Reaches	Atteint
+Read a property of a node	Lire une propriété d'un nœud
+Recessive	Récessif
+Rect	Rectangle
+Rectangle	Rectangle
+Rectangle (R)	Rectangle (R)
+Red	Rouge
+Redo	Rétablir
+ReflectionProbe Cluster	Cluster ReflectionProbe
+Remove	Retirer
+Remove a point	Retirer un point
+Rename	Renommer
+Renamed; {} scenes updated	Renommé ; {} scènes mises à jour
+Repeat	Répéter
+Repeats	Se répète
+Replace	Remplacer
+Replace all	Tout remplacer
+Replace with	Remplacer par
+Replace-Combine	Remplacer-combiner
+Reserve	Réserver
+Reset	Réinitialiser
+Resources	Ressources
+Restore	Restaurer
+Reverse Lifetime	Durée de vie inversée
+Right	Droite
+Right Hand	Main droite
+Right Wide	Droite large
+Right click	Clic droit
+Right edge	Bord droit
+Right margin	Marge droite
+Right to Left	De droite à gauche
+Right-to-Left	De droite à gauche
+Ring	Anneau
+Rotation	Rotation
+Rotation Only	Rotation seule
+Roughness	Rugosité
+Round	Arrondi
+Row	Ligne
+Rows	Lignes
+SDFGI Cascades	Cascades SDFGI
+SDFGI Probes	Sondes SDFGI
+SMAA (Average)	SMAA (moyen)
+Sample	Échantillon
+Save	Enregistrer
+Save as	Enregistrer sous
+Save project	Enregistrer le projet
+Save the scene before exporting the game	Enregistrez la scène avant d'exporter le jeu
+Save the scene before opening another one	Enregistrez la scène avant d'en ouvrir une autre
+Save the scene before renaming files	Enregistrez la scène avant de renommer des fichiers
+Save the scene before renaming or moving files	Enregistrez la scène avant de renommer ou de déplacer des fichiers
+Save the scene first, so the model has a project to go in	Enregistrez d'abord la scène pour que le modèle ait un projet où aller
+Save the scene to see its project's files	Enregistrez la scène pour voir les fichiers de son projet
+Saved {}	{} enregistré
+Scale	Échelle
+Scene	Scène
+Scene Luminance	Luminosité de la scène
+Scene file	Fichier de scène
+Scene inside	Scène dedans
+Scene settings	Paramètres de la scène
+Scenes to import	Scènes à importer
+Script	Script
+Scroll Pans	La molette déplace la vue
+Scroll Zooms	La molette zoome
+Search	Rechercher
+Search (Ctrl+F)	Rechercher (Ctrl+F)
+Search nodes	Rechercher des nœuds
+Secondary Diagonal Resize	Redimensionnement sur la diagonale secondaire
+Seconds since the game began	Secondes depuis le lancement du jeu
+Segment	Segment
+Segments	Segments
+Select a node beside the player to key it	Sélectionnez un nœud à côté du lecteur pour y créer une clé
+Select a node to write its script	Sélectionnez un nœud pour écrire son script
+Select a node, put the playhead on a moment and press Add key	Sélectionnez un nœud, placez la tête de lecture sur un instant et appuyez sur Ajouter une clé
+Self	Lui-même
+Shadow Atlas	Atlas d'ombres
+Shadows	Ombres
+Shadows Only	Ombres seulement
+Shape	Forme
+Sharp	Net
+Show	Afficher
+Show Active Only	Afficher seulement les actifs
+Show Always	Toujours afficher
+Show Never	Ne jamais afficher
+Signal	Signal
+Signals	Signaux
+Sine	Sinus
+Single	Simple
+Size	Taille
+Size at the end	Taille à la fin
+Skip parent	Ignorer le parent
+Sky Only	Ciel seulement
+SliderJoint	SliderJoint
+Slow at both ends	Lent aux deux extrémités
+Slowest	Le plus lent
+Smallest	Le plus petit
+Smart	Intelligent
+Smooth	Lisse
+Snap to the grid while dragging	Aimanter à la grille pendant le glissement
+Softness	Douceur
+Solid	Plein
+Solids	Corps pleins
+Sound	Son
+Sound file	Fichier audio
+Source code	Code source
+SpecificBone	SpecificBone
+Speed	Vitesse
+Sphere	Sphère
+Sphere Surface	Surface de la sphère
+Spin	Rotation
+SpotLight3D Cluster	Cluster SpotLight3D
+Spread	Dispersion
+Spring	Ressort
+Sprite	Sprite
+Start	Début
+Starting…	Démarrage…
+Starts at	Commence à
+Starts slowly	Démarre lentement
+Static	Statique
+Steepest	Le plus raide
+Steps	Pas
+Stereo	Stéréo
+Stiffness	Rigidité
+Stop	Arrêter
+Stop listening to it	Arrêter de l'écouter
+Stopped at line {}	Arrêté à la ligne {}
+Straight	Droit
+Stream	Flux
+Strength	Force
+Stretch	Étirer
+Sub Thread	Sous-thread
+Subdivide	Subdiviser
+Subtract	Soustraire
+Subtraction	Soustraction
+Surface	Surface
+Surround	Entourer
+Swing	Balancement
+System	Système
+Tab to write it	Tab pour l'écrire
+Take a node out of the game	Retirer un nœud du jeu
+Take a property to a value over time	Faire passer une propriété à une valeur au fil du temps
+Tell whoever is connected	Prévenir tous les connectés
+Text	Texte
+Texture	Texture
+That file is not in the project	Ce fichier n'est pas dans le projet
+That name cannot be used	Ce nom ne peut pas être utilisé
+The engine calls	Le moteur appelle
+The export stopped	L'export s'est arrêté
+The first thing between two points	Le premier élément entre deux points
+The function {} is written twice	La fonction {} est écrite deux fois
+The layer holds no more tiles	Le calque ne contient plus de tuiles
+The model's name cannot be used in a project	Le nom du modèle ne peut pas être utilisé dans un projet
+The navigation agent arrives	L'agent de navigation arrive
+The nodes of a group	Les nœuds d'un groupe
+The player is missing: {}	Le lecteur est manquant : {}
+The project file keeps its name	Le fichier du projet garde son nom
+The project file stays where it is	Le fichier du projet reste à sa place
+The scene	La scène
+The text of this field changes	Le texte de ce champ change
+The tile sheet is not loaded	La planche de tuiles n'est pas chargée
+The tile sheet is smaller than one tile	La planche de tuiles est plus petite qu'une tuile
+The tile sheet is too large to show	La planche de tuiles est trop grande pour être affichée
+Theme	Thème
+There are too many models with that name	Il existe trop de modèles avec ce nom
+There is already a file with that name	Un fichier portant ce nom existe déjà
+There is no node to paste	Aucun nœud à coller
+This button is pressed	Ce bouton est enfoncé
+This button is switched	Ce bouton est basculé
+This folder has more files than are shown	Ce dossier contient plus de fichiers que ceux affichés
+This node	Ce nœud
+This node is in no group	Ce nœud n'appartient à aucun groupe
+This platform has no player to export with	Cette plateforme n'a pas de lecteur pour exporter
+This script comes from another engine and does not run here	Ce script vient d'un autre moteur et ne s'exécute pas ici
+This slider or bar changes	Ce curseur ou cette barre change
+This timer runs out	Ce minuteur arrive à zéro
+Thumbnails	Miniatures
+Tile	Tuile
+Tile Fit	Ajustement des tuiles
+Tile size	Taille de tuile
+Tiles	Tuiles
+Timeline	Chronologie
+Timer	Minuteur
+Tint	Teinte
+To	Vers
+Toggle	Bascule
+Top	Haut
+Top Left	Haut gauche
+Top Right	Haut droite
+Top Wide	Haut large
+Top and Left	Haut et gauche
+Top edge	Bord supérieur
+Top margin	Marge supérieure
+Top radius	Rayon supérieur
+Top to Bottom	De haut en bas
+TouchScreen Only	Écran tactile uniquement
+Trails	Traînées
+Transform	Transformation
+Trim Characters	Tronquer les caractères
+Trim Nothing	Ne rien tronquer
+Trim Words	Tronquer les mots
+Turns from	Tourne de
+Turns to	Tourne vers
+Turns with the path	Tourne avec le chemin
+Twist	Torsion
+Uncontrolled	Non contrôlé
+Undo	Annuler
+Unexpected character {}	Caractère inattendu {}
+Union	Union
+Unobstructed	Non obstrué
+Unsaved changes	Modifications non enregistrées
+Unshaded	Sans ombrage
+Until ready	Jusqu'à ce qu'il soit prêt
+Untitled	Sans titre
+Untitled scene	Scène sans titre
+Upright	Debout
+Use Add node to start building your game.	Utilisez Ajouter un nœud pour commencer à construire votre jeu.
+User Data	Données utilisateur
+VCenter Wide	Centré verticalement large
+Value	Valeur
+Velocity	Vitesse
+Version {}	Version {}
+Vertical	Vertical
+Vertical Resize	Redimensionnement vertical
+Vertical Split	Division verticale
+View Depth	Profondeur de vue
+Viewport	Fenêtre d'affichage
+Visible	Visible
+Volume	Volume
+VoxelGI Albedo	Albédo VoxelGI
+VoxelGI Emission	Émission VoxelGI
+VoxelGI Lighting	Éclairage VoxelGI
+VoxelGI/SDFGI Buffer	Tampon VoxelGI/SDFGI
+Wait	Attendre
+Wait time	Temps d'attente
+Walks	Marche
+Way out	Sortie
+Website	Site web
+What the game prints appears here	Ce que le jeu affiche apparaît ici
+When Moved (Fast)	Lors du déplacement (rapide)
+When Parent Visible	Quand le parent est visible
+When Paused	En pause
+When Touched	Au toucher
+When Visible	Quand visible
+When the node enters the game	Quand le nœud entre dans le jeu
+Where the pointer is	Là où se trouve le pointeur
+Whether a character stands on the floor	Si un personnage se tient sur le sol
+Whether an action is held	Si une action est maintenue
+Whether an action was just pressed	Si une action vient d'être pressée
+Whether an action was just released	Si une action vient d'être relâchée
+Whether there is a node there	S'il y a un nœud à cet endroit
+While playing, {}	Pendant la lecture, {}
+Width	Largeur
+Width Controls Height	La largeur détermine la hauteur
+Window Menu	Menu Fenêtre
+Window controls	Commandes de fenêtre
+Windowed	Fenêtré
+Wireframe	Fil de fer
+Word	Mot
+Word (Smart)	Mot (intelligent)
+Word Ellipsis	Points de suspension sur les mots
+Word Ellipsis (6+ Characters)	Points de suspension sur les mots (6+ caractères)
+Word Ellipsis (Always)	Points de suspension sur les mots (toujours)
+Words	Mots
+World (Global)	Monde (global)
+Wrap	Retour à la ligne
+Write its own script	Écrire son propre script
+Write to the output	Écrire dans la sortie
+X-Axis	Axe X
+Y-Axis	Axe Y
+Y-Billboard	Panneau Y
+Z-Axis	Axe Z
+Zero	Zéro
+Zoom	Zoom
+a function name	un nom de fonction
+a loop variable	une variable de boucle
+a name after `.`	un nom après `.`
+a node that is gone	un nœud qui n'existe plus
+a parameter name	un nom de paramètre
+a variable name	un nom de variable
+animation	animation
+bad number	nombre incorrect
+cannot assign to this	impossible d'affecter ceci
+expected `,` or a closing bracket	`,` ou une parenthèse fermante attendue
+expected an expression	expression attendue
+expected the end of the statement	fin d'instruction attendue
+files	fichiers
+functions can only be defined at the top level	les fonctions ne peuvent être définies qu'au niveau supérieur
+integer is too large	entier trop grand
+missing `}`	`}` manquant
+nested too deeply	imbrication trop profonde
+notes	notes
+script is too large	script trop grand
+string literal is too long	littéral de chaîne trop long
+unknown escape	séquence d'échappement inconnue
+unterminated string	chaîne non terminée
+{} has no script yet	{} n'a pas encore de script
+{} nodes picked: changes go to those of this class	{} nœuds choisis : les modifications vont à ceux de cette classe
+{}: the file is too large	{} : fichier trop volumineux

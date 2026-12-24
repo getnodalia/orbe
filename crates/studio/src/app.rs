@@ -30,6 +30,7 @@ use orbe_scene::Node;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
+mod debug;
 pub(crate) mod files;
 mod groups;
 pub(crate) mod outline;
@@ -300,6 +301,10 @@ pub struct Studio {
     exporting: Option<Receiver<crate::export::Outcome>>,
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
+    /// The breakpoint the running game is held at.
+    pub(crate) stopped: Option<(String, orbe_script::Stop)>,
+    /// The step after that stop being looked at; zero is the stop itself.
+    pub(crate) stop_step: usize,
     /// The sound output of the running game, opened when it first asks for a sound.
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
@@ -391,6 +396,8 @@ impl Studio {
             waiting: None,
             exporting: None,
             play: None,
+            stopped: None,
+            stop_step: 0,
             speaker: None,
             view_rect: None,
             shown: None,
@@ -809,6 +816,7 @@ impl Studio {
                 self.gizmo3 = None;
                 self.speaker = None;
                 self.run_errors.clear();
+                self.stopped = None;
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
                 let play = Play::start(
                     self.editor.tree(),
@@ -825,6 +833,7 @@ impl Studio {
                 Ok(())
             }
             Action::Stop => {
+                self.stopped = None;
                 if let Some(play) = self.play.take() {
                     self.last_log = play.log().to_vec();
                     self.run_errors = script::run_errors(self.editor.tree(), play.failures());
@@ -1218,6 +1227,11 @@ impl Studio {
     /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.
     fn run_play(&mut self, ctx: &Context) {
         let Some(game) = &mut self.play else { return };
+        // Held at a breakpoint until told to go on.
+        if self.stopped.is_some() {
+            return;
+        }
+        game.set_breakpoints(self.script.breakpoints.clone());
         // Only a text field of the editor keeps the keyboard from the game.
         let typing = ctx.text_edit_focused();
         let pointer = ctx.input(|i| i.pointer.latest_pos());
@@ -1293,6 +1307,8 @@ impl Studio {
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)
         });
+        self.stopped = game.take_stop();
+        self.stop_step = 0;
         let news = game.news();
         let sounds = game.take_sounds();
         if let Some(news) = news {
@@ -1331,7 +1347,7 @@ impl Studio {
                 }
             }
             if let Some(speaker) = &self.speaker {
-                speaker.play(file, request.volume, request.looping);
+                speaker.play(file, request.volume, request.pan, request.looping);
             }
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
@@ -2191,6 +2207,7 @@ impl Studio {
                         // In space a drag moves the camera and a click picks the mesh under it.
                         if playing {
                             space::paint_bare(ui, look, response.rect, tree, &self.orbit);
+                            self.debug_card(ui.ctx(), look, response.rect);
                         } else {
                             self.space_input(ui, look, &response, size, actions);
                         }
@@ -2237,6 +2254,7 @@ impl Studio {
                             paint_guide(ui, look, guide, "", &to_screen, false);
                         }
                         ui.set_clip_rect(whole);
+                        self.debug_card(ui.ctx(), look, response.rect);
                         return;
                     }
                     // While a moment of an animation is shown, no handles: they are of the scene.

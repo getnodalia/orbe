@@ -1,0 +1,840 @@
+1 Shadow	1 ظل
+1024 Shadows	1024 ظل
+16 Shadows	16 ظل
+16x (Slow)	16× (بطيء)
+256 Shadows	256 ظل
+2D	2D
+2× (Average)	2× (متوسط)
+2× (Faster)	2× (أسرع)
+3D	3D
+3D model	نموذج ثلاثي الأبعاد
+3D model from a file…	نموذج ثلاثي الأبعاد من ملف…
+4 Shadows	4 ظلال
+4× (Fast)	4× (سريع)
+4× (Slow)	4× (بطيء)
+64 Shadows	64 ظل
+6DOFJoint	6DOFJoint
+8× (Average)	8× (متوسط)
+8× (Slowest)	8× (الأبطأ)
+A body or area comes into this area	يدخل جسم أو منطقة إلى هذه المنطقة
+A body or area leaves this area	يغادر جسم أو منطقة هذه المنطقة
+A direction from four actions	اتجاه من أربعة إجراءات
+A number at random between two	رقم عشوائي بين اثنين
+A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
+A script can call	يمكن لسكربت أن يستدعي
+About {}	حول {}
+Absolute	مطلق
+Accessibility	إمكانية الوصول
+Active	نشط
+Add	إضافة
+Add Upward Velocity	إضافة سرعة لأعلى
+Add Velocity	إضافة سرعة
+Add action	إضافة إجراء
+Add autoload	إضافة تحميل تلقائي
+Add key	إضافة مفتاح
+Add node	إضافة عقدة
+Add property	إضافة خاصية
+Add to group	إضافة إلى مجموعة
+Added {}	أُضيف {}
+Align	محاذاة
+Align to Velocity	محاذاة مع السرعة
+All	الكل
+All at once	دفعة واحدة
+Alpha	ألفا
+Alpha Edge Blend	مزج حواف ألفا
+Alpha Edge Clip	قص حواف ألفا
+Alpha Hash	تجزئة ألفا
+Always	دائمًا
+Always (Slow)	دائمًا (بطيء)
+Always Show	عرض دائمًا
+Ambient light	الإضاءة المحيطة
+Amount	المقدار
+An item of this list is chosen	يُختار عنصر من هذه القائمة
+Anchors	المراسي
+Angle	الزاوية
+Animating	جارٍ التحريك
+Animation	حركة
+Another scene…	مشهد آخر…
+Another tab is shown	يُعرض تبويب آخر
+Any	أي
+Appearance	المظهر
+Application Menu	قائمة التطبيق
+Arbitrary	تعسفي
+Area	منطقة
+AreaLight3D Atlas	أطلس AreaLight3D
+AreaLight3D Cluster	عنقود AreaLight3D
+Arrow	سهم
+Assertive	حازم
+At rest	في حالة السكون
+At the end	في النهاية
+At the end and expand	في النهاية والتوسيع
+At the start	في البداية
+Attenuation	التخميد
+Auto	تلقائي
+Autoloads	التحميلات التلقائية
+Autoplay	تشغيل تلقائي
+Autostart	بدء تلقائي
+Back	رجوع
+Base colour	اللون الأساسي
+Based on Application Locale	حسب لغة التطبيق
+Based on System Locale	حسب لغة النظام
+Basis	الأساس
+Before every physics step	قبل كل خطوة فيزيائية
+Begin	البداية
+Begin to End	من البداية إلى النهاية
+Bevel	شطب
+Bilinear (Fastest)	ثنائي الخطي (الأسرع)
+Bilinear (Left and Right)	ثنائي الخطي (يساراً ويميناً)
+Bilinear (Top and Bottom)	ثنائي الخطي (أعلى وأسفل)
+Billboard	لوحة إعلانية
+Block	كتلة
+Blue	أزرق
+Body A	الجسم A
+Body B	الجسم B
+Both	كلاهما
+Both sides	الجانبان
+Bottom	أسفل
+Bottom Left	أسفل اليسار
+Bottom Right	أسفل اليمين
+Bottom Wide	أسفل عريض
+Bottom and Right	أسفل ويمين
+Bottom edge	الحافة السفلية
+Bottom margin	الهامش السفلي
+Bottom to Top	من الأسفل إلى الأعلى
+Bounce	ارتداد
+Boundary	الحد
+Boundless ground	أرض بلا حدود
+Box	صندوق
+Box (Local)	صندوق (محلي)
+Busy	مشغول
+Button Press	ضغط الزر
+Button Release	إفلات الزر
+Call a function	استدعاء دالة
+Call a function later	استدعاء دالة لاحقًا
+Call a function of another script	استدعاء دالة من سكربت آخر
+Calls and sounds	الاستدعاءات والأصوات
+Camera	كاميرا
+Can Drop	يمكن الإفلات
+Can be seen	يمكن رؤيته
+Cancel	إلغاء
+Cannot find the editor's folder	تعذّر العثور على مجلد المحرر
+Canvas Items	عناصر اللوحة
+Capsule	كبسولة
+Cast Ray	إطلاق شعاع
+Cast Shape	إطلاق شكل
+Center	المركز
+Center Bottom	المركز أسفل
+Center Left	المركز يساراً
+Center Right	المركز يميناً
+Center Top	المركز أعلى
+Center of Main Window Screen	مركز شاشة النافذة الرئيسية
+Center of Other Screen	مركز الشاشة الأخرى
+Center of Primary Screen	مركز الشاشة الأساسية
+Center of Screen With Keyboard Focus	مركز الشاشة التي بها تركيز لوحة المفاتيح
+Center of Screen With Mouse Pointer	مركز الشاشة التي بها مؤشر الفأرة
+Centered	في المنتصف
+Centred	في المنتصف
+Centred and expand	في المنتصف والتوسيع
+Change a property of a node	تغيير خاصية عقدة
+Character	شخصية
+Characters After Shaping	الحروف بعد التشكيل
+Characters Before Shaping	الحروف قبل التشكيل
+Circ	دائري
+Circle	دائرة
+Clamp to Border	تثبيت عند الحد
+Clamp to Edge	تثبيت عند الحافة
+Click	نقرة
+Clip + Draw	قص + رسم
+Clip Only	قص فقط
+Clockwise	باتجاه عقارب الساعة
+Clockwise and Counter Clockwise	باتجاه عقارب الساعة وعكسه
+Close	إغلاق
+Closed	مغلق
+Collision	تصادم
+Colour	اللون
+Colour at the end	اللون في النهاية
+Columns	الأعمدة
+Combine	دمج
+Combine-Replace	دمج واستبدال
+Cone (Local)	مخروط (محلي)
+ConeJoint	ConeJoint
+Conform to controller	مطابقة وحدة التحكم
+Connect	توصيل
+Connect…	توصيل…
+Constant Color	لون ثابت
+Container	حاوية
+Continue	متابعة
+Convex solid	مجسم محدب
+Conveyor	ناقل
+Copy	نسخ
+Corridorfunnel	Corridorfunnel
+Could not start the export	تعذّر بدء التصدير
+Counter Clockwise	عكس عقارب الساعة
+Cover	تغطية
+Create an animation to move the nodes beside this player	أنشئ حركة لتحريك العقد بجانب هذا المشغّل
+Cross	صليب
+Cube	مكعب
+Cubic	تكعيبي
+Custom	مخصص
+Custom Color	لون مخصص
+Custom Sky	سماء مخصصة
+Cut	قص
+Cylinder	أسطوانة
+Cylinder (Local)	أسطوانة (محلية)
+Damping	التخميد
+Dark	داكن
+Dead zone	المنطقة الميتة
+Decal Atlas	أطلس الملصقات
+Decal Cluster	عنقود الملصقات
+Default	افتراضي
+Deferred	مؤجَّل
+Delete	حذف
+Delete animation	حذف الحركة
+Delete key	حذف المفتاح
+Dependencies	التبعيات
+Depth	العمق
+Desktop	سطح المكتب
+Directed Points	نقاط موجهة
+Direction	الاتجاه
+Directional Shadow Map	خريطة الظل الاتجاهي
+Directional Shadow Splits	تقسيمات الظل الاتجاهي
+Disable Mesh LOD	تعطيل مستويات تفاصيل الشبكة
+Disabled	معطّل
+Disabled (Fastest)	معطّل (الأسرع)
+Discard	تجاهل
+Distance	المسافة
+Do Nothing	لا شيء
+Dominant	المهيمن
+Dots	نقاط
+Double-Sided	وجهان
+Double-click to add to the scene	انقر مرتين للإضافة إلى المشهد
+Double-click to open	انقر مرتين للفتح
+Drag	سحب
+Drag Center	سحب المركز
+Drag to turn, Shift-drag to slide, scroll to zoom	اسحب للتدوير، واسحب مع Shift للانزلاق، ومرّر للتكبير
+Drags sideways	يُسحب أفقياً
+Drags up and down	يُسحب لأعلى ولأسفل
+Dual Paraboloid	مكافئ مزدوج
+Duplicate	تكرار
+Dynamic	ديناميكي
+Edge fade	تلاشي الحواف
+Edgecentered	مركز الحافة
+Edges	الحواف
+Edit	تحرير
+Edit script	تحرير السكربت
+Elastic	مرن
+Ellipsis	قطع بالنقاط
+Ellipsis (6+ Characters)	قطع بالنقاط (6 أحرف فأكثر)
+Ellipsis (Always)	قطع بالنقاط (دائمًا)
+Ellipsoid (Local)	قطع ناقص دوراني (محلي)
+Email	البريد الإلكتروني
+Emitting	يُصدر
+Empty a cell of a layer	إفراغ خلية من طبقة
+Empty scene	مشهد فارغ
+Enabled	مفعّل
+End	النهاية
+End to Begin	من النهاية إلى البداية
+Ends slowly	ينتهي ببطء
+Energy	الطاقة
+Enter is pressed in this field	يُضغط Enter في هذا الحقل
+Environment	البيئة
+Even	زوجي
+Every frame	كل إطار
+Exclusive Fullscreen	ملء الشاشة الحصري
+Expand	توسيع
+Expected {}	متوقع {}
+Expo	أسّي
+Export game	تصدير اللعبة
+Export the model as a .glb file, or move it into the project	صدّر النموذج كملف .glb، أو انقله إلى المشروع
+Exported {}	صُدِّر {}
+Exporting the game	جارٍ تصدير اللعبة
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (سريع)
+FSR 2.2 (Slow)	FSR 2.2 (بطيء)
+FXAA (Fast)	FXAA (سريع)
+Far	بعيد
+Fastest	الأسرع
+Field of view	مجال الرؤية
+File	ملف
+File System	نظام الملفات
+Files	الملفات
+Fill	ملء
+Fill (F)	ملء (F)
+Fill and expand	ملء وتوسيع
+Filter	تصفية
+First frame	الإطار الأول
+Fit	ملاءمة
+Fit Height	ملاءمة الارتفاع
+Fit Height Proportional	ملاءمة الارتفاع بالتناسب
+Fit Width	ملاءمة العرض
+Fit Width Proportional	ملاءمة العرض بالتناسب
+Fit to LineEdit	ملاءمة مع LineEdit
+Fit to Text	ملاءمة مع النص
+Fixed	ثابت
+Fixed Top Left	ثابت أعلى اليسار
+Flip horizontally	قلب أفقي
+Flip vertically	قلب عمودي
+Floating	عائم
+Floats	أعداد عشرية
+Floor hold	تثبيت على الأرض
+Following	متابعة
+Following a path	متابعة مسار
+Follows smoothly	يتبع بسلاسة
+Font	الخط
+Forbidden	محظور
+Force Continuous	فرض المتواصل
+Force Hide	فرض الإخفاء
+Force Show	فرض العرض
+Fractional	كسري
+Frame	إطار
+Frames	الإطارات
+Frames per second	إطارات في الثانية
+Friction	الاحتكاك
+From	من
+From -1 to 1 between two actions	من -1 إلى 1 بين إجراءين
+Frozen	مجمّد
+Frustum	هرم مقطوع
+Full	كامل
+Full Rect	مستطيل كامل
+Fullscreen	ملء الشاشة
+Function	الدالة
+Function name	اسم الدالة
+Functions	الدوال
+Game	اللعبة
+Game view	عرض اللعبة
+General	عام
+Give the layer a texture or a colour in the inspector	أعطِ الطبقة نسيجًا أو لونًا في المفتش
+Give the signal and the function a name	أعطِ الإشارة والدالة اسمًا
+Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
+Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
+Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
+Go to another scene	الانتقال إلى مشهد آخر
+Gravity	الجاذبية
+Green	أخضر
+Grounded	على الأرض
+Group name	اسم المجموعة
+Groups	المجموعات
+HCenter Wide	منتصف أفقي عريض
+Height	الارتفاع
+Height Controls Width	الارتفاع يتحكم في العرض
+Help	المساعدة
+Help Menu	قائمة المساعدة
+Hidden	مخفي
+Hidden and Collapsed	مخفي ومطوي
+Hide	إخفاء
+High	عالٍ
+HingeJoint	HingeJoint
+Horizontal Resize	تغيير الحجم أفقيًا
+Horizontal Split	تقسيم أفقي
+Humanoid	شبيه بالإنسان
+I-Beam	مؤشر النص
+Idle	خامل
+Ignore	تجاهل
+Ignore Size	تجاهل الحجم
+Image	صورة
+Immediate	فوري
+Imported {}	استُورد {}
+In	دخول
+InOut	دخول وخروج
+Index	الفهرس
+Inherit	وراثة
+Inherited	موروث
+Inputs	المدخلات
+Inspector	المفتش
+Integer	عدد صحيح
+Interface	الواجهة
+Internal Buffer	المخزن المؤقت الداخلي
+Intersection	التقاطع
+Inverse	عكسي
+Inverse Square	مربع عكسي
+Is on	مفعّل
+It cannot be moved there	لا يمكن نقله إلى هناك
+Joint	المفصل
+Jumps	يقفز
+Keep	إبقاء
+Keep Active	إبقاء نشط
+Keep Aspect	حفظ نسبة الأبعاد
+Keep Aspect Centered	حفظ النسبة في المنتصف
+Keep Aspect Covered	حفظ النسبة مع التغطية
+Keep Centered	إبقاء في المنتصف
+Keep Height	إبقاء الارتفاع
+Keep Size	إبقاء الحجم
+Keep Width	إبقاء العرض
+Keep the banner on screen	إبقاء اللافتة على الشاشة
+KeepActive	KeepActive
+Keyboard shortcuts	اختصارات لوحة المفاتيح
+Kind	النوع
+Kinematic	حركي
+Landscape	أفقي
+Largest	الأكبر
+Last frame	الإطار الأخير
+Layer	الطبقة
+Least braking	أقل كبح
+Left	يسار
+Left Hand	اليد اليسرى
+Left Wide	يسار عريض
+Left edge	الحافة اليسرى
+Left margin	الهامش الأيسر
+Left to Right	من اليسار إلى اليمين
+Left-to-Right	من اليسار إلى اليمين
+Length	الطول
+Lifetime	مدة الحياة
+Light	ضوء
+Light Only	الضوء فقط
+Light and Sky	الضوء والسماء
+Lighting	الإضاءة
+Limited	محدود
+Line	خط
+Line {}	السطر {}
+Linear	خطي
+Linear Mipmap	Mipmap خطي
+Linear Mipmap Anisotropic	Mipmap خطي غير متماثل الاتجاه
+Lines	الخطوط
+List	القائمة
+Listen to a signal of a node	الاستماع إلى إشارة من عقدة
+Loading banner	لافتة التحميل
+Local Billboard	لوحة إعلانية محلية
+Logarithmic	لوغاريتمي
+Looks at	ينظر إلى
+Loop	حلقة
+Low	منخفض
+Made of	مصنوع من
+Main Diagonal Resize	تغيير الحجم على القطر الرئيسي
+Main Thread	الخيط الرئيسي
+Main menu	القائمة الرئيسية
+Main scene	المشهد الرئيسي
+Make Static	جعله ثابتًا
+Margin	الهامش
+Mass	الكتلة
+Material	المادة
+Maximize	تكبير
+Maximize First	تكبير أولًا
+Maximized	مكبّر
+Medium	متوسط
+Mesh	الشبكة
+MetalFX (Spatial - Fast)	MetalFX (مكاني - سريع)
+MetalFX (Temporal - Slow)	MetalFX (زمني - بطيء)
+Metallic	معدني
+Middle	الوسط
+Minimize	تصغير
+Minimized	مصغّر
+Mirror	مرآة
+Mirror Clamp to Edge	تثبيت المرآة عند الحافة
+Mirrored Repeat	تكرار بالمرآة
+Mix	مزج
+Moment (s)	العزم (ث)
+More properties	مزيد من الخصائص
+Most braking	أكبر كبح
+Motion Vectors	متجهات الحركة
+Motor	المحرك
+Move	تحريك
+Move (V)	تحريك (V)
+Move a character, sliding along walls	تحريك شخصية مع الانزلاق على الجدران
+Move a tile layer	تحريك طبقة بلاطات
+Move to	نقل إلى
+Move until something is hit	تحريك حتى يُصطدم شيء ما
+Moved; {} scenes updated	نُقل؛ تم تحديث {} مشهد
+Moves	يتحرك
+Multi	متعدد
+Multiline	متعدد الأسطر
+Name	الاسم
+Near	قريب
+Nearest	الأقرب
+Nearest (Fastest)	الأقرب (الأسرع)
+Nearest Mipmap	Mipmap الأقرب
+Nearest Mipmap Anisotropic	Mipmap أقرب غير متماثل الاتجاه
+Never	أبدًا
+Never Show	عدم العرض أبدًا
+New	جديد
+New action	إجراء جديد
+New scene based on this one	مشهد جديد بناءً على هذا
+New script	سكربت جديد
+Next Frame	الإطار التالي
+No errors	لا أخطاء
+No node matches	لا توجد عقدة مطابقة
+No variables here	لا توجد متغيرات هنا
+Nodalia	Nodalia
+Node	عقدة
+None	بلا
+None (Fast)	بلا (سريع)
+None set	غير محدد
+Normal Buffer	المخزن المؤقت للأسطح العادية
+Nothing closes this space in	لا شيء يغلق هذه المساحة
+Nothing is connected to this node's signals	لا شيء متصل بإشارات هذه العقدة
+Nothing is selected	لم يُحدَّد شيء
+Number	رقم
+Occlusion Culling Buffer	مخزن الحجب المؤقت
+Off	إيقاف
+Offset	الإزاحة
+OmniLight3D Cluster	عنقود OmniLight3D
+On	تشغيل
+On Hover	عند التمرير
+Once	مرة واحدة
+Once (Fast)	مرة واحدة (سريع)
+One	واحد
+One shot	لقطة واحدة
+One way	اتجاه واحد
+Opaque Pre-Pass	تمرير مسبق للمعتم
+Open	فتح
+Open Any	فتح أي
+Open File	فتح ملف
+Open Files	فتح الملفات
+Open Folder	فتح مجلد
+Opened {}	فُتح {}
+Orbe scene	مشهد Orbe
+Oriented	موجّه
+Orthogonal	متعامد
+Orthogonal (Fast)	متعامد (سريع)
+Out	خروج
+OutIn	خروج ثم دخول
+Output	المخرجات
+Overdraw	إعادة الرسم
+Overlay	تراكب
+PCF13 (Slow)	PCF13 (بطيء)
+PCF5 (Average)	PCF5 (متوسط)
+PSSM 2 Splits (Average)	PSSM بتقسيمين (متوسط)
+PSSM 4 Splits (Slow)	PSSM بأربعة تقسيمات (بطيء)
+Paint (B)	رسم (B)
+Paint tiles	رسم البلاطات
+Painting with the layer's colour	الرسم بلون الطبقة
+Parent	الأصل
+Part of Nodalia · Creator	جزء من Nodalia · Creator
+Particles	الجسيمات
+Pass (Propagate Up)	تمرير (نشر للأعلى)
+Pass through	عبور
+Password	كلمة المرور
+Paste inside	لصق داخل
+Path	المسار
+Pausable	قابل للإيقاف المؤقت
+Perspective	منظور
+Phone	الهاتف
+Physics	الفيزياء
+Pick a node in the scene or in the view	اختر عقدة في المشهد أو في العرض
+PinJoint	PinJoint
+Pixels	بكسلات
+Plane	مستوى
+Play	تشغيل
+Play a sound	تشغيل صوت
+Play on start	تشغيل عند البدء
+Play or stop	تشغيل أو إيقاف
+Playing	قيد التشغيل
+Plays	يُشغَّل
+Point	نقطة
+Pointing Hand	يد الإشارة
+Points	نقاط
+Polite	مهذّب
+Polygon	مضلع
+Position	الموضع
+Preferences	التفضيلات
+Project	المشروع
+Project name	اسم المشروع
+Project settings	إعدادات المشروع
+Properties	الخصائص
+Push a rigid body	دفع جسم صلب
+Put a scene in the game	وضع مشهد في اللعبة
+Put a tile in a layer	وضع بلاطة في طبقة
+Put it in the open scene	ضعه في المشهد المفتوح
+Quad	رباعي
+Quart	ربع
+Quaternion	الرباعي الفائق
+Quint	خماسي
+Radius	نصف القطر
+Range	المدى
+Ray	شعاع
+Reaches	يصل إلى
+Read a property of a node	قراءة خاصية من عقدة
+Recessive	متراجع
+Rect	مستطيل
+Rectangle	مستطيل
+Rectangle (R)	مستطيل (R)
+Red	أحمر
+Redo	إعادة
+ReflectionProbe Cluster	عنقود ReflectionProbe
+Remove	إزالة
+Remove a point	إزالة نقطة
+Rename	إعادة التسمية
+Renamed; {} scenes updated	أُعيدت التسمية؛ تم تحديث {} مشهد
+Repeat	تكرار
+Repeats	يتكرر
+Replace	استبدال
+Replace all	استبدال الكل
+Replace with	استبدال بـ
+Replace-Combine	استبدال ودمج
+Reserve	حجز
+Reset	إعادة ضبط
+Resources	الموارد
+Restore	استعادة
+Reverse Lifetime	عكس مدة الحياة
+Right	يمين
+Right Hand	اليد اليمنى
+Right Wide	يمين عريض
+Right click	النقر بالزر الأيمن
+Right edge	الحافة اليمنى
+Right margin	الهامش الأيمن
+Right to Left	من اليمين إلى اليسار
+Right-to-Left	من اليمين إلى اليسار
+Ring	حلقة
+Rotation	الدوران
+Rotation Only	الدوران فقط
+Roughness	الخشونة
+Round	مستدير
+Row	الصف
+Rows	الصفوف
+SDFGI Cascades	تتالي SDFGI
+SDFGI Probes	مجسّات SDFGI
+SMAA (Average)	SMAA (متوسط)
+Sample	عيّنة
+Save	حفظ
+Save as	حفظ باسم
+Save project	حفظ المشروع
+Save the scene before exporting the game	احفظ المشهد قبل تصدير اللعبة
+Save the scene before opening another one	احفظ المشهد قبل فتح مشهد آخر
+Save the scene before renaming files	احفظ المشهد قبل إعادة تسمية الملفات
+Save the scene before renaming or moving files	احفظ المشهد قبل إعادة تسمية الملفات أو نقلها
+Save the scene first, so the model has a project to go in	احفظ المشهد أولًا ليكون للنموذج مشروع يُضاف إليه
+Save the scene to see its project's files	احفظ المشهد لرؤية ملفات مشروعه
+Saved {}	حُفظ {}
+Scale	المقياس
+Scene	المشهد
+Scene Luminance	سطوع المشهد
+Scene file	ملف المشهد
+Scene inside	مشهد داخل
+Scene settings	إعدادات المشهد
+Scenes to import	المشاهد المراد استيرادها
+Script	السكربت
+Scroll Pans	التمرير يحرّك العرض
+Scroll Zooms	التمرير يكبّر
+Search	بحث
+Search (Ctrl+F)	بحث (Ctrl+F)
+Search nodes	بحث في العقد
+Secondary Diagonal Resize	تغيير الحجم على القطر الثانوي
+Seconds since the game began	الثواني منذ بدء اللعبة
+Segment	مقطع
+Segments	المقاطع
+Select a node beside the player to key it	حدّد عقدة بجانب المشغّل لإنشاء مفتاح لها
+Select a node to write its script	حدّد عقدة لكتابة سكربتها
+Select a node, put the playhead on a moment and press Add key	حدّد عقدة، وضع رأس التشغيل عند لحظة، واضغط إضافة مفتاح
+Self	الذات
+Shadow Atlas	أطلس الظلال
+Shadows	الظلال
+Shadows Only	الظلال فقط
+Shape	الشكل
+Sharp	حاد
+Show	عرض
+Show Active Only	عرض النشط فقط
+Show Always	عرض دائمًا
+Show Never	عدم العرض أبدًا
+Signal	إشارة
+Signals	الإشارات
+Sine	جيبي
+Single	مفرد
+Size	الحجم
+Size at the end	الحجم في النهاية
+Skip parent	تخطي الأصل
+Sky Only	السماء فقط
+SliderJoint	SliderJoint
+Slow at both ends	بطيء في الطرفين
+Slowest	الأبطأ
+Smallest	الأصغر
+Smart	ذكي
+Smooth	ناعم
+Snap to the grid while dragging	الالتصاق بالشبكة أثناء السحب
+Softness	النعومة
+Solid	صلب
+Solids	الأجسام الصلبة
+Sound	الصوت
+Sound file	ملف صوتي
+Source code	الشيفرة المصدرية
+SpecificBone	SpecificBone
+Speed	السرعة
+Sphere	كرة
+Sphere Surface	سطح الكرة
+Spin	دوران
+SpotLight3D Cluster	عنقود SpotLight3D
+Spread	الانتشار
+Spring	نابض
+Sprite	سبرايت
+Start	بدء
+Starting…	جارٍ البدء…
+Starts at	يبدأ عند
+Starts slowly	يبدأ ببطء
+Static	ثابت
+Steepest	الأشد انحدارًا
+Steps	الخطوات
+Stereo	ستيريو
+Stiffness	الصلابة
+Stop	إيقاف
+Stop listening to it	إيقاف الاستماع إليها
+Stopped at line {}	توقف عند السطر {}
+Straight	مستقيم
+Stream	تيار
+Strength	القوة
+Stretch	تمدد
+Sub Thread	خيط فرعي
+Subdivide	تقسيم فرعي
+Subtract	طرح
+Subtraction	الطرح
+Surface	السطح
+Surround	محيط
+Swing	تأرجح
+System	النظام
+Tab to write it	Tab للكتابة
+Take a node out of the game	إخراج عقدة من اللعبة
+Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
+Tell whoever is connected	إخبار كل من هو متصل
+Text	نص
+Texture	نسيج
+That file is not in the project	هذا الملف ليس في المشروع
+That name cannot be used	لا يمكن استخدام هذا الاسم
+The engine calls	يستدعي المحرك
+The export stopped	توقف التصدير
+The first thing between two points	أول شيء بين نقطتين
+The function {} is written twice	الدالة {} مكتوبة مرتين
+The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
+The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
+The navigation agent arrives	يصل وكيل الملاحة
+The nodes of a group	عقد المجموعة
+The player is missing: {}	المشغّل مفقود: {}
+The project file keeps its name	يحتفظ ملف المشروع باسمه
+The project file stays where it is	يبقى ملف المشروع في مكانه
+The scene	المشهد
+The text of this field changes	يتغير نص هذا الحقل
+The tile sheet is not loaded	ورقة البلاطات غير محمّلة
+The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
+The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
+Theme	السمة
+There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
+There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
+There is no node to paste	لا توجد عقدة للصق
+This button is pressed	يُضغط هذا الزر
+This button is switched	يُبدَّل هذا الزر
+This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض
+This node	هذه العقدة
+This node is in no group	هذه العقدة ليست في أي مجموعة
+This platform has no player to export with	لا يوجد مشغّل لهذه المنصة للتصدير به
+This script comes from another engine and does not run here	هذا السكربت من محرك آخر ولا يعمل هنا
+This slider or bar changes	يتغير هذا المنزلق أو الشريط
+This timer runs out	ينتهي هذا المؤقت
+Thumbnails	الصور المصغّرة
+Tile	بلاطة
+Tile Fit	ملاءمة البلاطات
+Tile size	حجم البلاطة
+Tiles	البلاطات
+Timeline	الخط الزمني
+Timer	المؤقت
+Tint	تلوين
+To	إلى
+Toggle	تبديل
+Top	أعلى
+Top Left	أعلى اليسار
+Top Right	أعلى اليمين
+Top Wide	أعلى عريض
+Top and Left	أعلى ويسار
+Top edge	الحافة العلوية
+Top margin	الهامش العلوي
+Top radius	نصف القطر العلوي
+Top to Bottom	من الأعلى إلى الأسفل
+TouchScreen Only	شاشة اللمس فقط
+Trails	الآثار
+Transform	التحويل
+Trim Characters	قص الأحرف
+Trim Nothing	بلا قص
+Trim Words	قص الكلمات
+Turns from	يدور من
+Turns to	يدور إلى
+Turns with the path	يدور مع المسار
+Twist	التواء
+Uncontrolled	غير مُتحكَّم به
+Undo	تراجع
+Unexpected character {}	حرف غير متوقع {}
+Union	الاتحاد
+Unobstructed	غير معترض
+Unsaved changes	تغييرات غير محفوظة
+Unshaded	بلا تظليل
+Until ready	حتى الجاهزية
+Untitled	بلا عنوان
+Untitled scene	مشهد بلا عنوان
+Upright	منتصب
+Use Add node to start building your game.	استخدم «إضافة عقدة» لبدء بناء لعبتك.
+User Data	بيانات المستخدم
+VCenter Wide	منتصف عمودي عريض
+Value	القيمة
+Velocity	السرعة الموجّهة
+Version {}	الإصدار {}
+Vertical	عمودي
+Vertical Resize	تغيير الحجم عموديًا
+Vertical Split	تقسيم عمودي
+View Depth	عمق العرض
+Viewport	منفذ العرض
+Visible	مرئي
+Volume	مستوى الصوت
+VoxelGI Albedo	VoxelGI الألبيدو
+VoxelGI Emission	انبعاث VoxelGI
+VoxelGI Lighting	إضاءة VoxelGI
+VoxelGI/SDFGI Buffer	مخزن VoxelGI/SDFGI
+Wait	انتظار
+Wait time	وقت الانتظار
+Walks	يمشي
+Way out	المخرج
+Website	موقع إلكتروني
+What the game prints appears here	يظهر هنا ما تطبعه اللعبة
+When Moved (Fast)	عند التحريك (سريع)
+When Parent Visible	عند ظهور الأصل
+When Paused	عند الإيقاف المؤقت
+When Touched	عند اللمس
+When Visible	عند الظهور
+When the node enters the game	عند دخول العقدة إلى اللعبة
+Where the pointer is	حيث يقع المؤشر
+Whether a character stands on the floor	ما إذا كانت الشخصية واقفة على الأرض
+Whether an action is held	ما إذا كان الإجراء مضغوطًا
+Whether an action was just pressed	ما إذا كان الإجراء قد ضُغط للتو
+Whether an action was just released	ما إذا كان الإجراء قد أُفلت للتو
+Whether there is a node there	ما إذا كانت توجد عقدة هناك
+While playing, {}	أثناء التشغيل، {}
+Width	العرض
+Width Controls Height	العرض يتحكم في الارتفاع
+Window Menu	قائمة النافذة
+Window controls	عناصر تحكم النافذة
+Windowed	نافذة
+Wireframe	الإطار السلكي
+Word	كلمة
+Word (Smart)	كلمة (ذكي)
+Word Ellipsis	قطع الكلمات بالنقاط
+Word Ellipsis (6+ Characters)	قطع الكلمات بالنقاط (6 أحرف فأكثر)
+Word Ellipsis (Always)	قطع الكلمات بالنقاط (دائمًا)
+Words	الكلمات
+World (Global)	العالم (عام)
+Wrap	التفاف
+Write its own script	كتابة سكربت خاص به
+Write to the output	الكتابة إلى الإخراج
+X-Axis	المحور X
+Y-Axis	المحور Y
+Y-Billboard	لوحة إعلانية Y
+Z-Axis	المحور Z
+Zero	صفر
+Zoom	تكبير
+a function name	اسم دالة
+a loop variable	متغير حلقة
+a name after `.`	اسم بعد `.`
+a node that is gone	عقدة لم تعد موجودة
+a parameter name	اسم معامل
+a variable name	اسم متغير
+animation	حركة
+bad number	رقم غير صالح
+cannot assign to this	لا يمكن الإسناد إلى هذا
+expected `,` or a closing bracket	متوقع `,` أو قوس إغلاق
+expected an expression	متوقع تعبير
+expected the end of the statement	متوقع نهاية العبارة
+files	ملفات
+functions can only be defined at the top level	لا يمكن تعريف الدوال إلا في المستوى الأعلى
+integer is too large	العدد الصحيح كبير جدًا
+missing `}`	`}` مفقود
+nested too deeply	متداخل بعمق زائد
+notes	ملاحظات
+script is too large	السكربت كبير جدًا
+string literal is too long	النص الحرفي طويل جدًا
+unknown escape	تسلسل هروب غير معروف
+unterminated string	نص غير مغلق
+{} has no script yet	{} ليس لديه سكربت بعد
+{} nodes picked: changes go to those of this class	{} عقد محددة: التغييرات تُطبَّق على عقد هذه الفئة
+{}: the file is too large	{}: الملف كبير جدًا

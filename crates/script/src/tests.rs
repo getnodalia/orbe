@@ -236,3 +236,38 @@ fn the_maths_a_game_needs() {
     assert!(run("let x = lerp(1, vec2(1, 1), 0.5)").is_err());
     assert!(run("let x = distance(1, 2)").is_err());
 }
+
+#[test]
+fn a_breakpoint_reports_what_was_seen_and_the_script_goes_on() {
+    let source = "let total = 1\nfn f(n) {\n    let twice = n * 2\n    total += twice\n    return total\n}\n";
+    let mut vm = Vm::new(Script::parse(source).unwrap());
+    vm.set_breakpoints([4].into_iter().collect());
+    vm.run(&mut NoHost).unwrap();
+    assert_eq!(vm.take_stop(), None);
+    assert_eq!(
+        vm.call("f", &[Variant::Int(5)], &mut NoHost),
+        Ok(Variant::Int(11))
+    );
+    let stop = vm.take_stop().unwrap();
+    assert_eq!(stop.line, 4);
+    let names: Vec<&str> = stop.variables.iter().map(|v| v.0.as_str()).collect();
+    assert_eq!(names, ["n", "twice", "total"]);
+    assert_eq!(stop.variables[2].1, Variant::Int(1));
+    // The line after it was kept too, with what it saw.
+    assert_eq!(stop.after.len(), 1);
+    assert_eq!(stop.after[0].line, 5);
+    assert_eq!(stop.after[0].variables[2].1, Variant::Int(11));
+}
+
+#[test]
+fn the_steps_kept_after_a_breakpoint_are_bounded() {
+    let source =
+        "let i = 0\nlet all = []\nwhile i < 500 {\n    all = append(all, i)\n    i += 1\n}\n";
+    let mut vm = Vm::new(Script::parse(source).unwrap());
+    vm.set_breakpoints([4].into_iter().collect());
+    vm.run(&mut NoHost).unwrap();
+    let stop = vm.take_stop().unwrap();
+    assert_eq!(stop.after.len(), 200);
+    let mut seen = stop.after.iter().flat_map(|s| &s.variables);
+    assert!(seen.all(|v| !matches!(&v.1, Variant::Array(a) if a.len() > 64)));
+}

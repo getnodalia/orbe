@@ -1,0 +1,840 @@
+1 Shadow	1 тень
+1024 Shadows	1024 тени
+16 Shadows	16 теней
+16x (Slow)	16× (медленно)
+256 Shadows	256 теней
+2D	2D
+2× (Average)	2× (средне)
+2× (Faster)	2× (быстрее)
+3D	3D
+3D model	3D-модель
+3D model from a file…	3D-модель из файла…
+4 Shadows	4 тени
+4× (Fast)	4× (быстро)
+4× (Slow)	4× (медленно)
+64 Shadows	64 тени
+6DOFJoint	6DOFJoint
+8× (Average)	8× (средне)
+8× (Slowest)	8× (очень медленно)
+A body or area comes into this area	Тело или область входит в эту область
+A body or area leaves this area	Тело или область выходит из этой области
+A direction from four actions	Направление из четырёх действий
+A number at random between two	Случайное число между двумя значениями
+A scene cannot hold itself	Сцена не может содержать саму себя
+A script can call	Скрипт может вызвать
+About {}	О программе {}
+Absolute	Абсолютный
+Accessibility	Специальные возможности
+Active	Активен
+Add	Добавить
+Add Upward Velocity	Добавить восходящую скорость
+Add Velocity	Добавить скорость
+Add action	Добавить действие
+Add autoload	Добавить автозагрузку
+Add key	Добавить ключ
+Add node	Добавить узел
+Add property	Добавить свойство
+Add to group	Добавить в группу
+Added {}	Добавлено: {}
+Align	Выравнивание
+Align to Velocity	Выровнять по скорости
+All	Все
+All at once	Все сразу
+Alpha	Альфа
+Alpha Edge Blend	Смешивание альфа-краёв
+Alpha Edge Clip	Обрезка альфа-краёв
+Alpha Hash	Альфа-хеш
+Always	Всегда
+Always (Slow)	Всегда (медленно)
+Always Show	Всегда показывать
+Ambient light	Фоновое освещение
+Amount	Количество
+An item of this list is chosen	Выбирается один элемент этого списка
+Anchors	Якоря
+Angle	Угол
+Animating	Анимируется
+Animation	Анимация
+Another scene…	Другая сцена…
+Another tab is shown	Показывается другая вкладка
+Any	Любой
+Appearance	Внешний вид
+Application Menu	Меню приложения
+Arbitrary	Произвольный
+Area	Область
+AreaLight3D Atlas	Атлас AreaLight3D
+AreaLight3D Cluster	Кластер AreaLight3D
+Arrow	Стрелка
+Assertive	Настойчивый
+At rest	В покое
+At the end	В конце
+At the end and expand	В конце и растянуть
+At the start	В начале
+Attenuation	Затухание
+Auto	Авто
+Autoloads	Автозагрузки
+Autoplay	Автовоспроизведение
+Autostart	Автозапуск
+Back	Назад
+Base colour	Базовый цвет
+Based on Application Locale	По языку приложения
+Based on System Locale	По языку системы
+Basis	Основа
+Before every physics step	Перед каждым шагом физики
+Begin	Начало
+Begin to End	От начала к концу
+Bevel	Фаска
+Bilinear (Fastest)	Билинейная (самая быстрая)
+Bilinear (Left and Right)	Билинейная (слева и справа)
+Bilinear (Top and Bottom)	Билинейная (сверху и снизу)
+Billboard	Билборд
+Block	Блок
+Blue	Синий
+Body A	Тело A
+Body B	Тело B
+Both	Оба
+Both sides	Обе стороны
+Bottom	Низ
+Bottom Left	Низ слева
+Bottom Right	Низ справа
+Bottom Wide	Низ, широко
+Bottom and Right	Низ и справа
+Bottom edge	Нижний край
+Bottom margin	Нижнее поле
+Bottom to Top	Снизу вверх
+Bounce	Отскок
+Boundary	Граница
+Boundless ground	Бесконечная земля
+Box	Коробка
+Box (Local)	Коробка (локальная)
+Busy	Занят
+Button Press	Нажатие кнопки
+Button Release	Отпускание кнопки
+Call a function	Вызвать функцию
+Call a function later	Вызвать функцию позже
+Call a function of another script	Вызвать функцию другого скрипта
+Calls and sounds	Вызовы и звуки
+Camera	Камера
+Can Drop	Можно бросить
+Can be seen	Видно
+Cancel	Отмена
+Cannot find the editor's folder	Не удаётся найти папку редактора
+Canvas Items	Элементы канвы
+Capsule	Капсула
+Cast Ray	Пустить луч
+Cast Shape	Пустить форму
+Center	Центр
+Center Bottom	Центр снизу
+Center Left	Центр слева
+Center Right	Центр справа
+Center Top	Центр сверху
+Center of Main Window Screen	Центр главного экрана окна
+Center of Other Screen	Центр другого экрана
+Center of Primary Screen	Центр основного экрана
+Center of Screen With Keyboard Focus	Центр экрана с фокусом клавиатуры
+Center of Screen With Mouse Pointer	Центр экрана с указателем мыши
+Centered	По центру
+Centred	По центру
+Centred and expand	По центру и растянуть
+Change a property of a node	Изменить свойство узла
+Character	Персонаж
+Characters After Shaping	Символы после формирования
+Characters Before Shaping	Символы до формирования
+Circ	Circ
+Circle	Круг
+Clamp to Border	Прижать к границе
+Clamp to Edge	Прижать к краю
+Click	Щелчок
+Clip + Draw	Обрезка + рисование
+Clip Only	Только обрезка
+Clockwise	По часовой стрелке
+Clockwise and Counter Clockwise	По часовой и против часовой стрелки
+Close	Закрыть
+Closed	Закрыто
+Collision	Столкновение
+Colour	Цвет
+Colour at the end	Цвет в конце
+Columns	Столбцы
+Combine	Объединить
+Combine-Replace	Объединить с заменой
+Cone (Local)	Конус (локальный)
+ConeJoint	ConeJoint
+Conform to controller	Соответствовать контроллеру
+Connect	Подключить
+Connect…	Подключить…
+Constant Color	Постоянный цвет
+Container	Контейнер
+Continue	Продолжить
+Convex solid	Выпуклое тело
+Conveyor	Конвейер
+Copy	Копировать
+Corridorfunnel	Corridorfunnel
+Could not start the export	Не удалось начать экспорт
+Counter Clockwise	Против часовой стрелки
+Cover	Заполнение
+Create an animation to move the nodes beside this player	Создать анимацию, которая перемещает узлы рядом с этим проигрывателем
+Cross	Крест
+Cube	Куб
+Cubic	Кубический
+Custom	Свой
+Custom Color	Свой цвет
+Custom Sky	Своё небо
+Cut	Вырезать
+Cylinder	Цилиндр
+Cylinder (Local)	Цилиндр (локальный)
+Damping	Демпфирование
+Dark	Тёмная
+Dead zone	Мёртвая зона
+Decal Atlas	Атлас декалей
+Decal Cluster	Кластер декалей
+Default	По умолчанию
+Deferred	Отложенный
+Delete	Удалить
+Delete animation	Удалить анимацию
+Delete key	Удалить ключ
+Dependencies	Зависимости
+Depth	Глубина
+Desktop	Рабочий стол
+Directed Points	Направленные точки
+Direction	Направление
+Directional Shadow Map	Карта теней направленного света
+Directional Shadow Splits	Разбиения теней направленного света
+Disable Mesh LOD	Отключить LOD сетки
+Disabled	Отключено
+Disabled (Fastest)	Отключено (самое быстрое)
+Discard	Отбросить
+Distance	Расстояние
+Do Nothing	Ничего не делать
+Dominant	Доминирующий
+Dots	Точки
+Double-Sided	Двусторонний
+Double-click to add to the scene	Двойной щелчок, чтобы добавить в сцену
+Double-click to open	Двойной щелчок, чтобы открыть
+Drag	Перетаскивание
+Drag Center	Перетащить от центра
+Drag to turn, Shift-drag to slide, scroll to zoom	Перетаскивание — поворот, Shift + перетаскивание — сдвиг, колёсико — масштаб
+Drags sideways	Перетаскивается по горизонтали
+Drags up and down	Перетаскивается вверх и вниз
+Dual Paraboloid	Двойной параболоид
+Duplicate	Дублировать
+Dynamic	Динамический
+Edge fade	Затухание края
+Edgecentered	Edgecentered
+Edges	Рёбра
+Edit	Редактировать
+Edit script	Редактировать скрипт
+Elastic	Упругий
+Ellipsis	Многоточие
+Ellipsis (6+ Characters)	Многоточие (от 6 символов)
+Ellipsis (Always)	Многоточие (всегда)
+Ellipsoid (Local)	Эллипсоид (локальный)
+Email	Эл. почта
+Emitting	Излучает
+Empty a cell of a layer	Очистить ячейку слоя
+Empty scene	Пустая сцена
+Enabled	Включено
+End	Конец
+End to Begin	Конец к началу
+Ends slowly	Замедляется к концу
+Energy	Энергия
+Enter is pressed in this field	Нажат Enter в этом поле
+Environment	Окружение
+Even	Чётные
+Every frame	Каждый кадр
+Exclusive Fullscreen	Эксклюзивный полноэкранный режим
+Expand	Растянуть
+Expected {}	Ожидалось {}
+Expo	Экспоненциальный
+Export game	Экспорт игры
+Export the model as a .glb file, or move it into the project	Экспортировать модель как файл .glb или переместить её в проект
+Exported {}	Экспортировано: {}
+Exporting the game	Экспорт игры
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (быстро)
+FSR 2.2 (Slow)	FSR 2.2 (медленно)
+FXAA (Fast)	FXAA (быстро)
+Far	Дальний
+Fastest	Самое быстрое
+Field of view	Поле зрения
+File	Файл
+File System	Файловая система
+Files	Файлы
+Fill	Заливка
+Fill (F)	Заливка (F)
+Fill and expand	Заливка и растяжение
+Filter	Фильтр
+First frame	Первый кадр
+Fit	По размеру
+Fit Height	По высоте
+Fit Height Proportional	По высоте пропорционально
+Fit Width	По ширине
+Fit Width Proportional	По ширине пропорционально
+Fit to LineEdit	По размеру LineEdit
+Fit to Text	По размеру текста
+Fixed	Фиксированный
+Fixed Top Left	Фиксировано вверху слева
+Flip horizontally	Отразить по горизонтали
+Flip vertically	Отразить по вертикали
+Floating	Плавающий
+Floats	Плавает
+Floor hold	Удержание на полу
+Following	Следует
+Following a path	Следует по пути
+Follows smoothly	Плавно следует
+Font	Шрифт
+Forbidden	Запрещено
+Force Continuous	Принудительно непрерывно
+Force Hide	Принудительно скрыть
+Force Show	Принудительно показать
+Fractional	Дробный
+Frame	Кадр
+Frames	Кадры
+Frames per second	Кадров в секунду
+Friction	Трение
+From	От
+From -1 to 1 between two actions	От -1 до 1 между двумя действиями
+Frozen	Заморожено
+Frustum	Усечённая пирамида
+Full	Полный
+Full Rect	Полный прямоугольник
+Fullscreen	Полноэкранный
+Function	Функция
+Function name	Имя функции
+Functions	Функции
+Game	Игра
+Game view	Вид игры
+General	Общие
+Give the layer a texture or a colour in the inspector	Задайте слою текстуру или цвет в инспекторе
+Give the signal and the function a name	Задайте имя сигналу и функции
+Glyphs (Layout Direction)	Глифы (направление раскладки)
+Glyphs (Left-to-Right)	Глифы (слева направо)
+Glyphs (Right-to-Left)	Глифы (справа налево)
+Go to another scene	Перейти к другой сцене
+Gravity	Гравитация
+Green	Зелёный
+Grounded	На земле
+Group name	Имя группы
+Groups	Группы
+HCenter Wide	Широко по центру по горизонтали
+Height	Высота
+Height Controls Width	Высота задаёт ширину
+Help	Справка
+Help Menu	Меню справки
+Hidden	Скрыто
+Hidden and Collapsed	Скрыто и свёрнуто
+Hide	Скрыть
+High	Высокий
+HingeJoint	HingeJoint
+Horizontal Resize	Изменение размера по горизонтали
+Horizontal Split	Горизонтальное разделение
+Humanoid	Гуманоид
+I-Beam	Текстовый курсор
+Idle	Ожидание
+Ignore	Игнорировать
+Ignore Size	Игнорировать размер
+Image	Изображение
+Immediate	Немедленно
+Imported {}	Импортировано: {}
+In	Внутрь
+InOut	InOut
+Index	Индекс
+Inherit	Наследовать
+Inherited	Унаследовано
+Inputs	Входы
+Inspector	Инспектор
+Integer	Целое
+Interface	Интерфейс
+Internal Buffer	Внутренний буфер
+Intersection	Пересечение
+Inverse	Инверсия
+Inverse Square	Обратный квадрат
+Is on	Включено
+It cannot be moved there	Туда нельзя переместить
+Joint	Соединение
+Jumps	Прыжки
+Keep	Оставить
+Keep Active	Оставить активным
+Keep Aspect	Сохранять пропорции
+Keep Aspect Centered	Сохранять пропорции по центру
+Keep Aspect Covered	Сохранять пропорции, заполнить
+Keep Centered	Сохранять по центру
+Keep Height	Сохранять высоту
+Keep Size	Сохранять размер
+Keep Width	Сохранять ширину
+Keep the banner on screen	Держать баннер на экране
+KeepActive	KeepActive
+Keyboard shortcuts	Сочетания клавиш
+Kind	Вид
+Kinematic	Кинематический
+Landscape	Альбомная
+Largest	Самый большой
+Last frame	Последний кадр
+Layer	Слой
+Least braking	Наименьшее торможение
+Left	Слева
+Left Hand	Левая рука
+Left Wide	Слева, широко
+Left edge	Левый край
+Left margin	Левое поле
+Left to Right	Слева направо
+Left-to-Right	Слева направо
+Length	Длина
+Lifetime	Время жизни
+Light	Свет
+Light Only	Только свет
+Light and Sky	Свет и небо
+Lighting	Освещение
+Limited	Ограничено
+Line	Линия
+Line {}	Строка {}
+Linear	Линейный
+Linear Mipmap	Линейный mipmap
+Linear Mipmap Anisotropic	Линейный анизотропный mipmap
+Lines	Линии
+List	Список
+Listen to a signal of a node	Слушать сигнал узла
+Loading banner	Баннер загрузки
+Local Billboard	Билборд (локальный)
+Logarithmic	Логарифмический
+Looks at	Смотрит на
+Loop	Цикл
+Low	Низкий
+Made of	Состоит из
+Main Diagonal Resize	Изменение размера по главной диагонали
+Main Thread	Главный поток
+Main menu	Главное меню
+Main scene	Главная сцена
+Make Static	Сделать статичным
+Margin	Отступ
+Mass	Масса
+Material	Материал
+Maximize	Развернуть
+Maximize First	Развернуть первым
+Maximized	Развёрнуто
+Medium	Средний
+Mesh	Меш
+MetalFX (Spatial - Fast)	MetalFX (пространственный, быстро)
+MetalFX (Temporal - Slow)	MetalFX (временной, медленно)
+Metallic	Металлический
+Middle	Середина
+Minimize	Свернуть
+Minimized	Свёрнуто
+Mirror	Зеркало
+Mirror Clamp to Edge	Зеркало с обрезкой по краю
+Mirrored Repeat	Зеркало с повтором
+Mix	Смешать
+Moment (s)	Момент (с)
+More properties	Другие свойства
+Most braking	Наибольшее торможение
+Motion Vectors	Векторы движения
+Motor	Мотор
+Move	Переместить
+Move (V)	Переместить (V)
+Move a character, sliding along walls	Переместить персонажа, скользя вдоль стен
+Move a tile layer	Переместить слой тайлов
+Move to	Переместить в
+Move until something is hit	Двигаться, пока что-то не будет задето
+Moved; {} scenes updated	Перемещено; обновлено сцен: {}
+Moves	Перемещения
+Multi	Несколько
+Multiline	Многострочный
+Name	Имя
+Near	Близкий
+Nearest	Ближайший
+Nearest (Fastest)	Ближайший (самый быстрый)
+Nearest Mipmap	Ближайший mipmap
+Nearest Mipmap Anisotropic	Ближайший анизотропный mipmap
+Never	Никогда
+Never Show	Никогда не показывать
+New	Новый
+New action	Новое действие
+New scene based on this one	Новая сцена на основе этой
+New script	Новый скрипт
+Next Frame	Следующий кадр
+No errors	Ошибок нет
+No node matches	Ни один узел не подходит
+No variables here	Здесь нет переменных
+Nodalia	Nodalia
+Node	Узел
+None	Нет
+None (Fast)	Нет (быстро)
+None set	Не задано
+Normal Buffer	Буфер нормалей
+Nothing closes this space in	Ничто не закрывает это пространство
+Nothing is connected to this node's signals	К сигналам этого узла ничего не подключено
+Nothing is selected	Ничего не выбрано
+Number	Число
+Occlusion Culling Buffer	Буфер отсечения окклюзией
+Off	Выкл.
+Offset	Смещение
+OmniLight3D Cluster	Кластер OmniLight3D
+On	Вкл.
+On Hover	При наведении
+Once	Один раз
+Once (Fast)	Один раз (быстро)
+One	Один
+One shot	Одиночный
+One way	Односторонний
+Opaque Pre-Pass	Предпроход непрозрачных
+Open	Открыть
+Open Any	Открыть любой
+Open File	Открыть файл
+Open Files	Открыть файлы
+Open Folder	Открыть папку
+Opened {}	Открыто: {}
+Orbe scene	Сцена Orbe
+Oriented	Ориентированный
+Orthogonal	Ортогональный
+Orthogonal (Fast)	Ортогональный (быстро)
+Out	Наружу
+OutIn	OutIn
+Output	Вывод
+Overdraw	Перерисовка
+Overlay	Наложение
+PCF13 (Slow)	PCF13 (медленно)
+PCF5 (Average)	PCF5 (средне)
+PSSM 2 Splits (Average)	PSSM 2 разбиения (средне)
+PSSM 4 Splits (Slow)	PSSM 4 разбиения (медленно)
+Paint (B)	Рисовать (B)
+Paint tiles	Рисовать тайлы
+Painting with the layer's colour	Рисование цветом слоя
+Parent	Родитель
+Part of Nodalia · Creator	Часть Nodalia · Creator
+Particles	Частицы
+Pass (Propagate Up)	Пропустить (передать вверх)
+Pass through	Пропускать
+Password	Пароль
+Paste inside	Вставить внутрь
+Path	Путь
+Pausable	Можно приостановить
+Perspective	Перспектива
+Phone	Телефон
+Physics	Физика
+Pick a node in the scene or in the view	Выберите узел в сцене или в окне просмотра
+PinJoint	PinJoint
+Pixels	Пиксели
+Plane	Плоскость
+Play	Воспроизвести
+Play a sound	Воспроизвести звук
+Play on start	Воспроизвести при запуске
+Play or stop	Воспроизвести или остановить
+Playing	Воспроизводится
+Plays	Воспроизводит
+Point	Точка
+Pointing Hand	Указующая рука
+Points	Точки
+Polite	Вежливый
+Polygon	Многоугольник
+Position	Позиция
+Preferences	Настройки
+Project	Проект
+Project name	Имя проекта
+Project settings	Настройки проекта
+Properties	Свойства
+Push a rigid body	Толкнуть твёрдое тело
+Put a scene in the game	Поместить сцену в игру
+Put a tile in a layer	Поместить тайл в слой
+Put it in the open scene	Поместить в открытую сцену
+Quad	Четырёхугольник
+Quart	Четвёртая
+Quaternion	Кватернион
+Quint	Пятая
+Radius	Радиус
+Range	Диапазон
+Ray	Луч
+Reaches	Достигает
+Read a property of a node	Прочитать свойство узла
+Recessive	Рецессивный
+Rect	Прямоугольник
+Rectangle	Прямоугольник
+Rectangle (R)	Прямоугольник (R)
+Red	Красный
+Redo	Повторить
+ReflectionProbe Cluster	Кластер ReflectionProbe
+Remove	Удалить
+Remove a point	Удалить точку
+Rename	Переименовать
+Renamed; {} scenes updated	Переименовано; обновлено сцен: {}
+Repeat	Повторять
+Repeats	Повторяется
+Replace	Заменить
+Replace all	Заменить всё
+Replace with	Заменить на
+Replace-Combine	Заменить-объединить
+Reserve	Резерв
+Reset	Сбросить
+Resources	Ресурсы
+Restore	Восстановить
+Reverse Lifetime	Обратное время жизни
+Right	Справа
+Right Hand	Правая рука
+Right Wide	Справа, широко
+Right click	Щелчок правой кнопкой
+Right edge	Правый край
+Right margin	Правое поле
+Right to Left	Справа налево
+Right-to-Left	Справа налево
+Ring	Кольцо
+Rotation	Поворот
+Rotation Only	Только поворот
+Roughness	Шероховатость
+Round	Скруглённый
+Row	Строка
+Rows	Строки
+SDFGI Cascades	Каскады SDFGI
+SDFGI Probes	Пробы SDFGI
+SMAA (Average)	SMAA (средне)
+Sample	Выборка
+Save	Сохранить
+Save as	Сохранить как
+Save project	Сохранить проект
+Save the scene before exporting the game	Сохраните сцену перед экспортом игры
+Save the scene before opening another one	Сохраните сцену перед открытием другой
+Save the scene before renaming files	Сохраните сцену перед переименованием файлов
+Save the scene before renaming or moving files	Сохраните сцену перед переименованием или перемещением файлов
+Save the scene first, so the model has a project to go in	Сначала сохраните сцену, чтобы у модели был проект, в который её можно поместить
+Save the scene to see its project's files	Сохраните сцену, чтобы увидеть файлы проекта
+Saved {}	Сохранено: {}
+Scale	Масштаб
+Scene	Сцена
+Scene Luminance	Яркость сцены
+Scene file	Файл сцены
+Scene inside	Сцена внутри
+Scene settings	Настройки сцены
+Scenes to import	Сцены для импорта
+Script	Скрипт
+Scroll Pans	Прокрутка двигает
+Scroll Zooms	Прокрутка масштабирует
+Search	Поиск
+Search (Ctrl+F)	Поиск (Ctrl+F)
+Search nodes	Поиск узлов
+Secondary Diagonal Resize	Изменение размера по побочной диагонали
+Seconds since the game began	Секунд с начала игры
+Segment	Отрезок
+Segments	Отрезки
+Select a node beside the player to key it	Выберите узел рядом с проигрывателем, чтобы задать ключ
+Select a node to write its script	Выберите узел, чтобы написать его скрипт
+Select a node, put the playhead on a moment and press Add key	Выберите узел, поставьте курсор на момент и нажмите «Добавить ключ»
+Self	Сам
+Shadow Atlas	Атлас теней
+Shadows	Тени
+Shadows Only	Только тени
+Shape	Форма
+Sharp	Резкий
+Show	Показать
+Show Active Only	Показывать только активные
+Show Always	Показывать всегда
+Show Never	Никогда не показывать
+Signal	Сигнал
+Signals	Сигналы
+Sine	Синус
+Single	Одиночный
+Size	Размер
+Size at the end	Размер в конце
+Skip parent	Пропустить родителя
+Sky Only	Только небо
+SliderJoint	SliderJoint
+Slow at both ends	Медленно на обоих концах
+Slowest	Самое медленное
+Smallest	Наименьший
+Smart	Умный
+Smooth	Гладкий
+Snap to the grid while dragging	Привязка к сетке при перетаскивании
+Softness	Мягкость
+Solid	Твёрдый
+Solids	Твёрдые тела
+Sound	Звук
+Sound file	Звуковой файл
+Source code	Исходный код
+SpecificBone	SpecificBone
+Speed	Скорость
+Sphere	Сфера
+Sphere Surface	Поверхность сферы
+Spin	Вращение
+SpotLight3D Cluster	Кластер SpotLight3D
+Spread	Разброс
+Spring	Пружина
+Sprite	Спрайт
+Start	Старт
+Starting…	Запуск…
+Starts at	Начинается с
+Starts slowly	Начинается медленно
+Static	Статичный
+Steepest	Самый крутой
+Steps	Шаги
+Stereo	Стерео
+Stiffness	Жёсткость
+Stop	Стоп
+Stop listening to it	Перестать слушать
+Stopped at line {}	Остановлено на строке {}
+Straight	Прямой
+Stream	Поток
+Strength	Сила
+Stretch	Растянуть
+Sub Thread	Побочный поток
+Subdivide	Разделить
+Subtract	Вычесть
+Subtraction	Вычитание
+Surface	Поверхность
+Surround	Окружение
+Swing	Качание
+System	Система
+Tab to write it	Нажмите Tab, чтобы написать
+Take a node out of the game	Вынести узел из игры
+Take a property to a value over time	Плавно изменить свойство до значения за время
+Tell whoever is connected	Сообщить подключённому
+Text	Текст
+Texture	Текстура
+That file is not in the project	Файл не входит в проект
+That name cannot be used	Это имя нельзя использовать
+The engine calls	Движок вызывает
+The export stopped	Экспорт остановлен
+The first thing between two points	Первое, что встречается между двумя точками
+The function {} is written twice	Функция {} записана дважды
+The layer holds no more tiles	В слое больше нет тайлов
+The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
+The navigation agent arrives	Агент навигации прибывает
+The nodes of a group	Узлы группы
+The player is missing: {}	Проигрыватель отсутствует: {}
+The project file keeps its name	Файл проекта сохраняет своё имя
+The project file stays where it is	Файл проекта остаётся на месте
+The scene	Сцена
+The text of this field changes	Текст этого поля меняется
+The tile sheet is not loaded	Набор тайлов не загружен
+The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
+The tile sheet is too large to show	Набор тайлов слишком велик для показа
+Theme	Тема
+There are too many models with that name	Слишком много моделей с таким именем
+There is already a file with that name	Файл с таким именем уже есть
+There is no node to paste	Нет узла для вставки
+This button is pressed	Эта кнопка нажата
+This button is switched	Эта кнопка переключена
+This folder has more files than are shown	В этой папке больше файлов, чем показано
+This node	Этот узел
+This node is in no group	Этот узел не входит ни в одну группу
+This platform has no player to export with	Эта платформа не имеет проигрывателя для экспорта
+This script comes from another engine and does not run here	Этот скрипт из другого движка и здесь не работает
+This slider or bar changes	Этот ползунок или полоса меняются
+This timer runs out	Этот таймер истекает
+Thumbnails	Миниатюры
+Tile	Тайл
+Tile Fit	Вписать тайл
+Tile size	Размер тайла
+Tiles	Тайлы
+Timeline	Таймлайн
+Timer	Таймер
+Tint	Оттенок
+To	До
+Toggle	Переключатель
+Top	Сверху
+Top Left	Вверху слева
+Top Right	Вверху справа
+Top Wide	Вверху, широко
+Top and Left	Сверху и слева
+Top edge	Верхний край
+Top margin	Верхнее поле
+Top radius	Верхний радиус
+Top to Bottom	Сверху вниз
+TouchScreen Only	Только сенсорный экран
+Trails	Следы
+Transform	Трансформация
+Trim Characters	Обрезать символы
+Trim Nothing	Не обрезать
+Trim Words	Обрезать слова
+Turns from	Поворачивает от
+Turns to	Поворачивает к
+Turns with the path	Поворачивает вместе с путём
+Twist	Скручивание
+Uncontrolled	Не управляется
+Undo	Отменить
+Unexpected character {}	Неожиданный символ {}
+Union	Объединение
+Unobstructed	Без препятствий
+Unsaved changes	Несохранённые изменения
+Unshaded	Без затенения
+Until ready	До готовности
+Untitled	Без названия
+Untitled scene	Сцена без названия
+Upright	Прямо
+Use Add node to start building your game.	Используйте «Добавить узел», чтобы начать создавать игру.
+User Data	Пользовательские данные
+VCenter Wide	Широко по центру по вертикали
+Value	Значение
+Velocity	Скорость
+Version {}	Версия {}
+Vertical	Вертикально
+Vertical Resize	Изменение размера по вертикали
+Vertical Split	Вертикальное разделение
+View Depth	Глубина вида
+Viewport	Окно просмотра
+Visible	Видимый
+Volume	Громкость
+VoxelGI Albedo	VoxelGI Albedo
+VoxelGI Emission	VoxelGI Emission
+VoxelGI Lighting	VoxelGI Lighting
+VoxelGI/SDFGI Buffer	Буфер VoxelGI/SDFGI
+Wait	Ждать
+Wait time	Время ожидания
+Walks	Идёт
+Way out	Выход
+Website	Сайт
+What the game prints appears here	Здесь появляется то, что печатает игра
+When Moved (Fast)	При перемещении (быстро)
+When Parent Visible	Когда родитель видим
+When Paused	Когда на паузе
+When Touched	Когда касаются
+When Visible	Когда видим
+When the node enters the game	Когда узел входит в игру
+Where the pointer is	Там, где указатель
+Whether a character stands on the floor	Стоит ли персонаж на полу
+Whether an action is held	Удерживается ли действие
+Whether an action was just pressed	Только что ли нажато действие
+Whether an action was just released	Только что ли отпущено действие
+Whether there is a node there	Есть ли там узел
+While playing, {}	Во время воспроизведения: {}
+Width	Ширина
+Width Controls Height	Ширина задаёт высоту
+Window Menu	Меню «Окно»
+Window controls	Элементы управления окном
+Windowed	В окне
+Wireframe	Каркас
+Word	Слово
+Word (Smart)	Слово (умно)
+Word Ellipsis	Многоточие по словам
+Word Ellipsis (6+ Characters)	Многоточие по словам (от 6 символов)
+Word Ellipsis (Always)	Многоточие по словам (всегда)
+Words	Слова
+World (Global)	Мир (глобальный)
+Wrap	Перенос
+Write its own script	Написать свой скрипт
+Write to the output	Вывести в консоль
+X-Axis	Ось X
+Y-Axis	Ось Y
+Y-Billboard	Y-Billboard
+Z-Axis	Ось Z
+Zero	Ноль
+Zoom	Масштаб
+a function name	имя функции
+a loop variable	переменная цикла
+a name after `.`	имя после `.`
+a node that is gone	узел, которого больше нет
+a parameter name	имя параметра
+a variable name	имя переменной
+animation	анимация
+bad number	неверное число
+cannot assign to this	сюда нельзя присвоить
+expected `,` or a closing bracket	ожидалось `,` или закрывающая скобка
+expected an expression	ожидалось выражение
+expected the end of the statement	ожидался конец инструкции
+files	файлы
+functions can only be defined at the top level	функции можно определять только на верхнем уровне
+integer is too large	целое число слишком большое
+missing `}`	пропущена `}`
+nested too deeply	слишком глубокая вложенность
+notes	заметки
+script is too large	скрипт слишком большой
+string literal is too long	строковый литерал слишком длинный
+unknown escape	неизвестная escape-последовательность
+unterminated string	незавершённая строка
+{} has no script yet	у {} пока нет скрипта
+{} nodes picked: changes go to those of this class	Выбрано узлов: {}; изменения применятся к узлам этого класса
+{}: the file is too large	{}: файл слишком большой

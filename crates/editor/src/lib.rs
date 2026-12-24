@@ -41,6 +41,12 @@ pub const NODE_KINDS: &[&str] = &[
     "ColorRect",
     "Label",
     "Camera2D",
+    "CanvasModulate",
+    "DirectionalLight2D",
+    "PointLight2D",
+    "LightOccluder2D",
+    "Parallax2D",
+    "VisibleOnScreenNotifier2D",
     "CanvasLayer",
     "RigidBody2D",
     "StaticBody2D",
@@ -75,6 +81,7 @@ pub const NODE_KINDS: &[&str] = &[
     "ConeTwistJoint3D",
     "Generic6DOFJoint3D",
     "AudioStreamPlayer",
+    "AudioStreamPlayer2D",
     "Timer",
 ];
 

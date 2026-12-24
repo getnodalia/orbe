@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
-//! Interface text. English is the key; Spanish comes from the sorted table below.
+//! Interface text. English is the key; Spanish comes from the sorted table below and the other
+//! languages of the Nodalia suite from `i18n/<code>.tsv` (English, a tab, the translation).
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 /// Spanish texts by their English key, sorted by key (a test checks it).
 const SPANISH: &[(&str, &str)] = &[
@@ -59,6 +63,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Align", "Alineación"),
     ("Align to Velocity", "Alinear con la velocidad"),
     ("All", "Todo"),
+    ("All 32 layers", "Las 32 capas"),
     ("All at once", "De golpe"),
     ("Alpha", "Alfa"),
     ("Alpha Edge Blend", "Borde alfa mezclado"),
@@ -128,6 +133,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Bottom Wide", "Lado inferior"),
     ("Bottom and Right", "Abajo y derecha"),
     ("Bottom edge", "Borde inferior"),
+    ("Bottom margin", "Margen inferior"),
     ("Bottom to Top", "De abajo arriba"),
     ("Bounce", "Rebote"),
     ("Boundary", "Contorno"),
@@ -137,6 +143,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Busy", "Ocupado"),
     ("Button Press", "Al pulsar"),
     ("Button Release", "Al soltar"),
+    ("Call a function", "Llamar a una función"),
     ("Call a function later", "Llama a una función más tarde"),
     (
         "Call a function of another script",
@@ -211,6 +218,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Connect…", "Conectar…"),
     ("Constant Color", "Color fijo"),
     ("Container", "Contenedor"),
+    ("Continue", "Continuar"),
     ("Convex solid", "Sólido convexo"),
     ("Conveyor", "Arrastre"),
     ("Copy", "Copiar"),
@@ -271,6 +279,8 @@ const SPANISH: &[(&str, &str)] = &[
         "Drag to turn, Shift-drag to slide, scroll to zoom",
         "Arrastra para girar, Mayús+arrastrar para desplazar, rueda para acercar",
     ),
+    ("Drags sideways", "Arrastra en horizontal"),
+    ("Drags up and down", "Arrastra en vertical"),
     ("Dual Paraboloid", "Doble paraboloide"),
     ("Duplicate", "Duplicar"),
     ("Dynamic", "Dinámico"),
@@ -291,12 +301,14 @@ const SPANISH: &[(&str, &str)] = &[
     ("Enabled", "Activado"),
     ("End", "Fin"),
     ("End to Begin", "Del final al inicio"),
+    ("Ends slowly", "Acaba despacio"),
     ("Energy", "Energía"),
     (
         "Enter is pressed in this field",
         "Se pulsa Intro en este campo",
     ),
     ("Environment", "Entorno"),
+    ("Even", "Uniforme"),
     ("Every frame", "En cada fotograma"),
     ("Exclusive Fullscreen", "Pantalla completa exclusiva"),
     ("Expand", "Expandir"),
@@ -313,8 +325,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("FSR 1.0 (Fast)", "FSR 1.0 (rápido)"),
     ("FSR 2.2 (Slow)", "FSR 2.2 (lento)"),
     ("FXAA (Fast)", "FXAA (rápido)"),
+    ("Fade curve", "Curva de atenuación"),
     ("Far", "Lejos"),
     ("Fastest", "Más rápida"),
+    ("Fewer layers", "Menos capas"),
     ("Field of view", "Campo de visión"),
     ("File", "Archivo"),
     ("File System", "Sistema de archivos"),
@@ -362,6 +376,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Full Rect", "Todo el espacio"),
     ("Fullscreen", "Pantalla completa"),
     ("Function", "Función"),
+    ("Function name", "Nombre de la función"),
     ("Functions", "Funciones"),
     ("Game", "Juego"),
     ("Game view", "Vista del juego"),
@@ -446,6 +461,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Left Hand", "Mano izquierda"),
     ("Left Wide", "Lado izquierdo"),
     ("Left edge", "Borde izquierdo"),
+    ("Left margin", "Margen izquierdo"),
     ("Left to Right", "De izquierda a derecha"),
     ("Left-to-Right", "De izquierda a derecha"),
     ("Length", "Longitud"),
@@ -453,6 +469,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Light", "Claro"),
     ("Light Only", "Solo luz"),
     ("Light and Sky", "Luz y cielo"),
+    ("Light source", "Luz"),
     ("Lighting", "Iluminación"),
     ("Limited", "Con límites"),
     ("Line", "Línea"),
@@ -530,8 +547,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("New scene based on this one", "Nueva escena basada en esta"),
     ("New script", "Nuevo guion"),
     ("Next Frame", "Siguiente fotograma"),
+    ("Next step", "Paso siguiente"),
     ("No errors", "Sin errores"),
     ("No node matches", "Ningún nodo coincide"),
+    ("No variables here", "Aquí no hay variables"),
     ("Nodalia", "Nodalia"),
     ("Node", "Nodo"),
     ("None", "Ninguna"),
@@ -605,6 +624,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Pixels", "Píxeles"),
     ("Plane", "Plano"),
     ("Play", "Jugar"),
+    ("Play a sound", "Reproducir un sonido"),
     ("Play on start", "Empezar sola"),
     ("Play or stop", "Jugar o detener"),
     ("Playing", "Jugando"),
@@ -616,6 +636,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Polygon", "Polígono"),
     ("Position", "Posición"),
     ("Preferences", "Preferencias"),
+    ("Previous step", "Paso anterior"),
     ("Project", "Proyecto"),
     ("Project name", "Nombre del proyecto"),
     ("Project settings", "Ajustes del proyecto"),
@@ -631,6 +652,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Radius", "Radio"),
     ("Range", "Alcance"),
     ("Ray", "Rayo"),
+    ("Reach", "Alcance"),
     ("Reaches", "Alcance"),
     ("Read a property of a node", "Lee una propiedad de un nodo"),
     ("Recessive", "Recesivo"),
@@ -663,6 +685,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Right Wide", "Lado derecho"),
     ("Right click", "Clic derecho"),
     ("Right edge", "Borde derecho"),
+    ("Right margin", "Margen derecho"),
     ("Right to Left", "De derecha a izquierda"),
     ("Right-to-Left", "De derecha a izquierda"),
     ("Ring", "Anillo"),
@@ -755,6 +778,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Skip parent", "Sin el padre"),
     ("Sky Only", "Solo cielo"),
     ("SliderJoint", "Corredera"),
+    ("Slow at both ends", "Despacio en los extremos"),
     ("Slowest", "Más lenta"),
     ("Smallest", "Más pequeña"),
     ("Smart", "Inteligente"),
@@ -767,6 +791,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Solid", "Sólido"),
     ("Solids", "Sólidos"),
     ("Sound", "Sonido"),
+    ("Sound file", "Archivo de sonido"),
     ("Source code", "Código fuente"),
     ("SpecificBone", "Un hueso concreto"),
     ("Speed", "Velocidad"),
@@ -780,6 +805,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Start", "Inicio"),
     ("Starting…", "Iniciando…"),
     ("Starts at", "Empieza en"),
+    ("Starts slowly", "Empieza despacio"),
     ("Static", "Fijo"),
     ("Steepest", "Cuesta máx."),
     ("Steps", "Escalones"),
@@ -787,6 +813,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Stiffness", "Rigidez"),
     ("Stop", "Detener"),
     ("Stop listening to it", "Deja de escucharla"),
+    ("Stopped at line {}", "Parado en la línea {}"),
     ("Straight", "Recta"),
     ("Stream", "Archivo"),
     ("Strength", "Fuerza"),
@@ -915,6 +942,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Top Wide", "Lado superior"),
     ("Top and Left", "Arriba e izquierda"),
     ("Top edge", "Borde superior"),
+    ("Top margin", "Margen superior"),
     ("Top radius", "Radio superior"),
     ("Top to Bottom", "De arriba abajo"),
     ("TouchScreen Only", "Solo pantalla táctil"),
@@ -1062,37 +1090,116 @@ const SPANISH: &[(&str, &str)] = &[
     ),
 ];
 
-/// The interface's language, for the shared banner's own texts.
-pub fn language() -> &'static str {
-    if spanish() {
-        "es"
-    } else {
-        "en"
+/// The languages with a catalog of their own; English is the source and Spanish is [`SPANISH`].
+const CATALOGS: [&str; 28] = [
+    "ar", "bg", "bs", "cs", "da", "de", "fi", "fr", "he", "hu", "id", "it", "ja", "ka", "ko", "nb",
+    "nl", "pl", "pt-br", "ro", "ru", "sr", "sv", "tr", "uk", "vi", "zh-hans", "zh-hant",
+];
+
+fn catalog_text(code: &str) -> &'static str {
+    match code {
+        "ar" => include_str!("i18n/ar.tsv"),
+        "bg" => include_str!("i18n/bg.tsv"),
+        "bs" => include_str!("i18n/bs.tsv"),
+        "cs" => include_str!("i18n/cs.tsv"),
+        "da" => include_str!("i18n/da.tsv"),
+        "de" => include_str!("i18n/de.tsv"),
+        "fi" => include_str!("i18n/fi.tsv"),
+        "fr" => include_str!("i18n/fr.tsv"),
+        "he" => include_str!("i18n/he.tsv"),
+        "hu" => include_str!("i18n/hu.tsv"),
+        "id" => include_str!("i18n/id.tsv"),
+        "it" => include_str!("i18n/it.tsv"),
+        "ja" => include_str!("i18n/ja.tsv"),
+        "ka" => include_str!("i18n/ka.tsv"),
+        "ko" => include_str!("i18n/ko.tsv"),
+        "nb" => include_str!("i18n/nb.tsv"),
+        "nl" => include_str!("i18n/nl.tsv"),
+        "pl" => include_str!("i18n/pl.tsv"),
+        "pt-br" => include_str!("i18n/pt-br.tsv"),
+        "ro" => include_str!("i18n/ro.tsv"),
+        "ru" => include_str!("i18n/ru.tsv"),
+        "sr" => include_str!("i18n/sr.tsv"),
+        "sv" => include_str!("i18n/sv.tsv"),
+        "tr" => include_str!("i18n/tr.tsv"),
+        "uk" => include_str!("i18n/uk.tsv"),
+        "vi" => include_str!("i18n/vi.tsv"),
+        "zh-hans" => include_str!("i18n/zh-hans.tsv"),
+        "zh-hant" => include_str!("i18n/zh-hant.tsv"),
+        _ => "",
     }
 }
 
-/// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
-pub fn spanish() -> bool {
-    ["ORBE_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
-        .iter()
-        .filter_map(|k| std::env::var(k).ok())
-        .find(|v| !v.is_empty())
-        .is_some_and(|v| v.to_ascii_lowercase().starts_with("es"))
+/// A catalog's rows, read once.
+fn catalog(code: &str) -> Option<&'static HashMap<&'static str, &'static str>> {
+    static ROWS: [OnceLock<HashMap<&str, &str>>; CATALOGS.len()] =
+        [const { OnceLock::new() }; CATALOGS.len()];
+    let index = CATALOGS.iter().position(|&c| c == code)?;
+    ROWS.get(index).map(|cell| {
+        cell.get_or_init(|| {
+            catalog_text(code)
+                .lines()
+                .filter_map(|l| l.split_once('\t'))
+                .collect()
+        })
+    })
+}
+
+/// The code a locale tag (`de`, `pt_BR.UTF-8`, `zh-Hant-TW`) names; `en` when there is none.
+fn from_tag(tag: &str) -> &'static str {
+    let tag = tag.split(':').next().unwrap_or_default();
+    let tag = tag.trim().to_ascii_lowercase();
+    let mut parts = tag.split(['-', '_', '.', '@']);
+    match parts.next().unwrap_or_default() {
+        "es" => "es",
+        "nb" | "nn" | "no" => "nb",
+        "iw" => "he",
+        "in" => "id",
+        "pt" => "pt-br",
+        "zh" => {
+            let rest: Vec<&str> = parts.collect();
+            let has = |t: &str| rest.contains(&t);
+            if has("hant") || (!has("hans") && (has("tw") || has("hk") || has("mo"))) {
+                "zh-hant"
+            } else {
+                "zh-hans"
+            }
+        }
+        other => CATALOGS
+            .iter()
+            .find(|&&c| c == other)
+            .copied()
+            .unwrap_or("en"),
+    }
+}
+
+/// The interface language's code, from `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
+pub fn language() -> &'static str {
+    static CURRENT: OnceLock<&str> = OnceLock::new();
+    CURRENT.get_or_init(|| {
+        ["ORBE_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+            .iter()
+            .filter_map(|k| std::env::var(k).ok())
+            .find(|v| !v.is_empty())
+            .map_or("en", |v| from_tag(&v))
+    })
 }
 
 /// `text` in the interface language.
 pub fn tr(text: &str) -> String {
-    translate(text, spanish())
+    translate(text, language())
 }
 
-/// `text` in Spanish when `es`, else as written.
-pub fn translate(text: &str, es: bool) -> String {
-    if es {
+/// `text` in the language of `code`, else as written.
+pub fn translate(text: &str, code: &str) -> String {
+    if code == "es" {
         if let Ok(i) = SPANISH.binary_search_by(|(k, _)| (*k).cmp(text)) {
             if let Some((_, v)) = SPANISH.get(i) {
                 return (*v).to_string();
             }
         }
+    } else if let Some(v) = catalog(code).and_then(|c| c.get(text)) {
+        return (*v).to_string();
     }
     text.to_string()
 }
@@ -1120,8 +1227,40 @@ mod tests {
 
     #[test]
     fn unknown_texts_stay_in_english() {
-        assert_eq!(translate("Hello", true), "Hello");
-        assert_eq!(translate("Undo", true), "Deshacer");
-        assert_eq!(translate("Undo", false), "Undo");
+        assert_eq!(translate("Hello", "es"), "Hello");
+        assert_eq!(translate("Undo", "es"), "Deshacer");
+        assert_eq!(translate("Undo", "en"), "Undo");
+    }
+
+    #[test]
+    fn locale_tags_choose_the_language() {
+        for (tag, code) in [
+            ("de-DE", "de"),
+            ("pt_BR.UTF-8", "pt-br"),
+            ("es_ES", "es"),
+            ("nn_NO", "nb"),
+            ("zh-CN", "zh-hans"),
+            ("zh_TW.UTF-8", "zh-hant"),
+            ("et-EE", "en"),
+        ] {
+            assert_eq!(from_tag(tag), code, "{tag}");
+        }
+    }
+
+    /// A string added without its rows shows in English; a row that exists must be usable.
+    #[test]
+    fn catalog_rows_keep_their_placeholders() {
+        for code in CATALOGS {
+            let rows = catalog(code).expect(code);
+            assert!(!rows.is_empty(), "{code}");
+            for (english, text) in rows {
+                assert!(!text.is_empty(), "{code}: {english}");
+                assert_eq!(
+                    text.matches("{}").count(),
+                    english.matches("{}").count(),
+                    "{code}: {english}"
+                );
+            }
+        }
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Orbe's own image decoding: PNG (all colour types and bit depths, not interlaced), through a
-//! built-in inflate, and JPEG (baseline and progressive). Every input is hostile: sizes are capped
+//! built-in inflate, JPEG (baseline and progressive) and
+//! SVG drawings (see [`decode_svg`]). Every input is hostile: sizes are capped
 //! before anything is allocated, checksums are verified where the format has them, and nothing
 //! panics.
 #![deny(
@@ -15,15 +16,21 @@
 mod inflate;
 mod jpeg;
 mod png;
+mod svg;
+mod svg_shape;
+mod xml;
 
 pub use inflate::{inflate, zlib_decompress};
 pub use jpeg::decode_jpeg;
 pub use png::decode_png;
+pub use svg::decode_svg;
 
-/// Decodes a PNG or JPEG file, told apart by how it starts.
+/// Decodes a PNG, JPEG or SVG file, told apart by how it starts.
 pub fn decode(bytes: &[u8]) -> Result<Image, ImageError> {
     if bytes.starts_with(&[0xff, 0xd8]) {
         decode_jpeg(bytes)
+    } else if svg::looks_like(bytes) {
+        decode_svg(bytes)
     } else {
         decode_png(bytes)
     }

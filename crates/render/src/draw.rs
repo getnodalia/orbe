@@ -2,6 +2,7 @@
 //! Turns a scene tree into a painting-ordered list of shapes.
 
 use crate::clip::Clip;
+use crate::lights::{self, Lighting, MAX_LIGHTS};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
@@ -69,6 +70,30 @@ fn sheet(tree: &SceneTree, node: Handle<Node>) -> ((i64, i64), [f32; 4]) {
         uv.swap(1, 3);
     }
     ((h, v), uv)
+}
+
+/// The part of the image a sprite with `region_enabled` shows: its size in pixels and `uv` (the
+/// frame within it) moved into it. The whole image when it is off or the rectangle is empty.
+fn region(tree: &SceneTree, node: Handle<Node>, whole: Vec2, uv: [f32; 4]) -> (Vec2, [f32; 4]) {
+    let on = matches!(
+        tree.property(node, "region_enabled"),
+        Some(Variant::Bool(true))
+    );
+    let rect = tree
+        .property(node, "region_rect")
+        .and_then(Variant::as_rect);
+    match rect {
+        Some([x, y, w, h]) if on && w > 0.0 && h > 0.0 && whole.x > 0.0 && whole.y > 0.0 => {
+            let across = |u: f32| ((x + u * w) / whole.x).clamp(0.0, 1.0);
+            let down = |v: f32| ((y + v * h) / whole.y).clamp(0.0, 1.0);
+            let [u0, v0, u1, v1] = uv;
+            (
+                Vec2::new(w, h),
+                [across(u0), down(v0), across(u1), down(v1)],
+            )
+        }
+        _ => (whole, uv),
+    }
 }
 
 /// The whole of a texture.
@@ -149,6 +174,8 @@ pub struct DrawList {
     pub items: Vec<DrawItem>,
     /// The active camera, or `None` to look at the origin from the top-left corner of the image.
     pub camera: Option<Camera>,
+    /// How the world is lit, or `None` while no 2D light is on.
+    pub lighting: Option<Lighting>,
 }
 
 fn finite(v: Vec2) -> bool {
@@ -447,6 +474,9 @@ pub(crate) fn build_with_nodes(
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
     let mut popups = Vec::new();
+    let mut lights = Vec::new();
+    let mut walls = Vec::new();
+    let mut sun: Option<[f32; 3]> = None;
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
@@ -641,10 +671,9 @@ pub(crate) fn build_with_nodes(
                     };
                     if let Some(texture) = texture {
                         let (cells, uv) = sheet(tree, f.node);
-                        let natural = Vec2::new(
-                            texture.width() as f32 / cells.0 as f32,
-                            texture.height() as f32 / cells.1 as f32,
-                        );
+                        let whole = Vec2::new(texture.width() as f32, texture.height() as f32);
+                        let (part, uv) = region(tree, f.node, whole, uv);
+                        let natural = Vec2::new(part.x / cells.0 as f32, part.y / cells.1 as f32);
                         let size = vec2(tree, f.node, "size")
                             .filter(|s| s.x > 0.0 && s.y > 0.0)
                             .unwrap_or(natural);
@@ -686,6 +715,22 @@ pub(crate) fn build_with_nodes(
                     tile_items(
                         tree, textures, f.node, world, z, modulate, &mut list, &mut nodes,
                     );
+                }
+                "PointLight2D" if !f.fixed && lights.len() < MAX_LIGHTS => {
+                    lights.extend(lights::point(tree, textures, f.node, world));
+                }
+                "LightOccluder2D" if !f.fixed => {
+                    if let Some(points) = point_list(tree, f.node, "polygon", 2) {
+                        lights::wall(&points, world, &mut walls);
+                    }
+                }
+                "DirectionalLight2D" if !f.fixed => {
+                    if let Some(added) = lights::sun(tree, f.node) {
+                        let sum = sun.get_or_insert([0.0; 3]);
+                        for (s, a) in sum.iter_mut().zip(added) {
+                            *s += a;
+                        }
+                    }
                 }
                 "Camera2D"
                     if list.camera.is_none()
@@ -741,6 +786,33 @@ pub(crate) fn build_with_nodes(
         crate::widgets::draw_popup(tree, &layout, textures, &place, &mut list, &mut nodes);
         for item in list.items.iter_mut().skip(first) {
             item.fixed = fixed;
+        }
+    }
+    // A `CanvasModulate` tints the world; what a canvas layer holds is left as it is.
+    let tint = tree
+        .subtree(tree.root())
+        .into_iter()
+        .filter(|h| tree.node(*h).is_some_and(|n| n.kind() == "CanvasModulate"))
+        .find(|h| orbe_ui::is_shown(tree, *h))
+        .and_then(|h| match tree.property(h, "color") {
+            Some(Variant::Color(c)) => Some(*c),
+            _ => None,
+        });
+    if !lights.is_empty() || sun.is_some() {
+        // Lights add to the darkness, so the tint is applied with them rather than to the items.
+        let dark = tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+        let mut ambient = [dark.r, dark.g, dark.b];
+        for (a, s) in ambient.iter_mut().zip(sun.unwrap_or_default()) {
+            *a += s;
+        }
+        list.lighting = Some(Lighting {
+            ambient,
+            lights,
+            walls,
+        });
+    } else if let Some(tint) = tint {
+        for item in list.items.iter_mut().filter(|i| !i.fixed) {
+            item.color = multiply(item.color, tint);
         }
     }
     let mut pairs: Vec<(DrawItem, Handle<Node>)> = list.items.drain(..).zip(nodes).collect();
@@ -828,6 +900,90 @@ mod tests {
         assert_eq!(list.items.len(), 1);
         let w = list.items[0].world;
         assert_eq!(w.apply(Vec2::new(1.0, 1.0)), Vec2::new(12.0, 7.0));
+    }
+
+    #[test]
+    fn a_point_light_brightens_what_is_near_it_in_a_dark_scene() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(300.0, 1.0)))
+            .unwrap();
+        let lamp = t.add_child(root, "Lamp", "PointLight2D").unwrap();
+        let list = build_draw_list(&t);
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
+        let image = crate::render(&list, 300, 1, black).unwrap();
+        let red = |x: usize| image.pixels()[x * 4];
+        assert!(red(0) > 240, "{}", red(0));
+        assert!(red(0) > red(64) && red(64) > red(100));
+        assert_eq!(red(200), 0);
+        t.set_property(lamp, "enabled", Variant::Bool(false))
+            .unwrap();
+        let off = build_draw_list(&t);
+        assert!(off.lighting.is_none());
+        let sun = t.add_child(root, "Sun", "DirectionalLight2D").unwrap();
+        t.set_property(sun, "energy", Variant::Float(0.5)).unwrap();
+        assert_eq!(build_draw_list(&t).lighting.unwrap().ambient, [0.5; 3]);
+    }
+
+    #[test]
+    fn an_occluder_casts_a_shadow_from_a_light_that_wants_them() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+        )
+        .unwrap();
+        let floor = t.add_child(root, "Floor", "ColorRect").unwrap();
+        t.set_property(floor, "size", Variant::Vec2(Vec2::new(100.0, 40.0)))
+            .unwrap();
+        let lamp = t.add_child(root, "Lamp", "PointLight2D").unwrap();
+        t.set_property(lamp, "position", Variant::Vec2(Vec2::new(10.0, 20.0)))
+            .unwrap();
+        let wall = t.add_child(root, "Wall", "LightOccluder2D").unwrap();
+        let points = [(40.0, 10.0), (44.0, 10.0), (44.0, 30.0), (40.0, 30.0)]
+            .map(|(x, y)| Variant::Vec2(Vec2::new(x, y)));
+        t.set_property(wall, "polygon", Variant::Array(points.to_vec()))
+            .unwrap();
+        let behind = |t: &SceneTree| {
+            let black = Color::new(0.0, 0.0, 0.0, 1.0);
+            let image = crate::render(&build_draw_list(t), 100, 40, black).unwrap();
+            image.pixels()[(20 * 100 + 60) * 4]
+        };
+        assert!(behind(&t) > 100);
+        t.set_property(lamp, "shadow_enabled", Variant::Bool(true))
+            .unwrap();
+        assert_eq!(behind(&t), 0);
+    }
+
+    #[test]
+    fn a_canvas_modulate_tints_the_world_but_not_a_canvas_layer() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let dark = t.add_child(root, "Night", "CanvasModulate").unwrap();
+        t.set_property(
+            dark,
+            "color",
+            Variant::Color(Color::new(0.5, 0.5, 1.0, 1.0)),
+        )
+        .unwrap();
+        t.add_child(root, "World", "ColorRect").unwrap();
+        let over = t.add_child(root, "Over", "CanvasLayer").unwrap();
+        t.add_child(over, "Hud", "ColorRect").unwrap();
+        let list = build_draw_list(&t);
+        let colour = |fixed| list.items.iter().find(|i| i.fixed == fixed).unwrap().color;
+        assert_eq!(colour(false).r, colour(true).r * 0.5);
+        assert_eq!(colour(false).b, colour(true).b);
     }
 
     #[test]
@@ -1018,6 +1174,20 @@ mod tests {
                 "{cells}: {uv:?}"
             );
         }
+        t.set_property(s, "hframes", Variant::Int(2)).unwrap();
+        t.set_property(s, "vframes", Variant::Int(1)).unwrap();
+        t.set_property(s, "frame", Variant::Int(1)).unwrap();
+        t.set_property(s, "region_enabled", Variant::Bool(true))
+            .unwrap();
+        let (whole, _) = shown(&t);
+        let part = [0.0, 0.0, whole.x, whole.y];
+        t.set_property(s, "region_rect", Variant::rect(part))
+            .unwrap();
+        let (size, uv) = shown(&t);
+        assert_eq!(size.x, whole.x / 2.0);
+        assert!(uv.iter().all(|v| (0.0..=1.0).contains(v)), "{uv:?}");
+        t.set_property(s, "region_enabled", Variant::Bool(false))
+            .unwrap();
         t.set_property(s, "hframes", Variant::Str("x".into()))
             .unwrap();
         t.set_property(s, "vframes", Variant::Float(f64::NAN))

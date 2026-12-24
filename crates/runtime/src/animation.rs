@@ -143,21 +143,24 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
             Some("cubic") => Interpolation::Cubic,
             _ => Interpolation::Linear,
         };
-        let keys: Vec<Key> = match t.get("keys") {
+        let (keys, eases): (Vec<Key>, Vec<f32>) = match t.get("keys") {
             Some(Variant::Array(ks)) => ks
                 .iter()
                 .filter_map(|k| match k {
-                    Variant::Dict(k) => Some(Key {
-                        time: num(k.get("time"))?,
-                        value: k.get("value")?.clone(),
-                    }),
+                    Variant::Dict(k) => Some((
+                        Key {
+                            time: num(k.get("time"))?,
+                            value: k.get("value")?.clone(),
+                        },
+                        num(k.get("transition")).unwrap_or(1.0),
+                    )),
                     _ => None,
                 })
-                .collect(),
+                .unzip(),
             _ => continue,
         };
         if let Ok(track) = Track::new(node, property, mode, keys) {
-            let _ = anim.add_track(track);
+            let _ = anim.add_track(track.with_eases(eases));
         }
     }
     Some(anim)

@@ -48,6 +48,11 @@ pub(crate) const CAMERA: &str = "Camera2D";
 /// The mesh that may hold a model with animations of its own.
 pub(crate) const MESH: &str = "MeshInstance3D";
 
+/// The layer that scrolls at its own pace.
+pub(crate) const PARALLAX: &str = "Parallax2D";
+/// What says when it comes into view and leaves it.
+pub(crate) const NOTIFIER: &str = "VisibleOnScreenNotifier2D";
+
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
 
@@ -109,6 +114,7 @@ pub(crate) fn step(
     tree: &mut SceneTree,
     dt: f64,
     clips: &ClipLengths,
+    view: Option<(Vec2, Vec2)>,
 ) -> Vec<(Handle<Node>, &'static str)> {
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
@@ -117,9 +123,15 @@ pub(crate) fn step(
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
             Some(CAMERA) => {
-                smooth(tree, h, dt);
+                let half = view.map(|(least, most)| (most - least) * 0.5);
+                smooth(tree, h, dt, half);
                 None
             }
+            Some(PARALLAX) => {
+                scroll(tree, h, view);
+                None
+            }
+            Some(NOTIFIER) => noticed(tree, h, view),
             _ => None,
         };
         finished.extend(ended.map(|function| (h, function)));
@@ -127,21 +139,125 @@ pub(crate) fn step(
     finished
 }
 
-/// Brings a smoothed camera nearer to where it is, and leaves the others where they are.
-fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
-    if !flag(tree, h, "position_smoothing_enabled", false) {
+/// Where a camera that may be dragged along wants to look: its anchor moves only when the node
+/// leaves the box its margins make around it, each margin a part of half the view (`view`).
+fn dragged(tree: &mut SceneTree, h: Handle<Node>, target: Vec2, view: Option<Vec2>) -> Vec2 {
+    let x = flag(tree, h, "drag_horizontal_enabled", false);
+    let y = flag(tree, h, "drag_vertical_enabled", false);
+    // With no view yet there is nothing to measure the margins by.
+    let Some(half) = view.filter(|_| x || y) else {
+        return target;
+    };
+    let mut at = point(tree, h, "drag_center").unwrap_or(target);
+    let margin =
+        |tree: &SceneTree, key, half: f32| number(tree, h, key, 0.2).clamp(0.0, 1.0) as f32 * half;
+    at.x = if x {
+        let low = margin(tree, "drag_left_margin", half.x);
+        let high = margin(tree, "drag_right_margin", half.x);
+        at.x.clamp(target.x - high, target.x + low)
+    } else {
+        target.x
+    };
+    at.y = if y {
+        let low = margin(tree, "drag_top_margin", half.y);
+        let high = margin(tree, "drag_bottom_margin", half.y);
+        at.y.clamp(target.y - high, target.y + low)
+    } else {
+        target.y
+    };
+    let _ = tree.set_property(h, "drag_center", Variant::Vec2(at));
+    at
+}
+
+fn point(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
+    match tree.property(h, key) {
+        Some(Variant::Vec2(v)) if v.x.is_finite() && v.y.is_finite() => Some(*v),
+        _ => None,
+    }
+}
+
+/// Brings a camera that is smoothed or dragged to where it looks, and leaves the others where
+/// they are.
+fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
+    let smoothed = flag(tree, h, "position_smoothing_enabled", false);
+    let drags = flag(tree, h, "drag_horizontal_enabled", false)
+        || flag(tree, h, "drag_vertical_enabled", false);
+    if !smoothed && !drags {
         return;
     }
-    let target = orbe_collision::world_transform(tree, h).origin;
-    let speed = number(tree, h, "position_smoothing_speed", 5.0);
-    let part = (speed * dt).clamp(0.0, 1.0) as f32;
-    // It starts where the camera is, so the game does not open with a sweep.
-    let at = match tree.property(h, "screen_center") {
-        Some(Variant::Vec2(v)) if v.x.is_finite() && v.y.is_finite() => *v,
-        _ => target,
+    let origin = orbe_collision::world_transform(tree, h).origin;
+    let target = dragged(tree, h, origin, view);
+    let next = if smoothed {
+        let speed = number(tree, h, "position_smoothing_speed", 5.0);
+        let part = (speed * dt).clamp(0.0, 1.0) as f32;
+        // It starts where the camera is, so the game does not open with a sweep.
+        let at = point(tree, h, "screen_center").unwrap_or(target);
+        at + (target - at) * part
+    } else {
+        target
     };
-    let next = at + (target - at) * part;
     let _ = tree.set_property(h, "screen_center", Variant::Vec2(next));
+}
+
+/// Moves a parallax layer with the view: at a `scroll_scale` of 1 it stays with the world, at
+/// 0 it stays with the screen. Its own position, as the scene had it, is where it starts.
+fn scroll(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
+    let Some((least, _)) = view else {
+        return;
+    };
+    let home = point(tree, h, "parallax_home")
+        .or_else(|| point(tree, h, "position"))
+        .unwrap_or(Vec2::ZERO);
+    let _ = tree.set_property(h, "parallax_home", Variant::Vec2(home));
+    let scale = point(tree, h, "scroll_scale").unwrap_or(Vec2::new(1.0, 1.0));
+    let offset = point(tree, h, "scroll_offset").unwrap_or(Vec2::ZERO);
+    let at = home + offset + Vec2::new(least.x * (1.0 - scale.x), least.y * (1.0 - scale.y));
+    if at.is_finite() {
+        let _ = tree.set_property(h, "position", Variant::Vec2(at));
+    }
+}
+
+/// The corner and the size of a notifier's `rect`, as imported or as a list of four numbers.
+fn noticed_rect(tree: &SceneTree, h: Handle<Node>) -> (Vec2, Vec2) {
+    match tree.property(h, "rect").and_then(Variant::as_rect) {
+        Some([x, y, w, height]) => (Vec2::new(x, y), Vec2::new(w, height)),
+        None => (Vec2::new(-10.0, -10.0), Vec2::new(20.0, 20.0)),
+    }
+}
+
+/// Whether a notifier's rectangle has come into the view or left it since the last update.
+fn noticed(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    view: Option<(Vec2, Vec2)>,
+) -> Option<&'static str> {
+    let (least, most) = view?;
+    let world = orbe_collision::world_transform(tree, h);
+    let (at, size) = noticed_rect(tree, h);
+    let corners = [
+        Vec2::ZERO,
+        Vec2::new(size.x, 0.0),
+        Vec2::new(0.0, size.y),
+        size,
+    ]
+    .map(|corner| world.apply(at + corner));
+    let low = corners
+        .iter()
+        .fold(corners[0], |a, b| Vec2::new(a.x.min(b.x), a.y.min(b.y)));
+    let high = corners
+        .iter()
+        .fold(corners[0], |a, b| Vec2::new(a.x.max(b.x), a.y.max(b.y)));
+    let now = low.x < most.x && high.x > least.x && low.y < most.y && high.y > least.y;
+    let before = flag(tree, h, "on_screen", false);
+    if now == before {
+        return None;
+    }
+    let _ = tree.set_property(h, "on_screen", Variant::Bool(now));
+    Some(if now {
+        "_screen_entered"
+    } else {
+        "_screen_exited"
+    })
 }
 
 fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
@@ -284,7 +400,7 @@ mod tests {
     }
 
     fn step_with(t: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
-        step(t, dt, &ClipLengths::new())
+        step(t, dt, &ClipLengths::new(), None)
     }
 
     #[test]
@@ -301,10 +417,13 @@ mod tests {
         }
         let waves = BTreeMap::from([("wave".to_string(), 1.0)]);
         let clips = ClipLengths::from([(mesh.to_string(), waves)]);
-        assert!(step(&mut t, 0.6, &clips).is_empty());
-        assert_eq!(step(&mut t, 0.6, &clips), [(m, "_animation_finished")]);
+        assert!(step(&mut t, 0.6, &clips, None).is_empty());
+        assert_eq!(
+            step(&mut t, 0.6, &clips, None),
+            [(m, "_animation_finished")]
+        );
         assert_eq!(t.property(m, "model_time"), Some(&Variant::Float(1.0)));
-        assert!(step(&mut t, 0.6, &clips).is_empty());
+        assert!(step(&mut t, 0.6, &clips, None).is_empty());
     }
 
     #[test]
@@ -350,6 +469,71 @@ mod tests {
         set(&mut t, f, "loop", Variant::Bool(true));
         step_with(&mut t, 0.5);
         assert_eq!(place(&t), Vec2::new(5.0, 0.0));
+    }
+
+    #[test]
+    fn a_dragged_camera_waits_until_the_node_leaves_its_margins() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let camera = t.add_child(root, "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "drag_horizontal_enabled",
+            Variant::Bool(true),
+        );
+        let view = Some((Vec2::new(-100.0, -50.0), Vec2::new(100.0, 50.0)));
+        let look = |t: &mut SceneTree, x: f32| {
+            set(t, camera, "position", Variant::Vec2(Vec2::new(x, 3.0)));
+            step(t, 0.1, &ClipLengths::new(), view);
+            t.property(camera, "screen_center").cloned()
+        };
+        let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 3.0)));
+        assert_eq!(look(&mut t, 0.0), at(0.0));
+        // Within a fifth of half the view it stays; past it, it is pulled along.
+        assert_eq!(look(&mut t, 15.0), at(0.0));
+        assert_eq!(look(&mut t, 50.0), at(30.0));
+        assert_eq!(look(&mut t, 0.0), at(20.0));
+    }
+
+    #[test]
+    fn a_parallax_layer_scrolls_and_a_notifier_tells_when_it_is_seen() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let layer = t.add_child(root, "Far", "Parallax2D").unwrap();
+        set(
+            &mut t,
+            layer,
+            "scroll_scale",
+            Variant::Vec2(Vec2::new(0.5, 1.0)),
+        );
+        set(
+            &mut t,
+            layer,
+            "position",
+            Variant::Vec2(Vec2::new(10.0, 0.0)),
+        );
+        let seen = t
+            .add_child(root, "Seen", "VisibleOnScreenNotifier2D")
+            .unwrap();
+        set(
+            &mut t,
+            seen,
+            "position",
+            Variant::Vec2(Vec2::new(250.0, 50.0)),
+        );
+        let at = |t: &mut SceneTree, x: f32| {
+            let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
+            step(t, 0.1, &ClipLengths::new(), view)
+        };
+        assert!(at(&mut t, 0.0).is_empty());
+        assert_eq!(at(&mut t, 100.0), [(seen, "_screen_entered")]);
+        assert_eq!(
+            t.property(layer, "position"),
+            Some(&Variant::Vec2(Vec2::new(60.0, 0.0)))
+        );
+        assert!(at(&mut t, 100.0).is_empty());
+        assert_eq!(at(&mut t, 400.0), [(seen, "_screen_exited")]);
     }
 
     #[test]

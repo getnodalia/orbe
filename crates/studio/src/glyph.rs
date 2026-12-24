@@ -88,6 +88,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "Node3D" => "axis",
         "MeshInstance3D" => "cube",
         "DirectionalLight3D" => "sun",
+        "LightOccluder2D" => "square",
         _ if kind.contains("Light") => "bulb",
         _ if kind.contains("Camera") => "camera",
         _ if kind.contains("Body") => "disc",

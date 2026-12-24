@@ -309,6 +309,7 @@ mod tests {
         let list = DrawList {
             items: vec![item(0.0, 1.0), item(5.0, 0.0), item(8.0, 0.5)],
             camera: None,
+            lighting: None,
         };
         let m = build_mesh(&list, 16, 16);
         assert_eq!(m.len(), 12);
@@ -351,6 +352,7 @@ mod tests {
                 rect(15.0),
             ],
             camera: None,
+            lighting: None,
         };
         let b = build_batches(&list, 32, 32);
         assert_eq!(b.len(), 4);
@@ -381,6 +383,7 @@ mod tests {
                 fixed: false,
             }],
             camera: None,
+            lighting: None,
         };
         assert!(build_batches(&list, 8, 8).is_empty());
     }

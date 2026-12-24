@@ -117,7 +117,7 @@ pub fn locate(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, 
         root,
         scene_folder,
         value,
-        &["png", "jpg", "jpeg"],
+        &["png", "jpg", "jpeg", "svg"],
         "PNG and JPEG images",
     )
 }

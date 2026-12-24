@@ -33,7 +33,7 @@ impl Kind {
         match extension.as_deref() {
             Some("orbe") if !path.ends_with(orbe_project::FILE_NAME) => Kind::Scene,
             Some("tscn" | "scn") => Kind::Scene,
-            Some("png" | "jpg" | "jpeg") => Kind::Image,
+            Some("png" | "jpg" | "jpeg" | "svg") => Kind::Image,
             _ if crate::models::is_model(path) => Kind::Model,
             _ => Kind::Other,
         }

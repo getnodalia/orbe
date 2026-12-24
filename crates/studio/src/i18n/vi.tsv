@@ -1,0 +1,840 @@
+1 Shadow	1 bóng
+1024 Shadows	1024 bóng
+16 Shadows	16 bóng
+16x (Slow)	16× (Chậm)
+256 Shadows	256 bóng
+2D	2D
+2× (Average)	2× (Trung bình)
+2× (Faster)	2× (Nhanh hơn)
+3D	3D
+3D model	Mô hình 3D
+3D model from a file…	Mô hình 3D từ tệp…
+4 Shadows	4 bóng
+4× (Fast)	4× (Nhanh)
+4× (Slow)	4× (Chậm)
+64 Shadows	64 bóng
+6DOFJoint	6DOFJoint
+8× (Average)	8× (Trung bình)
+8× (Slowest)	8× (Chậm nhất)
+A body or area comes into this area	Một vật thể hoặc vùng đi vào vùng này
+A body or area leaves this area	Một vật thể hoặc vùng rời khỏi vùng này
+A direction from four actions	Một hướng từ bốn hành động
+A number at random between two	Một số ngẫu nhiên giữa hai số
+A scene cannot hold itself	Một cảnh không thể chứa chính nó
+A script can call	Một script có thể gọi
+About {}	Giới thiệu về {}
+Absolute	Tuyệt đối
+Accessibility	Trợ năng
+Active	Đang hoạt động
+Add	Thêm
+Add Upward Velocity	Thêm vận tốc hướng lên
+Add Velocity	Thêm vận tốc
+Add action	Thêm hành động
+Add autoload	Thêm autoload
+Add key	Thêm khóa
+Add node	Thêm nút
+Add property	Thêm thuộc tính
+Add to group	Thêm vào nhóm
+Added {}	Đã thêm {}
+Align	Căn chỉnh
+Align to Velocity	Căn theo vận tốc
+All	Tất cả
+All at once	Tất cả cùng lúc
+Alpha	Alpha
+Alpha Edge Blend	Hòa trộn viền alpha
+Alpha Edge Clip	Cắt viền alpha
+Alpha Hash	Băm alpha
+Always	Luôn luôn
+Always (Slow)	Luôn luôn (Chậm)
+Always Show	Luôn hiển thị
+Ambient light	Ánh sáng môi trường
+Amount	Số lượng
+An item of this list is chosen	Một mục trong danh sách này được chọn
+Anchors	Neo
+Angle	Góc
+Animating	Đang hoạt hình
+Animation	Hoạt ảnh
+Another scene…	Cảnh khác…
+Another tab is shown	Một thẻ khác được hiển thị
+Any	Bất kỳ
+Appearance	Giao diện
+Application Menu	Menu ứng dụng
+Arbitrary	Tùy ý
+Area	Vùng
+AreaLight3D Atlas	Atlas AreaLight3D
+AreaLight3D Cluster	Cụm AreaLight3D
+Arrow	Mũi tên
+Assertive	Quyết đoán
+At rest	Đang nghỉ
+At the end	Ở cuối
+At the end and expand	Ở cuối và mở rộng
+At the start	Ở đầu
+Attenuation	Suy giảm
+Auto	Tự động
+Autoloads	Autoload
+Autoplay	Tự động phát
+Autostart	Tự động khởi chạy
+Back	Quay lại
+Base colour	Màu cơ bản
+Based on Application Locale	Theo ngôn ngữ ứng dụng
+Based on System Locale	Theo ngôn ngữ hệ thống
+Basis	Cơ sở
+Before every physics step	Trước mỗi bước vật lý
+Begin	Bắt đầu
+Begin to End	Từ đầu đến cuối
+Bevel	Vát cạnh
+Bilinear (Fastest)	Song tuyến tính (Nhanh nhất)
+Bilinear (Left and Right)	Song tuyến tính (Trái và phải)
+Bilinear (Top and Bottom)	Song tuyến tính (Trên và dưới)
+Billboard	Billboard
+Block	Khối
+Blue	Xanh dương
+Body A	Vật thể A
+Body B	Vật thể B
+Both	Cả hai
+Both sides	Cả hai mặt
+Bottom	Dưới
+Bottom Left	Dưới trái
+Bottom Right	Dưới phải
+Bottom Wide	Dưới rộng
+Bottom and Right	Dưới và phải
+Bottom edge	Cạnh dưới
+Bottom margin	Lề dưới
+Bottom to Top	Từ dưới lên trên
+Bounce	Nảy
+Boundary	Ranh giới
+Boundless ground	Mặt đất vô hạn
+Box	Hộp
+Box (Local)	Hộp (Cục bộ)
+Busy	Bận
+Button Press	Nhấn nút
+Button Release	Nhả nút
+Call a function	Gọi một hàm
+Call a function later	Gọi một hàm sau
+Call a function of another script	Gọi một hàm của script khác
+Calls and sounds	Lệnh gọi và âm thanh
+Camera	Camera
+Can Drop	Có thể thả
+Can be seen	Có thể thấy
+Cancel	Hủy
+Cannot find the editor's folder	Không tìm thấy thư mục của trình chỉnh sửa
+Canvas Items	Mục canvas
+Capsule	Viên nang
+Cast Ray	Bắn tia
+Cast Shape	Bắn hình
+Center	Giữa
+Center Bottom	Giữa dưới
+Center Left	Giữa trái
+Center Right	Giữa phải
+Center Top	Giữa trên
+Center of Main Window Screen	Giữa màn hình cửa sổ chính
+Center of Other Screen	Giữa màn hình khác
+Center of Primary Screen	Giữa màn hình chính
+Center of Screen With Keyboard Focus	Giữa màn hình đang có tiêu điểm bàn phím
+Center of Screen With Mouse Pointer	Giữa màn hình có con trỏ chuột
+Centered	Căn giữa
+Centred	Căn giữa
+Centred and expand	Căn giữa và mở rộng
+Change a property of a node	Đổi một thuộc tính của nút
+Character	Nhân vật
+Characters After Shaping	Ký tự sau khi định hình
+Characters Before Shaping	Ký tự trước khi định hình
+Circ	Circ
+Circle	Hình tròn
+Clamp to Border	Kẹp vào viền
+Clamp to Edge	Kẹp vào cạnh
+Click	Nhấp
+Clip + Draw	Cắt + vẽ
+Clip Only	Chỉ cắt
+Clockwise	Theo chiều kim đồng hồ
+Clockwise and Counter Clockwise	Theo và ngược chiều kim đồng hồ
+Close	Đóng
+Closed	Đã đóng
+Collision	Va chạm
+Colour	Màu
+Colour at the end	Màu ở cuối
+Columns	Cột
+Combine	Kết hợp
+Combine-Replace	Kết hợp-thay thế
+Cone (Local)	Hình nón (Cục bộ)
+ConeJoint	ConeJoint
+Conform to controller	Khớp với bộ điều khiển
+Connect	Kết nối
+Connect…	Kết nối…
+Constant Color	Màu không đổi
+Container	Vùng chứa
+Continue	Tiếp tục
+Convex solid	Khối lồi
+Conveyor	Băng chuyền
+Copy	Sao chép
+Corridorfunnel	Corridorfunnel
+Could not start the export	Không thể bắt đầu xuất
+Counter Clockwise	Ngược chiều kim đồng hồ
+Cover	Phủ
+Create an animation to move the nodes beside this player	Tạo một hoạt ảnh để di chuyển các nút bên cạnh trình phát này
+Cross	Chữ thập
+Cube	Khối lập phương
+Cubic	Bậc ba
+Custom	Tùy chỉnh
+Custom Color	Màu tùy chỉnh
+Custom Sky	Bầu trời tùy chỉnh
+Cut	Cắt
+Cylinder	Hình trụ
+Cylinder (Local)	Hình trụ (Cục bộ)
+Damping	Giảm chấn
+Dark	Tối
+Dead zone	Vùng chết
+Decal Atlas	Atlas decal
+Decal Cluster	Cụm decal
+Default	Mặc định
+Deferred	Hoãn
+Delete	Xóa
+Delete animation	Xóa hoạt ảnh
+Delete key	Xóa khóa
+Dependencies	Phụ thuộc
+Depth	Độ sâu
+Desktop	Máy tính để bàn
+Directed Points	Các điểm có hướng
+Direction	Hướng
+Directional Shadow Map	Bản đồ bóng định hướng
+Directional Shadow Splits	Phân chia bóng định hướng
+Disable Mesh LOD	Tắt LOD lưới
+Disabled	Tắt
+Disabled (Fastest)	Tắt (Nhanh nhất)
+Discard	Loại bỏ
+Distance	Khoảng cách
+Do Nothing	Không làm gì
+Dominant	Chiếm ưu thế
+Dots	Chấm
+Double-Sided	Hai mặt
+Double-click to add to the scene	Nhấp đúp để thêm vào cảnh
+Double-click to open	Nhấp đúp để mở
+Drag	Kéo
+Drag Center	Kéo từ tâm
+Drag to turn, Shift-drag to slide, scroll to zoom	Kéo để xoay, Shift + kéo để trượt, cuộn để thu phóng
+Drags sideways	Kéo sang ngang
+Drags up and down	Kéo lên và xuống
+Dual Paraboloid	Paraboloid kép
+Duplicate	Nhân bản
+Dynamic	Động
+Edge fade	Mờ viền
+Edgecentered	Edgecentered
+Edges	Cạnh
+Edit	Chỉnh sửa
+Edit script	Chỉnh sửa script
+Elastic	Đàn hồi
+Ellipsis	Dấu ba chấm
+Ellipsis (6+ Characters)	Dấu ba chấm (từ 6 ký tự)
+Ellipsis (Always)	Dấu ba chấm (luôn luôn)
+Ellipsoid (Local)	Ellipsoid (Cục bộ)
+Email	Email
+Emitting	Đang phát xạ
+Empty a cell of a layer	Xóa một ô của lớp
+Empty scene	Cảnh trống
+Enabled	Đã bật
+End	Kết thúc
+End to Begin	Từ cuối đến đầu
+Ends slowly	Kết thúc chậm
+Energy	Năng lượng
+Enter is pressed in this field	Nhấn Enter trong trường này
+Environment	Môi trường
+Even	Chẵn
+Every frame	Mỗi khung hình
+Exclusive Fullscreen	Toàn màn hình độc quyền
+Expand	Mở rộng
+Expected {}	Mong đợi {}
+Expo	Mũ
+Export game	Xuất trò chơi
+Export the model as a .glb file, or move it into the project	Xuất mô hình thành tệp .glb hoặc chuyển vào dự án
+Exported {}	Đã xuất {}
+Exporting the game	Đang xuất trò chơi
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (Nhanh)
+FSR 2.2 (Slow)	FSR 2.2 (Chậm)
+FXAA (Fast)	FXAA (Nhanh)
+Far	Xa
+Fastest	Nhanh nhất
+Field of view	Góc nhìn
+File	Tệp
+File System	Hệ thống tệp
+Files	Tệp
+Fill	Tô đầy
+Fill (F)	Tô đầy (F)
+Fill and expand	Tô đầy và mở rộng
+Filter	Bộ lọc
+First frame	Khung hình đầu
+Fit	Vừa khít
+Fit Height	Vừa chiều cao
+Fit Height Proportional	Vừa chiều cao theo tỷ lệ
+Fit Width	Vừa chiều rộng
+Fit Width Proportional	Vừa chiều rộng theo tỷ lệ
+Fit to LineEdit	Vừa với LineEdit
+Fit to Text	Vừa với văn bản
+Fixed	Cố định
+Fixed Top Left	Cố định trên trái
+Flip horizontally	Lật ngang
+Flip vertically	Lật dọc
+Floating	Nổi
+Floats	Trôi nổi
+Floor hold	Giữ trên mặt đất
+Following	Theo sau
+Following a path	Theo một đường dẫn
+Follows smoothly	Theo mượt
+Font	Phông chữ
+Forbidden	Bị cấm
+Force Continuous	Buộc liên tục
+Force Hide	Buộc ẩn
+Force Show	Buộc hiển thị
+Fractional	Phân số
+Frame	Khung hình
+Frames	Khung hình
+Frames per second	Khung hình mỗi giây
+Friction	Ma sát
+From	Từ
+From -1 to 1 between two actions	Từ -1 đến 1 giữa hai hành động
+Frozen	Đóng băng
+Frustum	Hình chóp cụt
+Full	Đầy đủ
+Full Rect	Hình chữ nhật đầy đủ
+Fullscreen	Toàn màn hình
+Function	Hàm
+Function name	Tên hàm
+Functions	Các hàm
+Game	Trò chơi
+Game view	Chế độ xem trò chơi
+General	Chung
+Give the layer a texture or a colour in the inspector	Gán cho lớp một kết cấu hoặc màu trong trình kiểm tra
+Give the signal and the function a name	Đặt tên cho tín hiệu và hàm
+Glyphs (Layout Direction)	Glyph (hướng bố cục)
+Glyphs (Left-to-Right)	Glyph (trái sang phải)
+Glyphs (Right-to-Left)	Glyph (phải sang trái)
+Go to another scene	Chuyển sang cảnh khác
+Gravity	Trọng lực
+Green	Xanh lá
+Grounded	Trên mặt đất
+Group name	Tên nhóm
+Groups	Nhóm
+HCenter Wide	Giữa ngang, rộng
+Height	Chiều cao
+Height Controls Width	Chiều cao quyết định chiều rộng
+Help	Trợ giúp
+Help Menu	Menu trợ giúp
+Hidden	Ẩn
+Hidden and Collapsed	Ẩn và thu gọn
+Hide	Ẩn
+High	Cao
+HingeJoint	HingeJoint
+Horizontal Resize	Đổi kích thước theo chiều ngang
+Horizontal Split	Chia ngang
+Humanoid	Hình người
+I-Beam	Con trỏ văn bản
+Idle	Nhàn rỗi
+Ignore	Bỏ qua
+Ignore Size	Bỏ qua kích thước
+Image	Hình ảnh
+Immediate	Ngay lập tức
+Imported {}	Đã nhập {}
+In	Vào trong
+InOut	InOut
+Index	Chỉ mục
+Inherit	Kế thừa
+Inherited	Đã kế thừa
+Inputs	Đầu vào
+Inspector	Trình kiểm tra
+Integer	Số nguyên
+Interface	Giao diện
+Internal Buffer	Bộ đệm nội bộ
+Intersection	Giao
+Inverse	Nghịch đảo
+Inverse Square	Bình phương nghịch đảo
+Is on	Đang bật
+It cannot be moved there	Không thể di chuyển đến đó
+Joint	Khớp
+Jumps	Nhảy
+Keep	Giữ
+Keep Active	Giữ hoạt động
+Keep Aspect	Giữ tỷ lệ
+Keep Aspect Centered	Giữ tỷ lệ, căn giữa
+Keep Aspect Covered	Giữ tỷ lệ, phủ kín
+Keep Centered	Giữ căn giữa
+Keep Height	Giữ chiều cao
+Keep Size	Giữ kích thước
+Keep Width	Giữ chiều rộng
+Keep the banner on screen	Giữ biểu ngữ trên màn hình
+KeepActive	KeepActive
+Keyboard shortcuts	Phím tắt
+Kind	Loại
+Kinematic	Động học
+Landscape	Ngang
+Largest	Lớn nhất
+Last frame	Khung hình cuối
+Layer	Lớp
+Least braking	Phanh ít nhất
+Left	Trái
+Left Hand	Tay trái
+Left Wide	Trái rộng
+Left edge	Cạnh trái
+Left margin	Lề trái
+Left to Right	Từ trái sang phải
+Left-to-Right	Trái sang phải
+Length	Độ dài
+Lifetime	Vòng đời
+Light	Ánh sáng
+Light Only	Chỉ ánh sáng
+Light and Sky	Ánh sáng và bầu trời
+Lighting	Chiếu sáng
+Limited	Giới hạn
+Line	Đường
+Line {}	Dòng {}
+Linear	Tuyến tính
+Linear Mipmap	Mipmap tuyến tính
+Linear Mipmap Anisotropic	Mipmap dị hướng tuyến tính
+Lines	Các đường
+List	Danh sách
+Listen to a signal of a node	Lắng nghe một tín hiệu của nút
+Loading banner	Biểu ngữ tải
+Local Billboard	Billboard cục bộ
+Logarithmic	Logarit
+Looks at	Nhìn về phía
+Loop	Lặp
+Low	Thấp
+Made of	Được làm từ
+Main Diagonal Resize	Đổi kích thước theo đường chéo chính
+Main Thread	Luồng chính
+Main menu	Menu chính
+Main scene	Cảnh chính
+Make Static	Đặt tĩnh
+Margin	Lề
+Mass	Khối lượng
+Material	Vật liệu
+Maximize	Phóng to
+Maximize First	Phóng to trước
+Maximized	Đã phóng to
+Medium	Trung bình
+Mesh	Mesh
+MetalFX (Spatial - Fast)	MetalFX (Không gian - Nhanh)
+MetalFX (Temporal - Slow)	MetalFX (Thời gian - Chậm)
+Metallic	Kim loại
+Middle	Giữa
+Minimize	Thu nhỏ
+Minimized	Đã thu nhỏ
+Mirror	Gương
+Mirror Clamp to Edge	Gương kẹp theo cạnh
+Mirrored Repeat	Gương lặp lại
+Mix	Trộn
+Moment (s)	Thời điểm (s)
+More properties	Thêm thuộc tính
+Most braking	Phanh mạnh nhất
+Motion Vectors	Vectơ chuyển động
+Motor	Động cơ
+Move	Di chuyển
+Move (V)	Di chuyển (V)
+Move a character, sliding along walls	Di chuyển nhân vật, trượt dọc theo tường
+Move a tile layer	Di chuyển một lớp ô
+Move to	Di chuyển đến
+Move until something is hit	Di chuyển cho đến khi va vào thứ gì đó
+Moved; {} scenes updated	Đã di chuyển; đã cập nhật {} cảnh
+Moves	Chuyển động
+Multi	Đa
+Multiline	Nhiều dòng
+Name	Tên
+Near	Gần
+Nearest	Gần nhất
+Nearest (Fastest)	Gần nhất (Nhanh nhất)
+Nearest Mipmap	Mipmap gần nhất
+Nearest Mipmap Anisotropic	Mipmap dị hướng gần nhất
+Never	Không bao giờ
+Never Show	Không bao giờ hiển thị
+New	Mới
+New action	Hành động mới
+New scene based on this one	Cảnh mới dựa trên cảnh này
+New script	Script mới
+Next Frame	Khung hình tiếp theo
+No errors	Không có lỗi
+No node matches	Không có nút nào khớp
+No variables here	Không có biến nào ở đây
+Nodalia	Nodalia
+Node	Nút
+None	Không có
+None (Fast)	Không có (Nhanh)
+None set	Chưa đặt
+Normal Buffer	Bộ đệm pháp tuyến
+Nothing closes this space in	Không có gì đóng khoảng không này trong
+Nothing is connected to this node's signals	Chưa có gì được kết nối với tín hiệu của nút này
+Nothing is selected	Chưa chọn gì
+Number	Số
+Occlusion Culling Buffer	Bộ đệm loại bỏ khuất
+Off	Tắt
+Offset	Độ lệch
+OmniLight3D Cluster	Cụm OmniLight3D
+On	Bật
+On Hover	Khi rê chuột
+Once	Một lần
+Once (Fast)	Một lần (Nhanh)
+One	Một
+One shot	Phát một lần
+One way	Một chiều
+Opaque Pre-Pass	Pre-pass không trong suốt
+Open	Mở
+Open Any	Mở bất kỳ
+Open File	Mở tệp
+Open Files	Mở các tệp
+Open Folder	Mở thư mục
+Opened {}	Đã mở {}
+Orbe scene	Cảnh Orbe
+Oriented	Theo hướng
+Orthogonal	Trực giao
+Orthogonal (Fast)	Trực giao (Nhanh)
+Out	Ra
+OutIn	OutIn
+Output	Đầu ra
+Overdraw	Vẽ đè
+Overlay	Lớp phủ
+PCF13 (Slow)	PCF13 (Chậm)
+PCF5 (Average)	PCF5 (Trung bình)
+PSSM 2 Splits (Average)	PSSM 2 phân đoạn (Trung bình)
+PSSM 4 Splits (Slow)	PSSM 4 phân đoạn (Chậm)
+Paint (B)	Tô (B)
+Paint tiles	Tô ô
+Painting with the layer's colour	Tô bằng màu của lớp
+Parent	Cha
+Part of Nodalia · Creator	Một phần của Nodalia · Creator
+Particles	Hạt
+Pass (Propagate Up)	Truyền (lan lên trên)
+Pass through	Xuyên qua
+Password	Mật khẩu
+Paste inside	Dán vào trong
+Path	Đường dẫn
+Pausable	Có thể tạm dừng
+Perspective	Phối cảnh
+Phone	Điện thoại
+Physics	Vật lý
+Pick a node in the scene or in the view	Chọn một nút trong cảnh hoặc trong khung nhìn
+PinJoint	PinJoint
+Pixels	Pixel
+Plane	Mặt phẳng
+Play	Phát
+Play a sound	Phát âm thanh
+Play on start	Phát khi bắt đầu
+Play or stop	Phát hoặc dừng
+Playing	Đang phát
+Plays	Phát
+Point	Điểm
+Pointing Hand	Bàn tay chỉ
+Points	Các điểm
+Polite	Lịch sự
+Polygon	Đa giác
+Position	Vị trí
+Preferences	Tùy chọn
+Project	Dự án
+Project name	Tên dự án
+Project settings	Cài đặt dự án
+Properties	Thuộc tính
+Push a rigid body	Đẩy một vật thể cứng
+Put a scene in the game	Đưa một cảnh vào trò chơi
+Put a tile in a layer	Đặt một ô vào một lớp
+Put it in the open scene	Đặt vào cảnh đang mở
+Quad	Tứ giác
+Quart	Quart
+Quaternion	Quaternion
+Quint	Quint
+Radius	Bán kính
+Range	Phạm vi
+Ray	Tia
+Reaches	Đạt tới
+Read a property of a node	Đọc một thuộc tính của nút
+Recessive	Lặn
+Rect	Hình chữ nhật
+Rectangle	Hình chữ nhật
+Rectangle (R)	Hình chữ nhật (R)
+Red	Đỏ
+Redo	Làm lại
+ReflectionProbe Cluster	Cụm ReflectionProbe
+Remove	Gỡ bỏ
+Remove a point	Gỡ bỏ một điểm
+Rename	Đổi tên
+Renamed; {} scenes updated	Đã đổi tên; đã cập nhật {} cảnh
+Repeat	Lặp lại
+Repeats	Lặp lại
+Replace	Thay thế
+Replace all	Thay thế tất cả
+Replace with	Thay thế bằng
+Replace-Combine	Thay thế-kết hợp
+Reserve	Dự trữ
+Reset	Đặt lại
+Resources	Tài nguyên
+Restore	Khôi phục
+Reverse Lifetime	Vòng đời đảo ngược
+Right	Phải
+Right Hand	Tay phải
+Right Wide	Phải rộng
+Right click	Nhấp chuột phải
+Right edge	Cạnh phải
+Right margin	Lề phải
+Right to Left	Từ phải sang trái
+Right-to-Left	Phải sang trái
+Ring	Vòng
+Rotation	Xoay
+Rotation Only	Chỉ xoay
+Roughness	Độ nhám
+Round	Tròn
+Row	Hàng
+Rows	Các hàng
+SDFGI Cascades	Tầng SDFGI
+SDFGI Probes	Đầu dò SDFGI
+SMAA (Average)	SMAA (Trung bình)
+Sample	Mẫu
+Save	Lưu
+Save as	Lưu thành
+Save project	Lưu dự án
+Save the scene before exporting the game	Lưu cảnh trước khi xuất trò chơi
+Save the scene before opening another one	Lưu cảnh trước khi mở cảnh khác
+Save the scene before renaming files	Lưu cảnh trước khi đổi tên tệp
+Save the scene before renaming or moving files	Lưu cảnh trước khi đổi tên hoặc di chuyển tệp
+Save the scene first, so the model has a project to go in	Lưu cảnh trước để mô hình có dự án để vào
+Save the scene to see its project's files	Lưu cảnh để xem các tệp của dự án
+Saved {}	Đã lưu {}
+Scale	Tỷ lệ
+Scene	Cảnh
+Scene Luminance	Độ sáng cảnh
+Scene file	Tệp cảnh
+Scene inside	Cảnh bên trong
+Scene settings	Cài đặt cảnh
+Scenes to import	Cảnh cần nhập
+Script	Script
+Scroll Pans	Cuộn để di chuyển khung nhìn
+Scroll Zooms	Cuộn để thu phóng
+Search	Tìm kiếm
+Search (Ctrl+F)	Tìm kiếm (Ctrl+F)
+Search nodes	Tìm nút
+Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
+Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
+Segment	Đoạn
+Segments	Các đoạn
+Select a node beside the player to key it	Chọn một nút bên cạnh trình phát để đặt khóa
+Select a node to write its script	Chọn một nút để viết script của nó
+Select a node, put the playhead on a moment and press Add key	Chọn một nút, đặt đầu phát tại một thời điểm và nhấn Thêm khóa
+Self	Chính nó
+Shadow Atlas	Atlas bóng
+Shadows	Bóng
+Shadows Only	Chỉ bóng
+Shape	Hình
+Sharp	Sắc nét
+Show	Hiển thị
+Show Active Only	Chỉ hiển thị những cái đang hoạt động
+Show Always	Luôn hiển thị
+Show Never	Không bao giờ hiển thị
+Signal	Tín hiệu
+Signals	Các tín hiệu
+Sine	Sin
+Single	Đơn
+Size	Kích thước
+Size at the end	Kích thước ở cuối
+Skip parent	Bỏ qua cha
+Sky Only	Chỉ bầu trời
+SliderJoint	SliderJoint
+Slow at both ends	Chậm ở cả hai đầu
+Slowest	Chậm nhất
+Smallest	Nhỏ nhất
+Smart	Thông minh
+Smooth	Mượt
+Snap to the grid while dragging	Bắt vào lưới khi kéo
+Softness	Độ mềm
+Solid	Đặc
+Solids	Các vật thể đặc
+Sound	Âm thanh
+Sound file	Tệp âm thanh
+Source code	Mã nguồn
+SpecificBone	SpecificBone
+Speed	Tốc độ
+Sphere	Hình cầu
+Sphere Surface	Bề mặt hình cầu
+Spin	Quay
+SpotLight3D Cluster	Cụm SpotLight3D
+Spread	Lan rộng
+Spring	Lò xo
+Sprite	Sprite
+Start	Bắt đầu
+Starting…	Đang bắt đầu…
+Starts at	Bắt đầu lúc
+Starts slowly	Bắt đầu chậm
+Static	Tĩnh
+Steepest	Dốc nhất
+Steps	Bước
+Stereo	Âm thanh nổi
+Stiffness	Độ cứng
+Stop	Dừng
+Stop listening to it	Ngừng lắng nghe
+Stopped at line {}	Đã dừng ở dòng {}
+Straight	Thẳng
+Stream	Luồng
+Strength	Cường độ
+Stretch	Kéo giãn
+Sub Thread	Luồng phụ
+Subdivide	Chia nhỏ
+Subtract	Trừ
+Subtraction	Phép trừ
+Surface	Bề mặt
+Surround	Xung quanh
+Swing	Đung đưa
+System	Hệ thống
+Tab to write it	Nhấn Tab để viết
+Take a node out of the game	Đưa một nút ra khỏi trò chơi
+Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
+Tell whoever is connected	Báo cho bên đang kết nối
+Text	Văn bản
+Texture	Kết cấu
+That file is not in the project	Tệp đó không có trong dự án
+That name cannot be used	Tên đó không thể dùng
+The engine calls	Động cơ gọi
+The export stopped	Xuất đã dừng
+The first thing between two points	Điều đầu tiên giữa hai điểm
+The function {} is written twice	Hàm {} được viết hai lần
+The layer holds no more tiles	Lớp không còn ô nào nữa
+The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
+The navigation agent arrives	Tác nhân điều hướng đến nơi
+The nodes of a group	Các nút của một nhóm
+The player is missing: {}	Thiếu trình phát: {}
+The project file keeps its name	Tệp dự án giữ nguyên tên
+The project file stays where it is	Tệp dự án vẫn ở nguyên vị trí
+The scene	Cảnh
+The text of this field changes	Văn bản của trường này thay đổi
+The tile sheet is not loaded	Bảng ô chưa được tải
+The tile sheet is smaller than one tile	Bảng ô nhỏ hơn một ô
+The tile sheet is too large to show	Bảng ô quá lớn để hiển thị
+Theme	Chủ đề
+There are too many models with that name	Có quá nhiều mô hình với tên đó
+There is already a file with that name	Đã có tệp với tên đó
+There is no node to paste	Không có nút nào để dán
+This button is pressed	Nút này đang được nhấn
+This button is switched	Nút này đang được bật
+This folder has more files than are shown	Thư mục này có nhiều tệp hơn số được hiển thị
+This node	Nút này
+This node is in no group	Nút này không thuộc nhóm nào
+This platform has no player to export with	Nền tảng này không có trình phát để xuất
+This script comes from another engine and does not run here	Script này đến từ một động cơ khác và không chạy ở đây
+This slider or bar changes	Thanh trượt hoặc thanh này thay đổi
+This timer runs out	Bộ hẹn giờ này hết giờ
+Thumbnails	Ảnh thu nhỏ
+Tile	Ô
+Tile Fit	Vừa ô
+Tile size	Kích thước ô
+Tiles	Các ô
+Timeline	Dòng thời gian
+Timer	Bộ hẹn giờ
+Tint	Sắc thái
+To	Đến
+Toggle	Bật tắt
+Top	Trên
+Top Left	Trên trái
+Top Right	Trên phải
+Top Wide	Trên rộng
+Top and Left	Trên và trái
+Top edge	Cạnh trên
+Top margin	Lề trên
+Top radius	Bán kính trên
+Top to Bottom	Từ trên xuống dưới
+TouchScreen Only	Chỉ màn hình cảm ứng
+Trails	Vệt
+Transform	Biến đổi
+Trim Characters	Cắt bớt ký tự
+Trim Nothing	Không cắt
+Trim Words	Cắt bớt từ
+Turns from	Quay từ
+Turns to	Quay đến
+Turns with the path	Quay theo đường dẫn
+Twist	Xoắn
+Uncontrolled	Không kiểm soát
+Undo	Hoàn tác
+Unexpected character {}	Ký tự không mong đợi {}
+Union	Hợp
+Unobstructed	Không bị chắn
+Unsaved changes	Thay đổi chưa lưu
+Unshaded	Không đổ bóng
+Until ready	Cho đến khi sẵn sàng
+Untitled	Chưa đặt tên
+Untitled scene	Cảnh chưa đặt tên
+Upright	Thẳng đứng
+Use Add node to start building your game.	Dùng Thêm nút để bắt đầu xây dựng trò chơi của bạn.
+User Data	Dữ liệu người dùng
+VCenter Wide	Giữa dọc, rộng
+Value	Giá trị
+Velocity	Vận tốc
+Version {}	Phiên bản {}
+Vertical	Dọc
+Vertical Resize	Đổi kích thước theo chiều dọc
+Vertical Split	Chia dọc
+View Depth	Độ sâu khung nhìn
+Viewport	Khung nhìn
+Visible	Hiển thị
+Volume	Âm lượng
+VoxelGI Albedo	VoxelGI Albedo
+VoxelGI Emission	VoxelGI Emission
+VoxelGI Lighting	VoxelGI Lighting
+VoxelGI/SDFGI Buffer	Bộ đệm VoxelGI/SDFGI
+Wait	Chờ
+Wait time	Thời gian chờ
+Walks	Đi bộ
+Way out	Lối thoát
+Website	Trang web
+What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây
+When Moved (Fast)	Khi di chuyển (Nhanh)
+When Parent Visible	Khi cha hiển thị
+When Paused	Khi tạm dừng
+When Touched	Khi chạm
+When Visible	Khi hiển thị
+When the node enters the game	Khi nút vào trò chơi
+Where the pointer is	Vị trí con trỏ
+Whether a character stands on the floor	Có đứng trên mặt đất không
+Whether an action is held	Có đang giữ hành động không
+Whether an action was just pressed	Có vừa nhấn hành động không
+Whether an action was just released	Có vừa thả hành động không
+Whether there is a node there	Có nút nào ở đó không
+While playing, {}	Khi đang phát, {}
+Width	Chiều rộng
+Width Controls Height	Chiều rộng quyết định chiều cao
+Window Menu	Menu cửa sổ
+Window controls	Điều khiển cửa sổ
+Windowed	Chế độ cửa sổ
+Wireframe	Khung dây
+Word	Từ
+Word (Smart)	Từ (Thông minh)
+Word Ellipsis	Dấu ba chấm theo từ
+Word Ellipsis (6+ Characters)	Dấu ba chấm theo từ (từ 6 ký tự)
+Word Ellipsis (Always)	Dấu ba chấm theo từ (luôn luôn)
+Words	Các từ
+World (Global)	Thế giới (Toàn cục)
+Wrap	Ngắt dòng
+Write its own script	Viết script riêng
+Write to the output	Ghi ra đầu ra
+X-Axis	Trục X
+Y-Axis	Trục Y
+Y-Billboard	Y-Billboard
+Z-Axis	Trục Z
+Zero	Không
+Zoom	Thu phóng
+a function name	một tên hàm
+a loop variable	một biến vòng lặp
+a name after `.`	một tên sau `.`
+a node that is gone	một nút đã không còn
+a parameter name	một tên tham số
+a variable name	một tên biến
+animation	hoạt ảnh
+bad number	số không hợp lệ
+cannot assign to this	không thể gán vào đây
+expected `,` or a closing bracket	mong đợi `,` hoặc dấu ngoặc đóng
+expected an expression	mong đợi một biểu thức
+expected the end of the statement	mong đợi kết thúc câu lệnh
+files	tệp
+functions can only be defined at the top level	hàm chỉ có thể được định nghĩa ở cấp cao nhất
+integer is too large	số nguyên quá lớn
+missing `}`	thiếu `}`
+nested too deeply	lồng quá sâu
+notes	ghi chú
+script is too large	script quá lớn
+string literal is too long	chuỗi ký tự quá dài
+unknown escape	chuỗi thoát không xác định
+unterminated string	chuỗi chưa đóng
+{} has no script yet	{} chưa có script
+{} nodes picked: changes go to those of this class	Đã chọn {} nút: thay đổi sẽ áp dụng cho các nút thuộc lớp này
+{}: the file is too large	{}: tệp quá lớn

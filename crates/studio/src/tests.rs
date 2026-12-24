@@ -1764,3 +1764,31 @@ fn what_stops_a_script_in_the_game_is_marked_in_its_code() {
     frame(&ctx, &mut s);
     assert_eq!(s.run_errors.len(), 1);
 }
+
+#[test]
+fn a_breakpoint_holds_the_running_game_until_told_to_go_on() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    let code = "let n = 0\nfn _process(delta) {\n    n += 1\n}\n";
+    let value = orbe_core::Variant::Str(code.to_string()).to_text();
+    s.apply(Action::SetProperty("script".into(), value));
+    let node = s.editor.tree().path_of(s.editor.tree().root()).unwrap();
+    s.script
+        .breakpoints
+        .insert(node.clone(), [3].into_iter().collect());
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let held = s.stopped.clone().unwrap();
+    assert_eq!((held.0, held.1.line), (node, 3));
+    assert_eq!(held.1.variables[0].0, "delta");
+    // Nothing moves while it is held: the same stop is still there.
+    let frames = s.play.as_ref().unwrap().frames();
+    frame(&ctx, &mut s);
+    assert_eq!(s.play.as_ref().unwrap().frames(), frames);
+    s.stopped = None;
+    s.script.breakpoints.clear();
+    frame(&ctx, &mut s);
+    assert!(s.stopped.is_none());
+    s.apply(Action::Stop);
+}

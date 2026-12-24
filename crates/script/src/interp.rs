@@ -5,7 +5,7 @@ use crate::parser::{BinOp, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
 use crate::ScriptError;
 use orbe_core::Variant;
 use orbe_math::{Vec2, Vec3};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 type Scope = BTreeMap<String, Variant>;
@@ -58,8 +58,54 @@ impl Host for NoHost {
     }
 }
 
+/// The variables a script had when it first reached a line that asks to stop, and after each line
+/// it ran from there. The script is not held there: it goes on, and this is what it saw.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Stop {
+    /// The line reached, counted from 1.
+    pub line: u32,
+    /// The variables seen from that line, those of the function first and the script's after.
+    pub variables: Vec<(String, Variant)>,
+    /// The lines run next, as each was about to run, until the call ended.
+    pub after: Vec<Step>,
+}
+
+/// One line run after a [`Stop`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct Step {
+    /// The line, counted from 1.
+    pub line: u32,
+    /// The variables seen from it.
+    pub variables: Vec<(String, Variant)>,
+}
+
+/// The most variables a [`Stop`] keeps.
+const MAX_STOPPED: usize = 200;
+/// The most [`Step`]s it keeps.
+const MAX_STEPS: usize = 200;
+/// The most of a list or of a text kept of a value seen.
+const MAX_SEEN: usize = 64;
+
+/// A value cut to what is worth showing, so that keeping many of them stays cheap.
+fn brief(value: &Variant, depth: u32) -> Variant {
+    match value {
+        Variant::Str(s) => Variant::Str(s.chars().take(MAX_SEEN * 4).collect()),
+        Variant::Array(_) if depth >= 2 => Variant::Str("[…]".to_string()),
+        Variant::Array(items) => Variant::Array(
+            items
+                .iter()
+                .take(MAX_SEEN)
+                .map(|v| brief(v, depth + 1))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
 /// A script and its global variables.
 pub struct Vm {
+    breakpoints: BTreeSet<u32>,
+    stop: Option<Stop>,
     functions: BTreeMap<String, Rc<FnDef>>,
     body: Vec<Stmt>,
     globals: Scope,
@@ -79,6 +125,8 @@ impl Vm {
             body: script.body,
             globals: Scope::new(),
             limits,
+            breakpoints: BTreeSet::new(),
+            stop: None,
         }
     }
 
@@ -93,6 +141,16 @@ impl Vm {
     /// Calls the script function `name` with `args`.
     pub fn call(&mut self, name: &str, args: &[Variant], host: &mut dyn Host) -> Res<Variant> {
         self.with_ctx(host, |ctx| ctx.call_user(name, args, 0))
+    }
+
+    /// The lines to [`Stop`] at. Replaces those of before.
+    pub fn set_breakpoints(&mut self, lines: BTreeSet<u32>) {
+        self.breakpoints = lines;
+    }
+
+    /// The first line of [`Vm::set_breakpoints`] reached since the last call, with what was seen.
+    pub fn take_stop(&mut self) -> Option<Stop> {
+        self.stop.take()
     }
 
     /// The value of a global variable.
@@ -122,6 +180,8 @@ impl Vm {
             steps: 0,
             depth: 0,
             limits: self.limits,
+            breakpoints: &self.breakpoints,
+            stop: &mut self.stop,
         };
         let result = f(&mut ctx);
         // Frame 0 is always the globals, whatever happened.
@@ -152,6 +212,8 @@ struct Ctx<'a> {
     /// Rust recursion in progress (statements and expressions), bounded by [`MAX_DEPTH`].
     depth: u32,
     limits: Limits,
+    breakpoints: &'a BTreeSet<u32>,
+    stop: &'a mut Option<Stop>,
 }
 
 /// Deepest combined nesting of statements and expressions being evaluated at once; it keeps the
@@ -276,6 +338,27 @@ impl Ctx<'_> {
         }
     }
 
+    /// The variables seen from here, the innermost first; a name hides the same one further out.
+    fn seen(&self) -> Vec<(String, Variant)> {
+        let top = self.frames.len().saturating_sub(1);
+        let local = self.frames.get(top).filter(|_| top > 0);
+        let scopes = local
+            .into_iter()
+            .flat_map(|f| f.iter().rev())
+            .chain(self.frames.first().into_iter().flat_map(|f| f.iter().rev()));
+        let mut names = BTreeSet::new();
+        let mut out = Vec::new();
+        for (name, value) in scopes.flat_map(|s| s.iter()) {
+            if out.len() >= MAX_STOPPED {
+                break;
+            }
+            if names.insert(name) {
+                out.push((name.clone(), brief(value, 0)));
+            }
+        }
+        out
+    }
+
     // ---- statements ----
 
     /// Runs `stmts` in the current innermost scope (the top level and function bodies).
@@ -309,6 +392,26 @@ impl Ctx<'_> {
 
     fn exec_inner(&mut self, s: &Stmt) -> Res<Flow> {
         self.step(s.line)?;
+        let kept = self.stop.as_ref().map(|stop| stop.after.len());
+        match kept {
+            None if self.breakpoints.contains(&s.line) => {
+                *self.stop = Some(Stop {
+                    line: s.line,
+                    variables: self.seen(),
+                    after: Vec::new(),
+                });
+            }
+            Some(kept) if kept < MAX_STEPS => {
+                let step = Step {
+                    line: s.line,
+                    variables: self.seen(),
+                };
+                if let Some(stop) = self.stop.as_mut() {
+                    stop.after.push(step);
+                }
+            }
+            _ => {}
+        }
         match &s.kind {
             StmtKind::Let(name, e) => {
                 let v = self.eval(e)?;

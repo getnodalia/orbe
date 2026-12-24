@@ -22,6 +22,24 @@ pub struct Clip {
     rest: Fields,
 }
 
+/// Something a key of a row of calls and sounds does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Happening<'a> {
+    /// Call the function of this name in the script of the row's node.
+    Call(&'a str),
+    /// Play this sound file.
+    Play(&'a str),
+}
+
+impl Happening<'_> {
+    fn field(self) -> (&'static str, Variant) {
+        match self {
+            Happening::Call(name) => ("call", Variant::Str(name.to_string())),
+            Happening::Play(stream) => ("play", Variant::Str(stream.to_string())),
+        }
+    }
+}
+
 /// One row of a timeline: the keys of one property of a node, or the things that happen to it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lane {
@@ -82,6 +100,23 @@ impl Lane {
     /// The value of the key at `index`, for a property row.
     pub fn value(&self, index: usize) -> Option<&Variant> {
         self.keys.get(index)?.1.get("value")
+    }
+
+    /// What a key of a row of calls and sounds does.
+    pub fn happening(&self, index: usize) -> Option<Happening<'_>> {
+        let fields = &self.keys.get(index)?.1;
+        match (text(fields, "call"), text(fields, "play")) {
+            (Some(name), _) => Some(Happening::Call(name)),
+            (None, stream) => stream.map(Happening::Play),
+        }
+    }
+
+    /// How the way that starts at a key is eased (see [`crate::eased`]); 1 is even.
+    pub fn ease(&self, index: usize) -> f32 {
+        self.keys
+            .get(index)
+            .and_then(|(_, k)| number(k.get("transition")))
+            .unwrap_or(1.0)
     }
 }
 
@@ -234,8 +269,60 @@ impl Clip {
             return;
         };
         let mut key = Fields::new();
+        // A key keyed again keeps how it is eased.
+        if let Some((_, old)) = lane.keys.iter().find(|k| (k.0 - time).abs() < SAME) {
+            if let Some(ease) = old.get("transition") {
+                key.insert("transition".to_string(), ease.clone());
+            }
+        }
         key.insert("value".to_string(), value);
         put(&mut lane.keys, time, key);
+    }
+
+    /// Puts a call or a sound at `time` in the row of `node`, adding the row when there is none
+    /// and replacing what was at that time. Returns the row and the key.
+    pub fn set_happening(
+        &mut self,
+        node: &str,
+        time: f32,
+        what: Happening<'_>,
+    ) -> Option<(usize, usize)> {
+        let time = tidy(time).min(self.length);
+        let at = self
+            .lanes
+            .iter()
+            .position(|l| l.node() == node && l.property().is_none());
+        let lane = match at {
+            Some(i) => i,
+            None => {
+                if self.lanes.len() >= MAX_TRACKS {
+                    return None;
+                }
+                let mut rest = Fields::new();
+                rest.insert("node".to_string(), Variant::Str(node.to_string()));
+                self.lanes.push(Lane {
+                    keys: Vec::new(),
+                    rest,
+                });
+                self.lanes.len() - 1
+            }
+        };
+        let (name, value) = what.field();
+        let mut key = Fields::new();
+        key.insert(name.to_string(), value);
+        let index = put(&mut self.lanes.get_mut(lane)?.keys, time, key)?;
+        Some((lane, index))
+    }
+
+    /// Changes what a call or sound key does, keeping what else it says.
+    pub fn change_happening(&mut self, lane: usize, key: usize, what: Happening<'_>) {
+        let Some((_, fields)) = self.lanes.get_mut(lane).and_then(|l| l.keys.get_mut(key)) else {
+            return;
+        };
+        fields.remove("call");
+        fields.remove("play");
+        let (name, value) = what.field();
+        fields.insert(name.to_string(), value);
     }
 
     /// Moves a key to another time, taking the place of the one there. Returns its new index.
@@ -247,6 +334,18 @@ impl Clip {
         }
         let (_, fields) = lane.keys.remove(key);
         put(&mut lane.keys, time, fields)
+    }
+
+    /// Eases the way that starts at a key; 1 goes evenly.
+    pub fn set_ease(&mut self, lane: usize, key: usize, ease: f32) {
+        let Some((_, fields)) = self.lanes.get_mut(lane).and_then(|l| l.keys.get_mut(key)) else {
+            return;
+        };
+        if ease == 1.0 || !ease.is_finite() {
+            fields.remove("transition");
+        } else {
+            fields.insert("transition".to_string(), stored(ease));
+        }
     }
 
     /// Takes a key away; a row left without keys goes with it.
@@ -298,6 +397,41 @@ mod tests {
 
     fn times(clip: &Clip, lane: usize) -> Vec<f32> {
         clip.lanes()[lane].times().collect()
+    }
+
+    #[test]
+    fn a_keys_easing_is_kept_when_keyed_again_and_moved() {
+        let mut c = Clip::new(2.0);
+        c.set_key(".", "x", 0.0, Variant::Float(1.0));
+        c.set_key(".", "x", 1.0, Variant::Float(2.0));
+        assert_eq!(c.lanes()[0].ease(0), 1.0);
+        c.set_ease(0, 0, 2.0);
+        c.set_key(".", "x", 0.0, Variant::Float(5.0));
+        let moved = c.move_key(0, 0, 0.5).unwrap();
+        let read = Clip::read(&c.write()).unwrap();
+        assert_eq!(read.lanes()[0].ease(moved), 2.0);
+        c.set_ease(0, moved, 1.0);
+        assert_eq!(c.lanes()[0].ease(moved), 1.0);
+        c.set_ease(7, 7, 2.0);
+    }
+
+    #[test]
+    fn calls_and_sounds_share_a_row_and_can_be_changed() {
+        let mut c = Clip::new(2.0);
+        c.set_key("Caja", "x", 0.0, Variant::Float(1.0));
+        let call = c.set_happening("Caja", 1.0, Happening::Call("go")).unwrap();
+        let sound = c
+            .set_happening("Caja", 0.5, Happening::Play("a.wav"))
+            .unwrap();
+        assert_eq!((call, sound), ((1, 0), (1, 0)));
+        c.change_happening(1, 1, Happening::Play("b.ogg"));
+        let read = Clip::read(&c.write()).unwrap();
+        let row = &read.lanes()[1];
+        assert_eq!(row.property(), None);
+        assert_eq!(row.happening(0), Some(Happening::Play("a.wav")));
+        assert_eq!(row.happening(1), Some(Happening::Play("b.ogg")));
+        assert_eq!(read.lanes()[0].happening(0), None);
+        c.change_happening(9, 9, Happening::Call("x"));
     }
 
     #[test]
