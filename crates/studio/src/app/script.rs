@@ -339,7 +339,8 @@ fn declared(code: &str) -> Vec<String> {
 
 /// The names to offer with the cursor after `cursor` characters of `code`, the node's `properties`
 /// among them: none inside a comment
-/// or a string, before two letters of a word, or in the middle of one.
+/// or a string, before two letters of a word, or in the middle of one. After a dot, the parts of a
+/// vector or a colour are offered at once.
 pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Offer> {
     if code.len() > COLOURED_UP_TO {
         return None;
@@ -357,7 +358,10 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
         back.reverse();
         back.into_iter().collect()
     };
-    if typed.chars().count() < 2 || typed.starts_with(|c: char| c.is_ascii_digit()) {
+    let head = before.get(..before.len() - typed.len()).unwrap_or("");
+    let members = head.strip_suffix('.').map(|owner| parts_after(code, owner));
+    let short = members.is_none() && typed.chars().count() < 2;
+    if short || typed.starts_with(|c: char| c.is_ascii_digit()) {
         return None;
     }
     let quiet = parts(code)
@@ -366,7 +370,6 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
     if quiet {
         return None;
     }
-    let head = before.get(..before.len() - typed.len()).unwrap_or("");
     let naming = head.trim_end().ends_with("fn") && head.ends_with(' ');
     let called = after.starts_with('(');
     let name_of = |signature: &str| signature.split('(').next().unwrap_or("").to_string();
@@ -379,7 +382,9 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
         (name, text)
     };
     let mut names: Vec<(String, String)> = Vec::new();
-    if naming {
+    if let Some(members) = members {
+        names.extend(members.iter().map(|n| ((*n).to_string(), (*n).to_string())));
+    } else if naming {
         names.extend(
             CALLBACKS
                 .iter()
@@ -411,6 +416,43 @@ pub(crate) fn offer(code: &str, cursor: usize, properties: &[&str]) -> Option<Of
         start: cursor - typed.chars().count(),
         names: kept,
     })
+}
+
+/// The parts of what is written in `owner`, just before a dot: a vector's or a colour's when its
+/// name or the value `code` gives it says which, and nothing otherwise.
+fn parts_after(code: &str, owner: &str) -> &'static [&'static str] {
+    const PLANE: &[&str] = &["x", "y"];
+    const SPACE: &[&str] = &["x", "y", "z"];
+    const COLOUR: &[&str] = &["r", "g", "b", "a"];
+    let mut name: Vec<char> = owner.chars().rev().take_while(|c| word_char(*c)).collect();
+    name.reverse();
+    let name: String = name.into_iter().collect();
+    if name.is_empty() || name.starts_with(|c: char| c.is_ascii_digit()) {
+        return &[];
+    }
+    // What the script itself gives it says most.
+    for line in code.lines() {
+        let line = line.trim_start();
+        let Some((left, right)) = line.split_once('=') else {
+            continue;
+        };
+        if left.trim().trim_start_matches("let ").trim() != name {
+            continue;
+        }
+        for (made, parts) in [("vec2(", PLANE), ("vec3(", SPACE), ("color(", COLOUR)] {
+            if right.trim_start().starts_with(made) {
+                return parts;
+            }
+        }
+    }
+    let ends = |endings: &[&str]| endings.iter().any(|e| name.ends_with(e));
+    if ends(&["color", "modulate", "albedo"]) {
+        COLOUR
+    } else if name == "size" || ends(&["position", "scale", "velocity", "offset", "gravity"]) {
+        SPACE
+    } else {
+        &[]
+    }
 }
 
 /// `code` with the word from `start` to `cursor` replaced by `name`, and where the cursor goes.
@@ -1009,6 +1051,25 @@ mod tests {
             completed("a pre b", 2, 5, "pressed("),
             ("a pressed( b".to_string(), 10)
         );
+    }
+
+    #[test]
+    fn the_parts_of_a_vector_or_a_colour_are_offered_after_a_dot() {
+        let names = |code: &str| {
+            offer(code, code.chars().count(), &[])
+                .map(|o| o.names.into_iter().map(|n| n.0).collect::<Vec<_>>())
+                .unwrap_or_default()
+        };
+        assert_eq!(names("position."), ["x", "y", "z"]);
+        assert_eq!(names("self_modulate."), ["r", "g", "b", "a"]);
+        assert_eq!(names("let v = vec2(1, 2)\nv."), ["x", "y"]);
+        assert_eq!(
+            names("let tint = color(1, 1, 1, 1)\ntint."),
+            ["r", "g", "b", "a"]
+        );
+        assert!(names("speed.").is_empty());
+        assert!(names("1.").is_empty());
+        assert!(names("\"position.").is_empty());
     }
 
     #[test]
