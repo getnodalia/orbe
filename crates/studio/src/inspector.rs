@@ -55,7 +55,7 @@ pub enum Field {
     Clip,
     /// A rectangle: its corner on one line and its size on the next.
     Rect,
-    /// The first eight of the 32 collision layers, one bit each.
+    /// A set of 32 layers, one bit each: the first eight, and the rest when opened.
     Layers,
 }
 
@@ -721,6 +721,15 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
 /// The properties the class table declares for `kind` that no hand-made section covers, one
 /// section per declaring class, the nearest class first. Their keys and titles are the names a
 /// scene stores (`custom_minimum_size`, `Control`), shown as written rather than as prose.
+/// Whether a whole number is a set of layers: collision, render, light, navigation and the like.
+/// (`layer` alone is where a `CanvasLayer` stacks, and `button_mask` is mouse buttons.)
+fn is_layer_set(name: &str) -> bool {
+    name == "layers"
+        || name.ends_with("_layers")
+        || matches!(name, "collision_layer" | "visibility_layer")
+        || (name.ends_with("_mask") && name != "button_mask")
+}
+
 fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
     use orbe_classes::PropKind;
     let taken: Vec<&str> = sections(kind, root)
@@ -750,6 +759,7 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                 {
                     (Field::Enum(SIZE_FLAGS), p.default_value())
                 }
+                PropKind::Int if is_layer_set(p.name) => (Field::Layers, p.default_value()),
                 PropKind::Int => (Field::Int, p.default_value()),
                 PropKind::Float => (between(-1.0e9, 1.0e9, 0.05), p.default_value()),
                 PropKind::Vector2 => (Field::Vec2, p.default_value()),
@@ -965,7 +975,11 @@ fn property(
     // A value a held scene brings is shown, and is not one this scene set.
     let set = own.property(h, spec.key).is_some();
     let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
-    let lines = if spec.field == Field::Rect { 2.0 } else { 1.0 };
+    let lines = match spec.field {
+        Field::Rect => 2.0,
+        Field::Layers if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => 4.0,
+        _ => 1.0,
+    };
     let (row, _) = ui.allocate_exact_size(
         vec2(ui.available_width(), ROW_HEIGHT * lines),
         Sense::hover(),
@@ -988,8 +1002,14 @@ fn property(
         ui.interact(words, salt.with(("name", spec.key)), Sense::hover())
             .on_hover_text(tr(spec.label));
     }
+    // The open layer boxes are named beside their first line.
+    let middle = if spec.field == Field::Layers {
+        row.top() + ROW_HEIGHT / 2.0
+    } else {
+        row.center().y
+    };
     ui.painter().galley(
-        pos2(row.left() + 4.0, row.center().y - galley.size().y / 2.0),
+        pos2(row.left() + 4.0, middle - galley.size().y / 2.0),
         galley,
         label_ink,
     );
@@ -1030,7 +1050,7 @@ fn property(
     };
     if set {
         let reset = Rect::from_center_size(
-            pos2(row.right() - RESET_WIDTH / 2.0, row.center().y),
+            pos2(row.right() - RESET_WIDTH / 2.0, middle),
             vec2(RESET_WIDTH, ROW_HEIGHT),
         );
         let response = ui.interact(reset, id.with("reset"), Sense::click());
@@ -1684,24 +1704,26 @@ fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
     response
 }
 
-/// Eight switches in a row, one per layer. Returns the bits with the one just clicked flipped.
+/// The layer boxes: eight to a row, one row until the arrow at the end opens all 32.
 fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64> {
     let p = &look.palette;
-    let each = rect.width() / 8.0;
+    let open = ui.data(|d| d.get_temp(id)) == Some(true);
+    let arrow_width = 18.0;
+    let each = (rect.width() - arrow_width) / 8.0;
     let mut out = None;
-    for i in 0..8_u8 {
-        let on = bits & (1 << i) != 0;
+    for i in 0..if open { 32_u8 } else { 8 } {
+        let on = bits & (1_i64 << i) != 0;
         let number = (i + 1).to_string();
-        let left = rect.left() + each * f32::from(i);
-        let cell = Rect::from_min_size(pos2(left, rect.top() + 2.0), vec2(each, 22.0));
-        let cell = cell.shrink2(vec2(1.0, 0.0));
+        let left = rect.left() + each * f32::from(i % 8);
+        let top = rect.top() + 2.0 + ROW_HEIGHT * f32::from(i / 8);
+        let cell = Rect::from_min_size(pos2(left, top), vec2(each, 22.0)).shrink2(vec2(1.0, 0.0));
         let response = ui.interact(cell, id.with(i), Sense::click());
         response
             .widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, &number));
         let fill = match (on, response.hovered()) {
             (true, _) => p.accent_default,
             (false, true) => p.control_bg_hover,
-            (false, false) => p.control_field_bg,
+            (false, false) => field_fill(p),
         };
         let ink = if on {
             p.text_on_accent
@@ -1714,12 +1736,45 @@ fn layers(ui: &mut Ui, look: &Look, bits: i64, rect: Rect, id: Id) -> Option<i64
             cell.center(),
             egui::Align2::CENTER_CENTER,
             number,
-            FontId::new(11.0, look.strong.clone()),
+            FontId::new(if i < 9 { 11.0 } else { 10.0 }, look.strong.clone()),
             color(ink),
         );
         if response.clicked() {
-            out = Some(bits ^ (1 << i));
+            out = Some(bits ^ (1_i64 << i));
         }
+    }
+    let arrow = Rect::from_min_size(
+        pos2(rect.right() - arrow_width, rect.top() + 2.0),
+        vec2(arrow_width, 22.0),
+    );
+    let response = ui.interact(arrow, id.with("more"), Sense::click());
+    let words = tr(if open {
+        "Fewer layers"
+    } else {
+        "All 32 layers"
+    });
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &words));
+    // A layer set out of sight is told by the arrow.
+    let hidden = !open && bits >> 8 != 0;
+    let ink = if hidden {
+        p.accent_default
+    } else if response.hovered() {
+        p.text_primary
+    } else {
+        p.text_tertiary
+    };
+    glyph::paint(
+        ui,
+        Rect::from_center_size(arrow.center(), vec2(14.0, 14.0)),
+        if open {
+            "chevron-down"
+        } else {
+            "chevron-right"
+        },
+        color(ink),
+    );
+    if response.on_hover_text(words).clicked() {
+        ui.data_mut(|d| d.insert_temp(id, !open));
     }
     out
 }
@@ -1796,6 +1851,21 @@ mod tests {
                 keys.dedup();
                 assert_eq!(keys.len(), n, "{} lists a property twice", class.name);
             }
+        }
+    }
+
+    #[test]
+    fn layer_sets_are_ticked_and_plain_numbers_are_typed() {
+        for name in [
+            "collision_mask",
+            "layers",
+            "light_cull_mask",
+            "avoidance_layers",
+        ] {
+            assert!(is_layer_set(name), "{name}");
+        }
+        for name in ["layer", "button_mask", "z_index", "justification_flags"] {
+            assert!(!is_layer_set(name), "{name}");
         }
     }
 
