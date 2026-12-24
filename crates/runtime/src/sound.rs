@@ -128,7 +128,7 @@ fn placed(tree: &SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) -> (f32
 }
 
 /// The first active `Camera3D` of the tree, which is who hears.
-fn listener(tree: &SceneTree) -> Option<Handle<Node>> {
+pub(crate) fn listener(tree: &SceneTree) -> Option<Handle<Node>> {
     let mut next = vec![tree.root()];
     while let Some(h) = next.pop() {
         let node = tree.node(h)?;

@@ -70,6 +70,9 @@ pub(crate) const PARALLAX: &str = "Parallax2D";
 pub(crate) const NOTIFIER: &str = "VisibleOnScreenNotifier2D";
 /// A notifier that also stops another node while it is out of view.
 const ENABLER: &str = "VisibleOnScreenEnabler2D";
+/// The same pair for a box in 3D, seen by the camera.
+const NOTIFIER_3D: &str = "VisibleOnScreenNotifier3D";
+const ENABLER_3D: &str = "VisibleOnScreenEnabler3D";
 
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
@@ -173,7 +176,8 @@ pub(crate) fn step(
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
         // An enabler goes on while stopped, or it could not wake what it stopped.
-        if still.contains(&h) && tree.node(h).map(Node::kind) != Some(ENABLER) {
+        if still.contains(&h) && !matches!(tree.node(h).map(Node::kind), Some(ENABLER | ENABLER_3D))
+        {
             continue;
         }
         let ended = match tree.node(h).map(Node::kind) {
@@ -193,6 +197,14 @@ pub(crate) fn step(
             Some(NOTIFIER) => noticed(tree, h, view),
             Some(ENABLER) => {
                 let seen = noticed(tree, h, view);
+                if view.is_some() {
+                    enable(tree, h);
+                }
+                seen
+            }
+            Some(NOTIFIER_3D) => noticed_3d(tree, h, view),
+            Some(ENABLER_3D) => {
+                let seen = noticed_3d(tree, h, view);
                 if view.is_some() {
                     enable(tree, h);
                 }
@@ -342,6 +354,70 @@ fn noticed_rect(tree: &SceneTree, h: Handle<Node>) -> (Vec2, Vec2) {
     }
 }
 
+/// Whether the camera has come to see a 3D notifier's box (`aabb`), or stopped. The box is out
+/// only when all of it is past one side of what the camera sees, so it may count as seen a little
+/// early near a corner. Without a camera nothing is seen.
+fn noticed_3d(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    view: Option<(Vec2, Vec2)>,
+) -> Option<&'static str> {
+    let (least, most) = view?;
+    let size = most - least;
+    let now = crate::sound::listener(tree).is_some_and(|camera| {
+        let Some(into) = orbe_collision::space::world_transform(tree, camera).inverse() else {
+            return false;
+        };
+        let fov = number(tree, camera, "fov", 70.0);
+        let fov = if fov > 1.0 && fov < 179.0 { fov } else { 70.0 };
+        let near = number(tree, camera, "near", 0.05).max(0.001) as f32;
+        let far = number(tree, camera, "far", 4000.0) as f32;
+        let tall = ((fov as f32).to_radians() / 2.0).tan();
+        let wide = tall * (size.x / size.y.max(1.0));
+        let world = orbe_collision::space::world_transform(tree, h);
+        let [x, y, z, w, height, d] = noticed_box(tree, h);
+        let corners: [Vec3; 8] = std::array::from_fn(|i| {
+            let at = |bit: usize, low: f32, long: f32| if i & bit == 0 { low } else { low + long };
+            let corner = Vec3::new(at(1, x, w), at(2, y, height), at(4, z, d));
+            into.transform_point(world.transform_point(corner))
+        });
+        // How far past each side a corner is; the camera looks down its own -Z.
+        let sides: [&dyn Fn(Vec3) -> f32; 6] = [
+            &|p| p.z + near,
+            &|p| -p.z - far,
+            &|p| p.x + p.z * wide,
+            &|p| -p.x + p.z * wide,
+            &|p| p.y + p.z * tall,
+            &|p| -p.y + p.z * tall,
+        ];
+        !sides
+            .iter()
+            .any(|past| corners.iter().all(|c| past(*c) > 0.0))
+    });
+    seen_now(tree, h, now)
+}
+
+/// The box of a 3D notifier as its corner and size: `{"$aabb": [x, y, z, w, h, d]}`, or two
+/// units around the node.
+fn noticed_box(tree: &SceneTree, h: Handle<Node>) -> [f32; 6] {
+    let usual = [-1.0, -1.0, -1.0, 2.0, 2.0, 2.0];
+    let Some(Variant::Dict(d)) = tree.property(h, "aabb") else {
+        return usual;
+    };
+    let Some(Variant::Array(items)) = d.get("$aabb") else {
+        return usual;
+    };
+    let mut out = usual;
+    for (to, from) in out.iter_mut().zip(items) {
+        match from {
+            Variant::Float(f) if f.is_finite() => *to = *f as f32,
+            Variant::Int(i) => *to = *i as f32,
+            _ => {}
+        }
+    }
+    out
+}
+
 /// Whether a notifier's rectangle has come into the view or left it since the last update.
 fn noticed(
     tree: &mut SceneTree,
@@ -365,6 +441,11 @@ fn noticed(
         .iter()
         .fold(corners[0], |a, b| Vec2::new(a.x.max(b.x), a.y.max(b.y)));
     let now = low.x < most.x && high.x > least.x && low.y < most.y && high.y > least.y;
+    seen_now(tree, h, now)
+}
+
+/// Keeps whether a notifier is in view and says which way it went.
+fn seen_now(tree: &mut SceneTree, h: Handle<Node>, now: bool) -> Option<&'static str> {
     let before = flag(tree, h, "on_screen", false);
     if now == before {
         return None;

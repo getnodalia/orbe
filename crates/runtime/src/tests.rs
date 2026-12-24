@@ -2690,3 +2690,25 @@ fn a_tab_bar_changes_tab_by_click_and_keys() {
     key_down(&mut g, "ArrowRight");
     assert_eq!(g.log(), ["tab 1", "tab 2"]);
 }
+
+#[test]
+fn a_3d_notifier_hears_the_camera_turn_to_it_and_away() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    t.add_child(root, "Eye", "Camera3D").unwrap();
+    let n = t.add_child(root, "N", "VisibleOnScreenNotifier3D").unwrap();
+    let at = |z: f32| Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, z));
+    t.set_property(n, "position", at(-10.0)).unwrap();
+    let script = "fn _screen_entered() { print(\"in\") }\n\
+                  fn _screen_exited() { print(\"out\") }";
+    t.set_property(n, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.see(Vec2::ZERO, Vec2::new(640.0, 360.0));
+    g.update(0.016);
+    assert_eq!(g.log(), ["in"]);
+    // Behind the camera.
+    g.tree_mut().set_property(n, "position", at(10.0)).unwrap();
+    g.update(0.016);
+    assert_eq!(g.log(), ["in", "out"]);
+}
