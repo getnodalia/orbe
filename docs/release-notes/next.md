@@ -4,6 +4,7 @@
 
 - **30 idiomas en el nuevo editor.** El editor en Rust habla los idiomas de toda la suite y sigue el idioma del sistema (o `ORBE_LANG`). Son traducciones automáticas sin revisión de hablantes nativos.
 - **Luces 2D con sombras e imágenes SVG.** Las luces iluminan la escena, los `LightOccluder2D` proyectan sombras, y los dibujos SVG se usan como cualquier imagen.
+- **Sonido y partículas en 3D.** `AudioStreamPlayer3D` se oye desde la cámara y `CPUParticles3D` llena las escenas de partículas iluminadas.
 
 ## English
 
@@ -11,3 +12,4 @@
 
 - **30 languages in the new editor.** The Rust editor speaks every language of the suite and follows the system language (or `ORBE_LANG`). The translations are automated drafts without native review.
 - **2D lights with shadows, and SVG pictures.** Lights shine on the scene, `LightOccluder2D` nodes cast shadows, and SVG drawings work like any picture.
+- **Sound and particles in 3D.** `AudioStreamPlayer3D` is heard from the camera, and `CPUParticles3D` fills scenes with lit particles.

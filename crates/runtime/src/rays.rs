@@ -55,6 +55,10 @@ const MAX_ZONES: usize = 4096;
 pub(crate) fn step<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
     let mut zones: Option<Zones<S>> = None;
     for h in tree.subtree(tree.root()) {
+        if kind_in::<S>(tree, h) == Some("SpringArm") {
+            arm::<S>(bodies, tree, h);
+            continue;
+        }
         let shape = match kind_in::<S>(tree, h) {
             Some("RayCast") => false,
             Some("ShapeCast") => true,
@@ -110,5 +114,37 @@ pub(crate) fn step<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
         ] {
             let _ = tree.set_property(h, key, value);
         }
+    }
+}
+
+/// Shortens a `SpringArm3D` to what its ray along +Z meets: the arm's children sit at that
+/// distance, `spring_length` when nothing is in the way, less `margin` when something is.
+fn arm<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree, h: Handle<Node>) {
+    let number = |key, default: f32| match tree.property(h, key) {
+        Some(Variant::Float(f)) if f.is_finite() => *f as f32,
+        Some(Variant::Int(i)) => *i as f32,
+        _ => default,
+    };
+    let length = number("spring_length", 1.0).clamp(0.0, 1.0e6);
+    let margin = number("margin", 0.01).max(0.0);
+    let mask = bits(tree, h, "collision_mask");
+    let target = Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, length));
+    let _ = tree.set_property(h, "target_position", target);
+    let skip: Vec<_> = tree
+        .node(h)
+        .and_then(Node::parent)
+        .and_then(|p| bodies.body_of(tree, p))
+        .into_iter()
+        .collect();
+    let reach = bodies
+        .world
+        .look(tree, h, false, mask, &skip)
+        .map_or(length, |f| (f.fraction * length - margin).max(0.0));
+    let children = tree
+        .node(h)
+        .map_or_else(Vec::new, |n| n.children().to_vec());
+    for child in children {
+        let at = Variant::Vec3(orbe_math::Vec3::new(0.0, 0.0, reach));
+        let _ = tree.set_property(child, "position", at);
     }
 }
