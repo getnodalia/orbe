@@ -529,6 +529,7 @@ Password	Hasło
 Paste inside	Wklej do środka
 Path	Ścieżka
 Pausable	Można wstrzymać
+Pause or resume the game	Wstrzymaj lub wznów grę
 Performance	Wydajność
 Perspective	Perspektywa
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Czy postać stoi na podłodze
 Whether an action is held	Czy akcja jest przytrzymana
 Whether an action was just pressed	Czy akcja właśnie została wciśnięta
 Whether an action was just released	Czy akcja właśnie została zwolniona
+Whether the game is paused	Czy gra jest wstrzymana
 Whether there is a node there	Czy tam jest węzeł
 While playing, {}	Podczas odtwarzania, {}
 Width	Szerokość

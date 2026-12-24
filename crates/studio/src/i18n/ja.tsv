@@ -529,6 +529,7 @@ Password	パスワード
 Paste inside	内側に貼り付け
 Path	パス
 Pausable	一時停止可能
+Pause or resume the game	ゲームを一時停止または再開する
 Performance	パフォーマンス
 Perspective	透視投影
 Phone	電話
@@ -830,6 +831,7 @@ Whether a character stands on the floor	キャラクターが床に立ってい�
 Whether an action is held	アクションが押され続けているかどうか
 Whether an action was just pressed	アクションが押されたばかりかどうか
 Whether an action was just released	アクションが離されたばかりかどうか
+Whether the game is paused	ゲームが一時停止中かどうか
 Whether there is a node there	そこにノードがあるかどうか
 While playing, {}	再生中、{}
 Width	幅

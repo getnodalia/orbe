@@ -103,6 +103,8 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("tr(key)", "The words of a key in the game's language"),
     ("set_locale(code)", "Change the game's language"),
     ("locale()", "The game's language"),
+    ("pause(on)", "Pause or resume the game"),
+    ("paused()", "Whether the game is paused"),
     (
         "set_bus_effect(bus, effect, value)",
         "A filter, echo or reverb on a bus",

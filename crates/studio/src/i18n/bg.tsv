@@ -529,6 +529,7 @@ Password	Парола
 Paste inside	Постави вътре
 Path	Път
 Pausable	Може да се постави на пауза
+Pause or resume the game	Поставяне на пауза или продължаване на играта
 Performance	Производителност
 Perspective	Перспектива
 Phone	Телефон
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Дали знакът стои на зе
 Whether an action is held	Дали действието е задържано
 Whether an action was just pressed	Дали действието току-що е натиснато
 Whether an action was just released	Дали действието току-що е пуснато
+Whether the game is paused	Дали играта е на пауза
 Whether there is a node there	Дали там има възел
 While playing, {}	Докато се възпроизвежда, {}
 Width	Ширина

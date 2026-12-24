@@ -529,6 +529,7 @@ Password	პაროლი
 Paste inside	ჩასმა შიგნით
 Path	გზა
 Pausable	შეჩერებადი
+Pause or resume the game	თამაშის შეჩერება ან გაგრძელება
 Performance	წარმადობა
 Perspective	პერსპექტივა
 Phone	ტელეფონი
@@ -830,6 +831,7 @@ Whether a character stands on the floor	დგას თუ არა პერ�
 Whether an action is held	დაჭერილია თუ არა მოქმედება
 Whether an action was just pressed	ახლახან დაჭირეს თუ არა მოქმედება
 Whether an action was just released	ახლახან გაუშვეს თუ არა მოქმედება
+Whether the game is paused	შეჩერებულია თუ არა თამაში
 Whether there is a node there	არის თუ არა იქ კვანძი
 While playing, {}	დაკვრისას, {}
 Width	სიგანე

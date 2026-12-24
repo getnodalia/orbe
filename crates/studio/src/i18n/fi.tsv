@@ -529,6 +529,7 @@ Password	Salasana
 Paste inside	Liitä sisään
 Path	Polku
 Pausable	Voidaan keskeyttää
+Pause or resume the game	Keskeytä tai jatka peliä
 Performance	Suorituskyky
 Perspective	Perspektiivi
 Phone	Puhelin
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Seisooko hahmo maassa
 Whether an action is held	Onko toiminto pidettynä
 Whether an action was just pressed	Onko toiminto juuri painettu
 Whether an action was just released	Onko toiminto juuri vapautettu
+Whether the game is paused	Onko peli keskeytetty
 Whether there is a node there	Onko siellä solmu
 While playing, {}	Toiston aikana, {}
 Width	Leveys

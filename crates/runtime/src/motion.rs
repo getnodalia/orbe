@@ -166,9 +166,13 @@ pub(crate) fn step(
     dt: f64,
     clips: &ClipLengths,
     view: Option<(Vec2, Vec2)>,
+    still: &std::collections::HashSet<Handle<Node>>,
 ) -> Vec<(Handle<Node>, &'static str)> {
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
+        if still.contains(&h) {
+            continue;
+        }
         let ended = match tree.node(h).map(Node::kind) {
             Some(SPRITE | SPRITE_3D) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
@@ -740,7 +744,7 @@ mod tests {
     }
 
     fn step_with(t: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
-        step(t, dt, &ClipLengths::new(), None)
+        step(t, dt, &ClipLengths::new(), None, &Default::default())
     }
 
     #[test]
@@ -757,13 +761,13 @@ mod tests {
         }
         let waves = BTreeMap::from([("wave".to_string(), 1.0)]);
         let clips = ClipLengths::from([(mesh.to_string(), waves)]);
-        assert!(step(&mut t, 0.6, &clips, None).is_empty());
+        assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
         assert_eq!(
-            step(&mut t, 0.6, &clips, None),
+            step(&mut t, 0.6, &clips, None, &Default::default()),
             [(m, "_animation_finished")]
         );
         assert_eq!(t.property(m, "model_time"), Some(&Variant::Float(1.0)));
-        assert!(step(&mut t, 0.6, &clips, None).is_empty());
+        assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
     }
 
     #[test]
@@ -848,7 +852,7 @@ mod tests {
         let view = Some((Vec2::new(-100.0, -50.0), Vec2::new(100.0, 50.0)));
         let look = |t: &mut SceneTree, x: f32| {
             set(t, camera, "position", Variant::Vec2(Vec2::new(x, 3.0)));
-            step(t, 0.1, &ClipLengths::new(), view);
+            step(t, 0.1, &ClipLengths::new(), view, &Default::default());
             t.property(camera, "screen_center").cloned()
         };
         let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 3.0)));
@@ -887,7 +891,7 @@ mod tests {
         );
         let at = |t: &mut SceneTree, x: f32| {
             let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
-            step(t, 0.1, &ClipLengths::new(), view)
+            step(t, 0.1, &ClipLengths::new(), view, &Default::default())
         };
         assert!(at(&mut t, 0.0).is_empty());
         assert_eq!(at(&mut t, 100.0), [(seen, "_screen_entered")]);
@@ -972,7 +976,7 @@ mod tests {
             Variant::Float(-0.5),
         );
         let view = Some((Vec2::new(0.0, 0.0), Vec2::new(200.0, 100.0)));
-        step(&mut t, 0.1, &ClipLengths::new(), view);
+        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
         assert_eq!(
             point(&t, camera, "screen_center"),
             Some(Vec2::new(-10.0, 0.0))
@@ -983,7 +987,7 @@ mod tests {
             "drag_horizontal_offset",
             Variant::Float(0.0),
         );
-        step(&mut t, 0.1, &ClipLengths::new(), view);
+        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
         assert_eq!(point(&t, camera, "screen_center"), Some(Vec2::ZERO));
     }
 
@@ -993,7 +997,7 @@ mod tests {
         let root = t.root();
         let s = t.add_child(root, "S", SPRITE_3D).unwrap();
         set(&mut t, s, "hframes", Variant::Int(4));
-        step(&mut t, 0.25, &ClipLengths::new(), None);
+        step(&mut t, 0.25, &ClipLengths::new(), None, &Default::default());
         assert_eq!(t.property(s, "frame"), Some(&Variant::Int(2)));
     }
 

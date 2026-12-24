@@ -529,6 +529,7 @@ Password	Heslo
 Paste inside	Vložit dovnitř
 Path	Cesta
 Pausable	Lze pozastavit
+Pause or resume the game	Pozastavit nebo obnovit hru
 Performance	Výkon
 Perspective	Perspektiva
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Zda postava stojí na zemi
 Whether an action is held	Zda je akce držena
 Whether an action was just pressed	Zda byla akce právě stisknuta
 Whether an action was just released	Zda byla akce právě uvolněna
+Whether the game is paused	Zda je hra pozastavená
 Whether there is a node there	Zda je tam uzel
 While playing, {}	Při přehrávání {}
 Width	Šířka

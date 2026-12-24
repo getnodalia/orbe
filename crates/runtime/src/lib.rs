@@ -49,6 +49,7 @@ mod joints;
 mod motion;
 mod navigation;
 mod network;
+mod pause;
 mod rays;
 mod remote;
 mod rows;
@@ -173,6 +174,8 @@ pub struct Game {
     translations: Translations,
     /// The language `tr` answers in; empty says the first one of the file.
     locale: String,
+    /// Whether `pause(true)` holds the game.
+    paused: bool,
 }
 
 /// The view of the game a running script gets.
@@ -194,6 +197,7 @@ struct NodeHost<'a> {
     net: &'a mut orbe_net::Net,
     translations: &'a Translations,
     locale: &'a mut String,
+    paused: &'a mut bool,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -390,6 +394,14 @@ impl Host for NodeHost<'_> {
                 Some(Ok(Variant::Nil))
             }
             ("locale", 0) => Some(Ok(Variant::Str(self.locale.clone()))),
+            ("pause", 1) => {
+                let Some(Variant::Bool(on)) = args.first() else {
+                    return bad();
+                };
+                *self.paused = *on;
+                Some(Ok(Variant::Nil))
+            }
+            ("paused", 0) => Some(Ok(Variant::Bool(*self.paused))),
             ("bus_volume", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
@@ -672,6 +684,7 @@ impl Game {
             sounds: Sounds::default(),
             translations: Translations::default(),
             locale: String::new(),
+            paused: false,
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
@@ -980,26 +993,30 @@ impl Game {
             self.attach(h);
         }
         let mail = std::mem::take(&mut self.orders.mail);
+        let still = pause::stopped(&self.tree, self.paused);
         {
             let Game { tree, players, .. } = &mut *self;
             players.retain_mut(|p| {
                 if tree.node(p.root).is_none() {
                     return false;
                 }
+                if still.contains(&p.root) {
+                    return true;
+                }
                 p.player.advance(step);
                 p.player.apply(tree, p.root);
                 p.player.playing()
             });
         }
-        let due = self.tweens.step(&mut self.tree, step.into());
-        let mut called = self.animations.step(&mut self.tree, step);
+        let due = self.tweens.step(&mut self.tree, step.into(), &still);
+        let mut called = self.animations.step(&mut self.tree, step, &still);
         called.extend(due.into_iter().map(|(node, name)| animation::Called {
             node,
             name,
             args: Vec::new(),
         }));
         called.extend(mail);
-        let fired = self.timers.step(&mut self.tree, dt);
+        let fired = self.timers.step(&mut self.tree, dt, &still);
         let typed = std::mem::take(&mut self.typed);
         let signals = self.controls.step(
             &mut self.tree,
@@ -1014,16 +1031,23 @@ impl Game {
                 chord: self.chord.take(),
                 seen: self.seen,
                 measure,
+                still: &still,
             },
         );
         remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
-            orbe_particles::advance(&mut self.tree, h, dt);
+            if !still.contains(&h) {
+                orbe_particles::advance(&mut self.tree, h, dt);
+            }
         }
-        let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen);
+        let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen, &still);
         let ended = self.animations.take_ended();
         moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
-        let found = self.navigation.step(&mut self.tree, step);
+        let found = if self.paused {
+            Vec::new()
+        } else {
+            self.navigation.step(&mut self.tree, step)
+        };
         let area_events = std::mem::take(&mut self.area_events);
         // What happened to a node also reaches whoever is connected to it.
         let mut heard = Vec::new();
@@ -1091,24 +1115,27 @@ impl Game {
                     vm.call(name, args, host)?;
                 }
             }
-            if vm.has_function("_process") {
+            if vm.has_function("_process") && !still.contains(&node) {
                 vm.call("_process", &[Variant::Float(dt)], host)?;
             }
             Ok(())
         });
         let mut touched = Vec::new();
         for _ in 0..self.due(dt) {
-            self.each_script(STEP, |_, _, vm, host| {
-                if vm.has_function("_physics_process") {
+            self.each_script(STEP, |node, _, vm, host| {
+                if vm.has_function("_physics_process") && !still.contains(&node) {
                     vm.call("_physics_process", &[Variant::Float(STEP)], host)?;
                 }
                 Ok(())
             });
-            touched.extend(self.flat.step(&mut self.tree));
-            vehicles::drive(&mut self.deep.bodies, &mut self.tree);
-            touched.extend(self.deep.step(&mut self.tree));
+            // The physics world stands still while the game is paused.
+            if !self.paused {
+                touched.extend(self.flat.step(&mut self.tree));
+                vehicles::drive(&mut self.deep.bodies, &mut self.tree);
+                touched.extend(self.deep.step(&mut self.tree));
+            }
         }
-        self.sounds.step(&mut self.tree, self.seen);
+        self.sounds.step(&mut self.tree, self.seen, &still);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);
@@ -1167,6 +1194,7 @@ impl Game {
                 net: &mut self.net,
                 translations: &self.translations,
                 locale: &mut self.locale,
+                paused: &mut self.paused,
                 time: self.time,
                 delta,
             };

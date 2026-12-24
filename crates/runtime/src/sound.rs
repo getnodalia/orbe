@@ -215,10 +215,16 @@ impl Sounds {
     }
 
     /// Turns every `playing = true` into a request and puts the property back to `false`.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, view: Option<(Vec2, Vec2)>) {
+    /// A node in `still` starts its sound once it moves on again.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        view: Option<(Vec2, Vec2)>,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) {
         self.players.retain(|h| tree.node(*h).is_some());
         for &h in &self.players {
-            if !flag(tree, h, "playing") {
+            if still.contains(&h) || !flag(tree, h, "playing") {
                 continue;
             }
             let _ = tree.set_property(h, "playing", Variant::Bool(false));

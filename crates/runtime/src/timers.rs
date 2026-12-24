@@ -84,11 +84,20 @@ impl Timers {
     }
 
     /// Advances every timer by `dt` seconds and returns how many times each one timed out.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, u32)> {
+    /// Those of the nodes in `still` wait.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        dt: f64,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) -> Vec<(Handle<Node>, u32)> {
         self.timers.retain(|t| tree.node(t.node).is_some());
         let mut fired = Vec::new();
         for t in &mut self.timers {
             let h = t.node;
+            if still.contains(&h) {
+                continue;
+            }
             let wait = wait_time(tree, h);
             let asked = flag(tree, h, "running");
             if asked && !t.active {

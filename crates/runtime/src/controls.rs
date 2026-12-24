@@ -121,6 +121,8 @@ pub(crate) struct Frame<'a> {
     pub seen: Option<(Vec2, Vec2)>,
     /// The widths of the letters as they are drawn.
     pub measure: Measure<'a>,
+    /// The nodes that do not move on, and so do not answer.
+    pub still: &'a std::collections::HashSet<Handle<Node>>,
 }
 
 /// Clicks in a row at one place.
@@ -529,7 +531,7 @@ impl Controls {
         let mut controls: Vec<Handle<Node>> = tree
             .subtree(tree.root())
             .into_iter()
-            .filter(|h| kind_of(tree, *h).is_some())
+            .filter(|h| kind_of(tree, *h).is_some() && !frame.still.contains(h))
             .collect();
         // A dialog that shows takes every answer until it is closed.
         let dialog = controls

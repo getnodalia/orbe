@@ -529,6 +529,7 @@ Password	Пароль
 Paste inside	Вставить внутрь
 Path	Путь
 Pausable	Можно приостановить
+Pause or resume the game	Приостановить или продолжить игру
 Performance	Производительность
 Perspective	Перспектива
 Phone	Телефон
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Стоит ли персонаж на п
 Whether an action is held	Удерживается ли действие
 Whether an action was just pressed	Только что ли нажато действие
 Whether an action was just released	Только что ли отпущено действие
+Whether the game is paused	Приостановлена ли игра
 Whether there is a node there	Есть ли там узел
 While playing, {}	Во время воспроизведения: {}
 Width	Ширина

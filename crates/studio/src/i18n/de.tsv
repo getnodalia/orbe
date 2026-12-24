@@ -529,6 +529,7 @@ Password	Passwort
 Paste inside	Innerhalb einfügen
 Path	Pfad
 Pausable	Pausierbar
+Pause or resume the game	Spiel anhalten oder fortsetzen
 Performance	Leistung
 Perspective	Perspektive
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Ob eine Figur auf dem Boden steht
 Whether an action is held	Ob eine Aktion gehalten wird
 Whether an action was just pressed	Ob eine Aktion gerade gedrückt wurde
 Whether an action was just released	Ob eine Aktion gerade losgelassen wurde
+Whether the game is paused	Ob das Spiel angehalten ist
 Whether there is a node there	Ob dort ein Knoten ist
 While playing, {}	Während der Wiedergabe, {}
 Width	Breite

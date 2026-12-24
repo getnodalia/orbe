@@ -206,7 +206,13 @@ impl Animations {
         std::mem::take(&mut self.ended)
     }
 
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f32) -> Vec<Called> {
+    /// Those of the nodes in `still` wait.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        dt: f32,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) -> Vec<Called> {
         let mut calls = Vec::new();
         let all = tree.subtree(tree.root());
         let kind = |h: &Handle<Node>, k: &str| tree.node(*h).is_some_and(|n| n.kind() == k);
@@ -216,12 +222,18 @@ impl Animations {
         self.players.retain(|p| players.contains(&p.node));
         let mut taken = Vec::new();
         for t in trees {
+            if still.contains(&t) {
+                // The player it plays waits with it.
+                let path = string(tree, t, "anim_player");
+                taken.extend(tree.find(t, &path));
+                continue;
+            }
             if let Some(p) = self.graph(tree, t, dt, &mut calls) {
                 taken.push(p);
             }
         }
         for p in players {
-            if !taken.contains(&p) {
+            if !taken.contains(&p) && !still.contains(&p) {
                 self.player(tree, p, dt, &mut calls);
             }
         }

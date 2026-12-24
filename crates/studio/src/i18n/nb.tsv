@@ -529,6 +529,7 @@ Password	Passord
 Paste inside	Lim inn inni
 Path	Sti
 Pausable	Kan settes på pause
+Pause or resume the game	Sett spillet på pause eller fortsett
 Performance	Ytelse
 Perspective	Perspektiv
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Om en karakter står på gulvet
 Whether an action is held	Om en handling holdes nede
 Whether an action was just pressed	Om en handling nettopp ble trykket
 Whether an action was just released	Om en handling nettopp ble sluppet
+Whether the game is paused	Om spillet er satt på pause
 Whether there is a node there	Om det finnes en node der
 While playing, {}	Mens det spilles av, {}
 Width	Bredde

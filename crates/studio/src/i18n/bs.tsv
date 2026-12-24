@@ -529,6 +529,7 @@ Password	Lozinka
 Paste inside	Zalijepi unutra
 Path	Putanja
 Pausable	Može se pauzirati
+Pause or resume the game	Pauziraj ili nastavi igru
 Performance	Performanse
 Perspective	Perspektiva
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Da li lik stoji na podu
 Whether an action is held	Da li je radnja držana
 Whether an action was just pressed	Da li je radnja upravo pritisnuta
 Whether an action was just released	Da li je radnja upravo otpuštena
+Whether the game is paused	Da li je igra pauzirana
 Whether there is a node there	Da li tu postoji čvor
 While playing, {}	Dok se reprodukuje, {}
 Width	Širina

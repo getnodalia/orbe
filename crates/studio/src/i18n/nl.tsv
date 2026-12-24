@@ -529,6 +529,7 @@ Password	Wachtwoord
 Paste inside	Plakken binnen
 Path	Pad
 Pausable	Pauzeerbaar
+Pause or resume the game	Het spel pauzeren of hervatten
 Performance	Prestaties
 Perspective	Perspectief
 Phone	Telefoon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Of een personage op de vloer staat
 Whether an action is held	Of een actie wordt vastgehouden
 Whether an action was just pressed	Of een actie zojuist is ingedrukt
 Whether an action was just released	Of een actie zojuist is losgelaten
+Whether the game is paused	Of het spel gepauzeerd is
 Whether there is a node there	Of er daar een node is
 While playing, {}	Tijdens het afspelen, {}
 Width	Breedte

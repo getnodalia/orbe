@@ -529,6 +529,7 @@ Password	Senha
 Paste inside	Colar dentro
 Path	Caminho
 Pausable	Pausável
+Pause or resume the game	Pausar ou retomar o jogo
 Performance	Desempenho
 Perspective	Perspectiva
 Phone	Telefone
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Se um personagem está em pé no chão
 Whether an action is held	Se uma ação está sendo mantida
 Whether an action was just pressed	Se uma ação acabou de ser pressionada
 Whether an action was just released	Se uma ação acabou de ser solta
+Whether the game is paused	Se o jogo está pausado
 Whether there is a node there	Se há um nó ali
 While playing, {}	Durante a reprodução, {}
 Width	Largura

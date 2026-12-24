@@ -529,6 +529,7 @@ Password	Mật khẩu
 Paste inside	Dán vào trong
 Path	Đường dẫn
 Pausable	Có thể tạm dừng
+Pause or resume the game	Tạm dừng hoặc tiếp tục trò chơi
 Performance	Hiệu năng
 Perspective	Phối cảnh
 Phone	Điện thoại
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Có đứng trên mặt đất không
 Whether an action is held	Có đang giữ hành động không
 Whether an action was just pressed	Có vừa nhấn hành động không
 Whether an action was just released	Có vừa thả hành động không
+Whether the game is paused	Trò chơi có đang tạm dừng không
 Whether there is a node there	Có nút nào ở đó không
 While playing, {}	Khi đang phát, {}
 Width	Chiều rộng

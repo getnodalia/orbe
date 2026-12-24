@@ -529,6 +529,7 @@ Password	Пароль
 Paste inside	Вставити всередину
 Path	Шлях
 Pausable	Можна призупинити
+Pause or resume the game	Призупинити або продовжити гру
 Performance	Продуктивність
 Perspective	Перспектива
 Phone	Телефон
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Чи стоїть персонаж на 
 Whether an action is held	Чи утримується дія
 Whether an action was just pressed	Чи щойно натиснуто дію
 Whether an action was just released	Чи щойно відпущено дію
+Whether the game is paused	Чи призупинено гру
 Whether there is a node there	Чи є там вузол
 While playing, {}	Під час відтворення, {}
 Width	Ширина

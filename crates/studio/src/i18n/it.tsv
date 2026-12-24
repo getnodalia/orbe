@@ -529,6 +529,7 @@ Password	Password
 Paste inside	Incolla dentro
 Path	Percorso
 Pausable	Sospendibile
+Pause or resume the game	Metti in pausa o riprendi il gioco
 Performance	Prestazioni
 Perspective	Prospettiva
 Phone	Telefono
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Se un personaggio sta in piedi sul pavim
 Whether an action is held	Se un'azione è tenuta premuta
 Whether an action was just pressed	Se un'azione è appena stata premuta
 Whether an action was just released	Se un'azione è appena stata rilasciata
+Whether the game is paused	Se il gioco è in pausa
 Whether there is a node there	Se c'è un nodo lì
 While playing, {}	Durante la riproduzione, {}
 Width	Larghezza

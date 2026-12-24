@@ -529,6 +529,7 @@ Password	Jelszó
 Paste inside	Beillesztés belülre
 Path	Útvonal
 Pausable	Szüneteltethető
+Pause or resume the game	A játék szüneteltetése vagy folytatása
 Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Áll-e a karakter a földön
 Whether an action is held	Tartva van-e a művelet
 Whether an action was just pressed	Éppen lenyomták-e a műveletet
 Whether an action was just released	Éppen elengedték-e a műveletet
+Whether the game is paused	Szünetel-e a játék
 Whether there is a node there	Van-e ott csomópont
 While playing, {}	Lejátszás közben, {}
 Width	Szélesség

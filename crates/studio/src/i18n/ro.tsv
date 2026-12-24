@@ -529,6 +529,7 @@ Password	Parolă
 Paste inside	Lipește în interior
 Path	Cale
 Pausable	Poate fi pus pe pauză
+Pause or resume the game	Pune jocul în pauză sau reia-l
 Performance	Performanță
 Perspective	Perspectivă
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Dacă un personaj stă pe sol
 Whether an action is held	Dacă o acțiune este ținută apăsată
 Whether an action was just pressed	Dacă o acțiune tocmai a fost apăsată
 Whether an action was just released	Dacă o acțiune tocmai a fost eliberată
+Whether the game is paused	Dacă jocul este în pauză
 Whether there is a node there	Dacă există un nod acolo
 While playing, {}	În timpul redării, {}
 Width	Lățime

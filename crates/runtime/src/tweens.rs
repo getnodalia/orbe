@@ -178,10 +178,19 @@ impl Tweens {
     }
 
     /// Moves everything on by `dt` seconds and returns the calls that are due.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, String)> {
+    /// Those of the nodes in `still` wait.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        dt: f64,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) -> Vec<(Handle<Node>, String)> {
         self.tweens.retain_mut(|t| {
             if tree.node(t.node).is_none() {
                 return false;
+            }
+            if still.contains(&t.node) {
+                return true;
             }
             t.gone += dt;
             let done = t.gone >= t.length - 1e-9;
@@ -199,6 +208,9 @@ impl Tweens {
         self.later.retain_mut(|l| {
             if tree.node(l.node).is_none() {
                 return false;
+            }
+            if still.contains(&l.node) {
+                return true;
             }
             l.left -= dt;
             let waits = l.left > 1e-9;

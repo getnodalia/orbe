@@ -529,6 +529,7 @@ Password	סיסמה
 Paste inside	הדבקה בפנים
 Path	נתיב
 Pausable	ניתן להשהיה
+Pause or resume the game	השהיה או המשך של המשחק
 Performance	ביצועים
 Perspective	פרספקטיבה
 Phone	טלפון
@@ -830,6 +831,7 @@ Whether a character stands on the floor	אם דמות עומדת על הקרקע
 Whether an action is held	אם הפעולה מוחזקת
 Whether an action was just pressed	אם הפעולה נלחצה זה עתה
 Whether an action was just released	אם הפעולה שוחררה זה עתה
+Whether the game is paused	האם המשחק מושהה
 Whether there is a node there	אם יש שם צומת
 While playing, {}	בזמן הניגון, {}
 Width	רוחב

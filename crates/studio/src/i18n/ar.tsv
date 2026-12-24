@@ -529,6 +529,7 @@ Password	كلمة المرور
 Paste inside	لصق داخل
 Path	المسار
 Pausable	قابل للإيقاف المؤقت
+Pause or resume the game	إيقاف اللعبة مؤقتًا أو استئنافها
 Performance	الأداء
 Perspective	منظور
 Phone	الهاتف
@@ -830,6 +831,7 @@ Whether a character stands on the floor	ما إذا كانت الشخصية وا
 Whether an action is held	ما إذا كان الإجراء مضغوطًا
 Whether an action was just pressed	ما إذا كان الإجراء قد ضُغط للتو
 Whether an action was just released	ما إذا كان الإجراء قد أُفلت للتو
+Whether the game is paused	هل اللعبة متوقفة مؤقتًا
 Whether there is a node there	ما إذا كانت توجد عقدة هناك
 While playing, {}	أثناء التشغيل، {}
 Width	العرض

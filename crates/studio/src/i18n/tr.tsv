@@ -529,6 +529,7 @@ Password	Parola
 Paste inside	İçine yapıştır
 Path	Yol
 Pausable	Duraklatılabilir
+Pause or resume the game	Oyunu duraklat veya sürdür
 Performance	Performans
 Perspective	Perspektif
 Phone	Telefon
@@ -830,6 +831,7 @@ Whether a character stands on the floor	Bir karakter zeminde duruyorsa
 Whether an action is held	Bir eylem basılı tutuluyorsa
 Whether an action was just pressed	Bir eylem az önce basıldıysa
 Whether an action was just released	Bir eylem az önce bırakıldıysa
+Whether the game is paused	Oyunun duraklatılıp duraklatılmadığı
 Whether there is a node there	Orada bir düğüm varsa
 While playing, {}	Oynatılırken, {}
 Width	Genişlik

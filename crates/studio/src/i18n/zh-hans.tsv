@@ -529,6 +529,7 @@ Password	密码
 Paste inside	粘贴到内部
 Path	路径
 Pausable	可暂停
+Pause or resume the game	暂停或继续游戏
 Performance	性能
 Perspective	透视
 Phone	手机
@@ -830,6 +831,7 @@ Whether a character stands on the floor	角色是否站在地面上
 Whether an action is held	动作是否处于按住状态
 Whether an action was just pressed	动作是否刚刚被按下
 Whether an action was just released	动作是否刚刚被释放
+Whether the game is paused	游戏是否已暂停
 Whether there is a node there	那里是否有节点
 While playing, {}	播放时，{}
 Width	宽度

@@ -2371,3 +2371,74 @@ fn a_list_of_several_picks_rows_with_ctrl_shift_and_space() {
     click_at(&mut g, 10.0, 30.0);
     assert_eq!(picked(&g, r), [3]);
 }
+
+#[test]
+fn a_pause_stops_the_game_but_not_the_nodes_that_answer_while_it_holds() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let world = t.add_child(root, "World", "Node2D").unwrap();
+    t.set_property(
+        world,
+        "script",
+        Variant::from("let n = 0\nfn _process(dt) { n += 1\n set(\".\", \"x\", n) }\n"),
+    )
+    .unwrap();
+    let clock = t.add_child(world, "Clock", "Timer").unwrap();
+    t.set_property(clock, "wait_time", Variant::Float(10.0))
+        .unwrap();
+    t.set_property(clock, "running", Variant::Bool(true))
+        .unwrap();
+    let menu = t.add_child(root, "Menu", "Node2D").unwrap();
+    t.set_property(menu, "process_mode", Variant::Int(2))
+        .unwrap();
+    t.set_property(
+        menu,
+        "script",
+        Variant::from(
+            "let beats = 0\nfn _process(dt) {\n  beats += 1\n  if beats == 3 { pause(false) }\n  print(paused())\n}\n",
+        ),
+    )
+    .unwrap();
+    let switch = t.add_child(root, "Switch", "Node").unwrap();
+    t.set_property(switch, "script", Variant::from("pause(true)\n"))
+        .unwrap();
+
+    let mut game = Game::new(t, InputMap::new());
+    let x = |game: &Game| game.tree().property(world, "x").cloned();
+    let left = |game: &Game| game.tree().property(clock, "time_left").cloned();
+    // The first update runs the script that pauses; from the next one the world holds.
+    game.update(1.0);
+    let (held_x, held_left) = (x(&game), left(&game));
+    game.update(1.0);
+    game.update(1.0);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!((x(&game), left(&game)), (held_x.clone(), held_left.clone()));
+    // The menu ran while paused and let the game go on.
+    assert_eq!(game.log(), ["true", "true"]);
+    game.update(1.0);
+    assert_eq!(game.log(), ["true", "true", "false"]);
+    game.update(1.0);
+    assert_ne!((x(&game), left(&game)), (held_x, held_left));
+    assert_eq!(game.log().len(), 3);
+}
+
+#[test]
+fn a_disabled_node_and_what_hangs_from_it_never_move() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let off = t.add_child(root, "Off", "Node2D").unwrap();
+    t.set_property(off, "process_mode", Variant::Int(4))
+        .unwrap();
+    let child = t.add_child(off, "Child", "Node2D").unwrap();
+    t.set_property(
+        child,
+        "script",
+        Variant::from("fn _process(dt) { print(\"moved\") }\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert!(game.log().is_empty(), "{:?}", game.log());
+}
