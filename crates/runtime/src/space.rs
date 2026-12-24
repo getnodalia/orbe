@@ -63,7 +63,7 @@ pub(crate) trait Space: Sized {
         + Add<Output = Self::Vector>
         + Mul<f32, Output = Self::Vector>;
     /// How fast something turns.
-    type Spin: Copy + PartialEq;
+    type Spin: Copy + PartialEq + Default;
     /// Where a node stands.
     type Pose: Copy + PartialEq;
     /// Everything within the shapes of a node.

@@ -375,6 +375,37 @@ fn a_ray_sees_the_first_body_on_its_layers() {
 }
 
 #[test]
+fn a_ray_sees_areas_only_when_asked_to() {
+    let mut t = world();
+    let root = t.root();
+    let ray = add(
+        &mut t,
+        root,
+        "Ray",
+        "RayCast2D",
+        &[("target_position", Variant::Vec2(v(200.0, 0.0)))],
+    );
+    add(&mut t, root, "Water", "Area2D", &[at(60.0, 0.0)]);
+    add(&mut t, root, "Wall", "StaticBody2D", &[at(150.0, 0.0)]);
+    let mut g = run(t);
+    go(&mut g, 1);
+    let seen = |g: &Game| g.tree().property(ray, "collider").cloned();
+    let set = |g: &mut Game, key: &str, on: bool| {
+        g.tree_mut()
+            .set_property(ray, key, Variant::Bool(on))
+            .unwrap();
+        go(g, 1);
+    };
+    assert_eq!(seen(&g), Some(Variant::Str("Wall".into())));
+    set(&mut g, "collide_with_areas", true);
+    assert_eq!(seen(&g), Some(Variant::Str("Water".into())));
+    set(&mut g, "collide_with_bodies", false);
+    assert_eq!(seen(&g), Some(Variant::Str("Water".into())));
+    set(&mut g, "collide_with_areas", false);
+    assert_eq!(seen(&g), Some(Variant::Nil));
+}
+
+#[test]
 fn a_body_that_watches_hears_what_it_touches() {
     let mut t = world();
     let root = t.root();
