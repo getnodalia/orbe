@@ -3,8 +3,9 @@
 //! property of a node from what it is to `to`, and `after(seconds, function)` calls a function of
 //! the node's own script later. Both run on game time.
 //!
-//! `ease` is `"linear"` (the default), `"in"`, `"out"` or `"in_out"`. Numbers, vectors and colours
-//! can be tweened. A new tween of a property replaces the one going on.
+//! `ease` is `"linear"` (the default), `"in"`, `"out"`, `"in_out"`, `"back_in"` or `"back_out"`
+//! (which go a little past the end they ease), `"bounce_out"` or `"elastic_out"`. Numbers, vectors
+//! and colours can be tweened. A new tween of a property replaces the one going on.
 
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
@@ -19,6 +20,10 @@ pub(crate) enum Ease {
     In,
     Out,
     InOut,
+    BackIn,
+    BackOut,
+    BounceOut,
+    ElasticOut,
 }
 
 impl Ease {
@@ -28,6 +33,10 @@ impl Ease {
             "in" => Some(Ease::In),
             "out" => Some(Ease::Out),
             "in_out" => Some(Ease::InOut),
+            "back_in" => Some(Ease::BackIn),
+            "back_out" => Some(Ease::BackOut),
+            "bounce_out" => Some(Ease::BounceOut),
+            "elastic_out" => Some(Ease::ElasticOut),
             _ => None,
         }
     }
@@ -39,6 +48,27 @@ impl Ease {
             Ease::In => t * t,
             Ease::Out => t * (2.0 - t),
             Ease::InOut => t * t * (3.0 - 2.0 * t),
+            Ease::BackIn => t * t * (2.70158 * t - 1.70158),
+            Ease::BackOut => 1.0 - Ease::BackIn.way(1.0 - t),
+            Ease::BounceOut => {
+                // Four arcs, each lower and shorter than the last.
+                let (at, floor) = if t < 1.0 / 2.75 {
+                    (t, 0.0)
+                } else if t < 2.0 / 2.75 {
+                    (t - 1.5 / 2.75, 0.75)
+                } else if t < 2.5 / 2.75 {
+                    (t - 2.25 / 2.75, 0.9375)
+                } else {
+                    (t - 2.625 / 2.75, 0.984_375)
+                };
+                7.5625 * at * at + floor
+            }
+            Ease::ElasticOut if t <= 0.0 => 0.0,
+            Ease::ElasticOut if t >= 1.0 => 1.0,
+            Ease::ElasticOut => {
+                let turn = (t * 10.0 - 0.75) * std::f64::consts::TAU / 3.0;
+                (-10.0 * t).exp2() * turn.sin() + 1.0
+            }
         }
     }
 }
@@ -178,5 +208,31 @@ impl Tweens {
             waits
         });
         due
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_ease_starts_where_it_was_and_ends_where_it_goes() {
+        for name in [
+            "linear",
+            "in",
+            "out",
+            "in_out",
+            "back_in",
+            "back_out",
+            "bounce_out",
+            "elastic_out",
+        ] {
+            let ease = Ease::of(name).expect(name);
+            assert!(ease.way(0.0).abs() < 1.0e-9, "{name}");
+            assert!((ease.way(1.0) - 1.0).abs() < 1.0e-9, "{name}");
+        }
+        assert!(Ease::BackOut.way(0.7) > 1.0);
+        assert!(Ease::BackIn.way(0.3) < 0.0);
+        assert!((Ease::BounceOut.way(1.0 / 2.75) - 1.0).abs() < 1.0e-9);
     }
 }
