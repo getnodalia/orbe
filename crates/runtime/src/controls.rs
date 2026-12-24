@@ -159,6 +159,7 @@ pub(crate) struct Controls {
 enum Kind {
     Button,
     Slider { vertical: bool },
+    Bar { vertical: bool },
     Field,
     Number,
     Scroll,
@@ -173,6 +174,8 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
     match kind {
         "HSlider" => Some(Kind::Slider { vertical: false }),
         "VSlider" => Some(Kind::Slider { vertical: true }),
+        "HScrollBar" => Some(Kind::Bar { vertical: false }),
+        "VScrollBar" => Some(Kind::Bar { vertical: true }),
         "LineEdit" => Some(Kind::Field),
         "SpinBox" => Some(Kind::Number),
         "ScrollContainer" => Some(Kind::Scroll),
@@ -189,7 +192,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
 fn enabled(tree: &SceneTree, h: Handle<Node>) -> bool {
     match kind_of(tree, h) {
         Some(Kind::Button) => !flag(tree, h, "disabled"),
-        Some(Kind::Scroll | Kind::Tabs | Kind::List { .. } | Kind::Area) => true,
+        Some(Kind::Scroll | Kind::Tabs | Kind::List { .. } | Kind::Area | Kind::Bar { .. }) => true,
         Some(Kind::Split) => {
             !flag(tree, h, "collapsed")
                 && !matches!(
@@ -241,6 +244,17 @@ fn set_value(tree: &mut SceneTree, h: Handle<Node>, value: f64, out: &mut Vec<Si
         name: "_value_changed",
         arg: Some(value),
     });
+}
+
+/// How much of its range a scroll bar shows at once, and moves by beside its thumb.
+fn page_of(tree: &SceneTree, h: Handle<Node>) -> f64 {
+    let r = orbe_ui::Range::read(tree, h);
+    let page = match tree.property(h, "page") {
+        Some(Variant::Float(f)) if f.is_finite() => *f,
+        Some(Variant::Int(i)) => *i as f64,
+        _ => 0.0,
+    };
+    page.clamp(0.0, r.max - r.min)
 }
 
 fn key(name: &str) -> Input {
@@ -704,6 +718,26 @@ impl Controls {
                             }
                         }
                         Some(Kind::Split) => self.bar = in_grip(tree, h),
+                        Some(Kind::Bar { vertical }) => {
+                            if let Some((p, size)) = local(tree, h) {
+                                let (at, length) = if vertical {
+                                    (p.y, size.y)
+                                } else {
+                                    (p.x, size.x)
+                                };
+                                let (start, long) = orbe_ui::bar_thumb(tree, h, length);
+                                if at >= start && at < start + long {
+                                    self.bar = Some((vertical, at - start));
+                                } else {
+                                    // Beside the thumb it moves a page towards the pointer.
+                                    let r = orbe_ui::Range::read(tree, h);
+                                    let toward = if at < start { -1.0 } else { 1.0 };
+                                    let page = page_of(tree, h);
+                                    let value = r.snap(r.value + toward * page);
+                                    set_value(tree, h, value.min(r.max - page).max(r.min), out);
+                                }
+                            }
+                        }
                         Some(Kind::Scroll | Kind::List { .. } | Kind::Area) => {
                             if let (Some((p, size)), Some(s)) =
                                 (local(tree, h), orbe_ui::scroll(tree, &layout, h))
@@ -773,6 +807,18 @@ impl Controls {
                 if let Some((p, size)) = local(tree, h) {
                     let at = orbe_ui::grabbed_fraction(size, vertical, p);
                     let value = orbe_ui::Range::read(tree, h).at(at);
+                    set_value(tree, h, value, out);
+                }
+            }
+            Some(Kind::Bar { vertical }) => {
+                if let (Some((_, into)), Some((p, size))) = (self.bar, local(tree, h)) {
+                    let (at, length) = if vertical {
+                        (p.y, size.y)
+                    } else {
+                        (p.x, size.x)
+                    };
+                    let value = orbe_ui::bar_value(tree, h, length, at - into);
+                    let value = orbe_ui::Range::read(tree, h).snap(value);
                     set_value(tree, h, value, out);
                 }
             }
@@ -908,6 +954,8 @@ impl Controls {
             let along = match kind {
                 Some(Kind::Slider { vertical: false }) => ["ArrowLeft", "ArrowRight"].contains(&k),
                 Some(Kind::Slider { vertical: true }) => ["ArrowUp", "ArrowDown"].contains(&k),
+                Some(Kind::Bar { vertical: false }) => ["ArrowLeft", "ArrowRight"].contains(&k),
+                Some(Kind::Bar { vertical: true }) => ["ArrowUp", "ArrowDown"].contains(&k),
                 Some(Kind::Field | Kind::Tabs) => ["ArrowLeft", "ArrowRight"].contains(&k),
                 Some(Kind::Number | Kind::Area) => {
                     ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].contains(&k)
@@ -930,6 +978,15 @@ impl Controls {
                     let up = k == "ArrowRight" || k == "ArrowUp";
                     let value = r.snap(if up { r.value + step } else { r.value - step });
                     set_value(tree, h, value, out);
+                }
+                if let (Some(h), Some(Kind::Bar { .. })) = (self.focus, kind) {
+                    let r = orbe_ui::Range::read(tree, h);
+                    let step = if r.step > 0.0 { r.step } else { 1.0 };
+                    // Down the bar is up the value.
+                    let on = k == "ArrowRight" || k == "ArrowDown";
+                    let value = r.snap(if on { r.value + step } else { r.value - step });
+                    let most = (r.max - page_of(tree, h)).max(r.min);
+                    set_value(tree, h, value.min(most), out);
                 }
                 if let (Some(h), Some(Kind::Number)) = (self.focus, kind) {
                     if k == "ArrowUp" || k == "ArrowDown" {

@@ -1056,6 +1056,26 @@ fn a_slider_follows_the_drag_and_reports_each_new_value() {
 }
 
 #[test]
+fn a_scroll_bar_pages_beside_its_thumb_and_follows_it_when_dragged() {
+    let page = [("page", Variant::Float(20.0))];
+    let (mut g, h) = control_game("HScrollBar", Vec2::new(100.0, 12.0), &page);
+    // The thumb is 20 long at the start; a click beyond it moves a page.
+    click_at(&mut g, 90.0, 6.0);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(20.0)));
+    // Held on the thumb, it follows the pointer and stops a page short of the end.
+    mouse(&mut g, 30.0, 6.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 900.0, 6.0, None);
+    g.update(0.016);
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(80.0)));
+    mouse(&mut g, 900.0, 6.0, Some(false));
+    g.update(0.016);
+    key_down(&mut g, "ArrowRight");
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(80.0)));
+}
+
+#[test]
 fn a_locked_slider_and_field_stay_as_they_are() {
     let locked = [("editable", Variant::Bool(false))];
     let (mut g, h) = control_game("VSlider", Vec2::new(16.0, 116.0), &locked);

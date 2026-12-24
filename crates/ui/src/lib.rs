@@ -54,8 +54,8 @@ pub use choices::{
     submenu, unfolded, Mark, Menu, POPUP_ROWS,
 };
 pub use controls::{
-    field_caret, field_first, grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP,
-    FIELD_PADDING, GRABBER,
+    bar_thumb, bar_value, field_caret, field_first, grabbed_fraction, grabber, shown, Range,
+    ARROWS, CHECK_GAP, FIELD_PADDING, GRABBER,
 };
 pub use rich::{Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
@@ -343,6 +343,10 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             fs * 0.75 * 4.0 + FIELD_PADDING * 2.0 + arrows,
             fs * 1.25 + FIELD_PADDING * 2.0,
         )
+    } else if kind == "HScrollBar" {
+        Vec2::new(GRABBER * 3.0, BAR)
+    } else if kind == "VScrollBar" {
+        Vec2::new(BAR, GRABBER * 3.0)
     } else if kind == "HSlider" {
         Vec2::new(GRABBER * 3.0, GRABBER)
     } else if kind == "VSlider" {

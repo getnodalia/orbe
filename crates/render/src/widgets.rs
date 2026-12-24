@@ -95,6 +95,8 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "ProgressBar"
             | "TextureProgressBar"
             | "RichTextLabel"
+            | "HScrollBar"
+            | "VScrollBar"
             | "LineEdit"
             | "ScrollContainer"
             | "TabContainer"
@@ -623,6 +625,25 @@ impl Painter<'_> {
         }
         let text = self.string("text").to_string();
         self.text(width + CHECK_GAP, &text, self.button_ink());
+    }
+
+    /// An `HScrollBar` or `VScrollBar` of its own.
+    fn scroll_bar(&mut self, vertical: bool) {
+        let size = self.at.size;
+        let length = if vertical { size.y } else { size.x };
+        let (start, long) = orbe_ui::bar_thumb(self.tree, self.at.node, length);
+        let thumb = if self.on("focused") {
+            color(self.tree, self.at.node, "color").unwrap_or(FILL)
+        } else {
+            HINT
+        };
+        self.boxed(self.style("scroll"), [0.0, 0.0, size.x, size.y], TRACK);
+        let at = if vertical {
+            [2.0, start, size.x - 4.0, long]
+        } else {
+            [start, 2.0, long, size.y - 4.0]
+        };
+        self.boxed(self.style("grabber"), at, thumb);
     }
 
     fn slider(&mut self, vertical: bool) {
@@ -1229,6 +1250,8 @@ pub(crate) fn draw(
         "ProgressBar" => p.progress(),
         "TextureProgressBar" => p.picture_progress(),
         "RichTextLabel" => p.rich(),
+        "HScrollBar" => p.scroll_bar(false),
+        "VScrollBar" => p.scroll_bar(true),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
@@ -1579,6 +1602,15 @@ mod tests {
         let typed = ("visible_characters", int(4));
         let part = picture("RichTextLabel", 200, 60, &[("text", text), on, typed]);
         assert_eq!(red(&part, 0..60), 0);
+    }
+
+    #[test]
+    fn a_scroll_bar_draws_a_thumb_as_long_as_its_page() {
+        let props = [("page", float(50.0)), ("value", float(50.0))];
+        let p = picture("HScrollBar", 100, 12, &props);
+        let lit = |x| p.pixel(x, 6).unwrap()[0];
+        assert!(lit(75) > lit(25) + 20, "the thumb is in the second half");
+        assert!(lit(55).abs_diff(lit(95)) < 5);
     }
 
     #[test]
