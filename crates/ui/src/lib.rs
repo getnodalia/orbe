@@ -57,7 +57,7 @@ pub use choices::{
 };
 pub use controls::{
     bar_thumb, bar_value, dialog_buttons, field_caret, field_first, grabbed_fraction, grabber,
-    is_dialog, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
+    is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
 };
 pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
 pub use rich::{Look, Rich};
@@ -184,8 +184,9 @@ fn wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
 }
 
 fn is_control(tree: &SceneTree, h: Handle<Node>) -> bool {
-    tree.node(h)
-        .is_some_and(|n| orbe_classes::is_a(n.kind(), "Control") || is_dialog(n.kind()))
+    tree.node(h).is_some_and(|n| {
+        orbe_classes::is_a(n.kind(), "Control") || is_dialog(n.kind()) || is_popup(n.kind())
+    })
 }
 
 fn num(v: Option<&Variant>) -> Option<f32> {
@@ -269,7 +270,7 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             max2(m, min_of(tree, *k, depth + 1, widths))
         });
         Vec2::new(inner.x + l + r, inner.y + t + b)
-    } else if kind == "PanelContainer" || kind == "CenterContainer" {
+    } else if matches!(kind, "PanelContainer" | "PopupPanel" | "CenterContainer") {
         managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
         })
@@ -533,7 +534,7 @@ fn place(
                 out,
             );
         }
-    } else if kind == "PanelContainer" {
+    } else if kind == "PanelContainer" || kind == "PopupPanel" {
         for k in kids {
             put(k, Vec2::ZERO, size, out);
         }

@@ -2712,3 +2712,27 @@ fn a_3d_notifier_hears_the_camera_turn_to_it_and_away() {
     g.update(0.016);
     assert_eq!(g.log(), ["in", "out"]);
 }
+
+#[test]
+fn a_popup_goes_when_pressed_outside_or_escaped() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let p = t.add_child(root, "P", "PopupPanel").unwrap();
+    let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(p, k, v).unwrap();
+    set(&mut t, "size", Variant::Vec2(Vec2::new(100.0, 60.0)));
+    let script = "fn _popup_hide() { print(\"hidden\") }";
+    set(&mut t, "script", Variant::Str(script.into()));
+    let mut g = Game::new(t, InputMap::new());
+    let shown = |g: &Game| g.tree().property(p, "visible") != Some(&Variant::Bool(false));
+    click_at(&mut g, 20.0, 20.0);
+    assert!(shown(&g));
+    click_at(&mut g, 300.0, 200.0);
+    assert!(!shown(&g));
+    g.tree_mut()
+        .set_property(p, "visible", Variant::Bool(true))
+        .unwrap();
+    g.update(0.016);
+    key_down(&mut g, "Escape");
+    assert!(!shown(&g));
+    assert_eq!(g.log(), ["hidden", "hidden"]);
+}

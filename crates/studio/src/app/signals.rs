@@ -56,6 +56,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
     let own: &[&str] = match kind {
         "Button" | "TextureButton" | "LinkButton" => &["pressed"],
         "CheckBox" | "CheckButton" => &["pressed", "toggled"],
+        "Popup" | "PopupPanel" => &["popup_hide"],
         "AcceptDialog" => &["confirmed"],
         "FoldableContainer" => &["folding_changed"],
         "HTTPRequest" => &["request_completed"],

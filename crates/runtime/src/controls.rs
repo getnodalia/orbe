@@ -190,7 +190,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "ItemList" => Some(Kind::List { folds: false }),
         "Tree" => Some(Kind::List { folds: true }),
         "TextEdit" => Some(Kind::Area),
-        "AcceptDialog" | "ConfirmationDialog" => Some(Kind::Dialog),
+        "AcceptDialog" | "ConfirmationDialog" | "Popup" | "PopupPanel" => Some(Kind::Dialog),
         "FoldableContainer" => Some(Kind::Fold),
         // Its titles press like buttons.
         "MenuBar" => Some(Kind::Button),
@@ -297,6 +297,19 @@ fn dialog_button(tree: &SceneTree, h: Handle<Node>, size: Vec2, p: Vec2) -> i64 
         () if cancel.is_some_and(on) => 2,
         () => 0,
     }
+}
+
+/// Whether the mouse was pressed this frame outside `h`.
+fn pressed_outside(tree: &SceneTree, h: Handle<Node>, frame: &Frame) -> bool {
+    if !frame.input.went_down(CLICK) {
+        return false;
+    }
+    let layout = orbe_ui::layout(tree);
+    let Some(size) = layout.get(h).map(|p| p.size) else {
+        return false;
+    };
+    let p = frame.at(tree, h) - origin(tree, &layout, h);
+    p.x < 0.0 || p.y < 0.0 || p.x >= size.x || p.y >= size.y
 }
 
 /// Closes the dialog `h` and says how it was answered.
@@ -570,10 +583,22 @@ impl Controls {
         let keys = self.keys(frame);
         // Escape closes the dialog and Enter accepts it, unless something in it takes them.
         if let Some(d) = dialog.filter(|_| self.open.is_none() && self.picking.is_none()) {
-            let free = self.focus.is_none_or(|f| !controls.contains(&f));
-            if keys.contains(&"Escape") || free && keys.contains(&"Enter") {
-                answer(tree, d, !keys.contains(&"Escape"), &mut out);
-                return out;
+            if tree.node(d).is_some_and(|n| orbe_ui::is_popup(n.kind())) {
+                if keys.contains(&"Escape") || pressed_outside(tree, d, frame) {
+                    let _ = tree.set_property(d, "visible", Variant::Bool(false));
+                    out.push(Signal {
+                        node: d,
+                        name: "_popup_hide",
+                        arg: None,
+                    });
+                    return out;
+                }
+            } else {
+                let free = self.focus.is_none_or(|f| !controls.contains(&f));
+                if keys.contains(&"Escape") || free && keys.contains(&"Enter") {
+                    answer(tree, d, !keys.contains(&"Escape"), &mut out);
+                    return out;
+                }
             }
         }
         if let Some(c) = &mut self.clicks {

@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Ventanas emergentes.** `PopupPanel` se muestra sobre el juego y se cierra al pulsar fuera o con Escape, avisando con `popup_hide`.
 **Avisos en pantalla en 3D.** `VisibleOnScreenNotifier3D` y `VisibleOnScreenEnabler3D` saben si la cámara ve su caja.
 **TabBar y LinkButton.** `TabBar` se dibuja y cambia de pestaña con ratón y teclado; `LinkButton` se ve como un enlace.
 **Selector de color.** `ColorPickerButton` abre un panel con saturación y brillo, tono y opacidad, y avisa con `color_changed`.
@@ -80,6 +81,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Popups.** `PopupPanel` shows over the game and goes when pressed outside or with Escape, reporting `popup_hide`.
 **On-screen notices in 3D.** `VisibleOnScreenNotifier3D` and `VisibleOnScreenEnabler3D` know whether the camera sees their box.
 **TabBar and LinkButton.** `TabBar` is drawn and changes tab by mouse and keyboard; `LinkButton` looks like a link.
 **Colour picker.** `ColorPickerButton` opens a panel of saturation and value, hue and opacity, and reports `color_changed`.

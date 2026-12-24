@@ -110,6 +110,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "NinePatchRect"
             | "Panel"
             | "PanelContainer"
+            | "PopupPanel"
             | "FoldableContainer"
             | "ReferenceRect"
             | "MenuBar"
@@ -1543,7 +1544,7 @@ pub(crate) fn draw(
         "TextureRect" => p.image_in("texture", 0),
         "TextureButton" => p.image_button(),
         "NinePatchRect" => p.nine_patch(),
-        "Panel" | "PanelContainer" => p.panel(),
+        "Panel" | "PanelContainer" | "PopupPanel" => p.panel(),
         "HSeparator" => p.separator(false),
         "VSeparator" => p.separator(true),
         kind if orbe_classes::is_a(kind, "SplitContainer") => p.grip(),
