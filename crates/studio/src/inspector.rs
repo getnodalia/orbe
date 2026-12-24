@@ -1044,6 +1044,15 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
+        "AudioListener2D" | "AudioListener3D" => out.push(Section {
+            title: "Sound",
+            specs: vec![spec(
+                "current",
+                "Hears here",
+                Field::Bool,
+                Variant::Bool(false),
+            )],
+        }),
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
         "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
         "AudioStreamPlayer" | "AudioStreamPlayer2D" | "AudioStreamPlayer3D" => out.push(Section {

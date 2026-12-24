@@ -85,14 +85,31 @@ fn number(tree: &SceneTree, h: Handle<Node>, key: &str, unset: f32) -> f32 {
     }
 }
 
-/// How loud (from `0` to `1`) and to which side a 2D player is heard by whoever stands in the
-/// middle of the view; full and centred when nothing says what shows.
+/// The first node of `kind` marked `current`, which hears in place of the camera.
+fn marked(tree: &SceneTree, kind: &str) -> Option<Handle<Node>> {
+    let mut next = vec![tree.root()];
+    while let Some(h) = next.pop() {
+        let node = tree.node(h)?;
+        if node.kind() == kind && flag(tree, h, "current") {
+            return Some(h);
+        }
+        next.extend(node.children().iter().rev());
+    }
+    None
+}
+
+/// How loud (from `0` to `1`) and to which side a 2D player is heard by the current
+/// `AudioListener2D`, or by whoever stands in the middle of the view; full and centred when
+/// nothing says what shows.
 fn placed(tree: &SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) -> (f32, f32) {
     let Some((least, most)) = view else {
         return (1.0, 0.0);
     };
     let at = orbe_collision::world_transform(tree, h).origin;
-    let ear = Vec2::new((least.x + most.x) / 2.0, (least.y + most.y) / 2.0);
+    let ear = marked(tree, "AudioListener2D").map_or_else(
+        || Vec2::new((least.x + most.x) / 2.0, (least.y + most.y) / 2.0),
+        |l| orbe_collision::world_transform(tree, l).origin,
+    );
     let (dx, dy) = (at.x - ear.x, at.y - ear.y);
     let distance = dx.hypot(dy);
     let reach = number(tree, h, "max_distance", DEFAULT_REACH);
@@ -125,10 +142,10 @@ fn listener(tree: &SceneTree) -> Option<Handle<Node>> {
     None
 }
 
-/// How loud (from `0` to `1`) and to which side a 3D player is heard by the camera; full and
-/// centred when there is none.
+/// How loud (from `0` to `1`) and to which side a 3D player is heard by the current
+/// `AudioListener3D`, or by the camera; full and centred when there is neither.
 fn placed_3d(tree: &SceneTree, h: Handle<Node>) -> (f32, f32) {
-    let Some(camera) = listener(tree) else {
+    let Some(camera) = marked(tree, "AudioListener3D").or_else(|| listener(tree)) else {
         return (1.0, 0.0);
     };
     let ear = orbe_collision::space::world_transform(tree, camera);

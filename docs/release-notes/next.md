@@ -25,6 +25,7 @@
 - **Rendimiento a la vista.** Ver, Rendimiento muestra mientras juegas los fotogramas por segundo, el tiempo de fotograma y de juego y el número de nodos.
 - **Barras de desplazamiento.** `HScrollBar` y `VScrollBar` sueltas se arrastran, avanzan por páginas y avisan con `_value_changed`.
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
+- **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 
 ## English
 
@@ -62,3 +63,4 @@
 - **Speed at a glance.** View, Performance shows frames per second, frame and game step times and the node count while the game plays.
 - **Scroll bars.** `HScrollBar` and `VScrollBar` of their own drag, page and report `_value_changed`.
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
+- **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.

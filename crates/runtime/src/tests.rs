@@ -2061,6 +2061,27 @@ fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
 }
 
 #[test]
+fn a_current_audio_listener_hears_in_place_of_the_view() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let ear = t.add_child(root, "Ear", "AudioListener2D").unwrap();
+    t.set_property(ear, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(ear, "current", Variant::Bool(true)).unwrap();
+    let p = t.add_child(root, "Here", "AudioStreamPlayer2D").unwrap();
+    t.set_property(p, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(p, "stream", Variant::Str("a.wav".into()))
+        .unwrap();
+    t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.see(Vec2::new(-200.0, -100.0), Vec2::new(200.0, 100.0));
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    assert_eq!((sounds[0].volume, sounds[0].pan), (1.0, 0.0));
+}
+
+#[test]
 fn a_3d_sound_is_heard_by_the_camera() {
     let mut t = SceneTree::new("Root", "Node3D").unwrap();
     let root = t.root();

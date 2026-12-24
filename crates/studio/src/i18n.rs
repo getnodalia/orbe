@@ -443,6 +443,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Group name", "Nombre del grupo"),
     ("Groups", "Grupos"),
     ("HCenter Wide", "Franja horizontal central"),
+    ("Hears here", "Se oye aquí"),
     ("Height", "Altura"),
     ("Height Controls Width", "El alto fija el ancho"),
     ("Help", "Ayuda"),
