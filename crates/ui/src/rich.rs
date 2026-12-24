@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! The marks of a `RichTextLabel`: the BBCode tags `[b]`, `[u]`, `[s]`, `[color]`, `[center]`,
-//! `[right]` and `[br]`. A tag that is not one of them stays in the text as written, and `[i]` is
-//! taken out: there is no slanted face.
+//! The marks of a `RichTextLabel`: the BBCode tags `[b]`, `[i]`, `[u]`, `[s]`, `[color]`,
+//! `[center]`, `[right]` and `[br]`. A tag that is not one of them stays in the text as written.
 
 use crate::text::MAX_WRAP_CHARS;
 use orbe_math::Color;
@@ -11,6 +10,8 @@ use orbe_math::Color;
 pub struct Look {
     /// Drawn heavier.
     pub bold: bool,
+    /// Slanted.
+    pub italic: bool,
     /// With a line under it.
     pub underline: bool,
     /// With a line through it.
@@ -94,7 +95,7 @@ fn apply(tag: &str, look: Look, open: &mut Vec<(String, Look)>, out: &mut Rich) 
             return true;
         }
         "b" => next.bold = true,
-        "i" => {}
+        "i" => next.italic = true,
         "u" => next.underline = true,
         "s" => next.strike = true,
         "left" => next.align = Some(0),
@@ -155,6 +156,10 @@ mod tests {
         assert!(rich.looks.get(1).unwrap().underline);
         assert_eq!(rich.looks.get(2).unwrap().color.unwrap().g, 1.0);
         assert_eq!(Rich::parse("[center]a[/center]").looks[0].align, Some(1));
+        let slanted = Rich::parse("a[i]b[/i]");
+        assert_eq!(slanted.text, "ab");
+        assert!(!slanted.looks.first().unwrap().italic);
+        assert!(slanted.looks.get(1).unwrap().italic);
     }
 
     #[test]

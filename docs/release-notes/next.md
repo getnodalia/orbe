@@ -28,6 +28,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+`RichTextLabel` dibuja el texto en cursiva con `[i]`.
 Un `CanvasLayer` se puede girar y escalar, además de desplazar.
 Las imágenes de las formas 3D integradas se pueden repetir y desplazar.
 `SubViewportContainer` muestra su `SubViewport` con su propia cámara: sirve para un minimapa o una segunda vista.
@@ -111,6 +112,7 @@ Los scripts pueden girar un nodo 2D o 3D hacia un punto con `look_at` y girar en
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+`RichTextLabel` draws `[i]` as slanted letters.
 A `CanvasLayer` can be turned and sized, not only moved.
 The pictures on built-in 3D shapes can be tiled and moved.
 A `SubViewportContainer` shows its `SubViewport` through its own camera, for a minimap or a second view.

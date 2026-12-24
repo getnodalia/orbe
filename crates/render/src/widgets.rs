@@ -336,11 +336,21 @@ impl Painter<'_> {
 
     /// `text` starting at `x`, its capitals centred on the `band` that starts at `top`.
     fn text_in(&mut self, x: f32, top: f32, band: f32, text: &str, c: Color) {
+        self.text_leaning(x, top, band, text, c, 0.0);
+    }
+
+    /// [`Self::text_in`] with letters that lean right by `lean` of their height, as italics do.
+    fn text_leaning(&mut self, x: f32, top: f32, band: f32, text: &str, c: Color, lean: f32) {
         let fs = self.font_size();
         let (_, real) = self.advances(text);
         // A real font's picture has room above and below its letters; the built-in one does not.
         let height = if real { fs * 1.25 } else { fs * 0.875 };
-        let world = moved(self.at.world, x, top + (band - height) / 2.0);
+        let world = moved(self.at.world, x, top + (band - height) / 2.0).then(Transform2D {
+            x: Vec2::new(1.0, 0.0),
+            y: Vec2::new(-lean, 1.0),
+            // The bottom of the letters stays where it was.
+            origin: Vec2::new(lean * height, 0.0),
+        });
         let c = multiply(c, self.at.modulate);
         text_items(
             self.tree,
@@ -429,9 +439,10 @@ impl Painter<'_> {
                 let run: String = line.iter().skip(start).take(length).collect();
                 let wide: f32 = run.chars().map(advance).sum();
                 let ink = look.color.unwrap_or(plain);
-                self.text_in(x, top, band, &run, ink);
+                let lean = if look.italic { 0.2 } else { 0.0 };
+                self.text_leaning(x, top, band, &run, ink, lean);
                 if look.bold {
-                    self.text_in(x + (fs / 16.0).max(1.0), top, band, &run, ink);
+                    self.text_leaning(x + (fs / 16.0).max(1.0), top, band, &run, ink, lean);
                 }
                 let thick = (fs / 16.0).max(1.0);
                 if look.underline {
@@ -1987,6 +1998,23 @@ mod tests {
         let typed = ("visible_characters", int(4));
         let part = picture("RichTextLabel", 200, 60, &[("text", text), on, typed]);
         assert_eq!(red(&part, 0..60), 0);
+    }
+
+    #[test]
+    fn a_rich_label_slants_italic_words() {
+        let on = ("bbcode_enabled", Variant::Bool(true));
+        let draw = |text: &str| {
+            picture(
+                "RichTextLabel",
+                200,
+                30,
+                &[("text", Variant::from(text)), on.clone()],
+            )
+        };
+        let (upright, slanted) = (draw("IIII"), draw("[i]IIII[/i]"));
+        let differs = (0..upright.width())
+            .any(|x| (0..upright.height()).any(|y| upright.pixel(x, y) != slanted.pixel(x, y)));
+        assert!(differs);
     }
 
     #[test]
