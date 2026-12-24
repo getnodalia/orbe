@@ -335,8 +335,8 @@ fn hint(
 }
 
 const KEYWORDS: &[&str] = &[
-    "let", "fn", "if", "else", "while", "match", "for", "in", "return", "break", "continue",
-    "true", "false", "nil", "and", "or", "not",
+    "let", "fn", "class", "if", "else", "while", "match", "for", "in", "return", "break",
+    "continue", "true", "false", "nil", "and", "or", "not",
 ];
 
 /// The parse of a node's script as of an editor revision, and what was wrong with it.

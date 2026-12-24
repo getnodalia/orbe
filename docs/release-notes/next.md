@@ -13,6 +13,7 @@
 - **Listas de selección múltiple.** `ItemList` admite `select_mode`: con `Ctrl` y `Mayús`, o marcando con cada clic, y avisa con `_multi_selected`.
 - **Curvas de tonos.** `WorldEnvironment` admite Reinhard, cinematográfica y ACES, para que las luces fuertes no se quemen.
 - **Iconos en listas y árboles.** Cada fila puede llevar una imagen (`item_<n>/icon`).
+- **Clases en los guiones.** `class` con campos, métodos, `init` y `extends`, para dar forma a enemigos, objetos o inventarios.
 
 ## English
 
@@ -38,3 +39,4 @@
 - **Lists that take several.** `ItemList` honours `select_mode`: with `Ctrl` and `Shift`, or switching a row with every click, and calls `_multi_selected`.
 - **Tone curves.** `WorldEnvironment` offers Reinhard, filmic and ACES, so strong lights do not burn out.
 - **Icons in lists and trees.** Each row can carry a picture (`item_<n>/icon`).
+- **Classes in scripts.** `class` with fields, methods, `init` and `extends`, to give shape to enemies, items or inventories.
