@@ -39,6 +39,8 @@ eframe = { version = "0.37", default-features = false, features = ["default_font
 egui = "0.37"
 rfd = "0.17"
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "45c9df5de2edf7a03a1d29723589c0b3a5e12562", features = ["egui", "creator"] }
+# Orbe's icon in its three drawings, the choice between them and showing it in the dock.
+nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "78e5aad7bb3fb241d80b66b5eb6102df0c8ce9ab", features = ["egui"] }
 # The loading banner (NDL), shared by the Engineering and Creator apps: nodalia-design#181.
 nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d", features = ["glow", "jpeg"] }
 

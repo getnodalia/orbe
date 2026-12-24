@@ -124,6 +124,12 @@ impl Studio {
                 }
             });
         }
+        if nodalia_app_icon::installed(ui.ctx()) {
+            let language = crate::i18n::language();
+            row(ui, look, nodalia_app_icon::texts(language).title, |ui| {
+                ui.vertical(|ui| nodalia_app_icon::preferences(ui, language));
+            });
+        }
         row(ui, look, &tr("Loading banner"), |ui| {
             for (on, label) in [(true, "Show"), (false, "Hide")] {
                 if cr::tab(ui, look, &tr(label), self.loading_banner == on).clicked() {
