@@ -299,8 +299,15 @@ impl Reader<'_> {
                 .map_or(1.0, |v| (v as f32).clamp(0.0, 16.0));
             out.emissive = e.map(|c| c.clamp(0.0, 1.0) * strength);
         }
-        if m.get("emissiveTexture").is_some() {
-            self.warn("glow pictures are not drawn yet, only the glow colour");
+        if let Some(texture) = m.get("emissiveTexture") {
+            out.emissive_image = self.picture(texture, open);
+        }
+        if let Some(texture) = m.get("normalTexture") {
+            out.normal_image = self.picture(texture, open);
+            out.normal_scale = texture
+                .get("scale")
+                .and_then(Value::as_f64)
+                .map_or(1.0, |v| (v as f32).clamp(-8.0, 8.0));
         }
         let Some(pbr) = m.get("pbrMetallicRoughness") else {
             return out;
@@ -316,8 +323,8 @@ impl Reader<'_> {
         };
         out.metallic = factor("metallicFactor");
         out.roughness = factor("roughnessFactor");
-        if pbr.get("metallicRoughnessTexture").is_some() || m.get("normalTexture").is_some() {
-            self.warn("roughness, metal and normal pictures are not drawn yet");
+        if let Some(texture) = pbr.get("metallicRoughnessTexture") {
+            out.metal_rough_image = self.picture(texture, open);
         }
         if let Some(t) = pbr.get("baseColorTexture") {
             out.image = self.picture(t, open);

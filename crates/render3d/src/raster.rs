@@ -225,6 +225,40 @@ fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
         .then_some(s)
 }
 
+/// Which way a triangle's picture runs in the world: along its `u` and against its `v`.
+fn tangents(tri: &[Screen; 3]) -> Option<(Vec3, Vec3)> {
+    let [a, b, c] = tri;
+    let (e1, e2) = (b.world - a.world, c.world - a.world);
+    let (d1, d2) = (b.uv - a.uv, c.uv - a.uv);
+    let det = d1.x * d2.y - d2.x * d1.y;
+    if !det.is_finite() || det.abs() <= 1e-12 {
+        return None;
+    }
+    let sign = det.signum();
+    let along_u = (e1 * d2.y - e2 * d1.y) * sign;
+    let against_v = (e1 * d2.x - e2 * d1.x) * sign;
+    Some((along_u, against_v))
+}
+
+/// The normal a normal map's texel gives a surface facing `normal`.
+fn bend(normal: Vec3, frame: (Vec3, Vec3), texel: [f32; 4], strength: f32) -> Vec3 {
+    let (along_u, against_v) = frame;
+    let Some(n) = normal.normalized() else {
+        return normal;
+    };
+    let Some(t) = (along_u - n * n.dot(along_u)).normalized() else {
+        return normal;
+    };
+    let mut up = n.cross(t);
+    if up.dot(against_v) < 0.0 {
+        up = -up;
+    }
+    let [r, g, b, _] = texel;
+    let out =
+        t * ((r * 2.0 - 1.0) * strength) + up * ((g * 2.0 - 1.0) * strength) + n * (b * 2.0 - 1.0);
+    out.normalized().unwrap_or(normal)
+}
+
 fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
     (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
 }
@@ -250,6 +284,7 @@ fn fill(
     let max_x = (a.x.max(b.x).max(c.x).ceil().max(0.0) as usize).min(target.width);
     let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as usize;
     let max_y = (a.y.max(b.y).max(c.y).ceil().max(0.0) as usize).min(target.height);
+    let frame = skin.normal.as_ref().and_then(|_| tangents(&tri));
     for y in min_y..max_y {
         for x in min_x..max_x {
             let p = (x as f32 + 0.5, y as f32 + 0.5);
@@ -279,13 +314,14 @@ fn fill(
             let world = a.world * w0 + b.world * w1 + c.world * w2;
             let normal = a.normal * w0 + b.normal * w1 + c.normal * w2;
             // The back of a two-sided surface is lit from its own side.
-            let normal = if back { -normal } else { normal };
+            let mut normal = if back { -normal } else { normal };
             let mut surface = *material;
+            // Pictures repeat outside 0..1, as glTF's default sampler does.
+            let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
+            let wrap = |v: f32| v - v.floor();
+            let texel = |t: &orbe_render::Texture| t.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
             if let Some(texture) = &skin.texture {
-                // Pictures repeat outside 0..1, as glTF's default sampler does.
-                let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
-                let wrap = |v: f32| v - v.floor();
-                let texel = texture.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
+                let texel = texel(texture);
                 if skin
                     .cutoff
                     .is_some_and(|c| texel[3] * material.albedo.a < c)
@@ -297,6 +333,20 @@ fn fill(
                 surface.albedo.b *= texel[2];
             } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
                 continue;
+            }
+            if let Some(map) = &skin.metal_rough {
+                let [_, rough, metal, _] = texel(map);
+                surface.roughness *= rough;
+                surface.metallic *= metal;
+            }
+            if let Some(glow) = &skin.glow {
+                let light = texel(glow);
+                surface.emission.r *= light[0];
+                surface.emission.g *= light[1];
+                surface.emission.b *= light[2];
+            }
+            if let (Some((map, strength)), Some(frame)) = (&skin.normal, frame) {
+                normal = bend(normal, frame, texel(map), *strength);
             }
             let mut rgb = shade(
                 world,
@@ -920,5 +970,29 @@ mod tests {
             black,
         );
         assert!((r - 0.5).abs() < 1e-6 && (g - 0.25).abs() < 1e-6 && b == 0.0);
+    }
+}
+
+#[cfg(test)]
+mod map_tests {
+    use super::*;
+
+    #[test]
+    fn a_normal_map_tilts_towards_the_side_its_texel_says() {
+        // The picture runs along +x, and its "up" is +y.
+        let frame = (Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0));
+        let facing = Vec3::new(0.0, 0.0, 1.0);
+        let right = bend(facing, frame, [1.0, 0.5, 0.75, 1.0], 1.0);
+        assert!(right.x > 0.5 && right.y.abs() < 0.01 && right.z > 0.0);
+        let up = bend(facing, frame, [0.5, 1.0, 0.75, 1.0], 1.0);
+        assert!(up.y > 0.5 && up.x.abs() < 0.01);
+        let flat = bend(facing, frame, [0.5, 0.5, 1.0, 1.0], 1.0);
+        assert!((flat - facing).length() < 0.01);
+        // No strength, or a frame of no size, leaves the surface as it was.
+        assert!((bend(facing, frame, [1.0, 0.5, 1.0, 1.0], 0.0) - facing).length() < 0.01);
+        assert_eq!(
+            bend(facing, (Vec3::ZERO, Vec3::ZERO), [1.0; 4], 1.0),
+            facing
+        );
     }
 }

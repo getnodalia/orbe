@@ -64,6 +64,7 @@ fn picture_square(cutoff: Option<f32>, double_sided: bool) -> Model3d {
                 texture: Some(Arc::new(texture)),
                 cutoff,
                 double_sided,
+                ..Skin::default()
             },
         }],
         warnings: Vec::new(),

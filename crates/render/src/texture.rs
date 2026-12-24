@@ -37,6 +37,32 @@ impl Texture {
     /// Decodes 8-bit sRGB RGBA bytes (`width * height * 4`, straight alpha), the format image
     /// files hold. The size must be within the limits of [`crate::render`].
     pub fn from_rgba8(width: u32, height: u32, bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::from_bytes(width, height, bytes, srgb_to_linear)
+    }
+
+    /// Texels that hold numbers and not colour, from bytes already decoded.
+    ///
+    /// # Errors
+    /// The same as [`Texture::from_rgba8`].
+    pub fn from_data8(width: u32, height: u32, bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::from_bytes(width, height, bytes, |b| f32::from(b) / 255.0)
+    }
+
+    /// Reads a picture that holds numbers and not colour, such as a normal map: each byte
+    /// becomes `byte / 255` as it is.
+    ///
+    /// # Errors
+    /// The same as [`Texture::from_image`].
+    pub fn from_image_data(bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::decoded(bytes, |b| f32::from(b) / 255.0)
+    }
+
+    fn from_bytes(
+        width: u32,
+        height: u32,
+        bytes: &[u8],
+        value: fn(u8) -> f32,
+    ) -> Result<Texture, RenderError> {
         if width == 0 || height == 0 {
             return Err(RenderError::EmptyImage);
         }
@@ -52,12 +78,7 @@ impl Texture {
         let texels = bytes
             .chunks_exact(4)
             .map(|c| match c {
-                [r, g, b, a] => [
-                    srgb_to_linear(*r),
-                    srgb_to_linear(*g),
-                    srgb_to_linear(*b),
-                    f32::from(*a) / 255.0,
-                ],
+                [r, g, b, a] => [value(*r), value(*g), value(*b), f32::from(*a) / 255.0],
                 _ => [0.0; 4],
             })
             .collect();
@@ -94,6 +115,10 @@ impl Texture {
 
     /// Decodes a PNG, JPEG or SVG file into a texture.
     pub fn from_image(bytes: &[u8]) -> Result<Texture, RenderError> {
+        Texture::decoded(bytes, srgb_to_linear)
+    }
+
+    fn decoded(bytes: &[u8], value: fn(u8) -> f32) -> Result<Texture, RenderError> {
         use orbe_image::ImageError;
         let img = orbe_image::decode(bytes).map_err(|e| match e {
             ImageError::TooLarge => RenderError::TooLarge,
@@ -102,7 +127,7 @@ impl Texture {
                 RenderError::Undecodable(why)
             }
         })?;
-        Texture::from_rgba8(img.width, img.height, &img.rgba)
+        Texture::from_bytes(img.width, img.height, &img.rgba, value)
     }
 
     /// Width in texels.

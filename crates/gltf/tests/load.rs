@@ -101,6 +101,23 @@ fn a_glb_gives_its_triangles_material_and_picture() {
 }
 
 #[test]
+fn normal_and_glow_pictures_are_read_with_their_strength() {
+    let mut doc = document(json!({"mesh": 0}));
+    doc["materials"][0]["normalTexture"] = json!({"index": 0, "scale": 0.5});
+    doc["materials"][0]["emissiveTexture"] = json!({"index": 0});
+    doc["materials"][0]["pbrMetallicRoughness"]["metallicRoughnessTexture"] = json!({"index": 0});
+    doc["materials"][0]["emissiveFactor"] = json!([1.0, 1.0, 1.0]);
+    let model = read(&doc).unwrap();
+    let surface = model.parts[0].surface;
+    assert_eq!(surface.metal_rough_image, Some(0));
+    assert_eq!(surface.normal_image, Some(0));
+    assert_eq!(surface.normal_scale, 0.5);
+    assert_eq!(surface.emissive_image, Some(0));
+    assert_eq!(surface.emissive, [1.0; 3]);
+    assert!(model.warnings.is_empty(), "{:?}", model.warnings);
+}
+
+#[test]
 fn the_node_tree_places_the_mesh_and_a_mirror_keeps_it_facing_out() {
     let mut doc = document(json!({"translation": [10.0, 0.0, 0.0], "children": [1]}));
     doc["nodes"] = json!([

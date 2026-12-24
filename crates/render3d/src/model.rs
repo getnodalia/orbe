@@ -19,6 +19,12 @@ pub fn is_model_path(value: &str) -> bool {
 pub struct Skin {
     /// The picture that multiplies the base colour.
     pub texture: Option<Arc<Texture>>,
+    /// Numbers that vary the roughness (green) and the metal (blue) point by point.
+    pub metal_rough: Option<Arc<Texture>>,
+    /// The picture that colours the light the surface gives off.
+    pub glow: Option<Arc<Texture>>,
+    /// A tangent-space normal map (numbers, not colour) and how strongly it tilts the surface.
+    pub normal: Option<(Arc<Texture>, f32)>,
     /// Texels with less alpha than this are left out.
     pub cutoff: Option<f32>,
     /// Both sides of the triangles are drawn.
@@ -101,6 +107,9 @@ impl Model3d {
                 },
                 skin: Skin {
                     texture: Some(Arc::new(texture)),
+                    metal_rough: None,
+                    glow: None,
+                    normal: None,
                     cutoff: Some(0.5),
                     double_sided: true,
                 },
@@ -140,6 +149,14 @@ impl Model3d {
                 }
             })
             .collect();
+        let mut data: BTreeMap<usize, Option<Arc<Texture>>> = BTreeMap::new();
+        let mut numbers = |i: usize| {
+            let map = data.entry(i).or_insert_with(|| {
+                let bytes = model.images.get(i)?;
+                Texture::from_image_data(bytes).ok().map(Arc::new)
+            });
+            map.clone()
+        };
         let mut parts = Vec::with_capacity(model.parts.len());
         for part in model.parts {
             let s = part.surface;
@@ -166,6 +183,13 @@ impl Model3d {
                     texture: s.image.and_then(|i| textures.get(i).cloned().flatten()),
                     cutoff: s.cutoff,
                     double_sided: s.double_sided,
+                    glow: s
+                        .emissive_image
+                        .and_then(|i| textures.get(i).cloned().flatten()),
+                    metal_rough: s.metal_rough_image.and_then(&mut numbers),
+                    normal: s
+                        .normal_image
+                        .and_then(|i| numbers(i).map(|m| (m, s.normal_scale))),
                 },
             });
         }

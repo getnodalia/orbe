@@ -31,13 +31,18 @@ struct Object {
     model: mat4x4<f32>,
     normal: mat4x4<f32>,
     albedo: vec4<f32>,
-    // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit
+    // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit,
+    // 8 has a normal map, 16 has a glow picture,
+    // 32 has a roughness and metal map
     surface: vec4<f32>,
-    // The light the surface gives off.
+    // The light the surface gives off; w: how strongly the normal map tilts.
     emission: vec4<f32>,
 };
 @group(1) @binding(0) var<uniform> object: Object;
 @group(1) @binding(1) var picture: texture_2d<f32>;
+@group(1) @binding(2) var normals: texture_2d<f32>;
+@group(1) @binding(3) var glow: texture_2d<f32>;
+@group(1) @binding(4) var metal_rough: texture_2d<f32>;
 
 struct VertexIn {
     @location(0) position: vec3<f32>,
@@ -45,18 +50,19 @@ struct VertexIn {
     @location(2) uv: vec2<f32>,
 };
 
-fn texel(p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
-    return textureLoad(picture, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
+fn texel(map: texture_2d<f32>, p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
+    return textureLoad(map, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
 }
 
-fn sample(uv: vec2<f32>) -> vec4<f32> {
-    let dims = vec2<i32>(textureDimensions(picture));
+fn sample(map: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
+    let dims = vec2<i32>(textureDimensions(map));
     let g = fract(uv) * vec2<f32>(dims) - vec2<f32>(0.5, 0.5);
     let base = floor(g);
     let w = g - base;
     let p = vec2<i32>(base);
-    let top = mix(texel(p, dims), texel(p + vec2<i32>(1, 0), dims), w.x);
-    let bottom = mix(texel(p + vec2<i32>(0, 1), dims), texel(p + vec2<i32>(1, 1), dims), w.x);
+    let top = mix(texel(map, p, dims), texel(map, p + vec2<i32>(1, 0), dims), w.x);
+    let low = texel(map, p + vec2<i32>(0, 1), dims);
+    let bottom = mix(low, texel(map, p + vec2<i32>(1, 1), dims), w.x);
     return mix(top, bottom, w.y);
 }
 "#;
@@ -83,7 +89,7 @@ fn vs_main(v: VertexIn) -> ShadowOut {
 fn fs_main(v: ShadowOut) {
     if (object.surface.z < 0.0) { return; }
     var alpha = object.albedo.a;
-    if ((u32(object.surface.w) & 1u) != 0u) { alpha = alpha * sample(v.uv).a; }
+    if ((u32(object.surface.w) & 1u) != 0u) { alpha = alpha * sample(picture, v.uv).a; }
     if (alpha < object.surface.z) { discard; }
 }
 "#;
@@ -197,12 +203,17 @@ fn fogged(rgb: vec3<f32>, position: vec3<f32>) -> vec3<f32> {
 
 @fragment
 fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    // Read before anything can be discarded, as they compare neighbouring pixels.
+    let dp1 = dpdx(v.world);
+    let dp2 = dpdy(v.world);
+    let duv1 = dpdx(v.uv);
+    let duv2 = dpdy(v.uv);
     let flags = u32(object.surface.w);
     if (!front && (flags & 2u) == 0u) { discard; }
     var albedo = object.albedo.rgb;
     var alpha = object.albedo.a;
     if ((flags & 1u) != 0u) {
-        let t = sample(v.uv);
+        let t = sample(picture, v.uv);
         albedo = albedo * t.rgb;
         alpha = alpha * t.a;
     }
@@ -216,11 +227,30 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     let length_squared = dot(n, n);
     if (!(length_squared > 0.0)) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
     n = n / sqrt(length_squared);
+    let det = duv1.x * duv2.y - duv2.x * duv1.y;
+    if ((flags & 8u) != 0u && det != 0.0) {
+        let along_u = (dp1 * duv2.y - dp2 * duv1.y) * sign(det);
+        let against_v = (dp1 * duv2.x - dp2 * duv1.x) * sign(det);
+        var t = along_u - n * dot(n, along_u);
+        if (dot(t, t) > 0.0) {
+            t = normalize(t);
+            var up = cross(n, t);
+            if (dot(up, against_v) < 0.0) { up = -up; }
+            let m = sample(normals, v.uv).xyz * 2.0 - vec3<f32>(1.0);
+            let bent = (t * m.x + up * m.y) * object.emission.w + n * m.z;
+            if (dot(bent, bent) > 0.0) { n = normalize(bent); }
+        }
+    }
     let to_eye = frame.eye.xyz - v.world;
     var view = n;
     if (dot(to_eye, to_eye) > 0.0) { view = normalize(to_eye); }
-    let metallic = object.surface.x;
-    let roughness = object.surface.y;
+    var metallic = object.surface.x;
+    var roughness = object.surface.y;
+    if ((flags & 32u) != 0u) {
+        let t = sample(metal_rough, v.uv);
+        metallic = metallic * t.b;
+        roughness = max(roughness * t.g, 0.04);
+    }
     let a = roughness * roughness;
     let a2 = a * a;
     let k = (roughness + 1.0) * (roughness + 1.0) / 8.0;
@@ -266,7 +296,9 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         let seen = visible(i, v.world, n, l, distance);
         out = out + (diffuse + specular) * frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
     }
-    out = (out + object.emission.rgb) * frame.count.y;
+    var light = object.emission.rgb;
+    if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
+    out = (out + light) * frame.count.y;
     return vec4<f32>(fogged(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world), 1.0);
 }
 
@@ -419,6 +451,30 @@ impl Pipelines {
                 entry(0, both, uniform),
                 entry(
                     1,
+                    wgpu::ShaderStages::FRAGMENT,
+                    texture(
+                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureViewDimension::D2,
+                    ),
+                ),
+                entry(
+                    2,
+                    wgpu::ShaderStages::FRAGMENT,
+                    texture(
+                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureViewDimension::D2,
+                    ),
+                ),
+                entry(
+                    3,
+                    wgpu::ShaderStages::FRAGMENT,
+                    texture(
+                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureViewDimension::D2,
+                    ),
+                ),
+                entry(
+                    4,
                     wgpu::ShaderStages::FRAGMENT,
                     texture(
                         wgpu::TextureSampleType::Float { filterable: false },
@@ -706,7 +762,10 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
     ]);
     let flags = u32::from(object.skin.texture.is_some())
         + 2 * u32::from(object.skin.double_sided)
-        + 4 * u32::from(m.unlit);
+        + 4 * u32::from(m.unlit)
+        + 8 * u32::from(object.skin.normal.is_some())
+        + 16 * u32::from(object.skin.glow.is_some())
+        + 32 * u32::from(object.skin.metal_rough.is_some());
     out.extend([
         finite(m.metallic, 0.0).clamp(0.0, 1.0),
         finite(m.roughness, 1.0).clamp(0.04, 1.0),
@@ -717,7 +776,11 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
         finite(m.emission.r, 0.0).max(0.0),
         finite(m.emission.g, 0.0).max(0.0),
         finite(m.emission.b, 0.0).max(0.0),
-        0.0,
+        object
+            .skin
+            .normal
+            .as_ref()
+            .map_or(0.0, |(_, s)| finite(*s, 1.0)),
     ]);
     Some(out)
 }
@@ -959,6 +1022,10 @@ impl Gpu {
                 };
                 debug_assert_eq!(floats.len(), OBJECT_FLOATS);
                 let view = self.picture(&mut cache, object.skin.texture.as_ref())?;
+                let normal = object.skin.normal.as_ref().map(|(map, _)| map);
+                let normal = self.picture(&mut cache, normal)?;
+                let glow = self.picture(&mut cache, object.skin.glow.as_ref())?;
+                let metal_rough = self.picture(&mut cache, object.skin.metal_rough.as_ref())?;
                 let uniform = self.buffer(
                     "orbe 3d object",
                     wgpu::BufferUsages::UNIFORM,
@@ -975,6 +1042,18 @@ impl Gpu {
                         wgpu::BindGroupEntry {
                             binding: 1,
                             resource: wgpu::BindingResource::TextureView(&view),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 2,
+                            resource: wgpu::BindingResource::TextureView(&normal),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 3,
+                            resource: wgpu::BindingResource::TextureView(&glow),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 4,
+                            resource: wgpu::BindingResource::TextureView(&metal_rough),
                         },
                     ],
                 });

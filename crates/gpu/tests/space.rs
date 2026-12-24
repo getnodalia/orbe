@@ -65,6 +65,7 @@ fn scene() -> Scene3d {
         texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
         cutoff: Some(0.5),
         double_sided: true,
+        ..Skin::default()
     };
     let cube = Mesh::cuboid(Vec3::new(1.2, 1.2, 1.2)).unwrap();
     let uvs = (0..cube.positions().len())
@@ -121,6 +122,48 @@ fn differing(a: &Image, b: &Image, by: u8) -> f64 {
         .filter(|(x, y)| x.iter().zip(*y).any(|(p, q)| p.abs_diff(*q) > by))
         .count();
     off as f64 / f64::from(a.width() * a.height())
+}
+
+/// A normal map of four tilts and a glow picture, on the sphere-sized cube that already has
+/// coordinates.
+#[test]
+fn normal_and_glow_maps_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let map = |bytes: [[u8; 4]; 4]| Arc::new(Texture::from_data8(2, 2, &bytes.concat()).unwrap());
+    let normals = map([
+        [200, 128, 230, 255],
+        [56, 128, 230, 255],
+        [128, 200, 230, 255],
+        [128, 56, 230, 255],
+    ]);
+    let glow = map([
+        [255, 0, 0, 255],
+        [0, 0, 0, 255],
+        [0, 0, 0, 255],
+        [0, 255, 0, 255],
+    ]);
+    let plain = scene();
+    let mut mapped = plain.clone();
+    let cube = &mut mapped.objects[1];
+    cube.skin.normal = Some((normals, 1.0));
+    cube.skin.glow = Some(glow);
+    cube.material.emission = Color::new(0.5, 0.5, 0.5, 1.0);
+    cube.material.metallic = 1.0;
+    cube.material.roughness = 0.8;
+    cube.skin.metal_rough = Some(map([
+        [0, 80, 255, 255],
+        [0, 255, 0, 255],
+        [0, 160, 128, 255],
+        [0, 60, 40, 255],
+    ]));
+    for (w, h) in [(160, 120), (97, 131)] {
+        let reference = render3d(&mapped, w, h, CLEAR).unwrap();
+        let drawn = gpu.render3d(&mapped, w, h, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.02, "{w}x{h}: {share} of the pixels differ");
+        let without = render3d(&plain, w, h, CLEAR).unwrap();
+        assert!(differing(&reference, &without, 8) > 0.02);
+    }
 }
 
 #[test]
