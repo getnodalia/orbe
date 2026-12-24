@@ -29,7 +29,8 @@
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
-//! [`Game::take_sounds`] hands the requests to the front end). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
+//! [`Game::take_sounds`] hands the requests to the front end). A node with an `instance` property
+//! holds another scene, and scripts add, remove and switch scenes (see the `spawning` module). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
 //! `bodies` module for their kinds and properties, `joints` for what ties them together, `characters` for those a script moves and `rays` for `RayCast2D` and `RayCast3D`), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
@@ -49,6 +50,7 @@ mod rays;
 mod rows;
 mod sound;
 mod space;
+mod spawning;
 mod tiles;
 mod timers;
 mod writing;
@@ -71,6 +73,8 @@ use orbe_script::{Host, Script, ScriptError, Vm};
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
+use spawning::{Orders, Scenes};
+pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 use timers::Timers;
 
 /// Most scripted nodes a game may run.
@@ -131,6 +135,8 @@ pub struct Game {
     navigation: Navigation,
     animations: Animations,
     area_events: Vec<AreaEvent>,
+    scenes: Scenes,
+    orders: Orders,
 }
 
 /// The view of the game a running script gets.
@@ -142,6 +148,8 @@ struct NodeHost<'a> {
     flat: &'a mut Physics<Flat>,
     deep: &'a mut Physics<Deep>,
     node: Handle<Node>,
+    scenes: &'a mut Scenes,
+    orders: &'a mut Orders,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -373,7 +381,7 @@ impl Host for NodeHost<'_> {
                 self.log.push(line.chars().take(1_000).collect());
                 Some(Ok(Variant::Nil))
             }
-            _ => None,
+            _ => spawning::call(name, args, self.tree, self.node, self.scenes, self.orders),
         }
     }
 }
@@ -382,17 +390,23 @@ impl Game {
     /// Starts a game from a scene. Every node with a string `script` property gets a script;
     /// a script that does not parse is recorded in [`Game::failures`] and skipped.
     pub fn new(tree: SceneTree, actions: InputMap) -> Game {
-        let mut tree = tree;
-        let (flat, deep) = (Physics::new(&tree), Physics::new(&tree));
-        let sounds = Sounds::new(&mut tree);
-        let timers = Timers::new(&mut tree);
-        let mut game = Game {
+        Game::with_scenes(
             tree,
-            flat,
-            deep,
+            actions,
+            Box::new(|_| Err("no scene files".to_string())),
+        )
+    }
+
+    /// The same as [`Game::new`], with `load` to read the scenes that nodes hold and that scripts
+    /// spawn or change to. A scene that cannot be read is recorded in [`Game::failures`].
+    pub fn with_scenes(tree: SceneTree, actions: InputMap, load: SceneLoader) -> Game {
+        let mut game = Game {
+            flat: Physics::new(&tree),
+            deep: Physics::new(&tree),
+            tree,
             carry: 0.0,
-            sounds,
-            timers,
+            sounds: Sounds::default(),
+            timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
             cut: false,
@@ -410,27 +424,70 @@ impl Game {
             time: 0.0,
             log: Vec::new(),
             failures: Vec::new(),
+            scenes: Scenes::new(load),
+            orders: Orders::default(),
         };
-        for h in game.tree.subtree(game.tree.root()) {
-            let Some(Variant::Str(source)) = game.tree.property(h, "script") else {
+        let root = game.tree.root();
+        for problem in game.scenes.fill(&mut game.tree, root) {
+            game.failures.push(ScriptFailure {
+                node: ".".to_string(),
+                error: ScriptError {
+                    message: problem,
+                    line: 0,
+                },
+            });
+        }
+        game.attach(root);
+        game
+    }
+
+    /// Starts the scripts, timers and sounds of the subtree at `top`.
+    fn attach(&mut self, top: Handle<Node>) {
+        for h in self.tree.subtree(top) {
+            self.timers.watch(&mut self.tree, h);
+            self.sounds.watch(&mut self.tree, h);
+            let Some(Variant::Str(source)) = self.tree.property(h, "script") else {
                 continue;
             };
-            if game.scripts.len() >= MAX_SCRIPTS {
-                break;
+            if self.scripts.len() >= MAX_SCRIPTS {
+                continue;
             }
             match Script::parse(source) {
-                Ok(script) => game.scripts.push(Scripted {
+                Ok(script) => self.scripts.push(Scripted {
                     node: h,
                     vm: Vm::new(script),
                     ready_done: false,
                 }),
                 Err(error) => {
-                    let node = game.tree.path_of(h).unwrap_or_default();
-                    game.failures.push(ScriptFailure { node, error });
+                    let node = self.tree.path_of(h).unwrap_or_default();
+                    self.failures.push(ScriptFailure { node, error });
                 }
             }
         }
-        game
+    }
+
+    /// Carries out what the scripts asked for that waits for the end of an update.
+    fn obey(&mut self) {
+        for h in std::mem::take(&mut self.orders.gone) {
+            let _ = self.tree.remove(h);
+        }
+        let Some(tree) = self.orders.next.take() else {
+            return;
+        };
+        self.flat = Physics::new(&tree);
+        self.deep = Physics::new(&tree);
+        self.tree = tree;
+        self.carry = 0.0;
+        self.sounds = Sounds::default();
+        self.timers = Timers::default();
+        self.controls = Controls::default();
+        self.navigation = Navigation::default();
+        self.animations = Animations::default();
+        self.area_events = Vec::new();
+        self.players = Vec::new();
+        self.scripts = Vec::new();
+        self.orders = Orders::default();
+        self.attach(self.tree.root());
     }
 
     /// Starts `animation` on the subtree under `root`: its tracks name nodes relative to `root`.
@@ -574,6 +631,10 @@ impl Game {
         let dt = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
         self.time += dt;
         let step = dt as f32;
+        for h in std::mem::take(&mut self.orders.born) {
+            self.attach(h);
+        }
+        let mail = std::mem::take(&mut self.orders.mail);
         {
             let Game { tree, players, .. } = &mut *self;
             players.retain_mut(|p| {
@@ -586,6 +647,7 @@ impl Game {
             });
         }
         let mut called = self.animations.step(&mut self.tree, step);
+        called.extend(mail);
         let fired = self.timers.step(&mut self.tree, dt);
         let typed = std::mem::take(&mut self.typed);
         let signals = self.controls.step(
@@ -659,6 +721,7 @@ impl Game {
         self.area_events.append(&mut touched);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
+        self.obey();
     }
 
     /// How many physics steps the next `dt` seconds take.
@@ -694,6 +757,8 @@ impl Game {
                 flat: &mut self.flat,
                 deep: &mut self.deep,
                 node: s.node,
+                scenes: &mut self.scenes,
+                orders: &mut self.orders,
                 time: self.time,
                 delta,
             };
@@ -728,5 +793,7 @@ mod navigation_tests;
 mod physics3d_tests;
 #[cfg(test)]
 mod physics_tests;
+#[cfg(test)]
+mod spawning_tests;
 #[cfg(test)]
 mod tests;

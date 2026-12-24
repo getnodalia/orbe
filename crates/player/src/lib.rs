@@ -15,13 +15,17 @@ use orbe_export::Pack;
 use orbe_project::Project;
 use orbe_render::{Font, Texture, Textures, MAX_FONTS};
 use orbe_render3d::{model_paths, Model3d, Models};
+use orbe_runtime::Game;
 use orbe_scene::SceneTree;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 /// Most distinct images one game may load.
 pub const MAX_IMAGES: usize = 1024;
 /// Most distinct model files one game may load.
 pub const MAX_MODELS: usize = 256;
+/// Most scenes one game may hold.
+pub const MAX_SCENES: usize = 4096;
 
 /// A game ready to run.
 pub struct Content {
@@ -37,6 +41,8 @@ pub struct Content {
     pub models: Models,
     /// The game's files, for what a script or a sound asks for while it runs.
     pack: Pack,
+    /// Every scene of the game by its pack key, for nodes and scripts that name one.
+    scenes: Rc<BTreeMap<String, SceneTree>>,
     /// The folders the first scene sits in, where a plain path starts.
     folder: Vec<String>,
     /// What could not be loaded, as `what: why`; the game still runs without it.
@@ -83,12 +89,18 @@ impl Content {
         let tree = SceneTree::from_text(scene_text).map_err(|e| format!("{main}: {e}"))?;
         let folder = scene_folder(&main);
         let mut textures = Textures::new();
-        let mut problems = Vec::new();
         let mut images = 0;
-        let wanted: BTreeSet<&str> = tree
-            .subtree(tree.root())
-            .into_iter()
-            .flat_map(|h| orbe_render::PICTURE_KEYS.map(|key| tree.property(h, key)))
+        let mut problems = Vec::new();
+        let scenes = read_scenes(pack, &folder, &mut problems);
+        // Held and spawned scenes need their files too.
+        let all: Vec<&SceneTree> = std::iter::once(&tree).chain(scenes.values()).collect();
+        let wanted: BTreeSet<&str> = all
+            .iter()
+            .flat_map(|tree| {
+                tree.subtree(tree.root())
+                    .into_iter()
+                    .flat_map(move |h| orbe_render::PICTURE_KEYS.map(|key| tree.property(h, key)))
+            })
             .filter_map(|value| match value {
                 Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
                 _ => None,
@@ -107,10 +119,13 @@ impl Content {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
-        let fonts: BTreeSet<&str> = tree
-            .subtree(tree.root())
-            .into_iter()
-            .filter_map(|h| orbe_render::font(&tree, h))
+        let fonts: BTreeSet<&str> = all
+            .iter()
+            .flat_map(|tree| {
+                tree.subtree(tree.root())
+                    .into_iter()
+                    .filter_map(move |h| orbe_render::font(tree, h))
+            })
             .collect();
         for (n, value) in fonts.into_iter().enumerate() {
             if n >= MAX_FONTS {
@@ -125,7 +140,8 @@ impl Content {
             }
         }
         let mut models = Models::default();
-        for (n, value) in model_paths(&tree).into_iter().enumerate() {
+        let meshes: BTreeSet<&str> = all.iter().flat_map(|tree| model_paths(tree)).collect();
+        for (n, value) in meshes.into_iter().enumerate() {
             if n >= MAX_MODELS {
                 problems.push("the scene names too many models".into());
                 break;
@@ -145,9 +161,27 @@ impl Content {
             textures,
             images,
             pack: pack.clone(),
+            scenes: Rc::new(scenes),
             folder,
             problems,
         })
+    }
+
+    /// A new game from the first scene, able to read the others.
+    pub fn game(&self) -> Game {
+        let scenes = Rc::clone(&self.scenes);
+        let folder = self.folder.clone();
+        Game::with_scenes(
+            self.tree.clone(),
+            self.project.input.clone(),
+            Box::new(move |value| {
+                let key = key_for(&folder, value).ok_or("the path must be inside the game")?;
+                scenes
+                    .get(&key)
+                    .cloned()
+                    .ok_or_else(|| "the scene is not in the game".into())
+            }),
+        )
     }
 
     /// The WAV file a sound's `stream` value names: its name in the game and its bytes.
@@ -159,6 +193,34 @@ impl Content {
         let bytes = self.pack.get(&key).ok_or("the sound is not in the game")?;
         Ok((format!("res://{key}"), bytes))
     }
+}
+
+/// The scenes of the pack. Those outside `main`, the first scene's folder, have their file paths
+/// made whole. One that cannot be read is a problem and is left out.
+fn read_scenes(
+    pack: &Pack,
+    main: &[String],
+    problems: &mut Vec<String>,
+) -> BTreeMap<String, SceneTree> {
+    let mut scenes = BTreeMap::new();
+    let files = pack
+        .paths()
+        .filter(|p| p.ends_with(".orbe") && *p != orbe_project::FILE_NAME);
+    for path in files.take(MAX_SCENES) {
+        let text = pack.get(path).and_then(|b| std::str::from_utf8(b).ok());
+        match text.map(SceneTree::from_text) {
+            Some(Ok(mut tree)) => {
+                let folder = scene_folder(&format!("res://{path}"));
+                if folder != main {
+                    orbe_scene::rebase(&mut tree, &folder.join("/"));
+                }
+                scenes.insert(path.to_string(), tree);
+            }
+            Some(Err(e)) => problems.push(format!("{path}: {e}")),
+            None => problems.push(format!("{path}: not text")),
+        }
+    }
+    scenes
 }
 
 /// Reads the model file `value` names, and the files it names beside itself.
@@ -374,5 +436,35 @@ mod tests {
         let c = Content::from_pack(&carried).unwrap();
         assert_eq!((c.project.name.as_str(), c.images), ("G", 1));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn held_and_spawned_scenes_play_with_their_files() {
+        let main = "orbe_scene 1\nnode \"W\" \"Node2D\"\n\
+                    script = \"fn _ready() { spawn(\\\"rock.orbe\\\") }\"\n\
+                    node \"E\" \"Node2D\" parent \".\"\ninstance = \"res://things/e.orbe\"\n";
+        let mut pack = game(main);
+        pack.insert(
+            "things/e.orbe",
+            b"orbe_scene 1\nnode \"E\" \"Node2D\"\nnode \"S\" \"Sprite2D\" parent \".\"\n\
+              texture = \"e.png\"\n"
+                .to_vec(),
+        )
+        .unwrap();
+        pack.insert("things/e.png", png()).unwrap();
+        pack.insert(
+            "levels/rock.orbe",
+            b"orbe_scene 1\nnode \"Rock\" \"Node2D\"\n".to_vec(),
+        )
+        .unwrap();
+        let content = Content::from_pack(&pack).unwrap();
+        assert!(content.problems.is_empty(), "{:?}", content.problems);
+        assert!(content.textures.get("res://things/e.png").is_some());
+        let mut running = content.game();
+        running.update(0.1);
+        assert!(running.failures().is_empty(), "{:?}", running.failures());
+        let root = running.tree().root();
+        assert!(running.tree().find(root, "E/S").is_some());
+        assert!(running.tree().find(root, "Rock").is_some());
     }
 }

@@ -12,7 +12,8 @@
 //! | `playing` | Set it to `true` (from a script, an animation, the editor) to start the sound; it reads `false` again once the request is made |
 //!
 //! Each request becomes a [`SoundRequest`] that [`crate::Game::take_sounds`] hands to the front
-//! end, which owns the output device. Only players in the scene when the game starts are watched.
+//! end, which owns the output device. Players a script brings in
+//! with `spawn` are watched too.
 
 use orbe_core::{Handle, Variant};
 use orbe_scene::{Node, SceneTree};
@@ -49,20 +50,14 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
 }
 
 impl Sounds {
-    /// Finds the players in `tree` and arms the ones that start by themselves.
-    pub(crate) fn new(tree: &mut SceneTree) -> Sounds {
-        let mut players = Vec::new();
-        for h in tree.subtree(tree.root()) {
-            if tree.node(h).map(Node::kind) == Some(KIND) {
-                players.push(h);
-                if flag(tree, h, "autoplay") {
-                    let _ = tree.set_property(h, "playing", Variant::Bool(true));
-                }
-            }
+    /// Watches the node at `h` if it is a sound player.
+    pub(crate) fn watch(&mut self, tree: &mut SceneTree, h: Handle<Node>) {
+        if tree.node(h).map(Node::kind) != Some(KIND) {
+            return;
         }
-        Sounds {
-            players,
-            pending: Vec::new(),
+        self.players.push(h);
+        if flag(tree, h, "autoplay") {
+            let _ = tree.set_property(h, "playing", Variant::Bool(true));
         }
     }
 

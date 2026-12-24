@@ -25,6 +25,7 @@ mod grips;
 mod guides3d;
 mod i18n;
 mod inspector;
+mod instances;
 #[cfg(target_os = "linux")]
 mod linux_menu;
 mod menu;

@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: MIT
+//! What a script does to the shape of the game: `spawn`, `destroy`, `change_scene`, `send` and
+//! `group`.
+//!
+//! A spawned node is in the tree at once, so the script can go on to set it up; its own script
+//! starts at the next update. What is destroyed, and a change of scene, happen when the update
+//! ends, and what is sent arrives at the next one.
+
+use crate::animation::Called;
+use orbe_core::{Handle, Variant};
+use orbe_scene::{Node, SceneTree, INSTANCE_KEY, PLACEHOLDER_KIND};
+use std::collections::HashMap;
+
+/// Reads the scene a path names, or says why it cannot.
+pub type SceneLoader = Box<dyn FnMut(&str) -> Result<SceneTree, String>>;
+
+/// Most nodes a game may hold after spawning.
+pub const MAX_GAME_NODES: usize = 20_000;
+/// Most messages waiting to be delivered.
+pub const MAX_MESSAGES: usize = 10_000;
+/// Most different scenes kept read.
+const MAX_KEPT: usize = 256;
+
+/// The scenes a game can read, by path.
+pub(crate) struct Scenes {
+    load: SceneLoader,
+    read: HashMap<String, SceneTree>,
+}
+
+impl Scenes {
+    pub(crate) fn new(load: SceneLoader) -> Scenes {
+        Scenes {
+            load,
+            read: HashMap::new(),
+        }
+    }
+
+    pub(crate) fn read(&mut self, path: &str) -> Result<SceneTree, String> {
+        if let Some(tree) = self.read.get(path) {
+            return Ok(tree.clone());
+        }
+        let tree = (self.load)(path)?;
+        if self.read.len() < MAX_KEPT {
+            self.read.insert(path.to_string(), tree.clone());
+        }
+        Ok(tree)
+    }
+
+    /// Fills the scenes held by the subtree at `top`, returning what could not be.
+    pub(crate) fn fill(&mut self, tree: &mut SceneTree, top: Handle<Node>) -> Vec<String> {
+        orbe_scene::expand(tree, top, &mut |path| self.read(path))
+    }
+}
+
+/// What the scripts of one update asked for.
+#[derive(Default)]
+pub(crate) struct Orders {
+    /// Spawned nodes whose scripts have yet to start.
+    pub(crate) born: Vec<Handle<Node>>,
+    pub(crate) gone: Vec<Handle<Node>>,
+    pub(crate) next: Option<SceneTree>,
+    pub(crate) mail: Vec<Called>,
+    /// Makes spawned names different.
+    count: u64,
+}
+
+fn path_text(tree: &SceneTree, h: Handle<Node>) -> Variant {
+    let path = tree.path_of(h).unwrap_or_default();
+    Variant::Str(if path == "." {
+        "/".to_string()
+    } else {
+        format!("/{path}")
+    })
+}
+
+fn find(tree: &SceneTree, from: Handle<Node>, path: &str) -> Result<Handle<Node>, String> {
+    tree.find(from, path)
+        .ok_or_else(|| format!("no node at `{path}`"))
+}
+
+/// Answers the calls of this module; `None` for any other name.
+pub(crate) fn call(
+    name: &str,
+    args: &[Variant],
+    tree: &mut SceneTree,
+    node: Handle<Node>,
+    scenes: &mut Scenes,
+    orders: &mut Orders,
+) -> Option<Result<Variant, String>> {
+    let text = |i: usize| match args.get(i) {
+        Some(Variant::Str(s)) => Ok(s.as_str()),
+        _ => Err(format!("{name}: wrong arguments")),
+    };
+    Some(match (name, args.len()) {
+        ("spawn", 1..=3) => spawn(args, tree, node, scenes, orders),
+        ("destroy", 1) => text(0).and_then(|path| {
+            let h = find(tree, node, path).map_err(|e| format!("destroy: {e}"))?;
+            if h == tree.root() {
+                return Err("destroy: the root cannot be destroyed".to_string());
+            }
+            if !orders.gone.contains(&h) {
+                orders.gone.push(h);
+            }
+            Ok(Variant::Nil)
+        }),
+        ("change_scene", 1) => text(0).and_then(|path| {
+            let mut next = scenes
+                .read(path)
+                .map_err(|e| format!("change_scene: {path}: {e}"))?;
+            let root = next.root();
+            if let Some(problem) = scenes.fill(&mut next, root).into_iter().next() {
+                return Err(format!("change_scene: {problem}"));
+            }
+            orders.next = Some(next);
+            Ok(Variant::Nil)
+        }),
+        ("send", 2 | 3) => (|| {
+            let (path, function) = (text(0)?, text(1)?);
+            let h = find(tree, node, path).map_err(|e| format!("send: {e}"))?;
+            if orders.mail.len() >= MAX_MESSAGES {
+                return Err("send: too many messages are waiting".to_string());
+            }
+            orders.mail.push(Called {
+                node: h,
+                name: function.to_string(),
+                args: args.get(2).cloned().into_iter().collect(),
+            });
+            Ok(Variant::Nil)
+        })(),
+        ("group", 1) => text(0).map(|group| {
+            let inside = |h: &Handle<Node>| {
+                ["groups", "meta/groups"].iter().any(|key| {
+                    matches!(tree.property(*h, key), Some(Variant::Array(a))
+                        if a.iter().any(|v| matches!(v, Variant::Str(s) if s == group)))
+                })
+            };
+            Variant::Array(
+                tree.subtree(tree.root())
+                    .into_iter()
+                    .filter(inside)
+                    .map(|h| path_text(tree, h))
+                    .collect(),
+            )
+        }),
+        _ => return None,
+    })
+}
+
+/// `spawn(scene)`, `spawn(scene, parent)` or `spawn(scene, parent, position)`: a copy of the scene
+/// under `parent` (the root by default), and its path.
+fn spawn(
+    args: &[Variant],
+    tree: &mut SceneTree,
+    node: Handle<Node>,
+    scenes: &mut Scenes,
+    orders: &mut Orders,
+) -> Result<Variant, String> {
+    let Some(Variant::Str(scene)) = args.first() else {
+        return Err("spawn: wrong arguments".to_string());
+    };
+    let parent = match args.get(1) {
+        None => tree.root(),
+        Some(Variant::Str(path)) => find(tree, node, path).map_err(|e| format!("spawn: {e}"))?,
+        Some(_) => return Err("spawn: wrong arguments".to_string()),
+    };
+    let position = match args.get(2) {
+        None => None,
+        Some(v @ (Variant::Vec2(_) | Variant::Vec3(_))) => Some(v.clone()),
+        Some(_) => return Err("spawn: the position is a vector".to_string()),
+    };
+    let source = scenes
+        .read(scene)
+        .map_err(|e| format!("spawn: {scene}: {e}"))?;
+    let root_name = source
+        .node(source.root())
+        .map_or_else(String::new, |n| n.name().to_string());
+    let mut name = root_name.clone();
+    while tree.child_named(parent, &name).is_some() {
+        orders.count += 1;
+        name = format!("{root_name}{}", orders.count);
+    }
+    if tree.len().saturating_add(source.len()) > MAX_GAME_NODES {
+        return Err("spawn: the game has too many nodes".to_string());
+    }
+    let h = tree
+        .add_child(parent, &name, PLACEHOLDER_KIND)
+        .map_err(|e| format!("spawn: {e}"))?;
+    let _ = tree.set_property(h, INSTANCE_KEY, Variant::Str(scene.clone()));
+    if let Some(position) = position {
+        let _ = tree.set_property(h, "position", position);
+    }
+    let problems = scenes.fill(tree, h);
+    if let Some(problem) = problems.into_iter().next() {
+        let _ = tree.remove(h);
+        return Err(format!("spawn: {problem}"));
+    }
+    orders.born.push(h);
+    Ok(path_text(tree, h))
+}

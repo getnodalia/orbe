@@ -1400,3 +1400,45 @@ fn a_scene_that_will_not_open_is_never_saved_over() {
     assert_eq!(s.path_text, good.to_string_lossy());
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_scene_goes_inside_another_and_plays() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-inside-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("enemies")).unwrap();
+    std::fs::write(dir.join("project.orbe"), "orbe_project 1\nname = \"G\"\n").unwrap();
+    let enemy = "orbe_scene 1\nnode \"Enemy\" \"Area2D\"\n\
+                 node \"Body\" \"Sprite2D\" parent \".\"\ntexture = \"enemy.png\"\n";
+    std::fs::write(dir.join("enemies/enemy.orbe"), enemy).unwrap();
+    let level = dir.join("level.orbe");
+    std::fs::write(&level, "orbe_scene 1\nnode \"Level\" \"Node2D\"\n").unwrap();
+
+    let (ctx, mut s) = studio();
+    s.open_path(&level.to_string_lossy());
+    s.apply(Action::AddScene(dir.join("enemies/enemy.orbe")));
+    frame(&ctx, &mut s);
+    let root = s.editor.tree().root();
+    let held = s.editor.tree().find(root, "Enemy").unwrap();
+    let node = s.editor.tree().node(held).unwrap();
+    assert_eq!(node.kind(), "Area2D");
+    assert_eq!(
+        node.properties().get("instance"),
+        Some(&orbe_core::Variant::from("res://enemies/enemy.orbe"))
+    );
+    // The scene keeps only the reference; the running game has its children.
+    assert_eq!(s.editor.tree().len(), 2);
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    let game = s.playing_tree().unwrap();
+    let body = game.find(game.root(), "Enemy/Body").unwrap();
+    assert_eq!(
+        game.node(body).unwrap().properties().get("texture"),
+        Some(&orbe_core::Variant::from("res://enemies/enemy.png"))
+    );
+    s.apply(Action::Stop);
+
+    // A scene cannot go inside itself.
+    s.apply(Action::AddScene(level.clone()));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    assert_eq!(s.editor.tree().len(), 2);
+    let _ = std::fs::remove_dir_all(dir);
+}

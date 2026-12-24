@@ -4,7 +4,7 @@
 
 use orbe_input::{Event, InputMap};
 use orbe_math::Vec2;
-use orbe_runtime::Game;
+use orbe_runtime::{Game, SceneLoader};
 use orbe_scene::SceneTree;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
@@ -42,10 +42,11 @@ pub fn key_code(key: egui::Key) -> u32 {
 }
 
 impl Play {
-    /// Starts a game from a copy of `tree`, with `input` as its actions.
-    pub fn start(tree: &SceneTree, input: InputMap) -> Play {
+    /// Starts a game from a copy of `tree`, with `input` as its actions and `scenes` to read the
+    /// scenes it holds and spawns.
+    pub fn start(tree: &SceneTree, input: InputMap, scenes: SceneLoader) -> Play {
         Play {
-            game: Game::new(tree.clone(), input),
+            game: Game::with_scenes(tree.clone(), input, scenes),
             frames: 0,
             reported: 0,
         }

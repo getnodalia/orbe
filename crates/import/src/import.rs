@@ -294,9 +294,9 @@ pub fn import_scene(text: &str) -> Result<SceneImport, ImportError> {
                         return_or_warn(
                             &mut warnings,
                             sec.line,
-                            "node without a type overrides a node of an instanced scene; kept as `Node`",
+                            "node without a type overrides a node of an instanced scene; it takes that node's type",
                         );
-                        "Node".to_string()
+                        orbe_scene::PLACEHOLDER_KIND.to_string()
                     }
                 };
                 let handle = match tree.as_mut() {

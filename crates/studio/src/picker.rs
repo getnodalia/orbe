@@ -16,6 +16,8 @@ pub enum Browse {
     Export,
     /// Pick a 3D model to put in the scene.
     Model,
+    /// A scene to put inside the open one.
+    Instance,
 }
 
 /// Starts a dialog and returns where its answer will arrive: `Some(path)` when the person
@@ -38,7 +40,7 @@ pub fn system() -> Launcher {
                     } else if kind != Browse::Export {
                         dialog = dialog.add_filter(crate::i18n::tr("Orbe scene"), &["orbe"]);
                     }
-                    if kind == Browse::Open {
+                    if matches!(kind, Browse::Open | Browse::Instance) {
                         dialog = dialog
                             .add_filter(crate::i18n::tr("Scenes to import"), &["tscn", "scn"]);
                     }
@@ -48,7 +50,7 @@ pub fn system() -> Launcher {
                         }
                     }
                     let chosen = match kind {
-                        Browse::Open | Browse::Model => dialog.pick_file(),
+                        Browse::Open | Browse::Model | Browse::Instance => dialog.pick_file(),
                         Browse::Save => dialog.set_file_name("scene.orbe").save_file(),
                         Browse::Export => {
                             let root = near.as_deref().and_then(crate::assets::project_root);

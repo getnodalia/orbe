@@ -7,10 +7,14 @@
 
 mod error;
 mod format;
+mod instance;
 mod tree;
 
 pub use error::{FormatError, SceneError};
 pub use format::{FORMAT_VERSION, MAX_FILE_BYTES};
+pub use instance::{
+    expand, rebase, Loader, INSTANCE_KEY, MAX_INSTANCE_DEPTH, MAX_INSTANCE_WORK, PLACEHOLDER_KIND,
+};
 pub use tree::{
     valid_kind, valid_name, valid_property, Node, SceneTree, MAX_NODES, MAX_TREE_DEPTH,
 };

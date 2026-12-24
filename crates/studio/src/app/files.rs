@@ -160,8 +160,16 @@ impl Studio {
                         Kind::Folder if row.clicked() => {
                             into = Some(self.files.below.join(&entry.name));
                         }
-                        Kind::Scene if row.double_clicked() => {
-                            actions.push(Action::OpenFile(entry.path.clone()));
+                        Kind::Scene => {
+                            if row.double_clicked() {
+                                actions.push(Action::OpenFile(entry.path.clone()));
+                            }
+                            row.context_menu(|ui| {
+                                if ui.button(tr("Put it in the open scene")).clicked() {
+                                    actions.push(Action::AddScene(entry.path.clone()));
+                                    ui.close();
+                                }
+                            });
                         }
                         Kind::Model if row.double_clicked() => {
                             actions.push(Action::AddModel(entry.path.clone()));

@@ -61,6 +61,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
     };
     let name = match kind {
         "Node" => "circle",
+        orbe_scene::PLACEHOLDER_KIND => "layers",
         "Node2D" => "coordinates",
         "Sprite2D" => "image",
         "Polygon2D" => "polygon",
@@ -193,7 +194,8 @@ pub fn button(
 }
 
 /// A row of the scene tree: indented by `depth`, the node kind's icon, then its name, the
-/// selected row filled like NDL's navigation rows.
+/// selected row filled like NDL's navigation rows. A node that holds another scene (`held`) is
+/// marked at the end of its row.
 pub fn tree_row(
     ui: &mut Ui,
     look: &Look,
@@ -201,6 +203,7 @@ pub fn tree_row(
     kind: &str,
     name: &str,
     selected: bool,
+    held: bool,
 ) -> Response {
     let p = &look.palette;
     let (rect, response) =
@@ -235,7 +238,13 @@ pub fn tree_row(
         ink,
     );
     let left = icon.right() + 8.0;
-    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.right() - 8.0 - left).max(0.0));
+    let mut end = rect.right() - 8.0;
+    if held {
+        let mark = Rect::from_center_size(pos2(end - 7.0, rect.center().y), vec2(14.0, 14.0));
+        paint(ui, mark, "layers", color(p.text_tertiary));
+        end = mark.left() - 6.0;
+    }
+    job.wrap = egui::text::TextWrapping::truncate_at_width((end - left).max(0.0));
     let galley = ui.painter().layout_job(job);
     ui.painter().galley(
         pos2(left, rect.center().y - galley.size().y / 2.0),

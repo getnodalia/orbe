@@ -923,10 +923,10 @@ pub fn import_binary_scene(data: &[u8]) -> Result<SceneImport, ImportError> {
                 warnings.push(Warning {
                     line: 0,
                     message: format!(
-                        "node `{name}` overrides a node of an instanced scene; kept as `Node`"
+                        "node `{name}` overrides a node of an instanced scene; it takes that node's type"
                     ),
                 });
-                "Node".to_string()
+                orbe_scene::PLACEHOLDER_KIND.to_string()
             }
         } else {
             if instance >= 0 {

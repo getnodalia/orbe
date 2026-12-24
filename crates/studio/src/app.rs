@@ -97,6 +97,8 @@ pub enum Action {
     ShowDialog(Option<Dialog>),
     /// Put the model file in the scene as a new mesh.
     AddModel(PathBuf),
+    /// Put another scene inside this one.
+    AddScene(PathBuf),
     /// Put the picture file in the scene as a new sprite.
     AddImage(PathBuf),
     /// Open a scene picked among the project's files.
@@ -124,6 +126,7 @@ impl Action {
                 | Action::ArrowTo(_)
                 | Action::Add(_)
                 | Action::AddModel(_)
+                | Action::AddScene(_)
                 | Action::AddImage(_)
                 | Action::OpenFile(_)
                 | Action::Delete
@@ -154,6 +157,8 @@ pub struct Studio {
     pub(crate) path_text: String,
     /// The file the scene in the editor came from or was last saved to.
     opened: String,
+    /// The open scene with the scenes its nodes hold filled in.
+    preview: crate::instances::Preview,
     status: Option<(String, bool)>,
     /// The message last drawn and when it first appeared, so a success can fade.
     status_seen: Option<(String, f64)>,
@@ -249,6 +254,7 @@ impl Studio {
             editor,
             path_text: String::new(),
             opened: String::new(),
+            preview: Default::default(),
             status: None,
             status_seen: None,
             viewport: Viewport::default(),
@@ -374,10 +380,14 @@ impl Studio {
                     actions.push(Action::AddModel(path));
                     return;
                 }
+                if kind == Browse::Instance {
+                    actions.push(Action::AddScene(path));
+                    return;
+                }
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
-                    Browse::Export | Browse::Model => return,
+                    Browse::Export | Browse::Model | Browse::Instance => return,
                 };
                 self.path_text = path.to_string_lossy().into_owned();
                 actions.push(match kind {
@@ -572,7 +582,8 @@ impl Studio {
                 self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
-                let play = Play::start(self.editor.tree(), self.project.input.clone());
+                let scenes = crate::instances::loader(self.scene_file().as_deref());
+                let play = Play::start(self.editor.tree(), self.project.input.clone(), scenes);
                 self.status = play
                     .physics_problems()
                     .first()
@@ -615,6 +626,10 @@ impl Studio {
             Action::OpenFile(file) => {
                 self.open_file(&file);
                 return;
+            }
+            Action::AddScene(file) => {
+                self.add_scene(&file);
+                Ok(())
             }
             Action::AddModel(file) => {
                 self.add_model(&file);
@@ -820,6 +835,44 @@ impl Studio {
         if path.exists() {
             self.path_text = self.opened.clone();
         }
+    }
+
+    /// The running game's scene, while one runs.
+    #[cfg(test)]
+    pub(crate) fn playing_tree(&self) -> Option<&orbe_scene::SceneTree> {
+        self.play.as_ref().map(Play::tree)
+    }
+
+    /// The file the scene on screen is saved in.
+    fn scene_file(&self) -> Option<PathBuf> {
+        Some(PathBuf::from(&self.opened)).filter(|p| !p.as_os_str().is_empty())
+    }
+
+    /// Puts the scene saved in `file` inside the open one, as a node that holds it.
+    fn add_scene(&mut self, file: &Path) {
+        let held = match self.scene_file() {
+            Some(scene) => crate::instances::describe(&scene, file),
+            None => Err(tr("Save the scene to see its project's files")),
+        };
+        let parent = self
+            .editor
+            .selection()
+            .unwrap_or_else(|| self.editor.tree().root());
+        let added = held.and_then(|(value, name, kind)| {
+            let node = self
+                .editor
+                .add_named(parent, &kind, &name)
+                .map_err(|e| e.to_string())?;
+            self.editor
+                .begin_with(node, orbe_scene::INSTANCE_KEY, Variant::Str(value.clone()))
+                .map_err(|e| e.to_string())?;
+            Ok(value)
+        });
+        self.space_framed = false;
+        self.status = Some(match added {
+            Ok(value) => (tr_with("Added {}", &value), false),
+            Err(e) => (e, true),
+        });
     }
 
     /// Tells the editor which file the scene is in: its images and its project settings are read
@@ -1255,6 +1308,14 @@ impl Studio {
                                         actions.push(Action::Browse(Browse::Model));
                                         ui.close();
                                     }
+                                    let held = tr("Another scene…");
+                                    if query.is_empty()
+                                        && kind_row(ui, look, orbe_scene::PLACEHOLDER_KIND, &held)
+                                            .clicked()
+                                    {
+                                        actions.push(Action::Browse(Browse::Instance));
+                                        ui.close();
+                                    }
                                     for (family, title) in [
                                         (orbe_classes::Family::Plain, tr("General")),
                                         (orbe_classes::Family::Flat, tr("2D")),
@@ -1307,6 +1368,7 @@ impl Studio {
                                 node.kind(),
                                 node.name(),
                                 selected == Some(h),
+                                node.properties().contains_key(orbe_scene::INSTANCE_KEY),
                             );
                             if row.clicked() {
                                 actions.push(Action::Select(h));
@@ -1392,6 +1454,28 @@ impl Studio {
                 );
             });
         });
+        if let Some(Variant::Str(value)) = node.properties().get(orbe_scene::INSTANCE_KEY) {
+            ui.add_space(10.0);
+            ui.label(
+                RichText::new(tr("Scene inside"))
+                    .font(egui::FontId::new(13.0, look.strong.clone())),
+            );
+            ui.horizontal(|ui| {
+                let file = self
+                    .scene_file()
+                    .and_then(|scene| crate::instances::file_of(&scene, value));
+                if glyph::button(ui, look, "layers", &tr("Open"), "", file.is_some(), false)
+                    .clicked()
+                {
+                    actions.extend(file.map(Action::OpenFile));
+                }
+                let shown = value.strip_prefix("res://").unwrap_or(value);
+                ui.add(
+                    egui::Label::new(RichText::new(shown).color(color(p.text_secondary)))
+                        .truncate(),
+                );
+            });
+        }
         ui.add_space(10.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
@@ -1401,6 +1485,8 @@ impl Studio {
                 let extras: Vec<(String, String)> = node
                     .properties()
                     .iter()
+                    // The scene a node holds has its own row above.
+                    .filter(|(k, _)| k.as_str() != orbe_scene::INSTANCE_KEY)
                     .filter(|(k, _)| !known.contains(&k.as_str()))
                     // A layer's tiles are edited by painting them, not as a line of numbers.
                     .filter(|(k, _)| {
@@ -1480,6 +1566,20 @@ impl Studio {
 
     fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
+        // What the view draws while editing: held scenes are filled in.
+        let shown = if self.play.is_none() {
+            let scene = self.scene_file();
+            let revision = self.editor.revision();
+            let (copy, problems) =
+                self.preview
+                    .refresh(self.editor.tree(), revision, scene.as_deref());
+            if let Some(problem) = problems.into_iter().next() {
+                self.status = Some((problem, true));
+            }
+            copy
+        } else {
+            None
+        };
         egui::CentralPanel::default()
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
@@ -1508,7 +1608,7 @@ impl Studio {
                             RichText::new(tr("Game view"))
                                 .font(egui::FontId::new(13.5, look.strong.clone())),
                         );
-                        if self.play.is_none() && view3d::is_space(self.editor.tree()) {
+                        if self.play.is_none() && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
                             ui.label(
                                 RichText::new(tr(
                                     "Drag to turn, Shift-drag to slide, scroll to zoom",
@@ -1545,11 +1645,11 @@ impl Studio {
                     let playing = self.play.is_some();
                     let revision = match &self.play {
                         Some(play) => play.frames(),
-                        None => self.editor.revision(),
+                        None => self.editor.revision() + (self.preview.generation() << 32),
                     };
                     let tree = match &self.play {
                         Some(play) => play.tree(),
-                        None => self.editor.tree(),
+                        None => shown.as_deref().unwrap_or(self.editor.tree()),
                     };
                     // A running game may change its images, so it is looked at twice a second.
                     let stamp = if playing {
@@ -1772,7 +1872,10 @@ impl Studio {
                         (picks, on_handle, response.interact_pointer_pos())
                     {
                         let tree = self.editor.tree();
-                        let hit = orbe_render::pick(tree, textures, to_world(pos)).map(|hit| {
+                        let copy = shown.as_deref().unwrap_or(tree);
+                        let hit = orbe_render::pick(copy, textures, to_world(pos))
+                            .and_then(|hit| crate::instances::owner(tree, copy, hit))
+                            .map(|hit| {
                             // A body goes by its shapes: only a second click gets to one of them.
                             if response.double_clicked() || selection == Some(hit) {
                                 hit
@@ -1805,11 +1908,12 @@ impl Studio {
                     // Bodies and cameras draw nothing, so a quiet guide shows where they are.
                     let whole = ui.clip_rect();
                     ui.set_clip_rect(whole.intersect(response.rect));
-                    for (node, guide) in orbe_render::guides(self.editor.tree()) {
+                    let copy = shown.as_deref().unwrap_or(self.editor.tree());
+                    for (node, guide) in orbe_render::guides(copy) {
                         let chosen = Some(node) == selection;
                         // A chosen node is drawn below, and a sign keeps its sign.
                         if !chosen || matches!(guide, orbe_render::Guide::Mark { .. }) {
-                            let kind = self.editor.tree().node(node).map_or("", |n| n.kind());
+                            let kind = copy.node(node).map_or("", |n| n.kind());
                             paint_guide(ui, look, &guide, kind, &to_screen, true);
                         }
                     }

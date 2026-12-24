@@ -196,6 +196,14 @@ impl SceneTree {
         Ok(())
     }
 
+    /// Changes a node's type.
+    pub fn set_kind(&mut self, h: Handle<Node>, kind: &str) -> Result<(), SceneError> {
+        check_kind(kind)?;
+        let n = self.arena.get_mut(h).ok_or(SceneError::UnknownNode)?;
+        n.kind = kind.to_string();
+        Ok(())
+    }
+
     /// All nodes of the subtree at `h`, `h` first, parents before children.
     pub fn subtree(&self, h: Handle<Node>) -> Vec<Handle<Node>> {
         let mut out = Vec::new();
