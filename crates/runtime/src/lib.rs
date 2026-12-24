@@ -484,13 +484,18 @@ impl Host for NodeHost<'_> {
                 Some(Ok(Variant::Nil))
             }
             ("paused", 0) => Some(Ok(Variant::Bool(*self.paused))),
-            ("request", 2 | 3) => {
+            ("request", 2..=4) => {
                 let (Some(path), Some(url)) = (action(0), action(1)) else {
                     return bad();
                 };
                 let body = match args.get(2) {
-                    None => None,
+                    None | Some(Variant::Nil) => None,
                     Some(Variant::Str(body)) => Some(body.clone()),
+                    Some(_) => return bad(),
+                };
+                let how = match args.get(3) {
+                    None => None,
+                    Some(Variant::Dict(how)) => Some(how),
                     Some(_) => return bad(),
                 };
                 let Some(h) = self.tree.find(self.node, path) else {
@@ -498,7 +503,7 @@ impl Host for NodeHost<'_> {
                 };
                 Some(
                     self.web
-                        .request(self.tree, h, url, body)
+                        .request(self.tree, h, url, body, how)
                         .map(Variant::Bool)
                         .map_err(|e| format!("request: {e}")),
                 )

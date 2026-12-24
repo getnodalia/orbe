@@ -13,13 +13,22 @@ pub const MAX_BODY: u64 = 8 * 1024 * 1024;
 /// How long a request may take when it does not say.
 const TIMEOUT: Duration = Duration::from_secs(30);
 
+/// Most headers a request adds.
+pub const MAX_HEADERS: usize = 16;
+/// The methods a request may use.
+pub const METHODS: [&str; 6] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"];
+
 /// What to ask for.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Request {
     /// An `http://` or `https://` address.
     pub url: String,
-    /// What to send, as a `POST`; `None` asks with a `GET`.
+    /// What to send; `None` sends nothing.
     pub body: Option<String>,
+    /// One of [`METHODS`]; `None` is `POST` with a body and `GET` without.
+    pub method: Option<String>,
+    /// Headers to add, as `(name, value)`; `content-type` replaces the JSON one.
+    pub headers: Vec<(String, String)>,
     /// Most seconds it may take; zero or less takes thirty.
     pub timeout: f64,
     /// Most redirections followed.
@@ -64,6 +73,16 @@ impl Requests {
         if !(url.starts_with("http://") || url.starts_with("https://")) {
             return Err("only http and https addresses".to_string());
         }
+        if request
+            .method
+            .as_deref()
+            .is_some_and(|m| !METHODS.contains(&m))
+        {
+            return Err(format!("the method is one of {}", METHODS.join(", ")));
+        }
+        if request.headers.len() > MAX_HEADERS {
+            return Err(format!("at most {MAX_HEADERS} headers"));
+        }
         if self.pending >= MAX_PENDING {
             return Err("too many requests at once".to_string());
         }
@@ -107,12 +126,24 @@ fn ask(request: &Request) -> Result<Reply, ureq::Error> {
         .http_status_as_error(false)
         .build()
         .into();
+    let method = request.method.as_deref().unwrap_or(match request.body {
+        Some(_) => "POST",
+        None => "GET",
+    });
+    let mut asked = ureq::http::Request::builder()
+        .method(method)
+        .uri(&request.url);
+    let typed = |(name, _): &(String, String)| name.eq_ignore_ascii_case("content-type");
+    if request.body.is_some() && !request.headers.iter().any(typed) {
+        asked = asked.header("content-type", "application/json");
+    }
+    // A name or value with a line break in it is refused here.
+    for (name, value) in &request.headers {
+        asked = asked.header(name, value);
+    }
     let mut response = match &request.body {
-        Some(body) => agent
-            .post(&request.url)
-            .header("content-type", "application/json")
-            .send(body.as_str())?,
-        None => agent.get(&request.url).call()?,
+        Some(body) => agent.run(asked.body(body.as_str())?)?,
+        None => agent.run(asked.body(())?)?,
     };
     let limit = match request.limit {
         0 => MAX_BODY,
@@ -176,6 +207,8 @@ mod tests {
         Request {
             url: url.to_string(),
             body: body.map(str::to_string),
+            method: None,
+            headers: Vec::new(),
             timeout: 10.0,
             redirects: 8,
             limit: 0,
@@ -194,6 +227,32 @@ mod tests {
         assert_eq!(reply.body, "none");
         let asked = asked.join().unwrap();
         assert!(asked.starts_with("POST /score") && asked.ends_with("{\"score\":3}"));
+    }
+
+    #[test]
+    fn a_method_and_headers_go_as_asked() {
+        let (url, asked) = server("HTTP/1.1 204 No\r\ncontent-length: 0\r\n\r\n");
+        let mut requests = Requests::default();
+        let drop = Request {
+            method: Some("DELETE".into()),
+            headers: vec![("x-key".into(), "abc".into())],
+            ..request(&url, None)
+        };
+        requests.start(1, drop.clone()).unwrap();
+        assert_eq!(wait(&mut requests).1.code, 204);
+        let asked = asked.join().unwrap();
+        assert!(asked.starts_with("DELETE /score") && asked.contains("x-key: abc"));
+        let odd = Request {
+            method: Some("TRACE".into()),
+            ..drop.clone()
+        };
+        assert!(requests.start(2, odd).is_err());
+        let split = Request {
+            headers: vec![("x-key".into(), "a\r\nb: c".into())],
+            ..drop
+        };
+        requests.start(3, split).unwrap();
+        assert!(!wait(&mut requests).1.ok);
     }
 
     #[test]
