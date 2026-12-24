@@ -49,26 +49,22 @@ fn picture_square(cutoff: Option<f32>, double_sided: bool) -> Model3d {
         &[255, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 0, 0, 255, 0, 0],
     )
     .unwrap();
-    Model3d {
-        rig: Default::default(),
-        parts: vec![ModelPart {
-            node: None,
-            bones: None,
-            shapes: None,
-            mesh: Arc::new(mesh),
-            material: Material {
-                albedo: Color::new(1.0, 1.0, 1.0, 1.0),
-                ..Material::default()
-            },
-            skin: Skin {
-                texture: Some(Arc::new(texture)),
-                cutoff,
-                double_sided,
-                ..Skin::default()
-            },
-        }],
-        warnings: Vec::new(),
-    }
+    Model3d::of(vec![ModelPart {
+        node: None,
+        bones: None,
+        shapes: None,
+        mesh: Arc::new(mesh),
+        material: Material {
+            albedo: Color::new(1.0, 1.0, 1.0, 1.0),
+            ..Material::default()
+        },
+        skin: Skin {
+            texture: Some(Arc::new(texture)),
+            cutoff,
+            double_sided,
+            ..Skin::default()
+        },
+    }])
 }
 
 /// The picture of the square seen from `z`, sampled a quarter of the way in from each side.

@@ -6,7 +6,7 @@ use crate::{mesh::Mesh, MeshError};
 use orbe_math::{Color, Vec3};
 use orbe_render::Texture;
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Whether a `mesh` value names a model file.
 pub fn is_model_path(value: &str) -> bool {
@@ -77,6 +77,8 @@ pub struct Model3d {
     pub rig: orbe_gltf::Rig,
     /// What was left out, in plain words.
     pub warnings: Vec<String>,
+    /// The picture of a picture model read as numbers, once something asks for it.
+    data: OnceLock<Arc<Texture>>,
 }
 
 /// Whether the bytes begin like a PNG, JPEG or SVG picture.
@@ -87,6 +89,30 @@ fn is_picture(bytes: &[u8]) -> bool {
 }
 
 impl Model3d {
+    /// A model of these parts, without animations.
+    #[must_use]
+    pub fn of(parts: Vec<ModelPart>) -> Model3d {
+        Model3d {
+            parts,
+            ..Model3d::default()
+        }
+    }
+
+    /// The picture of a picture model.
+    pub(crate) fn picture_texture(&self) -> Option<&Arc<Texture>> {
+        self.parts.first()?.skin.texture.as_ref()
+    }
+
+    /// That picture as numbers, which a normal map is.
+    pub(crate) fn picture_data(&self) -> Option<Arc<Texture>> {
+        let picture = self.picture_texture()?;
+        if let Some(known) = self.data.get() {
+            return Some(Arc::clone(known));
+        }
+        let made = Arc::new(picture.as_data().ok()?);
+        Some(Arc::clone(self.data.get_or_init(|| made)))
+    }
+
     /// A flat, unlit picture as a model: one rectangle as many units wide and high as the picture
     /// has pixels, centred on the origin and facing +Z. A `Sprite3D` scales it by its
     /// `pixel_size`.
@@ -197,6 +223,7 @@ impl Model3d {
             parts,
             rig: model.rig,
             warnings,
+            data: OnceLock::new(),
         })
     }
 }

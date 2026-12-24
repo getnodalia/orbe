@@ -853,6 +853,13 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         Field::Color,
                         Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
                     ),
+                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+                    spec(
+                        "normal_map",
+                        "Relief map",
+                        Field::Text,
+                        Variant::Str(String::new()),
+                    ),
                     spec(
                         "metallic",
                         "Metallic",
@@ -1269,7 +1276,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         // A model file brings its own shape and materials, and may bring animations.
         (
             "MeshInstance3D",
-            "size" | "albedo" | "metallic" | "roughness" | "emission" | "emission_energy",
+            "size" | "albedo" | "texture" | "normal_map" | "metallic" | "roughness" | "emission"
+            | "emission_energy",
         ) if is_model_path(&text("mesh")) => false,
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
@@ -1961,7 +1969,9 @@ fn text(ui: &mut Ui, look: &Look, value: &Variant, set: bool, rect: Rect, id: Id
         let r = ui.add(
             egui::TextEdit::singleline(&mut buffer)
                 .frame(egui::Frame::NONE)
-                .desired_width(f32::INFINITY),
+                .desired_width(f32::INFINITY)
+                // The box is taller than a line; the text sits in its middle.
+                .align(egui::Align2::LEFT_CENTER),
         );
         if r.has_focus() {
             ui.data_mut(|d| d.insert_temp(id, buffer.clone()));

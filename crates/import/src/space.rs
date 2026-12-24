@@ -279,11 +279,26 @@ fn material_values(material: &SubResource) -> Values {
         Some(Variant::Color(c)) => c.to_linear(),
         _ => orbe_math::Color::new(1.0, 1.0, 1.0, 1.0),
     };
-    vec![
+    let mut values = vec![
         ("albedo", Variant::Color(albedo)),
         ("metallic", or(material, "metallic", Variant::Float(0.0))),
         ("roughness", or(material, "roughness", Variant::Float(1.0))),
-    ]
+    ];
+    let relief = material.properties.get("normal_enabled") == Some(&Variant::Bool(true));
+    for (from, to, wanted) in [
+        ("albedo_texture", "texture", true),
+        ("normal_texture", "normal_map", relief),
+    ] {
+        // A file of its own is written as a marker that holds its path.
+        let file = match material.properties.get(from) {
+            Some(Variant::Dict(d)) => d.get("$ext"),
+            _ => None,
+        };
+        if let Some(path @ Variant::Str(_)) = file.filter(|_| wanted) {
+            values.push((to, path.clone()));
+        }
+    }
+    values
 }
 
 #[cfg(test)]
@@ -310,6 +325,29 @@ mod tests {
             Some(Variant::Vec3(v)) => v,
             other => panic!("{path} {key}: {other:?}"),
         }
+    }
+
+    #[test]
+    fn the_pictures_of_a_material_come_with_it() {
+        let t = scene(
+            "[ext_resource type=\"Texture2D\" path=\"res://wall.png\" id=\"1\"]\n\
+             [ext_resource type=\"Texture2D\" path=\"res://bumps.png\" id=\"2\"]\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"m\"]\n\
+             albedo_texture = ExtResource(\"1\")\nnormal_enabled = true\n\
+             normal_texture = ExtResource(\"2\")\n\
+             [sub_resource type=\"BoxMesh\" id=\"b\"]\n\
+             [node name=\"R\" type=\"Node3D\"]\n\
+             [node name=\"Wall\" type=\"MeshInstance3D\" parent=\".\"]\n\
+             mesh = SubResource(\"b\")\nsurface_material_override/0 = SubResource(\"m\")\n",
+        );
+        assert_eq!(
+            got(&t, "Wall", "texture"),
+            Some(Variant::Str("res://wall.png".into()))
+        );
+        assert_eq!(
+            got(&t, "Wall", "normal_map"),
+            Some(Variant::Str("res://bumps.png".into()))
+        );
     }
 
     #[test]

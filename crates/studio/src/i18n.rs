@@ -682,6 +682,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Red", "Rojo"),
     ("Redo", "Rehacer"),
     ("ReflectionProbe Cluster", "Grupo de sondas de reflejo"),
+    ("Relief map", "Relieve"),
     ("Remove", "Quitar"),
     ("Remove a point", "Quitar un punto"),
     ("Rename", "Cambiar el nombre"),

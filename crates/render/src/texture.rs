@@ -48,6 +48,30 @@ impl Texture {
         Texture::from_bytes(width, height, bytes, |b| f32::from(b) / 255.0)
     }
 
+    /// A colour picture read back as the numbers its bytes held.
+    ///
+    /// # Errors
+    /// The same as [`Texture::from_rgba8`].
+    pub fn as_data(&self) -> Result<Texture, RenderError> {
+        let byte = |c: f32| {
+            let v = if c <= 0.003_130_8 {
+                c * 12.92
+            } else {
+                1.055 * c.powf(1.0 / 2.4) - 0.055
+            };
+            (v * 255.0).round().clamp(0.0, 255.0) as u8
+        };
+        let bytes: Vec<u8> = self
+            .texels
+            .iter()
+            .flat_map(|[r, g, b, a]| {
+                let a = (a * 255.0).round().clamp(0.0, 255.0) as u8;
+                [byte(*r), byte(*g), byte(*b), a]
+            })
+            .collect();
+        Texture::from_data8(self.width, self.height, &bytes)
+    }
+
     /// Reads a picture that holds numbers and not colour, such as a normal map: each byte
     /// becomes `byte / 255` as it is.
     ///

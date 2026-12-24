@@ -215,11 +215,42 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
     }
 }
 
-/// The picture a `Sprite3D` shows, if it names one.
+/// The picture a node shows, if it names one.
 fn picture_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
-    match tree.property(h, "texture") {
+    string_of(tree, h, "texture")
+}
+
+/// A property that holds a path or a name, when it is not empty.
+fn string_of<'t>(tree: &'t SceneTree, h: Handle<Node>, key: &str) -> Option<&'t str> {
+    match tree.property(h, key) {
         Some(Variant::Str(s)) if !s.is_empty() => Some(s),
         _ => None,
+    }
+}
+
+/// A picture a property of `h` names, once it has been read.
+fn named<'m>(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    key: &str,
+    models: &'m Models,
+) -> Option<&'m Model3d> {
+    match tree.property(h, key) {
+        Some(Variant::Str(s)) if !s.is_empty() => models.get(s),
+        _ => None,
+    }
+}
+
+/// The pictures laid on a built-in shape: its `texture` and its `normal_map`.
+fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
+    Skin {
+        texture: named(tree, h, "texture", models)
+            .and_then(Model3d::picture_texture)
+            .cloned(),
+        normal: named(tree, h, "normal_map", models)
+            .and_then(Model3d::picture_data)
+            .map(|map| (map, 1.0)),
+        ..Skin::default()
     }
 }
 
@@ -387,11 +418,16 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
 pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
     tree.subtree(tree.root())
         .into_iter()
-        .filter_map(|h| match tree.node(h)?.kind() {
-            "MeshInstance3D" => model_of(tree, h),
-            "Sprite3D" => picture_of(tree, h),
-            _ => None,
+        .flat_map(|h| match tree.node(h).map(|n| n.kind()) {
+            // A model brings its own pictures; a built-in shape wears those the node names.
+            Some("MeshInstance3D") => match model_of(tree, h) {
+                Some(model) => [Some(model), None],
+                None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
+            },
+            Some("Sprite3D") => [picture_of(tree, h), None],
+            _ => [None, None],
         })
+        .flatten()
         .collect()
 }
 
@@ -463,7 +499,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                             unlit: false,
                             emission: glow(tree, h),
                         },
-                        skin: Skin::default(),
+                        skin: pictures(tree, h, models),
                         source: Some(h),
                     });
                 }
@@ -547,6 +583,35 @@ mod tests {
         let t = SceneTree::new("World", "Node3D").unwrap();
         let root = t.root();
         (t, root)
+    }
+
+    #[test]
+    fn a_built_in_shape_wears_the_pictures_its_node_names() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let cube = t.add_child(root, "Cube", "MeshInstance3D").unwrap();
+        for (key, value) in [
+            ("mesh", "cube"),
+            ("texture", "a.svg"),
+            ("normal_map", "a.svg"),
+        ] {
+            t.set_property(cube, key, Variant::Str(value.into()))
+                .unwrap();
+        }
+        assert_eq!(model_paths(&t).into_iter().collect::<Vec<_>>(), ["a.svg"]);
+        let picture = br##"<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#8080ff"/></svg>"##;
+        let mut models = Models::default();
+        models.insert(
+            "a.svg",
+            Model3d::read(picture, &mut |_| Err(String::new())).unwrap(),
+        );
+        let skin = build_scene3d_with(&t, &models).objects.remove(0).skin;
+        let colour = skin.texture.unwrap().texels()[0];
+        let (map, strength) = skin.normal.unwrap();
+        // The relief map holds the bytes of the file, not light.
+        let numbers = map.texels()[0];
+        assert!((numbers[0] - 128.0 / 255.0).abs() < 1e-6 && colour[0] < 0.25);
+        assert_eq!((numbers[2], strength), (1.0, 1.0));
     }
 
     #[test]
