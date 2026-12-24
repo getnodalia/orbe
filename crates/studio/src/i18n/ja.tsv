@@ -23,6 +23,7 @@ A number at random between two	2つの間のランダムな数
 A scene cannot hold itself	シーンは自分自身を含めることができません
 A script can call	スクリプトから呼び出せるもの
 A value arrives from another player	別のプレイヤーから値が届く
+ACES	ACES
 About {}	{}について
 Absolute	絶対
 Accessibility	アクセシビリティ
@@ -268,6 +269,7 @@ Files	ファイル
 Fill	塗りつぶし
 Fill (F)	塗りつぶし (F)
 Fill and expand	塗りつぶして広げる
+Filmic	フィルミック
 Filter	フィルター
 First frame	最初のフレーム
 Fit	フィット
@@ -561,6 +563,7 @@ Rectangle (R)	長方形 (R)
 Red	赤
 Redo	やり直し
 ReflectionProbe Cluster	ReflectionProbe クラスター
+Reinhard	Reinhard
 Remove	削除
 Remove a point	点を削除
 Rename	名前を変更
@@ -743,6 +746,7 @@ Timer	タイマー
 Tint	ティント
 To	終点
 Toggle	切り替え
+Tone curve	トーンカーブ
 Top	上
 Top Left	左上
 Top Right	右上

@@ -23,6 +23,7 @@ A number at random between two	İki sayı arasında rastgele bir sayı
 A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
 A value arrives from another player	Başka bir oyuncudan bir değer gelir
+ACES	ACES
 About {}	{} hakkında
 Absolute	Mutlak
 Accessibility	Erişilebilirlik
@@ -268,6 +269,7 @@ Files	Dosyalar
 Fill	Doldur
 Fill (F)	Doldur (F)
 Fill and expand	Doldur ve genişlet
+Filmic	Sinematik
 Filter	Filtre
 First frame	İlk kare
 Fit	Sığdır
@@ -561,6 +563,7 @@ Rectangle (R)	Dikdörtgen (R)
 Red	Kırmızı
 Redo	Yinele
 ReflectionProbe Cluster	ReflectionProbe Kümesi
+Reinhard	Reinhard
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
 Rename	Yeniden adlandır
@@ -743,6 +746,7 @@ Timer	Zamanlayıcı
 Tint	Renk tonu
 To	Hedef
 Toggle	Geçiş
+Tone curve	Ton eğrisi
 Top	Üst
 Top Left	Sol üst
 Top Right	Sağ üst

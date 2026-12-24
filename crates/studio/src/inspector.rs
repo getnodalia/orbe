@@ -1159,6 +1159,17 @@ fn environment_sections() -> [Section; 4] {
                     Variant::Float(1.0),
                 ),
                 spec(
+                    "tonemap_mode",
+                    "Tone curve",
+                    Field::IntChoice(&[
+                        ("0", "Linear"),
+                        ("1", "Reinhard"),
+                        ("2", "Filmic"),
+                        ("3", "ACES"),
+                    ]),
+                    Variant::Int(0),
+                ),
+                spec(
                     "tonemap_exposure",
                     "Exposure",
                     between(0.0, 16.0, 0.05),

@@ -23,6 +23,7 @@ A number at random between two	Véletlen szám két érték között
 A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
 A value arrives from another player	Érték érkezik egy másik játékostól
+ACES	ACES
 About {}	Névjegy: {}
 Absolute	Abszolút
 Accessibility	Akadálymentesség
@@ -268,6 +269,7 @@ Files	Fájlok
 Fill	Kitöltés
 Fill (F)	Kitöltés (F)
 Fill and expand	Kitöltés és kibontás
+Filmic	Filmes
 Filter	Szűrő
 First frame	Első képkocka
 Fit	Illesztés
@@ -561,6 +563,7 @@ Rectangle (R)	Téglalap (R)
 Red	Piros
 Redo	Újra
 ReflectionProbe Cluster	ReflectionProbe-klaszter
+Reinhard	Reinhard
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
 Rename	Átnevezés
@@ -743,6 +746,7 @@ Timer	Időzítő
 Tint	Árnyalat
 To	Ide
 Toggle	Kapcsoló
+Tone curve	Tónusgörbe
 Top	Felül
 Top Left	Bal felül
 Top Right	Jobb felül

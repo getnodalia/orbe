@@ -23,6 +23,7 @@ A number at random between two	Um número aleatório entre dois
 A scene cannot hold itself	Uma cena não pode conter a si mesma
 A script can call	Um script pode chamar
 A value arrives from another player	Chega um valor de outro jogador
+ACES	ACES
 About {}	Sobre {}
 Absolute	Absoluto
 Accessibility	Acessibilidade
@@ -268,6 +269,7 @@ Files	Arquivos
 Fill	Preencher
 Fill (F)	Preencher (F)
 Fill and expand	Preencher e expandir
+Filmic	Fílmica
 Filter	Filtro
 First frame	Primeiro quadro
 Fit	Ajustar
@@ -561,6 +563,7 @@ Rectangle (R)	Retângulo (R)
 Red	Vermelho
 Redo	Refazer
 ReflectionProbe Cluster	Cluster de ReflectionProbe
+Reinhard	Reinhard
 Remove	Remover
 Remove a point	Remover um ponto
 Rename	Renomear
@@ -743,6 +746,7 @@ Timer	Timer
 Tint	Tonalidade
 To	Para
 Toggle	Alternar
+Tone curve	Curva de tons
 Top	Topo
 Top Left	Superior esquerdo
 Top Right	Superior direito

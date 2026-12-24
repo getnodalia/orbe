@@ -23,6 +23,7 @@ A number at random between two	Satunnaisluku kahden välillä
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
 A value arrives from another player	Arvo saapuu toiselta pelaajalta
+ACES	ACES
 About {}	Tietoja: {}
 Absolute	Absoluuttinen
 Accessibility	Saavutettavuus
@@ -268,6 +269,7 @@ Files	Tiedostot
 Fill	Täyttö
 Fill (F)	Täyttö (F)
 Fill and expand	Täytä ja laajenna
+Filmic	Elokuvamainen
 Filter	Suodatin
 First frame	Ensimmäinen kehys
 Fit	Sovita
@@ -561,6 +563,7 @@ Rectangle (R)	Suorakulmio (R)
 Red	Punainen
 Redo	Tee uudelleen
 ReflectionProbe Cluster	ReflectionProbe-klusteri
+Reinhard	Reinhard
 Remove	Poista
 Remove a point	Poista piste
 Rename	Nimeä uudelleen
@@ -743,6 +746,7 @@ Timer	Ajastin
 Tint	Sävytys
 To	Kohteeseen
 Toggle	Vaihda
+Tone curve	Sävykäyrä
 Top	Ylhäällä
 Top Left	Vasen ylhäällä
 Top Right	Oikea ylhäällä

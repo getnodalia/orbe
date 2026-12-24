@@ -23,6 +23,7 @@ A number at random between two	Випадкове число між двома
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
 A value arrives from another player	Надходить значення від іншого гравця
+ACES	ACES
 About {}	Про {}
 Absolute	Абсолютний
 Accessibility	Доступність
@@ -268,6 +269,7 @@ Files	Файли
 Fill	Заливка
 Fill (F)	Заливка (F)
 Fill and expand	Заливка та розтягнення
+Filmic	Плівкова
 Filter	Фільтр
 First frame	Перший кадр
 Fit	Підігнати
@@ -561,6 +563,7 @@ Rectangle (R)	Прямокутник (R)
 Red	Червоний
 Redo	Повторити
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reinhard	Reinhard
 Remove	Видалити
 Remove a point	Видалити точку
 Rename	Перейменувати
@@ -743,6 +746,7 @@ Timer	Таймер
 Tint	Відтінок
 To	До
 Toggle	Перемикач
+Tone curve	Тонова крива
 Top	Угорі
 Top Left	Угорі ліворуч
 Top Right	Угорі праворуч

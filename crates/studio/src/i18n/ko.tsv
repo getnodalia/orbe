@@ -23,6 +23,7 @@ A number at random between two	두 값 사이의 임의의 숫자
 A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
 A script can call	스크립트에서 호출할 수 있음
 A value arrives from another player	다른 플레이어로부터 값이 도착함
+ACES	ACES
 About {}	{} 정보
 Absolute	절대
 Accessibility	접근성
@@ -268,6 +269,7 @@ Files	파일
 Fill	채우기
 Fill (F)	채우기 (F)
 Fill and expand	채우고 확장
+Filmic	필름
 Filter	필터
 First frame	첫 프레임
 Fit	맞춤
@@ -561,6 +563,7 @@ Rectangle (R)	직사각형 (R)
 Red	빨강
 Redo	다시 실행
 ReflectionProbe Cluster	ReflectionProbe 클러스터
+Reinhard	Reinhard
 Remove	제거
 Remove a point	점 제거
 Rename	이름 바꾸기
@@ -743,6 +746,7 @@ Timer	타이머
 Tint	틴트
 To	대상
 Toggle	전환
+Tone curve	톤 커브
 Top	위
 Top Left	왼쪽 위
 Top Right	오른쪽 위

@@ -23,6 +23,7 @@ A number at random between two	Насумични број између два
 A scene cannot hold itself	Сцена не може да садржи саму себе
 A script can call	Скрипта може да позове
 A value arrives from another player	Стиже вредност од другог играча
+ACES	ACES
 About {}	О апликацији {}
 Absolute	Апсолутно
 Accessibility	Приступачност
@@ -268,6 +269,7 @@ Files	Датотеке
 Fill	Попуни
 Fill (F)	Попуни (F)
 Fill and expand	Попуни и прошири
+Filmic	Филмска
 Filter	Филтер
 First frame	Први кадар
 Fit	Прилагоди
@@ -561,6 +563,7 @@ Rectangle (R)	Правоугаоник (R)
 Red	Црвена
 Redo	Понови
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reinhard	Reinhard
 Remove	Уклони
 Remove a point	Уклони тачку
 Rename	Преименуј
@@ -743,6 +746,7 @@ Timer	Тајмер
 Tint	Нијанса
 To	До
 Toggle	Укључи/искључи
+Tone curve	Тонска крива
 Top	Врх
 Top Left	Горе лево
 Top Right	Горе десно

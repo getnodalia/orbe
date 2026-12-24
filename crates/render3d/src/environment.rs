@@ -64,6 +64,48 @@ pub struct Glow {
     pub threshold: f32,
 }
 
+/// How light brighter than white is brought into the picture (`tonemap_mode`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Tonemap {
+    /// As it is: what is brighter than white is white.
+    #[default]
+    Linear,
+    /// `x / (1 + x)`: nothing ever reaches white.
+    Reinhard,
+    /// Hable's filmic curve, with soft shadows and highlights.
+    Filmic,
+    /// The fit of the ACES curve used by films.
+    Aces,
+}
+
+impl Tonemap {
+    /// The number stored in `tonemap_mode`, which the graphics card takes too.
+    pub fn number(self) -> u8 {
+        match self {
+            Tonemap::Linear => 0,
+            Tonemap::Reinhard => 1,
+            Tonemap::Filmic => 2,
+            Tonemap::Aces => 3,
+        }
+    }
+
+    /// The colour channel `x`, at least zero, as the picture shows it, before it is clamped.
+    pub fn apply(self, x: f32) -> f32 {
+        let x = x.max(0.0);
+        match self {
+            Tonemap::Linear => x,
+            Tonemap::Reinhard => x / (1.0 + x),
+            Tonemap::Filmic => {
+                let curve = |x: f32| {
+                    (x * (0.15 * x + 0.05) + 0.004) / (x * (0.15 * x + 0.5) + 0.06) - 0.02 / 0.3
+                };
+                curve(x * 2.0) / curve(11.2)
+            }
+            Tonemap::Aces => (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14),
+        }
+    }
+}
+
 /// What a `WorldEnvironment` adds to a scene.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Environment {
@@ -75,6 +117,8 @@ pub struct Environment {
     pub fog: Option<Fog>,
     /// What the light on surfaces is multiplied by.
     pub exposure: f32,
+    /// How bright light on surfaces is brought into the picture.
+    pub tonemap: Tonemap,
     /// The glow.
     pub glow: Option<Glow>,
 }
@@ -86,6 +130,7 @@ impl Default for Environment {
             sky: None,
             fog: None,
             exposure: 1.0,
+            tonemap: Tonemap::Linear,
             glow: None,
         }
     }
@@ -130,7 +175,28 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
         sky,
         fog,
         exposure: at_least_zero("tonemap_exposure", 1.0),
+        tonemap: match tree.property(h, "tonemap_mode") {
+            Some(Variant::Int(1)) => Tonemap::Reinhard,
+            Some(Variant::Int(2)) => Tonemap::Filmic,
+            Some(Variant::Int(3)) => Tonemap::Aces,
+            _ => Tonemap::Linear,
+        },
         glow,
     };
     (environment, ambient)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tone_curves_keep_bright_light_below_white_and_rise_with_it() {
+        for curve in [Tonemap::Reinhard, Tonemap::Filmic, Tonemap::Aces] {
+            assert!(curve.apply(0.0).abs() < 0.001, "{curve:?}");
+            assert!(curve.apply(0.5) < curve.apply(1.5), "{curve:?}");
+            assert!(curve.apply(1.0) < 1.0, "{curve:?}");
+        }
+        assert_eq!(Tonemap::Linear.apply(2.0), 2.0);
+    }
 }

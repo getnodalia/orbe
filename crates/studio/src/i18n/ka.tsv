@@ -23,6 +23,7 @@ A number at random between two	შემთხვევითი რიცხვ
 A scene cannot hold itself	სცენა ვერ შეიცავს საკუთარ თავს
 A script can call	სკრიპტს შეუძლია გამოიძახოს
 A value arrives from another player	სხვა მოთამაშისგან მნიშვნელობა მოდის
+ACES	ACES
 About {}	{}-ს შესახებ
 Absolute	აბსოლუტური
 Accessibility	ხელმისაწვდომობა
@@ -268,6 +269,7 @@ Files	ფაილები
 Fill	შევსება
 Fill (F)	შევსება (F)
 Fill and expand	შევსება და გაფართოება
+Filmic	კინემატოგრაფიული
 Filter	ფილტრი
 First frame	პირველი კადრი
 Fit	მორგება
@@ -561,6 +563,7 @@ Rectangle (R)	მართკუთხედი (R)
 Red	წითელი
 Redo	გამეორება
 ReflectionProbe Cluster	ReflectionProbe კლასტერი
+Reinhard	Reinhard
 Remove	წაშლა
 Remove a point	წერტილის წაშლა
 Rename	სახელის შეცვლა
@@ -743,6 +746,7 @@ Timer	ტაიმერი
 Tint	ტონი
 To	მიზნობრივი
 Toggle	გადართვა
+Tone curve	ტონების მრუდი
 Top	ზედა
 Top Left	ზედა მარცხენა
 Top Right	ზედა მარჯვენა

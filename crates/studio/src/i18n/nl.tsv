@@ -23,6 +23,7 @@ A number at random between two	Een willekeurig getal tussen twee
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
 A value arrives from another player	Er komt een waarde van een andere speler
+ACES	ACES
 About {}	Over {}
 Absolute	Absoluut
 Accessibility	Toegankelijkheid
@@ -268,6 +269,7 @@ Files	Bestanden
 Fill	Vullen
 Fill (F)	Vullen (F)
 Fill and expand	Vullen en uitbreiden
+Filmic	Filmisch
 Filter	Filter
 First frame	Eerste frame
 Fit	Passend maken
@@ -561,6 +563,7 @@ Rectangle (R)	Rechthoek (R)
 Red	Rood
 Redo	Opnieuw
 ReflectionProbe Cluster	ReflectionProbe-cluster
+Reinhard	Reinhard
 Remove	Verwijderen
 Remove a point	Een punt verwijderen
 Rename	Hernoemen
@@ -743,6 +746,7 @@ Timer	Timer
 Tint	Tint
 To	Naar
 Toggle	Schakelen
+Tone curve	Tooncurve
 Top	Boven
 Top Left	Linksboven
 Top Right	Rechtsboven

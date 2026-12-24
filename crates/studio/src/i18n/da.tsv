@@ -23,6 +23,7 @@ A number at random between two	Et tilfældigt tal mellem to
 A scene cannot hold itself	En scene kan ikke indeholde sig selv
 A script can call	Et script kan kalde
 A value arrives from another player	En værdi ankommer fra en anden spiller
+ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tilgængelighed
@@ -268,6 +269,7 @@ Files	Filer
 Fill	Udfyld
 Fill (F)	Udfyld (F)
 Fill and expand	Udfyld og udvid
+Filmic	Filmisk
 Filter	Filter
 First frame	Første billedramme
 Fit	Tilpas
@@ -561,6 +563,7 @@ Rectangle (R)	Rektangel (R)
 Red	Rød
 Redo	Gentag
 ReflectionProbe Cluster	ReflectionProbe-klynge
+Reinhard	Reinhard
 Remove	Fjern
 Remove a point	Fjern et punkt
 Rename	Omdøb
@@ -743,6 +746,7 @@ Timer	Timer
 Tint	Farvetone
 To	Til
 Toggle	Skift
+Tone curve	Tonekurve
 Top	Top
 Top Left	Øverst til venstre
 Top Right	Øverst til højre

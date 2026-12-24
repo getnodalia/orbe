@@ -23,6 +23,7 @@ A number at random between two	两个数之间的随机数
 A scene cannot hold itself	场景不能包含它自己
 A script can call	脚本可以调用
 A value arrives from another player	收到另一名玩家发来的值
+ACES	ACES
 About {}	关于 {}
 Absolute	绝对
 Accessibility	无障碍
@@ -268,6 +269,7 @@ Files	文件
 Fill	填充
 Fill (F)	填充 (F)
 Fill and expand	填充并扩展
+Filmic	电影感
 Filter	筛选
 First frame	第一帧
 Fit	适应
@@ -561,6 +563,7 @@ Rectangle (R)	矩形 (R)
 Red	红色
 Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 簇
+Reinhard	Reinhard
 Remove	移除
 Remove a point	移除一个点
 Rename	重命名
@@ -743,6 +746,7 @@ Timer	计时器
 Tint	色调
 To	到
 Toggle	切换
+Tone curve	色调曲线
 Top	顶部
 Top Left	左上
 Top Right	右上

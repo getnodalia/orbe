@@ -23,6 +23,7 @@ A number at random between two	رقم عشوائي بين اثنين
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
 A script can call	يمكن لسكربت أن يستدعي
 A value arrives from another player	تصل قيمة من لاعب آخر
+ACES	ACES
 About {}	حول {}
 Absolute	مطلق
 Accessibility	إمكانية الوصول
@@ -268,6 +269,7 @@ Files	الملفات
 Fill	ملء
 Fill (F)	ملء (F)
 Fill and expand	ملء وتوسيع
+Filmic	سينمائي
 Filter	تصفية
 First frame	الإطار الأول
 Fit	ملاءمة
@@ -561,6 +563,7 @@ Rectangle (R)	مستطيل (R)
 Red	أحمر
 Redo	إعادة
 ReflectionProbe Cluster	عنقود ReflectionProbe
+Reinhard	Reinhard
 Remove	إزالة
 Remove a point	إزالة نقطة
 Rename	إعادة التسمية
@@ -743,6 +746,7 @@ Timer	المؤقت
 Tint	تلوين
 To	إلى
 Toggle	تبديل
+Tone curve	منحنى الدرجات
 Top	أعلى
 Top Left	أعلى اليسار
 Top Right	أعلى اليمين

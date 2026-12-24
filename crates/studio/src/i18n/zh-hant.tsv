@@ -23,6 +23,7 @@ A number at random between two	兩個數值之間的隨機數
 A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
 A value arrives from another player	收到另一名玩家傳來的值
+ACES	ACES
 About {}	關於 {}
 Absolute	絕對
 Accessibility	無障礙
@@ -268,6 +269,7 @@ Files	檔案
 Fill	填滿
 Fill (F)	填滿 (F)
 Fill and expand	填滿並展開
+Filmic	電影感
 Filter	篩選
 First frame	第一個影格
 Fit	適合
@@ -561,6 +563,7 @@ Rectangle (R)	矩形 (R)
 Red	紅色
 Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 叢集
+Reinhard	Reinhard
 Remove	移除
 Remove a point	移除一個點
 Rename	重新命名
@@ -743,6 +746,7 @@ Timer	計時器
 Tint	色調
 To	至
 Toggle	切換
+Tone curve	色調曲線
 Top	頂部
 Top Left	左上
 Top Right	右上

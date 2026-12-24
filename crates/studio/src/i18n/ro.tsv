@@ -23,6 +23,7 @@ A number at random between two	Un număr aleatoriu între două valori
 A scene cannot hold itself	O scenă nu se poate conține pe sine
 A script can call	Un script poate apela
 A value arrives from another player	Sosește o valoare de la alt jucător
+ACES	ACES
 About {}	Despre {}
 Absolute	Absolut
 Accessibility	Accesibilitate
@@ -268,6 +269,7 @@ Files	Fișiere
 Fill	Umple
 Fill (F)	Umple (F)
 Fill and expand	Umple și extinde
+Filmic	Cinematografică
 Filter	Filtru
 First frame	Primul cadru
 Fit	Potrivire
@@ -561,6 +563,7 @@ Rectangle (R)	Dreptunghi (R)
 Red	Roșu
 Redo	Refă
 ReflectionProbe Cluster	Cluster ReflectionProbe
+Reinhard	Reinhard
 Remove	Elimină
 Remove a point	Elimină un punct
 Rename	Redenumește
@@ -743,6 +746,7 @@ Timer	Cronometru
 Tint	Nuanță
 To	Până la
 Toggle	Comută
+Tone curve	Curbă tonală
 Top	Sus
 Top Left	Sus stânga
 Top Right	Sus dreapta

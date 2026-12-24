@@ -23,6 +23,7 @@ A number at random between two	Случайное число между двум
 A scene cannot hold itself	Сцена не может содержать саму себя
 A script can call	Скрипт может вызвать
 A value arrives from another player	Приходит значение от другого игрока
+ACES	ACES
 About {}	О программе {}
 Absolute	Абсолютный
 Accessibility	Специальные возможности
@@ -268,6 +269,7 @@ Files	Файлы
 Fill	Заливка
 Fill (F)	Заливка (F)
 Fill and expand	Заливка и растяжение
+Filmic	Плёночная
 Filter	Фильтр
 First frame	Первый кадр
 Fit	По размеру
@@ -561,6 +563,7 @@ Rectangle (R)	Прямоугольник (R)
 Red	Красный
 Redo	Повторить
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reinhard	Reinhard
 Remove	Удалить
 Remove a point	Удалить точку
 Rename	Переименовать
@@ -743,6 +746,7 @@ Timer	Таймер
 Tint	Оттенок
 To	До
 Toggle	Переключатель
+Tone curve	Тоновая кривая
 Top	Сверху
 Top Left	Вверху слева
 Top Right	Вверху справа

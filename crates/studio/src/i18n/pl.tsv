@@ -23,6 +23,7 @@ A number at random between two	Losowa liczba między dwiema
 A scene cannot hold itself	Scena nie może zawierać samej siebie
 A script can call	Skrypt może wywołać
 A value arrives from another player	Przychodzi wartość od innego gracza
+ACES	ACES
 About {}	O {}
 Absolute	Bezwzględny
 Accessibility	Dostępność
@@ -268,6 +269,7 @@ Files	Pliki
 Fill	Wypełnij
 Fill (F)	Wypełnij (F)
 Fill and expand	Wypełnij i rozwiń
+Filmic	Filmowa
 Filter	Filtr
 First frame	Pierwsza klatka
 Fit	Dopasuj
@@ -561,6 +563,7 @@ Rectangle (R)	Prostokąt (R)
 Red	Czerwony
 Redo	Ponów
 ReflectionProbe Cluster	Klaster ReflectionProbe
+Reinhard	Reinhard
 Remove	Usuń
 Remove a point	Usuń punkt
 Rename	Zmień nazwę
@@ -743,6 +746,7 @@ Timer	Licznik czasu
 Tint	Odcień
 To	Do
 Toggle	Przełącz
+Tone curve	Krzywa tonalna
 Top	Góra
 Top Left	Lewy górny
 Top Right	Prawy górny

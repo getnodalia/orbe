@@ -23,6 +23,7 @@ A number at random between two	מספר אקראי בין שניים
 A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
 A script can call	סקריפט יכול לקרוא ל
 A value arrives from another player	ערך מגיע משחקן אחר
+ACES	ACES
 About {}	אודות {}
 Absolute	מוחלט
 Accessibility	נגישות
@@ -268,6 +269,7 @@ Files	קבצים
 Fill	מילוי
 Fill (F)	מילוי (F)
 Fill and expand	מילוי והרחבה
+Filmic	קולנועית
 Filter	מסנן
 First frame	פריים ראשון
 Fit	התאמה
@@ -561,6 +563,7 @@ Rectangle (R)	מלבן (R)
 Red	אדום
 Redo	בצע שוב
 ReflectionProbe Cluster	אשכול ReflectionProbe
+Reinhard	Reinhard
 Remove	הסרה
 Remove a point	הסרת נקודה
 Rename	שינוי שם
@@ -743,6 +746,7 @@ Timer	טיימר
 Tint	גוון
 To	אל
 Toggle	מיתוג
+Tone curve	עקומת גוונים
 Top	למעלה
 Top Left	שמאל למעלה
 Top Right	ימין למעלה

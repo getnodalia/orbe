@@ -23,6 +23,7 @@ A number at random between two	Một số ngẫu nhiên giữa hai số
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
 A script can call	Một script có thể gọi
 A value arrives from another player	Một giá trị đến từ người chơi khác
+ACES	ACES
 About {}	Giới thiệu về {}
 Absolute	Tuyệt đối
 Accessibility	Trợ năng
@@ -268,6 +269,7 @@ Files	Tệp
 Fill	Tô đầy
 Fill (F)	Tô đầy (F)
 Fill and expand	Tô đầy và mở rộng
+Filmic	Điện ảnh
 Filter	Bộ lọc
 First frame	Khung hình đầu
 Fit	Vừa khít
@@ -561,6 +563,7 @@ Rectangle (R)	Hình chữ nhật (R)
 Red	Đỏ
 Redo	Làm lại
 ReflectionProbe Cluster	Cụm ReflectionProbe
+Reinhard	Reinhard
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
 Rename	Đổi tên
@@ -743,6 +746,7 @@ Timer	Bộ hẹn giờ
 Tint	Sắc thái
 To	Đến
 Toggle	Bật tắt
+Tone curve	Đường cong tông màu
 Top	Trên
 Top Left	Trên trái
 Top Right	Trên phải

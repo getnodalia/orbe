@@ -179,6 +179,9 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     ] {
         set.extend(number_of(key).map(|n| (key, Variant::Float(n))));
     }
+    if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
+        set.push(("tonemap_mode", mode.clone()));
+    }
     for key in ["fog_enabled", "glow_enabled"] {
         if let Some(Variant::Bool(on)) = properties.get(key) {
             set.push((key, Variant::Bool(*on)));

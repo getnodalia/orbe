@@ -23,6 +23,7 @@ A number at random between two	Náhodné číslo mezi dvěma
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
 A value arrives from another player	Přijde hodnota od jiného hráče
+ACES	ACES
 About {}	O aplikaci {}
 Absolute	Absolutní
 Accessibility	Přístupnost
@@ -268,6 +269,7 @@ Files	Soubory
 Fill	Výplň
 Fill (F)	Výplň (F)
 Fill and expand	Výplň a roztáhnout
+Filmic	Filmová
 Filter	Filtr
 First frame	První snímek
 Fit	Přizpůsobit
@@ -561,6 +563,7 @@ Rectangle (R)	Obdélník (R)
 Red	Červená
 Redo	Znovu
 ReflectionProbe Cluster	Shluk ReflectionProbe
+Reinhard	Reinhard
 Remove	Odebrat
 Remove a point	Odebrat bod
 Rename	Přejmenovat
@@ -743,6 +746,7 @@ Timer	Časovač
 Tint	Odstín
 To	Do
 Toggle	Přepínač
+Tone curve	Tónová křivka
 Top	Nahoře
 Top Left	Vlevo nahoře
 Top Right	Vpravo nahoře
