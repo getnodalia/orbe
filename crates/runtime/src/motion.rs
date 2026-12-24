@@ -140,7 +140,7 @@ pub(crate) fn step(
                 None
             }
             Some(PARALLAX) => {
-                scroll(tree, h, view);
+                scroll(tree, h, dt, view);
                 None
             }
             Some(NOTIFIER) => noticed(tree, h, view),
@@ -212,9 +212,11 @@ fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
 }
 
 /// Moves a parallax layer with the view: at a `scroll_scale` of 1 it stays with the world, at
-/// 0 it stays with the screen. Its own position, as the scene had it, is where it starts.
-fn scroll(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
-    let Some((least, _)) = view else {
+/// 0 it stays with the screen. Its own position, as the scene had it, is where it starts. An
+/// `autoscroll` carries it on by itself, and along an axis with a `repeat_size` it wraps round
+/// and `repeat_copies` says how many more times what it holds is drawn to fill the view.
+fn scroll(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<(Vec2, Vec2)>) {
+    let Some((least, most)) = view else {
         return;
     };
     let home = point(tree, h, "parallax_home")
@@ -223,7 +225,33 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
     let _ = tree.set_property(h, "parallax_home", Variant::Vec2(home));
     let scale = point(tree, h, "scroll_scale").unwrap_or(Vec2::new(1.0, 1.0));
     let offset = point(tree, h, "scroll_offset").unwrap_or(Vec2::ZERO);
-    let at = home + offset + Vec2::new(least.x * (1.0 - scale.x), least.y * (1.0 - scale.y));
+    let repeat = point(tree, h, "repeat_size").unwrap_or(Vec2::ZERO);
+    let speed = point(tree, h, "autoscroll").unwrap_or(Vec2::ZERO);
+    let mut drift = point(tree, h, "parallax_drift").unwrap_or(Vec2::ZERO) + speed * dt as f32;
+    // A repeating axis comes round, so the way travelled never grows without end.
+    let wrap = |v: f32, size: f32| if size >= 1.0 { v.rem_euclid(size) } else { v };
+    drift = Vec2::new(wrap(drift.x, repeat.x), wrap(drift.y, repeat.y));
+    if speed != Vec2::ZERO && drift.is_finite() {
+        let _ = tree.set_property(h, "parallax_drift", Variant::Vec2(drift));
+    }
+    let mut at =
+        home + offset + drift + Vec2::new(least.x * (1.0 - scale.x), least.y * (1.0 - scale.y));
+    // Starts within one repeat before the view, with as many copies after it as cover it.
+    let fill = |at: f32, low: f32, high: f32, size: f32| {
+        if size >= 1.0 {
+            let start = low + (at - low).rem_euclid(size) - size;
+            (start, ((high - low) / size).ceil().clamp(0.0, 32.0))
+        } else {
+            (at, 0.0)
+        }
+    };
+    let (x, across) = fill(at.x, least.x, most.x, repeat.x);
+    let (y, down) = fill(at.y, least.y, most.y, repeat.y);
+    at = Vec2::new(x, y);
+    if repeat.x >= 1.0 || repeat.y >= 1.0 {
+        let copies = Vec2::new(across, down);
+        let _ = tree.set_property(h, "repeat_copies", Variant::Vec2(copies));
+    }
     if at.is_finite() {
         let _ = tree.set_property(h, "position", Variant::Vec2(at));
     }
@@ -688,6 +716,29 @@ mod tests {
         );
         assert!(at(&mut t, 100.0).is_empty());
         assert_eq!(at(&mut t, 400.0), [(seen, "_screen_exited")]);
+        // Carried along by itself and repeated every 80, it stays just before the view.
+        set(
+            &mut t,
+            layer,
+            "autoscroll",
+            Variant::Vec2(Vec2::new(100.0, 0.0)),
+        );
+        set(
+            &mut t,
+            layer,
+            "repeat_size",
+            Variant::Vec2(Vec2::new(80.0, 0.0)),
+        );
+        at(&mut t, 0.0);
+        let read = |t: &SceneTree, key: &str| t.property(layer, key).cloned();
+        assert_eq!(
+            read(&t, "position"),
+            Some(Variant::Vec2(Vec2::new(-60.0, 0.0)))
+        );
+        assert_eq!(
+            read(&t, "repeat_copies"),
+            Some(Variant::Vec2(Vec2::new(3.0, 0.0)))
+        );
     }
 
     #[test]
