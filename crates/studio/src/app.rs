@@ -2,6 +2,7 @@
 //! The editor window: a top bar, the scene tree, the game view and the inspector.
 
 use crate::assets::{self, Assets};
+use crate::assistant::NARROW;
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis, Tool};
@@ -291,6 +292,7 @@ pub struct Studio {
     logo: Option<TextureHandle>,
     /// Where the files panel is looking.
     files: files::Files,
+    pub(crate) assistant_rt: crate::assistant::Runtime,
     /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
     pub(crate) snapping: bool,
     /// Where a node dragged in the view would be without rounding.
@@ -395,6 +397,7 @@ impl Studio {
             banner_stay: 0,
             logo: None,
             files: files::Files::default(),
+            assistant_rt: Default::default(),
             snapping: false,
             free: Vec::new(),
             boxing: None,
@@ -582,12 +585,20 @@ impl Studio {
         self.snapping = ctx.input(|i| i.modifiers.command);
         self.node_keys(ctx, &mut actions);
         self.run_play(ctx);
+        self.tick_assistant(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);
         }
         self.scene_panel(ui, &look, &mut actions);
-        self.inspector_panel(ui, &look, &mut actions);
+        if self.assistant_panel(ui, &look) {
+            actions.push(Action::ShowDialog(Some(Dialog::Preferences)));
+        }
+        // In a narrow window the chat takes the inspector's place: with both, the game view
+        // is too small to see what the assistant builds.
+        if !(self.assistant_is_open() && ui.ctx().content_rect().width() < NARROW) {
+            self.inspector_panel(ui, &look, &mut actions);
+        }
         self.center_panel(ui, &look, &mut actions);
         self.dialogs(ctx, &look, &mut actions);
         if self.ndl_controls {
@@ -1169,7 +1180,18 @@ impl Studio {
     }
 
     /// The file the scene on screen is saved in.
-    fn scene_file(&self) -> Option<PathBuf> {
+    /// Whether a window other than Preferences is open, where an edit from outside would land
+    /// in the middle of the person's own.
+    pub(crate) fn in_the_middle_of_something(&self) -> bool {
+        self.dialog.is_some_and(|d| d != Dialog::Preferences)
+    }
+
+    /// Has the inspector read the selected node's name again.
+    pub(crate) fn forget_name_field(&mut self) {
+        self.name_for = None;
+    }
+
+    pub(crate) fn scene_file(&self) -> Option<PathBuf> {
         Some(PathBuf::from(&self.opened)).filter(|p| !p.as_os_str().is_empty())
     }
 
@@ -1574,6 +1596,10 @@ impl Studio {
                 }
             } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
                 actions.push(Action::Play);
+            }
+            if self.assistant_offered() {
+                ui.add_space(4.0);
+                self.assistant_button(ui, look);
             }
             ui.with_layout(
                 Layout::centered_and_justified(egui::Direction::LeftToRight),

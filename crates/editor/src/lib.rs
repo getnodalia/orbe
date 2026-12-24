@@ -368,15 +368,7 @@ impl Editor {
             Ok(v) => {
                 let merged = last != Last::Other && last == self.last && !self.undo.is_empty();
                 if !merged {
-                    if self.undo.len() >= MAX_HISTORY {
-                        self.undo.remove(0);
-                    }
-                    self.undo.push(before);
-                    while self.undo.len() > 1
-                        && self.undo.iter().map(SceneTree::len).sum::<usize>() > HISTORY_NODE_BUDGET
-                    {
-                        self.undo.remove(0);
-                    }
+                    self.remember(before);
                 }
                 self.redo.clear();
                 self.last = last;
@@ -388,6 +380,48 @@ impl Editor {
                 Err(e.into())
             }
         }
+    }
+
+    fn remember(&mut self, before: SceneTree) {
+        if self.undo.len() >= MAX_HISTORY {
+            self.undo.remove(0);
+        }
+        self.undo.push(before);
+        while self.undo.len() > 1
+            && self.undo.iter().map(SceneTree::len).sum::<usize>() > HISTORY_NODE_BUDGET
+        {
+            self.undo.remove(0);
+        }
+    }
+
+    /// Runs several edits as one step of Undo. When `f` fails, the scene and its history are as
+    /// they were before.
+    pub fn batch<T, E>(&mut self, f: impl FnOnce(&mut Editor) -> Result<T, E>) -> Result<T, E> {
+        let before = self.tree.clone();
+        let revision = self.revision;
+        let history = std::mem::take(&mut self.undo);
+        let redo = std::mem::take(&mut self.redo);
+        self.last = Last::Other;
+        let out = f(self);
+        self.undo = history;
+        self.last = Last::Other;
+        if out.is_err() {
+            self.tree = before;
+            self.redo = redo;
+            self.revision += 1;
+            self.fix_selection();
+        } else if self.revision != revision {
+            self.remember(before);
+            self.redo.clear();
+        } else {
+            self.redo = redo;
+        }
+        out
+    }
+
+    /// How many steps Undo can take back.
+    pub fn undo_depth(&self) -> usize {
+        self.undo.len()
     }
 
     /// Ends a gesture: the next edit starts a step of its own even if it sets the same property

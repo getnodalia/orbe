@@ -101,6 +101,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("AreaLight3D Cluster", "Grupo de luces de área"),
     ("Arrow", "Flecha"),
     ("Assertive", "Con prioridad"),
+    ("Assistant", "Asistente"),
     ("At rest", "En reposo"),
     ("At the end", "Al final"),
     ("At the end and expand", "Al final y expandir"),
