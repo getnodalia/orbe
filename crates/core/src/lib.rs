@@ -5,6 +5,7 @@
 //! Nothing here performs I/O. Everything that parses outside data returns a `Result`.
 
 mod arena;
+pub mod base64;
 mod respath;
 mod text;
 mod variant;

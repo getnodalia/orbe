@@ -8,6 +8,7 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 serde_json = "1"
 

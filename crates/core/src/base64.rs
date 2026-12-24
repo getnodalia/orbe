@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-//! The base64 of `data:` URIs.
+//! Base64, as `data:` URIs and text scene files write bytes.
 
 /// Decodes standard base64, with or without padding; `None` for any other character.
-pub(crate) fn decode(text: &str) -> Option<Vec<u8>> {
+pub fn decode(text: &str) -> Option<Vec<u8>> {
     let body = text.trim_end_matches('=');
     if body.len() % 4 == 1 {
         return None;
