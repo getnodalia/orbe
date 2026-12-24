@@ -19,6 +19,7 @@
 - **Curvas suaves.** Los caminos (`Path2D`, `Path3D`) y las líneas (`Line2D`) pueden curvarse pasando por sus puntos con la opción **Curva suave**.
 - **Fundido entre animaciones.** Al cambiar la animación de un modelo, la nueva puede entrar poco a poco (**Fundido**).
 - **Juegos en varios idiomas.** El proyecto señala un CSV de traducciones (Ajustes del proyecto, Traducciones) y los guiones piden cada texto con `tr`, cambian de idioma con `set_locale` y lo preguntan con `locale`.
+- **Barras con imágenes.** `TextureProgressBar` llena su imagen desde un lado, desde el centro o girando (para barras de vida y esperas circulares), con fondo, marco y tintes.
 
 ## English
 
@@ -50,3 +51,4 @@
 - **Smooth curves.** Paths (`Path2D`, `Path3D`) and lines (`Line2D`) can bend through their points with **Smooth curve**.
 - **Cross-fade between animations.** When a model's animation changes, the new one can take over gradually (**Cross-fade**).
 - **Games in several languages.** The project names a CSV of translations (Project settings, Translations) and scripts ask for each text with `tr`, change language with `set_locale` and read it with `locale`.
+- **Picture progress bars.** `TextureProgressBar` fills its picture from a side, from the middle or round a centre (for health bars and cooldown dials), with an under and an over picture and tints.

@@ -5,8 +5,9 @@
 //! never cut through a letter: only the letters that fit are drawn.
 
 use crate::clip::Clip;
+use crate::draw::FULL_UV;
 use crate::draw::{color, multiply, text_items, DrawItem, DrawList, Shape};
-use crate::pictures::{flipped, nine, stretched, Piece};
+use crate::pictures::{filled, flipped, nine, stretched, Piece};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
@@ -91,6 +92,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
         "HSlider"
             | "VSlider"
             | "ProgressBar"
+            | "TextureProgressBar"
             | "LineEdit"
             | "ScrollContainer"
             | "TabContainer"
@@ -612,6 +614,62 @@ impl Painter<'_> {
         }
     }
 
+    /// A `TextureProgressBar`: the under picture, as much of the progress one as the value
+    /// says, and the over one. The pictures are drawn at their own size, or stretched over the
+    /// control with `nine_patch_stretch`.
+    fn picture_progress(&mut self) {
+        let fraction = Range::read(self.tree, self.at.node).fraction();
+        let mode = self.int("fill_mode", 0);
+        let stretch = self.on("nine_patch_stretch");
+        let size = self.at.size;
+        let offset = match self.tree.property(self.at.node, "texture_progress_offset") {
+            Some(Variant::Vec2(v)) => *v,
+            _ => Vec2::ZERO,
+        };
+        let number = |key: &str, default: f64| match self.tree.property(self.at.node, key) {
+            Some(Variant::Float(f)) => *f as f32,
+            Some(Variant::Int(i)) => *i as f32,
+            _ => default as f32,
+        };
+        let sweep = (
+            number("radial_initial_angle", 0.0),
+            number("radial_fill_degrees", 360.0),
+        );
+        let shift = match self.tree.property(self.at.node, "radial_center_offset") {
+            Some(Variant::Vec2(v)) => *v,
+            _ => Vec2::ZERO,
+        };
+        for (key, tint) in [
+            ("texture_under", "tint_under"),
+            ("texture_progress", "tint_progress"),
+            ("texture_over", "tint_over"),
+        ] {
+            let Some(texture) = self.image(key) else {
+                continue;
+            };
+            let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+            let area = if stretch { size } else { natural };
+            let at = if key == "texture_progress" {
+                offset
+            } else {
+                Vec2::ZERO
+            };
+            let whole = Piece {
+                to: [at.x, at.y, area.x, area.y],
+                uv: FULL_UV,
+            };
+            let pieces = if key == "texture_progress" {
+                let centre =
+                    Vec2::new(at.x + area.x / 2.0 + shift.x, at.y + area.y / 2.0 + shift.y);
+                filled(whole, natural, mode, fraction, centre, sweep)
+            } else {
+                vec![whole]
+            };
+            let tint = color(self.tree, self.at.node, tint).unwrap_or(WHITE);
+            self.tinted(&texture, pieces, tint);
+        }
+    }
+
     /// The start of `text` that fits in `width`, and its width.
     fn fitting(&self, text: &str, width: f32) -> (String, f32) {
         let (advances, _) = self.advances(text);
@@ -821,6 +879,25 @@ impl Painter<'_> {
             _ => Filter::Nearest,
         };
         let tint = color(self.tree, self.at.node, "color").unwrap_or(WHITE);
+        self.tinted_with(texture, pieces, filter, tint);
+    }
+
+    /// As [`Painter::pieces`], multiplied by `tint`.
+    fn tinted(&mut self, texture: &Arc<Texture>, pieces: Vec<Piece>, tint: Color) {
+        let filter = match self.tree.property(self.at.node, "texture_filter") {
+            Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
+            _ => Filter::Nearest,
+        };
+        self.tinted_with(texture, pieces, filter, tint);
+    }
+
+    fn tinted_with(
+        &mut self,
+        texture: &Arc<Texture>,
+        pieces: Vec<Piece>,
+        filter: Filter,
+        tint: Color,
+    ) {
         for p in pieces {
             let [x, y, w, h] = p.to;
             let shape = Shape::Sprite {
@@ -1065,6 +1142,7 @@ pub(crate) fn draw(
         "HSlider" => p.slider(false),
         "VSlider" => p.slider(true),
         "ProgressBar" => p.progress(),
+        "TextureProgressBar" => p.picture_progress(),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
@@ -1354,6 +1432,36 @@ mod tests {
         // An upright one has its smallest value at the bottom.
         let p = picture("VSlider", 16, 116, &[]);
         assert!(p.pixel(8, 108).unwrap()[0] > 200 && p.pixel(8, 10).unwrap()[0] < 200);
+    }
+
+    #[test]
+    fn a_picture_bar_shows_as_much_of_its_picture_as_it_is_full() {
+        use crate::{build_draw_list_with, Texture, Textures};
+        let mut t = SceneTree::new("Control", "TextureProgressBar").unwrap();
+        let n = t.root();
+        let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(n, k, v).unwrap();
+        set(&mut t, "size", Variant::Vec2(Vec2::new(40.0, 40.0)));
+        set(&mut t, "nine_patch_stretch", Variant::Bool(true));
+        set(&mut t, "texture_progress", Variant::from("p"));
+        set(&mut t, "value", float(25.0));
+        let mut images = Textures::new();
+        let red = [255, 0, 0, 255].repeat(40 * 40);
+        images.insert("p", Texture::from_rgba8(40, 40, &red).unwrap());
+        let lit = |t: &SceneTree, x, y| {
+            let list = build_draw_list_with(t, &images);
+            let p = render(&list, 40, 40, Color::new(0.0, 0.0, 0.0, 1.0)).unwrap();
+            p.pixel(x, y).unwrap()[0] == 255
+        };
+        assert!(lit(&t, 5, 20) && !lit(&t, 30, 20), "left to right");
+        set(&mut t, "fill_mode", int(3));
+        assert!(lit(&t, 30, 35) && !lit(&t, 30, 5), "bottom to top");
+        // A quarter of the circle: clockwise from the top is the top right.
+        set(&mut t, "fill_mode", int(4));
+        assert!(lit(&t, 30, 8) && !lit(&t, 8, 8) && !lit(&t, 30, 30));
+        set(&mut t, "fill_mode", int(5));
+        assert!(lit(&t, 8, 8) && !lit(&t, 30, 8));
+        set(&mut t, "value", float(0.0));
+        assert!(!lit(&t, 20, 5));
     }
 
     #[test]
