@@ -219,26 +219,9 @@ fn scroll(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
 
 /// The corner and the size of a notifier's `rect`, as imported or as a list of four numbers.
 fn noticed_rect(tree: &SceneTree, h: Handle<Node>) -> (Vec2, Vec2) {
-    let numbers = match tree.property(h, "rect") {
-        Some(Variant::Array(a)) => Some(a),
-        Some(Variant::Dict(d)) => match d.get("$rect2") {
-            Some(Variant::Array(a)) => Some(a),
-            _ => None,
-        },
-        _ => None,
-    };
-    let four: Vec<f32> = numbers
-        .into_iter()
-        .flatten()
-        .filter_map(|v| match v {
-            Variant::Float(f) if f.is_finite() => Some(*f as f32),
-            Variant::Int(i) => Some(*i as f32),
-            _ => None,
-        })
-        .collect();
-    match four[..] {
-        [x, y, w, height] => (Vec2::new(x, y), Vec2::new(w, height)),
-        _ => (Vec2::new(-10.0, -10.0), Vec2::new(20.0, 20.0)),
+    match tree.property(h, "rect").and_then(Variant::as_rect) {
+        Some([x, y, w, height]) => (Vec2::new(x, y), Vec2::new(w, height)),
+        None => (Vec2::new(-10.0, -10.0), Vec2::new(20.0, 20.0)),
     }
 }
 
