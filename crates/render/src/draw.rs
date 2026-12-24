@@ -71,6 +71,30 @@ fn sheet(tree: &SceneTree, node: Handle<Node>) -> ((i64, i64), [f32; 4]) {
     ((h, v), uv)
 }
 
+/// The part of the image a sprite with `region_enabled` shows: its size in pixels and `uv` (the
+/// frame within it) moved into it. The whole image when it is off or the rectangle is empty.
+fn region(tree: &SceneTree, node: Handle<Node>, whole: Vec2, uv: [f32; 4]) -> (Vec2, [f32; 4]) {
+    let on = matches!(
+        tree.property(node, "region_enabled"),
+        Some(Variant::Bool(true))
+    );
+    let rect = tree
+        .property(node, "region_rect")
+        .and_then(Variant::as_rect);
+    match rect {
+        Some([x, y, w, h]) if on && w > 0.0 && h > 0.0 && whole.x > 0.0 && whole.y > 0.0 => {
+            let across = |u: f32| ((x + u * w) / whole.x).clamp(0.0, 1.0);
+            let down = |v: f32| ((y + v * h) / whole.y).clamp(0.0, 1.0);
+            let [u0, v0, u1, v1] = uv;
+            (
+                Vec2::new(w, h),
+                [across(u0), down(v0), across(u1), down(v1)],
+            )
+        }
+        _ => (whole, uv),
+    }
+}
+
 /// The whole of a texture.
 pub const FULL_UV: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
@@ -641,10 +665,9 @@ pub(crate) fn build_with_nodes(
                     };
                     if let Some(texture) = texture {
                         let (cells, uv) = sheet(tree, f.node);
-                        let natural = Vec2::new(
-                            texture.width() as f32 / cells.0 as f32,
-                            texture.height() as f32 / cells.1 as f32,
-                        );
+                        let whole = Vec2::new(texture.width() as f32, texture.height() as f32);
+                        let (part, uv) = region(tree, f.node, whole, uv);
+                        let natural = Vec2::new(part.x / cells.0 as f32, part.y / cells.1 as f32);
                         let size = vec2(tree, f.node, "size")
                             .filter(|s| s.x > 0.0 && s.y > 0.0)
                             .unwrap_or(natural);
@@ -1053,6 +1076,20 @@ mod tests {
                 "{cells}: {uv:?}"
             );
         }
+        t.set_property(s, "hframes", Variant::Int(2)).unwrap();
+        t.set_property(s, "vframes", Variant::Int(1)).unwrap();
+        t.set_property(s, "frame", Variant::Int(1)).unwrap();
+        t.set_property(s, "region_enabled", Variant::Bool(true))
+            .unwrap();
+        let (whole, _) = shown(&t);
+        let part = [0.0, 0.0, whole.x, whole.y];
+        t.set_property(s, "region_rect", Variant::rect(part))
+            .unwrap();
+        let (size, uv) = shown(&t);
+        assert_eq!(size.x, whole.x / 2.0);
+        assert!(uv.iter().all(|v| (0.0..=1.0).contains(v)), "{uv:?}");
+        t.set_property(s, "region_enabled", Variant::Bool(false))
+            .unwrap();
         t.set_property(s, "hframes", Variant::Str("x".into()))
             .unwrap();
         t.set_property(s, "vframes", Variant::Float(f64::NAN))

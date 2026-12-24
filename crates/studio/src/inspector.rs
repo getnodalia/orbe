@@ -53,6 +53,8 @@ pub enum Field {
     Body,
     /// One of the animations of the node's model file, or none.
     Clip,
+    /// A rectangle: its corner on one line and its size on the next.
+    Rect,
     /// The first eight of the 32 collision layers, one bit each.
     Layers,
 }
@@ -758,6 +760,9 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                     p.default_value().or(Some(Variant::Str(String::new()))),
                 ),
                 PropKind::Resource => (Field::Text, Some(Variant::Str(String::new()))),
+                PropKind::Other if p.default.starts_with("Rect2(") => {
+                    (Field::Rect, Some(Variant::rect([0.0; 4])))
+                }
                 PropKind::Other => continue,
             };
             let Some(default) = default else { continue };
@@ -818,6 +823,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
             matches!(value, Variant::Str(_))
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
+        Field::Rect => value.as_rect().is_some(),
     };
     if fits {
         value.clone()
@@ -877,6 +883,10 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         {
             false
         }
+        (_, "region_rect") => matches!(
+            tree.property(h, "region_enabled"),
+            Some(Variant::Bool(true))
+        ),
         ("MeshInstance3D", "model_animation") => is_model_path(&text("mesh")),
         ("MeshInstance3D", "model_playing" | "model_loop" | "model_speed" | "model_time") => {
             is_model_path(&text("mesh")) && !text("model_animation").is_empty()
@@ -955,7 +965,11 @@ fn property(
     // A value a held scene brings is shown, and is not one this scene set.
     let set = own.property(h, spec.key).is_some();
     let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
-    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::hover());
+    let lines = if spec.field == Field::Rect { 2.0 } else { 1.0 };
+    let (row, _) = ui.allocate_exact_size(
+        vec2(ui.available_width(), ROW_HEIGHT * lines),
+        Sense::hover(),
+    );
     let label_ink = if set {
         color(p.text_primary)
     } else {
@@ -982,11 +996,11 @@ fn property(
     let field = Rect::from_min_max(
         pos2(
             row.left() + LABEL_WIDTH,
-            row.center().y - FIELD_HEIGHT / 2.0,
+            row.center().y - FIELD_HEIGHT / 2.0 - ROW_HEIGHT * (lines - 1.0) / 2.0,
         ),
         pos2(
             row.right() - RESET_WIDTH - 4.0,
-            row.center().y + FIELD_HEIGHT / 2.0,
+            row.center().y + FIELD_HEIGHT / 2.0 + ROW_HEIGHT * (lines - 1.0) / 2.0,
         ),
     );
     let id = salt.with(spec.key);
@@ -1110,6 +1124,28 @@ fn editor(
             (
                 changed.then(|| Variant::Vec3(Vec3::new(v[0] as f32, v[1] as f32, v[2] as f32))),
                 ended,
+            )
+        }
+        Field::Rect => {
+            let [x, y, w, h] = value.as_rect().unwrap_or([0.0; 4]).map(f64::from);
+            let line = |n: f32| {
+                Rect::from_min_size(
+                    pos2(rect.left(), rect.top() + ROW_HEIGHT * n),
+                    vec2(rect.width(), FIELD_HEIGHT),
+                )
+            };
+            let (mut corner, mut size) = ([x, y], [w, h]);
+            let top = ui.push_id("corner", |ui| {
+                axes(ui, look, &mut corner, line(0.0), set, false)
+            });
+            let low = ui.push_id("size", |ui| {
+                labelled_axes(ui, look, &mut size, ["W", "H"], line(1.0), set, false)
+            });
+            let changed = top.inner.0 || low.inner.0;
+            let numbers = [corner[0], corner[1], size[0], size[1]].map(|n| n as f32);
+            (
+                changed.then(|| Variant::rect(numbers)),
+                top.inner.1 || low.inner.1,
             )
         }
         Field::Color => {
@@ -1319,9 +1355,21 @@ fn axes<const N: usize>(
     set: bool,
     degrees: bool,
 ) -> (bool, bool) {
+    labelled_axes(ui, look, values, ["X", "Y", "Z"], rect, set, degrees)
+}
+
+/// Number boxes side by side, each with its letter.
+fn labelled_axes<const N: usize, const L: usize>(
+    ui: &mut Ui,
+    look: &Look,
+    values: &mut [f64; N],
+    names: [&str; L],
+    rect: Rect,
+    set: bool,
+    degrees: bool,
+) -> (bool, bool) {
     let p = &look.palette;
     let tints = [p.status_danger_fg, p.status_success_fg, p.status_info_fg];
-    let names = ["X", "Y", "Z"];
     let gap = 6.0;
     let each = ((rect.width() - gap * (N.saturating_sub(1)) as f32) / N.max(1) as f32).max(24.0);
     let mut changed = false;
@@ -1720,6 +1768,7 @@ mod tests {
                     for s in &section.specs {
                         keys.push(s.key);
                         let fits = match s.field {
+                            Field::Rect => s.default.as_rect().is_some(),
                             Field::Bool => matches!(s.default, Variant::Bool(_)),
                             Field::IntChoice(_) | Field::Layers => {
                                 matches!(s.default, Variant::Int(_))
@@ -1768,6 +1817,7 @@ mod tests {
             for section in sections(kind, root) {
                 for s in &section.specs {
                     let fits = match s.field {
+                        Field::Rect => s.default.as_rect().is_some(),
                         Field::Bool => matches!(s.default, Variant::Bool(_)),
                         Field::Int | Field::Enum(_) => matches!(s.default, Variant::Int(_)),
                         Field::Float { .. } | Field::Angle => {
