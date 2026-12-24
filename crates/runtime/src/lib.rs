@@ -881,7 +881,8 @@ impl Game {
         for h in self.tree.subtree(self.tree.root()) {
             orbe_particles::advance(&mut self.tree, h, dt);
         }
-        let mut moved = motion::step(&mut self.tree, dt, &self.clips);
+        let view = self.seen.map(|(least, most)| (most - least) * 0.5);
+        let mut moved = motion::step(&mut self.tree, dt, &self.clips, view);
         let ended = self.animations.take_ended();
         moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
         let found = self.navigation.step(&mut self.tree, step);

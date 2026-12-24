@@ -109,6 +109,7 @@ pub(crate) fn step(
     tree: &mut SceneTree,
     dt: f64,
     clips: &ClipLengths,
+    view: Option<Vec2>,
 ) -> Vec<(Handle<Node>, &'static str)> {
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
@@ -117,7 +118,7 @@ pub(crate) fn step(
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
             Some(CAMERA) => {
-                smooth(tree, h, dt);
+                smooth(tree, h, dt, view);
                 None
             }
             _ => None,
@@ -127,20 +128,63 @@ pub(crate) fn step(
     finished
 }
 
-/// Brings a smoothed camera nearer to where it is, and leaves the others where they are.
-fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
-    if !flag(tree, h, "position_smoothing_enabled", false) {
+/// Where a camera that may be dragged along wants to look: its anchor moves only when the node
+/// leaves the box its margins make around it, each margin a part of half the view (`view`).
+fn dragged(tree: &mut SceneTree, h: Handle<Node>, target: Vec2, view: Option<Vec2>) -> Vec2 {
+    let x = flag(tree, h, "drag_horizontal_enabled", false);
+    let y = flag(tree, h, "drag_vertical_enabled", false);
+    // With no view yet there is nothing to measure the margins by.
+    let Some(half) = view.filter(|_| x || y) else {
+        return target;
+    };
+    let mut at = point(tree, h, "drag_center").unwrap_or(target);
+    let margin =
+        |tree: &SceneTree, key, half: f32| number(tree, h, key, 0.2).clamp(0.0, 1.0) as f32 * half;
+    at.x = if x {
+        let low = margin(tree, "drag_left_margin", half.x);
+        let high = margin(tree, "drag_right_margin", half.x);
+        at.x.clamp(target.x - high, target.x + low)
+    } else {
+        target.x
+    };
+    at.y = if y {
+        let low = margin(tree, "drag_top_margin", half.y);
+        let high = margin(tree, "drag_bottom_margin", half.y);
+        at.y.clamp(target.y - high, target.y + low)
+    } else {
+        target.y
+    };
+    let _ = tree.set_property(h, "drag_center", Variant::Vec2(at));
+    at
+}
+
+fn point(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2> {
+    match tree.property(h, key) {
+        Some(Variant::Vec2(v)) if v.x.is_finite() && v.y.is_finite() => Some(*v),
+        _ => None,
+    }
+}
+
+/// Brings a camera that is smoothed or dragged to where it looks, and leaves the others where
+/// they are.
+fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
+    let smoothed = flag(tree, h, "position_smoothing_enabled", false);
+    let drags = flag(tree, h, "drag_horizontal_enabled", false)
+        || flag(tree, h, "drag_vertical_enabled", false);
+    if !smoothed && !drags {
         return;
     }
-    let target = orbe_collision::world_transform(tree, h).origin;
-    let speed = number(tree, h, "position_smoothing_speed", 5.0);
-    let part = (speed * dt).clamp(0.0, 1.0) as f32;
-    // It starts where the camera is, so the game does not open with a sweep.
-    let at = match tree.property(h, "screen_center") {
-        Some(Variant::Vec2(v)) if v.x.is_finite() && v.y.is_finite() => *v,
-        _ => target,
+    let origin = orbe_collision::world_transform(tree, h).origin;
+    let target = dragged(tree, h, origin, view);
+    let next = if smoothed {
+        let speed = number(tree, h, "position_smoothing_speed", 5.0);
+        let part = (speed * dt).clamp(0.0, 1.0) as f32;
+        // It starts where the camera is, so the game does not open with a sweep.
+        let at = point(tree, h, "screen_center").unwrap_or(target);
+        at + (target - at) * part
+    } else {
+        target
     };
-    let next = at + (target - at) * part;
     let _ = tree.set_property(h, "screen_center", Variant::Vec2(next));
 }
 
@@ -284,7 +328,7 @@ mod tests {
     }
 
     fn step_with(t: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
-        step(t, dt, &ClipLengths::new())
+        step(t, dt, &ClipLengths::new(), None)
     }
 
     #[test]
@@ -301,10 +345,13 @@ mod tests {
         }
         let waves = BTreeMap::from([("wave".to_string(), 1.0)]);
         let clips = ClipLengths::from([(mesh.to_string(), waves)]);
-        assert!(step(&mut t, 0.6, &clips).is_empty());
-        assert_eq!(step(&mut t, 0.6, &clips), [(m, "_animation_finished")]);
+        assert!(step(&mut t, 0.6, &clips, None).is_empty());
+        assert_eq!(
+            step(&mut t, 0.6, &clips, None),
+            [(m, "_animation_finished")]
+        );
         assert_eq!(t.property(m, "model_time"), Some(&Variant::Float(1.0)));
-        assert!(step(&mut t, 0.6, &clips).is_empty());
+        assert!(step(&mut t, 0.6, &clips, None).is_empty());
     }
 
     #[test]
@@ -350,6 +397,31 @@ mod tests {
         set(&mut t, f, "loop", Variant::Bool(true));
         step_with(&mut t, 0.5);
         assert_eq!(place(&t), Vec2::new(5.0, 0.0));
+    }
+
+    #[test]
+    fn a_dragged_camera_waits_until_the_node_leaves_its_margins() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let camera = t.add_child(root, "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "drag_horizontal_enabled",
+            Variant::Bool(true),
+        );
+        let view = Some(Vec2::new(100.0, 50.0));
+        let look = |t: &mut SceneTree, x: f32| {
+            set(t, camera, "position", Variant::Vec2(Vec2::new(x, 3.0)));
+            step(t, 0.1, &ClipLengths::new(), view);
+            t.property(camera, "screen_center").cloned()
+        };
+        let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 3.0)));
+        assert_eq!(look(&mut t, 0.0), at(0.0));
+        // Within a fifth of half the view it stays; past it, it is pulled along.
+        assert_eq!(look(&mut t, 15.0), at(0.0));
+        assert_eq!(look(&mut t, 50.0), at(30.0));
+        assert_eq!(look(&mut t, 0.0), at(20.0));
     }
 
     #[test]

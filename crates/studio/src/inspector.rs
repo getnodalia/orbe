@@ -490,6 +490,42 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(5.0),
                 ),
                 spec(
+                    "drag_horizontal_enabled",
+                    "Drags sideways",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
+                    "drag_vertical_enabled",
+                    "Drags up and down",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+                spec(
+                    "drag_left_margin",
+                    "Left margin",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.2),
+                ),
+                spec(
+                    "drag_top_margin",
+                    "Top margin",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.2),
+                ),
+                spec(
+                    "drag_right_margin",
+                    "Right margin",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.2),
+                ),
+                spec(
+                    "drag_bottom_margin",
+                    "Bottom margin",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.2),
+                ),
+                spec(
                     "limit_left",
                     "Left edge",
                     Field::Int,
