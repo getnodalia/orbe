@@ -34,6 +34,17 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 .or(of_mesh);
             set.extend(material.map(material_values).unwrap_or_default());
         }
+        "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
+        | "CSGMesh3D" => {
+            set.extend(
+                resource("material")
+                    .map(material_values)
+                    .unwrap_or_default(),
+            );
+            if node.kind() == "CSGMesh3D" {
+                set.extend(resource("mesh").map(mesh_values).unwrap_or_default());
+            }
+        }
         "GPUParticles2D" | "GPUParticles3D" => {
             let flat = node.kind() == "GPUParticles2D";
             if let Some(m) = resource("process_material") {

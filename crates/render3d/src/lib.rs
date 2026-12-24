@@ -22,6 +22,8 @@
 //! shadows soften and lose detail as the scene grows.
 
 mod bloom;
+mod csg;
+mod csg_scene;
 mod environment;
 mod light;
 mod mesh;

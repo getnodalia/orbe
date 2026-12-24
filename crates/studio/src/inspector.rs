@@ -847,6 +847,51 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         "WorldEnvironment" => out.extend(environment_sections()),
+        "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
+        | "CSGMesh3D" => {
+            out.push(Section {
+                title: "Material",
+                specs: vec![
+                    spec(
+                        "albedo",
+                        "Base colour",
+                        Field::Color,
+                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
+                    ),
+                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+                    spec(
+                        "normal_map",
+                        "Relief map",
+                        Field::Text,
+                        Variant::Str(String::new()),
+                    ),
+                    spec(
+                        "metallic",
+                        "Metallic",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.0),
+                    ),
+                    spec(
+                        "emission",
+                        "Glow",
+                        Field::Color,
+                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+                    ),
+                    spec(
+                        "emission_energy",
+                        "Glow strength",
+                        between(0.0, 16.0, 0.05),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
+                        "roughness",
+                        "Roughness",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.5),
+                    ),
+                ],
+            });
+        }
         "MeshInstance3D" => {
             out.push(Section {
                 title: "Mesh",

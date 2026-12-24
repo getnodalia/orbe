@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Reads a scene tree into what the 3D rasteriser draws.
 
+use crate::csg_scene;
 use crate::environment::{self, Environment};
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
@@ -151,7 +152,7 @@ fn finite(m: &Mat4) -> bool {
     m.cols.iter().flatten().all(|v| v.is_finite())
 }
 
-fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
+pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
     let Some(Variant::Str(kind)) = tree.property(h, "mesh") else {
         return None;
     };
@@ -171,6 +172,30 @@ fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
         }
         _ => None,
     }
+}
+
+/// The surface a node's own properties describe.
+fn surface_of(tree: &SceneTree, h: Handle<Node>) -> Material {
+    let d = Material::default();
+    Material {
+        albedo: color(tree, h, "albedo").unwrap_or(d.albedo),
+        metallic: float(tree, h, "metallic")
+            .unwrap_or(d.metallic)
+            .clamp(0.0, 1.0),
+        roughness: float(tree, h, "roughness")
+            .unwrap_or(d.roughness)
+            .clamp(0.0, 1.0),
+        unlit: false,
+        emission: glow(tree, h),
+    }
+}
+
+/// Whether a CSG node is part of the solid of the node above it.
+fn inside_csg(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h)
+        .and_then(|n| n.parent())
+        .and_then(|p| tree.node(p))
+        .is_some_and(|n| csg_scene::is_csg(n.kind()))
 }
 
 /// The light a light node shines, along its -Z axis and from its place.
@@ -462,6 +487,10 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
             },
             Some("Sprite3D") => [picture_of(tree, h), None],
+            Some("CSGMesh3D") if model_of(tree, h).is_some() => [model_of(tree, h), None],
+            Some(kind) if csg_scene::is_csg(kind) => {
+                [picture_of(tree, h), string_of(tree, h, "normal_map")]
+            }
             _ => [None, None],
         })
         .flatten()
@@ -549,25 +578,28 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         }
                     }));
                 } else if let Some(mesh) = mesh_of(tree, h) {
-                    let d = Material::default();
                     scene.objects.push(Object {
                         mesh: Arc::new(mesh),
                         world,
-                        material: Material {
-                            albedo: color(tree, h, "albedo").unwrap_or(d.albedo),
-                            metallic: float(tree, h, "metallic")
-                                .unwrap_or(d.metallic)
-                                .clamp(0.0, 1.0),
-                            roughness: float(tree, h, "roughness")
-                                .unwrap_or(d.roughness)
-                                .clamp(0.0, 1.0),
-                            unlit: false,
-                            emission: glow(tree, h),
-                        },
+                        material: surface_of(tree, h),
                         skin: pictures(tree, h, models),
                         source: Some(h),
                     });
                 }
+            }
+            // The topmost node of a solid draws it whole.
+            kind if csg_scene::is_csg(kind) && !inside_csg(tree, h) => {
+                let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
+                let parts = csg_scene::parts(tree, h, models);
+                scene
+                    .objects
+                    .extend(parts.into_iter().take(room).map(|part| Object {
+                        mesh: part.mesh,
+                        world,
+                        material: surface_of(tree, part.wears),
+                        skin: pictures(tree, part.wears, models),
+                        source: Some(h),
+                    }));
             }
             "Sprite3D" if scene.objects.len() < MAX_OBJECTS => {
                 let model = picture_of(tree, h).and_then(|p| models.get(p));
