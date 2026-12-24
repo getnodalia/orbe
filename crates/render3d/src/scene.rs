@@ -287,6 +287,28 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec
         .collect()
 }
 
+/// Where a `BoneAttachment3D` sits: on the bone `bone_name` (or node number `bone_idx`) of the
+/// model its parent draws, in the pose the parent is in. `None` for any other node, and when
+/// there is no such bone, so the node keeps its own transform.
+fn bone_place(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Mat4> {
+    let node = tree.node(h)?;
+    if node.kind() != "BoneAttachment3D" {
+        return None;
+    }
+    let parent = node.parent()?;
+    let model = models.get(model_of(tree, parent)?)?;
+    let bone = match tree.property(h, "bone_name") {
+        Some(Variant::Str(name)) if !name.is_empty() => model.rig.node_named(name)?,
+        _ => match tree.property(h, "bone_idx") {
+            Some(Variant::Int(i)) => usize::try_from(*i).ok()?,
+            _ => return None,
+        },
+    };
+    let worlds =
+        pose_of(tree, parent, model).map_or_else(|| model.rig.rest_worlds(), |pose| pose.worlds);
+    worlds.get(bone).copied()
+}
+
 /// The places a node draws its mesh at: the finite `vec3`s of a `MultiMeshInstance3D`'s
 /// `instances`, or the middle of each of a `GridMap`'s `cells` (grid coordinates, in cells of
 /// `cell_size`, 2 by default).
@@ -671,7 +693,8 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
         if matches!(tree.property(h, "visible"), Some(Variant::Bool(false))) {
             continue;
         }
-        let world = parent * local_transform(tree, h);
+        let local = bone_place(tree, h, models).unwrap_or_else(|| local_transform(tree, h));
+        let world = parent * local;
         if !finite(&world) {
             continue;
         }

@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Objetos sujetos a un hueso.** `BoneAttachment3D` sigue el hueso `bone_name` del modelo de su padre, con su animación.
 **Textos en los scripts.** `format`, `pad_zeros` y `repeat`.
 **Más matemáticas en los scripts.** `move_toward`, `snapped`, `wrap`, `smoothstep`, `exp`, `log`, arcos y conversión de grados y radianes.
 **Mapas de bloques 3D.** `GridMap` coloca una forma en las celdas de una rejilla y se puede pisar; las listas de celdas e instancias se editan en el inspector.
@@ -95,6 +96,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Things held by a bone.** `BoneAttachment3D` follows the `bone_name` bone of its parent's model, animation included.
 **Script texts.** `format`, `pad_zeros` and `repeat`.
 **More script maths.** `move_toward`, `snapped`, `wrap`, `smoothstep`, `exp`, `log`, arc functions and degree/radian conversion.
 **3D block maps.** `GridMap` places a shape in the cells of a grid and can be stood on; its cell list and instance lists are edited in the inspector.

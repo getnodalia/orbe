@@ -126,6 +126,7 @@ impl Shapes {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Rig {
     rest: Vec<Rest>,
+    names: Vec<String>,
     parent: Vec<Option<usize>>,
     /// Every node after its parent.
     order: Vec<usize>,
@@ -204,6 +205,11 @@ impl Channel {
 }
 
 impl Rig {
+    /// The first node the file calls `name`, which is how a bone is asked for.
+    pub fn node_named(&self, name: &str) -> Option<usize> {
+        self.names.iter().position(|n| n == name)
+    }
+
     /// The animation called `name`.
     pub fn clip(&self, name: &str) -> Option<&Clip> {
         self.clips.iter().find(|c| c.name == name)
@@ -552,6 +558,15 @@ pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String
         warn("some animation channels could not be read".to_string());
     }
     Rig {
+        names: nodes
+            .iter()
+            .map(|n| {
+                n.get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string()
+            })
+            .collect(),
         rest: rests,
         parent,
         order,
