@@ -16,6 +16,7 @@
 - **30 languages in the new editor.** The Rust editor speaks every language of the suite and follows the system language (or `ORBE_LANG`). The translations are automated drafts without native review.
 - **2D lights with shadows, and SVG pictures.** Lights shine on the scene, `LightOccluder2D` nodes cast shadows, and SVG drawings work like any picture.
 - **Sound and particles in 3D.** `AudioStreamPlayer3D` is heard from the camera, and `CPUParticles3D` fills scenes with lit particles.
+- **More from labels.** A `Label` can clip, end in an ellipsis, limit its lines, write in capitals and type its text out.
 - **Offsets for paths and cameras.** Path followers take `h_offset` and `v_offset`, and a `Camera2D` its drag offsets.
 - **Nine-patch panels.** `NinePatchRect` can repeat its edges and cut its picture from a larger one.
 - **Imported sprite animations.** `AnimatedSprite2D` nodes from other projects keep their named animations and play them.

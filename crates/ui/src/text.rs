@@ -99,9 +99,76 @@ fn wrap_paragraph(
     lines.push(line);
 }
 
+/// A line cut to fit `width`, for a `text_overrun_behavior`: trimmed by characters (1) or words
+/// (2), or ending in `ellipsis` after characters (3 and 5) or words (4 and 6). 3 and 4 only add
+/// the mark when at least six characters are left. A line that fits is left alone, unless `more`
+/// says text was left out after it.
+pub fn shorten(
+    line: &str,
+    width: f32,
+    behavior: i64,
+    ellipsis: &str,
+    more: bool,
+    advance: &dyn Fn(char) -> f32,
+) -> String {
+    let measure = |s: &str| s.chars().map(advance).sum::<f32>();
+    let marked = matches!(behavior, 3..=6);
+    let room = width + 0.01;
+    if behavior <= 0 || behavior > 6 || (measure(line) <= room && !(more && marked)) {
+        return line.to_string();
+    }
+    let chars: Vec<char> = line.chars().take(MAX_WRAP_CHARS).collect();
+    let fitting = |room: f32| {
+        let mut used = 0.0;
+        chars
+            .iter()
+            .take_while(|c| {
+                used += advance(**c);
+                used <= room
+            })
+            .count()
+    };
+    let mut keep = fitting(if marked {
+        room - measure(ellipsis)
+    } else {
+        room
+    });
+    let mark = marked && (behavior >= 5 || keep >= 6);
+    if !mark {
+        keep = fitting(room);
+    }
+    // Whole words only: back to the last space, unless that leaves nothing.
+    if matches!(behavior, 2 | 4 | 6) && chars.get(keep).is_some_and(|c| *c != ' ') {
+        let space = chars.iter().take(keep).rposition(|c| *c == ' ');
+        keep = space.unwrap_or(keep);
+    }
+    let kept: String = chars.iter().take(keep).collect();
+    let mut out = kept.trim_end().to_string();
+    if mark {
+        out.push_str(ellipsis);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_line_too_long_is_trimmed_or_ends_in_a_mark() {
+        let cut =
+            |behavior, width| shorten("open the old gate", width, behavior, "~", false, &|_| 1.0);
+        assert_eq!(cut(0, 5.0), "open the old gate");
+        assert_eq!(cut(1, 10.0), "open the o");
+        assert_eq!(cut(2, 10.0), "open the");
+        assert_eq!(cut(5, 11.0), "open the o~");
+        assert_eq!(cut(6, 11.0), "open the~");
+        // Too short for the mark of the "6+" kinds.
+        assert_eq!(cut(3, 4.0), "open");
+        assert_eq!(cut(5, 4.0), "ope~");
+        assert_eq!(shorten("done", 9.0, 5, "~", true, &|_| 1.0), "done~");
+        assert_eq!(shorten("done", 9.0, 1, "~", true, &|_| 1.0), "done");
+    }
 
     fn lines(text: &str, width: f32, mode: Wrap) -> Vec<String> {
         wrap(text, width, mode, &|_| 1.0)

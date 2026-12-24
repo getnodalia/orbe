@@ -316,28 +316,87 @@ fn label_lines(
         _ => 0.0,
     };
     let (across, down) = (align("horizontal_alignment"), align("vertical_alignment"));
-    let whole = || vec![(Vec2::ZERO, text.to_string())];
-    let Some(size) = size else { return whole() };
-    if mode == orbe_ui::Wrap::Off && across == 0.0 && down == 0.0 {
+    let int = |key: &str, default| match tree.property(node, key) {
+        Some(Variant::Int(i)) => *i,
+        _ => default,
+    };
+    let clip = matches!(tree.property(node, "clip_text"), Some(Variant::Bool(true)));
+    let overrun = int("text_overrun_behavior", 0);
+    let skipped = usize::try_from(int("lines_skipped", 0)).unwrap_or(0);
+    let most = usize::try_from(int("max_lines_visible", -1)).ok();
+    let text = match tree.property(node, "uppercase") {
+        Some(Variant::Bool(true)) => text.to_uppercase(),
+        _ => text.to_string(),
+    };
+    // How much of the text shows yet, as when it is typed out.
+    let shown = usize::try_from(int("visible_characters", -1))
+        .ok()
+        .or_else(|| match tree.property(node, "visible_ratio") {
+            Some(Variant::Float(r)) if *r < 1.0 => {
+                Some((r.max(0.0) * text.chars().count() as f64) as usize)
+            }
+            _ => None,
+        });
+    let cut = clip || overrun > 0 || skipped > 0 || most.is_some() || shown.is_some();
+    let whole = || vec![(Vec2::ZERO, text.clone())];
+    let Some(size) = size else {
+        return match shown {
+            Some(n) => vec![(Vec2::ZERO, text.chars().take(n).collect())],
+            None => whole(),
+        };
+    };
+    if mode == orbe_ui::Wrap::Off && across == 0.0 && down == 0.0 && !cut {
         return whole();
     }
     let fs = orbe_ui::font_size(tree, node);
-    let font = orbe_ui::font(tree, node).and_then(|path| textures.text_metrics(path, text, fs));
-    // The built-in face is monospaced: six font pixels a character, ten a line.
+    let font = orbe_ui::font(tree, node).and_then(|path| textures.text_metrics(path, &text, fs));
+    // The built-in face is monospaced: six font pixels a character, ten a line. It has no
+    // ellipsis of its own.
+    let mut mark = match tree.property(node, "ellipsis_char") {
+        Some(Variant::Str(s)) if !s.is_empty() => s.chars().take(4).collect(),
+        _ if font.is_some() => "\u{2026}".to_string(),
+        _ => "...".to_string(),
+    };
+    if font.is_none() && mark == "\u{2026}" {
+        mark = "...".to_string();
+    }
     let (advances, line_height): (HashMap<char, f32>, f32) = match font {
         Some((advances, line)) => (advances.into_iter().collect(), line),
         None => (HashMap::new(), fs * 1.25),
     };
     let advance = |c: char| advances.get(&c).copied().unwrap_or(fs * 0.75);
-    let lines = orbe_ui::wrap(text, size.x, mode, &advance);
+    let mut lines: Vec<String> = orbe_ui::wrap(&text, size.x, mode, &advance)
+        .into_iter()
+        .skip(skipped)
+        .collect();
+    let mut room = most.unwrap_or(usize::MAX);
+    if clip || overrun > 0 {
+        // Only the lines the box has height for, and at least one.
+        room = room.min(((size.y / line_height).floor() as usize).max(1));
+    }
+    let more = lines.len() > room;
+    lines.truncate(room);
+    let count = lines.len();
+    for (i, line) in lines.iter_mut().enumerate() {
+        let after = more && i + 1 == count;
+        if overrun > 0 {
+            *line = orbe_ui::shorten(line, size.x, overrun, &mark, after, &advance);
+        } else if clip {
+            *line = orbe_ui::shorten(line, size.x, 1, &mark, false, &advance);
+        }
+    }
+    // Where the lines go is settled by the whole text, so typing it out does not move it.
     let top = (size.y - lines.len() as f32 * line_height).max(0.0) * down;
+    let mut left_to_show = shown.unwrap_or(usize::MAX);
     lines
         .into_iter()
         .enumerate()
         .map(|(i, line)| {
             let width: f32 = line.chars().map(&advance).sum();
             let left = (size.x - width).max(0.0) * across;
-            (Vec2::new(left, top + i as f32 * line_height), line)
+            let part: String = line.chars().take(left_to_show).collect();
+            left_to_show = left_to_show.saturating_sub(line.chars().count());
+            (Vec2::new(left, top + i as f32 * line_height), part)
         })
         .filter(|(_, line)| !line.is_empty())
         .collect()
@@ -1094,6 +1153,41 @@ mod tests {
                 (Vec2::new(3.0, 90.0), "cdefgh".to_string()),
             ]
         );
+    }
+
+    #[test]
+    fn a_label_is_typed_out_and_cut_short() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let l = t.add_child(t.root(), "Text", "Label").unwrap();
+        t.set_property(l, "font_size", Variant::Int(8)).unwrap();
+        let textures = Textures::new();
+        let size = Some(Vec2::new(42.0, 10.0));
+        let lines = |t: &SceneTree, text: &str| -> Vec<String> {
+            let lines = label_lines(t, &textures, l, size, text);
+            lines.into_iter().map(|(_, line)| line).collect()
+        };
+        t.set_property(l, "uppercase", Variant::Bool(true)).unwrap();
+        t.set_property(l, "visible_characters", Variant::Int(3))
+            .unwrap();
+        assert_eq!(lines(&t, "hello"), ["HEL"]);
+        t.set_property(l, "visible_characters", Variant::Int(-1))
+            .unwrap();
+        t.set_property(l, "visible_ratio", Variant::Float(0.5))
+            .unwrap();
+        assert_eq!(lines(&t, "hello!"), ["HEL"]);
+        t.set_property(l, "visible_ratio", Variant::Float(1.0))
+            .unwrap();
+        t.set_property(l, "uppercase", Variant::Bool(false))
+            .unwrap();
+        t.set_property(l, "text_overrun_behavior", Variant::Int(5))
+            .unwrap();
+        assert_eq!(lines(&t, "a long name"), ["a lo..."]);
+        t.set_property(l, "text_overrun_behavior", Variant::Int(0))
+            .unwrap();
+        t.set_property(l, "clip_text", Variant::Bool(true)).unwrap();
+        assert_eq!(lines(&t, "abcdefghij\nsecond"), ["abcdefg"]);
+        t.set_property(l, "lines_skipped", Variant::Int(1)).unwrap();
+        assert_eq!(lines(&t, "one\ntwo"), ["two"]);
     }
 
     #[test]
