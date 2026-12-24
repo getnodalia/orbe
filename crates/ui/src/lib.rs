@@ -33,6 +33,14 @@ pub fn is_canvas_layer(kind: &str) -> bool {
     matches!(kind, CANVAS_LAYER | "ParallaxBackground")
 }
 
+/// How a `CanvasLayer` places what it holds on the screen: turned and sized about its `offset`.
+pub fn layer_transform(tree: &SceneTree, layer: Handle<Node>) -> Transform2D {
+    let offset = vec2(tree, layer, "offset").unwrap_or(Vec2::ZERO);
+    let scale = vec2(tree, layer, "scale").unwrap_or(Vec2::ONE);
+    let rotation = num(tree.property(layer, "rotation")).unwrap_or(0.0);
+    Transform2D::from_rotation_scale_origin(rotation, scale, offset)
+}
+
 /// The nearest `CanvasLayer` that holds `h`, or `h` itself when it is one.
 pub fn canvas_layer(
     tree: &orbe_scene::SceneTree,
@@ -76,7 +84,7 @@ pub use views::{
 };
 
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
+use orbe_math::{Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
 use theme::constant;

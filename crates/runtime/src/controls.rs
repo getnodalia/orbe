@@ -463,11 +463,15 @@ pub(crate) fn room(frame: &Frame, corner: Vec2) -> Option<(Vec2, Vec2)> {
 impl Frame<'_> {
     /// The pointer as the control `h` has it.
     pub(crate) fn at(&self, tree: &SceneTree, h: Handle<Node>) -> Vec2 {
-        if orbe_ui::canvas_layer(tree, h).is_some() {
-            self.screen
-        } else {
-            self.pointer
-        }
+        let Some(layer) = orbe_ui::canvas_layer(tree, h) else {
+            return self.pointer;
+        };
+        // Back through the layer's turn and size; its offset stays, as controls are placed.
+        let place = orbe_ui::layer_transform(tree, layer);
+        place.inverse().map_or(self.screen, |back| {
+            let p = back.apply(self.screen);
+            Vec2::new(p.x + place.origin.x, p.y + place.origin.y)
+        })
     }
 }
 

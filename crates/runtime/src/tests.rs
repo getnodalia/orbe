@@ -2652,6 +2652,31 @@ fn a_button_inside_a_viewport_is_not_pressed_where_it_is_not() {
 }
 
 #[test]
+fn a_button_in_a_sized_canvas_layer_is_pressed_where_it_shows() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let layer = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    t.set_property(layer, "offset", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(layer, "scale", Variant::Vec2(Vec2::new(2.0, 2.0)))
+        .unwrap();
+    let button = t.add_child(layer, "Go", "Button").unwrap();
+    t.set_property(button, "size", Variant::Vec2(Vec2::new(40.0, 20.0)))
+        .unwrap();
+    t.set_property(
+        button,
+        "script",
+        Variant::from("fn _pressed() { print(\"pressed\") }"),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 50.0, 10.0);
+    assert!(g.log().is_empty(), "{:?}", g.log());
+    click_at(&mut g, 170.0, 30.0);
+    assert_eq!(g.log(), ["pressed"]);
+}
+
+#[test]
 fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

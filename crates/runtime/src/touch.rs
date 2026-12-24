@@ -214,13 +214,9 @@ fn local_point(tree: &SceneTree, h: Handle<Node>, at: &Pointer) -> Option<Vec2> 
     let (to_scene, pointer) = match orbe_ui::canvas_layer(tree, h) {
         // A layer starts from its offset on the screen, whatever holds it.
         Some(layer) => {
-            let offset = match tree.property(layer, "offset") {
-                Some(Variant::Vec2(o)) => *o,
-                _ => Vec2::ZERO,
-            };
             let out = orbe_collision::world_transform(tree, layer).inverse()?;
-            let p = Vec2::new(at.screen.x - offset.x, at.screen.y - offset.y);
-            (out.then(world), p)
+            let back = orbe_ui::layer_transform(tree, layer).inverse()?;
+            (out.then(world), back.apply(at.screen))
         }
         None => (world, at.world),
     };

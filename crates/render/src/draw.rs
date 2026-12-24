@@ -488,8 +488,7 @@ pub(crate) fn local_transform_in(
         .node(h)
         .is_some_and(|n| orbe_ui::is_canvas_layer(n.kind()))
     {
-        let offset = vec2(tree, h, "offset").unwrap_or(Vec2::ZERO);
-        return Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, offset);
+        return orbe_ui::layer_transform(tree, h);
     }
     let position = layout
         .and_then(|l| l.get(h))
