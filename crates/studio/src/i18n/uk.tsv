@@ -1,0 +1,840 @@
+1 Shadow	1 тінь
+1024 Shadows	1024 тіні
+16 Shadows	16 тіней
+16x (Slow)	16× (повільно)
+256 Shadows	256 тіней
+2D	2D
+2× (Average)	2× (середньо)
+2× (Faster)	2× (швидше)
+3D	3D
+3D model	3D-модель
+3D model from a file…	3D-модель із файлу…
+4 Shadows	4 тіні
+4× (Fast)	4× (швидко)
+4× (Slow)	4× (повільно)
+64 Shadows	64 тіні
+6DOFJoint	6DOFJoint
+8× (Average)	8× (середньо)
+8× (Slowest)	8× (найповільніше)
+A body or area comes into this area	Тіло або область входить у цю область
+A body or area leaves this area	Тіло або область виходить із цієї області
+A direction from four actions	Напрямок з чотирьох дій
+A number at random between two	Випадкове число між двома
+A scene cannot hold itself	Сцена не може містити саму себе
+A script can call	Скрипт може викликати
+About {}	Про {}
+Absolute	Абсолютний
+Accessibility	Доступність
+Active	Активний
+Add	Додати
+Add Upward Velocity	Додати швидкість угору
+Add Velocity	Додати швидкість
+Add action	Додати дію
+Add autoload	Додати автозавантаження
+Add key	Додати ключ
+Add node	Додати вузол
+Add property	Додати властивість
+Add to group	Додати до групи
+Added {}	Додано: {}
+Align	Вирівняти
+Align to Velocity	Вирівняти за швидкістю
+All	Усі
+All at once	Усі одразу
+Alpha	Альфа
+Alpha Edge Blend	Змішування країв альфа
+Alpha Edge Clip	Обрізання країв альфа
+Alpha Hash	Альфа-хеш
+Always	Завжди
+Always (Slow)	Завжди (повільно)
+Always Show	Завжди показувати
+Ambient light	Фонове світло
+Amount	Кількість
+An item of this list is chosen	Обирається один елемент цього списку
+Anchors	Якорі
+Angle	Кут
+Animating	Анімується
+Animation	Анімація
+Another scene…	Інша сцена…
+Another tab is shown	Показується інша вкладка
+Any	Будь-який
+Appearance	Вигляд
+Application Menu	Меню застосунку
+Arbitrary	Довільний
+Area	Область
+AreaLight3D Atlas	Атлас AreaLight3D
+AreaLight3D Cluster	Кластер AreaLight3D
+Arrow	Стрілка
+Assertive	Наполегливий
+At rest	У спокої
+At the end	Наприкінці
+At the end and expand	Наприкінці та розтягнути
+At the start	На початку
+Attenuation	Загасання
+Auto	Авто
+Autoloads	Автозавантаження
+Autoplay	Автовідтворення
+Autostart	Автозапуск
+Back	Назад
+Base colour	Базовий колір
+Based on Application Locale	За мовою застосунку
+Based on System Locale	За мовою системи
+Basis	Основа
+Before every physics step	Перед кожним кроком фізики
+Begin	Початок
+Begin to End	Від початку до кінця
+Bevel	Фаска
+Bilinear (Fastest)	Білінійна (найшвидша)
+Bilinear (Left and Right)	Білінійна (ліворуч і праворуч)
+Bilinear (Top and Bottom)	Білінійна (угорі й унизу)
+Billboard	Білборд
+Block	Блок
+Blue	Синій
+Body A	Тіло A
+Body B	Тіло B
+Both	Обидва
+Both sides	Обидві сторони
+Bottom	Унизу
+Bottom Left	Унизу ліворуч
+Bottom Right	Унизу праворуч
+Bottom Wide	Унизу, широко
+Bottom and Right	Унизу й праворуч
+Bottom edge	Нижній край
+Bottom margin	Нижнє поле
+Bottom to Top	Знизу вгору
+Bounce	Відскок
+Boundary	Межа
+Boundless ground	Нескінченна земля
+Box	Коробка
+Box (Local)	Коробка (локальна)
+Busy	Зайнято
+Button Press	Натискання кнопки
+Button Release	Відпускання кнопки
+Call a function	Викликати функцію
+Call a function later	Викликати функцію пізніше
+Call a function of another script	Викликати функцію іншого скрипта
+Calls and sounds	Виклики й звуки
+Camera	Камера
+Can Drop	Можна скинути
+Can be seen	Видно
+Cancel	Скасувати
+Cannot find the editor's folder	Не вдається знайти папку редактора
+Canvas Items	Елементи полотна
+Capsule	Капсула
+Cast Ray	Пустити промінь
+Cast Shape	Пустити фігуру
+Center	Центр
+Center Bottom	Центр унизу
+Center Left	Центр ліворуч
+Center Right	Центр праворуч
+Center Top	Центр угорі
+Center of Main Window Screen	Центр головного вікна екрана
+Center of Other Screen	Центр іншого екрана
+Center of Primary Screen	Центр основного екрана
+Center of Screen With Keyboard Focus	Центр екрана з фокусом клавіатури
+Center of Screen With Mouse Pointer	Центр екрана з покажчиком миші
+Centered	По центру
+Centred	По центру
+Centred and expand	По центру та розтягнути
+Change a property of a node	Змінити властивість вузла
+Character	Персонаж
+Characters After Shaping	Символи після формування
+Characters Before Shaping	Символи до формування
+Circ	Circ
+Circle	Коло
+Clamp to Border	Прив'язати до межі
+Clamp to Edge	Прив'язати до краю
+Click	Клацання
+Clip + Draw	Обрізання + малювання
+Clip Only	Лише обрізання
+Clockwise	За годинниковою стрілкою
+Clockwise and Counter Clockwise	За годинниковою та проти годинникової стрілки
+Close	Закрити
+Closed	Закрито
+Collision	Зіткнення
+Colour	Колір
+Colour at the end	Колір наприкінці
+Columns	Стовпці
+Combine	Об'єднати
+Combine-Replace	Об'єднати-замінити
+Cone (Local)	Конус (локальний)
+ConeJoint	ConeJoint
+Conform to controller	Пристосувати до контролера
+Connect	Під'єднати
+Connect…	Під'єднати…
+Constant Color	Сталий колір
+Container	Контейнер
+Continue	Продовжити
+Convex solid	Опуклий суцільний
+Conveyor	Конвеєр
+Copy	Копіювати
+Corridorfunnel	Corridorfunnel
+Could not start the export	Не вдалося почати експорт
+Counter Clockwise	Проти годинникової стрілки
+Cover	Покрити
+Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
+Cross	Хрест
+Cube	Куб
+Cubic	Кубічний
+Custom	Власний
+Custom Color	Власний колір
+Custom Sky	Власне небо
+Cut	Вирізати
+Cylinder	Циліндр
+Cylinder (Local)	Циліндр (локальний)
+Damping	Демпфірування
+Dark	Темна
+Dead zone	Мертва зона
+Decal Atlas	Атлас наліпок
+Decal Cluster	Кластер наліпок
+Default	Типовий
+Deferred	Відкладений
+Delete	Видалити
+Delete animation	Видалити анімацію
+Delete key	Видалити ключ
+Dependencies	Залежності
+Depth	Глибина
+Desktop	Стільниця
+Directed Points	Спрямовані точки
+Direction	Напрямок
+Directional Shadow Map	Карта тіней спрямованого світла
+Directional Shadow Splits	Розподіл тіней спрямованого світла
+Disable Mesh LOD	Вимкнути LOD сітки
+Disabled	Вимкнено
+Disabled (Fastest)	Вимкнено (найшвидше)
+Discard	Відкинути
+Distance	Відстань
+Do Nothing	Нічого не робити
+Dominant	Домінантний
+Dots	Крапки
+Double-Sided	Двосторонній
+Double-click to add to the scene	Подвійне клацання, щоб додати до сцени
+Double-click to open	Подвійне клацання, щоб відкрити
+Drag	Перетягування
+Drag Center	Перетягнути від центру
+Drag to turn, Shift-drag to slide, scroll to zoom	Перетягування — обертання, Shift + перетягування — зсув, прокручування — масштаб
+Drags sideways	Перетягується горизонтально
+Drags up and down	Перетягується вгору і вниз
+Dual Paraboloid	Подвійний параболоїд
+Duplicate	Дублювати
+Dynamic	Динамічний
+Edge fade	Згасання краю
+Edgecentered	Edgecentered
+Edges	Краї
+Edit	Редагувати
+Edit script	Редагувати скрипт
+Elastic	Пружний
+Ellipsis	Многокрапка
+Ellipsis (6+ Characters)	Многокрапка (від 6 символів)
+Ellipsis (Always)	Многокрапка (завжди)
+Ellipsoid (Local)	Еліпсоїд (локальний)
+Email	Ел. пошта
+Emitting	Випромінює
+Empty a cell of a layer	Очистити комірку шару
+Empty scene	Порожня сцена
+Enabled	Увімкнено
+End	Кінець
+End to Begin	Кінець до початку
+Ends slowly	Завершується повільно
+Energy	Енергія
+Enter is pressed in this field	Натиснуто Enter у цьому полі
+Environment	Середовище
+Even	Парні
+Every frame	Кожен кадр
+Exclusive Fullscreen	Ексклюзивний повноекранний режим
+Expand	Розтягнути
+Expected {}	Очікувалося {}
+Expo	Експоненціальний
+Export game	Експортувати гру
+Export the model as a .glb file, or move it into the project	Експортувати модель як файл .glb або перемістити її до проєкту
+Exported {}	Експортовано: {}
+Exporting the game	Експорт гри
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (швидко)
+FSR 2.2 (Slow)	FSR 2.2 (повільно)
+FXAA (Fast)	FXAA (швидко)
+Far	Далекий
+Fastest	Найшвидше
+Field of view	Поле зору
+File	Файл
+File System	Файлова система
+Files	Файли
+Fill	Заливка
+Fill (F)	Заливка (F)
+Fill and expand	Заливка та розтягнення
+Filter	Фільтр
+First frame	Перший кадр
+Fit	Підігнати
+Fit Height	Підігнати за висотою
+Fit Height Proportional	Підігнати за висотою пропорційно
+Fit Width	Підігнати за шириною
+Fit Width Proportional	Підігнати за шириною пропорційно
+Fit to LineEdit	Підігнати до LineEdit
+Fit to Text	Підігнати до тексту
+Fixed	Фіксовано
+Fixed Top Left	Фіксовано вгорі ліворуч
+Flip horizontally	Віддзеркалити горизонтально
+Flip vertically	Віддзеркалити вертикально
+Floating	Плаваючий
+Floats	Плаває
+Floor hold	Утримання на землі
+Following	Слідує
+Following a path	Слідує шляхом
+Follows smoothly	Плавно слідує
+Font	Шрифт
+Forbidden	Заборонено
+Force Continuous	Примусово безперервно
+Force Hide	Примусово сховати
+Force Show	Примусово показати
+Fractional	Дробовий
+Frame	Кадр
+Frames	Кадри
+Frames per second	Кадрів за секунду
+Friction	Тертя
+From	Від
+From -1 to 1 between two actions	Від -1 до 1 між двома діями
+Frozen	Заморожено
+Frustum	Усічена піраміда
+Full	Повний
+Full Rect	Повний прямокутник
+Fullscreen	Повноекранний
+Function	Функція
+Function name	Назва функції
+Functions	Функції
+Game	Гра
+Game view	Вигляд гри
+General	Загальні
+Give the layer a texture or a colour in the inspector	Задайте шарові текстуру або колір в інспекторі
+Give the signal and the function a name	Задайте назву сигналу та функції
+Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
+Glyphs (Left-to-Right)	Гліфи (зліва направо)
+Glyphs (Right-to-Left)	Гліфи (справа наліво)
+Go to another scene	Перейти до іншої сцени
+Gravity	Гравітація
+Green	Зелений
+Grounded	На землі
+Group name	Назва групи
+Groups	Групи
+HCenter Wide	По центру горизонтально, широко
+Height	Висота
+Height Controls Width	Висота визначає ширину
+Help	Довідка
+Help Menu	Меню довідки
+Hidden	Приховано
+Hidden and Collapsed	Приховано та згорнуто
+Hide	Приховати
+High	Високий
+HingeJoint	HingeJoint
+Horizontal Resize	Зміна розміру по горизонталі
+Horizontal Split	Горизонтальний поділ
+Humanoid	Гуманоїд
+I-Beam	Текстовий курсор
+Idle	Бездіяльність
+Ignore	Ігнорувати
+Ignore Size	Ігнорувати розмір
+Image	Зображення
+Immediate	Негайно
+Imported {}	Імпортовано: {}
+In	Всередину
+InOut	InOut
+Index	Індекс
+Inherit	Успадкувати
+Inherited	Успадковано
+Inputs	Входи
+Inspector	Інспектор
+Integer	Ціле
+Interface	Інтерфейс
+Internal Buffer	Внутрішній буфер
+Intersection	Перетин
+Inverse	Обернений
+Inverse Square	Обернений квадрат
+Is on	Увімкнено
+It cannot be moved there	Туди не можна перемістити
+Joint	З'єднання
+Jumps	Стрибки
+Keep	Зберегти
+Keep Active	Зберігати активним
+Keep Aspect	Зберігати пропорції
+Keep Aspect Centered	Зберігати пропорції по центру
+Keep Aspect Covered	Зберігати пропорції, покрити
+Keep Centered	Зберігати по центру
+Keep Height	Зберігати висоту
+Keep Size	Зберігати розмір
+Keep Width	Зберігати ширину
+Keep the banner on screen	Тримати банер на екрані
+KeepActive	KeepActive
+Keyboard shortcuts	Комбінації клавіш
+Kind	Вид
+Kinematic	Кінематичний
+Landscape	Альбомна
+Largest	Найбільший
+Last frame	Останній кадр
+Layer	Шар
+Least braking	Найменше гальмування
+Left	Ліворуч
+Left Hand	Ліва рука
+Left Wide	Ліворуч, широко
+Left edge	Лівий край
+Left margin	Ліве поле
+Left to Right	Зліва направо
+Left-to-Right	Зліва направо
+Length	Довжина
+Lifetime	Час життя
+Light	Світло
+Light Only	Лише світло
+Light and Sky	Світло і небо
+Lighting	Освітлення
+Limited	Обмежено
+Line	Лінія
+Line {}	Рядок {}
+Linear	Лінійний
+Linear Mipmap	Лінійний mipmap
+Linear Mipmap Anisotropic	Лінійний анізотропний mipmap
+Lines	Лінії
+List	Список
+Listen to a signal of a node	Слухати сигнал вузла
+Loading banner	Банер завантаження
+Local Billboard	Локальний білборд
+Logarithmic	Логарифмічний
+Looks at	Дивиться на
+Loop	Цикл
+Low	Низький
+Made of	Складається з
+Main Diagonal Resize	Зміна розміру головною діагоналлю
+Main Thread	Головний потік
+Main menu	Головне меню
+Main scene	Головна сцена
+Make Static	Зробити статичним
+Margin	Відступ
+Mass	Маса
+Material	Матеріал
+Maximize	Розгорнути
+Maximize First	Розгорнути першим
+Maximized	Розгорнуто
+Medium	Середній
+Mesh	Меш
+MetalFX (Spatial - Fast)	MetalFX (просторовий, швидко)
+MetalFX (Temporal - Slow)	MetalFX (часовий, повільно)
+Metallic	Металевий
+Middle	Середина
+Minimize	Згорнути
+Minimized	Згорнуто
+Mirror	Дзеркало
+Mirror Clamp to Edge	Дзеркало з затисканням до краю
+Mirrored Repeat	Дзеркало з повторенням
+Mix	Змішати
+Moment (s)	Момент (с)
+More properties	Більше властивостей
+Most braking	Найсильніше гальмування
+Motion Vectors	Вектори руху
+Motor	Мотор
+Move	Перемістити
+Move (V)	Перемістити (V)
+Move a character, sliding along walls	Перемістити персонажа, ковзаючи вздовж стін
+Move a tile layer	Перемістити шар плиток
+Move to	Перемістити до
+Move until something is hit	Рухатися, доки щось не буде зачеплено
+Moved; {} scenes updated	Переміщено; оновлено сцен: {}
+Moves	Рухи
+Multi	Багато
+Multiline	Багаторядковий
+Name	Назва
+Near	Близький
+Nearest	Найближчий
+Nearest (Fastest)	Найближчий (найшвидший)
+Nearest Mipmap	Найближчий mipmap
+Nearest Mipmap Anisotropic	Найближчий анізотропний mipmap
+Never	Ніколи
+Never Show	Ніколи не показувати
+New	Новий
+New action	Нова дія
+New scene based on this one	Нова сцена на основі цієї
+New script	Новий скрипт
+Next Frame	Наступний кадр
+No errors	Помилок немає
+No node matches	Жоден вузол не відповідає
+No variables here	Тут немає змінних
+Nodalia	Nodalia
+Node	Вузол
+None	Немає
+None (Fast)	Немає (швидко)
+None set	Не задано
+Normal Buffer	Буфер нормалей
+Nothing closes this space in	Ніщо не закриває цей простір у
+Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
+Nothing is selected	Нічого не вибрано
+Number	Число
+Occlusion Culling Buffer	Буфер відсіювання оклюзією
+Off	Вимкнено
+Offset	Зміщення
+OmniLight3D Cluster	Кластер OmniLight3D
+On	Увімкнено
+On Hover	Під час наведення
+Once	Один раз
+Once (Fast)	Один раз (швидко)
+One	Один
+One shot	Одноразовий
+One way	Одностороннє
+Opaque Pre-Pass	Непрозорий попередній прохід
+Open	Відкрити
+Open Any	Відкрити будь-який
+Open File	Відкрити файл
+Open Files	Відкрити файли
+Open Folder	Відкрити папку
+Opened {}	Відкрито: {}
+Orbe scene	Сцена Orbe
+Oriented	Орієнтований
+Orthogonal	Ортогональний
+Orthogonal (Fast)	Ортогональний (швидко)
+Out	Назовні
+OutIn	OutIn
+Output	Вивід
+Overdraw	Перемальовування
+Overlay	Накладання
+PCF13 (Slow)	PCF13 (повільно)
+PCF5 (Average)	PCF5 (середньо)
+PSSM 2 Splits (Average)	PSSM 2 розподіли (середньо)
+PSSM 4 Splits (Slow)	PSSM 4 розподіли (повільно)
+Paint (B)	Малювати (B)
+Paint tiles	Малювати плитки
+Painting with the layer's colour	Малювання кольором шару
+Parent	Батько
+Part of Nodalia · Creator	Частина Nodalia · Creator
+Particles	Частинки
+Pass (Propagate Up)	Передати (поширити вгору)
+Pass through	Пропускати
+Password	Пароль
+Paste inside	Вставити всередину
+Path	Шлях
+Pausable	Можна призупинити
+Perspective	Перспектива
+Phone	Телефон
+Physics	Фізика
+Pick a node in the scene or in the view	Оберіть вузол у сцені або у вікні перегляду
+PinJoint	PinJoint
+Pixels	Пікселі
+Plane	Площина
+Play	Відтворити
+Play a sound	Відтворити звук
+Play on start	Відтворити під час запуску
+Play or stop	Відтворити або зупинити
+Playing	Відтворюється
+Plays	Відтворює
+Point	Точка
+Pointing Hand	Рука з вказівним пальцем
+Points	Точки
+Polite	Ввічливий
+Polygon	Многокутник
+Position	Положення
+Preferences	Налаштування
+Project	Проєкт
+Project name	Назва проєкту
+Project settings	Налаштування проєкту
+Properties	Властивості
+Push a rigid body	Штовхнути жорстке тіло
+Put a scene in the game	Помістити сцену в гру
+Put a tile in a layer	Помістити плитку в шар
+Put it in the open scene	Помістити у відкриту сцену
+Quad	Чотирикутник
+Quart	Кварта
+Quaternion	Кватерніон
+Quint	Квінта
+Radius	Радіус
+Range	Діапазон
+Ray	Промінь
+Reaches	Досягає
+Read a property of a node	Прочитати властивість вузла
+Recessive	Рецесивний
+Rect	Прямокутник
+Rectangle	Прямокутник
+Rectangle (R)	Прямокутник (R)
+Red	Червоний
+Redo	Повторити
+ReflectionProbe Cluster	Кластер ReflectionProbe
+Remove	Видалити
+Remove a point	Видалити точку
+Rename	Перейменувати
+Renamed; {} scenes updated	Перейменовано; оновлено сцен: {}
+Repeat	Повторити
+Repeats	Повторюється
+Replace	Замінити
+Replace all	Замінити все
+Replace with	Замінити на
+Replace-Combine	Замінити-об'єднати
+Reserve	Резерв
+Reset	Скинути
+Resources	Ресурси
+Restore	Відновити
+Reverse Lifetime	Обернений час життя
+Right	Праворуч
+Right Hand	Права рука
+Right Wide	Праворуч, широко
+Right click	Клацання правою кнопкою
+Right edge	Правий край
+Right margin	Праве поле
+Right to Left	Справа наліво
+Right-to-Left	Справа наліво
+Ring	Кільце
+Rotation	Обертання
+Rotation Only	Лише обертання
+Roughness	Шорсткість
+Round	Округлий
+Row	Рядок
+Rows	Рядки
+SDFGI Cascades	Каскади SDFGI
+SDFGI Probes	Зонди SDFGI
+SMAA (Average)	SMAA (середньо)
+Sample	Вибірка
+Save	Зберегти
+Save as	Зберегти як
+Save project	Зберегти проєкт
+Save the scene before exporting the game	Збережіть сцену перед експортом гри
+Save the scene before opening another one	Збережіть сцену перед відкриттям іншої
+Save the scene before renaming files	Збережіть сцену перед перейменуванням файлів
+Save the scene before renaming or moving files	Збережіть сцену перед перейменуванням або переміщенням файлів
+Save the scene first, so the model has a project to go in	Спочатку збережіть сцену, щоб модель мала проєкт, до якого її можна додати
+Save the scene to see its project's files	Збережіть сцену, щоб побачити файли проєкту
+Saved {}	Збережено: {}
+Scale	Масштаб
+Scene	Сцена
+Scene Luminance	Яскравість сцени
+Scene file	Файл сцени
+Scene inside	Сцена всередині
+Scene settings	Налаштування сцени
+Scenes to import	Сцени для імпорту
+Script	Скрипт
+Scroll Pans	Прокручування переміщує
+Scroll Zooms	Прокручування масштабує
+Search	Пошук
+Search (Ctrl+F)	Пошук (Ctrl+F)
+Search nodes	Пошук вузлів
+Secondary Diagonal Resize	Зміна розміру побічною діагоналлю
+Seconds since the game began	Секунд від початку гри
+Segment	Відрізок
+Segments	Відрізки
+Select a node beside the player to key it	Оберіть вузол поруч із програвачем, щоб задати ключ
+Select a node to write its script	Оберіть вузол, щоб написати його скрипт
+Select a node, put the playhead on a moment and press Add key	Оберіть вузол, поставте позицію відтворення на момент і натисніть «Додати ключ»
+Self	Сам
+Shadow Atlas	Атлас тіней
+Shadows	Тіні
+Shadows Only	Лише тіні
+Shape	Форма
+Sharp	Різкий
+Show	Показати
+Show Active Only	Показувати лише активні
+Show Always	Показувати завжди
+Show Never	Ніколи не показувати
+Signal	Сигнал
+Signals	Сигнали
+Sine	Синус
+Single	Одиничний
+Size	Розмір
+Size at the end	Розмір наприкінці
+Skip parent	Пропустити батька
+Sky Only	Лише небо
+SliderJoint	SliderJoint
+Slow at both ends	Повільно на обох кінцях
+Slowest	Найповільніше
+Smallest	Найменший
+Smart	Розумний
+Smooth	Плавний
+Snap to the grid while dragging	Прив'язка до сітки під час перетягування
+Softness	М'якість
+Solid	Твердий
+Solids	Тверді тіла
+Sound	Звук
+Sound file	Звуковий файл
+Source code	Вихідний код
+SpecificBone	SpecificBone
+Speed	Швидкість
+Sphere	Сфера
+Sphere Surface	Поверхня сфери
+Spin	Обертання
+SpotLight3D Cluster	Кластер SpotLight3D
+Spread	Розкид
+Spring	Пружина
+Sprite	Спрайт
+Start	Старт
+Starting…	Запуск…
+Starts at	Починається о
+Starts slowly	Починається повільно
+Static	Статичний
+Steepest	Найкрутіший
+Steps	Кроки
+Stereo	Стерео
+Stiffness	Жорсткість
+Stop	Стоп
+Stop listening to it	Припинити слухати
+Stopped at line {}	Зупинено на рядку {}
+Straight	Прямий
+Stream	Потік
+Strength	Сила
+Stretch	Розтягнути
+Sub Thread	Допоміжний потік
+Subdivide	Поділити
+Subtract	Відняти
+Subtraction	Віднімання
+Surface	Поверхня
+Surround	Оточення
+Swing	Гойдання
+System	Система
+Tab to write it	Табуляція, щоб писати
+Take a node out of the game	Вилучити вузол із гри
+Take a property to a value over time	Поступово довести властивість до значення
+Tell whoever is connected	Повідомити підключеному
+Text	Текст
+Texture	Текстура
+That file is not in the project	Цього файлу немає в проєкті
+That name cannot be used	Цю назву не можна використати
+The engine calls	Рушій викликає
+The export stopped	Експорт зупинено
+The first thing between two points	Перше між двома точками
+The function {} is written twice	Функцію {} написано двічі
+The layer holds no more tiles	У шарі більше немає плиток
+The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
+The navigation agent arrives	Агент навігації прибуває
+The nodes of a group	Вузли групи
+The player is missing: {}	Програвач відсутній: {}
+The project file keeps its name	Файл проєкту зберігає назву
+The project file stays where it is	Файл проєкту залишається на місці
+The scene	Сцена
+The text of this field changes	Текст цього поля змінюється
+The tile sheet is not loaded	Набір плиток не завантажено
+The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
+The tile sheet is too large to show	Набір плиток завеликий для показу
+Theme	Тема
+There are too many models with that name	Забагато моделей із такою назвою
+There is already a file with that name	Файл із такою назвою вже є
+There is no node to paste	Немає вузла для вставлення
+This button is pressed	Цю кнопку натиснуто
+This button is switched	Цю кнопку перемкнуто
+This folder has more files than are shown	У цій папці більше файлів, ніж показано
+This node	Цей вузол
+This node is in no group	Цей вузол не входить до жодної групи
+This platform has no player to export with	Ця платформа не має програвача для експорту
+This script comes from another engine and does not run here	Цей скрипт з іншого рушія й тут не працює
+This slider or bar changes	Цей повзунок або смуга змінюються
+This timer runs out	Цей таймер спливає
+Thumbnails	Мініатюри
+Tile	Плитка
+Tile Fit	Вписати плитку
+Tile size	Розмір плитки
+Tiles	Плитки
+Timeline	Часова шкала
+Timer	Таймер
+Tint	Відтінок
+To	До
+Toggle	Перемикач
+Top	Угорі
+Top Left	Угорі ліворуч
+Top Right	Угорі праворуч
+Top Wide	Угорі, широко
+Top and Left	Угорі й ліворуч
+Top edge	Верхній край
+Top margin	Верхнє поле
+Top radius	Верхній радіус
+Top to Bottom	Зверху вниз
+TouchScreen Only	Лише сенсорний екран
+Trails	Сліди
+Transform	Перетворення
+Trim Characters	Обрізати символи
+Trim Nothing	Не обрізати
+Trim Words	Обрізати слова
+Turns from	Повертається від
+Turns to	Повертається до
+Turns with the path	Повертається разом зі шляхом
+Twist	Закручування
+Uncontrolled	Некерований
+Undo	Скасувати
+Unexpected character {}	Неочікуваний символ {}
+Union	Об'єднання
+Unobstructed	Без перешкод
+Unsaved changes	Незбережені зміни
+Unshaded	Без затінення
+Until ready	Доки не буде готово
+Untitled	Без назви
+Untitled scene	Сцена без назви
+Upright	Прямо
+Use Add node to start building your game.	Щоб почати створювати гру, скористайтеся «Додати вузол».
+User Data	Користувацькі дані
+VCenter Wide	По центру вертикально, широко
+Value	Значення
+Velocity	Швидкість
+Version {}	Версія {}
+Vertical	Вертикально
+Vertical Resize	Зміна розміру по вертикалі
+Vertical Split	Вертикальний поділ
+View Depth	Глибина перегляду
+Viewport	Вікно перегляду
+Visible	Видимий
+Volume	Гучність
+VoxelGI Albedo	VoxelGI Albedo
+VoxelGI Emission	VoxelGI Emission
+VoxelGI Lighting	VoxelGI Lighting
+VoxelGI/SDFGI Buffer	Буфер VoxelGI/SDFGI
+Wait	Очікувати
+Wait time	Час очікування
+Walks	Ходить
+Way out	Вихід
+Website	Вебсайт
+What the game prints appears here	Тут з'являється те, що виводить гра
+When Moved (Fast)	Під час переміщення (швидко)
+When Parent Visible	Коли батько видимий
+When Paused	Коли призупинено
+When Touched	Коли торкаються
+When Visible	Коли видимий
+When the node enters the game	Коли вузол входить у гру
+Where the pointer is	Де покажчик
+Whether a character stands on the floor	Чи стоїть персонаж на землі
+Whether an action is held	Чи утримується дія
+Whether an action was just pressed	Чи щойно натиснуто дію
+Whether an action was just released	Чи щойно відпущено дію
+Whether there is a node there	Чи є там вузол
+While playing, {}	Під час відтворення, {}
+Width	Ширина
+Width Controls Height	Ширина визначає висоту
+Window Menu	Меню вікна
+Window controls	Керування вікном
+Windowed	У вікні
+Wireframe	Каркас
+Word	Слово
+Word (Smart)	Слово (розумно)
+Word Ellipsis	Многокрапка після слова
+Word Ellipsis (6+ Characters)	Многокрапка після слова (від 6 символів)
+Word Ellipsis (Always)	Многокрапка після слова (завжди)
+Words	Слова
+World (Global)	Світ (глобальний)
+Wrap	Перенесення
+Write its own script	Написати власний скрипт
+Write to the output	Вивести у вивід
+X-Axis	Вісь X
+Y-Axis	Вісь Y
+Y-Billboard	Y-Billboard
+Z-Axis	Вісь Z
+Zero	Нуль
+Zoom	Масштаб
+a function name	назву функції
+a loop variable	змінну циклу
+a name after `.`	назву після `.`
+a node that is gone	вузол, якого більше немає
+a parameter name	назву параметра
+a variable name	назву змінної
+animation	анімація
+bad number	хибне число
+cannot assign to this	сюди не можна присвоїти
+expected `,` or a closing bracket	очікувалося `,` або закриваюча дужка
+expected an expression	очікувався вираз
+expected the end of the statement	очікувався кінець інструкції
+files	файли
+functions can only be defined at the top level	функції можна визначати лише на верхньому рівні
+integer is too large	ціле число завелике
+missing `}`	бракує `}`
+nested too deeply	занадто глибоке вкладення
+notes	нотатки
+script is too large	скрипт завеликий
+string literal is too long	рядковий літерал задовгий
+unknown escape	невідома escape-послідовність
+unterminated string	незавершений рядок
+{} has no script yet	{} ще не має скрипта
+{} nodes picked: changes go to those of this class	Вибрано вузлів: {}; зміни застосовуються до вузлів цього класу
+{}: the file is too large	{}: файл завеликий

@@ -1,0 +1,840 @@
+1 Shadow	1 Gölge
+1024 Shadows	1024 Gölge
+16 Shadows	16 Gölge
+16x (Slow)	16× (Yavaş)
+256 Shadows	256 Gölge
+2D	2B
+2× (Average)	2× (Orta)
+2× (Faster)	2× (Daha hızlı)
+3D	3B
+3D model	3B model
+3D model from a file…	Bir dosyadan 3B model…
+4 Shadows	4 Gölge
+4× (Fast)	4× (Hızlı)
+4× (Slow)	4× (Yavaş)
+64 Shadows	64 Gölge
+6DOFJoint	6DOFJoint
+8× (Average)	8× (Orta)
+8× (Slowest)	8× (En yavaş)
+A body or area comes into this area	Bir gövde veya alan bu alana giriyor
+A body or area leaves this area	Bir gövde veya alan bu alandan çıkıyor
+A direction from four actions	Dört eylemden bir yön
+A number at random between two	İki sayı arasında rastgele bir sayı
+A scene cannot hold itself	Bir sahne kendini içeremez
+A script can call	Bir betik çağırabilir
+About {}	{} hakkında
+Absolute	Mutlak
+Accessibility	Erişilebilirlik
+Active	Etkin
+Add	Ekle
+Add Upward Velocity	Yukarı hız ekle
+Add Velocity	Hız ekle
+Add action	Eylem ekle
+Add autoload	Otomatik yükleme ekle
+Add key	Anahtar ekle
+Add node	Düğüm ekle
+Add property	Özellik ekle
+Add to group	Gruba ekle
+Added {}	Eklendi: {}
+Align	Hizala
+Align to Velocity	Hıza göre hizala
+All	Tümü
+All at once	Hepsi bir anda
+Alpha	Alfa
+Alpha Edge Blend	Alfa kenar karıştırma
+Alpha Edge Clip	Alfa kenar kırpma
+Alpha Hash	Alfa karma
+Always	Her zaman
+Always (Slow)	Her zaman (Yavaş)
+Always Show	Her zaman göster
+Ambient light	Ortam ışığı
+Amount	Miktar
+An item of this list is chosen	Bu listedeki bir öğe seçilir
+Anchors	Çapalar
+Angle	Açı
+Animating	Canlandırılıyor
+Animation	Animasyon
+Another scene…	Başka bir sahne…
+Another tab is shown	Başka bir sekme gösteriliyor
+Any	Herhangi
+Appearance	Görünüm
+Application Menu	Uygulama menüsü
+Arbitrary	Keyfi
+Area	Alan
+AreaLight3D Atlas	AreaLight3D Atlası
+AreaLight3D Cluster	AreaLight3D Kümesi
+Arrow	Ok
+Assertive	Kararlı
+At rest	Dinlenmede
+At the end	Sonunda
+At the end and expand	Sonunda ve genişlet
+At the start	Başında
+Attenuation	Zayıflama
+Auto	Otomatik
+Autoloads	Otomatik yüklemeler
+Autoplay	Otomatik oynat
+Autostart	Otomatik başlat
+Back	Geri
+Base colour	Temel renk
+Based on Application Locale	Uygulama diline göre
+Based on System Locale	Sistem diline göre
+Basis	Temel
+Before every physics step	Her fizik adımından önce
+Begin	Başlangıç
+Begin to End	Baştan sona
+Bevel	Eğim
+Bilinear (Fastest)	Çift doğrusal (En hızlı)
+Bilinear (Left and Right)	Çift doğrusal (Sol ve sağ)
+Bilinear (Top and Bottom)	Çift doğrusal (Üst ve alt)
+Billboard	Billboard
+Block	Blok
+Blue	Mavi
+Body A	Gövde A
+Body B	Gövde B
+Both	İkisi de
+Both sides	Her iki yüz
+Bottom	Alt
+Bottom Left	Sol alt
+Bottom Right	Sağ alt
+Bottom Wide	Alt geniş
+Bottom and Right	Alt ve sağ
+Bottom edge	Alt kenar
+Bottom margin	Alt kenar boşluğu
+Bottom to Top	Alttan üste
+Bounce	Zıplama
+Boundary	Sınır
+Boundless ground	Sınırsız zemin
+Box	Kutu
+Box (Local)	Kutu (Yerel)
+Busy	Meşgul
+Button Press	Düğmeye basma
+Button Release	Düğmeden çekilme
+Call a function	Bir işlevi çağır
+Call a function later	Bir işlevi daha sonra çağır
+Call a function of another script	Başka bir betiğin işlevini çağır
+Calls and sounds	Çağrılar ve sesler
+Camera	Kamera
+Can Drop	Bırakılabilir
+Can be seen	Görülebilir
+Cancel	İptal
+Cannot find the editor's folder	Düzenleyicinin klasörü bulunamadı
+Canvas Items	Tuval öğeleri
+Capsule	Kapsül
+Cast Ray	Işın at
+Cast Shape	Şekil at
+Center	Merkez
+Center Bottom	Merkez alt
+Center Left	Merkez sol
+Center Right	Merkez sağ
+Center Top	Merkez üst
+Center of Main Window Screen	Ana pencere ekranının merkezi
+Center of Other Screen	Diğer ekranın merkezi
+Center of Primary Screen	Birincil ekranın merkezi
+Center of Screen With Keyboard Focus	Klavye odağı olan ekranın merkezi
+Center of Screen With Mouse Pointer	Fare imleci olan ekranın merkezi
+Centered	Ortalanmış
+Centred	Ortalanmış
+Centred and expand	Ortalanmış ve genişlet
+Change a property of a node	Bir düğümün özelliğini değiştir
+Character	Karakter
+Characters After Shaping	Şekillendirmeden sonraki karakterler
+Characters Before Shaping	Şekillendirmeden önceki karakterler
+Circ	Circ
+Circle	Daire
+Clamp to Border	Kenara sabitle
+Clamp to Edge	Kenara sabitle
+Click	Tıklama
+Clip + Draw	Kırp + çiz
+Clip Only	Yalnızca kırp
+Clockwise	Saat yönünde
+Clockwise and Counter Clockwise	Saat yönünde ve saat yönünün tersine
+Close	Kapat
+Closed	Kapalı
+Collision	Çarpışma
+Colour	Renk
+Colour at the end	Sonundaki renk
+Columns	Sütunlar
+Combine	Birleştir
+Combine-Replace	Birleştir-değiştir
+Cone (Local)	Koni (Yerel)
+ConeJoint	ConeJoint
+Conform to controller	Denetleyiciye uydur
+Connect	Bağlan
+Connect…	Bağlan…
+Constant Color	Sabit renk
+Container	Kapsayıcı
+Continue	Devam et
+Convex solid	Dışbükey katı
+Conveyor	Taşıyıcı bant
+Copy	Kopyala
+Corridorfunnel	Corridorfunnel
+Could not start the export	Dışa aktarma başlatılamadı
+Counter Clockwise	Saat yönünün tersine
+Cover	Kapla
+Create an animation to move the nodes beside this player	Bu oynatıcının yanındaki düğümleri taşıyan bir canlandırma oluştur
+Cross	Çapraz
+Cube	Küp
+Cubic	Kübik
+Custom	Özel
+Custom Color	Özel renk
+Custom Sky	Özel gökyüzü
+Cut	Kes
+Cylinder	Silindir
+Cylinder (Local)	Silindir (Yerel)
+Damping	Sönümleme
+Dark	Koyu
+Dead zone	Ölü bölge
+Decal Atlas	Çıkartma Atlası
+Decal Cluster	Çıkartma Kümesi
+Default	Varsayılan
+Deferred	Ertelenmiş
+Delete	Sil
+Delete animation	Canlandırmayı sil
+Delete key	Anahtarı sil
+Dependencies	Bağımlılıklar
+Depth	Derinlik
+Desktop	Masaüstü
+Directed Points	Yönlendirilmiş noktalar
+Direction	Yön
+Directional Shadow Map	Yönlü gölge haritası
+Directional Shadow Splits	Yönlü gölge bölmeleri
+Disable Mesh LOD	Ağ LOD'unu devre dışı bırak
+Disabled	Devre dışı
+Disabled (Fastest)	Devre dışı (En hızlı)
+Discard	At
+Distance	Uzaklık
+Do Nothing	Hiçbir şey yapma
+Dominant	Baskın
+Dots	Noktalar
+Double-Sided	Çift taraflı
+Double-click to add to the scene	Sahneye eklemek için çift tıklayın
+Double-click to open	Açmak için çift tıklayın
+Drag	Sürükle
+Drag Center	Merkezden sürükle
+Drag to turn, Shift-drag to slide, scroll to zoom	Döndürmek için sürükle, Shift ile sürükleyerek kaydır, yakınlaştırmak için kaydır
+Drags sideways	Yana doğru sürüklenir
+Drags up and down	Yukarı ve aşağı sürüklenir
+Dual Paraboloid	Çift paraboloid
+Duplicate	Çoğalt
+Dynamic	Dinamik
+Edge fade	Kenar solması
+Edgecentered	Edgecentered
+Edges	Kenarlar
+Edit	Düzenle
+Edit script	Betiği düzenle
+Elastic	Esnek
+Ellipsis	Üç nokta
+Ellipsis (6+ Characters)	Üç nokta (6+ karakterde)
+Ellipsis (Always)	Üç nokta (her zaman)
+Ellipsoid (Local)	Elipsoit (Yerel)
+Email	E-posta
+Emitting	Yayıyor
+Empty a cell of a layer	Bir katmanda bir hücreyi boşalt
+Empty scene	Boş sahne
+Enabled	Etkin
+End	Son
+End to Begin	Sondan başa
+Ends slowly	Yavaşça biter
+Energy	Enerji
+Enter is pressed in this field	Bu alanda Enter tuşuna basıldı
+Environment	Ortam
+Even	Çift
+Every frame	Her kare
+Exclusive Fullscreen	Özel tam ekran
+Expand	Genişlet
+Expected {}	{} bekleniyordu
+Expo	Üstel
+Export game	Oyunu dışa aktar
+Export the model as a .glb file, or move it into the project	Modeli .glb dosyası olarak dışa aktar veya projeye taşı
+Exported {}	{} dışa aktarıldı
+Exporting the game	Oyun dışa aktarılıyor
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (Hızlı)
+FSR 2.2 (Slow)	FSR 2.2 (Yavaş)
+FXAA (Fast)	FXAA (Hızlı)
+Far	Uzak
+Fastest	En hızlı
+Field of view	Görüş alanı
+File	Dosya
+File System	Dosya sistemi
+Files	Dosyalar
+Fill	Doldur
+Fill (F)	Doldur (F)
+Fill and expand	Doldur ve genişlet
+Filter	Filtre
+First frame	İlk kare
+Fit	Sığdır
+Fit Height	Yüksekliğe sığdır
+Fit Height Proportional	Yüksekliğe oranlı sığdır
+Fit Width	Genişliğe sığdır
+Fit Width Proportional	Genişliğe oranlı sığdır
+Fit to LineEdit	LineEdit'e sığdır
+Fit to Text	Metne sığdır
+Fixed	Sabit
+Fixed Top Left	Sabit sol üst
+Flip horizontally	Yatay çevir
+Flip vertically	Dikey çevir
+Floating	Yüzen
+Floats	Yüzer
+Floor hold	Zeminde tut
+Following	Takip ediyor
+Following a path	Bir yolu takip ediyor
+Follows smoothly	Yumuşak takip eder
+Font	Yazı tipi
+Forbidden	Yasak
+Force Continuous	Sürekli zorla
+Force Hide	Zorla gizle
+Force Show	Zorla göster
+Fractional	Kesirli
+Frame	Kare
+Frames	Kareler
+Frames per second	Saniyedeki kare sayısı
+Friction	Sürtünme
+From	Kimden
+From -1 to 1 between two actions	İki eylem arasında -1 ile 1
+Frozen	Donmuş
+Frustum	Kesik piramit
+Full	Tam
+Full Rect	Tam dikdörtgen
+Fullscreen	Tam ekran
+Function	İşlev
+Function name	İşlev adı
+Functions	İşlevler
+Game	Oyun
+Game view	Oyun görünümü
+General	Genel
+Give the layer a texture or a colour in the inspector	Müfettişte katmana bir doku veya renk verin
+Give the signal and the function a name	Sinyale ve işleve bir ad verin
+Glyphs (Layout Direction)	Glifler (yerleşim yönü)
+Glyphs (Left-to-Right)	Glifler (soldan sağa)
+Glyphs (Right-to-Left)	Glifler (sağdan sola)
+Go to another scene	Başka bir sahneye git
+Gravity	Yerçekimi
+Green	Yeşil
+Grounded	Zeminde
+Group name	Grup adı
+Groups	Gruplar
+HCenter Wide	Ortada yatay, geniş
+Height	Yükseklik
+Height Controls Width	Yükseklik genişliği belirler
+Help	Yardım
+Help Menu	Yardım menüsü
+Hidden	Gizli
+Hidden and Collapsed	Gizli ve daraltılmış
+Hide	Gizle
+High	Yüksek
+HingeJoint	HingeJoint
+Horizontal Resize	Yatay yeniden boyutlandırma
+Horizontal Split	Yatay bölme
+Humanoid	İnsansı
+I-Beam	Metin imleci
+Idle	Boşta
+Ignore	Yoksay
+Ignore Size	Boyutu yoksay
+Image	Resim
+Immediate	Hemen
+Imported {}	{} içe aktarıldı
+In	İçinde
+InOut	InOut
+Index	Dizin
+Inherit	Miras al
+Inherited	Miras alınmış
+Inputs	Girdiler
+Inspector	Denetçi
+Integer	Tam sayı
+Interface	Arayüz
+Internal Buffer	Dahili arabellek
+Intersection	Kesişim
+Inverse	Ters
+Inverse Square	Ters kare
+Is on	Açık
+It cannot be moved there	Oraya taşınamaz
+Joint	Eklem
+Jumps	Zıplar
+Keep	Koru
+Keep Active	Etkin tut
+Keep Aspect	Oranı koru
+Keep Aspect Centered	Oranı koru, ortala
+Keep Aspect Covered	Oranı koru, kapla
+Keep Centered	Ortada tut
+Keep Height	Yüksekliği koru
+Keep Size	Boyutu koru
+Keep Width	Genişliği koru
+Keep the banner on screen	Afişi ekranda tut
+KeepActive	KeepActive
+Keyboard shortcuts	Klavye kısayolları
+Kind	Tür
+Kinematic	Kinematik
+Landscape	Yatay
+Largest	En büyük
+Last frame	Son kare
+Layer	Katman
+Least braking	En az frenleme
+Left	Sol
+Left Hand	Sol el
+Left Wide	Sol geniş
+Left edge	Sol kenar
+Left margin	Sol kenar boşluğu
+Left to Right	Soldan sağa
+Left-to-Right	Soldan sağa
+Length	Uzunluk
+Lifetime	Ömür
+Light	Işık
+Light Only	Yalnızca ışık
+Light and Sky	Işık ve gökyüzü
+Lighting	Aydınlatma
+Limited	Sınırlı
+Line	Çizgi
+Line {}	Satır {}
+Linear	Doğrusal
+Linear Mipmap	Doğrusal mipmap
+Linear Mipmap Anisotropic	Doğrusal anizotropik mipmap
+Lines	Çizgiler
+List	Liste
+Listen to a signal of a node	Bir düğümün sinyalini dinle
+Loading banner	Yükleme afişi
+Local Billboard	Yerel billboard
+Logarithmic	Logaritmik
+Looks at	Bakıyor
+Loop	Döngü
+Low	Düşük
+Made of	Yapıldığı malzeme
+Main Diagonal Resize	Ana köşegende yeniden boyutlandırma
+Main Thread	Ana iş parçacığı
+Main menu	Ana menü
+Main scene	Ana sahne
+Make Static	Statik yap
+Margin	Kenar boşluğu
+Mass	Kütle
+Material	Malzeme
+Maximize	Büyüt
+Maximize First	Önce büyüt
+Maximized	Büyütülmüş
+Medium	Orta
+Mesh	Mesh
+MetalFX (Spatial - Fast)	MetalFX (Uzamsal - Hızlı)
+MetalFX (Temporal - Slow)	MetalFX (Zamansal - Yavaş)
+Metallic	Metalik
+Middle	Orta
+Minimize	Küçült
+Minimized	Küçültülmüş
+Mirror	Ayna
+Mirror Clamp to Edge	Kenarda kıstırılmış ayna
+Mirrored Repeat	Tekrarlanan ayna
+Mix	Karıştır
+Moment (s)	An (sn)
+More properties	Daha fazla özellik
+Most braking	En fazla frenleme
+Motion Vectors	Hareket vektörleri
+Motor	Motor
+Move	Taşı
+Move (V)	Taşı (V)
+Move a character, sliding along walls	Bir karakteri duvarlar boyunca kaydırarak hareket ettir
+Move a tile layer	Bir kiremit katmanını taşı
+Move to	Şuraya taşı
+Move until something is hit	Bir şeye çarpana kadar hareket et
+Moved; {} scenes updated	Taşındı; {} sahne güncellendi
+Moves	Hareketler
+Multi	Çoklu
+Multiline	Çok satırlı
+Name	Ad
+Near	Yakın
+Nearest	En yakın
+Nearest (Fastest)	En yakın (En hızlı)
+Nearest Mipmap	En yakın mipmap
+Nearest Mipmap Anisotropic	En yakın anizotropik mipmap
+Never	Asla
+Never Show	Asla gösterme
+New	Yeni
+New action	Yeni eylem
+New scene based on this one	Bunu temel alan yeni sahne
+New script	Yeni betik
+Next Frame	Sonraki kare
+No errors	Hata yok
+No node matches	Hiçbir düğüm eşleşmiyor
+No variables here	Burada değişken yok
+Nodalia	Nodalia
+Node	Düğüm
+None	Hiçbiri
+None (Fast)	Hiçbiri (Hızlı)
+None set	Ayarlanmamış
+Normal Buffer	Normal arabellek
+Nothing closes this space in	Hiçbir şey bu alanı kapatmıyor
+Nothing is connected to this node's signals	Bu düğümün sinyallerine hiçbir şey bağlı değil
+Nothing is selected	Hiçbir şey seçilmedi
+Number	Sayı
+Occlusion Culling Buffer	Örtüşme eleme arabelleği
+Off	Kapalı
+Offset	Ofset
+OmniLight3D Cluster	OmniLight3D Kümesi
+On	Açık
+On Hover	Üzerine gelince
+Once	Bir kez
+Once (Fast)	Bir kez (Hızlı)
+One	Bir
+One shot	Tek atımlık
+One way	Tek yönlü
+Opaque Pre-Pass	Opak ön geçiş
+Open	Aç
+Open Any	Herhangi birini aç
+Open File	Dosya aç
+Open Files	Dosyaları aç
+Open Folder	Klasör aç
+Opened {}	{} açıldı
+Orbe scene	Orbe sahnesi
+Oriented	Yönlendirilmiş
+Orthogonal	Ortogonal
+Orthogonal (Fast)	Ortogonal (Hızlı)
+Out	Dışarı
+OutIn	OutIn
+Output	Çıktı
+Overdraw	Aşırı çizim
+Overlay	Kaplama
+PCF13 (Slow)	PCF13 (Yavaş)
+PCF5 (Average)	PCF5 (Orta)
+PSSM 2 Splits (Average)	PSSM 2 Bölme (Orta)
+PSSM 4 Splits (Slow)	PSSM 4 Bölme (Yavaş)
+Paint (B)	Boya (B)
+Paint tiles	Kiremitleri boya
+Painting with the layer's colour	Katmanın rengiyle boyama
+Parent	Üst
+Part of Nodalia · Creator	Nodalia · Creator'ın parçası
+Particles	Parçacıklar
+Pass (Propagate Up)	Geç (yukarı yay)
+Pass through	Geçir
+Password	Parola
+Paste inside	İçine yapıştır
+Path	Yol
+Pausable	Duraklatılabilir
+Perspective	Perspektif
+Phone	Telefon
+Physics	Fizik
+Pick a node in the scene or in the view	Sahnede veya görünümde bir düğüm seçin
+PinJoint	PinJoint
+Pixels	Piksel
+Plane	Düzlem
+Play	Oynat
+Play a sound	Bir ses çal
+Play on start	Başlangıçta oynat
+Play or stop	Oynat veya durdur
+Playing	Oynatılıyor
+Plays	Oynatır
+Point	Nokta
+Pointing Hand	İşaret eden el
+Points	Noktalar
+Polite	Kibar
+Polygon	Çokgen
+Position	Konum
+Preferences	Tercihler
+Project	Proje
+Project name	Proje adı
+Project settings	Proje ayarları
+Properties	Özellikler
+Push a rigid body	Katı bir gövdeyi it
+Put a scene in the game	Oyuna bir sahne koy
+Put a tile in a layer	Bir katmana bir kiremit koy
+Put it in the open scene	Açık sahneye koy
+Quad	Dörtgen
+Quart	Dörtlü
+Quaternion	Dörtey
+Quint	Beşli
+Radius	Yarıçap
+Range	Aralık
+Ray	Işın
+Reaches	Ulaşır
+Read a property of a node	Bir düğümün özelliğini oku
+Recessive	Çekinik
+Rect	Dikdörtgen
+Rectangle	Dikdörtgen
+Rectangle (R)	Dikdörtgen (R)
+Red	Kırmızı
+Redo	Yinele
+ReflectionProbe Cluster	ReflectionProbe Kümesi
+Remove	Kaldır
+Remove a point	Bir noktayı kaldır
+Rename	Yeniden adlandır
+Renamed; {} scenes updated	Yeniden adlandırıldı; {} sahne güncellendi
+Repeat	Tekrarla
+Repeats	Tekrarlanır
+Replace	Değiştir
+Replace all	Tümünü değiştir
+Replace with	Şununla değiştir
+Replace-Combine	Değiştir-birleştir
+Reserve	Ayır
+Reset	Sıfırla
+Resources	Kaynaklar
+Restore	Geri yükle
+Reverse Lifetime	Ters ömür
+Right	Sağ
+Right Hand	Sağ el
+Right Wide	Sağ geniş
+Right click	Sağ tıklama
+Right edge	Sağ kenar
+Right margin	Sağ kenar boşluğu
+Right to Left	Sağdan sola
+Right-to-Left	Sağdan sola
+Ring	Halka
+Rotation	Döndürme
+Rotation Only	Yalnızca döndürme
+Roughness	Pürüzlülük
+Round	Yuvarlak
+Row	Satır
+Rows	Satırlar
+SDFGI Cascades	SDFGI Kaskadları
+SDFGI Probes	SDFGI Problar
+SMAA (Average)	SMAA (Orta)
+Sample	Örnek
+Save	Kaydet
+Save as	Farklı kaydet
+Save project	Projeyi kaydet
+Save the scene before exporting the game	Oyunu dışa aktarmadan önce sahneyi kaydedin
+Save the scene before opening another one	Başka bir sahneyi açmadan önce sahneyi kaydedin
+Save the scene before renaming files	Dosyaların adını değiştirmeden önce sahneyi kaydedin
+Save the scene before renaming or moving files	Dosyaları yeniden adlandırmadan veya taşımadan önce sahneyi kaydedin
+Save the scene first, so the model has a project to go in	Modelin gideceği bir projesi olsun diye önce sahneyi kaydedin
+Save the scene to see its project's files	Projenin dosyalarını görmek için sahneyi kaydedin
+Saved {}	{} kaydedildi
+Scale	Ölçek
+Scene	Sahne
+Scene Luminance	Sahne parlaklığı
+Scene file	Sahne dosyası
+Scene inside	İçinde sahne
+Scene settings	Sahne ayarları
+Scenes to import	İçe aktarılacak sahneler
+Script	Betik
+Scroll Pans	Kaydırma ile kaydır
+Scroll Zooms	Kaydırma ile yakınlaştır
+Search	Ara
+Search (Ctrl+F)	Ara (Ctrl+F)
+Search nodes	Düğümleri ara
+Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
+Seconds since the game began	Oyun başladığından beri geçen saniye
+Segment	Parça
+Segments	Parçalar
+Select a node beside the player to key it	Anahtar koymak için oynatıcının yanındaki bir düğümü seçin
+Select a node to write its script	Betiğini yazmak için bir düğüm seçin
+Select a node, put the playhead on a moment and press Add key	Bir düğüm seçin, oynatma imlecini bir ana getirin ve Anahtar ekle'ye basın
+Self	Kendisi
+Shadow Atlas	Gölge Atlası
+Shadows	Gölgeler
+Shadows Only	Yalnızca gölgeler
+Shape	Şekil
+Sharp	Keskin
+Show	Göster
+Show Active Only	Yalnızca etkinleri göster
+Show Always	Her zaman göster
+Show Never	Asla gösterme
+Signal	Sinyal
+Signals	Sinyaller
+Sine	Sinüs
+Single	Tek
+Size	Boyut
+Size at the end	Sonda boyut
+Skip parent	Üstü atla
+Sky Only	Yalnızca gökyüzü
+SliderJoint	SliderJoint
+Slow at both ends	İki uçta yavaş
+Slowest	En yavaş
+Smallest	En küçük
+Smart	Akıllı
+Smooth	Pürüzsüz
+Snap to the grid while dragging	Sürüklerken ızgaraya yapıştır
+Softness	Yumuşaklık
+Solid	Katı
+Solids	Katılar
+Sound	Ses
+Sound file	Ses dosyası
+Source code	Kaynak kodu
+SpecificBone	SpecificBone
+Speed	Hız
+Sphere	Küre
+Sphere Surface	Küre yüzeyi
+Spin	Dönme
+SpotLight3D Cluster	SpotLight3D Kümesi
+Spread	Yayılma
+Spring	Yay
+Sprite	Sprite
+Start	Başlat
+Starting…	Başlatılıyor…
+Starts at	Başlangıç
+Starts slowly	Yavaş başlar
+Static	Durağan
+Steepest	En dik
+Steps	Adımlar
+Stereo	Stereo
+Stiffness	Sertlik
+Stop	Durdur
+Stop listening to it	Dinlemeyi bırak
+Stopped at line {}	{}. satırda durduruldu
+Straight	Düz
+Stream	Akış
+Strength	Güç
+Stretch	Esnet
+Sub Thread	Alt iş parçacığı
+Subdivide	Böl
+Subtract	Çıkar
+Subtraction	Çıkarma
+Surface	Yüzey
+Surround	Çevre
+Swing	Salınım
+System	Sistem
+Tab to write it	Yazmak için Tab
+Take a node out of the game	Bir düğümü oyundan çıkar
+Take a property to a value over time	Bir özelliği zaman içinde bir değere getir
+Tell whoever is connected	Bağlı olana söyle
+Text	Metin
+Texture	Doku
+That file is not in the project	Bu dosya projede değil
+That name cannot be used	Bu ad kullanılamaz
+The engine calls	Motor çağırır
+The export stopped	Dışa aktarma durdu
+The first thing between two points	İki nokta arasındaki ilk şey
+The function {} is written twice	{} işlevi iki kez yazılmış
+The layer holds no more tiles	Katmanda daha fazla kiremit yok
+The model's name cannot be used in a project	Modelin adı projede kullanılamaz
+The navigation agent arrives	Gezinme ajanı varır
+The nodes of a group	Bir grubun düğümleri
+The player is missing: {}	Oynatıcı eksik: {}
+The project file keeps its name	Proje dosyası adını korur
+The project file stays where it is	Proje dosyası olduğu yerde kalır
+The scene	Sahne
+The text of this field changes	Bu alanın metni değişir
+The tile sheet is not loaded	Kiremit sayfası yüklenmedi
+The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
+The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
+Theme	Tema
+There are too many models with that name	Bu adla çok fazla model var
+There is already a file with that name	Bu adla zaten bir dosya var
+There is no node to paste	Yapıştırılacak düğüm yok
+This button is pressed	Bu düğmeye basıldı
+This button is switched	Bu düğme açık
+This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
+This node	Bu düğüm
+This node is in no group	Bu düğüm hiçbir grupta değil
+This platform has no player to export with	Bu platformda dışa aktarmak için oynatıcı yok
+This script comes from another engine and does not run here	Bu betik başka bir motordan geliyor ve burada çalışmaz
+This slider or bar changes	Bu kaydırıcı veya çubuk değişir
+This timer runs out	Bu zamanlayıcı bitiyor
+Thumbnails	Küçük resimler
+Tile	Kiremit
+Tile Fit	Kiremit sığdır
+Tile size	Kiremit boyutu
+Tiles	Kiremitler
+Timeline	Zaman çizelgesi
+Timer	Zamanlayıcı
+Tint	Renk tonu
+To	Hedef
+Toggle	Geçiş
+Top	Üst
+Top Left	Sol üst
+Top Right	Sağ üst
+Top Wide	Üst geniş
+Top and Left	Üst ve sol
+Top edge	Üst kenar
+Top margin	Üst kenar boşluğu
+Top radius	Üst yarıçap
+Top to Bottom	Yukarıdan aşağı
+TouchScreen Only	Yalnızca dokunmatik ekran
+Trails	İzler
+Transform	Dönüşüm
+Trim Characters	Karakterleri kırp
+Trim Nothing	Hiçbir şeyi kırpma
+Trim Words	Kelimeleri kırp
+Turns from	Şundan döner
+Turns to	Şuna döner
+Turns with the path	Yolla birlikte döner
+Twist	Burkma
+Uncontrolled	Kontrolsüz
+Undo	Geri al
+Unexpected character {}	Beklenmeyen karakter {}
+Union	Birleşim
+Unobstructed	Engelsiz
+Unsaved changes	Kaydedilmemiş değişiklikler
+Unshaded	Gölgesiz
+Until ready	Hazır olana kadar
+Untitled	Adsız
+Untitled scene	Adsız sahne
+Upright	Dik
+Use Add node to start building your game.	Oyununuzu oluşturmaya başlamak için Düğüm ekle'yi kullanın.
+User Data	Kullanıcı verisi
+VCenter Wide	Dikeyde ortada, geniş
+Value	Değer
+Velocity	Hız
+Version {}	Sürüm {}
+Vertical	Dikey
+Vertical Resize	Dikey yeniden boyutlandırma
+Vertical Split	Dikey bölme
+View Depth	Görünüm derinliği
+Viewport	Görüntü alanı
+Visible	Görünür
+Volume	Hacim
+VoxelGI Albedo	VoxelGI Albedo
+VoxelGI Emission	VoxelGI Emisyon
+VoxelGI Lighting	VoxelGI Aydınlatma
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI Arabelleği
+Wait	Bekle
+Wait time	Bekleme süresi
+Walks	Yürür
+Way out	Çıkış
+Website	Web sitesi
+What the game prints appears here	Oyunun yazdırdıkları burada görünür
+When Moved (Fast)	Taşınınca (Hızlı)
+When Parent Visible	Üst görünür olduğunda
+When Paused	Duraklatıldığında
+When Touched	Dokunulduğunda
+When Visible	Görünür olduğunda
+When the node enters the game	Düğüm oyuna girdiğinde
+Where the pointer is	İmlecin olduğu yer
+Whether a character stands on the floor	Bir karakter zeminde duruyorsa
+Whether an action is held	Bir eylem basılı tutuluyorsa
+Whether an action was just pressed	Bir eylem az önce basıldıysa
+Whether an action was just released	Bir eylem az önce bırakıldıysa
+Whether there is a node there	Orada bir düğüm varsa
+While playing, {}	Oynatılırken, {}
+Width	Genişlik
+Width Controls Height	Genişlik yüksekliği belirler
+Window Menu	Pencere menüsü
+Window controls	Pencere denetimleri
+Windowed	Pencere modu
+Wireframe	Tel kafes
+Word	Kelime
+Word (Smart)	Kelime (Akıllı)
+Word Ellipsis	Kelime üç noktası
+Word Ellipsis (6+ Characters)	Kelime üç noktası (6+ karakterde)
+Word Ellipsis (Always)	Kelime üç noktası (her zaman)
+Words	Kelimeler
+World (Global)	Dünya (Genel)
+Wrap	Kaydır
+Write its own script	Kendi betiğini yaz
+Write to the output	Çıktıya yaz
+X-Axis	X ekseni
+Y-Axis	Y ekseni
+Y-Billboard	Y-Billboard
+Z-Axis	Z ekseni
+Zero	Sıfır
+Zoom	Yakınlaştır
+a function name	bir işlev adı
+a loop variable	bir döngü değişkeni
+a name after `.`	`.` sonrasında bir ad
+a node that is gone	artık olmayan bir düğüm
+a parameter name	bir parametre adı
+a variable name	bir değişken adı
+animation	animasyon
+bad number	hatalı sayı
+cannot assign to this	buraya atanamaz
+expected `,` or a closing bracket	`,` veya kapatan bir parantez bekleniyordu
+expected an expression	bir ifade bekleniyordu
+expected the end of the statement	deyimin sonu bekleniyordu
+files	dosyalar
+functions can only be defined at the top level	işlevler yalnızca en üst düzeyde tanımlanabilir
+integer is too large	tam sayı çok büyük
+missing `}`	`}` eksik
+nested too deeply	çok derin iç içe
+notes	notlar
+script is too large	betik çok büyük
+string literal is too long	dize sabiti çok uzun
+unknown escape	bilinmeyen kaçış dizisi
+unterminated string	sonlandırılmamış dize
+{} has no script yet	{} henüz bir betiğe sahip değil
+{} nodes picked: changes go to those of this class	{} düğüm seçildi: değişiklikler bu sınıftakilere uygulanır
+{}: the file is too large	{}: dosya çok büyük

@@ -1,0 +1,840 @@
+1 Shadow	1 bayangan
+1024 Shadows	1024 bayangan
+16 Shadows	16 bayangan
+16x (Slow)	16x (Lambat)
+256 Shadows	256 bayangan
+2D	2D
+2× (Average)	2× (Rata-rata)
+2× (Faster)	2× (Lebih cepat)
+3D	3D
+3D model	Model 3D
+3D model from a file…	Model 3D dari berkas…
+4 Shadows	4 bayangan
+4× (Fast)	4× (Cepat)
+4× (Slow)	4× (Lambat)
+64 Shadows	64 bayangan
+6DOFJoint	6DOFJoint
+8× (Average)	8× (Rata-rata)
+8× (Slowest)	8× (Paling lambat)
+A body or area comes into this area	Sebuah benda atau area masuk ke area ini
+A body or area leaves this area	Sebuah benda atau area keluar dari area ini
+A direction from four actions	Sebuah arah dari empat aksi
+A number at random between two	Sebuah angka acak di antara dua
+A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
+A script can call	Sebuah skrip dapat memanggil
+About {}	Tentang {}
+Absolute	Absolut
+Accessibility	Aksesibilitas
+Active	Aktif
+Add	Tambah
+Add Upward Velocity	Tambah Kecepatan ke Atas
+Add Velocity	Tambah Kecepatan
+Add action	Tambah aksi
+Add autoload	Tambah autoload
+Add key	Tambah kunci
+Add node	Tambah node
+Add property	Tambah properti
+Add to group	Tambah ke grup
+Added {}	{} ditambahkan
+Align	Rata
+Align to Velocity	Rata dengan kecepatan
+All	Semua
+All at once	Sekaligus
+Alpha	Alfa
+Alpha Edge Blend	Campuran tepi alfa
+Alpha Edge Clip	Potongan tepi alfa
+Alpha Hash	Hash alfa
+Always	Selalu
+Always (Slow)	Selalu (Lambat)
+Always Show	Selalu tampilkan
+Ambient light	Cahaya ambien
+Amount	Jumlah
+An item of this list is chosen	Sebuah item dari daftar ini dipilih
+Anchors	Jangkar
+Angle	Sudut
+Animating	Menganimasikan
+Animation	Animasi
+Another scene…	Adegan lain…
+Another tab is shown	Tab lain ditampilkan
+Any	Apa pun
+Appearance	Tampilan
+Application Menu	Menu Aplikasi
+Arbitrary	Sembarang
+Area	Area
+AreaLight3D Atlas	Atlas AreaLight3D
+AreaLight3D Cluster	Kluster AreaLight3D
+Arrow	Panah
+Assertive	Tegas
+At rest	Diam
+At the end	Di akhir
+At the end and expand	Di akhir dan perluas
+At the start	Di awal
+Attenuation	Redaman
+Auto	Otomatis
+Autoloads	Autoload
+Autoplay	Putar otomatis
+Autostart	Mulai otomatis
+Back	Kembali
+Base colour	Warna dasar
+Based on Application Locale	Berdasarkan bahasa aplikasi
+Based on System Locale	Berdasarkan bahasa sistem
+Basis	Dasar
+Before every physics step	Sebelum setiap langkah fisika
+Begin	Mulai
+Begin to End	Awal ke akhir
+Bevel	Pelengkung
+Bilinear (Fastest)	Bilinear (Tercepat)
+Bilinear (Left and Right)	Bilinear (Kiri dan Kanan)
+Bilinear (Top and Bottom)	Bilinear (Atas dan Bawah)
+Billboard	Papan iklan
+Block	Blok
+Blue	Biru
+Body A	Benda A
+Body B	Benda B
+Both	Keduanya
+Both sides	Kedua sisi
+Bottom	Bawah
+Bottom Left	Kiri bawah
+Bottom Right	Kanan bawah
+Bottom Wide	Bawah lebar
+Bottom and Right	Bawah dan kanan
+Bottom edge	Tepi bawah
+Bottom margin	Margin bawah
+Bottom to Top	Bawah ke atas
+Bounce	Memantul
+Boundary	Batas
+Boundless ground	Tanah tanpa batas
+Box	Kotak
+Box (Local)	Kotak (Lokal)
+Busy	Sibuk
+Button Press	Tekan tombol
+Button Release	Lepas tombol
+Call a function	Panggil fungsi
+Call a function later	Panggil fungsi nanti
+Call a function of another script	Panggil fungsi dari skrip lain
+Calls and sounds	Panggilan dan suara
+Camera	Kamera
+Can Drop	Bisa dijatuhkan
+Can be seen	Bisa dilihat
+Cancel	Batal
+Cannot find the editor's folder	Tidak dapat menemukan folder editor
+Canvas Items	Item kanvas
+Capsule	Kapsul
+Cast Ray	Lempar sinar
+Cast Shape	Lempar bentuk
+Center	Tengah
+Center Bottom	Tengah bawah
+Center Left	Tengah kiri
+Center Right	Tengah kanan
+Center Top	Tengah atas
+Center of Main Window Screen	Tengah layar jendela utama
+Center of Other Screen	Tengah layar lain
+Center of Primary Screen	Tengah layar utama
+Center of Screen With Keyboard Focus	Tengah layar dengan fokus keyboard
+Center of Screen With Mouse Pointer	Tengah layar dengan penunjuk mouse
+Centered	Di tengah
+Centred	Di tengah
+Centred and expand	Di tengah dan perluas
+Change a property of a node	Ubah properti sebuah node
+Character	Karakter
+Characters After Shaping	Karakter setelah pembentukan
+Characters Before Shaping	Karakter sebelum pembentukan
+Circ	Circ
+Circle	Lingkaran
+Clamp to Border	Jepit ke batas
+Clamp to Edge	Jepit ke tepi
+Click	Klik
+Clip + Draw	Potong + Gambar
+Clip Only	Potong saja
+Clockwise	Searah jarum jam
+Clockwise and Counter Clockwise	Searah dan berlawanan jarum jam
+Close	Tutup
+Closed	Tertutup
+Collision	Tabrakan
+Colour	Warna
+Colour at the end	Warna di akhir
+Columns	Kolom
+Combine	Gabung
+Combine-Replace	Gabung-Ganti
+Cone (Local)	Kerucut (Lokal)
+ConeJoint	ConeJoint
+Conform to controller	Sesuaikan dengan pengontrol
+Connect	Hubungkan
+Connect…	Hubungkan…
+Constant Color	Warna konstan
+Container	Kontainer
+Continue	Lanjutkan
+Convex solid	Padat cembung
+Conveyor	Konveyor
+Copy	Salin
+Corridorfunnel	Corridorfunnel
+Could not start the export	Tidak dapat memulai ekspor
+Counter Clockwise	Berlawanan jarum jam
+Cover	Tutupi
+Create an animation to move the nodes beside this player	Buat animasi untuk memindahkan node di samping pemutar ini
+Cross	Silang
+Cube	Kubus
+Cubic	Kubik
+Custom	Kustom
+Custom Color	Warna kustom
+Custom Sky	Langit kustom
+Cut	Potong
+Cylinder	Silinder
+Cylinder (Local)	Silinder (Lokal)
+Damping	Redaman
+Dark	Gelap
+Dead zone	Zona mati
+Decal Atlas	Atlas dekal
+Decal Cluster	Kluster dekal
+Default	Standar
+Deferred	Tertunda
+Delete	Hapus
+Delete animation	Hapus animasi
+Delete key	Hapus kunci
+Dependencies	Dependensi
+Depth	Kedalaman
+Desktop	Desktop
+Directed Points	Titik terarah
+Direction	Arah
+Directional Shadow Map	Peta bayangan direksional
+Directional Shadow Splits	Pemisahan bayangan direksional
+Disable Mesh LOD	Nonaktifkan LOD mesh
+Disabled	Dinonaktifkan
+Disabled (Fastest)	Dinonaktifkan (Tercepat)
+Discard	Buang
+Distance	Jarak
+Do Nothing	Jangan lakukan apa pun
+Dominant	Dominan
+Dots	Titik
+Double-Sided	Dua sisi
+Double-click to add to the scene	Klik dua kali untuk menambahkan ke adegan
+Double-click to open	Klik dua kali untuk membuka
+Drag	Seret
+Drag Center	Seret Tengah
+Drag to turn, Shift-drag to slide, scroll to zoom	Seret untuk memutar, Shift-seret untuk menggeser, gulir untuk memperbesar
+Drags sideways	Diseret ke samping
+Drags up and down	Diseret naik dan turun
+Dual Paraboloid	Paraboloid Ganda
+Duplicate	Duplikat
+Dynamic	Dinamis
+Edge fade	Pudar tepi
+Edgecentered	Edgecentered
+Edges	Tepi
+Edit	Edit
+Edit script	Edit skrip
+Elastic	Elastis
+Ellipsis	Elipsis
+Ellipsis (6+ Characters)	Elipsis (6+ Karakter)
+Ellipsis (Always)	Elipsis (Selalu)
+Ellipsoid (Local)	Elipsoid (Lokal)
+Email	Email
+Emitting	Memancarkan
+Empty a cell of a layer	Kosongkan sel pada lapisan
+Empty scene	Adegan kosong
+Enabled	Diaktifkan
+End	Akhir
+End to Begin	Akhir ke awal
+Ends slowly	Berakhir perlahan
+Energy	Energi
+Enter is pressed in this field	Enter ditekan di kolom ini
+Environment	Lingkungan
+Even	Genap
+Every frame	Setiap bingkai
+Exclusive Fullscreen	Layar penuh eksklusif
+Expand	Perluas
+Expected {}	Diharapkan {}
+Expo	Eksponensial
+Export game	Ekspor game
+Export the model as a .glb file, or move it into the project	Ekspor model sebagai berkas .glb, atau pindahkan ke dalam proyek
+Exported {}	{} diekspor
+Exporting the game	Mengekspor game
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (Cepat)
+FSR 2.2 (Slow)	FSR 2.2 (Lambat)
+FXAA (Fast)	FXAA (Cepat)
+Far	Jauh
+Fastest	Tercepat
+Field of view	Sudut pandang
+File	Berkas
+File System	Sistem Berkas
+Files	Berkas
+Fill	Isi
+Fill (F)	Isi (F)
+Fill and expand	Isi dan perluas
+Filter	Filter
+First frame	Bingkai pertama
+Fit	Sesuaikan
+Fit Height	Sesuaikan tinggi
+Fit Height Proportional	Sesuaikan tinggi proporsional
+Fit Width	Sesuaikan lebar
+Fit Width Proportional	Sesuaikan lebar proporsional
+Fit to LineEdit	Sesuaikan dengan LineEdit
+Fit to Text	Sesuaikan dengan teks
+Fixed	Tetap
+Fixed Top Left	Kiri atas tetap
+Flip horizontally	Balik horizontal
+Flip vertically	Balik vertikal
+Floating	Mengambang
+Floats	Mengapung
+Floor hold	Tahan di lantai
+Following	Mengikuti
+Following a path	Mengikuti jalur
+Follows smoothly	Mengikuti dengan halus
+Font	Font
+Forbidden	Dilarang
+Force Continuous	Paksa kontinu
+Force Hide	Paksa sembunyikan
+Force Show	Paksa tampilkan
+Fractional	Pecahan
+Frame	Bingkai
+Frames	Bingkai
+Frames per second	Bingkai per detik
+Friction	Gesekan
+From	Dari
+From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
+Frozen	Dibekukan
+Frustum	Frustum
+Full	Penuh
+Full Rect	Persegi penuh
+Fullscreen	Layar penuh
+Function	Fungsi
+Function name	Nama fungsi
+Functions	Fungsi
+Game	Game
+Game view	Tampilan game
+General	Umum
+Give the layer a texture or a colour in the inspector	Beri lapisan tekstur atau warna di inspektor
+Give the signal and the function a name	Beri nama sinyal dan fungsi
+Glyphs (Layout Direction)	Glif (Arah tata letak)
+Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
+Glyphs (Right-to-Left)	Glif (Kanan ke kiri)
+Go to another scene	Pindah ke adegan lain
+Gravity	Gravitasi
+Green	Hijau
+Grounded	Menapak
+Group name	Nama grup
+Groups	Grup
+HCenter Wide	Tengah horizontal lebar
+Height	Tinggi
+Height Controls Width	Tinggi mengatur lebar
+Help	Bantuan
+Help Menu	Menu Bantuan
+Hidden	Tersembunyi
+Hidden and Collapsed	Tersembunyi dan diciutkan
+Hide	Sembunyikan
+High	Tinggi
+HingeJoint	HingeJoint
+Horizontal Resize	Ubah ukuran horizontal
+Horizontal Split	Pisah horizontal
+Humanoid	Humanoid
+I-Beam	Kursor teks
+Idle	Diam
+Ignore	Abaikan
+Ignore Size	Abaikan ukuran
+Image	Gambar
+Immediate	Langsung
+Imported {}	{} diimpor
+In	Masuk
+InOut	Masuk-Keluar
+Index	Indeks
+Inherit	Warisi
+Inherited	Diwarisi
+Inputs	Masukan
+Inspector	Inspektor
+Integer	Bilangan bulat
+Interface	Antarmuka
+Internal Buffer	Buffer internal
+Intersection	Irisan
+Inverse	Terbalik
+Inverse Square	Kuadrat terbalik
+Is on	Sedang aktif
+It cannot be moved there	Tidak dapat dipindahkan ke sana
+Joint	Sambungan
+Jumps	Melompat
+Keep	Pertahankan
+Keep Active	Pertahankan aktif
+Keep Aspect	Pertahankan rasio
+Keep Aspect Centered	Pertahankan rasio di tengah
+Keep Aspect Covered	Pertahankan rasio menutupi
+Keep Centered	Pertahankan di tengah
+Keep Height	Pertahankan tinggi
+Keep Size	Pertahankan ukuran
+Keep Width	Pertahankan lebar
+Keep the banner on screen	Pertahankan banner di layar
+KeepActive	KeepActive
+Keyboard shortcuts	Pintasan keyboard
+Kind	Jenis
+Kinematic	Kinematik
+Landscape	Lanskap
+Largest	Terbesar
+Last frame	Bingkai terakhir
+Layer	Lapisan
+Least braking	Pengereman terkecil
+Left	Kiri
+Left Hand	Tangan kiri
+Left Wide	Kiri lebar
+Left edge	Tepi kiri
+Left margin	Margin kiri
+Left to Right	Kiri ke kanan
+Left-to-Right	Kiri ke kanan
+Length	Panjang
+Lifetime	Masa hidup
+Light	Cahaya
+Light Only	Cahaya saja
+Light and Sky	Cahaya dan langit
+Lighting	Pencahayaan
+Limited	Terbatas
+Line	Garis
+Line {}	Baris {}
+Linear	Linear
+Linear Mipmap	Mipmap linear
+Linear Mipmap Anisotropic	Mipmap linear anisotropik
+Lines	Garis
+List	Daftar
+Listen to a signal of a node	Dengarkan sinyal sebuah node
+Loading banner	Banner pemuatan
+Local Billboard	Papan iklan lokal
+Logarithmic	Logaritmik
+Looks at	Melihat ke
+Loop	Loop
+Low	Rendah
+Made of	Terbuat dari
+Main Diagonal Resize	Ubah ukuran diagonal utama
+Main Thread	Thread utama
+Main menu	Menu utama
+Main scene	Adegan utama
+Make Static	Jadikan statis
+Margin	Margin
+Mass	Massa
+Material	Bahan
+Maximize	Maksimalkan
+Maximize First	Maksimalkan dulu
+Maximized	Dimaksimalkan
+Medium	Sedang
+Mesh	Mesh
+MetalFX (Spatial - Fast)	MetalFX (Spasial - Cepat)
+MetalFX (Temporal - Slow)	MetalFX (Temporal - Lambat)
+Metallic	Logam
+Middle	Tengah
+Minimize	Minimalkan
+Minimized	Diminimalkan
+Mirror	Cermin
+Mirror Clamp to Edge	Cermin Jepit ke tepi
+Mirrored Repeat	Ulang cermin
+Mix	Campur
+Moment (s)	Momen (dtk)
+More properties	Properti lainnya
+Most braking	Pengereman terbesar
+Motion Vectors	Vektor gerak
+Motor	Motor
+Move	Pindahkan
+Move (V)	Pindahkan (V)
+Move a character, sliding along walls	Gerakkan karakter, meluncur di sepanjang dinding
+Move a tile layer	Pindahkan lapisan tile
+Move to	Pindah ke
+Move until something is hit	Bergerak sampai mengenai sesuatu
+Moved; {} scenes updated	Dipindahkan; {} adegan diperbarui
+Moves	Bergerak
+Multi	Multi
+Multiline	Multibaris
+Name	Nama
+Near	Dekat
+Nearest	Terdekat
+Nearest (Fastest)	Terdekat (Tercepat)
+Nearest Mipmap	Mipmap terdekat
+Nearest Mipmap Anisotropic	Mipmap terdekat anisotropik
+Never	Jangan pernah
+Never Show	Jangan tampilkan
+New	Baru
+New action	Aksi baru
+New scene based on this one	Adegan baru berdasarkan ini
+New script	Skrip baru
+Next Frame	Bingkai berikutnya
+No errors	Tidak ada kesalahan
+No node matches	Tidak ada node yang cocok
+No variables here	Tidak ada variabel di sini
+Nodalia	Nodalia
+Node	Node
+None	Tidak ada
+None (Fast)	Tidak ada (Cepat)
+None set	Belum diatur
+Normal Buffer	Buffer normal
+Nothing closes this space in	Tidak ada yang menutup ruang ini
+Nothing is connected to this node's signals	Tidak ada yang terhubung ke sinyal node ini
+Nothing is selected	Tidak ada yang dipilih
+Number	Angka
+Occlusion Culling Buffer	Buffer occlusion culling
+Off	Mati
+Offset	Offset
+OmniLight3D Cluster	Kluster OmniLight3D
+On	Nyala
+On Hover	Saat disorot
+Once	Sekali
+Once (Fast)	Sekali (Cepat)
+One	Satu
+One shot	Sekali jalan
+One way	Satu arah
+Opaque Pre-Pass	Pra-pass buram
+Open	Buka
+Open Any	Buka apa pun
+Open File	Buka berkas
+Open Files	Buka berkas
+Open Folder	Buka folder
+Opened {}	{} dibuka
+Orbe scene	Adegan Orbe
+Oriented	Berorientasi
+Orthogonal	Ortogonal
+Orthogonal (Fast)	Ortogonal (Cepat)
+Out	Keluar
+OutIn	Keluar-Masuk
+Output	Keluaran
+Overdraw	Overdraw
+Overlay	Tumpang tindih
+PCF13 (Slow)	PCF13 (Lambat)
+PCF5 (Average)	PCF5 (Rata-rata)
+PSSM 2 Splits (Average)	PSSM 2 Pembagian (Rata-rata)
+PSSM 4 Splits (Slow)	PSSM 4 Pembagian (Lambat)
+Paint (B)	Cat (B)
+Paint tiles	Cat tile
+Painting with the layer's colour	Mengecat dengan warna lapisan
+Parent	Induk
+Part of Nodalia · Creator	Bagian dari Nodalia · Creator
+Particles	Partikel
+Pass (Propagate Up)	Lewatkan (Sebarkan ke atas)
+Pass through	Tembus
+Password	Kata sandi
+Paste inside	Tempel di dalam
+Path	Jalur
+Pausable	Dapat dijeda
+Perspective	Perspektif
+Phone	Ponsel
+Physics	Fisika
+Pick a node in the scene or in the view	Pilih node di adegan atau di tampilan
+PinJoint	PinJoint
+Pixels	Piksel
+Plane	Bidang
+Play	Putar
+Play a sound	Putar suara
+Play on start	Putar saat mulai
+Play or stop	Putar atau hentikan
+Playing	Memutar
+Plays	Memutar
+Point	Titik
+Pointing Hand	Tangan menunjuk
+Points	Titik
+Polite	Sopan
+Polygon	Poligon
+Position	Posisi
+Preferences	Preferensi
+Project	Proyek
+Project name	Nama proyek
+Project settings	Pengaturan proyek
+Properties	Properti
+Push a rigid body	Dorong benda kaku
+Put a scene in the game	Taruh adegan di dalam game
+Put a tile in a layer	Taruh tile di dalam lapisan
+Put it in the open scene	Taruh di adegan yang terbuka
+Quad	Quad
+Quart	Kuarta
+Quaternion	Kuaternion
+Quint	Kuinta
+Radius	Radius
+Range	Jangkauan
+Ray	Sinar
+Reaches	Mencapai
+Read a property of a node	Baca properti sebuah node
+Recessive	Resesif
+Rect	Persegi
+Rectangle	Persegi panjang
+Rectangle (R)	Persegi panjang (R)
+Red	Merah
+Redo	Ulangi
+ReflectionProbe Cluster	Kluster ReflectionProbe
+Remove	Hapus
+Remove a point	Hapus sebuah titik
+Rename	Ganti nama
+Renamed; {} scenes updated	Diganti namanya; {} adegan diperbarui
+Repeat	Ulangi
+Repeats	Mengulangi
+Replace	Ganti
+Replace all	Ganti semua
+Replace with	Ganti dengan
+Replace-Combine	Ganti-Gabung
+Reserve	Cadangkan
+Reset	Atur ulang
+Resources	Sumber daya
+Restore	Pulihkan
+Reverse Lifetime	Masa hidup terbalik
+Right	Kanan
+Right Hand	Tangan kanan
+Right Wide	Kanan lebar
+Right click	Klik kanan
+Right edge	Tepi kanan
+Right margin	Margin kanan
+Right to Left	Kanan ke kiri
+Right-to-Left	Kanan ke kiri
+Ring	Cincin
+Rotation	Rotasi
+Rotation Only	Rotasi saja
+Roughness	Kekasaran
+Round	Bulat
+Row	Baris
+Rows	Baris
+SDFGI Cascades	Kaskade SDFGI
+SDFGI Probes	Probe SDFGI
+SMAA (Average)	SMAA (Rata-rata)
+Sample	Sampel
+Save	Simpan
+Save as	Simpan sebagai
+Save project	Simpan proyek
+Save the scene before exporting the game	Simpan adegan sebelum mengekspor game
+Save the scene before opening another one	Simpan adegan sebelum membuka adegan lain
+Save the scene before renaming files	Simpan adegan sebelum mengganti nama berkas
+Save the scene before renaming or moving files	Simpan adegan sebelum mengganti nama atau memindahkan berkas
+Save the scene first, so the model has a project to go in	Simpan adegan dulu, agar model punya proyek untuk ditempatkan
+Save the scene to see its project's files	Simpan adegan untuk melihat berkas proyeknya
+Saved {}	{} disimpan
+Scale	Skala
+Scene	Adegan
+Scene Luminance	Luminansi adegan
+Scene file	Berkas adegan
+Scene inside	Adegan di dalam
+Scene settings	Pengaturan adegan
+Scenes to import	Adegan yang akan diimpor
+Script	Skrip
+Scroll Pans	Gulir menggeser
+Scroll Zooms	Gulir memperbesar
+Search	Cari
+Search (Ctrl+F)	Cari (Ctrl+F)
+Search nodes	Cari node
+Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
+Seconds since the game began	Detik sejak game dimulai
+Segment	Segmen
+Segments	Segmen
+Select a node beside the player to key it	Pilih node di samping pemutar untuk memberinya kunci
+Select a node to write its script	Pilih node untuk menulis skripnya
+Select a node, put the playhead on a moment and press Add key	Pilih node, letakkan playhead pada suatu momen, lalu tekan Tambah kunci
+Self	Diri sendiri
+Shadow Atlas	Atlas bayangan
+Shadows	Bayangan
+Shadows Only	Bayangan saja
+Shape	Bentuk
+Sharp	Tajam
+Show	Tampilkan
+Show Active Only	Tampilkan yang aktif saja
+Show Always	Selalu tampilkan
+Show Never	Jangan pernah tampilkan
+Signal	Sinyal
+Signals	Sinyal
+Sine	Sinus
+Single	Tunggal
+Size	Ukuran
+Size at the end	Ukuran di akhir
+Skip parent	Lewati induk
+Sky Only	Langit saja
+SliderJoint	SliderJoint
+Slow at both ends	Lambat di kedua ujung
+Slowest	Paling lambat
+Smallest	Terkecil
+Smart	Pintar
+Smooth	Halus
+Snap to the grid while dragging	Tempel ke kisi saat diseret
+Softness	Kelembutan
+Solid	Padat
+Solids	Benda padat
+Sound	Suara
+Sound file	Berkas suara
+Source code	Kode sumber
+SpecificBone	SpecificBone
+Speed	Kecepatan
+Sphere	Bola
+Sphere Surface	Permukaan bola
+Spin	Putar
+SpotLight3D Cluster	Kluster SpotLight3D
+Spread	Sebaran
+Spring	Pegas
+Sprite	Sprite
+Start	Mulai
+Starting…	Memulai…
+Starts at	Mulai pada
+Starts slowly	Mulai perlahan
+Static	Statis
+Steepest	Paling curam
+Steps	Langkah
+Stereo	Stereo
+Stiffness	Kekakuan
+Stop	Hentikan
+Stop listening to it	Berhenti mendengarkannya
+Stopped at line {}	Berhenti di baris {}
+Straight	Lurus
+Stream	Aliran
+Strength	Kekuatan
+Stretch	Regangkan
+Sub Thread	Sub thread
+Subdivide	Bagi
+Subtract	Kurangi
+Subtraction	Pengurangan
+Surface	Permukaan
+Surround	Surround
+Swing	Ayun
+System	Sistem
+Tab to write it	Tab untuk menulisnya
+Take a node out of the game	Keluarkan node dari game
+Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
+Tell whoever is connected	Beri tahu siapa pun yang terhubung
+Text	Teks
+Texture	Tekstur
+That file is not in the project	Berkas itu tidak ada di proyek
+That name cannot be used	Nama itu tidak dapat digunakan
+The engine calls	Mesin memanggil
+The export stopped	Ekspor dihentikan
+The first thing between two points	Hal pertama di antara dua titik
+The function {} is written twice	Fungsi {} ditulis dua kali
+The layer holds no more tiles	Lapisan tidak memuat tile lagi
+The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
+The navigation agent arrives	Agen navigasi tiba
+The nodes of a group	Node-node dalam grup
+The player is missing: {}	Pemutar hilang: {}
+The project file keeps its name	Berkas proyek mempertahankan namanya
+The project file stays where it is	Berkas proyek tetap di tempatnya
+The scene	Adegan
+The text of this field changes	Teks di kolom ini berubah
+The tile sheet is not loaded	Lembar tile belum dimuat
+The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
+The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+Theme	Tema
+There are too many models with that name	Terlalu banyak model dengan nama itu
+There is already a file with that name	Sudah ada berkas dengan nama itu
+There is no node to paste	Tidak ada node untuk ditempel
+This button is pressed	Tombol ini ditekan
+This button is switched	Tombol ini dihidupkan
+This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan
+This node	Node ini
+This node is in no group	Node ini tidak ada di grup mana pun
+This platform has no player to export with	Platform ini tidak memiliki pemutar untuk diekspor
+This script comes from another engine and does not run here	Skrip ini berasal dari mesin lain dan tidak berjalan di sini
+This slider or bar changes	Penggeser atau bilah ini berubah
+This timer runs out	Pengatur waktu ini habis
+Thumbnails	Miniatur
+Tile	Tile
+Tile Fit	Sesuaikan tile
+Tile size	Ukuran tile
+Tiles	Tile
+Timeline	Linimasa
+Timer	Pengatur waktu
+Tint	Rona
+To	Ke
+Toggle	Alihkan
+Top	Atas
+Top Left	Kiri atas
+Top Right	Kanan atas
+Top Wide	Atas lebar
+Top and Left	Atas dan kiri
+Top edge	Tepi atas
+Top margin	Margin atas
+Top radius	Radius atas
+Top to Bottom	Atas ke bawah
+TouchScreen Only	Layar sentuh saja
+Trails	Jejak
+Transform	Transformasi
+Trim Characters	Potong karakter
+Trim Nothing	Jangan potong
+Trim Words	Potong kata
+Turns from	Berputar dari
+Turns to	Berputar ke
+Turns with the path	Berputar mengikuti jalur
+Twist	Puntir
+Uncontrolled	Tidak terkendali
+Undo	Urungkan
+Unexpected character {}	Karakter tak terduga {}
+Union	Gabungan
+Unobstructed	Tanpa halangan
+Unsaved changes	Perubahan belum disimpan
+Unshaded	Tanpa bayangan
+Until ready	Sampai siap
+Untitled	Tanpa judul
+Untitled scene	Adegan tanpa judul
+Upright	Tegak
+Use Add node to start building your game.	Gunakan Tambah node untuk mulai membangun game Anda.
+User Data	Data pengguna
+VCenter Wide	Tengah vertikal lebar
+Value	Nilai
+Velocity	Kecepatan
+Version {}	Versi {}
+Vertical	Vertikal
+Vertical Resize	Ubah ukuran vertikal
+Vertical Split	Pisah vertikal
+View Depth	Kedalaman tampilan
+Viewport	Viewport
+Visible	Terlihat
+Volume	Volume
+VoxelGI Albedo	Albedo VoxelGI
+VoxelGI Emission	Emisi VoxelGI
+VoxelGI Lighting	Pencahayaan VoxelGI
+VoxelGI/SDFGI Buffer	Buffer VoxelGI/SDFGI
+Wait	Tunggu
+Wait time	Waktu tunggu
+Walks	Berjalan
+Way out	Jalan keluar
+Website	Situs web
+What the game prints appears here	Yang dicetak game muncul di sini
+When Moved (Fast)	Saat dipindahkan (Cepat)
+When Parent Visible	Saat induk terlihat
+When Paused	Saat dijeda
+When Touched	Saat disentuh
+When Visible	Saat terlihat
+When the node enters the game	Saat node masuk ke game
+Where the pointer is	Tempat penunjuk berada
+Whether a character stands on the floor	Apakah karakter berdiri di lantai
+Whether an action is held	Apakah sebuah aksi ditahan
+Whether an action was just pressed	Apakah sebuah aksi baru saja ditekan
+Whether an action was just released	Apakah sebuah aksi baru saja dilepas
+Whether there is a node there	Apakah ada node di sana
+While playing, {}	Saat memutar, {}
+Width	Lebar
+Width Controls Height	Lebar mengatur tinggi
+Window Menu	Menu Jendela
+Window controls	Kontrol jendela
+Windowed	Dalam jendela
+Wireframe	Kerangka kawat
+Word	Kata
+Word (Smart)	Kata (Pintar)
+Word Ellipsis	Elipsis kata
+Word Ellipsis (6+ Characters)	Elipsis kata (6+ Karakter)
+Word Ellipsis (Always)	Elipsis kata (Selalu)
+Words	Kata
+World (Global)	Dunia (Global)
+Wrap	Bungkus
+Write its own script	Tulis skripnya sendiri
+Write to the output	Tulis ke keluaran
+X-Axis	Sumbu X
+Y-Axis	Sumbu Y
+Y-Billboard	Papan iklan Y
+Z-Axis	Sumbu Z
+Zero	Nol
+Zoom	Perbesar
+a function name	nama fungsi
+a loop variable	variabel loop
+a name after `.`	nama setelah `.`
+a node that is gone	node yang sudah hilang
+a parameter name	nama parameter
+a variable name	nama variabel
+animation	animasi
+bad number	angka tidak valid
+cannot assign to this	tidak dapat diberi nilai
+expected `,` or a closing bracket	diharapkan `,` atau tanda kurung tutup
+expected an expression	diharapkan sebuah ekspresi
+expected the end of the statement	diharapkan akhir pernyataan
+files	berkas
+functions can only be defined at the top level	fungsi hanya dapat didefinisikan di tingkat teratas
+integer is too large	bilangan bulat terlalu besar
+missing `}`	`}` hilang
+nested too deeply	bersarang terlalu dalam
+notes	catatan
+script is too large	skrip terlalu besar
+string literal is too long	literal string terlalu panjang
+unknown escape	escape tidak dikenal
+unterminated string	string tidak ditutup
+{} has no script yet	{} belum memiliki skrip
+{} nodes picked: changes go to those of this class	{} node dipilih: perubahan diterapkan ke node dari kelas ini
+{}: the file is too large	{}: berkas terlalu besar

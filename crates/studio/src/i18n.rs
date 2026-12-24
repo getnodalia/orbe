@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
-//! Interface text. English is the key; Spanish comes from the sorted table below.
+//! Interface text. English is the key; Spanish comes from the sorted table below and the other
+//! languages of the Nodalia suite from `i18n/<code>.tsv` (English, a tab, the translation).
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 /// Spanish texts by their English key, sorted by key (a test checks it).
 const SPANISH: &[(&str, &str)] = &[
@@ -1079,37 +1083,116 @@ const SPANISH: &[(&str, &str)] = &[
     ),
 ];
 
-/// The interface's language, for the shared banner's own texts.
-pub fn language() -> &'static str {
-    if spanish() {
-        "es"
-    } else {
-        "en"
+/// The languages with a catalog of their own; English is the source and Spanish is [`SPANISH`].
+const CATALOGS: [&str; 28] = [
+    "ar", "bg", "bs", "cs", "da", "de", "fi", "fr", "he", "hu", "id", "it", "ja", "ka", "ko", "nb",
+    "nl", "pl", "pt-br", "ro", "ru", "sr", "sv", "tr", "uk", "vi", "zh-hans", "zh-hant",
+];
+
+fn catalog_text(code: &str) -> &'static str {
+    match code {
+        "ar" => include_str!("i18n/ar.tsv"),
+        "bg" => include_str!("i18n/bg.tsv"),
+        "bs" => include_str!("i18n/bs.tsv"),
+        "cs" => include_str!("i18n/cs.tsv"),
+        "da" => include_str!("i18n/da.tsv"),
+        "de" => include_str!("i18n/de.tsv"),
+        "fi" => include_str!("i18n/fi.tsv"),
+        "fr" => include_str!("i18n/fr.tsv"),
+        "he" => include_str!("i18n/he.tsv"),
+        "hu" => include_str!("i18n/hu.tsv"),
+        "id" => include_str!("i18n/id.tsv"),
+        "it" => include_str!("i18n/it.tsv"),
+        "ja" => include_str!("i18n/ja.tsv"),
+        "ka" => include_str!("i18n/ka.tsv"),
+        "ko" => include_str!("i18n/ko.tsv"),
+        "nb" => include_str!("i18n/nb.tsv"),
+        "nl" => include_str!("i18n/nl.tsv"),
+        "pl" => include_str!("i18n/pl.tsv"),
+        "pt-br" => include_str!("i18n/pt-br.tsv"),
+        "ro" => include_str!("i18n/ro.tsv"),
+        "ru" => include_str!("i18n/ru.tsv"),
+        "sr" => include_str!("i18n/sr.tsv"),
+        "sv" => include_str!("i18n/sv.tsv"),
+        "tr" => include_str!("i18n/tr.tsv"),
+        "uk" => include_str!("i18n/uk.tsv"),
+        "vi" => include_str!("i18n/vi.tsv"),
+        "zh-hans" => include_str!("i18n/zh-hans.tsv"),
+        "zh-hant" => include_str!("i18n/zh-hant.tsv"),
+        _ => "",
     }
 }
 
-/// Whether the interface should be Spanish: `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
-pub fn spanish() -> bool {
-    ["ORBE_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
-        .iter()
-        .filter_map(|k| std::env::var(k).ok())
-        .find(|v| !v.is_empty())
-        .is_some_and(|v| v.to_ascii_lowercase().starts_with("es"))
+/// A catalog's rows, read once.
+fn catalog(code: &str) -> Option<&'static HashMap<&'static str, &'static str>> {
+    static ROWS: [OnceLock<HashMap<&str, &str>>; CATALOGS.len()] =
+        [const { OnceLock::new() }; CATALOGS.len()];
+    let index = CATALOGS.iter().position(|&c| c == code)?;
+    ROWS.get(index).map(|cell| {
+        cell.get_or_init(|| {
+            catalog_text(code)
+                .lines()
+                .filter_map(|l| l.split_once('\t'))
+                .collect()
+        })
+    })
+}
+
+/// The code a locale tag (`de`, `pt_BR.UTF-8`, `zh-Hant-TW`) names; `en` when there is none.
+fn from_tag(tag: &str) -> &'static str {
+    let tag = tag.split(':').next().unwrap_or_default();
+    let tag = tag.trim().to_ascii_lowercase();
+    let mut parts = tag.split(['-', '_', '.', '@']);
+    match parts.next().unwrap_or_default() {
+        "es" => "es",
+        "nb" | "nn" | "no" => "nb",
+        "iw" => "he",
+        "in" => "id",
+        "pt" => "pt-br",
+        "zh" => {
+            let rest: Vec<&str> = parts.collect();
+            let has = |t: &str| rest.contains(&t);
+            if has("hant") || (!has("hans") && (has("tw") || has("hk") || has("mo"))) {
+                "zh-hant"
+            } else {
+                "zh-hans"
+            }
+        }
+        other => CATALOGS
+            .iter()
+            .find(|&&c| c == other)
+            .copied()
+            .unwrap_or("en"),
+    }
+}
+
+/// The interface language's code, from `ORBE_LANG`, then `LC_ALL`, `LC_MESSAGES`, `LANG`.
+pub fn language() -> &'static str {
+    static CURRENT: OnceLock<&str> = OnceLock::new();
+    CURRENT.get_or_init(|| {
+        ["ORBE_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+            .iter()
+            .filter_map(|k| std::env::var(k).ok())
+            .find(|v| !v.is_empty())
+            .map_or("en", |v| from_tag(&v))
+    })
 }
 
 /// `text` in the interface language.
 pub fn tr(text: &str) -> String {
-    translate(text, spanish())
+    translate(text, language())
 }
 
-/// `text` in Spanish when `es`, else as written.
-pub fn translate(text: &str, es: bool) -> String {
-    if es {
+/// `text` in the language of `code`, else as written.
+pub fn translate(text: &str, code: &str) -> String {
+    if code == "es" {
         if let Ok(i) = SPANISH.binary_search_by(|(k, _)| (*k).cmp(text)) {
             if let Some((_, v)) = SPANISH.get(i) {
                 return (*v).to_string();
             }
         }
+    } else if let Some(v) = catalog(code).and_then(|c| c.get(text)) {
+        return (*v).to_string();
     }
     text.to_string()
 }
@@ -1137,8 +1220,40 @@ mod tests {
 
     #[test]
     fn unknown_texts_stay_in_english() {
-        assert_eq!(translate("Hello", true), "Hello");
-        assert_eq!(translate("Undo", true), "Deshacer");
-        assert_eq!(translate("Undo", false), "Undo");
+        assert_eq!(translate("Hello", "es"), "Hello");
+        assert_eq!(translate("Undo", "es"), "Deshacer");
+        assert_eq!(translate("Undo", "en"), "Undo");
+    }
+
+    #[test]
+    fn locale_tags_choose_the_language() {
+        for (tag, code) in [
+            ("de-DE", "de"),
+            ("pt_BR.UTF-8", "pt-br"),
+            ("es_ES", "es"),
+            ("nn_NO", "nb"),
+            ("zh-CN", "zh-hans"),
+            ("zh_TW.UTF-8", "zh-hant"),
+            ("et-EE", "en"),
+        ] {
+            assert_eq!(from_tag(tag), code, "{tag}");
+        }
+    }
+
+    /// A string added without its rows shows in English; a row that exists must be usable.
+    #[test]
+    fn catalog_rows_keep_their_placeholders() {
+        for code in CATALOGS {
+            let rows = catalog(code).expect(code);
+            assert!(!rows.is_empty(), "{code}");
+            for (english, text) in rows {
+                assert!(!text.is_empty(), "{code}: {english}");
+                assert_eq!(
+                    text.matches("{}").count(),
+                    english.matches("{}").count(),
+                    "{code}: {english}"
+                );
+            }
+        }
     }
 }

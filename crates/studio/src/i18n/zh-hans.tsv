@@ -1,0 +1,840 @@
+1 Shadow	1 个阴影
+1024 Shadows	1024 个阴影
+16 Shadows	16 个阴影
+16x (Slow)	16×（慢）
+256 Shadows	256 个阴影
+2D	2D
+2× (Average)	2×（中等）
+2× (Faster)	2×（较快）
+3D	3D
+3D model	3D 模型
+3D model from a file…	从文件导入 3D 模型…
+4 Shadows	4 个阴影
+4× (Fast)	4×（快）
+4× (Slow)	4×（慢）
+64 Shadows	64 个阴影
+6DOFJoint	6DOFJoint
+8× (Average)	8×（中等）
+8× (Slowest)	8×（最慢）
+A body or area comes into this area	物体或区域进入此区域
+A body or area leaves this area	物体或区域离开此区域
+A direction from four actions	四个动作中的一个方向
+A number at random between two	两个数之间的随机数
+A scene cannot hold itself	场景不能包含它自己
+A script can call	脚本可以调用
+About {}	关于 {}
+Absolute	绝对
+Accessibility	无障碍
+Active	活动
+Add	添加
+Add Upward Velocity	添加向上速度
+Add Velocity	添加速度
+Add action	添加动作
+Add autoload	添加自动加载
+Add key	添加关键帧
+Add node	添加节点
+Add property	添加属性
+Add to group	添加到分组
+Added {}	已添加 {}
+Align	对齐
+Align to Velocity	沿速度对齐
+All	全部
+All at once	一次全部
+Alpha	Alpha
+Alpha Edge Blend	Alpha 边缘混合
+Alpha Edge Clip	Alpha 边缘裁剪
+Alpha Hash	Alpha 哈希
+Always	始终
+Always (Slow)	始终（慢）
+Always Show	始终显示
+Ambient light	环境光
+Amount	数量
+An item of this list is chosen	从此列表中随机选择一项
+Anchors	锚点
+Angle	角度
+Animating	动画中
+Animation	动画
+Another scene…	其他场景…
+Another tab is shown	显示另一个标签页
+Any	任意
+Appearance	外观
+Application Menu	应用程序菜单
+Arbitrary	任意
+Area	区域
+AreaLight3D Atlas	AreaLight3D 图集
+AreaLight3D Cluster	AreaLight3D 簇
+Arrow	箭头
+Assertive	强势
+At rest	静止
+At the end	在末尾
+At the end and expand	在末尾并扩展
+At the start	在开头
+Attenuation	衰减
+Auto	自动
+Autoloads	自动加载
+Autoplay	自动播放
+Autostart	自动启动
+Back	后退
+Base colour	基础颜色
+Based on Application Locale	跟随应用程序语言
+Based on System Locale	跟随系统语言
+Basis	基础
+Before every physics step	每个物理步骤之前
+Begin	开始
+Begin to End	从开始到结束
+Bevel	斜面
+Bilinear (Fastest)	双线性（最快）
+Bilinear (Left and Right)	双线性（左右）
+Bilinear (Top and Bottom)	双线性（上下）
+Billboard	公告板
+Block	块
+Blue	蓝色
+Body A	物体 A
+Body B	物体 B
+Both	两者
+Both sides	双面
+Bottom	底部
+Bottom Left	左下
+Bottom Right	右下
+Bottom Wide	底部宽
+Bottom and Right	底部和右侧
+Bottom edge	底边
+Bottom margin	下边距
+Bottom to Top	从下到上
+Bounce	弹跳
+Boundary	边界
+Boundless ground	无限地面
+Box	盒体
+Box (Local)	盒体（局部）
+Busy	忙碌
+Button Press	按钮按下
+Button Release	按钮释放
+Call a function	调用函数
+Call a function later	稍后调用函数
+Call a function of another script	调用其他脚本的函数
+Calls and sounds	调用和声音
+Camera	摄像机
+Can Drop	可放置
+Can be seen	可见
+Cancel	取消
+Cannot find the editor's folder	找不到编辑器文件夹
+Canvas Items	画布项
+Capsule	胶囊体
+Cast Ray	投射射线
+Cast Shape	投射形状
+Center	居中
+Center Bottom	底部居中
+Center Left	左侧居中
+Center Right	右侧居中
+Center Top	顶部居中
+Center of Main Window Screen	主窗口所在屏幕的中心
+Center of Other Screen	其他屏幕的中心
+Center of Primary Screen	主屏幕的中心
+Center of Screen With Keyboard Focus	拥有键盘焦点的屏幕中心
+Center of Screen With Mouse Pointer	鼠标指针所在屏幕的中心
+Centered	居中
+Centred	居中
+Centred and expand	居中并扩展
+Change a property of a node	更改节点的属性
+Character	角色
+Characters After Shaping	整形后的字符
+Characters Before Shaping	整形前的字符
+Circ	Circ
+Circle	圆形
+Clamp to Border	夹紧到边界
+Clamp to Edge	夹紧到边缘
+Click	点击
+Clip + Draw	裁剪 + 绘制
+Clip Only	仅裁剪
+Clockwise	顺时针
+Clockwise and Counter Clockwise	顺时针和逆时针
+Close	关闭
+Closed	已关闭
+Collision	碰撞
+Colour	颜色
+Colour at the end	末端颜色
+Columns	列
+Combine	合并
+Combine-Replace	合并替换
+Cone (Local)	圆锥体（局部）
+ConeJoint	ConeJoint
+Conform to controller	适应控制器
+Connect	连接
+Connect…	连接…
+Constant Color	恒定颜色
+Container	容器
+Continue	继续
+Convex solid	凸实体
+Conveyor	传送带
+Copy	复制
+Corridorfunnel	Corridorfunnel
+Could not start the export	无法开始导出
+Counter Clockwise	逆时针
+Cover	覆盖
+Create an animation to move the nodes beside this player	创建动画，使节点随此播放器一起移动
+Cross	十字
+Cube	立方体
+Cubic	三次
+Custom	自定义
+Custom Color	自定义颜色
+Custom Sky	自定义天空
+Cut	剪切
+Cylinder	圆柱体
+Cylinder (Local)	圆柱体（局部）
+Damping	阻尼
+Dark	深色
+Dead zone	死区
+Decal Atlas	贴花图集
+Decal Cluster	贴花簇
+Default	默认
+Deferred	延迟
+Delete	删除
+Delete animation	删除动画
+Delete key	删除关键帧
+Dependencies	依赖项
+Depth	深度
+Desktop	桌面
+Directed Points	定向点
+Direction	方向
+Directional Shadow Map	定向阴影贴图
+Directional Shadow Splits	定向阴影分割
+Disable Mesh LOD	禁用网格 LOD
+Disabled	已禁用
+Disabled (Fastest)	已禁用（最快）
+Discard	丢弃
+Distance	距离
+Do Nothing	不执行任何操作
+Dominant	主导
+Dots	点
+Double-Sided	双面
+Double-click to add to the scene	双击以添加到场景
+Double-click to open	双击以打开
+Drag	拖动
+Drag Center	从中心拖动
+Drag to turn, Shift-drag to slide, scroll to zoom	拖动以旋转，Shift + 拖动以平移，滚动以缩放
+Drags sideways	左右拖动
+Drags up and down	上下拖动
+Dual Paraboloid	双抛物面
+Duplicate	复制
+Dynamic	动态
+Edge fade	边缘淡出
+Edgecentered	Edgecentered
+Edges	边缘
+Edit	编辑
+Edit script	编辑脚本
+Elastic	弹性
+Ellipsis	省略号
+Ellipsis (6+ Characters)	省略号（6 个及以上字符）
+Ellipsis (Always)	省略号（始终）
+Ellipsoid (Local)	椭球体（局部）
+Email	电子邮件
+Emitting	发射中
+Empty a cell of a layer	清空图层中的一个单元格
+Empty scene	空场景
+Enabled	已启用
+End	结束
+End to Begin	从结束到开始
+Ends slowly	缓慢结束
+Energy	能量
+Enter is pressed in this field	在此字段中按下了 Enter
+Environment	环境
+Even	偶数
+Every frame	每帧
+Exclusive Fullscreen	独占全屏
+Expand	展开
+Expected {}	应为 {}
+Expo	指数
+Export game	导出游戏
+Export the model as a .glb file, or move it into the project	将模型导出为 .glb 文件，或将其移入项目
+Exported {}	已导出 {}
+Exporting the game	正在导出游戏
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0（快）
+FSR 2.2 (Slow)	FSR 2.2（慢）
+FXAA (Fast)	FXAA（快）
+Far	远
+Fastest	最快
+Field of view	视野
+File	文件
+File System	文件系统
+Files	文件
+Fill	填充
+Fill (F)	填充 (F)
+Fill and expand	填充并扩展
+Filter	筛选
+First frame	第一帧
+Fit	适应
+Fit Height	适应高度
+Fit Height Proportional	按比例适应高度
+Fit Width	适应宽度
+Fit Width Proportional	按比例适应宽度
+Fit to LineEdit	适应 LineEdit
+Fit to Text	适应文本
+Fixed	固定
+Fixed Top Left	固定在左上角
+Flip horizontally	水平翻转
+Flip vertically	垂直翻转
+Floating	浮动
+Floats	浮动
+Floor hold	在地面上保持
+Following	跟随
+Following a path	沿路径跟随
+Follows smoothly	平滑跟随
+Font	字体
+Forbidden	禁止
+Force Continuous	强制连续
+Force Hide	强制隐藏
+Force Show	强制显示
+Fractional	小数
+Frame	帧
+Frames	帧
+Frames per second	每秒帧数
+Friction	摩擦
+From	从
+From -1 to 1 between two actions	两个动作之间从 -1 到 1
+Frozen	冻结
+Frustum	截头棱锥体
+Full	完整
+Full Rect	完整矩形
+Fullscreen	全屏
+Function	函数
+Function name	函数名
+Functions	函数
+Game	游戏
+Game view	游戏视图
+General	常规
+Give the layer a texture or a colour in the inspector	在检查器中为图层设置纹理或颜色
+Give the signal and the function a name	为信号和函数命名
+Glyphs (Layout Direction)	字形（排版方向）
+Glyphs (Left-to-Right)	字形（从左到右）
+Glyphs (Right-to-Left)	字形（从右到左）
+Go to another scene	转到另一个场景
+Gravity	重力
+Green	绿色
+Grounded	落地
+Group name	分组名称
+Groups	分组
+HCenter Wide	水平居中，宽
+Height	高度
+Height Controls Width	高度决定宽度
+Help	帮助
+Help Menu	帮助菜单
+Hidden	隐藏
+Hidden and Collapsed	隐藏并折叠
+Hide	隐藏
+High	高
+HingeJoint	HingeJoint
+Horizontal Resize	水平调整大小
+Horizontal Split	水平分割
+Humanoid	人形
+I-Beam	工字形光标
+Idle	空闲
+Ignore	忽略
+Ignore Size	忽略大小
+Image	图像
+Immediate	立即
+Imported {}	已导入 {}
+In	内部
+InOut	InOut
+Index	索引
+Inherit	继承
+Inherited	已继承
+Inputs	输入
+Inspector	检查器
+Integer	整数
+Interface	界面
+Internal Buffer	内部缓冲区
+Intersection	交集
+Inverse	反向
+Inverse Square	平方反比
+Is on	已开启
+It cannot be moved there	无法移动到那里
+Joint	关节
+Jumps	跳跃
+Keep	保留
+Keep Active	保持活动
+Keep Aspect	保持宽高比
+Keep Aspect Centered	保持宽高比并居中
+Keep Aspect Covered	保持宽高比并覆盖
+Keep Centered	保持居中
+Keep Height	保持高度
+Keep Size	保持大小
+Keep Width	保持宽度
+Keep the banner on screen	让横幅保持在屏幕上
+KeepActive	KeepActive
+Keyboard shortcuts	键盘快捷键
+Kind	类型
+Kinematic	运动学
+Landscape	横向
+Largest	最大
+Last frame	最后一帧
+Layer	图层
+Least braking	最小制动
+Left	左
+Left Hand	左手
+Left Wide	左侧，宽
+Left edge	左边缘
+Left margin	左边距
+Left to Right	从左到右
+Left-to-Right	从左到右
+Length	长度
+Lifetime	生命周期
+Light	光照
+Light Only	仅光照
+Light and Sky	光照和天空
+Lighting	照明
+Limited	受限
+Line	线
+Line {}	第 {} 行
+Linear	线性
+Linear Mipmap	线性 mipmap
+Linear Mipmap Anisotropic	线性各向异性 mipmap
+Lines	线条
+List	列表
+Listen to a signal of a node	监听节点的信号
+Loading banner	加载横幅
+Local Billboard	局部公告板
+Logarithmic	对数
+Looks at	注视
+Loop	循环
+Low	低
+Made of	由…组成
+Main Diagonal Resize	沿主对角线调整大小
+Main Thread	主线程
+Main menu	主菜单
+Main scene	主场景
+Make Static	设为静态
+Margin	边距
+Mass	质量
+Material	材质
+Maximize	最大化
+Maximize First	优先最大化
+Maximized	已最大化
+Medium	中
+Mesh	网格
+MetalFX (Spatial - Fast)	MetalFX（空间 - 快）
+MetalFX (Temporal - Slow)	MetalFX（时间 - 慢）
+Metallic	金属
+Middle	中间
+Minimize	最小化
+Minimized	已最小化
+Mirror	镜像
+Mirror Clamp to Edge	边缘夹紧镜像
+Mirrored Repeat	重复镜像
+Mix	混合
+Moment (s)	时刻（秒）
+More properties	更多属性
+Most braking	最大制动
+Motion Vectors	运动矢量
+Motor	电机
+Move	移动
+Move (V)	移动 (V)
+Move a character, sliding along walls	移动角色，沿墙滑动
+Move a tile layer	移动瓦片图层
+Move to	移动到
+Move until something is hit	移动直到碰到某物
+Moved; {} scenes updated	已移动；已更新 {} 个场景
+Moves	移动
+Multi	多个
+Multiline	多行
+Name	名称
+Near	近
+Nearest	最近
+Nearest (Fastest)	最近（最快）
+Nearest Mipmap	最近 mipmap
+Nearest Mipmap Anisotropic	最近各向异性 mipmap
+Never	从不
+Never Show	从不显示
+New	新建
+New action	新建动作
+New scene based on this one	基于此场景新建场景
+New script	新建脚本
+Next Frame	下一帧
+No errors	没有错误
+No node matches	没有匹配的节点
+No variables here	此处没有变量
+Nodalia	Nodalia
+Node	节点
+None	无
+None (Fast)	无（快）
+None set	未设置
+Normal Buffer	法线缓冲区
+Nothing closes this space in	没有东西能封闭此空间
+Nothing is connected to this node's signals	此节点的信号未连接任何内容
+Nothing is selected	未选择任何内容
+Number	数字
+Occlusion Culling Buffer	遮挡剔除缓冲区
+Off	关
+Offset	偏移
+OmniLight3D Cluster	OmniLight3D 簇
+On	开
+On Hover	悬停时
+Once	一次
+Once (Fast)	一次（快）
+One	一
+One shot	单次
+One way	单向
+Opaque Pre-Pass	不透明预通道
+Open	打开
+Open Any	打开任意
+Open File	打开文件
+Open Files	打开文件
+Open Folder	打开文件夹
+Opened {}	已打开 {}
+Orbe scene	Orbe 场景
+Oriented	定向
+Orthogonal	正交
+Orthogonal (Fast)	正交（快）
+Out	向外
+OutIn	OutIn
+Output	输出
+Overdraw	过度绘制
+Overlay	叠加
+PCF13 (Slow)	PCF13（慢）
+PCF5 (Average)	PCF5（中等）
+PSSM 2 Splits (Average)	PSSM 2 分割（中等）
+PSSM 4 Splits (Slow)	PSSM 4 分割（慢）
+Paint (B)	绘制 (B)
+Paint tiles	绘制瓦片
+Painting with the layer's colour	使用图层颜色绘制
+Parent	父级
+Part of Nodalia · Creator	Nodalia · Creator 的一部分
+Particles	粒子
+Pass (Propagate Up)	穿透（向上传播）
+Pass through	穿过
+Password	密码
+Paste inside	粘贴到内部
+Path	路径
+Pausable	可暂停
+Perspective	透视
+Phone	手机
+Physics	物理
+Pick a node in the scene or in the view	在场景或视图中选择一个节点
+PinJoint	PinJoint
+Pixels	像素
+Plane	平面
+Play	播放
+Play a sound	播放声音
+Play on start	启动时播放
+Play or stop	播放或停止
+Playing	正在播放
+Plays	播放
+Point	点
+Pointing Hand	指向手形
+Points	点
+Polite	礼貌
+Polygon	多边形
+Position	位置
+Preferences	偏好设置
+Project	项目
+Project name	项目名称
+Project settings	项目设置
+Properties	属性
+Push a rigid body	推动刚体
+Put a scene in the game	将场景放入游戏
+Put a tile in a layer	将瓦片放入图层
+Put it in the open scene	放入当前打开的场景
+Quad	四边形
+Quart	四分之一
+Quaternion	四元数
+Quint	五分之一
+Radius	半径
+Range	范围
+Ray	射线
+Reaches	到达
+Read a property of a node	读取节点的属性
+Recessive	隐性
+Rect	矩形
+Rectangle	矩形
+Rectangle (R)	矩形 (R)
+Red	红色
+Redo	重做
+ReflectionProbe Cluster	ReflectionProbe 簇
+Remove	移除
+Remove a point	移除一个点
+Rename	重命名
+Renamed; {} scenes updated	已重命名；已更新 {} 个场景
+Repeat	重复
+Repeats	重复
+Replace	替换
+Replace all	全部替换
+Replace with	替换为
+Replace-Combine	替换合并
+Reserve	保留
+Reset	重置
+Resources	资源
+Restore	恢复
+Reverse Lifetime	反向生命周期
+Right	右
+Right Hand	右手
+Right Wide	右侧，宽
+Right click	右键单击
+Right edge	右边缘
+Right margin	右边距
+Right to Left	从右到左
+Right-to-Left	从右到左
+Ring	圆环
+Rotation	旋转
+Rotation Only	仅旋转
+Roughness	粗糙度
+Round	圆角
+Row	行
+Rows	行
+SDFGI Cascades	SDFGI 级联
+SDFGI Probes	SDFGI 探针
+SMAA (Average)	SMAA（中等）
+Sample	采样
+Save	保存
+Save as	另存为
+Save project	保存项目
+Save the scene before exporting the game	导出游戏前请先保存场景
+Save the scene before opening another one	打开其他场景前请先保存场景
+Save the scene before renaming files	重命名文件前请先保存场景
+Save the scene before renaming or moving files	重命名或移动文件前请先保存场景
+Save the scene first, so the model has a project to go in	请先保存场景，以便模型有可以放入的项目
+Save the scene to see its project's files	保存场景后即可查看项目文件
+Saved {}	已保存 {}
+Scale	缩放
+Scene	场景
+Scene Luminance	场景亮度
+Scene file	场景文件
+Scene inside	场景内
+Scene settings	场景设置
+Scenes to import	要导入的场景
+Script	脚本
+Scroll Pans	滚动平移
+Scroll Zooms	滚动缩放
+Search	搜索
+Search (Ctrl+F)	搜索 (Ctrl+F)
+Search nodes	搜索节点
+Secondary Diagonal Resize	沿副对角线调整大小
+Seconds since the game began	游戏开始后经过的秒数
+Segment	线段
+Segments	线段
+Select a node beside the player to key it	选择播放器旁边的节点以为其设置关键帧
+Select a node to write its script	选择一个节点以编写其脚本
+Select a node, put the playhead on a moment and press Add key	选择一个节点，将播放头移动到某个时刻，然后按“添加关键帧”
+Self	自身
+Shadow Atlas	阴影图集
+Shadows	阴影
+Shadows Only	仅阴影
+Shape	形状
+Sharp	锐利
+Show	显示
+Show Active Only	仅显示活动项
+Show Always	始终显示
+Show Never	从不显示
+Signal	信号
+Signals	信号
+Sine	正弦
+Single	单个
+Size	大小
+Size at the end	末尾大小
+Skip parent	跳过父级
+Sky Only	仅天空
+SliderJoint	SliderJoint
+Slow at both ends	两端缓动
+Slowest	最慢
+Smallest	最小
+Smart	智能
+Smooth	平滑
+Snap to the grid while dragging	拖动时对齐网格
+Softness	柔软度
+Solid	实体
+Solids	实体
+Sound	声音
+Sound file	声音文件
+Source code	源代码
+SpecificBone	SpecificBone
+Speed	速度
+Sphere	球体
+Sphere Surface	球面
+Spin	旋转
+SpotLight3D Cluster	SpotLight3D 簇
+Spread	扩散
+Spring	弹簧
+Sprite	精灵
+Start	开始
+Starting…	正在启动…
+Starts at	开始于
+Starts slowly	缓慢开始
+Static	静态
+Steepest	最陡
+Steps	步数
+Stereo	立体声
+Stiffness	刚度
+Stop	停止
+Stop listening to it	停止监听
+Stopped at line {}	停在第 {} 行
+Straight	直线
+Stream	流
+Strength	强度
+Stretch	拉伸
+Sub Thread	子线程
+Subdivide	细分
+Subtract	减去
+Subtraction	减法
+Surface	表面
+Surround	环绕
+Swing	摆动
+System	系统
+Tab to write it	按 Tab 键开始输入
+Take a node out of the game	将节点移出游戏
+Take a property to a value over time	在一段时间内将属性变为某个值
+Tell whoever is connected	告知已连接的对象
+Text	文本
+Texture	纹理
+That file is not in the project	该文件不在项目中
+That name cannot be used	无法使用该名称
+The engine calls	引擎调用
+The export stopped	导出已停止
+The first thing between two points	两点之间的第一个相交
+The function {} is written twice	函数 {} 被写了两次
+The layer holds no more tiles	该图层中已没有瓦片
+The model's name cannot be used in a project	模型名称不能在项目中使用
+The navigation agent arrives	导航代理到达
+The nodes of a group	分组中的节点
+The player is missing: {}	缺少播放器：{}
+The project file keeps its name	项目文件保留其名称
+The project file stays where it is	项目文件保持原位
+The scene	场景
+The text of this field changes	此字段的文本发生了变化
+The tile sheet is not loaded	瓦片集未加载
+The tile sheet is smaller than one tile	瓦片集小于一个瓦片
+The tile sheet is too large to show	瓦片集太大，无法显示
+Theme	主题
+There are too many models with that name	同名模型太多
+There is already a file with that name	已存在同名文件
+There is no node to paste	没有可粘贴的节点
+This button is pressed	此按钮被按下
+This button is switched	此按钮已切换
+This folder has more files than are shown	此文件夹中的文件多于显示的数量
+This node	此节点
+This node is in no group	此节点不属于任何分组
+This platform has no player to export with	此平台没有可用于导出的播放器
+This script comes from another engine and does not run here	此脚本来自其他引擎，在此无法运行
+This slider or bar changes	此滑块或进度条发生变化
+This timer runs out	此计时器到时
+Thumbnails	缩略图
+Tile	瓦片
+Tile Fit	适应瓦片
+Tile size	瓦片大小
+Tiles	瓦片
+Timeline	时间轴
+Timer	计时器
+Tint	色调
+To	到
+Toggle	切换
+Top	顶部
+Top Left	左上
+Top Right	右上
+Top Wide	顶部，宽
+Top and Left	顶部和左侧
+Top edge	顶边
+Top margin	上边距
+Top radius	顶部半径
+Top to Bottom	从上到下
+TouchScreen Only	仅触摸屏
+Trails	轨迹
+Transform	变换
+Trim Characters	修剪字符
+Trim Nothing	不修剪
+Trim Words	修剪单词
+Turns from	从…转向
+Turns to	转向…
+Turns with the path	随路径转动
+Twist	扭转
+Uncontrolled	不受控制
+Undo	撤销
+Unexpected character {}	意外字符 {}
+Union	并集
+Unobstructed	无遮挡
+Unsaved changes	未保存的更改
+Unshaded	无着色
+Until ready	就绪前
+Untitled	未命名
+Untitled scene	未命名场景
+Upright	直立
+Use Add node to start building your game.	点击“添加节点”开始构建你的游戏。
+User Data	用户数据
+VCenter Wide	垂直居中，宽
+Value	值
+Velocity	速度
+Version {}	版本 {}
+Vertical	垂直
+Vertical Resize	垂直调整大小
+Vertical Split	垂直分割
+View Depth	视图深度
+Viewport	视口
+Visible	可见
+Volume	音量
+VoxelGI Albedo	VoxelGI Albedo
+VoxelGI Emission	VoxelGI Emission
+VoxelGI Lighting	VoxelGI Lighting
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI 缓冲区
+Wait	等待
+Wait time	等待时间
+Walks	行走
+Way out	出口
+Website	网站
+What the game prints appears here	游戏输出的内容显示在这里
+When Moved (Fast)	移动时（快）
+When Parent Visible	父级可见时
+When Paused	暂停时
+When Touched	被触摸时
+When Visible	可见时
+When the node enters the game	节点进入游戏时
+Where the pointer is	指针所在位置
+Whether a character stands on the floor	角色是否站在地面上
+Whether an action is held	动作是否处于按住状态
+Whether an action was just pressed	动作是否刚刚被按下
+Whether an action was just released	动作是否刚刚被释放
+Whether there is a node there	那里是否有节点
+While playing, {}	播放时，{}
+Width	宽度
+Width Controls Height	宽度决定高度
+Window Menu	窗口菜单
+Window controls	窗口控件
+Windowed	窗口化
+Wireframe	线框
+Word	单词
+Word (Smart)	单词（智能）
+Word Ellipsis	按单词省略
+Word Ellipsis (6+ Characters)	按单词省略（6 个及以上字符）
+Word Ellipsis (Always)	按单词省略（始终）
+Words	单词
+World (Global)	世界（全局）
+Wrap	换行
+Write its own script	编写自己的脚本
+Write to the output	输出到控制台
+X-Axis	X 轴
+Y-Axis	Y 轴
+Y-Billboard	Y-Billboard
+Z-Axis	Z 轴
+Zero	零
+Zoom	缩放
+a function name	函数名
+a loop variable	循环变量
+a name after `.`	`.` 后面的名称
+a node that is gone	已不存在的节点
+a parameter name	参数名
+a variable name	变量名
+animation	动画
+bad number	无效数字
+cannot assign to this	无法赋值给此项
+expected `,` or a closing bracket	应为 `,` 或右括号
+expected an expression	应为表达式
+expected the end of the statement	应为语句结束
+files	文件
+functions can only be defined at the top level	函数只能在顶层定义
+integer is too large	整数太大
+missing `}`	缺少 `}`
+nested too deeply	嵌套过深
+notes	注释
+script is too large	脚本太大
+string literal is too long	字符串字面量太长
+unknown escape	未知的转义序列
+unterminated string	字符串未闭合
+{} has no script yet	{} 还没有脚本
+{} nodes picked: changes go to those of this class	已选择 {} 个节点：更改将应用于此类的节点
+{}: the file is too large	{}：文件太大

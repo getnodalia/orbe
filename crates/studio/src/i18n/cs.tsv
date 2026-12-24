@@ -1,0 +1,840 @@
+1 Shadow	1 stín
+1024 Shadows	1024 stínů
+16 Shadows	16 stínů
+16x (Slow)	16× (pomalé)
+256 Shadows	256 stínů
+2D	2D
+2× (Average)	2× (střední)
+2× (Faster)	2× (rychlejší)
+3D	3D
+3D model	3D model
+3D model from a file…	3D model ze souboru…
+4 Shadows	4 stíny
+4× (Fast)	4× (rychlé)
+4× (Slow)	4× (pomalé)
+64 Shadows	64 stínů
+6DOFJoint	6DOFJoint
+8× (Average)	8× (střední)
+8× (Slowest)	8× (nejpomalejší)
+A body or area comes into this area	Těleso nebo oblast vstupuje do této oblasti
+A body or area leaves this area	Těleso nebo oblast opouští tuto oblast
+A direction from four actions	Směr ze čtyř akcí
+A number at random between two	Náhodné číslo mezi dvěma
+A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
+A script can call	Skript může zavolat
+About {}	O aplikaci {}
+Absolute	Absolutní
+Accessibility	Přístupnost
+Active	Aktivní
+Add	Přidat
+Add Upward Velocity	Přidat rychlost nahoru
+Add Velocity	Přidat rychlost
+Add action	Přidat akci
+Add autoload	Přidat automatické načtení
+Add key	Přidat klíč
+Add node	Přidat uzel
+Add property	Přidat vlastnost
+Add to group	Přidat do skupiny
+Added {}	Přidáno: {}
+Align	Zarovnat
+Align to Velocity	Zarovnat podle rychlosti
+All	Vše
+All at once	Všechny najednou
+Alpha	Alfa
+Alpha Edge Blend	Prolnutí alfa hran
+Alpha Edge Clip	Oříznutí alfa hran
+Alpha Hash	Alfa hash
+Always	Vždy
+Always (Slow)	Vždy (pomalé)
+Always Show	Vždy zobrazit
+Ambient light	Ambientní světlo
+Amount	Množství
+An item of this list is chosen	Vybrána položka z tohoto seznamu
+Anchors	Kotvy
+Angle	Úhel
+Animating	Animování
+Animation	Animace
+Another scene…	Jiná scéna…
+Another tab is shown	Zobrazí se jiná karta
+Any	Libovolný
+Appearance	Vzhled
+Application Menu	Nabídka aplikace
+Arbitrary	Libovolný
+Area	Oblast
+AreaLight3D Atlas	Atlas AreaLight3D
+AreaLight3D Cluster	Shluk AreaLight3D
+Arrow	Šipka
+Assertive	Důrazné
+At rest	V klidu
+At the end	Na konci
+At the end and expand	Na konci a roztáhnout
+At the start	Na začátku
+Attenuation	Útlum
+Auto	Automaticky
+Autoloads	Automatická načtení
+Autoplay	Automatické přehrávání
+Autostart	Automatické spuštění
+Back	Zpět
+Base colour	Základní barva
+Based on Application Locale	Podle jazyka aplikace
+Based on System Locale	Podle jazyka systému
+Basis	Základ
+Before every physics step	Před každým krokem fyziky
+Begin	Začátek
+Begin to End	Od začátku do konce
+Bevel	Zkosení
+Bilinear (Fastest)	Bilineární (nejrychlejší)
+Bilinear (Left and Right)	Bilineární (vlevo a vpravo)
+Bilinear (Top and Bottom)	Bilineární (nahoře a dole)
+Billboard	Billboard
+Block	Blok
+Blue	Modrá
+Body A	Těleso A
+Body B	Těleso B
+Both	Obě
+Both sides	Obě strany
+Bottom	Dole
+Bottom Left	Vlevo dole
+Bottom Right	Vpravo dole
+Bottom Wide	Široké dole
+Bottom and Right	Dole a vpravo
+Bottom edge	Dolní hrana
+Bottom margin	Dolní okraj
+Bottom to Top	Zdola nahoru
+Bounce	Odraz
+Boundary	Hranice
+Boundless ground	Nekonečná zem
+Box	Krabice
+Box (Local)	Krabice (lokální)
+Busy	Zaneprázdněno
+Button Press	Stisk tlačítka
+Button Release	Uvolnění tlačítka
+Call a function	Zavolat funkci
+Call a function later	Zavolat funkci později
+Call a function of another script	Zavolat funkci jiného skriptu
+Calls and sounds	Volání a zvuky
+Camera	Kamera
+Can Drop	Lze vložit
+Can be seen	Lze vidět
+Cancel	Zrušit
+Cannot find the editor's folder	Nelze najít složku editoru
+Canvas Items	Položky plátna
+Capsule	Kapsle
+Cast Ray	Vyslat paprsek
+Cast Shape	Vyslat tvar
+Center	Střed
+Center Bottom	Střed dole
+Center Left	Střed vlevo
+Center Right	Střed vpravo
+Center Top	Střed nahoře
+Center of Main Window Screen	Střed hlavního okna
+Center of Other Screen	Střed jiné obrazovky
+Center of Primary Screen	Střed primární obrazovky
+Center of Screen With Keyboard Focus	Střed obrazovky s fokusem klávesnice
+Center of Screen With Mouse Pointer	Střed obrazovky s ukazatelem myši
+Centered	Na střed
+Centred	Na střed
+Centred and expand	Na střed a roztáhnout
+Change a property of a node	Změnit vlastnost uzlu
+Character	Znak
+Characters After Shaping	Znaky po tvarování
+Characters Before Shaping	Znaky před tvarováním
+Circ	Kruhové
+Circle	Kruh
+Clamp to Border	Ořezat na okraj
+Clamp to Edge	Ořezat k hraně
+Click	Kliknutí
+Clip + Draw	Oříznout + kreslit
+Clip Only	Pouze oříznout
+Clockwise	Ve směru hodinových ručiček
+Clockwise and Counter Clockwise	Po i proti směru hodinových ručiček
+Close	Zavřít
+Closed	Zavřeno
+Collision	Kolize
+Colour	Barva
+Colour at the end	Barva na konci
+Columns	Sloupce
+Combine	Kombinovat
+Combine-Replace	Kombinovat-nahradit
+Cone (Local)	Kužel (lokální)
+ConeJoint	ConeJoint
+Conform to controller	Přizpůsobit ovladači
+Connect	Připojit
+Connect…	Připojit…
+Constant Color	Konstantní barva
+Container	Kontejner
+Continue	Pokračovat
+Convex solid	Konvexní těleso
+Conveyor	Dopravník
+Copy	Kopírovat
+Corridorfunnel	Corridorfunnel
+Could not start the export	Export nelze spustit
+Counter Clockwise	Proti směru hodinových ručiček
+Cover	Pokrytí
+Create an animation to move the nodes beside this player	Vytvořte animaci, která přesune uzly vedle tohoto přehrávače
+Cross	Kříž
+Cube	Krychle
+Cubic	Kubické
+Custom	Vlastní
+Custom Color	Vlastní barva
+Custom Sky	Vlastní obloha
+Cut	Vyjmout
+Cylinder	Válec
+Cylinder (Local)	Válec (lokální)
+Damping	Tlumení
+Dark	Tmavé
+Dead zone	Mrtvá zóna
+Decal Atlas	Atlas nálepek
+Decal Cluster	Shluk nálepek
+Default	Výchozí
+Deferred	Odložené
+Delete	Smazat
+Delete animation	Smazat animaci
+Delete key	Smazat klíč
+Dependencies	Závislosti
+Depth	Hloubka
+Desktop	Plocha
+Directed Points	Směrované body
+Direction	Směr
+Directional Shadow Map	Mapa stínů směrového světla
+Directional Shadow Splits	Rozdělení stínů směrového světla
+Disable Mesh LOD	Vypnout LOD sítě
+Disabled	Zakázáno
+Disabled (Fastest)	Zakázáno (nejrychlejší)
+Discard	Zahodit
+Distance	Vzdálenost
+Do Nothing	Nic nedělat
+Dominant	Dominantní
+Dots	Tečky
+Double-Sided	Oboustranné
+Double-click to add to the scene	Dvojklikem přidáte do scény
+Double-click to open	Dvojklikem otevřete
+Drag	Tažení
+Drag Center	Tažení středu
+Drag to turn, Shift-drag to slide, scroll to zoom	Tažením otáčejte, Shift + tažení posouvá, kolečkem přibližujte
+Drags sideways	Tažení do stran
+Drags up and down	Tažení nahoru a dolů
+Dual Paraboloid	Duální paraboloid
+Duplicate	Duplikovat
+Dynamic	Dynamické
+Edge fade	Vyblednutí okrajů
+Edgecentered	Střed hrany
+Edges	Hrany
+Edit	Upravit
+Edit script	Upravit skript
+Elastic	Pružné
+Ellipsis	Výpustka
+Ellipsis (6+ Characters)	Výpustka (6+ znaků)
+Ellipsis (Always)	Výpustka (vždy)
+Ellipsoid (Local)	Elipsoid (lokální)
+Email	E-mail
+Emitting	Vysílá
+Empty a cell of a layer	Vyprázdnit buňku vrstvy
+Empty scene	Prázdná scéna
+Enabled	Povoleno
+End	Konec
+End to Begin	Od konce na začátek
+Ends slowly	Končí pomalu
+Energy	Energie
+Enter is pressed in this field	Stisknut Enter v tomto poli
+Environment	Prostředí
+Even	Sudé
+Every frame	Každý snímek
+Exclusive Fullscreen	Výhradní celá obrazovka
+Expand	Roztáhnout
+Expected {}	Očekáváno: {}
+Expo	Exponenciální
+Export game	Exportovat hru
+Export the model as a .glb file, or move it into the project	Exportujte model jako soubor .glb, nebo jej přesuňte do projektu
+Exported {}	Exportováno: {}
+Exporting the game	Exportování hry
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (rychlé)
+FSR 2.2 (Slow)	FSR 2.2 (pomalé)
+FXAA (Fast)	FXAA (rychlé)
+Far	Daleko
+Fastest	Nejrychlejší
+Field of view	Zorné pole
+File	Soubor
+File System	Souborový systém
+Files	Soubory
+Fill	Výplň
+Fill (F)	Výplň (F)
+Fill and expand	Výplň a roztáhnout
+Filter	Filtr
+First frame	První snímek
+Fit	Přizpůsobit
+Fit Height	Přizpůsobit výšce
+Fit Height Proportional	Přizpůsobit výšce poměrem
+Fit Width	Přizpůsobit šířce
+Fit Width Proportional	Přizpůsobit šířce poměrem
+Fit to LineEdit	Přizpůsobit poli LineEdit
+Fit to Text	Přizpůsobit textu
+Fixed	Pevné
+Fixed Top Left	Pevně vlevo nahoře
+Flip horizontally	Překlopit vodorovně
+Flip vertically	Překlopit svisle
+Floating	Plovoucí
+Floats	Čísla s pohyblivou řádovou čárkou
+Floor hold	Držet na zemi
+Following	Následování
+Following a path	Následování cesty
+Follows smoothly	Plynule následuje
+Font	Písmo
+Forbidden	Zakázáno
+Force Continuous	Vynutit průběžné
+Force Hide	Vynutit skrytí
+Force Show	Vynutit zobrazení
+Fractional	Zlomkové
+Frame	Snímek
+Frames	Snímky
+Frames per second	Snímků za sekundu
+Friction	Tření
+From	Od
+From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
+Frozen	Zmrazeno
+Frustum	Komolý jehlan
+Full	Plné
+Full Rect	Celý obdélník
+Fullscreen	Celá obrazovka
+Function	Funkce
+Function name	Název funkce
+Functions	Funkce
+Game	Hra
+Game view	Zobrazení hry
+General	Obecné
+Give the layer a texture or a colour in the inspector	Dejte vrstvě v inspektoru texturu nebo barvu
+Give the signal and the function a name	Pojmenujte signál a funkci
+Glyphs (Layout Direction)	Glyfy (směr rozvržení)
+Glyphs (Left-to-Right)	Glyfy (zleva doprava)
+Glyphs (Right-to-Left)	Glyfy (zprava doleva)
+Go to another scene	Přejít na jinou scénu
+Gravity	Gravitace
+Green	Zelená
+Grounded	Na zemi
+Group name	Název skupiny
+Groups	Skupiny
+HCenter Wide	Vodorovně uprostřed široké
+Height	Výška
+Height Controls Width	Výška určuje šířku
+Help	Nápověda
+Help Menu	Nabídka Nápověda
+Hidden	Skryté
+Hidden and Collapsed	Skryté a sbalené
+Hide	Skrýt
+High	Vysoká
+HingeJoint	HingeJoint
+Horizontal Resize	Změna velikosti vodorovně
+Horizontal Split	Vodorovné rozdělení
+Humanoid	Humanoid
+I-Beam	Textový kurzor
+Idle	Nečinný
+Ignore	Ignorovat
+Ignore Size	Ignorovat velikost
+Image	Obrázek
+Immediate	Okamžité
+Imported {}	Importováno: {}
+In	Dovnitř
+InOut	Dovnitř a ven
+Index	Index
+Inherit	Zdědit
+Inherited	Zděděné
+Inputs	Vstupy
+Inspector	Inspektor
+Integer	Celé číslo
+Interface	Rozhraní
+Internal Buffer	Vnitřní vyrovnávací paměť
+Intersection	Průnik
+Inverse	Inverzní
+Inverse Square	Inverzní čtverec
+Is on	Je zapnuto
+It cannot be moved there	Tam to nelze přesunout
+Joint	Kloub
+Jumps	Skáče
+Keep	Ponechat
+Keep Active	Ponechat aktivní
+Keep Aspect	Zachovat poměr stran
+Keep Aspect Centered	Zachovat poměr stran uprostřed
+Keep Aspect Covered	Zachovat poměr stran vyplněním
+Keep Centered	Ponechat uprostřed
+Keep Height	Zachovat výšku
+Keep Size	Zachovat velikost
+Keep Width	Zachovat šířku
+Keep the banner on screen	Ponechat banner na obrazovce
+KeepActive	KeepActive
+Keyboard shortcuts	Klávesové zkratky
+Kind	Druh
+Kinematic	Kinematické
+Landscape	Na šířku
+Largest	Největší
+Last frame	Poslední snímek
+Layer	Vrstva
+Least braking	Nejmenší brzdění
+Left	Vlevo
+Left Hand	Levá ruka
+Left Wide	Široké vlevo
+Left edge	Levá hrana
+Left margin	Levý okraj
+Left to Right	Zleva doprava
+Left-to-Right	Zleva doprava
+Length	Délka
+Lifetime	Životnost
+Light	Světlo
+Light Only	Pouze světlo
+Light and Sky	Světlo a obloha
+Lighting	Osvětlení
+Limited	Omezené
+Line	Čára
+Line {}	Řádek {}
+Linear	Lineární
+Linear Mipmap	Lineární mipmapa
+Linear Mipmap Anisotropic	Lineární mipmapa anizotropní
+Lines	Čáry
+List	Seznam
+Listen to a signal of a node	Poslouchat signál uzlu
+Loading banner	Banner načítání
+Local Billboard	Lokální billboard
+Logarithmic	Logaritmické
+Looks at	Dívá se na
+Loop	Smyčka
+Low	Nízké
+Made of	Vyrobeno z
+Main Diagonal Resize	Změna velikosti hlavní úhlopříčkou
+Main Thread	Hlavní vlákno
+Main menu	Hlavní nabídka
+Main scene	Hlavní scéna
+Make Static	Nastavit jako statické
+Margin	Okraj
+Mass	Hmotnost
+Material	Materiál
+Maximize	Maximalizovat
+Maximize First	Nejprve maximalizovat
+Maximized	Maximalizováno
+Medium	Střední
+Mesh	Síť
+MetalFX (Spatial - Fast)	MetalFX (prostorové - rychlé)
+MetalFX (Temporal - Slow)	MetalFX (časové - pomalé)
+Metallic	Kovové
+Middle	Střed
+Minimize	Minimalizovat
+Minimized	Minimalizováno
+Mirror	Zrcadlo
+Mirror Clamp to Edge	Zrcadlově ořezat k hraně
+Mirrored Repeat	Zrcadlově opakovat
+Mix	Směs
+Moment (s)	Moment (s)
+More properties	Další vlastnosti
+Most braking	Největší brzdění
+Motion Vectors	Vektory pohybu
+Motor	Motor
+Move	Přesunout
+Move (V)	Přesunout (V)
+Move a character, sliding along walls	Pohyb postavy s klouzáním podél stěn
+Move a tile layer	Přesunout vrstvu dlaždic
+Move to	Přesunout do
+Move until something is hit	Pohybovat, dokud něco nenarazí
+Moved; {} scenes updated	Přesunuto; aktualizováno scén: {}
+Moves	Pohybuje se
+Multi	Více
+Multiline	Víceřádkové
+Name	Název
+Near	Blízko
+Nearest	Nejbližší
+Nearest (Fastest)	Nejbližší (nejrychlejší)
+Nearest Mipmap	Nejbližší mipmapa
+Nearest Mipmap Anisotropic	Nejbližší mipmapa anizotropní
+Never	Nikdy
+Never Show	Nikdy nezobrazovat
+New	Nové
+New action	Nová akce
+New scene based on this one	Nová scéna založená na této
+New script	Nový skript
+Next Frame	Další snímek
+No errors	Žádné chyby
+No node matches	Žádný uzel neodpovídá
+No variables here	Zde nejsou žádné proměnné
+Nodalia	Nodalia
+Node	Uzel
+None	Žádné
+None (Fast)	Žádné (rychlé)
+None set	Nenastaveno
+Normal Buffer	Vyrovnávací paměť normál
+Nothing closes this space in	Nic tento prostor neuzavírá
+Nothing is connected to this node's signals	K signálům tohoto uzlu není nic připojeno
+Nothing is selected	Nic není vybráno
+Number	Číslo
+Occlusion Culling Buffer	Vyrovnávací paměť pro vyřazení zakrytého
+Off	Vypnuto
+Offset	Posun
+OmniLight3D Cluster	Shluk OmniLight3D
+On	Zapnuto
+On Hover	Při přejetí myší
+Once	Jednou
+Once (Fast)	Jednou (rychlé)
+One	Jedna
+One shot	Jednorázové
+One way	Jednosměrné
+Opaque Pre-Pass	Předběžný průchod neprůhledných
+Open	Otevřít
+Open Any	Otevřít jakýkoli
+Open File	Otevřít soubor
+Open Files	Otevřít soubory
+Open Folder	Otevřít složku
+Opened {}	Otevřeno: {}
+Orbe scene	Scéna Orbe
+Oriented	Orientované
+Orthogonal	Ortogonální
+Orthogonal (Fast)	Ortogonální (rychlé)
+Out	Ven
+OutIn	Ven a pak dovnitř
+Output	Výstup
+Overdraw	Překreslení
+Overlay	Překrytí
+PCF13 (Slow)	PCF13 (pomalé)
+PCF5 (Average)	PCF5 (střední)
+PSSM 2 Splits (Average)	PSSM 2 dělení (střední)
+PSSM 4 Splits (Slow)	PSSM 4 dělení (pomalé)
+Paint (B)	Malovat (B)
+Paint tiles	Malovat dlaždice
+Painting with the layer's colour	Malování barvou vrstvy
+Parent	Rodič
+Part of Nodalia · Creator	Součást Nodalia · Creator
+Particles	Částice
+Pass (Propagate Up)	Průchod (šířit nahoru)
+Pass through	Průchozí
+Password	Heslo
+Paste inside	Vložit dovnitř
+Path	Cesta
+Pausable	Lze pozastavit
+Perspective	Perspektiva
+Phone	Telefon
+Physics	Fyzika
+Pick a node in the scene or in the view	Vyberte uzel ve scéně nebo v náhledu
+PinJoint	PinJoint
+Pixels	Pixely
+Plane	Rovina
+Play	Přehrát
+Play a sound	Přehrát zvuk
+Play on start	Přehrát při spuštění
+Play or stop	Přehrát nebo zastavit
+Playing	Přehrává se
+Plays	Přehrává
+Point	Bod
+Pointing Hand	Ukazující ruka
+Points	Body
+Polite	Zdvořilé
+Polygon	Mnohoúhelník
+Position	Pozice
+Preferences	Předvolby
+Project	Projekt
+Project name	Název projektu
+Project settings	Nastavení projektu
+Properties	Vlastnosti
+Push a rigid body	Odstrčit tuhé těleso
+Put a scene in the game	Umístit scénu do hry
+Put a tile in a layer	Umístit dlaždici do vrstvy
+Put it in the open scene	Vložit do otevřené scény
+Quad	Čtyřúhelník
+Quart	Čtvrté
+Quaternion	Kvaternion
+Quint	Páté
+Radius	Poloměr
+Range	Rozsah
+Ray	Paprsek
+Reaches	Dosáhne
+Read a property of a node	Přečíst vlastnost uzlu
+Recessive	Ustupující
+Rect	Obdélník
+Rectangle	Obdélník
+Rectangle (R)	Obdélník (R)
+Red	Červená
+Redo	Znovu
+ReflectionProbe Cluster	Shluk ReflectionProbe
+Remove	Odebrat
+Remove a point	Odebrat bod
+Rename	Přejmenovat
+Renamed; {} scenes updated	Přejmenováno; aktualizováno scén: {}
+Repeat	Opakovat
+Repeats	Opakuje se
+Replace	Nahradit
+Replace all	Nahradit vše
+Replace with	Nahradit za
+Replace-Combine	Nahradit-kombinovat
+Reserve	Rezervovat
+Reset	Obnovit
+Resources	Prostředky
+Restore	Obnovit
+Reverse Lifetime	Obrácená životnost
+Right	Vpravo
+Right Hand	Pravá ruka
+Right Wide	Široké vpravo
+Right click	Pravé kliknutí
+Right edge	Pravá hrana
+Right margin	Pravý okraj
+Right to Left	Zprava doleva
+Right-to-Left	Zprava doleva
+Ring	Prstenec
+Rotation	Otočení
+Rotation Only	Pouze otočení
+Roughness	Drsnost
+Round	Zaoblené
+Row	Řádek
+Rows	Řádky
+SDFGI Cascades	Kaskády SDFGI
+SDFGI Probes	Sondy SDFGI
+SMAA (Average)	SMAA (střední)
+Sample	Vzorek
+Save	Uložit
+Save as	Uložit jako
+Save project	Uložit projekt
+Save the scene before exporting the game	Před exportem hry uložte scénu
+Save the scene before opening another one	Před otevřením jiné scény uložte scénu
+Save the scene before renaming files	Před přejmenováním souborů uložte scénu
+Save the scene before renaming or moving files	Před přejmenováním nebo přesunem souborů uložte scénu
+Save the scene first, so the model has a project to go in	Nejprve uložte scénu, aby měl model projekt, do kterého patří
+Save the scene to see its project's files	Uložte scénu, abyste viděli soubory projektu
+Saved {}	Uloženo: {}
+Scale	Měřítko
+Scene	Scéna
+Scene Luminance	Jas scény
+Scene file	Soubor scény
+Scene inside	Scéna uvnitř
+Scene settings	Nastavení scény
+Scenes to import	Scény k importu
+Script	Skript
+Scroll Pans	Posouvání kolečkem posouvá pohled
+Scroll Zooms	Posouvání kolečkem přibližuje
+Search	Hledat
+Search (Ctrl+F)	Hledat (Ctrl+F)
+Search nodes	Hledat uzly
+Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
+Seconds since the game began	Sekund od začátku hry
+Segment	Úsečka
+Segments	Úsečky
+Select a node beside the player to key it	Vyberte uzel vedle přehrávače a vytvořte pro něj klíč
+Select a node to write its script	Vyberte uzel, pro který chcete napsat skript
+Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nastavte hlavu přehrávání na okamžik a stiskněte Přidat klíč
+Self	Sám sebe
+Shadow Atlas	Atlas stínů
+Shadows	Stíny
+Shadows Only	Pouze stíny
+Shape	Tvar
+Sharp	Ostré
+Show	Zobrazit
+Show Active Only	Zobrazit pouze aktivní
+Show Always	Zobrazit vždy
+Show Never	Nikdy nezobrazovat
+Signal	Signál
+Signals	Signály
+Sine	Sinus
+Single	Jednoduché
+Size	Velikost
+Size at the end	Velikost na konci
+Skip parent	Přeskočit rodiče
+Sky Only	Pouze obloha
+SliderJoint	SliderJoint
+Slow at both ends	Na obou koncích pomalu
+Slowest	Nejpomalejší
+Smallest	Nejmenší
+Smart	Chytré
+Smooth	Hladké
+Snap to the grid while dragging	Při tažení přichytávat k mřížce
+Softness	Měkkost
+Solid	Plné
+Solids	Plná tělesa
+Sound	Zvuk
+Sound file	Zvukový soubor
+Source code	Zdrojový kód
+SpecificBone	SpecificBone
+Speed	Rychlost
+Sphere	Koule
+Sphere Surface	Povrch koule
+Spin	Otáčení
+SpotLight3D Cluster	Shluk SpotLight3D
+Spread	Rozptyl
+Spring	Pružina
+Sprite	Sprite
+Start	Start
+Starting…	Spouštění…
+Starts at	Začíná na
+Starts slowly	Začíná pomalu
+Static	Statické
+Steepest	Nejstrmější
+Steps	Kroky
+Stereo	Stereo
+Stiffness	Tuhost
+Stop	Zastavit
+Stop listening to it	Přestat poslouchat
+Stopped at line {}	Zastaveno na řádku {}
+Straight	Přímka
+Stream	Proud
+Strength	Síla
+Stretch	Roztažení
+Sub Thread	Dílčí vlákno
+Subdivide	Rozdělit
+Subtract	Odečíst
+Subtraction	Odečítání
+Surface	Povrch
+Surround	Obklopit
+Swing	Kývání
+System	Systém
+Tab to write it	Tab pro zápis
+Take a node out of the game	Vyjmout uzel ze hry
+Take a property to a value over time	Postupně změnit vlastnost na hodnotu
+Tell whoever is connected	Informovat všechny připojené
+Text	Text
+Texture	Textura
+That file is not in the project	Tento soubor není v projektu
+That name cannot be used	Tento název nelze použít
+The engine calls	Engine volá
+The export stopped	Export byl zastaven
+The first thing between two points	První věc mezi dvěma body
+The function {} is written twice	Funkce {} je napsána dvakrát
+The layer holds no more tiles	Vrstva už nemá žádné dlaždice
+The model's name cannot be used in a project	Název modelu nelze v projektu použít
+The navigation agent arrives	Navigační agent dorazí
+The nodes of a group	Uzly skupiny
+The player is missing: {}	Chybí přehrávač: {}
+The project file keeps its name	Soubor projektu si zachová název
+The project file stays where it is	Soubor projektu zůstane, kde je
+The scene	Scéna
+The text of this field changes	Text tohoto pole se změní
+The tile sheet is not loaded	Mřížka dlaždic není načtena
+The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
+The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+Theme	Motiv
+There are too many models with that name	Modelů s tímto názvem je příliš mnoho
+There is already a file with that name	Soubor s tímto názvem už existuje
+There is no node to paste	Není žádný uzel k vložení
+This button is pressed	Toto tlačítko je stisknuto
+This button is switched	Toto tlačítko je přepnuto
+This folder has more files than are shown	Tato složka má více souborů, než je zobrazeno
+This node	Tento uzel
+This node is in no group	Tento uzel není v žádné skupině
+This platform has no player to export with	Tato platforma nemá přehrávač, pomocí kterého by se dal exportovat
+This script comes from another engine and does not run here	Tento skript pochází z jiného enginu a zde neběží
+This slider or bar changes	Tento posuvník nebo lišta se mění
+This timer runs out	Tento časovač doběhne
+Thumbnails	Náhledy
+Tile	Dlaždice
+Tile Fit	Přizpůsobení dlaždic
+Tile size	Velikost dlaždice
+Tiles	Dlaždice
+Timeline	Časová osa
+Timer	Časovač
+Tint	Odstín
+To	Do
+Toggle	Přepínač
+Top	Nahoře
+Top Left	Vlevo nahoře
+Top Right	Vpravo nahoře
+Top Wide	Široké nahoře
+Top and Left	Nahoře a vlevo
+Top edge	Horní hrana
+Top margin	Horní okraj
+Top radius	Horní poloměr
+Top to Bottom	Shora dolů
+TouchScreen Only	Pouze dotykový displej
+Trails	Stopy
+Transform	Transformace
+Trim Characters	Oříznout znaky
+Trim Nothing	Neořezávat
+Trim Words	Oříznout slova
+Turns from	Otáčí se z
+Turns to	Otáčí se do
+Turns with the path	Otáčí se s cestou
+Twist	Zkroucení
+Uncontrolled	Nekontrolované
+Undo	Zpět
+Unexpected character {}	Neočekávaný znak {}
+Union	Sjednocení
+Unobstructed	Nezastíněné
+Unsaved changes	Neuložené změny
+Unshaded	Bez stínování
+Until ready	Dokud nebude připraveno
+Untitled	Bez názvu
+Untitled scene	Scéna bez názvu
+Upright	Vzpřímené
+Use Add node to start building your game.	Pomocí Přidat uzel začněte stavět svou hru.
+User Data	Uživatelská data
+VCenter Wide	Svisle uprostřed široké
+Value	Hodnota
+Velocity	Rychlost
+Version {}	Verze {}
+Vertical	Svisle
+Vertical Resize	Změna velikosti svisle
+Vertical Split	Svislé rozdělení
+View Depth	Hloubka zobrazení
+Viewport	Výřez
+Visible	Viditelné
+Volume	Hlasitost
+VoxelGI Albedo	VoxelGI albedo
+VoxelGI Emission	VoxelGI emise
+VoxelGI Lighting	VoxelGI osvětlení
+VoxelGI/SDFGI Buffer	Vyrovnávací paměť VoxelGI/SDFGI
+Wait	Čekat
+Wait time	Doba čekání
+Walks	Chodí
+Way out	Východ
+Website	Webová stránka
+What the game prints appears here	Zde se zobrazí, co hra vypisuje
+When Moved (Fast)	Při pohybu (rychlé)
+When Parent Visible	Když je rodič viditelný
+When Paused	Při pozastavení
+When Touched	Při dotyku
+When Visible	Když je viditelné
+When the node enters the game	Když uzel vstoupí do hry
+Where the pointer is	Kde je ukazatel
+Whether a character stands on the floor	Zda postava stojí na zemi
+Whether an action is held	Zda je akce držena
+Whether an action was just pressed	Zda byla akce právě stisknuta
+Whether an action was just released	Zda byla akce právě uvolněna
+Whether there is a node there	Zda je tam uzel
+While playing, {}	Při přehrávání {}
+Width	Šířka
+Width Controls Height	Šířka určuje výšku
+Window Menu	Nabídka Okno
+Window controls	Ovládací prvky okna
+Windowed	V okně
+Wireframe	Drátový model
+Word	Slovo
+Word (Smart)	Slovo (chytře)
+Word Ellipsis	Výpustka slov
+Word Ellipsis (6+ Characters)	Výpustka slov (6+ znaků)
+Word Ellipsis (Always)	Výpustka slov (vždy)
+Words	Slova
+World (Global)	Svět (globální)
+Wrap	Zalamování
+Write its own script	Napsat vlastní skript
+Write to the output	Zapsat do výstupu
+X-Axis	Osa X
+Y-Axis	Osa Y
+Y-Billboard	Billboard Y
+Z-Axis	Osa Z
+Zero	Nula
+Zoom	Přiblížení
+a function name	název funkce
+a loop variable	proměnná smyčky
+a name after `.`	název za `.`
+a node that is gone	uzel, který už neexistuje
+a parameter name	název parametru
+a variable name	název proměnné
+animation	animace
+bad number	špatné číslo
+cannot assign to this	do tohoto nelze přiřadit
+expected `,` or a closing bracket	očekáváno `,` nebo uzavírací závorka
+expected an expression	očekáván výraz
+expected the end of the statement	očekáván konec příkazu
+files	soubory
+functions can only be defined at the top level	funkce lze definovat pouze na nejvyšší úrovni
+integer is too large	celé číslo je příliš velké
+missing `}`	chybí `}`
+nested too deeply	příliš hluboké vnoření
+notes	poznámky
+script is too large	skript je příliš velký
+string literal is too long	řetězcový literál je příliš dlouhý
+unknown escape	neznámá escape sekvence
+unterminated string	neukončený řetězec
+{} has no script yet	{} zatím nemá skript
+{} nodes picked: changes go to those of this class	vybráno {} uzlů: změny se použijí na uzly této třídy
+{}: the file is too large	{}: soubor je příliš velký
