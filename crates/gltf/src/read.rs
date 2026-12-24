@@ -319,6 +319,7 @@ impl Reader<'_> {
         world: &Mat4,
         node: Option<usize>,
         skin: Option<usize>,
+        weights: &[f32],
         open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
     ) -> Result<(), GltfError> {
         let mode = primitive.get("mode").and_then(Value::as_u64).unwrap_or(4);
@@ -335,9 +336,6 @@ impl Reader<'_> {
         let positions = vectors(&numbers(self.doc, self.buffers, position, 3)?);
         if positions.len() > MAX_PART_VERTICES {
             return Err(error("the model is too large"));
-        }
-        if primitive.get("targets").is_some() {
-            self.warn("shape keys are not animated yet");
         }
         // A skinned mesh is placed by its joints alone: the node's own place does not count.
         let skin = skin.filter(|_| {
@@ -460,13 +458,52 @@ impl Reader<'_> {
             )?,
             None => None,
         };
+        let shapes = match primitive.get("targets").and_then(Value::as_array) {
+            Some(targets)
+                if targets.len() <= crate::MAX_SHAPES
+                    && targets.len().saturating_mul(positions.len()) <= MAX_VERTICES * 4 =>
+            {
+                // Differences turn like the vertices do. Normal differences are scaled like a
+                // unit normal, which is exact unless the node stretches its axes unevenly.
+                let still = world.transform_point(Vec3::ZERO);
+                let turn = |d: Vec3| world.transform_point(d) - still;
+                let size = a.length().max(f32::MIN_POSITIVE);
+                let turn_normal = |d: Vec3| (a * d.x + b * d.y + c * d.z) * (1.0 / size);
+                let mut weights = weights.to_vec();
+                weights.resize(targets.len(), 0.0);
+                Some(crate::morph::read(
+                    self.doc,
+                    self.buffers,
+                    targets,
+                    weights,
+                    &crate::morph::Placed {
+                        node,
+                        positions: &positions,
+                        normals: &normals,
+                        from: &from,
+                        turn: &turn,
+                        turn_normal: &turn_normal,
+                    },
+                )?)
+            }
+            Some(_) => {
+                self.warn("a mesh has too many shape keys; they are left out");
+                None
+            }
+            None => None,
+        };
+        let (positions, normals) = match &shapes {
+            Some(shapes) => shapes.apply(&shapes.weights),
+            None => (positions, normals),
+        };
         let (positions, normals) = match &bones {
-            Some(bones) => bones.apply(&self.model.rig.rest_worlds()),
+            Some(bones) => bones.apply_to(&self.model.rig.rest_worlds(), &positions, &normals),
             None => (positions, normals),
         };
         self.model.parts.push(Part {
             node: node.filter(|_| bones.is_none()),
             skin: bones,
+            shapes,
             positions,
             normals,
             uvs,
@@ -555,8 +592,18 @@ pub fn load(
         let skin = node
             .and_then(|n| doc.get("nodes")?.get(n))
             .and_then(|n| index(n, "skin"));
+        // The node's own weights, or the mesh's.
+        let weights: Vec<f32> = node
+            .and_then(|n| doc.get("nodes")?.get(n)?.get("weights"))
+            .or_else(|| item(&doc, "meshes", mesh).ok()?.get("weights"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .take(crate::MAX_SHAPES)
+            .map(|w| w.as_f64().filter(|w| w.is_finite()).unwrap_or(0.0) as f32)
+            .collect();
         for primitive in primitives {
-            reader.part(primitive, &world, node, skin, open)?;
+            reader.part(primitive, &world, node, skin, &weights, open)?;
         }
     }
     if reader.model.parts.is_empty() {

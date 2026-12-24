@@ -54,6 +54,7 @@ fn picture_square(cutoff: Option<f32>, double_sided: bool) -> Model3d {
         parts: vec![ModelPart {
             node: None,
             bones: None,
+            shapes: None,
             mesh: Arc::new(mesh),
             material: Material {
                 albedo: Color::new(1.0, 1.0, 1.0, 1.0),

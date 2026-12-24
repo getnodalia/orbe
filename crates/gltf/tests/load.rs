@@ -394,3 +394,71 @@ fn a_skin_that_names_what_it_has_not_got_is_refused() {
         assert!(read_with_bin(&doc).is_err(), "{pointer}");
     }
 }
+
+/// The triangle with one shape key that lifts its first vertex by two, stored sparsely, and an
+/// animation that brings the key in over one second.
+fn shaped(weights: Value) -> (Value, Vec<u8>) {
+    let mut bin = triangle_bytes();
+    // One changed element: index 0 (at 68), moved (0, 0, 2) (at 72).
+    bin.extend([0u8, 0, 0, 0]);
+    for v in [0.0f32, 0.0, 2.0] {
+        bin.extend(v.to_le_bytes());
+    }
+    // Key times 0 and 1 (at 84), weights 0 and 1 (at 92).
+    for v in [0.0f32, 1.0, 0.0, 1.0] {
+        bin.extend(v.to_le_bytes());
+    }
+    let mut doc = document(json!({"mesh": 0}));
+    doc["buffers"][0]["byteLength"] = json!(100);
+    doc["meshes"][0]["primitives"][0]["targets"] = json!([{"POSITION": 3}]);
+    doc["meshes"][0]["weights"] = weights;
+    for (offset, length) in [(68, 2), (72, 12), (84, 8), (92, 8)] {
+        doc["bufferViews"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"buffer": 0, "byteOffset": offset, "byteLength": length}));
+    }
+    let accessors = doc["accessors"].as_array_mut().unwrap();
+    accessors.push(
+        json!({"componentType": 5126, "count": 3, "type": "VEC3", "sparse": {
+        "count": 1,
+        "indices": {"bufferView": 3, "componentType": 5123},
+        "values": {"bufferView": 4}}}),
+    );
+    accessors.push(json!({"bufferView": 5, "componentType": 5126, "count": 2, "type": "SCALAR"}));
+    accessors.push(json!({"bufferView": 6, "componentType": 5126, "count": 2, "type": "SCALAR"}));
+    doc["animations"] = json!([{"name": "raise",
+        "channels": [{"sampler": 0, "target": {"node": 0, "path": "weights"}}],
+        "samplers": [{"input": 4, "output": 5}]}]);
+    (doc, bin)
+}
+
+#[test]
+fn shape_keys_move_vertices_and_can_be_animated() {
+    let (doc, bin) = shaped(json!([0.5]));
+    let model = load(&glb(&doc, &bin), &mut none).unwrap();
+    assert!(model.warnings.is_empty(), "{:?}", model.warnings);
+    let part = &model.parts[0];
+    // The file's weight is applied at rest.
+    assert_eq!(part.positions[0], Vec3::new(0.0, 0.0, 1.0));
+    assert_eq!(part.positions[1], Vec3::new(1.0, 0.0, 0.0));
+    let shapes = part.shapes.as_ref().unwrap();
+    for (time, height) in [(0.0, 0.0), (0.25, 0.5), (1.0, 2.0)] {
+        let weights = model.rig.weights_at("raise", time, false);
+        let [(node, weights)] = weights.as_slice() else {
+            panic!("{weights:?}")
+        };
+        assert_eq!(*node, 0);
+        assert_eq!(shapes.apply(weights).0[0].z, height, "{time}");
+    }
+}
+
+#[test]
+fn a_sparse_accessor_that_names_a_missing_element_is_refused() {
+    let (mut doc, mut bin) = shaped(json!([0.0]));
+    bin[68] = 9;
+    assert!(load(&glb(&doc, &bin), &mut none).is_err());
+    bin[68] = 0;
+    doc["accessors"][3]["sparse"]["count"] = json!(4);
+    assert!(load(&glb(&doc, &bin), &mut none).is_err());
+}

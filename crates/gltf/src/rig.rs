@@ -69,6 +69,57 @@ pub struct Clip {
     /// Time of its last key, in seconds.
     pub duration: f32,
     channels: Vec<Channel>,
+    shapes: Vec<Shapes>,
+}
+
+/// How the weights of one node's shape keys change.
+#[derive(Clone, Debug, PartialEq)]
+struct Shapes {
+    node: usize,
+    between: Between,
+    times: Vec<f32>,
+    /// `width` weights for each key, three times that for a spline.
+    values: Vec<f32>,
+    width: usize,
+}
+
+impl Shapes {
+    /// The weights at `time`: the first key before it starts, the last after it ends.
+    fn sample(&self, time: f32) -> Vec<f32> {
+        let stride = if self.between == Between::Cubic { 3 } else { 1 };
+        let middle = usize::from(self.between == Between::Cubic);
+        let value = |key: usize, part: usize, i: usize| {
+            self.values
+                .get((key * stride + part) * self.width + i)
+                .copied()
+                .unwrap_or(0.0)
+        };
+        let after = self.times.partition_point(|&t| t <= time);
+        let key = after.saturating_sub(1);
+        let span = self.times.get(key).zip(self.times.get(after));
+        (0..self.width)
+            .map(|i| {
+                let a = value(key, middle, i);
+                let (Some((&start, &end)), true) = (span, after > 0) else {
+                    return a;
+                };
+                let gap = end - start;
+                let at = if gap > 0.0 { (time - start) / gap } else { 0.0 };
+                let b = value(after, middle, i);
+                match self.between {
+                    Between::Step => a,
+                    Between::Linear => a + (b - a) * at,
+                    Between::Cubic => {
+                        let [wa, wo, wb, wi] = weights(at);
+                        wa * a
+                            + wo * gap * value(key, 2, i)
+                            + wb * b
+                            + wi * gap * value(after, 0, i)
+                    }
+                }
+            })
+            .collect()
+    }
 }
 
 /// The node tree of a model and what moves it.
@@ -95,6 +146,19 @@ fn weights(t: f32) -> [f32; 4] {
 fn quat(v: [f32; 4]) -> Quat {
     let [x, y, z, w] = v;
     Quat { x, y, z, w }.normalized().unwrap_or(Quat::IDENTITY)
+}
+
+impl Clip {
+    /// Where in the clip `time` falls.
+    fn moment(&self, time: f32, looping: bool) -> f32 {
+        if !time.is_finite() {
+            0.0
+        } else if looping && self.duration > 0.0 {
+            time.rem_euclid(self.duration)
+        } else {
+            time.clamp(0.0, self.duration.max(0.0))
+        }
+    }
 }
 
 impl Channel {
@@ -172,13 +236,7 @@ impl Rig {
     /// after its end; another holds its last key. `None` when there is no such clip.
     pub fn worlds_at(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
         let clip = self.clip(name)?;
-        let time = if !time.is_finite() {
-            0.0
-        } else if looping && clip.duration > 0.0 {
-            time.rem_euclid(clip.duration)
-        } else {
-            time.clamp(0.0, clip.duration.max(0.0))
-        };
+        let time = clip.moment(time, looping);
         let mut posed = self.rest.clone();
         for channel in &clip.channels {
             let (Some(value), Some(node)) = (channel.sample(time), posed.get_mut(channel.node))
@@ -193,6 +251,19 @@ impl Rig {
             }
         }
         Some(self.worlds(&posed))
+    }
+
+    /// The shape key weights the clip `name` sets at `time` seconds, by node. Nodes the clip
+    /// does not move keep the weights of the file.
+    pub fn weights_at(&self, name: &str, time: f32, looping: bool) -> Vec<(usize, Vec<f32>)> {
+        let Some(clip) = self.clip(name) else {
+            return Vec::new();
+        };
+        let time = clip.moment(time, looping);
+        clip.shapes
+            .iter()
+            .map(|s| (s.node, s.sample(time)))
+            .collect()
     }
 
     /// For every node, the transform from its rest placement to where [`Rig::worlds_at`] has it.
@@ -264,27 +335,17 @@ fn channel(
     else {
         return Ok(None);
     };
-    let between = match sampler.get("interpolation").and_then(Value::as_str) {
-        Some("STEP") => Between::Step,
-        Some("CUBICSPLINE") => Between::Cubic,
-        _ => Between::Linear,
-    };
+    let between = between(sampler);
     let (Some(input), Some(output)) = (index(sampler, "input"), index(sampler, "output")) else {
         return Ok(None);
     };
-    let times: Vec<f32> = numbers(doc, buffers, input, 1)?
-        .into_iter()
-        .map(|t| t as f32)
-        .collect();
-    let ordered = times.iter().all(|t| t.is_finite() && *t >= 0.0)
-        && times.windows(2).all(|w| matches!(w, [a, b] if a <= b));
+    let times = key_times(doc, buffers, input)?;
     let values: Vec<[f32; 4]> = numbers(doc, buffers, output, width)?
         .chunks_exact(width)
         .map(|c| std::array::from_fn(|i| c.get(i).map_or(0.0, |v| *v as f32)))
         .collect();
     let each = if between == Between::Cubic { 3 } else { 1 };
     if times.is_empty()
-        || !ordered
         || Some(values.len()) != times.len().checked_mul(each)
         || !values.iter().flatten().all(|v| v.is_finite())
     {
@@ -297,6 +358,74 @@ fn channel(
         times,
         values,
     }))
+}
+
+/// Reads one channel of shape key weights, or says why it is left out.
+fn shapes(
+    doc: &Value,
+    buffers: &[Vec<u8>],
+    animation: &Value,
+    channel: &Value,
+    nodes: usize,
+) -> Result<Option<Shapes>, GltfError> {
+    let target = channel.get("target");
+    if target.and_then(|t| t.get("path")?.as_str()) != Some("weights") {
+        return Ok(None);
+    }
+    let Some(node) = target.and_then(|t| index(t, "node")).filter(|&n| n < nodes) else {
+        return Ok(None);
+    };
+    let Some(sampler) = index(channel, "sampler").and_then(|i| animation.get("samplers")?.get(i))
+    else {
+        return Ok(None);
+    };
+    let between = between(sampler);
+    let (Some(input), Some(output)) = (index(sampler, "input"), index(sampler, "output")) else {
+        return Ok(None);
+    };
+    let times = key_times(doc, buffers, input)?;
+    let values: Vec<f32> = numbers(doc, buffers, output, 1)?
+        .into_iter()
+        .map(|v| v as f32)
+        .collect();
+    let each = if between == Between::Cubic { 3 } else { 1 };
+    let per_key = times.len().checked_mul(each).filter(|n| *n > 0);
+    let Some(width) = per_key
+        .filter(|n| values.len() % *n == 0)
+        .map(|n| values.len() / n)
+        .filter(|w| (1..=crate::MAX_SHAPES).contains(w))
+    else {
+        return Ok(None);
+    };
+    if !values.iter().all(|v| v.is_finite()) {
+        return Ok(None);
+    }
+    Ok(Some(Shapes {
+        node,
+        between,
+        times,
+        values,
+        width,
+    }))
+}
+
+fn between(sampler: &Value) -> Between {
+    match sampler.get("interpolation").and_then(Value::as_str) {
+        Some("STEP") => Between::Step,
+        Some("CUBICSPLINE") => Between::Cubic,
+        _ => Between::Linear,
+    }
+}
+
+/// The times of a channel's keys, or none when they are not in order.
+fn key_times(doc: &Value, buffers: &[Vec<u8>], input: usize) -> Result<Vec<f32>, GltfError> {
+    let times: Vec<f32> = numbers(doc, buffers, input, 1)?
+        .into_iter()
+        .map(|t| t as f32)
+        .collect();
+    let ordered = times.iter().all(|t| t.is_finite() && *t >= 0.0)
+        && times.windows(2).all(|w| matches!(w, [a, b] if a <= b));
+    Ok(if ordered { times } else { Vec::new() })
 }
 
 /// Reads the node tree and the animations; `warn` is told what was left out.
@@ -354,6 +483,7 @@ pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String
                 .map_or_else(|| format!("animation {i}"), str::to_string),
             duration: 0.0,
             channels: Vec::new(),
+            shapes: Vec::new(),
         };
         let list = animation.get("channels").and_then(Value::as_array);
         for c in list.into_iter().flatten() {
@@ -368,11 +498,20 @@ pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String
                     clip.duration = clip.duration.max(c.times.last().copied().unwrap_or(0.0));
                     clip.channels.push(c);
                 }
-                Ok(None) => {}
+                Ok(None) => match shapes(doc, buffers, animation, c, nodes.len()) {
+                    Ok(Some(s)) => {
+                        channels += 1;
+                        keys = keys.saturating_add(s.values.len());
+                        clip.duration = clip.duration.max(s.times.last().copied().unwrap_or(0.0));
+                        clip.shapes.push(s);
+                    }
+                    Ok(None) => {}
+                    Err(_) => broken = true,
+                },
                 Err(_) => broken = true,
             }
         }
-        if !clip.channels.is_empty() {
+        if !clip.channels.is_empty() || !clip.shapes.is_empty() {
             clips.push(clip);
         }
     }

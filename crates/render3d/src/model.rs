@@ -32,6 +32,8 @@ pub struct ModelPart {
     pub node: Option<usize>,
     /// The joints that carry it, when it has a skeleton.
     pub bones: Option<Arc<orbe_gltf::Skinning>>,
+    /// Its shape keys.
+    pub shapes: Option<Arc<orbe_gltf::Morph>>,
     /// The geometry.
     pub mesh: Arc<Mesh>,
     /// The surface.
@@ -82,6 +84,7 @@ impl Model3d {
             parts.push(ModelPart {
                 node: part.node,
                 bones: part.skin.map(Arc::new),
+                shapes: part.shapes.map(Arc::new),
                 mesh: Arc::new(mesh),
                 material: Material {
                     albedo: Color::new(r, g, b, a),

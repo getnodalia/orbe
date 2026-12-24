@@ -211,23 +211,43 @@ struct Pose {
     worlds: Vec<Mat4>,
     /// How far each has moved from rest.
     moved: Vec<Mat4>,
+    /// The shape key weights the clip sets, by node.
+    weights: Vec<(usize, Vec<f32>)>,
 }
 
 impl Pose {
     /// The mesh and the place of `part`, in a node placed at `world`.
     fn place(&self, part: &ModelPart, world: Mat4) -> (Arc<Mesh>, Mat4) {
+        let remade = |positions, normals| {
+            Mesh::new(positions, normals, part.mesh.indices().to_vec())
+                .and_then(|m| m.with_uvs(part.mesh.uvs().to_vec()))
+                .map_or_else(|_| Arc::clone(&part.mesh), Arc::new)
+        };
+        let reshaped = part.shapes.as_ref().and_then(|shapes| {
+            let node = shapes.node?;
+            let (_, weights) = self.weights.iter().find(|(n, _)| *n == node)?;
+            Some(shapes.apply(weights))
+        });
         if let Some(bones) = &part.bones {
-            let (positions, normals) = bones.apply(&self.worlds);
-            let mesh = Mesh::new(positions, normals, part.mesh.indices().to_vec())
-                .and_then(|m| m.with_uvs(part.mesh.uvs().to_vec()));
-            return (
-                mesh.map_or_else(|_| Arc::clone(&part.mesh), Arc::new),
-                world,
-            );
+            let (positions, normals) = match reshaped {
+                Some((positions, normals)) => bones.apply_to(&self.worlds, &positions, &normals),
+                // A skinned part with shape keys the clip leaves alone keeps the file's weights.
+                None => match &part.shapes {
+                    Some(shapes) => {
+                        let (positions, normals) = shapes.apply(&shapes.weights);
+                        bones.apply_to(&self.worlds, &positions, &normals)
+                    }
+                    None => bones.apply(&self.worlds),
+                },
+            };
+            return (remade(positions, normals), world);
         }
         let moved = part.node.and_then(|n| self.moved.get(n));
         (
-            Arc::clone(&part.mesh),
+            reshaped.map_or_else(
+                || Arc::clone(&part.mesh),
+                |(positions, normals)| remade(positions, normals),
+            ),
             moved.map_or(world, |moved| world * *moved),
         )
     }
@@ -244,6 +264,7 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
     Some(Pose {
         worlds: model.rig.worlds_at(name, time, looping)?,
         moved: model.rig.pose(name, time, looping)?,
+        weights: model.rig.weights_at(name, time, looping),
     })
 }
 

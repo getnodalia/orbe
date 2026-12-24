@@ -27,15 +27,26 @@ impl Skinning {
     /// Where the vertices and their normals are when the nodes are at `worlds`. A normal that the
     /// joints flatten to nothing points up.
     pub fn apply(&self, worlds: &[Mat4]) -> (Vec<Vec3>, Vec<Vec3>) {
+        self.apply_to(worlds, &self.positions, &self.normals)
+    }
+
+    /// [`Skinning::apply`] to vertices that have already been reshaped, in the same order as the
+    /// ones of the file.
+    pub fn apply_to(
+        &self,
+        worlds: &[Mat4],
+        positions: &[Vec3],
+        normals: &[Vec3],
+    ) -> (Vec<Vec3>, Vec<Vec3>) {
         let matrices: Vec<Mat4> = self
             .joints
             .iter()
             .zip(&self.inverse_bind)
             .map(|(&node, bind)| worlds.get(node).map_or(Mat4::IDENTITY, |w| *w * *bind))
             .collect();
-        self.positions
+        positions
             .iter()
-            .zip(&self.normals)
+            .zip(normals)
             .zip(&self.influences)
             .map(|((p, n), (joints, weights))| {
                 let mut blend = Mat4 {

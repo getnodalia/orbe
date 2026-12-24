@@ -16,10 +16,12 @@
 
 mod access;
 mod base64;
+mod morph;
 mod read;
 mod rig;
 mod skin;
 
+pub use morph::{Morph, MAX_SHAPES};
 pub use read::load;
 pub use rig::{Clip, Rig};
 pub use skin::{Skinning, MAX_JOINTS};
@@ -87,6 +89,8 @@ pub struct Part {
     /// The joints that carry its vertices, when it has a skeleton; its positions and normals are
     /// then those of the skeleton at rest.
     pub skin: Option<Skinning>,
+    /// Its shape keys. The vertices here already have the file's weights applied.
+    pub shapes: Option<Morph>,
     /// Vertex positions.
     pub positions: Vec<Vec3>,
     /// Unit vertex normals, one per position.
