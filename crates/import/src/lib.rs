@@ -24,6 +24,7 @@ mod binary;
 mod bodies;
 mod curves;
 mod file;
+mod frames;
 mod graphs;
 mod import;
 mod native;

@@ -1969,6 +1969,55 @@ fn a_connection_hands_its_own_values_after_the_signals() {
 }
 
 #[test]
+fn a_run_that_lists_its_pictures_shows_each_for_its_time() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let s = t.add_child(root, "Hero", "AnimatedSprite2D").unwrap();
+    let shot = |x: f32, time: f64| {
+        Variant::Dict(
+            [
+                ("texture".to_string(), Variant::from("a.png")),
+                ("region".to_string(), Variant::rect([x, 0.0, 8.0, 8.0])),
+                ("time".to_string(), Variant::Float(time)),
+            ]
+            .into(),
+        )
+    };
+    let run = Variant::Dict(
+        [
+            (
+                "frames".to_string(),
+                Variant::Array(vec![shot(0.0, 2.0), shot(8.0, 1.0)]),
+            ),
+            ("fps".to_string(), Variant::Float(10.0)),
+            ("loop".to_string(), Variant::Bool(false)),
+        ]
+        .into(),
+    );
+    let runs = Variant::Dict([("walk".to_string(), run)].into());
+    t.set_property(s, "animations", runs).unwrap();
+    t.set_property(s, "animation", Variant::from("walk"))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    let left = |g: &Game| {
+        g.tree()
+            .property(s, "region_rect")
+            .and_then(Variant::as_rect)
+            .map(|r| r[0])
+    };
+    game.update(0.15);
+    assert_eq!(left(&game), Some(0.0));
+    game.update(0.1);
+    assert_eq!(left(&game), Some(8.0));
+    game.update(0.5);
+    assert_eq!(left(&game), Some(8.0));
+    assert_eq!(
+        game.tree().property(s, "playing"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
 fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let root = t.root();

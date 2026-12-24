@@ -330,16 +330,29 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
             let _ = tree.set_property(h, key, value);
         }
     }
+    // A run may list its own pictures instead of counting cells of the sheet.
+    let shots = match run.as_ref().and_then(|(_, r)| r.get("frames")) {
+        Some(Variant::Array(shots)) if !shots.is_empty() => Some(shots.as_slice()),
+        _ => None,
+    };
+    if changed {
+        show(tree, h, shots, number(tree, h, "frame", 0.0) as i64);
+    }
     if !flag(tree, h, "playing", true) {
         return false;
     }
     let cells = |key| (number(tree, h, key, 1.0) as i64).clamp(1, 4096);
-    let end = cells("hframes") * cells("vframes") - 1;
-    let first =
-        (run_number(tree, h, run.as_ref(), "first", "first_frame", 0.0) as i64).clamp(0, end);
-    let last = match run_number(tree, h, run.as_ref(), "last", "last_frame", -1.0) as i64 {
-        n if n < 0 => end,
-        n => n.clamp(first, end),
+    let (first, last) = match shots {
+        Some(shots) => (0, shots.len() as i64 - 1),
+        None => {
+            let end = cells("hframes") * cells("vframes") - 1;
+            let first = (run_number(tree, h, run.as_ref(), "first", "first_frame", 0.0) as i64)
+                .clamp(0, end);
+            match run_number(tree, h, run.as_ref(), "last", "last_frame", -1.0) as i64 {
+                n if n < 0 => (first, end),
+                n => (first, n.clamp(first, end)),
+            }
+        }
     };
     let fps = run_number(tree, h, run.as_ref(), "fps", "fps", 10.0).clamp(0.0, 1000.0);
     let looping = match run.as_ref().and_then(|(_, r)| r.get("loop")) {
@@ -354,9 +367,21 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     if frame < first || frame > last {
         frame = first;
     }
-    let wait = 1.0 / fps;
+    // A listed picture may stay longer or shorter than the others.
+    let wait_of = |frame: i64| {
+        let time = shots.and_then(|s| s.get(usize::try_from(frame).ok()?));
+        let time = match time {
+            Some(Variant::Dict(shot)) => match shot.get("time") {
+                Some(Variant::Float(f)) if f.is_finite() => f.clamp(0.01, 100.0),
+                _ => 1.0,
+            },
+            _ => 1.0,
+        };
+        time / fps
+    };
     let mut done = false;
     let mut steps = 0;
+    let mut wait = wait_of(frame);
     while waited >= wait && steps < MAX_STEPS {
         waited -= wait;
         steps += 1;
@@ -369,13 +394,31 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
             waited = 0.0;
             break;
         }
+        wait = wait_of(frame);
     }
+    show(tree, h, shots, frame);
     let _ = tree.set_property(h, "frame", Variant::Int(frame));
     let _ = tree.set_property(h, "frame_time", Variant::Float(waited.min(wait)));
     if done {
         let _ = tree.set_property(h, "playing", Variant::Bool(false));
     }
     done
+}
+
+/// Puts on the sprite the picture of a run that lists its own.
+fn show(tree: &mut SceneTree, h: Handle<Node>, shots: Option<&[Variant]>, frame: i64) {
+    let Some(shots) = shots else { return };
+    let Some(Variant::Dict(shot)) = usize::try_from(frame).ok().and_then(|i| shots.get(i)) else {
+        return;
+    };
+    if let Some(texture) = shot.get("texture") {
+        let _ = tree.set_property(h, "texture", texture.clone());
+    }
+    let region = shot.get("region").filter(|r| r.as_rect().is_some());
+    if let Some(region) = region {
+        let _ = tree.set_property(h, "region_rect", region.clone());
+    }
+    let _ = tree.set_property(h, "region_enabled", Variant::Bool(region.is_some()));
 }
 
 /// A value of the named run, or the node's own property when the run does not say.

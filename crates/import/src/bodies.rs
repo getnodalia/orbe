@@ -4,6 +4,7 @@
 
 use crate::animations::{self, Notes};
 use crate::curves;
+use crate::frames;
 use crate::graphs;
 use crate::import::SubResource;
 use crate::space;
@@ -55,6 +56,17 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
             if let Some(pitch) = given.get("pitch_scale").and_then(number) {
                 set.push(("pitch", Variant::Float(pitch)));
                 gone.push("pitch_scale");
+            }
+        }
+        if kind == "AnimatedSprite2D" {
+            let given = node.properties();
+            let read = given.get("sprite_frames").and_then(|frames| {
+                let (animation, autoplay) = (given.get("animation"), given.get("autoplay"));
+                frames::sprite(frames, animation, autoplay, resources, &mut notes)
+            });
+            if let Some(values) = read {
+                set.extend(values);
+                gone.extend(["sprite_frames", "autoplay"]);
             }
         }
         if kind == "TileMapLayer" {
