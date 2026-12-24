@@ -55,6 +55,15 @@ impl Fog {
     }
 }
 
+/// The glow around bright things.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Glow {
+    /// How much light spreads out.
+    pub intensity: f32,
+    /// How bright something has to be, in linear light up to 1, before it glows.
+    pub threshold: f32,
+}
+
 /// What a `WorldEnvironment` adds to a scene.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Environment {
@@ -66,6 +75,8 @@ pub struct Environment {
     pub fog: Option<Fog>,
     /// What the light on surfaces is multiplied by.
     pub exposure: f32,
+    /// The glow.
+    pub glow: Option<Glow>,
 }
 
 impl Default for Environment {
@@ -75,6 +86,7 @@ impl Default for Environment {
             sky: None,
             fog: None,
             exposure: 1.0,
+            glow: None,
         }
     }
 }
@@ -104,6 +116,11 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
         color: color(tree, h, "fog_light_color").unwrap_or(Color::new(0.23, 0.27, 0.33, 1.0)),
         density: at_least_zero("fog_density", 0.01),
     });
+    // Pictures end at full white, so a threshold above that would never glow.
+    let glow = on(tree, h, "glow_enabled").then(|| Glow {
+        intensity: at_least_zero("glow_intensity", 0.8),
+        threshold: at_least_zero("glow_hdr_threshold", 0.8).min(0.95),
+    });
     let ambient = color(tree, h, "ambient_light_color").map(|c| {
         let e = at_least_zero("ambient_light_energy", 1.0);
         Color::new(c.r * e, c.g * e, c.b * e, 1.0)
@@ -113,6 +130,7 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
         sky,
         fog,
         exposure: at_least_zero("tonemap_exposure", 1.0),
+        glow,
     };
     (environment, ambient)
 }

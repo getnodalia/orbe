@@ -91,11 +91,19 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     }
     set.extend(colour(environment, "ambient_light_color").map(|c| ("ambient_light_color", c)));
     set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
-    for key in ["ambient_light_energy", "fog_density", "tonemap_exposure"] {
+    for key in [
+        "ambient_light_energy",
+        "fog_density",
+        "tonemap_exposure",
+        "glow_intensity",
+        "glow_hdr_threshold",
+    ] {
         set.extend(number_of(key).map(|n| (key, Variant::Float(n))));
     }
-    if let Some(Variant::Bool(on)) = properties.get("fog_enabled") {
-        set.push(("fog_enabled", Variant::Bool(*on)));
+    for key in ["fog_enabled", "glow_enabled"] {
+        if let Some(Variant::Bool(on)) = properties.get(key) {
+            set.push((key, Variant::Bool(*on)));
+        }
     }
     set
 }

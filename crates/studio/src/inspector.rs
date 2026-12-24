@@ -1004,7 +1004,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
 }
 
 /// What a `WorldEnvironment` says of its sky, light and fog.
-fn environment_sections() -> [Section; 3] {
+fn environment_sections() -> [Section; 4] {
     let tint = |key, title, r, g, b| {
         spec(
             key,
@@ -1040,6 +1040,24 @@ fn environment_sections() -> [Section; 3] {
                     "Exposure",
                     between(0.0, 16.0, 0.05),
                     Variant::Float(1.0),
+                ),
+            ],
+        },
+        Section {
+            title: "Bloom",
+            specs: vec![
+                flag("glow_enabled", "Bloom"),
+                spec(
+                    "glow_intensity",
+                    "Intensity",
+                    between(0.0, 8.0, 0.05),
+                    Variant::Float(0.8),
+                ),
+                spec(
+                    "glow_hdr_threshold",
+                    "Threshold",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(0.8),
                 ),
             ],
         },

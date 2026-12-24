@@ -181,6 +181,10 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
     let mut outdoors = scene.clone();
     outdoors.environment = Environment {
         background: None,
+        glow: Some(orbe_render3d::Glow {
+            intensity: 1.0,
+            threshold: 0.5,
+        }),
         sky: Some(Sky {
             top: Color::new(0.1, 0.2, 0.6, 1.0),
             horizon: Color::new(0.6, 0.6, 0.6, 1.0),

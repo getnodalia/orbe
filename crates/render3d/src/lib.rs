@@ -21,6 +21,7 @@
 //! for a sun or a narrow spotlight and six for a bulb; a sun's map covers the whole scene, so its
 //! shadows soften and lose detail as the scene grows.
 
+mod bloom;
 mod environment;
 mod light;
 mod mesh;
@@ -31,13 +32,13 @@ mod raster;
 mod scene;
 mod shadow;
 
-pub use environment::{Environment, Fog, Sky};
+pub use environment::{Environment, Fog, Glow, Sky};
 pub use light::{rig, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use model::{is_model_path, Model3d, ModelPart, Models, Skin};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
-pub use raster::render3d;
+pub use raster::{finish, render3d};
 pub use scene::{
     build_scene3d, build_scene3d_with, model_paths, Camera3d, Material, Object, Scene3d,
     MAX_OBJECTS,

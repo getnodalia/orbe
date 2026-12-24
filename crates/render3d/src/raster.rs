@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
-use crate::environment::Sky;
+use crate::bloom::add_glow;
+use crate::environment::{Environment, Sky};
 use crate::light::{rig, Rig};
 use crate::model::Skin;
 use crate::scene::{Camera3d, Material, Object, Scene3d};
@@ -536,13 +537,22 @@ pub fn render3d(
             pixels.push(acc.map(|v| v / n));
         }
     }
-    Image::from_premultiplied_linear(width, height, &pixels)
+    let image = Image::from_premultiplied_linear(width, height, &pixels)?;
+    Ok(finish(image, &scene.environment))
+}
+
+/// What is done to the finished picture, by this renderer and by the card's one.
+pub fn finish(image: Image, environment: &Environment) -> Image {
+    match &environment.glow {
+        Some(glow) => add_glow(image, glow),
+        None => image,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::environment::{Environment, Fog};
+    use crate::environment::Fog;
     use crate::light::{rig, Light, LightKind, MAX_LIGHTS};
     use crate::mesh::Mesh;
     use std::sync::Arc;

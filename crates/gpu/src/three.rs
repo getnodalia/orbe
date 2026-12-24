@@ -9,7 +9,7 @@
 use crate::{Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
-use orbe_render3d::{rig, Mesh, Object, RigLight, Scene3d};
+use orbe_render3d::{finish, rig, Mesh, Object, RigLight, Scene3d};
 use orbe_render3d::{MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError};
@@ -932,7 +932,7 @@ impl Gpu {
             *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Cache::default();
             return Err(GpuError::Device(error.to_string()));
         }
-        drawn
+        drawn.map(|image| finish(image, &scene.environment))
     }
 
     fn draw3d(
