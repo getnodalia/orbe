@@ -171,10 +171,49 @@ pub fn current_tab(tree: &SceneTree, h: Handle<Node>) -> usize {
     }
 }
 
+/// The room the arrow of a `FoldableContainer`'s title takes.
+pub const FOLD_MARK: f32 = 20.0;
+
+/// The title of a `FoldableContainer`.
+pub fn fold_title(tree: &SceneTree, h: Handle<Node>) -> &str {
+    match tree.property(h, "title") {
+        Some(Variant::Str(s)) => s,
+        _ => "",
+    }
+}
+
+/// Whether a `FoldableContainer` is folded: only its title bar is left.
+pub fn is_folded(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h)
+        .is_some_and(|n| n.kind() == "FoldableContainer")
+        && tree.property(h, "folded") == Some(&Variant::Bool(true))
+}
+
+/// The height of a `FoldableContainer`'s title bar.
+pub fn fold_height(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    font_size(tree, h) * 1.25 + 12.0
+}
+
+/// Where a `FoldableContainer` of `size` has its title bar (its top edge) and what it holds
+/// (theirs). `title_position` 1 puts the title at the bottom; folded, it is all there is.
+pub fn fold_tops(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> (f32, f32) {
+    let height = fold_height(tree, h);
+    if tree.property(h, "title_position") != Some(&Variant::Int(1)) {
+        (0.0, height)
+    } else if is_folded(tree, h) {
+        (0.0, 0.0)
+    } else {
+        ((size.y - height).max(0.0), 0.0)
+    }
+}
+
 /// Whether a node shows, leaving its ancestors aside. For a page of a `TabContainer` that is
 /// whether it is the current one, whatever its `visible` says.
 pub fn is_shown(tree: &SceneTree, h: Handle<Node>) -> bool {
     let parent = tree.node(h).and_then(Node::parent);
+    if parent.is_some_and(|p| is_folded(tree, p)) {
+        return false;
+    }
     if let Some(p) = parent.filter(|p| tree.node(*p).is_some_and(|n| n.kind() == "TabContainer")) {
         if is_control(tree, h) {
             let kids = tree.node(p).map(Node::children).unwrap_or(&[]);

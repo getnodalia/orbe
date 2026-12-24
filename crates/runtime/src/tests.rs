@@ -2519,3 +2519,27 @@ fn a_wrapped_text_moves_and_answers_by_the_rows_it_shows() {
     g.update(0.016);
     assert_eq!(field(&g, h).0, "aYaaa ZXbbbb");
 }
+
+#[test]
+fn a_foldable_container_folds_and_hides_what_it_holds() {
+    let title = [("title", Variant::from("Options"))];
+    let (mut g, h) = control_game("FoldableContainer", Vec2::new(160.0, 100.0), &title);
+    let button = g.tree_mut().add_child(h, "Ok", "Button").unwrap();
+    let pressed = |g: &Game| g.tree().property(button, "button_pressed").cloned();
+    g.update(0.016);
+    // The button fills the room under the title, which is 32 high.
+    mouse(&mut g, 80.0, 60.0, Some(true));
+    g.update(0.016);
+    assert_eq!(pressed(&g), Some(Variant::Bool(true)));
+    mouse(&mut g, 80.0, 60.0, Some(false));
+    g.update(0.016);
+    click_at(&mut g, 40.0, 12.0);
+    assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(true)));
+    mouse(&mut g, 80.0, 60.0, Some(true));
+    g.update(0.016);
+    assert_ne!(pressed(&g), Some(Variant::Bool(true)), "it is hidden");
+    mouse(&mut g, 80.0, 60.0, Some(false));
+    g.update(0.016);
+    key_down(&mut g, "Enter");
+    assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(false)));
+}

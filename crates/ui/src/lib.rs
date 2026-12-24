@@ -62,9 +62,10 @@ pub use rich::{Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, theme_color, theme_style, Style};
 pub use views::{
-    current_tab, is_shown, list_scroll, pages, picking, row_count, row_folds, row_height,
-    row_indent, row_is_folded, row_is_picked, row_level, row_text, rows_shown, scroll, tab_height,
-    tab_tops, tabs, Picking, Scroll, Tab, BAR, INDENT, MAX_ROWS, TAB_PADDING,
+    current_tab, fold_height, fold_title, fold_tops, is_folded, is_shown, list_scroll, pages,
+    picking, row_count, row_folds, row_height, row_indent, row_is_folded, row_is_picked, row_level,
+    row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Picking, Scroll, Tab, BAR, FOLD_MARK,
+    INDENT, MAX_ROWS, TAB_PADDING,
 };
 
 use orbe_core::{Handle, Variant};
@@ -311,6 +312,23 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             max2(m, min_of(tree, *k, depth + 1, widths))
         });
         Vec2::new(inner.x, inner.y + tab_height(tree, h))
+    } else if kind == "FoldableContainer" {
+        // As wide as its title and what it holds, folded or not, so folding keeps the width.
+        let inner = tree.node(h).map_or(Vec2::ZERO, |n| {
+            n.children()
+                .iter()
+                .filter(|c| is_control(tree, **c))
+                .fold(Vec2::ZERO, |m, c| {
+                    max2(m, min_of(tree, *c, depth + 1, widths))
+                })
+        });
+        let letters = fold_title(tree, h).chars().count() as f32;
+        let title = letters * font_size(tree, h) * 0.75;
+        let tall = if is_folded(tree, h) { 0.0 } else { inner.y };
+        Vec2::new(
+            inner.x.max(title + FOLD_MARK + FIELD_PADDING * 2.0),
+            tall + fold_height(tree, h),
+        )
     } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" {
         Vec2::new(font_size(tree, h) * 3.0, row_height(tree, h) * 2.0)
     } else if kind == "GridContainer" {
@@ -550,6 +568,12 @@ fn place(
     } else if kind == "TabContainer" {
         let top = tab_tops(tree, h, size).1;
         let room = Vec2::new(size.x, (size.y - tab_height(tree, h)).max(0.0));
+        for k in kids {
+            put(k, Vec2::new(0.0, top), room, out);
+        }
+    } else if kind == "FoldableContainer" {
+        let top = fold_tops(tree, h, size).1;
+        let room = Vec2::new(size.x, (size.y - fold_height(tree, h)).max(0.0));
         for k in kids {
             put(k, Vec2::new(0.0, top), room, out);
         }

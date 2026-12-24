@@ -110,6 +110,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "NinePatchRect"
             | "Panel"
             | "PanelContainer"
+            | "FoldableContainer"
     ) || orbe_classes::is_a(kind, "Separator")
         || orbe_classes::is_a(kind, "SplitContainer")
         || orbe_classes::is_a(kind, "BaseButton")
@@ -905,6 +906,41 @@ impl Painter<'_> {
         }
     }
 
+    /// A title bar with its arrow, and the panel of what it holds below or above it.
+    fn foldable(&mut self) {
+        let (h, size) = (self.at.node, self.at.size);
+        let height = orbe_ui::fold_height(self.tree, h);
+        let (title_top, page) = orbe_ui::fold_tops(self.tree, h, size);
+        let folded = orbe_ui::is_folded(self.tree, h);
+        if !folded {
+            let panel = orbe_ui::theme_style(self.tree, h, None, "panel");
+            self.boxed(panel, [0.0, page, size.x, size.y - height], FACE);
+        }
+        let name = if folded {
+            "title_collapsed_panel"
+        } else {
+            "title_panel"
+        };
+        let bar = orbe_ui::theme_style(self.tree, h, None, name);
+        let all = [0.0, title_top, size.x, height];
+        self.boxed(bar, all, FACE_PRESSED);
+        if self.on("focused") {
+            self.focus(all, 0.0);
+        }
+        let middle = title_top + height / 2.0;
+        self.fold_mark(FIELD_PADDING + 6.0, middle, folded);
+        let room = size.x - orbe_ui::FOLD_MARK - FIELD_PADDING * 2.0;
+        let (title, used) = self.fitting(orbe_ui::fold_title(self.tree, h), room);
+        let left = FIELD_PADDING + orbe_ui::FOLD_MARK;
+        let x = match self.tree.property(h, "title_alignment") {
+            Some(Variant::Int(1)) => left + (room - used) / 2.0,
+            Some(Variant::Int(2)) => left + room - used,
+            _ => left,
+        };
+        let ink = self.ink("font_color", WHITE);
+        self.text_in(x, title_top, height, &title, ink);
+    }
+
     fn rows(&mut self) {
         let (h, size) = (self.at.node, self.at.size);
         let first_item = self.list.items.len();
@@ -1331,6 +1367,7 @@ pub(crate) fn draw(
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
+        "FoldableContainer" => p.foldable(),
         "ItemList" | "Tree" => p.rows(),
         "TextEdit" => p.area(),
         "OptionButton" => p.option(),

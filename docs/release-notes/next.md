@@ -27,6 +27,7 @@
 - **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
 - **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
 - **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**Contenedor plegable (FoldableContainer).** Un panel con título que se pliega con un clic o con Intro y oculta lo que contiene.
 **Ajuste de línea en TextEdit.** Con `wrap_mode` las líneas largas se parten en los espacios y el cursor, el ratón y las flechas van por las filas que se ven.
 **Botones táctiles.** `TouchScreenButton` pone en pantalla un botón que mantiene pulsada una acción de entrada mientras se toca, con sus señales `_pressed` y `_released` y su textura de pulsado.
 **Pausa.** Los guiones paran y reanudan la partida con `pause(true)` y lo preguntan con `paused()`. Cada nodo decide qué hace con `process_mode` (heredar, pararse, moverse solo en pausa, siempre o nunca), así un menú de pausa sigue respondiendo.
@@ -69,6 +70,7 @@
 - **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
 - **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
 - **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**Foldable container (FoldableContainer).** A titled panel that folds with a click or Enter and hides what it holds.
 **Line wrapping in TextEdit.** With `wrap_mode` long lines break at spaces, and the caret, mouse and arrows follow the rows on screen.
 **Touch buttons.** `TouchScreenButton` puts a button on the screen that holds an input action while touched, with `_pressed` and `_released` and a pressed picture.
 **Pause.** Scripts hold and resume the game with `pause(true)` and ask with `paused()`. Each node's `process_mode` says what it does then (inherit, stop, move only while paused, always or never), so a pause menu keeps answering.

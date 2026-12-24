@@ -43,7 +43,7 @@
 //!
 //! What happened is reported to the control's own script: `_pressed()`, `_toggled(on)`,
 //! `_value_changed(value)`, `_text_changed(text)`, `_item_collapsed(row)` (folded or unfolded), `_text_submitted(text)` (`Enter`),
-//! `_id_pressed(id)` (a `MenuButton`, or the `PopupMenu` of the submenu when it has a script), `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
+//! `_id_pressed(id)` (a `MenuButton`, or the `PopupMenu` of the submenu when it has a script), `_tab_changed(tab)`, `_dragged(offset)`, `_folding_changed(folded)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
 //! script sets itself is not reported. The place of a control is its laid-out one (see `orbe-ui`)
 //! shifted by its ancestors, so it answers where it is drawn; an ancestor's rotation and scale are
 //! not considered. A text's caret, selection and history are in `fields` and `writing`.
@@ -170,6 +170,7 @@ enum Kind {
     Area,
     Split,
     Dialog,
+    Fold,
 }
 
 fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
@@ -187,6 +188,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "Tree" => Some(Kind::List { folds: true }),
         "TextEdit" => Some(Kind::Area),
         "AcceptDialog" | "ConfirmationDialog" => Some(Kind::Dialog),
+        "FoldableContainer" => Some(Kind::Fold),
         _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
         _ => orbe_classes::is_a(kind, "BaseButton").then_some(Kind::Button),
     }
@@ -202,7 +204,8 @@ fn enabled(tree: &SceneTree, h: Handle<Node>) -> bool {
             | Kind::List { .. }
             | Kind::Area
             | Kind::Bar { .. }
-            | Kind::Dialog,
+            | Kind::Dialog
+            | Kind::Fold,
         ) => true,
         Some(Kind::Split) => {
             !flag(tree, h, "collapsed")
@@ -241,6 +244,17 @@ fn click(tree: &mut SceneTree, h: Handle<Node>, out: &mut Vec<Signal>) {
             arg: Some(on),
         });
     }
+}
+
+/// Folds or unfolds a `FoldableContainer`.
+fn fold(tree: &mut SceneTree, h: Handle<Node>, out: &mut Vec<Signal>) {
+    let folded = Variant::Bool(!orbe_ui::is_folded(tree, h));
+    let _ = tree.set_property(h, "folded", folded.clone());
+    out.push(Signal {
+        node: h,
+        name: "_folding_changed",
+        arg: Some(folded),
+    });
 }
 
 /// Gives a slider a value and reports it when it is a new one.
@@ -777,6 +791,14 @@ impl Controls {
                                 }
                             }
                         }
+                        Some(Kind::Fold) => {
+                            if let Some((p, size)) = local(tree, h) {
+                                let top = orbe_ui::fold_tops(tree, h, size).0;
+                                if p.y >= top && p.y < top + orbe_ui::fold_height(tree, h) {
+                                    fold(tree, h, out);
+                                }
+                            }
+                        }
                         Some(Kind::Split) => self.bar = in_grip(tree, h),
                         Some(Kind::Bar { vertical }) => {
                             if let Some((p, size)) = local(tree, h) {
@@ -1085,6 +1107,9 @@ impl Controls {
                 "Tab" | "ArrowDown" | "ArrowRight" => true,
                 "ArrowUp" | "ArrowLeft" => false,
                 "Enter" | "Space" => {
+                    if let (Some(h), Some(Kind::Fold)) = (self.focus, kind) {
+                        fold(tree, h, out);
+                    }
                     if let (Some(h), Some(Kind::Button)) = (self.focus, kind) {
                         self.click(tree, h, frame, out);
                     }
