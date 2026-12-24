@@ -259,6 +259,49 @@ fn sprite(tree: &SceneTree, h: Handle<Node>, model: &Model3d, world: Mat4) -> Op
     })
 }
 
+/// The words a `Label3D` shows in the built-in pixel font, centred, as one small rectangle per
+/// lit run of pixels.
+fn label(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Option<Object> {
+    let Some(Variant::Str(text)) = tree.property(h, "text") else {
+        return None;
+    };
+    let size = float(tree, h, "pixel_size")
+        .filter(|s| *s > 0.0)
+        .unwrap_or(0.05);
+    let bounds = orbe_render::measure_text(text);
+    let (mut positions, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+    for (x, y, wide) in orbe_render::text_runs(text) {
+        let left = (x as f32 - bounds.x / 2.0) * size;
+        let right = left + wide as f32 * size;
+        let top = (bounds.y / 2.0 - y as f32) * size;
+        let bottom = top - size;
+        let first = u32::try_from(positions.len()).ok()?;
+        positions.extend([
+            Vec3::new(left, bottom, 0.0),
+            Vec3::new(right, bottom, 0.0),
+            Vec3::new(right, top, 0.0),
+            Vec3::new(left, top, 0.0),
+        ]);
+        normals.extend([Vec3::new(0.0, 0.0, 1.0); 4]);
+        indices.extend([0, 1, 2, 0, 2, 3].map(|i| first + i));
+    }
+    let mesh = Mesh::new(positions, normals, indices).ok()?;
+    Some(Object {
+        mesh: Arc::new(mesh),
+        world,
+        material: Material {
+            albedo: color(tree, h, "modulate").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
+            unlit: true,
+            ..Material::default()
+        },
+        skin: Skin {
+            double_sided: true,
+            ..Skin::default()
+        },
+        source: Some(h),
+    })
+}
+
 /// A moment of a model's animation.
 struct Pose {
     /// Where the nodes are.
@@ -403,6 +446,9 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 scene
                     .objects
                     .extend(model.and_then(|m| sprite(tree, h, m, world)));
+            }
+            "Label3D" if scene.objects.len() < MAX_OBJECTS => {
+                scene.objects.extend(label(tree, h, world));
             }
             orbe_particles::KIND_3D => {
                 // One small mesh per live particle, all sharing one shape.
@@ -658,5 +704,22 @@ mod tests {
         assert_eq!(sprite.mesh.uvs().first().map(|uv| uv[0]), Some(0.5));
         let right = sprite.mesh.positions().get(1).map(|p| p.x);
         assert_eq!(right, Some(5.0), "half the picture is ten pixels wide");
+    }
+
+    #[test]
+    fn a_3d_label_is_drawn_from_its_letters() {
+        let (mut t, root) = tree();
+        let p = t.add_child(root, "Name", "Label3D").unwrap();
+        t.set_property(p, "text", Variant::Str("I".into())).unwrap();
+        t.set_property(p, "pixel_size", Variant::Float(1.0))
+            .unwrap();
+        let scene = build_scene3d(&t);
+        let [words] = &scene.objects[..] else {
+            panic!()
+        };
+        assert!(words.material.unlit);
+        let ys: Vec<f32> = words.mesh.positions().iter().map(|p| p.y).collect();
+        assert_eq!(ys.iter().copied().fold(f32::MIN, f32::max), 3.5);
+        assert_eq!(ys.iter().copied().fold(f32::MAX, f32::min), -3.5);
     }
 }

@@ -510,6 +510,19 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("frame", "Frame", Field::Int, Variant::Int(0)),
             ],
         }),
+        "Label3D" => out.push(Section {
+            title: "Text",
+            specs: vec![
+                spec("text", "Text", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "pixel_size",
+                    "Pixel size",
+                    between(0.001, 10.0, 0.001),
+                    Variant::Float(0.05),
+                ),
+                spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+            ],
+        }),
         "PathFollow2D" => out.push(Section {
             title: "Following a path",
             specs: vec![

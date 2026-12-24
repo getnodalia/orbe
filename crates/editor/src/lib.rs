@@ -69,6 +69,7 @@ pub const NODE_KINDS: &[&str] = &[
     "SpotLight3D",
     "CPUParticles3D",
     "Sprite3D",
+    "Label3D",
     "RemoteTransform3D",
     "SpringArm3D",
     "RigidBody3D",

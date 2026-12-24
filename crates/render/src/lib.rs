@@ -48,5 +48,5 @@ pub use pick::{
 };
 pub use pictures::PICTURE_KEYS;
 pub use raster::{check_size, render, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
-pub use text::{measure as measure_text, MAX_LABEL_CHARS};
+pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
 pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES};
