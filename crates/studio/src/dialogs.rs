@@ -209,15 +209,23 @@ pub fn keycaps(ui: &mut Ui, look: &Look, keys: &str) {
 }
 
 fn shortcuts_page(ui: &mut Ui, look: &Look) {
-    egui::Grid::new("shortcuts")
-        .num_columns(2)
-        .spacing([24.0, 10.0])
-        .min_col_width(150.0)
+    // The list scrolls when the window is too short for all of it.
+    let room = ui.ctx().content_rect().height() - 140.0;
+    egui::ScrollArea::vertical()
+        .max_height(room.max(120.0))
+        .min_scrolled_height(room.max(120.0))
+        .auto_shrink([false, true])
         .show(ui, |ui| {
-            for (keys, what) in shortcuts() {
-                ui.label(RichText::new(tr(what)).color(color(look.palette.text_secondary)));
-                keycaps(ui, look, keys);
-                ui.end_row();
-            }
+            egui::Grid::new("shortcuts")
+                .num_columns(2)
+                .spacing([24.0, 10.0])
+                .min_col_width(150.0)
+                .show(ui, |ui| {
+                    for (keys, what) in shortcuts() {
+                        ui.label(RichText::new(tr(what)).color(color(look.palette.text_secondary)));
+                        keycaps(ui, look, keys);
+                        ui.end_row();
+                    }
+                });
         });
 }
