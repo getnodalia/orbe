@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Text of several lines (`TextEdit`): its lines, the view onto them and where the caret is. Lines
+//! Text of several lines (`TextEdit` and `CodeEdit`): its lines, the view onto them and where the caret is. Lines
 //! break where the text does and, with `wrap_mode` set, at the last space that fits the view;
 //! without it, a line too long for the view moves with the caret.
 
@@ -26,17 +26,41 @@ pub struct Row {
     pub len: usize,
 }
 
+/// The room a `CodeEdit` keeps on its left for line numbers; none for any other control, or with
+/// `gutters_draw_line_numbers` off. It holds as many digits as the last line needs, and at least
+/// `gutters_line_numbers_min_digits`.
+pub fn gutter(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    let numbered = tree.node(h).is_some_and(|n| n.kind() == "CodeEdit")
+        && matches!(
+            tree.property(h, "gutters_draw_line_numbers"),
+            Some(Variant::Bool(true))
+        );
+    if !numbered {
+        return 0.0;
+    }
+    gutter_digits(tree, h) as f32 * font_size(tree, h) * 0.75 + FIELD_PADDING
+}
+
+/// How many digits wide the line numbers are.
+pub fn gutter_digits(tree: &SceneTree, h: Handle<Node>) -> usize {
+    let least = match tree.property(h, "gutters_line_numbers_min_digits") {
+        Some(Variant::Int(i)) => usize::try_from(*i).unwrap_or(0).min(9),
+        _ => 3,
+    };
+    text_lines(tree, h).len().to_string().len().max(least)
+}
+
 /// Whether lines are broken to fit the view.
 pub fn area_wraps(tree: &SceneTree, h: Handle<Node>) -> bool {
     matches!(tree.property(h, "wrap_mode"), Some(Variant::Int(1)))
 }
 
-/// The rows of a `TextEdit` of `size`: its lines, broken to fit when `wrap_mode` says so. Every
+/// The rows of a text of `size`: its lines, broken to fit when `wrap_mode` says so. Every
 /// character is in one row; the space a line is broken at stays at the end of its row.
 pub fn area_rows(tree: &SceneTree, h: Handle<Node>, size: Vec2, advances: Advances) -> Vec<Row> {
     let lines = text_lines(tree, h);
     // The bar's room is kept even while there is none, so that breaking does not depend on it.
-    let room = size.x - BAR - FIELD_PADDING * 2.0;
+    let room = size.x - BAR - FIELD_PADDING * 2.0 - gutter(tree, h);
     let wraps = area_wraps(tree, h) && room > 0.0;
     let mut rows = Vec::with_capacity(lines.len().min(MAX_ROWS));
     for (line, text) in lines.iter().enumerate().take(MAX_ROWS) {
@@ -113,7 +137,7 @@ pub fn text_caret(tree: &SceneTree, h: Handle<Node>) -> (usize, usize) {
     (line, at("caret_column").min(length))
 }
 
-/// The view of a `TextEdit` of `size` onto its lines.
+/// The view of a text of `size` onto its lines.
 pub fn area_scroll(tree: &SceneTree, h: Handle<Node>, size: Vec2, advances: Advances) -> Scroll {
     let count = if area_wraps(tree, h) {
         area_rows(tree, h, size, advances).len()
@@ -142,7 +166,7 @@ pub fn area_shift(tree: &SceneTree, h: Handle<Node>, caret: f32, view: f32) -> f
     if area_wraps(tree, h) {
         return 0.0;
     }
-    let room = (view - FIELD_PADDING * 2.0).max(0.0);
+    let room = (view - FIELD_PADDING * 2.0 - gutter(tree, h)).max(0.0);
     let kept = num(tree.property(h, "scroll_horizontal")).unwrap_or(0.0);
     kept.max(caret - room).min(caret).max(0.0)
 }
@@ -196,6 +220,22 @@ mod tests {
             5.0 * 20.0 + 12.0
         );
         assert_eq!(area_shift(&t, r, 500.0, 40.0), 0.0);
+    }
+
+    #[test]
+    fn line_numbers_take_room_from_a_code_editor_only() {
+        let mut t = SceneTree::new("E", "CodeEdit").unwrap();
+        let r = t.root();
+        assert_eq!(gutter(&t, r), 0.0);
+        t.set_property(r, "gutters_draw_line_numbers", Variant::Bool(true))
+            .unwrap();
+        let three = gutter(&t, r);
+        assert!(three > 0.0);
+        t.set_property(r, "text", Variant::Str("\n".repeat(1000)))
+            .unwrap();
+        assert!(gutter(&t, r) > three);
+        let plain = SceneTree::new("E", "TextEdit").unwrap();
+        assert_eq!(gutter(&plain, plain.root()), 0.0);
     }
 
     #[test]

@@ -72,7 +72,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
             &["value_changed"]
         }
         "LineEdit" => &["text_submitted", "text_changed"],
-        "TextEdit" => &["text_changed"],
+        "TextEdit" | "CodeEdit" => &["text_changed"],
         "TabContainer" | "TabBar" => &["tab_changed"],
         "Area2D" | "Area3D" => &["entered", "exited"],
         "VisibleOnScreenNotifier2D"

@@ -190,7 +190,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "TabContainer" | "TabBar" => Some(Kind::Tabs),
         "ItemList" => Some(Kind::List { folds: false }),
         "Tree" => Some(Kind::List { folds: true }),
-        "TextEdit" => Some(Kind::Area),
+        "TextEdit" | "CodeEdit" => Some(Kind::Area),
         "AcceptDialog" | "ConfirmationDialog" | "Popup" | "PopupPanel" => Some(Kind::Dialog),
         "FoldableContainer" => Some(Kind::Fold),
         "ColorPicker" => Some(Kind::Picker),
@@ -1200,6 +1200,15 @@ impl Controls {
                 if let (Some(h), Some(Kind::List { .. })) = (self.focus, kind) {
                     rows::key(tree, h, k, out);
                 }
+                continue;
+            }
+            // Tab writes in a code editor; Shift and Tab leave it.
+            let writes = k == "Tab"
+                && !m.shift
+                && self
+                    .focus
+                    .is_some_and(|h| tree.node(h).is_some_and(|n| n.kind() == "CodeEdit"));
+            if writes {
                 continue;
             }
             let forward = match k {

@@ -52,8 +52,8 @@ pub fn canvas_layer(
 }
 
 pub use area::{
-    area_row_of, area_rows, area_scroll, area_selection, area_shift, area_wraps, line_height,
-    text_caret, text_lines, Advances, Row, AREA_TOP,
+    area_row_of, area_rows, area_scroll, area_selection, area_shift, area_wraps, gutter,
+    gutter_digits, line_height, text_caret, text_lines, Advances, Row, AREA_TOP,
 };
 pub use arrange::Split;
 pub use choices::{
@@ -343,7 +343,7 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
             inner.x.max(title + FOLD_MARK + FIELD_PADDING * 2.0),
             tall + fold_height(tree, h),
         )
-    } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" {
+    } else if kind == "ItemList" || kind == "Tree" || kind == "TextEdit" || kind == "CodeEdit" {
         Vec2::new(font_size(tree, h) * 3.0, row_height(tree, h) * 2.0)
     } else if kind == "GridContainer" {
         let (cols, rows) = grid_tracks(tree, h, depth, widths);
