@@ -11,6 +11,8 @@
 //! | `playing` | Whether it moves, `true` by default; `false` after the last frame of one that does not loop |
 //! | `frame` | The frame shown |
 //! | `frame_time` | Seconds the frame has shown, written by the runtime |
+//! | `animations` | Named runs: a dictionary of `{first, last, fps, loop}` by name |
+//! | `animation` | The named run that plays; its values replace the four above, and changing it starts it from its first frame |
 //!
 //! | `MeshInstance3D` with a model file | Meaning |
 //! |---|---|
@@ -260,18 +262,52 @@ fn noticed(
     })
 }
 
+/// The run `animation` names in `animations`, when both say so.
+fn named_run(tree: &SceneTree, h: Handle<Node>) -> Option<(String, BTreeMap<String, Variant>)> {
+    let Some(Variant::Str(name)) = tree.property(h, "animation") else {
+        return None;
+    };
+    let Some(Variant::Dict(all)) = tree.property(h, "animations") else {
+        return None;
+    };
+    match all.get(name) {
+        Some(Variant::Dict(run)) => Some((name.clone(), run.clone())),
+        _ => None,
+    }
+}
+
 fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
+    let run = named_run(tree, h);
+    let changed = run.as_ref().is_some_and(|(name, _)| {
+        tree.property(h, "frame_animation") != Some(&Variant::Str(name.clone()))
+    });
+    if let Some((name, _)) = run.as_ref().filter(|_| changed) {
+        let first = run_number(tree, h, run.as_ref(), "first", "first_frame", 0.0);
+        for (key, value) in [
+            ("frame_animation", Variant::Str(name.clone())),
+            ("frame", Variant::Int(first.max(0.0) as i64)),
+            ("frame_time", Variant::Float(0.0)),
+            ("playing", Variant::Bool(true)),
+        ] {
+            let _ = tree.set_property(h, key, value);
+        }
+    }
     if !flag(tree, h, "playing", true) {
         return false;
     }
     let cells = |key| (number(tree, h, key, 1.0) as i64).clamp(1, 4096);
     let end = cells("hframes") * cells("vframes") - 1;
-    let first = (number(tree, h, "first_frame", 0.0) as i64).clamp(0, end);
-    let last = match number(tree, h, "last_frame", -1.0) as i64 {
+    let first =
+        (run_number(tree, h, run.as_ref(), "first", "first_frame", 0.0) as i64).clamp(0, end);
+    let last = match run_number(tree, h, run.as_ref(), "last", "last_frame", -1.0) as i64 {
         n if n < 0 => end,
         n => n.clamp(first, end),
     };
-    let fps = number(tree, h, "fps", 10.0).clamp(0.0, 1000.0);
+    let fps = run_number(tree, h, run.as_ref(), "fps", "fps", 10.0).clamp(0.0, 1000.0);
+    let looping = match run.as_ref().and_then(|(_, r)| r.get("loop")) {
+        Some(Variant::Bool(b)) => *b,
+        _ => flag(tree, h, "loop", true),
+    };
     if fps <= 0.0 {
         return false;
     }
@@ -288,7 +324,7 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         steps += 1;
         if frame < last {
             frame += 1;
-        } else if flag(tree, h, "loop", true) {
+        } else if looping {
             frame = first;
         } else {
             done = true;
@@ -302,6 +338,22 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         let _ = tree.set_property(h, "playing", Variant::Bool(false));
     }
     done
+}
+
+/// A value of the named run, or the node's own property when the run does not say.
+fn run_number(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    run: Option<&(String, BTreeMap<String, Variant>)>,
+    in_run: &str,
+    own: &str,
+    default: f64,
+) -> f64 {
+    match run.and_then(|(_, r)| r.get(in_run)) {
+        Some(Variant::Float(f)) if f.is_finite() => *f,
+        Some(Variant::Int(i)) => *i as f64,
+        _ => number(tree, h, own, default),
+    }
 }
 
 /// The point `along` a line, and the direction it goes there.
@@ -558,5 +610,42 @@ mod tests {
             t.property(camera, "screen_center"),
             Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))
         );
+    }
+
+    #[test]
+    fn a_named_run_plays_and_changing_it_starts_the_new_one() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", SPRITE).unwrap();
+        let run = |first, last, again| {
+            Variant::Dict(BTreeMap::from([
+                ("first".to_string(), Variant::Int(first)),
+                ("last".to_string(), Variant::Int(last)),
+                ("fps".to_string(), Variant::Float(10.0)),
+                ("loop".to_string(), Variant::Bool(again)),
+            ]))
+        };
+        set(&mut t, s, "hframes", Variant::Int(8));
+        set(
+            &mut t,
+            s,
+            "animations",
+            Variant::Dict(BTreeMap::from([
+                ("walk".to_string(), run(0, 3, true)),
+                ("die".to_string(), run(4, 5, false)),
+            ])),
+        );
+        set(&mut t, s, "animation", Variant::Str("walk".into()));
+        animate(&mut t, s, 0.25);
+        assert_eq!(t.property(s, "frame"), Some(&Variant::Int(2)));
+        set(&mut t, s, "animation", Variant::Str("die".into()));
+        animate(&mut t, s, 0.05);
+        assert_eq!(t.property(s, "frame"), Some(&Variant::Int(4)));
+        assert!(animate(&mut t, s, 1.0), "it ends");
+        assert_eq!(t.property(s, "frame"), Some(&Variant::Int(5)));
+        set(&mut t, s, "animation", Variant::Str("walk".into()));
+        animate(&mut t, s, 0.0);
+        assert_eq!(t.property(s, "playing"), Some(&Variant::Bool(true)));
+        assert_eq!(t.property(s, "frame"), Some(&Variant::Int(0)));
     }
 }

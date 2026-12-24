@@ -21,6 +21,7 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
 use orbe_render3d::is_model_path;
 use orbe_scene::{Node, SceneTree};
+use std::collections::BTreeMap;
 
 /// How a property is edited.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -55,6 +56,8 @@ pub enum Field {
     Clip,
     /// A rectangle: its corner on one line and its size on the next.
     Rect,
+    /// The named runs of frames of an animated sprite.
+    Runs,
     /// A set of 32 layers, one bit each: the first eight, and the rest when opened.
     Layers,
     /// A list of values of one kind: its length, and a row for each when opened.
@@ -320,6 +323,18 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("loop", "Loop", Field::Bool, Variant::Bool(true)),
                 spec("first_frame", "First frame", Field::Int, Variant::Int(0)),
                 spec("last_frame", "Last frame", Field::Int, Variant::Int(-1)),
+                spec(
+                    "animation",
+                    "Animation",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "animations",
+                    "Animations",
+                    Field::Runs,
+                    Variant::Dict(BTreeMap::new()),
+                ),
             ],
         }),
         orbe_particles::KIND => out.push(Section {
@@ -1051,6 +1066,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
         Field::Rect => value.as_rect().is_some(),
         Field::List(_) => matches!(value, Variant::Array(_)),
+        Field::Runs => matches!(value, Variant::Dict(_)),
     };
     if fits {
         value.clone()
@@ -1202,6 +1218,10 @@ fn property(
                 _ => 1.0,
             }
         }
+        Field::Runs if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => match &value {
+            Variant::Dict(all) => all.len().min(MAX_RUNS) as f32 * 3.0 + 3.0,
+            _ => 1.0,
+        },
         _ => 1.0,
     };
     let (row, _) = ui.allocate_exact_size(
@@ -1227,7 +1247,7 @@ fn property(
             .on_hover_text(tr(spec.label));
     }
     // The open layer boxes are named beside their first line.
-    let middle = if matches!(spec.field, Field::Layers | Field::List(_)) {
+    let middle = if matches!(spec.field, Field::Layers | Field::List(_) | Field::Runs) {
         row.top() + ROW_HEIGHT / 2.0
     } else {
         row.center().y
@@ -1448,6 +1468,10 @@ fn editor(
         Field::Body | Field::Clip => (None, false),
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
+            _ => (None, false),
+        },
+        Field::Runs => match value {
+            Variant::Dict(all) => runs(ui, look, all, set, rect, id),
             _ => (None, false),
         },
         Field::Layers => {
@@ -1946,6 +1970,168 @@ fn aside(ui: &mut Ui, salt: impl egui::AsIdSalt) -> Ui {
     ui.new_child(UiBuilder::new().id_salt(salt))
 }
 
+/// The most named runs the inspector shows.
+const MAX_RUNS: usize = 24;
+
+/// Named runs of frames: a button with how many there are, then for each its name with a cross, its
+/// first frame, last frame and speed, and whether it repeats; and a button that adds one.
+fn runs(
+    ui: &mut Ui,
+    look: &Look,
+    all: &BTreeMap<String, Variant>,
+    set: bool,
+    rect: Rect,
+    id: Id,
+) -> (Edit, bool) {
+    let open = ui.data(|d| d.get_temp(id)) == Some(true);
+    let line = |n: usize| {
+        Rect::from_min_size(
+            pos2(rect.left(), rect.top() + ROW_HEIGHT * n as f32),
+            vec2(rect.width(), FIELD_HEIGHT),
+        )
+    };
+    let count = tr_with("{} animations", &all.len().to_string());
+    if row_button(ui, look, &count, line(0), id.with("open")) {
+        ui.data_mut(|d| d.insert_temp(id, !open));
+    }
+    if !open {
+        return (None, false);
+    }
+    let mut edit = None;
+    let mut ended = false;
+    // What the three numbers of each animation are.
+    let header = line(1);
+    for (n, words) in ["First", "Last", "FPS"].iter().enumerate() {
+        ui.painter().text(
+            pos2(
+                header.left() + header.width() * (n as f32 + 0.5) / 3.0,
+                header.center().y,
+            ),
+            egui::Align2::CENTER_CENTER,
+            tr(words),
+            FontId::new(11.0, look.medium.clone()),
+            color(look.palette.text_tertiary),
+        );
+    }
+    for (i, (name, run)) in all.iter().take(MAX_RUNS).enumerate() {
+        let Variant::Dict(run) = run else { continue };
+        let top = line(i * 3 + 2);
+        let cross = Rect::from_min_max(pos2(top.right() - 22.0, top.top()), top.max);
+        let field = Rect::from_min_max(top.min, pos2(cross.left() - 4.0, top.bottom()));
+        let stored = Variant::Str(name.clone());
+        let (renamed, over) = text(
+            &mut aside(ui, (id, i, "name")),
+            look,
+            &stored,
+            set,
+            field,
+            id.with((i, "name")),
+        );
+        ended |= over;
+        if let Some(Variant::Str(new)) = renamed {
+            let new = new.trim();
+            if !new.is_empty() && !all.contains_key(new) {
+                let mut next = all.clone();
+                if let Some(kept) = next.remove(name) {
+                    next.insert(new.to_string(), kept);
+                    edit = Some(Variant::Dict(next));
+                }
+            }
+        }
+        let response = ui.interact(cross, id.with(("remove", i)), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tr("Remove")));
+        let ink = if response.hovered() {
+            look.palette.text_primary
+        } else {
+            look.palette.text_tertiary
+        };
+        glyph::paint(
+            ui,
+            Rect::from_center_size(cross.center(), vec2(14.0, 14.0)),
+            "delete",
+            color(ink),
+        );
+        if response.on_hover_text(tr("Remove")).clicked() {
+            let mut next = all.clone();
+            next.remove(name);
+            edit = Some(Variant::Dict(next));
+        }
+        let numbers = line(i * 3 + 3);
+        let third = (numbers.width() - 8.0) / 3.0;
+        let cell = |n: f32| {
+            Rect::from_min_size(
+                pos2(numbers.left() + (third + 4.0) * n, numbers.top()),
+                vec2(third, numbers.height()),
+            )
+        };
+        let repeat = line(i * 3 + 4);
+        let parts: [(&str, Field, Variant, Rect); 4] = [
+            ("first", Field::Int, Variant::Int(0), cell(0.0)),
+            ("last", Field::Int, Variant::Int(-1), cell(1.0)),
+            (
+                "fps",
+                between(0.0, 1000.0, 0.5),
+                Variant::Float(10.0),
+                cell(2.0),
+            ),
+            (
+                "loop",
+                Field::Bool,
+                Variant::Bool(true),
+                Rect::from_min_size(repeat.min, vec2(40.0, repeat.height())),
+            ),
+        ];
+        for (key, field, default, at) in parts {
+            let one = spec("", "", field, default);
+            let value = shown(field, run.get(key).unwrap_or(&one.default), &one.default);
+            let (changed, over) = editor(
+                &mut aside(ui, (id, i, key)),
+                look,
+                &one,
+                &value,
+                set,
+                at,
+                id.with((i, key)),
+            );
+            ended |= over;
+            if let Some(changed) = changed {
+                let mut next = all.clone();
+                if let Some(Variant::Dict(run)) = next.get_mut(name) {
+                    run.insert(key.to_string(), changed);
+                    edit = Some(Variant::Dict(next));
+                }
+            }
+        }
+        ui.painter().text(
+            pos2(repeat.left() + 48.0, repeat.center().y),
+            egui::Align2::LEFT_CENTER,
+            tr("Loop"),
+            FontId::new(12.0, look.medium.clone()),
+            color(look.palette.text_secondary),
+        );
+    }
+    let add = line(all.len().min(MAX_RUNS) * 3 + 2);
+    if all.len() < MAX_RUNS && row_button(ui, look, &tr("Add animation"), add, id.with("add")) {
+        let name = (1..=MAX_RUNS + 1)
+            .map(|n| format!("animation_{n}"))
+            .find(|n| !all.contains_key(n));
+        if let Some(name) = name {
+            let mut next = all.clone();
+            next.insert(
+                name,
+                Variant::Dict(BTreeMap::from([
+                    ("first".to_string(), Variant::Int(0)),
+                    ("last".to_string(), Variant::Int(-1)),
+                    ("fps".to_string(), Variant::Float(10.0)),
+                    ("loop".to_string(), Variant::Bool(true)),
+                ])),
+            );
+            edit = Some(Variant::Dict(next));
+        }
+    }
+    (edit, ended)
+}
+
 /// A list: a button with its length that opens it, then a row for each value with a cross to
 /// take it out, and a button that adds one like the last.
 fn list(
@@ -2180,6 +2366,7 @@ mod tests {
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
                             Field::List(_) => matches!(s.default, Variant::Array(_)),
+                            Field::Runs => matches!(s.default, Variant::Dict(_)),
                             Field::Text
                             | Field::Choice(_)
                             | Field::Pick(_)
@@ -2264,6 +2451,7 @@ mod tests {
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
                         Field::List(_) => matches!(s.default, Variant::Array(_)),
+                        Field::Runs => matches!(s.default, Variant::Dict(_)),
                     };
                     assert!(fits, "{kind}.{} has a default of another type", s.key);
                 }
