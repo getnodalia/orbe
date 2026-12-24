@@ -16,6 +16,7 @@
 - **Clases en los guiones.** `class` con campos, métodos, `init` y `extends`, para dar forma a enemigos, objetos o inventarios.
 - **Paneles a tu gusto.** El menú Ver oculta o muestra el panel de escena y el inspector, los cambia de lado o deja solo la vista (Ctrl+1, Ctrl+2, Ctrl+Mayús+F). El editor lo recuerda.
 - **Efectos de sonido.** Un guion pone filtros (paso bajo y alto), eco o reverberación en un bus con `set_bus_effect`, o en todo con `Master`.
+- **Curvas suaves.** Los caminos (`Path2D`, `Path3D`) y las líneas (`Line2D`) pueden curvarse pasando por sus puntos con la opción **Curva suave**.
 
 ## English
 
@@ -44,3 +45,4 @@
 - **Classes in scripts.** `class` with fields, methods, `init` and `extends`, to give shape to enemies, items or inventories.
 - **Panels your way.** The View menu hides or shows the scene dock and the inspector, swaps their sides or leaves only the view (Ctrl+1, Ctrl+2, Ctrl+Shift+F). The editor remembers it.
 - **Sound effects.** A script puts filters (low pass and high pass), echo or reverb on a bus with `set_bus_effect`, or on everything with `Master`.
+- **Smooth curves.** Paths (`Path2D`, `Path3D`) and lines (`Line2D`) can bend through their points with **Smooth curve**.

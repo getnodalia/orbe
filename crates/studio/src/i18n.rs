@@ -868,6 +868,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Smallest", "Más pequeña"),
     ("Smart", "Inteligente"),
     ("Smooth", "Suave"),
+    ("Smooth curve", "Curva suave"),
     (
         "Snap to the grid while dragging",
         "Ajustar a la rejilla al arrastrar",

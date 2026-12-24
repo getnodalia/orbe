@@ -475,7 +475,11 @@ fn way_points(tree: &SceneTree, path: Handle<Node>) -> Vec<Vec3> {
             _ => None,
         })
         .collect();
-    if flag(tree, path, "closed", false) {
+    let closed = flag(tree, path, "closed", false);
+    if flag(tree, path, "smooth", false) {
+        points = orbe_math::smooth3(&points, closed);
+    }
+    if closed {
         points.extend(points.first().copied());
     }
     points
@@ -610,7 +614,11 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         return false;
     };
     let mut points = orbe_collision::points(tree, path, "points");
-    if flag(tree, path, "closed", false) {
+    let closed = flag(tree, path, "closed", false);
+    if flag(tree, path, "smooth", false) {
+        points = orbe_math::smooth2(&points, closed);
+    }
+    if closed {
         points.extend(points.first().copied());
     }
     let length: f64 = points
@@ -648,6 +656,26 @@ mod tests {
 
     fn set(t: &mut SceneTree, h: Handle<Node>, key: &str, v: Variant) {
         t.set_property(h, key, v).unwrap();
+    }
+
+    #[test]
+    fn a_follower_of_a_smooth_path_leaves_the_straight_line() {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        let path = t.add_child(root, "Path", PATH).unwrap();
+        let points = [0.0, 0.0, 10.0, 0.0, 10.0, 10.0]
+            .map(Variant::Float)
+            .to_vec();
+        set(&mut t, path, "points", Variant::Array(points));
+        set(&mut t, path, "smooth", Variant::Bool(true));
+        let follower = t.add_child(path, "F", FOLLOW).unwrap();
+        set(&mut t, follower, "progress", Variant::Float(5.0));
+        let mut game = crate::Game::new(t, orbe_input::InputMap::new());
+        game.update(0.016);
+        let Some(Variant::Vec2(at)) = game.tree().property(follower, "position") else {
+            panic!("it has not moved")
+        };
+        assert!(at.y < -0.3, "{at:?}");
     }
 
     #[test]

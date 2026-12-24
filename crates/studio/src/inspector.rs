@@ -628,6 +628,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Path",
             specs: vec![
                 spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
                 spec(
                     "points",
                     "Points",
@@ -662,7 +663,10 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }),
         "Path2D" => out.push(Section {
             title: "Path",
-            specs: vec![spec("closed", "Closed", Field::Bool, Variant::Bool(false))],
+            specs: vec![
+                spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
+            ],
         }),
         "TileMapLayer" | "TileMap" => out.push(Section {
             title: "Tiles",
@@ -741,6 +745,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(10.0),
                 ),
                 spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
             ],
         }),

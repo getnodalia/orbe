@@ -72,7 +72,11 @@ fn way(tree: &SceneTree, h: Handle<Node>) -> Vec<(Vec3, Vec3)> {
             lines.push((*p - side * 0.08, *p + side * 0.08));
         }
     }
-    if flag(tree, h, "closed", false) {
+    let closed = flag(tree, h, "closed", false);
+    if flag(tree, h, "smooth", false) {
+        points = orbe_math::smooth3(&points, closed);
+    }
+    if closed {
         points.extend(points.first().copied());
     }
     lines.extend(points.windows(2).filter_map(|pair| match pair {

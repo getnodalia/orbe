@@ -624,6 +624,13 @@ pub(crate) fn build_with_nodes(
                     {
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+                        let points =
+                            if matches!(tree.property(f.node, "smooth"), Some(Variant::Bool(true)))
+                            {
+                                orbe_math::smooth2(&points, closed)
+                            } else {
+                                points
+                            };
                         for quad in line_polygons(&points, width, closed) {
                             list.items.push(DrawItem {
                                 world,
