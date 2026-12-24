@@ -541,7 +541,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             "Label3D" if scene.objects.len() < MAX_OBJECTS => {
                 scene.objects.extend(label(tree, h, world));
             }
-            orbe_particles::KIND_3D => {
+            orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => {
                 // One small mesh per live particle, all sharing one shape.
                 let shape =
                     mesh_of(tree, h).or_else(|| Mesh::cuboid(Vec3::new(0.1, 0.1, 0.1)).ok());

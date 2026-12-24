@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! `CPUParticles2D` and `CPUParticles3D` emitters as a pure function of time.
+//! `CPUParticles2D` and `CPUParticles3D` emitters as a pure function of time. `GPUParticles2D` and
+//! `GPUParticles3D` nodes are simulated the same way, with the settings on the node itself.
 //!
 //! An emitter node keeps two runtime properties, written by [`advance`]: `emitter_time` (seconds it
 //! has been running, speed-scaled, starting at `preprocess`) and `emit_stop` (the time emission
@@ -26,6 +27,20 @@ use orbe_scene::{Node, SceneTree};
 
 mod three;
 pub use three::{live_3d, Particle3d, KIND_3D};
+/// The 2D emitter meant for the graphics card, simulated like [`KIND`].
+pub const GPU_KIND: &str = "GPUParticles2D";
+/// The 3D emitter meant for the graphics card, simulated like [`KIND_3D`].
+pub const GPU_KIND_3D: &str = "GPUParticles3D";
+
+/// Whether a node of this kind is a 2D emitter.
+pub fn is_2d(kind: &str) -> bool {
+    kind == KIND || kind == GPU_KIND
+}
+
+/// Whether a node of this kind is a 3D emitter.
+pub fn is_3d(kind: &str) -> bool {
+    kind == KIND_3D || kind == GPU_KIND_3D
+}
 
 /// The node kind this crate simulates.
 pub const KIND: &str = "CPUParticles2D";
@@ -133,7 +148,7 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 {
 impl Emitter {
     /// Reads the settings of the emitter `h`, when it is one.
     pub fn read(tree: &SceneTree, h: Handle<Node>) -> Option<Emitter> {
-        if tree.node(h)?.kind() != KIND {
+        if !is_2d(tree.node(h)?.kind()) {
             return None;
         }
         let dir = vec2(tree, h, "direction", Vec2::new(1.0, 0.0));
@@ -307,7 +322,10 @@ pub fn live(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle> {
 /// `speed_scale`, stops emission when `emitting` turns off or a one-shot cycle ends, and restarts
 /// when `emitting` turns on again.
 pub fn advance(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
-    if !matches!(tree.node(h).map(Node::kind), Some(KIND | KIND_3D)) {
+    if !tree
+        .node(h)
+        .is_some_and(|n| is_2d(n.kind()) || is_3d(n.kind()))
+    {
         return;
     }
     let lifetime = num(tree, h, "lifetime", 1.0).clamp(MIN_LIFETIME, 1.0e6);
