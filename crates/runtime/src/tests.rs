@@ -288,6 +288,7 @@ fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
             node: "Boom".into(),
             stream: "res://boom.wav".into(),
             volume: 0.5,
+            pan: 0.0,
             looping: true,
         }]
     );
@@ -1946,4 +1947,27 @@ fn a_signal_carries_several_values_and_a_one_shot_connection_is_heard_once() {
         g.update(1.0 / 60.0);
     }
     assert_eq!(g.log(), ["5"], "{:?}", g.failures());
+}
+
+#[test]
+fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    for (name, x) in [("Right", 100.0), ("Far", 500.0)] {
+        let p = t.add_child(root, name, "AudioStreamPlayer2D").unwrap();
+        t.set_property(p, "position", Variant::Vec2(Vec2::new(x, 0.0)))
+            .unwrap();
+        t.set_property(p, "stream", Variant::Str("a.wav".into()))
+            .unwrap();
+        t.set_property(p, "max_distance", Variant::Float(200.0))
+            .unwrap();
+        t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    }
+    let mut game = Game::new(t, InputMap::default());
+    game.see(Vec2::new(-200.0, -100.0), Vec2::new(200.0, 100.0));
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
+    assert_eq!((heard("Right").volume, heard("Right").pan), (0.5, 0.5));
+    assert_eq!(heard("Far").volume, 0.0);
 }

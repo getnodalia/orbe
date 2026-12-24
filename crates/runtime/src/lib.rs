@@ -962,7 +962,7 @@ impl Game {
             touched.extend(self.flat.step(&mut self.tree));
             touched.extend(self.deep.step(&mut self.tree));
         }
-        self.sounds.step(&mut self.tree);
+        self.sounds.step(&mut self.tree, self.seen);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);

@@ -61,6 +61,7 @@ enum Command {
     Play {
         source: Source,
         volume: f32,
+        pan: f32,
         looping: bool,
     },
 }
@@ -157,6 +158,7 @@ fn run(
         let Command::Play {
             source,
             volume,
+            pan,
             looping,
         } = command;
         let name = source.name();
@@ -176,7 +178,7 @@ fn run(
                 }
             },
         };
-        mixer.play(sound, volume, 0.0, 1.0, looping);
+        mixer.play(sound, volume, pan, 1.0, looping);
     };
     'run: loop {
         if mixer.voice_count() == 0 {
@@ -252,20 +254,28 @@ impl Speaker {
 
     /// Asks for the WAV file `file` to be played; whether it could be read is reported later by
     /// [`Speaker::problem`].
-    pub fn play(&self, file: PathBuf, volume: f32, looping: bool) -> bool {
-        self.send(Source::File(file), volume, looping)
+    pub fn play(&self, file: PathBuf, volume: f32, pan: f32, looping: bool) -> bool {
+        self.send(Source::File(file), volume, pan, looping)
     }
 
     /// Asks for the WAV data `bytes`, known as `name` in the cache and in problems, to be played.
-    pub fn play_bytes(&self, name: &str, bytes: Arc<[u8]>, volume: f32, looping: bool) -> bool {
-        self.send(Source::Bytes(name.to_string(), bytes), volume, looping)
+    pub fn play_bytes(
+        &self,
+        name: &str,
+        bytes: Arc<[u8]>,
+        volume: f32,
+        pan: f32,
+        looping: bool,
+    ) -> bool {
+        self.send(Source::Bytes(name.to_string(), bytes), volume, pan, looping)
     }
 
-    fn send(&self, source: Source, volume: f32, looping: bool) -> bool {
+    fn send(&self, source: Source, volume: f32, pan: f32, looping: bool) -> bool {
         self.commands
             .send(Command::Play {
                 source,
                 volume,
+                pan,
                 looping,
             })
             .is_ok()
@@ -321,8 +331,8 @@ mod tests {
         let _ = std::fs::remove_file(&out);
         let speaker = Speaker::through("sh", &["-c", &format!("cat > '{}'", out.display())])
             .expect("sh starts");
-        assert!(speaker.play(sound, 1.0, false));
-        assert!(speaker.play(temp("missing.wav"), 1.0, false));
+        assert!(speaker.play(sound, 1.0, 0.0, false));
+        assert!(speaker.play(temp("missing.wav"), 1.0, 0.0, false));
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut problem = None;
         while problem.is_none() && Instant::now() < deadline {
@@ -353,8 +363,14 @@ mod tests {
         let speaker = Speaker::through("sh", &["-c", &format!("cat > '{}'", out.display())])
             .expect("sh starts");
         let good: Arc<[u8]> = wav(4800).into();
-        assert!(speaker.play_bytes("res://tone.wav", good, 1.0, false));
-        assert!(speaker.play_bytes("res://bad.wav", Arc::from(&b"not a wav"[..]), 1.0, false));
+        assert!(speaker.play_bytes("res://tone.wav", good, 1.0, 0.0, false));
+        assert!(speaker.play_bytes(
+            "res://bad.wav",
+            Arc::from(&b"not a wav"[..]),
+            1.0,
+            0.0,
+            false
+        ));
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut problem = None;
         while problem.is_none() && Instant::now() < deadline {

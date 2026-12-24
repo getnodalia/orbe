@@ -664,19 +664,40 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
-        "AudioStreamPlayer" => out.push(Section {
+        "AudioStreamPlayer" | "AudioStreamPlayer2D" => out.push(Section {
             title: "Sound",
-            specs: vec![
-                spec("stream", "Stream", Field::Text, Variant::Str(String::new())),
-                spec(
-                    "volume",
-                    "Volume",
-                    between(0.0, 8.0, 0.01),
-                    Variant::Float(1.0),
-                ),
-                spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
-                spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
-            ],
+            specs: [
+                vec![
+                    spec("stream", "Stream", Field::Text, Variant::Str(String::new())),
+                    spec(
+                        "volume",
+                        "Volume",
+                        between(0.0, 8.0, 0.01),
+                        Variant::Float(1.0),
+                    ),
+                    spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
+                    spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
+                ],
+                if kind == "AudioStreamPlayer2D" {
+                    vec![
+                        spec(
+                            "max_distance",
+                            "Reach",
+                            between(1.0, 1.0e6, 5.0),
+                            Variant::Float(2000.0),
+                        ),
+                        spec(
+                            "attenuation",
+                            "Fade curve",
+                            between(0.0, 16.0, 0.05),
+                            Variant::Float(1.0),
+                        ),
+                    ]
+                } else {
+                    Vec::new()
+                },
+            ]
+            .concat(),
         }),
         "Timer" => out.push(Section {
             title: "Timer",

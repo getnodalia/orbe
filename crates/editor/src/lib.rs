@@ -78,6 +78,7 @@ pub const NODE_KINDS: &[&str] = &[
     "ConeTwistJoint3D",
     "Generic6DOFJoint3D",
     "AudioStreamPlayer",
+    "AudioStreamPlayer2D",
     "Timer",
 ];
 
