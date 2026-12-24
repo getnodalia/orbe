@@ -384,7 +384,24 @@ fn backdrop(tree: &mut SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) {
     let base = point(tree, back, "scroll_base_scale").unwrap_or(one);
     let shift = point(tree, back, "scroll_base_offset").unwrap_or(Vec2::ZERO)
         + point(tree, back, "scroll_offset").unwrap_or(Vec2::ZERO);
-    let way = shift - Vec2::new(least.x * base.x, least.y * base.y);
+    // The scroll limits hold what the screen shows within them, on the axes where they are set.
+    let begin = point(tree, back, "scroll_limit_begin").unwrap_or(Vec2::ZERO);
+    let end = point(tree, back, "scroll_limit_end").unwrap_or(Vec2::ZERO);
+    let held = |seen: f32, begin: f32, end: f32, screen: f32| {
+        if begin >= end {
+            seen
+        } else if seen < begin {
+            begin
+        } else {
+            seen.min(end - screen)
+        }
+    };
+    let seen = Vec2::new(least.x * base.x - shift.x, least.y * base.y - shift.y);
+    let screen = most - least;
+    let way = -Vec2::new(
+        held(seen.x, begin.x, end.x, screen.x),
+        held(seen.y, begin.y, end.y, screen.y),
+    );
     let scale = point(tree, h, "motion_scale").unwrap_or(one);
     let offset = point(tree, h, "motion_offset").unwrap_or(Vec2::ZERO);
     let at = home + offset + Vec2::new(way.x * scale.x, way.y * scale.y);
@@ -1047,6 +1064,29 @@ mod tests {
             t.property(layer, "repeat_copies"),
             Some(&Variant::Vec2(Vec2::new(3.0, 0.0)))
         );
+    }
+
+    #[test]
+    fn the_scroll_limits_of_a_parallax_background_stop_its_layers() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let back = t.add_child(root, "Back", "ParallaxBackground").unwrap();
+        let layer = t.add_child(back, "Far", "ParallaxLayer").unwrap();
+        t.set_property(
+            back,
+            "scroll_limit_end",
+            Variant::Vec2(Vec2::new(500.0, 0.0)),
+        )
+        .unwrap();
+        let mut look = |least: f32| {
+            let view = Some((Vec2::new(least, 0.0), Vec2::new(least + 200.0, 100.0)));
+            step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
+            t.property(layer, "position").cloned()
+        };
+        let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 0.0)));
+        assert_eq!(look(-50.0), at(0.0));
+        assert_eq!(look(100.0), at(-100.0));
+        assert_eq!(look(900.0), at(-300.0));
     }
 
     #[test]
