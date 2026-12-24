@@ -16,6 +16,7 @@
 - **30 languages in the new editor.** The Rust editor speaks every language of the suite and follows the system language (or `ORBE_LANG`). The translations are automated drafts without native review.
 - **2D lights with shadows, and SVG pictures.** Lights shine on the scene, `LightOccluder2D` nodes cast shadows, and SVG drawings work like any picture.
 - **Sound and particles in 3D.** `AudioStreamPlayer3D` is heard from the camera, and `CPUParticles3D` fills scenes with lit particles.
+- **Extra values in connections.** `connect("Button", "pressed", "choose", ["left"])` hands them to the function, and imported text scenes keep theirs.
 - **Several players with gamepads.** `Pad2:0` and `Pad2Axis:0-` bind to one pad alone; the plain names still hear them all.
 - **Shape keys by hand.** A model's shape keys can be set in the inspector or from a script with `shape_weights`.
 - **Arguments in animation calls.** A key that calls a function takes what it passes to it, typed as `hit(10, "fire")`.

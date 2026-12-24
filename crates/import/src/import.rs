@@ -60,7 +60,7 @@ pub struct SubResource {
 }
 
 /// A signal connection between two nodes.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Connection {
     /// Signal name.
     pub signal: String,
@@ -72,6 +72,8 @@ pub struct Connection {
     pub method: String,
     /// Connection flags.
     pub flags: i64,
+    /// Values handed to the method after those of the signal.
+    pub binds: Vec<Variant>,
 }
 
 /// Writes the connections on the nodes that emit, in Orbe's own form. The upstream engine names
@@ -100,6 +102,7 @@ pub(crate) fn wire(tree: &mut SceneTree, found: &[Connection]) {
             target,
             function: c.method.clone(),
             once: c.flags & ONE_SHOT != 0,
+            binds: c.binds.clone(),
         };
         if !list.contains(&new) {
             list.push(new);
@@ -370,6 +373,12 @@ pub fn import_scene(text: &str) -> Result<SceneImport, ImportError> {
                             to,
                             method,
                             flags: attr_int(sec, "flags").unwrap_or(0),
+                            binds: match sec.attr("binds").map(|raw| {
+                                read_value(sec.line, raw, &defs.ext_paths, &mut warnings)
+                            }) {
+                                Some(Variant::Array(binds)) => binds,
+                                _ => Vec::new(),
+                            },
                         })
                     }
                     _ => return_or_warn(
@@ -555,6 +564,7 @@ position = Vector2(100, 0)
             orbe_scene::connections(t, sprite),
             [orbe_scene::Connection {
                 once: false,
+                binds: Vec::new(),
                 signal: "ready".into(),
                 target: "..".into(),
                 function: "_on_ready".into(),
@@ -589,7 +599,8 @@ position = Vector2(100, 0)
                 from: "Sprite".into(),
                 to: ".".into(),
                 method: "_on_ready".into(),
-                flags: 3
+                flags: 3,
+                binds: Vec::new()
             }]
         );
     }

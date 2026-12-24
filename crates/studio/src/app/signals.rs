@@ -287,6 +287,7 @@ fn section(
                 .map(|code| (listener, code));
                 let connection = Connection {
                     once: false,
+                    binds: Vec::new(),
                     signal: w.signal.clone(),
                     target: w.target.clone(),
                     function,

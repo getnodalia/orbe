@@ -1096,12 +1096,21 @@ fn read_connections(
             .saturating_add(usize::from(version >= 3));
         match (from, to, signal, method) {
             (Some(from), Some(to), Some(signal), Some(method)) => {
+                if binds > 0 {
+                    warnings.push(Warning {
+                        line: 0,
+                        message: format!(
+                            "the extra values of the connection to {method} are not brought over"
+                        ),
+                    });
+                }
                 out.push(crate::import::Connection {
                     signal: signal.clone(),
                     from,
                     to,
                     method: method.clone(),
                     flags,
+                    binds: Vec::new(),
                 })
             }
             _ => warnings.push(Warning {

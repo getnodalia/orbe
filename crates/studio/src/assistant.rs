@@ -356,6 +356,7 @@ impl Studio {
                         target,
                         function: text(input, "function")?.to_string(),
                         once: input.get("once").and_then(Value::as_bool).unwrap_or(false),
+                        binds: Vec::new(),
                     };
                     editor
                         .connect(from, connection, None)

@@ -217,6 +217,7 @@ fn connecting_writes_the_function_and_the_wire_as_one_step() {
     let button = e.add_node(root, "Button").unwrap();
     let wire = orbe_scene::Connection {
         once: false,
+        binds: Vec::new(),
         signal: "pressed".into(),
         target: "..".into(),
         function: "open".into(),

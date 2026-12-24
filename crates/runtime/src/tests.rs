@@ -1952,6 +1952,23 @@ fn a_signal_carries_several_values_and_a_one_shot_connection_is_heard_once() {
 }
 
 #[test]
+fn a_connection_hands_its_own_values_after_the_signals() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let script = "let count = 0\n\
+        fn _ready() { connect(\".\", \"hit\", \"on_hit\", [\"left\"]) }\n\
+        fn on_hit(power, side) { print(side + str(power)) }\n\
+        fn _process(delta) { count += 1\n if count == 2 { emit(\"hit\", 4) } }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, orbe_input::InputMap::default());
+    for _ in 0..4 {
+        g.update(1.0 / 60.0);
+    }
+    assert_eq!(g.log(), ["left4"], "{:?}", g.failures());
+}
+
+#[test]
 fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let root = t.root();
