@@ -517,6 +517,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Never Show", "No mostrar nunca"),
     ("New", "Nueva"),
     ("New action", "Nueva acción"),
+    ("New scene based on this one", "Nueva escena basada en esta"),
     ("New script", "Nuevo guion"),
     ("Next Frame", "Siguiente fotograma"),
     ("No errors", "Sin errores"),

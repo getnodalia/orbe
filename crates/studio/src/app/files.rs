@@ -220,6 +220,12 @@ impl Studio {
                             actions.push(Action::AddScene(entry.path.clone()));
                             ui.close();
                         }
+                        if entry.kind == Kind::Scene
+                            && ui.button(tr("New scene based on this one")).clicked()
+                        {
+                            actions.push(Action::DeriveScene(entry.path.clone()));
+                            ui.close();
+                        }
                         if let Some(project) = &project {
                             ui.menu_button(tr("Move to"), |ui| {
                                 for folder in crate::rename::folders(project) {
@@ -358,6 +364,18 @@ impl Studio {
             Ok(value) => (tr_with("Added {}", &value), false),
             Err(e) => (e, true),
         });
+    }
+
+    /// Makes a scene that takes after `base` and opens it, unless that would lose unsaved work.
+    pub(super) fn derive_scene(&mut self, base: &Path) {
+        if self.editor.is_modified() {
+            self.status = Some((tr("Save the scene before opening another one"), true));
+            return;
+        }
+        match crate::instances::derive(base) {
+            Ok(file) => self.open_file(&file),
+            Err(e) => self.status = Some((e, true)),
+        }
     }
 
     /// Opens a scene picked among the project's files, unless that would lose unsaved work.

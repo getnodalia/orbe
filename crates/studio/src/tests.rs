@@ -1522,6 +1522,23 @@ fn a_scene_goes_inside_another_and_plays() {
     s.apply(Action::Undo);
     assert_eq!(s.editor.tree().len(), 2);
 
+    // A new scene can take after one, and follows it.
+    s.apply(Action::Save);
+    s.apply(Action::DeriveScene(dir.join("enemies/enemy.orbe")));
+    frame(&ctx, &mut s);
+    assert!(s.path_text.ends_with("enemy_2.orbe"), "{:?}", s.status());
+    let copy = s.filled().unwrap();
+    assert!(copy.find(copy.root(), "Body").is_some());
+    assert_eq!(s.editor.tree().len(), 1);
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    let game = s.playing_tree().unwrap();
+    assert!(game.find(game.root(), "Body").is_some());
+    s.apply(Action::Stop);
+    s.path_text = level.to_string_lossy().into_owned();
+    s.apply(Action::Open);
+    frame(&ctx, &mut s);
+
     // A scene cannot go inside itself.
     s.apply(Action::AddScene(level.clone()));
     assert!(s.status().is_some_and(|(_, error)| error));

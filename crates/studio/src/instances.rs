@@ -88,6 +88,43 @@ pub fn describe(scene: &Path, file: &Path) -> Result<(String, String, String), S
     Ok((value, top.name().to_string(), top.kind().to_string()))
 }
 
+/// Writes a scene that takes after `base` beside it and returns its path: what `base` holds shows
+/// in it and follows its changes, and what the new one says itself wins.
+pub fn derive(base: &Path) -> Result<PathBuf, String> {
+    let root = project_root(base).ok_or("the path must be inside the project")?;
+    let full = std::fs::canonicalize(base).map_err(|e| e.to_string())?;
+    let real = std::fs::canonicalize(&root).map_err(|e| e.to_string())?;
+    let value = below(&real, &full)
+        .map(|path| format!("res://{path}"))
+        .ok_or("the path must be inside the project")?;
+    let (_, tree) = read(base, &value)?;
+    let top = tree.node(tree.root()).ok_or("the scene is empty")?;
+    let mut derived =
+        SceneTree::new(top.name(), orbe_scene::PLACEHOLDER_KIND).map_err(|e| e.to_string())?;
+    let at = derived.root();
+    derived
+        .set_property(at, INSTANCE_KEY, orbe_core::Variant::Str(value))
+        .map_err(|e| e.to_string())?;
+    let stem = full.file_stem().and_then(|s| s.to_str()).unwrap_or("scene");
+    for n in 2..1000 {
+        let file = full.with_file_name(format!("{stem}_{n}.orbe"));
+        let made = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&file);
+        match made {
+            Ok(mut out) => {
+                std::io::Write::write_all(&mut out, derived.to_text().as_bytes())
+                    .map_err(|e| e.to_string())?;
+                return Ok(file);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err("there are too many copies of this scene".to_string())
+}
+
 type Stamp = Option<(SystemTime, u64)>;
 
 fn stamp(file: &Path) -> Stamp {

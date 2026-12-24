@@ -141,6 +141,8 @@ pub enum Action {
     AddModel(PathBuf),
     /// Put another scene inside this one.
     AddScene(PathBuf),
+    /// Make a scene that takes after this one, and open it.
+    DeriveScene(PathBuf),
     /// Put the picture file in the scene as a new sprite.
     AddImage(PathBuf),
     /// Open a scene picked among the project's files.
@@ -851,6 +853,10 @@ impl Studio {
             Action::AddScene(file) => {
                 self.add_scene(&file);
                 Ok(())
+            }
+            Action::DeriveScene(file) => {
+                self.derive_scene(&file);
+                return;
             }
             Action::AddModel(file) => {
                 self.add_model(&file);
