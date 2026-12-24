@@ -129,6 +129,10 @@ impl Space for World {
         Variant::Float(f64::from(spin))
     }
 
+    fn point(tree: &SceneTree, h: Handle<Node>, local: Self::Vector) -> Self::Vector {
+        world_transform(tree, h).apply(local)
+    }
+
     fn pose(tree: &SceneTree, h: Handle<Node>) -> Option<Pose> {
         Pose::of(world_transform(tree, h))
     }

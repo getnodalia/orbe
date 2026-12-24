@@ -95,6 +95,8 @@ pub(crate) trait Space: Sized {
     fn spin_value(spin: Self::Spin) -> Variant;
     /// Where a node stands in the scene.
     fn pose(tree: &SceneTree, h: Handle<Node>) -> Option<Self::Pose>;
+    /// Where the point `local` of a node's own space is in the scene.
+    fn point(tree: &SceneTree, h: Handle<Node>, local: Self::Vector) -> Self::Vector;
     /// Moves a node there.
     fn put(tree: &mut SceneTree, h: Handle<Node>, pose: Self::Pose);
     /// A number that changes when the shapes of a node do.

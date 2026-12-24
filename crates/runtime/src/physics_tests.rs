@@ -608,3 +608,29 @@ fn an_area_changes_how_a_body_inside_it_falls() {
     assert!(fall(1, 980.0) > normal * 1.7);
     assert!(fall(3, -980.0) < 0.0);
 }
+
+#[test]
+fn an_area_can_pull_bodies_towards_a_point() {
+    let mut t = world();
+    let root = t.root();
+    add(
+        &mut t,
+        root,
+        "Planet",
+        "Area2D",
+        &[
+            size(4000.0, 4000.0),
+            ("gravity_space_override", Variant::Int(3)),
+            ("gravity_point", Variant::Bool(true)),
+            ("gravity_point_center", Variant::Vec2(Vec2::new(300.0, 0.0))),
+        ],
+    );
+    let ball = add(&mut t, root, "Ball", "RigidBody2D", &[size(10.0, 10.0)]);
+    let mut g = run(t);
+    go(&mut g, 30);
+    let Some(Variant::Vec2(p)) = g.tree().property(ball, "position") else {
+        panic!("no position");
+    };
+    // The first step still falls, before the area has looked.
+    assert!(p.x > 50.0 && p.y.abs() < p.x * 0.1, "{p:?}");
+}

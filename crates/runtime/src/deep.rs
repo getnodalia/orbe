@@ -164,6 +164,10 @@ impl Space for World {
         Variant::Vec3(spin)
     }
 
+    fn point(tree: &SceneTree, h: Handle<Node>, local: Self::Vector) -> Self::Vector {
+        world_transform(tree, h).transform_point(local)
+    }
+
     fn pose(tree: &SceneTree, h: Handle<Node>) -> Option<Pose> {
         Pose::of(tree, h)
     }

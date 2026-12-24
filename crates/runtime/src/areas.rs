@@ -14,7 +14,9 @@
 //!
 //! An area can change how rigid bodies inside it fall: `gravity_space_override` adds its gravity to
 //! the world's (`1` and `2`) or takes its place (`3` and `4`), and its gravity is `gravity_direction`
-//! times `gravity`. Gravity towards a point is not there yet.
+//! times `gravity`. With `gravity_point` it pulls towards `gravity_point_center` (in the area's own
+//! space) instead; `gravity_point_unit_distance` makes it weaken with the square of the distance,
+//! being `gravity` at that distance.
 //!
 //! When something starts or stops overlapping, the area's own script (if any) gets `_entered(path)`
 //! or `_exited(path)` with the path of the other node, on the next update. Areas look at
@@ -39,6 +41,7 @@ pub const MAX_EVENTS: usize = 256;
 /// Lets the areas that override gravity pull the rigid bodies they held at the last look.
 pub(crate) fn pull<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
     let world = S::vector(tree, tree.root(), "gravity").unwrap_or(S::GRAVITY);
+    let undone = world * -1.0;
     let mut pulls: Vec<(Handle<Node>, S::Vector)> = Vec::new();
     for h in tree.subtree(tree.root()) {
         if kind_in::<S>(tree, h) != Some("Area") {
@@ -55,27 +58,50 @@ pub(crate) fn pull<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
             continue;
         };
         let class = |key| orbe_classes::find_prop(node.kind(), key)?.default_value();
-        let strength = match tree
-            .property(h, "gravity")
-            .cloned()
-            .or_else(|| class("gravity"))
+        let number = |key: &'static str| match tree.property(h, key).cloned().or_else(|| class(key))
         {
-            Some(Variant::Float(g)) if g.is_finite() => g as f32,
-            Some(Variant::Int(g)) => g as f32,
-            _ => continue,
+            Some(Variant::Float(g)) if g.is_finite() => Some(g as f32),
+            Some(Variant::Int(g)) => Some(g as f32),
+            _ => None,
         };
-        let down = S::vector(tree, h, "gravity_direction")
-            .unwrap_or_else(|| S::GRAVITY * (1.0 / S::strength(S::GRAVITY)));
-        let mut change = down * strength;
-        if mode >= 3 {
-            change = change + world * -1.0;
-        }
+        let Some(strength) = number("gravity") else {
+            continue;
+        };
+        let down = S::GRAVITY * (1.0 / S::strength(S::GRAVITY));
+        let centre =
+            matches!(tree.property(h, "gravity_point"), Some(Variant::Bool(true))).then(|| {
+                let local = S::vector(tree, h, "gravity_point_center").unwrap_or(down);
+                S::point(tree, h, local)
+            });
+        let unit = number("gravity_point_unit_distance").unwrap_or(0.0);
+        let straight = S::vector(tree, h, "gravity_direction").unwrap_or(down) * strength;
         for path in inside {
-            if let Variant::Str(path) = path {
-                if let Some(body) = tree.find(tree.root(), path) {
-                    pulls.push((body, change));
+            let Variant::Str(path) = path else { continue };
+            let Some(body) = tree.find(tree.root(), path) else {
+                continue;
+            };
+            let mut change = match centre {
+                Some(centre) => {
+                    let to = centre + S::point(tree, body, S::ZERO) * -1.0;
+                    let far = S::strength(to);
+                    let weaker = if unit > 0.0 {
+                        (unit / far) * (unit / far)
+                    } else {
+                        1.0
+                    };
+                    let pull = strength * weaker / far;
+                    if far > 1e-3 && pull.is_finite() {
+                        to * pull
+                    } else {
+                        S::ZERO
+                    }
                 }
+                None => straight,
+            };
+            if mode >= 3 {
+                change = change + undone;
             }
+            pulls.push((body, change));
         }
     }
     for (body, change) in pulls {
