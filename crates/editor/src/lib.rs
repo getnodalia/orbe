@@ -113,6 +113,9 @@ impl From<SceneError> for EditError {
     }
 }
 
+/// The name of the root of a copied node's text, which tells it from a scene.
+const CLIPBOARD: &str = "OrbeClipboard";
+
 /// What the last history step was, to merge repeated edits of one value.
 #[derive(Clone, PartialEq)]
 enum Last {
@@ -488,7 +491,10 @@ impl Editor {
             .map(|n| n.name().to_string())
             .unwrap_or_default();
         let name = self.unique_name(parent, &base);
-        let copy = self.edit(Last::Other, |t| copy_subtree(t, node, parent, &name))?;
+        let source = self.tree.clone();
+        let copy = self.edit(Last::Other, |t| {
+            copy_subtree(&source, node, t, parent, &name)
+        })?;
         self.selection = Some(copy);
         Ok(copy)
     }
@@ -496,6 +502,36 @@ impl Editor {
     /// The scene as `.orbe` text.
     pub fn to_text(&self) -> String {
         self.tree.to_text()
+    }
+
+    /// `node`, with everything below it, as text to be pasted here or in another scene.
+    pub fn copy_text(&self, node: Handle<Node>) -> Result<String, EditError> {
+        let name = self.tree.node(node).ok_or(SceneError::UnknownNode)?.name();
+        let mut clip = SceneTree::new(CLIPBOARD, "Node")?;
+        let root = clip.root();
+        copy_subtree(&self.tree, node, &mut clip, root, name)?;
+        Ok(clip.to_text())
+    }
+
+    /// Puts what [`Editor::copy_text`] made inside `parent`, as one step, and selects it. Other
+    /// text is left alone, and `false` says so.
+    pub fn paste_text(&mut self, parent: Handle<Node>, text: &str) -> Result<bool, EditError> {
+        let Ok(clip) = SceneTree::from_text(text) else {
+            return Ok(false);
+        };
+        let Some(root) = clip.node(clip.root()).filter(|n| n.name() == CLIPBOARD) else {
+            return Ok(false);
+        };
+        let Some(&first) = root.children().first() else {
+            return Ok(false);
+        };
+        let base = clip.node(first).map(|n| n.name().to_string());
+        let name = self.unique_name(parent, &base.unwrap_or_default());
+        let copy = self.edit(Last::Other, |t| {
+            copy_subtree(&clip, first, t, parent, &name)
+        })?;
+        self.selection = Some(copy);
+        Ok(true)
     }
 
     /// Replaces the scene with one read from `.orbe` text. History starts over.
@@ -538,30 +574,25 @@ impl Editor {
     }
 }
 
+/// Copies `node` of `from`, with everything below it, into `into` as a child of `parent`.
 fn copy_subtree(
-    t: &mut SceneTree,
-    from: Handle<Node>,
+    from: &SceneTree,
+    node: Handle<Node>,
+    into: &mut SceneTree,
     parent: Handle<Node>,
     name: &str,
 ) -> Result<Handle<Node>, SceneError> {
-    let (kind, props, children) = {
-        let n = t.node(from).ok_or(SceneError::UnknownNode)?;
-        (
-            n.kind().to_string(),
-            n.properties().clone(),
-            n.children().to_vec(),
-        )
-    };
-    let copy = t.add_child(parent, name, &kind)?;
-    for (k, v) in props {
-        t.set_property(copy, &k, v)?;
+    let source = from.node(node).ok_or(SceneError::UnknownNode)?;
+    let copy = into.add_child(parent, name, source.kind())?;
+    for (k, v) in source.properties() {
+        into.set_property(copy, k, v.clone())?;
     }
-    for child in children {
-        let child_name = t
-            .node(child)
-            .map(|n| n.name().to_string())
+    for child in source.children() {
+        let child_name = from
+            .node(*child)
+            .map(Node::name)
             .ok_or(SceneError::UnknownNode)?;
-        copy_subtree(t, child, copy, &child_name)?;
+        copy_subtree(from, *child, into, copy, child_name)?;
     }
     Ok(copy)
 }

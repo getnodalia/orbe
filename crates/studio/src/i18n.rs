@@ -210,6 +210,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Container", "Contenedor"),
     ("Convex solid", "Sólido convexo"),
     ("Conveyor", "Arrastre"),
+    ("Copy", "Copiar"),
     ("Corridorfunnel", "Embudo por pasillo"),
     (
         "Could not start the export",
@@ -227,6 +228,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Custom", "Personalizado"),
     ("Custom Color", "Color propio"),
     ("Custom Sky", "Cielo propio"),
+    ("Cut", "Cortar"),
     ("Cylinder", "Cilindro"),
     ("Cylinder (Local)", "Cilindro (local)"),
     ("Damping", "Freno"),
@@ -577,6 +579,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Pass (Propagate Up)", "Dejar pasar (subir)"),
     ("Pass through", "Se atraviesan"),
     ("Password", "Contraseña"),
+    ("Paste inside", "Pegar dentro"),
     ("Path", "Camino"),
     ("Pausable", "Se pausa"),
     ("Perspective", "Perspectiva"),
@@ -848,6 +851,7 @@ const SPANISH: &[(&str, &str)] = &[
         "There is already a file with that name",
         "Ya hay un archivo con ese nombre",
     ),
+    ("There is no node to paste", "No hay ningún nodo que pegar"),
     ("This button is pressed", "Se pulsa este botón"),
     (
         "This button is switched",

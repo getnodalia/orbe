@@ -261,3 +261,22 @@ fn a_chain_of_nodes_is_one_step_and_keeps_what_is_there() {
     assert!(e.undo());
     assert_eq!(e.tree().len(), 2);
 }
+
+#[test]
+fn a_copied_node_is_pasted_here_or_in_another_scene() {
+    let mut e = Editor::new().unwrap();
+    let root = e.tree().root();
+    let a = e.add_node(root, "Node2D").unwrap();
+    e.add_node(a, "Sprite2D").unwrap();
+    let text = e.copy_text(a).unwrap();
+    assert!(e.paste_text(root, &text).unwrap());
+    let pasted = e.selection().unwrap();
+    assert_ne!(pasted, a);
+    assert_eq!(e.tree().node(pasted).unwrap().children().len(), 1);
+    assert!(e.undo());
+    let mut other = Editor::new().unwrap();
+    let there = other.tree().root();
+    assert!(other.paste_text(there, &text).unwrap());
+    assert!(!other.paste_text(there, "hello").unwrap());
+    assert!(!other.paste_text(there, &other.to_text()).unwrap());
+}

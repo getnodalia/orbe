@@ -112,6 +112,13 @@ pub enum Action {
         to: (i32, i32),
         erase: bool,
     },
+    /// Copy the selected node, or take it out of the scene as well.
+    CopyNode,
+    CutNode,
+    /// Paste inside the selected node: the given text, or the node last copied.
+    PasteNode(Option<String>),
+    /// Give the selected node's name the keyboard.
+    RenameNode,
     /// Move a node to where it was dropped in the scene tree.
     Drop {
         node: Handle<Node>,
@@ -182,6 +189,8 @@ impl Action {
                 | Action::Delete
                 | Action::Drop { .. }
                 | Action::Duplicate
+                | Action::CutNode
+                | Action::PasteNode(_)
                 | Action::Undo
                 | Action::Redo
                 | Action::Rename(_)
@@ -234,6 +243,11 @@ pub struct Studio {
     /// The project settings window's fields.
     pub(crate) draft: crate::project_page::Draft,
     name_buf: String,
+    /// The node last copied, as text, and the text still to be put on the system's clipboard.
+    clipboard: Option<String>,
+    to_system: Option<String>,
+    /// Whether the name in the inspector should take the keyboard.
+    renaming_node: bool,
     /// What is typed in the Add node search box.
     add_query: String,
     name_for: Option<Handle<Node>>,
@@ -333,6 +347,9 @@ impl Studio {
             space_framed: false,
             space_scene: None,
             name_buf: String::new(),
+            clipboard: None,
+            to_system: None,
+            renaming_node: false,
             add_query: String::new(),
             name_for: None,
             wiring: None,
@@ -526,6 +543,7 @@ impl Studio {
             );
         }
         self.shortcuts(ctx, &mut actions);
+        self.node_keys(ctx, &mut actions);
         self.run_play(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
@@ -540,6 +558,9 @@ impl Studio {
         }
         for action in actions {
             self.apply(action);
+        }
+        if let Some(text) = self.to_system.take() {
+            ctx.copy_text(text);
         }
     }
 
@@ -573,6 +594,60 @@ impl Studio {
                 });
             }
         });
+    }
+
+    /// The keys that act on the selected node, when nothing is being typed.
+    fn node_keys(&self, ctx: &Context, actions: &mut Vec<Action>) {
+        if self.play.is_some() || ctx.egui_wants_keyboard_input() || self.dialog.is_some() {
+            return;
+        }
+        ctx.input_mut(|i| {
+            for event in &i.events {
+                match event {
+                    egui::Event::Copy => actions.push(Action::CopyNode),
+                    egui::Event::Cut => actions.push(Action::CutNode),
+                    egui::Event::Paste(text) => {
+                        actions.push(Action::PasteNode(Some(text.clone())));
+                    }
+                    _ => {}
+                }
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::D) {
+                actions.push(Action::Duplicate);
+            }
+            if i.consume_key(Modifiers::NONE, Key::Delete) {
+                actions.push(Action::Delete);
+            }
+            if i.consume_key(Modifiers::NONE, Key::F2) {
+                actions.push(Action::RenameNode);
+            }
+        });
+    }
+
+    fn copy_node(&mut self) -> Result<(), orbe_editor::EditError> {
+        let h = self
+            .editor
+            .selection()
+            .ok_or(orbe_editor::EditError::NoSelection)?;
+        let text = self.editor.copy_text(h)?;
+        self.clipboard = Some(text.clone());
+        self.to_system = Some(text);
+        Ok(())
+    }
+
+    fn paste_node(&mut self, text: Option<String>) -> Result<(), orbe_editor::EditError> {
+        let parent = self
+            .editor
+            .selection()
+            .unwrap_or_else(|| self.editor.tree().root());
+        let Some(text) = text.or_else(|| self.clipboard.clone()) else {
+            self.status = Some((tr("There is no node to paste"), true));
+            return Ok(());
+        };
+        if !self.editor.paste_text(parent, &text)? {
+            self.status = Some((tr("There is no node to paste"), true));
+        }
+        Ok(())
     }
 
     /// Does `action`; a failure becomes the status message.
@@ -786,6 +861,16 @@ impl Studio {
                 Some(h) => self.editor.remove_node(h),
                 None => Err(orbe_editor::EditError::NoSelection),
             },
+            Action::CopyNode => self.copy_node(),
+            Action::CutNode => match selected {
+                Some(h) => self.copy_node().and_then(|()| self.editor.remove_node(h)),
+                None => Err(orbe_editor::EditError::NoSelection),
+            },
+            Action::PasteNode(text) => self.paste_node(text),
+            Action::RenameNode => {
+                self.renaming_node = true;
+                Ok(())
+            }
             Action::Duplicate => match selected {
                 Some(h) => self.editor.duplicate(h).map(|_| ()),
                 None => Err(orbe_editor::EditError::NoSelection),
@@ -1562,6 +1647,9 @@ impl Studio {
                             {
                                 actions.push(Action::Drop { node, onto, drop });
                             }
+                            if own_node {
+                                row.context_menu(|ui| node_menu(ui, h, actions));
+                            }
                             if row.clicked() {
                                 actions.push(match place {
                                     glyph::Place::Inner => Action::Override(h),
@@ -1644,6 +1732,9 @@ impl Studio {
                         .font(egui::FontId::new(15.0, look.strong.clone()))
                         .desired_width(f32::INFINITY),
                 );
+                if std::mem::take(&mut self.renaming_node) {
+                    name.request_focus();
+                }
                 if name.lost_focus() {
                     if self.name_buf != node.name() {
                         actions.push(Action::Rename(self.name_buf.clone()));
@@ -2588,5 +2679,24 @@ impl Studio {
     /// What the game view was last drawn for.
     pub(crate) fn viewport_key(&self) -> Option<crate::viewport::Key> {
         self.viewport.key()
+    }
+}
+
+/// What the secondary button offers on a row of the scene tree.
+fn node_menu(ui: &mut Ui, h: Handle<Node>, actions: &mut Vec<Action>) {
+    let choices = [
+        ("Rename", Action::RenameNode),
+        ("Cut", Action::CutNode),
+        ("Copy", Action::CopyNode),
+        ("Paste inside", Action::PasteNode(None)),
+        ("Duplicate", Action::Duplicate),
+        ("Delete", Action::Delete),
+    ];
+    for (label, action) in choices {
+        if ui.button(tr(label)).clicked() {
+            actions.push(Action::Select(h));
+            actions.push(action);
+            ui.close();
+        }
     }
 }

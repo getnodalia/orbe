@@ -1098,6 +1098,25 @@ fn a_dropped_node_moves_in_one_undo_step() {
 }
 
 #[test]
+fn a_node_is_copied_cut_and_pasted() {
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    s.apply(Action::PasteNode(None));
+    s.apply(Action::Add("Sprite2D"));
+    s.apply(Action::CopyNode);
+    s.apply(Action::Select(root));
+    s.apply(Action::PasteNode(None));
+    let held = |s: &Studio| s.editor.tree().node(root).map(|n| n.children().len());
+    assert_eq!(held(&s), Some(2));
+    s.apply(Action::CutNode);
+    assert_eq!(held(&s), Some(1));
+    s.apply(Action::Select(root));
+    s.apply(Action::PasteNode(Some("not a node".to_string())));
+    assert_eq!(held(&s), Some(1));
+    frame(&ctx, &mut s);
+}
+
+#[test]
 fn painting_needs_a_selected_tile_layer() {
     let (_ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));
