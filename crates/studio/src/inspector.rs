@@ -980,12 +980,9 @@ fn editor(
                 Variant::Color(c) => *c,
                 _ => WHITE,
             };
-            let mut rgba = [c.r, c.g, c.b, c.a];
+            let mut rgba = on_screen(c);
             let changed = swatch(ui, look, &mut rgba, rect, id);
-            (
-                changed.then(|| Variant::Color(Color::new(rgba[0], rgba[1], rgba[2], rgba[3]))),
-                changed,
-            )
+            (changed.then(|| Variant::Color(stored(rgba))), changed)
         }
         Field::Text => text(ui, look, value, set, rect, id),
         Field::Choice(options) => {
@@ -1208,6 +1205,17 @@ pub(crate) fn toggle(ui: &mut Ui, look: &Look, on: &mut bool, rect: Rect, id: Id
         },
     );
     changed
+}
+
+/// A scene's colour (linear light) as the screen shows it, which is what a picker edits.
+fn on_screen(c: Color) -> [f32; 4] {
+    let part = |v: f32| f32::from(orbe_render::srgb_byte(v)) / 255.0;
+    [part(c.r), part(c.g), part(c.b), c.a]
+}
+
+/// What the scene stores for a colour picked on screen.
+fn stored([r, g, b, a]: [f32; 4]) -> Color {
+    Color::new(r, g, b, a).to_linear()
 }
 
 /// A colour swatch that opens the picker.
@@ -1502,6 +1510,14 @@ mod tests {
             .iter()
             .flat_map(|k| [(*k, false), (*k, true)])
             .collect()
+    }
+
+    #[test]
+    fn a_colour_is_picked_as_the_screen_shows_it() {
+        let screen = [51.0 / 255.0, 140.0 / 255.0, 230.0 / 255.0, 0.5];
+        let linear = stored(screen);
+        assert!(linear.g < 0.3, "stored in linear light: {linear:?}");
+        assert_eq!(on_screen(linear), screen);
     }
 
     #[test]
