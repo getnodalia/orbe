@@ -154,6 +154,8 @@ Closed	Chiuso
 Collision	Collisione
 Colour	Colore
 Colour at the end	Colore alla fine
+Colours at birth	Colori alla nascita
+Colours over life	Colori durante la vita
 Columns	Colonne
 Combine	Combina
 Combine-Replace	Combina-sostituisci
@@ -632,6 +634,7 @@ Sine	Seno
 Single	Singolo
 Size	Dimensione
 Size at the end	Dimensione alla fine
+Size over life	Dimensione durante la vita
 Skip parent	Salta il genitore
 Sky Only	Solo cielo
 SliderJoint	SliderJoint

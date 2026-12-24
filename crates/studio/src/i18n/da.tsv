@@ -154,6 +154,8 @@ Closed	Lukket
 Collision	Kollision
 Colour	Farve
 Colour at the end	Farve til sidst
+Colours at birth	Farver ved fødslen
+Colours over life	Farver gennem livet
 Columns	Kolonner
 Combine	Kombinér
 Combine-Replace	Kombinér-erstat
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til sidst
+Size over life	Størrelse gennem livet
 Skip parent	Spring forælder over
 Sky Only	Kun himmel
 SliderJoint	SliderJoint

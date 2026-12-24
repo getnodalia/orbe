@@ -154,6 +154,8 @@ Closed	Tertutup
 Collision	Tabrakan
 Colour	Warna
 Colour at the end	Warna di akhir
+Colours at birth	Warna saat lahir
+Colours over life	Warna selama hidup
 Columns	Kolom
 Combine	Gabung
 Combine-Replace	Gabung-Ganti
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Tunggal
 Size	Ukuran
 Size at the end	Ukuran di akhir
+Size over life	Ukuran selama hidup
 Skip parent	Lewati induk
 Sky Only	Langit saja
 SliderJoint	SliderJoint

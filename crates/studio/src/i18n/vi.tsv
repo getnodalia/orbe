@@ -154,6 +154,8 @@ Closed	Đã đóng
 Collision	Va chạm
 Colour	Màu
 Colour at the end	Màu ở cuối
+Colours at birth	Màu khi sinh ra
+Colours over life	Màu trong suốt vòng đời
 Columns	Cột
 Combine	Kết hợp
 Combine-Replace	Kết hợp-thay thế
@@ -632,6 +634,7 @@ Sine	Sin
 Single	Đơn
 Size	Kích thước
 Size at the end	Kích thước ở cuối
+Size over life	Kích thước trong suốt vòng đời
 Skip parent	Bỏ qua cha
 Sky Only	Chỉ bầu trời
 SliderJoint	SliderJoint

@@ -154,6 +154,8 @@ Closed	閉
 Collision	衝突
 Colour	色
 Colour at the end	終了時の色
+Colours at birth	生成時の色
+Colours over life	寿命中の色
 Columns	列
 Combine	結合
 Combine-Replace	結合して置換
@@ -632,6 +634,7 @@ Sine	正弦
 Single	単一
 Size	サイズ
 Size at the end	終了時のサイズ
+Size over life	寿命中のサイズ
 Skip parent	親をスキップ
 Sky Only	空のみ
 SliderJoint	SliderJoint

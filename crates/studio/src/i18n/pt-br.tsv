@@ -154,6 +154,8 @@ Closed	Fechado
 Collision	Colisão
 Colour	Cor
 Colour at the end	Cor no final
+Colours at birth	Cores ao nascer
+Colours over life	Cores ao longo da vida
 Columns	Colunas
 Combine	Combinar
 Combine-Replace	Combinar-substituir
@@ -632,6 +634,7 @@ Sine	Seno
 Single	Único
 Size	Tamanho
 Size at the end	Tamanho no final
+Size over life	Tamanho ao longo da vida
 Skip parent	Pular pai
 Sky Only	Somente céu
 SliderJoint	SliderJoint

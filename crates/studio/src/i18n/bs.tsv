@@ -154,6 +154,8 @@ Closed	Zatvoreno
 Collision	Sudar
 Colour	Boja
 Colour at the end	Boja na kraju
+Colours at birth	Boje pri rođenju
+Colours over life	Boje tokom života
 Columns	Kolone
 Combine	Kombinuj
 Combine-Replace	Kombinuj-zamijeni
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Jedno
 Size	Veličina
 Size at the end	Veličina na kraju
+Size over life	Veličina tokom života
 Skip parent	Preskoči roditelja
 Sky Only	Samo nebo
 SliderJoint	SliderJoint

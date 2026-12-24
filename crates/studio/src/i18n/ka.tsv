@@ -154,6 +154,8 @@ Closed	დახურული
 Collision	შეჯახება
 Colour	ფერი
 Colour at the end	ფერი ბოლოს
+Colours at birth	ფერები გაჩენისას
+Colours over life	ფერები სიცოცხლის განმავლობაში
 Columns	სვეტები
 Combine	გაერთიანება
 Combine-Replace	გაერთიანება-ჩანაცვლება
@@ -632,6 +634,7 @@ Sine	სინუსი
 Single	ერთეული
 Size	ზომა
 Size at the end	ზომა ბოლოს
+Size over life	ზომა სიცოცხლის განმავლობაში
 Skip parent	მშობლის გამოტოვება
 Sky Only	მხოლოდ ცა
 SliderJoint	SliderJoint

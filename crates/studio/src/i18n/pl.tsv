@@ -154,6 +154,8 @@ Closed	Zamknięty
 Collision	Kolizja
 Colour	Kolor
 Colour at the end	Kolor na końcu
+Colours at birth	Kolory przy narodzinach
+Colours over life	Kolory w trakcie życia
 Columns	Kolumny
 Combine	Połącz
 Combine-Replace	Połącz-zastąp
@@ -632,6 +634,7 @@ Sine	Sinusoidalny
 Single	Pojedynczy
 Size	Rozmiar
 Size at the end	Rozmiar na końcu
+Size over life	Rozmiar w trakcie życia
 Skip parent	Pomiń rodzica
 Sky Only	Tylko niebo
 SliderJoint	SliderJoint

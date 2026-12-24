@@ -28,6 +28,7 @@ mod frames;
 mod graphs;
 mod import;
 mod native;
+mod ramps;
 mod space;
 mod tiles;
 mod value;

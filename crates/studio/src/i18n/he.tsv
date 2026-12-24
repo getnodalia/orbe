@@ -154,6 +154,8 @@ Closed	סגור
 Collision	התנגשות
 Colour	צבע
 Colour at the end	צבע בסוף
+Colours at birth	צבעים בלידה
+Colours over life	צבעים לאורך החיים
 Columns	עמודות
 Combine	שילוב
 Combine-Replace	שילוב-החלפה
@@ -632,6 +634,7 @@ Sine	סינוס
 Single	יחיד
 Size	גודל
 Size at the end	גודל בסוף
+Size over life	גודל לאורך החיים
 Skip parent	דילוג על ההורה
 Sky Only	שמיים בלבד
 SliderJoint	SliderJoint

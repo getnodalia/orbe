@@ -154,6 +154,8 @@ Closed	Suljettu
 Collision	Törmäys
 Colour	Väri
 Colour at the end	Väri lopussa
+Colours at birth	Värit syntyessä
+Colours over life	Värit eliniän aikana
 Columns	Sarakkeet
 Combine	Yhdistä
 Combine-Replace	Yhdistä-korvaa
@@ -632,6 +634,7 @@ Sine	Siniaalto
 Single	Yksittäinen
 Size	Koko
 Size at the end	Koko lopussa
+Size over life	Koko eliniän aikana
 Skip parent	Ohita vanhempi
 Sky Only	Vain taivas
 SliderJoint	SliderJoint

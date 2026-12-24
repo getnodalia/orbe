@@ -154,6 +154,8 @@ Closed	Gesloten
 Collision	Botsing
 Colour	Kleur
 Colour at the end	Kleur aan het einde
+Colours at birth	Kleuren bij geboorte
+Colours over life	Kleuren tijdens het leven
 Columns	Kolommen
 Combine	Combineren
 Combine-Replace	Combineren-vervangen
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Enkel
 Size	Grootte
 Size at the end	Grootte aan het einde
+Size over life	Grootte tijdens het leven
 Skip parent	Ouder overslaan
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint

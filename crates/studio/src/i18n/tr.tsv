@@ -154,6 +154,8 @@ Closed	Kapalı
 Collision	Çarpışma
 Colour	Renk
 Colour at the end	Sonundaki renk
+Colours at birth	Doğumdaki renkler
+Colours over life	Ömür boyunca renkler
 Columns	Sütunlar
 Combine	Birleştir
 Combine-Replace	Birleştir-değiştir
@@ -632,6 +634,7 @@ Sine	Sinüs
 Single	Tek
 Size	Boyut
 Size at the end	Sonda boyut
+Size over life	Ömür boyunca boyut
 Skip parent	Üstü atla
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint

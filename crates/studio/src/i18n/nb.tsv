@@ -154,6 +154,8 @@ Closed	Lukket
 Collision	Kollisjon
 Colour	Farge
 Colour at the end	Farge til slutt
+Colours at birth	Farger ved fødsel
+Colours over life	Farger gjennom levetiden
 Columns	Kolonner
 Combine	Kombiner
 Combine-Replace	Kombiner-erstatt
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til slutt
+Size over life	Størrelse gjennom levetiden
 Skip parent	Hopp over forelder
 Sky Only	Bare himmel
 SliderJoint	SliderJoint

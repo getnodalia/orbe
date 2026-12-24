@@ -154,6 +154,8 @@ Closed	Закрито
 Collision	Зіткнення
 Colour	Колір
 Colour at the end	Колір наприкінці
+Colours at birth	Кольори при народженні
+Colours over life	Кольори протягом життя
 Columns	Стовпці
 Combine	Об'єднати
 Combine-Replace	Об'єднати-замінити
@@ -632,6 +634,7 @@ Sine	Синус
 Single	Одиничний
 Size	Розмір
 Size at the end	Розмір наприкінці
+Size over life	Розмір протягом життя
 Skip parent	Пропустити батька
 Sky Only	Лише небо
 SliderJoint	SliderJoint

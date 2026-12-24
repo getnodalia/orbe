@@ -154,6 +154,8 @@ Closed	Затворено
 Collision	Сблъсък
 Colour	Цвят
 Colour at the end	Цвят в края
+Colours at birth	Цветове при раждане
+Colours over life	Цветове през живота
 Columns	Колони
 Combine	Комбинирай
 Combine-Replace	Комбинирай-замени
@@ -632,6 +634,7 @@ Sine	Синусоида
 Single	Единичен
 Size	Размер
 Size at the end	Размер в края
+Size over life	Размер през живота
 Skip parent	Пропусни родителя
 Sky Only	Само небе
 SliderJoint	SliderJoint

@@ -154,6 +154,8 @@ Closed	Затворено
 Collision	Судар
 Colour	Боја
 Colour at the end	Боја на крају
+Colours at birth	Боје при рођењу
+Colours over life	Боје током живота
 Columns	Колоне
 Combine	Комбинуј
 Combine-Replace	Комбинуј-замени
@@ -632,6 +634,7 @@ Sine	Синус
 Single	Појединачно
 Size	Величина
 Size at the end	Величина на крају
+Size over life	Величина током живота
 Skip parent	Прескочи родитеља
 Sky Only	Само небо
 SliderJoint	SliderJoint

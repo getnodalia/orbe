@@ -2,6 +2,7 @@
 
 ### Novedades
 
+- **Rampas de partículas.** Las partículas pueden recorrer una rampa de colores, nacer con colores distintos y seguir una curva de tamaño; las escenas importadas conservan las suyas.
 - **Asistente de IA en el editor nuevo.** Un panel de chat con tu propia clave (Claude, ChatGPT, Gemini o un modelo local) que monta la escena, escribe guiones, conecta señales, mira el resultado y prueba el juego; cada cambio se deshace con un paso. No abre, guarda ni exporta archivos. Con `orbe-studio --mcp`, tus agentes hacen lo mismo si lo permites en Preferencias.
 - **30 idiomas en el nuevo editor.** El editor en Rust habla los idiomas de toda la suite y sigue el idioma del sistema (o `ORBE_LANG`). Son traducciones automáticas sin revisión de hablantes nativos.
 - **Luces 2D con sombras e imágenes SVG.** Las luces iluminan la escena, los `LightOccluder2D` proyectan sombras, y los dibujos SVG se usan como cualquier imagen.
@@ -16,6 +17,7 @@
 - **30 languages in the new editor.** The Rust editor speaks every language of the suite and follows the system language (or `ORBE_LANG`). The translations are automated drafts without native review.
 - **2D lights with shadows, and SVG pictures.** Lights shine on the scene, `LightOccluder2D` nodes cast shadows, and SVG drawings work like any picture.
 - **Sound and particles in 3D.** `AudioStreamPlayer3D` is heard from the camera, and `CPUParticles3D` fills scenes with lit particles.
+- **Particle ramps.** Particles can run through a ramp of colours, be born in different colours and follow a size curve, and imported scenes keep theirs.
 - **Vehicles.** A `VehicleBody3D` drives, brakes and steers on its wheels, with springs that hold it off the ground.
 - **More from labels.** A `Label` can clip, end in an ellipsis, limit its lines, write in capitals and type its text out.
 - **Offsets for paths and cameras.** Path followers take `h_offset` and `v_offset`, and a `Camera2D` its drag offsets.

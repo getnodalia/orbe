@@ -154,6 +154,8 @@ Closed	Zárva
 Collision	Ütközés
 Colour	Szín
 Colour at the end	Szín a végén
+Colours at birth	Színek születéskor
+Colours over life	Színek az élettartam alatt
 Columns	Oszlopok
 Combine	Egyesítés
 Combine-Replace	Egyesítés-csere
@@ -632,6 +634,7 @@ Sine	Szinusz
 Single	Egyszerű
 Size	Méret
 Size at the end	Méret a végén
+Size over life	Méret az élettartam alatt
 Skip parent	Szülő kihagyása
 Sky Only	Csak égbolt
 SliderJoint	SliderJoint

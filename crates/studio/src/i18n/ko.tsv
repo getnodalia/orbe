@@ -154,6 +154,8 @@ Closed	닫힘
 Collision	충돌
 Colour	색
 Colour at the end	끝에서의 색
+Colours at birth	생성 시 색
+Colours over life	수명 동안의 색
 Columns	열
 Combine	결합
 Combine-Replace	결합-교체
@@ -632,6 +634,7 @@ Sine	사인
 Single	단일
 Size	크기
 Size at the end	끝에서 크기
+Size over life	수명 동안의 크기
 Skip parent	부모 건너뛰기
 Sky Only	하늘만
 SliderJoint	SliderJoint

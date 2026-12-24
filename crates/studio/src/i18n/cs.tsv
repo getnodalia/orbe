@@ -154,6 +154,8 @@ Closed	Zavřeno
 Collision	Kolize
 Colour	Barva
 Colour at the end	Barva na konci
+Colours at birth	Barvy při zrození
+Colours over life	Barvy během života
 Columns	Sloupce
 Combine	Kombinovat
 Combine-Replace	Kombinovat-nahradit
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Jednoduché
 Size	Velikost
 Size at the end	Velikost na konci
+Size over life	Velikost během života
 Skip parent	Přeskočit rodiče
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint

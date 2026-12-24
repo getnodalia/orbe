@@ -154,6 +154,8 @@ Closed	Stängd
 Collision	Kollision
 Colour	Färg
 Colour at the end	Färg vid slutet
+Colours at birth	Färger vid födseln
+Colours over life	Färger under livstiden
 Columns	Kolumner
 Combine	Kombinera
 Combine-Replace	Kombinera-ersätt
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Enkel
 Size	Storlek
 Size at the end	Storlek i slutet
+Size over life	Storlek under livstiden
 Skip parent	Hoppa över förälder
 Sky Only	Endast himmel
 SliderJoint	SliderJoint

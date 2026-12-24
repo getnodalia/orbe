@@ -154,6 +154,8 @@ Closed	Fermé
 Collision	Collision
 Colour	Couleur
 Colour at the end	Couleur à la fin
+Colours at birth	Couleurs à la naissance
+Colours over life	Couleurs au fil de la vie
 Columns	Colonnes
 Combine	Combiner
 Combine-Replace	Combiner-remplacer
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Simple
 Size	Taille
 Size at the end	Taille à la fin
+Size over life	Taille au fil de la vie
 Skip parent	Ignorer le parent
 Sky Only	Ciel seulement
 SliderJoint	SliderJoint

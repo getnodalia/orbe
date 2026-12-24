@@ -154,6 +154,8 @@ Closed	已关闭
 Collision	碰撞
 Colour	颜色
 Colour at the end	末端颜色
+Colours at birth	出生时颜色
+Colours over life	生命周期颜色
 Columns	列
 Combine	合并
 Combine-Replace	合并替换
@@ -632,6 +634,7 @@ Sine	正弦
 Single	单个
 Size	大小
 Size at the end	末尾大小
+Size over life	生命周期大小
 Skip parent	跳过父级
 Sky Only	仅天空
 SliderJoint	SliderJoint

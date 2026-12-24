@@ -154,6 +154,8 @@ Closed	مغلق
 Collision	تصادم
 Colour	اللون
 Colour at the end	اللون في النهاية
+Colours at birth	الألوان عند الولادة
+Colours over life	الألوان خلال العمر
 Columns	الأعمدة
 Combine	دمج
 Combine-Replace	دمج واستبدال
@@ -632,6 +634,7 @@ Sine	جيبي
 Single	مفرد
 Size	الحجم
 Size at the end	الحجم في النهاية
+Size over life	الحجم خلال العمر
 Skip parent	تخطي الأصل
 Sky Only	السماء فقط
 SliderJoint	SliderJoint

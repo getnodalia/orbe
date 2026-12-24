@@ -7,6 +7,7 @@ use crate::curves;
 use crate::frames;
 use crate::graphs;
 use crate::import::SubResource;
+use crate::ramps;
 use crate::space;
 use crate::tiles;
 use orbe_core::Variant;
@@ -67,6 +68,16 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
             if let Some(values) = read {
                 set.extend(values);
                 gone.extend(["sprite_frames", "autoplay"]);
+            }
+        }
+        if kind.starts_with("CPUParticles") {
+            let given = node.properties();
+            for key in ["color_ramp", "color_initial_ramp", "scale_amount_curve"] {
+                let resource = given.get(key).and_then(|v| used(v, resources));
+                let read = resource.and_then(|r| ramps::gradient(r).or_else(|| ramps::curve(r)));
+                if let Some(value) = read {
+                    set.push((key, value));
+                }
             }
         }
         if kind == "TileMapLayer" {

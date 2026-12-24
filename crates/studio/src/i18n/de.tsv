@@ -154,6 +154,8 @@ Closed	Geschlossen
 Collision	Kollision
 Colour	Farbe
 Colour at the end	Farbe am Ende
+Colours at birth	Farben bei der Geburt
+Colours over life	Farben über die Lebenszeit
 Columns	Spalten
 Combine	Kombinieren
 Combine-Replace	Kombinieren-ersetzen
@@ -632,6 +634,7 @@ Sine	Sinus
 Single	Einfach
 Size	Größe
 Size at the end	Größe am Ende
+Size over life	Größe über die Lebenszeit
 Skip parent	Übergeordneten überspringen
 Sky Only	Nur Himmel
 SliderJoint	SliderJoint
