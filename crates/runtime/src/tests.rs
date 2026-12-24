@@ -2777,3 +2777,44 @@ fn a_synchronizer_keeps_the_guests_like_the_host() {
     assert_eq!(guest.tree().property(seen, "position"), Some(&there));
     assert!(guest.log().is_empty());
 }
+
+#[test]
+fn a_spawner_makes_on_the_guest_what_the_host_spawns() {
+    let game = |script: String| {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let spawner = t.add_child(root, "Spawner", "MultiplayerSpawner").unwrap();
+        let scenes = vec![Variant::Str("res://coin.orbe".into())];
+        t.set_property(spawner, "spawnable_scenes", Variant::Array(scenes))
+            .unwrap();
+        t.set_property(root, "script", Variant::Str(script))
+            .unwrap();
+        Game::with_scenes(
+            t,
+            InputMap::new(),
+            Box::new(|_| SceneTree::new("Coin", "Node2D").map_err(|e| e.to_string())),
+        )
+    };
+    let mut host = game(
+        "fn _ready() { print(str(net_host(0))) }\n\
+         fn _peer_joined(id) { spawn(\"res://coin.orbe\", \".\", vec2(5, 6)) }"
+            .to_string(),
+    );
+    host.update(0.02);
+    let port = host.log()[0].clone();
+    let mut guest = game(format!("fn _ready() {{ net_join(\"127.0.0.1\", {port}) }}"));
+    let coin = |g: &Game| g.tree().find(g.tree().root(), "Coin");
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if coin(&guest).is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    let c = coin(&guest).expect("the coin");
+    assert_eq!(
+        guest.tree().property(c, "position"),
+        Some(&Variant::Vec2(Vec2::new(5.0, 6.0)))
+    );
+}

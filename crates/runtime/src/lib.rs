@@ -1140,7 +1140,7 @@ impl Game {
             .net
             .poll()
             .into_iter()
-            .filter(|e| !network::taken(&mut self.tree, e))
+            .filter(|e| !network::taken(&mut self.tree, e, &mut self.scenes, &mut self.orders))
             .map(network::called)
             .collect();
         self.each_script(dt, |node, first, vm, host| {
