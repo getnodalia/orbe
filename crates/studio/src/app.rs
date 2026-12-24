@@ -37,7 +37,7 @@ pub(crate) mod script;
 mod signals;
 mod space;
 mod thumbs;
-mod tiles;
+pub(crate) mod tiles;
 pub(crate) mod timeline;
 
 /// Something the person asked for, collected while drawing and applied afterwards.
@@ -102,13 +102,24 @@ pub enum Action {
     SetValue(String, Variant),
     RemoveProperty(String),
     /// Choose whether a drag in the view paints tiles or moves the layer.
-    TileTool(bool),
+    TileTool(tiles::TileTool),
     /// Pick the tile of the sheet to paint.
     Brush(u16, u16),
     /// Paint, or erase, the cells on the line from one to another.
     Paint {
         from: (i32, i32),
         to: (i32, i32),
+        erase: bool,
+    },
+    /// Paint or erase the box between two cells of the selected tile layer.
+    PaintBox {
+        from: (i32, i32),
+        to: (i32, i32),
+        erase: bool,
+    },
+    /// Paint or erase the patch under a cell of the selected tile layer.
+    Fill {
+        at: (i32, i32),
         erase: bool,
     },
     ShowDialog(Option<Dialog>),
@@ -175,6 +186,8 @@ impl Action {
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
+                | Action::PaintBox { .. }
+                | Action::Fill { .. }
         )
     }
 }
@@ -656,8 +669,8 @@ impl Studio {
                 },
                 _ => Ok(()),
             },
-            Action::TileTool(on) => {
-                self.tiles.on = on;
+            Action::TileTool(tool) => {
+                self.tiles.tool = tool;
                 self.tiles.stroke = None;
                 Ok(())
             }
@@ -666,6 +679,8 @@ impl Studio {
                 Ok(())
             }
             Action::Paint { from, to, erase } => self.paint_tiles(from, to, erase),
+            Action::PaintBox { from, to, erase } => self.box_tiles(from, to, erase),
+            Action::Fill { at, erase } => self.fill_tiles(at, erase),
             Action::EndDrag => {
                 self.tiles.stroke = None;
                 self.gizmo = None;

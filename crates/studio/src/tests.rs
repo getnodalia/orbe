@@ -1,3 +1,4 @@
+use crate::app::tiles::TileTool;
 use crate::app::{Action, Studio};
 use egui::{Context, RawInput};
 
@@ -1025,7 +1026,7 @@ fn tiles_in(s: &Studio) -> orbe_tiles::Cells {
 fn a_stroke_paints_and_erases_and_is_one_undo_step() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("TileMapLayer"));
-    s.apply(Action::TileTool(true));
+    s.apply(Action::TileTool(TileTool::Brush));
     s.apply(Action::Brush(2, 1));
     let paint = |from, to, erase| Action::Paint { from, to, erase };
     s.apply(paint((0, 0), (0, 0), false));
@@ -1040,6 +1041,38 @@ fn a_stroke_paints_and_erases_and_is_one_undo_step() {
     assert_eq!(tiles_in(&s).len(), 4);
     s.apply(Action::Undo);
     assert!(tiles_in(&s).is_empty());
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn a_box_and_a_bucket_are_one_undo_step_each() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::TileTool(TileTool::Rectangle));
+    s.apply(Action::PaintBox {
+        from: (0, 0),
+        to: (2, 2),
+        erase: false,
+    });
+    s.apply(Action::EndDrag);
+    assert_eq!(tiles_in(&s).len(), 9);
+    s.apply(Action::Brush(1, 0));
+    s.apply(Action::Fill {
+        at: (1, 1),
+        erase: false,
+    });
+    s.apply(Action::EndDrag);
+    assert!(tiles_in(&s).values().all(|tile| *tile == (1, 0)));
+    s.apply(Action::Fill {
+        at: (0, 0),
+        erase: true,
+    });
+    s.apply(Action::EndDrag);
+    assert!(tiles_in(&s).is_empty());
+    s.apply(Action::Undo);
+    assert_eq!(tiles_in(&s).len(), 9);
+    s.apply(Action::Undo);
+    assert!(tiles_in(&s).values().all(|tile| *tile == (0, 0)));
     frame(&ctx, &mut s);
 }
 
@@ -1064,7 +1097,7 @@ fn dragging_in_the_view_paints_tiles_without_moving_the_layer() {
         "color".into(),
         "color(1, 0, 0, 1)".into(),
     ));
-    s.apply(Action::TileTool(true));
+    s.apply(Action::TileTool(TileTool::Brush));
     for _ in 0..3 {
         frame_with(&ctx, &mut s, Vec::new());
     }

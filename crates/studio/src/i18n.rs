@@ -312,6 +312,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("File System", "Sistema de archivos"),
     ("Files", "Archivos"),
     ("Fill", "Rellenar"),
+    ("Fill (F)", "Rellenar (F)"),
     ("Fill and expand", "Rellenar y expandir"),
     ("Filter", "Filtro"),
     ("First frame", "Primer fotograma"),
@@ -525,6 +526,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("None set", "Sin definir"),
     ("Normal Buffer", "Búfer de normales"),
     (
+        "Nothing closes this space in",
+        "No hay nada que cierre este hueco",
+    ),
+    (
         "Nothing is connected to this node's signals",
         "Nada escucha las señales de este nodo",
     ),
@@ -616,6 +621,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Recessive", "Recesivo"),
     ("Rect", "Rectángulo"),
     ("Rectangle", "Rectángulo"),
+    ("Rectangle (R)", "Rectángulo (R)"),
     ("Red", "Rojo"),
     ("Redo", "Rehacer"),
     ("ReflectionProbe Cluster", "Grupo de sondas de reflejo"),

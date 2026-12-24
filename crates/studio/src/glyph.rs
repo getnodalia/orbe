@@ -92,6 +92,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         _ if kind.contains("Camera") => "camera",
         _ if kind.contains("Body") => "disc",
         _ if kind.contains("Mesh") => "cube",
+        _ if kind.contains("TileMap") => "grid",
         _ if kind.contains("Sprite") || kind.contains("Texture") => "image",
         _ if kind.contains("Audio") => "volume",
         _ if kind.contains("Animation") => "animation-pane",
