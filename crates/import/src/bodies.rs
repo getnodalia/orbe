@@ -3,6 +3,7 @@
 //! them, which is where Orbe's physics reads them.
 
 use crate::animations::{self, Notes};
+use crate::curves;
 use crate::graphs;
 use crate::import::SubResource;
 use crate::space;
@@ -31,6 +32,17 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
         let Some(node) = tree.node(h) else { continue };
         let kind = node.kind();
         let (mut set, mut gone) = space::values(node, resources);
+        if matches!(kind, "Path2D" | "Path3D") {
+            let curve = node.properties().get("curve");
+            let flat = kind == "Path2D";
+            if let Some(points) = curve
+                .and_then(|v| used(v, resources))
+                .and_then(|c| curves::points(c, flat))
+            {
+                set.push(("points", points));
+                gone.push("curve");
+            }
+        }
         if matches!(kind, "CollisionShape2D" | "ShapeCast2D") {
             set.extend(
                 match node

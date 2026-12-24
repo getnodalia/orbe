@@ -22,6 +22,7 @@
 mod animations;
 mod binary;
 mod bodies;
+mod curves;
 mod file;
 mod graphs;
 mod import;
