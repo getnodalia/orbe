@@ -74,6 +74,9 @@ fn main() -> ExitCode {
         "Orbe",
         options,
         Box::new(move |cc| {
+            // Number fields and sliders follow the system's decimal mark.
+            cc.egui_ctx
+                .options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             let banner = splash::banner(&cc.egui_ctx, &settings);
             let load = move |ctx: &egui::Context, ()| {
                 Window(app::Studio::new(ctx).map(|mut studio| {

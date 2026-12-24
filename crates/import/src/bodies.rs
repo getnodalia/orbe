@@ -2,6 +2,8 @@
 //! Puts the shapes and the surfaces an imported scene keeps as resources onto the nodes that use
 //! them, which is where Orbe's physics reads them.
 
+use crate::animations::{self, Notes};
+use crate::graphs;
 use crate::import::SubResource;
 use crate::space;
 use orbe_core::Variant;
@@ -22,8 +24,9 @@ const SPACE_ANGULAR_DAMP: f64 = 0.1;
 /// resources of the scene's own file by properties of the nodes that use them, spelling out the values the original engine
 /// assumes. A shape Orbe does not have keeps its marker and is disabled. The transform
 /// of a 3D node becomes its `position`, `rotation` and `scale`. Paths to other nodes become
-/// plain text.
-pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) {
+/// plain text. Animations go to the `animations` of their player and to the `tree_root` of their
+/// tree. Returns what was left out of the animations, a sentence each.
+pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> Vec<String> {
     for h in tree.subtree(tree.root()) {
         let Some(node) = tree.node(h) else { continue };
         let kind = node.kind();
@@ -90,6 +93,25 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) {
             tree.remove_property(h, key);
         }
     }
+    // An animation looks at the nodes it moves, so these come once all of them are as Orbe has them.
+    let mut notes = Notes::new();
+    for h in tree.subtree(tree.root()) {
+        match tree.node(h).map(|n| n.kind()) {
+            Some("AnimationPlayer") => animations::player(tree, h, resources, &mut notes),
+            Some("AnimationTree") => {
+                // One without a player has animations of its own.
+                let player = tree.property(h, "anim_player");
+                if matches!(player, Some(Variant::Str(p)) if !p.is_empty()) {
+                    tree.remove_property(h, "libraries");
+                } else {
+                    animations::player(tree, h, resources, &mut notes);
+                }
+                graphs::graph(tree, h, resources, &mut notes);
+            }
+            _ => {}
+        }
+    }
+    notes.said
 }
 
 /// The resource of the same file that `value` names.

@@ -1,6 +1,6 @@
 [package]
 name = "orbe-navigation"
-description = "Orbe's 2D navigation: navigation meshes from outlines and holes, and shortest paths across them"
+description = "Orbe's navigation: walkable surfaces joined into one map, the shortest ways across them and the agents that follow them"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

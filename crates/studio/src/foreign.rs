@@ -41,10 +41,10 @@ pub fn read(path: &Path) -> Result<Imported, String> {
     .map_err(|e| fail(&e))?;
     let mut tree = scene.tree;
     externals_to_paths(&mut tree);
-    resources_to_properties(&mut tree, &scene.sub_resources);
+    let left_out = resources_to_properties(&mut tree, &scene.sub_resources);
     Ok(Imported {
         tree,
-        notes: scene.warnings.len(),
+        notes: scene.warnings.len() + left_out.len(),
     })
 }
 

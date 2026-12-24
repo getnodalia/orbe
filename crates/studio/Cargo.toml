@@ -13,6 +13,7 @@ name = "orbe-studio"
 path = "src/main.rs"
 
 [dependencies]
+nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }

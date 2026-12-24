@@ -19,9 +19,11 @@
 //! | rectangles, transforms, quaternions, planes, boxes, bases | `{"$rect2": [x, y, w, h]}`, `{"$transform3d": [..12..]}`, ... |
 //! | anything else unsupported | `{"$raw": "<source text>"}` with a warning |
 
+mod animations;
 mod binary;
 mod bodies;
 mod file;
+mod graphs;
 mod import;
 mod native;
 mod space;

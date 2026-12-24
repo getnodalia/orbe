@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_mndd2"]
+vertices = PackedVector3Array(0, 0, 0, 4, 0, 0, 4, 0, 4, 0, 0, 4, 8, 1, 0, 8, 1, 4)
+polygons = [PackedInt32Array(0, 1, 2, 3), PackedInt32Array(1, 4, 5, 2)]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_ku22l"]
+vertices = PackedVector2Array(0, 0, 40, 0, 40, 40, 0, 40)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(0, 0, 40, 0, 40, 40, 0, 40)])
+
+[node name="World" type="Node3D" unique_id=1741083643]
+
+[node name="Ground" type="NavigationRegion3D" parent="." unique_id=733377354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+navigation_mesh = SubResource("NavigationMesh_mndd2")
+
+[node name="Flat" type="NavigationRegion2D" parent="." unique_id=1782518455]
+navigation_polygon = SubResource("NavigationPolygon_ku22l")
+
+[node name="Jump" type="NavigationLink3D" parent="." unique_id=447762816]
+bidirectional = false
+end_position = Vector3(0, 2, 3)

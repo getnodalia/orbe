@@ -108,7 +108,7 @@ bin/orbe.linuxbsd.editor.x86_64
 
 ## App icon
 
-Nodalia app icons are black-and-white portraits of historical figures over the app colour.
+Nodalia app icons are drawings of historical figures, each suite with its own treatment.
 Orbe's is John von Neumann, who gave computers their stored-program architecture and founded game theory. Provenance and licence are in
 [`ATTRIBUTION.md`](ATTRIBUTION.md).
 

@@ -1,32 +1,25 @@
 // SPDX-License-Identifier: MIT
-//! 2D navigation meshes and shortest paths.
+//! Navigation: walkable surfaces and the shortest ways across them.
 //!
-//! [`NavMesh::build`] takes a walkable outline and any number of holes (obstacles), joins the holes
-//! to the outline with bridges and triangulates the result by ear clipping. [`NavMesh::path`] finds
-//! the corridor of triangles with A* and pulls the string tight across it (the funnel algorithm), so
-//! the answer is the true shortest path around the corners, not a line through triangle centres.
+//! A [`Map`] joins the [`Area`]s of a scene and finds the way between two points. An [`Agent`]
+//! follows one and says what happens on it. Both work in space; a flat scene uses the ground plane,
+//! its y as z. [`triangles`] cuts a flat outline with holes into the polygons of an area.
 //!
 //! Everything is hostile input: non-finite points are rejected, sizes are capped
-//! ([`MAX_VERTICES`]) and loops are bounded.
+//! ([`MAX_VERTICES`], [`MAX_POLYGONS`]) and loops are bounded.
+
+mod agent;
+mod avoid;
+mod map;
+pub use agent::{Agent, Event, Goal};
+pub use avoid::{safe_velocity, Mover, Wall, Wish, MAX_NEIGHBOURS};
+pub use map::{length, Area, Link, Map, Margins, Shape, MAX_POLYGONS};
 
 use orbe_math::Vec2;
-use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
 
 /// Most vertices (outline plus holes) one mesh accepts.
 pub const MAX_VERTICES: usize = 2_000;
 const EPS: f32 = 1e-5;
-
-type Edge = ((u32, u32), (u32, u32));
-
-/// A triangulated walkable area.
-#[derive(Clone, Debug)]
-pub struct NavMesh {
-    pts: Vec<Vec2>,
-    tris: Vec<[usize; 3]>,
-    /// For each triangle edge `i` (from corner `i` to `i + 1`), the triangle across it.
-    next: Vec<[Option<usize>; 3]>,
-}
 
 fn at(p: &[Vec2], i: usize) -> Vec2 {
     p.get(i).copied().unwrap_or_default()
@@ -176,265 +169,51 @@ fn ear_clip(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
     Some(tris)
 }
 
-impl NavMesh {
-    /// Builds a mesh from a walkable `outline` and the `holes` inside it. `None` when the input is
-    /// degenerate, too big, non-finite, or a hole cannot be joined to the outline.
-    pub fn build(outline: &[Vec2], holes: &[Vec<Vec2>]) -> Option<NavMesh> {
-        let total = outline.len() + holes.iter().map(Vec::len).sum::<usize>();
-        if total > MAX_VERTICES
-            || outline
-                .iter()
-                .chain(holes.iter().flatten())
-                .any(|p| !p.is_finite())
-        {
-            return None;
-        }
-        let mut poly = clean(outline);
-        if poly.len() < 3 || area2(&poly).abs() <= EPS {
-            return None;
-        }
-        if area2(&poly) < 0.0 {
-            poly.reverse();
-        }
-        let mut hs: Vec<Vec<Vec2>> = holes
+/// Cuts a walkable `outline` with `holes` in it into triangles: their corners, and each triangle as
+/// three places among them. `None` when the input is degenerate, too big, non-finite, or a hole
+/// cannot be joined to the outline.
+pub fn triangles(outline: &[Vec2], holes: &[Vec<Vec2>]) -> Option<(Vec<Vec2>, Vec<[usize; 3]>)> {
+    let total = outline.len() + holes.iter().map(Vec::len).sum::<usize>();
+    if total > MAX_VERTICES
+        || outline
             .iter()
-            .map(|h| clean(h))
-            .filter(|h| h.len() >= 3 && area2(h).abs() > EPS)
-            .collect();
-        for h in &mut hs {
-            if area2(h) > 0.0 {
-                h.reverse();
-            }
+            .chain(holes.iter().flatten())
+            .any(|p| !p.is_finite())
+    {
+        return None;
+    }
+    let mut poly = clean(outline);
+    if poly.len() < 3 || area2(&poly).abs() <= EPS {
+        return None;
+    }
+    if area2(&poly) < 0.0 {
+        poly.reverse();
+    }
+    let mut hs: Vec<Vec<Vec2>> = holes
+        .iter()
+        .map(|h| clean(h))
+        .filter(|h| h.len() >= 3 && area2(h).abs() > EPS)
+        .collect();
+    for h in &mut hs {
+        if area2(h) > 0.0 {
+            h.reverse();
         }
-        hs.sort_by(|a, b| {
-            let mx = |h: &Vec<Vec2>| h.iter().map(|p| p.x).fold(f32::MIN, f32::max);
-            mx(b).total_cmp(&mx(a))
-        });
-        while !hs.is_empty() {
-            let hole = hs.remove(0);
-            if !bridge(&mut poly, &hole, &hs) {
-                return None;
-            }
-        }
-        let tris = ear_clip(&poly)?;
-        if tris.is_empty() {
+    }
+    hs.sort_by(|a, b| {
+        let mx = |h: &Vec<Vec2>| h.iter().map(|p| p.x).fold(f32::MIN, f32::max);
+        mx(b).total_cmp(&mx(a))
+    });
+    while !hs.is_empty() {
+        let hole = hs.remove(0);
+        if !bridge(&mut poly, &hole, &hs) {
             return None;
         }
-        let key = |p: Vec2| (p.x.to_bits(), p.y.to_bits());
-        let mut edges: HashMap<Edge, (usize, usize)> = HashMap::new();
-        for (t, tri) in tris.iter().enumerate() {
-            for e in 0..3 {
-                let corner = |i: usize| tri.get(i % 3).copied().unwrap_or_default();
-                let (a, b) = (at(&poly, corner(e)), at(&poly, corner(e + 1)));
-                edges.insert((key(a), key(b)), (t, e));
-            }
-        }
-        let mut next = vec![[None; 3]; tris.len()];
-        for (t, tri) in tris.iter().enumerate() {
-            for e in 0..3 {
-                let corner = |i: usize| tri.get(i % 3).copied().unwrap_or_default();
-                let (a, b) = (at(&poly, corner(e)), at(&poly, corner(e + 1)));
-                if let Some(&(u, _)) = edges.get(&(key(b), key(a))) {
-                    if u != t {
-                        if let Some(slot) = next.get_mut(t).and_then(|n| n.get_mut(e)) {
-                            *slot = Some(u);
-                        }
-                    }
-                }
-            }
-        }
-        Some(NavMesh {
-            pts: poly,
-            tris,
-            next,
-        })
     }
-
-    /// How many triangles the mesh has.
-    pub fn triangle_count(&self) -> usize {
-        self.tris.len()
+    let tris = ear_clip(&poly)?;
+    if tris.is_empty() {
+        return None;
     }
-
-    fn corner(&self, t: usize, i: usize) -> Vec2 {
-        self.tris
-            .get(t)
-            .and_then(|tri| tri.get(i % 3))
-            .and_then(|&v| self.pts.get(v))
-            .copied()
-            .unwrap_or_default()
-    }
-
-    fn centroid(&self, t: usize) -> Vec2 {
-        (self.corner(t, 0) + self.corner(t, 1) + self.corner(t, 2)) / 3.0
-    }
-
-    /// The triangle holding `p`, if any.
-    pub fn locate(&self, p: Vec2) -> Option<usize> {
-        (0..self.tris.len())
-            .find(|&t| in_triangle(p, self.corner(t, 0), self.corner(t, 1), self.corner(t, 2)))
-    }
-
-    /// The nearest point of the mesh to `p` and the triangle holding it.
-    pub fn closest(&self, p: Vec2) -> Option<(Vec2, usize)> {
-        if let Some(t) = self.locate(p) {
-            return Some((p, t));
-        }
-        let mut best: Option<(f32, Vec2, usize)> = None;
-        for t in 0..self.tris.len() {
-            for e in 0..3 {
-                let (a, b) = (self.corner(t, e), self.corner(t, e + 1));
-                let ab = b - a;
-                let len2 = ab.length_squared();
-                let s = if len2 > 0.0 {
-                    ((p - a).dot(ab) / len2).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
-                let q = a + ab * s;
-                let d = (p - q).length_squared();
-                if best.is_none_or(|(bd, _, _)| d < bd) {
-                    best = Some((d, q, t));
-                }
-            }
-        }
-        best.map(|(_, q, t)| (q, t))
-    }
-
-    fn corridor(&self, from: usize, to: usize) -> Option<Vec<usize>> {
-        if from == to {
-            return Some(vec![from]);
-        }
-        let goal = self.centroid(to);
-        let mut g = vec![f32::INFINITY; self.tris.len()];
-        let mut came: Vec<Option<usize>> = vec![None; self.tris.len()];
-        let mut open = BinaryHeap::new();
-        *g.get_mut(from)? = 0.0;
-        open.push(Reverse((0u32, from)));
-        while let Some(Reverse((_, t))) = open.pop() {
-            if t == to {
-                let mut path = vec![t];
-                let mut cur = t;
-                while let Some(Some(p)) = came.get(cur) {
-                    path.push(*p);
-                    cur = *p;
-                }
-                path.reverse();
-                return Some(path);
-            }
-            let here = self.centroid(t);
-            let gt = *g.get(t)?;
-            for n in self.next.get(t)?.iter().flatten() {
-                let cost = gt + (self.centroid(*n) - here).length();
-                if cost < *g.get(*n)? {
-                    *g.get_mut(*n)? = cost;
-                    *came.get_mut(*n)? = Some(t);
-                    let f = cost + (goal - self.centroid(*n)).length();
-                    open.push(Reverse((f.to_bits(), *n)));
-                }
-            }
-        }
-        None
-    }
-
-    /// The shortest path from `from` to `to`, both first moved onto the mesh. It starts at `from`
-    /// (moved onto the mesh) and ends at `to` (moved onto the mesh). Empty when the mesh is empty or
-    /// the two are in separate parts.
-    pub fn path(&self, from: Vec2, to: Vec2) -> Vec<Vec2> {
-        let (Some((a, ta)), Some((b, tb))) = (self.closest(from), self.closest(to)) else {
-            return Vec::new();
-        };
-        let Some(tris) = self.corridor(ta, tb) else {
-            return Vec::new();
-        };
-        let mut left = vec![a];
-        let mut right = vec![a];
-        for w in tris.windows(2) {
-            let (Some(&t), Some(&u)) = (w.first(), w.get(1)) else {
-                continue;
-            };
-            let e = self
-                .next
-                .get(t)
-                .and_then(|n| n.iter().position(|x| *x == Some(u)));
-            if let Some(e) = e {
-                left.push(self.corner(t, e + 1));
-                right.push(self.corner(t, e));
-            }
-        }
-        left.push(b);
-        right.push(b);
-        funnel(&left, &right)
-    }
-}
-
-fn tri2(a: Vec2, b: Vec2, c: Vec2) -> f32 {
-    orient(a, b, c)
-}
-
-fn funnel(left: &[Vec2], right: &[Vec2]) -> Vec<Vec2> {
-    let n = left.len().min(right.len());
-    let (Some(&start), Some(&end)) = (left.first(), left.get(n.wrapping_sub(1))) else {
-        return Vec::new();
-    };
-    let mut out = vec![start];
-    let (mut apex, mut pl, mut pr) = (start, start, start);
-    let (mut li, mut ri) = (0usize, 0usize);
-    let mut i = 1;
-    let mut budget = n * n + 16;
-    while i < n && budget > 0 {
-        budget -= 1;
-        let (l, r) = (at(left, i), at(right, i));
-        // Tighten the right side.
-        if tri2(apex, pr, r) >= 0.0 {
-            if same(apex, pr) || tri2(apex, pl, r) < 0.0 {
-                pr = r;
-                ri = i;
-            } else {
-                out.push(pl);
-                apex = pl;
-                let at = li;
-                pl = apex;
-                pr = apex;
-                li = at;
-                ri = at;
-                i = at + 1;
-                continue;
-            }
-        }
-        // Tighten the left side.
-        if tri2(apex, pl, l) <= 0.0 {
-            if same(apex, pl) || tri2(apex, pr, l) > 0.0 {
-                pl = l;
-                li = i;
-            } else {
-                out.push(pr);
-                apex = pr;
-                let at = ri;
-                pl = apex;
-                pr = apex;
-                li = at;
-                ri = at;
-                i = at + 1;
-                continue;
-            }
-        }
-        i += 1;
-    }
-    if out.last().is_none_or(|l| !same(*l, end)) {
-        out.push(end);
-    }
-    out
-}
-
-/// Length of a path.
-pub fn length(path: &[Vec2]) -> f32 {
-    path.windows(2)
-        .map(|w| {
-            w.first()
-                .zip(w.get(1))
-                .map_or(0.0, |(a, b)| (*b - *a).length())
-        })
-        .sum()
+    Some((poly, tris))
 }
 
 #[cfg(test)]
@@ -448,23 +227,28 @@ mod tests {
     fn square(x0: f32, y0: f32, x1: f32, y1: f32) -> Vec<Vec2> {
         vec![v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)]
     }
-    fn close(a: Vec2, b: Vec2) -> bool {
-        (a - b).length() < 1e-3
+    fn covered(outline: &[Vec2], holes: &[Vec<Vec2>]) -> f32 {
+        let (corners, triangles) = triangles(outline, holes).unwrap();
+        triangles
+            .iter()
+            .map(|t| orient(corners[t[0]], corners[t[1]], corners[t[2]]) / 2.0)
+            .inspect(|a| assert!(*a > 0.0, "a triangle the wrong way round"))
+            .sum()
     }
 
     #[test]
-    fn an_open_room_gives_a_straight_line() {
-        let m = NavMesh::build(&square(0.0, 0.0, 100.0, 100.0), &[]).unwrap();
-        assert_eq!(m.triangle_count(), 2);
-        let p = m.path(v(10.0, 10.0), v(90.0, 80.0));
-        assert_eq!(p.len(), 2);
-        assert!(close(p[0], v(10.0, 10.0)) && close(p[1], v(90.0, 80.0)));
-    }
-
-    #[test]
-    fn a_wall_is_walked_round_by_its_corner() {
-        // An L-shaped corridor: go right, then up.
-        let l = vec![
+    fn triangles_cover_the_outline_but_not_its_holes() {
+        let room = square(0.0, 0.0, 100.0, 100.0);
+        assert_eq!(triangles(&room, &[]).unwrap().1.len(), 2);
+        let holes = [
+            square(20.0, 20.0, 40.0, 40.0),
+            square(60.0, 60.0, 80.0, 80.0),
+        ];
+        assert!((covered(&room, &holes) - 9200.0).abs() < 0.1);
+        let mut clockwise = room.clone();
+        clockwise.reverse();
+        assert!((covered(&clockwise, &holes[..1]) - 9600.0).abs() < 0.1);
+        let bend = [
             v(0.0, 0.0),
             v(100.0, 0.0),
             v(100.0, 100.0),
@@ -472,62 +256,17 @@ mod tests {
             v(80.0, 20.0),
             v(0.0, 20.0),
         ];
-        let m = NavMesh::build(&l, &[]).unwrap();
-        let p = m.path(v(5.0, 10.0), v(90.0, 95.0));
-        assert_eq!(p.len(), 3, "{p:?}");
-        assert!(close(p[1], v(80.0, 20.0)), "{p:?}");
-        assert!(close(p[2], v(90.0, 95.0)));
+        assert!((covered(&bend, &[]) - 3600.0).abs() < 0.1);
     }
 
     #[test]
-    fn a_hole_is_gone_round_and_the_path_is_shortest() {
-        let hole = vec![square(40.0, 30.0, 60.0, 70.0)];
-        let m = NavMesh::build(&square(0.0, 0.0, 100.0, 100.0), &hole).unwrap();
-        let p = m.path(v(10.0, 50.0), v(90.0, 50.0));
-        assert!(p.len() >= 3, "{p:?}");
-        // Round a corner of the obstacle, never through it.
-        for w in p.windows(2) {
-            for i in 0..=20 {
-                let q = w[0].lerp(w[1], i as f32 / 20.0);
-                assert!(
-                    !(q.x > 40.1 && q.x < 59.9 && q.y > 30.1 && q.y < 69.9),
-                    "{q:?}"
-                );
-            }
-        }
-        let want = 2.0 * ((30.0f32 * 30.0 + 20.0 * 20.0).sqrt()) + 20.0;
-        assert!((length(&p) - want).abs() < 0.05, "{} vs {want}", length(&p));
-    }
-
-    #[test]
-    fn a_point_outside_is_moved_onto_the_mesh() {
-        let m = NavMesh::build(&square(0.0, 0.0, 100.0, 100.0), &[]).unwrap();
-        let p = m.path(v(-50.0, 50.0), v(150.0, 50.0));
-        assert!(close(p[0], v(0.0, 50.0)) && close(*p.last().unwrap(), v(100.0, 50.0)));
-    }
-
-    #[test]
-    fn two_holes_and_hostile_input() {
-        let holes = vec![
-            square(20.0, 20.0, 40.0, 40.0),
-            square(60.0, 60.0, 80.0, 80.0),
-        ];
-        let m = NavMesh::build(&square(0.0, 0.0, 100.0, 100.0), &holes).unwrap();
-        assert!(!m.path(v(5.0, 5.0), v(95.0, 95.0)).is_empty());
-        assert!(NavMesh::build(&[v(0.0, 0.0), v(f32::NAN, 1.0), v(1.0, 1.0)], &[]).is_none());
-        assert!(NavMesh::build(&[v(0.0, 0.0), v(1.0, 1.0)], &[]).is_none());
-        assert!(NavMesh::build(&[v(0.0, 0.0), v(1.0, 1.0), v(2.0, 2.0)], &[]).is_none());
+    fn an_outline_that_is_no_outline_gives_nothing() {
+        assert!(triangles(&[v(0.0, 0.0), v(f32::NAN, 1.0), v(1.0, 1.0)], &[]).is_none());
+        assert!(triangles(&[v(0.0, 0.0), v(1.0, 1.0)], &[]).is_none());
+        assert!(triangles(&[v(0.0, 0.0), v(1.0, 1.0), v(2.0, 2.0)], &[]).is_none());
         let big: Vec<Vec2> = (0..MAX_VERTICES + 1)
             .map(|i| v(i as f32, (i * i % 7) as f32))
             .collect();
-        assert!(NavMesh::build(&big, &[]).is_none());
-    }
-
-    #[test]
-    fn clockwise_outlines_work_too() {
-        let mut o = square(0.0, 0.0, 10.0, 10.0);
-        o.reverse();
-        let m = NavMesh::build(&o, &[]).unwrap();
-        assert_eq!(m.path(v(1.0, 1.0), v(9.0, 9.0)).len(), 2);
+        assert!(triangles(&big, &[]).is_none());
     }
 }

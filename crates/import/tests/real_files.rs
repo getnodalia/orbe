@@ -7,8 +7,10 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use orbe_core::Variant;
-use orbe_import::{import_binary_resource, import_binary_scene, is_binary};
-use orbe_math::{Color, Vec2};
+use orbe_import::{
+    import_binary_resource, import_binary_scene, import_scene, is_binary, resources_to_properties,
+};
+use orbe_math::{Color, Vec2, Vec3};
 
 #[test]
 fn a_scene_the_editor_saved_imports_with_its_nodes_properties_and_resources() {
@@ -93,4 +95,39 @@ fn a_compressed_scene_of_seven_blocks_imports_every_node() {
     for cut in [20, 100, data.len() / 2, data.len() - 6] {
         assert!(import_binary_scene(&data[..cut]).is_err());
     }
+}
+
+#[test]
+fn the_ground_of_a_scene_lands_on_its_regions() {
+    let mut s = import_scene(include_str!("data/navigation.tscn")).unwrap();
+    assert!(s.warnings.is_empty(), "{:?}", s.warnings);
+    resources_to_properties(&mut s.tree, &s.sub_resources);
+    let mesh = |path: &str, key: &str| {
+        let h = s.tree.find(s.tree.root(), path).unwrap();
+        match s.tree.property(h, key) {
+            Some(Variant::Dict(d)) => d.clone(),
+            other => panic!("{other:?}"),
+        }
+    };
+    let list = |v: &Variant| match v {
+        Variant::Array(a) => a.clone(),
+        other => panic!("{other:?}"),
+    };
+    let ints = |n: [i64; 4]| Variant::Array(n.map(Variant::Int).to_vec());
+    let ground = mesh("Ground", "navigation_mesh");
+    let corners = list(&ground["vertices"]);
+    assert_eq!(corners.len(), 6);
+    assert_eq!(corners[4], Variant::Vec3(Vec3::new(8.0, 1.0, 0.0)));
+    assert_eq!(
+        list(&ground["polygons"]),
+        [ints([0, 1, 2, 3]), ints([1, 4, 5, 2])]
+    );
+    let flat = mesh("Flat", "navigation_polygon");
+    assert_eq!(list(&flat["polygons"]), [ints([0, 1, 2, 3])]);
+    assert_eq!(list(&list(&flat["outlines"])[0]).len(), 4);
+    let jump = s.tree.find(s.tree.root(), "Jump").unwrap();
+    assert_eq!(
+        s.tree.property(jump, "end_position"),
+        Some(&Variant::Vec3(Vec3::new(0.0, 2.0, 3.0)))
+    );
 }
