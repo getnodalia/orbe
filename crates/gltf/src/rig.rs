@@ -424,7 +424,7 @@ fn shapes(
     let each = if between == Between::Cubic { 3 } else { 1 };
     let per_key = times.len().checked_mul(each).filter(|n| *n > 0);
     let Some(width) = per_key
-        .filter(|n| values.len() % *n == 0)
+        .filter(|n| values.len().is_multiple_of(*n))
         .map(|n| values.len() / n)
         .filter(|w| (1..=crate::MAX_SHAPES).contains(w))
     else {

@@ -59,7 +59,7 @@ impl Mesh {
         if positions.len() > MAX_MESH_VERTICES {
             return Err(MeshError::TooLarge);
         }
-        if positions.len() != normals.len() || indices.len() % 3 != 0 {
+        if positions.len() != normals.len() || !indices.len().is_multiple_of(3) {
             return Err(MeshError::Mismatch);
         }
         if indices.iter().any(|&i| i as usize >= positions.len()) {

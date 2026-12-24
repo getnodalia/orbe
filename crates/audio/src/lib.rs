@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's audio layer: sound data, WAV and Ogg Vorbis decoders and a deterministic software mixer.
+//! Orbe's audio layer: sound data, WAV, Ogg Vorbis and MP3 decoders and a deterministic software mixer.
 //!
 //! This crate never touches a sound device. [`Mixer::mix`] fills a buffer of interleaved stereo
 //! `f32` frames, and a platform backend hands that buffer to the operating system. Because mixing
@@ -9,6 +9,7 @@
 //! error instead of panicking.
 
 mod effects;
+mod mp3;
 mod ogg;
 mod vorbis;
 
@@ -58,7 +59,7 @@ impl Sound {
             return None;
         }
         let ch = usize::from(channels);
-        if samples.len() % ch != 0 || samples.len() / ch > MAX_FRAMES {
+        if !samples.len().is_multiple_of(ch) || samples.len() / ch > MAX_FRAMES {
             return None;
         }
         Some(Sound {
@@ -100,10 +101,12 @@ impl Sound {
         (l, r)
     }
 
-    /// Decodes a WAV or Ogg Vorbis file, told apart by how it starts.
+    /// Decodes a WAV, Ogg Vorbis or MP3 file, told apart by how it starts.
     pub fn decode(data: &[u8]) -> Result<Sound, AudioError> {
         if data.starts_with(b"OggS") {
             vorbis::decode(data)
+        } else if mp3::looks_like(data) {
+            mp3::decode(data)
         } else {
             Sound::from_wav(data)
         }

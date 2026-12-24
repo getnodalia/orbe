@@ -225,8 +225,8 @@ impl Content {
     pub fn sound(&self, stream: &str) -> Result<(String, &[u8]), String> {
         let key = key_for(&self.folder, stream).ok_or("the path must be inside the game")?;
         let lower = key.to_ascii_lowercase();
-        if !lower.ends_with(".wav") && !lower.ends_with(".ogg") {
-            return Err("only WAV and Ogg Vorbis sounds are played".into());
+        if ![".wav", ".ogg", ".mp3"].iter().any(|e| lower.ends_with(e)) {
+            return Err("only WAV, Ogg Vorbis and MP3 sounds are played".into());
         }
         let bytes = self.pack.get(&key).ok_or("the sound is not in the game")?;
         Ok((format!("res://{key}"), bytes))
