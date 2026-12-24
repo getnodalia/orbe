@@ -132,6 +132,15 @@ pub(crate) struct ScriptEditor {
     checked: Option<Checked>,
     /// Where the text cursor was left, in characters.
     cursor: Option<usize>,
+    /// The names offered in the last frame, and which is picked.
+    offer: Option<(egui::Id, Offer)>,
+    picked: usize,
+    /// What is searched for, while the search field shows.
+    search: Option<String>,
+    /// Characters to show as selected at the next frame.
+    select: Option<(usize, usize)>,
+    /// The characters of the last match, marked while the search field shows.
+    found: Option<(usize, usize)>,
 }
 
 /// What a stretch of code is, for its colour.
@@ -250,6 +259,144 @@ pub(crate) fn indented(before: &str, after: &str, cursor: usize) -> Option<(Stri
     Some((text, cursor + indent.len()))
 }
 
+/// Most names offered at once.
+const OFFERED: usize = 8;
+
+/// What can finish the word the cursor is at the end of.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Offer {
+    /// Where the word starts, in characters.
+    pub(crate) start: usize,
+    /// Each name with what goes in the code for it.
+    pub(crate) names: Vec<(String, String)>,
+}
+
+fn word_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+/// The names `code` declares: after `let`, `for` and `fn`, and the parameters of a function.
+fn declared(code: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in code.lines() {
+        let line = line.split('#').next().unwrap_or("");
+        let mut words = line
+            .split(|c: char| !word_char(c))
+            .filter(|w| !w.is_empty());
+        while let Some(word) = words.next() {
+            let names: Vec<&str> = match word {
+                "let" | "for" => words.next().into_iter().collect(),
+                "fn" => words.by_ref().collect(),
+                _ => continue,
+            };
+            for name in names {
+                if !out.iter().any(|n| n == name) {
+                    out.push(name.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The names to offer with the cursor after `cursor` characters of `code`: none inside a comment
+/// or a string, before two letters of a word, or in the middle of one.
+pub(crate) fn offer(code: &str, cursor: usize) -> Option<Offer> {
+    if code.len() > COLOURED_UP_TO {
+        return None;
+    }
+    let byte = code
+        .char_indices()
+        .nth(cursor)
+        .map_or(code.len(), |(i, _)| i);
+    let (before, after) = (code.get(..byte)?, code.get(byte..)?);
+    if after.chars().next().is_some_and(word_char) {
+        return None;
+    }
+    let typed: String = {
+        let mut back: Vec<char> = before.chars().rev().take_while(|c| word_char(*c)).collect();
+        back.reverse();
+        back.into_iter().collect()
+    };
+    if typed.chars().count() < 2 || typed.starts_with(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    let quiet = parts(code)
+        .into_iter()
+        .any(|(r, p)| matches!(p, Part::Comment | Part::Text) && r.start < byte && byte <= r.end);
+    if quiet {
+        return None;
+    }
+    let head = before.get(..before.len() - typed.len()).unwrap_or("");
+    let naming = head.trim_end().ends_with("fn") && head.ends_with(' ');
+    let called = after.starts_with('(');
+    let name_of = |signature: &str| signature.split('(').next().unwrap_or("").to_string();
+    let call = |name: String| {
+        let text = if called {
+            name.clone()
+        } else {
+            format!("{name}(")
+        };
+        (name, text)
+    };
+    let mut names: Vec<(String, String)> = Vec::new();
+    if naming {
+        names.extend(
+            CALLBACKS
+                .iter()
+                .map(|(s, _)| (name_of(s), (*s).to_string())),
+        );
+    } else {
+        names.extend(declared(code).into_iter().map(|n| (n.clone(), n)));
+        names.extend(FUNCTIONS.iter().map(|(s, _)| call(name_of(s))));
+        names.extend(LANGUAGE.iter().map(|n| call((*n).to_string())));
+        names.extend(
+            KEYWORDS
+                .iter()
+                .map(|n| ((*n).to_string(), (*n).to_string())),
+        );
+    }
+    let mut kept: Vec<(String, String)> = Vec::new();
+    for (name, text) in names {
+        if name != typed && name.starts_with(&typed) && !kept.iter().any(|(n, _)| *n == name) {
+            kept.push((name, text));
+        }
+    }
+    kept.truncate(OFFERED);
+    (!kept.is_empty()).then(|| Offer {
+        start: cursor - typed.chars().count(),
+        names: kept,
+    })
+}
+
+/// `code` with the word from `start` to `cursor` replaced by `name`, and where the cursor goes.
+pub(crate) fn completed(code: &str, start: usize, cursor: usize, name: &str) -> (String, usize) {
+    let mut out: String = code.chars().take(start).collect();
+    out.push_str(name);
+    out.extend(code.chars().skip(cursor));
+    (out, start + name.chars().count())
+}
+
+/// Where `what` is next, in characters, looking on from `from` and round to the start. Capitals
+/// count only when `what` has one.
+pub(crate) fn find_next(code: &str, what: &str, from: usize) -> Option<usize> {
+    if what.is_empty() {
+        return None;
+    }
+    let exact = what.chars().any(char::is_uppercase);
+    let fold = |c: char| {
+        if exact {
+            c
+        } else {
+            c.to_lowercase().next().unwrap_or(c)
+        }
+    };
+    let code: Vec<char> = code.chars().map(fold).collect();
+    let what: Vec<char> = what.chars().map(fold).collect();
+    let at = |i: &usize| code.get(*i..*i + what.len()) == Some(what.as_slice());
+    (from..code.len()).find(at).or_else(|| (0..from).find(at))
+}
+
 /// The parser's message in the editor's language.
 pub(crate) fn describe(message: &str) -> String {
     if let Some(what) = message.strip_prefix("expected ") {
@@ -364,6 +511,7 @@ impl Studio {
                         }
                     });
             });
+            self.search_field(ui, look, id, &text);
             match &problem {
                 Some(e) => {
                     let line = tr_with("Line {}", &e.line.to_string());
@@ -396,6 +544,48 @@ impl Studio {
         self.code_box(ui, look, id, &mut text, problem.map(|e| e.line));
         if text != code {
             actions.push(Action::SetScript(h, text));
+        }
+    }
+
+    /// The search field, opened with its button or Ctrl+F; Enter goes to the next match.
+    fn search_field(&mut self, ui: &mut Ui, look: &Look, code: egui::Id, text: &str) {
+        let asked = ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F));
+        let button = glyph::button(ui, look, "search", "", &tr("Search (Ctrl+F)"), true, false);
+        let field = code.with("search");
+        if asked || (button.clicked() && self.script.search.is_none()) {
+            self.script.search.get_or_insert_with(String::new);
+            ui.ctx().memory_mut(|m| m.request_focus(field));
+        } else if button.clicked() {
+            self.script.search = None;
+        }
+        let Some(what) = &mut self.script.search else {
+            return;
+        };
+        let response = ui.add(
+            TextEdit::singleline(what)
+                .id(field)
+                .hint_text(tr("Search"))
+                .align(egui::Align2::LEFT_CENTER)
+                .desired_width(150.0),
+        );
+        let next = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        if next || response.changed() {
+            let from = self.script.cursor.unwrap_or(0);
+            // A new letter looks again from where the match began.
+            let from = if next {
+                from
+            } else {
+                from.saturating_sub(what.chars().count())
+            };
+            let found = find_next(text, what, from).map(|at| (at, at + what.chars().count()));
+            self.script.select = found;
+            self.script.found = found;
+        }
+        if next {
+            response.request_focus();
+        }
+        if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.script.search = None;
         }
     }
 
@@ -438,6 +628,45 @@ impl Studio {
             }
             ui.fonts_mut(|f| f.layout_job(job))
         };
+        // The keys that work the offered names, before the code box takes them.
+        let mut accept = None;
+        let offered = self
+            .script
+            .offer
+            .take()
+            .filter(|(of, _)| *of == id && self.script.focused);
+        if let Some((_, offer)) = &offered {
+            let count = offer.names.len();
+            ui.input_mut(|i| {
+                let none = egui::Modifiers::NONE;
+                if i.consume_key(none, egui::Key::ArrowDown) {
+                    self.script.picked = (self.script.picked + 1) % count;
+                }
+                if i.consume_key(none, egui::Key::ArrowUp) {
+                    self.script.picked = (self.script.picked + count - 1) % count;
+                }
+                if i.consume_key(none, egui::Key::Tab) {
+                    accept = offer.names.get(self.script.picked).map(|n| n.1.clone());
+                }
+            });
+        }
+        let dismissed = offered.is_some()
+            && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        if let (Some(name), Some((_, offer)), Some(cursor)) =
+            (&accept, &offered, self.script.cursor)
+        {
+            let (fixed, at) = completed(text, offer.start, cursor, name);
+            *text = fixed;
+            set_cursor(ui.ctx(), id, at, at);
+            self.script.cursor = Some(at);
+        }
+        let jump = self.script.select.take();
+        if let Some((from, to)) = jump {
+            set_cursor(ui.ctx(), id, from, to);
+        }
+        if self.script.search.is_none() {
+            self.script.found = None;
+        }
         let before = text.clone();
         Frame::NONE
             .fill(color(p.surface_sunken))
@@ -457,6 +686,7 @@ impl Studio {
                             );
                             // Under the text, so filled in once the line is known.
                             let mark = ui.painter().add(egui::Shape::Noop);
+                            let match_mark = ui.painter().add(egui::Shape::Noop);
                             let output = TextEdit::multiline(text)
                                 .id(id)
                                 .code_editor()
@@ -497,7 +727,40 @@ impl Studio {
                                     }),
                                 );
                             }
+                            if let Some((from, to)) = self.script.found {
+                                let spot = |i| {
+                                    let at = output.galley.pos_from_cursor(CCursor::new(i));
+                                    at.translate(output.galley_pos.to_vec2())
+                                };
+                                let band = spot(from).union(spot(to));
+                                let fill = color(p.status_warning_bg);
+                                ui.painter()
+                                    .set(match_mark, egui::Shape::rect_filled(band, 3.0, fill));
+                                if jump.is_some() {
+                                    ui.scroll_to_rect(band, None);
+                                }
+                            }
                             let cursor = output.cursor_range.map(|r| r.primary.index.0);
+                            if let Some(range) = output.cursor_range {
+                                let chosen = range.primary.index != range.secondary.index;
+                                let at = output.galley.pos_from_cursor(range.primary);
+                                let at = output.galley_pos + at.left_bottom().to_vec2();
+                                // Offered while typing, not on a cursor that only moved there.
+                                let typing = *text != before || offered.is_some();
+                                let next = cursor
+                                    .filter(|_| typing && !chosen && !dismissed && accept.is_none())
+                                    .filter(|_| output.response.has_focus())
+                                    .and_then(|c| offer(text, c));
+                                if let Some(next) = next {
+                                    if self.script.picked >= next.names.len() || *text != before {
+                                        self.script.picked = 0;
+                                    }
+                                    offered_list(ui.ctx(), look, at, &next, self.script.picked);
+                                    self.script.offer = Some((id, next));
+                                } else {
+                                    self.script.picked = 0;
+                                }
+                            }
                             if let Some((fixed, at)) =
                                 cursor.and_then(|c| indented(&before, text, c))
                             {
@@ -512,6 +775,43 @@ impl Studio {
                     });
             });
     }
+}
+
+/// Selects the characters from `from` to `to` in the code box `id`.
+fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
+    let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+    state.cursor.set_char_range(Some(CCursorRange::two(
+        CCursor::new(from),
+        CCursor::new(to),
+    )));
+    state.store(ctx, id);
+}
+
+/// The offered names, under the cursor.
+fn offered_list(ctx: &egui::Context, look: &Look, at: egui::Pos2, offer: &Offer, picked: usize) {
+    let p = &look.palette;
+    egui::Area::new(egui::Id::unique("script-offer"))
+        .order(egui::Order::Foreground)
+        .fixed_pos(at + egui::vec2(0.0, 4.0))
+        .interactable(false)
+        .show(ctx, |ui| {
+            Frame::popup(ui.style()).show(ui, |ui| {
+                ui.set_min_width(180.0);
+                for (i, (name, _)) in offer.names.iter().enumerate() {
+                    let ink = if i == picked {
+                        p.accent_text
+                    } else {
+                        p.text_secondary
+                    };
+                    ui.label(RichText::new(name).monospace().color(color(ink)));
+                }
+                ui.label(
+                    RichText::new(tr("Tab to write it"))
+                        .size(11.0)
+                        .color(color(p.text_tertiary)),
+                );
+            });
+        });
 }
 
 #[cfg(test)]
@@ -572,6 +872,40 @@ mod tests {
         // Not Enter: a letter, or a pasted block.
         assert_eq!(step("    ", "    a", 5), None);
         assert_eq!(step("    a", "    a\nb\n", 8), None);
+    }
+
+    #[test]
+    fn names_are_offered_for_the_word_being_typed() {
+        let names = |code: &str| {
+            offer(code, code.chars().count())
+                .map(|o| o.names.into_iter().map(|n| n.1).collect::<Vec<_>>())
+        };
+        assert_eq!(names("    pre"), Some(vec!["pressed(".to_string()]));
+        assert_eq!(
+            names("let speed = 1\nfn f() { sp"),
+            Some(vec!["speed".to_string(), "spawn(".to_string()])
+        );
+        assert_eq!(names("fn _re"), Some(vec!["_ready()".to_string()]));
+        for quiet in ["", "p", "# pre", "\"pre", "12", "print", "ñ "] {
+            assert_eq!(names(quiet), None, "{quiet:?}");
+        }
+        assert_eq!(offer("pre(", 3).unwrap().names[0].1, "pressed");
+        assert_eq!(offer("prex", 3), None);
+        assert_eq!(
+            completed("a pre b", 2, 5, "pressed("),
+            ("a pressed( b".to_string(), 10)
+        );
+    }
+
+    #[test]
+    fn the_search_goes_on_and_comes_round() {
+        let code = "Speed = speed\nñ speed";
+        assert_eq!(find_next(code, "speed", 0), Some(0));
+        assert_eq!(find_next(code, "speed", 1), Some(8));
+        assert_eq!(find_next(code, "speed", 17), Some(0));
+        assert_eq!(find_next(code, "Speed", 1), Some(0));
+        assert_eq!(find_next(code, "none", 0), None);
+        assert_eq!(find_next(code, "", 0), None);
     }
 
     #[test]

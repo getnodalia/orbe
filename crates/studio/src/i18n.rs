@@ -259,6 +259,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Part of Nodalia · Creator", "Parte de Nodalia · Creator"),
     ("Pass through", "Se atraviesan"),
     ("Physics", "Física"),
+    (
+        "Pick a node in the scene or in the view",
+        "Elige un nodo en la escena o en la vista",
+    ),
     ("Pixels", "Píxeles"),
     ("Plane", "Plano"),
     ("Play", "Jugar"),
@@ -319,6 +323,8 @@ const SPANISH: &[(&str, &str)] = &[
     ("Scene settings", "Ajustes de escena"),
     ("Scenes to import", "Escenas para importar"),
     ("Script", "Guion"),
+    ("Search", "Buscar"),
+    ("Search (Ctrl+F)", "Buscar (Ctrl+F)"),
     ("Search nodes", "Buscar nodos"),
     (
         "Seconds since the game began",
@@ -367,6 +373,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Surface", "Superficie"),
     ("Swing", "Balanceo"),
     ("System", "Sistema"),
+    ("Tab to write it", "Tab para escribirlo"),
     ("Take a node out of the game", "Quita un nodo del juego"),
     ("Tell whoever is connected", "Avisa a quien esté conectado"),
     ("Text", "Texto"),

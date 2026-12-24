@@ -282,6 +282,8 @@ mod tests {
             "chevron-left",
             "chevron-up",
             "chevron-down",
+            "list",
+            "search",
         ];
         for kind in NODE_KINDS {
             names.push(node_icon(kind).0);
