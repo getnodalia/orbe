@@ -353,6 +353,8 @@ Idle	Tétlen
 Ignore	Figyelmen kívül hagyás
 Ignore Size	Méret figyelmen kívül hagyása
 Image	Kép
+Image offset	Kép eltolása
+Image tiling	Kép ismétlése
 Immediate	Azonnali
 Imported {}	Importálva: {}
 In	Be

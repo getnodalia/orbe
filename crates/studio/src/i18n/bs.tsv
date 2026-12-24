@@ -353,6 +353,8 @@ Idle	Mirovanje
 Ignore	Zanemari
 Ignore Size	Zanemari veličinu
 Image	Slika
+Image offset	Pomak slike
+Image tiling	Ponavljanje slike
 Immediate	Odmah
 Imported {}	Uvezeno: {}
 In	Ulaz

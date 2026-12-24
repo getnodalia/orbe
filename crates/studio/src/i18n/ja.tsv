@@ -353,6 +353,8 @@ Idle	アイドル
 Ignore	無視
 Ignore Size	サイズを無視
 Image	画像
+Image offset	画像のオフセット
+Image tiling	画像の繰り返し
 Immediate	即時
 Imported {}	{}をインポートしました
 In	入

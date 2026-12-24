@@ -353,6 +353,8 @@ Idle	閒置
 Ignore	忽略
 Ignore Size	忽略大小
 Image	圖片
+Image offset	影像偏移
+Image tiling	影像並排
 Immediate	立即
 Imported {}	已匯入 {}
 In	內部

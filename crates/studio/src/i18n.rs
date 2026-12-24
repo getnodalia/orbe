@@ -480,6 +480,8 @@ const SPANISH: &[(&str, &str)] = &[
     ("Ignore", "Ignorar"),
     ("Ignore Size", "Ignorar tamaño"),
     ("Image", "Imagen"),
+    ("Image offset", "Desplazamiento de la imagen"),
+    ("Image tiling", "Repetición de la imagen"),
     ("Immediate", "Inmediato"),
     ("Imported {}", "Importada {}"),
     ("In", "Entrada"),

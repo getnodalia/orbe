@@ -353,6 +353,8 @@ Idle	Inactief
 Ignore	Negeren
 Ignore Size	Grootte negeren
 Image	Afbeelding
+Image offset	Verschuiving van afbeelding
+Image tiling	Herhaling van afbeelding
 Immediate	Direct
 Imported {}	{} geïmporteerd
 In	In

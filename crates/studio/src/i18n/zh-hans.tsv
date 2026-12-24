@@ -353,6 +353,8 @@ Idle	空闲
 Ignore	忽略
 Ignore Size	忽略大小
 Image	图像
+Image offset	图像偏移
+Image tiling	图像平铺
 Immediate	立即
 Imported {}	已导入 {}
 In	内部

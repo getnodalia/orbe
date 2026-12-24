@@ -255,6 +255,7 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec<Object> {
     let Some(path) = model_of(tree, h) else {
         return mesh_of(tree, h)
+            .map(|mesh| tiled(tree, h, mesh))
             .map(|mesh| Object {
                 mesh: Arc::new(mesh),
                 world,
@@ -372,6 +373,29 @@ fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
             .map(|map| (map, 1.0)),
         ..Skin::default()
     }
+}
+
+/// The `uv_scale` and `uv_offset` of a node, when they move its pictures at all.
+fn tiling(tree: &SceneTree, h: Handle<Node>) -> Option<([f32; 2], [f32; 2])> {
+    let read = |key, none: f32| match tree.property(h, key) {
+        Some(Variant::Vec2(v)) if v.is_finite() => [v.x, v.y],
+        _ => [none, none],
+    };
+    let both = (read("uv_scale", 1.0), read("uv_offset", 0.0));
+    (both != ([1.0, 1.0], [0.0, 0.0])).then_some(both)
+}
+
+/// `mesh` with its pictures repeated `uv_scale` times and moved by `uv_offset`.
+fn tiled(tree: &SceneTree, h: Handle<Node>, mesh: Mesh) -> Mesh {
+    let Some(([sx, sy], [ox, oy])) = tiling(tree, h) else {
+        return mesh;
+    };
+    let uvs = mesh
+        .uvs()
+        .iter()
+        .map(|[u, v]| [u * sx + ox, v * sy + oy])
+        .collect();
+    mesh.clone().with_uvs(uvs).unwrap_or(mesh)
 }
 
 /// The rectangle a `Sprite3D` draws: the frame of its picture it shows, at its size.
@@ -736,7 +760,10 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 scene
                     .objects
                     .extend(parts.into_iter().take(room).map(|part| Object {
-                        mesh: part.mesh,
+                        mesh: match tiling(tree, part.wears) {
+                            Some(_) => Arc::new(tiled(tree, part.wears, (*part.mesh).clone())),
+                            None => part.mesh,
+                        },
                         world,
                         material: surface_of(tree, part.wears),
                         skin: pictures(tree, part.wears, models),
@@ -1125,6 +1152,31 @@ mod tests {
             .collect();
         assert_eq!(at, [1.0, 5.0]);
         assert_eq!(node_triangles(&t, g, &Models::default()).len(), 24);
+    }
+
+    #[test]
+    fn a_built_in_shape_tiles_and_moves_its_pictures() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let wall = t.add_child(root, "Wall", "MeshInstance3D").unwrap();
+        t.set_property(wall, "mesh", Variant::Str("plane".into()))
+            .unwrap();
+        t.set_property(
+            wall,
+            "uv_scale",
+            Variant::Vec2(orbe_math::Vec2::new(4.0, 2.0)),
+        )
+        .unwrap();
+        t.set_property(
+            wall,
+            "uv_offset",
+            Variant::Vec2(orbe_math::Vec2::new(0.5, 0.0)),
+        )
+        .unwrap();
+        let objects = drawn(&t, wall, Mat4::IDENTITY, &Models::default());
+        let uvs = objects[0].mesh.uvs();
+        assert!(uvs.contains(&[4.5, 2.0]), "{uvs:?}");
+        assert!(uvs.contains(&[0.5, 0.0]), "{uvs:?}");
     }
 
     #[test]

@@ -380,6 +380,12 @@ fn material_values(material: &SubResource) -> Values {
         ("metallic", or(material, "metallic", Variant::Float(0.0))),
         ("roughness", or(material, "roughness", Variant::Float(1.0))),
     ];
+    // The first two of its three numbers tile and move the pictures.
+    for (from, to) in [("uv1_scale", "uv_scale"), ("uv1_offset", "uv_offset")] {
+        if let Some(Variant::Vec3(v)) = material.properties.get(from) {
+            values.push((to, Variant::Vec2(orbe_math::Vec2::new(v.x, v.y))));
+        }
+    }
     let relief = material.properties.get("normal_enabled") == Some(&Variant::Bool(true));
     for (from, to, wanted) in [
         ("albedo_texture", "texture", true),

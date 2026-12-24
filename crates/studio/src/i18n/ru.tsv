@@ -353,6 +353,8 @@ Idle	Ожидание
 Ignore	Игнорировать
 Ignore Size	Игнорировать размер
 Image	Изображение
+Image offset	Смещение изображения
+Image tiling	Повтор изображения
 Immediate	Немедленно
 Imported {}	Импортировано: {}
 In	Внутрь

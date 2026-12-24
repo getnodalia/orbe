@@ -353,6 +353,8 @@ Idle	უმოქმედო
 Ignore	უგულებელყოფა
 Ignore Size	ზომის უგულებელყოფა
 Image	სურათი
+Image offset	გამოსახულების წანაცვლება
+Image tiling	გამოსახულების გამეორება
 Immediate	უშუალო
 Imported {}	იმპორტირებულია {}
 In	შესვლა

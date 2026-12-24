@@ -353,6 +353,8 @@ Idle	대기
 Ignore	무시
 Ignore Size	크기 무시
 Image	이미지
+Image offset	이미지 오프셋
+Image tiling	이미지 반복
 Immediate	즉시
 Imported {}	{} 가져옴
 In	들어옴

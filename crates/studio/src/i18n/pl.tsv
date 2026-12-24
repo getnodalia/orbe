@@ -353,6 +353,8 @@ Idle	Bezczynny
 Ignore	Ignoruj
 Ignore Size	Ignoruj rozmiar
 Image	Obraz
+Image offset	Przesunięcie obrazu
+Image tiling	Powtarzanie obrazu
 Immediate	Natychmiastowy
 Imported {}	Zaimportowano {}
 In	Wejście

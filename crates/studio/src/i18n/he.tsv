@@ -353,6 +353,8 @@ Idle	ממתין
 Ignore	התעלמות
 Ignore Size	התעלמות מהגודל
 Image	תמונה
+Image offset	היסט התמונה
+Image tiling	ריצוף התמונה
 Immediate	מיידי
 Imported {}	יובא: {}
 In	פנימה

@@ -353,6 +353,8 @@ Idle	Boşta
 Ignore	Yoksay
 Ignore Size	Boyutu yoksay
 Image	Resim
+Image offset	Görüntü kaydırma
+Image tiling	Görüntü yineleme
 Immediate	Hemen
 Imported {}	{} içe aktarıldı
 In	İçinde

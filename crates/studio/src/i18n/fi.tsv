@@ -353,6 +353,8 @@ Idle	Lepotila
 Ignore	Ohita
 Ignore Size	Ohita koko
 Image	Kuva
+Image offset	Kuvan siirtymä
+Image tiling	Kuvan toisto
 Immediate	Välitön
 Imported {}	Tuotu: {}
 In	Sisään
