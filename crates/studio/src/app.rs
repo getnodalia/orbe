@@ -1378,7 +1378,8 @@ impl Studio {
                 }
             }
             if let Some(speaker) = &self.speaker {
-                speaker.play(file, request.volume, request.pan, request.looping);
+                let (volume, pan) = (request.volume, request.pan);
+                speaker.play(file, volume, pan, request.pitch, request.looping);
             }
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {

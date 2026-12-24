@@ -22,11 +22,13 @@
 mod animations;
 mod binary;
 mod bodies;
+mod curves;
 mod file;
 mod graphs;
 mod import;
 mod native;
 mod space;
+mod tiles;
 mod value;
 
 pub use binary::{import_binary_resource, import_binary_scene, is_binary};

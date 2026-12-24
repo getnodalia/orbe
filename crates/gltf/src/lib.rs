@@ -15,7 +15,6 @@
 //! image formats) is named in [`Model::warnings`] instead of being silently lost.
 
 mod access;
-mod base64;
 mod morph;
 mod obj;
 mod read;

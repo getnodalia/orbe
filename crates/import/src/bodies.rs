@@ -3,9 +3,11 @@
 //! them, which is where Orbe's physics reads them.
 
 use crate::animations::{self, Notes};
+use crate::curves;
 use crate::graphs;
 use crate::import::SubResource;
 use crate::space;
+use crate::tiles;
 use orbe_core::Variant;
 use orbe_math::Vec2;
 use orbe_scene::SceneTree;
@@ -27,10 +29,44 @@ const SPACE_ANGULAR_DAMP: f64 = 0.1;
 /// plain text. Animations go to the `animations` of their player and to the `tree_root` of their
 /// tree. Returns what was left out of the animations, a sentence each.
 pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> Vec<String> {
+    let mut notes = Notes::new();
     for h in tree.subtree(tree.root()) {
         let Some(node) = tree.node(h) else { continue };
         let kind = node.kind();
         let (mut set, mut gone) = space::values(node, resources);
+        if matches!(kind, "Path2D" | "Path3D") {
+            let curve = node.properties().get("curve");
+            let flat = kind == "Path2D";
+            if let Some(points) = curve
+                .and_then(|v| used(v, resources))
+                .and_then(|c| curves::points(c, flat))
+            {
+                set.push(("points", points));
+                gone.push("curve");
+            }
+        }
+        if kind.starts_with("AudioStreamPlayer") {
+            let given = node.properties();
+            if let Some(db) = given.get("volume_db").and_then(number) {
+                // Decibels to the plain loudness Orbe keeps.
+                set.push(("volume", Variant::Float(10f64.powf(db / 20.0).min(4.0))));
+                gone.push("volume_db");
+            }
+            if let Some(pitch) = given.get("pitch_scale").and_then(number) {
+                set.push(("pitch", Variant::Float(pitch)));
+                gone.push("pitch_scale");
+            }
+        }
+        if kind == "TileMapLayer" {
+            let given = node.properties();
+            let read = given
+                .get("tile_map_data")
+                .and_then(|data| tiles::layer(data, given.get("tile_set"), resources, &mut notes));
+            if let Some(values) = read {
+                set.extend(values);
+                gone.extend(["tile_map_data", "tile_set"]);
+            }
+        }
         if matches!(kind, "CollisionShape2D" | "ShapeCast2D") {
             set.extend(
                 match node
@@ -94,7 +130,6 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
         }
     }
     // An animation looks at the nodes it moves, so these come once all of them are as Orbe has them.
-    let mut notes = Notes::new();
     for h in tree.subtree(tree.root()) {
         match tree.node(h).map(|n| n.kind()) {
             Some("AnimationPlayer") => animations::player(tree, h, resources, &mut notes),
@@ -191,6 +226,20 @@ mod tests {
 
     fn read<'a>(t: &'a SceneTree, path: &str, key: &str) -> Option<&'a Variant> {
         t.property(t.find(t.root(), path)?, key)
+    }
+
+    #[test]
+    fn a_sound_keeps_its_loudness_and_pitch() {
+        let t = scene(
+            "[gd_scene format=3]\n\
+             [node name=\"Root\" type=\"Node\"]\n\
+             [node name=\"Boom\" type=\"AudioStreamPlayer\" parent=\".\"]\n\
+             volume_db = -20.0\n\
+             pitch_scale = 2.0\n",
+        );
+        assert_eq!(read(&t, "Boom", "volume"), Some(&Variant::Float(0.1)));
+        assert_eq!(read(&t, "Boom", "pitch"), Some(&Variant::Float(2.0)));
+        assert_eq!(read(&t, "Boom", "volume_db"), None);
     }
 
     #[test]
