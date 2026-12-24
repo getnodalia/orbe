@@ -369,6 +369,17 @@ impl<S: Space> Bodies<S> {
         self.strike(tree, h, |world, id| world.push(id, impulse, at))
     }
 
+    /// Changes the speed of a rigid body by `by`, whatever it weighs.
+    pub(crate) fn hasten(&mut self, tree: &mut SceneTree, h: Handle<Node>, by: S::Vector) -> bool {
+        self.strike(tree, h, |world, id| match world.speeds(id) {
+            Some((velocity, _)) => {
+                world.set_velocity(id, velocity + by);
+                true
+            }
+            None => false,
+        })
+    }
+
     /// Turns a rigid body at once.
     pub(crate) fn twist(
         &mut self,

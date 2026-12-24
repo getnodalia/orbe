@@ -12,11 +12,15 @@
 //! | `overlap_count` | How many bodies and other areas overlap it, written by the runtime |
 //! | `overlapping` | Their paths (the first 64), written by the runtime |
 //!
+//! An area can change how rigid bodies inside it fall: `gravity_space_override` adds its gravity to
+//! the world's (`1` and `2`) or takes its place (`3` and `4`), and its gravity is `gravity_direction`
+//! times `gravity`. Gravity towards a point is not there yet.
+//!
 //! When something starts or stops overlapping, the area's own script (if any) gets `_entered(path)`
 //! or `_exited(path)` with the path of the other node, on the next update. Areas look at
 //! bodies of every kind and at other areas, not at tile layers.
 
-use crate::bodies::{bits, motion_of};
+use crate::bodies::{bits, motion_of, Bodies, STEP};
 use crate::space::{kind_in, Space};
 use orbe_collision::flag;
 use orbe_core::{Handle, Variant};
@@ -31,6 +35,58 @@ pub const MAX_OVERLAPS: usize = 256;
 pub const MAX_LISTED: usize = 64;
 /// Most enter and exit events kept between two updates.
 pub const MAX_EVENTS: usize = 256;
+
+/// Lets the areas that override gravity pull the rigid bodies they held at the last look.
+pub(crate) fn pull<S: Space>(bodies: &mut Bodies<S>, tree: &mut SceneTree) {
+    let world = S::vector(tree, tree.root(), "gravity").unwrap_or(S::GRAVITY);
+    let mut pulls: Vec<(Handle<Node>, S::Vector)> = Vec::new();
+    for h in tree.subtree(tree.root()) {
+        if kind_in::<S>(tree, h) != Some("Area") {
+            continue;
+        }
+        let mode = match tree.property(h, "gravity_space_override") {
+            Some(Variant::Int(m @ 1..=4)) => *m,
+            _ => continue,
+        };
+        let Some(Variant::Array(inside)) = tree.property(h, "overlapping") else {
+            continue;
+        };
+        let Some(node) = tree.node(h) else {
+            continue;
+        };
+        let class = |key| orbe_classes::find_prop(node.kind(), key)?.default_value();
+        let strength = match tree
+            .property(h, "gravity")
+            .cloned()
+            .or_else(|| class("gravity"))
+        {
+            Some(Variant::Float(g)) if g.is_finite() => g as f32,
+            Some(Variant::Int(g)) => g as f32,
+            _ => continue,
+        };
+        let down = S::vector(tree, h, "gravity_direction")
+            .unwrap_or_else(|| S::GRAVITY * (1.0 / S::strength(S::GRAVITY)));
+        let mut change = down * strength;
+        if mode >= 3 {
+            change = change + world * -1.0;
+        }
+        for path in inside {
+            if let Variant::Str(path) = path {
+                if let Some(body) = tree.find(tree.root(), path) {
+                    pulls.push((body, change));
+                }
+            }
+        }
+    }
+    for (body, change) in pulls {
+        let scale = match tree.property(body, "gravity_scale") {
+            Some(Variant::Float(s)) if s.is_finite() => *s as f32,
+            Some(Variant::Int(s)) => *s as f32,
+            _ => 1.0,
+        };
+        bodies.hasten(tree, body, change * (scale * STEP as f32));
+    }
+}
 
 /// One thing starting or stopping to overlap an area.
 #[derive(Clone, Debug, PartialEq)]

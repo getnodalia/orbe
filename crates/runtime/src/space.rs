@@ -4,7 +4,7 @@
 //! [`Space`] is what the runtime needs from a physics world. The 2D one is in the `flat` module and
 //! the 3D one in `deep`; bodies, areas, characters, joints and rays are written once for both.
 
-use crate::areas::{AreaEvent, Areas};
+use crate::areas::{self, AreaEvent, Areas};
 use crate::bodies::Bodies;
 use crate::characters::Characters;
 use crate::rays;
@@ -75,6 +75,8 @@ pub(crate) trait Space: Sized {
     const ENDING: &'static str;
     /// The vector that goes nowhere.
     const ZERO: Self::Vector;
+    /// How things fall when the scene does not say.
+    const GRAVITY: Self::Vector;
     /// Properties that a body is made from, besides its shape.
     const MADE_FROM: &'static [&'static str];
 
@@ -82,6 +84,8 @@ pub(crate) trait Space: Sized {
     fn empty() -> Self;
     /// Sets how things fall.
     fn fall(&mut self, gravity: Self::Vector);
+    /// How long a vector is.
+    fn strength(vector: Self::Vector) -> f32;
 
     /// A vector in a property, when its numbers are finite.
     fn vector(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Self::Vector>;
@@ -214,6 +218,7 @@ macro_rules! shared {
         type Vector = $vector;
 
         const ZERO: $vector = $vector::ZERO;
+        const GRAVITY: $vector = GRAVITY;
 
         fn empty() -> Self {
             $engine::World::new(GRAVITY)
@@ -221,6 +226,10 @@ macro_rules! shared {
 
         fn fall(&mut self, gravity: $vector) {
             self.set_gravity(gravity);
+        }
+
+        fn strength(vector: $vector) -> f32 {
+            vector.length_squared().sqrt()
         }
 
         fn vector(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<$vector> {
@@ -482,6 +491,7 @@ impl<S: Space> Physics<S> {
     /// Goes on for one step. Returns what bodies that watch their contacts started and stopped
     /// touching.
     pub(crate) fn step(&mut self, tree: &mut SceneTree) -> Vec<AreaEvent> {
+        areas::pull(&mut self.bodies, tree);
         let events = self.bodies.step(tree);
         rays::step(&mut self.bodies, tree);
         events

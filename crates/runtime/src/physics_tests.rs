@@ -578,3 +578,33 @@ fn a_script_reads_what_the_scene_leaves_to_the_class() {
     go(&mut g, 1);
     assert_eq!(g.log(), ["1", "nil"]);
 }
+
+#[test]
+fn an_area_changes_how_a_body_inside_it_falls() {
+    let fall = |mode: i64, strength: f64| {
+        let mut t = world();
+        let root = t.root();
+        add(
+            &mut t,
+            root,
+            "Water",
+            "Area2D",
+            &[
+                size(4000.0, 4000.0),
+                ("gravity_space_override", Variant::Int(mode)),
+                ("gravity", Variant::Float(strength)),
+            ],
+        );
+        let ball = add(&mut t, root, "Ball", "RigidBody2D", &[size(10.0, 10.0)]);
+        let mut g = run(t);
+        go(&mut g, 60);
+        match g.tree().property(ball, "position") {
+            Some(Variant::Vec2(p)) => p.y,
+            _ => 0.0,
+        }
+    };
+    let normal = fall(0, 980.0);
+    assert!(fall(3, 0.0) < normal * 0.1, "{} {normal}", fall(3, 0.0));
+    assert!(fall(1, 980.0) > normal * 1.7);
+    assert!(fall(3, -980.0) < 0.0);
+}
