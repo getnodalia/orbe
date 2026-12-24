@@ -264,6 +264,18 @@ impl Body {
         self.linear_velocity + self.angular_velocity.cross(point - self.centre)
     }
 
+    /// The mass a push at `point` along the unit way `along` meets: less than the whole mass
+    /// when the push would also turn the body. Zero for a body that pushes do not move.
+    pub fn mass_met(&self, point: Vec3, along: Vec3) -> f32 {
+        let arm = (point - self.centre).cross(along);
+        let give = along.dot(product(along, self.inv_mass)) + arm.dot(self.turns.times(arm));
+        if give > 0.0 && give.is_finite() {
+            1.0 / give
+        } else {
+            0.0
+        }
+    }
+
     /// The parts of it that `within` comes across, where they stand.
     pub(crate) fn placed(&self, within: &Region) -> Vec<Placed> {
         let (at, mut out) = (self.position(), Vec::new());

@@ -28,9 +28,11 @@
 //! | `speed` | Pixels per second it goes on by itself, `0` by default |
 //! | `loop` | Whether the end leads back to the start, `true` by default |
 //! | `rotates` | Whether it turns the way the path goes, `true` by default |
+//! | `h_offset`, `v_offset` | Moved along and beside the path (only across the view when it does not turn) |
 //!
 //! A `PathFollow3D` does the same along the `points` (a list of 3D places) of its parent `Path3D`,
-//! `progress` and `speed` in units, facing along the way with its -Z when `rotates`.
+//! `progress` and `speed` in units, facing along the way with its -Z when `rotates`; its
+//! `h_offset` moves it to the right of the way and `v_offset` up from it.
 //!
 //! A sprite or a model that ends calls its script's `_animation_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
@@ -157,8 +159,14 @@ fn dragged(tree: &mut SceneTree, h: Handle<Node>, target: Vec2, view: Option<Vec
     let x = flag(tree, h, "drag_horizontal_enabled", false);
     let y = flag(tree, h, "drag_vertical_enabled", false);
     // With no view yet there is nothing to measure the margins by.
-    let Some(half) = view.filter(|_| x || y) else {
+    let Some(half) = view else {
         return target;
+    };
+    // Along an axis that does not drag, its offset leans the view to one of the margins.
+    let leaned = |tree: &SceneTree, axis, low, high, half: f32| {
+        let offset = number(tree, h, axis, 0.0).clamp(-1.0, 1.0) as f32;
+        let side = if offset < 0.0 { high } else { low };
+        offset * half * number(tree, h, side, 0.2).clamp(0.0, 1.0) as f32
     };
     let mut at = point(tree, h, "drag_center").unwrap_or(target);
     let margin =
@@ -169,6 +177,13 @@ fn dragged(tree: &mut SceneTree, h: Handle<Node>, target: Vec2, view: Option<Vec
         at.x.clamp(target.x - high, target.x + low)
     } else {
         target.x
+            + leaned(
+                tree,
+                "drag_horizontal_offset",
+                "drag_left_margin",
+                "drag_right_margin",
+                half.x,
+            )
     };
     at.y = if y {
         let low = margin(tree, "drag_top_margin", half.y);
@@ -176,6 +191,13 @@ fn dragged(tree: &mut SceneTree, h: Handle<Node>, target: Vec2, view: Option<Vec
         at.y.clamp(target.y - high, target.y + low)
     } else {
         target.y
+            + leaned(
+                tree,
+                "drag_vertical_offset",
+                "drag_top_margin",
+                "drag_bottom_margin",
+                half.y,
+            )
     };
     let _ = tree.set_property(h, "drag_center", Variant::Vec2(at));
     at
@@ -194,7 +216,10 @@ fn smooth(tree: &mut SceneTree, h: Handle<Node>, dt: f64, view: Option<Vec2>) {
     let smoothed = flag(tree, h, "position_smoothing_enabled", false);
     let drags = flag(tree, h, "drag_horizontal_enabled", false)
         || flag(tree, h, "drag_vertical_enabled", false);
-    if !smoothed && !drags {
+    let shifted = number(tree, h, "drag_horizontal_offset", 0.0) != 0.0
+        || number(tree, h, "drag_vertical_offset", 0.0) != 0.0;
+    // A camera that was moved once keeps following, so it returns when its offset is cleared.
+    if !smoothed && !drags && !shifted && point(tree, h, "screen_center").is_none() {
         return;
     }
     let origin = orbe_collision::world_transform(tree, h).origin;
@@ -330,16 +355,29 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
             let _ = tree.set_property(h, key, value);
         }
     }
+    // A run may list its own pictures instead of counting cells of the sheet.
+    let shots = match run.as_ref().and_then(|(_, r)| r.get("frames")) {
+        Some(Variant::Array(shots)) if !shots.is_empty() => Some(shots.as_slice()),
+        _ => None,
+    };
+    if changed {
+        show(tree, h, shots, number(tree, h, "frame", 0.0) as i64);
+    }
     if !flag(tree, h, "playing", true) {
         return false;
     }
     let cells = |key| (number(tree, h, key, 1.0) as i64).clamp(1, 4096);
-    let end = cells("hframes") * cells("vframes") - 1;
-    let first =
-        (run_number(tree, h, run.as_ref(), "first", "first_frame", 0.0) as i64).clamp(0, end);
-    let last = match run_number(tree, h, run.as_ref(), "last", "last_frame", -1.0) as i64 {
-        n if n < 0 => end,
-        n => n.clamp(first, end),
+    let (first, last) = match shots {
+        Some(shots) => (0, shots.len() as i64 - 1),
+        None => {
+            let end = cells("hframes") * cells("vframes") - 1;
+            let first = (run_number(tree, h, run.as_ref(), "first", "first_frame", 0.0) as i64)
+                .clamp(0, end);
+            match run_number(tree, h, run.as_ref(), "last", "last_frame", -1.0) as i64 {
+                n if n < 0 => (first, end),
+                n => (first, n.clamp(first, end)),
+            }
+        }
     };
     let fps = run_number(tree, h, run.as_ref(), "fps", "fps", 10.0).clamp(0.0, 1000.0);
     let looping = match run.as_ref().and_then(|(_, r)| r.get("loop")) {
@@ -354,9 +392,21 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     if frame < first || frame > last {
         frame = first;
     }
-    let wait = 1.0 / fps;
+    // A listed picture may stay longer or shorter than the others.
+    let wait_of = |frame: i64| {
+        let time = shots.and_then(|s| s.get(usize::try_from(frame).ok()?));
+        let time = match time {
+            Some(Variant::Dict(shot)) => match shot.get("time") {
+                Some(Variant::Float(f)) if f.is_finite() => f.clamp(0.01, 100.0),
+                _ => 1.0,
+            },
+            _ => 1.0,
+        };
+        time / fps
+    };
     let mut done = false;
     let mut steps = 0;
+    let mut wait = wait_of(frame);
     while waited >= wait && steps < MAX_STEPS {
         waited -= wait;
         steps += 1;
@@ -369,13 +419,31 @@ fn animate(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
             waited = 0.0;
             break;
         }
+        wait = wait_of(frame);
     }
+    show(tree, h, shots, frame);
     let _ = tree.set_property(h, "frame", Variant::Int(frame));
     let _ = tree.set_property(h, "frame_time", Variant::Float(waited.min(wait)));
     if done {
         let _ = tree.set_property(h, "playing", Variant::Bool(false));
     }
     done
+}
+
+/// Puts on the sprite the picture of a run that lists its own.
+fn show(tree: &mut SceneTree, h: Handle<Node>, shots: Option<&[Variant]>, frame: i64) {
+    let Some(shots) = shots else { return };
+    let Some(Variant::Dict(shot)) = usize::try_from(frame).ok().and_then(|i| shots.get(i)) else {
+        return;
+    };
+    if let Some(texture) = shot.get("texture") {
+        let _ = tree.set_property(h, "texture", texture.clone());
+    }
+    let region = shot.get("region").filter(|r| r.as_rect().is_some());
+    if let Some(region) = region {
+        let _ = tree.set_property(h, "region_rect", region.clone());
+    }
+    let _ = tree.set_property(h, "region_enabled", Variant::Bool(region.is_some()));
 }
 
 /// A value of the named run, or the node's own property when the run does not say.
@@ -462,7 +530,10 @@ fn follow_3d(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         return false;
     };
     if let Some((point, way)) = at_3d(&points, now) {
-        let _ = tree.set_property(h, "position", Variant::Vec3(point));
+        let (across, up) = beside(way);
+        let shift = across * number(tree, h, "h_offset", 0.0) as f32
+            + up * number(tree, h, "v_offset", 0.0) as f32;
+        let _ = tree.set_property(h, "position", Variant::Vec3(point + shift));
         if flag(tree, h, "rotates", true) {
             if let Some(angles) = facing(way) {
                 let _ = tree.set_property(h, "rotation", Variant::Vec3(angles));
@@ -470,6 +541,17 @@ fn follow_3d(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         }
     }
     done
+}
+
+/// To the right of the way a follower goes, and up from it.
+fn beside(way: Vec3) -> (Vec3, Vec3) {
+    // Straight up or down, any side will do.
+    let across = way
+        .cross(Vec3::new(0.0, 1.0, 0.0))
+        .normalized()
+        .unwrap_or(Vec3::new(1.0, 0.0, 0.0));
+    let up = across.cross(way).normalized();
+    (across, up.unwrap_or(Vec3::new(0.0, 1.0, 0.0)))
 }
 
 /// Moves a follower's `progress` along a path `length` long. Returns where it is now and whether
@@ -542,8 +624,18 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         return false;
     };
     if let Some((point, way)) = at(&points, now) {
-        let _ = tree.set_property(h, "position", Variant::Vec2(point));
-        if flag(tree, h, "rotates", true) {
+        let turns = flag(tree, h, "rotates", true);
+        let mut shift = Vec2::new(
+            number(tree, h, "h_offset", 0.0) as f32,
+            number(tree, h, "v_offset", 0.0) as f32,
+        );
+        // Turning with the path, the offsets are along it and beside it.
+        if turns {
+            let (sin, cos) = way.sin_cos();
+            shift = Vec2::new(shift.x * cos - shift.y * sin, shift.x * sin + shift.y * cos);
+        }
+        let _ = tree.set_property(h, "position", Variant::Vec2(point + shift));
+        if turns {
             let _ = tree.set_property(h, "rotation", Variant::Float(f64::from(way)));
         }
     }
@@ -763,6 +855,47 @@ mod tests {
             t.property(camera, "screen_center"),
             Some(&Variant::Vec2(Vec2::new(100.0, 0.0)))
         );
+    }
+
+    #[test]
+    fn a_follower_and_a_camera_keep_their_offsets() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let path = t.add_child(t.root(), "P", "Path2D").unwrap();
+        let line = [Vec2::new(0.0, 0.0), Vec2::new(0.0, 100.0)];
+        let line = line.map(Variant::Vec2).to_vec();
+        set(&mut t, path, "points", Variant::Array(line));
+        let car = t.add_child(path, "Car", FOLLOW).unwrap();
+        set(&mut t, car, "progress", Variant::Float(10.0));
+        set(&mut t, car, "h_offset", Variant::Float(5.0));
+        set(&mut t, car, "v_offset", Variant::Float(2.0));
+        step_with(&mut t, 0.0);
+        let at = point(&t, car, "position").unwrap();
+        assert!(
+            (at.x + 2.0).abs() < 1e-4 && (at.y - 15.0).abs() < 1e-4,
+            "{at:?}"
+        );
+
+        let camera = t.add_child(t.root(), "Cam", "Camera2D").unwrap();
+        set(
+            &mut t,
+            camera,
+            "drag_horizontal_offset",
+            Variant::Float(-0.5),
+        );
+        let view = Some((Vec2::new(0.0, 0.0), Vec2::new(200.0, 100.0)));
+        step(&mut t, 0.1, &ClipLengths::new(), view);
+        assert_eq!(
+            point(&t, camera, "screen_center"),
+            Some(Vec2::new(-10.0, 0.0))
+        );
+        set(
+            &mut t,
+            camera,
+            "drag_horizontal_offset",
+            Variant::Float(0.0),
+        );
+        step(&mut t, 0.1, &ClipLengths::new(), view);
+        assert_eq!(point(&t, camera, "screen_center"), Some(Vec2::ZERO));
     }
 
     #[test]

@@ -416,6 +416,24 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Color,
                     Variant::Color(WHITE),
                 ),
+                spec(
+                    "color_ramp",
+                    "Colours over life",
+                    Field::List(Item::Color),
+                    Variant::Array(Vec::new()),
+                ),
+                spec(
+                    "color_initial_ramp",
+                    "Colours at birth",
+                    Field::List(Item::Color),
+                    Variant::Array(Vec::new()),
+                ),
+                spec(
+                    "scale_amount_curve",
+                    "Size over life",
+                    Field::List(Item::Vec2),
+                    Variant::Array(Vec::new()),
+                ),
                 spec("texture", "Image", Field::Text, Variant::Str(String::new())),
             ],
         }),
@@ -491,6 +509,24 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Colour at the end",
                     Field::Color,
                     Variant::Color(WHITE),
+                ),
+                spec(
+                    "color_ramp",
+                    "Colours over life",
+                    Field::List(Item::Color),
+                    Variant::Array(Vec::new()),
+                ),
+                spec(
+                    "color_initial_ramp",
+                    "Colours at birth",
+                    Field::List(Item::Color),
+                    Variant::Array(Vec::new()),
+                ),
+                spec(
+                    "scale_amount_curve",
+                    "Size over life",
+                    Field::List(Item::Vec2),
+                    Variant::Array(Vec::new()),
                 ),
             ],
         }),
@@ -811,6 +847,51 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         "WorldEnvironment" => out.extend(environment_sections()),
+        "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
+        | "CSGMesh3D" => {
+            out.push(Section {
+                title: "Material",
+                specs: vec![
+                    spec(
+                        "albedo",
+                        "Base colour",
+                        Field::Color,
+                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
+                    ),
+                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+                    spec(
+                        "normal_map",
+                        "Relief map",
+                        Field::Text,
+                        Variant::Str(String::new()),
+                    ),
+                    spec(
+                        "metallic",
+                        "Metallic",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.0),
+                    ),
+                    spec(
+                        "emission",
+                        "Glow",
+                        Field::Color,
+                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+                    ),
+                    spec(
+                        "emission_energy",
+                        "Glow strength",
+                        between(0.0, 16.0, 0.05),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
+                        "roughness",
+                        "Roughness",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.5),
+                    ),
+                ],
+            });
+        }
         "MeshInstance3D" => {
             out.push(Section {
                 title: "Mesh",
@@ -850,6 +931,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         "Height",
                         between(0.001, 1.0e6, 0.01),
                         Variant::Float(2.0),
+                    ),
+                    spec(
+                        "shape_weights",
+                        "Shape keys",
+                        Field::List(Item::Float),
+                        Variant::Array(Vec::new()),
                     ),
                     spec(
                         "model_animation",
@@ -959,6 +1046,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.01, 16.0, 0.01),
                         Variant::Float(1.0),
                     ),
+                    spec("bus", "Bus", Field::Text, Variant::Str(String::new())),
                     spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
                     spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
                 ],
@@ -1069,6 +1157,17 @@ fn environment_sections() -> [Section; 4] {
                     "Energy",
                     between(0.0, 16.0, 0.05),
                     Variant::Float(1.0),
+                ),
+                spec(
+                    "tonemap_mode",
+                    "Tone curve",
+                    Field::IntChoice(&[
+                        ("0", "Linear"),
+                        ("1", "Reinhard"),
+                        ("2", "Filmic"),
+                        ("3", "ACES"),
+                    ]),
+                    Variant::Int(0),
                 ),
                 spec(
                     "tonemap_exposure",
@@ -1345,7 +1444,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
         ),
-        ("MeshInstance3D", "model_animation") => is_model_path(&text("mesh")),
+        ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
         ("MeshInstance3D", "model_playing" | "model_loop" | "model_speed" | "model_time") => {
             is_model_path(&text("mesh")) && !text("model_animation").is_empty()
         }

@@ -22,6 +22,8 @@ A direction from four actions	כיוון משילוב של ארבע פעולות
 A number at random between two	מספר אקראי בין שניים
 A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
 A script can call	סקריפט יכול לקרוא ל
+A value arrives from another player	ערך מגיע משחקן אחר
+ACES	ACES
 About {}	אודות {}
 Absolute	מוחלט
 Accessibility	נגישות
@@ -49,11 +51,14 @@ Always (Slow)	תמיד (איטי)
 Always Show	הצג תמיד
 Ambient light	אור סביבתי
 Amount	כמות
+An item of a list of several is picked or left	פריט ברשימה מרובה נבחר או מבוטל
 An item of this list is chosen	נבחר פריט מהרשימה הזו
 Anchors	עוגנים
 Angle	זווית
 Animating	מונפש
 Animation	אנימציה
+Another player joins	שחקן נוסף מצטרף
+Another player leaves	שחקן אחר עוזב
 Another scene…	סצנה אחרת…
 Another tab is shown	מוצגת לשונית אחרת
 Any	כל אחד
@@ -65,6 +70,7 @@ AreaLight3D Atlas	אטלס AreaLight3D
 AreaLight3D Cluster	אשכול AreaLight3D
 Arrow	חץ
 Assertive	נחרץ
+Assistant	עוזר
 At rest	במנוחה
 At the end	בסוף
 At the end and expand	בסוף והרחב
@@ -153,6 +159,8 @@ Closed	סגור
 Collision	התנגשות
 Colour	צבע
 Colour at the end	צבע בסוף
+Colours at birth	צבעים בלידה
+Colours over life	צבעים לאורך החיים
 Columns	עמודות
 Combine	שילוב
 Combine-Replace	שילוב-החלפה
@@ -261,6 +269,7 @@ Files	קבצים
 Fill	מילוי
 Fill (F)	מילוי (F)
 Fill and expand	מילוי והרחבה
+Filmic	קולנועית
 Filter	מסנן
 First frame	פריים ראשון
 Fit	התאמה
@@ -326,6 +335,7 @@ High	גבוה
 HingeJoint	HingeJoint
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
+Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
 Humanoid	דמוי אדם
 I-Beam	סמן טקסט
 Idle	ממתין
@@ -349,6 +359,8 @@ Inverse	הפוך
 Inverse Square	ריבוע הפוך
 Is on	מופעל
 It cannot be moved there	אי אפשר להזיז לשם
+Join the game of a host	הצטרפות למשחק של מארח
+Joining the host did not work	ההצטרפות למארח נכשלה
 Joint	מפרק
 Jumps	קופץ
 Keep	שמירה
@@ -370,6 +382,7 @@ Largest	הגדול ביותר
 Last frame	פריים אחרון
 Layer	שכבה
 Least braking	הבלימה הקטנה ביותר
+Leave the network game	עזיבת המשחק ברשת
 Left	שמאל
 Left Hand	יד שמאל
 Left Wide	שמאל רחב
@@ -550,6 +563,7 @@ Rectangle (R)	מלבן (R)
 Red	אדום
 Redo	בצע שוב
 ReflectionProbe Cluster	אשכול ReflectionProbe
+Reinhard	Reinhard
 Remove	הסרה
 Remove a point	הסרת נקודה
 Rename	שינוי שם
@@ -615,10 +629,12 @@ Select a node beside the player to key it	בחרו צומת ליד הנגן כד
 Select a node to write its script	בחרו צומת כדי לכתוב את הסקריפט שלו
 Select a node, put the playhead on a moment and press Add key	בחרו צומת, הציבו את ראש הניגון ברגע מסוים ולחצו הוספת מפתח
 Self	עצמו
+Send a value to the others, or to one	שליחת ערך לאחרים או לאחד
 Shadow Atlas	אטלס צללים
 Shadows	צללים
 Shadows Only	צללים בלבד
 Shape	צורה
+Shape keys	מפתחות צורה
 Sharp	חד
 Show	הצג
 Show Active Only	הצג פעילים בלבד
@@ -630,6 +646,7 @@ Sine	סינוס
 Single	יחיד
 Size	גודל
 Size at the end	גודל בסוף
+Size over life	גודל לאורך החיים
 Skip parent	דילוג על ההורה
 Sky Only	שמיים בלבד
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	המנוע קורא ל
 The export stopped	הייצוא נעצר
 The first thing between two points	הראשון בין שתי נקודות
 The function {} is written twice	הפונקציה {} כתובה פעמיים
+The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
 The navigation agent arrives	סוכן הניווט מגיע
 The nodes of a group	הצמתים של קבוצה
+The numbers of the other players	המספרים של השחקנים האחרים
 The player is missing: {}	הנגן חסר: {}
 The project file keeps its name	קובץ הפרויקט שומר על שמו
 The project file stays where it is	קובץ הפרויקט נשאר במקומו
@@ -709,9 +728,11 @@ There is no node to paste	אין צומת להדביק
 This button is pressed	הכפתור הזה לחוץ
 This button is switched	הכפתור הזה הוחלף
 This folder has more files than are shown	בתיקייה הזו יש יותר קבצים ממה שמוצג
+This game has joined the host	המשחק הזה הצטרף למארח
 This node	הצומת הזה
 This node is in no group	הצומת הזה לא נמצא באף קבוצה
 This platform has no player to export with	לפלטפורמה הזו אין נגן לייצוא באמצעותו
+This player's number	המספר של השחקן הזה
 This script comes from another engine and does not run here	הסקריפט הזה מגיע ממנוע אחר ולא פועל כאן
 This slider or bar changes	המחוון או הפס הזה משתנים
 This timer runs out	הטיימר הזה מסתיים
@@ -725,6 +746,7 @@ Timer	טיימר
 Tint	גוון
 To	אל
 Toggle	מיתוג
+Tone curve	עקומת גוונים
 Top	למעלה
 Top Left	שמאל למעלה
 Top Right	ימין למעלה

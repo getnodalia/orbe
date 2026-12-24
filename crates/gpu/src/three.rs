@@ -112,7 +112,7 @@ struct Frame {
     projection: vec4<f32>,
     eye: vec4<f32>,
     ambient: vec4<f32>,
-    // Lights, exposure.
+    // Lights, exposure, tone curve.
     count: vec4<f32>,
     // Colour and density; no density is no fog.
     fog: vec4<f32>,
@@ -199,6 +199,18 @@ const PI: f32 = 3.14159265358979;
 fn fogged(rgb: vec3<f32>, position: vec3<f32>) -> vec3<f32> {
     let part = 1.0 - exp(-frame.fog.w * length(position - frame.eye.xyz));
     return mix(rgb, frame.fog.rgb, clamp(part, 0.0, 1.0));
+}
+
+// The curves of `orbe_render3d::Tonemap::apply`.
+fn filmic(x: vec3<f32>) -> vec3<f32> {
+    return (x * (0.15 * x + 0.05) + 0.004) / (x * (0.15 * x + 0.5) + 0.06) - vec3<f32>(0.02 / 0.3);
+}
+fn tonemap(x: vec3<f32>) -> vec3<f32> {
+    let mode = u32(frame.count.z);
+    if (mode == 1u) { return x / (vec3<f32>(1.0) + x); }
+    if (mode == 2u) { return filmic(x * 2.0) / filmic(vec3<f32>(11.2)).x; }
+    if (mode == 3u) { return (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14); }
+    return x;
 }
 
 @fragment
@@ -298,7 +310,7 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     }
     var light = object.emission.rgb;
     if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
-    out = (out + light) * frame.count.y;
+    out = tonemap(max((out + light) * frame.count.y, vec3<f32>(0.0)));
     return vec4<f32>(fogged(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world), 1.0);
 }
 
@@ -690,7 +702,7 @@ fn frame_uniform(
     out.extend([
         lights.len() as f32,
         finite(env.exposure, 0.0).max(0.0),
-        0.0,
+        f32::from(env.tonemap.number()),
         0.0,
     ]);
     let rgb = |c: Color| [unit(c.r), unit(c.g), unit(c.b)];

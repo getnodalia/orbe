@@ -13,7 +13,7 @@ use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
     render3d, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d, Skin,
-    Sky, MAX_LIGHTS,
+    Sky, Tonemap, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -195,6 +195,7 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
             density: 0.15,
         }),
         exposure: 0.8,
+        tonemap: Tonemap::Aces,
     };
     let reference = render3d(&outdoors, 160, 120, CLEAR).unwrap();
     let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();

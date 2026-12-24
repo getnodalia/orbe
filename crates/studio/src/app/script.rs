@@ -36,8 +36,21 @@ pub(crate) const CALLBACKS: &[(&str, &str)] = &[
     ("_text_changed(text)", "The text of this field changes"),
     ("_text_submitted(text)", "Enter is pressed in this field"),
     ("_item_selected(index)", "An item of this list is chosen"),
+    (
+        "_multi_selected(index)",
+        "An item of a list of several is picked or left",
+    ),
     ("_tab_changed(index)", "Another tab is shown"),
     ("_target_reached()", "The navigation agent arrives"),
+    ("_peer_joined(id)", "Another player joins"),
+    ("_peer_left(id)", "Another player leaves"),
+    (
+        "_net_message(from, data)",
+        "A value arrives from another player",
+    ),
+    ("_net_connected(id)", "This game has joined the host"),
+    ("_net_failed(reason)", "Joining the host did not work"),
+    ("_net_disconnected()", "The host is gone"),
 ];
 
 /// Functions a script can call, with what they do.
@@ -83,6 +96,11 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
     ("time()", "Seconds since the game began"),
     (
+        "set_bus_volume(bus, volume)",
+        "How loud the sounds of a bus are",
+    ),
+    ("bus_volume(bus)", "The volume of a bus"),
+    (
         "save(name, value)",
         "Keep a value for the next time the game runs",
     ),
@@ -90,6 +108,15 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "load(name, value)",
         "A kept value, or the second one while there is none",
     ),
+    ("net_host(port)", "Host a game that others can join"),
+    ("net_join(address, port)", "Join the game of a host"),
+    ("net_leave()", "Leave the network game"),
+    (
+        "net_send(value, player)",
+        "Send a value to the others, or to one",
+    ),
+    ("net_id()", "This player's number"),
+    ("net_peers()", "The numbers of the other players"),
     ("print(value)", "Write to the output"),
 ];
 

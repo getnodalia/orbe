@@ -22,6 +22,8 @@ A direction from four actions	四个动作中的一个方向
 A number at random between two	两个数之间的随机数
 A scene cannot hold itself	场景不能包含它自己
 A script can call	脚本可以调用
+A value arrives from another player	收到另一名玩家发来的值
+ACES	ACES
 About {}	关于 {}
 Absolute	绝对
 Accessibility	无障碍
@@ -49,11 +51,14 @@ Always (Slow)	始终（慢）
 Always Show	始终显示
 Ambient light	环境光
 Amount	数量
+An item of a list of several is picked or left	多选列表中的项目被选中或取消
 An item of this list is chosen	从此列表中随机选择一项
 Anchors	锚点
 Angle	角度
 Animating	动画中
 Animation	动画
+Another player joins	另一名玩家加入
+Another player leaves	另一名玩家离开
 Another scene…	其他场景…
 Another tab is shown	显示另一个标签页
 Any	任意
@@ -65,6 +70,7 @@ AreaLight3D Atlas	AreaLight3D 图集
 AreaLight3D Cluster	AreaLight3D 簇
 Arrow	箭头
 Assertive	强势
+Assistant	助手
 At rest	静止
 At the end	在末尾
 At the end and expand	在末尾并扩展
@@ -153,6 +159,8 @@ Closed	已关闭
 Collision	碰撞
 Colour	颜色
 Colour at the end	末端颜色
+Colours at birth	出生时颜色
+Colours over life	生命周期颜色
 Columns	列
 Combine	合并
 Combine-Replace	合并替换
@@ -261,6 +269,7 @@ Files	文件
 Fill	填充
 Fill (F)	填充 (F)
 Fill and expand	填充并扩展
+Filmic	电影感
 Filter	筛选
 First frame	第一帧
 Fit	适应
@@ -326,6 +335,7 @@ High	高
 HingeJoint	HingeJoint
 Horizontal Resize	水平调整大小
 Horizontal Split	水平分割
+Host a game that others can join	创建可供他人加入的游戏
 Humanoid	人形
 I-Beam	工字形光标
 Idle	空闲
@@ -349,6 +359,8 @@ Inverse	反向
 Inverse Square	平方反比
 Is on	已开启
 It cannot be moved there	无法移动到那里
+Join the game of a host	加入某个主机的游戏
+Joining the host did not work	加入主机失败
 Joint	关节
 Jumps	跳跃
 Keep	保留
@@ -370,6 +382,7 @@ Largest	最大
 Last frame	最后一帧
 Layer	图层
 Least braking	最小制动
+Leave the network game	退出联网游戏
 Left	左
 Left Hand	左手
 Left Wide	左侧，宽
@@ -550,6 +563,7 @@ Rectangle (R)	矩形 (R)
 Red	红色
 Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 簇
+Reinhard	Reinhard
 Remove	移除
 Remove a point	移除一个点
 Rename	重命名
@@ -615,10 +629,12 @@ Select a node beside the player to key it	选择播放器旁边的节点以为�
 Select a node to write its script	选择一个节点以编写其脚本
 Select a node, put the playhead on a moment and press Add key	选择一个节点，将播放头移动到某个时刻，然后按“添加关键帧”
 Self	自身
+Send a value to the others, or to one	向其他人或某一人发送值
 Shadow Atlas	阴影图集
 Shadows	阴影
 Shadows Only	仅阴影
 Shape	形状
+Shape keys	形态键
 Sharp	锐利
 Show	显示
 Show Active Only	仅显示活动项
@@ -630,6 +646,7 @@ Sine	正弦
 Single	单个
 Size	大小
 Size at the end	末尾大小
+Size over life	生命周期大小
 Skip parent	跳过父级
 Sky Only	仅天空
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	引擎调用
 The export stopped	导出已停止
 The first thing between two points	两点之间的第一个相交
 The function {} is written twice	函数 {} 被写了两次
+The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
 The model's name cannot be used in a project	模型名称不能在项目中使用
 The navigation agent arrives	导航代理到达
 The nodes of a group	分组中的节点
+The numbers of the other players	其他玩家的编号
 The player is missing: {}	缺少播放器：{}
 The project file keeps its name	项目文件保留其名称
 The project file stays where it is	项目文件保持原位
@@ -709,9 +728,11 @@ There is no node to paste	没有可粘贴的节点
 This button is pressed	此按钮被按下
 This button is switched	此按钮已切换
 This folder has more files than are shown	此文件夹中的文件多于显示的数量
+This game has joined the host	本游戏已加入主机
 This node	此节点
 This node is in no group	此节点不属于任何分组
 This platform has no player to export with	此平台没有可用于导出的播放器
+This player's number	本玩家的编号
 This script comes from another engine and does not run here	此脚本来自其他引擎，在此无法运行
 This slider or bar changes	此滑块或进度条发生变化
 This timer runs out	此计时器到时
@@ -725,6 +746,7 @@ Timer	计时器
 Tint	色调
 To	到
 Toggle	切换
+Tone curve	色调曲线
 Top	顶部
 Top Left	左上
 Top Right	右上

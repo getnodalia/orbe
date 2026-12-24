@@ -18,6 +18,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Most actions a map may hold.
 pub const MAX_ACTIONS: usize = 4096;
+/// How many numbers a pad's buttons and axes take: the plain ones hear every pad, and pad `n`
+/// (from 1, up to [`PAD_PLAYERS`]) has its own starting at `n` times this.
+pub const PAD_BUTTONS: u8 = 32;
+/// The same for axes.
+pub const PAD_AXES: u8 = 16;
+/// The pads that can be told apart.
+pub const PAD_PLAYERS: u8 = 4;
 /// Most bindings one action may hold.
 pub const MAX_BINDINGS: usize = 64;
 

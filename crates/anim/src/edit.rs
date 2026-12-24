@@ -111,6 +111,14 @@ impl Lane {
         }
     }
 
+    /// The arguments a key that calls a function passes to it.
+    pub fn arguments(&self, index: usize) -> &[Variant] {
+        match self.keys.get(index).and_then(|(_, k)| k.get("args")) {
+            Some(Variant::Array(args)) => args,
+            _ => &[],
+        }
+    }
+
     /// How the way that starts at a key is eased (see [`crate::eased`]); 1 is even.
     pub fn ease(&self, index: usize) -> f32 {
         self.keys
@@ -321,8 +329,26 @@ impl Clip {
         };
         fields.remove("call");
         fields.remove("play");
+        if let Happening::Play(_) = what {
+            fields.remove("args");
+        }
         let (name, value) = what.field();
         fields.insert(name.to_string(), value);
+    }
+
+    /// Sets what a key that calls a function passes to it. Other keys are left alone.
+    pub fn set_arguments(&mut self, lane: usize, key: usize, args: Vec<Variant>) {
+        let Some((_, fields)) = self.lanes.get_mut(lane).and_then(|l| l.keys.get_mut(key)) else {
+            return;
+        };
+        if !fields.contains_key("call") {
+            return;
+        }
+        if args.is_empty() {
+            fields.remove("args");
+        } else {
+            fields.insert("args".to_string(), Variant::Array(args));
+        }
     }
 
     /// Moves a key to another time, taking the place of the one there. Returns its new index.
@@ -474,5 +500,19 @@ mod tests {
         c.set_interpolation(0, "step");
         assert_eq!(c.lanes()[0].interpolation(), "step");
         assert!(Clip::read(&Variant::Int(1)).is_none());
+    }
+
+    #[test]
+    fn a_call_keeps_its_arguments_until_it_becomes_a_sound() {
+        let mut c = Clip::new(1.0);
+        c.set_happening(".", 0.0, Happening::Call("hit"));
+        c.set_arguments(0, 0, vec![Variant::Int(5)]);
+        assert_eq!(c.lanes()[0].arguments(0), [Variant::Int(5)]);
+        c.change_happening(0, 0, Happening::Call("hurt"));
+        assert_eq!(c.lanes()[0].arguments(0), [Variant::Int(5)]);
+        c.change_happening(0, 0, Happening::Play("a.wav"));
+        assert!(c.lanes()[0].arguments(0).is_empty());
+        c.set_arguments(0, 0, vec![Variant::Int(5)]);
+        assert!(c.lanes()[0].arguments(0).is_empty());
     }
 }

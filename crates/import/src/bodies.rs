@@ -4,8 +4,10 @@
 
 use crate::animations::{self, Notes};
 use crate::curves;
+use crate::frames;
 use crate::graphs;
 use crate::import::SubResource;
+use crate::ramps;
 use crate::space;
 use crate::tiles;
 use orbe_core::Variant;
@@ -57,6 +59,27 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 gone.push("pitch_scale");
             }
         }
+        if kind == "AnimatedSprite2D" {
+            let given = node.properties();
+            let read = given.get("sprite_frames").and_then(|frames| {
+                let (animation, autoplay) = (given.get("animation"), given.get("autoplay"));
+                frames::sprite(frames, animation, autoplay, resources, &mut notes)
+            });
+            if let Some(values) = read {
+                set.extend(values);
+                gone.extend(["sprite_frames", "autoplay"]);
+            }
+        }
+        if kind.starts_with("CPUParticles") {
+            let given = node.properties();
+            for key in ["color_ramp", "color_initial_ramp", "scale_amount_curve"] {
+                let resource = given.get(key).and_then(|v| used(v, resources));
+                let read = resource.and_then(|r| ramps::gradient(r).or_else(|| ramps::curve(r)));
+                if let Some(value) = read {
+                    set.push((key, value));
+                }
+            }
+        }
         if kind == "TileMapLayer" {
             let given = node.properties();
             let read = given
@@ -82,7 +105,7 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
         }
         if matches!(
             kind.trim_end_matches("2D").trim_end_matches("3D"),
-            "RigidBody" | "StaticBody" | "AnimatableBody"
+            "RigidBody" | "VehicleBody" | "StaticBody" | "AnimatableBody"
         ) {
             let key = "physics_material_override";
             let given = node.properties().get(key);
@@ -92,7 +115,7 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 gone.push(key);
             }
         }
-        if matches!(kind, "RigidBody2D" | "RigidBody3D") {
+        if matches!(kind, "RigidBody2D" | "RigidBody3D" | "VehicleBody3D") {
             let turning = if kind == "RigidBody2D" {
                 FLAT_ANGULAR_DAMP
             } else {

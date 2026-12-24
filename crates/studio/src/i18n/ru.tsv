@@ -22,6 +22,8 @@ A direction from four actions	Направление из четырёх дей�
 A number at random between two	Случайное число между двумя значениями
 A scene cannot hold itself	Сцена не может содержать саму себя
 A script can call	Скрипт может вызвать
+A value arrives from another player	Приходит значение от другого игрока
+ACES	ACES
 About {}	О программе {}
 Absolute	Абсолютный
 Accessibility	Специальные возможности
@@ -49,11 +51,14 @@ Always (Slow)	Всегда (медленно)
 Always Show	Всегда показывать
 Ambient light	Фоновое освещение
 Amount	Количество
+An item of a list of several is picked or left	Пункт списка с множественным выбором отмечается или снимается
 An item of this list is chosen	Выбирается один элемент этого списка
 Anchors	Якоря
 Angle	Угол
 Animating	Анимируется
 Animation	Анимация
+Another player joins	Присоединяется другой игрок
+Another player leaves	Другой игрок выходит
 Another scene…	Другая сцена…
 Another tab is shown	Показывается другая вкладка
 Any	Любой
@@ -65,6 +70,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Arrow	Стрелка
 Assertive	Настойчивый
+Assistant	Ассистент
 At rest	В покое
 At the end	В конце
 At the end and expand	В конце и растянуть
@@ -153,6 +159,8 @@ Closed	Закрыто
 Collision	Столкновение
 Colour	Цвет
 Colour at the end	Цвет в конце
+Colours at birth	Цвета при рождении
+Colours over life	Цвета в течение жизни
 Columns	Столбцы
 Combine	Объединить
 Combine-Replace	Объединить с заменой
@@ -261,6 +269,7 @@ Files	Файлы
 Fill	Заливка
 Fill (F)	Заливка (F)
 Fill and expand	Заливка и растяжение
+Filmic	Плёночная
 Filter	Фильтр
 First frame	Первый кадр
 Fit	По размеру
@@ -326,6 +335,7 @@ High	Высокий
 HingeJoint	HingeJoint
 Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
+Host a game that others can join	Создать игру, к которой могут присоединиться другие
 Humanoid	Гуманоид
 I-Beam	Текстовый курсор
 Idle	Ожидание
@@ -349,6 +359,8 @@ Inverse	Инверсия
 Inverse Square	Обратный квадрат
 Is on	Включено
 It cannot be moved there	Туда нельзя переместить
+Join the game of a host	Присоединиться к игре хоста
+Joining the host did not work	Не удалось присоединиться к хосту
 Joint	Соединение
 Jumps	Прыжки
 Keep	Оставить
@@ -370,6 +382,7 @@ Largest	Самый большой
 Last frame	Последний кадр
 Layer	Слой
 Least braking	Наименьшее торможение
+Leave the network game	Выйти из сетевой игры
 Left	Слева
 Left Hand	Левая рука
 Left Wide	Слева, широко
@@ -550,6 +563,7 @@ Rectangle (R)	Прямоугольник (R)
 Red	Красный
 Redo	Повторить
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reinhard	Reinhard
 Remove	Удалить
 Remove a point	Удалить точку
 Rename	Переименовать
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Выберите узел рядом �
 Select a node to write its script	Выберите узел, чтобы написать его скрипт
 Select a node, put the playhead on a moment and press Add key	Выберите узел, поставьте курсор на момент и нажмите «Добавить ключ»
 Self	Сам
+Send a value to the others, or to one	Отправить значение остальным или одному
 Shadow Atlas	Атлас теней
 Shadows	Тени
 Shadows Only	Только тени
 Shape	Форма
+Shape keys	Ключи формы
 Sharp	Резкий
 Show	Показать
 Show Active Only	Показывать только активные
@@ -630,6 +646,7 @@ Sine	Синус
 Single	Одиночный
 Size	Размер
 Size at the end	Размер в конце
+Size over life	Размер в течение жизни
 Skip parent	Пропустить родителя
 Sky Only	Только небо
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Движок вызывает
 The export stopped	Экспорт остановлен
 The first thing between two points	Первое, что встречается между двумя точками
 The function {} is written twice	Функция {} записана дважды
+The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
 The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
 The navigation agent arrives	Агент навигации прибывает
 The nodes of a group	Узлы группы
+The numbers of the other players	Номера других игроков
 The player is missing: {}	Проигрыватель отсутствует: {}
 The project file keeps its name	Файл проекта сохраняет своё имя
 The project file stays where it is	Файл проекта остаётся на месте
@@ -709,9 +728,11 @@ There is no node to paste	Нет узла для вставки
 This button is pressed	Эта кнопка нажата
 This button is switched	Эта кнопка переключена
 This folder has more files than are shown	В этой папке больше файлов, чем показано
+This game has joined the host	Эта игра присоединилась к хосту
 This node	Этот узел
 This node is in no group	Этот узел не входит ни в одну группу
 This platform has no player to export with	Эта платформа не имеет проигрывателя для экспорта
+This player's number	Номер этого игрока
 This script comes from another engine and does not run here	Этот скрипт из другого движка и здесь не работает
 This slider or bar changes	Этот ползунок или полоса меняются
 This timer runs out	Этот таймер истекает
@@ -725,6 +746,7 @@ Timer	Таймер
 Tint	Оттенок
 To	До
 Toggle	Переключатель
+Tone curve	Тоновая кривая
 Top	Сверху
 Top Left	Вверху слева
 Top Right	Вверху справа

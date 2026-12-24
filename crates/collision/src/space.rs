@@ -42,7 +42,7 @@ const MAX_LINES: usize = 20_000;
 pub fn is_body(kind: &str) -> bool {
     matches!(
         kind,
-        "RigidBody3D" | "StaticBody3D" | "AnimatableBody3D" | "CharacterBody3D"
+        "RigidBody3D" | "VehicleBody3D" | "StaticBody3D" | "AnimatableBody3D" | "CharacterBody3D"
     )
 }
 

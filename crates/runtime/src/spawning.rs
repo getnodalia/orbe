@@ -99,7 +99,7 @@ pub(crate) fn listeners(
             calls.push(Called {
                 node: target,
                 name: c.function.clone(),
-                args: args.to_vec(),
+                args: args.iter().chain(&c.binds).cloned().collect(),
             });
             if c.once {
                 spent.push(c.clone());
@@ -167,12 +167,16 @@ pub(crate) fn call(
             listeners(tree, node, signal, values, &mut orders.mail);
             Variant::Nil
         }),
-        ("connect" | "disconnect", 3) | ("connect", 4) => (|| {
+        ("connect" | "disconnect", 3) | ("connect", 4 | 5) => (|| {
             let (path, signal, function) = (text(0)?, text(1)?, text(2)?);
-            let once = match args.get(3) {
-                None => false,
-                Some(Variant::Bool(once)) => *once,
-                Some(_) => return Err(format!("{name}: wrong arguments")),
+            // After the function: whether it is heard only once, the values it is also handed, or
+            // both in that order.
+            let (once, binds) = match args.get(3..).unwrap_or(&[]) {
+                [] => (false, Vec::new()),
+                [Variant::Bool(once)] => (*once, Vec::new()),
+                [Variant::Array(binds)] => (false, binds.clone()),
+                [Variant::Bool(once), Variant::Array(binds)] => (*once, binds.clone()),
+                _ => return Err(format!("{name}: wrong arguments")),
             };
             let source = find(tree, node, path).map_err(|e| format!("{name}: {e}"))?;
             let target = relative_path(tree, source, node)
@@ -182,6 +186,7 @@ pub(crate) fn call(
                 target,
                 function: function.to_string(),
                 once,
+                binds,
             };
             let mut list = connections(tree, source);
             let held = list.contains(&new);

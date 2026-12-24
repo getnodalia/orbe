@@ -2,6 +2,7 @@
 //! The editor window: a top bar, the scene tree, the game view and the inspector.
 
 use crate::assets::{self, Assets};
+use crate::assistant::NARROW;
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis, Tool};
@@ -290,6 +291,7 @@ pub struct Studio {
     pub(crate) banner_stay: u64,
     /// Where the files panel is looking.
     files: files::Files,
+    pub(crate) assistant_rt: crate::assistant::Runtime,
     /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
     pub(crate) snapping: bool,
     /// Where a node dragged in the view would be without rounding.
@@ -316,6 +318,8 @@ pub struct Studio {
     pub(crate) stop_step: usize,
     /// The sound output of the running game, opened when it first asks for a sound.
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
+    /// Bus volumes set while there is no sound output yet.
+    bus_volumes: Vec<(String, f32)>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// How the scene is shown there.
@@ -393,6 +397,7 @@ impl Studio {
             loading_banner: true,
             banner_stay: 0,
             files: files::Files::default(),
+            assistant_rt: Default::default(),
             snapping: false,
             free: Vec::new(),
             boxing: None,
@@ -408,6 +413,7 @@ impl Studio {
             stopped: None,
             stop_step: 0,
             speaker: None,
+            bus_volumes: Vec::new(),
             view_rect: None,
             shown: None,
             tiles: tiles::TilePaint::default(),
@@ -574,12 +580,20 @@ impl Studio {
         self.snapping = ctx.input(|i| i.modifiers.command);
         self.node_keys(ctx, &mut actions);
         self.run_play(ctx);
+        self.tick_assistant(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);
         }
         self.scene_panel(ui, &look, &mut actions);
-        self.inspector_panel(ui, &look, &mut actions);
+        if self.assistant_panel(ui, &look) {
+            actions.push(Action::ShowDialog(Some(Dialog::Preferences)));
+        }
+        // In a narrow window the chat takes the inspector's place: with both, the game view
+        // is too small to see what the assistant builds.
+        if !(self.assistant_is_open() && ui.ctx().content_rect().width() < NARROW) {
+            self.inspector_panel(ui, &look, &mut actions);
+        }
         self.center_panel(ui, &look, &mut actions);
         self.dialogs(ctx, &look, &mut actions);
         if self.ndl_controls {
@@ -1161,7 +1175,18 @@ impl Studio {
     }
 
     /// The file the scene on screen is saved in.
-    fn scene_file(&self) -> Option<PathBuf> {
+    /// Whether a window other than Preferences is open, where an edit from outside would land
+    /// in the middle of the person's own.
+    pub(crate) fn in_the_middle_of_something(&self) -> bool {
+        self.dialog.is_some_and(|d| d != Dialog::Preferences)
+    }
+
+    /// Has the inspector read the selected node's name again.
+    pub(crate) fn forget_name_field(&mut self) {
+        self.name_for = None;
+    }
+
+    pub(crate) fn scene_file(&self) -> Option<PathBuf> {
         Some(PathBuf::from(&self.opened)).filter(|p| !p.as_os_str().is_empty())
     }
 
@@ -1333,12 +1358,26 @@ impl Studio {
         self.stopped = game.take_stop();
         self.stop_step = 0;
         let news = game.news();
+        let buses = game.take_bus_volumes();
         let sounds = game.take_sounds();
         if let Some(news) = news {
             self.status = Some((news, true));
         }
+        self.set_buses(buses);
         self.play_sounds(sounds);
         ctx.request_repaint();
+    }
+
+    /// Applies the bus volumes a game set, or keeps them until there is sound output.
+    fn set_buses(&mut self, buses: Vec<(String, f32)>) {
+        match &self.speaker {
+            Some(speaker) => {
+                for (name, volume) in buses {
+                    speaker.set_bus_volume(&name, volume);
+                }
+            }
+            None => self.bus_volumes.extend(buses),
+        }
     }
 
     /// Starts the sounds a game asked for, opening the sound output the first time; whatever
@@ -1362,7 +1401,12 @@ impl Studio {
             };
             if self.speaker.is_none() {
                 match orbe_speaker::Speaker::open() {
-                    Ok(speaker) => self.speaker = Some(speaker),
+                    Ok(speaker) => {
+                        for (name, volume) in std::mem::take(&mut self.bus_volumes) {
+                            speaker.set_bus_volume(&name, volume);
+                        }
+                        self.speaker = Some(speaker);
+                    }
                     Err(e) => {
                         self.status = Some((e, true));
                         return;
@@ -1370,8 +1414,14 @@ impl Studio {
                 }
             }
             if let Some(speaker) = &self.speaker {
-                let (volume, pan) = (request.volume, request.pan);
-                speaker.play(file, volume, pan, request.pitch, request.looping);
+                let how = orbe_speaker::How {
+                    volume: request.volume,
+                    pan: request.pan,
+                    pitch: request.pitch,
+                    looping: request.looping,
+                    bus: request.bus,
+                };
+                speaker.play(file, how);
             }
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {
@@ -1567,6 +1617,10 @@ impl Studio {
                 }
             } else if glyph::button(ui, look, "play", &tr("Play"), "", true, true).clicked() {
                 actions.push(Action::Play);
+            }
+            if self.assistant_offered() {
+                ui.add_space(4.0);
+                self.assistant_button(ui, look);
             }
             ui.with_layout(
                 Layout::centered_and_justified(egui::Direction::LeftToRight),

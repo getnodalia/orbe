@@ -22,6 +22,8 @@ A direction from four actions	Dört eylemden bir yön
 A number at random between two	İki sayı arasında rastgele bir sayı
 A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
+A value arrives from another player	Başka bir oyuncudan bir değer gelir
+ACES	ACES
 About {}	{} hakkında
 Absolute	Mutlak
 Accessibility	Erişilebilirlik
@@ -49,11 +51,14 @@ Always (Slow)	Her zaman (Yavaş)
 Always Show	Her zaman göster
 Ambient light	Ortam ışığı
 Amount	Miktar
+An item of a list of several is picked or left	Çoklu listenin bir öğesi seçilir ya da bırakılır
 An item of this list is chosen	Bu listedeki bir öğe seçilir
 Anchors	Çapalar
 Angle	Açı
 Animating	Canlandırılıyor
 Animation	Animasyon
+Another player joins	Başka bir oyuncu katılır
+Another player leaves	Başka bir oyuncu ayrılır
 Another scene…	Başka bir sahne…
 Another tab is shown	Başka bir sekme gösteriliyor
 Any	Herhangi
@@ -65,6 +70,7 @@ AreaLight3D Atlas	AreaLight3D Atlası
 AreaLight3D Cluster	AreaLight3D Kümesi
 Arrow	Ok
 Assertive	Kararlı
+Assistant	Asistan
 At rest	Dinlenmede
 At the end	Sonunda
 At the end and expand	Sonunda ve genişlet
@@ -153,6 +159,8 @@ Closed	Kapalı
 Collision	Çarpışma
 Colour	Renk
 Colour at the end	Sonundaki renk
+Colours at birth	Doğumdaki renkler
+Colours over life	Ömür boyunca renkler
 Columns	Sütunlar
 Combine	Birleştir
 Combine-Replace	Birleştir-değiştir
@@ -261,6 +269,7 @@ Files	Dosyalar
 Fill	Doldur
 Fill (F)	Doldur (F)
 Fill and expand	Doldur ve genişlet
+Filmic	Sinematik
 Filter	Filtre
 First frame	İlk kare
 Fit	Sığdır
@@ -326,6 +335,7 @@ High	Yüksek
 HingeJoint	HingeJoint
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
+Host a game that others can join	Başkalarının katılabileceği bir oyun aç
 Humanoid	İnsansı
 I-Beam	Metin imleci
 Idle	Boşta
@@ -349,6 +359,8 @@ Inverse	Ters
 Inverse Square	Ters kare
 Is on	Açık
 It cannot be moved there	Oraya taşınamaz
+Join the game of a host	Bir ana bilgisayarın oyununa katıl
+Joining the host did not work	Ana bilgisayara katılınamadı
 Joint	Eklem
 Jumps	Zıplar
 Keep	Koru
@@ -370,6 +382,7 @@ Largest	En büyük
 Last frame	Son kare
 Layer	Katman
 Least braking	En az frenleme
+Leave the network game	Ağ oyunundan ayrıl
 Left	Sol
 Left Hand	Sol el
 Left Wide	Sol geniş
@@ -550,6 +563,7 @@ Rectangle (R)	Dikdörtgen (R)
 Red	Kırmızı
 Redo	Yinele
 ReflectionProbe Cluster	ReflectionProbe Kümesi
+Reinhard	Reinhard
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
 Rename	Yeniden adlandır
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Anahtar koymak için oynatıcının ya
 Select a node to write its script	Betiğini yazmak için bir düğüm seçin
 Select a node, put the playhead on a moment and press Add key	Bir düğüm seçin, oynatma imlecini bir ana getirin ve Anahtar ekle'ye basın
 Self	Kendisi
+Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
 Shadow Atlas	Gölge Atlası
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
 Shape	Şekil
+Shape keys	Şekil anahtarları
 Sharp	Keskin
 Show	Göster
 Show Active Only	Yalnızca etkinleri göster
@@ -630,6 +646,7 @@ Sine	Sinüs
 Single	Tek
 Size	Boyut
 Size at the end	Sonda boyut
+Size over life	Ömür boyunca boyut
 Skip parent	Üstü atla
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Motor çağırır
 The export stopped	Dışa aktarma durdu
 The first thing between two points	İki nokta arasındaki ilk şey
 The function {} is written twice	{} işlevi iki kez yazılmış
+The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
 The navigation agent arrives	Gezinme ajanı varır
 The nodes of a group	Bir grubun düğümleri
+The numbers of the other players	Diğer oyuncuların numaraları
 The player is missing: {}	Oynatıcı eksik: {}
 The project file keeps its name	Proje dosyası adını korur
 The project file stays where it is	Proje dosyası olduğu yerde kalır
@@ -709,9 +728,11 @@ There is no node to paste	Yapıştırılacak düğüm yok
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
+This game has joined the host	Bu oyun ana bilgisayara katıldı
 This node	Bu düğüm
 This node is in no group	Bu düğüm hiçbir grupta değil
 This platform has no player to export with	Bu platformda dışa aktarmak için oynatıcı yok
+This player's number	Bu oyuncunun numarası
 This script comes from another engine and does not run here	Bu betik başka bir motordan geliyor ve burada çalışmaz
 This slider or bar changes	Bu kaydırıcı veya çubuk değişir
 This timer runs out	Bu zamanlayıcı bitiyor
@@ -725,6 +746,7 @@ Timer	Zamanlayıcı
 Tint	Renk tonu
 To	Hedef
 Toggle	Geçiş
+Tone curve	Ton eğrisi
 Top	Üst
 Top Left	Sol üst
 Top Right	Sağ üst

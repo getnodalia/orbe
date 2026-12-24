@@ -34,6 +34,17 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 .or(of_mesh);
             set.extend(material.map(material_values).unwrap_or_default());
         }
+        "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
+        | "CSGMesh3D" => {
+            set.extend(
+                resource("material")
+                    .map(material_values)
+                    .unwrap_or_default(),
+            );
+            if node.kind() == "CSGMesh3D" {
+                set.extend(resource("mesh").map(mesh_values).unwrap_or_default());
+            }
+        }
         "GPUParticles2D" | "GPUParticles3D" => {
             let flat = node.kind() == "GPUParticles2D";
             if let Some(m) = resource("process_material") {
@@ -167,6 +178,9 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
         "glow_hdr_threshold",
     ] {
         set.extend(number_of(key).map(|n| (key, Variant::Float(n))));
+    }
+    if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
+        set.push(("tonemap_mode", mode.clone()));
     }
     for key in ["fog_enabled", "glow_enabled"] {
         if let Some(Variant::Bool(on)) = properties.get(key) {

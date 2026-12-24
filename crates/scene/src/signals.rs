@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! Signals: what a node says when something happens to it, and who listens. A node keeps its
 //! listeners in its `connections` property as `[signal, target, function]` rows (with a fourth
-//! `true` for one that is heard only once), the target written as a path from the node itself, so a subtree can be moved or instanced whole.
+//! `true` for one that is heard only once, and a list of values handed to the function after the
+//! signal's own), the target written as a path from the node itself, so a subtree can be moved or instanced whole.
 
 use crate::{Node, SceneError, SceneTree};
 use orbe_core::{Handle, Variant};
@@ -13,7 +14,7 @@ pub const CONNECTIONS_KEY: &str = "connections";
 pub const MAX_CONNECTIONS: usize = 64;
 
 /// One listener of a node's signal.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Connection {
     /// The signal, such as `pressed`.
     pub signal: String,
@@ -23,6 +24,8 @@ pub struct Connection {
     pub function: String,
     /// The connection is taken away after the first time it is heard.
     pub once: bool,
+    /// Values handed to the function after those of the signal.
+    pub binds: Vec<Variant>,
 }
 
 /// The connections written on `node`. Rows that are not three texts are passed over.
@@ -39,7 +42,11 @@ pub fn connections(tree: &SceneTree, node: Handle<Node>) -> Vec<Connection> {
                         signal: signal.clone(),
                         target: target.clone(),
                         function: function.clone(),
-                        once: matches!(rest, [Variant::Bool(true)]),
+                        once: matches!(rest.first(), Some(Variant::Bool(true))),
+                        binds: match rest.get(1) {
+                            Some(Variant::Array(values)) => values.clone(),
+                            _ => Vec::new(),
+                        },
                     })
                 }
                 _ => None,
@@ -60,8 +67,11 @@ pub fn connections_value(list: &[Connection]) -> Variant {
                     Variant::Str(c.target.clone()),
                     Variant::Str(c.function.clone()),
                 ];
-                if c.once {
-                    row.push(Variant::Bool(true));
+                if c.once || !c.binds.is_empty() {
+                    row.push(Variant::Bool(c.once));
+                }
+                if !c.binds.is_empty() {
+                    row.push(Variant::Array(c.binds.clone()));
                 }
                 Variant::Array(row)
             })
@@ -185,6 +195,7 @@ mod tests {
             target: target.into(),
             function: "open".into(),
             once: false,
+            binds: Vec::new(),
         };
         set_connections(&mut t, c, &[wire("../A/B"), wire("../Gone")]).unwrap();
         keeping_connections(&mut t, |t| t.rename(a, "Left")).unwrap();
@@ -201,6 +212,7 @@ mod tests {
             target: "../C".into(),
             function: "open".into(),
             once: false,
+            binds: Vec::new(),
         }];
         set_connections(&mut t, a, &list).unwrap();
         assert_eq!(connections(&t, a), list);

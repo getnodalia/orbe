@@ -79,6 +79,11 @@ fn rounded(w: f32, h: f32, radius: f32) -> Vec<Vec2> {
     points
 }
 
+/// Most marks a slider draws.
+const MAX_TICKS: i64 = 256;
+/// The length of a mark.
+const TICK: f32 = 4.0;
+
 /// Whether `kind` is one of the controls [`draw`] paints.
 pub(crate) fn is_widget(kind: &str) -> bool {
     matches!(
@@ -551,10 +556,40 @@ impl Painter<'_> {
             self.boxed(track, [0.0, y, size.x, TRACK_WIDTH], TRACK);
             self.boxed(done, [0.0, y, g.x + half, TRACK_WIDTH], fill);
         }
+        self.ticks(vertical);
         let edge = if self.on("focused") { fill } else { EDGE };
         let knob = if self.off("editable") { HINT } else { WHITE };
         self.rect(g.x, g.y, GRABBER, GRABBER, edge);
         self.rect(g.x + 2.0, g.y + 2.0, GRABBER - 4.0, GRABBER - 4.0, knob);
+    }
+
+    /// The marks of a slider with a `tick_count`, spread over the way the grabber travels; the two
+    /// at the ends only with `ticks_on_borders`.
+    fn ticks(&mut self, vertical: bool) {
+        let count = match self.tree.property(self.at.node, "tick_count") {
+            Some(Variant::Int(n)) => (*n).clamp(0, MAX_TICKS),
+            _ => return,
+        };
+        if count < 2 {
+            return;
+        }
+        let size = self.at.size;
+        let borders = self.on("ticks_on_borders");
+        for i in 0..count {
+            if !borders && (i == 0 || i == count - 1) {
+                continue;
+            }
+            let g = orbe_ui::grabber(size, vertical, i as f32 / (count - 1) as f32);
+            if vertical {
+                let y = (g.y + GRABBER / 2.0 - 0.5).round();
+                let x = (size.x - TRACK_WIDTH) / 2.0 + TRACK_WIDTH + 2.0;
+                self.rect(x, y, TICK, 1.0, HINT);
+            } else {
+                let x = (g.x + GRABBER / 2.0 - 0.5).round();
+                let y = (size.y - TRACK_WIDTH) / 2.0 + TRACK_WIDTH + 2.0;
+                self.rect(x, y, 1.0, TICK, HINT);
+            }
+        }
     }
 
     fn progress(&mut self) {
@@ -656,10 +691,6 @@ impl Painter<'_> {
         let first_item = self.list.items.len();
         let s = orbe_ui::list_scroll(self.tree, h, size);
         let height = orbe_ui::row_height(self.tree, h);
-        let selected = match self.tree.property(h, "selected") {
-            Some(Variant::Int(i)) => usize::try_from(*i).ok(),
-            _ => None,
-        };
         let first = (s.offset.y / height).floor().max(0.0) as usize;
         let last = ((s.offset.y + s.view.y) / height).ceil().max(0.0) as usize;
         let shown = orbe_ui::rows_shown(self.tree, h);
@@ -668,17 +699,19 @@ impl Painter<'_> {
         let mark = orbe_ui::theme_style(self.tree, h, None, "selected");
         for (place, row) in shown.into_iter().enumerate().take(last).skip(first) {
             let y = place as f32 * height - s.offset.y;
-            if selected == Some(row) {
+            let chosen = orbe_ui::row_is_picked(self.tree, h, row);
+            if chosen {
                 self.boxed(mark, [1.0, y, s.view.x - 2.0, height], FACE_PRESSED);
             }
-            let left = orbe_ui::row_indent(self.tree, h, row);
+            let mut left = orbe_ui::row_indent(self.tree, h, row);
             if orbe_ui::row_folds(self.tree, h, row) {
                 let folded = orbe_ui::row_is_folded(self.tree, h, row);
                 self.fold_mark(left - orbe_ui::INDENT / 2.0 - 2.0, y + height / 2.0, folded);
             }
+            left += self.row_icon(row, left, y, height);
             let room = s.view.x - left - FIELD_PADDING;
             let (text, _) = self.fitting(orbe_ui::row_text(self.tree, h, row), room);
-            let ink = if selected == Some(row) { picked } else { usual };
+            let ink = if chosen { picked } else { usual };
             self.text_in(left, y, height, &text, ink);
         }
         self.seen_through(first_item, &s, "panel", FACE);
@@ -800,6 +833,23 @@ impl Painter<'_> {
         }
     }
 
+    /// Draws the icon of a row (`item_<number>/icon`), as tall as the row allows, and returns the
+    /// room it takes.
+    fn row_icon(&mut self, row: usize, x: f32, y: f32, height: f32) -> f32 {
+        let Some(texture) = self.image(&format!("item_{row}/icon")) else {
+            return 0.0;
+        };
+        let box_side = (height - 4.0).max(0.0);
+        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let mut pieces = stretched(natural, Vec2::new(box_side, box_side), 5);
+        for p in &mut pieces {
+            p.to[0] += x;
+            p.to[1] += y + 2.0;
+        }
+        self.pieces(&texture, pieces);
+        box_side + 4.0
+    }
+
     /// The image named by `key`, spread as `stretch_mode` says.
     fn image_in(&mut self, key: &str, default_mode: i64) {
         let Some(texture) = self.image(key) else {
@@ -838,10 +888,28 @@ impl Painter<'_> {
         let Some(texture) = self.image("texture") else {
             return;
         };
-        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let full = Vec2::new(texture.width() as f32, texture.height() as f32);
+        // `region_rect` cuts the picture out of a larger one; empty means all of it.
+        let [x, y, w, h] = self
+            .tree
+            .property(self.at.node, "region_rect")
+            .and_then(Variant::as_rect)
+            .filter(|r| r[2] > 0.0 && r[3] > 0.0)
+            .unwrap_or([0.0, 0.0, full.x, full.y]);
         let margins = ["left", "top", "right", "bottom"]
             .map(|side| self.int(&format!("patch_margin_{side}"), 0) as f32);
-        let pieces = nine(natural, self.at.size, margins, !self.off("draw_center"));
+        let modes = ["horizontal", "vertical"].map(|a| self.int(&format!("axis_stretch_{a}"), 0));
+        let centre = !self.off("draw_center");
+        let mut pieces = nine(Vec2::new(w, h), self.at.size, margins, centre, modes);
+        for p in &mut pieces {
+            let [u0, v0, u1, v1] = p.uv;
+            p.uv = [
+                (x + u0 * w) / full.x,
+                (y + v0 * h) / full.y,
+                (x + u1 * w) / full.x,
+                (y + v1 * h) / full.y,
+            ];
+        }
         self.pieces(&texture, pieces);
     }
 
@@ -1057,6 +1125,50 @@ mod tests {
 
     fn float(f: f64) -> Variant {
         Variant::Float(f)
+    }
+
+    #[test]
+    fn a_row_of_a_list_shows_its_icon_before_its_text() {
+        use crate::{build_draw_list_with, Shape, Texture, Textures};
+        let mut t = SceneTree::new("List", "ItemList").unwrap();
+        let r = t.root();
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(80.0, 30.0)))
+            .unwrap();
+        t.set_property(r, "item_count", Variant::Int(1)).unwrap();
+        t.set_property(r, "item_0/icon", Variant::Str("red.png".into()))
+            .unwrap();
+        assert_eq!(crate::picture_paths(&t, r), ["red.png"]);
+        let mut images = Textures::new();
+        images.insert(
+            "red.png",
+            Texture::from_rgba8(1, 1, &[255, 0, 0, 255]).unwrap(),
+        );
+        let list = build_draw_list_with(&t, &images);
+        assert!(list
+            .items
+            .iter()
+            .any(|i| matches!(i.shape, Shape::Sprite { .. })));
+    }
+
+    #[test]
+    fn a_slider_marks_its_ticks() {
+        let marks = |borders| {
+            let p = picture(
+                "HSlider",
+                116,
+                28,
+                &[
+                    ("tick_count", int(3)),
+                    ("ticks_on_borders", Variant::Bool(borders)),
+                ],
+            );
+            // Past the grabber, which rests at the left, under the track.
+            (20..p.width())
+                .filter(|&x| p.pixel(x, 20).is_some_and(|c| c[0] > 60))
+                .count()
+        };
+        assert_eq!(marks(false), 1);
+        assert_eq!(marks(true), 2);
     }
 
     #[test]

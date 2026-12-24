@@ -22,6 +22,8 @@ A direction from four actions	Suunta neljästä toiminnosta
 A number at random between two	Satunnaisluku kahden välillä
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
+A value arrives from another player	Arvo saapuu toiselta pelaajalta
+ACES	ACES
 About {}	Tietoja: {}
 Absolute	Absoluuttinen
 Accessibility	Saavutettavuus
@@ -49,11 +51,14 @@ Always (Slow)	Aina (hidas)
 Always Show	Näytä aina
 Ambient light	Ympäristövalo
 Amount	Määrä
+An item of a list of several is picked or left	Monivalintaluettelon kohta valitaan tai jätetään
 An item of this list is chosen	Tästä luettelosta valitaan kohde
 Anchors	Ankkurit
 Angle	Kulma
 Animating	Animoidaan
 Animation	Animaatio
+Another player joins	Toinen pelaaja liittyy
+Another player leaves	Toinen pelaaja poistuu
 Another scene…	Toinen kohtaus…
 Another tab is shown	Toinen välilehti näytetään
 Any	Mikä tahansa
@@ -65,6 +70,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klusteri
 Arrow	Nuoli
 Assertive	Vahva
+Assistant	Avustaja
 At rest	Levossa
 At the end	Lopussa
 At the end and expand	Lopussa ja laajenna
@@ -153,6 +159,8 @@ Closed	Suljettu
 Collision	Törmäys
 Colour	Väri
 Colour at the end	Väri lopussa
+Colours at birth	Värit syntyessä
+Colours over life	Värit eliniän aikana
 Columns	Sarakkeet
 Combine	Yhdistä
 Combine-Replace	Yhdistä-korvaa
@@ -261,6 +269,7 @@ Files	Tiedostot
 Fill	Täyttö
 Fill (F)	Täyttö (F)
 Fill and expand	Täytä ja laajenna
+Filmic	Elokuvamainen
 Filter	Suodatin
 First frame	Ensimmäinen kehys
 Fit	Sovita
@@ -326,6 +335,7 @@ High	Korkea
 HingeJoint	HingeJoint
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
+Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
 Idle	Lepotila
@@ -349,6 +359,8 @@ Inverse	Käänteinen
 Inverse Square	Käänteinen neliö
 Is on	On päällä
 It cannot be moved there	Sinne ei voi siirtää
+Join the game of a host	Liity isännän peliin
+Joining the host did not work	Isäntään liittyminen ei onnistunut
 Joint	Nivel
 Jumps	Hyppää
 Keep	Säilytä
@@ -370,6 +382,7 @@ Largest	Suurin
 Last frame	Viimeinen kehys
 Layer	Taso
 Least braking	Vähiten jarrutus
+Leave the network game	Poistu verkkopelistä
 Left	Vasen
 Left Hand	Vasen käsi
 Left Wide	Leveä vasen
@@ -550,6 +563,7 @@ Rectangle (R)	Suorakulmio (R)
 Red	Punainen
 Redo	Tee uudelleen
 ReflectionProbe Cluster	ReflectionProbe-klusteri
+Reinhard	Reinhard
 Remove	Poista
 Remove a point	Poista piste
 Rename	Nimeä uudelleen
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Valitse solmu soittimen vierestä ja l
 Select a node to write its script	Valitse solmu kirjoittaaksesi sen skriptin
 Select a node, put the playhead on a moment and press Add key	Valitse solmu, aseta toistopää hetkeen ja paina Lisää avain
 Self	Itse
+Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
 Shadow Atlas	Varjoatlas
 Shadows	Varjot
 Shadows Only	Vain varjot
 Shape	Muoto
+Shape keys	Muotoavaimet
 Sharp	Terävä
 Show	Näytä
 Show Active Only	Näytä vain aktiiviset
@@ -630,6 +646,7 @@ Sine	Siniaalto
 Single	Yksittäinen
 Size	Koko
 Size at the end	Koko lopussa
+Size over life	Koko eliniän aikana
 Skip parent	Ohita vanhempi
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Moottori kutsuu
 The export stopped	Vienti pysähtyi
 The first thing between two points	Ensimmäinen asia kahden pisteen välillä
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
+The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
 The navigation agent arrives	Navigointiagentti saapuu
 The nodes of a group	Ryhmän solmut
+The numbers of the other players	Muiden pelaajien numerot
 The player is missing: {}	Soitin puuttuu: {}
 The project file keeps its name	Projektitiedosto säilyttää nimensä
 The project file stays where it is	Projektitiedosto pysyy paikallaan
@@ -709,9 +728,11 @@ There is no node to paste	Ei solmua liitettäväksi
 This button is pressed	Tätä painiketta painetaan
 This button is switched	Tämä painike on kytketty
 This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään
+This game has joined the host	Tämä peli on liittynyt isäntään
 This node	Tämä solmu
 This node is in no group	Tämä solmu ei kuulu mihinkään ryhmään
 This platform has no player to export with	Tällä alustalla ei ole soitinta, jolla viedä
+This player's number	Tämän pelaajan numero
 This script comes from another engine and does not run here	Tämä skripti on peräisin toisesta moottorista eikä toimi täällä
 This slider or bar changes	Tämä liukusäädin tai palkki muuttuu
 This timer runs out	Tämä ajastin päättyy
@@ -725,6 +746,7 @@ Timer	Ajastin
 Tint	Sävytys
 To	Kohteeseen
 Toggle	Vaihda
+Tone curve	Sävykäyrä
 Top	Ylhäällä
 Top Left	Vasen ylhäällä
 Top Right	Oikea ylhäällä

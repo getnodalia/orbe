@@ -22,6 +22,8 @@ A direction from four actions	Směr ze čtyř akcí
 A number at random between two	Náhodné číslo mezi dvěma
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
+A value arrives from another player	Přijde hodnota od jiného hráče
+ACES	ACES
 About {}	O aplikaci {}
 Absolute	Absolutní
 Accessibility	Přístupnost
@@ -49,11 +51,14 @@ Always (Slow)	Vždy (pomalé)
 Always Show	Vždy zobrazit
 Ambient light	Ambientní světlo
 Amount	Množství
+An item of a list of several is picked or left	Položka seznamu s vícenásobným výběrem se označí nebo odznačí
 An item of this list is chosen	Vybrána položka z tohoto seznamu
 Anchors	Kotvy
 Angle	Úhel
 Animating	Animování
 Animation	Animace
+Another player joins	Připojí se další hráč
+Another player leaves	Jiný hráč odejde
 Another scene…	Jiná scéna…
 Another tab is shown	Zobrazí se jiná karta
 Any	Libovolný
@@ -65,6 +70,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Shluk AreaLight3D
 Arrow	Šipka
 Assertive	Důrazné
+Assistant	Asistent
 At rest	V klidu
 At the end	Na konci
 At the end and expand	Na konci a roztáhnout
@@ -153,6 +159,8 @@ Closed	Zavřeno
 Collision	Kolize
 Colour	Barva
 Colour at the end	Barva na konci
+Colours at birth	Barvy při zrození
+Colours over life	Barvy během života
 Columns	Sloupce
 Combine	Kombinovat
 Combine-Replace	Kombinovat-nahradit
@@ -261,6 +269,7 @@ Files	Soubory
 Fill	Výplň
 Fill (F)	Výplň (F)
 Fill and expand	Výplň a roztáhnout
+Filmic	Filmová
 Filter	Filtr
 First frame	První snímek
 Fit	Přizpůsobit
@@ -326,6 +335,7 @@ High	Vysoká
 HingeJoint	HingeJoint
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
+Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
 Humanoid	Humanoid
 I-Beam	Textový kurzor
 Idle	Nečinný
@@ -349,6 +359,8 @@ Inverse	Inverzní
 Inverse Square	Inverzní čtverec
 Is on	Je zapnuto
 It cannot be moved there	Tam to nelze přesunout
+Join the game of a host	Připojit se ke hře hostitele
+Joining the host did not work	Připojení k hostiteli se nezdařilo
 Joint	Kloub
 Jumps	Skáče
 Keep	Ponechat
@@ -370,6 +382,7 @@ Largest	Největší
 Last frame	Poslední snímek
 Layer	Vrstva
 Least braking	Nejmenší brzdění
+Leave the network game	Opustit síťovou hru
 Left	Vlevo
 Left Hand	Levá ruka
 Left Wide	Široké vlevo
@@ -550,6 +563,7 @@ Rectangle (R)	Obdélník (R)
 Red	Červená
 Redo	Znovu
 ReflectionProbe Cluster	Shluk ReflectionProbe
+Reinhard	Reinhard
 Remove	Odebrat
 Remove a point	Odebrat bod
 Rename	Přejmenovat
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Vyberte uzel vedle přehrávače a vyt
 Select a node to write its script	Vyberte uzel, pro který chcete napsat skript
 Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nastavte hlavu přehrávání na okamžik a stiskněte Přidat klíč
 Self	Sám sebe
+Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
 Shadow Atlas	Atlas stínů
 Shadows	Stíny
 Shadows Only	Pouze stíny
 Shape	Tvar
+Shape keys	Tvarové klíče
 Sharp	Ostré
 Show	Zobrazit
 Show Active Only	Zobrazit pouze aktivní
@@ -630,6 +646,7 @@ Sine	Sinus
 Single	Jednoduché
 Size	Velikost
 Size at the end	Velikost na konci
+Size over life	Velikost během života
 Skip parent	Přeskočit rodiče
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Engine volá
 The export stopped	Export byl zastaven
 The first thing between two points	První věc mezi dvěma body
 The function {} is written twice	Funkce {} je napsána dvakrát
+The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
 The navigation agent arrives	Navigační agent dorazí
 The nodes of a group	Uzly skupiny
+The numbers of the other players	Čísla ostatních hráčů
 The player is missing: {}	Chybí přehrávač: {}
 The project file keeps its name	Soubor projektu si zachová název
 The project file stays where it is	Soubor projektu zůstane, kde je
@@ -709,9 +728,11 @@ There is no node to paste	Není žádný uzel k vložení
 This button is pressed	Toto tlačítko je stisknuto
 This button is switched	Toto tlačítko je přepnuto
 This folder has more files than are shown	Tato složka má více souborů, než je zobrazeno
+This game has joined the host	Tato hra se připojila k hostiteli
 This node	Tento uzel
 This node is in no group	Tento uzel není v žádné skupině
 This platform has no player to export with	Tato platforma nemá přehrávač, pomocí kterého by se dal exportovat
+This player's number	Číslo tohoto hráče
 This script comes from another engine and does not run here	Tento skript pochází z jiného enginu a zde neběží
 This slider or bar changes	Tento posuvník nebo lišta se mění
 This timer runs out	Tento časovač doběhne
@@ -725,6 +746,7 @@ Timer	Časovač
 Tint	Odstín
 To	Do
 Toggle	Přepínač
+Tone curve	Tónová křivka
 Top	Nahoře
 Top Left	Vlevo nahoře
 Top Right	Vpravo nahoře

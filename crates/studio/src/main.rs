@@ -14,6 +14,7 @@
 
 mod app;
 mod assets;
+mod assistant;
 mod chrome;
 mod dialogs;
 mod export;
@@ -44,6 +45,16 @@ mod viewport;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    // `--mcp` is a pipe to the window that is already open: nothing else starts.
+    if let Some(piped) = assistant::agent_pipe() {
+        return match piped {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("orbe-studio --mcp: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let mut open = None;
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -52,7 +63,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" => {
-                println!("Usage: orbe-studio [scene.orbe]");
+                println!("Usage: orbe-studio [scene.orbe]\n       orbe-studio --mcp   connect an AI agent to the open window (turn it on in Preferences)");
                 return ExitCode::SUCCESS;
             }
             path => open = Some(path.to_string()),
@@ -90,6 +101,7 @@ fn main() -> ExitCode {
                 Window(app::Studio::new(ctx).map(|mut studio| {
                     studio.configure(settings, settings_path);
                     studio.install_global_menu();
+                    studio.enable_assistant();
                     if let Some(path) = &open {
                         studio.open_path(path);
                     }

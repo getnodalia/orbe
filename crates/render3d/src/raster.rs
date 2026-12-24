@@ -2,7 +2,7 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::environment::{Environment, Sky};
+use crate::environment::{Environment, Sky, Tonemap};
 use crate::light::{rig, Rig};
 use crate::model::Skin;
 use crate::scene::{Camera3d, Material, Object, Scene3d};
@@ -152,11 +152,7 @@ fn shade(
     }
     let e = material.emission;
     out = (out + Vec3::new(e.r, e.g, e.b)) * lighting.exposure;
-    [
-        finite_or_zero(out.x).clamp(0.0, 1.0),
-        finite_or_zero(out.y).clamp(0.0, 1.0),
-        finite_or_zero(out.z).clamp(0.0, 1.0),
-    ]
+    [out.x, out.y, out.z].map(|x| lighting.tonemap.apply(finite_or_zero(x)).clamp(0.0, 1.0))
 }
 
 /// Cuts a polygon to the half-space in front of the near plane (`view.z <= -near`).
@@ -185,6 +181,8 @@ struct Lighting {
     maps: Maps,
     /// What the light on surfaces is multiplied by.
     exposure: f32,
+    /// How what is brighter than white is brought into the picture.
+    tonemap: Tonemap,
 }
 
 struct Target {
@@ -504,6 +502,7 @@ pub fn render3d(
                     rig,
                     maps,
                     exposure,
+                    tonemap: scene.environment.tonemap,
                 },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
@@ -665,6 +664,7 @@ mod tests {
         s.environment = Environment {
             background: Some(Color::new(0.0, 1.0, 0.0, 1.0)),
             exposure: 0.25,
+            tonemap: Tonemap::Linear,
             ..Environment::default()
         };
         let img = render3d(&s, 16, 16, CLEAR).unwrap();
@@ -988,6 +988,7 @@ mod tests {
             rig,
             maps,
             exposure: 1.0,
+            tonemap: Tonemap::Linear,
         };
         let eye = Vec3::new(0.0, 0.0, 2.0);
         let black = Color::new(0.0, 0.0, 0.0, 1.0);

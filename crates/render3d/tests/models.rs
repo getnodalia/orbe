@@ -151,3 +151,28 @@ fn a_model_animation_the_file_does_not_have_leaves_it_at_rest() {
     let worlds = |s: &orbe_render3d::Scene3d| s.objects.iter().map(|o| o.world).collect::<Vec<_>>();
     assert_eq!(worlds(&rest), worlds(&asked));
 }
+
+/// One triangle with a shape key that pulls its second corner one unit along X.
+const MORPH: &str = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":2,"targets":[{"POSITION":1}]}]}],"buffers":[{"byteLength":78,"uri":"data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAIA"}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":36},{"buffer":0,"byteOffset":72,"byteLength":6}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"},{"bufferView":1,"componentType":5126,"count":3,"type":"VEC3"},{"bufferView":2,"componentType":5123,"count":3,"type":"SCALAR"}]}"#;
+
+#[test]
+fn shape_weights_move_a_model_without_an_animation() {
+    let mut tree = scene();
+    let model = Model3d::read(MORPH.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let widest = |tree: &SceneTree| {
+        let s = build_scene3d_with(tree, &models);
+        s.objects[0]
+            .mesh
+            .positions()
+            .iter()
+            .fold(0.0_f32, |w, p| w.max(p.x))
+    };
+    assert_eq!(widest(&tree), 1.0);
+    for h in tree.subtree(tree.root()) {
+        let weights = Variant::Array(vec![Variant::Float(0.5)]);
+        tree.set_property(h, "shape_weights", weights).unwrap();
+    }
+    assert_eq!(widest(&tree), 1.5);
+}

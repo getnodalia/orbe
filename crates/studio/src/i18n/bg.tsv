@@ -22,6 +22,8 @@ A direction from four actions	Посока от четири действия
 A number at random between two	Случайно число между две
 A scene cannot hold itself	Сцената не може да съдържа себе си
 A script can call	Скриптът може да извика
+A value arrives from another player	Пристига стойност от друг играч
+ACES	ACES
 About {}	Относно {}
 Absolute	Абсолютно
 Accessibility	Достъпност
@@ -49,11 +51,14 @@ Always (Slow)	Винаги (бавно)
 Always Show	Винаги показвай
 Ambient light	Амбиентна светлина
 Amount	Количество
+An item of a list of several is picked or left	Елемент от списък с множествен избор се маркира или отмаркира
 An item of this list is chosen	Избира се елемент от този списък
 Anchors	Котви
 Angle	Ъгъл
 Animating	Анимира се
 Animation	Анимация
+Another player joins	Присъединява се друг играч
+Another player leaves	Друг играч напуска
 Another scene…	Друга сцена…
 Another tab is shown	Показва се друг раздел
 Any	Който и да е
@@ -65,6 +70,7 @@ AreaLight3D Atlas	Атлас на AreaLight3D
 AreaLight3D Cluster	Клъстер на AreaLight3D
 Arrow	Стрелка
 Assertive	Настоятелен
+Assistant	Асистент
 At rest	В покой
 At the end	В края
 At the end and expand	В края и разшири
@@ -153,6 +159,8 @@ Closed	Затворено
 Collision	Сблъсък
 Colour	Цвят
 Colour at the end	Цвят в края
+Colours at birth	Цветове при раждане
+Colours over life	Цветове през живота
 Columns	Колони
 Combine	Комбинирай
 Combine-Replace	Комбинирай-замени
@@ -261,6 +269,7 @@ Files	Файлове
 Fill	Запълване
 Fill (F)	Запълване (F)
 Fill and expand	Запълни и разшири
+Filmic	Филмова
 Filter	Филтър
 First frame	Първи кадър
 Fit	Побиране
@@ -326,6 +335,7 @@ High	Високо
 HingeJoint	HingeJoint
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
+Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
 Humanoid	Човекоподобен
 I-Beam	Текстов курсор
 Idle	Бездействие
@@ -349,6 +359,8 @@ Inverse	Обратен
 Inverse Square	Обратен квадрат
 Is on	Включено
 It cannot be moved there	Не може да се премести там
+Join the game of a host	Присъединяване към играта на домакин
+Joining the host did not work	Присъединяването към домакина не успя
 Joint	Съединение
 Jumps	Подскача
 Keep	Запази
@@ -370,6 +382,7 @@ Largest	Най-големият
 Last frame	Последен кадър
 Layer	Слой
 Least braking	Най-малко спиране
+Leave the network game	Напускане на мрежовата игра
 Left	Ляво
 Left Hand	Лява ръка
 Left Wide	Широко вляво
@@ -550,6 +563,7 @@ Rectangle (R)	Правоъгълник (R)
 Red	Червен
 Redo	Повтори
 ReflectionProbe Cluster	Клъстер на ReflectionProbe
+Reinhard	Reinhard
 Remove	Премахни
 Remove a point	Премахни точка
 Rename	Преименувай
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Избери възел до плей�
 Select a node to write its script	Избери възел, за да напишеш скрипта му
 Select a node, put the playhead on a moment and press Add key	Избери възел, постави главата за възпроизвеждане на момент и натисни Добави ключ
 Self	Себе си
+Send a value to the others, or to one	Изпращане на стойност до другите или до един
 Shadow Atlas	Атлас на сенките
 Shadows	Сенки
 Shadows Only	Само сенки
 Shape	Форма
+Shape keys	Ключове за форма
 Sharp	Остър
 Show	Покажи
 Show Active Only	Показвай само активните
@@ -630,6 +646,7 @@ Sine	Синусоида
 Single	Единичен
 Size	Размер
 Size at the end	Размер в края
+Size over life	Размер през живота
 Skip parent	Пропусни родителя
 Sky Only	Само небе
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Двигателят извиква
 The export stopped	Експортът спря
 The first thing between two points	Първото между две точки
 The function {} is written twice	Функцията {} е записана два пъти
+The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
 The model's name cannot be used in a project	Името на модела не може да се използва в проект
 The navigation agent arrives	Агентът за навигация пристига
 The nodes of a group	Възлите на група
+The numbers of the other players	Номерата на другите играчи
 The player is missing: {}	Липсва плейърът: {}
 The project file keeps its name	Файлът на проекта запазва името си
 The project file stays where it is	Файлът на проекта остава където е
@@ -709,9 +728,11 @@ There is no node to paste	Няма възел за поставяне
 This button is pressed	Този бутон е натиснат
 This button is switched	Този бутон е превключен
 This folder has more files than are shown	Тази папка има повече файлове, отколкото се показват
+This game has joined the host	Тази игра се присъедини към домакина
 This node	Този възел
 This node is in no group	Този възел не е в група
 This platform has no player to export with	Тази платформа няма плейър, с който да се експортира
+This player's number	Номерът на този играч
 This script comes from another engine and does not run here	Този скрипт е от друг двигател и тук не работи
 This slider or bar changes	Този плъзгач или лента се променя
 This timer runs out	Този таймер изтича
@@ -725,6 +746,7 @@ Timer	Таймер
 Tint	Оцветяване
 To	До
 Toggle	Превключвател
+Tone curve	Тонална крива
 Top	Горе
 Top Left	Горе вляво
 Top Right	Горе вдясно

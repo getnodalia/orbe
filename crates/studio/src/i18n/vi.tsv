@@ -22,6 +22,8 @@ A direction from four actions	Một hướng từ bốn hành động
 A number at random between two	Một số ngẫu nhiên giữa hai số
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
 A script can call	Một script có thể gọi
+A value arrives from another player	Một giá trị đến từ người chơi khác
+ACES	ACES
 About {}	Giới thiệu về {}
 Absolute	Tuyệt đối
 Accessibility	Trợ năng
@@ -49,11 +51,14 @@ Always (Slow)	Luôn luôn (Chậm)
 Always Show	Luôn hiển thị
 Ambient light	Ánh sáng môi trường
 Amount	Số lượng
+An item of a list of several is picked or left	Một mục trong danh sách chọn nhiều được chọn hoặc bỏ
 An item of this list is chosen	Một mục trong danh sách này được chọn
 Anchors	Neo
 Angle	Góc
 Animating	Đang hoạt hình
 Animation	Hoạt ảnh
+Another player joins	Người chơi khác tham gia
+Another player leaves	Người chơi khác rời đi
 Another scene…	Cảnh khác…
 Another tab is shown	Một thẻ khác được hiển thị
 Any	Bất kỳ
@@ -65,6 +70,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cụm AreaLight3D
 Arrow	Mũi tên
 Assertive	Quyết đoán
+Assistant	Trợ lý
 At rest	Đang nghỉ
 At the end	Ở cuối
 At the end and expand	Ở cuối và mở rộng
@@ -153,6 +159,8 @@ Closed	Đã đóng
 Collision	Va chạm
 Colour	Màu
 Colour at the end	Màu ở cuối
+Colours at birth	Màu khi sinh ra
+Colours over life	Màu trong suốt vòng đời
 Columns	Cột
 Combine	Kết hợp
 Combine-Replace	Kết hợp-thay thế
@@ -261,6 +269,7 @@ Files	Tệp
 Fill	Tô đầy
 Fill (F)	Tô đầy (F)
 Fill and expand	Tô đầy và mở rộng
+Filmic	Điện ảnh
 Filter	Bộ lọc
 First frame	Khung hình đầu
 Fit	Vừa khít
@@ -326,6 +335,7 @@ High	Cao
 HingeJoint	HingeJoint
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
+Host a game that others can join	Mở ván chơi để người khác tham gia
 Humanoid	Hình người
 I-Beam	Con trỏ văn bản
 Idle	Nhàn rỗi
@@ -349,6 +359,8 @@ Inverse	Nghịch đảo
 Inverse Square	Bình phương nghịch đảo
 Is on	Đang bật
 It cannot be moved there	Không thể di chuyển đến đó
+Join the game of a host	Tham gia ván của một chủ phòng
+Joining the host did not work	Không vào được máy chủ phòng
 Joint	Khớp
 Jumps	Nhảy
 Keep	Giữ
@@ -370,6 +382,7 @@ Largest	Lớn nhất
 Last frame	Khung hình cuối
 Layer	Lớp
 Least braking	Phanh ít nhất
+Leave the network game	Rời ván chơi mạng
 Left	Trái
 Left Hand	Tay trái
 Left Wide	Trái rộng
@@ -550,6 +563,7 @@ Rectangle (R)	Hình chữ nhật (R)
 Red	Đỏ
 Redo	Làm lại
 ReflectionProbe Cluster	Cụm ReflectionProbe
+Reinhard	Reinhard
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
 Rename	Đổi tên
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Chọn một nút bên cạnh trình p
 Select a node to write its script	Chọn một nút để viết script của nó
 Select a node, put the playhead on a moment and press Add key	Chọn một nút, đặt đầu phát tại một thời điểm và nhấn Thêm khóa
 Self	Chính nó
+Send a value to the others, or to one	Gửi giá trị cho người khác, hoặc cho một người
 Shadow Atlas	Atlas bóng
 Shadows	Bóng
 Shadows Only	Chỉ bóng
 Shape	Hình
+Shape keys	Khóa hình dạng
 Sharp	Sắc nét
 Show	Hiển thị
 Show Active Only	Chỉ hiển thị những cái đang hoạt động
@@ -630,6 +646,7 @@ Sine	Sin
 Single	Đơn
 Size	Kích thước
 Size at the end	Kích thước ở cuối
+Size over life	Kích thước trong suốt vòng đời
 Skip parent	Bỏ qua cha
 Sky Only	Chỉ bầu trời
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Động cơ gọi
 The export stopped	Xuất đã dừng
 The first thing between two points	Điều đầu tiên giữa hai điểm
 The function {} is written twice	Hàm {} được viết hai lần
+The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
 The navigation agent arrives	Tác nhân điều hướng đến nơi
 The nodes of a group	Các nút của một nhóm
+The numbers of the other players	Số của những người chơi khác
 The player is missing: {}	Thiếu trình phát: {}
 The project file keeps its name	Tệp dự án giữ nguyên tên
 The project file stays where it is	Tệp dự án vẫn ở nguyên vị trí
@@ -709,9 +728,11 @@ There is no node to paste	Không có nút nào để dán
 This button is pressed	Nút này đang được nhấn
 This button is switched	Nút này đang được bật
 This folder has more files than are shown	Thư mục này có nhiều tệp hơn số được hiển thị
+This game has joined the host	Trò chơi này đã vào máy chủ phòng
 This node	Nút này
 This node is in no group	Nút này không thuộc nhóm nào
 This platform has no player to export with	Nền tảng này không có trình phát để xuất
+This player's number	Số của người chơi này
 This script comes from another engine and does not run here	Script này đến từ một động cơ khác và không chạy ở đây
 This slider or bar changes	Thanh trượt hoặc thanh này thay đổi
 This timer runs out	Bộ hẹn giờ này hết giờ
@@ -725,6 +746,7 @@ Timer	Bộ hẹn giờ
 Tint	Sắc thái
 To	Đến
 Toggle	Bật tắt
+Tone curve	Đường cong tông màu
 Top	Trên
 Top Left	Trên trái
 Top Right	Trên phải

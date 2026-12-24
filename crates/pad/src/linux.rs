@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use orbe_input::{Event, Input};
 
 use crate::map::{translate, Layout};
+use crate::share::Shared;
 
 /// `O_NONBLOCK`, the same on every processor Orbe is built for.
 const NONBLOCK: i32 = 0o4000;
@@ -83,6 +84,7 @@ pub(crate) struct Devices {
     folder: PathBuf,
     about: PathBuf,
     open: BTreeMap<u8, Device>,
+    shared: Shared,
     looked: Option<Instant>,
 }
 
@@ -98,6 +100,7 @@ impl Devices {
             folder,
             about,
             open: BTreeMap::new(),
+            shared: Shared::default(),
             looked: None,
         }
     }
@@ -138,10 +141,16 @@ impl Devices {
             self.look();
         }
         let mut events = Vec::new();
-        self.open.retain(|_, device| {
-            let there = device.read(&mut events);
+        let shared = &mut self.shared;
+        self.open.retain(|&n, device| {
+            let mut raw = Vec::new();
+            let there = device.read(&mut raw);
             if !there {
-                device.let_go(&mut events);
+                device.let_go(&mut raw);
+            }
+            // The pad of `js0` is the first one.
+            for event in raw {
+                shared.say(n + 1, event, &mut events);
             }
             there
         });
@@ -164,26 +173,22 @@ mod tests {
         let reports = [0, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0xff, 0x7f, 2, 0];
         std::fs::write(dir.join("js0"), reports).unwrap();
         let mut devices = Devices::in_folders(dir.clone(), dir.join("about"));
-        let top = Input::PadButton(3);
+        let button = |b, down| Event::Button {
+            input: Input::PadButton(b),
+            down,
+        };
+        let axis = |axis, value| Event::Axis { axis, value };
         assert_eq!(
             devices.events(),
             [
-                Event::Button {
-                    input: top,
-                    down: true
-                },
-                Event::Axis {
-                    axis: 0,
-                    value: 1.0
-                },
-                Event::Button {
-                    input: top,
-                    down: false
-                },
-                Event::Axis {
-                    axis: 0,
-                    value: 0.0
-                },
+                button(35, true),
+                button(3, true),
+                axis(16, 1.0),
+                axis(0, 1.0),
+                button(35, false),
+                button(3, false),
+                axis(16, 0.0),
+                axis(0, 0.0),
             ]
         );
         assert!(devices.open.is_empty());

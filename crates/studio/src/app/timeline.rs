@@ -595,7 +595,10 @@ impl Studio {
                         let r_key = r;
                         let r = if chosen || r_key.hovered() { 6.0 } else { 5.0 };
                         let does = lane.happening(key).map(|what| match what {
-                            Happening::Call(name) => format!("{}: {name}", tr("Call a function")),
+                            Happening::Call(name) => {
+                                let call = written_call(name, lane.arguments(key));
+                                format!("{}: {call}", tr("Call a function"))
+                            }
                             Happening::Play(file) => format!("{}: {file}", tr("Play a sound")),
                         });
                         ui.painter().add(egui::Shape::convex_polygon(
@@ -693,7 +696,7 @@ fn happening_field(
     };
     let Some((play, was)) = clip.lanes().get(lane).and_then(|l| {
         Some(match l.happening(key)? {
-            Happening::Call(name) => (false, name.to_string()),
+            Happening::Call(name) => (false, written_call(name, l.arguments(key))),
             Happening::Play(file) => (true, file.to_string()),
         })
     }) else {
@@ -726,13 +729,35 @@ fn happening_field(
         *typing = None;
         let typed = typed.trim();
         if !typed.is_empty() && typed != was {
-            let what = if play {
-                Happening::Play(typed)
-            } else {
-                Happening::Call(typed)
-            };
-            clip.change_happening(lane, key, what);
+            if play {
+                clip.change_happening(lane, key, Happening::Play(typed));
+            } else if let Some((name, args)) = read_call(typed) {
+                clip.change_happening(lane, key, Happening::Call(name));
+                clip.set_arguments(lane, key, args);
+            }
         }
+    }
+}
+
+/// A call as it is typed: the function, and in brackets what it is passed.
+fn written_call(name: &str, args: &[Variant]) -> String {
+    if args.is_empty() {
+        return name.to_string();
+    }
+    let args: Vec<String> = args.iter().map(Variant::to_text).collect();
+    format!("{name}({})", args.join(", "))
+}
+
+/// The function and arguments of a typed call; `None` when it cannot be read.
+fn read_call(typed: &str) -> Option<(&str, Vec<Variant>)> {
+    let Some((name, rest)) = typed.split_once('(') else {
+        return Some((typed, Vec::new()));
+    };
+    let inside = rest.trim_end().strip_suffix(')')?;
+    let name = name.trim();
+    match Variant::parse(&format!("[{inside}]")) {
+        Ok(Variant::Array(args)) if !name.is_empty() => Some((name, args)),
+        _ => None,
     }
 }
 
@@ -768,6 +793,18 @@ fn set(player: Handle<Node>, clips: Clips, dragging: bool) -> Action {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn calls_are_read_as_they_are_written() {
+        let args = vec![Variant::Int(5), Variant::Str("a, b)".into())];
+        let written = written_call("hit", &args);
+        assert_eq!(read_call(&written), Some(("hit", args)));
+        assert_eq!(read_call("stop"), Some(("stop", Vec::new())));
+        assert_eq!(read_call("stop()"), Some(("stop", Vec::new())));
+        assert_eq!(read_call("hit(5"), None);
+        assert_eq!(read_call("(5)"), None);
+        assert_eq!(read_call("hit(nonsense)"), None);
+    }
 
     #[test]
     fn tracks_name_nodes_from_the_players_parent() {

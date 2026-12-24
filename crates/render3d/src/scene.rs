@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Reads a scene tree into what the 3D rasteriser draws.
 
+use crate::csg_scene;
 use crate::environment::{self, Environment};
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
@@ -151,7 +152,7 @@ fn finite(m: &Mat4) -> bool {
     m.cols.iter().flatten().all(|v| v.is_finite())
 }
 
-fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
+pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
     let Some(Variant::Str(kind)) = tree.property(h, "mesh") else {
         return None;
     };
@@ -171,6 +172,30 @@ fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
         }
         _ => None,
     }
+}
+
+/// The surface a node's own properties describe.
+fn surface_of(tree: &SceneTree, h: Handle<Node>) -> Material {
+    let d = Material::default();
+    Material {
+        albedo: color(tree, h, "albedo").unwrap_or(d.albedo),
+        metallic: float(tree, h, "metallic")
+            .unwrap_or(d.metallic)
+            .clamp(0.0, 1.0),
+        roughness: float(tree, h, "roughness")
+            .unwrap_or(d.roughness)
+            .clamp(0.0, 1.0),
+        unlit: false,
+        emission: glow(tree, h),
+    }
+}
+
+/// Whether a CSG node is part of the solid of the node above it.
+fn inside_csg(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h)
+        .and_then(|n| n.parent())
+        .and_then(|p| tree.node(p))
+        .is_some_and(|n| csg_scene::is_csg(n.kind()))
 }
 
 /// The light a light node shines, along its -Z axis and from its place.
@@ -359,6 +384,8 @@ struct Pose {
     moved: Vec<Mat4>,
     /// The shape key weights the clip sets, by node.
     weights: Vec<(usize, Vec<f32>)>,
+    /// The weights the node's `shape_weights` sets for every shaped part, over the clip's.
+    set: Option<Vec<f32>>,
 }
 
 impl Pose {
@@ -370,6 +397,9 @@ impl Pose {
                 .map_or_else(|_| Arc::clone(&part.mesh), Arc::new)
         };
         let reshaped = part.shapes.as_ref().and_then(|shapes| {
+            if let Some(weights) = &self.set {
+                return Some(shapes.apply(weights));
+            }
             let node = shapes.node?;
             let (_, weights) = self.weights.iter().find(|(n, _)| *n == node)?;
             Some(shapes.apply(weights))
@@ -400,18 +430,50 @@ impl Pose {
 }
 
 /// The pose the node asks for: `model_animation` names the clip, `model_time` says when, and
-/// `model_loop` (on by default) whether it starts again.
+/// `model_loop` (on by default) whether it starts again. `shape_weights` sets the shape keys,
+/// with or without a clip.
 fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
-    let Some(Variant::Str(name)) = tree.property(h, "model_animation") else {
+    let set = shape_weights(tree, h);
+    let clip = match tree.property(h, "model_animation") {
+        Some(Variant::Str(name)) => {
+            let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
+            let time = float(tree, h, "model_time").unwrap_or(0.0);
+            model
+                .rig
+                .worlds_at(name, time, looping)
+                .zip(model.rig.pose(name, time, looping))
+                .map(|(worlds, moved)| (worlds, moved, model.rig.weights_at(name, time, looping)))
+        }
+        _ => None,
+    };
+    let (worlds, moved, weights) = match clip {
+        Some(clip) => clip,
+        None if set.is_some() => (model.rig.rest_worlds(), Vec::new(), Vec::new()),
+        None => return None,
+    };
+    Some(Pose {
+        worlds,
+        moved,
+        weights,
+        set,
+    })
+}
+
+/// The numbers of a node's `shape_weights`, when it has any.
+fn shape_weights(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<f32>> {
+    let Some(Variant::Array(items)) = tree.property(h, "shape_weights") else {
         return None;
     };
-    let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
-    let time = float(tree, h, "model_time").unwrap_or(0.0);
-    Some(Pose {
-        worlds: model.rig.worlds_at(name, time, looping)?,
-        moved: model.rig.pose(name, time, looping)?,
-        weights: model.rig.weights_at(name, time, looping),
-    })
+    let weights: Vec<f32> = items
+        .iter()
+        .take(orbe_gltf::MAX_SHAPES)
+        .map(|v| match v {
+            Variant::Float(f) => *f as f32,
+            Variant::Int(i) => *i as f32,
+            _ => 0.0,
+        })
+        .collect();
+    (!weights.is_empty()).then_some(weights)
 }
 
 /// The model files the scene's meshes name, each once.
@@ -425,6 +487,10 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
             },
             Some("Sprite3D") => [picture_of(tree, h), None],
+            Some("CSGMesh3D") if model_of(tree, h).is_some() => [model_of(tree, h), None],
+            Some(kind) if csg_scene::is_csg(kind) => {
+                [picture_of(tree, h), string_of(tree, h, "normal_map")]
+            }
             _ => [None, None],
         })
         .flatten()
@@ -435,16 +501,23 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
 /// same shape is made of. Empty for a node that draws nothing.
 pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
     let built;
-    let meshes: Vec<&Mesh> = match model_of(tree, h) {
-        Some(path) => models
-            .get(path)
-            .map_or(&[][..], |m| &m.parts)
-            .iter()
-            .map(|part| part.mesh.as_ref())
-            .collect(),
-        None => {
-            built = mesh_of(tree, h);
-            built.iter().collect()
+    let solid;
+    let kind = tree.node(h).map_or("", |n| n.kind());
+    let meshes: Vec<&Mesh> = if csg_scene::is_csg(kind) {
+        solid = csg_scene::parts(tree, h, models);
+        solid.iter().map(|part| part.mesh.as_ref()).collect()
+    } else {
+        match model_of(tree, h) {
+            Some(path) => models
+                .get(path)
+                .map_or(&[][..], |m| &m.parts)
+                .iter()
+                .map(|part| part.mesh.as_ref())
+                .collect(),
+            None => {
+                built = mesh_of(tree, h);
+                built.iter().collect()
+            }
         }
     };
     meshes
@@ -512,25 +585,28 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         }
                     }));
                 } else if let Some(mesh) = mesh_of(tree, h) {
-                    let d = Material::default();
                     scene.objects.push(Object {
                         mesh: Arc::new(mesh),
                         world,
-                        material: Material {
-                            albedo: color(tree, h, "albedo").unwrap_or(d.albedo),
-                            metallic: float(tree, h, "metallic")
-                                .unwrap_or(d.metallic)
-                                .clamp(0.0, 1.0),
-                            roughness: float(tree, h, "roughness")
-                                .unwrap_or(d.roughness)
-                                .clamp(0.0, 1.0),
-                            unlit: false,
-                            emission: glow(tree, h),
-                        },
+                        material: surface_of(tree, h),
                         skin: pictures(tree, h, models),
                         source: Some(h),
                     });
                 }
+            }
+            // The topmost node of a solid draws it whole.
+            kind if csg_scene::is_csg(kind) && !inside_csg(tree, h) => {
+                let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
+                let parts = csg_scene::parts(tree, h, models);
+                scene
+                    .objects
+                    .extend(parts.into_iter().take(room).map(|part| Object {
+                        mesh: part.mesh,
+                        world,
+                        material: surface_of(tree, part.wears),
+                        skin: pictures(tree, part.wears, models),
+                        source: Some(h),
+                    }));
             }
             "Sprite3D" if scene.objects.len() < MAX_OBJECTS => {
                 let model = picture_of(tree, h).and_then(|p| models.get(p));

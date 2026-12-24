@@ -10,7 +10,7 @@
     clippy::unreachable
 )]
 
-use orbe_core::{ResPath, Scheme, Variant};
+use orbe_core::{ResPath, Scheme};
 use orbe_export::Pack;
 use orbe_project::Project;
 use orbe_render::{Font, Texture, Textures, MAX_FONTS};
@@ -99,11 +99,7 @@ impl Content {
             .flat_map(|tree| {
                 tree.subtree(tree.root())
                     .into_iter()
-                    .flat_map(move |h| orbe_render::PICTURE_KEYS.map(|key| tree.property(h, key)))
-            })
-            .filter_map(|value| match value {
-                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
-                _ => None,
+                    .flat_map(move |h| orbe_render::picture_paths(tree, h))
             })
             .collect();
         for (n, value) in wanted.into_iter().enumerate() {
@@ -184,6 +180,10 @@ impl Content {
             &self.project.autoload,
         );
         game.set_model_clips(self.models.clip_lengths());
+        let models = self.models.clone();
+        game.set_shaper(Box::new(move |tree, h| {
+            orbe_render3d::node_triangles(tree, h, &models)
+        }));
         game
     }
 
@@ -277,6 +277,7 @@ fn load_font(pack: &Pack, folder: &[String], value: &str) -> Result<Font, String
 #[cfg(test)]
 mod tests {
     use super::*;
+    use orbe_core::Variant;
 
     fn png() -> Vec<u8> {
         include_bytes!("../../../misc/logo/hicolor/128x128/apps/dev.danielmiguelt.Orbe.png")

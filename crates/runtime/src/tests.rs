@@ -290,6 +290,7 @@ fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
             volume: 0.5,
             pan: 0.0,
             pitch: 1.0,
+            bus: String::new(),
             looping: true,
         }]
     );
@@ -1951,6 +1952,72 @@ fn a_signal_carries_several_values_and_a_one_shot_connection_is_heard_once() {
 }
 
 #[test]
+fn a_connection_hands_its_own_values_after_the_signals() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let script = "let count = 0\n\
+        fn _ready() { connect(\".\", \"hit\", \"on_hit\", [\"left\"]) }\n\
+        fn on_hit(power, side) { print(side + str(power)) }\n\
+        fn _process(delta) { count += 1\n if count == 2 { emit(\"hit\", 4) } }";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, orbe_input::InputMap::default());
+    for _ in 0..4 {
+        g.update(1.0 / 60.0);
+    }
+    assert_eq!(g.log(), ["left4"], "{:?}", g.failures());
+}
+
+#[test]
+fn a_run_that_lists_its_pictures_shows_each_for_its_time() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let s = t.add_child(root, "Hero", "AnimatedSprite2D").unwrap();
+    let shot = |x: f32, time: f64| {
+        Variant::Dict(
+            [
+                ("texture".to_string(), Variant::from("a.png")),
+                ("region".to_string(), Variant::rect([x, 0.0, 8.0, 8.0])),
+                ("time".to_string(), Variant::Float(time)),
+            ]
+            .into(),
+        )
+    };
+    let run = Variant::Dict(
+        [
+            (
+                "frames".to_string(),
+                Variant::Array(vec![shot(0.0, 2.0), shot(8.0, 1.0)]),
+            ),
+            ("fps".to_string(), Variant::Float(10.0)),
+            ("loop".to_string(), Variant::Bool(false)),
+        ]
+        .into(),
+    );
+    let runs = Variant::Dict([("walk".to_string(), run)].into());
+    t.set_property(s, "animations", runs).unwrap();
+    t.set_property(s, "animation", Variant::from("walk"))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    let left = |g: &Game| {
+        g.tree()
+            .property(s, "region_rect")
+            .and_then(Variant::as_rect)
+            .map(|r| r[0])
+    };
+    game.update(0.15);
+    assert_eq!(left(&game), Some(0.0));
+    game.update(0.1);
+    assert_eq!(left(&game), Some(8.0));
+    game.update(0.5);
+    assert_eq!(left(&game), Some(8.0));
+    assert_eq!(
+        game.tree().property(s, "playing"),
+        Some(&Variant::Bool(false))
+    );
+}
+
+#[test]
 fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let root = t.root();
@@ -2092,4 +2159,89 @@ fn _ready() {
     game.update(1.0 / 60.0);
     assert!(game.failures().is_empty(), "{:?}", game.failures());
     assert_eq!(game.log(), ["0", "[12, ana]", "none"]);
+}
+
+#[test]
+fn a_script_sets_the_volume_of_a_bus() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("set_bus_volume(\"Music\", 9)\nlet heard = bus_volume(\"Music\")\nlet other = bus_volume(\"Effects\")\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert_eq!(game.take_bus_volumes(), [("Music".to_string(), 4.0)]);
+    assert!(game.take_bus_volumes().is_empty());
+}
+
+#[test]
+fn two_games_meet_over_the_network_and_talk() {
+    let script = |body: &str| {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        t.set_property(root, "script", Variant::Str(body.to_string()))
+            .unwrap();
+        Game::new(t, InputMap::new())
+    };
+    let mut host = script(
+        "fn _ready() {\n print(\"port \" + str(net_host(0)))\n}\n\
+         fn _net_message(from, data) {\n print(str(from) + \" says \" + data)\n net_send(\"welcome\", from)\n}\n",
+    );
+    host.update(0.02);
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    let port = host.log()[0].strip_prefix("port ").unwrap().to_string();
+    let mut guest = script(&format!(
+        "fn _ready() {{\n net_join(\"127.0.0.1\", {port})\n}}\n\
+         fn _net_connected(id) {{\n net_send(\"hello from \" + str(net_id()))\n}}\n\
+         fn _net_message(from, data) {{\n print(data)\n}}\n"
+    ));
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if !guest.log().is_empty() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    assert!(guest.failures().is_empty(), "{:?}", guest.failures());
+    assert_eq!(host.log()[1], "2 says hello from 2");
+    assert_eq!(guest.log(), ["welcome"]);
+}
+
+#[test]
+fn a_list_of_several_picks_rows_with_ctrl_shift_and_space() {
+    let list = |mode: i64| {
+        let mut t = SceneTree::new("List", "ItemList").unwrap();
+        let r = t.root();
+        t.set_property(r, "size", Variant::Vec2(Vec2::new(100.0, 200.0)))
+            .unwrap();
+        t.set_property(r, "item_count", Variant::Int(5)).unwrap();
+        t.set_property(r, "select_mode", Variant::Int(mode))
+            .unwrap();
+        (Game::new(t, InputMap::new()), r)
+    };
+    let picked = |g: &Game, r| -> Vec<usize> {
+        (0..5)
+            .filter(|row| orbe_ui::row_is_picked(g.tree(), r, *row))
+            .collect()
+    };
+    let (mut g, r) = list(1);
+    // Rows are 26 high.
+    click_at(&mut g, 10.0, 30.0);
+    assert_eq!(picked(&g, r), [1]);
+    key_down(&mut g, "ArrowDown");
+    assert_eq!(picked(&g, r), [2], "the arrows move the mark");
+    key_down(&mut g, "Space");
+    assert_eq!(picked(&g, r), Vec::<usize>::new());
+
+    let (mut g, r) = list(2);
+    click_at(&mut g, 10.0, 30.0);
+    click_at(&mut g, 10.0, 90.0);
+    assert_eq!(picked(&g, r), [1, 3], "every click switches a row");
+    click_at(&mut g, 10.0, 30.0);
+    assert_eq!(picked(&g, r), [3]);
 }

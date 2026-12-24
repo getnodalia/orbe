@@ -22,6 +22,8 @@ A direction from four actions	네 가지 동작으로 정해지는 방향
 A number at random between two	두 값 사이의 임의의 숫자
 A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
 A script can call	스크립트에서 호출할 수 있음
+A value arrives from another player	다른 플레이어로부터 값이 도착함
+ACES	ACES
 About {}	{} 정보
 Absolute	절대
 Accessibility	접근성
@@ -49,11 +51,14 @@ Always (Slow)	항상 (느림)
 Always Show	항상 표시
 Ambient light	환경광
 Amount	양
+An item of a list of several is picked or left	다중 선택 목록의 항목이 선택되거나 해제됨
 An item of this list is chosen	이 목록에서 항목 하나가 선택됨
 Anchors	앵커
 Angle	각도
 Animating	애니메이션 재생 중
 Animation	애니메이션
+Another player joins	다른 플레이어가 참가함
+Another player leaves	다른 플레이어가 나감
 Another scene…	다른 씬…
 Another tab is shown	다른 탭이 표시됨
 Any	아무거나
@@ -65,6 +70,7 @@ AreaLight3D Atlas	AreaLight3D 아틀라스
 AreaLight3D Cluster	AreaLight3D 클러스터
 Arrow	화살표
 Assertive	적극적
+Assistant	어시스턴트
 At rest	정지 상태
 At the end	끝에서
 At the end and expand	끝에서 확장
@@ -153,6 +159,8 @@ Closed	닫힘
 Collision	충돌
 Colour	색
 Colour at the end	끝에서의 색
+Colours at birth	생성 시 색
+Colours over life	수명 동안의 색
 Columns	열
 Combine	결합
 Combine-Replace	결합-교체
@@ -261,6 +269,7 @@ Files	파일
 Fill	채우기
 Fill (F)	채우기 (F)
 Fill and expand	채우고 확장
+Filmic	필름
 Filter	필터
 First frame	첫 프레임
 Fit	맞춤
@@ -326,6 +335,7 @@ High	높음
 HingeJoint	HingeJoint
 Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
+Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
 Humanoid	휴머노이드
 I-Beam	I-빔
 Idle	대기
@@ -349,6 +359,8 @@ Inverse	역
 Inverse Square	역제곱
 Is on	켜짐
 It cannot be moved there	그곳으로는 이동할 수 없습니다
+Join the game of a host	호스트의 게임에 참가
+Joining the host did not work	호스트 참가에 실패함
 Joint	조인트
 Jumps	점프
 Keep	유지
@@ -370,6 +382,7 @@ Largest	가장 큼
 Last frame	마지막 프레임
 Layer	레이어
 Least braking	제동 최소
+Leave the network game	네트워크 게임 나가기
 Left	왼쪽
 Left Hand	왼손
 Left Wide	왼쪽 넓게
@@ -550,6 +563,7 @@ Rectangle (R)	직사각형 (R)
 Red	빨강
 Redo	다시 실행
 ReflectionProbe Cluster	ReflectionProbe 클러스터
+Reinhard	Reinhard
 Remove	제거
 Remove a point	점 제거
 Rename	이름 바꾸기
@@ -615,10 +629,12 @@ Select a node beside the player to key it	재생기 옆의 노드를 선택해 �
 Select a node to write its script	스크립트를 작성할 노드를 선택하세요
 Select a node, put the playhead on a moment and press Add key	노드를 선택하고, 재생 헤드를 특정 시점에 두고 키 추가를 누르세요
 Self	자기 자신
+Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
 Shadow Atlas	그림자 아틀라스
 Shadows	그림자
 Shadows Only	그림자만
 Shape	형태
+Shape keys	셰이프 키
 Sharp	날카롭게
 Show	표시
 Show Active Only	활성 항목만 표시
@@ -630,6 +646,7 @@ Sine	사인
 Single	단일
 Size	크기
 Size at the end	끝에서 크기
+Size over life	수명 동안의 크기
 Skip parent	부모 건너뛰기
 Sky Only	하늘만
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	엔진이 호출함
 The export stopped	내보내기가 중지됨
 The first thing between two points	두 점 사이에서 먼저 만나는 것
 The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
+The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
 The navigation agent arrives	내비게이션 에이전트가 도착함
 The nodes of a group	그룹의 노드들
+The numbers of the other players	다른 플레이어들의 번호
 The player is missing: {}	재생기가 없습니다: {}
 The project file keeps its name	프로젝트 파일은 이름을 유지함
 The project file stays where it is	프로젝트 파일은 제자리에 남음
@@ -709,9 +728,11 @@ There is no node to paste	붙여넣을 노드가 없습니다
 This button is pressed	이 버튼이 눌림
 This button is switched	이 버튼이 전환됨
 This folder has more files than are shown	이 폴더에는 표시된 것보다 파일이 많습니다
+This game has joined the host	이 게임이 호스트에 참가함
 This node	이 노드
 This node is in no group	이 노드는 어떤 그룹에도 속하지 않습니다
 This platform has no player to export with	이 플랫폼에는 내보낼 때 쓸 재생기가 없습니다
+This player's number	이 플레이어의 번호
 This script comes from another engine and does not run here	이 스크립트는 다른 엔진에서 왔으며 여기서는 실행되지 않습니다
 This slider or bar changes	이 슬라이더 또는 막대가 바뀜
 This timer runs out	이 타이머가 끝남
@@ -725,6 +746,7 @@ Timer	타이머
 Tint	틴트
 To	대상
 Toggle	전환
+Tone curve	톤 커브
 Top	위
 Top Left	왼쪽 위
 Top Right	오른쪽 위

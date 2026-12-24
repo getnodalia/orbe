@@ -217,6 +217,7 @@ fn connecting_writes_the_function_and_the_wire_as_one_step() {
     let button = e.add_node(root, "Button").unwrap();
     let wire = orbe_scene::Connection {
         once: false,
+        binds: Vec::new(),
         signal: "pressed".into(),
         target: "..".into(),
         function: "open".into(),
@@ -331,4 +332,26 @@ fn moving_several_nodes_is_one_undo_step() {
     assert!(e.undo());
     assert_eq!(e.tree().property(a, "position"), None);
     assert_eq!(e.tree().property(b, "position"), None);
+}
+
+#[test]
+fn a_batch_is_one_step_and_a_failed_one_leaves_nothing() -> Result<(), EditError> {
+    let mut editor = Editor::new()?;
+    let root = editor.tree().root();
+    editor.batch(|e| {
+        let a = e.add_node(root, "Node2D")?;
+        e.rename(a, "Player")
+    })?;
+    assert_eq!(editor.undo_depth(), 1);
+    let before = editor.to_text();
+    let failed: Result<(), EditError> = editor.batch(|e| {
+        e.add_node(root, "Node2D")?;
+        Err(EditError::NoSelection)
+    });
+    assert!(failed.is_err());
+    assert_eq!(editor.to_text(), before);
+    assert_eq!(editor.undo_depth(), 1);
+    assert!(editor.undo());
+    assert_eq!(editor.tree().len(), 1);
+    Ok(())
 }

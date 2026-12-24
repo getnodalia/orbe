@@ -5,13 +5,14 @@
 //! `explosiveness`, `lifetime_randomness`, `seed`, `emission_shape` (point, sphere, sphere surface,
 //! box), `emission_sphere_radius`, `emission_box_extents`, `direction`, `spread`, `gravity`,
 //! `initial_velocity_min/max`, `damping_min/max`, `scale_amount_min/max`, `scale_end`, `color` and
-//! `color_end`. Not yet: rotation, textures, curves and ramps, emission from meshes or rings, and
+//! `color_end`. Not yet: rotation, textures, emission from meshes or rings, and
 //! world-space trails.
 
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec3};
 use orbe_scene::{Node, SceneTree};
 
+use super::ramp::{tint, Curve, Ramp};
 use super::{clock, flag, lerp, num, pair, rand, MAX_PARTICLES, MIN_LIFETIME};
 
 /// The node kind this module simulates.
@@ -98,6 +99,9 @@ pub fn live_3d(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle3d> {
     let scale_end = num(tree, h, "scale_end", 1.0).clamp(0.0, 1000.0) as f32;
     let start_color = color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
     let end_color = color(tree, h, "color_end").unwrap_or(start_color);
+    let ramp = Ramp::read(tree, h, "color_ramp");
+    let born_ramp = Ramp::read(tree, h, "color_initial_ramp");
+    let curve = Curve::read(tree, h, "scale_amount_curve");
 
     for i in 0..amount {
         let offset = i as f64 * lifetime / amount as f64 * (1.0 - explosiveness);
@@ -157,12 +161,20 @@ pub fn live_3d(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle3d> {
             {
                 out.push(Particle3d {
                     position,
-                    scale: lerp(scale.0, scale.1, u(6)).max(0.0) * lerp(1.0, scale_end, lived),
-                    color: Color::new(
-                        lerp(start_color.r, end_color.r, lived),
-                        lerp(start_color.g, end_color.g, lived),
-                        lerp(start_color.b, end_color.b, lived),
-                        lerp(start_color.a, end_color.a, lived),
+                    scale: lerp(scale.0, scale.1, u(6)).max(0.0)
+                        * lerp(1.0, scale_end, lived)
+                        * curve.at(lived),
+                    color: tint(
+                        tint(
+                            Color::new(
+                                lerp(start_color.r, end_color.r, lived),
+                                lerp(start_color.g, end_color.g, lived),
+                                lerp(start_color.b, end_color.b, lived),
+                                lerp(start_color.a, end_color.a, lived),
+                            ),
+                            ramp.at(lived),
+                        ),
+                        born_ramp.at(u(8)),
                     ),
                 });
             }
@@ -182,6 +194,27 @@ mod tests {
             t.set_property(p, k, v.clone()).unwrap();
         }
         (t, p)
+    }
+
+    #[test]
+    fn ramps_and_curves_change_a_particle_over_its_life() {
+        let c = |r, g| Variant::Color(Color::new(r, g, 1.0, 1.0));
+        let points = [
+            orbe_math::Vec2::new(0.0, 2.0),
+            orbe_math::Vec2::new(1.0, 0.0),
+        ]
+        .map(Variant::Vec2);
+        let (mut t, p) = emitter(&[
+            ("amount", Variant::Int(1)),
+            ("color_ramp", Variant::Array(vec![c(1.0, 0.0), c(0.0, 1.0)])),
+            ("color_initial_ramp", Variant::Array(vec![c(0.5, 0.5)])),
+            ("scale_amount_curve", Variant::Array(points.to_vec())),
+        ]);
+        crate::advance(&mut t, p, 0.25);
+        let q = live_3d(&t, p)[0];
+        assert!((q.color.r - 0.375).abs() < 1.0e-3, "{q:?}");
+        assert!((q.color.g - 0.125).abs() < 1.0e-3 && q.color.b == 1.0);
+        assert!((q.scale - 1.5).abs() < 1.0e-3);
     }
 
     #[test]

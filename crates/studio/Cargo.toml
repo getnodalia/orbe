@@ -14,6 +14,10 @@ path = "src/main.rs"
 
 [dependencies]
 orbe-anim = { path = "../anim" }
+# The AI assistant's chat, providers and MCP door, shared by the Nodalia apps.
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
+png = "0.18"
+serde_json = "1"
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
@@ -40,7 +44,7 @@ orbe-speaker = { path = "../speaker" }
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "system_fonts", "wayland", "x11"] }
 egui = "0.37"
 rfd = "0.17"
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "45c9df5de2edf7a03a1d29723589c0b3a5e12562", features = ["egui", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui", "creator"] }
 # Orbe's icon in its three drawings, the choice between them and showing it in the dock.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
 # The loading banner (NDL), shared by the Engineering and Creator apps: nodalia-design#181.

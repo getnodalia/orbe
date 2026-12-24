@@ -22,6 +22,8 @@ A direction from four actions	Kierunek z czterech akcji
 A number at random between two	Losowa liczba między dwiema
 A scene cannot hold itself	Scena nie może zawierać samej siebie
 A script can call	Skrypt może wywołać
+A value arrives from another player	Przychodzi wartość od innego gracza
+ACES	ACES
 About {}	O {}
 Absolute	Bezwzględny
 Accessibility	Dostępność
@@ -49,11 +51,14 @@ Always (Slow)	Zawsze (wolno)
 Always Show	Zawsze pokazuj
 Ambient light	Światło otoczenia
 Amount	Ilość
+An item of a list of several is picked or left	Element listy wielokrotnego wyboru zostaje zaznaczony lub odznaczony
 An item of this list is chosen	Wybierany jest element tej listy
 Anchors	Kotwice
 Angle	Kąt
 Animating	Animowanie
 Animation	Animacja
+Another player joins	Dołącza inny gracz
+Another player leaves	Inny gracz wychodzi
 Another scene…	Inna scena…
 Another tab is shown	Pokazywana jest inna karta
 Any	Dowolny
@@ -65,6 +70,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Klaster AreaLight3D
 Arrow	Strzałka
 Assertive	Asertywny
+Assistant	Asystent
 At rest	W spoczynku
 At the end	Na końcu
 At the end and expand	Na końcu i rozwiń
@@ -153,6 +159,8 @@ Closed	Zamknięty
 Collision	Kolizja
 Colour	Kolor
 Colour at the end	Kolor na końcu
+Colours at birth	Kolory przy narodzinach
+Colours over life	Kolory w trakcie życia
 Columns	Kolumny
 Combine	Połącz
 Combine-Replace	Połącz-zastąp
@@ -261,6 +269,7 @@ Files	Pliki
 Fill	Wypełnij
 Fill (F)	Wypełnij (F)
 Fill and expand	Wypełnij i rozwiń
+Filmic	Filmowa
 Filter	Filtr
 First frame	Pierwsza klatka
 Fit	Dopasuj
@@ -326,6 +335,7 @@ High	Wysoki
 HingeJoint	HingeJoint
 Horizontal Resize	Zmiana rozmiaru w poziomie
 Horizontal Split	Podział poziomy
+Host a game that others can join	Załóż grę, do której inni mogą dołączyć
 Humanoid	Humanoidalny
 I-Beam	Kursor tekstowy
 Idle	Bezczynny
@@ -349,6 +359,8 @@ Inverse	Odwrotny
 Inverse Square	Odwrotność kwadratu
 Is on	Jest włączony
 It cannot be moved there	Nie można tam przenieść
+Join the game of a host	Dołącz do gry gospodarza
+Joining the host did not work	Nie udało się dołączyć do gospodarza
 Joint	Złącze
 Jumps	Skacze
 Keep	Zachowaj
@@ -370,6 +382,7 @@ Largest	Największy
 Last frame	Ostatnia klatka
 Layer	Warstwa
 Least braking	Najmniejsze hamowanie
+Leave the network game	Opuść grę sieciową
 Left	Lewy
 Left Hand	Lewa ręka
 Left Wide	Lewy szeroki
@@ -550,6 +563,7 @@ Rectangle (R)	Prostokąt (R)
 Red	Czerwony
 Redo	Ponów
 ReflectionProbe Cluster	Klaster ReflectionProbe
+Reinhard	Reinhard
 Remove	Usuń
 Remove a point	Usuń punkt
 Rename	Zmień nazwę
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Zaznacz węzeł obok odtwarzacza, aby 
 Select a node to write its script	Zaznacz węzeł, aby napisać jego skrypt
 Select a node, put the playhead on a moment and press Add key	Zaznacz węzeł, ustaw głowicę odtwarzania w danym momencie i naciśnij Dodaj klucz
 Self	Samego siebie
+Send a value to the others, or to one	Wyślij wartość do pozostałych lub do jednego
 Shadow Atlas	Atlas cieni
 Shadows	Cienie
 Shadows Only	Tylko cienie
 Shape	Kształt
+Shape keys	Klucze kształtu
 Sharp	Ostry
 Show	Pokaż
 Show Active Only	Pokazuj tylko aktywne
@@ -630,6 +646,7 @@ Sine	Sinusoidalny
 Single	Pojedynczy
 Size	Rozmiar
 Size at the end	Rozmiar na końcu
+Size over life	Rozmiar w trakcie życia
 Skip parent	Pomiń rodzica
 Sky Only	Tylko niebo
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Silnik wywołuje
 The export stopped	Eksport został zatrzymany
 The first thing between two points	Pierwsza rzecz między dwoma punktami
 The function {} is written twice	Funkcja {} jest zapisana dwa razy
+The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
 The navigation agent arrives	Agent nawigacji dociera
 The nodes of a group	Węzły grupy
+The numbers of the other players	Numery pozostałych graczy
 The player is missing: {}	Brak odtwarzacza: {}
 The project file keeps its name	Plik projektu zachowuje nazwę
 The project file stays where it is	Plik projektu pozostaje tam, gdzie jest
@@ -709,9 +728,11 @@ There is no node to paste	Brak węzła do wklejenia
 This button is pressed	Ten przycisk jest wciśnięty
 This button is switched	Ten przycisk jest przełączony
 This folder has more files than are shown	Ten folder ma więcej plików, niż jest pokazanych
+This game has joined the host	Ta gra dołączyła do gospodarza
 This node	Ten węzeł
 This node is in no group	Ten węzeł nie należy do żadnej grupy
 This platform has no player to export with	Ta platforma nie ma odtwarzacza do eksportu
+This player's number	Numer tego gracza
 This script comes from another engine and does not run here	Ten skrypt pochodzi z innego silnika i tutaj nie działa
 This slider or bar changes	Ten suwak lub pasek się zmienia
 This timer runs out	Ten licznik się kończy
@@ -725,6 +746,7 @@ Timer	Licznik czasu
 Tint	Odcień
 To	Do
 Toggle	Przełącz
+Tone curve	Krzywa tonalna
 Top	Góra
 Top Left	Lewy górny
 Top Right	Prawy górny

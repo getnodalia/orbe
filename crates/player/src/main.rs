@@ -207,6 +207,8 @@ struct Running {
     reported: usize,
     texture: Option<egui::TextureHandle>,
     speaker: Option<orbe_speaker::Speaker>,
+    /// Bus volumes set while there is no sound output yet.
+    bus_volumes: Vec<(String, f32)>,
     pads: orbe_pad::Pads,
     /// The sounds already copied out of the pack, by name.
     sounds: HashMap<String, Arc<[u8]>>,
@@ -240,6 +242,7 @@ impl Player {
                 reported: 0,
                 texture: None,
                 speaker: None,
+                bus_volumes: Vec::new(),
                 sounds: HashMap::new(),
                 last_error,
                 shown: None,
@@ -269,7 +272,16 @@ impl Running {
     /// Starts the sounds the game asked for, opening the sound output the first time; whatever
     /// goes wrong becomes the last error.
     fn play_sounds(&mut self) {
-        for request in self.game.take_sounds() {
+        let buses = self.game.take_bus_volumes();
+        let requests = self.game.take_sounds();
+        if let Some(speaker) = &self.speaker {
+            for (name, volume) in &buses {
+                speaker.set_bus_volume(name, *volume);
+            }
+        } else {
+            self.bus_volumes.extend(buses);
+        }
+        for request in requests {
             let (name, bytes) = match self.content.sound(&request.stream) {
                 Ok(found) => found,
                 Err(e) => {
@@ -279,7 +291,13 @@ impl Running {
             };
             if self.speaker.is_none() {
                 match orbe_speaker::Speaker::open() {
-                    Ok(speaker) => self.speaker = Some(speaker),
+                    Ok(speaker) => {
+                        // What was set before there was anything to hear.
+                        for (name, volume) in std::mem::take(&mut self.bus_volumes) {
+                            speaker.set_bus_volume(&name, volume);
+                        }
+                        self.speaker = Some(speaker);
+                    }
                     Err(e) => {
                         self.last_error = Some(e);
                         return;
@@ -295,8 +313,14 @@ impl Running {
                 }
             };
             if let Some(speaker) = &self.speaker {
-                let (volume, pan) = (request.volume, request.pan);
-                speaker.play_bytes(&name, data, volume, pan, request.pitch, request.looping);
+                let how = orbe_speaker::How {
+                    volume: request.volume,
+                    pan: request.pan,
+                    pitch: request.pitch,
+                    looping: request.looping,
+                    bus: request.bus,
+                };
+                speaker.play_bytes(&name, data, how);
             }
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {

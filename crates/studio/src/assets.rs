@@ -3,7 +3,6 @@
 //! thread. A model file that changes on disk (saved again from Relieve, say) is read again.
 
 use egui::Context;
-use orbe_core::Variant;
 use orbe_core::{ResPath, Scheme};
 use orbe_render::{Font, Texture, Textures};
 use orbe_render3d::{model_paths, Model3d, Models};
@@ -369,14 +368,8 @@ impl Assets {
         self.scanned = Some(stamp);
         let mut wanted: BTreeSet<(&str, bool)> = BTreeSet::new();
         for h in tree.subtree(tree.root()) {
-            let keys = orbe_render::PICTURE_KEYS.map(|k| (k, false));
-            for (key, font) in keys {
-                if let Some(Variant::Str(s)) = tree.property(h, key) {
-                    if !s.is_empty() {
-                        wanted.insert((s.as_str(), font));
-                    }
-                }
-            }
+            let pictures = orbe_render::picture_paths(tree, h);
+            wanted.extend(pictures.into_iter().map(|s| (s, false)));
             wanted.extend(orbe_render::font(tree, h).map(|s| (s, true)));
         }
         for (value, font) in wanted {

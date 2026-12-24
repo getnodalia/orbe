@@ -17,7 +17,8 @@
 //! rectangle, ring), `emission_sphere_radius`, `emission_rect_extents`, `emission_ring_radius`,
 //! `emission_ring_inner_radius`, `direction`, `spread`, `gravity`, `initial_velocity_min/max`,
 //! `angle_min/max`, `angular_velocity_min/max` (degrees), `scale_amount_min/max` and `color`.
-//! Not yet: textures, curves and ramps, damping and accelerations, hue variation, animation,
+//! `color_ramp`, `color_initial_ramp` and `scale_amount_curve` (see `ramp`).
+//! Not yet: textures, accelerations, hue variation, animation,
 //! emission from point lists, and world-space trails (particles always follow the node).
 //! Everything read is hostile: numbers are clamped and `amount` is capped.
 
@@ -25,7 +26,9 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2};
 use orbe_scene::{Node, SceneTree};
 
+mod ramp;
 mod three;
+use ramp::{tint, Curve, Ramp};
 pub use three::{live_3d, Particle3d, KIND_3D};
 /// The 2D emitter meant for the graphics card, simulated like [`KIND`].
 pub const GPU_KIND: &str = "GPUParticles2D";
@@ -88,6 +91,9 @@ pub struct Emitter {
     color_end: Option<Color>,
     /// How many times its size a particle has become when it dies.
     scale_end: f32,
+    ramp: Ramp,
+    born: Ramp,
+    curve: Curve,
     damping: (f32, f32),
 }
 
@@ -185,6 +191,9 @@ impl Emitter {
                 _ => None,
             },
             scale_end: num(tree, h, "scale_end", 1.0).clamp(0.0, 1000.0) as f32,
+            ramp: Ramp::read(tree, h, "color_ramp"),
+            born: Ramp::read(tree, h, "color_initial_ramp"),
+            curve: Curve::read(tree, h, "scale_amount_curve"),
             damping: pair(tree, h, "damping_min", "damping_max", 0.0),
         })
     }
@@ -279,7 +288,8 @@ impl Emitter {
                     + lerp(self.angular.0, self.angular.1, u(5)).to_radians() * age;
                 let lived = (f64::from(age) / life).clamp(0.0, 1.0) as f32;
                 let scale = lerp(self.scale.0, self.scale.1, u(6)).max(0.0)
-                    * lerp(1.0, self.scale_end, lived);
+                    * lerp(1.0, self.scale_end, lived)
+                    * self.curve.at(lived);
                 let color = self.color_end.map_or(self.color, |end| {
                     Color::new(
                         lerp(self.color.r, end.r, lived),
@@ -288,6 +298,7 @@ impl Emitter {
                         lerp(self.color.a, end.a, lived),
                     )
                 });
+                let color = tint(tint(color, self.ramp.at(lived)), self.born.at(u(8)));
                 if position.is_finite() && rotation.is_finite() {
                     out.push(Particle {
                         position,

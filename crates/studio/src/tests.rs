@@ -1683,6 +1683,7 @@ fn a_signal_is_connected_from_the_inspector_and_runs_in_the_game() {
         button,
         orbe_scene::Connection {
             once: false,
+            binds: Vec::new(),
             signal: "pressed".into(),
             target: "..".into(),
             function: "open".into(),

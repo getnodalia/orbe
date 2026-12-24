@@ -56,12 +56,12 @@ pub use controls::{
     field_caret, field_first, grabbed_fraction, grabber, shown, Range, ARROWS, CHECK_GAP,
     FIELD_PADDING, GRABBER,
 };
-pub use text::{wrap, Wrap, MAX_WRAP_CHARS};
+pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, theme_color, theme_style, Style};
 pub use views::{
-    current_tab, is_shown, list_scroll, pages, row_count, row_folds, row_height, row_indent,
-    row_is_folded, row_level, row_text, rows_shown, scroll, tab_height, tab_tops, tabs, Scroll,
-    Tab, BAR, INDENT, MAX_ROWS, TAB_PADDING,
+    current_tab, is_shown, list_scroll, pages, picking, row_count, row_folds, row_height,
+    row_indent, row_is_folded, row_is_picked, row_level, row_text, rows_shown, scroll, tab_height,
+    tab_tops, tabs, Picking, Scroll, Tab, BAR, INDENT, MAX_ROWS, TAB_PADDING,
 };
 
 use orbe_core::{Handle, Variant};

@@ -22,6 +22,8 @@ A direction from four actions	En retning fra fire handlinger
 A number at random between two	Et tilfældigt tal mellem to
 A scene cannot hold itself	En scene kan ikke indeholde sig selv
 A script can call	Et script kan kalde
+A value arrives from another player	En værdi ankommer fra en anden spiller
+ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tilgængelighed
@@ -49,11 +51,14 @@ Always (Slow)	Altid (langsom)
 Always Show	Vis altid
 Ambient light	Omgivende lys
 Amount	Mængde
+An item of a list of several is picked or left	Et element på en liste med flere valg markeres eller fravælges
 An item of this list is chosen	Et element fra denne liste vælges
 Anchors	Ankre
 Angle	Vinkel
 Animating	Animerer
 Animation	Animation
+Another player joins	En anden spiller kommer med
+Another player leaves	En anden spiller forlader spillet
 Another scene…	En anden scene…
 Another tab is shown	En anden fane vises
 Any	Enhver
@@ -65,6 +70,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klynge
 Arrow	Pil
 Assertive	Assertiv
+Assistant	Assistent
 At rest	I hvile
 At the end	Til sidst
 At the end and expand	Til sidst og udvid
@@ -153,6 +159,8 @@ Closed	Lukket
 Collision	Kollision
 Colour	Farve
 Colour at the end	Farve til sidst
+Colours at birth	Farver ved fødslen
+Colours over life	Farver gennem livet
 Columns	Kolonner
 Combine	Kombinér
 Combine-Replace	Kombinér-erstat
@@ -261,6 +269,7 @@ Files	Filer
 Fill	Udfyld
 Fill (F)	Udfyld (F)
 Fill and expand	Udfyld og udvid
+Filmic	Filmisk
 Filter	Filter
 First frame	Første billedramme
 Fit	Tilpas
@@ -326,6 +335,7 @@ High	Høj
 HingeJoint	HingeJoint
 Horizontal Resize	Vandret størrelsesændring
 Horizontal Split	Vandret opdeling
+Host a game that others can join	Vær vært for et spil, andre kan være med i
 Humanoid	Humanoid
 I-Beam	I-bjælke
 Idle	Inaktiv
@@ -349,6 +359,8 @@ Inverse	Omvendt
 Inverse Square	Omvendt kvadrat
 Is on	Er tændt
 It cannot be moved there	Den kan ikke flyttes derhen
+Join the game of a host	Deltag i en værts spil
+Joining the host did not work	Det lykkedes ikke at koble på værten
 Joint	Led
 Jumps	Hopper
 Keep	Behold
@@ -370,6 +382,7 @@ Largest	Største
 Last frame	Sidste billedramme
 Layer	Lag
 Least braking	Mindste opbremsning
+Leave the network game	Forlad netværksspillet
 Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
@@ -550,6 +563,7 @@ Rectangle (R)	Rektangel (R)
 Red	Rød
 Redo	Gentag
 ReflectionProbe Cluster	ReflectionProbe-klynge
+Reinhard	Reinhard
 Remove	Fjern
 Remove a point	Fjern et punkt
 Rename	Omdøb
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Vælg en node ved siden af afspilleren
 Select a node to write its script	Vælg en node for at skrive dens script
 Select a node, put the playhead on a moment and press Add key	Vælg en node, sæt afspilningshovedet på et øjeblik, og tryk på Tilføj nøgle
 Self	Selv
+Send a value to the others, or to one	Send en værdi til de andre eller til én
 Shadow Atlas	Skyggeatlas
 Shadows	Skygger
 Shadows Only	Kun skygger
 Shape	Form
+Shape keys	Formnøgler
 Sharp	Skarp
 Show	Vis
 Show Active Only	Vis kun aktive
@@ -630,6 +646,7 @@ Sine	Sinus
 Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til sidst
+Size over life	Størrelse gennem livet
 Skip parent	Spring forælder over
 Sky Only	Kun himmel
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Motoren kalder
 The export stopped	Eksporten stoppede
 The first thing between two points	Det første mellem to punkter
 The function {} is written twice	Funktionen {} er skrevet to gange
+The host is gone	Værten er væk
 The layer holds no more tiles	Laget har ikke flere fliser
 The model's name cannot be used in a project	Modellens navn kan ikke bruges i et projekt
 The navigation agent arrives	Navigationsagenten ankommer
 The nodes of a group	Noderne i en gruppe
+The numbers of the other players	De andre spilleres numre
 The player is missing: {}	Afspilleren mangler: {}
 The project file keeps its name	Projektfilen beholder sit navn
 The project file stays where it is	Projektfilen bliver, hvor den er
@@ -709,9 +728,11 @@ There is no node to paste	Der er ingen node at indsætte
 This button is pressed	Denne knap er trykket ned
 This button is switched	Denne knap er slået til
 This folder has more files than are shown	Denne mappe har flere filer, end der vises
+This game has joined the host	Dette spil er koblet på værten
 This node	Denne node
 This node is in no group	Denne node er i ingen gruppe
 This platform has no player to export with	Denne platform har ingen afspiller at eksportere med
+This player's number	Denne spillers nummer
 This script comes from another engine and does not run here	Dette script kommer fra en anden motor og kører ikke her
 This slider or bar changes	Denne skyder eller bjælke ændrer sig
 This timer runs out	Denne timer løber ud
@@ -725,6 +746,7 @@ Timer	Timer
 Tint	Farvetone
 To	Til
 Toggle	Skift
+Tone curve	Tonekurve
 Top	Top
 Top Left	Øverst til venstre
 Top Right	Øverst til højre

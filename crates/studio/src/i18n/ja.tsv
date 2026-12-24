@@ -22,6 +22,8 @@ A direction from four actions	4つのアクションからの方向
 A number at random between two	2つの間のランダムな数
 A scene cannot hold itself	シーンは自分自身を含めることができません
 A script can call	スクリプトから呼び出せるもの
+A value arrives from another player	別のプレイヤーから値が届く
+ACES	ACES
 About {}	{}について
 Absolute	絶対
 Accessibility	アクセシビリティ
@@ -49,11 +51,14 @@ Always (Slow)	常に（低速）
 Always Show	常に表示
 Ambient light	環境光
 Amount	量
+An item of a list of several is picked or left	複数選択リストの項目が選択または解除される
 An item of this list is chosen	このリストの項目が選ばれる
 Anchors	アンカー
 Angle	角度
 Animating	アニメーション中
 Animation	アニメーション
+Another player joins	別のプレイヤーが参加
+Another player leaves	別のプレイヤーが退出
 Another scene…	別のシーン…
 Another tab is shown	別のタブが表示される
 Any	任意
@@ -65,6 +70,7 @@ AreaLight3D Atlas	AreaLight3D アトラス
 AreaLight3D Cluster	AreaLight3D クラスター
 Arrow	矢印
 Assertive	強い通知
+Assistant	アシスタント
 At rest	静止時
 At the end	終了時
 At the end and expand	終了時に広げる
@@ -153,6 +159,8 @@ Closed	閉
 Collision	衝突
 Colour	色
 Colour at the end	終了時の色
+Colours at birth	生成時の色
+Colours over life	寿命中の色
 Columns	列
 Combine	結合
 Combine-Replace	結合して置換
@@ -261,6 +269,7 @@ Files	ファイル
 Fill	塗りつぶし
 Fill (F)	塗りつぶし (F)
 Fill and expand	塗りつぶして広げる
+Filmic	フィルミック
 Filter	フィルター
 First frame	最初のフレーム
 Fit	フィット
@@ -326,6 +335,7 @@ High	高
 HingeJoint	HingeJoint
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
+Host a game that others can join	他の人が参加できるゲームを開く
 Humanoid	ヒューマノイド
 I-Beam	Iビーム
 Idle	アイドル
@@ -349,6 +359,8 @@ Inverse	逆
 Inverse Square	逆二乗
 Is on	オンかどうか
 It cannot be moved there	そこには移動できません
+Join the game of a host	ホストのゲームに参加する
+Joining the host did not work	ホストへの参加に失敗した
 Joint	ジョイント
 Jumps	ジャンプ
 Keep	保持
@@ -370,6 +382,7 @@ Largest	最大
 Last frame	最後のフレーム
 Layer	レイヤー
 Least braking	最小ブレーキ
+Leave the network game	ネットワークゲームから抜ける
 Left	左
 Left Hand	左手
 Left Wide	左（幅いっぱい）
@@ -550,6 +563,7 @@ Rectangle (R)	長方形 (R)
 Red	赤
 Redo	やり直し
 ReflectionProbe Cluster	ReflectionProbe クラスター
+Reinhard	Reinhard
 Remove	削除
 Remove a point	点を削除
 Rename	名前を変更
@@ -615,10 +629,12 @@ Select a node beside the player to key it	プレーヤーの横にあるノー�
 Select a node to write its script	スクリプトを書くノードを選択
 Select a node, put the playhead on a moment and press Add key	ノードを選び、再生ヘッドを時点に合わせて「キーを追加」を押す
 Self	自身
+Send a value to the others, or to one	他の全員または一人に値を送る
 Shadow Atlas	影アトラス
 Shadows	影
 Shadows Only	影のみ
 Shape	形状
+Shape keys	シェイプキー
 Sharp	シャープ
 Show	表示
 Show Active Only	有効なものだけ表示
@@ -630,6 +646,7 @@ Sine	正弦
 Single	単一
 Size	サイズ
 Size at the end	終了時のサイズ
+Size over life	寿命中のサイズ
 Skip parent	親をスキップ
 Sky Only	空のみ
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	エンジンが呼び出す
 The export stopped	エクスポートが停止しました
 The first thing between two points	2点の間で最初に現れるもの
 The function {} is written twice	関数 {} が2回定義されています
+The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
 The navigation agent arrives	ナビゲーションエージェントが到着する
 The nodes of a group	グループのノード
+The numbers of the other players	他のプレイヤーの番号
 The player is missing: {}	プレーヤーが見つかりません: {}
 The project file keeps its name	プロジェクトファイルは名前を維持する
 The project file stays where it is	プロジェクトファイルはその場所に残る
@@ -709,9 +728,11 @@ There is no node to paste	貼り付けるノードがありません
 This button is pressed	このボタンが押された
 This button is switched	このボタンが切り替えられた
 This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります
+This game has joined the host	このゲームがホストに参加した
 This node	このノード
 This node is in no group	このノードはどのグループにも属していません
 This platform has no player to export with	このプラットフォームにはエクスポート用のプレーヤーがありません
+This player's number	このプレイヤーの番号
 This script comes from another engine and does not run here	このスクリプトは別のエンジン由来のため、ここでは実行されません
 This slider or bar changes	このスライダーまたはバーが変わる
 This timer runs out	このタイマーが終了する
@@ -725,6 +746,7 @@ Timer	タイマー
 Tint	ティント
 To	終点
 Toggle	切り替え
+Tone curve	トーンカーブ
 Top	上
 Top Left	左上
 Top Right	右上

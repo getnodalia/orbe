@@ -30,7 +30,7 @@
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
 //! [`Game::take_sounds`] hands the requests to the front end). A node with an `instance` property
-//! holds another scene, and scripts add, remove and switch scenes (see the `spawning` module). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
+//! holds another scene, and scripts add, remove and switch scenes (see the `spawning` module). Nodes of kind `Area2D` and `Area3D` report what overlaps them and call `_entered`/`_exited` (see the `areas` module). Buttons, sliders, text fields, numbers, drop-downs, scrolled views, tabs and lists answer the mouse and the keyboard and call their own script's `_pressed()`, `_toggled(on)`, `_value_changed(value)`, `_text_changed(text)`, `_text_submitted(text)`, `_tab_changed(tab)`, `_dragged(offset)`, `_item_selected(row)`, `_multi_selected(row)` and `_item_activated(row)` (see the `controls` module). `CPUParticles2D` emitters run on game time (see `orbe-particles`). Nodes of kind `Timer` count down in game time and call their own script's `_timeout()` (see the `timers` module). Nodes of kind `NavigationAgent2D` and `NavigationAgent3D` find their way across the regions of the scene and call `_path_changed()`, `_waypoint_reached(position)`, `_target_reached()`, `_navigation_finished()` and `_velocity_computed(velocity)` (see the `navigation` module). Bodies are simulated by `orbe-physics` and `orbe-physics3d` (see the
 //! `bodies` module for their kinds and properties, `joints` for what ties them together, `characters` for those a script moves and `rays` for `RayCast2D` and `RayCast3D`), and animations added with [`Game::play_animation`]
 //! move node properties every update, before scripts run.
 
@@ -48,16 +48,19 @@ mod globals;
 mod joints;
 mod motion;
 mod navigation;
+mod network;
 mod rays;
 mod remote;
 mod rows;
 mod saves;
+mod solids;
 mod sound;
 mod space;
 mod spawning;
 mod tiles;
 mod timers;
 mod tweens;
+mod vehicles;
 mod writing;
 
 pub use animation::decode_animation;
@@ -78,6 +81,7 @@ use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
 use orbe_script::{Host, Script, ScriptError, Stop, Vm};
+pub use solids::Shaper;
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
@@ -162,6 +166,8 @@ pub struct Game {
     seed: u64,
     tweens: tweens::Tweens,
     saves: saves::Saves,
+    shaper: Option<Shaper>,
+    net: orbe_net::Net,
 }
 
 /// The view of the game a running script gets.
@@ -179,6 +185,8 @@ struct NodeHost<'a> {
     seed: &'a mut u64,
     tweens: &'a mut tweens::Tweens,
     saves: &'a mut saves::Saves,
+    sounds: &'a mut Sounds,
+    net: &'a mut orbe_net::Net,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -283,6 +291,11 @@ impl Host for NodeHost<'_> {
             _ => None,
         };
         let bad = || Some(Err(format!("{name}: wrong arguments")));
+        if name.starts_with("net_") {
+            if let Some(done) = network::call(self.net, name, args) {
+                return Some(done);
+            }
+        }
         match (name, args.len()) {
             ("after", 2) => {
                 let (Some(seconds), Some(Variant::Str(function))) =
@@ -328,6 +341,25 @@ impl Host for NodeHost<'_> {
                         .tween(h, key, from, to.clone(), seconds, ease)
                         .map(|()| Variant::Nil),
                 )
+            }
+            ("set_bus_volume", 2) => {
+                let (Some(Variant::Str(bus)), Some(volume)) =
+                    (args.first(), args.get(1).and_then(number))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.sounds
+                        .set_bus(bus, volume)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_bus_volume: {e}")),
+                )
+            }
+            ("bus_volume", 1) => {
+                let Some(Variant::Str(bus)) = args.first() else {
+                    return bad();
+                };
+                Some(Ok(Variant::Float(f64::from(self.sounds.bus(bus)))))
             }
             ("save", 2) => {
                 let (Some(Variant::Str(name)), Some(value)) = (args.first(), args.get(1)) else {
@@ -563,6 +595,15 @@ impl Game {
         self.saves.set_folder(folder);
     }
 
+    /// Says how the triangles of a CSG solid are had, so those with `use_collision` are stood on
+    /// and bumped into, now and in the scenes that come later.
+    pub fn set_shaper(&mut self, shaper: Shaper) {
+        for h in self.tree.subtree(self.tree.root()) {
+            solids::make(&mut self.tree, &shaper, h);
+        }
+        self.shaper = Some(shaper);
+    }
+
     /// Says how long the animations of the models last, so that one that does not loop can
     /// stop and call `_animation_finished`.
     pub fn set_model_clips(&mut self, clips: ClipLengths) {
@@ -612,6 +653,8 @@ impl Game {
                 .map_or(0, |d| d.as_nanos() as u64),
             tweens: tweens::Tweens::default(),
             saves: saves::Saves::default(),
+            shaper: None,
+            net: orbe_net::Net::default(),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -655,6 +698,9 @@ impl Game {
         for &h in nodes {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
+            if let Some(shaper) = &self.shaper {
+                solids::make(&mut self.tree, shaper, h);
+            }
             listeners(&mut self.tree, h, "ready", &[], &mut self.orders.mail);
             let Some(Variant::Str(source)) = self.tree.property(h, "script") else {
                 continue;
@@ -963,6 +1009,7 @@ impl Game {
         }
         called.extend(found);
         called.extend(heard);
+        let online: Vec<_> = self.net.poll().into_iter().map(network::called).collect();
         self.each_script(dt, |node, first, vm, host| {
             if first {
                 vm.run(host)?;
@@ -992,6 +1039,11 @@ impl Game {
                     vm.call(signal.name, signal.arg.as_slice(), host)?;
                 }
             }
+            for (name, args) in &online {
+                if vm.has_function(name) {
+                    vm.call(name, args, host)?;
+                }
+            }
             if vm.has_function("_process") {
                 vm.call("_process", &[Variant::Float(dt)], host)?;
             }
@@ -1006,6 +1058,7 @@ impl Game {
                 Ok(())
             });
             touched.extend(self.flat.step(&mut self.tree));
+            vehicles::drive(&mut self.deep.bodies, &mut self.tree);
             touched.extend(self.deep.step(&mut self.tree));
         }
         self.sounds.step(&mut self.tree, self.seen);
@@ -1063,6 +1116,8 @@ impl Game {
                 seed: &mut self.seed,
                 tweens: &mut self.tweens,
                 saves: &mut self.saves,
+                sounds: &mut self.sounds,
+                net: &mut self.net,
                 time: self.time,
                 delta,
             };
@@ -1091,6 +1146,11 @@ impl Game {
     /// it was reached in is carried out to the end.
     pub fn take_stop(&mut self) -> Option<(String, Stop)> {
         self.stopped.take()
+    }
+
+    /// The bus volumes scripts set since the last call, to be applied before the sounds.
+    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
+        self.sounds.take_buses()
     }
 
     /// The sounds asked for since the last call, oldest first.

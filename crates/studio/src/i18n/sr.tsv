@@ -22,6 +22,8 @@ A direction from four actions	Смер из четири радње
 A number at random between two	Насумични број између два
 A scene cannot hold itself	Сцена не може да садржи саму себе
 A script can call	Скрипта може да позове
+A value arrives from another player	Стиже вредност од другог играча
+ACES	ACES
 About {}	О апликацији {}
 Absolute	Апсолутно
 Accessibility	Приступачност
@@ -49,11 +51,14 @@ Always (Slow)	Увек (споро)
 Always Show	Увек прикажи
 Ambient light	Амбијентално светло
 Amount	Количина
+An item of a list of several is picked or left	Ставка листе са вишеструким избором се означи или одзначи
 An item of this list is chosen	Бира се једна ставка са списка
 Anchors	Сидра
 Angle	Угао
 Animating	Анимира се
 Animation	Анимација
+Another player joins	Придружује се други играч
+Another player leaves	Други играч одлази
 Another scene…	Друга сцена…
 Another tab is shown	Приказује се друга картица
 Any	Било који
@@ -65,6 +70,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Arrow	Стрелица
 Assertive	Асертивно
+Assistant	Асистент
 At rest	Мирује
 At the end	На крају
 At the end and expand	На крају и растегни
@@ -153,6 +159,8 @@ Closed	Затворено
 Collision	Судар
 Colour	Боја
 Colour at the end	Боја на крају
+Colours at birth	Боје при рођењу
+Colours over life	Боје током живота
 Columns	Колоне
 Combine	Комбинуј
 Combine-Replace	Комбинуј-замени
@@ -261,6 +269,7 @@ Files	Датотеке
 Fill	Попуни
 Fill (F)	Попуни (F)
 Fill and expand	Попуни и прошири
+Filmic	Филмска
 Filter	Филтер
 First frame	Први кадар
 Fit	Прилагоди
@@ -326,6 +335,7 @@ High	Високо
 HingeJoint	HingeJoint
 Horizontal Resize	Промена величине водоравно
 Horizontal Split	Водоравна подела
+Host a game that others can join	Покрените игру којој други могу да се придруже
 Humanoid	Хуманоидни
 I-Beam	I-греда
 Idle	Мирује
@@ -349,6 +359,8 @@ Inverse	Инверзно
 Inverse Square	Инверзни квадрат
 Is on	Укључено је
 It cannot be moved there	Тамо се не може померити
+Join the game of a host	Придружи се игри домаћина
+Joining the host did not work	Придруживање домаћину није успело
 Joint	Зглоб
 Jumps	Скаче
 Keep	Задржи
@@ -370,6 +382,7 @@ Largest	Највећи
 Last frame	Последњи кадар
 Layer	Слој
 Least braking	Најмање кочење
+Leave the network game	Напусти мрежну игру
 Left	Лево
 Left Hand	Лева рука
 Left Wide	Лево, широко
@@ -550,6 +563,7 @@ Rectangle (R)	Правоугаоник (R)
 Red	Црвена
 Redo	Понови
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reinhard	Reinhard
 Remove	Уклони
 Remove a point	Уклони тачку
 Rename	Преименуј
@@ -615,10 +629,12 @@ Select a node beside the player to key it	Изаберите чвор поред
 Select a node to write its script	Изаберите чвор да бисте написали његову скрипту
 Select a node, put the playhead on a moment and press Add key	Изаберите чвор, поставите главу за репродукцију на тренутак и притисните Додај кључ
 Self	Сопствени
+Send a value to the others, or to one	Пошаљи вредност осталима или једном
 Shadow Atlas	Атлас сенки
 Shadows	Сенке
 Shadows Only	Само сенке
 Shape	Облик
+Shape keys	Кључеви облика
 Sharp	Оштро
 Show	Прикажи
 Show Active Only	Прикажи само активне
@@ -630,6 +646,7 @@ Sine	Синус
 Single	Појединачно
 Size	Величина
 Size at the end	Величина на крају
+Size over life	Величина током живота
 Skip parent	Прескочи родитеља
 Sky Only	Само небо
 SliderJoint	SliderJoint
@@ -690,10 +707,12 @@ The engine calls	Мотор позива
 The export stopped	Извоз је стао
 The first thing between two points	Прва ствар између две тачке
 The function {} is written twice	Функција {} је написана два пута
+The host is gone	Домаћина више нема
 The layer holds no more tiles	Слој више нема плочица
 The model's name cannot be used in a project	Име модела не може да се користи у пројекту
 The navigation agent arrives	Агент навигације стиже
 The nodes of a group	Чворови групе
+The numbers of the other players	Бројеви осталих играча
 The player is missing: {}	Недостаје плејер: {}
 The project file keeps its name	Датотека пројекта задржава своје име
 The project file stays where it is	Датотека пројекта остаје где јесте
@@ -709,9 +728,11 @@ There is no node to paste	Нема чвора за лепљење
 This button is pressed	Ово дугме је притиснуто
 This button is switched	Ово дугме је укључено
 This folder has more files than are shown	Ова фасцикла има више датотека него што је приказано
+This game has joined the host	Ова игра се придружила домаћину
 This node	Овај чвор
 This node is in no group	Овај чвор није ни у једној групи
 This platform has no player to export with	Ова платформа нема плејер за извоз
+This player's number	Број овог играча
 This script comes from another engine and does not run here	Ова скрипта долази из другог мотора и овде не ради
 This slider or bar changes	Овај клизач или трака се мења
 This timer runs out	Овај тајмер истиче
@@ -725,6 +746,7 @@ Timer	Тајмер
 Tint	Нијанса
 To	До
 Toggle	Укључи/искључи
+Tone curve	Тонска крива
 Top	Врх
 Top Left	Горе лево
 Top Right	Горе десно
