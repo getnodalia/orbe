@@ -624,6 +624,12 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                 PropKind::Int if !p.options.is_empty() => {
                     (Field::Enum(p.options), p.default_value())
                 }
+                // Flags, offered as the ways a control can share the room.
+                PropKind::Int
+                    if matches!(p.name, "size_flags_horizontal" | "size_flags_vertical") =>
+                {
+                    (Field::Enum(SIZE_FLAGS), p.default_value())
+                }
                 PropKind::Int => (Field::Int, p.default_value()),
                 PropKind::Float => (between(-1.0e9, 1.0e9, 0.05), p.default_value()),
                 PropKind::Vector2 => (Field::Vec2, p.default_value()),
@@ -1057,6 +1063,11 @@ fn editor(
         }
     }
 }
+
+/// What `size_flags_horizontal` and `size_flags_vertical` may say: 1 fills, 2 takes spare room,
+/// 4 sits in the middle and 8 at the end.
+const SIZE_FLAGS: &str = "At the start:0,Fill:1,Expand:2,Fill and expand:3,Centred:4,\
+Centred and expand:6,At the end:8,At the end and expand:10";
 
 /// The values of a class property and their shown names, from `"Name,Other:5,Next"`: a name
 /// without a number follows the one before, from zero.
