@@ -141,6 +141,172 @@ const LANGUAGE: &[&str] = &[
     "dot",
 ];
 
+/// What the language's own names take.
+const TAKES: &[&str] = &[
+    "len(value)",
+    "str(value)",
+    "int(value)",
+    "float(value)",
+    "type(value)",
+    "vec2(x, y)",
+    "vec3(x, y, z)",
+    "range(from, to, step)",
+    "append(list, value)",
+    "keys(dictionary)",
+    "has(in, what)",
+    "upper(text)",
+    "lower(text)",
+    "trim(text)",
+    "split(text, by)",
+    "join(list, by)",
+    "replace(text, from, to)",
+    "find(in, what)",
+    "starts_with(text, what)",
+    "ends_with(text, what)",
+    "slice(in, from, to)",
+    "insert(list, at, value)",
+    "remove(from, at)",
+    "sort(list)",
+    "reverse(value)",
+    "abs(x)",
+    "min(a, b)",
+    "max(a, b)",
+    "floor(x)",
+    "ceil(x)",
+    "sqrt(x)",
+    "sin(radians)",
+    "cos(radians)",
+    "pow(x, y)",
+    "round(x)",
+    "tan(radians)",
+    "sign(x)",
+    "atan2(y, x)",
+    "clamp(x, low, high)",
+    "lerp(a, b, t)",
+    "length(vector)",
+    "normalized(vector)",
+    "distance(a, b)",
+    "dot(a, b)",
+];
+
+/// The call the cursor is writing the arguments of: the function's name and which argument,
+/// counted from zero. `cursor` counts characters.
+fn call_at(code: &str, cursor: usize) -> Option<(String, usize)> {
+    let mut open: Vec<(char, String, usize)> = Vec::new();
+    let mut word = String::new();
+    let (mut string, mut comment, mut escaped) = (false, false, false);
+    for c in code.chars().take(cursor) {
+        if comment {
+            comment = c != '\n';
+        } else if string {
+            string = escaped || c != '"';
+            escaped = !escaped && c == '\\';
+        } else if word_char(c) {
+            word.push(c);
+            continue;
+        } else if c.is_whitespace() {
+            // `name (` is still a call.
+            continue;
+        } else {
+            match c {
+                '"' => string = true,
+                '#' => comment = true,
+                '(' | '[' | '{' => open.push((c, std::mem::take(&mut word), 0)),
+                ')' | ']' | '}' => {
+                    open.pop();
+                }
+                ',' => {
+                    if let Some(last) = open.last_mut() {
+                        last.2 += 1;
+                    }
+                }
+                _ => {}
+            }
+        }
+        word.clear();
+    }
+    let calls = open.iter().rev();
+    // Inside a list or a dictionary given to a function, it is still that function's argument.
+    calls
+        .filter(|(bracket, name, _)| *bracket == '(' && !name.is_empty())
+        .map(|(_, name, at)| (name.clone(), *at))
+        .next()
+}
+
+/// How `name` is called, and what it does when the engine says so. A function of the script
+/// itself comes before one of the same name.
+fn signature(code: &str, name: &str) -> Option<(String, Option<&'static str>)> {
+    let head = format!("{name}(");
+    let own = code.lines().find_map(|line| {
+        let rest = line.trim_start().strip_prefix("fn ")?.trim_start();
+        let rest = rest.strip_prefix(&head)?;
+        let (params, _) = rest.split_once(')')?;
+        Some(format!("{head}{params})"))
+    });
+    if let Some(own) = own {
+        return Some((own, None));
+    }
+    let engine = FUNCTIONS.iter().find(|(s, _)| s.starts_with(&head));
+    if let Some((s, what)) = engine {
+        return Some((s.to_string(), Some(*what)));
+    }
+    let language = TAKES.iter().find(|s| s.starts_with(&head));
+    language.map(|s| (s.to_string(), None))
+}
+
+/// The signature of the call being written, with the argument it is on picked out.
+fn hint(
+    ctx: &egui::Context,
+    look: &Look,
+    at: egui::Pos2,
+    shown: &str,
+    what: Option<&str>,
+    on: usize,
+) {
+    let p = &look.palette;
+    let Some((name, rest)) = shown.split_once('(') else {
+        return;
+    };
+    let params = rest.strip_suffix(')').unwrap_or(rest);
+    egui::Area::new(egui::Id::unique("script-hint"))
+        .order(egui::Order::Foreground)
+        .fixed_pos(at + egui::vec2(0.0, 4.0))
+        .interactable(false)
+        .show(ctx, |ui| {
+            Frame::popup(ui.style()).show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 0.0;
+                    let ink = |picked: bool| {
+                        color(if picked {
+                            p.accent_text
+                        } else {
+                            p.text_secondary
+                        })
+                    };
+                    let mut say = |text: String, picked: bool| {
+                        let text = RichText::new(text).monospace().color(ink(picked));
+                        ui.label(if picked { text.strong() } else { text });
+                    };
+                    say(format!("{name}("), false);
+                    for (i, param) in params.split(',').enumerate() {
+                        if i > 0 {
+                            say(", ".to_string(), false);
+                        }
+                        say(param.trim().to_string(), i == on);
+                    }
+                    say(")".to_string(), false);
+                });
+                if let Some(what) = what {
+                    ui.label(
+                        RichText::new(tr(what))
+                            .size(11.0)
+                            .color(color(p.text_tertiary)),
+                    );
+                }
+            });
+        });
+}
+
 const KEYWORDS: &[&str] = &[
     "let", "fn", "if", "else", "while", "for", "in", "return", "break", "continue", "true",
     "false", "nil", "and", "or", "not",
@@ -1130,6 +1296,15 @@ impl Studio {
                                     self.script.offer = Some((id, next));
                                 } else {
                                     self.script.picked = 0;
+                                    let call = cursor
+                                        .filter(|_| !chosen && output.response.has_focus())
+                                        .filter(|_| text.len() <= COLOURED_UP_TO)
+                                        .and_then(|c| call_at(text, c));
+                                    if let Some((name, on)) = call {
+                                        if let Some((shown, what)) = signature(text, &name) {
+                                            hint(ui.ctx(), look, at, &shown, what, on);
+                                        }
+                                    }
                                 }
                             }
                             if let Some((fixed, at)) =
@@ -1196,6 +1371,29 @@ mod tests {
             .filter(|(_, p)| *p != Part::Plain)
             .map(|(r, p)| (code.get(r).unwrap(), p))
             .collect()
+    }
+
+    #[test]
+    fn the_call_being_written_is_named_with_its_argument() {
+        let at = |code: &str| call_at(code, code.chars().count());
+        let call = |name: &str, on| Some((name.to_string(), on));
+        assert_eq!(at("fn f() { lerp("), call("lerp", 0));
+        assert_eq!(at("lerp(1, max(2, 3), "), call("lerp", 2));
+        assert_eq!(at("lerp(1, max(2, "), call("max", 1));
+        assert_eq!(at("join([1, 2"), call("join", 0));
+        assert_eq!(at("print (\"a, b(\" , "), call("print", 1));
+        assert_eq!(at("abs(1) # min("), None);
+        assert_eq!(at("if (a, "), call("if", 1));
+        assert_eq!(signature("", "if"), None);
+        assert_eq!(
+            signature("fn lerp(x, y) {}", "lerp"),
+            Some(("lerp(x, y)".to_string(), None))
+        );
+        assert!(signature("", "tween").is_some_and(|(_, what)| what.is_some()));
+        // Every name of the language says what it takes.
+        for name in LANGUAGE {
+            assert!(signature("", name).is_some(), "{name}");
+        }
     }
 
     #[test]
