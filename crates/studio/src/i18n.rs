@@ -306,6 +306,11 @@ const SPANISH: &[(&str, &str)] = &[
     ("Redo", "Rehacer"),
     ("Remove", "Quitar"),
     ("Remove a point", "Quitar un punto"),
+    ("Rename", "Cambiar el nombre"),
+    (
+        "Renamed; {} scenes updated",
+        "Nombre cambiado; escenas actualizadas: {}",
+    ),
     ("Repeats", "Se repite"),
     ("Reset", "Restablecer"),
     ("Restore", "Restaurar"),
@@ -325,6 +330,10 @@ const SPANISH: &[(&str, &str)] = &[
     (
         "Save the scene before opening another one",
         "Guarda la escena antes de abrir otra",
+    ),
+    (
+        "Save the scene before renaming files",
+        "Guarda la escena antes de cambiar nombres",
     ),
     (
         "Save the scene first, so the model has a project to go in",
@@ -398,6 +407,11 @@ const SPANISH: &[(&str, &str)] = &[
     ("Tell whoever is connected", "Avisa a quien esté conectado"),
     ("Text", "Texto"),
     ("Texture", "Textura"),
+    (
+        "That file is not in the project",
+        "Ese archivo no está en el proyecto",
+    ),
+    ("That name cannot be used", "Ese nombre no se puede usar"),
     ("The engine calls", "El motor llama a"),
     ("The export stopped", "La exportación se detuvo"),
     (
@@ -422,6 +436,10 @@ const SPANISH: &[(&str, &str)] = &[
     ),
     ("The nodes of a group", "Los nodos de un grupo"),
     ("The player is missing: {}", "Falta el reproductor: {}"),
+    (
+        "The project file keeps its name",
+        "El archivo del proyecto conserva su nombre",
+    ),
     ("The scene", "La escena"),
     (
         "The text of this field changes",
@@ -443,6 +461,10 @@ const SPANISH: &[(&str, &str)] = &[
     (
         "There are too many models with that name",
         "Hay demasiados modelos con ese nombre",
+    ),
+    (
+        "There is already a file with that name",
+        "Ya hay un archivo con ese nombre",
     ),
     ("This button is pressed", "Se pulsa este botón"),
     (

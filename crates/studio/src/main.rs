@@ -34,6 +34,7 @@ mod physical;
 mod picker;
 mod play;
 mod project_page;
+mod rename;
 mod settings;
 mod solid;
 mod splash;

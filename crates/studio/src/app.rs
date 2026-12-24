@@ -118,6 +118,8 @@ pub enum Action {
     /// Put the picture file in the scene as a new sprite.
     AddImage(PathBuf),
     /// Open a scene picked among the project's files.
+    /// Give a file of the project another name.
+    RenameFile(PathBuf, String),
     OpenFile(PathBuf),
     /// Write the animations of a player; true while a key is being dragged, so that the whole
     /// drag is one undo step.
@@ -152,6 +154,7 @@ impl Action {
                 | Action::AddScene(_)
                 | Action::AddImage(_)
                 | Action::OpenFile(_)
+                | Action::RenameFile(..)
                 | Action::Delete
                 | Action::Duplicate
                 | Action::Undo
@@ -714,6 +717,10 @@ impl Studio {
             }
             Action::OpenFile(file) => {
                 self.open_file(&file);
+                return;
+            }
+            Action::RenameFile(file, name) => {
+                self.rename_file(&file, &name);
                 return;
             }
             Action::AddScene(file) => {

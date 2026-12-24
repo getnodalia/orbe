@@ -63,6 +63,16 @@ pub(crate) struct Files {
     /// The folder on show, below the project's root.
     below: PathBuf,
     listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
+    /// The file being given another name, and what has been typed.
+    renaming: Option<Naming>,
+}
+
+/// A name being typed for a file.
+struct Naming {
+    path: PathBuf,
+    name: String,
+    /// The field has not been given the keyboard yet.
+    fresh: bool,
 }
 
 /// Folders first, then by name; names starting with a dot are left out. The flag says whether
@@ -137,6 +147,7 @@ impl Studio {
             return;
         };
         let mut into = None;
+        let mut renaming = self.files.renaming.take();
         egui::ScrollArea::vertical()
             .id_salt("files")
             .auto_shrink([false, false])
@@ -147,6 +158,25 @@ impl Studio {
                     into = self.files.below.parent().map(Path::to_path_buf);
                 }
                 for entry in entries {
+                    if let Some(naming) = renaming.as_mut().filter(|n| n.path == entry.path) {
+                        let field = ui.add(
+                            egui::TextEdit::singleline(&mut naming.name)
+                                .align(egui::Align2::LEFT_CENTER)
+                                .desired_width(ui.available_width()),
+                        );
+                        if std::mem::take(&mut naming.fresh) {
+                            field.request_focus();
+                        } else if field.lost_focus() {
+                            if ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                                actions.push(Action::RenameFile(
+                                    naming.path.clone(),
+                                    naming.name.clone(),
+                                ));
+                            }
+                            renaming = None;
+                        }
+                        continue;
+                    }
                     let usable = entry.kind != Kind::Other;
                     let row = file_row(ui, look, entry.kind.icon(), &entry.name, usable);
                     let row = match entry.kind {
@@ -156,20 +186,28 @@ impl Studio {
                         }
                         Kind::Folder | Kind::Other => row,
                     };
+                    row.context_menu(|ui| {
+                        if entry.kind == Kind::Scene
+                            && ui.button(tr("Put it in the open scene")).clicked()
+                        {
+                            actions.push(Action::AddScene(entry.path.clone()));
+                            ui.close();
+                        }
+                        if ui.button(tr("Rename")).clicked() {
+                            renaming = Some(Naming {
+                                path: entry.path.clone(),
+                                name: entry.name.clone(),
+                                fresh: true,
+                            });
+                            ui.close();
+                        }
+                    });
                     match entry.kind {
                         Kind::Folder if row.clicked() => {
                             into = Some(self.files.below.join(&entry.name));
                         }
-                        Kind::Scene => {
-                            if row.double_clicked() {
-                                actions.push(Action::OpenFile(entry.path.clone()));
-                            }
-                            row.context_menu(|ui| {
-                                if ui.button(tr("Put it in the open scene")).clicked() {
-                                    actions.push(Action::AddScene(entry.path.clone()));
-                                    ui.close();
-                                }
-                            });
+                        Kind::Scene if row.double_clicked() => {
+                            actions.push(Action::OpenFile(entry.path.clone()));
                         }
                         Kind::Model if row.double_clicked() => {
                             actions.push(Action::AddModel(entry.path.clone()));
@@ -187,8 +225,46 @@ impl Studio {
                     );
                 }
             });
+        self.files.renaming = renaming;
         if let Some(below) = into {
             self.files.below = below;
+        }
+    }
+
+    /// Renames a project file and reads the open scene again if it now says something else. A
+    /// scene with unsaved changes would overwrite what the rename wrote, so it is saved first.
+    pub(super) fn rename_file(&mut self, file: &Path, name: &str) {
+        if self.editor.is_modified() {
+            self.status = Some((tr("Save the scene before renaming files"), true));
+            return;
+        }
+        let Some(root) = self.assets.root().map(Path::to_path_buf) else {
+            return;
+        };
+        let open = PathBuf::from(&self.opened);
+        let done = crate::rename::rename(&root, file, name);
+        self.files.listed = None;
+        match done {
+            Ok(done) => {
+                let now = open
+                    .strip_prefix(file)
+                    .map(|rest| {
+                        if rest.as_os_str().is_empty() {
+                            done.to.clone()
+                        } else {
+                            done.to.join(rest)
+                        }
+                    })
+                    .unwrap_or(open);
+                if now.is_file() {
+                    self.open_file(&now);
+                }
+                self.status = Some((
+                    tr_with("Renamed; {} scenes updated", &done.updated.to_string()),
+                    false,
+                ));
+            }
+            Err(e) => self.status = Some((e, true)),
         }
     }
 
