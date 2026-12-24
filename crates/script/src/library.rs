@@ -6,6 +6,9 @@ use orbe_core::Variant;
 /// The names this module answers to.
 pub(crate) const NAMES: &[&str] = &[
     "upper",
+    "format",
+    "pad_zeros",
+    "repeat",
     "lower",
     "trim",
     "split",
@@ -56,6 +59,49 @@ fn run(name: &str, args: &[Variant], max: usize) -> Result<Variant, String> {
         }
     };
     match (name, args) {
+        // `{0}`, `{1}`... take the values of the list, in one pass.
+        ("format", [Str(s), Array(values)]) => {
+            let mut out = String::new();
+            let mut rest = s.as_str();
+            while let Some((before, after)) = rest.split_once('{') {
+                out.push_str(before);
+                let held = after.split_once('}').and_then(|(n, tail)| {
+                    let value = values.get(n.parse::<usize>().ok()?)?;
+                    Some((value, tail))
+                });
+                match held {
+                    Some((Str(v), tail)) => {
+                        out.push_str(v);
+                        rest = tail;
+                    }
+                    Some((v, tail)) => {
+                        out.push_str(&crate::interp::to_text(v));
+                        rest = tail;
+                    }
+                    None => {
+                        out.push('{');
+                        rest = after;
+                    }
+                }
+                if out.len() > max.saturating_mul(4) {
+                    return Err(TOO_LARGE.to_string());
+                }
+            }
+            out.push_str(rest);
+            text(out)
+        }
+        ("pad_zeros", [Int(n), Int(width)]) => {
+            let width = usize::try_from(*width).unwrap_or(0).min(64);
+            let digits = format!("{:0width$}", n.unsigned_abs());
+            text(if *n < 0 { format!("-{digits}") } else { digits })
+        }
+        ("repeat", [Str(s), Int(times)]) => {
+            let times = usize::try_from(*times).unwrap_or(0);
+            if s.len().saturating_mul(times) > max.saturating_mul(4) {
+                return Err(TOO_LARGE.to_string());
+            }
+            text(s.repeat(times))
+        }
         ("upper", [Str(s)]) => text(s.to_uppercase()),
         ("lower", [Str(s)]) => text(s.to_lowercase()),
         ("trim", [Str(s)]) => text(s.trim().to_string()),
