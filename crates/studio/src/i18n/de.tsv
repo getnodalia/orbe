@@ -22,6 +22,7 @@ A direction from four actions	Eine Richtung aus vier Aktionen
 A number at random between two	Eine Zufallszahl zwischen zwei Werten
 A scene cannot hold itself	Eine Szene kann sich nicht selbst enthalten
 A script can call	Ein Skript kann aufrufen
+A value arrives from another player	Ein Wert kommt von einem anderen Spieler an
 About {}	Über {}
 Absolute	Absolut
 Accessibility	Barrierefreiheit
@@ -54,6 +55,8 @@ Anchors	Anker
 Angle	Winkel
 Animating	Animiert
 Animation	Animation
+Another player joins	Ein weiterer Spieler tritt bei
+Another player leaves	Ein Spieler verlässt das Spiel
 Another scene…	Andere Szene…
 Another tab is shown	Ein anderer Tab wird angezeigt
 Any	Beliebig
@@ -329,6 +332,7 @@ High	Hoch
 HingeJoint	HingeJoint
 Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
+Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
 Humanoid	Humanoid
 I-Beam	I-Balken
 Idle	Inaktiv
@@ -352,6 +356,8 @@ Inverse	Invers
 Inverse Square	Inverses Quadrat
 Is on	Ist ein
 It cannot be moved there	Dorthin kann es nicht verschoben werden
+Join the game of a host	Dem Spiel eines Hosts beitreten
+Joining the host did not work	Beitritt zum Host fehlgeschlagen
 Joint	Gelenk
 Jumps	Springt
 Keep	Beibehalten
@@ -373,6 +379,7 @@ Largest	Größte
 Last frame	Letztes Bild
 Layer	Ebene
 Least braking	Geringste Bremsung
+Leave the network game	Das Netzwerkspiel verlassen
 Left	Links
 Left Hand	Linke Hand
 Left Wide	Links breit
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Wähle einen Knoten neben dem Player, 
 Select a node to write its script	Wähle einen Knoten, um sein Skript zu schreiben
 Select a node, put the playhead on a moment and press Add key	Wähle einen Knoten, setze den Abspielkopf auf einen Zeitpunkt und drücke Schlüssel hinzufügen
 Self	Selbst
+Send a value to the others, or to one	Einen Wert an die anderen oder an einen senden
 Shadow Atlas	Schattenatlas
 Shadows	Schatten
 Shadows Only	Nur Schatten
@@ -695,10 +703,12 @@ The engine calls	Die Engine ruft auf
 The export stopped	Der Export wurde angehalten
 The first thing between two points	Das Erste zwischen zwei Punkten
 The function {} is written twice	Die Funktion {} ist zweimal geschrieben
+The host is gone	Der Host ist weg
 The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
 The model's name cannot be used in a project	Der Name des Modells kann nicht in einem Projekt verwendet werden
 The navigation agent arrives	Der Navigationsagent kommt an
 The nodes of a group	Die Knoten einer Gruppe
+The numbers of the other players	Die Nummern der anderen Spieler
 The player is missing: {}	Der Player fehlt: {}
 The project file keeps its name	Die Projektdatei behält ihren Namen
 The project file stays where it is	Die Projektdatei bleibt, wo sie ist
@@ -714,9 +724,11 @@ There is no node to paste	Es ist kein Knoten zum Einfügen vorhanden
 This button is pressed	Diese Schaltfläche ist gedrückt
 This button is switched	Diese Schaltfläche ist umgeschaltet
 This folder has more files than are shown	Dieser Ordner enthält mehr Dateien, als angezeigt werden
+This game has joined the host	Dieses Spiel ist dem Host beigetreten
 This node	Dieser Knoten
 This node is in no group	Dieser Knoten ist in keiner Gruppe
 This platform has no player to export with	Diese Plattform hat keinen Player, mit dem exportiert werden kann
+This player's number	Die Nummer dieses Spielers
 This script comes from another engine and does not run here	Dieses Skript stammt von einer anderen Engine und läuft hier nicht
 This slider or bar changes	Dieser Schieberegler oder diese Leiste ändert sich
 This timer runs out	Dieser Timer läuft ab

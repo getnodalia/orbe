@@ -2596,6 +2596,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-net"
+version = "0.4.0-dev"
+dependencies = [
+ "orbe-core",
+]
+
+[[package]]
 name = "orbe-pad"
 version = "0.4.0-dev"
 dependencies = [
@@ -2696,6 +2703,7 @@ dependencies = [
  "orbe-input",
  "orbe-math",
  "orbe-navigation",
+ "orbe-net",
  "orbe-particles",
  "orbe-physics",
  "orbe-physics3d",

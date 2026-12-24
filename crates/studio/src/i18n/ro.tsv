@@ -22,6 +22,7 @@ A direction from four actions	O direcție din patru acțiuni
 A number at random between two	Un număr aleatoriu între două valori
 A scene cannot hold itself	O scenă nu se poate conține pe sine
 A script can call	Un script poate apela
+A value arrives from another player	Sosește o valoare de la alt jucător
 About {}	Despre {}
 Absolute	Absolut
 Accessibility	Accesibilitate
@@ -54,6 +55,8 @@ Anchors	Ancore
 Angle	Unghi
 Animating	Se animează
 Animation	Animație
+Another player joins	Se alătură alt jucător
+Another player leaves	Alt jucător pleacă
 Another scene…	Altă scenă…
 Another tab is shown	Se afișează un alt tab
 Any	Oricare
@@ -329,6 +332,7 @@ High	Ridicat
 HingeJoint	HingeJoint
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
+Host a game that others can join	Găzduiește un joc la care se pot alătura alții
 Humanoid	Umanoid
 I-Beam	Cursor de text
 Idle	Inactiv
@@ -352,6 +356,8 @@ Inverse	Invers
 Inverse Square	Pătrat invers
 Is on	Este activat
 It cannot be moved there	Nu poate fi mutat acolo
+Join the game of a host	Alătură-te jocului unei gazde
+Joining the host did not work	Alăturarea la gazdă nu a reușit
 Joint	Articulație
 Jumps	Sare
 Keep	Păstrează
@@ -373,6 +379,7 @@ Largest	Cel mai mare
 Last frame	Ultimul cadru
 Layer	Strat
 Least braking	Cea mai slabă frânare
+Leave the network game	Părăsește jocul în rețea
 Left	Stânga
 Left Hand	Mâna stângă
 Left Wide	Stânga, lat
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Selectează un nod lângă player pent
 Select a node to write its script	Selectează un nod pentru a-i scrie scriptul
 Select a node, put the playhead on a moment and press Add key	Selectează un nod, pune capul de redare pe un moment și apasă Adaugă cheie
 Self	Propriul
+Send a value to the others, or to one	Trimite o valoare celorlalți sau unuia
 Shadow Atlas	Atlas de umbre
 Shadows	Umbre
 Shadows Only	Doar umbre
@@ -695,10 +703,12 @@ The engine calls	Motorul apelează
 The export stopped	Exportul s-a oprit
 The first thing between two points	Primul lucru dintre două puncte
 The function {} is written twice	Funcția {} este scrisă de două ori
+The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
 The navigation agent arrives	Agentul de navigație ajunge
 The nodes of a group	Nodurile unui grup
+The numbers of the other players	Numerele celorlalți jucători
 The player is missing: {}	Lipsește playerul: {}
 The project file keeps its name	Fișierul proiectului își păstrează numele
 The project file stays where it is	Fișierul proiectului rămâne unde este
@@ -714,9 +724,11 @@ There is no node to paste	Nu există niciun nod de lipit
 This button is pressed	Acest buton este apăsat
 This button is switched	Acest buton este comutat
 This folder has more files than are shown	Acest folder are mai multe fișiere decât cele afișate
+This game has joined the host	Acest joc s-a alăturat gazdei
 This node	Acest nod
 This node is in no group	Acest nod nu este în niciun grup
 This platform has no player to export with	Această platformă nu are player cu care să exporte
+This player's number	Numărul acestui jucător
 This script comes from another engine and does not run here	Acest script vine dintr-un alt motor și nu rulează aici
 This slider or bar changes	Acest glisor sau această bară se schimbă
 This timer runs out	Acest cronometru expiră

@@ -22,6 +22,7 @@ A direction from four actions	En riktning från fyra åtgärder
 A number at random between two	Ett slumpmässigt tal mellan två
 A scene cannot hold itself	En scen kan inte innehålla sig själv
 A script can call	Ett skript kan anropa
+A value arrives from another player	Ett värde kommer från en annan spelare
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tillgänglighet
@@ -54,6 +55,8 @@ Anchors	Ankare
 Angle	Vinkel
 Animating	Animerar
 Animation	Animation
+Another player joins	En annan spelare går med
+Another player leaves	En annan spelare lämnar
 Another scene…	En annan scen…
 Another tab is shown	En annan flik visas
 Any	Någon
@@ -329,6 +332,7 @@ High	Hög
 HingeJoint	HingeJoint
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
+Host a game that others can join	Var värd för ett spel som andra kan gå med i
 Humanoid	Humanoid
 I-Beam	Textmarkör
 Idle	Vilande
@@ -352,6 +356,8 @@ Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Är på
 It cannot be moved there	Det går inte att flytta dit
+Join the game of a host	Gå med i en värds spel
+Joining the host did not work	Det gick inte att ansluta till värden
 Joint	Led
 Jumps	Hoppar
 Keep	Behåll
@@ -373,6 +379,7 @@ Largest	Största
 Last frame	Sista bildrutan
 Layer	Lager
 Least braking	Minst bromsning
+Leave the network game	Lämna nätverksspelet
 Left	Vänster
 Left Hand	Vänster hand
 Left Wide	Vänster, bred
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Välj en nod bredvid spelaren för att
 Select a node to write its script	Välj en nod för att skriva dess skript
 Select a node, put the playhead on a moment and press Add key	Välj en nod, placera uppspelningshuvudet på ett ögonblick och tryck på Lägg till nyckel
 Self	Själv
+Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
 Shadow Atlas	Skuggatlas
 Shadows	Skuggor
 Shadows Only	Endast skuggor
@@ -695,10 +703,12 @@ The engine calls	Motorn anropar
 The export stopped	Exporten stoppades
 The first thing between two points	Det första mellan två punkter
 The function {} is written twice	Funktionen {} är skriven två gånger
+The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
 The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
 The navigation agent arrives	Navigeringsagenten anländer
 The nodes of a group	Noderna i en grupp
+The numbers of the other players	De andra spelarnas nummer
 The player is missing: {}	Spelaren saknas: {}
 The project file keeps its name	Projektfilen behåller sitt namn
 The project file stays where it is	Projektfilen ligger kvar där den är
@@ -714,9 +724,11 @@ There is no node to paste	Det finns ingen nod att klistra in
 This button is pressed	Den här knappen är nedtryckt
 This button is switched	Den här knappen är påslagen
 This folder has more files than are shown	Den här mappen har fler filer än som visas
+This game has joined the host	Det här spelet har anslutit till värden
 This node	Den här noden
 This node is in no group	Den här noden ingår i ingen grupp
 This platform has no player to export with	Den här plattformen har ingen spelare att exportera med
+This player's number	Den här spelarens nummer
 This script comes from another engine and does not run here	Det här skriptet kommer från en annan motor och körs inte här
 This slider or bar changes	Det här reglaget eller stapeln ändras
 This timer runs out	Den här timern går ut

@@ -22,6 +22,7 @@ A direction from four actions	Una direzione da quattro azioni
 A number at random between two	Un numero casuale tra due
 A scene cannot hold itself	Una scena non può contenere sé stessa
 A script can call	Uno script può chiamare
+A value arrives from another player	Arriva un valore da un altro giocatore
 About {}	Informazioni su {}
 Absolute	Assoluto
 Accessibility	Accessibilità
@@ -54,6 +55,8 @@ Anchors	Ancoraggi
 Angle	Angolo
 Animating	In animazione
 Animation	Animazione
+Another player joins	Entra un altro giocatore
+Another player leaves	Un altro giocatore esce
 Another scene…	Un'altra scena…
 Another tab is shown	Viene mostrata un'altra scheda
 Any	Qualsiasi
@@ -329,6 +332,7 @@ High	Alto
 HingeJoint	HingeJoint
 Horizontal Resize	Ridimensiona orizzontale
 Horizontal Split	Divisione orizzontale
+Host a game that others can join	Ospita una partita a cui altri possono unirsi
 Humanoid	Umanoide
 I-Beam	Cursore a I
 Idle	Inattivo
@@ -352,6 +356,8 @@ Inverse	Inversa
 Inverse Square	Quadrato inverso
 Is on	È attivo
 It cannot be moved there	Non può essere spostato lì
+Join the game of a host	Unisciti alla partita di un host
+Joining the host did not work	Impossibile unirsi all'host
 Joint	Giunto
 Jumps	Salti
 Keep	Mantieni
@@ -373,6 +379,7 @@ Largest	Il più grande
 Last frame	Ultimo fotogramma
 Layer	Livello
 Least braking	Frenata minima
+Leave the network game	Esci dalla partita in rete
 Left	Sinistra
 Left Hand	Mano sinistra
 Left Wide	Sinistra larga
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Seleziona un nodo accanto al lettore p
 Select a node to write its script	Seleziona un nodo per scriverne lo script
 Select a node, put the playhead on a moment and press Add key	Seleziona un nodo, posiziona la testina su un momento e premi Aggiungi chiave
 Self	Se stesso
+Send a value to the others, or to one	Invia un valore agli altri, o a uno solo
 Shadow Atlas	Atlas delle ombre
 Shadows	Ombre
 Shadows Only	Solo ombre
@@ -695,10 +703,12 @@ The engine calls	Il motore chiama
 The export stopped	L'esportazione si è fermata
 The first thing between two points	La prima cosa tra due punti
 The function {} is written twice	La funzione {} è scritta due volte
+The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
 The model's name cannot be used in a project	Il nome del modello non può essere usato in un progetto
 The navigation agent arrives	L'agente di navigazione arriva
 The nodes of a group	I nodi di un gruppo
+The numbers of the other players	I numeri degli altri giocatori
 The player is missing: {}	Manca il lettore: {}
 The project file keeps its name	Il file del progetto mantiene il suo nome
 The project file stays where it is	Il file del progetto resta dov'è
@@ -714,9 +724,11 @@ There is no node to paste	Non c'è nessun nodo da incollare
 This button is pressed	Questo pulsante è premuto
 This button is switched	Questo pulsante è attivato
 This folder has more files than are shown	Questa cartella contiene più file di quelli mostrati
+This game has joined the host	Questo gioco si è unito all'host
 This node	Questo nodo
 This node is in no group	Questo nodo non è in nessun gruppo
 This platform has no player to export with	Questa piattaforma non ha un lettore con cui esportare
+This player's number	Il numero di questo giocatore
 This script comes from another engine and does not run here	Questo script viene da un altro motore e qui non viene eseguito
 This slider or bar changes	Questo cursore o questa barra cambia
 This timer runs out	Questo timer scade

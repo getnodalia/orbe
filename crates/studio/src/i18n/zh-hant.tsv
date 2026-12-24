@@ -22,6 +22,7 @@ A direction from four actions	四個動作中的一個方向
 A number at random between two	兩個數值之間的隨機數
 A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
+A value arrives from another player	收到另一名玩家傳來的值
 About {}	關於 {}
 Absolute	絕對
 Accessibility	無障礙
@@ -54,6 +55,8 @@ Anchors	錨點
 Angle	角度
 Animating	動畫中
 Animation	動畫
+Another player joins	另一名玩家加入
+Another player leaves	另一名玩家離開
 Another scene…	其他場景…
 Another tab is shown	顯示另一個分頁
 Any	任意
@@ -329,6 +332,7 @@ High	高
 HingeJoint	HingeJoint
 Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
+Host a game that others can join	建立可供他人加入的遊戲
 Humanoid	人形
 I-Beam	I 型游標
 Idle	閒置
@@ -352,6 +356,8 @@ Inverse	反向
 Inverse Square	平方反比
 Is on	已開啟
 It cannot be moved there	無法移到那裡
+Join the game of a host	加入某個主機的遊戲
+Joining the host did not work	加入主機失敗
 Joint	關節
 Jumps	跳躍
 Keep	保留
@@ -373,6 +379,7 @@ Largest	最大
 Last frame	最後一個影格
 Layer	圖層
 Least braking	最小煞車
+Leave the network game	離開連線遊戲
 Left	左
 Left Hand	左手
 Left Wide	左側，寬
@@ -618,6 +625,7 @@ Select a node beside the player to key it	選取播放器旁的節點以設定�
 Select a node to write its script	選取一個節點以撰寫其腳本
 Select a node, put the playhead on a moment and press Add key	選取一個節點，將播放頭移到某個時刻，然後按下「新增關鍵影格」
 Self	自己
+Send a value to the others, or to one	向其他人或某一人傳送值
 Shadow Atlas	陰影圖集
 Shadows	陰影
 Shadows Only	僅陰影
@@ -695,10 +703,12 @@ The engine calls	引擎呼叫
 The export stopped	匯出已停止
 The first thing between two points	兩點之間的第一個交點
 The function {} is written twice	函式 {} 被寫了兩次
+The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
 The model's name cannot be used in a project	模型名稱不能在專案中使用
 The navigation agent arrives	導覽代理抵達
 The nodes of a group	群組中的節點
+The numbers of the other players	其他玩家的編號
 The player is missing: {}	缺少播放器：{}
 The project file keeps its name	專案檔案保留其名稱
 The project file stays where it is	專案檔案維持原位
@@ -714,9 +724,11 @@ There is no node to paste	沒有可貼上的節點
 This button is pressed	此按鈕已按下
 This button is switched	此按鈕已切換
 This folder has more files than are shown	此資料夾的檔案比顯示的多
+This game has joined the host	本遊戲已加入主機
 This node	此節點
 This node is in no group	此節點不屬於任何群組
 This platform has no player to export with	此平台沒有可用於匯出的播放器
+This player's number	本玩家的編號
 This script comes from another engine and does not run here	此腳本來自其他引擎，在這裡無法執行
 This slider or bar changes	此滑桿或進度列有變動
 This timer runs out	此計時器已逾時

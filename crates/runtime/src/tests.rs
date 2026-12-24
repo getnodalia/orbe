@@ -2176,3 +2176,38 @@ fn a_script_sets_the_volume_of_a_bus() {
     assert_eq!(game.take_bus_volumes(), [("Music".to_string(), 4.0)]);
     assert!(game.take_bus_volumes().is_empty());
 }
+
+#[test]
+fn two_games_meet_over_the_network_and_talk() {
+    let script = |body: &str| {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        t.set_property(root, "script", Variant::Str(body.to_string()))
+            .unwrap();
+        Game::new(t, InputMap::new())
+    };
+    let mut host = script(
+        "fn _ready() {\n print(\"port \" + str(net_host(0)))\n}\n\
+         fn _net_message(from, data) {\n print(str(from) + \" says \" + data)\n net_send(\"welcome\", from)\n}\n",
+    );
+    host.update(0.02);
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    let port = host.log()[0].strip_prefix("port ").unwrap().to_string();
+    let mut guest = script(&format!(
+        "fn _ready() {{\n net_join(\"127.0.0.1\", {port})\n}}\n\
+         fn _net_connected(id) {{\n net_send(\"hello from \" + str(net_id()))\n}}\n\
+         fn _net_message(from, data) {{\n print(data)\n}}\n"
+    ));
+    for _ in 0..1000 {
+        host.update(0.02);
+        guest.update(0.02);
+        if !guest.log().is_empty() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert!(host.failures().is_empty(), "{:?}", host.failures());
+    assert!(guest.failures().is_empty(), "{:?}", guest.failures());
+    assert_eq!(host.log()[1], "2 says hello from 2");
+    assert_eq!(guest.log(), ["welcome"]);
+}

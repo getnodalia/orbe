@@ -22,6 +22,7 @@ A direction from four actions	მიმართულება ოთხი მ
 A number at random between two	შემთხვევითი რიცხვი ორს შორის
 A scene cannot hold itself	სცენა ვერ შეიცავს საკუთარ თავს
 A script can call	სკრიპტს შეუძლია გამოიძახოს
+A value arrives from another player	სხვა მოთამაშისგან მნიშვნელობა მოდის
 About {}	{}-ს შესახებ
 Absolute	აბსოლუტური
 Accessibility	ხელმისაწვდომობა
@@ -54,6 +55,8 @@ Anchors	ღუზები
 Angle	კუთხე
 Animating	ანიმაცია მიმდინარეობს
 Animation	ანიმაცია
+Another player joins	სხვა მოთამაშე უერთდება
+Another player leaves	სხვა მოთამაშე გადის
 Another scene…	სხვა სცენა…
 Another tab is shown	ნაჩვენებია სხვა ჩანართი
 Any	ნებისმიერი
@@ -329,6 +332,7 @@ High	მაღალი
 HingeJoint	HingeJoint
 Horizontal Resize	ჰორიზონტალური ზომის შეცვლა
 Horizontal Split	ჰორიზონტალური გაყოფა
+Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
 Humanoid	ჰუმანოიდი
 I-Beam	I-სხივი
 Idle	უმოქმედო
@@ -352,6 +356,8 @@ Inverse	შებრუნებული
 Inverse Square	შებრუნებული კვადრატი
 Is on	ჩართულია
 It cannot be moved there	იქ ვერ გადაიტანება
+Join the game of a host	შეუერთდი მასპინძლის თამაშს
+Joining the host did not work	მასპინძელთან შეერთება ვერ მოხერხდა
 Joint	სახსარი
 Jumps	ხტება
 Keep	შენარჩუნება
@@ -373,6 +379,7 @@ Largest	უდიდესი
 Last frame	ბოლო კადრი
 Layer	ფენა
 Least braking	უმცირესი დამუხრუჭება
+Leave the network game	გადი ქსელური თამაშიდან
 Left	მარცხნივ
 Left Hand	მარცხენა ხელი
 Left Wide	მარცხნივ, განიერი
@@ -618,6 +625,7 @@ Select a node beside the player to key it	აირჩიეთ კვანძ�
 Select a node to write its script	აირჩიეთ კვანძი მისი სკრიპტის დასაწერად
 Select a node, put the playhead on a moment and press Add key	აირჩიეთ კვანძი, დააყენეთ დაკვრის ხაზი მომენტზე და დააჭირეთ გასაღების დამატებას
 Self	საკუთარი თავი
+Send a value to the others, or to one	გაუგზავნე მნიშვნელობა სხვებს ან ერთს
 Shadow Atlas	ჩრდილების ატლასი
 Shadows	ჩრდილები
 Shadows Only	მხოლოდ ჩრდილები
@@ -695,10 +703,12 @@ The engine calls	ძრავა იძახებს
 The export stopped	ექსპორტი შეწყდა
 The first thing between two points	პირველი, რაც ორ წერტილს შორისაა
 The function {} is written twice	ფუნქცია {} ორჯერ არის დაწერილი
+The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
 The model's name cannot be used in a project	მოდელის სახელი პროექტში ვერ გამოიყენება
 The navigation agent arrives	ნავიგაციის აგენტი მიდის
 The nodes of a group	ჯგუფის კვანძები
+The numbers of the other players	სხვა მოთამაშეების ნომრები
 The player is missing: {}	დამკვრელი აკლია: {}
 The project file keeps its name	პროექტის ფაილი თავის სახელს ინარჩუნებს
 The project file stays where it is	პროექტის ფაილი რჩება თავის ადგილას
@@ -714,9 +724,11 @@ There is no node to paste	ჩასასმელი კვანძი არ 
 This button is pressed	ეს ღილაკი დაჭერილია
 This button is switched	ეს ღილაკი გადართულია
 This folder has more files than are shown	ამ საქაღალდეში ნაჩვენებზე მეტი ფაილია
+This game has joined the host	ეს თამაში მასპინძელს შეუერთდა
 This node	ეს კვანძი
 This node is in no group	ეს კვანძი არცერთ ჯგუფში არ შედის
 This platform has no player to export with	ამ პლატფორმას ექსპორტისთვის დამკვრელი არ აქვს
+This player's number	ამ მოთამაშის ნომერი
 This script comes from another engine and does not run here	ეს სკრიპტი სხვა ძრავიდანაა და აქ არ გაეშვება
 This slider or bar changes	ეს სლაიდერი ან ზოლი იცვლება
 This timer runs out	ეს ტაიმერი ამოიწურება

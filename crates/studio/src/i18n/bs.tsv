@@ -22,6 +22,7 @@ A direction from four actions	Smjer iz četiri radnje
 A number at random between two	Nasumičan broj između dva
 A scene cannot hold itself	Scena ne može sadržavati samu sebe
 A script can call	Skripta može pozvati
+A value arrives from another player	Stiže vrijednost od drugog igrača
 About {}	O programu {}
 Absolute	Apsolutno
 Accessibility	Pristupačnost
@@ -54,6 +55,8 @@ Anchors	Sidra
 Angle	Ugao
 Animating	Animiranje
 Animation	Animacija
+Another player joins	Pridružuje se drugi igrač
+Another player leaves	Drugi igrač odlazi
 Another scene…	Druga scena…
 Another tab is shown	Prikazuje se drugi tab
 Any	Bilo koji
@@ -329,6 +332,7 @@ High	Visoko
 HingeJoint	HingeJoint
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
+Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
 Humanoid	Humanoid
 I-Beam	I-greda
 Idle	Mirovanje
@@ -352,6 +356,8 @@ Inverse	Inverzno
 Inverse Square	Inverzni kvadrat
 Is on	Uključeno je
 It cannot be moved there	Ne može se tamo premjestiti
+Join the game of a host	Pridruži se igri domaćina
+Joining the host did not work	Pridruživanje domaćinu nije uspjelo
 Joint	Zglob
 Jumps	Skače
 Keep	Zadrži
@@ -373,6 +379,7 @@ Largest	Najveće
 Last frame	Posljednji kadar
 Layer	Sloj
 Least braking	Najmanje kočenje
+Leave the network game	Napusti mrežnu igru
 Left	Lijevo
 Left Hand	Lijeva ruka
 Left Wide	Lijevo široko
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Odaberi čvor pored igrača da mu doda
 Select a node to write its script	Odaberi čvor za pisanje njegove skripte
 Select a node, put the playhead on a moment and press Add key	Odaberi čvor, postavi glavu reprodukcije na trenutak i pritisni Dodaj ključ
 Self	Sebe
+Send a value to the others, or to one	Pošalji vrijednost ostalima ili jednom
 Shadow Atlas	Atlas sjena
 Shadows	Sjene
 Shadows Only	Samo sjene
@@ -695,10 +703,12 @@ The engine calls	Motor poziva
 The export stopped	Izvoz je zaustavljen
 The first thing between two points	Prvo između dvije tačke
 The function {} is written twice	Funkcija {} je napisana dvaput
+The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
 The model's name cannot be used in a project	Naziv modela ne može se koristiti u projektu
 The navigation agent arrives	Navigacijski agent stiže
 The nodes of a group	Čvorovi grupe
+The numbers of the other players	Brojevi ostalih igrača
 The player is missing: {}	Nedostaje igrač: {}
 The project file keeps its name	Datoteka projekta zadržava naziv
 The project file stays where it is	Datoteka projekta ostaje gdje jeste
@@ -714,9 +724,11 @@ There is no node to paste	Nema čvora za lijepljenje
 This button is pressed	Ovo dugme je pritisnuto
 This button is switched	Ovo dugme je prebačeno
 This folder has more files than are shown	Ova fascikla ima više datoteka nego što je prikazano
+This game has joined the host	Ova igra se pridružila domaćinu
 This node	Ovaj čvor
 This node is in no group	Ovaj čvor nije ni u jednoj grupi
 This platform has no player to export with	Ova platforma nema igrača za izvoz
+This player's number	Broj ovog igrača
 This script comes from another engine and does not run here	Ova skripta dolazi iz drugog motora i ovdje ne radi
 This slider or bar changes	Ovaj klizač ili traka se mijenja
 This timer runs out	Ovaj tajmer ističe

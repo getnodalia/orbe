@@ -22,6 +22,7 @@ A direction from four actions	Напрямок з чотирьох дій
 A number at random between two	Випадкове число між двома
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
+A value arrives from another player	Надходить значення від іншого гравця
 About {}	Про {}
 Absolute	Абсолютний
 Accessibility	Доступність
@@ -54,6 +55,8 @@ Anchors	Якорі
 Angle	Кут
 Animating	Анімується
 Animation	Анімація
+Another player joins	Приєднується інший гравець
+Another player leaves	Інший гравець виходить
 Another scene…	Інша сцена…
 Another tab is shown	Показується інша вкладка
 Any	Будь-який
@@ -329,6 +332,7 @@ High	Високий
 HingeJoint	HingeJoint
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
+Host a game that others can join	Створити гру, до якої можуть приєднатися інші
 Humanoid	Гуманоїд
 I-Beam	Текстовий курсор
 Idle	Бездіяльність
@@ -352,6 +356,8 @@ Inverse	Обернений
 Inverse Square	Обернений квадрат
 Is on	Увімкнено
 It cannot be moved there	Туди не можна перемістити
+Join the game of a host	Приєднатися до гри хоста
+Joining the host did not work	Не вдалося приєднатися до хоста
 Joint	З'єднання
 Jumps	Стрибки
 Keep	Зберегти
@@ -373,6 +379,7 @@ Largest	Найбільший
 Last frame	Останній кадр
 Layer	Шар
 Least braking	Найменше гальмування
+Leave the network game	Вийти з мережевої гри
 Left	Ліворуч
 Left Hand	Ліва рука
 Left Wide	Ліворуч, широко
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Оберіть вузол поруч �
 Select a node to write its script	Оберіть вузол, щоб написати його скрипт
 Select a node, put the playhead on a moment and press Add key	Оберіть вузол, поставте позицію відтворення на момент і натисніть «Додати ключ»
 Self	Сам
+Send a value to the others, or to one	Надіслати значення іншим або одному
 Shadow Atlas	Атлас тіней
 Shadows	Тіні
 Shadows Only	Лише тіні
@@ -695,10 +703,12 @@ The engine calls	Рушій викликає
 The export stopped	Експорт зупинено
 The first thing between two points	Перше між двома точками
 The function {} is written twice	Функцію {} написано двічі
+The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
 The navigation agent arrives	Агент навігації прибуває
 The nodes of a group	Вузли групи
+The numbers of the other players	Номери інших гравців
 The player is missing: {}	Програвач відсутній: {}
 The project file keeps its name	Файл проєкту зберігає назву
 The project file stays where it is	Файл проєкту залишається на місці
@@ -714,9 +724,11 @@ There is no node to paste	Немає вузла для вставлення
 This button is pressed	Цю кнопку натиснуто
 This button is switched	Цю кнопку перемкнуто
 This folder has more files than are shown	У цій папці більше файлів, ніж показано
+This game has joined the host	Ця гра приєдналася до хоста
 This node	Цей вузол
 This node is in no group	Цей вузол не входить до жодної групи
 This platform has no player to export with	Ця платформа не має програвача для експорту
+This player's number	Номер цього гравця
 This script comes from another engine and does not run here	Цей скрипт з іншого рушія й тут не працює
 This slider or bar changes	Цей повзунок або смуга змінюються
 This timer runs out	Цей таймер спливає

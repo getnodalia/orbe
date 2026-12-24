@@ -50,6 +50,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Una escena no puede contenerse a sí misma",
     ),
     ("A script can call", "Un guion puede llamar a"),
+    (
+        "A value arrives from another player",
+        "Llega un valor de otro jugador",
+    ),
     ("About {}", "Acerca de {}"),
     ("Above", "Arriba"),
     ("Absolute", "Absoluta"),
@@ -90,6 +94,8 @@ const SPANISH: &[(&str, &str)] = &[
     ("Animating", "Animando"),
     ("Animation", "Animación"),
     ("Animations", "Animaciones"),
+    ("Another player joins", "Entra otro jugador"),
+    ("Another player leaves", "Se va otro jugador"),
     ("Another scene…", "Otra escena…"),
     ("Another tab is shown", "Se muestra otra pestaña"),
     ("Any", "Cualquiera"),
@@ -438,6 +444,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Horizontal Resize", "Tamaño horizontal"),
     ("Horizontal Split", "Dividir en horizontal"),
     (
+        "Host a game that others can join",
+        "Abre una partida a la que otros pueden unirse",
+    ),
+    (
         "How loud the sounds of a bus are",
         "Lo alto que suenan los sonidos de un bus",
     ),
@@ -465,6 +475,14 @@ const SPANISH: &[(&str, &str)] = &[
     ("Inverse Square", "Inversa del cuadrado"),
     ("Is on", "Está en"),
     ("It cannot be moved there", "No se puede mover ahí"),
+    (
+        "Join the game of a host",
+        "Se une a la partida de un anfitrión",
+    ),
+    (
+        "Joining the host did not work",
+        "No se pudo unir al anfitrión",
+    ),
     ("Joint", "Unión"),
     ("Jumps", "Saltos"),
     ("Keep", "Mantener"),
@@ -494,6 +512,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Last frame", "Último fotograma"),
     ("Layer", "Capa"),
     ("Least braking", "Frenado mínimo"),
+    ("Leave the network game", "Sale de la partida en red"),
     ("Left", "Izquierda"),
     ("Left Hand", "Mano izquierda"),
     ("Left Wide", "Lado izquierdo"),
@@ -805,6 +824,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Selecciona un nodo, pon el cabezal en un momento y pulsa Añadir fotograma",
     ),
     ("Self", "Sí mismo"),
+    (
+        "Send a value to the others, or to one",
+        "Envía un valor a los demás, o a uno",
+    ),
     ("Shadow Atlas", "Atlas de sombras"),
     ("Shadows", "Sombras"),
     ("Shadows Only", "Solo sombras"),
@@ -899,6 +922,7 @@ const SPANISH: &[(&str, &str)] = &[
         "The function {} is written twice",
         "La función {} está escrita dos veces",
     ),
+    ("The host is gone", "El anfitrión ya no está"),
     (
         "The layer holds no more tiles",
         "La capa no admite más casillas",
@@ -912,6 +936,10 @@ const SPANISH: &[(&str, &str)] = &[
         "El agente de navegación llega",
     ),
     ("The nodes of a group", "Los nodos de un grupo"),
+    (
+        "The numbers of the other players",
+        "Los números de los otros jugadores",
+    ),
     ("The player is missing: {}", "Falta el reproductor: {}"),
     (
         "The project file keeps its name",
@@ -959,6 +987,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Esta carpeta tiene más archivos de los que se muestran",
     ),
     (
+        "This game has joined the host",
+        "Este juego se ha unido al anfitrión",
+    ),
+    (
         "This mesh has nothing to make solid",
         "Esta malla no tiene nada que hacer sólido",
     ),
@@ -975,6 +1007,7 @@ const SPANISH: &[(&str, &str)] = &[
         "This platform has no player to export with",
         "Esta plataforma no tiene reproductor para exportar",
     ),
+    ("This player's number", "El número de este jugador"),
     (
         "This script comes from another engine and does not run here",
         "Este guion es de otro motor y aquí no se ejecuta",

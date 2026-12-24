@@ -22,6 +22,7 @@ A direction from four actions	اتجاه من أربعة إجراءات
 A number at random between two	رقم عشوائي بين اثنين
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
 A script can call	يمكن لسكربت أن يستدعي
+A value arrives from another player	تصل قيمة من لاعب آخر
 About {}	حول {}
 Absolute	مطلق
 Accessibility	إمكانية الوصول
@@ -54,6 +55,8 @@ Anchors	المراسي
 Angle	الزاوية
 Animating	جارٍ التحريك
 Animation	حركة
+Another player joins	ينضم لاعب آخر
+Another player leaves	يغادر لاعب آخر
 Another scene…	مشهد آخر…
 Another tab is shown	يُعرض تبويب آخر
 Any	أي
@@ -329,6 +332,7 @@ High	عالٍ
 HingeJoint	HingeJoint
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
+Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
 Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
 Idle	خامل
@@ -352,6 +356,8 @@ Inverse	عكسي
 Inverse Square	مربع عكسي
 Is on	مفعّل
 It cannot be moved there	لا يمكن نقله إلى هناك
+Join the game of a host	انضم إلى لعبة مضيف
+Joining the host did not work	تعذر الانضمام إلى المضيف
 Joint	المفصل
 Jumps	يقفز
 Keep	إبقاء
@@ -373,6 +379,7 @@ Largest	الأكبر
 Last frame	الإطار الأخير
 Layer	الطبقة
 Least braking	أقل كبح
+Leave the network game	غادر اللعبة عبر الشبكة
 Left	يسار
 Left Hand	اليد اليسرى
 Left Wide	يسار عريض
@@ -618,6 +625,7 @@ Select a node beside the player to key it	حدّد عقدة بجانب المش�
 Select a node to write its script	حدّد عقدة لكتابة سكربتها
 Select a node, put the playhead on a moment and press Add key	حدّد عقدة، وضع رأس التشغيل عند لحظة، واضغط إضافة مفتاح
 Self	الذات
+Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
 Shadow Atlas	أطلس الظلال
 Shadows	الظلال
 Shadows Only	الظلال فقط
@@ -695,10 +703,12 @@ The engine calls	يستدعي المحرك
 The export stopped	توقف التصدير
 The first thing between two points	أول شيء بين نقطتين
 The function {} is written twice	الدالة {} مكتوبة مرتين
+The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
 The navigation agent arrives	يصل وكيل الملاحة
 The nodes of a group	عقد المجموعة
+The numbers of the other players	أرقام اللاعبين الآخرين
 The player is missing: {}	المشغّل مفقود: {}
 The project file keeps its name	يحتفظ ملف المشروع باسمه
 The project file stays where it is	يبقى ملف المشروع في مكانه
@@ -714,9 +724,11 @@ There is no node to paste	لا توجد عقدة للصق
 This button is pressed	يُضغط هذا الزر
 This button is switched	يُبدَّل هذا الزر
 This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض
+This game has joined the host	انضمت هذه اللعبة إلى المضيف
 This node	هذه العقدة
 This node is in no group	هذه العقدة ليست في أي مجموعة
 This platform has no player to export with	لا يوجد مشغّل لهذه المنصة للتصدير به
+This player's number	رقم هذا اللاعب
 This script comes from another engine and does not run here	هذا السكربت من محرك آخر ولا يعمل هنا
 This slider or bar changes	يتغير هذا المنزلق أو الشريط
 This timer runs out	ينتهي هذا المؤقت

@@ -48,6 +48,7 @@ mod globals;
 mod joints;
 mod motion;
 mod navigation;
+mod network;
 mod rays;
 mod remote;
 mod rows;
@@ -166,6 +167,7 @@ pub struct Game {
     tweens: tweens::Tweens,
     saves: saves::Saves,
     shaper: Option<Shaper>,
+    net: orbe_net::Net,
 }
 
 /// The view of the game a running script gets.
@@ -184,6 +186,7 @@ struct NodeHost<'a> {
     tweens: &'a mut tweens::Tweens,
     saves: &'a mut saves::Saves,
     sounds: &'a mut Sounds,
+    net: &'a mut orbe_net::Net,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -288,6 +291,11 @@ impl Host for NodeHost<'_> {
             _ => None,
         };
         let bad = || Some(Err(format!("{name}: wrong arguments")));
+        if name.starts_with("net_") {
+            if let Some(done) = network::call(self.net, name, args) {
+                return Some(done);
+            }
+        }
         match (name, args.len()) {
             ("after", 2) => {
                 let (Some(seconds), Some(Variant::Str(function))) =
@@ -646,6 +654,7 @@ impl Game {
             tweens: tweens::Tweens::default(),
             saves: saves::Saves::default(),
             shaper: None,
+            net: orbe_net::Net::default(),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
@@ -1000,6 +1009,7 @@ impl Game {
         }
         called.extend(found);
         called.extend(heard);
+        let online: Vec<_> = self.net.poll().into_iter().map(network::called).collect();
         self.each_script(dt, |node, first, vm, host| {
             if first {
                 vm.run(host)?;
@@ -1027,6 +1037,11 @@ impl Game {
             for signal in signals.iter().filter(|c| c.node == node) {
                 if vm.has_function(signal.name) {
                     vm.call(signal.name, signal.arg.as_slice(), host)?;
+                }
+            }
+            for (name, args) in &online {
+                if vm.has_function(name) {
+                    vm.call(name, args, host)?;
                 }
             }
             if vm.has_function("_process") {
@@ -1102,6 +1117,7 @@ impl Game {
                 tweens: &mut self.tweens,
                 saves: &mut self.saves,
                 sounds: &mut self.sounds,
+                net: &mut self.net,
                 time: self.time,
                 delta,
             };

@@ -22,6 +22,7 @@ A direction from four actions	Sebuah arah dari empat aksi
 A number at random between two	Sebuah angka acak di antara dua
 A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
 A script can call	Sebuah skrip dapat memanggil
+A value arrives from another player	Nilai tiba dari pemain lain
 About {}	Tentang {}
 Absolute	Absolut
 Accessibility	Aksesibilitas
@@ -54,6 +55,8 @@ Anchors	Jangkar
 Angle	Sudut
 Animating	Menganimasikan
 Animation	Animasi
+Another player joins	Pemain lain bergabung
+Another player leaves	Pemain lain keluar
 Another scene…	Adegan lain…
 Another tab is shown	Tab lain ditampilkan
 Any	Apa pun
@@ -329,6 +332,7 @@ High	Tinggi
 HingeJoint	HingeJoint
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
+Host a game that others can join	Buat game yang bisa diikuti orang lain
 Humanoid	Humanoid
 I-Beam	Kursor teks
 Idle	Diam
@@ -352,6 +356,8 @@ Inverse	Terbalik
 Inverse Square	Kuadrat terbalik
 Is on	Sedang aktif
 It cannot be moved there	Tidak dapat dipindahkan ke sana
+Join the game of a host	Gabung ke game tuan rumah
+Joining the host did not work	Gagal bergabung dengan tuan rumah
 Joint	Sambungan
 Jumps	Melompat
 Keep	Pertahankan
@@ -373,6 +379,7 @@ Largest	Terbesar
 Last frame	Bingkai terakhir
 Layer	Lapisan
 Least braking	Pengereman terkecil
+Leave the network game	Keluar dari game jaringan
 Left	Kiri
 Left Hand	Tangan kiri
 Left Wide	Kiri lebar
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Pilih node di samping pemutar untuk me
 Select a node to write its script	Pilih node untuk menulis skripnya
 Select a node, put the playhead on a moment and press Add key	Pilih node, letakkan playhead pada suatu momen, lalu tekan Tambah kunci
 Self	Diri sendiri
+Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
 Shadow Atlas	Atlas bayangan
 Shadows	Bayangan
 Shadows Only	Bayangan saja
@@ -695,10 +703,12 @@ The engine calls	Mesin memanggil
 The export stopped	Ekspor dihentikan
 The first thing between two points	Hal pertama di antara dua titik
 The function {} is written twice	Fungsi {} ditulis dua kali
+The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
 The navigation agent arrives	Agen navigasi tiba
 The nodes of a group	Node-node dalam grup
+The numbers of the other players	Nomor pemain lain
 The player is missing: {}	Pemutar hilang: {}
 The project file keeps its name	Berkas proyek mempertahankan namanya
 The project file stays where it is	Berkas proyek tetap di tempatnya
@@ -714,9 +724,11 @@ There is no node to paste	Tidak ada node untuk ditempel
 This button is pressed	Tombol ini ditekan
 This button is switched	Tombol ini dihidupkan
 This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan
+This game has joined the host	Game ini telah bergabung dengan tuan rumah
 This node	Node ini
 This node is in no group	Node ini tidak ada di grup mana pun
 This platform has no player to export with	Platform ini tidak memiliki pemutar untuk diekspor
+This player's number	Nomor pemain ini
 This script comes from another engine and does not run here	Skrip ini berasal dari mesin lain dan tidak berjalan di sini
 This slider or bar changes	Penggeser atau bilah ini berubah
 This timer runs out	Pengatur waktu ini habis

@@ -22,6 +22,7 @@ A direction from four actions	Irány négy műveletből
 A number at random between two	Véletlen szám két érték között
 A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
+A value arrives from another player	Érték érkezik egy másik játékostól
 About {}	Névjegy: {}
 Absolute	Abszolút
 Accessibility	Akadálymentesség
@@ -54,6 +55,8 @@ Anchors	Horgonyok
 Angle	Szög
 Animating	Animálás
 Animation	Animáció
+Another player joins	Csatlakozik egy másik játékos
+Another player leaves	Egy másik játékos kilép
 Another scene…	Másik jelenet…
 Another tab is shown	Egy másik lap látszik
 Any	Bármelyik
@@ -329,6 +332,7 @@ High	Magas
 HingeJoint	HingeJoint
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
+Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
 Humanoid	Humanoid
 I-Beam	I-nyaláb
 Idle	Tétlen
@@ -352,6 +356,8 @@ Inverse	Inverz
 Inverse Square	Inverz négyzet
 Is on	Be van kapcsolva
 It cannot be moved there	Oda nem lehet áthelyezni
+Join the game of a host	Csatlakozás egy gazda játékához
+Joining the host did not work	Nem sikerült csatlakozni a gazdához
 Joint	Csukló
 Jumps	Ugrál
 Keep	Megtartás
@@ -373,6 +379,7 @@ Largest	Legnagyobb
 Last frame	Utolsó képkocka
 Layer	Réteg
 Least braking	Legkisebb fékezés
+Leave the network game	Kilépés a hálózati játékból
 Left	Bal
 Left Hand	Bal kéz
 Left Wide	Széles bal
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Válassz egy csomópontot a lejátszó
 Select a node to write its script	Válassz egy csomópontot a szkriptje megírásához
 Select a node, put the playhead on a moment and press Add key	Válassz csomópontot, állítsd a lejátszófejet egy pillanatra, és nyomd meg a Kulcs hozzáadása gombot
 Self	Önmaga
+Send a value to the others, or to one	Érték küldése a többieknek vagy egynek
 Shadow Atlas	Árnyék-atlasz
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
@@ -695,10 +703,12 @@ The engine calls	A motor meghívja
 The export stopped	Az exportálás leállt
 The first thing between two points	Az első dolog két pont között
 The function {} is written twice	A(z) {} függvény kétszer van megírva
+The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
 The model's name cannot be used in a project	A modell neve nem használható projektben
 The navigation agent arrives	A navigációs ügynök megérkezik
 The nodes of a group	Egy csoport csomópontjai
+The numbers of the other players	A többi játékos száma
 The player is missing: {}	Hiányzik a lejátszó: {}
 The project file keeps its name	A projektfájl megtartja a nevét
 The project file stays where it is	A projektfájl a helyén marad
@@ -714,9 +724,11 @@ There is no node to paste	Nincs beillesztendő csomópont
 This button is pressed	Ez a gomb le van nyomva
 This button is switched	Ez a gomb be van kapcsolva
 This folder has more files than are shown	Ebben a mappában több fájl van, mint amennyi látszik
+This game has joined the host	Ez a játék csatlakozott a gazdához
 This node	Ez a csomópont
 This node is in no group	Ez a csomópont nincs csoportban
 This platform has no player to export with	Ez a platform nem rendelkezik exportáláshoz használható lejátszóval
+This player's number	E játékos száma
 This script comes from another engine and does not run here	Ez a szkript másik motorból származik, és itt nem fut
 This slider or bar changes	Ez a csúszka vagy sáv változik
 This timer runs out	Ez az időzítő lejár

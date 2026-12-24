@@ -22,6 +22,7 @@ A direction from four actions	En retning fra fire handlinger
 A number at random between two	Et tilfeldig tall mellom to
 A scene cannot hold itself	En scene kan ikke inneholde seg selv
 A script can call	Et skript kan kalle
+A value arrives from another player	En verdi kommer fra en annen spiller
 About {}	Om {}
 Absolute	Absolutt
 Accessibility	Tilgjengelighet
@@ -54,6 +55,8 @@ Anchors	Ankre
 Angle	Vinkel
 Animating	Animerer
 Animation	Animasjon
+Another player joins	En annen spiller blir med
+Another player leaves	En annen spiller går ut
 Another scene…	En annen scene…
 Another tab is shown	En annen fane vises
 Any	Alle
@@ -329,6 +332,7 @@ High	Høy
 HingeJoint	HingeJoint
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
+Host a game that others can join	Vær vert for et spill andre kan bli med i
 Humanoid	Humanoid
 I-Beam	I-stråle
 Idle	Inaktiv
@@ -352,6 +356,8 @@ Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Er på
 It cannot be moved there	Det kan ikke flyttes dit
+Join the game of a host	Bli med i spillet til en vert
+Joining the host did not work	Kunne ikke koble til verten
 Joint	Ledd
 Jumps	Hopper
 Keep	Behold
@@ -373,6 +379,7 @@ Largest	Størst
 Last frame	Siste ramme
 Layer	Lag
 Least braking	Minst bremsing
+Leave the network game	Forlat nettverksspillet
 Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Velg en node ved siden av spilleren fo
 Select a node to write its script	Velg en node for å skrive skriptet
 Select a node, put the playhead on a moment and press Add key	Velg en node, sett spillehodet på et tidspunkt og trykk Legg til nøkkel
 Self	Selv
+Send a value to the others, or to one	Send en verdi til de andre, eller til én
 Shadow Atlas	Skyggeatlas
 Shadows	Skygger
 Shadows Only	Bare skygger
@@ -695,10 +703,12 @@ The engine calls	Motoren kaller
 The export stopped	Eksporten stoppet
 The first thing between two points	Det første mellom to punkter
 The function {} is written twice	Funksjonen {} er skrevet to ganger
+The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
 The model's name cannot be used in a project	Modellens navn kan ikke brukes i et prosjekt
 The navigation agent arrives	Navigasjonsagenten ankommer
 The nodes of a group	Nodene i en gruppe
+The numbers of the other players	Numrene til de andre spillerne
 The player is missing: {}	Spilleren mangler: {}
 The project file keeps its name	Prosjektfilen beholder navnet sitt
 The project file stays where it is	Prosjektfilen blir værende der den er
@@ -714,9 +724,11 @@ There is no node to paste	Det finnes ingen node å lime inn
 This button is pressed	Denne knappen er trykket
 This button is switched	Denne knappen er slått
 This folder has more files than are shown	Denne mappen har flere filer enn det som vises
+This game has joined the host	Dette spillet har koblet seg til verten
 This node	Denne noden
 This node is in no group	Denne noden er i ingen gruppe
 This platform has no player to export with	Denne plattformen har ingen spiller å eksportere med
+This player's number	Nummeret til denne spilleren
 This script comes from another engine and does not run here	Dette skriptet kommer fra en annen motor og kjører ikke her
 This slider or bar changes	Denne skyveknappen eller linjen endres
 This timer runs out	Denne tidtakeren går ut

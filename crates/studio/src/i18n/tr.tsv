@@ -22,6 +22,7 @@ A direction from four actions	Dört eylemden bir yön
 A number at random between two	İki sayı arasında rastgele bir sayı
 A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
+A value arrives from another player	Başka bir oyuncudan bir değer gelir
 About {}	{} hakkında
 Absolute	Mutlak
 Accessibility	Erişilebilirlik
@@ -54,6 +55,8 @@ Anchors	Çapalar
 Angle	Açı
 Animating	Canlandırılıyor
 Animation	Animasyon
+Another player joins	Başka bir oyuncu katılır
+Another player leaves	Başka bir oyuncu ayrılır
 Another scene…	Başka bir sahne…
 Another tab is shown	Başka bir sekme gösteriliyor
 Any	Herhangi
@@ -329,6 +332,7 @@ High	Yüksek
 HingeJoint	HingeJoint
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
+Host a game that others can join	Başkalarının katılabileceği bir oyun aç
 Humanoid	İnsansı
 I-Beam	Metin imleci
 Idle	Boşta
@@ -352,6 +356,8 @@ Inverse	Ters
 Inverse Square	Ters kare
 Is on	Açık
 It cannot be moved there	Oraya taşınamaz
+Join the game of a host	Bir ana bilgisayarın oyununa katıl
+Joining the host did not work	Ana bilgisayara katılınamadı
 Joint	Eklem
 Jumps	Zıplar
 Keep	Koru
@@ -373,6 +379,7 @@ Largest	En büyük
 Last frame	Son kare
 Layer	Katman
 Least braking	En az frenleme
+Leave the network game	Ağ oyunundan ayrıl
 Left	Sol
 Left Hand	Sol el
 Left Wide	Sol geniş
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Anahtar koymak için oynatıcının ya
 Select a node to write its script	Betiğini yazmak için bir düğüm seçin
 Select a node, put the playhead on a moment and press Add key	Bir düğüm seçin, oynatma imlecini bir ana getirin ve Anahtar ekle'ye basın
 Self	Kendisi
+Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
 Shadow Atlas	Gölge Atlası
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
@@ -695,10 +703,12 @@ The engine calls	Motor çağırır
 The export stopped	Dışa aktarma durdu
 The first thing between two points	İki nokta arasındaki ilk şey
 The function {} is written twice	{} işlevi iki kez yazılmış
+The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
 The navigation agent arrives	Gezinme ajanı varır
 The nodes of a group	Bir grubun düğümleri
+The numbers of the other players	Diğer oyuncuların numaraları
 The player is missing: {}	Oynatıcı eksik: {}
 The project file keeps its name	Proje dosyası adını korur
 The project file stays where it is	Proje dosyası olduğu yerde kalır
@@ -714,9 +724,11 @@ There is no node to paste	Yapıştırılacak düğüm yok
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
+This game has joined the host	Bu oyun ana bilgisayara katıldı
 This node	Bu düğüm
 This node is in no group	Bu düğüm hiçbir grupta değil
 This platform has no player to export with	Bu platformda dışa aktarmak için oynatıcı yok
+This player's number	Bu oyuncunun numarası
 This script comes from another engine and does not run here	Bu betik başka bir motordan geliyor ve burada çalışmaz
 This slider or bar changes	Bu kaydırıcı veya çubuk değişir
 This timer runs out	Bu zamanlayıcı bitiyor

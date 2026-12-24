@@ -22,6 +22,7 @@ A direction from four actions	Uma direção a partir de quatro ações
 A number at random between two	Um número aleatório entre dois
 A scene cannot hold itself	Uma cena não pode conter a si mesma
 A script can call	Um script pode chamar
+A value arrives from another player	Chega um valor de outro jogador
 About {}	Sobre {}
 Absolute	Absoluto
 Accessibility	Acessibilidade
@@ -54,6 +55,8 @@ Anchors	Âncoras
 Angle	Ângulo
 Animating	Animando
 Animation	Animação
+Another player joins	Outro jogador entra
+Another player leaves	Outro jogador sai
 Another scene…	Outra cena…
 Another tab is shown	Outra aba é mostrada
 Any	Qualquer
@@ -329,6 +332,7 @@ High	Alto
 HingeJoint	HingeJoint
 Horizontal Resize	Redimensionar horizontalmente
 Horizontal Split	Divisão horizontal
+Host a game that others can join	Hospedar um jogo em que outros podem entrar
 Humanoid	Humanoide
 I-Beam	Cursor I
 Idle	Ocioso
@@ -352,6 +356,8 @@ Inverse	Inverso
 Inverse Square	Quadrado inverso
 Is on	Está ativado
 It cannot be moved there	Não pode ser movido para lá
+Join the game of a host	Entrar no jogo de um anfitrião
+Joining the host did not work	Não foi possível entrar no anfitrião
 Joint	Junta
 Jumps	Pula
 Keep	Manter
@@ -373,6 +379,7 @@ Largest	Maior
 Last frame	Último quadro
 Layer	Camada
 Least braking	Menor frenagem
+Leave the network game	Sair do jogo em rede
 Left	Esquerda
 Left Hand	Mão esquerda
 Left Wide	Esquerda larga
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Selecione um nó ao lado do player par
 Select a node to write its script	Selecione um nó para escrever o script dele
 Select a node, put the playhead on a moment and press Add key	Selecione um nó, posicione o cursor de reprodução em um momento e pressione Adicionar chave
 Self	Próprio
+Send a value to the others, or to one	Enviar um valor aos outros, ou a um
 Shadow Atlas	Atlas de sombras
 Shadows	Sombras
 Shadows Only	Somente sombras
@@ -695,10 +703,12 @@ The engine calls	O motor chama
 The export stopped	A exportação foi interrompida
 The first thing between two points	A primeira coisa entre dois pontos
 The function {} is written twice	A função {} está escrita duas vezes
+The host is gone	O anfitrião se foi
 The layer holds no more tiles	A camada não comporta mais tiles
 The model's name cannot be used in a project	O nome do modelo não pode ser usado em um projeto
 The navigation agent arrives	O agente de navegação chega
 The nodes of a group	Os nós de um grupo
+The numbers of the other players	Os números dos outros jogadores
 The player is missing: {}	O player está faltando: {}
 The project file keeps its name	O arquivo do projeto mantém seu nome
 The project file stays where it is	O arquivo do projeto permanece onde está
@@ -714,9 +724,11 @@ There is no node to paste	Não há nenhum nó para colar
 This button is pressed	Este botão está pressionado
 This button is switched	Este botão está alternado
 This folder has more files than are shown	Esta pasta tem mais arquivos do que os mostrados
+This game has joined the host	Este jogo entrou no anfitrião
 This node	Este nó
 This node is in no group	Este nó não está em nenhum grupo
 This platform has no player to export with	Esta plataforma não tem player para exportar
+This player's number	O número deste jogador
 This script comes from another engine and does not run here	Este script vem de outro motor e não roda aqui
 This slider or bar changes	Este controle deslizante ou barra muda
 This timer runs out	Este timer termina

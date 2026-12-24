@@ -22,6 +22,7 @@ A direction from four actions	Een richting uit vier acties
 A number at random between two	Een willekeurig getal tussen twee
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
+A value arrives from another player	Er komt een waarde van een andere speler
 About {}	Over {}
 Absolute	Absoluut
 Accessibility	Toegankelijkheid
@@ -54,6 +55,8 @@ Anchors	Ankers
 Angle	Hoek
 Animating	Animeren
 Animation	Animatie
+Another player joins	Een andere speler doet mee
+Another player leaves	Een andere speler gaat weg
 Another scene…	Een andere scène…
 Another tab is shown	Een ander tabblad wordt getoond
 Any	Elk
@@ -329,6 +332,7 @@ High	Hoog
 HingeJoint	HingeJoint
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
+Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
 Humanoid	Humanoïde
 I-Beam	I-balk
 Idle	Inactief
@@ -352,6 +356,8 @@ Inverse	Omgekeerd
 Inverse Square	Omgekeerd kwadraat
 Is on	Staat aan
 It cannot be moved there	Het kan daar niet worden verplaatst
+Join the game of a host	Meedoen met het spel van een host
+Joining the host did not work	Deelnemen bij de host is mislukt
 Joint	Gewricht
 Jumps	Springt
 Keep	Behouden
@@ -373,6 +379,7 @@ Largest	Grootst
 Last frame	Laatste frame
 Layer	Laag
 Least braking	Minste remming
+Leave the network game	Het netwerkspel verlaten
 Left	Links
 Left Hand	Linkerhand
 Left Wide	Links breed
@@ -618,6 +625,7 @@ Select a node beside the player to key it	Selecteer een node naast de speler om 
 Select a node to write its script	Selecteer een node om het script te schrijven
 Select a node, put the playhead on a moment and press Add key	Selecteer een node, zet de afspeelkop op een moment en druk op Sleutel toevoegen
 Self	Zelf
+Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
 Shadow Atlas	Schaduwatlas
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
@@ -695,10 +703,12 @@ The engine calls	De engine roept aan
 The export stopped	De export is gestopt
 The first thing between two points	Het eerste tussen twee punten
 The function {} is written twice	De functie {} is twee keer geschreven
+The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
 The navigation agent arrives	De navigatie-agent arriveert
 The nodes of a group	De nodes van een groep
+The numbers of the other players	De nummers van de andere spelers
 The player is missing: {}	De speler ontbreekt: {}
 The project file keeps its name	Het projectbestand behoudt zijn naam
 The project file stays where it is	Het projectbestand blijft waar het is
@@ -714,9 +724,11 @@ There is no node to paste	Er is geen node om te plakken
 This button is pressed	Deze knop is ingedrukt
 This button is switched	Deze knop is ingeschakeld
 This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
+This game has joined the host	Dit spel doet mee bij de host
 This node	Deze node
 This node is in no group	Deze node zit in geen enkele groep
 This platform has no player to export with	Dit platform heeft geen speler om mee te exporteren
+This player's number	Het nummer van deze speler
 This script comes from another engine and does not run here	Dit script komt uit een andere engine en wordt hier niet uitgevoerd
 This slider or bar changes	Deze schuifregelaar of balk verandert
 This timer runs out	Deze timer loopt af
