@@ -7,13 +7,17 @@
 //! main_scene = "res://level.orbe"
 //! deadzone = 0.3
 //!
+//! [autoload]
+//! Music = "res://music.orbe"
+//!
 //! [input]
 //! jump = Key:Space Pad:0
 //! left = Key:ArrowLeft Key:A PadAxis:0-
 //! ```
 //!
 //! The folder holding the file is what `res://` means. `name`, `main_scene` and `deadzone` are
-//! optional; `[input]` lists each action with the inputs that trigger it, written as
+//! optional; `[autoload]` lists scenes kept in the game whatever scene is
+//! showing, each under its name; `[input]` lists each action with the inputs that trigger it, written as
 //! [`orbe_input::Input::to_text`] does. Blank lines and lines starting with `#` are ignored.
 //! Nothing here panics: a bad file is a [`ProjectError`] naming the line.
 
@@ -32,6 +36,8 @@ pub const MAX_FILE_BYTES: usize = 1024 * 1024;
 pub const MAX_NAME_CHARS: usize = 128;
 /// Longest action name, in bytes.
 pub const MAX_ACTION_LEN: usize = 128;
+/// Most autoloads a project names.
+pub const MAX_AUTOLOADS: usize = 64;
 
 /// Why a project file was refused.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,6 +76,8 @@ pub struct Project {
     pub main_scene: Option<String>,
     /// The actions and what triggers them.
     pub input: InputMap,
+    /// Scenes kept in the game whatever scene is showing: a node name and a `res://` path each.
+    pub autoload: Vec<(String, String)>,
 }
 
 /// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
@@ -111,6 +119,7 @@ impl Default for Project {
             name: "Untitled".to_string(),
             main_scene: None,
             input: default_input(),
+            autoload: Vec::new(),
         }
     }
 }
@@ -131,6 +140,15 @@ impl Project {
             ));
         }
         out.push_str(&format!("deadzone = {}\n", self.input.deadzone()));
+        if !self.autoload.is_empty() {
+            out.push_str("\n[autoload]\n");
+            for (name, path) in &self.autoload {
+                out.push_str(&format!(
+                    "{name} = {}\n",
+                    Variant::from(path.as_str()).to_text()
+                ));
+            }
+        }
         out.push_str("\n[input]\n");
         for action in self.input.actions() {
             let inputs: Vec<String> = self
@@ -152,6 +170,7 @@ impl Project {
         main_scene: &str,
         deadzone: f32,
         actions: &[(String, String)],
+        autoload: &[(String, String)],
     ) -> Result<Project, ProjectError> {
         let name = name.trim();
         check_name(name).map_err(|m| err(0, m))?;
@@ -168,7 +187,12 @@ impl Project {
             },
             main_scene: (!main_scene.is_empty()).then(|| main_scene.to_string()),
             input: InputMap::new(),
+            autoload: Vec::new(),
         };
+        for (global, path) in autoload {
+            add_autoload(&mut project.autoload, global.trim(), path.trim())
+                .map_err(|m| err(0, m))?;
+        }
         project.input.set_deadzone(deadzone);
         for (action, inputs) in actions {
             if !valid_action(action) {
@@ -218,11 +242,14 @@ impl Project {
             name: "Untitled".to_string(),
             main_scene: None,
             input: InputMap::new(),
+            autoload: Vec::new(),
         };
         let mut in_input = false;
+        let mut in_autoload = false;
         for (ln, line) in lines {
-            if line == "[input]" {
-                in_input = true;
+            if line == "[input]" || line == "[autoload]" {
+                in_input = line == "[input]";
+                in_autoload = !in_input;
                 continue;
             }
             if line.starts_with('[') {
@@ -232,6 +259,11 @@ impl Project {
                 .split_once('=')
                 .ok_or_else(|| err(ln, "expected `key = value`"))?;
             let (key, value) = (key.trim(), value.trim());
+            if in_autoload {
+                let path = string(value, ln)?;
+                add_autoload(&mut project.autoload, key, &path).map_err(|m| err(ln, m))?;
+                continue;
+            }
             if in_input {
                 if !valid_action(key) {
                     return Err(err(ln, "invalid action name"));
@@ -302,6 +334,33 @@ impl Project {
             .map_err(|e| err(0, format!("{}: {e}", file.display())))?;
         Ok(file)
     }
+}
+
+/// Whether `name` can name an autoload's node.
+pub fn valid_autoload(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_ACTION_LEN
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ' '))
+}
+
+fn add_autoload(list: &mut Vec<(String, String)>, name: &str, path: &str) -> Result<(), String> {
+    if !valid_autoload(name) {
+        return Err(format!("`{name}` is not a valid autoload name"));
+    }
+    if list.iter().any(|(n, _)| n == name) {
+        return Err(format!("the autoload `{name}` is there twice"));
+    }
+    if list.len() >= MAX_AUTOLOADS {
+        return Err("too many autoloads".to_string());
+    }
+    match ResPath::parse(path) {
+        Ok(p) if p.scheme() == Scheme::Res && !p.segments().is_empty() => {}
+        _ => return Err(format!("{name}: an autoload is a `res://` path")),
+    }
+    list.push((name.to_string(), path.to_string()));
+    Ok(())
 }
 
 fn check_name(name: &str) -> Result<(), &'static str> {
@@ -402,14 +461,14 @@ mod tests {
             ("jump".to_string(), "Key:Space Pad:0".to_string()),
             ("empty".to_string(), "  ".to_string()),
         ];
-        let p = Project::from_parts(" Demo ", "res://a.orbe", 0.25, &actions).unwrap();
+        let p = Project::from_parts(" Demo ", "res://a.orbe", 0.25, &actions, &[]).unwrap();
         assert_eq!(p.name, "Demo");
         assert_eq!(p.main_scene.as_deref(), Some("res://a.orbe"));
         assert_eq!(p.input.bindings("jump").len(), 2);
         // An action without inputs is left out, as in a file, so it round-trips.
         assert_eq!(Project::from_text(&p.to_text()).unwrap(), p);
         assert_eq!(p.input.actions().count(), 1);
-        let none = Project::from_parts("", "", 0.0, &[]).unwrap();
+        let none = Project::from_parts("", "", 0.0, &[], &[]).unwrap();
         assert_eq!((none.name.as_str(), none.main_scene), ("Untitled", None));
         for (name, scene, dead, action, inputs) in [
             ("a\u{7}b", "", 0.0, "x", ""),
@@ -421,7 +480,7 @@ mod tests {
         ] {
             let parts = [(action.to_string(), inputs.to_string())];
             assert!(
-                Project::from_parts(name, scene, dead, &parts).is_err(),
+                Project::from_parts(name, scene, dead, &parts, &[]).is_err(),
                 "{name:?} {scene:?} {dead} {action:?} {inputs:?}"
             );
         }
@@ -460,5 +519,23 @@ mod tests {
             "{e}"
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn autoloads_come_back_and_bad_ones_are_refused() {
+        let text = "orbe_project 1\n[autoload]\nMusic = \"res://music.orbe\"\n\
+                    Save = \"res://save.orbe\"\n[input]\n";
+        let p = Project::from_text(text).unwrap();
+        assert_eq!(p.autoload.len(), 2);
+        assert_eq!(p.autoload[0].0, "Music");
+        assert_eq!(Project::from_text(&p.to_text()).unwrap(), p);
+        for bad in [
+            "a/b = \"res://x.orbe\"",
+            "A = \"x.orbe\"",
+            "A = \"res://x.orbe\"\nA = \"res://y.orbe\"",
+        ] {
+            let text = format!("orbe_project 1\n[autoload]\n{bad}\n");
+            assert!(Project::from_text(&text).is_err(), "{bad}");
+        }
     }
 }

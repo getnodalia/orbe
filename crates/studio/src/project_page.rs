@@ -22,6 +22,8 @@ pub struct Draft {
     pub actions: Vec<(String, String)>,
     /// The name typed for an action not added yet.
     pub new_action: String,
+    /// Each autoload: its name and the scene it loads.
+    pub autoload: Vec<(String, String)>,
 }
 
 impl Draft {
@@ -45,12 +47,19 @@ impl Draft {
                 })
                 .collect(),
             new_action: String::new(),
+            autoload: project.autoload.clone(),
         }
     }
 
     /// The project the fields describe, or what is wrong with them.
     pub fn project(&self) -> Result<Project, orbe_project::ProjectError> {
-        Project::from_parts(&self.name, &self.main_scene, self.dead_zone, &self.actions)
+        Project::from_parts(
+            &self.name,
+            &self.main_scene,
+            self.dead_zone,
+            &self.actions,
+            &self.autoload,
+        )
     }
 
     /// Adds the action typed in `new_action`, empty, unless it is there already or has no name.
@@ -68,6 +77,8 @@ const NAME_WIDTH: f32 = 120.0;
 
 /// The most height the list of actions takes before it scrolls.
 const LIST_HEIGHT: f32 = 220.0;
+/// The most height the autoloads take before they scroll.
+const AUTOLOAD_HEIGHT: f32 = 96.0;
 
 impl Studio {
     pub(crate) fn project_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
@@ -91,6 +102,9 @@ impl Studio {
                     .fixed_decimals(2),
             );
         });
+        ui.add_space(layout::GAP);
+        section_title(ui, look, &tr("Autoloads"));
+        autoload_rows(ui, look, &mut draft.autoload);
         ui.add_space(layout::GAP);
         section_title(ui, look, &tr("Inputs"));
         let mut remove = None;
@@ -148,6 +162,42 @@ impl Studio {
         if cr::primary_button(ui, look, &tr("Save project"), true).clicked() {
             actions.push(Action::SaveProject);
         }
+    }
+}
+
+/// The autoloads, one a row, and the button that adds one.
+fn autoload_rows(ui: &mut Ui, look: &Look, rows: &mut Vec<(String, String)>) {
+    let mut remove = None;
+    egui::ScrollArea::vertical()
+        .id_salt("autoloads")
+        .max_height(AUTOLOAD_HEIGHT)
+        .auto_shrink([false, true])
+        .show(ui, |ui| {
+            for (i, (name, path)) in rows.iter_mut().enumerate() {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    ui.add(TextEdit::singleline(name).desired_width(NAME_WIDTH - 10.0));
+                    let room = ui.available_width() - layout::BUTTON_HEIGHT - 14.0;
+                    ui.add(
+                        TextEdit::singleline(path)
+                            .hint_text("res://music.orbe")
+                            .desired_width(room.max(80.0)),
+                    );
+                    if glyph::button(ui, look, "delete", "", &tr("Remove"), true, false).clicked() {
+                        remove = Some(i);
+                    }
+                });
+                ui.add_space(2.0);
+            }
+        });
+    if let Some(i) = remove {
+        rows.remove(i);
+    }
+    if glyph::button(ui, look, "plus", &tr("Add autoload"), "", true, false).clicked() {
+        let name = (1..)
+            .map(|n| format!("Global{n}"))
+            .find(|name| !rows.iter().any(|(n, _)| n == name));
+        rows.push((name.unwrap_or_default(), String::new()));
     }
 }
 

@@ -43,10 +43,15 @@ pub fn key_code(key: egui::Key) -> u32 {
 
 impl Play {
     /// Starts a game from a copy of `tree`, with `input` as its actions and `scenes` to read the
-    /// scenes it holds and spawns.
-    pub fn start(tree: &SceneTree, input: InputMap, scenes: SceneLoader) -> Play {
+    /// scenes it holds and spawns. `autoload` are the project's autoloads.
+    pub fn start(
+        tree: &SceneTree,
+        input: InputMap,
+        scenes: SceneLoader,
+        autoload: &[(String, String)],
+    ) -> Play {
         Play {
-            game: Game::with_scenes(tree.clone(), input, scenes),
+            game: Game::with_globals(tree.clone(), input, scenes, autoload),
             frames: 0,
             reported: 0,
         }

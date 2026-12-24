@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MIT
+use crate::Game;
+use orbe_core::Variant;
+use orbe_input::InputMap;
+use orbe_scene::SceneTree;
+
+fn scene(body: &str) -> SceneTree {
+    SceneTree::from_text(&format!("orbe_scene 1\n{body}")).unwrap()
+}
+
+fn script(source: &str) -> String {
+    format!("script = {}\n", Variant::from(source).to_text())
+}
+
+fn game(main: &str, files: Vec<(&'static str, String)>, globals: &[(&str, &str)]) -> Game {
+    let globals: Vec<(String, String)> = globals
+        .iter()
+        .map(|(a, b)| ((*a).to_string(), (*b).to_string()))
+        .collect();
+    Game::with_globals(
+        scene(main),
+        InputMap::new(),
+        Box::new(move |path| {
+            files
+                .iter()
+                .find(|(name, _)| *name == path)
+                .map(|(_, text)| scene(text))
+                .ok_or_else(|| "there is no such file".to_string())
+        }),
+        &globals,
+    )
+}
+
+#[test]
+fn an_autoload_lives_on_across_scenes_with_what_it_holds() {
+    let keeper = format!(
+        "node \"K\" \"Node\"\n{}node \"Beat\" \"Timer\" parent \".\"\nwait_time = 0.25\n\
+         autostart = true\n{}",
+        script(
+            "let seen = 0\n\
+             fn _ready() { print(\"keeper\") }\n\
+             fn visit(name) { seen = seen + 1\n print(name)\n print(seen) }"
+        ),
+        script("fn _timeout() { print(\"beat\") }"),
+    );
+    let one = script(
+        "fn _ready() { send(\"/State\", \"visit\", \"one\") }\n\
+         fn _process(dt) { change_scene(\"two\") }",
+    );
+    let two = format!(
+        "node \"Two\" \"Node\"\n{}",
+        script("fn _ready() { send(\"/State\", \"visit\", \"two\") }")
+    );
+    let mut g = game(
+        &format!("node \"One\" \"Node\"\n{one}"),
+        vec![("keeper", keeper), ("two", two)],
+        &[("State", "keeper")],
+    );
+    for _ in 0..4 {
+        g.update(0.1);
+    }
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    // Ready once, its count goes on, and the timer keeps the time it had.
+    assert_eq!(g.log(), ["keeper", "one", "1", "two", "2", "beat"]);
+    let root = g.tree().root();
+    assert_eq!(g.tree().node(root).unwrap().name(), "Two");
+    assert!(g.tree().find(root, "State/Beat").is_some());
+}
+
+#[test]
+fn an_autoload_keeps_its_name_and_a_missing_one_is_told() {
+    let mut g = game(
+        "node \"Main\" \"Node\"\nnode \"State\" \"Node2D\" parent \".\"\n",
+        vec![("keeper", "node \"K\" \"Node\"\n".to_string())],
+        &[("State", "keeper"), ("Gone", "nope")],
+    );
+    g.update(0.1);
+    let root = g.tree().root();
+    let kind = |path: &str| {
+        g.tree()
+            .find(root, path)
+            .and_then(|h| g.tree().node(h))
+            .map(|n| n.kind().to_string())
+    };
+    assert_eq!(kind("State").as_deref(), Some("Node"));
+    assert_eq!(kind("State2").as_deref(), Some("Node2D"));
+    assert_eq!(g.failures().len(), 2);
+}

@@ -72,6 +72,17 @@ impl Timers {
         });
     }
 
+    /// Keeps only the timers of nodes that moved to another tree, each where it was.
+    pub(crate) fn carry(&mut self, moved: &crate::globals::Moved) {
+        self.timers.retain_mut(|t| match moved.get(&t.node) {
+            Some(new) => {
+                t.node = *new;
+                true
+            }
+            None => false,
+        });
+    }
+
     /// Advances every timer by `dt` seconds and returns how many times each one timed out.
     pub(crate) fn step(&mut self, tree: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, u32)> {
         self.timers.retain(|t| tree.node(t.node).is_some());

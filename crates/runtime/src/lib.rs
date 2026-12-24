@@ -44,6 +44,7 @@ mod deep;
 mod dropdown;
 mod fields;
 mod flat;
+mod globals;
 mod joints;
 mod navigation;
 mod rays;
@@ -62,6 +63,7 @@ use bodies::STEP;
 pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
+pub use globals::MAX_GLOBALS;
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
@@ -138,6 +140,8 @@ pub struct Game {
     area_events: Vec<AreaEvent>,
     scenes: Scenes,
     orders: Orders,
+    /// The top node of each autoload.
+    globals: Vec<Handle<Node>>,
 }
 
 /// The view of the game a running script gets.
@@ -401,6 +405,17 @@ impl Game {
     /// The same as [`Game::new`], with `load` to read the scenes that nodes hold and that scripts
     /// spawn or change to. A scene that cannot be read is recorded in [`Game::failures`].
     pub fn with_scenes(tree: SceneTree, actions: InputMap, load: SceneLoader) -> Game {
+        Game::with_globals(tree, actions, load, &[])
+    }
+
+    /// The same as [`Game::with_scenes`], keeping the scenes of `globals` (a name and a path each:
+    /// a project's autoloads) in the game whatever scene it changes to. At most [`MAX_GLOBALS`].
+    pub fn with_globals(
+        tree: SceneTree,
+        actions: InputMap,
+        load: SceneLoader,
+        globals: &[(String, String)],
+    ) -> Game {
         let mut game = Game {
             flat: Physics::new(&tree),
             deep: Physics::new(&tree),
@@ -427,24 +442,48 @@ impl Game {
             failures: Vec::new(),
             scenes: Scenes::new(load),
             orders: Orders::default(),
+            globals: Vec::new(),
         };
         let root = game.tree.root();
         for problem in game.scenes.fill(&mut game.tree, root) {
-            game.failures.push(ScriptFailure {
-                node: ".".to_string(),
-                error: ScriptError {
-                    message: problem,
-                    line: 0,
-                },
-            });
+            game.fail(problem);
         }
-        game.attach(root);
+        let (tops, problems) = globals::load(&mut game.tree, &mut game.scenes, globals);
+        for problem in problems {
+            game.fail(problem);
+        }
+        game.globals = tops;
+        game.start_scene();
         game
+    }
+
+    fn fail(&mut self, message: String) {
+        self.failures.push(ScriptFailure {
+            node: ".".to_string(),
+            error: ScriptError { message, line: 0 },
+        });
+    }
+
+    /// Starts the whole tree, the autoloads first so the scene finds them ready.
+    fn start_scene(&mut self) {
+        let mut nodes: Vec<Handle<Node>> = self
+            .globals
+            .iter()
+            .flat_map(|g| self.tree.subtree(*g))
+            .collect();
+        let first: std::collections::HashSet<Handle<Node>> = nodes.iter().copied().collect();
+        let rest = self.tree.subtree(self.tree.root());
+        nodes.extend(rest.into_iter().filter(|h| !first.contains(h)));
+        self.attach_nodes(&nodes);
     }
 
     /// Starts the scripts, timers and sounds of the subtree at `top`.
     fn attach(&mut self, top: Handle<Node>) {
-        for h in self.tree.subtree(top) {
+        self.attach_nodes(&self.tree.subtree(top));
+    }
+
+    fn attach_nodes(&mut self, nodes: &[Handle<Node>]) {
+        for &h in nodes {
             self.timers.watch(&mut self.tree, h);
             self.sounds.watch(&mut self.tree, h);
             listeners(&self.tree, h, "ready", &[], &mut self.orders.mail);
@@ -473,23 +512,65 @@ impl Game {
         for h in std::mem::take(&mut self.orders.gone) {
             let _ = self.tree.remove(h);
         }
-        let Some(tree) = self.orders.next.take() else {
+        let Some(mut tree) = self.orders.next.take() else {
             return;
         };
+        // The autoloads go on to the new scene with all they hold.
+        let mut moved = globals::Moved::new();
+        let mut tops = Vec::new();
+        let mut problems = Vec::new();
+        for &g in &self.globals {
+            let Some(name) = self.tree.node(g).map(Node::name) else {
+                continue;
+            };
+            let (top, said) = globals::graft(&self.tree, g, &mut tree, name, &mut moved);
+            tops.extend(top);
+            problems.extend(said);
+        }
         self.flat = Physics::new(&tree);
         self.deep = Physics::new(&tree);
         self.tree = tree;
+        self.globals = tops;
         self.carry = 0.0;
-        self.sounds = Sounds::default();
-        self.timers = Timers::default();
+        self.timers.carry(&moved);
+        self.sounds.carry(&moved);
         self.controls = Controls::default();
         self.navigation = Navigation::default();
         self.animations = Animations::default();
         self.area_events = Vec::new();
         self.players = Vec::new();
-        self.scripts = Vec::new();
-        self.orders = Orders::default();
-        self.attach(self.tree.root());
+        self.scripts.retain_mut(|s| match moved.get(&s.node) {
+            Some(new) => {
+                s.node = *new;
+                true
+            }
+            None => false,
+        });
+        // What the autoloads were still to hear and to start goes with them.
+        let mut orders = std::mem::take(&mut self.orders);
+        orders.born.retain_mut(|h| match moved.get(h) {
+            Some(new) => {
+                *h = *new;
+                true
+            }
+            None => false,
+        });
+        orders.mail.retain_mut(|c| match moved.get(&c.node) {
+            Some(new) => {
+                c.node = *new;
+                true
+            }
+            None => false,
+        });
+        self.orders.born = orders.born;
+        self.orders.mail = orders.mail;
+        for problem in problems {
+            self.fail(problem);
+        }
+        let kept: std::collections::HashSet<Handle<Node>> = moved.values().copied().collect();
+        let rest = self.tree.subtree(self.tree.root());
+        let new: Vec<Handle<Node>> = rest.into_iter().filter(|h| !kept.contains(h)).collect();
+        self.attach_nodes(&new);
     }
 
     /// Starts `animation` on the subtree under `root`: its tracks name nodes relative to `root`.
@@ -811,6 +892,8 @@ impl Game {
 
 #[cfg(test)]
 mod blending_tests;
+#[cfg(test)]
+mod globals_tests;
 #[cfg(test)]
 mod navigation_tests;
 #[cfg(test)]

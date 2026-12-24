@@ -61,6 +61,16 @@ impl Sounds {
         }
     }
 
+    /// Keeps the players that moved to another tree, without starting them again. What was
+    /// already asked for is still to be played.
+    pub(crate) fn carry(&mut self, moved: &crate::globals::Moved) {
+        self.players = self
+            .players
+            .iter()
+            .filter_map(|h| moved.get(h).copied())
+            .collect();
+    }
+
     /// Turns every `playing = true` into a request and puts the property back to `false`.
     pub(crate) fn step(&mut self, tree: &mut SceneTree) {
         self.players.retain(|h| tree.node(*h).is_some());

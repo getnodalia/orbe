@@ -658,7 +658,12 @@ impl Studio {
                 self.gizmo3 = None;
                 self.speaker = None;
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
-                let play = Play::start(self.editor.tree(), self.project.input.clone(), scenes);
+                let play = Play::start(
+                    self.editor.tree(),
+                    self.project.input.clone(),
+                    scenes,
+                    &self.project.autoload,
+                );
                 self.status = play
                     .physics_problems()
                     .first()
