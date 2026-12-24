@@ -148,7 +148,12 @@ impl Studio {
         };
         let mut into = None;
         let mut renaming = self.files.renaming.take();
-        let project = self.assets.root().map(Path::to_path_buf);
+        // Without a project file every folder is its own project, and moving would break paths.
+        let project = self
+            .assets
+            .root()
+            .filter(|r| r.join(orbe_project::FILE_NAME).is_file())
+            .map(Path::to_path_buf);
         egui::ScrollArea::vertical()
             .id_salt("files")
             .auto_shrink([false, false])
