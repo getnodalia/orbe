@@ -264,6 +264,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Crea una animación para mover los nodos que acompañan a este reproductor",
     ),
     ("Cross", "Cruz"),
+    ("Cross-fade (s)", "Fundido (s)"),
     ("Cube", "Cubo"),
     ("Cubic", "Cúbica"),
     ("Custom", "Personalizado"),

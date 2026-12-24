@@ -235,6 +235,37 @@ impl Rig {
     /// Where every node is when the clip `name` is at `time` seconds. A looping clip starts again
     /// after its end; another holds its last key. `None` when there is no such clip.
     pub fn worlds_at(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
+        Some(self.worlds(&self.posed(name, time, looping)?))
+    }
+
+    /// Part way from one clip to another: each node's move, turn and size between what the two
+    /// say, `weight` of `0` being all of the first and `1` all of the second. Each clip is its
+    /// name, the time in it and whether it loops.
+    pub fn worlds_between(
+        &self,
+        from: (&str, f32, bool),
+        to: (&str, f32, bool),
+        weight: f32,
+    ) -> Option<Vec<Mat4>> {
+        let weight = if weight.is_finite() {
+            weight.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        let mut posed = self.posed(to.0, to.1, to.2)?;
+        let Some(before) = self.posed(from.0, from.1, from.2) else {
+            return Some(self.worlds(&posed));
+        };
+        for (node, old) in posed.iter_mut().zip(before) {
+            node.translation = old.translation + (node.translation - old.translation) * weight;
+            node.scale = old.scale + (node.scale - old.scale) * weight;
+            node.rotation = old.rotation.slerp(node.rotation, weight);
+        }
+        Some(self.worlds(&posed))
+    }
+
+    /// Every node's own placement while the clip `name` is at `time`.
+    fn posed(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Rest>> {
         let clip = self.clip(name)?;
         let time = clip.moment(time, looping);
         let mut posed = self.rest.clone();
@@ -250,7 +281,7 @@ impl Rig {
                 Path::Rotation => node.rotation = quat(value),
             }
         }
-        Some(self.worlds(&posed))
+        Some(posed)
     }
 
     /// The shape key weights the clip `name` sets at `time` seconds, by node. Nodes the clip
@@ -268,14 +299,16 @@ impl Rig {
 
     /// For every node, the transform from its rest placement to where [`Rig::worlds_at`] has it.
     pub fn pose(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
-        let now = self.worlds_at(name, time, looping)?;
-        Some(
-            self.rest_worlds()
-                .iter()
-                .zip(now)
-                .map(|(rest, now)| rest.inverse().map_or(Mat4::IDENTITY, |back| now * back))
-                .collect(),
-        )
+        Some(self.moved_from(self.worlds_at(name, time, looping)?))
+    }
+
+    /// For every node, the transform from its rest placement to where `now` has it.
+    pub fn moved_from(&self, now: Vec<Mat4>) -> Vec<Mat4> {
+        self.rest_worlds()
+            .iter()
+            .zip(now)
+            .map(|(rest, now)| rest.inverse().map_or(Mat4::IDENTITY, |back| now * back))
+            .collect()
     }
 }
 

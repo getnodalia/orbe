@@ -313,6 +313,33 @@ fn an_animation_moves_the_node_that_places_the_part() {
 }
 
 #[test]
+fn two_moments_of_a_clip_blend_part_way() {
+    let model = animated("LINEAR");
+    let at = |weight| {
+        let worlds = model
+            .rig
+            .worlds_between(("slide", 0.0, false), ("slide", 1.0, false), weight)
+            .unwrap();
+        model.rig.moved_from(worlds)
+    };
+    for (weight, time) in [(0.0, 0.0), (0.5, 0.5), (1.0, 1.0)] {
+        let direct = model.rig.pose("slide", time, false).unwrap();
+        for (blended, direct) in at(weight).iter().zip(&direct) {
+            let pairs = blended.cols.iter().zip(&direct.cols);
+            for (x, y) in pairs.flat_map(|(a, b)| a.iter().zip(b)) {
+                assert!((x - y).abs() < 1e-5, "{weight}: {blended:?} {direct:?}");
+            }
+        }
+    }
+    // A clip that is not there gives only the one that is.
+    let worlds = model
+        .rig
+        .worlds_between(("jump", 0.0, false), ("slide", 1.0, false), 0.0)
+        .unwrap();
+    assert_eq!(worlds, model.rig.worlds_at("slide", 1.0, false).unwrap());
+}
+
+#[test]
 fn steps_hold_and_splines_ease() {
     let step = animated("STEP");
     assert!(close(moved(&step, 0.99, true), Vec3::ZERO));

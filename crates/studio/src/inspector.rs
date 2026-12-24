@@ -952,6 +952,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     spec("model_playing", "Plays", Field::Bool, Variant::Bool(true)),
                     spec("model_loop", "Repeats", Field::Bool, Variant::Bool(true)),
                     spec(
+                        "model_blend",
+                        "Cross-fade (s)",
+                        between(0.0, 10.0, 0.05),
+                        Variant::Float(0.0),
+                    ),
+                    spec(
                         "model_speed",
                         "Speed",
                         between(-100.0, 100.0, 0.01),
@@ -1450,9 +1456,10 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             Some(Variant::Bool(true))
         ),
         ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
-        ("MeshInstance3D", "model_playing" | "model_loop" | "model_speed" | "model_time") => {
-            is_model_path(&text("mesh")) && !text("model_animation").is_empty()
-        }
+        (
+            "MeshInstance3D",
+            "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time",
+        ) => is_model_path(&text("mesh")) && !text("model_animation").is_empty(),
         ("MeshInstance3D", "size") => {
             !matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
         }

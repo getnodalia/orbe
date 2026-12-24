@@ -438,11 +438,20 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
         Some(Variant::Str(name)) => {
             let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
             let time = float(tree, h, "model_time").unwrap_or(0.0);
-            model
-                .rig
-                .worlds_at(name, time, looping)
-                .zip(model.rig.pose(name, time, looping))
-                .map(|(worlds, moved)| (worlds, moved, model.rig.weights_at(name, time, looping)))
+            let fade = float(tree, h, "model_fade").unwrap_or(1.0);
+            let worlds = match tree.property(h, "model_from") {
+                Some(Variant::Str(from)) if fade < 1.0 => {
+                    let before = float(tree, h, "model_from_time").unwrap_or(0.0);
+                    model
+                        .rig
+                        .worlds_between((from, before, looping), (name, time, looping), fade)
+                }
+                _ => model.rig.worlds_at(name, time, looping),
+            };
+            worlds.map(|worlds| {
+                let moved = model.rig.moved_from(worlds.clone());
+                (worlds, moved, model.rig.weights_at(name, time, looping))
+            })
         }
         _ => None,
     };

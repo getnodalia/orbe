@@ -20,6 +20,7 @@
 //! | `model_speed` | How fast, `1` by default; negative plays backwards |
 //! | `model_loop` | Whether it starts again, `true` by default |
 //! | `model_playing` | Whether it moves, `true` by default |
+//! | `model_blend` | Seconds over which a newly named animation takes over from the last one, none by default |
 //! | `model_time` | Seconds into the animation, written by the runtime |
 //!
 //! | `PathFollow2D` | Meaning |
@@ -103,10 +104,12 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
         return false;
     }
     let length = match tree.property(h, "mesh") {
-        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name)).copied(),
+        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name.as_str())).copied(),
         _ => None,
     };
+    let name = name.clone();
     let speed = number(tree, h, "model_speed", 1.0);
+    blend_clips(tree, h, &name, dt, speed);
     let mut time = number(tree, h, "model_time", 0.0) + dt * speed;
     let mut ended = false;
     if let Some(length) = length.filter(|_| !flag(tree, h, "model_loop", true)) {
@@ -119,6 +122,39 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
     }
     let _ = tree.set_property(h, "model_time", Variant::Float(time));
     ended
+}
+
+/// Notices a newly named animation and, with `model_blend`, lets it take over gradually: the one
+/// before goes on from where it was while `model_fade` goes from `0` to `1`.
+fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed: f64) {
+    let shown = match tree.property(h, "model_shown") {
+        Some(Variant::Str(shown)) => shown.clone(),
+        _ => String::new(),
+    };
+    let blend = number(tree, h, "model_blend", 0.0);
+    if shown != name {
+        let _ = tree.set_property(h, "model_shown", Variant::Str(name.to_string()));
+        if blend > 0.0 && !shown.is_empty() {
+            let time = number(tree, h, "model_time", 0.0);
+            let _ = tree.set_property(h, "model_from", Variant::Str(shown));
+            let _ = tree.set_property(h, "model_from_time", Variant::Float(time));
+            let _ = tree.set_property(h, "model_fade", Variant::Float(0.0));
+            let _ = tree.set_property(h, "model_time", Variant::Float(0.0));
+        } else {
+            let _ = tree.set_property(h, "model_fade", Variant::Float(1.0));
+        }
+    }
+    let fade = number(tree, h, "model_fade", 1.0);
+    if fade < 1.0 {
+        let fade = if blend > 0.0 {
+            (fade + dt / blend).min(1.0)
+        } else {
+            1.0
+        };
+        let before = number(tree, h, "model_from_time", 0.0) + dt * speed;
+        let _ = tree.set_property(h, "model_fade", Variant::Float(fade));
+        let _ = tree.set_property(h, "model_from_time", Variant::Float(before));
+    }
 }
 
 /// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
@@ -726,6 +762,29 @@ mod tests {
         );
         assert_eq!(t.property(m, "model_time"), Some(&Variant::Float(1.0)));
         assert!(step(&mut t, 0.6, &clips, None).is_empty());
+    }
+
+    #[test]
+    fn a_new_animation_takes_over_gradually_when_asked_to() {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        let m = t.add_child(root, "M", MESH).unwrap();
+        set(&mut t, m, "model_blend", Variant::Float(0.5));
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        let clips = ClipLengths::default();
+        play_model(&mut t, m, 1.0, &clips);
+        assert_eq!(
+            number(&t, m, "model_fade", 0.0),
+            1.0,
+            "nothing to fade from"
+        );
+        set(&mut t, m, "model_animation", Variant::Str("run".into()));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_fade", 0.0), 0.5);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.25);
+        assert_eq!(number(&t, m, "model_from_time", 0.0), 1.25);
+        play_model(&mut t, m, 1.0, &clips);
+        assert_eq!(number(&t, m, "model_fade", 0.0), 1.0);
     }
 
     #[test]
