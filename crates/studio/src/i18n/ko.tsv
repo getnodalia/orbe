@@ -19,6 +19,7 @@
 A body or area comes into this area	물체 또는 영역이 이 영역에 들어올 때
 A body or area leaves this area	물체 또는 영역이 이 영역에서 나갈 때
 A direction from four actions	네 가지 동작으로 정해지는 방향
+A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
 A number at random between two	두 값 사이의 임의의 숫자
 A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
 A script can call	스크립트에서 호출할 수 있음
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	{} 정보
 Absolute	절대
 Accessibility	접근성
+Action	액션
 Active	활성
 Add	추가
 Add Upward Velocity	위쪽 속도 더하기
@@ -123,6 +125,7 @@ Camera	카메라
 Can Drop	놓을 수 있음
 Can be seen	보임
 Cancel	취소
+Cancel button	취소 버튼
 Cannot find the editor's folder	편집기 폴더를 찾을 수 없습니다
 Canvas Items	캔버스 항목
 Capsule	캡슐
@@ -142,6 +145,7 @@ Centered	가운데 정렬
 Centred	가운데 정렬
 Centred and expand	가운데 정렬 후 확장
 Change a property of a node	노드의 속성 변경
+Change the game's language	게임 언어 바꾸기
 Character	문자
 Characters After Shaping	형성 후 문자
 Characters Before Shaping	형성 전 문자
@@ -181,6 +185,7 @@ Counter Clockwise	반시계 방향
 Cover	덮기
 Create an animation to move the nodes beside this player	이 플레이어 옆의 노드를 움직이는 애니메이션 만들기
 Cross	십자
+Cross-fade (s)	크로스페이드(초)
 Cube	큐브
 Cubic	3차
 Custom	사용자 지정
@@ -202,6 +207,7 @@ Delete key	키 삭제
 Dependencies	종속성
 Depth	깊이
 Desktop	데스크톱
+Dialog	대화 상자
 Directed Points	방향 있는 점
 Direction	방향
 Directional Shadow Map	방향성 그림자 맵
@@ -324,6 +330,7 @@ Grounded	바닥에 닿음
 Group name	그룹 이름
 Groups	그룹
 HCenter Wide	가운데 넓게 (가로)
+Hears here	여기서 듣기
 Height	높이
 Height Controls Width	높이가 너비를 제어
 Help	도움말
@@ -425,6 +432,7 @@ Maximize First	먼저 최대화
 Maximized	최대화됨
 Medium	중간
 Mesh	메시
+Message	메시지
 MetalFX (Spatial - Fast)	MetalFX (공간 - 빠름)
 MetalFX (Temporal - Slow)	MetalFX (시간 - 느림)
 Metallic	금속성
@@ -476,6 +484,7 @@ Nothing closes this space in	이 공간을 닫는 것이 없음
 Nothing is connected to this node's signals	이 노드의 시그널에 연결된 것이 없음
 Nothing is selected	선택된 항목 없음
 Number	숫자
+OK button	확인 버튼
 Occlusion Culling Buffer	오클루전 컬링 버퍼
 Off	끔
 Offset	오프셋
@@ -487,6 +496,7 @@ Once (Fast)	한 번 (빠름)
 One	하나
 One shot	한 번 재생
 One way	단방향
+Only the view	뷰만 보기
 Opaque Pre-Pass	불투명 사전 패스
 Open	열기
 Open Any	아무거나 열기
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4분할 (느림)
 Paint (B)	페인트 (B)
 Paint tiles	타일 칠하기
 Painting with the layer's colour	레이어 색상으로 칠하기
+Panorama	파노라마
 Parent	부모
 Part of Nodalia · Creator	Nodalia · Creator의 일부
 Particles	파티클
@@ -519,6 +530,8 @@ Password	비밀번호
 Paste inside	안에 붙여넣기
 Path	경로
 Pausable	일시 정지 가능
+Pause or resume the game	게임 일시 정지 또는 재개
+Performance	성능
 Perspective	원근
 Phone	휴대폰
 Physics	물리
@@ -539,6 +552,8 @@ Polite	정중함
 Polygon	다각형
 Position	위치
 Preferences	환경설정
+Pressed by sliding in	밀어 들어오면 눌림
+Pressed texture	눌렸을 때 텍스처
 Project	프로젝트
 Project name	프로젝트 이름
 Project settings	프로젝트 설정
@@ -611,6 +626,7 @@ Saved {}	{} 저장됨
 Scale	배율
 Scene	씬
 Scene Luminance	씬 휘도
+Scene dock	장면 패널
 Scene file	씬 파일
 Scene inside	씬 내부
 Scene settings	씬 설정
@@ -655,6 +671,7 @@ Slowest	가장 느림
 Smallest	가장 작게
 Smart	스마트
 Smooth	부드럽게
+Smooth curve	부드러운 곡선
 Snap to the grid while dragging	드래그하는 동안 격자에 맞춤
 Softness	부드러움
 Solid	솔리드
@@ -693,6 +710,7 @@ Subtract	빼기
 Subtraction	빼기
 Surface	표면
 Surround	서라운드
+Swap the docks	패널 좌우 바꾸기
 Swing	흔들기
 System	시스템
 Tab to write it	Tab으로 입력
@@ -707,6 +725,7 @@ The engine calls	엔진이 호출함
 The export stopped	내보내기가 중지됨
 The first thing between two points	두 점 사이에서 먼저 만나는 것
 The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
+The game's language	게임 언어
 The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
@@ -721,6 +740,7 @@ The text of this field changes	이 필드의 텍스트가 바뀜
 The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
 The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
 The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
+The words of a key in the game's language	게임 언어로 된 키의 문구
 Theme	테마
 There are too many models with that name	그 이름의 모델이 너무 많습니다
 There is already a file with that name	그 이름의 파일이 이미 있습니다
@@ -744,6 +764,7 @@ Tiles	타일
 Timeline	타임라인
 Timer	타이머
 Tint	틴트
+Title	제목
 To	대상
 Toggle	전환
 Tone curve	톤 커브
@@ -756,9 +777,11 @@ Top edge	위쪽 가장자리
 Top margin	위 여백
 Top radius	위쪽 반지름
 Top to Bottom	위에서 아래로
+Touch button	터치 버튼
 TouchScreen Only	터치스크린 전용
 Trails	궤적
 Transform	변형
+Translations	번역
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
@@ -786,6 +809,7 @@ Version {}	버전 {}
 Vertical	세로
 Vertical Resize	세로 크기 조절
 Vertical Split	세로 분할
+View	보기
 View Depth	뷰 깊이
 Viewport	뷰포트
 Visible	보임
@@ -811,6 +835,7 @@ Whether a character stands on the floor	캐릭터가 바닥에 서 있는지 여
 Whether an action is held	동작이 눌려 있는지 여부
 Whether an action was just pressed	동작이 막 눌렸는지 여부
 Whether an action was just released	동작이 막 떨어졌는지 여부
+Whether the game is paused	게임이 일시 정지되었는지 여부
 Whether there is a node there	그곳에 노드가 있는지 여부
 While playing, {}	재생 중, {}
 Width	너비
@@ -849,9 +874,11 @@ expected an expression	식이 필요합니다
 expected the end of the statement	문의 끝이 필요합니다
 files	파일
 functions can only be defined at the top level	함수는 최상위 수준에서만 정의할 수 있습니다
+game	게임
 integer is too large	정수가 너무 큽니다
 missing `}`	`}`가 없습니다
 nested too deeply	너무 깊게 중첩됨
+nodes	노드
 notes	메모
 script is too large	스크립트가 너무 큽니다
 string literal is too long	문자열 리터럴이 너무 깁니다

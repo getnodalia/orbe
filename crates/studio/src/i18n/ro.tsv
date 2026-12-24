@@ -19,6 +19,7 @@
 A body or area comes into this area	Un corp sau o zonă intră în această zonă
 A body or area leaves this area	Un corp sau o zonă iese din această zonă
 A direction from four actions	O direcție din patru acțiuni
+A filter, echo or reverb on a bus	Un filtru, ecou sau reverberație pe o magistrală
 A number at random between two	Un număr aleatoriu între două valori
 A scene cannot hold itself	O scenă nu se poate conține pe sine
 A script can call	Un script poate apela
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Despre {}
 Absolute	Absolut
 Accessibility	Accesibilitate
+Action	Acțiune
 Active	Activ
 Add	Adaugă
 Add Upward Velocity	Adaugă viteză ascendentă
@@ -123,6 +125,7 @@ Camera	Cameră
 Can Drop	Poate fi lăsat
 Can be seen	Poate fi văzut
 Cancel	Anulează
+Cancel button	Buton Anulare
 Cannot find the editor's folder	Nu se găsește folderul editorului
 Canvas Items	Elemente canvas
 Capsule	Capsulă
@@ -142,6 +145,7 @@ Centered	Centrat
 Centred	Centrat
 Centred and expand	Centrat și extins
 Change a property of a node	Schimbă o proprietate a unui nod
+Change the game's language	Schimbă limba jocului
 Character	Caracter
 Characters After Shaping	Caractere după formatare
 Characters Before Shaping	Caractere înainte de formatare
@@ -181,6 +185,7 @@ Counter Clockwise	Invers acelor de ceas
 Cover	Acoperire
 Create an animation to move the nodes beside this player	Creează o animație care mută nodurile de lângă acest player de animație
 Cross	Cruce
+Cross-fade (s)	Tranziție lină (s)
 Cube	Cub
 Cubic	Cubic
 Custom	Personalizat
@@ -202,6 +207,7 @@ Delete key	Șterge cheia
 Dependencies	Dependențe
 Depth	Adâncime
 Desktop	Desktop
+Dialog	Dialog
 Directed Points	Puncte orientate
 Direction	Direcție
 Directional Shadow Map	Hartă de umbre direcționale
@@ -324,6 +330,7 @@ Grounded	La sol
 Group name	Nume de grup
 Groups	Grupuri
 HCenter Wide	Centrat lat orizontal
+Hears here	Aude de aici
 Height	Înălțime
 Height Controls Width	Înălțimea determină lățimea
 Help	Ajutor
@@ -425,6 +432,7 @@ Maximize First	Maximizează primul
 Maximized	Maximizat
 Medium	Mediu
 Mesh	Mesh
+Message	Mesaj
 MetalFX (Spatial - Fast)	MetalFX (spațial, rapid)
 MetalFX (Temporal - Slow)	MetalFX (temporal, lent)
 Metallic	Metalic
@@ -476,6 +484,7 @@ Nothing closes this space in	Nimic nu închide acest spațiu în
 Nothing is connected to this node's signals	Niciun semnal al acestui nod nu este conectat
 Nothing is selected	Nimic selectat
 Number	Număr
+OK button	Buton OK
 Occlusion Culling Buffer	Buffer de culling de ocluzie
 Off	Oprit
 Offset	Decalaj
@@ -487,6 +496,7 @@ Once (Fast)	Odată (rapid)
 One	Unu
 One shot	Lovitură unică
 One way	Sens unic
+Only the view	Doar vederea
 Opaque Pre-Pass	Pre-pas opac
 Open	Deschide
 Open Any	Deschide oricare
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 diviziuni (lent)
 Paint (B)	Pictează (B)
 Paint tiles	Pictează dale
 Painting with the layer's colour	Pictează cu culoarea stratului
+Panorama	Panoramă
 Parent	Părinte
 Part of Nodalia · Creator	Parte din Nodalia · Creator
 Particles	Particule
@@ -519,6 +530,8 @@ Password	Parolă
 Paste inside	Lipește în interior
 Path	Cale
 Pausable	Poate fi pus pe pauză
+Pause or resume the game	Pune jocul în pauză sau reia-l
+Performance	Performanță
 Perspective	Perspectivă
 Phone	Telefon
 Physics	Fizică
@@ -539,6 +552,8 @@ Polite	Politicos
 Polygon	Poligon
 Position	Poziție
 Preferences	Preferințe
+Pressed by sliding in	Apăsat prin glisare
+Pressed texture	Textură apăsată
 Project	Proiect
 Project name	Nume de proiect
 Project settings	Setările proiectului
@@ -611,6 +626,7 @@ Saved {}	Salvat: {}
 Scale	Scară
 Scene	Scenă
 Scene Luminance	Luminanță scenă
+Scene dock	Panoul scenei
 Scene file	Fișier de scenă
 Scene inside	Scenă în interior
 Scene settings	Setările scenei
@@ -655,6 +671,7 @@ Slowest	Cel mai lent
 Smallest	Cel mai mic
 Smart	Inteligent
 Smooth	Neted
+Smooth curve	Curbă netedă
 Snap to the grid while dragging	Aliniază la grilă la trage
 Softness	Moliciune
 Solid	Solid
@@ -693,6 +710,7 @@ Subtract	Scade
 Subtraction	Scădere
 Surface	Suprafață
 Surround	Înconjurător
+Swap the docks	Inversează panourile
 Swing	Balansare
 System	Sistem
 Tab to write it	Apasă Tab pentru a scrie
@@ -707,6 +725,7 @@ The engine calls	Motorul apelează
 The export stopped	Exportul s-a oprit
 The first thing between two points	Primul lucru dintre două puncte
 The function {} is written twice	Funcția {} este scrisă de două ori
+The game's language	Limba jocului
 The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
@@ -721,6 +740,7 @@ The text of this field changes	Textul acestui câmp se schimbă
 The tile sheet is not loaded	Foaia de dale nu este încărcată
 The tile sheet is smaller than one tile	Foaia de dale este mai mică decât o dală
 The tile sheet is too large to show	Foaia de dale este prea mare pentru a fi afișată
+The words of a key in the game's language	Cuvintele unei chei în limba jocului
 Theme	Temă
 There are too many models with that name	Există prea multe modele cu acest nume
 There is already a file with that name	Există deja un fișier cu acest nume
@@ -744,6 +764,7 @@ Tiles	Dale
 Timeline	Cronologie
 Timer	Cronometru
 Tint	Nuanță
+Title	Titlu
 To	Până la
 Toggle	Comută
 Tone curve	Curbă tonală
@@ -756,9 +777,11 @@ Top edge	Margine superioară
 Top margin	Margine superioară
 Top radius	Rază superioară
 Top to Bottom	De sus în jos
+Touch button	Buton tactil
 TouchScreen Only	Doar ecran tactil
 Trails	Urme
 Transform	Transformare
+Translations	Traduceri
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
@@ -786,6 +809,7 @@ Version {}	Versiunea {}
 Vertical	Vertical
 Vertical Resize	Redimensionare verticală
 Vertical Split	Divizare verticală
+View	Vizualizare
 View Depth	Adâncime de vizualizare
 Viewport	Viewport
 Visible	Vizibil
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Dacă un personaj stă pe sol
 Whether an action is held	Dacă o acțiune este ținută apăsată
 Whether an action was just pressed	Dacă o acțiune tocmai a fost apăsată
 Whether an action was just released	Dacă o acțiune tocmai a fost eliberată
+Whether the game is paused	Dacă jocul este în pauză
 Whether there is a node there	Dacă există un nod acolo
 While playing, {}	În timpul redării, {}
 Width	Lățime
@@ -849,9 +874,11 @@ expected an expression	se aștepta o expresie
 expected the end of the statement	se aștepta sfârșitul instrucțiunii
 files	fișiere
 functions can only be defined at the top level	funcțiile pot fi definite doar la nivelul superior
+game	joc
 integer is too large	numărul întreg este prea mare
 missing `}`	lipsește `}`
 nested too deeply	imbricat prea adânc
+nodes	noduri
 notes	note
 script is too large	scriptul este prea mare
 string literal is too long	șirul de caractere este prea lung

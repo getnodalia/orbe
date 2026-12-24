@@ -19,6 +19,7 @@
 A body or area comes into this area	このエリアに物体または領域が入る
 A body or area leaves this area	このエリアから物体または領域が出る
 A direction from four actions	4つのアクションからの方向
+A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
 A number at random between two	2つの間のランダムな数
 A scene cannot hold itself	シーンは自分自身を含めることができません
 A script can call	スクリプトから呼び出せるもの
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	{}について
 Absolute	絶対
 Accessibility	アクセシビリティ
+Action	アクション
 Active	有効
 Add	追加
 Add Upward Velocity	上向きの速度を加算
@@ -123,6 +125,7 @@ Camera	カメラ
 Can Drop	ドロップ可能
 Can be seen	見える
 Cancel	キャンセル
+Cancel button	キャンセルボタン
 Cannot find the editor's folder	エディターのフォルダーが見つかりません
 Canvas Items	キャンバスアイテム
 Capsule	カプセル
@@ -142,6 +145,7 @@ Centered	中央揃え
 Centred	中央揃え
 Centred and expand	中央揃えして広げる
 Change a property of a node	ノードのプロパティを変更
+Change the game's language	ゲームの言語を変更
 Character	文字
 Characters After Shaping	整形後の文字
 Characters Before Shaping	整形前の文字
@@ -181,6 +185,7 @@ Counter Clockwise	反時計回り
 Cover	覆う
 Create an animation to move the nodes beside this player	このプレーヤーの横にあるノードを動かすアニメーションを作成
 Cross	十字
+Cross-fade (s)	クロスフェード（秒）
 Cube	立方体
 Cubic	三次
 Custom	カスタム
@@ -202,6 +207,7 @@ Delete key	キーを削除
 Dependencies	依存関係
 Depth	深度
 Desktop	デスクトップ
+Dialog	ダイアログ
 Directed Points	方向付きの点
 Direction	方向
 Directional Shadow Map	ディレクショナル影マップ
@@ -324,6 +330,7 @@ Grounded	接地
 Group name	グループ名
 Groups	グループ
 HCenter Wide	水平中央（幅いっぱい）
+Hears here	ここで聞く
 Height	高さ
 Height Controls Width	高さで幅を制御
 Help	ヘルプ
@@ -425,6 +432,7 @@ Maximize First	先に最大化
 Maximized	最大化済み
 Medium	中
 Mesh	メッシュ
+Message	メッセージ
 MetalFX (Spatial - Fast)	MetalFX（空間・高速）
 MetalFX (Temporal - Slow)	MetalFX（時間・低速）
 Metallic	金属
@@ -476,6 +484,7 @@ Nothing closes this space in	この空間を閉じるものがない
 Nothing is connected to this node's signals	このノードのシグナルには何も接続されていません
 Nothing is selected	何も選択されていません
 Number	数値
+OK button	OKボタン
 Occlusion Culling Buffer	オクルージョンカリングバッファー
 Off	オフ
 Offset	オフセット
@@ -487,6 +496,7 @@ Once (Fast)	一度（高速）
 One	1
 One shot	ワンショット
 One way	一方向
+Only the view	ビューのみ
 Opaque Pre-Pass	不透明プリパス
 Open	開く
 Open Any	任意を開く
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4分割（低速）
 Paint (B)	ペイント (B)
 Paint tiles	タイルを描く
 Painting with the layer's colour	レイヤーの色で描画
+Panorama	パノラマ
 Parent	親
 Part of Nodalia · Creator	Nodalia · Creator の一部
 Particles	パーティクル
@@ -519,6 +530,8 @@ Password	パスワード
 Paste inside	内側に貼り付け
 Path	パス
 Pausable	一時停止可能
+Pause or resume the game	ゲームを一時停止または再開する
+Performance	パフォーマンス
 Perspective	透視投影
 Phone	電話
 Physics	物理
@@ -539,6 +552,8 @@ Polite	丁寧
 Polygon	ポリゴン
 Position	位置
 Preferences	環境設定
+Pressed by sliding in	スライドして入ると押す
+Pressed texture	押下時のテクスチャ
 Project	プロジェクト
 Project name	プロジェクト名
 Project settings	プロジェクト設定
@@ -611,6 +626,7 @@ Saved {}	{}を保存しました
 Scale	スケール
 Scene	シーン
 Scene Luminance	シーンの輝度
+Scene dock	シーンパネル
 Scene file	シーンファイル
 Scene inside	内部のシーン
 Scene settings	シーン設定
@@ -655,6 +671,7 @@ Slowest	最低速
 Smallest	最小
 Smart	スマート
 Smooth	滑らか
+Smooth curve	滑らかな曲線
 Snap to the grid while dragging	ドラッグ中にグリッドにスナップ
 Softness	柔らかさ
 Solid	実体
@@ -693,6 +710,7 @@ Subtract	減算
 Subtraction	減算
 Surface	面
 Surround	サラウンド
+Swap the docks	パネルを入れ替える
 Swing	揺れ
 System	システム
 Tab to write it	Tabキーで記述
@@ -707,6 +725,7 @@ The engine calls	エンジンが呼び出す
 The export stopped	エクスポートが停止しました
 The first thing between two points	2点の間で最初に現れるもの
 The function {} is written twice	関数 {} が2回定義されています
+The game's language	ゲームの言語
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
@@ -721,6 +740,7 @@ The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
 There are too many models with that name	その名前のモデルが多すぎます
 There is already a file with that name	その名前のファイルは既にあります
@@ -744,6 +764,7 @@ Tiles	タイル
 Timeline	タイムライン
 Timer	タイマー
 Tint	ティント
+Title	タイトル
 To	終点
 Toggle	切り替え
 Tone curve	トーンカーブ
@@ -756,9 +777,11 @@ Top edge	上端
 Top margin	上余白
 Top radius	上部の半径
 Top to Bottom	上から下
+Touch button	タッチボタン
 TouchScreen Only	タッチスクリーンのみ
 Trails	軌跡
 Transform	変形
+Translations	翻訳
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
@@ -786,6 +809,7 @@ Version {}	バージョン {}
 Vertical	垂直
 Vertical Resize	垂直方向のサイズ変更
 Vertical Split	垂直分割
+View	表示
 View Depth	表示深度
 Viewport	ビューポート
 Visible	表示
@@ -811,6 +835,7 @@ Whether a character stands on the floor	キャラクターが床に立ってい�
 Whether an action is held	アクションが押され続けているかどうか
 Whether an action was just pressed	アクションが押されたばかりかどうか
 Whether an action was just released	アクションが離されたばかりかどうか
+Whether the game is paused	ゲームが一時停止中かどうか
 Whether there is a node there	そこにノードがあるかどうか
 While playing, {}	再生中、{}
 Width	幅
@@ -849,9 +874,11 @@ expected an expression	式が必要です
 expected the end of the statement	文の終わりが必要です
 files	ファイル
 functions can only be defined at the top level	関数はトップレベルでのみ定義できます
+game	ゲーム
 integer is too large	整数が大きすぎます
 missing `}`	`}` がありません
 nested too deeply	ネストが深すぎます
+nodes	ノード
 notes	メモ
 script is too large	スクリプトが大きすぎます
 string literal is too long	文字列リテラルが長すぎます

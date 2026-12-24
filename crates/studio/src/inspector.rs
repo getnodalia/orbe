@@ -202,6 +202,32 @@ fn light_section(kind: &str) -> Section {
     }
 }
 
+/// The settings of a picture standing in space.
+fn sprite_3d() -> Section {
+    Section {
+        title: "Sprite",
+        specs: vec![
+            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            spec(
+                "pixel_size",
+                "Pixel size",
+                between(0.0001, 10.0, 0.001),
+                Variant::Float(0.01),
+            ),
+            spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
+            spec("hframes", "Columns", Field::Int, Variant::Int(1)),
+            spec("vframes", "Rows", Field::Int, Variant::Int(1)),
+            spec("frame", "Frame", Field::Int, Variant::Int(0)),
+            spec(
+                "billboard",
+                "Faces the camera",
+                Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
+                Variant::Int(0),
+            ),
+        ],
+    }
+}
+
 /// The sections a node of `kind` shows; `root` is whether it is the scene's root.
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
@@ -267,6 +293,36 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     }
     out.extend(physical::sections(kind));
     match kind {
+        "TouchScreenButton" => out.push(Section {
+            title: "Touch button",
+            specs: vec![
+                spec("action", "Action", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "texture_normal",
+                    "Texture",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "texture_pressed",
+                    "Pressed texture",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(64.0, 64.0)),
+                ),
+                spec(
+                    "passby_press",
+                    "Pressed by sliding in",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+            ],
+        }),
         "Sprite2D" | "AnimatedSprite2D" => out.push(Section {
             title: "Sprite",
             specs: vec![
@@ -307,10 +363,11 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
+        "AnimatedSprite3D" => out.push(sprite_3d()),
         _ => {}
     }
     match kind {
-        "AnimatedSprite2D" => out.push(Section {
+        "AnimatedSprite2D" | "AnimatedSprite3D" => out.push(Section {
             title: "Frames",
             specs: vec![
                 spec("playing", "Animating", Field::Bool, Variant::Bool(true)),
@@ -530,28 +587,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        "Sprite3D" => out.push(Section {
-            title: "Sprite",
-            specs: vec![
-                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-                spec(
-                    "pixel_size",
-                    "Pixel size",
-                    between(0.0001, 10.0, 0.001),
-                    Variant::Float(0.01),
-                ),
-                spec("modulate", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec("hframes", "Columns", Field::Int, Variant::Int(1)),
-                spec("vframes", "Rows", Field::Int, Variant::Int(1)),
-                spec("frame", "Frame", Field::Int, Variant::Int(0)),
-                spec(
-                    "billboard",
-                    "Faces the camera",
-                    Field::IntChoice(&[("0", "No"), ("1", "Yes"), ("2", "Upright only")]),
-                    Variant::Int(0),
-                ),
-            ],
-        }),
+        "Sprite3D" => out.push(sprite_3d()),
         "Label3D" => out.push(Section {
             title: "Text",
             specs: vec![
@@ -628,6 +664,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Path",
             specs: vec![
                 spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
                 spec(
                     "points",
                     "Points",
@@ -662,7 +699,10 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }),
         "Path2D" => out.push(Section {
             title: "Path",
-            specs: vec![spec("closed", "Closed", Field::Bool, Variant::Bool(false))],
+            specs: vec![
+                spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
+            ],
         }),
         "TileMapLayer" | "TileMap" => out.push(Section {
             title: "Tiles",
@@ -741,6 +781,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Variant::Float(10.0),
                 ),
                 spec("closed", "Closed", Field::Bool, Variant::Bool(false)),
+                spec("smooth", "Smooth curve", Field::Bool, Variant::Bool(false)),
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
             ],
         }),
@@ -947,6 +988,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     spec("model_playing", "Plays", Field::Bool, Variant::Bool(true)),
                     spec("model_loop", "Repeats", Field::Bool, Variant::Bool(true)),
                     spec(
+                        "model_blend",
+                        "Cross-fade (s)",
+                        between(0.0, 10.0, 0.05),
+                        Variant::Float(0.0),
+                    ),
+                    spec(
                         "model_speed",
                         "Speed",
                         between(-100.0, 100.0, 0.01),
@@ -1026,6 +1073,36 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
+        }),
+        "AcceptDialog" | "ConfirmationDialog" => {
+            let text = |key, title| spec(key, title, Field::Text, Variant::Str(String::new()));
+            let mut specs = vec![
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(orbe_math::Vec2::new(300.0, 120.0)),
+                ),
+                text("title", "Title"),
+                text("dialog_text", "Message"),
+                text("ok_button_text", "OK button"),
+            ];
+            if kind == "ConfirmationDialog" {
+                specs.push(text("cancel_button_text", "Cancel button"));
+            }
+            out.push(Section {
+                title: "Dialog",
+                specs,
+            });
+        }
+        "AudioListener2D" | "AudioListener3D" => out.push(Section {
+            title: "Sound",
+            specs: vec![spec(
+                "current",
+                "Hears here",
+                Field::Bool,
+                Variant::Bool(false),
+            )],
         }),
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
         "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
@@ -1146,6 +1223,12 @@ fn environment_sections() -> [Section; 4] {
                 tint("sky_horizon_color", "Horizon", 0.37, 0.39, 0.41),
                 tint("ground_color", "Ground", 0.033, 0.023, 0.015),
                 tint("background_color", "Background", 0.0, 0.0, 0.0),
+                spec(
+                    "sky_panorama",
+                    "Panorama",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
             ],
         },
         Section {
@@ -1445,9 +1528,10 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             Some(Variant::Bool(true))
         ),
         ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
-        ("MeshInstance3D", "model_playing" | "model_loop" | "model_speed" | "model_time") => {
-            is_model_path(&text("mesh")) && !text("model_animation").is_empty()
-        }
+        (
+            "MeshInstance3D",
+            "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time",
+        ) => is_model_path(&text("mesh")) && !text("model_animation").is_empty(),
         ("MeshInstance3D", "size") => {
             !matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
         }

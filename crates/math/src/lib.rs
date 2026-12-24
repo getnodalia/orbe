@@ -6,6 +6,7 @@
 //! normalising a zero vector) returns an `Option` instead of producing NaN.
 
 mod color;
+mod curve;
 mod mat4;
 mod quat;
 mod rect;
@@ -14,6 +15,7 @@ mod vec2;
 mod vec3;
 
 pub use color::Color;
+pub use curve::{smooth2, smooth3};
 pub use mat4::Mat4;
 pub use quat::Quat;
 pub use rect::Rect2;

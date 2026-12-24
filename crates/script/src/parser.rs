@@ -43,6 +43,8 @@ pub enum ExprKind {
     Not(Box<Expr>),
     Binary(BinOp, Box<Expr>, Box<Expr>),
     Call(String, Vec<Expr>),
+    /// `value.name(args)`: a method of an object made by a class.
+    Method(Box<Expr>, String, Vec<Expr>),
     Index(Box<Expr>, Box<Expr>),
 }
 
@@ -82,10 +84,20 @@ pub struct FnDef {
     pub body: Vec<Stmt>,
 }
 
-/// A parsed script: its functions and its top-level statements.
+/// A `class` of a script: what its objects hold and what they can do.
+#[derive(Debug)]
+pub struct ClassDef {
+    /// The class it `extends`.
+    pub base: Option<String>,
+    pub fields: Vec<(String, Expr)>,
+    pub methods: BTreeMap<String, Rc<FnDef>>,
+}
+
+/// A parsed script: its functions, its classes and its top-level statements.
 #[derive(Debug)]
 pub struct Script {
     pub(crate) functions: BTreeMap<String, Rc<FnDef>>,
+    pub(crate) classes: BTreeMap<String, Rc<ClassDef>>,
     pub(crate) body: Vec<Stmt>,
 }
 
@@ -99,6 +111,7 @@ impl Script {
             depth: 0,
         };
         let mut functions = BTreeMap::new();
+        let mut classes = BTreeMap::new();
         let mut body = Vec::new();
         loop {
             p.skip_separators();
@@ -107,43 +120,35 @@ impl Script {
             }
             if p.peek() == &Tok::Fn {
                 let line = p.line();
-                p.pos += 1;
-                let name = p.ident("a function name")?;
-                p.expect(&Tok::LParen, "`(`")?;
-                let mut params = Vec::new();
-                p.skip_newlines();
-                while p.peek() != &Tok::RParen {
-                    params.push(p.ident("a parameter name")?);
-                    p.skip_newlines();
-                    if p.peek() == &Tok::Comma {
-                        p.pos += 1;
-                        p.skip_newlines();
-                    } else {
-                        break;
-                    }
-                }
-                p.expect(&Tok::RParen, "`)`")?;
-                let fbody = p.block()?;
-                if functions
-                    .insert(
-                        name.clone(),
-                        Rc::new(FnDef {
-                            params,
-                            body: fbody,
-                        }),
-                    )
-                    .is_some()
-                {
+                let (name, def) = p.function()?;
+                if functions.insert(name.clone(), def).is_some() {
                     return Err(ScriptError::new(
                         line,
                         format!("function `{name}` is defined twice"),
+                    ));
+                }
+            } else if p.peek() == &Tok::Class {
+                let line = p.line();
+                let (name, class) = p.class()?;
+                if classes.insert(name.clone(), Rc::new(class)).is_some() {
+                    return Err(ScriptError::new(
+                        line,
+                        format!("class `{name}` is defined twice"),
                     ));
                 }
             } else {
                 body.push(p.statement()?);
             }
         }
-        Ok(Script { functions, body })
+        if let Some(name) = classes.keys().find(|n| functions.contains_key(*n)) {
+            let message = format!("`{name}` is both a class and a function");
+            return Err(ScriptError::new(0, message));
+        }
+        Ok(Script {
+            functions,
+            classes,
+            body,
+        })
     }
 
     /// Names of the functions the script defines, sorted.
@@ -212,6 +217,73 @@ impl Parser {
             return self.err("nested too deeply");
         }
         Ok(())
+    }
+
+    /// `fn name(params) { .. }`, at the `fn`.
+    fn function(&mut self) -> Result<(String, Rc<FnDef>), ScriptError> {
+        self.expect(&Tok::Fn, "`fn`")?;
+        let name = self.ident("a function name")?;
+        self.expect(&Tok::LParen, "`(`")?;
+        let mut params = Vec::new();
+        self.skip_newlines();
+        while self.peek() != &Tok::RParen {
+            params.push(self.ident("a parameter name")?);
+            self.skip_newlines();
+            if self.peek() == &Tok::Comma {
+                self.pos += 1;
+                self.skip_newlines();
+            } else {
+                break;
+            }
+        }
+        self.expect(&Tok::RParen, "`)`")?;
+        let body = self.block()?;
+        Ok((name, Rc::new(FnDef { params, body })))
+    }
+
+    /// `class Name [extends Base] { let field = value; fn method() { .. } }`, at the `class`.
+    fn class(&mut self) -> Result<(String, ClassDef), ScriptError> {
+        self.expect(&Tok::Class, "`class`")?;
+        let name = self.ident("a class name")?;
+        let mut base = None;
+        if matches!(self.peek(), Tok::Ident(word) if word == "extends") {
+            self.pos += 1;
+            base = Some(self.ident("the class it extends")?);
+        }
+        self.skip_newlines();
+        self.expect(&Tok::LBrace, "`{`")?;
+        let mut class = ClassDef {
+            base,
+            fields: Vec::new(),
+            methods: BTreeMap::new(),
+        };
+        loop {
+            self.skip_separators();
+            match self.peek() {
+                Tok::RBrace => {
+                    self.pos += 1;
+                    return Ok((name, class));
+                }
+                Tok::Let => {
+                    self.pos += 1;
+                    let field = self.ident("a field name")?;
+                    self.expect(&Tok::Assign, "`=`")?;
+                    let value = self.expr()?;
+                    self.end_of_statement()?;
+                    class.fields.push((field, value));
+                }
+                Tok::Fn => {
+                    let line = self.line();
+                    let (method, def) = self.function()?;
+                    if class.methods.insert(method.clone(), def).is_some() {
+                        let message = format!("method `{method}` is defined twice");
+                        return Err(ScriptError::new(line, message));
+                    }
+                }
+                Tok::Eof => return self.err("missing `}`"),
+                _ => return self.err("a class holds `let` fields and `fn` methods"),
+            }
+        }
     }
 
     fn block(&mut self) -> Result<Vec<Stmt>, ScriptError> {
@@ -462,6 +534,15 @@ impl Parser {
             let index = if self.peek() == &Tok::Dot {
                 self.pos += 1;
                 let name = self.ident("a name after `.`")?;
+                if self.peek() == &Tok::LParen {
+                    self.pos += 1;
+                    let args = self.list(&Tok::RParen)?;
+                    e = Expr {
+                        kind: ExprKind::Method(Box::new(e), name, args),
+                        line,
+                    };
+                    continue;
+                }
                 Expr {
                     kind: ExprKind::Lit(Variant::Str(name)),
                     line,

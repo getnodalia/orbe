@@ -19,6 +19,7 @@
 A body or area comes into this area	Тело или област улази у ову област
 A body or area leaves this area	Тело или област напушта ову област
 A direction from four actions	Смер из четири радње
+A filter, echo or reverb on a bus	Филтер, ехо или реверб на сабирници
 A number at random between two	Насумични број између два
 A scene cannot hold itself	Сцена не може да садржи саму себе
 A script can call	Скрипта може да позове
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	О апликацији {}
 Absolute	Апсолутно
 Accessibility	Приступачност
+Action	Акција
 Active	Активно
 Add	Додај
 Add Upward Velocity	Додај брзину нагоре
@@ -123,6 +125,7 @@ Camera	Камера
 Can Drop	Може да се испусти
 Can be seen	Може се видети
 Cancel	Откажи
+Cancel button	Дугме Откажи
 Cannot find the editor's folder	Не могу да пронађем фасциклу уређивача
 Canvas Items	Ставке платна
 Capsule	Капсула
@@ -142,6 +145,7 @@ Centered	Центрирано
 Centred	Центрирано
 Centred and expand	Центрирано и растегнуто
 Change a property of a node	Промени својство чвора
+Change the game's language	Промени језик игре
 Character	Лик
 Characters After Shaping	Знакови после обликовања
 Characters Before Shaping	Знакови пре обликовања
@@ -181,6 +185,7 @@ Counter Clockwise	Супротно од казаљке на сату
 Cover	Покриј
 Create an animation to move the nodes beside this player	Направи анимацију која помера чворове поред овог плејера
 Cross	Крст
+Cross-fade (s)	Претапање (с)
 Cube	Коцка
 Cubic	Кубично
 Custom	Прилагођено
@@ -202,6 +207,7 @@ Delete key	Обриши кључ
 Dependencies	Зависности
 Depth	Дубина
 Desktop	Радна површина
+Dialog	Дијалог
 Directed Points	Усмерене тачке
 Direction	Смер
 Directional Shadow Map	Мапа сенки усмереног светла
@@ -324,6 +330,7 @@ Grounded	На поду
 Group name	Назив групе
 Groups	Групе
 HCenter Wide	Централно водоравно, широко
+Hears here	Слуша одавде
 Height	Висина
 Height Controls Width	Висина одређује ширину
 Help	Помоћ
@@ -425,6 +432,7 @@ Maximize First	Увећај прво
 Maximized	Увећано
 Medium	Средње
 Mesh	Мрежа
+Message	Порука
 MetalFX (Spatial - Fast)	MetalFX (просторно, брзо)
 MetalFX (Temporal - Slow)	MetalFX (временско, споро)
 Metallic	Металик
@@ -476,6 +484,7 @@ Nothing closes this space in	Ништа не затвара овај прост�
 Nothing is connected to this node's signals	Ништа није повезано са сигналима овог чвора
 Nothing is selected	Ништа није изабрано
 Number	Број
+OK button	Дугме У реду
 Occlusion Culling Buffer	Бафер оклузионог одсецања
 Off	Искључено
 Offset	Помак
@@ -487,6 +496,7 @@ Once (Fast)	Једном (брзо)
 One	Један
 One shot	Појединачни
 One way	Једносмерно
+Only the view	Само приказ
 Opaque Pre-Pass	Непрозирни предпролаз
 Open	Отвори
 Open Any	Отвори било који
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 поделе (споро)
 Paint (B)	Сликај (B)
 Paint tiles	Сликај плочице
 Painting with the layer's colour	Сликање бојом слоја
+Panorama	Панорама
 Parent	Родитељ
 Part of Nodalia · Creator	Део Nodalia · Creator
 Particles	Честице
@@ -519,6 +530,8 @@ Password	Лозинка
 Paste inside	Залепи унутра
 Path	Путања
 Pausable	Може да се паузира
+Pause or resume the game	Паузирај или настави игру
+Performance	Перформансе
 Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
@@ -539,6 +552,8 @@ Polite	Учтиво
 Polygon	Полигон
 Position	Положај
 Preferences	Подешавања
+Pressed by sliding in	Притиска се превлачењем
+Pressed texture	Текстура кад је притиснуто
 Project	Пројекат
 Project name	Назив пројекта
 Project settings	Подешавања пројекта
@@ -611,6 +626,7 @@ Saved {}	Сачувано: {}
 Scale	Размера
 Scene	Сцена
 Scene Luminance	Осветљеност сцене
+Scene dock	Панел сцене
 Scene file	Датотека сцене
 Scene inside	Сцена унутра
 Scene settings	Подешавања сцене
@@ -655,6 +671,7 @@ Slowest	Најспорије
 Smallest	Најмање
 Smart	Паметно
 Smooth	Глатко
+Smooth curve	Глатка крива
 Snap to the grid while dragging	Привлачи мрежи при превлачењу
 Softness	Мекоћа
 Solid	Чврсто
@@ -693,6 +710,7 @@ Subtract	Одузми
 Subtraction	Одузимање
 Surface	Површина
 Surround	Окружење
+Swap the docks	Замени панеле
 Swing	Љуљање
 System	Систем
 Tab to write it	Притисните Tab за писање
@@ -707,6 +725,7 @@ The engine calls	Мотор позива
 The export stopped	Извоз је стао
 The first thing between two points	Прва ствар између две тачке
 The function {} is written twice	Функција {} је написана два пута
+The game's language	Језик игре
 The host is gone	Домаћина више нема
 The layer holds no more tiles	Слој више нема плочица
 The model's name cannot be used in a project	Име модела не може да се користи у пројекту
@@ -721,6 +740,7 @@ The text of this field changes	Текст овог поља се мења
 The tile sheet is not loaded	Скуп плочица није учитан
 The tile sheet is smaller than one tile	Скуп плочица је мањи од једне плочице
 The tile sheet is too large to show	Скуп плочица је превелик за приказ
+The words of a key in the game's language	Речи кључа на језику игре
 Theme	Тема
 There are too many models with that name	Има превише модела са тим именом
 There is already a file with that name	Датотека са тим именом већ постоји
@@ -744,6 +764,7 @@ Tiles	Плочице
 Timeline	Временска линија
 Timer	Тајмер
 Tint	Нијанса
+Title	Наслов
 To	До
 Toggle	Укључи/искључи
 Tone curve	Тонска крива
@@ -756,9 +777,11 @@ Top edge	Горња ивица
 Top margin	Горња маргина
 Top radius	Горњи полупречник
 Top to Bottom	Одозго надоле
+Touch button	Дугме на додир
 TouchScreen Only	Само додирни екран
 Trails	Трагови
 Transform	Трансформација
+Translations	Преводи
 Trim Characters	Скрати знакове
 Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи
@@ -786,6 +809,7 @@ Version {}	Верзија {}
 Vertical	Усправно
 Vertical Resize	Промена величине усправно
 Vertical Split	Усправна подела
+View	Приказ
 View Depth	Дубина прегледа
 Viewport	Прозор приказа
 Visible	Видљиво
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Да ли лик стоји на под�
 Whether an action is held	Да ли је радња држана
 Whether an action was just pressed	Да ли је радња управо притиснута
 Whether an action was just released	Да ли је радња управо отпуштена
+Whether the game is paused	Да ли је игра паузирана
 Whether there is a node there	Да ли тамо постоји чвор
 While playing, {}	Док се пушта, {}
 Width	Ширина
@@ -849,9 +874,11 @@ expected an expression	очекиван израз
 expected the end of the statement	очекиван крај наредбе
 files	датотеке
 functions can only be defined at the top level	функције могу да се дефинишу само на врху
+game	игра
 integer is too large	цео број је превелик
 missing `}`	недостаје `}`
 nested too deeply	превише дубоко угнежђено
+nodes	чворова
 notes	белешке
 script is too large	скрипта је превелика
 string literal is too long	низ знакова је предугачак

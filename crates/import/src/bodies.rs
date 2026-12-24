@@ -59,7 +59,7 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 gone.push("pitch_scale");
             }
         }
-        if kind == "AnimatedSprite2D" {
+        if kind == "AnimatedSprite2D" || kind == "AnimatedSprite3D" {
             let given = node.properties();
             let read = given.get("sprite_frames").and_then(|frames| {
                 let (animation, autoplay) = (given.get("animation"), given.get("autoplay"));
@@ -69,6 +69,12 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 set.extend(values);
                 gone.extend(["sprite_frames", "autoplay"]);
             }
+        }
+        // A dialog of the original waits to be popped up.
+        if matches!(kind, "AcceptDialog" | "ConfirmationDialog")
+            && !node.properties().contains_key("visible")
+        {
+            set.push(("visible", Variant::Bool(false)));
         }
         if kind.starts_with("CPUParticles") {
             let given = node.properties();

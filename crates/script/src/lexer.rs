@@ -17,6 +17,7 @@ pub enum Tok {
     // keywords
     Let,
     Fn,
+    Class,
     If,
     Else,
     While,
@@ -188,6 +189,7 @@ pub fn lex(src: &str) -> Result<Vec<Token>, ScriptError> {
                 let tok = match word.as_str() {
                     "let" => Tok::Let,
                     "fn" => Tok::Fn,
+                    "class" => Tok::Class,
                     "if" => Tok::If,
                     "else" => Tok::Else,
                     "while" => Tok::While,

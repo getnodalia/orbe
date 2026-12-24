@@ -19,6 +19,7 @@
 A body or area comes into this area	Sebuah benda atau area masuk ke area ini
 A body or area leaves this area	Sebuah benda atau area keluar dari area ini
 A direction from four actions	Sebuah arah dari empat aksi
+A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
 A number at random between two	Sebuah angka acak di antara dua
 A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
 A script can call	Sebuah skrip dapat memanggil
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Tentang {}
 Absolute	Absolut
 Accessibility	Aksesibilitas
+Action	Aksi
 Active	Aktif
 Add	Tambah
 Add Upward Velocity	Tambah Kecepatan ke Atas
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Bisa dijatuhkan
 Can be seen	Bisa dilihat
 Cancel	Batal
+Cancel button	Tombol Batal
 Cannot find the editor's folder	Tidak dapat menemukan folder editor
 Canvas Items	Item kanvas
 Capsule	Kapsul
@@ -142,6 +145,7 @@ Centered	Di tengah
 Centred	Di tengah
 Centred and expand	Di tengah dan perluas
 Change a property of a node	Ubah properti sebuah node
+Change the game's language	Ganti bahasa gim
 Character	Karakter
 Characters After Shaping	Karakter setelah pembentukan
 Characters Before Shaping	Karakter sebelum pembentukan
@@ -181,6 +185,7 @@ Counter Clockwise	Berlawanan jarum jam
 Cover	Tutupi
 Create an animation to move the nodes beside this player	Buat animasi untuk memindahkan node di samping pemutar ini
 Cross	Silang
+Cross-fade (s)	Peralihan (d)
 Cube	Kubus
 Cubic	Kubik
 Custom	Kustom
@@ -202,6 +207,7 @@ Delete key	Hapus kunci
 Dependencies	Dependensi
 Depth	Kedalaman
 Desktop	Desktop
+Dialog	Dialog
 Directed Points	Titik terarah
 Direction	Arah
 Directional Shadow Map	Peta bayangan direksional
@@ -324,6 +330,7 @@ Grounded	Menapak
 Group name	Nama grup
 Groups	Grup
 HCenter Wide	Tengah horizontal lebar
+Hears here	Mendengar dari sini
 Height	Tinggi
 Height Controls Width	Tinggi mengatur lebar
 Help	Bantuan
@@ -425,6 +432,7 @@ Maximize First	Maksimalkan dulu
 Maximized	Dimaksimalkan
 Medium	Sedang
 Mesh	Mesh
+Message	Pesan
 MetalFX (Spatial - Fast)	MetalFX (Spasial - Cepat)
 MetalFX (Temporal - Slow)	MetalFX (Temporal - Lambat)
 Metallic	Logam
@@ -476,6 +484,7 @@ Nothing closes this space in	Tidak ada yang menutup ruang ini
 Nothing is connected to this node's signals	Tidak ada yang terhubung ke sinyal node ini
 Nothing is selected	Tidak ada yang dipilih
 Number	Angka
+OK button	Tombol OK
 Occlusion Culling Buffer	Buffer occlusion culling
 Off	Mati
 Offset	Offset
@@ -487,6 +496,7 @@ Once (Fast)	Sekali (Cepat)
 One	Satu
 One shot	Sekali jalan
 One way	Satu arah
+Only the view	Hanya tampilan
 Opaque Pre-Pass	Pra-pass buram
 Open	Buka
 Open Any	Buka apa pun
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 Pembagian (Lambat)
 Paint (B)	Cat (B)
 Paint tiles	Cat tile
 Painting with the layer's colour	Mengecat dengan warna lapisan
+Panorama	Panorama
 Parent	Induk
 Part of Nodalia · Creator	Bagian dari Nodalia · Creator
 Particles	Partikel
@@ -519,6 +530,8 @@ Password	Kata sandi
 Paste inside	Tempel di dalam
 Path	Jalur
 Pausable	Dapat dijeda
+Pause or resume the game	Jeda atau lanjutkan permainan
+Performance	Performa
 Perspective	Perspektif
 Phone	Ponsel
 Physics	Fisika
@@ -539,6 +552,8 @@ Polite	Sopan
 Polygon	Poligon
 Position	Posisi
 Preferences	Preferensi
+Pressed by sliding in	Ditekan dengan menggeser masuk
+Pressed texture	Tekstur saat ditekan
 Project	Proyek
 Project name	Nama proyek
 Project settings	Pengaturan proyek
@@ -611,6 +626,7 @@ Saved {}	{} disimpan
 Scale	Skala
 Scene	Adegan
 Scene Luminance	Luminansi adegan
+Scene dock	Panel adegan
 Scene file	Berkas adegan
 Scene inside	Adegan di dalam
 Scene settings	Pengaturan adegan
@@ -655,6 +671,7 @@ Slowest	Paling lambat
 Smallest	Terkecil
 Smart	Pintar
 Smooth	Halus
+Smooth curve	Kurva halus
 Snap to the grid while dragging	Tempel ke kisi saat diseret
 Softness	Kelembutan
 Solid	Padat
@@ -693,6 +710,7 @@ Subtract	Kurangi
 Subtraction	Pengurangan
 Surface	Permukaan
 Surround	Surround
+Swap the docks	Tukar panel
 Swing	Ayun
 System	Sistem
 Tab to write it	Tab untuk menulisnya
@@ -707,6 +725,7 @@ The engine calls	Mesin memanggil
 The export stopped	Ekspor dihentikan
 The first thing between two points	Hal pertama di antara dua titik
 The function {} is written twice	Fungsi {} ditulis dua kali
+The game's language	Bahasa gim
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
@@ -721,6 +740,7 @@ The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+The words of a key in the game's language	Kata dari sebuah kunci dalam bahasa gim
 Theme	Tema
 There are too many models with that name	Terlalu banyak model dengan nama itu
 There is already a file with that name	Sudah ada berkas dengan nama itu
@@ -744,6 +764,7 @@ Tiles	Tile
 Timeline	Linimasa
 Timer	Pengatur waktu
 Tint	Rona
+Title	Judul
 To	Ke
 Toggle	Alihkan
 Tone curve	Kurva nada
@@ -756,9 +777,11 @@ Top edge	Tepi atas
 Top margin	Margin atas
 Top radius	Radius atas
 Top to Bottom	Atas ke bawah
+Touch button	Tombol sentuh
 TouchScreen Only	Layar sentuh saja
 Trails	Jejak
 Transform	Transformasi
+Translations	Terjemahan
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata
@@ -786,6 +809,7 @@ Version {}	Versi {}
 Vertical	Vertikal
 Vertical Resize	Ubah ukuran vertikal
 Vertical Split	Pisah vertikal
+View	Tampilan
 View Depth	Kedalaman tampilan
 Viewport	Viewport
 Visible	Terlihat
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Apakah karakter berdiri di lantai
 Whether an action is held	Apakah sebuah aksi ditahan
 Whether an action was just pressed	Apakah sebuah aksi baru saja ditekan
 Whether an action was just released	Apakah sebuah aksi baru saja dilepas
+Whether the game is paused	Apakah permainan dijeda
 Whether there is a node there	Apakah ada node di sana
 While playing, {}	Saat memutar, {}
 Width	Lebar
@@ -849,9 +874,11 @@ expected an expression	diharapkan sebuah ekspresi
 expected the end of the statement	diharapkan akhir pernyataan
 files	berkas
 functions can only be defined at the top level	fungsi hanya dapat didefinisikan di tingkat teratas
+game	gim
 integer is too large	bilangan bulat terlalu besar
 missing `}`	`}` hilang
 nested too deeply	bersarang terlalu dalam
+nodes	simpul
 notes	catatan
 script is too large	skrip terlalu besar
 string literal is too long	literal string terlalu panjang

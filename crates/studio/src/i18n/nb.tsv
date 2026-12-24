@@ -19,6 +19,7 @@
 A body or area comes into this area	Et legeme eller område kommer inn i dette området
 A body or area leaves this area	Et legeme eller område forlater dette området
 A direction from four actions	En retning fra fire handlinger
+A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
 A number at random between two	Et tilfeldig tall mellom to
 A scene cannot hold itself	En scene kan ikke inneholde seg selv
 A script can call	Et skript kan kalle
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolutt
 Accessibility	Tilgjengelighet
+Action	Handling
 Active	Aktiv
 Add	Legg til
 Add Upward Velocity	Legg til oppadgående fart
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Kan slippes
 Can be seen	Kan sees
 Cancel	Avbryt
+Cancel button	Avbryt-knapp
 Cannot find the editor's folder	Finner ikke redigererens mappe
 Canvas Items	Canvas-elementer
 Capsule	Kapsel
@@ -142,6 +145,7 @@ Centered	Sentrert
 Centred	Sentrert
 Centred and expand	Sentrert og utvid
 Change a property of a node	Endre en egenskap for en node
+Change the game's language	Bytt spillets språk
 Character	Tegn
 Characters After Shaping	Tegn etter formning
 Characters Before Shaping	Tegn før formning
@@ -181,6 +185,7 @@ Counter Clockwise	Mot klokken
 Cover	Dekk
 Create an animation to move the nodes beside this player	Lag en animasjon for å flytte nodene ved siden av denne spilleren
 Cross	Kors
+Cross-fade (s)	Overtoning (s)
 Cube	Kube
 Cubic	Kubisk
 Custom	Egendefinert
@@ -202,6 +207,7 @@ Delete key	Slett nøkkel
 Dependencies	Avhengigheter
 Depth	Dybde
 Desktop	Skrivebord
+Dialog	Dialog
 Directed Points	Rettede punkter
 Direction	Retning
 Directional Shadow Map	Retningsbestemt skyggekart
@@ -324,6 +330,7 @@ Grounded	På bakken
 Group name	Gruppenavn
 Groups	Grupper
 HCenter Wide	Midten bred horisontalt
+Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
 Help	Hjelp
@@ -425,6 +432,7 @@ Maximize First	Maksimer først
 Maximized	Maksimert
 Medium	Medium
 Mesh	Mesh
+Message	Melding
 MetalFX (Spatial - Fast)	MetalFX (romlig - rask)
 MetalFX (Temporal - Slow)	MetalFX (tidsbasert - langsom)
 Metallic	Metallisk
@@ -476,6 +484,7 @@ Nothing closes this space in	Ingenting lukker dette rommet
 Nothing is connected to this node's signals	Ingenting er koblet til denne nodens signaler
 Nothing is selected	Ingenting er valgt
 Number	Tall
+OK button	OK-knapp
 Occlusion Culling Buffer	Occlusion culling-buffer
 Off	Av
 Offset	Forskyvning
@@ -487,6 +496,7 @@ Once (Fast)	En gang (rask)
 One	Én
 One shot	Enkeltskudd
 One way	Enveis
+Only the view	Bare visningen
 Opaque Pre-Pass	Ugjennomsiktig forpass
 Open	Åpne
 Open Any	Åpne hva som helst
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 deler (langsom)
 Paint (B)	Mal (B)
 Paint tiles	Mal fliser
 Painting with the layer's colour	Maling med lagets farge
+Panorama	Panorama
 Parent	Forelder
 Part of Nodalia · Creator	Del av Nodalia · Creator
 Particles	Partikler
@@ -519,6 +530,8 @@ Password	Passord
 Paste inside	Lim inn inni
 Path	Sti
 Pausable	Kan settes på pause
+Pause or resume the game	Sett spillet på pause eller fortsett
+Performance	Ytelse
 Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysikk
@@ -539,6 +552,8 @@ Polite	Høflig
 Polygon	Polygon
 Position	Posisjon
 Preferences	Innstillinger
+Pressed by sliding in	Trykkes ved å skli inn
+Pressed texture	Trykket tekstur
 Project	Prosjekt
 Project name	Prosjektnavn
 Project settings	Prosjektinnstillinger
@@ -611,6 +626,7 @@ Saved {}	{} lagret
 Scale	Skala
 Scene	Scene
 Scene Luminance	Scenens luminans
+Scene dock	Scenepanel
 Scene file	Scenefil
 Scene inside	Scene inni
 Scene settings	Sceneinnstillinger
@@ -655,6 +671,7 @@ Slowest	Langsomst
 Smallest	Minst
 Smart	Smart
 Smooth	Jevn
+Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
 Softness	Mykhet
 Solid	Solid
@@ -693,6 +710,7 @@ Subtract	Trekk fra
 Subtraction	Subtraksjon
 Surface	Overflate
 Surround	Surround
+Swap the docks	Bytt om panelene
 Swing	Sving
 System	System
 Tab to write it	Tab for å skrive den
@@ -707,6 +725,7 @@ The engine calls	Motoren kaller
 The export stopped	Eksporten stoppet
 The first thing between two points	Det første mellom to punkter
 The function {} is written twice	Funksjonen {} er skrevet to ganger
+The game's language	Spillets språk
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
 The model's name cannot be used in a project	Modellens navn kan ikke brukes i et prosjekt
@@ -721,6 +740,7 @@ The text of this field changes	Teksten i dette feltet endres
 The tile sheet is not loaded	Flisarket er ikke lastet
 The tile sheet is smaller than one tile	Flisarket er mindre enn én flis
 The tile sheet is too large to show	Flisarket er for stort til å vises
+The words of a key in the game's language	Ordene for en nøkkel på spillets språk
 Theme	Tema
 There are too many models with that name	Det er for mange modeller med det navnet
 There is already a file with that name	Det finnes allerede en fil med det navnet
@@ -744,6 +764,7 @@ Tiles	Fliser
 Timeline	Tidslinje
 Timer	Tidtaker
 Tint	Fargetone
+Title	Tittel
 To	Til
 Toggle	Veksle
 Tone curve	Tonekurve
@@ -756,9 +777,11 @@ Top edge	Øvre kant
 Top margin	Øvre marg
 Top radius	Øvre radius
 Top to Bottom	Topp til bunn
+Touch button	Berøringsknapp
 TouchScreen Only	Bare berøringsskjerm
 Trails	Spor
 Transform	Transformer
+Translations	Oversettelser
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
@@ -786,6 +809,7 @@ Version {}	Versjon {}
 Vertical	Vertikal
 Vertical Resize	Vertikal endring av størrelse
 Vertical Split	Vertikal deling
+View	Vis
 View Depth	Visningsdybde
 Viewport	Visningsport
 Visible	Synlig
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Om en karakter står på gulvet
 Whether an action is held	Om en handling holdes nede
 Whether an action was just pressed	Om en handling nettopp ble trykket
 Whether an action was just released	Om en handling nettopp ble sluppet
+Whether the game is paused	Om spillet er satt på pause
 Whether there is a node there	Om det finnes en node der
 While playing, {}	Mens det spilles av, {}
 Width	Bredde
@@ -849,9 +874,11 @@ expected an expression	forventet et uttrykk
 expected the end of the statement	forventet slutten på setningen
 files	filer
 functions can only be defined at the top level	funksjoner kan bare defineres på øverste nivå
+game	spill
 integer is too large	heltallet er for stort
 missing `}`	mangler `}`
 nested too deeply	for dypt nøstet
+nodes	noder
 notes	notater
 script is too large	skriptet er for stort
 string literal is too long	strengliteralen er for lang

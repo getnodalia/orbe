@@ -14,6 +14,26 @@
 - **Curvas de tonos.** `WorldEnvironment` admite Reinhard, cinematográfica y ACES, para que las luces fuertes no se quemen.
 - **Iconos en listas y árboles.** Cada fila puede llevar una imagen (`item_<n>/icon`).
 - Icono nuevo, dibujado por Nodalia. En Preferencias puedes cambiarlo por otros dos dibujos.
+- **Clases en los guiones.** `class` con campos, métodos, `init` y `extends`, para dar forma a enemigos, objetos o inventarios.
+- **Paneles a tu gusto.** El menú Ver oculta o muestra el panel de escena y el inspector, los cambia de lado o deja solo la vista (Ctrl+1, Ctrl+2, Ctrl+Mayús+F). El editor lo recuerda.
+- **Efectos de sonido.** Un guion pone filtros (paso bajo y alto), eco o reverberación en un bus con `set_bus_effect`, o en todo con `Master`.
+- **Curvas suaves.** Los caminos (`Path2D`, `Path3D`) y las líneas (`Line2D`) pueden curvarse pasando por sus puntos con la opción **Curva suave**.
+- **Fundido entre animaciones.** Al cambiar la animación de un modelo, la nueva puede entrar poco a poco (**Fundido**).
+- **Juegos en varios idiomas.** El proyecto señala un CSV de traducciones (Ajustes del proyecto, Traducciones) y los guiones piden cada texto con `tr`, cambian de idioma con `set_locale` y lo preguntan con `locale`.
+- **Barras con imágenes.** `TextureProgressBar` llena su imagen desde un lado, desde el centro o girando (para barras de vida y esperas circulares), con fondo, marco y tintes.
+- **Texto con formato.** `RichTextLabel` entiende BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), ajusta las líneas y puede escribirse letra a letra.
+- **Sprites animados en 3D.** `AnimatedSprite3D` reproduce sus secuencias de imágenes en el espacio. Además, las imágenes que solo nombran los fotogramas de una secuencia ya se cargan en el editor y en el juego exportado (antes salían en blanco).
+- **Rendimiento a la vista.** Ver, Rendimiento muestra mientras juegas los fotogramas por segundo, el tiempo de fotograma y de juego y el número de nodos.
+- **Barras de desplazamiento.** `HScrollBar` y `VScrollBar` sueltas se arrastran, avanzan por páginas y avisan con `_value_changed`.
+- **Cielos panorámicos.** Un `WorldEnvironment` puede usar una imagen equirrectangular como cielo (**Panorámica**), también al importar un proyecto.
+- **Marcadores y oyentes.** Nuevos nodos `Marker2D`, `Marker3D`, `AudioListener2D` y `AudioListener3D`; un oyente marcado como **Se oye aquí** oye en lugar de la cámara.
+- **Diálogos.** `AcceptDialog` y `ConfirmationDialog` muestran título, mensaje y botones; mientras se ven, solo responden ellos, y avisan con `_confirmed` y `_canceled` (Enter acepta, Escape cancela).
+**ReferenceRect.** Un marco de guía que se ve en el editor (y en el juego si desactivas `editor_only`).
+**VisibleOnScreenEnabler2D.** Detiene un nodo mientras está fuera de la pantalla y lo despierta al verlo, para que los enemigos lejanos no gasten tiempo.
+**Contenedor plegable (FoldableContainer).** Un panel con título que se pliega con un clic o con Intro y oculta lo que contiene.
+**Ajuste de línea en TextEdit.** Con `wrap_mode` las líneas largas se parten en los espacios y el cursor, el ratón y las flechas van por las filas que se ven.
+**Botones táctiles.** `TouchScreenButton` pone en pantalla un botón que mantiene pulsada una acción de entrada mientras se toca, con sus señales `_pressed` y `_released` y su textura de pulsado.
+**Pausa.** Los guiones paran y reanudan la partida con `pause(true)` y lo preguntan con `paused()`. Cada nodo decide qué hace con `process_mode` (heredar, pararse, moverse solo en pausa, siempre o nunca), así un menú de pausa sigue respondiendo.
 
 ## English
 
@@ -40,3 +60,23 @@
 - **Tone curves.** `WorldEnvironment` offers Reinhard, filmic and ACES, so strong lights do not burn out.
 - **Icons in lists and trees.** Each row can carry a picture (`item_<n>/icon`).
 - A new icon, drawn by Nodalia. Preferences lets you switch to two other drawings.
+- **Classes in scripts.** `class` with fields, methods, `init` and `extends`, to give shape to enemies, items or inventories.
+- **Panels your way.** The View menu hides or shows the scene dock and the inspector, swaps their sides or leaves only the view (Ctrl+1, Ctrl+2, Ctrl+Shift+F). The editor remembers it.
+- **Sound effects.** A script puts filters (low pass and high pass), echo or reverb on a bus with `set_bus_effect`, or on everything with `Master`.
+- **Smooth curves.** Paths (`Path2D`, `Path3D`) and lines (`Line2D`) can bend through their points with **Smooth curve**.
+- **Cross-fade between animations.** When a model's animation changes, the new one can take over gradually (**Cross-fade**).
+- **Games in several languages.** The project names a CSV of translations (Project settings, Translations) and scripts ask for each text with `tr`, change language with `set_locale` and read it with `locale`.
+- **Picture progress bars.** `TextureProgressBar` fills its picture from a side, from the middle or round a centre (for health bars and cooldown dials), with an under and an over picture and tints.
+- **Formatted text.** `RichTextLabel` reads BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), wraps its lines and can be typed out letter by letter.
+- **Animated sprites in 3D.** `AnimatedSprite3D` plays its runs of pictures in space. The pictures only the frames of a run name are now loaded in the editor and in exported games too (they drew nothing before).
+- **Speed at a glance.** View, Performance shows frames per second, frame and game step times and the node count while the game plays.
+- **Scroll bars.** `HScrollBar` and `VScrollBar` of their own drag, page and report `_value_changed`.
+- **Panoramic skies.** A `WorldEnvironment` can draw an equirectangular picture as its sky (**Panorama**), also when a project is imported.
+- **Markers and listeners.** New `Marker2D`, `Marker3D`, `AudioListener2D` and `AudioListener3D` nodes; a listener marked **Hears here** hears in place of the camera.
+- **Dialogs.** `AcceptDialog` and `ConfirmationDialog` show a title, a message and buttons; while one shows only it answers, reporting `_confirmed` and `_canceled` (Enter accepts, Escape cancels).
+**ReferenceRect.** A guide frame shown in the editor (and in the game with `editor_only` off).
+**VisibleOnScreenEnabler2D.** Stops a node while it is off screen and wakes it when seen, so far enemies cost nothing.
+**Foldable container (FoldableContainer).** A titled panel that folds with a click or Enter and hides what it holds.
+**Line wrapping in TextEdit.** With `wrap_mode` long lines break at spaces, and the caret, mouse and arrows follow the rows on screen.
+**Touch buttons.** `TouchScreenButton` puts a button on the screen that holds an input action while touched, with `_pressed` and `_released` and a pressed picture.
+**Pause.** Scripts hold and resume the game with `pause(true)` and ask with `paused()`. Each node's `process_mode` says what it does then (inherit, stop, move only while paused, always or never), so a pause menu keeps answering.

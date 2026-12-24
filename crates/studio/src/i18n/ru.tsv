@@ -19,6 +19,7 @@
 A body or area comes into this area	Тело или область входит в эту область
 A body or area leaves this area	Тело или область выходит из этой области
 A direction from four actions	Направление из четырёх действий
+A filter, echo or reverb on a bus	Фильтр, эхо или реверберация на шине
 A number at random between two	Случайное число между двумя значениями
 A scene cannot hold itself	Сцена не может содержать саму себя
 A script can call	Скрипт может вызвать
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	О программе {}
 Absolute	Абсолютный
 Accessibility	Специальные возможности
+Action	Действие
 Active	Активен
 Add	Добавить
 Add Upward Velocity	Добавить восходящую скорость
@@ -123,6 +125,7 @@ Camera	Камера
 Can Drop	Можно бросить
 Can be seen	Видно
 Cancel	Отмена
+Cancel button	Кнопка отмены
 Cannot find the editor's folder	Не удаётся найти папку редактора
 Canvas Items	Элементы канвы
 Capsule	Капсула
@@ -142,6 +145,7 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру и растянуть
 Change a property of a node	Изменить свойство узла
+Change the game's language	Сменить язык игры
 Character	Персонаж
 Characters After Shaping	Символы после формирования
 Characters Before Shaping	Символы до формирования
@@ -181,6 +185,7 @@ Counter Clockwise	Против часовой стрелки
 Cover	Заполнение
 Create an animation to move the nodes beside this player	Создать анимацию, которая перемещает узлы рядом с этим проигрывателем
 Cross	Крест
+Cross-fade (s)	Плавный переход (с)
 Cube	Куб
 Cubic	Кубический
 Custom	Свой
@@ -202,6 +207,7 @@ Delete key	Удалить ключ
 Dependencies	Зависимости
 Depth	Глубина
 Desktop	Рабочий стол
+Dialog	Диалог
 Directed Points	Направленные точки
 Direction	Направление
 Directional Shadow Map	Карта теней направленного света
@@ -324,6 +330,7 @@ Grounded	На земле
 Group name	Имя группы
 Groups	Группы
 HCenter Wide	Широко по центру по горизонтали
+Hears here	Слышит отсюда
 Height	Высота
 Height Controls Width	Высота задаёт ширину
 Help	Справка
@@ -425,6 +432,7 @@ Maximize First	Развернуть первым
 Maximized	Развёрнуто
 Medium	Средний
 Mesh	Меш
+Message	Сообщение
 MetalFX (Spatial - Fast)	MetalFX (пространственный, быстро)
 MetalFX (Temporal - Slow)	MetalFX (временной, медленно)
 Metallic	Металлический
@@ -476,6 +484,7 @@ Nothing closes this space in	Ничто не закрывает это прос�
 Nothing is connected to this node's signals	К сигналам этого узла ничего не подключено
 Nothing is selected	Ничего не выбрано
 Number	Число
+OK button	Кнопка ОК
 Occlusion Culling Buffer	Буфер отсечения окклюзией
 Off	Выкл.
 Offset	Смещение
@@ -487,6 +496,7 @@ Once (Fast)	Один раз (быстро)
 One	Один
 One shot	Одиночный
 One way	Односторонний
+Only the view	Только вид
 Opaque Pre-Pass	Предпроход непрозрачных
 Open	Открыть
 Open Any	Открыть любой
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 разбиения (медленно)
 Paint (B)	Рисовать (B)
 Paint tiles	Рисовать тайлы
 Painting with the layer's colour	Рисование цветом слоя
+Panorama	Панорама
 Parent	Родитель
 Part of Nodalia · Creator	Часть Nodalia · Creator
 Particles	Частицы
@@ -519,6 +530,8 @@ Password	Пароль
 Paste inside	Вставить внутрь
 Path	Путь
 Pausable	Можно приостановить
+Pause or resume the game	Приостановить или продолжить игру
+Performance	Производительность
 Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
@@ -539,6 +552,8 @@ Polite	Вежливый
 Polygon	Многоугольник
 Position	Позиция
 Preferences	Настройки
+Pressed by sliding in	Нажимается при проведении
+Pressed texture	Текстура при нажатии
 Project	Проект
 Project name	Имя проекта
 Project settings	Настройки проекта
@@ -611,6 +626,7 @@ Saved {}	Сохранено: {}
 Scale	Масштаб
 Scene	Сцена
 Scene Luminance	Яркость сцены
+Scene dock	Панель сцены
 Scene file	Файл сцены
 Scene inside	Сцена внутри
 Scene settings	Настройки сцены
@@ -655,6 +671,7 @@ Slowest	Самое медленное
 Smallest	Наименьший
 Smart	Умный
 Smooth	Гладкий
+Smooth curve	Плавная кривая
 Snap to the grid while dragging	Привязка к сетке при перетаскивании
 Softness	Мягкость
 Solid	Твёрдый
@@ -693,6 +710,7 @@ Subtract	Вычесть
 Subtraction	Вычитание
 Surface	Поверхность
 Surround	Окружение
+Swap the docks	Поменять панели местами
 Swing	Качание
 System	Система
 Tab to write it	Нажмите Tab, чтобы написать
@@ -707,6 +725,7 @@ The engine calls	Движок вызывает
 The export stopped	Экспорт остановлен
 The first thing between two points	Первое, что встречается между двумя точками
 The function {} is written twice	Функция {} записана дважды
+The game's language	Язык игры
 The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
 The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
@@ -721,6 +740,7 @@ The text of this field changes	Текст этого поля меняется
 The tile sheet is not loaded	Набор тайлов не загружен
 The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
 The tile sheet is too large to show	Набор тайлов слишком велик для показа
+The words of a key in the game's language	Текст ключа на языке игры
 Theme	Тема
 There are too many models with that name	Слишком много моделей с таким именем
 There is already a file with that name	Файл с таким именем уже есть
@@ -744,6 +764,7 @@ Tiles	Тайлы
 Timeline	Таймлайн
 Timer	Таймер
 Tint	Оттенок
+Title	Заголовок
 To	До
 Toggle	Переключатель
 Tone curve	Тоновая кривая
@@ -756,9 +777,11 @@ Top edge	Верхний край
 Top margin	Верхнее поле
 Top radius	Верхний радиус
 Top to Bottom	Сверху вниз
+Touch button	Сенсорная кнопка
 TouchScreen Only	Только сенсорный экран
 Trails	Следы
 Transform	Трансформация
+Translations	Переводы
 Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова
@@ -786,6 +809,7 @@ Version {}	Версия {}
 Vertical	Вертикально
 Vertical Resize	Изменение размера по вертикали
 Vertical Split	Вертикальное разделение
+View	Вид
 View Depth	Глубина вида
 Viewport	Окно просмотра
 Visible	Видимый
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Стоит ли персонаж на п
 Whether an action is held	Удерживается ли действие
 Whether an action was just pressed	Только что ли нажато действие
 Whether an action was just released	Только что ли отпущено действие
+Whether the game is paused	Приостановлена ли игра
 Whether there is a node there	Есть ли там узел
 While playing, {}	Во время воспроизведения: {}
 Width	Ширина
@@ -849,9 +874,11 @@ expected an expression	ожидалось выражение
 expected the end of the statement	ожидался конец инструкции
 files	файлы
 functions can only be defined at the top level	функции можно определять только на верхнем уровне
+game	игра
 integer is too large	целое число слишком большое
 missing `}`	пропущена `}`
 nested too deeply	слишком глубокая вложенность
+nodes	узлов
 notes	заметки
 script is too large	скрипт слишком большой
 string literal is too long	строковый литерал слишком длинный

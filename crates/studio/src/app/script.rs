@@ -100,6 +100,15 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "How loud the sounds of a bus are",
     ),
     ("bus_volume(bus)", "The volume of a bus"),
+    ("tr(key)", "The words of a key in the game's language"),
+    ("set_locale(code)", "Change the game's language"),
+    ("locale()", "The game's language"),
+    ("pause(on)", "Pause or resume the game"),
+    ("paused()", "Whether the game is paused"),
+    (
+        "set_bus_effect(bus, effect, value)",
+        "A filter, echo or reverb on a bus",
+    ),
     (
         "save(name, value)",
         "Keep a value for the next time the game runs",
@@ -335,8 +344,8 @@ fn hint(
 }
 
 const KEYWORDS: &[&str] = &[
-    "let", "fn", "if", "else", "while", "match", "for", "in", "return", "break", "continue",
-    "true", "false", "nil", "and", "or", "not",
+    "let", "fn", "class", "if", "else", "while", "match", "for", "in", "return", "break",
+    "continue", "true", "false", "nil", "and", "or", "not",
 ];
 
 /// The parse of a node's script as of an editor revision, and what was wrong with it.

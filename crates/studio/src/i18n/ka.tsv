@@ -19,6 +19,7 @@
 A body or area comes into this area	სხეული ან არე შედის ამ არეში
 A body or area leaves this area	სხეული ან არე გამოდის ამ არიდან
 A direction from four actions	მიმართულება ოთხი მოქმედებიდან
+A filter, echo or reverb on a bus	ფილტრი, ექო ან რევერბერაცია სალტეზე
 A number at random between two	შემთხვევითი რიცხვი ორს შორის
 A scene cannot hold itself	სცენა ვერ შეიცავს საკუთარ თავს
 A script can call	სკრიპტს შეუძლია გამოიძახოს
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	{}-ს შესახებ
 Absolute	აბსოლუტური
 Accessibility	ხელმისაწვდომობა
+Action	მოქმედება
 Active	აქტიური
 Add	დამატება
 Add Upward Velocity	ზევით სიჩქარის დამატება
@@ -123,6 +125,7 @@ Camera	კამერა
 Can Drop	შეიძლება დაგდება
 Can be seen	ჩანს
 Cancel	გაუქმება
+Cancel button	გაუქმების ღილაკი
 Cannot find the editor's folder	რედაქტორის საქაღალდე ვერ მოიძებნა
 Canvas Items	ტილოს ელემენტები
 Capsule	კაფსულა
@@ -142,6 +145,7 @@ Centered	ცენტრში
 Centred	ცენტრში
 Centred and expand	ცენტრში და გაფართოება
 Change a property of a node	კვანძის თვისების შეცვლა
+Change the game's language	თამაშის ენის შეცვლა
 Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
 Characters Before Shaping	სიმბოლოები ფორმირებამდე
@@ -181,6 +185,7 @@ Counter Clockwise	საათის ისრის საწინააღმ
 Cover	დაფარვა
 Create an animation to move the nodes beside this player	შექმენით ანიმაცია ამ დამკვრელის გვერდით კვანძების გადასატანად
 Cross	ჯვარი
+Cross-fade (s)	გადასვლა (წმ)
 Cube	კუბი
 Cubic	კუბური
 Custom	მორგებული
@@ -202,6 +207,7 @@ Delete key	გასაღების წაშლა
 Dependencies	დამოკიდებულებები
 Depth	სიღრმე
 Desktop	სამუშაო მაგიდა
+Dialog	დიალოგი
 Directed Points	მიმართული წერტილები
 Direction	მიმართულება
 Directional Shadow Map	მიმართული ჩრდილების რუკა
@@ -324,6 +330,7 @@ Grounded	მიწაზე მდგარი
 Group name	ჯგუფის სახელი
 Groups	ჯგუფები
 HCenter Wide	ჰორიზონტალურად ცენტრში, განიერი
+Hears here	აქედან ისმენს
 Height	სიმაღლე
 Height Controls Width	სიმაღლე აკონტროლებს სიგანეს
 Help	დახმარება
@@ -425,6 +432,7 @@ Maximize First	ჯერ მაქსიმიზაცია
 Maximized	მაქსიმიზებული
 Medium	საშუალო
 Mesh	მესჰი
+Message	შეტყობინება
 MetalFX (Spatial - Fast)	MetalFX (სივრცითი - სწრაფი)
 MetalFX (Temporal - Slow)	MetalFX (დროითი - ნელი)
 Metallic	მეტალური
@@ -476,6 +484,7 @@ Nothing closes this space in	ამ სივრცეს არაფერი 
 Nothing is connected to this node's signals	ამ კვანძის სიგნალებზე არაფერია მიერთებული
 Nothing is selected	არაფერია არჩეული
 Number	რიცხვი
+OK button	ღილაკი OK
 Occlusion Culling Buffer	ოკლუზიური კულინგის ბუფერი
 Off	გამორთული
 Offset	წანაცვლება
@@ -487,6 +496,7 @@ Once (Fast)	ერთხელ (სწრაფი)
 One	ერთი
 One shot	ერთჯერადი
 One way	ცალმხრივი
+Only the view	მხოლოდ ხედი
 Opaque Pre-Pass	გაუმჭვირვალე წინასწარი გავლა
 Open	გახსნა
 Open Any	ნებისმიერის გახსნა
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 დაყოფა (ნელი)
 Paint (B)	შეღებვა (B)
 Paint tiles	ტაილების შეღებვა
 Painting with the layer's colour	შეღებვა ფენის ფერით
+Panorama	პანორამა
 Parent	მშობელი
 Part of Nodalia · Creator	Nodalia · Creator-ის ნაწილი
 Particles	ნაწილაკები
@@ -519,6 +530,8 @@ Password	პაროლი
 Paste inside	ჩასმა შიგნით
 Path	გზა
 Pausable	შეჩერებადი
+Pause or resume the game	თამაშის შეჩერება ან გაგრძელება
+Performance	წარმადობა
 Perspective	პერსპექტივა
 Phone	ტელეფონი
 Physics	ფიზიკა
@@ -539,6 +552,8 @@ Polite	თავაზიანი
 Polygon	მრავალკუთხედი
 Position	პოზიცია
 Preferences	პარამეტრები
+Pressed by sliding in	იჭირება გადასრიალებით
+Pressed texture	დაჭერილის ტექსტურა
 Project	პროექტი
 Project name	პროექტის სახელი
 Project settings	პროექტის პარამეტრები
@@ -611,6 +626,7 @@ Saved {}	შენახულია {}
 Scale	მასშტაბი
 Scene	სცენა
 Scene Luminance	სცენის სიკაშკაშე
+Scene dock	სცენის პანელი
 Scene file	სცენის ფაილი
 Scene inside	სცენა შიგნით
 Scene settings	სცენის პარამეტრები
@@ -655,6 +671,7 @@ Slowest	ყველაზე ნელი
 Smallest	უმცირესი
 Smart	ჭკვიანი
 Smooth	გლუვი
+Smooth curve	გლუვი მრუდი
 Snap to the grid while dragging	გადათრევისას ბადეზე მიბმა
 Softness	სირბილე
 Solid	მყარი
@@ -693,6 +710,7 @@ Subtract	გამოკლება
 Subtraction	გამოკლება
 Surface	ზედაპირი
 Surround	გარშემო
+Swap the docks	პანელების გაცვლა
 Swing	ქანაობა
 System	სისტემა
 Tab to write it	Tab დასაწერად
@@ -707,6 +725,7 @@ The engine calls	ძრავა იძახებს
 The export stopped	ექსპორტი შეწყდა
 The first thing between two points	პირველი, რაც ორ წერტილს შორისაა
 The function {} is written twice	ფუნქცია {} ორჯერ არის დაწერილი
+The game's language	თამაშის ენა
 The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
 The model's name cannot be used in a project	მოდელის სახელი პროექტში ვერ გამოიყენება
@@ -721,6 +740,7 @@ The text of this field changes	ამ ველის ტექსტი იც�
 The tile sheet is not loaded	ტაილების ფურცელი არ არის ჩატვირთული
 The tile sheet is smaller than one tile	ტაილების ფურცელი ერთ ტაილზე პატარაა
 The tile sheet is too large to show	ტაილების ფურცელი ძალიან დიდია საჩვენებლად
+The words of a key in the game's language	გასაღების ტექსტი თამაშის ენაზე
 Theme	თემა
 There are too many models with that name	ამ სახელით მოდელები ძალიან ბევრია
 There is already a file with that name	ამ სახელით ფაილი უკვე არსებობს
@@ -744,6 +764,7 @@ Tiles	ტაილები
 Timeline	ტაიმლაინი
 Timer	ტაიმერი
 Tint	ტონი
+Title	სათაური
 To	მიზნობრივი
 Toggle	გადართვა
 Tone curve	ტონების მრუდი
@@ -756,9 +777,11 @@ Top edge	ზედა კიდე
 Top margin	ზედა ველი
 Top radius	ზედა რადიუსი
 Top to Bottom	ზევიდან ქვევით
+Touch button	სენსორული ღილაკი
 TouchScreen Only	მხოლოდ სენსორული ეკრანი
 Trails	კვალი
 Transform	გარდაქმნა
+Translations	თარგმანები
 Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა
@@ -786,6 +809,7 @@ Version {}	ვერსია {}
 Vertical	ვერტიკალური
 Vertical Resize	ვერტიკალური ზომის შეცვლა
 Vertical Split	ვერტიკალური გაყოფა
+View	ხედი
 View Depth	ხედის სიღრმე
 Viewport	ხედვის პორტი
 Visible	ხილული
@@ -811,6 +835,7 @@ Whether a character stands on the floor	დგას თუ არა პერ�
 Whether an action is held	დაჭერილია თუ არა მოქმედება
 Whether an action was just pressed	ახლახან დაჭირეს თუ არა მოქმედება
 Whether an action was just released	ახლახან გაუშვეს თუ არა მოქმედება
+Whether the game is paused	შეჩერებულია თუ არა თამაში
 Whether there is a node there	არის თუ არა იქ კვანძი
 While playing, {}	დაკვრისას, {}
 Width	სიგანე
@@ -849,9 +874,11 @@ expected an expression	მოსალოდნელია გამოსა�
 expected the end of the statement	მოსალოდნელია გამოსახულების დასასრული
 files	ფაილები
 functions can only be defined at the top level	ფუნქციების განსაზღვრა მხოლოდ უმაღლეს დონეზეა შესაძლებელი
+game	თამაში
 integer is too large	მთელი რიცხვი ძალიან დიდია
 missing `}`	აკლია `}`
 nested too deeply	ძალიან ღრმად ჩალაგებული
+nodes	კვანძი
 notes	შენიშვნები
 script is too large	სკრიპტი ძალიან დიდია
 string literal is too long	სტრიქონის ლიტერალი ძალიან გრძელია

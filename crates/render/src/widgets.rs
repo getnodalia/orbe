@@ -5,14 +5,16 @@
 //! never cut through a letter: only the letters that fit are drawn.
 
 use crate::clip::Clip;
+use crate::draw::FULL_UV;
 use crate::draw::{color, multiply, text_items, DrawItem, DrawList, Shape};
-use crate::pictures::{flipped, nine, stretched, Piece};
+use crate::pictures::{filled, flipped, nine, stretched, Piece};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 use orbe_ui::{
-    Layout, Range, Scroll, Style, ARROWS, BAR, CHECK_GAP, FIELD_PADDING, GRABBER, TAB_PADDING,
+    wrap, Layout, Range, Rich, Scroll, Style, Wrap, ARROWS, BAR, CHECK_GAP, FIELD_PADDING, GRABBER,
+    TAB_PADDING,
 };
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -91,6 +93,12 @@ pub(crate) fn is_widget(kind: &str) -> bool {
         "HSlider"
             | "VSlider"
             | "ProgressBar"
+            | "TextureProgressBar"
+            | "RichTextLabel"
+            | "HScrollBar"
+            | "AcceptDialog"
+            | "ConfirmationDialog"
+            | "VScrollBar"
             | "LineEdit"
             | "ScrollContainer"
             | "TabContainer"
@@ -102,6 +110,8 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "NinePatchRect"
             | "Panel"
             | "PanelContainer"
+            | "FoldableContainer"
+            | "ReferenceRect"
     ) || orbe_classes::is_a(kind, "Separator")
         || orbe_classes::is_a(kind, "SplitContainer")
         || orbe_classes::is_a(kind, "BaseButton")
@@ -274,6 +284,27 @@ impl Painter<'_> {
         }
     }
 
+    /// The border of a `ReferenceRect`, for the game only when `editor_only` is off: the editor
+    /// draws its own.
+    fn reference(&mut self) {
+        if self.tree.property(self.at.node, "editor_only") != Some(&Variant::Bool(false)) {
+            return;
+        }
+        let size = self.at.size;
+        let red = Color::new(1.0, 0.0, 0.0, 1.0);
+        let c = color(self.tree, self.at.node, "border_color").unwrap_or(red);
+        let w = match self.tree.property(self.at.node, "border_width") {
+            Some(Variant::Float(w)) if w.is_finite() => (*w as f32).max(0.0),
+            _ => 1.0,
+        }
+        .min(size.x / 2.0)
+        .min(size.y / 2.0);
+        self.rect(0.0, 0.0, size.x, w, c);
+        self.rect(0.0, size.y - w, size.x, w, c);
+        self.rect(0.0, w, w, size.y - w * 2.0, c);
+        self.rect(size.x - w, w, w, size.y - w * 2.0, c);
+    }
+
     fn panel(&mut self) {
         let size = self.at.size;
         let face = color(self.tree, self.at.node, "color").unwrap_or(PANEL);
@@ -322,6 +353,140 @@ impl Painter<'_> {
         let last = if real { 0.0 } else { self.font_size() * 0.125 };
         let width = advances.iter().sum::<f32>() - last;
         self.text((self.at.size.x - width) / 2.0, text, c);
+    }
+
+    /// A `RichTextLabel`: its text, wrapped to its width, with the looks its BBCode gives.
+    /// Lines that start below the box are not drawn.
+    fn rich(&mut self) {
+        let size = self.at.size;
+        let source = self.string("text");
+        let mut rich = if self.on("bbcode_enabled") {
+            Rich::parse(source)
+        } else {
+            Rich::plain(source)
+        };
+        // How much shows yet, as when it is typed out.
+        let shown = match self.tree.property(self.at.node, "visible_characters") {
+            Some(Variant::Int(n)) => usize::try_from(*n).ok(),
+            _ => match self.tree.property(self.at.node, "visible_ratio") {
+                Some(Variant::Float(r)) if *r < 1.0 => {
+                    Some((r.max(0.0) * rich.looks.len() as f64) as usize)
+                }
+                _ => None,
+            },
+        };
+        let fs = self.font_size();
+        let (advances, _) = self.advances(&rich.text);
+        let widths: HashMap<char, f32> = rich.text.chars().zip(advances).collect();
+        let advance = |c: char| widths.get(&c).copied().unwrap_or(0.0);
+        let mode = match self.tree.property(self.at.node, "autowrap_mode") {
+            None => Wrap::WordSmart,
+            value => Wrap::from_value(value),
+        };
+        let lines = wrap(&rich.text, size.x, mode, &advance);
+        let characters: Vec<char> = rich.text.chars().collect();
+        if let Some(shown) = shown {
+            rich.looks.truncate(shown);
+        }
+        let align = self.int("horizontal_alignment", 0);
+        let band = fs * 1.25;
+        let plain = self.ink("default_color", WHITE);
+        // Where the next line starts in the text; wrapping drops spaces and newlines.
+        let mut at = 0;
+        for (row, line) in lines.iter().enumerate() {
+            let top = row as f32 * band;
+            if top >= size.y && !self.on("fit_content") {
+                break;
+            }
+            let line: Vec<char> = line.chars().collect();
+            while at < characters.len()
+                && !characters.get(at..).is_some_and(|r| r.starts_with(&line))
+            {
+                at += 1;
+            }
+            let Some(looks) = rich.looks.get(at..(at + line.len()).min(rich.looks.len())) else {
+                break;
+            };
+            let width: f32 = line.iter().map(|c| advance(*c)).sum();
+            let side = looks.iter().find_map(|l| l.align).map_or(align, i64::from);
+            let mut x = match side {
+                1 => (size.x - width) / 2.0,
+                2 => size.x - width,
+                _ => 0.0,
+            };
+            let mut start = 0;
+            while let Some(look) = looks.get(start).copied() {
+                let length = looks.iter().skip(start).take_while(|l| **l == look).count();
+                let run: String = line.iter().skip(start).take(length).collect();
+                let wide: f32 = run.chars().map(advance).sum();
+                let ink = look.color.unwrap_or(plain);
+                self.text_in(x, top, band, &run, ink);
+                if look.bold {
+                    self.text_in(x + (fs / 16.0).max(1.0), top, band, &run, ink);
+                }
+                let thick = (fs / 16.0).max(1.0);
+                if look.underline {
+                    self.rect(x, top + band - thick * 2.0, wide, thick, ink);
+                }
+                if look.strike {
+                    self.rect(x, top + band / 2.0, wide, thick, ink);
+                }
+                x += wide;
+                start += length;
+            }
+            at += line.len();
+        }
+    }
+
+    /// An `AcceptDialog` or `ConfirmationDialog`: its title, message and answering buttons.
+    fn dialog(&mut self, kind: &str) {
+        let size = self.at.size;
+        let face = color(self.tree, self.at.node, "color").unwrap_or(PANEL);
+        self.boxed(self.style("panel"), [0.0, 0.0, size.x, size.y], face);
+        let bar = orbe_ui::DIALOG_TITLE;
+        self.rect(0.0, 0.0, size.x, bar, TRACK);
+        let ink = self.ink("font_color", WHITE);
+        let title = self.string("title").to_string();
+        self.text_in(FIELD_PADDING * 2.0, 0.0, bar, &title, ink);
+        let text = self.string("dialog_text").to_string();
+        let room = (size.x - FIELD_PADDING * 4.0).max(0.0);
+        let (advances, _) = self.advances(&text);
+        let widths: HashMap<char, f32> = text.chars().zip(advances).collect();
+        let advance = |c: char| widths.get(&c).copied().unwrap_or(0.0);
+        let band = self.font_size() * 1.25;
+        for (i, line) in wrap(&text, room, Wrap::WordSmart, &advance)
+            .iter()
+            .enumerate()
+        {
+            let top = bar + FIELD_PADDING + i as f32 * band;
+            if top + band > size.y - 36.0 {
+                break;
+            }
+            self.text_in(FIELD_PADDING * 2.0, top, band, line, ink);
+        }
+        let (ok, cancel) = orbe_ui::dialog_buttons(kind, size);
+        let hovered = self.int("hovered_button", 0);
+        let buttons = [
+            (Some(ok), "ok_button_text", "OK", 1),
+            (cancel, "cancel_button_text", "Cancel", 2),
+        ];
+        for (rect, key, unset, number) in buttons {
+            let Some([x, y, w, h]) = rect else { continue };
+            let face = if hovered == number {
+                BUTTON_HOVERED
+            } else {
+                BUTTON
+            };
+            self.rect(x, y, w, h, face);
+            let label = match self.string(key) {
+                "" => unset,
+                own => own,
+            }
+            .to_string();
+            let (advances, _) = self.advances(&label);
+            let wide: f32 = advances.iter().sum();
+            self.text_in(x + (w - wide) / 2.0, y, h, &label, ink);
+        }
     }
 
     fn button(&mut self) {
@@ -538,6 +703,25 @@ impl Painter<'_> {
         self.text(width + CHECK_GAP, &text, self.button_ink());
     }
 
+    /// An `HScrollBar` or `VScrollBar` of its own.
+    fn scroll_bar(&mut self, vertical: bool) {
+        let size = self.at.size;
+        let length = if vertical { size.y } else { size.x };
+        let (start, long) = orbe_ui::bar_thumb(self.tree, self.at.node, length);
+        let thumb = if self.on("focused") {
+            color(self.tree, self.at.node, "color").unwrap_or(FILL)
+        } else {
+            HINT
+        };
+        self.boxed(self.style("scroll"), [0.0, 0.0, size.x, size.y], TRACK);
+        let at = if vertical {
+            [2.0, start, size.x - 4.0, long]
+        } else {
+            [start, 2.0, long, size.y - 4.0]
+        };
+        self.boxed(self.style("grabber"), at, thumb);
+    }
+
     fn slider(&mut self, vertical: bool) {
         let size = self.at.size;
         let fill = color(self.tree, self.at.node, "color").unwrap_or(FILL);
@@ -612,6 +796,62 @@ impl Painter<'_> {
         }
     }
 
+    /// A `TextureProgressBar`: the under picture, as much of the progress one as the value
+    /// says, and the over one. The pictures are drawn at their own size, or stretched over the
+    /// control with `nine_patch_stretch`.
+    fn picture_progress(&mut self) {
+        let fraction = Range::read(self.tree, self.at.node).fraction();
+        let mode = self.int("fill_mode", 0);
+        let stretch = self.on("nine_patch_stretch");
+        let size = self.at.size;
+        let offset = match self.tree.property(self.at.node, "texture_progress_offset") {
+            Some(Variant::Vec2(v)) => *v,
+            _ => Vec2::ZERO,
+        };
+        let number = |key: &str, default: f64| match self.tree.property(self.at.node, key) {
+            Some(Variant::Float(f)) => *f as f32,
+            Some(Variant::Int(i)) => *i as f32,
+            _ => default as f32,
+        };
+        let sweep = (
+            number("radial_initial_angle", 0.0),
+            number("radial_fill_degrees", 360.0),
+        );
+        let shift = match self.tree.property(self.at.node, "radial_center_offset") {
+            Some(Variant::Vec2(v)) => *v,
+            _ => Vec2::ZERO,
+        };
+        for (key, tint) in [
+            ("texture_under", "tint_under"),
+            ("texture_progress", "tint_progress"),
+            ("texture_over", "tint_over"),
+        ] {
+            let Some(texture) = self.image(key) else {
+                continue;
+            };
+            let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+            let area = if stretch { size } else { natural };
+            let at = if key == "texture_progress" {
+                offset
+            } else {
+                Vec2::ZERO
+            };
+            let whole = Piece {
+                to: [at.x, at.y, area.x, area.y],
+                uv: FULL_UV,
+            };
+            let pieces = if key == "texture_progress" {
+                let centre =
+                    Vec2::new(at.x + area.x / 2.0 + shift.x, at.y + area.y / 2.0 + shift.y);
+                filled(whole, natural, mode, fraction, centre, sweep)
+            } else {
+                vec![whole]
+            };
+            let tint = color(self.tree, self.at.node, tint).unwrap_or(WHITE);
+            self.tinted(&texture, pieces, tint);
+        }
+    }
+
     /// The start of `text` that fits in `width`, and its width.
     fn fitting(&self, text: &str, width: f32) -> (String, f32) {
         let (advances, _) = self.advances(text);
@@ -638,7 +878,9 @@ impl Painter<'_> {
     }
 
     fn scrolled(&mut self) {
-        if let Some(s) = orbe_ui::scroll(self.tree, self.layout, self.at.node) {
+        if let Some(s) = orbe_ui::scroll(self.tree, self.layout, self.at.node, &|t, h, s| {
+            advances(t, self.textures, h, s).0
+        }) {
             self.bars(&s);
         }
     }
@@ -684,6 +926,41 @@ impl Painter<'_> {
             };
             self.text_in(x, strip, height, &title, ink);
         }
+    }
+
+    /// A title bar with its arrow, and the panel of what it holds below or above it.
+    fn foldable(&mut self) {
+        let (h, size) = (self.at.node, self.at.size);
+        let height = orbe_ui::fold_height(self.tree, h);
+        let (title_top, page) = orbe_ui::fold_tops(self.tree, h, size);
+        let folded = orbe_ui::is_folded(self.tree, h);
+        if !folded {
+            let panel = orbe_ui::theme_style(self.tree, h, None, "panel");
+            self.boxed(panel, [0.0, page, size.x, size.y - height], FACE);
+        }
+        let name = if folded {
+            "title_collapsed_panel"
+        } else {
+            "title_panel"
+        };
+        let bar = orbe_ui::theme_style(self.tree, h, None, name);
+        let all = [0.0, title_top, size.x, height];
+        self.boxed(bar, all, FACE_PRESSED);
+        if self.on("focused") {
+            self.focus(all, 0.0);
+        }
+        let middle = title_top + height / 2.0;
+        self.fold_mark(FIELD_PADDING + 6.0, middle, folded);
+        let room = size.x - orbe_ui::FOLD_MARK - FIELD_PADDING * 2.0;
+        let (title, used) = self.fitting(orbe_ui::fold_title(self.tree, h), room);
+        let left = FIELD_PADDING + orbe_ui::FOLD_MARK;
+        let x = match self.tree.property(h, "title_alignment") {
+            Some(Variant::Int(1)) => left + (room - used) / 2.0,
+            Some(Variant::Int(2)) => left + room - used,
+            _ => left,
+        };
+        let ink = self.ink("font_color", WHITE);
+        self.text_in(x, title_top, height, &title, ink);
     }
 
     fn rows(&mut self) {
@@ -750,12 +1027,23 @@ impl Painter<'_> {
     fn area(&mut self) {
         let (h, size, tree) = (self.at.node, self.at.size, self.tree);
         let first_item = self.list.items.len();
-        let s = orbe_ui::area_scroll(tree, h, size);
+        let textures = self.textures;
+        let measure = |t: &SceneTree, h: Handle<Node>, s: &str| advances(t, textures, h, s).0;
+        let s = orbe_ui::area_scroll(tree, h, size, &measure);
         let height = orbe_ui::line_height(tree, h);
         let (line, column) = orbe_ui::text_caret(tree, h);
         let lines = orbe_ui::text_lines(tree, h);
-        let (advances, _) = self.advances(lines.get(line).copied().unwrap_or(""));
-        let before: f32 = advances.iter().take(column).sum();
+        let rows = orbe_ui::area_rows(tree, h, size, &measure);
+        // The part of its line a row shows.
+        let part = |r: &orbe_ui::Row| -> String {
+            let text = lines.get(r.line).copied().unwrap_or("");
+            text.chars().skip(r.start).take(r.len).collect()
+        };
+        let current = orbe_ui::area_row_of(&rows, line, column);
+        let before: f32 = rows.get(current).map_or(0.0, |r| {
+            let (advances, _) = self.advances(&part(r));
+            advances.iter().take(column - r.start).sum()
+        });
         let left = FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
         let top = orbe_ui::AREA_TOP - s.offset.y;
         if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
@@ -774,30 +1062,38 @@ impl Painter<'_> {
         let ink = self.ink("font_color", WHITE);
         let [from, to] = orbe_ui::area_selection(tree, h);
         let picked = self.ink("selection_color", PICKED);
-        for (i, text) in lines.iter().enumerate().take(last).skip(first) {
-            if self.on("focused") && from != to && from.0 <= i && i <= to.0 {
-                let (advances, _) = self.advances(text);
+        for (i, row) in rows.iter().enumerate().take(last).skip(first) {
+            let text = part(row);
+            let y = top + i as f32 * height;
+            // The characters of the row that are selected.
+            let ends = rows.get(i + 1).is_none_or(|next| next.line != row.line);
+            let selected = self.on("focused")
+                && from != to
+                && from < (row.line, row.start + row.len + usize::from(ends))
+                && to > (row.line, row.start);
+            if selected {
+                let (advances, _) = self.advances(&text);
                 let up_to = |column: usize| advances.iter().take(column).sum::<f32>();
-                let start = if i == from.0 { up_to(from.1) } else { 0.0 };
-                // The break at the end of a line is selected too.
-                let end = if i == to.0 {
-                    up_to(to.1)
+                let start = if from.0 == row.line {
+                    up_to(from.1.saturating_sub(row.start))
                 } else {
-                    up_to(usize::MAX) + self.font_size() / 4.0
+                    0.0
                 };
-                self.rect(
-                    left + start,
-                    top + i as f32 * height,
-                    end - start,
-                    height,
-                    picked,
-                );
+                let end = if to.0 == row.line && to.1 <= row.start + row.len {
+                    up_to(to.1.saturating_sub(row.start))
+                } else if ends {
+                    // The break at the end of a line is selected too.
+                    up_to(usize::MAX) + self.font_size() / 4.0
+                } else {
+                    up_to(usize::MAX)
+                };
+                self.rect(left + start, y, end - start, height, picked);
             }
-            self.text_in(left, top + i as f32 * height, height, text, ink);
+            self.text_in(left, y, height, &text, ink);
         }
         if self.on("focused") && !self.off("editable") {
             let x = left + before - CARET_WIDTH / 2.0;
-            let y = top + line as f32 * height;
+            let y = top + current as f32 * height;
             self.rect(x, y, CARET_WIDTH, height, self.ink("caret_color", WHITE));
         }
         let face = color(tree, h, "color").unwrap_or(FACE);
@@ -821,6 +1117,25 @@ impl Painter<'_> {
             _ => Filter::Nearest,
         };
         let tint = color(self.tree, self.at.node, "color").unwrap_or(WHITE);
+        self.tinted_with(texture, pieces, filter, tint);
+    }
+
+    /// As [`Painter::pieces`], multiplied by `tint`.
+    fn tinted(&mut self, texture: &Arc<Texture>, pieces: Vec<Piece>, tint: Color) {
+        let filter = match self.tree.property(self.at.node, "texture_filter") {
+            Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
+            _ => Filter::Nearest,
+        };
+        self.tinted_with(texture, pieces, filter, tint);
+    }
+
+    fn tinted_with(
+        &mut self,
+        texture: &Arc<Texture>,
+        pieces: Vec<Piece>,
+        filter: Filter,
+        tint: Color,
+    ) {
         for p in pieces {
             let [x, y, w, h] = p.to;
             let shape = Shape::Sprite {
@@ -1065,9 +1380,17 @@ pub(crate) fn draw(
         "HSlider" => p.slider(false),
         "VSlider" => p.slider(true),
         "ProgressBar" => p.progress(),
+        "TextureProgressBar" => p.picture_progress(),
+        "RichTextLabel" => p.rich(),
+        "HScrollBar" => p.scroll_bar(false),
+        "AcceptDialog" => p.dialog("AcceptDialog"),
+        "ConfirmationDialog" => p.dialog("ConfirmationDialog"),
+        "VScrollBar" => p.scroll_bar(true),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
+        "FoldableContainer" => p.foldable(),
+        "ReferenceRect" => p.reference(),
         "ItemList" | "Tree" => p.rows(),
         "TextEdit" => p.area(),
         "OptionButton" => p.option(),
@@ -1113,6 +1436,19 @@ mod tests {
             }
         }
         n
+    }
+
+    #[test]
+    fn a_reference_rectangle_shows_in_the_game_only_when_asked() {
+        let red = |p: &Image| {
+            p.pixel(0, 10)
+                .is_some_and(|c| c[0] > 200 && c[1] < 60 && c[2] < 60)
+        };
+        assert!(!red(&picture("ReferenceRect", 40, 30, &[])));
+        let shown = [("editor_only", Variant::Bool(false))];
+        let p = picture("ReferenceRect", 40, 30, &shown);
+        assert!(red(&p));
+        assert!(p.pixel(20, 15).is_some_and(|c| c[0] < 60), "hollow");
     }
 
     fn blue(c: Option<[u8; 4]>) -> bool {
@@ -1354,6 +1690,86 @@ mod tests {
         // An upright one has its smallest value at the bottom.
         let p = picture("VSlider", 16, 116, &[]);
         assert!(p.pixel(8, 108).unwrap()[0] > 200 && p.pixel(8, 10).unwrap()[0] < 200);
+    }
+
+    #[test]
+    fn a_picture_bar_shows_as_much_of_its_picture_as_it_is_full() {
+        use crate::{build_draw_list_with, Texture, Textures};
+        let mut t = SceneTree::new("Control", "TextureProgressBar").unwrap();
+        let n = t.root();
+        let set = |t: &mut SceneTree, k: &str, v: Variant| t.set_property(n, k, v).unwrap();
+        set(&mut t, "size", Variant::Vec2(Vec2::new(40.0, 40.0)));
+        set(&mut t, "nine_patch_stretch", Variant::Bool(true));
+        set(&mut t, "texture_progress", Variant::from("p"));
+        set(&mut t, "value", float(25.0));
+        let mut images = Textures::new();
+        let red = [255, 0, 0, 255].repeat(40 * 40);
+        images.insert("p", Texture::from_rgba8(40, 40, &red).unwrap());
+        let lit = |t: &SceneTree, x, y| {
+            let list = build_draw_list_with(t, &images);
+            let p = render(&list, 40, 40, Color::new(0.0, 0.0, 0.0, 1.0)).unwrap();
+            p.pixel(x, y).unwrap()[0] == 255
+        };
+        assert!(lit(&t, 5, 20) && !lit(&t, 30, 20), "left to right");
+        set(&mut t, "fill_mode", int(3));
+        assert!(lit(&t, 30, 35) && !lit(&t, 30, 5), "bottom to top");
+        // A quarter of the circle: clockwise from the top is the top right.
+        set(&mut t, "fill_mode", int(4));
+        assert!(lit(&t, 30, 8) && !lit(&t, 8, 8) && !lit(&t, 30, 30));
+        set(&mut t, "fill_mode", int(5));
+        assert!(lit(&t, 8, 8) && !lit(&t, 30, 8));
+        set(&mut t, "value", float(0.0));
+        assert!(!lit(&t, 20, 5));
+    }
+
+    #[test]
+    fn a_rich_label_colours_wraps_and_types_out_its_words() {
+        let red = |p: &Image, rows: std::ops::Range<u32>| {
+            rows.flat_map(|y| (0..p.width()).map(move |x| (x, y)))
+                .filter(|(x, y)| p.pixel(*x, *y).is_some_and(|c| c[0] > 200 && c[1] < 80))
+                .count()
+        };
+        let text = Variant::from("aaaa [color=red]bbbb[/color]");
+        let on = ("bbcode_enabled", Variant::Bool(true));
+        let wide = picture(
+            "RichTextLabel",
+            200,
+            60,
+            &[("text", text.clone()), on.clone()],
+        );
+        assert!(red(&wide, 0..20) > 20, "on one line");
+        let narrow = picture(
+            "RichTextLabel",
+            50,
+            60,
+            &[("text", text.clone()), on.clone()],
+        );
+        assert!(
+            red(&narrow, 0..18) == 0 && red(&narrow, 18..60) > 20,
+            "wrapped"
+        );
+        let typed = ("visible_characters", int(4));
+        let part = picture("RichTextLabel", 200, 60, &[("text", text), on, typed]);
+        assert_eq!(red(&part, 0..60), 0);
+    }
+
+    #[test]
+    fn a_confirmation_dialog_draws_two_buttons_and_an_accept_one() {
+        let lit = |p: &Image, x| p.pixel(x, 80).unwrap()[0];
+        let two = picture("ConfirmationDialog", 240, 100, &[]);
+        let one = picture("AcceptDialog", 240, 100, &[]);
+        // Where Cancel is, only the confirmation dialog has a button.
+        assert!(lit(&two, 100) != lit(&one, 100));
+        assert_eq!(lit(&two, 200), lit(&one, 200));
+    }
+
+    #[test]
+    fn a_scroll_bar_draws_a_thumb_as_long_as_its_page() {
+        let props = [("page", float(50.0)), ("value", float(50.0))];
+        let p = picture("HScrollBar", 100, 12, &props);
+        let lit = |x| p.pixel(x, 6).unwrap()[0];
+        assert!(lit(75) > lit(25) + 20, "the thumb is in the second half");
+        assert!(lit(55).abs_diff(lit(95)) < 5);
     }
 
     #[test]

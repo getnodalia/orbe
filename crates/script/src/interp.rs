@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The tree-walking interpreter.
 
-use crate::parser::{BinOp, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
+use crate::parser::{BinOp, ClassDef, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
 use crate::ScriptError;
 use orbe_core::Variant;
 use orbe_math::{Vec2, Vec3};
@@ -107,6 +107,7 @@ pub struct Vm {
     breakpoints: BTreeSet<u32>,
     stop: Option<Stop>,
     functions: BTreeMap<String, Rc<FnDef>>,
+    classes: BTreeMap<String, Rc<ClassDef>>,
     body: Vec<Stmt>,
     globals: Scope,
     limits: Limits,
@@ -122,6 +123,7 @@ impl Vm {
     pub fn with_limits(script: Script, limits: Limits) -> Vm {
         Vm {
             functions: script.functions,
+            classes: script.classes,
             body: script.body,
             globals: Scope::new(),
             limits,
@@ -175,6 +177,7 @@ impl Vm {
     ) -> Res<T> {
         let mut ctx = Ctx {
             functions: &self.functions,
+            classes: &self.classes,
             host,
             frames: vec![vec![std::mem::take(&mut self.globals)]],
             steps: 0,
@@ -196,6 +199,12 @@ impl Vm {
     }
 }
 
+/// The key of an object's dictionary that names its class.
+const CLASS_KEY: &str = "class";
+
+/// Most classes one extends in a row.
+const MAX_LINEAGE: usize = 16;
+
 enum Flow {
     Normal,
     Break,
@@ -205,6 +214,7 @@ enum Flow {
 
 struct Ctx<'a> {
     functions: &'a BTreeMap<String, Rc<FnDef>>,
+    classes: &'a BTreeMap<String, Rc<ClassDef>>,
     host: &'a mut dyn Host,
     /// Frame 0 holds the globals; each call pushes a frame of scopes.
     frames: Vec<Vec<Scope>>,
@@ -607,18 +617,27 @@ impl Ctx<'_> {
                 read_index(&b, &i, e.line)
             }
             ExprKind::Call(name, args) => {
-                let mut values = Vec::with_capacity(args.len());
-                for a in args {
-                    values.push(self.eval(a)?);
-                }
+                let values = self.values(args)?;
                 self.call(name, &values, e.line)
             }
+            ExprKind::Method(target, name, args) => self.method(target, name, args, e.line),
         }
+    }
+
+    fn values(&mut self, args: &[Expr]) -> Res<Vec<Variant>> {
+        let mut values = Vec::with_capacity(args.len());
+        for a in args {
+            values.push(self.eval(a)?);
+        }
+        Ok(values)
     }
 
     fn call(&mut self, name: &str, args: &[Variant], line: u32) -> Res<Variant> {
         if self.functions.contains_key(name) {
             return self.call_user(name, args, line);
+        }
+        if self.classes.contains_key(name) {
+            return self.make(name, args, line);
         }
         if let Some(r) = self.builtin(name, args, line) {
             return r;
@@ -636,6 +655,18 @@ impl Ctx<'_> {
             .get(name)
             .cloned()
             .ok_or_else(|| ScriptError::new(line, format!("unknown function `{name}`")))?;
+        self.invoke(name, &def, None, args, line).map(|(v, _)| v)
+    }
+
+    /// Runs `def` with `args`, and with `self` when it is a method, which comes back as it ends.
+    fn invoke(
+        &mut self,
+        name: &str,
+        def: &FnDef,
+        this: Option<Variant>,
+        args: &[Variant],
+        line: u32,
+    ) -> Res<(Variant, Option<Variant>)> {
         if args.len() != def.params.len() {
             return Err(ScriptError::new(
                 line,
@@ -651,17 +682,132 @@ impl Ctx<'_> {
         }
         self.step(line)?;
         let mut scope = Scope::new();
+        let method = this.is_some();
+        if let Some(this) = this {
+            scope.insert("self".to_string(), this);
+        }
         for (p, a) in def.params.iter().zip(args) {
             scope.insert(p.clone(), a.clone());
         }
         self.frames.push(vec![scope]);
         let depth = self.frames.len();
         let r = self.exec_block_in_place(&def.body);
+        let this = self
+            .frames
+            .get_mut(depth - 1)
+            .and_then(|f| f.first_mut())
+            .filter(|_| method)
+            .and_then(|s| s.remove("self"));
         self.frames.truncate(depth - 1);
         match r? {
-            Flow::Return(v) => Ok(v),
-            _ => Ok(Variant::Nil),
+            Flow::Return(v) => Ok((v, this)),
+            _ => Ok((Variant::Nil, this)),
         }
+    }
+
+    /// The class `name` and those it extends, the furthest first.
+    fn lineage(&self, name: &str, line: u32) -> Res<Vec<Rc<ClassDef>>> {
+        let mut out = Vec::new();
+        let mut next = Some(name);
+        while let Some(name) = next {
+            if out.len() >= MAX_LINEAGE {
+                return Err(ScriptError::new(line, "classes extend each other"));
+            }
+            let class = self
+                .classes
+                .get(name)
+                .ok_or_else(|| ScriptError::new(line, format!("unknown class `{name}`")))?;
+            out.push(Rc::clone(class));
+            next = class.base.as_deref();
+        }
+        out.reverse();
+        Ok(out)
+    }
+
+    fn method_of(&self, class: &str, name: &str, line: u32) -> Res<Option<Rc<FnDef>>> {
+        let lineage = self.lineage(class, line)?;
+        Ok(lineage
+            .iter()
+            .rev()
+            .find_map(|c| c.methods.get(name).cloned()))
+    }
+
+    /// A new object of `class`: its fields, then `init` with `args` if it has one.
+    fn make(&mut self, class: &str, args: &[Variant], line: u32) -> Res<Variant> {
+        let mut object = BTreeMap::new();
+        object.insert(CLASS_KEY.to_string(), Variant::Str(class.to_string()));
+        for c in self.lineage(class, line)? {
+            for (field, value) in &c.fields {
+                let value = self.eval(value)?;
+                object.insert(field.clone(), value);
+            }
+        }
+        let object = Variant::Dict(object);
+        match self.method_of(class, "init", line)? {
+            Some(init) => {
+                let (_, made) = self.invoke(class, &init, Some(object), args, line)?;
+                Ok(made.unwrap_or(Variant::Nil))
+            }
+            None if args.is_empty() => Ok(object),
+            None => Err(ScriptError::new(
+                line,
+                format!("`{class}` has no `init`, so it takes no arguments"),
+            )),
+        }
+    }
+
+    /// `target.name(args)`. What the method does to `self` is written back to `target` when it
+    /// is a variable or a part of one.
+    fn method(&mut self, target: &Expr, name: &str, args: &[Expr], line: u32) -> Res<Variant> {
+        // The place is worked out once, so that its indices are not evaluated twice.
+        let mut indices = Vec::new();
+        let mut base = target;
+        while let ExprKind::Index(inner, index) = &base.kind {
+            indices.push(self.eval(index)?);
+            base = inner;
+        }
+        indices.reverse();
+        let (mut object, variable) = match &base.kind {
+            ExprKind::Var(v) => {
+                let value = self.lookup(v);
+                let value =
+                    value.ok_or_else(|| ScriptError::new(line, format!("`{v}` is not defined")))?;
+                (value, Some(v))
+            }
+            _ => (self.eval(base)?, None),
+        };
+        for index in &indices {
+            object = read_index(&object, index, line)?;
+        }
+        let class = match &object {
+            Variant::Dict(d) => match d.get(CLASS_KEY) {
+                Some(Variant::Str(class)) => class.clone(),
+                _ => String::new(),
+            },
+            _ => String::new(),
+        };
+        let def = if class.is_empty() {
+            None
+        } else {
+            self.method_of(&class, name, line)?
+        };
+        let Some(def) = def else {
+            let what = if class.is_empty() {
+                format!("a {}", object.type_name())
+            } else {
+                format!("`{class}`")
+            };
+            return Err(ScriptError::new(
+                line,
+                format!("{what} has no method `{name}`"),
+            ));
+        };
+        let args = self.values(args)?;
+        let (out, this) = self.invoke(name, &def, Some(object), &args, line)?;
+        if let (Some(variable), Some(this)) = (variable, this) {
+            self.assign(variable, &indices, None, this, line)?;
+        }
+        Ok(out)
     }
 
     /// The built-in functions; `None` when `name` is not one of them.

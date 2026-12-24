@@ -19,6 +19,7 @@
 A body or area comes into this area	Тіло або область входить у цю область
 A body or area leaves this area	Тіло або область виходить із цієї області
 A direction from four actions	Напрямок з чотирьох дій
+A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A number at random between two	Випадкове число між двома
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Про {}
 Absolute	Абсолютний
 Accessibility	Доступність
+Action	Дія
 Active	Активний
 Add	Додати
 Add Upward Velocity	Додати швидкість угору
@@ -123,6 +125,7 @@ Camera	Камера
 Can Drop	Можна скинути
 Can be seen	Видно
 Cancel	Скасувати
+Cancel button	Кнопка скасування
 Cannot find the editor's folder	Не вдається знайти папку редактора
 Canvas Items	Елементи полотна
 Capsule	Капсула
@@ -142,6 +145,7 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру та розтягнути
 Change a property of a node	Змінити властивість вузла
+Change the game's language	Змінити мову гри
 Character	Персонаж
 Characters After Shaping	Символи після формування
 Characters Before Shaping	Символи до формування
@@ -181,6 +185,7 @@ Counter Clockwise	Проти годинникової стрілки
 Cover	Покрити
 Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
 Cross	Хрест
+Cross-fade (s)	Плавний перехід (с)
 Cube	Куб
 Cubic	Кубічний
 Custom	Власний
@@ -202,6 +207,7 @@ Delete key	Видалити ключ
 Dependencies	Залежності
 Depth	Глибина
 Desktop	Стільниця
+Dialog	Діалог
 Directed Points	Спрямовані точки
 Direction	Напрямок
 Directional Shadow Map	Карта тіней спрямованого світла
@@ -324,6 +330,7 @@ Grounded	На землі
 Group name	Назва групи
 Groups	Групи
 HCenter Wide	По центру горизонтально, широко
+Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
 Help	Довідка
@@ -425,6 +432,7 @@ Maximize First	Розгорнути першим
 Maximized	Розгорнуто
 Medium	Середній
 Mesh	Меш
+Message	Повідомлення
 MetalFX (Spatial - Fast)	MetalFX (просторовий, швидко)
 MetalFX (Temporal - Slow)	MetalFX (часовий, повільно)
 Metallic	Металевий
@@ -476,6 +484,7 @@ Nothing closes this space in	Ніщо не закриває цей прості�
 Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
 Nothing is selected	Нічого не вибрано
 Number	Число
+OK button	Кнопка ОК
 Occlusion Culling Buffer	Буфер відсіювання оклюзією
 Off	Вимкнено
 Offset	Зміщення
@@ -487,6 +496,7 @@ Once (Fast)	Один раз (швидко)
 One	Один
 One shot	Одноразовий
 One way	Одностороннє
+Only the view	Лише перегляд
 Opaque Pre-Pass	Непрозорий попередній прохід
 Open	Відкрити
 Open Any	Відкрити будь-який
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 розподіли (повільно)
 Paint (B)	Малювати (B)
 Paint tiles	Малювати плитки
 Painting with the layer's colour	Малювання кольором шару
+Panorama	Панорама
 Parent	Батько
 Part of Nodalia · Creator	Частина Nodalia · Creator
 Particles	Частинки
@@ -519,6 +530,8 @@ Password	Пароль
 Paste inside	Вставити всередину
 Path	Шлях
 Pausable	Можна призупинити
+Pause or resume the game	Призупинити або продовжити гру
+Performance	Продуктивність
 Perspective	Перспектива
 Phone	Телефон
 Physics	Фізика
@@ -539,6 +552,8 @@ Polite	Ввічливий
 Polygon	Многокутник
 Position	Положення
 Preferences	Налаштування
+Pressed by sliding in	Натискається проведенням
+Pressed texture	Текстура при натисканні
 Project	Проєкт
 Project name	Назва проєкту
 Project settings	Налаштування проєкту
@@ -611,6 +626,7 @@ Saved {}	Збережено: {}
 Scale	Масштаб
 Scene	Сцена
 Scene Luminance	Яскравість сцени
+Scene dock	Панель сцени
 Scene file	Файл сцени
 Scene inside	Сцена всередині
 Scene settings	Налаштування сцени
@@ -655,6 +671,7 @@ Slowest	Найповільніше
 Smallest	Найменший
 Smart	Розумний
 Smooth	Плавний
+Smooth curve	Плавна крива
 Snap to the grid while dragging	Прив'язка до сітки під час перетягування
 Softness	М'якість
 Solid	Твердий
@@ -693,6 +710,7 @@ Subtract	Відняти
 Subtraction	Віднімання
 Surface	Поверхня
 Surround	Оточення
+Swap the docks	Поміняти панелі місцями
 Swing	Гойдання
 System	Система
 Tab to write it	Табуляція, щоб писати
@@ -707,6 +725,7 @@ The engine calls	Рушій викликає
 The export stopped	Експорт зупинено
 The first thing between two points	Перше між двома точками
 The function {} is written twice	Функцію {} написано двічі
+The game's language	Мова гри
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
@@ -721,6 +740,7 @@ The text of this field changes	Текст цього поля змінюєтьс
 The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
+The words of a key in the game's language	Текст ключа мовою гри
 Theme	Тема
 There are too many models with that name	Забагато моделей із такою назвою
 There is already a file with that name	Файл із такою назвою вже є
@@ -744,6 +764,7 @@ Tiles	Плитки
 Timeline	Часова шкала
 Timer	Таймер
 Tint	Відтінок
+Title	Заголовок
 To	До
 Toggle	Перемикач
 Tone curve	Тонова крива
@@ -756,9 +777,11 @@ Top edge	Верхній край
 Top margin	Верхнє поле
 Top radius	Верхній радіус
 Top to Bottom	Зверху вниз
+Touch button	Сенсорна кнопка
 TouchScreen Only	Лише сенсорний екран
 Trails	Сліди
 Transform	Перетворення
+Translations	Переклади
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
@@ -786,6 +809,7 @@ Version {}	Версія {}
 Vertical	Вертикально
 Vertical Resize	Зміна розміру по вертикалі
 Vertical Split	Вертикальний поділ
+View	Вигляд
 View Depth	Глибина перегляду
 Viewport	Вікно перегляду
 Visible	Видимий
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Чи стоїть персонаж на 
 Whether an action is held	Чи утримується дія
 Whether an action was just pressed	Чи щойно натиснуто дію
 Whether an action was just released	Чи щойно відпущено дію
+Whether the game is paused	Чи призупинено гру
 Whether there is a node there	Чи є там вузол
 While playing, {}	Під час відтворення, {}
 Width	Ширина
@@ -849,9 +874,11 @@ expected an expression	очікувався вираз
 expected the end of the statement	очікувався кінець інструкції
 files	файли
 functions can only be defined at the top level	функції можна визначати лише на верхньому рівні
+game	гра
 integer is too large	ціле число завелике
 missing `}`	бракує `}`
 nested too deeply	занадто глибоке вкладення
+nodes	вузлів
 notes	нотатки
 script is too large	скрипт завеликий
 string literal is too long	рядковий літерал задовгий

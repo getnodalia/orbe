@@ -19,6 +19,7 @@
 A body or area comes into this area	物體或區域進入此區域
 A body or area leaves this area	物體或區域離開此區域
 A direction from four actions	四個動作中的一個方向
+A filter, echo or reverb on a bus	匯流排上的濾波、回音或殘響
 A number at random between two	兩個數值之間的隨機數
 A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	關於 {}
 Absolute	絕對
 Accessibility	無障礙
+Action	動作
 Active	啟用
 Add	新增
 Add Upward Velocity	新增向上速度
@@ -123,6 +125,7 @@ Camera	攝影機
 Can Drop	可放下
 Can be seen	可見
 Cancel	取消
+Cancel button	取消按鈕
 Cannot find the editor's folder	找不到編輯器資料夾
 Canvas Items	畫布項目
 Capsule	膠囊
@@ -142,6 +145,7 @@ Centered	置中
 Centred	置中
 Centred and expand	置中並展開
 Change a property of a node	變更節點的屬性
+Change the game's language	變更遊戲語言
 Character	角色
 Characters After Shaping	塑形後的字元
 Characters Before Shaping	塑形前的字元
@@ -181,6 +185,7 @@ Counter Clockwise	逆時針
 Cover	覆蓋
 Create an animation to move the nodes beside this player	建立動畫，讓節點隨此播放器一起移動
 Cross	十字
+Cross-fade (s)	交叉淡化（秒）
 Cube	立方體
 Cubic	三次方
 Custom	自訂
@@ -202,6 +207,7 @@ Delete key	刪除關鍵影格
 Dependencies	相依項目
 Depth	深度
 Desktop	桌面
+Dialog	對話框
 Directed Points	定向點
 Direction	方向
 Directional Shadow Map	定向陰影貼圖
@@ -324,6 +330,7 @@ Grounded	落地
 Group name	群組名稱
 Groups	群組
 HCenter Wide	水平置中，寬
+Hears here	在此收聽
 Height	高度
 Height Controls Width	高度決定寬度
 Help	說明
@@ -425,6 +432,7 @@ Maximize First	優先最大化
 Maximized	已最大化
 Medium	中
 Mesh	網格
+Message	訊息
 MetalFX (Spatial - Fast)	MetalFX（空間 - 快）
 MetalFX (Temporal - Slow)	MetalFX（時間 - 慢）
 Metallic	金屬
@@ -476,6 +484,7 @@ Nothing closes this space in	沒有任何東西能封閉此空間
 Nothing is connected to this node's signals	此節點的訊號沒有連接任何東西
 Nothing is selected	未選取任何項目
 Number	數字
+OK button	確定按鈕
 Occlusion Culling Buffer	遮蔽剔除緩衝區
 Off	關
 Offset	位移
@@ -487,6 +496,7 @@ Once (Fast)	一次（快）
 One	一
 One shot	單次
 One way	單向
+Only the view	僅檢視
 Opaque Pre-Pass	不透明預通道
 Open	開啟
 Open Any	開啟任意
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 分割（慢）
 Paint (B)	繪製 (B)
 Paint tiles	繪製圖塊
 Painting with the layer's colour	使用圖層顏色繪製
+Panorama	全景圖
 Parent	父層
 Part of Nodalia · Creator	Nodalia · Creator 的一部分
 Particles	粒子
@@ -519,6 +530,8 @@ Password	密碼
 Paste inside	貼入內部
 Path	路徑
 Pausable	可暫停
+Pause or resume the game	暫停或繼續遊戲
+Performance	效能
 Perspective	透視
 Phone	手機
 Physics	物理
@@ -539,6 +552,8 @@ Polite	禮貌
 Polygon	多邊形
 Position	位置
 Preferences	偏好設定
+Pressed by sliding in	滑入即按下
+Pressed texture	按下時的紋理
 Project	專案
 Project name	專案名稱
 Project settings	專案設定
@@ -611,6 +626,7 @@ Saved {}	已儲存 {}
 Scale	縮放
 Scene	場景
 Scene Luminance	場景亮度
+Scene dock	場景面板
 Scene file	場景檔案
 Scene inside	場景內
 Scene settings	場景設定
@@ -655,6 +671,7 @@ Slowest	最慢
 Smallest	最小
 Smart	智慧
 Smooth	平滑
+Smooth curve	平滑曲線
 Snap to the grid while dragging	拖曳時貼齊格線
 Softness	柔軟度
 Solid	實心
@@ -693,6 +710,7 @@ Subtract	減去
 Subtraction	減法
 Surface	表面
 Surround	環境
+Swap the docks	交換兩側面板
 Swing	擺動
 System	系統
 Tab to write it	按下 Tab 開始輸入
@@ -707,6 +725,7 @@ The engine calls	引擎呼叫
 The export stopped	匯出已停止
 The first thing between two points	兩點之間的第一個交點
 The function {} is written twice	函式 {} 被寫了兩次
+The game's language	遊戲語言
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
 The model's name cannot be used in a project	模型名稱不能在專案中使用
@@ -721,6 +740,7 @@ The text of this field changes	此欄位的文字有變動
 The tile sheet is not loaded	圖塊集未載入
 The tile sheet is smaller than one tile	圖塊集小於一個圖塊
 The tile sheet is too large to show	圖塊集太大，無法顯示
+The words of a key in the game's language	鍵在遊戲語言中的文字
 Theme	主題
 There are too many models with that name	同名模型太多
 There is already a file with that name	已有同名檔案
@@ -744,6 +764,7 @@ Tiles	圖塊
 Timeline	時間軸
 Timer	計時器
 Tint	色調
+Title	標題
 To	至
 Toggle	切換
 Tone curve	色調曲線
@@ -756,9 +777,11 @@ Top edge	頂緣
 Top margin	上邊界
 Top radius	頂部半徑
 Top to Bottom	由上至下
+Touch button	觸控按鈕
 TouchScreen Only	僅觸控螢幕
 Trails	軌跡
 Transform	變形
+Translations	翻譯
 Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字
@@ -786,6 +809,7 @@ Version {}	版本 {}
 Vertical	垂直
 Vertical Resize	垂直調整大小
 Vertical Split	垂直分割
+View	檢視
 View Depth	檢視深度
 Viewport	視埠
 Visible	可見
@@ -811,6 +835,7 @@ Whether a character stands on the floor	角色是否站在地面上
 Whether an action is held	動作是否按住
 Whether an action was just pressed	動作是否剛按下
 Whether an action was just released	動作是否剛放開
+Whether the game is paused	遊戲是否已暫停
 Whether there is a node there	該處是否有節點
 While playing, {}	播放時，{}
 Width	寬度
@@ -849,9 +874,11 @@ expected an expression	預期運算式
 expected the end of the statement	預期陳述式結尾
 files	檔案
 functions can only be defined at the top level	函式只能在最上層定義
+game	遊戲
 integer is too large	整數太大
 missing `}`	缺少 `}`
 nested too deeply	巢狀層級過深
+nodes	節點
 notes	備註
 script is too large	腳本太大
 string literal is too long	字串常值太長

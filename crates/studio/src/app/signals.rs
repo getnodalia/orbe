@@ -38,7 +38,7 @@ fn parameters(signal: &str, emitter_code: &str) -> &'static str {
         "item_selected" | "multi_selected" | "tab_changed" => "index",
         "id_pressed" => "id",
         "ready" | "pressed" | "timeout" | "target_reached" | "animation_finished"
-        | "path_finished" => "",
+        | "path_finished" | "confirmed" | "canceled" | "released" => "",
         custom => {
             // A script's own signal carries a value when it emits one.
             let with_value = format!("emit(\"{custom}\",");
@@ -56,6 +56,10 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
     let own: &[&str] = match kind {
         "Button" | "TextureButton" | "LinkButton" => &["pressed"],
         "CheckBox" | "CheckButton" => &["pressed", "toggled"],
+        "AcceptDialog" => &["confirmed"],
+        "FoldableContainer" => &["folding_changed"],
+        "ConfirmationDialog" => &["confirmed", "canceled"],
+        "TouchScreenButton" => &["pressed", "released"],
         "OptionButton" => &["item_selected", "pressed"],
         "MenuButton" => &["id_pressed", "pressed"],
         "PopupMenu" => &["id_pressed"],
@@ -67,6 +71,9 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "TextEdit" => &["text_changed"],
         "TabContainer" | "TabBar" => &["tab_changed"],
         "Area2D" | "Area3D" => &["entered", "exited"],
+        "VisibleOnScreenNotifier2D" | "VisibleOnScreenEnabler2D" => {
+            &["screen_entered", "screen_exited"]
+        }
         "Timer" => &["timeout"],
         "AnimationPlayer" | "AnimatedSprite2D" => &["animation_finished"],
         "PathFollow2D" | "PathFollow3D" => &["path_finished"],

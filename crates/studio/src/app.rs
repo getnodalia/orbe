@@ -46,6 +46,21 @@ mod thumbs;
 pub(crate) mod tiles;
 pub(crate) mod timeline;
 
+/// What the View menu does to the panels around the view.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dock {
+    /// Show or hide the scene tree and the files.
+    Scene,
+    /// Show or hide the inspector.
+    Inspector,
+    /// Trade the sides of the two.
+    Swap,
+    /// Hide both, or bring both back.
+    OnlyView,
+    /// Show or hide the speed of the running game.
+    Performance,
+}
+
 /// Something the person asked for, collected while drawing and applied afterwards.
 #[derive(Debug, PartialEq)]
 pub enum Action {
@@ -150,6 +165,8 @@ pub enum Action {
         erase: bool,
     },
     ShowDialog(Option<Dialog>),
+    /// Show, hide or move the panels around the view.
+    Dock(Dock),
     /// Put the model file in the scene as a new mesh.
     AddModel(PathBuf),
     /// Put another scene inside this one.
@@ -289,6 +306,13 @@ pub struct Studio {
     pub(crate) loading_banner: bool,
     /// How many seconds the banner stays at least.
     pub(crate) banner_stay: u64,
+    scene_dock: bool,
+    inspector_dock: bool,
+    docks_swapped: bool,
+    /// Whether the speed of the running game is shown.
+    performance: bool,
+    /// Seconds a frame and a game step take, smoothed.
+    pace: (f64, f64),
     /// Where the files panel is looking.
     files: files::Files,
     pub(crate) assistant_rt: crate::assistant::Runtime,
@@ -320,6 +344,7 @@ pub struct Studio {
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Bus volumes set while there is no sound output yet.
     bus_volumes: Vec<(String, f32)>,
+    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// How the scene is shown there.
@@ -396,6 +421,11 @@ impl Studio {
             ndl_controls: chrome::NDL_CONTROLS_POSSIBLE,
             loading_banner: true,
             banner_stay: 0,
+            scene_dock: true,
+            inspector_dock: true,
+            docks_swapped: false,
+            performance: false,
+            pace: (0.0, 0.0),
             files: files::Files::default(),
             assistant_rt: Default::default(),
             snapping: false,
@@ -414,6 +444,7 @@ impl Studio {
             stop_step: 0,
             speaker: None,
             bus_volumes: Vec::new(),
+            bus_effects: Vec::new(),
             view_rect: None,
             shown: None,
             tiles: tiles::TilePaint::default(),
@@ -457,6 +488,10 @@ impl Studio {
         self.ndl_controls = settings.ndl_controls && chrome::NDL_CONTROLS_POSSIBLE;
         self.loading_banner = settings.loading_banner;
         self.banner_stay = settings.banner_stay;
+        self.scene_dock = settings.scene_dock;
+        self.inspector_dock = settings.inspector;
+        self.docks_swapped = settings.docks_swapped;
+        self.performance = settings.performance;
         self.settings_path = path;
     }
 
@@ -467,7 +502,26 @@ impl Studio {
             ndl_controls: self.ndl_controls,
             loading_banner: self.loading_banner,
             banner_stay: self.banner_stay,
+            scene_dock: self.scene_dock,
+            inspector: self.inspector_dock,
+            docks_swapped: self.docks_swapped,
+            performance: self.performance,
         }
+    }
+
+    fn arrange(&mut self, dock: Dock) -> Result<(), orbe_editor::EditError> {
+        match dock {
+            Dock::Scene => self.scene_dock = !self.scene_dock,
+            Dock::Inspector => self.inspector_dock = !self.inspector_dock,
+            Dock::Swap => self.docks_swapped = !self.docks_swapped,
+            Dock::Performance => self.performance = !self.performance,
+            Dock::OnlyView => {
+                let back = !(self.scene_dock || self.inspector_dock);
+                self.scene_dock = back;
+                self.inspector_dock = back;
+            }
+        }
+        self.persist()
     }
 
     /// Keeps the choices; a failure is reported but never stops the editor.
@@ -585,13 +639,17 @@ impl Studio {
         if self.wants_menu_bar() {
             self.menu_bar(ui, &look, &mut actions);
         }
-        self.scene_panel(ui, &look, &mut actions);
+        if self.scene_dock {
+            self.scene_panel(ui, &look, &mut actions);
+        }
         if self.assistant_panel(ui, &look) {
             actions.push(Action::ShowDialog(Some(Dialog::Preferences)));
         }
         // In a narrow window the chat takes the inspector's place: with both, the game view
         // is too small to see what the assistant builds.
-        if !(self.assistant_is_open() && ui.ctx().content_rect().width() < NARROW) {
+        if self.inspector_dock
+            && !(self.assistant_is_open() && ui.ctx().content_rect().width() < NARROW)
+        {
             self.inspector_panel(ui, &look, &mut actions);
         }
         self.center_panel(ui, &look, &mut actions);
@@ -663,6 +721,15 @@ impl Studio {
             }
             if i.consume_key(Modifiers::NONE, Key::F2) {
                 actions.push(Action::RenameNode);
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::Num1) {
+                actions.push(Action::Dock(Dock::Scene));
+            }
+            if i.consume_key(Modifiers::COMMAND, Key::Num2) {
+                actions.push(Action::Dock(Dock::Inspector));
+            }
+            if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::F) {
+                actions.push(Action::Dock(Dock::OnlyView));
             }
         });
     }
@@ -829,10 +896,14 @@ impl Studio {
                 Ok(())
             }
             Action::Play => {
+                self.pace = (0.0, 0.0);
                 self.gizmo = None;
                 self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
+                // Nothing set by the last run carries into this one.
+                self.bus_volumes.clear();
+                self.bus_effects.clear();
                 self.run_errors.clear();
                 self.stopped = None;
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
@@ -849,6 +920,11 @@ impl Studio {
                     .physics_problems()
                     .first()
                     .map(|problem| (problem.clone(), true));
+                match self.game_words() {
+                    Ok(Some(words)) => play.set_words(words, crate::i18n::language()),
+                    Ok(None) => {}
+                    Err(e) => self.status = Some((e, true)),
+                }
                 self.play = Some(play);
                 self.viewport.forget();
                 Ok(())
@@ -957,6 +1033,7 @@ impl Studio {
             Action::Drop { node, onto, drop } => self.drop_node(node, onto, drop),
             Action::Delete => self.editor.remove_picked(),
             Action::CopyNode => self.copy_node(),
+            Action::Dock(dock) => self.arrange(dock),
             Action::CutNode => self.copy_node().and_then(|()| self.editor.remove_picked()),
             Action::PasteNode(text) => self.paste_node(text),
             Action::RenameNode => {
@@ -1352,18 +1429,31 @@ impl Studio {
         let assets = &self.assets;
         game.know_models(assets.generation(), || assets.models().clip_lengths());
         let textures = self.assets.textures();
+        game.know_pictures(textures.sizes());
+        let began = std::time::Instant::now();
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)
         });
+        let took = began.elapsed().as_secs_f64();
+        let smooth = |was: f64, now: f64| {
+            if was > 0.0 {
+                was * 0.95 + now * 0.05
+            } else {
+                now
+            }
+        };
+        self.pace = (smooth(self.pace.0, dt), smooth(self.pace.1, took));
         self.stopped = game.take_stop();
         self.stop_step = 0;
         let news = game.news();
         let buses = game.take_bus_volumes();
+        let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
         if let Some(news) = news {
             self.status = Some((news, true));
         }
         self.set_buses(buses);
+        self.set_effects(effects);
         self.play_sounds(sounds);
         ctx.request_repaint();
     }
@@ -1377,6 +1467,34 @@ impl Studio {
                 }
             }
             None => self.bus_volumes.extend(buses),
+        }
+    }
+
+    /// The words of the project's translations file, or why they cannot be had.
+    fn game_words(&self) -> Result<Option<orbe_runtime::Translations>, String> {
+        let Some(value) = &self.project.translations else {
+            return Ok(None);
+        };
+        let file = self.assets.resolve(value, "csv", "CSV translations")?;
+        let size = std::fs::metadata(&file).map_err(|e| format!("{value}: {e}"))?;
+        if size.len() > 4 * 1024 * 1024 {
+            return Err(format!("{value}: the translations file is too large"));
+        }
+        let text = std::fs::read_to_string(&file).map_err(|e| format!("{value}: {e}"))?;
+        orbe_runtime::Translations::parse(&text)
+            .map(Some)
+            .map_err(|e| format!("{value}: {e}"))
+    }
+
+    /// Puts the bus effects a game set, or keeps them until there is sound output.
+    fn set_effects(&mut self, effects: Vec<(String, orbe_speaker::Effect, f32)>) {
+        match &self.speaker {
+            Some(speaker) => {
+                for (name, effect, value) in effects {
+                    speaker.set_bus_effect(&name, effect, value);
+                }
+            }
+            None => self.bus_effects.extend(effects),
         }
     }
 
@@ -1404,6 +1522,9 @@ impl Studio {
                     Ok(speaker) => {
                         for (name, volume) in std::mem::take(&mut self.bus_volumes) {
                             speaker.set_bus_volume(&name, volume);
+                        }
+                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
+                            speaker.set_bus_effect(&name, effect, value);
                         }
                         self.speaker = Some(speaker);
                     }
@@ -1673,8 +1794,12 @@ impl Studio {
     }
 
     fn scene_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        egui::Panel::left("scene")
-            .show_separator_line(false)
+        let side = if self.docks_swapped {
+            egui::Panel::right("scene")
+        } else {
+            egui::Panel::left("scene")
+        };
+        side.show_separator_line(false)
             .default_size(260.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {
@@ -1821,8 +1946,12 @@ impl Studio {
     }
 
     fn inspector_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
-        egui::Panel::right("inspector")
-            .show_separator_line(false)
+        let side = if self.docks_swapped {
+            egui::Panel::left("inspector")
+        } else {
+            egui::Panel::right("inspector")
+        };
+        side.show_separator_line(false)
             .default_size(340.0)
             .frame(Frame::NONE.fill(color(look.palette.surface_window)))
             .show(ui, |ui| {
@@ -2190,6 +2319,19 @@ impl Studio {
                                 RichText::new(format!("{} · {:.1} s", tr("Playing"), play.time()))
                                     .color(color(p.text_tertiary)),
                             );
+                            if self.performance && self.pace.0 > 0.0 {
+                                let tree = play.tree();
+                                let text = format!(
+                                    "{:.0} fps · {:.1} ms · {} {:.1} ms · {} {}",
+                                    1.0 / self.pace.0,
+                                    self.pace.0 * 1000.0,
+                                    tr("game"),
+                                    self.pace.1 * 1000.0,
+                                    tree.subtree(tree.root()).len(),
+                                    tr("nodes"),
+                                );
+                                ui.label(RichText::new(text).color(color(p.text_tertiary)));
+                            }
                         }
                     });
                     ui.add_space(6.0);
@@ -2542,6 +2684,26 @@ impl Studio {
                         if !chosen || matches!(guide, orbe_render::Guide::Mark { .. }) {
                             let kind = copy.node(node).map_or("", |n| n.kind());
                             paint_guide(ui, look, &guide, kind, &to_screen, true);
+                        }
+                    }
+                    // A reference rectangle shows its border here even when the game hides it.
+                    for node in copy.subtree(copy.root()) {
+                        if copy.node(node).map(|n| n.kind()) != Some("ReferenceRect") {
+                            continue;
+                        }
+                        if let Some(corners) = orbe_render::outline(copy, textures, node) {
+                            let rgba = match copy.property(node, "border_color") {
+                                Some(Variant::Color(c)) => [c.r, c.g, c.b, c.a],
+                                _ => [1.0, 0.0, 0.0, 1.0],
+                            };
+                            let [r, g, b, a] = rgba.map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8);
+                            let stroke = egui::Stroke::new(
+                                1.0,
+                                egui::Color32::from_rgba_unmultiplied(r, g, b, a),
+                            );
+                            let points = corners.iter().map(|c| to_screen(*c)).collect();
+                            ui.painter()
+                                .add(egui::epaint::PathShape::closed_line(points, stroke));
                         }
                     }
                     ui.set_clip_rect(whole);

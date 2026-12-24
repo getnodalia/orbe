@@ -171,10 +171,49 @@ pub fn current_tab(tree: &SceneTree, h: Handle<Node>) -> usize {
     }
 }
 
+/// The room the arrow of a `FoldableContainer`'s title takes.
+pub const FOLD_MARK: f32 = 20.0;
+
+/// The title of a `FoldableContainer`.
+pub fn fold_title(tree: &SceneTree, h: Handle<Node>) -> &str {
+    match tree.property(h, "title") {
+        Some(Variant::Str(s)) => s,
+        _ => "",
+    }
+}
+
+/// Whether a `FoldableContainer` is folded: only its title bar is left.
+pub fn is_folded(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h)
+        .is_some_and(|n| n.kind() == "FoldableContainer")
+        && tree.property(h, "folded") == Some(&Variant::Bool(true))
+}
+
+/// The height of a `FoldableContainer`'s title bar.
+pub fn fold_height(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    font_size(tree, h) * 1.25 + 12.0
+}
+
+/// Where a `FoldableContainer` of `size` has its title bar (its top edge) and what it holds
+/// (theirs). `title_position` 1 puts the title at the bottom; folded, it is all there is.
+pub fn fold_tops(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> (f32, f32) {
+    let height = fold_height(tree, h);
+    if tree.property(h, "title_position") != Some(&Variant::Int(1)) {
+        (0.0, height)
+    } else if is_folded(tree, h) {
+        (0.0, 0.0)
+    } else {
+        ((size.y - height).max(0.0), 0.0)
+    }
+}
+
 /// Whether a node shows, leaving its ancestors aside. For a page of a `TabContainer` that is
 /// whether it is the current one, whatever its `visible` says.
 pub fn is_shown(tree: &SceneTree, h: Handle<Node>) -> bool {
     let parent = tree.node(h).and_then(Node::parent);
+    if parent.is_some_and(|p| is_folded(tree, p)) {
+        return false;
+    }
     if let Some(p) = parent.filter(|p| tree.node(*p).is_some_and(|n| n.kind() == "TabContainer")) {
         if is_control(tree, h) {
             let kids = tree.node(p).map(Node::children).unwrap_or(&[]);
@@ -385,10 +424,16 @@ pub fn list_scroll(tree: &SceneTree, h: Handle<Node>, size: Vec2) -> Scroll {
 }
 
 /// The view of a `ScrollContainer`, an `ItemList`, a `Tree` or a `TextEdit`, once the scene is laid out.
-pub fn scroll(tree: &SceneTree, layout: &Layout, h: Handle<Node>) -> Option<Scroll> {
+/// `advances` measures the text of a `TextEdit` that breaks its lines.
+pub fn scroll(
+    tree: &SceneTree,
+    layout: &Layout,
+    h: Handle<Node>,
+    advances: crate::Advances,
+) -> Option<Scroll> {
     match tree.node(h)?.kind() {
         "ItemList" | "Tree" => Some(list_scroll(tree, h, layout.get(h)?.size)),
-        "TextEdit" => Some(crate::area_scroll(tree, h, layout.get(h)?.size)),
+        "TextEdit" => Some(crate::area_scroll(tree, h, layout.get(h)?.size, advances)),
         _ => layout.scrolls.get(&h).copied(),
     }
 }
@@ -441,7 +486,7 @@ mod tests {
         let l = layout(&t);
         assert_eq!(l.get(r).unwrap().size, Vec2::new(100.0, 80.0));
         assert_eq!(l.get(c).unwrap().position, Vec2::new(0.0, -60.0));
-        let s = scroll(&t, &l, r).unwrap();
+        let s = scroll(&t, &l, r, &|_, _, _| Vec::new()).unwrap();
         assert_eq!((s.bars, s.view), ((false, true), Vec2::new(90.0, 80.0)));
         let (start, length) = s.thumb(true);
         assert!((s.offset_for(true, start) - 60.0).abs() < 1e-3 && length >= 20.0);
@@ -456,11 +501,17 @@ mod tests {
         let (mut t, c) = scroller((95.0, 280.0));
         let r = t.root();
         let l = layout(&t);
-        assert_eq!(scroll(&t, &l, r).unwrap().bars, (true, true));
+        assert_eq!(
+            scroll(&t, &l, r, &|_, _, _| Vec::new()).unwrap().bars,
+            (true, true)
+        );
         t.set_property(r, "horizontal_scroll_mode", Variant::Int(0))
             .unwrap();
         let l = layout(&t);
-        assert_eq!(scroll(&t, &l, r).unwrap().bars, (false, true));
+        assert_eq!(
+            scroll(&t, &l, r, &|_, _, _| Vec::new()).unwrap().bars,
+            (false, true)
+        );
         // The container then is as wide as its child needs.
         assert_eq!(l.get(c).unwrap().size.x, 95.0);
         assert_eq!(crate::min_size(&t, r, 0), Vec2::new(105.0, 0.0));

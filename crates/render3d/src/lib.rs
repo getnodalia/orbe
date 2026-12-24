@@ -34,7 +34,7 @@ mod raster;
 mod scene;
 mod shadow;
 
-pub use environment::{Environment, Fog, Glow, Sky, Tonemap};
+pub use environment::{panorama_uv, Environment, Fog, Glow, Sky, Tonemap};
 pub use light::{rig, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use model::{is_model_path, Model3d, ModelPart, Models, Skin};

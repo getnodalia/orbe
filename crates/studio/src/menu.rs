@@ -2,7 +2,7 @@
 //! The editor's menus as data: what the desktop's global menu shows on Linux and what a choice in
 //! it does.
 
-use crate::app::{Action, Dialog};
+use crate::app::{Action, Dialog, Dock};
 use crate::i18n::{tr, tr_with};
 use crate::picker::Browse;
 
@@ -26,6 +26,12 @@ pub enum MenuCommand {
     Stop,
     ProjectSettings,
     Export,
+    SceneDock,
+    Inspector,
+    SwapDocks,
+    OnlyView,
+    /// The speed of the running game.
+    Performance,
 }
 
 impl MenuCommand {
@@ -49,6 +55,11 @@ impl MenuCommand {
             MenuCommand::Stop => Action::Stop,
             MenuCommand::ProjectSettings => Action::ShowDialog(Some(Dialog::Project)),
             MenuCommand::Export => Action::ExportGame,
+            MenuCommand::SceneDock => Action::Dock(Dock::Scene),
+            MenuCommand::Inspector => Action::Dock(Dock::Inspector),
+            MenuCommand::SwapDocks => Action::Dock(Dock::Swap),
+            MenuCommand::OnlyView => Action::Dock(Dock::OnlyView),
+            MenuCommand::Performance => Action::Dock(Dock::Performance),
         }
     }
 }
@@ -95,6 +106,17 @@ pub fn tree() -> Vec<(String, Vec<MenuEntry>)> {
             ],
         ),
         (
+            tr("View"),
+            vec![
+                item(tr("Scene dock"), MenuCommand::SceneDock),
+                item(tr("Inspector"), MenuCommand::Inspector),
+                item(tr("Swap the docks"), MenuCommand::SwapDocks),
+                MenuEntry::Separator,
+                item(tr("Only the view"), MenuCommand::OnlyView),
+                item(tr("Performance"), MenuCommand::Performance),
+            ],
+        ),
+        (
             tr("Game"),
             vec![
                 item(tr("Play"), MenuCommand::Play),
@@ -121,7 +143,7 @@ mod tests {
                 MenuEntry::Separator => None,
             })
             .collect();
-        assert_eq!(commands.len(), 17);
+        assert_eq!(commands.len(), 22);
         for (i, c) in commands.iter().enumerate() {
             assert!(!commands[i + 1..].contains(c), "{c:?} twice");
         }

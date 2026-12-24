@@ -9,6 +9,7 @@ use crate::model::{is_model_path, picture_mesh, Model3d, ModelPart, Models, Skin
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
 
@@ -114,6 +115,8 @@ pub struct Scene3d {
     pub ambient: Color,
     /// The sky, the fog and the rest of what surrounds the scene.
     pub environment: Environment,
+    /// An equirectangular picture drawn in place of the sky's colours, when it shows one.
+    pub panorama: Option<Arc<Texture>>,
 }
 
 impl Default for Scene3d {
@@ -124,6 +127,7 @@ impl Default for Scene3d {
             camera: None,
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
             environment: Environment::default(),
+            panorama: None,
         }
     }
 }
@@ -280,21 +284,36 @@ fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
 }
 
 /// The rectangle a `Sprite3D` draws: the frame of its picture it shows, at its size.
-fn sprite(tree: &SceneTree, h: Handle<Node>, model: &Model3d, world: Mat4) -> Option<Object> {
+fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) -> Option<Object> {
     let part = model.parts.first()?;
     let texture = part.skin.texture.as_ref()?;
     let cells = |key| {
-        float(tree, h, key)
+        float(tree, node, key)
             .unwrap_or(1.0)
             .clamp(1.0, 4096.0)
             .floor()
     };
     let (across, down) = (cells("hframes"), cells("vframes"));
-    let frame = float(tree, h, "frame")
+    let frame = float(tree, node, "frame")
         .unwrap_or(0.0)
         .clamp(0.0, across * down - 1.0)
         .floor();
-    let mesh = if across > 1.0 || down > 1.0 {
+    let (w, h) = (texture.width() as f32, texture.height() as f32);
+    // A shot of a run may be a rectangle of its picture instead of a cell of a sheet.
+    let region = matches!(
+        tree.property(node, "region_enabled"),
+        Some(Variant::Bool(true))
+    )
+    .then(|| {
+        tree.property(node, "region_rect")
+            .and_then(Variant::as_rect)
+    })
+    .flatten()
+    .filter(|r| r[2] > 0.0 && r[3] > 0.0);
+    let mesh = if let Some([x, y, wide, tall]) = region {
+        let part = [x / w, y / h, (x + wide) / w, (y + tall) / h].map(|v| v.clamp(0.0, 1.0));
+        Arc::new(picture_mesh(wide, tall, part).ok()?)
+    } else if across > 1.0 || down > 1.0 {
         let (column, row) = (frame % across, (frame / across).floor());
         let part = [
             column / across,
@@ -302,23 +321,22 @@ fn sprite(tree: &SceneTree, h: Handle<Node>, model: &Model3d, world: Mat4) -> Op
             (column + 1.0) / across,
             (row + 1.0) / down,
         ];
-        let (w, h) = (texture.width() as f32, texture.height() as f32);
         Arc::new(picture_mesh(w / across, h / down, part).ok()?)
     } else {
         Arc::clone(&part.mesh)
     };
-    let size = float(tree, h, "pixel_size")
+    let size = float(tree, node, "pixel_size")
         .filter(|s| *s > 0.0)
         .unwrap_or(0.01);
     Some(Object {
         mesh,
         world: world * Mat4::from_scale(Vec3::new(size, size, size)),
         material: Material {
-            albedo: color(tree, h, "modulate").unwrap_or(part.material.albedo),
+            albedo: color(tree, node, "modulate").unwrap_or(part.material.albedo),
             ..part.material
         },
         skin: part.skin.clone(),
-        source: Some(h),
+        source: Some(node),
     })
 }
 
@@ -438,11 +456,20 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
         Some(Variant::Str(name)) => {
             let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
             let time = float(tree, h, "model_time").unwrap_or(0.0);
-            model
-                .rig
-                .worlds_at(name, time, looping)
-                .zip(model.rig.pose(name, time, looping))
-                .map(|(worlds, moved)| (worlds, moved, model.rig.weights_at(name, time, looping)))
+            let fade = float(tree, h, "model_fade").unwrap_or(1.0);
+            let worlds = match tree.property(h, "model_from") {
+                Some(Variant::Str(from)) if fade < 1.0 => {
+                    let before = float(tree, h, "model_from_time").unwrap_or(0.0);
+                    model
+                        .rig
+                        .worlds_between((from, before, looping), (name, time, looping), fade)
+                }
+                _ => model.rig.worlds_at(name, time, looping),
+            };
+            worlds.map(|worlds| {
+                let moved = model.rig.moved_from(worlds.clone());
+                (worlds, moved, model.rig.weights_at(name, time, looping))
+            })
         }
         _ => None,
     };
@@ -478,7 +505,9 @@ fn shape_weights(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<f32>> {
 
 /// The model files the scene's meshes name, each once.
 pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
-    tree.subtree(tree.root())
+    let mut shots = std::collections::BTreeSet::new();
+    let mut paths: std::collections::BTreeSet<&str> = tree
+        .subtree(tree.root())
         .into_iter()
         .flat_map(|h| match tree.node(h).map(|n| n.kind()) {
             // A model brings its own pictures; a built-in shape wears those the node names.
@@ -487,6 +516,12 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
             },
             Some("Sprite3D") => [picture_of(tree, h), None],
+            Some("WorldEnvironment") => [string_of(tree, h, "sky_panorama"), None],
+            // The shot it shows now and those it may change to.
+            Some("AnimatedSprite3D") => {
+                shots.extend(orbe_render::picture_paths(tree, h));
+                [None, None]
+            }
             Some("CSGMesh3D") if model_of(tree, h).is_some() => [model_of(tree, h), None],
             Some(kind) if csg_scene::is_csg(kind) => {
                 [picture_of(tree, h), string_of(tree, h, "normal_map")]
@@ -494,7 +529,9 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
             _ => [None, None],
         })
         .flatten()
-        .collect()
+        .collect();
+    paths.append(&mut shots);
+    paths
 }
 
 /// The triangles a `MeshInstance3D` draws, in the node's own space and at rest: what a solid of the
@@ -564,6 +601,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 let (environment, ambient) = environment::read(tree, h);
                 scene.environment = environment;
                 scene.ambient = ambient.unwrap_or(scene.ambient);
+                if environment.sky.is_some() {
+                    scene.panorama = named(tree, h, "sky_panorama", models)
+                        .and_then(Model3d::picture_texture)
+                        .cloned();
+                }
             }
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 if let Some(path) = model_of(tree, h) {
@@ -608,7 +650,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         source: Some(h),
                     }));
             }
-            "Sprite3D" if scene.objects.len() < MAX_OBJECTS => {
+            "Sprite3D" | "AnimatedSprite3D" if scene.objects.len() < MAX_OBJECTS => {
                 let model = picture_of(tree, h).and_then(|p| models.get(p));
                 scene
                     .objects
@@ -876,6 +918,41 @@ mod tests {
         let scene = build_scene3d(&t);
         assert_eq!(scene.objects.len(), 5);
         assert!(scene.objects.iter().all(|o| o.source == Some(p)));
+    }
+
+    #[test]
+    fn an_animated_3d_sprite_reads_every_shot_and_draws_the_one_it_shows() {
+        let (mut t, root) = tree();
+        let p = t.add_child(root, "Fire", "AnimatedSprite3D").unwrap();
+        let shot =
+            |file: &str| Variant::Dict([("texture".to_string(), Variant::from(file))].into());
+        let run = Variant::Dict(
+            [(
+                "frames".to_string(),
+                Variant::Array(vec![shot("a.svg"), shot("b.svg")]),
+            )]
+            .into(),
+        );
+        t.set_property(
+            p,
+            "animations",
+            Variant::Dict([("burn".to_string(), run)].into()),
+        )
+        .unwrap();
+        t.set_property(p, "texture", Variant::from("b.svg"))
+            .unwrap();
+        assert_eq!(
+            model_paths(&t).into_iter().collect::<Vec<_>>(),
+            ["a.svg", "b.svg"]
+        );
+        let svg =
+            br##"<svg width="20" height="10"><rect width="20" height="10" fill="#f00"/></svg>"##;
+        let mut models = Models::default();
+        models.insert(
+            "b.svg",
+            Model3d::read(svg, &mut |_| Err("none".into())).unwrap(),
+        );
+        assert_eq!(build_scene3d_with(&t, &models).objects.len(), 1);
     }
 
     #[test]

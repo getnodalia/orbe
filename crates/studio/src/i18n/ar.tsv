@@ -19,6 +19,7 @@
 A body or area comes into this area	يدخل جسم أو منطقة إلى هذه المنطقة
 A body or area leaves this area	يغادر جسم أو منطقة هذه المنطقة
 A direction from four actions	اتجاه من أربعة إجراءات
+A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
 A number at random between two	رقم عشوائي بين اثنين
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
 A script can call	يمكن لسكربت أن يستدعي
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	حول {}
 Absolute	مطلق
 Accessibility	إمكانية الوصول
+Action	الإجراء
 Active	نشط
 Add	إضافة
 Add Upward Velocity	إضافة سرعة لأعلى
@@ -123,6 +125,7 @@ Camera	كاميرا
 Can Drop	يمكن الإفلات
 Can be seen	يمكن رؤيته
 Cancel	إلغاء
+Cancel button	زر الإلغاء
 Cannot find the editor's folder	تعذّر العثور على مجلد المحرر
 Canvas Items	عناصر اللوحة
 Capsule	كبسولة
@@ -142,6 +145,7 @@ Centered	في المنتصف
 Centred	في المنتصف
 Centred and expand	في المنتصف والتوسيع
 Change a property of a node	تغيير خاصية عقدة
+Change the game's language	تغيير لغة اللعبة
 Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
 Characters Before Shaping	الحروف قبل التشكيل
@@ -181,6 +185,7 @@ Counter Clockwise	عكس عقارب الساعة
 Cover	تغطية
 Create an animation to move the nodes beside this player	أنشئ حركة لتحريك العقد بجانب هذا المشغّل
 Cross	صليب
+Cross-fade (s)	مزج متدرج (ث)
 Cube	مكعب
 Cubic	تكعيبي
 Custom	مخصص
@@ -202,6 +207,7 @@ Delete key	حذف المفتاح
 Dependencies	التبعيات
 Depth	العمق
 Desktop	سطح المكتب
+Dialog	حوار
 Directed Points	نقاط موجهة
 Direction	الاتجاه
 Directional Shadow Map	خريطة الظل الاتجاهي
@@ -324,6 +330,7 @@ Grounded	على الأرض
 Group name	اسم المجموعة
 Groups	المجموعات
 HCenter Wide	منتصف أفقي عريض
+Hears here	يُسمع من هنا
 Height	الارتفاع
 Height Controls Width	الارتفاع يتحكم في العرض
 Help	المساعدة
@@ -425,6 +432,7 @@ Maximize First	تكبير أولًا
 Maximized	مكبّر
 Medium	متوسط
 Mesh	الشبكة
+Message	الرسالة
 MetalFX (Spatial - Fast)	MetalFX (مكاني - سريع)
 MetalFX (Temporal - Slow)	MetalFX (زمني - بطيء)
 Metallic	معدني
@@ -476,6 +484,7 @@ Nothing closes this space in	لا شيء يغلق هذه المساحة
 Nothing is connected to this node's signals	لا شيء متصل بإشارات هذه العقدة
 Nothing is selected	لم يُحدَّد شيء
 Number	رقم
+OK button	زر موافق
 Occlusion Culling Buffer	مخزن الحجب المؤقت
 Off	إيقاف
 Offset	الإزاحة
@@ -487,6 +496,7 @@ Once (Fast)	مرة واحدة (سريع)
 One	واحد
 One shot	لقطة واحدة
 One way	اتجاه واحد
+Only the view	العرض فقط
 Opaque Pre-Pass	تمرير مسبق للمعتم
 Open	فتح
 Open Any	فتح أي
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM بأربعة تقسيمات (بطيء)
 Paint (B)	رسم (B)
 Paint tiles	رسم البلاطات
 Painting with the layer's colour	الرسم بلون الطبقة
+Panorama	بانوراما
 Parent	الأصل
 Part of Nodalia · Creator	جزء من Nodalia · Creator
 Particles	الجسيمات
@@ -519,6 +530,8 @@ Password	كلمة المرور
 Paste inside	لصق داخل
 Path	المسار
 Pausable	قابل للإيقاف المؤقت
+Pause or resume the game	إيقاف اللعبة مؤقتًا أو استئنافها
+Performance	الأداء
 Perspective	منظور
 Phone	الهاتف
 Physics	الفيزياء
@@ -539,6 +552,8 @@ Polite	مهذّب
 Polygon	مضلع
 Position	الموضع
 Preferences	التفضيلات
+Pressed by sliding in	يُضغط بالانزلاق فوقه
+Pressed texture	صورة الضغط
 Project	المشروع
 Project name	اسم المشروع
 Project settings	إعدادات المشروع
@@ -611,6 +626,7 @@ Saved {}	حُفظ {}
 Scale	المقياس
 Scene	المشهد
 Scene Luminance	سطوع المشهد
+Scene dock	لوحة المشهد
 Scene file	ملف المشهد
 Scene inside	مشهد داخل
 Scene settings	إعدادات المشهد
@@ -655,6 +671,7 @@ Slowest	الأبطأ
 Smallest	الأصغر
 Smart	ذكي
 Smooth	ناعم
+Smooth curve	منحنى أملس
 Snap to the grid while dragging	الالتصاق بالشبكة أثناء السحب
 Softness	النعومة
 Solid	صلب
@@ -693,6 +710,7 @@ Subtract	طرح
 Subtraction	الطرح
 Surface	السطح
 Surround	محيط
+Swap the docks	تبديل اللوحتين
 Swing	تأرجح
 System	النظام
 Tab to write it	Tab للكتابة
@@ -707,6 +725,7 @@ The engine calls	يستدعي المحرك
 The export stopped	توقف التصدير
 The first thing between two points	أول شيء بين نقطتين
 The function {} is written twice	الدالة {} مكتوبة مرتين
+The game's language	لغة اللعبة
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
@@ -721,6 +740,7 @@ The text of this field changes	يتغير نص هذا الحقل
 The tile sheet is not loaded	ورقة البلاطات غير محمّلة
 The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
 The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
+The words of a key in the game's language	نص المفتاح بلغة اللعبة
 Theme	السمة
 There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
 There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
@@ -744,6 +764,7 @@ Tiles	البلاطات
 Timeline	الخط الزمني
 Timer	المؤقت
 Tint	تلوين
+Title	العنوان
 To	إلى
 Toggle	تبديل
 Tone curve	منحنى الدرجات
@@ -756,9 +777,11 @@ Top edge	الحافة العلوية
 Top margin	الهامش العلوي
 Top radius	نصف القطر العلوي
 Top to Bottom	من الأعلى إلى الأسفل
+Touch button	زر لمس
 TouchScreen Only	شاشة اللمس فقط
 Trails	الآثار
 Transform	التحويل
+Translations	الترجمات
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات
@@ -786,6 +809,7 @@ Version {}	الإصدار {}
 Vertical	عمودي
 Vertical Resize	تغيير الحجم عموديًا
 Vertical Split	تقسيم عمودي
+View	عرض
 View Depth	عمق العرض
 Viewport	منفذ العرض
 Visible	مرئي
@@ -811,6 +835,7 @@ Whether a character stands on the floor	ما إذا كانت الشخصية وا
 Whether an action is held	ما إذا كان الإجراء مضغوطًا
 Whether an action was just pressed	ما إذا كان الإجراء قد ضُغط للتو
 Whether an action was just released	ما إذا كان الإجراء قد أُفلت للتو
+Whether the game is paused	هل اللعبة متوقفة مؤقتًا
 Whether there is a node there	ما إذا كانت توجد عقدة هناك
 While playing, {}	أثناء التشغيل، {}
 Width	العرض
@@ -849,9 +874,11 @@ expected an expression	متوقع تعبير
 expected the end of the statement	متوقع نهاية العبارة
 files	ملفات
 functions can only be defined at the top level	لا يمكن تعريف الدوال إلا في المستوى الأعلى
+game	اللعبة
 integer is too large	العدد الصحيح كبير جدًا
 missing `}`	`}` مفقود
 nested too deeply	متداخل بعمق زائد
+nodes	عقد
 notes	ملاحظات
 script is too large	السكربت كبير جدًا
 string literal is too long	النص الحرفي طويل جدًا

@@ -20,6 +20,7 @@
 //! | `model_speed` | How fast, `1` by default; negative plays backwards |
 //! | `model_loop` | Whether it starts again, `true` by default |
 //! | `model_playing` | Whether it moves, `true` by default |
+//! | `model_blend` | Seconds over which a newly named animation takes over from the last one, none by default |
 //! | `model_time` | Seconds into the animation, written by the runtime |
 //!
 //! | `PathFollow2D` | Meaning |
@@ -44,6 +45,8 @@ use std::collections::BTreeMap;
 
 /// The sprite that animates itself.
 pub(crate) const SPRITE: &str = "AnimatedSprite2D";
+/// The same, standing in space.
+const SPRITE_3D: &str = "AnimatedSprite3D";
 /// The line something travels along.
 pub(crate) const PATH: &str = "Path2D";
 /// Something that travels along a line in space.
@@ -65,6 +68,8 @@ pub(crate) const MESH: &str = "MeshInstance3D";
 pub(crate) const PARALLAX: &str = "Parallax2D";
 /// What says when it comes into view and leaves it.
 pub(crate) const NOTIFIER: &str = "VisibleOnScreenNotifier2D";
+/// A notifier that also stops another node while it is out of view.
+const ENABLER: &str = "VisibleOnScreenEnabler2D";
 
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
@@ -103,10 +108,12 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
         return false;
     }
     let length = match tree.property(h, "mesh") {
-        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name)).copied(),
+        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name.as_str())).copied(),
         _ => None,
     };
+    let name = name.clone();
     let speed = number(tree, h, "model_speed", 1.0);
+    blend_clips(tree, h, &name, dt, speed);
     let mut time = number(tree, h, "model_time", 0.0) + dt * speed;
     let mut ended = false;
     if let Some(length) = length.filter(|_| !flag(tree, h, "model_loop", true)) {
@@ -121,6 +128,39 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
     ended
 }
 
+/// Notices a newly named animation and, with `model_blend`, lets it take over gradually: the one
+/// before goes on from where it was while `model_fade` goes from `0` to `1`.
+fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed: f64) {
+    let shown = match tree.property(h, "model_shown") {
+        Some(Variant::Str(shown)) => shown.clone(),
+        _ => String::new(),
+    };
+    let blend = number(tree, h, "model_blend", 0.0);
+    if shown != name {
+        let _ = tree.set_property(h, "model_shown", Variant::Str(name.to_string()));
+        if blend > 0.0 && !shown.is_empty() {
+            let time = number(tree, h, "model_time", 0.0);
+            let _ = tree.set_property(h, "model_from", Variant::Str(shown));
+            let _ = tree.set_property(h, "model_from_time", Variant::Float(time));
+            let _ = tree.set_property(h, "model_fade", Variant::Float(0.0));
+            let _ = tree.set_property(h, "model_time", Variant::Float(0.0));
+        } else {
+            let _ = tree.set_property(h, "model_fade", Variant::Float(1.0));
+        }
+    }
+    let fade = number(tree, h, "model_fade", 1.0);
+    if fade < 1.0 {
+        let fade = if blend > 0.0 {
+            (fade + dt / blend).min(1.0)
+        } else {
+            1.0
+        };
+        let before = number(tree, h, "model_from_time", 0.0) + dt * speed;
+        let _ = tree.set_property(h, "model_fade", Variant::Float(fade));
+        let _ = tree.set_property(h, "model_from_time", Variant::Float(before));
+    }
+}
+
 /// Moves every sprite and follower of `tree` on by `dt` seconds, and says which finished, with the
 /// function to call.
 pub(crate) fn step(
@@ -128,11 +168,16 @@ pub(crate) fn step(
     dt: f64,
     clips: &ClipLengths,
     view: Option<(Vec2, Vec2)>,
+    still: &std::collections::HashSet<Handle<Node>>,
 ) -> Vec<(Handle<Node>, &'static str)> {
     let mut finished = Vec::new();
     for h in tree.subtree(tree.root()) {
+        // An enabler goes on while stopped, or it could not wake what it stopped.
+        if still.contains(&h) && tree.node(h).map(Node::kind) != Some(ENABLER) {
+            continue;
+        }
         let ended = match tree.node(h).map(Node::kind) {
-            Some(SPRITE) => animate(tree, h, dt).then_some("_animation_finished"),
+            Some(SPRITE | SPRITE_3D) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(FOLLOW_3D) => follow_3d(tree, h, dt).then_some("_path_finished"),
             Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
@@ -146,6 +191,13 @@ pub(crate) fn step(
                 None
             }
             Some(NOTIFIER) => noticed(tree, h, view),
+            Some(ENABLER) => {
+                let seen = noticed(tree, h, view);
+                if view.is_some() {
+                    enable(tree, h);
+                }
+                seen
+            }
             _ => None,
         };
         finished.extend(ended.map(|function| (h, function)));
@@ -325,6 +377,30 @@ fn noticed(
     })
 }
 
+/// Gives the node `enable_node_path` names the `process_mode` an enabler wants for it: disabled
+/// out of view, and in view as `enable_mode` says (as its parent, always, or when paused).
+fn enable(tree: &mut SceneTree, h: Handle<Node>) {
+    let path = match tree.property(h, "enable_node_path") {
+        Some(Variant::Str(path)) => path.as_str(),
+        _ => "..",
+    };
+    let Some(target) = tree.find(h, path) else {
+        return;
+    };
+    let mode = if !flag(tree, h, "on_screen", false) {
+        4
+    } else {
+        match tree.property(h, "enable_mode") {
+            Some(Variant::Int(1)) => 3,
+            Some(Variant::Int(2)) => 2,
+            _ => 0,
+        }
+    };
+    if tree.property(target, "process_mode") != Some(&Variant::Int(mode)) {
+        let _ = tree.set_property(target, "process_mode", Variant::Int(mode));
+    }
+}
+
 /// The run `animation` names in `animations`, when both say so.
 fn named_run(tree: &SceneTree, h: Handle<Node>) -> Option<(String, BTreeMap<String, Variant>)> {
     let Some(Variant::Str(name)) = tree.property(h, "animation") else {
@@ -475,7 +551,11 @@ fn way_points(tree: &SceneTree, path: Handle<Node>) -> Vec<Vec3> {
             _ => None,
         })
         .collect();
-    if flag(tree, path, "closed", false) {
+    let closed = flag(tree, path, "closed", false);
+    if flag(tree, path, "smooth", false) {
+        points = orbe_math::smooth3(&points, closed);
+    }
+    if closed {
         points.extend(points.first().copied());
     }
     points
@@ -610,7 +690,11 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
         return false;
     };
     let mut points = orbe_collision::points(tree, path, "points");
-    if flag(tree, path, "closed", false) {
+    let closed = flag(tree, path, "closed", false);
+    if flag(tree, path, "smooth", false) {
+        points = orbe_math::smooth2(&points, closed);
+    }
+    if closed {
         points.extend(points.first().copied());
     }
     let length: f64 = points
@@ -651,6 +735,26 @@ mod tests {
     }
 
     #[test]
+    fn a_follower_of_a_smooth_path_leaves_the_straight_line() {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        let path = t.add_child(root, "Path", PATH).unwrap();
+        let points = [0.0, 0.0, 10.0, 0.0, 10.0, 10.0]
+            .map(Variant::Float)
+            .to_vec();
+        set(&mut t, path, "points", Variant::Array(points));
+        set(&mut t, path, "smooth", Variant::Bool(true));
+        let follower = t.add_child(path, "F", FOLLOW).unwrap();
+        set(&mut t, follower, "progress", Variant::Float(5.0));
+        let mut game = crate::Game::new(t, orbe_input::InputMap::new());
+        game.update(0.016);
+        let Some(Variant::Vec2(at)) = game.tree().property(follower, "position") else {
+            panic!("it has not moved")
+        };
+        assert!(at.y < -0.3, "{at:?}");
+    }
+
+    #[test]
     fn a_sprite_goes_through_its_frames_and_ends_once() {
         let mut t = SceneTree::new("Root", "Node2D").unwrap();
         let root = t.root();
@@ -674,7 +778,7 @@ mod tests {
     }
 
     fn step_with(t: &mut SceneTree, dt: f64) -> Vec<(Handle<Node>, &'static str)> {
-        step(t, dt, &ClipLengths::new(), None)
+        step(t, dt, &ClipLengths::new(), None, &Default::default())
     }
 
     #[test]
@@ -691,13 +795,36 @@ mod tests {
         }
         let waves = BTreeMap::from([("wave".to_string(), 1.0)]);
         let clips = ClipLengths::from([(mesh.to_string(), waves)]);
-        assert!(step(&mut t, 0.6, &clips, None).is_empty());
+        assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
         assert_eq!(
-            step(&mut t, 0.6, &clips, None),
+            step(&mut t, 0.6, &clips, None, &Default::default()),
             [(m, "_animation_finished")]
         );
         assert_eq!(t.property(m, "model_time"), Some(&Variant::Float(1.0)));
-        assert!(step(&mut t, 0.6, &clips, None).is_empty());
+        assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
+    }
+
+    #[test]
+    fn a_new_animation_takes_over_gradually_when_asked_to() {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        let m = t.add_child(root, "M", MESH).unwrap();
+        set(&mut t, m, "model_blend", Variant::Float(0.5));
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        let clips = ClipLengths::default();
+        play_model(&mut t, m, 1.0, &clips);
+        assert_eq!(
+            number(&t, m, "model_fade", 0.0),
+            1.0,
+            "nothing to fade from"
+        );
+        set(&mut t, m, "model_animation", Variant::Str("run".into()));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_fade", 0.0), 0.5);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.25);
+        assert_eq!(number(&t, m, "model_from_time", 0.0), 1.25);
+        play_model(&mut t, m, 1.0, &clips);
+        assert_eq!(number(&t, m, "model_fade", 0.0), 1.0);
     }
 
     #[test]
@@ -759,7 +886,7 @@ mod tests {
         let view = Some((Vec2::new(-100.0, -50.0), Vec2::new(100.0, 50.0)));
         let look = |t: &mut SceneTree, x: f32| {
             set(t, camera, "position", Variant::Vec2(Vec2::new(x, 3.0)));
-            step(t, 0.1, &ClipLengths::new(), view);
+            step(t, 0.1, &ClipLengths::new(), view, &Default::default());
             t.property(camera, "screen_center").cloned()
         };
         let at = |x: f32| Some(Variant::Vec2(Vec2::new(x, 3.0)));
@@ -798,7 +925,7 @@ mod tests {
         );
         let at = |t: &mut SceneTree, x: f32| {
             let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
-            step(t, 0.1, &ClipLengths::new(), view)
+            step(t, 0.1, &ClipLengths::new(), view, &Default::default())
         };
         assert!(at(&mut t, 0.0).is_empty());
         assert_eq!(at(&mut t, 100.0), [(seen, "_screen_entered")]);
@@ -883,7 +1010,7 @@ mod tests {
             Variant::Float(-0.5),
         );
         let view = Some((Vec2::new(0.0, 0.0), Vec2::new(200.0, 100.0)));
-        step(&mut t, 0.1, &ClipLengths::new(), view);
+        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
         assert_eq!(
             point(&t, camera, "screen_center"),
             Some(Vec2::new(-10.0, 0.0))
@@ -894,8 +1021,18 @@ mod tests {
             "drag_horizontal_offset",
             Variant::Float(0.0),
         );
-        step(&mut t, 0.1, &ClipLengths::new(), view);
+        step(&mut t, 0.1, &ClipLengths::new(), view, &Default::default());
         assert_eq!(point(&t, camera, "screen_center"), Some(Vec2::ZERO));
+    }
+
+    #[test]
+    fn a_sprite_in_space_animates_like_a_flat_one() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let s = t.add_child(root, "S", SPRITE_3D).unwrap();
+        set(&mut t, s, "hframes", Variant::Int(4));
+        step(&mut t, 0.25, &ClipLengths::new(), None, &Default::default());
+        assert_eq!(t.property(s, "frame"), Some(&Variant::Int(2)));
     }
 
     #[test]
@@ -968,5 +1105,31 @@ mod tests {
             panic!("no place");
         };
         assert!((*at - Vec3::new(4.0, 0.0, 4.0)).length() < 1e-4);
+    }
+
+    #[test]
+    fn an_enabler_stops_its_node_out_of_view_and_wakes_it() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let enemy = t.add_child(root, "Enemy", "Node2D").unwrap();
+        let seen = t
+            .add_child(enemy, "Seen", "VisibleOnScreenEnabler2D")
+            .unwrap();
+        set(
+            &mut t,
+            enemy,
+            "position",
+            Variant::Vec2(Vec2::new(500.0, 0.0)),
+        );
+        let at = |t: &mut SceneTree, x: f32| {
+            let view = Some((Vec2::new(x, 0.0), Vec2::new(x + 200.0, 100.0)));
+            let still = crate::pause::stopped(t, false);
+            step(t, 0.1, &ClipLengths::new(), view, &still)
+        };
+        let mode = |t: &SceneTree| t.property(enemy, "process_mode").cloned();
+        assert!(at(&mut t, 0.0).is_empty());
+        assert_eq!(mode(&t), Some(Variant::Int(4)));
+        assert_eq!(at(&mut t, 400.0), [(seen, "_screen_entered")]);
+        assert_eq!(mode(&t), Some(Variant::Int(0)));
     }
 }

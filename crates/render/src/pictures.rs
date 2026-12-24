@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! Which part of a picture goes where in a control: `TextureRect`, `TextureButton` and
-//! `NinePatchRect`.
+//! Which part of a picture goes where in a control: `TextureRect`, `TextureButton`,
+//! `NinePatchRect` and `TextureProgressBar`.
 
 use crate::draw::FULL_UV;
 use orbe_core::{Handle, Variant};
@@ -8,13 +8,16 @@ use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
 
 /// Properties that name an image file.
-pub const PICTURE_KEYS: [&str; 6] = [
+pub const PICTURE_KEYS: [&str; 9] = [
     "texture",
     "texture_normal",
     "texture_pressed",
     "texture_hover",
     "texture_disabled",
     "texture_focused",
+    "texture_under",
+    "texture_progress",
+    "texture_over",
 ];
 
 /// Every image file the node `h` names: those of [`PICTURE_KEYS`] and the icons of its rows.
@@ -24,11 +27,41 @@ pub fn picture_paths(tree: &SceneTree, h: Handle<Node>) -> Vec<&str> {
         _ => None,
     };
     let mut out: Vec<&str> = PICTURE_KEYS.iter().filter_map(|k| named(k)).collect();
+    out.extend(shot_pictures(tree, h));
     out.extend(
         (0..orbe_ui::row_count(tree, h)).filter_map(|row| named(&format!("item_{row}/icon"))),
     );
     out
 }
+
+/// The pictures the runs of an animated sprite list of their own (`animations`).
+fn shot_pictures(tree: &SceneTree, h: Handle<Node>) -> Vec<&str> {
+    let Some(Variant::Dict(runs)) = tree.property(h, "animations") else {
+        return Vec::new();
+    };
+    runs.values()
+        .filter_map(|run| match run {
+            Variant::Dict(run) => run.get("frames"),
+            _ => None,
+        })
+        .filter_map(|shots| match shots {
+            Variant::Array(shots) => Some(shots),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|shot| match shot {
+            Variant::Dict(shot) => match shot.get("texture") {
+                Some(Variant::Str(s)) if !s.is_empty() => Some(s.as_str()),
+                _ => None,
+            },
+            _ => None,
+        })
+        .take(MAX_SHOT_PICTURES)
+        .collect()
+}
+
+/// Most pictures the runs of one sprite are read for.
+const MAX_SHOT_PICTURES: usize = 1024;
 
 /// Most tiles one picture is repeated into; past that it is stretched.
 const MAX_TILES: f32 = 4096.0;
@@ -190,6 +223,107 @@ pub(crate) fn nine(
                         });
                     }
                 }
+            }
+        }
+    }
+    out
+}
+
+/// Most cells along one side a picture is cut into to fill it round a centre.
+const MAX_SECTORS: usize = 128;
+
+/// The part of `whole` a `TextureProgressBar` shows when `done` (0 to 1) full, for its
+/// `fill_mode`: from a side, from the middle out, or as a sweep round `centre` (in the same
+/// coordinates as `whole`) from `start` degrees clockwise from the top, over `span` degrees.
+/// A sweep is made of runs of small cells, so its edge is as fine as the picture, up to
+/// [`MAX_SECTORS`] cells a side.
+pub(crate) fn filled(
+    whole: Piece,
+    cells: Vec2,
+    mode: i64,
+    done: f32,
+    centre: Vec2,
+    (start, span): (f32, f32),
+) -> Vec<Piece> {
+    let done = if done.is_finite() {
+        done.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    if done <= 0.0 {
+        return Vec::new();
+    }
+    match mode {
+        0 => vec![cut(whole, [0.0, 0.0, done, 1.0])],
+        1 => vec![cut(whole, [1.0 - done, 0.0, 1.0, 1.0])],
+        2 => vec![cut(whole, [0.0, 0.0, 1.0, done])],
+        3 => vec![cut(whole, [0.0, 1.0 - done, 1.0, 1.0])],
+        6 => vec![cut(whole, [0.5 - done / 2.0, 0.0, 0.5 + done / 2.0, 1.0])],
+        7 => vec![cut(whole, [0.0, 0.5 - done / 2.0, 1.0, 0.5 + done / 2.0])],
+        _ => swept(whole, cells, mode, done, centre, (start, span)),
+    }
+}
+
+/// The rectangle `[x0, y0, x1, y1]` of a piece, in fractions of it.
+fn cut(p: Piece, [x0, y0, x1, y1]: [f32; 4]) -> Piece {
+    let [x, y, w, h] = p.to;
+    let [u0, v0, u1, v1] = p.uv;
+    let at = |a: f32, b: f32, k: f32| a + (b - a) * k;
+    Piece {
+        to: [x + w * x0, y + h * y0, w * (x1 - x0), h * (y1 - y0)],
+        uv: [
+            at(u0, u1, x0),
+            at(v0, v1, y0),
+            at(u0, u1, x1),
+            at(v0, v1, y1),
+        ],
+    }
+}
+
+fn swept(
+    whole: Piece,
+    cells: Vec2,
+    mode: i64,
+    done: f32,
+    centre: Vec2,
+    (start, span): (f32, f32),
+) -> Vec<Piece> {
+    let span = span.clamp(0.0, 360.0) * done;
+    let [x, y, w, h] = whole.to;
+    let count = |n: f32| (n.max(1.0) as usize).min(MAX_SECTORS);
+    let (cols, rows) = (count(cells.x), count(cells.y));
+    let inside = |col: usize, row: usize| {
+        let px = x + (col as f32 + 0.5) / cols as f32 * w - centre.x;
+        let py = y + (row as f32 + 0.5) / rows as f32 * h - centre.y;
+        // Degrees clockwise from the top.
+        let angle = px.atan2(-py).to_degrees();
+        let turned = match mode {
+            5 => start - angle,
+            8 => angle - (start - span / 2.0),
+            _ => angle - start,
+        };
+        turned.rem_euclid(360.0) <= span
+    };
+    let mut out = Vec::new();
+    for row in 0..rows {
+        let mut from = None;
+        for col in 0..=cols {
+            let lit = col < cols && inside(col, row);
+            match from {
+                None if lit => from = Some(col),
+                Some(first) if !lit => {
+                    out.push(cut(
+                        whole,
+                        [
+                            first as f32 / cols as f32,
+                            row as f32 / rows as f32,
+                            col as f32 / cols as f32,
+                            (row + 1) as f32 / rows as f32,
+                        ],
+                    ));
+                    from = None;
+                }
+                _ => {}
             }
         }
     }

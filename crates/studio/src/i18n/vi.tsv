@@ -19,6 +19,7 @@
 A body or area comes into this area	Một vật thể hoặc vùng đi vào vùng này
 A body or area leaves this area	Một vật thể hoặc vùng rời khỏi vùng này
 A direction from four actions	Một hướng từ bốn hành động
+A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
 A number at random between two	Một số ngẫu nhiên giữa hai số
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
 A script can call	Một script có thể gọi
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Giới thiệu về {}
 Absolute	Tuyệt đối
 Accessibility	Trợ năng
+Action	Hành động
 Active	Đang hoạt động
 Add	Thêm
 Add Upward Velocity	Thêm vận tốc hướng lên
@@ -123,6 +125,7 @@ Camera	Camera
 Can Drop	Có thể thả
 Can be seen	Có thể thấy
 Cancel	Hủy
+Cancel button	Nút Hủy
 Cannot find the editor's folder	Không tìm thấy thư mục của trình chỉnh sửa
 Canvas Items	Mục canvas
 Capsule	Viên nang
@@ -142,6 +145,7 @@ Centered	Căn giữa
 Centred	Căn giữa
 Centred and expand	Căn giữa và mở rộng
 Change a property of a node	Đổi một thuộc tính của nút
+Change the game's language	Đổi ngôn ngữ trò chơi
 Character	Nhân vật
 Characters After Shaping	Ký tự sau khi định hình
 Characters Before Shaping	Ký tự trước khi định hình
@@ -181,6 +185,7 @@ Counter Clockwise	Ngược chiều kim đồng hồ
 Cover	Phủ
 Create an animation to move the nodes beside this player	Tạo một hoạt ảnh để di chuyển các nút bên cạnh trình phát này
 Cross	Chữ thập
+Cross-fade (s)	Chuyển tiếp (giây)
 Cube	Khối lập phương
 Cubic	Bậc ba
 Custom	Tùy chỉnh
@@ -202,6 +207,7 @@ Delete key	Xóa khóa
 Dependencies	Phụ thuộc
 Depth	Độ sâu
 Desktop	Máy tính để bàn
+Dialog	Hộp thoại
 Directed Points	Các điểm có hướng
 Direction	Hướng
 Directional Shadow Map	Bản đồ bóng định hướng
@@ -324,6 +330,7 @@ Grounded	Trên mặt đất
 Group name	Tên nhóm
 Groups	Nhóm
 HCenter Wide	Giữa ngang, rộng
+Hears here	Nghe tại đây
 Height	Chiều cao
 Height Controls Width	Chiều cao quyết định chiều rộng
 Help	Trợ giúp
@@ -425,6 +432,7 @@ Maximize First	Phóng to trước
 Maximized	Đã phóng to
 Medium	Trung bình
 Mesh	Mesh
+Message	Thông báo
 MetalFX (Spatial - Fast)	MetalFX (Không gian - Nhanh)
 MetalFX (Temporal - Slow)	MetalFX (Thời gian - Chậm)
 Metallic	Kim loại
@@ -476,6 +484,7 @@ Nothing closes this space in	Không có gì đóng khoảng không này trong
 Nothing is connected to this node's signals	Chưa có gì được kết nối với tín hiệu của nút này
 Nothing is selected	Chưa chọn gì
 Number	Số
+OK button	Nút OK
 Occlusion Culling Buffer	Bộ đệm loại bỏ khuất
 Off	Tắt
 Offset	Độ lệch
@@ -487,6 +496,7 @@ Once (Fast)	Một lần (Nhanh)
 One	Một
 One shot	Phát một lần
 One way	Một chiều
+Only the view	Chỉ khung nhìn
 Opaque Pre-Pass	Pre-pass không trong suốt
 Open	Mở
 Open Any	Mở bất kỳ
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 phân đoạn (Chậm)
 Paint (B)	Tô (B)
 Paint tiles	Tô ô
 Painting with the layer's colour	Tô bằng màu của lớp
+Panorama	Toàn cảnh
 Parent	Cha
 Part of Nodalia · Creator	Một phần của Nodalia · Creator
 Particles	Hạt
@@ -519,6 +530,8 @@ Password	Mật khẩu
 Paste inside	Dán vào trong
 Path	Đường dẫn
 Pausable	Có thể tạm dừng
+Pause or resume the game	Tạm dừng hoặc tiếp tục trò chơi
+Performance	Hiệu năng
 Perspective	Phối cảnh
 Phone	Điện thoại
 Physics	Vật lý
@@ -539,6 +552,8 @@ Polite	Lịch sự
 Polygon	Đa giác
 Position	Vị trí
 Preferences	Tùy chọn
+Pressed by sliding in	Nhấn khi trượt vào
+Pressed texture	Kết cấu khi nhấn
 Project	Dự án
 Project name	Tên dự án
 Project settings	Cài đặt dự án
@@ -611,6 +626,7 @@ Saved {}	Đã lưu {}
 Scale	Tỷ lệ
 Scene	Cảnh
 Scene Luminance	Độ sáng cảnh
+Scene dock	Bảng cảnh
 Scene file	Tệp cảnh
 Scene inside	Cảnh bên trong
 Scene settings	Cài đặt cảnh
@@ -655,6 +671,7 @@ Slowest	Chậm nhất
 Smallest	Nhỏ nhất
 Smart	Thông minh
 Smooth	Mượt
+Smooth curve	Đường cong mượt
 Snap to the grid while dragging	Bắt vào lưới khi kéo
 Softness	Độ mềm
 Solid	Đặc
@@ -693,6 +710,7 @@ Subtract	Trừ
 Subtraction	Phép trừ
 Surface	Bề mặt
 Surround	Xung quanh
+Swap the docks	Đổi chỗ hai bảng
 Swing	Đung đưa
 System	Hệ thống
 Tab to write it	Nhấn Tab để viết
@@ -707,6 +725,7 @@ The engine calls	Động cơ gọi
 The export stopped	Xuất đã dừng
 The first thing between two points	Điều đầu tiên giữa hai điểm
 The function {} is written twice	Hàm {} được viết hai lần
+The game's language	Ngôn ngữ của trò chơi
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
@@ -721,6 +740,7 @@ The text of this field changes	Văn bản của trường này thay đổi
 The tile sheet is not loaded	Bảng ô chưa được tải
 The tile sheet is smaller than one tile	Bảng ô nhỏ hơn một ô
 The tile sheet is too large to show	Bảng ô quá lớn để hiển thị
+The words of a key in the game's language	Lời của một khóa theo ngôn ngữ trò chơi
 Theme	Chủ đề
 There are too many models with that name	Có quá nhiều mô hình với tên đó
 There is already a file with that name	Đã có tệp với tên đó
@@ -744,6 +764,7 @@ Tiles	Các ô
 Timeline	Dòng thời gian
 Timer	Bộ hẹn giờ
 Tint	Sắc thái
+Title	Tiêu đề
 To	Đến
 Toggle	Bật tắt
 Tone curve	Đường cong tông màu
@@ -756,9 +777,11 @@ Top edge	Cạnh trên
 Top margin	Lề trên
 Top radius	Bán kính trên
 Top to Bottom	Từ trên xuống dưới
+Touch button	Nút cảm ứng
 TouchScreen Only	Chỉ màn hình cảm ứng
 Trails	Vệt
 Transform	Biến đổi
+Translations	Bản dịch
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ
@@ -786,6 +809,7 @@ Version {}	Phiên bản {}
 Vertical	Dọc
 Vertical Resize	Đổi kích thước theo chiều dọc
 Vertical Split	Chia dọc
+View	Xem
 View Depth	Độ sâu khung nhìn
 Viewport	Khung nhìn
 Visible	Hiển thị
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Có đứng trên mặt đất không
 Whether an action is held	Có đang giữ hành động không
 Whether an action was just pressed	Có vừa nhấn hành động không
 Whether an action was just released	Có vừa thả hành động không
+Whether the game is paused	Trò chơi có đang tạm dừng không
 Whether there is a node there	Có nút nào ở đó không
 While playing, {}	Khi đang phát, {}
 Width	Chiều rộng
@@ -849,9 +874,11 @@ expected an expression	mong đợi một biểu thức
 expected the end of the statement	mong đợi kết thúc câu lệnh
 files	tệp
 functions can only be defined at the top level	hàm chỉ có thể được định nghĩa ở cấp cao nhất
+game	trò chơi
 integer is too large	số nguyên quá lớn
 missing `}`	thiếu `}`
 nested too deeply	lồng quá sâu
+nodes	nút
 notes	ghi chú
 script is too large	script quá lớn
 string literal is too long	chuỗi ký tự quá dài

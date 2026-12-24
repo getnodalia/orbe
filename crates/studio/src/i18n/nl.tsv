@@ -19,6 +19,7 @@
 A body or area comes into this area	Een lichaam of gebied komt dit gebied binnen
 A body or area leaves this area	Een lichaam of gebied verlaat dit gebied
 A direction from four actions	Een richting uit vier acties
+A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
 A number at random between two	Een willekeurig getal tussen twee
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Over {}
 Absolute	Absoluut
 Accessibility	Toegankelijkheid
+Action	Actie
 Active	Actief
 Add	Toevoegen
 Add Upward Velocity	Opwaartse snelheid toevoegen
@@ -123,6 +125,7 @@ Camera	Camera
 Can Drop	Kan neerzetten
 Can be seen	Kan worden gezien
 Cancel	Annuleren
+Cancel button	Annuleerknop
 Cannot find the editor's folder	Kan de map van de editor niet vinden
 Canvas Items	Canvas-items
 Capsule	Capsule
@@ -142,6 +145,7 @@ Centered	Gecentreerd
 Centred	Gecentreerd
 Centred and expand	Gecentreerd en uitbreiden
 Change a property of a node	Een eigenschap van een node wijzigen
+Change the game's language	De taal van het spel wijzigen
 Character	Teken
 Characters After Shaping	Tekens na vormgeving
 Characters Before Shaping	Tekens vóór vormgeving
@@ -181,6 +185,7 @@ Counter Clockwise	Tegen de klok in
 Cover	Bedekken
 Create an animation to move the nodes beside this player	Maak een animatie om de nodes naast deze speler te verplaatsen
 Cross	Kruis
+Cross-fade (s)	Overvloeien (s)
 Cube	Kubus
 Cubic	Kubisch
 Custom	Aangepast
@@ -202,6 +207,7 @@ Delete key	Sleutel verwijderen
 Dependencies	Afhankelijkheden
 Depth	Diepte
 Desktop	Bureaublad
+Dialog	Dialoog
 Directed Points	Gerichte punten
 Direction	Richting
 Directional Shadow Map	Richtingsschaduwkaart
@@ -324,6 +330,7 @@ Grounded	Op de grond
 Group name	Groepsnaam
 Groups	Groepen
 HCenter Wide	Midden breed horizontaal
+Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
 Help	Help
@@ -425,6 +432,7 @@ Maximize First	Eerst maximaliseren
 Maximized	Gemaximaliseerd
 Medium	Gemiddeld
 Mesh	Mesh
+Message	Bericht
 MetalFX (Spatial - Fast)	MetalFX (ruimtelijk - snel)
 MetalFX (Temporal - Slow)	MetalFX (temporeel - traag)
 Metallic	Metallic
@@ -476,6 +484,7 @@ Nothing closes this space in	Niets sluit deze ruimte af
 Nothing is connected to this node's signals	Niets is verbonden met de signalen van deze node
 Nothing is selected	Niets is geselecteerd
 Number	Getal
+OK button	OK-knop
 Occlusion Culling Buffer	Occlusion culling-buffer
 Off	Uit
 Offset	Verschuiving
@@ -487,6 +496,7 @@ Once (Fast)	Eenmaal (snel)
 One	Eén
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
+Only the view	Alleen de weergave
 Opaque Pre-Pass	Ondoorzichtige voorpas
 Open	Openen
 Open Any	Alles openen
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 splitsingen (traag)
 Paint (B)	Schilderen (B)
 Paint tiles	Tegels schilderen
 Painting with the layer's colour	Schilderen met de kleur van de laag
+Panorama	Panorama
 Parent	Ouder
 Part of Nodalia · Creator	Onderdeel van Nodalia · Creator
 Particles	Deeltjes
@@ -519,6 +530,8 @@ Password	Wachtwoord
 Paste inside	Plakken binnen
 Path	Pad
 Pausable	Pauzeerbaar
+Pause or resume the game	Het spel pauzeren of hervatten
+Performance	Prestaties
 Perspective	Perspectief
 Phone	Telefoon
 Physics	Natuurkunde
@@ -539,6 +552,8 @@ Polite	Beleefd
 Polygon	Veelhoek
 Position	Positie
 Preferences	Voorkeuren
+Pressed by sliding in	Indrukken door erop te schuiven
+Pressed texture	Ingedrukte textuur
 Project	Project
 Project name	Projectnaam
 Project settings	Projectinstellingen
@@ -611,6 +626,7 @@ Saved {}	{} opgeslagen
 Scale	Schaal
 Scene	Scène
 Scene Luminance	Scènehelderheid
+Scene dock	Scènepaneel
 Scene file	Scènebestand
 Scene inside	Scène binnenin
 Scene settings	Scèneinstellingen
@@ -655,6 +671,7 @@ Slowest	Traagst
 Smallest	Kleinst
 Smart	Slim
 Smooth	Glad
+Smooth curve	Vloeiende kromme
 Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
 Softness	Zachtheid
 Solid	Massief
@@ -693,6 +710,7 @@ Subtract	Aftrekken
 Subtraction	Aftrekking
 Surface	Oppervlak
 Surround	Surround
+Swap the docks	Panelen verwisselen
 Swing	Zwaaien
 System	Systeem
 Tab to write it	Tab om het te typen
@@ -707,6 +725,7 @@ The engine calls	De engine roept aan
 The export stopped	De export is gestopt
 The first thing between two points	Het eerste tussen twee punten
 The function {} is written twice	De functie {} is twee keer geschreven
+The game's language	De taal van het spel
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
@@ -721,6 +740,7 @@ The text of this field changes	De tekst van dit veld verandert
 The tile sheet is not loaded	Het tegelblad is niet geladen
 The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
 The tile sheet is too large to show	Het tegelblad is te groot om te tonen
+The words of a key in the game's language	De woorden van een sleutel in de taal van het spel
 Theme	Thema
 There are too many models with that name	Er zijn te veel modellen met die naam
 There is already a file with that name	Er bestaat al een bestand met die naam
@@ -744,6 +764,7 @@ Tiles	Tegels
 Timeline	Tijdlijn
 Timer	Timer
 Tint	Tint
+Title	Titel
 To	Naar
 Toggle	Schakelen
 Tone curve	Tooncurve
@@ -756,9 +777,11 @@ Top edge	Bovenrand
 Top margin	Bovenmarge
 Top radius	Bovenste straal
 Top to Bottom	Van boven naar onder
+Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
 Trails	Sporen
 Transform	Transformeren
+Translations	Vertalingen
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
@@ -786,6 +809,7 @@ Version {}	Versie {}
 Vertical	Verticaal
 Vertical Resize	Verticaal formaat wijzigen
 Vertical Split	Verticaal splitsen
+View	Beeld
 View Depth	Zichtdiepte
 Viewport	Viewport
 Visible	Zichtbaar
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Of een personage op de vloer staat
 Whether an action is held	Of een actie wordt vastgehouden
 Whether an action was just pressed	Of een actie zojuist is ingedrukt
 Whether an action was just released	Of een actie zojuist is losgelaten
+Whether the game is paused	Of het spel gepauzeerd is
 Whether there is a node there	Of er daar een node is
 While playing, {}	Tijdens het afspelen, {}
 Width	Breedte
@@ -849,9 +874,11 @@ expected an expression	verwacht een expressie
 expected the end of the statement	verwacht het einde van de instructie
 files	bestanden
 functions can only be defined at the top level	functies kunnen alleen op het hoogste niveau worden gedefinieerd
+game	spel
 integer is too large	geheel getal is te groot
 missing `}`	ontbrekende `}`
 nested too deeply	te diep genest
+nodes	knooppunten
 notes	notities
 script is too large	script is te groot
 string literal is too long	stringliteral is te lang

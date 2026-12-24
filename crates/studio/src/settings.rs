@@ -20,6 +20,14 @@ pub struct Settings {
     pub loading_banner: bool,
     /// How many seconds the banner stays at least, one of [`nodalia_splash::preference::STAYS`].
     pub banner_stay: u64,
+    /// Whether the scene tree and the project's files are shown.
+    pub scene_dock: bool,
+    /// Whether the inspector is shown.
+    pub inspector: bool,
+    /// Whether the two docks trade sides.
+    pub docks_swapped: bool,
+    /// Whether the game's speed is shown while it plays.
+    pub performance: bool,
 }
 
 impl Default for Settings {
@@ -29,6 +37,10 @@ impl Default for Settings {
             ndl_controls: true,
             loading_banner: true,
             banner_stay: 0,
+            scene_dock: true,
+            inspector: true,
+            docks_swapped: false,
+            performance: false,
         }
     }
 }
@@ -63,6 +75,10 @@ impl Settings {
                     "off" => settings.loading_banner = false,
                     _ => {}
                 },
+                "scene_dock" => settings.scene_dock = value != "off",
+                "inspector" => settings.inspector = value != "off",
+                "docks" => settings.docks_swapped = value == "swapped",
+                "performance" => settings.performance = value == "on",
                 "loading_banner_stay" => {
                     settings.banner_stay = value
                         .parse()
@@ -89,8 +105,16 @@ impl Settings {
             "desktop"
         };
         let banner = if self.loading_banner { "on" } else { "off" };
+        let shown = |on: bool| if on { "on" } else { "off" };
+        let (scene, inspector) = (shown(self.scene_dock), shown(self.inspector));
+        let docks = if self.docks_swapped {
+            "swapped"
+        } else {
+            "usual"
+        };
+        let performance = shown(self.performance);
         format!(
-            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\n",
+            "# Orbe editor settings\ntheme = {theme}\nwindow_controls = {controls}\nloading_banner = {banner}\nloading_banner_stay = {}\nscene_dock = {scene}\ninspector = {inspector}\ndocks = {docks}\nperformance = {performance}\n",
             self.banner_stay
         )
     }
@@ -151,6 +175,10 @@ mod tests {
                             ndl_controls,
                             loading_banner,
                             banner_stay,
+                            scene_dock: false,
+                            inspector: true,
+                            docks_swapped: true,
+                            performance: true,
                         };
                         assert_eq!(Settings::parse(&s.to_text()), s);
                     }

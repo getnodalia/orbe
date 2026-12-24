@@ -154,6 +154,31 @@ fn the_choices_are_kept_between_runs() {
 }
 
 #[test]
+fn the_view_menu_hides_and_swaps_the_docks_and_they_stay_that_way() {
+    use crate::app::Dock;
+    use crate::settings::Settings;
+    let dir = std::env::temp_dir().join(format!("orbe-studio-docks-{}", std::process::id()));
+    let path = dir.join("studio.ini");
+    let (ctx, mut s) = studio();
+    s.configure(Settings::default(), Some(path.clone()));
+    s.apply(Action::Dock(Dock::Scene));
+    s.apply(Action::Dock(Dock::Performance));
+    assert!(s.settings().performance);
+    s.apply(Action::Dock(Dock::Swap));
+    frame(&ctx, &mut s);
+    let kept = Settings::load(&path);
+    assert!(!kept.scene_dock && kept.inspector && kept.docks_swapped);
+    // One of the two still shows: "only the view" hides both, and again brings both back.
+    s.apply(Action::Dock(Dock::OnlyView));
+    frame(&ctx, &mut s);
+    assert!(!s.settings().scene_dock && !s.settings().inspector);
+    s.apply(Action::Dock(Dock::OnlyView));
+    frame(&ctx, &mut s);
+    assert!(s.settings().scene_dock && s.settings().inspector);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_folder_that_cannot_be_written_is_reported_not_fatal() {
     use crate::settings::Settings;
     let (ctx, mut s) = studio();

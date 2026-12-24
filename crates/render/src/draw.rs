@@ -624,6 +624,13 @@ pub(crate) fn build_with_nodes(
                     {
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
+                        let points =
+                            if matches!(tree.property(f.node, "smooth"), Some(Variant::Bool(true)))
+                            {
+                                orbe_math::smooth2(&points, closed)
+                            } else {
+                                points
+                            };
                         for quad in line_polygons(&points, width, closed) {
                             list.items.push(DrawItem {
                                 world,
@@ -723,6 +730,52 @@ pub(crate) fn build_with_nodes(
                         nodes.push(f.node);
                     }
                 }
+                // A button on the screen: its picture from the top left corner, or a faint
+                // square while it has none.
+                "TouchScreenButton" => {
+                    let pressed =
+                        matches!(tree.property(f.node, "pressed"), Some(Variant::Bool(true)));
+                    let picture = |key: &str| match tree.property(f.node, key) {
+                        Some(Variant::Str(path)) => textures.get(path),
+                        _ => None,
+                    };
+                    let normal = picture("texture_normal");
+                    let shown = picture("texture_pressed")
+                        .filter(|_| pressed)
+                        .or_else(|| normal.clone());
+                    let size = vec2(tree, f.node, "size")
+                        .filter(|s| s.x > 0.0 && s.y > 0.0)
+                        .or_else(|| {
+                            normal
+                                .as_ref()
+                                .map(|t| Vec2::new(t.width() as f32, t.height() as f32))
+                        })
+                        .unwrap_or(Vec2::new(64.0, 64.0));
+                    let fade = if pressed { 0.3 } else { 0.12 };
+                    let (shape, color) = match shown {
+                        Some(texture) => (
+                            Shape::Sprite {
+                                texture,
+                                size,
+                                uv: FULL_UV,
+                                filter: Filter::Linear,
+                            },
+                            modulate,
+                        ),
+                        None => (
+                            Shape::Rect(size),
+                            multiply(modulate, Color::new(1.0, 1.0, 1.0, fade)),
+                        ),
+                    };
+                    list.items.push(DrawItem {
+                        world,
+                        color,
+                        z,
+                        shape,
+                        fixed: false,
+                    });
+                    nodes.push(f.node);
+                }
                 "Sprite2D" | "AnimatedSprite2D" => {
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
@@ -820,7 +873,7 @@ pub(crate) fn build_with_nodes(
                 }
             }
             if node.kind() == "ScrollContainer" {
-                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node) {
+                if let Some(s) = orbe_ui::scroll(tree, &layout, f.node, &|_, _, _| Vec::new()) {
                     clip = Some(Clip::new(world, s.view, clip.as_ref()));
                 }
             }

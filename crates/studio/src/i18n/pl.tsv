@@ -19,6 +19,7 @@
 A body or area comes into this area	Ciało lub obszar wchodzi do tego obszaru
 A body or area leaves this area	Ciało lub obszar opuszcza ten obszar
 A direction from four actions	Kierunek z czterech akcji
+A filter, echo or reverb on a bus	Filtr, echo lub pogłos na szynie
 A number at random between two	Losowa liczba między dwiema
 A scene cannot hold itself	Scena nie może zawierać samej siebie
 A script can call	Skrypt może wywołać
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	O {}
 Absolute	Bezwzględny
 Accessibility	Dostępność
+Action	Akcja
 Active	Aktywny
 Add	Dodaj
 Add Upward Velocity	Dodaj prędkość w górę
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Można upuścić
 Can be seen	Można zobaczyć
 Cancel	Anuluj
+Cancel button	Przycisk Anuluj
 Cannot find the editor's folder	Nie można znaleźć folderu edytora
 Canvas Items	Elementy canvas
 Capsule	Kapsuła
@@ -142,6 +145,7 @@ Centered	Wyśrodkowany
 Centred	Wyśrodkowany
 Centred and expand	Wyśrodkowany i rozwinięty
 Change a property of a node	Zmień właściwość węzła
+Change the game's language	Zmień język gry
 Character	Znak
 Characters After Shaping	Znaki po kształtowaniu
 Characters Before Shaping	Znaki przed kształtowaniem
@@ -181,6 +185,7 @@ Counter Clockwise	Przeciwnie do ruchu wskazówek zegara
 Cover	Pokryj
 Create an animation to move the nodes beside this player	Utwórz animację przesuwającą węzły obok tego odtwarzacza
 Cross	Krzyż
+Cross-fade (s)	Przenikanie (s)
 Cube	Sześcian
 Cubic	Sześcienny
 Custom	Niestandardowy
@@ -202,6 +207,7 @@ Delete key	Usuń klucz
 Dependencies	Zależności
 Depth	Głębokość
 Desktop	Pulpit
+Dialog	Okno dialogowe
 Directed Points	Punkty skierowane
 Direction	Kierunek
 Directional Shadow Map	Mapa cieni kierunkowych
@@ -324,6 +330,7 @@ Grounded	Na ziemi
 Group name	Nazwa grupy
 Groups	Grupy
 HCenter Wide	Środek szeroki poziomo
+Hears here	Słyszy stąd
 Height	Wysokość
 Height Controls Width	Wysokość steruje szerokością
 Help	Pomoc
@@ -425,6 +432,7 @@ Maximize First	Najpierw maksymalizuj
 Maximized	Zmaksymalizowany
 Medium	Średni
 Mesh	Siatka
+Message	Komunikat
 MetalFX (Spatial - Fast)	MetalFX (przestrzenny - szybki)
 MetalFX (Temporal - Slow)	MetalFX (czasowy - wolny)
 Metallic	Metaliczny
@@ -476,6 +484,7 @@ Nothing closes this space in	Nic nie zamyka tej przestrzeni
 Nothing is connected to this node's signals	Żadne sygnały tego węzła nie są połączone
 Nothing is selected	Nic nie jest zaznaczone
 Number	Liczba
+OK button	Przycisk OK
 Occlusion Culling Buffer	Bufor occlusion culling
 Off	Wyłączony
 Offset	Przesunięcie
@@ -487,6 +496,7 @@ Once (Fast)	Raz (szybki)
 One	Jeden
 One shot	Jednorazowo
 One way	Jednokierunkowy
+Only the view	Tylko widok
 Opaque Pre-Pass	Nieprzezroczyste przejście wstępne
 Open	Otwórz
 Open Any	Otwórz dowolny
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 podziały (wolny)
 Paint (B)	Malowanie (B)
 Paint tiles	Maluj kafelki
 Painting with the layer's colour	Malowanie kolorem warstwy
+Panorama	Panorama
 Parent	Rodzic
 Part of Nodalia · Creator	Część Nodalia · Creator
 Particles	Cząsteczki
@@ -519,6 +530,8 @@ Password	Hasło
 Paste inside	Wklej do środka
 Path	Ścieżka
 Pausable	Można wstrzymać
+Pause or resume the game	Wstrzymaj lub wznów grę
+Performance	Wydajność
 Perspective	Perspektywa
 Phone	Telefon
 Physics	Fizyka
@@ -539,6 +552,8 @@ Polite	Uprzejmy
 Polygon	Wielokąt
 Position	Pozycja
 Preferences	Ustawienia
+Pressed by sliding in	Naciskany przez przesunięcie
+Pressed texture	Tekstura po naciśnięciu
 Project	Projekt
 Project name	Nazwa projektu
 Project settings	Ustawienia projektu
@@ -611,6 +626,7 @@ Saved {}	Zapisano {}
 Scale	Skala
 Scene	Scena
 Scene Luminance	Jasność sceny
+Scene dock	Panel sceny
 Scene file	Plik sceny
 Scene inside	Scena wewnątrz
 Scene settings	Ustawienia sceny
@@ -655,6 +671,7 @@ Slowest	Najwolniej
 Smallest	Najmniejszy
 Smart	Inteligentny
 Smooth	Gładki
+Smooth curve	Gładka krzywa
 Snap to the grid while dragging	Przyciągaj do siatki podczas przeciągania
 Softness	Miękkość
 Solid	Bryła
@@ -693,6 +710,7 @@ Subtract	Odejmij
 Subtraction	Odejmowanie
 Surface	Powierzchnia
 Surround	Dźwięk przestrzenny
+Swap the docks	Zamień panele
 Swing	Wahadło
 System	System
 Tab to write it	Tab, aby to wpisać
@@ -707,6 +725,7 @@ The engine calls	Silnik wywołuje
 The export stopped	Eksport został zatrzymany
 The first thing between two points	Pierwsza rzecz między dwoma punktami
 The function {} is written twice	Funkcja {} jest zapisana dwa razy
+The game's language	Język gry
 The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
@@ -721,6 +740,7 @@ The text of this field changes	Tekst w tym polu się zmienia
 The tile sheet is not loaded	Arkusz kafelków nie jest wczytany
 The tile sheet is smaller than one tile	Arkusz kafelków jest mniejszy niż jeden kafelek
 The tile sheet is too large to show	Arkusz kafelków jest za duży, by go pokazać
+The words of a key in the game's language	Tekst klucza w języku gry
 Theme	Motyw
 There are too many models with that name	Jest zbyt wiele modeli o tej nazwie
 There is already a file with that name	Plik o tej nazwie już istnieje
@@ -744,6 +764,7 @@ Tiles	Kafelki
 Timeline	Oś czasu
 Timer	Licznik czasu
 Tint	Odcień
+Title	Tytuł
 To	Do
 Toggle	Przełącz
 Tone curve	Krzywa tonalna
@@ -756,9 +777,11 @@ Top edge	Górna krawędź
 Top margin	Górny margines
 Top radius	Górny promień
 Top to Bottom	Od góry do dołu
+Touch button	Przycisk dotykowy
 TouchScreen Only	Tylko ekran dotykowy
 Trails	Ślady
 Transform	Transformacja
+Translations	Tłumaczenia
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa
@@ -786,6 +809,7 @@ Version {}	Wersja {}
 Vertical	Pionowy
 Vertical Resize	Zmiana rozmiaru w pionie
 Vertical Split	Podział pionowy
+View	Widok
 View Depth	Głębia widoku
 Viewport	Viewport
 Visible	Widoczny
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Czy postać stoi na podłodze
 Whether an action is held	Czy akcja jest przytrzymana
 Whether an action was just pressed	Czy akcja właśnie została wciśnięta
 Whether an action was just released	Czy akcja właśnie została zwolniona
+Whether the game is paused	Czy gra jest wstrzymana
 Whether there is a node there	Czy tam jest węzeł
 While playing, {}	Podczas odtwarzania, {}
 Width	Szerokość
@@ -849,9 +874,11 @@ expected an expression	oczekiwano wyrażenia
 expected the end of the statement	oczekiwano końca instrukcji
 files	pliki
 functions can only be defined at the top level	funkcje można definiować tylko na najwyższym poziomie
+game	gra
 integer is too large	liczba całkowita jest za duża
 missing `}`	brak `}`
 nested too deeply	zbyt głębokie zagnieżdżenie
+nodes	węzłów
 notes	notatki
 script is too large	skrypt jest za duży
 string literal is too long	literał tekstowy jest za długi

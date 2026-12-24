@@ -330,3 +330,51 @@ let h = [has(a, "higo"), has("hola", "ol"), starts_with("hola", "ho"), ends_with
         assert!(run(bad).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn classes_make_objects_with_fields_methods_and_a_base() {
+    let src = "class Enemy {\n let health = 10\n let name = \"orc\"\n \
+               fn hit(damage) { self.health -= damage\n return self.health }\n \
+               fn kind() { return \"enemy\" }\n fn say() { return self.kind() }\n}\n\
+               class Boss extends Enemy {\n let phase = 1\n \
+               fn init(health) { self.health = health }\n fn kind() { return \"boss\" }\n}\n\
+               let a = Enemy()\nlet left = a.hit(3)\nlet b = a\nb.hit(1)\n\
+               let foes = [Boss(50)]\nfoes[0].hit(5)\n\
+               let r = [left, a.health, b.health, foes[0].health, foes[0].phase, foes[0].say(), a.say(), a[\"class\"]]";
+    let vm = run(src).unwrap();
+    let int = Variant::Int;
+    let text = |t: &str| Variant::Str(t.into());
+    assert_eq!(
+        vm.global("r"),
+        Some(&Variant::Array(vec![
+            int(7),
+            int(7),
+            int(6),
+            int(45),
+            int(1),
+            text("boss"),
+            text("enemy"),
+            text("Enemy"),
+        ]))
+    );
+}
+
+#[test]
+fn mistakes_with_classes_are_said() {
+    let said = |src: &str| run(src).map(|_| ()).unwrap_err().message;
+    assert_eq!(
+        said("class A { }\nlet a = A(1)"),
+        "`A` has no `init`, so it takes no arguments"
+    );
+    assert_eq!(said("class A { }\nA().jump()"), "`A` has no method `jump`");
+    assert_eq!(said("let n = 1\nn.jump()"), "a int has no method `jump`");
+    assert_eq!(said("class A extends B { }\nA()"), "unknown class `B`");
+    assert_eq!(
+        said("class A extends B { }\nclass B extends A { }\nA()"),
+        "classes extend each other"
+    );
+    assert_eq!(
+        said("class A { fn f() { self.f() } }\nA().f()"),
+        "calls are nested too deeply"
+    );
+}

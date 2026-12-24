@@ -19,6 +19,7 @@
 A body or area comes into this area	物体或区域进入此区域
 A body or area leaves this area	物体或区域离开此区域
 A direction from four actions	四个动作中的一个方向
+A filter, echo or reverb on a bus	总线上的滤波、回声或混响
 A number at random between two	两个数之间的随机数
 A scene cannot hold itself	场景不能包含它自己
 A script can call	脚本可以调用
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	关于 {}
 Absolute	绝对
 Accessibility	无障碍
+Action	动作
 Active	活动
 Add	添加
 Add Upward Velocity	添加向上速度
@@ -123,6 +125,7 @@ Camera	摄像机
 Can Drop	可放置
 Can be seen	可见
 Cancel	取消
+Cancel button	取消按钮
 Cannot find the editor's folder	找不到编辑器文件夹
 Canvas Items	画布项
 Capsule	胶囊体
@@ -142,6 +145,7 @@ Centered	居中
 Centred	居中
 Centred and expand	居中并扩展
 Change a property of a node	更改节点的属性
+Change the game's language	更改游戏语言
 Character	角色
 Characters After Shaping	整形后的字符
 Characters Before Shaping	整形前的字符
@@ -181,6 +185,7 @@ Counter Clockwise	逆时针
 Cover	覆盖
 Create an animation to move the nodes beside this player	创建动画，使节点随此播放器一起移动
 Cross	十字
+Cross-fade (s)	交叉淡化（秒）
 Cube	立方体
 Cubic	三次
 Custom	自定义
@@ -202,6 +207,7 @@ Delete key	删除关键帧
 Dependencies	依赖项
 Depth	深度
 Desktop	桌面
+Dialog	对话框
 Directed Points	定向点
 Direction	方向
 Directional Shadow Map	定向阴影贴图
@@ -324,6 +330,7 @@ Grounded	落地
 Group name	分组名称
 Groups	分组
 HCenter Wide	水平居中，宽
+Hears here	在此收听
 Height	高度
 Height Controls Width	高度决定宽度
 Help	帮助
@@ -425,6 +432,7 @@ Maximize First	优先最大化
 Maximized	已最大化
 Medium	中
 Mesh	网格
+Message	消息
 MetalFX (Spatial - Fast)	MetalFX（空间 - 快）
 MetalFX (Temporal - Slow)	MetalFX（时间 - 慢）
 Metallic	金属
@@ -476,6 +484,7 @@ Nothing closes this space in	没有东西能封闭此空间
 Nothing is connected to this node's signals	此节点的信号未连接任何内容
 Nothing is selected	未选择任何内容
 Number	数字
+OK button	确定按钮
 Occlusion Culling Buffer	遮挡剔除缓冲区
 Off	关
 Offset	偏移
@@ -487,6 +496,7 @@ Once (Fast)	一次（快）
 One	一
 One shot	单次
 One way	单向
+Only the view	仅视图
 Opaque Pre-Pass	不透明预通道
 Open	打开
 Open Any	打开任意
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 分割（慢）
 Paint (B)	绘制 (B)
 Paint tiles	绘制瓦片
 Painting with the layer's colour	使用图层颜色绘制
+Panorama	全景图
 Parent	父级
 Part of Nodalia · Creator	Nodalia · Creator 的一部分
 Particles	粒子
@@ -519,6 +530,8 @@ Password	密码
 Paste inside	粘贴到内部
 Path	路径
 Pausable	可暂停
+Pause or resume the game	暂停或继续游戏
+Performance	性能
 Perspective	透视
 Phone	手机
 Physics	物理
@@ -539,6 +552,8 @@ Polite	礼貌
 Polygon	多边形
 Position	位置
 Preferences	偏好设置
+Pressed by sliding in	滑入即按下
+Pressed texture	按下时的纹理
 Project	项目
 Project name	项目名称
 Project settings	项目设置
@@ -611,6 +626,7 @@ Saved {}	已保存 {}
 Scale	缩放
 Scene	场景
 Scene Luminance	场景亮度
+Scene dock	场景面板
 Scene file	场景文件
 Scene inside	场景内
 Scene settings	场景设置
@@ -655,6 +671,7 @@ Slowest	最慢
 Smallest	最小
 Smart	智能
 Smooth	平滑
+Smooth curve	平滑曲线
 Snap to the grid while dragging	拖动时对齐网格
 Softness	柔软度
 Solid	实体
@@ -693,6 +710,7 @@ Subtract	减去
 Subtraction	减法
 Surface	表面
 Surround	环绕
+Swap the docks	交换两侧面板
 Swing	摆动
 System	系统
 Tab to write it	按 Tab 键开始输入
@@ -707,6 +725,7 @@ The engine calls	引擎调用
 The export stopped	导出已停止
 The first thing between two points	两点之间的第一个相交
 The function {} is written twice	函数 {} 被写了两次
+The game's language	游戏语言
 The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
 The model's name cannot be used in a project	模型名称不能在项目中使用
@@ -721,6 +740,7 @@ The text of this field changes	此字段的文本发生了变化
 The tile sheet is not loaded	瓦片集未加载
 The tile sheet is smaller than one tile	瓦片集小于一个瓦片
 The tile sheet is too large to show	瓦片集太大，无法显示
+The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
 There are too many models with that name	同名模型太多
 There is already a file with that name	已存在同名文件
@@ -744,6 +764,7 @@ Tiles	瓦片
 Timeline	时间轴
 Timer	计时器
 Tint	色调
+Title	标题
 To	到
 Toggle	切换
 Tone curve	色调曲线
@@ -756,9 +777,11 @@ Top edge	顶边
 Top margin	上边距
 Top radius	顶部半径
 Top to Bottom	从上到下
+Touch button	触摸按钮
 TouchScreen Only	仅触摸屏
 Trails	轨迹
 Transform	变换
+Translations	翻译
 Trim Characters	修剪字符
 Trim Nothing	不修剪
 Trim Words	修剪单词
@@ -786,6 +809,7 @@ Version {}	版本 {}
 Vertical	垂直
 Vertical Resize	垂直调整大小
 Vertical Split	垂直分割
+View	视图
 View Depth	视图深度
 Viewport	视口
 Visible	可见
@@ -811,6 +835,7 @@ Whether a character stands on the floor	角色是否站在地面上
 Whether an action is held	动作是否处于按住状态
 Whether an action was just pressed	动作是否刚刚被按下
 Whether an action was just released	动作是否刚刚被释放
+Whether the game is paused	游戏是否已暂停
 Whether there is a node there	那里是否有节点
 While playing, {}	播放时，{}
 Width	宽度
@@ -849,9 +874,11 @@ expected an expression	应为表达式
 expected the end of the statement	应为语句结束
 files	文件
 functions can only be defined at the top level	函数只能在顶层定义
+game	游戏
 integer is too large	整数太大
 missing `}`	缺少 `}`
 nested too deeply	嵌套过深
+nodes	节点
 notes	注释
 script is too large	脚本太大
 string literal is too long	字符串字面量太长

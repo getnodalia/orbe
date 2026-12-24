@@ -19,6 +19,7 @@
 A body or area comes into this area	Tijelo ili područje ulazi u ovo područje
 A body or area leaves this area	Tijelo ili područje napušta ovo područje
 A direction from four actions	Smjer iz četiri radnje
+A filter, echo or reverb on a bus	Filter, eho ili reverb na sabirnici
 A number at random between two	Nasumičan broj između dva
 A scene cannot hold itself	Scena ne može sadržavati samu sebe
 A script can call	Skripta može pozvati
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	O programu {}
 Absolute	Apsolutno
 Accessibility	Pristupačnost
+Action	Akcija
 Active	Aktivno
 Add	Dodaj
 Add Upward Velocity	Dodaj uzlaznu brzinu
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Može se ispustiti
 Can be seen	Može se vidjeti
 Cancel	Otkaži
+Cancel button	Dugme Otkaži
 Cannot find the editor's folder	Ne mogu pronaći fasciklu uređivača
 Canvas Items	Stavke platna
 Capsule	Kapsula
@@ -142,6 +145,7 @@ Centered	Centrirano
 Centred	Centrirano
 Centred and expand	Centrirano i prošireno
 Change a property of a node	Promijeni svojstvo čvora
+Change the game's language	Promijeni jezik igre
 Character	Znak
 Characters After Shaping	Znakovi nakon oblikovanja
 Characters Before Shaping	Znakovi prije oblikovanja
@@ -181,6 +185,7 @@ Counter Clockwise	Suprotno od kazaljke na satu
 Cover	Pokrivanje
 Create an animation to move the nodes beside this player	Napravi animaciju za pomjeranje čvorova pored ovog igrača
 Cross	Krst
+Cross-fade (s)	Pretapanje (s)
 Cube	Kocka
 Cubic	Kubno
 Custom	Prilagođeno
@@ -202,6 +207,7 @@ Delete key	Obriši ključ
 Dependencies	Zavisnosti
 Depth	Dubina
 Desktop	Radna površina
+Dialog	Dijalog
 Directed Points	Usmjerene tačke
 Direction	Smjer
 Directional Shadow Map	Mapa sjene usmjerenog svjetla
@@ -324,6 +330,7 @@ Grounded	Na tlu
 Group name	Naziv grupe
 Groups	Grupe
 HCenter Wide	Centrirano horizontalno široko
+Hears here	Sluša odavde
 Height	Visina
 Height Controls Width	Visina određuje širinu
 Help	Pomoć
@@ -425,6 +432,7 @@ Maximize First	Prvo maksimiziraj
 Maximized	Maksimizirano
 Medium	Srednje
 Mesh	Mreža
+Message	Poruka
 MetalFX (Spatial - Fast)	MetalFX (prostorni - brzo)
 MetalFX (Temporal - Slow)	MetalFX (vremenski - sporo)
 Metallic	Metalik
@@ -476,6 +484,7 @@ Nothing closes this space in	Ništa ne zatvara ovaj prostor
 Nothing is connected to this node's signals	Ništa nije povezano sa signalima ovog čvora
 Nothing is selected	Ništa nije odabrano
 Number	Broj
+OK button	Dugme U redu
 Occlusion Culling Buffer	Bafer za odbacivanje zaklonjenog
 Off	Isključeno
 Offset	Pomak
@@ -487,6 +496,7 @@ Once (Fast)	Jednom (brzo)
 One	Jedan
 One shot	Jednokratno
 One way	Jednosmjerno
+Only the view	Samo prikaz
 Opaque Pre-Pass	Pretprolaz neprozirnih
 Open	Otvori
 Open Any	Otvori bilo koji
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 podjele (sporo)
 Paint (B)	Boja (B)
 Paint tiles	Oboji pločice
 Painting with the layer's colour	Boja sloja
+Panorama	Panorama
 Parent	Roditelj
 Part of Nodalia · Creator	Dio Nodalia · Creator
 Particles	Čestice
@@ -519,6 +530,8 @@ Password	Lozinka
 Paste inside	Zalijepi unutra
 Path	Putanja
 Pausable	Može se pauzirati
+Pause or resume the game	Pauziraj ili nastavi igru
+Performance	Performanse
 Perspective	Perspektiva
 Phone	Telefon
 Physics	Fizika
@@ -539,6 +552,8 @@ Polite	Uljudno
 Polygon	Poligon
 Position	Pozicija
 Preferences	Postavke
+Pressed by sliding in	Pritiska se prevlačenjem
+Pressed texture	Tekstura kad je pritisnuto
 Project	Projekat
 Project name	Naziv projekta
 Project settings	Postavke projekta
@@ -611,6 +626,7 @@ Saved {}	Sačuvano: {}
 Scale	Skala
 Scene	Scena
 Scene Luminance	Osvjetljenost scene
+Scene dock	Panel scene
 Scene file	Datoteka scene
 Scene inside	Scena unutra
 Scene settings	Postavke scene
@@ -655,6 +671,7 @@ Slowest	Najsporije
 Smallest	Najmanje
 Smart	Pametno
 Smooth	Glatko
+Smooth curve	Glatka kriva
 Snap to the grid while dragging	Pri prevlačenju hvataj za mrežu
 Softness	Mekoća
 Solid	Čvrsto
@@ -693,6 +710,7 @@ Subtract	Oduzmi
 Subtraction	Oduzimanje
 Surface	Površina
 Surround	Okruži
+Swap the docks	Zamijeni panele
 Swing	Njihanje
 System	Sistem
 Tab to write it	Tab za pisanje
@@ -707,6 +725,7 @@ The engine calls	Motor poziva
 The export stopped	Izvoz je zaustavljen
 The first thing between two points	Prvo između dvije tačke
 The function {} is written twice	Funkcija {} je napisana dvaput
+The game's language	Jezik igre
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
 The model's name cannot be used in a project	Naziv modela ne može se koristiti u projektu
@@ -721,6 +740,7 @@ The text of this field changes	Tekst ovog polja se mijenja
 The tile sheet is not loaded	List s pločicama nije učitan
 The tile sheet is smaller than one tile	List s pločicama je manji od jedne pločice
 The tile sheet is too large to show	List s pločicama je prevelik za prikaz
+The words of a key in the game's language	Riječi ključa na jeziku igre
 Theme	Tema
 There are too many models with that name	Previše je modela s tim nazivom
 There is already a file with that name	Datoteka s tim nazivom već postoji
@@ -744,6 +764,7 @@ Tiles	Pločice
 Timeline	Vremenska linija
 Timer	Tajmer
 Tint	Nijansa
+Title	Naslov
 To	Do
 Toggle	Prebaci
 Tone curve	Tonska krivulja
@@ -756,9 +777,11 @@ Top edge	Gornja ivica
 Top margin	Gornja margina
 Top radius	Gornji radijus
 Top to Bottom	Od vrha do dna
+Touch button	Dugme na dodir
 TouchScreen Only	Samo ekran osjetljiv na dodir
 Trails	Tragovi
 Transform	Transformacija
+Translations	Prijevodi
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
@@ -786,6 +809,7 @@ Version {}	Verzija {}
 Vertical	Vertikalno
 Vertical Resize	Vertikalno mijenjanje veličine
 Vertical Split	Vertikalna podjela
+View	Prikaz
 View Depth	Dubina prikaza
 Viewport	Prikaz
 Visible	Vidljivo
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Da li lik stoji na podu
 Whether an action is held	Da li je radnja držana
 Whether an action was just pressed	Da li je radnja upravo pritisnuta
 Whether an action was just released	Da li je radnja upravo otpuštena
+Whether the game is paused	Da li je igra pauzirana
 Whether there is a node there	Da li tu postoji čvor
 While playing, {}	Dok se reprodukuje, {}
 Width	Širina
@@ -849,9 +874,11 @@ expected an expression	očekivan izraz
 expected the end of the statement	očekivan kraj naredbe
 files	datoteke
 functions can only be defined at the top level	funkcije se mogu definisati samo na najvišem nivou
+game	igra
 integer is too large	cijeli broj je prevelik
 missing `}`	nedostaje `}`
 nested too deeply	preduboko ugniježđeno
+nodes	čvorovi
 notes	bilješke
 script is too large	skripta je prevelika
 string literal is too long	string literal je predugačak

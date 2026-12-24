@@ -263,6 +263,9 @@ pub fn guide(tree: &SceneTree, node: Handle<Node>) -> Option<Guide> {
         }
         "Path2D" => {
             let mut points = collision::points(tree, node, "points");
+            if on("smooth", false) {
+                points = orbe_math::smooth2(&points, on("closed", false));
+            }
             if on("closed", false) {
                 points.extend(points.first().copied());
             }

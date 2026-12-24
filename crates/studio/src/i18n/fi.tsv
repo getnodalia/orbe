@@ -19,6 +19,7 @@
 A body or area comes into this area	Kappale tai alue tulee tälle alueelle
 A body or area leaves this area	Kappale tai alue poistuu tältä alueelta
 A direction from four actions	Suunta neljästä toiminnosta
+A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
 A number at random between two	Satunnaisluku kahden välillä
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Tietoja: {}
 Absolute	Absoluuttinen
 Accessibility	Saavutettavuus
+Action	Toiminto
 Active	Aktiivinen
 Add	Lisää
 Add Upward Velocity	Lisää nousunopeus
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Voi pudottaa
 Can be seen	Voidaan nähdä
 Cancel	Peruuta
+Cancel button	Peruuta-painike
 Cannot find the editor's folder	Editorin kansiota ei löydy
 Canvas Items	Canvas-kohteet
 Capsule	Kapseli
@@ -142,6 +145,7 @@ Centered	Keskitetty
 Centred	Keskitetty
 Centred and expand	Keskitetty ja laajenna
 Change a property of a node	Muuta solmun ominaisuutta
+Change the game's language	Vaihda pelin kieli
 Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
 Characters Before Shaping	Merkit ennen muotoilua
@@ -181,6 +185,7 @@ Counter Clockwise	Vastapäivään
 Cover	Peitto
 Create an animation to move the nodes beside this player	Luo animaatio, joka siirtää solmuja tämän soittimen vierellä
 Cross	Risti
+Cross-fade (s)	Ristihäivytys (s)
 Cube	Kuutio
 Cubic	Kuutiollinen
 Custom	Mukautettu
@@ -202,6 +207,7 @@ Delete key	Poista avain
 Dependencies	Riippuvuudet
 Depth	Syvyys
 Desktop	Työpöytä
+Dialog	Valintaikkuna
 Directed Points	Suunnatut pisteet
 Direction	Suunta
 Directional Shadow Map	Suuntavalon varjokartta
@@ -324,6 +330,7 @@ Grounded	Maassa
 Group name	Ryhmän nimi
 Groups	Ryhmät
 HCenter Wide	Keskitetty vaakasuunnassa leveä
+Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
 Help	Ohje
@@ -425,6 +432,7 @@ Maximize First	Suurenna ensin
 Maximized	Suurennettu
 Medium	Keskikokoinen
 Mesh	Verkko
+Message	Viesti
 MetalFX (Spatial - Fast)	MetalFX (avaruudellinen – nopea)
 MetalFX (Temporal - Slow)	MetalFX (ajallinen – hidas)
 Metallic	Metallinen
@@ -476,6 +484,7 @@ Nothing closes this space in	Mikään ei sulje tätä tilaa
 Nothing is connected to this node's signals	Mikään ei ole yhdistetty tämän solmun signaaleihin
 Nothing is selected	Mitään ei ole valittu
 Number	Luku
+OK button	OK-painike
 Occlusion Culling Buffer	Peittymisen karsintapuskuri
 Off	Pois
 Offset	Siirtymä
@@ -487,6 +496,7 @@ Once (Fast)	Kerran (nopea)
 One	Yksi
 One shot	Yksittäinen
 One way	Yksisuuntainen
+Only the view	Vain näkymä
 Opaque Pre-Pass	Peittävien esiohitus
 Open	Avaa
 Open Any	Avaa mikä tahansa
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 jakoa (hidas)
 Paint (B)	Maalaa (B)
 Paint tiles	Maalaa laattoja
 Painting with the layer's colour	Maalaus tason värillä
+Panorama	Panoraama
 Parent	Vanhempi
 Part of Nodalia · Creator	Osa Nodaliaa · Creator
 Particles	Hiukkaset
@@ -519,6 +530,8 @@ Password	Salasana
 Paste inside	Liitä sisään
 Path	Polku
 Pausable	Voidaan keskeyttää
+Pause or resume the game	Keskeytä tai jatka peliä
+Performance	Suorituskyky
 Perspective	Perspektiivi
 Phone	Puhelin
 Physics	Fysiikka
@@ -539,6 +552,8 @@ Polite	Kohtelias
 Polygon	Monikulmio
 Position	Sijainti
 Preferences	Asetukset
+Pressed by sliding in	Painuu liu'uttamalla
+Pressed texture	Painetun kuva
 Project	Projekti
 Project name	Projektin nimi
 Project settings	Projektiasetukset
@@ -611,6 +626,7 @@ Saved {}	Tallennettu: {}
 Scale	Mittakaava
 Scene	Kohtaus
 Scene Luminance	Kohtauksen kirkkaus
+Scene dock	Näkymäpaneeli
 Scene file	Kohtaustiedosto
 Scene inside	Kohtaus sisällä
 Scene settings	Kohtauksen asetukset
@@ -655,6 +671,7 @@ Slowest	Hitain
 Smallest	Pienin
 Smart	Älykäs
 Smooth	Sileä
+Smooth curve	Sulava käyrä
 Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
 Softness	Pehmeys
 Solid	Kiinteä
@@ -693,6 +710,7 @@ Subtract	Vähennä
 Subtraction	Vähennyslasku
 Surface	Pinta
 Surround	Ympäröi
+Swap the docks	Vaihda paneelit päittäin
 Swing	Heilahdus
 System	Järjestelmä
 Tab to write it	Tab kirjoittaaksesi sen
@@ -707,6 +725,7 @@ The engine calls	Moottori kutsuu
 The export stopped	Vienti pysähtyi
 The first thing between two points	Ensimmäinen asia kahden pisteen välillä
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
+The game's language	Pelin kieli
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
@@ -721,6 +740,7 @@ The text of this field changes	Tämän kentän teksti muuttuu
 The tile sheet is not loaded	Laattalevy ei ole ladattu
 The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
 The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
+The words of a key in the game's language	Avaimen teksti pelin kielellä
 Theme	Teema
 There are too many models with that name	Samalla nimellä on liian monta mallia
 There is already a file with that name	Samanniminen tiedosto on jo olemassa
@@ -744,6 +764,7 @@ Tiles	Laatat
 Timeline	Aikajana
 Timer	Ajastin
 Tint	Sävytys
+Title	Otsikko
 To	Kohteeseen
 Toggle	Vaihda
 Tone curve	Sävykäyrä
@@ -756,9 +777,11 @@ Top edge	Yläreuna
 Top margin	Yläreuna
 Top radius	Yläsäde
 Top to Bottom	Ylhäältä alas
+Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
 Trails	Jäljet
 Transform	Muunnos
+Translations	Käännökset
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
@@ -786,6 +809,7 @@ Version {}	Versio {}
 Vertical	Pysty
 Vertical Resize	Pystysuuntainen koon muutos
 Vertical Split	Pystysuuntainen jako
+View	Näytä
 View Depth	Näkymän syvyys
 Viewport	Näkymä
 Visible	Näkyvissä
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Seisooko hahmo maassa
 Whether an action is held	Onko toiminto pidettynä
 Whether an action was just pressed	Onko toiminto juuri painettu
 Whether an action was just released	Onko toiminto juuri vapautettu
+Whether the game is paused	Onko peli keskeytetty
 Whether there is a node there	Onko siellä solmu
 While playing, {}	Toiston aikana, {}
 Width	Leveys
@@ -849,9 +874,11 @@ expected an expression	odotettiin lauseketta
 expected the end of the statement	odotettiin lauseen loppua
 files	tiedostot
 functions can only be defined at the top level	funktioita voi määritellä vain ylimmällä tasolla
+game	peli
 integer is too large	kokonaisluku on liian suuri
 missing `}`	puuttuu `}`
 nested too deeply	liian syvälle sisennetty
+nodes	solmua
 notes	muistiinpanot
 script is too large	skripti on liian suuri
 string literal is too long	merkkijonoliteraali on liian pitkä

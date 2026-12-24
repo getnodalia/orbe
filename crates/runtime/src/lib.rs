@@ -49,6 +49,7 @@ mod joints;
 mod motion;
 mod navigation;
 mod network;
+mod pause;
 mod rays;
 mod remote;
 mod rows;
@@ -59,6 +60,8 @@ mod space;
 mod spawning;
 mod tiles;
 mod timers;
+mod touch;
+mod translations;
 mod tweens;
 mod vehicles;
 mod writing;
@@ -89,6 +92,7 @@ use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 use std::collections::{BTreeMap, BTreeSet};
 use timers::Timers;
+pub use translations::Translations;
 
 /// Most scripted nodes a game may run.
 pub const MAX_SCRIPTS: usize = 10_000;
@@ -168,6 +172,12 @@ pub struct Game {
     saves: saves::Saves,
     shaper: Option<Shaper>,
     net: orbe_net::Net,
+    translations: Translations,
+    /// The language `tr` answers in; empty says the first one of the file.
+    locale: String,
+    /// Whether `pause(true)` holds the game.
+    paused: bool,
+    touch: touch::Touch,
 }
 
 /// The view of the game a running script gets.
@@ -187,6 +197,9 @@ struct NodeHost<'a> {
     saves: &'a mut saves::Saves,
     sounds: &'a mut Sounds,
     net: &'a mut orbe_net::Net,
+    translations: &'a Translations,
+    locale: &'a mut String,
+    paused: &'a mut bool,
     time: f64,
     /// How long the call being made is for.
     delta: f64,
@@ -355,6 +368,42 @@ impl Host for NodeHost<'_> {
                         .map_err(|e| format!("set_bus_volume: {e}")),
                 )
             }
+            ("set_bus_effect", 3) => {
+                let (Some(Variant::Str(bus)), Some(Variant::Str(effect)), Some(value)) =
+                    (args.first(), args.get(1), args.get(2).and_then(number))
+                else {
+                    return bad();
+                };
+                Some(
+                    self.sounds
+                        .set_effect(bus, effect, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_bus_effect: {e}")),
+                )
+            }
+            ("tr", 1) => {
+                let Some(Variant::Str(key)) = args.first() else {
+                    return bad();
+                };
+                let said = self.translations.text(key, self.locale).to_string();
+                Some(Ok(Variant::Str(said)))
+            }
+            ("set_locale", 1) => {
+                let Some(Variant::Str(code)) = args.first() else {
+                    return bad();
+                };
+                self.locale.clone_from(code);
+                Some(Ok(Variant::Nil))
+            }
+            ("locale", 0) => Some(Ok(Variant::Str(self.locale.clone()))),
+            ("pause", 1) => {
+                let Some(Variant::Bool(on)) = args.first() else {
+                    return bad();
+                };
+                *self.paused = *on;
+                Some(Ok(Variant::Nil))
+            }
+            ("paused", 0) => Some(Ok(Variant::Bool(*self.paused))),
             ("bus_volume", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
@@ -604,6 +653,22 @@ impl Game {
         self.shaper = Some(shaper);
     }
 
+    /// Gives `tr` the words of the game.
+    pub fn set_translations(&mut self, translations: Translations) {
+        self.translations = translations;
+    }
+
+    /// The language `tr` answers in, such as `es` or `pt_BR`.
+    pub fn set_locale(&mut self, code: &str) {
+        self.locale = code.to_string();
+    }
+
+    /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
+    /// that are as big as their picture.
+    pub fn set_picture_size(&mut self, path: &str, width: f32, height: f32) {
+        self.touch.set_picture(path, Vec2::new(width, height));
+    }
+
     /// Says how long the animations of the models last, so that one that does not loop can
     /// stop and call `_animation_finished`.
     pub fn set_model_clips(&mut self, clips: ClipLengths) {
@@ -625,6 +690,10 @@ impl Game {
             clips: ClipLengths::new(),
             carry: 0.0,
             sounds: Sounds::default(),
+            translations: Translations::default(),
+            locale: String::new(),
+            paused: false,
+            touch: touch::Touch::default(),
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
@@ -933,28 +1002,43 @@ impl Game {
             self.attach(h);
         }
         let mail = std::mem::take(&mut self.orders.mail);
+        let still = pause::stopped(&self.tree, self.paused);
         {
             let Game { tree, players, .. } = &mut *self;
             players.retain_mut(|p| {
                 if tree.node(p.root).is_none() {
                     return false;
                 }
+                if still.contains(&p.root) {
+                    return true;
+                }
                 p.player.advance(step);
                 p.player.apply(tree, p.root);
                 p.player.playing()
             });
         }
-        let due = self.tweens.step(&mut self.tree, step.into());
-        let mut called = self.animations.step(&mut self.tree, step);
+        let due = self.tweens.step(&mut self.tree, step.into(), &still);
+        let mut called = self.animations.step(&mut self.tree, step, &still);
         called.extend(due.into_iter().map(|(node, name)| animation::Called {
             node,
             name,
             args: Vec::new(),
         }));
         called.extend(mail);
-        let fired = self.timers.step(&mut self.tree, dt);
+        let fired = self.timers.step(&mut self.tree, dt, &still);
         let typed = std::mem::take(&mut self.typed);
-        let signals = self.controls.step(
+        let (touched_signals, actions) = self.touch.step(
+            &mut self.tree,
+            &touch::Pointer {
+                input: &self.input,
+                world: self.pointer.unwrap_or(self.input.mouse_position()),
+                screen: self.input.mouse_position(),
+            },
+            &still,
+        );
+        // Before the scripts run, so they see the actions this update.
+        self.input.hold_actions(actions);
+        let mut signals = self.controls.step(
             &mut self.tree,
             &Frame {
                 input: &self.input,
@@ -967,16 +1051,24 @@ impl Game {
                 chord: self.chord.take(),
                 seen: self.seen,
                 measure,
+                still: &still,
             },
         );
+        signals.extend(touched_signals);
         remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
-            orbe_particles::advance(&mut self.tree, h, dt);
+            if !still.contains(&h) {
+                orbe_particles::advance(&mut self.tree, h, dt);
+            }
         }
-        let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen);
+        let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen, &still);
         let ended = self.animations.take_ended();
         moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
-        let found = self.navigation.step(&mut self.tree, step);
+        let found = if self.paused {
+            Vec::new()
+        } else {
+            self.navigation.step(&mut self.tree, step)
+        };
         let area_events = std::mem::take(&mut self.area_events);
         // What happened to a node also reaches whoever is connected to it.
         let mut heard = Vec::new();
@@ -1044,24 +1136,27 @@ impl Game {
                     vm.call(name, args, host)?;
                 }
             }
-            if vm.has_function("_process") {
+            if vm.has_function("_process") && !still.contains(&node) {
                 vm.call("_process", &[Variant::Float(dt)], host)?;
             }
             Ok(())
         });
         let mut touched = Vec::new();
         for _ in 0..self.due(dt) {
-            self.each_script(STEP, |_, _, vm, host| {
-                if vm.has_function("_physics_process") {
+            self.each_script(STEP, |node, _, vm, host| {
+                if vm.has_function("_physics_process") && !still.contains(&node) {
                     vm.call("_physics_process", &[Variant::Float(STEP)], host)?;
                 }
                 Ok(())
             });
-            touched.extend(self.flat.step(&mut self.tree));
-            vehicles::drive(&mut self.deep.bodies, &mut self.tree);
-            touched.extend(self.deep.step(&mut self.tree));
+            // The physics world stands still while the game is paused.
+            if !self.paused {
+                touched.extend(self.flat.step(&mut self.tree));
+                vehicles::drive(&mut self.deep.bodies, &mut self.tree);
+                touched.extend(self.deep.step(&mut self.tree));
+            }
         }
-        self.sounds.step(&mut self.tree, self.seen);
+        self.sounds.step(&mut self.tree, self.seen, &still);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);
@@ -1118,6 +1213,9 @@ impl Game {
                 saves: &mut self.saves,
                 sounds: &mut self.sounds,
                 net: &mut self.net,
+                translations: &self.translations,
+                locale: &mut self.locale,
+                paused: &mut self.paused,
                 time: self.time,
                 delta,
             };
@@ -1146,6 +1244,12 @@ impl Game {
     /// it was reached in is carried out to the end.
     pub fn take_stop(&mut self) -> Option<(String, Stop)> {
         self.stopped.take()
+    }
+
+    /// The bus effects scripts set since the last call, as bus, effect and value (zero takes
+    /// the effect off).
+    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_audio::Effect, f32)> {
+        self.sounds.take_effects()
     }
 
     /// The bus volumes scripts set since the last call, to be applied before the sounds.

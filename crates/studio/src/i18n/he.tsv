@@ -19,6 +19,7 @@
 A body or area comes into this area	גוף או אזור נכנס לאזור הזה
 A body or area leaves this area	גוף או אזור יוצא מהאזור הזה
 A direction from four actions	כיוון משילוב של ארבע פעולות
+A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
 A number at random between two	מספר אקראי בין שניים
 A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
 A script can call	סקריפט יכול לקרוא ל
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	אודות {}
 Absolute	מוחלט
 Accessibility	נגישות
+Action	פעולה
 Active	פעיל
 Add	הוספה
 Add Upward Velocity	הוספת מהירות כלפי מעלה
@@ -123,6 +125,7 @@ Camera	מצלמה
 Can Drop	ניתן להניח
 Can be seen	ניתן לראות
 Cancel	ביטול
+Cancel button	כפתור ביטול
 Cannot find the editor's folder	לא ניתן למצוא את תיקיית העורך
 Canvas Items	פריטי קנבס
 Capsule	קפסולה
@@ -142,6 +145,7 @@ Centered	ממורכז
 Centred	ממורכז
 Centred and expand	ממורכז והרחב
 Change a property of a node	שינוי מאפיין של צומת
+Change the game's language	שינוי שפת המשחק
 Character	תו
 Characters After Shaping	תווים אחרי עיצוב
 Characters Before Shaping	תווים לפני עיצוב
@@ -181,6 +185,7 @@ Counter Clockwise	נגד כיוון השעון
 Cover	כיסוי
 Create an animation to move the nodes beside this player	יצירת אנימציה שמזיזה את הצמתים ליד הנגן הזה
 Cross	צלב
+Cross-fade (s)	מעבר הדרגתי (שנ׳)
 Cube	קובייה
 Cubic	מעוקב
 Custom	מותאם אישית
@@ -202,6 +207,7 @@ Delete key	מחיקת מפתח
 Dependencies	תלויות
 Depth	עומק
 Desktop	שולחן עבודה
+Dialog	תיבת דו-שיח
 Directed Points	נקודות מכוונות
 Direction	כיוון
 Directional Shadow Map	מפת צללים כיוונית
@@ -324,6 +330,7 @@ Grounded	על הקרקע
 Group name	שם הקבוצה
 Groups	קבוצות
 HCenter Wide	מרכז אופקי רחב
+Hears here	שומע מכאן
 Height	גובה
 Height Controls Width	הגובה קובע את הרוחב
 Help	עזרה
@@ -425,6 +432,7 @@ Maximize First	הגדלה למקסימום קודם
 Maximized	מוגדל למקסימום
 Medium	בינוני
 Mesh	רשת
+Message	הודעה
 MetalFX (Spatial - Fast)	MetalFX (מרחבי - מהיר)
 MetalFX (Temporal - Slow)	MetalFX (זמני - איטי)
 Metallic	מתכתי
@@ -476,6 +484,7 @@ Nothing closes this space in	שום דבר לא סוגר את החלל הזה
 Nothing is connected to this node's signals	שום דבר לא מחובר לאותות של הצומת הזה
 Nothing is selected	לא נבחר דבר
 Number	מספר
+OK button	כפתור אישור
 Occlusion Culling Buffer	מאגר חיתוך הסתרות
 Off	כבוי
 Offset	היסט
@@ -487,6 +496,7 @@ Once (Fast)	פעם אחת (מהיר)
 One	אחד
 One shot	ירייה בודדת
 One way	חד־כיווני
+Only the view	רק התצוגה
 Opaque Pre-Pass	מעבר מקדים של אטומים
 Open	פתיחה
 Open Any	פתיחת כל אחד
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM עם 4 חלוקות (איטי)
 Paint (B)	צביעה (B)
 Paint tiles	צביעת אריחים
 Painting with the layer's colour	צביעה בצבע השכבה
+Panorama	פנורמה
 Parent	הורה
 Part of Nodalia · Creator	חלק מ־Nodalia · Creator
 Particles	חלקיקים
@@ -519,6 +530,8 @@ Password	סיסמה
 Paste inside	הדבקה בפנים
 Path	נתיב
 Pausable	ניתן להשהיה
+Pause or resume the game	השהיה או המשך של המשחק
+Performance	ביצועים
 Perspective	פרספקטיבה
 Phone	טלפון
 Physics	פיזיקה
@@ -539,6 +552,8 @@ Polite	מנומס
 Polygon	מצולע
 Position	מיקום
 Preferences	העדפות
+Pressed by sliding in	נלחץ בהחלקה פנימה
+Pressed texture	תמונה בלחיצה
 Project	פרויקט
 Project name	שם הפרויקט
 Project settings	הגדרות הפרויקט
@@ -611,6 +626,7 @@ Saved {}	נשמר: {}
 Scale	קנה מידה
 Scene	סצנה
 Scene Luminance	בהירות הסצנה
+Scene dock	לוח הסצנה
 Scene file	קובץ סצנה
 Scene inside	סצנה בתוך
 Scene settings	הגדרות הסצנה
@@ -655,6 +671,7 @@ Slowest	האיטי ביותר
 Smallest	הקטן ביותר
 Smart	חכם
 Smooth	חלק
+Smooth curve	עקומה חלקה
 Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
 Softness	רכות
 Solid	מלא
@@ -693,6 +710,7 @@ Subtract	חיסור
 Subtraction	חיסור
 Surface	משטח
 Surround	הקפה
+Swap the docks	החלפת צדדים בין הלוחות
 Swing	נדנוד
 System	מערכת
 Tab to write it	Tab לכתיבה
@@ -707,6 +725,7 @@ The engine calls	המנוע קורא ל
 The export stopped	הייצוא נעצר
 The first thing between two points	הראשון בין שתי נקודות
 The function {} is written twice	הפונקציה {} כתובה פעמיים
+The game's language	שפת המשחק
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
@@ -721,6 +740,7 @@ The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
 There are too many models with that name	יש יותר מדי מודלים בשם הזה
 There is already a file with that name	כבר יש קובץ בשם הזה
@@ -744,6 +764,7 @@ Tiles	אריחים
 Timeline	ציר זמן
 Timer	טיימר
 Tint	גוון
+Title	כותרת
 To	אל
 Toggle	מיתוג
 Tone curve	עקומת גוונים
@@ -756,9 +777,11 @@ Top edge	קצה עליון
 Top margin	שוליים עליונים
 Top radius	רדיוס עליון
 Top to Bottom	מלמעלה למטה
+Touch button	לחצן מגע
 TouchScreen Only	מסך מגע בלבד
 Trails	עקבות
 Transform	טרנספורמציה
+Translations	תרגומים
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
@@ -786,6 +809,7 @@ Version {}	גרסה {}
 Vertical	אנכי
 Vertical Resize	שינוי גודל אנכי
 Vertical Split	פיצול אנכי
+View	תצוגה
 View Depth	עומק תצוגה
 Viewport	חלון תצוגה
 Visible	גלוי
@@ -811,6 +835,7 @@ Whether a character stands on the floor	אם דמות עומדת על הקרקע
 Whether an action is held	אם הפעולה מוחזקת
 Whether an action was just pressed	אם הפעולה נלחצה זה עתה
 Whether an action was just released	אם הפעולה שוחררה זה עתה
+Whether the game is paused	האם המשחק מושהה
 Whether there is a node there	אם יש שם צומת
 While playing, {}	בזמן הניגון, {}
 Width	רוחב
@@ -849,9 +874,11 @@ expected an expression	צפוי ביטוי
 expected the end of the statement	צפוי סוף של הפקודה
 files	קבצים
 functions can only be defined at the top level	ניתן להגדיר פונקציות רק ברמה העליונה
+game	משחק
 integer is too large	המספר השלם גדול מדי
 missing `}`	חסר `}`
 nested too deeply	קינון עמוק מדי
+nodes	צמתים
 notes	הערות
 script is too large	הסקריפט גדול מדי
 string literal is too long	מחרוזת ליטרלית ארוכה מדי

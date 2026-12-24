@@ -19,6 +19,7 @@
 A body or area comes into this area	Тяло или област влиза в тази област
 A body or area leaves this area	Тяло или област напуска тази област
 A direction from four actions	Посока от четири действия
+A filter, echo or reverb on a bus	Филтър, ехо или реверберация на шина
 A number at random between two	Случайно число между две
 A scene cannot hold itself	Сцената не може да съдържа себе си
 A script can call	Скриптът може да извика
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Относно {}
 Absolute	Абсолютно
 Accessibility	Достъпност
+Action	Действие
 Active	Активен
 Add	Добави
 Add Upward Velocity	Добави възходяща скорост
@@ -123,6 +125,7 @@ Camera	Камера
 Can Drop	Може да се пусне
 Can be seen	Може да се види
 Cancel	Отказ
+Cancel button	Бутон за отказ
 Cannot find the editor's folder	Не може да се намери папката на редактора
 Canvas Items	Елементи на платното
 Capsule	Капсула
@@ -142,6 +145,7 @@ Centered	Центрирано
 Centred	Центрирано
 Centred and expand	Центрирано и разширено
 Change a property of a node	Промени свойство на възел
+Change the game's language	Смяна на езика на играта
 Character	Знак
 Characters After Shaping	Знаците след оформяне
 Characters Before Shaping	Знаците преди оформяне
@@ -181,6 +185,7 @@ Counter Clockwise	Обратно на часовниковата стрелка
 Cover	Покритие
 Create an animation to move the nodes beside this player	Създай анимация, която да премества възлите до този плейър
 Cross	Кръст
+Cross-fade (s)	Плавен преход (с)
 Cube	Куб
 Cubic	Кубичен
 Custom	Персонализиран
@@ -202,6 +207,7 @@ Delete key	Изтрий ключ
 Dependencies	Зависимости
 Depth	Дълбочина
 Desktop	Работен плот
+Dialog	Диалог
 Directed Points	Насочени точки
 Direction	Посока
 Directional Shadow Map	Карта на сенките с посока
@@ -324,6 +330,7 @@ Grounded	На земята
 Group name	Име на група
 Groups	Групи
 HCenter Wide	Централно хоризонтално широко
+Hears here	Чува оттук
 Height	Височина
 Height Controls Width	Височината определя ширината
 Help	Помощ
@@ -425,6 +432,7 @@ Maximize First	Първо максимизирай
 Maximized	Максимизиран
 Medium	Средно
 Mesh	Мрежа
+Message	Съобщение
 MetalFX (Spatial - Fast)	MetalFX (пространствен - бърз)
 MetalFX (Temporal - Slow)	MetalFX (времеви - бавен)
 Metallic	Метален
@@ -476,6 +484,7 @@ Nothing closes this space in	Нищо не затваря това простр�
 Nothing is connected to this node's signals	Нищо не е свързано със сигналите на този възел
 Nothing is selected	Нищо не е избрано
 Number	Число
+OK button	Бутон OK
 Occlusion Culling Buffer	Буфер за отсичане на закритото
 Off	Изключено
 Offset	Отместване
@@ -487,6 +496,7 @@ Once (Fast)	Веднъж (бързо)
 One	Едно
 One shot	Еднократно
 One way	Една посока
+Only the view	Само изгледът
 Opaque Pre-Pass	Предварителен проход на непрозрачното
 Open	Отвори
 Open Any	Отвори всеки
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM с 4 деления (бавно)
 Paint (B)	Боядисване (B)
 Paint tiles	Боядисване на плочки
 Painting with the layer's colour	Боядисване с цвета на слоя
+Panorama	Панорама
 Parent	Родител
 Part of Nodalia · Creator	Част от Nodalia · Creator
 Particles	Частици
@@ -519,6 +530,8 @@ Password	Парола
 Paste inside	Постави вътре
 Path	Път
 Pausable	Може да се постави на пауза
+Pause or resume the game	Поставяне на пауза или продължаване на играта
+Performance	Производителност
 Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
@@ -539,6 +552,8 @@ Polite	Учтив
 Polygon	Многоъгълник
 Position	Позиция
 Preferences	Предпочитания
+Pressed by sliding in	Натиска се с плъзгане
+Pressed texture	Текстура при натискане
 Project	Проект
 Project name	Име на проекта
 Project settings	Настройки на проекта
@@ -611,6 +626,7 @@ Saved {}	Запазено: {}
 Scale	Мащаб
 Scene	Сцена
 Scene Luminance	Яркост на сцената
+Scene dock	Панел на сцената
 Scene file	Файл на сцена
 Scene inside	Сцена вътре
 Scene settings	Настройки на сцената
@@ -655,6 +671,7 @@ Slowest	Най-бавно
 Smallest	Най-малко
 Smart	Умно
 Smooth	Гладко
+Smooth curve	Гладка крива
 Snap to the grid while dragging	Прилепване към мрежата при влачене
 Softness	Мекота
 Solid	Плътен
@@ -693,6 +710,7 @@ Subtract	Изваждане
 Subtraction	Изваждане
 Surface	Повърхност
 Surround	Заобикаляне
+Swap the docks	Размяна на панелите
 Swing	Люлеене
 System	Система
 Tab to write it	Tab за писане
@@ -707,6 +725,7 @@ The engine calls	Двигателят извиква
 The export stopped	Експортът спря
 The first thing between two points	Първото между две точки
 The function {} is written twice	Функцията {} е записана два пъти
+The game's language	Езикът на играта
 The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
 The model's name cannot be used in a project	Името на модела не може да се използва в проект
@@ -721,6 +740,7 @@ The text of this field changes	Текстът на полето се проме�
 The tile sheet is not loaded	Листът с плочки не е зареден
 The tile sheet is smaller than one tile	Листът с плочки е по-малък от една плочка
 The tile sheet is too large to show	Листът с плочки е твърде голям за показване
+The words of a key in the game's language	Думите на ключ на езика на играта
 Theme	Тема
 There are too many models with that name	Има твърде много модели с това име
 There is already a file with that name	Вече има файл с това име
@@ -744,6 +764,7 @@ Tiles	Плочки
 Timeline	Времева линия
 Timer	Таймер
 Tint	Оцветяване
+Title	Заглавие
 To	До
 Toggle	Превключвател
 Tone curve	Тонална крива
@@ -756,9 +777,11 @@ Top edge	Горен ръб
 Top margin	Горно поле
 Top radius	Горен радиус
 Top to Bottom	Отгоре надолу
+Touch button	Сензорен бутон
 TouchScreen Only	Само сензорен екран
 Trails	Следи
 Transform	Трансформация
+Translations	Преводи
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите
@@ -786,6 +809,7 @@ Version {}	Версия {}
 Vertical	Вертикално
 Vertical Resize	Вертикална промяна на размера
 Vertical Split	Вертикално разделяне
+View	Изглед
 View Depth	Дълбочина на изгледа
 Viewport	Изглед
 Visible	Видим
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Дали знакът стои на зе
 Whether an action is held	Дали действието е задържано
 Whether an action was just pressed	Дали действието току-що е натиснато
 Whether an action was just released	Дали действието току-що е пуснато
+Whether the game is paused	Дали играта е на пауза
 Whether there is a node there	Дали там има възел
 While playing, {}	Докато се възпроизвежда, {}
 Width	Ширина
@@ -849,9 +874,11 @@ expected an expression	очаква се израз
 expected the end of the statement	очаква се край на оператора
 files	файлове
 functions can only be defined at the top level	функции могат да се дефинират само на най-горното ниво
+game	игра
 integer is too large	цялото число е твърде голямо
 missing `}`	липсва `}`
 nested too deeply	твърде дълбоко вложено
+nodes	възли
 notes	бележки
 script is too large	скриптът е твърде голям
 string literal is too long	низовият литерал е твърде дълъг

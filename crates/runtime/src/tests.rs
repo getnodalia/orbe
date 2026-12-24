@@ -1056,6 +1056,69 @@ fn a_slider_follows_the_drag_and_reports_each_new_value() {
 }
 
 #[test]
+fn a_dialog_is_answered_by_its_buttons_and_keys_and_holds_everything_else() {
+    let mut t = SceneTree::new("Form", "Node2D").unwrap();
+    let root = t.root();
+    let under = t.add_child(root, "Under", "Button").unwrap();
+    t.set_property(under, "size", Variant::Vec2(Vec2::new(300.0, 200.0)))
+        .unwrap();
+    let ask = t.add_child(root, "Ask", "ConfirmationDialog").unwrap();
+    t.set_property(ask, "size", Variant::Vec2(Vec2::new(300.0, 120.0)))
+        .unwrap();
+    let script = "fn _confirmed() { print(\"yes\") }\nfn _canceled() { print(\"no\") }";
+    t.set_property(ask, "script", Variant::Str(script.into()))
+        .unwrap();
+    t.set_property(
+        under,
+        "script",
+        Variant::Str("fn _pressed() { print(\"under\") }".into()),
+    )
+    .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    // OK is at the right, Cancel beside it.
+    click_at(&mut g, 280.0, 100.0);
+    assert_eq!(g.log(), ["yes"]);
+    assert_eq!(
+        g.tree().property(ask, "visible"),
+        Some(&Variant::Bool(false))
+    );
+    // Shown again, what is under it cannot be pressed.
+    let show = |g: &mut Game| {
+        g.tree_mut()
+            .set_property(ask, "visible", Variant::Bool(true))
+            .unwrap();
+    };
+    show(&mut g);
+    click_at(&mut g, 20.0, 150.0);
+    assert_eq!(g.log(), ["yes"]);
+    click_at(&mut g, 180.0, 100.0);
+    assert_eq!(g.log(), ["yes", "no"]);
+    show(&mut g);
+    key_down(&mut g, "Escape");
+    assert_eq!(g.log(), ["yes", "no", "no"]);
+}
+
+#[test]
+fn a_scroll_bar_pages_beside_its_thumb_and_follows_it_when_dragged() {
+    let page = [("page", Variant::Float(20.0))];
+    let (mut g, h) = control_game("HScrollBar", Vec2::new(100.0, 12.0), &page);
+    // The thumb is 20 long at the start; a click beyond it moves a page.
+    click_at(&mut g, 90.0, 6.0);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(20.0)));
+    // Held on the thumb, it follows the pointer and stops a page short of the end.
+    mouse(&mut g, 30.0, 6.0, Some(true));
+    g.update(0.016);
+    mouse(&mut g, 900.0, 6.0, None);
+    g.update(0.016);
+    g.update(0.016);
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(80.0)));
+    mouse(&mut g, 900.0, 6.0, Some(false));
+    g.update(0.016);
+    key_down(&mut g, "ArrowRight");
+    assert_eq!(g.tree().property(h, "value"), Some(&Variant::Float(80.0)));
+}
+
+#[test]
 fn a_locked_slider_and_field_stay_as_they_are() {
     let locked = [("editable", Variant::Bool(false))];
     let (mut g, h) = control_game("VSlider", Vec2::new(16.0, 116.0), &locked);
@@ -2041,6 +2104,27 @@ fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
 }
 
 #[test]
+fn a_current_audio_listener_hears_in_place_of_the_view() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let ear = t.add_child(root, "Ear", "AudioListener2D").unwrap();
+    t.set_property(ear, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(ear, "current", Variant::Bool(true)).unwrap();
+    let p = t.add_child(root, "Here", "AudioStreamPlayer2D").unwrap();
+    t.set_property(p, "position", Variant::Vec2(Vec2::new(100.0, 0.0)))
+        .unwrap();
+    t.set_property(p, "stream", Variant::Str("a.wav".into()))
+        .unwrap();
+    t.set_property(p, "autoplay", Variant::Bool(true)).unwrap();
+    let mut game = Game::new(t, InputMap::default());
+    game.see(Vec2::new(-200.0, -100.0), Vec2::new(200.0, 100.0));
+    game.update(0.016);
+    let sounds = game.take_sounds();
+    assert_eq!((sounds[0].volume, sounds[0].pan), (1.0, 0.0));
+}
+
+#[test]
 fn a_3d_sound_is_heard_by_the_camera() {
     let mut t = SceneTree::new("Root", "Node3D").unwrap();
     let root = t.root();
@@ -2178,6 +2262,48 @@ fn a_script_sets_the_volume_of_a_bus() {
 }
 
 #[test]
+fn a_script_puts_effects_on_a_bus_and_the_front_end_takes_them() {
+    use orbe_audio::Effect;
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("set_bus_effect(\"Music\", \"lowpass\", 800)\nset_bus_effect(\"Music\", \"lowpass\", 500)\nset_bus_effect(\"Master\", \"reverb\", 0.5)\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.take_bus_effects(),
+        [
+            ("Music".to_string(), Effect::LowPass, 500.0),
+            ("Master".to_string(), Effect::Reverb, 0.5)
+        ]
+    );
+    assert!(game.take_bus_effects().is_empty());
+}
+
+#[test]
+fn a_script_speaks_the_language_it_is_set_to() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    t.set_property(
+        root,
+        "script",
+        Variant::from("print(tr(\"HI\"))\nset_locale(\"es_ES\")\nprint(tr(\"HI\") + \" \" + locale())\nprint(tr(\"other\"))\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.set_translations(Translations::parse("key,en,es\nHI,Hello,Hola\n").unwrap());
+    game.set_locale("en");
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["Hello", "Hola es_ES", "other"]);
+}
+
+#[test]
 fn two_games_meet_over_the_network_and_talk() {
     let script = |body: &str| {
         let mut t = SceneTree::new("Root", "Node").unwrap();
@@ -2244,4 +2370,176 @@ fn a_list_of_several_picks_rows_with_ctrl_shift_and_space() {
     assert_eq!(picked(&g, r), [1, 3], "every click switches a row");
     click_at(&mut g, 10.0, 30.0);
     assert_eq!(picked(&g, r), [3]);
+}
+
+#[test]
+fn a_pause_stops_the_game_but_not_the_nodes_that_answer_while_it_holds() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let world = t.add_child(root, "World", "Node2D").unwrap();
+    t.set_property(
+        world,
+        "script",
+        Variant::from("let n = 0\nfn _process(dt) { n += 1\n set(\".\", \"x\", n) }\n"),
+    )
+    .unwrap();
+    let clock = t.add_child(world, "Clock", "Timer").unwrap();
+    t.set_property(clock, "wait_time", Variant::Float(10.0))
+        .unwrap();
+    t.set_property(clock, "running", Variant::Bool(true))
+        .unwrap();
+    let menu = t.add_child(root, "Menu", "Node2D").unwrap();
+    t.set_property(menu, "process_mode", Variant::Int(2))
+        .unwrap();
+    t.set_property(
+        menu,
+        "script",
+        Variant::from(
+            "let beats = 0\nfn _process(dt) {\n  beats += 1\n  if beats == 3 { pause(false) }\n  print(paused())\n}\n",
+        ),
+    )
+    .unwrap();
+    let switch = t.add_child(root, "Switch", "Node").unwrap();
+    t.set_property(switch, "script", Variant::from("pause(true)\n"))
+        .unwrap();
+
+    let mut game = Game::new(t, InputMap::new());
+    let x = |game: &Game| game.tree().property(world, "x").cloned();
+    let left = |game: &Game| game.tree().property(clock, "time_left").cloned();
+    // The first update runs the script that pauses; from the next one the world holds.
+    game.update(1.0);
+    let (held_x, held_left) = (x(&game), left(&game));
+    game.update(1.0);
+    game.update(1.0);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!((x(&game), left(&game)), (held_x.clone(), held_left.clone()));
+    // The menu ran while paused and let the game go on.
+    assert_eq!(game.log(), ["true", "true"]);
+    game.update(1.0);
+    assert_eq!(game.log(), ["true", "true", "false"]);
+    game.update(1.0);
+    assert_ne!((x(&game), left(&game)), (held_x, held_left));
+    assert_eq!(game.log().len(), 3);
+}
+
+#[test]
+fn a_disabled_node_and_what_hangs_from_it_never_move() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let off = t.add_child(root, "Off", "Node2D").unwrap();
+    t.set_property(off, "process_mode", Variant::Int(4))
+        .unwrap();
+    let child = t.add_child(off, "Child", "Node2D").unwrap();
+    t.set_property(
+        child,
+        "script",
+        Variant::from("fn _process(dt) { print(\"moved\") }\n"),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    game.update(0.1);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert!(game.log().is_empty(), "{:?}", game.log());
+}
+
+#[test]
+fn a_touch_button_holds_its_action_while_it_is_touched() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let button = t.add_child(hud, "Jump", "TouchScreenButton").unwrap();
+    t.set_property(button, "position", Variant::Vec2(Vec2::new(100.0, 100.0)))
+        .unwrap();
+    t.set_property(button, "action", Variant::from("jump"))
+        .unwrap();
+    t.set_property(button, "texture_normal", Variant::from("res://jump.png"))
+        .unwrap();
+    t.set_property(
+        button,
+        "script",
+        Variant::from("fn _pressed() { print(\"down\") }\nfn _released() { print(\"up\") }\n"),
+    )
+    .unwrap();
+    let watcher = t.add_child(root, "Watcher", "Node").unwrap();
+    t.set_property(
+        watcher,
+        "script",
+        Variant::from(
+            "fn _process(dt) {\n if just_pressed(\"jump\") { print(\"jumped\") }\n if pressed(\"jump\") { print(\"held\") }\n if just_released(\"jump\") { print(\"landed\") }\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let click = |game: &mut Game, x: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, 110.0)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // A touch outside does nothing.
+    click(&mut game, 90.0, true);
+    click(&mut game, 90.0, false);
+    assert!(game.log().is_empty(), "{:?}", game.log());
+    // The picture is wider than the default side once the front end says so.
+    game.set_picture_size("res://jump.png", 200.0, 64.0);
+    click(&mut game, 250.0, true);
+    assert_eq!(game.log(), ["down", "jumped", "held"]);
+    game.update(0.1);
+    click(&mut game, 250.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.log(),
+        ["down", "jumped", "held", "held", "up", "landed"]
+    );
+}
+
+#[test]
+fn a_wrapped_text_moves_and_answers_by_the_rows_it_shows() {
+    let text = [("text", Variant::from("aaaa bbbb"))];
+    // Room for five or six letters of 12 beside the bar, so the text shows in two rows.
+    let (mut g, h) = control_game("TextEdit", Vec2::new(96.0, 80.0), &text);
+    g.tree_mut()
+        .set_property(h, "wrap_mode", Variant::Int(1))
+        .unwrap();
+    click_at(&mut g, 8.0, 12.0);
+    key_down(&mut g, "ArrowDown");
+    g.type_text("X");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aaaa Xbbbb");
+    key_down(&mut g, "ArrowUp");
+    g.type_text("Y");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aaaa Xbbbb".replacen("aaaa ", "aYaaa ", 1));
+    // A click on the second row lands in it.
+    click_at(&mut g, 8.0, 32.0);
+    g.type_text("Z");
+    g.update(0.016);
+    assert_eq!(field(&g, h).0, "aYaaa ZXbbbb");
+}
+
+#[test]
+fn a_foldable_container_folds_and_hides_what_it_holds() {
+    let title = [("title", Variant::from("Options"))];
+    let (mut g, h) = control_game("FoldableContainer", Vec2::new(160.0, 100.0), &title);
+    let button = g.tree_mut().add_child(h, "Ok", "Button").unwrap();
+    let pressed = |g: &Game| g.tree().property(button, "button_pressed").cloned();
+    g.update(0.016);
+    // The button fills the room under the title, which is 32 high.
+    mouse(&mut g, 80.0, 60.0, Some(true));
+    g.update(0.016);
+    assert_eq!(pressed(&g), Some(Variant::Bool(true)));
+    mouse(&mut g, 80.0, 60.0, Some(false));
+    g.update(0.016);
+    click_at(&mut g, 40.0, 12.0);
+    assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(true)));
+    mouse(&mut g, 80.0, 60.0, Some(true));
+    g.update(0.016);
+    assert_ne!(pressed(&g), Some(Variant::Bool(true)), "it is hidden");
+    mouse(&mut g, 80.0, 60.0, Some(false));
+    g.update(0.016);
+    key_down(&mut g, "Enter");
+    assert_eq!(g.tree().property(h, "folded"), Some(&Variant::Bool(false)));
 }

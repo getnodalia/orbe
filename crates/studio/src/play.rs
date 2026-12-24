@@ -64,6 +64,12 @@ impl Play {
         play
     }
 
+    /// Gives the game its words and the language to speak.
+    pub fn set_words(&mut self, words: orbe_runtime::Translations, locale: &str) {
+        self.game.set_translations(words);
+        self.game.set_locale(locale);
+    }
+
     /// Says where the game keeps what its scripts save.
     pub fn set_save_folder(&mut self, folder: std::path::PathBuf) {
         self.game.set_save_folder(folder);
@@ -74,6 +80,14 @@ impl Play {
         if self.knows != Some(generation) {
             self.knows = Some(generation);
             self.game.set_model_clips(lengths());
+        }
+    }
+
+    /// Tells the game how big the pictures read so far are.
+    pub fn know_pictures<'a>(&mut self, sizes: impl Iterator<Item = (&'a str, u32, u32)>) {
+        for (path, width, height) in sizes {
+            self.game
+                .set_picture_size(path, width as f32, height as f32);
         }
     }
 
@@ -185,11 +199,17 @@ impl Play {
         self.game.take_stop()
     }
 
-    /// The sounds the game asked for since the last call.
+    /// The bus effects the game set since the last call.
+    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_speaker::Effect, f32)> {
+        self.game.take_bus_effects()
+    }
+
+    /// The bus volumes the game set since the last call.
     pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
         self.game.take_bus_volumes()
     }
 
+    /// The sounds the game asked for since the last call.
     pub fn take_sounds(&mut self) -> Vec<orbe_runtime::SoundRequest> {
         self.game.take_sounds()
     }

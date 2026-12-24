@@ -27,6 +27,7 @@
 //! end, which owns the output device. Players a script brings in
 //! with `spawn` are watched too.
 
+use orbe_audio::Effect;
 use orbe_core::{Handle, Variant};
 use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
@@ -35,6 +36,9 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Most sound requests kept between two calls of [`crate::Game::take_sounds`]; later ones are
 /// dropped, so a front end that never listens does not grow without limit.
 pub const MAX_PENDING: usize = 256;
+
+/// Most changes of bus effects kept between two calls of [`crate::Game::take_bus_effects`].
+const MAX_CHANGES: usize = 256;
 
 /// Most buses a game gives volumes to.
 const MAX_BUSES: usize = 64;
@@ -81,14 +85,31 @@ fn number(tree: &SceneTree, h: Handle<Node>, key: &str, unset: f32) -> f32 {
     }
 }
 
-/// How loud (from `0` to `1`) and to which side a 2D player is heard by whoever stands in the
-/// middle of the view; full and centred when nothing says what shows.
+/// The first node of `kind` marked `current`, which hears in place of the camera.
+fn marked(tree: &SceneTree, kind: &str) -> Option<Handle<Node>> {
+    let mut next = vec![tree.root()];
+    while let Some(h) = next.pop() {
+        let node = tree.node(h)?;
+        if node.kind() == kind && flag(tree, h, "current") {
+            return Some(h);
+        }
+        next.extend(node.children().iter().rev());
+    }
+    None
+}
+
+/// How loud (from `0` to `1`) and to which side a 2D player is heard by the current
+/// `AudioListener2D`, or by whoever stands in the middle of the view; full and centred when
+/// nothing says what shows.
 fn placed(tree: &SceneTree, h: Handle<Node>, view: Option<(Vec2, Vec2)>) -> (f32, f32) {
     let Some((least, most)) = view else {
         return (1.0, 0.0);
     };
     let at = orbe_collision::world_transform(tree, h).origin;
-    let ear = Vec2::new((least.x + most.x) / 2.0, (least.y + most.y) / 2.0);
+    let ear = marked(tree, "AudioListener2D").map_or_else(
+        || Vec2::new((least.x + most.x) / 2.0, (least.y + most.y) / 2.0),
+        |l| orbe_collision::world_transform(tree, l).origin,
+    );
     let (dx, dy) = (at.x - ear.x, at.y - ear.y);
     let distance = dx.hypot(dy);
     let reach = number(tree, h, "max_distance", DEFAULT_REACH);
@@ -121,10 +142,10 @@ fn listener(tree: &SceneTree) -> Option<Handle<Node>> {
     None
 }
 
-/// How loud (from `0` to `1`) and to which side a 3D player is heard by the camera; full and
-/// centred when there is none.
+/// How loud (from `0` to `1`) and to which side a 3D player is heard by the current
+/// `AudioListener3D`, or by the camera; full and centred when there is neither.
 fn placed_3d(tree: &SceneTree, h: Handle<Node>) -> (f32, f32) {
-    let Some(camera) = listener(tree) else {
+    let Some(camera) = marked(tree, "AudioListener3D").or_else(|| listener(tree)) else {
         return (1.0, 0.0);
     };
     let ear = orbe_collision::space::world_transform(tree, camera);
@@ -163,6 +184,8 @@ pub(crate) struct Sounds {
     buses: BTreeMap<String, f32>,
     /// Bus volumes set since the front end last asked.
     changed: BTreeSet<String>,
+    /// Bus effects set since the front end last asked.
+    effects: Vec<(String, Effect, f32)>,
 }
 
 fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
@@ -192,10 +215,16 @@ impl Sounds {
     }
 
     /// Turns every `playing = true` into a request and puts the property back to `false`.
-    pub(crate) fn step(&mut self, tree: &mut SceneTree, view: Option<(Vec2, Vec2)>) {
+    /// A node in `still` starts its sound once it moves on again.
+    pub(crate) fn step(
+        &mut self,
+        tree: &mut SceneTree,
+        view: Option<(Vec2, Vec2)>,
+        still: &std::collections::HashSet<Handle<Node>>,
+    ) {
         self.players.retain(|h| tree.node(*h).is_some());
         for &h in &self.players {
-            if !flag(tree, h, "playing") {
+            if still.contains(&h) || !flag(tree, h, "playing") {
                 continue;
             }
             let _ = tree.set_property(h, "playing", Variant::Bool(false));
@@ -238,6 +267,35 @@ impl Sounds {
         self.buses.insert(name.to_string(), volume);
         self.changed.insert(name.to_string());
         Ok(())
+    }
+
+    /// Puts an effect on a bus, changes it or, with zero, takes it off.
+    pub(crate) fn set_effect(
+        &mut self,
+        name: &str,
+        effect: &str,
+        value: f64,
+    ) -> Result<(), String> {
+        if name.is_empty() || !value.is_finite() || value < 0.0 {
+            return Err("a bus has a name, and an effect a value of zero or more".into());
+        }
+        let Some(effect) = Effect::named(effect) else {
+            return Err(format!(
+                "there is no effect `{effect}`: lowpass, highpass, echo or reverb"
+            ));
+        };
+        // Only the last value of each matters.
+        self.effects.retain(|(n, e, _)| n != name || *e != effect);
+        if self.effects.len() >= MAX_CHANGES {
+            return Err("too many bus effects at once".into());
+        }
+        self.effects.push((name.to_string(), effect, value as f32));
+        Ok(())
+    }
+
+    /// The bus effects set since the last call.
+    pub(crate) fn take_effects(&mut self) -> Vec<(String, Effect, f32)> {
+        std::mem::take(&mut self.effects)
     }
 
     /// The volume of a bus, `1` while nothing has set it.

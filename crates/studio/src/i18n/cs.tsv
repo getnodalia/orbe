@@ -19,6 +19,7 @@
 A body or area comes into this area	Těleso nebo oblast vstupuje do této oblasti
 A body or area leaves this area	Těleso nebo oblast opouští tuto oblast
 A direction from four actions	Směr ze čtyř akcí
+A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
 A number at random between two	Náhodné číslo mezi dvěma
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	O aplikaci {}
 Absolute	Absolutní
 Accessibility	Přístupnost
+Action	Akce
 Active	Aktivní
 Add	Přidat
 Add Upward Velocity	Přidat rychlost nahoru
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Lze vložit
 Can be seen	Lze vidět
 Cancel	Zrušit
+Cancel button	Tlačítko Zrušit
 Cannot find the editor's folder	Nelze najít složku editoru
 Canvas Items	Položky plátna
 Capsule	Kapsle
@@ -142,6 +145,7 @@ Centered	Na střed
 Centred	Na střed
 Centred and expand	Na střed a roztáhnout
 Change a property of a node	Změnit vlastnost uzlu
+Change the game's language	Změnit jazyk hry
 Character	Znak
 Characters After Shaping	Znaky po tvarování
 Characters Before Shaping	Znaky před tvarováním
@@ -181,6 +185,7 @@ Counter Clockwise	Proti směru hodinových ručiček
 Cover	Pokrytí
 Create an animation to move the nodes beside this player	Vytvořte animaci, která přesune uzly vedle tohoto přehrávače
 Cross	Kříž
+Cross-fade (s)	Prolínání (s)
 Cube	Krychle
 Cubic	Kubické
 Custom	Vlastní
@@ -202,6 +207,7 @@ Delete key	Smazat klíč
 Dependencies	Závislosti
 Depth	Hloubka
 Desktop	Plocha
+Dialog	Dialog
 Directed Points	Směrované body
 Direction	Směr
 Directional Shadow Map	Mapa stínů směrového světla
@@ -324,6 +330,7 @@ Grounded	Na zemi
 Group name	Název skupiny
 Groups	Skupiny
 HCenter Wide	Vodorovně uprostřed široké
+Hears here	Slyší odsud
 Height	Výška
 Height Controls Width	Výška určuje šířku
 Help	Nápověda
@@ -425,6 +432,7 @@ Maximize First	Nejprve maximalizovat
 Maximized	Maximalizováno
 Medium	Střední
 Mesh	Síť
+Message	Zpráva
 MetalFX (Spatial - Fast)	MetalFX (prostorové - rychlé)
 MetalFX (Temporal - Slow)	MetalFX (časové - pomalé)
 Metallic	Kovové
@@ -476,6 +484,7 @@ Nothing closes this space in	Nic tento prostor neuzavírá
 Nothing is connected to this node's signals	K signálům tohoto uzlu není nic připojeno
 Nothing is selected	Nic není vybráno
 Number	Číslo
+OK button	Tlačítko OK
 Occlusion Culling Buffer	Vyrovnávací paměť pro vyřazení zakrytého
 Off	Vypnuto
 Offset	Posun
@@ -487,6 +496,7 @@ Once (Fast)	Jednou (rychlé)
 One	Jedna
 One shot	Jednorázové
 One way	Jednosměrné
+Only the view	Jen pohled
 Opaque Pre-Pass	Předběžný průchod neprůhledných
 Open	Otevřít
 Open Any	Otevřít jakýkoli
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 dělení (pomalé)
 Paint (B)	Malovat (B)
 Paint tiles	Malovat dlaždice
 Painting with the layer's colour	Malování barvou vrstvy
+Panorama	Panorama
 Parent	Rodič
 Part of Nodalia · Creator	Součást Nodalia · Creator
 Particles	Částice
@@ -519,6 +530,8 @@ Password	Heslo
 Paste inside	Vložit dovnitř
 Path	Cesta
 Pausable	Lze pozastavit
+Pause or resume the game	Pozastavit nebo obnovit hru
+Performance	Výkon
 Perspective	Perspektiva
 Phone	Telefon
 Physics	Fyzika
@@ -539,6 +552,8 @@ Polite	Zdvořilé
 Polygon	Mnohoúhelník
 Position	Pozice
 Preferences	Předvolby
+Pressed by sliding in	Stiskne se najetím
+Pressed texture	Textura po stisku
 Project	Projekt
 Project name	Název projektu
 Project settings	Nastavení projektu
@@ -611,6 +626,7 @@ Saved {}	Uloženo: {}
 Scale	Měřítko
 Scene	Scéna
 Scene Luminance	Jas scény
+Scene dock	Panel scény
 Scene file	Soubor scény
 Scene inside	Scéna uvnitř
 Scene settings	Nastavení scény
@@ -655,6 +671,7 @@ Slowest	Nejpomalejší
 Smallest	Nejmenší
 Smart	Chytré
 Smooth	Hladké
+Smooth curve	Hladká křivka
 Snap to the grid while dragging	Při tažení přichytávat k mřížce
 Softness	Měkkost
 Solid	Plné
@@ -693,6 +710,7 @@ Subtract	Odečíst
 Subtraction	Odečítání
 Surface	Povrch
 Surround	Obklopit
+Swap the docks	Prohodit panely
 Swing	Kývání
 System	Systém
 Tab to write it	Tab pro zápis
@@ -707,6 +725,7 @@ The engine calls	Engine volá
 The export stopped	Export byl zastaven
 The first thing between two points	První věc mezi dvěma body
 The function {} is written twice	Funkce {} je napsána dvakrát
+The game's language	Jazyk hry
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
@@ -721,6 +740,7 @@ The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+The words of a key in the game's language	Slova klíče v jazyce hry
 Theme	Motiv
 There are too many models with that name	Modelů s tímto názvem je příliš mnoho
 There is already a file with that name	Soubor s tímto názvem už existuje
@@ -744,6 +764,7 @@ Tiles	Dlaždice
 Timeline	Časová osa
 Timer	Časovač
 Tint	Odstín
+Title	Nadpis
 To	Do
 Toggle	Přepínač
 Tone curve	Tónová křivka
@@ -756,9 +777,11 @@ Top edge	Horní hrana
 Top margin	Horní okraj
 Top radius	Horní poloměr
 Top to Bottom	Shora dolů
+Touch button	Dotykové tlačítko
 TouchScreen Only	Pouze dotykový displej
 Trails	Stopy
 Transform	Transformace
+Translations	Překlady
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
@@ -786,6 +809,7 @@ Version {}	Verze {}
 Vertical	Svisle
 Vertical Resize	Změna velikosti svisle
 Vertical Split	Svislé rozdělení
+View	Zobrazení
 View Depth	Hloubka zobrazení
 Viewport	Výřez
 Visible	Viditelné
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Zda postava stojí na zemi
 Whether an action is held	Zda je akce držena
 Whether an action was just pressed	Zda byla akce právě stisknuta
 Whether an action was just released	Zda byla akce právě uvolněna
+Whether the game is paused	Zda je hra pozastavená
 Whether there is a node there	Zda je tam uzel
 While playing, {}	Při přehrávání {}
 Width	Šířka
@@ -849,9 +874,11 @@ expected an expression	očekáván výraz
 expected the end of the statement	očekáván konec příkazu
 files	soubory
 functions can only be defined at the top level	funkce lze definovat pouze na nejvyšší úrovni
+game	hra
 integer is too large	celé číslo je příliš velké
 missing `}`	chybí `}`
 nested too deeply	příliš hluboké vnoření
+nodes	uzlů
 notes	poznámky
 script is too large	skript je příliš velký
 string literal is too long	řetězcový literál je příliš dlouhý

@@ -21,6 +21,7 @@
 mod device;
 mod feed;
 
+pub use orbe_audio::Effect;
 use orbe_audio::{Mixer, Sound};
 use std::collections::HashMap;
 use std::io::Write;
@@ -87,6 +88,7 @@ impl Default for How {
 enum Command {
     Play { source: Source, how: How },
     Bus(String, f32),
+    BusEffect(String, Effect, f32),
 }
 
 /// The sound output of a running game.
@@ -184,6 +186,10 @@ fn run(
                 mixer.set_bus(&name, volume);
                 return;
             }
+            Command::BusEffect(name, effect, value) => {
+                mixer.set_effect(&name, effect, value);
+                return;
+            }
         };
         let name = source.name();
         let sound = match cache.get(&name) {
@@ -207,7 +213,7 @@ fn run(
         }
     };
     'run: loop {
-        if mixer.voice_count() == 0 {
+        if mixer.is_idle() {
             // Nothing to hear: wait for the next request instead of writing silence.
             match commands.recv() {
                 Ok(command) => play(&mut mixer, command),
@@ -293,6 +299,13 @@ impl Speaker {
     pub fn set_bus_volume(&self, name: &str, volume: f32) -> bool {
         self.commands
             .send(Command::Bus(name.to_string(), volume))
+            .is_ok()
+    }
+
+    /// Puts an effect on a bus, changes it or, with zero, takes it off.
+    pub fn set_bus_effect(&self, name: &str, effect: Effect, value: f32) -> bool {
+        self.commands
+            .send(Command::BusEffect(name.to_string(), effect, value))
             .is_ok()
     }
 

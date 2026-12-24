@@ -19,6 +19,7 @@
 A body or area comes into this area	En kropp eller ett område kommer in i detta område
 A body or area leaves this area	En kropp eller ett område lämnar detta område
 A direction from four actions	En riktning från fyra åtgärder
+A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A number at random between two	Ett slumpmässigt tal mellan två
 A scene cannot hold itself	En scen kan inte innehålla sig själv
 A script can call	Ett skript kan anropa
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tillgänglighet
+Action	Åtgärd
 Active	Aktiv
 Add	Lägg till
 Add Upward Velocity	Lägg till uppåtriktad hastighet
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Kan släppas
 Can be seen	Kan ses
 Cancel	Avbryt
+Cancel button	Avbryt-knapp
 Cannot find the editor's folder	Kan inte hitta redigerarens mapp
 Canvas Items	Canvasobjekt
 Capsule	Kapsel
@@ -142,6 +145,7 @@ Centered	Centrerad
 Centred	Centrerad
 Centred and expand	Centrerad och expandera
 Change a property of a node	Ändra en egenskap hos en nod
+Change the game's language	Byt spelets språk
 Character	Karaktär
 Characters After Shaping	Tecken efter formning
 Characters Before Shaping	Tecken före formning
@@ -181,6 +185,7 @@ Counter Clockwise	Motsols
 Cover	Täck
 Create an animation to move the nodes beside this player	Skapa en animation som flyttar noderna bredvid den här spelaren
 Cross	Kors
+Cross-fade (s)	Övertoning (s)
 Cube	Kub
 Cubic	Kubisk
 Custom	Anpassad
@@ -202,6 +207,7 @@ Delete key	Ta bort nyckel
 Dependencies	Beroenden
 Depth	Djup
 Desktop	Skrivbord
+Dialog	Dialog
 Directed Points	Riktade punkter
 Direction	Riktning
 Directional Shadow Map	Riktad skuggkarta
@@ -324,6 +330,7 @@ Grounded	På marken
 Group name	Gruppnamn
 Groups	Grupper
 HCenter Wide	Mitten horisontellt, bred
+Hears here	Hör härifrån
 Height	Höjd
 Height Controls Width	Höjd styr bredd
 Help	Hjälp
@@ -425,6 +432,7 @@ Maximize First	Maximera först
 Maximized	Maximerad
 Medium	Medel
 Mesh	Mesh
+Message	Meddelande
 MetalFX (Spatial - Fast)	MetalFX (rumsligt – snabb)
 MetalFX (Temporal - Slow)	MetalFX (tidsmässigt – långsam)
 Metallic	Metallisk
@@ -476,6 +484,7 @@ Nothing closes this space in	Inget stänger det här utrymmet i
 Nothing is connected to this node's signals	Inget är anslutet till den här nodens signaler
 Nothing is selected	Inget är markerat
 Number	Tal
+OK button	OK-knapp
 Occlusion Culling Buffer	Ocklusionsbuffer
 Off	Av
 Offset	Förskjutning
@@ -487,6 +496,7 @@ Once (Fast)	En gång (snabb)
 One	En
 One shot	Engångs
 One way	Enkelriktad
+Only the view	Endast vyn
 Opaque Pre-Pass	Opak förpass
 Open	Öppna
 Open Any	Öppna valfri
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 delningar (långsam)
 Paint (B)	Måla (B)
 Paint tiles	Måla kakel
 Painting with the layer's colour	Målar med lagrets färg
+Panorama	Panorama
 Parent	Förälder
 Part of Nodalia · Creator	Del av Nodalia · Creator
 Particles	Partiklar
@@ -519,6 +530,8 @@ Password	Lösenord
 Paste inside	Klistra in i
 Path	Sökväg
 Pausable	Kan pausas
+Pause or resume the game	Pausa eller återuppta spelet
+Performance	Prestanda
 Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
@@ -539,6 +552,8 @@ Polite	Artig
 Polygon	Polygon
 Position	Position
 Preferences	Inställningar
+Pressed by sliding in	Trycks när fingret glider in
+Pressed texture	Nedtryckt textur
 Project	Projekt
 Project name	Projektnamn
 Project settings	Projektinställningar
@@ -611,6 +626,7 @@ Saved {}	Sparade {}
 Scale	Skala
 Scene	Scen
 Scene Luminance	Scenens luminans
+Scene dock	Scenpanel
 Scene file	Scenfil
 Scene inside	Scen inuti
 Scene settings	Sceninställningar
@@ -655,6 +671,7 @@ Slowest	Långsammast
 Smallest	Minsta
 Smart	Smart
 Smooth	Jämn
+Smooth curve	Mjuk kurva
 Snap to the grid while dragging	Fäst vid rutnätet vid dragning
 Softness	Mjukhet
 Solid	Fast
@@ -693,6 +710,7 @@ Subtract	Subtrahera
 Subtraction	Subtraktion
 Surface	Yta
 Surround	Omgivning
+Swap the docks	Byt plats på panelerna
 Swing	Gunga
 System	System
 Tab to write it	Tabb för att skriva den
@@ -707,6 +725,7 @@ The engine calls	Motorn anropar
 The export stopped	Exporten stoppades
 The first thing between two points	Det första mellan två punkter
 The function {} is written twice	Funktionen {} är skriven två gånger
+The game's language	Spelets språk
 The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
 The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
@@ -721,6 +740,7 @@ The text of this field changes	Den här fältets text ändras
 The tile sheet is not loaded	Kakelbladet är inte laddat
 The tile sheet is smaller than one tile	Kakelbladet är mindre än ett kakel
 The tile sheet is too large to show	Kakelbladet är för stort för att visas
+The words of a key in the game's language	Orden för en nyckel på spelets språk
 Theme	Tema
 There are too many models with that name	Det finns för många modeller med det namnet
 There is already a file with that name	Det finns redan en fil med det namnet
@@ -744,6 +764,7 @@ Tiles	Kakel
 Timeline	Tidslinje
 Timer	Timer
 Tint	Nyans
+Title	Titel
 To	Till
 Toggle	Växla
 Tone curve	Tonkurva
@@ -756,9 +777,11 @@ Top edge	Övre kant
 Top margin	Övre marginal
 Top radius	Övre radie
 Top to Bottom	Uppifrån och ned
+Touch button	Pekknapp
 TouchScreen Only	Endast pekskärm
 Trails	Spår
 Transform	Transformera
+Translations	Översättningar
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
@@ -786,6 +809,7 @@ Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Storleksändra vertikalt
 Vertical Split	Vertikal delning
+View	Visa
 View Depth	Visningsdjup
 Viewport	Visningsfönster
 Visible	Synlig
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Om en karaktär står på golvet
 Whether an action is held	Om en åtgärd hålls nedtryckt
 Whether an action was just pressed	Om en åtgärd just trycktes ned
 Whether an action was just released	Om en åtgärd just släpptes
+Whether the game is paused	Om spelet är pausat
 Whether there is a node there	Om det finns en nod där
 While playing, {}	Under uppspelning, {}
 Width	Bredd
@@ -849,9 +874,11 @@ expected an expression	förväntade ett uttryck
 expected the end of the statement	förväntade slutet på satsen
 files	filer
 functions can only be defined at the top level	funktioner kan bara definieras på översta nivån
+game	spel
 integer is too large	heltalet är för stort
 missing `}`	saknar `}`
 nested too deeply	nästlat för djupt
+nodes	noder
 notes	anteckningar
 script is too large	skriptet är för stort
 string literal is too long	strängliteralen är för lång

@@ -19,6 +19,7 @@
 A body or area comes into this area	Egy test vagy terület belép ebbe a területbe
 A body or area leaves this area	Egy test vagy terület kilép ebből a területből
 A direction from four actions	Irány négy műveletből
+A filter, echo or reverb on a bus	Szűrő, visszhang vagy zengés egy buszon
 A number at random between two	Véletlen szám két érték között
 A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	Névjegy: {}
 Absolute	Abszolút
 Accessibility	Akadálymentesség
+Action	Művelet
 Active	Aktív
 Add	Hozzáadás
 Add Upward Velocity	Felfelé irányuló sebesség hozzáadása
@@ -123,6 +125,7 @@ Camera	Kamera
 Can Drop	Ejthető
 Can be seen	Látható
 Cancel	Mégse
+Cancel button	Mégse gomb
 Cannot find the editor's folder	A szerkesztő mappája nem található
 Canvas Items	Vászonelemek
 Capsule	Kapszula
@@ -142,6 +145,7 @@ Centered	Középre igazítva
 Centred	Középre igazítva
 Centred and expand	Középre igazítva és kibontva
 Change a property of a node	Csomópont tulajdonságának módosítása
+Change the game's language	A játék nyelvének váltása
 Character	Karakter
 Characters After Shaping	Karakterek alakítás után
 Characters Before Shaping	Karakterek alakítás előtt
@@ -181,6 +185,7 @@ Counter Clockwise	Óramutató járásával ellentétes
 Cover	Fedés
 Create an animation to move the nodes beside this player	Animáció létrehozása, amely a csomópontokat a lejátszó mellé mozgatja
 Cross	Kereszt
+Cross-fade (s)	Átúsztatás (mp)
 Cube	Kocka
 Cubic	Köbös
 Custom	Egyéni
@@ -202,6 +207,7 @@ Delete key	Kulcs törlése
 Dependencies	Függőségek
 Depth	Mélység
 Desktop	Asztal
+Dialog	Párbeszédablak
 Directed Points	Irányított pontok
 Direction	Irány
 Directional Shadow Map	Irányfény árnyéktérképe
@@ -324,6 +330,7 @@ Grounded	A földön
 Group name	Csoport neve
 Groups	Csoportok
 HCenter Wide	Vízszintesen középre, szélesen
+Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
 Help	Súgó
@@ -425,6 +432,7 @@ Maximize First	Először maximalizálás
 Maximized	Maximalizálva
 Medium	Közepes
 Mesh	Háló
+Message	Üzenet
 MetalFX (Spatial - Fast)	MetalFX (térbeli – gyors)
 MetalFX (Temporal - Slow)	MetalFX (időbeli – lassú)
 Metallic	Fémes
@@ -476,6 +484,7 @@ Nothing closes this space in	Semmi sem zárja le ezt a teret
 Nothing is connected to this node's signals	A csomópont jelei nincsenek összekötve
 Nothing is selected	Nincs kijelölve semmi
 Number	Szám
+OK button	OK gomb
 Occlusion Culling Buffer	Takarás-kizárási puffer
 Off	Ki
 Offset	Eltolás
@@ -487,6 +496,7 @@ Once (Fast)	Egyszer (gyors)
 One	Egy
 One shot	Egylövetes
 One way	Egyirányú
+Only the view	Csak a nézet
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása
 Open	Megnyitás
 Open Any	Bármelyik megnyitása
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 felosztás (lassú)
 Paint (B)	Festés (B)
 Paint tiles	Csempék festése
 Painting with the layer's colour	Festés a réteg színével
+Panorama	Panoráma
 Parent	Szülő
 Part of Nodalia · Creator	A Nodalia · Creator része
 Particles	Részecskék
@@ -519,6 +530,8 @@ Password	Jelszó
 Paste inside	Beillesztés belülre
 Path	Útvonal
 Pausable	Szüneteltethető
+Pause or resume the game	A játék szüneteltetése vagy folytatása
+Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
 Physics	Fizika
@@ -539,6 +552,8 @@ Polite	Udvarias
 Polygon	Sokszög
 Position	Pozíció
 Preferences	Beállítások
+Pressed by sliding in	Rácsúsztatásra is lenyomódik
+Pressed texture	Lenyomott textúra
 Project	Projekt
 Project name	Projekt neve
 Project settings	Projektbeállítások
@@ -611,6 +626,7 @@ Saved {}	Mentve: {}
 Scale	Méretarány
 Scene	Jelenet
 Scene Luminance	Jelenet fényereje
+Scene dock	Jelenetpanel
 Scene file	Jelenetfájl
 Scene inside	Jelenet belül
 Scene settings	Jelenetbeállítások
@@ -655,6 +671,7 @@ Slowest	Leglassabb
 Smallest	Legkisebb
 Smart	Okos
 Smooth	Sima
+Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
 Softness	Lágyság
 Solid	Tömör
@@ -693,6 +710,7 @@ Subtract	Kivonás
 Subtraction	Kivonás
 Surface	Felület
 Surround	Körülvétel
+Swap the docks	Panelek felcserélése
 Swing	Lendítés
 System	Rendszer
 Tab to write it	Tab a beírásához
@@ -707,6 +725,7 @@ The engine calls	A motor meghívja
 The export stopped	Az exportálás leállt
 The first thing between two points	Az első dolog két pont között
 The function {} is written twice	A(z) {} függvény kétszer van megírva
+The game's language	A játék nyelve
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
 The model's name cannot be used in a project	A modell neve nem használható projektben
@@ -721,6 +740,7 @@ The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
 There are too many models with that name	Túl sok modell van ezzel a névvel
 There is already a file with that name	Már van fájl ezzel a névvel
@@ -744,6 +764,7 @@ Tiles	Csempék
 Timeline	Idővonal
 Timer	Időzítő
 Tint	Árnyalat
+Title	Cím
 To	Ide
 Toggle	Kapcsoló
 Tone curve	Tónusgörbe
@@ -756,9 +777,11 @@ Top edge	Felső szegély
 Top margin	Felső margó
 Top radius	Felső sugár
 Top to Bottom	Fentről lefelé
+Touch button	Érintőgomb
 TouchScreen Only	Csak érintőképernyő
 Trails	Nyomok
 Transform	Transzformáció
+Translations	Fordítások
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
@@ -786,6 +809,7 @@ Version {}	{}. verzió
 Vertical	Függőleges
 Vertical Resize	Függőleges átméretezés
 Vertical Split	Függőleges felosztás
+View	Nézet
 View Depth	Nézet mélysége
 Viewport	Nézetablak
 Visible	Látható
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Áll-e a karakter a földön
 Whether an action is held	Tartva van-e a művelet
 Whether an action was just pressed	Éppen lenyomták-e a műveletet
 Whether an action was just released	Éppen elengedték-e a műveletet
+Whether the game is paused	Szünetel-e a játék
 Whether there is a node there	Van-e ott csomópont
 While playing, {}	Lejátszás közben, {}
 Width	Szélesség
@@ -849,9 +874,11 @@ expected an expression	kifejezés várt
 expected the end of the statement	utasítás vége várt
 files	fájlok
 functions can only be defined at the top level	függvényeket csak a legfelső szinten lehet definiálni
+game	játék
 integer is too large	az egész szám túl nagy
 missing `}`	hiányzik a `}`
 nested too deeply	túl mélyen egymásba ágyazott
+nodes	csomópont
 notes	jegyzetek
 script is too large	a szkript túl nagy
 string literal is too long	a szövegliterál túl hosszú

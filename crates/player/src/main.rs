@@ -209,6 +209,7 @@ struct Running {
     speaker: Option<orbe_speaker::Speaker>,
     /// Bus volumes set while there is no sound output yet.
     bus_volumes: Vec<(String, f32)>,
+    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
     pads: orbe_pad::Pads,
     /// The sounds already copied out of the pack, by name.
     sounds: HashMap<String, Arc<[u8]>>,
@@ -243,6 +244,7 @@ impl Player {
                 texture: None,
                 speaker: None,
                 bus_volumes: Vec::new(),
+                bus_effects: Vec::new(),
                 sounds: HashMap::new(),
                 last_error,
                 shown: None,
@@ -273,6 +275,7 @@ impl Running {
     /// goes wrong becomes the last error.
     fn play_sounds(&mut self) {
         let buses = self.game.take_bus_volumes();
+        let effects = self.game.take_bus_effects();
         let requests = self.game.take_sounds();
         if let Some(speaker) = &self.speaker {
             for (name, volume) in &buses {
@@ -280,6 +283,13 @@ impl Running {
             }
         } else {
             self.bus_volumes.extend(buses);
+        }
+        if let Some(speaker) = &self.speaker {
+            for (name, effect, value) in &effects {
+                speaker.set_bus_effect(name, *effect, *value);
+            }
+        } else {
+            self.bus_effects.extend(effects);
         }
         for request in requests {
             let (name, bytes) = match self.content.sound(&request.stream) {
@@ -295,6 +305,9 @@ impl Running {
                         // What was set before there was anything to hear.
                         for (name, volume) in std::mem::take(&mut self.bus_volumes) {
                             speaker.set_bus_volume(&name, volume);
+                        }
+                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
+                            speaker.set_bus_effect(&name, effect, value);
                         }
                         self.speaker = Some(speaker);
                     }

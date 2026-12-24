@@ -19,6 +19,7 @@
 A body or area comes into this area	Un corps ou une zone entre dans cette zone
 A body or area leaves this area	Un corps ou une zone quitte cette zone
 A direction from four actions	Une direction à partir de quatre actions
+A filter, echo or reverb on a bus	Un filtre, un écho ou une réverbération sur un bus
 A number at random between two	Un nombre aléatoire entre deux bornes
 A scene cannot hold itself	Une scène ne peut pas se contenir elle-même
 A script can call	Un script peut appeler
@@ -27,6 +28,7 @@ ACES	ACES
 About {}	À propos de {}
 Absolute	Absolu
 Accessibility	Accessibilité
+Action	Action
 Active	Actif
 Add	Ajouter
 Add Upward Velocity	Ajouter une vitesse ascendante
@@ -123,6 +125,7 @@ Camera	Caméra
 Can Drop	Peut être déposé
 Can be seen	Peut être vu
 Cancel	Annuler
+Cancel button	Bouton Annuler
 Cannot find the editor's folder	Impossible de trouver le dossier de l'éditeur
 Canvas Items	Éléments de canevas
 Capsule	Capsule
@@ -142,6 +145,7 @@ Centered	Centré
 Centred	Centré
 Centred and expand	Centré et étendu
 Change a property of a node	Modifier une propriété d'un nœud
+Change the game's language	Changer la langue du jeu
 Character	Caractère
 Characters After Shaping	Caractères après mise en forme
 Characters Before Shaping	Caractères avant mise en forme
@@ -181,6 +185,7 @@ Counter Clockwise	Sens anti-horaire
 Cover	Couverture
 Create an animation to move the nodes beside this player	Créer une animation pour déplacer les nœuds à côté de ce lecteur
 Cross	Croix
+Cross-fade (s)	Fondu enchaîné (s)
 Cube	Cube
 Cubic	Cubique
 Custom	Personnalisé
@@ -202,6 +207,7 @@ Delete key	Supprimer la clé
 Dependencies	Dépendances
 Depth	Profondeur
 Desktop	Bureau
+Dialog	Dialogue
 Directed Points	Points orientés
 Direction	Direction
 Directional Shadow Map	Carte d'ombres directionnelle
@@ -324,6 +330,7 @@ Grounded	Au sol
 Group name	Nom du groupe
 Groups	Groupes
 HCenter Wide	Centré horizontalement large
+Hears here	Écoute d’ici
 Height	Hauteur
 Height Controls Width	La hauteur détermine la largeur
 Help	Aide
@@ -425,6 +432,7 @@ Maximize First	Maximiser d'abord
 Maximized	Maximisée
 Medium	Moyen
 Mesh	Maillage
+Message	Message
 MetalFX (Spatial - Fast)	MetalFX (spatial - rapide)
 MetalFX (Temporal - Slow)	MetalFX (temporel - lent)
 Metallic	Métallique
@@ -476,6 +484,7 @@ Nothing closes this space in	Rien ne ferme cet espace
 Nothing is connected to this node's signals	Rien n'est connecté aux signaux de ce nœud
 Nothing is selected	Aucune sélection
 Number	Nombre
+OK button	Bouton OK
 Occlusion Culling Buffer	Tampon de découpe par occlusion
 Off	Désactivé
 Offset	Décalage
@@ -487,6 +496,7 @@ Once (Fast)	Une fois (rapide)
 One	Un
 One shot	Ponctuel
 One way	Sens unique
+Only the view	La vue seule
 Opaque Pre-Pass	Pré-passe des opaques
 Open	Ouvrir
 Open Any	Ouvrir n'importe lequel
@@ -510,6 +520,7 @@ PSSM 4 Splits (Slow)	PSSM 4 divisions (lent)
 Paint (B)	Peindre (B)
 Paint tiles	Peindre des tuiles
 Painting with the layer's colour	Peindre avec la couleur du calque
+Panorama	Panorama
 Parent	Parent
 Part of Nodalia · Creator	Élément de Nodalia · Creator
 Particles	Particules
@@ -519,6 +530,8 @@ Password	Mot de passe
 Paste inside	Coller à l'intérieur
 Path	Chemin
 Pausable	Peut être mis en pause
+Pause or resume the game	Mettre le jeu en pause ou le reprendre
+Performance	Performances
 Perspective	Perspective
 Phone	Téléphone
 Physics	Physique
@@ -539,6 +552,8 @@ Polite	Poli
 Polygon	Polygone
 Position	Position
 Preferences	Préférences
+Pressed by sliding in	Activé en glissant dessus
+Pressed texture	Texture enfoncée
 Project	Projet
 Project name	Nom du projet
 Project settings	Paramètres du projet
@@ -611,6 +626,7 @@ Saved {}	{} enregistré
 Scale	Échelle
 Scene	Scène
 Scene Luminance	Luminosité de la scène
+Scene dock	Panneau de la scène
 Scene file	Fichier de scène
 Scene inside	Scène dedans
 Scene settings	Paramètres de la scène
@@ -655,6 +671,7 @@ Slowest	Le plus lent
 Smallest	Le plus petit
 Smart	Intelligent
 Smooth	Lisse
+Smooth curve	Courbe lisse
 Snap to the grid while dragging	Aimanter à la grille pendant le glissement
 Softness	Douceur
 Solid	Plein
@@ -693,6 +710,7 @@ Subtract	Soustraire
 Subtraction	Soustraction
 Surface	Surface
 Surround	Entourer
+Swap the docks	Échanger les panneaux
 Swing	Balancement
 System	Système
 Tab to write it	Tab pour l'écrire
@@ -707,6 +725,7 @@ The engine calls	Le moteur appelle
 The export stopped	L'export s'est arrêté
 The first thing between two points	Le premier élément entre deux points
 The function {} is written twice	La fonction {} est écrite deux fois
+The game's language	La langue du jeu
 The host is gone	L'hôte n'est plus là
 The layer holds no more tiles	Le calque ne contient plus de tuiles
 The model's name cannot be used in a project	Le nom du modèle ne peut pas être utilisé dans un projet
@@ -721,6 +740,7 @@ The text of this field changes	Le texte de ce champ change
 The tile sheet is not loaded	La planche de tuiles n'est pas chargée
 The tile sheet is smaller than one tile	La planche de tuiles est plus petite qu'une tuile
 The tile sheet is too large to show	La planche de tuiles est trop grande pour être affichée
+The words of a key in the game's language	Le texte d'une clé dans la langue du jeu
 Theme	Thème
 There are too many models with that name	Il existe trop de modèles avec ce nom
 There is already a file with that name	Un fichier portant ce nom existe déjà
@@ -744,6 +764,7 @@ Tiles	Tuiles
 Timeline	Chronologie
 Timer	Minuteur
 Tint	Teinte
+Title	Titre
 To	Vers
 Toggle	Bascule
 Tone curve	Courbe de tons
@@ -756,9 +777,11 @@ Top edge	Bord supérieur
 Top margin	Marge supérieure
 Top radius	Rayon supérieur
 Top to Bottom	De haut en bas
+Touch button	Bouton tactile
 TouchScreen Only	Écran tactile uniquement
 Trails	Traînées
 Transform	Transformation
+Translations	Traductions
 Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots
@@ -786,6 +809,7 @@ Version {}	Version {}
 Vertical	Vertical
 Vertical Resize	Redimensionnement vertical
 Vertical Split	Division verticale
+View	Affichage
 View Depth	Profondeur de vue
 Viewport	Fenêtre d'affichage
 Visible	Visible
@@ -811,6 +835,7 @@ Whether a character stands on the floor	Si un personnage se tient sur le sol
 Whether an action is held	Si une action est maintenue
 Whether an action was just pressed	Si une action vient d'être pressée
 Whether an action was just released	Si une action vient d'être relâchée
+Whether the game is paused	Si le jeu est en pause
 Whether there is a node there	S'il y a un nœud à cet endroit
 While playing, {}	Pendant la lecture, {}
 Width	Largeur
@@ -849,9 +874,11 @@ expected an expression	expression attendue
 expected the end of the statement	fin d'instruction attendue
 files	fichiers
 functions can only be defined at the top level	les fonctions ne peuvent être définies qu'au niveau supérieur
+game	jeu
 integer is too large	entier trop grand
 missing `}`	`}` manquant
 nested too deeply	imbrication trop profonde
+nodes	nœuds
 notes	notes
 script is too large	script trop grand
 string literal is too long	littéral de chaîne trop long

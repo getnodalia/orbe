@@ -2,12 +2,14 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
+use crate::environment::panorama_uv;
 use crate::environment::{Environment, Sky, Tonemap};
 use crate::light::{rig, Rig};
 use crate::model::Skin;
 use crate::scene::{Camera3d, Material, Object, Scene3d};
 use crate::shadow::Maps;
 use orbe_math::{Color, Mat4, Vec3};
+use orbe_render::Texture;
 use orbe_render::{check_size, Filter, Image, RenderError, MAX_PIXELS};
 
 /// A corner of a triangle during clipping: everything shading needs, linear in view space.
@@ -432,7 +434,7 @@ fn opaque(c: Color) -> [f32; 4] {
 }
 
 /// Fills the target with the sky, seen along the way of each sample.
-fn draw_sky(sky: &Sky, view: &View, target: &mut Target) {
+fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Target) {
     let (width, height) = (target.width.max(1), target.height as f32);
     let camera = &view.camera.world;
     let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
@@ -442,7 +444,15 @@ fn draw_sky(sky: &Sky, view: &View, target: &mut Target) {
         let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
         let y = 1.0 - ((i / width) as f32 + 0.5) / height * 2.0;
         let towards = right * (x * across) + up * (y / view.focal) + forward;
-        *px = opaque(sky.at(towards));
+        let seen = match panorama {
+            Some(picture) => {
+                let (u, v) = panorama_uv(towards);
+                let [r, g, b, _] = picture.sample(u, v, Filter::Linear);
+                Color::new(r, g, b, 1.0)
+            }
+            None => sky.at(towards),
+        };
+        *px = opaque(seen);
     }
 }
 
@@ -510,7 +520,7 @@ pub fn render3d(
                 eye: camera.world.transform_point(Vec3::ZERO),
             };
             if let Some(sky) = &scene.environment.sky {
-                draw_sky(sky, &view, &mut target);
+                draw_sky(sky, scene.panorama.as_deref(), &view, &mut target);
             }
             for object in &scene.objects {
                 draw_object(object, scene, &view, &view_matrix, &mut target);
@@ -597,6 +607,7 @@ mod tests {
 
     fn scene(objects: Vec<Object>) -> Scene3d {
         Scene3d {
+            panorama: None,
             objects,
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
@@ -655,6 +666,22 @@ mod tests {
         let hidden = render3d(&s, 32, 32, CLEAR).unwrap().pixel(16, 16).unwrap();
         assert!(clear[0] > clear[1], "{clear:?}");
         assert_eq!(hidden, [0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn a_panorama_shows_its_top_row_above_and_its_bottom_row_below() {
+        let mut s = scene(Vec::new());
+        s.environment.sky = Some(Sky {
+            top: CLEAR,
+            horizon: CLEAR,
+            ground: CLEAR,
+        });
+        // Two rows: red above, green below.
+        let bytes = [255, 0, 0, 255, 0, 255, 0, 255];
+        s.panorama = Some(Arc::new(Texture::from_rgba8(1, 2, &bytes).unwrap()));
+        let img = render3d(&s, 32, 32, CLEAR).unwrap();
+        let (top, low) = (img.pixel(16, 0).unwrap(), img.pixel(16, 31).unwrap());
+        assert!(top[0] > top[1] && low[1] > low[0], "{top:?} {low:?}");
     }
 
     #[test]
@@ -835,6 +862,7 @@ mod tests {
         world.cols[1] = [0.0, cos, sin, 0.0];
         world.cols[2] = [0.0, -sin, cos, 0.0];
         Scene3d {
+            panorama: None,
             objects: vec![floor, plate],
             lights: vec![Light {
                 kind,

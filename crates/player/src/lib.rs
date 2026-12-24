@@ -15,7 +15,7 @@ use orbe_export::Pack;
 use orbe_project::Project;
 use orbe_render::{Font, Texture, Textures, MAX_FONTS};
 use orbe_render3d::{model_paths, Model3d, Models};
-use orbe_runtime::Game;
+use orbe_runtime::{Game, Translations};
 use orbe_scene::SceneTree;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -31,6 +31,8 @@ pub const MAX_SCENES: usize = 4096;
 pub struct Content {
     /// The game's settings.
     pub project: Project,
+    /// The words the project's translations file holds.
+    words: Option<Translations>,
     /// The first scene.
     pub tree: SceneTree,
     /// The images the scene names, keyed by the value the scene gives.
@@ -64,6 +66,14 @@ pub fn key_for(scene_folder: &[String], value: &str) -> Option<String> {
         return None;
     }
     Some(path.segments().join("/"))
+}
+
+/// The system's language, as `LC_ALL`, `LC_MESSAGES` or `LANG` name it.
+fn system_locale() -> String {
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default()
 }
 
 impl Content {
@@ -150,8 +160,25 @@ impl Content {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        let words = project.translations.as_ref().and_then(|value| {
+            let read = key_for(&folder, value)
+                .and_then(|key| pack.get(&key))
+                .ok_or_else(|| "it is not in the game".to_string())
+                .and_then(|bytes| {
+                    std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_string())
+                })
+                .and_then(Translations::parse);
+            match read {
+                Ok(words) => Some(words),
+                Err(e) => {
+                    problems.push(format!("{value}: {e}"));
+                    None
+                }
+            }
+        });
         Ok(Content {
             project,
+            words,
             models,
             tree,
             textures,
@@ -180,6 +207,13 @@ impl Content {
             &self.project.autoload,
         );
         game.set_model_clips(self.models.clip_lengths());
+        for (path, width, height) in self.textures.sizes() {
+            game.set_picture_size(path, width as f32, height as f32);
+        }
+        if let Some(words) = &self.words {
+            game.set_translations(words.clone());
+        }
+        game.set_locale(&system_locale());
         let models = self.models.clone();
         game.set_shaper(Box::new(move |tree, h| {
             orbe_render3d::node_triangles(tree, h, &models)
