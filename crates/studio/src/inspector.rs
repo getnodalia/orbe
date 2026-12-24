@@ -8,6 +8,7 @@
 //! Anything else a scene stores on a node is listed apart as plain text.
 
 use crate::app::Action;
+use crate::curves;
 use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::physical;
@@ -62,6 +63,10 @@ pub enum Field {
     Layers,
     /// A list of values of one kind: its length, and a row for each when opened.
     List(Item),
+    /// The colours of a life: a strip of them, and a row for each when opened.
+    Ramp,
+    /// A factor over a life, drawn as a graph.
+    Curve,
 }
 
 /// What a list holds.
@@ -476,19 +481,19 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "color_ramp",
                     "Colours over life",
-                    Field::List(Item::Color),
+                    Field::Ramp,
                     Variant::Array(Vec::new()),
                 ),
                 spec(
                     "color_initial_ramp",
                     "Colours at birth",
-                    Field::List(Item::Color),
+                    Field::Ramp,
                     Variant::Array(Vec::new()),
                 ),
                 spec(
                     "scale_amount_curve",
                     "Size over life",
-                    Field::List(Item::Vec2),
+                    Field::Curve,
                     Variant::Array(Vec::new()),
                 ),
                 spec("texture", "Image", Field::Text, Variant::Str(String::new())),
@@ -570,19 +575,19 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "color_ramp",
                     "Colours over life",
-                    Field::List(Item::Color),
+                    Field::Ramp,
                     Variant::Array(Vec::new()),
                 ),
                 spec(
                     "color_initial_ramp",
                     "Colours at birth",
-                    Field::List(Item::Color),
+                    Field::Ramp,
                     Variant::Array(Vec::new()),
                 ),
                 spec(
                     "scale_amount_curve",
                     "Size over life",
-                    Field::List(Item::Vec2),
+                    Field::Curve,
                     Variant::Array(Vec::new()),
                 ),
             ],
@@ -1440,6 +1445,9 @@ fn triple(v: &Variant) -> Option<[f64; 3]> {
 }
 
 /// How `value` is shown for `field`, with the stored value when it is not of the field's type.
+/// How many rows the graph of a curve takes.
+const CURVE_ROWS: f32 = 4.0;
+
 fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     let fits = match field {
         Field::Bool => matches!(value, Variant::Bool(_)),
@@ -1453,7 +1461,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
         Field::Rect => value.as_rect().is_some(),
-        Field::List(_) => matches!(value, Variant::Array(_)),
+        Field::List(_) | Field::Ramp | Field::Curve => matches!(value, Variant::Array(_)),
         Field::Runs => matches!(value, Variant::Dict(_)),
     };
     if fits {
@@ -1609,8 +1617,11 @@ fn property(
     let lines = match spec.field {
         Field::Rect => 2.0,
         Field::Layers if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => 4.0,
+        Field::Curve => CURVE_ROWS,
         // The length, a row for each, and the one that adds.
-        Field::List(_) if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => {
+        Field::List(_) | Field::Ramp
+            if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) =>
+        {
             match &value {
                 Variant::Array(items) => items.len().min(MAX_ROWS) as f32 + 2.0,
                 _ => 1.0,
@@ -1866,6 +1877,23 @@ fn editor(
         Field::Body | Field::Clip => (None, false),
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
+            _ => (None, false),
+        },
+        Field::Ramp => match value {
+            Variant::Array(items) => {
+                let out = list(ui, look, Item::Color, items, set, rect, id);
+                let bar = Rect::from_min_size(rect.min, vec2(rect.width(), 5.0));
+                curves::strip(ui, items, bar);
+                out
+            }
+            _ => (None, false),
+        },
+        Field::Curve => match value {
+            Variant::Array(items) => {
+                let height = ROW_HEIGHT * CURVE_ROWS - (ROW_HEIGHT - FIELD_HEIGHT);
+                let area = Rect::from_min_size(rect.min, vec2(rect.width(), height));
+                curves::graph(ui, look, items, area, id)
+            }
             _ => (None, false),
         },
         Field::Runs => match value {
@@ -2765,7 +2793,9 @@ mod tests {
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
-                            Field::List(_) => matches!(s.default, Variant::Array(_)),
+                            Field::List(_) | Field::Ramp | Field::Curve => {
+                                matches!(s.default, Variant::Array(_))
+                            }
                             Field::Runs => matches!(s.default, Variant::Dict(_)),
                             Field::Text
                             | Field::Choice(_)
@@ -2850,7 +2880,9 @@ mod tests {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
-                        Field::List(_) => matches!(s.default, Variant::Array(_)),
+                        Field::List(_) | Field::Ramp | Field::Curve => {
+                            matches!(s.default, Variant::Array(_))
+                        }
                         Field::Runs => matches!(s.default, Variant::Dict(_)),
                     };
                     assert!(fits, "{kind}.{} has a default of another type", s.key);

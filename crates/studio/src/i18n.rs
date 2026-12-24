@@ -274,6 +274,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Cross-fade (s)", "Fundido (s)"),
     ("Cube", "Cubo"),
     ("Cubic", "Cúbica"),
+    ("Curve graph", "Gráfica de la curva"),
     ("Custom", "Personalizado"),
     ("Custom Color", "Color propio"),
     ("Custom Sky", "Cielo propio"),

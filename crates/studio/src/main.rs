@@ -16,6 +16,7 @@ mod app;
 mod assets;
 mod assistant;
 mod chrome;
+mod curves;
 mod dialogs;
 mod export;
 mod foreign;
