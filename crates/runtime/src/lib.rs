@@ -2,7 +2,7 @@
 //! Orbe's game runtime: the glue that makes a scene alive.
 //!
 //! A node whose `script` property holds script source gets its own [`orbe_script::Vm`]. A [`Game`]
-//! calls `_ready()` on every scripted node once, then `_process(delta)` every frame and
+//! calls `_ready()` on every scripted node once, then `_input(event)` for every key, button, pointer move and pad axis, `_process(delta)` every frame and
 //! `_physics_process(delta)` before every physics step of 1/60 s, feeding scripts the input state. A script that fails is stopped and its error recorded; it never takes
 //! the game down.
 //!
@@ -81,7 +81,7 @@ pub use motion::ClipLengths;
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
-use orbe_input::{Event, InputMap, InputState};
+use orbe_input::{Event, Input, InputMap, InputState};
 use orbe_math::Vec2;
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
@@ -155,6 +155,8 @@ pub struct Game {
     timers: Timers,
     controls: Controls,
     typed: String,
+    /// What happened on the devices since the last update, for `_input`.
+    events: Vec<Variant>,
     cut: bool,
     seen: Option<(Vec2, Vec2)>,
     chord: Option<[bool; controls::HELD.len()]>,
@@ -272,6 +274,62 @@ fn walking<S: Space>(
         "is_on_wall" => Variant::Bool(stance.is_some_and(|s| s.on_wall())),
         _ => Variant::Bool(stance.is_some_and(|s| s.on_ceiling())),
     })
+}
+
+/// Most device events kept for `_input` between two updates.
+const MAX_EVENTS: usize = 128;
+
+/// An event as `_input` is handed it: a dictionary with its `type` and what goes with it.
+/// `mouse` is where the pointer was before it.
+fn described(event: Event, mouse: Vec2) -> Variant {
+    let text = |s: &str| Variant::Str(s.to_string());
+    let number = |n: u8| Variant::Int(i64::from(n));
+    let button = |kind: &str, key: &'static str, value: Variant, down: bool| {
+        vec![
+            ("type", text(kind)),
+            (key, value),
+            ("pressed", Variant::Bool(down)),
+        ]
+    };
+    let parts = match event {
+        Event::Button {
+            input: Input::Key(code),
+            down,
+        } => button(
+            "key",
+            "key",
+            text(orbe_input::key_name(code).unwrap_or("")),
+            down,
+        ),
+        Event::Button {
+            input: Input::MouseButton(n),
+            down,
+        } => {
+            let mut parts = button("mouse_button", "button", number(n), down);
+            parts.push(("position", Variant::Vec2(mouse)));
+            parts
+        }
+        Event::Button {
+            input: Input::PadButton(n),
+            down,
+        } => button("pad_button", "button", number(n), down),
+        // A device never reports an axis direction as a button.
+        Event::Button {
+            input: Input::PadAxis { axis, .. },
+            down,
+        } => button("pad_button", "button", number(axis), down),
+        Event::Axis { axis, value } => vec![
+            ("type", text("pad_axis")),
+            ("axis", number(axis)),
+            ("value", Variant::Float(value.into())),
+        ],
+        Event::MousePosition(at) => vec![
+            ("type", text("mouse_motion")),
+            ("position", Variant::Vec2(at)),
+            ("relative", Variant::Vec2(at - mouse)),
+        ],
+    };
+    Variant::Dict(parts.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
 /// Most web addresses waiting to be opened.
@@ -734,6 +792,7 @@ impl Game {
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
+            events: Vec::new(),
             cut: false,
             seen: None,
             chord: None,
@@ -982,6 +1041,10 @@ impl Game {
                 *kept |= now;
             }
         }
+        if self.events.len() < MAX_EVENTS {
+            self.events
+                .push(described(event, self.input.mouse_position()));
+        }
         self.input.handle(event);
     }
 
@@ -1177,6 +1240,7 @@ impl Game {
             .filter(|e| !network::taken(&mut self.tree, e, &mut self.scenes, &mut self.orders))
             .map(network::called)
             .collect();
+        let events = std::mem::take(&mut self.events);
         self.each_script(dt, |node, first, vm, host| {
             if first {
                 vm.run(host)?;
@@ -1209,6 +1273,11 @@ impl Game {
             for (name, args) in &online {
                 if vm.has_function(name) {
                     vm.call(name, args, host)?;
+                }
+            }
+            if vm.has_function("_input") && !still.contains(&node) {
+                for event in &events {
+                    vm.call("_input", std::slice::from_ref(event), host)?;
                 }
             }
             if vm.has_function("_process") && !still.contains(&node) {

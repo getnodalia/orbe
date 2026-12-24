@@ -2856,3 +2856,21 @@ fn a_link_button_opens_web_pages_only() {
         assert!(g.take_links().is_empty(), "{odd}");
     }
 }
+
+#[test]
+fn scripts_hear_each_input_event_as_it_was() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let script =
+        "fn _input(e) {\n if e.type == \"key\" { print(e.key + \" \" + str(e.pressed)) }\n \
+                  if e.type == \"mouse_motion\" { print(str(e.relative.x)) }\n}";
+    t.set_property(root, "script", Variant::Str(script.into()))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.02);
+    key_down(&mut g, "A");
+    g.handle(Event::MousePosition(Vec2::new(7.0, 0.0)));
+    g.update(0.02);
+    assert!(g.failures().is_empty(), "{:?}", g.failures());
+    assert_eq!(g.log(), ["A true", "A false", "7"]);
+}
