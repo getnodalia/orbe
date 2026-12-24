@@ -137,6 +137,8 @@ pub(crate) struct ScriptEditor {
     picked: usize,
     /// What is searched for, while the search field shows.
     search: Option<String>,
+    /// What the matches are replaced with.
+    replacement: String,
     /// Characters to show as selected at the next frame.
     select: Option<(usize, usize)>,
     /// The characters of the last match, marked while the search field shows.
@@ -397,6 +399,22 @@ pub(crate) fn find_next(code: &str, what: &str, from: usize) -> Option<usize> {
     (from..code.len()).find(at).or_else(|| (0..from).find(at))
 }
 
+/// `code` with every `what` replaced by `with`, and how many there were. Matches are the ones
+/// [`find_next`] finds, taken from the start and never overlapping.
+pub(crate) fn replace_all(code: &str, what: &str, with: &str) -> (String, usize) {
+    let length = what.chars().count();
+    let chars: Vec<char> = code.chars().collect();
+    let (mut out, mut from, mut count) = (String::new(), 0, 0);
+    while let Some(at) = find_next(code, what, from).filter(|at| *at >= from) {
+        out.extend(chars.iter().take(at).skip(from));
+        out.push_str(with);
+        from = at + length;
+        count += 1;
+    }
+    out.extend(chars.iter().skip(from));
+    (out, count)
+}
+
 /// The parser's message in the editor's language.
 pub(crate) fn describe(message: &str) -> String {
     if let Some(what) = message.strip_prefix("expected ") {
@@ -511,7 +529,7 @@ impl Studio {
                         }
                     });
             });
-            self.search_field(ui, look, id, &text);
+            self.search_button(ui, look, id);
             match &problem {
                 Some(e) => {
                     let line = tr_with("Line {}", &e.line.to_string());
@@ -527,6 +545,10 @@ impl Studio {
                 None => quiet(ui, tr("No errors")),
             }
         });
+        if self.script.search.is_some() {
+            ui.add_space(6.0);
+            ui.horizontal(|ui| self.search_row(ui, id, &mut text));
+        }
         ui.add_space(6.0);
 
         if let Some((signature, callback)) = insert {
@@ -547,8 +569,8 @@ impl Studio {
         }
     }
 
-    /// The search field, opened with its button or Ctrl+F; Enter goes to the next match.
-    fn search_field(&mut self, ui: &mut Ui, look: &Look, code: egui::Id, text: &str) {
+    /// The button that shows and hides the search, which Ctrl+F opens too.
+    fn search_button(&mut self, ui: &mut Ui, look: &Look, code: egui::Id) {
         let asked = ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F));
         let button = glyph::button(ui, look, "search", "", &tr("Search (Ctrl+F)"), true, false);
         let field = code.with("search");
@@ -558,6 +580,12 @@ impl Studio {
         } else if button.clicked() {
             self.script.search = None;
         }
+    }
+
+    /// The search field, where Enter goes to the next match, and what to replace the match, or all
+    /// of them, with.
+    fn search_row(&mut self, ui: &mut Ui, code: egui::Id, text: &mut String) {
+        let field = code.with("search");
         let Some(what) = &mut self.script.search else {
             return;
         };
@@ -584,7 +612,42 @@ impl Studio {
         if next {
             response.request_focus();
         }
-        if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        let escaped = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape));
+        let what = what.clone();
+        ui.add(
+            TextEdit::singleline(&mut self.script.replacement)
+                .id(code.with("replacement"))
+                .hint_text(tr("Replace with"))
+                .align(egui::Align2::LEFT_CENTER)
+                .desired_width(150.0),
+        );
+        let one = ui.button(tr("Replace")).clicked();
+        let all = ui.button(tr("Replace all")).clicked();
+        if one || all {
+            // Its own undo step, not part of what was being typed.
+            self.editor.end_gesture();
+        }
+        if all {
+            *text = replace_all(text, &what, &self.script.replacement).0;
+            self.script.found = None;
+        } else if one {
+            // The marked match is replaced, and the next one marked; with none marked, one is.
+            let marked = self.script.found.filter(|(from, to)| {
+                find_next(text, &what, *from) == Some(*from) && to - from == what.chars().count()
+            });
+            let from = match marked {
+                Some((from, to)) => {
+                    let (fixed, at) = completed(text, from, to, &self.script.replacement);
+                    *text = fixed;
+                    at
+                }
+                None => self.script.cursor.unwrap_or(0),
+            };
+            let found = find_next(text, &what, from).map(|at| (at, at + what.chars().count()));
+            self.script.select = found;
+            self.script.found = found;
+        }
+        if escaped {
             self.script.search = None;
         }
     }
@@ -906,6 +969,20 @@ mod tests {
         assert_eq!(find_next(code, "Speed", 1), Some(0));
         assert_eq!(find_next(code, "none", 0), None);
         assert_eq!(find_next(code, "", 0), None);
+    }
+
+    #[test]
+    fn every_match_is_replaced_without_going_back_over_what_was_put() {
+        assert_eq!(
+            replace_all("speed = Speed + speed", "speed", "speed2"),
+            ("speed2 = speed2 + speed2".to_string(), 3)
+        );
+        assert_eq!(replace_all("aaaa ñ", "aa", "a"), ("aa ñ".to_string(), 2));
+        assert_eq!(
+            replace_all("Speed speed", "Speed", "v"),
+            ("v speed".to_string(), 1)
+        );
+        assert_eq!(replace_all("abc", "", "x"), ("abc".to_string(), 0));
     }
 
     #[test]
