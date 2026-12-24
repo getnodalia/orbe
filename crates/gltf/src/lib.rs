@@ -18,9 +18,11 @@ mod access;
 mod base64;
 mod read;
 mod rig;
+mod skin;
 
 pub use read::load;
 pub use rig::{Clip, Rig};
+pub use skin::{Skinning, MAX_JOINTS};
 
 use orbe_math::Vec3;
 use std::fmt;
@@ -82,6 +84,9 @@ impl Default for Surface {
 pub struct Part {
     /// The node that places it, when an animation can move it.
     pub node: Option<usize>,
+    /// The joints that carry its vertices, when it has a skeleton; its positions and normals are
+    /// then those of the skeleton at rest.
+    pub skin: Option<Skinning>,
     /// Vertex positions.
     pub positions: Vec<Vec3>,
     /// Unit vertex normals, one per position.

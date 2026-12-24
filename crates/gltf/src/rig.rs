@@ -163,10 +163,14 @@ impl Rig {
         out
     }
 
-    /// For every node, the transform from its rest placement to where the clip `name` has it at
-    /// `time` seconds. A looping clip starts again after its end; another holds its last key.
-    /// `None` when there is no such clip.
-    pub fn pose(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
+    /// Where every node is at rest.
+    pub fn rest_worlds(&self) -> Vec<Mat4> {
+        self.worlds(&self.rest)
+    }
+
+    /// Where every node is when the clip `name` is at `time` seconds. A looping clip starts again
+    /// after its end; another holds its last key. `None` when there is no such clip.
+    pub fn worlds_at(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
         let clip = self.clip(name)?;
         let time = if !time.is_finite() {
             0.0
@@ -188,10 +192,15 @@ impl Rig {
                 Path::Rotation => node.rotation = quat(value),
             }
         }
-        let rest = self.worlds(&self.rest);
-        let now = self.worlds(&posed);
+        Some(self.worlds(&posed))
+    }
+
+    /// For every node, the transform from its rest placement to where [`Rig::worlds_at`] has it.
+    pub fn pose(&self, name: &str, time: f32, looping: bool) -> Option<Vec<Mat4>> {
+        let now = self.worlds_at(name, time, looping)?;
         Some(
-            rest.iter()
+            self.rest_worlds()
+                .iter()
                 .zip(now)
                 .map(|(rest, now)| rest.inverse().map_or(Mat4::IDENTITY, |back| now * back))
                 .collect(),
@@ -292,9 +301,13 @@ fn channel(
 
 /// Reads the node tree and the animations; `warn` is told what was left out.
 pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String)) -> Rig {
-    let Some(animations) = doc.get("animations").and_then(Value::as_array) else {
+    let animations: &[Value] = doc
+        .get("animations")
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice);
+    if animations.is_empty() && doc.get("skins").is_none() {
         return Rig::default();
-    };
+    }
     let nodes: &[Value] = doc
         .get("nodes")
         .and_then(Value::as_array)

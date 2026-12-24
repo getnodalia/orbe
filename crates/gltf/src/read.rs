@@ -166,9 +166,7 @@ fn placed(doc: &Value) -> Result<Vec<(usize, Mat4, Option<usize>)>, GltfError> {
         }
         let world = parent * local(node);
         if let Some(mesh) = index(node, "mesh") {
-            // A skinned mesh is placed by its bones, which are not animated yet.
-            let moves = node.get("skin").is_none().then_some(i);
-            out.push((mesh, world, moves));
+            out.push((mesh, world, Some(i)));
         }
         if let Some(children) = node.get("children").and_then(Value::as_array) {
             for child in children.iter().rev().filter_map(Value::as_u64) {
@@ -320,6 +318,7 @@ impl Reader<'_> {
         primitive: &Value,
         world: &Mat4,
         node: Option<usize>,
+        skin: Option<usize>,
         open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
     ) -> Result<(), GltfError> {
         let mode = primitive.get("mode").and_then(Value::as_u64).unwrap_or(4);
@@ -337,9 +336,18 @@ impl Reader<'_> {
         if positions.len() > MAX_PART_VERTICES {
             return Err(error("the model is too large"));
         }
-        if attributes.get("JOINTS_0").is_some() || primitive.get("targets").is_some() {
-            self.warn("skins and shape keys are not animated yet");
+        if primitive.get("targets").is_some() {
+            self.warn("shape keys are not animated yet");
         }
+        // A skinned mesh is placed by its joints alone: the node's own place does not count.
+        let skin = skin.filter(|_| {
+            attributes.get("JOINTS_0").is_some() && attributes.get("WEIGHTS_0").is_some()
+        });
+        let world = if skin.is_some() {
+            &Mat4::IDENTITY
+        } else {
+            world
+        };
         let order: Vec<u32> = match index(primitive, "indices") {
             Some(i) => numbers(self.doc, self.buffers, i, 1)?
                 .into_iter()
@@ -390,6 +398,8 @@ impl Reader<'_> {
             }
         }
         let mut uvs = uvs;
+        // The file vertex behind each one kept.
+        let mut from: Vec<u32> = (0..positions.len() as u32).collect();
         let normals = match normals {
             Some(n) => n
                 .into_iter()
@@ -412,7 +422,7 @@ impl Reader<'_> {
                         .map(|&i| uvs.get(i as usize).copied().unwrap_or([0.0; 2]))
                         .collect();
                 }
-                let normals = flat
+                let normals: Vec<Vec3> = flat
                     .chunks_exact(3)
                     .flat_map(|t| {
                         let n = match t {
@@ -422,7 +432,7 @@ impl Reader<'_> {
                         [n; 3]
                     })
                     .collect();
-                indices = (0..flat.len() as u32).collect();
+                from = std::mem::replace(&mut indices, (0..flat.len() as u32).collect());
                 positions = flat;
                 normals
             }
@@ -438,8 +448,25 @@ impl Reader<'_> {
             return Err(error("the model is too large"));
         }
         let surface = self.surface(primitive, open);
+        let bones = match skin {
+            Some(skin) => crate::skin::read(
+                self.doc,
+                self.buffers,
+                skin,
+                attributes,
+                positions.clone(),
+                normals.clone(),
+                &from,
+            )?,
+            None => None,
+        };
+        let (positions, normals) = match &bones {
+            Some(bones) => bones.apply(&self.model.rig.rest_worlds()),
+            None => (positions, normals),
+        };
         self.model.parts.push(Part {
-            node,
+            node: node.filter(|_| bones.is_none()),
+            skin: bones,
             positions,
             normals,
             uvs,
@@ -525,8 +552,11 @@ pub fn load(
             .get("primitives")
             .and_then(Value::as_array)
             .ok_or_else(|| error("a mesh has no parts"))?;
+        let skin = node
+            .and_then(|n| doc.get("nodes")?.get(n))
+            .and_then(|n| index(n, "skin"));
         for primitive in primitives {
-            reader.part(primitive, &world, node, open)?;
+            reader.part(primitive, &world, node, skin, open)?;
         }
     }
     if reader.model.parts.is_empty() {

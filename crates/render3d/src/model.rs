@@ -30,6 +30,8 @@ pub struct Skin {
 pub struct ModelPart {
     /// The node of the model's rig that places it, when an animation can move it.
     pub node: Option<usize>,
+    /// The joints that carry it, when it has a skeleton.
+    pub bones: Option<Arc<orbe_gltf::Skinning>>,
     /// The geometry.
     pub mesh: Arc<Mesh>,
     /// The surface.
@@ -79,6 +81,7 @@ impl Model3d {
                 .map_err(|e| e.to_string())?;
             parts.push(ModelPart {
                 node: part.node,
+                bones: part.skin.map(Arc::new),
                 mesh: Arc::new(mesh),
                 material: Material {
                     albedo: Color::new(r, g, b, a),

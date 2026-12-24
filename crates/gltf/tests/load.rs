@@ -307,3 +307,90 @@ fn steps_hold_and_splines_ease() {
     ));
     assert!(close(moved(&spline, 0.5, true), Vec3::new(1.0, 0.0, 0.0)));
 }
+
+/// The triangle skinned to two joints: the first vertex to the still one, the others to one that
+/// rises by two over one second.
+fn skinned() -> Value {
+    let mut bin = triangle_bytes();
+    let joints = bin.len();
+    for j in [[0u8, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]] {
+        bin.extend(j);
+    }
+    let weights = bin.len();
+    for _ in 0..3 {
+        for w in [255u8, 0, 0, 0] {
+            bin.extend([w]);
+        }
+    }
+    let times = bin.len();
+    for t in [0.0f32, 1.0] {
+        bin.extend(t.to_le_bytes());
+    }
+    let moves = bin.len();
+    for v in [0.0f32, 0.0, 0.0, 0.0, 2.0, 0.0] {
+        bin.extend(v.to_le_bytes());
+    }
+    // The mesh node is far away, which must not count for a skinned mesh.
+    let mut doc = document(json!({"mesh": 0, "skin": 0, "translation": [50.0, 0.0, 0.0]}));
+    doc["scenes"] = json!([{"nodes": [0, 1]}]);
+    doc["nodes"]
+        .as_array_mut()
+        .unwrap()
+        .extend([json!({"children": [2]}), json!({})]);
+    doc["skins"] = json!([{"joints": [1, 2]}]);
+    doc["meshes"][0]["primitives"][0]["attributes"]["JOINTS_0"] = json!(3);
+    doc["meshes"][0]["primitives"][0]["attributes"]["WEIGHTS_0"] = json!(4);
+    let views = doc["bufferViews"].as_array_mut().unwrap();
+    for (at, len) in [(joints, 12), (weights, 12), (times, 8), (moves, 24)] {
+        views.push(json!({"buffer": 0, "byteOffset": at, "byteLength": len}));
+    }
+    let accessors = doc["accessors"].as_array_mut().unwrap();
+    accessors.push(json!({"bufferView": 3, "componentType": 5121, "count": 3, "type": "VEC4"}));
+    accessors.push(json!({"bufferView": 4, "componentType": 5121, "normalized": true, "count": 3, "type": "VEC4"}));
+    accessors.push(json!({"bufferView": 5, "componentType": 5126, "count": 2, "type": "SCALAR"}));
+    accessors.push(json!({"bufferView": 6, "componentType": 5126, "count": 2, "type": "VEC3"}));
+    doc["animations"] = json!([{
+        "name": "rise",
+        "samplers": [{"input": 5, "output": 6}],
+        "channels": [{"sampler": 0, "target": {"node": 2, "path": "translation"}}]
+    }]);
+    doc["buffers"] = json!([{ "byteLength": bin.len() }]);
+    doc["bin"] = json!(bin);
+    doc
+}
+
+fn read_with_bin(doc: &Value) -> Result<Model, String> {
+    let mut doc = doc.clone();
+    let bin: Vec<u8> = serde_json::from_value(doc["bin"].take()).unwrap();
+    load(&glb(&doc, &bin), &mut none).map_err(|e| e.0)
+}
+
+#[test]
+fn a_skin_follows_its_joints() {
+    let model = read_with_bin(&skinned()).unwrap();
+    let part = &model.parts[0];
+    assert_eq!(part.node, None);
+    // At rest the vertices are where the file has them, whatever the mesh node says.
+    assert_eq!(part.positions[1], Vec3::X);
+    let bones = part.skin.as_ref().unwrap();
+    let worlds = model.rig.worlds_at("rise", 0.5, false).unwrap();
+    let (positions, normals) = bones.apply(&worlds);
+    assert!(close(positions[0], Vec3::ZERO));
+    assert!(close(positions[1], Vec3::new(1.0, 1.0, 0.0)));
+    assert!(close(positions[2], Vec3::new(0.0, 2.0, 0.0)));
+    assert_eq!(normals.len(), 3);
+    assert!(close(normals[0], Vec3::Z));
+}
+
+#[test]
+fn a_skin_that_names_what_it_has_not_got_is_refused() {
+    for (pointer, value) in [
+        ("/skins/0/joints", json!([1])),
+        ("/skins/0/joints", json!([1, 9])),
+        ("/nodes/0/skin", json!(3)),
+    ] {
+        let mut doc = skinned();
+        *doc.pointer_mut(pointer).unwrap() = value;
+        assert!(read_with_bin(&doc).is_err(), "{pointer}");
+    }
+}
