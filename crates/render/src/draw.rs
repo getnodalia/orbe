@@ -39,6 +39,20 @@ pub enum Shape {
     },
 }
 
+/// A circle as the polygon that draws it.
+fn disc(middle: Vec2, radius: f32) -> Vec<Vec2> {
+    const SIDES: u16 = 32;
+    (0..SIDES)
+        .map(|i| {
+            let turn = f32::from(i) / f32::from(SIDES) * std::f32::consts::TAU;
+            Vec2::new(
+                middle.x + radius * turn.cos(),
+                middle.y + radius * turn.sin(),
+            )
+        })
+        .collect()
+}
+
 /// Most columns or rows a sprite sheet may be cut into.
 const MAX_CELLS: i64 = 4096;
 
@@ -789,6 +803,43 @@ pub(crate) fn build_with_nodes(
                         fixed: false,
                     });
                     nodes.push(f.node);
+                }
+                // A stick: its ring, and the knob where it is pushed to.
+                "VirtualJoystick" => {
+                    let number = |key: &str, or: f32| match tree.property(f.node, key) {
+                        Some(Variant::Float(v)) => *v as f32,
+                        Some(Variant::Int(v)) => *v as f32,
+                        _ => or,
+                    };
+                    let held =
+                        matches!(tree.property(f.node, "pressed"), Some(Variant::Bool(true)));
+                    if number("visibility_mode", 0.0) as i32 == 1 && !held {
+                        continue;
+                    }
+                    let size = vec2(tree, f.node, "size")
+                        .filter(|s| s.x > 0.0 && s.y > 0.0)
+                        .unwrap_or(Vec2::new(64.0, 64.0));
+                    let ratio =
+                        vec2(tree, f.node, "initial_offset_ratio").unwrap_or(Vec2::new(0.5, 0.5));
+                    let middle = vec2(tree, f.node, "stick_middle")
+                        .unwrap_or(Vec2::new(size.x * ratio.x, size.y * ratio.y));
+                    let push = vec2(tree, f.node, "stick").unwrap_or(Vec2::ZERO);
+                    let radius = number("joystick_size", 100.0).max(2.0) / 2.0;
+                    let knob = number("tip_size", 50.0).max(2.0) / 2.0;
+                    let at = Vec2::new(middle.x + push.x * radius, middle.y + push.y * radius);
+                    for (middle, radius, fade) in [
+                        (middle, radius, 0.15),
+                        (at, knob, if held { 0.6 } else { 0.35 }),
+                    ] {
+                        list.items.push(DrawItem {
+                            world,
+                            color: multiply(modulate, Color::new(1.0, 1.0, 1.0, fade)),
+                            z,
+                            shape: Shape::Polygon(disc(middle, radius)),
+                            fixed: false,
+                        });
+                        nodes.push(f.node);
+                    }
                 }
                 "Sprite2D" | "AnimatedSprite2D" | "MultiMeshInstance2D" => {
                     let texture = match tree.property(f.node, "texture") {

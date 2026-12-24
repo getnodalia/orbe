@@ -2497,6 +2497,43 @@ fn a_touch_button_holds_its_action_while_it_is_touched() {
 }
 
 #[test]
+fn a_virtual_joystick_holds_its_actions_as_far_as_it_is_pushed() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let stick = t.add_child(hud, "Stick", "VirtualJoystick").unwrap();
+    t.set_property(stick, "size", Variant::Vec2(Vec2::new(200.0, 200.0)))
+        .unwrap();
+    let watcher = t.add_child(root, "Watcher", "Node").unwrap();
+    t.set_property(
+        watcher,
+        "script",
+        Variant::from(
+            "fn _process(dt) {\n if pressed(\"ui_right\") { print(strength(\"ui_right\")) }\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let touch = |game: &mut Game, x: f32, y: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, y)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // The middle is at (100, 100) and the ring is 50 out: halfway is 25.
+    touch(&mut game, 100.0, 100.0, true);
+    assert!(game.log().is_empty(), "{:?}", game.log());
+    touch(&mut game, 125.0, 100.0, true);
+    // Far beyond the ring, even outside the node, it holds all the way.
+    touch(&mut game, 500.0, 100.0, true);
+    touch(&mut game, 500.0, 100.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(game.log(), ["0.5", "1"]);
+}
+
+#[test]
 fn a_wrapped_text_moves_and_answers_by_the_rows_it_shows() {
     let text = [("text", Variant::from("aaaa bbbb"))];
     // Room for five or six letters of 12 beside the bar, so the text shows in two rows.
