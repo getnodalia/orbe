@@ -289,6 +289,7 @@ fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
             stream: "res://boom.wav".into(),
             volume: 0.5,
             pan: 0.0,
+            pitch: 1.0,
             looping: true,
         }]
     );

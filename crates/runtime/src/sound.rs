@@ -8,6 +8,7 @@
 //! |---|---|
 //! | `stream` | The sound file, a path the front end resolves (`res://` or relative) |
 //! | `volume` | Loudness, `1` by default |
+//! | `pitch` | How fast it plays, and so how high: `1` by default, `2` an octave up |
 //! | `loop` | Whether the sound repeats until the game stops, `false` by default |
 //! | `autoplay` | Whether it starts with the game, `false` by default |
 //! | `playing` | Set it to `true` (from a script, an animation, the editor) to start the sound; it reads `false` again once the request is made |
@@ -59,6 +60,8 @@ pub struct SoundRequest {
     pub volume: f32,
     /// Where it is heard, from `-1` (left) to `1` (right).
     pub pan: f32,
+    /// How fast it plays; above zero, `1` as recorded.
+    pub pitch: f32,
     /// Whether the sound repeats.
     pub looping: bool,
 }
@@ -203,6 +206,7 @@ impl Sounds {
                 stream: stream.clone(),
                 volume: volume * gain,
                 pan,
+                pitch: number(tree, h, "pitch", 1.0),
                 looping: flag(tree, h, "loop"),
             });
         }

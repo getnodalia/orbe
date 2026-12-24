@@ -295,7 +295,8 @@ impl Running {
                 }
             };
             if let Some(speaker) = &self.speaker {
-                speaker.play_bytes(&name, data, request.volume, request.pan, request.looping);
+                let (volume, pan) = (request.volume, request.pan);
+                speaker.play_bytes(&name, data, volume, pan, request.pitch, request.looping);
             }
         }
         if let Some(problem) = self.speaker.as_ref().and_then(|s| s.problem()) {

@@ -45,6 +45,18 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 gone.push("curve");
             }
         }
+        if kind.starts_with("AudioStreamPlayer") {
+            let given = node.properties();
+            if let Some(db) = given.get("volume_db").and_then(number) {
+                // Decibels to the plain loudness Orbe keeps.
+                set.push(("volume", Variant::Float(10f64.powf(db / 20.0).min(4.0))));
+                gone.push("volume_db");
+            }
+            if let Some(pitch) = given.get("pitch_scale").and_then(number) {
+                set.push(("pitch", Variant::Float(pitch)));
+                gone.push("pitch_scale");
+            }
+        }
         if kind == "TileMapLayer" {
             let given = node.properties();
             let read = given
@@ -214,6 +226,20 @@ mod tests {
 
     fn read<'a>(t: &'a SceneTree, path: &str, key: &str) -> Option<&'a Variant> {
         t.property(t.find(t.root(), path)?, key)
+    }
+
+    #[test]
+    fn a_sound_keeps_its_loudness_and_pitch() {
+        let t = scene(
+            "[gd_scene format=3]\n\
+             [node name=\"Root\" type=\"Node\"]\n\
+             [node name=\"Boom\" type=\"AudioStreamPlayer\" parent=\".\"]\n\
+             volume_db = -20.0\n\
+             pitch_scale = 2.0\n",
+        );
+        assert_eq!(read(&t, "Boom", "volume"), Some(&Variant::Float(0.1)));
+        assert_eq!(read(&t, "Boom", "pitch"), Some(&Variant::Float(2.0)));
+        assert_eq!(read(&t, "Boom", "volume_db"), None);
     }
 
     #[test]

@@ -924,6 +924,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.0, 8.0, 0.01),
                         Variant::Float(1.0),
                     ),
+                    spec(
+                        "pitch",
+                        "Pitch",
+                        between(0.01, 16.0, 0.01),
+                        Variant::Float(1.0),
+                    ),
                     spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
                     spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
                 ],
