@@ -157,12 +157,19 @@ fn finite(m: &Mat4) -> bool {
 }
 
 pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
-    let Some(Variant::Str(kind)) = tree.property(h, "mesh") else {
-        return None;
+    let grid = tree.node(h).is_some_and(|n| n.kind() == "GridMap");
+    let kind = match tree.property(h, "mesh") {
+        Some(Variant::Str(kind)) => kind.as_str(),
+        // A grid map with no shape of its own is made of blocks that fill its cells.
+        None if grid => {
+            let size = vector(tree, h, "cell_size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
+            return Mesh::cuboid(size).ok();
+        }
+        _ => return None,
     };
     let radius = float(tree, h, "radius").unwrap_or(0.5);
     let height = float(tree, h, "height").unwrap_or(2.0);
-    match kind.as_str() {
+    match kind {
         "cube" | "box" => Mesh::cuboid(vector(tree, h, "size").unwrap_or(Vec3::ONE)).ok(),
         "plane" => {
             let size = vector(tree, h, "size").unwrap_or(Vec3::new(1.0, 0.0, 1.0));
@@ -280,15 +287,29 @@ fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec
         .collect()
 }
 
-/// The places a `MultiMeshInstance3D` draws its mesh at: the finite `vec3`s of `instances`.
+/// The places a node draws its mesh at: the finite `vec3`s of a `MultiMeshInstance3D`'s
+/// `instances`, or the middle of each of a `GridMap`'s `cells` (grid coordinates, in cells of
+/// `cell_size`, 2 by default).
 fn places(tree: &SceneTree, h: Handle<Node>) -> impl Iterator<Item = Vec3> + '_ {
-    let list = match tree.property(h, "instances") {
+    let grid = tree.node(h).is_some_and(|n| n.kind() == "GridMap");
+    let size = vector(tree, h, "cell_size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
+    let list = match tree.property(h, if grid { "cells" } else { "instances" }) {
         Some(Variant::Array(list)) => list.as_slice(),
         _ => &[],
     };
-    list.iter().filter_map(|v| match v {
-        Variant::Vec3(p) if p.x.is_finite() && p.y.is_finite() && p.z.is_finite() => Some(*p),
-        _ => None,
+    list.iter().filter_map(move |v| {
+        let Variant::Vec3(p) = v else { return None };
+        let at = if grid {
+            let middle = |c: f32, s: f32| (c.floor() + 0.5) * s;
+            Vec3::new(
+                middle(p.x, size.x),
+                middle(p.y, size.y),
+                middle(p.z, size.z),
+            )
+        } else {
+            *p
+        };
+        (at.x.is_finite() && at.y.is_finite() && at.z.is_finite()).then_some(at)
     })
 }
 
@@ -559,7 +580,7 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .into_iter()
         .flat_map(|h| match tree.node(h).map(|n| n.kind()) {
             // A model brings its own pictures; a built-in shape wears those the node names.
-            Some("MeshInstance3D" | "MultiMeshInstance3D") => match model_of(tree, h) {
+            Some("MeshInstance3D" | "MultiMeshInstance3D" | "GridMap") => match model_of(tree, h) {
                 Some(model) => [Some(model), None],
                 None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
             },
@@ -581,6 +602,9 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
     paths.append(&mut shots);
     paths
 }
+
+/// Most triangles [`node_triangles`] hands out.
+const MAX_GRID_TRIANGLES: usize = 500_000;
 
 /// The triangles a `MeshInstance3D` draws, in the node's own space and at rest: what a solid of the
 /// same shape is made of. Empty for a node that draws nothing.
@@ -605,7 +629,12 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
             }
         }
     };
-    meshes
+    // A grid's triangles are those of its mesh in every cell.
+    let at: Vec<Vec3> = match kind {
+        "GridMap" => places(tree, h).take(MAX_OBJECTS).collect(),
+        _ => vec![Vec3::ZERO],
+    };
+    let shape: Vec<[Vec3; 3]> = meshes
         .into_iter()
         .flat_map(|mesh| {
             mesh.indices().chunks_exact(3).filter_map(|c| {
@@ -614,6 +643,10 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
                 Some([at(a)?, at(b)?, at(c)?])
             })
         })
+        .collect();
+    at.into_iter()
+        .flat_map(|at| shape.iter().map(move |t| t.map(|p| p + at)))
+        .take(MAX_GRID_TRIANGLES)
         .collect()
 }
 
@@ -661,7 +694,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 scene.objects.extend(drawn.into_iter().take(room));
             }
             // One mesh drawn at each of the places of `instances`, sharing its triangles.
-            "MultiMeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
+            "MultiMeshInstance3D" | "GridMap" if scene.objects.len() < MAX_OBJECTS => {
                 let base = drawn(tree, h, Mat4::IDENTITY, models);
                 let room = MAX_OBJECTS - scene.objects.len();
                 let copies = places(tree, h).flat_map(|at| {
@@ -1047,6 +1080,28 @@ mod tests {
             assert!(out.dot(a + b + c) > 0.0, "{a:?} {b:?} {c:?}");
         }
         assert!(node_triangles(&t, root, &Models::default()).is_empty());
+    }
+
+    #[test]
+    fn a_grid_map_draws_and_collides_by_cells() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let g = t.add_child(root, "Floor", "GridMap").unwrap();
+        t.set_property(g, "mesh", Variant::Str("cube".into()))
+            .unwrap();
+        let cells = vec![
+            Variant::Vec3(Vec3::ZERO),
+            Variant::Vec3(Vec3::new(2.0, 0.0, 0.0)),
+        ];
+        t.set_property(g, "cells", Variant::Array(cells)).unwrap();
+        let scene = build_scene3d(&t);
+        let at: Vec<f32> = scene
+            .objects
+            .iter()
+            .map(|o| o.world.transform_point(Vec3::ZERO).x)
+            .collect();
+        assert_eq!(at, [1.0, 5.0]);
+        assert_eq!(node_triangles(&t, g, &Models::default()).len(), 24);
     }
 
     #[test]

@@ -2932,3 +2932,19 @@ fn controls_show_their_texts_in_the_language_being_played() {
         .unwrap();
     assert_eq!(g.tree().said(l, "PLAY"), "PLAY");
 }
+
+#[test]
+fn a_grid_map_can_be_stood_on() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let g = t.add_child(root, "Floor", "GridMap").unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.set_shaper(Box::new(|_, _| {
+        vec![[
+            orbe_math::Vec3::ZERO,
+            orbe_math::Vec3::X,
+            orbe_math::Vec3::Y,
+        ]]
+    }));
+    assert!(game.tree().find(g, "CSGSolid").is_some());
+}

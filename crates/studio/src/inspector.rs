@@ -1360,7 +1360,7 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
     let mut out = Vec::new();
     for class in orbe_classes::chain(kind) {
         let mut specs = Vec::new();
-        for p in class.props {
+        for p in class.props.iter().chain(orbe_classes::extras(class.name)) {
             if seen.contains(&p.name) {
                 continue;
             }
