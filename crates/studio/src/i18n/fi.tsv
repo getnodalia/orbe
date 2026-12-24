@@ -1,0 +1,840 @@
+1 Shadow	1 varjo
+1024 Shadows	1024 varjoa
+16 Shadows	16 varjoa
+16x (Slow)	16× (hidas)
+256 Shadows	256 varjoa
+2D	2D
+2× (Average)	2× (keskitaso)
+2× (Faster)	2× (nopeampi)
+3D	3D
+3D model	3D-malli
+3D model from a file…	3D-malli tiedostosta…
+4 Shadows	4 varjoa
+4× (Fast)	4× (nopea)
+4× (Slow)	4× (hidas)
+64 Shadows	64 varjoa
+6DOFJoint	6DOFJoint
+8× (Average)	8× (keskitaso)
+8× (Slowest)	8× (hitain)
+A body or area comes into this area	Kappale tai alue tulee tälle alueelle
+A body or area leaves this area	Kappale tai alue poistuu tältä alueelta
+A direction from four actions	Suunta neljästä toiminnosta
+A number at random between two	Satunnaisluku kahden välillä
+A scene cannot hold itself	Kohtaus ei voi sisältää itseään
+A script can call	Skripti voi kutsua
+About {}	Tietoja: {}
+Absolute	Absoluuttinen
+Accessibility	Saavutettavuus
+Active	Aktiivinen
+Add	Lisää
+Add Upward Velocity	Lisää nousunopeus
+Add Velocity	Lisää nopeus
+Add action	Lisää toiminto
+Add autoload	Lisää automaattilataus
+Add key	Lisää avain
+Add node	Lisää solmu
+Add property	Lisää ominaisuus
+Add to group	Lisää ryhmään
+Added {}	Lisätty: {}
+Align	Tasaa
+Align to Velocity	Tasaa nopeuden mukaan
+All	Kaikki
+All at once	Kaikki kerralla
+Alpha	Alfa
+Alpha Edge Blend	Alfareunan sekoitus
+Alpha Edge Clip	Alfareunan leikkaus
+Alpha Hash	Alfa-hajautus
+Always	Aina
+Always (Slow)	Aina (hidas)
+Always Show	Näytä aina
+Ambient light	Ympäristövalo
+Amount	Määrä
+An item of this list is chosen	Tästä luettelosta valitaan kohde
+Anchors	Ankkurit
+Angle	Kulma
+Animating	Animoidaan
+Animation	Animaatio
+Another scene…	Toinen kohtaus…
+Another tab is shown	Toinen välilehti näytetään
+Any	Mikä tahansa
+Appearance	Ulkoasu
+Application Menu	Sovellusvalikko
+Arbitrary	Mielivaltainen
+Area	Alue
+AreaLight3D Atlas	AreaLight3D-atlas
+AreaLight3D Cluster	AreaLight3D-klusteri
+Arrow	Nuoli
+Assertive	Vahva
+At rest	Levossa
+At the end	Lopussa
+At the end and expand	Lopussa ja laajenna
+At the start	Alussa
+Attenuation	Vaimennus
+Auto	Automaattinen
+Autoloads	Automaattilataukset
+Autoplay	Automaattinen toisto
+Autostart	Automaattinen käynnistys
+Back	Takaisin
+Base colour	Perusväri
+Based on Application Locale	Sovelluksen kielen mukaan
+Based on System Locale	Järjestelmän kielen mukaan
+Basis	Perusta
+Before every physics step	Ennen jokaista fysiikka-askelta
+Begin	Alku
+Begin to End	Alusta loppuun
+Bevel	Viiste
+Bilinear (Fastest)	Bilineaarinen (nopein)
+Bilinear (Left and Right)	Bilineaarinen (vasen ja oikea)
+Bilinear (Top and Bottom)	Bilineaarinen (ylä ja ala)
+Billboard	Billboard
+Block	Lohko
+Blue	Sininen
+Body A	Kappale A
+Body B	Kappale B
+Both	Molemmat
+Both sides	Molemmat puolet
+Bottom	Alhaalla
+Bottom Left	Vasen alhaalla
+Bottom Right	Oikea alhaalla
+Bottom Wide	Leveä alhaalla
+Bottom and Right	Alhaalla ja oikealla
+Bottom edge	Alareuna
+Bottom margin	Alareuna
+Bottom to Top	Alhaalta ylös
+Bounce	Pomppu
+Boundary	Raja
+Boundless ground	Rajaton maa
+Box	Laatikko
+Box (Local)	Laatikko (paikallinen)
+Busy	Varattu
+Button Press	Painikkeen painallus
+Button Release	Painikkeen vapautus
+Call a function	Kutsu funktiota
+Call a function later	Kutsu funktiota myöhemmin
+Call a function of another script	Kutsu toisen skriptin funktiota
+Calls and sounds	Kutsut ja äänet
+Camera	Kamera
+Can Drop	Voi pudottaa
+Can be seen	Voidaan nähdä
+Cancel	Peruuta
+Cannot find the editor's folder	Editorin kansiota ei löydy
+Canvas Items	Canvas-kohteet
+Capsule	Kapseli
+Cast Ray	Heitä säde
+Cast Shape	Heitä muoto
+Center	Keskus
+Center Bottom	Keskikohta alhaalla
+Center Left	Keskikohta vasemmalla
+Center Right	Keskikohta oikealla
+Center Top	Keskikohta ylhäällä
+Center of Main Window Screen	Pääikkunan näytön keskikohta
+Center of Other Screen	Toisen näytön keskikohta
+Center of Primary Screen	Ensisijaisen näytön keskikohta
+Center of Screen With Keyboard Focus	Näytön keskikohta, jolla on näppäimistön fokus
+Center of Screen With Mouse Pointer	Näytön keskikohta, jolla on hiiren osoitin
+Centered	Keskitetty
+Centred	Keskitetty
+Centred and expand	Keskitetty ja laajenna
+Change a property of a node	Muuta solmun ominaisuutta
+Character	Merkki
+Characters After Shaping	Merkit muotoilun jälkeen
+Characters Before Shaping	Merkit ennen muotoilua
+Circ	Ympyrämäinen
+Circle	Ympyrä
+Clamp to Border	Rajoita reunaan
+Clamp to Edge	Rajoita reunaan
+Click	Napsautus
+Clip + Draw	Leikkaa + piirrä
+Clip Only	Vain leikkaus
+Clockwise	Myötäpäivään
+Clockwise and Counter Clockwise	Myötä- ja vastapäivään
+Close	Sulje
+Closed	Suljettu
+Collision	Törmäys
+Colour	Väri
+Colour at the end	Väri lopussa
+Columns	Sarakkeet
+Combine	Yhdistä
+Combine-Replace	Yhdistä-korvaa
+Cone (Local)	Kartio (paikallinen)
+ConeJoint	ConeJoint
+Conform to controller	Mukauta ohjaimeen
+Connect	Yhdistä
+Connect…	Yhdistä…
+Constant Color	Vakioväri
+Container	Säiliö
+Continue	Jatka
+Convex solid	Kupera runko
+Conveyor	Kuljetin
+Copy	Kopioi
+Corridorfunnel	Corridorfunnel
+Could not start the export	Vientiä ei voitu käynnistää
+Counter Clockwise	Vastapäivään
+Cover	Peitto
+Create an animation to move the nodes beside this player	Luo animaatio, joka siirtää solmuja tämän soittimen vierellä
+Cross	Risti
+Cube	Kuutio
+Cubic	Kuutiollinen
+Custom	Mukautettu
+Custom Color	Mukautettu väri
+Custom Sky	Mukautettu taivas
+Cut	Leikkaa
+Cylinder	Sylinteri
+Cylinder (Local)	Sylinteri (paikallinen)
+Damping	Vaimennus
+Dark	Tumma
+Dead zone	Kuollut alue
+Decal Atlas	Tarra-atlas
+Decal Cluster	Tarra-klusteri
+Default	Oletus
+Deferred	Viivästetty
+Delete	Poista
+Delete animation	Poista animaatio
+Delete key	Poista avain
+Dependencies	Riippuvuudet
+Depth	Syvyys
+Desktop	Työpöytä
+Directed Points	Suunnatut pisteet
+Direction	Suunta
+Directional Shadow Map	Suuntavalon varjokartta
+Directional Shadow Splits	Suuntavalon varjojaot
+Disable Mesh LOD	Poista verkon LOD käytöstä
+Disabled	Pois käytöstä
+Disabled (Fastest)	Pois käytöstä (nopein)
+Discard	Hylkää
+Distance	Etäisyys
+Do Nothing	Ei mitään
+Dominant	Hallitseva
+Dots	Pisteet
+Double-Sided	Kaksipuolinen
+Double-click to add to the scene	Lisää kohtaukseen kaksoisnapsauttamalla
+Double-click to open	Avaa kaksoisnapsauttamalla
+Drag	Vedä
+Drag Center	Vedä keskikohta
+Drag to turn, Shift-drag to slide, scroll to zoom	Vedä kääntääksesi, Shift + vedä siirtääksesi, vieritä zoomataksesi
+Drags sideways	Vetää sivusuunnassa
+Drags up and down	Vetää ylös ja alas
+Dual Paraboloid	Kaksoisparaboloidi
+Duplicate	Monista
+Dynamic	Dynaaminen
+Edge fade	Reunojen häivytys
+Edgecentered	Reunakeskitetty
+Edges	Reunat
+Edit	Muokkaa
+Edit script	Muokkaa skriptiä
+Elastic	Joustava
+Ellipsis	Ellipsi
+Ellipsis (6+ Characters)	Ellipsi (6+ merkkiä)
+Ellipsis (Always)	Ellipsi (aina)
+Ellipsoid (Local)	Ellipsoidi (paikallinen)
+Email	Sähköposti
+Emitting	Lähettää
+Empty a cell of a layer	Tyhjennä solu tasolta
+Empty scene	Tyhjä kohtaus
+Enabled	Käytössä
+End	Loppu
+End to Begin	Lopusta alkuun
+Ends slowly	Päättyy hitaasti
+Energy	Energia
+Enter is pressed in this field	Enter painettu tässä kentässä
+Environment	Ympäristö
+Even	Parillinen
+Every frame	Joka kehys
+Exclusive Fullscreen	Yksinoikeudella kokoruutu
+Expand	Laajenna
+Expected {}	Odotettiin: {}
+Expo	Eksponentiaalinen
+Export game	Vie peli
+Export the model as a .glb file, or move it into the project	Vie malli .glb-tiedostona tai siirrä se projektiin
+Exported {}	Viety: {}
+Exporting the game	Viedään peliä
+ExternalNode	ExternalNode
+FSR 1.0 (Fast)	FSR 1.0 (nopea)
+FSR 2.2 (Slow)	FSR 2.2 (hidas)
+FXAA (Fast)	FXAA (nopea)
+Far	Kaukainen
+Fastest	Nopein
+Field of view	Näkökenttä
+File	Tiedosto
+File System	Tiedostojärjestelmä
+Files	Tiedostot
+Fill	Täyttö
+Fill (F)	Täyttö (F)
+Fill and expand	Täytä ja laajenna
+Filter	Suodatin
+First frame	Ensimmäinen kehys
+Fit	Sovita
+Fit Height	Sovita korkeuteen
+Fit Height Proportional	Sovita korkeuteen suhteellisesti
+Fit Width	Sovita leveyteen
+Fit Width Proportional	Sovita leveyteen suhteellisesti
+Fit to LineEdit	Sovita LineEdit-kenttään
+Fit to Text	Sovita tekstiin
+Fixed	Kiinteä
+Fixed Top Left	Kiinteä vasemmalle ylös
+Flip horizontally	Käännä vaakasuunnassa
+Flip vertically	Käännä pystysuunnassa
+Floating	Kelluva
+Floats	Liukuluvut
+Floor hold	Pitäminen maassa
+Following	Seuraaminen
+Following a path	Polun seuraaminen
+Follows smoothly	Seuraa sujuvasti
+Font	Fontti
+Forbidden	Kielletty
+Force Continuous	Pakota jatkuva
+Force Hide	Pakota piilotus
+Force Show	Pakota näyttö
+Fractional	Murtoluku
+Frame	Kehys
+Frames	Kehykset
+Frames per second	Kehystä sekunnissa
+Friction	Kitka
+From	Lähtöpiste
+From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
+Frozen	Jäädytetty
+Frustum	Katkaistu pyramidi
+Full	Täysi
+Full Rect	Koko suorakulmio
+Fullscreen	Kokoruutu
+Function	Funktio
+Function name	Funktion nimi
+Functions	Funktiot
+Game	Peli
+Game view	Pelinäkymä
+General	Yleiset
+Give the layer a texture or a colour in the inspector	Anna tasolle tekstuuri tai väri tarkastajassa
+Give the signal and the function a name	Anna signaalille ja funktiolle nimi
+Glyphs (Layout Direction)	Glyfit (asettelun suunta)
+Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
+Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
+Go to another scene	Siirry toiseen kohtaukseen
+Gravity	Painovoima
+Green	Vihreä
+Grounded	Maassa
+Group name	Ryhmän nimi
+Groups	Ryhmät
+HCenter Wide	Keskitetty vaakasuunnassa leveä
+Height	Korkeus
+Height Controls Width	Korkeus määrää leveyden
+Help	Ohje
+Help Menu	Ohje-valikko
+Hidden	Piilotettu
+Hidden and Collapsed	Piilotettu ja tiivistetty
+Hide	Piilota
+High	Korkea
+HingeJoint	HingeJoint
+Horizontal Resize	Vaakasuuntainen koon muutos
+Horizontal Split	Vaakasuuntainen jako
+Humanoid	Ihmismäinen
+I-Beam	I-palkki
+Idle	Lepotila
+Ignore	Ohita
+Ignore Size	Ohita koko
+Image	Kuva
+Immediate	Välitön
+Imported {}	Tuotu: {}
+In	Sisään
+InOut	Sisään ja ulos
+Index	Indeksi
+Inherit	Peri
+Inherited	Peritty
+Inputs	Syötteet
+Inspector	Tarkastaja
+Integer	Kokonaisluku
+Interface	Käyttöliittymä
+Internal Buffer	Sisäinen puskuri
+Intersection	Leikkaus
+Inverse	Käänteinen
+Inverse Square	Käänteinen neliö
+Is on	On päällä
+It cannot be moved there	Sinne ei voi siirtää
+Joint	Nivel
+Jumps	Hyppää
+Keep	Säilytä
+Keep Active	Säilytä aktiivisena
+Keep Aspect	Säilytä kuvasuhde
+Keep Aspect Centered	Säilytä kuvasuhde keskitettynä
+Keep Aspect Covered	Säilytä kuvasuhde täyttäen
+Keep Centered	Säilytä keskitettynä
+Keep Height	Säilytä korkeus
+Keep Size	Säilytä koko
+Keep Width	Säilytä leveys
+Keep the banner on screen	Pidä banneri näytöllä
+KeepActive	KeepActive
+Keyboard shortcuts	Pikanäppäimet
+Kind	Tyyppi
+Kinematic	Kinemaattinen
+Landscape	Vaaka
+Largest	Suurin
+Last frame	Viimeinen kehys
+Layer	Taso
+Least braking	Vähiten jarrutus
+Left	Vasen
+Left Hand	Vasen käsi
+Left Wide	Leveä vasen
+Left edge	Vasen reuna
+Left margin	Vasen reuna
+Left to Right	Vasemmalta oikealle
+Left-to-Right	Vasemmalta oikealle
+Length	Pituus
+Lifetime	Elinikä
+Light	Valo
+Light Only	Vain valo
+Light and Sky	Valo ja taivas
+Lighting	Valaistus
+Limited	Rajoitettu
+Line	Viiva
+Line {}	Rivi {}
+Linear	Lineaarinen
+Linear Mipmap	Lineaarinen mipmap
+Linear Mipmap Anisotropic	Lineaarinen anisotrooppinen mipmap
+Lines	Viivat
+List	Luettelo
+Listen to a signal of a node	Kuuntele solmun signaalia
+Loading banner	Latausbanneri
+Local Billboard	Paikallinen billboard
+Logarithmic	Logaritminen
+Looks at	Katsoo kohti
+Loop	Silmukka
+Low	Matala
+Made of	Valmistettu materiaalista
+Main Diagonal Resize	Koon muutos pääjanan suuntaisesti
+Main Thread	Pääsäie
+Main menu	Päävalikko
+Main scene	Pääkohtaus
+Make Static	Tee staattiseksi
+Margin	Marginaali
+Mass	Massa
+Material	Materiaali
+Maximize	Suurenna
+Maximize First	Suurenna ensin
+Maximized	Suurennettu
+Medium	Keskikokoinen
+Mesh	Verkko
+MetalFX (Spatial - Fast)	MetalFX (avaruudellinen – nopea)
+MetalFX (Temporal - Slow)	MetalFX (ajallinen – hidas)
+Metallic	Metallinen
+Middle	Keski
+Minimize	Pienennä
+Minimized	Pienennetty
+Mirror	Peili
+Mirror Clamp to Edge	Peili reunaan rajattuna
+Mirrored Repeat	Peili toistettuna
+Mix	Sekoitus
+Moment (s)	Hetki (s)
+More properties	Lisää ominaisuuksia
+Most braking	Eniten jarrutus
+Motion Vectors	Liikevektorit
+Motor	Moottori
+Move	Siirrä
+Move (V)	Siirrä (V)
+Move a character, sliding along walls	Siirrä hahmoa liukuen seinien suuntaisesti
+Move a tile layer	Siirrä laattatasoa
+Move to	Siirry kohteeseen
+Move until something is hit	Siirrä, kunnes jokin osuu
+Moved; {} scenes updated	Siirretty; {} kohtausta päivitetty
+Moves	Siirtyy
+Multi	Moni
+Multiline	Monirivinen
+Name	Nimi
+Near	Lähellä
+Nearest	Lähin
+Nearest (Fastest)	Lähin (nopein)
+Nearest Mipmap	Lähin mipmap
+Nearest Mipmap Anisotropic	Lähin anisotrooppinen mipmap
+Never	Ei koskaan
+Never Show	Älä näytä koskaan
+New	Uusi
+New action	Uusi toiminto
+New scene based on this one	Uusi kohtaus tämän pohjalta
+New script	Uusi skripti
+Next Frame	Seuraava kehys
+No errors	Ei virheitä
+No node matches	Yhtään solmua ei vastaa
+No variables here	Ei muuttujia täällä
+Nodalia	Nodalia
+Node	Solmu
+None	Ei mitään
+None (Fast)	Ei mitään (nopea)
+None set	Ei asetettu
+Normal Buffer	Normaalipuskuri
+Nothing closes this space in	Mikään ei sulje tätä tilaa
+Nothing is connected to this node's signals	Mikään ei ole yhdistetty tämän solmun signaaleihin
+Nothing is selected	Mitään ei ole valittu
+Number	Luku
+Occlusion Culling Buffer	Peittymisen karsintapuskuri
+Off	Pois
+Offset	Siirtymä
+OmniLight3D Cluster	OmniLight3D-klusteri
+On	Päällä
+On Hover	Osoittaessa
+Once	Kerran
+Once (Fast)	Kerran (nopea)
+One	Yksi
+One shot	Yksittäinen
+One way	Yksisuuntainen
+Opaque Pre-Pass	Peittävien esiohitus
+Open	Avaa
+Open Any	Avaa mikä tahansa
+Open File	Avaa tiedosto
+Open Files	Avaa tiedostot
+Open Folder	Avaa kansio
+Opened {}	Avattu: {}
+Orbe scene	Orbe-kohtaus
+Oriented	Suunnattu
+Orthogonal	Ortogonaalinen
+Orthogonal (Fast)	Ortogonaalinen (nopea)
+Out	Ulos
+OutIn	Ulos ja sisään
+Output	Tulos
+Overdraw	Ylipiirto
+Overlay	Peitto
+PCF13 (Slow)	PCF13 (hidas)
+PCF5 (Average)	PCF5 (keskitaso)
+PSSM 2 Splits (Average)	PSSM 2 jakoa (keskitaso)
+PSSM 4 Splits (Slow)	PSSM 4 jakoa (hidas)
+Paint (B)	Maalaa (B)
+Paint tiles	Maalaa laattoja
+Painting with the layer's colour	Maalaus tason värillä
+Parent	Vanhempi
+Part of Nodalia · Creator	Osa Nodaliaa · Creator
+Particles	Hiukkaset
+Pass (Propagate Up)	Läpäisy (levitä ylös)
+Pass through	Läpäisevä
+Password	Salasana
+Paste inside	Liitä sisään
+Path	Polku
+Pausable	Voidaan keskeyttää
+Perspective	Perspektiivi
+Phone	Puhelin
+Physics	Fysiikka
+Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymästä
+PinJoint	PinJoint
+Pixels	Pikselit
+Plane	Taso
+Play	Toista
+Play a sound	Toista ääni
+Play on start	Toista käynnistyessä
+Play or stop	Toista tai pysäytä
+Playing	Toistetaan
+Plays	Toistaa
+Point	Piste
+Pointing Hand	Osoittava käsi
+Points	Pisteet
+Polite	Kohtelias
+Polygon	Monikulmio
+Position	Sijainti
+Preferences	Asetukset
+Project	Projekti
+Project name	Projektin nimi
+Project settings	Projektiasetukset
+Properties	Ominaisuudet
+Push a rigid body	Työnnä jäykkä kappale
+Put a scene in the game	Lisää kohtaus peliin
+Put a tile in a layer	Lisää laatta tasoon
+Put it in the open scene	Laita se avoimeen kohtaukseen
+Quad	Nelikulmio
+Quart	Neljäs
+Quaternion	Kvaternio
+Quint	Viides
+Radius	Säde
+Range	Alue
+Ray	Säde
+Reaches	Saavuttaa
+Read a property of a node	Lue solmun ominaisuus
+Recessive	Vetäytyvä
+Rect	Suorakulmio
+Rectangle	Suorakulmio
+Rectangle (R)	Suorakulmio (R)
+Red	Punainen
+Redo	Tee uudelleen
+ReflectionProbe Cluster	ReflectionProbe-klusteri
+Remove	Poista
+Remove a point	Poista piste
+Rename	Nimeä uudelleen
+Renamed; {} scenes updated	Nimetty uudelleen; {} kohtausta päivitetty
+Repeat	Toisto
+Repeats	Toistuu
+Replace	Korvaa
+Replace all	Korvaa kaikki
+Replace with	Korvaa kohteella
+Replace-Combine	Korvaa-yhdistä
+Reserve	Varaa
+Reset	Palauta
+Resources	Resurssit
+Restore	Palauta
+Reverse Lifetime	Käänteinen elinikä
+Right	Oikea
+Right Hand	Oikea käsi
+Right Wide	Leveä oikea
+Right click	Hiiren oikea painike
+Right edge	Oikea reuna
+Right margin	Oikea reuna
+Right to Left	Oikealta vasemmalle
+Right-to-Left	Oikealta vasemmalle
+Ring	Rengas
+Rotation	Kierto
+Rotation Only	Vain kierto
+Roughness	Karheus
+Round	Pyöristetty
+Row	Rivi
+Rows	Rivit
+SDFGI Cascades	SDFGI-kaskadit
+SDFGI Probes	SDFGI-koettimet
+SMAA (Average)	SMAA (keskitaso)
+Sample	Näyte
+Save	Tallenna
+Save as	Tallenna nimellä
+Save project	Tallenna projekti
+Save the scene before exporting the game	Tallenna kohtaus ennen pelin vientiä
+Save the scene before opening another one	Tallenna kohtaus ennen toisen avaamista
+Save the scene before renaming files	Tallenna kohtaus ennen tiedostojen nimeämistä uudelleen
+Save the scene before renaming or moving files	Tallenna kohtaus ennen tiedostojen nimeämistä tai siirtämistä
+Save the scene first, so the model has a project to go in	Tallenna kohtaus ensin, jotta mallilla on projekti, johon se kuuluu
+Save the scene to see its project's files	Tallenna kohtaus nähdäksesi projektin tiedostot
+Saved {}	Tallennettu: {}
+Scale	Mittakaava
+Scene	Kohtaus
+Scene Luminance	Kohtauksen kirkkaus
+Scene file	Kohtaustiedosto
+Scene inside	Kohtaus sisällä
+Scene settings	Kohtauksen asetukset
+Scenes to import	Tuotavat kohtaukset
+Script	Skripti
+Scroll Pans	Vieritys siirtää näkymää
+Scroll Zooms	Vieritys zoomaa
+Search	Haku
+Search (Ctrl+F)	Haku (Ctrl+F)
+Search nodes	Hae solmuja
+Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
+Seconds since the game began	Sekuntia pelin alusta
+Segment	Jana
+Segments	Janat
+Select a node beside the player to key it	Valitse solmu soittimen vierestä ja lisää avain
+Select a node to write its script	Valitse solmu kirjoittaaksesi sen skriptin
+Select a node, put the playhead on a moment and press Add key	Valitse solmu, aseta toistopää hetkeen ja paina Lisää avain
+Self	Itse
+Shadow Atlas	Varjoatlas
+Shadows	Varjot
+Shadows Only	Vain varjot
+Shape	Muoto
+Sharp	Terävä
+Show	Näytä
+Show Active Only	Näytä vain aktiiviset
+Show Always	Näytä aina
+Show Never	Älä näytä koskaan
+Signal	Signaali
+Signals	Signaalit
+Sine	Siniaalto
+Single	Yksittäinen
+Size	Koko
+Size at the end	Koko lopussa
+Skip parent	Ohita vanhempi
+Sky Only	Vain taivas
+SliderJoint	SliderJoint
+Slow at both ends	Hidas molemmissa päissä
+Slowest	Hitain
+Smallest	Pienin
+Smart	Älykäs
+Smooth	Sileä
+Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
+Softness	Pehmeys
+Solid	Kiinteä
+Solids	Kiinteät kappaleet
+Sound	Ääni
+Sound file	Äänitiedosto
+Source code	Lähdekoodi
+SpecificBone	SpecificBone
+Speed	Nopeus
+Sphere	Pallo
+Sphere Surface	Pallon pinta
+Spin	Pyörähdys
+SpotLight3D Cluster	SpotLight3D-klusteri
+Spread	Levitys
+Spring	Jousi
+Sprite	Sprite
+Start	Aloita
+Starting…	Käynnistetään…
+Starts at	Alkaa kohdasta
+Starts slowly	Alkaa hitaasti
+Static	Staattinen
+Steepest	Jyrkin
+Steps	Askeleet
+Stereo	Stereo
+Stiffness	Jäykkyys
+Stop	Pysäytä
+Stop listening to it	Lopeta sen kuuntelu
+Stopped at line {}	Pysähtyi riville {}
+Straight	Suora
+Stream	Virta
+Strength	Voimakkuus
+Stretch	Venytys
+Sub Thread	Alisäie
+Subdivide	Jaa
+Subtract	Vähennä
+Subtraction	Vähennyslasku
+Surface	Pinta
+Surround	Ympäröi
+Swing	Heilahdus
+System	Järjestelmä
+Tab to write it	Tab kirjoittaaksesi sen
+Take a node out of the game	Poista solmu pelistä
+Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
+Tell whoever is connected	Kerro kaikille yhdistetyille
+Text	Teksti
+Texture	Tekstuuri
+That file is not in the project	Tiedosto ei ole projektissa
+That name cannot be used	Tätä nimeä ei voi käyttää
+The engine calls	Moottori kutsuu
+The export stopped	Vienti pysähtyi
+The first thing between two points	Ensimmäinen asia kahden pisteen välillä
+The function {} is written twice	Funktio {} on kirjoitettu kahdesti
+The layer holds no more tiles	Tasolla ei ole enää laattoja
+The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
+The navigation agent arrives	Navigointiagentti saapuu
+The nodes of a group	Ryhmän solmut
+The player is missing: {}	Soitin puuttuu: {}
+The project file keeps its name	Projektitiedosto säilyttää nimensä
+The project file stays where it is	Projektitiedosto pysyy paikallaan
+The scene	Kohtaus
+The text of this field changes	Tämän kentän teksti muuttuu
+The tile sheet is not loaded	Laattalevy ei ole ladattu
+The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
+The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
+Theme	Teema
+There are too many models with that name	Samalla nimellä on liian monta mallia
+There is already a file with that name	Samanniminen tiedosto on jo olemassa
+There is no node to paste	Ei solmua liitettäväksi
+This button is pressed	Tätä painiketta painetaan
+This button is switched	Tämä painike on kytketty
+This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään
+This node	Tämä solmu
+This node is in no group	Tämä solmu ei kuulu mihinkään ryhmään
+This platform has no player to export with	Tällä alustalla ei ole soitinta, jolla viedä
+This script comes from another engine and does not run here	Tämä skripti on peräisin toisesta moottorista eikä toimi täällä
+This slider or bar changes	Tämä liukusäädin tai palkki muuttuu
+This timer runs out	Tämä ajastin päättyy
+Thumbnails	Pikkukuvat
+Tile	Laatta
+Tile Fit	Laatan sovitus
+Tile size	Laatan koko
+Tiles	Laatat
+Timeline	Aikajana
+Timer	Ajastin
+Tint	Sävytys
+To	Kohteeseen
+Toggle	Vaihda
+Top	Ylhäällä
+Top Left	Vasen ylhäällä
+Top Right	Oikea ylhäällä
+Top Wide	Leveä ylhäällä
+Top and Left	Ylhäällä ja vasemmalla
+Top edge	Yläreuna
+Top margin	Yläreuna
+Top radius	Yläsäde
+Top to Bottom	Ylhäältä alas
+TouchScreen Only	Vain kosketusnäyttö
+Trails	Jäljet
+Transform	Muunnos
+Trim Characters	Katkaise merkit
+Trim Nothing	Älä katkaise
+Trim Words	Katkaise sanat
+Turns from	Kääntyy alkaen
+Turns to	Kääntyy kohteeseen
+Turns with the path	Kääntyy polun mukana
+Twist	Kierto
+Uncontrolled	Hallitsematon
+Undo	Kumoa
+Unexpected character {}	Odottamaton merkki {}
+Union	Yhdiste
+Unobstructed	Esteetön
+Unsaved changes	Tallentamattomia muutoksia
+Unshaded	Varjostamaton
+Until ready	Kunnes valmis
+Untitled	Nimetön
+Untitled scene	Nimetön kohtaus
+Upright	Pystysuora
+Use Add node to start building your game.	Aloita pelin rakentaminen valitsemalla Lisää solmu.
+User Data	Käyttäjän tiedot
+VCenter Wide	Keskitetty pystysuunnassa leveä
+Value	Arvo
+Velocity	Nopeus
+Version {}	Versio {}
+Vertical	Pysty
+Vertical Resize	Pystysuuntainen koon muutos
+Vertical Split	Pystysuuntainen jako
+View Depth	Näkymän syvyys
+Viewport	Näkymä
+Visible	Näkyvissä
+Volume	Äänenvoimakkuus
+VoxelGI Albedo	VoxelGI-albedo
+VoxelGI Emission	VoxelGI-emissio
+VoxelGI Lighting	VoxelGI-valaistus
+VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-puskuri
+Wait	Odota
+Wait time	Odotusaika
+Walks	Kävelee
+Way out	Ulospääsy
+Website	Verkkosivusto
+What the game prints appears here	Pelin tulostus näkyy tässä
+When Moved (Fast)	Liikkuessa (nopea)
+When Parent Visible	Kun vanhempi näkyy
+When Paused	Tauolla
+When Touched	Kosketettaessa
+When Visible	Kun näkyvissä
+When the node enters the game	Kun solmu tulee peliin
+Where the pointer is	Missä osoitin on
+Whether a character stands on the floor	Seisooko hahmo maassa
+Whether an action is held	Onko toiminto pidettynä
+Whether an action was just pressed	Onko toiminto juuri painettu
+Whether an action was just released	Onko toiminto juuri vapautettu
+Whether there is a node there	Onko siellä solmu
+While playing, {}	Toiston aikana, {}
+Width	Leveys
+Width Controls Height	Leveys määrää korkeuden
+Window Menu	Ikkuna-valikko
+Window controls	Ikkunan ohjaimet
+Windowed	Ikkunassa
+Wireframe	Lankamalli
+Word	Sana
+Word (Smart)	Sana (älykäs)
+Word Ellipsis	Sanan katkaisu ellipsillä
+Word Ellipsis (6+ Characters)	Sanan katkaisu ellipsillä (6+ merkkiä)
+Word Ellipsis (Always)	Sanan katkaisu ellipsillä (aina)
+Words	Sanat
+World (Global)	Maailma (globaali)
+Wrap	Rivitys
+Write its own script	Kirjoita oma skripti
+Write to the output	Kirjoita tulosteeseen
+X-Axis	X-akseli
+Y-Axis	Y-akseli
+Y-Billboard	Y-billboard
+Z-Axis	Z-akseli
+Zero	Nolla
+Zoom	Zoomaus
+a function name	funktion nimi
+a loop variable	silmukkamuuttuja
+a name after `.`	nimi pisteen `.` jälkeen
+a node that is gone	solmu, jota ei enää ole
+a parameter name	parametrin nimi
+a variable name	muuttujan nimi
+animation	animaatio
+bad number	virheellinen luku
+cannot assign to this	tähän ei voi sijoittaa
+expected `,` or a closing bracket	odotettiin `,` tai sulkevaa sulkua
+expected an expression	odotettiin lauseketta
+expected the end of the statement	odotettiin lauseen loppua
+files	tiedostot
+functions can only be defined at the top level	funktioita voi määritellä vain ylimmällä tasolla
+integer is too large	kokonaisluku on liian suuri
+missing `}`	puuttuu `}`
+nested too deeply	liian syvälle sisennetty
+notes	muistiinpanot
+script is too large	skripti on liian suuri
+string literal is too long	merkkijonoliteraali on liian pitkä
+unknown escape	tuntematon escape-merkki
+unterminated string	päättymätön merkkijono
+{} has no script yet	{}:llä ei ole vielä skriptiä
+{} nodes picked: changes go to those of this class	{} solmua valittu: muutokset kohdistuvat tämän luokan solmuihin
+{}: the file is too large	{}: tiedosto on liian suuri
