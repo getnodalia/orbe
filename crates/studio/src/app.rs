@@ -32,6 +32,7 @@ use std::sync::mpsc::Receiver;
 
 pub(crate) mod files;
 mod groups;
+pub(crate) mod outline;
 mod output;
 pub(crate) mod script;
 mod signals;
@@ -111,6 +112,12 @@ pub enum Action {
         to: (i32, i32),
         erase: bool,
     },
+    /// Move a node to where it was dropped in the scene tree.
+    Drop {
+        node: Handle<Node>,
+        onto: Handle<Node>,
+        drop: outline::Drop,
+    },
     /// Paint or erase the box between two cells of the selected tile layer.
     PaintBox {
         from: (i32, i32),
@@ -173,6 +180,7 @@ impl Action {
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
                 | Action::Delete
+                | Action::Drop { .. }
                 | Action::Duplicate
                 | Action::Undo
                 | Action::Redo
@@ -773,6 +781,7 @@ impl Studio {
                 self.add_model(&file);
                 Ok(())
             }
+            Action::Drop { node, onto, drop } => self.drop_node(node, onto, drop),
             Action::Delete => match selected {
                 Some(h) => self.editor.remove_node(h),
                 None => Err(orbe_editor::EditError::NoSelection),
@@ -1547,6 +1556,12 @@ impl Studio {
                                 selected == Some(h),
                                 place,
                             );
+                            let own_node = place != glyph::Place::Inner;
+                            if let Some((node, onto, drop)) =
+                                self.outline_drag(ui, look, &row, h, own_node)
+                            {
+                                actions.push(Action::Drop { node, onto, drop });
+                            }
                             if row.clicked() {
                                 actions.push(match place {
                                     glyph::Place::Inner => Action::Override(h),

@@ -1077,6 +1077,27 @@ fn a_box_and_a_bucket_are_one_undo_step_each() {
 }
 
 #[test]
+fn a_dropped_node_moves_in_one_undo_step() {
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    s.apply(Action::Add("Node2D"));
+    let holder = s.editor.selection().unwrap();
+    s.apply(Action::Select(root));
+    s.apply(Action::Add("Sprite2D"));
+    let sprite = s.editor.selection().unwrap();
+    let parent = |s: &Studio| s.editor.tree().node(sprite).and_then(|n| n.parent());
+    s.apply(Action::Drop {
+        node: sprite,
+        onto: holder,
+        drop: crate::app::outline::Drop::Into,
+    });
+    assert_eq!(parent(&s), Some(holder));
+    s.apply(Action::Undo);
+    assert_eq!(parent(&s), Some(root));
+    frame(&ctx, &mut s);
+}
+
+#[test]
 fn painting_needs_a_selected_tile_layer() {
     let (_ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));

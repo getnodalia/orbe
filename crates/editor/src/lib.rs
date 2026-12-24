@@ -348,6 +348,31 @@ impl Editor {
         })
     }
 
+    /// Puts a node, with its subtree, at `index` among the children of `parent` (its own or a
+    /// new one) and sets `values` on it, as one step.
+    pub fn move_node(
+        &mut self,
+        node: Handle<Node>,
+        parent: Handle<Node>,
+        index: usize,
+        values: Vec<(String, Variant)>,
+    ) -> Result<(), EditError> {
+        self.edit(Last::Other, |t| {
+            orbe_scene::keeping_connections(t, |t| {
+                if t.node(node).and_then(Node::parent) != Some(parent) {
+                    t.reparent(node, parent)?;
+                }
+                t.place(node, index)?;
+                for (key, value) in values {
+                    t.set_property(node, &key, value)?;
+                }
+                Ok(())
+            })
+        })?;
+        self.selection = Some(node);
+        Ok(())
+    }
+
     /// Connects a signal of `node`, and writes the given script (the listening node's, with the
     /// function it lacked) in the same step.
     pub fn connect(

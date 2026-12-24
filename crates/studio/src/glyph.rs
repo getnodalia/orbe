@@ -221,8 +221,10 @@ pub fn tree_row(
     place: Place,
 ) -> Response {
     let p = &look.palette;
-    let (rect, response) =
-        ui.allocate_exact_size(vec2(ui.available_width(), layout::NAV_ROW), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(
+        vec2(ui.available_width(), layout::NAV_ROW),
+        Sense::click_and_drag(),
+    );
     response.widget_info(|| WidgetInfo::selected(egui::Role::Tab, true, selected, name));
     let rounding = egui::CornerRadius::same(layout::CONTROL_RADIUS);
     if selected {

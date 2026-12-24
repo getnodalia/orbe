@@ -279,6 +279,17 @@ impl SceneTree {
         Ok(())
     }
 
+    /// Puts `h` at `index` among the children of its parent, or last when there are fewer.
+    pub fn place(&mut self, h: Handle<Node>, index: usize) -> Result<(), SceneError> {
+        let parent = self.arena.get(h).ok_or(SceneError::UnknownNode)?.parent;
+        let parent = parent.ok_or(SceneError::RootIsFixed)?;
+        let p = self.arena.get_mut(parent).ok_or(SceneError::UnknownNode)?;
+        p.children.retain(|c| *c != h);
+        let at = index.min(p.children.len());
+        p.children.insert(at, h);
+        Ok(())
+    }
+
     /// Sets a property.
     pub fn set_property(
         &mut self,
