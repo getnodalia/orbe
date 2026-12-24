@@ -92,6 +92,35 @@ const KEYWORDS: &[&str] = &[
 /// The parse of a node's script as of an editor revision, and what was wrong with it.
 type Checked = ((u64, Handle<Node>), Option<ScriptError>);
 
+/// An error a script stopped with while the game ran.
+pub(crate) struct RunError {
+    node: Handle<Node>,
+    /// The code that failed, so the mark goes away once it is edited.
+    source: String,
+    error: ScriptError,
+}
+
+/// The failures that belong to a script of `tree`; what a game spawned or loaded is not there.
+pub(crate) fn run_errors(
+    tree: &orbe_scene::SceneTree,
+    failures: &[orbe_runtime::ScriptFailure],
+) -> Vec<RunError> {
+    failures
+        .iter()
+        .filter_map(|f| {
+            let node = tree.find(tree.root(), &f.node)?;
+            let Some(Variant::Str(source)) = tree.property(node, SCRIPT_KEY) else {
+                return None;
+            };
+            Some(RunError {
+                node,
+                source: source.clone(),
+                error: f.error.clone(),
+            })
+        })
+        .collect()
+}
+
 /// What the editor remembers between frames.
 #[derive(Default)]
 pub(crate) struct ScriptEditor {
@@ -285,7 +314,15 @@ impl Studio {
         if self.script.checked.as_ref().map(|(k, _)| *k) != Some(key) {
             self.script.checked = Some((key, Script::parse(&code).err()));
         }
-        let problem = self.script.checked.as_ref().and_then(|(_, e)| e.clone());
+        let parse = self.script.checked.as_ref().and_then(|(_, e)| e.clone());
+        // With nothing wrong to read, what went wrong when it last ran.
+        let ran = self
+            .run_errors
+            .iter()
+            .find(|e| parse.is_none() && e.node == h && e.source == code)
+            .map(|e| e.error.clone());
+        let played = ran.is_some();
+        let problem = parse.or(ran);
         let id = code_id(h);
         let mut text = code.clone();
         let mut insert: Option<(&str, bool)> = None;
@@ -330,7 +367,10 @@ impl Studio {
             match &problem {
                 Some(e) => {
                     let line = tr_with("Line {}", &e.line.to_string());
-                    let message = format!("{line}: {}", describe(&e.message));
+                    let mut message = format!("{line}: {}", describe(&e.message));
+                    if played {
+                        message = tr_with("While playing, {}", &message);
+                    }
                     ui.add(
                         egui::Label::new(RichText::new(message).color(color(p.status_danger_fg)))
                             .truncate(),

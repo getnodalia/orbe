@@ -227,6 +227,8 @@ pub struct Studio {
     output_open: bool,
     /// What the last game printed, kept after it stops.
     last_log: Vec<String>,
+    /// What stopped scripts the last time the game ran.
+    pub(crate) run_errors: Vec<script::RunError>,
     ctx: Context,
     settings_path: Option<PathBuf>,
     launcher: Launcher,
@@ -313,6 +315,7 @@ impl Studio {
             files: files::Files::default(),
             output_open: false,
             last_log: Vec::new(),
+            run_errors: Vec::new(),
             ctx: ctx.clone(),
             settings_path: None,
             launcher: picker::system(),
@@ -657,6 +660,7 @@ impl Studio {
                 self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
+                self.run_errors.clear();
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
                 let play = Play::start(
                     self.editor.tree(),
@@ -675,6 +679,7 @@ impl Studio {
             Action::Stop => {
                 if let Some(play) = self.play.take() {
                     self.last_log = play.log().to_vec();
+                    self.run_errors = script::run_errors(self.editor.tree(), play.failures());
                 }
                 self.speaker = None;
                 self.viewport.forget();

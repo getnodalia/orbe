@@ -124,6 +124,11 @@ impl Play {
         self.frames = self.frames.wrapping_add(1);
     }
 
+    /// Every script that stopped with an error so far.
+    pub fn failures(&self) -> &[orbe_runtime::ScriptFailure] {
+        self.game.failures()
+    }
+
     /// The newest script failure or physics problem not yet reported, as text.
     pub fn news(&mut self) -> Option<String> {
         let failures = self.game.failures();

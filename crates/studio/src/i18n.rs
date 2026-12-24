@@ -496,6 +496,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Si una acción se acaba de soltar",
     ),
     ("Whether there is a node there", "Si hay un nodo ahí"),
+    ("While playing, {}", "Al jugar, {}"),
     ("Width", "Grosor"),
     ("Window controls", "Controles de ventana"),
     ("Words", "Palabras"),

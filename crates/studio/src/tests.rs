@@ -1577,3 +1577,23 @@ fn an_animation_is_keyed_previewed_and_undone() {
     assert!(!s.timeline.preview);
     frame(&ctx, &mut s);
 }
+
+#[test]
+fn what_stops_a_script_in_the_game_is_marked_in_its_code() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    let h = s.editor.selection().unwrap();
+    s.apply(Action::SetScript(
+        h,
+        "fn _ready() {\n    nothing()\n}\n".to_string(),
+    ));
+    s.apply(Action::Play);
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Stop);
+    assert_eq!(s.run_errors.len(), 1);
+    s.apply(Action::ShowScript(true));
+    frame(&ctx, &mut s);
+    assert_eq!(s.run_errors.len(), 1);
+}
