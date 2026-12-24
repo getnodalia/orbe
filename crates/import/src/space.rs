@@ -34,6 +34,19 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 .or(of_mesh);
             set.extend(material.map(material_values).unwrap_or_default());
         }
+        "GPUParticles2D" | "GPUParticles3D" => {
+            let flat = node.kind() == "GPUParticles2D";
+            if let Some(m) = resource("process_material") {
+                if m.kind == "ParticleProcessMaterial" {
+                    set.extend(particle_values(m, flat));
+                    gone.push("process_material");
+                }
+            }
+            if let Some(mesh) = resource("draw_pass_1") {
+                set.extend(mesh_values(mesh));
+            }
+        }
+        "CPUParticles3D" => set.extend(resource("mesh").map(mesh_values).unwrap_or_default()),
         "WorldEnvironment" => {
             if let Some(environment) = resource("environment") {
                 set.extend(environment_values(environment, resources));
@@ -52,6 +65,61 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
         _ => {}
     }
     (set, gone)
+}
+
+/// What a `ParticleProcessMaterial` says, as the settings of the emitter that uses it. It keeps
+/// directions in three dimensions and pulls up to down, also for a 2D emitter.
+fn particle_values(material: &SubResource, flat: bool) -> Values {
+    let vector = |key: &str, default: Vec3| match material.properties.get(key) {
+        Some(Variant::Vec3(v)) => *v,
+        _ => default,
+    };
+    let in_place = |v: Vec3| {
+        if flat {
+            Variant::Vec2(Vec2::new(v.x, v.y))
+        } else {
+            Variant::Vec3(v)
+        }
+    };
+    let as_is = |key: &'static str, default: Variant| (key, or(material, key, default));
+    let number = |key: &'static str, default: f64| as_is(key, Variant::Float(default));
+    let renamed = |from: &str, to: &'static str| (to, or(material, from, Variant::Float(1.0)));
+    let mut set = vec![
+        (
+            "direction",
+            in_place(vector("direction", Vec3::new(1.0, 0.0, 0.0))),
+        ),
+        (
+            "gravity",
+            in_place(vector("gravity", Vec3::new(0.0, -9.8, 0.0))),
+        ),
+        number("spread", 45.0),
+        number("initial_velocity_min", 0.0),
+        number("initial_velocity_max", 0.0),
+        number("angle_min", 0.0),
+        number("angle_max", 0.0),
+        number("angular_velocity_min", 0.0),
+        number("angular_velocity_max", 0.0),
+        number("damping_min", 0.0),
+        number("damping_max", 0.0),
+        renamed("scale_min", "scale_amount_min"),
+        renamed("scale_max", "scale_amount_max"),
+        as_is("emission_shape", Variant::Int(0)),
+        number("emission_sphere_radius", 1.0),
+        number("emission_ring_radius", 1.0),
+        number("emission_ring_inner_radius", 0.0),
+        as_is(
+            "color",
+            Variant::Color(orbe_math::Color::new(1.0, 1.0, 1.0, 1.0)),
+        ),
+    ];
+    let extents = vector("emission_box_extents", Vec3::ONE);
+    set.push(if flat {
+        ("emission_rect_extents", in_place(extents))
+    } else {
+        ("emission_box_extents", in_place(extents))
+    });
+    set
 }
 
 /// The place, turn and size of a transform: three rows of its axes and then its origin. One that
@@ -547,5 +615,30 @@ mod tests {
             Some(Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)))
         );
         assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
+    }
+
+    #[test]
+    fn a_particle_material_becomes_the_settings_of_its_emitter() {
+        let scene = scene(
+            "[sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+             direction = Vector3(0, -1, 0)\ngravity = Vector3(0, 98, 0)\nspread = 10.0\n\
+             initial_velocity_min = 5.0\nscale_min = 2.0\nemission_shape = 3\n\
+             emission_box_extents = Vector3(4, 5, 6)\n\
+             [node name=\"Root\" type=\"Node2D\"]\n\
+             [node name=\"Sparks\" type=\"GPUParticles2D\" parent=\".\"]\n\
+             process_material = SubResource(\"p\")\n",
+        );
+        let sparks = scene.find(scene.root(), "Sparks").unwrap();
+        let got = |key: &str| scene.property(sparks, key).cloned();
+        assert_eq!(got("direction"), Some(Variant::Vec2(Vec2::new(0.0, -1.0))));
+        assert_eq!(got("gravity"), Some(Variant::Vec2(Vec2::new(0.0, 98.0))));
+        assert_eq!(got("initial_velocity_min"), Some(Variant::Float(5.0)));
+        assert_eq!(got("scale_amount_min"), Some(Variant::Float(2.0)));
+        assert_eq!(got("scale_amount_max"), Some(Variant::Float(1.0)));
+        assert_eq!(
+            got("emission_rect_extents"),
+            Some(Variant::Vec2(Vec2::new(4.0, 5.0)))
+        );
+        assert_eq!(got("process_material"), None);
     }
 }

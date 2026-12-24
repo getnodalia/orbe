@@ -87,13 +87,16 @@ impl Light {
 }
 
 /// The part of `image` brighter than the threshold, shrunk.
-fn bright(image: &Image, threshold: f32) -> Light {
+fn bright(image: &Image, threshold: f32, backdrop: Option<[u8; 4]>) -> Light {
     let (w, h) = (image.width() as usize, image.height() as usize);
     let (width, height) = (w.div_ceil(SHRINK), h.div_ceil(SHRINK));
     let mut pixels = vec![[0.0f32; 3]; width * height];
     for (y, row) in image.pixels().chunks_exact(w * 4).enumerate() {
         for (x, px) in row.chunks_exact(4).enumerate() {
-            let &[r, g, b, _] = px else { continue };
+            let &[r, g, b, a] = px else { continue };
+            if backdrop == Some([r, g, b, a]) {
+                continue;
+            }
             let color = [linear(r), linear(g), linear(b)];
             let peak = color.into_iter().fold(0.0, f32::max);
             if peak <= threshold {
@@ -115,12 +118,13 @@ fn bright(image: &Image, threshold: f32) -> Light {
     }
 }
 
-/// `image` with the light of its bright parts spread around them.
-pub(crate) fn add_glow(image: Image, glow: &Glow) -> Image {
+/// `image` with the light of its bright parts spread around them. Pixels of the `backdrop` colour
+/// give off none.
+pub(crate) fn add_glow(image: Image, glow: &Glow, backdrop: Option<[u8; 4]>) -> Image {
     if glow.intensity <= 0.0 {
         return image;
     }
-    let mut light = bright(&image, glow.threshold);
+    let mut light = bright(&image, glow.threshold, backdrop);
     for _ in 0..PASSES {
         light = light.blurred(1, 0).blurred(0, 1);
     }
@@ -168,7 +172,7 @@ mod tests {
 
     #[test]
     fn a_bright_square_lights_up_what_is_around_it() {
-        let lit = add_glow(square(255), &GLOW);
+        let lit = add_glow(square(255), &GLOW, None);
         let near = lit.pixel(40, 32).unwrap()[0];
         let far = lit.pixel(2, 2).unwrap()[0];
         assert!(near > 20, "{near}");
@@ -179,11 +183,22 @@ mod tests {
 
     #[test]
     fn dim_things_and_no_strength_leave_the_picture_alone() {
-        assert_eq!(add_glow(square(128), &GLOW), square(128));
+        assert_eq!(add_glow(square(128), &GLOW, None), square(128));
         let off = Glow {
             intensity: 0.0,
             ..GLOW
         };
-        assert_eq!(add_glow(square(255), &off), square(255));
+        assert_eq!(add_glow(square(255), &off, None), square(255));
+    }
+
+    #[test]
+    fn a_pale_backdrop_gives_off_no_light() {
+        let white = Image::from_rgba(16, 16, [255; 4].repeat(256)).unwrap();
+        let out = add_glow(white.clone(), &GLOW, Some([255; 4]));
+        assert_eq!(out, white);
+        let mut dark_on_white = [255u8; 4].repeat(256);
+        dark_on_white[0..4].copy_from_slice(&[10, 10, 10, 255]);
+        let picture = Image::from_rgba(16, 16, dark_on_white).unwrap();
+        assert_eq!(add_glow(picture.clone(), &GLOW, Some([255; 4])), picture);
     }
 }

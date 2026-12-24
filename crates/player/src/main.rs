@@ -207,6 +207,7 @@ struct Running {
     reported: usize,
     texture: Option<egui::TextureHandle>,
     speaker: Option<orbe_speaker::Speaker>,
+    pads: orbe_pad::Pads,
     /// The sounds already copied out of the pack, by name.
     sounds: HashMap<String, Arc<[u8]>>,
     last_error: Option<String>,
@@ -222,11 +223,15 @@ impl Player {
     fn new(loaded: Result<Content, String>) -> Player {
         let state = loaded.map(|content| {
             let mut orbit = Orbit::default();
-            let game = content.game();
+            let mut game = content.game();
+            if let Some(folder) = orbe_runtime::save_folder(&content.project.name) {
+                game.set_save_folder(folder);
+            }
             orbit.frame(&build_scene3d_with(game.tree(), &content.models));
             let last_error = content.problems.first().cloned();
             Running {
                 game,
+                pads: orbe_pad::Pads::new(),
                 content,
                 orbit,
                 renderer: Renderer::from_env(),
@@ -308,6 +313,9 @@ impl Running {
         }
         if let Some((least, most)) = self.shown.map(|s| s.seen()) {
             self.game.see(least, most);
+        }
+        for event in self.pads.events() {
+            self.game.handle(event);
         }
         let mut copied = None;
         let dt = ctx.input(|i| {

@@ -431,6 +431,34 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .collect()
 }
 
+/// The triangles a `MeshInstance3D` draws, in the node's own space and at rest: what a solid of the
+/// same shape is made of. Empty for a node that draws nothing.
+pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
+    let built;
+    let meshes: Vec<&Mesh> = match model_of(tree, h) {
+        Some(path) => models
+            .get(path)
+            .map_or(&[][..], |m| &m.parts)
+            .iter()
+            .map(|part| part.mesh.as_ref())
+            .collect(),
+        None => {
+            built = mesh_of(tree, h);
+            built.iter().collect()
+        }
+    };
+    meshes
+        .into_iter()
+        .flat_map(|mesh| {
+            mesh.indices().chunks_exact(3).filter_map(|c| {
+                let &[a, b, c] = c else { return None };
+                let at = |i: u32| mesh.positions().get(i as usize).copied();
+                Some([at(a)?, at(b)?, at(c)?])
+            })
+        })
+        .collect()
+}
+
 /// Reads `tree` into a [`Scene3d`]. Hidden nodes hide their children; nodes whose transform is not
 /// a finite number are skipped. The root's `ambient` colour property sets the ambient light.
 pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
@@ -513,7 +541,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             "Label3D" if scene.objects.len() < MAX_OBJECTS => {
                 scene.objects.extend(label(tree, h, world));
             }
-            orbe_particles::KIND_3D => {
+            orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => {
                 // One small mesh per live particle, all sharing one shape.
                 let shape =
                     mesh_of(tree, h).or_else(|| Mesh::cuboid(Vec3::new(0.1, 0.1, 0.1)).ok());
@@ -813,5 +841,21 @@ mod tests {
         let ys: Vec<f32> = words.mesh.positions().iter().map(|p| p.y).collect();
         assert_eq!(ys.iter().copied().fold(f32::MIN, f32::max), 3.5);
         assert_eq!(ys.iter().copied().fold(f32::MAX, f32::min), -3.5);
+    }
+
+    #[test]
+    fn a_shape_gives_its_triangles_facing_out() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let root = t.root();
+        let cube = t.add_child(root, "Cube", "MeshInstance3D").unwrap();
+        t.set_property(cube, "mesh", Variant::Str("cube".into()))
+            .unwrap();
+        let triangles = node_triangles(&t, cube, &Models::default());
+        assert_eq!(triangles.len(), 12);
+        for [a, b, c] in triangles {
+            let out = (b - a).cross(c - a);
+            assert!(out.dot(a + b + c) > 0.0, "{a:?} {b:?} {c:?}");
+        }
+        assert!(node_triangles(&t, root, &Models::default()).is_empty());
     }
 }

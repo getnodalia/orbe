@@ -70,7 +70,7 @@ fn cone(axis: Vec3, spread: f32, a: f32, b: f32) -> Vec3 {
 /// not one.
 pub fn live_3d(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle3d> {
     let mut out = Vec::new();
-    if tree.node(h).map(Node::kind) != Some(KIND_3D) {
+    if !tree.node(h).is_some_and(|n| super::is_3d(n.kind())) {
         return out;
     }
     let (mut time, stop) = clock(tree, h);

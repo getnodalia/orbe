@@ -337,7 +337,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 ),
             ],
         }),
-        orbe_particles::KIND => out.push(Section {
+        orbe_particles::KIND | orbe_particles::GPU_KIND => out.push(Section {
             title: "Particles",
             specs: vec![
                 spec("emitting", "Emitting", Field::Bool, Variant::Bool(true)),
@@ -419,7 +419,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("texture", "Image", Field::Text, Variant::Str(String::new())),
             ],
         }),
-        orbe_particles::KIND_3D => out.push(Section {
+        orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => out.push(Section {
             title: "Particles",
             specs: vec![
                 spec("emitting", "Emitting", Field::Bool, Variant::Bool(true)),

@@ -271,3 +271,44 @@ fn the_steps_kept_after_a_breakpoint_are_bounded() {
     let mut seen = stop.after.iter().flat_map(|s| &s.variables);
     assert!(seen.all(|v| !matches!(&v.1, Variant::Array(a) if a.len() > 64)));
 }
+
+#[test]
+fn texts_and_lists_are_searched_cut_and_sorted() {
+    let src = r#"
+let a = split("pera,uva,higo", ",")
+let b = join(sort(a), " ")
+let c = upper(slice(b, 0, 4)) + "|" + slice(b, -3)
+let d = [find(a, "uva"), find("añoño", "ño"), find(a, "kiwi")]
+let e = remove(insert([1, 3], 1, 2), 0)
+let f = reverse(sort([3, 1.5, 2]))
+let g = replace(trim("  la la  "), "la", "si")
+let h = [has(a, "higo"), has("hola", "ol"), starts_with("hola", "ho"), ends_with("hola", "x")]
+"#;
+    let text = |s: &str| Variant::Str(s.into());
+    let int = Variant::Int;
+    assert_eq!(global(src, "b"), text("higo pera uva"));
+    assert_eq!(global(src, "c"), text("HIGO|uva"));
+    assert_eq!(
+        global(src, "d"),
+        Variant::Array(vec![int(1), int(1), int(-1)])
+    );
+    assert_eq!(global(src, "e"), Variant::Array(vec![int(2), int(3)]));
+    assert_eq!(
+        global(src, "f"),
+        Variant::Array(vec![int(3), int(2), Variant::Float(1.5)])
+    );
+    assert_eq!(global(src, "g"), text("si si"));
+    let yes = Variant::Bool;
+    assert_eq!(
+        global(src, "h"),
+        Variant::Array(vec![yes(true), yes(true), yes(true), yes(false)])
+    );
+    for bad in [
+        r#"sort([1, "a"])"#,
+        "remove([1], 5)",
+        r#"split("a", "")"#,
+        r#"upper(3)"#,
+    ] {
+        assert!(run(bad).is_err(), "{bad}");
+    }
+}

@@ -1792,3 +1792,28 @@ fn a_breakpoint_holds_the_running_game_until_told_to_go_on() {
     assert!(s.stopped.is_none());
     s.apply(Action::Stop);
 }
+
+#[test]
+fn a_mesh_is_made_solid_with_a_still_body_of_its_shape() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("MeshInstance3D"));
+    let mesh = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("mesh".into(), "\"cube\"".into()));
+    s.apply(Action::MakeSolid(mesh));
+    let body = s.editor.selection().unwrap();
+    let tree = s.editor.tree();
+    assert_eq!(tree.node(body).unwrap().kind(), "StaticBody3D");
+    assert!(crate::solid::has_body(tree, mesh));
+    match tree.property(body, "faces") {
+        Some(orbe_core::Variant::Array(corners)) => assert_eq!(corners.len(), 36),
+        other => panic!("{other:?}"),
+    }
+    frame(&ctx, &mut s);
+    s.apply(Action::Undo);
+    assert!(!crate::solid::has_body(s.editor.tree(), mesh));
+    s.apply(Action::Add("MeshInstance3D"));
+    let bare = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("mesh".into(), "\"\"".into()));
+    s.apply(Action::MakeSolid(bare));
+    assert!(s.status().is_some_and(|(_, error)| error));
+}

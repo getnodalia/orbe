@@ -38,6 +38,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Una dirección a partir de cuatro acciones",
     ),
     (
+        "A kept value, or the second one while there is none",
+        "Un valor guardado, o el segundo mientras no haya ninguno",
+    ),
+    (
         "A number at random between two",
         "Un número al azar entre dos",
     ),
@@ -464,6 +468,10 @@ const SPANISH: &[(&str, &str)] = &[
     ("Keep Size", "Mantener tamaño"),
     ("Keep Width", "Mantener ancho"),
     (
+        "Keep a value for the next time the game runs",
+        "Guarda un valor para la próxima vez que se juegue",
+    ),
+    (
         "Keep the banner on screen",
         "Mantener el banner en pantalla",
     ),
@@ -515,6 +523,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Main menu", "Menú principal"),
     ("Main scene", "Escena principal"),
     ("Make Static", "Hacer fijo"),
+    ("Make solid", "Hacer sólido"),
     ("Margin", "Margen"),
     ("Mass", "Masa"),
     ("Material", "Material"),
@@ -932,6 +941,14 @@ const SPANISH: &[(&str, &str)] = &[
     (
         "This folder has more files than are shown",
         "Esta carpeta tiene más archivos de los que se muestran",
+    ),
+    (
+        "This mesh has nothing to make solid",
+        "Esta malla no tiene nada que hacer sólido",
+    ),
+    (
+        "This mesh is too detailed to make solid",
+        "Esta malla tiene demasiado detalle para hacerla sólida",
     ),
     ("This node", "Este nodo"),
     (

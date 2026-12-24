@@ -20,6 +20,7 @@
 
 mod interp;
 mod lexer;
+mod library;
 mod parser;
 
 pub use interp::{Host, Limits, NoHost, Step, Stop, Vm};

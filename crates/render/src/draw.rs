@@ -620,7 +620,7 @@ pub(crate) fn build_with_nodes(
                         }
                     }
                 }
-                orbe_particles::KIND => {
+                orbe_particles::KIND | orbe_particles::GPU_KIND => {
                     // A picture at its own size, or a small square, both scaled per particle.
                     let texture = match tree.property(f.node, "texture") {
                         Some(Variant::Str(path)) => textures.get(path),
