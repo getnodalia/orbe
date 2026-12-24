@@ -161,6 +161,11 @@ impl Painter<'_> {
         )
     }
 
+    /// A text property as it is shown: translated when it is a key.
+    fn words(&self, key: &str) -> String {
+        self.tree.said(self.at.node, self.string(key)).to_string()
+    }
+
     fn string(&self, key: &str) -> &str {
         match self.tree.property(self.at.node, key) {
             Some(Variant::Str(s)) => s,
@@ -449,9 +454,9 @@ impl Painter<'_> {
         let bar = orbe_ui::DIALOG_TITLE;
         self.rect(0.0, 0.0, size.x, bar, TRACK);
         let ink = self.ink("font_color", WHITE);
-        let title = self.string("title").to_string();
+        let title = self.words("title");
         self.text_in(FIELD_PADDING * 2.0, 0.0, bar, &title, ink);
-        let text = self.string("dialog_text").to_string();
+        let text = self.words("dialog_text");
         let room = (size.x - FIELD_PADDING * 4.0).max(0.0);
         let (advances, _) = self.advances(&text);
         let widths: HashMap<char, f32> = text.chars().zip(advances).collect();
@@ -598,7 +603,8 @@ impl Painter<'_> {
         let picked = match self.int("selected", -1) {
             i if i >= 0 => {
                 let row = usize::try_from(i).unwrap_or(usize::MAX);
-                orbe_ui::choice_text(self.tree, self.at.node, row).to_string()
+                let text = orbe_ui::choice_text(self.tree, self.at.node, row);
+                self.tree.said(self.at.node, text).to_string()
             }
             _ => self
                 .tree
@@ -626,7 +632,8 @@ impl Painter<'_> {
             if open {
                 self.rect(title.x, 0.0, title.width, size.y, FACE_PRESSED);
             }
-            self.text(title.x + FIELD_PADDING * 1.5, &title.text, ink);
+            let text = self.tree.said(title.menu, &title.text).to_string();
+            self.text(title.x + FIELD_PADDING * 1.5, &text, ink);
         }
     }
 
@@ -749,7 +756,9 @@ impl Painter<'_> {
         let line = ink("font_separator_color").unwrap_or(EDGE);
         for row in first..last.min(orbe_ui::row_count(self.tree, menu.node)) {
             let y = at.y + row as f32 * height - s.offset.y;
-            let label = orbe_ui::choice_text(self.tree, menu.node, row);
+            let label = self
+                .tree
+                .said(menu.node, orbe_ui::choice_text(self.tree, menu.node, row));
             if label.is_empty() && orbe_ui::choice_divides(self.tree, menu.node, row) {
                 let width = s.view.x - FIELD_PADDING * 2.0;
                 let y = (y + height / 2.0).floor();
@@ -1070,7 +1079,10 @@ impl Painter<'_> {
                 self.rect(tab.left, y, tab.width, 2.0, c);
             }
             let pad = TAB_PADDING.min(tab.width / 4.0);
-            let (title, used) = self.fitting(&tab.title, tab.width - pad * 2.0);
+            let (title, used) = self.fitting(
+                self.tree.said(self.at.node, &tab.title),
+                tab.width - pad * 2.0,
+            );
             let x = tab.left + (tab.width - used) / 2.0;
             let ink = if on {
                 self.ink("font_selected_color", WHITE)
@@ -1105,7 +1117,8 @@ impl Painter<'_> {
         let middle = title_top + height / 2.0;
         self.fold_mark(FIELD_PADDING + 6.0, middle, folded);
         let room = size.x - orbe_ui::FOLD_MARK - FIELD_PADDING * 2.0;
-        let (title, used) = self.fitting(orbe_ui::fold_title(self.tree, h), room);
+        let (title, used) =
+            self.fitting(self.tree.said(h, orbe_ui::fold_title(self.tree, h)), room);
         let left = FIELD_PADDING + orbe_ui::FOLD_MARK;
         let x = match self.tree.property(h, "title_alignment") {
             Some(Variant::Int(1)) => left + (room - used) / 2.0,
@@ -1200,7 +1213,7 @@ impl Painter<'_> {
         let left = FIELD_PADDING - orbe_ui::area_shift(tree, h, before, s.view.x);
         let top = orbe_ui::AREA_TOP - s.offset.y;
         if lines.iter().all(|l| l.is_empty()) && lines.len() == 1 {
-            let hint = self.string("placeholder_text").to_string();
+            let hint = self.words("placeholder_text");
             for (i, hint) in hint.split('\n').enumerate() {
                 let y = top + i as f32 * height;
                 if y > size.y {
@@ -1445,7 +1458,7 @@ impl Painter<'_> {
         let mut text: Vec<char> = text.chars().collect();
         let hint = text.is_empty();
         if hint {
-            text = self.string("placeholder_text").chars().collect();
+            text = self.words("placeholder_text").chars().collect();
         } else if self.on("secret") {
             // The built-in letters have no bullet.
             let real = self.advances("*").1;
