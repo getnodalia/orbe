@@ -191,3 +191,24 @@ fn deep_calls_inside_deep_expressions_fit_in_a_small_stack() {
     let message = handle.join().unwrap().unwrap();
     assert!(message.contains("nested too deeply"), "{message}");
 }
+
+#[test]
+fn a_dot_reads_and_writes_components_and_keys() {
+    let src = "let v = vec2(1, 2)\nv.x = 5\nv.y += 0.5\nlet s = v.x + v.y\n\
+               let w = vec3(1, 2, 3)\nw.z *= 2\nlet d = {\"hp\": 10, \"at\": vec2(0, 0)}\n\
+               d.hp -= 3\nd.at.x = 4\nd.new = d.hp\nlet n = d.new + d.at.x\n\
+               let l = [vec2(1, 1)]\nl[0].y = 9\nlet y = l[0].y";
+    let vm = run(src).unwrap();
+    assert_eq!(vm.global("s"), Some(&Variant::Float(7.5)));
+    assert_eq!(vm.global("n"), Some(&Variant::Float(11.0)));
+    assert_eq!(vm.global("y"), Some(&Variant::Float(9.0)));
+    assert_eq!(
+        vm.global("w"),
+        Some(&Variant::Vec3(orbe_math::Vec3::new(1.0, 2.0, 6.0)))
+    );
+    assert!(run("let v = vec2(1, 2)\nlet z = v.z").is_err());
+    assert!(run("let v = vec2(1, 2)\nv.x = \"a\"").is_err());
+    assert!(run("let n = 1\nn.x = 2").is_err());
+    assert!(Script::parse("let a = b.").is_err());
+    assert!(Script::parse("let a = b.1").is_err());
+}

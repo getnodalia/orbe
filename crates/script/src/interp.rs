@@ -364,12 +364,23 @@ impl Ctx<'_> {
                 format!("`{name}` is not defined (use `let`)"),
             ));
         };
-        let slot = place(var, indices, line)?;
-        let new = match op {
-            None => rhs,
-            Some(op) => binop(op, slot.clone(), rhs, line, max_len)?,
+        let new_from = |old: Variant, rhs: Variant| match op {
+            None => Ok(rhs),
+            Some(op) => binop(op, old, rhs, line, max_len),
         };
-        *slot = new;
+        // The part of a vector or a colour is not a value of its own, so it is written through.
+        if let Some((last, path)) = indices.split_last() {
+            let owner = place(var, path, line)?;
+            if matches!(
+                owner,
+                Variant::Vec2(_) | Variant::Vec3(_) | Variant::Color(_)
+            ) {
+                let new = new_from(read_index(owner, last, line)?, rhs)?;
+                return write_part(owner, last, &new, line);
+            }
+        }
+        let slot = place(var, indices, line)?;
+        *slot = new_from(slot.clone(), rhs)?;
         Ok(())
     }
 
@@ -685,22 +696,65 @@ fn read_index(base: &Variant, index: &Variant, line: u32) -> Res<Variant> {
             Variant::Str(k) => Ok(d.get(k).cloned().unwrap_or_default()),
             _ => Err(ScriptError::new(line, "dictionary keys must be strings")),
         },
-        Variant::Vec2(v) => match index {
-            Variant::Int(0) => Ok(Variant::Float(f64::from(v.x))),
-            Variant::Int(1) => Ok(Variant::Float(f64::from(v.y))),
-            _ => Err(ScriptError::new(line, "index out of range")),
-        },
-        Variant::Vec3(v) => match index {
-            Variant::Int(0) => Ok(Variant::Float(f64::from(v.x))),
-            Variant::Int(1) => Ok(Variant::Float(f64::from(v.y))),
-            Variant::Int(2) => Ok(Variant::Float(f64::from(v.z))),
-            _ => Err(ScriptError::new(line, "index out of range")),
-        },
+        Variant::Vec2(v) => component(&[v.x, v.y], "xy", index, line),
+        Variant::Vec3(v) => component(&[v.x, v.y, v.z], "xyz", index, line),
+        Variant::Color(c) => component(&[c.r, c.g, c.b, c.a], "rgba", index, line),
         other => Err(ScriptError::new(
             line,
             format!("cannot index a {}", other.type_name()),
         )),
     }
+}
+
+/// Which component `index` names: by its place, or by its letter in `names`.
+fn part_of(names: &str, index: &Variant, line: u32) -> Res<usize> {
+    match index {
+        Variant::Str(name) => names
+            .chars()
+            .position(|c| name.chars().eq([c]))
+            .ok_or_else(|| ScriptError::new(line, format!("there is no component `{name}`"))),
+        other => index_of(other, names.len(), line),
+    }
+}
+
+fn component(values: &[f32], names: &str, index: &Variant, line: u32) -> Res<Variant> {
+    let i = part_of(names, index, line)?;
+    let value = values.get(i).copied().unwrap_or_default();
+    Ok(Variant::Float(f64::from(value)))
+}
+
+/// Writes one component of a vector or a colour.
+fn write_part(owner: &mut Variant, index: &Variant, value: &Variant, line: u32) -> Res<()> {
+    let number = match value {
+        Variant::Int(i) => *i as f32,
+        Variant::Float(f) => *f as f32,
+        other => {
+            return Err(ScriptError::new(
+                line,
+                format!("a component must be a number, not a {}", other.type_name()),
+            ))
+        }
+    };
+    let slot = match owner {
+        Variant::Vec2(v) => match part_of("xy", index, line)? {
+            0 => &mut v.x,
+            _ => &mut v.y,
+        },
+        Variant::Vec3(v) => match part_of("xyz", index, line)? {
+            0 => &mut v.x,
+            1 => &mut v.y,
+            _ => &mut v.z,
+        },
+        Variant::Color(c) => match part_of("rgba", index, line)? {
+            0 => &mut c.r,
+            1 => &mut c.g,
+            2 => &mut c.b,
+            _ => &mut c.a,
+        },
+        _ => return Err(ScriptError::new(line, "cannot assign to this")),
+    };
+    *slot = number;
+    Ok(())
 }
 
 /// The slot `indices` leads to inside `var`; a missing dictionary key is created as `nil`.

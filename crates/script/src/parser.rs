@@ -412,13 +412,24 @@ impl Parser {
 
     fn postfix(&mut self) -> Result<Expr, ScriptError> {
         let mut e = self.primary()?;
-        while self.peek() == &Tok::LBracket {
+        while matches!(self.peek(), Tok::LBracket | Tok::Dot) {
             let line = self.line();
-            self.pos += 1;
-            self.skip_newlines();
-            let index = self.expr()?;
-            self.skip_newlines();
-            self.expect(&Tok::RBracket, "`]`")?;
+            // `a.name` is `a["name"]`.
+            let index = if self.peek() == &Tok::Dot {
+                self.pos += 1;
+                let name = self.ident("a name after `.`")?;
+                Expr {
+                    kind: ExprKind::Lit(Variant::Str(name)),
+                    line,
+                }
+            } else {
+                self.pos += 1;
+                self.skip_newlines();
+                let index = self.expr()?;
+                self.skip_newlines();
+                self.expect(&Tok::RBracket, "`]`")?;
+                index
+            };
             e = Expr {
                 kind: ExprKind::Index(Box::new(e), Box::new(index)),
                 line,

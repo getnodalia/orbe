@@ -564,6 +564,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Zoom", "Zoom"),
     ("a function name", "el nombre de una función"),
     ("a loop variable", "la variable del bucle"),
+    ("a name after `.`", "un nombre después de `.`"),
     ("a node that is gone", "un nodo que ya no está"),
     ("a parameter name", "el nombre de un parámetro"),
     ("a variable name", "el nombre de una variable"),
