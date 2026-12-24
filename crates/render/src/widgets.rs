@@ -13,7 +13,8 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
 use orbe_ui::{
-    Layout, Range, Scroll, Style, ARROWS, BAR, CHECK_GAP, FIELD_PADDING, GRABBER, TAB_PADDING,
+    wrap, Layout, Range, Rich, Scroll, Style, Wrap, ARROWS, BAR, CHECK_GAP, FIELD_PADDING, GRABBER,
+    TAB_PADDING,
 };
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -93,6 +94,7 @@ pub(crate) fn is_widget(kind: &str) -> bool {
             | "VSlider"
             | "ProgressBar"
             | "TextureProgressBar"
+            | "RichTextLabel"
             | "LineEdit"
             | "ScrollContainer"
             | "TabContainer"
@@ -324,6 +326,89 @@ impl Painter<'_> {
         let last = if real { 0.0 } else { self.font_size() * 0.125 };
         let width = advances.iter().sum::<f32>() - last;
         self.text((self.at.size.x - width) / 2.0, text, c);
+    }
+
+    /// A `RichTextLabel`: its text, wrapped to its width, with the looks its BBCode gives.
+    /// Lines that start below the box are not drawn.
+    fn rich(&mut self) {
+        let size = self.at.size;
+        let source = self.string("text");
+        let mut rich = if self.on("bbcode_enabled") {
+            Rich::parse(source)
+        } else {
+            Rich::plain(source)
+        };
+        // How much shows yet, as when it is typed out.
+        let shown = match self.tree.property(self.at.node, "visible_characters") {
+            Some(Variant::Int(n)) => usize::try_from(*n).ok(),
+            _ => match self.tree.property(self.at.node, "visible_ratio") {
+                Some(Variant::Float(r)) if *r < 1.0 => {
+                    Some((r.max(0.0) * rich.looks.len() as f64) as usize)
+                }
+                _ => None,
+            },
+        };
+        let fs = self.font_size();
+        let (advances, _) = self.advances(&rich.text);
+        let widths: HashMap<char, f32> = rich.text.chars().zip(advances).collect();
+        let advance = |c: char| widths.get(&c).copied().unwrap_or(0.0);
+        let mode = match self.tree.property(self.at.node, "autowrap_mode") {
+            None => Wrap::WordSmart,
+            value => Wrap::from_value(value),
+        };
+        let lines = wrap(&rich.text, size.x, mode, &advance);
+        let characters: Vec<char> = rich.text.chars().collect();
+        if let Some(shown) = shown {
+            rich.looks.truncate(shown);
+        }
+        let align = self.int("horizontal_alignment", 0);
+        let band = fs * 1.25;
+        let plain = self.ink("default_color", WHITE);
+        // Where the next line starts in the text; wrapping drops spaces and newlines.
+        let mut at = 0;
+        for (row, line) in lines.iter().enumerate() {
+            let top = row as f32 * band;
+            if top >= size.y && !self.on("fit_content") {
+                break;
+            }
+            let line: Vec<char> = line.chars().collect();
+            while at < characters.len()
+                && !characters.get(at..).is_some_and(|r| r.starts_with(&line))
+            {
+                at += 1;
+            }
+            let Some(looks) = rich.looks.get(at..(at + line.len()).min(rich.looks.len())) else {
+                break;
+            };
+            let width: f32 = line.iter().map(|c| advance(*c)).sum();
+            let side = looks.iter().find_map(|l| l.align).map_or(align, i64::from);
+            let mut x = match side {
+                1 => (size.x - width) / 2.0,
+                2 => size.x - width,
+                _ => 0.0,
+            };
+            let mut start = 0;
+            while let Some(look) = looks.get(start).copied() {
+                let length = looks.iter().skip(start).take_while(|l| **l == look).count();
+                let run: String = line.iter().skip(start).take(length).collect();
+                let wide: f32 = run.chars().map(advance).sum();
+                let ink = look.color.unwrap_or(plain);
+                self.text_in(x, top, band, &run, ink);
+                if look.bold {
+                    self.text_in(x + (fs / 16.0).max(1.0), top, band, &run, ink);
+                }
+                let thick = (fs / 16.0).max(1.0);
+                if look.underline {
+                    self.rect(x, top + band - thick * 2.0, wide, thick, ink);
+                }
+                if look.strike {
+                    self.rect(x, top + band / 2.0, wide, thick, ink);
+                }
+                x += wide;
+                start += length;
+            }
+            at += line.len();
+        }
     }
 
     fn button(&mut self) {
@@ -1143,6 +1228,7 @@ pub(crate) fn draw(
         "VSlider" => p.slider(true),
         "ProgressBar" => p.progress(),
         "TextureProgressBar" => p.picture_progress(),
+        "RichTextLabel" => p.rich(),
         "LineEdit" => p.field(),
         "ScrollContainer" => p.scrolled(),
         "TabContainer" => p.tabs(),
@@ -1462,6 +1548,37 @@ mod tests {
         assert!(lit(&t, 8, 8) && !lit(&t, 30, 8));
         set(&mut t, "value", float(0.0));
         assert!(!lit(&t, 20, 5));
+    }
+
+    #[test]
+    fn a_rich_label_colours_wraps_and_types_out_its_words() {
+        let red = |p: &Image, rows: std::ops::Range<u32>| {
+            rows.flat_map(|y| (0..p.width()).map(move |x| (x, y)))
+                .filter(|(x, y)| p.pixel(*x, *y).is_some_and(|c| c[0] > 200 && c[1] < 80))
+                .count()
+        };
+        let text = Variant::from("aaaa [color=red]bbbb[/color]");
+        let on = ("bbcode_enabled", Variant::Bool(true));
+        let wide = picture(
+            "RichTextLabel",
+            200,
+            60,
+            &[("text", text.clone()), on.clone()],
+        );
+        assert!(red(&wide, 0..20) > 20, "on one line");
+        let narrow = picture(
+            "RichTextLabel",
+            50,
+            60,
+            &[("text", text.clone()), on.clone()],
+        );
+        assert!(
+            red(&narrow, 0..18) == 0 && red(&narrow, 18..60) > 20,
+            "wrapped"
+        );
+        let typed = ("visible_characters", int(4));
+        let part = picture("RichTextLabel", 200, 60, &[("text", text), on, typed]);
+        assert_eq!(red(&part, 0..60), 0);
     }
 
     #[test]

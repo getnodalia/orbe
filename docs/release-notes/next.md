@@ -20,6 +20,7 @@
 - **Fundido entre animaciones.** Al cambiar la animación de un modelo, la nueva puede entrar poco a poco (**Fundido**).
 - **Juegos en varios idiomas.** El proyecto señala un CSV de traducciones (Ajustes del proyecto, Traducciones) y los guiones piden cada texto con `tr`, cambian de idioma con `set_locale` y lo preguntan con `locale`.
 - **Barras con imágenes.** `TextureProgressBar` llena su imagen desde un lado, desde el centro o girando (para barras de vida y esperas circulares), con fondo, marco y tintes.
+- **Texto con formato.** `RichTextLabel` entiende BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), ajusta las líneas y puede escribirse letra a letra.
 
 ## English
 
@@ -52,3 +53,4 @@
 - **Cross-fade between animations.** When a model's animation changes, the new one can take over gradually (**Cross-fade**).
 - **Games in several languages.** The project names a CSV of translations (Project settings, Translations) and scripts ask for each text with `tr`, change language with `set_locale` and read it with `locale`.
 - **Picture progress bars.** `TextureProgressBar` fills its picture from a side, from the middle or round a centre (for health bars and cooldown dials), with an under and an over picture and tints.
+- **Formatted text.** `RichTextLabel` reads BBCode (`[b]`, `[u]`, `[s]`, `[color]`, `[center]`, `[right]`, `[br]`), wraps its lines and can be typed out letter by letter.
