@@ -293,6 +293,36 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     }
     out.extend(physical::sections(kind));
     match kind {
+        "TouchScreenButton" => out.push(Section {
+            title: "Touch button",
+            specs: vec![
+                spec("action", "Action", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "texture_normal",
+                    "Texture",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "texture_pressed",
+                    "Pressed texture",
+                    Field::Text,
+                    Variant::Str(String::new()),
+                ),
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec2,
+                    Variant::Vec2(Vec2::new(64.0, 64.0)),
+                ),
+                spec(
+                    "passby_press",
+                    "Pressed by sliding in",
+                    Field::Bool,
+                    Variant::Bool(false),
+                ),
+            ],
+        }),
         "Sprite2D" | "AnimatedSprite2D" => out.push(Section {
             title: "Sprite",
             specs: vec![

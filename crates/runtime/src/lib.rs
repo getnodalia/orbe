@@ -60,6 +60,7 @@ mod space;
 mod spawning;
 mod tiles;
 mod timers;
+mod touch;
 mod translations;
 mod tweens;
 mod vehicles;
@@ -176,6 +177,7 @@ pub struct Game {
     locale: String,
     /// Whether `pause(true)` holds the game.
     paused: bool,
+    touch: touch::Touch,
 }
 
 /// The view of the game a running script gets.
@@ -661,6 +663,12 @@ impl Game {
         self.locale = code.to_string();
     }
 
+    /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
+    /// that are as big as their picture.
+    pub fn set_picture_size(&mut self, path: &str, width: f32, height: f32) {
+        self.touch.set_picture(path, Vec2::new(width, height));
+    }
+
     /// Says how long the animations of the models last, so that one that does not loop can
     /// stop and call `_animation_finished`.
     pub fn set_model_clips(&mut self, clips: ClipLengths) {
@@ -685,6 +693,7 @@ impl Game {
             translations: Translations::default(),
             locale: String::new(),
             paused: false,
+            touch: touch::Touch::default(),
             timers: Timers::default(),
             controls: Controls::default(),
             typed: String::new(),
@@ -1018,7 +1027,18 @@ impl Game {
         called.extend(mail);
         let fired = self.timers.step(&mut self.tree, dt, &still);
         let typed = std::mem::take(&mut self.typed);
-        let signals = self.controls.step(
+        let (touched_signals, actions) = self.touch.step(
+            &mut self.tree,
+            &touch::Pointer {
+                input: &self.input,
+                world: self.pointer.unwrap_or(self.input.mouse_position()),
+                screen: self.input.mouse_position(),
+            },
+            &still,
+        );
+        // Before the scripts run, so they see the actions this update.
+        self.input.hold_actions(actions);
+        let mut signals = self.controls.step(
             &mut self.tree,
             &Frame {
                 input: &self.input,
@@ -1034,6 +1054,7 @@ impl Game {
                 still: &still,
             },
         );
+        signals.extend(touched_signals);
         remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
             if !still.contains(&h) {

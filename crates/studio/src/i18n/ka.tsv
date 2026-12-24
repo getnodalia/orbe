@@ -28,6 +28,7 @@ ACES	ACES
 About {}	{}-ს შესახებ
 Absolute	აბსოლუტური
 Accessibility	ხელმისაწვდომობა
+Action	მოქმედება
 Active	აქტიური
 Add	დამატება
 Add Upward Velocity	ზევით სიჩქარის დამატება
@@ -551,6 +552,8 @@ Polite	თავაზიანი
 Polygon	მრავალკუთხედი
 Position	პოზიცია
 Preferences	პარამეტრები
+Pressed by sliding in	იჭირება გადასრიალებით
+Pressed texture	დაჭერილის ტექსტურა
 Project	პროექტი
 Project name	პროექტის სახელი
 Project settings	პროექტის პარამეტრები
@@ -774,6 +777,7 @@ Top edge	ზედა კიდე
 Top margin	ზედა ველი
 Top radius	ზედა რადიუსი
 Top to Bottom	ზევიდან ქვევით
+Touch button	სენსორული ღილაკი
 TouchScreen Only	მხოლოდ სენსორული ეკრანი
 Trails	კვალი
 Transform	გარდაქმნა

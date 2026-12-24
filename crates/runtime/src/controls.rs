@@ -308,7 +308,7 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
     matches!(tree.property(h, key), Some(Variant::Bool(true)))
 }
 
-fn hidden(tree: &SceneTree, h: Handle<Node>) -> bool {
+pub(crate) fn hidden(tree: &SceneTree, h: Handle<Node>) -> bool {
     let mut at = Some(h);
     let mut guard = 0;
     while let Some(n) = at {

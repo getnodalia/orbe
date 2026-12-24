@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Over {}
 Absolute	Absoluut
 Accessibility	Toegankelijkheid
+Action	Actie
 Active	Actief
 Add	Toevoegen
 Add Upward Velocity	Opwaartse snelheid toevoegen
@@ -551,6 +552,8 @@ Polite	Beleefd
 Polygon	Veelhoek
 Position	Positie
 Preferences	Voorkeuren
+Pressed by sliding in	Indrukken door erop te schuiven
+Pressed texture	Ingedrukte textuur
 Project	Project
 Project name	Projectnaam
 Project settings	Projectinstellingen
@@ -774,6 +777,7 @@ Top edge	Bovenrand
 Top margin	Bovenmarge
 Top radius	Bovenste straal
 Top to Bottom	Van boven naar onder
+Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
 Trails	Sporen
 Transform	Transformeren

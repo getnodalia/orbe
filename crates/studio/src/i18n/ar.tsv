@@ -28,6 +28,7 @@ ACES	ACES
 About {}	حول {}
 Absolute	مطلق
 Accessibility	إمكانية الوصول
+Action	الإجراء
 Active	نشط
 Add	إضافة
 Add Upward Velocity	إضافة سرعة لأعلى
@@ -551,6 +552,8 @@ Polite	مهذّب
 Polygon	مضلع
 Position	الموضع
 Preferences	التفضيلات
+Pressed by sliding in	يُضغط بالانزلاق فوقه
+Pressed texture	صورة الضغط
 Project	المشروع
 Project name	اسم المشروع
 Project settings	إعدادات المشروع
@@ -774,6 +777,7 @@ Top edge	الحافة العلوية
 Top margin	الهامش العلوي
 Top radius	نصف القطر العلوي
 Top to Bottom	من الأعلى إلى الأسفل
+Touch button	زر لمس
 TouchScreen Only	شاشة اللمس فقط
 Trails	الآثار
 Transform	التحويل

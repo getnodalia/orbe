@@ -28,6 +28,7 @@ ACES	ACES
 About {}	O aplikaci {}
 Absolute	Absolutní
 Accessibility	Přístupnost
+Action	Akce
 Active	Aktivní
 Add	Přidat
 Add Upward Velocity	Přidat rychlost nahoru
@@ -551,6 +552,8 @@ Polite	Zdvořilé
 Polygon	Mnohoúhelník
 Position	Pozice
 Preferences	Předvolby
+Pressed by sliding in	Stiskne se najetím
+Pressed texture	Textura po stisku
 Project	Projekt
 Project name	Název projektu
 Project settings	Nastavení projektu
@@ -774,6 +777,7 @@ Top edge	Horní hrana
 Top margin	Horní okraj
 Top radius	Horní poloměr
 Top to Bottom	Shora dolů
+Touch button	Dotykové tlačítko
 TouchScreen Only	Pouze dotykový displej
 Trails	Stopy
 Transform	Transformace

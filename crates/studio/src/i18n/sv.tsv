@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tillgänglighet
+Action	Åtgärd
 Active	Aktiv
 Add	Lägg till
 Add Upward Velocity	Lägg till uppåtriktad hastighet
@@ -551,6 +552,8 @@ Polite	Artig
 Polygon	Polygon
 Position	Position
 Preferences	Inställningar
+Pressed by sliding in	Trycks när fingret glider in
+Pressed texture	Nedtryckt textur
 Project	Projekt
 Project name	Projektnamn
 Project settings	Projektinställningar
@@ -774,6 +777,7 @@ Top edge	Övre kant
 Top margin	Övre marginal
 Top radius	Övre radie
 Top to Bottom	Uppifrån och ned
+Touch button	Pekknapp
 TouchScreen Only	Endast pekskärm
 Trails	Spår
 Transform	Transformera

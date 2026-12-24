@@ -28,6 +28,7 @@ ACES	ACES
 About {}	O programu {}
 Absolute	Apsolutno
 Accessibility	Pristupačnost
+Action	Akcija
 Active	Aktivno
 Add	Dodaj
 Add Upward Velocity	Dodaj uzlaznu brzinu
@@ -551,6 +552,8 @@ Polite	Uljudno
 Polygon	Poligon
 Position	Pozicija
 Preferences	Postavke
+Pressed by sliding in	Pritiska se prevlačenjem
+Pressed texture	Tekstura kad je pritisnuto
 Project	Projekat
 Project name	Naziv projekta
 Project settings	Postavke projekta
@@ -774,6 +777,7 @@ Top edge	Gornja ivica
 Top margin	Gornja margina
 Top radius	Gornji radijus
 Top to Bottom	Od vrha do dna
+Touch button	Dugme na dodir
 TouchScreen Only	Samo ekran osjetljiv na dodir
 Trails	Tragovi
 Transform	Transformacija

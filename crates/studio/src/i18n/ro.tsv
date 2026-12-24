@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Despre {}
 Absolute	Absolut
 Accessibility	Accesibilitate
+Action	Acțiune
 Active	Activ
 Add	Adaugă
 Add Upward Velocity	Adaugă viteză ascendentă
@@ -551,6 +552,8 @@ Polite	Politicos
 Polygon	Poligon
 Position	Poziție
 Preferences	Preferințe
+Pressed by sliding in	Apăsat prin glisare
+Pressed texture	Textură apăsată
 Project	Proiect
 Project name	Nume de proiect
 Project settings	Setările proiectului
@@ -774,6 +777,7 @@ Top edge	Margine superioară
 Top margin	Margine superioară
 Top radius	Rază superioară
 Top to Bottom	De sus în jos
+Touch button	Buton tactil
 TouchScreen Only	Doar ecran tactil
 Trails	Urme
 Transform	Transformare

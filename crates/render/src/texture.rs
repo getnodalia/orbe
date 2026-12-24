@@ -289,6 +289,13 @@ impl Textures {
         self.fonts.get(path)?.metrics(text, px)
     }
 
+    /// The path and size in pixels of every texture.
+    pub fn sizes(&self) -> impl Iterator<Item = (&str, u32, u32)> {
+        self.map
+            .iter()
+            .map(|(path, t)| (path.as_str(), t.width(), t.height()))
+    }
+
     /// The texture at `path`.
     pub fn get(&self, path: &str) -> Option<Arc<Texture>> {
         self.map.get(path).cloned()

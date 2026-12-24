@@ -2442,3 +2442,56 @@ fn a_disabled_node_and_what_hangs_from_it_never_move() {
     assert!(game.failures().is_empty(), "{:?}", game.failures());
     assert!(game.log().is_empty(), "{:?}", game.log());
 }
+
+#[test]
+fn a_touch_button_holds_its_action_while_it_is_touched() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let hud = t.add_child(root, "Hud", "CanvasLayer").unwrap();
+    let button = t.add_child(hud, "Jump", "TouchScreenButton").unwrap();
+    t.set_property(button, "position", Variant::Vec2(Vec2::new(100.0, 100.0)))
+        .unwrap();
+    t.set_property(button, "action", Variant::from("jump"))
+        .unwrap();
+    t.set_property(button, "texture_normal", Variant::from("res://jump.png"))
+        .unwrap();
+    t.set_property(
+        button,
+        "script",
+        Variant::from("fn _pressed() { print(\"down\") }\nfn _released() { print(\"up\") }\n"),
+    )
+    .unwrap();
+    let watcher = t.add_child(root, "Watcher", "Node").unwrap();
+    t.set_property(
+        watcher,
+        "script",
+        Variant::from(
+            "fn _process(dt) {\n if just_pressed(\"jump\") { print(\"jumped\") }\n if pressed(\"jump\") { print(\"held\") }\n if just_released(\"jump\") { print(\"landed\") }\n }\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    let click = |game: &mut Game, x: f32, down: bool| {
+        game.handle(Event::MousePosition(Vec2::new(x, 110.0)));
+        game.handle(Event::Button {
+            input: Input::MouseButton(0),
+            down,
+        });
+        game.update(0.1);
+    };
+    // A touch outside does nothing.
+    click(&mut game, 90.0, true);
+    click(&mut game, 90.0, false);
+    assert!(game.log().is_empty(), "{:?}", game.log());
+    // The picture is wider than the default side once the front end says so.
+    game.set_picture_size("res://jump.png", 200.0, 64.0);
+    click(&mut game, 250.0, true);
+    assert_eq!(game.log(), ["down", "jumped", "held"]);
+    game.update(0.1);
+    click(&mut game, 250.0, false);
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.log(),
+        ["down", "jumped", "held", "held", "up", "landed"]
+    );
+}

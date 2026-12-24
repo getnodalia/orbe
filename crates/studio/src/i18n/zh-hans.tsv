@@ -28,6 +28,7 @@ ACES	ACES
 About {}	关于 {}
 Absolute	绝对
 Accessibility	无障碍
+Action	动作
 Active	活动
 Add	添加
 Add Upward Velocity	添加向上速度
@@ -551,6 +552,8 @@ Polite	礼貌
 Polygon	多边形
 Position	位置
 Preferences	偏好设置
+Pressed by sliding in	滑入即按下
+Pressed texture	按下时的纹理
 Project	项目
 Project name	项目名称
 Project settings	项目设置
@@ -774,6 +777,7 @@ Top edge	顶边
 Top margin	上边距
 Top radius	顶部半径
 Top to Bottom	从上到下
+Touch button	触摸按钮
 TouchScreen Only	仅触摸屏
 Trails	轨迹
 Transform	变换

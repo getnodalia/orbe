@@ -28,6 +28,7 @@ ACES	ACES
 About {}	À propos de {}
 Absolute	Absolu
 Accessibility	Accessibilité
+Action	Action
 Active	Actif
 Add	Ajouter
 Add Upward Velocity	Ajouter une vitesse ascendante
@@ -551,6 +552,8 @@ Polite	Poli
 Polygon	Polygone
 Position	Position
 Preferences	Préférences
+Pressed by sliding in	Activé en glissant dessus
+Pressed texture	Texture enfoncée
 Project	Projet
 Project name	Nom du projet
 Project settings	Paramètres du projet
@@ -774,6 +777,7 @@ Top edge	Bord supérieur
 Top margin	Marge supérieure
 Top radius	Rayon supérieur
 Top to Bottom	De haut en bas
+Touch button	Bouton tactile
 TouchScreen Only	Écran tactile uniquement
 Trails	Traînées
 Transform	Transformation

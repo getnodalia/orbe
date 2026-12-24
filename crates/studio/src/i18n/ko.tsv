@@ -28,6 +28,7 @@ ACES	ACES
 About {}	{} 정보
 Absolute	절대
 Accessibility	접근성
+Action	액션
 Active	활성
 Add	추가
 Add Upward Velocity	위쪽 속도 더하기
@@ -551,6 +552,8 @@ Polite	정중함
 Polygon	다각형
 Position	위치
 Preferences	환경설정
+Pressed by sliding in	밀어 들어오면 눌림
+Pressed texture	눌렸을 때 텍스처
 Project	프로젝트
 Project name	프로젝트 이름
 Project settings	프로젝트 설정
@@ -774,6 +777,7 @@ Top edge	위쪽 가장자리
 Top margin	위 여백
 Top radius	위쪽 반지름
 Top to Bottom	위에서 아래로
+Touch button	터치 버튼
 TouchScreen Only	터치스크린 전용
 Trails	궤적
 Transform	변형

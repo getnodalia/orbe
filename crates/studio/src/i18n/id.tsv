@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Tentang {}
 Absolute	Absolut
 Accessibility	Aksesibilitas
+Action	Aksi
 Active	Aktif
 Add	Tambah
 Add Upward Velocity	Tambah Kecepatan ke Atas
@@ -551,6 +552,8 @@ Polite	Sopan
 Polygon	Poligon
 Position	Posisi
 Preferences	Preferensi
+Pressed by sliding in	Ditekan dengan menggeser masuk
+Pressed texture	Tekstur saat ditekan
 Project	Proyek
 Project name	Nama proyek
 Project settings	Pengaturan proyek
@@ -774,6 +777,7 @@ Top edge	Tepi atas
 Top margin	Margin atas
 Top radius	Radius atas
 Top to Bottom	Atas ke bawah
+Touch button	Tombol sentuh
 TouchScreen Only	Layar sentuh saja
 Trails	Jejak
 Transform	Transformasi

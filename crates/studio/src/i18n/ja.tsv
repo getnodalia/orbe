@@ -28,6 +28,7 @@ ACES	ACES
 About {}	{}について
 Absolute	絶対
 Accessibility	アクセシビリティ
+Action	アクション
 Active	有効
 Add	追加
 Add Upward Velocity	上向きの速度を加算
@@ -551,6 +552,8 @@ Polite	丁寧
 Polygon	ポリゴン
 Position	位置
 Preferences	環境設定
+Pressed by sliding in	スライドして入ると押す
+Pressed texture	押下時のテクスチャ
 Project	プロジェクト
 Project name	プロジェクト名
 Project settings	プロジェクト設定
@@ -774,6 +777,7 @@ Top edge	上端
 Top margin	上余白
 Top radius	上部の半径
 Top to Bottom	上から下
+Touch button	タッチボタン
 TouchScreen Only	タッチスクリーンのみ
 Trails	軌跡
 Transform	変形

@@ -28,6 +28,7 @@ ACES	ACES
 About {}	O {}
 Absolute	Bezwzględny
 Accessibility	Dostępność
+Action	Akcja
 Active	Aktywny
 Add	Dodaj
 Add Upward Velocity	Dodaj prędkość w górę
@@ -551,6 +552,8 @@ Polite	Uprzejmy
 Polygon	Wielokąt
 Position	Pozycja
 Preferences	Ustawienia
+Pressed by sliding in	Naciskany przez przesunięcie
+Pressed texture	Tekstura po naciśnięciu
 Project	Projekt
 Project name	Nazwa projektu
 Project settings	Ustawienia projektu
@@ -774,6 +777,7 @@ Top edge	Górna krawędź
 Top margin	Górny margines
 Top radius	Górny promień
 Top to Bottom	Od góry do dołu
+Touch button	Przycisk dotykowy
 TouchScreen Only	Tylko ekran dotykowy
 Trails	Ślady
 Transform	Transformacja

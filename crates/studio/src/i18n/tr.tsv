@@ -28,6 +28,7 @@ ACES	ACES
 About {}	{} hakkında
 Absolute	Mutlak
 Accessibility	Erişilebilirlik
+Action	Eylem
 Active	Etkin
 Add	Ekle
 Add Upward Velocity	Yukarı hız ekle
@@ -551,6 +552,8 @@ Polite	Kibar
 Polygon	Çokgen
 Position	Konum
 Preferences	Tercihler
+Pressed by sliding in	Üzerine kaydırınca basılır
+Pressed texture	Basılı doku
 Project	Proje
 Project name	Proje adı
 Project settings	Proje ayarları
@@ -774,6 +777,7 @@ Top edge	Üst kenar
 Top margin	Üst kenar boşluğu
 Top radius	Üst yarıçap
 Top to Bottom	Yukarıdan aşağı
+Touch button	Dokunmatik düğme
 TouchScreen Only	Yalnızca dokunmatik ekran
 Trails	İzler
 Transform	Dönüşüm

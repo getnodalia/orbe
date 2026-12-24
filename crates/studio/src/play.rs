@@ -83,6 +83,14 @@ impl Play {
         }
     }
 
+    /// Tells the game how big the pictures read so far are.
+    pub fn know_pictures<'a>(&mut self, sizes: impl Iterator<Item = (&'a str, u32, u32)>) {
+        for (path, width, height) in sizes {
+            self.game
+                .set_picture_size(path, width as f32, height as f32);
+        }
+    }
+
     /// Says how CSG solids are cut, so those that collide can be stood on. The model files a
     /// CSG mesh names are not at hand here.
     fn cut_solids(&mut self) {

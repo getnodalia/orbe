@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Про {}
 Absolute	Абсолютний
 Accessibility	Доступність
+Action	Дія
 Active	Активний
 Add	Додати
 Add Upward Velocity	Додати швидкість угору
@@ -551,6 +552,8 @@ Polite	Ввічливий
 Polygon	Многокутник
 Position	Положення
 Preferences	Налаштування
+Pressed by sliding in	Натискається проведенням
+Pressed texture	Текстура при натисканні
 Project	Проєкт
 Project name	Назва проєкту
 Project settings	Налаштування проєкту
@@ -774,6 +777,7 @@ Top edge	Верхній край
 Top margin	Верхнє поле
 Top radius	Верхній радіус
 Top to Bottom	Зверху вниз
+Touch button	Сенсорна кнопка
 TouchScreen Only	Лише сенсорний екран
 Trails	Сліди
 Transform	Перетворення

@@ -207,6 +207,9 @@ impl Content {
             &self.project.autoload,
         );
         game.set_model_clips(self.models.clip_lengths());
+        for (path, width, height) in self.textures.sizes() {
+            game.set_picture_size(path, width as f32, height as f32);
+        }
         if let Some(words) = &self.words {
             game.set_translations(words.clone());
         }

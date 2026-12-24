@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Tietoja: {}
 Absolute	Absoluuttinen
 Accessibility	Saavutettavuus
+Action	Toiminto
 Active	Aktiivinen
 Add	Lisää
 Add Upward Velocity	Lisää nousunopeus
@@ -551,6 +552,8 @@ Polite	Kohtelias
 Polygon	Monikulmio
 Position	Sijainti
 Preferences	Asetukset
+Pressed by sliding in	Painuu liu'uttamalla
+Pressed texture	Painetun kuva
 Project	Projekti
 Project name	Projektin nimi
 Project settings	Projektiasetukset
@@ -774,6 +777,7 @@ Top edge	Yläreuna
 Top margin	Yläreuna
 Top radius	Yläsäde
 Top to Bottom	Ylhäältä alas
+Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
 Trails	Jäljet
 Transform	Muunnos

@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Giới thiệu về {}
 Absolute	Tuyệt đối
 Accessibility	Trợ năng
+Action	Hành động
 Active	Đang hoạt động
 Add	Thêm
 Add Upward Velocity	Thêm vận tốc hướng lên
@@ -551,6 +552,8 @@ Polite	Lịch sự
 Polygon	Đa giác
 Position	Vị trí
 Preferences	Tùy chọn
+Pressed by sliding in	Nhấn khi trượt vào
+Pressed texture	Kết cấu khi nhấn
 Project	Dự án
 Project name	Tên dự án
 Project settings	Cài đặt dự án
@@ -774,6 +777,7 @@ Top edge	Cạnh trên
 Top margin	Lề trên
 Top radius	Bán kính trên
 Top to Bottom	Từ trên xuống dưới
+Touch button	Nút cảm ứng
 TouchScreen Only	Chỉ màn hình cảm ứng
 Trails	Vệt
 Transform	Biến đổi

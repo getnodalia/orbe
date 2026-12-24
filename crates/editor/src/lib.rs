@@ -52,6 +52,7 @@ pub const NODE_KINDS: &[&str] = &[
     "VisibleOnScreenNotifier2D",
     "AcceptDialog",
     "ConfirmationDialog",
+    "TouchScreenButton",
     "Marker2D",
     "Marker3D",
     "AudioListener2D",

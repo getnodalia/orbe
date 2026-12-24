@@ -173,6 +173,10 @@ pub struct InputState {
     released_now: BTreeSet<Input>,
     axes: BTreeMap<u8, f32>,
     mouse: Vec2,
+    /// Actions held by something other than a bound input, such as a button on the screen.
+    acted: BTreeSet<String>,
+    acted_now: BTreeSet<String>,
+    unacted_now: BTreeSet<String>,
 }
 
 impl InputState {
@@ -185,6 +189,18 @@ impl InputState {
     pub fn begin_frame(&mut self) {
         self.pressed_now.clear();
         self.released_now.clear();
+        self.acted_now.clear();
+        self.unacted_now.clear();
+    }
+
+    /// Holds exactly `actions`, whatever the bound inputs say: a button on the screen presses
+    /// its action this way.
+    pub fn hold_actions(&mut self, actions: BTreeSet<String>) {
+        self.acted_now
+            .extend(actions.difference(&self.acted).cloned());
+        self.unacted_now
+            .extend(self.acted.difference(&actions).cloned());
+        self.acted = actions;
     }
 
     /// Feeds one event.
@@ -254,6 +270,9 @@ impl InputState {
 
     /// The strongest activation among the action's inputs, 0 to 1.
     pub fn strength(&self, map: &InputMap, action: &str) -> f32 {
+        if self.acted.contains(action) {
+            return 1.0;
+        }
         map.bindings(action)
             .iter()
             .map(|&i| self.input_strength(i, map.deadzone))
@@ -270,6 +289,7 @@ impl InputState {
         map.bindings(action)
             .iter()
             .any(|i| self.pressed_now.contains(i))
+            || self.acted_now.contains(action)
     }
 
     /// Whether a button bound to the action went up this frame.
@@ -277,6 +297,7 @@ impl InputState {
         map.bindings(action)
             .iter()
             .any(|i| self.released_now.contains(i))
+            || self.unacted_now.contains(action)
     }
 
     /// A signed reading from two actions: `positive` minus `negative`, from -1 to 1.

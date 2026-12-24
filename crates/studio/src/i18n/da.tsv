@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tilgængelighed
+Action	Handling
 Active	Aktiv
 Add	Tilføj
 Add Upward Velocity	Tilføj opadgående hastighed
@@ -551,6 +552,8 @@ Polite	Høflig
 Polygon	Polygon
 Position	Position
 Preferences	Indstillinger
+Pressed by sliding in	Trykkes ved at glide ind
+Pressed texture	Trykket tekstur
 Project	Projekt
 Project name	Projektnavn
 Project settings	Projektindstillinger
@@ -774,6 +777,7 @@ Top edge	Øverste kant
 Top margin	Øvre margen
 Top radius	Øverste radius
 Top to Bottom	Top til bund
+Touch button	Berøringsknap
 TouchScreen Only	Kun berøringsskærm
 Trails	Spor
 Transform	Transformation

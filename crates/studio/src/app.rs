@@ -1437,6 +1437,7 @@ impl Studio {
         let assets = &self.assets;
         game.know_models(assets.generation(), || assets.models().clip_lengths());
         let textures = self.assets.textures();
+        game.know_pictures(textures.sizes());
         let began = std::time::Instant::now();
         game.step(dt, &|tree, h, text| {
             orbe_render::letter_widths(tree, textures, h, text)

@@ -28,6 +28,7 @@ ACES	ACES
 About {}	Névjegy: {}
 Absolute	Abszolút
 Accessibility	Akadálymentesség
+Action	Művelet
 Active	Aktív
 Add	Hozzáadás
 Add Upward Velocity	Felfelé irányuló sebesség hozzáadása
@@ -551,6 +552,8 @@ Polite	Udvarias
 Polygon	Sokszög
 Position	Pozíció
 Preferences	Beállítások
+Pressed by sliding in	Rácsúsztatásra is lenyomódik
+Pressed texture	Lenyomott textúra
 Project	Projekt
 Project name	Projekt neve
 Project settings	Projektbeállítások
@@ -774,6 +777,7 @@ Top edge	Felső szegély
 Top margin	Felső margó
 Top radius	Felső sugár
 Top to Bottom	Fentről lefelé
+Touch button	Érintőgomb
 TouchScreen Only	Csak érintőképernyő
 Trails	Nyomok
 Transform	Transzformáció
