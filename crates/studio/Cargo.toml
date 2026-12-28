@@ -13,6 +13,7 @@ name = "orbe-studio"
 path = "src/main.rs"
 
 [dependencies]
+nodalia-arco = { git = "https://github.com/getnodalia/foundation", rev = "230b07dc968cd1d6dcfa50edc93f8310b3ea815a" }
 orbe-anim = { path = "../anim" }
 # The AI assistant's chat, providers and MCP door, shared by the Nodalia apps.
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui"] }
