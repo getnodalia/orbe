@@ -91,6 +91,9 @@ fn main() -> ExitCode {
         "Orbe",
         options,
         Box::new(move |cc| {
+            let mut fonts = egui::FontDefinitions::default();
+            nodalia_arco::install!(egui, fonts, UI);
+            cc.egui_ctx.set_fonts(fonts);
             // Number fields and sliders follow the system's decimal mark.
             cc.egui_ctx
                 .options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
