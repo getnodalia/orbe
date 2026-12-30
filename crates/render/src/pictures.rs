@@ -8,7 +8,7 @@ use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
 
 /// Properties that name an image file.
-pub const PICTURE_KEYS: [&str; 9] = [
+pub const PICTURE_KEYS: [&str; 10] = [
     "texture",
     "texture_normal",
     "texture_pressed",
@@ -18,6 +18,7 @@ pub const PICTURE_KEYS: [&str; 9] = [
     "texture_under",
     "texture_progress",
     "texture_over",
+    "icon",
 ];
 
 /// Every image file the node `h` names: those of [`PICTURE_KEYS`] and the icons of its rows.
