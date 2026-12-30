@@ -46,6 +46,10 @@ const SPANISH: &[(&str, &str)] = &[
         "Un valor guardado, o el segundo mientras no haya ninguno",
     ),
     (
+        "A link of this text is clicked",
+        "Se pulsa un enlace de este texto",
+    ),
+    (
         "A number at random between two",
         "Un número al azar entre dos",
     ),

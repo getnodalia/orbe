@@ -41,6 +41,7 @@ pub(crate) const CALLBACKS: &[(&str, &str)] = &[
         "An item of a list of several is picked or left",
     ),
     ("_tab_changed(index)", "Another tab is shown"),
+    ("_meta_clicked(meta)", "A link of this text is clicked"),
     ("_target_reached()", "The navigation agent arrives"),
     ("_peer_joined(id)", "Another player joins"),
     ("_peer_left(id)", "Another player leaves"),

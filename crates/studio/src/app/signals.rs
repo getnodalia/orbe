@@ -37,6 +37,7 @@ fn parameters(signal: &str, emitter_code: &str) -> &'static str {
         "text_changed" | "text_submitted" => "text",
         "item_selected" | "multi_selected" | "tab_changed" => "index",
         "id_pressed" => "id",
+        "meta_clicked" => "meta",
         "ready" | "pressed" | "timeout" | "target_reached" | "animation_finished"
         | "path_finished" | "confirmed" | "canceled" | "released" => "",
         custom => {
@@ -68,6 +69,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         "MenuButton" => &["id_pressed", "pressed"],
         "PopupMenu" => &["id_pressed"],
         "ItemList" => &["item_selected", "multi_selected"],
+        "RichTextLabel" => &["meta_clicked"],
         "HSlider" | "VSlider" | "SpinBox" | "ProgressBar" | "HScrollBar" | "VScrollBar" => {
             &["value_changed"]
         }
