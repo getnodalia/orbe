@@ -94,7 +94,7 @@ pub struct Assets {
 }
 
 /// The folder `res://` means for a scene saved at `scene`: the nearest folder above it that holds
-/// a `project.orbe`, or else the scene's own folder.
+/// a project file, or else the scene's own folder.
 pub fn project_root(scene: &Path) -> Option<PathBuf> {
     let folder = scene.parent()?;
     let folder = if folder.as_os_str().is_empty() {
@@ -105,7 +105,7 @@ pub fn project_root(scene: &Path) -> Option<PathBuf> {
     let found = folder
         .ancestors()
         .take(32)
-        .find(|dir| dir.join(orbe_project::FILE_NAME).is_file());
+        .find(|dir| orbe_project::file_in(dir).is_file());
     Some(found.unwrap_or(folder).to_path_buf())
 }
 

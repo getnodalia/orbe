@@ -261,7 +261,7 @@ fn the_file_dialog_opens_and_saves_without_blocking() {
     s.set_launcher(answering(Some(dir.join("level"))));
     s.apply(Action::SaveOrAsk);
     frame(&ctx, &mut s);
-    let saved = dir.join("level.orbe");
+    let saved = dir.join("level.orb");
     assert!(saved.is_file(), "{:?}", s.status());
     // Opening another scene through the dialog replaces the current one.
     let (ctx2, mut other) = studio();
@@ -1026,10 +1026,10 @@ fn a_scene_made_for_another_engine_opens_as_a_new_scene_beside_it() {
     assert!(matches!(s.status(), Some((_, false))), "{:?}", s.status());
     assert!(s.editor.tree().len() >= 2, "the nodes were read");
     // The converted scene is saved beside the original and never over it.
-    assert_eq!(s.path_text, folder.join("level.orbe").to_string_lossy());
+    assert_eq!(s.path_text, folder.join("level.orb").to_string_lossy());
 
     // A scene already there is not overwritten without asking.
-    std::fs::write(folder.join("level.orbe"), "keep").unwrap();
+    std::fs::write(folder.join("level.orb"), "keep").unwrap();
     s.open_path(&file.to_string_lossy());
     assert!(s.path_text.is_empty());
 
@@ -1615,7 +1615,7 @@ fn a_scene_goes_inside_another_and_plays() {
     s.apply(Action::Save);
     s.apply(Action::DeriveScene(dir.join("enemies/enemy.orbe")));
     frame(&ctx, &mut s);
-    assert!(s.path_text.ends_with("enemy_2.orbe"), "{:?}", s.status());
+    assert!(s.path_text.ends_with("enemy_2.orb"), "{:?}", s.status());
     let copy = s.filled().unwrap();
     assert!(copy.find(copy.root(), "Body").is_some());
     assert_eq!(s.editor.tree().len(), 1);

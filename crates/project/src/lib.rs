@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's project file (`project.orbe`), a line-based text format that sits in a game's root folder:
+//! Orbe's project file (`project.orb`, or `project.orbe` from earlier versions), a line-based text format that sits in a game's root folder:
 //!
 //! ```text
 //! orbe_project 1
 //! name = "My game"
-//! main_scene = "res://level.orbe"
+//! main_scene = "res://level.orb"
 //! deadzone = 0.3
 //!
 //! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
@@ -13,7 +13,7 @@
 //! Music = 0.8
 //!
 //! [autoload]
-//! Music = "res://music.orbe"
+//! Music = "res://music.orb"
 //!
 //! [input]
 //! jump = Key:Space Pad:0
@@ -32,7 +32,25 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 /// The file a project is described by, in its root folder.
-pub const FILE_NAME: &str = "project.orbe";
+pub const FILE_NAME: &str = "project.orb";
+/// The project file's name in earlier versions; folders that have it still open.
+pub const OLDER_FILE_NAME: &str = "project.orbe";
+
+/// Whether `name` is a project file's name, current or older.
+pub fn is_file_name(name: &str) -> bool {
+    name == FILE_NAME || name == OLDER_FILE_NAME
+}
+
+/// The project file of `folder`: [`FILE_NAME`], or the older one when only that is there.
+pub fn file_in(folder: &Path) -> PathBuf {
+    let current = folder.join(FILE_NAME);
+    let older = folder.join(OLDER_FILE_NAME);
+    if !current.is_file() && older.is_file() {
+        older
+    } else {
+        current
+    }
+}
 /// The format version this crate writes and reads.
 pub const FORMAT_VERSION: u32 = 1;
 /// Largest project file accepted, in bytes.
@@ -158,7 +176,7 @@ impl Default for Project {
 }
 
 impl Project {
-    /// The project as `project.orbe` text. Parsing it gives back an equal project (an input
+    /// The project as `project.orb` text. Parsing it gives back an equal project (an input
     /// that has no name, such as a key Orbe does not know, is left out).
     pub fn to_text(&self) -> String {
         let mut out = format!("orbe_project {FORMAT_VERSION}\n");
@@ -278,7 +296,7 @@ impl Project {
         Ok(())
     }
 
-    /// Reads a project from `project.orbe` text.
+    /// Reads a project from `project.orb` text.
     pub fn from_text(text: &str) -> Result<Project, ProjectError> {
         if text.len() > MAX_FILE_BYTES {
             return Err(err(0, "the project file is too large"));
@@ -389,7 +407,7 @@ impl Project {
 
     /// Reads the project in `folder`: `Ok(None)` when it has no project file.
     pub fn load(folder: &Path) -> Result<Option<Project>, ProjectError> {
-        let file = folder.join(FILE_NAME);
+        let file = file_in(folder);
         let len = match std::fs::metadata(&file) {
             Ok(m) if m.is_file() => m.len(),
             Ok(_) => return Ok(None),
@@ -411,8 +429,8 @@ impl Project {
 
     /// Saves the project in `folder`: written beside the file first, then renamed.
     pub fn save(&self, folder: &Path) -> Result<PathBuf, ProjectError> {
-        let file = folder.join(FILE_NAME);
-        let tmp = folder.join(format!("{FILE_NAME}.tmp"));
+        let file = file_in(folder);
+        let tmp = file.with_extension("tmp");
         std::fs::write(&tmp, self.to_text())
             .and_then(|()| std::fs::rename(&tmp, &file))
             .map_err(|e| err(0, format!("{}: {e}", file.display())))?;
@@ -664,5 +682,19 @@ mod tests {
             let text = format!("orbe_project 1\n[autoload]\n{bad}\n");
             assert!(Project::from_text(&text).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn a_folder_saved_under_the_older_name_still_opens_and_saves_there() {
+        let dir = std::env::temp_dir().join(format!("orbe-older-project-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let project = Project::default();
+        let current = project.save(&dir).unwrap();
+        assert_eq!(current, dir.join("project.orb"));
+        std::fs::rename(&current, dir.join(OLDER_FILE_NAME)).unwrap();
+        assert_eq!(Project::load(&dir).unwrap(), Some(project.clone()));
+        assert_eq!(project.save(&dir).unwrap(), dir.join(OLDER_FILE_NAME));
+        assert!(!dir.join(FILE_NAME).exists());
+        std::fs::remove_dir_all(&dir).ok();
     }
 }

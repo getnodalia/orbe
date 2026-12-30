@@ -51,8 +51,9 @@ pub fn read(path: &Path) -> Result<Imported, String> {
 /// Where the converted scene would be saved: beside the original, with Orbe's extension. `None`
 /// when a file is already there, so saving asks instead of overwriting it.
 pub fn native_path(path: &Path) -> Option<PathBuf> {
-    let beside = path.with_extension("orbe");
-    (!beside.exists()).then_some(beside)
+    let beside = path.with_extension(orbe_scene::EXTENSION);
+    let older = path.with_extension(orbe_scene::OLDER_EXTENSION);
+    (!beside.exists() && !older.exists()).then_some(beside)
 }
 
 #[cfg(test)]
@@ -103,7 +104,7 @@ mod tests {
     fn never_overwrites_a_scene_that_exists() {
         let d = dir("native");
         let file = d.join("level.tscn");
-        assert_eq!(native_path(&file), Some(d.join("level.orbe")));
+        assert_eq!(native_path(&file), Some(d.join("level.orb")));
         std::fs::write(d.join("level.orbe"), "x").unwrap();
         assert_eq!(native_path(&file), None);
         let _ = std::fs::remove_dir_all(d);

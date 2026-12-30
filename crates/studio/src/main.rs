@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's Rust editor. Early: it opens, edits and saves `.orbe` scenes and draws them with Orbe's
+//! Orbe's Rust editor. Early: it opens, edits and saves `.orb` scenes and draws them with Orbe's
 //! own renderer. It does not replace the C++ editor yet.
 #![deny(
     clippy::unwrap_used,
@@ -64,7 +64,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" => {
-                println!("Usage: orbe-studio [scene.orbe]\n       orbe-studio --mcp   connect an AI agent to the open window (turn it on in Preferences)");
+                println!("Usage: orbe-studio [scene.orb]\n       orbe-studio --mcp   connect an AI agent to the open window (turn it on in Preferences)");
                 return ExitCode::SUCCESS;
             }
             path => open = Some(path.to_string()),

@@ -31,5 +31,5 @@ orbe-player --export my-game/ out/my-game # a single runnable file for this plat
   on. Exporting for another one needs that platform's player build; the release workflows will ship
   them (`Target` in `orbe-export` names the three).
 - Web.
-- Only `.orbe` scenes, PNG images, WAV sounds and TrueType/OpenType fonts (a `Label`'s `font`) are read
+- Only `.orb` scenes (and `.orbe` ones from earlier versions), PNG images, WAV sounds and TrueType/OpenType fonts (a `Label`'s `font`) are read
   by the engine; nothing else is packed specially.

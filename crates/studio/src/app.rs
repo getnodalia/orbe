@@ -106,7 +106,7 @@ pub enum Action {
     Save,
     /// Save, asking where first when the scene has no file yet.
     SaveOrAsk,
-    /// Write the project settings being edited to the project's `project.orbe`.
+    /// Write the project settings being edited to the project's project file.
     SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
@@ -278,7 +278,7 @@ pub struct Studio {
     space_framed: bool,
     /// The 3D scene as of an editor revision, for picking and outlining.
     space_scene: Option<((u64, u64), orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
-    /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
+    /// The game's settings: those of the project file above the open scene, or the defaults.
     pub(crate) project: Project,
     /// The project settings window's fields.
     pub(crate) draft: crate::project_page::Draft,
@@ -1817,7 +1817,7 @@ impl Studio {
             .file_name()
             .and_then(|n| n.to_str())
             .map_or_else(|| tr("Untitled scene"), str::to_string);
-        // A scene with no project.orbe has only the default name, which says nothing.
+        // A scene with no project file has only the default name, which says nothing.
         let unnamed = Project::default().name;
         match self.project.name.trim() {
             name if name.is_empty() || name == unnamed => file,

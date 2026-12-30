@@ -38,7 +38,7 @@ pub fn externals_to_paths(tree: &mut SceneTree) {
             let stem = path
                 .strip_suffix(".tscn")
                 .or_else(|| path.strip_suffix(".scn"));
-            if let Some(native) = stem.map(|stem| format!("{stem}.orbe")) {
+            if let Some(native) = stem.map(|stem| format!("{stem}.{}", orbe_scene::EXTENSION)) {
                 let _ = tree.set_property(h, INSTANCE_KEY, Variant::Str(native));
             }
         }
@@ -86,7 +86,7 @@ mod tests {
         let e = tree.find(tree.root(), "E").unwrap();
         assert_eq!(
             tree.property(e, "instance"),
-            Some(&Variant::from("res://e/enemy.orbe"))
+            Some(&Variant::from("res://e/enemy.orb"))
         );
     }
 }

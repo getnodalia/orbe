@@ -121,7 +121,7 @@ mod tests {
         std::fs::write(&player, b"p").unwrap();
         assert!(run(&dir, &player, &out)
             .unwrap_err()
-            .contains("project.orbe"));
+            .contains("project.orb"));
         // A missing player.
         let game = game_folder("noplayer");
         assert!(run(&game, &dir.join("nope"), &out).is_err());

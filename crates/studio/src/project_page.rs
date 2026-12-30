@@ -107,7 +107,7 @@ impl Studio {
                 row(ui, look, &tr("Main scene"), |ui| {
                     ui.add(
                         TextEdit::singleline(&mut draft.main_scene)
-                            .hint_text("res://level.orbe")
+                            .hint_text("res://level.orb")
                             .desired_width(ui.available_width()),
                     );
                 });
@@ -208,7 +208,7 @@ fn autoload_rows(ui: &mut Ui, look: &Look, rows: &mut Vec<(String, String)>) {
                     let room = ui.available_width() - layout::BUTTON_HEIGHT - 14.0;
                     ui.add(
                         TextEdit::singleline(path)
-                            .hint_text("res://music.orbe")
+                            .hint_text("res://music.orb")
                             .desired_width(room.max(80.0)),
                     );
                     if glyph::button(ui, look, "delete", "", &tr("Remove"), true, false).clicked() {

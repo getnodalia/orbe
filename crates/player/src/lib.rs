@@ -83,6 +83,7 @@ impl Content {
     pub fn from_pack(pack: &Pack) -> Result<Content, String> {
         let project_bytes = pack
             .get(orbe_project::FILE_NAME)
+            .or_else(|| pack.get(orbe_project::OLDER_FILE_NAME))
             .ok_or_else(|| format!("the game has no {}", orbe_project::FILE_NAME))?;
         let project_text =
             std::str::from_utf8(project_bytes).map_err(|_| "the project file is not text")?;
@@ -248,9 +249,13 @@ fn read_scenes(
     problems: &mut Vec<String>,
 ) -> BTreeMap<String, SceneTree> {
     let mut scenes = BTreeMap::new();
-    let files = pack
-        .paths()
-        .filter(|p| p.ends_with(".orbe") && *p != orbe_project::FILE_NAME);
+    let files = pack.paths().filter(|p| {
+        let scene = p
+            .rsplit_once('.')
+            .is_some_and(|(_, e)| orbe_scene::is_scene_extension(e));
+        let name = p.rsplit('/').next().unwrap_or(p);
+        scene && !orbe_project::is_file_name(name)
+    });
     for path in files.take(MAX_SCENES) {
         let text = pack.get(path).and_then(|b| std::str::from_utf8(b).ok());
         match text.map(SceneTree::from_text) {
@@ -335,11 +340,11 @@ mod tests {
     fn game(scene: &str) -> Pack {
         let mut p = Pack::new();
         p.insert(
-            "project.orbe",
-            b"orbe_project 1\nname = \"G\"\nmain_scene = \"res://levels/one.orbe\"\n".to_vec(),
+            "project.orb",
+            b"orbe_project 1\nname = \"G\"\nmain_scene = \"res://levels/one.orb\"\n".to_vec(),
         )
         .unwrap();
-        p.insert("levels/one.orbe", scene.as_bytes().to_vec())
+        p.insert("levels/one.orb", scene.as_bytes().to_vec())
             .unwrap();
         p.insert("art/a.png", png()).unwrap();
         p.insert("levels/b.png", png()).unwrap();
@@ -394,7 +399,7 @@ mod tests {
 
     #[test]
     fn a_pack_without_a_project_or_first_scene_is_refused_with_a_reason() {
-        assert!(refused(&Pack::new()).contains("project.orbe"));
+        assert!(refused(&Pack::new()).contains("project.orb"));
         let mut p = Pack::new();
         p.insert("project.orbe", b"orbe_project 1\n".to_vec())
             .unwrap();
