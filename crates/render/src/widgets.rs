@@ -378,22 +378,8 @@ impl Painter<'_> {
     /// Lines that start below the box are not drawn.
     fn rich(&mut self) {
         let size = self.at.size;
-        let source = self.tree.said(self.at.node, self.string("text"));
-        let mut rich = if self.on("bbcode_enabled") {
-            Rich::parse(source)
-        } else {
-            Rich::plain(source)
-        };
-        // How much shows yet, as when it is typed out.
-        let shown = match self.tree.property(self.at.node, "visible_characters") {
-            Some(Variant::Int(n)) => usize::try_from(*n).ok(),
-            _ => match self.tree.property(self.at.node, "visible_ratio") {
-                Some(Variant::Float(r)) if *r < 1.0 => {
-                    Some((r.max(0.0) * rich.looks.len() as f64) as usize)
-                }
-                _ => None,
-            },
-        };
+        let mut rich = Rich::read(self.tree, self.at.node);
+        let shown = orbe_ui::shown_characters(self.tree, self.at.node, rich.looks.len());
         let fs = self.font_size();
         let (advances, _) = self.advances(&rich.text);
         let widths: HashMap<char, f32> = rich.text.chars().zip(advances).collect();
@@ -402,37 +388,31 @@ impl Painter<'_> {
             None => Wrap::WordSmart,
             value => Wrap::from_value(value),
         };
-        let lines = wrap(&rich.text, size.x, mode, &advance);
+        let align = self.int("horizontal_alignment", 0);
+        let lines = rich.place(size.x, mode, align, &advance);
         let characters: Vec<char> = rich.text.chars().collect();
         if let Some(shown) = shown {
             rich.looks.truncate(shown);
         }
-        let align = self.int("horizontal_alignment", 0);
         let band = fs * 1.25;
         let plain = self.ink("default_color", WHITE);
-        // Where the next line starts in the text; wrapping drops spaces and newlines.
-        let mut at = 0;
-        for (row, line) in lines.iter().enumerate() {
+        let underlined = !matches!(
+            self.tree.property(self.at.node, "meta_underlined"),
+            Some(Variant::Bool(false))
+        );
+        for (row, placed) in lines.iter().enumerate() {
             let top = row as f32 * band;
             if top >= size.y && !self.on("fit_content") {
                 break;
             }
-            let line: Vec<char> = line.chars().collect();
-            while at < characters.len()
-                && !characters.get(at..).is_some_and(|r| r.starts_with(&line))
-            {
-                at += 1;
-            }
-            let Some(looks) = rich.looks.get(at..(at + line.len()).min(rich.looks.len())) else {
+            let end = (placed.start + placed.len).min(rich.looks.len());
+            let Some(looks) = rich.looks.get(placed.start..end) else {
                 break;
             };
-            let width: f32 = line.iter().map(|c| advance(*c)).sum();
-            let side = looks.iter().find_map(|l| l.align).map_or(align, i64::from);
-            let mut x = match side {
-                1 => (size.x - width) / 2.0,
-                2 => size.x - width,
-                _ => 0.0,
-            };
+            let line = characters
+                .get(placed.start..placed.start + placed.len)
+                .unwrap_or_default();
+            let mut x = placed.x;
             let mut start = 0;
             while let Some(look) = looks.get(start).copied() {
                 let length = looks.iter().skip(start).take_while(|l| **l == look).count();
@@ -445,7 +425,7 @@ impl Painter<'_> {
                     self.text_leaning(x + (fs / 16.0).max(1.0), top, band, &run, ink, lean);
                 }
                 let thick = (fs / 16.0).max(1.0);
-                if look.underline {
+                if look.underline || (underlined && look.link.is_some()) {
                     self.rect(x, top + band - thick * 2.0, wide, thick, ink);
                 }
                 if look.strike {
@@ -454,7 +434,6 @@ impl Painter<'_> {
                 x += wide;
                 start += length;
             }
-            at += line.len();
         }
     }
 
