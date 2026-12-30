@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-# Orbe's Rust engine. The C++ editor (SConstruct) keeps shipping until the Rust one reaches parity;
-# see docs/adr/0001-rust-engine.md.
+# Orbe's engine and editor (docs/adr/0001-rust-engine.md).
 [workspace]
 resolver = "2"
 members = ["crates/*", "xtask"]
@@ -37,3 +35,7 @@ egui-wgpu = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e1720
 egui_glow = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
 eframe = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
 winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

@@ -735,6 +735,7 @@ The function {} is written twice	الدالة {} مكتوبة مرتين
 The game's language	لغة اللعبة
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
+The main scene is outside the project	المشهد الرئيسي خارج المشروع
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
 The navigation agent arrives	يصل وكيل الملاحة
 The nodes inside a node	العقد داخل عقدة
@@ -757,6 +758,7 @@ There is no node to paste	لا توجد عقدة للصق
 This button is pressed	يُضغط هذا الزر
 This button is switched	يُبدَّل هذا الزر
 This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض
+This folder has no project with a main scene	لا يحتوي هذا المجلد على مشروع له مشهد رئيسي
 This game has joined the host	انضمت هذه اللعبة إلى المضيف
 This node	هذه العقدة
 This node is in no group	هذه العقدة ليست في أي مجموعة

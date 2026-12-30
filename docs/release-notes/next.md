@@ -1,19 +1,37 @@
-Enlaces que se pueden pulsar en los textos.
+Orbe pasa a su motor y editor propios, escritos en Rust.
 
-*Clickable links in texts.*
+*Orbe moves to its own engine and editor, written in Rust.*
 
 ## Español
 
 ### Novedades
 
 - **Archivos `.orb`.** Las escenas se guardan como `.orb` y el proyecto como `project.orb`; los `.orbe` y `project.orbe` se siguen abriendo.
+- **Motor y editor nuevos, propios y en Rust.** Escenas, renderizado 2D y 3D, físicas, audio, animación, navegación, interfaz y un lenguaje de scripts propio.
+- **Modelos glTF.** Importa modelos de Relieve y de otras herramientas, y los recarga cuando cambian.
 - **Enlaces en los textos.** `[url]` en un `RichTextLabel` se subraya y, al pulsarlo, llama a `_meta_clicked(meta)` en su guion.
-- **Iconos en los botones.** Un botón muestra su `icon` junto al texto, a la izquierda, en el centro o a la derecha, y `expand_icon` lo ajusta a su altura.
+- **Iconos en los botones.** Un botón muestra su `icon` junto al texto y `expand_icon` lo ajusta a su altura.
+
+### Notas
+
+- **No es compatible con los proyectos de Orbe 0.6 tal cual.** Las escenas `.tscn`, `.scn`, `.tres` y `.res` se importan, pero no se ejecutan sus scripts GDScript ni C#, ni sus shaders. Guarda una copia y quédate en 0.6 si tu proyecto depende de ellos.
+- Solo exporta para el sistema en el que se ejecuta el editor: no hay exportación web, Android ni iOS.
+- El renderizado es mucho más sencillo, los mandos solo funcionan en Linux y no hay FBX.
+- En Windows ya no se instala `orbe.console.exe`, y las asociaciones son `.orb`, `.orbe`, `.scn` y `.tscn`.
 
 ## English
 
 ### New
 
 - **`.orb` files.** Scenes save as `.orb` and the project as `project.orb`; `.orbe` files and `project.orbe` still open.
+- **A new engine and editor, Orbe's own, in Rust.** Scenes, 2D and 3D rendering, physics, audio, animation, navigation, interface and a scripting language of its own.
+- **glTF models.** Models from Relieve and other tools are imported and reloaded when they change.
 - **Links in texts.** `[url]` in a `RichTextLabel` is underlined and a click on it calls `_meta_clicked(meta)` in its script.
-- **Icons on buttons.** A button shows its `icon` beside its text, left, centre or right, and `expand_icon` fits it to its height.
+- **Icons on buttons.** A button shows its `icon` beside its text, and `expand_icon` fits it to its height.
+
+### Notes
+
+- **Orbe 0.6 projects do not work as they are.** `.tscn`, `.scn`, `.tres` and `.res` scenes are imported, but their GDScript and C# scripts and their shaders do not run. Keep a copy, and stay on 0.6 if your project depends on them.
+- Games are exported only for the system the editor runs on: no web, Android or iOS export.
+- The renderer is much simpler, gamepads work on Linux only and there is no FBX.
+- On Windows `orbe.console.exe` is gone, and the file associations are `.orb`, `.orbe`, `.scn` and `.tscn`.

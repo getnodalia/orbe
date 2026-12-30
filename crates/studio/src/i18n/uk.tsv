@@ -735,6 +735,7 @@ The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
+The main scene is outside the project	Головна сцена поза проєктом
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
 The navigation agent arrives	Агент навігації прибуває
 The nodes inside a node	Вузли всередині вузла
@@ -757,6 +758,7 @@ There is no node to paste	Немає вузла для вставлення
 This button is pressed	Цю кнопку натиснуто
 This button is switched	Цю кнопку перемкнуто
 This folder has more files than are shown	У цій папці більше файлів, ніж показано
+This folder has no project with a main scene	У цій теці немає проєкту з головною сценою
 This game has joined the host	Ця гра приєдналася до хоста
 This node	Цей вузол
 This node is in no group	Цей вузол не входить до жодної групи

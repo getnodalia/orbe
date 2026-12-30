@@ -735,6 +735,7 @@ The function {} is written twice	{} işlevi iki kez yazılmış
 The game's language	Oyunun dili
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
+The main scene is outside the project	Ana sahne projenin dışında
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
 The navigation agent arrives	Gezinme ajanı varır
 The nodes inside a node	Bir düğümün içindeki düğümler
@@ -757,6 +758,7 @@ There is no node to paste	Yapıştırılacak düğüm yok
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
+This folder has no project with a main scene	Bu klasörde ana sahnesi olan bir proje yok
 This game has joined the host	Bu oyun ana bilgisayara katıldı
 This node	Bu düğüm
 This node is in no group	Bu düğüm hiçbir grupta değil

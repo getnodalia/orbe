@@ -107,5 +107,9 @@ pub(crate) fn open() -> Result<Speaker, String> {
     answer
         .recv_timeout(Duration::from_secs(5))
         .map_err(|_| "the sound output did not answer".to_string())??;
-    Ok(Speaker { commands, problems })
+    Ok(Speaker {
+        commands,
+        problems,
+        held: Default::default(),
+    })
 }

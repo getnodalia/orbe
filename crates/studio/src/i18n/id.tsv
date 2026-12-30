@@ -735,6 +735,7 @@ The function {} is written twice	Fungsi {} ditulis dua kali
 The game's language	Bahasa gim
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
+The main scene is outside the project	Adegan utama berada di luar proyek
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
 The navigation agent arrives	Agen navigasi tiba
 The nodes inside a node	Simpul di dalam sebuah simpul
@@ -757,6 +758,7 @@ There is no node to paste	Tidak ada node untuk ditempel
 This button is pressed	Tombol ini ditekan
 This button is switched	Tombol ini dihidupkan
 This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan
+This folder has no project with a main scene	Folder ini tidak berisi proyek dengan adegan utama
 This game has joined the host	Game ini telah bergabung dengan tuan rumah
 This node	Node ini
 This node is in no group	Node ini tidak ada di grup mana pun

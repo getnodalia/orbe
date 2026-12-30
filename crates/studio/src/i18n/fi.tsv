@@ -735,6 +735,7 @@ The function {} is written twice	Funktio {} on kirjoitettu kahdesti
 The game's language	Pelin kieli
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
+The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
 The navigation agent arrives	Navigointiagentti saapuu
 The nodes inside a node	Solmun sisällä olevat solmut
@@ -757,6 +758,7 @@ There is no node to paste	Ei solmua liitettäväksi
 This button is pressed	Tätä painiketta painetaan
 This button is switched	Tämä painike on kytketty
 This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään
+This folder has no project with a main scene	Tässä kansiossa ei ole projektia, jossa on pääkohtaus
 This game has joined the host	Tämä peli on liittynyt isäntään
 This node	Tämä solmu
 This node is in no group	Tämä solmu ei kuulu mihinkään ryhmään

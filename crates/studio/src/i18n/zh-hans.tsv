@@ -735,6 +735,7 @@ The function {} is written twice	函数 {} 被写了两次
 The game's language	游戏语言
 The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
+The main scene is outside the project	主场景在项目之外
 The model's name cannot be used in a project	模型名称不能在项目中使用
 The navigation agent arrives	导航代理到达
 The nodes inside a node	节点内部的节点
@@ -757,6 +758,7 @@ There is no node to paste	没有可粘贴的节点
 This button is pressed	此按钮被按下
 This button is switched	此按钮已切换
 This folder has more files than are shown	此文件夹中的文件多于显示的数量
+This folder has no project with a main scene	此文件夹中没有带主场景的项目
 This game has joined the host	本游戏已加入主机
 This node	此节点
 This node is in no group	此节点不属于任何分组

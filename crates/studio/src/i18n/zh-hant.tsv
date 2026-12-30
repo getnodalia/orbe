@@ -735,6 +735,7 @@ The function {} is written twice	函式 {} 被寫了兩次
 The game's language	遊戲語言
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
+The main scene is outside the project	主場景位於專案之外
 The model's name cannot be used in a project	模型名稱不能在專案中使用
 The navigation agent arrives	導覽代理抵達
 The nodes inside a node	節點內部的節點
@@ -757,6 +758,7 @@ There is no node to paste	沒有可貼上的節點
 This button is pressed	此按鈕已按下
 This button is switched	此按鈕已切換
 This folder has more files than are shown	此資料夾的檔案比顯示的多
+This folder has no project with a main scene	此資料夾中沒有含主場景的專案
 This game has joined the host	本遊戲已加入主機
 This node	此節點
 This node is in no group	此節點不屬於任何群組

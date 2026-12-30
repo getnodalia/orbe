@@ -58,3 +58,6 @@ nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", re
 
 [lints]
 workspace = true
+
+[build-dependencies]
+embed-resource = "3"

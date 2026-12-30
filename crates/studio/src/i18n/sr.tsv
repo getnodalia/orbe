@@ -735,6 +735,7 @@ The function {} is written twice	Функција {} је написана дв�
 The game's language	Језик игре
 The host is gone	Домаћина више нема
 The layer holds no more tiles	Слој више нема плочица
+The main scene is outside the project	Главна сцена је изван пројекта
 The model's name cannot be used in a project	Име модела не може да се користи у пројекту
 The navigation agent arrives	Агент навигације стиже
 The nodes inside a node	Чворови унутар чвора
@@ -757,6 +758,7 @@ There is no node to paste	Нема чвора за лепљење
 This button is pressed	Ово дугме је притиснуто
 This button is switched	Ово дугме је укључено
 This folder has more files than are shown	Ова фасцикла има више датотека него што је приказано
+This folder has no project with a main scene	Ова фасцикла нема пројекат са главном сценом
 This game has joined the host	Ова игра се придружила домаћину
 This node	Овај чвор
 This node is in no group	Овај чвор није ни у једној групи

@@ -121,6 +121,12 @@ impl Settings {
 
     /// Where the file lives: `orbe/studio.ini` in the configuration folder of the platform.
     pub fn default_path() -> Option<PathBuf> {
+        let beside = std::env::current_exe()
+            .ok()
+            .and_then(|exe| portable_folder(exe.parent()?));
+        if let Some(folder) = beside {
+            return Some(folder.join("studio.ini"));
+        }
         let base = if cfg!(windows) {
             std::env::var_os("APPDATA").map(PathBuf::from)
         } else if cfg!(target_os = "macos") {
@@ -154,6 +160,12 @@ impl Settings {
         std::fs::write(&temp, self.to_text())?;
         std::fs::rename(&temp, path)
     }
+}
+
+/// Where a portable copy keeps what it writes: `data` in the program's `folder`, when a file
+/// named `_sc_` sits there.
+pub fn portable_folder(folder: &Path) -> Option<PathBuf> {
+    folder.join("_sc_").is_file().then(|| folder.join("data"))
 }
 
 #[cfg(test)]

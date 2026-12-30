@@ -735,6 +735,7 @@ The function {} is written twice	A(z) {} függvény kétszer van megírva
 The game's language	A játék nyelve
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
+The main scene is outside the project	A fő jelenet a projekten kívül van
 The model's name cannot be used in a project	A modell neve nem használható projektben
 The navigation agent arrives	A navigációs ügynök megérkezik
 The nodes inside a node	Egy csomóponton belüli csomópontok
@@ -757,6 +758,7 @@ There is no node to paste	Nincs beillesztendő csomópont
 This button is pressed	Ez a gomb le van nyomva
 This button is switched	Ez a gomb be van kapcsolva
 This folder has more files than are shown	Ebben a mappában több fájl van, mint amennyi látszik
+This folder has no project with a main scene	Ebben a mappában nincs fő jelenettel rendelkező projekt
 This game has joined the host	Ez a játék csatlakozott a gazdához
 This node	Ez a csomópont
 This node is in no group	Ez a csomópont nincs csoportban

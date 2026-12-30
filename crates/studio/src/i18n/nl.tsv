@@ -735,6 +735,7 @@ The function {} is written twice	De functie {} is twee keer geschreven
 The game's language	De taal van het spel
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
+The main scene is outside the project	De hoofdscène ligt buiten het project
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
 The navigation agent arrives	De navigatie-agent arriveert
 The nodes inside a node	De knopen binnen een knoop
@@ -757,6 +758,7 @@ There is no node to paste	Er is geen node om te plakken
 This button is pressed	Deze knop is ingedrukt
 This button is switched	Deze knop is ingeschakeld
 This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
+This folder has no project with a main scene	Deze map bevat geen project met een hoofdscène
 This game has joined the host	Dit spel doet mee bij de host
 This node	Deze node
 This node is in no group	Deze node zit in geen enkele groep

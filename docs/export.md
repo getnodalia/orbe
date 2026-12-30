@@ -29,7 +29,7 @@ orbe-player --export my-game/ out/my-game # a single runnable file for this plat
   the game runs silent.
 - Other platforms: `--export` copies the player it runs as, so it exports for the platform you are
   on. Exporting for another one needs that platform's player build; the release workflows will ship
-  them (`Target` in `orbe-export` names the three).
+  them (`Target` in `orbe-export` names the three); today each package carries only its own.
 - Web.
 - Only `.orb` scenes (and `.orbe` ones from earlier versions), PNG images, WAV sounds and TrueType/OpenType fonts (a `Label`'s `font`) are read
   by the engine; nothing else is packed specially.

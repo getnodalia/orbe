@@ -5,16 +5,14 @@
 .DESCRIPTION
   Produces, in $env:DIST (default: dist):
     orbe-<version>-windows-<arch>.msi            per-user installer with a setup wizard (WiX v5)
-    orbe-<version>-windows-<arch>-portable.zip   orbe.exe + orbe.console.exe + a `_sc_` file
+    orbe-<version>-windows-<arch>-portable.zip   orbe.exe + orbe-player.exe + a `_sc_` file
 
-  The engine links the C runtime statically (use_static_cpp), so neither the MSI nor the portable
-  zip needs the Visual C++ redistributable. The build needs no Vulkan SDK, no Direct3D 12 SDK and
-  no prebuilt ANGLE (d3d12=no angle=no): Vulkan is loaded at run time and OpenGL is native, so
-  nothing here comes from outside this repository. Signing is delegated to sign.ps1 (skipped with
-  a warning when no signing secrets are set).
+  Both programs link the C runtime statically, so neither the MSI nor the portable zip needs the
+  Visual C++ redistributable. Signing is delegated to sign.ps1 (skipped with a warning when no
+  signing secrets are set).
 
-  Needs: Python and SCons 4.4 or newer, the MSVC toolchain for the target (the ARM64 and x86 tools
-  for -Arch arm64 and x86) with the Windows SDK, and WiX v5:
+  Needs: a stable Rust toolchain with the target installed, the MSVC toolchain for it (the ARM64
+  and x86 tools for -Arch arm64 and x86) with the Windows SDK, and WiX v5:
     dotnet tool install --global wix --version 5.0.2
     wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
 
@@ -43,8 +41,8 @@ if (-not $Version) { throw 'ORBE_VERSION is empty' }
 # MSI ProductVersion is numeric (major.minor.build); pre-release tags are dropped there.
 $MsiVersion = ($Version -split '-')[0]
 
-# The engine's own architecture names, and the PE machine type each must produce.
-$SconsArch = switch ($Arch) { 'x64' { 'x86_64' } 'x86' { 'x86_32' } 'arm64' { 'arm64' } }
+# The Rust target and the PE machine type it must produce.
+$Triple = switch ($Arch) { 'x64' { 'x86_64-pc-windows-msvc' } 'x86' { 'i686-pc-windows-msvc' } 'arm64' { 'aarch64-pc-windows-msvc' } }
 $Machine = switch ($Arch) { 'x64' { 0x8664 } 'x86' { 0x14C } 'arm64' { 0xAA64 } }
 $Dist = if ($env:DIST) { $env:DIST } else { Join-Path $Root 'dist' }
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
@@ -54,29 +52,28 @@ if (-not $env:ORBE_BUILD_DATE) { $env:ORBE_BUILD_DATE = (Get-Date).ToUniversalTi
 
 Write-Output "Orbe $Version for Windows $Arch"
 
-$Exe = Join-Path $Root "bin\orbe.windows.editor.$SconsArch.exe"
-$ConsoleExe = Join-Path $Root "bin\orbe.windows.editor.$SconsArch.console.exe"
+$Exe = Join-Path $Root "target\$Triple\release\orbe-studio.exe"
+$PlayerExe = Join-Path $Root "target\$Triple\release\orbe-player.exe"
 if (-not $SkipBuild) {
   Push-Location $Root
   try {
-    Invoke-Native "scons (windows $SconsArch)" {
-      scons platform=windows target=editor arch=$SconsArch d3d12=no angle=no accesskit=no `
-        module_mono_enabled=no optimize=speed lto=none debug_symbols=no "-j$env:NUMBER_OF_PROCESSORS"
+    $env:RUSTFLAGS = '-C target-feature=+crt-static'
+    Invoke-Native "cargo build ($Triple)" {
+      cargo build --release --locked --target $Triple -p orbe-studio -p orbe-player
     }
   } finally { Pop-Location }
 }
-foreach ($f in $Exe, $ConsoleExe) { if (-not (Test-Path $f)) { throw "$f is missing" } }
+foreach ($f in $Exe, $PlayerExe) { if (-not (Test-Path $f)) { throw "$f is missing" } }
 
 # Check both binaries' PE headers before packaging. Machine (COFF header) must match -Arch, so an
-# x64 build can never ship labelled arm64. Subsystem (optional header): 2 = Windows GUI, 3 = console.
-# The editor must be GUI (no console window opens with it); the console build must stay console so
-# its output reaches the terminal.
+# x64 build can never ship labelled arm64. Subsystem (optional header): 2 = Windows GUI, so no
+# console window opens with the editor or with an exported game.
 function Get-PeHeader([string] $Path) {
   $bytes = [System.IO.File]::ReadAllBytes($Path)
   $pe = [BitConverter]::ToInt32($bytes, 0x3C)
   return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
 }
-foreach ($check in @(@($Exe, 2), @($ConsoleExe, 3))) {
+foreach ($check in @(@($Exe, 2), @($PlayerExe, 2))) {
   $name = Split-Path -Leaf $check[0]
   $h = Get-PeHeader $check[0]
   if ($h.Machine -ne $Machine) { throw "$name is for machine 0x$('{0:X}' -f $h.Machine), expected 0x$('{0:X}' -f $Machine) ($Arch)" }
@@ -87,11 +84,11 @@ foreach ($check in @(@($Exe, 2), @($ConsoleExe, 3))) {
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 Copy-Item $Exe (Join-Path $Stage 'orbe.exe')
-# The console build finds the editor by its own name minus ".console", so the pair keeps one stem.
-Copy-Item $ConsoleExe (Join-Path $Stage 'orbe.console.exe')
+# The editor exports games by copying the player that sits beside it.
+Copy-Item $PlayerExe (Join-Path $Stage 'orbe-player.exe')
 foreach ($f in 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') { Copy-Item (Join-Path $Root $f) $Stage }
 
-& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'orbe.exe') (Join-Path $Stage 'orbe.console.exe')
+& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'orbe.exe') (Join-Path $Stage 'orbe-player.exe')
 
 # ---- MSI ---------------------------------------------------------------------------------------
 # The setup wizard's art, drawn here (System.Drawing) in Orbe's colours so the MSI shows Orbe
@@ -146,7 +143,7 @@ Invoke-Native 'wix build' {
     -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
     -culture en-US -loc (Join-Path $PSScriptRoot 'orbe.en-us.wxl') `
     -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" `
-    -d "IconPath=$(Join-Path $Root 'platform\windows\godot.ico')" `
+    -d "IconPath=$(Join-Path $PSScriptRoot 'orbe.ico')" `
     -d "BannerBmp=$Banner" -d "DialogBmp=$Dialog" `
     -o $Msi
 }
@@ -166,18 +163,18 @@ foreach ($f in 'README.md', 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE', 'ATTRIBUTI
   $p = Join-Path $Root $f
   if (Test-Path $p) { Copy-Item $p $Portable }
 }
-# A file called `_sc_` beside the editor keeps its settings, cache and templates in this folder
-# instead of %APPDATA%: that is what makes the zip portable.
+# A file called `_sc_` beside the editor keeps its settings in this folder instead of %APPDATA%:
+# that is what makes the zip portable.
 New-Item -ItemType File -Force -Path (Join-Path $Portable '_sc_') | Out-Null
 $Zip = Join-Path $Dist "orbe-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
 
-# Smoke-test the console build when this machine can run it. An ARM64 or x86 build made on an
-# x64 runner may not run here.
+# Smoke-test the editor when this machine can run it. An ARM64 build made on an x64 runner may not
+# run here. The output is piped so PowerShell waits for a program without a console.
 $HostArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
 if ($Arch -eq $HostArch -or ($Arch -eq 'x86' -and $HostArch -eq 'x64')) {
-  Invoke-Native 'orbe.console --headless --version' { & (Join-Path $Stage 'orbe.console.exe') --headless --version }
+  Invoke-Native 'orbe --version' { & (Join-Path $Stage 'orbe.exe') --version | Write-Output }
 } else {
   Write-Output "skipping the version check: a $Arch build doesn't run on this $HostArch machine"
 }

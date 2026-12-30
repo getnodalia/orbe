@@ -134,9 +134,8 @@ impl Studio {
                     ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
                 })
             };
-            self.assistant_rt.assistant = Some(
-                Assistant::for_app("orbe", wake).reachable_as("orbe", env!("CARGO_PKG_VERSION")),
-            );
+            self.assistant_rt.assistant =
+                Some(Assistant::for_app("orbe", wake).reachable_as("orbe", orbe_core::VERSION));
         }
         let busy = self.in_the_middle_of_something() || ctx.input(|i| i.pointer.any_down());
         if !busy

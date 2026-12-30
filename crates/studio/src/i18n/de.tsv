@@ -735,6 +735,7 @@ The function {} is written twice	Die Funktion {} ist zweimal geschrieben
 The game's language	Die Sprache des Spiels
 The host is gone	Der Host ist weg
 The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
+The main scene is outside the project	Die Hauptszene liegt außerhalb des Projekts
 The model's name cannot be used in a project	Der Name des Modells kann nicht in einem Projekt verwendet werden
 The navigation agent arrives	Der Navigationsagent kommt an
 The nodes inside a node	Die Knoten in einem Knoten
@@ -757,6 +758,7 @@ There is no node to paste	Es ist kein Knoten zum Einfügen vorhanden
 This button is pressed	Diese Schaltfläche ist gedrückt
 This button is switched	Diese Schaltfläche ist umgeschaltet
 This folder has more files than are shown	Dieser Ordner enthält mehr Dateien, als angezeigt werden
+This folder has no project with a main scene	Dieser Ordner enthält kein Projekt mit Hauptszene
 This game has joined the host	Dieses Spiel ist dem Host beigetreten
 This node	Dieser Knoten
 This node is in no group	Dieser Knoten ist in keiner Gruppe

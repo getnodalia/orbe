@@ -735,6 +735,7 @@ The function {} is written twice	関数 {} が2回定義されています
 The game's language	ゲームの言語
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
+The main scene is outside the project	メインシーンがプロジェクトの外にあります
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
 The navigation agent arrives	ナビゲーションエージェントが到着する
 The nodes inside a node	ノードの中にあるノード
@@ -757,6 +758,7 @@ There is no node to paste	貼り付けるノードがありません
 This button is pressed	このボタンが押された
 This button is switched	このボタンが切り替えられた
 This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります
+This folder has no project with a main scene	このフォルダーにはメインシーンのあるプロジェクトがありません
 This game has joined the host	このゲームがホストに参加した
 This node	このノード
 This node is in no group	このノードはどのグループにも属していません

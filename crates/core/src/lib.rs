@@ -4,6 +4,9 @@
 //!
 //! Nothing here performs I/O. Everything that parses outside data returns a `Result`.
 
+/// Orbe's version, the one a release is tagged with (`ORBE_VERSION` at the repository's root).
+pub const VERSION: &str = include_str!("../../../ORBE_VERSION").trim_ascii();
+
 mod arena;
 pub mod base64;
 mod respath;

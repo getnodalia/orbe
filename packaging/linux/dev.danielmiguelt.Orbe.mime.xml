@@ -1,38 +1,18 @@
 <?xml version="1.0"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-godot-project">
-    <comment>Orbe project</comment>
+  <mime-type type="application/x-orbe">
+    <comment>Orbe project or scene</comment>
+    <comment xml:lang="es">Proyecto o escena de Orbe</comment>
     <sub-class-of type="text/plain"/>
-    <icon name="x-godot-project"/>
-    <glob pattern="project.godot"/>
-  </mime-type>
-
-  <mime-type type="application/x-godot-resource">
-    <comment>Orbe resource</comment>
-    <icon name="x-godot-resource"/>
-    <glob pattern="*.res"/>
-    <glob pattern="*.tres"/>
+    <icon name="dev.danielmiguelt.Orbe"/>
+    <glob pattern="*.orb"/>
+    <glob pattern="*.orbe"/>
   </mime-type>
 
   <mime-type type="application/x-godot-scene">
-    <comment>Orbe scene</comment>
-    <icon name="x-godot-scene"/>
+    <comment>Scene to import into Orbe</comment>
+    <comment xml:lang="es">Escena para importar en Orbe</comment>
     <glob pattern="*.scn"/>
     <glob pattern="*.tscn"/>
-    <glob pattern="*.escn"/>
-  </mime-type>
-
-  <mime-type type="application/x-godot-shader">
-    <comment>Orbe shader</comment>
-    <sub-class-of type="text/plain"/>
-    <icon name="x-godot-shader"/>
-    <glob pattern="*.gdshader"/>
-  </mime-type>
-
-  <mime-type type="application/x-gdscript">
-    <comment>GDScript script</comment>
-    <sub-class-of type="text/plain"/>
-    <icon name="x-gdscript"/>
-    <glob pattern="*.gd"/>
   </mime-type>
 </mime-info>

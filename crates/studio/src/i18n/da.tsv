@@ -735,6 +735,7 @@ The function {} is written twice	Funktionen {} er skrevet to gange
 The game's language	Spillets sprog
 The host is gone	Værten er væk
 The layer holds no more tiles	Laget har ikke flere fliser
+The main scene is outside the project	Hovedscenen ligger uden for projektet
 The model's name cannot be used in a project	Modellens navn kan ikke bruges i et projekt
 The navigation agent arrives	Navigationsagenten ankommer
 The nodes inside a node	Noderne inde i en node
@@ -757,6 +758,7 @@ There is no node to paste	Der er ingen node at indsætte
 This button is pressed	Denne knap er trykket ned
 This button is switched	Denne knap er slået til
 This folder has more files than are shown	Denne mappe har flere filer, end der vises
+This folder has no project with a main scene	Denne mappe har intet projekt med en hovedscene
 This game has joined the host	Dette spil er koblet på værten
 This node	Denne node
 This node is in no group	Denne node er i ingen gruppe
