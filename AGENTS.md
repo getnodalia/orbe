@@ -26,7 +26,8 @@ website, the interface or the release notes.
 
 ## Formats
 
-Orbe's own formats are `.orbe` scenes and `project.orbe` projects. `orbe-import` reads `.tscn`,
+Orbe's own formats are `.orb` scenes and `project.orb` projects (`.orbe` and `project.orbe`
+from earlier versions still open). `orbe-import` reads `.tscn`,
 `.tres`, `.scn` and `.res` files made for other engines into Orbe's own and never writes over them.
 
 ## Names
