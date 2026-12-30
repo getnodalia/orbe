@@ -178,6 +178,7 @@ Conform to controller	Khớp với bộ điều khiển
 Connect	Kết nối
 Connect…	Kết nối…
 Constant Color	Màu không đổi
+Contact shadows	Bóng tiếp xúc
 Container	Vùng chứa
 Continue	Tiếp tục
 Convex solid	Khối lồi
@@ -201,6 +202,7 @@ Cylinder	Hình trụ
 Cylinder (Local)	Hình trụ (Cục bộ)
 Damping	Giảm chấn
 Dark	Tối
+Darken corners	Làm tối các góc
 Dead zone	Vùng chết
 Decal Atlas	Atlas decal
 Decal Cluster	Cụm decal
@@ -409,6 +411,7 @@ Lifetime	Vòng đời
 Light	Ánh sáng
 Light Only	Chỉ ánh sáng
 Light and Sky	Ánh sáng và bầu trời
+Light from the sky	Ánh sáng từ bầu trời
 Lighting	Chiếu sáng
 Limited	Giới hạn
 Line	Đường
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Chọn một nút,
 Self	Chính nó
 Send a value to the others, or to one	Gửi giá trị cho người khác, hoặc cho một người
 Shadow Atlas	Atlas bóng
+Shadow softness	Độ mềm của bóng
 Shadows	Bóng
 Shadows Only	Chỉ bóng
 Shape	Hình

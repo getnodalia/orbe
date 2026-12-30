@@ -178,6 +178,7 @@ Conform to controller	Adatta al controller
 Connect	Connetti
 Connect…	Connetti…
 Constant Color	Colore costante
+Contact shadows	Ombre di contatto
 Container	Contenitore
 Continue	Continua
 Convex solid	Solido convesso
@@ -201,6 +202,7 @@ Cylinder	Cilindro
 Cylinder (Local)	Cilindro (locale)
 Damping	Smorzamento
 Dark	Scuro
+Darken corners	Scurisci gli angoli
 Dead zone	Zona morta
 Decal Atlas	Atlas decalcomanie
 Decal Cluster	Cluster decalcomanie
@@ -409,6 +411,7 @@ Lifetime	Durata
 Light	Luce
 Light Only	Solo luce
 Light and Sky	Luce e cielo
+Light from the sky	Luce dal cielo
 Lighting	Illuminazione
 Limited	Limitato
 Line	Linea
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Seleziona un nodo,
 Self	Se stesso
 Send a value to the others, or to one	Invia un valore agli altri, o a uno solo
 Shadow Atlas	Atlas delle ombre
+Shadow softness	Morbidezza dell’ombra
 Shadows	Ombre
 Shadows Only	Solo ombre
 Shape	Forma

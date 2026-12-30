@@ -178,6 +178,7 @@ Conform to controller	Adaptare la controler
 Connect	Conectează
 Connect…	Conectează…
 Constant Color	Culoare constantă
+Contact shadows	Umbre de contact
 Container	Container
 Continue	Continuă
 Convex solid	Solid convex
@@ -201,6 +202,7 @@ Cylinder	Cilindru
 Cylinder (Local)	Cilindru (local)
 Damping	Amortizare
 Dark	Întunecat
+Darken corners	Întunecă colțurile
 Dead zone	Zonă moartă
 Decal Atlas	Atlas de decalcomanii
 Decal Cluster	Cluster de decalcomanii
@@ -409,6 +411,7 @@ Lifetime	Durată de viață
 Light	Lumină
 Light Only	Doar lumină
 Light and Sky	Lumină și cer
+Light from the sky	Lumină din cer
 Lighting	Iluminare
 Limited	Limitat
 Line	Linie
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Selectează un nod
 Self	Propriul
 Send a value to the others, or to one	Trimite o valoare celorlalți sau unuia
 Shadow Atlas	Atlas de umbre
+Shadow softness	Finețea umbrei
 Shadows	Umbre
 Shadows Only	Doar umbre
 Shape	Formă

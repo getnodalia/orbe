@@ -9,11 +9,13 @@ use orbe_math::{Color, Mat4, Vec3};
 
 /// Most lights one scene may shine; later ones are ignored.
 pub const MAX_LIGHTS: usize = 128;
-/// Most depth views shadows may use. A sun or a narrow spotlight takes one, a bulb or a wide
-/// spotlight six; a light that no longer fits shines without a shadow.
-pub const MAX_SHADOW_VIEWS: usize = 16;
+/// Most depth views shadows may use. A narrow spotlight takes one, a bulb or a wide spotlight six
+/// and a sun up to four; a light that no longer fits shines without a shadow.
+pub const MAX_SHADOW_VIEWS: usize = 32;
 /// Width and height of one shadow view's depth map.
 pub const SHADOW_SIZE: u32 = 1024;
+/// Widest smoothing of a shadow's edge, in texels to each side.
+pub const MAX_SHADOW_BLUR: u32 = 4;
 
 /// Spotlights up to this half angle, in radians, fit their shadow in one view.
 const ONE_VIEW_ANGLE: f32 = 75.0 * std::f32::consts::PI / 180.0;
@@ -63,6 +65,8 @@ pub struct Light {
     pub energy: f32,
     /// Whether things in its way leave a shadow.
     pub shadows: bool,
+    /// How soft the edge of the shadow is: 0 is sharp, 1 the usual, up to [`MAX_SHADOW_BLUR`].
+    pub blur: f32,
 }
 
 impl Light {
@@ -73,6 +77,7 @@ impl Light {
             color,
             energy,
             shadows: false,
+            blur: 1.0,
         }
     }
 }
@@ -100,8 +105,13 @@ pub struct RigLight {
     pub view: Option<usize>,
     /// Whether it has six views, one for each side of a box around it.
     pub cube: bool,
-    /// The width of a shadow texel in the world is `texel[0] + texel[1] * distance`.
-    pub texel: [f32; 2],
+    /// How many views a sun has, the finest first; the first that holds a point shades it.
+    pub cascades: usize,
+    /// Texels its shadow's edge is smoothed over, to each side.
+    pub blur: u32,
+    /// For a bulb or a spotlight, the width of a shadow texel in the world is this much of the
+    /// distance to it. A sun's is in its views ([`flat_texel`]).
+    pub texel: f32,
 }
 
 /// The lights of a scene and the depth views their shadows need.
@@ -145,7 +155,7 @@ fn rows(r: [[f32; 4]; 4]) -> Mat4 {
 }
 
 /// The three axes of a view that looks along `forward`, which must be a unit vector.
-fn axes(forward: Vec3) -> (Vec3, Vec3, Vec3) {
+pub(crate) fn axes(forward: Vec3) -> (Vec3, Vec3, Vec3) {
     let helper = if forward.y.abs() < 0.99 {
         Vec3::Y
     } else {
@@ -222,7 +232,9 @@ impl RigLight {
             angle_attenuation: 1.0,
             view: None,
             cube: false,
-            texel: [0.0, 0.0],
+            cascades: 0,
+            blur: within(light.blur, 0.0, MAX_SHADOW_BLUR as f32).round() as u32,
+            texel: 0.0,
         };
         match light.kind {
             LightKind::Directional { direction } => {
@@ -268,6 +280,7 @@ impl RigLight {
         &mut self,
         light: &Light,
         bounds: Option<(Vec3, f32)>,
+        slices: &[(Vec3, f32)],
         views: &mut Vec<Mat4>,
     ) -> Option<()> {
         let count = if self.cube { 6 } else { 1 };
@@ -278,26 +291,47 @@ impl RigLight {
         let size = SHADOW_SIZE as f32;
         match light.kind {
             LightKind::Directional { .. } => {
-                // One flat view across everything in the scene.
+                // Flat views: one across everything in the scene, and finer ones before it of
+                // what is near the camera when they show more.
                 let (centre, radius) = bounds?;
                 let forward = -self.vector;
                 let (r, u, f) = axes(forward);
                 let half = radius * 1.02;
                 let back = radius * 1.1;
                 let origin = centre - forward * back;
-                views.push(rows([
-                    along(r, origin, 1.0 / half),
-                    along(u, origin, 1.0 / half),
-                    along(f, origin, 1.0 / (back * 2.0)),
-                    [0.0, 0.0, 0.0, 1.0],
-                ]));
-                self.texel = [2.0 * half / size, 0.0];
+                let mut flat = |middle: Vec3, half: f32| {
+                    views.push(rows([
+                        along(r, middle, 1.0 / half),
+                        along(u, middle, 1.0 / half),
+                        along(f, origin, 1.0 / (back * 2.0)),
+                        [0.0, 0.0, 0.0, 1.0],
+                    ]));
+                };
+                if first + 1 + slices.len() <= MAX_SHADOW_VIEWS {
+                    for &(middle, reach) in slices {
+                        // A texel's width more to each side for the smoothing.
+                        let half = reach * (1.0 + 2.0 * (MAX_SHADOW_BLUR + 2) as f32 / size);
+                        if half < radius * 0.75 {
+                            // Moves by whole texels, so the edges of shadows do not swim as the
+                            // camera moves.
+                            let texel = 2.0 * half / size;
+                            let whole = |axis: Vec3| {
+                                let at = middle.dot(axis);
+                                (at / texel).round() * texel - at
+                            };
+                            flat(middle + r * whole(r) + u * whole(u), half);
+                            self.cascades += 1;
+                        }
+                    }
+                }
+                flat(origin, half);
+                self.cascades += 1;
             }
             LightKind::Point { range, .. } | LightKind::Spot { range, .. } => {
                 let near = (range * 0.002).clamp(0.001, 0.1);
                 let far = range.max(near * 2.0);
                 // A little wider than needed, so smoothing at an edge stays on the map.
-                let margin = 1.0 + 4.0 / size;
+                let margin = 1.0 + 2.0 * (MAX_SHADOW_BLUR + 1) as f32 / size;
                 let tan = if self.cube {
                     for side in sides() {
                         views.push(perspective(self.vector, side, margin, near, far));
@@ -308,7 +342,7 @@ impl RigLight {
                     views.push(perspective(self.vector, self.axis, tan, near, far));
                     tan
                 };
-                self.texel = [0.0, 2.0 * tan / size];
+                self.texel = 2.0 * tan / size;
             }
         }
         self.view = Some(first);
@@ -316,18 +350,68 @@ impl RigLight {
     }
 }
 
-/// The scene's lights made ready to shade with.
-pub fn rig(scene: &Scene3d) -> Rig {
+/// The width in the world of a texel of a sun's `view`.
+pub fn flat_texel(view: &Mat4) -> f32 {
+    let [x, y, z, _] = view.cols;
+    let across = Vec3::new(x[0], y[0], z[0]).length();
+    2.0 / (across * SHADOW_SIZE as f32)
+}
+
+/// Balls around the parts of what the camera sees that are near it, from the nearest: each part
+/// is several times deeper than the one before it. Empty when there is nothing to gain.
+fn near_slices(scene: &Scene3d, aspect: f32, around: (Vec3, f32)) -> Vec<(Vec3, f32)> {
+    let Some(camera) = &scene.camera else {
+        return Vec::new();
+    };
+    let eye = camera.world.transform_point(Vec3::ZERO);
+    let ahead = camera.world.transform_point(-Vec3::Z) - eye;
+    let (Some(forward), true) = (ahead.normalized(), finite(eye)) else {
+        return Vec::new();
+    };
+    let tan = (camera.fov_y / 2.0).tan();
+    let slant = tan * tan * (1.0 + aspect * aspect);
+    let far = ((around.0 - eye).length() + around.1).min(camera.far);
+    let start = ((around.0 - eye).length() - around.1)
+        .max(camera.near)
+        .max(far * 0.02);
+    if !(slant.is_finite() && slant > 0.0 && start < far) {
+        return Vec::new();
+    }
+    let step = (far / start).powf(0.25);
+    let mut out = Vec::with_capacity(3);
+    let mut from = start;
+    for _ in 0..3 {
+        let to = from * step;
+        // The smallest ball around the slice: round its far end when it is wide, else between.
+        let middle = ((from + to) * (1.0 + slant) / 2.0).min(to);
+        let radius = ((to - middle).powi(2) + to * to * slant).sqrt();
+        // Sizes come in steps, so they hold still while the camera moves about.
+        let radius = 2f32.powf((radius.log2() * 4.0).ceil() / 4.0);
+        let centre = eye + forward * middle;
+        if finite(centre) && radius.is_finite() && radius > 0.0 {
+            out.push((centre, radius));
+        }
+        from = to;
+    }
+    out
+}
+
+/// The scene's lights made ready to shade a picture `aspect` times as wide as it is high.
+pub fn rig(scene: &Scene3d, aspect: f32) -> Rig {
     let mut out = Rig::default();
     let mut around = None;
+    let mut slices = None;
     for light in scene.lights.iter().take(MAX_LIGHTS) {
         let Some(mut ready) = RigLight::new(light) else {
             continue;
         };
         if light.shadows {
             let around = *around.get_or_insert_with(|| bounds(scene));
+            let slices: &Vec<(Vec3, f32)> = slices.get_or_insert_with(|| {
+                around.map_or(Vec::new(), |around| near_slices(scene, aspect, around))
+            });
             // A light that cannot have its shadow still shines.
-            let _ = ready.cast(light, around, &mut out.views);
+            let _ = ready.cast(light, around, slices, &mut out.views);
         }
         out.lights.push(ready);
     }

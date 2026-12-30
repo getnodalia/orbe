@@ -178,6 +178,7 @@ Conform to controller	Denetleyiciye uydur
 Connect	Bağlan
 Connect…	Bağlan…
 Constant Color	Sabit renk
+Contact shadows	Temas gölgeleri
 Container	Kapsayıcı
 Continue	Devam et
 Convex solid	Dışbükey katı
@@ -201,6 +202,7 @@ Cylinder	Silindir
 Cylinder (Local)	Silindir (Yerel)
 Damping	Sönümleme
 Dark	Koyu
+Darken corners	Köşeleri karart
 Dead zone	Ölü bölge
 Decal Atlas	Çıkartma Atlası
 Decal Cluster	Çıkartma Kümesi
@@ -409,6 +411,7 @@ Lifetime	Ömür
 Light	Işık
 Light Only	Yalnızca ışık
 Light and Sky	Işık ve gökyüzü
+Light from the sky	Gökyüzünden gelen ışık
 Lighting	Aydınlatma
 Limited	Sınırlı
 Line	Çizgi
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Bir düğüm seçi
 Self	Kendisi
 Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
 Shadow Atlas	Gölge Atlası
+Shadow softness	Gölge yumuşaklığı
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
 Shape	Şekil

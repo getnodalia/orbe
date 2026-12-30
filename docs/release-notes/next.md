@@ -9,6 +9,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Archivos `.orb`.** Las escenas se guardan como `.orb` y el proyecto como `project.orb`; los `.orbe` y `project.orbe` se siguen abriendo.
 - **Motor y editor nuevos, propios y en Rust.** Escenas, renderizado 2D y 3D, físicas, audio, animación, navegación, interfaz y un lenguaje de scripts propio.
 - **Modelos glTF.** Importa modelos de Relieve y de otras herramientas, y los recarga cuando cambian.
+- **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Enlaces en los textos.** `[url]` en un `RichTextLabel` se subraya y, al pulsarlo, llama a `_meta_clicked(meta)` en su guion.
 - **Iconos en los botones.** Un botón muestra su `icon` junto al texto y `expand_icon` lo ajusta a su altura.
 
@@ -26,6 +27,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **`.orb` files.** Scenes save as `.orb` and the project as `project.orb`; `.orbe` files and `project.orbe` still open.
 - **A new engine and editor, Orbe's own, in Rust.** Scenes, 2D and 3D rendering, physics, audio, animation, navigation, interface and a scripting language of its own.
 - **glTF models.** Models from Relieve and other tools are imported and reloaded when they change.
+- **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **Links in texts.** `[url]` in a `RichTextLabel` is underlined and a click on it calls `_meta_clicked(meta)` in its script.
 - **Icons on buttons.** A button shows its `icon` beside its text, and `expand_icon` fits it to its height.
 

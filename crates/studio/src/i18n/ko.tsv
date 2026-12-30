@@ -178,6 +178,7 @@ Conform to controller	컨트롤러에 맞춤
 Connect	연결
 Connect…	연결…
 Constant Color	상수 색상
+Contact shadows	접촉 그림자
 Container	컨테이너
 Continue	계속
 Convex solid	볼록 솔리드
@@ -201,6 +202,7 @@ Cylinder	원기둥
 Cylinder (Local)	원기둥 (로컬)
 Damping	감쇠
 Dark	어둡게
+Darken corners	모서리 어둡게
 Dead zone	데드존
 Decal Atlas	데칼 아틀라스
 Decal Cluster	데칼 클러스터
@@ -409,6 +411,7 @@ Lifetime	수명
 Light	빛
 Light Only	빛만
 Light and Sky	빛과 하늘
+Light from the sky	하늘에서 오는 빛
 Lighting	조명
 Limited	제한됨
 Line	선
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	노드를 선택�
 Self	자기 자신
 Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
 Shadow Atlas	그림자 아틀라스
+Shadow softness	그림자 부드러움
 Shadows	그림자
 Shadows Only	그림자만
 Shape	형태

@@ -178,6 +178,7 @@ Conform to controller	コントローラーに合わせる
 Connect	接続
 Connect…	接続…
 Constant Color	定数カラー
+Contact shadows	接触シャドウ
 Container	コンテナ
 Continue	続行
 Convex solid	凸形状
@@ -201,6 +202,7 @@ Cylinder	円柱
 Cylinder (Local)	円柱（ローカル）
 Damping	減衰
 Dark	ダーク
+Darken corners	隅を暗くする
 Dead zone	デッドゾーン
 Decal Atlas	デカールアトラス
 Decal Cluster	デカールクラスター
@@ -409,6 +411,7 @@ Lifetime	寿命
 Light	ライト
 Light Only	ライトのみ
 Light and Sky	ライトと空
+Light from the sky	空からの光
 Lighting	ライティング
 Limited	制限あり
 Line	線
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	ノードを選び
 Self	自身
 Send a value to the others, or to one	他の全員または一人に値を送る
 Shadow Atlas	影アトラス
+Shadow softness	影の柔らかさ
 Shadows	影
 Shadows Only	影のみ
 Shape	形状

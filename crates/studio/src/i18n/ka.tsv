@@ -178,6 +178,7 @@ Conform to controller	კონტროლერისთვის მორგ
 Connect	დაკავშირება
 Connect…	დაკავშირება…
 Constant Color	მუდმივი ფერი
+Contact shadows	შეხების ჩრდილები
 Container	კონტეინერი
 Continue	გაგრძელება
 Convex solid	ამოზნექილი მყარი
@@ -201,6 +202,7 @@ Cylinder	ცილინდრი
 Cylinder (Local)	ცილინდრი (ლოკალური)
 Damping	ჩაქრობა
 Dark	მუქი
+Darken corners	კუთხეების ჩაბნელება
 Dead zone	მკვდარი ზონა
 Decal Atlas	დეკალების ატლასი
 Decal Cluster	დეკალების კლასტერი
@@ -409,6 +411,7 @@ Lifetime	სიცოცხლის ხანგრძლივობა
 Light	სინათლე
 Light Only	მხოლოდ სინათლე
 Light and Sky	სინათლე და ცა
+Light from the sky	სინათლე ციდან
 Lighting	განათება
 Limited	შეზღუდული
 Line	ხაზი
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	აირჩიე
 Self	საკუთარი თავი
 Send a value to the others, or to one	გაუგზავნე მნიშვნელობა სხვებს ან ერთს
 Shadow Atlas	ჩრდილების ატლასი
+Shadow softness	ჩრდილის სირბილე
 Shadows	ჩრდილები
 Shadows Only	მხოლოდ ჩრდილები
 Shape	ფორმა

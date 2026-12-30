@@ -178,6 +178,7 @@ Conform to controller	Dopasuj do kontrolera
 Connect	Połącz
 Connect…	Połącz…
 Constant Color	Stały kolor
+Contact shadows	Cienie kontaktowe
 Container	Kontener
 Continue	Kontynuuj
 Convex solid	Wypukła bryła
@@ -201,6 +202,7 @@ Cylinder	Walec
 Cylinder (Local)	Walec (lokalnie)
 Damping	Tłumienie
 Dark	Ciemny
+Darken corners	Przyciemnij narożniki
 Dead zone	Martwa strefa
 Decal Atlas	Atlas naklejek
 Decal Cluster	Klaster naklejek
@@ -409,6 +411,7 @@ Lifetime	Czas życia
 Light	Światło
 Light Only	Tylko światło
 Light and Sky	Światło i niebo
+Light from the sky	Światło z nieba
 Lighting	Oświetlenie
 Limited	Ograniczony
 Line	Linia
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Zaznacz węzeł, u
 Self	Samego siebie
 Send a value to the others, or to one	Wyślij wartość do pozostałych lub do jednego
 Shadow Atlas	Atlas cieni
+Shadow softness	Miękkość cienia
 Shadows	Cienie
 Shadows Only	Tylko cienie
 Shape	Kształt

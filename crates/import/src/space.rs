@@ -174,10 +174,25 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
         }
         _ => {}
     }
-    set.extend(colour(environment, "ambient_light_color").map(|c| ("ambient_light_color", c)));
+    // A light of one colour, or none, takes nothing from the sky.
+    let (share, ambient) = match number_of("ambient_light_source").map(|m| m as i64) {
+        Some(1) => (
+            Some(0.0),
+            Some(Variant::Color(orbe_math::Color::new(0.0, 0.0, 0.0, 1.0))),
+        ),
+        Some(2) => (Some(0.0), colour(environment, "ambient_light_color")),
+        _ => (
+            number_of("ambient_light_sky_contribution"),
+            colour(environment, "ambient_light_color"),
+        ),
+    };
+    set.extend(share.map(|n| ("ambient_light_sky_contribution", Variant::Float(n))));
+    set.extend(ambient.map(|c| ("ambient_light_color", c)));
     set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
     for key in [
         "ambient_light_energy",
+        "ssao_radius",
+        "ssao_intensity",
         "fog_density",
         "tonemap_exposure",
         "glow_intensity",
@@ -188,7 +203,7 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
         set.push(("tonemap_mode", mode.clone()));
     }
-    for key in ["fog_enabled", "glow_enabled"] {
+    for key in ["fog_enabled", "glow_enabled", "ssao_enabled"] {
         if let Some(Variant::Bool(on)) = properties.get(key) {
             set.push((key, Variant::Bool(*on)));
         }
@@ -626,6 +641,10 @@ mod tests {
              sky = SubResource(\"s\")\n\
              fog_enabled = true\n\
              fog_density = 0.05\n\
+             ambient_light_source = 1\n\
+             ambient_light_color = Color(1, 1, 1, 1)\n\
+             ssao_enabled = true\n\
+             ssao_radius = 0.5\n\
              [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
              environment = SubResource(\"e\")\n",
@@ -641,6 +660,17 @@ mod tests {
             Some(Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)))
         );
         assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
+        assert_eq!(got(&t, "World", "ssao_enabled"), Some(Variant::Bool(true)));
+        assert_eq!(got(&t, "World", "ssao_radius"), Some(Variant::Float(0.5)));
+        // Its light from all around is switched off, whatever colour is left written.
+        assert_eq!(
+            colour("ambient_light_color"),
+            Some(Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)))
+        );
+        assert_eq!(
+            got(&t, "World", "ambient_light_sky_contribution"),
+            Some(Variant::Float(0.0))
+        );
     }
 
     #[test]

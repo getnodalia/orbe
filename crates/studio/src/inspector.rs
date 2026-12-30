@@ -201,6 +201,7 @@ fn light_section(kind: &str) -> Section {
         Field::Bool,
         Variant::Bool(false),
     ));
+    specs.push(number("shadow_blur", "Shadow softness", 0.0, 4.0, 1.0, 1.0));
     Section {
         title: "Lighting",
         specs,
@@ -1233,7 +1234,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
 }
 
 /// What a `WorldEnvironment` says of its sky, light and fog.
-fn environment_sections() -> [Section; 4] {
+fn environment_sections() -> [Section; 5] {
     let tint = |key, title, r, g, b| {
         spec(
             key,
@@ -1244,6 +1245,24 @@ fn environment_sections() -> [Section; 4] {
     };
     let flag = |key, title| spec(key, title, Field::Bool, Variant::Bool(false));
     [
+        Section {
+            title: "Contact shadows",
+            specs: vec![
+                flag("ssao_enabled", "Darken corners"),
+                spec(
+                    "ssao_radius",
+                    "Reach",
+                    between(0.01, 16.0, 0.01),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "ssao_intensity",
+                    "Strength",
+                    between(0.0, 16.0, 0.05),
+                    Variant::Float(2.0),
+                ),
+            ],
+        },
         Section {
             title: "Sky",
             specs: vec![
@@ -1263,6 +1282,12 @@ fn environment_sections() -> [Section; 4] {
         Section {
             title: "Lighting",
             specs: vec![
+                spec(
+                    "ambient_light_sky_contribution",
+                    "Light from the sky",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(1.0),
+                ),
                 tint("ambient_light_color", "Ambient light", 0.1, 0.1, 0.1),
                 spec(
                     "ambient_light_energy",

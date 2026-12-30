@@ -178,6 +178,7 @@ Conform to controller	Anpassa till kontrollen
 Connect	Anslut
 Connect…	Anslut…
 Constant Color	Konstant färg
+Contact shadows	Kontaktskuggor
 Container	Behållare
 Continue	Fortsätt
 Convex solid	Konvext fast ämne
@@ -201,6 +202,7 @@ Cylinder	Cylinder
 Cylinder (Local)	Cylinder (lokal)
 Damping	Dämpning
 Dark	Mörk
+Darken corners	Gör hörn mörkare
 Dead zone	Dödzon
 Decal Atlas	Dekalatlas
 Decal Cluster	Dekalkluster
@@ -409,6 +411,7 @@ Lifetime	Livslängd
 Light	Ljus
 Light Only	Endast ljus
 Light and Sky	Ljus och himmel
+Light from the sky	Ljus från himlen
 Lighting	Belysning
 Limited	Begränsad
 Line	Linje
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Välj en nod, plac
 Self	Själv
 Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
 Shadow Atlas	Skuggatlas
+Shadow softness	Skuggans mjukhet
 Shadows	Skuggor
 Shadows Only	Endast skuggor
 Shape	Form

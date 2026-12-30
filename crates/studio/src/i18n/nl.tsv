@@ -178,6 +178,7 @@ Conform to controller	Aanpassen aan controller
 Connect	Verbinden
 Connect…	Verbinden…
 Constant Color	Constante kleur
+Contact shadows	Contactschaduwen
 Container	Container
 Continue	Doorgaan
 Convex solid	Convexe massieve vorm
@@ -201,6 +202,7 @@ Cylinder	Cilinder
 Cylinder (Local)	Cilinder (lokaal)
 Damping	Demping
 Dark	Donker
+Darken corners	Hoeken donkerder maken
 Dead zone	Dode zone
 Decal Atlas	Decal-atlas
 Decal Cluster	Decal-cluster
@@ -409,6 +411,7 @@ Lifetime	Levensduur
 Light	Licht
 Light Only	Alleen licht
 Light and Sky	Licht en lucht
+Light from the sky	Licht uit de lucht
 Lighting	Verlichting
 Limited	Beperkt
 Line	Lijn
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Selecteer een node
 Self	Zelf
 Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
 Shadow Atlas	Schaduwatlas
+Shadow softness	Zachtheid van de schaduw
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
 Shape	Vorm

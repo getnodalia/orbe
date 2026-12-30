@@ -178,6 +178,7 @@ Conform to controller	Illesztés a vezérlőhöz
 Connect	Csatlakozás
 Connect…	Csatlakozás…
 Constant Color	Állandó szín
+Contact shadows	Érintkezési árnyékok
 Container	Tároló
 Continue	Folytatás
 Convex solid	Konvex test
@@ -201,6 +202,7 @@ Cylinder	Henger
 Cylinder (Local)	Henger (helyi)
 Damping	Csillapítás
 Dark	Sötét
+Darken corners	Sarkok sötétítése
 Dead zone	Holt zóna
 Decal Atlas	Matricaatlasz
 Decal Cluster	Matricaklaszter
@@ -409,6 +411,7 @@ Lifetime	Élettartam
 Light	Fény
 Light Only	Csak fény
 Light and Sky	Fény és égbolt
+Light from the sky	Fény az égből
 Lighting	Világítás
 Limited	Korlátozott
 Line	Vonal
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Válassz csomópon
 Self	Önmaga
 Send a value to the others, or to one	Érték küldése a többieknek vagy egynek
 Shadow Atlas	Árnyék-atlasz
+Shadow softness	Árnyék lágysága
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
 Shape	Alakzat
