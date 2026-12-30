@@ -15,7 +15,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 
 - **No es compatible con los proyectos de Orbe 0.6 tal cual.** Las escenas `.tscn`, `.scn`, `.tres` y `.res` se importan, pero no se ejecutan sus scripts GDScript ni C#, ni sus shaders. Guarda una copia y quédate en 0.6 si tu proyecto depende de ellos.
 - Solo exporta para el sistema en el que se ejecuta el editor: no hay exportación web, Android ni iOS.
-- El renderizado es mucho más sencillo, los mandos solo funcionan en Linux y no hay FBX.
+- El renderizado es mucho más sencillo, los mandos no vibran y no hay FBX.
 - En Windows ya no se instala `orbe.console.exe`, y las asociaciones son `.orbe`, `.scn` y `.tscn`.
 
 ## English
@@ -31,5 +31,5 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 
 - **Orbe 0.6 projects do not work as they are.** `.tscn`, `.scn`, `.tres` and `.res` scenes are imported, but their GDScript and C# scripts and their shaders do not run. Keep a copy, and stay on 0.6 if your project depends on them.
 - Games are exported only for the system the editor runs on: no web, Android or iOS export.
-- The renderer is much simpler, gamepads work on Linux only and there is no FBX.
+- The renderer is much simpler, gamepads have no vibration and there is no FBX.
 - On Windows `orbe.console.exe` is gone, and the file associations are `.orbe`, `.scn` and `.tscn`.

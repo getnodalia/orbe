@@ -10,5 +10,9 @@ rust-version.workspace = true
 [dependencies]
 orbe-input = { path = "../input" }
 
+# Windows and macOS have no joystick files to read.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+gilrs = "0.11"
+
 [lints]
 workspace = true

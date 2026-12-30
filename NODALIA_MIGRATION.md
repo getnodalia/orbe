@@ -15,8 +15,8 @@ What is done and what is left to make Orbe a Nodalia app like the others.
 
 ## Left
 
-- The gaps in `docs/parity.md`, above all export to other systems, the renderer and gamepads
-  outside Linux.
+- The gaps in `docs/parity.md`, above all export to other systems, the renderer and trying gamepads
+  on Windows and macOS.
 - Try the macOS and Windows builds on real machines.
 - New screenshots of the Rust editor for the website and the README.
 - A Liquid Glass icon for macOS 26.
