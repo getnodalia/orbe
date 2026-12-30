@@ -3131,7 +3131,8 @@ pub(crate) fn main_scene_of(path: &Path) -> Result<Option<PathBuf>, String> {
     } else if path
         .file_name()
         .and_then(|n| n.to_str())
-        .is_some_and(orbe_project::is_file_name) {
+        .is_some_and(orbe_project::is_file_name)
+    {
         path.parent().unwrap_or(path)
     } else {
         return Ok(None);

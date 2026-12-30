@@ -1861,7 +1861,11 @@ fn a_project_or_its_folder_opens_the_main_scene() {
     assert_eq!(crate::app::main_scene_of(&level), Ok(None));
     // The current project file opens the same way, and wins over the older one.
     let current = folder.join("project.orb");
-    std::fs::write(&current, "orbe_project 1\nmain_scene = \"res://start.orb\"\n").unwrap();
+    std::fs::write(
+        &current,
+        "orbe_project 1\nmain_scene = \"res://start.orb\"\n",
+    )
+    .unwrap();
     let start = folder.join("start.orb");
     assert_eq!(crate::app::main_scene_of(&current), Ok(Some(start.clone())));
     assert_eq!(crate::app::main_scene_of(&folder), Ok(Some(start)));
