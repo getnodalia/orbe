@@ -91,6 +91,8 @@ fn main() -> ExitCode {
         "Orbe",
         options,
         Box::new(move |cc| {
+            // Before the splash, which writes in them too.
+            cc.egui_ctx.set_fonts(app::fonts());
             // Number fields and sliders follow the system's decimal mark.
             cc.egui_ctx
                 .options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);

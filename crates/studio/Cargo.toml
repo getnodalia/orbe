@@ -45,7 +45,7 @@ eframe = { version = "0.37", default-features = false, features = ["default_font
 egui = "0.37"
 rfd = "0.17"
 # Nodalia's own typefaces: the interface is drawn in Nodalia Arco.
-nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "3d989dea7be34935298499a29b784ec4d9ae8a40" }
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "e115cb22e4e54606663efa1d3e023f11930dbf6b", features = ["color-emoji"] }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["egui", "creator"] }
 # Orbe's icon in its three drawings, the choice between them and showing it in the dock.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", features = ["egui"] }
