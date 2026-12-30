@@ -735,6 +735,7 @@ The function {} is written twice	Hàm {} được viết hai lần
 The game's language	Ngôn ngữ của trò chơi
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
+The main scene is outside the project	Cảnh chính nằm ngoài dự án
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
 The navigation agent arrives	Tác nhân điều hướng đến nơi
 The nodes inside a node	Các nút bên trong một nút
@@ -757,6 +758,7 @@ There is no node to paste	Không có nút nào để dán
 This button is pressed	Nút này đang được nhấn
 This button is switched	Nút này đang được bật
 This folder has more files than are shown	Thư mục này có nhiều tệp hơn số được hiển thị
+This folder has no project with a main scene	Thư mục này không có dự án nào có cảnh chính
 This game has joined the host	Trò chơi này đã vào máy chủ phòng
 This node	Nút này
 This node is in no group	Nút này không thuộc nhóm nào

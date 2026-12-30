@@ -735,6 +735,7 @@ The function {} is written twice	Funkcija {} je napisana dvaput
 The game's language	Jezik igre
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
+The main scene is outside the project	Glavna scena je izvan projekta
 The model's name cannot be used in a project	Naziv modela ne može se koristiti u projektu
 The navigation agent arrives	Navigacijski agent stiže
 The nodes inside a node	Čvorovi unutar čvora
@@ -757,6 +758,7 @@ There is no node to paste	Nema čvora za lijepljenje
 This button is pressed	Ovo dugme je pritisnuto
 This button is switched	Ovo dugme je prebačeno
 This folder has more files than are shown	Ova fascikla ima više datoteka nego što je prikazano
+This folder has no project with a main scene	Ova mapa nema projekt s glavnom scenom
 This game has joined the host	Ova igra se pridružila domaćinu
 This node	Ovaj čvor
 This node is in no group	Ovaj čvor nije ni u jednoj grupi

@@ -735,6 +735,7 @@ The function {} is written twice	Funkcja {} jest zapisana dwa razy
 The game's language	Język gry
 The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
+The main scene is outside the project	Scena główna jest poza projektem
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
 The navigation agent arrives	Agent nawigacji dociera
 The nodes inside a node	Węzły wewnątrz węzła
@@ -757,6 +758,7 @@ There is no node to paste	Brak węzła do wklejenia
 This button is pressed	Ten przycisk jest wciśnięty
 This button is switched	Ten przycisk jest przełączony
 This folder has more files than are shown	Ten folder ma więcej plików, niż jest pokazanych
+This folder has no project with a main scene	Ten folder nie zawiera projektu ze sceną główną
 This game has joined the host	Ta gra dołączyła do gospodarza
 This node	Ten węzeł
 This node is in no group	Ten węzeł nie należy do żadnej grupy

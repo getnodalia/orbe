@@ -53,7 +53,7 @@ fn main() -> ExitCode {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--version" | "-V" => {
-                println!("orbe-player {}", env!("CARGO_PKG_VERSION"));
+                println!("orbe-player {}", orbe_core::VERSION);
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" => {

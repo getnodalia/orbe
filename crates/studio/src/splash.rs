@@ -31,7 +31,7 @@ pub fn banner(ctx: &egui::Context, settings: &Settings) -> Option<Splash> {
         color(p.accent_default),
         color(p.control_track),
     );
-    let mut splash = Splash::new("Orbe", env!("CARGO_PKG_VERSION"), colors)
+    let mut splash = Splash::new("Orbe", orbe_core::VERSION, colors)
         .with_status(&tr("Starting…"))
         .with_backdrop_jpeg(BACKDROP)
         .with_credit(CREDIT);

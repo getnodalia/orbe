@@ -735,6 +735,7 @@ The function {} is written twice	ფუნქცია {} ორჯერ არ
 The game's language	თამაშის ენა
 The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
+The main scene is outside the project	მთავარი სცენა პროექტის გარეთაა
 The model's name cannot be used in a project	მოდელის სახელი პროექტში ვერ გამოიყენება
 The navigation agent arrives	ნავიგაციის აგენტი მიდის
 The nodes inside a node	კვანძის შიგნით მყოფი კვანძები
@@ -757,6 +758,7 @@ There is no node to paste	ჩასასმელი კვანძი არ 
 This button is pressed	ეს ღილაკი დაჭერილია
 This button is switched	ეს ღილაკი გადართულია
 This folder has more files than are shown	ამ საქაღალდეში ნაჩვენებზე მეტი ფაილია
+This folder has no project with a main scene	ამ საქაღალდეში არ არის პროექტი მთავარი სცენით
 This game has joined the host	ეს თამაში მასპინძელს შეუერთდა
 This node	ეს კვანძი
 This node is in no group	ეს კვანძი არცერთ ჯგუფში არ შედის

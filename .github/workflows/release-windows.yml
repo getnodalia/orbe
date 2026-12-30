@@ -19,6 +19,8 @@ on:
       - ".github/workflows/release-windows.yml"
       - "packaging/windows/**"
       - "packaging/env.sh"
+      - "Cargo.toml"
+      - "crates/studio/build.rs"
   workflow_dispatch:
     inputs:
       tag:
@@ -81,14 +83,15 @@ jobs:
         run: |
           test -s "docs/release-notes/$TAG.md" || { echo "::error::docs/release-notes/$TAG.md is missing or empty"; exit 1; }
 
-      - name: SCons
-        # The engine needs SCons 4.4 or newer, and 4.10.1 or newer to find Visual Studio 2026,
-        # which the runner image carries: an older SCons does not see MSVC at all and quietly
-        # falls back to MinGW, which is not what Orbe ships.
+      - name: Stable Rust
         shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
-          python -m pip install 'scons==4.10.1'
-          python -c "import sys; from SCons.Tool.MSCommon import msvc_exists; sys.exit(0 if msvc_exists() else 'SCons does not find the MSVC toolchain')"
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          $target = switch ($env:ARCH) { 'x64' { 'x86_64-pc-windows-msvc' } 'x86' { 'i686-pc-windows-msvc' } 'arm64' { 'aarch64-pc-windows-msvc' } }
+          rustup target add $target
 
       - name: WiX
         shell: pwsh
@@ -149,23 +152,23 @@ jobs:
             if ((Get-FileHash -Algorithm SHA256 $name).Hash.ToLower() -ne $hash) { throw "checksum mismatch: $name" }
           }
           Expand-Archive "orbe-$env:VERSION-windows-x64-portable.zip" -DestinationPath portable
-          $cli = Get-ChildItem -Recurse portable -Filter orbe.console.exe | Select-Object -First 1
-          $out = & $cli.FullName --headless --version
+          $app = Get-ChildItem -Recurse portable -Filter orbe.exe | Select-Object -First 1
+          $out = & $app.FullName --version | Out-String
           Write-Output $out
-          if ($LASTEXITCODE -ne 0 -or -not $out) { throw "orbe.console.exe --headless --version failed" }
-          if (-not (Test-Path (Join-Path $cli.DirectoryName '_sc_'))) { throw 'the portable zip has no _sc_ file' }
+          if ($out.Trim() -ne "Orbe $env:VERSION") { throw "the portable orbe.exe did not report its version" }
+          if (-not (Test-Path (Join-Path $app.DirectoryName '_sc_'))) { throw 'the portable zip has no _sc_ file' }
 
           $msi = (Resolve-Path "orbe-$env:VERSION-windows-x64.msi").Path
           $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn', '/l*v', 'install.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "install failed: $($p.ExitCode)" }
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Nodalia\Orbe'
           Get-ChildItem $dir | Format-Table Name, Length
-          foreach ($f in 'orbe.exe', 'orbe.console.exe', 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') {
+          foreach ($f in 'orbe.exe', 'orbe-player.exe', 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "the MSI did not install $f" }
           }
-          $installed = & (Join-Path $dir 'orbe.console.exe') --headless --version
+          $installed = & (Join-Path $dir 'orbe.exe') --version | Out-String
           Write-Output $installed
-          if ($LASTEXITCODE -ne 0 -or -not $installed) { throw 'the installed orbe.console.exe does not start' }
+          if ($installed.Trim() -ne "Orbe $env:VERSION") { throw 'the installed orbe.exe does not start' }
           $p = Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn', '/l*v', 'uninstall.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content uninstall.log -Tail 60; throw "uninstall failed: $($p.ExitCode)" }
           if (Test-Path $dir) { throw 'uninstalling left the install folder behind' }

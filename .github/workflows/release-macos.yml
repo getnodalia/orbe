@@ -12,6 +12,8 @@ on:
       - ".github/workflows/release-macos.yml"
       - "packaging/macos/**"
       - "packaging/env.sh"
+      - "Cargo.toml"
+      - "crates/studio/build.rs"
   workflow_dispatch:
     inputs:
       tag:
@@ -61,31 +63,30 @@ jobs:
             done | awk -F/ '{version=$NF; sub(/^Xcode_/, "", version); if (version+0 >= 26) print}' | sort -V | tail -n 1
           )
           test -n "$xcode" || { echo "no Xcode 26 on this runner" >&2; exit 1; }
-          # SCons hands the compiler a bare environment without DEVELOPER_DIR, so the compiler
-          # and the SDK must agree through xcode-select (a 26 SDK with an older Xcode's clang
-          # fails to build the SDK's modules).
-          sudo xcode-select -s "$xcode/Contents/Developer"
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
-          xcode-select -p
-          clang --version
-          xcrun --sdk macosx --show-sdk-version
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcrun --sdk macosx --show-sdk-version
 
-      - name: SCons
-        # The engine needs SCons 4.4 or newer.
+      - name: Stable Rust
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
-          python3 -m pip install --user --break-system-packages 'scons==4.9.1' \
-            || python3 -m pip install --user 'scons==4.9.1'
-          echo "$(python3 -m site --user-base)/bin" >> "$GITHUB_PATH"
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          if [[ "$ARCH" = arm64 ]]; then target=aarch64-apple-darwin; else target=x86_64-apple-darwin; fi
+          rustup target add "$target"
 
       - name: Build the editor
-        run: |
-          scons --version
-          packaging/macos/build.sh "${{ matrix.arch }}"
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: packaging/macos/build.sh "$ARCH"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: orbe-macos-editor-${{ matrix.arch }}
-          path: bin/orbe.macos.editor.${{ matrix.arch }}
+          # Kept with its folders, so the next job finds target/<triple>/release/.
+          path: |
+            target/*/release/orbe-studio
+            target/*/release/orbe-player
           if-no-files-found: error
           retention-days: 3
 
@@ -120,7 +121,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: orbe-macos-editor-*
-          path: bin
+          path: target
           merge-multiple: true
 
       - name: Build Orbe.app and the DMG
@@ -128,10 +129,12 @@ jobs:
         env:
           ORBE_BUILD_SHA: ${{ github.sha }}
         run: |
-          chmod +x bin/orbe.macos.editor.*
+          chmod +x target/*/release/orbe-studio target/*/release/orbe-player
           packaging/macos/package.sh --arch universal --skip-build
 
       - name: Check the DMG
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -euo pipefail
           dmgs=("$DIST"/orbe-*-macos-universal.dmg)
@@ -161,9 +164,10 @@ jobs:
           ditto --noextattr --noqtn --norsrc /Volumes/Orbe/Orbe.app "$RUNNER_TEMP/verify/Orbe.app"
           codesign --verify --strict --deep --verbose=2 "$RUNNER_TEMP/verify/Orbe.app"
           # The app starts from the image and answers.
-          out=$("$bin" --headless --version)
+          out=$("$bin" --version)
           echo "version: $out"
-          test -n "$out"
+          test "$out" = "Orbe $VERSION"
+          test -x /Volumes/Orbe/Orbe.app/Contents/MacOS/orbe-player
           hdiutil detach /Volumes/Orbe
           (cd "$DIST" && shasum -a 256 orbe-*-macos-* > SHA256SUMS-macos && cat SHA256SUMS-macos)
 

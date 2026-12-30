@@ -9,13 +9,12 @@
 
   <p>
     <img src="https://img.shields.io/badge/status-early%20stage-orange" alt="Early stage">
-    <img src="https://img.shields.io/badge/C%2B%2B-native-00599c?logo=cplusplus&logoColor=white" alt="Native C++">
+    <img src="https://img.shields.io/badge/Rust-native-b7410e?logo=rust&logoColor=white" alt="Native Rust">
     <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT">
   </p>
 
   <p>
     <a href="#overview">Overview</a> ·
-    <a href="#screenshots">Screenshots</a> ·
     <a href="#what-it-does">What it does</a> ·
     <a href="#download">Download</a> ·
     <a href="#build-and-run">Build</a> ·
@@ -25,46 +24,36 @@
   </p>
 </div>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/getnodalia/nodalia-web/main/assets/screens/orbe/orbe-editor-dark.jpg" width="100%" alt="Orbe's editor in the dark theme with a 3D landscape scene open: the scene tree and file system on the left, the viewport in the middle and the inspector on the right">
-</p>
-
 ---
 
 ## Overview
 
 **Orbe** is the open-source game engine and editor of [Nodalia](https://getnodalia.com). You build
-2D and 3D games from scenes and nodes, script them, run them on the desktop and export them, from
-one editor drawn in the [Nodalia Design Language](https://github.com/getnodalia/nodalia-design):
-rounded islands, pill tabs, the suite's bold icons with Orbe's amber accent, and the suite's own
-window controls on Linux. It has no account and no cloud.
+2D and 3D games from scenes and nodes, script them, play them and export them, from one editor
+drawn in the [Nodalia Design Language](https://github.com/getnodalia/nodalia-design). The engine,
+the editor, the scripting language, the physics and the renderer are Orbe's own, written in Rust.
+It has no account and no cloud.
 
 > [!IMPORTANT]
 > **Orbe is at an early stage.** Expect rough edges, and keep your projects under version control.
-> The installers are not signed.
-
-## Screenshots
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/getnodalia/nodalia-web/main/assets/screens/orbe/orbe-editor-light.jpg" alt="The editor in the light theme" width="100%"><p align="center"><sub><b>Light and dark</b>, following the system or your choice in the editor settings.</sub></p></td>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/getnodalia/nodalia-web/main/assets/screens/orbe/orbe-scene.jpg" alt="The landscape scene running as a game: mountains over a calm lake at dusk" width="100%"><p align="center"><sub><b>The scene</b>, as the game shows it.</sub></p></td>
-</tr>
-</table>
+> The installers are not signed. Orbe 0.6 and earlier were built on a different, C++ engine;
+> [`docs/parity.md`](docs/parity.md) lists what the Rust engine does not do yet.
 
 ## What it does
 
-- **A scene editor.** A tree of nodes, an inspector, 2D and 3D viewports, an animation editor, a
-  script editor and a debugger.
-- **A rendering engine** with a modern Vulkan renderer and a compatibility OpenGL one, plus a
-  physics engine, audio, navigation and a scripting language.
-- **Run and export.** Run your game from the editor and export it, with a Home screen that lists your projects.
-- **Open projects.** Existing scenes, resources (`.tscn`, `.tres`, `.res`) and GDExtension add-ons
-  keep working; [`AGENTS.md`](AGENTS.md) lists the names kept for that.
-- **Nodalia Design.** Light and dark themes, a hamburger menu with Editor Settings, Keyboard
-  Shortcuts and About, round window controls on Linux (native ones on macOS and Windows) and the
-  menus exported over D-Bus to the top bar on Linux.
-- **Spanish and English.** The editor speaks both, with the Spanish in sentence case.
+- **A scene editor.** A tree of nodes, a typed inspector with signals, 2D and 3D viewports with
+  handles, an animation timeline, a tile painter and a script editor.
+- **Its own engines** for 2D and 3D rendering, physics, audio, animation, navigation, particles,
+  interface layout and input, and its own scripting language.
+- **Play and export.** Run the game inside the editor and export it as one file for the system you
+  are on.
+- **Scenes and models.** Orbe's `.orbe` scenes and `project.orbe` projects; it imports `.tscn`,
+  `.scn`, `.tres` and `.res` scenes and glTF models (from [Relieve](https://getnodalia.com/relieve)
+  and other tools).
+- **Nodalia Design.** Light and dark themes, a hamburger menu with Preferences, Keyboard shortcuts
+  and About, round window controls on Linux (native ones on macOS and Windows) and the menus
+  exported over D-Bus to the top bar on Linux.
+- **Your language.** The interface speaks Spanish, English and the other languages of the suite.
 
 ## Download
 
@@ -78,33 +67,30 @@ Packages for Linux, macOS and Windows are on the
 |---|---|
 | Linux (x86_64) | `.AppImage`, `.deb`, `.rpm` and `.tar.gz` |
 | macOS (universal) | `.dmg`, unsigned: open it with right click, Open |
-| Windows (x64, x86 and arm64) | a per-user `.msi` (Vulkan and OpenGL) and a `-portable.zip` for each, unsigned |
+| Windows (x64, x86 and arm64) | a per-user `.msi` and a `-portable.zip` for each, unsigned |
 
 Checksums are in `SHA256SUMS`, `SHA256SUMS-macos` and `SHA256SUMS-windows-<arch>`.
 
 ## Build and run
 
-You need Python 3, SCons 4 and the development packages of X11 or Wayland, ALSA or PulseAudio, udev
-and OpenGL.
+You need a stable Rust toolchain (on Linux also `libxkbcommon-x11-0` and `libegl1` to run).
 
 ```sh
 git clone https://github.com/getnodalia/orbe && cd orbe
-scons platform=linuxbsd target=editor accesskit=no -j"$(nproc)"
-bin/orbe.linuxbsd.editor.x86_64
+cargo run --release -p orbe-studio
+cargo xtask ci   # format, lints, tests and layers
 ```
 
-[`AGENTS.md`](AGENTS.md) lists the test commands.
+[`docs/export.md`](docs/export.md) explains exporting a game.
 
 ## Project status
 
 | Area | State |
 |---|---|
-| Engine and editor | Working on Linux, macOS and Windows; Windows verified by CI alone |
-| App icon | Done: the face of John von Neumann, with two more drawings to choose in Preferences |
-| Nodalia interface | Done: NDL themes, islands, pill tabs, bold icons, hamburger menu, Nodalia window controls on Linux |
-| Global menu | Done on Linux (D-Bus), in the top bar of the shell |
-| Installable packages | Linux, macOS (DMG) and Windows, built by CI for every release |
-| Remaining icons and Spanish for the class reference | In progress, tracked in [`NODALIA_MIGRATION.md`](NODALIA_MIGRATION.md) |
+| Engine and editor | Early. Built and tested on Linux; the macOS and Windows builds are made by CI and not yet tried on a machine |
+| What is missing | [`docs/parity.md`](docs/parity.md) |
+| Export | Only for the system the editor runs on |
+| App icon | The face of John von Neumann |
 
 ## App icon
 
@@ -120,7 +106,6 @@ to the Creator suite, with Lienzo, Pluma, Toma and the other apps for making thi
 
 ## License and credits
 
-Orbe is free software under the MIT licence ([`LICENSE.txt`](LICENSE.txt)). The notices of everyone
-whose code is in Orbe, and of the third-party libraries in `thirdparty/`, are kept in
-[`NOTICE`](NOTICE), [`COPYRIGHT.txt`](COPYRIGHT.txt) and [`AUTHORS.md`](AUTHORS.md), and in the
-editor's About window.
+Orbe is free software under the MIT licence ([`LICENSE.txt`](LICENSE.txt)). Orbe's code base began
+as an open-source engine; the notices of everyone whose work is in Orbe are kept in
+[`NOTICE`](NOTICE), [`COPYRIGHT.txt`](COPYRIGHT.txt) and [`AUTHORS.md`](AUTHORS.md).

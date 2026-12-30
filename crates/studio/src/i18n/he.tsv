@@ -735,6 +735,7 @@ The function {} is written twice	הפונקציה {} כתובה פעמיים
 The game's language	שפת המשחק
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
+The main scene is outside the project	הסצנה הראשית נמצאת מחוץ לפרויקט
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
 The navigation agent arrives	סוכן הניווט מגיע
 The nodes inside a node	הצמתים שבתוך צומת
@@ -757,6 +758,7 @@ There is no node to paste	אין צומת להדביק
 This button is pressed	הכפתור הזה לחוץ
 This button is switched	הכפתור הזה הוחלף
 This folder has more files than are shown	בתיקייה הזו יש יותר קבצים ממה שמוצג
+This folder has no project with a main scene	בתיקייה זו אין פרויקט עם סצנה ראשית
 This game has joined the host	המשחק הזה הצטרף למארח
 This node	הצומת הזה
 This node is in no group	הצומת הזה לא נמצא באף קבוצה

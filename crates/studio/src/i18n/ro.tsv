@@ -735,6 +735,7 @@ The function {} is written twice	Funcția {} este scrisă de două ori
 The game's language	Limba jocului
 The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
+The main scene is outside the project	Scena principală este în afara proiectului
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
 The navigation agent arrives	Agentul de navigație ajunge
 The nodes inside a node	Nodurile dintr-un nod
@@ -757,6 +758,7 @@ There is no node to paste	Nu există niciun nod de lipit
 This button is pressed	Acest buton este apăsat
 This button is switched	Acest buton este comutat
 This folder has more files than are shown	Acest folder are mai multe fișiere decât cele afișate
+This folder has no project with a main scene	Acest dosar nu are un proiect cu scenă principală
 This game has joined the host	Acest joc s-a alăturat gazdei
 This node	Acest nod
 This node is in no group	Acest nod nu este în niciun grup

@@ -735,6 +735,7 @@ The function {} is written twice	La fonction {} est écrite deux fois
 The game's language	La langue du jeu
 The host is gone	L'hôte n'est plus là
 The layer holds no more tiles	Le calque ne contient plus de tuiles
+The main scene is outside the project	La scène principale est hors du projet
 The model's name cannot be used in a project	Le nom du modèle ne peut pas être utilisé dans un projet
 The navigation agent arrives	L'agent de navigation arrive
 The nodes inside a node	Les nœuds à l'intérieur d'un nœud
@@ -757,6 +758,7 @@ There is no node to paste	Aucun nœud à coller
 This button is pressed	Ce bouton est enfoncé
 This button is switched	Ce bouton est basculé
 This folder has more files than are shown	Ce dossier contient plus de fichiers que ceux affichés
+This folder has no project with a main scene	Ce dossier ne contient aucun projet avec une scène principale
 This game has joined the host	Ce jeu a rejoint l'hôte
 This node	Ce nœud
 This node is in no group	Ce nœud n'appartient à aucun groupe

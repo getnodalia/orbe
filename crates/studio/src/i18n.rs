@@ -973,6 +973,10 @@ const SPANISH: &[(&str, &str)] = &[
         "La capa no admite más casillas",
     ),
     (
+        "The main scene is outside the project",
+        "La escena principal está fuera del proyecto",
+    ),
+    (
         "The model's name cannot be used in a project",
         "El nombre del modelo no se puede usar en un proyecto",
     ),
@@ -1042,6 +1046,10 @@ const SPANISH: &[(&str, &str)] = &[
     (
         "This folder has more files than are shown",
         "Esta carpeta tiene más archivos de los que se muestran",
+    ),
+    (
+        "This folder has no project with a main scene",
+        "Esta carpeta no tiene un proyecto con escena principal",
     ),
     (
         "This game has joined the host",

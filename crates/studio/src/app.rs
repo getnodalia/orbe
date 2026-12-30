@@ -1067,7 +1067,18 @@ impl Studio {
             Action::Open => {
                 self.play = None;
                 self.speaker = None;
-                let path = PathBuf::from(self.path_text.trim());
+                let mut path = PathBuf::from(self.path_text.trim());
+                match main_scene_of(&path) {
+                    Ok(Some(scene)) => {
+                        self.path_text = scene.display().to_string();
+                        path = scene;
+                    }
+                    Ok(None) => {}
+                    Err(e) => {
+                        self.status = Some((e, true));
+                        return;
+                    }
+                }
                 if crate::foreign::is_foreign(&path) {
                     self.import_scene(&path);
                     return;
@@ -3109,6 +3120,36 @@ fn menu_button(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
     }
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     response.on_hover_text(label)
+}
+
+/// The scene to open for a project: `path` is its `project.orbe` or the folder holding it.
+/// `None` when `path` is something else, to be opened as it is.
+pub(crate) fn main_scene_of(path: &Path) -> Result<Option<PathBuf>, String> {
+    let folder = if path.is_dir() {
+        path
+    } else if path.file_name().is_some_and(|n| n == "project.orbe") {
+        path.parent().unwrap_or(path)
+    } else {
+        return Ok(None);
+    };
+    // A bare file name has an empty parent: the folder is the current one.
+    let folder = if folder.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        folder
+    };
+    let project = orbe_project::Project::load(folder).map_err(|e| e.to_string())?;
+    let scene = project
+        .and_then(|p| p.main_scene)
+        .ok_or_else(|| tr("This folder has no project with a main scene"))?;
+    let relative = Path::new(scene.strip_prefix("res://").unwrap_or(&scene));
+    if !relative
+        .components()
+        .all(|c| matches!(c, std::path::Component::Normal(_)))
+    {
+        return Err(tr("The main scene is outside the project"));
+    }
+    Ok(Some(folder.join(relative)))
 }
 
 #[cfg(test)]

@@ -1844,3 +1844,41 @@ fn a_mesh_is_made_solid_with_a_still_body_of_its_shape() {
     s.apply(Action::MakeSolid(bare));
     assert!(s.status().is_some_and(|(_, error)| error));
 }
+
+#[test]
+fn a_project_or_its_folder_opens_the_main_scene() {
+    let folder = std::env::temp_dir().join(format!("orbe-main-scene-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let project = folder.join("project.orbe");
+    std::fs::write(
+        &project,
+        "orbe_project 1\nmain_scene = \"res://level.orbe\"\n",
+    )
+    .unwrap();
+    let level = folder.join("level.orbe");
+    assert_eq!(crate::app::main_scene_of(&folder), Ok(Some(level.clone())));
+    assert_eq!(crate::app::main_scene_of(&project), Ok(Some(level.clone())));
+    assert_eq!(crate::app::main_scene_of(&level), Ok(None));
+    std::fs::write(
+        &project,
+        "orbe_project 1\nmain_scene = \"res://../x.orbe\"\n",
+    )
+    .unwrap();
+    assert!(crate::app::main_scene_of(&folder).is_err());
+    std::fs::write(&project, "orbe_project 1\n").unwrap();
+    assert!(crate::app::main_scene_of(&folder).is_err());
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_portable_copy_keeps_its_settings_beside_itself() {
+    let folder = std::env::temp_dir().join(format!("orbe-portable-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    assert_eq!(crate::settings::portable_folder(&folder), None);
+    std::fs::write(folder.join("_sc_"), "").unwrap();
+    assert_eq!(
+        crate::settings::portable_folder(&folder),
+        Some(folder.join("data"))
+    );
+    std::fs::remove_dir_all(&folder).unwrap();
+}

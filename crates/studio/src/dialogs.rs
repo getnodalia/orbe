@@ -76,7 +76,7 @@ impl Studio {
     }
 
     fn about_page(&mut self, ui: &mut Ui, look: &Look) {
-        let version = tr_with("Version {}", env!("CARGO_PKG_VERSION"));
+        let version = tr_with("Version {}", orbe_core::VERSION);
         let tagline = tr("Game engine and editor for 2D and 3D games.");
         let suite = tr("Part of Nodalia · Creator");
         let (website, source) = (tr("Website"), tr("Source code"));

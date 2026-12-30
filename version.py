@@ -1,9 +1,0 @@
-short_name = "orbe"
-name = "Orbe"
-major = 4
-minor = 7
-patch = 2
-status = "stable"
-module_config = ""
-website = "https://getnodalia.com/orbe"
-docs = "4.7"
