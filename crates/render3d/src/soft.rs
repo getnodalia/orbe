@@ -6,6 +6,7 @@
 //! of its triangles, and writes where they are to `soft_points`. The same is done here, so that
 //! both agree on which point is which.
 
+use crate::land::Land;
 use crate::mesh::Mesh;
 use crate::model::Models;
 use crate::scene::{drawn, float, Object};
@@ -274,7 +275,7 @@ pub(crate) fn objects(
     world: Mat4,
     models: &Models,
 ) -> Vec<Object> {
-    let mut all = drawn(tree, h, world, models);
+    let mut all = drawn(tree, h, world, models, &Land::default());
     let ready = ready(tree, h, all.iter().map(|o| Arc::clone(&o.mesh)).collect());
     let points = taken(tree, h, ready.points);
     for (object, part) in all.iter_mut().zip(&ready.parts) {

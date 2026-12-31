@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	動き
 A direction from four actions	4つのアクションからの方向
 A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
 A link of this text is clicked	このテキストのリンクがクリックされたとき
+A node	ノード
 A node's shape	ノードの形
 A number at random between two	2つの間のランダムな数
 A program, in a zip	zip に入ったプログラム
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問�
 Assertive	強い通知
 Assistant	アシスタント
 At its end	終わったら
+At most	最大
 At rest	静止時
 At the end	終了時
 At the end and expand	終了時に広げる
@@ -116,6 +118,7 @@ Basis	基底
 Before every physics step	物理ステップごとに前
 Begin	開始
 Begin to End	始点から終点
+Bends towards	曲げる向き
 Bevel	ベベル
 Bilinear (Fastest)	バイリニア（最速）
 Bilinear (Left and Right)	バイリニア（左右）
@@ -127,6 +130,7 @@ Body A	物体A
 Body B	物体B
 Body roll	車体の傾き
 Bone	ボーン
+Bones that turn	回るボーン
 Border	ふち
 Born from	生まれる元
 Born in	発生場所
@@ -296,6 +300,7 @@ Driven	駆動輪
 Dual Paraboloid	デュアル放物面
 Duplicate	複製
 Dynamic	動的
+Each foot goes to the ground under it, on stairs and slopes	階段や坂で、それぞれの足がその下の地面につきます
 Edge fade	縁のフェード
 Edgecentered	Edgecentered
 Edges	辺
@@ -339,6 +344,7 @@ Fade in and out	フェードイン・アウト
 Fades	消えていく
 Fades with distance	距離で弱まる
 Far	遠方
+Feet on the ground	足を地面につける
 Field of view	視野角
 File	ファイル
 File System	ファイルシステム
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
 Glyphs (Right-to-Left)	グリフ（右から左）
 Go to another scene	別のシーンへ移動
+Goes to	行き先
 Goes to…	移る先…
 Gravity	重力
 Green	緑
@@ -418,6 +425,7 @@ Groups	グループ
 Grows	大きくなる
 HCenter Wide	水平中央（幅いっぱい）
 Half size	半分のサイズ
+Hand or foot	手または足
 Hears here	ここで聞く
 Height	高さ
 Height Controls Width	高さで幅を制御
@@ -524,6 +532,7 @@ Listen to a signal of a node	ノードのシグナルを受け取る
 Loading banner	読み込み中のバナー
 Local Billboard	ローカルビルボード
 Logarithmic	対数
+Look	視線
 Look at what is picked	選んだものを見る
 Looks	見る
 Looks at	注視先
@@ -921,6 +930,7 @@ The first thing between two points	2点の間で最初に現れるもの
 The function {} is written twice	関数 {} が2回定義されています
 The game's language	ゲームの言語
 The grid holds no more pieces	グリッドにこれ以上ピースを置けません
+The ground	地面
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
 The main scene is outside the project	メインシーンがプロジェクトの外にあります
@@ -1004,6 +1014,7 @@ Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)
 Turns from	回転の開始
 Turns it too	向きも変える
+Turns like it	同じ向きにする
 Turns to	回転の終了
 Turns with the path	パスに沿って回転
 Twist	ねじり
@@ -1019,6 +1030,7 @@ Unshaded	シェーディングなし
 Until ready	準備ができるまで
 Untitled	無題
 Untitled scene	無題のシーン
+Up to	範囲
 Upright	直立
 Upwards	縦方向
 Use Add node to start building your game.	「ノードを追加」を使ってゲームの作成を始めましょう。

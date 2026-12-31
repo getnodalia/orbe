@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Un per
 A direction from four actions	Una direzione da quattro azioni
 A filter, echo or reverb on a bus	Un filtro, un'eco o un riverbero su un bus
 A link of this text is clicked	Si fa clic su un link di questo testo
+A node	Un nodo
 A node's shape	La forma di un nodo
 A number at random between two	Un numero casuale tra due
 A program, in a zip	Un programma, in uno zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Interroga un server web da un HTTPRequest
 Assertive	Assertivo
 Assistant	Assistente
 At its end	Alla fine
+At most	Al massimo
 At rest	A riposo
 At the end	Alla fine
 At the end and expand	Alla fine ed espandi
@@ -116,6 +118,7 @@ Basis	Base
 Before every physics step	Prima di ogni passo di fisica
 Begin	Inizio
 Begin to End	Dall'inizio alla fine
+Bends towards	Si piega verso
 Bevel	Smussatura
 Bilinear (Fastest)	Bilineare (il più veloce)
 Bilinear (Left and Right)	Bilineare (sinistra e destra)
@@ -127,6 +130,7 @@ Body A	Corpo A
 Body B	Corpo B
 Body roll	Rollio
 Bone	Osso
+Bones that turn	Ossa che girano
 Border	Contorno
 Born from	Nasce da
 Born in	Nascono in
@@ -296,6 +300,7 @@ Driven	Motrice
 Dual Paraboloid	Paraboloide doppio
 Duplicate	Duplica
 Dynamic	Dinamico
+Each foot goes to the ground under it, on stairs and slopes	Ogni piede va al suolo che ha sotto, su scale e pendii
 Edge fade	Dissolvenza bordi
 Edgecentered	Edgecentered
 Edges	Bordi
@@ -339,6 +344,7 @@ Fade in and out	Entrata e uscita
 Fades	Svanisce
 Fades with distance	Si attenua con la distanza
 Far	Lontano
+Feet on the ground	Piedi a terra
 Field of view	Campo visivo
 File	File
 File System	File system
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glifi (direzione del layout)
 Glyphs (Left-to-Right)	Glifi (da sinistra a destra)
 Glyphs (Right-to-Left)	Glifi (da destra a sinistra)
 Go to another scene	Vai a un'altra scena
+Goes to	Va a
 Goes to…	Passa a…
 Gravity	Gravità
 Green	Verde
@@ -418,6 +425,7 @@ Groups	Gruppi
 Grows	Cresce
 HCenter Wide	Centro orizzontale largo
 Half size	Metà dimensione
+Hand or foot	Mano o piede
 Hears here	Ascolta da qui
 Height	Altezza
 Height Controls Width	L'altezza controlla la larghezza
@@ -524,6 +532,7 @@ Listen to a signal of a node	Ascolta un segnale di un nodo
 Loading banner	Banner di caricamento
 Local Billboard	Billboard locale
 Logarithmic	Logaritmico
+Look	Sguardo
 Look at what is picked	Guardare ciò che è scelto
 Looks	Guarda
 Looks at	Guarda verso
@@ -921,6 +930,7 @@ The first thing between two points	La prima cosa tra due punti
 The function {} is written twice	La funzione {} è scritta due volte
 The game's language	La lingua del gioco
 The grid holds no more pieces	La griglia non può contenere altri pezzi
+The ground	Il suolo
 The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
 The main scene is outside the project	La scena principale è fuori dal progetto
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Ruota il pezzo (T)
 Turned (°)	Inclinazione (°)
 Turns from	Gira da
 Turns it too	Gira anche
+Turns like it	Gira come lui
 Turns to	Gira a
 Turns with the path	Gira seguendo il percorso
 Twist	Torsione
@@ -1019,6 +1030,7 @@ Unshaded	Senza ombreggiatura
 Until ready	Finché non è pronto
 Untitled	Senza titolo
 Untitled scene	Scena senza titolo
+Up to	Fino a
 Upright	Verticale
 Upwards	In verticale
 Use Add node to start building your game.	Usa Aggiungi nodo per iniziare a costruire il tuo gioco.

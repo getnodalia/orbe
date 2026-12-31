@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	شخص
 A direction from four actions	اتجاه من أربعة إجراءات
 A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
 A link of this text is clicked	يُنقر رابط في هذا النص
+A node	عقدة
 A node's shape	شكل عقدة
 A number at random between two	رقم عشوائي بين اثنين
 A program, in a zip	برنامج داخل ملف zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	اطلب من خادم ويب عبر HTTPRe
 Assertive	حازم
 Assistant	المساعد
 At its end	عند انتهائها
+At most	كحد أقصى
 At rest	في حالة السكون
 At the end	في النهاية
 At the end and expand	في النهاية والتوسيع
@@ -116,6 +118,7 @@ Basis	الأساس
 Before every physics step	قبل كل خطوة فيزيائية
 Begin	البداية
 Begin to End	من البداية إلى النهاية
+Bends towards	ينثني نحو
 Bevel	شطب
 Bilinear (Fastest)	ثنائي الخطي (الأسرع)
 Bilinear (Left and Right)	ثنائي الخطي (يساراً ويميناً)
@@ -127,6 +130,7 @@ Body A	الجسم A
 Body B	الجسم B
 Body roll	ميل الهيكل
 Bone	عظمة
+Bones that turn	العظام التي تدور
 Border	الحد
 Born from	يولد من
 Born in	تولد في
@@ -296,6 +300,7 @@ Driven	تُدار بالمحرك
 Dual Paraboloid	مكافئ مزدوج
 Duplicate	تكرار
 Dynamic	ديناميكي
+Each foot goes to the ground under it, on stairs and slopes	تذهب كل قدم إلى الأرض التي تحتها، على الدرج والمنحدرات
 Edge fade	تلاشي الحواف
 Edgecentered	مركز الحافة
 Edges	الحواف
@@ -339,6 +344,7 @@ Fade in and out	ظهور وتلاشٍ
 Fades	يتلاشى
 Fades with distance	يضعف مع المسافة
 Far	بعيد
+Feet on the ground	القدمان على الأرض
 Field of view	مجال الرؤية
 File	ملف
 File System	نظام الملفات
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
 Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
 Go to another scene	الانتقال إلى مشهد آخر
+Goes to	يذهب إلى
 Goes to…	ينتقل إلى…
 Gravity	الجاذبية
 Green	أخضر
@@ -418,6 +425,7 @@ Groups	المجموعات
 Grows	ينمو
 HCenter Wide	منتصف أفقي عريض
 Half size	نصف الحجم
+Hand or foot	يد أو قدم
 Hears here	يُسمع من هنا
 Height	الارتفاع
 Height Controls Width	الارتفاع يتحكم في العرض
@@ -524,6 +532,7 @@ Listen to a signal of a node	الاستماع إلى إشارة من عقدة
 Loading banner	لافتة التحميل
 Local Billboard	لوحة إعلانية محلية
 Logarithmic	لوغاريتمي
+Look	النظرة
 Look at what is picked	النظر إلى المحدد
 Looks	ينظر
 Looks at	ينظر إلى
@@ -921,6 +930,7 @@ The first thing between two points	أول شيء بين نقطتين
 The function {} is written twice	الدالة {} مكتوبة مرتين
 The game's language	لغة اللعبة
 The grid holds no more pieces	لا تتسع الشبكة لمزيد من القطع
+The ground	الأرض
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
 The main scene is outside the project	المشهد الرئيسي خارج المشروع
@@ -1004,6 +1014,7 @@ Turn the piece (T)	تدوير القطعة (T)
 Turned (°)	الميل (°)
 Turns from	يدور من
 Turns it too	يدور أيضًا
+Turns like it	يدور مثلها
 Turns to	يدور إلى
 Turns with the path	يدور مع المسار
 Twist	التواء
@@ -1019,6 +1030,7 @@ Unshaded	بلا تظليل
 Until ready	حتى الجاهزية
 Untitled	بلا عنوان
 Untitled scene	مشهد بلا عنوان
+Up to	حتى
 Upright	منتصب
 Upwards	عموديًا
 Use Add node to start building your game.	استخدم «إضافة عقدة» لبدء بناء لعبتك.

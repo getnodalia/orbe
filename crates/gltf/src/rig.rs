@@ -11,7 +11,9 @@ use orbe_math::{Mat4, Quat, Vec3};
 use serde_json::Value;
 
 mod borrow;
+mod reach;
 pub use borrow::Borrowed;
+pub use reach::{Aim, End, Reach};
 
 /// Most channels all the animations of a model may have together.
 const MAX_CHANNELS: usize = 16_384;

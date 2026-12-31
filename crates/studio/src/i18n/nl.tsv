@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Een pe
 A direction from four actions	Een richting uit vier acties
 A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
+A node	Een node
 A node's shape	De vorm van een node
 A number at random between two	Een willekeurig getal tussen twee
 A program, in a zip	Een programma, in een zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPReque
 Assertive	Assertief
 Assistant	Assistent
 At its end	Aan het einde
+At most	Hooguit
 At rest	In rust
 At the end	Aan het einde
 At the end and expand	Aan het einde en uitbreiden
@@ -116,6 +118,7 @@ Basis	Basis
 Before every physics step	Vóór elke natuurkundige stap
 Begin	Begin
 Begin to End	Begin tot einde
+Bends towards	Buigt naar
 Bevel	Afschuining
 Bilinear (Fastest)	Bilineair (snelst)
 Bilinear (Left and Right)	Bilineair (links en rechts)
@@ -127,6 +130,7 @@ Body A	Lichaam A
 Body B	Lichaam B
 Body roll	Overhellen
 Bone	Bot
+Bones that turn	Botten die draaien
 Border	Rand
 Born from	Ontstaat uit
 Born in	Ontstaan in
@@ -296,6 +300,7 @@ Driven	Aangedreven
 Dual Paraboloid	Dubbele paraboloïde
 Duplicate	Dupliceren
 Dynamic	Dynamisch
+Each foot goes to the ground under it, on stairs and slopes	Elke voet gaat naar de grond eronder, op trappen en hellingen
 Edge fade	Randvervaging
 Edgecentered	Edgecentered
 Edges	Randen
@@ -339,6 +344,7 @@ Fade in and out	In- en uitfaden
 Fades	Vervaagt
 Fades with distance	Neemt af met de afstand
 Far	Ver
+Feet on the ground	Voeten op de grond
 Field of view	Gezichtsveld
 File	Bestand
 File System	Bestandssysteem
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
 Glyphs (Right-to-Left)	Glyphs (rechts naar links)
 Go to another scene	Ga naar een andere scène
+Goes to	Gaat naar
 Goes to…	Gaat naar…
 Gravity	Zwaartekracht
 Green	Groen
@@ -418,6 +425,7 @@ Groups	Groepen
 Grows	Groeit
 HCenter Wide	Midden breed horizontaal
 Half size	Halve grootte
+Hand or foot	Hand of voet
 Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
@@ -524,6 +532,7 @@ Listen to a signal of a node	Luisteren naar een signaal van een node
 Loading banner	Laadbanner
 Local Billboard	Lokale billboard
 Logarithmic	Logaritmisch
+Look	Blik
 Look at what is picked	Kijk naar wat gekozen is
 Looks	Kijkt
 Looks at	Kijkt naar
@@ -921,6 +930,7 @@ The first thing between two points	Het eerste tussen twee punten
 The function {} is written twice	De functie {} is twee keer geschreven
 The game's language	De taal van het spel
 The grid holds no more pieces	Er passen geen stukken meer in het raster
+The ground	De grond
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
 The main scene is outside the project	De hoofdscène ligt buiten het project
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Stuk draaien (T)
 Turned (°)	Gedraaid (°)
 Turns from	Draait van
 Turns it too	Draait ook
+Turns like it	Draait mee
 Turns to	Draait naar
 Turns with the path	Draait met het pad
 Twist	Draaien
@@ -1019,6 +1030,7 @@ Unshaded	Zonder schaduw
 Until ready	Tot klaar
 Untitled	Naamloos
 Untitled scene	Naamloze scène
+Up to	Tot
 Upright	Rechtop
 Upwards	Verticaal
 Use Add node to start building your game.	Gebruik Node toevoegen om je spel te gaan bouwen.

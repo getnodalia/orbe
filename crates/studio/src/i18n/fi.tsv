@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Hahmo,
 A direction from four actions	Suunta neljästä toiminnosta
 A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
+A node	Solmu
 A node's shape	Solmun muoto
 A number at random between two	Satunnaisluku kahden välillä
 A program, in a zip	Ohjelma zip-tiedostossa
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Kysy verkkopalvelimelta HTTPRequest-solmull
 Assertive	Vahva
 Assistant	Avustaja
 At its end	Lopussa
+At most	Korkeintaan
 At rest	Levossa
 At the end	Lopussa
 At the end and expand	Lopussa ja laajenna
@@ -116,6 +118,7 @@ Basis	Perusta
 Before every physics step	Ennen jokaista fysiikka-askelta
 Begin	Alku
 Begin to End	Alusta loppuun
+Bends towards	Taipuu kohti
 Bevel	Viiste
 Bilinear (Fastest)	Bilineaarinen (nopein)
 Bilinear (Left and Right)	Bilineaarinen (vasen ja oikea)
@@ -127,6 +130,7 @@ Body A	Kappale A
 Body B	Kappale B
 Body roll	Kallistelu
 Bone	Luu
+Bones that turn	Kääntyvät luut
 Border	Reuna
 Born from	Syntyy
 Born in	Syntyvät kohteessa
@@ -296,6 +300,7 @@ Driven	Vetävä
 Dual Paraboloid	Kaksoisparaboloidi
 Duplicate	Monista
 Dynamic	Dynaaminen
+Each foot goes to the ground under it, on stairs and slopes	Kumpikin jalka menee alla olevaan maahan, portaissa ja rinteissä
 Edge fade	Reunojen häivytys
 Edgecentered	Reunakeskitetty
 Edges	Reunat
@@ -339,6 +344,7 @@ Fade in and out	Nousu ja lasku
 Fades	Häipyy
 Fades with distance	Heikkenee etäisyyden mukaan
 Far	Kaukainen
+Feet on the ground	Jalat maassa
 Field of view	Näkökenttä
 File	Tiedosto
 File System	Tiedostojärjestelmä
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
 Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
 Go to another scene	Siirry toiseen kohtaukseen
+Goes to	Menee kohti
 Goes to…	Siirtyy tilaan…
 Gravity	Painovoima
 Green	Vihreä
@@ -418,6 +425,7 @@ Groups	Ryhmät
 Grows	Kasvaa
 HCenter Wide	Keskitetty vaakasuunnassa leveä
 Half size	Puolikas koko
+Hand or foot	Käsi tai jalka
 Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
@@ -524,6 +532,7 @@ Listen to a signal of a node	Kuuntele solmun signaalia
 Loading banner	Latausbanneri
 Local Billboard	Paikallinen billboard
 Logarithmic	Logaritminen
+Look	Katse
 Look at what is picked	Katso valittua
 Looks	Katsoo
 Looks at	Katsoo kohti
@@ -921,6 +930,7 @@ The first thing between two points	Ensimmäinen asia kahden pisteen välillä
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
 The game's language	Pelin kieli
 The grid holds no more pieces	Ruudukkoon ei mahdu enempää paloja
+The ground	Maa
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
 The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Käännä pala (T)
 Turned (°)	Käännetty (°)
 Turns from	Kääntyy alkaen
 Turns it too	Kääntää myös
+Turns like it	Kääntyy kuten se
 Turns to	Kääntyy kohteeseen
 Turns with the path	Kääntyy polun mukana
 Twist	Kierto
@@ -1019,6 +1030,7 @@ Unshaded	Varjostamaton
 Until ready	Kunnes valmis
 Untitled	Nimetön
 Untitled scene	Nimetön kohtaus
+Up to	Enintään
 Upright	Pystysuora
 Upwards	Pystysuunta
 Use Add node to start building your game.	Aloita pelin rakentaminen valitsemalla Lisää solmu.

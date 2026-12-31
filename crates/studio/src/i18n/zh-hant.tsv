@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	能依
 A direction from four actions	四個動作中的一個方向
 A filter, echo or reverb on a bus	匯流排上的濾波、回音或殘響
 A link of this text is clicked	按下此文字中的連結
+A node	節點
 A node's shape	節點的形狀
 A number at random between two	兩個數值之間的隨機數
 A program, in a zip	zip 中的程式
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	透過 HTTPRequest 請求網頁伺服器
 Assertive	強勢
 Assistant	助理
 At its end	播放結束時
+At most	最多
 At rest	靜止
 At the end	在結尾
 At the end and expand	在結尾並展開
@@ -116,6 +118,7 @@ Basis	基礎
 Before every physics step	每個物理步驟之前
 Begin	開始
 Begin to End	從開始到結束
+Bends towards	彎曲朝向
 Bevel	斜角
 Bilinear (Fastest)	雙線性（最快）
 Bilinear (Left and Right)	雙線性（左右）
@@ -127,6 +130,7 @@ Body A	物體 A
 Body B	物體 B
 Body roll	車身側傾
 Bone	骨骼
+Bones that turn	參與轉動的骨骼
 Border	邊緣
 Born from	產生自
 Born in	產生於
@@ -296,6 +300,7 @@ Driven	驅動輪
 Dual Paraboloid	雙拋物面
 Duplicate	複製
 Dynamic	動態
+Each foot goes to the ground under it, on stairs and slopes	在樓梯和斜坡上，每隻腳都會踩到其下方的地面
 Edge fade	邊緣淡化
 Edgecentered	Edgecentered
 Edges	邊緣
@@ -339,6 +344,7 @@ Fade in and out	淡入淡出
 Fades	淡出
 Fades with distance	隨距離減弱
 Far	遠
+Feet on the ground	雙腳著地
 Field of view	視野
 File	檔案
 File System	檔案系統
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（由左至右）
 Glyphs (Right-to-Left)	字形（由右至左）
 Go to another scene	前往另一個場景
+Goes to	前往
 Goes to…	轉到…
 Gravity	重力
 Green	綠色
@@ -418,6 +425,7 @@ Groups	群組
 Grows	變大
 HCenter Wide	水平置中，寬
 Half size	一半大小
+Hand or foot	手或腳
 Hears here	在此收聽
 Height	高度
 Height Controls Width	高度決定寬度
@@ -524,6 +532,7 @@ Listen to a signal of a node	監聽節點的訊號
 Loading banner	載入橫幅
 Local Billboard	區域看板
 Logarithmic	對數
+Look	視線
 Look at what is picked	查看所選內容
 Looks	觀察
 Looks at	注視
@@ -921,6 +930,7 @@ The first thing between two points	兩點之間的第一個交點
 The function {} is written twice	函式 {} 被寫了兩次
 The game's language	遊戲語言
 The grid holds no more pieces	網格放不下更多部件
+The ground	地面
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
 The main scene is outside the project	主場景位於專案之外
@@ -1004,6 +1014,7 @@ Turn the piece (T)	旋轉部件 (T)
 Turned (°)	傾斜 (°)
 Turns from	轉向自
 Turns it too	同時轉向
+Turns like it	隨其轉動
 Turns to	轉向至
 Turns with the path	隨路徑轉向
 Twist	扭轉
@@ -1019,6 +1030,7 @@ Unshaded	無陰影
 Until ready	直到就緒
 Untitled	未命名
 Untitled scene	未命名場景
+Up to	範圍
 Upright	直立
 Upwards	縱向
 Use Add node to start building your game.	使用「新增節點」開始建構你的遊戲。

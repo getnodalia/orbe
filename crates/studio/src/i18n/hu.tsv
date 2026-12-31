@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Egy sz
 A direction from four actions	Irány négy műveletből
 A filter, echo or reverb on a bus	Szűrő, visszhang vagy zengés egy buszon
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
+A node	Egy csomópont
 A node's shape	Egy csomópont alakja
 A number at random between two	Véletlen szám két érték között
 A program, in a zip	Egy program zipben
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomó
 Assertive	Határozott
 Assistant	Asszisztens
 At its end	A végén
+At most	Legfeljebb
 At rest	Nyugalomban
 At the end	A végén
 At the end and expand	A végén és kibontva
@@ -116,6 +118,7 @@ Basis	Alap
 Before every physics step	Minden fizikai lépés előtt
 Begin	Kezdet
 Begin to End	Kezdettől a végéig
+Bends towards	Erre hajlik
 Bevel	Letörés
 Bilinear (Fastest)	Bilineáris (leggyorsabb)
 Bilinear (Left and Right)	Bilineáris (bal és jobb)
@@ -127,6 +130,7 @@ Body A	A test
 Body B	B test
 Body roll	Dőlés
 Bone	Csont
+Bones that turn	Forduló csontok
 Border	Szegély
 Born from	Ebből születik
 Born in	Születés helye
@@ -296,6 +300,7 @@ Driven	Hajtott
 Dual Paraboloid	Kettős paraboloid
 Duplicate	Duplikálás
 Dynamic	Dinamikus
+Each foot goes to the ground under it, on stairs and slopes	Mindkét láb az alatta lévő talajra megy, lépcsőn és lejtőn
 Edge fade	Szél elhalványítása
 Edgecentered	Szélre központosítva
 Edges	Élek
@@ -339,6 +344,7 @@ Fade in and out	Be- és kiúszás
 Fades	Elhalványul
 Fades with distance	Távolsággal gyengül
 Far	Távoli
+Feet on the ground	Lábak a talajon
 Field of view	Látómező
 File	Fájl
 File System	Fájlrendszer
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
 Go to another scene	Ugrás másik jelenetre
+Goes to	Ide megy
 Goes to…	Átmegy ide…
 Gravity	Gravitáció
 Green	Zöld
@@ -418,6 +425,7 @@ Groups	Csoportok
 Grows	Növekszik
 HCenter Wide	Vízszintesen középre, szélesen
 Half size	Fél méret
+Hand or foot	Kéz vagy láb
 Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
@@ -524,6 +532,7 @@ Listen to a signal of a node	Egy csomópont jelére figyelés
 Loading banner	Betöltési banner
 Local Billboard	Helyi billboard
 Logarithmic	Logaritmikus
+Look	Tekintet
 Look at what is picked	Ugrás a kijelöltekre
 Looks	Néz
 Looks at	Erre néz
@@ -921,6 +930,7 @@ The first thing between two points	Az első dolog két pont között
 The function {} is written twice	A(z) {} függvény kétszer van megírva
 The game's language	A játék nyelve
 The grid holds no more pieces	A rácsba nem fér több elem
+The ground	A talaj
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
 The main scene is outside the project	A fő jelenet a projekten kívül van
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)
 Turns from	Innen fordul el
 Turns it too	Forgatja is
+Turns like it	Vele fordul
 Turns to	Ide fordul el
 Turns with the path	Az útvonallal fordul
 Twist	Csavarás
@@ -1019,6 +1030,7 @@ Unshaded	Árnyékolatlan
 Until ready	Amíg kész nem lesz
 Untitled	Névtelen
 Untitled scene	Névtelen jelenet
+Up to	Eddig
 Upright	Függőleges
 Upwards	Függőlegesen
 Use Add node to start building your game.	Kezdd a játékod építését a Csomópont hozzáadása gombbal.

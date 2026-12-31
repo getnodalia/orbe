@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	En fig
 A direction from four actions	En riktning från fyra åtgärder
 A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A link of this text is clicked	En länk i texten klickas
+A node	En nod
 A node's shape	En nods form
 A number at random between two	Ett slumpmässigt tal mellan två
 A program, in a zip	Ett program i en zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
 Assertive	Bestämd
 Assistant	Assistent
 At its end	Vid slutet
+At most	Högst
 At rest	I vila
 At the end	I slutet
 At the end and expand	I slutet och expandera
@@ -116,6 +118,7 @@ Basis	Bas
 Before every physics step	Före varje fysiksteg
 Begin	Början
 Begin to End	Från början till slut
+Bends towards	Böjs mot
 Bevel	Fas
 Bilinear (Fastest)	Bilinjär (snabbast)
 Bilinear (Left and Right)	Bilinjär (vänster och höger)
@@ -127,6 +130,7 @@ Body A	Kropp A
 Body B	Kropp B
 Body roll	Krängning
 Bone	Ben
+Bones that turn	Ben som vrids
 Border	Kant
 Born from	Föds ur
 Born in	Föds i
@@ -296,6 +300,7 @@ Driven	Drivande
 Dual Paraboloid	Dubbel paraboloid
 Duplicate	Duplicera
 Dynamic	Dynamisk
+Each foot goes to the ground under it, on stairs and slopes	Varje fot går till marken under den, i trappor och sluttningar
 Edge fade	Kantutjämning
 Edgecentered	Edgecentered
 Edges	Kanter
@@ -339,6 +344,7 @@ Fade in and out	In- och uttoning
 Fades	Tonar ut
 Fades with distance	Avtar med avståndet
 Far	Avlägsen
+Feet on the ground	Fötterna på marken
 Field of view	Synfält
 File	Fil
 File System	Filsystem
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
 Glyphs (Right-to-Left)	Glyfer (höger till vänster)
 Go to another scene	Gå till en annan scen
+Goes to	Går till
 Goes to…	Går till…
 Gravity	Gravitation
 Green	Grön
@@ -418,6 +425,7 @@ Groups	Grupper
 Grows	Växer
 HCenter Wide	Mitten horisontellt, bred
 Half size	Halv storlek
+Hand or foot	Hand eller fot
 Hears here	Hör härifrån
 Height	Höjd
 Height Controls Width	Höjd styr bredd
@@ -524,6 +532,7 @@ Listen to a signal of a node	Lyssna på en signal från en nod
 Loading banner	Laddningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Look	Blick
 Look at what is picked	Titta på det valda
 Looks	Ser
 Looks at	Tittar på
@@ -921,6 +930,7 @@ The first thing between two points	Det första mellan två punkter
 The function {} is written twice	Funktionen {} är skriven två gånger
 The game's language	Spelets språk
 The grid holds no more pieces	Rutnätet rymmer inte fler bitar
+The ground	Marken
 The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
 The main scene is outside the project	Huvudscenen ligger utanför projektet
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Vrid biten (T)
 Turned (°)	Vriden (°)
 Turns from	Vänder från
 Turns it too	Vrider också
+Turns like it	Vrider sig som den
 Turns to	Vänder till
 Turns with the path	Vänder med vägen
 Twist	Vrid
@@ -1019,6 +1030,7 @@ Unshaded	Oskuggad
 Until ready	Tills klar
 Untitled	Namnlös
 Untitled scene	Namnlös scen
+Up to	Upp till
 Upright	Upprätt
 Upwards	Lodrätt
 Use Add node to start building your game.	Använd Lägg till nod för att börja bygga ditt spel.

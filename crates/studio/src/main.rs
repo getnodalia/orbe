@@ -42,6 +42,7 @@ mod pickers;
 mod play;
 mod players;
 mod project_page;
+mod reach;
 mod rename;
 mod settings;
 mod solid;

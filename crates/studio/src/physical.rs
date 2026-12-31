@@ -315,6 +315,21 @@ pub fn shaped(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
     .collect()
 }
 
+/// The other 3D nodes of the scene, as `from` names them, and their names.
+pub fn placed(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
+    let up = tree.node(from).and_then(Node::parent);
+    let all = tree.subtree(tree.root()).into_iter();
+    // Neither itself nor the model it belongs to, which it would follow round and round.
+    all.filter(|h| *h != from && Some(*h) != up)
+        .filter_map(|h| {
+            let node = tree.node(h)?;
+            let solid = orbe_classes::family(node.kind()) == orbe_classes::Family::Space;
+            let path = solid.then(|| path(tree, from, h))??;
+            Some((path, node.name().to_string()))
+        })
+        .collect()
+}
+
 /// The other emitters of the scene, as `from` names them, and their names.
 pub fn emitters(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
     let others = tree.subtree(tree.root()).into_iter().filter(|h| *h != from);

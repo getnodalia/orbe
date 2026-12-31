@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	דמו
 A direction from four actions	כיוון משילוב של ארבע פעולות
 A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
 A link of this text is clicked	נלחץ קישור בטקסט הזה
+A node	צומת
 A node's shape	צורה של צומת
 A number at random between two	מספר אקראי בין שניים
 A program, in a zip	תוכנית בתוך zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTT
 Assertive	נחרץ
 Assistant	עוזר
 At its end	בסיום
+At most	לכל היותר
 At rest	במנוחה
 At the end	בסוף
 At the end and expand	בסוף והרחב
@@ -116,6 +118,7 @@ Basis	בסיס
 Before every physics step	לפני כל צעד פיזיקלי
 Begin	התחלה
 Begin to End	מההתחלה לסוף
+Bends towards	מתכופף אל
 Bevel	שיפוע
 Bilinear (Fastest)	בילינארי (הכי מהיר)
 Bilinear (Left and Right)	בילינארי (שמאל וימין)
@@ -127,6 +130,7 @@ Body A	גוף A
 Body B	גוף B
 Body roll	נטיית הגוף
 Bone	עצם
+Bones that turn	עצמות שמסתובבות
 Border	שוליים
 Born from	נולד מ
 Born in	נולדים ב
@@ -296,6 +300,7 @@ Driven	מונע
 Dual Paraboloid	פרבולואיד כפול
 Duplicate	שכפול
 Dynamic	דינמי
+Each foot goes to the ground under it, on stairs and slopes	כל כף רגל מגיעה לקרקע שמתחתיה, במדרגות ובשיפועים
 Edge fade	דעיכת קצוות
 Edgecentered	ממורכז לקצה
 Edges	קצוות
@@ -339,6 +344,7 @@ Fade in and out	כניסה ויציאה
 Fades	דועך
 Fades with distance	נחלש עם המרחק
 Far	רחוק
+Feet on the ground	רגליים על הקרקע
 Field of view	שדה ראייה
 File	קובץ
 File System	מערכת קבצים
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
 Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
 Go to another scene	מעבר לסצנה אחרת
+Goes to	הולך אל
 Goes to…	עובר אל…
 Gravity	כוח משיכה
 Green	ירוק
@@ -418,6 +425,7 @@ Groups	קבוצות
 Grows	גדל
 HCenter Wide	מרכז אופקי רחב
 Half size	חצי גודל
+Hand or foot	יד או כף רגל
 Hears here	שומע מכאן
 Height	גובה
 Height Controls Width	הגובה קובע את הרוחב
@@ -524,6 +532,7 @@ Listen to a signal of a node	האזנה לאות של צומת
 Loading banner	באנר טעינה
 Local Billboard	שלט פרסומת מקומי
 Logarithmic	לוגריתמי
+Look	מבט
 Look at what is picked	הצגת הנבחרים
 Looks	מביט
 Looks at	מביט אל
@@ -921,6 +930,7 @@ The first thing between two points	הראשון בין שתי נקודות
 The function {} is written twice	הפונקציה {} כתובה פעמיים
 The game's language	שפת המשחק
 The grid holds no more pieces	אין ברשת מקום לחלקים נוספים
+The ground	הקרקע
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
 The main scene is outside the project	הסצנה הראשית נמצאת מחוץ לפרויקט
@@ -1004,6 +1014,7 @@ Turn the piece (T)	סיבוב החלק (T)
 Turned (°)	הטיה (°)
 Turns from	מסתובב מ
 Turns it too	גם מסתובב
+Turns like it	מסתובב כמוהו
 Turns to	מסתובב אל
 Turns with the path	מסתובב עם הנתיב
 Twist	פיתול
@@ -1019,6 +1030,7 @@ Unshaded	ללא הצללה
 Until ready	עד מוכנות
 Untitled	ללא שם
 Untitled scene	סצנה ללא שם
+Up to	עד
 Upright	זקוף
 Upwards	אנכית
 Use Add node to start building your game.	השתמשו ב"הוספת צומת" כדי להתחיל לבנות את המשחק שלכם.

@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	움직
 A direction from four actions	네 가지 동작으로 정해지는 방향
 A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
 A link of this text is clicked	이 텍스트의 링크를 클릭할 때
+A node	노드
 A node's shape	노드의 모양
 A number at random between two	두 값 사이의 임의의 숫자
 A program, in a zip	zip에 든 프로그램
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
 Assertive	적극적
 Assistant	어시스턴트
 At its end	끝날 때
+At most	최대
 At rest	정지 상태
 At the end	끝에서
 At the end and expand	끝에서 확장
@@ -116,6 +118,7 @@ Basis	기저
 Before every physics step	모든 물리 단계 전
 Begin	시작
 Begin to End	시작에서 끝으로
+Bends towards	굽히는 방향
 Bevel	베벨
 Bilinear (Fastest)	바이리니어 (가장 빠름)
 Bilinear (Left and Right)	바이리니어 (좌우)
@@ -127,6 +130,7 @@ Body A	물체 A
 Body B	물체 B
 Body roll	차체 기울기
 Bone	뼈
+Bones that turn	회전하는 뼈
 Border	테두리
 Born from	생성 원본
 Born in	생성 위치
@@ -296,6 +300,7 @@ Driven	구동 바퀴
 Dual Paraboloid	이중 파라볼로이드
 Duplicate	복제
 Dynamic	동적
+Each foot goes to the ground under it, on stairs and slopes	계단과 경사에서 각 발이 그 아래 바닥에 닿습니다
 Edge fade	가장자리 페이드
 Edgecentered	Edgecentered
 Edges	가장자리
@@ -339,6 +344,7 @@ Fade in and out	페이드 인/아웃
 Fades	사라짐
 Fades with distance	거리에 따라 약해짐
 Far	먼
+Feet on the ground	발을 바닥에
 Field of view	시야각
 File	파일
 File System	파일 시스템
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	글리프 (레이아웃 방향)
 Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
 Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
 Go to another scene	다른 씬으로 이동
+Goes to	목표
 Goes to…	다음으로…
 Gravity	중력
 Green	녹색
@@ -418,6 +425,7 @@ Groups	그룹
 Grows	커짐
 HCenter Wide	가운데 넓게 (가로)
 Half size	절반 크기
+Hand or foot	손 또는 발
 Hears here	여기서 듣기
 Height	높이
 Height Controls Width	높이가 너비를 제어
@@ -524,6 +532,7 @@ Listen to a signal of a node	노드의 시그널 듣기
 Loading banner	로딩 배너
 Local Billboard	로컬 빌보드
 Logarithmic	로그
+Look	시선
 Look at what is picked	선택한 것 보기
 Looks	보기
 Looks at	바라보는 곳
@@ -921,6 +930,7 @@ The first thing between two points	두 점 사이에서 먼저 만나는 것
 The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
 The game's language	게임 언어
 The grid holds no more pieces	격자에 조각을 더 놓을 수 없습니다
+The ground	바닥
 The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The main scene is outside the project	메인 장면이 프로젝트 밖에 있습니다
@@ -1004,6 +1014,7 @@ Turn the piece (T)	조각 돌리기 (T)
 Turned (°)	기울기 (°)
 Turns from	회전 시작
 Turns it too	회전도 적용
+Turns like it	같이 회전
 Turns to	회전 끝
 Turns with the path	경로를 따라 회전
 Twist	비틀기
@@ -1019,6 +1030,7 @@ Unshaded	음영 없음
 Until ready	준비될 때까지
 Untitled	제목 없음
 Untitled scene	제목 없는 씬
+Up to	최대 거리
 Upright	똑바로
 Upwards	세로
 Use Add node to start building your game.	'노드 추가'를 사용해 게임 만들기를 시작하세요.

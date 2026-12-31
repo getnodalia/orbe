@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-//! What the particles of 3D emitters land on: the still bodies of a scene and, while it is edited
+//! What the particles of 3D emitters and the feet of models land on: the still bodies of a scene and, while it is edited
 //! and they have no bodies yet, the grids and the cut solids that will.
 
+use std::cell::{Cell, OnceCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
@@ -71,14 +72,54 @@ fn will_have_a_body(tree: &SceneTree, h: Handle<Node>, node: &Node) -> bool {
 
 /// All of it, when some emitter needs it.
 pub(crate) fn of(tree: &SceneTree, models: &Models) -> Still {
-    if !lands(tree) {
-        return Still::default();
+    if lands(tree) {
+        all(tree, models, false)
+    } else {
+        Still::default()
     }
+}
+
+/// How deep models that take their hands to one another are followed.
+const DEEPEST: u8 = 3;
+
+/// The ground of one picture, read when the first foot asks for it.
+#[derive(Default)]
+pub(crate) struct Land {
+    still: OnceCell<Still>,
+    deep: Cell<u8>,
+}
+
+/// Gives back a step of [`Land::enter`].
+pub(crate) struct Within<'a>(&'a Cell<u8>);
+
+impl Drop for Within<'_> {
+    fn drop(&mut self) {
+        self.0.set(self.0.get().saturating_sub(1));
+    }
+}
+
+impl Land {
+    pub(crate) fn still(&self, tree: &SceneTree, models: &Models) -> &Still {
+        self.still.get_or_init(|| all(tree, models, true))
+    }
+
+    /// One model deeper, until the answer is dropped; nothing when that is too deep.
+    pub(crate) fn enter(&self) -> Option<Within<'_>> {
+        let deep = self.deep.get();
+        (deep < DEEPEST).then(|| {
+            self.deep.set(deep + 1);
+            Within(&self.deep)
+        })
+    }
+}
+
+/// All the still bodies, and with `lifts` those that only go where they are taken.
+fn all(tree: &SceneTree, models: &Models, lifts: bool) -> Still {
     let mut all = Vec::new();
     for h in tree.subtree(tree.root()) {
         let Some(node) = tree.node(h) else { continue };
         let mut hasher = DefaultHasher::new();
-        if node.kind() == "StaticBody3D" {
+        if node.kind() == "StaticBody3D" || (lifts && node.kind() == "AnimatableBody3D") {
             let Some(pose) = Pose::of(tree, h) else {
                 continue;
             };

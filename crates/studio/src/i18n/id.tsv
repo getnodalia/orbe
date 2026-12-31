@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Karakt
 A direction from four actions	Sebuah arah dari empat aksi
 A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
 A link of this text is clicked	Tautan pada teks ini diklik
+A node	Sebuah node
 A node's shape	Bentuk sebuah node
 A number at random between two	Sebuah angka acak di antara dua
 A program, in a zip	Program, dalam zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Meminta ke server web dari HTTPRequest
 Assertive	Tegas
 Assistant	Asisten
 At its end	Di akhir
+At most	Paling banyak
 At rest	Diam
 At the end	Di akhir
 At the end and expand	Di akhir dan perluas
@@ -116,6 +118,7 @@ Basis	Dasar
 Before every physics step	Sebelum setiap langkah fisika
 Begin	Mulai
 Begin to End	Awal ke akhir
+Bends towards	Menekuk ke
 Bevel	Pelengkung
 Bilinear (Fastest)	Bilinear (Tercepat)
 Bilinear (Left and Right)	Bilinear (Kiri dan Kanan)
@@ -127,6 +130,7 @@ Body A	Benda A
 Body B	Benda B
 Body roll	Kemiringan bodi
 Bone	Tulang
+Bones that turn	Tulang yang berputar
 Border	Tepi
 Born from	Lahir dari
 Born in	Lahir di
@@ -296,6 +300,7 @@ Driven	Digerakkan mesin
 Dual Paraboloid	Paraboloid Ganda
 Duplicate	Duplikat
 Dynamic	Dinamis
+Each foot goes to the ground under it, on stairs and slopes	Setiap kaki menuju tanah di bawahnya, di tangga dan lereng
 Edge fade	Pudar tepi
 Edgecentered	Edgecentered
 Edges	Tepi
@@ -339,6 +344,7 @@ Fade in and out	Muncul dan pudar
 Fades	Memudar
 Fades with distance	Memudar menurut jarak
 Far	Jauh
+Feet on the ground	Kaki di tanah
 Field of view	Sudut pandang
 File	Berkas
 File System	Sistem Berkas
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glif (Arah tata letak)
 Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
 Glyphs (Right-to-Left)	Glif (Kanan ke kiri)
 Go to another scene	Pindah ke adegan lain
+Goes to	Menuju
 Goes to…	Pindah ke…
 Gravity	Gravitasi
 Green	Hijau
@@ -418,6 +425,7 @@ Groups	Grup
 Grows	Membesar
 HCenter Wide	Tengah horizontal lebar
 Half size	Setengah ukuran
+Hand or foot	Tangan atau kaki
 Hears here	Mendengar dari sini
 Height	Tinggi
 Height Controls Width	Tinggi mengatur lebar
@@ -524,6 +532,7 @@ Listen to a signal of a node	Dengarkan sinyal sebuah node
 Loading banner	Banner pemuatan
 Local Billboard	Papan iklan lokal
 Logarithmic	Logaritmik
+Look	Pandangan
 Look at what is picked	Lihat yang dipilih
 Looks	Melihat
 Looks at	Melihat ke
@@ -921,6 +930,7 @@ The first thing between two points	Hal pertama di antara dua titik
 The function {} is written twice	Fungsi {} ditulis dua kali
 The game's language	Bahasa gim
 The grid holds no more pieces	Kisi tidak memuat keping lagi
+The ground	Tanah
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
 The main scene is outside the project	Adegan utama berada di luar proyek
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Putar keping (T)
 Turned (°)	Kemiringan (°)
 Turns from	Berputar dari
 Turns it too	Juga berputar
+Turns like it	Berputar seperti itu
 Turns to	Berputar ke
 Turns with the path	Berputar mengikuti jalur
 Twist	Puntir
@@ -1019,6 +1030,7 @@ Unshaded	Tanpa bayangan
 Until ready	Sampai siap
 Untitled	Tanpa judul
 Untitled scene	Adegan tanpa judul
+Up to	Hingga
 Upright	Tegak
 Upwards	Tegak
 Use Add node to start building your game.	Gunakan Tambah node untuk mulai membangun game Anda.

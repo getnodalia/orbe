@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Postav
 A direction from four actions	Směr ze čtyř akcí
 A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
 A link of this text is clicked	Klikne se na odkaz v tomto textu
+A node	Uzel
 A node's shape	Tvar uzlu
 A number at random between two	Náhodné číslo mezi dvěma
 A program, in a zip	Program v zipu
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Zeptat se webového serveru z HTTPRequest
 Assertive	Důrazné
 Assistant	Asistent
 At its end	Na konci
+At most	Nejvýše
 At rest	V klidu
 At the end	Na konci
 At the end and expand	Na konci a roztáhnout
@@ -116,6 +118,7 @@ Basis	Základ
 Before every physics step	Před každým krokem fyziky
 Begin	Začátek
 Begin to End	Od začátku do konce
+Bends towards	Ohýbá se k
 Bevel	Zkosení
 Bilinear (Fastest)	Bilineární (nejrychlejší)
 Bilinear (Left and Right)	Bilineární (vlevo a vpravo)
@@ -127,6 +130,7 @@ Body A	Těleso A
 Body B	Těleso B
 Body roll	Náklon
 Bone	Kost
+Bones that turn	Kosti, které se otáčejí
 Border	Okraj
 Born from	Vzniká z
 Born in	Vznikají v
@@ -296,6 +300,7 @@ Driven	Poháněné
 Dual Paraboloid	Duální paraboloid
 Duplicate	Duplikovat
 Dynamic	Dynamické
+Each foot goes to the ground under it, on stairs and slopes	Každá noha jde na zem pod sebou, na schodech i svazích
 Edge fade	Vyblednutí okrajů
 Edgecentered	Střed hrany
 Edges	Hrany
@@ -339,6 +344,7 @@ Fade in and out	Náběh a doznění
 Fades	Mizí
 Fades with distance	Slábne se vzdáleností
 Far	Daleko
+Feet on the ground	Nohy na zemi
 Field of view	Zorné pole
 File	Soubor
 File System	Souborový systém
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
 Glyphs (Right-to-Left)	Glyfy (zprava doleva)
 Go to another scene	Přejít na jinou scénu
+Goes to	Jde na
 Goes to…	Přejde do…
 Gravity	Gravitace
 Green	Zelená
@@ -418,6 +425,7 @@ Groups	Skupiny
 Grows	Roste
 HCenter Wide	Vodorovně uprostřed široké
 Half size	Poloviční velikost
+Hand or foot	Ruka nebo noha
 Hears here	Slyší odsud
 Height	Výška
 Height Controls Width	Výška určuje šířku
@@ -524,6 +532,7 @@ Listen to a signal of a node	Poslouchat signál uzlu
 Loading banner	Banner načítání
 Local Billboard	Lokální billboard
 Logarithmic	Logaritmické
+Look	Pohled
 Look at what is picked	Podívat se na výběr
 Looks	Dívá se
 Looks at	Dívá se na
@@ -921,6 +930,7 @@ The first thing between two points	První věc mezi dvěma body
 The function {} is written twice	Funkce {} je napsána dvakrát
 The game's language	Jazyk hry
 The grid holds no more pieces	Do mřížky se už nevejdou další dílky
+The ground	Zem
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The main scene is outside the project	Hlavní scéna je mimo projekt
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Otočit dílek (T)
 Turned (°)	Natočení (°)
 Turns from	Otáčí se z
 Turns it too	Také otáčí
+Turns like it	Otáčí se jako on
 Turns to	Otáčí se do
 Turns with the path	Otáčí se s cestou
 Twist	Zkroucení
@@ -1019,6 +1030,7 @@ Unshaded	Bez stínování
 Until ready	Dokud nebude připraveno
 Untitled	Bez názvu
 Untitled scene	Scéna bez názvu
+Up to	Až do
 Upright	Vzpřímené
 Upwards	Svisle
 Use Add node to start building your game.	Pomocí Přidat uzel začněte stavět svou hru.

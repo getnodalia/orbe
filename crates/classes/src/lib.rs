@@ -132,12 +132,38 @@ const GRID_MAP: &[Prop] = &[
 const INSTANCES_2D: &[Prop] = &[list("instances", "Array[Vector2]([])")];
 const INSTANCES_3D: &[Prop] = &[list("instances", "Array[Vector3]([])")];
 
+const fn one(name: &'static str, kind: PropKind, default: &'static str) -> Prop {
+    Prop {
+        name,
+        kind,
+        default,
+        options: "",
+    }
+}
+
+/// What a hand or a foot goes to: the node at `target_node`, or the ground when `target_kind` is
+/// `ground`.
+const LIMB: &[Prop] = &[
+    one("bone_name", PropKind::Str, "\"\""),
+    one("target_kind", PropKind::Str, "\"\""),
+    one("target_node", PropKind::NodePath, "NodePath(\"\")"),
+    one("target_turns", PropKind::Bool, "false"),
+    one("pole_node", PropKind::NodePath, "NodePath(\"\")"),
+    one("ground_reach", PropKind::Float, "0.5"),
+];
+const LOOK: &[Prop] = &[
+    one("look_limit", PropKind::Float, "1.2217305"),
+    one("look_bones", PropKind::Int, "2"),
+];
+
 /// The properties Orbe adds to a class that the table, a record of the scene format, does not have.
 pub fn extras(name: &str) -> &'static [Prop] {
     match name {
         "GridMap" => GRID_MAP,
+        "LookAtModifier3D" => LOOK,
         "MultiMeshInstance2D" => INSTANCES_2D,
         "MultiMeshInstance3D" => INSTANCES_3D,
+        "TwoBoneIK3D" => LIMB,
         _ => &[],
     }
 }

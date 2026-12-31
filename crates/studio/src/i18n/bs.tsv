@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Lik ko
 A direction from four actions	Smjer iz četiri radnje
 A filter, echo or reverb on a bus	Filter, eho ili reverb na sabirnici
 A link of this text is clicked	Klikne se veza u ovom tekstu
+A node	Čvor
 A node's shape	Oblik čvora
 A number at random between two	Nasumičan broj između dva
 A program, in a zip	Program u zipu
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Pitajte web server iz HTTPRequest
 Assertive	Asertivno
 Assistant	Asistent
 At its end	Na kraju
+At most	Najviše
 At rest	U mirovanju
 At the end	Na kraju
 At the end and expand	Na kraju i proširi
@@ -116,6 +118,7 @@ Basis	Osnova
 Before every physics step	Prije svakog koraka fizike
 Begin	Početak
 Begin to End	Od početka do kraja
+Bends towards	Savija se prema
 Bevel	Kosina
 Bilinear (Fastest)	Bilinearno (najbrže)
 Bilinear (Left and Right)	Bilinearno (lijevo i desno)
@@ -127,6 +130,7 @@ Body A	Tijelo A
 Body B	Tijelo B
 Body roll	Naginjanje
 Bone	Kost
+Bones that turn	Kosti koje se okreću
 Border	Rub
 Born from	Nastaje iz
 Born in	Nastaju u
@@ -296,6 +300,7 @@ Driven	Pogonski
 Dual Paraboloid	Dvostruki paraboloid
 Duplicate	Dupliraj
 Dynamic	Dinamično
+Each foot goes to the ground under it, on stairs and slopes	Svako stopalo ide na tlo ispod sebe, na stepenicama i kosinama
 Edge fade	Stapanje ivica
 Edgecentered	Centrirano na ivici
 Edges	Ivice
@@ -339,6 +344,7 @@ Fade in and out	Ulaz i izlaz
 Fades	Nestaje
 Fades with distance	Slabi s udaljenošću
 Far	Daleko
+Feet on the ground	Stopala na tlu
 Field of view	Vidno polje
 File	Datoteka
 File System	Datotečni sistem
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glifovi (smjer rasporeda)
 Glyphs (Left-to-Right)	Glifovi (lijevo prema desno)
 Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
 Go to another scene	Idi u drugu scenu
+Goes to	Ide na
 Goes to…	Prelazi u…
 Gravity	Gravitacija
 Green	Zelena
@@ -418,6 +425,7 @@ Groups	Grupe
 Grows	Raste
 HCenter Wide	Centrirano horizontalno široko
 Half size	Pola veličine
+Hand or foot	Ruka ili stopalo
 Hears here	Sluša odavde
 Height	Visina
 Height Controls Width	Visina određuje širinu
@@ -524,6 +532,7 @@ Listen to a signal of a node	Slušaj signal čvora
 Loading banner	Baner učitavanja
 Local Billboard	Lokalni billboard
 Logarithmic	Logaritamsko
+Look	Pogled
 Look at what is picked	Pogledaj odabrano
 Looks	Gleda
 Looks at	Gleda u
@@ -921,6 +930,7 @@ The first thing between two points	Prvo između dvije tačke
 The function {} is written twice	Funkcija {} je napisana dvaput
 The game's language	Jezik igre
 The grid holds no more pieces	U mrežu ne stane više dijelova
+The ground	Tlo
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
 The main scene is outside the project	Glavna scena je izvan projekta
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Okreni dio (T)
 Turned (°)	Zakret (°)
 Turns from	Okreće se od
 Turns it too	I okreće se
+Turns like it	Okreće se kao on
 Turns to	Okreće se do
 Turns with the path	Okreće se s putanjom
 Twist	Uvijanje
@@ -1019,6 +1030,7 @@ Unshaded	Bez senčenja
 Until ready	Dok ne bude spremno
 Untitled	Bez naziva
 Untitled scene	Scena bez naziva
+Up to	Do
 Upright	Uspravno
 Upwards	Uspravno
 Use Add node to start building your game.	Koristi „Dodaj čvor” da počneš graditi svoju igru.

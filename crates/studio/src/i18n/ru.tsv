@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Пер
 A direction from four actions	Направление из четырёх действий
 A filter, echo or reverb on a bus	Фильтр, эхо или реверберация на шине
 A link of this text is clicked	Нажата ссылка в этом тексте
+A node	Узел
 A node's shape	Форма узла
 A number at random between two	Случайное число между двумя значениями
 A program, in a zip	Программа в zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Запрос к веб-серверу из 
 Assertive	Настойчивый
 Assistant	Ассистент
 At its end	В конце
+At most	Не больше
 At rest	В покое
 At the end	В конце
 At the end and expand	В конце и растянуть
@@ -116,6 +118,7 @@ Basis	Основа
 Before every physics step	Перед каждым шагом физики
 Begin	Начало
 Begin to End	От начала к концу
+Bends towards	Сгибается к
 Bevel	Фаска
 Bilinear (Fastest)	Билинейная (самая быстрая)
 Bilinear (Left and Right)	Билинейная (слева и справа)
@@ -127,6 +130,7 @@ Body A	Тело A
 Body B	Тело B
 Body roll	Крен
 Bone	Кость
+Bones that turn	Поворачиваемые кости
 Border	Кромка
 Born from	Рождается из
 Born in	Появляются в
@@ -296,6 +300,7 @@ Driven	Ведущее
 Dual Paraboloid	Двойной параболоид
 Duplicate	Дублировать
 Dynamic	Динамический
+Each foot goes to the ground under it, on stairs and slopes	Каждая нога встаёт на землю под ней, на лестницах и склонах
 Edge fade	Затухание края
 Edgecentered	Edgecentered
 Edges	Рёбра
@@ -339,6 +344,7 @@ Fade in and out	Появление и уход
 Fades	Затухает
 Fades with distance	Слабеет с расстоянием
 Far	Дальний
+Feet on the ground	Ноги на земле
 Field of view	Поле зрения
 File	Файл
 File System	Файловая система
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
 Glyphs (Right-to-Left)	Глифы (справа налево)
 Go to another scene	Перейти к другой сцене
+Goes to	Идёт к
 Goes to…	Переходит в…
 Gravity	Гравитация
 Green	Зелёный
@@ -418,6 +425,7 @@ Groups	Группы
 Grows	Растёт
 HCenter Wide	Широко по центру по горизонтали
 Half size	Половина размера
+Hand or foot	Рука или нога
 Hears here	Слышит отсюда
 Height	Высота
 Height Controls Width	Высота задаёт ширину
@@ -524,6 +532,7 @@ Listen to a signal of a node	Слушать сигнал узла
 Loading banner	Баннер загрузки
 Local Billboard	Билборд (локальный)
 Logarithmic	Логарифмический
+Look	Взгляд
 Look at what is picked	Показать выбранное
 Looks	Смотрит
 Looks at	Смотрит на
@@ -921,6 +930,7 @@ The first thing between two points	Первое, что встречается �
 The function {} is written twice	Функция {} записана дважды
 The game's language	Язык игры
 The grid holds no more pieces	В сетке больше нет места для деталей
+The ground	Земля
 The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
 The main scene is outside the project	Главная сцена находится вне проекта
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)
 Turns from	Поворачивает от
 Turns it too	И поворачивает
+Turns like it	Поворот как у него
 Turns to	Поворачивает к
 Turns with the path	Поворачивает вместе с путём
 Twist	Скручивание
@@ -1019,6 +1030,7 @@ Unshaded	Без затенения
 Until ready	До готовности
 Untitled	Без названия
 Untitled scene	Сцена без названия
+Up to	До
 Upright	Прямо
 Upwards	По вертикали
 Use Add node to start building your game.	Используйте «Добавить узел», чтобы начать создавать игру.

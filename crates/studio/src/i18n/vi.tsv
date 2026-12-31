@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Nhân 
 A direction from four actions	Một hướng từ bốn hành động
 A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
+A node	Một nút
 A node's shape	Hình dạng của một nút
 A number at random between two	Một số ngẫu nhiên giữa hai số
 A program, in a zip	Một chương trình trong tệp zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Hỏi máy chủ web từ HTTPRequest
 Assertive	Quyết đoán
 Assistant	Trợ lý
 At its end	Khi kết thúc
+At most	Nhiều nhất
 At rest	Đang nghỉ
 At the end	Ở cuối
 At the end and expand	Ở cuối và mở rộng
@@ -116,6 +118,7 @@ Basis	Cơ sở
 Before every physics step	Trước mỗi bước vật lý
 Begin	Bắt đầu
 Begin to End	Từ đầu đến cuối
+Bends towards	Gập về phía
 Bevel	Vát cạnh
 Bilinear (Fastest)	Song tuyến tính (Nhanh nhất)
 Bilinear (Left and Right)	Song tuyến tính (Trái và phải)
@@ -127,6 +130,7 @@ Body A	Vật thể A
 Body B	Vật thể B
 Body roll	Độ nghiêng thân
 Bone	Xương
+Bones that turn	Xương xoay theo
 Border	Viền
 Born from	Sinh ra từ
 Born in	Sinh ra trong
@@ -296,6 +300,7 @@ Driven	Dẫn động
 Dual Paraboloid	Paraboloid kép
 Duplicate	Nhân bản
 Dynamic	Động
+Each foot goes to the ground under it, on stairs and slopes	Mỗi bàn chân đặt xuống mặt đất bên dưới, trên cầu thang và dốc
 Edge fade	Mờ viền
 Edgecentered	Edgecentered
 Edges	Cạnh
@@ -339,6 +344,7 @@ Fade in and out	Hiện và mờ dần
 Fades	Mờ dần
 Fades with distance	Yếu dần theo khoảng cách
 Far	Xa
+Feet on the ground	Chân chạm đất
 Field of view	Góc nhìn
 File	Tệp
 File System	Hệ thống tệp
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
 Glyphs (Right-to-Left)	Glyph (phải sang trái)
 Go to another scene	Chuyển sang cảnh khác
+Goes to	Đi tới
 Goes to…	Chuyển sang…
 Gravity	Trọng lực
 Green	Xanh lá
@@ -418,6 +425,7 @@ Groups	Nhóm
 Grows	Lớn dần
 HCenter Wide	Giữa ngang, rộng
 Half size	Nửa kích thước
+Hand or foot	Bàn tay hoặc bàn chân
 Hears here	Nghe tại đây
 Height	Chiều cao
 Height Controls Width	Chiều cao quyết định chiều rộng
@@ -524,6 +532,7 @@ Listen to a signal of a node	Lắng nghe một tín hiệu của nút
 Loading banner	Biểu ngữ tải
 Local Billboard	Billboard cục bộ
 Logarithmic	Logarit
+Look	Ánh nhìn
 Look at what is picked	Nhìn vào phần đã chọn
 Looks	Nhìn
 Looks at	Nhìn về phía
@@ -921,6 +930,7 @@ The first thing between two points	Điều đầu tiên giữa hai điểm
 The function {} is written twice	Hàm {} được viết hai lần
 The game's language	Ngôn ngữ của trò chơi
 The grid holds no more pieces	Lưới không chứa thêm được mảnh nào
+The ground	Mặt đất
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
 The main scene is outside the project	Cảnh chính nằm ngoài dự án
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Xoay mảnh (T)
 Turned (°)	Độ nghiêng (°)
 Turns from	Quay từ
 Turns it too	Xoay cả hướng
+Turns like it	Xoay theo nó
 Turns to	Quay đến
 Turns with the path	Quay theo đường dẫn
 Twist	Xoắn
@@ -1019,6 +1030,7 @@ Unshaded	Không đổ bóng
 Until ready	Cho đến khi sẵn sàng
 Untitled	Chưa đặt tên
 Untitled scene	Cảnh chưa đặt tên
+Up to	Tối đa
 Upright	Thẳng đứng
 Upwards	Chiều dọc
 Use Add node to start building your game.	Dùng Thêm nút để bắt đầu xây dựng trò chơi của bạn.

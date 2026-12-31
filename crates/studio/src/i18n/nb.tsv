@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	En fig
 A direction from four actions	En retning fra fire handlinger
 A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
 A link of this text is clicked	En lenke i denne teksten klikkes
+A node	En node
 A node's shape	Formen til en node
 A number at random between two	Et tilfeldig tall mellom to
 A program, in a zip	Et program i en zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
 Assistant	Assistent
 At its end	Ved slutten
+At most	Høyst
 At rest	I hvile
 At the end	Til slutt
 At the end and expand	Til slutt og utvid
@@ -116,6 +118,7 @@ Basis	Basis
 Before every physics step	Før hvert fysikksteg
 Begin	Start
 Begin to End	Start til slutt
+Bends towards	Bøyer mot
 Bevel	Skråkant
 Bilinear (Fastest)	Bilineær (raskest)
 Bilinear (Left and Right)	Bilineær (venstre og høyre)
@@ -127,6 +130,7 @@ Body A	Legeme A
 Body B	Legeme B
 Body roll	Krenging
 Bone	Bein
+Bones that turn	Knokler som snur
 Border	Kant
 Born from	Fødes av
 Born in	Fødes i
@@ -296,6 +300,7 @@ Driven	Drevet
 Dual Paraboloid	Dual paraboloid
 Duplicate	Dupliser
 Dynamic	Dynamisk
+Each foot goes to the ground under it, on stairs and slopes	Hver fot går til bakken under den, i trapper og bakker
 Edge fade	Kanttoning
 Edgecentered	Edgecentered
 Edges	Kanter
@@ -339,6 +344,7 @@ Fade in and out	Inn- og uttoning
 Fades	Toner ut
 Fades with distance	Avtar med avstanden
 Far	Langt
+Feet on the ground	Føtter på bakken
 Field of view	Synsfelt
 File	Fil
 File System	Filsystem
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
 Go to another scene	Gå til en annen scene
+Goes to	Går til
 Goes to…	Går til…
 Gravity	Tyngdekraft
 Green	Grønn
@@ -418,6 +425,7 @@ Groups	Grupper
 Grows	Vokser
 HCenter Wide	Midten bred horisontalt
 Half size	Halv størrelse
+Hand or foot	Hånd eller fot
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
@@ -524,6 +532,7 @@ Listen to a signal of a node	Lytt til et signal fra en node
 Loading banner	Lastebanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Look	Blikk
 Look at what is picked	Se på det valgte
 Looks	Ser
 Looks at	Ser på
@@ -921,6 +930,7 @@ The first thing between two points	Det første mellom to punkter
 The function {} is written twice	Funksjonen {} er skrevet to ganger
 The game's language	Spillets språk
 The grid holds no more pieces	Rutenettet har ikke plass til flere brikker
+The ground	Bakken
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
 The main scene is outside the project	Hovedscenen er utenfor prosjektet
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)
 Turns from	Snur fra
 Turns it too	Dreier også
+Turns like it	Snur som den
 Turns to	Snur til
 Turns with the path	Snur med stien
 Twist	Vri
@@ -1019,6 +1030,7 @@ Unshaded	Uten skygge
 Until ready	Inntil klar
 Untitled	Uten tittel
 Untitled scene	Scene uten tittel
+Up to	Opptil
 Upright	Loddrett
 Upwards	Loddrett
 Use Add node to start building your game.	Bruk Legg til node for å begynne å bygge spillet ditt.

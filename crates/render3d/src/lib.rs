@@ -37,6 +37,7 @@ mod pick;
 mod probe;
 mod projector;
 mod raster;
+mod reach;
 mod scene;
 mod shadow;
 mod shape;

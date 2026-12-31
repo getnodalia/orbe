@@ -19,9 +19,9 @@ use crate::play::{self, Play};
 use crate::settings::Settings;
 use crate::solid;
 use crate::together;
-use crate::vehicle;
 use crate::view3d::{self, Orbit};
 use crate::viewport::{Scene, View, Viewport};
+use crate::{reach, vehicle};
 use egui::{
     pos2, Align, Context, Frame, Key, Layout, Margin, Modifiers, Rect, RichText, TextEdit,
     TextureHandle, Ui, UiBuilder,
@@ -97,6 +97,8 @@ pub enum Action {
     MakeSolid(Handle<Node>),
     /// Four wheels for a vehicle.
     AddWheels(Handle<Node>),
+    /// Stands the feet of a model on the ground.
+    StandUp(Handle<Node>),
     Delete,
     Duplicate,
     Undo,
@@ -264,6 +266,7 @@ impl Action {
                 | Action::Add(_)
                 | Action::MakeSolid(_)
                 | Action::AddWheels(_)
+                | Action::StandUp(_)
                 | Action::Override(_)
                 | Action::AddModel(_)
                 | Action::AddScene(_)
@@ -1166,6 +1169,10 @@ impl Studio {
             }
             Action::AddWheels(body) => {
                 self.add_wheels(body);
+                Ok(())
+            }
+            Action::StandUp(model) => {
+                self.stand_up(model);
                 Ok(())
             }
             Action::AddImage(file) => {
@@ -2427,6 +2434,24 @@ impl Studio {
             let animated = node.kind() == "MeshInstance3D"
                 && matches!(tree.property(h, "mesh"), Some(Variant::Str(path))
                 if self.assets.models().get(path).is_some_and(|m| !m.rig.clips.is_empty()));
+            let walks = node.kind() == "MeshInstance3D"
+                && !reach::stands(tree, h)
+                && matches!(tree.property(h, "mesh"), Some(Variant::Str(path))
+                if self.assets.models().get(path).is_some_and(|m| !m.rig.feet().is_empty()));
+            if walks
+                && glyph::button(
+                    ui,
+                    look,
+                    "arrow-down",
+                    &tr("Feet on the ground"),
+                    &tr("Each foot goes to the ground under it, on stairs and slopes"),
+                    self.play.is_none(),
+                    false,
+                )
+                .clicked()
+            {
+                actions.push(Action::StandUp(h));
+            }
             if animated
                 && glyph::button(ui, look, "play", &tr("Animation states"), "", true, false)
                     .clicked()
@@ -2438,9 +2463,9 @@ impl Studio {
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                // An attachment follows a bone of what it hangs from.
+                // These are about a bone of what they hang from.
                 let holds = match node.kind() {
-                    "BoneAttachment3D" => node.parent().unwrap_or(h),
+                    "BoneAttachment3D" | reach::LIMB | reach::LOOK => node.parent().unwrap_or(h),
                     _ => h,
                 };
                 let file = match tree.property(holds, "mesh") {

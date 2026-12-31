@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	能根
 A direction from four actions	四个动作中的一个方向
 A filter, echo or reverb on a bus	总线上的滤波、回声或混响
 A link of this text is clicked	点击此文本中的链接
+A node	节点
 A node's shape	节点的形状
 A number at random between two	两个数之间的随机数
 A program, in a zip	zip 中的程序
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
 Assistant	助手
 At its end	播放结束时
+At most	最多
 At rest	静止
 At the end	在末尾
 At the end and expand	在末尾并扩展
@@ -116,6 +118,7 @@ Basis	基础
 Before every physics step	每个物理步骤之前
 Begin	开始
 Begin to End	从开始到结束
+Bends towards	弯曲朝向
 Bevel	斜面
 Bilinear (Fastest)	双线性（最快）
 Bilinear (Left and Right)	双线性（左右）
@@ -127,6 +130,7 @@ Body A	物体 A
 Body B	物体 B
 Body roll	车身侧倾
 Bone	骨骼
+Bones that turn	参与转动的骨骼
 Border	边缘
 Born from	产生自
 Born in	生成于
@@ -296,6 +300,7 @@ Driven	驱动轮
 Dual Paraboloid	双抛物面
 Duplicate	复制
 Dynamic	动态
+Each foot goes to the ground under it, on stairs and slopes	在楼梯和斜坡上，每只脚都会踩到其下方的地面
 Edge fade	边缘淡出
 Edgecentered	Edgecentered
 Edges	边缘
@@ -339,6 +344,7 @@ Fade in and out	淡入淡出
 Fades	淡出
 Fades with distance	随距离减弱
 Far	远
+Feet on the ground	双脚着地
 Field of view	视野
 File	文件
 File System	文件系统
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（从左到右）
 Glyphs (Right-to-Left)	字形（从右到左）
 Go to another scene	转到另一个场景
+Goes to	前往
 Goes to…	转到…
 Gravity	重力
 Green	绿色
@@ -418,6 +425,7 @@ Groups	分组
 Grows	变大
 HCenter Wide	水平居中，宽
 Half size	一半大小
+Hand or foot	手或脚
 Hears here	在此收听
 Height	高度
 Height Controls Width	高度决定宽度
@@ -524,6 +532,7 @@ Listen to a signal of a node	监听节点的信号
 Loading banner	加载横幅
 Local Billboard	局部公告板
 Logarithmic	对数
+Look	视线
 Look at what is picked	查看所选内容
 Looks	观察
 Looks at	注视
@@ -921,6 +930,7 @@ The first thing between two points	两点之间的第一个相交
 The function {} is written twice	函数 {} 被写了两次
 The game's language	游戏语言
 The grid holds no more pieces	网格放不下更多部件
+The ground	地面
 The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
 The main scene is outside the project	主场景在项目之外
@@ -1004,6 +1014,7 @@ Turn the piece (T)	旋转部件 (T)
 Turned (°)	倾斜 (°)
 Turns from	从…转向
 Turns it too	同时转向
+Turns like it	随其转动
 Turns to	转向…
 Turns with the path	随路径转动
 Twist	扭转
@@ -1019,6 +1030,7 @@ Unshaded	无着色
 Until ready	就绪前
 Untitled	未命名
 Untitled scene	未命名场景
+Up to	范围
 Upright	直立
 Upwards	纵向
 Use Add node to start building your game.	点击“添加节点”开始构建你的游戏。

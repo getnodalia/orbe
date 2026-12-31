@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Гер
 A direction from four actions	Посока от четири действия
 A filter, echo or reverb on a bus	Филтър, ехо или реверберация на шина
 A link of this text is clicked	Щракнат е линк в този текст
+A node	Възел
 A node's shape	Формата на възел
 A number at random between two	Случайно число между две
 A program, in a zip	Програма в zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Заявка към уеб сървър о�
 Assertive	Настоятелен
 Assistant	Асистент
 At its end	В края си
+At most	Най-много
 At rest	В покой
 At the end	В края
 At the end and expand	В края и разшири
@@ -116,6 +118,7 @@ Basis	Основа
 Before every physics step	Преди всяка стъпка на физиката
 Begin	Начало
 Begin to End	От началото към края
+Bends towards	Сгъва се към
 Bevel	Фасета
 Bilinear (Fastest)	Билинейно (най-бързо)
 Bilinear (Left and Right)	Билинейно (ляво и дясно)
@@ -127,6 +130,7 @@ Body A	Тяло A
 Body B	Тяло B
 Body roll	Накланяне
 Bone	Кост
+Bones that turn	Кости, които се въртят
 Border	Ръб
 Born from	Ражда се от
 Born in	Раждат се в
@@ -296,6 +300,7 @@ Driven	Задвижва се
 Dual Paraboloid	Двоен параболоид
 Duplicate	Дублирай
 Dynamic	Динамичен
+Each foot goes to the ground under it, on stairs and slopes	Всеки крак стъпва на земята под него, по стълби и наклони
 Edge fade	Избледняване на ръбовете
 Edgecentered	Център на ръба
 Edges	Ръбове
@@ -339,6 +344,7 @@ Fade in and out	Поява и изчезване
 Fades	Затихва
 Fades with distance	Отслабва с разстоянието
 Far	Далечно
+Feet on the ground	Крака на земята
 Field of view	Зрително поле
 File	Файл
 File System	Файлова система
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Глифове (посока на оформяне)
 Glyphs (Left-to-Right)	Глифове (отляво надясно)
 Glyphs (Right-to-Left)	Глифове (отдясно наляво)
 Go to another scene	Отиди в друга сцена
+Goes to	Отива към
 Goes to…	Минава към…
 Gravity	Гравитация
 Green	Зелен
@@ -418,6 +425,7 @@ Groups	Групи
 Grows	Расте
 HCenter Wide	Централно хоризонтално широко
 Half size	Половин размер
+Hand or foot	Ръка или крак
 Hears here	Чува оттук
 Height	Височина
 Height Controls Width	Височината определя ширината
@@ -524,6 +532,7 @@ Listen to a signal of a node	Слушай сигнал на възел
 Loading banner	Банер за зареждане
 Local Billboard	Локален билборд
 Logarithmic	Логаритмичен
+Look	Поглед
 Look at what is picked	Поглед към избраното
 Looks	Гледа
 Looks at	Гледа към
@@ -921,6 +930,7 @@ The first thing between two points	Първото между две точки
 The function {} is written twice	Функцията {} е записана два пъти
 The game's language	Езикът на играта
 The grid holds no more pieces	Мрежата не побира повече части
+The ground	Земята
 The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
 The main scene is outside the project	Главната сцена е извън проекта
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Завъртане на частта (T)
 Turned (°)	Завъртане (°)
 Turns from	Завива от
 Turns it too	И се завърта
+Turns like it	Върти се като него
 Turns to	Завива към
 Turns with the path	Завива по пътя
 Twist	Усукване
@@ -1019,6 +1030,7 @@ Unshaded	Без засенчване
 Until ready	До готовност
 Untitled	Без име
 Untitled scene	Сцена без име
+Up to	До
 Upright	Изправен
 Upwards	Вертикално
 Use Add node to start building your game.	Използвай „Добави възел“, за да започнеш да изграждаш играта си.

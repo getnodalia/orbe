@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	პე
 A direction from four actions	მიმართულება ოთხი მოქმედებიდან
 A filter, echo or reverb on a bus	ფილტრი, ექო ან რევერბერაცია სალტეზე
 A link of this text is clicked	ამ ტექსტის ბმულზე აწკაპუნებენ
+A node	კვანძი
 A node's shape	კვანძის ფორმა
 A number at random between two	შემთხვევითი რიცხვი ორს შორის
 A program, in a zip	პროგრამა zip-ში
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	ვებსერვერისთვი�
 Assertive	მკაცრი
 Assistant	ასისტენტი
 At its end	ბოლოს
+At most	მაქსიმუმ
 At rest	უმოქმედო მდგომარეობაში
 At the end	ბოლოს
 At the end and expand	ბოლოს და გაფართოება
@@ -116,6 +118,7 @@ Basis	საფუძველი
 Before every physics step	ყოველი ფიზიკური ნაბიჯის წინ
 Begin	დაწყება
 Begin to End	დასაწყისიდან ბოლომდე
+Bends towards	იხრება მხარეს
 Bevel	ფასკუნჯი
 Bilinear (Fastest)	ბილინეარული (ყველაზე სწრაფი)
 Bilinear (Left and Right)	ბილინეარული (მარცხნივ და მარჯვნივ)
@@ -127,6 +130,7 @@ Body A	სხეული A
 Body B	სხეული B
 Body roll	ძარის გადახრა
 Bone	ძვალი
+Bones that turn	მბრუნავი ძვლები
 Border	კიდე
 Born from	იბადება აქედან
 Born in	ჩნდება აქ
@@ -296,6 +300,7 @@ Driven	წამყვანი
 Dual Paraboloid	ორმაგი პარაბოლოიდი
 Duplicate	დუბლირება
 Dynamic	დინამიური
+Each foot goes to the ground under it, on stairs and slopes	თითოეული ფეხი მის ქვეშ მყოფ მიწაზე დგება, კიბეებსა და ფერდობებზე
 Edge fade	კიდის გაქრობა
 Edgecentered	Edgecentered
 Edges	კიდეები
@@ -339,6 +344,7 @@ Fade in and out	გამოჩენა და გაქრობა
 Fades	ქრება
 Fades with distance	სუსტდება მანძილთან ერთად
 Far	შორი
+Feet on the ground	ფეხები მიწაზე
 Field of view	ხედვის კუთხე
 File	ფაილი
 File System	ფაილური სისტემა
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	გლიფები (განლაგების 
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
 Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მარცხნივ)
 Go to another scene	სხვა სცენაზე გადასვლა
+Goes to	მიდის
 Goes to…	გადადის…
 Gravity	გრავიტაცია
 Green	მწვანე
@@ -418,6 +425,7 @@ Groups	ჯგუფები
 Grows	იზრდება
 HCenter Wide	ჰორიზონტალურად ცენტრში, განიერი
 Half size	ნახევარი ზომა
+Hand or foot	ხელი ან ფეხი
 Hears here	აქედან ისმენს
 Height	სიმაღლე
 Height Controls Width	სიმაღლე აკონტროლებს სიგანეს
@@ -524,6 +532,7 @@ Listen to a signal of a node	კვანძის სიგნალის მ�
 Loading banner	ჩატვირთვის ბანერი
 Local Billboard	ლოკალური ბილბორდი
 Logarithmic	ლოგარითმული
+Look	მზერა
 Look at what is picked	არჩეულის ნახვა
 Looks	უყურებს
 Looks at	შეხედავს
@@ -921,6 +930,7 @@ The first thing between two points	პირველი, რაც ორ წ�
 The function {} is written twice	ფუნქცია {} ორჯერ არის დაწერილი
 The game's language	თამაშის ენა
 The grid holds no more pieces	ბადეში მეტი ნაწილი ვერ ეტევა
+The ground	მიწა
 The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
 The main scene is outside the project	მთავარი სცენა პროექტის გარეთაა
@@ -1004,6 +1014,7 @@ Turn the piece (T)	ნაწილის მობრუნება (T)
 Turned (°)	დახრა (°)
 Turns from	ბრუნავს საიდან
 Turns it too	ბრუნავსაც
+Turns like it	მასავით ტრიალებს
 Turns to	ბრუნავს საით
 Turns with the path	ბრუნავს გზის მიხედვით
 Twist	ბრუნვა
@@ -1019,6 +1030,7 @@ Unshaded	ჩრდილების გარეშე
 Until ready	მზადყოფნამდე
 Untitled	უსათაურო
 Untitled scene	უსათაურო სცენა
+Up to	მდე
 Upright	ვერტიკალური
 Upwards	ვერტიკალურად
 Use Add node to start building your game.	დაიწყეთ თქვენი თამაშის აწყობა „კვანძის დამატების“ გამოყენებით.

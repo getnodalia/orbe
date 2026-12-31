@@ -11,6 +11,7 @@ use orbe_render::Filter;
 use orbe_scene::{Node, SceneTree};
 
 use crate::csg_scene;
+use crate::land::Land;
 use crate::scene::{
     alpha_of, color, drawn, facing, finite, float, is_on, mesh_of, named, pictures, soft_of,
     string_of, surface_of,
@@ -122,7 +123,7 @@ fn skin_of(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Source>
         let parts = csg_scene::parts(tree, h, models);
         parts.into_iter().map(part).collect()
     } else {
-        drawn(tree, h, Mat4::IDENTITY, models)
+        drawn(tree, h, Mat4::IDENTITY, models, &Land::default())
     };
     // A heavy model is covered by a part of its triangles, taken evenly all over it.
     let all: usize = objects.iter().map(|o| o.mesh.indices().len() / 3).sum();

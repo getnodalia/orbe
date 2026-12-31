@@ -514,6 +514,23 @@ impl Studio {
         }
     }
 
+    /// Adds what stands the feet of the model `h` on the ground.
+    pub(super) fn stand_up(&mut self, h: Handle<Node>) {
+        let file = match self.editor.tree().property(h, "mesh") {
+            Some(Variant::Str(file)) => file.as_str(),
+            _ => "",
+        };
+        let model = self.assets.models().get(file);
+        let feet = model.map_or_else(Vec::new, |m| m.rig.feet());
+        let added = crate::reach::feet(&feet)
+            .map_err(Into::into)
+            .and_then(|set| self.editor.add_branches(h, &set));
+        self.editor.select(Some(h));
+        if let Err(e) = added {
+            self.status = Some((e.to_string(), true));
+        }
+    }
+
     /// Makes a scene that takes after `base` and opens it, unless that would lose unsaved work.
     pub(super) fn derive_scene(&mut self, base: &Path) {
         if self.editor.is_modified() {

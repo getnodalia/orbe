@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Eine F
 A direction from four actions	Eine Richtung aus vier Aktionen
 A filter, echo or reverb on a bus	Ein Filter, Echo oder Hall auf einem Bus
 A link of this text is clicked	Ein Link dieses Texts wird angeklickt
+A node	Ein Knoten
 A node's shape	Form eines Knotens
 A number at random between two	Eine Zufallszahl zwischen zwei Werten
 A program, in a zip	Ein Programm in einer Zip-Datei
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Einen Webserver über ein HTTPRequest frage
 Assertive	Nachdrücklich
 Assistant	Assistent
 At its end	Am Ende
+At most	Höchstens
 At rest	Im Ruhezustand
 At the end	Am Ende
 At the end and expand	Am Ende und erweitern
@@ -116,6 +118,7 @@ Basis	Basis
 Before every physics step	Vor jedem Physikschritt
 Begin	Anfang
 Begin to End	Von Anfang bis Ende
+Bends towards	Beugt sich zu
 Bevel	Fase
 Bilinear (Fastest)	Bilinear (am schnellsten)
 Bilinear (Left and Right)	Bilinear (links und rechts)
@@ -127,6 +130,7 @@ Body A	Körper A
 Body B	Körper B
 Body roll	Wankneigung
 Bone	Knochen
+Bones that turn	Drehende Knochen
 Border	Rand
 Born from	Entsteht aus
 Born in	Entstehen in
@@ -296,6 +300,7 @@ Driven	Angetrieben
 Dual Paraboloid	Dualer Paraboloid
 Duplicate	Duplizieren
 Dynamic	Dynamisch
+Each foot goes to the ground under it, on stairs and slopes	Jeder Fuß geht auf den Boden unter ihm, auf Treppen und Schrägen
 Edge fade	Kantenverblassung
 Edgecentered	Kantenzentriert
 Edges	Kanten
@@ -339,6 +344,7 @@ Fade in and out	Ein- und ausblenden
 Fades	Verblasst
 Fades with distance	Nimmt mit dem Abstand ab
 Far	Fern
+Feet on the ground	Füße auf dem Boden
 Field of view	Sichtfeld
 File	Datei
 File System	Dateisystem
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glyphen (Layoutrichtung)
 Glyphs (Left-to-Right)	Glyphen (von links nach rechts)
 Glyphs (Right-to-Left)	Glyphen (von rechts nach links)
 Go to another scene	Zu einer anderen Szene wechseln
+Goes to	Geht zu
 Goes to…	Wechselt zu…
 Gravity	Schwerkraft
 Green	Grün
@@ -418,6 +425,7 @@ Groups	Gruppen
 Grows	Wächst
 HCenter Wide	Horizontal mittig breit
 Half size	Halbe Größe
+Hand or foot	Hand oder Fuß
 Hears here	Hört von hier
 Height	Höhe
 Height Controls Width	Höhe bestimmt Breite
@@ -524,6 +532,7 @@ Listen to a signal of a node	Auf ein Signal eines Knotens hören
 Loading banner	Ladebanner
 Local Billboard	Lokales Billboard
 Logarithmic	Logarithmisch
+Look	Blick
 Look at what is picked	Auswahl ansehen
 Looks	Blickt
 Looks at	Schaut auf
@@ -921,6 +930,7 @@ The first thing between two points	Das Erste zwischen zwei Punkten
 The function {} is written twice	Die Funktion {} ist zweimal geschrieben
 The game's language	Die Sprache des Spiels
 The grid holds no more pieces	Das Raster fasst keine weiteren Teile
+The ground	Der Boden
 The host is gone	Der Host ist weg
 The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
 The main scene is outside the project	Die Hauptszene liegt außerhalb des Projekts
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Teil drehen (T)
 Turned (°)	Gedreht (°)
 Turns from	Dreht sich von
 Turns it too	Dreht auch
+Turns like it	Dreht sich mit
 Turns to	Dreht sich nach
 Turns with the path	Dreht sich mit dem Pfad
 Twist	Verdrehen
@@ -1019,6 +1030,7 @@ Unshaded	Unschattiert
 Until ready	Bis bereit
 Untitled	Unbenannt
 Untitled scene	Unbenannte Szene
+Up to	Bis zu
 Upright	Aufrecht
 Upwards	Senkrecht
 Use Add node to start building your game.	Verwende Knoten hinzufügen, um dein Spiel zu bauen.

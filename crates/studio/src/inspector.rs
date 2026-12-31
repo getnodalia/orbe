@@ -70,6 +70,8 @@ pub enum Field {
     Emitter,
     /// The path to a node of the scene with a shape for particles to be born over, or none.
     Shape,
+    /// The path to any other 3D node of the scene, or none.
+    Place,
     /// The model files whose animations the node's own does too.
     Motions,
     /// One of the animations of the node's model file, or none.
@@ -940,6 +942,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Bone",
             specs: vec![spec("bone_name", "Follows", Field::Bone, none())],
         }),
+        crate::reach::LIMB | crate::reach::LOOK => out.extend(crate::reach::section(kind)),
         "Camera3D" => out.push(Section {
             title: "Camera",
             specs: vec![
@@ -1580,6 +1583,7 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         | Field::Body
         | Field::Emitter
         | Field::Shape
+        | Field::Place
         | Field::Clip
         | Field::Bone => {
             matches!(value, Variant::Str(_))
@@ -1817,6 +1821,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         ),
         (_, "soft_distance") => !matches!(text("alpha_mode").as_str(), "opaque" | "cut"),
         (_, "alpha_cutoff") => text("alpha_mode") == "cut",
+        (crate::reach::LIMB, _) => crate::reach::relevant(key, tree, h),
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,
         ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights" | LENDERS) => {
@@ -2062,10 +2067,14 @@ fn property(
             }
         }
         (None, ended)
-    } else if matches!(spec.field, Field::Body | Field::Emitter | Field::Shape) {
+    } else if matches!(
+        spec.field,
+        Field::Body | Field::Emitter | Field::Shape | Field::Place
+    ) {
         let (none, others) = match spec.field {
             Field::Body => ("The scene", physical::bodies(tree, h)),
             Field::Shape => ("None", physical::shaped(tree, h)),
+            Field::Place => ("None", physical::placed(tree, h)),
             _ => ("Itself", physical::emitters(tree, h)),
         };
         let named = match &value {
@@ -2369,6 +2378,7 @@ fn editor(
         Field::Body
         | Field::Emitter
         | Field::Shape
+        | Field::Place
         | Field::Clip
         | Field::Bone
         | Field::Span { .. } => (None, false),
@@ -3329,6 +3339,7 @@ mod tests {
                             | Field::Body
                             | Field::Emitter
                             | Field::Shape
+                            | Field::Place
                             | Field::Clip
                             | Field::Bone => {
                                 matches!(s.default, Variant::Str(_))
@@ -3426,6 +3437,7 @@ mod tests {
                         | Field::Body
                         | Field::Emitter
                         | Field::Shape
+                        | Field::Place
                         | Field::Clip
                         | Field::Bone => {
                             matches!(s.default, Variant::Str(_))

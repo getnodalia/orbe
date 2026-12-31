@@ -3,11 +3,13 @@
 
 use crate::csg_scene;
 use crate::environment::{self, Environment};
+use crate::land::Land;
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
 use crate::projector::Projector;
+use crate::reach;
 use crate::shape::{laid_out, Shape};
 use crate::soft;
 use orbe_collision::space::{local_transform, vector};
@@ -376,6 +378,7 @@ pub(crate) fn drawn(
     h: Handle<Node>,
     world: Mat4,
     models: &Models,
+    land: &Land,
 ) -> Vec<Object> {
     let Some(path) = model_of(tree, h) else {
         return shape_of(tree, h)
@@ -393,7 +396,7 @@ pub(crate) fn drawn(
     };
     let model = models.get(path);
     let parts = model.map_or(&[][..], |m| &m.parts);
-    let pose = model.and_then(|m| pose_of(tree, h, m));
+    let pose = model.and_then(|m| pose_of(tree, h, (m, models), land));
     parts
         .iter()
         .take(MAX_OBJECTS)
@@ -417,7 +420,12 @@ pub(crate) fn drawn(
 /// Where a `BoneAttachment3D` sits: on the bone `bone_name` (or node number `bone_idx`) of the
 /// model its parent draws, in the pose the parent is in. `None` for any other node, and when
 /// there is no such bone, so the node keeps its own transform.
-fn bone_place(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Mat4> {
+pub(crate) fn bone_place(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    models: &Models,
+    land: &Land,
+) -> Option<Mat4> {
     let node = tree.node(h)?;
     if node.kind() != "BoneAttachment3D" {
         return None;
@@ -431,8 +439,8 @@ fn bone_place(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Mat4
             _ => return None,
         },
     };
-    let worlds =
-        pose_of(tree, parent, model).map_or_else(|| model.rig.rest_worlds(), |pose| pose.worlds);
+    let worlds = pose_of(tree, parent, (model, models), land)
+        .map_or_else(|| model.rig.rest_worlds(), |pose| pose.worlds);
     worlds.get(bone).copied()
 }
 
@@ -485,7 +493,7 @@ pub fn piece_objects(tree: &SceneTree, piece: Handle<Node>, models: &Models) -> 
     } else {
         Mat4::IDENTITY
     };
-    drawn(tree, piece, place, models)
+    drawn(tree, piece, place, models, &Land::default())
 }
 
 /// The picture a node shows, if it names one.
@@ -745,7 +753,13 @@ impl Pose {
 /// `model_mix_amount`, or several are as the list `model_mixes` says, and `model_over` moves what hangs from the bone `model_over_from` on top.
 /// The way `model_root` goes over the ground is left out, as it is the node that goes it.
 /// `shape_weights` sets the shape keys, with or without a clip.
-fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
+/// The nodes under it that move its bones have the last word.
+fn pose_of(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    (model, models): (&Model3d, &Models),
+    land: &Land,
+) -> Option<Pose> {
     let set = shape_weights(tree, h);
     let text = |key: &str| string_of(tree, h, key).unwrap_or("");
     let number = |key: &str, or: f32| float(tree, h, key).unwrap_or(or);
@@ -779,12 +793,16 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
     });
     let before = (fade < 1.0).then_some((&before, fade));
     let look = model.rig.look(&now, before, over.as_ref(), root.as_ref());
-    let (worlds, moved, weights) = match look {
-        Some(look) => {
-            let moved = model.rig.moved_from(look.worlds.clone());
-            (look.worlds, moved, look.weights)
-        }
-        None if set.is_some() => (model.rig.rest_worlds(), Vec::new(), Vec::new()),
+    let (animated, weights) = match look {
+        Some(look) => (Some(look.worlds), look.weights),
+        None => (None, Vec::new()),
+    };
+    let reached = reach::pose(tree, h, (model, models), land, || {
+        animated.clone().unwrap_or_else(|| model.rig.rest_worlds())
+    });
+    let (worlds, moved) = match reached.or(animated) {
+        Some(worlds) => (worlds.clone(), model.rig.moved_from(worlds)),
+        None if set.is_some() => (model.rig.rest_worlds(), Vec::new()),
         None => return None,
     };
     Some(Pose {
@@ -964,6 +982,7 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
 pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
     let mut scene = Scene3d::default();
     let mut emitters = crate::particles::Emitters::default();
+    let land = Land::default();
     if let Some(c) = color(tree, tree.root(), "ambient") {
         scene.ambient = c;
     }
@@ -974,7 +993,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
         if matches!(tree.property(h, "visible"), Some(Variant::Bool(false))) {
             continue;
         }
-        let local = bone_place(tree, h, models).unwrap_or_else(|| local_transform(tree, h));
+        let local = bone_place(tree, h, models, &land).unwrap_or_else(|| local_transform(tree, h));
         let world = parent * local;
         if !finite(&world) {
             continue;
@@ -997,7 +1016,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             grid::PIECE_KIND if grid::is_piece(tree, h) => {}
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
-                let drawn = drawn(tree, h, world, models);
+                let drawn = drawn(tree, h, world, models, &land);
                 scene.objects.extend(drawn.into_iter().take(room));
             }
             soft::KIND if scene.objects.len() < MAX_OBJECTS => {
@@ -1007,7 +1026,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             }
             // One mesh drawn at each of the places of `instances`, sharing its triangles.
             "MultiMeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
-                let base = drawn(tree, h, Mat4::IDENTITY, models);
+                let base = drawn(tree, h, Mat4::IDENTITY, models, &land);
                 let room = MAX_OBJECTS - scene.objects.len();
                 let copies = places(tree, h).flat_map(|at| {
                     let place = world * Mat4::from_translation(at);
@@ -1020,17 +1039,19 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             }
             grid::KIND if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
-                let copies = in_cells(tree, h, |piece, place| drawn(tree, piece, place, models))
-                    .flat_map(|(place, own)| {
-                        let place = world * place;
-                        let copy = |o: &Object| Object {
-                            world: place * o.world,
-                            // A press on any of its cells picks the grid.
-                            source: Some(h),
-                            ..o.clone()
-                        };
-                        own.iter().map(copy).collect::<Vec<_>>()
-                    });
+                let copies = in_cells(tree, h, |piece, place| {
+                    drawn(tree, piece, place, models, &land)
+                })
+                .flat_map(|(place, own)| {
+                    let place = world * place;
+                    let copy = |o: &Object| Object {
+                        world: place * o.world,
+                        // A press on any of its cells picks the grid.
+                        source: Some(h),
+                        ..o.clone()
+                    };
+                    own.iter().map(copy).collect::<Vec<_>>()
+                });
                 scene.objects.extend(copies.take(room));
             }
             // The topmost node of a solid draws it whole.
@@ -1632,7 +1653,13 @@ mod tests {
             Variant::Vec2(orbe_math::Vec2::new(0.5, 0.0)),
         )
         .unwrap();
-        let objects = drawn(&t, wall, Mat4::IDENTITY, &Models::default());
+        let objects = drawn(
+            &t,
+            wall,
+            Mat4::IDENTITY,
+            &Models::default(),
+            &Land::default(),
+        );
         let uvs = objects[0].mesh.uvs();
         assert!(uvs.contains(&[4.5, 2.0]), "{uvs:?}");
         assert!(uvs.contains(&[0.5, 0.0]), "{uvs:?}");

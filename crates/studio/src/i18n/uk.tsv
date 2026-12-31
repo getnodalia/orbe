@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Пер
 A direction from four actions	Напрямок з чотирьох дій
 A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A link of this text is clicked	Натиснуто посилання в цьому тексті
+A node	Вузол
 A node's shape	Форма вузла
 A number at random between two	Випадкове число між двома
 A program, in a zip	Програма у zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Запит до вебсервера з HTT
 Assertive	Наполегливий
 Assistant	Асистент
 At its end	У кінці
+At most	Не більше
 At rest	У спокої
 At the end	Наприкінці
 At the end and expand	Наприкінці та розтягнути
@@ -116,6 +118,7 @@ Basis	Основа
 Before every physics step	Перед кожним кроком фізики
 Begin	Початок
 Begin to End	Від початку до кінця
+Bends towards	Згинається до
 Bevel	Фаска
 Bilinear (Fastest)	Білінійна (найшвидша)
 Bilinear (Left and Right)	Білінійна (ліворуч і праворуч)
@@ -127,6 +130,7 @@ Body A	Тіло A
 Body B	Тіло B
 Body roll	Крен
 Bone	Кістка
+Bones that turn	Кістки, що повертаються
 Border	Край
 Born from	Народжується з
 Born in	З’являються в
@@ -296,6 +300,7 @@ Driven	Ведуче
 Dual Paraboloid	Подвійний параболоїд
 Duplicate	Дублювати
 Dynamic	Динамічний
+Each foot goes to the ground under it, on stairs and slopes	Кожна нога стає на землю під нею, на сходах і схилах
 Edge fade	Згасання краю
 Edgecentered	Edgecentered
 Edges	Краї
@@ -339,6 +344,7 @@ Fade in and out	Поява і зникнення
 Fades	Згасає
 Fades with distance	Слабшає з відстанню
 Far	Далекий
+Feet on the ground	Ноги на землі
 Field of view	Поле зору
 File	Файл
 File System	Файлова система
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
 Go to another scene	Перейти до іншої сцени
+Goes to	Іде до
 Goes to…	Переходить у…
 Gravity	Гравітація
 Green	Зелений
@@ -418,6 +425,7 @@ Groups	Групи
 Grows	Росте
 HCenter Wide	По центру горизонтально, широко
 Half size	Половина розміру
+Hand or foot	Рука чи нога
 Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
@@ -524,6 +532,7 @@ Listen to a signal of a node	Слухати сигнал вузла
 Loading banner	Банер завантаження
 Local Billboard	Локальний білборд
 Logarithmic	Логарифмічний
+Look	Погляд
 Look at what is picked	Показати вибране
 Looks	Дивиться
 Looks at	Дивиться на
@@ -921,6 +930,7 @@ The first thing between two points	Перше між двома точками
 The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
 The grid holds no more pieces	У сітці більше немає місця для деталей
+The ground	Земля
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
 The main scene is outside the project	Головна сцена поза проєктом
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
 Turns from	Повертається від
 Turns it too	І повертає
+Turns like it	Повертається як він
 Turns to	Повертається до
 Turns with the path	Повертається разом зі шляхом
 Twist	Закручування
@@ -1019,6 +1030,7 @@ Unshaded	Без затінення
 Until ready	Доки не буде готово
 Untitled	Без назви
 Untitled scene	Сцена без назви
+Up to	До
 Upright	Прямо
 Upwards	По вертикалі
 Use Add node to start building your game.	Щоб почати створювати гру, скористайтеся «Додати вузол».

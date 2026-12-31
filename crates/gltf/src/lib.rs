@@ -24,7 +24,7 @@ mod skin;
 pub use morph::{Morph, MAX_SHAPES};
 pub use obj::load_obj;
 pub use read::load;
-pub use rig::{Borrowed, Clip, Look, Over, Play, Rig, Root, Since};
+pub use rig::{Aim, Borrowed, Clip, End, Look, Over, Play, Reach, Rig, Root, Since};
 pub use skin::{Skinning, MAX_JOINTS};
 
 use orbe_math::Vec3;

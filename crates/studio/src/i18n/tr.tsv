@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Nasıl
 A direction from four actions	Dört eylemden bir yön
 A filter, echo or reverb on a bus	Bir veri yolunda filtre, yankı veya reverb
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
+A node	Bir düğüm
 A node's shape	Bir düğümün şekli
 A number at random between two	İki sayı arasında rastgele bir sayı
 A program, in a zip	Zip içinde bir program
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	HTTPRequest ile bir web sunucusuna sor
 Assertive	Kararlı
 Assistant	Asistan
 At its end	Bitince
+At most	En fazla
 At rest	Dinlenmede
 At the end	Sonunda
 At the end and expand	Sonunda ve genişlet
@@ -116,6 +118,7 @@ Basis	Temel
 Before every physics step	Her fizik adımından önce
 Begin	Başlangıç
 Begin to End	Baştan sona
+Bends towards	Büküldüğü yön
 Bevel	Eğim
 Bilinear (Fastest)	Çift doğrusal (En hızlı)
 Bilinear (Left and Right)	Çift doğrusal (Sol ve sağ)
@@ -127,6 +130,7 @@ Body A	Gövde A
 Body B	Gövde B
 Body roll	Gövde yatması
 Bone	Kemik
+Bones that turn	Dönen kemikler
 Border	Kenar
 Born from	Doğduğu yer
 Born in	Doğduğu yer
@@ -296,6 +300,7 @@ Driven	Çekişli
 Dual Paraboloid	Çift paraboloid
 Duplicate	Çoğalt
 Dynamic	Dinamik
+Each foot goes to the ground under it, on stairs and slopes	Her ayak altındaki zemine basar; merdivenlerde ve yokuşlarda
 Edge fade	Kenar solması
 Edgecentered	Edgecentered
 Edges	Kenarlar
@@ -339,6 +344,7 @@ Fade in and out	Giriş ve çıkış
 Fades	Söner
 Fades with distance	Uzaklıkla azalır
 Far	Uzak
+Feet on the ground	Ayaklar yerde
 Field of view	Görüş alanı
 File	Dosya
 File System	Dosya sistemi
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glifler (yerleşim yönü)
 Glyphs (Left-to-Right)	Glifler (soldan sağa)
 Glyphs (Right-to-Left)	Glifler (sağdan sola)
 Go to another scene	Başka bir sahneye git
+Goes to	Gideceği yer
 Goes to…	Şuna geçer…
 Gravity	Yerçekimi
 Green	Yeşil
@@ -418,6 +425,7 @@ Groups	Gruplar
 Grows	Büyür
 HCenter Wide	Ortada yatay, geniş
 Half size	Yarım boyut
+Hand or foot	El veya ayak
 Hears here	Buradan duyar
 Height	Yükseklik
 Height Controls Width	Yükseklik genişliği belirler
@@ -524,6 +532,7 @@ Listen to a signal of a node	Bir düğümün sinyalini dinle
 Loading banner	Yükleme afişi
 Local Billboard	Yerel billboard
 Logarithmic	Logaritmik
+Look	Bakış
 Look at what is picked	Seçilene bak
 Looks	Bakar
 Looks at	Bakıyor
@@ -921,6 +930,7 @@ The first thing between two points	İki nokta arasındaki ilk şey
 The function {} is written twice	{} işlevi iki kez yazılmış
 The game's language	Oyunun dili
 The grid holds no more pieces	Izgaraya daha fazla parça sığmıyor
+The ground	Zemin
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The main scene is outside the project	Ana sahne projenin dışında
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)
 Turns from	Şundan döner
 Turns it too	Dönüşü de al
+Turns like it	Onun gibi döner
 Turns to	Şuna döner
 Turns with the path	Yolla birlikte döner
 Twist	Burkma
@@ -1019,6 +1030,7 @@ Unshaded	Gölgesiz
 Until ready	Hazır olana kadar
 Untitled	Adsız
 Untitled scene	Adsız sahne
+Up to	En çok
 Upright	Dik
 Upwards	Dikey
 Use Add node to start building your game.	Oyununuzu oluşturmaya başlamak için Düğüm ekle'yi kullanın.

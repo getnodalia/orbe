@@ -558,6 +558,37 @@ fn carried_over(
 }
 
 impl Rig {
+    /// Which way the model faces at rest, going by where its left and its right are; its own +Z
+    /// when its bones do not say.
+    pub fn front(&self) -> Vec3 {
+        let body = body(self);
+        let worlds = self.rest_worlds();
+        let at = |role| {
+            let n = body.get(&role)?.first()?;
+            Some(worlds.get(*n)?.transform_point(Vec3::ZERO))
+        };
+        [Role::Thigh, Role::UpperArm, Role::Shoulder]
+            .into_iter()
+            .find_map(|part| {
+                let across = at(part(Side::Left))? - at(part(Side::Right))?;
+                across.cross(Vec3::Y).normalized()
+            })
+            .unwrap_or(Vec3::Z)
+    }
+
+    /// The feet of a body, the left one first: those that hang from a leg of two bones.
+    pub fn feet(&self) -> Vec<&str> {
+        let body = body(self);
+        let foot = |side| {
+            let n = *body.get(&Role::Foot(side))?.first()?;
+            let shin = self.parent.get(n).copied().flatten()?;
+            self.parent.get(shin).copied().flatten()?;
+            self.names.get(n).map(String::as_str)
+        };
+        let both = [Side::Left, Side::Right].into_iter();
+        both.filter_map(foot).collect()
+    }
+
     /// Takes the animations of `other` too, fitted to the bones of this model. One that is alone
     /// in its file is called as the file, `file`; the others keep their names, with that of the
     /// file before them when this model already has one called so.

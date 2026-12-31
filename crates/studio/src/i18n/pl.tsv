@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Posta�
 A direction from four actions	Kierunek z czterech akcji
 A filter, echo or reverb on a bus	Filtr, echo lub pogłos na szynie
 A link of this text is clicked	Kliknięto odnośnik w tym tekście
+A node	Węzeł
 A node's shape	Kształt węzła
 A number at random between two	Losowa liczba między dwiema
 A program, in a zip	Program w pliku zip
@@ -97,6 +98,7 @@ Ask a web server from an HTTPRequest	Zapytaj serwer WWW przez HTTPRequest
 Assertive	Asertywny
 Assistant	Asystent
 At its end	Na końcu
+At most	Najwyżej
 At rest	W spoczynku
 At the end	Na końcu
 At the end and expand	Na końcu i rozwiń
@@ -116,6 +118,7 @@ Basis	Podstawa
 Before every physics step	Przed każdym krokiem fizyki
 Begin	Początek
 Begin to End	Od początku do końca
+Bends towards	Zgina się ku
 Bevel	Fazowanie
 Bilinear (Fastest)	Dwuliniowe (najszybsze)
 Bilinear (Left and Right)	Dwuliniowe (lewo i prawo)
@@ -127,6 +130,7 @@ Body A	Ciało A
 Body B	Ciało B
 Body roll	Przechył
 Bone	Kość
+Bones that turn	Obracane kości
 Border	Brzeg
 Born from	Powstaje z
 Born in	Powstają w
@@ -296,6 +300,7 @@ Driven	Napędzane
 Dual Paraboloid	Podwójny paraboloid
 Duplicate	Duplikuj
 Dynamic	Dynamiczny
+Each foot goes to the ground under it, on stairs and slopes	Każda stopa trafia na podłoże pod nią, na schodach i pochyłościach
 Edge fade	Zanikanie krawędzi
 Edgecentered	Edgecentered
 Edges	Krawędzie
@@ -339,6 +344,7 @@ Fade in and out	Wejście i wyjście
 Fades	Zanika
 Fades with distance	Słabnie z odległością
 Far	Daleko
+Feet on the ground	Stopy na ziemi
 Field of view	Pole widzenia
 File	Plik
 File System	System plików
@@ -406,6 +412,7 @@ Glyphs (Layout Direction)	Glify (kierunek układu)
 Glyphs (Left-to-Right)	Glify (od lewej do prawej)
 Glyphs (Right-to-Left)	Glify (od prawej do lewej)
 Go to another scene	Przejdź do innej sceny
+Goes to	Idzie do
 Goes to…	Przechodzi do…
 Gravity	Grawitacja
 Green	Zielony
@@ -418,6 +425,7 @@ Groups	Grupy
 Grows	Rośnie
 HCenter Wide	Środek szeroki poziomo
 Half size	Połowa rozmiaru
+Hand or foot	Dłoń lub stopa
 Hears here	Słyszy stąd
 Height	Wysokość
 Height Controls Width	Wysokość steruje szerokością
@@ -524,6 +532,7 @@ Listen to a signal of a node	Nasłuchuj sygnału węzła
 Loading banner	Baner ładowania
 Local Billboard	Lokalny billboard
 Logarithmic	Logarytmiczny
+Look	Spojrzenie
 Look at what is picked	Spójrz na wybrane
 Looks	Patrzy
 Looks at	Patrzy na
@@ -921,6 +930,7 @@ The first thing between two points	Pierwsza rzecz między dwoma punktami
 The function {} is written twice	Funkcja {} jest zapisana dwa razy
 The game's language	Język gry
 The grid holds no more pieces	W siatce nie zmieści się więcej elementów
+The ground	Podłoże
 The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
 The main scene is outside the project	Scena główna jest poza projektem
@@ -1004,6 +1014,7 @@ Turn the piece (T)	Obróć element (T)
 Turned (°)	Obrót (°)
 Turns from	Obraca się od
 Turns it too	Też obraca
+Turns like it	Obraca się jak on
 Turns to	Obraca się do
 Turns with the path	Obraca się wraz ze ścieżką
 Twist	Skręt
@@ -1019,6 +1030,7 @@ Unshaded	Bez cieniowania
 Until ready	Do gotowości
 Untitled	Bez tytułu
 Untitled scene	Scena bez tytułu
+Up to	Do
 Upright	Pionowy
 Upwards	Pionowo
 Use Add node to start building your game.	Użyj opcji Dodaj węzeł, aby zacząć budowanie gry.

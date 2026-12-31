@@ -338,3 +338,12 @@ fn what_is_no_body_is_matched_by_name_and_what_is_not_alike_takes_nothing() {
     assert_eq!(Rig::default().borrow(&other, "crane"), Borrowed::default());
     assert_eq!(body.borrow(&Rig::default(), "none"), Borrowed::default());
 }
+
+#[test]
+fn a_body_says_which_way_it_faces_and_what_it_stands_on() {
+    let ahead = |v: Vec3, z: f32| (v - Vec3::new(0.0, 0.0, z)).length() < 1e-4;
+    assert!(ahead(wide().front(), 1.0) && ahead(tall().front(), -1.0));
+    let legs = |rig: &Rig| rig.feet().iter().map(|f| f.to_string()).collect::<Vec<_>>();
+    assert_eq!(legs(&tall()), ["foot_l"]);
+    assert!(legs(&Rig::default()).is_empty());
+}
