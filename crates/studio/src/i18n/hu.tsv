@@ -106,6 +106,7 @@ Block	Blokk
 Blue	Kék
 Body A	A test
 Body B	B test
+Bone	Csont
 Born in	Születés helye
 Both	Mindkettő
 Both sides	Mindkét oldal
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (gyors)
 FSR 2.2 (Slow)	FSR 2.2 (lassú)
 FXAA (Fast)	FXAA (gyors)
+Fade in and out	Be- és kiúszás
 Fades with distance	Távolsággal gyengül
 Far	Távoli
 Field of view	Látómező
@@ -317,6 +319,7 @@ Floor hold	Földön tartás
 Floor {}	{}. szint
 Following	Követés
 Following a path	Útvonal követése
+Follows	Követi
 Follows smoothly	Simán követ
 Font	Betűtípus
 Forbidden	Tilos
@@ -330,6 +333,7 @@ Frames per second	Képkocka másodpercenként
 Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
+From the bone	Ettől a csonttól
 Frozen	Befagyasztva
 Frustum	Csonka gúla
 Full	Teljes
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
+How much of it	Mennyi
 Hue turn	Árnyalat elforgatása
 Humanoid	Humanoid
 I-Beam	I-nyaláb
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Tükör szélre szorítva
 Mirror the scene	Jelenet tükrözése
 Mirrored Repeat	Tükrözött ismétlés
 Mix	Keverés
+Mixed with	Keverve ezzel
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
 Motion Vectors	Mozgásvektorok
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D-klaszter
 On	Be
 On Hover	Egérrávitelkor
 On contact	Érintkezéskor
+On top	Ráadásként
 Once	Egyszer
 Once (Fast)	Egyszer (gyors)
 One	Egy
@@ -572,7 +579,7 @@ Paste inside	Beillesztés belülre
 Path	Útvonal
 Pausable	Szüneteltethető
 Pause or resume the game	A játék szüneteltetése vagy folytatása
-Pause the particles	Részecskék szüneteltetése
+Pause the movement	Mozgás szüneteltetése
 Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Lejátszás
 Play a sound	Hang lejátszása
 Play on start	Lejátszás indításkor
 Play or stop	Lejátszás vagy leállítás
-Play the particles	Részecskék lejátszása
+Play the movement	Mozgás lejátszása
 Playing	Lejátszás folyamatban
 Plays	Lejátszik
 Point	Pont
@@ -746,7 +753,7 @@ Spread	Szóródás
 Spring	Rugó
 Sprite	Sprite
 Start	Kezdés
-Start the particles again	Részecskék újraindítása
+Start from the beginning	Indítás elölről
 Starting…	Indítás…
 Starts at	Kezdődik ekkor
 Starts slowly	Lassan indul

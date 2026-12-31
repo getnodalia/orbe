@@ -106,6 +106,7 @@ Block	Blok
 Blue	Mavi
 Body A	Gövde A
 Body B	Gövde B
+Bone	Kemik
 Born in	Doğduğu yer
 Both	İkisi de
 Both sides	Her iki yüz
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Hızlı)
 FSR 2.2 (Slow)	FSR 2.2 (Yavaş)
 FXAA (Fast)	FXAA (Hızlı)
+Fade in and out	Giriş ve çıkış
 Fades with distance	Uzaklıkla azalır
 Far	Uzak
 Field of view	Görüş alanı
@@ -317,6 +319,7 @@ Floor hold	Zeminde tut
 Floor {}	Kat {}
 Following	Takip ediyor
 Following a path	Bir yolu takip ediyor
+Follows	Takip ettiği
 Follows smoothly	Yumuşak takip eder
 Font	Yazı tipi
 Forbidden	Yasak
@@ -330,6 +333,7 @@ Frames per second	Saniyedeki kare sayısı
 Friction	Sürtünme
 From	Kimden
 From -1 to 1 between two actions	İki eylem arasında -1 ile 1
+From the bone	Kemikten itibaren
 Frozen	Donmuş
 Frustum	Kesik piramit
 Full	Tam
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
+How much of it	Ne kadar
 Hue turn	Renk tonu dönüşü
 Humanoid	İnsansı
 I-Beam	Metin imleci
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Kenarda kıstırılmış ayna
 Mirror the scene	Sahneyi yansıt
 Mirrored Repeat	Tekrarlanan ayna
 Mix	Karıştır
+Mixed with	Karıştırılan
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
 Motion Vectors	Hareket vektörleri
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D Kümesi
 On	Açık
 On Hover	Üzerine gelince
 On contact	Temas edince
+On top	Üstünde
 Once	Bir kez
 Once (Fast)	Bir kez (Hızlı)
 One	Bir
@@ -572,7 +579,7 @@ Paste inside	İçine yapıştır
 Path	Yol
 Pausable	Duraklatılabilir
 Pause or resume the game	Oyunu duraklat veya sürdür
-Pause the particles	Parçacıkları duraklat
+Pause the movement	Hareketi duraklat
 Performance	Performans
 Perspective	Perspektif
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Oynat
 Play a sound	Bir ses çal
 Play on start	Başlangıçta oynat
 Play or stop	Oynat veya durdur
-Play the particles	Parçacıkları oynat
+Play the movement	Hareketi oynat
 Playing	Oynatılıyor
 Plays	Oynatır
 Point	Nokta
@@ -746,7 +753,7 @@ Spread	Yayılma
 Spring	Yay
 Sprite	Sprite
 Start	Başlat
-Start the particles again	Parçacıkları yeniden başlat
+Start from the beginning	Baştan başlat
 Starting…	Başlatılıyor…
 Starts at	Başlangıç
 Starts slowly	Yavaş başlar

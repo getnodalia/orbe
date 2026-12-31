@@ -106,6 +106,7 @@ Block	Block
 Blue	Blau
 Body A	Körper A
 Body B	Körper B
+Bone	Knochen
 Born in	Entstehen in
 Both	Beide
 Both sides	Beide Seiten
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (schnell)
 FSR 2.2 (Slow)	FSR 2.2 (langsam)
 FXAA (Fast)	FXAA (schnell)
+Fade in and out	Ein- und ausblenden
 Fades with distance	Nimmt mit dem Abstand ab
 Far	Fern
 Field of view	Sichtfeld
@@ -317,6 +319,7 @@ Floor hold	Am Boden halten
 Floor {}	Etage {}
 Following	Folgen
 Following a path	Einem Pfad folgen
+Follows	Folgt
 Follows smoothly	Folgt sanft
 Font	Schrift
 Forbidden	Verboten
@@ -330,6 +333,7 @@ Frames per second	Bilder pro Sekunde
 Friction	Reibung
 From	Von
 From -1 to 1 between two actions	Von -1 bis 1 zwischen zwei Aktionen
+From the bone	Ab Knochen
 Frozen	Eingefroren
 Frustum	Kegelstumpf
 Full	Voll
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
 Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
+How much of it	Anteil
 Hue turn	Farbtondrehung
 Humanoid	Humanoid
 I-Beam	I-Balken
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Spiegel, an Kante geklemmt
 Mirror the scene	Szene spiegeln
 Mirrored Repeat	Spiegel wiederholt
 Mix	Mischen
+Mixed with	Gemischt mit
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
 Motion Vectors	Bewegungsvektoren
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D-Cluster
 On	An
 On Hover	Beim Überfahren
 On contact	Bei Berührung
+On top	Darüber
 Once	Einmal
 Once (Fast)	Einmal (schnell)
 One	Eins
@@ -572,7 +579,7 @@ Paste inside	Innerhalb einfügen
 Path	Pfad
 Pausable	Pausierbar
 Pause or resume the game	Spiel anhalten oder fortsetzen
-Pause the particles	Partikel anhalten
+Pause the movement	Bewegung anhalten
 Performance	Leistung
 Perspective	Perspektive
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Abspielen
 Play a sound	Ton abspielen
 Play on start	Bei Start abspielen
 Play or stop	Abspielen oder stoppen
-Play the particles	Partikel abspielen
+Play the movement	Bewegung abspielen
 Playing	Wird abgespielt
 Plays	Spielt ab
 Point	Punkt
@@ -746,7 +753,7 @@ Spread	Streuung
 Spring	Feder
 Sprite	Sprite
 Start	Start
-Start the particles again	Partikel neu starten
+Start from the beginning	Von vorn beginnen
 Starting…	Wird gestartet…
 Starts at	Beginnt bei
 Starts slowly	Beginnt langsam

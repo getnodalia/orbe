@@ -106,6 +106,7 @@ Block	块
 Blue	蓝色
 Body A	物体 A
 Body B	物体 B
+Bone	骨骼
 Born in	生成于
 Both	两者
 Both sides	双面
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0（快）
 FSR 2.2 (Slow)	FSR 2.2（慢）
 FXAA (Fast)	FXAA（快）
+Fade in and out	淡入淡出
 Fades with distance	随距离减弱
 Far	远
 Field of view	视野
@@ -317,6 +319,7 @@ Floor hold	在地面上保持
 Floor {}	第 {} 层
 Following	跟随
 Following a path	沿路径跟随
+Follows	跟随
 Follows smoothly	平滑跟随
 Font	字体
 Forbidden	禁止
@@ -330,6 +333,7 @@ Frames per second	每秒帧数
 Friction	摩擦
 From	从
 From -1 to 1 between two actions	两个动作之间从 -1 到 1
+From the bone	起始骨骼
 Frozen	冻结
 Frustum	截头棱锥体
 Full	完整
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	水平调整大小
 Horizontal Split	水平分割
 Host a game that others can join	创建可供他人加入的游戏
+How much of it	多少
 Hue turn	色相旋转
 Humanoid	人形
 I-Beam	工字形光标
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	边缘夹紧镜像
 Mirror the scene	映照场景
 Mirrored Repeat	重复镜像
 Mix	混合
+Mixed with	混合对象
 Moment (s)	时刻（秒）
 More properties	更多属性
 Motion Vectors	运动矢量
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D 簇
 On	开
 On Hover	悬停时
 On contact	接触时
+On top	叠加在上
 Once	一次
 Once (Fast)	一次（快）
 One	一
@@ -572,7 +579,7 @@ Paste inside	粘贴到内部
 Path	路径
 Pausable	可暂停
 Pause or resume the game	暂停或继续游戏
-Pause the particles	暂停粒子
+Pause the movement	暂停运动
 Performance	性能
 Perspective	透视
 Phone	手机
@@ -587,7 +594,7 @@ Play	播放
 Play a sound	播放声音
 Play on start	启动时播放
 Play or stop	播放或停止
-Play the particles	播放粒子
+Play the movement	播放运动
 Playing	正在播放
 Plays	播放
 Point	点
@@ -746,7 +753,7 @@ Spread	扩散
 Spring	弹簧
 Sprite	精灵
 Start	开始
-Start the particles again	重新开始粒子
+Start from the beginning	从头开始
 Starting…	正在启动…
 Starts at	开始于
 Starts slowly	缓慢开始

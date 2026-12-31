@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: MIT
-//! Particles that move while their scene is edited: a copy of the scene whose emitters run on real
-//! time. The scene itself, its history and its file never see it.
+//! Particles that move while their scene is edited, and the animations of the model that is picked:
+//! a copy of the scene where they run on real time. The scene itself, its history and its file never see it.
 
 use std::rc::Rc;
 use std::time::Duration;
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Mat4;
+use orbe_runtime::{ClipLengths, MODEL_CLOCK};
 use orbe_scene::{Node, SceneTree};
 
 /// The properties a running emitter keeps, which are not of the scene.
 const CLOCK: [&str; 3] = ["emitter_time", "emit_stop", "emitter_path"];
+/// The moments of a model a person can set.
+const MOMENTS: [&str; 2] = ["model_time", "model_over_time"];
 /// Longest step, in seconds, so a pause of the editor is not a leap.
 const LONGEST_STEP: f64 = 0.1;
 /// Shortest time between two moments.
@@ -18,13 +21,16 @@ const SHORTEST_WAIT: Duration = Duration::from_millis(16);
 /// Longest wait before what happens once happens again, in the emitter's seconds.
 const REST: f64 = 0.5;
 
-/// The emitters of the open scene, running.
+/// The emitters of the open scene and the picked model, running.
 pub struct Live {
     /// Whether time passes for them.
     pub running: bool,
     copy: Option<Rc<SceneTree>>,
     emitters: Vec<Handle<Node>>,
-    of: Option<(u64, u64)>,
+    model: Option<Handle<Node>>,
+    /// The moments the scene itself gives the picked model.
+    moments_set: [Option<Variant>; 2],
+    of: Option<(u64, u64, Option<Handle<Node>>)>,
     last: Option<f64>,
     moments: u64,
     /// How long a picture takes to draw.
@@ -37,6 +43,8 @@ impl Default for Live {
             running: true,
             copy: None,
             emitters: Vec::new(),
+            model: None,
+            moments_set: [None, None],
             of: None,
             last: None,
             moments: 0,
@@ -48,6 +56,13 @@ impl Default for Live {
 fn is_emitter(tree: &SceneTree, h: Handle<Node>) -> bool {
     tree.node(h)
         .is_some_and(|n| orbe_particles::is_2d(n.kind()) || orbe_particles::is_3d(n.kind()))
+}
+
+/// Whether `h` is a model with an animation to show.
+fn moves(tree: &SceneTree, h: Handle<Node>) -> bool {
+    let named = |key: &str| matches!(tree.property(h, key), Some(Variant::Str(s)) if !s.is_empty());
+    tree.node(h).is_some_and(|n| n.kind() == "MeshInstance3D")
+        && (named("model_animation") || named("model_over"))
 }
 
 fn placed(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
@@ -84,10 +99,20 @@ fn rested(tree: &SceneTree, h: Handle<Node>) -> bool {
 impl Live {
     /// The scene at this moment, `now` in seconds, or `None` when nothing in it runs. `tree` is the
     /// scene as of `of`: when that changes the emitters go on from where they were.
-    pub fn at(&mut self, tree: &SceneTree, of: (u64, u64), now: f64) -> Option<Rc<SceneTree>> {
+    /// `picked` is the node whose animations play, with the lengths `clips` gives.
+    pub fn at(
+        &mut self,
+        tree: &SceneTree,
+        of: (u64, u64),
+        picked: Option<Handle<Node>>,
+        clips: &dyn Fn() -> ClipLengths,
+        now: f64,
+    ) -> Option<Rc<SceneTree>> {
+        let picked = picked.filter(|h| moves(tree, *h));
+        let of = (of.0, of.1, picked);
         if self.of != Some(of) {
             self.of = Some(of);
-            self.take(tree);
+            self.take(tree, picked);
         }
         let half = self.wait().as_secs_f64() / 2.0;
         let copy = self.copy.as_mut()?;
@@ -99,9 +124,10 @@ impl Live {
             return Some(Rc::clone(copy));
         }
         let dt = since.clamp(0.0, LONGEST_STEP);
-        let fresh = copy
-            .property(*self.emitters.first()?, "emitter_time")
-            .is_none();
+        let fresh = self
+            .emitters
+            .first()
+            .is_some_and(|h| copy.property(*h, "emitter_time").is_none());
         if (self.running && dt > 0.0) || fresh {
             let copy = Rc::make_mut(copy);
             for h in &self.emitters {
@@ -111,19 +137,50 @@ impl Live {
                 let world = placed(copy, *h);
                 orbe_particles::advance(copy, *h, dt, &world);
             }
+            if let Some(h) = self.model {
+                let (ended, over) = orbe_runtime::advance_model(copy, h, dt, &clips());
+                // What plays once plays again.
+                if ended {
+                    let _ = copy.set_property(h, "model_playing", Variant::Bool(true));
+                    let _ = copy.set_property(h, "model_time", Variant::Float(0.0));
+                }
+                if let Some(name) = tree.property(h, "model_over").filter(|_| over) {
+                    let _ = copy.set_property(h, "model_over", name.clone());
+                }
+            }
             self.moments += 1;
         }
         Some(Rc::clone(copy))
     }
 
-    fn take(&mut self, tree: &SceneTree) {
+    fn take(&mut self, tree: &SceneTree, picked: Option<Handle<Node>>) {
         let before = self.copy.take();
         self.emitters = tree.subtree(tree.root());
         self.emitters.retain(|h| is_emitter(tree, *h));
-        if self.emitters.is_empty() {
+        self.model = picked;
+        if self.emitters.is_empty() && picked.is_none() {
             return;
         }
         let mut copy = tree.clone();
+        if let Some(h) = picked {
+            let _ = copy.set_property(h, "model_playing", Variant::Bool(true));
+            let there = before
+                .as_ref()
+                .and_then(|b| Some((b, b.find(b.root(), &tree.path_of(h)?)?)))
+                .filter(|(b, there)| b.property(*there, "model_shown_time").is_some());
+            // One that has just been set is shown instead of where the model was.
+            let set = MOMENTS.map(|key| tree.property(h, key).cloned());
+            let said = set != self.moments_set;
+            self.moments_set = set;
+            for key in MODEL_CLOCK {
+                if said && (MOMENTS.contains(&key) || key == "model_shown_time") {
+                    continue;
+                }
+                if let Some(v) = there.and_then(|(b, there)| b.property(there, key)) {
+                    let _ = copy.set_property(h, key, v.clone());
+                }
+            }
+        }
         for h in &self.emitters {
             begin(&mut copy, *h);
             let same = before.as_ref().and_then(|b| {
@@ -184,6 +241,55 @@ mod tests {
         (t, h)
     }
 
+    fn at(live: &mut Live, t: &SceneTree, of: (u64, u64), now: f64) -> Option<Rc<SceneTree>> {
+        live.at(t, of, None, &ClipLengths::new, now)
+    }
+
+    #[test]
+    fn the_picked_model_plays_what_ends_plays_again_and_the_scene_stays() {
+        let (mut t, h) = scene("MeshInstance3D");
+        let mut set = |key: &str, v: Variant| t.set_property(h, key, v).unwrap();
+        set("mesh", Variant::Str("hero.glb".into()));
+        set("model_animation", Variant::Str("walk".into()));
+        set("model_playing", Variant::Bool(false));
+        set("model_loop", Variant::Bool(false));
+        set("model_over", Variant::Str("wave".into()));
+        let clips = || {
+            let lengths = [("walk", 0.25), ("wave", 0.15)];
+            let lengths = lengths.map(|(name, length)| (name.to_string(), length));
+            [("hero.glb".to_string(), lengths.into())].into()
+        };
+        let mut live = Live::default();
+        assert!(live.at(&t, (1, 0), None, &clips, 0.0).is_none());
+        let mut seen = Vec::new();
+        for i in 0..5 {
+            let now = f64::from(i) * 0.1;
+            let now = live.at(&t, (1, 0), Some(h), &clips, now).unwrap();
+            let read = |key: &str| match now.property(h, key) {
+                Some(Variant::Float(f)) => (f * 100.0).round() as i32,
+                _ => 0,
+            };
+            assert_eq!(now.property(h, "model_over"), t.property(h, "model_over"));
+            seen.push((read("model_time"), read("model_over_time")));
+        }
+        assert_eq!(seen, [(0, 0), (10, 10), (20, 0), (0, 10), (10, 0)]);
+        // An edit goes on from there.
+        let now = live.at(&t, (2, 0), Some(h), &clips, 0.5).unwrap();
+        let time = |t: &SceneTree| match t.property(h, "model_time") {
+            Some(Variant::Float(f)) => *f,
+            _ => 0.0,
+        };
+        assert!((time(&now) - 0.2).abs() < 1e-9);
+        assert_eq!(t.property(h, "model_time"), None);
+        // A moment that is set shows, also while paused.
+        live.running = false;
+        t.set_property(h, "model_time", Variant::Float(0.05))
+            .unwrap();
+        let now = live.at(&t, (3, 0), Some(h), &clips, 0.6).unwrap();
+        assert_eq!(time(&now), 0.05);
+        assert!(live.at(&t, (3, 0), None, &clips, 0.7).is_none());
+    }
+
     fn time(t: &SceneTree, h: Handle<Node>) -> f64 {
         orbe_particles::clock(t, h).0
     }
@@ -193,15 +299,15 @@ mod tests {
         for kind in ["CPUParticles2D", "GPUParticles3D"] {
             let (t, h) = scene(kind);
             let mut live = Live::default();
-            live.at(&t, (1, 0), 5.0).unwrap();
+            at(&mut live, &t, (1, 0), 5.0).unwrap();
             let stamp = live.stamp();
-            let now = live.at(&t, (1, 0), 5.05).unwrap();
+            let now = at(&mut live, &t, (1, 0), 5.05).unwrap();
             assert!((time(&now, h) - 0.05).abs() < 1e-9);
             assert_ne!(live.stamp(), stamp);
             assert!(t.property(h, "emitter_time").is_none());
             // A long absence is one short step.
             drop(now);
-            let later = live.at(&t, (1, 0), 60.0).unwrap();
+            let later = at(&mut live, &t, (1, 0), 60.0).unwrap();
             assert!((time(&later, h) - 0.15).abs() < 1e-9);
         }
     }
@@ -210,7 +316,7 @@ mod tests {
     fn nothing_runs_in_a_scene_without_emitters() {
         let (t, _) = scene("Sprite2D");
         let mut live = Live::default();
-        assert!(live.at(&t, (1, 0), 0.0).is_none());
+        assert!(at(&mut live, &t, (1, 0), 0.0).is_none());
         assert!(!live.any());
     }
 
@@ -218,14 +324,14 @@ mod tests {
     fn an_edit_does_not_start_them_again_but_restarting_does() {
         let (mut t, h) = scene("CPUParticles2D");
         let mut live = Live::default();
-        live.at(&t, (1, 0), 0.0);
-        live.at(&t, (1, 0), 0.1);
+        at(&mut live, &t, (1, 0), 0.0);
+        at(&mut live, &t, (1, 0), 0.1);
         t.set_property(h, "amount", Variant::Int(40)).unwrap();
-        let now = live.at(&t, (2, 0), 0.2).unwrap();
+        let now = at(&mut live, &t, (2, 0), 0.2).unwrap();
         assert!((time(&now, h) - 0.2).abs() < 1e-9);
         assert_eq!(now.property(h, "amount"), Some(&Variant::Int(40)));
         live.restart();
-        let now = live.at(&t, (2, 0), 0.2).unwrap();
+        let now = at(&mut live, &t, (2, 0), 0.2).unwrap();
         assert_eq!(time(&now, h), 0.0);
     }
 
@@ -233,11 +339,11 @@ mod tests {
     fn paused_ones_stay_and_are_not_drawn_again() {
         let (t, h) = scene("CPUParticles2D");
         let mut live = Live::default();
-        live.at(&t, (1, 0), 0.0);
-        live.at(&t, (1, 0), 0.1);
+        at(&mut live, &t, (1, 0), 0.0);
+        at(&mut live, &t, (1, 0), 0.1);
         live.running = false;
         let stamp = live.stamp();
-        let now = live.at(&t, (1, 0), 0.2).unwrap();
+        let now = at(&mut live, &t, (1, 0), 0.2).unwrap();
         assert!((time(&now, h) - 0.1).abs() < 1e-9);
         assert_eq!(live.stamp(), stamp);
     }
@@ -246,14 +352,14 @@ mod tests {
     fn a_slow_view_is_given_time() {
         let (t, h) = scene("CPUParticles2D");
         let mut live = Live::default();
-        live.at(&t, (1, 0), 0.0);
+        at(&mut live, &t, (1, 0), 0.0);
         live.took(Duration::from_millis(100));
         live.took(Duration::ZERO);
         assert!((80..=100).contains(&live.wait().as_millis()));
-        let now = live.at(&t, (1, 0), 0.02).unwrap();
+        let now = at(&mut live, &t, (1, 0), 0.02).unwrap();
         assert_eq!(time(&now, h), 0.0);
         drop(now);
-        let now = live.at(&t, (1, 0), 0.09).unwrap();
+        let now = at(&mut live, &t, (1, 0), 0.09).unwrap();
         assert!((time(&now, h) - 0.09).abs() < 1e-9);
     }
 
@@ -266,7 +372,7 @@ mod tests {
         let mut live = Live::default();
         let (mut starts, mut ends, mut last) = (0, 0, f64::INFINITY);
         for i in 0..100 {
-            let now = live.at(&t, (1, 0), f64::from(i) * 0.05).unwrap();
+            let now = at(&mut live, &t, (1, 0), f64::from(i) * 0.05).unwrap();
             let at = time(&now, h);
             starts += u32::from(at < last);
             ends += u32::from(at > 1.0 && last <= 1.0);
@@ -281,11 +387,11 @@ mod tests {
     fn an_emitter_that_moves_leaves_its_particles_behind() {
         let (mut t, h) = scene("CPUParticles3D");
         let mut live = Live::default();
-        live.at(&t, (1, 0), 0.0);
-        live.at(&t, (1, 0), 0.1);
+        at(&mut live, &t, (1, 0), 0.0);
+        at(&mut live, &t, (1, 0), 0.1);
         t.set_property(h, "position", Variant::Vec3(orbe_math::Vec3::X))
             .unwrap();
-        let now = live.at(&t, (2, 0), 0.2).unwrap();
+        let now = at(&mut live, &t, (2, 0), 0.2).unwrap();
         let Some(Variant::Array(places)) = now.property(h, "emitter_path") else {
             panic!("no path");
         };

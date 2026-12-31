@@ -63,6 +63,8 @@ pub enum Field {
     Body,
     /// One of the animations of the node's model file, or none.
     Clip,
+    /// One of the bones or other nodes of the model file, or none.
+    Bone,
     /// A rectangle: its corner on one line and its size on the next.
     Rect,
     /// The named runs of frames of an animated sprite.
@@ -166,6 +168,11 @@ pub struct Section {
 }
 
 const FIRST: f64 = 0.0;
+
+/// No name.
+fn none() -> Variant {
+    Variant::Str(String::new())
+}
 
 pub(crate) fn spec(key: &'static str, label: &'static str, field: Field, default: Variant) -> Spec {
     Spec {
@@ -808,6 +815,11 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         Field::List(Item::Float),
                         Variant::Array(Vec::new()),
                     ),
+                ],
+            });
+            out.push(Section {
+                title: "Animation",
+                specs: vec![
                     spec(
                         "model_animation",
                         "Animation",
@@ -834,10 +846,47 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.0, 1.0e6, 0.01),
                         Variant::Float(0.0),
                     ),
+                    spec("model_mix", "Mixed with", Field::Clip, none()),
+                    spec(
+                        "model_mix_amount",
+                        "How much of it",
+                        between(0.0, 1.0, 0.005),
+                        Variant::Float(0.0),
+                    ),
+                    spec("model_over", "On top", Field::Clip, none()),
+                    spec("model_over_from", "From the bone", Field::Bone, none()),
+                    spec(
+                        "model_over_amount",
+                        "Strength",
+                        between(0.0, 1.0, 0.005),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
+                        "model_over_fade",
+                        "Fade in and out",
+                        between(0.0, 10.0, 0.01),
+                        Variant::Float(0.15),
+                    ),
+                    spec(
+                        "model_over_loop",
+                        "Repeats",
+                        Field::Bool,
+                        Variant::Bool(false),
+                    ),
+                    spec(
+                        "model_over_time",
+                        "Moment (s)",
+                        between(0.0, 1.0e6, 0.01),
+                        Variant::Float(0.0),
+                    ),
                 ],
             });
             out.push(material_3d());
         }
+        "BoneAttachment3D" => out.push(Section {
+            title: "Bone",
+            specs: vec![spec("bone_name", "Follows", Field::Bone, none())],
+        }),
         "Camera3D" => out.push(Section {
             title: "Camera",
             specs: vec![
@@ -1390,7 +1439,12 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
         Field::Vec2 => pair(value).is_some(),
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
-        Field::Text | Field::Choice(_) | Field::Pick(_) | Field::Body | Field::Clip => {
+        Field::Text
+        | Field::Choice(_)
+        | Field::Pick(_)
+        | Field::Body
+        | Field::Clip
+        | Field::Bone => {
             matches!(value, Variant::Str(_))
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
@@ -1413,6 +1467,15 @@ const ROW_HEIGHT: f32 = 28.0;
 const FIELD_HEIGHT: f32 = 26.0;
 const RESET_WIDTH: f32 = 22.0;
 
+/// What the model file of a node, or of the node it hangs from, calls its parts.
+#[derive(Default)]
+pub struct Names<'a> {
+    /// Its animations.
+    pub clips: Vec<&'a str>,
+    /// Its bones and other nodes.
+    pub bones: Vec<&'a str>,
+}
+
 /// Draws the typed sections of the node `h` and pushes what the person changes.
 pub fn show(
     ui: &mut Ui,
@@ -1420,7 +1483,7 @@ pub fn show(
     (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     kind: &str,
-    clips: &[&str],
+    names: &Names<'_>,
     actions: &mut Vec<Action>,
 ) {
     let salt = ui.make_persistent_id(format!("{h:?}"));
@@ -1435,7 +1498,7 @@ pub fn show(
             .collect();
         if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
             for spec in specs {
-                property(ui, look, (own, tree), h, spec, (salt, clips), actions);
+                property(ui, look, (own, tree), h, spec, (salt, names), actions);
             }
             ui.add_space(4.0);
         }
@@ -1474,11 +1537,24 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (_, "alpha_cutoff") => text("alpha_mode") == "cut",
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,
-        ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
+        ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights") => {
+            is_model_path(&text("mesh"))
+        }
         (
             "MeshInstance3D",
-            "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time",
+            "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time"
+            | "model_mix",
         ) => is_model_path(&text("mesh")) && !text("model_animation").is_empty(),
+        ("MeshInstance3D", "model_mix_amount") => {
+            is_model_path(&text("mesh"))
+                && !text("model_animation").is_empty()
+                && !text("model_mix").is_empty()
+        }
+        (
+            "MeshInstance3D",
+            "model_over_from" | "model_over_amount" | "model_over_fade" | "model_over_loop"
+            | "model_over_time",
+        ) => is_model_path(&text("mesh")) && !text("model_over").is_empty(),
         ("MeshInstance3D", "size") => !matches!(
             text("mesh").as_str(),
             "sphere" | "capsule" | "cylinder" | "cone" | "ring"
@@ -1553,7 +1629,7 @@ fn property(
     (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     spec: &Spec,
-    (salt, clips): (Id, &[&str]),
+    (salt, names): (Id, &Names<'_>),
     actions: &mut Vec<Action>,
 ) {
     let p = &look.palette;
@@ -1681,13 +1757,18 @@ fn property(
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
-    } else if spec.field == Field::Clip {
+    } else if matches!(spec.field, Field::Clip | Field::Bone) {
         let named = match &value {
             Variant::Str(name) => name.as_str(),
             _ => "",
         };
         let mut rows = vec![(String::new(), tr("None"))];
-        rows.extend(clips.iter().map(|c| (c.to_string(), c.to_string())));
+        let of = if spec.field == Field::Clip {
+            &names.clips
+        } else {
+            &names.bones
+        };
+        rows.extend(of.iter().map(|c| (c.to_string(), c.to_string())));
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
@@ -1868,7 +1949,7 @@ fn editor(
             )
         }
         // Drawn by `property`, which knows the scene and the model.
-        Field::Body | Field::Clip | Field::Span { .. } => (None, false),
+        Field::Body | Field::Clip | Field::Bone | Field::Span { .. } => (None, false),
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
             _ => (None, false),
@@ -2795,7 +2876,8 @@ mod tests {
                             | Field::Choice(_)
                             | Field::Pick(_)
                             | Field::Body
-                            | Field::Clip => {
+                            | Field::Clip
+                            | Field::Bone => {
                                 matches!(s.default, Variant::Str(_))
                             }
                         };
@@ -2870,7 +2952,8 @@ mod tests {
                         | Field::Choice(_)
                         | Field::Pick(_)
                         | Field::Body
-                        | Field::Clip => {
+                        | Field::Clip
+                        | Field::Bone => {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),

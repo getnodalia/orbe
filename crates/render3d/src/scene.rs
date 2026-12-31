@@ -9,6 +9,7 @@ use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
+use orbe_gltf::{Over, Play};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
@@ -714,33 +715,36 @@ impl Pose {
 }
 
 /// The pose the node asks for: `model_animation` names the clip, `model_time` says when, and
-/// `model_loop` (on by default) whether it starts again. `shape_weights` sets the shape keys,
-/// with or without a clip.
+/// `model_loop` (on by default) whether it starts again. `model_mix` is mixed into it by
+/// `model_mix_amount`, and `model_over` moves what hangs from the bone `model_over_from` on top.
+/// `shape_weights` sets the shape keys, with or without a clip.
 fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
     let set = shape_weights(tree, h);
-    let clip = match tree.property(h, "model_animation") {
-        Some(Variant::Str(name)) => {
-            let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
-            let time = float(tree, h, "model_time").unwrap_or(0.0);
-            let fade = float(tree, h, "model_fade").unwrap_or(1.0);
-            let worlds = match tree.property(h, "model_from") {
-                Some(Variant::Str(from)) if fade < 1.0 => {
-                    let before = float(tree, h, "model_from_time").unwrap_or(0.0);
-                    model
-                        .rig
-                        .worlds_between((from, before, looping), (name, time, looping), fade)
-                }
-                _ => model.rig.worlds_at(name, time, looping),
-            };
-            worlds.map(|worlds| {
-                let moved = model.rig.moved_from(worlds.clone());
-                (worlds, moved, model.rig.weights_at(name, time, looping))
-            })
-        }
-        _ => None,
+    let text = |key: &str| string_of(tree, h, key).unwrap_or("");
+    let number = |key: &str, or: f32| float(tree, h, key).unwrap_or(or);
+    let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
+    let now = Play {
+        name: text("model_animation"),
+        time: number("model_time", 0.0),
+        looping,
+        with: Some((text("model_mix"), number("model_mix_amount", 0.0))),
     };
-    let (worlds, moved, weights) = match clip {
-        Some(clip) => clip,
+    let before = Play {
+        name: text("model_from"),
+        time: number("model_from_time", 0.0),
+        looping,
+        with: Some((text("model_from_mix"), number("model_from_amount", 0.0))),
+    };
+    let fade = number("model_fade", 1.0);
+    let over = over_of(tree, h, model);
+    let look = model
+        .rig
+        .look(&now, (fade < 1.0).then_some((&before, fade)), over.as_ref());
+    let (worlds, moved, weights) = match look {
+        Some(look) => {
+            let moved = model.rig.moved_from(look.worlds.clone());
+            (look.worlds, moved, look.weights)
+        }
         None if set.is_some() => (model.rig.rest_worlds(), Vec::new(), Vec::new()),
         None => return None,
     };
@@ -749,6 +753,36 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
         moved,
         weights,
         set,
+    })
+}
+
+/// The clip a node plays on top, coming in and, when it does not repeat, going out over
+/// `model_over_fade` seconds.
+fn over_of<'a>(tree: &'a SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Over<'a>> {
+    let name = string_of(tree, h, "model_over")?;
+    let clip = model.rig.clip(name)?;
+    let looping = matches!(
+        tree.property(h, "model_over_loop"),
+        Some(Variant::Bool(true))
+    );
+    let number = |key: &str, or: f32| float(tree, h, key).unwrap_or(or);
+    let time = number("model_over_time", 0.0);
+    let fade = number("model_over_fade", 0.15);
+    let mut weight = number("model_over_amount", 1.0);
+    if fade > 0.0 {
+        let left = if looping {
+            f32::MAX
+        } else {
+            clip.duration - time
+        };
+        weight *= (time.min(left) / fade).clamp(0.0, 1.0);
+    }
+    Some(Over {
+        name,
+        time,
+        looping,
+        weight,
+        from: string_of(tree, h, "model_over_from"),
     })
 }
 

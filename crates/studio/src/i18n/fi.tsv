@@ -106,6 +106,7 @@ Block	Lohko
 Blue	Sininen
 Body A	Kappale A
 Body B	Kappale B
+Bone	Luu
 Born in	Syntyvät kohteessa
 Both	Molemmat
 Both sides	Molemmat puolet
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (nopea)
 FSR 2.2 (Slow)	FSR 2.2 (hidas)
 FXAA (Fast)	FXAA (nopea)
+Fade in and out	Nousu ja lasku
 Fades with distance	Heikkenee etäisyyden mukaan
 Far	Kaukainen
 Field of view	Näkökenttä
@@ -317,6 +319,7 @@ Floor hold	Pitäminen maassa
 Floor {}	Kerros {}
 Following	Seuraaminen
 Following a path	Polun seuraaminen
+Follows	Seuraa
 Follows smoothly	Seuraa sujuvasti
 Font	Fontti
 Forbidden	Kielletty
@@ -330,6 +333,7 @@ Frames per second	Kehystä sekunnissa
 Friction	Kitka
 From	Lähtöpiste
 From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
+From the bone	Luusta alkaen
 Frozen	Jäädytetty
 Frustum	Katkaistu pyramidi
 Full	Täysi
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
+How much of it	Kuinka paljon
 Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Peili reunaan rajattuna
 Mirror the scene	Heijasta kohtaus
 Mirrored Repeat	Peili toistettuna
 Mix	Sekoitus
+Mixed with	Sekoitettu
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
 Motion Vectors	Liikevektorit
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
 On Hover	Osoittaessa
 On contact	Kosketuksessa
+On top	Päällä
 Once	Kerran
 Once (Fast)	Kerran (nopea)
 One	Yksi
@@ -572,7 +579,7 @@ Paste inside	Liitä sisään
 Path	Polku
 Pausable	Voidaan keskeyttää
 Pause or resume the game	Keskeytä tai jatka peliä
-Pause the particles	Keskeytä hiukkaset
+Pause the movement	Keskeytä liike
 Performance	Suorituskyky
 Perspective	Perspektiivi
 Phone	Puhelin
@@ -587,7 +594,7 @@ Play	Toista
 Play a sound	Toista ääni
 Play on start	Toista käynnistyessä
 Play or stop	Toista tai pysäytä
-Play the particles	Toista hiukkaset
+Play the movement	Toista liike
 Playing	Toistetaan
 Plays	Toistaa
 Point	Piste
@@ -746,7 +753,7 @@ Spread	Levitys
 Spring	Jousi
 Sprite	Sprite
 Start	Aloita
-Start the particles again	Aloita hiukkaset alusta
+Start from the beginning	Aloita alusta
 Starting…	Käynnistetään…
 Starts at	Alkaa kohdasta
 Starts slowly	Alkaa hitaasti

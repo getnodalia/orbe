@@ -106,6 +106,7 @@ Block	Bloco
 Blue	Azul
 Body A	Corpo A
 Body B	Corpo B
+Bone	Osso
 Born in	Nascem em
 Both	Ambos
 Both sides	Ambos os lados
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Rápido)
 FSR 2.2 (Slow)	FSR 2.2 (Lento)
 FXAA (Fast)	FXAA (Rápido)
+Fade in and out	Entrada e saída
 Fades with distance	Enfraquece com a distância
 Far	Longe
 Field of view	Campo de visão
@@ -317,6 +319,7 @@ Floor hold	Manter no chão
 Floor {}	Andar {}
 Following	Seguindo
 Following a path	Seguindo um caminho
+Follows	Segue
 Follows smoothly	Segue suavemente
 Font	Fonte
 Forbidden	Proibido
@@ -330,6 +333,7 @@ Frames per second	Quadros por segundo
 Friction	Atrito
 From	De
 From -1 to 1 between two actions	De -1 a 1 entre duas ações
+From the bone	A partir do osso
 Frozen	Congelado
 Frustum	Tronco de pirâmide
 Full	Completo
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Redimensionar horizontalmente
 Horizontal Split	Divisão horizontal
 Host a game that others can join	Hospedar um jogo em que outros podem entrar
+How much of it	Quanto
 Hue turn	Giro de matiz
 Humanoid	Humanoide
 I-Beam	Cursor I
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Espelho com fixação na borda
 Mirror the scene	Refletir a cena
 Mirrored Repeat	Repetição espelhada
 Mix	Mistura
+Mixed with	Misturada com
 Moment (s)	Momento (s)
 More properties	Mais propriedades
 Motion Vectors	Vetores de movimento
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Cluster de OmniLight3D
 On	Ativado
 On Hover	Ao passar o mouse
 On contact	Ao tocar
+On top	Por cima
 Once	Uma vez
 Once (Fast)	Uma vez (rápido)
 One	Um
@@ -572,7 +579,7 @@ Paste inside	Colar dentro
 Path	Caminho
 Pausable	Pausável
 Pause or resume the game	Pausar ou retomar o jogo
-Pause the particles	Pausar as partículas
+Pause the movement	Pausar o movimento
 Performance	Desempenho
 Perspective	Perspectiva
 Phone	Telefone
@@ -587,7 +594,7 @@ Play	Tocar
 Play a sound	Tocar um som
 Play on start	Tocar ao iniciar
 Play or stop	Tocar ou parar
-Play the particles	Reproduzir as partículas
+Play the movement	Reproduzir o movimento
 Playing	Tocando
 Plays	Toca
 Point	Ponto
@@ -746,7 +753,7 @@ Spread	Dispersão
 Spring	Mola
 Sprite	Sprite
 Start	Início
-Start the particles again	Reiniciar as partículas
+Start from the beginning	Recomeçar do início
 Starting…	Iniciando…
 Starts at	Começa em
 Starts slowly	Começa devagar

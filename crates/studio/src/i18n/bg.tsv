@@ -106,6 +106,7 @@ Block	Блок
 Blue	Син
 Body A	Тяло A
 Body B	Тяло B
+Bone	Кост
 Born in	Раждат се в
 Both	И двете
 Both sides	И двете страни
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (бързо)
 FSR 2.2 (Slow)	FSR 2.2 (бавно)
 FXAA (Fast)	FXAA (бързо)
+Fade in and out	Поява и изчезване
 Fades with distance	Отслабва с разстоянието
 Far	Далечно
 Field of view	Зрително поле
@@ -317,6 +319,7 @@ Floor hold	Задържане на пода
 Floor {}	Етаж {}
 Following	Следване
 Following a path	Следване на път
+Follows	Следва
 Follows smoothly	Следва плавно
 Font	Шрифт
 Forbidden	Забранено
@@ -330,6 +333,7 @@ Frames per second	Кадри в секунда
 Friction	Триене
 From	От
 From -1 to 1 between two actions	От -1 до 1 между две действия
+From the bone	От костта
 Frozen	Замръзнал
 Frustum	Пресечена пирамида
 Full	Пълен
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
+How much of it	Колко
 Hue turn	Завъртане на тона
 Humanoid	Човекоподобен
 I-Beam	Текстов курсор
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Огледално притискане към ръба
 Mirror the scene	Отразяване на сцената
 Mirrored Repeat	Огледално повторение
 Mix	Смесване
+Mixed with	Смесена с
 Moment (s)	Момент (s)
 More properties	Още свойства
 Motion Vectors	Вектори на движението
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Клъстер на OmniLight3D
 On	Включено
 On Hover	При задържане с курсора
 On contact	При допир
+On top	Отгоре
 Once	Веднъж
 Once (Fast)	Веднъж (бързо)
 One	Едно
@@ -572,7 +579,7 @@ Paste inside	Постави вътре
 Path	Път
 Pausable	Може да се постави на пауза
 Pause or resume the game	Поставяне на пауза или продължаване на играта
-Pause the particles	Пауза на частиците
+Pause the movement	Пауза на движението
 Performance	Производителност
 Perspective	Перспектива
 Phone	Телефон
@@ -587,7 +594,7 @@ Play	Възпроизведи
 Play a sound	Възпроизведи звук
 Play on start	Възпроизвеждане при старт
 Play or stop	Пусни или спри
-Play the particles	Пускане на частиците
+Play the movement	Пускане на движението
 Playing	Възпроизвежда се
 Plays	Възпроизвежда се
 Point	Точка
@@ -746,7 +753,7 @@ Spread	Разпръскване
 Spring	Пружина
 Sprite	Спрайт
 Start	Старт
-Start the particles again	Частиците отначало
+Start from the beginning	Начало отначало
 Starting…	Стартира…
 Starts at	Започва от
 Starts slowly	Започва бавно

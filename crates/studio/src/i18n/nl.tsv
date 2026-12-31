@@ -106,6 +106,7 @@ Block	Blok
 Blue	Blauw
 Body A	Lichaam A
 Body B	Lichaam B
+Bone	Bot
 Born in	Ontstaan in
 Both	Beide
 Both sides	Beide zijden
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Snel)
 FSR 2.2 (Slow)	FSR 2.2 (Traag)
 FXAA (Fast)	FXAA (Snel)
+Fade in and out	In- en uitfaden
 Fades with distance	Neemt af met de afstand
 Far	Ver
 Field of view	Gezichtsveld
@@ -317,6 +319,7 @@ Floor hold	Op de grond houden
 Floor {}	Verdieping {}
 Following	Volgend
 Following a path	Een pad volgen
+Follows	Volgt
 Follows smoothly	Volgt soepel
 Font	Lettertype
 Forbidden	Verboden
@@ -330,6 +333,7 @@ Frames per second	Frames per seconde
 Friction	Wrijving
 From	Van
 From -1 to 1 between two actions	Van -1 tot 1 tussen twee acties
+From the bone	Vanaf bot
 Frozen	Bevroren
 Frustum	Frustum
 Full	Vol
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+How much of it	Hoeveel
 Hue turn	Tintdraaiing
 Humanoid	Humanoïde
 I-Beam	I-balk
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Spiegel klemmen aan rand
 Mirror the scene	Scène weerspiegelen
 Mirrored Repeat	Spiegelherhaling
 Mix	Mengen
+Mixed with	Gemengd met
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
 Motion Vectors	Bewegingsvectoren
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
 On Hover	Bij aanwijzen
 On contact	Bij contact
+On top	Eroverheen
 Once	Eenmaal
 Once (Fast)	Eenmaal (snel)
 One	Eén
@@ -572,7 +579,7 @@ Paste inside	Plakken binnen
 Path	Pad
 Pausable	Pauzeerbaar
 Pause or resume the game	Het spel pauzeren of hervatten
-Pause the particles	Deeltjes pauzeren
+Pause the movement	Beweging pauzeren
 Performance	Prestaties
 Perspective	Perspectief
 Phone	Telefoon
@@ -587,7 +594,7 @@ Play	Afspelen
 Play a sound	Een geluid afspelen
 Play on start	Afspelen bij start
 Play or stop	Afspelen of stoppen
-Play the particles	Deeltjes afspelen
+Play the movement	Beweging afspelen
 Playing	Speelt
 Plays	Speelt af
 Point	Punt
@@ -746,7 +753,7 @@ Spread	Spreiding
 Spring	Veer
 Sprite	Sprite
 Start	Start
-Start the particles again	Deeltjes opnieuw starten
+Start from the beginning	Opnieuw beginnen
 Starting…	Starten…
 Starts at	Start bij
 Starts slowly	Start langzaam

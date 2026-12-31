@@ -106,6 +106,7 @@ Block	בלוק
 Blue	כחול
 Body A	גוף A
 Body B	גוף B
+Bone	עצם
 Born in	נולדים ב
 Both	שניהם
 Both sides	שני הצדדים
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (מהיר)
 FSR 2.2 (Slow)	FSR 2.2 (איטי)
 FXAA (Fast)	FXAA (מהיר)
+Fade in and out	כניסה ויציאה
 Fades with distance	נחלש עם המרחק
 Far	רחוק
 Field of view	שדה ראייה
@@ -317,6 +319,7 @@ Floor hold	החזקה על הקרקע
 Floor {}	קומה {}
 Following	עוקב
 Following a path	עוקב אחרי נתיב
+Follows	עוקב אחרי
 Follows smoothly	עוקב בחלקות
 Font	גופן
 Forbidden	אסור
@@ -330,6 +333,7 @@ Frames per second	פריימים לשנייה
 Friction	חיכוך
 From	מ
 From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
+From the bone	מהעצם
 Frozen	קפוא
 Frustum	פירמידה חתוכה
 Full	מלא
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
+How much of it	כמה
 Hue turn	סיבוב גוון
 Humanoid	דמוי אדם
 I-Beam	סמן טקסט
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	מראה מהודק לקצה
 Mirror the scene	שיקוף הסצנה
 Mirrored Repeat	מראה חוזר
 Mix	מיזוג
+Mixed with	מעורבב עם
 Moment (s)	רגע (s)
 More properties	מאפיינים נוספים
 Motion Vectors	וקטורי תנועה
@@ -525,6 +531,7 @@ OmniLight3D Cluster	אשכול OmniLight3D
 On	מופעל
 On Hover	במעבר עכבר
 On contact	במגע
+On top	מעל
 Once	פעם אחת
 Once (Fast)	פעם אחת (מהיר)
 One	אחד
@@ -572,7 +579,7 @@ Paste inside	הדבקה בפנים
 Path	נתיב
 Pausable	ניתן להשהיה
 Pause or resume the game	השהיה או המשך של המשחק
-Pause the particles	השהיית החלקיקים
+Pause the movement	השהיית התנועה
 Performance	ביצועים
 Perspective	פרספקטיבה
 Phone	טלפון
@@ -587,7 +594,7 @@ Play	ניגון
 Play a sound	ניגון צליל
 Play on start	ניגון בהתחלה
 Play or stop	ניגון או עצירה
-Play the particles	הפעלת החלקיקים
+Play the movement	הפעלת התנועה
 Playing	מתנגן
 Plays	מנגן
 Point	נקודה
@@ -746,7 +753,7 @@ Spread	פיזור
 Spring	קפיץ
 Sprite	ספרייט
 Start	התחלה
-Start the particles again	הפעלת החלקיקים מההתחלה
+Start from the beginning	התחלה מחדש
 Starting…	מתחיל…
 Starts at	מתחיל ב
 Starts slowly	מתחיל לאט

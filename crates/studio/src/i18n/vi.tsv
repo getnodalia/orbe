@@ -106,6 +106,7 @@ Block	Khối
 Blue	Xanh dương
 Body A	Vật thể A
 Body B	Vật thể B
+Bone	Xương
 Born in	Sinh ra trong
 Both	Cả hai
 Both sides	Cả hai mặt
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Nhanh)
 FSR 2.2 (Slow)	FSR 2.2 (Chậm)
 FXAA (Fast)	FXAA (Nhanh)
+Fade in and out	Hiện và mờ dần
 Fades with distance	Yếu dần theo khoảng cách
 Far	Xa
 Field of view	Góc nhìn
@@ -317,6 +319,7 @@ Floor hold	Giữ trên mặt đất
 Floor {}	Tầng {}
 Following	Theo sau
 Following a path	Theo một đường dẫn
+Follows	Đi theo
 Follows smoothly	Theo mượt
 Font	Phông chữ
 Forbidden	Bị cấm
@@ -330,6 +333,7 @@ Frames per second	Khung hình mỗi giây
 Friction	Ma sát
 From	Từ
 From -1 to 1 between two actions	Từ -1 đến 1 giữa hai hành động
+From the bone	Từ xương
 Frozen	Đóng băng
 Frustum	Hình chóp cụt
 Full	Đầy đủ
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
+How much of it	Bao nhiêu
 Hue turn	Xoay sắc độ
 Humanoid	Hình người
 I-Beam	Con trỏ văn bản
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Gương kẹp theo cạnh
 Mirror the scene	Phản chiếu cảnh
 Mirrored Repeat	Gương lặp lại
 Mix	Trộn
+Mixed with	Trộn với
 Moment (s)	Thời điểm (s)
 More properties	Thêm thuộc tính
 Motion Vectors	Vectơ chuyển động
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Cụm OmniLight3D
 On	Bật
 On Hover	Khi rê chuột
 On contact	Khi chạm
+On top	Phủ lên
 Once	Một lần
 Once (Fast)	Một lần (Nhanh)
 One	Một
@@ -572,7 +579,7 @@ Paste inside	Dán vào trong
 Path	Đường dẫn
 Pausable	Có thể tạm dừng
 Pause or resume the game	Tạm dừng hoặc tiếp tục trò chơi
-Pause the particles	Tạm dừng các hạt
+Pause the movement	Tạm dừng chuyển động
 Performance	Hiệu năng
 Perspective	Phối cảnh
 Phone	Điện thoại
@@ -587,7 +594,7 @@ Play	Phát
 Play a sound	Phát âm thanh
 Play on start	Phát khi bắt đầu
 Play or stop	Phát hoặc dừng
-Play the particles	Phát các hạt
+Play the movement	Phát chuyển động
 Playing	Đang phát
 Plays	Phát
 Point	Điểm
@@ -746,7 +753,7 @@ Spread	Lan rộng
 Spring	Lò xo
 Sprite	Sprite
 Start	Bắt đầu
-Start the particles again	Chạy lại các hạt từ đầu
+Start from the beginning	Bắt đầu lại từ đầu
 Starting…	Đang bắt đầu…
 Starts at	Bắt đầu lúc
 Starts slowly	Bắt đầu chậm

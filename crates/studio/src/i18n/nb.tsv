@@ -106,6 +106,7 @@ Block	Blokk
 Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
+Bone	Bein
 Born in	Fødes i
 Both	Begge
 Both sides	Begge sider
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rask)
 FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (rask)
+Fade in and out	Inn- og uttoning
 Fades with distance	Avtar med avstanden
 Far	Langt
 Field of view	Synsfelt
@@ -317,6 +319,7 @@ Floor hold	Hold på gulvet
 Floor {}	Etasje {}
 Following	Følger
 Following a path	Følger en sti
+Follows	Følger
 Follows smoothly	Følger jevnt
 Font	Skrift
 Forbidden	Forbudt
@@ -330,6 +333,7 @@ Frames per second	Rammer per sekund
 Friction	Friksjon
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellom to handlinger
+From the bone	Fra beinet
 Frozen	Frosset
 Frustum	Frustum
 Full	Full
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+How much of it	Hvor mye
 Hue turn	Fargetonedreining
 Humanoid	Humanoid
 I-Beam	I-stråle
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Speil med klemme til kant
 Mirror the scene	Speil scenen
 Mirrored Repeat	Speil gjentakelse
 Mix	Miks
+Mixed with	Blandet med
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
 Motion Vectors	Bevegelsesvektorer
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D-klynge
 On	På
 On Hover	Ved sveving
 On contact	Ved kontakt
+On top	Oppå
 Once	En gang
 Once (Fast)	En gang (rask)
 One	Én
@@ -572,7 +579,7 @@ Paste inside	Lim inn inni
 Path	Sti
 Pausable	Kan settes på pause
 Pause or resume the game	Sett spillet på pause eller fortsett
-Pause the particles	Sett partiklene på pause
+Pause the movement	Sett bevegelsen på pause
 Performance	Ytelse
 Perspective	Perspektiv
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Spill av
 Play a sound	Spill av en lyd
 Play on start	Spill av ved start
 Play or stop	Spill av eller stopp
-Play the particles	Spill av partiklene
+Play the movement	Spill av bevegelsen
 Playing	Spiller av
 Plays	Spiller
 Point	Punkt
@@ -746,7 +753,7 @@ Spread	Spredning
 Spring	Fjær
 Sprite	Sprite
 Start	Start
-Start the particles again	Start partiklene på nytt
+Start from the beginning	Start på nytt
 Starting…	Starter…
 Starts at	Starter ved
 Starts slowly	Starter langsomt

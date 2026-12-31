@@ -106,6 +106,7 @@ Block	Block
 Blue	Blå
 Body A	Kropp A
 Body B	Kropp B
+Bone	Ben
 Born in	Föds i
 Both	Båda
 Both sides	Båda sidor
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (snabb)
 FSR 2.2 (Slow)	FSR 2.2 (långsam)
 FXAA (Fast)	FXAA (snabb)
+Fade in and out	In- och uttoning
 Fades with distance	Avtar med avståndet
 Far	Avlägsen
 Field of view	Synfält
@@ -317,6 +319,7 @@ Floor hold	Håll kvar på marken
 Floor {}	Våning {}
 Following	Följer
 Following a path	Följer en väg
+Follows	Följer
 Follows smoothly	Följer mjukt
 Font	Typsnitt
 Forbidden	Förbjudet
@@ -330,6 +333,7 @@ Frames per second	Bildrutor per sekund
 Friction	Friktion
 From	Från
 From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
+From the bone	Från benet
 Frozen	Fryst
 Frustum	Stympad pyramid
 Full	Full
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
+How much of it	Hur mycket
 Hue turn	Nyansvridning
 Humanoid	Humanoid
 I-Beam	Textmarkör
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Spegel med kant-klämning
 Mirror the scene	Spegla scenen
 Mirrored Repeat	Spegel med upprepning
 Mix	Blanda
+Mixed with	Blandad med
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
 Motion Vectors	Rörelsevektorer
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D-kluster
 On	På
 On Hover	Vid hovring
 On contact	Vid kontakt
+On top	Ovanpå
 Once	En gång
 Once (Fast)	En gång (snabb)
 One	En
@@ -572,7 +579,7 @@ Paste inside	Klistra in i
 Path	Sökväg
 Pausable	Kan pausas
 Pause or resume the game	Pausa eller återuppta spelet
-Pause the particles	Pausa partiklarna
+Pause the movement	Pausa rörelsen
 Performance	Prestanda
 Perspective	Perspektiv
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Spela
 Play a sound	Spela upp ett ljud
 Play on start	Spela vid start
 Play or stop	Spela eller stoppa
-Play the particles	Spela upp partiklarna
+Play the movement	Spela upp rörelsen
 Playing	Spelar
 Plays	Spelar
 Point	Punkt
@@ -746,7 +753,7 @@ Spread	Spridning
 Spring	Fjäder
 Sprite	Sprite
 Start	Start
-Start the particles again	Starta om partiklarna
+Start from the beginning	Börja om från början
 Starting…	Startar…
 Starts at	Börjar vid
 Starts slowly	Startar långsamt

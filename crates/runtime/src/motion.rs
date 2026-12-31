@@ -22,6 +22,13 @@
 //! | `model_playing` | Whether it moves, `true` by default |
 //! | `model_blend` | Seconds over which a newly named animation takes over from the last one, none by default |
 //! | `model_time` | Seconds into the animation, written by the runtime |
+//! | `model_mix`, `model_mix_amount` | A second animation and how much of it shows (`0` to `1`), such as a run mixed into a walk by the speed; both keep in step, at a pace between theirs |
+//! | `model_over` | An animation on top of the others, such as a wave while it walks; emptied when one that does not repeat ends |
+//! | `model_over_from` | The bone it moves with all that hangs from it, the whole model when empty |
+//! | `model_over_amount` | How much of it shows, `1` by default |
+//! | `model_over_fade` | Seconds in which it comes in and goes out, `0.15` by default |
+//! | `model_over_loop` | Whether it starts again, `false` by default |
+//! | `model_over_time` | Seconds into it, written by the runtime |
 //!
 //! | `PathFollow2D` | Meaning |
 //! |---|---|
@@ -35,7 +42,8 @@
 //! `progress` and `speed` in units, facing along the way with its -Z when `rotates`; its
 //! `h_offset` moves it to the right of the way and `v_offset` up from it.
 //!
-//! A sprite or a model that ends calls its script's `_animation_finished()`; a follower that reaches the end of
+//! A sprite or a model that ends calls its script's `_animation_finished()`, and the animation on
+//! top of a model `_layer_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
 use orbe_core::{Handle, Variant};
@@ -101,6 +109,63 @@ fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
 /// name. The runtime does not read model files, so whoever does tells it.
 pub type ClipLengths = BTreeMap<String, BTreeMap<String, f32>>;
 
+/// How long the animation `name` of the model of `h` lasts, when it is known.
+fn length_of(tree: &SceneTree, h: Handle<Node>, name: &str, clips: &ClipLengths) -> Option<f32> {
+    match tree.property(h, "mesh") {
+        Some(Variant::Str(mesh)) => clips.get(mesh)?.get(name).copied(),
+        _ => None,
+    }
+}
+
+fn word(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
+    match tree.property(h, key) {
+        Some(Variant::Str(text)) => text.clone(),
+        _ => String::new(),
+    }
+}
+
+/// How fast the clock of an animation of `length` seconds goes so that it and the one mixed into
+/// it, which is shown in step, take a time between both of theirs.
+fn mixed_pace(tree: &SceneTree, h: Handle<Node>, length: Option<f32>, clips: &ClipLengths) -> f64 {
+    let amount = number(tree, h, "model_mix_amount", 0.0).clamp(0.0, 1.0);
+    let other = length_of(tree, h, &word(tree, h, "model_mix"), clips);
+    match (length, other) {
+        (Some(one), Some(other)) if one > 0.0 && other > 0.0 => {
+            let (one, other) = (f64::from(one), f64::from(other));
+            one / (one + (other - one) * amount)
+        }
+        _ => 1.0,
+    }
+}
+
+/// Moves the clock of the animation on top of a model's. Says whether it has just ended, which
+/// takes it off.
+fn play_over(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLengths) -> bool {
+    let name = word(tree, h, "model_over");
+    let shown = word(tree, h, "model_over_shown");
+    if name != shown {
+        let _ = tree.set_property(h, "model_over_shown", Variant::Str(name.clone()));
+        if !shown.is_empty() {
+            let _ = tree.set_property(h, "model_over_time", Variant::Float(0.0));
+        }
+    }
+    if name.is_empty() {
+        return false;
+    }
+    let mut time = number(tree, h, "model_over_time", 0.0) + dt;
+    let length = length_of(tree, h, &name, clips);
+    let ended = !flag(tree, h, "model_over_loop", false)
+        && length.is_some_and(|length| time >= f64::from(length));
+    if ended {
+        time = 0.0;
+        for key in ["model_over", "model_over_shown"] {
+            let _ = tree.set_property(h, key, Variant::Str(String::new()));
+        }
+    }
+    let _ = tree.set_property(h, "model_over_time", Variant::Float(time));
+    ended
+}
+
 /// Moves the clock of a model's animation; what it looks like then is worked out when drawn,
 /// which also wraps a looping animation. Says whether one that does not loop has just ended.
 fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLengths) -> bool {
@@ -110,12 +175,9 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
     if name.is_empty() || !flag(tree, h, "model_playing", true) {
         return false;
     }
-    let length = match tree.property(h, "mesh") {
-        Some(Variant::Str(mesh)) => clips.get(mesh).and_then(|c| c.get(name.as_str())).copied(),
-        _ => None,
-    };
     let name = name.clone();
-    let speed = number(tree, h, "model_speed", 1.0);
+    let length = length_of(tree, h, &name, clips);
+    let speed = number(tree, h, "model_speed", 1.0) * mixed_pace(tree, h, length, clips);
     blend_clips(tree, h, &name, dt, speed);
     let mut time = number(tree, h, "model_time", 0.0) + dt * speed;
     let mut ended = false;
@@ -127,29 +189,76 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipLength
             let _ = tree.set_property(h, "model_playing", Variant::Bool(false));
         }
     }
-    let _ = tree.set_property(h, "model_time", Variant::Float(time));
+    for key in ["model_time", "model_shown_time"] {
+        let _ = tree.set_property(h, key, Variant::Float(time));
+    }
     ended
+}
+
+/// What the runtime writes on a model to keep the time of its animations.
+pub const MODEL_CLOCK: [&str; 13] = [
+    "model_time",
+    "model_shown",
+    "model_shown_time",
+    "model_shown_mix",
+    "model_shown_amount",
+    "model_fade",
+    "model_from",
+    "model_from_time",
+    "model_from_mix",
+    "model_from_amount",
+    "model_over_time",
+    "model_over_shown",
+    "model_playing",
+];
+
+/// Moves the animations of the model `h` alone by `dt` seconds, as a running game does, for a
+/// view of them while a scene is edited. Says whether its animation and the one on top ended.
+pub fn advance_model(
+    tree: &mut SceneTree,
+    h: Handle<Node>,
+    dt: f64,
+    clips: &ClipLengths,
+) -> (bool, bool) {
+    let over = play_over(tree, h, dt, clips);
+    (play_model(tree, h, dt, clips), over)
 }
 
 /// Notices a newly named animation and, with `model_blend`, lets it take over gradually: the one
 /// before goes on from where it was while `model_fade` goes from `0` to `1`.
 fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed: f64) {
-    let shown = match tree.property(h, "model_shown") {
-        Some(Variant::Str(shown)) => shown.clone(),
-        _ => String::new(),
-    };
+    let shown = word(tree, h, "model_shown");
     let blend = number(tree, h, "model_blend", 0.0);
+    let time = number(tree, h, "model_time", 0.0);
+    // A script may have said where the new one starts.
+    let moved = time != number(tree, h, "model_shown_time", time);
     if shown != name {
         let _ = tree.set_property(h, "model_shown", Variant::Str(name.to_string()));
         if blend > 0.0 && !shown.is_empty() {
-            let time = number(tree, h, "model_time", 0.0);
-            let _ = tree.set_property(h, "model_from", Variant::Str(shown));
-            let _ = tree.set_property(h, "model_from_time", Variant::Float(time));
+            let _ = tree.set_property(h, "model_from", Variant::Str(shown.clone()));
+            let _ = tree.set_property(
+                h,
+                "model_from_time",
+                Variant::Float(number(tree, h, "model_shown_time", time)),
+            );
+            let mix = word(tree, h, "model_shown_mix");
+            let amount = number(tree, h, "model_shown_amount", 0.0);
+            let _ = tree.set_property(h, "model_from_mix", Variant::Str(mix));
+            let _ = tree.set_property(h, "model_from_amount", Variant::Float(amount));
             let _ = tree.set_property(h, "model_fade", Variant::Float(0.0));
-            let _ = tree.set_property(h, "model_time", Variant::Float(0.0));
         } else {
             let _ = tree.set_property(h, "model_fade", Variant::Float(1.0));
         }
+        if !shown.is_empty() && !moved {
+            let _ = tree.set_property(h, "model_time", Variant::Float(0.0));
+        }
+    }
+    if blend > 0.0 {
+        // What a change that comes next fades from.
+        let mix = word(tree, h, "model_mix");
+        let amount = number(tree, h, "model_mix_amount", 0.0);
+        let _ = tree.set_property(h, "model_shown_mix", Variant::Str(mix));
+        let _ = tree.set_property(h, "model_shown_amount", Variant::Float(amount));
     }
     let fade = number(tree, h, "model_fade", 1.0);
     if fade < 1.0 {
@@ -184,7 +293,12 @@ pub(crate) fn step(
             Some(SPRITE | SPRITE_3D) => animate(tree, h, dt).then_some("_animation_finished"),
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(FOLLOW_3D) => follow_3d(tree, h, dt).then_some("_path_finished"),
-            Some(MESH) => play_model(tree, h, dt, clips).then_some("_animation_finished"),
+            Some(MESH) => {
+                if play_over(tree, h, dt, clips) {
+                    finished.push((h, "_layer_finished"));
+                }
+                play_model(tree, h, dt, clips).then_some("_animation_finished")
+            }
             Some(CAMERA) => {
                 let half = view.map(|(least, most)| (most - least) * 0.5);
                 smooth(tree, h, dt, half);
@@ -948,6 +1062,64 @@ mod tests {
         assert!(step(&mut t, 0.6, &clips, None, &Default::default()).is_empty());
     }
 
+    fn walker() -> (SceneTree, Handle<Node>, ClipLengths) {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let m = t.add_child(t.root(), "M", MESH).unwrap();
+        set(&mut t, m, "mesh", Variant::Str("hero.glb".into()));
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        let lengths = [("walk", 1.0), ("run", 0.5), ("wave", 0.75)];
+        let lengths = lengths.map(|(name, length)| (name.to_string(), length));
+        let clips = ClipLengths::from([("hero.glb".to_string(), BTreeMap::from(lengths))]);
+        (t, m, clips)
+    }
+
+    #[test]
+    fn a_mix_goes_at_a_pace_between_its_animations() {
+        let (mut t, m, clips) = walker();
+        set(&mut t, m, "model_mix", Variant::Str("run".into()));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.25, "all walk");
+        set(&mut t, m, "model_mix_amount", Variant::Float(1.0));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.75, "all run");
+        set(&mut t, m, "model_mix_amount", Variant::Float(0.5));
+        set(&mut t, m, "model_time", Variant::Float(0.0));
+        play_model(&mut t, m, 0.75, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 1.0, "a cycle of 0.75 s");
+        // A change that fades starts from the mix that was shown.
+        set(&mut t, m, "model_blend", Variant::Float(0.5));
+        play_model(&mut t, m, 0.0, &clips);
+        set(&mut t, m, "model_animation", Variant::Str("wave".into()));
+        set(&mut t, m, "model_mix", Variant::Str(String::new()));
+        play_model(&mut t, m, 0.0, &clips);
+        assert_eq!(word(&t, m, "model_from_mix"), "run");
+        assert_eq!(number(&t, m, "model_from_amount", 0.0), 0.5);
+    }
+
+    #[test]
+    fn an_animation_on_top_plays_once_and_comes_off() {
+        let (mut t, m, clips) = walker();
+        let go = |t: &mut SceneTree| step(t, 0.5, &clips, None, &Default::default());
+        assert!(go(&mut t).is_empty());
+        for _ in 0..2 {
+            set(&mut t, m, "model_over", Variant::Str("wave".into()));
+            assert!(go(&mut t).is_empty());
+            assert_eq!(number(&t, m, "model_over_time", 0.0), 0.5);
+            assert_eq!(go(&mut t), [(m, "_layer_finished")]);
+            assert_eq!(word(&t, m, "model_over"), "");
+        }
+        assert_eq!(number(&t, m, "model_time", 0.0), 2.5, "it walks on");
+        set(&mut t, m, "model_over_loop", Variant::Bool(true));
+        set(&mut t, m, "model_over", Variant::Str("wave".into()));
+        for _ in 0..4 {
+            assert!(go(&mut t).is_empty());
+        }
+        // Another in its place starts from its beginning.
+        set(&mut t, m, "model_over", Variant::Str("run".into()));
+        go(&mut t);
+        assert_eq!(number(&t, m, "model_over_time", 0.0), 0.5);
+    }
+
     #[test]
     fn a_new_animation_takes_over_gradually_when_asked_to() {
         let mut t = SceneTree::new("Root", "Node").unwrap();
@@ -969,6 +1141,15 @@ mod tests {
         assert_eq!(number(&t, m, "model_from_time", 0.0), 1.25);
         play_model(&mut t, m, 1.0, &clips);
         assert_eq!(number(&t, m, "model_fade", 0.0), 1.0);
+        // Without a fade a new one starts from its beginning too, or where a script says.
+        set(&mut t, m, "model_blend", Variant::Float(0.0));
+        set(&mut t, m, "model_animation", Variant::Str("walk".into()));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 0.25);
+        set(&mut t, m, "model_animation", Variant::Str("run".into()));
+        set(&mut t, m, "model_time", Variant::Float(3.0));
+        play_model(&mut t, m, 0.25, &clips);
+        assert_eq!(number(&t, m, "model_time", 0.0), 3.25);
     }
 
     #[test]

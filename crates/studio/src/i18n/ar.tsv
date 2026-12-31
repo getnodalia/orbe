@@ -106,6 +106,7 @@ Block	كتلة
 Blue	أزرق
 Body A	الجسم A
 Body B	الجسم B
+Bone	عظمة
 Born in	تولد في
 Both	كلاهما
 Both sides	الجانبان
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (سريع)
 FSR 2.2 (Slow)	FSR 2.2 (بطيء)
 FXAA (Fast)	FXAA (سريع)
+Fade in and out	ظهور وتلاشٍ
 Fades with distance	يضعف مع المسافة
 Far	بعيد
 Field of view	مجال الرؤية
@@ -317,6 +319,7 @@ Floor hold	تثبيت على الأرض
 Floor {}	الطابق {}
 Following	متابعة
 Following a path	متابعة مسار
+Follows	يتبع
 Follows smoothly	يتبع بسلاسة
 Font	الخط
 Forbidden	محظور
@@ -330,6 +333,7 @@ Frames per second	إطارات في الثانية
 Friction	الاحتكاك
 From	من
 From -1 to 1 between two actions	من -1 إلى 1 بين إجراءين
+From the bone	من العظمة
 Frozen	مجمّد
 Frustum	هرم مقطوع
 Full	كامل
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
+How much of it	المقدار
 Hue turn	تدوير الصبغة
 Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	تثبيت المرآة عند الحافة
 Mirror the scene	عكس المشهد
 Mirrored Repeat	تكرار بالمرآة
 Mix	مزج
+Mixed with	ممزوجة مع
 Moment (s)	العزم (ث)
 More properties	مزيد من الخصائص
 Motion Vectors	متجهات الحركة
@@ -525,6 +531,7 @@ OmniLight3D Cluster	عنقود OmniLight3D
 On	تشغيل
 On Hover	عند التمرير
 On contact	عند التلامس
+On top	في الأعلى
 Once	مرة واحدة
 Once (Fast)	مرة واحدة (سريع)
 One	واحد
@@ -572,7 +579,7 @@ Paste inside	لصق داخل
 Path	المسار
 Pausable	قابل للإيقاف المؤقت
 Pause or resume the game	إيقاف اللعبة مؤقتًا أو استئنافها
-Pause the particles	إيقاف الجسيمات مؤقتًا
+Pause the movement	إيقاف الحركة مؤقتًا
 Performance	الأداء
 Perspective	منظور
 Phone	الهاتف
@@ -587,7 +594,7 @@ Play	تشغيل
 Play a sound	تشغيل صوت
 Play on start	تشغيل عند البدء
 Play or stop	تشغيل أو إيقاف
-Play the particles	تشغيل الجسيمات
+Play the movement	تشغيل الحركة
 Playing	قيد التشغيل
 Plays	يُشغَّل
 Point	نقطة
@@ -746,7 +753,7 @@ Spread	الانتشار
 Spring	نابض
 Sprite	سبرايت
 Start	بدء
-Start the particles again	بدء الجسيمات من جديد
+Start from the beginning	البدء من البداية
 Starting…	جارٍ البدء…
 Starts at	يبدأ عند
 Starts slowly	يبدأ ببطء

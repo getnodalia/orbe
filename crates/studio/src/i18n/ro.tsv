@@ -106,6 +106,7 @@ Block	Bloc
 Blue	Albastru
 Body A	Corpul A
 Body B	Corpul B
+Bone	Os
 Born in	Apar în
 Both	Ambele
 Both sides	Ambele părți
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rapid)
 FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapid)
+Fade in and out	Intrare și ieșire
 Fades with distance	Slăbește cu distanța
 Far	Îndepărtat
 Field of view	Câmp vizual
@@ -317,6 +319,7 @@ Floor hold	Menținere la sol
 Floor {}	Etajul {}
 Following	Urmează
 Following a path	Urmează o cale
+Follows	Urmează
 Follows smoothly	Urmează fin
 Font	Font
 Forbidden	Interzis
@@ -330,6 +333,7 @@ Frames per second	Cadre pe secundă
 Friction	Frecare
 From	De la
 From -1 to 1 between two actions	De la -1 la 1 între două acțiuni
+From the bone	De la osul
 Frozen	Înghețat
 Frustum	Trunchi de piramidă
 Full	Complet
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
+How much of it	Cât
 Hue turn	Rotirea nuanței
 Humanoid	Umanoid
 I-Beam	Cursor de text
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Oglindă cu fixare la margine
 Mirror the scene	Reflectă scena
 Mirrored Repeat	Oglindă repetată
 Mix	Amestecă
+Mixed with	Amestecată cu
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
 Motion Vectors	Vectori de mișcare
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Pornit
 On Hover	La trecerea cursorului
 On contact	La contact
+On top	Deasupra
 Once	Odată
 Once (Fast)	Odată (rapid)
 One	Unu
@@ -572,7 +579,7 @@ Paste inside	Lipește în interior
 Path	Cale
 Pausable	Poate fi pus pe pauză
 Pause or resume the game	Pune jocul în pauză sau reia-l
-Pause the particles	Pune particulele pe pauză
+Pause the movement	Oprește mișcarea
 Performance	Performanță
 Perspective	Perspectivă
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Redă
 Play a sound	Redă un sunet
 Play on start	Redă la pornire
 Play or stop	Redă sau oprește
-Play the particles	Redă particulele
+Play the movement	Pornește mișcarea
 Playing	Se redă
 Plays	Redă
 Point	Punct
@@ -746,7 +753,7 @@ Spread	Răspândire
 Spring	Arc
 Sprite	Sprite
 Start	Start
-Start the particles again	Repornește particulele
+Start from the beginning	Ia de la început
 Starting…	Se pornește…
 Starts at	Începe la
 Starts slowly	Începe lent

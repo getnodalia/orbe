@@ -106,6 +106,7 @@ Block	Блок
 Blue	Плава
 Body A	Тело A
 Body B	Тело B
+Bone	Кост
 Born in	Настају у
 Both	Оба
 Both sides	Обе стране
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (брзо)
 FSR 2.2 (Slow)	FSR 2.2 (споро)
 FXAA (Fast)	FXAA (брзо)
+Fade in and out	Улаз и излаз
 Fades with distance	Слаби са удаљеношћу
 Far	Далеко
 Field of view	Видно поље
@@ -317,6 +319,7 @@ Floor hold	Задржавање на поду
 Floor {}	Спрат {}
 Following	Прати
 Following a path	Прати путању
+Follows	Прати
 Follows smoothly	Глатко прати
 Font	Фонт
 Forbidden	Забрањено
@@ -330,6 +333,7 @@ Frames per second	Кадрова у секунди
 Friction	Трење
 From	Од
 From -1 to 1 between two actions	Од -1 до 1 између две радње
+From the bone	Од кости
 Frozen	Замрзнуто
 Frustum	Пресек пирамиде
 Full	Пун
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Промена величине водоравно
 Horizontal Split	Водоравна подела
 Host a game that others can join	Покрените игру којој други могу да се придруже
+How much of it	Колико
 Hue turn	Закрет нијансе
 Humanoid	Хуманоидни
 I-Beam	I-греда
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Огледало са закључавањем на иви�
 Mirror the scene	Одраз сцене
 Mirrored Repeat	Огледало са понављањем
 Mix	Мешај
+Mixed with	Помешано са
 Moment (s)	Тренутак (s)
 More properties	Више својстава
 Motion Vectors	Вектори кретања
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Кластер OmniLight3D
 On	Укључено
 On Hover	При преласку мишем
 On contact	При додиру
+On top	Преко
 Once	Једном
 Once (Fast)	Једном (брзо)
 One	Један
@@ -572,7 +579,7 @@ Paste inside	Залепи унутра
 Path	Путања
 Pausable	Може да се паузира
 Pause or resume the game	Паузирај или настави игру
-Pause the particles	Паузирај честице
+Pause the movement	Паузирај кретање
 Performance	Перформансе
 Perspective	Перспектива
 Phone	Телефон
@@ -587,7 +594,7 @@ Play	Пусти
 Play a sound	Пусти звук
 Play on start	Пусти при покретању
 Play or stop	Пусти или заустави
-Play the particles	Покрени честице
+Play the movement	Пусти кретање
 Playing	Пушта се
 Plays	Пушта
 Point	Тачка
@@ -746,7 +753,7 @@ Spread	Ширење
 Spring	Опруга
 Sprite	Спрајт
 Start	Почетак
-Start the particles again	Покрени честице испочетка
+Start from the beginning	Крени испочетка
 Starting…	Покреће се…
 Starts at	Почиње на
 Starts slowly	Почиње споро

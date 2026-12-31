@@ -106,6 +106,7 @@ Block	Blok
 Blue	Biru
 Body A	Benda A
 Body B	Benda B
+Bone	Tulang
 Born in	Lahir di
 Both	Keduanya
 Both sides	Kedua sisi
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Cepat)
 FSR 2.2 (Slow)	FSR 2.2 (Lambat)
 FXAA (Fast)	FXAA (Cepat)
+Fade in and out	Muncul dan pudar
 Fades with distance	Memudar menurut jarak
 Far	Jauh
 Field of view	Sudut pandang
@@ -317,6 +319,7 @@ Floor hold	Tahan di lantai
 Floor {}	Lantai {}
 Following	Mengikuti
 Following a path	Mengikuti jalur
+Follows	Mengikuti
 Follows smoothly	Mengikuti dengan halus
 Font	Font
 Forbidden	Dilarang
@@ -330,6 +333,7 @@ Frames per second	Bingkai per detik
 Friction	Gesekan
 From	Dari
 From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
+From the bone	Dari tulang
 Frozen	Dibekukan
 Frustum	Frustum
 Full	Penuh
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
 Host a game that others can join	Buat game yang bisa diikuti orang lain
+How much of it	Seberapa banyak
 Hue turn	Putaran rona
 Humanoid	Humanoid
 I-Beam	Kursor teks
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Cermin Jepit ke tepi
 Mirror the scene	Pantulkan adegan
 Mirrored Repeat	Ulang cermin
 Mix	Campur
+Mixed with	Dicampur dengan
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
 Motion Vectors	Vektor gerak
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Kluster OmniLight3D
 On	Nyala
 On Hover	Saat disorot
 On contact	Saat bersentuhan
+On top	Di atasnya
 Once	Sekali
 Once (Fast)	Sekali (Cepat)
 One	Satu
@@ -572,7 +579,7 @@ Paste inside	Tempel di dalam
 Path	Jalur
 Pausable	Dapat dijeda
 Pause or resume the game	Jeda atau lanjutkan permainan
-Pause the particles	Jeda partikel
+Pause the movement	Jeda gerakan
 Performance	Performa
 Perspective	Perspektif
 Phone	Ponsel
@@ -587,7 +594,7 @@ Play	Putar
 Play a sound	Putar suara
 Play on start	Putar saat mulai
 Play or stop	Putar atau hentikan
-Play the particles	Putar partikel
+Play the movement	Putar gerakan
 Playing	Memutar
 Plays	Memutar
 Point	Titik
@@ -746,7 +753,7 @@ Spread	Sebaran
 Spring	Pegas
 Sprite	Sprite
 Start	Mulai
-Start the particles again	Mulai ulang partikel
+Start from the beginning	Mulai dari awal
 Starting…	Memulai…
 Starts at	Mulai pada
 Starts slowly	Mulai perlahan

@@ -210,3 +210,40 @@ fn a_bone_attachment_follows_the_bone_of_its_parent() {
         .unwrap();
     assert_eq!(across(&tree), 2.0);
 }
+
+#[test]
+fn an_animation_on_top_comes_in_and_goes_out() {
+    let mut tree = scene();
+    let model = Model3d::read(ARM.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let body = tree.child_named(tree.root(), "A").unwrap();
+    let held = tree.add_child(body, "Held", "BoneAttachment3D").unwrap();
+    let thing = tree.add_child(held, "Thing", "MeshInstance3D").unwrap();
+    for (h, key, value) in [
+        (held, "bone_name", "hand"),
+        (thing, "mesh", "cube"),
+        (body, "model_over", "reach"),
+        (body, "model_over_from", "hand"),
+    ] {
+        tree.set_property(h, key, Variant::from(value)).unwrap();
+    }
+    tree.set_property(body, "model_over_fade", Variant::Float(0.5))
+        .unwrap();
+    let mut across = |time: f64| {
+        tree.set_property(body, "model_over_time", Variant::Float(time))
+            .unwrap();
+        let s = build_scene3d_with(&tree, &models);
+        let o = s.objects.iter().find(|o| o.source == Some(thing)).unwrap();
+        o.world.transform_point(Vec3::ZERO).x
+    };
+    // The clip takes the hand from one to three in a second; it shows wholly at its middle.
+    let near = |a: f32, b: f32| assert!((a - b).abs() < 1e-5, "{a} is not {b}");
+    near(across(0.0), 0.0);
+    let (quarter, half) = (across(0.25), across(0.5));
+    assert!(
+        half > 0.0 && quarter > 0.0 && quarter < half,
+        "{quarter} {half}"
+    );
+    near(across(1.0), 0.0);
+}

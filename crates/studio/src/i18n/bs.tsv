@@ -106,6 +106,7 @@ Block	Blok
 Blue	Plava
 Body A	Tijelo A
 Body B	Tijelo B
+Bone	Kost
 Born in	Nastaju u
 Both	Oba
 Both sides	Obje strane
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (brzo)
 FSR 2.2 (Slow)	FSR 2.2 (sporo)
 FXAA (Fast)	FXAA (brzo)
+Fade in and out	Ulaz i izlaz
 Fades with distance	Slabi s udaljenošću
 Far	Daleko
 Field of view	Vidno polje
@@ -317,6 +319,7 @@ Floor hold	Zadržavanje poda
 Floor {}	Sprat {}
 Following	Praćenje
 Following a path	Praćenje putanje
+Follows	Prati
 Follows smoothly	Glatko prati
 Font	Font
 Forbidden	Zabranjeno
@@ -330,6 +333,7 @@ Frames per second	Kadrova u sekundi
 Friction	Trenje
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 između dvije radnje
+From the bone	Od kosti
 Frozen	Zamrznuto
 Frustum	Odsječena piramida
 Full	Puno
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
+How much of it	Koliko
 Hue turn	Zakret nijanse
 Humanoid	Humanoid
 I-Beam	I-greda
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Ogledalo pritisnuto do ivice
 Mirror the scene	Odraz scene
 Mirrored Repeat	Ponavljanje ogledalom
 Mix	Miješanje
+Mixed with	Miješano sa
 Moment (s)	Moment (s)
 More properties	Više svojstava
 Motion Vectors	Vektori kretanja
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
 On Hover	Pri lebdenju
 On contact	Pri dodiru
+On top	Preko
 Once	Jednom
 Once (Fast)	Jednom (brzo)
 One	Jedan
@@ -572,7 +579,7 @@ Paste inside	Zalijepi unutra
 Path	Putanja
 Pausable	Može se pauzirati
 Pause or resume the game	Pauziraj ili nastavi igru
-Pause the particles	Pauziraj čestice
+Pause the movement	Pauziraj kretanje
 Performance	Performanse
 Perspective	Perspektiva
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Reprodukuj
 Play a sound	Reprodukuj zvuk
 Play on start	Reprodukuj pri pokretanju
 Play or stop	Reprodukuj ili zaustavi
-Play the particles	Pokreni čestice
+Play the movement	Pokreni kretanje
 Playing	Reprodukuje se
 Plays	Reprodukuje
 Point	Tačka
@@ -746,7 +753,7 @@ Spread	Raspršenje
 Spring	Opruga
 Sprite	Sprajt
 Start	Početak
-Start the particles again	Pokreni čestice ispočetka
+Start from the beginning	Pokreni ispočetka
 Starting…	Pokretanje…
 Starts at	Počinje u
 Starts slowly	Počinje sporo

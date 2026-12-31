@@ -106,6 +106,7 @@ Block	Blok
 Blue	Niebieski
 Body A	Ciało A
 Body B	Ciało B
+Bone	Kość
 Born in	Powstają w
 Both	Oba
 Both sides	Obie strony
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (szybki)
 FSR 2.2 (Slow)	FSR 2.2 (wolny)
 FXAA (Fast)	FXAA (szybki)
+Fade in and out	Wejście i wyjście
 Fades with distance	Słabnie z odległością
 Far	Daleko
 Field of view	Pole widzenia
@@ -317,6 +319,7 @@ Floor hold	Trzymaj na podłodze
 Floor {}	Piętro {}
 Following	Podąża
 Following a path	Podąża za ścieżką
+Follows	Podąża za
 Follows smoothly	Podąża płynnie
 Font	Czcionka
 Forbidden	Zabronione
@@ -330,6 +333,7 @@ Frames per second	Klatki na sekundę
 Friction	Tarcie
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 między dwiema akcjami
+From the bone	Od kości
 Frozen	Zamrożony
 Frustum	Ostrosłup ścięty
 Full	Pełny
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Zmiana rozmiaru w poziomie
 Horizontal Split	Podział poziomy
 Host a game that others can join	Załóż grę, do której inni mogą dołączyć
+How much of it	Ile
 Hue turn	Obrót barwy
 Humanoid	Humanoidalny
 I-Beam	Kursor tekstowy
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Lustro, przycinanie do krawędzi
 Mirror the scene	Odbijaj scenę
 Mirrored Repeat	Lustrzane powtarzanie
 Mix	Mieszanie
+Mixed with	Zmieszana z
 Moment (s)	Moment (s)
 More properties	Więcej właściwości
 Motion Vectors	Wektory ruchu
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Klaster OmniLight3D
 On	Włączony
 On Hover	Po najechaniu
 On contact	Przy zetknięciu
+On top	Na wierzchu
 Once	Raz
 Once (Fast)	Raz (szybki)
 One	Jeden
@@ -572,7 +579,7 @@ Paste inside	Wklej do środka
 Path	Ścieżka
 Pausable	Można wstrzymać
 Pause or resume the game	Wstrzymaj lub wznów grę
-Pause the particles	Wstrzymaj cząsteczki
+Pause the movement	Wstrzymaj ruch
 Performance	Wydajność
 Perspective	Perspektywa
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Odtwórz
 Play a sound	Odtwórz dźwięk
 Play on start	Odtwórz na starcie
 Play or stop	Odtwórz lub zatrzymaj
-Play the particles	Odtwórz cząsteczki
+Play the movement	Odtwórz ruch
 Playing	Odtwarzanie
 Plays	Odtwarza
 Point	Punkt
@@ -746,7 +753,7 @@ Spread	Rozproszenie
 Spring	Sprężyna
 Sprite	Sprite
 Start	Start
-Start the particles again	Uruchom cząsteczki od nowa
+Start from the beginning	Zacznij od początku
 Starting…	Uruchamianie…
 Starts at	Zaczyna się od
 Starts slowly	Zaczyna wolno

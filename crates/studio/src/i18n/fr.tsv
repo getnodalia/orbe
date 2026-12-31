@@ -106,6 +106,7 @@ Block	Bloc
 Blue	Bleu
 Body A	Corps A
 Body B	Corps B
+Bone	Os
 Born in	Naissent dans
 Both	Les deux
 Both sides	Les deux côtés
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rapide)
 FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapide)
+Fade in and out	Entrée et sortie
 Fades with distance	S’atténue avec la distance
 Far	Lointain
 Field of view	Champ de vision
@@ -317,6 +319,7 @@ Floor hold	Maintien au sol
 Floor {}	Étage {}
 Following	Suivi
 Following a path	Suivre un chemin
+Follows	Suit
 Follows smoothly	Suit en douceur
 Font	Police
 Forbidden	Interdit
@@ -330,6 +333,7 @@ Frames per second	Images par seconde
 Friction	Frottement
 From	De
 From -1 to 1 between two actions	De -1 à 1 entre deux actions
+From the bone	À partir de l’os
 Frozen	Figé
 Frustum	Tronc de pyramide
 Full	Plein
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Redimensionnement horizontal
 Horizontal Split	Division horizontale
 Host a game that others can join	Héberger une partie que d'autres peuvent rejoindre
+How much of it	Quantité
 Hue turn	Rotation de teinte
 Humanoid	Humanoïde
 I-Beam	Curseur I
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Miroir, bord serré
 Mirror the scene	Refléter la scène
 Mirrored Repeat	Répétition en miroir
 Mix	Mélange
+Mixed with	Mélangée avec
 Moment (s)	Moment (s)
 More properties	Plus de propriétés
 Motion Vectors	Vecteurs de mouvement
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Activé
 On Hover	Au survol
 On contact	Au contact
+On top	Par-dessus
 Once	Une fois
 Once (Fast)	Une fois (rapide)
 One	Un
@@ -572,7 +579,7 @@ Paste inside	Coller à l'intérieur
 Path	Chemin
 Pausable	Peut être mis en pause
 Pause or resume the game	Mettre le jeu en pause ou le reprendre
-Pause the particles	Mettre les particules en pause
+Pause the movement	Mettre le mouvement en pause
 Performance	Performances
 Perspective	Perspective
 Phone	Téléphone
@@ -587,7 +594,7 @@ Play	Lecture
 Play a sound	Jouer un son
 Play on start	Lire au démarrage
 Play or stop	Lire ou arrêter
-Play the particles	Animer les particules
+Play the movement	Lancer le mouvement
 Playing	En lecture
 Plays	Joue
 Point	Point
@@ -746,7 +753,7 @@ Spread	Dispersion
 Spring	Ressort
 Sprite	Sprite
 Start	Début
-Start the particles again	Relancer les particules
+Start from the beginning	Reprendre au début
 Starting…	Démarrage…
 Starts at	Commence à
 Starts slowly	Démarre lentement

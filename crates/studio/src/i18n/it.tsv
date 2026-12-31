@@ -106,6 +106,7 @@ Block	Blocco
 Blue	Blu
 Body A	Corpo A
 Body B	Corpo B
+Bone	Osso
 Born in	Nascono in
 Both	Entrambi
 Both sides	Entrambi i lati
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Veloce)
 FSR 2.2 (Slow)	FSR 2.2 (Lento)
 FXAA (Fast)	FXAA (Veloce)
+Fade in and out	Entrata e uscita
 Fades with distance	Si attenua con la distanza
 Far	Lontano
 Field of view	Campo visivo
@@ -317,6 +319,7 @@ Floor hold	Mantieni a terra
 Floor {}	Piano {}
 Following	Seguendo
 Following a path	Segue un percorso
+Follows	Segue
 Follows smoothly	Segue in modo fluido
 Font	Carattere
 Forbidden	Vietato
@@ -330,6 +333,7 @@ Frames per second	Fotogrammi al secondo
 Friction	Attrito
 From	Da
 From -1 to 1 between two actions	Da -1 a 1 tra due azioni
+From the bone	Dall’osso
 Frozen	Bloccato
 Frustum	Frustum
 Full	Completo
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Ridimensiona orizzontale
 Horizontal Split	Divisione orizzontale
 Host a game that others can join	Ospita una partita a cui altri possono unirsi
+How much of it	Quanto
 Hue turn	Rotazione di tonalità
 Humanoid	Umanoide
 I-Beam	Cursore a I
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Specchio, blocca al bordo
 Mirror the scene	Rifletti la scena
 Mirrored Repeat	Ripetizione speculare
 Mix	Mix
+Mixed with	Mescolata con
 Moment (s)	Momento (s)
 More properties	Altre proprietà
 Motion Vectors	Vettori di movimento
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Attivo
 On Hover	Al passaggio del mouse
 On contact	Al contatto
+On top	Sopra
 Once	Una volta
 Once (Fast)	Una volta (veloce)
 One	Uno
@@ -572,7 +579,7 @@ Paste inside	Incolla dentro
 Path	Percorso
 Pausable	Sospendibile
 Pause or resume the game	Metti in pausa o riprendi il gioco
-Pause the particles	Metti in pausa le particelle
+Pause the movement	Metti in pausa il movimento
 Performance	Prestazioni
 Perspective	Prospettiva
 Phone	Telefono
@@ -587,7 +594,7 @@ Play	Riproduci
 Play a sound	Riproduci un suono
 Play on start	Riproduci all'avvio
 Play or stop	Riproduci o ferma
-Play the particles	Riproduci le particelle
+Play the movement	Riproduci il movimento
 Playing	In riproduzione
 Plays	Riproduce
 Point	Punto
@@ -746,7 +753,7 @@ Spread	Diffusione
 Spring	Molla
 Sprite	Sprite
 Start	Inizio
-Start the particles again	Riavvia le particelle
+Start from the beginning	Ricomincia dall’inizio
 Starting…	Avvio…
 Starts at	Inizia a
 Starts slowly	Inizia lentamente

@@ -106,6 +106,7 @@ Block	Blok
 Blue	Modrá
 Body A	Těleso A
 Body B	Těleso B
+Bone	Kost
 Born in	Vznikají v
 Both	Obě
 Both sides	Obě strany
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rychlé)
 FSR 2.2 (Slow)	FSR 2.2 (pomalé)
 FXAA (Fast)	FXAA (rychlé)
+Fade in and out	Náběh a doznění
 Fades with distance	Slábne se vzdáleností
 Far	Daleko
 Field of view	Zorné pole
@@ -317,6 +319,7 @@ Floor hold	Držet na zemi
 Floor {}	Patro {}
 Following	Následování
 Following a path	Následování cesty
+Follows	Sleduje
 Follows smoothly	Plynule následuje
 Font	Písmo
 Forbidden	Zakázáno
@@ -330,6 +333,7 @@ Frames per second	Snímků za sekundu
 Friction	Tření
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
+From the bone	Od kosti
 Frozen	Zmrazeno
 Frustum	Komolý jehlan
 Full	Plné
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
+How much of it	Kolik
 Hue turn	Posun odstínu
 Humanoid	Humanoid
 I-Beam	Textový kurzor
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	Zrcadlově ořezat k hraně
 Mirror the scene	Zrcadlit scénu
 Mirrored Repeat	Zrcadlově opakovat
 Mix	Směs
+Mixed with	Smícháno s
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
 Motion Vectors	Vektory pohybu
@@ -525,6 +531,7 @@ OmniLight3D Cluster	Shluk OmniLight3D
 On	Zapnuto
 On Hover	Při přejetí myší
 On contact	Při dotyku
+On top	Navrch
 Once	Jednou
 Once (Fast)	Jednou (rychlé)
 One	Jedna
@@ -572,7 +579,7 @@ Paste inside	Vložit dovnitř
 Path	Cesta
 Pausable	Lze pozastavit
 Pause or resume the game	Pozastavit nebo obnovit hru
-Pause the particles	Pozastavit částice
+Pause the movement	Pozastavit pohyb
 Performance	Výkon
 Perspective	Perspektiva
 Phone	Telefon
@@ -587,7 +594,7 @@ Play	Přehrát
 Play a sound	Přehrát zvuk
 Play on start	Přehrát při spuštění
 Play or stop	Přehrát nebo zastavit
-Play the particles	Spustit částice
+Play the movement	Spustit pohyb
 Playing	Přehrává se
 Plays	Přehrává
 Point	Bod
@@ -746,7 +753,7 @@ Spread	Rozptyl
 Spring	Pružina
 Sprite	Sprite
 Start	Start
-Start the particles again	Spustit částice znovu
+Start from the beginning	Spustit od začátku
 Starting…	Spouštění…
 Starts at	Začíná na
 Starts slowly	Začíná pomalu

@@ -2188,16 +2188,20 @@ impl Studio {
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                let clips: Vec<&str> = match tree.property(h, "mesh") {
-                    Some(Variant::Str(path)) => self
-                        .assets
-                        .models()
-                        .get(path)
-                        .map(|m| m.rig.clips.iter().map(|c| c.name.as_str()).collect())
-                        .unwrap_or_default(),
-                    _ => Vec::new(),
+                // An attachment follows a bone of what it hangs from.
+                let holds = match node.kind() {
+                    "BoneAttachment3D" => node.parent().unwrap_or(h),
+                    _ => h,
                 };
-                inspector::show(ui, look, (own, tree), h, node.kind(), &clips, actions);
+                let model = match tree.property(holds, "mesh") {
+                    Some(Variant::Str(path)) => self.assets.models().get(path),
+                    _ => None,
+                };
+                let names = model.map_or_else(Default::default, |m| inspector::Names {
+                    clips: m.rig.clips.iter().map(|c| c.name.as_str()).collect(),
+                    bones: m.rig.node_names().filter(|n| !n.is_empty()).collect(),
+                });
+                inspector::show(ui, look, (own, tree), h, node.kind(), &names, actions);
                 signals::show(
                     ui,
                     look,
@@ -2329,17 +2333,17 @@ impl Studio {
         copy
     }
 
-    /// What stops and starts the particles of the scene, at the end of the row.
+    /// What stops and starts what moves in the scene, at the end of the row.
     fn particle_buttons(&mut self, ui: &mut Ui, look: &Look) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let again = tr("Start the particles again");
+            let again = tr("Start from the beginning");
             if glyph::button(ui, look, "refresh", "", &again, true, false).clicked() {
                 self.live.restart();
                 self.live.running = true;
             }
             let (icon, hint) = match self.live.running {
-                true => ("pause", "Pause the particles"),
-                false => ("play", "Play the particles"),
+                true => ("pause", "Pause the movement"),
+                false => ("play", "Play the movement"),
             };
             if glyph::button(ui, look, icon, "", &tr(hint), true, false).clicked() {
                 self.live.running = !self.live.running;
@@ -2347,7 +2351,8 @@ impl Studio {
         });
     }
 
-    /// The scene with its particles where they are now, while it is edited and has any.
+    /// The scene with its particles, and the picked model, where they are now, while it is edited
+    /// and has any.
     fn moving_particles(
         &mut self,
         shown: Option<&SceneTree>,
@@ -2359,7 +2364,12 @@ impl Studio {
         let tree = shown.unwrap_or(self.editor.tree());
         let of = (self.editor.revision(), self.preview.generation());
         let (now, focused) = ctx.input(|i| (i.time, i.focused));
-        let live = self.live.at(tree, of, now)?;
+        let live = {
+            let models = self.assets.models();
+            let picked = self.editor.selection();
+            self.live
+                .at(tree, of, picked, &|| models.clip_lengths(), now)?
+        };
         // Nothing moves behind another window.
         if self.live.running && focused {
             ctx.request_repaint_after(self.live.wait());

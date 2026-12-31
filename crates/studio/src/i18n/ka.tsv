@@ -106,6 +106,7 @@ Block	ბლოკი
 Blue	ლურჯი
 Body A	სხეული A
 Body B	სხეული B
+Bone	ძვალი
 Born in	ჩნდება აქ
 Both	ორივე
 Both sides	ორივე მხარე
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (სწრაფი)
 FSR 2.2 (Slow)	FSR 2.2 (ნელი)
 FXAA (Fast)	FXAA (სწრაფი)
+Fade in and out	გამოჩენა და გაქრობა
 Fades with distance	სუსტდება მანძილთან ერთად
 Far	შორი
 Field of view	ხედვის კუთხე
@@ -317,6 +319,7 @@ Floor hold	იატაკზე დაჭერა
 Floor {}	სართული {}
 Following	მიყოლა
 Following a path	გზის მიყოლა
+Follows	მიჰყვება
 Follows smoothly	რბილად მიჰყვება
 Font	შრიფტი
 Forbidden	აკრძალულია
@@ -330,6 +333,7 @@ Frames per second	კადრი წამში
 Friction	ხახუნი
 From	დან
 From -1 to 1 between two actions	-1-დან 1-მდე ორ მოქმედებას შორის
+From the bone	ძვლიდან
 Frozen	გაყინული
 Frustum	ხედვის არე
 Full	სრული
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	ჰორიზონტალური ზომის შეცვლა
 Horizontal Split	ჰორიზონტალური გაყოფა
 Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
+How much of it	რამდენად
 Hue turn	ტონის ბრუნვა
 Humanoid	ჰუმანოიდი
 I-Beam	I-სხივი
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	სარკისებური კიდეზე შე
 Mirror the scene	სცენის არეკვლა
 Mirrored Repeat	სარკისებური გამეორება
 Mix	შერევა
+Mixed with	შერეულია
 Moment (s)	მომენტი (წმ)
 More properties	მეტი თვისება
 Motion Vectors	მოძრაობის ვექტორები
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D კლასტერი
 On	ჩართული
 On Hover	მაუსის მოტანისას
 On contact	შეხებისას
+On top	ზემოდან
 Once	ერთხელ
 Once (Fast)	ერთხელ (სწრაფი)
 One	ერთი
@@ -572,7 +579,7 @@ Paste inside	ჩასმა შიგნით
 Path	გზა
 Pausable	შეჩერებადი
 Pause or resume the game	თამაშის შეჩერება ან გაგრძელება
-Pause the particles	ნაწილაკების შეჩერება
+Pause the movement	მოძრაობის შეჩერება
 Performance	წარმადობა
 Perspective	პერსპექტივა
 Phone	ტელეფონი
@@ -587,7 +594,7 @@ Play	დაკვრა
 Play a sound	ხმის დაკვრა
 Play on start	დაკვრა დაწყებისას
 Play or stop	დაკვრა ან გაჩერება
-Play the particles	ნაწილაკების გაშვება
+Play the movement	მოძრაობის გაშვება
 Playing	იკვრება
 Plays	უკრავს
 Point	წერტილი
@@ -746,7 +753,7 @@ Spread	გაფანტვა
 Spring	ზამბარა
 Sprite	სპრაიტი
 Start	დაწყება
-Start the particles again	ნაწილაკების თავიდან გაშვება
+Start from the beginning	თავიდან დაწყება
 Starting…	იწყება…
 Starts at	იწყება
 Starts slowly	ნელა იწყება

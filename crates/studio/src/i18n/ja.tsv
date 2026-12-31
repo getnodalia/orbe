@@ -106,6 +106,7 @@ Block	ブロック
 Blue	青
 Body A	物体A
 Body B	物体B
+Bone	ボーン
 Born in	発生場所
 Both	両方
 Both sides	両面
@@ -288,6 +289,7 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0（高速）
 FSR 2.2 (Slow)	FSR 2.2（低速）
 FXAA (Fast)	FXAA（高速）
+Fade in and out	フェードイン・アウト
 Fades with distance	距離で弱まる
 Far	遠方
 Field of view	視野角
@@ -317,6 +319,7 @@ Floor hold	床で保持
 Floor {}	{} 階
 Following	追従
 Following a path	パスに沿って追従
+Follows	追従先
 Follows smoothly	滑らかに追従
 Font	フォント
 Forbidden	禁止
@@ -330,6 +333,7 @@ Frames per second	毎秒フレーム数
 Friction	摩擦
 From	開始
 From -1 to 1 between two actions	2つのアクション間の -1 から 1
+From the bone	起点のボーン
 Frozen	凍結
 Frustum	視錐台
 Full	全体
@@ -368,6 +372,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
+How much of it	割合
 Hue turn	色相の回転
 Humanoid	ヒューマノイド
 I-Beam	Iビーム
@@ -474,6 +479,7 @@ Mirror Clamp to Edge	ミラー（端で固定）
 Mirror the scene	シーンを映す
 Mirrored Repeat	ミラーリピート
 Mix	ミックス
+Mixed with	混ぜる相手
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
 Motion Vectors	モーションベクトル
@@ -525,6 +531,7 @@ OmniLight3D Cluster	OmniLight3D クラスター
 On	オン
 On Hover	ホバー時
 On contact	接触時
+On top	上に重ねる
 Once	一度
 Once (Fast)	一度（高速）
 One	1
@@ -572,7 +579,7 @@ Paste inside	内側に貼り付け
 Path	パス
 Pausable	一時停止可能
 Pause or resume the game	ゲームを一時停止または再開する
-Pause the particles	パーティクルを一時停止
+Pause the movement	動きを一時停止
 Performance	パフォーマンス
 Perspective	透視投影
 Phone	電話
@@ -587,7 +594,7 @@ Play	再生
 Play a sound	サウンドを再生
 Play on start	開始時に再生
 Play or stop	再生または停止
-Play the particles	パーティクルを再生
+Play the movement	動きを再生
 Playing	再生中
 Plays	再生する
 Point	点
@@ -746,7 +753,7 @@ Spread	広がり
 Spring	スプリング
 Sprite	スプライト
 Start	開始
-Start the particles again	パーティクルを最初から再生
+Start from the beginning	最初から再生
 Starting…	開始中…
 Starts at	開始位置
 Starts slowly	ゆっくり開始
