@@ -570,6 +570,7 @@ Paste inside	内側に貼り付け
 Path	パス
 Pausable	一時停止可能
 Pause or resume the game	ゲームを一時停止または再開する
+Pause the particles	パーティクルを一時停止
 Performance	パフォーマンス
 Perspective	透視投影
 Phone	電話
@@ -584,6 +585,7 @@ Play	再生
 Play a sound	サウンドを再生
 Play on start	開始時に再生
 Play or stop	再生または停止
+Play the particles	パーティクルを再生
 Playing	再生中
 Plays	再生する
 Point	点
@@ -738,6 +740,7 @@ Spread	広がり
 Spring	スプリング
 Sprite	スプライト
 Start	開始
+Start the particles again	パーティクルを最初から再生
 Starting…	開始中…
 Starts at	開始位置
 Starts slowly	ゆっくり開始

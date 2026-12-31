@@ -570,6 +570,7 @@ Paste inside	Beillesztés belülre
 Path	Útvonal
 Pausable	Szüneteltethető
 Pause or resume the game	A játék szüneteltetése vagy folytatása
+Pause the particles	Részecskék szüneteltetése
 Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
@@ -584,6 +585,7 @@ Play	Lejátszás
 Play a sound	Hang lejátszása
 Play on start	Lejátszás indításkor
 Play or stop	Lejátszás vagy leállítás
+Play the particles	Részecskék lejátszása
 Playing	Lejátszás folyamatban
 Plays	Lejátszik
 Point	Pont
@@ -738,6 +740,7 @@ Spread	Szóródás
 Spring	Rugó
 Sprite	Sprite
 Start	Kezdés
+Start the particles again	Részecskék újraindítása
 Starting…	Indítás…
 Starts at	Kezdődik ekkor
 Starts slowly	Lassan indul

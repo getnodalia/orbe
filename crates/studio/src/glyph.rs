@@ -298,6 +298,8 @@ mod tests {
             "redo",
             "settings",
             "play",
+            "pause",
+            "refresh",
             "stop",
             "plus",
             "copy",

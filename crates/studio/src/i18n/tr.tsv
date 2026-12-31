@@ -570,6 +570,7 @@ Paste inside	İçine yapıştır
 Path	Yol
 Pausable	Duraklatılabilir
 Pause or resume the game	Oyunu duraklat veya sürdür
+Pause the particles	Parçacıkları duraklat
 Performance	Performans
 Perspective	Perspektif
 Phone	Telefon
@@ -584,6 +585,7 @@ Play	Oynat
 Play a sound	Bir ses çal
 Play on start	Başlangıçta oynat
 Play or stop	Oynat veya durdur
+Play the particles	Parçacıkları oynat
 Playing	Oynatılıyor
 Plays	Oynatır
 Point	Nokta
@@ -738,6 +740,7 @@ Spread	Yayılma
 Spring	Yay
 Sprite	Sprite
 Start	Başlat
+Start the particles again	Parçacıkları yeniden başlat
 Starting…	Başlatılıyor…
 Starts at	Başlangıç
 Starts slowly	Yavaş başlar

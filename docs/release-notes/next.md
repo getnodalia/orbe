@@ -12,10 +12,12 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
 - **Partículas nuevas.** El humo y el polvo se quedan atrás cuando su emisor se mueve, dejan estela, rebotan en el suelo, siguen a los atractores y cambian a lo largo de su vida con curvas. En 3D pueden mostrar una imagen o los fotogramas de una hoja.
+- **Partículas en movimiento al editar.** La vista muestra las partículas vivas, en 2D y 3D, mientras cambias sus ajustes; se pausan y se vuelven a empezar con dos botones.
 - **Cuadrículas 3D que se pintan.** Un `GridMap` tiene varias piezas (cubos, formas o modelos) y se pinta en la vista con pincel, rectángulo y relleno, piso a piso; las piezas se giran, tienen choques y un guion puede ponerlas y quitarlas mientras se juega.
 - **Multitudes en 3D.** Miles de objetos, sprites o partículas iguales comparten una sola forma y se dibujan juntos.
 - **Dibujo directo a la pantalla.** Con tarjeta gráfica, cada imagen va de la tarjeta a la ventana sin copiarse por el camino, en el editor y en los juegos exportados.
 - **El editor abre una escena 3D desde su propia cámara**, así empiezas con la vista que elegiste.
+- **3D más rápido sin tarjeta gráfica.** El dibujo por procesador usa todos sus núcleos: unas 3 veces más rápido con 4.
 - **Juegos 2D en la tarjeta gráfica.** Un juego 2D exportado se dibuja con ella, también con luces y sombras.
 - **Enlaces en los textos.** `[url]` en un `RichTextLabel` se subraya y, al pulsarlo, llama a `_meta_clicked(meta)` en su guion.
 - **Iconos en los botones.** Un botón muestra su `icon` junto al texto y `expand_icon` lo ajusta a su altura.
@@ -37,10 +39,12 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
 - **New particles.** Smoke and dust stay behind when their emitter moves, leave trails, bounce off the floor, follow attractors and change along their life with curves. In 3D they can show a picture or the frames of a sheet.
+- **Particles move while you edit.** The view shows them alive, in 2D and 3D, as you change their settings; two buttons pause them and start them again.
 - **3D grids you can paint.** A `GridMap` holds several pieces (cubes, shapes or models) and is painted in the view with a brush, a rectangle and a fill, floor by floor; pieces turn, are solid, and a script can place and remove them during the game.
 - **Crowds in 3D.** Thousands of equal objects, sprites or particles share one shape and are drawn together.
 - **Drawn straight to the screen.** With a graphics card, each picture goes from the card to the window with no copy on the way, in the editor and in exported games.
 - **The editor opens a 3D scene from its own camera**, so you start with the view you chose.
+- **Faster 3D with no graphics card.** Drawing on the processor uses all its cores: about 3 times as fast with 4.
 - **2D games on the graphics card.** An exported 2D game is drawn with it, lights and shadows included.
 - **Links in texts.** `[url]` in a `RichTextLabel` is underlined and a click on it calls `_meta_clicked(meta)` in its script.
 - **Icons on buttons.** A button shows its `icon` beside its text, and `expand_icon` fits it to its height.

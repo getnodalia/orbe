@@ -570,6 +570,7 @@ Paste inside	ჩასმა შიგნით
 Path	გზა
 Pausable	შეჩერებადი
 Pause or resume the game	თამაშის შეჩერება ან გაგრძელება
+Pause the particles	ნაწილაკების შეჩერება
 Performance	წარმადობა
 Perspective	პერსპექტივა
 Phone	ტელეფონი
@@ -584,6 +585,7 @@ Play	დაკვრა
 Play a sound	ხმის დაკვრა
 Play on start	დაკვრა დაწყებისას
 Play or stop	დაკვრა ან გაჩერება
+Play the particles	ნაწილაკების გაშვება
 Playing	იკვრება
 Plays	უკრავს
 Point	წერტილი
@@ -738,6 +740,7 @@ Spread	გაფანტვა
 Spring	ზამბარა
 Sprite	სპრაიტი
 Start	დაწყება
+Start the particles again	ნაწილაკების თავიდან გაშვება
 Starting…	იწყება…
 Starts at	იწყება
 Starts slowly	ნელა იწყება

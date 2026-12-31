@@ -202,11 +202,14 @@ fn draw(object: &Object, view: &Mat4, map: &mut DepthMap) {
 impl Maps {
     pub(crate) fn new(scene: &Scene3d, rig: &Rig) -> Maps {
         let size = (SHADOW_SIZE as usize, SHADOW_SIZE as usize);
-        let maps = rig
-            .views
-            .iter()
-            .map(|view| DepthMap::new(scene, view, size, |o| o.skin.blend != Blend::Add))
-            .collect();
+        let mut maps: Vec<Option<DepthMap>> = rig.views.iter().map(|_| None).collect();
+        let jobs = maps.iter_mut().zip(&rig.views).collect();
+        orbe_render::share(jobs, |(map, view)| {
+            *map = Some(DepthMap::new(scene, view, size, |o| {
+                o.skin.blend != Blend::Add
+            }));
+        });
+        let maps = maps.into_iter().flatten().collect();
         Maps { maps }
     }
 

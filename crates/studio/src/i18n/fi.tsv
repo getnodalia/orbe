@@ -570,6 +570,7 @@ Paste inside	Liitä sisään
 Path	Polku
 Pausable	Voidaan keskeyttää
 Pause or resume the game	Keskeytä tai jatka peliä
+Pause the particles	Keskeytä hiukkaset
 Performance	Suorituskyky
 Perspective	Perspektiivi
 Phone	Puhelin
@@ -584,6 +585,7 @@ Play	Toista
 Play a sound	Toista ääni
 Play on start	Toista käynnistyessä
 Play or stop	Toista tai pysäytä
+Play the particles	Toista hiukkaset
 Playing	Toistetaan
 Plays	Toistaa
 Point	Piste
@@ -738,6 +740,7 @@ Spread	Levitys
 Spring	Jousi
 Sprite	Sprite
 Start	Aloita
+Start the particles again	Aloita hiukkaset alusta
 Starting…	Käynnistetään…
 Starts at	Alkaa kohdasta
 Starts slowly	Alkaa hitaasti

@@ -30,6 +30,7 @@ mod inspector;
 mod instances;
 #[cfg(target_os = "linux")]
 mod linux_menu;
+mod live;
 mod menu;
 mod models;
 mod physical;

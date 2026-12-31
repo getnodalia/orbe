@@ -570,6 +570,7 @@ Paste inside	Coller à l'intérieur
 Path	Chemin
 Pausable	Peut être mis en pause
 Pause or resume the game	Mettre le jeu en pause ou le reprendre
+Pause the particles	Mettre les particules en pause
 Performance	Performances
 Perspective	Perspective
 Phone	Téléphone
@@ -584,6 +585,7 @@ Play	Lecture
 Play a sound	Jouer un son
 Play on start	Lire au démarrage
 Play or stop	Lire ou arrêter
+Play the particles	Animer les particules
 Playing	En lecture
 Plays	Joue
 Point	Point
@@ -738,6 +740,7 @@ Spread	Dispersion
 Spring	Ressort
 Sprite	Sprite
 Start	Début
+Start the particles again	Relancer les particules
 Starting…	Démarrage…
 Starts at	Commence à
 Starts slowly	Démarre lentement

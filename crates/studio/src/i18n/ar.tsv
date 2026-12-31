@@ -570,6 +570,7 @@ Paste inside	لصق داخل
 Path	المسار
 Pausable	قابل للإيقاف المؤقت
 Pause or resume the game	إيقاف اللعبة مؤقتًا أو استئنافها
+Pause the particles	إيقاف الجسيمات مؤقتًا
 Performance	الأداء
 Perspective	منظور
 Phone	الهاتف
@@ -584,6 +585,7 @@ Play	تشغيل
 Play a sound	تشغيل صوت
 Play on start	تشغيل عند البدء
 Play or stop	تشغيل أو إيقاف
+Play the particles	تشغيل الجسيمات
 Playing	قيد التشغيل
 Plays	يُشغَّل
 Point	نقطة
@@ -738,6 +740,7 @@ Spread	الانتشار
 Spring	نابض
 Sprite	سبرايت
 Start	بدء
+Start the particles again	بدء الجسيمات من جديد
 Starting…	جارٍ البدء…
 Starts at	يبدأ عند
 Starts slowly	يبدأ ببطء

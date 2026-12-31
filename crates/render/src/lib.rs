@@ -28,6 +28,7 @@ mod particles;
 mod pick;
 mod pictures;
 mod raster;
+mod share;
 mod skin;
 mod text;
 mod texture;
@@ -51,5 +52,6 @@ pub use pick::{
 };
 pub use pictures::{picture_paths, PICTURE_KEYS};
 pub use raster::{check_size, render, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
+pub use share::{share, workers};
 pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
 pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES};

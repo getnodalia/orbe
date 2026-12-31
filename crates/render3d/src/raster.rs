@@ -11,7 +11,7 @@ use crate::shadow::Maps;
 use crate::skylight::{seen, thrown_back, Surroundings};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
-use orbe_render::{check_size, Filter, Image, RenderError, MAX_PIXELS};
+use orbe_render::{check_size, share, workers, Filter, Image, RenderError, MAX_PIXELS};
 
 /// A corner of a triangle during clipping: everything shading needs, linear in view space.
 #[derive(Clone, Copy)]
@@ -202,9 +202,13 @@ struct Lighting {
     tonemap: Tonemap,
 }
 
+/// Some rows of the picture being drawn, and how large the whole of it is.
 struct Target {
     width: usize,
     height: usize,
+    /// The first of its rows.
+    top: usize,
+    rows: usize,
     color: Vec<[f32; 4]>,
     depth: Vec<f32>,
 }
@@ -298,8 +302,11 @@ fn fill(
     }
     let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as usize;
     let max_x = (a.x.max(b.x).max(c.x).ceil().max(0.0) as usize).min(target.width);
-    let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as usize;
-    let max_y = (a.y.max(b.y).max(c.y).ceil().max(0.0) as usize).min(target.height);
+    let min_y = (a.y.min(b.y).min(c.y).floor().max(0.0) as usize).max(target.top);
+    let max_y = (a.y.max(b.y).max(c.y).ceil().max(0.0) as usize).min(target.top + target.rows);
+    if min_y >= max_y || min_x >= max_x {
+        return;
+    }
     let frame = skin.normal.as_ref().and_then(|_| tangents(&tri));
     for y in min_y..max_y {
         for x in min_x..max_x {
@@ -316,7 +323,7 @@ fn fill(
             if !(0.0..=1.0).contains(&depth) {
                 continue;
             }
-            let idx = y * target.width + x;
+            let idx = (y - target.top) * target.width + x;
             match target.depth.get(idx) {
                 Some(&d) if depth < d => {}
                 _ => continue,
@@ -470,18 +477,40 @@ fn opaque(c: Color) -> [f32; 4] {
 
 /// Fills the target with the sky, seen along the way of each sample.
 fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Target) {
-    let (width, height) = (target.width.max(1), target.height as f32);
+    let (width, height, top) = (target.width.max(1), target.height as f32, target.top);
     let camera = &view.camera.world;
     let axis = |v: Vec3| camera.transform_point(v) - camera.transform_point(Vec3::ZERO);
     let (right, up, forward) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
     let across = view.aspect / view.focal;
     for (i, px) in target.color.iter_mut().enumerate() {
         let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
-        let y = 1.0 - ((i / width) as f32 + 0.5) / height * 2.0;
+        let y = 1.0 - ((top + i / width) as f32 + 0.5) / height * 2.0;
         let towards = right * (x * across) + up * (y / view.focal) + forward;
         let [r, g, b] = seen(sky, panorama, towards);
         *px = [r, g, b, 1.0];
     }
+}
+
+/// Rows of `w` samples as pixels, each the mean of `s` by `s` of them.
+fn halved(color: &[[f32; 4]], w: usize, s: usize) -> Vec<[f32; 4]> {
+    let (across, n) = (w / s, (s * s) as f32);
+    let mut pixels = Vec::with_capacity(color.len() / (s * s));
+    for y in 0..color.len() / (w * s).max(1) {
+        for x in 0..across {
+            let mut acc = [0.0f32; 4];
+            for sy in 0..s {
+                for sx in 0..s {
+                    if let Some(px) = color.get((y * s + sy) * w + x * s + sx) {
+                        for (a, v) in acc.iter_mut().zip(px) {
+                            *a += v;
+                        }
+                    }
+                }
+            }
+            pixels.push(acc.map(|v| v / n));
+        }
+    }
+    pixels
 }
 
 /// Draws `scene` into a new `width` x `height` image on a background of `clear`. Without a camera
@@ -516,13 +545,7 @@ pub fn render3d(
     if let Some(c) = scene.environment.background {
         background = opaque(c);
     }
-    let mut target = Target {
-        width: w,
-        height: h,
-        color: vec![background; w * h],
-        depth: vec![f32::INFINITY; w * h],
-    };
-
+    let mut eye = None;
     if let Some(camera) = &scene.camera {
         let ok = camera.fov_y.is_finite()
             && camera.fov_y > 0.0
@@ -556,35 +579,55 @@ pub fn render3d(
                 aspect,
                 eye: camera.world.transform_point(Vec3::ZERO),
             };
-            if let Some(sky) = &scene.environment.sky {
-                draw_sky(sky, scene.panorama.as_deref(), &view, &mut target);
-            }
-            let order = drawing_order(scene);
-            for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
-                draw_object(object, scene, &view, &view_matrix, &mut target);
-            }
+            eye = Some((view, view_matrix));
         }
     }
 
-    let s = samples as usize;
-    let mut pixels = Vec::with_capacity(width as usize * height as usize);
-    for y in 0..height as usize {
-        for x in 0..width as usize {
-            let mut acc = [0.0f32; 4];
-            for sy in 0..s {
-                for sx in 0..s {
-                    if let Some(px) = target.color.get((y * s + sy) * w + x * s + sx) {
-                        for (a, v) in acc.iter_mut().zip(px) {
-                            *a += v;
-                        }
-                    }
-                }
-            }
-            let n = (s * s) as f32;
-            pixels.push(acc.map(|v| v / n));
+    let order = drawing_order(scene);
+    let paint = |target: &mut Target| {
+        let Some((view, view_matrix)) = &eye else {
+            return;
+        };
+        if let Some(sky) = &scene.environment.sky {
+            draw_sky(sky, scene.panorama.as_deref(), view, target);
         }
-    }
-    let image = Image::from_premultiplied_linear(width, height, &pixels)?;
+        for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
+            draw_object(object, scene, view, view_matrix, target);
+        }
+    };
+
+    // Bands of rows, each drawn on its own from end to end. Every band looks at every triangle, so
+    // where those are many there is one a core; otherwise more, as some have more to draw.
+    let s = samples as usize;
+    let triangles: usize = order
+        .iter()
+        .filter_map(|&i| scene.objects.get(i))
+        .map(|o| o.mesh.indices().len() / 3)
+        .sum();
+    let parts = workers() * if triangles > w * h / 8 { 1 } else { 4 };
+    let tall = (height as usize).div_ceil(parts).max(1);
+    let row = width as usize * 4;
+    let mut bytes = vec![0u8; row * height as usize];
+    let jobs = bytes.chunks_mut(row * tall).enumerate().collect();
+    share(jobs, |(i, out)| {
+        let rows = out.len() / row * s;
+        let mut target = Target {
+            width: w,
+            height: h,
+            top: i * tall * s,
+            rows,
+            color: vec![background; w * rows],
+            depth: vec![f32::INFINITY; w * rows],
+        };
+        paint(&mut target);
+        let small = halved(&target.color, w, s);
+        if let Ok(image) = Image::from_premultiplied_linear(width, (rows / s) as u32, &small) {
+            for (to, from) in out.iter_mut().zip(image.pixels()) {
+                *to = *from;
+            }
+        }
+    });
+    let image = Image::from_rgba(width, height, bytes)?;
     Ok(finish(image, &scene.environment, clear))
 }
 

@@ -570,6 +570,7 @@ Paste inside	粘贴到内部
 Path	路径
 Pausable	可暂停
 Pause or resume the game	暂停或继续游戏
+Pause the particles	暂停粒子
 Performance	性能
 Perspective	透视
 Phone	手机
@@ -584,6 +585,7 @@ Play	播放
 Play a sound	播放声音
 Play on start	启动时播放
 Play or stop	播放或停止
+Play the particles	播放粒子
 Playing	正在播放
 Plays	播放
 Point	点
@@ -738,6 +740,7 @@ Spread	扩散
 Spring	弹簧
 Sprite	精灵
 Start	开始
+Start the particles again	重新开始粒子
 Starting…	正在启动…
 Starts at	开始于
 Starts slowly	缓慢开始

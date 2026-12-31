@@ -1978,3 +1978,21 @@ fn an_open_space_and_a_box_too_large_are_refused() {
     s.apply(Action::Tool3(crate::gizmo3d::Tool::Move));
     assert_eq!(s.painting_grid(), None);
 }
+
+#[test]
+fn particles_move_in_the_view_and_the_scene_does_not_change() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("CPUParticles2D"));
+    let before = s.editor.revision();
+    frame(&ctx, &mut s);
+    let first = s.live.stamp();
+    // A slow view is not drawn for every frame.
+    for _ in 0..60 {
+        frame(&ctx, &mut s);
+    }
+    assert!(s.live.any());
+    assert_ne!(s.live.stamp(), first);
+    assert_eq!(s.editor.revision(), before);
+    let h = s.editor.selection().unwrap();
+    assert!(s.editor.tree().property(h, "emitter_time").is_none());
+}

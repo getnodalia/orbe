@@ -28,9 +28,11 @@ use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
-use orbe_scene::Node;
+use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::mpsc::Receiver;
+use std::time::Instant;
 
 mod boxing;
 mod debug;
@@ -269,6 +271,8 @@ pub struct Studio {
     opened: String,
     /// The open scene with the scenes its nodes hold filled in.
     preview: crate::instances::Preview,
+    /// The scene's particles, moving while it is edited.
+    pub(crate) live: crate::live::Live,
     status: Option<(String, bool)>,
     /// The message last drawn and when it first appeared, so a success can fade.
     status_seen: Option<(String, f64)>,
@@ -412,6 +416,7 @@ impl Studio {
             path_text: String::new(),
             opened: String::new(),
             preview: Default::default(),
+            live: Default::default(),
             status: None,
             status_seen: None,
             viewport: Viewport::default(),
@@ -2317,15 +2322,57 @@ impl Studio {
         copy
     }
 
+    /// What stops and starts the particles of the scene, at the end of the row.
+    fn particle_buttons(&mut self, ui: &mut Ui, look: &Look) {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let again = tr("Start the particles again");
+            if glyph::button(ui, look, "refresh", "", &again, true, false).clicked() {
+                self.live.restart();
+                self.live.running = true;
+            }
+            let (icon, hint) = match self.live.running {
+                true => ("pause", "Pause the particles"),
+                false => ("play", "Play the particles"),
+            };
+            if glyph::button(ui, look, icon, "", &tr(hint), true, false).clicked() {
+                self.live.running = !self.live.running;
+            }
+        });
+    }
+
+    /// The scene with its particles where they are now, while it is edited and has any.
+    fn moving_particles(
+        &mut self,
+        shown: Option<&SceneTree>,
+        ctx: &egui::Context,
+    ) -> Option<Rc<SceneTree>> {
+        if self.play.is_some() || self.script.open {
+            return None;
+        }
+        let tree = shown.unwrap_or(self.editor.tree());
+        let of = (self.editor.revision(), self.preview.generation());
+        let (now, focused) = ctx.input(|i| (i.time, i.focused));
+        let live = self.live.at(tree, of, now)?;
+        // Nothing moves behind another window.
+        if self.live.running && focused {
+            ctx.request_repaint_after(self.live.wait());
+        }
+        Some(live)
+    }
+
     fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
         // What the view draws while editing: held scenes are filled in.
         let shown = self.filled();
         self.timeline.follow(&self.editor);
+        let still = self.editor.revision() + (self.preview.generation() << 32);
+        let live = self.moving_particles(shown.as_deref(), ui.ctx());
         let posed = match &self.play {
-            None => self
-                .timeline
-                .posed(self.editor.tree(), shown.as_deref(), ui.ctx()),
+            None => self.timeline.posed(
+                self.editor.tree(),
+                live.as_deref().or(shown.as_deref()),
+                ui.ctx(),
+            ),
             Some(_) => None,
         };
         let previewing = posed.is_some();
@@ -2385,6 +2432,9 @@ impl Studio {
                                 .color(color(p.text_tertiary)),
                             );
                         }
+                        if live.is_some() {
+                            self.particle_buttons(ui, look);
+                        }
                         if let Some(play) = &self.play {
                             ui.label(
                                 RichText::new(format!("{} · {:.1} s", tr("Playing"), play.time()))
@@ -2434,7 +2484,10 @@ impl Studio {
                     let revision = match &self.play {
                         Some(play) => play.frames(),
                         None => {
-                            let still = self.editor.revision() + (self.preview.generation() << 32);
+                            let still = match live {
+                                Some(_) => still ^ self.live.stamp(),
+                                None => still,
+                            };
                             match previewing {
                                 // Every moment of an animation is a picture of its own.
                                 true => still ^ self.timeline.stamp(),
@@ -2446,14 +2499,17 @@ impl Studio {
                         Some(play) => play.tree(),
                         None => posed
                             .as_ref()
+                            .or(live.as_deref())
                             .or(shown.as_deref())
                             .unwrap_or(self.editor.tree()),
                     };
                     // A running game may change its images, so it is looked at twice a second.
                     let stamp = if playing {
                         revision / 30 * 2 + 1
-                    } else {
+                    } else if previewing {
                         revision * 2
+                    } else {
+                        still * 2
                     };
                     if let Some(problem) = self.assets.refresh(tree, stamp).into_iter().next() {
                         self.status = Some((problem, true));
@@ -2487,7 +2543,10 @@ impl Studio {
                             View::Flat
                         },
                     };
-                    let Some(texture) = self.viewport.picture(&ctx, scene, w, h, clear) else {
+                    let started = Instant::now();
+                    let picture = self.viewport.picture(&ctx, scene, w, h, clear);
+                    self.live.took(started.elapsed());
+                    let Some(texture) = picture else {
                         return;
                     };
                     let response = ui.add(
@@ -2508,6 +2567,14 @@ impl Studio {
                         empty_hint(ui, look, response.rect);
                     }
                     if space && !playing {
+                        // Moving particles are picked where they are when still: making the
+                        // scene anew for each of their moments would cost as much as drawing it.
+                        let (revision, tree) = match (previewing, &live) {
+                            (false, Some(_)) => {
+                                (still, shown.as_deref().unwrap_or(self.editor.tree()))
+                            }
+                            _ => (revision, tree),
+                        };
                         let cached = matches!(&self.space_scene, Some((r, ..)) if *r == (revision, generation));
                         if !cached {
                             self.space_scene = Some((
