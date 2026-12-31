@@ -919,7 +919,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Single", "Uno"),
     ("Size", "Tamaño"),
     ("Size at the end", "Tamaño al final"),
-    ("Size over life", "Curva de tamaño"),
+    ("Size over life", "Curva tamaño"),
     ("Skip parent", "Sin el padre"),
     ("Sky", "Cielo"),
     ("Sky Only", "Solo cielo"),
