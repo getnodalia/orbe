@@ -2,11 +2,12 @@
 //! Games that travel in a zip: a Mac app, and a Linux program made on Windows. A zip keeps a
 //! program runnable whatever system wrote it.
 //!
-//! A Mac app carries the game among its resources and its player untouched, so the player's
-//! signature stays good: macOS does not start a program changed after it was signed.
+//! A Mac app carries the game among its resources, and is signed once it is put together: see
+//! [`crate::sign`].
 
 use crate::embed::{embedded_pack, game_bytes};
 use crate::pack::Pack;
+use crate::sign::{seal, sign, Sealed, SEAL};
 use crate::zip::Zip;
 use crate::{ExportError, Icon, Target};
 use std::fs::File;
@@ -61,13 +62,27 @@ pub fn export_mac(player: &Path, pack: &Pack, name: &str, out: &Path) -> Result<
         .map_err(|e| ExportError::new(format!("{}: {e}", player.display())))?;
     let game = pack.to_bytes()?;
     let icon = Icon::shown(pack)?.icns()?;
+    let info = info(name);
+    let seal = seal(&[
+        (&format!("Resources/{ICON}"), icon.as_slice()),
+        ("Resources/game.orbepack", game.as_slice()),
+    ]);
+    let program = sign(
+        &program,
+        &Sealed {
+            identifier: &identifier(name),
+            info: info.as_bytes(),
+            seal: seal.as_bytes(),
+        },
+    )?;
     write(out, |zip| {
         let inside = |rest: &str| format!("{name}.app/Contents/{rest}");
-        zip.add(&inside("Info.plist"), info(name).as_bytes(), false)?;
+        zip.add(&inside("Info.plist"), info.as_bytes(), false)?;
         zip.add(&inside("PkgInfo"), b"APPL????", false)?;
         zip.add(&inside(&format!("MacOS/{PROGRAM}")), &program, true)?;
         zip.add(&inside(&format!("Resources/{ICON}")), &icon, false)?;
-        zip.add(&inside("Resources/game.orbepack"), &game, false)
+        zip.add(&inside("Resources/game.orbepack"), &game, false)?;
+        zip.add(&inside(SEAL), seal.as_bytes(), false)
     })
 }
 
@@ -161,8 +176,12 @@ mod tests {
     }
 
     #[test]
-    fn a_mac_app_keeps_its_player_whole_and_finds_its_game() {
+    fn a_mac_app_is_signed_with_its_files_and_finds_its_game() {
         let (dir, player, pack) = setting("mac");
+        let out = dir.join("no.zip");
+        assert!(export_mac(&player, &pack, "no", &out).is_err());
+        assert!(!out.exists());
+        std::fs::write(&player, crate::sign::tests::program(true)).unwrap();
         let out = dir.join("Nave.zip");
         export_mac(&player, &pack, "Nave", &out).unwrap();
         let zip = std::fs::read(&out).unwrap();
@@ -171,11 +190,11 @@ mod tests {
             "Resources/game.orbepack",
             "Resources/game.icns",
             "Info.plist",
+            "_CodeSignature/CodeResources",
         ] {
             let name = format!("Nave.app/Contents/{name}");
             assert!(holds(&zip, name.as_bytes()), "{name}");
         }
-        assert!(holds(&zip, b"signed program, long enough"));
         assert!(!holds(&zip, crate::embed::TRAILER_MAGIC));
         assert!(!dir.join("Nave.part").exists());
 

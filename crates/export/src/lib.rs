@@ -18,6 +18,7 @@ pub mod embed;
 mod icon;
 pub mod pack;
 pub mod page;
+mod sign;
 mod target;
 mod windows;
 mod zip;

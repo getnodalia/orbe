@@ -2913,6 +2913,7 @@ dependencies = [
  "orbe-core",
  "orbe-image",
  "orbe-project",
+ "sha2",
 ]
 
 [[package]]

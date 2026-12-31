@@ -13,8 +13,9 @@ missing.
   that system's player:
   - Linux and Windows: one program. The player's bytes come first, then the pack, then a 16-byte
     trailer. From Windows the one for Linux goes in a zip, which keeps it marked as a program.
-  - macOS: an app in a zip, for Intel and Apple silicon. The game sits among the app's resources and
-    the player is left as it was, so its signature stays good.
+  - macOS: an app in a zip, for Intel and Apple silicon. The game sits among the app's resources,
+    and Orbe signs the app itself once it is put together, on any system. The signature is ad hoc:
+    it says that nothing changed, not who made it.
   - Web: one `.html` page with the player and the game inside.
 - **The game's icon.** `icon = "res://icon.png"` in the project (Project settings ▸ Icon) names a PNG,
   JPEG, WebP or SVG picture; one that is not square is centred. `orbe-export` writes it in each size

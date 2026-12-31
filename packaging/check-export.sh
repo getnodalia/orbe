@@ -49,7 +49,7 @@ case "$(uname -s)" in
     app="$WORK/out/Check me.app"
     plutil -lint "$app/Contents/Info.plist"
     sips -g pixelWidth "$app/Contents/Resources/game.icns"
-    codesign --verify --verbose=2 "$app/Contents/MacOS/orbe-player"
+    codesign --verify --strict --deep --verbose=2 "$app"
     said="$("$app/Contents/MacOS/orbe-player" --check)"
     ;;
   *)
