@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D ატლასი
 AreaLight3D Cluster	AreaLight3D კლასტერი
 Around	გარემო
 Arrow	ისარი
+As in life	როგორც ცხოვრებაში
 As it comes	როგორც არის
 Ask a web server from an HTTPRequest	ვებსერვერისთვის მოთხოვნა HTTPRequest-იდან
 Assertive	მკაცრი
@@ -118,6 +119,7 @@ Basis	საფუძველი
 Before every physics step	ყოველი ფიზიკური ნაბიჯის წინ
 Begin	დაწყება
 Begin to End	დასაწყისიდან ბოლომდე
+Behind walls	კედლების მიღმა
 Bends towards	იხრება მხარეს
 Bevel	ფასკუნჯი
 Bilinear (Fastest)	ბილინეარული (ყველაზე სწრაფი)
@@ -285,6 +287,7 @@ Discard	უარყოფა
 Distance	მანძილი
 Do Nothing	არაფრის კეთება
 Dominant	დომინანტური
+Doppler	დოპლერი
 Dots	წერტილები
 Double-Sided	ორმხრივი
 Double-click to add to the scene	ორჯერ დააწკაპუნეთ სცენაში დასამატებლად
@@ -580,6 +583,7 @@ Mix of {n}	{n}-ის ნაზავი
 Mixed with	შერეულია
 Moment (s)	მომენტი (წმ)
 More properties	მეტი თვისება
+Most at once	ერთდროულად
 Motion Vectors	მოძრაობის ვექტორები
 Motor	მოტორი
 Move	გადაადგილება
@@ -619,6 +623,7 @@ None (Fast)	არცერთი (სწრაფი)
 None of its animations fit this model’s bones	მისი არცერთი ანიმაცია არ ერგება ამ მოდელის ძვლებს
 None set	არაა დაყენებული
 Normal Buffer	ნორმალების ბუფერი
+Not at all	საერთოდ არა
 Nothing	არაფერი
 Nothing closes this space in	ამ სივრცეს არაფერი არ ხურავს
 Nothing is connected to this node's signals	ამ კვანძის სიგნალებზე არაფერია მიერთებული
@@ -688,6 +693,7 @@ Path	გზა
 Pausable	შეჩერებადი
 Pause or resume the game	თამაშის შეჩერება ან გაგრძელება
 Pause the movement	მოძრაობის შეჩერება
+Paused	დაპაუზებული
 Performance	წარმადობა
 Perspective	პერსპექტივა
 Phone	ტელეფონი
@@ -741,6 +747,7 @@ Put it in the open scene	ჩადეთ ღია სცენაში
 Quad	ოთხკუთხედი
 Quart	მეოთხე ხარისხი
 Quaternion	კვატერნიონი
+Quickly	სწრაფად
 Quint	მეხუთე ხარისხი
 Radius	რადიუსი
 Range	დიაპაზონი
@@ -859,6 +866,7 @@ Skip parent	მშობლის გამოტოვება
 Sky Only	მხოლოდ ცა
 SliderJoint	SliderJoint
 Slow at both ends	ნელი ორივე ბოლოში
+Slowly	ნელა
 Smart	ჭკვიანი
 Smooth	გლუვი
 Smooth curve	გლუვი მრუდი
@@ -890,6 +898,7 @@ Spreads light	ანაწილებს სინათლეს
 Spring	ზამბარა
 Sprite	სპრაიტი
 Start	დაწყება
+Start a sound, fading in	ხმის ჩართვა თანდათან
 Start from the beginning	თავიდან დაწყება
 Start here	აქედან დაწყება
 Starting…	იწყება…
@@ -909,6 +918,7 @@ Stereo	სტერეო
 Stiffness	სიხისტე
 Stirred air	აფორიაქებული ჰაერი
 Stop	გაჩერება
+Stop a sound, fading out	ხმის გამორთვა თანდათან
 Stop listening to it	მისი მოსმენის შეწყვეტა
 Stop only when	გაჩერდეს მხოლოდ მაშინ, როცა
 Stopped at line {}	შეჩერდა {} სტრიქონზე
@@ -1000,6 +1010,7 @@ Timer	ტაიმერი
 Tint	ტონი
 Title	სათაური
 To	მიზნობრივი
+To the sides	გვერდებზე
 Toggle	გადართვა
 Tone curve	ტონების მრუდი
 Top	ზედა
@@ -1094,6 +1105,7 @@ When Visible	როცა ჩანს
 When the node enters the game	როცა კვანძი თამაშში შემოდის
 Where the pointer is	სად არის მაჩვენებელი
 Whether a character stands on the floor	დგას თუ არა პერსონაჟი იატაკზე
+Whether a sound is heard	ისმის თუ არა ხმა
 Whether an action is held	დაჭერილია თუ არა მოქმედება
 Whether an action was just pressed	ახლახან დაჭირეს თუ არა მოქმედება
 Whether an action was just released	ახლახან გაუშვეს თუ არა მოქმედება

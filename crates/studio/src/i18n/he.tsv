@@ -93,6 +93,7 @@ AreaLight3D Atlas	אטלס AreaLight3D
 AreaLight3D Cluster	אשכול AreaLight3D
 Around	סביבה
 Arrow	חץ
+As in life	כמו במציאות
 As it comes	כמות שהוא
 Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTTPRequest
 Assertive	נחרץ
@@ -118,6 +119,7 @@ Basis	בסיס
 Before every physics step	לפני כל צעד פיזיקלי
 Begin	התחלה
 Begin to End	מההתחלה לסוף
+Behind walls	מאחורי קירות
 Bends towards	מתכופף אל
 Bevel	שיפוע
 Bilinear (Fastest)	בילינארי (הכי מהיר)
@@ -285,6 +287,7 @@ Discard	השלכה
 Distance	מרחק
 Do Nothing	לא לעשות כלום
 Dominant	דומיננטי
+Doppler	דופלר
 Dots	נקודות
 Double-Sided	דו־צדדי
 Double-click to add to the scene	לחיצה כפולה להוספה לסצנה
@@ -580,6 +583,7 @@ Mix of {n}	תערובת של {n}
 Mixed with	מעורבב עם
 Moment (s)	רגע (s)
 More properties	מאפיינים נוספים
+Most at once	הכי הרבה יחד
 Motion Vectors	וקטורי תנועה
 Motor	מנוע
 Move	הזזה
@@ -619,6 +623,7 @@ None (Fast)	ללא (מהיר)
 None of its animations fit this model’s bones	אף אחת מההנפשות שלו לא מתאימה לעצמות של הדגם הזה
 None set	לא הוגדר
 Normal Buffer	מאגר נורמלים
+Not at all	בכלל לא
 Nothing	כלום
 Nothing closes this space in	שום דבר לא סוגר את החלל הזה
 Nothing is connected to this node's signals	שום דבר לא מחובר לאותות של הצומת הזה
@@ -688,6 +693,7 @@ Path	נתיב
 Pausable	ניתן להשהיה
 Pause or resume the game	השהיה או המשך של המשחק
 Pause the movement	השהיית התנועה
+Paused	מושהה
 Performance	ביצועים
 Perspective	פרספקטיבה
 Phone	טלפון
@@ -741,6 +747,7 @@ Put it in the open scene	הכניסו אותו לסצנה הפתוחה
 Quad	מרובע
 Quart	רביעית
 Quaternion	קווטרניון
+Quickly	מהר
 Quint	חמישית
 Radius	רדיוס
 Range	טווח
@@ -859,6 +866,7 @@ Skip parent	דילוג על ההורה
 Sky Only	שמיים בלבד
 SliderJoint	SliderJoint
 Slow at both ends	איטי בשני הקצוות
+Slowly	לאט
 Smart	חכם
 Smooth	חלק
 Smooth curve	עקומה חלקה
@@ -890,6 +898,7 @@ Spreads light	מפזר את האור
 Spring	קפיץ
 Sprite	ספרייט
 Start	התחלה
+Start a sound, fading in	מפעיל צליל בכניסה הדרגתית
 Start from the beginning	התחלה מחדש
 Start here	התחלה כאן
 Starting…	מתחיל…
@@ -909,6 +918,7 @@ Stereo	סטריאו
 Stiffness	קשיחות
 Stirred air	אוויר סוער
 Stop	עצירה
+Stop a sound, fading out	עוצר צליל בדעיכה הדרגתית
 Stop listening to it	הפסק להאזין לו
 Stop only when	עצור רק כאשר
 Stopped at line {}	נעצר בשורה {}
@@ -1000,6 +1010,7 @@ Timer	טיימר
 Tint	גוון
 Title	כותרת
 To	אל
+To the sides	לצדדים
 Toggle	מיתוג
 Tone curve	עקומת גוונים
 Top	למעלה
@@ -1094,6 +1105,7 @@ When Visible	כשגלוי
 When the node enters the game	כשהצומת נכנס למשחק
 Where the pointer is	היכן שנמצא הסמן
 Whether a character stands on the floor	אם דמות עומדת על הקרקע
+Whether a sound is heard	האם צליל נשמע
 Whether an action is held	אם הפעולה מוחזקת
 Whether an action was just pressed	אם הפעולה נלחצה זה עתה
 Whether an action was just released	אם הפעולה שוחררה זה עתה

@@ -9,7 +9,7 @@ use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
 use orbe_render::{build_draw_list_with, MAX_DIMENSION};
 use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit, Probes, When};
-use orbe_runtime::Game;
+use orbe_runtime::{Game, SoundChange};
 use orbe_screen::Screen;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -158,6 +158,7 @@ impl Running {
                 Ok(found) => found,
                 Err(e) => {
                     self.last_error = Some(format!("{}: {e}", request.node));
+                    self.game.sound_ended(request.voice);
                     continue;
                 }
             };
@@ -175,7 +176,8 @@ impl Running {
                     }
                     Err(e) => {
                         self.last_error = Some(e);
-                        return;
+                        self.game.sound_ended(request.voice);
+                        continue;
                     }
                 }
             }
@@ -189,9 +191,9 @@ impl Running {
             };
             if let Some(speaker) = &self.speaker {
                 let how = orbe_speaker::How {
-                    volume: request.volume,
-                    pan: request.pan,
-                    pitch: request.pitch,
+                    voice: request.voice,
+                    heard: request.heard,
+                    fade_in: request.fade_in,
                     looping: request.looping,
                     bus: request.bus,
                     tag: request.node,
@@ -199,7 +201,17 @@ impl Running {
                 speaker.play_bytes(&name, data, how);
             }
         }
+        let changes = self.game.take_sound_changes();
         if let Some(speaker) = &self.speaker {
+            for change in changes {
+                match change {
+                    SoundChange::Heard { voice, heard } => speaker.change(voice, heard),
+                    SoundChange::Stop { voice, fade } => speaker.stop(voice, fade),
+                };
+            }
+            while let Some(voice) = speaker.ended() {
+                self.game.sound_ended(voice);
+            }
             let mut held = self.game.held_sounds();
             held.sort();
             speaker.hold(&held);

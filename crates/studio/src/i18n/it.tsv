@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
 Around	Dintorni
 Arrow	Freccia
+As in life	Come dal vero
 As it comes	Così com’è
 Ask a web server from an HTTPRequest	Interroga un server web da un HTTPRequest
 Assertive	Assertivo
@@ -118,6 +119,7 @@ Basis	Base
 Before every physics step	Prima di ogni passo di fisica
 Begin	Inizio
 Begin to End	Dall'inizio alla fine
+Behind walls	Dietro i muri
 Bends towards	Si piega verso
 Bevel	Smussatura
 Bilinear (Fastest)	Bilineare (il più veloce)
@@ -285,6 +287,7 @@ Discard	Scarta
 Distance	Distanza
 Do Nothing	Non fare nulla
 Dominant	Dominante
+Doppler	Doppler
 Dots	Punti
 Double-Sided	Doppia faccia
 Double-click to add to the scene	Doppio clic per aggiungere alla scena
@@ -580,6 +583,7 @@ Mix of {n}	Miscela di {n}
 Mixed with	Mescolata con
 Moment (s)	Momento (s)
 More properties	Altre proprietà
+Most at once	Max insieme
 Motion Vectors	Vettori di movimento
 Motor	Motore
 Move	Sposta
@@ -619,6 +623,7 @@ None (Fast)	Nessuno (veloce)
 None of its animations fit this model’s bones	Nessuna delle sue animazioni si adatta alle ossa di questo modello
 None set	Nessuno impostato
 Normal Buffer	Buffer delle normali
+Not at all	Per niente
 Nothing	Niente
 Nothing closes this space in	Niente chiude questo spazio
 Nothing is connected to this node's signals	Nulla è collegato ai segnali di questo nodo
@@ -688,6 +693,7 @@ Path	Percorso
 Pausable	Sospendibile
 Pause or resume the game	Metti in pausa o riprendi il gioco
 Pause the movement	Metti in pausa il movimento
+Paused	In pausa
 Performance	Prestazioni
 Perspective	Prospettiva
 Phone	Telefono
@@ -741,6 +747,7 @@ Put it in the open scene	Mettilo nella scena aperta
 Quad	Quad
 Quart	Quarta
 Quaternion	Quaternione
+Quickly	In fretta
 Quint	Quinta
 Radius	Raggio
 Range	Intervallo
@@ -859,6 +866,7 @@ Skip parent	Salta il genitore
 Sky Only	Solo cielo
 SliderJoint	SliderJoint
 Slow at both ends	Lento ai due estremi
+Slowly	Lentamente
 Smart	Intelligente
 Smooth	Liscio
 Smooth curve	Curva morbida
@@ -890,6 +898,7 @@ Spreads light	Distribuisce la luce
 Spring	Molla
 Sprite	Sprite
 Start	Inizio
+Start a sound, fading in	Avvia un suono in dissolvenza
 Start from the beginning	Ricomincia dall’inizio
 Start here	Inizia qui
 Starting…	Avvio…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Rigidità
 Stirred air	Aria agitata
 Stop	Ferma
+Stop a sound, fading out	Ferma un suono in dissolvenza
 Stop listening to it	Smetti di ascoltarlo
 Stop only when	Fermati solo quando
 Stopped at line {}	Fermato alla riga {}
@@ -1000,6 +1010,7 @@ Timer	Timer
 Tint	Tinta
 Title	Titolo
 To	A
+To the sides	Ai lati
 Toggle	Attiva/disattiva
 Tone curve	Curva dei toni
 Top	Alto
@@ -1094,6 +1105,7 @@ When Visible	Quando visibile
 When the node enters the game	Quando il nodo entra nel gioco
 Where the pointer is	Dove si trova il puntatore
 Whether a character stands on the floor	Se un personaggio sta in piedi sul pavimento
+Whether a sound is heard	Se un suono si sente
 Whether an action is held	Se un'azione è tenuta premuta
 Whether an action was just pressed	Se un'azione è appena stata premuta
 Whether an action was just released	Se un'azione è appena stata rilasciata

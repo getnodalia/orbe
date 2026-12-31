@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cụm AreaLight3D
 Around	Xung quanh
 Arrow	Mũi tên
+As in life	Như thật
 As it comes	Như vốn có
 Ask a web server from an HTTPRequest	Hỏi máy chủ web từ HTTPRequest
 Assertive	Quyết đoán
@@ -118,6 +119,7 @@ Basis	Cơ sở
 Before every physics step	Trước mỗi bước vật lý
 Begin	Bắt đầu
 Begin to End	Từ đầu đến cuối
+Behind walls	Sau tường
 Bends towards	Gập về phía
 Bevel	Vát cạnh
 Bilinear (Fastest)	Song tuyến tính (Nhanh nhất)
@@ -285,6 +287,7 @@ Discard	Loại bỏ
 Distance	Khoảng cách
 Do Nothing	Không làm gì
 Dominant	Chiếm ưu thế
+Doppler	Doppler
 Dots	Chấm
 Double-Sided	Hai mặt
 Double-click to add to the scene	Nhấp đúp để thêm vào cảnh
@@ -580,6 +583,7 @@ Mix of {n}	Trộn {n}
 Mixed with	Trộn với
 Moment (s)	Thời điểm (s)
 More properties	Thêm thuộc tính
+Most at once	Nhiều nhất cùng lúc
 Motion Vectors	Vectơ chuyển động
 Motor	Động cơ
 Move	Di chuyển
@@ -619,6 +623,7 @@ None (Fast)	Không có (Nhanh)
 None of its animations fit this model’s bones	Không có hoạt ảnh nào của nó khớp với xương của mô hình này
 None set	Chưa đặt
 Normal Buffer	Bộ đệm pháp tuyến
+Not at all	Không
 Nothing	Không có
 Nothing closes this space in	Không có gì đóng khoảng không này trong
 Nothing is connected to this node's signals	Chưa có gì được kết nối với tín hiệu của nút này
@@ -688,6 +693,7 @@ Path	Đường dẫn
 Pausable	Có thể tạm dừng
 Pause or resume the game	Tạm dừng hoặc tiếp tục trò chơi
 Pause the movement	Tạm dừng chuyển động
+Paused	Tạm dừng
 Performance	Hiệu năng
 Perspective	Phối cảnh
 Phone	Điện thoại
@@ -741,6 +747,7 @@ Put it in the open scene	Đặt vào cảnh đang mở
 Quad	Tứ giác
 Quart	Quart
 Quaternion	Quaternion
+Quickly	Nhanh
 Quint	Quint
 Radius	Bán kính
 Range	Phạm vi
@@ -859,6 +866,7 @@ Skip parent	Bỏ qua cha
 Sky Only	Chỉ bầu trời
 SliderJoint	SliderJoint
 Slow at both ends	Chậm ở cả hai đầu
+Slowly	Chậm
 Smart	Thông minh
 Smooth	Mượt
 Smooth curve	Đường cong mượt
@@ -890,6 +898,7 @@ Spreads light	Phân bổ ánh sáng
 Spring	Lò xo
 Sprite	Sprite
 Start	Bắt đầu
+Start a sound, fading in	Phát một âm thanh, lớn dần
 Start from the beginning	Bắt đầu lại từ đầu
 Start here	Bắt đầu ở đây
 Starting…	Đang bắt đầu…
@@ -909,6 +918,7 @@ Stereo	Âm thanh nổi
 Stiffness	Độ cứng
 Stirred air	Không khí xáo động
 Stop	Dừng
+Stop a sound, fading out	Dừng một âm thanh, nhỏ dần
 Stop listening to it	Ngừng lắng nghe
 Stop only when	Chỉ dừng khi
 Stopped at line {}	Đã dừng ở dòng {}
@@ -1000,6 +1010,7 @@ Timer	Bộ hẹn giờ
 Tint	Sắc thái
 Title	Tiêu đề
 To	Đến
+To the sides	Sang hai bên
 Toggle	Bật tắt
 Tone curve	Đường cong tông màu
 Top	Trên
@@ -1094,6 +1105,7 @@ When Visible	Khi hiển thị
 When the node enters the game	Khi nút vào trò chơi
 Where the pointer is	Vị trí con trỏ
 Whether a character stands on the floor	Có đứng trên mặt đất không
+Whether a sound is heard	Âm thanh có đang nghe được không
 Whether an action is held	Có đang giữ hành động không
 Whether an action was just pressed	Có vừa nhấn hành động không
 Whether an action was just released	Có vừa thả hành động không

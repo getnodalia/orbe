@@ -58,6 +58,14 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
                 set.push(("pitch", Variant::Float(pitch)));
                 gone.push("pitch_scale");
             }
+            // One at a time unless it says otherwise; Orbe has no limit of its own.
+            if !given.contains_key("max_polyphony") {
+                set.push(("max_polyphony", Variant::Int(1)));
+            }
+            if matches!(given.get("doppler_tracking"), Some(Variant::Int(1..))) {
+                set.push(("doppler", Variant::Float(1.0)));
+                gone.push("doppler_tracking");
+            }
         }
         if kind == "AnimatedSprite2D" || kind == "AnimatedSprite3D" {
             let given = node.properties();
@@ -262,8 +270,14 @@ mod tests {
              [node name=\"Root\" type=\"Node\"]\n\
              [node name=\"Boom\" type=\"AudioStreamPlayer\" parent=\".\"]\n\
              volume_db = -20.0\n\
-             pitch_scale = 2.0\n",
+             pitch_scale = 2.0\n\
+             [node name=\"Car\" type=\"AudioStreamPlayer3D\" parent=\".\"]\n\
+             doppler_tracking = 2\n\
+             max_polyphony = 4\n",
         );
+        assert_eq!(read(&t, "Boom", "max_polyphony"), Some(&Variant::Int(1)));
+        assert_eq!(read(&t, "Car", "max_polyphony"), Some(&Variant::Int(4)));
+        assert_eq!(read(&t, "Car", "doppler"), Some(&Variant::Float(1.0)));
         assert_eq!(read(&t, "Boom", "volume"), Some(&Variant::Float(0.1)));
         assert_eq!(read(&t, "Boom", "pitch"), Some(&Variant::Float(2.0)));
         assert_eq!(read(&t, "Boom", "volume_db"), None);

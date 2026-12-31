@@ -35,7 +35,7 @@ use orbe_export::Target;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
 use orbe_render3d::When;
-use orbe_runtime::States;
+use orbe_runtime::{SoundChange, States};
 use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -1707,6 +1707,7 @@ impl Studio {
         let buses = game.take_bus_volumes();
         let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
+        let changes = game.take_sound_changes();
         let held = game.held_sounds();
         game.vibrate();
         for link in game.take_links() {
@@ -1719,7 +1720,18 @@ impl Studio {
         self.set_effects(effects);
         self.play_sounds(sounds);
         if let Some(speaker) = &self.speaker {
+            for change in changes {
+                match change {
+                    SoundChange::Heard { voice, heard } => speaker.change(voice, heard),
+                    SoundChange::Stop { voice, fade } => speaker.stop(voice, fade),
+                };
+            }
             speaker.hold(&held);
+            if let Some(game) = &mut self.play {
+                while let Some(voice) = speaker.ended() {
+                    game.sound_ended(voice);
+                }
+            }
         }
         ctx.request_repaint();
     }
@@ -1784,12 +1796,19 @@ impl Studio {
         self.play_sounds(vec![orbe_runtime::SoundRequest {
             node: tr("Listen"),
             stream,
-            volume: 1.0,
-            pan: 0.0,
-            pitch: 1.0,
+            voice: 0,
+            heard: orbe_runtime::Heard::default(),
+            fade_in: 0.0,
             looping: false,
             bus: String::new(),
         }]);
+    }
+
+    /// Tells the game that is played that a sound is over.
+    fn sound_ended(&mut self, voice: u64) {
+        if let Some(game) = &mut self.play {
+            game.sound_ended(voice);
+        }
     }
 
     /// Starts the sounds a game asked for, opening the sound output the first time; whatever
@@ -1809,6 +1828,7 @@ impl Studio {
                     Ok(file) => file,
                     Err(e) => {
                         self.status = Some((format!("{}: {e}", request.node), true));
+                        self.sound_ended(request.voice);
                         continue;
                     }
                 };
@@ -1825,15 +1845,16 @@ impl Studio {
                     }
                     Err(e) => {
                         self.status = Some((e, true));
-                        return;
+                        self.sound_ended(request.voice);
+                        continue;
                     }
                 }
             }
             if let Some(speaker) = &self.speaker {
                 let how = orbe_speaker::How {
-                    volume: request.volume,
-                    pan: request.pan,
-                    pitch: request.pitch,
+                    voice: request.voice,
+                    heard: request.heard,
+                    fade_in: request.fade_in,
                     looping: request.looping,
                     bus: request.bus,
                     tag: request.node,

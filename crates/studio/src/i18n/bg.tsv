@@ -93,6 +93,7 @@ AreaLight3D Atlas	Атлас на AreaLight3D
 AreaLight3D Cluster	Клъстер на AreaLight3D
 Around	Околност
 Arrow	Стрелка
+As in life	Естествено
 As it comes	Както е
 Ask a web server from an HTTPRequest	Заявка към уеб сървър от HTTPRequest
 Assertive	Настоятелен
@@ -118,6 +119,7 @@ Basis	Основа
 Before every physics step	Преди всяка стъпка на физиката
 Begin	Начало
 Begin to End	От началото към края
+Behind walls	Зад стени
 Bends towards	Сгъва се към
 Bevel	Фасета
 Bilinear (Fastest)	Билинейно (най-бързо)
@@ -285,6 +287,7 @@ Discard	Отхвърли
 Distance	Разстояние
 Do Nothing	Нищо
 Dominant	Доминиращ
+Doppler	Доплер
 Dots	Точки
 Double-Sided	Двустранен
 Double-click to add to the scene	Щракни два пъти, за да добавиш към сцената
@@ -580,6 +583,7 @@ Mix of {n}	Смес от {n}
 Mixed with	Смесена с
 Moment (s)	Момент (s)
 More properties	Още свойства
+Most at once	Най-много
 Motion Vectors	Вектори на движението
 Motor	Мотор
 Move	Преместване
@@ -619,6 +623,7 @@ None (Fast)	Няма (бързо)
 None of its animations fit this model’s bones	Никоя от анимациите му не пасва на костите на този модел
 None set	Не е зададено
 Normal Buffer	Буфер на нормалите
+Not at all	Никак
 Nothing	Нищо
 Nothing closes this space in	Нищо не затваря това пространство
 Nothing is connected to this node's signals	Нищо не е свързано със сигналите на този възел
@@ -688,6 +693,7 @@ Path	Път
 Pausable	Може да се постави на пауза
 Pause or resume the game	Поставяне на пауза или продължаване на играта
 Pause the movement	Пауза на движението
+Paused	На пауза
 Performance	Производителност
 Perspective	Перспектива
 Phone	Телефон
@@ -741,6 +747,7 @@ Put it in the open scene	Постави я в отворената сцена
 Quad	Четириъгълник
 Quart	Четвърт
 Quaternion	Кватернион
+Quickly	Бързо
 Quint	Пет
 Radius	Радиус
 Range	Обхват
@@ -859,6 +866,7 @@ Skip parent	Пропусни родителя
 Sky Only	Само небе
 SliderJoint	SliderJoint
 Slow at both ends	Бавно в двата края
+Slowly	Бавно
 Smart	Умно
 Smooth	Гладко
 Smooth curve	Гладка крива
@@ -890,6 +898,7 @@ Spreads light	Разпределя светлината
 Spring	Пружина
 Sprite	Спрайт
 Start	Старт
+Start a sound, fading in	Пуска звук с плавно начало
 Start from the beginning	Начало отначало
 Start here	Начало тук
 Starting…	Стартира…
@@ -909,6 +918,7 @@ Stereo	Стерео
 Stiffness	Твърдост
 Stirred air	Развълнуван въздух
 Stop	Спри
+Stop a sound, fading out	Спира звук с плавен край
 Stop listening to it	Спри да го слушаш
 Stop only when	Спри само когато
 Stopped at line {}	Спряно на ред {}
@@ -1000,6 +1010,7 @@ Timer	Таймер
 Tint	Оцветяване
 Title	Заглавие
 To	До
+To the sides	Встрани
 Toggle	Превключвател
 Tone curve	Тонална крива
 Top	Горе
@@ -1094,6 +1105,7 @@ When Visible	Когато е видим
 When the node enters the game	Когато възелът влезе в играта
 Where the pointer is	Където е показалецът
 Whether a character stands on the floor	Дали знакът стои на земята
+Whether a sound is heard	Дали звукът се чува
 Whether an action is held	Дали действието е задържано
 Whether an action was just pressed	Дали действието току-що е натиснато
 Whether an action was just released	Дали действието току-що е пуснато

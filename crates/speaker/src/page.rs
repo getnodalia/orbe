@@ -46,7 +46,7 @@ impl Page {
             self.until = now + 0.01;
         }
         while !self.desk.mixer.is_idle() && self.until < now + AHEAD {
-            self.desk.mixer.mix(&mut self.block);
+            self.desk.mix(&mut self.block);
             if let Err(error) = self.hand_over() {
                 let _ = self.problems.send(format!("sound output: {}", why(error)));
                 return;
@@ -80,12 +80,15 @@ impl Drop for Page {
 pub(crate) fn open() -> Result<Speaker, String> {
     let context = AudioContext::new().map_err(why)?;
     let rate = context.sample_rate();
-    let desk = Desk::new(rate as u32).ok_or_else(|| format!("the page plays at {rate} Hz"))?;
+    let (over, ended) = channel();
+    let desk =
+        Desk::new(rate as u32, over).ok_or_else(|| format!("the page plays at {rate} Hz"))?;
     let (commands, asked) = channel();
     let (tell, problems) = channel();
     Ok(Speaker {
         commands,
         problems,
+        ended,
         held: Default::default(),
         page: std::cell::RefCell::new(Page {
             context,

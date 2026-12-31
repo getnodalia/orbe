@@ -24,8 +24,8 @@ mod feed;
 #[cfg(target_arch = "wasm32")]
 mod page;
 
-pub use orbe_audio::Effect;
-use orbe_audio::{Mixer, Sound};
+pub use orbe_audio::{Effect, Heard};
+use orbe_audio::{Mixer, Sound, VoiceId};
 use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::io::Write;
@@ -67,14 +67,14 @@ impl Source {
 }
 
 /// How a sound is to be played.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct How {
-    /// Loudness, `1` as recorded.
-    pub volume: f32,
-    /// From `-1` (left) to `1` (right).
-    pub pan: f32,
-    /// How fast, `1` as recorded.
-    pub pitch: f32,
+    /// What [`Speaker::change`], [`Speaker::stop`] and [`Speaker::ended`] know the sound by.
+    pub voice: u64,
+    /// How it is heard as it starts.
+    pub heard: Heard,
+    /// Seconds it takes to be heard in full.
+    pub fade_in: f32,
     /// Whether it repeats.
     pub looping: bool,
     /// The bus it plays on; empty for the master one.
@@ -83,30 +83,20 @@ pub struct How {
     pub tag: String,
 }
 
-impl Default for How {
-    fn default() -> How {
-        How {
-            volume: 1.0,
-            pan: 0.0,
-            pitch: 1.0,
-            looping: false,
-            bus: String::new(),
-            tag: String::new(),
-        }
-    }
-}
-
 enum Command {
     Play { source: Source, how: How },
     Bus(String, f32),
     BusEffect(String, Effect, f32),
     Hold(Vec<String>),
+    Change(u64, Heard),
+    Stop(u64, f32),
 }
 
 /// The sound output of a running game.
 pub struct Speaker {
     commands: Sender<Command>,
     problems: Receiver<String>,
+    ended: Receiver<u64>,
     /// What was last asked to be held, so that asking again says nothing.
     held: std::sync::Mutex<Vec<String>>,
     #[cfg(target_arch = "wasm32")]
@@ -195,20 +185,62 @@ impl Drop for Pipe {
 struct Desk {
     mixer: Mixer,
     cache: HashMap<String, Arc<Sound>>,
+    /// The sounds that play, as the game and as the mixer know them.
+    playing: Vec<(u64, VoiceId)>,
+    ended: Sender<u64>,
 }
 
 impl Desk {
-    fn new(rate: u32) -> Option<Desk> {
+    fn new(rate: u32, ended: Sender<u64>) -> Option<Desk> {
         Some(Desk {
             mixer: Mixer::new(rate)?,
             cache: HashMap::new(),
+            playing: Vec::new(),
+            ended,
         })
+    }
+
+    /// The next stretch of sound, saying which sounds came to their end in it.
+    fn mix(&mut self, block: &mut [f32]) {
+        self.mixer.mix(block);
+        self.settle();
+    }
+
+    /// Lets go of the sounds that no longer play and says so.
+    fn settle(&mut self) {
+        let (mixer, ended) = (&self.mixer, &self.ended);
+        self.playing.retain(|(voice, id)| {
+            let on = mixer.is_playing(*id);
+            if !on {
+                let _ = ended.send(*voice);
+            }
+            on
+        });
+    }
+
+    /// How the mixer knows a sound that plays.
+    fn known(&self, voice: u64) -> Option<VoiceId> {
+        let found = self.playing.iter().find(|(v, _)| *v == voice)?;
+        Some(found.1)
     }
 
     /// Does what the game asked for; a sound that cannot be read is the error, as `name: why`.
     fn obey(&mut self, command: Command) -> Result<(), String> {
         let (source, how) = match command {
             Command::Play { source, how } => (source, how),
+            Command::Change(voice, heard) => {
+                if let Some(id) = self.known(voice) {
+                    self.mixer.change(id, heard);
+                }
+                return Ok(());
+            }
+            Command::Stop(voice, fade) => {
+                if let Some(id) = self.known(voice) {
+                    self.mixer.fade_out(id, fade);
+                    self.settle();
+                }
+                return Ok(());
+            }
             Command::Bus(name, volume) => {
                 self.mixer.set_bus(&name, volume);
                 return Ok(());
@@ -222,11 +254,21 @@ impl Desk {
                 return Ok(());
             }
         };
+        let voice = how.voice;
+        let played = self.play(&source, &how);
+        if !matches!(played, Ok(true)) {
+            let _ = self.ended.send(voice);
+        }
+        played.map(|_| ())
+    }
+
+    /// Starts a sound. Whether it plays: too many at once and it does not.
+    fn play(&mut self, source: &Source, how: &How) -> Result<bool, String> {
         let name = source.name();
         let sound = match self.cache.get(&name) {
             Some(sound) => Arc::clone(sound),
             None => {
-                let sound = Arc::new(load(&source).map_err(|e| format!("{name}: {e}"))?);
+                let sound = Arc::new(load(source).map_err(|e| format!("{name}: {e}"))?);
                 if self.cache.len() < MAX_CACHED {
                     self.cache.insert(name, Arc::clone(&sound));
                 }
@@ -234,11 +276,16 @@ impl Desk {
             }
         };
         let mixer = &mut self.mixer;
-        if let Some(voice) = mixer.play(sound, how.volume, how.pan, how.pitch, how.looping) {
-            mixer.route(voice, &how.bus);
-            mixer.tag(voice, &how.tag);
+        let Some(id) = mixer.play(sound, how.heard, how.looping) else {
+            return Ok(false);
+        };
+        mixer.route(id, &how.bus);
+        mixer.tag(id, &how.tag);
+        if how.fade_in > 0.0 {
+            mixer.fade_in(id, how.fade_in);
         }
-        Ok(())
+        self.playing.push((how.voice, id));
+        Ok(true)
     }
 }
 
@@ -265,7 +312,7 @@ fn run(commands: Receiver<Command>, problems: Sender<String>, mut desk: Desk, ou
                 Err(TryRecvError::Disconnected) => break 'run,
             }
         }
-        desk.mixer.mix(&mut block);
+        desk.mix(&mut block);
         if !out.write(&block) {
             break;
         }
@@ -320,6 +367,7 @@ impl Speaker {
             .map_err(|e| format!("{program}: {e}"))?;
         let (commands, command_rx) = channel();
         let (problem_tx, problems) = channel();
+        let (over, ended) = channel();
         std::thread::Builder::new()
             .name("orbe-sound".into())
             .spawn(move || {
@@ -327,7 +375,7 @@ impl Speaker {
                     child,
                     bytes: Vec::with_capacity(BLOCK * 8),
                 };
-                if let Some(desk) = Desk::new(RATE) {
+                if let Some(desk) = Desk::new(RATE, over) {
                     run(command_rx, problem_tx, desk, &mut pipe);
                 }
             })
@@ -335,6 +383,7 @@ impl Speaker {
         Ok(Speaker {
             commands,
             problems,
+            ended,
             held: std::sync::Mutex::default(),
         })
     }
@@ -375,6 +424,21 @@ impl Speaker {
             *held = tags.to_vec();
             let _ = self.commands.send(Command::Hold(held.clone()));
         }
+    }
+
+    /// Says how a sound that plays is heard from now on.
+    pub fn change(&self, voice: u64, heard: Heard) -> bool {
+        self.commands.send(Command::Change(voice, heard)).is_ok()
+    }
+
+    /// Stops a sound, letting it go quiet over `fade` seconds.
+    pub fn stop(&self, voice: u64, fade: f32) -> bool {
+        self.commands.send(Command::Stop(voice, fade)).is_ok()
+    }
+
+    /// The next sound that is over: it came to its end, was stopped or could not be played.
+    pub fn ended(&self) -> Option<u64> {
+        self.ended.try_recv().ok()
     }
 
     /// The next file that could not be played, as `path: reason`.
@@ -480,6 +544,51 @@ mod tests {
             assert!(Instant::now() < deadline, "the player got no audio");
             std::thread::sleep(Duration::from_millis(20));
         }
+    }
+
+    /// The next sound that ends, waiting for it.
+    fn next_ended(speaker: &Speaker) -> Option<u64> {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            if let Some(voice) = speaker.ended() {
+                return Some(voice);
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        None
+    }
+
+    #[test]
+    fn it_is_said_which_sounds_are_over() {
+        // Nothing holds this output back, so a sound lasts as long as its mixing.
+        let speaker = Speaker::through("sh", &["-c", "cat > /dev/null"]).expect("sh starts");
+        let how = |voice, looping| How {
+            voice,
+            looping,
+            ..How::default()
+        };
+        let tone: Arc<[u8]> = wav(4800).into();
+        speaker.play_bytes("tone", Arc::clone(&tone), how(7, false));
+        assert_eq!(next_ended(&speaker), Some(7));
+        speaker.play_bytes("bad", Arc::from(&b"no"[..]), how(8, false));
+        assert_eq!(next_ended(&speaker), Some(8));
+        // One that repeats never ends by itself.
+        speaker.play_bytes("tone", tone, how(9, true));
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(speaker.ended(), None);
+        speaker.change(
+            9,
+            Heard {
+                volume: 0.5,
+                ..Heard::default()
+            },
+        );
+        speaker.stop(9, 0.1);
+        assert_eq!(next_ended(&speaker), Some(9));
+        // Nothing by that name plays any more.
+        speaker.stop(9, 0.0);
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(speaker.ended(), None);
     }
 
     #[test]

@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Shluk AreaLight3D
 Around	Okolí
 Arrow	Šipka
+As in life	Jako ve skutečnosti
 As it comes	Jak je
 Ask a web server from an HTTPRequest	Zeptat se webového serveru z HTTPRequest
 Assertive	Důrazné
@@ -118,6 +119,7 @@ Basis	Základ
 Before every physics step	Před každým krokem fyziky
 Begin	Začátek
 Begin to End	Od začátku do konce
+Behind walls	Za zdmi
 Bends towards	Ohýbá se k
 Bevel	Zkosení
 Bilinear (Fastest)	Bilineární (nejrychlejší)
@@ -285,6 +287,7 @@ Discard	Zahodit
 Distance	Vzdálenost
 Do Nothing	Nic nedělat
 Dominant	Dominantní
+Doppler	Doppler
 Dots	Tečky
 Double-Sided	Oboustranné
 Double-click to add to the scene	Dvojklikem přidáte do scény
@@ -580,6 +583,7 @@ Mix of {n}	Směs {n}
 Mixed with	Smícháno s
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
+Most at once	Najednou nejvýše
 Motion Vectors	Vektory pohybu
 Motor	Motor
 Move	Přesunout
@@ -619,6 +623,7 @@ None (Fast)	Žádné (rychlé)
 None of its animations fit this model’s bones	Žádná z jeho animací nesedí na kosti tohoto modelu
 None set	Nenastaveno
 Normal Buffer	Vyrovnávací paměť normál
+Not at all	Vůbec
 Nothing	Nic
 Nothing closes this space in	Nic tento prostor neuzavírá
 Nothing is connected to this node's signals	K signálům tohoto uzlu není nic připojeno
@@ -688,6 +693,7 @@ Path	Cesta
 Pausable	Lze pozastavit
 Pause or resume the game	Pozastavit nebo obnovit hru
 Pause the movement	Pozastavit pohyb
+Paused	Pozastaveno
 Performance	Výkon
 Perspective	Perspektiva
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Vložit do otevřené scény
 Quad	Čtyřúhelník
 Quart	Čtvrté
 Quaternion	Kvaternion
+Quickly	Rychle
 Quint	Páté
 Radius	Poloměr
 Range	Rozsah
@@ -859,6 +866,7 @@ Skip parent	Přeskočit rodiče
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint
 Slow at both ends	Na obou koncích pomalu
+Slowly	Pomalu
 Smart	Chytré
 Smooth	Hladké
 Smooth curve	Hladká křivka
@@ -890,6 +898,7 @@ Spreads light	Rozkládá světlo
 Spring	Pružina
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Spustí zvuk s náběhem
 Start from the beginning	Spustit od začátku
 Start here	Začít zde
 Starting…	Spouštění…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Tuhost
 Stirred air	Zvířený vzduch
 Stop	Zastavit
+Stop a sound, fading out	Zastaví zvuk s dozněním
 Stop listening to it	Přestat poslouchat
 Stop only when	Zastavit jen když
 Stopped at line {}	Zastaveno na řádku {}
@@ -1000,6 +1010,7 @@ Timer	Časovač
 Tint	Odstín
 Title	Nadpis
 To	Do
+To the sides	Do stran
 Toggle	Přepínač
 Tone curve	Tónová křivka
 Top	Nahoře
@@ -1094,6 +1105,7 @@ When Visible	Když je viditelné
 When the node enters the game	Když uzel vstoupí do hry
 Where the pointer is	Kde je ukazatel
 Whether a character stands on the floor	Zda postava stojí na zemi
+Whether a sound is heard	Zda je zvuk slyšet
 Whether an action is held	Zda je akce držena
 Whether an action was just pressed	Zda byla akce právě stisknuta
 Whether an action was just released	Zda byla akce právě uvolněna

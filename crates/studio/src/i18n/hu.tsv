@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D-atlasz
 AreaLight3D Cluster	AreaLight3D-klaszter
 Around	Környezet
 Arrow	Nyíl
+As in life	Mint a valóságban
 As it comes	Ahogy van
 Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
@@ -118,6 +119,7 @@ Basis	Alap
 Before every physics step	Minden fizikai lépés előtt
 Begin	Kezdet
 Begin to End	Kezdettől a végéig
+Behind walls	Falak mögött
 Bends towards	Erre hajlik
 Bevel	Letörés
 Bilinear (Fastest)	Bilineáris (leggyorsabb)
@@ -285,6 +287,7 @@ Discard	Elvetés
 Distance	Távolság
 Do Nothing	Nincs teendő
 Dominant	Domináns
+Doppler	Doppler
 Dots	Pontok
 Double-Sided	Kétoldalú
 Double-click to add to the scene	Dupla kattintás a jelenethez adáshoz
@@ -580,6 +583,7 @@ Mix of {n}	{n} keveréke
 Mixed with	Keverve ezzel
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
+Most at once	Egyszerre legfeljebb
 Motion Vectors	Mozgásvektorok
 Motor	Motor
 Move	Mozgatás
@@ -619,6 +623,7 @@ None (Fast)	Nincs (gyors)
 None of its animations fit this model’s bones	Egyik animációja sem illik ennek a modellnek a csontjaihoz
 None set	Nincs beállítva
 Normal Buffer	Normálpuffer
+Not at all	Egyáltalán nem
 Nothing	Semmi
 Nothing closes this space in	Semmi sem zárja le ezt a teret
 Nothing is connected to this node's signals	A csomópont jelei nincsenek összekötve
@@ -688,6 +693,7 @@ Path	Útvonal
 Pausable	Szüneteltethető
 Pause or resume the game	A játék szüneteltetése vagy folytatása
 Pause the movement	Mozgás szüneteltetése
+Paused	Szünetel
 Performance	Teljesítmény
 Perspective	Perspektíva
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Helyezd a megnyitott jelenetbe
 Quad	Négyszög
 Quart	Negyedik
 Quaternion	Kvaternió
+Quickly	Gyorsan
 Quint	Ötödik
 Radius	Sugár
 Range	Tartomány
@@ -859,6 +866,7 @@ Skip parent	Szülő kihagyása
 Sky Only	Csak égbolt
 SliderJoint	SliderJoint
 Slow at both ends	Lassú mindkét végén
+Slowly	Lassan
 Smart	Okos
 Smooth	Sima
 Smooth curve	Sima görbe
@@ -890,6 +898,7 @@ Spreads light	Elosztja a fényt
 Spring	Rugó
 Sprite	Sprite
 Start	Kezdés
+Start a sound, fading in	Hang indítása felúsztatással
 Start from the beginning	Indítás elölről
 Start here	Kezdés itt
 Starting…	Indítás…
@@ -909,6 +918,7 @@ Stereo	Sztereó
 Stiffness	Merevség
 Stirred air	Felkavart levegő
 Stop	Leállítás
+Stop a sound, fading out	Hang leállítása elhalkítással
 Stop listening to it	Hallgatás leállítása
 Stop only when	Csak akkor álljon meg, ha
 Stopped at line {}	Megállt a(z) {}. sornál
@@ -1000,6 +1010,7 @@ Timer	Időzítő
 Tint	Árnyalat
 Title	Cím
 To	Ide
+To the sides	Oldalra
 Toggle	Kapcsoló
 Tone curve	Tónusgörbe
 Top	Felül
@@ -1094,6 +1105,7 @@ When Visible	Ha látható
 When the node enters the game	Amikor a csomópont belép a játékba
 Where the pointer is	Ahol a mutató van
 Whether a character stands on the floor	Áll-e a karakter a földön
+Whether a sound is heard	Hallható-e egy hang
 Whether an action is held	Tartva van-e a művelet
 Whether an action was just pressed	Éppen lenyomták-e a műveletet
 Whether an action was just released	Éppen elengedték-e a műveletet

@@ -219,14 +219,70 @@ const MAX_BUSES: usize = 64;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct VoiceId(u64);
 
+/// How a voice is heard, all of which can change while it plays.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Heard {
+    /// Loudness, `1` as recorded; from `0` to `4`.
+    pub volume: f32,
+    /// From `-1` (left) to `1` (right).
+    pub pan: f32,
+    /// How fast it plays, and so how high: `1` as recorded; from `0.01` to `16`.
+    pub pitch: f32,
+    /// How much of its brightness something in between takes away, from `0` to `1`.
+    pub muffle: f32,
+}
+
+impl Default for Heard {
+    fn default() -> Heard {
+        Heard {
+            volume: 1.0,
+            pan: 0.0,
+            pitch: 1.0,
+            muffle: 0.0,
+        }
+    }
+}
+
+impl Heard {
+    /// The same within the limits, and with what is not a number as recorded.
+    fn within_limits(self) -> Heard {
+        Heard {
+            volume: finite_or(self.volume, 1.0).clamp(0.0, 4.0),
+            pan: finite_or(self.pan, 0.0).clamp(-1.0, 1.0),
+            pitch: finite_or(self.pitch, 1.0).clamp(0.01, 16.0),
+            muffle: finite_or(self.muffle, 0.0).clamp(0.0, 1.0),
+        }
+    }
+
+    /// How loud each side is, with equal power wherever it stands.
+    fn sides(&self) -> [f32; 2] {
+        let angle = (f64::from(self.pan) + 1.0) * std::f64::consts::FRAC_PI_4;
+        [
+            (angle.cos() as f32) * self.volume,
+            (angle.sin() as f32) * self.volume,
+        ]
+    }
+}
+
+/// The shortest a sound takes to go quiet when it is stopped, in seconds: cut at once it clicks.
+const SHORTEST_FADE: f32 = 0.01;
+/// What is still heard of a sound that is muffled in full, in hertz, and of one that is not.
+const MUFFLED: f32 = 350.0;
+const CLEAR: f32 = 20_000.0;
+
 struct Voice {
     id: VoiceId,
     sound: std::sync::Arc<Sound>,
     /// Position in source frames.
     position: f64,
-    volume: f32,
-    pan: f32,
-    pitch: f32,
+    /// How it was heard at the end of the last block, and how it is to be at the end of the next.
+    was: Heard,
+    heard: Heard,
+    /// How far it has faded in or not yet out, from 0 to 1, and how much that changes a frame.
+    level: f32,
+    fading: f32,
+    /// What the muffling filter of each side holds.
+    dull: [f32; 2],
     looping: bool,
     bus: String,
     /// What the caller calls this voice, to hold it by.
@@ -334,15 +390,12 @@ impl Mixer {
         self.voices.len()
     }
 
-    /// Starts a sound. `volume` is clamped to `0.0..=4.0`, `pan` to `-1.0..=1.0` (left to right)
-    /// and `pitch` to `0.01..=16.0`; non-finite values fall back to 1, 0 and 1. Returns `None`
-    /// when [`MAX_VOICES`] are already playing.
+    /// Starts a sound, heard as `heard` says within its limits; what is not a number falls back
+    /// to the default. Returns `None` when [`MAX_VOICES`] are already playing.
     pub fn play(
         &mut self,
         sound: std::sync::Arc<Sound>,
-        volume: f32,
-        pan: f32,
-        pitch: f32,
+        heard: Heard,
         looping: bool,
     ) -> Option<VoiceId> {
         if self.voices.len() >= MAX_VOICES {
@@ -350,18 +403,53 @@ impl Mixer {
         }
         let id = VoiceId(self.next_id);
         self.next_id += 1;
+        let heard = heard.within_limits();
         self.voices.push(Voice {
             id,
             sound,
             position: 0.0,
-            volume: finite_or(volume, 1.0).clamp(0.0, 4.0),
-            pan: finite_or(pan, 0.0).clamp(-1.0, 1.0),
-            pitch: finite_or(pitch, 1.0).clamp(0.01, 16.0),
+            was: heard,
+            heard,
+            level: 1.0,
+            fading: 0.0,
+            dull: [0.0; 2],
             looping,
             bus: String::new(),
             tag: String::new(),
         });
         Some(id)
+    }
+
+    /// Changes how a playing voice is heard. It goes there along the next block, so that nothing
+    /// clicks.
+    pub fn change(&mut self, id: VoiceId, heard: Heard) {
+        if let Some(voice) = self.voices.iter_mut().find(|v| v.id == id) {
+            voice.heard = heard.within_limits();
+        }
+    }
+
+    /// Makes a voice start from silence and be heard in full after `seconds`.
+    pub fn fade_in(&mut self, id: VoiceId, seconds: f32) {
+        let rate = self.sample_rate as f32;
+        if let Some(voice) = self.voices.iter_mut().find(|v| v.id == id) {
+            if seconds.is_finite() && seconds > 0.0 {
+                voice.level = 0.0;
+                voice.fading = 1.0 / (seconds * rate);
+            }
+        }
+    }
+
+    /// Lets a voice go quiet along `seconds` and stops it then; one that is held stops at once.
+    pub fn fade_out(&mut self, id: VoiceId, seconds: f32) {
+        let seconds = finite_or(seconds, 0.0).max(SHORTEST_FADE);
+        let step = 1.0 / (seconds * self.sample_rate as f32);
+        let held = &self.held;
+        self.voices.retain_mut(|v| {
+            if v.id == id {
+                v.fading = -step;
+            }
+            v.id != id || !held.contains(&v.tag)
+        });
     }
 
     /// Stops one voice. Returns whether it was playing.
@@ -415,8 +503,10 @@ impl Mixer {
         if let Some(chain) = self.effects.get_mut(MASTER) {
             chain.process(out);
         }
-        self.voices
-            .retain(|v| v.looping && v.sound.frames() > 0 || v.position < v.sound.frames() as f64);
+        self.voices.retain(|v| {
+            let more = v.looping && v.sound.frames() > 0 || v.position < v.sound.frames() as f64;
+            more && !(v.fading < 0.0 && v.level <= 0.0)
+        });
         for s in out.iter_mut() {
             *s = s.clamp(-1.0, 1.0);
         }
@@ -435,11 +525,20 @@ fn render(voice: &mut Voice, out: &mut [f32], gain: f32, rate: u32) {
         voice.position = f64::INFINITY;
         return;
     }
-    let step = f64::from(voice.pitch) * f64::from(voice.sound.sample_rate()) / f64::from(rate);
-    // Equal-power pan.
-    let angle = (f64::from(voice.pan) + 1.0) * std::f64::consts::FRAC_PI_4;
-    let gl = (angle.cos() as f32) * voice.volume * gain;
-    let gr = (angle.sin() as f32) * voice.volume * gain;
+    let (was, heard) = (voice.was, voice.heard);
+    voice.was = heard;
+    // Everything goes from how it was to how it is to be along the block.
+    let part = 1.0 / (out.len() / 2).max(1) as f32;
+    let speed = f64::from(voice.sound.sample_rate()) / f64::from(rate);
+    let mut step = f64::from(was.pitch) * speed;
+    let quicker = f64::from(heard.pitch - was.pitch) * speed * f64::from(part);
+    let [mut gl, mut gr] = was.sides().map(|g| g * gain);
+    let [tl, tr] = heard.sides().map(|g| g * gain);
+    let (dl, dr) = ((tl - gl) * part, (tr - gr) * part);
+    // One filter for the block, as what stands in between changes slowly.
+    let cut = CLEAR * (MUFFLED / CLEAR).powf(heard.muffle);
+    let open = 1.0 - (-std::f32::consts::TAU * cut / rate as f32).exp();
+    let muffled = heard.muffle > 0.0;
     for frame in out.as_chunks_mut::<2>().0 {
         if voice.position >= frames as f64 {
             if voice.looping {
@@ -459,12 +558,26 @@ fn render(voice: &mut Voice, out: &mut [f32], gain: f32, rate: u32) {
             i
         };
         let (l1, r1) = voice.sound.frame(next);
-        let l = l0 + (l1 - l0) * t;
-        let r = r0 + (r1 - r0) * t;
+        let mut l = l0 + (l1 - l0) * t;
+        let mut r = r0 + (r1 - r0) * t;
+        let [hl, hr] = &mut voice.dull;
+        if muffled {
+            *hl += (l - *hl) * open;
+            *hr += (r - *hr) * open;
+            (l, r) = (*hl, *hr);
+        } else {
+            (*hl, *hr) = (l, r);
+        }
         let [fl, fr] = frame;
-        *fl += l * gl;
-        *fr += r * gr;
+        *fl += l * gl * voice.level;
+        *fr += r * gr * voice.level;
         voice.position += step;
+        step += quicker;
+        gl += dl;
+        gr += dr;
+        if voice.fading != 0.0 {
+            voice.level = (voice.level + voice.fading).clamp(0.0, 1.0);
+        }
     }
 }
 
@@ -479,6 +592,94 @@ fn finite_or(v: f32, fallback: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn at(volume: f32, pan: f32, pitch: f32) -> Heard {
+        Heard {
+            volume,
+            pan,
+            pitch,
+            muffle: 0.0,
+        }
+    }
+
+    fn steady(frames: usize) -> Arc<Sound> {
+        Arc::new(Sound::new(1000, 1, vec![0.5; frames]).unwrap())
+    }
+
+    #[test]
+    fn a_change_is_reached_along_a_block_without_a_jump() {
+        let mut m = Mixer::new(1000).unwrap();
+        let id = m.play(steady(4000), at(1.0, -1.0, 1.0), true).unwrap();
+        let mut out = vec![0.0; 200];
+        m.mix(&mut out);
+        m.change(id, at(0.0, -1.0, 1.0));
+        m.mix(&mut out);
+        let left: Vec<f32> = out.iter().step_by(2).copied().collect();
+        assert!((left[0] - 0.5).abs() < 1e-3 && left[99] < 0.01, "{left:?}");
+        assert!(left.windows(2).all(|w| (w[0] - w[1]).abs() < 0.006));
+        m.change(id, at(f32::NAN, f32::NAN, f32::NAN));
+        m.mix(&mut out);
+        m.mix(&mut out);
+        assert!((out[0] - 0.5 * std::f32::consts::FRAC_1_SQRT_2).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_higher_pitch_ends_the_sound_sooner_while_it_plays() {
+        let mut m = Mixer::new(1000).unwrap();
+        let id = m.play(steady(400), at(1.0, 0.0, 1.0), false).unwrap();
+        let mut out = vec![0.0; 200];
+        m.mix(&mut out);
+        m.change(id, at(1.0, 0.0, 2.0));
+        m.mix(&mut out);
+        assert!(m.is_playing(id));
+        m.mix(&mut out);
+        assert!(!m.is_playing(id));
+    }
+
+    #[test]
+    fn a_sound_fades_in_and_out_and_then_it_is_over() {
+        let mut m = Mixer::new(1000).unwrap();
+        let id = m.play(steady(4000), at(1.0, -1.0, 1.0), true).unwrap();
+        m.fade_in(id, 0.1);
+        let mut out = vec![0.0; 200];
+        m.mix(&mut out);
+        assert!(out[0] == 0.0 && (out[100] - 0.25).abs() < 0.01);
+        m.mix(&mut out);
+        assert!((out[0] - 0.5).abs() < 1e-3);
+        m.fade_out(id, 0.15);
+        m.mix(&mut out);
+        assert!(m.is_playing(id) && out[198] < 0.2);
+        m.mix(&mut out);
+        assert!(!m.is_playing(id) && out[198] == 0.0);
+        // A held one has nothing to be heard fading.
+        let id = m.play(steady(4000), at(1.0, 0.0, 1.0), true).unwrap();
+        m.tag(id, "Music");
+        m.hold(&["Music".to_string()]);
+        m.fade_out(id, f32::NAN);
+        assert!(!m.is_playing(id));
+    }
+
+    #[test]
+    fn a_muffled_sound_keeps_its_lows_and_loses_its_highs() {
+        let heard = |frequency: f32, muffle: f32| {
+            let samples = (0..8000)
+                .map(|i| (std::f32::consts::TAU * frequency * i as f32 / 8000.0).sin() * 0.5)
+                .collect();
+            let sound = Arc::new(Sound::new(8000, 1, samples).unwrap());
+            let mut m = Mixer::new(8000).unwrap();
+            let heard = Heard {
+                muffle,
+                ..Heard::default()
+            };
+            m.play(sound, heard, false).unwrap();
+            let mut out = vec![0.0; 8000];
+            m.mix(&mut out);
+            power(&out)
+        };
+        assert!(heard(3000.0, 1.0) < heard(3000.0, 0.0) * 0.1);
+        assert!(heard(60.0, 1.0) > heard(60.0, 0.0) * 0.9);
+        assert!(heard(3000.0, 0.5) < heard(3000.0, 0.0));
+    }
     use std::sync::Arc;
 
     fn wav16(rate: u32, channels: u16, samples: &[i16]) -> Vec<u8> {
@@ -539,7 +740,7 @@ mod tests {
     fn mixes_and_finishes() {
         let sound = Arc::new(Sound::new(10, 1, vec![0.5; 10]).unwrap());
         let mut m = Mixer::new(10).unwrap();
-        let id = m.play(sound, 1.0, 0.0, 1.0, false).unwrap();
+        let id = m.play(sound, at(1.0, 0.0, 1.0), false).unwrap();
         let mut out = vec![0.0; 8];
         m.mix(&mut out);
         assert!(out.iter().all(|s| *s > 0.0));
@@ -554,7 +755,7 @@ mod tests {
     fn pan_moves_sound_between_channels() {
         let sound = Arc::new(Sound::new(10, 1, vec![1.0; 10]).unwrap());
         let mut m = Mixer::new(10).unwrap();
-        m.play(sound, 1.0, -1.0, 1.0, true);
+        m.play(sound, at(1.0, -1.0, 1.0), true);
         let mut out = vec![0.0; 4];
         m.mix(&mut out);
         assert!(out[0] > 0.99 && out[1].abs() < 1e-6);
@@ -565,7 +766,9 @@ mod tests {
         let sound = Arc::new(Sound::new(4, 1, vec![0.25; 4]).unwrap());
         let mut m = Mixer::new(4).unwrap();
         m.set_master(f32::NAN);
-        let id = m.play(sound, f32::NAN, f32::INFINITY, -5.0, true).unwrap();
+        let id = m
+            .play(sound, at(f32::NAN, f32::INFINITY, -5.0), true)
+            .unwrap();
         let mut out = vec![0.0; 64];
         m.mix(&mut out);
         assert!(m.is_playing(id));
@@ -579,16 +782,16 @@ mod tests {
         let sound = Arc::new(Sound::new(10, 1, vec![0.0; 10]).unwrap());
         let mut m = Mixer::new(10).unwrap();
         for _ in 0..MAX_VOICES {
-            assert!(m.play(sound.clone(), 1.0, 0.0, 1.0, true).is_some());
+            assert!(m.play(sound.clone(), at(1.0, 0.0, 1.0), true).is_some());
         }
-        assert!(m.play(sound, 1.0, 0.0, 1.0, true).is_none());
+        assert!(m.play(sound, at(1.0, 0.0, 1.0), true).is_none());
     }
 
     #[test]
     fn a_bus_scales_the_sounds_on_it_while_they_play() {
         let sound = Arc::new(Sound::new(10, 1, vec![0.5; 100]).unwrap());
         let mut mixer = Mixer::new(10).unwrap();
-        let music = mixer.play(sound, 1.0, -1.0, 1.0, true).unwrap();
+        let music = mixer.play(sound, at(1.0, -1.0, 1.0), true).unwrap();
         mixer.route(music, "Music");
         let mut out = [0.0; 2];
         mixer.mix(&mut out);
@@ -613,7 +816,7 @@ mod tests {
         if let Some((bus, effect, value)) = effect {
             mixer.set_effect(bus, effect, value);
         }
-        let id = mixer.play(sound, 1.0, 0.0, 1.0, false).unwrap();
+        let id = mixer.play(sound, at(1.0, 0.0, 1.0), false).unwrap();
         mixer.route(id, "Effects");
         let mut out = vec![0.0; (seconds * rate as f32) as usize * 2];
         for block in out.chunks_mut(256) {
@@ -689,7 +892,7 @@ mod tests {
     fn a_held_voice_waits_and_goes_on_from_where_it_was() {
         let sound = std::sync::Arc::new(Sound::new(100, 1, vec![0.5; 20]).unwrap());
         let mut mixer = Mixer::new(100).unwrap();
-        let id = mixer.play(sound, 1.0, 0.0, 1.0, false).unwrap();
+        let id = mixer.play(sound, at(1.0, 0.0, 1.0), false).unwrap();
         mixer.tag(id, "Music");
         mixer.hold(&["Music".to_string()]);
         let mut out = vec![0.0; 40];

@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Klaster AreaLight3D
 Around	Otoczenie
 Arrow	Strzałka
+As in life	Jak naprawdę
 As it comes	Jak jest
 Ask a web server from an HTTPRequest	Zapytaj serwer WWW przez HTTPRequest
 Assertive	Asertywny
@@ -118,6 +119,7 @@ Basis	Podstawa
 Before every physics step	Przed każdym krokiem fizyki
 Begin	Początek
 Begin to End	Od początku do końca
+Behind walls	Za ścianami
 Bends towards	Zgina się ku
 Bevel	Fazowanie
 Bilinear (Fastest)	Dwuliniowe (najszybsze)
@@ -285,6 +287,7 @@ Discard	Odrzuć
 Distance	Odległość
 Do Nothing	Nic nie rób
 Dominant	Dominujący
+Doppler	Doppler
 Dots	Kropki
 Double-Sided	Dwustronny
 Double-click to add to the scene	Kliknij dwukrotnie, aby dodać do sceny
@@ -580,6 +583,7 @@ Mix of {n}	Mieszanka {n}
 Mixed with	Zmieszana z
 Moment (s)	Moment (s)
 More properties	Więcej właściwości
+Most at once	Najwyżej naraz
 Motion Vectors	Wektory ruchu
 Motor	Silnik
 Move	Przesuń
@@ -619,6 +623,7 @@ None (Fast)	Brak (szybki)
 None of its animations fit this model’s bones	Żadna z jego animacji nie pasuje do kości tego modelu
 None set	Nie ustawiono
 Normal Buffer	Bufor normalnych
+Not at all	Wcale
 Nothing	Nic
 Nothing closes this space in	Nic nie zamyka tej przestrzeni
 Nothing is connected to this node's signals	Żadne sygnały tego węzła nie są połączone
@@ -688,6 +693,7 @@ Path	Ścieżka
 Pausable	Można wstrzymać
 Pause or resume the game	Wstrzymaj lub wznów grę
 Pause the movement	Wstrzymaj ruch
+Paused	Wstrzymany
 Performance	Wydajność
 Perspective	Perspektywa
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Umieść w otwartej scenie
 Quad	Czworokąt
 Quart	Kwartowy
 Quaternion	Kwaternion
+Quickly	Szybko
 Quint	Kwintowy
 Radius	Promień
 Range	Zakres
@@ -859,6 +866,7 @@ Skip parent	Pomiń rodzica
 Sky Only	Tylko niebo
 SliderJoint	SliderJoint
 Slow at both ends	Wolno na obu końcach
+Slowly	Powoli
 Smart	Inteligentny
 Smooth	Gładki
 Smooth curve	Gładka krzywa
@@ -890,6 +898,7 @@ Spreads light	Rozkłada światło
 Spring	Sprężyna
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Odtwarza dźwięk, stopniowo głośniej
 Start from the beginning	Zacznij od początku
 Start here	Zacznij tutaj
 Starting…	Uruchamianie…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Sztywność
 Stirred air	Wzburzone powietrze
 Stop	Zatrzymaj
+Stop a sound, fading out	Zatrzymuje dźwięk, stopniowo ciszej
 Stop listening to it	Przestań nasłuchiwać
 Stop only when	Zatrzymaj tylko, gdy
 Stopped at line {}	Zatrzymano w wierszu {}
@@ -1000,6 +1010,7 @@ Timer	Licznik czasu
 Tint	Odcień
 Title	Tytuł
 To	Do
+To the sides	Na boki
 Toggle	Przełącz
 Tone curve	Krzywa tonalna
 Top	Góra
@@ -1094,6 +1105,7 @@ When Visible	Gdy widoczny
 When the node enters the game	Gdy węzeł wchodzi do gry
 Where the pointer is	Tam, gdzie znajduje się wskaźnik
 Whether a character stands on the floor	Czy postać stoi na podłodze
+Whether a sound is heard	Czy dźwięk słychać
 Whether an action is held	Czy akcja jest przytrzymana
 Whether an action was just pressed	Czy akcja właśnie została wciśnięta
 Whether an action was just released	Czy akcja właśnie została zwolniona

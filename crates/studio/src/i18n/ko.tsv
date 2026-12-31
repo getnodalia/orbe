@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D 아틀라스
 AreaLight3D Cluster	AreaLight3D 클러스터
 Around	주변
 Arrow	화살표
+As in life	실제처럼
 As it comes	있는 그대로
 Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
 Assertive	적극적
@@ -118,6 +119,7 @@ Basis	기저
 Before every physics step	모든 물리 단계 전
 Begin	시작
 Begin to End	시작에서 끝으로
+Behind walls	벽 뒤
 Bends towards	굽히는 방향
 Bevel	베벨
 Bilinear (Fastest)	바이리니어 (가장 빠름)
@@ -285,6 +287,7 @@ Discard	버리기
 Distance	거리
 Do Nothing	아무 것도 하지 않음
 Dominant	우세
+Doppler	도플러
 Dots	점
 Double-Sided	양면
 Double-click to add to the scene	더블클릭하여 씬에 추가
@@ -580,6 +583,7 @@ Mix of {n}	{n}개 혼합
 Mixed with	섞을 대상
 Moment (s)	모멘트 (초)
 More properties	더 많은 속성
+Most at once	동시 최대
 Motion Vectors	모션 벡터
 Motor	모터
 Move	이동
@@ -619,6 +623,7 @@ None (Fast)	없음 (빠름)
 None of its animations fit this model’s bones	이 모델의 뼈에 맞는 애니메이션이 없습니다
 None set	설정 안 됨
 Normal Buffer	노멀 버퍼
+Not at all	없음
 Nothing	없음
 Nothing closes this space in	이 공간을 닫는 것이 없음
 Nothing is connected to this node's signals	이 노드의 시그널에 연결된 것이 없음
@@ -688,6 +693,7 @@ Path	경로
 Pausable	일시 정지 가능
 Pause or resume the game	게임 일시 정지 또는 재개
 Pause the movement	움직임 일시 정지
+Paused	일시 정지
 Performance	성능
 Perspective	원근
 Phone	휴대폰
@@ -741,6 +747,7 @@ Put it in the open scene	열린 씬에 넣기
 Quad	쿼드
 Quart	4차
 Quaternion	쿼터니언
+Quickly	빠르게
 Quint	5차
 Radius	반지름
 Range	범위
@@ -859,6 +866,7 @@ Skip parent	부모 건너뛰기
 Sky Only	하늘만
 SliderJoint	SliderJoint
 Slow at both ends	양 끝에서 느리게
+Slowly	천천히
 Smart	스마트
 Smooth	부드럽게
 Smooth curve	부드러운 곡선
@@ -890,6 +898,7 @@ Spreads light	빛 분산
 Spring	스프링
 Sprite	스프라이트
 Start	시작
+Start a sound, fading in	소리를 서서히 켜기
 Start from the beginning	처음부터 재생
 Start here	여기서 시작
 Starting…	시작하는 중…
@@ -909,6 +918,7 @@ Stereo	스테레오
 Stiffness	강성
 Stirred air	흐트러진 공기
 Stop	정지
+Stop a sound, fading out	소리를 서서히 끄기
 Stop listening to it	듣기 중지
 Stop only when	다음일 때만 멈춤
 Stopped at line {}	{}번째 줄에서 멈춤
@@ -1000,6 +1010,7 @@ Timer	타이머
 Tint	틴트
 Title	제목
 To	대상
+To the sides	좌우로
 Toggle	전환
 Tone curve	톤 커브
 Top	위
@@ -1094,6 +1105,7 @@ When Visible	보일 때
 When the node enters the game	노드가 게임에 들어올 때
 Where the pointer is	포인터가 있는 곳
 Whether a character stands on the floor	캐릭터가 바닥에 서 있는지 여부
+Whether a sound is heard	소리가 들리는지
 Whether an action is held	동작이 눌려 있는지 여부
 Whether an action was just pressed	동작이 막 눌렸는지 여부
 Whether an action was just released	동작이 막 떨어졌는지 여부

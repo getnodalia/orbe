@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
 Around	Alentours
 Arrow	Flèche
+As in life	Comme en vrai
 As it comes	Tel quel
 Ask a web server from an HTTPRequest	Interroger un serveur web depuis un HTTPRequest
 Assertive	Assertif
@@ -118,6 +119,7 @@ Basis	Base
 Before every physics step	Avant chaque pas de physique
 Begin	Début
 Begin to End	Du début à la fin
+Behind walls	Derrière un mur
 Bends towards	Se plie vers
 Bevel	Biseau
 Bilinear (Fastest)	Bilinéaire (le plus rapide)
@@ -285,6 +287,7 @@ Discard	Ignorer
 Distance	Distance
 Do Nothing	Ne rien faire
 Dominant	Dominant
+Doppler	Doppler
 Dots	Points
 Double-Sided	Double face
 Double-click to add to the scene	Double-cliquer pour ajouter à la scène
@@ -580,6 +583,7 @@ Mix of {n}	Mélange de {n}
 Mixed with	Mélangée avec
 Moment (s)	Moment (s)
 More properties	Plus de propriétés
+Most at once	Max. à la fois
 Motion Vectors	Vecteurs de mouvement
 Motor	Moteur
 Move	Déplacer
@@ -619,6 +623,7 @@ None (Fast)	Aucun (rapide)
 None of its animations fit this model’s bones	Aucune de ses animations ne convient aux os de ce modèle
 None set	Aucun défini
 Normal Buffer	Tampon des normales
+Not at all	Pas du tout
 Nothing	Rien
 Nothing closes this space in	Rien ne ferme cet espace
 Nothing is connected to this node's signals	Rien n'est connecté aux signaux de ce nœud
@@ -688,6 +693,7 @@ Path	Chemin
 Pausable	Peut être mis en pause
 Pause or resume the game	Mettre le jeu en pause ou le reprendre
 Pause the movement	Mettre le mouvement en pause
+Paused	En pause
 Performance	Performances
 Perspective	Perspective
 Phone	Téléphone
@@ -741,6 +747,7 @@ Put it in the open scene	Placez-le dans la scène ouverte
 Quad	Quadrilatère
 Quart	Quart
 Quaternion	Quaternion
+Quickly	Vite
 Quint	Quinte
 Radius	Rayon
 Range	Plage
@@ -859,6 +866,7 @@ Skip parent	Ignorer le parent
 Sky Only	Ciel seulement
 SliderJoint	SliderJoint
 Slow at both ends	Lent aux deux extrémités
+Slowly	Lentement
 Smart	Intelligent
 Smooth	Lisse
 Smooth curve	Courbe lisse
@@ -890,6 +898,7 @@ Spreads light	Répartit la lumière
 Spring	Ressort
 Sprite	Sprite
 Start	Début
+Start a sound, fading in	Lance un son en fondu d’entrée
 Start from the beginning	Reprendre au début
 Start here	Commencer ici
 Starting…	Démarrage…
@@ -909,6 +918,7 @@ Stereo	Stéréo
 Stiffness	Rigidité
 Stirred air	Air agité
 Stop	Arrêter
+Stop a sound, fading out	Arrête un son en fondu de sortie
 Stop listening to it	Arrêter de l'écouter
 Stop only when	S’arrêter seulement si
 Stopped at line {}	Arrêté à la ligne {}
@@ -1000,6 +1010,7 @@ Timer	Minuteur
 Tint	Teinte
 Title	Titre
 To	Vers
+To the sides	Sur les côtés
 Toggle	Bascule
 Tone curve	Courbe de tons
 Top	Haut
@@ -1094,6 +1105,7 @@ When Visible	Quand visible
 When the node enters the game	Quand le nœud entre dans le jeu
 Where the pointer is	Là où se trouve le pointeur
 Whether a character stands on the floor	Si un personnage se tient sur le sol
+Whether a sound is heard	Si un son s’entend
 Whether an action is held	Si une action est maintenue
 Whether an action was just pressed	Si une action vient d'être pressée
 Whether an action was just released	Si une action vient d'être relâchée

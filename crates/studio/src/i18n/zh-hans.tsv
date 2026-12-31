@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D 图集
 AreaLight3D Cluster	AreaLight3D 簇
 Around	周围
 Arrow	箭头
+As in life	如同现实
 As it comes	保持原样
 Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
@@ -118,6 +119,7 @@ Basis	基础
 Before every physics step	每个物理步骤之前
 Begin	开始
 Begin to End	从开始到结束
+Behind walls	隔墙
 Bends towards	弯曲朝向
 Bevel	斜面
 Bilinear (Fastest)	双线性（最快）
@@ -285,6 +287,7 @@ Discard	丢弃
 Distance	距离
 Do Nothing	不执行任何操作
 Dominant	主导
+Doppler	多普勒
 Dots	点
 Double-Sided	双面
 Double-click to add to the scene	双击以添加到场景
@@ -580,6 +583,7 @@ Mix of {n}	{n} 个混合
 Mixed with	混合对象
 Moment (s)	时刻（秒）
 More properties	更多属性
+Most at once	同时最多
 Motion Vectors	运动矢量
 Motor	电机
 Move	移动
@@ -619,6 +623,7 @@ None (Fast)	无（快）
 None of its animations fit this model’s bones	其中没有动画适合此模型的骨骼
 None set	未设置
 Normal Buffer	法线缓冲区
+Not at all	不衰减
 Nothing	无
 Nothing closes this space in	没有东西能封闭此空间
 Nothing is connected to this node's signals	此节点的信号未连接任何内容
@@ -688,6 +693,7 @@ Path	路径
 Pausable	可暂停
 Pause or resume the game	暂停或继续游戏
 Pause the movement	暂停运动
+Paused	已暂停
 Performance	性能
 Perspective	透视
 Phone	手机
@@ -741,6 +747,7 @@ Put it in the open scene	放入当前打开的场景
 Quad	四边形
 Quart	四分之一
 Quaternion	四元数
+Quickly	快
 Quint	五分之一
 Radius	半径
 Range	范围
@@ -859,6 +866,7 @@ Skip parent	跳过父级
 Sky Only	仅天空
 SliderJoint	SliderJoint
 Slow at both ends	两端缓动
+Slowly	慢
 Smart	智能
 Smooth	平滑
 Smooth curve	平滑曲线
@@ -890,6 +898,7 @@ Spreads light	分散光线
 Spring	弹簧
 Sprite	精灵
 Start	开始
+Start a sound, fading in	播放声音并淡入
 Start from the beginning	从头开始
 Start here	从这里开始
 Starting…	正在启动…
@@ -909,6 +918,7 @@ Stereo	立体声
 Stiffness	刚度
 Stirred air	扰动的空气
 Stop	停止
+Stop a sound, fading out	停止声音并淡出
 Stop listening to it	停止监听
 Stop only when	仅在此时停止
 Stopped at line {}	停在第 {} 行
@@ -1000,6 +1010,7 @@ Timer	计时器
 Tint	色调
 Title	标题
 To	到
+To the sides	左右偏移
 Toggle	切换
 Tone curve	色调曲线
 Top	顶部
@@ -1094,6 +1105,7 @@ When Visible	可见时
 When the node enters the game	节点进入游戏时
 Where the pointer is	指针所在位置
 Whether a character stands on the floor	角色是否站在地面上
+Whether a sound is heard	声音是否在播放
 Whether an action is held	动作是否处于按住状态
 Whether an action was just pressed	动作是否刚刚被按下
 Whether an action was just released	动作是否刚刚被释放

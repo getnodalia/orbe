@@ -89,6 +89,7 @@ pub use motion::{
 };
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
+pub use orbe_audio::Heard;
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, Input, InputMap, InputState, Vibration};
 use orbe_math::{Mat4, Vec2};
@@ -99,7 +100,7 @@ use orbe_script::{Host, Script, ScriptError, Stop, Vm};
 use orbe_tiles::grid::{self, Placed};
 pub use solids::Shaper;
 use sound::Sounds;
-pub use sound::{SoundRequest, MAX_PENDING};
+pub use sound::{SoundChange, SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
@@ -391,6 +392,64 @@ fn first_between<S: Space>(
     })
 }
 
+/// The solid bodies of a game, as what stands in the way of a sound.
+struct Solids<'a> {
+    flat: &'a Physics<Flat>,
+    deep: &'a Physics<Deep>,
+}
+
+/// Most bodies of the player and of the listener themselves that a sound goes through.
+const OWN_BODIES: usize = 4;
+
+/// Whether something solid stands between two places, but for `but` and what holds them.
+fn blocked<S: Space>(
+    physics: &Physics<S>,
+    tree: &SceneTree,
+    from: S::Vector,
+    to: S::Vector,
+    but: [Option<Handle<Node>>; 2],
+) -> bool {
+    let mut own = Vec::new();
+    while own.len() <= OWN_BODIES {
+        let Some(hit) = physics.bodies.world.ray(from, to, u32::MAX, &own) else {
+            return false;
+        };
+        let holds = |h: Handle<Node>| {
+            but.iter().flatten().any(|n| {
+                std::iter::successors(Some(*n), |n| tree.node(*n).and_then(Node::parent))
+                    .any(|above| above == h)
+            })
+        };
+        if !physics.bodies.owner(hit.body).is_some_and(holds) {
+            return true;
+        }
+        own.push(hit.body);
+    }
+    false
+}
+
+impl sound::Walls for Solids<'_> {
+    fn between_2d(
+        &self,
+        tree: &SceneTree,
+        from: Vec2,
+        to: Vec2,
+        but: [Option<Handle<Node>>; 2],
+    ) -> bool {
+        blocked(self.flat, tree, from, to, but)
+    }
+
+    fn between_3d(
+        &self,
+        tree: &SceneTree,
+        from: orbe_math::Vec3,
+        to: orbe_math::Vec3,
+        but: [Option<Handle<Node>>; 2],
+    ) -> bool {
+        blocked(self.deep, tree, from, to, but)
+    }
+}
+
 impl NodeHost<'_> {
     /// Notes that a script sets `key` of `h`, for what is made again when it changes.
     fn changed(&mut self, h: Handle<Node>, key: &str) {
@@ -429,6 +488,9 @@ impl Host for NodeHost<'_> {
             if let Some(done) = network::call(self.net, name, args) {
                 return Some(done);
             }
+        }
+        if let Some(done) = self.sounds.call(self.tree, self.node, name, args) {
+            return Some(done);
         }
         match (name, args.len()) {
             ("after", 2) => {
@@ -1407,6 +1469,8 @@ impl Game {
         let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen, &still);
         let ended = self.animations.take_ended();
         moved.extend(ended.into_iter().map(|h| (h, "_animation_finished")));
+        let quiet = self.sounds.take_ended();
+        moved.extend(quiet.into_iter().map(|h| (h, "_sound_finished")));
         let found = if self.paused {
             Vec::new()
         } else {
@@ -1530,7 +1594,12 @@ impl Game {
                 self.softs.step(deep, &mut self.tree, shaper);
             }
         }
-        self.sounds.step(&mut self.tree, self.seen, &still);
+        let walls = Solids {
+            flat: &self.flat,
+            deep: &self.deep,
+        };
+        self.sounds
+            .step(&mut self.tree, self.seen, &still, &walls, dt);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);
@@ -1673,16 +1742,26 @@ impl Game {
         self.sounds.take()
     }
 
+    /// What happened to the sounds that play since the last call: how they are heard now, and
+    /// which are to stop. To be applied after [`Game::take_sounds`].
+    pub fn take_sound_changes(&mut self) -> Vec<SoundChange> {
+        self.sounds.take_changes()
+    }
+
+    /// Tells the game that a sound it asked for is over, or could not be played.
+    pub fn sound_ended(&mut self, voice: u64) {
+        self.sounds.over(voice);
+    }
+
     /// The audio players that stand still now (a paused game, a `process_mode`), by their path,
     /// for a front end to hold what they are playing.
     pub fn held_sounds(&self) -> Vec<String> {
-        pause::stopped(&self.tree, self.paused)
-            .into_iter()
-            .filter(|h| {
-                self.tree.node(*h).is_some_and(|n| {
-                    matches!(n.kind(), sound::KIND | sound::KIND_2D | sound::KIND_3D)
-                })
-            })
+        let still = pause::stopped(&self.tree, self.paused);
+        self.sounds
+            .players()
+            .iter()
+            .copied()
+            .filter(|h| still.contains(h) || sound::flag(&self.tree, *h, "stream_paused"))
             .filter_map(|h| self.tree.path_of(h))
             .collect()
     }

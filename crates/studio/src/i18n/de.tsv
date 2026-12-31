@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D-Atlas
 AreaLight3D Cluster	AreaLight3D-Cluster
 Around	Umgebung
 Arrow	Pfeil
+As in life	Wie in echt
 As it comes	Wie es ist
 Ask a web server from an HTTPRequest	Einen Webserver über ein HTTPRequest fragen
 Assertive	Nachdrücklich
@@ -118,6 +119,7 @@ Basis	Basis
 Before every physics step	Vor jedem Physikschritt
 Begin	Anfang
 Begin to End	Von Anfang bis Ende
+Behind walls	Hinter Wänden
 Bends towards	Beugt sich zu
 Bevel	Fase
 Bilinear (Fastest)	Bilinear (am schnellsten)
@@ -285,6 +287,7 @@ Discard	Verwerfen
 Distance	Abstand
 Do Nothing	Nichts tun
 Dominant	Dominant
+Doppler	Doppler
 Dots	Punkte
 Double-Sided	Doppelseitig
 Double-click to add to the scene	Zum Hinzufügen zur Szene doppelklicken
@@ -580,6 +583,7 @@ Mix of {n}	Mischung aus {n}
 Mixed with	Gemischt mit
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
+Most at once	Höchstens zugleich
 Motion Vectors	Bewegungsvektoren
 Motor	Motor
 Move	Bewegen
@@ -619,6 +623,7 @@ None (Fast)	Keine (schnell)
 None of its animations fit this model’s bones	Keine seiner Animationen passt zu den Knochen dieses Modells
 None set	Nicht festgelegt
 Normal Buffer	Normalenpuffer
+Not at all	Gar nicht
 Nothing	Nichts
 Nothing closes this space in	Nichts schließt diesen Raum
 Nothing is connected to this node's signals	Mit den Signalen dieses Knotens ist nichts verbunden
@@ -688,6 +693,7 @@ Path	Pfad
 Pausable	Pausierbar
 Pause or resume the game	Spiel anhalten oder fortsetzen
 Pause the movement	Bewegung anhalten
+Paused	Pausiert
 Performance	Leistung
 Perspective	Perspektive
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	In die geöffnete Szene einfügen
 Quad	Quad
 Quart	Quart
 Quaternion	Quaternion
+Quickly	Schnell
 Quint	Quint
 Radius	Radius
 Range	Bereich
@@ -859,6 +866,7 @@ Skip parent	Übergeordneten überspringen
 Sky Only	Nur Himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsam an beiden Enden
+Slowly	Langsam
 Smart	Intelligent
 Smooth	Glatt
 Smooth curve	Glatte Kurve
@@ -890,6 +898,7 @@ Spreads light	Verteilt das Licht
 Spring	Feder
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Startet einen Klang und blendet ihn ein
 Start from the beginning	Von vorn beginnen
 Start here	Hier beginnen
 Starting…	Wird gestartet…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Steifigkeit
 Stirred air	Bewegte Luft
 Stop	Stopp
+Stop a sound, fading out	Stoppt einen Klang und blendet ihn aus
 Stop listening to it	Nicht mehr darauf hören
 Stop only when	Nur anhalten, wenn
 Stopped at line {}	Angehalten bei Zeile {}
@@ -1000,6 +1010,7 @@ Timer	Timer
 Tint	Farbton
 Title	Titel
 To	Nach
+To the sides	Zu den Seiten
 Toggle	Umschalten
 Tone curve	Tonkurve
 Top	Oben
@@ -1094,6 +1105,7 @@ When Visible	Wenn sichtbar
 When the node enters the game	Wenn der Knoten ins Spiel kommt
 Where the pointer is	Wo sich der Zeiger befindet
 Whether a character stands on the floor	Ob eine Figur auf dem Boden steht
+Whether a sound is heard	Ob ein Klang zu hören ist
 Whether an action is held	Ob eine Aktion gehalten wird
 Whether an action was just pressed	Ob eine Aktion gerade gedrückt wurde
 Whether an action was just released	Ob eine Aktion gerade losgelassen wurde

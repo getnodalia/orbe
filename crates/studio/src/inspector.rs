@@ -1050,6 +1050,8 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     spec("bus", "Bus", Field::Text, Variant::Str(String::new())),
                     spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
                     spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
+                    spec("stream_paused", "Paused", Field::Bool, Variant::Bool(false)),
+                    spec("max_polyphony", "Most at once", Field::Int, Variant::Int(0)),
                 ],
                 if kind == "AudioStreamPlayer2D" {
                     vec![
@@ -1080,9 +1082,44 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                             between(0.0, 1.0e6, 1.0),
                             Variant::Float(0.0),
                         ),
+                        spec(
+                            "attenuation_model",
+                            "Fades",
+                            Field::IntChoice(&[
+                                ("0", "As in life"),
+                                ("1", "Quickly"),
+                                ("2", "Slowly"),
+                                ("3", "Not at all"),
+                            ]),
+                            Variant::Int(0),
+                        ),
+                        spec(
+                            "doppler",
+                            "Doppler",
+                            between(0.0, 8.0, 0.05),
+                            Variant::Float(0.0),
+                        ),
                     ]
                 } else {
                     Vec::new()
+                },
+                if kind == "AudioStreamPlayer" {
+                    Vec::new()
+                } else {
+                    vec![
+                        spec(
+                            "panning_strength",
+                            "To the sides",
+                            between(0.0, 1.0, 0.01),
+                            Variant::Float(1.0),
+                        ),
+                        spec(
+                            "occlusion",
+                            "Behind walls",
+                            between(0.0, 1.0, 0.01),
+                            Variant::Float(0.0),
+                        ),
+                    ]
                 },
             ]
             .concat(),

@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-cluster
 Around	Omgeving
 Arrow	Pijl
+As in life	Zoals in het echt
 As it comes	Zoals het is
 Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPRequest
 Assertive	Assertief
@@ -118,6 +119,7 @@ Basis	Basis
 Before every physics step	Vóór elke natuurkundige stap
 Begin	Begin
 Begin to End	Begin tot einde
+Behind walls	Achter muren
 Bends towards	Buigt naar
 Bevel	Afschuining
 Bilinear (Fastest)	Bilineair (snelst)
@@ -285,6 +287,7 @@ Discard	Weggooien
 Distance	Afstand
 Do Nothing	Niets doen
 Dominant	Dominant
+Doppler	Doppler
 Dots	Stippen
 Double-Sided	Dubbelzijdig
 Double-click to add to the scene	Dubbelklik om aan de scène toe te voegen
@@ -580,6 +583,7 @@ Mix of {n}	Mix van {n}
 Mixed with	Gemengd met
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
+Most at once	Tegelijk hoogstens
 Motion Vectors	Bewegingsvectoren
 Motor	Motor
 Move	Verplaatsen
@@ -619,6 +623,7 @@ None (Fast)	Geen (snel)
 None of its animations fit this model’s bones	Geen van de animaties past bij de botten van dit model
 None set	Niet ingesteld
 Normal Buffer	Normaalbuffer
+Not at all	Helemaal niet
 Nothing	Niets
 Nothing closes this space in	Niets sluit deze ruimte af
 Nothing is connected to this node's signals	Niets is verbonden met de signalen van deze node
@@ -688,6 +693,7 @@ Path	Pad
 Pausable	Pauzeerbaar
 Pause or resume the game	Het spel pauzeren of hervatten
 Pause the movement	Beweging pauzeren
+Paused	Gepauzeerd
 Performance	Prestaties
 Perspective	Perspectief
 Phone	Telefoon
@@ -741,6 +747,7 @@ Put it in the open scene	Plaats het in de open scène
 Quad	Quad
 Quart	Kwart
 Quaternion	Quaternion
+Quickly	Snel
 Quint	Kwint
 Radius	Straal
 Range	Bereik
@@ -859,6 +866,7 @@ Skip parent	Ouder overslaan
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint
 Slow at both ends	Traag aan beide uiteinden
+Slowly	Langzaam
 Smart	Slim
 Smooth	Glad
 Smooth curve	Vloeiende kromme
@@ -890,6 +898,7 @@ Spreads light	Verdeelt het licht
 Spring	Veer
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Start een geluid dat opkomt
 Start from the beginning	Opnieuw beginnen
 Start here	Hier beginnen
 Starting…	Starten…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Stijfheid
 Stirred air	Woelige lucht
 Stop	Stoppen
+Stop a sound, fading out	Stop een geluid dat wegsterft
 Stop listening to it	Stop met luisteren ernaar
 Stop only when	Alleen stoppen als
 Stopped at line {}	Gestopt bij regel {}
@@ -1000,6 +1010,7 @@ Timer	Timer
 Tint	Tint
 Title	Titel
 To	Naar
+To the sides	Naar opzij
 Toggle	Schakelen
 Tone curve	Tooncurve
 Top	Boven
@@ -1094,6 +1105,7 @@ When Visible	Wanneer zichtbaar
 When the node enters the game	Wanneer de node het spel binnenkomt
 Where the pointer is	Waar de aanwijzer is
 Whether a character stands on the floor	Of een personage op de vloer staat
+Whether a sound is heard	Of een geluid te horen is
 Whether an action is held	Of een actie wordt vastgehouden
 Whether an action was just pressed	Of een actie zojuist is ingedrukt
 Whether an action was just released	Of een actie zojuist is losgelaten

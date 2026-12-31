@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
 Around	Împrejurimi
 Arrow	Săgeată
+As in life	Ca în realitate
 As it comes	Așa cum e
 Ask a web server from an HTTPRequest	Întreabă un server web dintr-un HTTPRequest
 Assertive	Asertiv
@@ -118,6 +119,7 @@ Basis	Bază
 Before every physics step	Înainte de fiecare pas de fizică
 Begin	Început
 Begin to End	De la început la sfârșit
+Behind walls	După pereți
 Bends towards	Se îndoaie spre
 Bevel	Teșitură
 Bilinear (Fastest)	Biliniar (cel mai rapid)
@@ -285,6 +287,7 @@ Discard	Renunță
 Distance	Distanță
 Do Nothing	Nu face nimic
 Dominant	Dominant
+Doppler	Doppler
 Dots	Puncte
 Double-Sided	Dublă față
 Double-click to add to the scene	Dublu clic pentru a adăuga în scenă
@@ -580,6 +583,7 @@ Mix of {n}	Amestec de {n}
 Mixed with	Amestecată cu
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
+Most at once	Cel mult odată
 Motion Vectors	Vectori de mișcare
 Motor	Motor
 Move	Mută
@@ -619,6 +623,7 @@ None (Fast)	Niciunul (rapid)
 None of its animations fit this model’s bones	Niciuna dintre animațiile lui nu se potrivește cu oasele acestui model
 None set	Nimic setat
 Normal Buffer	Buffer de normale
+Not at all	Deloc
 Nothing	Nimic
 Nothing closes this space in	Nimic nu închide acest spațiu în
 Nothing is connected to this node's signals	Niciun semnal al acestui nod nu este conectat
@@ -688,6 +693,7 @@ Path	Cale
 Pausable	Poate fi pus pe pauză
 Pause or resume the game	Pune jocul în pauză sau reia-l
 Pause the movement	Oprește mișcarea
+Paused	În pauză
 Performance	Performanță
 Perspective	Perspectivă
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Pune-l în scena deschisă
 Quad	Patrulater
 Quart	Cvart
 Quaternion	Cuaternion
+Quickly	Repede
 Quint	Cvint
 Radius	Rază
 Range	Interval
@@ -859,6 +866,7 @@ Skip parent	Sari peste părinte
 Sky Only	Doar cer
 SliderJoint	SliderJoint
 Slow at both ends	Lent la ambele capete
+Slowly	Încet
 Smart	Inteligent
 Smooth	Neted
 Smooth curve	Curbă netedă
@@ -890,6 +898,7 @@ Spreads light	Distribuie lumina
 Spring	Arc
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Pornește un sunet treptat
 Start from the beginning	Ia de la început
 Start here	Începe aici
 Starting…	Se pornește…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Rigiditate
 Stirred air	Aer agitat
 Stop	Oprește
+Stop a sound, fading out	Oprește un sunet treptat
 Stop listening to it	Nu mai asculta
 Stop only when	Oprește doar când
 Stopped at line {}	Oprit la linia {}
@@ -1000,6 +1010,7 @@ Timer	Cronometru
 Tint	Nuanță
 Title	Titlu
 To	Până la
+To the sides	În lateral
 Toggle	Comută
 Tone curve	Curbă tonală
 Top	Sus
@@ -1094,6 +1105,7 @@ When Visible	Când este vizibil
 When the node enters the game	Când nodul intră în joc
 Where the pointer is	Unde se află cursorul
 Whether a character stands on the floor	Dacă un personaj stă pe sol
+Whether a sound is heard	Dacă un sunet se aude
 Whether an action is held	Dacă o acțiune este ținută apăsată
 Whether an action was just pressed	Dacă o acțiune tocmai a fost apăsată
 Whether an action was just released	Dacă o acțiune tocmai a fost eliberată

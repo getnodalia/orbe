@@ -111,6 +111,9 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ),
     ("get_cell(path, cell)", "What is in a cell"),
     ("time()", "Seconds since the game began"),
+    ("play_sound(path, seconds)", "Start a sound, fading in"),
+    ("stop_sound(path, seconds)", "Stop a sound, fading out"),
+    ("sound_playing(path)", "Whether a sound is heard"),
     (
         "set_bus_volume(bus, volume)",
         "How loud the sounds of a bus are",

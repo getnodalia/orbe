@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D Atlası
 AreaLight3D Cluster	AreaLight3D Kümesi
 Around	Çevre
 Arrow	Ok
+As in life	Gerçekteki gibi
 As it comes	Olduğu gibi
 Ask a web server from an HTTPRequest	HTTPRequest ile bir web sunucusuna sor
 Assertive	Kararlı
@@ -118,6 +119,7 @@ Basis	Temel
 Before every physics step	Her fizik adımından önce
 Begin	Başlangıç
 Begin to End	Baştan sona
+Behind walls	Duvar arkası
 Bends towards	Büküldüğü yön
 Bevel	Eğim
 Bilinear (Fastest)	Çift doğrusal (En hızlı)
@@ -285,6 +287,7 @@ Discard	At
 Distance	Uzaklık
 Do Nothing	Hiçbir şey yapma
 Dominant	Baskın
+Doppler	Doppler
 Dots	Noktalar
 Double-Sided	Çift taraflı
 Double-click to add to the scene	Sahneye eklemek için çift tıklayın
@@ -580,6 +583,7 @@ Mix of {n}	{n} karışımı
 Mixed with	Karıştırılan
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
+Most at once	En çok birlikte
 Motion Vectors	Hareket vektörleri
 Motor	Motor
 Move	Taşı
@@ -619,6 +623,7 @@ None (Fast)	Hiçbiri (Hızlı)
 None of its animations fit this model’s bones	Animasyonlarından hiçbiri bu modelin kemiklerine uymuyor
 None set	Ayarlanmamış
 Normal Buffer	Normal arabellek
+Not at all	Hiç
 Nothing	Hiçbiri
 Nothing closes this space in	Hiçbir şey bu alanı kapatmıyor
 Nothing is connected to this node's signals	Bu düğümün sinyallerine hiçbir şey bağlı değil
@@ -688,6 +693,7 @@ Path	Yol
 Pausable	Duraklatılabilir
 Pause or resume the game	Oyunu duraklat veya sürdür
 Pause the movement	Hareketi duraklat
+Paused	Duraklatıldı
 Performance	Performans
 Perspective	Perspektif
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Açık sahneye koy
 Quad	Dörtgen
 Quart	Dörtlü
 Quaternion	Dörtey
+Quickly	Hızlı
 Quint	Beşli
 Radius	Yarıçap
 Range	Aralık
@@ -859,6 +866,7 @@ Skip parent	Üstü atla
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
 Slow at both ends	İki uçta yavaş
+Slowly	Yavaş
 Smart	Akıllı
 Smooth	Pürüzsüz
 Smooth curve	Yumuşak eğri
@@ -890,6 +898,7 @@ Spreads light	Işığı dağıtır
 Spring	Yay
 Sprite	Sprite
 Start	Başlat
+Start a sound, fading in	Sesi yavaşça açarak başlatır
 Start from the beginning	Baştan başlat
 Start here	Buradan başla
 Starting…	Başlatılıyor…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Sertlik
 Stirred air	Çalkantılı hava
 Stop	Durdur
+Stop a sound, fading out	Sesi yavaşça kısarak durdurur
 Stop listening to it	Dinlemeyi bırak
 Stop only when	Yalnızca şu durumda dur
 Stopped at line {}	{}. satırda durduruldu
@@ -1000,6 +1010,7 @@ Timer	Zamanlayıcı
 Tint	Renk tonu
 Title	Başlık
 To	Hedef
+To the sides	Yanlara
 Toggle	Geçiş
 Tone curve	Ton eğrisi
 Top	Üst
@@ -1094,6 +1105,7 @@ When Visible	Görünür olduğunda
 When the node enters the game	Düğüm oyuna girdiğinde
 Where the pointer is	İmlecin olduğu yer
 Whether a character stands on the floor	Bir karakter zeminde duruyorsa
+Whether a sound is heard	Bir sesin duyulup duyulmadığı
 Whether an action is held	Bir eylem basılı tutuluyorsa
 Whether an action was just pressed	Bir eylem az önce basıldıysa
 Whether an action was just released	Bir eylem az önce bırakıldıysa

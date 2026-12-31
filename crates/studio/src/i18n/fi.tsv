@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klusteri
 Around	Ympäristö
 Arrow	Nuoli
+As in life	Kuten oikeasti
 As it comes	Sellaisenaan
 Ask a web server from an HTTPRequest	Kysy verkkopalvelimelta HTTPRequest-solmulla
 Assertive	Vahva
@@ -118,6 +119,7 @@ Basis	Perusta
 Before every physics step	Ennen jokaista fysiikka-askelta
 Begin	Alku
 Begin to End	Alusta loppuun
+Behind walls	Seinien takana
 Bends towards	Taipuu kohti
 Bevel	Viiste
 Bilinear (Fastest)	Bilineaarinen (nopein)
@@ -285,6 +287,7 @@ Discard	Hylkää
 Distance	Etäisyys
 Do Nothing	Ei mitään
 Dominant	Hallitseva
+Doppler	Doppler
 Dots	Pisteet
 Double-Sided	Kaksipuolinen
 Double-click to add to the scene	Lisää kohtaukseen kaksoisnapsauttamalla
@@ -580,6 +583,7 @@ Mix of {n}	{n} sekoitettuna
 Mixed with	Sekoitettu
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
+Most at once	Enintään kerralla
 Motion Vectors	Liikevektorit
 Motor	Moottori
 Move	Siirrä
@@ -619,6 +623,7 @@ None (Fast)	Ei mitään (nopea)
 None of its animations fit this model’s bones	Mikään sen animaatioista ei sovi tämän mallin luihin
 None set	Ei asetettu
 Normal Buffer	Normaalipuskuri
+Not at all	Ei lainkaan
 Nothing	Ei mitään
 Nothing closes this space in	Mikään ei sulje tätä tilaa
 Nothing is connected to this node's signals	Mikään ei ole yhdistetty tämän solmun signaaleihin
@@ -688,6 +693,7 @@ Path	Polku
 Pausable	Voidaan keskeyttää
 Pause or resume the game	Keskeytä tai jatka peliä
 Pause the movement	Keskeytä liike
+Paused	Tauolla
 Performance	Suorituskyky
 Perspective	Perspektiivi
 Phone	Puhelin
@@ -741,6 +747,7 @@ Put it in the open scene	Laita se avoimeen kohtaukseen
 Quad	Nelikulmio
 Quart	Neljäs
 Quaternion	Kvaternio
+Quickly	Nopeasti
 Quint	Viides
 Radius	Säde
 Range	Alue
@@ -859,6 +866,7 @@ Skip parent	Ohita vanhempi
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
 Slow at both ends	Hidas molemmissa päissä
+Slowly	Hitaasti
 Smart	Älykäs
 Smooth	Sileä
 Smooth curve	Sulava käyrä
@@ -890,6 +898,7 @@ Spreads light	Jakaa valon
 Spring	Jousi
 Sprite	Sprite
 Start	Aloita
+Start a sound, fading in	Aloittaa äänen häivyttäen sisään
 Start from the beginning	Aloita alusta
 Start here	Aloita tästä
 Starting…	Käynnistetään…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Jäykkyys
 Stirred air	Levoton ilma
 Stop	Pysäytä
+Stop a sound, fading out	Lopettaa äänen häivyttäen ulos
 Stop listening to it	Lopeta sen kuuntelu
 Stop only when	Pysähdy vain kun
 Stopped at line {}	Pysähtyi riville {}
@@ -1000,6 +1010,7 @@ Timer	Ajastin
 Tint	Sävytys
 Title	Otsikko
 To	Kohteeseen
+To the sides	Sivuille
 Toggle	Vaihda
 Tone curve	Sävykäyrä
 Top	Ylhäällä
@@ -1094,6 +1105,7 @@ When Visible	Kun näkyvissä
 When the node enters the game	Kun solmu tulee peliin
 Where the pointer is	Missä osoitin on
 Whether a character stands on the floor	Seisooko hahmo maassa
+Whether a sound is heard	Kuuluuko ääni
 Whether an action is held	Onko toiminto pidettynä
 Whether an action was just pressed	Onko toiminto juuri painettu
 Whether an action was just released	Onko toiminto juuri vapautettu

@@ -93,6 +93,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Around	Окружение
 Arrow	Стрелка
+As in life	Как в жизни
 As it comes	Как есть
 Ask a web server from an HTTPRequest	Запрос к веб-серверу из HTTPRequest
 Assertive	Настойчивый
@@ -118,6 +119,7 @@ Basis	Основа
 Before every physics step	Перед каждым шагом физики
 Begin	Начало
 Begin to End	От начала к концу
+Behind walls	За стенами
 Bends towards	Сгибается к
 Bevel	Фаска
 Bilinear (Fastest)	Билинейная (самая быстрая)
@@ -285,6 +287,7 @@ Discard	Отбросить
 Distance	Расстояние
 Do Nothing	Ничего не делать
 Dominant	Доминирующий
+Doppler	Доплер
 Dots	Точки
 Double-Sided	Двусторонний
 Double-click to add to the scene	Двойной щелчок, чтобы добавить в сцену
@@ -580,6 +583,7 @@ Mix of {n}	Смесь из {n}
 Mixed with	Смешана с
 Moment (s)	Момент (с)
 More properties	Другие свойства
+Most at once	Сразу не более
 Motion Vectors	Векторы движения
 Motor	Мотор
 Move	Переместить
@@ -619,6 +623,7 @@ None (Fast)	Нет (быстро)
 None of its animations fit this model’s bones	Ни одна из его анимаций не подходит к костям этой модели
 None set	Не задано
 Normal Buffer	Буфер нормалей
+Not at all	Никак
 Nothing	Ничего
 Nothing closes this space in	Ничто не закрывает это пространство
 Nothing is connected to this node's signals	К сигналам этого узла ничего не подключено
@@ -688,6 +693,7 @@ Path	Путь
 Pausable	Можно приостановить
 Pause or resume the game	Приостановить или продолжить игру
 Pause the movement	Приостановить движение
+Paused	На паузе
 Performance	Производительность
 Perspective	Перспектива
 Phone	Телефон
@@ -741,6 +747,7 @@ Put it in the open scene	Поместить в открытую сцену
 Quad	Четырёхугольник
 Quart	Четвёртая
 Quaternion	Кватернион
+Quickly	Быстро
 Quint	Пятая
 Radius	Радиус
 Range	Диапазон
@@ -859,6 +866,7 @@ Skip parent	Пропустить родителя
 Sky Only	Только небо
 SliderJoint	SliderJoint
 Slow at both ends	Медленно на обоих концах
+Slowly	Медленно
 Smart	Умный
 Smooth	Гладкий
 Smooth curve	Плавная кривая
@@ -890,6 +898,7 @@ Spreads light	Распределяет свет
 Spring	Пружина
 Sprite	Спрайт
 Start	Старт
+Start a sound, fading in	Запускает звук с нарастанием
 Start from the beginning	Начать сначала
 Start here	Начать здесь
 Starting…	Запуск…
@@ -909,6 +918,7 @@ Stereo	Стерео
 Stiffness	Жёсткость
 Stirred air	Бурный воздух
 Stop	Стоп
+Stop a sound, fading out	Останавливает звук с затуханием
 Stop listening to it	Перестать слушать
 Stop only when	Остановить, только если
 Stopped at line {}	Остановлено на строке {}
@@ -1000,6 +1010,7 @@ Timer	Таймер
 Tint	Оттенок
 Title	Заголовок
 To	До
+To the sides	По сторонам
 Toggle	Переключатель
 Tone curve	Тоновая кривая
 Top	Сверху
@@ -1094,6 +1105,7 @@ When Visible	Когда видим
 When the node enters the game	Когда узел входит в игру
 Where the pointer is	Там, где указатель
 Whether a character stands on the floor	Стоит ли персонаж на полу
+Whether a sound is heard	Слышен ли звук
 Whether an action is held	Удерживается ли действие
 Whether an action was just pressed	Только что ли нажато действие
 Whether an action was just released	Только что ли отпущено действие

@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klynge
 Around	Omgivelser
 Arrow	Pil
+As in life	Som i virkeligheten
 As it comes	Som den er
 Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
@@ -118,6 +119,7 @@ Basis	Basis
 Before every physics step	Før hvert fysikksteg
 Begin	Start
 Begin to End	Start til slutt
+Behind walls	Bak vegger
 Bends towards	Bøyer mot
 Bevel	Skråkant
 Bilinear (Fastest)	Bilineær (raskest)
@@ -285,6 +287,7 @@ Discard	Forkast
 Distance	Avstand
 Do Nothing	Gjør ingenting
 Dominant	Dominerende
+Doppler	Doppler
 Dots	Prikker
 Double-Sided	Dobbeltsidig
 Double-click to add to the scene	Dobbeltklikk for å legge til i scenen
@@ -580,6 +583,7 @@ Mix of {n}	Blanding av {n}
 Mixed with	Blandet med
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
+Most at once	Høyst samtidig
 Motion Vectors	Bevegelsesvektorer
 Motor	Motor
 Move	Flytt
@@ -619,6 +623,7 @@ None (Fast)	Ingen (rask)
 None of its animations fit this model’s bones	Ingen av animasjonene passer til knoklene i denne modellen
 None set	Ingen angitt
 Normal Buffer	Normalbuffer
+Not at all	Ikke i det hele tatt
 Nothing	Ingenting
 Nothing closes this space in	Ingenting lukker dette rommet
 Nothing is connected to this node's signals	Ingenting er koblet til denne nodens signaler
@@ -688,6 +693,7 @@ Path	Sti
 Pausable	Kan settes på pause
 Pause or resume the game	Sett spillet på pause eller fortsett
 Pause the movement	Sett bevegelsen på pause
+Paused	På pause
 Performance	Ytelse
 Perspective	Perspektiv
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Legg den i den åpne scenen
 Quad	Quad
 Quart	Kvart
 Quaternion	Kvaternion
+Quickly	Raskt
 Quint	Kvint
 Radius	Radius
 Range	Område
@@ -859,6 +866,7 @@ Skip parent	Hopp over forelder
 Sky Only	Bare himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsom i begge ender
+Slowly	Sakte
 Smart	Smart
 Smooth	Jevn
 Smooth curve	Jevn kurve
@@ -890,6 +898,7 @@ Spreads light	Fordeler lyset
 Spring	Fjær
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Start en lyd som toner inn
 Start from the beginning	Start på nytt
 Start here	Start her
 Starting…	Starter…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Stivhet
 Stirred air	Urolig luft
 Stop	Stopp
+Stop a sound, fading out	Stopp en lyd som toner ut
 Stop listening to it	Slutt å lytte til den
 Stop only when	Stopp bare når
 Stopped at line {}	Stoppet på linje {}
@@ -1000,6 +1010,7 @@ Timer	Tidtaker
 Tint	Fargetone
 Title	Tittel
 To	Til
+To the sides	Til sidene
 Toggle	Veksle
 Tone curve	Tonekurve
 Top	Topp
@@ -1094,6 +1105,7 @@ When Visible	Når synlig
 When the node enters the game	Når noden kommer inn i spillet
 Where the pointer is	Der pekeren er
 Whether a character stands on the floor	Om en karakter står på gulvet
+Whether a sound is heard	Om en lyd høres
 Whether an action is held	Om en handling holdes nede
 Whether an action was just pressed	Om en handling nettopp ble trykket
 Whether an action was just released	Om en handling nettopp ble sluppet

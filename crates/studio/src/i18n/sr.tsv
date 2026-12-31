@@ -93,6 +93,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Around	Околина
 Arrow	Стрелица
+As in life	Као у животу
 As it comes	Како јесте
 Ask a web server from an HTTPRequest	Питајте веб сервер из HTTPRequest
 Assertive	Асертивно
@@ -118,6 +119,7 @@ Basis	Основа
 Before every physics step	Пре сваког корака физике
 Begin	Почетак
 Begin to End	Од почетка до краја
+Behind walls	Иза зидова
 Bends towards	Савија се ка
 Bevel	Закошење
 Bilinear (Fastest)	Билинеарно (најбрже)
@@ -285,6 +287,7 @@ Discard	Одбаци
 Distance	Растојање
 Do Nothing	Не ради ништа
 Dominant	Доминантно
+Doppler	Доплер
 Dots	Тачке
 Double-Sided	Двострано
 Double-click to add to the scene	Двоструки клик за додавање у сцену
@@ -580,6 +583,7 @@ Mix of {n}	Мешавина од {n}
 Mixed with	Помешано са
 Moment (s)	Тренутак (s)
 More properties	Више својстава
+Most at once	Највише одједном
 Motion Vectors	Вектори кретања
 Motor	Мотор
 Move	Помери
@@ -619,6 +623,7 @@ None (Fast)	Ништа (брзо)
 None of its animations fit this model’s bones	Ниједна његова анимација не одговара костима овог модела
 None set	Ништа није постављено
 Normal Buffer	Бафер нормала
+Not at all	Нимало
 Nothing	Ништа
 Nothing closes this space in	Ништа не затвара овај простор у
 Nothing is connected to this node's signals	Ништа није повезано са сигналима овог чвора
@@ -688,6 +693,7 @@ Path	Путања
 Pausable	Може да се паузира
 Pause or resume the game	Паузирај или настави игру
 Pause the movement	Паузирај кретање
+Paused	Паузирано
 Performance	Перформансе
 Perspective	Перспектива
 Phone	Телефон
@@ -741,6 +747,7 @@ Put it in the open scene	Стави у отворену сцену
 Quad	Четвороугао
 Quart	Квартни
 Quaternion	Кватернион
+Quickly	Брзо
 Quint	Квинтни
 Radius	Полупречник
 Range	Опсег
@@ -859,6 +866,7 @@ Skip parent	Прескочи родитеља
 Sky Only	Само небо
 SliderJoint	SliderJoint
 Slow at both ends	Споро на оба краја
+Slowly	Споро
 Smart	Паметно
 Smooth	Глатко
 Smooth curve	Глатка крива
@@ -890,6 +898,7 @@ Spreads light	Распоређује светлост
 Spring	Опруга
 Sprite	Спрајт
 Start	Почетак
+Start a sound, fading in	Покреће звук уз постепено појачавање
 Start from the beginning	Крени испочетка
 Start here	Почни овде
 Starting…	Покреће се…
@@ -909,6 +918,7 @@ Stereo	Стерео
 Stiffness	Крутост
 Stirred air	Узбуркан ваздух
 Stop	Заустави
+Stop a sound, fading out	Зауставља звук уз постепено утишавање
 Stop listening to it	Престани да слушаш
 Stop only when	Стани само када
 Stopped at line {}	Заустављено на реду {}
@@ -1000,6 +1010,7 @@ Timer	Тајмер
 Tint	Нијанса
 Title	Наслов
 To	До
+To the sides	На стране
 Toggle	Укључи/искључи
 Tone curve	Тонска крива
 Top	Врх
@@ -1094,6 +1105,7 @@ When Visible	Када је видљиво
 When the node enters the game	Када чвор уђе у игру
 Where the pointer is	Где је показивач
 Whether a character stands on the floor	Да ли лик стоји на поду
+Whether a sound is heard	Да ли се звук чује
 Whether an action is held	Да ли је радња држана
 Whether an action was just pressed	Да ли је радња управо притиснута
 Whether an action was just released	Да ли је радња управо отпуштена

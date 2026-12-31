@@ -245,6 +245,16 @@ impl Play {
         self.game.take_sounds()
     }
 
+    /// What happened to the sounds that play since the last call.
+    pub fn take_sound_changes(&mut self) -> Vec<orbe_runtime::SoundChange> {
+        self.game.take_sound_changes()
+    }
+
+    /// Tells the game that a sound is over, or could not be played.
+    pub fn sound_ended(&mut self, voice: u64) {
+        self.game.sound_ended(voice);
+    }
+
     /// The web addresses of links pressed since the last call.
     pub fn take_links(&mut self) -> Vec<String> {
         self.game.take_links()

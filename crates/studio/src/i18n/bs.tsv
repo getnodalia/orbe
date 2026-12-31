@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas za AreaLight3D
 AreaLight3D Cluster	Klaster za AreaLight3D
 Around	Okolina
 Arrow	Strelica
+As in life	Kao u životu
 As it comes	Kako jeste
 Ask a web server from an HTTPRequest	Pitajte web server iz HTTPRequest
 Assertive	Asertivno
@@ -118,6 +119,7 @@ Basis	Osnova
 Before every physics step	Prije svakog koraka fizike
 Begin	Početak
 Begin to End	Od početka do kraja
+Behind walls	Iza zidova
 Bends towards	Savija se prema
 Bevel	Kosina
 Bilinear (Fastest)	Bilinearno (najbrže)
@@ -285,6 +287,7 @@ Discard	Odbaci
 Distance	Udaljenost
 Do Nothing	Ništa
 Dominant	Dominantno
+Doppler	Doppler
 Dots	Tačke
 Double-Sided	Dvostrano
 Double-click to add to the scene	Dvaput kliknite za dodavanje na scenu
@@ -580,6 +583,7 @@ Mix of {n}	Mješavina od {n}
 Mixed with	Miješano sa
 Moment (s)	Moment (s)
 More properties	Više svojstava
+Most at once	Najviše odjednom
 Motion Vectors	Vektori kretanja
 Motor	Motor
 Move	Pomjeri
@@ -619,6 +623,7 @@ None (Fast)	Nijedno (brzo)
 None of its animations fit this model’s bones	Nijedna njegova animacija ne odgovara kostima ovog modela
 None set	Nije postavljeno
 Normal Buffer	Bafer normala
+Not at all	Nimalo
 Nothing	Ništa
 Nothing closes this space in	Ništa ne zatvara ovaj prostor
 Nothing is connected to this node's signals	Ništa nije povezano sa signalima ovog čvora
@@ -688,6 +693,7 @@ Path	Putanja
 Pausable	Može se pauzirati
 Pause or resume the game	Pauziraj ili nastavi igru
 Pause the movement	Pauziraj kretanje
+Paused	Pauzirano
 Performance	Performanse
 Perspective	Perspektiva
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Stavi je u otvorenu scenu
 Quad	Četverougao
 Quart	Četvrti
 Quaternion	Kvaternion
+Quickly	Brzo
 Quint	Peti
 Radius	Poluprečnik
 Range	Opseg
@@ -859,6 +866,7 @@ Skip parent	Preskoči roditelja
 Sky Only	Samo nebo
 SliderJoint	SliderJoint
 Slow at both ends	Sporo na oba kraja
+Slowly	Sporo
 Smart	Pametno
 Smooth	Glatko
 Smooth curve	Glatka kriva
@@ -890,6 +898,7 @@ Spreads light	Raspoređuje svjetlo
 Spring	Opruga
 Sprite	Sprajt
 Start	Početak
+Start a sound, fading in	Pokreće zvuk uz postepeno pojačavanje
 Start from the beginning	Pokreni ispočetka
 Start here	Počni ovdje
 Starting…	Pokretanje…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Krutost
 Stirred air	Uzburkan zrak
 Stop	Zaustavi
+Stop a sound, fading out	Zaustavlja zvuk uz postepeno utišavanje
 Stop listening to it	Prestani slušati
 Stop only when	Stani samo kad
 Stopped at line {}	Zaustavljeno na redu {}
@@ -1000,6 +1010,7 @@ Timer	Tajmer
 Tint	Nijansa
 Title	Naslov
 To	Do
+To the sides	Na strane
 Toggle	Prebaci
 Tone curve	Tonska krivulja
 Top	Vrh
@@ -1094,6 +1105,7 @@ When Visible	Kad je vidljivo
 When the node enters the game	Kad čvor uđe u igru
 Where the pointer is	Gdje je pokazivač
 Whether a character stands on the floor	Da li lik stoji na podu
+Whether a sound is heard	Da li se zvuk čuje
 Whether an action is held	Da li je radnja držana
 Whether an action was just pressed	Da li je radnja upravo pritisnuta
 Whether an action was just released	Da li je radnja upravo otpuštena

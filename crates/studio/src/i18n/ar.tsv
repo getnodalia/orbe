@@ -93,6 +93,7 @@ AreaLight3D Atlas	أطلس AreaLight3D
 AreaLight3D Cluster	عنقود AreaLight3D
 Around	المحيط
 Arrow	سهم
+As in life	كما في الواقع
 As it comes	كما هو
 Ask a web server from an HTTPRequest	اطلب من خادم ويب عبر HTTPRequest
 Assertive	حازم
@@ -118,6 +119,7 @@ Basis	الأساس
 Before every physics step	قبل كل خطوة فيزيائية
 Begin	البداية
 Begin to End	من البداية إلى النهاية
+Behind walls	خلف الجدران
 Bends towards	ينثني نحو
 Bevel	شطب
 Bilinear (Fastest)	ثنائي الخطي (الأسرع)
@@ -285,6 +287,7 @@ Discard	تجاهل
 Distance	المسافة
 Do Nothing	لا شيء
 Dominant	المهيمن
+Doppler	دوبلر
 Dots	نقاط
 Double-Sided	وجهان
 Double-click to add to the scene	انقر مرتين للإضافة إلى المشهد
@@ -580,6 +583,7 @@ Mix of {n}	مزيج من {n}
 Mixed with	ممزوجة مع
 Moment (s)	العزم (ث)
 More properties	مزيد من الخصائص
+Most at once	الأقصى معًا
 Motion Vectors	متجهات الحركة
 Motor	المحرك
 Move	تحريك
@@ -619,6 +623,7 @@ None (Fast)	بلا (سريع)
 None of its animations fit this model’s bones	لا تلائم أيٌّ من حركاته عظام هذا النموذج
 None set	غير محدد
 Normal Buffer	المخزن المؤقت للأسطح العادية
+Not at all	لا يخفت
 Nothing	لا شيء
 Nothing closes this space in	لا شيء يغلق هذه المساحة
 Nothing is connected to this node's signals	لا شيء متصل بإشارات هذه العقدة
@@ -688,6 +693,7 @@ Path	المسار
 Pausable	قابل للإيقاف المؤقت
 Pause or resume the game	إيقاف اللعبة مؤقتًا أو استئنافها
 Pause the movement	إيقاف الحركة مؤقتًا
+Paused	متوقف مؤقتًا
 Performance	الأداء
 Perspective	منظور
 Phone	الهاتف
@@ -741,6 +747,7 @@ Put it in the open scene	ضعه في المشهد المفتوح
 Quad	رباعي
 Quart	ربع
 Quaternion	الرباعي الفائق
+Quickly	بسرعة
 Quint	خماسي
 Radius	نصف القطر
 Range	المدى
@@ -859,6 +866,7 @@ Skip parent	تخطي الأصل
 Sky Only	السماء فقط
 SliderJoint	SliderJoint
 Slow at both ends	بطيء في الطرفين
+Slowly	ببطء
 Smart	ذكي
 Smooth	ناعم
 Smooth curve	منحنى أملس
@@ -890,6 +898,7 @@ Spreads light	يوزع الضوء
 Spring	نابض
 Sprite	سبرايت
 Start	بدء
+Start a sound, fading in	تشغيل صوت مع ظهور تدريجي
 Start from the beginning	البدء من البداية
 Start here	ابدأ هنا
 Starting…	جارٍ البدء…
@@ -909,6 +918,7 @@ Stereo	ستيريو
 Stiffness	الصلابة
 Stirred air	هواء مضطرب
 Stop	إيقاف
+Stop a sound, fading out	إيقاف صوت مع خفوت تدريجي
 Stop listening to it	إيقاف الاستماع إليها
 Stop only when	توقَّف فقط عندما
 Stopped at line {}	توقف عند السطر {}
@@ -1000,6 +1010,7 @@ Timer	المؤقت
 Tint	تلوين
 Title	العنوان
 To	إلى
+To the sides	إلى الجانبين
 Toggle	تبديل
 Tone curve	منحنى الدرجات
 Top	أعلى
@@ -1094,6 +1105,7 @@ When Visible	عند الظهور
 When the node enters the game	عند دخول العقدة إلى اللعبة
 Where the pointer is	حيث يقع المؤشر
 Whether a character stands on the floor	ما إذا كانت الشخصية واقفة على الأرض
+Whether a sound is heard	هل يُسمع الصوت
 Whether an action is held	ما إذا كان الإجراء مضغوطًا
 Whether an action was just pressed	ما إذا كان الإجراء قد ضُغط للتو
 Whether an action was just released	ما إذا كان الإجراء قد أُفلت للتو

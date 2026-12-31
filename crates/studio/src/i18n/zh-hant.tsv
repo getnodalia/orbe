@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D 圖集
 AreaLight3D Cluster	AreaLight3D 叢集
 Around	周圍
 Arrow	箭頭
+As in life	如同現實
 As it comes	保持原樣
 Ask a web server from an HTTPRequest	透過 HTTPRequest 請求網頁伺服器
 Assertive	強勢
@@ -118,6 +119,7 @@ Basis	基礎
 Before every physics step	每個物理步驟之前
 Begin	開始
 Begin to End	從開始到結束
+Behind walls	隔牆
 Bends towards	彎曲朝向
 Bevel	斜角
 Bilinear (Fastest)	雙線性（最快）
@@ -285,6 +287,7 @@ Discard	捨棄
 Distance	距離
 Do Nothing	不做任何事
 Dominant	主導
+Doppler	都卜勒
 Dots	點
 Double-Sided	雙面
 Double-click to add to the scene	按兩下以加入場景
@@ -580,6 +583,7 @@ Mix of {n}	{n} 個混合
 Mixed with	混合對象
 Moment (s)	時刻（秒）
 More properties	更多屬性
+Most at once	同時最多
 Motion Vectors	運動向量
 Motor	馬達
 Move	移動
@@ -619,6 +623,7 @@ None (Fast)	無（快）
 None of its animations fit this model’s bones	其中沒有動畫適合此模型的骨骼
 None set	未設定
 Normal Buffer	法線緩衝區
+Not at all	不衰減
 Nothing	無
 Nothing closes this space in	沒有任何東西能封閉此空間
 Nothing is connected to this node's signals	此節點的訊號沒有連接任何東西
@@ -688,6 +693,7 @@ Path	路徑
 Pausable	可暫停
 Pause or resume the game	暫停或繼續遊戲
 Pause the movement	暫停運動
+Paused	已暫停
 Performance	效能
 Perspective	透視
 Phone	手機
@@ -741,6 +747,7 @@ Put it in the open scene	放入目前開啟的場景
 Quad	四邊形
 Quart	四分之一
 Quaternion	四元數
+Quickly	快
 Quint	五分之一
 Radius	半徑
 Range	範圍
@@ -859,6 +866,7 @@ Skip parent	跳過父層
 Sky Only	僅天空
 SliderJoint	SliderJoint
 Slow at both ends	兩端緩和
+Slowly	慢
 Smart	智慧
 Smooth	平滑
 Smooth curve	平滑曲線
@@ -890,6 +898,7 @@ Spreads light	分散光線
 Spring	彈簧
 Sprite	精靈
 Start	開始
+Start a sound, fading in	播放聲音並淡入
 Start from the beginning	從頭開始
 Start here	從這裡開始
 Starting…	正在啟動…
@@ -909,6 +918,7 @@ Stereo	立體聲
 Stiffness	剛性
 Stirred air	擾動的空氣
 Stop	停止
+Stop a sound, fading out	停止聲音並淡出
 Stop listening to it	停止監聽
 Stop only when	僅在此時停止
 Stopped at line {}	停在第 {} 行
@@ -1000,6 +1010,7 @@ Timer	計時器
 Tint	色調
 Title	標題
 To	至
+To the sides	左右偏移
 Toggle	切換
 Tone curve	色調曲線
 Top	頂部
@@ -1094,6 +1105,7 @@ When Visible	可見時
 When the node enters the game	節點進入遊戲時
 Where the pointer is	指標所在位置
 Whether a character stands on the floor	角色是否站在地面上
+Whether a sound is heard	聲音是否在播放
 Whether an action is held	動作是否按住
 Whether an action was just pressed	動作是否剛按下
 Whether an action was just released	動作是否剛放開

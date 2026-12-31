@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas de AreaLight3D
 AreaLight3D Cluster	Cluster de AreaLight3D
 Around	Entorno
 Arrow	Seta
+As in life	Como na vida
 As it comes	Como vem
 Ask a web server from an HTTPRequest	Consultar um servidor web a partir de um HTTPRequest
 Assertive	Assertivo
@@ -118,6 +119,7 @@ Basis	Base
 Before every physics step	Antes de cada passo de física
 Begin	Começo
 Begin to End	Do início ao fim
+Behind walls	Atrás de paredes
 Bends towards	Dobra para
 Bevel	Chanfro
 Bilinear (Fastest)	Bilinear (mais rápido)
@@ -285,6 +287,7 @@ Discard	Descartar
 Distance	Distância
 Do Nothing	Não fazer nada
 Dominant	Dominante
+Doppler	Doppler
 Dots	Pontos
 Double-Sided	Dupla face
 Double-click to add to the scene	Clique duas vezes para adicionar à cena
@@ -580,6 +583,7 @@ Mix of {n}	Mistura de {n}
 Mixed with	Misturada com
 Moment (s)	Momento (s)
 More properties	Mais propriedades
+Most at once	Máx. juntos
 Motion Vectors	Vetores de movimento
 Motor	Motor
 Move	Mover
@@ -619,6 +623,7 @@ None (Fast)	Nenhum (rápido)
 None of its animations fit this model’s bones	Nenhuma das animações dele serve nos ossos deste modelo
 None set	Nenhum definido
 Normal Buffer	Buffer de normais
+Not at all	Nada
 Nothing	Nada
 Nothing closes this space in	Nada fecha este espaço
 Nothing is connected to this node's signals	Nada está conectado aos sinais deste nó
@@ -688,6 +693,7 @@ Path	Caminho
 Pausable	Pausável
 Pause or resume the game	Pausar ou retomar o jogo
 Pause the movement	Pausar o movimento
+Paused	Em pausa
 Performance	Desempenho
 Perspective	Perspectiva
 Phone	Telefone
@@ -741,6 +747,7 @@ Put it in the open scene	Colocar na cena aberta
 Quad	Quad
 Quart	Quarta
 Quaternion	Quaternion
+Quickly	Rápido
 Quint	Quinta
 Radius	Raio
 Range	Alcance
@@ -859,6 +866,7 @@ Skip parent	Pular pai
 Sky Only	Somente céu
 SliderJoint	SliderJoint
 Slow at both ends	Lento nas duas pontas
+Slowly	Devagar
 Smart	Inteligente
 Smooth	Suave
 Smooth curve	Curva suave
@@ -890,6 +898,7 @@ Spreads light	Distribui a luz
 Spring	Mola
 Sprite	Sprite
 Start	Início
+Start a sound, fading in	Inicia um som aos poucos
 Start from the beginning	Recomeçar do início
 Start here	Começar aqui
 Starting…	Iniciando…
@@ -909,6 +918,7 @@ Stereo	Estéreo
 Stiffness	Rigidez
 Stirred air	Ar agitado
 Stop	Parar
+Stop a sound, fading out	Para um som aos poucos
 Stop listening to it	Parar de ouvi-lo
 Stop only when	Parar somente quando
 Stopped at line {}	Parado na linha {}
@@ -1000,6 +1010,7 @@ Timer	Timer
 Tint	Tonalidade
 Title	Título
 To	Para
+To the sides	Para os lados
 Toggle	Alternar
 Tone curve	Curva de tons
 Top	Topo
@@ -1094,6 +1105,7 @@ When Visible	Quando visível
 When the node enters the game	Quando o nó entra no jogo
 Where the pointer is	Onde está o ponteiro
 Whether a character stands on the floor	Se um personagem está em pé no chão
+Whether a sound is heard	Se um som está tocando
 Whether an action is held	Se uma ação está sendo mantida
 Whether an action was just pressed	Se uma ação acabou de ser pressionada
 Whether an action was just released	Se uma ação acabou de ser solta

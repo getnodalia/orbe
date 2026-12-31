@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-kluster
 Around	Omgivning
 Arrow	Pil
+As in life	Som på riktigt
 As it comes	Som den är
 Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
 Assertive	Bestämd
@@ -118,6 +119,7 @@ Basis	Bas
 Before every physics step	Före varje fysiksteg
 Begin	Början
 Begin to End	Från början till slut
+Behind walls	Bakom väggar
 Bends towards	Böjs mot
 Bevel	Fas
 Bilinear (Fastest)	Bilinjär (snabbast)
@@ -285,6 +287,7 @@ Discard	Kassera
 Distance	Avstånd
 Do Nothing	Gör ingenting
 Dominant	Dominerande
+Doppler	Doppler
 Dots	Punkter
 Double-Sided	Dubbelsidig
 Double-click to add to the scene	Dubbelklicka för att lägga till i scenen
@@ -580,6 +583,7 @@ Mix of {n}	Blandning av {n}
 Mixed with	Blandad med
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
+Most at once	Högst samtidigt
 Motion Vectors	Rörelsevektorer
 Motor	Motor
 Move	Flytta
@@ -619,6 +623,7 @@ None (Fast)	Ingen (snabb)
 None of its animations fit this model’s bones	Ingen av dess animationer passar den här modellens ben
 None set	Ingen angiven
 Normal Buffer	Normalbuffer
+Not at all	Inte alls
 Nothing	Inget
 Nothing closes this space in	Inget stänger det här utrymmet i
 Nothing is connected to this node's signals	Inget är anslutet till den här nodens signaler
@@ -688,6 +693,7 @@ Path	Sökväg
 Pausable	Kan pausas
 Pause or resume the game	Pausa eller återuppta spelet
 Pause the movement	Pausa rörelsen
+Paused	Pausad
 Performance	Prestanda
 Perspective	Perspektiv
 Phone	Telefon
@@ -741,6 +747,7 @@ Put it in the open scene	Lägg den i den öppna scenen
 Quad	Fyrhörning
 Quart	Kvart
 Quaternion	Kvaternion
+Quickly	Snabbt
 Quint	Kvint
 Radius	Radie
 Range	Intervall
@@ -859,6 +866,7 @@ Skip parent	Hoppa över förälder
 Sky Only	Endast himmel
 SliderJoint	SliderJoint
 Slow at both ends	Långsam i båda ändar
+Slowly	Långsamt
 Smart	Smart
 Smooth	Jämn
 Smooth curve	Mjuk kurva
@@ -890,6 +898,7 @@ Spreads light	Fördelar ljuset
 Spring	Fjäder
 Sprite	Sprite
 Start	Start
+Start a sound, fading in	Starta ett ljud som tonar in
 Start from the beginning	Börja om från början
 Start here	Börja här
 Starting…	Startar…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Styvhet
 Stirred air	Orolig luft
 Stop	Stopp
+Stop a sound, fading out	Stoppa ett ljud som tonar ut
 Stop listening to it	Sluta lyssna på den
 Stop only when	Stanna bara när
 Stopped at line {}	Stoppad på rad {}
@@ -1000,6 +1010,7 @@ Timer	Timer
 Tint	Nyans
 Title	Titel
 To	Till
+To the sides	Åt sidorna
 Toggle	Växla
 Tone curve	Tonkurva
 Top	Topp
@@ -1094,6 +1105,7 @@ When Visible	När synlig
 When the node enters the game	När noden kommer in i spelet
 Where the pointer is	Där pekaren är
 Whether a character stands on the floor	Om en karaktär står på golvet
+Whether a sound is heard	Om ett ljud hörs
 Whether an action is held	Om en åtgärd hålls nedtryckt
 Whether an action was just pressed	Om en åtgärd just trycktes ned
 Whether an action was just released	Om en åtgärd just släpptes

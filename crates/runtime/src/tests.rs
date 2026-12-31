@@ -285,11 +285,14 @@ fn an_autoplay_player_asks_for_its_sound_once_when_the_game_starts() {
     assert_eq!(
         sounds,
         [SoundRequest {
+            voice: 0,
             node: "Boom".into(),
             stream: "res://boom.wav".into(),
-            volume: 0.5,
-            pan: 0.0,
-            pitch: 1.0,
+            heard: Heard {
+                volume: 0.5,
+                ..Heard::default()
+            },
+            fade_in: 0.0,
             bus: String::new(),
             looping: true,
         }]
@@ -317,7 +320,7 @@ fn a_script_starts_a_sound_by_setting_playing_and_a_missing_stream_is_ignored() 
     let sounds = g.take_sounds();
     assert_eq!(sounds.len(), 1, "{sounds:?}");
     assert_eq!(sounds[0].stream, "boom.wav");
-    assert_eq!(sounds[0].volume, 1.0);
+    assert_eq!(sounds[0].heard.volume, 1.0);
     assert!(!sounds[0].looping);
 }
 
@@ -2125,8 +2128,11 @@ fn a_2d_sound_fades_with_distance_and_leans_to_its_side() {
     game.update(0.016);
     let sounds = game.take_sounds();
     let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
-    assert_eq!((heard("Right").volume, heard("Right").pan), (0.5, 0.5));
-    assert_eq!(heard("Far").volume, 0.0);
+    assert_eq!(
+        (heard("Right").heard.volume, heard("Right").heard.pan),
+        (0.5, 0.5)
+    );
+    assert_eq!(heard("Far").heard.volume, 0.0);
 }
 
 #[test]
@@ -2147,7 +2153,7 @@ fn a_current_audio_listener_hears_in_place_of_the_view() {
     game.see(Vec2::new(-200.0, -100.0), Vec2::new(200.0, 100.0));
     game.update(0.016);
     let sounds = game.take_sounds();
-    assert_eq!((sounds[0].volume, sounds[0].pan), (1.0, 0.0));
+    assert_eq!((sounds[0].heard.volume, sounds[0].heard.pan), (1.0, 0.0));
 }
 
 #[test]
@@ -2177,8 +2183,14 @@ fn a_3d_sound_is_heard_by_the_camera() {
     game.update(0.016);
     let sounds = game.take_sounds();
     let heard = |node: &str| sounds.iter().find(|s| s.node.ends_with(node)).unwrap();
-    assert_eq!((heard("Near").volume, heard("Near").pan), (1.0, 0.0));
-    assert_eq!((heard("Side").volume, heard("Side").pan), (0.25, 1.0));
+    assert_eq!(
+        (heard("Near").heard.volume, heard("Near").heard.pan),
+        (1.0, 0.0)
+    );
+    assert_eq!(
+        (heard("Side").heard.volume, heard("Side").heard.pan),
+        (0.25, 1.0)
+    );
 }
 
 #[test]

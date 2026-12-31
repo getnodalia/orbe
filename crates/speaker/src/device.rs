@@ -76,6 +76,7 @@ fn start(problems: Sender<String>) -> Result<(Stream, Queue, u32), String> {
 fn serve(
     commands: Receiver<Command>,
     problems: Sender<String>,
+    over: Sender<u64>,
     opened: Sender<Result<(), String>>,
 ) {
     let (stream, mut queue, rate) = match start(problems.clone()) {
@@ -85,7 +86,7 @@ fn serve(
             return;
         }
     };
-    let Some(desk) = Desk::new(rate) else {
+    let Some(desk) = Desk::new(rate, over) else {
         let _ = opened.send(Err(format!("the device plays at {rate} Hz")));
         return;
     };
@@ -98,10 +99,11 @@ fn serve(
 pub(crate) fn open() -> Result<Speaker, String> {
     let (commands, command_rx) = channel();
     let (problem_tx, problems) = channel();
+    let (over, ended) = channel();
     let (opened, answer) = channel();
     std::thread::Builder::new()
         .name("orbe-sound".into())
-        .spawn(move || serve(command_rx, problem_tx, opened))
+        .spawn(move || serve(command_rx, problem_tx, over, opened))
         .map_err(|e| e.to_string())?;
     answer
         .recv_timeout(Duration::from_secs(5))
@@ -109,6 +111,7 @@ pub(crate) fn open() -> Result<Speaker, String> {
     Ok(Speaker {
         commands,
         problems,
+        ended,
         held: Default::default(),
     })
 }

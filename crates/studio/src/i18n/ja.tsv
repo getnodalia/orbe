@@ -93,6 +93,7 @@ AreaLight3D Atlas	AreaLight3D アトラス
 AreaLight3D Cluster	AreaLight3D クラスター
 Around	周囲
 Arrow	矢印
+As in life	現実と同じ
 As it comes	そのまま
 Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問い合わせる
 Assertive	強い通知
@@ -118,6 +119,7 @@ Basis	基底
 Before every physics step	物理ステップごとに前
 Begin	開始
 Begin to End	始点から終点
+Behind walls	壁の向こう
 Bends towards	曲げる向き
 Bevel	ベベル
 Bilinear (Fastest)	バイリニア（最速）
@@ -285,6 +287,7 @@ Discard	破棄
 Distance	距離
 Do Nothing	何もしない
 Dominant	優勢
+Doppler	ドップラー
 Dots	ドット
 Double-Sided	両面
 Double-click to add to the scene	ダブルクリックでシーンに追加
@@ -580,6 +583,7 @@ Mix of {n}	{n}個の混合
 Mixed with	混ぜる相手
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
+Most at once	同時に鳴る数
 Motion Vectors	モーションベクトル
 Motor	モーター
 Move	移動
@@ -619,6 +623,7 @@ None (Fast)	なし（高速）
 None of its animations fit this model’s bones	このモデルのボーンに合うアニメーションがありません
 None set	未設定
 Normal Buffer	法線バッファー
+Not at all	しない
 Nothing	なし
 Nothing closes this space in	この空間を閉じるものがない
 Nothing is connected to this node's signals	このノードのシグナルには何も接続されていません
@@ -688,6 +693,7 @@ Path	パス
 Pausable	一時停止可能
 Pause or resume the game	ゲームを一時停止または再開する
 Pause the movement	動きを一時停止
+Paused	一時停止
 Performance	パフォーマンス
 Perspective	透視投影
 Phone	電話
@@ -741,6 +747,7 @@ Put it in the open scene	開いているシーンに配置
 Quad	クアッド
 Quart	四次
 Quaternion	クォータニオン
+Quickly	速く
 Quint	五次
 Radius	半径
 Range	範囲
@@ -859,6 +866,7 @@ Skip parent	親をスキップ
 Sky Only	空のみ
 SliderJoint	SliderJoint
 Slow at both ends	両端で低速
+Slowly	ゆっくり
 Smart	スマート
 Smooth	滑らか
 Smooth curve	滑らかな曲線
@@ -890,6 +898,7 @@ Spreads light	光を分散
 Spring	スプリング
 Sprite	スプライト
 Start	開始
+Start a sound, fading in	音を鳴らす（フェードイン）
 Start from the beginning	最初から再生
 Start here	ここから始める
 Starting…	開始中…
@@ -909,6 +918,7 @@ Stereo	ステレオ
 Stiffness	剛性
 Stirred air	乱れた空気
 Stop	停止
+Stop a sound, fading out	音を止める（フェードアウト）
 Stop listening to it	受信をやめる
 Stop only when	この条件のときだけ止める
 Stopped at line {}	{} 行目で停止
@@ -1000,6 +1010,7 @@ Timer	タイマー
 Tint	ティント
 Title	タイトル
 To	終点
+To the sides	左右への振れ
 Toggle	切り替え
 Tone curve	トーンカーブ
 Top	上
@@ -1094,6 +1105,7 @@ When Visible	表示時
 When the node enters the game	ノードがゲームに入ったとき
 Where the pointer is	ポインターのある位置
 Whether a character stands on the floor	キャラクターが床に立っているかどうか
+Whether a sound is heard	音が鳴っているか
 Whether an action is held	アクションが押され続けているかどうか
 Whether an action was just pressed	アクションが押されたばかりかどうか
 Whether an action was just released	アクションが離されたばかりかどうか

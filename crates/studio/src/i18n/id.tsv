@@ -93,6 +93,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Kluster AreaLight3D
 Around	Sekitar
 Arrow	Panah
+As in life	Seperti nyata
 As it comes	Apa adanya
 Ask a web server from an HTTPRequest	Meminta ke server web dari HTTPRequest
 Assertive	Tegas
@@ -118,6 +119,7 @@ Basis	Dasar
 Before every physics step	Sebelum setiap langkah fisika
 Begin	Mulai
 Begin to End	Awal ke akhir
+Behind walls	Di balik dinding
 Bends towards	Menekuk ke
 Bevel	Pelengkung
 Bilinear (Fastest)	Bilinear (Tercepat)
@@ -285,6 +287,7 @@ Discard	Buang
 Distance	Jarak
 Do Nothing	Jangan lakukan apa pun
 Dominant	Dominan
+Doppler	Doppler
 Dots	Titik
 Double-Sided	Dua sisi
 Double-click to add to the scene	Klik dua kali untuk menambahkan ke adegan
@@ -580,6 +583,7 @@ Mix of {n}	Campuran {n}
 Mixed with	Dicampur dengan
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
+Most at once	Maks. bersamaan
 Motion Vectors	Vektor gerak
 Motor	Motor
 Move	Pindahkan
@@ -619,6 +623,7 @@ None (Fast)	Tidak ada (Cepat)
 None of its animations fit this model’s bones	Tidak ada animasinya yang cocok dengan tulang model ini
 None set	Belum diatur
 Normal Buffer	Buffer normal
+Not at all	Tidak sama sekali
 Nothing	Tidak ada
 Nothing closes this space in	Tidak ada yang menutup ruang ini
 Nothing is connected to this node's signals	Tidak ada yang terhubung ke sinyal node ini
@@ -688,6 +693,7 @@ Path	Jalur
 Pausable	Dapat dijeda
 Pause or resume the game	Jeda atau lanjutkan permainan
 Pause the movement	Jeda gerakan
+Paused	Dijeda
 Performance	Performa
 Perspective	Perspektif
 Phone	Ponsel
@@ -741,6 +747,7 @@ Put it in the open scene	Taruh di adegan yang terbuka
 Quad	Quad
 Quart	Kuarta
 Quaternion	Kuaternion
+Quickly	Cepat
 Quint	Kuinta
 Radius	Radius
 Range	Jangkauan
@@ -859,6 +866,7 @@ Skip parent	Lewati induk
 Sky Only	Langit saja
 SliderJoint	SliderJoint
 Slow at both ends	Lambat di kedua ujung
+Slowly	Lambat
 Smart	Pintar
 Smooth	Halus
 Smooth curve	Kurva halus
@@ -890,6 +898,7 @@ Spreads light	Sebarkan cahaya
 Spring	Pegas
 Sprite	Sprite
 Start	Mulai
+Start a sound, fading in	Memulai suara dengan perlahan
 Start from the beginning	Mulai dari awal
 Start here	Mulai di sini
 Starting…	Memulai…
@@ -909,6 +918,7 @@ Stereo	Stereo
 Stiffness	Kekakuan
 Stirred air	Udara bergolak
 Stop	Hentikan
+Stop a sound, fading out	Menghentikan suara dengan perlahan
 Stop listening to it	Berhenti mendengarkannya
 Stop only when	Berhenti hanya jika
 Stopped at line {}	Berhenti di baris {}
@@ -1000,6 +1010,7 @@ Timer	Pengatur waktu
 Tint	Rona
 Title	Judul
 To	Ke
+To the sides	Ke samping
 Toggle	Alihkan
 Tone curve	Kurva nada
 Top	Atas
@@ -1094,6 +1105,7 @@ When Visible	Saat terlihat
 When the node enters the game	Saat node masuk ke game
 Where the pointer is	Tempat penunjuk berada
 Whether a character stands on the floor	Apakah karakter berdiri di lantai
+Whether a sound is heard	Apakah suara terdengar
 Whether an action is held	Apakah sebuah aksi ditahan
 Whether an action was just pressed	Apakah sebuah aksi baru saja ditekan
 Whether an action was just released	Apakah sebuah aksi baru saja dilepas

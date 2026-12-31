@@ -93,6 +93,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Around	Оточення
 Arrow	Стрілка
+As in life	Як у житті
 As it comes	Як є
 Ask a web server from an HTTPRequest	Запит до вебсервера з HTTPRequest
 Assertive	Наполегливий
@@ -118,6 +119,7 @@ Basis	Основа
 Before every physics step	Перед кожним кроком фізики
 Begin	Початок
 Begin to End	Від початку до кінця
+Behind walls	За стінами
 Bends towards	Згинається до
 Bevel	Фаска
 Bilinear (Fastest)	Білінійна (найшвидша)
@@ -285,6 +287,7 @@ Discard	Відкинути
 Distance	Відстань
 Do Nothing	Нічого не робити
 Dominant	Домінантний
+Doppler	Доплер
 Dots	Крапки
 Double-Sided	Двосторонній
 Double-click to add to the scene	Подвійне клацання, щоб додати до сцени
@@ -580,6 +583,7 @@ Mix of {n}	Суміш із {n}
 Mixed with	Змішана з
 Moment (s)	Момент (с)
 More properties	Більше властивостей
+Most at once	Разом не більше
 Motion Vectors	Вектори руху
 Motor	Мотор
 Move	Перемістити
@@ -619,6 +623,7 @@ None (Fast)	Немає (швидко)
 None of its animations fit this model’s bones	Жодна з його анімацій не підходить до кісток цієї моделі
 None set	Не задано
 Normal Buffer	Буфер нормалей
+Not at all	Ніяк
 Nothing	Нічого
 Nothing closes this space in	Ніщо не закриває цей простір у
 Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
@@ -688,6 +693,7 @@ Path	Шлях
 Pausable	Можна призупинити
 Pause or resume the game	Призупинити або продовжити гру
 Pause the movement	Призупинити рух
+Paused	На паузі
 Performance	Продуктивність
 Perspective	Перспектива
 Phone	Телефон
@@ -741,6 +747,7 @@ Put it in the open scene	Помістити у відкриту сцену
 Quad	Чотирикутник
 Quart	Кварта
 Quaternion	Кватерніон
+Quickly	Швидко
 Quint	Квінта
 Radius	Радіус
 Range	Діапазон
@@ -859,6 +866,7 @@ Skip parent	Пропустити батька
 Sky Only	Лише небо
 SliderJoint	SliderJoint
 Slow at both ends	Повільно на обох кінцях
+Slowly	Повільно
 Smart	Розумний
 Smooth	Плавний
 Smooth curve	Плавна крива
@@ -890,6 +898,7 @@ Spreads light	Розподіляє світло
 Spring	Пружина
 Sprite	Спрайт
 Start	Старт
+Start a sound, fading in	Запускає звук із наростанням
 Start from the beginning	Почати спочатку
 Start here	Почати тут
 Starting…	Запуск…
@@ -909,6 +918,7 @@ Stereo	Стерео
 Stiffness	Жорсткість
 Stirred air	Бурхливе повітря
 Stop	Стоп
+Stop a sound, fading out	Зупиняє звук із згасанням
 Stop listening to it	Припинити слухати
 Stop only when	Зупиняти, лише якщо
 Stopped at line {}	Зупинено на рядку {}
@@ -1000,6 +1010,7 @@ Timer	Таймер
 Tint	Відтінок
 Title	Заголовок
 To	До
+To the sides	У боки
 Toggle	Перемикач
 Tone curve	Тонова крива
 Top	Угорі
@@ -1094,6 +1105,7 @@ When Visible	Коли видимий
 When the node enters the game	Коли вузол входить у гру
 Where the pointer is	Де покажчик
 Whether a character stands on the floor	Чи стоїть персонаж на землі
+Whether a sound is heard	Чи чути звук
 Whether an action is held	Чи утримується дія
 Whether an action was just pressed	Чи щойно натиснуто дію
 Whether an action was just released	Чи щойно відпущено дію
