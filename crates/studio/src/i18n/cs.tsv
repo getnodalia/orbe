@@ -212,6 +212,7 @@ Colours over life	Barvy během života
 Columns	Sloupce
 Combine	Kombinovat
 Combine-Replace	Kombinovat-nahradit
+Coming back, it goes on with the state it was last in.	Při návratu pokračuje posledním stavem, ve kterém byla.
 Condition	Podmínka
 Cone	Kužel
 Cone (Local)	Kužel (lokální)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dvojklikem přidáte do scény
 Double-click to open	Dvojklikem otevřete
 Drag	Tažení
 Drag Center	Tažení středu
+Drag states here	Přetáhněte sem stavy
 Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým tlačítkem otáčíte, kolečkem přibližujete
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
@@ -409,6 +411,7 @@ Green	Zelená
 Grid	Mřížka
 Grip	Přilnavost
 Grounded	Na zemi
+Group	Skupina
 Group name	Název skupiny
 Groups	Skupiny
 Grows	Roste
@@ -449,6 +452,7 @@ Inherit	Zdědit
 Inherited	Zděděné
 Inner radius	Vnitřní poloměr
 Inputs	Vstupy
+Inside	Uvnitř
 Inspector	Inspektor
 Integer	Celé číslo
 Interface	Rozhraní
@@ -732,6 +736,7 @@ Redo	Znovu
 ReflectionProbe Cluster	Shluk ReflectionProbe
 Reflections	Odrazy
 Reinhard	Reinhard
+Remembers	Pamatuje si
 Remove	Odebrat
 Remove a point	Odebrat bod
 Remove condition	Odebrat podmínku
@@ -861,6 +866,7 @@ Start from the beginning	Spustit od začátku
 Start here	Začít zde
 Starting…	Spouštění…
 Starts at	Začíná na
+Starts in	Začíná v
 Starts slowly	Začíná pomalu
 State	Stav
 Static	Statické
@@ -1002,6 +1008,7 @@ Uncontrolled	Nekontrolované
 Undo	Zpět
 Unexpected character {}	Neočekávaný znak {}
 Unfolds	Rozkládá se
+Ungroup	Zrušit skupinu
 Union	Sjednocení
 Unobstructed	Nezastíněné
 Unsaved changes	Neuložené změny

@@ -212,6 +212,7 @@ Colours over life	Couleurs au fil de la vie
 Columns	Colonnes
 Combine	Combiner
 Combine-Replace	Combiner-remplacer
+Coming back, it goes on with the state it was last in.	En revenant, il reprend au dernier état où il était.
 Condition	Condition
 Cone	Cône
 Cone (Local)	Cône (local)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Double-cliquer pour ajouter à la scène
 Double-click to open	Double-cliquer pour ouvrir
 Drag	Glisser
 Drag Center	Glisser le centre
+Drag states here	Glissez des états ici
 Drag to paint, right-drag to turn, scroll to zoom	Glisser pour peindre, clic droit et glisser pour tourner, molette pour zoomer
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Glisser pour tourner, Maj+glisser pour déplacer, Ctrl+glisser pour choisir, molette pour zoomer
 Drags sideways	Glisse latéralement
@@ -409,6 +411,7 @@ Green	Vert
 Grid	Grille
 Grip	Adhérence
 Grounded	Au sol
+Group	Groupe
 Group name	Nom du groupe
 Groups	Groupes
 Grows	Grandit
@@ -449,6 +452,7 @@ Inherit	Hériter
 Inherited	Hérité
 Inner radius	Rayon intérieur
 Inputs	Entrées
+Inside	Dans
 Inspector	Inspecteur
 Integer	Entier
 Interface	Interface
@@ -732,6 +736,7 @@ Redo	Rétablir
 ReflectionProbe Cluster	Cluster ReflectionProbe
 Reflections	Reflets
 Reinhard	Reinhard
+Remembers	Se souvient
 Remove	Retirer
 Remove a point	Retirer un point
 Remove condition	Retirer la condition
@@ -861,6 +866,7 @@ Start from the beginning	Reprendre au début
 Start here	Commencer ici
 Starting…	Démarrage…
 Starts at	Commence à
+Starts in	Commence par
 Starts slowly	Démarre lentement
 State	État
 Static	Statique
@@ -1002,6 +1008,7 @@ Uncontrolled	Non contrôlé
 Undo	Annuler
 Unexpected character {}	Caractère inattendu {}
 Unfolds	Se déplie
+Ungroup	Dissocier
 Union	Union
 Unobstructed	Non obstrué
 Unsaved changes	Modifications non enregistrées

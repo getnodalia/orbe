@@ -212,6 +212,7 @@ Colours over life	Färger under livstiden
 Columns	Kolumner
 Combine	Kombinera
 Combine-Replace	Kombinera-ersätt
+Coming back, it goes on with the state it was last in.	När den kommer tillbaka fortsätter den i sitt senaste tillstånd.
 Condition	Villkor
 Cone	Kon
 Cone (Local)	Kon (lokal)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dubbelklicka för att lägga till i scenen
 Double-click to open	Dubbelklicka för att öppna
 Drag	Dra
 Drag Center	Dra från mitten
+Drag states here	Dra tillstånd hit
 Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra för att vrida, rulla för att zooma
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
@@ -409,6 +411,7 @@ Green	Grön
 Grid	Rutnät
 Grip	Väggrepp
 Grounded	På marken
+Group	Grupp
 Group name	Gruppnamn
 Groups	Grupper
 Grows	Växer
@@ -449,6 +452,7 @@ Inherit	Ärv
 Inherited	Ärvd
 Inner radius	Inre radie
 Inputs	Indata
+Inside	Inuti
 Inspector	Inspektor
 Integer	Heltal
 Interface	Gränssnitt
@@ -732,6 +736,7 @@ Redo	Gör om
 ReflectionProbe Cluster	ReflectionProbe-kluster
 Reflections	Reflektioner
 Reinhard	Reinhard
+Remembers	Minns
 Remove	Ta bort
 Remove a point	Ta bort en punkt
 Remove condition	Ta bort villkor
@@ -861,6 +866,7 @@ Start from the beginning	Börja om från början
 Start here	Börja här
 Starting…	Startar…
 Starts at	Börjar vid
+Starts in	Börjar i
 Starts slowly	Startar långsamt
 State	Tillstånd
 Static	Statisk
@@ -1002,6 +1008,7 @@ Uncontrolled	Okontrollerad
 Undo	Ångra
 Unexpected character {}	Oväntat tecken {}
 Unfolds	Vecklar ut sig
+Ungroup	Dela upp grupp
 Union	Union
 Unobstructed	Ohindrad
 Unsaved changes	Osparade ändringar

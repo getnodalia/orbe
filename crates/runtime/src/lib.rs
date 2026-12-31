@@ -100,7 +100,8 @@ use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 pub use states::{
-    state_value, Ask, Change, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE, STATES,
+    state_value, Ask, Change, Group, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE,
+    STATES,
 };
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};

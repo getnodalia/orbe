@@ -212,6 +212,7 @@ Colours over life	Warna selama hidup
 Columns	Kolom
 Combine	Gabung
 Combine-Replace	Gabung-Ganti
+Coming back, it goes on with the state it was last in.	Saat kembali, ia melanjutkan dari keadaan terakhirnya.
 Condition	Syarat
 Cone	Kerucut
 Cone (Local)	Kerucut (Lokal)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Klik dua kali untuk menambahkan ke adegan
 Double-click to open	Klik dua kali untuk membuka
 Drag	Seret
 Drag Center	Seret Tengah
+Drag states here	Seret keadaan ke sini
 Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret dengan tombol kanan untuk memutar, gulir untuk zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
@@ -409,6 +411,7 @@ Green	Hijau
 Grid	Kisi
 Grip	Cengkeraman
 Grounded	Menapak
+Group	Grup
 Group name	Nama grup
 Groups	Grup
 Grows	Membesar
@@ -449,6 +452,7 @@ Inherit	Warisi
 Inherited	Diwarisi
 Inner radius	Radius dalam
 Inputs	Masukan
+Inside	Di dalam
 Inspector	Inspektor
 Integer	Bilangan bulat
 Interface	Antarmuka
@@ -732,6 +736,7 @@ Redo	Ulangi
 ReflectionProbe Cluster	Kluster ReflectionProbe
 Reflections	Pantulan
 Reinhard	Reinhard
+Remembers	Mengingat
 Remove	Hapus
 Remove a point	Hapus sebuah titik
 Remove condition	Hapus syarat
@@ -861,6 +866,7 @@ Start from the beginning	Mulai dari awal
 Start here	Mulai di sini
 Starting…	Memulai…
 Starts at	Mulai pada
+Starts in	Mulai di
 Starts slowly	Mulai perlahan
 State	Status
 Static	Statis
@@ -1002,6 +1008,7 @@ Uncontrolled	Tidak terkendali
 Undo	Urungkan
 Unexpected character {}	Karakter tak terduga {}
 Unfolds	Membuka lipatan
+Ungroup	Pisahkan grup
 Union	Gabungan
 Unobstructed	Tanpa halangan
 Unsaved changes	Perubahan belum disimpan

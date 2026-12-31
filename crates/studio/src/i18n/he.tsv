@@ -212,6 +212,7 @@ Colours over life	צבעים לאורך החיים
 Columns	עמודות
 Combine	שילוב
 Combine-Replace	שילוב-החלפה
+Coming back, it goes on with the state it was last in.	בחזרה, היא ממשיכה מהמצב האחרון שבו הייתה.
 Condition	תנאי
 Cone	חרוט
 Cone (Local)	חרוט (מקומי)
@@ -285,6 +286,7 @@ Double-click to add to the scene	לחיצה כפולה להוספה לסצנה
 Double-click to open	לחיצה כפולה לפתיחה
 Drag	גרירה
 Drag Center	גרירת המרכז
+Drag states here	גררו מצבים לכאן
 Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרירה עם הלחצן הימני לסיבוב, גלילה להגדלה
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
@@ -409,6 +411,7 @@ Green	ירוק
 Grid	רשת
 Grip	אחיזה
 Grounded	על הקרקע
+Group	קבוצה
 Group name	שם הקבוצה
 Groups	קבוצות
 Grows	גדל
@@ -449,6 +452,7 @@ Inherit	ירושה
 Inherited	מורש
 Inner radius	רדיוס פנימי
 Inputs	קלטים
+Inside	בתוך
 Inspector	מפקח
 Integer	מספר שלם
 Interface	ממשק
@@ -732,6 +736,7 @@ Redo	בצע שוב
 ReflectionProbe Cluster	אשכול ReflectionProbe
 Reflections	השתקפויות
 Reinhard	Reinhard
+Remembers	זוכרת
 Remove	הסרה
 Remove a point	הסרת נקודה
 Remove condition	הסרת תנאי
@@ -861,6 +866,7 @@ Start from the beginning	התחלה מחדש
 Start here	התחלה כאן
 Starting…	מתחיל…
 Starts at	מתחיל ב
+Starts in	מתחילה ב
 Starts slowly	מתחיל לאט
 State	מצב
 Static	סטטי
@@ -1002,6 +1008,7 @@ Uncontrolled	לא נשלט
 Undo	ביטול
 Unexpected character {}	תו לא צפוי {}
 Unfolds	נפרש
+Ungroup	פירוק הקבוצה
 Union	איחוד
 Unobstructed	לא חסום
 Unsaved changes	שינויים שלא נשמרו

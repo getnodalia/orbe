@@ -212,6 +212,7 @@ Colours over life	Cores ao longo da vida
 Columns	Colunas
 Combine	Combinar
 Combine-Replace	Combinar-substituir
+Coming back, it goes on with the state it was last in.	Ao voltar, continua no último estado em que esteve.
 Condition	Condição
 Cone	Cone
 Cone (Local)	Cone (local)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Clique duas vezes para adicionar à cena
 Double-click to open	Clique duas vezes para abrir
 Drag	Arrastar
 Drag Center	Arrastar centro
+Drag states here	Arraste estados para cá
 Drag to paint, right-drag to turn, scroll to zoom	Arraste para pintar, com o botão direito para girar, role para dar zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Arraste para girar, Shift+arrastar para deslizar, Ctrl+arrastar para escolher, role para dar zoom
 Drags sideways	Arrasta para os lados
@@ -409,6 +411,7 @@ Green	Verde
 Grid	Grade
 Grip	Aderência
 Grounded	No chão
+Group	Grupo
 Group name	Nome do grupo
 Groups	Grupos
 Grows	Cresce
@@ -449,6 +452,7 @@ Inherit	Herdar
 Inherited	Herdado
 Inner radius	Raio interno
 Inputs	Entradas
+Inside	Dentro de
 Inspector	Inspetor
 Integer	Inteiro
 Interface	Interface
@@ -732,6 +736,7 @@ Redo	Refazer
 ReflectionProbe Cluster	Cluster de ReflectionProbe
 Reflections	Reflexos
 Reinhard	Reinhard
+Remembers	Lembra
 Remove	Remover
 Remove a point	Remover um ponto
 Remove condition	Remover condição
@@ -861,6 +866,7 @@ Start from the beginning	Recomeçar do início
 Start here	Começar aqui
 Starting…	Iniciando…
 Starts at	Começa em
+Starts in	Começa em
 Starts slowly	Começa devagar
 State	Estado
 Static	Estático
@@ -1002,6 +1008,7 @@ Uncontrolled	Não controlado
 Undo	Desfazer
 Unexpected character {}	Caractere inesperado {}
 Unfolds	Se desdobra
+Ungroup	Desagrupar
 Union	União
 Unobstructed	Sem obstrução
 Unsaved changes	Alterações não salvas

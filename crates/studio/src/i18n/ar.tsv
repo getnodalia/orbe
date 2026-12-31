@@ -212,6 +212,7 @@ Colours over life	الألوان خلال العمر
 Columns	الأعمدة
 Combine	دمج
 Combine-Replace	دمج واستبدال
+Coming back, it goes on with the state it was last in.	عند العودة، تواصل من آخر حالة كانت فيها.
 Condition	شرط
 Cone	مخروط
 Cone (Local)	مخروط (محلي)
@@ -285,6 +286,7 @@ Double-click to add to the scene	انقر مرتين للإضافة إلى ال�
 Double-click to open	انقر مرتين للفتح
 Drag	سحب
 Drag Center	سحب المركز
+Drag states here	اسحب الحالات إلى هنا
 Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسحب بالزر الأيمن للتدوير، ومرّر للتكبير
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
@@ -409,6 +411,7 @@ Green	أخضر
 Grid	شبكة
 Grip	التماسك
 Grounded	على الأرض
+Group	مجموعة
 Group name	اسم المجموعة
 Groups	المجموعات
 Grows	ينمو
@@ -449,6 +452,7 @@ Inherit	وراثة
 Inherited	موروث
 Inner radius	نصف القطر الداخلي
 Inputs	المدخلات
+Inside	داخل
 Inspector	المفتش
 Integer	عدد صحيح
 Interface	الواجهة
@@ -732,6 +736,7 @@ Redo	إعادة
 ReflectionProbe Cluster	عنقود ReflectionProbe
 Reflections	الانعكاسات
 Reinhard	Reinhard
+Remembers	تتذكّر
 Remove	إزالة
 Remove a point	إزالة نقطة
 Remove condition	إزالة الشرط
@@ -861,6 +866,7 @@ Start from the beginning	البدء من البداية
 Start here	ابدأ هنا
 Starting…	جارٍ البدء…
 Starts at	يبدأ عند
+Starts in	تبدأ في
 Starts slowly	يبدأ ببطء
 State	حالة
 Static	ثابت
@@ -1002,6 +1008,7 @@ Uncontrolled	غير مُتحكَّم به
 Undo	تراجع
 Unexpected character {}	حرف غير متوقع {}
 Unfolds	ينبسط
+Ungroup	فكّ المجموعة
 Union	الاتحاد
 Unobstructed	غير معترض
 Unsaved changes	تغييرات غير محفوظة

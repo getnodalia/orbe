@@ -2021,6 +2021,47 @@ fn the_states_of_a_model_are_written_shown_and_undone() {
 }
 
 #[test]
+fn a_state_dragged_into_a_group_belongs_to_it() {
+    use orbe_runtime::{Group, State, States};
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("MeshInstance3D"));
+    let hero = s.editor.selection().unwrap();
+    let mut states = crate::app::states::propose(&["idle", "walk"]);
+    states.states.insert(
+        "ground".into(),
+        State {
+            group: Some(Group::default()),
+            at: orbe_math::Vec2::new(420.0, 0.0),
+            ..State::default()
+        },
+    );
+    s.apply(Action::SetStates(hero, states, false));
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    let of = |name: &str| egui::Id::unique(("states-box", name));
+    let middle = |name: &str| ctx.read_response(of(name)).unwrap().rect.center();
+    let (from, to) = (middle("walk"), middle("ground"));
+    frame_with(&ctx, &mut s, vec![pointer(from), button(from, true)]);
+    frame_with(&ctx, &mut s, vec![pointer(from.lerp(to, 0.5))]);
+    frame_with(&ctx, &mut s, vec![pointer(to)]);
+    frame_with(&ctx, &mut s, vec![button(to, false)]);
+    frame(&ctx, &mut s);
+    let now = States::of(s.editor.tree(), hero).unwrap();
+    assert_eq!(now.states["walk"].within, "ground");
+    assert_eq!(now.states["idle"].within, "");
+    // Each side is drawn, and taking it back is one step.
+    for name in ["ground", "walk"] {
+        s.states.picked = crate::app::states::Picked::State(name.into());
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Undo);
+    let was = States::of(s.editor.tree(), hero).unwrap();
+    assert_eq!(was.states["walk"].within, "");
+    assert_eq!(was.states["walk"].at, orbe_math::Vec2::new(182.0, 0.0));
+}
+
+#[test]
 fn what_stops_a_script_in_the_game_is_marked_in_its_code() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));

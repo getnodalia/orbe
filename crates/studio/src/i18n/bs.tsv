@@ -212,6 +212,7 @@ Colours over life	Boje tokom života
 Columns	Kolone
 Combine	Kombinuj
 Combine-Replace	Kombinuj-zamijeni
+Coming back, it goes on with the state it was last in.	Pri povratku nastavlja od posljednjeg stanja.
 Condition	Uslov
 Cone	Kupa
 Cone (Local)	Konus (lokalno)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dvaput kliknite za dodavanje na scenu
 Double-click to open	Dvaput kliknite za otvaranje
 Drag	Prevlačenje
 Drag Center	Prevuci centar
+Drag states here	Prevucite stanja ovdje
 Drag to paint, right-drag to turn, scroll to zoom	Povuci za crtanje, desnim dugmetom za okretanje, točkić za zumiranje
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Prevuci za okretanje, Shift + prevuci za pomicanje, Ctrl + prevuci za odabir, točkić za zumiranje
 Drags sideways	Prevlači se u stranu
@@ -409,6 +411,7 @@ Green	Zelena
 Grid	Mreža
 Grip	Prianjanje
 Grounded	Na tlu
+Group	Grupa
 Group name	Naziv grupe
 Groups	Grupe
 Grows	Raste
@@ -449,6 +452,7 @@ Inherit	Naslijedi
 Inherited	Naslijeđeno
 Inner radius	Unutrašnji poluprečnik
 Inputs	Ulazi
+Inside	Unutar
 Inspector	Inspektor
 Integer	Cijeli broj
 Interface	Sučelje
@@ -732,6 +736,7 @@ Redo	Ponovi
 ReflectionProbe Cluster	Klaster za ReflectionProbe
 Reflections	Odrazi
 Reinhard	Reinhard
+Remembers	Pamti
 Remove	Ukloni
 Remove a point	Ukloni tačku
 Remove condition	Ukloni uslov
@@ -861,6 +866,7 @@ Start from the beginning	Pokreni ispočetka
 Start here	Počni ovdje
 Starting…	Pokretanje…
 Starts at	Počinje u
+Starts in	Počinje u
 Starts slowly	Počinje sporo
 State	Stanje
 Static	Statično
@@ -1002,6 +1008,7 @@ Uncontrolled	Nekontrolisano
 Undo	Poništi
 Unexpected character {}	Neočekivani znak {}
 Unfolds	Odmotava se
+Ungroup	Razgrupiši
 Union	Unija
 Unobstructed	Nezaklonjeno
 Unsaved changes	Nesačuvane promjene

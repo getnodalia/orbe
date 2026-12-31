@@ -212,6 +212,7 @@ Colours over life	Ömür boyunca renkler
 Columns	Sütunlar
 Combine	Birleştir
 Combine-Replace	Birleştir-değiştir
+Coming back, it goes on with the state it was last in.	Geri dönünce en son bulunduğu durumdan sürer.
 Condition	Koşul
 Cone	Koni
 Cone (Local)	Koni (Yerel)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Sahneye eklemek için çift tıklayın
 Double-click to open	Açmak için çift tıklayın
 Drag	Sürükle
 Drag Center	Merkezden sürükle
+Drag states here	Durumları buraya sürükleyin
 Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, döndürmek için sağ tuşla sürükleyin, yakınlaştırmak için kaydırın
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Döndürmek için sürükle, Shift ile kaydır, Ctrl ile seç, yakınlaştırmak için tekerleği çevir
 Drags sideways	Yana doğru sürüklenir
@@ -409,6 +411,7 @@ Green	Yeşil
 Grid	Izgara
 Grip	Tutuş
 Grounded	Zeminde
+Group	Grup
 Group name	Grup adı
 Groups	Gruplar
 Grows	Büyür
@@ -449,6 +452,7 @@ Inherit	Miras al
 Inherited	Miras alınmış
 Inner radius	İç yarıçap
 Inputs	Girdiler
+Inside	İçinde
 Inspector	Denetçi
 Integer	Tam sayı
 Interface	Arayüz
@@ -732,6 +736,7 @@ Redo	Yinele
 ReflectionProbe Cluster	ReflectionProbe Kümesi
 Reflections	Yansımalar
 Reinhard	Reinhard
+Remembers	Hatırlar
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
 Remove condition	Koşulu kaldır
@@ -861,6 +866,7 @@ Start from the beginning	Baştan başlat
 Start here	Buradan başla
 Starting…	Başlatılıyor…
 Starts at	Başlangıç
+Starts in	Başlangıcı
 Starts slowly	Yavaş başlar
 State	Durum
 Static	Durağan
@@ -1002,6 +1008,7 @@ Uncontrolled	Kontrolsüz
 Undo	Geri al
 Unexpected character {}	Beklenmeyen karakter {}
 Unfolds	Açılır
+Ungroup	Grubu çöz
 Union	Birleşim
 Unobstructed	Engelsiz
 Unsaved changes	Kaydedilmemiş değişiklikler

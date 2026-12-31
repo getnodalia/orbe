@@ -212,6 +212,7 @@ Colours over life	ფერები სიცოცხლის განმა
 Columns	სვეტები
 Combine	გაერთიანება
 Combine-Replace	გაერთიანება-ჩანაცვლება
+Coming back, it goes on with the state it was last in.	დაბრუნებისას აგრძელებს ბოლო მდგომარეობიდან.
 Condition	პირობა
 Cone	კონუსი
 Cone (Local)	კონუსი (ლოკალური)
@@ -285,6 +286,7 @@ Double-click to add to the scene	ორჯერ დააწკაპუნე�
 Double-click to open	ორჯერ დააწკაპუნეთ გასახსნელად
 Drag	გადათრევა
 Drag Center	ცენტრის გადათრევა
+Drag states here	ჩააგდეთ მდგომარეობები აქ
 Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ დასახატად, მარჯვენა ღილაკით მოსაბრუნებლად, გადაახვიეთ მასშტაბისთვის
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	გადაათრიეთ მოსაბრუნებლად, Shift-ით გადასაწევად, Ctrl-ით ასარჩევად, გორგოლაჭი მასშტაბისთვის
 Drags sideways	იგლება გვერდულად
@@ -409,6 +411,7 @@ Green	მწვანე
 Grid	ბადე
 Grip	მოჭიდება
 Grounded	მიწაზე მდგარი
+Group	ჯგუფი
 Group name	ჯგუფის სახელი
 Groups	ჯგუფები
 Grows	იზრდება
@@ -449,6 +452,7 @@ Inherit	მემკვიდრეობა
 Inherited	მემკვიდრეობით მიღებული
 Inner radius	შიდა რადიუსი
 Inputs	შემავალი
+Inside	შიგნით
 Inspector	ინსპექტორი
 Integer	მთელი რიცხვი
 Interface	ინტერფეისი
@@ -732,6 +736,7 @@ Redo	გამეორება
 ReflectionProbe Cluster	ReflectionProbe კლასტერი
 Reflections	ანარეკლები
 Reinhard	Reinhard
+Remembers	ახსოვს
 Remove	წაშლა
 Remove a point	წერტილის წაშლა
 Remove condition	პირობის მოცილება
@@ -861,6 +866,7 @@ Start from the beginning	თავიდან დაწყება
 Start here	აქედან დაწყება
 Starting…	იწყება…
 Starts at	იწყება
+Starts in	იწყება აქ
 Starts slowly	ნელა იწყება
 State	მდგომარეობა
 Static	სტატიკური
@@ -1002,6 +1008,7 @@ Uncontrolled	უკონტროლო
 Undo	გაუქმება
 Unexpected character {}	მოულოდნელი სიმბოლო {}
 Unfolds	იშლება
+Ungroup	დაჯგუფების მოხსნა
 Union	გაერთიანება
 Unobstructed	დაუბრკოლებელი
 Unsaved changes	შეუნახავი ცვლილებები

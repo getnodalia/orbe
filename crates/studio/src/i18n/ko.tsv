@@ -212,6 +212,7 @@ Colours over life	수명 동안의 색
 Columns	열
 Combine	결합
 Combine-Replace	결합-교체
+Coming back, it goes on with the state it was last in.	돌아오면 마지막에 있던 상태에서 이어집니다.
 Condition	조건
 Cone	원뿔
 Cone (Local)	원뿔 (로컬)
@@ -285,6 +286,7 @@ Double-click to add to the scene	더블클릭하여 씬에 추가
 Double-click to open	더블클릭하여 열기
 Drag	드래그
 Drag Center	중심 드래그
+Drag states here	상태를 여기로 끌어 놓기
 Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오른쪽 드래그로 회전, 스크롤로 확대/축소
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	드래그로 회전, Shift+드래그로 이동, Ctrl+드래그로 선택, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
@@ -409,6 +411,7 @@ Green	녹색
 Grid	격자
 Grip	접지력
 Grounded	바닥에 닿음
+Group	그룹
 Group name	그룹 이름
 Groups	그룹
 Grows	커짐
@@ -449,6 +452,7 @@ Inherit	상속
 Inherited	상속됨
 Inner radius	안쪽 반지름
 Inputs	입력
+Inside	소속
 Inspector	인스펙터
 Integer	정수
 Interface	인터페이스
@@ -732,6 +736,7 @@ Redo	다시 실행
 ReflectionProbe Cluster	ReflectionProbe 클러스터
 Reflections	반사
 Reinhard	Reinhard
+Remembers	기억함
 Remove	제거
 Remove a point	점 제거
 Remove condition	조건 제거
@@ -861,6 +866,7 @@ Start from the beginning	처음부터 재생
 Start here	여기서 시작
 Starting…	시작하는 중…
 Starts at	시작 위치
+Starts in	시작 상태
 Starts slowly	천천히 시작
 State	상태
 Static	정적
@@ -1002,6 +1008,7 @@ Uncontrolled	제어되지 않음
 Undo	실행 취소
 Unexpected character {}	예기치 않은 문자 {}
 Unfolds	펴짐
+Ungroup	그룹 해제
 Union	합집합
 Unobstructed	막힘 없음
 Unsaved changes	저장되지 않은 변경 사항

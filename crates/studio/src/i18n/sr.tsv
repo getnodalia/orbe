@@ -212,6 +212,7 @@ Colours over life	Боје током живота
 Columns	Колоне
 Combine	Комбинуј
 Combine-Replace	Комбинуј-замени
+Coming back, it goes on with the state it was last in.	При повратку наставља од последњег стања.
 Condition	Услов
 Cone	Купа
 Cone (Local)	Конус (локално)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Двоструки клик за додавањ
 Double-click to open	Двоструки клик за отварање
 Drag	Превлачење
 Drag Center	Превуци из центра
+Drag states here	Превуците стања овде
 Drag to paint, right-drag to turn, scroll to zoom	Превуци за цртање, десним дугметом за окретање, точкић за зумирање
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Превуци за окретање, Shift + превуци за померање, Ctrl + превуци за избор, точкић за зумирање
 Drags sideways	Вуче се бочно
@@ -409,6 +411,7 @@ Green	Зелена
 Grid	Мрежа
 Grip	Пријањање
 Grounded	На поду
+Group	Група
 Group name	Назив групе
 Groups	Групе
 Grows	Расте
@@ -449,6 +452,7 @@ Inherit	Наслеђује
 Inherited	Наслеђено
 Inner radius	Унутрашњи полупречник
 Inputs	Улази
+Inside	Унутар
 Inspector	Инспектор
 Integer	Цео број
 Interface	Сучеље
@@ -732,6 +736,7 @@ Redo	Понови
 ReflectionProbe Cluster	Кластер ReflectionProbe
 Reflections	Одрази
 Reinhard	Reinhard
+Remembers	Памти
 Remove	Уклони
 Remove a point	Уклони тачку
 Remove condition	Уклони услов
@@ -861,6 +866,7 @@ Start from the beginning	Крени испочетка
 Start here	Почни овде
 Starting…	Покреће се…
 Starts at	Почиње на
+Starts in	Почиње у
 Starts slowly	Почиње споро
 State	Стање
 Static	Статично
@@ -1002,6 +1008,7 @@ Uncontrolled	Неконтролисано
 Undo	Опозови
 Unexpected character {}	Неочекиван знак {}
 Unfolds	Одмотава се
+Ungroup	Разгрупиши
 Union	Унија
 Unobstructed	Неометано
 Unsaved changes	Несачуване измене

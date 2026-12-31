@@ -212,6 +212,7 @@ Colours over life	Színek az élettartam alatt
 Columns	Oszlopok
 Combine	Egyesítés
 Combine-Replace	Egyesítés-csere
+Coming back, it goes on with the state it was last in.	Visszatéréskor a legutóbbi állapotával folytatja.
 Condition	Feltétel
 Cone	Kúp
 Cone (Local)	Kúp (helyi)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dupla kattintás a jelenethez adáshoz
 Double-click to open	Dupla kattintás a megnyitáshoz
 Drag	Húzás
 Drag Center	Középpont húzása
+Drag states here	Húzzon ide állapotokat
 Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gombbal a forgatáshoz, görgetés a nagyításhoz
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
@@ -409,6 +411,7 @@ Green	Zöld
 Grid	Rács
 Grip	Tapadás
 Grounded	A földön
+Group	Csoport
 Group name	Csoport neve
 Groups	Csoportok
 Grows	Növekszik
@@ -449,6 +452,7 @@ Inherit	Öröklés
 Inherited	Örökölt
 Inner radius	Belső sugár
 Inputs	Bemenetek
+Inside	Ebben
 Inspector	Vizsgáló
 Integer	Egész szám
 Interface	Felület
@@ -732,6 +736,7 @@ Redo	Újra
 ReflectionProbe Cluster	ReflectionProbe-klaszter
 Reflections	Tükröződések
 Reinhard	Reinhard
+Remembers	Emlékszik
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
 Remove condition	Feltétel eltávolítása
@@ -861,6 +866,7 @@ Start from the beginning	Indítás elölről
 Start here	Kezdés itt
 Starting…	Indítás…
 Starts at	Kezdődik ekkor
+Starts in	Kezdete
 Starts slowly	Lassan indul
 State	Állapot
 Static	Statikus
@@ -1002,6 +1008,7 @@ Uncontrolled	Ellenőrizetlen
 Undo	Visszavonás
 Unexpected character {}	Váratlan karakter: {}
 Unfolds	Kisimul
+Ungroup	Csoport felbontása
 Union	Unió
 Unobstructed	Akadálytalan
 Unsaved changes	Mentetlen módosítások

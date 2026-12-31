@@ -212,6 +212,7 @@ Colours over life	寿命中の色
 Columns	列
 Combine	結合
 Combine-Replace	結合して置換
+Coming back, it goes on with the state it was last in.	戻ると、最後にいた状態から続けます。
 Condition	条件
 Cone	円錐
 Cone (Local)	円錐（ローカル）
@@ -285,6 +286,7 @@ Double-click to add to the scene	ダブルクリックでシーンに追加
 Double-click to open	ダブルクリックで開く
 Drag	ドラッグ
 Drag Center	中心をドラッグ
+Drag states here	状態をここへドラッグ
 Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ドラッグで回転、スクロールでズーム
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
@@ -409,6 +411,7 @@ Green	緑
 Grid	グリッド
 Grip	グリップ
 Grounded	接地
+Group	グループ
 Group name	グループ名
 Groups	グループ
 Grows	大きくなる
@@ -449,6 +452,7 @@ Inherit	継承
 Inherited	継承済み
 Inner radius	内側の半径
 Inputs	入力
+Inside	所属
 Inspector	インスペクター
 Integer	整数
 Interface	インターフェース
@@ -732,6 +736,7 @@ Redo	やり直し
 ReflectionProbe Cluster	ReflectionProbe クラスター
 Reflections	反射
 Reinhard	Reinhard
+Remembers	記憶する
 Remove	削除
 Remove a point	点を削除
 Remove condition	条件を外す
@@ -861,6 +866,7 @@ Start from the beginning	最初から再生
 Start here	ここから始める
 Starting…	開始中…
 Starts at	開始位置
+Starts in	開始の状態
 Starts slowly	ゆっくり開始
 State	状態
 Static	静的
@@ -1002,6 +1008,7 @@ Uncontrolled	制御なし
 Undo	元に戻す
 Unexpected character {}	予期しない文字 {}
 Unfolds	折れ戻り
+Ungroup	グループ解除
 Union	和
 Unobstructed	遮るものなし
 Unsaved changes	未保存の変更

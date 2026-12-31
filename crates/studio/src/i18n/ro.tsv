@@ -212,6 +212,7 @@ Colours over life	Culori pe durata vieții
 Columns	Coloane
 Combine	Combină
 Combine-Replace	Combină-înlocuiește
+Coming back, it goes on with the state it was last in.	La revenire, continuă cu ultima stare în care a fost.
 Condition	Condiție
 Cone	Con
 Cone (Local)	Con (local)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dublu clic pentru a adăuga în scenă
 Double-click to open	Dublu clic pentru a deschide
 Drag	Trage
 Drag Center	Trage din centru
+Drag states here	Trage stări aici
 Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu butonul drept pentru a roti, derulează pentru zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
@@ -409,6 +411,7 @@ Green	Verde
 Grid	Grilă
 Grip	Aderență
 Grounded	La sol
+Group	Grup
 Group name	Nume de grup
 Groups	Grupuri
 Grows	Crește
@@ -449,6 +452,7 @@ Inherit	Moștenește
 Inherited	Moștenit
 Inner radius	Rază interioară
 Inputs	Intrări
+Inside	În
 Inspector	Inspector
 Integer	Întreg
 Interface	Interfață
@@ -732,6 +736,7 @@ Redo	Refă
 ReflectionProbe Cluster	Cluster ReflectionProbe
 Reflections	Reflexii
 Reinhard	Reinhard
+Remembers	Ține minte
 Remove	Elimină
 Remove a point	Elimină un punct
 Remove condition	Elimină condiția
@@ -861,6 +866,7 @@ Start from the beginning	Ia de la început
 Start here	Începe aici
 Starting…	Se pornește…
 Starts at	Începe la
+Starts in	Începe în
 Starts slowly	Începe lent
 State	Stare
 Static	Static
@@ -1002,6 +1008,7 @@ Uncontrolled	Necontrolat
 Undo	Anulează
 Unexpected character {}	Caracter neașteptat {}
 Unfolds	Se desface
+Ungroup	Anulează gruparea
 Union	Reuniune
 Unobstructed	Neobstrucționat
 Unsaved changes	Modificări nesalvate

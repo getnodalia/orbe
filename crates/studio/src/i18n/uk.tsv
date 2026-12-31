@@ -212,6 +212,7 @@ Colours over life	Кольори протягом життя
 Columns	Стовпці
 Combine	Об'єднати
 Combine-Replace	Об'єднати-замінити
+Coming back, it goes on with the state it was last in.	Повертаючись, продовжує з останнього стану.
 Condition	Умова
 Cone	Конус
 Cone (Local)	Конус (локальний)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Подвійне клацання, щоб до�
 Double-click to open	Подвійне клацання, щоб відкрити
 Drag	Перетягування
 Drag Center	Перетягнути від центру
+Drag states here	Перетягніть стани сюди
 Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб малювати, правою кнопкою — щоб обертати, колесо — масштаб
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
@@ -409,6 +411,7 @@ Green	Зелений
 Grid	Сітка
 Grip	Зчеплення
 Grounded	На землі
+Group	Група
 Group name	Назва групи
 Groups	Групи
 Grows	Росте
@@ -449,6 +452,7 @@ Inherit	Успадкувати
 Inherited	Успадковано
 Inner radius	Внутрішній радіус
 Inputs	Входи
+Inside	Усередині
 Inspector	Інспектор
 Integer	Ціле
 Interface	Інтерфейс
@@ -732,6 +736,7 @@ Redo	Повторити
 ReflectionProbe Cluster	Кластер ReflectionProbe
 Reflections	Відбиття
 Reinhard	Reinhard
+Remembers	Пам’ятає
 Remove	Видалити
 Remove a point	Видалити точку
 Remove condition	Прибрати умову
@@ -861,6 +866,7 @@ Start from the beginning	Почати спочатку
 Start here	Почати тут
 Starting…	Запуск…
 Starts at	Починається о
+Starts in	Починає з
 Starts slowly	Починається повільно
 State	Стан
 Static	Статичний
@@ -1002,6 +1008,7 @@ Uncontrolled	Некерований
 Undo	Скасувати
 Unexpected character {}	Неочікуваний символ {}
 Unfolds	Розправляється
+Ungroup	Розгрупувати
 Union	Об'єднання
 Unobstructed	Без перешкод
 Unsaved changes	Незбережені зміни

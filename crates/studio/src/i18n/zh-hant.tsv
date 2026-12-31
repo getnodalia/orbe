@@ -212,6 +212,7 @@ Colours over life	生命週期顏色
 Columns	欄
 Combine	合併
 Combine-Replace	合併取代
+Coming back, it goes on with the state it was last in.	返回時，從上次所在的狀態繼續。
 Condition	條件
 Cone	圓錐
 Cone (Local)	圓錐（區域）
@@ -285,6 +286,7 @@ Double-click to add to the scene	按兩下以加入場景
 Double-click to open	按兩下以開啟
 Drag	拖曳
 Drag Center	從中心拖曳
+Drag states here	將狀態拖到這裡
 Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋轉，捲動縮放
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，Ctrl + 拖曳以選取，捲動以縮放
 Drags sideways	左右拖曳
@@ -409,6 +411,7 @@ Green	綠色
 Grid	網格
 Grip	抓地力
 Grounded	落地
+Group	群組
 Group name	群組名稱
 Groups	群組
 Grows	變大
@@ -449,6 +452,7 @@ Inherit	繼承
 Inherited	已繼承
 Inner radius	內半徑
 Inputs	輸入
+Inside	所屬群組
 Inspector	檢查器
 Integer	整數
 Interface	介面
@@ -732,6 +736,7 @@ Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 叢集
 Reflections	反射
 Reinhard	Reinhard
+Remembers	記住
 Remove	移除
 Remove a point	移除一個點
 Remove condition	移除條件
@@ -861,6 +866,7 @@ Start from the beginning	從頭開始
 Start here	從這裡開始
 Starting…	正在啟動…
 Starts at	開始於
+Starts in	起始狀態
 Starts slowly	緩慢開始
 State	狀態
 Static	靜態
@@ -1002,6 +1008,7 @@ Uncontrolled	不受控制
 Undo	復原
 Unexpected character {}	非預期的字元 {}
 Unfolds	展平
+Ungroup	取消群組
 Union	聯集
 Unobstructed	無遮擋
 Unsaved changes	未儲存的變更

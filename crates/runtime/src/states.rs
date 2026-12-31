@@ -18,6 +18,11 @@
 //! | `fade` | Seconds in which one takes over from the other, `0.2` by default |
 //! | `in_step` | Whether the next goes on from the same part of its animation, as from a walk to a run |
 //!
+//! A state with `starts` is a group: it plays nothing itself and holds the states whose `within`
+//! names it, other groups too. A change that leaves a group happens from any state in it, so what
+//! can happen in the middle of all of them is said once, and one that goes to a group goes to the
+//! state in it that `starts` names, or with `returns` to the one it was last in.
+//!
 //! `is` is `">"` or `"<"` with the number `than`, `"on"`, `"off"`, or `"once"`: on, and turned off
 //! again as the change happens. A change that asks for nothing never happens by itself.
 //!
@@ -27,7 +32,8 @@
 //! `rise_speed` (below zero as it falls) and `on_floor`. So a character walks, runs and jumps with no script for it.
 //!
 //! The first change that can happen does, and it ends before another begins. The state is in
-//! `model_state`; a script that writes it goes there at once. Every change calls `_state_changed()`.
+//! `model_state`, and the group that holds it in `model_group`; a script that writes the first goes
+//! there at once, to a group too. Every change calls `_state_changed()`.
 
 use crate::motion::{flag, length_of, number, word, ClipLengths, MAX_MIXES};
 use orbe_anim::shares;
@@ -50,6 +56,12 @@ pub const GIVEN: [&str; 5] = [
     "on_floor",
 ];
 const SHOWN: &str = "model_state_shown";
+/// The property that says which group the state is in, for a model that has groups.
+const GROUP: &str = "model_group";
+/// The property that keeps the last state of each group that goes back to it.
+const LAST: &str = "model_group_last";
+/// Most groups one inside another.
+const MAX_DEEP: usize = 16;
 /// Most states, changes and conditions of a change that are read.
 pub const MAX_STATES: usize = 256;
 const MAX_CHANGES: usize = 1024;
@@ -98,6 +110,15 @@ impl MixSpace {
     }
 }
 
+/// What makes a state a group of others.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Group {
+    /// The state it begins in, the first of its own when there is none of that name in it.
+    pub starts: String,
+    /// Whether it goes back to the one it was last in instead.
+    pub returns: bool,
+}
+
 /// What a model plays in one of its states.
 #[derive(Clone, Debug, PartialEq)]
 pub struct State {
@@ -117,6 +138,10 @@ pub struct State {
     pub mix_to: f64,
     /// Animations over two values, instead of the one mixed in.
     pub space: Option<MixSpace>,
+    /// The group it is in, none when empty.
+    pub within: String,
+    /// Makes it a group, and says which of its states it begins in.
+    pub group: Option<Group>,
     /// Where the editor draws it.
     pub at: Vec2,
 }
@@ -132,6 +157,8 @@ impl Default for State {
             mix_from: 0.0,
             mix_to: 1.0,
             space: None,
+            within: String::new(),
+            group: None,
             at: Vec2::ZERO,
         }
     }
@@ -300,6 +327,11 @@ fn read_state(v: &Variant) -> State {
         mix_from: num(d, "mix_from", 0.0),
         mix_to: num(d, "mix_to", 1.0),
         space: d.get("space").and_then(read_space),
+        within: text(d, "within"),
+        group: d.contains_key("starts").then(|| Group {
+            starts: text(d, "starts"),
+            returns: yes(d, "returns", false),
+        }),
         at: place(d, "at"),
     }
 }
@@ -383,6 +415,13 @@ impl States {
                 ("speed", Variant::Float(s.speed)),
                 ("at", Variant::Vec2(s.at)),
             ];
+            if !s.within.is_empty() {
+                out.push(("within", word(&s.within)));
+            }
+            if let Some(group) = &s.group {
+                out.push(("starts", word(&group.starts)));
+                out.push(("returns", Variant::Bool(group.returns)));
+            }
             if !s.mix.is_empty() {
                 out.push(("mix", word(&s.mix)));
                 out.push(("mix_by", word(&s.mix_by)));
@@ -442,6 +481,88 @@ impl States {
             .map(|(name, _)| name.as_str())
     }
 
+    /// The state itself and the groups it is in, from the inside out.
+    pub fn around<'a>(&'a self, name: &str) -> Vec<&'a str> {
+        let mut out: Vec<&str> = Vec::new();
+        let mut at = self.states.get_key_value(name);
+        while let Some((name, state)) = at {
+            if out.contains(&name.as_str()) || out.len() > MAX_DEEP {
+                break;
+            }
+            out.push(name);
+            at = self
+                .states
+                .get_key_value(&state.within)
+                .filter(|(_, s)| s.group.is_some());
+        }
+        out
+    }
+
+    /// The states and groups right inside the group `name`.
+    pub fn inside<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a str> {
+        self.states
+            .iter()
+            .filter(move |(own, s)| s.within == name && *own != name && !name.is_empty())
+            .map(|(own, _)| own.as_str())
+    }
+
+    /// The state that is entered by going to `name`: itself, or the one a group leads to. `last`
+    /// says where a group was before. A group with nothing in it is all there is.
+    pub fn entered<'a>(&'a self, name: &str, last: &BTreeMap<String, Variant>) -> Option<&'a str> {
+        let (mut at, mut state) = self.states.get_key_value(name)?;
+        for _ in 0..MAX_DEEP {
+            let Some(group) = &state.group else {
+                break;
+            };
+            let before = match last.get(at) {
+                Some(Variant::Str(was)) if group.returns => Some(was),
+                _ => None,
+            };
+            let own = |n: &&String| self.states.get(*n).is_some_and(|s| s.within == *at);
+            let next = before.filter(own).or(Some(&group.starts).filter(own));
+            let next = next.map(String::as_str).or_else(|| self.inside(at).next());
+            let Some(next) = next.and_then(|n| self.states.get_key_value(n)) else {
+                break;
+            };
+            (at, state) = next;
+        }
+        Some(at)
+    }
+
+    /// Puts the state `name` in the group `group`, or in none when empty. Says whether it could: a
+    /// group does not go into itself nor into what it holds.
+    pub fn put(&mut self, name: &str, group: &str) -> bool {
+        let there = group.is_empty()
+            || (self.states.get(group).is_some_and(|s| s.group.is_some())
+                && !self.around(group).contains(&name)
+                && self.around(group).len() < MAX_DEEP);
+        if !there {
+            return false;
+        }
+        let Some(state) = self.states.get_mut(name) else {
+            return false;
+        };
+        if state.within == group {
+            return false;
+        }
+        let old = std::mem::replace(&mut state.within, group.to_string());
+        // The group it leaves no longer begins with it, and one that had none now does.
+        let next = self.inside(&old).next().unwrap_or_default().to_string();
+        let left = self.states.get_mut(&old).and_then(|s| s.group.as_mut());
+        if let Some(left) = left.filter(|g| g.starts == name) {
+            left.starts = next;
+        }
+        let into = self.states.get_mut(group).and_then(|s| s.group.as_mut());
+        if let Some(into) = into.filter(|g| g.starts.is_empty()) {
+            into.starts = name.to_string();
+        }
+        // A model that began in it begins in the group, where that one does.
+        if !group.is_empty() && self.start == name {
+            self.start = group.to_string();
+        }
+        true
+    }
+
     /// Gives a state another name, everywhere. Says whether it could.
     pub fn rename(&mut self, old: &str, new: &str) -> bool {
         if new.is_empty() || self.states.contains_key(new) {
@@ -455,14 +576,26 @@ impl States {
             .changes
             .iter_mut()
             .flat_map(|c| [&mut c.from, &mut c.to]);
-        for name in ends.chain([&mut self.start]).filter(|n| *n == old) {
+        let homes = self.states.values_mut().flat_map(|s| {
+            std::iter::once(&mut s.within).chain(s.group.as_mut().map(|g| &mut g.starts))
+        });
+        let all = ends.chain([&mut self.start]).chain(homes);
+        for name in all.filter(|n| *n == old) {
             *name = new.to_string();
         }
         true
     }
 
-    /// Takes a state away, with the ways to it and from it.
+    /// Takes a state away, with the ways to it and from it. What a group holds goes to where the
+    /// group was.
     pub fn remove(&mut self, name: &str) {
+        let held: Vec<String> = self.inside(name).map(ToString::to_string).collect();
+        let home = self.states.get(name).map(|s| s.within.clone());
+        let home = home.unwrap_or_default();
+        for held in &held {
+            self.put(held, &home);
+        }
+        self.put(name, "");
         self.states.remove(name);
         self.changes.retain(|c| c.from != name && c.to != name);
         if self.start == name {
@@ -609,6 +742,36 @@ fn ends(tree: &SceneTree, h: Handle<Node>, clips: &ClipLengths, fade: f64, dt: f
     round(time) != round(time + dt * speed)
 }
 
+/// Where each group of the model that goes back was last.
+fn last_of(tree: &SceneTree, h: Handle<Node>) -> Dict {
+    match tree.property(h, LAST) {
+        Some(Variant::Dict(last)) => last.clone(),
+        _ => Dict::new(),
+    }
+}
+
+/// Writes down which groups the state `name` is in, and that it was the last in them.
+fn remember(tree: &mut SceneTree, h: Handle<Node>, all: &States, name: &str) {
+    if all.states.values().all(|s| s.group.is_none()) {
+        return;
+    }
+    let around = all.around(name);
+    let group = around.get(1).copied().unwrap_or_default();
+    let _ = tree.set_property(h, GROUP, Variant::Str(group.to_string()));
+    let mut last = last_of(tree, h);
+    let mut wrote = false;
+    for (inner, outer) in around.iter().zip(around.iter().skip(1)) {
+        let group = all.states.get(*outer).and_then(|s| s.group.as_ref());
+        if group.is_some_and(|g| g.returns) {
+            last.insert(outer.to_string(), Variant::Str(inner.to_string()));
+            wrote = true;
+        }
+    }
+    if wrote {
+        let _ = tree.set_property(h, LAST, Variant::Dict(last));
+    }
+}
+
 /// Puts a model in the state `name`, over `fade` seconds.
 fn enter(
     tree: &mut SceneTree,
@@ -674,11 +837,13 @@ pub(crate) fn step(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipL
     let asked = word(tree, h, STATE);
     let Some((shown, state)) = all.states.get_key_value(&shown) else {
         // The first time, or the state it was in is gone.
+        let none = Dict::new();
         let first = all
-            .states
-            .get_key_value(&asked)
-            .or_else(|| all.states.get_key_value(all.first()?));
+            .entered(&asked, &none)
+            .or_else(|| all.entered(all.first()?, &none))
+            .and_then(|name| all.states.get_key_value(name));
         if let Some((name, state)) = first {
+            remember(tree, h, &all, name);
             // The animation begins where the scene says it does.
             let time = tree.property(h, "model_time").cloned();
             enter(tree, h, clips, (name, state), (0.0, false));
@@ -688,27 +853,39 @@ pub(crate) fn step(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipL
         }
         return false;
     };
-    if let Some(next) = all.states.get(&asked).filter(|_| asked != *shown) {
-        let way = |from: &str| all.changes.iter().find(|c| c.from == from && c.to == asked);
-        let how = way(shown)
-            .or_else(|| way(""))
-            .map_or((FADE, false), |c| (c.fade, c.in_step));
-        enter(tree, h, clips, (&asked, next), how);
+    let around = all.around(shown);
+    // A group it is already in is no place to go.
+    let next = Some(asked.as_str()).filter(|to| !around.contains(to));
+    let next = next.and_then(|to| all.entered(to, &last_of(tree, h)));
+    if let Some((name, next)) = next.and_then(|name| all.states.get_key_value(name)) {
+        let ways = around.iter().copied().chain([""]);
+        let how = ways
+            .filter_map(|from| all.changes.iter().find(|c| c.from == from && c.to == asked))
+            .map(|c| (c.fade, c.in_step))
+            .next();
+        remember(tree, h, &all, name);
+        enter(tree, h, clips, (name, next), how.unwrap_or((FADE, false)));
         return true;
     }
     if asked != *shown {
-        // There is no such state.
+        // There is no such state, or it is the group it is in.
         let _ = tree.set_property(h, STATE, Variant::Str(shown.clone()));
     }
     if number(tree, h, "model_fade", 1.0) >= 1.0 {
         let change = all.changes.iter().find(|c| {
-            (c.from == *shown || (c.from.is_empty() && c.to != *shown))
+            let from = c.from.is_empty() || around.contains(&c.from.as_str());
+            (c.from == *shown || (from && !around.contains(&c.to.as_str())))
                 && all.states.contains_key(&c.to)
                 && (c.at_end || !c.when.is_empty())
                 && c.when.iter().all(|t| holds(tree, h, t))
                 && (!c.at_end || ends(tree, h, clips, c.fade, dt))
         });
-        if let Some((change, next)) = change.and_then(|c| Some((c, all.states.get(&c.to)?))) {
+        let last = last_of(tree, h);
+        let change = change.and_then(|c| {
+            let to = all.entered(&c.to, &last)?;
+            Some((c, all.states.get_key_value(to)?))
+        });
+        if let Some((change, (name, next))) = change {
             for test in change.when.iter().filter(|t| t.is == Ask::Once) {
                 let owner = match tree.property(h, &test.value) {
                     Some(_) => Some(h),
@@ -719,7 +896,8 @@ pub(crate) fn step(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ClipL
                 }
             }
             let how = (change.fade, change.in_step);
-            enter(tree, h, clips, (&change.to, next), how);
+            remember(tree, h, &all, name);
+            enter(tree, h, clips, (name, next), how);
             return true;
         }
     }

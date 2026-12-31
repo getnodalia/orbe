@@ -212,6 +212,7 @@ Colours over life	Цвета в течение жизни
 Columns	Столбцы
 Combine	Объединить
 Combine-Replace	Объединить с заменой
+Coming back, it goes on with the state it was last in.	При возврате продолжает с последнего состояния.
 Condition	Условие
 Cone	Конус
 Cone (Local)	Конус (локальный)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Двойной щелчок, чтобы доб�
 Double-click to open	Двойной щелчок, чтобы открыть
 Drag	Перетаскивание
 Drag Center	Перетащить от центра
+Drag states here	Перетащите состояния сюда
 Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы рисовать, правой кнопкой — чтобы вращать, колесо — масштаб
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тяните, чтобы повернуть, с Shift — сдвинуть, с Ctrl — выбрать, колесо — масштаб
 Drags sideways	Перетаскивается по горизонтали
@@ -409,6 +411,7 @@ Green	Зелёный
 Grid	Сетка
 Grip	Сцепление
 Grounded	На земле
+Group	Группа
 Group name	Имя группы
 Groups	Группы
 Grows	Растёт
@@ -449,6 +452,7 @@ Inherit	Наследовать
 Inherited	Унаследовано
 Inner radius	Внутренний радиус
 Inputs	Входы
+Inside	Внутри
 Inspector	Инспектор
 Integer	Целое
 Interface	Интерфейс
@@ -732,6 +736,7 @@ Redo	Повторить
 ReflectionProbe Cluster	Кластер ReflectionProbe
 Reflections	Отражения
 Reinhard	Reinhard
+Remembers	Помнит
 Remove	Удалить
 Remove a point	Удалить точку
 Remove condition	Убрать условие
@@ -861,6 +866,7 @@ Start from the beginning	Начать сначала
 Start here	Начать здесь
 Starting…	Запуск…
 Starts at	Начинается с
+Starts in	Начинает с
 Starts slowly	Начинается медленно
 State	Состояние
 Static	Статичный
@@ -1002,6 +1008,7 @@ Uncontrolled	Не управляется
 Undo	Отменить
 Unexpected character {}	Неожиданный символ {}
 Unfolds	Распрямляется
+Ungroup	Разгруппировать
 Union	Объединение
 Unobstructed	Без препятствий
 Unsaved changes	Несохранённые изменения

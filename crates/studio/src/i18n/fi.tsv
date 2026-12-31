@@ -212,6 +212,7 @@ Colours over life	Värit eliniän aikana
 Columns	Sarakkeet
 Combine	Yhdistä
 Combine-Replace	Yhdistä-korvaa
+Coming back, it goes on with the state it was last in.	Palatessaan se jatkaa viimeisimmästä tilastaan.
 Condition	Ehto
 Cone	Kartio
 Cone (Local)	Kartio (paikallinen)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Lisää kohtaukseen kaksoisnapsauttamalla
 Double-click to open	Avaa kaksoisnapsauttamalla
 Drag	Vedä
 Drag Center	Vedä keskikohta
+Drag states here	Vedä tiloja tähän
 Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä vetämällä oikealla painikkeella, zoomaa vierittämällä
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
@@ -409,6 +411,7 @@ Green	Vihreä
 Grid	Ruudukko
 Grip	Pito
 Grounded	Maassa
+Group	Ryhmä
 Group name	Ryhmän nimi
 Groups	Ryhmät
 Grows	Kasvaa
@@ -449,6 +452,7 @@ Inherit	Peri
 Inherited	Peritty
 Inner radius	Sisäsäde
 Inputs	Syötteet
+Inside	Sisällä
 Inspector	Tarkastaja
 Integer	Kokonaisluku
 Interface	Käyttöliittymä
@@ -732,6 +736,7 @@ Redo	Tee uudelleen
 ReflectionProbe Cluster	ReflectionProbe-klusteri
 Reflections	Heijastukset
 Reinhard	Reinhard
+Remembers	Muistaa
 Remove	Poista
 Remove a point	Poista piste
 Remove condition	Poista ehto
@@ -861,6 +866,7 @@ Start from the beginning	Aloita alusta
 Start here	Aloita tästä
 Starting…	Käynnistetään…
 Starts at	Alkaa kohdasta
+Starts in	Alkaa tilasta
 Starts slowly	Alkaa hitaasti
 State	Tila
 Static	Staattinen
@@ -1002,6 +1008,7 @@ Uncontrolled	Hallitsematon
 Undo	Kumoa
 Unexpected character {}	Odottamaton merkki {}
 Unfolds	Oikenee
+Ungroup	Pura ryhmä
 Union	Yhdiste
 Unobstructed	Esteetön
 Unsaved changes	Tallentamattomia muutoksia

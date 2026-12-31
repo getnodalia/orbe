@@ -212,6 +212,7 @@ Colours over life	Màu trong suốt vòng đời
 Columns	Cột
 Combine	Kết hợp
 Combine-Replace	Kết hợp-thay thế
+Coming back, it goes on with the state it was last in.	Khi quay lại, nó tiếp tục từ trạng thái gần nhất.
 Condition	Điều kiện
 Cone	Hình nón
 Cone (Local)	Hình nón (Cục bộ)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Nhấp đúp để thêm vào cảnh
 Double-click to open	Nhấp đúp để mở
 Drag	Kéo
 Drag Center	Kéo từ tâm
+Drag states here	Kéo trạng thái vào đây
 Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột phải để xoay, cuộn để thu phóng
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Kéo để xoay, Shift+kéo để trượt, Ctrl+kéo để chọn, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
@@ -409,6 +411,7 @@ Green	Xanh lá
 Grid	Lưới
 Grip	Độ bám
 Grounded	Trên mặt đất
+Group	Nhóm
 Group name	Tên nhóm
 Groups	Nhóm
 Grows	Lớn dần
@@ -449,6 +452,7 @@ Inherit	Kế thừa
 Inherited	Đã kế thừa
 Inner radius	Bán kính trong
 Inputs	Đầu vào
+Inside	Bên trong
 Inspector	Trình kiểm tra
 Integer	Số nguyên
 Interface	Giao diện
@@ -732,6 +736,7 @@ Redo	Làm lại
 ReflectionProbe Cluster	Cụm ReflectionProbe
 Reflections	Phản chiếu
 Reinhard	Reinhard
+Remembers	Ghi nhớ
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
 Remove condition	Bỏ điều kiện
@@ -861,6 +866,7 @@ Start from the beginning	Bắt đầu lại từ đầu
 Start here	Bắt đầu ở đây
 Starting…	Đang bắt đầu…
 Starts at	Bắt đầu lúc
+Starts in	Bắt đầu ở
 Starts slowly	Bắt đầu chậm
 State	Trạng thái
 Static	Tĩnh
@@ -1002,6 +1008,7 @@ Uncontrolled	Không kiểm soát
 Undo	Hoàn tác
 Unexpected character {}	Ký tự không mong đợi {}
 Unfolds	Tự mở ra
+Ungroup	Bỏ nhóm
 Union	Hợp
 Unobstructed	Không bị chắn
 Unsaved changes	Thay đổi chưa lưu

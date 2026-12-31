@@ -212,6 +212,7 @@ Colours over life	Kolory w trakcie życia
 Columns	Kolumny
 Combine	Połącz
 Combine-Replace	Połącz-zastąp
+Coming back, it goes on with the state it was last in.	Po powrocie zaczyna od stanu, w którym była ostatnio.
 Condition	Warunek
 Cone	Stożek
 Cone (Local)	Stożek (lokalnie)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Kliknij dwukrotnie, aby dodać do sceny
 Double-click to open	Kliknij dwukrotnie, aby otworzyć
 Drag	Przeciągnij
 Drag Center	Przeciągnij środek
+Drag states here	Przeciągnij stany tutaj
 Drag to paint, right-drag to turn, scroll to zoom	Przeciągnij, aby malować, prawym przyciskiem, aby obracać, przewiń, aby powiększyć
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Przeciągnij, aby obracać, z Shift – przesuwać, z Ctrl – wybierać, kółko przybliża
 Drags sideways	Przeciąganie w bok
@@ -409,6 +411,7 @@ Green	Zielony
 Grid	Siatka
 Grip	Przyczepność
 Grounded	Na ziemi
+Group	Grupa
 Group name	Nazwa grupy
 Groups	Grupy
 Grows	Rośnie
@@ -449,6 +452,7 @@ Inherit	Dziedzicz
 Inherited	Odziedziczony
 Inner radius	Promień wewnętrzny
 Inputs	Wejścia
+Inside	Wewnątrz
 Inspector	Inspektor
 Integer	Liczba całkowita
 Interface	Interfejs
@@ -732,6 +736,7 @@ Redo	Ponów
 ReflectionProbe Cluster	Klaster ReflectionProbe
 Reflections	Odbicia
 Reinhard	Reinhard
+Remembers	Pamięta
 Remove	Usuń
 Remove a point	Usuń punkt
 Remove condition	Usuń warunek
@@ -861,6 +866,7 @@ Start from the beginning	Zacznij od początku
 Start here	Zacznij tutaj
 Starting…	Uruchamianie…
 Starts at	Zaczyna się od
+Starts in	Zaczyna w
 Starts slowly	Zaczyna wolno
 State	Stan
 Static	Statyczny
@@ -1002,6 +1008,7 @@ Uncontrolled	Niekontrolowany
 Undo	Cofnij
 Unexpected character {}	Nieoczekiwany znak {}
 Unfolds	Rozkłada się
+Ungroup	Rozgrupuj
 Union	Suma
 Unobstructed	Bez przeszkód
 Unsaved changes	Niezapisane zmiany

@@ -212,6 +212,7 @@ Colours over life	Farger gjennom levetiden
 Columns	Kolonner
 Combine	Kombiner
 Combine-Replace	Kombiner-erstatt
+Coming back, it goes on with the state it was last in.	Når den kommer tilbake, fortsetter den i den siste tilstanden.
 Condition	Betingelse
 Cone	Kjegle
 Cone (Local)	Kjegle (lokal)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dobbeltklikk for å legge til i scenen
 Double-click to open	Dobbeltklikk for å åpne
 Drag	Dra
 Drag Center	Dra midtpunkt
+Drag states here	Dra tilstander hit
 Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for å dreie, rull for å zoome
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
@@ -409,6 +411,7 @@ Green	Grønn
 Grid	Rutenett
 Grip	Veigrep
 Grounded	På bakken
+Group	Gruppe
 Group name	Gruppenavn
 Groups	Grupper
 Grows	Vokser
@@ -449,6 +452,7 @@ Inherit	Arv
 Inherited	Arvet
 Inner radius	Indre radius
 Inputs	Innganger
+Inside	Inne i
 Inspector	Inspektør
 Integer	Heltall
 Interface	Grensesnitt
@@ -732,6 +736,7 @@ Redo	Gjør om
 ReflectionProbe Cluster	ReflectionProbe-klynge
 Reflections	Refleksjoner
 Reinhard	Reinhard
+Remembers	Husker
 Remove	Fjern
 Remove a point	Fjern et punkt
 Remove condition	Fjern betingelse
@@ -861,6 +866,7 @@ Start from the beginning	Start på nytt
 Start here	Start her
 Starting…	Starter…
 Starts at	Starter ved
+Starts in	Starter i
 Starts slowly	Starter langsomt
 State	Tilstand
 Static	Statisk
@@ -1002,6 +1008,7 @@ Uncontrolled	Ukontrollert
 Undo	Angre
 Unexpected character {}	Uventet tegn {}
 Unfolds	Folder seg ut
+Ungroup	Løs opp gruppe
 Union	Union
 Unobstructed	Uhindret
 Unsaved changes	Ulagrede endringer

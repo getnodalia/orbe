@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! The states of a model's animations under the view: a box for each, arrows for the ways between
-//! them, and beside them what the picked one says. While the game runs, the box the model is in
+//! them, a frame around those of a group, and beside them what the picked one says. While the game runs, the box the model is in
 //! lights up.
 
 use super::mixpad::{lay_out, Pad};
@@ -13,10 +13,16 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, control_fills};
 use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
-use orbe_runtime::{state_value, Ask, Change, State, States, Test, GIVEN, STATE, STATES};
+use orbe_runtime::{state_value, Ask, Change, Group, State, States, Test, GIVEN, STATE, STATES};
 use orbe_scene::{Node, SceneTree};
+use std::collections::BTreeMap;
 
 const BOX: egui::Vec2 = vec2(138.0, 44.0);
+/// A group with nothing in it.
+const EMPTY: egui::Vec2 = vec2(190.0, 96.0);
+/// The room a group leaves around what it holds, and for its name over it.
+const MARGIN: f32 = 14.0;
+const HEAD: f32 = 28.0;
 const SIDE: f32 = 286.0;
 const LABEL: f32 = 104.0;
 const ROW: f32 = 26.0;
@@ -49,6 +55,10 @@ pub(crate) struct Panel {
     /// The map of a state that mixes over two values, and the state it is of.
     pub(super) pad: Pad,
     pad_of: String,
+    /// The group that what is dragged would go into.
+    into: Option<String>,
+    /// Whether what is picked has yet to be brought into view.
+    reveal: bool,
 }
 
 /// Whether `h` is a mesh, which may show a model.
@@ -204,9 +214,8 @@ pub(crate) fn propose(clips: &[&str]) -> States {
     out
 }
 
-/// A name no state has.
-fn free_name(states: &States) -> String {
-    let base = tr("State");
+/// A name no state has, from `base`.
+fn free_name(states: &States, base: String) -> String {
     if !states.states.contains_key(&base) {
         return base;
     }
@@ -214,6 +223,67 @@ fn free_name(states: &States) -> String {
         .map(|n| format!("{base} {n}"))
         .find(|name| !states.states.contains_key(name))
         .unwrap_or(base)
+}
+
+/// Where each state and group is drawn from the corner of the graph: a group is as large as what it
+/// holds asks for.
+fn places(states: &States) -> BTreeMap<String, Rect> {
+    let mut out = BTreeMap::new();
+    let mut groups = Vec::new();
+    for (name, state) in &states.states {
+        let at = pos2(state.at.x, state.at.y);
+        if state.group.is_some() {
+            groups.push((states.around(name).len(), name, at));
+        } else {
+            out.insert(name.clone(), Rect::from_min_size(at, BOX));
+        }
+    }
+    // From the inside out, as one group may hold another.
+    groups.sort_by_key(|(deep, _, _)| std::cmp::Reverse(*deep));
+    for (_, name, at) in groups {
+        let held = states.inside(name).filter_map(|n| out.get(n).copied());
+        let rect = held.reduce(Rect::union).map_or_else(
+            || Rect::from_min_size(at, EMPTY),
+            |held| {
+                let min = held.min - vec2(MARGIN, MARGIN + HEAD - 8.0);
+                Rect::from_min_max(min, held.max + vec2(MARGIN, MARGIN))
+            },
+        );
+        out.insert(name.clone(), rect);
+    }
+    out
+}
+
+/// Where the lowest of all the boxes ends.
+fn lowest(states: &States) -> f32 {
+    let places = places(states);
+    places.values().map(|r| r.bottom()).fold(0.0, f32::max)
+}
+
+/// `pan`, moved just as much as puts `rect` inside `canvas`.
+fn within(rect: Rect, canvas: Rect, pan: egui::Vec2) -> egui::Vec2 {
+    let at = rect.translate(pan);
+    let one = |low: f32, high: f32, from: f32, to: f32| {
+        // Its beginning, when it does not fit.
+        (to - high).min(0.0).max(from - low)
+    };
+    pan + vec2(
+        one(at.left(), at.right(), canvas.left(), canvas.right()),
+        one(at.top(), at.bottom(), canvas.top(), canvas.bottom()),
+    )
+}
+
+/// Moves a state, with all it holds when it is a group.
+fn shift(states: &mut States, name: &str, by: egui::Vec2) {
+    let names: Vec<String> = states.states.keys().cloned().collect();
+    for own in names {
+        if states.around(&own).contains(&name) {
+            if let Some(state) = states.states.get_mut(&own) {
+                state.at.x += by.x;
+                state.at.y += by.y;
+            }
+        }
+    }
 }
 
 /// The name of a value as the panel shows it.
@@ -235,6 +305,16 @@ fn ask_name(ask: Ask) -> String {
         Ask::On => tr("yes"),
         Ask::Off => tr("no"),
         Ask::Once => tr("yes, once"),
+    }
+}
+
+/// Whether the model, or the group the state `name` is in, begins in it.
+fn begins(states: &States, name: &str) -> bool {
+    let home = states.around(name).get(1).copied();
+    let home = home.and_then(|home| states.states.get(home));
+    match home.and_then(|s| s.group.as_ref()) {
+        Some(group) => group.starts == name,
+        None => states.first() == Some(name),
     }
 }
 
@@ -372,15 +452,22 @@ impl Studio {
             if before.is_some()
                 && glyph::button(ui, look, "plus", &tr("State"), "", !playing, false).clicked()
             {
-                let new = free_name(&states);
-                let low = states.states.values().map(|s| s.at.y).fold(0.0, f32::max);
+                let new = free_name(&states, tr("State"));
+                let low = lowest(&states);
                 let state = State {
                     clip: clips.first().cloned().unwrap_or_default(),
-                    at: orbe_math::Vec2::new(0.0, low + 84.0),
+                    at: orbe_math::Vec2::new(0.0, low + 36.0),
                     ..State::default()
                 };
                 states.states.insert(new.clone(), state);
                 self.states.picked = Picked::State(new);
+                self.states.reveal = true;
+                did.changed = true;
+            }
+            if before.is_some()
+                && glyph::button(ui, look, "group", &tr("Group"), "", !playing, false).clicked()
+            {
+                self.new_group(&mut states);
                 did.changed = true;
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -443,6 +530,36 @@ impl Studio {
         }
     }
 
+    /// A group around the picked state, or an empty one under them all.
+    fn new_group(&mut self, states: &mut States) {
+        let new = free_name(states, tr("Group"));
+        let low = lowest(states);
+        let picked = match &self.states.picked {
+            Picked::State(name) if states.states.contains_key(name) => Some(name.clone()),
+            _ => None,
+        };
+        let home = picked.as_ref().and_then(|name| states.states.get(name));
+        let group = State {
+            group: Some(Group::default()),
+            within: home.map(|s| s.within.clone()).unwrap_or_default(),
+            at: home.map_or(orbe_math::Vec2::new(0.0, low + 36.0), |s| s.at),
+            ..State::default()
+        };
+        let outer = group.within.clone();
+        states.states.insert(new.clone(), group);
+        if let Some(name) = picked {
+            let begins = states.states.get(&outer).and_then(|s| s.group.as_ref());
+            let begins = begins.is_some_and(|g| g.starts == name);
+            states.put(&name, &new);
+            let outer = states.states.get_mut(&outer).and_then(|s| s.group.as_mut());
+            if let Some(outer) = outer.filter(|_| begins) {
+                outer.starts.clone_from(&new);
+            }
+        }
+        self.states.picked = Picked::State(new);
+        self.states.reveal = true;
+    }
+
     /// The boxes and the arrows.
     fn states_graph(
         &mut self,
@@ -466,6 +583,14 @@ impl Studio {
         if back.dragged() {
             self.states.pan += back.drag_delta();
         }
+        // What was just made is brought into view.
+        if let (true, Picked::State(name)) = (self.states.reveal, &self.states.picked) {
+            if let Some(rect) = places(states).get(name) {
+                let rect = rect.translate(canvas.min.to_vec2() + vec2(24.0, 62.0));
+                self.states.pan = within(rect, canvas.shrink(12.0), self.states.pan);
+            }
+        }
+        self.states.reveal = false;
         let origin = canvas.min + vec2(24.0, 62.0) + self.states.pan;
         // The box that stands for all of them.
         let any_words = ui.painter().layout_no_wrap(
@@ -475,33 +600,117 @@ impl Studio {
         );
         let any_size = vec2(any_words.size().x + 30.0, 26.0);
         let any = Rect::from_min_size(origin - vec2(0.0, 44.0), any_size);
-        let place = |name: &str, states: &States| {
+        let places = places(states);
+        let place = |name: &str| {
             if name.is_empty() {
                 return Some(any);
             }
-            let at = states.states.get(name)?.at;
-            Some(Rect::from_min_size(origin + vec2(at.x, at.y), BOX))
+            places.get(name).map(|r| r.translate(origin.to_vec2()))
+        };
+        let is_group = |name: &str, states: &States| {
+            let state = states.states.get(name);
+            state.is_some_and(|s| s.group.is_some())
         };
         let pointer = ui.input(|i| i.pointer.latest_pos());
         let over = pointer.filter(|at| canvas.contains(*at));
-        let names: Vec<String> = std::iter::once(String::new())
-            .chain(states.states.keys().cloned())
-            .collect();
-        let under = |at: Pos2, states: &States| {
+        // The groups first, each after the one it is in, since what comes later is on top.
+        let mut groups: Vec<String> = states.states.keys().cloned().collect();
+        groups.retain(|name| is_group(name, states));
+        groups.sort_by_key(|name| states.around(name).len());
+        let boxes = states.states.keys().filter(|n| !groups.contains(n));
+        let boxes = std::iter::once(String::new()).chain(boxes.cloned());
+        let names: Vec<String> = groups.iter().cloned().chain(boxes).collect();
+        let under = |at: Pos2| {
             names
                 .iter()
                 .rev()
-                .find(|n| place(n, states).is_some_and(|r| r.expand(3.0).contains(at)))
+                .find(|n| place(n).is_some_and(|r| r.expand(3.0).contains(at)))
                 .cloned()
         };
+        let mut moved = None;
+        let mut dropped = None;
+        // The group a state would go into if it were let go here.
+        let home = |name: &str, at: Pos2, states: &States| {
+            let around = states.around(name);
+            let can =
+                |g: &&String| !around.contains(&g.as_str()) && !states.around(g).contains(&name);
+            let there = |g: &&String| place(g).is_some_and(|r| r.contains(at));
+            groups.iter().rev().filter(can).find(there).cloned()
+        };
+        let mut clicked = None;
+        for name in &groups {
+            let Some(rect) = place(name) else { continue };
+            let id = Id::unique(("states-box", name));
+            let response = ui.interact(rect, id, Sense::click_and_drag());
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+            let picked = self.states.picked == Picked::State(name.clone());
+            let lit = now.is_some_and(|n| states.around(n).contains(&name.as_str()));
+            let into = self.states.into.as_ref() == Some(name);
+            let round = CornerRadius::same(layout::CONTROL_RADIUS + 4);
+            ui.painter()
+                .rect_filled(rect, round, color(p.surface_raised).gamma_multiply(0.55));
+            let edge = if picked || lit || into {
+                Stroke::new(
+                    if picked || into { 2.0 } else { 1.5 },
+                    color(p.accent_default),
+                )
+            } else {
+                Stroke::new(1.0, color(p.border_default))
+            };
+            ui.painter()
+                .rect_stroke(rect, round, edge, egui::StrokeKind::Inside);
+            let line = rect.top() + 17.0;
+            let begins = begins(states, name);
+            if begins {
+                let mark = Rect::from_center_size(pos2(rect.left() + 17.0, line), vec2(11.0, 11.0));
+                glyph::paint(ui, mark, "play", color(p.text_primary));
+            }
+            let words = ui
+                .painter()
+                .with_clip_rect(rect.shrink2(vec2(8.0, 0.0)).intersect(ui.clip_rect()));
+            words.text(
+                pos2(rect.left() + if begins { 28.0 } else { MARGIN }, line),
+                Align2::LEFT_CENTER,
+                name,
+                FontId::new(13.0, look.strong.clone()),
+                color(p.text_primary),
+            );
+            if states.inside(name).next().is_none() {
+                words.text(
+                    rect.center() + vec2(0.0, 10.0),
+                    Align2::CENTER_CENTER,
+                    tr("Drag states here"),
+                    FontId::new(12.0, look.medium.clone()),
+                    color(p.text_tertiary),
+                );
+            }
+            if response.clicked() {
+                clicked = Some(name.clone());
+            }
+            if !playing && response.dragged() {
+                moved = Some((name.clone(), response.drag_delta()));
+            }
+            if response.drag_stopped() {
+                dropped = Some(name.clone());
+            }
+            if !playing {
+                self.dot(ui, look, rect, name);
+            }
+        }
         // The arrows, under the boxes.
         let mut nearest: Option<(usize, f32)> = None;
         let lines: Vec<Option<(Pos2, Pos2)>> = states
             .changes
             .iter()
-            .map(|c| ends_of(place(&c.from, states)?, place(&c.to, states)?))
+            .map(|c| {
+                // Between a group and what it holds there is no room for one.
+                let holds = |a: &str, b: &str| states.around(a).contains(&b);
+                let apart = !holds(&c.from, &c.to) && !holds(&c.to, &c.from);
+                ends_of(place(&c.from)?, place(&c.to)?).filter(|_| apart)
+            })
             .collect();
-        if let Some(at) = over.filter(|at| under(*at, states).is_none()) {
+        let bare = |at: &Pos2| under(*at).is_none_or(|n| groups.contains(&n));
+        if let Some(at) = over.filter(bare) {
             for (n, line) in lines.iter().enumerate() {
                 let far = line.map_or(f32::MAX, |line| away(at, line));
                 if far < 8.0 && nearest.is_none_or(|(_, best)| far < best) {
@@ -524,22 +733,24 @@ impl Studio {
         if back.clicked() {
             self.states.picked = nearest.map_or(Picked::Nothing, |(n, _)| Picked::Change(n));
         }
+        if let Some(name) = clicked {
+            self.states.typing = None;
+            self.states.picked = nearest.map_or(Picked::State(name), |(n, _)| Picked::Change(n));
+        }
         if nearest.is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
         // The arrow being drawn.
         if let (Some(from), Some(at)) = (&self.states.drawing, pointer) {
-            if let Some(start) = place(from, states) {
+            if let Some(start) = place(from) {
                 let line = (pos2(start.right(), start.center().y), at);
                 if line.0.distance(line.1) > 8.0 {
                     arrow(ui, line, color(p.accent_default), 2.0);
                 }
             }
         }
-        let first = states.first().map(ToString::to_string);
-        let mut moved = None;
-        for name in &names {
-            let Some(rect) = place(name, states) else {
+        for name in names.iter().filter(|n| !groups.contains(n)) {
+            let Some(rect) = place(name) else {
                 continue;
             };
             let id = Id::unique(("states-box", name));
@@ -596,7 +807,7 @@ impl Studio {
                     faint,
                 );
             } else {
-                let starts = first.as_deref() == Some(name.as_str());
+                let starts = begins(states, name);
                 let left = rect.left() + if starts { 28.0 } else { 12.0 };
                 let plays = states.states.get(name).map_or_else(String::new, |s| {
                     if let Some(n) = s.space.as_ref().map(|s| s.points.len() + 1) {
@@ -642,49 +853,63 @@ impl Studio {
             if !playing && !name.is_empty() && response.dragged() {
                 moved = Some((name.clone(), response.drag_delta()));
             }
-            did.ended |= response.drag_stopped();
-            if playing {
-                continue;
+            if response.drag_stopped() && !name.is_empty() {
+                dropped = Some(name.clone());
             }
-            // The dot an arrow is drawn from.
-            let dot = pos2(rect.right(), rect.center().y);
-            let grab = Rect::from_center_size(dot, vec2(18.0, 18.0));
-            let r = ui.interact(grab, id.with("dot"), Sense::click_and_drag());
-            let r = r.on_hover_cursor(egui::CursorIcon::Crosshair);
-            let ink = if r.hovered() || self.states.drawing.as_ref() == Some(name) {
-                color(p.accent_default)
-            } else {
-                color(p.text_tertiary)
-            };
-            let size = if r.hovered() { 5.5 } else { 4.0 };
-            ui.painter().circle_filled(dot, size, ink);
-            if r.drag_started() {
-                self.states.drawing = Some(name.clone());
-            }
-            if r.drag_stopped() {
-                let from = self.states.drawing.take();
-                let to = pointer
-                    .and_then(|at| under(at, states))
-                    .filter(|to| !to.is_empty());
-                if let (Some(from), Some(to)) = (from, to) {
-                    self.join(states, &from, &to, did);
-                }
+            if !playing {
+                self.dot(ui, look, rect, name);
             }
         }
+        // An arrow let go over a state or a group joins it.
+        if self.states.drawing.is_some() && !ui.input(|i| i.pointer.any_down()) {
+            let from = self.states.drawing.take();
+            let to = pointer.and_then(under).filter(|to| !to.is_empty());
+            if let (Some(from), Some(to)) = (from, to) {
+                self.join(states, &from, &to, did);
+            }
+        }
+        self.states.into = None;
         if let Some((name, by)) = moved {
-            if let Some(state) = states.states.get_mut(&name) {
-                state.at.x += by.x;
-                state.at.y += by.y;
-                did.changed |= by != egui::Vec2::ZERO;
+            self.states.into = pointer.and_then(|at| home(&name, at, states));
+            shift(states, &name, by);
+            did.changed |= by != egui::Vec2::ZERO;
+            did.dragging = true;
+        }
+        if let Some(name) = dropped {
+            did.ended = true;
+            let into = pointer.and_then(|at| home(&name, at, states));
+            if !playing && into.is_some_and(|group| states.put(&name, &group)) {
+                did.changed = true;
                 did.dragging = true;
             }
         }
         ui.set_clip_rect(clip);
     }
 
+    /// The dot an arrow is drawn from, at the side of the box `name`.
+    fn dot(&mut self, ui: &mut Ui, look: &Look, rect: Rect, name: &str) {
+        let p = &look.palette;
+        let dot = pos2(rect.right(), rect.center().y);
+        let grab = Rect::from_center_size(dot, vec2(18.0, 18.0));
+        let id = Id::unique(("states-box", name)).with("dot");
+        let r = ui.interact(grab, id, Sense::click_and_drag());
+        let r = r.on_hover_cursor(egui::CursorIcon::Crosshair);
+        let ink = if r.hovered() || self.states.drawing.as_deref() == Some(name) {
+            color(p.accent_default)
+        } else {
+            color(p.text_tertiary)
+        };
+        let size = if r.hovered() { 5.5 } else { 4.0 };
+        ui.painter().circle_filled(dot, size, ink);
+        if r.drag_started() {
+            self.states.drawing = Some(name.to_string());
+        }
+    }
+
     /// Joins two states, or picks the way there is.
     fn join(&mut self, states: &mut States, from: &str, to: &str, did: &mut Did) {
-        if from == to {
+        // A group is not joined to what it holds: that has nowhere else to come from.
+        if states.around(from).contains(&to) || states.around(to).contains(&from) {
             return;
         }
         let there = |c: &Change| c.from == from && c.to == to;
@@ -761,10 +986,32 @@ impl Studio {
                 return;
             }
         }
-        let is_first = states.first() == Some(name);
+        let is_first = begins(states, name);
+        self.home_field(ui, look, id, name, states, did);
+        let held: Vec<String> = states.inside(name).map(ToString::to_string).collect();
         let Some(state) = states.states.get_mut(name) else {
             return;
         };
+        if let Some(group) = &mut state.group {
+            let rows: Vec<(String, String)> = held.iter().map(|n| (n.clone(), n.clone())).collect();
+            if !rows.is_empty() {
+                let at = row(ui, look, &tr("Starts in"));
+                if let Some(first) = pick_one(ui, look, &rows, &group.starts, at, id.with("starts"))
+                {
+                    group.starts = first;
+                    did.changed = true;
+                }
+            }
+            let at = row(ui, look, &tr("Remembers"));
+            did.changed |= toggle(ui, look, &mut group.returns, at, id.with("returns"));
+            ui.label(
+                RichText::new(tr("Coming back, it goes on with the state it was last in."))
+                    .size(12.0)
+                    .color(color(look.palette.text_tertiary)),
+            );
+            self.state_buttons(ui, look, name, is_first, states, did);
+            return;
+        }
         let rows: Vec<(String, String)> = clips.iter().map(|c| (c.clone(), c.clone())).collect();
         // With a map, the animation is that of the dot that is picked.
         if state.space.is_none() {
@@ -847,14 +1094,73 @@ impl Studio {
                 ((-1.0e6, 1.0e6), 0.05),
             ));
         }
+        self.state_buttons(ui, look, name, is_first, states, did);
+    }
+
+    /// Which group a state is in, when there is any it could be in.
+    fn home_field(
+        &mut self,
+        ui: &mut Ui,
+        look: &Look,
+        id: Id,
+        name: &str,
+        states: &mut States,
+        did: &mut Did,
+    ) {
+        let groups = states.states.iter().filter(|(_, s)| s.group.is_some());
+        let mut rows = vec![(String::new(), tr("Nothing"))];
+        rows.extend(
+            groups
+                .filter(|(group, _)| !states.around(group).contains(&name))
+                .map(|(group, _)| (group.clone(), group.clone())),
+        );
+        if rows.len() < 2 {
+            return;
+        }
+        let was = states.states.get(name).map(|s| s.within.clone());
+        let at = row(ui, look, &tr("Inside"));
+        let was = was.unwrap_or_default();
+        if let Some(group) = pick_one(ui, look, &rows, &was, at, id.with("within")) {
+            // Out of a group it is put under it, where its frame no longer reaches.
+            if group.is_empty() {
+                if let Some(rect) = places(states).get(&was) {
+                    let own = places(states).get(name).map_or(rect.min, |r| r.min);
+                    shift(states, name, vec2(0.0, rect.bottom() + 24.0 - own.y));
+                }
+            }
+            did.changed |= states.put(name, &group);
+        }
+    }
+
+    /// What is done with a state or a group, and where it goes.
+    fn state_buttons(
+        &mut self,
+        ui: &mut Ui,
+        look: &Look,
+        name: &str,
+        is_first: bool,
+        states: &mut States,
+        did: &mut Did,
+    ) {
+        let is_group = states.states.get(name).is_some_and(|s| s.group.is_some());
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             let label = tr("Start here");
             if glyph::button(ui, look, "play", &label, "", !is_first, false).clicked() {
-                states.start = name.to_string();
+                let home = states.states.get(name).map(|s| s.within.clone());
+                let home = home.and_then(|home| states.states.get_mut(&home));
+                match home.and_then(|s| s.group.as_mut()) {
+                    Some(group) => group.starts = name.to_string(),
+                    None => states.start = name.to_string(),
+                }
                 did.changed = true;
             }
-            if glyph::button(ui, look, "delete", "", &tr("Delete state"), true, false).clicked() {
+            let (icon, label, hint) = if is_group {
+                ("ungroup", tr("Ungroup"), String::new())
+            } else {
+                ("delete", String::new(), tr("Delete state"))
+            };
+            if glyph::button(ui, look, icon, &label, &hint, true, false).clicked() {
                 states.remove(name);
                 self.states.picked = Picked::Nothing;
                 did.changed = true;
@@ -864,9 +1170,23 @@ impl Studio {
         let others: Vec<String> = states
             .states
             .keys()
-            .filter(|n| *n != name)
+            .filter(|n| !states.around(name).contains(&n.as_str()))
+            .filter(|n| !states.around(n).contains(&name))
             .cloned()
             .collect();
+        let ways: Vec<(usize, String)> = states
+            .changes
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.from == name)
+            .map(|(n, c)| (n, format!("→  {}", c.to)))
+            .collect();
+        for (n, way) in ways {
+            let label = RichText::new(way).font(FontId::new(12.5, look.medium.clone()));
+            if ui.add(egui::Button::new(label).frame(false)).clicked() {
+                self.states.picked = Picked::Change(n);
+            }
+        }
         let button = ui.horizontal(|ui| {
             let can = !others.is_empty() && states.states.contains_key(name);
             glyph::button(ui, look, "plus", &tr("Goes to…"), "", can, false)
@@ -1027,7 +1347,9 @@ impl Studio {
 
 /// The properties of a model with `states`: its first one shows while the scene is edited.
 pub(super) fn written(states: &States) -> Vec<(&'static str, Variant)> {
-    let first = states.first().and_then(|name| states.states.get(name));
+    let first = states.first();
+    let first = first.and_then(|name| states.entered(name, &BTreeMap::new()));
+    let first = first.and_then(|name| states.states.get(name));
     let clip = first.map(|s| s.clip.clone()).unwrap_or_default();
     vec![
         (STATES, states.write()),
@@ -1069,6 +1391,48 @@ mod tests {
         assert_eq!(states.states.len(), 2);
         assert!(states.changes.is_empty());
         assert!(propose(&[]).first().is_none());
+    }
+
+    #[test]
+    fn what_is_made_is_brought_into_view() {
+        let rect = |x, y| Rect::from_min_size(pos2(x, y), BOX);
+        let canvas = Rect::from_min_size(Pos2::ZERO, vec2(400.0, 200.0));
+        let pan = vec2(-300.0, 0.0);
+        let there = |x, y| rect(x, y).translate(within(rect(x, y), canvas, pan));
+        assert_eq!(there(350.0, 20.0), rect(50.0, 20.0));
+        assert_eq!(there(0.0, 20.0), rect(0.0, 20.0));
+        assert_eq!(there(0.0, 500.0).bottom(), 200.0);
+    }
+
+    #[test]
+    fn a_group_is_as_large_as_what_it_holds_and_moves_it_along() {
+        let mut states = propose(&["idle", "walk", "run"]);
+        let group = |at| State {
+            group: Some(Group::default()),
+            at,
+            ..State::default()
+        };
+        let far = orbe_math::Vec2::new(0.0, 400.0);
+        states.states.insert("ground".into(), group(far));
+        states.states.insert("all".into(), group(far));
+        assert_eq!(places(&states)["ground"].size(), EMPTY);
+        assert!(states.put("idle", "ground") && states.put("walk", "ground"));
+        assert!(states.put("ground", "all"));
+        let at = places(&states);
+        assert!(at["ground"].contains_rect(at["idle"].union(at["walk"])));
+        assert!(!at["ground"].intersects(at["run"].shrink(1.0)) || at["run"].left() > 300.0);
+        assert!(at["all"].contains_rect(at["ground"]));
+        assert_eq!(states.first(), Some("all"));
+        assert!(begins(&states, "idle") && begins(&states, "all") && !begins(&states, "walk"));
+        // It is shown at rest in the state it leads to.
+        let clip = written(&states).pop().unwrap().1;
+        assert_eq!(clip, Variant::Str("idle".into()));
+        shift(&mut states, "all", vec2(10.0, -5.0));
+        let then = places(&states);
+        for name in ["idle", "walk", "ground", "all"] {
+            assert_eq!(then[name], at[name].translate(vec2(10.0, -5.0)), "{name}");
+        }
+        assert_eq!(then["run"], at["run"]);
     }
 
     #[test]

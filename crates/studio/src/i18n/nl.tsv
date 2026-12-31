@@ -212,6 +212,7 @@ Colours over life	Kleuren tijdens het leven
 Columns	Kolommen
 Combine	Combineren
 Combine-Replace	Combineren-vervangen
+Coming back, it goes on with the state it was last in.	Bij terugkeer gaat het verder met de laatste toestand.
 Condition	Voorwaarde
 Cone	Kegel
 Cone (Local)	Kegel (lokaal)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Dubbelklik om aan de scène toe te voegen
 Double-click to open	Dubbelklik om te openen
 Drag	Slepen
 Drag Center	Midden slepen
+Drag states here	Sleep toestanden hierheen
 Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechtsslepen om te draaien, scrol om te zoomen
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Sleep om te draaien, Shift+slepen om te schuiven, Ctrl+slepen om te kiezen, scroll om te zoomen
 Drags sideways	Sleept zijwaarts
@@ -409,6 +411,7 @@ Green	Groen
 Grid	Raster
 Grip	Grip
 Grounded	Op de grond
+Group	Groep
 Group name	Groepsnaam
 Groups	Groepen
 Grows	Groeit
@@ -449,6 +452,7 @@ Inherit	Overerven
 Inherited	Overgeërfd
 Inner radius	Binnenstraal
 Inputs	Invoer
+Inside	Binnen
 Inspector	Inspecteur
 Integer	Geheel getal
 Interface	Interface
@@ -732,6 +736,7 @@ Redo	Opnieuw
 ReflectionProbe Cluster	ReflectionProbe-cluster
 Reflections	Weerspiegelingen
 Reinhard	Reinhard
+Remembers	Onthoudt
 Remove	Verwijderen
 Remove a point	Een punt verwijderen
 Remove condition	Voorwaarde verwijderen
@@ -861,6 +866,7 @@ Start from the beginning	Opnieuw beginnen
 Start here	Hier beginnen
 Starting…	Starten…
 Starts at	Start bij
+Starts in	Begint in
 Starts slowly	Start langzaam
 State	Toestand
 Static	Statisch
@@ -1002,6 +1008,7 @@ Uncontrolled	Ongecontroleerd
 Undo	Ongedaan maken
 Unexpected character {}	Onverwacht teken {}
 Unfolds	Vouwt open
+Ungroup	Groep opheffen
 Union	Vereniging
 Unobstructed	Onbelemmerd
 Unsaved changes	Niet-opgeslagen wijzigingen

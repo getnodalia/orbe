@@ -212,6 +212,7 @@ Colours over life	Farben über die Lebenszeit
 Columns	Spalten
 Combine	Kombinieren
 Combine-Replace	Kombinieren-ersetzen
+Coming back, it goes on with the state it was last in.	Beim Zurückkehren geht es mit dem letzten Zustand weiter.
 Condition	Bedingung
 Cone	Kegel
 Cone (Local)	Kegel (lokal)
@@ -285,6 +286,7 @@ Double-click to add to the scene	Zum Hinzufügen zur Szene doppelklicken
 Double-click to open	Zum Öffnen doppelklicken
 Drag	Ziehen
 Drag Center	Mitte ziehen
+Drag states here	Zustände hierher ziehen
 Drag to paint, right-drag to turn, scroll to zoom	Zum Malen ziehen, mit der rechten Taste drehen, Scrollen zum Zoomen
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Ziehen zum Drehen, Umschalt+Ziehen zum Verschieben, Strg+Ziehen zum Auswählen, Scrollen zum Zoomen
 Drags sideways	Zieht seitwärts
@@ -409,6 +411,7 @@ Green	Grün
 Grid	Raster
 Grip	Haftung
 Grounded	Am Boden
+Group	Gruppe
 Group name	Gruppenname
 Groups	Gruppen
 Grows	Wächst
@@ -449,6 +452,7 @@ Inherit	Erben
 Inherited	Geerbt
 Inner radius	Innerer Radius
 Inputs	Eingaben
+Inside	In
 Inspector	Inspektor
 Integer	Ganzzahl
 Interface	Oberfläche
@@ -732,6 +736,7 @@ Redo	Wiederholen
 ReflectionProbe Cluster	ReflectionProbe-Cluster
 Reflections	Spiegelungen
 Reinhard	Reinhard
+Remembers	Merkt sich
 Remove	Entfernen
 Remove a point	Einen Punkt entfernen
 Remove condition	Bedingung entfernen
@@ -861,6 +866,7 @@ Start from the beginning	Von vorn beginnen
 Start here	Hier beginnen
 Starting…	Wird gestartet…
 Starts at	Beginnt bei
+Starts in	Beginnt in
 Starts slowly	Beginnt langsam
 State	Zustand
 Static	Statisch
@@ -1002,6 +1008,7 @@ Uncontrolled	Unkontrolliert
 Undo	Rückgängig
 Unexpected character {}	Unerwartetes Zeichen {}
 Unfolds	Entfaltet sich
+Ungroup	Gruppe auflösen
 Union	Vereinigung
 Unobstructed	Unverdeckt
 Unsaved changes	Ungespeicherte Änderungen

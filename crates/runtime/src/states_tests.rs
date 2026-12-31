@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Models that go through states: `idle` and `walk` last 1 second, `run` 0.5 and `jump` 0.4.
 
-use crate::{Ask, Change, Game, MixSpace, ModelClips, State, States, Test, STATE, STATES};
+use crate::{Ask, Change, Game, Group, MixSpace, ModelClips, State, States, Test, STATE, STATES};
 use orbe_core::{Handle, Variant};
 use orbe_input::InputMap;
 use orbe_math::{Vec2, Vec3};
@@ -300,6 +300,130 @@ fn a_state_is_renamed_and_removed_with_its_ways() {
     states.remove("wait");
     assert_eq!(states.changes.len(), 1);
     assert_eq!(states.start, "go");
+}
+
+/// The same hero with its standing and going in a group on the ground, which it falls out of once
+/// for both, and one in the air of a jump and a fall.
+fn grouped() -> States {
+    let mut all = hero_states();
+    let group = |starts: &str, returns| State {
+        group: Some(Group {
+            starts: starts.into(),
+            returns,
+        }),
+        ..State::default()
+    };
+    all.states.insert("ground".into(), group("", false));
+    all.states.insert("air".into(), group("jump", false));
+    all.states.insert("fall".into(), plays("idle", true));
+    for (name, home) in [("stand", "ground"), ("go", "ground"), ("fall", "air")] {
+        assert!(all.put(name, home), "{name}");
+    }
+    assert!(all.put("jump", "air"));
+    all.start = "ground".into();
+    all.changes = vec![
+        Change {
+            when: when("on_floor", Ask::Off, 0.0),
+            fade: 0.0,
+            ..Change::new("ground", "air")
+        },
+        Change {
+            when: when("on_floor", Ask::On, 0.0),
+            fade: 0.0,
+            ..Change::new("air", "ground")
+        },
+        Change {
+            when: when("ground_speed", Ask::Over, 0.1),
+            fade: 0.0,
+            ..Change::new("stand", "go")
+        },
+        Change {
+            at_end: true,
+            fade: 0.0,
+            ..Change::new("jump", "fall")
+        },
+    ];
+    all
+}
+
+#[test]
+fn a_change_of_a_group_happens_from_any_state_in_it() {
+    let all = grouped();
+    assert_eq!(States::read(&all.write()), Some(all.clone()));
+    let (mut game, body, h) = game_of(&all);
+    set(&mut game, body, "on_floor", true);
+    play(&mut game, 0.05);
+    assert_eq!(word(&game, h, STATE), "stand");
+    assert_eq!(word(&game, h, "model_group"), "ground");
+    pace(&mut game, body, 3.0);
+    play(&mut game, 0.05);
+    assert_eq!(word(&game, h, STATE), "go");
+    set(&mut game, body, "on_floor", false);
+    play(&mut game, 0.05);
+    assert_eq!(word(&game, h, STATE), "jump");
+    assert_eq!(word(&game, h, "model_animation"), "jump");
+    assert_eq!(word(&game, h, "model_group"), "air");
+    // What is within goes on by itself, and the change into the group it is in does not send it
+    // back to its start.
+    play(&mut game, 0.6);
+    assert_eq!(word(&game, h, STATE), "fall");
+    set(&mut game, body, "on_floor", true);
+    pace(&mut game, body, 0.0);
+    play(&mut game, 0.05);
+    assert_eq!(word(&game, h, STATE), "stand");
+}
+
+#[test]
+fn a_group_goes_back_to_where_it_was_when_told_to() {
+    let mut all = grouped();
+    for returns in [false, true] {
+        if let Some(group) = all.states.get_mut("ground").and_then(|s| s.group.as_mut()) {
+            group.returns = returns;
+        }
+        all.changes.clear();
+        let (mut game, _, h) = game_of(&all);
+        play(&mut game, 0.05);
+        for (to, there) in [
+            ("go", "go"),
+            // The group it is in already.
+            ("ground", "go"),
+            ("air", "jump"),
+            ("ground", if returns { "go" } else { "stand" }),
+        ] {
+            set(&mut game, h, STATE, to);
+            play(&mut game, 0.3);
+            assert_eq!(word(&game, h, STATE), there, "to {to}, returns {returns}");
+        }
+    }
+}
+
+#[test]
+fn groups_hold_groups_but_never_themselves() {
+    let none = std::collections::BTreeMap::new();
+    let mut all = grouped();
+    assert!(all.put("ground", "air"));
+    assert_eq!(all.around("go"), ["go", "ground", "air"]);
+    assert!(!all.put("air", "ground") && !all.put("air", "air"));
+    assert!(!all.put("fall", "jump"), "not a group");
+    assert_eq!(all.entered("air", &none), Some("jump"));
+    // The one it began with leaves, so it begins with another.
+    assert!(all.put("jump", ""));
+    assert_ne!(all.entered("air", &none), Some("jump"));
+    assert!(all.rename("air", "sky"));
+    assert_eq!(all.around("go"), ["go", "ground", "sky"]);
+    all.remove("ground");
+    assert_eq!(all.around("go"), ["go", "sky"]);
+    // A file may say anything.
+    for name in ["go", "sky"] {
+        if let Some(state) = all.states.get_mut(name) {
+            state.group = Some(Group::default());
+            state.within = if name == "go" { "sky" } else { "go" }.into();
+        }
+    }
+    assert_eq!(all.around("go"), ["go", "sky"]);
+    assert!(all.entered("go", &none).is_some());
+    let (mut game, _, _) = game_of(&all);
+    play(&mut game, 0.1);
 }
 
 #[test]

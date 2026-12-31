@@ -212,6 +212,7 @@ Colours over life	生命周期颜色
 Columns	列
 Combine	合并
 Combine-Replace	合并替换
+Coming back, it goes on with the state it was last in.	返回时，从上次所在的状态继续。
 Condition	条件
 Cone	圆锥
 Cone (Local)	圆锥体（局部）
@@ -285,6 +286,7 @@ Double-click to add to the scene	双击以添加到场景
 Double-click to open	双击以打开
 Drag	拖动
 Drag Center	从中心拖动
+Drag states here	将状态拖到这里
 Drag to paint, right-drag to turn, scroll to zoom	拖动绘制，右键拖动旋转，滚动缩放
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖动以旋转，Shift + 拖动以平移，Ctrl + 拖动以选择，滚动以缩放
 Drags sideways	左右拖动
@@ -409,6 +411,7 @@ Green	绿色
 Grid	网格
 Grip	抓地力
 Grounded	落地
+Group	组
 Group name	分组名称
 Groups	分组
 Grows	变大
@@ -449,6 +452,7 @@ Inherit	继承
 Inherited	已继承
 Inner radius	内半径
 Inputs	输入
+Inside	所属组
 Inspector	检查器
 Integer	整数
 Interface	界面
@@ -732,6 +736,7 @@ Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 簇
 Reflections	反射
 Reinhard	Reinhard
+Remembers	记住
 Remove	移除
 Remove a point	移除一个点
 Remove condition	移除条件
@@ -861,6 +866,7 @@ Start from the beginning	从头开始
 Start here	从这里开始
 Starting…	正在启动…
 Starts at	开始于
+Starts in	起始状态
 Starts slowly	缓慢开始
 State	状态
 Static	静态
@@ -1002,6 +1008,7 @@ Uncontrolled	不受控制
 Undo	撤销
 Unexpected character {}	意外字符 {}
 Unfolds	展平
+Ungroup	取消组合
 Union	并集
 Unobstructed	无遮挡
 Unsaved changes	未保存的更改
