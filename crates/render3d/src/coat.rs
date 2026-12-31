@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 //! Paints on the surfaces of a scene: what each node set of its own, and how they move a mesh.
 
+use crate::environment::Tonemap;
 use crate::model::{Blend, Model3d, Models};
 use crate::scene::{alpha_of, is_on, string_of, Object};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
-use orbe_paint::{Look, Output, Spot, OWN};
-use orbe_render::{paint_of, paint_settings, Coat, Filter, Texture};
+use orbe_paint::{Look, Output, Spot, BEHIND, OWN};
+use orbe_render::{paint_of, paint_settings, Backdrop, Coat, Filter, Texture};
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
 
@@ -63,6 +64,10 @@ pub(crate) fn wear(tree: &SceneTree, h: Handle<Node>, models: &Models, objects: 
         {
             skin.blend = Blend::Mix;
         }
+        // It is drawn after what it sees.
+        if coat.sees_behind() && skin.blend == Blend::Opaque {
+            skin.blend = Blend::Mix;
+        }
         skin.double_sided |= both;
         skin.coat = Some(Arc::clone(&coat));
     }
@@ -87,11 +92,37 @@ pub(crate) struct Point {
     pub(crate) view: Vec3,
 }
 
+/// Where on the screen a painted point is, and what is drawn behind it.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Sight<'a> {
+    /// From 0 to 1, from the top left.
+    pub(crate) screen: [f32; 2],
+    /// How many pixels the screen has.
+    pub(crate) size: [f32; 2],
+    pub(crate) behind: Option<&'a Backdrop>,
+    /// What will be made of the light of the surface, so what is behind comes out as it was:
+    /// nothing for one that is not lit.
+    pub(crate) shown: Option<(f32, Tonemap)>,
+}
+
+impl Sight<'_> {
+    fn light(&self, place: [f32; 2]) -> [f32; 4] {
+        let [r, g, b, a] = self.behind.map_or([0.0; 4], |b| b.light(place));
+        let [r, g, b] = [r, g, b].map(|v| match self.shown {
+            Some((exposure, _)) if exposure <= 0.0 => 0.0,
+            Some((exposure, tonemap)) => tonemap.invert(v) / exposure,
+            None => v,
+        });
+        [r, g, b, a]
+    }
+}
+
 /// What is under a paint: the picture of the surface and the colour that dyes it.
 #[derive(Clone, Copy)]
 pub(crate) struct Under<'a> {
     pub(crate) texture: Option<&'a Texture>,
     pub(crate) color: Color,
+    pub(crate) sight: Sight<'a>,
 }
 
 impl Under<'_> {
@@ -99,6 +130,12 @@ impl Under<'_> {
     const NONE: Under<'static> = Under {
         texture: None,
         color: Color::new(1.0, 1.0, 1.0, 1.0),
+        sight: Sight {
+            screen: [0.0; 2],
+            size: [0.0; 2],
+            behind: None,
+            shown: None,
+        },
     };
 
     fn at(&self, [u, v]: [f32; 2]) -> [f32; 4] {
@@ -121,6 +158,7 @@ impl Under<'_> {
     fn pictures<'a>(&'a self, coat: &'a Coat) -> impl Fn(usize, [f32; 2]) -> [f32; 4] + 'a {
         move |i, uv| match i {
             OWN => self.at(uv),
+            BEHIND => self.sight.light(uv),
             i => coat.picture(i, uv),
         }
     }
@@ -133,6 +171,8 @@ impl Under<'_> {
             world: three(point.still),
             origin: three(origin),
             pixel: self.pixel(),
+            screen: self.sight.screen,
+            screen_size: self.sight.size,
             normal: three(point.normal.normalized().unwrap_or(Vec3::Y)),
             view: three(point.view),
             look,

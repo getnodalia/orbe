@@ -460,6 +460,7 @@ Gears	Передачи
 General	Общие
 Give the layer a texture or a colour in the inspector	Задайте слою текстуру или цвет в инспекторе
 Give the signal and the function a name	Задайте имя сигналу и функции
+Glass	Стекло
 Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
 Glyphs (Right-to-Left)	Глифы (справа налево)
@@ -498,12 +499,14 @@ Hologram	Голограмма
 Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
 Host a game that others can join	Создать игру, к которой могут присоединиться другие
+Hot air	Горячий воздух
 How far from zero	Расстояние до нуля
 How far one is from the other	Расстояние между ними
 How far the nearest of some strewn points is, from 0 to 1	Расстояние до ближайшей из разбросанных точек, от 0 до 1
 How far the surface goes from its place	Насколько поверхность отходит от своего места
 How long it is	Длина
 How loud a bus is right now	Насколько громка шина сейчас
+How many pixels the screen has	Сколько пикселей у экрана
 How much both go the same way	Насколько оба направлены одинаково
 How much of a metal it is, from 0 to 1	Насколько это металл, от 0 до 1
 How much of it	Сколько
@@ -909,6 +912,7 @@ Scene file	Файл сцены
 Scene inside	Сцена внутри
 Scene settings	Настройки сцены
 Scenes to import	Сцены для импорта
+Screen filter	Фильтр экрана
 Script	Скрипт
 Scroll Pans	Прокрутка двигает
 Scroll Zooms	Прокрутка масштабирует
@@ -1060,6 +1064,7 @@ The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
 The lesser	Меньшее
 The light it gives off	Свет, который он излучает
+The light of what is drawn behind, at a place of the screen	Свет того, что нарисовано позади, в каком-то месте экрана
 The main scene is outside the project	Главная сцена находится вне проекта
 The material’s own	Собственная у материала
 The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Выбранные узлы здесь различ
 The place in the mesh	Место в сетке
 The place in the pictures	Место на картинках
 The place in the world	Место в мире
+The place on the screen, from 0 to 1 from the top left	Место на экране, от 0 до 1 от левого верхнего угла
 The player could not be downloaded: {}	Не удалось загрузить проигрыватель: {}
 The player is missing: {}	Проигрыватель отсутствует: {}
 The player that arrived is damaged; try again	Проигрыватель пришёл повреждённым; попробуйте ещё раз

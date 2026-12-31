@@ -460,6 +460,7 @@ Gears	Брзине
 General	Опште
 Give the layer a texture or a colour in the inspector	Дајте слоју текстуру или боју у инспектору
 Give the signal and the function a name	Дајте имена сигналу и функцији
+Glass	Стакло
 Glyphs (Layout Direction)	Глифови (смер распореда)
 Glyphs (Left-to-Right)	Глифови (слева надесно)
 Glyphs (Right-to-Left)	Глифови (здесна налево)
@@ -498,12 +499,14 @@ Hologram	Холограм
 Horizontal Resize	Промена величине водоравно
 Horizontal Split	Водоравна подела
 Host a game that others can join	Покрените игру којој други могу да се придруже
+Hot air	Врео ваздух
 How far from zero	Колико је далеко од нуле
 How far one is from the other	Колико је једно удаљено од другог
 How far the nearest of some strewn points is, from 0 to 1	Удаљеност до најближе од расутих тачака, од 0 до 1
 How far the surface goes from its place	Колико се површина одмиче од свог места
 How long it is	Колико је дуго
 How loud a bus is right now	Колико је магистрала сада гласна
+How many pixels the screen has	Колико пиксела има екран
 How much both go the same way	Колико оба иду у истом смеру
 How much of a metal it is, from 0 to 1	Колико је метал, од 0 до 1
 How much of it	Колико
@@ -909,6 +912,7 @@ Scene file	Датотека сцене
 Scene inside	Сцена унутра
 Scene settings	Подешавања сцене
 Scenes to import	Сцене за увоз
+Screen filter	Филтер екрана
 Script	Скрипта
 Scroll Pans	Точкић помера приказ
 Scroll Zooms	Точкић зумира
@@ -1060,6 +1064,7 @@ The host is gone	Домаћина више нема
 The layer holds no more tiles	Слој више нема плочица
 The lesser	Мање
 The light it gives off	Светлост коју даје
+The light of what is drawn behind, at a place of the screen	Светло онога што је нацртано иза, на неком месту екрана
 The main scene is outside the project	Главна сцена је изван пројекта
 The material’s own	Оно од материјала
 The model's name cannot be used in a project	Име модела не може да се користи у пројекту
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Изабрани чворови се овде ра�
 The place in the mesh	Место у мрежи
 The place in the pictures	Место на сликама
 The place in the world	Место у свету
+The place on the screen, from 0 to 1 from the top left	Место на екрану, од 0 до 1 од горњег левог угла
 The player could not be downloaded: {}	Плејер није могао да се преузме: {}
 The player is missing: {}	Недостаје плејер: {}
 The player that arrived is damaged; try again	Плејер је стигао оштећен; покушајте поново

@@ -460,6 +460,7 @@ Gears	Передачі
 General	Загальні
 Give the layer a texture or a colour in the inspector	Задайте шарові текстуру або колір в інспекторі
 Give the signal and the function a name	Задайте назву сигналу та функції
+Glass	Скло
 Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
@@ -498,12 +499,14 @@ Hologram	Голограма
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
+Hot air	Гаряче повітря
 How far from zero	Відстань до нуля
 How far one is from the other	Відстань між ними
 How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
 How far the surface goes from its place	Наскільки поверхня відходить від свого місця
 How long it is	Довжина
 How loud a bus is right now	Наскільки гучна шина зараз
+How many pixels the screen has	Скільки пікселів має екран
 How much both go the same way	Наскільки обидва спрямовані однаково
 How much of a metal it is, from 0 to 1	Наскільки це метал, від 0 до 1
 How much of it	Скільки
@@ -909,6 +912,7 @@ Scene file	Файл сцени
 Scene inside	Сцена всередині
 Scene settings	Налаштування сцени
 Scenes to import	Сцени для імпорту
+Screen filter	Фільтр екрана
 Script	Скрипт
 Scroll Pans	Прокручування переміщує
 Scroll Zooms	Прокручування масштабує
@@ -1060,6 +1064,7 @@ The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
 The lesser	Менше
 The light it gives off	Світло, яке він випромінює
+The light of what is drawn behind, at a place of the screen	Світло намальованого позаду в певному місці екрана
 The main scene is outside the project	Головна сцена поза проєктом
 The material’s own	Власна в матеріалу
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Вибрані вузли тут відрізняю
 The place in the mesh	Місце в сітці
 The place in the pictures	Місце на картинках
 The place in the world	Місце у світі
+The place on the screen, from 0 to 1 from the top left	Місце на екрані, від 0 до 1 від лівого верхнього кута
 The player could not be downloaded: {}	Не вдалося завантажити програвач: {}
 The player is missing: {}	Програвач відсутній: {}
 The player that arrived is damaged; try again	Програвач надійшов пошкодженим; спробуйте ще раз

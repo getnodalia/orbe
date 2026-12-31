@@ -7,11 +7,15 @@ use crate::Paint;
 use std::fmt::Write;
 
 /// Every function of the language and what it gives.
-pub const FUNCTIONS: [(&str, &str); 41] = [
+pub const FUNCTIONS: [(&str, &str); 42] = [
     ("abs(x)", "How far from zero"),
     ("acos(x)", "The angle that has this cosine"),
     ("asin(x)", "The angle that has this sine"),
     ("atan(y, x)", "The angle of a direction"),
+    (
+        "behind(screen)",
+        "The light of what is drawn behind, at a place of the screen",
+    ),
     ("ceil(x)", "The whole number above"),
     (
         "cells(place)",
@@ -90,7 +94,7 @@ pub const LINES: [(&str, &str); 4] = [
 ];
 
 /// Every value a paint can read, and what it is.
-pub const NAMES: [(&str, &str); 9] = [
+pub const NAMES: [(&str, &str); 11] = [
     ("uv", "The place in the pictures"),
     ("time", "Seconds"),
     ("world", "The place in the world"),
@@ -99,6 +103,11 @@ pub const NAMES: [(&str, &str); 9] = [
     ("normal", "Which way the surface faces"),
     ("view", "Towards the eye"),
     ("pixel", "One pixel of what is drawn, as a part of uv"),
+    (
+        "screen",
+        "The place on the screen, from 0 to 1 from the top left",
+    ),
+    ("screen_size", "How many pixels the screen has"),
     ("pi", "Half a turn"),
 ];
 
@@ -129,6 +138,9 @@ struct CoatIn {
 };
 // Set before a paint is asked: how much of uv one pixel of the surface's own picture takes.
 var<private> coat_pixel: vec2<f32> = vec2<f32>(0.0, 0.0);
+// Set too: where the pixel is on the screen, from 0 to 1, and how many pixels that has.
+var<private> coat_screen: vec2<f32> = vec2<f32>(0.0, 0.0);
+var<private> coat_screen_size: vec2<f32> = vec2<f32>(1.0, 1.0);
 ";
 
 const HELP: &str = "
@@ -190,6 +202,8 @@ fn step(steps: &[Step], step: &Step) -> String {
             Input::World => "v.world".to_string(),
             Input::Origin => "v.origin".to_string(),
             Input::Pixel => "coat_pixel".to_string(),
+            Input::Screen => "coat_screen".to_string(),
+            Input::ScreenSize => "coat_screen_size".to_string(),
             Input::Normal => "v.normal".to_string(),
             Input::View => "v.view".to_string(),
             Input::Color => "v.color".to_string(),
@@ -282,6 +296,7 @@ fn step(steps: &[Step], step: &Step) -> String {
         Op::Hue(a) => format!("coat_hue(r{a})"),
         Op::Picture(i, a) => format!("sample(coat_picture{i}, r{a})"),
         Op::Own(a) => format!("coat_own(r{a})"),
+        Op::Behind(a) => format!("coat_behind(r{a})"),
     }
 }
 

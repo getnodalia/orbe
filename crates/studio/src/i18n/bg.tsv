@@ -460,6 +460,7 @@ Gears	Предавки
 General	Общи
 Give the layer a texture or a colour in the inspector	Задай на слоя текстура или цвят в инспектора
 Give the signal and the function a name	Дай име на сигнала и на функцията
+Glass	Стъкло
 Glyphs (Layout Direction)	Глифове (посока на оформяне)
 Glyphs (Left-to-Right)	Глифове (отляво надясно)
 Glyphs (Right-to-Left)	Глифове (отдясно наляво)
@@ -498,12 +499,14 @@ Hologram	Холограма
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
+Hot air	Горещ въздух
 How far from zero	Колко е далеч от нулата
 How far one is from the other	Разстоянието между двете
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
 How far the surface goes from its place	Колко се отмества повърхността от мястото си
 How long it is	Колко е дълго
 How loud a bus is right now	Колко силно звучи шината сега
+How many pixels the screen has	Колко пиксела има екранът
 How much both go the same way	Доколко сочат в една посока
 How much of a metal it is, from 0 to 1	Доколко е метал, от 0 до 1
 How much of it	Колко
@@ -909,6 +912,7 @@ Scene file	Файл на сцена
 Scene inside	Сцена вътре
 Scene settings	Настройки на сцената
 Scenes to import	Сцени за импорт
+Screen filter	Филтър на екрана
 Script	Скрипт
 Scroll Pans	Превъртането измества
 Scroll Zooms	Превъртането мащабира
@@ -1060,6 +1064,7 @@ The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
 The lesser	По-малкото
 The light it gives off	Светлината, която излъчва
+The light of what is drawn behind, at a place of the screen	Светлината на нарисуваното отзад, на дадено място на екрана
 The main scene is outside the project	Главната сцена е извън проекта
 The material’s own	Собственото на материала
 The model's name cannot be used in a project	Името на модела не може да се използва в проект
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Избраните възли се различав
 The place in the mesh	Мястото в мрежата
 The place in the pictures	Мястото в картините
 The place in the world	Мястото в света
+The place on the screen, from 0 to 1 from the top left	Мястото на екрана, от 0 до 1 от горния ляв ъгъл
 The player could not be downloaded: {}	Плейърът не можа да бъде изтеглен: {}
 The player is missing: {}	Липсва плейърът: {}
 The player that arrived is damaged; try again	Плейърът пристигна повреден; опитайте отново

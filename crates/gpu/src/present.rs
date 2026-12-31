@@ -100,8 +100,8 @@ fn lit(at: vec2<i32>) -> vec3<f32> {
     return textureLoad(light, clamp(at, vec2<i32>(0), last), 0).rgb;
 }
 
-@fragment
-fn finish(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
+// The picture with its glow, as light.
+fn glowing(p: vec4<f32>) -> vec4<f32> {
     let c = straight(vec2<i32>(p.xy));
     var color = c.rgb;
     var alpha = c.a;
@@ -116,6 +116,19 @@ fn finish(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
         color = min(color + add, vec3<f32>(1.0));
         alpha = max(alpha, min(max(add.r, max(add.g, add.b)), 1.0));
     }
+    return vec4<f32>(color, alpha);
+}
+
+@fragment
+fn lighten(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
+    return glowing(p);
+}
+
+@fragment
+fn finish(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
+    let c = glowing(p);
+    var color = c.rgb;
+    var alpha = c.a;
     if (look.glow.w > 0.5) {
         let top = textureLoad(over, vec2<i32>(p.xy), 0);
         if (top.a > 0.0) {
@@ -135,6 +148,7 @@ pub(crate) struct Pipelines {
     bright: wgpu::RenderPipeline,
     across: wgpu::RenderPipeline,
     down: wgpu::RenderPipeline,
+    lighten: wgpu::RenderPipeline,
     finish: wgpu::RenderPipeline,
 }
 
@@ -175,6 +189,7 @@ impl Pipelines {
             bright: pipeline("bright", crate::COLOR_FORMAT),
             across: pipeline("across", crate::COLOR_FORMAT),
             down: pipeline("down", crate::COLOR_FORMAT),
+            lighten: pipeline("lighten", crate::COLOR_FORMAT),
             finish: pipeline("finish", FORMAT),
         }
     }
@@ -223,10 +238,18 @@ impl Gpu {
     ) -> Result<bool, GpuError> {
         self.guarded(|| {
             let mut over = None;
+            let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
             let (drawn, glow) = match subject {
+                // What sees behind it needs the scene in space finished, with its glow.
+                Subject::Both(scene, list) if list.sees_behind() => {
+                    let space = self.draw3d(scene, width, height, clear)?;
+                    let glow = glow_of(&scene.environment, clear);
+                    let under = self.lighten(space, glow, (width, height));
+                    let drawn = self.draw2d(list, width, height, nothing, Some(&under))?;
+                    (drawn, None)
+                }
                 Subject::Both(scene, list) => {
-                    let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
-                    let menus = self.draw2d(list, width, height, nothing)?;
+                    let menus = self.draw2d(list, width, height, nothing, None)?;
                     self.queue.submit(Some(menus.encoder.finish()));
                     over = Some(menus.texture);
                     (
@@ -234,7 +257,7 @@ impl Gpu {
                         glow_of(&scene.environment, clear),
                     )
                 }
-                Subject::Flat(list) => (self.draw2d(list, width, height, clear)?, None),
+                Subject::Flat(list) => (self.draw2d(list, width, height, clear, None)?, None),
                 Subject::Space(scene) => (
                     self.draw3d(scene, width, height, clear)?,
                     glow_of(&scene.environment, clear),
@@ -313,6 +336,79 @@ impl Gpu {
         pass.draw(0..3, 0..1);
     }
 
+    /// Finds the glow of `source`, a picture of `size`. Gives what the passes that add it are
+    /// told and the glow, when there is any.
+    fn glow(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        source: &wgpu::TextureView,
+        glow: Option<(orbe_render3d::Glow, Option<[u8; 4]>)>,
+        covered: bool,
+        (w, h): (u32, u32),
+    ) -> (wgpu::Buffer, Option<wgpu::TextureView>) {
+        use wgpu::BindingResource::TextureView;
+        let mut look = [0.0f32; 8];
+        if let Some((glow, backdrop)) = &glow {
+            let known = if backdrop.is_some() { 1.0 } else { 0.0 };
+            let bytes = backdrop.unwrap_or_default().map(f32::from);
+            let head = [glow.intensity, glow.threshold, known, 0.0];
+            for (slot, v) in look.iter_mut().zip(head.into_iter().chain(bytes)) {
+                *slot = v;
+            }
+        }
+        if let (true, Some(slot)) = (covered, look.get_mut(3)) {
+            *slot = 1.0;
+        }
+        let data: Vec<u8> = look.iter().flat_map(|f| f.to_le_bytes()).collect();
+        let look = self.filled("orbe present", &data, wgpu::BufferUsages::UNIFORM);
+        let small = glow.is_some().then(|| {
+            let size = (w.div_ceil(SHRINK), h.div_ceil(SHRINK));
+            [(); 2].map(|()| {
+                self.target("orbe glow", size, 1, wgpu::TextureUsages::TEXTURE_BINDING)
+                    .create_view(&wgpu::TextureViewDescriptor::default())
+            })
+        });
+        let steps = &self.present;
+        if let Some([a, b]) = &small {
+            let inputs = [(0, TextureView(source)), (2, look.as_entire_binding())];
+            self.pass(encoder, &steps.bright, &inputs, a);
+            for _ in 0..2 {
+                self.pass(encoder, &steps.across, &[(0, TextureView(a))], b);
+                self.pass(encoder, &steps.down, &[(0, TextureView(b))], a);
+            }
+        }
+        (look, small.map(|[a, _]| a))
+    }
+
+    /// Adds the glow, leaves the picture as light, no longer multiplied by its opacity, and hands
+    /// the work to the card.
+    fn lighten(
+        &self,
+        drawn: Drawn,
+        glow: Option<(orbe_render3d::Glow, Option<[u8; 4]>)>,
+        size: (u32, u32),
+    ) -> wgpu::TextureView {
+        use wgpu::BindingResource::TextureView;
+        let Drawn {
+            mut encoder,
+            texture,
+        } = drawn;
+        let whole = wgpu::TextureViewDescriptor::default();
+        let source = texture.create_view(&whole);
+        let (look, light) = self.glow(&mut encoder, &source, glow, false, size);
+        let usage = wgpu::TextureUsages::TEXTURE_BINDING;
+        let out = self.target("orbe light", size, 1, usage);
+        let out = out.create_view(&whole);
+        let inputs = [
+            (0, TextureView(&source)),
+            (1, TextureView(light.as_ref().unwrap_or(&source))),
+            (2, look.as_entire_binding()),
+        ];
+        self.pass(&mut encoder, &self.present.lighten, &inputs, &out);
+        self.queue.submit(Some(encoder.finish()));
+        out
+    }
+
     /// Adds the glow, encodes the picture and hands the work to the card.
     fn finish(
         &self,
@@ -327,46 +423,16 @@ impl Gpu {
             texture,
         } = drawn;
         let source = texture.create_view(&wgpu::TextureViewDescriptor::default());
-        let mut look = [0.0f32; 8];
-        if let Some((glow, backdrop)) = &glow {
-            let known = if backdrop.is_some() { 1.0 } else { 0.0 };
-            let bytes = backdrop.unwrap_or_default().map(f32::from);
-            let head = [glow.intensity, glow.threshold, known, 0.0];
-            for (slot, v) in look.iter_mut().zip(head.into_iter().chain(bytes)) {
-                *slot = v;
-            }
-        }
-        if let (Some(_), Some(slot)) = (&over, look.get_mut(3)) {
-            *slot = 1.0;
-        }
         let over = over.map(|t| t.create_view(&wgpu::TextureViewDescriptor::default()));
-        let data: Vec<u8> = look.iter().flat_map(|f| f.to_le_bytes()).collect();
-        let look = self.filled("orbe present", &data, wgpu::BufferUsages::UNIFORM);
-        let small = glow.is_some().then(|| {
-            let (w, h) = picture.size();
-            let size = (w.div_ceil(SHRINK), h.div_ceil(SHRINK));
-            [(); 2].map(|()| {
-                self.target("orbe glow", size, 1, wgpu::TextureUsages::TEXTURE_BINDING)
-                    .create_view(&wgpu::TextureViewDescriptor::default())
-            })
-        });
-        let steps = &self.present;
-        if let Some([a, b]) = &small {
-            let inputs = [(0, TextureView(&source)), (2, look.as_entire_binding())];
-            self.pass(&mut encoder, &steps.bright, &inputs, a);
-            for _ in 0..2 {
-                self.pass(&mut encoder, &steps.across, &[(0, TextureView(a))], b);
-                self.pass(&mut encoder, &steps.down, &[(0, TextureView(b))], a);
-            }
-        }
-        let light = small.as_ref().map_or(&source, |[a, _]| a);
+        let covered = over.is_some();
+        let (look, light) = self.glow(&mut encoder, &source, glow, covered, picture.size());
         let inputs = [
             (0, TextureView(&source)),
-            (1, TextureView(light)),
+            (1, TextureView(light.as_ref().unwrap_or(&source))),
             (2, look.as_entire_binding()),
             (3, TextureView(over.as_ref().unwrap_or(&source))),
         ];
-        self.pass(&mut encoder, &steps.finish, &inputs, &picture.view);
+        self.pass(&mut encoder, &self.present.finish, &inputs, &picture.view);
         self.queue.submit(Some(encoder.finish()));
     }
 

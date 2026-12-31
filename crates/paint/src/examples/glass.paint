@@ -1,0 +1,31 @@
+orbe_paint 1
+
+# Glass: what is behind it is seen through it, bent and a little blurred.
+param tint = color("#d5eef2")
+param bend = 0.08 from 0 to 0.3
+param ripple = 0.25 from 0 to 1
+param frost = 0.25 from 0 to 1
+
+# How the surface leans to the sides and up, as it is seen from the eye.
+let right = normalize(cross(vec3(0, 1, 0), view))
+let up = cross(view, right)
+let grain = vec2(noise(vec3(uv * 12, 1)), noise(vec3(uv * 12, 7))) - 0.5
+let lean = vec2(dot(normal, right), -dot(normal, up)) + grain * ripple
+
+# A screen is wider than it is tall: the same distance both ways.
+let even = vec2(screen_size.y / screen_size.x, 1)
+let there = screen - lean * even * bend
+
+# A few places around it, for the blur.
+let a = even * frost * 0.012
+let b = vec2(a.x, -a.y)
+let near = behind(there + a) + behind(there - a) + behind(there + b) + behind(there - b)
+let far_x = vec2(a.x * 2.2, 0)
+let far_y = vec2(0, a.y * 2.2)
+let far = behind(there + far_x) + behind(there - far_x) + behind(there + far_y) + behind(there - far_y)
+let seen = (behind(there) * 2 + near * 1.5 + far * 0.75) / 11
+
+color = vec3(0, 0, 0)
+metallic = 0
+roughness = mix(0.05, 0.5, frost)
+glow = seen * tint + tint * fresnel(4) * 0.12

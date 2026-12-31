@@ -460,6 +460,7 @@ Gears	Vitesses
 General	Général
 Give the layer a texture or a colour in the inspector	Donnez au calque une texture ou une couleur dans l'inspecteur
 Give the signal and the function a name	Donnez un nom au signal et à la fonction
+Glass	Verre
 Glyphs (Layout Direction)	Glyphes (sens de mise en page)
 Glyphs (Left-to-Right)	Glyphes (de gauche à droite)
 Glyphs (Right-to-Left)	Glyphes (de droite à gauche)
@@ -498,12 +499,14 @@ Hologram	Hologramme
 Horizontal Resize	Redimensionnement horizontal
 Horizontal Split	Division horizontale
 Host a game that others can join	Héberger une partie que d'autres peuvent rejoindre
+Hot air	Air chaud
 How far from zero	La distance à zéro
 How far one is from the other	La distance de l’un à l’autre
 How far the nearest of some strewn points is, from 0 to 1	La distance au plus proche de points éparpillés, de 0 à 1
 How far the surface goes from its place	De combien la surface s’écarte de sa place
 How long it is	Sa longueur
 How loud a bus is right now	Le niveau actuel d’un bus
+How many pixels the screen has	Combien de pixels a l’écran
 How much both go the same way	À quel point les deux vont dans le même sens
 How much of a metal it is, from 0 to 1	À quel point c’est du métal, de 0 à 1
 How much of it	Quantité
@@ -909,6 +912,7 @@ Scene file	Fichier de scène
 Scene inside	Scène dedans
 Scene settings	Paramètres de la scène
 Scenes to import	Scènes à importer
+Screen filter	Filtre d’écran
 Script	Script
 Scroll Pans	La molette déplace la vue
 Scroll Zooms	La molette zoome
@@ -1060,6 +1064,7 @@ The host is gone	L'hôte n'est plus là
 The layer holds no more tiles	Le calque ne contient plus de tuiles
 The lesser	Le plus petit
 The light it gives off	La lumière qu’il émet
+The light of what is drawn behind, at a place of the screen	La lumière de ce qui est dessiné derrière, à un endroit de l’écran
 The main scene is outside the project	La scène principale est hors du projet
 The material’s own	Celle du matériau
 The model's name cannot be used in a project	Le nom du modèle ne peut pas être utilisé dans un projet
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Les nœuds choisis diffèrent ici
 The place in the mesh	La place dans le maillage
 The place in the pictures	La place dans les images
 The place in the world	La place dans le monde
+The place on the screen, from 0 to 1 from the top left	L’endroit sur l’écran, de 0 à 1 depuis le haut à gauche
 The player could not be downloaded: {}	Le lecteur n’a pas pu être téléchargé : {}
 The player is missing: {}	Le lecteur est manquant : {}
 The player that arrived is damaged; try again	Le lecteur est arrivé abîmé ; réessayez

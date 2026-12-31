@@ -460,6 +460,7 @@ Gears	გადაცემები
 General	ზოგადი
 Give the layer a texture or a colour in the inspector	მიანიჭეთ ფენას ტექსტურა ან ფერი ინსპექტორში
 Give the signal and the function a name	დაასახელეთ სიგნალი და ფუნქცია
+Glass	მინა
 Glyphs (Layout Direction)	გლიფები (განლაგების მიმართულება)
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
 Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მარცხნივ)
@@ -498,12 +499,14 @@ Hologram	ჰოლოგრამა
 Horizontal Resize	ჰორიზონტალური ზომის შეცვლა
 Horizontal Split	ჰორიზონტალური გაყოფა
 Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
+Hot air	ცხელი ჰაერი
 How far from zero	რამდენად შორსაა ნულიდან
 How far one is from the other	რამდენად შორსაა ერთი მეორისგან
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
 How far the surface goes from its place	რამდენად სცილდება ზედაპირი თავის ადგილს
 How long it is	რამდენად გრძელია
 How loud a bus is right now	რამდენად ხმამაღალია სალტე ახლა
+How many pixels the screen has	რამდენი პიქსელი აქვს ეკრანს
 How much both go the same way	რამდენად ერთი მიმართულება აქვთ
 How much of a metal it is, from 0 to 1	რამდენად ლითონია, 0-დან 1-მდე
 How much of it	რამდენად
@@ -909,6 +912,7 @@ Scene file	სცენის ფაილი
 Scene inside	სცენა შიგნით
 Scene settings	სცენის პარამეტრები
 Scenes to import	სასაიმპორტო სცენები
+Screen filter	ეკრანის ფილტრი
 Script	სკრიპტი
 Scroll Pans	გადახვევა აადგილებს
 Scroll Zooms	გადახვევა ზოომავს
@@ -1060,6 +1064,7 @@ The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
 The lesser	უმცირესი
 The light it gives off	სინათლე, რომელსაც გამოსცემს
+The light of what is drawn behind, at a place of the screen	უკან დახატულის სინათლე ეკრანის რომელიმე ადგილას
 The main scene is outside the project	მთავარი სცენა პროექტის გარეთაა
 The material’s own	მასალის საკუთარი
 The model's name cannot be used in a project	მოდელის სახელი პროექტში ვერ გამოიყენება
@@ -1073,6 +1078,7 @@ The picked nodes differ here	არჩეული კვანძები ა�
 The place in the mesh	ადგილი ბადეში
 The place in the pictures	ადგილი სურათებში
 The place in the world	ადგილი სამყაროში
+The place on the screen, from 0 to 1 from the top left	ადგილი ეკრანზე, 0-დან 1-მდე ზედა მარცხენა კუთხიდან
 The player could not be downloaded: {}	დამკვრელის ჩამოტვირთვა ვერ მოხერხდა: {}
 The player is missing: {}	დამკვრელი აკლია: {}
 The player that arrived is damaged; try again	დამკვრელი დაზიანებული მოვიდა; სცადეთ ხელახლა

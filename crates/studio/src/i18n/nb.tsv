@@ -460,6 +460,7 @@ Gears	Gir
 General	Generelt
 Give the layer a texture or a colour in the inspector	Gi laget en tekstur eller farge i inspektøren
 Give the signal and the function a name	Gi signalet og funksjonen et navn
+Glass	Glass
 Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+Hot air	Varm luft
 How far from zero	Hvor langt fra null
 How far one is from the other	Hvor langt den ene er fra den andre
 How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overflaten går fra sin plass
 How long it is	Hvor lang den er
 How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
+How many pixels the screen has	Hvor mange piksler skjermen har
 How much both go the same way	Hvor mye begge peker samme vei
 How much of a metal it is, from 0 to 1	Hvor mye metall det er, fra 0 til 1
 How much of it	Hvor mye
@@ -909,6 +912,7 @@ Scene file	Scenefil
 Scene inside	Scene inni
 Scene settings	Sceneinnstillinger
 Scenes to import	Scener å importere
+Screen filter	Skjermfilter
 Script	Skript
 Scroll Pans	Rulling panorerer
 Scroll Zooms	Rulling zoomer
@@ -1060,6 +1064,7 @@ The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
 The lesser	Den minste
 The light it gives off	Lyset den gir fra seg
+The light of what is drawn behind, at a place of the screen	Lyset fra det som er tegnet bak, på et sted på skjermen
 The main scene is outside the project	Hovedscenen er utenfor prosjektet
 The material’s own	Materialets eget
 The model's name cannot be used in a project	Modellens navn kan ikke brukes i et prosjekt
@@ -1073,6 +1078,7 @@ The picked nodes differ here	De valgte nodene er ulike her
 The place in the mesh	Stedet i nettet
 The place in the pictures	Stedet i bildene
 The place in the world	Stedet i verden
+The place on the screen, from 0 to 1 from the top left	Stedet på skjermen, fra 0 til 1 fra øverst til venstre
 The player could not be downloaded: {}	Spilleren kunne ikke lastes ned: {}
 The player is missing: {}	Spilleren mangler: {}
 The player that arrived is damaged; try again	Spilleren kom skadet frem; prøv igjen

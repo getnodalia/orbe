@@ -778,10 +778,8 @@ fn probes_look_the_same_on_the_card_as_on_the_processor() {
     assert!(changed > 0.2, "{changed}");
 }
 
-/// A scene whose floor heaves, whose sphere has holes and whose cube wears the pictures of a
-/// paint.
-fn painted() -> Scene3d {
-    let mut scene = scene();
+/// A paint, with a small picture for each of those it has.
+fn paint(source: &str) -> Option<Arc<Coat>> {
     let dots = [
         [255, 40, 40, 255],
         [40, 255, 40, 128],
@@ -789,16 +787,21 @@ fn painted() -> Scene3d {
         [250, 250, 250, 20],
     ];
     let dots = Arc::new(Texture::from_rgba8(2, 2, &dots.concat()).unwrap());
-    let paint = |source: &str| {
-        let source = format!("orbe_paint 1\n{source}");
-        let none = &mut |_: &str| Err("not here".to_string());
-        let read = orbe_render3d::Model3d::read(source.as_bytes(), none);
-        let mut coat = Coat::clone(&read.unwrap().coat.unwrap());
-        for (_, to) in coat.paint.pictures().iter().zip(&mut coat.pictures) {
-            *to = Some(Arc::clone(&dots));
-        }
-        Some(Arc::new(coat))
-    };
+    let head = "orbe_paint 1\n";
+    let source = format!("{head}{}", source.trim_start_matches(head));
+    let none = &mut |_: &str| Err("not here".to_string());
+    let read = orbe_render3d::Model3d::read(source.as_bytes(), none);
+    let mut coat = Coat::clone(&read.unwrap().coat.unwrap());
+    for (_, to) in coat.paint.pictures().iter().zip(&mut coat.pictures) {
+        *to = Some(Arc::clone(&dots));
+    }
+    Some(Arc::new(coat))
+}
+
+/// A scene whose floor heaves, whose sphere has holes and whose cube wears the pictures of a
+/// paint.
+fn painted() -> Scene3d {
+    let mut scene = scene();
     let waves = "param high = 0.4\n\
         move = vec3(0, sin(world.x * 2 + time) * cos(world.z * 1.5) * high, 0)\n\
         color = mix(color, color(\"#3aa5b8\"), clouds(world * 2))\n\
@@ -879,5 +882,120 @@ fn paints_look_the_same_on_the_card_as_on_the_processor() {
         assert!(share < 0.02, "{name}: {share} of the pixels differ");
         let without = render3d(&plain, 160, 120, CLEAR).unwrap();
         assert!(differing(&reference, &without, 8) > 0.2, "{name}");
+    }
+}
+
+/// The scene with a paint that sees behind on the sphere and on the cube, one of them lit by
+/// nothing.
+fn seeing(source: &str) -> Scene3d {
+    let mut scene = scene();
+    for i in [0, 1] {
+        scene.objects[i].skin = Skin {
+            coat: paint(source),
+            blend: Blend::Mix,
+            ..Skin::default()
+        };
+        scene.objects[i].world = Mat4::from_translation(Vec3::new(0.0, 0.0, 0.6))
+            * scene.objects[i].world
+            * Mat4::from_scale(Vec3::new(1.2, 1.2, 1.2));
+    }
+    scene.objects[1].material.unlit = true;
+    for (i, x) in [-1.5f32, -0.5, 0.5, 1.5].into_iter().enumerate() {
+        let red = i as f32 / 3.0;
+        let mut post = object(
+            Mesh::cuboid(Vec3::new(0.3, 3.0, 0.3)).unwrap(),
+            Vec3::new(x, 0.0, -2.0),
+            Color::new(red, 0.4, 1.0 - red, 1.0),
+            Skin::default(),
+        );
+        post.material.emission = Color::new(red, 0.1, 0.4, 1.0);
+        scene.objects.push(post);
+    }
+    scene.time = 1.3;
+    scene
+}
+
+#[test]
+fn paints_that_see_behind_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut cases = Vec::new();
+    for (name, source) in orbe_paint::EXAMPLES {
+        if orbe_paint::Paint::parse(source).unwrap().sees_behind() {
+            cases.push((name, seeing(source)));
+        }
+    }
+    assert_eq!(cases.len(), 3);
+    let bent = "glow = behind(screen + vec2(12, 3) / screen_size) * 0.8\n\
+        color = color * 0.3";
+    let curves = [
+        ("Reinhard", Tonemap::Reinhard),
+        ("Filmic", Tonemap::Filmic),
+        ("Aces", Tonemap::Aces),
+    ];
+    for (name, tonemap) in curves {
+        let mut scene = seeing(bent);
+        scene.environment.tonemap = tonemap;
+        scene.environment.exposure = 1.7;
+        scene.environment.reflections = Some(orbe_render3d::Reflections {
+            reach: 8.0,
+            thickness: 0.3,
+        });
+        cases.push((name, scene));
+    }
+    for (name, scene) in cases {
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 6);
+        eprintln!("{name}: {share}");
+        let mut plain = scene.clone();
+        for object in &mut plain.objects {
+            object.skin.coat = None;
+        }
+        let without = render3d(&plain, 160, 120, CLEAR).unwrap();
+        assert!(share < 0.02, "{name}: {share} of the pixels differ");
+        assert!(differing(&reference, &without, 8) > 0.1, "{name}");
+    }
+}
+
+#[test]
+fn a_drawing_over_a_scene_can_see_it() {
+    use orbe_render::{render_on, DrawItem, DrawList, Shape};
+    let Some(gpu) = gpu() else { return };
+    let (_, filter) = orbe_paint::EXAMPLES[12];
+    let filter = filter.replace("param contrast = 1.1", "param contrast = 2");
+    let mut lit = scene();
+    for glow in [None, Some(0.4)] {
+        lit.environment.glow = glow.map(|threshold| orbe_render3d::Glow {
+            intensity: 0.8,
+            threshold,
+        });
+        let mut tree = orbe_scene::SceneTree::new("Menu", "Node2D").unwrap();
+        let sheet = tree.add_child(tree.root(), "Sheet", "ColorRect").unwrap();
+        let size = orbe_core::Variant::Vec2(orbe_math::Vec2::new(160.0, 100.0));
+        tree.set_property(sheet, "size", size).unwrap();
+        tree.set_property(sheet, "paint", orbe_core::Variant::from("a.paint"))
+            .unwrap();
+        let mut textures = orbe_render::Textures::default();
+        textures.insert_coat("a.paint", paint(&filter).unwrap());
+        let mut list: DrawList = orbe_render::build_draw_list_with(&tree, &textures);
+        list.items.push(DrawItem {
+            world: orbe_math::Transform2D::IDENTITY,
+            z: 0,
+            shape: Shape::Rect(orbe_math::Vec2::new(20.0, 20.0)),
+            color: Color::new(1.0, 1.0, 1.0, 1.0),
+            fixed: true,
+            coat: None,
+        });
+        assert!(list.sees_behind());
+        let under = gpu.render3d(&lit, 160, 120, CLEAR).unwrap();
+        let expected = render_on(&list, &under).unwrap();
+        let mut onto = None;
+        let both = orbe_gpu::Subject::Both(&lit, &list);
+        gpu.draw_onto(both, 160, 120, CLEAR, &mut onto).unwrap();
+        let shown = gpu.read(onto.as_ref().unwrap()).unwrap();
+        let share = differing(&expected, &shown, 6);
+        assert!(share < 0.02, "{glow:?}: {share}");
+        assert!(differing(&under, &shown, 8) > 0.2);
+        assert_eq!(shown.pixel(10, 10), Some([255; 4]));
     }
 }

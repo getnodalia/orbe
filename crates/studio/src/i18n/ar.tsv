@@ -460,6 +460,7 @@ Gears	التروس
 General	عام
 Give the layer a texture or a colour in the inspector	أعطِ الطبقة نسيجًا أو لونًا في المفتش
 Give the signal and the function a name	أعطِ الإشارة والدالة اسمًا
+Glass	زجاج
 Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
 Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
@@ -498,12 +499,14 @@ Hologram	هولوغرام
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
+Hot air	هواء ساخن
 How far from zero	البعد عن الصفر
 How far one is from the other	بعد أحدهما عن الآخر
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
 How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
 How long it is	طوله
 How loud a bus is right now	شدة صوت الناقل الآن
+How many pixels the screen has	عدد بكسلات الشاشة
 How much both go the same way	مدى توافق اتجاههما
 How much of a metal it is, from 0 to 1	مقدار كونه معدنًا، من 0 إلى 1
 How much of it	المقدار
@@ -909,6 +912,7 @@ Scene file	ملف المشهد
 Scene inside	مشهد داخل
 Scene settings	إعدادات المشهد
 Scenes to import	المشاهد المراد استيرادها
+Screen filter	مرشّح الشاشة
 Script	السكربت
 Scroll Pans	التمرير يحرّك العرض
 Scroll Zooms	التمرير يكبّر
@@ -1060,6 +1064,7 @@ The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
 The lesser	الأصغر
 The light it gives off	الضوء الذي يصدره
+The light of what is drawn behind, at a place of the screen	ضوء ما يُرسم في الخلف، عند موضع من الشاشة
 The main scene is outside the project	المشهد الرئيسي خارج المشروع
 The material’s own	الخاص بالمادة
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
@@ -1073,6 +1078,7 @@ The picked nodes differ here	العقد المحددة مختلفة هنا
 The place in the mesh	الموضع في الشبكة
 The place in the pictures	الموضع في الصور
 The place in the world	الموضع في العالم
+The place on the screen, from 0 to 1 from the top left	الموضع على الشاشة، من 0 إلى 1 من أعلى اليسار
 The player could not be downloaded: {}	تعذّر تنزيل المشغّل: {}
 The player is missing: {}	المشغّل مفقود: {}
 The player that arrived is damaged; try again	وصل المشغّل تالفًا؛ حاول مرة أخرى

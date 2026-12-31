@@ -14,6 +14,7 @@ const SHADER: &str = r#"
 struct Frame { size: vec2<f32>, spare: vec2<f32> };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var light_map: texture_2d<f32>;
+@group(0) @binding(2) var behind_map: texture_2d<f32>;
 @group(1) @binding(0) var tex: texture_2d<f32>;
 
 struct VertexIn {
@@ -83,6 +84,13 @@ fn sample(map: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
     return smooth_at(map, fract(uv) * vec2<f32>(dims), dims);
 }
 
+// What was drawn before, at a place of the screen.
+fn coat_behind(at: vec2<f32>) -> vec3<f32> {
+    let dims = vec2<i32>(textureDimensions(behind_map));
+    let f = clamp(at, vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0)) * vec2<f32>(dims);
+    return smooth_at(behind_map, f, dims).rgb;
+}
+
 // What is under the paint, there.
 var<private> coat_here: VertexOut;
 
@@ -106,6 +114,8 @@ fn coat_own(uv: vec2<f32>) -> vec4<f32> {
 fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     coat_here = v;
     coat_pixel = v.node.zw;
+    coat_screen = v.clip.xy / frame.size;
+    coat_screen_size = frame.size;
     let own = under(v.own);
     let up = vec3<f32>(0.0, 0.0, 1.0);
     let look = coat_look(CoatIn(v.uv, vec3<f32>(v.at.xy, 0.0), vec3<f32>(v.at.zw, 0.0),
@@ -236,7 +246,7 @@ impl Gpu {
         time: f32,
     ) -> Result<wgpu::BindGroup, GpuError> {
         let mut data = Vec::new();
-        for v in coat_floats(coat, time) {
+        for v in coat_floats(coat, [time, 0.0, 0.0]) {
             data.extend_from_slice(&v.to_le_bytes());
         }
         let uniform = self.filled("orbe 2d paint", &data, wgpu::BufferUsages::UNIFORM);

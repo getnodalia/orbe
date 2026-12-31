@@ -225,7 +225,7 @@ fn add_painted(
     {
         let same = Arc::ptr_eq(coat, &worn.coat)
             && texture.as_ref().map(Arc::as_ptr) == picture.map(Arc::as_ptr);
-        if same && *filter == sampling && *lit == shone {
+        if same && !coat.sees_behind() && *filter == sampling && *lit == shone {
             vertices.extend(corners);
             return;
         }

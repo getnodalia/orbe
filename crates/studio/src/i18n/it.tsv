@@ -460,6 +460,7 @@ Gears	Marce
 General	Generale
 Give the layer a texture or a colour in the inspector	Assegna al livello una texture o un colore nell'ispettore
 Give the signal and the function a name	Assegna un nome al segnale e alla funzione
+Glass	Vetro
 Glyphs (Layout Direction)	Glifi (direzione del layout)
 Glyphs (Left-to-Right)	Glifi (da sinistra a destra)
 Glyphs (Right-to-Left)	Glifi (da destra a sinistra)
@@ -498,12 +499,14 @@ Hologram	Ologramma
 Horizontal Resize	Ridimensiona orizzontale
 Horizontal Split	Divisione orizzontale
 Host a game that others can join	Ospita una partita a cui altri possono unirsi
+Hot air	Aria calda
 How far from zero	La distanza da zero
 How far one is from the other	La distanza dell’uno dall’altro
 How far the nearest of some strewn points is, from 0 to 1	La distanza dal più vicino di alcuni punti sparsi, da 0 a 1
 How far the surface goes from its place	Quanto la superficie si sposta dal suo posto
 How long it is	Quanto è lungo
 How loud a bus is right now	Quanto è forte un bus in questo momento
+How many pixels the screen has	Quanti pixel ha lo schermo
 How much both go the same way	Quanto vanno nella stessa direzione
 How much of a metal it is, from 0 to 1	Quanto è metallico, da 0 a 1
 How much of it	Quanto
@@ -909,6 +912,7 @@ Scene file	File di scena
 Scene inside	Scena dentro
 Scene settings	Impostazioni della scena
 Scenes to import	Scene da importare
+Screen filter	Filtro schermo
 Script	Script
 Scroll Pans	Scorrimento sposta
 Scroll Zooms	Scorrimento ingrandisce
@@ -1060,6 +1064,7 @@ The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
 The lesser	Il minore
 The light it gives off	La luce che emette
+The light of what is drawn behind, at a place of the screen	La luce di ciò che è disegnato dietro, in un punto dello schermo
 The main scene is outside the project	La scena principale è fuori dal progetto
 The material’s own	Quella del materiale
 The model's name cannot be used in a project	Il nome del modello non può essere usato in un progetto
@@ -1073,6 +1078,7 @@ The picked nodes differ here	I nodi scelti sono diversi qui
 The place in the mesh	Il posto nella mesh
 The place in the pictures	Il posto nelle immagini
 The place in the world	Il posto nel mondo
+The place on the screen, from 0 to 1 from the top left	Il punto sullo schermo, da 0 a 1 dall’alto a sinistra
 The player could not be downloaded: {}	Non è stato possibile scaricare il lettore: {}
 The player is missing: {}	Manca il lettore: {}
 The player that arrived is damaged; try again	Il lettore è arrivato danneggiato; riprova

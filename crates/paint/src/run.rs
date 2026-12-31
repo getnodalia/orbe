@@ -23,6 +23,10 @@ pub struct Spot {
     pub origin: [f32; 3],
     /// How much of `uv` one pixel of its own picture takes.
     pub pixel: [f32; 2],
+    /// Where it is on the screen, from 0 to 1 from the top left.
+    pub screen: [f32; 2],
+    /// How many pixels the screen has.
+    pub screen_size: [f32; 2],
     /// Which way it faces.
     pub normal: [f32; 3],
     /// Towards the eye.
@@ -90,6 +94,8 @@ impl Values {
 
 /// Asked for in place of a picture's number, what is drawn without the paint.
 pub const OWN: usize = usize::MAX;
+/// Asked for in place of a picture's number, what is drawn behind, at a place of the screen.
+pub const BEHIND: usize = usize::MAX - 1;
 
 /// The colour of a picture at a place, as light, or as it is written when it has numbers.
 pub(crate) type Pictures<'a> = &'a dyn Fn(usize, [f32; 2]) -> [f32; 4];
@@ -199,6 +205,14 @@ pub(crate) fn run_step(
                 let [u, v] = spot.pixel;
                 [u, v, 0.0, 0.0]
             }
+            Input::Screen => {
+                let [x, y] = spot.screen;
+                [x, y, 0.0, 0.0]
+            }
+            Input::ScreenSize => {
+                let [x, y] = spot.screen_size;
+                [x, y, 0.0, 0.0]
+            }
             Input::Time => number(spot.time),
             Input::Place => four(spot.place),
             Input::World => four(spot.world),
@@ -255,6 +269,10 @@ pub(crate) fn run_step(
         Op::Own(at) => {
             let [u, v, ..] = reg(at);
             pictures(OWN, [finite(u), finite(v)])
+        }
+        Op::Behind(at) => {
+            let [x, y, ..] = reg(at);
+            pictures(BEHIND, [finite(x), finite(y)])
         }
     };
     // What a value does not have counts for nothing in a length.

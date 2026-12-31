@@ -21,10 +21,13 @@ struct Put {
 // is dyed with it.
 var<private> coat_under: vec4<f32> = vec4<f32>(1.0, 1.0, 1.0, 1.0);
 var<private> coat_pictured: bool = false;
+// Whether it is shown as it is, without light on it.
+var<private> coat_unlit: bool = false;
 
 fn coat_lay(color: vec4<f32>, flags: u32) {
     coat_under = color;
     coat_pictured = (flags & 1u) != 0u;
+    coat_unlit = (flags & 4u) != 0u;
     if (coat_pictured) { coat_pixel = 1.0 / vec2<f32>(textureDimensions(picture)); }
 }
 
@@ -145,10 +148,11 @@ impl Paints {
     }
 }
 
-/// What a painted surface is told, as the shader's `Coat`.
-pub(crate) fn coat_floats(coat: &Coat, time: f32) -> Vec<f32> {
+/// What a painted surface is told, as the shader's `Coat`: `clock` is the time, how many pixels
+/// wide the picture is and how many dots are drawn across each.
+pub(crate) fn coat_floats(coat: &Coat, [time, wide, dots]: [f32; 3]) -> Vec<f32> {
     let time = if time.is_finite() { time } else { 0.0 };
-    let mut out = vec![time, coat.left, 0.0, 0.0];
+    let mut out = vec![time, coat.left, wide, dots];
     out.extend(coat.values.all().iter().take(MAX_PARAMS).flatten());
     out.resize(4 + MAX_PARAMS * 4, 0.0);
     out
@@ -188,7 +192,7 @@ color = mix(color * c, hue(a, 1, 1), smooth(0, 1, wave)) + one(turn(uv, time)).r
 alpha = clamp(alpha * step(0.5, a) + odd)
 metallic = two(uv).b * metallic + steps
 roughness = clamp(more + kinds, 0, 1) * roughness
-glow = glow + c * fresnel(3) + vec4(p, 1).xyz * dot(view, bent)
+glow = glow + c * fresnel(3) + vec4(p, 1).xyz * dot(view, bent) + behind(screen + uv / screen_size)
 normal = normalize(normal + bent * 0.2)
 ";
     let examples = orbe_paint::EXAMPLES.map(|(_, source)| source);

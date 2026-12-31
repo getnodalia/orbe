@@ -460,6 +460,7 @@ Gears	Gänge
 General	Allgemein
 Give the layer a texture or a colour in the inspector	Gib der Ebene im Inspektor eine Textur oder Farbe
 Give the signal and the function a name	Gib dem Signal und der Funktion einen Namen
+Glass	Glas
 Glyphs (Layout Direction)	Glyphen (Layoutrichtung)
 Glyphs (Left-to-Right)	Glyphen (von links nach rechts)
 Glyphs (Right-to-Left)	Glyphen (von rechts nach links)
@@ -498,12 +499,14 @@ Hologram	Hologramm
 Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
 Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
+Hot air	Heiße Luft
 How far from zero	Der Abstand von null
 How far one is from the other	Der Abstand zwischen beiden
 How far the nearest of some strewn points is, from 0 to 1	Der Abstand zum nächsten von verstreuten Punkten, von 0 bis 1
 How far the surface goes from its place	Wie weit die Oberfläche sich von ihrer Stelle entfernt
 How long it is	Wie lang es ist
 How loud a bus is right now	Wie laut ein Bus gerade ist
+How many pixels the screen has	Wie viele Pixel der Bildschirm hat
 How much both go the same way	Wie sehr beide in dieselbe Richtung zeigen
 How much of a metal it is, from 0 to 1	Wie sehr es Metall ist, von 0 bis 1
 How much of it	Anteil
@@ -909,6 +912,7 @@ Scene file	Szenendatei
 Scene inside	Szene innerhalb
 Scene settings	Szeneneinstellungen
 Scenes to import	Zu importierende Szenen
+Screen filter	Bildschirmfilter
 Script	Skript
 Scroll Pans	Scrollen verschiebt
 Scroll Zooms	Scrollen zoomt
@@ -1060,6 +1064,7 @@ The host is gone	Der Host ist weg
 The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
 The lesser	Der kleinere Wert
 The light it gives off	Das Licht, das es abgibt
+The light of what is drawn behind, at a place of the screen	Das Licht dessen, was dahinter gezeichnet ist, an einer Stelle des Bildschirms
 The main scene is outside the project	Die Hauptszene liegt außerhalb des Projekts
 The material’s own	Das des Materials
 The model's name cannot be used in a project	Der Name des Modells kann nicht in einem Projekt verwendet werden
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Die gewählten Knoten unterscheiden sich hier
 The place in the mesh	Die Stelle im Netz
 The place in the pictures	Die Stelle in den Bildern
 The place in the world	Die Stelle in der Welt
+The place on the screen, from 0 to 1 from the top left	Die Stelle auf dem Bildschirm, von 0 bis 1 von oben links
 The player could not be downloaded: {}	Der Player konnte nicht geladen werden: {}
 The player is missing: {}	Der Player fehlt: {}
 The player that arrived is damaged; try again	Der Player kam beschädigt an; bitte erneut versuchen

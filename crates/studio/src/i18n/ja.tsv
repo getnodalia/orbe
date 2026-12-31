@@ -460,6 +460,7 @@ Gears	ギア
 General	一般
 Give the layer a texture or a colour in the inspector	インスペクターでレイヤーにテクスチャまたは色を設定
 Give the signal and the function a name	シグナルと関数に名前を付ける
+Glass	ガラス
 Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
 Glyphs (Right-to-Left)	グリフ（右から左）
@@ -498,12 +499,14 @@ Hologram	ホログラム
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
+Hot air	熱気
 How far from zero	0からの距離
 How far one is from the other	2つの間の距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
 How far the surface goes from its place	面を元の位置から動かす量
 How long it is	長さ
 How loud a bus is right now	今のバスの音の大きさ
+How many pixels the screen has	画面のピクセル数
 How much both go the same way	同じ向きにどれだけ近いか
 How much of a metal it is, from 0 to 1	どれだけ金属か(0〜1)
 How much of it	割合
@@ -909,6 +912,7 @@ Scene file	シーンファイル
 Scene inside	内部のシーン
 Scene settings	シーン設定
 Scenes to import	インポートするシーン
+Screen filter	画面フィルター
 Script	スクリプト
 Scroll Pans	スクロールで移動
 Scroll Zooms	スクロールでズーム
@@ -1060,6 +1064,7 @@ The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
 The lesser	小さいほう
 The light it gives off	放つ光
+The light of what is drawn behind, at a place of the screen	画面のある場所で、後ろに描かれているものの光
 The main scene is outside the project	メインシーンがプロジェクトの外にあります
 The material’s own	マテリアル自身のもの
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
@@ -1073,6 +1078,7 @@ The picked nodes differ here	選んだノードで値が異なります
 The place in the mesh	メッシュの中の位置
 The place in the pictures	画像の中の位置
 The place in the world	ワールドの中の位置
+The place on the screen, from 0 to 1 from the top left	画面上の場所（左上から 0～1）
 The player could not be downloaded: {}	プレーヤーをダウンロードできませんでした: {}
 The player is missing: {}	プレーヤーが見つかりません: {}
 The player that arrived is damaged; try again	届いたプレーヤーが壊れています。もう一度お試しください

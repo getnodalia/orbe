@@ -460,6 +460,7 @@ Gears	기어
 General	일반
 Give the layer a texture or a colour in the inspector	인스펙터에서 레이어에 텍스처나 색을 지정하세요
 Give the signal and the function a name	시그널과 함수에 이름을 지정하세요
+Glass	유리
 Glyphs (Layout Direction)	글리프 (레이아웃 방향)
 Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
 Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
@@ -498,12 +499,14 @@ Hologram	홀로그램
 Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
 Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
+Hot air	뜨거운 공기
 How far from zero	0에서 떨어진 거리
 How far one is from the other	둘 사이의 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
 How far the surface goes from its place	표면이 제자리에서 움직이는 거리
 How long it is	길이
 How loud a bus is right now	지금 버스의 소리 크기
+How many pixels the screen has	화면의 픽셀 수
 How much both go the same way	둘이 같은 방향인 정도
 How much of a metal it is, from 0 to 1	얼마나 금속인지, 0~1
 How much of it	비율
@@ -909,6 +912,7 @@ Scene file	씬 파일
 Scene inside	씬 내부
 Scene settings	씬 설정
 Scenes to import	가져올 씬
+Screen filter	화면 필터
 Script	스크립트
 Scroll Pans	스크롤은 이동
 Scroll Zooms	스크롤은 확대/축소
@@ -1060,6 +1064,7 @@ The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The lesser	더 작은 값
 The light it gives off	내는 빛
+The light of what is drawn behind, at a place of the screen	화면의 한 곳에서 뒤에 그려진 것의 빛
 The main scene is outside the project	메인 장면이 프로젝트 밖에 있습니다
 The material’s own	재질 자체의 것
 The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
@@ -1073,6 +1078,7 @@ The picked nodes differ here	선택한 노드의 값이 서로 다릅니다
 The place in the mesh	메시 속 위치
 The place in the pictures	그림 속 위치
 The place in the world	월드 속 위치
+The place on the screen, from 0 to 1 from the top left	화면에서의 위치, 왼쪽 위부터 0에서 1까지
 The player could not be downloaded: {}	플레이어를 내려받지 못했습니다: {}
 The player is missing: {}	재생기가 없습니다: {}
 The player that arrived is damaged; try again	플레이어가 손상된 채 도착했습니다. 다시 시도하세요

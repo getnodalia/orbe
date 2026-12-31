@@ -460,6 +460,7 @@ Gears	Trepte
 General	General
 Give the layer a texture or a colour in the inspector	Dă stratului o textură sau o culoare în inspector
 Give the signal and the function a name	Dă un nume semnalului și funcției
+Glass	Sticlă
 Glyphs (Layout Direction)	Glife (direcția de așezare)
 Glyphs (Left-to-Right)	Glife (stânga-dreapta)
 Glyphs (Right-to-Left)	Glife (dreapta-stânga)
@@ -498,12 +499,14 @@ Hologram	Hologramă
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
+Hot air	Aer fierbinte
 How far from zero	Cât de departe e de zero
 How far one is from the other	Cât de departe e unul de celălalt
 How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
 How far the surface goes from its place	Cât se îndepărtează suprafața de locul ei
 How long it is	Cât de lung este
 How loud a bus is right now	Cât de tare se aude o magistrală acum
+How many pixels the screen has	Câți pixeli are ecranul
 How much both go the same way	Cât de mult merg în aceeași direcție
 How much of a metal it is, from 0 to 1	Cât de metalic este, de la 0 la 1
 How much of it	Cât
@@ -909,6 +912,7 @@ Scene file	Fișier de scenă
 Scene inside	Scenă în interior
 Scene settings	Setările scenei
 Scenes to import	Scene de importat
+Screen filter	Filtru de ecran
 Script	Script
 Scroll Pans	Derularea mută vizualizarea
 Scroll Zooms	Derularea face zoom
@@ -1060,6 +1064,7 @@ The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
 The lesser	Cel mai mic
 The light it gives off	Lumina pe care o emite
+The light of what is drawn behind, at a place of the screen	Lumina a ceea ce e desenat în spate, într-un loc al ecranului
 The main scene is outside the project	Scena principală este în afara proiectului
 The material’s own	A materialului
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Nodurile alese diferă aici
 The place in the mesh	Locul în plasă
 The place in the pictures	Locul în imagini
 The place in the world	Locul în lume
+The place on the screen, from 0 to 1 from the top left	Locul de pe ecran, de la 0 la 1 din stânga sus
 The player could not be downloaded: {}	Playerul nu a putut fi descărcat: {}
 The player is missing: {}	Lipsește playerul: {}
 The player that arrived is damaged; try again	Playerul a ajuns deteriorat; încearcă din nou

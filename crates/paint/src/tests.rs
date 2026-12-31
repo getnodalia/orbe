@@ -18,6 +18,8 @@ fn spot() -> Spot {
         world: [4.0, 5.0, 6.0],
         origin: [3.0, 3.0, 3.0],
         pixel: [0.125, 0.25],
+        screen: [0.5, 0.25],
+        screen_size: [320.0, 200.0],
         normal: [0.0, 0.0, 1.0],
         view: [0.0, 0.6, 0.8],
         look: Look {
@@ -308,4 +310,25 @@ fn what_is_drawn_without_the_paint_can_be_read_elsewhere() {
     // Where a point goes is asked before anything is drawn.
     assert_eq!(fails("move = drawn(uv).xyz").0, 0);
     assert_eq!(fails("move = vec3(pixel, 0)").0, 0);
+}
+
+#[test]
+fn what_is_behind_can_be_read_at_any_place_of_the_screen() {
+    let p = paint("let there = screen + vec2(32, 20) / screen_size\ncolor = behind(there)");
+    let light = |i: usize, [x, y]: [f32; 2]| {
+        assert_eq!(i, BEHIND);
+        [x, y, 0.5, 9.0]
+    };
+    let [r, g, b] = p.look(&spot(), &Values::of(&p), &light).color;
+    near(r, 0.6);
+    near(g, 0.35);
+    near(b, 0.5);
+    assert!(p.sees_behind());
+    assert!(p.wgsl().contains("coat_behind(r"));
+    // Only what it uses counts.
+    assert!(!paint("let there = behind(screen)\ncolor = vec3(1, 1, 1)").sees_behind());
+    assert!(!paint("color = drawn(uv).xyz").sees_behind());
+    assert_eq!(fails("move = behind(uv)").0, 0);
+    assert_eq!(fails("move = vec3(screen, 0)").0, 0);
+    assert_eq!(fails("color = behind(world)").0, 2);
 }

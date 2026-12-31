@@ -460,6 +460,7 @@ Gears	Fokozatok
 General	Általános
 Give the layer a texture or a colour in the inspector	Adj a rétegnek textúrát vagy színt a vizsgálóban
 Give the signal and the function a name	Nevezd el a jelet és a függvényt
+Glass	Üveg
 Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
+Hot air	Forró levegő
 How far from zero	Milyen messze van a nullától
 How far one is from the other	Milyen messze van egyik a másiktól
 How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
 How far the surface goes from its place	Mennyire mozdul el a felület a helyéről
 How long it is	Milyen hosszú
 How loud a bus is right now	Milyen hangos most egy busz
+How many pixels the screen has	Hány képpontos a képernyő
 How much both go the same way	Mennyire mutatnak egy irányba
 How much of a metal it is, from 0 to 1	Mennyire fém, 0 és 1 között
 How much of it	Mennyi
@@ -909,6 +912,7 @@ Scene file	Jelenetfájl
 Scene inside	Jelenet belül
 Scene settings	Jelenetbeállítások
 Scenes to import	Importálandó jelenetek
+Screen filter	Képernyőszűrő
 Script	Szkript
 Scroll Pans	A görgetés mozgatja a nézetet
 Scroll Zooms	A görgetés nagyít
@@ -1060,6 +1064,7 @@ The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
 The lesser	A kisebb
 The light it gives off	A fény, amelyet kibocsát
+The light of what is drawn behind, at a place of the screen	A mögötte rajzoltak fénye a képernyő egy helyén
 The main scene is outside the project	A fő jelenet a projekten kívül van
 The material’s own	Az anyag sajátja
 The model's name cannot be used in a project	A modell neve nem használható projektben
@@ -1073,6 +1078,7 @@ The picked nodes differ here	A kijelölt csomópontok itt eltérnek
 The place in the mesh	A hely a hálóban
 The place in the pictures	A hely a képeken
 The place in the world	A hely a világban
+The place on the screen, from 0 to 1 from the top left	A hely a képernyőn, 0-tól 1-ig a bal felső saroktól
 The player could not be downloaded: {}	A lejátszó nem tölthető le: {}
 The player is missing: {}	Hiányzik a lejátszó: {}
 The player that arrived is damaged; try again	A lejátszó sérülten érkezett; próbálja újra

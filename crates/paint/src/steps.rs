@@ -32,11 +32,13 @@ pub(crate) enum Input {
     Metallic,
     Roughness,
     Glow,
+    Screen,
+    ScreenSize,
 }
 
 impl Input {
     /// Those a paint reads by name. The others are what an output is before it is set.
-    pub(crate) const NAMED: [(&'static str, Input); 7] = [
+    pub(crate) const NAMED: [(&'static str, Input); 9] = [
         ("uv", Input::Uv),
         ("time", Input::Time),
         ("place", Input::Place),
@@ -44,11 +46,13 @@ impl Input {
         ("origin", Input::Origin),
         ("pixel", Input::Pixel),
         ("view", Input::View),
+        ("screen", Input::Screen),
+        ("screen_size", Input::ScreenSize),
     ];
 
     pub(crate) fn kind(self) -> Kind {
         match self {
-            Input::Uv | Input::Pixel => Kind::Numbers(2),
+            Input::Uv | Input::Pixel | Input::Screen | Input::ScreenSize => Kind::Numbers(2),
             Input::Time | Input::Alpha | Input::Metallic | Input::Roughness => NUMBER,
             _ => THREE,
         }
@@ -223,6 +227,8 @@ pub(crate) enum Op {
     Picture(u8, Reg),
     /// What is drawn without the paint, at a place.
     Own(Reg),
+    /// What is drawn behind, at a place of the screen.
+    Behind(Reg),
 }
 
 /// Everything a step reads, at most four others.
@@ -238,6 +244,7 @@ pub(crate) fn reads(op: &Op) -> [Option<Reg>; 4] {
         | Op::Cells(a, _)
         | Op::Hue(a)
         | Op::Own(a)
+        | Op::Behind(a)
         | Op::Picture(_, a) => [Some(a), None, None, None],
         Op::Two(_, a, b) | Op::Dot(a, b) | Op::Cross(a, b) => [Some(a), Some(b), None, None],
         Op::Pick(a, b, c) => [Some(a), Some(b), Some(c), None],
@@ -252,7 +259,7 @@ pub(crate) fn cost(op: &Op) -> usize {
         Op::Clouds(_) => 64,
         Op::Cells(_, true) => 16,
         Op::Cells(_, false) => 48,
-        Op::Picture(..) | Op::Own(_) => 8,
+        Op::Picture(..) | Op::Own(_) | Op::Behind(_) => 8,
         _ => 1,
     }
 }

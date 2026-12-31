@@ -460,6 +460,7 @@ Gears	Vitesler
 General	Genel
 Give the layer a texture or a colour in the inspector	Müfettişte katmana bir doku veya renk verin
 Give the signal and the function a name	Sinyale ve işleve bir ad verin
+Glass	Cam
 Glyphs (Layout Direction)	Glifler (yerleşim yönü)
 Glyphs (Left-to-Right)	Glifler (soldan sağa)
 Glyphs (Right-to-Left)	Glifler (sağdan sola)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
+Hot air	Sıcak hava
 How far from zero	Sıfırdan ne kadar uzak
 How far one is from the other	Birinin diğerinden uzaklığı
 How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
 How far the surface goes from its place	Yüzeyin yerinden ne kadar uzaklaştığı
 How long it is	Ne kadar uzun
 How loud a bus is right now	Bir veri yolunun şu anki ses düzeyi
+How many pixels the screen has	Ekranın kaç pikseli olduğu
 How much both go the same way	İkisinin ne kadar aynı yöne baktığı
 How much of a metal it is, from 0 to 1	Ne kadar metal olduğu, 0 ile 1 arası
 How much of it	Ne kadar
@@ -909,6 +912,7 @@ Scene file	Sahne dosyası
 Scene inside	İçinde sahne
 Scene settings	Sahne ayarları
 Scenes to import	İçe aktarılacak sahneler
+Screen filter	Ekran filtresi
 Script	Betik
 Scroll Pans	Kaydırma ile kaydır
 Scroll Zooms	Kaydırma ile yakınlaştır
@@ -1060,6 +1064,7 @@ The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The lesser	Küçük olan
 The light it gives off	Yaydığı ışık
+The light of what is drawn behind, at a place of the screen	Arkada çizilenin ışığı, ekranın bir yerinde
 The main scene is outside the project	Ana sahne projenin dışında
 The material’s own	Malzemenin kendisininki
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Seçilen düğümler burada farklı
 The place in the mesh	Ağdaki yer
 The place in the pictures	Resimlerdeki yer
 The place in the world	Dünyadaki yer
+The place on the screen, from 0 to 1 from the top left	Ekrandaki yer, sol üstten 0’dan 1’e
 The player could not be downloaded: {}	Oynatıcı indirilemedi: {}
 The player is missing: {}	Oynatıcı eksik: {}
 The player that arrived is damaged; try again	Oynatıcı bozuk geldi; yeniden deneyin

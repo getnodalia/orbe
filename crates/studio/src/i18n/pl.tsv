@@ -460,6 +460,7 @@ Gears	Biegi
 General	Ogólne
 Give the layer a texture or a colour in the inspector	Nadaj warstwie teksturę lub kolor w inspektorze
 Give the signal and the function a name	Nadaj sygnałowi i funkcji nazwę
+Glass	Szkło
 Glyphs (Layout Direction)	Glify (kierunek układu)
 Glyphs (Left-to-Right)	Glify (od lewej do prawej)
 Glyphs (Right-to-Left)	Glify (od prawej do lewej)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Zmiana rozmiaru w poziomie
 Horizontal Split	Podział poziomy
 Host a game that others can join	Załóż grę, do której inni mogą dołączyć
+Hot air	Gorące powietrze
 How far from zero	Jak daleko od zera
 How far one is from the other	Jak daleko jedno jest od drugiego
 How far the nearest of some strewn points is, from 0 to 1	Odległość do najbliższego z rozrzuconych punktów, od 0 do 1
 How far the surface goes from its place	Jak daleko powierzchnia odchodzi od swojego miejsca
 How long it is	Jaka jest długość
 How loud a bus is right now	Jak głośna jest teraz szyna
+How many pixels the screen has	Ile pikseli ma ekran
 How much both go the same way	Na ile oba mają ten sam kierunek
 How much of a metal it is, from 0 to 1	Na ile jest metalem, od 0 do 1
 How much of it	Ile
@@ -909,6 +912,7 @@ Scene file	Plik sceny
 Scene inside	Scena wewnątrz
 Scene settings	Ustawienia sceny
 Scenes to import	Sceny do zaimportowania
+Screen filter	Filtr ekranu
 Script	Skrypt
 Scroll Pans	Przewijanie przesuwa
 Scroll Zooms	Przewijanie przybliża
@@ -1060,6 +1064,7 @@ The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
 The lesser	Mniejsze
 The light it gives off	Światło, które wydziela
+The light of what is drawn behind, at a place of the screen	Światło tego, co narysowano z tyłu, w danym miejscu ekranu
 The main scene is outside the project	Scena główna jest poza projektem
 The material’s own	Własne materiału
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Wybrane węzły różnią się tutaj
 The place in the mesh	Miejsce w siatce
 The place in the pictures	Miejsce na obrazach
 The place in the world	Miejsce w świecie
+The place on the screen, from 0 to 1 from the top left	Miejsce na ekranie, od 0 do 1 od lewego górnego rogu
 The player could not be downloaded: {}	Nie udało się pobrać odtwarzacza: {}
 The player is missing: {}	Brak odtwarzacza: {}
 The player that arrived is damaged; try again	Odtwarzacz dotarł uszkodzony; spróbuj ponownie

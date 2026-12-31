@@ -460,6 +460,7 @@ Gears	Marchas
 General	Geral
 Give the layer a texture or a colour in the inspector	Dê à camada uma textura ou cor no inspetor
 Give the signal and the function a name	Dê um nome ao sinal e à função
+Glass	Vidro
 Glyphs (Layout Direction)	Glifos (direção do layout)
 Glyphs (Left-to-Right)	Glifos (da esquerda para a direita)
 Glyphs (Right-to-Left)	Glifos (da direita para a esquerda)
@@ -498,12 +499,14 @@ Hologram	Holograma
 Horizontal Resize	Redimensionar horizontalmente
 Horizontal Split	Divisão horizontal
 Host a game that others can join	Hospedar um jogo em que outros podem entrar
+Hot air	Ar quente
 How far from zero	A distância até zero
 How far one is from the other	A distância de um ao outro
 How far the nearest of some strewn points is, from 0 to 1	A distância até o mais próximo de alguns pontos espalhados, de 0 a 1
 How far the surface goes from its place	Quanto a superfície se afasta do seu lugar
 How long it is	O comprimento
 How loud a bus is right now	O volume de um barramento agora
+How many pixels the screen has	Quantos pixels a tela tem
 How much both go the same way	Quanto os dois vão na mesma direção
 How much of a metal it is, from 0 to 1	Quanto é de metal, de 0 a 1
 How much of it	Quanto
@@ -909,6 +912,7 @@ Scene file	Arquivo de cena
 Scene inside	Cena dentro
 Scene settings	Configurações da cena
 Scenes to import	Cenas a importar
+Screen filter	Filtro de tela
 Script	Script
 Scroll Pans	Rolagem move
 Scroll Zooms	Rolagem dá zoom
@@ -1060,6 +1064,7 @@ The host is gone	O anfitrião se foi
 The layer holds no more tiles	A camada não comporta mais tiles
 The lesser	O menor
 The light it gives off	A luz que emite
+The light of what is drawn behind, at a place of the screen	A luz do que é desenhado atrás, em um lugar da tela
 The main scene is outside the project	A cena principal está fora do projeto
 The material’s own	A do material
 The model's name cannot be used in a project	O nome do modelo não pode ser usado em um projeto
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Os nós escolhidos diferem aqui
 The place in the mesh	O lugar na malha
 The place in the pictures	O lugar nas imagens
 The place in the world	O lugar no mundo
+The place on the screen, from 0 to 1 from the top left	O lugar na tela, de 0 a 1 a partir do canto superior esquerdo
 The player could not be downloaded: {}	Não foi possível baixar o reprodutor: {}
 The player is missing: {}	O player está faltando: {}
 The player that arrived is damaged; try again	O reprodutor chegou danificado; tente de novo

@@ -460,6 +460,7 @@ Gears	Gigi
 General	Umum
 Give the layer a texture or a colour in the inspector	Beri lapisan tekstur atau warna di inspektor
 Give the signal and the function a name	Beri nama sinyal dan fungsi
+Glass	Kaca
 Glyphs (Layout Direction)	Glif (Arah tata letak)
 Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
 Glyphs (Right-to-Left)	Glif (Kanan ke kiri)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
 Host a game that others can join	Buat game yang bisa diikuti orang lain
+Hot air	Udara panas
 How far from zero	Seberapa jauh dari nol
 How far one is from the other	Seberapa jauh satu dari yang lain
 How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
 How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
 How long it is	Seberapa panjang
 How loud a bus is right now	Seberapa keras bus saat ini
+How many pixels the screen has	Berapa piksel yang dimiliki layar
 How much both go the same way	Seberapa searah keduanya
 How much of a metal it is, from 0 to 1	Seberapa logam, dari 0 sampai 1
 How much of it	Seberapa banyak
@@ -909,6 +912,7 @@ Scene file	Berkas adegan
 Scene inside	Adegan di dalam
 Scene settings	Pengaturan adegan
 Scenes to import	Adegan yang akan diimpor
+Screen filter	Filter layar
 Script	Skrip
 Scroll Pans	Gulir menggeser
 Scroll Zooms	Gulir memperbesar
@@ -1060,6 +1064,7 @@ The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
 The lesser	Yang lebih kecil
 The light it gives off	Cahaya yang dipancarkan
+The light of what is drawn behind, at a place of the screen	Cahaya dari yang digambar di belakang, pada suatu tempat di layar
 The main scene is outside the project	Adegan utama berada di luar proyek
 The material’s own	Milik material
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Simpul yang dipilih berbeda di sini
 The place in the mesh	Tempat di mesh
 The place in the pictures	Tempat di gambar
 The place in the world	Tempat di dunia
+The place on the screen, from 0 to 1 from the top left	Tempat pada layar, dari 0 sampai 1 dari kiri atas
 The player could not be downloaded: {}	Pemutar tidak dapat diunduh: {}
 The player is missing: {}	Pemutar hilang: {}
 The player that arrived is damaged; try again	Pemutar tiba dalam keadaan rusak; coba lagi

@@ -253,6 +253,12 @@ pub struct DrawList {
 }
 
 impl DrawList {
+    /// Whether anything in it wears a paint that sees what is behind.
+    pub fn sees_behind(&self) -> bool {
+        let coats = self.items.iter().filter_map(|i| i.coat.as_ref());
+        coats.into_iter().any(|worn| worn.coat.sees_behind())
+    }
+
     /// The same picture with `density` pixels for each of the scene's: what a `width` by `height`
     /// image shows is then shown by one that many times larger.
     pub fn magnified(mut self, width: u32, height: u32, density: f32) -> DrawList {

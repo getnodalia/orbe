@@ -460,6 +460,7 @@ Gears	Brzine
 General	Opšte
 Give the layer a texture or a colour in the inspector	Dodijelite sloju teksturu ili boju u inspektoru
 Give the signal and the function a name	Dajte signalu i funkciji naziv
+Glass	Staklo
 Glyphs (Layout Direction)	Glifovi (smjer rasporeda)
 Glyphs (Left-to-Right)	Glifovi (lijevo prema desno)
 Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
+Hot air	Vreli zrak
 How far from zero	Koliko je daleko od nule
 How far one is from the other	Koliko je jedno udaljeno od drugog
 How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
 How far the surface goes from its place	Koliko se površina odmiče od svog mjesta
 How long it is	Koliko je dugo
 How loud a bus is right now	Koliko je sabirnica sada glasna
+How many pixels the screen has	Koliko piksela ima ekran
 How much both go the same way	Koliko oba idu u istom smjeru
 How much of a metal it is, from 0 to 1	Koliko je metal, od 0 do 1
 How much of it	Koliko
@@ -909,6 +912,7 @@ Scene file	Datoteka scene
 Scene inside	Scena unutra
 Scene settings	Postavke scene
 Scenes to import	Scene za uvoz
+Screen filter	Filter ekrana
 Script	Skripta
 Scroll Pans	Točkić pomjera prikaz
 Scroll Zooms	Točkić zumira
@@ -1060,6 +1064,7 @@ The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
 The lesser	Manje
 The light it gives off	Svjetlost koju daje
+The light of what is drawn behind, at a place of the screen	Svjetlo onoga što je nacrtano iza, na nekom mjestu ekrana
 The main scene is outside the project	Glavna scena je izvan projekta
 The material’s own	Ono od materijala
 The model's name cannot be used in a project	Naziv modela ne može se koristiti u projektu
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Odabrani čvorovi se ovdje razlikuju
 The place in the mesh	Mjesto u mreži
 The place in the pictures	Mjesto na slikama
 The place in the world	Mjesto u svijetu
+The place on the screen, from 0 to 1 from the top left	Mjesto na ekranu, od 0 do 1 od gornjeg lijevog ugla
 The player could not be downloaded: {}	Plejer se nije mogao preuzeti: {}
 The player is missing: {}	Nedostaje igrač: {}
 The player that arrived is damaged; try again	Plejer je stigao oštećen; pokušajte ponovo

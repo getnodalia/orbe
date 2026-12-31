@@ -460,6 +460,7 @@ Gears	Các số
 General	Chung
 Give the layer a texture or a colour in the inspector	Gán cho lớp một kết cấu hoặc màu trong trình kiểm tra
 Give the signal and the function a name	Đặt tên cho tín hiệu và hàm
+Glass	Kính
 Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
 Glyphs (Right-to-Left)	Glyph (phải sang trái)
@@ -498,12 +499,14 @@ Hologram	Ảnh nổi ba chiều
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
+Hot air	Khí nóng
 How far from zero	Cách số không bao xa
 How far one is from the other	Khoảng cách giữa hai điểm
 How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
 How far the surface goes from its place	Bề mặt rời khỏi chỗ của nó bao xa
 How long it is	Độ dài
 How loud a bus is right now	Bus đang to đến mức nào
+How many pixels the screen has	Màn hình có bao nhiêu điểm ảnh
 How much both go the same way	Hai hướng giống nhau đến mức nào
 How much of a metal it is, from 0 to 1	Độ kim loại, từ 0 đến 1
 How much of it	Bao nhiêu
@@ -909,6 +912,7 @@ Scene file	Tệp cảnh
 Scene inside	Cảnh bên trong
 Scene settings	Cài đặt cảnh
 Scenes to import	Cảnh cần nhập
+Screen filter	Bộ lọc màn hình
 Script	Script
 Scroll Pans	Cuộn để di chuyển khung nhìn
 Scroll Zooms	Cuộn để thu phóng
@@ -1060,6 +1064,7 @@ The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
 The lesser	Số nhỏ hơn
 The light it gives off	Ánh sáng nó phát ra
+The light of what is drawn behind, at a place of the screen	Ánh sáng của thứ được vẽ phía sau, tại một chỗ trên màn hình
 The main scene is outside the project	Cảnh chính nằm ngoài dự án
 The material’s own	Của chính vật liệu
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Các nút đã chọn khác nhau ở đây
 The place in the mesh	Vị trí trong lưới
 The place in the pictures	Vị trí trong hình
 The place in the world	Vị trí trong thế giới
+The place on the screen, from 0 to 1 from the top left	Vị trí trên màn hình, từ 0 đến 1 tính từ góc trên bên trái
 The player could not be downloaded: {}	Không tải được trình phát: {}
 The player is missing: {}	Thiếu trình phát: {}
 The player that arrived is damaged; try again	Trình phát đến nơi bị hỏng; hãy thử lại

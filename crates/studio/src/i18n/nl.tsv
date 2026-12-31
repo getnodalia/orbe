@@ -460,6 +460,7 @@ Gears	Versnellingen
 General	Algemeen
 Give the layer a texture or a colour in the inspector	Geef de laag een textuur of kleur in de inspecteur
 Give the signal and the function a name	Geef het signaal en de functie een naam
+Glass	Glas
 Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
 Glyphs (Right-to-Left)	Glyphs (rechts naar links)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+Hot air	Hete lucht
 How far from zero	Hoe ver van nul
 How far one is from the other	Hoe ver de een van de ander is
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
 How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
 How long it is	Hoe lang het is
 How loud a bus is right now	Hoe luid een bus nu is
+How many pixels the screen has	Hoeveel pixels het scherm heeft
 How much both go the same way	Hoezeer beide dezelfde kant op gaan
 How much of a metal it is, from 0 to 1	Hoezeer het metaal is, van 0 tot 1
 How much of it	Hoeveel
@@ -909,6 +912,7 @@ Scene file	Scènebestand
 Scene inside	Scène binnenin
 Scene settings	Scèneinstellingen
 Scenes to import	Te importeren scènes
+Screen filter	Schermfilter
 Script	Script
 Scroll Pans	Scrollen verschuift
 Scroll Zooms	Scrollen zoomt
@@ -1060,6 +1064,7 @@ The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
 The lesser	De kleinste
 The light it gives off	Het licht dat het geeft
+The light of what is drawn behind, at a place of the screen	Het licht van wat erachter is getekend, op een plek van het scherm
 The main scene is outside the project	De hoofdscène ligt buiten het project
 The material’s own	Die van het materiaal
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
@@ -1073,6 +1078,7 @@ The picked nodes differ here	De gekozen knopen verschillen hier
 The place in the mesh	De plek in de mesh
 The place in the pictures	De plek in de afbeeldingen
 The place in the world	De plek in de wereld
+The place on the screen, from 0 to 1 from the top left	De plek op het scherm, van 0 tot 1 vanaf linksboven
 The player could not be downloaded: {}	De speler kon niet worden gedownload: {}
 The player is missing: {}	De speler ontbreekt: {}
 The player that arrived is damaged; try again	De speler is beschadigd aangekomen; probeer het opnieuw

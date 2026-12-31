@@ -3191,10 +3191,13 @@ dependencies = [
  "eframe",
  "egui",
  "nodalia-arco",
+ "orbe-core",
  "orbe-gpu",
  "orbe-math",
+ "orbe-paint",
  "orbe-render",
  "orbe-render3d",
+ "orbe-scene",
  "web-sys",
 ]
 

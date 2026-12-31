@@ -460,6 +460,7 @@ Gears	檔位
 General	一般
 Give the layer a texture or a colour in the inspector	在檢查器中為圖層設定紋理或顏色
 Give the signal and the function a name	為訊號與函式命名
+Glass	玻璃
 Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（由左至右）
 Glyphs (Right-to-Left)	字形（由右至左）
@@ -498,12 +499,14 @@ Hologram	全像影像
 Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
 Host a game that others can join	建立可供他人加入的遊戲
+Hot air	熱氣
 How far from zero	離零有多遠
 How far one is from the other	兩者之間的距離
 How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
 How far the surface goes from its place	表面離開原位的距離
 How long it is	長度
 How loud a bus is right now	匯流排此刻的響度
+How many pixels the screen has	螢幕有多少像素
 How much both go the same way	兩者同向的程度
 How much of a metal it is, from 0 to 1	金屬程度，0 到 1
 How much of it	多少
@@ -909,6 +912,7 @@ Scene file	場景檔案
 Scene inside	場景內
 Scene settings	場景設定
 Scenes to import	要匯入的場景
+Screen filter	螢幕濾鏡
 Script	腳本
 Scroll Pans	捲動平移
 Scroll Zooms	捲動縮放
@@ -1060,6 +1064,7 @@ The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
 The lesser	較小者
 The light it gives off	它發出的光
+The light of what is drawn behind, at a place of the screen	螢幕某處後方所繪內容的光
 The main scene is outside the project	主場景位於專案之外
 The material’s own	材質自帶的
 The model's name cannot be used in a project	模型名稱不能在專案中使用
@@ -1073,6 +1078,7 @@ The picked nodes differ here	所選節點在此處不同
 The place in the mesh	在網格中的位置
 The place in the pictures	在圖片中的位置
 The place in the world	在世界中的位置
+The place on the screen, from 0 to 1 from the top left	在螢幕上的位置，從左上角起為 0 到 1
 The player could not be downloaded: {}	無法下載播放器：{}
 The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已損壞，請重試

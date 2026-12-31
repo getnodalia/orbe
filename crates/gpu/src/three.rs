@@ -151,6 +151,9 @@ fn fs_seen(v: ShadowOut, @builtin(front_facing) front: bool) {
 @fragment
 fn fs_main(v: ShadowOut) { cut(v); }
 
+// A light sees nothing behind.
+//+ fn coat_behind(at: vec2<f32>) -> vec3<f32> { return vec3<f32>(0.0); }
+
 // Holes cut out of a picture let the light through.
 fn cut(v: ShadowOut) {
     var least = v.surface.z;
@@ -242,6 +245,8 @@ struct Frame {
 // Depths are read through it: WebGL takes a depth texture that is read without a sampler for an
 // unfinished one, and every depth would come out the same.
 @group(0) @binding(8) var exact: sampler;
+// What is drawn before the see-through things, for the paints that see it.
+@group(0) @binding(9) var behind_map: texture_2d<f32>;
 
 // The depth the camera saw at a dot of the picture.
 fn depth_seen(at: vec2<f32>) -> f32 {
@@ -848,6 +853,41 @@ fn tonemap(x: vec3<f32>) -> vec3<f32> {
     return x;
 }
 
+// The root above zero of `a x² + b x - c`.
+fn root(a: vec3<f32>, b: vec3<f32>, c: vec3<f32>) -> vec3<f32> {
+    return max((sqrt(max(b * b + 4.0 * a * c, vec3<f32>(0.0))) - b) / (2.0 * a), vec3<f32>(0.0));
+}
+// As `orbe_render3d::Tonemap::invert`.
+fn tonemap_undone(shown: vec3<f32>) -> vec3<f32> {
+    let mode = u32(frame.count.z);
+    let y = clamp(shown, vec3<f32>(0.0), vec3<f32>(1.0));
+    if (mode == 1u) {
+        let less = min(y, vec3<f32>(0.999));
+        return less / (vec3<f32>(1.0) - less);
+    }
+    if (mode == 2u) {
+        let v = y * filmic(vec3<f32>(11.2)).x + 0.02 / 0.3;
+        return root(0.15 - 0.15 * v, 0.05 - 0.5 * v, 0.06 * v - 0.004) * 0.5;
+    }
+    if (mode == 3u) { return root(2.51 - 2.43 * y, 0.03 - 0.59 * y, 0.14 * y); }
+    return y;
+}
+// The light behind a place of the screen, as it has to be for the surface to show it as it was.
+//+ fn coat_behind(at: vec2<f32>) -> vec3<f32> {
+//+     let dims = vec2<i32>(textureDimensions(behind_map));
+//+     let g = clamp(at, vec2<f32>(0.0), vec2<f32>(1.0)) * vec2<f32>(dims) - 0.5;
+//+     let base = floor(g);
+//+     let w = g - base;
+//+     let p = vec2<i32>(base);
+//+     let one = vec2<i32>(1, 0);
+//+     let top = mix(texel(behind_map, p, dims), texel(behind_map, p + one.xy, dims), w.x);
+//+     let low = mix(texel(behind_map, p + one.yx, dims), texel(behind_map, p + one.xx, dims), w.x);
+//+     let light = mix(top, low, w.y).rgb;
+//+     if (coat_unlit) { return light; }
+//+     if (!(frame.count.y > 0.0)) { return vec3<f32>(0.0); }
+//+     return tonemap_undone(light) / frame.count.y;
+//+ }
+
 // A surface's light in the fog, times its alpha when it is see-through.
 fn laid(rgb: vec3<f32>, position: vec3<f32>, alpha: f32, flags: u32) -> vec4<f32> {
     if ((flags & 64u) == 0u) { return vec4<f32>(fogged(rgb, position), 1.0); }
@@ -944,6 +984,9 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     var light = object.emission.rgb;
     if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
     //+ coat_lay(object.albedo, flags);
+    //+ let p = frame.projection;
+    //+ coat_screen_size = vec2<f32>(coat.clock.z, round(coat.clock.z * p.x / p.y));
+    //+ coat_screen = v.clip.xy / (coat_screen_size * coat.clock.w);
     //+ let look = coat_look(CoatIn(v.uv, v.place, v.still, v.origin, n, view, albedo, alpha,
     //+     metallic, roughness, light));
     //+ albedo = look.color;
@@ -1440,6 +1483,14 @@ impl Pipelines {
                     8,
                     wgpu::ShaderStages::FRAGMENT,
                     wgpu::BindingType::Sampler(wgpu::SamplerBindingType::NonFiltering),
+                ),
+                entry(
+                    9,
+                    wgpu::ShaderStages::FRAGMENT,
+                    texture(
+                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureViewDimension::D2,
+                    ),
                 ),
             ],
         );
@@ -2019,13 +2070,13 @@ impl Gpu {
         &self,
         cache: &mut Cache,
         (coat, mesh): (&Coat, &Arc<Mesh>),
-        time: f32,
+        clock: [f32; 3],
         parts: &[Part],
     ) -> Result<Laid, GpuError> {
         let uniform = self.buffer(
             "orbe 3d paint",
             wgpu::BufferUsages::UNIFORM,
-            &bytes(&coat_floats(coat, time)),
+            &bytes(&coat_floats(coat, clock)),
         );
         let mut views = Vec::with_capacity(coat.pictures.len());
         for picture in &coat.pictures {
@@ -2416,13 +2467,30 @@ impl Gpu {
         let nothing = target(1, 1, COLOR_FORMAT, drawn_usage);
         let [plain, nothing] =
             [plain, nothing].map(|t| t.create_view(&wgpu::TextureViewDescriptor::default()));
+        // What is behind the see-through things, when a paint looks at it.
+        let looks = frame.is_some()
+            && (scene.objects.iter())
+                .any(|o| o.skin.coat.as_ref().is_some_and(|coat| coat.sees_behind()));
+        let behind = looks.then(|| {
+            let usage = drawn_usage | wgpu::TextureUsages::COPY_DST;
+            target(width, height, COLOR_FORMAT, usage)
+        });
+        let behind_view = behind.as_ref().map_or_else(
+            || nothing.clone(),
+            |t| t.create_view(&wgpu::TextureViewDescriptor::default()),
+        );
         let frame_groups = frame.map(|floats| {
             let uniform = self.buffer(
                 "orbe 3d frame",
                 wgpu::BufferUsages::UNIFORM,
                 &bytes(&floats),
             );
-            [&plain, &nothing].map(|plain| {
+            let seen_by = [
+                (&plain, &nothing),
+                (&nothing, &nothing),
+                (&plain, &behind_view),
+            ];
+            seen_by.map(|(plain, behind)| {
                 device.create_bind_group(&wgpu::BindGroupDescriptor {
                     label: Some("orbe 3d frame"),
                     layout: &self.space.layouts.frame,
@@ -2462,6 +2530,10 @@ impl Gpu {
                         wgpu::BindGroupEntry {
                             binding: 8,
                             resource: wgpu::BindingResource::Sampler(&self.space.exact),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 9,
+                            resource: wgpu::BindingResource::TextureView(behind),
                         },
                     ],
                 })
@@ -2523,7 +2595,8 @@ impl Gpu {
                                     parts.push(Part::Bare);
                                 }
                                 let of = (&**coat, &object.mesh);
-                                Some(self.laid(&mut cache, of, scene.time, &parts)?)
+                                let clock = [scene.time, width as f32, samples as f32];
+                                Some(self.laid(&mut cache, of, clock, &parts)?)
                             }
                             None => None,
                         };
@@ -2633,7 +2706,7 @@ impl Gpu {
                 }
             }
         }
-        if let (true, Some([_, group]), Some(each)) = (mirrors, &frame_groups, &each) {
+        if let (true, Some([_, group, _]), Some(each)) = (mirrors, &frame_groups, &each) {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("orbe 3d bare"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -2665,7 +2738,30 @@ impl Gpu {
                 batch.draw(&mut pass, pipeline, to_clip.as_ref(), |o| o.seen_by(sees));
             }
         }
-        {
+        // What sees behind it is drawn once the solid things are, so the work is cut there.
+        let solid = draws.partition_point(|b| b.blend == Blend::Opaque);
+        let (first, last) = draws.split_at(if looks { solid } else { draws.len() });
+        let background = wgpu::Color {
+            r: premul(clear.r),
+            g: premul(clear.g),
+            b: premul(clear.b),
+            a: f64::from(alpha),
+        };
+        for (batches, again) in [(first, false), (last, true)] {
+            if again {
+                let Some(behind) = &behind else { break };
+                if twice {
+                    self.halve(&mut encoder, &color_view, &behind_view);
+                } else {
+                    let (from, to) = (color.as_image_copy(), behind.as_image_copy());
+                    encoder.copy_texture_to_texture(from, to, color.size());
+                }
+            }
+            let (load, load_depth) = if again {
+                (wgpu::LoadOp::Load, wgpu::LoadOp::Load)
+            } else {
+                (wgpu::LoadOp::Clear(background), wgpu::LoadOp::Clear(1.0))
+            };
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("orbe 3d"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -2673,20 +2769,19 @@ impl Gpu {
                     depth_slice: None,
                     resolve_target: None,
                     ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color {
-                            r: premul(clear.r),
-                            g: premul(clear.g),
-                            b: premul(clear.b),
-                            a: f64::from(alpha),
-                        }),
+                        load,
                         store: wgpu::StoreOp::Store,
                     },
                 })],
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                     view: &depth_view,
                     depth_ops: Some(wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(1.0),
-                        store: wgpu::StoreOp::Discard,
+                        load: load_depth,
+                        store: if looks && !again {
+                            wgpu::StoreOp::Store
+                        } else {
+                            wgpu::StoreOp::Discard
+                        },
                     }),
                     stencil_ops: None,
                 }),
@@ -2694,8 +2789,9 @@ impl Gpu {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            if let Some([frame_group, _]) = &frame_groups {
-                if scene.environment.sky.is_some() {
+            if let Some([frame_group, _, seeing]) = &frame_groups {
+                let frame_group = if again { seeing } else { frame_group };
+                if scene.environment.sky.is_some() && !again {
                     pass.set_pipeline(&self.space.sky);
                     pass.set_bind_group(0, frame_group, &[]);
                     pass.draw(0..3, 0..1);
@@ -2705,7 +2801,7 @@ impl Gpu {
                     pass.set_vertex_buffer(1, each.slice(..));
                 }
                 let mut pass = Pass { pass, now: None };
-                for batch in &draws {
+                for batch in batches {
                     let pipeline = batch.pipeline(&self.space, Part::of(batch.blend));
                     batch.draw(&mut pass, pipeline, to_clip.as_ref(), |o| o.seen_by(sees));
                 }
@@ -2717,47 +2813,48 @@ impl Gpu {
                 texture: color,
             });
         }
-        let resolved = target(
-            width,
-            height,
-            COLOR_FORMAT,
-            wgpu::TextureUsages::RENDER_ATTACHMENT
-                | wgpu::TextureUsages::COPY_SRC
-                | wgpu::TextureUsages::TEXTURE_BINDING,
-        );
+        let resolved = target(width, height, COLOR_FORMAT, drawn_usage);
         let resolved_view = resolved.create_view(&wgpu::TextureViewDescriptor::default());
-        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("orbe 3d resolve"),
-            layout: &self.space.resolve.get_bind_group_layout(0),
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::TextureView(&color_view),
-            }],
-        });
-        {
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("orbe 3d resolve"),
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &resolved_view,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                        store: wgpu::StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: None,
-                timestamp_writes: None,
-                occlusion_query_set: None,
-                multiview_mask: None,
-            });
-            pass.set_pipeline(&self.space.resolve);
-            pass.set_bind_group(0, &group, &[]);
-            pass.draw(0..3, 0..1);
-        }
+        self.halve(&mut encoder, &color_view, &resolved_view);
         Ok(Drawn {
             encoder,
             texture: resolved,
         })
+    }
+
+    /// Draws a picture at half its size, each dot the mean of four.
+    fn halve(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        from: &wgpu::TextureView,
+        to: &wgpu::TextureView,
+    ) {
+        let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("orbe 3d resolve"),
+            layout: &self.space.resolve.get_bind_group_layout(0),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(from),
+            }],
+        });
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("orbe 3d resolve"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: to,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            depth_stencil_attachment: None,
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+        pass.set_pipeline(&self.space.resolve);
+        pass.set_bind_group(0, &group, &[]);
+        pass.draw(0..3, 0..1);
     }
 }

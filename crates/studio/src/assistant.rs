@@ -393,11 +393,15 @@ impl Studio {
             Probes::default().look(&mut scene, When::Now);
             let mut image =
                 orbe_render3d::render3d(&scene, width, height, clear).map_err(|e| e.to_string())?;
-            let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
-            let menus =
-                orbe_render::render(&list, width, height, nothing).map_err(|e| e.to_string())?;
-            image.lay(&menus);
-            image
+            if list.sees_behind() {
+                orbe_render::render_on(&list, &image).map_err(|e| e.to_string())?
+            } else {
+                let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+                let menus = orbe_render::render(&list, width, height, nothing)
+                    .map_err(|e| e.to_string())?;
+                image.lay(&menus);
+                image
+            }
         } else {
             orbe_render::render(&list, width, height, clear).map_err(|e| e.to_string())?
         };

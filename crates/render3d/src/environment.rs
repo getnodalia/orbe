@@ -73,6 +73,9 @@ pub struct Glow {
     pub threshold: f32,
 }
 
+/// What Hable's curve makes of the light that is to be white.
+const FILMIC_WHITE: f32 = 0.725129;
+
 /// How light brighter than white is brought into the picture (`tonemap_mode`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tonemap {
@@ -111,6 +114,25 @@ impl Tonemap {
                 curve(x * 2.0) / curve(11.2)
             }
             Tonemap::Aces => (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14),
+        }
+    }
+
+    /// The light that the picture shows as `y`: the other way of `apply`.
+    pub fn invert(self, y: f32) -> f32 {
+        let y = y.clamp(0.0, 1.0);
+        // The root above zero of `a x² + b x - c`.
+        let root = |a: f32, b: f32, c: f32| ((b * b + 4.0 * a * c).max(0.0).sqrt() - b) / (2.0 * a);
+        match self {
+            Tonemap::Linear => y,
+            Tonemap::Reinhard => {
+                let y = y.min(0.999);
+                y / (1.0 - y)
+            }
+            Tonemap::Filmic => {
+                let y = y * FILMIC_WHITE + 0.02 / 0.3;
+                root(0.15 - 0.15 * y, 0.05 - 0.5 * y, 0.06 * y - 0.004).max(0.0) * 0.5
+            }
+            Tonemap::Aces => root(2.51 - 2.43 * y, 0.03 - 0.59 * y, 0.14 * y).max(0.0),
         }
     }
 }
@@ -248,5 +270,21 @@ mod tests {
             assert!(curve.apply(1.0) < 1.0, "{curve:?}");
         }
         assert_eq!(Tonemap::Linear.apply(2.0), 2.0);
+    }
+
+    #[test]
+    fn a_tone_curve_can_be_undone() {
+        for curve in [
+            Tonemap::Linear,
+            Tonemap::Reinhard,
+            Tonemap::Filmic,
+            Tonemap::Aces,
+        ] {
+            for x in [0.0, 0.02, 0.2, 0.5, 0.9] {
+                let back = curve.invert(curve.apply(x));
+                assert!((back - x).abs() < 0.002, "{curve:?} {x} {back}");
+            }
+            assert!(curve.invert(1.0).is_finite());
+        }
     }
 }

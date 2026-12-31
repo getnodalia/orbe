@@ -399,6 +399,58 @@ fn a_paint_that_says_how_much_there_is_lets_what_is_behind_through() {
 }
 
 #[test]
+fn a_paint_shows_what_is_behind_as_it_was_whatever_the_picture_makes_of_light() {
+    let mut models = Models::default();
+    models.insert(
+        "a.paint",
+        paint("color = vec3(0, 0, 0)\nglow = behind(screen)"),
+    );
+    models.insert("b.paint", paint("color = behind(screen)"));
+    let look = |file: &str, tonemap, exposure| {
+        let mut t = worn(&[
+            ("paint", Variant::from(file)),
+            ("metallic", Variant::Float(1.0)),
+            ("roughness", Variant::Float(1.0)),
+            ("alpha_mode", Variant::from("opaque")),
+            ("unlit", Variant::Bool(file == "b.paint")),
+        ]);
+        let ball = t.add_child(t.root(), "Ball", "MeshInstance3D").unwrap();
+        t.set_property(ball, "mesh", Variant::from("sphere"))
+            .unwrap();
+        t.set_property(ball, "position", Variant::Vec3(Vec3::new(0.3, 0.2, -2.0)))
+            .unwrap();
+        let mut scene = build_scene3d_with(&t, &models);
+        assert_eq!(scene.objects[0].skin.blend, orbe_render3d::Blend::Mix);
+        scene.objects[1].material.emission = Color::new(0.5, 0.2, 0.05, 1.0);
+        scene.lights.clear();
+        scene.ambient = Color::new(0.0, 0.0, 0.0, 1.0);
+        scene.environment.tonemap = tonemap;
+        scene.environment.exposure = exposure;
+        scene.camera = Some(Camera3d {
+            world: orbe_math::Mat4::from_translation(Vec3::new(0.0, 0.0, 3.0)),
+            ..Camera3d::default()
+        });
+        let clear = Color::new(0.02, 0.05, 0.2, 1.0);
+        let with = render3d(&scene, 48, 48, clear).unwrap();
+        scene.objects.remove(0);
+        (with, render3d(&scene, 48, 48, clear).unwrap())
+    };
+    use orbe_render3d::Tonemap::{Aces, Filmic, Linear, Reinhard};
+    for tonemap in [Linear, Reinhard, Filmic, Aces] {
+        for (file, exposure) in [("a.paint", 1.0), ("a.paint", 1.6), ("b.paint", 1.6)] {
+            let (with, without) = look(file, tonemap, exposure);
+            let pairs = with.pixels().iter().zip(without.pixels());
+            let off = pairs.filter(|(a, b)| a.abs_diff(**b) > 2).count();
+            // Only the edges of the ball, which are a little softer behind it.
+            assert!(off < 48 * 48 / 4, "{file} {tonemap:?}: {off}");
+        }
+    }
+    // No light at all is no trouble.
+    let (dark, _) = look("a.paint", Aces, 0.0);
+    assert_eq!(dark.pixel(24, 24), Some([0, 0, 0, 255]));
+}
+
+#[test]
 fn a_moved_surface_faces_where_it_was_taken() {
     // A floor that climbs as it goes to the right turns to the left.
     let mut models = Models::default();

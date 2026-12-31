@@ -460,6 +460,7 @@ Gears	Gear
 General	Generelt
 Give the layer a texture or a colour in the inspector	Giv laget en tekstur eller farve i inspektøren
 Give the signal and the function a name	Giv signalet og funktionen et navn
+Glass	Glas
 Glyphs (Layout Direction)	Glyffer (layoutretning)
 Glyphs (Left-to-Right)	Glyffer (venstre mod højre)
 Glyphs (Right-to-Left)	Glyffer (højre mod venstre)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Vandret størrelsesændring
 Horizontal Split	Vandret opdeling
 Host a game that others can join	Vær vært for et spil, andre kan være med i
+Hot air	Varm luft
 How far from zero	Hvor langt fra nul
 How far one is from the other	Hvor langt den ene er fra den anden
 How far the nearest of some strewn points is, from 0 to 1	Afstanden til det nærmeste af nogle spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overfladen går fra sit sted
 How long it is	Hvor lang den er
 How loud a bus is right now	Hvor højt en bus lyder lige nu
+How many pixels the screen has	Hvor mange pixels skærmen har
 How much both go the same way	Hvor meget begge peger samme vej
 How much of a metal it is, from 0 to 1	Hvor meget metal det er, fra 0 til 1
 How much of it	Hvor meget
@@ -909,6 +912,7 @@ Scene file	Scenefil
 Scene inside	Scene indeni
 Scene settings	Sceneindstillinger
 Scenes to import	Scener at importere
+Screen filter	Skærmfilter
 Script	Script
 Scroll Pans	Rulning panorerer
 Scroll Zooms	Rulning zoomer
@@ -1060,6 +1064,7 @@ The host is gone	Værten er væk
 The layer holds no more tiles	Laget har ikke flere fliser
 The lesser	Den mindste
 The light it gives off	Lyset den udsender
+The light of what is drawn behind, at a place of the screen	Lyset af det, der er tegnet bagved, på et sted på skærmen
 The main scene is outside the project	Hovedscenen ligger uden for projektet
 The material’s own	Materialets eget
 The model's name cannot be used in a project	Modellens navn kan ikke bruges i et projekt
@@ -1073,6 +1078,7 @@ The picked nodes differ here	De valgte knuder er forskellige her
 The place in the mesh	Stedet i nettet
 The place in the pictures	Stedet i billederne
 The place in the world	Stedet i verden
+The place on the screen, from 0 to 1 from the top left	Stedet på skærmen, fra 0 til 1 fra øverst til venstre
 The player could not be downloaded: {}	Afspilleren kunne ikke hentes: {}
 The player is missing: {}	Afspilleren mangler: {}
 The player that arrived is damaged; try again	Afspilleren kom beskadiget frem; prøv igen

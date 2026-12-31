@@ -460,6 +460,7 @@ Gears	Vaihteet
 General	Yleiset
 Give the layer a texture or a colour in the inspector	Anna tasolle tekstuuri tai väri tarkastajassa
 Give the signal and the function a name	Anna signaalille ja funktiolle nimi
+Glass	Lasi
 Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
 Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
@@ -498,12 +499,14 @@ Hologram	Hologrammi
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
+Hot air	Kuuma ilma
 How far from zero	Etäisyys nollasta
 How far one is from the other	Kuinka kaukana toinen on toisesta
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
 How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
 How long it is	Kuinka pitkä se on
 How loud a bus is right now	Kuinka kovaa väylä soi juuri nyt
+How many pixels the screen has	Kuinka monta pikseliä näytössä on
 How much both go the same way	Kuinka paljon ne osoittavat samaan suuntaan
 How much of a metal it is, from 0 to 1	Kuinka metallinen se on, 0–1
 How much of it	Kuinka paljon
@@ -909,6 +912,7 @@ Scene file	Kohtaustiedosto
 Scene inside	Kohtaus sisällä
 Scene settings	Kohtauksen asetukset
 Scenes to import	Tuotavat kohtaukset
+Screen filter	Näyttösuodatin
 Script	Skripti
 Scroll Pans	Vieritys siirtää näkymää
 Scroll Zooms	Vieritys zoomaa
@@ -1060,6 +1064,7 @@ The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
 The lesser	Pienempi
 The light it gives off	Valo, jota se antaa
+The light of what is drawn behind, at a place of the screen	Taakse piirretyn valo jossakin näytön kohdassa
 The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
 The material’s own	Materiaalin oma
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Valitut solmut eroavat tässä
 The place in the mesh	Paikka verkossa
 The place in the pictures	Paikka kuvissa
 The place in the world	Paikka maailmassa
+The place on the screen, from 0 to 1 from the top left	Paikka näytöllä, 0–1 vasemmasta yläkulmasta
 The player could not be downloaded: {}	Soitinta ei voitu ladata: {}
 The player is missing: {}	Soitin puuttuu: {}
 The player that arrived is damaged; try again	Soitin saapui vioittuneena; yritä uudelleen

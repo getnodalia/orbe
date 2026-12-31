@@ -35,7 +35,7 @@ mod steps;
 pub use card::{FUNCTIONS, GROUP, LINES, NAMES};
 pub use flat::in_pixels;
 pub use messages::MESSAGES;
-pub use run::{Look, Spot, Values, OWN};
+pub use run::{Look, Spot, Values, BEHIND, OWN};
 pub use steps::{Output, Param, ParamKind, Picture};
 
 use std::fmt;
@@ -154,9 +154,18 @@ impl Paint {
             .any(|s| s.op == steps::Op::Input(steps::Input::Time))
     }
 
+    /// Whether it reads what is drawn behind it, which has to be there first.
+    pub fn sees_behind(&self) -> bool {
+        self.looking
+            .iter()
+            .filter_map(|r| self.steps.get(*r as usize))
+            .any(|s| matches!(s.op, steps::Op::Behind(_)))
+    }
+
     /// Its functions for the graphics card: `coat_move`, `coat_alpha` and `coat_look`, each from
     /// a `CoatIn`. They use what the shader around them has: the
-    /// `sample` of a picture, and `coat_own`, what is drawn at a place without the paint.
+    /// `sample` of a picture, `coat_own`, what is drawn at a place without the paint, and
+    /// `coat_behind`, the light behind a place of the screen.
     pub fn wgsl(&self) -> &str {
         &self.wgsl
     }
@@ -181,7 +190,7 @@ glow = tint * fresnel(3)
 ";
 
 /// Paints to begin with, each with its name.
-pub const EXAMPLES: [(&str, &str); 10] = [
+pub const EXAMPLES: [(&str, &str); 13] = [
     ("Clouds", STARTER),
     ("Water", include_str!("examples/water.paint")),
     ("Lava", include_str!("examples/lava.paint")),
@@ -192,6 +201,9 @@ pub const EXAMPLES: [(&str, &str); 10] = [
     ("Outline", include_str!("examples/outline.paint")),
     ("Ripples", include_str!("examples/ripples.paint")),
     ("Flash", include_str!("examples/flash.paint")),
+    ("Glass", include_str!("examples/glass.paint")),
+    ("Hot air", include_str!("examples/haze.paint")),
+    ("Screen filter", include_str!("examples/filter.paint")),
 ];
 
 #[cfg(test)]

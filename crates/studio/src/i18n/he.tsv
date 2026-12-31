@@ -460,6 +460,7 @@ Gears	הילוכים
 General	כללי
 Give the layer a texture or a colour in the inspector	תנו לשכבה מרקם או צבע במפקח
 Give the signal and the function a name	תנו שם לאות ולפונקציה
+Glass	זכוכית
 Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
 Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
@@ -498,12 +499,14 @@ Hologram	הולוגרמה
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
+Hot air	אוויר חם
 How far from zero	המרחק מאפס
 How far one is from the other	המרחק של האחד מהשני
 How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
 How far the surface goes from its place	כמה המשטח זז ממקומו
 How long it is	האורך שלו
 How loud a bus is right now	עוצמת הערוץ כרגע
+How many pixels the screen has	כמה פיקסלים יש למסך
 How much both go the same way	עד כמה שניהם באותו כיוון
 How much of a metal it is, from 0 to 1	עד כמה הוא מתכת, מ-0 עד 1
 How much of it	כמה
@@ -909,6 +912,7 @@ Scene file	קובץ סצנה
 Scene inside	סצנה בתוך
 Scene settings	הגדרות הסצנה
 Scenes to import	סצנות לייבוא
+Screen filter	מסנן מסך
 Script	סקריפט
 Scroll Pans	גלילה מזיזה את התצוגה
 Scroll Zooms	גלילה מגדילה
@@ -1060,6 +1064,7 @@ The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
 The lesser	הקטן מביניהם
 The light it gives off	האור שהוא פולט
+The light of what is drawn behind, at a place of the screen	האור של מה שמצויר מאחור, במקום כלשהו במסך
 The main scene is outside the project	הסצנה הראשית נמצאת מחוץ לפרויקט
 The material’s own	של החומר עצמו
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
@@ -1073,6 +1078,7 @@ The picked nodes differ here	הצמתים שנבחרו שונים כאן
 The place in the mesh	המקום ברשת
 The place in the pictures	המקום בתמונות
 The place in the world	המקום בעולם
+The place on the screen, from 0 to 1 from the top left	המקום במסך, מ־0 עד 1 מלמעלה משמאל
 The player could not be downloaded: {}	לא ניתן להוריד את הנגן: {}
 The player is missing: {}	הנגן חסר: {}
 The player that arrived is damaged; try again	הנגן הגיע פגום; נסו שוב

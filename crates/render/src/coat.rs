@@ -6,7 +6,7 @@ use crate::draw::{DrawItem, Shape};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Transform2D, Vec2};
-use orbe_paint::{Look, Output, Paint, Spot, Values, MAX_PICTURES, OWN};
+use orbe_paint::{Look, Output, Paint, Spot, Values, BEHIND, MAX_PICTURES, OWN};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -15,6 +15,69 @@ use std::sync::Arc;
 pub const PAINT: &str = "paint";
 /// The property of a node with what it sets of its paint, by name.
 pub const PAINT_VALUES: &str = "paint_values";
+
+/// How many times one picture is copied for the paints that see what is behind them. Those that
+/// come after see the last copy.
+pub const MAX_LOOKS: usize = 16;
+
+/// What was drawn before a paint that sees behind it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Backdrop {
+    size: [usize; 2],
+    pixels: Vec<[f32; 4]>,
+}
+
+impl Backdrop {
+    /// From the light of each pixel, by rows from the top. One with the wrong number of them is
+    /// dark.
+    pub fn new(width: usize, height: usize, pixels: Vec<[f32; 4]>) -> Backdrop {
+        if width.checked_mul(height) != Some(pixels.len()) {
+            return Backdrop::default();
+        }
+        Backdrop {
+            size: [width, height],
+            pixels,
+        }
+    }
+
+    /// The light at a place from 0 to 1, between the pixels it falls among. Past an edge it is
+    /// that of the edge.
+    pub fn light(&self, place: [f32; 2]) -> [f32; 4] {
+        let along = |place: f32, size: usize| {
+            let place = if place.is_nan() { 0.0 } else { place };
+            let at = place.clamp(0.0, 1.0) * size as f32 - 0.5;
+            let low = at.floor();
+            let last = size.saturating_sub(1);
+            let first = low.max(0.0) as usize;
+            let next = (low + 1.0).max(0.0) as usize;
+            (first.min(last), next.min(last), at - low)
+        };
+        let ([x, y], [width, height]) = (place, self.size);
+        let ((x0, x1, right), (y0, y1, down)) = (along(x, width), along(y, height));
+        let pixel = |x: usize, y: usize| self.pixels.get(y * width + x).copied();
+        let mix = |a: Option<[f32; 4]>, b: Option<[f32; 4]>, part: f32| {
+            let mut out = a.unwrap_or_default();
+            for (a, b) in out.iter_mut().zip(b.unwrap_or_default()) {
+                *a += (b - *a) * part;
+            }
+            Some(out)
+        };
+        let top = mix(pixel(x0, y0), pixel(x1, y0), right);
+        let bottom = mix(pixel(x0, y1), pixel(x1, y1), right);
+        mix(top, bottom, down).unwrap_or_default()
+    }
+}
+
+/// Where on the screen a paint is asked how it looks, and what is behind.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Sight<'a> {
+    /// From 0 to 1, from the top left.
+    pub screen: [f32; 2],
+    /// How many pixels the screen has.
+    pub size: [f32; 2],
+    /// What was drawn before, for the paints that see it.
+    pub behind: Option<&'a Backdrop>,
+}
 
 /// A paint with everything it needs to be laid on a surface.
 #[derive(Clone, Debug, PartialEq)]
@@ -82,6 +145,11 @@ impl Coat {
     /// Whether it moves the surface.
     pub fn moves(&self) -> bool {
         self.paint.sets(Output::Move)
+    }
+
+    /// Whether it sees what is drawn behind it.
+    pub fn sees_behind(&self) -> bool {
+        self.paint.sees_behind()
     }
 
     /// The paint with what the node `h` sets of it. `find` gives the picture of a file, as it is
@@ -317,7 +385,7 @@ impl Worn {
         }
     }
 
-    fn spot(&self, told: &Told, time: f32, look: Look) -> Spot {
+    fn spot(&self, told: &Told, time: f32, look: Look, sight: Sight) -> Spot {
         Spot {
             uv: [told.uv.x, told.uv.y],
             time,
@@ -325,6 +393,8 @@ impl Worn {
             world: [told.world.x, told.world.y, 0.0],
             origin: [self.origin.x, self.origin.y, 0.0],
             pixel: self.pixel,
+            screen: sight.screen,
+            screen_size: sight.size,
             normal: [0.0, 0.0, 1.0],
             view: [0.0, 0.0, 1.0],
             look,
@@ -340,7 +410,7 @@ impl Worn {
             normal: [0.0, 0.0, 1.0],
             ..Look::default()
         };
-        let spot = self.spot(told, time, look);
+        let spot = self.spot(told, time, look, Sight::default());
         let pictures = |i, uv| self.coat.picture(i, uv);
         let [x, y, _] = self.coat.paint.moved(&spot, &self.coat.values, &pictures);
         match self.world.inverse() {
@@ -357,6 +427,7 @@ impl Worn {
         time: f32,
         texture: &dyn Fn(Vec2) -> [f32; 4],
         tint: [f32; 3],
+        sight: Sight,
     ) -> Look {
         let [red, green, blue] = tint;
         let dyed = |[r, g, b, a]: [f32; 4]| [r * red, g * green, b * blue, a];
@@ -372,6 +443,9 @@ impl Worn {
         let [along_u, along_v] = self.slope();
         let [low_u, low_v, high_u, high_v] = self.shown;
         let pictures = |i: usize, uv: [f32; 2]| {
+            if i == BEHIND {
+                return sight.behind.map_or([0.0; 4], |b| b.light(uv));
+            }
             if i != OWN {
                 return self.coat.picture(i, uv);
             }
@@ -384,7 +458,7 @@ impl Worn {
                 [0.0; 4]
             }
         };
-        let spot = self.spot(told, time, look);
+        let spot = self.spot(told, time, look, sight);
         self.coat.paint.look(&spot, &self.coat.values, &pictures)
     }
 }
@@ -392,8 +466,8 @@ impl Worn {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::draw::build_draw_list_with;
-    use crate::raster::{render, Image};
+    use crate::draw::{build_draw_list_with, DrawList};
+    use crate::raster::{render, render_on, Image};
     use orbe_math::Color;
 
     const CLEAR: Color = Color::new(0.0, 0.0, 0.0, 1.0);
@@ -552,6 +626,78 @@ mod tests {
         tree.set_property(tint, "color", red).unwrap();
         let image = picture(&tree, &textures, 0.0);
         assert_eq!(image.pixel(4, 4), Some([255, 0, 255, 255]));
+    }
+
+    #[test]
+    fn a_paint_sees_what_was_drawn_before_it_and_nothing_else() {
+        let square = [("size", at(16.0, 16.0)), ("position", at(8.0, 8.0))];
+        // From four pixels to the left.
+        let source = "color = vec3(0, 0, 0)\nglow = behind(screen - vec2(4, 0) / screen_size)";
+        let (mut tree, _, textures) = scene("ColorRect", &square, source);
+        let list = build_draw_list_with(&tree, &textures);
+        assert!(list.sees_behind());
+        let red = Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0));
+        let bar = |tree: &mut SceneTree, z: i64| {
+            let h = tree.add_child(tree.root(), "Bar", "ColorRect").unwrap();
+            for (key, value) in [
+                ("size", at(2.0, 32.0)),
+                ("position", at(12.0, 0.0)),
+                ("color", red.clone()),
+                ("z_index", Variant::Int(z)),
+            ] {
+                tree.set_property(h, key, value).unwrap();
+            }
+        };
+        bar(&mut tree, -1);
+        let image = picture(&tree, &textures, 0.0);
+        assert_eq!(image.pixel(12, 4), Some([255, 0, 0, 255]));
+        assert_eq!(image.pixel(12, 12), Some([0, 0, 0, 255]));
+        assert_eq!(image.pixel(16, 12), Some([255, 0, 0, 255]));
+        assert_eq!(image.pixel(18, 12), Some([0, 0, 0, 255]));
+        // The background too, and what a finished picture has under a list.
+        let blue = Color::new(0.0, 0.0, 1.0, 1.0);
+        let list = build_draw_list_with(&tree, &textures);
+        let over = render(&list, 32, 32, blue).unwrap();
+        assert_eq!(over.pixel(20, 12), Some([0, 0, 255, 255]));
+        let nothing = DrawList {
+            items: Vec::new(),
+            ..list.clone()
+        };
+        let under = render(&nothing, 32, 32, blue).unwrap();
+        assert_eq!(render_on(&list, &under).unwrap(), over);
+    }
+
+    #[test]
+    fn light_is_read_between_pixels_and_never_past_the_edges() {
+        let grey = |v: f32| [v, v, v, 1.0];
+        let two = Backdrop::new(2, 1, vec![grey(0.0), grey(1.0)]);
+        assert_eq!(two.light([0.5, 0.5]), grey(0.5));
+        assert_eq!(two.light([0.25, 0.0]), grey(0.0));
+        assert_eq!(two.light([-9.0, 9.0]), grey(0.0));
+        assert_eq!(two.light([9.0, f32::NAN]), grey(1.0));
+        assert_eq!(
+            Backdrop::new(3, 1, vec![grey(1.0)]).light([0.5; 2]),
+            [0.0; 4]
+        );
+    }
+
+    #[test]
+    fn many_paints_that_see_behind_are_all_drawn() {
+        let square = [("size", at(32.0, 32.0))];
+        let source = "color = vec3(0, 0, 0)\nglow = behind(screen) + vec3(0.01, 0, 0)";
+        let (mut tree, _, textures) = scene("ColorRect", &square, source);
+        for i in 0..MAX_LOOKS + 4 {
+            let h = tree
+                .add_child(tree.root(), &format!("N{i}"), "ColorRect")
+                .unwrap();
+            tree.set_property(h, "size", at(32.0, 32.0)).unwrap();
+            tree.set_property(h, PAINT, Variant::Str("a.paint".into()))
+                .unwrap();
+        }
+        // Each adds a little, up to the last copy.
+        let image = picture(&tree, &textures, 0.0);
+        let light = crate::raster::srgb_byte(0.01 * MAX_LOOKS as f32);
+        assert_eq!(image.pixel(16, 16), Some([light, 0, 0, 255]));
     }
 
     #[test]

@@ -36,7 +36,10 @@ mod viewport;
 mod widgets;
 pub use widgets::letter_widths;
 
-pub use coat::{paint_of, paint_settings, paint_value, Coat, Told, Worn, PAINT, PAINT_VALUES};
+pub use coat::{
+    paint_of, paint_settings, paint_value, Backdrop, Coat, Told, Worn, MAX_LOOKS, PAINT,
+    PAINT_VALUES,
+};
 pub use draw::{
     build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, FULL_UV,
     MAX_POLYGON_POINTS,
@@ -58,6 +61,8 @@ pub use pick::{
     scene_camera, world_to_image, world_transform, Guide, Shown,
 };
 pub use pictures::{picture_paths, PICTURE_KEYS};
-pub use raster::{check_size, render, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
+pub use raster::{
+    check_size, render, render_on, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS,
+};
 pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
 pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES, PIXEL_FONT};

@@ -3,7 +3,7 @@
 //! through to a point.
 
 use crate::area::{spread, FIRST_TAPS, SEARCH_TAPS, SHADOW_TAPS, WIDEST_SHADOW};
-use crate::coat::{moved, Point, Under};
+use crate::coat::{moved, Point, Sight, Under};
 use crate::light::{flat_texel, Rig, RigLight, SHADOW_SIZE};
 use crate::model::Blend;
 use crate::raster::normal_matrix;
@@ -184,6 +184,7 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, time: f32, backs: b
                     let under = Under {
                         texture: skin.texture.as_deref(),
                         color: object.material.albedo,
+                        sight: Sight::default(),
                     };
                     alpha = under.alpha(coat, &point, origin, time, alpha);
                 }

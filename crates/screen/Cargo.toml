@@ -16,6 +16,11 @@ eframe = { version = "0.37", default-features = false, features = ["glow", "wayl
 egui = "0.37"
 nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b" }
 
+[dev-dependencies]
+orbe-core = { path = "../core" }
+orbe-paint = { path = "../paint" }
+orbe-scene = { path = "../scene" }
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 web-sys = { version = "0.3", features = ["console"] }
 

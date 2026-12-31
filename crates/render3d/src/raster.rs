@@ -2,7 +2,7 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::coat::{moved, Point, Under};
+use crate::coat::{moved, Point, Sight, Under};
 use crate::contact::{view_projection, Contact};
 use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
@@ -14,7 +14,7 @@ use crate::shadow::{clip_space, Maps};
 use crate::skylight::{seen, thrown_back, Surroundings};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
-use orbe_render::{check_size, share, workers, Filter, Image, RenderError, MAX_PIXELS};
+use orbe_render::{check_size, share, workers, Backdrop, Filter, Image, RenderError, MAX_PIXELS};
 
 /// A corner of a triangle during clipping: everything shading needs, linear in view space.
 #[derive(Clone, Copy)]
@@ -262,6 +262,8 @@ pub(crate) struct Lighting {
     exposure: f32,
     /// How what is brighter than white is brought into the picture.
     tonemap: Tonemap,
+    /// What is drawn before the see-through things, for the paints that see it.
+    behind: Option<Backdrop>,
 }
 
 impl Lighting {
@@ -276,6 +278,7 @@ impl Lighting {
             bare: true,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
+            behind: None,
         }
     }
 }
@@ -297,6 +300,8 @@ struct View<'a> {
     aspect: f32,
     eye: Vec3,
     lighting: Lighting,
+    /// How many pixels the picture has.
+    size: [f32; 2],
 }
 
 fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
@@ -472,6 +477,13 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                 let under = Under {
                     texture: skin.texture.as_deref(),
                     color: material.albedo,
+                    sight: Sight {
+                        screen: [p.0 / target.width as f32, p.1 / target.height as f32],
+                        size: view.size,
+                        behind: view.lighting.behind.as_ref(),
+                        shown: (!material.unlit)
+                            .then_some((view.lighting.exposure, view.lighting.tonemap)),
+                    },
                 };
                 let look = under.look(coat, &point, origin, scene.time, look);
                 let light = |[r, g, b]: [f32; 3]| Color::new(r, g, b, 1.0);
@@ -690,18 +702,21 @@ pub fn render3d(
                     bare: scene.environment.reflections.is_some(),
                     exposure,
                     tonemap: scene.environment.tonemap,
+                    behind: None,
                 },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
                 aspect,
                 eye: camera.world.transform_point(Vec3::ZERO),
+                size: [width as f32, height as f32],
             };
             eye = Some((view, view_matrix));
         }
     }
 
     let order = drawing_order(scene);
-    let paint = |eye: &Option<(View, Mat4)>, target: &mut Target| {
+    // `solid` leaves the see-through things out.
+    let paint = |eye: &Option<(View, Mat4)>, target: &mut Target, solid: bool| {
         let Some((view, view_matrix)) = eye else {
             return;
         };
@@ -711,7 +726,7 @@ pub fn render3d(
         }
         for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
             let seen = object.showing.seen_by(view.camera.layers);
-            if seen && !(bare && object.skin.see_through()) {
+            if seen && !(solid && object.skin.see_through()) {
                 draw_object(object, scene, view, view_matrix, target);
             }
         }
@@ -753,7 +768,7 @@ pub fn render3d(
             let jobs = parts.zip(mirror.depth.chunks_mut(deep)).enumerate();
             share(jobs.collect(), |(i, (light, depth))| {
                 let mut target = band(i, depth.len() / w, [0.0; 4]);
-                paint(&eye, &mut target);
+                paint(&eye, &mut target, true);
                 depth.copy_from_slice(&target.depth);
                 for (to, [r, g, b, _]) in light.iter_mut().zip(target.color) {
                     *to = [r, g, b];
@@ -767,13 +782,33 @@ pub fn render3d(
     if let Some((view, _)) = &mut eye {
         view.lighting.bare = false;
     }
+    // What the paints see behind them: the finished light of the solid things and the sky.
+    let layers = scene.camera.as_ref().map_or(0, |c| c.layers);
+    let looks = scene.objects.iter().any(|o| {
+        o.showing.seen_by(layers) && o.skin.coat.as_ref().is_some_and(|c| c.sees_behind())
+    });
+    if looks {
+        let across = width as usize;
+        let mut pixels = vec![[0.0f32; 4]; across * height as usize];
+        let jobs = pixels.chunks_mut(across * tall).enumerate().collect();
+        share(jobs, |(i, out): (usize, &mut [[f32; 4]])| {
+            let mut target = band(i, out.len() / across * s, background);
+            paint(&eye, &mut target, true);
+            for (to, from) in out.iter_mut().zip(halved(&target.color, w, s)) {
+                *to = from;
+            }
+        });
+        if let Some((view, _)) = &mut eye {
+            view.lighting.behind = Some(Backdrop::new(across, height as usize, pixels));
+        }
+    }
     let row = width as usize * 4;
     let mut bytes = vec![0u8; row * height as usize];
     let jobs = bytes.chunks_mut(row * tall).enumerate().collect();
     share(jobs, |(i, out)| {
         let rows = out.len() / row * s;
         let mut target = band(i, rows, background);
-        paint(&eye, &mut target);
+        paint(&eye, &mut target, false);
         let small = halved(&target.color, w, s);
         if let Ok(image) = Image::from_premultiplied_linear(width, (rows / s) as u32, &small) {
             for (to, from) in out.iter_mut().zip(image.pixels()) {
@@ -807,6 +842,7 @@ pub(crate) fn sides(
         focal: 1.0 / (first.camera.fov_y / 2.0).tan(),
         aspect: 1.0,
         eye: first.camera.world.transform_point(Vec3::ZERO),
+        size: [size as f32; 2],
     };
     let mut out = vec![Vec::new(); all.len()];
     let jobs = out.iter_mut().zip(&all).collect();
@@ -1772,6 +1808,7 @@ mod tests {
             bare: false,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
+            behind: None,
         };
         let eye = Vec3::new(0.0, 0.0, 2.0);
         let [r, g, b] = shade(

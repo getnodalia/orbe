@@ -1,0 +1,17 @@
+orbe_paint 1
+
+# Hot air: what is behind it trembles. It fades towards its sides, so they are not seen.
+param strength = 0.02 from 0 to 0.1
+param size = 6 from 1 to 30
+param speed = 1.2 from 0 to 6
+
+let side = smooth(0, 0.3, uv.x) * smooth(0, 0.3, 1 - uv.x)
+let ends = smooth(0, 0.3, uv.y) * smooth(0, 0.3, 1 - uv.y)
+let rise = vec3(uv.x * size, uv.y * size * 0.6 + time * speed, time * 0.4)
+let sway = vec2(noise(rise), noise(rise + vec3(31, 17, 0))) - 0.5
+let even = vec2(screen_size.y / screen_size.x, 1)
+
+color = vec3(0, 0, 0)
+metallic = 1
+roughness = 1
+glow = behind(screen + sway * even * strength * side * ends)

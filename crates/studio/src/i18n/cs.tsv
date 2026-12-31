@@ -460,6 +460,7 @@ Gears	Převody
 General	Obecné
 Give the layer a texture or a colour in the inspector	Dejte vrstvě v inspektoru texturu nebo barvu
 Give the signal and the function a name	Pojmenujte signál a funkci
+Glass	Sklo
 Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
 Glyphs (Right-to-Left)	Glyfy (zprava doleva)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
+Hot air	Horký vzduch
 How far from zero	Jak daleko od nuly
 How far one is from the other	Jak daleko je jeden od druhého
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
 How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
 How long it is	Jak je dlouhý
 How loud a bus is right now	Jak hlasitá je sběrnice právě teď
+How many pixels the screen has	Kolik pixelů má obrazovka
 How much both go the same way	Jak moc oba míří stejně
 How much of a metal it is, from 0 to 1	Nakolik je kovový, od 0 do 1
 How much of it	Kolik
@@ -909,6 +912,7 @@ Scene file	Soubor scény
 Scene inside	Scéna uvnitř
 Scene settings	Nastavení scény
 Scenes to import	Scény k importu
+Screen filter	Filtr obrazovky
 Script	Skript
 Scroll Pans	Posouvání kolečkem posouvá pohled
 Scroll Zooms	Posouvání kolečkem přibližuje
@@ -1060,6 +1064,7 @@ The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The lesser	Menší
 The light it gives off	Světlo, které vydává
+The light of what is drawn behind, at a place of the screen	Světlo toho, co je nakresleno vzadu, na místě obrazovky
 The main scene is outside the project	Hlavní scéna je mimo projekt
 The material’s own	To z materiálu
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
@@ -1073,6 +1078,7 @@ The picked nodes differ here	Vybrané uzly se zde liší
 The place in the mesh	Místo v síti
 The place in the pictures	Místo v obrázcích
 The place in the world	Místo ve světě
+The place on the screen, from 0 to 1 from the top left	Místo na obrazovce, od 0 do 1 zleva shora
 The player could not be downloaded: {}	Přehrávač se nepodařilo stáhnout: {}
 The player is missing: {}	Chybí přehrávač: {}
 The player that arrived is damaged; try again	Přehrávač dorazil poškozený; zkuste to znovu

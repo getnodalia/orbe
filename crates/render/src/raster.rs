@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
-use crate::coat::Worn;
+use crate::coat::{Backdrop, Sight, Worn, MAX_LOOKS};
 use crate::draw::{DrawItem, DrawList, Shape};
 use crate::mesh::{painted_triangles, tint};
 use orbe_math::{Color, Vec2};
@@ -267,6 +267,7 @@ fn draw_painted(
     worn: &Worn,
     (width, height): (u32, u32),
     lit: &dyn Fn(usize) -> [f32; 3],
+    behind: Option<&Backdrop>,
     buf: &mut [[f32; 4]],
 ) -> bool {
     let Some(triangles) = painted_triangles(list, item, worn, (width, height)) else {
@@ -322,9 +323,17 @@ fn draw_painted(
         if *hits == 0 {
             continue;
         }
-        let at = (y0 + i / across) * width as usize + x0 + i % across;
+        let (x, y) = (x0 + i % across, y0 + i / across);
+        let at = y * width as usize + x;
+        let size = [width as f32, height as f32];
+        let [w, h] = size;
+        let sight = Sight {
+            screen: [(x as f32 + 0.5) / w, (y as f32 + 0.5) / h],
+            size,
+            behind,
+        };
         let told = worn.told(*sum * (1.0 / *hits as f32));
-        let look = worn.look(&told, list.time, &texture, [r, g, b]);
+        let look = worn.look(&told, list.time, &texture, [r, g, b], sight);
         let part = (*hits as f32 / (SAMPLES * SAMPLES) as f32).min(1.0);
         let cov = look.alpha.clamp(0.0, 1.0) * left * part;
         let Some([red, green, blue, alpha]) = buf.get_mut(at) else {
@@ -370,13 +379,8 @@ impl QuadBasis {
     }
 }
 
-/// Draws `list` into a new `width` x `height` image on a background of `clear`.
-pub fn render(
-    list: &DrawList,
-    width: u32,
-    height: u32,
-    clear: Color,
-) -> Result<Image, RenderError> {
+/// Whether an image can have this size.
+fn sized(width: u32, height: u32) -> Result<(), RenderError> {
     if width == 0 || height == 0 {
         return Err(RenderError::EmptyImage);
     }
@@ -386,6 +390,17 @@ pub fn render(
     {
         return Err(RenderError::TooLarge);
     }
+    Ok(())
+}
+
+/// Draws `list` into a new `width` x `height` image on a background of `clear`.
+pub fn render(
+    list: &DrawList,
+    width: u32,
+    height: u32,
+    clear: Color,
+) -> Result<Image, RenderError> {
+    sized(width, height)?;
     let (w, h) = (width as usize, height as usize);
     let clear_a = if clear.a.is_finite() {
         clear.a.clamp(0.0, 1.0)
@@ -400,7 +415,35 @@ pub fn render(
         }
     };
     let mut buf = vec![[premul(clear.r), premul(clear.g), premul(clear.b), clear_a]; w * h];
+    draw(list, width, height, &mut buf);
+    Image::from_premultiplied_linear(width, height, &buf)
+}
 
+/// Draws `list` over `image`, which its paints can see.
+///
+/// # Errors
+/// When there is no image of that size.
+pub fn render_on(list: &DrawList, image: &Image) -> Result<Image, RenderError> {
+    let (width, height) = (image.width, image.height);
+    sized(width, height)?;
+    let linear: Vec<f32> = (0..=255).map(crate::texture::srgb_to_linear).collect();
+    let light = |byte: u8| linear.get(usize::from(byte)).copied().unwrap_or(0.0);
+    let pixels = image.pixels.as_chunks::<4>().0.iter();
+    let mut buf: Vec<[f32; 4]> = pixels
+        .map(|[r, g, b, a]| {
+            let a = f32::from(*a) / 255.0;
+            [light(*r) * a, light(*g) * a, light(*b) * a, a]
+        })
+        .collect();
+    draw(list, width, height, &mut buf);
+    Image::from_premultiplied_linear(width, height, &buf)
+}
+
+/// Draws `list` over the light in `buf`, which has `width` by `height` pixels.
+fn draw(list: &DrawList, width: u32, height: u32, buf: &mut [[f32; 4]]) {
+    let w = width as usize;
+    let mut behind = Backdrop::default();
+    let mut looks = 0;
     let lightmap = list
         .lighting
         .as_ref()
@@ -419,7 +462,13 @@ pub fn render(
             continue;
         }
         if let Some(worn) = &item.coat {
-            if draw_painted(list, item, worn, (width, height), &lit, &mut buf) {
+            let sees = worn.coat.sees_behind();
+            if sees && looks < MAX_LOOKS {
+                behind = Backdrop::new(w, height as usize, buf.to_vec());
+                looks += 1;
+            }
+            let behind = sees.then_some(&behind);
+            if draw_painted(list, item, worn, (width, height), &lit, behind, buf) {
                 continue;
             }
         }
@@ -504,8 +553,6 @@ pub fn render(
             }
         }
     }
-
-    Image::from_premultiplied_linear(width, height, &buf)
 }
 
 #[cfg(test)]

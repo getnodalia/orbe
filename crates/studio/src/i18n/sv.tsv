@@ -460,6 +460,7 @@ Gears	Växlar
 General	Allmänt
 Give the layer a texture or a colour in the inspector	Ge lagret en textur eller en färg i inspektorn
 Give the signal and the function a name	Ge signalen och funktionen ett namn
+Glass	Glas
 Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
 Glyphs (Right-to-Left)	Glyfer (höger till vänster)
@@ -498,12 +499,14 @@ Hologram	Hologram
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
+Hot air	Het luft
 How far from zero	Hur långt från noll
 How far one is from the other	Hur långt den ena är från den andra
 How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
 How far the surface goes from its place	Hur långt ytan går från sin plats
 How long it is	Hur lång den är
 How loud a bus is right now	Hur högt en buss låter just nu
+How many pixels the screen has	Hur många pixlar skärmen har
 How much both go the same way	Hur mycket båda pekar åt samma håll
 How much of a metal it is, from 0 to 1	Hur mycket metall det är, från 0 till 1
 How much of it	Hur mycket
@@ -909,6 +912,7 @@ Scene file	Scenfil
 Scene inside	Scen inuti
 Scene settings	Sceninställningar
 Scenes to import	Scener att importera
+Screen filter	Skärmfilter
 Script	Skript
 Scroll Pans	Rullning panorerar
 Scroll Zooms	Rullning zoomar
@@ -1060,6 +1064,7 @@ The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
 The lesser	Den mindre
 The light it gives off	Ljuset den avger
+The light of what is drawn behind, at a place of the screen	Ljuset från det som är ritat bakom, på en plats på skärmen
 The main scene is outside the project	Huvudscenen ligger utanför projektet
 The material’s own	Materialets egen
 The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
@@ -1073,6 +1078,7 @@ The picked nodes differ here	De valda noderna skiljer sig här
 The place in the mesh	Platsen i nätet
 The place in the pictures	Platsen i bilderna
 The place in the world	Platsen i världen
+The place on the screen, from 0 to 1 from the top left	Platsen på skärmen, från 0 till 1 från övre vänstra hörnet
 The player could not be downloaded: {}	Spelaren kunde inte hämtas: {}
 The player is missing: {}	Spelaren saknas: {}
 The player that arrived is damaged; try again	Spelaren kom fram skadad; försök igen

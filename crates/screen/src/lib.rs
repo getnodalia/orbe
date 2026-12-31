@@ -222,6 +222,19 @@ impl Screen {
         clear: Color,
     ) -> Option<Image> {
         if let Subject::Both(scene, list) = subject {
+            // What lies over the scene sees it.
+            if list.sees_behind() {
+                let on_card = self.device().and_then(|gpu| {
+                    let mut onto = None;
+                    gpu.draw_onto(subject, width, height, clear, &mut onto)
+                        .ok()?;
+                    gpu.read(onto.as_ref()?).ok()
+                });
+                return on_card.or_else(|| {
+                    let under = self.image(Subject::Space(scene), width, height, clear)?;
+                    orbe_render::render_on(list, &under).ok()
+                });
+            }
             let mut image = self.image(Subject::Space(scene), width, height, clear)?;
             let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
             if let Some(over) = self.image(Subject::Flat(list), width, height, nothing) {
@@ -328,6 +341,35 @@ mod tests {
         let shown = screen.image(both, 32, 24, CLEAR).unwrap();
         assert_eq!(shown.pixel(4, 12), Some([255, 0, 0, 255]));
         assert_eq!(shown.pixel(20, 12), bare.pixel(20, 12));
+    }
+
+    #[test]
+    fn a_filter_over_a_scene_in_space_sees_it() {
+        let mut tree = orbe_scene::SceneTree::new("Menu", "ColorRect").unwrap();
+        let size = orbe_core::Variant::Vec2(orbe_math::Vec2::new(16.0, 24.0));
+        let root = tree.root();
+        tree.set_property(root, "size", size).unwrap();
+        let file = orbe_core::Variant::from("a.paint");
+        tree.set_property(root, "paint", file).unwrap();
+        let source = "orbe_paint 1\ncolor = behind(screen).zyx";
+        let paint = orbe_paint::Paint::parse(source).unwrap();
+        let coat = orbe_render::Coat::new(paint, Default::default());
+        let mut textures = Textures::new();
+        textures.insert_coat("a.paint", std::sync::Arc::new(coat));
+        let menus = orbe_render::build_draw_list_with(&tree, &textures);
+        let scene = orbe_render3d::Scene3d::default();
+        for renderer in [Renderer::Cpu, Renderer::Gpu] {
+            let mut screen = Screen::new(renderer, None);
+            let bare = screen.image(Subject::Space(&scene), 32, 24, CLEAR).unwrap();
+            let both = Subject::Both(&scene, &menus);
+            let shown = screen.image(both, 32, 24, CLEAR).unwrap();
+            let [r, g, b, _] = bare.pixel(4, 12).unwrap();
+            let seen = shown.pixel(4, 12).unwrap();
+            let near = |(a, b): (u8, &u8)| a.abs_diff(*b) < 3;
+            assert!([b, g, r].into_iter().zip(&seen).all(near), "{seen:?}");
+            assert!(r.abs_diff(b) > 20);
+            assert_eq!(shown.pixel(20, 12), bare.pixel(20, 12));
+        }
     }
 
     #[test]
