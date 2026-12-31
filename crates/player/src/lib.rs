@@ -11,6 +11,7 @@
     clippy::unreachable
 )]
 
+pub mod pace;
 pub mod play;
 #[cfg(target_arch = "wasm32")]
 pub mod web;

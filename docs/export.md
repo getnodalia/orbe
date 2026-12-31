@@ -43,6 +43,9 @@ serves files. It holds the player (WebAssembly, compressed), about 4 MB, and the
 third more than its size because it is written as text (base64).
 
 - It draws with **WebGL 2**, in 2D and in 3D, with the same shaders as the desktop.
+  When the browser refuses the graphics card, the processor draws, far slower, and the console says why.
+- A 3D game whose frames take too long is drawn coarser until it keeps up, and finer again when
+  there is room (`crates/player/src/pace.rs`); so is one on the desktop.
 - Keyboard, mouse and gamepads reach the game as they do on the desktop.
 - Sound starts with the first click or key: browsers hold it back until then.
 - `save` and `load` keep their values in the browser's storage for that site, under the game's name.
@@ -52,8 +55,9 @@ The player's page is made once, by `cargo run -p orbe-page`, and the packages in
 editor (`share/orbe` on Linux, `Resources` in the macOS app, beside `orbe.exe` on Windows). From a
 source checkout, run that command before exporting: it needs the `wasm32-unknown-unknown` target.
 
-Checked in headless Chromium with software drawing: pictures, keyboard, mouse, sound and saves. Not
-checked: Firefox, Safari, phones, a real graphics card, a gamepad in hand.
+Checked in headless Chromium with software drawing: pictures, keyboard, mouse, sound and saves. 3D
+scenes were also seen running smoothly on a Mac's own graphics card. Not checked: Firefox, phones, a
+gamepad in hand; Safari is not known to have been.
 
 ## What is not there yet
 

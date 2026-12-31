@@ -214,6 +214,15 @@ struct Frame {
 @group(0) @binding(5) var plain: texture_2d<f32>;
 @group(0) @binding(6) var probe_light: texture_2d<f32>;
 @group(0) @binding(7) var slides: texture_2d<f32>;
+// Depths are read through it: WebGL takes a depth texture that is read without a sampler for an
+// unfinished one, and every depth would come out the same.
+@group(0) @binding(8) var exact: sampler;
+
+// The depth the camera saw at a dot of the picture.
+fn depth_seen(at: vec2<f32>) -> f32 {
+    let uv = (floor(at) + 0.5) / vec2<f32>(textureDimensions(seen));
+    return textureSampleLevel(seen, exact, uv, 0.0).r;
+}
 
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
@@ -296,7 +305,8 @@ fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, d
         for (var x = 0; x <= last; x = x + 1) {
             let wx = select(select(1.0, f.x, x == last), 1.0 - f.x, x == 0);
             let at = clamp(vec2<i32>(base) + vec2<i32>(x - reach, y - reach), vec2<i32>(0, 0), dims - vec2<i32>(1, 1));
-            if (ndc.z <= textureLoad(shadow_maps, at, layer, 0).r) {
+            let uv = (vec2<f32>(at) + 0.5) / size;
+            if (ndc.z <= textureSampleLevel(shadow_maps, exact, uv, layer, 0.0).r) {
                 lit = lit + wx * wy;
             }
         }
@@ -504,7 +514,7 @@ fn open_to_light(position: vec3<f32>, n: vec3<f32>, pixel: vec2<i32>) -> f32 {
         if (!(far_off > near)) { continue; }
         let at = vec2<f32>(p.x * view.x / far_off * 0.5 + 0.5, 0.5 - p.y * view.y / far_off * 0.5) * dims;
         if (!(at.x >= 0.0 && at.x < dims.x && at.y >= 0.0 && at.y < dims.y)) { continue; }
-        let depth = textureLoad(seen, vec2<i32>(at), 0).r;
+        let depth = depth_seen(at);
         if (depth >= 1.0) { continue; }
         let behind = far_off - p.w / (depth + p.z);
         if (behind > reach * 0.02 + far_off * 0.001) {
@@ -521,7 +531,7 @@ fn place_on(p: vec2<f32>, dims: vec2<f32>) -> vec2<f32> {
 // The depth the picture shows at a place, 1 where there is nothing.
 fn solid_at(at: vec2<f32>, dims: vec2<f32>) -> f32 {
     if (!(at.x >= 0.0 && at.x < dims.x && at.y >= 0.0 && at.y < dims.y)) { return 1.0; }
-    return textureLoad(seen, vec2<i32>(at), 0).r;
+    return depth_seen(at);
 }
 fn behind_at(place: vec3<f32>, dims: vec2<f32>) -> f32 {
     let depth = solid_at(place_on(place.xy, dims), dims);
@@ -668,7 +678,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     if ((flags & 64u) != 0u && alpha <= 0.0) { discard; }
     if ((flags & 64u) != 0u && v.soft > 0.0) {
         // As `orbe_render3d`'s `Skin::softened`.
-        let solid = textureLoad(seen, vec2<i32>(v.clip.xy), 0).r;
+        let solid = depth_seen(v.clip.xy);
         if (solid < 1.0) {
             let p = frame.projection;
             let gap = p.w / (solid + p.z) - p.w / (v.clip.z + p.z);
@@ -889,8 +899,20 @@ pub(crate) struct Pipelines {
     bare: wgpu::RenderPipeline,
     resolve: wgpu::RenderPipeline,
     frame_layout: wgpu::BindGroupLayout,
+    /// Reads a dot of a picture as it is, blended with nothing.
+    exact: wgpu::Sampler,
     object_layout: wgpu::BindGroupLayout,
     view_layout: wgpu::BindGroupLayout,
+}
+
+/// Every shader here, for the tests.
+#[cfg(test)]
+pub(crate) fn shaders() -> Vec<String> {
+    vec![
+        [OBJECT_SHADER, SHADER].concat(),
+        [OBJECT_SHADER, SHADOW_SHADER].concat(),
+        RESOLVE_SHADER.to_owned(),
+    ]
 }
 
 fn entry(
@@ -993,6 +1015,11 @@ impl Pipelines {
                         wgpu::TextureSampleType::Float { filterable: false },
                         wgpu::TextureViewDimension::D2,
                     ),
+                ),
+                entry(
+                    8,
+                    wgpu::ShaderStages::FRAGMENT,
+                    wgpu::BindingType::Sampler(wgpu::SamplerBindingType::NonFiltering),
                 ),
             ],
         );
@@ -1167,6 +1194,7 @@ impl Pipelines {
             bare,
             resolve,
             frame_layout,
+            exact: device.create_sampler(&wgpu::SamplerDescriptor::default()),
             object_layout,
             view_layout,
         }
@@ -1808,7 +1836,8 @@ impl Gpu {
             return Err(GpuError::Image(RenderError::TooLarge));
         }
         // The same rule as the processor's renderer for when to draw at twice the size.
-        let twice = u64::from(width) * u64::from(height) * 4 <= MAX_PIXELS / 4
+        let twice = self.smooth
+            && u64::from(width) * u64::from(height) * 4 <= MAX_PIXELS / 4
             && width.max(height) * 2 <= max_side;
         let samples = if twice { 2 } else { 1 };
         let target = |w: u32, h: u32, format, usage| {
@@ -1924,6 +1953,10 @@ impl Gpu {
                         wgpu::BindGroupEntry {
                             binding: 7,
                             resource: wgpu::BindingResource::TextureView(&slides),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 8,
+                            resource: wgpu::BindingResource::Sampler(&self.space.exact),
                         },
                     ],
                 })

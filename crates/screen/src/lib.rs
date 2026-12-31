@@ -86,6 +86,8 @@ pub struct Screen {
     /// The picture copied from the processor.
     copied: Option<TextureHandle>,
     latest: Latest,
+    /// What the card refused last, so that it is told once.
+    refused: Option<String>,
 }
 
 impl Screen {
@@ -99,20 +101,49 @@ impl Screen {
             name: None,
             copied: None,
             latest: Latest::None,
+            refused: None,
         }
     }
 
     /// The graphics device, opened on first use; `None` when the processor draws.
     pub fn device(&mut self) -> Option<&Gpu> {
-        let (choice, window) = (self.choice, &self.window);
-        self.gpu
-            .get_or_insert_with(|| {
-                let shared = window
-                    .as_ref()
-                    .and_then(|w| Gpu::sharing(&w.adapter, &w.device, &w.queue).ok());
-                shared.or_else(|| choice.open())
-            })
-            .as_ref()
+        if self.gpu.is_none() {
+            let shared = self
+                .window
+                .as_ref()
+                .map(|w| Gpu::sharing(&w.adapter, &w.device, &w.queue));
+            let shared = match shared {
+                Some(Err(e)) => {
+                    self.refuse(&e.to_string());
+                    None
+                }
+                Some(Ok(gpu)) => Some(gpu),
+                None => None,
+            };
+            self.gpu = Some(shared.or_else(|| self.choice.open()));
+        }
+        self.gpu.as_ref().and_then(Option::as_ref)
+    }
+
+    /// Whether a card draws a scene at twice the size for smooth edges, when it is not too large.
+    pub fn set_smooth(&mut self, smooth: bool) {
+        if let Some(Some(gpu)) = &mut self.gpu {
+            gpu.set_smooth(smooth);
+        }
+    }
+
+    /// Tells why the card did not draw, once for each reason: the processor draws the same picture,
+    /// only much slower, so nothing else would show it.
+    fn refuse(&mut self, why: &str) {
+        if self.refused.as_deref() == Some(why) {
+            return;
+        }
+        let told = format!("orbe: the graphics card cannot draw this, the processor will: {why}");
+        #[cfg(target_arch = "wasm32")]
+        web_sys::console::warn_1(&told.into());
+        #[cfg(not(target_arch = "wasm32"))]
+        eprintln!("{told}");
+        self.refused = Some(why.to_string());
     }
 
     /// Draws `subject` and keeps it as the picture to show. Whether there is one now.
@@ -151,8 +182,12 @@ impl Screen {
         let (Some(window), Some(Some(gpu))) = (&self.window, &self.gpu) else {
             return false;
         };
-        let Ok(fresh) = gpu.draw_onto(subject, width, height, clear, &mut self.shared) else {
-            return false;
+        let fresh = match gpu.draw_onto(subject, width, height, clear, &mut self.shared) {
+            Ok(fresh) => fresh,
+            Err(e) => {
+                self.refuse(&e.to_string());
+                return false;
+            }
         };
         let Some(picture) = &self.shared else {
             return false;

@@ -20,7 +20,8 @@ const KEEP: u64 = 120;
 /// Draws flat shapes, multiplied with the light that reaches each pixel. A scene without lights
 /// has a map of one white dot.
 const SHADER: &str = r#"
-struct Frame { size: vec2<f32> };
+// WebGL takes uniforms in blocks of 16 bytes.
+struct Frame { size: vec2<f32>, spare: vec2<f32> };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var light_map: texture_2d<f32>;
 
@@ -56,7 +57,8 @@ fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
 /// Draws sprites: the texel is fetched with `textureLoad` and filtered here, so the result follows
 /// the CPU rasteriser's sampling exactly and needs no float32 filtering support from the device.
 const TEXTURED_SHADER: &str = r#"
-struct Frame { size: vec2<f32> };
+// WebGL takes uniforms in blocks of 16 bytes.
+struct Frame { size: vec2<f32>, spare: vec2<f32> };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var light_map: texture_2d<f32>;
 @group(1) @binding(0) var tex: texture_2d<f32>;
@@ -205,6 +207,20 @@ pub(crate) struct Pipelines {
     frame_layout: wgpu::BindGroupLayout,
     texture_layout: wgpu::BindGroupLayout,
     light_layout: wgpu::BindGroupLayout,
+}
+
+fn light_shader() -> String {
+    LIGHT_SHADER.replace("WALLS", &MAX_WALLS.to_string())
+}
+
+/// Every shader here, for the tests.
+#[cfg(test)]
+pub(crate) fn shaders() -> Vec<String> {
+    vec![
+        SHADER.to_owned(),
+        TEXTURED_SHADER.to_owned(),
+        light_shader(),
+    ]
 }
 
 fn uniform(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGroupLayoutEntry {
@@ -366,10 +382,7 @@ impl Pipelines {
         let (nearest, linear) = (textured("fs_nearest"), textured("fs_linear"));
         let light = make(
             "orbe 2d light",
-            &module(
-                "orbe 2d light",
-                LIGHT_SHADER.replace("WALLS", &MAX_WALLS.to_string()),
-            ),
+            &module("orbe 2d light", light_shader()),
             "fs_main",
             &[Some(&light_layout)],
             None,

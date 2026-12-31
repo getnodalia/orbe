@@ -17,6 +17,7 @@ pollster = "0.4"
 [dev-dependencies]
 orbe-core = { path = "../core" }
 orbe-scene = { path = "../scene" }
+naga = { version = "30", features = ["wgsl-in"] }
 
 [lints]
 workspace = true

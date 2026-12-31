@@ -2971,6 +2971,7 @@ dependencies = [
 name = "orbe-gpu"
 version = "0.4.0-dev"
 dependencies = [
+ "naga",
  "orbe-core",
  "orbe-math",
  "orbe-render",
@@ -3186,6 +3187,7 @@ dependencies = [
  "orbe-math",
  "orbe-render",
  "orbe-render3d",
+ "web-sys",
 ]
 
 [[package]]

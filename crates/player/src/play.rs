@@ -59,6 +59,8 @@ struct Running {
     screen: Screen,
     /// What the reflection probes of the scene saw.
     probes: Probes,
+    /// How finely the scene is drawn.
+    pace: crate::pace::Pace,
     frames: u64,
     reported: usize,
     speaker: Option<orbe_speaker::Speaker>,
@@ -99,6 +101,7 @@ impl Player {
                 orbit,
                 screen,
                 probes: Probes::default(),
+                pace: Default::default(),
                 frames: 0,
                 reported: 0,
                 speaker: None,
@@ -269,6 +272,9 @@ impl Running {
             self.game.hold(m.shift, m.ctrl, m.alt, m.mac_cmd);
             f64::from(i.stable_dt)
         });
+        if is_space(self.game.tree()) {
+            self.pace.frame(ctx.input(|i| i.unstable_dt));
+        }
         if let Some(text) = copied {
             ctx.copy_text(text);
         }
@@ -304,7 +310,14 @@ impl Running {
         let long = w.max(h) as f32;
         let density = if self.screen.device().is_some() {
             let real = size.x.max(size.y) * ctx.pixels_per_point();
-            (real.min(FINEST) / long).max(1.0)
+            let whole = (real.min(FINEST) / long).max(1.0);
+            if is_space(self.game.tree()) {
+                let grain = self.pace.grain();
+                self.screen.set_smooth(grain.smooth);
+                whole * grain.size
+            } else {
+                whole
+            }
         } else {
             1.0
         };

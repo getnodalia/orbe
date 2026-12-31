@@ -164,6 +164,8 @@ pub struct Gpu {
     queue: wgpu::Queue,
     adapter_name: String,
     software: bool,
+    /// Scenes are drawn at twice the size when they are not too large.
+    smooth: bool,
     space: three::Pipelines,
     flat: flat::Pipelines,
     present: present::Pipelines,
@@ -280,6 +282,7 @@ impl Gpu {
             queue,
             adapter_name,
             software,
+            smooth: true,
         };
         match verdict(invalid.pop()) {
             Some(error) => Err(GpuError::Device(error.to_string())),
@@ -351,6 +354,12 @@ impl Gpu {
     }
 
     /// Whether the adapter is a software implementation running on the processor, which is no
+    /// Whether a scene is drawn at twice the size for smooth edges, when it is not too large. It
+    /// is until told otherwise; without it a picture takes a fourth of the work.
+    pub fn set_smooth(&mut self, smooth: bool) {
+        self.smooth = smooth;
+    }
+
     /// faster than the CPU renderer.
     pub fn is_software(&self) -> bool {
         self.software
@@ -439,6 +448,30 @@ impl Gpu {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // WebGL refuses any other size, and a game in a web page would then be drawn without the
+    // card, a frame every few seconds.
+    #[test]
+    fn every_shader_suits_webgl() {
+        for source in [flat::shaders(), three::shaders()].concat() {
+            let module = naga::front::wgsl::parse_str(&source).expect("a shader that parses");
+            for (_, global) in module.global_variables.iter() {
+                let name = global.name.as_deref().unwrap_or("?");
+                match global.space {
+                    naga::AddressSpace::Uniform => {
+                        let size = module.types[global.ty].inner.size(module.to_ctx());
+                        assert_eq!(size % 16, 0, "{name} takes {size} bytes");
+                    }
+                    naga::AddressSpace::Storage { .. } => panic!("{name}: WebGL has no storage"),
+                    _ => {}
+                }
+            }
+            for depths in ["seen", "shadow_maps"] {
+                let raw = format!("textureLoad({depths}");
+                assert!(!source.contains(&raw), "{depths} is read without a sampler");
+            }
+        }
+    }
 
     #[test]
     fn half_floats_decode() {
