@@ -2295,32 +2295,34 @@ fn a_script_sets_the_volume_of_a_bus() {
     .unwrap();
     let mut game = Game::new(t, InputMap::new());
     game.update(0.1);
-    assert_eq!(game.take_bus_volumes(), [("Music".to_string(), 4.0)]);
-    assert!(game.take_bus_volumes().is_empty());
+    let buses = game.take_buses();
+    assert_eq!((buses.len(), buses[0].volume), (1, 4.0));
+    assert!(game.take_buses().is_empty());
 }
 
 #[test]
 fn a_script_puts_effects_on_a_bus_and_the_front_end_takes_them() {
-    use orbe_audio::Effect;
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();
     t.set_property(
         root,
         "script",
-        Variant::from("set_bus_effect(\"Music\", \"lowpass\", 800)\nset_bus_effect(\"Music\", \"lowpass\", 500)\nset_bus_effect(\"Master\", \"reverb\", 0.5)\n"),
+        Variant::from("set_bus_effect(\"Music\", \"lowpass\", 800)\nset_bus_effect(\"Music\", \"lowpass\", 500)\nset_bus_effect(\"Master\", \"reverb\", {\"size\": 1})\nset_bus_into(\"Music\", \"Game\")\nprint(str(bus_level(\"Music\")))\n"),
     )
     .unwrap();
     let mut game = Game::new(t, InputMap::new());
+    game.hear_buses(vec![("Music".into(), [0.125, 0.25])]);
     game.update(0.1);
     assert!(game.failures().is_empty(), "{:?}", game.failures());
+    let buses: Vec<String> = game.take_buses().iter().map(|b| b.to_text()).collect();
     assert_eq!(
-        game.take_bus_effects(),
+        buses,
         [
-            ("Music".to_string(), Effect::LowPass, 500.0),
-            ("Master".to_string(), Effect::Reverb, 0.5)
+            "1; reverb 0.3 1 0.2",
+            "1; into Game; lowpass 500 0.70710677"
         ]
     );
-    assert!(game.take_bus_effects().is_empty());
+    assert_eq!(game.log(), ["0.25"]);
 }
 
 #[test]
@@ -2703,10 +2705,11 @@ fn a_game_starts_its_buses_at_the_project_volumes() {
     )
     .unwrap();
     let mut g = Game::new(t, InputMap::new());
-    g.set_buses(&[("Music".into(), 0.5)]);
+    let music = orbe_audio::Bus::parse("Music", "0.5; echo").unwrap();
+    g.set_buses(std::slice::from_ref(&music));
     g.update(0.02);
     assert_eq!(g.log(), ["0.5"]);
-    assert_eq!(g.take_bus_volumes(), [("Music".to_string(), 0.5)]);
+    assert_eq!(g.take_buses(), [music]);
 }
 
 #[test]

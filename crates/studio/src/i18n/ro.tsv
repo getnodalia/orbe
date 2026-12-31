@@ -20,7 +20,6 @@ A body or area comes into this area	Un corp sau o zonă intră în această zon�
 A body or area leaves this area	Un corp sau o zonă iese din această zonă
 A character that stands, walks, runs and jumps by itself, by how it moves	Un personaj care stă, merge, aleargă și sare singur, după cum se mișcă
 A direction from four actions	O direcție din patru acțiuni
-A filter, echo or reverb on a bus	Un filtru, ecou sau reverberație pe o magistrală
 A link of this text is clicked	Se face clic pe un link din acest text
 A node	Un nod
 A node's shape	Forma unui nod
@@ -43,6 +42,7 @@ Add Velocity	Adaugă viteză
 Add action	Adaugă acțiune
 Add autoload	Adaugă autoload
 Add bus	Adaugă magistrală
+Add effect	Adaugă efect
 Add key	Adaugă cheie
 Add node	Adaugă nod
 Add property	Adaugă proprietate
@@ -71,6 +71,7 @@ Always the same	Mereu la fel
 Ambient light	Lumină ambientală
 Amount	Cantitate
 An app, in a zip	O aplicație, într-un zip
+An effect on a bus, and its numbers	Un efect pe o magistrală și numerele lui
 An expression, such as life * 2	O expresie, de exemplu life * 2
 An item of a list of several is picked or left	Un element dintr-o listă multiplă este ales sau lăsat
 An item of this list is chosen	Un element din această listă este ales
@@ -104,6 +105,7 @@ At rest	În repaus
 At the end	La sfârșit
 At the end and expand	La sfârșit și extinde
 At the start	La început
+Attack	Atac
 Attenuation	Atenuare
 Audio buses	Magistrale audio
 Auto	Automat
@@ -116,6 +118,7 @@ Base colour	Culoare de bază
 Based on Application Locale	Pe baza limbii aplicației
 Based on System Locale	Pe baza limbii sistemului
 Basis	Bază
+Bass	Joase
 Before every physics step	Înainte de fiecare pas de fizică
 Begin	Început
 Begin to End	De la început la sfârșit
@@ -178,6 +181,7 @@ Capsule	Capsulă
 Carried by	Avansează cu
 Cast Ray	Trimite rază
 Cast Shape	Trimite formă
+Ceiling	Plafon
 Cell size	Mărimea celulei
 Center	Centru
 Center Bottom	Centru jos
@@ -199,6 +203,7 @@ Character	Caracter
 Characters After Shaping	Caractere după formatare
 Characters Before Shaping	Caractere înainte de formatare
 Choose an image of the project	Alege o imagine din proiect
+Chorus	Chorus
 Circ	Circ
 Circle	Cerc
 Clamp to Border	Fixare la bordură
@@ -220,6 +225,7 @@ Columns	Coloane
 Combine	Combină
 Combine-Replace	Combină-înlocuiește
 Coming back, it goes on with the state it was last in.	La revenire, continuă cu ultima stare în care a fost.
+Compressor	Compresor
 Condition	Condiție
 Cone	Con
 Cone (Local)	Con (local)
@@ -285,6 +291,7 @@ Disabled	Dezactivat
 Disabled (Fastest)	Dezactivat (cel mai rapid)
 Discard	Renunță
 Distance	Distanță
+Distortion	Distorsiune
 Do Nothing	Nu face nimic
 Dominant	Dominant
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu buton
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
 Drags up and down	Se trage în sus și în jos
+Drive	Saturație
 Driven	Motoare
 Dual Paraboloid	Paraboloid dual
 Duplicate	Duplică
 Dynamic	Dinamic
 Each foot goes to the ground under it, on stairs and slopes	Fiecare picior merge la solul de sub el, pe scări și pante
+Echo	Ecou
 Edge fade	Estompare margine
 Edgecentered	Edgecentered
 Edges	Margini
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor și trepte
 Enter is pressed in this field	Se apasă Enter în acest câmp
 Environment	Mediu
+Equalizer	Egalizator
 Eraser (X)	Radieră (X)
 Even	Par
 Every frame	La fiecare cadru
@@ -394,6 +404,7 @@ Fractional	Fracționar
 Frame	Cadru
 Frames	Cadre
 Frames per second	Cadre pe secundă
+Frequency	Frecvență
 Friction	Frecare
 From	De la
 From -1 to 1 between two actions	De la -1 la 1 între două acțiuni
@@ -408,6 +419,7 @@ Function	Funcție
 Function name	Nume de funcție
 Functions	Funcții
 Functions under way	Funcții în curs
+Gain	Câștig
 Game	Joc
 Game view	Vizualizarea jocului
 Gears	Trepte
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glife (direcția de așezare)
 Glyphs (Left-to-Right)	Glife (stânga-dreapta)
 Glyphs (Right-to-Left)	Glife (dreapta-stânga)
 Go to another scene	Mergi la altă scenă
+Goes by	Se ia după
+Goes into	Intră în
 Goes to	Merge la
 Goes to…	Trece la…
 Gravity	Gravitație
@@ -443,10 +457,12 @@ Hidden	Ascuns
 Hidden and Collapsed	Ascuns și restrâns
 Hide	Ascunde
 High	Ridicat
+High pass	Trece-sus
 HingeJoint	HingeJoint
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
+How loud a bus is right now	Cât de tare se aude o magistrală acum
 How much of it	Cât
 Hue turn	Rotirea nuanței
 Humanoid	Umanoid
@@ -482,6 +498,7 @@ Is on	Este activat
 It cannot be moved there	Nu poate fi mutat acolo
 It ends	Se termină
 It flies	Zboară
+It goes quieter while that bus sounds.	Se aude mai încet cât timp sună acea magistrală.
 It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
 Its shapes	Formele sale
 Itself	Sine însuși
@@ -532,6 +549,7 @@ Light kind	Tip de lumină
 Lighting	Iluminare
 Lights layers	Luminează
 Limited	Limitat
+Limiter	Limitator
 Line	Linie
 Line {}	Linia {}
 Linear	Liniar
@@ -551,6 +569,7 @@ Looks at	Privește spre
 Looks from	Privește din
 Loop	Buclă
 Low	Scăzut
+Low pass	Trece-jos
 Made of	Format din
 Main Diagonal Resize	Redimensionare pe diagonala principală
 Main Thread	Fir principal
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (spațial, rapid)
 MetalFX (Temporal - Slow)	MetalFX (temporal, lent)
 Metallic	Metalic
 Middle	Mijloc
+Middle tones	Medii
 Minimize	Minimizează
 Minimized	Minimizat
 Mirror	Oglindă
@@ -581,6 +601,7 @@ Mirrored Repeat	Oglindă repetată
 Mix	Amestecă
 Mix of {n}	Amestec de {n}
 Mixed with	Amestecată cu
+Mixer	Mixer
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
 Most at once	Cel mult odată
@@ -590,14 +611,18 @@ Move	Mută
 Move (V)	Mută (V)
 Move a character, sliding along walls	Mută un personaj, alunecând pe lângă pereți
 Move a tile layer	Mută un strat de dale
+Move down	Mută în jos
 Move to	Mută la
 Move until something is hit	Mută până când lovește ceva
+Move up	Mută în sus
 Moved; {} scenes updated	Mutat; {} scene actualizate
 Movement	Mișcare
 Moves	Mișcări
 Moves with the emitter	Se mișcă odată cu emițătorul
+Muffling	Înăbușire
 Multi	Multiplu
 Multiline	Multirând
+Mute	Fără sunet
 Name	Nume
 Near	Aproape
 Nearest	Cel mai apropiat
@@ -652,6 +677,7 @@ One shot	Lovitură unică
 One way	Sens unic
 Only rows of numbers have curves	Doar rândurile cu numere au curbe
 Only the view	Doar vederea
+Only this one	Doar aceasta
 Opaque	Opac
 Opaque Pre-Pass	Pre-pas opac
 Open	Deschide
@@ -659,6 +685,7 @@ Open Any	Deschide oricare
 Open File	Deschide fișier
 Open Files	Deschide fișiere
 Open Folder	Deschide folder
+Open the mixer	Deschide mixerul
 Opened {}	Deschis: {}
 Orbe scene	Scenă Orbe
 Orbit (turns/s)	Orbită (rotații/s)
@@ -751,6 +778,8 @@ Quickly	Repede
 Quint	Cvint
 Radius	Rază
 Range	Interval
+Rate	Viteză
+Ratio	Raport
 Ray	Rază
 Reaches	Ajunge la
 Read a property of a node	Citește o proprietate a unui nod
@@ -763,22 +792,27 @@ Redo	Refă
 ReflectionProbe Cluster	Cluster ReflectionProbe
 Reflections	Reflexii
 Reinhard	Reinhard
+Release	Eliberare
 Remembers	Ține minte
 Remove	Elimină
 Remove a point	Elimină un punct
+Remove bus	Elimină magistrala
 Remove condition	Elimină condiția
 Rename	Redenumește
 Renamed; {} scenes updated	Redenumit; {} scene actualizate
 Repeat	Repetă
 Repeats	Se repetă
+Repetitions	Repetări
 Replace	Înlocuiește
 Replace all	Înlocuiește tot
 Replace with	Înlocuiește cu
 Replace-Combine	Înlocuiește-combină
 Reserve	Rezervă
 Reset	Resetează
+Resonance	Rezonanță
 Resources	Resurse
 Restore	Restaurează
+Reverb	Reverberație
 Reverse	Marșarier
 Reverse Lifetime	Durată de viață inversă
 Ridge	Creastă
@@ -949,6 +983,7 @@ Text	Text
 Texture	Textură
 That file is not in the project	Fișierul nu se află în proiect
 That name cannot be used	Numele nu poate fi folosit
+The bus another one goes into	Magistrala în care intră alta
 The engine calls	Motorul apelează
 The export stopped	Exportul s-a oprit
 The first game for another system downloads what it needs.	Primul joc pentru alt sistem descarcă ce îi trebuie.
@@ -1005,6 +1040,7 @@ Tile	Dală
 Tile Fit	Potrivire dală
 Tile size	Dimensiunea dalei
 Tiles	Dale
+Time	Timp
 Timeline	Cronologie
 Timer	Cronometru
 Tint	Nuanță
@@ -1035,6 +1071,7 @@ Translations	Traduceri
 Transparency	Transparență
 Travel	Cursă
 Tread	Lățimea anvelopei
+Treble	Înalte
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele

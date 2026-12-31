@@ -20,7 +20,6 @@ A body or area comes into this area	물체 또는 영역이 이 영역에 들어
 A body or area leaves this area	물체 또는 영역이 이 영역에서 나갈 때
 A character that stands, walks, runs and jumps by itself, by how it moves	움직임에 따라 스스로 서고 걷고 뛰고 점프하는 캐릭터
 A direction from four actions	네 가지 동작으로 정해지는 방향
-A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
 A link of this text is clicked	이 텍스트의 링크를 클릭할 때
 A node	노드
 A node's shape	노드의 모양
@@ -43,6 +42,7 @@ Add Velocity	속도 더하기
 Add action	동작 추가
 Add autoload	자동 로드 추가
 Add bus	버스 추가
+Add effect	효과 추가
 Add key	키 추가
 Add node	노드 추가
 Add property	속성 추가
@@ -71,6 +71,7 @@ Always the same	항상 같음
 Ambient light	환경광
 Amount	양
 An app, in a zip	zip에 든 앱
+An effect on a bus, and its numbers	버스의 효과와 그 수치
 An expression, such as life * 2	식, 예: life * 2
 An item of a list of several is picked or left	다중 선택 목록의 항목이 선택되거나 해제됨
 An item of this list is chosen	이 목록에서 항목 하나가 선택됨
@@ -104,6 +105,7 @@ At rest	정지 상태
 At the end	끝에서
 At the end and expand	끝에서 확장
 At the start	시작에서
+Attack	어택
 Attenuation	감쇠
 Audio buses	오디오 버스
 Auto	자동
@@ -116,6 +118,7 @@ Base colour	기본 색상
 Based on Application Locale	앱 로케일 기준
 Based on System Locale	시스템 로케일 기준
 Basis	기저
+Bass	저음
 Before every physics step	모든 물리 단계 전
 Begin	시작
 Begin to End	시작에서 끝으로
@@ -178,6 +181,7 @@ Capsule	캡슐
 Carried by	이동 기준 뼈
 Cast Ray	광선 발사
 Cast Shape	도형 발사
+Ceiling	최대치
 Cell size	칸 크기
 Center	가운데
 Center Bottom	가운데 아래
@@ -199,6 +203,7 @@ Character	문자
 Characters After Shaping	형성 후 문자
 Characters Before Shaping	형성 전 문자
 Choose an image of the project	프로젝트의 이미지 선택
+Chorus	코러스
 Circ	원형
 Circle	원
 Clamp to Border	테두리에 고정
@@ -220,6 +225,7 @@ Columns	열
 Combine	결합
 Combine-Replace	결합-교체
 Coming back, it goes on with the state it was last in.	돌아오면 마지막에 있던 상태에서 이어집니다.
+Compressor	컴프레서
 Condition	조건
 Cone	원뿔
 Cone (Local)	원뿔 (로컬)
@@ -285,6 +291,7 @@ Disabled	비활성화
 Disabled (Fastest)	비활성화 (가장 빠름)
 Discard	버리기
 Distance	거리
+Distortion	디스토션
 Do Nothing	아무 것도 하지 않음
 Dominant	우세
 Doppler	도플러
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	드래그로 회전, Shift+드래그로 이동, Ctrl+드래그로 선택, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
 Drags up and down	위아래로 드래그
+Drive	드라이브
 Driven	구동 바퀴
 Dual Paraboloid	이중 파라볼로이드
 Duplicate	복제
 Dynamic	동적
 Each foot goes to the ground under it, on stairs and slopes	계단과 경사에서 각 발이 그 아래 바닥에 닿습니다
+Echo	에코
 Edge fade	가장자리 페이드
 Edgecentered	Edgecentered
 Edges	가장자리
@@ -327,6 +336,7 @@ Engine	엔진
 Engine and gears	엔진과 기어
 Enter is pressed in this field	이 필드에서 Enter를 누름
 Environment	환경
+Equalizer	이퀄라이저
 Eraser (X)	지우개 (X)
 Even	짝수
 Every frame	매 프레임
@@ -394,6 +404,7 @@ Fractional	소수
 Frame	프레임
 Frames	프레임
 Frames per second	초당 프레임
+Frequency	주파수
 Friction	마찰
 From	시작
 From -1 to 1 between two actions	두 동작 사이 -1에서 1까지
@@ -408,6 +419,7 @@ Function	함수
 Function name	함수 이름
 Functions	함수
 Functions under way	실행 중인 함수
+Gain	게인
 Game	게임
 Game view	게임 뷰
 Gears	기어
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	글리프 (레이아웃 방향)
 Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
 Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
 Go to another scene	다른 씬으로 이동
+Goes by	기준 소리
+Goes into	보낼 곳
 Goes to	목표
 Goes to…	다음으로…
 Gravity	중력
@@ -443,10 +457,12 @@ Hidden	숨김
 Hidden and Collapsed	숨김 및 접힘
 Hide	숨기기
 High	높음
+High pass	하이 패스
 HingeJoint	HingeJoint
 Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
 Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
+How loud a bus is right now	지금 버스의 소리 크기
 How much of it	비율
 Hue turn	색조 회전
 Humanoid	휴머노이드
@@ -482,6 +498,7 @@ Is on	켜짐
 It cannot be moved there	그곳으로는 이동할 수 없습니다
 It ends	끝날 때
 It flies	나는 동안
+It goes quieter while that bus sounds.	그 버스가 울리는 동안 소리가 작아집니다.
 It never happens by itself: give it a condition or let it wait for the end.	저절로 일어나지 않습니다. 조건을 주거나 끝을 기다리게 하세요.
 Its shapes	자체 모양
 Itself	자기 자신
@@ -532,6 +549,7 @@ Light kind	빛 종류
 Lighting	조명
 Lights layers	비추는 레이어
 Limited	제한됨
+Limiter	리미터
 Line	선
 Line {}	{} 줄
 Linear	선형
@@ -551,6 +569,7 @@ Looks at	바라보는 곳
 Looks from	보는 위치
 Loop	루프
 Low	낮음
+Low pass	로우 패스
 Made of	구성 요소
 Main Diagonal Resize	주 대각선 크기 조절
 Main Thread	메인 스레드
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (공간 - 빠름)
 MetalFX (Temporal - Slow)	MetalFX (시간 - 느림)
 Metallic	금속성
 Middle	가운데
+Middle tones	중음
 Minimize	최소화
 Minimized	최소화됨
 Mirror	거울
@@ -581,6 +601,7 @@ Mirrored Repeat	거울 반복
 Mix	혼합
 Mix of {n}	{n}개 혼합
 Mixed with	섞을 대상
+Mixer	믹서
 Moment (s)	모멘트 (초)
 More properties	더 많은 속성
 Most at once	동시 최대
@@ -590,14 +611,18 @@ Move	이동
 Move (V)	이동 (V)
 Move a character, sliding along walls	캐릭터를 벽을 따라 미끄러지며 이동
 Move a tile layer	타일 레이어 이동
+Move down	아래로 이동
 Move to	다음으로 이동
 Move until something is hit	무언가에 부딪힐 때까지 이동
+Move up	위로 이동
 Moved; {} scenes updated	이동됨; 씬 {}개 업데이트됨
 Movement	움직임
 Moves	이동함
 Moves with the emitter	방출기와 함께 이동
+Muffling	먹먹함
 Multi	다중
 Multiline	여러 줄
+Mute	음소거
 Name	이름
 Near	가까움
 Nearest	가장 가까움
@@ -652,6 +677,7 @@ One shot	한 번 재생
 One way	단방향
 Only rows of numbers have curves	숫자 행에만 곡선이 있습니다
 Only the view	뷰만 보기
+Only this one	이것만 듣기
 Opaque	불투명
 Opaque Pre-Pass	불투명 사전 패스
 Open	열기
@@ -659,6 +685,7 @@ Open Any	아무거나 열기
 Open File	파일 열기
 Open Files	파일 열기
 Open Folder	폴더 열기
+Open the mixer	믹서 열기
 Opened {}	{} 열림
 Orbe scene	Orbe 씬
 Orbit (turns/s)	궤도 (회전/초)
@@ -751,6 +778,8 @@ Quickly	빠르게
 Quint	5차
 Radius	반지름
 Range	범위
+Rate	속도
+Ratio	비율
 Ray	광선
 Reaches	도달함
 Read a property of a node	노드의 속성 읽기
@@ -763,22 +792,27 @@ Redo	다시 실행
 ReflectionProbe Cluster	ReflectionProbe 클러스터
 Reflections	반사
 Reinhard	Reinhard
+Release	릴리스
 Remembers	기억함
 Remove	제거
 Remove a point	점 제거
+Remove bus	버스 제거
 Remove condition	조건 제거
 Rename	이름 바꾸기
 Renamed; {} scenes updated	이름 바뀜; 씬 {}개 업데이트됨
 Repeat	반복
 Repeats	반복함
+Repetitions	반복
 Replace	바꾸기
 Replace all	모두 바꾸기
 Replace with	다음으로 바꾸기
 Replace-Combine	바꾸기-결합
 Reserve	예약
 Reset	재설정
+Resonance	공명
 Resources	리소스
 Restore	복원
+Reverb	리버브
 Reverse	후진
 Reverse Lifetime	수명 역전
 Ridge	능선
@@ -949,6 +983,7 @@ Text	텍스트
 Texture	텍스처
 That file is not in the project	해당 파일은 프로젝트에 없습니다
 That name cannot be used	해당 이름은 사용할 수 없습니다
+The bus another one goes into	다른 버스가 들어가는 버스
 The engine calls	엔진이 호출함
 The export stopped	내보내기가 중지됨
 The first game for another system downloads what it needs.	다른 시스템용 첫 게임은 필요한 것을 내려받습니다.
@@ -1005,6 +1040,7 @@ Tile	타일
 Tile Fit	타일 맞춤
 Tile size	타일 크기
 Tiles	타일
+Time	시간
 Timeline	타임라인
 Timer	타이머
 Tint	틴트
@@ -1035,6 +1071,7 @@ Translations	번역
 Transparency	투명도
 Travel	이동 거리
 Tread	타이어 폭
+Treble	고음
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기

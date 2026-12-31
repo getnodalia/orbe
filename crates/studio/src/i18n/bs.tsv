@@ -20,7 +20,6 @@ A body or area comes into this area	Tijelo ili područje ulazi u ovo područje
 A body or area leaves this area	Tijelo ili područje napušta ovo područje
 A character that stands, walks, runs and jumps by itself, by how it moves	Lik koji sam stoji, hoda, trči i skače prema tome kako se kreće
 A direction from four actions	Smjer iz četiri radnje
-A filter, echo or reverb on a bus	Filter, eho ili reverb na sabirnici
 A link of this text is clicked	Klikne se veza u ovom tekstu
 A node	Čvor
 A node's shape	Oblik čvora
@@ -43,6 +42,7 @@ Add Velocity	Dodaj brzinu
 Add action	Dodaj radnju
 Add autoload	Dodaj automatsko učitavanje
 Add bus	Dodaj sabirnicu
+Add effect	Dodaj efekat
 Add key	Dodaj ključ
 Add node	Dodaj čvor
 Add property	Dodaj svojstvo
@@ -71,6 +71,7 @@ Always the same	Uvijek isto
 Ambient light	Ambijentalno svjetlo
 Amount	Iznos
 An app, in a zip	Aplikacija u zipu
+An effect on a bus, and its numbers	Efekat na sabirnici i njegovi brojevi
 An expression, such as life * 2	Izraz, na primjer life * 2
 An item of a list of several is picked or left	Stavka liste s višestrukim izborom se označi ili odznači
 An item of this list is chosen	Bira se stavka s ove liste
@@ -104,6 +105,7 @@ At rest	U mirovanju
 At the end	Na kraju
 At the end and expand	Na kraju i proširi
 At the start	Na početku
+Attack	Napad
 Attenuation	Slabljenje
 Audio buses	Audio sabirnice
 Auto	Automatski
@@ -116,6 +118,7 @@ Base colour	Osnovna boja
 Based on Application Locale	Prema jeziku aplikacije
 Based on System Locale	Prema jeziku sistema
 Basis	Osnova
+Bass	Bas
 Before every physics step	Prije svakog koraka fizike
 Begin	Početak
 Begin to End	Od početka do kraja
@@ -178,6 +181,7 @@ Capsule	Kapsula
 Carried by	Kreće se uz
 Cast Ray	Baci zrak
 Cast Shape	Baci oblik
+Ceiling	Gornja granica
 Cell size	Veličina ćelije
 Center	Centar
 Center Bottom	Centar dolje
@@ -199,6 +203,7 @@ Character	Znak
 Characters After Shaping	Znakovi nakon oblikovanja
 Characters Before Shaping	Znakovi prije oblikovanja
 Choose an image of the project	Odaberi sliku iz projekta
+Chorus	Horus
 Circ	Kružno
 Circle	Krug
 Clamp to Border	Stegni do ruba
@@ -220,6 +225,7 @@ Columns	Kolone
 Combine	Kombinuj
 Combine-Replace	Kombinuj-zamijeni
 Coming back, it goes on with the state it was last in.	Pri povratku nastavlja od posljednjeg stanja.
+Compressor	Kompresor
 Condition	Uslov
 Cone	Kupa
 Cone (Local)	Konus (lokalno)
@@ -285,6 +291,7 @@ Disabled	Onemogućeno
 Disabled (Fastest)	Onemogućeno (najbrže)
 Discard	Odbaci
 Distance	Udaljenost
+Distortion	Distorzija
 Do Nothing	Ništa
 Dominant	Dominantno
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Povuci za crtanje, desnim dugm
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Prevuci za okretanje, Shift + prevuci za pomicanje, Ctrl + prevuci za odabir, točkić za zumiranje
 Drags sideways	Prevlači se u stranu
 Drags up and down	Prevlači se gore i dolje
+Drive	Zasićenje
 Driven	Pogonski
 Dual Paraboloid	Dvostruki paraboloid
 Duplicate	Dupliraj
 Dynamic	Dinamično
 Each foot goes to the ground under it, on stairs and slopes	Svako stopalo ide na tlo ispod sebe, na stepenicama i kosinama
+Echo	Eho
 Edge fade	Stapanje ivica
 Edgecentered	Centrirano na ivici
 Edges	Ivice
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor i brzine
 Enter is pressed in this field	Pritisnuto je Enter u ovom polju
 Environment	Okruženje
+Equalizer	Ekvilajzer
 Eraser (X)	Gumica (X)
 Even	Parno
 Every frame	Svaki kadar
@@ -394,6 +404,7 @@ Fractional	Razlomljeno
 Frame	Kadar
 Frames	Kadrovi
 Frames per second	Kadrova u sekundi
+Frequency	Frekvencija
 Friction	Trenje
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 između dvije radnje
@@ -408,6 +419,7 @@ Function	Funkcija
 Function name	Naziv funkcije
 Functions	Funkcije
 Functions under way	Funkcije u toku
+Gain	Pojačanje
 Game	Igra
 Game view	Prikaz igre
 Gears	Brzine
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glifovi (smjer rasporeda)
 Glyphs (Left-to-Right)	Glifovi (lijevo prema desno)
 Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
 Go to another scene	Idi u drugu scenu
+Goes by	Prati
+Goes into	Ulazi u
 Goes to	Ide na
 Goes to…	Prelazi u…
 Gravity	Gravitacija
@@ -443,10 +457,12 @@ Hidden	Skriveno
 Hidden and Collapsed	Skriveno i sažeto
 Hide	Sakrij
 High	Visoko
+High pass	Visokopropusni
 HingeJoint	HingeJoint
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
+How loud a bus is right now	Koliko je sabirnica sada glasna
 How much of it	Koliko
 Hue turn	Zakret nijanse
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Uključeno je
 It cannot be moved there	Ne može se tamo premjestiti
 It ends	Završi
 It flies	Leti
+It goes quieter while that bus sounds.	Utišava se dok ta sabirnica svira.
 It never happens by itself: give it a condition or let it wait for the end.	Nikad se ne dešava samo: dajte mu uslov ili neka sačeka kraj.
 Its shapes	Njegovi oblici
 Itself	Samog sebe
@@ -532,6 +549,7 @@ Light kind	Vrsta svjetla
 Lighting	Osvjetljenje
 Lights layers	Osvjetljava
 Limited	Ograničeno
+Limiter	Limiter
 Line	Linija
 Line {}	Linija {}
 Linear	Linearno
@@ -551,6 +569,7 @@ Looks at	Gleda u
 Looks from	Gleda iz
 Loop	Petlja
 Low	Nisko
+Low pass	Niskopropusni
 Made of	Napravljeno od
 Main Diagonal Resize	Promjena veličine po glavnoj dijagonali
 Main Thread	Glavna nit
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (prostorni - brzo)
 MetalFX (Temporal - Slow)	MetalFX (vremenski - sporo)
 Metallic	Metalik
 Middle	Sredina
+Middle tones	Srednji
 Minimize	Minimiziraj
 Minimized	Minimizirano
 Mirror	Ogledalo
@@ -581,6 +601,7 @@ Mirrored Repeat	Ponavljanje ogledalom
 Mix	Miješanje
 Mix of {n}	Mješavina od {n}
 Mixed with	Miješano sa
+Mixer	Mikser
 Moment (s)	Moment (s)
 More properties	Više svojstava
 Most at once	Najviše odjednom
@@ -590,14 +611,18 @@ Move	Pomjeri
 Move (V)	Pomjeri (V)
 Move a character, sliding along walls	Pomjeraj lik klizeći uz zidove
 Move a tile layer	Pomjeri sloj pločica
+Move down	Pomjeri dolje
 Move to	Pomjeri na
 Move until something is hit	Pomjeraj dok nešto ne bude pogođeno
+Move up	Pomjeri gore
 Moved; {} scenes updated	Pomjereno; ažurirano scena: {}
 Movement	Kretanje
 Moves	Kreće se
 Moves with the emitter	Kreću se s emiterom
+Muffling	Prigušenje
 Multi	Višestruko
 Multiline	Višeredno
+Mute	Utišaj
 Name	Naziv
 Near	Blizu
 Nearest	Najbliže
@@ -652,6 +677,7 @@ One shot	Jednokratno
 One way	Jednosmjerno
 Only rows of numbers have curves	Samo redovi s brojevima imaju krive
 Only the view	Samo prikaz
+Only this one	Samo ova
 Opaque	Neprozirno
 Opaque Pre-Pass	Pretprolaz neprozirnih
 Open	Otvori
@@ -659,6 +685,7 @@ Open Any	Otvori bilo koji
 Open File	Otvori datoteku
 Open Files	Otvori datoteke
 Open Folder	Otvori fasciklu
+Open the mixer	Otvori mikser
 Opened {}	Otvoreno: {}
 Orbe scene	Orbe scena
 Orbit (turns/s)	Orbita (okretaja/s)
@@ -751,6 +778,8 @@ Quickly	Brzo
 Quint	Peti
 Radius	Poluprečnik
 Range	Opseg
+Rate	Brzina
+Ratio	Omjer
 Ray	Zrak
 Reaches	Dostiže
 Read a property of a node	Pročitaj svojstvo čvora
@@ -763,22 +792,27 @@ Redo	Ponovi
 ReflectionProbe Cluster	Klaster za ReflectionProbe
 Reflections	Odrazi
 Reinhard	Reinhard
+Release	Otpuštanje
 Remembers	Pamti
 Remove	Ukloni
 Remove a point	Ukloni tačku
+Remove bus	Ukloni sabirnicu
 Remove condition	Ukloni uslov
 Rename	Preimenuj
 Renamed; {} scenes updated	Preimenovano; ažurirano scena: {}
 Repeat	Ponavljanje
 Repeats	Ponavlja se
+Repetitions	Ponavljanja
 Replace	Zamijeni
 Replace all	Zamijeni sve
 Replace with	Zamijeni sa
 Replace-Combine	Zamijeni-kombinuj
 Reserve	Rezerviši
 Reset	Poništi
+Resonance	Rezonanca
 Resources	Resursi
 Restore	Vrati
+Reverb	Reverberacija
 Reverse	Rikverc
 Reverse Lifetime	Obrnuto trajanje
 Ridge	Sljeme
@@ -949,6 +983,7 @@ Text	Tekst
 Texture	Tekstura
 That file is not in the project	Ta datoteka nije u projektu
 That name cannot be used	Taj naziv se ne može koristiti
+The bus another one goes into	Sabirnica u koju ulazi druga
 The engine calls	Motor poziva
 The export stopped	Izvoz je zaustavljen
 The first game for another system downloads what it needs.	Prva igra za drugi sistem preuzima ono što joj treba.
@@ -1005,6 +1040,7 @@ Tile	Pločica
 Tile Fit	Uklapanje pločica
 Tile size	Veličina pločice
 Tiles	Pločice
+Time	Vrijeme
 Timeline	Vremenska linija
 Timer	Tajmer
 Tint	Nijansa
@@ -1035,6 +1071,7 @@ Translations	Prijevodi
 Transparency	Prozirnost
 Travel	Hod
 Tread	Širina gume
+Treble	Visoki
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi

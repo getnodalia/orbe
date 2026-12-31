@@ -34,8 +34,8 @@ pub struct Draft {
     pub new_action: String,
     /// Each autoload: its name and the scene it loads.
     pub autoload: Vec<(String, String)>,
-    /// Each sound bus and the volume it starts at.
-    pub buses: Vec<(String, f32)>,
+    /// The sound buses, which the mixer changes.
+    pub buses: Vec<orbe_speaker::Bus>,
 }
 
 impl Draft {
@@ -109,6 +109,7 @@ impl Studio {
     pub(crate) fn project_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let draft = &mut self.draft;
         let files = &mut self.files;
+        let mut mixer = false;
         // The button stays in sight: what is above it scrolls when the window is short.
         let most = (ui.ctx().content_rect().height() - 170.0).max(200.0);
         egui::ScrollArea::vertical()
@@ -155,7 +156,16 @@ impl Studio {
                 autoload_rows(ui, look, &mut draft.autoload);
                 ui.add_space(layout::GAP);
                 section_title(ui, look, &tr("Audio buses"));
-                bus_rows(ui, look, &mut draft.buses);
+                let names: Vec<&str> = draft.buses.iter().map(|b| b.name.as_str()).collect();
+                let label = tr("Open the mixer");
+                ui.horizontal(|ui| {
+                    if glyph::button(ui, look, "slider", &label, "", true, false).clicked() {
+                        mixer = true;
+                    }
+                    let words = egui::RichText::new(names.join(", "));
+                    let words = words.color(color(look.palette.text_tertiary));
+                    ui.add(egui::Label::new(words).truncate());
+                });
                 ui.add_space(layout::GAP);
                 section_title(ui, look, &tr("Inputs"));
                 let mut remove = None;
@@ -212,6 +222,12 @@ impl Studio {
                     }
                 });
             });
+        if mixer {
+            actions.push(Action::ShowDialog(None));
+            if !self.mixer.open {
+                actions.push(Action::Dock(crate::app::Dock::Mixer));
+            }
+        }
         ui.add_space(layout::GAP + 4.0);
         if cr::primary_button(ui, look, &tr("Save project"), true).clicked() {
             actions.push(Action::SaveProject);
@@ -322,48 +338,6 @@ fn autoload_rows(ui: &mut Ui, look: &Look, rows: &mut Vec<(String, String)>) {
             .map(|n| format!("Global{n}"))
             .find(|name| !rows.iter().any(|(n, _)| n == name));
         rows.push((name.unwrap_or_default(), String::new()));
-    }
-}
-
-/// The sound buses, one a row with the volume it starts at, and the button that adds one.
-fn bus_rows(ui: &mut Ui, look: &Look, rows: &mut Vec<(String, f32)>) {
-    let mut remove = None;
-    egui::ScrollArea::vertical()
-        .id_salt("buses")
-        .max_height(AUTOLOAD_HEIGHT)
-        .auto_shrink([false, true])
-        .show(ui, |ui| {
-            for (i, (name, volume)) in rows.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    ui.add(
-                        TextEdit::singleline(name)
-                            .align(egui::Align2::LEFT_CENTER)
-                            .desired_width(NAME_WIDTH - 10.0),
-                    );
-                    ui.add(
-                        egui::Slider::new(volume, 0.0..=orbe_project::MAX_BUS_VOLUME)
-                            .fixed_decimals(2),
-                    );
-                    if glyph::button(ui, look, "delete", "", &tr("Remove"), true, false).clicked() {
-                        remove = Some(i);
-                    }
-                });
-                ui.add_space(2.0);
-            }
-        });
-    if let Some(i) = remove {
-        rows.remove(i);
-    }
-    let room = rows.len() < orbe_project::MAX_BUSES;
-    if glyph::button(ui, look, "plus", &tr("Add bus"), "", room, false).clicked() {
-        // The names sounds use most come first.
-        let name = ["Master", "Music", "Effects"]
-            .into_iter()
-            .map(str::to_string)
-            .chain((1..).map(|n| format!("Bus{n}")))
-            .find(|name| !rows.iter().any(|(n, _)| n == name));
-        rows.push((name.unwrap_or_default(), 1.0));
     }
 }
 

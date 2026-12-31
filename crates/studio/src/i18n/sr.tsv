@@ -20,7 +20,6 @@ A body or area comes into this area	Тело или област улази у �
 A body or area leaves this area	Тело или област напушта ову област
 A character that stands, walks, runs and jumps by itself, by how it moves	Лик који сам стоји, хода, трчи и скаче према томе како се креће
 A direction from four actions	Смер из четири радње
-A filter, echo or reverb on a bus	Филтер, ехо или реверб на сабирници
 A link of this text is clicked	Клик на везу у овом тексту
 A node	Чвор
 A node's shape	Облик чвора
@@ -43,6 +42,7 @@ Add Velocity	Додај брзину
 Add action	Додај радњу
 Add autoload	Додај аутоучитавање
 Add bus	Додај магистралу
+Add effect	Додај ефекат
 Add key	Додај кључ
 Add node	Додај чвор
 Add property	Додај својство
@@ -71,6 +71,7 @@ Always the same	Увек исто
 Ambient light	Амбијентално светло
 Amount	Количина
 An app, in a zip	Апликација у zip-у
+An effect on a bus, and its numbers	Ефекат на магистрали и његови бројеви
 An expression, such as life * 2	Израз, на пример life * 2
 An item of a list of several is picked or left	Ставка листе са вишеструким избором се означи или одзначи
 An item of this list is chosen	Бира се једна ставка са списка
@@ -104,6 +105,7 @@ At rest	Мирује
 At the end	На крају
 At the end and expand	На крају и растегни
 At the start	На почетку
+Attack	Напад
 Attenuation	Слабљење
 Audio buses	Аудио магистрале
 Auto	Аутоматски
@@ -116,6 +118,7 @@ Base colour	Основна боја
 Based on Application Locale	Према језику апликације
 Based on System Locale	Према језику система
 Basis	Основа
+Bass	Бас
 Before every physics step	Пре сваког корака физике
 Begin	Почетак
 Begin to End	Од почетка до краја
@@ -178,6 +181,7 @@ Capsule	Капсула
 Carried by	Креће се уз
 Cast Ray	Баци зрак
 Cast Shape	Баци облик
+Ceiling	Горња граница
 Cell size	Величина ћелије
 Center	Центар
 Center Bottom	Центар доле
@@ -199,6 +203,7 @@ Character	Лик
 Characters After Shaping	Знакови после обликовања
 Characters Before Shaping	Знакови пре обликовања
 Choose an image of the project	Изабери слику из пројекта
+Chorus	Хорус
 Circ	Circ
 Circle	Круг
 Clamp to Border	Закључај на ивици
@@ -220,6 +225,7 @@ Columns	Колоне
 Combine	Комбинуј
 Combine-Replace	Комбинуј-замени
 Coming back, it goes on with the state it was last in.	При повратку наставља од последњег стања.
+Compressor	Компресор
 Condition	Услов
 Cone	Купа
 Cone (Local)	Конус (локално)
@@ -285,6 +291,7 @@ Disabled	Искључено
 Disabled (Fastest)	Искључено (најбрже)
 Discard	Одбаци
 Distance	Растојање
+Distortion	Дисторзија
 Do Nothing	Не ради ништа
 Dominant	Доминантно
 Doppler	Доплер
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Превуци за цртањ
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Превуци за окретање, Shift + превуци за померање, Ctrl + превуци за избор, точкић за зумирање
 Drags sideways	Вуче се бочно
 Drags up and down	Вуче се горе и доле
+Drive	Засићење
 Driven	Погонски
 Dual Paraboloid	Дуални параболоид
 Duplicate	Дупликат
 Dynamic	Динамички
 Each foot goes to the ground under it, on stairs and slopes	Свако стопало иде на тло испод себе, на степеницама и косинама
+Echo	Ехо
 Edge fade	Преливање ивице
 Edgecentered	Edgecentered
 Edges	Ивице
@@ -327,6 +336,7 @@ Engine	Мотор
 Engine and gears	Мотор и брзине
 Enter is pressed in this field	Притиснут је Enter у овом пољу
 Environment	Окружење
+Equalizer	Еквилајзер
 Eraser (X)	Гумица (X)
 Even	Парно
 Every frame	Сваки кадар
@@ -394,6 +404,7 @@ Fractional	Разломак
 Frame	Кадар
 Frames	Кадрови
 Frames per second	Кадрова у секунди
+Frequency	Фреквенција
 Friction	Трење
 From	Од
 From -1 to 1 between two actions	Од -1 до 1 између две радње
@@ -408,6 +419,7 @@ Function	Функција
 Function name	Назив функције
 Functions	Функције
 Functions under way	Функције у току
+Gain	Појачање
 Game	Игра
 Game view	Приказ игре
 Gears	Брзине
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Глифови (смер распореда)
 Glyphs (Left-to-Right)	Глифови (слева надесно)
 Glyphs (Right-to-Left)	Глифови (здесна налево)
 Go to another scene	Иди на другу сцену
+Goes by	Прати
+Goes into	Улази у
 Goes to	Иде на
 Goes to…	Прелази у…
 Gravity	Гравитација
@@ -443,10 +457,12 @@ Hidden	Сакривено
 Hidden and Collapsed	Сакривено и скупљено
 Hide	Сакриј
 High	Високо
+High pass	Високопропусни
 HingeJoint	HingeJoint
 Horizontal Resize	Промена величине водоравно
 Horizontal Split	Водоравна подела
 Host a game that others can join	Покрените игру којој други могу да се придруже
+How loud a bus is right now	Колико је магистрала сада гласна
 How much of it	Колико
 Hue turn	Закрет нијансе
 Humanoid	Хуманоидни
@@ -482,6 +498,7 @@ Is on	Укључено је
 It cannot be moved there	Тамо се не може померити
 It ends	Заврши
 It flies	Лети
+It goes quieter while that bus sounds.	Утишава се док та магистрала свира.
 It never happens by itself: give it a condition or let it wait for the end.	Никад се не дешава само: дајте му услов или нека сачека крај.
 Its shapes	Његови облици
 Itself	Самог себе
@@ -532,6 +549,7 @@ Light kind	Врста светла
 Lighting	Осветљење
 Lights layers	Осветљава
 Limited	Ограничено
+Limiter	Лимитер
 Line	Линија
 Line {}	Ред {}
 Linear	Линеарно
@@ -551,6 +569,7 @@ Looks at	Гледа у
 Looks from	Гледа из
 Loop	Петља
 Low	Ниско
+Low pass	Нископропусни
 Made of	Направљено од
 Main Diagonal Resize	Промена величине главном дијагоналом
 Main Thread	Главна нит
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (просторно, брзо)
 MetalFX (Temporal - Slow)	MetalFX (временско, споро)
 Metallic	Металик
 Middle	Средина
+Middle tones	Средњи
 Minimize	Умањи
 Minimized	Умањено
 Mirror	Огледало
@@ -581,6 +601,7 @@ Mirrored Repeat	Огледало са понављањем
 Mix	Мешај
 Mix of {n}	Мешавина од {n}
 Mixed with	Помешано са
+Mixer	Миксер
 Moment (s)	Тренутак (s)
 More properties	Више својстава
 Most at once	Највише одједном
@@ -590,14 +611,18 @@ Move	Помери
 Move (V)	Помери (V)
 Move a character, sliding along walls	Помери лик, клизећи уз зидове
 Move a tile layer	Помери слој плочица
+Move down	Помери доле
 Move to	Помери на
 Move until something is hit	Крећи се док нешто не погоди
+Move up	Помери горе
 Moved; {} scenes updated	Померено; ажурирано сцена: {}
 Movement	Кретање
 Moves	Кретања
 Moves with the emitter	Крећу се са емитером
+Muffling	Пригушење
 Multi	Више
 Multiline	Више редова
+Mute	Утишај
 Name	Назив
 Near	Блиско
 Nearest	Најближи
@@ -652,6 +677,7 @@ One shot	Појединачни
 One way	Једносмерно
 Only rows of numbers have curves	Само редови с бројевима имају криве
 Only the view	Само приказ
+Only this one	Само ова
 Opaque	Непровидно
 Opaque Pre-Pass	Непрозирни предпролаз
 Open	Отвори
@@ -659,6 +685,7 @@ Open Any	Отвори било који
 Open File	Отвори датотеку
 Open Files	Отвори датотеке
 Open Folder	Отвори фасциклу
+Open the mixer	Отвори миксер
 Opened {}	Отворено: {}
 Orbe scene	Orbe сцена
 Orbit (turns/s)	Орбита (обртаја/с)
@@ -751,6 +778,8 @@ Quickly	Брзо
 Quint	Квинтни
 Radius	Полупречник
 Range	Опсег
+Rate	Брзина
+Ratio	Однос
 Ray	Зрак
 Reaches	Стиже до
 Read a property of a node	Прочитај својство чвора
@@ -763,22 +792,27 @@ Redo	Понови
 ReflectionProbe Cluster	Кластер ReflectionProbe
 Reflections	Одрази
 Reinhard	Reinhard
+Release	Отпуштање
 Remembers	Памти
 Remove	Уклони
 Remove a point	Уклони тачку
+Remove bus	Уклони магистралу
 Remove condition	Уклони услов
 Rename	Преименуј
 Renamed; {} scenes updated	Преименовано; ажурирано сцена: {}
 Repeat	Понављај
 Repeats	Понавља се
+Repetitions	Понављања
 Replace	Замени
 Replace all	Замени све
 Replace with	Замени са
 Replace-Combine	Замени-комбинуј
 Reserve	Резерва
 Reset	Ресетуј
+Resonance	Резонанца
 Resources	Ресурси
 Restore	Врати
+Reverb	Реверберација
 Reverse	Рикверц
 Reverse Lifetime	Обрнуто трајање
 Ridge	Слеме
@@ -949,6 +983,7 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Та датотека није у пројекту
 That name cannot be used	То име не може да се користи
+The bus another one goes into	Магистрала у коју улази друга
 The engine calls	Мотор позива
 The export stopped	Извоз је стао
 The first game for another system downloads what it needs.	Прва игра за други систем преузима оно што јој треба.
@@ -1005,6 +1040,7 @@ Tile	Плочица
 Tile Fit	Прилагоди плочицу
 Tile size	Величина плочице
 Tiles	Плочице
+Time	Време
 Timeline	Временска линија
 Timer	Тајмер
 Tint	Нијанса
@@ -1035,6 +1071,7 @@ Translations	Преводи
 Transparency	Провидност
 Travel	Ход
 Tread	Ширина гуме
+Treble	Високи
 Trim Characters	Скрати знакове
 Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи

@@ -20,7 +20,6 @@ A body or area comes into this area	גוף או אזור נכנס לאזור ה�
 A body or area leaves this area	גוף או אזור יוצא מהאזור הזה
 A character that stands, walks, runs and jumps by itself, by how it moves	דמות שעומדת, הולכת, רצה וקופצת מעצמה לפי התנועה שלה
 A direction from four actions	כיוון משילוב של ארבע פעולות
-A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
 A link of this text is clicked	נלחץ קישור בטקסט הזה
 A node	צומת
 A node's shape	צורה של צומת
@@ -43,6 +42,7 @@ Add Velocity	הוספת מהירות
 Add action	הוספת פעולה
 Add autoload	הוספת טעינה אוטומטית
 Add bus	הוספת ערוץ
+Add effect	הוספת אפקט
 Add key	הוספת מפתח
 Add node	הוספת צומת
 Add property	הוספת מאפיין
@@ -71,6 +71,7 @@ Always the same	תמיד אותו דבר
 Ambient light	אור סביבתי
 Amount	כמות
 An app, in a zip	אפליקציה בתוך zip
+An effect on a bus, and its numbers	אפקט על ערוץ והמספרים שלו
 An expression, such as life * 2	ביטוי, למשל life * 2
 An item of a list of several is picked or left	פריט ברשימה מרובה נבחר או מבוטל
 An item of this list is chosen	נבחר פריט מהרשימה הזו
@@ -104,6 +105,7 @@ At rest	במנוחה
 At the end	בסוף
 At the end and expand	בסוף והרחב
 At the start	בהתחלה
+Attack	תגובה
 Attenuation	הנחתה
 Audio buses	ערוצי שמע
 Auto	אוטומטי
@@ -116,6 +118,7 @@ Base colour	צבע בסיס
 Based on Application Locale	לפי שפת היישום
 Based on System Locale	לפי שפת המערכת
 Basis	בסיס
+Bass	בס
 Before every physics step	לפני כל צעד פיזיקלי
 Begin	התחלה
 Begin to End	מההתחלה לסוף
@@ -178,6 +181,7 @@ Capsule	קפסולה
 Carried by	מתקדם עם
 Cast Ray	שליחת קרן
 Cast Shape	שליחת צורה
+Ceiling	תקרה
 Cell size	גודל תא
 Center	מרכז
 Center Bottom	מרכז למטה
@@ -199,6 +203,7 @@ Character	תו
 Characters After Shaping	תווים אחרי עיצוב
 Characters Before Shaping	תווים לפני עיצוב
 Choose an image of the project	בחירת תמונה מהפרויקט
+Chorus	קורוס
 Circ	מעגלי
 Circle	מעגל
 Clamp to Border	הידוק לגבול
@@ -220,6 +225,7 @@ Columns	עמודות
 Combine	שילוב
 Combine-Replace	שילוב-החלפה
 Coming back, it goes on with the state it was last in.	בחזרה, היא ממשיכה מהמצב האחרון שבו הייתה.
+Compressor	מדחס
 Condition	תנאי
 Cone	חרוט
 Cone (Local)	חרוט (מקומי)
@@ -285,6 +291,7 @@ Disabled	מושבת
 Disabled (Fastest)	מושבת (הכי מהיר)
 Discard	השלכה
 Distance	מרחק
+Distortion	עיוות
 Do Nothing	לא לעשות כלום
 Dominant	דומיננטי
 Doppler	דופלר
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרי�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
 Drags up and down	נגרר למעלה ולמטה
+Drive	הרוויה
 Driven	מונע
 Dual Paraboloid	פרבולואיד כפול
 Duplicate	שכפול
 Dynamic	דינמי
 Each foot goes to the ground under it, on stairs and slopes	כל כף רגל מגיעה לקרקע שמתחתיה, במדרגות ובשיפועים
+Echo	הד
 Edge fade	דעיכת קצוות
 Edgecentered	ממורכז לקצה
 Edges	קצוות
@@ -327,6 +336,7 @@ Engine	מנוע
 Engine and gears	מנוע והילוכים
 Enter is pressed in this field	הוקש Enter בשדה הזה
 Environment	סביבה
+Equalizer	אקולייזר
 Eraser (X)	מחק (X)
 Even	זוגי
 Every frame	כל פריים
@@ -394,6 +404,7 @@ Fractional	שברי
 Frame	פריים
 Frames	פריימים
 Frames per second	פריימים לשנייה
+Frequency	תדר
 Friction	חיכוך
 From	מ
 From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
@@ -408,6 +419,7 @@ Function	פונקציה
 Function name	שם פונקציה
 Functions	פונקציות
 Functions under way	פונקציות פעילות
+Gain	הגבר
 Game	משחק
 Game view	תצוגת המשחק
 Gears	הילוכים
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
 Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
 Go to another scene	מעבר לסצנה אחרת
+Goes by	נקבע לפי
+Goes into	נכנס אל
 Goes to	הולך אל
 Goes to…	עובר אל…
 Gravity	כוח משיכה
@@ -443,10 +457,12 @@ Hidden	מוסתר
 Hidden and Collapsed	מוסתר וכווץ
 Hide	הסתרה
 High	גבוה
+High pass	מעביר גבוהים
 HingeJoint	HingeJoint
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
+How loud a bus is right now	עוצמת הערוץ כרגע
 How much of it	כמה
 Hue turn	סיבוב גוון
 Humanoid	דמוי אדם
@@ -482,6 +498,7 @@ Is on	מופעל
 It cannot be moved there	אי אפשר להזיז לשם
 It ends	הוא נגמר
 It flies	הוא עף
+It goes quieter while that bus sounds.	הוא נחלש כל עוד הערוץ ההוא נשמע.
 It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
 Its shapes	הצורות שלו
 Itself	עצמו
@@ -532,6 +549,7 @@ Light kind	סוג האור
 Lighting	תאורה
 Lights layers	מאיר שכבות
 Limited	מוגבל
+Limiter	מגביל
 Line	קו
 Line {}	שורה {}
 Linear	ליניארי
@@ -551,6 +569,7 @@ Looks at	מביט אל
 Looks from	מביט מ־
 Loop	לולאה
 Low	נמוך
+Low pass	מעביר נמוכים
 Made of	עשוי מ
 Main Diagonal Resize	שינוי גודל לאורך האלכסון הראשי
 Main Thread	חוט ראשי
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (מרחבי - מהיר)
 MetalFX (Temporal - Slow)	MetalFX (זמני - איטי)
 Metallic	מתכתי
 Middle	אמצע
+Middle tones	צלילי ביניים
 Minimize	הקטנה
 Minimized	מוקטן
 Mirror	מראה
@@ -581,6 +601,7 @@ Mirrored Repeat	מראה חוזר
 Mix	מיזוג
 Mix of {n}	תערובת של {n}
 Mixed with	מעורבב עם
+Mixer	מיקסר
 Moment (s)	רגע (s)
 More properties	מאפיינים נוספים
 Most at once	הכי הרבה יחד
@@ -590,14 +611,18 @@ Move	הזזה
 Move (V)	הזזה (V)
 Move a character, sliding along walls	הזזת דמות בהחלקה לאורך קירות
 Move a tile layer	הזזת שכבת אריחים
+Move down	הזזה למטה
 Move to	העבר אל
 Move until something is hit	הזז עד שמשהו ייפגע
+Move up	הזזה למעלה
 Moved; {} scenes updated	הועבר; {} סצנות עודכנו
 Movement	תנועה
 Moves	זז
 Moves with the emitter	נעים עם הפולט
+Muffling	עמעום
 Multi	מרובה
 Multiline	רב־שורתי
+Mute	השתקה
 Name	שם
 Near	קרוב
 Nearest	הקרוב ביותר
@@ -652,6 +677,7 @@ One shot	ירייה בודדת
 One way	חד־כיווני
 Only rows of numbers have curves	רק לשורות של מספרים יש עקומות
 Only the view	רק התצוגה
+Only this one	רק זה
 Opaque	אטום
 Opaque Pre-Pass	מעבר מקדים של אטומים
 Open	פתיחה
@@ -659,6 +685,7 @@ Open Any	פתיחת כל אחד
 Open File	פתיחת קובץ
 Open Files	פתיחת קבצים
 Open Folder	פתיחת תיקייה
+Open the mixer	פתיחת המיקסר
 Opened {}	נפתח: {}
 Orbe scene	סצנת Orbe
 Orbit (turns/s)	מסלול (סיבובים/שנ׳)
@@ -751,6 +778,8 @@ Quickly	מהר
 Quint	חמישית
 Radius	רדיוס
 Range	טווח
+Rate	קצב
+Ratio	יחס
 Ray	קרן
 Reaches	מגיע
 Read a property of a node	קריאת מאפיין של צומת
@@ -763,22 +792,27 @@ Redo	בצע שוב
 ReflectionProbe Cluster	אשכול ReflectionProbe
 Reflections	השתקפויות
 Reinhard	Reinhard
+Release	שחרור
 Remembers	זוכרת
 Remove	הסרה
 Remove a point	הסרת נקודה
+Remove bus	הסרת הערוץ
 Remove condition	הסרת תנאי
 Rename	שינוי שם
 Renamed; {} scenes updated	שונה שמו; {} סצנות עודכנו
 Repeat	חזרה
 Repeats	חוזר
+Repetitions	חזרות
 Replace	החלפה
 Replace all	החלפת הכול
 Replace with	החלפה ב
 Replace-Combine	החלפה-שילוב
 Reserve	שמירה בצד
 Reset	איפוס
+Resonance	תהודה
 Resources	משאבים
 Restore	שחזור
+Reverb	הדהוד
 Reverse	הילוך אחורי
 Reverse Lifetime	משך חיים הפוך
 Ridge	רכס
@@ -949,6 +983,7 @@ Text	טקסט
 Texture	מרקם
 That file is not in the project	הקובץ הזה אינו בפרויקט
 That name cannot be used	אי אפשר להשתמש בשם הזה
+The bus another one goes into	הערוץ שאחר נכנס אליו
 The engine calls	המנוע קורא ל
 The export stopped	הייצוא נעצר
 The first game for another system downloads what it needs.	המשחק הראשון למערכת אחרת מוריד את מה שהוא צריך.
@@ -1005,6 +1040,7 @@ Tile	אריח
 Tile Fit	התאמת אריחים
 Tile size	גודל אריח
 Tiles	אריחים
+Time	זמן
 Timeline	ציר זמן
 Timer	טיימר
 Tint	גוון
@@ -1035,6 +1071,7 @@ Translations	תרגומים
 Transparency	שקיפות
 Travel	מהלך
 Tread	רוחב הצמיג
+Treble	טרבל
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים

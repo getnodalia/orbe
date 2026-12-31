@@ -20,7 +20,6 @@ A body or area comes into this area	En kropp eller ett område kommer in i detta
 A body or area leaves this area	En kropp eller ett område lämnar detta område
 A character that stands, walks, runs and jumps by itself, by how it moves	En figur som själv står, går, springer och hoppar efter hur den rör sig
 A direction from four actions	En riktning från fyra åtgärder
-A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A link of this text is clicked	En länk i texten klickas
 A node	En nod
 A node's shape	En nods form
@@ -43,6 +42,7 @@ Add Velocity	Lägg till hastighet
 Add action	Lägg till åtgärd
 Add autoload	Lägg till autoload
 Add bus	Lägg till buss
+Add effect	Lägg till effekt
 Add key	Lägg till nyckel
 Add node	Lägg till nod
 Add property	Lägg till egenskap
@@ -71,6 +71,7 @@ Always the same	Alltid lika
 Ambient light	Omgivningsljus
 Amount	Mängd
 An app, in a zip	En app i en zip
+An effect on a bus, and its numbers	En effekt på en buss och dess tal
 An expression, such as life * 2	Ett uttryck, t.ex. life * 2
 An item of a list of several is picked or left	En post i en flervalslista markeras eller avmarkeras
 An item of this list is chosen	Ett objekt i listan väljs
@@ -104,6 +105,7 @@ At rest	I vila
 At the end	I slutet
 At the end and expand	I slutet och expandera
 At the start	I början
+Attack	Attack
 Attenuation	Dämpning
 Audio buses	Ljudbussar
 Auto	Auto
@@ -116,6 +118,7 @@ Base colour	Basfärg
 Based on Application Locale	Enligt programmets språk
 Based on System Locale	Enligt systemets språk
 Basis	Bas
+Bass	Bas
 Before every physics step	Före varje fysiksteg
 Begin	Början
 Begin to End	Från början till slut
@@ -178,6 +181,7 @@ Capsule	Kapsel
 Carried by	Förs av
 Cast Ray	Kasta stråle
 Cast Shape	Kasta form
+Ceiling	Tak
 Cell size	Cellstorlek
 Center	Mitten
 Center Bottom	Mitten nederst
@@ -199,6 +203,7 @@ Character	Karaktär
 Characters After Shaping	Tecken efter formning
 Characters Before Shaping	Tecken före formning
 Choose an image of the project	Välj en bild från projektet
+Chorus	Chorus
 Circ	Circ
 Circle	Cirkel
 Clamp to Border	Fäst vid kant
@@ -220,6 +225,7 @@ Columns	Kolumner
 Combine	Kombinera
 Combine-Replace	Kombinera-ersätt
 Coming back, it goes on with the state it was last in.	När den kommer tillbaka fortsätter den i sitt senaste tillstånd.
+Compressor	Kompressor
 Condition	Villkor
 Cone	Kon
 Cone (Local)	Kon (lokal)
@@ -285,6 +291,7 @@ Disabled	Inaktiverad
 Disabled (Fastest)	Inaktiverad (snabbast)
 Discard	Kassera
 Distance	Avstånd
+Distortion	Distorsion
 Do Nothing	Gör ingenting
 Dominant	Dominerande
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra 
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
 Drags up and down	Dras upp och ner
+Drive	Överstyrning
 Driven	Drivande
 Dual Paraboloid	Dubbel paraboloid
 Duplicate	Duplicera
 Dynamic	Dynamisk
 Each foot goes to the ground under it, on stairs and slopes	Varje fot går till marken under den, i trappor och sluttningar
+Echo	Eko
 Edge fade	Kantutjämning
 Edgecentered	Edgecentered
 Edges	Kanter
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor och växlar
 Enter is pressed in this field	Enter trycks i detta fält
 Environment	Miljö
+Equalizer	Equalizer
 Eraser (X)	Suddgummi (X)
 Even	Jämna
 Every frame	Varje bildruta
@@ -394,6 +404,7 @@ Fractional	Bråkdel
 Frame	Bildruta
 Frames	Bildrutor
 Frames per second	Bildrutor per sekund
+Frequency	Frekvens
 Friction	Friktion
 From	Från
 From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
@@ -408,6 +419,7 @@ Function	Funktion
 Function name	Funktionsnamn
 Functions	Funktioner
 Functions under way	Funktioner som pågår
+Gain	Förstärkning
 Game	Spel
 Game view	Spelvy
 Gears	Växlar
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
 Glyphs (Right-to-Left)	Glyfer (höger till vänster)
 Go to another scene	Gå till en annan scen
+Goes by	Följer
+Goes into	Går in i
 Goes to	Går till
 Goes to…	Går till…
 Gravity	Gravitation
@@ -443,10 +457,12 @@ Hidden	Dold
 Hidden and Collapsed	Dold och ihopfälld
 Hide	Dölj
 High	Hög
+High pass	Högpass
 HingeJoint	HingeJoint
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
+How loud a bus is right now	Hur högt en buss låter just nu
 How much of it	Hur mycket
 Hue turn	Nyansvridning
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Är på
 It cannot be moved there	Det går inte att flytta dit
 It ends	Den slutar
 It flies	Den flyger
+It goes quieter while that bus sounds.	Den blir tystare medan den bussen låter.
 It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
 Its shapes	Dess former
 Itself	Sig själv
@@ -532,6 +549,7 @@ Light kind	Ljustyp
 Lighting	Belysning
 Lights layers	Belyser lagren
 Limited	Begränsad
+Limiter	Limiter
 Line	Linje
 Line {}	Rad {}
 Linear	Linjär
@@ -551,6 +569,7 @@ Looks at	Tittar på
 Looks from	Ser från
 Loop	Slinga
 Low	Låg
+Low pass	Lågpass
 Made of	Gjord av
 Main Diagonal Resize	Storleksändra längs huvuddiagonalen
 Main Thread	Huvudtråd
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (rumsligt – snabb)
 MetalFX (Temporal - Slow)	MetalFX (tidsmässigt – långsam)
 Metallic	Metallisk
 Middle	Mitten
+Middle tones	Mellanregister
 Minimize	Minimera
 Minimized	Minimerad
 Mirror	Spegel
@@ -581,6 +601,7 @@ Mirrored Repeat	Spegel med upprepning
 Mix	Blanda
 Mix of {n}	Blandning av {n}
 Mixed with	Blandad med
+Mixer	Mixer
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
 Most at once	Högst samtidigt
@@ -590,14 +611,18 @@ Move	Flytta
 Move (V)	Flytta (V)
 Move a character, sliding along walls	Flytta en karaktär och glid längs väggar
 Move a tile layer	Flytta ett kakellager
+Move down	Flytta ned
 Move to	Flytta till
 Move until something is hit	Flytta tills något träffas
+Move up	Flytta upp
 Moved; {} scenes updated	Flyttade; {} scener uppdaterade
 Movement	Rörelse
 Moves	Flyttar
 Moves with the emitter	Rör sig med källan
+Muffling	Dämpning
 Multi	Flera
 Multiline	Flerrad
+Mute	Tysta
 Name	Namn
 Near	Nära
 Nearest	Närmaste
@@ -652,6 +677,7 @@ One shot	Engångs
 One way	Enkelriktad
 Only rows of numbers have curves	Bara rader med tal har kurvor
 Only the view	Endast vyn
+Only this one	Bara denna
 Opaque	Ogenomskinlig
 Opaque Pre-Pass	Opak förpass
 Open	Öppna
@@ -659,6 +685,7 @@ Open Any	Öppna valfri
 Open File	Öppna fil
 Open Files	Öppna filer
 Open Folder	Öppna mapp
+Open the mixer	Öppna mixern
 Opened {}	Öppnade {}
 Orbe scene	Orbe-scen
 Orbit (turns/s)	Omlopp (varv/s)
@@ -751,6 +778,8 @@ Quickly	Snabbt
 Quint	Kvint
 Radius	Radie
 Range	Intervall
+Rate	Hastighet
+Ratio	Förhållande
 Ray	Stråle
 Reaches	Når
 Read a property of a node	Läs en egenskap hos en nod
@@ -763,22 +792,27 @@ Redo	Gör om
 ReflectionProbe Cluster	ReflectionProbe-kluster
 Reflections	Reflektioner
 Reinhard	Reinhard
+Release	Utklingning
 Remembers	Minns
 Remove	Ta bort
 Remove a point	Ta bort en punkt
+Remove bus	Ta bort bussen
 Remove condition	Ta bort villkor
 Rename	Byt namn
 Renamed; {} scenes updated	Bytt namn; {} scener uppdaterade
 Repeat	Upprepa
 Repeats	Upprepas
+Repetitions	Upprepningar
 Replace	Ersätt
 Replace all	Ersätt alla
 Replace with	Ersätt med
 Replace-Combine	Ersätt-kombinera
 Reserve	Reservera
 Reset	Återställ
+Resonance	Resonans
 Resources	Resurser
 Restore	Återställ
+Reverb	Efterklang
 Reverse	Back
 Reverse Lifetime	Omvänd livslängd
 Ridge	Nock
@@ -949,6 +983,7 @@ Text	Text
 Texture	Textur
 That file is not in the project	Den filen finns inte i projektet
 That name cannot be used	Det namnet kan inte användas
+The bus another one goes into	Bussen som en annan går in i
 The engine calls	Motorn anropar
 The export stopped	Exporten stoppades
 The first game for another system downloads what it needs.	Det första spelet för ett annat system hämtar det som behövs.
@@ -1005,6 +1040,7 @@ Tile	Kakel
 Tile Fit	Anpassa kakel
 Tile size	Kakelstorlek
 Tiles	Kakel
+Time	Tid
 Timeline	Tidslinje
 Timer	Timer
 Tint	Nyans
@@ -1035,6 +1071,7 @@ Translations	Översättningar
 Transparency	Genomskinlighet
 Travel	Slaglängd
 Tread	Däckbredd
+Treble	Diskant
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord

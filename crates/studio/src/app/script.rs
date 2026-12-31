@@ -134,8 +134,10 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ),
     (
         "set_bus_effect(bus, effect, value)",
-        "A filter, echo or reverb on a bus",
+        "An effect on a bus, and its numbers",
     ),
+    ("set_bus_into(bus, into)", "The bus another one goes into"),
+    ("bus_level(bus)", "How loud a bus is right now"),
     (
         "vibrate(strong, weak, seconds, pad)",
         "Shake the gamepads, or one of them",

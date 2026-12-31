@@ -20,7 +20,6 @@ A body or area comes into this area	Een lichaam of gebied komt dit gebied binnen
 A body or area leaves this area	Een lichaam of gebied verlaat dit gebied
 A character that stands, walks, runs and jumps by itself, by how it moves	Een personage dat vanzelf staat, loopt, rent en springt, naar hoe het beweegt
 A direction from four actions	Een richting uit vier acties
-A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
 A node	Een node
 A node's shape	De vorm van een node
@@ -43,6 +42,7 @@ Add Velocity	Snelheid toevoegen
 Add action	Actie toevoegen
 Add autoload	Autoload toevoegen
 Add bus	Bus toevoegen
+Add effect	Effect toevoegen
 Add key	Sleutel toevoegen
 Add node	Node toevoegen
 Add property	Eigenschap toevoegen
@@ -71,6 +71,7 @@ Always the same	Altijd gelijk
 Ambient light	Omgevingslicht
 Amount	Hoeveelheid
 An app, in a zip	Een app, in een zip
+An effect on a bus, and its numbers	Een effect op een bus en de getallen ervan
 An expression, such as life * 2	Een expressie, zoals life * 2
 An item of a list of several is picked or left	Een item van een meervoudige lijst wordt gekozen of losgelaten
 An item of this list is chosen	Een item uit deze lijst wordt gekozen
@@ -104,6 +105,7 @@ At rest	In rust
 At the end	Aan het einde
 At the end and expand	Aan het einde en uitbreiden
 At the start	Aan het begin
+Attack	Aanzet
 Attenuation	Demping
 Audio buses	Audiobussen
 Auto	Auto
@@ -116,6 +118,7 @@ Base colour	Basiskleur
 Based on Application Locale	Op basis van applicatietaal
 Based on System Locale	Op basis van systeemtaal
 Basis	Basis
+Bass	Lage tonen
 Before every physics step	Vóór elke natuurkundige stap
 Begin	Begin
 Begin to End	Begin tot einde
@@ -178,6 +181,7 @@ Capsule	Capsule
 Carried by	Beweegt met
 Cast Ray	Straal afvuren
 Cast Shape	Vorm afvuren
+Ceiling	Plafond
 Cell size	Celgrootte
 Center	Midden
 Center Bottom	Midden onder
@@ -199,6 +203,7 @@ Character	Teken
 Characters After Shaping	Tekens na vormgeving
 Characters Before Shaping	Tekens vóór vormgeving
 Choose an image of the project	Kies een afbeelding uit het project
+Chorus	Chorus
 Circ	Cirkelvormig
 Circle	Cirkel
 Clamp to Border	Vastklemmen aan rand
@@ -220,6 +225,7 @@ Columns	Kolommen
 Combine	Combineren
 Combine-Replace	Combineren-vervangen
 Coming back, it goes on with the state it was last in.	Bij terugkeer gaat het verder met de laatste toestand.
+Compressor	Compressor
 Condition	Voorwaarde
 Cone	Kegel
 Cone (Local)	Kegel (lokaal)
@@ -285,6 +291,7 @@ Disabled	Uitgeschakeld
 Disabled (Fastest)	Uitgeschakeld (snelst)
 Discard	Weggooien
 Distance	Afstand
+Distortion	Vervorming
 Do Nothing	Niets doen
 Dominant	Dominant
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechts
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Sleep om te draaien, Shift+slepen om te schuiven, Ctrl+slepen om te kiezen, scroll om te zoomen
 Drags sideways	Sleept zijwaarts
 Drags up and down	Sleept omhoog en omlaag
+Drive	Oversturing
 Driven	Aangedreven
 Dual Paraboloid	Dubbele paraboloïde
 Duplicate	Dupliceren
 Dynamic	Dynamisch
 Each foot goes to the ground under it, on stairs and slopes	Elke voet gaat naar de grond eronder, op trappen en hellingen
+Echo	Echo
 Edge fade	Randvervaging
 Edgecentered	Edgecentered
 Edges	Randen
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor en versnellingen
 Enter is pressed in this field	Enter is ingedrukt in dit veld
 Environment	Omgeving
+Equalizer	Equalizer
 Eraser (X)	Gum (X)
 Even	Even
 Every frame	Elk frame
@@ -394,6 +404,7 @@ Fractional	Breuk
 Frame	Frame
 Frames	Frames
 Frames per second	Frames per seconde
+Frequency	Frequentie
 Friction	Wrijving
 From	Van
 From -1 to 1 between two actions	Van -1 tot 1 tussen twee acties
@@ -408,6 +419,7 @@ Function	Functie
 Function name	Functienaam
 Functions	Functies
 Functions under way	Lopende functies
+Gain	Versterking
 Game	Spel
 Game view	Spelweergave
 Gears	Versnellingen
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
 Glyphs (Right-to-Left)	Glyphs (rechts naar links)
 Go to another scene	Ga naar een andere scène
+Goes by	Volgt
+Goes into	Gaat naar
 Goes to	Gaat naar
 Goes to…	Gaat naar…
 Gravity	Zwaartekracht
@@ -443,10 +457,12 @@ Hidden	Verborgen
 Hidden and Collapsed	Verborgen en ingeklapt
 Hide	Verbergen
 High	Hoog
+High pass	Hoogdoorlaat
 HingeJoint	HingeJoint
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+How loud a bus is right now	Hoe luid een bus nu is
 How much of it	Hoeveel
 Hue turn	Tintdraaiing
 Humanoid	Humanoïde
@@ -482,6 +498,7 @@ Is on	Staat aan
 It cannot be moved there	Het kan daar niet worden verplaatst
 It ends	Het eindigt
 It flies	Het vliegt
+It goes quieter while that bus sounds.	Hij wordt zachter zolang die bus klinkt.
 It never happens by itself: give it a condition or let it wait for the end.	Dit gebeurt nooit vanzelf: geef het een voorwaarde of laat het op het einde wachten.
 Its shapes	Zijn vormen
 Itself	Zichzelf
@@ -532,6 +549,7 @@ Light kind	Soort licht
 Lighting	Verlichting
 Lights layers	Verlicht lagen
 Limited	Beperkt
+Limiter	Limiter
 Line	Lijn
 Line {}	Lijn {}
 Linear	Lineair
@@ -551,6 +569,7 @@ Looks at	Kijkt naar
 Looks from	Kijkt vanaf
 Loop	Lus
 Low	Laag
+Low pass	Laagdoorlaat
 Made of	Bestaat uit
 Main Diagonal Resize	Hoofddiagonaal formaat wijzigen
 Main Thread	Hoofdthread
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (ruimtelijk - snel)
 MetalFX (Temporal - Slow)	MetalFX (temporeel - traag)
 Metallic	Metallic
 Middle	Midden
+Middle tones	Middentonen
 Minimize	Minimaliseren
 Minimized	Geminimaliseerd
 Mirror	Spiegel
@@ -581,6 +601,7 @@ Mirrored Repeat	Spiegelherhaling
 Mix	Mengen
 Mix of {n}	Mix van {n}
 Mixed with	Gemengd met
+Mixer	Mengpaneel
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
 Most at once	Tegelijk hoogstens
@@ -590,14 +611,18 @@ Move	Verplaatsen
 Move (V)	Verplaatsen (V)
 Move a character, sliding along walls	Een personage verplaatsen, langs muren glijdend
 Move a tile layer	Een tegellaag verplaatsen
+Move down	Omlaag
 Move to	Verplaatsen naar
 Move until something is hit	Verplaatsen tot iets geraakt wordt
+Move up	Omhoog
 Moved; {} scenes updated	Verplaatst; {} scènes bijgewerkt
 Movement	Beweging
 Moves	Verplaatst
 Moves with the emitter	Bewegen mee met de emitter
+Muffling	Demping
 Multi	Meerdere
 Multiline	Meerregelig
+Mute	Dempen
 Name	Naam
 Near	Dichtbij
 Nearest	Dichtstbijzijnde
@@ -652,6 +677,7 @@ One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only rows of numbers have curves	Alleen rijen met getallen hebben curven
 Only the view	Alleen de weergave
+Only this one	Alleen deze
 Opaque	Dekkend
 Opaque Pre-Pass	Ondoorzichtige voorpas
 Open	Openen
@@ -659,6 +685,7 @@ Open Any	Alles openen
 Open File	Bestand openen
 Open Files	Bestanden openen
 Open Folder	Map openen
+Open the mixer	Mengpaneel openen
 Opened {}	{} geopend
 Orbe scene	Orbe-scène
 Orbit (turns/s)	Baan (omwentelingen/s)
@@ -751,6 +778,8 @@ Quickly	Snel
 Quint	Kwint
 Radius	Straal
 Range	Bereik
+Rate	Snelheid
+Ratio	Verhouding
 Ray	Straal
 Reaches	Bereikt
 Read a property of a node	Een eigenschap van een node lezen
@@ -763,22 +792,27 @@ Redo	Opnieuw
 ReflectionProbe Cluster	ReflectionProbe-cluster
 Reflections	Weerspiegelingen
 Reinhard	Reinhard
+Release	Uitloop
 Remembers	Onthoudt
 Remove	Verwijderen
 Remove a point	Een punt verwijderen
+Remove bus	Bus verwijderen
 Remove condition	Voorwaarde verwijderen
 Rename	Hernoemen
 Renamed; {} scenes updated	Hernoemd; {} scènes bijgewerkt
 Repeat	Herhalen
 Repeats	Herhaalt
+Repetitions	Herhalingen
 Replace	Vervangen
 Replace all	Alles vervangen
 Replace with	Vervangen door
 Replace-Combine	Vervangen-combineren
 Reserve	Reserveren
 Reset	Resetten
+Resonance	Resonantie
 Resources	Bronnen
 Restore	Herstellen
+Reverb	Nagalm
 Reverse	Achteruit
 Reverse Lifetime	Levensduur omkeren
 Ridge	Nok
@@ -949,6 +983,7 @@ Text	Tekst
 Texture	Textuur
 That file is not in the project	Dat bestand staat niet in het project
 That name cannot be used	Die naam kan niet worden gebruikt
+The bus another one goes into	De bus waar een andere naartoe gaat
 The engine calls	De engine roept aan
 The export stopped	De export is gestopt
 The first game for another system downloads what it needs.	Het eerste spel voor een ander systeem downloadt wat het nodig heeft.
@@ -1005,6 +1040,7 @@ Tile	Tegel
 Tile Fit	Tegel passend maken
 Tile size	Tegelgrootte
 Tiles	Tegels
+Time	Tijd
 Timeline	Tijdlijn
 Timer	Timer
 Tint	Tint
@@ -1035,6 +1071,7 @@ Translations	Vertalingen
 Transparency	Transparantie
 Travel	Veerweg
 Tread	Bandbreedte
+Treble	Hoge tonen
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen

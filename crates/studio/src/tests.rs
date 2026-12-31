@@ -1,5 +1,5 @@
 use crate::app::tiles::TileTool;
-use crate::app::{Action, Studio};
+use crate::app::{Action, Dock, Studio};
 use egui::{Context, RawInput};
 
 fn frame(ctx: &Context, studio: &mut Studio) {
@@ -2626,4 +2626,52 @@ fn what_a_probe_sees_comes_into_the_view_by_itself() {
     s.apply(Action::Play);
     frame(&ctx, &mut s);
     assert!(!s.view_waits_for_probes());
+}
+
+#[test]
+fn the_mixer_changes_the_buses_of_the_project_and_takes_it_back() {
+    use orbe_project::Project;
+    use orbe_speaker::{Bus, Effect, Unit, MASTER};
+    let folder = std::env::temp_dir().join(format!("orbe-mixer-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    Project::default().save(&folder).unwrap();
+    let (ctx, mut s) = studio();
+    s.path_text = folder.join("game.orb").to_string_lossy().into_owned();
+    s.apply(Action::Add("AudioStreamPlayer"));
+    let sound = s.editor.selection().unwrap();
+    s.editor
+        .set_property(sound, "bus", orbe_core::Variant::Str("Steps".into()))
+        .unwrap();
+    s.apply(Action::Dock(Dock::Mixer));
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let names = |s: &Studio| -> Vec<String> { s.desk().into_iter().map(|b| b.name).collect() };
+    // The bus a sound names is there before the project knows of it, and the inspector offers it.
+    assert_eq!(names(&s), [MASTER, "Steps"]);
+    assert_eq!(crate::app::mixer::names(&ctx), ["Steps"]);
+    let mut music = Bus::new("Music");
+    music.effects = Effect::ALL.map(Unit::new).to_vec();
+    music.into = "Steps".into();
+    s.change_desk(vec![music.clone()]);
+    s.mixer.picked = "Music".into();
+    // The pointer is up: what was changed is kept.
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let saved = || Project::load(&folder).unwrap().unwrap().buses;
+    assert_eq!(saved(), [music.clone()]);
+    // A whole drag is one change.
+    for volume in [0.9, 0.8, 0.7] {
+        music.volume = volume;
+        s.change_desk(vec![music.clone()]);
+    }
+    s.end_desk_change();
+    assert_eq!(saved()[0].volume, 0.7);
+    s.undo_desk();
+    assert_eq!(saved()[0].volume, 1.0);
+    s.undo_desk();
+    assert!(saved().is_empty());
+    s.apply(Action::Dock(Dock::Mixer));
+    frame(&ctx, &mut s);
+    assert!(!s.mixer.open);
+    std::fs::remove_dir_all(&folder).unwrap();
 }

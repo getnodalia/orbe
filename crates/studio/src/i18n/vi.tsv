@@ -20,7 +20,6 @@ A body or area comes into this area	Một vật thể hoặc vùng đi vào vùn
 A body or area leaves this area	Một vật thể hoặc vùng rời khỏi vùng này
 A character that stands, walks, runs and jumps by itself, by how it moves	Nhân vật tự đứng, đi, chạy và nhảy theo cách nó di chuyển
 A direction from four actions	Một hướng từ bốn hành động
-A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
 A node	Một nút
 A node's shape	Hình dạng của một nút
@@ -43,6 +42,7 @@ Add Velocity	Thêm vận tốc
 Add action	Thêm hành động
 Add autoload	Thêm autoload
 Add bus	Thêm bus
+Add effect	Thêm hiệu ứng
 Add key	Thêm khóa
 Add node	Thêm nút
 Add property	Thêm thuộc tính
@@ -71,6 +71,7 @@ Always the same	Luôn như nhau
 Ambient light	Ánh sáng môi trường
 Amount	Số lượng
 An app, in a zip	Một ứng dụng trong tệp zip
+An effect on a bus, and its numbers	Một hiệu ứng trên bus và các số của nó
 An expression, such as life * 2	Một biểu thức, như life * 2
 An item of a list of several is picked or left	Một mục trong danh sách chọn nhiều được chọn hoặc bỏ
 An item of this list is chosen	Một mục trong danh sách này được chọn
@@ -104,6 +105,7 @@ At rest	Đang nghỉ
 At the end	Ở cuối
 At the end and expand	Ở cuối và mở rộng
 At the start	Ở đầu
+Attack	Tấn công
 Attenuation	Suy giảm
 Audio buses	Bus âm thanh
 Auto	Tự động
@@ -116,6 +118,7 @@ Base colour	Màu cơ bản
 Based on Application Locale	Theo ngôn ngữ ứng dụng
 Based on System Locale	Theo ngôn ngữ hệ thống
 Basis	Cơ sở
+Bass	Âm trầm
 Before every physics step	Trước mỗi bước vật lý
 Begin	Bắt đầu
 Begin to End	Từ đầu đến cuối
@@ -178,6 +181,7 @@ Capsule	Viên nang
 Carried by	Di chuyển theo
 Cast Ray	Bắn tia
 Cast Shape	Bắn hình
+Ceiling	Mức trần
 Cell size	Kích thước ô
 Center	Giữa
 Center Bottom	Giữa dưới
@@ -199,6 +203,7 @@ Character	Nhân vật
 Characters After Shaping	Ký tự sau khi định hình
 Characters Before Shaping	Ký tự trước khi định hình
 Choose an image of the project	Chọn một hình ảnh trong dự án
+Chorus	Chorus
 Circ	Circ
 Circle	Hình tròn
 Clamp to Border	Kẹp vào viền
@@ -220,6 +225,7 @@ Columns	Cột
 Combine	Kết hợp
 Combine-Replace	Kết hợp-thay thế
 Coming back, it goes on with the state it was last in.	Khi quay lại, nó tiếp tục từ trạng thái gần nhất.
+Compressor	Bộ nén
 Condition	Điều kiện
 Cone	Hình nón
 Cone (Local)	Hình nón (Cục bộ)
@@ -285,6 +291,7 @@ Disabled	Tắt
 Disabled (Fastest)	Tắt (Nhanh nhất)
 Discard	Loại bỏ
 Distance	Khoảng cách
+Distortion	Méo tiếng
 Do Nothing	Không làm gì
 Dominant	Chiếm ưu thế
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột p
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Kéo để xoay, Shift+kéo để trượt, Ctrl+kéo để chọn, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
 Drags up and down	Kéo lên và xuống
+Drive	Độ bão hòa
 Driven	Dẫn động
 Dual Paraboloid	Paraboloid kép
 Duplicate	Nhân bản
 Dynamic	Động
 Each foot goes to the ground under it, on stairs and slopes	Mỗi bàn chân đặt xuống mặt đất bên dưới, trên cầu thang và dốc
+Echo	Tiếng vọng
 Edge fade	Mờ viền
 Edgecentered	Edgecentered
 Edges	Cạnh
@@ -327,6 +336,7 @@ Engine	Động cơ
 Engine and gears	Động cơ và số
 Enter is pressed in this field	Nhấn Enter trong trường này
 Environment	Môi trường
+Equalizer	Bộ chỉnh âm
 Eraser (X)	Tẩy (X)
 Even	Chẵn
 Every frame	Mỗi khung hình
@@ -394,6 +404,7 @@ Fractional	Phân số
 Frame	Khung hình
 Frames	Khung hình
 Frames per second	Khung hình mỗi giây
+Frequency	Tần số
 Friction	Ma sát
 From	Từ
 From -1 to 1 between two actions	Từ -1 đến 1 giữa hai hành động
@@ -408,6 +419,7 @@ Function	Hàm
 Function name	Tên hàm
 Functions	Các hàm
 Functions under way	Các hàm đang chạy
+Gain	Khuếch đại
 Game	Trò chơi
 Game view	Chế độ xem trò chơi
 Gears	Các số
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
 Glyphs (Right-to-Left)	Glyph (phải sang trái)
 Go to another scene	Chuyển sang cảnh khác
+Goes by	Dựa theo
+Goes into	Đi vào
 Goes to	Đi tới
 Goes to…	Chuyển sang…
 Gravity	Trọng lực
@@ -443,10 +457,12 @@ Hidden	Ẩn
 Hidden and Collapsed	Ẩn và thu gọn
 Hide	Ẩn
 High	Cao
+High pass	Thông cao
 HingeJoint	HingeJoint
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
+How loud a bus is right now	Bus đang to đến mức nào
 How much of it	Bao nhiêu
 Hue turn	Xoay sắc độ
 Humanoid	Hình người
@@ -482,6 +498,7 @@ Is on	Đang bật
 It cannot be moved there	Không thể di chuyển đến đó
 It ends	Nó kết thúc
 It flies	Nó bay
+It goes quieter while that bus sounds.	Nó nhỏ đi khi bus kia đang phát.
 It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
 Its shapes	Các hình của nó
 Itself	Chính nó
@@ -532,6 +549,7 @@ Light kind	Loại ánh sáng
 Lighting	Chiếu sáng
 Lights layers	Chiếu các lớp
 Limited	Giới hạn
+Limiter	Bộ giới hạn
 Line	Đường
 Line {}	Dòng {}
 Linear	Tuyến tính
@@ -551,6 +569,7 @@ Looks at	Nhìn về phía
 Looks from	Nhìn từ
 Loop	Lặp
 Low	Thấp
+Low pass	Thông thấp
 Made of	Được làm từ
 Main Diagonal Resize	Đổi kích thước theo đường chéo chính
 Main Thread	Luồng chính
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (Không gian - Nhanh)
 MetalFX (Temporal - Slow)	MetalFX (Thời gian - Chậm)
 Metallic	Kim loại
 Middle	Giữa
+Middle tones	Âm trung
 Minimize	Thu nhỏ
 Minimized	Đã thu nhỏ
 Mirror	Gương
@@ -581,6 +601,7 @@ Mirrored Repeat	Gương lặp lại
 Mix	Trộn
 Mix of {n}	Trộn {n}
 Mixed with	Trộn với
+Mixer	Bàn trộn
 Moment (s)	Thời điểm (s)
 More properties	Thêm thuộc tính
 Most at once	Nhiều nhất cùng lúc
@@ -590,14 +611,18 @@ Move	Di chuyển
 Move (V)	Di chuyển (V)
 Move a character, sliding along walls	Di chuyển nhân vật, trượt dọc theo tường
 Move a tile layer	Di chuyển một lớp ô
+Move down	Chuyển xuống
 Move to	Di chuyển đến
 Move until something is hit	Di chuyển cho đến khi va vào thứ gì đó
+Move up	Chuyển lên
 Moved; {} scenes updated	Đã di chuyển; đã cập nhật {} cảnh
 Movement	Chuyển động
 Moves	Chuyển động
 Moves with the emitter	Di chuyển cùng nguồn phát
+Muffling	Độ nghẹt
 Multi	Đa
 Multiline	Nhiều dòng
+Mute	Tắt tiếng
 Name	Tên
 Near	Gần
 Nearest	Gần nhất
@@ -652,6 +677,7 @@ One shot	Phát một lần
 One way	Một chiều
 Only rows of numbers have curves	Chỉ các hàng số mới có đường cong
 Only the view	Chỉ khung nhìn
+Only this one	Chỉ bus này
 Opaque	Đục
 Opaque Pre-Pass	Pre-pass không trong suốt
 Open	Mở
@@ -659,6 +685,7 @@ Open Any	Mở bất kỳ
 Open File	Mở tệp
 Open Files	Mở các tệp
 Open Folder	Mở thư mục
+Open the mixer	Mở bàn trộn
 Opened {}	Đã mở {}
 Orbe scene	Cảnh Orbe
 Orbit (turns/s)	Quỹ đạo (vòng/s)
@@ -751,6 +778,8 @@ Quickly	Nhanh
 Quint	Quint
 Radius	Bán kính
 Range	Phạm vi
+Rate	Tốc độ
+Ratio	Tỉ lệ
 Ray	Tia
 Reaches	Đạt tới
 Read a property of a node	Đọc một thuộc tính của nút
@@ -763,22 +792,27 @@ Redo	Làm lại
 ReflectionProbe Cluster	Cụm ReflectionProbe
 Reflections	Phản chiếu
 Reinhard	Reinhard
+Release	Nhả
 Remembers	Ghi nhớ
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
+Remove bus	Xóa bus
 Remove condition	Bỏ điều kiện
 Rename	Đổi tên
 Renamed; {} scenes updated	Đã đổi tên; đã cập nhật {} cảnh
 Repeat	Lặp lại
 Repeats	Lặp lại
+Repetitions	Số lần lặp
 Replace	Thay thế
 Replace all	Thay thế tất cả
 Replace with	Thay thế bằng
 Replace-Combine	Thay thế-kết hợp
 Reserve	Dự trữ
 Reset	Đặt lại
+Resonance	Cộng hưởng
 Resources	Tài nguyên
 Restore	Khôi phục
+Reverb	Vang
 Reverse	Số lùi
 Reverse Lifetime	Vòng đời đảo ngược
 Ridge	Đỉnh mái
@@ -949,6 +983,7 @@ Text	Văn bản
 Texture	Kết cấu
 That file is not in the project	Tệp đó không có trong dự án
 That name cannot be used	Tên đó không thể dùng
+The bus another one goes into	Bus mà một bus khác đi vào
 The engine calls	Động cơ gọi
 The export stopped	Xuất đã dừng
 The first game for another system downloads what it needs.	Trò chơi đầu tiên cho hệ thống khác sẽ tải những gì cần.
@@ -1005,6 +1040,7 @@ Tile	Ô
 Tile Fit	Vừa ô
 Tile size	Kích thước ô
 Tiles	Các ô
+Time	Thời gian
 Timeline	Dòng thời gian
 Timer	Bộ hẹn giờ
 Tint	Sắc thái
@@ -1035,6 +1071,7 @@ Translations	Bản dịch
 Transparency	Độ trong suốt
 Travel	Hành trình
 Tread	Bề rộng lốp
+Treble	Âm bổng
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ

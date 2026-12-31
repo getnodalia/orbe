@@ -387,6 +387,44 @@ pub(super) fn number(
     drag(ui, look, value, speed, range, rect, None, true, "", false)
 }
 
+/// A name typed in `rect`; what it became when it is left.
+pub(super) fn typed(
+    ui: &mut Ui,
+    look: &Look,
+    typing: &mut Option<(Id, String)>,
+    id: Id,
+    (was, hint): (&str, &str),
+    rect: Rect,
+) -> Option<String> {
+    let mut text = match &*typing {
+        Some((of, text)) if *of == id => text.clone(),
+        _ => was.to_string(),
+    };
+    let mut field = None;
+    field_box(ui, look, rect, None, |ui| {
+        field = Some(
+            ui.add(
+                egui::TextEdit::singleline(&mut text)
+                    .id(id)
+                    .frame(egui::Frame::NONE)
+                    .desired_width(f32::INFINITY)
+                    .align(Align2::LEFT_CENTER)
+                    .hint_text(hint),
+            ),
+        );
+    });
+    let field = field?;
+    if field.has_focus() || field.changed() {
+        *typing = Some((id, text.clone()));
+    }
+    if !field.lost_focus() {
+        return None;
+    }
+    *typing = None;
+    let text = text.trim();
+    (text != was && !text.is_empty()).then(|| text.to_string())
+}
+
 /// What the side did to the states.
 #[derive(Default)]
 pub(super) struct Did {
@@ -938,33 +976,7 @@ impl Studio {
         (was, hint): (&str, &str),
         rect: Rect,
     ) -> Option<String> {
-        let mut text = match &self.states.typing {
-            Some((of, text)) if *of == id => text.clone(),
-            _ => was.to_string(),
-        };
-        let mut field = None;
-        field_box(ui, look, rect, None, |ui| {
-            field = Some(
-                ui.add(
-                    egui::TextEdit::singleline(&mut text)
-                        .id(id)
-                        .frame(egui::Frame::NONE)
-                        .desired_width(f32::INFINITY)
-                        .align(Align2::LEFT_CENTER)
-                        .hint_text(hint),
-                ),
-            );
-        });
-        let field = field?;
-        if field.has_focus() || field.changed() {
-            self.states.typing = Some((id, text.clone()));
-        }
-        if !field.lost_focus() {
-            return None;
-        }
-        self.states.typing = None;
-        let text = text.trim();
-        (text != was && !text.is_empty()).then(|| text.to_string())
+        typed(ui, look, &mut self.states.typing, id, (was, hint), rect)
     }
 
     /// What the picked state plays.

@@ -20,7 +20,6 @@ A body or area comes into this area	物體或區域進入此區域
 A body or area leaves this area	物體或區域離開此區域
 A character that stands, walks, runs and jumps by itself, by how it moves	能依移動自己站立、行走、奔跑和跳躍的角色
 A direction from four actions	四個動作中的一個方向
-A filter, echo or reverb on a bus	匯流排上的濾波、回音或殘響
 A link of this text is clicked	按下此文字中的連結
 A node	節點
 A node's shape	節點的形狀
@@ -43,6 +42,7 @@ Add Velocity	新增速度
 Add action	新增動作
 Add autoload	新增自動載入
 Add bus	新增匯流排
+Add effect	加入效果
 Add key	新增關鍵影格
 Add node	新增節點
 Add property	新增屬性
@@ -71,6 +71,7 @@ Always the same	始終不變
 Ambient light	環境光
 Amount	數量
 An app, in a zip	zip 中的應用程式
+An effect on a bus, and its numbers	匯流排上的效果及其數值
 An expression, such as life * 2	運算式，例如 life * 2
 An item of a list of several is picked or left	多選清單中的項目被選取或取消
 An item of this list is chosen	從此清單中隨機選取一項
@@ -104,6 +105,7 @@ At rest	靜止
 At the end	在結尾
 At the end and expand	在結尾並展開
 At the start	在開頭
+Attack	起音
 Attenuation	衰減
 Audio buses	音訊匯流排
 Auto	自動
@@ -116,6 +118,7 @@ Base colour	基本顏色
 Based on Application Locale	依應用程式語言
 Based on System Locale	依系統語言
 Basis	基礎
+Bass	低音
 Before every physics step	每個物理步驟之前
 Begin	開始
 Begin to End	從開始到結束
@@ -178,6 +181,7 @@ Capsule	膠囊
 Carried by	移動依據
 Cast Ray	投射射線
 Cast Shape	投射形狀
+Ceiling	上限
 Cell size	儲存格大小
 Center	置中
 Center Bottom	置中底部
@@ -199,6 +203,7 @@ Character	角色
 Characters After Shaping	塑形後的字元
 Characters Before Shaping	塑形前的字元
 Choose an image of the project	選擇專案中的圖像
+Chorus	合唱
 Circ	Circ
 Circle	圓形
 Clamp to Border	夾至邊界
@@ -220,6 +225,7 @@ Columns	欄
 Combine	合併
 Combine-Replace	合併取代
 Coming back, it goes on with the state it was last in.	返回時，從上次所在的狀態繼續。
+Compressor	壓縮器
 Condition	條件
 Cone	圓錐
 Cone (Local)	圓錐（區域）
@@ -285,6 +291,7 @@ Disabled	已停用
 Disabled (Fastest)	已停用（最快）
 Discard	捨棄
 Distance	距離
+Distortion	失真
 Do Nothing	不做任何事
 Dominant	主導
 Doppler	都卜勒
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，Ctrl + 拖曳以選取，捲動以縮放
 Drags sideways	左右拖曳
 Drags up and down	上下拖曳
+Drive	激勵
 Driven	驅動輪
 Dual Paraboloid	雙拋物面
 Duplicate	複製
 Dynamic	動態
 Each foot goes to the ground under it, on stairs and slopes	在樓梯和斜坡上，每隻腳都會踩到其下方的地面
+Echo	回聲
 Edge fade	邊緣淡化
 Edgecentered	Edgecentered
 Edges	邊緣
@@ -327,6 +336,7 @@ Engine	引擎
 Engine and gears	引擎和檔位
 Enter is pressed in this field	在此欄位按下 Enter
 Environment	環境
+Equalizer	等化器
 Eraser (X)	橡皮擦 (X)
 Even	偶數
 Every frame	每個影格
@@ -394,6 +404,7 @@ Fractional	小數
 Frame	影格
 Frames	影格
 Frames per second	每秒影格數
+Frequency	頻率
 Friction	摩擦
 From	從
 From -1 to 1 between two actions	兩個動作之間從 -1 到 1
@@ -408,6 +419,7 @@ Function	函式
 Function name	函式名稱
 Functions	函式
 Functions under way	正在執行的函式
+Gain	增益
 Game	遊戲
 Game view	遊戲檢視
 Gears	檔位
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（由左至右）
 Glyphs (Right-to-Left)	字形（由右至左）
 Go to another scene	前往另一個場景
+Goes by	依據
+Goes into	送入
 Goes to	前往
 Goes to…	轉到…
 Gravity	重力
@@ -443,10 +457,12 @@ Hidden	隱藏
 Hidden and Collapsed	隱藏並收合
 Hide	隱藏
 High	高
+High pass	高通
 HingeJoint	HingeJoint
 Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
 Host a game that others can join	建立可供他人加入的遊戲
+How loud a bus is right now	匯流排此刻的響度
 How much of it	多少
 Hue turn	色相旋轉
 Humanoid	人形
@@ -482,6 +498,7 @@ Is on	已開啟
 It cannot be moved there	無法移到那裡
 It ends	結束時
 It flies	飛行時
+It goes quieter while that bus sounds.	那條匯流排發聲時它會變輕。
 It never happens by itself: give it a condition or let it wait for the end.	它不會自行發生：請加上條件，或讓它等到結束。
 Its shapes	自身形狀
 Itself	自身
@@ -532,6 +549,7 @@ Light kind	光的類型
 Lighting	照明
 Lights layers	照亮圖層
 Limited	受限
+Limiter	限幅器
 Line	線
 Line {}	第 {} 行
 Linear	線性
@@ -551,6 +569,7 @@ Looks at	注視
 Looks from	觀察位置
 Loop	迴圈
 Low	低
+Low pass	低通
 Made of	由…組成
 Main Diagonal Resize	沿主對角線調整大小
 Main Thread	主執行緒
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX（空間 - 快）
 MetalFX (Temporal - Slow)	MetalFX（時間 - 慢）
 Metallic	金屬
 Middle	中間
+Middle tones	中音
 Minimize	最小化
 Minimized	已最小化
 Mirror	鏡像
@@ -581,6 +601,7 @@ Mirrored Repeat	重複鏡像
 Mix	混合
 Mix of {n}	{n} 個混合
 Mixed with	混合對象
+Mixer	混音器
 Moment (s)	時刻（秒）
 More properties	更多屬性
 Most at once	同時最多
@@ -590,14 +611,18 @@ Move	移動
 Move (V)	移動 (V)
 Move a character, sliding along walls	移動角色，沿牆滑動
 Move a tile layer	移動圖塊圖層
+Move down	下移
 Move to	移動到
 Move until something is hit	移動直到碰到東西
+Move up	上移
 Moved; {} scenes updated	已移動；已更新 {} 個場景
 Movement	移動
 Moves	移動
 Moves with the emitter	隨發射器移動
+Muffling	悶音
 Multi	多個
 Multiline	多行
+Mute	靜音
 Name	名稱
 Near	近
 Nearest	最近
@@ -652,6 +677,7 @@ One shot	單次
 One way	單向
 Only rows of numbers have curves	只有數值列才有曲線
 Only the view	僅檢視
+Only this one	只聽這個
 Opaque	不透明
 Opaque Pre-Pass	不透明預通道
 Open	開啟
@@ -659,6 +685,7 @@ Open Any	開啟任意
 Open File	開啟檔案
 Open Files	開啟檔案
 Open Folder	開啟資料夾
+Open the mixer	開啟混音器
 Opened {}	已開啟 {}
 Orbe scene	Orbe 場景
 Orbit (turns/s)	環繞（圈/秒）
@@ -751,6 +778,8 @@ Quickly	快
 Quint	五分之一
 Radius	半徑
 Range	範圍
+Rate	速率
+Ratio	壓縮比
 Ray	射線
 Reaches	到達
 Read a property of a node	讀取節點的屬性
@@ -763,22 +792,27 @@ Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 叢集
 Reflections	反射
 Reinhard	Reinhard
+Release	釋放
 Remembers	記住
 Remove	移除
 Remove a point	移除一個點
+Remove bus	移除匯流排
 Remove condition	移除條件
 Rename	重新命名
 Renamed; {} scenes updated	已重新命名；已更新 {} 個場景
 Repeat	重複
 Repeats	重複
+Repetitions	重複
 Replace	取代
 Replace all	全部取代
 Replace with	取代為
 Replace-Combine	取代合併
 Reserve	保留
 Reset	重設
+Resonance	共振
 Resources	資源
 Restore	還原
+Reverb	殘響
 Reverse	倒檔
 Reverse Lifetime	反向生命週期
 Ridge	稜脊
@@ -949,6 +983,7 @@ Text	文字
 Texture	紋理
 That file is not in the project	該檔案不在專案中
 That name cannot be used	無法使用該名稱
+The bus another one goes into	另一條匯流排送入的匯流排
 The engine calls	引擎呼叫
 The export stopped	匯出已停止
 The first game for another system downloads what it needs.	第一次為其他系統匯出時，會下載所需的內容。
@@ -1005,6 +1040,7 @@ Tile	圖塊
 Tile Fit	符合圖塊
 Tile size	圖塊大小
 Tiles	圖塊
+Time	時間
 Timeline	時間軸
 Timer	計時器
 Tint	色調
@@ -1035,6 +1071,7 @@ Translations	翻譯
 Transparency	透明度
 Travel	行程
 Tread	輪胎寬度
+Treble	高音
 Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字

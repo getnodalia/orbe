@@ -20,7 +20,6 @@ A body or area comes into this area	Et legeme eller område kommer ind i dette o
 A body or area leaves this area	Et legeme eller område forlader dette område
 A character that stands, walks, runs and jumps by itself, by how it moves	En figur, der selv står, går, løber og hopper efter, hvordan den bevæger sig
 A direction from four actions	En retning fra fire handlinger
-A filter, echo or reverb on a bus	Et filter, ekko eller rumklang på en bus
 A link of this text is clicked	Der klikkes på et link i denne tekst
 A node	En node
 A node's shape	En nodes form
@@ -43,6 +42,7 @@ Add Velocity	Tilføj hastighed
 Add action	Tilføj handling
 Add autoload	Tilføj autoload
 Add bus	Tilføj bus
+Add effect	Tilføj effekt
 Add key	Tilføj nøgle
 Add node	Tilføj node
 Add property	Tilføj egenskab
@@ -71,6 +71,7 @@ Always the same	Altid ens
 Ambient light	Omgivende lys
 Amount	Mængde
 An app, in a zip	En app i en zip
+An effect on a bus, and its numbers	En effekt på en bus og dens tal
 An expression, such as life * 2	Et udtryk, f.eks. life * 2
 An item of a list of several is picked or left	Et element på en liste med flere valg markeres eller fravælges
 An item of this list is chosen	Et element fra denne liste vælges
@@ -104,6 +105,7 @@ At rest	I hvile
 At the end	Til sidst
 At the end and expand	Til sidst og udvid
 At the start	Fra start
+Attack	Attack
 Attenuation	Dæmpning
 Audio buses	Lydbusser
 Auto	Auto
@@ -116,6 +118,7 @@ Base colour	Grundfarve
 Based on Application Locale	Efter programmets sprog
 Based on System Locale	Efter systemets sprog
 Basis	Grundlag
+Bass	Bas
 Before every physics step	Før hvert fysiktrin
 Begin	Start
 Begin to End	Fra start til slut
@@ -178,6 +181,7 @@ Capsule	Kapsel
 Carried by	Føres af
 Cast Ray	Kast stråle
 Cast Shape	Kast form
+Ceiling	Loft
 Cell size	Cellestørrelse
 Center	Midten
 Center Bottom	Midt nederst
@@ -199,6 +203,7 @@ Character	Tegn
 Characters After Shaping	Tegn efter formning
 Characters Before Shaping	Tegn før formning
 Choose an image of the project	Vælg et billede fra projektet
+Chorus	Chorus
 Circ	Cirkulær
 Circle	Cirkel
 Clamp to Border	Klem til kant
@@ -220,6 +225,7 @@ Columns	Kolonner
 Combine	Kombinér
 Combine-Replace	Kombinér-erstat
 Coming back, it goes on with the state it was last in.	Når den vender tilbage, fortsætter den i den seneste tilstand.
+Compressor	Kompressor
 Condition	Betingelse
 Cone	Kegle
 Cone (Local)	Kegle (lokal)
@@ -285,6 +291,7 @@ Disabled	Deaktiveret
 Disabled (Fastest)	Deaktiveret (hurtigst)
 Discard	Kassér
 Distance	Afstand
+Distortion	Forvrængning
 Do Nothing	Gør ingenting
 Dominant	Dominerende
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Træk for at male, højretræk
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Træk for at dreje, Shift-træk for at flytte, Ctrl-træk for at vælge, rul for at zoome
 Drags sideways	Trækker sidelæns
 Drags up and down	Trækker op og ned
+Drive	Overstyring
 Driven	Trækker
 Dual Paraboloid	Dobbelt paraboloid
 Duplicate	Dupliker
 Dynamic	Dynamisk
 Each foot goes to the ground under it, on stairs and slopes	Hver fod går til jorden under den, på trapper og skråninger
+Echo	Ekko
 Edge fade	Kanttoning
 Edgecentered	Midt på kanten
 Edges	Kanter
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor og gear
 Enter is pressed in this field	Enter trykkes i dette felt
 Environment	Miljø
+Equalizer	Equalizer
 Eraser (X)	Viskelæder (X)
 Even	Lige
 Every frame	Hver billedramme
@@ -394,6 +404,7 @@ Fractional	Brøk
 Frame	Billedramme
 Frames	Billedrammer
 Frames per second	Billedrammer pr. sekund
+Frequency	Frekvens
 Friction	Friktion
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellem to handlinger
@@ -408,6 +419,7 @@ Function	Funktion
 Function name	Funktionsnavn
 Functions	Funktioner
 Functions under way	Funktioner i gang
+Gain	Forstærkning
 Game	Spil
 Game view	Spilvisning
 Gears	Gear
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyffer (layoutretning)
 Glyphs (Left-to-Right)	Glyffer (venstre mod højre)
 Glyphs (Right-to-Left)	Glyffer (højre mod venstre)
 Go to another scene	Gå til en anden scene
+Goes by	Følger
+Goes into	Går ind i
 Goes to	Går til
 Goes to…	Går til…
 Gravity	Tyngdekraft
@@ -443,10 +457,12 @@ Hidden	Skjult
 Hidden and Collapsed	Skjult og skjult i listen
 Hide	Skjul
 High	Høj
+High pass	Højpas
 HingeJoint	HingeJoint
 Horizontal Resize	Vandret størrelsesændring
 Horizontal Split	Vandret opdeling
 Host a game that others can join	Vær vært for et spil, andre kan være med i
+How loud a bus is right now	Hvor højt en bus lyder lige nu
 How much of it	Hvor meget
 Hue turn	Farvetonedrejning
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Er tændt
 It cannot be moved there	Den kan ikke flyttes derhen
 It ends	Den slutter
 It flies	Den flyver
+It goes quieter while that bus sounds.	Den bliver lavere, mens den bus lyder.
 It never happens by itself: give it a condition or let it wait for the end.	Det sker aldrig af sig selv: giv det en betingelse, eller lad det vente på slutningen.
 Its shapes	Dens former
 Itself	Sig selv
@@ -532,6 +549,7 @@ Light kind	Lystype
 Lighting	Belysning
 Lights layers	Belyser lagene
 Limited	Begrænset
+Limiter	Limiter
 Line	Linje
 Line {}	Linje {}
 Linear	Lineær
@@ -551,6 +569,7 @@ Looks at	Kigger på
 Looks from	Ser fra
 Loop	Løkke
 Low	Lav
+Low pass	Lavpas
 Made of	Lavet af
 Main Diagonal Resize	Størrelsesændring ad hoved-diagonalen
 Main Thread	Hovedtråd
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (rumlig - hurtig)
 MetalFX (Temporal - Slow)	MetalFX (tidsmæssig - langsom)
 Metallic	Metallisk
 Middle	Midt
+Middle tones	Mellemtone
 Minimize	Minimér
 Minimized	Minimeret
 Mirror	Spejl
@@ -581,6 +601,7 @@ Mirrored Repeat	Spejl gentag
 Mix	Blanding
 Mix of {n}	Blanding af {n}
 Mixed with	Blandet med
+Mixer	Mixer
 Moment (s)	Moment (s)
 More properties	Flere egenskaber
 Most at once	Højst samtidig
@@ -590,14 +611,18 @@ Move	Flyt
 Move (V)	Flyt (V)
 Move a character, sliding along walls	Flyt en figur, glidende langs vægge
 Move a tile layer	Flyt et flislag
+Move down	Flyt ned
 Move to	Flyt til
 Move until something is hit	Flyt indtil noget rammes
+Move up	Flyt op
 Moved; {} scenes updated	Flyttet; {} scener opdateret
 Movement	Bevægelse
 Moves	Flytter
 Moves with the emitter	Flytter sig med kilden
+Muffling	Dæmpning
 Multi	Multi
 Multiline	Flerlinjet
+Mute	Slå lyden fra
 Name	Navn
 Near	Nær
 Nearest	Nærmest
@@ -652,6 +677,7 @@ One shot	Enkelt
 One way	Envejs
 Only rows of numbers have curves	Kun rækker med tal har kurver
 Only the view	Kun visningen
+Only this one	Kun denne
 Opaque	Ugennemsigtig
 Opaque Pre-Pass	Forpas for uigennemsigtige
 Open	Åbn
@@ -659,6 +685,7 @@ Open Any	Åbn hvilken som helst
 Open File	Åbn fil
 Open Files	Åbn filer
 Open Folder	Åbn mappe
+Open the mixer	Åbn mixeren
 Opened {}	Åbnet {}
 Orbe scene	Orbe-scene
 Orbit (turns/s)	Kredsløb (omdr./s)
@@ -751,6 +778,8 @@ Quickly	Hurtigt
 Quint	Kvint
 Radius	Radius
 Range	Interval
+Rate	Hastighed
+Ratio	Forhold
 Ray	Stråle
 Reaches	Når
 Read a property of a node	Læs en egenskab fra en node
@@ -763,22 +792,27 @@ Redo	Gentag
 ReflectionProbe Cluster	ReflectionProbe-klynge
 Reflections	Refleksioner
 Reinhard	Reinhard
+Release	Udløb
 Remembers	Husker
 Remove	Fjern
 Remove a point	Fjern et punkt
+Remove bus	Fjern bussen
 Remove condition	Fjern betingelse
 Rename	Omdøb
 Renamed; {} scenes updated	Omdøbt; {} scener opdateret
 Repeat	Gentag
 Repeats	Gentages
+Repetitions	Gentagelser
 Replace	Erstat
 Replace all	Erstat alle
 Replace with	Erstat med
 Replace-Combine	Erstat-kombiner
 Reserve	Reserver
 Reset	Nulstil
+Resonance	Resonans
 Resources	Ressourcer
 Restore	Gendan
+Reverb	Rumklang
 Reverse	Bakgear
 Reverse Lifetime	Omvendt levetid
 Ridge	Tagryg
@@ -949,6 +983,7 @@ Text	Tekst
 Texture	Tekstur
 That file is not in the project	Den fil er ikke i projektet
 That name cannot be used	Det navn kan ikke bruges
+The bus another one goes into	Bussen, som en anden går ind i
 The engine calls	Motoren kalder
 The export stopped	Eksporten stoppede
 The first game for another system downloads what it needs.	Det første spil til et andet system henter det, det skal bruge.
@@ -1005,6 +1040,7 @@ Tile	Flise
 Tile Fit	Flisetilpasning
 Tile size	Flisestørrelse
 Tiles	Fliser
+Time	Tid
 Timeline	Tidslinje
 Timer	Timer
 Tint	Farvetone
@@ -1035,6 +1071,7 @@ Translations	Oversættelser
 Transparency	Gennemsigtighed
 Travel	Vandring
 Tread	Dækbredde
+Treble	Diskant
 Trim Characters	Trim tegn
 Trim Nothing	Trim intet
 Trim Words	Trim ord

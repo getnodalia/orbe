@@ -20,7 +20,6 @@ A body or area comes into this area	Sebuah benda atau area masuk ke area ini
 A body or area leaves this area	Sebuah benda atau area keluar dari area ini
 A character that stands, walks, runs and jumps by itself, by how it moves	Karakter yang berdiri, berjalan, berlari, dan melompat sendiri sesuai gerakannya
 A direction from four actions	Sebuah arah dari empat aksi
-A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
 A link of this text is clicked	Tautan pada teks ini diklik
 A node	Sebuah node
 A node's shape	Bentuk sebuah node
@@ -43,6 +42,7 @@ Add Velocity	Tambah Kecepatan
 Add action	Tambah aksi
 Add autoload	Tambah autoload
 Add bus	Tambah bus
+Add effect	Tambah efek
 Add key	Tambah kunci
 Add node	Tambah node
 Add property	Tambah properti
@@ -71,6 +71,7 @@ Always the same	Selalu sama
 Ambient light	Cahaya ambien
 Amount	Jumlah
 An app, in a zip	Aplikasi, dalam zip
+An effect on a bus, and its numbers	Efek pada bus dan angkanya
 An expression, such as life * 2	Sebuah ekspresi, misalnya life * 2
 An item of a list of several is picked or left	Butir daftar pilihan ganda dipilih atau dilepas
 An item of this list is chosen	Sebuah item dari daftar ini dipilih
@@ -104,6 +105,7 @@ At rest	Diam
 At the end	Di akhir
 At the end and expand	Di akhir dan perluas
 At the start	Di awal
+Attack	Serangan
 Attenuation	Redaman
 Audio buses	Bus audio
 Auto	Otomatis
@@ -116,6 +118,7 @@ Base colour	Warna dasar
 Based on Application Locale	Berdasarkan bahasa aplikasi
 Based on System Locale	Berdasarkan bahasa sistem
 Basis	Dasar
+Bass	Bas
 Before every physics step	Sebelum setiap langkah fisika
 Begin	Mulai
 Begin to End	Awal ke akhir
@@ -178,6 +181,7 @@ Capsule	Kapsul
 Carried by	Dibawa oleh
 Cast Ray	Lempar sinar
 Cast Shape	Lempar bentuk
+Ceiling	Batas atas
 Cell size	Ukuran sel
 Center	Tengah
 Center Bottom	Tengah bawah
@@ -199,6 +203,7 @@ Character	Karakter
 Characters After Shaping	Karakter setelah pembentukan
 Characters Before Shaping	Karakter sebelum pembentukan
 Choose an image of the project	Pilih gambar dari proyek
+Chorus	Chorus
 Circ	Circ
 Circle	Lingkaran
 Clamp to Border	Jepit ke batas
@@ -220,6 +225,7 @@ Columns	Kolom
 Combine	Gabung
 Combine-Replace	Gabung-Ganti
 Coming back, it goes on with the state it was last in.	Saat kembali, ia melanjutkan dari keadaan terakhirnya.
+Compressor	Kompresor
 Condition	Syarat
 Cone	Kerucut
 Cone (Local)	Kerucut (Lokal)
@@ -285,6 +291,7 @@ Disabled	Dinonaktifkan
 Disabled (Fastest)	Dinonaktifkan (Tercepat)
 Discard	Buang
 Distance	Jarak
+Distortion	Distorsi
 Do Nothing	Jangan lakukan apa pun
 Dominant	Dominan
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret den
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
 Drags up and down	Diseret naik dan turun
+Drive	Saturasi
 Driven	Digerakkan mesin
 Dual Paraboloid	Paraboloid Ganda
 Duplicate	Duplikat
 Dynamic	Dinamis
 Each foot goes to the ground under it, on stairs and slopes	Setiap kaki menuju tanah di bawahnya, di tangga dan lereng
+Echo	Gema
 Edge fade	Pudar tepi
 Edgecentered	Edgecentered
 Edges	Tepi
@@ -327,6 +336,7 @@ Engine	Mesin
 Engine and gears	Mesin dan gigi
 Enter is pressed in this field	Enter ditekan di kolom ini
 Environment	Lingkungan
+Equalizer	Ekualiser
 Eraser (X)	Penghapus (X)
 Even	Genap
 Every frame	Setiap bingkai
@@ -394,6 +404,7 @@ Fractional	Pecahan
 Frame	Bingkai
 Frames	Bingkai
 Frames per second	Bingkai per detik
+Frequency	Frekuensi
 Friction	Gesekan
 From	Dari
 From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
@@ -408,6 +419,7 @@ Function	Fungsi
 Function name	Nama fungsi
 Functions	Fungsi
 Functions under way	Fungsi yang berjalan
+Gain	Penguatan
 Game	Game
 Game view	Tampilan game
 Gears	Gigi
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glif (Arah tata letak)
 Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
 Glyphs (Right-to-Left)	Glif (Kanan ke kiri)
 Go to another scene	Pindah ke adegan lain
+Goes by	Mengikuti
+Goes into	Masuk ke
 Goes to	Menuju
 Goes to…	Pindah ke…
 Gravity	Gravitasi
@@ -443,10 +457,12 @@ Hidden	Tersembunyi
 Hidden and Collapsed	Tersembunyi dan diciutkan
 Hide	Sembunyikan
 High	Tinggi
+High pass	Lolos tinggi
 HingeJoint	HingeJoint
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
 Host a game that others can join	Buat game yang bisa diikuti orang lain
+How loud a bus is right now	Seberapa keras bus saat ini
 How much of it	Seberapa banyak
 Hue turn	Putaran rona
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Sedang aktif
 It cannot be moved there	Tidak dapat dipindahkan ke sana
 It ends	Berakhir
 It flies	Terbang
+It goes quieter while that bus sounds.	Suaranya mengecil selama bus itu berbunyi.
 It never happens by itself: give it a condition or let it wait for the end.	Ini tidak pernah terjadi sendiri: beri syarat atau biarkan menunggu akhir.
 Its shapes	Bentuknya
 Itself	Dirinya
@@ -532,6 +549,7 @@ Light kind	Jenis cahaya
 Lighting	Pencahayaan
 Lights layers	Menerangi
 Limited	Terbatas
+Limiter	Pembatas
 Line	Garis
 Line {}	Baris {}
 Linear	Linear
@@ -551,6 +569,7 @@ Looks at	Melihat ke
 Looks from	Melihat dari
 Loop	Loop
 Low	Rendah
+Low pass	Lolos rendah
 Made of	Terbuat dari
 Main Diagonal Resize	Ubah ukuran diagonal utama
 Main Thread	Thread utama
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (Spasial - Cepat)
 MetalFX (Temporal - Slow)	MetalFX (Temporal - Lambat)
 Metallic	Logam
 Middle	Tengah
+Middle tones	Nada tengah
 Minimize	Minimalkan
 Minimized	Diminimalkan
 Mirror	Cermin
@@ -581,6 +601,7 @@ Mirrored Repeat	Ulang cermin
 Mix	Campur
 Mix of {n}	Campuran {n}
 Mixed with	Dicampur dengan
+Mixer	Mixer
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
 Most at once	Maks. bersamaan
@@ -590,14 +611,18 @@ Move	Pindahkan
 Move (V)	Pindahkan (V)
 Move a character, sliding along walls	Gerakkan karakter, meluncur di sepanjang dinding
 Move a tile layer	Pindahkan lapisan tile
+Move down	Turunkan
 Move to	Pindah ke
 Move until something is hit	Bergerak sampai mengenai sesuatu
+Move up	Naikkan
 Moved; {} scenes updated	Dipindahkan; {} adegan diperbarui
 Movement	Gerakan
 Moves	Bergerak
 Moves with the emitter	Bergerak bersama pemancar
+Muffling	Peredaman
 Multi	Multi
 Multiline	Multibaris
+Mute	Bisukan
 Name	Nama
 Near	Dekat
 Nearest	Terdekat
@@ -652,6 +677,7 @@ One shot	Sekali jalan
 One way	Satu arah
 Only rows of numbers have curves	Hanya baris angka yang memiliki kurva
 Only the view	Hanya tampilan
+Only this one	Hanya ini
 Opaque	Buram
 Opaque Pre-Pass	Pra-pass buram
 Open	Buka
@@ -659,6 +685,7 @@ Open Any	Buka apa pun
 Open File	Buka berkas
 Open Files	Buka berkas
 Open Folder	Buka folder
+Open the mixer	Buka mixer
 Opened {}	{} dibuka
 Orbe scene	Adegan Orbe
 Orbit (turns/s)	Orbit (putaran/d)
@@ -751,6 +778,8 @@ Quickly	Cepat
 Quint	Kuinta
 Radius	Radius
 Range	Jangkauan
+Rate	Laju
+Ratio	Rasio
 Ray	Sinar
 Reaches	Mencapai
 Read a property of a node	Baca properti sebuah node
@@ -763,22 +792,27 @@ Redo	Ulangi
 ReflectionProbe Cluster	Kluster ReflectionProbe
 Reflections	Pantulan
 Reinhard	Reinhard
+Release	Pelepasan
 Remembers	Mengingat
 Remove	Hapus
 Remove a point	Hapus sebuah titik
+Remove bus	Hapus bus
 Remove condition	Hapus syarat
 Rename	Ganti nama
 Renamed; {} scenes updated	Diganti namanya; {} adegan diperbarui
 Repeat	Ulangi
 Repeats	Mengulangi
+Repetitions	Pengulangan
 Replace	Ganti
 Replace all	Ganti semua
 Replace with	Ganti dengan
 Replace-Combine	Ganti-Gabung
 Reserve	Cadangkan
 Reset	Atur ulang
+Resonance	Resonansi
 Resources	Sumber daya
 Restore	Pulihkan
+Reverb	Gaung
 Reverse	Mundur
 Reverse Lifetime	Masa hidup terbalik
 Ridge	Bubungan
@@ -949,6 +983,7 @@ Text	Teks
 Texture	Tekstur
 That file is not in the project	Berkas itu tidak ada di proyek
 That name cannot be used	Nama itu tidak dapat digunakan
+The bus another one goes into	Bus yang dimasuki bus lain
 The engine calls	Mesin memanggil
 The export stopped	Ekspor dihentikan
 The first game for another system downloads what it needs.	Permainan pertama untuk sistem lain mengunduh yang diperlukannya.
@@ -1005,6 +1040,7 @@ Tile	Tile
 Tile Fit	Sesuaikan tile
 Tile size	Ukuran tile
 Tiles	Tile
+Time	Waktu
 Timeline	Linimasa
 Timer	Pengatur waktu
 Tint	Rona
@@ -1035,6 +1071,7 @@ Translations	Terjemahan
 Transparency	Transparansi
 Travel	Jarak gerak
 Tread	Lebar ban
+Treble	Treble
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata

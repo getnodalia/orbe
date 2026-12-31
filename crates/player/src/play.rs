@@ -65,8 +65,7 @@ struct Running {
     reported: usize,
     speaker: Option<orbe_speaker::Speaker>,
     /// Bus volumes set while there is no sound output yet.
-    bus_volumes: Vec<(String, f32)>,
-    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
+    buses: Vec<orbe_speaker::Bus>,
     pads: orbe_pad::Pads,
     /// The sounds already copied out of the pack, by name.
     sounds: HashMap<String, Arc<[u8]>>,
@@ -105,8 +104,7 @@ impl Player {
                 frames: 0,
                 reported: 0,
                 speaker: None,
-                bus_volumes: Vec::new(),
-                bus_effects: Vec::new(),
+                buses: Vec::new(),
                 sounds: HashMap::new(),
                 last_error,
                 shown: None,
@@ -136,22 +134,13 @@ impl Running {
     /// Starts the sounds the game asked for, opening the sound output the first time; whatever
     /// goes wrong becomes the last error.
     fn play_sounds(&mut self) {
-        let buses = self.game.take_bus_volumes();
-        let effects = self.game.take_bus_effects();
+        self.buses.extend(self.game.take_buses());
         let requests = self.game.take_sounds();
         if let Some(speaker) = &self.speaker {
-            for (name, volume) in &buses {
-                speaker.set_bus_volume(name, *volume);
+            for bus in self.buses.drain(..) {
+                speaker.set_bus(bus);
             }
-        } else {
-            self.bus_volumes.extend(buses);
-        }
-        if let Some(speaker) = &self.speaker {
-            for (name, effect, value) in &effects {
-                speaker.set_bus_effect(name, *effect, *value);
-            }
-        } else {
-            self.bus_effects.extend(effects);
+            self.game.hear_buses(speaker.levels());
         }
         for request in requests {
             let (name, bytes) = match self.content.sound(&request.stream) {
@@ -166,11 +155,8 @@ impl Running {
                 match orbe_speaker::Speaker::open() {
                     Ok(speaker) => {
                         // What was set before there was anything to hear.
-                        for (name, volume) in std::mem::take(&mut self.bus_volumes) {
-                            speaker.set_bus_volume(&name, volume);
-                        }
-                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
-                            speaker.set_bus_effect(&name, effect, value);
+                        for bus in self.buses.drain(..) {
+                            speaker.set_bus(bus);
                         }
                         self.speaker = Some(speaker);
                     }

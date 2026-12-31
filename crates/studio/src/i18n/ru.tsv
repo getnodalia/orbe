@@ -20,7 +20,6 @@ A body or area comes into this area	Тело или область входит 
 A body or area leaves this area	Тело или область выходит из этой области
 A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, который сам стоит, ходит, бегает и прыгает в зависимости от движения
 A direction from four actions	Направление из четырёх действий
-A filter, echo or reverb on a bus	Фильтр, эхо или реверберация на шине
 A link of this text is clicked	Нажата ссылка в этом тексте
 A node	Узел
 A node's shape	Форма узла
@@ -43,6 +42,7 @@ Add Velocity	Добавить скорость
 Add action	Добавить действие
 Add autoload	Добавить автозагрузку
 Add bus	Добавить шину
+Add effect	Добавить эффект
 Add key	Добавить ключ
 Add node	Добавить узел
 Add property	Добавить свойство
@@ -71,6 +71,7 @@ Always the same	Всегда одинаково
 Ambient light	Фоновое освещение
 Amount	Количество
 An app, in a zip	Приложение в zip
+An effect on a bus, and its numbers	Эффект на шине и его числа
 An expression, such as life * 2	Выражение, например life * 2
 An item of a list of several is picked or left	Пункт списка с множественным выбором отмечается или снимается
 An item of this list is chosen	Выбирается один элемент этого списка
@@ -104,6 +105,7 @@ At rest	В покое
 At the end	В конце
 At the end and expand	В конце и растянуть
 At the start	В начале
+Attack	Атака
 Attenuation	Затухание
 Audio buses	Аудиошины
 Auto	Авто
@@ -116,6 +118,7 @@ Base colour	Базовый цвет
 Based on Application Locale	По языку приложения
 Based on System Locale	По языку системы
 Basis	Основа
+Bass	Низкие
 Before every physics step	Перед каждым шагом физики
 Begin	Начало
 Begin to End	От начала к концу
@@ -178,6 +181,7 @@ Capsule	Капсула
 Carried by	Движется с
 Cast Ray	Пустить луч
 Cast Shape	Пустить форму
+Ceiling	Потолок
 Cell size	Размер ячейки
 Center	Центр
 Center Bottom	Центр снизу
@@ -199,6 +203,7 @@ Character	Персонаж
 Characters After Shaping	Символы после формирования
 Characters Before Shaping	Символы до формирования
 Choose an image of the project	Выбрать изображение из проекта
+Chorus	Хорус
 Circ	Circ
 Circle	Круг
 Clamp to Border	Прижать к границе
@@ -220,6 +225,7 @@ Columns	Столбцы
 Combine	Объединить
 Combine-Replace	Объединить с заменой
 Coming back, it goes on with the state it was last in.	При возврате продолжает с последнего состояния.
+Compressor	Компрессор
 Condition	Условие
 Cone	Конус
 Cone (Local)	Конус (локальный)
@@ -285,6 +291,7 @@ Disabled	Отключено
 Disabled (Fastest)	Отключено (самое быстрое)
 Discard	Отбросить
 Distance	Расстояние
+Distortion	Искажение
 Do Nothing	Ничего не делать
 Dominant	Доминирующий
 Doppler	Доплер
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы ри�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тяните, чтобы повернуть, с Shift — сдвинуть, с Ctrl — выбрать, колесо — масштаб
 Drags sideways	Перетаскивается по горизонтали
 Drags up and down	Перетаскивается вверх и вниз
+Drive	Перегруз
 Driven	Ведущее
 Dual Paraboloid	Двойной параболоид
 Duplicate	Дублировать
 Dynamic	Динамический
 Each foot goes to the ground under it, on stairs and slopes	Каждая нога встаёт на землю под ней, на лестницах и склонах
+Echo	Эхо
 Edge fade	Затухание края
 Edgecentered	Edgecentered
 Edges	Рёбра
@@ -327,6 +336,7 @@ Engine	Двигатель
 Engine and gears	Двигатель и передачи
 Enter is pressed in this field	Нажат Enter в этом поле
 Environment	Окружение
+Equalizer	Эквалайзер
 Eraser (X)	Ластик (X)
 Even	Чётные
 Every frame	Каждый кадр
@@ -394,6 +404,7 @@ Fractional	Дробный
 Frame	Кадр
 Frames	Кадры
 Frames per second	Кадров в секунду
+Frequency	Частота
 Friction	Трение
 From	От
 From -1 to 1 between two actions	От -1 до 1 между двумя действиями
@@ -408,6 +419,7 @@ Function	Функция
 Function name	Имя функции
 Functions	Функции
 Functions under way	Выполняемые функции
+Gain	Усиление
 Game	Игра
 Game view	Вид игры
 Gears	Передачи
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
 Glyphs (Right-to-Left)	Глифы (справа налево)
 Go to another scene	Перейти к другой сцене
+Goes by	Следует за
+Goes into	Идёт в
 Goes to	Идёт к
 Goes to…	Переходит в…
 Gravity	Гравитация
@@ -443,10 +457,12 @@ Hidden	Скрыто
 Hidden and Collapsed	Скрыто и свёрнуто
 Hide	Скрыть
 High	Высокий
+High pass	Верхние частоты
 HingeJoint	HingeJoint
 Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
 Host a game that others can join	Создать игру, к которой могут присоединиться другие
+How loud a bus is right now	Насколько громка шина сейчас
 How much of it	Сколько
 Hue turn	Сдвиг оттенка
 Humanoid	Гуманоид
@@ -482,6 +498,7 @@ Is on	Включено
 It cannot be moved there	Туда нельзя переместить
 It ends	Кончается
 It flies	Летит
+It goes quieter while that bus sounds.	Становится тише, пока звучит та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
 Its shapes	Его формы
 Itself	Себя
@@ -532,6 +549,7 @@ Light kind	Вид света
 Lighting	Освещение
 Lights layers	Освещает слои
 Limited	Ограничено
+Limiter	Лимитер
 Line	Линия
 Line {}	Строка {}
 Linear	Линейный
@@ -551,6 +569,7 @@ Looks at	Смотрит на
 Looks from	Смотрит из
 Loop	Цикл
 Low	Низкий
+Low pass	Нижние частоты
 Made of	Состоит из
 Main Diagonal Resize	Изменение размера по главной диагонали
 Main Thread	Главный поток
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (пространственный, быстро
 MetalFX (Temporal - Slow)	MetalFX (временной, медленно)
 Metallic	Металлический
 Middle	Середина
+Middle tones	Средние
 Minimize	Свернуть
 Minimized	Свёрнуто
 Mirror	Зеркало
@@ -581,6 +601,7 @@ Mirrored Repeat	Зеркало с повтором
 Mix	Смешать
 Mix of {n}	Смесь из {n}
 Mixed with	Смешана с
+Mixer	Микшер
 Moment (s)	Момент (с)
 More properties	Другие свойства
 Most at once	Сразу не более
@@ -590,14 +611,18 @@ Move	Переместить
 Move (V)	Переместить (V)
 Move a character, sliding along walls	Переместить персонажа, скользя вдоль стен
 Move a tile layer	Переместить слой тайлов
+Move down	Вниз
 Move to	Переместить в
 Move until something is hit	Двигаться, пока что-то не будет задето
+Move up	Вверх
 Moved; {} scenes updated	Перемещено; обновлено сцен: {}
 Movement	Движение
 Moves	Перемещения
 Moves with the emitter	Движутся с источником
+Muffling	Приглушение
 Multi	Несколько
 Multiline	Многострочный
+Mute	Заглушить
 Name	Имя
 Near	Близкий
 Nearest	Ближайший
@@ -652,6 +677,7 @@ One shot	Одиночный
 One way	Односторонний
 Only rows of numbers have curves	Кривые есть только у строк с числами
 Only the view	Только вид
+Only this one	Только эта
 Opaque	Непрозрачно
 Opaque Pre-Pass	Предпроход непрозрачных
 Open	Открыть
@@ -659,6 +685,7 @@ Open Any	Открыть любой
 Open File	Открыть файл
 Open Files	Открыть файлы
 Open Folder	Открыть папку
+Open the mixer	Открыть микшер
 Opened {}	Открыто: {}
 Orbe scene	Сцена Orbe
 Orbit (turns/s)	Орбита (об/с)
@@ -751,6 +778,8 @@ Quickly	Быстро
 Quint	Пятая
 Radius	Радиус
 Range	Диапазон
+Rate	Скорость
+Ratio	Степень
 Ray	Луч
 Reaches	Достигает
 Read a property of a node	Прочитать свойство узла
@@ -763,22 +792,27 @@ Redo	Повторить
 ReflectionProbe Cluster	Кластер ReflectionProbe
 Reflections	Отражения
 Reinhard	Reinhard
+Release	Спад
 Remembers	Помнит
 Remove	Удалить
 Remove a point	Удалить точку
+Remove bus	Удалить шину
 Remove condition	Убрать условие
 Rename	Переименовать
 Renamed; {} scenes updated	Переименовано; обновлено сцен: {}
 Repeat	Повторять
 Repeats	Повторяется
+Repetitions	Повторы
 Replace	Заменить
 Replace all	Заменить всё
 Replace with	Заменить на
 Replace-Combine	Заменить-объединить
 Reserve	Резерв
 Reset	Сбросить
+Resonance	Резонанс
 Resources	Ресурсы
 Restore	Восстановить
+Reverb	Реверберация
 Reverse	Задний ход
 Reverse Lifetime	Обратное время жизни
 Ridge	Конёк
@@ -949,6 +983,7 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Файл не входит в проект
 That name cannot be used	Это имя нельзя использовать
+The bus another one goes into	Шина, в которую идёт другая
 The engine calls	Движок вызывает
 The export stopped	Экспорт остановлен
 The first game for another system downloads what it needs.	Первая игра для другой системы загружает всё нужное.
@@ -1005,6 +1040,7 @@ Tile	Тайл
 Tile Fit	Вписать тайл
 Tile size	Размер тайла
 Tiles	Тайлы
+Time	Время
 Timeline	Таймлайн
 Timer	Таймер
 Tint	Оттенок
@@ -1035,6 +1071,7 @@ Translations	Переводы
 Transparency	Прозрачность
 Travel	Ход
 Tread	Ширина шины
+Treble	Высокие
 Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова

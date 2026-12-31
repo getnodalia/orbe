@@ -24,7 +24,9 @@ mod feed;
 #[cfg(target_arch = "wasm32")]
 mod page;
 
-pub use orbe_audio::{Effect, Heard};
+pub use orbe_audio::{
+    from_db, meter, to_db, Bus, Effect, Heard, Param, Unit, MASTER, MAX_EFFECTS, MAX_VOLUME,
+};
 use orbe_audio::{Mixer, Sound, VoiceId};
 use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
@@ -33,9 +35,9 @@ use std::path::PathBuf;
 #[cfg(not(target_arch = "wasm32"))]
 use std::process::{Child, Command as Process, Stdio};
 #[cfg(not(target_arch = "wasm32"))]
-use std::sync::mpsc::{channel, TryRecvError};
-use std::sync::mpsc::{Receiver, Sender};
-use std::sync::Arc;
+use std::sync::mpsc::TryRecvError;
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex};
 
 /// The rate the mixer and the player work at.
 #[cfg(not(target_arch = "wasm32"))]
@@ -83,10 +85,33 @@ pub struct How {
     pub tag: String,
 }
 
+/// How loud the left and the right of each bus are.
+pub type Levels = Vec<(String, [f32; 2])>;
+
+/// What a desk tells the speaker.
+#[derive(Clone)]
+struct Back {
+    ended: Sender<u64>,
+    levels: Arc<Mutex<Levels>>,
+}
+
+impl Back {
+    /// A way back with what the speaker reads from it.
+    fn new() -> (Back, Receiver<u64>, Arc<Mutex<Levels>>) {
+        let (over, ended) = channel();
+        let levels = Arc::default();
+        let back = Back {
+            ended: over,
+            levels: Arc::clone(&levels),
+        };
+        (back, ended, levels)
+    }
+}
+
 enum Command {
     Play { source: Source, how: How },
-    Bus(String, f32),
-    BusEffect(String, Effect, f32),
+    Bus(Bus),
+    Listen(Vec<String>, Vec<String>),
     Hold(Vec<String>),
     Change(u64, Heard),
     Stop(u64, f32),
@@ -97,8 +122,9 @@ pub struct Speaker {
     commands: Sender<Command>,
     problems: Receiver<String>,
     ended: Receiver<u64>,
+    levels: Arc<Mutex<Levels>>,
     /// What was last asked to be held, so that asking again says nothing.
-    held: std::sync::Mutex<Vec<String>>,
+    held: Mutex<Vec<String>>,
     #[cfg(target_arch = "wasm32")]
     page: std::cell::RefCell<page::Page>,
 }
@@ -187,16 +213,16 @@ struct Desk {
     cache: HashMap<String, Arc<Sound>>,
     /// The sounds that play, as the game and as the mixer know them.
     playing: Vec<(u64, VoiceId)>,
-    ended: Sender<u64>,
+    back: Back,
 }
 
 impl Desk {
-    fn new(rate: u32, ended: Sender<u64>) -> Option<Desk> {
+    fn new(rate: u32, back: Back) -> Option<Desk> {
         Some(Desk {
             mixer: Mixer::new(rate)?,
             cache: HashMap::new(),
             playing: Vec::new(),
-            ended,
+            back,
         })
     }
 
@@ -204,11 +230,19 @@ impl Desk {
     fn mix(&mut self, block: &mut [f32]) {
         self.mixer.mix(block);
         self.settle();
+        let quiet = self.mixer.is_idle();
+        let mut levels = self.back.levels.lock().unwrap_or_else(|e| e.into_inner());
+        levels.clear();
+        // Nothing more is mixed until something plays, so what is told last has to be silence.
+        levels.extend(self.mixer.levels().map(|(name, level)| {
+            let level = if quiet { [0.0; 2] } else { level };
+            (name.to_string(), level)
+        }));
     }
 
     /// Lets go of the sounds that no longer play and says so.
     fn settle(&mut self) {
-        let (mixer, ended) = (&self.mixer, &self.ended);
+        let (mixer, ended) = (&self.mixer, &self.back.ended);
         self.playing.retain(|(voice, id)| {
             let on = mixer.is_playing(*id);
             if !on {
@@ -241,12 +275,12 @@ impl Desk {
                 }
                 return Ok(());
             }
-            Command::Bus(name, volume) => {
-                self.mixer.set_bus(&name, volume);
+            Command::Bus(bus) => {
+                self.mixer.set_bus(&bus);
                 return Ok(());
             }
-            Command::BusEffect(name, effect, value) => {
-                self.mixer.set_effect(&name, effect, value);
+            Command::Listen(only, muted) => {
+                self.mixer.listen(&only, &muted);
                 return Ok(());
             }
             Command::Hold(tags) => {
@@ -257,7 +291,7 @@ impl Desk {
         let voice = how.voice;
         let played = self.play(&source, &how);
         if !matches!(played, Ok(true)) {
-            let _ = self.ended.send(voice);
+            let _ = self.back.ended.send(voice);
         }
         played.map(|_| ())
     }
@@ -367,7 +401,7 @@ impl Speaker {
             .map_err(|e| format!("{program}: {e}"))?;
         let (commands, command_rx) = channel();
         let (problem_tx, problems) = channel();
-        let (over, ended) = channel();
+        let (back, ended, levels) = Back::new();
         std::thread::Builder::new()
             .name("orbe-sound".into())
             .spawn(move || {
@@ -375,7 +409,7 @@ impl Speaker {
                     child,
                     bytes: Vec::with_capacity(BLOCK * 8),
                 };
-                if let Some(desk) = Desk::new(RATE, over) {
+                if let Some(desk) = Desk::new(RATE, back) {
                     run(command_rx, problem_tx, desk, &mut pipe);
                 }
             })
@@ -384,7 +418,8 @@ impl Speaker {
             commands,
             problems,
             ended,
-            held: std::sync::Mutex::default(),
+            held: Mutex::default(),
+            levels,
         })
     }
 
@@ -399,18 +434,22 @@ impl Speaker {
         self.send(Source::Bytes(name.to_string(), bytes), how)
     }
 
-    /// Sets the volume of a bus for the sounds on it, those playing too.
-    pub fn set_bus_volume(&self, name: &str, volume: f32) -> bool {
-        self.commands
-            .send(Command::Bus(name.to_string(), volume))
-            .is_ok()
+    /// Sets a bus for the sounds on it, those playing too.
+    pub fn set_bus(&self, bus: Bus) -> bool {
+        self.commands.send(Command::Bus(bus)).is_ok()
     }
 
-    /// Puts an effect on a bus, changes it or, with zero, takes it off.
-    pub fn set_bus_effect(&self, name: &str, effect: Effect, value: f32) -> bool {
-        self.commands
-            .send(Command::BusEffect(name.to_string(), effect, value))
-            .is_ok()
+    /// Lets only some buses be heard, all of them when `only` is empty, and none of `muted`.
+    pub fn listen(&self, only: Vec<String>, muted: Vec<String>) -> bool {
+        self.commands.send(Command::Listen(only, muted)).is_ok()
+    }
+
+    /// How loud the left and the right of each bus are, `1` being full.
+    pub fn levels(&self) -> Levels {
+        self.levels
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     fn send(&self, source: Source, how: How) -> bool {
@@ -573,8 +612,16 @@ mod tests {
         speaker.play_bytes("bad", Arc::from(&b"no"[..]), how(8, false));
         assert_eq!(next_ended(&speaker), Some(8));
         // One that repeats never ends by itself.
-        speaker.play_bytes("tone", tone, how(9, true));
+        speaker.set_bus(Bus::parse("Music", "0.5").unwrap());
+        let on_music = How {
+            bus: "Music".into(),
+            ..how(9, true)
+        };
+        speaker.play_bytes("tone", tone, on_music);
         std::thread::sleep(Duration::from_millis(100));
+        let levels = speaker.levels();
+        let music = levels.iter().find(|(name, _)| name == "Music").unwrap();
+        assert!((0.1..0.2).contains(&music.1[0]), "{levels:?}");
         assert_eq!(speaker.ended(), None);
         speaker.change(
             9,
@@ -585,6 +632,8 @@ mod tests {
         );
         speaker.stop(9, 0.1);
         assert_eq!(next_ended(&speaker), Some(9));
+        // How loud it is now is told, and that is not at all.
+        assert!(speaker.levels().iter().all(|(_, level)| *level == [0.0; 2]));
         // Nothing by that name plays any more.
         speaker.stop(9, 0.0);
         std::thread::sleep(Duration::from_millis(50));

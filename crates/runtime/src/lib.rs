@@ -41,6 +41,7 @@ mod areas;
 mod blending;
 mod bodies;
 mod bones;
+mod buses;
 mod characters;
 mod controls;
 mod deep;
@@ -89,7 +90,7 @@ pub use motion::{
 };
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
-pub use orbe_audio::Heard;
+pub use orbe_audio::{Bus, Heard};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, Input, InputMap, InputState, Vibration};
 use orbe_math::{Mat4, Vec2};
@@ -243,6 +244,14 @@ struct NodeHost<'a> {
     time: f64,
     /// How long the call being made is for.
     delta: f64,
+}
+
+/// What a function that only does something answers, with its name in front of what went wrong.
+fn done(name: &str, what: Result<(), String>) -> Result<Variant, String> {
+    match what {
+        Ok(()) => Ok(Variant::Nil),
+        Err(why) => Err(format!("{name}: {why}")),
+    }
 }
 
 fn number(v: &Variant) -> Option<f64> {
@@ -544,25 +553,26 @@ impl Host for NodeHost<'_> {
                 else {
                     return bad();
                 };
-                Some(
-                    self.sounds
-                        .set_bus(bus, volume)
-                        .map(|()| Variant::Nil)
-                        .map_err(|e| format!("set_bus_volume: {e}")),
-                )
+                let set = self.sounds.buses.set_volume(bus, volume);
+                Some(done(name, set))
             }
             ("set_bus_effect", 3) => {
                 let (Some(Variant::Str(bus)), Some(Variant::Str(effect)), Some(value)) =
-                    (args.first(), args.get(1), args.get(2).and_then(number))
+                    (args.first(), args.get(1), args.get(2))
                 else {
                     return bad();
                 };
-                Some(
-                    self.sounds
-                        .set_effect(bus, effect, value)
-                        .map(|()| Variant::Nil)
-                        .map_err(|e| format!("set_bus_effect: {e}")),
-                )
+                let set = self.sounds.buses.set_effect(bus, effect, value);
+                Some(done(name, set))
+            }
+            ("set_bus_into", 2) => {
+                let (Some(Variant::Str(bus)), Some(Variant::Str(into))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let set = self.sounds.buses.send(bus, into);
+                Some(done(name, set))
             }
             ("vibrate", 3 | 4) => {
                 let (Some(strong), Some(weak), Some(seconds)) = (
@@ -646,11 +656,17 @@ impl Host for NodeHost<'_> {
                         .map_err(|e| format!("request: {e}")),
                 )
             }
-            ("bus_volume", 1) => {
+            ("bus_volume" | "bus_level", 1) => {
                 let Some(Variant::Str(bus)) = args.first() else {
                     return bad();
                 };
-                Some(Ok(Variant::Float(f64::from(self.sounds.bus(bus)))))
+                let buses = &self.sounds.buses;
+                let much = if name == "bus_volume" {
+                    buses.volume(bus)
+                } else {
+                    buses.level(bus)
+                };
+                Some(Ok(Variant::Float(f64::from(much))))
             }
             ("save", 2) => {
                 let (Some(Variant::Str(name)), Some(value)) = (args.first(), args.get(1)) else {
@@ -1717,24 +1733,22 @@ impl Game {
         self.stopped.take()
     }
 
-    /// The bus effects scripts set since the last call, as bus, effect and value (zero takes
-    /// the effect off).
-    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_audio::Effect, f32)> {
-        self.sounds.take_effects()
+    /// The buses that changed since the last call, to be set before the sounds are played.
+    pub fn take_buses(&mut self) -> Vec<Bus> {
+        self.sounds.buses.take()
     }
 
-    /// The bus volumes scripts set since the last call, to be applied before the sounds.
-    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
-        self.sounds.take_buses()
-    }
-
-    /// Sets the volume each sound bus starts at; the host hears of them with the next
-    /// [`Game::take_bus_volumes`]. A blank name or a volume that is not a number is left out.
-    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
-        for (name, volume) in buses {
-            // The project checked them; one that is not right is not worth stopping the game.
-            let _ = self.sounds.set_bus(name, f64::from(*volume));
+    /// Sets buses as the project has them; the host hears of them with the next
+    /// [`Game::take_buses`].
+    pub fn set_buses(&mut self, buses: &[Bus]) {
+        for bus in buses {
+            self.sounds.buses.set(bus);
         }
+    }
+
+    /// Says how loud the left and the right of each bus are, for scripts that ask.
+    pub fn hear_buses(&mut self, levels: Vec<(String, [f32; 2])>) {
+        self.sounds.buses.hear(levels);
     }
 
     /// The sounds asked for since the last call, oldest first.

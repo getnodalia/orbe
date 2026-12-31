@@ -20,7 +20,6 @@ A body or area comes into this area	Ein Körper oder Bereich betritt diesen Bere
 A body or area leaves this area	Ein Körper oder Bereich verlässt diesen Bereich
 A character that stands, walks, runs and jumps by itself, by how it moves	Eine Figur, die von selbst steht, geht, rennt und springt, je nachdem, wie sie sich bewegt
 A direction from four actions	Eine Richtung aus vier Aktionen
-A filter, echo or reverb on a bus	Ein Filter, Echo oder Hall auf einem Bus
 A link of this text is clicked	Ein Link dieses Texts wird angeklickt
 A node	Ein Knoten
 A node's shape	Form eines Knotens
@@ -43,6 +42,7 @@ Add Velocity	Geschwindigkeit hinzufügen
 Add action	Aktion hinzufügen
 Add autoload	Autoload hinzufügen
 Add bus	Bus hinzufügen
+Add effect	Effekt hinzufügen
 Add key	Schlüssel hinzufügen
 Add node	Knoten hinzufügen
 Add property	Eigenschaft hinzufügen
@@ -71,6 +71,7 @@ Always the same	Immer gleich
 Ambient light	Umgebungslicht
 Amount	Menge
 An app, in a zip	Eine App in einer Zip-Datei
+An effect on a bus, and its numbers	Ein Effekt auf einem Bus und seine Zahlen
 An expression, such as life * 2	Ein Ausdruck, etwa life * 2
 An item of a list of several is picked or left	Ein Eintrag einer Mehrfachliste wird an- oder abgewählt
 An item of this list is chosen	Ein Eintrag dieser Liste wird ausgewählt
@@ -104,6 +105,7 @@ At rest	Im Ruhezustand
 At the end	Am Ende
 At the end and expand	Am Ende und erweitern
 At the start	Am Anfang
+Attack	Einsatz
 Attenuation	Dämpfung
 Audio buses	Audiobusse
 Auto	Automatisch
@@ -116,6 +118,7 @@ Base colour	Grundfarbe
 Based on Application Locale	Nach Sprache der Anwendung
 Based on System Locale	Nach Systemsprache
 Basis	Basis
+Bass	Bässe
 Before every physics step	Vor jedem Physikschritt
 Begin	Anfang
 Begin to End	Von Anfang bis Ende
@@ -178,6 +181,7 @@ Capsule	Kapsel
 Carried by	Bewegt durch
 Cast Ray	Strahl werfen
 Cast Shape	Form werfen
+Ceiling	Obergrenze
 Cell size	Zellengröße
 Center	Mitte
 Center Bottom	Mitte unten
@@ -199,6 +203,7 @@ Character	Zeichen
 Characters After Shaping	Zeichen nach Formung
 Characters Before Shaping	Zeichen vor Formung
 Choose an image of the project	Ein Bild des Projekts wählen
+Chorus	Chorus
 Circ	Kreisförmig
 Circle	Kreis
 Clamp to Border	Auf Rand begrenzen
@@ -220,6 +225,7 @@ Columns	Spalten
 Combine	Kombinieren
 Combine-Replace	Kombinieren-ersetzen
 Coming back, it goes on with the state it was last in.	Beim Zurückkehren geht es mit dem letzten Zustand weiter.
+Compressor	Kompressor
 Condition	Bedingung
 Cone	Kegel
 Cone (Local)	Kegel (lokal)
@@ -285,6 +291,7 @@ Disabled	Deaktiviert
 Disabled (Fastest)	Deaktiviert (am schnellsten)
 Discard	Verwerfen
 Distance	Abstand
+Distortion	Verzerrung
 Do Nothing	Nichts tun
 Dominant	Dominant
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Zum Malen ziehen, mit der rech
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Ziehen zum Drehen, Umschalt+Ziehen zum Verschieben, Strg+Ziehen zum Auswählen, Scrollen zum Zoomen
 Drags sideways	Zieht seitwärts
 Drags up and down	Zieht auf und ab
+Drive	Sättigung
 Driven	Angetrieben
 Dual Paraboloid	Dualer Paraboloid
 Duplicate	Duplizieren
 Dynamic	Dynamisch
 Each foot goes to the ground under it, on stairs and slopes	Jeder Fuß geht auf den Boden unter ihm, auf Treppen und Schrägen
+Echo	Echo
 Edge fade	Kantenverblassung
 Edgecentered	Kantenzentriert
 Edges	Kanten
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor und Gänge
 Enter is pressed in this field	Enter wird in diesem Feld gedrückt
 Environment	Umgebung
+Equalizer	Equalizer
 Eraser (X)	Radierer (X)
 Even	Gerade
 Every frame	Jedes Bild
@@ -394,6 +404,7 @@ Fractional	Bruchzahl
 Frame	Bild
 Frames	Bilder
 Frames per second	Bilder pro Sekunde
+Frequency	Frequenz
 Friction	Reibung
 From	Von
 From -1 to 1 between two actions	Von -1 bis 1 zwischen zwei Aktionen
@@ -408,6 +419,7 @@ Function	Funktion
 Function name	Funktionsname
 Functions	Funktionen
 Functions under way	Laufende Funktionen
+Gain	Verstärkung
 Game	Spiel
 Game view	Spielansicht
 Gears	Gänge
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyphen (Layoutrichtung)
 Glyphs (Left-to-Right)	Glyphen (von links nach rechts)
 Glyphs (Right-to-Left)	Glyphen (von rechts nach links)
 Go to another scene	Zu einer anderen Szene wechseln
+Goes by	Richtet sich nach
+Goes into	Geht in
 Goes to	Geht zu
 Goes to…	Wechselt zu…
 Gravity	Schwerkraft
@@ -443,10 +457,12 @@ Hidden	Verborgen
 Hidden and Collapsed	Verborgen und eingeklappt
 Hide	Ausblenden
 High	Hoch
+High pass	Hochpass
 HingeJoint	HingeJoint
 Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
 Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
+How loud a bus is right now	Wie laut ein Bus gerade ist
 How much of it	Anteil
 Hue turn	Farbtondrehung
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Ist ein
 It cannot be moved there	Dorthin kann es nicht verschoben werden
 It ends	Es endet
 It flies	Es fliegt
+It goes quieter while that bus sounds.	Er wird leiser, solange jener Bus klingt.
 It never happens by itself: give it a condition or let it wait for the end.	Das passiert nie von selbst: Gib eine Bedingung an oder lass es auf das Ende warten.
 Its shapes	Seine Formen
 Itself	Sich selbst
@@ -532,6 +549,7 @@ Light kind	Lichtart
 Lighting	Beleuchtung
 Lights layers	Beleuchtet
 Limited	Begrenzt
+Limiter	Limiter
 Line	Linie
 Line {}	Zeile {}
 Linear	Linear
@@ -551,6 +569,7 @@ Looks at	Schaut auf
 Looks from	Blickt von
 Loop	Schleife
 Low	Niedrig
+Low pass	Tiefpass
 Made of	Bestehend aus
 Main Diagonal Resize	Größenänderung entlang der Hauptdiagonale
 Main Thread	Hauptthread
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (räumlich – schnell)
 MetalFX (Temporal - Slow)	MetalFX (zeitlich – langsam)
 Metallic	Metallisch
 Middle	Mitte
+Middle tones	Mitten
 Minimize	Minimieren
 Minimized	Minimiert
 Mirror	Spiegel
@@ -581,6 +601,7 @@ Mirrored Repeat	Spiegel wiederholt
 Mix	Mischen
 Mix of {n}	Mischung aus {n}
 Mixed with	Gemischt mit
+Mixer	Mischpult
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
 Most at once	Höchstens zugleich
@@ -590,14 +611,18 @@ Move	Bewegen
 Move (V)	Bewegen (V)
 Move a character, sliding along walls	Eine Figur bewegen und dabei an Wänden entlanggleiten
 Move a tile layer	Eine Kachelebene verschieben
+Move down	Nach unten
 Move to	Verschieben nach
 Move until something is hit	Bewegen, bis etwas getroffen wird
+Move up	Nach oben
 Moved; {} scenes updated	Verschoben; {} Szenen aktualisiert
 Movement	Bewegung
 Moves	Bewegt sich
 Moves with the emitter	Bewegen sich mit dem Emitter
+Muffling	Dämpfung
 Multi	Mehrfach
 Multiline	Mehrzeilig
+Mute	Stumm
 Name	Name
 Near	Nah
 Nearest	Nächste
@@ -652,6 +677,7 @@ One shot	Einzelschuss
 One way	Einseitig
 Only rows of numbers have curves	Nur Zeilen mit Zahlen haben Kurven
 Only the view	Nur die Ansicht
+Only this one	Nur dieser
 Opaque	Deckend
 Opaque Pre-Pass	Vor-Durchgang für Deckendes
 Open	Öffnen
@@ -659,6 +685,7 @@ Open Any	Beliebiges öffnen
 Open File	Datei öffnen
 Open Files	Dateien öffnen
 Open Folder	Ordner öffnen
+Open the mixer	Mischpult öffnen
 Opened {}	{} geöffnet
 Orbe scene	Orbe-Szene
 Orbit (turns/s)	Umlauf (Umdrehungen/s)
@@ -751,6 +778,8 @@ Quickly	Schnell
 Quint	Quint
 Radius	Radius
 Range	Bereich
+Rate	Tempo
+Ratio	Verhältnis
 Ray	Strahl
 Reaches	Erreicht
 Read a property of a node	Eine Eigenschaft eines Knotens lesen
@@ -763,22 +792,27 @@ Redo	Wiederholen
 ReflectionProbe Cluster	ReflectionProbe-Cluster
 Reflections	Spiegelungen
 Reinhard	Reinhard
+Release	Abklingen
 Remembers	Merkt sich
 Remove	Entfernen
 Remove a point	Einen Punkt entfernen
+Remove bus	Bus entfernen
 Remove condition	Bedingung entfernen
 Rename	Umbenennen
 Renamed; {} scenes updated	{} Szenen aktualisiert; umbenannt
 Repeat	Wiederholen
 Repeats	Wiederholt sich
+Repetitions	Wiederholungen
 Replace	Ersetzen
 Replace all	Alle ersetzen
 Replace with	Ersetzen durch
 Replace-Combine	Ersetzen-kombinieren
 Reserve	Reservieren
 Reset	Zurücksetzen
+Resonance	Resonanz
 Resources	Ressourcen
 Restore	Wiederherstellen
+Reverb	Nachhall
 Reverse	Rückwärts
 Reverse Lifetime	Umgekehrte Lebensdauer
 Ridge	First
@@ -949,6 +983,7 @@ Text	Text
 Texture	Textur
 That file is not in the project	Diese Datei ist nicht im Projekt
 That name cannot be used	Dieser Name kann nicht verwendet werden
+The bus another one goes into	Der Bus, in den ein anderer geht
 The engine calls	Die Engine ruft auf
 The export stopped	Der Export wurde angehalten
 The first game for another system downloads what it needs.	Das erste Spiel für ein anderes System lädt, was es braucht.
@@ -1005,6 +1040,7 @@ Tile	Kachel
 Tile Fit	Kachel-Anpassung
 Tile size	Kachelgröße
 Tiles	Kacheln
+Time	Zeit
 Timeline	Zeitleiste
 Timer	Timer
 Tint	Farbton
@@ -1035,6 +1071,7 @@ Translations	Übersetzungen
 Transparency	Transparenz
 Travel	Federweg
 Tread	Reifenbreite
+Treble	Höhen
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden

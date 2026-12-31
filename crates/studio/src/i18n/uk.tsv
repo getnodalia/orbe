@@ -20,7 +20,6 @@ A body or area comes into this area	Тіло або область входит�
 A body or area leaves this area	Тіло або область виходить із цієї області
 A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, який сам стоїть, ходить, бігає і стрибає залежно від руху
 A direction from four actions	Напрямок з чотирьох дій
-A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A link of this text is clicked	Натиснуто посилання в цьому тексті
 A node	Вузол
 A node's shape	Форма вузла
@@ -43,6 +42,7 @@ Add Velocity	Додати швидкість
 Add action	Додати дію
 Add autoload	Додати автозавантаження
 Add bus	Додати шину
+Add effect	Додати ефект
 Add key	Додати ключ
 Add node	Додати вузол
 Add property	Додати властивість
@@ -71,6 +71,7 @@ Always the same	Завжди однаково
 Ambient light	Фонове світло
 Amount	Кількість
 An app, in a zip	Застосунок у zip
+An effect on a bus, and its numbers	Ефект на шині та його числа
 An expression, such as life * 2	Вираз, наприклад life * 2
 An item of a list of several is picked or left	Пункт списку з множинним вибором позначається або знімається
 An item of this list is chosen	Обирається один елемент цього списку
@@ -104,6 +105,7 @@ At rest	У спокої
 At the end	Наприкінці
 At the end and expand	Наприкінці та розтягнути
 At the start	На початку
+Attack	Атака
 Attenuation	Загасання
 Audio buses	Аудіошини
 Auto	Авто
@@ -116,6 +118,7 @@ Base colour	Базовий колір
 Based on Application Locale	За мовою застосунку
 Based on System Locale	За мовою системи
 Basis	Основа
+Bass	Низькі
 Before every physics step	Перед кожним кроком фізики
 Begin	Початок
 Begin to End	Від початку до кінця
@@ -178,6 +181,7 @@ Capsule	Капсула
 Carried by	Рухається з
 Cast Ray	Пустити промінь
 Cast Shape	Пустити фігуру
+Ceiling	Стеля
 Cell size	Розмір клітинки
 Center	Центр
 Center Bottom	Центр унизу
@@ -199,6 +203,7 @@ Character	Персонаж
 Characters After Shaping	Символи після формування
 Characters Before Shaping	Символи до формування
 Choose an image of the project	Вибрати зображення з проєкту
+Chorus	Хорус
 Circ	Circ
 Circle	Коло
 Clamp to Border	Прив'язати до межі
@@ -220,6 +225,7 @@ Columns	Стовпці
 Combine	Об'єднати
 Combine-Replace	Об'єднати-замінити
 Coming back, it goes on with the state it was last in.	Повертаючись, продовжує з останнього стану.
+Compressor	Компресор
 Condition	Умова
 Cone	Конус
 Cone (Local)	Конус (локальний)
@@ -285,6 +291,7 @@ Disabled	Вимкнено
 Disabled (Fastest)	Вимкнено (найшвидше)
 Discard	Відкинути
 Distance	Відстань
+Distortion	Спотворення
 Do Nothing	Нічого не робити
 Dominant	Домінантний
 Doppler	Доплер
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб мал�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
 Drags up and down	Перетягується вгору і вниз
+Drive	Перевантаження
 Driven	Ведуче
 Dual Paraboloid	Подвійний параболоїд
 Duplicate	Дублювати
 Dynamic	Динамічний
 Each foot goes to the ground under it, on stairs and slopes	Кожна нога стає на землю під нею, на сходах і схилах
+Echo	Відлуння
 Edge fade	Згасання краю
 Edgecentered	Edgecentered
 Edges	Краї
@@ -327,6 +336,7 @@ Engine	Двигун
 Engine and gears	Двигун і передачі
 Enter is pressed in this field	Натиснуто Enter у цьому полі
 Environment	Середовище
+Equalizer	Еквалайзер
 Eraser (X)	Гумка (X)
 Even	Парні
 Every frame	Кожен кадр
@@ -394,6 +404,7 @@ Fractional	Дробовий
 Frame	Кадр
 Frames	Кадри
 Frames per second	Кадрів за секунду
+Frequency	Частота
 Friction	Тертя
 From	Від
 From -1 to 1 between two actions	Від -1 до 1 між двома діями
@@ -408,6 +419,7 @@ Function	Функція
 Function name	Назва функції
 Functions	Функції
 Functions under way	Виконувані функції
+Gain	Підсилення
 Game	Гра
 Game view	Вигляд гри
 Gears	Передачі
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
 Go to another scene	Перейти до іншої сцени
+Goes by	Іде за
+Goes into	Іде в
 Goes to	Іде до
 Goes to…	Переходить у…
 Gravity	Гравітація
@@ -443,10 +457,12 @@ Hidden	Приховано
 Hidden and Collapsed	Приховано та згорнуто
 Hide	Приховати
 High	Високий
+High pass	Верхні частоти
 HingeJoint	HingeJoint
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
+How loud a bus is right now	Наскільки гучна шина зараз
 How much of it	Скільки
 Hue turn	Зсув відтінку
 Humanoid	Гуманоїд
@@ -482,6 +498,7 @@ Is on	Увімкнено
 It cannot be moved there	Туди не можна перемістити
 It ends	Закінчується
 It flies	Летить
+It goes quieter while that bus sounds.	Тихішає, поки звучить та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
 Its shapes	Його форми
 Itself	Себе
@@ -532,6 +549,7 @@ Light kind	Вид світла
 Lighting	Освітлення
 Lights layers	Освітлює шари
 Limited	Обмежено
+Limiter	Лімітер
 Line	Лінія
 Line {}	Рядок {}
 Linear	Лінійний
@@ -551,6 +569,7 @@ Looks at	Дивиться на
 Looks from	Дивиться з
 Loop	Цикл
 Low	Низький
+Low pass	Нижні частоти
 Made of	Складається з
 Main Diagonal Resize	Зміна розміру головною діагоналлю
 Main Thread	Головний потік
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (просторовий, швидко)
 MetalFX (Temporal - Slow)	MetalFX (часовий, повільно)
 Metallic	Металевий
 Middle	Середина
+Middle tones	Середні
 Minimize	Згорнути
 Minimized	Згорнуто
 Mirror	Дзеркало
@@ -581,6 +601,7 @@ Mirrored Repeat	Дзеркало з повторенням
 Mix	Змішати
 Mix of {n}	Суміш із {n}
 Mixed with	Змішана з
+Mixer	Мікшер
 Moment (s)	Момент (с)
 More properties	Більше властивостей
 Most at once	Разом не більше
@@ -590,14 +611,18 @@ Move	Перемістити
 Move (V)	Перемістити (V)
 Move a character, sliding along walls	Перемістити персонажа, ковзаючи вздовж стін
 Move a tile layer	Перемістити шар плиток
+Move down	Вниз
 Move to	Перемістити до
 Move until something is hit	Рухатися, доки щось не буде зачеплено
+Move up	Вгору
 Moved; {} scenes updated	Переміщено; оновлено сцен: {}
 Movement	Рух
 Moves	Рухи
 Moves with the emitter	Рухаються з випромінювачем
+Muffling	Приглушення
 Multi	Багато
 Multiline	Багаторядковий
+Mute	Заглушити
 Name	Назва
 Near	Близький
 Nearest	Найближчий
@@ -652,6 +677,7 @@ One shot	Одноразовий
 One way	Одностороннє
 Only rows of numbers have curves	Криві мають лише рядки з числами
 Only the view	Лише перегляд
+Only this one	Лише ця
 Opaque	Непрозоре
 Opaque Pre-Pass	Непрозорий попередній прохід
 Open	Відкрити
@@ -659,6 +685,7 @@ Open Any	Відкрити будь-який
 Open File	Відкрити файл
 Open Files	Відкрити файли
 Open Folder	Відкрити папку
+Open the mixer	Відкрити мікшер
 Opened {}	Відкрито: {}
 Orbe scene	Сцена Orbe
 Orbit (turns/s)	Орбіта (об/с)
@@ -751,6 +778,8 @@ Quickly	Швидко
 Quint	Квінта
 Radius	Радіус
 Range	Діапазон
+Rate	Швидкість
+Ratio	Ступінь
 Ray	Промінь
 Reaches	Досягає
 Read a property of a node	Прочитати властивість вузла
@@ -763,22 +792,27 @@ Redo	Повторити
 ReflectionProbe Cluster	Кластер ReflectionProbe
 Reflections	Відбиття
 Reinhard	Reinhard
+Release	Спад
 Remembers	Пам’ятає
 Remove	Видалити
 Remove a point	Видалити точку
+Remove bus	Вилучити шину
 Remove condition	Прибрати умову
 Rename	Перейменувати
 Renamed; {} scenes updated	Перейменовано; оновлено сцен: {}
 Repeat	Повторити
 Repeats	Повторюється
+Repetitions	Повтори
 Replace	Замінити
 Replace all	Замінити все
 Replace with	Замінити на
 Replace-Combine	Замінити-об'єднати
 Reserve	Резерв
 Reset	Скинути
+Resonance	Резонанс
 Resources	Ресурси
 Restore	Відновити
+Reverb	Реверберація
 Reverse	Задній хід
 Reverse Lifetime	Обернений час життя
 Ridge	Гребінь
@@ -949,6 +983,7 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Цього файлу немає в проєкті
 That name cannot be used	Цю назву не можна використати
+The bus another one goes into	Шина, у яку йде інша
 The engine calls	Рушій викликає
 The export stopped	Експорт зупинено
 The first game for another system downloads what it needs.	Перша гра для іншої системи завантажує все потрібне.
@@ -1005,6 +1040,7 @@ Tile	Плитка
 Tile Fit	Вписати плитку
 Tile size	Розмір плитки
 Tiles	Плитки
+Time	Час
 Timeline	Часова шкала
 Timer	Таймер
 Tint	Відтінок
@@ -1035,6 +1071,7 @@ Translations	Переклади
 Transparency	Прозорість
 Travel	Хід
 Tread	Ширина шини
+Treble	Високі
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова

@@ -20,7 +20,6 @@ A body or area comes into this area	يدخل جسم أو منطقة إلى هذ�
 A body or area leaves this area	يغادر جسم أو منطقة هذه المنطقة
 A character that stands, walks, runs and jumps by itself, by how it moves	شخصية تقف وتمشي وتركض وتقفز من تلقاء نفسها حسب حركتها
 A direction from four actions	اتجاه من أربعة إجراءات
-A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
 A link of this text is clicked	يُنقر رابط في هذا النص
 A node	عقدة
 A node's shape	شكل عقدة
@@ -43,6 +42,7 @@ Add Velocity	إضافة سرعة
 Add action	إضافة إجراء
 Add autoload	إضافة تحميل تلقائي
 Add bus	إضافة ناقل
+Add effect	إضافة مؤثر
 Add key	إضافة مفتاح
 Add node	إضافة عقدة
 Add property	إضافة خاصية
@@ -71,6 +71,7 @@ Always the same	ثابت دائمًا
 Ambient light	الإضاءة المحيطة
 Amount	المقدار
 An app, in a zip	تطبيق داخل ملف zip
+An effect on a bus, and its numbers	مؤثر على ناقل وأرقامه
 An expression, such as life * 2	تعبير، مثل life * 2
 An item of a list of several is picked or left	يُحدَّد عنصر في قائمة متعددة أو يُلغى تحديده
 An item of this list is chosen	يُختار عنصر من هذه القائمة
@@ -104,6 +105,7 @@ At rest	في حالة السكون
 At the end	في النهاية
 At the end and expand	في النهاية والتوسيع
 At the start	في البداية
+Attack	الهجوم
 Attenuation	التخميد
 Audio buses	نواقل الصوت
 Auto	تلقائي
@@ -116,6 +118,7 @@ Base colour	اللون الأساسي
 Based on Application Locale	حسب لغة التطبيق
 Based on System Locale	حسب لغة النظام
 Basis	الأساس
+Bass	الجهير
 Before every physics step	قبل كل خطوة فيزيائية
 Begin	البداية
 Begin to End	من البداية إلى النهاية
@@ -178,6 +181,7 @@ Capsule	كبسولة
 Carried by	يتقدم مع
 Cast Ray	إطلاق شعاع
 Cast Shape	إطلاق شكل
+Ceiling	السقف
 Cell size	حجم الخلية
 Center	المركز
 Center Bottom	المركز أسفل
@@ -199,6 +203,7 @@ Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
 Characters Before Shaping	الحروف قبل التشكيل
 Choose an image of the project	اختر صورة من المشروع
+Chorus	كورس
 Circ	دائري
 Circle	دائرة
 Clamp to Border	تثبيت عند الحد
@@ -220,6 +225,7 @@ Columns	الأعمدة
 Combine	دمج
 Combine-Replace	دمج واستبدال
 Coming back, it goes on with the state it was last in.	عند العودة، تواصل من آخر حالة كانت فيها.
+Compressor	ضاغط
 Condition	شرط
 Cone	مخروط
 Cone (Local)	مخروط (محلي)
@@ -285,6 +291,7 @@ Disabled	معطّل
 Disabled (Fastest)	معطّل (الأسرع)
 Discard	تجاهل
 Distance	المسافة
+Distortion	تشويه
 Do Nothing	لا شيء
 Dominant	المهيمن
 Doppler	دوبلر
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسح
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
 Drags up and down	يُسحب لأعلى ولأسفل
+Drive	الدفع
 Driven	تُدار بالمحرك
 Dual Paraboloid	مكافئ مزدوج
 Duplicate	تكرار
 Dynamic	ديناميكي
 Each foot goes to the ground under it, on stairs and slopes	تذهب كل قدم إلى الأرض التي تحتها، على الدرج والمنحدرات
+Echo	صدى
 Edge fade	تلاشي الحواف
 Edgecentered	مركز الحافة
 Edges	الحواف
@@ -327,6 +336,7 @@ Engine	المحرك
 Engine and gears	المحرك والتروس
 Enter is pressed in this field	يُضغط Enter في هذا الحقل
 Environment	البيئة
+Equalizer	معادل
 Eraser (X)	ممحاة (X)
 Even	زوجي
 Every frame	كل إطار
@@ -394,6 +404,7 @@ Fractional	كسري
 Frame	إطار
 Frames	الإطارات
 Frames per second	إطارات في الثانية
+Frequency	التردد
 Friction	الاحتكاك
 From	من
 From -1 to 1 between two actions	من -1 إلى 1 بين إجراءين
@@ -408,6 +419,7 @@ Function	الدالة
 Function name	اسم الدالة
 Functions	الدوال
 Functions under way	الدوال الجارية
+Gain	الكسب
 Game	اللعبة
 Game view	عرض اللعبة
 Gears	التروس
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
 Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
 Go to another scene	الانتقال إلى مشهد آخر
+Goes by	يتبع
+Goes into	يصب في
 Goes to	يذهب إلى
 Goes to…	ينتقل إلى…
 Gravity	الجاذبية
@@ -443,10 +457,12 @@ Hidden	مخفي
 Hidden and Collapsed	مخفي ومطوي
 Hide	إخفاء
 High	عالٍ
+High pass	تمرير مرتفع
 HingeJoint	HingeJoint
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
+How loud a bus is right now	شدة صوت الناقل الآن
 How much of it	المقدار
 Hue turn	تدوير الصبغة
 Humanoid	شبيه بالإنسان
@@ -482,6 +498,7 @@ Is on	مفعّل
 It cannot be moved there	لا يمكن نقله إلى هناك
 It ends	تنتهي
 It flies	تطير
+It goes quieter while that bus sounds.	يخفت ما دام ذلك الناقل يُصدر صوتًا.
 It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
 Its shapes	أشكاله
 Itself	نفسه
@@ -532,6 +549,7 @@ Light kind	نوع الضوء
 Lighting	الإضاءة
 Lights layers	يضيء الطبقات
 Limited	محدود
+Limiter	محدد
 Line	خط
 Line {}	السطر {}
 Linear	خطي
@@ -551,6 +569,7 @@ Looks at	ينظر إلى
 Looks from	ينظر من
 Loop	حلقة
 Low	منخفض
+Low pass	تمرير منخفض
 Made of	مصنوع من
 Main Diagonal Resize	تغيير الحجم على القطر الرئيسي
 Main Thread	الخيط الرئيسي
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (مكاني - سريع)
 MetalFX (Temporal - Slow)	MetalFX (زمني - بطيء)
 Metallic	معدني
 Middle	الوسط
+Middle tones	المتوسطة
 Minimize	تصغير
 Minimized	مصغّر
 Mirror	مرآة
@@ -581,6 +601,7 @@ Mirrored Repeat	تكرار بالمرآة
 Mix	مزج
 Mix of {n}	مزيج من {n}
 Mixed with	ممزوجة مع
+Mixer	المازج
 Moment (s)	العزم (ث)
 More properties	مزيد من الخصائص
 Most at once	الأقصى معًا
@@ -590,14 +611,18 @@ Move	تحريك
 Move (V)	تحريك (V)
 Move a character, sliding along walls	تحريك شخصية مع الانزلاق على الجدران
 Move a tile layer	تحريك طبقة بلاطات
+Move down	تحريك لأسفل
 Move to	نقل إلى
 Move until something is hit	تحريك حتى يُصطدم شيء ما
+Move up	تحريك لأعلى
 Moved; {} scenes updated	نُقل؛ تم تحديث {} مشهد
 Movement	الحركة
 Moves	يتحرك
 Moves with the emitter	تتحرك مع المصدر
+Muffling	الكتم الصوتي
 Multi	متعدد
 Multiline	متعدد الأسطر
+Mute	كتم
 Name	الاسم
 Near	قريب
 Nearest	الأقرب
@@ -652,6 +677,7 @@ One shot	لقطة واحدة
 One way	اتجاه واحد
 Only rows of numbers have curves	صفوف الأرقام فقط لها منحنيات
 Only the view	العرض فقط
+Only this one	هذا فقط
 Opaque	معتم
 Opaque Pre-Pass	تمرير مسبق للمعتم
 Open	فتح
@@ -659,6 +685,7 @@ Open Any	فتح أي
 Open File	فتح ملف
 Open Files	فتح الملفات
 Open Folder	فتح مجلد
+Open the mixer	فتح المازج
 Opened {}	فُتح {}
 Orbe scene	مشهد Orbe
 Orbit (turns/s)	المدار (دورة/ث)
@@ -751,6 +778,8 @@ Quickly	بسرعة
 Quint	خماسي
 Radius	نصف القطر
 Range	المدى
+Rate	المعدل
+Ratio	النسبة
 Ray	شعاع
 Reaches	يصل إلى
 Read a property of a node	قراءة خاصية من عقدة
@@ -763,22 +792,27 @@ Redo	إعادة
 ReflectionProbe Cluster	عنقود ReflectionProbe
 Reflections	الانعكاسات
 Reinhard	Reinhard
+Release	التحرير
 Remembers	تتذكّر
 Remove	إزالة
 Remove a point	إزالة نقطة
+Remove bus	إزالة الناقل
 Remove condition	إزالة الشرط
 Rename	إعادة التسمية
 Renamed; {} scenes updated	أُعيدت التسمية؛ تم تحديث {} مشهد
 Repeat	تكرار
 Repeats	يتكرر
+Repetitions	التكرارات
 Replace	استبدال
 Replace all	استبدال الكل
 Replace with	استبدال بـ
 Replace-Combine	استبدال ودمج
 Reserve	حجز
 Reset	إعادة ضبط
+Resonance	الرنين
 Resources	الموارد
 Restore	استعادة
+Reverb	ارتداد
 Reverse	الخلف
 Reverse Lifetime	عكس مدة الحياة
 Ridge	الحافة العليا
@@ -949,6 +983,7 @@ Text	نص
 Texture	نسيج
 That file is not in the project	هذا الملف ليس في المشروع
 That name cannot be used	لا يمكن استخدام هذا الاسم
+The bus another one goes into	الناقل الذي يصب فيه ناقل آخر
 The engine calls	يستدعي المحرك
 The export stopped	توقف التصدير
 The first game for another system downloads what it needs.	أول لعبة لنظام آخر تُنزّل ما تحتاج إليه.
@@ -1005,6 +1040,7 @@ Tile	بلاطة
 Tile Fit	ملاءمة البلاطات
 Tile size	حجم البلاطة
 Tiles	البلاطات
+Time	الزمن
 Timeline	الخط الزمني
 Timer	المؤقت
 Tint	تلوين
@@ -1035,6 +1071,7 @@ Translations	الترجمات
 Transparency	الشفافية
 Travel	المدى
 Tread	عرض الإطار
+Treble	الحادة
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات

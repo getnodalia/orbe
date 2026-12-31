@@ -20,7 +20,6 @@ A body or area comes into this area	Тяло или област влиза в �
 A body or area leaves this area	Тяло или област напуска тази област
 A character that stands, walks, runs and jumps by itself, by how it moves	Герой, който сам стои, ходи, тича и скача според движението си
 A direction from four actions	Посока от четири действия
-A filter, echo or reverb on a bus	Филтър, ехо или реверберация на шина
 A link of this text is clicked	Щракнат е линк в този текст
 A node	Възел
 A node's shape	Формата на възел
@@ -43,6 +42,7 @@ Add Velocity	Добави скорост
 Add action	Добави действие
 Add autoload	Добави автозареждане
 Add bus	Добавяне на шина
+Add effect	Добавяне на ефект
 Add key	Добави ключ
 Add node	Добави възел
 Add property	Добави свойство
@@ -71,6 +71,7 @@ Always the same	Винаги еднакво
 Ambient light	Амбиентна светлина
 Amount	Количество
 An app, in a zip	Приложение в zip
+An effect on a bus, and its numbers	Ефект върху шина и числата му
 An expression, such as life * 2	Израз, например life * 2
 An item of a list of several is picked or left	Елемент от списък с множествен избор се маркира или отмаркира
 An item of this list is chosen	Избира се елемент от този списък
@@ -104,6 +105,7 @@ At rest	В покой
 At the end	В края
 At the end and expand	В края и разшири
 At the start	В началото
+Attack	Атака
 Attenuation	Затихване
 Audio buses	Аудио шини
 Auto	Автоматично
@@ -116,6 +118,7 @@ Base colour	Основен цвят
 Based on Application Locale	Според езика на приложението
 Based on System Locale	Според езика на системата
 Basis	Основа
+Bass	Ниски
 Before every physics step	Преди всяка стъпка на физиката
 Begin	Начало
 Begin to End	От началото към края
@@ -178,6 +181,7 @@ Capsule	Капсула
 Carried by	Движи се с
 Cast Ray	Хвърли лъч
 Cast Shape	Хвърли форма
+Ceiling	Таван
 Cell size	Размер на клетката
 Center	Център
 Center Bottom	Център долу
@@ -199,6 +203,7 @@ Character	Знак
 Characters After Shaping	Знаците след оформяне
 Characters Before Shaping	Знаците преди оформяне
 Choose an image of the project	Изберете изображение от проекта
+Chorus	Хорус
 Circ	Кръгов
 Circle	Кръг
 Clamp to Border	Ограничи до границата
@@ -220,6 +225,7 @@ Columns	Колони
 Combine	Комбинирай
 Combine-Replace	Комбинирай-замени
 Coming back, it goes on with the state it was last in.	При връщане продължава от последното си състояние.
+Compressor	Компресор
 Condition	Условие
 Cone	Конус
 Cone (Local)	Конус (локално)
@@ -285,6 +291,7 @@ Disabled	Изключено
 Disabled (Fastest)	Изключено (най-бързо)
 Discard	Отхвърли
 Distance	Разстояние
+Distortion	Дисторшън
 Do Nothing	Нищо
 Dominant	Доминиращ
 Doppler	Доплер
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Влачене за рисув
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Влачи за завъртане, Shift + влачи за плъзгане, Ctrl + влачи за избор, превърти за мащаб
 Drags sideways	Влачене хоризонтално
 Drags up and down	Влачене нагоре и надолу
+Drive	Насищане
 Driven	Задвижва се
 Dual Paraboloid	Двоен параболоид
 Duplicate	Дублирай
 Dynamic	Динамичен
 Each foot goes to the ground under it, on stairs and slopes	Всеки крак стъпва на земята под него, по стълби и наклони
+Echo	Ехо
 Edge fade	Избледняване на ръбовете
 Edgecentered	Център на ръба
 Edges	Ръбове
@@ -327,6 +336,7 @@ Engine	Двигател
 Engine and gears	Двигател и предавки
 Enter is pressed in this field	Натисни Enter в това поле
 Environment	Среда
+Equalizer	Еквалайзер
 Eraser (X)	Гума (X)
 Even	Четен
 Every frame	Всеки кадър
@@ -394,6 +404,7 @@ Fractional	Дробен
 Frame	Кадър
 Frames	Кадри
 Frames per second	Кадри в секунда
+Frequency	Честота
 Friction	Триене
 From	От
 From -1 to 1 between two actions	От -1 до 1 между две действия
@@ -408,6 +419,7 @@ Function	Функция
 Function name	Име на функция
 Functions	Функции
 Functions under way	Изпълнявани функции
+Gain	Усилване
 Game	Игра
 Game view	Изглед на играта
 Gears	Предавки
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Глифове (посока на оформяне)
 Glyphs (Left-to-Right)	Глифове (отляво надясно)
 Glyphs (Right-to-Left)	Глифове (отдясно наляво)
 Go to another scene	Отиди в друга сцена
+Goes by	Следва
+Goes into	Влиза в
 Goes to	Отива към
 Goes to…	Минава към…
 Gravity	Гравитация
@@ -443,10 +457,12 @@ Hidden	Скрит
 Hidden and Collapsed	Скрит и свит
 Hide	Скрий
 High	Високо
+High pass	Високочестотен
 HingeJoint	HingeJoint
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
+How loud a bus is right now	Колко силно звучи шината сега
 How much of it	Колко
 Hue turn	Завъртане на тона
 Humanoid	Човекоподобен
@@ -482,6 +498,7 @@ Is on	Включено
 It cannot be moved there	Не може да се премести там
 It ends	Свършва
 It flies	Лети
+It goes quieter while that bus sounds.	Затихва, докато тази шина звучи.
 It never happens by itself: give it a condition or let it wait for the end.	Никога не става само: дайте му условие или нека изчака края.
 Its shapes	Формите му
 Itself	Себе си
@@ -532,6 +549,7 @@ Light kind	Вид светлина
 Lighting	Осветление
 Lights layers	Осветява слоеве
 Limited	Ограничен
+Limiter	Лимитер
 Line	Линия
 Line {}	Ред {}
 Linear	Линеен
@@ -551,6 +569,7 @@ Looks at	Гледа към
 Looks from	Гледа от
 Loop	Цикъл
 Low	Ниско
+Low pass	Нискочестотен
 Made of	Направен от
 Main Diagonal Resize	Промяна на размера по главния диагонал
 Main Thread	Главна нишка
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (пространствен - бърз)
 MetalFX (Temporal - Slow)	MetalFX (времеви - бавен)
 Metallic	Метален
 Middle	Среден
+Middle tones	Средни
 Minimize	Минимизирай
 Minimized	Минимизиран
 Mirror	Огледало
@@ -581,6 +601,7 @@ Mirrored Repeat	Огледално повторение
 Mix	Смесване
 Mix of {n}	Смес от {n}
 Mixed with	Смесена с
+Mixer	Смесител
 Moment (s)	Момент (s)
 More properties	Още свойства
 Most at once	Най-много
@@ -590,14 +611,18 @@ Move	Преместване
 Move (V)	Преместване (V)
 Move a character, sliding along walls	Придвижване на знак с плъзгане по стените
 Move a tile layer	Преместване на слой с плочки
+Move down	Надолу
 Move to	Премести в
 Move until something is hit	Придвижване, докато нещо бъде уцелено
+Move up	Нагоре
 Moved; {} scenes updated	Преместени: обновени сцени – {}
 Movement	Движение
 Moves	Придвижва се
 Moves with the emitter	Движат се с излъчвателя
+Muffling	Приглушаване
 Multi	Мулти
 Multiline	Многоредов
+Mute	Заглушаване
 Name	Име
 Near	Близо
 Nearest	Най-близко
@@ -652,6 +677,7 @@ One shot	Еднократно
 One way	Една посока
 Only rows of numbers have curves	Само редовете с числа имат криви
 Only the view	Само изгледът
+Only this one	Само тази
 Opaque	Непрозрачно
 Opaque Pre-Pass	Предварителен проход на непрозрачното
 Open	Отвори
@@ -659,6 +685,7 @@ Open Any	Отвори всеки
 Open File	Отвори файл
 Open Files	Отвори файлове
 Open Folder	Отвори папка
+Open the mixer	Отваряне на смесителя
 Opened {}	Отворено: {}
 Orbe scene	Сцена на Orbe
 Orbit (turns/s)	Орбита (обороти/с)
@@ -751,6 +778,8 @@ Quickly	Бързо
 Quint	Пет
 Radius	Радиус
 Range	Обхват
+Rate	Скорост
+Ratio	Съотношение
 Ray	Лъч
 Reaches	Достига
 Read a property of a node	Прочети свойство на възел
@@ -763,22 +792,27 @@ Redo	Повтори
 ReflectionProbe Cluster	Клъстер на ReflectionProbe
 Reflections	Отражения
 Reinhard	Reinhard
+Release	Отпускане
 Remembers	Помни
 Remove	Премахни
 Remove a point	Премахни точка
+Remove bus	Премахване на шината
 Remove condition	Премахване на условието
 Rename	Преименувай
 Renamed; {} scenes updated	Преименувани: обновени сцени – {}
 Repeat	Повтори
 Repeats	Повтаря се
+Repetitions	Повторения
 Replace	Замени
 Replace all	Замени всички
 Replace with	Замени с
 Replace-Combine	Замяна-комбиниране
 Reserve	Резервирай
 Reset	Нулирай
+Resonance	Резонанс
 Resources	Ресурси
 Restore	Възстанови
+Reverb	Реверберация
 Reverse	Заден ход
 Reverse Lifetime	Обратна продължителност
 Ridge	Било
@@ -949,6 +983,7 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Този файл не е в проекта
 That name cannot be used	Това име не може да се използва
+The bus another one goes into	Шината, в която влиза друга
 The engine calls	Двигателят извиква
 The export stopped	Експортът спря
 The first game for another system downloads what it needs.	Първата игра за друга система изтегля каквото ѝ трябва.
@@ -1005,6 +1040,7 @@ Tile	Плочка
 Tile Fit	Побиране на плочките
 Tile size	Размер на плочката
 Tiles	Плочки
+Time	Време
 Timeline	Времева линия
 Timer	Таймер
 Tint	Оцветяване
@@ -1035,6 +1071,7 @@ Translations	Преводи
 Transparency	Прозрачност
 Travel	Ход
 Tread	Ширина на гумата
+Treble	Високи
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите

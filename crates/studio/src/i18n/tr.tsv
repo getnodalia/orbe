@@ -20,7 +20,6 @@ A body or area comes into this area	Bir gövde veya alan bu alana giriyor
 A body or area leaves this area	Bir gövde veya alan bu alandan çıkıyor
 A character that stands, walks, runs and jumps by itself, by how it moves	Nasıl hareket ettiğine göre kendiliğinden duran, yürüyen, koşan ve zıplayan bir karakter
 A direction from four actions	Dört eylemden bir yön
-A filter, echo or reverb on a bus	Bir veri yolunda filtre, yankı veya reverb
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
 A node	Bir düğüm
 A node's shape	Bir düğümün şekli
@@ -43,6 +42,7 @@ Add Velocity	Hız ekle
 Add action	Eylem ekle
 Add autoload	Otomatik yükleme ekle
 Add bus	Veri yolu ekle
+Add effect	Efekt ekle
 Add key	Anahtar ekle
 Add node	Düğüm ekle
 Add property	Özellik ekle
@@ -71,6 +71,7 @@ Always the same	Hep aynı
 Ambient light	Ortam ışığı
 Amount	Miktar
 An app, in a zip	Zip içinde bir uygulama
+An effect on a bus, and its numbers	Bir veri yolundaki efekt ve sayıları
 An expression, such as life * 2	Bir ifade, örneğin life * 2
 An item of a list of several is picked or left	Çoklu listenin bir öğesi seçilir ya da bırakılır
 An item of this list is chosen	Bu listedeki bir öğe seçilir
@@ -104,6 +105,7 @@ At rest	Dinlenmede
 At the end	Sonunda
 At the end and expand	Sonunda ve genişlet
 At the start	Başında
+Attack	Atak
 Attenuation	Zayıflama
 Audio buses	Ses veri yolları
 Auto	Otomatik
@@ -116,6 +118,7 @@ Base colour	Temel renk
 Based on Application Locale	Uygulama diline göre
 Based on System Locale	Sistem diline göre
 Basis	Temel
+Bass	Bas
 Before every physics step	Her fizik adımından önce
 Begin	Başlangıç
 Begin to End	Baştan sona
@@ -178,6 +181,7 @@ Capsule	Kapsül
 Carried by	Şununla ilerler
 Cast Ray	Işın at
 Cast Shape	Şekil at
+Ceiling	Tavan
 Cell size	Hücre boyutu
 Center	Merkez
 Center Bottom	Merkez alt
@@ -199,6 +203,7 @@ Character	Karakter
 Characters After Shaping	Şekillendirmeden sonraki karakterler
 Characters Before Shaping	Şekillendirmeden önceki karakterler
 Choose an image of the project	Projeden bir görüntü seç
+Chorus	Koro
 Circ	Circ
 Circle	Daire
 Clamp to Border	Kenara sabitle
@@ -220,6 +225,7 @@ Columns	Sütunlar
 Combine	Birleştir
 Combine-Replace	Birleştir-değiştir
 Coming back, it goes on with the state it was last in.	Geri dönünce en son bulunduğu durumdan sürer.
+Compressor	Kompresör
 Condition	Koşul
 Cone	Koni
 Cone (Local)	Koni (Yerel)
@@ -285,6 +291,7 @@ Disabled	Devre dışı
 Disabled (Fastest)	Devre dışı (En hızlı)
 Discard	At
 Distance	Uzaklık
+Distortion	Bozulma
 Do Nothing	Hiçbir şey yapma
 Dominant	Baskın
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, d�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Döndürmek için sürükle, Shift ile kaydır, Ctrl ile seç, yakınlaştırmak için tekerleği çevir
 Drags sideways	Yana doğru sürüklenir
 Drags up and down	Yukarı ve aşağı sürüklenir
+Drive	Doygunluk
 Driven	Çekişli
 Dual Paraboloid	Çift paraboloid
 Duplicate	Çoğalt
 Dynamic	Dinamik
 Each foot goes to the ground under it, on stairs and slopes	Her ayak altındaki zemine basar; merdivenlerde ve yokuşlarda
+Echo	Yankı
 Edge fade	Kenar solması
 Edgecentered	Edgecentered
 Edges	Kenarlar
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor ve vitesler
 Enter is pressed in this field	Bu alanda Enter tuşuna basıldı
 Environment	Ortam
+Equalizer	Ekolayzır
 Eraser (X)	Silgi (X)
 Even	Çift
 Every frame	Her kare
@@ -394,6 +404,7 @@ Fractional	Kesirli
 Frame	Kare
 Frames	Kareler
 Frames per second	Saniyedeki kare sayısı
+Frequency	Frekans
 Friction	Sürtünme
 From	Kimden
 From -1 to 1 between two actions	İki eylem arasında -1 ile 1
@@ -408,6 +419,7 @@ Function	İşlev
 Function name	İşlev adı
 Functions	İşlevler
 Functions under way	Süren fonksiyonlar
+Gain	Kazanç
 Game	Oyun
 Game view	Oyun görünümü
 Gears	Vitesler
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glifler (yerleşim yönü)
 Glyphs (Left-to-Right)	Glifler (soldan sağa)
 Glyphs (Right-to-Left)	Glifler (sağdan sola)
 Go to another scene	Başka bir sahneye git
+Goes by	Şunu izler
+Goes into	Şuraya gider
 Goes to	Gideceği yer
 Goes to…	Şuna geçer…
 Gravity	Yerçekimi
@@ -443,10 +457,12 @@ Hidden	Gizli
 Hidden and Collapsed	Gizli ve daraltılmış
 Hide	Gizle
 High	Yüksek
+High pass	Yüksek geçiren
 HingeJoint	HingeJoint
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
+How loud a bus is right now	Bir veri yolunun şu anki ses düzeyi
 How much of it	Ne kadar
 Hue turn	Renk tonu dönüşü
 Humanoid	İnsansı
@@ -482,6 +498,7 @@ Is on	Açık
 It cannot be moved there	Oraya taşınamaz
 It ends	Bitince
 It flies	Uçarken
+It goes quieter while that bus sounds.	O veri yolu çalarken sesi kısılır.
 It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
 Its shapes	Kendi şekilleri
 Itself	Kendisi
@@ -532,6 +549,7 @@ Light kind	Işık türü
 Lighting	Aydınlatma
 Lights layers	Aydınlattıkları
 Limited	Sınırlı
+Limiter	Sınırlayıcı
 Line	Çizgi
 Line {}	Satır {}
 Linear	Doğrusal
@@ -551,6 +569,7 @@ Looks at	Bakıyor
 Looks from	Baktığı yer
 Loop	Döngü
 Low	Düşük
+Low pass	Alçak geçiren
 Made of	Yapıldığı malzeme
 Main Diagonal Resize	Ana köşegende yeniden boyutlandırma
 Main Thread	Ana iş parçacığı
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (Uzamsal - Hızlı)
 MetalFX (Temporal - Slow)	MetalFX (Zamansal - Yavaş)
 Metallic	Metalik
 Middle	Orta
+Middle tones	Orta sesler
 Minimize	Küçült
 Minimized	Küçültülmüş
 Mirror	Ayna
@@ -581,6 +601,7 @@ Mirrored Repeat	Tekrarlanan ayna
 Mix	Karıştır
 Mix of {n}	{n} karışımı
 Mixed with	Karıştırılan
+Mixer	Mikser
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
 Most at once	En çok birlikte
@@ -590,14 +611,18 @@ Move	Taşı
 Move (V)	Taşı (V)
 Move a character, sliding along walls	Bir karakteri duvarlar boyunca kaydırarak hareket ettir
 Move a tile layer	Bir kiremit katmanını taşı
+Move down	Aşağı taşı
 Move to	Şuraya taşı
 Move until something is hit	Bir şeye çarpana kadar hareket et
+Move up	Yukarı taşı
 Moved; {} scenes updated	Taşındı; {} sahne güncellendi
 Movement	Hareket
 Moves	Hareketler
 Moves with the emitter	Yayıcıyla birlikte hareket eder
+Muffling	Boğukluk
 Multi	Çoklu
 Multiline	Çok satırlı
+Mute	Sessize al
 Name	Ad
 Near	Yakın
 Nearest	En yakın
@@ -652,6 +677,7 @@ One shot	Tek atımlık
 One way	Tek yönlü
 Only rows of numbers have curves	Yalnızca sayı satırlarının eğrileri vardır
 Only the view	Yalnızca görünüm
+Only this one	Yalnızca bu
 Opaque	Opak
 Opaque Pre-Pass	Opak ön geçiş
 Open	Aç
@@ -659,6 +685,7 @@ Open Any	Herhangi birini aç
 Open File	Dosya aç
 Open Files	Dosyaları aç
 Open Folder	Klasör aç
+Open the mixer	Mikseri aç
 Opened {}	{} açıldı
 Orbe scene	Orbe sahnesi
 Orbit (turns/s)	Yörünge (tur/sn)
@@ -751,6 +778,8 @@ Quickly	Hızlı
 Quint	Beşli
 Radius	Yarıçap
 Range	Aralık
+Rate	Hız
+Ratio	Oran
 Ray	Işın
 Reaches	Ulaşır
 Read a property of a node	Bir düğümün özelliğini oku
@@ -763,22 +792,27 @@ Redo	Yinele
 ReflectionProbe Cluster	ReflectionProbe Kümesi
 Reflections	Yansımalar
 Reinhard	Reinhard
+Release	Bırakma
 Remembers	Hatırlar
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
+Remove bus	Veri yolunu kaldır
 Remove condition	Koşulu kaldır
 Rename	Yeniden adlandır
 Renamed; {} scenes updated	Yeniden adlandırıldı; {} sahne güncellendi
 Repeat	Tekrarla
 Repeats	Tekrarlanır
+Repetitions	Yinelemeler
 Replace	Değiştir
 Replace all	Tümünü değiştir
 Replace with	Şununla değiştir
 Replace-Combine	Değiştir-birleştir
 Reserve	Ayır
 Reset	Sıfırla
+Resonance	Rezonans
 Resources	Kaynaklar
 Restore	Geri yükle
+Reverb	Çınlama
 Reverse	Geri vites
 Reverse Lifetime	Ters ömür
 Ridge	Sırt
@@ -949,6 +983,7 @@ Text	Metin
 Texture	Doku
 That file is not in the project	Bu dosya projede değil
 That name cannot be used	Bu ad kullanılamaz
+The bus another one goes into	Başka bir veri yolunun gittiği veri yolu
 The engine calls	Motor çağırır
 The export stopped	Dışa aktarma durdu
 The first game for another system downloads what it needs.	Başka bir sistem için ilk oyun gerekenleri indirir.
@@ -1005,6 +1040,7 @@ Tile	Kiremit
 Tile Fit	Kiremit sığdır
 Tile size	Kiremit boyutu
 Tiles	Kiremitler
+Time	Süre
 Timeline	Zaman çizelgesi
 Timer	Zamanlayıcı
 Tint	Renk tonu
@@ -1035,6 +1071,7 @@ Translations	Çeviriler
 Transparency	Saydamlık
 Travel	Hareket payı
 Tread	Lastik genişliği
+Treble	Tiz
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp

@@ -78,6 +78,8 @@ pub enum Field {
     Clip,
     /// One of the bones or other nodes of the model file, or none.
     Bone,
+    /// One of the project's sound buses, empty for the master one.
+    Bus,
     /// A rectangle: its corner on one line and its size on the next.
     Rect,
     /// The named runs of frames of an animated sprite.
@@ -1047,7 +1049,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.01, 16.0, 0.01),
                         Variant::Float(1.0),
                     ),
-                    spec("bus", "Bus", Field::Text, Variant::Str(String::new())),
+                    spec("bus", "Bus", Field::Bus, Variant::Str(String::new())),
                     spec("loop", "Loop", Field::Bool, Variant::Bool(false)),
                     spec("autoplay", "Autoplay", Field::Bool, Variant::Bool(false)),
                     spec("stream_paused", "Paused", Field::Bool, Variant::Bool(false)),
@@ -1665,7 +1667,8 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         | Field::Shape
         | Field::Place
         | Field::Clip
-        | Field::Bone => {
+        | Field::Bone
+        | Field::Bus => {
             matches!(value, Variant::Str(_))
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
@@ -2438,6 +2441,18 @@ fn editor(
                 .iter()
                 .map(|(key, name)| (key.to_string(), tr(name)))
                 .collect();
+            let picked = pick_one(ui, look, &rows, current, rect, id);
+            let changed = picked.is_some();
+            (picked.map(Variant::Str), changed)
+        }
+        Field::Bus => {
+            let current = match value {
+                Variant::Str(s) if s != orbe_speaker::MASTER => s.as_str(),
+                _ => "",
+            };
+            let mut rows = vec![(String::new(), orbe_speaker::MASTER.to_string())];
+            let names = crate::app::mixer::names(ui.ctx());
+            rows.extend(names.into_iter().map(|name| (name.clone(), name)));
             let picked = pick_one(ui, look, &rows, current, rect, id);
             let changed = picked.is_some();
             (picked.map(Variant::Str), changed)
@@ -3423,7 +3438,8 @@ mod tests {
                             | Field::Shape
                             | Field::Place
                             | Field::Clip
-                            | Field::Bone => {
+                            | Field::Bone
+                            | Field::Bus => {
                                 matches!(s.default, Variant::Str(_))
                             }
                         };
@@ -3521,7 +3537,8 @@ mod tests {
                         | Field::Shape
                         | Field::Place
                         | Field::Clip
-                        | Field::Bone => {
+                        | Field::Bone
+                        | Field::Bus => {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),

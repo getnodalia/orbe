@@ -80,15 +80,16 @@ impl Drop for Page {
 pub(crate) fn open() -> Result<Speaker, String> {
     let context = AudioContext::new().map_err(why)?;
     let rate = context.sample_rate();
-    let (over, ended) = channel();
+    let (back, ended, levels) = crate::Back::new();
     let desk =
-        Desk::new(rate as u32, over).ok_or_else(|| format!("the page plays at {rate} Hz"))?;
+        Desk::new(rate as u32, back).ok_or_else(|| format!("the page plays at {rate} Hz"))?;
     let (commands, asked) = channel();
     let (tell, problems) = channel();
     Ok(Speaker {
         commands,
         problems,
         ended,
+        levels,
         held: Default::default(),
         page: std::cell::RefCell::new(Page {
             context,

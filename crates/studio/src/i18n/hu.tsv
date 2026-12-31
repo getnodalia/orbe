@@ -20,7 +20,6 @@ A body or area comes into this area	Egy test vagy terület belép ebbe a terüle
 A body or area leaves this area	Egy test vagy terület kilép ebből a területből
 A character that stands, walks, runs and jumps by itself, by how it moves	Egy szereplő, amely magától áll, jár, fut és ugrik aszerint, hogyan mozog
 A direction from four actions	Irány négy műveletből
-A filter, echo or reverb on a bus	Szűrő, visszhang vagy zengés egy buszon
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
 A node	Egy csomópont
 A node's shape	Egy csomópont alakja
@@ -43,6 +42,7 @@ Add Velocity	Sebesség hozzáadása
 Add action	Művelet hozzáadása
 Add autoload	Automatikus betöltés hozzáadása
 Add bus	Busz hozzáadása
+Add effect	Effekt hozzáadása
 Add key	Kulcs hozzáadása
 Add node	Csomópont hozzáadása
 Add property	Tulajdonság hozzáadása
@@ -71,6 +71,7 @@ Always the same	Mindig azonos
 Ambient light	Környezeti fény
 Amount	Mennyiség
 An app, in a zip	Egy alkalmazás zipben
+An effect on a bus, and its numbers	Egy busz effektje és számai
 An expression, such as life * 2	Egy kifejezés, például life * 2
 An item of a list of several is picked or left	Egy többválasztós lista eleme kijelölődik vagy megszűnik a kijelölése
 An item of this list is chosen	A lista egyik eleme kiválasztódik
@@ -104,6 +105,7 @@ At rest	Nyugalomban
 At the end	A végén
 At the end and expand	A végén és kibontva
 At the start	Az elején
+Attack	Felfutás
 Attenuation	Csillapítás
 Audio buses	Hangbuszok
 Auto	Automatikus
@@ -116,6 +118,7 @@ Base colour	Alapszín
 Based on Application Locale	Az alkalmazás nyelve alapján
 Based on System Locale	A rendszer nyelve alapján
 Basis	Alap
+Bass	Mély
 Before every physics step	Minden fizikai lépés előtt
 Begin	Kezdet
 Begin to End	Kezdettől a végéig
@@ -178,6 +181,7 @@ Capsule	Kapszula
 Carried by	Ez viszi
 Cast Ray	Sugár kilövése
 Cast Shape	Alakzat kilövése
+Ceiling	Plafon
 Cell size	Cella mérete
 Center	Középre
 Center Bottom	Középen lent
@@ -199,6 +203,7 @@ Character	Karakter
 Characters After Shaping	Karakterek alakítás után
 Characters Before Shaping	Karakterek alakítás előtt
 Choose an image of the project	Kép választása a projektből
+Chorus	Kórus
 Circ	Körszerű
 Circle	Kör
 Clamp to Border	Szorítás a szegélyre
@@ -220,6 +225,7 @@ Columns	Oszlopok
 Combine	Egyesítés
 Combine-Replace	Egyesítés-csere
 Coming back, it goes on with the state it was last in.	Visszatéréskor a legutóbbi állapotával folytatja.
+Compressor	Kompresszor
 Condition	Feltétel
 Cone	Kúp
 Cone (Local)	Kúp (helyi)
@@ -285,6 +291,7 @@ Disabled	Letiltva
 Disabled (Fastest)	Letiltva (leggyorsabb)
 Discard	Elvetés
 Distance	Távolság
+Distortion	Torzítás
 Do Nothing	Nincs teendő
 Dominant	Domináns
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
+Drive	Túlvezérlés
 Driven	Hajtott
 Dual Paraboloid	Kettős paraboloid
 Duplicate	Duplikálás
 Dynamic	Dinamikus
 Each foot goes to the ground under it, on stairs and slopes	Mindkét láb az alatta lévő talajra megy, lépcsőn és lejtőn
+Echo	Visszhang
 Edge fade	Szél elhalványítása
 Edgecentered	Szélre központosítva
 Edges	Élek
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor és fokozatok
 Enter is pressed in this field	Az Enter le lett nyomva ebben a mezőben
 Environment	Környezet
+Equalizer	Hangszínszabályzó
 Eraser (X)	Radír (X)
 Even	Páros
 Every frame	Minden képkocka
@@ -394,6 +404,7 @@ Fractional	Törtrész
 Frame	Képkocka
 Frames	Képkockák
 Frames per second	Képkocka másodpercenként
+Frequency	Frekvencia
 Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
@@ -408,6 +419,7 @@ Function	Függvény
 Function name	Függvény neve
 Functions	Függvények
 Functions under way	Futó függvények
+Gain	Erősítés
 Game	Játék
 Game view	Játéknézet
 Gears	Fokozatok
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
 Go to another scene	Ugrás másik jelenetre
+Goes by	Ehhez igazodik
+Goes into	Ide megy
 Goes to	Ide megy
 Goes to…	Átmegy ide…
 Gravity	Gravitáció
@@ -443,10 +457,12 @@ Hidden	Rejtett
 Hidden and Collapsed	Rejtett és összecsukott
 Hide	Elrejtés
 High	Magas
+High pass	Felüláteresztő
 HingeJoint	HingeJoint
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
+How loud a bus is right now	Milyen hangos most egy busz
 How much of it	Mennyi
 Hue turn	Árnyalat elforgatása
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Be van kapcsolva
 It cannot be moved there	Oda nem lehet áthelyezni
 It ends	Véget ér
 It flies	Repül
+It goes quieter while that bus sounds.	Lehalkul, amíg az a busz szól.
 It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
 Its shapes	Az alakjai
 Itself	Önmagából
@@ -532,6 +549,7 @@ Light kind	Fény fajtája
 Lighting	Világítás
 Lights layers	Megvilágít
 Limited	Korlátozott
+Limiter	Limiter
 Line	Vonal
 Line {}	{}. sor
 Linear	Lineáris
@@ -551,6 +569,7 @@ Looks at	Erre néz
 Looks from	Innen néz
 Loop	Ciklus
 Low	Alacsony
+Low pass	Aluláteresztő
 Made of	Ebből készült
 Main Diagonal Resize	Átméretezés a főátló mentén
 Main Thread	Főszál
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (térbeli – gyors)
 MetalFX (Temporal - Slow)	MetalFX (időbeli – lassú)
 Metallic	Fémes
 Middle	Közép
+Middle tones	Közép
 Minimize	Minimalizálás
 Minimized	Minimalizálva
 Mirror	Tükör
@@ -581,6 +601,7 @@ Mirrored Repeat	Tükrözött ismétlés
 Mix	Keverés
 Mix of {n}	{n} keveréke
 Mixed with	Keverve ezzel
+Mixer	Keverő
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
 Most at once	Egyszerre legfeljebb
@@ -590,14 +611,18 @@ Move	Mozgatás
 Move (V)	Mozgatás (V)
 Move a character, sliding along walls	Karakter mozgatása, falak mentén csúszva
 Move a tile layer	Csemperéteg mozgatása
+Move down	Mozgatás le
 Move to	Mozgatás ide
 Move until something is hit	Mozgatás, amíg valamibe nem ütközik
+Move up	Mozgatás fel
 Moved; {} scenes updated	Áthelyezve; {} jelenet frissítve
 Movement	Mozgás
 Moves	Mozog
 Moves with the emitter	A kibocsátóval mozognak
+Muffling	Tompítás
 Multi	Több
 Multiline	Többsoros
+Mute	Némítás
 Name	Név
 Near	Közeli
 Nearest	Legközelebbi
@@ -652,6 +677,7 @@ One shot	Egylövetes
 One way	Egyirányú
 Only rows of numbers have curves	Csak a számokat tartalmazó soroknak van görbéjük
 Only the view	Csak a nézet
+Only this one	Csak ez
 Opaque	Átlátszatlan
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása
 Open	Megnyitás
@@ -659,6 +685,7 @@ Open Any	Bármelyik megnyitása
 Open File	Fájl megnyitása
 Open Files	Fájlok megnyitása
 Open Folder	Mappa megnyitása
+Open the mixer	A keverő megnyitása
 Opened {}	Megnyitva: {}
 Orbe scene	Orbe-jelenet
 Orbit (turns/s)	Keringés (fordulat/s)
@@ -751,6 +778,8 @@ Quickly	Gyorsan
 Quint	Ötödik
 Radius	Sugár
 Range	Tartomány
+Rate	Sebesség
+Ratio	Arány
 Ray	Sugár
 Reaches	Elér
 Read a property of a node	Csomópont tulajdonságának olvasása
@@ -763,22 +792,27 @@ Redo	Újra
 ReflectionProbe Cluster	ReflectionProbe-klaszter
 Reflections	Tükröződések
 Reinhard	Reinhard
+Release	Lecsengés
 Remembers	Emlékszik
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
+Remove bus	Busz eltávolítása
 Remove condition	Feltétel eltávolítása
 Rename	Átnevezés
 Renamed; {} scenes updated	Átnevezve; {} jelenet frissítve
 Repeat	Ismétlés
 Repeats	Ismétlődik
+Repetitions	Ismétlések
 Replace	Csere
 Replace all	Összes cseréje
 Replace with	Csere erre
 Replace-Combine	Csere-egyesítés
 Reserve	Foglalás
 Reset	Visszaállítás
+Resonance	Rezonancia
 Resources	Erőforrások
 Restore	Visszaállítás
+Reverb	Zengetés
 Reverse	Hátramenet
 Reverse Lifetime	Fordított élettartam
 Ridge	Gerinc
@@ -949,6 +983,7 @@ Text	Szöveg
 Texture	Textúra
 That file is not in the project	Ez a fájl nincs a projektben
 That name cannot be used	Ez a név nem használható
+The bus another one goes into	A busz, amelybe egy másik megy
 The engine calls	A motor meghívja
 The export stopped	Az exportálás leállt
 The first game for another system downloads what it needs.	Az első játék egy másik rendszerre letölti, amire szüksége van.
@@ -1005,6 +1040,7 @@ Tile	Csempe
 Tile Fit	Csempe-illesztés
 Tile size	Csempeméret
 Tiles	Csempék
+Time	Idő
 Timeline	Idővonal
 Timer	Időzítő
 Tint	Árnyalat
@@ -1035,6 +1071,7 @@ Translations	Fordítások
 Transparency	Átlátszóság
 Travel	Rugóút
 Tread	Gumi szélessége
+Treble	Magas
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása

@@ -20,7 +20,6 @@ A body or area comes into this area	სხეული ან არე შე�
 A body or area leaves this area	სხეული ან არე გამოდის ამ არიდან
 A character that stands, walks, runs and jumps by itself, by how it moves	პერსონაჟი, რომელიც თავად დგას, დადის, დარბის და ხტება მოძრაობის მიხედვით
 A direction from four actions	მიმართულება ოთხი მოქმედებიდან
-A filter, echo or reverb on a bus	ფილტრი, ექო ან რევერბერაცია სალტეზე
 A link of this text is clicked	ამ ტექსტის ბმულზე აწკაპუნებენ
 A node	კვანძი
 A node's shape	კვანძის ფორმა
@@ -43,6 +42,7 @@ Add Velocity	სიჩქარის დამატება
 Add action	მოქმედების დამატება
 Add autoload	ავტოჩატვირთვის დამატება
 Add bus	სალტის დამატება
+Add effect	ეფექტის დამატება
 Add key	გასაღების დამატება
 Add node	კვანძის დამატება
 Add property	თვისების დამატება
@@ -71,6 +71,7 @@ Always the same	ყოველთვის ერთნაირი
 Ambient light	გარემო განათება
 Amount	რაოდენობა
 An app, in a zip	აპი zip-ში
+An effect on a bus, and its numbers	სალტის ეფექტი და მისი რიცხვები
 An expression, such as life * 2	გამოსახულება, მაგალითად life * 2
 An item of a list of several is picked or left	მრავალარჩევანიანი სიის ელემენტი მოინიშნება ან მოიხსნება
 An item of this list is chosen	ამ სიიდან ერთი ელემენტი შეირჩევა
@@ -104,6 +105,7 @@ At rest	უმოქმედო მდგომარეობაში
 At the end	ბოლოს
 At the end and expand	ბოლოს და გაფართოება
 At the start	დასაწყისში
+Attack	შეტევა
 Attenuation	ჩაქრობა
 Audio buses	აუდიო სალტეები
 Auto	ავტო
@@ -116,6 +118,7 @@ Base colour	ძირითადი ფერი
 Based on Application Locale	აპლიკაციის ენის მიხედვით
 Based on System Locale	სისტემის ენის მიხედვით
 Basis	საფუძველი
+Bass	ბანი
 Before every physics step	ყოველი ფიზიკური ნაბიჯის წინ
 Begin	დაწყება
 Begin to End	დასაწყისიდან ბოლომდე
@@ -178,6 +181,7 @@ Capsule	კაფსულა
 Carried by	მოძრაობს ძვლით
 Cast Ray	სხივის გაშვება
 Cast Shape	ფორმის გაშვება
+Ceiling	ჭერი
 Cell size	უჯრის ზომა
 Center	ცენტრი
 Center Bottom	ცენტრი ქვევით
@@ -199,6 +203,7 @@ Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
 Characters Before Shaping	სიმბოლოები ფორმირებამდე
 Choose an image of the project	აირჩიეთ პროექტის სურათი
+Chorus	ქორუსი
 Circ	წრიული
 Circle	წრე
 Clamp to Border	საზღვარზე შეზღუდვა
@@ -220,6 +225,7 @@ Columns	სვეტები
 Combine	გაერთიანება
 Combine-Replace	გაერთიანება-ჩანაცვლება
 Coming back, it goes on with the state it was last in.	დაბრუნებისას აგრძელებს ბოლო მდგომარეობიდან.
+Compressor	კომპრესორი
 Condition	პირობა
 Cone	კონუსი
 Cone (Local)	კონუსი (ლოკალური)
@@ -285,6 +291,7 @@ Disabled	გამორთული
 Disabled (Fastest)	გამორთული (ყველაზე სწრაფი)
 Discard	უარყოფა
 Distance	მანძილი
+Distortion	დამახინჯება
 Do Nothing	არაფრის კეთება
 Dominant	დომინანტური
 Doppler	დოპლერი
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	გადაათრიეთ მოსაბრუნებლად, Shift-ით გადასაწევად, Ctrl-ით ასარჩევად, გორგოლაჭი მასშტაბისთვის
 Drags sideways	იგლება გვერდულად
 Drags up and down	იგლება ზემოთ და ქვემოთ
+Drive	გაჯერება
 Driven	წამყვანი
 Dual Paraboloid	ორმაგი პარაბოლოიდი
 Duplicate	დუბლირება
 Dynamic	დინამიური
 Each foot goes to the ground under it, on stairs and slopes	თითოეული ფეხი მის ქვეშ მყოფ მიწაზე დგება, კიბეებსა და ფერდობებზე
+Echo	ექო
 Edge fade	კიდის გაქრობა
 Edgecentered	Edgecentered
 Edges	კიდეები
@@ -327,6 +336,7 @@ Engine	ძრავა
 Engine and gears	ძრავა და გადაცემები
 Enter is pressed in this field	ამ ველში Enter დაჭერილია
 Environment	გარემო
+Equalizer	ეკვალაიზერი
 Eraser (X)	საშლელი (X)
 Even	ლუწი
 Every frame	ყოველი კადრი
@@ -394,6 +404,7 @@ Fractional	წილადი
 Frame	კადრი
 Frames	კადრები
 Frames per second	კადრი წამში
+Frequency	სიხშირე
 Friction	ხახუნი
 From	დან
 From -1 to 1 between two actions	-1-დან 1-მდე ორ მოქმედებას შორის
@@ -408,6 +419,7 @@ Function	ფუნქცია
 Function name	ფუნქციის სახელი
 Functions	ფუნქციები
 Functions under way	მიმდინარე ფუნქციები
+Gain	გაძლიერება
 Game	თამაში
 Game view	თამაშის ხედი
 Gears	გადაცემები
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	გლიფები (განლაგების 
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
 Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მარცხნივ)
 Go to another scene	სხვა სცენაზე გადასვლა
+Goes by	მიჰყვება
+Goes into	შედის
 Goes to	მიდის
 Goes to…	გადადის…
 Gravity	გრავიტაცია
@@ -443,10 +457,12 @@ Hidden	დამალული
 Hidden and Collapsed	დამალული და ჩაკეცილი
 Hide	დამალვა
 High	მაღალი
+High pass	მაღალი გამტარი
 HingeJoint	HingeJoint
 Horizontal Resize	ჰორიზონტალური ზომის შეცვლა
 Horizontal Split	ჰორიზონტალური გაყოფა
 Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
+How loud a bus is right now	რამდენად ხმამაღალია სალტე ახლა
 How much of it	რამდენად
 Hue turn	ტონის ბრუნვა
 Humanoid	ჰუმანოიდი
@@ -482,6 +498,7 @@ Is on	ჩართულია
 It cannot be moved there	იქ ვერ გადაიტანება
 It ends	სრულდება
 It flies	დაფრინავს
+It goes quieter while that bus sounds.	ის წყნარდება, სანამ ის სალტე ჟღერს.
 It never happens by itself: give it a condition or let it wait for the end.	თავისით არასდროს ხდება: მიეცით პირობა ან დაელოდოს დასასრულს.
 Its shapes	მისი ფორმები
 Itself	თავისით
@@ -532,6 +549,7 @@ Light kind	სინათლის სახე
 Lighting	განათება
 Lights layers	ანათებს ფენებს
 Limited	შეზღუდული
+Limiter	ლიმიტერი
 Line	ხაზი
 Line {}	ხაზი {}
 Linear	წრფივი
@@ -551,6 +569,7 @@ Looks at	შეხედავს
 Looks from	საიდან უყურებს
 Loop	ციკლი
 Low	დაბალი
+Low pass	დაბალი გამტარი
 Made of	შედგება
 Main Diagonal Resize	მთავარი დიაგონალის ზომის შეცვლა
 Main Thread	მთავარი ნაკადი
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (სივრცითი - სწრაფი)
 MetalFX (Temporal - Slow)	MetalFX (დროითი - ნელი)
 Metallic	მეტალური
 Middle	შუა
+Middle tones	საშუალო
 Minimize	მინიმიზაცია
 Minimized	მინიმიზებული
 Mirror	სარკე
@@ -581,6 +601,7 @@ Mirrored Repeat	სარკისებური გამეორება
 Mix	შერევა
 Mix of {n}	{n}-ის ნაზავი
 Mixed with	შერეულია
+Mixer	მიქსერი
 Moment (s)	მომენტი (წმ)
 More properties	მეტი თვისება
 Most at once	ერთდროულად
@@ -590,14 +611,18 @@ Move	გადაადგილება
 Move (V)	გადაადგილება (V)
 Move a character, sliding along walls	პერსონაჟის გადაადგილება, კედლების გასწვრივ სრიალით
 Move a tile layer	ტაილების ფენის გადაადგილება
+Move down	ქვემოთ
 Move to	გადაადგილება ადგილზე
 Move until something is hit	გადაადგილება, სანამ რამეს არ შეეჯახება
+Move up	ზემოთ
 Moved; {} scenes updated	გადატანილია; {} სცენა განახლდა
 Movement	მოძრაობა
 Moves	გადაადგილდება
 Moves with the emitter	მოძრაობს გამომსხივებელთან ერთად
+Muffling	ჩახშობა
 Multi	მრავალი
 Multiline	მრავალხაზიანი
+Mute	დადუმება
 Name	სახელი
 Near	ახლო
 Nearest	უახლოესი
@@ -652,6 +677,7 @@ One shot	ერთჯერადი
 One way	ცალმხრივი
 Only rows of numbers have curves	მრუდები მხოლოდ რიცხვების მწკრივებს აქვს
 Only the view	მხოლოდ ხედი
+Only this one	მხოლოდ ეს
 Opaque	გაუმჭვირვალე
 Opaque Pre-Pass	გაუმჭვირვალე წინასწარი გავლა
 Open	გახსნა
@@ -659,6 +685,7 @@ Open Any	ნებისმიერის გახსნა
 Open File	ფაილის გახსნა
 Open Files	ფაილების გახსნა
 Open Folder	საქაღალდის გახსნა
+Open the mixer	მიქსერის გახსნა
 Opened {}	გახსნილია {}
 Orbe scene	Orbe-ს სცენა
 Orbit (turns/s)	ორბიტა (ბრუნი/წმ)
@@ -751,6 +778,8 @@ Quickly	სწრაფად
 Quint	მეხუთე ხარისხი
 Radius	რადიუსი
 Range	დიაპაზონი
+Rate	სისწრაფე
+Ratio	თანაფარდობა
 Ray	სხივი
 Reaches	აღწევს
 Read a property of a node	კვანძის თვისების წაკითხვა
@@ -763,22 +792,27 @@ Redo	გამეორება
 ReflectionProbe Cluster	ReflectionProbe კლასტერი
 Reflections	ანარეკლები
 Reinhard	Reinhard
+Release	გაშვება
 Remembers	ახსოვს
 Remove	წაშლა
 Remove a point	წერტილის წაშლა
+Remove bus	სალტის წაშლა
 Remove condition	პირობის მოცილება
 Rename	სახელის შეცვლა
 Renamed; {} scenes updated	სახელი შეიცვალა; {} სცენა განახლდა
 Repeat	გამეორება
 Repeats	მეორდება
+Repetitions	გამეორებები
 Replace	ჩანაცვლება
 Replace all	ყველას ჩანაცვლება
 Replace with	ჩანაცვლება
 Replace-Combine	ჩანაცვლება-გაერთიანება
 Reserve	რეზერვი
 Reset	გადაყენება
+Resonance	რეზონანსი
 Resources	რესურსები
 Restore	აღდგენა
+Reverb	რევერბერაცია
 Reverse	უკუსვლა
 Reverse Lifetime	საპირისპირო სიცოცხლე
 Ridge	ქედი
@@ -949,6 +983,7 @@ Text	ტექსტი
 Texture	ტექსტურა
 That file is not in the project	ეს ფაილი პროექტში არ არის
 That name cannot be used	ეს სახელი ვერ გამოიყენება
+The bus another one goes into	სალტე, რომელშიც სხვა შედის
 The engine calls	ძრავა იძახებს
 The export stopped	ექსპორტი შეწყდა
 The first game for another system downloads what it needs.	სხვა სისტემისთვის პირველი თამაში ჩამოტვირთავს იმას, რაც სჭირდება.
@@ -1005,6 +1040,7 @@ Tile	ტაილი
 Tile Fit	ტაილის მორგება
 Tile size	ტაილის ზომა
 Tiles	ტაილები
+Time	დრო
 Timeline	ტაიმლაინი
 Timer	ტაიმერი
 Tint	ტონი
@@ -1035,6 +1071,7 @@ Translations	თარგმანები
 Transparency	გამჭვირვალობა
 Travel	სვლა
 Tread	საბურავის სიგანე
+Treble	მაღალი
 Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა

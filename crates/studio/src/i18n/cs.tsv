@@ -20,7 +20,6 @@ A body or area comes into this area	Těleso nebo oblast vstupuje do této oblast
 A body or area leaves this area	Těleso nebo oblast opouští tuto oblast
 A character that stands, walks, runs and jumps by itself, by how it moves	Postava, která sama stojí, chodí, běhá a skáče podle toho, jak se pohybuje
 A direction from four actions	Směr ze čtyř akcí
-A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
 A link of this text is clicked	Klikne se na odkaz v tomto textu
 A node	Uzel
 A node's shape	Tvar uzlu
@@ -43,6 +42,7 @@ Add Velocity	Přidat rychlost
 Add action	Přidat akci
 Add autoload	Přidat automatické načtení
 Add bus	Přidat sběrnici
+Add effect	Přidat efekt
 Add key	Přidat klíč
 Add node	Přidat uzel
 Add property	Přidat vlastnost
@@ -71,6 +71,7 @@ Always the same	Stále stejné
 Ambient light	Ambientní světlo
 Amount	Množství
 An app, in a zip	Aplikace v zipu
+An effect on a bus, and its numbers	Efekt na sběrnici a jeho čísla
 An expression, such as life * 2	Výraz, například life * 2
 An item of a list of several is picked or left	Položka seznamu s vícenásobným výběrem se označí nebo odznačí
 An item of this list is chosen	Vybrána položka z tohoto seznamu
@@ -104,6 +105,7 @@ At rest	V klidu
 At the end	Na konci
 At the end and expand	Na konci a roztáhnout
 At the start	Na začátku
+Attack	Náběh
 Attenuation	Útlum
 Audio buses	Zvukové sběrnice
 Auto	Automaticky
@@ -116,6 +118,7 @@ Base colour	Základní barva
 Based on Application Locale	Podle jazyka aplikace
 Based on System Locale	Podle jazyka systému
 Basis	Základ
+Bass	Basy
 Before every physics step	Před každým krokem fyziky
 Begin	Začátek
 Begin to End	Od začátku do konce
@@ -178,6 +181,7 @@ Capsule	Kapsle
 Carried by	Posouvá ho
 Cast Ray	Vyslat paprsek
 Cast Shape	Vyslat tvar
+Ceiling	Strop
 Cell size	Velikost buňky
 Center	Střed
 Center Bottom	Střed dole
@@ -199,6 +203,7 @@ Character	Znak
 Characters After Shaping	Znaky po tvarování
 Characters Before Shaping	Znaky před tvarováním
 Choose an image of the project	Vybrat obrázek z projektu
+Chorus	Chorus
 Circ	Kruhové
 Circle	Kruh
 Clamp to Border	Ořezat na okraj
@@ -220,6 +225,7 @@ Columns	Sloupce
 Combine	Kombinovat
 Combine-Replace	Kombinovat-nahradit
 Coming back, it goes on with the state it was last in.	Při návratu pokračuje posledním stavem, ve kterém byla.
+Compressor	Kompresor
 Condition	Podmínka
 Cone	Kužel
 Cone (Local)	Kužel (lokální)
@@ -285,6 +291,7 @@ Disabled	Zakázáno
 Disabled (Fastest)	Zakázáno (nejrychlejší)
 Discard	Zahodit
 Distance	Vzdálenost
+Distortion	Zkreslení
 Do Nothing	Nic nedělat
 Dominant	Dominantní
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým t
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
 Drags up and down	Tažení nahoru a dolů
+Drive	Přebuzení
 Driven	Poháněné
 Dual Paraboloid	Duální paraboloid
 Duplicate	Duplikovat
 Dynamic	Dynamické
 Each foot goes to the ground under it, on stairs and slopes	Každá noha jde na zem pod sebou, na schodech i svazích
+Echo	Ozvěna
 Edge fade	Vyblednutí okrajů
 Edgecentered	Střed hrany
 Edges	Hrany
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor a převody
 Enter is pressed in this field	Stisknut Enter v tomto poli
 Environment	Prostředí
+Equalizer	Ekvalizér
 Eraser (X)	Guma (X)
 Even	Sudé
 Every frame	Každý snímek
@@ -394,6 +404,7 @@ Fractional	Zlomkové
 Frame	Snímek
 Frames	Snímky
 Frames per second	Snímků za sekundu
+Frequency	Frekvence
 Friction	Tření
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
@@ -408,6 +419,7 @@ Function	Funkce
 Function name	Název funkce
 Functions	Funkce
 Functions under way	Probíhající funkce
+Gain	Zesílení
 Game	Hra
 Game view	Zobrazení hry
 Gears	Převody
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
 Glyphs (Right-to-Left)	Glyfy (zprava doleva)
 Go to another scene	Přejít na jinou scénu
+Goes by	Řídí se
+Goes into	Vede do
 Goes to	Jde na
 Goes to…	Přejde do…
 Gravity	Gravitace
@@ -443,10 +457,12 @@ Hidden	Skryté
 Hidden and Collapsed	Skryté a sbalené
 Hide	Skrýt
 High	Vysoká
+High pass	Horní propust
 HingeJoint	HingeJoint
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
+How loud a bus is right now	Jak hlasitá je sběrnice právě teď
 How much of it	Kolik
 Hue turn	Posun odstínu
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Je zapnuto
 It cannot be moved there	Tam to nelze přesunout
 It ends	Skončí
 It flies	Letí
+It goes quieter while that bus sounds.	Ztiší se, dokud ta sběrnice hraje.
 It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
 Its shapes	Jeho tvary
 Itself	Sám ze sebe
@@ -532,6 +549,7 @@ Light kind	Druh světla
 Lighting	Osvětlení
 Lights layers	Osvětluje
 Limited	Omezené
+Limiter	Limiter
 Line	Čára
 Line {}	Řádek {}
 Linear	Lineární
@@ -551,6 +569,7 @@ Looks at	Dívá se na
 Looks from	Dívá se z
 Loop	Smyčka
 Low	Nízké
+Low pass	Dolní propust
 Made of	Vyrobeno z
 Main Diagonal Resize	Změna velikosti hlavní úhlopříčkou
 Main Thread	Hlavní vlákno
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (prostorové - rychlé)
 MetalFX (Temporal - Slow)	MetalFX (časové - pomalé)
 Metallic	Kovové
 Middle	Střed
+Middle tones	Středy
 Minimize	Minimalizovat
 Minimized	Minimalizováno
 Mirror	Zrcadlo
@@ -581,6 +601,7 @@ Mirrored Repeat	Zrcadlově opakovat
 Mix	Směs
 Mix of {n}	Směs {n}
 Mixed with	Smícháno s
+Mixer	Mixér
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
 Most at once	Najednou nejvýše
@@ -590,14 +611,18 @@ Move	Přesunout
 Move (V)	Přesunout (V)
 Move a character, sliding along walls	Pohyb postavy s klouzáním podél stěn
 Move a tile layer	Přesunout vrstvu dlaždic
+Move down	Posunout dolů
 Move to	Přesunout do
 Move until something is hit	Pohybovat, dokud něco nenarazí
+Move up	Posunout nahoru
 Moved; {} scenes updated	Přesunuto; aktualizováno scén: {}
 Movement	Pohyb
 Moves	Pohybuje se
 Moves with the emitter	Pohybují se s emitorem
+Muffling	Tlumení výšek
 Multi	Více
 Multiline	Víceřádkové
+Mute	Ztlumit
 Name	Název
 Near	Blízko
 Nearest	Nejbližší
@@ -652,6 +677,7 @@ One shot	Jednorázové
 One way	Jednosměrné
 Only rows of numbers have curves	Křivky mají jen řádky s čísly
 Only the view	Jen pohled
+Only this one	Jen tato
 Opaque	Neprůhledné
 Opaque Pre-Pass	Předběžný průchod neprůhledných
 Open	Otevřít
@@ -659,6 +685,7 @@ Open Any	Otevřít jakýkoli
 Open File	Otevřít soubor
 Open Files	Otevřít soubory
 Open Folder	Otevřít složku
+Open the mixer	Otevřít mixér
 Opened {}	Otevřeno: {}
 Orbe scene	Scéna Orbe
 Orbit (turns/s)	Oběh (otáčky/s)
@@ -751,6 +778,8 @@ Quickly	Rychle
 Quint	Páté
 Radius	Poloměr
 Range	Rozsah
+Rate	Rychlost
+Ratio	Poměr
 Ray	Paprsek
 Reaches	Dosáhne
 Read a property of a node	Přečíst vlastnost uzlu
@@ -763,22 +792,27 @@ Redo	Znovu
 ReflectionProbe Cluster	Shluk ReflectionProbe
 Reflections	Odrazy
 Reinhard	Reinhard
+Release	Uvolnění
 Remembers	Pamatuje si
 Remove	Odebrat
 Remove a point	Odebrat bod
+Remove bus	Odebrat sběrnici
 Remove condition	Odebrat podmínku
 Rename	Přejmenovat
 Renamed; {} scenes updated	Přejmenováno; aktualizováno scén: {}
 Repeat	Opakovat
 Repeats	Opakuje se
+Repetitions	Opakování
 Replace	Nahradit
 Replace all	Nahradit vše
 Replace with	Nahradit za
 Replace-Combine	Nahradit-kombinovat
 Reserve	Rezervovat
 Reset	Obnovit
+Resonance	Rezonance
 Resources	Prostředky
 Restore	Obnovit
+Reverb	Dozvuk
 Reverse	Zpátečka
 Reverse Lifetime	Obrácená životnost
 Ridge	Hřeben
@@ -949,6 +983,7 @@ Text	Text
 Texture	Textura
 That file is not in the project	Tento soubor není v projektu
 That name cannot be used	Tento název nelze použít
+The bus another one goes into	Sběrnice, do které vede jiná
 The engine calls	Engine volá
 The export stopped	Export byl zastaven
 The first game for another system downloads what it needs.	První hra pro jiný systém stáhne, co potřebuje.
@@ -1005,6 +1040,7 @@ Tile	Dlaždice
 Tile Fit	Přizpůsobení dlaždic
 Tile size	Velikost dlaždice
 Tiles	Dlaždice
+Time	Čas
 Timeline	Časová osa
 Timer	Časovač
 Tint	Odstín
@@ -1035,6 +1071,7 @@ Translations	Překlady
 Transparency	Průhlednost
 Travel	Zdvih
 Tread	Šířka pneu
+Treble	Výšky
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova

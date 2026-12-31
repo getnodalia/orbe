@@ -20,7 +20,6 @@ A body or area comes into this area	Et legeme eller område kommer inn i dette o
 A body or area leaves this area	Et legeme eller område forlater dette området
 A character that stands, walks, runs and jumps by itself, by how it moves	En figur som selv står, går, løper og hopper etter hvordan den beveger seg
 A direction from four actions	En retning fra fire handlinger
-A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
 A link of this text is clicked	En lenke i denne teksten klikkes
 A node	En node
 A node's shape	Formen til en node
@@ -43,6 +42,7 @@ Add Velocity	Legg til fart
 Add action	Legg til handling
 Add autoload	Legg til autoload
 Add bus	Legg til buss
+Add effect	Legg til effekt
 Add key	Legg til nøkkel
 Add node	Legg til node
 Add property	Legg til egenskap
@@ -71,6 +71,7 @@ Always the same	Alltid lik
 Ambient light	Omgivelseslys
 Amount	Mengde
 An app, in a zip	En app i en zip
+An effect on a bus, and its numbers	En effekt på en buss og tallene dens
 An expression, such as life * 2	Et uttrykk, f.eks. life * 2
 An item of a list of several is picked or left	Et element i en liste med flere valg velges eller velges bort
 An item of this list is chosen	Et element i denne listen velges
@@ -104,6 +105,7 @@ At rest	I hvile
 At the end	Til slutt
 At the end and expand	Til slutt og utvid
 At the start	Ved start
+Attack	Attack
 Attenuation	Dempning
 Audio buses	Lydbusser
 Auto	Auto
@@ -116,6 +118,7 @@ Base colour	Grunnfarge
 Based on Application Locale	Basert på programmets språk
 Based on System Locale	Basert på systemspråket
 Basis	Basis
+Bass	Bass
 Before every physics step	Før hvert fysikksteg
 Begin	Start
 Begin to End	Start til slutt
@@ -178,6 +181,7 @@ Capsule	Kapsel
 Carried by	Føres av
 Cast Ray	Kast stråle
 Cast Shape	Kast form
+Ceiling	Tak
 Cell size	Cellestørrelse
 Center	Midten
 Center Bottom	Midt nederst
@@ -199,6 +203,7 @@ Character	Tegn
 Characters After Shaping	Tegn etter formning
 Characters Before Shaping	Tegn før formning
 Choose an image of the project	Velg et bilde fra prosjektet
+Chorus	Chorus
 Circ	Sirk
 Circle	Sirkel
 Clamp to Border	Lås til kanten
@@ -220,6 +225,7 @@ Columns	Kolonner
 Combine	Kombiner
 Combine-Replace	Kombiner-erstatt
 Coming back, it goes on with the state it was last in.	Når den kommer tilbake, fortsetter den i den siste tilstanden.
+Compressor	Kompressor
 Condition	Betingelse
 Cone	Kjegle
 Cone (Local)	Kjegle (lokal)
@@ -285,6 +291,7 @@ Disabled	Deaktivert
 Disabled (Fastest)	Deaktivert (raskest)
 Discard	Forkast
 Distance	Avstand
+Distortion	Forvrengning
 Do Nothing	Gjør ingenting
 Dominant	Dominerende
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
+Drive	Overstyring
 Driven	Drevet
 Dual Paraboloid	Dual paraboloid
 Duplicate	Dupliser
 Dynamic	Dynamisk
 Each foot goes to the ground under it, on stairs and slopes	Hver fot går til bakken under den, i trapper og bakker
+Echo	Ekko
 Edge fade	Kanttoning
 Edgecentered	Edgecentered
 Edges	Kanter
@@ -327,6 +336,7 @@ Engine	Motor
 Engine and gears	Motor og gir
 Enter is pressed in this field	Enter trykkes i dette feltet
 Environment	Miljø
+Equalizer	Equalizer
 Eraser (X)	Viskelær (X)
 Even	Partall
 Every frame	Hver ramme
@@ -394,6 +404,7 @@ Fractional	Brøkdel
 Frame	Ramme
 Frames	Rammer
 Frames per second	Rammer per sekund
+Frequency	Frekvens
 Friction	Friksjon
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellom to handlinger
@@ -408,6 +419,7 @@ Function	Funksjon
 Function name	Funksjonsnavn
 Functions	Funksjoner
 Functions under way	Funksjoner i gang
+Gain	Forsterkning
 Game	Spill
 Game view	Spillvisning
 Gears	Gir
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
 Go to another scene	Gå til en annen scene
+Goes by	Følger
+Goes into	Går inn i
 Goes to	Går til
 Goes to…	Går til…
 Gravity	Tyngdekraft
@@ -443,10 +457,12 @@ Hidden	Skjult
 Hidden and Collapsed	Skjult og skjult sammenfoldet
 Hide	Skjul
 High	Høy
+High pass	Høypass
 HingeJoint	HingeJoint
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
 How much of it	Hvor mye
 Hue turn	Fargetonedreining
 Humanoid	Humanoid
@@ -482,6 +498,7 @@ Is on	Er på
 It cannot be moved there	Det kan ikke flyttes dit
 It ends	Den slutter
 It flies	Den flyr
+It goes quieter while that bus sounds.	Den blir lavere mens den bussen lyder.
 It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
 Its shapes	Dens former
 Itself	Seg selv
@@ -532,6 +549,7 @@ Light kind	Lystype
 Lighting	Belysning
 Lights layers	Belyser lagene
 Limited	Begrenset
+Limiter	Limiter
 Line	Linje
 Line {}	Linje {}
 Linear	Lineær
@@ -551,6 +569,7 @@ Looks at	Ser på
 Looks from	Ser fra
 Loop	Løkke
 Low	Lav
+Low pass	Lavpass
 Made of	Laget av
 Main Diagonal Resize	Hoveddiagonal endring av størrelse
 Main Thread	Hovedtråd
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (romlig - rask)
 MetalFX (Temporal - Slow)	MetalFX (tidsbasert - langsom)
 Metallic	Metallisk
 Middle	Midten
+Middle tones	Mellomtone
 Minimize	Minimer
 Minimized	Minimert
 Mirror	Speil
@@ -581,6 +601,7 @@ Mirrored Repeat	Speil gjentakelse
 Mix	Miks
 Mix of {n}	Blanding av {n}
 Mixed with	Blandet med
+Mixer	Mikser
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
 Most at once	Høyst samtidig
@@ -590,14 +611,18 @@ Move	Flytt
 Move (V)	Flytt (V)
 Move a character, sliding along walls	Flytt en karakter, glidende langs veggene
 Move a tile layer	Flytt et flislag
+Move down	Flytt ned
 Move to	Flytt til
 Move until something is hit	Flytt til noe treffes
+Move up	Flytt opp
 Moved; {} scenes updated	Flyttet; {} scener oppdatert
 Movement	Bevegelse
 Moves	Flytter
 Moves with the emitter	Flytter seg med kilden
+Muffling	Demping
 Multi	Flere
 Multiline	Flerlinje
+Mute	Demp
 Name	Navn
 Near	Nær
 Nearest	Nærmest
@@ -652,6 +677,7 @@ One shot	Enkeltskudd
 One way	Enveis
 Only rows of numbers have curves	Bare rader med tall har kurver
 Only the view	Bare visningen
+Only this one	Bare denne
 Opaque	Ugjennomsiktig
 Opaque Pre-Pass	Ugjennomsiktig forpass
 Open	Åpne
@@ -659,6 +685,7 @@ Open Any	Åpne hva som helst
 Open File	Åpne fil
 Open Files	Åpne filer
 Open Folder	Åpne mappe
+Open the mixer	Åpne mikseren
 Opened {}	{} åpnet
 Orbe scene	Orbe-scene
 Orbit (turns/s)	Bane (omdr./s)
@@ -751,6 +778,8 @@ Quickly	Raskt
 Quint	Kvint
 Radius	Radius
 Range	Område
+Rate	Hastighet
+Ratio	Forhold
 Ray	Stråle
 Reaches	Når
 Read a property of a node	Les en egenskap for en node
@@ -763,22 +792,27 @@ Redo	Gjør om
 ReflectionProbe Cluster	ReflectionProbe-klynge
 Reflections	Refleksjoner
 Reinhard	Reinhard
+Release	Utløp
 Remembers	Husker
 Remove	Fjern
 Remove a point	Fjern et punkt
+Remove bus	Fjern bussen
 Remove condition	Fjern betingelse
 Rename	Gi nytt navn
 Renamed; {} scenes updated	Omdøpt; {} scener oppdatert
 Repeat	Gjenta
 Repeats	Gjentar
+Repetitions	Gjentakelser
 Replace	Erstatt
 Replace all	Erstatt alle
 Replace with	Erstatt med
 Replace-Combine	Erstatt-kombiner
 Reserve	Reserver
 Reset	Tilbakestill
+Resonance	Resonans
 Resources	Ressurser
 Restore	Gjenopprett
+Reverb	Romklang
 Reverse	Revers
 Reverse Lifetime	Omvendt levetid
 Ridge	Møne
@@ -949,6 +983,7 @@ Text	Tekst
 Texture	Tekstur
 That file is not in the project	Den filen finnes ikke i prosjektet
 That name cannot be used	Det navnet kan ikke brukes
+The bus another one goes into	Bussen en annen går inn i
 The engine calls	Motoren kaller
 The export stopped	Eksporten stoppet
 The first game for another system downloads what it needs.	Det første spillet for et annet system laster ned det det trenger.
@@ -1005,6 +1040,7 @@ Tile	Flis
 Tile Fit	Tilpass flis
 Tile size	Flisstørrelse
 Tiles	Fliser
+Time	Tid
 Timeline	Tidslinje
 Timer	Tidtaker
 Tint	Fargetone
@@ -1035,6 +1071,7 @@ Translations	Oversettelser
 Transparency	Gjennomsiktighet
 Travel	Vandring
 Tread	Dekkbredde
+Treble	Diskant
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord

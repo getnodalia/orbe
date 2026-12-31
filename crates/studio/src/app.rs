@@ -48,6 +48,7 @@ pub(crate) mod files;
 mod groups;
 mod marks;
 mod menus;
+pub(crate) mod mixer;
 mod mixpad;
 mod motion;
 pub(crate) mod outline;
@@ -77,6 +78,8 @@ pub enum Dock {
     OnlyView,
     /// Show or hide the speed of the running game.
     Performance,
+    /// Open or close the sound buses.
+    Mixer,
 }
 
 /// Something the person asked for, collected while drawing and applied afterwards.
@@ -410,9 +413,10 @@ pub struct Studio {
     pub(crate) debugger: debug::Debugger,
     /// The sound output of the running game, opened when it first asks for a sound.
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
-    /// Bus volumes set while there is no sound output yet.
-    bus_volumes: Vec<(String, f32)>,
-    bus_effects: Vec<(String, orbe_speaker::Effect, f32)>,
+    /// The sound buses, when they are open.
+    pub(crate) mixer: mixer::Mixer,
+    /// Buses set while there is no sound output yet.
+    buses: Vec<orbe_speaker::Bus>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
     pub(crate) view_rect: Option<Rect>,
     /// How the scene is shown there.
@@ -530,8 +534,8 @@ impl Studio {
             play: None,
             debugger: Default::default(),
             speaker: None,
-            bus_volumes: Vec::new(),
-            bus_effects: Vec::new(),
+            mixer: Default::default(),
+            buses: Vec::new(),
             view_rect: None,
             shown: None,
             tiles: tiles::TilePaint::default(),
@@ -604,6 +608,10 @@ impl Studio {
             Dock::Inspector => self.inspector_dock = !self.inspector_dock,
             Dock::Swap => self.docks_swapped = !self.docks_swapped,
             Dock::Performance => self.performance = !self.performance,
+            Dock::Mixer => {
+                self.mixer.open = !self.mixer.open;
+                return Ok(());
+            }
             Dock::OnlyView => {
                 let back = !(self.scene_dock || self.inspector_dock);
                 self.scene_dock = back;
@@ -1076,8 +1084,7 @@ impl Studio {
                 self.gizmo3 = None;
                 self.speaker = None;
                 // Nothing set by the last run carries into this one.
-                self.bus_volumes.clear();
-                self.bus_effects.clear();
+                self.buses.clear();
                 self.run_errors.clear();
                 self.debugger.begin();
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
@@ -1704,8 +1711,7 @@ impl Studio {
             self.debugger.hold(node, stop, asked);
         }
         let news = game.news();
-        let buses = game.take_bus_volumes();
-        let effects = game.take_bus_effects();
+        self.buses.extend(game.take_buses());
         let sounds = game.take_sounds();
         let changes = game.take_sound_changes();
         let held = game.held_sounds();
@@ -1716,8 +1722,7 @@ impl Studio {
         if let Some(news) = news {
             self.status = Some((news, true));
         }
-        self.set_buses(buses);
-        self.set_effects(effects);
+        self.set_buses();
         self.play_sounds(sounds);
         if let Some(speaker) = &self.speaker {
             for change in changes {
@@ -1731,20 +1736,18 @@ impl Studio {
                 while let Some(voice) = speaker.ended() {
                     game.sound_ended(voice);
                 }
+                game.hear_buses(speaker.levels());
             }
         }
         ctx.request_repaint();
     }
 
-    /// Applies the bus volumes a game set, or keeps them until there is sound output.
-    fn set_buses(&mut self, buses: Vec<(String, f32)>) {
-        match &self.speaker {
-            Some(speaker) => {
-                for (name, volume) in buses {
-                    speaker.set_bus_volume(&name, volume);
-                }
+    /// Tells the sound output of the buses that changed, once there is one.
+    fn set_buses(&mut self) {
+        if let Some(speaker) = &self.speaker {
+            for bus in self.buses.drain(..) {
+                speaker.set_bus(bus);
             }
-            None => self.bus_volumes.extend(buses),
         }
     }
 
@@ -1774,18 +1777,6 @@ impl Studio {
             .map_err(|e| format!("{value}: {e}"))
     }
 
-    /// Puts the bus effects a game set, or keeps them until there is sound output.
-    fn set_effects(&mut self, effects: Vec<(String, orbe_speaker::Effect, f32)>) {
-        match &self.speaker {
-            Some(speaker) => {
-                for (name, effect, value) in effects {
-                    speaker.set_bus_effect(&name, effect, value);
-                }
-            }
-            None => self.bus_effects.extend(effects),
-        }
-    }
-
     /// Plays the sound `stream` names once, in place of the one that was being heard. A game that
     /// is being played keeps the sound output for itself.
     fn listen(&mut self, stream: String) {
@@ -1793,6 +1784,16 @@ impl Studio {
             return;
         }
         self.speaker = None;
+        self.buses = self.project.buses.clone();
+        self.expect_sound();
+        let bus = self
+            .editor
+            .selection()
+            .and_then(|h| self.editor.tree().property(h, "bus"));
+        let bus = match bus {
+            Some(Variant::Str(bus)) => bus.clone(),
+            _ => String::new(),
+        };
         self.play_sounds(vec![orbe_runtime::SoundRequest {
             node: tr("Listen"),
             stream,
@@ -1800,7 +1801,7 @@ impl Studio {
             heard: orbe_runtime::Heard::default(),
             fade_in: 0.0,
             looping: false,
-            bus: String::new(),
+            bus,
         }]);
     }
 
@@ -1835,13 +1836,9 @@ impl Studio {
             if self.speaker.is_none() {
                 match orbe_speaker::Speaker::open() {
                     Ok(speaker) => {
-                        for (name, volume) in std::mem::take(&mut self.bus_volumes) {
-                            speaker.set_bus_volume(&name, volume);
-                        }
-                        for (name, effect, value) in std::mem::take(&mut self.bus_effects) {
-                            speaker.set_bus_effect(&name, effect, value);
-                        }
                         self.speaker = Some(speaker);
+                        self.set_buses();
+                        self.hear_only();
                     }
                     Err(e) => {
                         self.status = Some((e, true));
@@ -2723,6 +2720,7 @@ impl Studio {
         let shown = self.filled();
         self.timeline.follow(&self.editor);
         self.states.follow(&self.editor);
+        self.note_buses(ui.ctx());
         let still = self.editor.revision() + (self.preview.generation() << 32);
         let live = self.moving_particles(shown.as_deref(), ui.ctx());
         let posed = match &self.play {
@@ -2738,9 +2736,16 @@ impl Studio {
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
                 let timeline = self.timeline.player().filter(|_| self.play.is_none());
-                // Two ids, so the height of one state is not remembered by the other.
-                let states = self.states.model().is_some();
-                let panel = if states {
+                // An id each, so the height of one is not remembered by the others.
+                let mixer = self.mixer.open;
+                let states = self.states.model().is_some() && !mixer;
+                let timeline = timeline.filter(|_| !mixer);
+                let panel = if mixer {
+                    egui::Panel::bottom("mixer")
+                        .resizable(true)
+                        .default_size(340.0)
+                        .size_range(260.0..=560.0)
+                } else if states {
                     egui::Panel::bottom("states")
                         .resizable(true)
                         .default_size(330.0)
@@ -2770,12 +2775,14 @@ impl Studio {
                 panel.show(ui, |ui| {
                     Self::island_frame(look).show(ui, |ui| {
                         ui.set_min_size(ui.available_size());
-                        if states {
+                        if mixer {
+                            self.mixer_panel(ui, look, actions);
+                        } else if states {
                             self.states_panel(ui, look, actions);
                         } else if timeline.is_some() {
                             self.timeline_panel(ui, look, actions);
                         } else {
-                            self.output(ui, look);
+                            self.output(ui, look, actions);
                         }
                     });
                 });

@@ -356,6 +356,34 @@ mod tests {
     }
 
     #[test]
+    fn every_button_has_an_icon_that_exists() {
+        let mut folders = vec![std::path::PathBuf::from(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/src"
+        ))];
+        let mut seen = 0;
+        while let Some(folder) = folders.pop() {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    folders.push(path);
+                } else if path.extension().is_some_and(|e| e == "rs") {
+                    let code = std::fs::read_to_string(&path).unwrap();
+                    for call in code.split("glyph::button(").skip(1) {
+                        let icon = call.split(',').nth(2).unwrap_or_default().trim();
+                        let icon = icon.strip_prefix('"').and_then(|i| i.strip_suffix('"'));
+                        if let Some(icon) = icon.filter(|i| !i.is_empty()) {
+                            seen += 1;
+                            assert!(icons::get(icon).is_some(), "{path:?}: no `{icon}` icon");
+                        }
+                    }
+                }
+            }
+        }
+        assert!(seen > 20, "{seen} buttons looked at");
+    }
+
+    #[test]
     fn kinds_are_grouped_by_family() {
         assert_eq!(node_icon("Sprite2D").1, Category::Flat);
         assert_eq!(

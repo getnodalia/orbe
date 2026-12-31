@@ -20,7 +20,6 @@ A body or area comes into this area	Kappale tai alue tulee tälle alueelle
 A body or area leaves this area	Kappale tai alue poistuu tältä alueelta
 A character that stands, walks, runs and jumps by itself, by how it moves	Hahmo, joka seisoo, kävelee, juoksee ja hyppää itsestään sen mukaan, miten se liikkuu
 A direction from four actions	Suunta neljästä toiminnosta
-A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
 A node	Solmu
 A node's shape	Solmun muoto
@@ -43,6 +42,7 @@ Add Velocity	Lisää nopeus
 Add action	Lisää toiminto
 Add autoload	Lisää automaattilataus
 Add bus	Lisää väylä
+Add effect	Lisää tehoste
 Add key	Lisää avain
 Add node	Lisää solmu
 Add property	Lisää ominaisuus
@@ -71,6 +71,7 @@ Always the same	Aina sama
 Ambient light	Ympäristövalo
 Amount	Määrä
 An app, in a zip	Sovellus zip-tiedostossa
+An effect on a bus, and its numbers	Väylän tehoste ja sen luvut
 An expression, such as life * 2	Lauseke, esim. life * 2
 An item of a list of several is picked or left	Monivalintaluettelon kohta valitaan tai jätetään
 An item of this list is chosen	Tästä luettelosta valitaan kohde
@@ -104,6 +105,7 @@ At rest	Levossa
 At the end	Lopussa
 At the end and expand	Lopussa ja laajenna
 At the start	Alussa
+Attack	Reagointi
 Attenuation	Vaimennus
 Audio buses	Ääniväylät
 Auto	Automaattinen
@@ -116,6 +118,7 @@ Base colour	Perusväri
 Based on Application Locale	Sovelluksen kielen mukaan
 Based on System Locale	Järjestelmän kielen mukaan
 Basis	Perusta
+Bass	Basso
 Before every physics step	Ennen jokaista fysiikka-askelta
 Begin	Alku
 Begin to End	Alusta loppuun
@@ -178,6 +181,7 @@ Capsule	Kapseli
 Carried by	Liikuttaja
 Cast Ray	Heitä säde
 Cast Shape	Heitä muoto
+Ceiling	Katto
 Cell size	Ruudun koko
 Center	Keskus
 Center Bottom	Keskikohta alhaalla
@@ -199,6 +203,7 @@ Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
 Characters Before Shaping	Merkit ennen muotoilua
 Choose an image of the project	Valitse projektin kuva
+Chorus	Chorus
 Circ	Ympyrämäinen
 Circle	Ympyrä
 Clamp to Border	Rajoita reunaan
@@ -220,6 +225,7 @@ Columns	Sarakkeet
 Combine	Yhdistä
 Combine-Replace	Yhdistä-korvaa
 Coming back, it goes on with the state it was last in.	Palatessaan se jatkaa viimeisimmästä tilastaan.
+Compressor	Kompressori
 Condition	Ehto
 Cone	Kartio
 Cone (Local)	Kartio (paikallinen)
@@ -285,6 +291,7 @@ Disabled	Pois käytöstä
 Disabled (Fastest)	Pois käytöstä (nopein)
 Discard	Hylkää
 Distance	Etäisyys
+Distortion	Särö
 Do Nothing	Ei mitään
 Dominant	Hallitseva
 Doppler	Doppler
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
 Drags up and down	Vetää ylös ja alas
+Drive	Yliohjaus
 Driven	Vetävä
 Dual Paraboloid	Kaksoisparaboloidi
 Duplicate	Monista
 Dynamic	Dynaaminen
 Each foot goes to the ground under it, on stairs and slopes	Kumpikin jalka menee alla olevaan maahan, portaissa ja rinteissä
+Echo	Kaiku
 Edge fade	Reunojen häivytys
 Edgecentered	Reunakeskitetty
 Edges	Reunat
@@ -327,6 +336,7 @@ Engine	Moottori
 Engine and gears	Moottori ja vaihteet
 Enter is pressed in this field	Enter painettu tässä kentässä
 Environment	Ympäristö
+Equalizer	Taajuuskorjain
 Eraser (X)	Pyyhekumi (X)
 Even	Parillinen
 Every frame	Joka kehys
@@ -394,6 +404,7 @@ Fractional	Murtoluku
 Frame	Kehys
 Frames	Kehykset
 Frames per second	Kehystä sekunnissa
+Frequency	Taajuus
 Friction	Kitka
 From	Lähtöpiste
 From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
@@ -408,6 +419,7 @@ Function	Funktio
 Function name	Funktion nimi
 Functions	Funktiot
 Functions under way	Käynnissä olevat funktiot
+Gain	Vahvistus
 Game	Peli
 Game view	Pelinäkymä
 Gears	Vaihteet
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
 Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
 Go to another scene	Siirry toiseen kohtaukseen
+Goes by	Seuraa
+Goes into	Menee väylään
 Goes to	Menee kohti
 Goes to…	Siirtyy tilaan…
 Gravity	Painovoima
@@ -443,10 +457,12 @@ Hidden	Piilotettu
 Hidden and Collapsed	Piilotettu ja tiivistetty
 Hide	Piilota
 High	Korkea
+High pass	Ylipäästö
 HingeJoint	HingeJoint
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
+How loud a bus is right now	Kuinka kovaa väylä soi juuri nyt
 How much of it	Kuinka paljon
 Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
@@ -482,6 +498,7 @@ Is on	On päällä
 It cannot be moved there	Sinne ei voi siirtää
 It ends	Se päättyy
 It flies	Se lentää
+It goes quieter while that bus sounds.	Se hiljenee, kun tuo väylä soi.
 It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
 Its shapes	Sen muodot
 Itself	Itsestään
@@ -532,6 +549,7 @@ Light kind	Valon laji
 Lighting	Valaistus
 Lights layers	Valaisee tasot
 Limited	Rajoitettu
+Limiter	Rajoitin
 Line	Viiva
 Line {}	Rivi {}
 Linear	Lineaarinen
@@ -551,6 +569,7 @@ Looks at	Katsoo kohti
 Looks from	Katsoo kohdasta
 Loop	Silmukka
 Low	Matala
+Low pass	Alipäästö
 Made of	Valmistettu materiaalista
 Main Diagonal Resize	Koon muutos pääjanan suuntaisesti
 Main Thread	Pääsäie
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX (avaruudellinen – nopea)
 MetalFX (Temporal - Slow)	MetalFX (ajallinen – hidas)
 Metallic	Metallinen
 Middle	Keski
+Middle tones	Keskiäänet
 Minimize	Pienennä
 Minimized	Pienennetty
 Mirror	Peili
@@ -581,6 +601,7 @@ Mirrored Repeat	Peili toistettuna
 Mix	Sekoitus
 Mix of {n}	{n} sekoitettuna
 Mixed with	Sekoitettu
+Mixer	Mikseri
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
 Most at once	Enintään kerralla
@@ -590,14 +611,18 @@ Move	Siirrä
 Move (V)	Siirrä (V)
 Move a character, sliding along walls	Siirrä hahmoa liukuen seinien suuntaisesti
 Move a tile layer	Siirrä laattatasoa
+Move down	Siirrä alas
 Move to	Siirry kohteeseen
 Move until something is hit	Siirrä, kunnes jokin osuu
+Move up	Siirrä ylös
 Moved; {} scenes updated	Siirretty; {} kohtausta päivitetty
 Movement	Liike
 Moves	Siirtyy
 Moves with the emitter	Liikkuvat lähteen mukana
+Muffling	Vaimennus
 Multi	Moni
 Multiline	Monirivinen
+Mute	Mykistä
 Name	Nimi
 Near	Lähellä
 Nearest	Lähin
@@ -652,6 +677,7 @@ One shot	Yksittäinen
 One way	Yksisuuntainen
 Only rows of numbers have curves	Vain numerorivien arvoilla on käyrät
 Only the view	Vain näkymä
+Only this one	Vain tämä
 Opaque	Peittävä
 Opaque Pre-Pass	Peittävien esiohitus
 Open	Avaa
@@ -659,6 +685,7 @@ Open Any	Avaa mikä tahansa
 Open File	Avaa tiedosto
 Open Files	Avaa tiedostot
 Open Folder	Avaa kansio
+Open the mixer	Avaa mikseri
 Opened {}	Avattu: {}
 Orbe scene	Orbe-kohtaus
 Orbit (turns/s)	Kiertorata (kierrosta/s)
@@ -751,6 +778,8 @@ Quickly	Nopeasti
 Quint	Viides
 Radius	Säde
 Range	Alue
+Rate	Nopeus
+Ratio	Suhde
 Ray	Säde
 Reaches	Saavuttaa
 Read a property of a node	Lue solmun ominaisuus
@@ -763,22 +792,27 @@ Redo	Tee uudelleen
 ReflectionProbe Cluster	ReflectionProbe-klusteri
 Reflections	Heijastukset
 Reinhard	Reinhard
+Release	Palautuminen
 Remembers	Muistaa
 Remove	Poista
 Remove a point	Poista piste
+Remove bus	Poista väylä
 Remove condition	Poista ehto
 Rename	Nimeä uudelleen
 Renamed; {} scenes updated	Nimetty uudelleen; {} kohtausta päivitetty
 Repeat	Toisto
 Repeats	Toistuu
+Repetitions	Toistot
 Replace	Korvaa
 Replace all	Korvaa kaikki
 Replace with	Korvaa kohteella
 Replace-Combine	Korvaa-yhdistä
 Reserve	Varaa
 Reset	Palauta
+Resonance	Resonanssi
 Resources	Resurssit
 Restore	Palauta
+Reverb	Jälkikaiunta
 Reverse	Peruutus
 Reverse Lifetime	Käänteinen elinikä
 Ridge	Harja
@@ -949,6 +983,7 @@ Text	Teksti
 Texture	Tekstuuri
 That file is not in the project	Tiedosto ei ole projektissa
 That name cannot be used	Tätä nimeä ei voi käyttää
+The bus another one goes into	Väylä, johon toinen menee
 The engine calls	Moottori kutsuu
 The export stopped	Vienti pysähtyi
 The first game for another system downloads what it needs.	Ensimmäinen peli toiselle järjestelmälle lataa tarvitsemansa.
@@ -1005,6 +1040,7 @@ Tile	Laatta
 Tile Fit	Laatan sovitus
 Tile size	Laatan koko
 Tiles	Laatat
+Time	Aika
 Timeline	Aikajana
 Timer	Ajastin
 Tint	Sävytys
@@ -1035,6 +1071,7 @@ Translations	Käännökset
 Transparency	Läpinäkyvyys
 Travel	Liikevara
 Tread	Renkaan leveys
+Treble	Diskantti
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat

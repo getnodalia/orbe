@@ -20,7 +20,6 @@ A body or area comes into this area	このエリアに物体または領域が�
 A body or area leaves this area	このエリアから物体または領域が出る
 A character that stands, walks, runs and jumps by itself, by how it moves	動きに合わせて自分で立ち、歩き、走り、跳ぶキャラクター
 A direction from four actions	4つのアクションからの方向
-A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
 A link of this text is clicked	このテキストのリンクがクリックされたとき
 A node	ノード
 A node's shape	ノードの形
@@ -43,6 +42,7 @@ Add Velocity	速度を加算
 Add action	アクションを追加
 Add autoload	オートロードを追加
 Add bus	バスを追加
+Add effect	エフェクトを追加
 Add key	キーを追加
 Add node	ノードを追加
 Add property	プロパティを追加
@@ -71,6 +71,7 @@ Always the same	常に一定
 Ambient light	環境光
 Amount	量
 An app, in a zip	zip に入ったアプリ
+An effect on a bus, and its numbers	バスのエフェクトとその数値
 An expression, such as life * 2	式（例: life * 2）
 An item of a list of several is picked or left	複数選択リストの項目が選択または解除される
 An item of this list is chosen	このリストの項目が選ばれる
@@ -104,6 +105,7 @@ At rest	静止時
 At the end	終了時
 At the end and expand	終了時に広げる
 At the start	開始時
+Attack	アタック
 Attenuation	減衰
 Audio buses	オーディオバス
 Auto	自動
@@ -116,6 +118,7 @@ Base colour	ベースカラー
 Based on Application Locale	アプリの言語に従う
 Based on System Locale	システムの言語に従う
 Basis	基底
+Bass	低音
 Before every physics step	物理ステップごとに前
 Begin	開始
 Begin to End	始点から終点
@@ -178,6 +181,7 @@ Capsule	カプセル
 Carried by	移動の基準
 Cast Ray	レイを飛ばす
 Cast Shape	形状を飛ばす
+Ceiling	上限
 Cell size	セルのサイズ
 Center	中央
 Center Bottom	中央下
@@ -199,6 +203,7 @@ Character	文字
 Characters After Shaping	整形後の文字
 Characters Before Shaping	整形前の文字
 Choose an image of the project	プロジェクトの画像を選ぶ
+Chorus	コーラス
 Circ	円形
 Circle	円
 Clamp to Border	境界で固定
@@ -220,6 +225,7 @@ Columns	列
 Combine	結合
 Combine-Replace	結合して置換
 Coming back, it goes on with the state it was last in.	戻ると、最後にいた状態から続けます。
+Compressor	コンプレッサー
 Condition	条件
 Cone	円錐
 Cone (Local)	円錐（ローカル）
@@ -285,6 +291,7 @@ Disabled	無効
 Disabled (Fastest)	無効（最速）
 Discard	破棄
 Distance	距離
+Distortion	ディストーション
 Do Nothing	何もしない
 Dominant	優勢
 Doppler	ドップラー
@@ -299,11 +306,13 @@ Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ド
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
 Drags up and down	上下にドラッグ
+Drive	ドライブ
 Driven	駆動輪
 Dual Paraboloid	デュアル放物面
 Duplicate	複製
 Dynamic	動的
 Each foot goes to the ground under it, on stairs and slopes	階段や坂で、それぞれの足がその下の地面につきます
+Echo	エコー
 Edge fade	縁のフェード
 Edgecentered	Edgecentered
 Edges	辺
@@ -327,6 +336,7 @@ Engine	エンジン
 Engine and gears	エンジンとギア
 Enter is pressed in this field	このフィールドでEnterが押された
 Environment	環境
+Equalizer	イコライザー
 Eraser (X)	消しゴム (X)
 Even	偶数
 Every frame	毎フレーム
@@ -394,6 +404,7 @@ Fractional	小数
 Frame	フレーム
 Frames	フレーム
 Frames per second	毎秒フレーム数
+Frequency	周波数
 Friction	摩擦
 From	開始
 From -1 to 1 between two actions	2つのアクション間の -1 から 1
@@ -408,6 +419,7 @@ Function	関数
 Function name	関数名
 Functions	関数
 Functions under way	実行中の関数
+Gain	ゲイン
 Game	ゲーム
 Game view	ゲームビュー
 Gears	ギア
@@ -418,6 +430,8 @@ Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
 Glyphs (Right-to-Left)	グリフ（右から左）
 Go to another scene	別のシーンへ移動
+Goes by	基準にする音
+Goes into	送り先
 Goes to	行き先
 Goes to…	移る先…
 Gravity	重力
@@ -443,10 +457,12 @@ Hidden	非表示
 Hidden and Collapsed	非表示と折りたたみ
 Hide	非表示
 High	高
+High pass	ハイパス
 HingeJoint	HingeJoint
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
+How loud a bus is right now	今のバスの音の大きさ
 How much of it	割合
 Hue turn	色相の回転
 Humanoid	ヒューマノイド
@@ -482,6 +498,7 @@ Is on	オンかどうか
 It cannot be moved there	そこには移動できません
 It ends	消える時
 It flies	飛ぶ間
+It goes quieter while that bus sounds.	そのバスが鳴っている間、音量が下がります。
 It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
 Its shapes	自身の形
 Itself	自分自身
@@ -532,6 +549,7 @@ Light kind	光の種類
 Lighting	ライティング
 Lights layers	照らすレイヤー
 Limited	制限あり
+Limiter	リミッター
 Line	線
 Line {}	行 {}
 Linear	線形
@@ -551,6 +569,7 @@ Looks at	注視先
 Looks from	見る位置
 Loop	ループ
 Low	低
+Low pass	ローパス
 Made of	構成
 Main Diagonal Resize	主対角線方向のサイズ変更
 Main Thread	メインスレッド
@@ -572,6 +591,7 @@ MetalFX (Spatial - Fast)	MetalFX（空間・高速）
 MetalFX (Temporal - Slow)	MetalFX（時間・低速）
 Metallic	金属
 Middle	中央
+Middle tones	中音
 Minimize	最小化
 Minimized	最小化済み
 Mirror	ミラー
@@ -581,6 +601,7 @@ Mirrored Repeat	ミラーリピート
 Mix	ミックス
 Mix of {n}	{n}個の混合
 Mixed with	混ぜる相手
+Mixer	ミキサー
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
 Most at once	同時に鳴る数
@@ -590,14 +611,18 @@ Move	移動
 Move (V)	移動 (V)
 Move a character, sliding along walls	キャラクターを移動（壁沿いに滑る）
 Move a tile layer	タイルレイヤーを移動
+Move down	下へ移動
 Move to	移動先
 Move until something is hit	何かに当たるまで移動
+Move up	上へ移動
 Moved; {} scenes updated	移動しました。{}個のシーンを更新
 Movement	動き
 Moves	移動
 Moves with the emitter	エミッターと一緒に動く
+Muffling	こもり具合
 Multi	複数
 Multiline	複数行
+Mute	ミュート
 Name	名前
 Near	近距離
 Nearest	最近傍
@@ -652,6 +677,7 @@ One shot	ワンショット
 One way	一方向
 Only rows of numbers have curves	カーブがあるのは数値の行だけです
 Only the view	ビューのみ
+Only this one	これだけ聞く
 Opaque	不透明
 Opaque Pre-Pass	不透明プリパス
 Open	開く
@@ -659,6 +685,7 @@ Open Any	任意を開く
 Open File	ファイルを開く
 Open Files	ファイルを開く
 Open Folder	フォルダーを開く
+Open the mixer	ミキサーを開く
 Opened {}	{}を開きました
 Orbe scene	Orbeシーン
 Orbit (turns/s)	軌道 (回転/秒)
@@ -751,6 +778,8 @@ Quickly	速く
 Quint	五次
 Radius	半径
 Range	範囲
+Rate	速さ
+Ratio	レシオ
 Ray	レイ
 Reaches	到達
 Read a property of a node	ノードのプロパティを読み取る
@@ -763,22 +792,27 @@ Redo	やり直し
 ReflectionProbe Cluster	ReflectionProbe クラスター
 Reflections	反射
 Reinhard	Reinhard
+Release	リリース
 Remembers	記憶する
 Remove	削除
 Remove a point	点を削除
+Remove bus	バスを削除
 Remove condition	条件を外す
 Rename	名前を変更
 Renamed; {} scenes updated	名前を変更しました。{}個のシーンを更新
 Repeat	繰り返し
 Repeats	繰り返す
+Repetitions	繰り返し
 Replace	置換
 Replace all	すべて置換
 Replace with	置換後
 Replace-Combine	置換して結合
 Reserve	予約
 Reset	リセット
+Resonance	レゾナンス
 Resources	リソース
 Restore	復元
+Reverb	リバーブ
 Reverse	リバース
 Reverse Lifetime	寿命を逆転
 Ridge	稜線
@@ -949,6 +983,7 @@ Text	テキスト
 Texture	テクスチャ
 That file is not in the project	そのファイルはプロジェクトにありません
 That name cannot be used	その名前は使用できません
+The bus another one goes into	別のバスの送り先のバス
 The engine calls	エンジンが呼び出す
 The export stopped	エクスポートが停止しました
 The first game for another system downloads what it needs.	別のシステム向けの最初のゲームでは、必要なものをダウンロードします。
@@ -1005,6 +1040,7 @@ Tile	タイル
 Tile Fit	タイルに合わせる
 Tile size	タイルサイズ
 Tiles	タイル
+Time	時間
 Timeline	タイムライン
 Timer	タイマー
 Tint	ティント
@@ -1035,6 +1071,7 @@ Translations	翻訳
 Transparency	透明度
 Travel	ストローク
 Tread	タイヤ幅
+Treble	高音
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略

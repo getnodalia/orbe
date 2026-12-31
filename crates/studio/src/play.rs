@@ -70,8 +70,8 @@ impl Play {
         self.game.set_locale(locale);
     }
 
-    /// Starts each sound bus at the project's volume.
-    pub fn set_buses(&mut self, buses: &[(String, f32)]) {
+    /// Sets sound buses as the project has them.
+    pub fn set_buses(&mut self, buses: &[orbe_speaker::Bus]) {
         self.game.set_buses(buses);
     }
 
@@ -230,14 +230,14 @@ impl Play {
         self.game.take_stop()
     }
 
-    /// The bus effects the game set since the last call.
-    pub fn take_bus_effects(&mut self) -> Vec<(String, orbe_speaker::Effect, f32)> {
-        self.game.take_bus_effects()
+    /// The buses that changed since the last call.
+    pub fn take_buses(&mut self) -> Vec<orbe_speaker::Bus> {
+        self.game.take_buses()
     }
 
-    /// The bus volumes the game set since the last call.
-    pub fn take_bus_volumes(&mut self) -> Vec<(String, f32)> {
-        self.game.take_bus_volumes()
+    /// Tells the game how loud its buses are.
+    pub fn hear_buses(&mut self, levels: orbe_speaker::Levels) {
+        self.game.hear_buses(levels);
     }
 
     /// The sounds the game asked for since the last call.
