@@ -46,7 +46,7 @@ It has no account and no cloud.
 - **Its own engines** for 2D and 3D rendering, physics, audio, animation, navigation, particles,
   interface layout and input, and its own scripting language.
 - **Play and export.** Run the game inside the editor and export it as one file for the system you
-  are on.
+  are on, or as one web page.
 - **Scenes and models.** Orbe's `.orb` scenes and `project.orb` projects (`.orbe` ones still open); it imports `.tscn`,
   `.scn`, `.tres` and `.res` scenes and glTF models (from [Relieve](https://getnodalia.com/relieve)
   and other tools).
@@ -89,7 +89,7 @@ cargo xtask ci   # format, lints, tests and layers
 |---|---|
 | Engine and editor | Early. Built and tested on Linux; the macOS and Windows builds are made by CI and not yet tried on a machine |
 | What is missing | [`docs/parity.md`](docs/parity.md) |
-| Export | Only for the system the editor runs on |
+| Export | For the system the editor runs on and for the web (checked in Chromium only) |
 | App icon | The face of John von Neumann |
 
 ## App icon

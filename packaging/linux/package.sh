@@ -42,11 +42,15 @@ echo "==> Orbe $VERSION for Linux $ARCH ($FORMATS)"
 # The editor is installed as `orbe`, with the player that exported games carry beside it.
 BIN="$ROOT/target/release/orbe-studio"
 PLAYER="$ROOT/target/release/orbe-player"
+# The player as a web page, for games exported for the web.
+PAGE="$ROOT/target/release/orbe-player.html"
 if [[ "$SKIP_BUILD" = 0 ]]; then
-  (cd "$ROOT" && cargo build --release --locked -p orbe-studio -p orbe-player)
+  (cd "$ROOT" && cargo build --release --locked -p orbe-studio -p orbe-player &&
+    cargo run --locked -p orbe-page -- "$PAGE")
 fi
 test -x "$BIN" || { echo "error: $BIN is missing" >&2; exit 1; }
 test -x "$PLAYER" || { echo "error: $PLAYER is missing" >&2; exit 1; }
+test -s "$PAGE" || { echo "error: $PAGE is missing" >&2; exit 1; }
 
 WORK="$ROOT/dist-work/linux-package"
 STAGE="$WORK/root"
@@ -55,6 +59,7 @@ rm -rf "$WORK"
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 install -Dm755 "$BIN" "$STAGE/usr/bin/orbe"
 install -Dm755 "$PLAYER" "$STAGE/usr/bin/orbe-player"
+install -Dm644 "$PAGE" "$STAGE/usr/share/orbe/orbe-player.html"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$HERE/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 mkdir -p "$STAGE/usr/share/metainfo"

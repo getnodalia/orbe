@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! What a game needs to run, read from its pack: the project, the first scene and the images the
-//! scene names. Nothing here opens a window, so it is tested without one.
+//! scene names. Nothing of that opens a window, so it is tested without one; [`play`] is the window
+//! it runs in and `web` the page.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -9,6 +10,10 @@
     clippy::todo,
     clippy::unreachable
 )]
+
+pub mod play;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
 
 use orbe_core::{ResPath, Scheme};
 use orbe_export::Pack;
@@ -68,7 +73,14 @@ pub fn key_for(scene_folder: &[String], value: &str) -> Option<String> {
     Some(path.segments().join("/"))
 }
 
+/// The browser's language, such as `es-ES`.
+#[cfg(target_arch = "wasm32")]
+fn system_locale() -> String {
+    web::language()
+}
+
 /// The system's language, as `LC_ALL`, `LC_MESSAGES` or `LANG` name it.
+#[cfg(not(target_arch = "wasm32"))]
 fn system_locale() -> String {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()

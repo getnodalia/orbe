@@ -164,10 +164,11 @@ struct Frame {
     lights: array<Light, 128>,
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
-@group(0) @binding(1) var shadow_maps: texture_depth_2d_array;
+// Depths are read as plain numbers: WebGL cannot fetch from a depth texture that is typed so.
+@group(0) @binding(1) var shadow_maps: texture_2d_array<f32>;
 @group(0) @binding(2) var panorama: texture_2d<f32>;
 @group(0) @binding(3) var sky_light: texture_2d<f32>;
-@group(0) @binding(4) var seen: texture_depth_2d;
+@group(0) @binding(4) var seen: texture_2d<f32>;
 @group(0) @binding(5) var plain: texture_2d<f32>;
 
 struct VertexOut {
@@ -251,7 +252,7 @@ fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, d
         for (var x = 0; x <= last; x = x + 1) {
             let wx = select(select(1.0, f.x, x == last), 1.0 - f.x, x == 0);
             let at = clamp(vec2<i32>(base) + vec2<i32>(x - reach, y - reach), vec2<i32>(0, 0), dims - vec2<i32>(1, 1));
-            if (ndc.z <= textureLoad(shadow_maps, at, layer, 0)) {
+            if (ndc.z <= textureLoad(shadow_maps, at, layer, 0).r) {
                 lit = lit + wx * wy;
             }
         }
@@ -360,7 +361,7 @@ fn open_to_light(position: vec3<f32>, n: vec3<f32>, pixel: vec2<i32>) -> f32 {
         if (!(far_off > near)) { continue; }
         let at = vec2<f32>(p.x * view.x / far_off * 0.5 + 0.5, 0.5 - p.y * view.y / far_off * 0.5) * dims;
         if (!(at.x >= 0.0 && at.x < dims.x && at.y >= 0.0 && at.y < dims.y)) { continue; }
-        let depth = textureLoad(seen, vec2<i32>(at), 0);
+        let depth = textureLoad(seen, vec2<i32>(at), 0).r;
         if (depth >= 1.0) { continue; }
         let behind = far_off - p.w / (depth + p.z);
         if (behind > reach * 0.02 + far_off * 0.001) {
@@ -377,7 +378,7 @@ fn place_on(p: vec2<f32>, dims: vec2<f32>) -> vec2<f32> {
 // The depth the picture shows at a place, 1 where there is nothing.
 fn solid_at(at: vec2<f32>, dims: vec2<f32>) -> f32 {
     if (!(at.x >= 0.0 && at.x < dims.x && at.y >= 0.0 && at.y < dims.y)) { return 1.0; }
-    return textureLoad(seen, vec2<i32>(at), 0);
+    return textureLoad(seen, vec2<i32>(at), 0).r;
 }
 fn behind_at(place: vec3<f32>, dims: vec2<f32>) -> f32 {
     let depth = solid_at(place_on(place.xy, dims), dims);
@@ -524,7 +525,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     if ((flags & 64u) != 0u && alpha <= 0.0) { discard; }
     if ((flags & 64u) != 0u && v.soft > 0.0) {
         // As `orbe_render3d`'s `Skin::softened`.
-        let solid = textureLoad(seen, vec2<i32>(v.clip.xy), 0);
+        let solid = textureLoad(seen, vec2<i32>(v.clip.xy), 0).r;
         if (solid < 1.0) {
             let p = frame.projection;
             let gap = p.w / (solid + p.z) - p.w / (v.clip.z + p.z);
@@ -776,7 +777,7 @@ impl Pipelines {
                     1,
                     wgpu::ShaderStages::FRAGMENT,
                     texture(
-                        wgpu::TextureSampleType::Depth,
+                        wgpu::TextureSampleType::Float { filterable: false },
                         wgpu::TextureViewDimension::D2Array,
                     ),
                 ),
@@ -800,7 +801,7 @@ impl Pipelines {
                     4,
                     wgpu::ShaderStages::FRAGMENT,
                     texture(
-                        wgpu::TextureSampleType::Depth,
+                        wgpu::TextureSampleType::Float { filterable: false },
                         wgpu::TextureViewDimension::D2,
                     ),
                 ),

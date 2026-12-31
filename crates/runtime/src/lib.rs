@@ -136,7 +136,7 @@ struct Scripted {
     ready_done: bool,
 }
 
-pub use saves::save_folder;
+pub use saves::{save_folder, Store};
 
 /// The lines to stop at, by the path of the node whose script has them.
 pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
@@ -836,6 +836,11 @@ impl Game {
         self.saves.set_folder(folder);
     }
 
+    /// Keeps the game's saved values in `store` instead of a folder.
+    pub fn set_save_store(&mut self, store: Box<dyn Store>) {
+        self.saves.set_store(store);
+    }
+
     /// Says how the triangles of a CSG solid are had, so those with `use_collision` are stood on
     /// and bumped into, now and in the scenes that come later.
     pub fn set_shaper(&mut self, shaper: Shaper) {
@@ -926,8 +931,8 @@ impl Game {
             orders: Orders::default(),
             globals: Vec::new(),
             shared: Script::default(),
-            seed: std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
+            seed: web_time::SystemTime::now()
+                .duration_since(web_time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_nanos() as u64),
             tweens: tweens::Tweens::default(),
             saves: saves::Saves::default(),

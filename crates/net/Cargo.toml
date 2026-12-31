@@ -9,7 +9,16 @@ rust-version.workspace = true
 
 [dependencies]
 orbe-core = { path = "../core" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 ureq = "3"
+
+# A web page asks the browser.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["AbortController", "AbortSignal", "Headers", "RequestInit", "RequestRedirect", "Response", "Window"] }
 
 [lints]
 workspace = true

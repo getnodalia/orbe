@@ -290,6 +290,7 @@ Exclusive Fullscreen	Toàn màn hình độc quyền
 Expand	Mở rộng
 Expected {}	Mong đợi {}
 Expo	Mũ
+Export for the web	Xuất cho web
 Export game	Xuất trò chơi
 Export the model as a .glb file, or move it into the project	Xuất mô hình thành tệp .glb hoặc chuyển vào dự án
 Exported {}	Đã xuất {}
@@ -929,6 +930,7 @@ Wait	Chờ
 Wait time	Thời gian chờ
 Walks	Đi bộ
 Way out	Lối thoát
+Web page	Trang web
 Website	Trang web
 What is in a cell	Có gì trong một ô
 What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây

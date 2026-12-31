@@ -290,6 +290,7 @@ Exclusive Fullscreen	Kizárólagos teljes képernyő
 Expand	Kibontás
 Expected {}	Várt: {}
 Expo	Exponenciális
+Export for the web	Exportálás webre
 Export game	Játék exportálása
 Export the model as a .glb file, or move it into the project	Exportáld a modellt .glb fájlként, vagy helyezd át a projektbe
 Exported {}	Exportálva: {}
@@ -929,6 +930,7 @@ Wait	Várakozás
 Wait time	Várakozási idő
 Walks	Sétál
 Way out	Kijárat
+Web page	Weboldal
 Website	Weboldal
 What is in a cell	Mi van egy cellában
 What the game prints appears here	Ide kerül, amit a játék kiír

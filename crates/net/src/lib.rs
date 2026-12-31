@@ -16,6 +16,8 @@
 )]
 
 pub mod http;
+#[cfg(target_arch = "wasm32")]
+mod page;
 
 use orbe_core::Variant;
 use std::collections::{BTreeMap, BTreeSet};

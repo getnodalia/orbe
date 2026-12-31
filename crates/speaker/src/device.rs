@@ -2,10 +2,9 @@
 //! The default output device of Windows and macOS.
 
 use crate::feed::Feed;
-use crate::{run, Command, Sink, Speaker};
+use crate::{run, Command, Desk, Sink, Speaker};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample, Stream, StreamConfig};
-use orbe_audio::Mixer;
 use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender, TrySendError};
 use std::time::{Duration, Instant};
 
@@ -86,12 +85,12 @@ fn serve(
             return;
         }
     };
-    let Some(mixer) = Mixer::new(rate) else {
+    let Some(desk) = Desk::new(rate) else {
         let _ = opened.send(Err(format!("the device plays at {rate} Hz")));
         return;
     };
     let _ = opened.send(Ok(()));
-    run(commands, problems, mixer, &mut queue);
+    run(commands, problems, desk, &mut queue);
     drop(stream);
 }
 

@@ -27,6 +27,7 @@ use nodalia_theme::for_egui::{self, color, Appearance};
 use nodalia_theme::{icons, Accent, Mode};
 use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
+use orbe_export::Target;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
 use orbe_runtime::{ModelClips, States};
@@ -118,10 +119,13 @@ pub enum Action {
     SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
-    /// Export the game: checks it can be, then asks where to write it.
+    /// Export the game for the platform the editor runs on: checks it can be, then asks where to
+    /// write it.
     ExportGame,
-    /// Write the exported game to this file.
-    ExportTo(PathBuf),
+    /// Export the game as a web page, the same way.
+    ExportWeb,
+    /// Write the game exported for this platform to this file.
+    ExportTo(Target, PathBuf),
     Rename(String),
     SetProperty(String, String),
     /// Write the script of a node.
@@ -592,8 +596,8 @@ impl Studio {
         match receiver.try_recv() {
             Ok(Some(path)) => {
                 self.waiting = None;
-                if kind == Browse::Export {
-                    actions.push(Action::ExportTo(path));
+                if let Browse::Export(target) = kind {
+                    actions.push(Action::ExportTo(target, path));
                     return;
                 }
                 if kind == Browse::Model {
@@ -607,7 +611,7 @@ impl Studio {
                 let path = match kind {
                     Browse::Open => path,
                     Browse::Save => picker::with_scene_extension(path),
-                    Browse::Export | Browse::Model | Browse::Instance => return,
+                    Browse::Export(_) | Browse::Model | Browse::Instance => return,
                 };
                 self.path_text = path.to_string_lossy().into_owned();
                 actions.push(match kind {
@@ -1160,27 +1164,34 @@ impl Studio {
                 }
                 Ok(())
             }
-            Action::ExportGame => {
+            action @ (Action::ExportGame | Action::ExportWeb) => {
                 let scene = self.path_text.trim();
                 if scene.is_empty() {
                     self.status = Some((tr("Save the scene before exporting the game"), true));
                     return;
                 }
-                if let Err(e) = crate::export::player_beside_editor() {
-                    self.status = Some((e, true));
-                    return;
+                let target = if matches!(action, Action::ExportWeb) {
+                    Ok(Target::Web)
+                } else {
+                    crate::export::host()
+                };
+                match target.and_then(|t| crate::export::player_beside_editor(t).map(|_| t)) {
+                    Ok(target) => return self.apply(Action::Browse(Browse::Export(target))),
+                    Err(e) => self.status = Some((e, true)),
                 }
-                return self.apply(Action::Browse(Browse::Export));
+                return;
             }
-            Action::ExportTo(out) => {
+            Action::ExportTo(target, out) => {
+                let out = crate::export::with_extension(target, out);
                 let scene = PathBuf::from(self.path_text.trim());
                 let Some(root) = assets::project_root(&scene) else {
                     self.status = Some((tr("Save the scene before exporting the game"), true));
                     return;
                 };
-                match crate::export::player_beside_editor() {
+                match crate::export::player_beside_editor(target) {
                     Ok(player) => {
-                        self.exporting = Some(crate::export::start(root, player, out, &self.ctx));
+                        self.exporting =
+                            Some(crate::export::start(target, root, player, out, &self.ctx));
                         self.status = Some((tr("Exporting the game"), false));
                     }
                     Err(e) => self.status = Some((e, true)),

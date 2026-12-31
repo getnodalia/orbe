@@ -290,6 +290,7 @@ Exclusive Fullscreen	Wyłączny tryb pełnoekranowy
 Expand	Rozwiń
 Expected {}	Oczekiwano {}
 Expo	Wykładniczy
+Export for the web	Eksportuj do sieci
 Export game	Eksportuj grę
 Export the model as a .glb file, or move it into the project	Wyeksportuj model jako plik .glb lub przenieś go do projektu
 Exported {}	Wyeksportowano {}
@@ -929,6 +930,7 @@ Wait	Czekaj
 Wait time	Czas oczekiwania
 Walks	Chodzi
 Way out	Wyjście
+Web page	Strona internetowa
 Website	Strona internetowa
 What is in a cell	Co jest w komórce
 What the game prints appears here	Tutaj pojawia się to, co drukuje gra

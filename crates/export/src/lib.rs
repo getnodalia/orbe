@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Orbe's exporter (phase R8). A game's folder becomes one [`Pack`]; appending that pack to a
-//! player program (see [`embed`]) makes a single runnable file for a platform. Nothing here
+//! player program (see [`embed`]) makes a single runnable file for a platform,
+//! and writing it in the player's web page (see [`page`]) a game any browser opens. Nothing here
 //! panics: bad input, damaged packs and unwritable folders are an [`ExportError`].
 #![deny(
     clippy::unwrap_used,
@@ -14,10 +15,12 @@
 mod crc;
 pub mod embed;
 pub mod pack;
+pub mod page;
 mod target;
 
 pub use embed::{embedded_pack, export_executable};
 pub use pack::Pack;
+pub use page::export_page;
 pub use target::Target;
 
 use std::fmt;

@@ -388,6 +388,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Expand", "Expandir"),
     ("Expected {}", "Se esperaba {}"),
     ("Expo", "Exponencial"),
+    ("Export for the web", "Exportar para la web"),
     ("Export game", "Exportar juego"),
     (
         "Export the model as a .glb file, or move it into the project",
@@ -1258,6 +1259,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Wait time", "Tiempo de espera"),
     ("Walks", "Camina"),
     ("Way out", "Salida"),
+    ("Web page", "Página web"),
     ("Website", "Sitio web"),
     ("What is in a cell", "Lo que hay en una celda"),
     (

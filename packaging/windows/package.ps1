@@ -54,16 +54,20 @@ Write-Output "Orbe $Version for Windows $Arch"
 
 $Exe = Join-Path $Root "target\$Triple\release\orbe-studio.exe"
 $PlayerExe = Join-Path $Root "target\$Triple\release\orbe-player.exe"
+# The player as a web page, for games exported for the web.
+$Page = Join-Path $Root "target\release\orbe-player.html"
 if (-not $SkipBuild) {
   Push-Location $Root
   try {
+    # Before RUSTFLAGS is set: its Windows option means nothing to WebAssembly.
+    Invoke-Native 'orbe-page' { cargo run --locked -p orbe-page -- $Page }
     $env:RUSTFLAGS = '-C target-feature=+crt-static'
     Invoke-Native "cargo build ($Triple)" {
       cargo build --release --locked --target $Triple -p orbe-studio -p orbe-player
     }
   } finally { Pop-Location }
 }
-foreach ($f in $Exe, $PlayerExe) { if (-not (Test-Path $f)) { throw "$f is missing" } }
+foreach ($f in $Exe, $PlayerExe, $Page) { if (-not (Test-Path $f)) { throw "$f is missing" } }
 
 # Check both binaries' PE headers before packaging. Machine (COFF header) must match -Arch, so an
 # x64 build can never ship labelled arm64. Subsystem (optional header): 2 = Windows GUI, so no
@@ -86,6 +90,7 @@ New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 Copy-Item $Exe (Join-Path $Stage 'orbe.exe')
 # The editor exports games by copying the player that sits beside it.
 Copy-Item $PlayerExe (Join-Path $Stage 'orbe-player.exe')
+Copy-Item $Page (Join-Path $Stage 'orbe-player.html')
 foreach ($f in 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') { Copy-Item (Join-Path $Root $f) $Stage }
 
 & (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'orbe.exe') (Join-Path $Stage 'orbe-player.exe')

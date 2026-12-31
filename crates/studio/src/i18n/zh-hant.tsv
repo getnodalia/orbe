@@ -290,6 +290,7 @@ Exclusive Fullscreen	獨佔全螢幕
 Expand	展開
 Expected {}	預期為 {}
 Expo	指數
+Export for the web	匯出為網頁版
 Export game	匯出遊戲
 Export the model as a .glb file, or move it into the project	將模型匯出為 .glb 檔案，或將其移入專案
 Exported {}	已匯出 {}
@@ -929,6 +930,7 @@ Wait	等待
 Wait time	等待時間
 Walks	行走
 Way out	出口
+Web page	網頁
 Website	網站
 What is in a cell	儲存格中的內容
 What the game prints appears here	遊戲輸出的內容會顯示在這裡

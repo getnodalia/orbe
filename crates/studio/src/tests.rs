@@ -1036,6 +1036,13 @@ fn exporting_needs_a_saved_scene_and_the_player_and_says_which_is_missing() {
         is_error && message.starts_with("The player is missing"),
         "{message}"
     );
+    // The same for a web page, whose player is a page of its own.
+    s.apply(Action::ExportWeb);
+    let (message, is_error) = s.status().unwrap();
+    assert!(
+        is_error && message.ends_with("orbe-player.html"),
+        "{message}"
+    );
 }
 
 #[test]

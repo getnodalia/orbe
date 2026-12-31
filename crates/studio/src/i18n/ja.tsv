@@ -290,6 +290,7 @@ Exclusive Fullscreen	排他的フルスクリーン
 Expand	展開
 Expected {}	{}が必要です
 Expo	指数
+Export for the web	ウェブ用にエクスポート
 Export game	ゲームをエクスポート
 Export the model as a .glb file, or move it into the project	モデルを.glbファイルとしてエクスポートするか、プロジェクトに移動
 Exported {}	{}をエクスポートしました
@@ -929,6 +930,7 @@ Wait	待機
 Wait time	待ち時間
 Walks	歩行
 Way out	出口
+Web page	ウェブページ
 Website	ウェブサイト
 What is in a cell	セルの中身
 What the game prints appears here	ゲームの出力がここに表示されます

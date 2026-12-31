@@ -33,6 +33,8 @@ SHORT_VERSION="${VERSION%%-*}"
 WORK="$ROOT/dist-work/macos-package"
 APP="$WORK/Orbe.app"
 DMG="$DIST/orbe-$VERSION-macos-$ARCH.dmg"
+# The player as a web page, for games exported for the web (cargo run -p orbe-page).
+PAGE="$ROOT/target/release/orbe-player.html"
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 [[ "$IDENTITY" = "-" ]] && warn "macOS: ad-hoc signing; the app is not notarized"
 
@@ -41,7 +43,9 @@ echo "==> Orbe $VERSION for macOS ($ARCH)"
 # ---- the executable ----------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
   for a in "${ARCHES[@]}"; do "$HERE/build.sh" "$a"; done
+  (cd "$ROOT" && cargo run --locked -p orbe-page -- "$PAGE")
 fi
+test -s "$PAGE" || { echo "error: $PAGE is missing" >&2; exit 1; }
 rm -rf "$WORK"
 mkdir -p "$WORK"
 # One universal binary each for the editor (Orbe) and the player exported games carry.
@@ -65,6 +69,7 @@ echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/Orbe" "$WORK/orbe-player" "$APP/Contents/MacOS/"
 cp "$HERE/Orbe.icns" "$APP/Contents/Resources/Orbe.icns"
+cp "$PAGE" "$APP/Contents/Resources/orbe-player.html"
 cp "$ROOT/LICENSE.txt" "$ROOT/COPYRIGHT.txt" "$ROOT/NOTICE" "$APP/Contents/Resources/"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
   -e "s/@BUILD_SHA@/${ORBE_BUILD_SHA:-unknown}/g" \

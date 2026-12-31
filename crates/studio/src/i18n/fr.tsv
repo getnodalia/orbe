@@ -290,6 +290,7 @@ Exclusive Fullscreen	Plein écran exclusif
 Expand	Étendre
 Expected {}	Attendu : {}
 Expo	Exponentiel
+Export for the web	Exporter pour le web
 Export game	Exporter le jeu
 Export the model as a .glb file, or move it into the project	Exporter le modèle en fichier .glb, ou le déplacer dans le projet
 Exported {}	{} exporté
@@ -929,6 +930,7 @@ Wait	Attendre
 Wait time	Temps d'attente
 Walks	Marche
 Way out	Sortie
+Web page	Page web
 Website	Site web
 What is in a cell	Ce que contient une cellule
 What the game prints appears here	Ce que le jeu affiche apparaît ici

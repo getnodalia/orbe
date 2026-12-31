@@ -73,7 +73,7 @@ jobs:
           test -s "docs/release-notes/$TAG.md" || { echo "::error::docs/release-notes/$TAG.md is missing or empty"; exit 1; }
 
       - name: Stable Rust
-        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable && rustup target add wasm32-unknown-unknown
 
       - name: Packaging tools
         run: |

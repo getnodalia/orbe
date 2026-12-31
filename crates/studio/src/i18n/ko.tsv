@@ -290,6 +290,7 @@ Exclusive Fullscreen	배타적 전체 화면
 Expand	확장
 Expected {}	{} 예상됨
 Expo	지수
+Export for the web	웹용으로 내보내기
 Export game	게임 내보내기
 Export the model as a .glb file, or move it into the project	모델을 .glb 파일로 내보내거나 프로젝트로 옮기기
 Exported {}	{} 내보냄
@@ -929,6 +930,7 @@ Wait	대기
 Wait time	대기 시간
 Walks	걷기
 Way out	출구
+Web page	웹 페이지
 Website	웹사이트
 What is in a cell	칸에 있는 것
 What the game prints appears here	게임이 출력하는 내용이 여기에 표시됩니다

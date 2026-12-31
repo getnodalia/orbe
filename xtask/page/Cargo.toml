@@ -1,0 +1,19 @@
+[package]
+name = "orbe-page"
+description = "Makes the player's web page, which exported games are written in"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+orbe-export = { path = "../../crates/export" }
+flate2 = "1"
+# Writes the script a browser loads the player with. It has to be the version of `wasm-bindgen`
+# the player is built with, exactly.
+wasm-bindgen-cli-support = "=0.2.130"
+
+[lints]
+workspace = true

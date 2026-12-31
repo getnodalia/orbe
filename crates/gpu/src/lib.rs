@@ -58,7 +58,8 @@ impl Renderer {
     /// call with a window open: it never touches OpenGL, where a second context can abort the
     /// process, and a panic while probing the adapters is the same as having none.
     pub fn open(self) -> Option<Gpu> {
-        if self == Renderer::Cpu {
+        // In a page the device is asked for before the game starts, and shared with it.
+        if self == Renderer::Cpu || cfg!(target_arch = "wasm32") {
             return None;
         }
         std::panic::catch_unwind(|| Gpu::new_native().ok())
@@ -80,6 +81,24 @@ impl Renderer {
             Some(wgpu::DeviceType::Cpu) => self == Renderer::Gpu,
             found => found.is_some(),
         }
+    }
+}
+
+/// Waits for what the device says about a finished piece of work.
+#[cfg(not(target_arch = "wasm32"))]
+fn verdict(told: impl std::future::Future<Output = Option<wgpu::Error>>) -> Option<wgpu::Error> {
+    pollster::block_on(told)
+}
+
+/// A page cannot wait. WebGL answers at once; WebGPU answers after the frame, too late to draw it
+/// another way, so its complaint goes to the browser's console and the frame counts as drawn.
+#[cfg(target_arch = "wasm32")]
+fn verdict(told: impl std::future::Future<Output = Option<wgpu::Error>>) -> Option<wgpu::Error> {
+    let mut told = std::pin::pin!(told);
+    let mut nobody = std::task::Context::from_waker(std::task::Waker::noop());
+    match told.as_mut().poll(&mut nobody) {
+        std::task::Poll::Ready(error) => error,
+        std::task::Poll::Pending => None,
     }
 }
 
@@ -262,7 +281,7 @@ impl Gpu {
             adapter_name,
             software,
         };
-        match pollster::block_on(invalid.pop()) {
+        match verdict(invalid.pop()) {
             Some(error) => Err(GpuError::Device(error.to_string())),
             None => Ok(gpu),
         }
@@ -274,10 +293,7 @@ impl Gpu {
         let invalid = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let memory = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
         let done = work();
-        let failed = [
-            pollster::block_on(memory.pop()),
-            pollster::block_on(invalid.pop()),
-        ];
+        let failed = [verdict(memory.pop()), verdict(invalid.pop())];
         if let Some(error) = failed.into_iter().flatten().next() {
             *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Default::default();
             *self.pictures.lock().unwrap_or_else(PoisonError::into_inner) = Default::default();

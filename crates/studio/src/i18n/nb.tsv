@@ -290,6 +290,7 @@ Exclusive Fullscreen	Eksklusiv fullskjerm
 Expand	Utvid
 Expected {}	Forventet {}
 Expo	Eksponentiell
+Export for the web	Eksporter for nettet
 Export game	Eksporter spill
 Export the model as a .glb file, or move it into the project	Eksporter modellen som en .glb-fil, eller flytt den inn i prosjektet
 Exported {}	{} eksportert
@@ -929,6 +930,7 @@ Wait	Vent
 Wait time	Ventetid
 Walks	Går
 Way out	Utgang
+Web page	Nettside
 Website	Nettsted
 What is in a cell	Hva som er i en celle
 What the game prints appears here	Det spillet skriver ut vises her

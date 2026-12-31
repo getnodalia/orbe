@@ -13,6 +13,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Personajes que avanzan con sus propios pasos.** Elige el hueso que lleva al modelo y recorrerá el mismo suelo que su animación, sin que los pies patinen; un cuerpo con guion también puede seguir ese paso.
 - **Estados de animación.** Un personaje pasa solo de quieto a andar, correr o saltar según lo que hace, sin guion. Se dibujan en el editor como cajas unidas por flechas, cada una con sus condiciones, y al jugar se ve en cuál está.
 - **Varios objetos a la vez.** Elige varios con Ctrl+clic o con un recuadro (en 3D, Ctrl+arrastrar) y muévelos, gíralos o estíralos juntos en 3D; lo que cambias en el inspector llega a todos, y cada uno conserva lo que no tocas. La tecla F lleva la vista 3D a lo elegido.
+- **Juegos en la web.** «Juego ▸ Exportar para la web» guarda el juego entero en una sola página `.html`, que se abre con un doble clic o se sube a cualquier sitio; ocupa unos 4 MB más lo que pese el juego. Funcionan el teclado, el ratón, el sonido y las partidas guardadas.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
 - **Más formas 3D.** Conos, anillos y prismas, junto a los cubos, esferas y cilindros.
@@ -35,7 +36,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 ### Notas
 
 - **No es compatible con los proyectos de Orbe 0.6 tal cual.** Las escenas `.tscn`, `.scn`, `.tres` y `.res` se importan, pero no se ejecutan sus scripts GDScript ni C#, ni sus shaders. Guarda una copia y quédate en 0.6 si tu proyecto depende de ellos.
-- Solo exporta para el sistema en el que se ejecuta el editor: no hay exportación web, Android ni iOS.
+- Exporta para la web y para el sistema en el que se ejecuta el editor, no para Android ni iOS. La página web solo se ha probado en Chromium, y en ella no funciona el multijugador.
 - El renderizado es mucho más sencillo, los mandos no vibran y no hay FBX.
 - En Windows ya no se instala `orbe.console.exe`, y las asociaciones son `.orb`, `.orbe`, `.scn` y `.tscn`.
 
@@ -50,6 +51,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Characters that walk with their own steps.** Pick the bone that carries a model and it covers the ground its animation does, so its feet do not slide; a body with a script can take that pace too.
 - **Animation states.** A character goes from standing to walking, running or jumping by what it does, with no script. They are drawn in the editor as boxes joined by arrows, each with its conditions, and the current one is lit while playing.
 - **Several objects at once.** Pick several with Ctrl+click or a box (Ctrl+drag in 3D) and move, turn or stretch them together in 3D; what you change in the inspector reaches all of them, and each keeps what you did not touch. The F key brings the 3D view to what is picked.
+- **Games on the web.** Game ▸ Export for the web saves the whole game as a single `.html` page, which opens with a double click or goes on any site; it takes about 4 MB and the game's own size. Keyboard, mouse, sound and saves work.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
 - **More 3D shapes.** Cones, rings and prisms, next to cubes, spheres and cylinders.
@@ -72,6 +74,6 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 ### Notes
 
 - **Orbe 0.6 projects do not work as they are.** `.tscn`, `.scn`, `.tres` and `.res` scenes are imported, but their GDScript and C# scripts and their shaders do not run. Keep a copy, and stay on 0.6 if your project depends on them.
-- Games are exported only for the system the editor runs on: no web, Android or iOS export.
+- Games are exported for the web and for the system the editor runs on, not for Android or iOS. The web page has been checked in Chromium only, and multiplayer does not work in it.
 - The renderer is much simpler, gamepads have no vibration and there is no FBX.
 - On Windows `orbe.console.exe` is gone, and the file associations are `.orb`, `.orbe`, `.scn` and `.tscn`.

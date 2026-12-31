@@ -290,6 +290,7 @@ Exclusive Fullscreen	Изключителен цял екран
 Expand	Разширяване
 Expected {}	Очаквано: {}
 Expo	Експоненциално
+Export for the web	Експорт за уеб
 Export game	Експорт на играта
 Export the model as a .glb file, or move it into the project	Експортирай модела като .glb файл или го премести в проекта
 Exported {}	Експортирано: {}
@@ -929,6 +930,7 @@ Wait	Изчакай
 Wait time	Време на изчакване
 Walks	Ходи
 Way out	Изход
+Web page	Уеб страница
 Website	Уебсайт
 What is in a cell	Какво има в клетката
 What the game prints appears here	Тук се показва това, което играта извежда

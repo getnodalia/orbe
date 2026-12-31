@@ -86,14 +86,7 @@ impl Requests {
         if self.pending >= MAX_PENDING {
             return Err("too many requests at once".to_string());
         }
-        let send = self.send.clone();
-        std::thread::Builder::new()
-            .name("orbe-http".to_string())
-            .spawn(move || {
-                // Nobody waits for it once the game is over.
-                let _ = send.send((id, fetch(&request)));
-            })
-            .map_err(|e| e.to_string())?;
+        run(id, request, self.send.clone())?;
         self.pending += 1;
         Ok(())
     }
@@ -106,6 +99,55 @@ impl Requests {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+use crate::page::run;
+
+/// Makes the request on a thread of its own.
+#[cfg(not(target_arch = "wasm32"))]
+fn run(id: u64, request: Request, send: Sender<(u64, Reply)>) -> Result<(), String> {
+    std::thread::Builder::new()
+        .name("orbe-http".to_string())
+        .spawn(move || {
+            // Nobody waits for it once the game is over.
+            let _ = send.send((id, fetch(&request)));
+        })
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+impl Request {
+    /// How long it may take.
+    pub(crate) fn patience(&self) -> Duration {
+        Duration::try_from_secs_f64(self.timeout)
+            .ok()
+            .filter(|t| !t.is_zero())
+            .unwrap_or(TIMEOUT)
+    }
+
+    /// The method it uses.
+    pub(crate) fn verb(&self) -> &str {
+        self.method.as_deref().unwrap_or(match self.body {
+            Some(_) => "POST",
+            None => "GET",
+        })
+    }
+
+    /// Whether it has something to send and does not say what it is, which is then JSON.
+    pub(crate) fn is_plain_json(&self) -> bool {
+        let typed = |(name, _): &(String, String)| name.eq_ignore_ascii_case("content-type");
+        self.body.is_some() && !self.headers.iter().any(typed)
+    }
+
+    /// Most bytes of its reply.
+    pub(crate) fn most(&self) -> u64 {
+        match self.limit {
+            0 => MAX_BODY,
+            n => n.min(MAX_BODY),
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn fetch(request: &Request) -> Reply {
     ask(request).unwrap_or_else(|why| Reply {
         ok: false,
@@ -114,27 +156,19 @@ fn fetch(request: &Request) -> Reply {
     })
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn ask(request: &Request) -> Result<Reply, ureq::Error> {
-    let timeout = Duration::try_from_secs_f64(request.timeout)
-        .ok()
-        .filter(|t| !t.is_zero())
-        .unwrap_or(TIMEOUT);
     let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(timeout))
+        .timeout_global(Some(request.patience()))
         .max_redirects(request.redirects)
         // A 404 is an answer the game may want to read.
         .http_status_as_error(false)
         .build()
         .into();
-    let method = request.method.as_deref().unwrap_or(match request.body {
-        Some(_) => "POST",
-        None => "GET",
-    });
     let mut asked = ureq::http::Request::builder()
-        .method(method)
+        .method(request.verb())
         .uri(&request.url);
-    let typed = |(name, _): &(String, String)| name.eq_ignore_ascii_case("content-type");
-    if request.body.is_some() && !request.headers.iter().any(typed) {
+    if request.is_plain_json() {
         asked = asked.header("content-type", "application/json");
     }
     // A name or value with a line break in it is refused here.
@@ -145,14 +179,10 @@ fn ask(request: &Request) -> Result<Reply, ureq::Error> {
         Some(body) => agent.run(asked.body(body.as_str())?)?,
         None => agent.run(asked.body(())?)?,
     };
-    let limit = match request.limit {
-        0 => MAX_BODY,
-        n => n.min(MAX_BODY),
-    };
     let bytes = response
         .body_mut()
         .with_config()
-        .limit(limit)
+        .limit(request.most())
         .read_to_vec()?;
     Ok(Reply {
         ok: true,

@@ -91,7 +91,7 @@ jobs:
           rustup toolchain install stable --profile minimal --no-self-update
           rustup default stable
           $target = switch ($env:ARCH) { 'x64' { 'x86_64-pc-windows-msvc' } 'x86' { 'i686-pc-windows-msvc' } 'arm64' { 'aarch64-pc-windows-msvc' } }
-          rustup target add $target
+          rustup target add $target wasm32-unknown-unknown
 
       - name: WiX
         shell: pwsh
@@ -163,7 +163,7 @@ jobs:
           if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "install failed: $($p.ExitCode)" }
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Nodalia\Orbe'
           Get-ChildItem $dir | Format-Table Name, Length
-          foreach ($f in 'orbe.exe', 'orbe-player.exe', 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') {
+          foreach ($f in 'orbe.exe', 'orbe-player.exe', 'orbe-player.html', 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "the MSI did not install $f" }
           }
           $installed = & (Join-Path $dir 'orbe.exe') --version | Out-String

@@ -290,6 +290,7 @@ Exclusive Fullscreen	מסך מלא בלעדי
 Expand	הרחבה
 Expected {}	צפוי: {}
 Expo	מעריכי
+Export for the web	ייצוא לאינטרנט
 Export game	ייצוא המשחק
 Export the model as a .glb file, or move it into the project	ייצוא המודל כקובץ .glb, או העברה אליו לתוך הפרויקט
 Exported {}	יוצא: {}
@@ -929,6 +930,7 @@ Wait	המתנה
 Wait time	זמן המתנה
 Walks	הולך
 Way out	מוצא
+Web page	דף אינטרנט
 Website	אתר אינטרנט
 What is in a cell	מה יש בתא
 What the game prints appears here	מה שהמשחק מדפיס מופיע כאן

@@ -2,6 +2,7 @@
 //! Asking the person for a scene file with the system's own dialog, without freezing the editor.
 
 use egui::Context;
+use orbe_export::Target;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 
@@ -12,8 +13,8 @@ pub enum Browse {
     Open,
     /// Pick where to save the scene.
     Save,
-    /// Pick where to write the exported game.
-    Export,
+    /// Pick where to write the game exported for this platform.
+    Export(Target),
     /// Pick a 3D model to put in the scene.
     Model,
     /// A scene to put inside the open one.
@@ -38,7 +39,9 @@ pub fn system() -> Launcher {
                     if kind == Browse::Model {
                         dialog =
                             dialog.add_filter(crate::i18n::tr("3D model"), &["glb", "gltf", "obj"]);
-                    } else if kind != Browse::Export {
+                    } else if kind == Browse::Export(Target::Web) {
+                        dialog = dialog.add_filter(crate::i18n::tr("Web page"), &["html"]);
+                    } else if !matches!(kind, Browse::Export(_)) {
                         let extensions: &[&str] = if kind == Browse::Save {
                             &[orbe_scene::EXTENSION]
                         } else {
@@ -58,11 +61,11 @@ pub fn system() -> Launcher {
                     let chosen = match kind {
                         Browse::Open | Browse::Model | Browse::Instance => dialog.pick_file(),
                         Browse::Save => dialog.set_file_name("scene.orb").save_file(),
-                        Browse::Export => {
+                        Browse::Export(target) => {
                             let root = near.as_deref().and_then(crate::assets::project_root);
                             let name = root.map_or_else(
-                                || "game".to_string(),
-                                |r| crate::export::suggested_name(&r),
+                                || target.game_file(""),
+                                |r| crate::export::suggested_name(&r, target),
                             );
                             dialog.set_file_name(name).save_file()
                         }

@@ -24,6 +24,8 @@ orbe-navigation = { path = "../navigation" }
 orbe-net = { path = "../net" }
 orbe-audio = { path = "../audio" }
 orbe-classes = { path = "../classes" }
+# The clock: the system's own, and the browser's in a page.
+web-time = "1"
 
 [dev-dependencies]
 orbe-import = { path = "../import" }

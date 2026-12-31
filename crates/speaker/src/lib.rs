@@ -6,7 +6,8 @@
 //! standard input of a small system player (`paplay`, which PipeWire's pulse layer also
 //! provides, or `aplay`); on Windows and macOS it feeds the default output device. The game
 //! never waits for the disk, the decoder or the sound card, and an output that blocks only
-//! blocks that thread. A sound is a file on disk or bytes the caller already holds (an exported
+//! blocks that thread. In a web page there are no threads: [`Speaker::pump`] mixes a little ahead
+//! on every frame and hands it to the page's audio context. A sound is a file on disk or bytes the caller already holds (an exported
 //! game keeps its sounds in its pack).
 #![deny(
     clippy::unwrap_used,
@@ -20,17 +21,24 @@
 #[cfg(any(windows, target_os = "macos"))]
 mod device;
 mod feed;
+#[cfg(target_arch = "wasm32")]
+mod page;
 
 pub use orbe_audio::Effect;
 use orbe_audio::{Mixer, Sound};
 use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::io::Write;
 use std::path::PathBuf;
+#[cfg(not(target_arch = "wasm32"))]
 use std::process::{Child, Command as Process, Stdio};
-use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::mpsc::{channel, TryRecvError};
+use std::sync::mpsc::{Receiver, Sender};
 use std::sync::Arc;
 
 /// The rate the mixer and the player work at.
+#[cfg(not(target_arch = "wasm32"))]
 const RATE: u32 = 48_000;
 /// Frames mixed and written at a time (about 21 ms).
 const BLOCK: usize = 1024;
@@ -101,6 +109,8 @@ pub struct Speaker {
     problems: Receiver<String>,
     /// What was last asked to be held, so that asking again says nothing.
     held: std::sync::Mutex<Vec<String>>,
+    #[cfg(target_arch = "wasm32")]
+    page: std::cell::RefCell<page::Page>,
 }
 
 fn load(source: &Source) -> Result<Sound, String> {
@@ -123,7 +133,7 @@ fn load(source: &Source) -> Result<Sound, String> {
 }
 
 /// The programs that can play raw float stereo from their standard input, with their arguments.
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_arch = "wasm32")))]
 fn players() -> Vec<(&'static str, Vec<&'static str>)> {
     vec![
         (
@@ -145,17 +155,20 @@ fn players() -> Vec<(&'static str, Vec<&'static str>)> {
 }
 
 /// Where the mixed blocks of stereo frames go.
+#[cfg(not(target_arch = "wasm32"))]
 trait Sink {
     /// Writes a block, waiting while the output is full; `false` once it takes no more.
     fn write(&mut self, block: &[f32]) -> bool;
 }
 
 /// A player program's standard input, stopped with the sink.
+#[cfg(not(target_arch = "wasm32"))]
 struct Pipe {
     child: Child,
     bytes: Vec<u8>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Sink for Pipe {
     fn write(&mut self, block: &[f32]) -> bool {
         self.bytes.clear();
@@ -169,6 +182,7 @@ impl Sink for Pipe {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for Pipe {
     fn drop(&mut self) {
         drop(self.child.stdin.take());
@@ -177,68 +191,81 @@ impl Drop for Pipe {
     }
 }
 
-fn run(
-    commands: Receiver<Command>,
-    problems: Sender<String>,
-    mut mixer: Mixer,
-    out: &mut dyn Sink,
-) {
-    let mut cache: HashMap<String, Arc<Sound>> = HashMap::new();
-    let mut block = vec![0.0f32; BLOCK * 2];
-    let mut play = |mixer: &mut Mixer, command: Command| {
+/// The mixer and the sounds it has already read.
+struct Desk {
+    mixer: Mixer,
+    cache: HashMap<String, Arc<Sound>>,
+}
+
+impl Desk {
+    fn new(rate: u32) -> Option<Desk> {
+        Some(Desk {
+            mixer: Mixer::new(rate)?,
+            cache: HashMap::new(),
+        })
+    }
+
+    /// Does what the game asked for; a sound that cannot be read is the error, as `name: why`.
+    fn obey(&mut self, command: Command) -> Result<(), String> {
         let (source, how) = match command {
             Command::Play { source, how } => (source, how),
             Command::Bus(name, volume) => {
-                mixer.set_bus(&name, volume);
-                return;
+                self.mixer.set_bus(&name, volume);
+                return Ok(());
             }
             Command::BusEffect(name, effect, value) => {
-                mixer.set_effect(&name, effect, value);
-                return;
+                self.mixer.set_effect(&name, effect, value);
+                return Ok(());
             }
             Command::Hold(tags) => {
-                mixer.hold(&tags);
-                return;
+                self.mixer.hold(&tags);
+                return Ok(());
             }
         };
         let name = source.name();
-        let sound = match cache.get(&name) {
+        let sound = match self.cache.get(&name) {
             Some(sound) => Arc::clone(sound),
-            None => match load(&source) {
-                Ok(sound) => {
-                    let sound = Arc::new(sound);
-                    if cache.len() < MAX_CACHED {
-                        cache.insert(name, Arc::clone(&sound));
-                    }
-                    sound
+            None => {
+                let sound = Arc::new(load(&source).map_err(|e| format!("{name}: {e}"))?);
+                if self.cache.len() < MAX_CACHED {
+                    self.cache.insert(name, Arc::clone(&sound));
                 }
-                Err(e) => {
-                    let _ = problems.send(format!("{name}: {e}"));
-                    return;
-                }
-            },
+                sound
+            }
         };
+        let mixer = &mut self.mixer;
         if let Some(voice) = mixer.play(sound, how.volume, how.pan, how.pitch, how.looping) {
             mixer.route(voice, &how.bus);
             mixer.tag(voice, &how.tag);
         }
+        Ok(())
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn run(commands: Receiver<Command>, problems: Sender<String>, mut desk: Desk, out: &mut dyn Sink) {
+    let mut block = vec![0.0f32; BLOCK * 2];
+    let obey = |desk: &mut Desk, command: Command| {
+        if let Err(problem) = desk.obey(command) {
+            let _ = problems.send(problem);
+        }
     };
     'run: loop {
-        if mixer.is_idle() {
+        if desk.mixer.is_idle() {
             // Nothing to hear: wait for the next request instead of writing silence.
             match commands.recv() {
-                Ok(command) => play(&mut mixer, command),
+                Ok(command) => obey(&mut desk, command),
                 Err(_) => break,
             }
         }
         loop {
             match commands.try_recv() {
-                Ok(command) => play(&mut mixer, command),
+                Ok(command) => obey(&mut desk, command),
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => break 'run,
             }
         }
-        mixer.mix(&mut block);
+        desk.mixer.mix(&mut block);
         if !out.write(&block) {
             break;
         }
@@ -256,7 +283,7 @@ impl Speaker {
         device::open()
     }
 
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_os = "macos", target_arch = "wasm32")))]
     fn system() -> Result<Speaker, String> {
         if !cfg!(target_os = "linux") {
             return Err("sound is not played on this system yet".into());
@@ -269,7 +296,20 @@ impl Speaker {
         Err("no sound player found (install paplay or aplay)".into())
     }
 
+    #[cfg(target_arch = "wasm32")]
+    fn system() -> Result<Speaker, String> {
+        page::open()
+    }
+
+    /// Keeps the sound going in a web page; to be called once a frame. Elsewhere a thread does it
+    /// and this does nothing.
+    pub fn pump(&self) {
+        #[cfg(target_arch = "wasm32")]
+        self.page.borrow_mut().pump();
+    }
+
     /// Writes the mix to the standard input of `program` run with `args`.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn through(program: &str, args: &[&str]) -> Result<Speaker, String> {
         let child = Process::new(program)
             .args(args)
@@ -287,8 +327,8 @@ impl Speaker {
                     child,
                     bytes: Vec::with_capacity(BLOCK * 8),
                 };
-                if let Some(mixer) = Mixer::new(RATE) {
-                    run(command_rx, problem_tx, mixer, &mut pipe);
+                if let Some(desk) = Desk::new(RATE) {
+                    run(command_rx, problem_tx, desk, &mut pipe);
                 }
             })
             .map_err(|e| e.to_string())?;

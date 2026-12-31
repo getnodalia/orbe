@@ -290,6 +290,7 @@ Exclusive Fullscreen	ექსკლუზიური სრული ეკრ
 Expand	გაფართოება
 Expected {}	მოსალოდნელია {}
 Expo	ექსპონენციალური
+Export for the web	ექსპორტი ვებისთვის
 Export game	თამაშის ექსპორტი
 Export the model as a .glb file, or move it into the project	მოდელის ექსპორტი .glb ფაილად ან პროექტში გადატანა
 Exported {}	ექსპორტირებულია {}
@@ -929,6 +930,7 @@ Wait	ლოდინი
 Wait time	ლოდინის დრო
 Walks	დადის
 Way out	გასასვლელი
+Web page	ვებგვერდი
 Website	ვებსაიტი
 What is in a cell	რა არის უჯრაში
 What the game prints appears here	აქ გამოჩნდება თამაშის მიერ დაბეჭდილი

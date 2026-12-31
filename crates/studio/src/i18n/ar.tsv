@@ -290,6 +290,7 @@ Exclusive Fullscreen	ملء الشاشة الحصري
 Expand	توسيع
 Expected {}	متوقع {}
 Expo	أسّي
+Export for the web	تصدير للويب
 Export game	تصدير اللعبة
 Export the model as a .glb file, or move it into the project	صدّر النموذج كملف .glb، أو انقله إلى المشروع
 Exported {}	صُدِّر {}
@@ -929,6 +930,7 @@ Wait	انتظار
 Wait time	وقت الانتظار
 Walks	يمشي
 Way out	المخرج
+Web page	صفحة ويب
 Website	موقع إلكتروني
 What is in a cell	ما يوجد في الخلية
 What the game prints appears here	يظهر هنا ما تطبعه اللعبة

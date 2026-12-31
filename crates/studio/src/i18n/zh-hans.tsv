@@ -290,6 +290,7 @@ Exclusive Fullscreen	独占全屏
 Expand	展开
 Expected {}	应为 {}
 Expo	指数
+Export for the web	导出为网页版
 Export game	导出游戏
 Export the model as a .glb file, or move it into the project	将模型导出为 .glb 文件，或将其移入项目
 Exported {}	已导出 {}
@@ -929,6 +930,7 @@ Wait	等待
 Wait time	等待时间
 Walks	行走
 Way out	出口
+Web page	网页
 Website	网站
 What is in a cell	单元格中的内容
 What the game prints appears here	游戏输出的内容显示在这里

@@ -3,19 +3,23 @@
 //!
 //! With a graphics card, the window and the engine use the same device (Vulkan, Metal or Direct3D
 //! 12) and each picture goes from one to the other without leaving the card. Without one, the
-//! window uses OpenGL and the processor draws. Whatever the card refuses, the processor draws.
+//! window uses OpenGL and the processor draws. Whatever the card refuses, the processor draws. In a
+//! web page the device is WebGL.
 
 use eframe::egui_wgpu::RenderState;
 use egui::{ColorImage, Context, TextureHandle, TextureId, TextureOptions};
 use orbe_gpu::{Gpu, Picture, Renderer, Subject};
 use orbe_math::Color;
 use orbe_render::{Font, Image, Textures};
+#[cfg(not(target_arch = "wasm32"))]
 use std::cell::Cell;
+#[cfg(not(target_arch = "wasm32"))]
 use std::rc::Rc;
 use std::sync::OnceLock;
 
 /// Opens a window titled `title` with the graphics `choice` asks for, and OpenGL when they cannot
 /// be used. `create` is called once.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run(
     title: &str,
     choice: Renderer,
