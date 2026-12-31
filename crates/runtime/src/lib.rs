@@ -63,6 +63,7 @@ mod solids;
 mod sound;
 mod space;
 mod spawning;
+mod states;
 mod tiles;
 mod timers;
 mod touch;
@@ -97,6 +98,7 @@ pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
+pub use states::{Ask, Change, State, States, Test, GIVEN, MAX_STATES, STATE, STATES};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 use timers::Timers;
@@ -1634,5 +1636,7 @@ mod physics3d_tests;
 mod physics_tests;
 #[cfg(test)]
 mod spawning_tests;
+#[cfg(test)]
+mod states_tests;
 #[cfg(test)]
 mod tests;

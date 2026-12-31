@@ -18,6 +18,7 @@
 8× (Slowest)	8×（最慢）
 A body or area comes into this area	物体或区域进入此区域
 A body or area leaves this area	物体或区域离开此区域
+A character that stands, walks, runs and jumps by itself, by how it moves	能根据移动自己站立、行走、奔跑和跳跃的角色
 A direction from four actions	四个动作中的一个方向
 A filter, echo or reverb on a bus	总线上的滤波、回声或混响
 A link of this text is clicked	点击此文本中的链接
@@ -63,11 +64,13 @@ Anchors	锚点
 Angle	角度
 Animating	动画中
 Animation	动画
+Animation states	动画状态
 Another player joins	另一名玩家加入
 Another player leaves	另一名玩家离开
 Another scene…	其他场景…
 Another tab is shown	显示另一个标签页
 Any	任意
+Any state	任意状态
 Appearance	外观
 Application Menu	应用程序菜单
 Arbitrary	任意
@@ -78,6 +81,7 @@ Arrow	箭头
 Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
 Assistant	助手
+At its end	播放结束时
 At rest	静止
 At the end	在末尾
 At the end and expand	在末尾并扩展
@@ -129,6 +133,7 @@ Braking over life	随生命减速
 Busy	忙碌
 Button Press	按钮按下
 Button Release	按钮释放
+By	依据
 Call a function	调用函数
 Call a function later	稍后调用函数
 Call a function of another script	调用其他脚本的函数
@@ -183,6 +188,7 @@ Colours over life	生命周期颜色
 Columns	列
 Combine	合并
 Combine-Replace	合并替换
+Condition	条件
 Cone	圆锥
 Cone (Local)	圆锥体（局部）
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	默认
 Deferred	延迟
 Delete	删除
 Delete animation	删除动画
+Delete arrow	删除箭头
 Delete key	删除关键帧
+Delete state	删除状态
 Dependencies	依赖项
 Depth	深度
 Desktop	桌面
@@ -335,6 +343,7 @@ Friction	摩擦
 From	从
 From -1 to 1 between two actions	两个动作之间从 -1 到 1
 From the bone	起始骨骼
+From, to	从，到
 Frozen	冻结
 Frustum	截头棱锥体
 Full	完整
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（从左到右）
 Glyphs (Right-to-Left)	字形（从右到左）
 Go to another scene	转到另一个场景
+Goes to…	转到…
 Gravity	重力
 Green	绿色
 Grid	网格
@@ -402,6 +412,7 @@ Inverse	反向
 Inverse Square	平方反比
 Is on	已开启
 It cannot be moved there	无法移动到那里
+It never happens by itself: give it a condition or let it wait for the end.	它不会自行发生：请添加条件，或让它等到结束。
 Join the game of a host	加入某个主机的游戏
 Joining the host did not work	加入主机失败
 Joint	关节
@@ -417,6 +428,7 @@ Keep Size	保持大小
 Keep Width	保持宽度
 Keep the banner on screen	让横幅保持在屏幕上
 KeepActive	KeepActive
+Keeps step	保持步伐
 Keyboard shortcuts	键盘快捷键
 Kind	类型
 Kinematic	运动学
@@ -460,6 +472,7 @@ Main Thread	主线程
 Main menu	主菜单
 Main scene	主场景
 Make Static	设为静态
+Make states from its animations	用动画创建状态
 Margin	边距
 Mass	质量
 Material	材质
@@ -511,6 +524,7 @@ New piece	新建部件
 New scene based on this one	基于此场景新建场景
 New script	新建脚本
 Next Frame	下一帧
+No animation	无动画
 No errors	没有错误
 No node matches	没有匹配的节点
 No variables here	此处没有变量
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D 簇
 On	开
 On Hover	悬停时
 On contact	接触时
+On the floor	在地面上
 On top	叠加在上
 Once	一次
 Once (Fast)	一次（快）
 One	一
 One floor down (Page Down)	下一层 (Page Down)
 One floor up (Page Up)	上一层 (Page Up)
+One of a script…	脚本中的值…
 One shot	单次
 One way	单向
 Only the view	仅视图
@@ -586,6 +602,7 @@ Perspective	透视
 Phone	手机
 Physics	物理
 Pick a node in the scene or in the view	在场景或视图中选择一个节点
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	选择一个状态或箭头。从一个状态的圆点拖到另一个状态即可连接。
 Piece	部件
 Pieces	段数
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	项目
 Project name	项目名称
 Project settings	项目设置
 Properties	属性
+Property name	属性名称
 Pulled by attractors	受吸引体牵引
 Push a rigid body	推动刚体
 Push ahead	向前推力
@@ -642,6 +660,7 @@ Reflections	反射
 Reinhard	Reinhard
 Remove	移除
 Remove a point	移除一个点
+Remove condition	移除条件
 Rename	重命名
 Renamed; {} scenes updated	已重命名；已更新 {} 个场景
 Repeat	重复
@@ -744,6 +763,8 @@ Sound file	声音文件
 Source code	源代码
 SpecificBone	SpecificBone
 Speed	速度
+Speed over the ground	地面速度
+Speed upwards	向上速度
 Sphere	球体
 Sphere Surface	球面
 Spin	旋转
@@ -755,9 +776,11 @@ Spring	弹簧
 Sprite	精灵
 Start	开始
 Start from the beginning	从头开始
+Start here	从这里开始
 Starting…	正在启动…
 Starts at	开始于
 Starts slowly	缓慢开始
+State	状态
 Static	静态
 Steepest	最陡
 Steps	步数
@@ -959,12 +982,17 @@ game	游戏
 integer is too large	整数太大
 missing `}`	缺少 `}`
 nested too deeply	嵌套过深
+no	否
 nodes	节点
 notes	注释
+over	大于
 script is too large	脚本太大
 string literal is too long	字符串字面量太长
+under	小于
 unknown escape	未知的转义序列
 unterminated string	字符串未闭合
+yes	是
+yes, once	是，一次
 {} has no script yet	{} 还没有脚本
 {} nodes picked: changes go to those of this class	已选择 {} 个节点：更改将应用于此类的节点
 {}: the file is too large	{}：文件太大

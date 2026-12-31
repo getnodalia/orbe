@@ -18,6 +18,7 @@
 8× (Slowest)	8× (الأبطأ)
 A body or area comes into this area	يدخل جسم أو منطقة إلى هذه المنطقة
 A body or area leaves this area	يغادر جسم أو منطقة هذه المنطقة
+A character that stands, walks, runs and jumps by itself, by how it moves	شخصية تقف وتمشي وتركض وتقفز من تلقاء نفسها حسب حركتها
 A direction from four actions	اتجاه من أربعة إجراءات
 A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
 A link of this text is clicked	يُنقر رابط في هذا النص
@@ -63,11 +64,13 @@ Anchors	المراسي
 Angle	الزاوية
 Animating	جارٍ التحريك
 Animation	حركة
+Animation states	حالات الحركة
 Another player joins	ينضم لاعب آخر
 Another player leaves	يغادر لاعب آخر
 Another scene…	مشهد آخر…
 Another tab is shown	يُعرض تبويب آخر
 Any	أي
+Any state	أي حالة
 Appearance	المظهر
 Application Menu	قائمة التطبيق
 Arbitrary	تعسفي
@@ -78,6 +81,7 @@ Arrow	سهم
 Ask a web server from an HTTPRequest	اطلب من خادم ويب عبر HTTPRequest
 Assertive	حازم
 Assistant	المساعد
+At its end	عند انتهائها
 At rest	في حالة السكون
 At the end	في النهاية
 At the end and expand	في النهاية والتوسيع
@@ -129,6 +133,7 @@ Braking over life	الكبح خلال العمر
 Busy	مشغول
 Button Press	ضغط الزر
 Button Release	إفلات الزر
+By	حسب
 Call a function	استدعاء دالة
 Call a function later	استدعاء دالة لاحقًا
 Call a function of another script	استدعاء دالة من سكربت آخر
@@ -183,6 +188,7 @@ Colours over life	الألوان خلال العمر
 Columns	الأعمدة
 Combine	دمج
 Combine-Replace	دمج واستبدال
+Condition	شرط
 Cone	مخروط
 Cone (Local)	مخروط (محلي)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	افتراضي
 Deferred	مؤجَّل
 Delete	حذف
 Delete animation	حذف الحركة
+Delete arrow	حذف السهم
 Delete key	حذف المفتاح
+Delete state	حذف الحالة
 Dependencies	التبعيات
 Depth	العمق
 Desktop	سطح المكتب
@@ -335,6 +343,7 @@ Friction	الاحتكاك
 From	من
 From -1 to 1 between two actions	من -1 إلى 1 بين إجراءين
 From the bone	من العظمة
+From, to	من، إلى
 Frozen	مجمّد
 Frustum	هرم مقطوع
 Full	كامل
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
 Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
 Go to another scene	الانتقال إلى مشهد آخر
+Goes to…	ينتقل إلى…
 Gravity	الجاذبية
 Green	أخضر
 Grid	شبكة
@@ -402,6 +412,7 @@ Inverse	عكسي
 Inverse Square	مربع عكسي
 Is on	مفعّل
 It cannot be moved there	لا يمكن نقله إلى هناك
+It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
 Join the game of a host	انضم إلى لعبة مضيف
 Joining the host did not work	تعذر الانضمام إلى المضيف
 Joint	المفصل
@@ -417,6 +428,7 @@ Keep Size	إبقاء الحجم
 Keep Width	إبقاء العرض
 Keep the banner on screen	إبقاء اللافتة على الشاشة
 KeepActive	KeepActive
+Keeps step	يحافظ على الخطوة
 Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
 Kinematic	حركي
@@ -460,6 +472,7 @@ Main Thread	الخيط الرئيسي
 Main menu	القائمة الرئيسية
 Main scene	المشهد الرئيسي
 Make Static	جعله ثابتًا
+Make states from its animations	إنشاء حالات من حركاته
 Margin	الهامش
 Mass	الكتلة
 Material	المادة
@@ -511,6 +524,7 @@ New piece	قطعة جديدة
 New scene based on this one	مشهد جديد بناءً على هذا
 New script	سكربت جديد
 Next Frame	الإطار التالي
+No animation	بلا حركة
 No errors	لا أخطاء
 No node matches	لا توجد عقدة مطابقة
 No variables here	لا توجد متغيرات هنا
@@ -532,12 +546,14 @@ OmniLight3D Cluster	عنقود OmniLight3D
 On	تشغيل
 On Hover	عند التمرير
 On contact	عند التلامس
+On the floor	على الأرض
 On top	في الأعلى
 Once	مرة واحدة
 Once (Fast)	مرة واحدة (سريع)
 One	واحد
 One floor down (Page Down)	طابق إلى الأسفل (Page Down)
 One floor up (Page Up)	طابق إلى الأعلى (Page Up)
+One of a script…	قيمة من نص برمجي…
 One shot	لقطة واحدة
 One way	اتجاه واحد
 Only the view	العرض فقط
@@ -586,6 +602,7 @@ Perspective	منظور
 Phone	الهاتف
 Physics	الفيزياء
 Pick a node in the scene or in the view	اختر عقدة في المشهد أو في العرض
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	اختر حالة أو سهمًا. اسحب من نقطة حالة إلى أخرى لربطهما.
 Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	المشروع
 Project name	اسم المشروع
 Project settings	إعدادات المشروع
 Properties	الخصائص
+Property name	اسم الخاصية
 Pulled by attractors	تجذبها الجاذبات
 Push a rigid body	دفع جسم صلب
 Push ahead	دفع إلى الأمام
@@ -642,6 +660,7 @@ Reflections	الانعكاسات
 Reinhard	Reinhard
 Remove	إزالة
 Remove a point	إزالة نقطة
+Remove condition	إزالة الشرط
 Rename	إعادة التسمية
 Renamed; {} scenes updated	أُعيدت التسمية؛ تم تحديث {} مشهد
 Repeat	تكرار
@@ -744,6 +763,8 @@ Sound file	ملف صوتي
 Source code	الشيفرة المصدرية
 SpecificBone	SpecificBone
 Speed	السرعة
+Speed over the ground	السرعة على الأرض
+Speed upwards	السرعة لأعلى
 Sphere	كرة
 Sphere Surface	سطح الكرة
 Spin	دوران
@@ -755,9 +776,11 @@ Spring	نابض
 Sprite	سبرايت
 Start	بدء
 Start from the beginning	البدء من البداية
+Start here	ابدأ هنا
 Starting…	جارٍ البدء…
 Starts at	يبدأ عند
 Starts slowly	يبدأ ببطء
+State	حالة
 Static	ثابت
 Steepest	الأشد انحدارًا
 Steps	الخطوات
@@ -959,12 +982,17 @@ game	اللعبة
 integer is too large	العدد الصحيح كبير جدًا
 missing `}`	`}` مفقود
 nested too deeply	متداخل بعمق زائد
+no	لا
 nodes	عقد
 notes	ملاحظات
+over	أكثر من
 script is too large	السكربت كبير جدًا
 string literal is too long	النص الحرفي طويل جدًا
+under	أقل من
 unknown escape	تسلسل هروب غير معروف
 unterminated string	نص غير مغلق
+yes	نعم
+yes, once	نعم، مرة واحدة
 {} has no script yet	{} ليس لديه سكربت بعد
 {} nodes picked: changes go to those of this class	{} عقد محددة: التغييرات تُطبَّق على عقد هذه الفئة
 {}: the file is too large	{}: الملف كبير جدًا

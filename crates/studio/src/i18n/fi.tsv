@@ -18,6 +18,7 @@
 8× (Slowest)	8× (hitain)
 A body or area comes into this area	Kappale tai alue tulee tälle alueelle
 A body or area leaves this area	Kappale tai alue poistuu tältä alueelta
+A character that stands, walks, runs and jumps by itself, by how it moves	Hahmo, joka seisoo, kävelee, juoksee ja hyppää itsestään sen mukaan, miten se liikkuu
 A direction from four actions	Suunta neljästä toiminnosta
 A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
@@ -63,11 +64,13 @@ Anchors	Ankkurit
 Angle	Kulma
 Animating	Animoidaan
 Animation	Animaatio
+Animation states	Animaation tilat
 Another player joins	Toinen pelaaja liittyy
 Another player leaves	Toinen pelaaja poistuu
 Another scene…	Toinen kohtaus…
 Another tab is shown	Toinen välilehti näytetään
 Any	Mikä tahansa
+Any state	Mikä tahansa tila
 Appearance	Ulkoasu
 Application Menu	Sovellusvalikko
 Arbitrary	Mielivaltainen
@@ -78,6 +81,7 @@ Arrow	Nuoli
 Ask a web server from an HTTPRequest	Kysy verkkopalvelimelta HTTPRequest-solmulla
 Assertive	Vahva
 Assistant	Avustaja
+At its end	Lopussa
 At rest	Levossa
 At the end	Lopussa
 At the end and expand	Lopussa ja laajenna
@@ -129,6 +133,7 @@ Braking over life	Jarrutus eliniän aikana
 Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
+By	Mukaan
 Call a function	Kutsu funktiota
 Call a function later	Kutsu funktiota myöhemmin
 Call a function of another script	Kutsu toisen skriptin funktiota
@@ -183,6 +188,7 @@ Colours over life	Värit eliniän aikana
 Columns	Sarakkeet
 Combine	Yhdistä
 Combine-Replace	Yhdistä-korvaa
+Condition	Ehto
 Cone	Kartio
 Cone (Local)	Kartio (paikallinen)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Oletus
 Deferred	Viivästetty
 Delete	Poista
 Delete animation	Poista animaatio
+Delete arrow	Poista nuoli
 Delete key	Poista avain
+Delete state	Poista tila
 Dependencies	Riippuvuudet
 Depth	Syvyys
 Desktop	Työpöytä
@@ -335,6 +343,7 @@ Friction	Kitka
 From	Lähtöpiste
 From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
 From the bone	Luusta alkaen
+From, to	Alku, loppu
 Frozen	Jäädytetty
 Frustum	Katkaistu pyramidi
 Full	Täysi
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
 Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
 Go to another scene	Siirry toiseen kohtaukseen
+Goes to…	Siirtyy tilaan…
 Gravity	Painovoima
 Green	Vihreä
 Grid	Ruudukko
@@ -402,6 +412,7 @@ Inverse	Käänteinen
 Inverse Square	Käänteinen neliö
 Is on	On päällä
 It cannot be moved there	Sinne ei voi siirtää
+It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
 Join the game of a host	Liity isännän peliin
 Joining the host did not work	Isäntään liittyminen ei onnistunut
 Joint	Nivel
@@ -417,6 +428,7 @@ Keep Size	Säilytä koko
 Keep Width	Säilytä leveys
 Keep the banner on screen	Pidä banneri näytöllä
 KeepActive	KeepActive
+Keeps step	Pitää tahdin
 Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
 Kinematic	Kinemaattinen
@@ -460,6 +472,7 @@ Main Thread	Pääsäie
 Main menu	Päävalikko
 Main scene	Pääkohtaus
 Make Static	Tee staattiseksi
+Make states from its animations	Tee tilat animaatioista
 Margin	Marginaali
 Mass	Massa
 Material	Materiaali
@@ -511,6 +524,7 @@ New piece	Uusi pala
 New scene based on this one	Uusi kohtaus tämän pohjalta
 New script	Uusi skripti
 Next Frame	Seuraava kehys
+No animation	Ei animaatiota
 No errors	Ei virheitä
 No node matches	Yhtään solmua ei vastaa
 No variables here	Ei muuttujia täällä
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
 On Hover	Osoittaessa
 On contact	Kosketuksessa
+On the floor	Maassa
 On top	Päällä
 Once	Kerran
 Once (Fast)	Kerran (nopea)
 One	Yksi
 One floor down (Page Down)	Kerros alas (Page Down)
 One floor up (Page Up)	Kerros ylös (Page Up)
+One of a script…	Skriptin arvo…
 One shot	Yksittäinen
 One way	Yksisuuntainen
 Only the view	Vain näkymä
@@ -586,6 +602,7 @@ Perspective	Perspektiivi
 Phone	Puhelin
 Physics	Fysiikka
 Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymästä
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Valitse tila tai nuoli. Yhdistä tilat vetämällä toisen pisteestä toiseen.
 Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekti
 Project name	Projektin nimi
 Project settings	Projektiasetukset
 Properties	Ominaisuudet
+Property name	Ominaisuuden nimi
 Pulled by attractors	Vetäjät liikuttavat
 Push a rigid body	Työnnä jäykkä kappale
 Push ahead	Työntö eteenpäin
@@ -642,6 +660,7 @@ Reflections	Heijastukset
 Reinhard	Reinhard
 Remove	Poista
 Remove a point	Poista piste
+Remove condition	Poista ehto
 Rename	Nimeä uudelleen
 Renamed; {} scenes updated	Nimetty uudelleen; {} kohtausta päivitetty
 Repeat	Toisto
@@ -744,6 +763,8 @@ Sound file	Äänitiedosto
 Source code	Lähdekoodi
 SpecificBone	SpecificBone
 Speed	Nopeus
+Speed over the ground	Nopeus maassa
+Speed upwards	Nopeus ylöspäin
 Sphere	Pallo
 Sphere Surface	Pallon pinta
 Spin	Pyörähdys
@@ -755,9 +776,11 @@ Spring	Jousi
 Sprite	Sprite
 Start	Aloita
 Start from the beginning	Aloita alusta
+Start here	Aloita tästä
 Starting…	Käynnistetään…
 Starts at	Alkaa kohdasta
 Starts slowly	Alkaa hitaasti
+State	Tila
 Static	Staattinen
 Steepest	Jyrkin
 Steps	Askeleet
@@ -959,12 +982,17 @@ game	peli
 integer is too large	kokonaisluku on liian suuri
 missing `}`	puuttuu `}`
 nested too deeply	liian syvälle sisennetty
+no	ei
 nodes	solmua
 notes	muistiinpanot
+over	yli
 script is too large	skripti on liian suuri
 string literal is too long	merkkijonoliteraali on liian pitkä
+under	alle
 unknown escape	tuntematon escape-merkki
 unterminated string	päättymätön merkkijono
+yes	kyllä
+yes, once	kyllä, kerran
 {} has no script yet	{}:llä ei ole vielä skriptiä
 {} nodes picked: changes go to those of this class	{} solmua valittu: muutokset kohdistuvat tämän luokan solmuihin
 {}: the file is too large	{}: tiedosto on liian suuri

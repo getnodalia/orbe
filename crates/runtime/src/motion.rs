@@ -31,6 +31,7 @@
 //! | `model_over_time` | Seconds into it, written by the runtime |
 //! | `model_root` | The bone that carries the model: the way it goes over the ground moves the node instead, so a walk covers as much ground as its steps do. In a `CharacterBody3D` the node stays and its script goes along with `set(".", "velocity", get("Model", "model_velocity"))` |
 //! | `model_root_turns` | Whether how that bone turns, turns the node too, `false` by default |
+//! | `model_states`, `model_state` | The states it goes through by itself, which then choose the animation, and the one it is in; see the `states` module |
 //! | `model_velocity`, `model_turn` | How fast the animation goes, in units per second along the axes of the scene, and how fast it turns, in radians per second around y; written by the runtime |
 //!
 //! | `PathFollow2D` | Meaning |
@@ -49,6 +50,7 @@
 //! top of a model `_layer_finished()`; a follower that reaches the end of
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
+use crate::states;
 use orbe_core::{Handle, Variant};
 use orbe_math::{Mat4, Quat, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
@@ -89,7 +91,7 @@ const ENABLER_3D: &str = "VisibleOnScreenEnabler3D";
 /// Most frames passed in one update, so a long wait cannot stall the game.
 const MAX_STEPS: u32 = 256;
 
-fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
+pub(crate) fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
     let v = match tree.property(h, key) {
         Some(Variant::Float(v)) => *v,
         Some(Variant::Int(v)) => *v as f64,
@@ -102,7 +104,7 @@ fn number(tree: &SceneTree, h: Handle<Node>, key: &str, default: f64) -> f64 {
     }
 }
 
-fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
+pub(crate) fn flag(tree: &SceneTree, h: Handle<Node>, key: &str, default: bool) -> bool {
     match tree.property(h, key) {
         Some(Variant::Bool(b)) => *b,
         _ => default,
@@ -145,14 +147,19 @@ impl std::fmt::Debug for ModelClips {
 }
 
 /// How long the animation `name` of the model of `h` lasts, when it is known.
-fn length_of(tree: &SceneTree, h: Handle<Node>, name: &str, clips: &ClipLengths) -> Option<f32> {
+pub(crate) fn length_of(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    name: &str,
+    clips: &ClipLengths,
+) -> Option<f32> {
     match tree.property(h, "mesh") {
         Some(Variant::Str(mesh)) => clips.get(mesh)?.get(name).copied(),
         _ => None,
     }
 }
 
-fn word(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
+pub(crate) fn word(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
     match tree.property(h, key) {
         Some(Variant::Str(text)) => text.clone(),
         _ => String::new(),
@@ -398,6 +405,7 @@ pub fn advance_model(
     dt: f64,
     clips: &ModelClips,
 ) -> (bool, bool) {
+    states::step(tree, h, dt, &clips.lengths);
     let over = play_over(tree, h, dt, &clips.lengths);
     (play_model(tree, h, dt, clips), over)
 }
@@ -472,6 +480,9 @@ pub(crate) fn step(
             Some(FOLLOW) => follow(tree, h, dt).then_some("_path_finished"),
             Some(FOLLOW_3D) => follow_3d(tree, h, dt).then_some("_path_finished"),
             Some(MESH) => {
+                if states::step(tree, h, dt, &clips.lengths) {
+                    finished.push((h, "_state_changed"));
+                }
                 if play_over(tree, h, dt, &clips.lengths) {
                     finished.push((h, "_layer_finished"));
                 }

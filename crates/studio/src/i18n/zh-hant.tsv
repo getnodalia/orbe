@@ -18,6 +18,7 @@
 8× (Slowest)	8×（最慢）
 A body or area comes into this area	物體或區域進入此區域
 A body or area leaves this area	物體或區域離開此區域
+A character that stands, walks, runs and jumps by itself, by how it moves	能依移動自己站立、行走、奔跑和跳躍的角色
 A direction from four actions	四個動作中的一個方向
 A filter, echo or reverb on a bus	匯流排上的濾波、回音或殘響
 A link of this text is clicked	按下此文字中的連結
@@ -63,11 +64,13 @@ Anchors	錨點
 Angle	角度
 Animating	動畫中
 Animation	動畫
+Animation states	動畫狀態
 Another player joins	另一名玩家加入
 Another player leaves	另一名玩家離開
 Another scene…	其他場景…
 Another tab is shown	顯示另一個分頁
 Any	任意
+Any state	任何狀態
 Appearance	外觀
 Application Menu	應用程式選單
 Arbitrary	任意
@@ -78,6 +81,7 @@ Arrow	箭頭
 Ask a web server from an HTTPRequest	透過 HTTPRequest 請求網頁伺服器
 Assertive	強勢
 Assistant	助理
+At its end	播放結束時
 At rest	靜止
 At the end	在結尾
 At the end and expand	在結尾並展開
@@ -129,6 +133,7 @@ Braking over life	隨生命減速
 Busy	忙碌
 Button Press	按鈕按下
 Button Release	按鈕放開
+By	依據
 Call a function	呼叫函式
 Call a function later	稍後呼叫函式
 Call a function of another script	呼叫其他腳本的函式
@@ -183,6 +188,7 @@ Colours over life	生命週期顏色
 Columns	欄
 Combine	合併
 Combine-Replace	合併取代
+Condition	條件
 Cone	圓錐
 Cone (Local)	圓錐（區域）
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	預設
 Deferred	延遲
 Delete	刪除
 Delete animation	刪除動畫
+Delete arrow	刪除箭頭
 Delete key	刪除關鍵影格
+Delete state	刪除狀態
 Dependencies	相依項目
 Depth	深度
 Desktop	桌面
@@ -335,6 +343,7 @@ Friction	摩擦
 From	從
 From -1 to 1 between two actions	兩個動作之間從 -1 到 1
 From the bone	起始骨骼
+From, to	從，到
 Frozen	凍結
 Frustum	截頭錐體
 Full	完整
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（由左至右）
 Glyphs (Right-to-Left)	字形（由右至左）
 Go to another scene	前往另一個場景
+Goes to…	轉到…
 Gravity	重力
 Green	綠色
 Grid	網格
@@ -402,6 +412,7 @@ Inverse	反向
 Inverse Square	平方反比
 Is on	已開啟
 It cannot be moved there	無法移到那裡
+It never happens by itself: give it a condition or let it wait for the end.	它不會自行發生：請加上條件，或讓它等到結束。
 Join the game of a host	加入某個主機的遊戲
 Joining the host did not work	加入主機失敗
 Joint	關節
@@ -417,6 +428,7 @@ Keep Size	保持大小
 Keep Width	保持寬度
 Keep the banner on screen	讓橫幅保持在螢幕上
 KeepActive	KeepActive
+Keeps step	保持步伐
 Keyboard shortcuts	鍵盤快速鍵
 Kind	類型
 Kinematic	運動學
@@ -460,6 +472,7 @@ Main Thread	主執行緒
 Main menu	主選單
 Main scene	主場景
 Make Static	設為靜態
+Make states from its animations	用動畫建立狀態
 Margin	邊界
 Mass	質量
 Material	材質
@@ -511,6 +524,7 @@ New piece	新增部件
 New scene based on this one	以此場景為基礎的新場景
 New script	新增腳本
 Next Frame	下一個影格
+No animation	無動畫
 No errors	沒有錯誤
 No node matches	沒有符合的節點
 No variables here	這裡沒有變數
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D 叢集
 On	開
 On Hover	滑鼠懸停時
 On contact	接觸時
+On the floor	在地面上
 On top	疊加在上
 Once	一次
 Once (Fast)	一次（快）
 One	一
 One floor down (Page Down)	下一層 (Page Down)
 One floor up (Page Up)	上一層 (Page Up)
+One of a script…	腳本中的值…
 One shot	單次
 One way	單向
 Only the view	僅檢視
@@ -586,6 +602,7 @@ Perspective	透視
 Phone	手機
 Physics	物理
 Pick a node in the scene or in the view	在場景或檢視中選取一個節點
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	選擇一個狀態或箭頭。從一個狀態的圓點拖到另一個狀態即可連接。
 Piece	部件
 Pieces	段數
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	專案
 Project name	專案名稱
 Project settings	專案設定
 Properties	屬性
+Property name	屬性名稱
 Pulled by attractors	受吸引體牽引
 Push a rigid body	推動剛體
 Push ahead	向前推力
@@ -642,6 +660,7 @@ Reflections	反射
 Reinhard	Reinhard
 Remove	移除
 Remove a point	移除一個點
+Remove condition	移除條件
 Rename	重新命名
 Renamed; {} scenes updated	已重新命名；已更新 {} 個場景
 Repeat	重複
@@ -744,6 +763,8 @@ Sound file	聲音檔案
 Source code	原始碼
 SpecificBone	SpecificBone
 Speed	速度
+Speed over the ground	地面速度
+Speed upwards	向上速度
 Sphere	球體
 Sphere Surface	球面
 Spin	旋轉
@@ -755,9 +776,11 @@ Spring	彈簧
 Sprite	精靈
 Start	開始
 Start from the beginning	從頭開始
+Start here	從這裡開始
 Starting…	正在啟動…
 Starts at	開始於
 Starts slowly	緩慢開始
+State	狀態
 Static	靜態
 Steepest	最陡
 Steps	步數
@@ -959,12 +982,17 @@ game	遊戲
 integer is too large	整數太大
 missing `}`	缺少 `}`
 nested too deeply	巢狀層級過深
+no	否
 nodes	節點
 notes	備註
+over	大於
 script is too large	腳本太大
 string literal is too long	字串常值太長
+under	小於
 unknown escape	未知的跳脫序列
 unterminated string	字串未結束
+yes	是
+yes, once	是，一次
 {} has no script yet	{} 尚無腳本
 {} nodes picked: changes go to those of this class	已選取 {} 個節點：變更會套用到此類別的節點
 {}: the file is too large	{}：檔案太大

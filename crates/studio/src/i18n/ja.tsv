@@ -18,6 +18,7 @@
 8× (Slowest)	8×（最低速）
 A body or area comes into this area	このエリアに物体または領域が入る
 A body or area leaves this area	このエリアから物体または領域が出る
+A character that stands, walks, runs and jumps by itself, by how it moves	動きに合わせて自分で立ち、歩き、走り、跳ぶキャラクター
 A direction from four actions	4つのアクションからの方向
 A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
 A link of this text is clicked	このテキストのリンクがクリックされたとき
@@ -63,11 +64,13 @@ Anchors	アンカー
 Angle	角度
 Animating	アニメーション中
 Animation	アニメーション
+Animation states	アニメーションの状態
 Another player joins	別のプレイヤーが参加
 Another player leaves	別のプレイヤーが退出
 Another scene…	別のシーン…
 Another tab is shown	別のタブが表示される
 Any	任意
+Any state	どの状態でも
 Appearance	外観
 Application Menu	アプリケーションメニュー
 Arbitrary	任意
@@ -78,6 +81,7 @@ Arrow	矢印
 Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問い合わせる
 Assertive	強い通知
 Assistant	アシスタント
+At its end	終わったら
 At rest	静止時
 At the end	終了時
 At the end and expand	終了時に広げる
@@ -129,6 +133,7 @@ Braking over life	寿命中の減速
 Busy	使用中
 Button Press	ボタン押下
 Button Release	ボタン解放
+By	基準
 Call a function	関数を呼び出す
 Call a function later	後で関数を呼び出す
 Call a function of another script	別のスクリプトの関数を呼び出す
@@ -183,6 +188,7 @@ Colours over life	寿命中の色
 Columns	列
 Combine	結合
 Combine-Replace	結合して置換
+Condition	条件
 Cone	円錐
 Cone (Local)	円錐（ローカル）
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	既定
 Deferred	遅延
 Delete	削除
 Delete animation	アニメーションを削除
+Delete arrow	矢印を削除
 Delete key	キーを削除
+Delete state	状態を削除
 Dependencies	依存関係
 Depth	深度
 Desktop	デスクトップ
@@ -335,6 +343,7 @@ Friction	摩擦
 From	開始
 From -1 to 1 between two actions	2つのアクション間の -1 から 1
 From the bone	起点のボーン
+From, to	開始、終了
 Frozen	凍結
 Frustum	視錐台
 Full	全体
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
 Glyphs (Right-to-Left)	グリフ（右から左）
 Go to another scene	別のシーンへ移動
+Goes to…	移る先…
 Gravity	重力
 Green	緑
 Grid	グリッド
@@ -402,6 +412,7 @@ Inverse	逆
 Inverse Square	逆二乗
 Is on	オンかどうか
 It cannot be moved there	そこには移動できません
+It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
 Join the game of a host	ホストのゲームに参加する
 Joining the host did not work	ホストへの参加に失敗した
 Joint	ジョイント
@@ -417,6 +428,7 @@ Keep Size	サイズを維持
 Keep Width	幅を維持
 Keep the banner on screen	バナーを画面に表示したままにする
 KeepActive	KeepActive
+Keeps step	歩調を保つ
 Keyboard shortcuts	キーボードショートカット
 Kind	種類
 Kinematic	キネマティック
@@ -460,6 +472,7 @@ Main Thread	メインスレッド
 Main menu	メインメニュー
 Main scene	メインシーン
 Make Static	静的にする
+Make states from its animations	アニメーションから状態を作る
 Margin	余白
 Mass	質量
 Material	マテリアル
@@ -511,6 +524,7 @@ New piece	新しいピース
 New scene based on this one	これを元に新しいシーン
 New script	新規スクリプト
 Next Frame	次のフレーム
+No animation	アニメーションなし
 No errors	エラーなし
 No node matches	一致するノードがありません
 No variables here	ここには変数がありません
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D クラスター
 On	オン
 On Hover	ホバー時
 On contact	接触時
+On the floor	地面の上
 On top	上に重ねる
 Once	一度
 Once (Fast)	一度（高速）
 One	1
 One floor down (Page Down)	1 階下へ (Page Down)
 One floor up (Page Up)	1 階上へ (Page Up)
+One of a script…	スクリプトの値…
 One shot	ワンショット
 One way	一方向
 Only the view	ビューのみ
@@ -586,6 +602,7 @@ Perspective	透視投影
 Phone	電話
 Physics	物理
 Pick a node in the scene or in the view	シーンまたはビューでノードを選択
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	状態か矢印を選んでください。状態の点から別の状態へドラッグするとつながります。
 Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	プロジェクト
 Project name	プロジェクト名
 Project settings	プロジェクト設定
 Properties	プロパティ
+Property name	プロパティ名
 Pulled by attractors	アトラクターに引かれる
 Push a rigid body	剛体を押す
 Push ahead	前方への力
@@ -642,6 +660,7 @@ Reflections	反射
 Reinhard	Reinhard
 Remove	削除
 Remove a point	点を削除
+Remove condition	条件を外す
 Rename	名前を変更
 Renamed; {} scenes updated	名前を変更しました。{}個のシーンを更新
 Repeat	繰り返し
@@ -744,6 +763,8 @@ Sound file	サウンドファイル
 Source code	ソースコード
 SpecificBone	SpecificBone
 Speed	速度
+Speed over the ground	地面での速さ
+Speed upwards	上向きの速さ
 Sphere	球
 Sphere Surface	球面
 Spin	回転
@@ -755,9 +776,11 @@ Spring	スプリング
 Sprite	スプライト
 Start	開始
 Start from the beginning	最初から再生
+Start here	ここから始める
 Starting…	開始中…
 Starts at	開始位置
 Starts slowly	ゆっくり開始
+State	状態
 Static	静的
 Steepest	最急
 Steps	ステップ
@@ -959,12 +982,17 @@ game	ゲーム
 integer is too large	整数が大きすぎます
 missing `}`	`}` がありません
 nested too deeply	ネストが深すぎます
+no	いいえ
 nodes	ノード
 notes	メモ
+over	より大きい
 script is too large	スクリプトが大きすぎます
 string literal is too long	文字列リテラルが長すぎます
+under	より小さい
 unknown escape	不明なエスケープ
 unterminated string	文字列が閉じられていません
+yes	はい
+yes, once	はい、一度だけ
 {} has no script yet	{} にはまだスクリプトがありません
 {} nodes picked: changes go to those of this class	{} 個のノードを選択中: 変更はこのクラスのノードに適用されます
 {}: the file is too large	{}: ファイルが大きすぎます

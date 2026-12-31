@@ -18,6 +18,7 @@
 8× (Slowest)	8× (очень медленно)
 A body or area comes into this area	Тело или область входит в эту область
 A body or area leaves this area	Тело или область выходит из этой области
+A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, который сам стоит, ходит, бегает и прыгает в зависимости от движения
 A direction from four actions	Направление из четырёх действий
 A filter, echo or reverb on a bus	Фильтр, эхо или реверберация на шине
 A link of this text is clicked	Нажата ссылка в этом тексте
@@ -63,11 +64,13 @@ Anchors	Якоря
 Angle	Угол
 Animating	Анимируется
 Animation	Анимация
+Animation states	Состояния анимации
 Another player joins	Присоединяется другой игрок
 Another player leaves	Другой игрок выходит
 Another scene…	Другая сцена…
 Another tab is shown	Показывается другая вкладка
 Any	Любой
+Any state	Любое состояние
 Appearance	Внешний вид
 Application Menu	Меню приложения
 Arbitrary	Произвольный
@@ -78,6 +81,7 @@ Arrow	Стрелка
 Ask a web server from an HTTPRequest	Запрос к веб-серверу из HTTPRequest
 Assertive	Настойчивый
 Assistant	Ассистент
+At its end	В конце
 At rest	В покое
 At the end	В конце
 At the end and expand	В конце и растянуть
@@ -129,6 +133,7 @@ Braking over life	Торможение в течение жизни
 Busy	Занят
 Button Press	Нажатие кнопки
 Button Release	Отпускание кнопки
+By	По значению
 Call a function	Вызвать функцию
 Call a function later	Вызвать функцию позже
 Call a function of another script	Вызвать функцию другого скрипта
@@ -183,6 +188,7 @@ Colours over life	Цвета в течение жизни
 Columns	Столбцы
 Combine	Объединить
 Combine-Replace	Объединить с заменой
+Condition	Условие
 Cone	Конус
 Cone (Local)	Конус (локальный)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	По умолчанию
 Deferred	Отложенный
 Delete	Удалить
 Delete animation	Удалить анимацию
+Delete arrow	Удалить стрелку
 Delete key	Удалить ключ
+Delete state	Удалить состояние
 Dependencies	Зависимости
 Depth	Глубина
 Desktop	Рабочий стол
@@ -335,6 +343,7 @@ Friction	Трение
 From	От
 From -1 to 1 between two actions	От -1 до 1 между двумя действиями
 From the bone	От кости
+From, to	От, до
 Frozen	Заморожено
 Frustum	Усечённая пирамида
 Full	Полный
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
 Glyphs (Right-to-Left)	Глифы (справа налево)
 Go to another scene	Перейти к другой сцене
+Goes to…	Переходит в…
 Gravity	Гравитация
 Green	Зелёный
 Grid	Сетка
@@ -402,6 +412,7 @@ Inverse	Инверсия
 Inverse Square	Обратный квадрат
 Is on	Включено
 It cannot be moved there	Туда нельзя переместить
+It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
 Join the game of a host	Присоединиться к игре хоста
 Joining the host did not work	Не удалось присоединиться к хосту
 Joint	Соединение
@@ -417,6 +428,7 @@ Keep Size	Сохранять размер
 Keep Width	Сохранять ширину
 Keep the banner on screen	Держать баннер на экране
 KeepActive	KeepActive
+Keeps step	Держит шаг
 Keyboard shortcuts	Сочетания клавиш
 Kind	Вид
 Kinematic	Кинематический
@@ -460,6 +472,7 @@ Main Thread	Главный поток
 Main menu	Главное меню
 Main scene	Главная сцена
 Make Static	Сделать статичным
+Make states from its animations	Создать состояния из анимаций
 Margin	Отступ
 Mass	Масса
 Material	Материал
@@ -511,6 +524,7 @@ New piece	Новая деталь
 New scene based on this one	Новая сцена на основе этой
 New script	Новый скрипт
 Next Frame	Следующий кадр
+No animation	Без анимации
 No errors	Ошибок нет
 No node matches	Ни один узел не подходит
 No variables here	Здесь нет переменных
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Кластер OmniLight3D
 On	Вкл.
 On Hover	При наведении
 On contact	При касании
+On the floor	На земле
 On top	Поверх
 Once	Один раз
 Once (Fast)	Один раз (быстро)
 One	Один
 One floor down (Page Down)	На этаж ниже (Page Down)
 One floor up (Page Up)	На этаж выше (Page Up)
+One of a script…	Значение из скрипта…
 One shot	Одиночный
 One way	Односторонний
 Only the view	Только вид
@@ -586,6 +602,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Выберите узел в сцене или в окне просмотра
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Выберите состояние или стрелку. Потяните от точки одного состояния к другому, чтобы их соединить.
 Piece	Деталь
 Pieces	Части
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Проект
 Project name	Имя проекта
 Project settings	Настройки проекта
 Properties	Свойства
+Property name	Имя свойства
 Pulled by attractors	Притягиваются аттракторами
 Push a rigid body	Толкнуть твёрдое тело
 Push ahead	Толчок вперёд
@@ -642,6 +660,7 @@ Reflections	Отражения
 Reinhard	Reinhard
 Remove	Удалить
 Remove a point	Удалить точку
+Remove condition	Убрать условие
 Rename	Переименовать
 Renamed; {} scenes updated	Переименовано; обновлено сцен: {}
 Repeat	Повторять
@@ -744,6 +763,8 @@ Sound file	Звуковой файл
 Source code	Исходный код
 SpecificBone	SpecificBone
 Speed	Скорость
+Speed over the ground	Скорость по земле
+Speed upwards	Скорость вверх
 Sphere	Сфера
 Sphere Surface	Поверхность сферы
 Spin	Вращение
@@ -755,9 +776,11 @@ Spring	Пружина
 Sprite	Спрайт
 Start	Старт
 Start from the beginning	Начать сначала
+Start here	Начать здесь
 Starting…	Запуск…
 Starts at	Начинается с
 Starts slowly	Начинается медленно
+State	Состояние
 Static	Статичный
 Steepest	Самый крутой
 Steps	Шаги
@@ -959,12 +982,17 @@ game	игра
 integer is too large	целое число слишком большое
 missing `}`	пропущена `}`
 nested too deeply	слишком глубокая вложенность
+no	нет
 nodes	узлов
 notes	заметки
+over	больше
 script is too large	скрипт слишком большой
 string literal is too long	строковый литерал слишком длинный
+under	меньше
 unknown escape	неизвестная escape-последовательность
 unterminated string	незавершённая строка
+yes	да
+yes, once	да, один раз
 {} has no script yet	у {} пока нет скрипта
 {} nodes picked: changes go to those of this class	Выбрано узлов: {}; изменения применятся к узлам этого класса
 {}: the file is too large	{}: файл слишком большой

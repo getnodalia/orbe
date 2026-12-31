@@ -1831,6 +1831,51 @@ fn an_animation_is_keyed_previewed_and_undone() {
 }
 
 #[test]
+fn the_states_of_a_model_are_written_shown_and_undone() {
+    use orbe_core::Variant;
+    use orbe_runtime::States;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("MeshInstance3D"));
+    let hero = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    // A mesh without states does not open them by itself.
+    assert_eq!(s.states.model(), None);
+    s.apply(Action::ShowStates(hero));
+    frame(&ctx, &mut s);
+    assert_eq!(s.states.model(), Some(hero));
+    let states = crate::app::states::propose(&["idle", "walk", "run", "jump"]);
+    s.apply(Action::SetStates(hero, states.clone(), false));
+    assert_eq!(States::of(s.editor.tree(), hero), Some(states.clone()));
+    assert_eq!(
+        s.editor.tree().property(hero, "model_animation"),
+        Some(&Variant::Str("idle".into()))
+    );
+    frame(&ctx, &mut s);
+    // Each thing that can be picked draws its side.
+    for picked in [
+        crate::app::states::Picked::State("walk".into()),
+        crate::app::states::Picked::Change(0),
+        crate::app::states::Picked::Change(99),
+        crate::app::states::Picked::State("gone".into()),
+    ] {
+        s.states.picked = picked;
+        frame(&ctx, &mut s);
+    }
+    assert_eq!(States::of(s.editor.tree(), hero), Some(states));
+    s.apply(Action::Undo);
+    assert_eq!(States::of(s.editor.tree(), hero), None);
+    // Another node closes them, and going back opens them only if there are any.
+    s.apply(Action::Redo);
+    s.apply(Action::Deselect);
+    s.apply(Action::Add("Node3D"));
+    frame(&ctx, &mut s);
+    assert_eq!(s.states.model(), None);
+    s.apply(Action::Select(hero));
+    frame(&ctx, &mut s);
+    assert_eq!(s.states.model(), Some(hero));
+}
+
+#[test]
 fn what_stops_a_script_in_the_game_is_marked_in_its_code() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));

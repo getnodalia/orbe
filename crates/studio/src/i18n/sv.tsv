@@ -18,6 +18,7 @@
 8× (Slowest)	8× (långsammast)
 A body or area comes into this area	En kropp eller ett område kommer in i detta område
 A body or area leaves this area	En kropp eller ett område lämnar detta område
+A character that stands, walks, runs and jumps by itself, by how it moves	En figur som själv står, går, springer och hoppar efter hur den rör sig
 A direction from four actions	En riktning från fyra åtgärder
 A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A link of this text is clicked	En länk i texten klickas
@@ -63,11 +64,13 @@ Anchors	Ankare
 Angle	Vinkel
 Animating	Animerar
 Animation	Animation
+Animation states	Animationstillstånd
 Another player joins	En annan spelare går med
 Another player leaves	En annan spelare lämnar
 Another scene…	En annan scen…
 Another tab is shown	En annan flik visas
 Any	Någon
+Any state	Vilket tillstånd som helst
 Appearance	Utseende
 Application Menu	Programmeny
 Arbitrary	Godtycklig
@@ -78,6 +81,7 @@ Arrow	Pil
 Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
 Assertive	Bestämd
 Assistant	Assistent
+At its end	Vid slutet
 At rest	I vila
 At the end	I slutet
 At the end and expand	I slutet och expandera
@@ -129,6 +133,7 @@ Braking over life	Bromsning under livet
 Busy	Upptagen
 Button Press	Knapp nedtryckt
 Button Release	Knapp uppsläppt
+By	Efter
 Call a function	Anropa en funktion
 Call a function later	Anropa en funktion senare
 Call a function of another script	Anropa en funktion i ett annat skript
@@ -183,6 +188,7 @@ Colours over life	Färger under livstiden
 Columns	Kolumner
 Combine	Kombinera
 Combine-Replace	Kombinera-ersätt
+Condition	Villkor
 Cone	Kon
 Cone (Local)	Kon (lokal)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Standard
 Deferred	Uppskjuten
 Delete	Ta bort
 Delete animation	Ta bort animation
+Delete arrow	Ta bort pil
 Delete key	Ta bort nyckel
+Delete state	Ta bort tillstånd
 Dependencies	Beroenden
 Depth	Djup
 Desktop	Skrivbord
@@ -335,6 +343,7 @@ Friction	Friktion
 From	Från
 From -1 to 1 between two actions	Från -1 till 1 mellan två åtgärder
 From the bone	Från benet
+From, to	Från, till
 Frozen	Fryst
 Frustum	Stympad pyramid
 Full	Full
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
 Glyphs (Right-to-Left)	Glyfer (höger till vänster)
 Go to another scene	Gå till en annan scen
+Goes to…	Går till…
 Gravity	Gravitation
 Green	Grön
 Grid	Rutnät
@@ -402,6 +412,7 @@ Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Är på
 It cannot be moved there	Det går inte att flytta dit
+It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
 Join the game of a host	Gå med i en värds spel
 Joining the host did not work	Det gick inte att ansluta till värden
 Joint	Led
@@ -417,6 +428,7 @@ Keep Size	Behåll storlek
 Keep Width	Behåll bredd
 Keep the banner on screen	Håll bannern på skärmen
 KeepActive	KeepActive
+Keeps step	Håller takten
 Keyboard shortcuts	Kortkommandon
 Kind	Typ
 Kinematic	Kinematisk
@@ -460,6 +472,7 @@ Main Thread	Huvudtråd
 Main menu	Huvudmeny
 Main scene	Huvudscen
 Make Static	Gör statisk
+Make states from its animations	Skapa tillstånd av animationerna
 Margin	Marginal
 Mass	Massa
 Material	Material
@@ -511,6 +524,7 @@ New piece	Ny bit
 New scene based on this one	Ny scen baserad på den här
 New script	Nytt skript
 Next Frame	Nästa bildruta
+No animation	Ingen animation
 No errors	Inga fel
 No node matches	Ingen nod matchar
 No variables here	Inga variabler här
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D-kluster
 On	På
 On Hover	Vid hovring
 On contact	Vid kontakt
+On the floor	På marken
 On top	Ovanpå
 Once	En gång
 Once (Fast)	En gång (snabb)
 One	En
 One floor down (Page Down)	En våning ned (Page Down)
 One floor up (Page Up)	En våning upp (Page Up)
+One of a script…	Ett värde från ett skript…
 One shot	Engångs
 One way	Enkelriktad
 Only the view	Endast vyn
@@ -586,6 +602,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
 Pick a node in the scene or in the view	Välj en nod i scenen eller i vyn
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Välj ett tillstånd eller en pil. Dra från punkten på ett tillstånd till ett annat för att koppla ihop dem.
 Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekt
 Project name	Projektnamn
 Project settings	Projektinställningar
 Properties	Egenskaper
+Property name	Egenskapens namn
 Pulled by attractors	Dras av attraktorer
 Push a rigid body	Knuffa en stel kropp
 Push ahead	Knuff framåt
@@ -642,6 +660,7 @@ Reflections	Reflektioner
 Reinhard	Reinhard
 Remove	Ta bort
 Remove a point	Ta bort en punkt
+Remove condition	Ta bort villkor
 Rename	Byt namn
 Renamed; {} scenes updated	Bytt namn; {} scener uppdaterade
 Repeat	Upprepa
@@ -744,6 +763,8 @@ Sound file	Ljudfil
 Source code	Källkod
 SpecificBone	SpecificBone
 Speed	Hastighet
+Speed over the ground	Fart längs marken
+Speed upwards	Fart uppåt
 Sphere	Sfär
 Sphere Surface	Sfärisk yta
 Spin	Snurra
@@ -755,9 +776,11 @@ Spring	Fjäder
 Sprite	Sprite
 Start	Start
 Start from the beginning	Börja om från början
+Start here	Börja här
 Starting…	Startar…
 Starts at	Börjar vid
 Starts slowly	Startar långsamt
+State	Tillstånd
 Static	Statisk
 Steepest	Brantast
 Steps	Steg
@@ -959,12 +982,17 @@ game	spel
 integer is too large	heltalet är för stort
 missing `}`	saknar `}`
 nested too deeply	nästlat för djupt
+no	nej
 nodes	noder
 notes	anteckningar
+over	över
 script is too large	skriptet är för stort
 string literal is too long	strängliteralen är för lång
+under	under
 unknown escape	okänd escape-sekvens
 unterminated string	oavslutad sträng
+yes	ja
+yes, once	ja, en gång
 {} has no script yet	{} har inget skript än
 {} nodes picked: changes go to those of this class	{} noder valda: ändringarna gäller de av den här klassen
 {}: the file is too large	{}: filen är för stor

@@ -18,6 +18,7 @@
 8× (Slowest)	8× (najsporije)
 A body or area comes into this area	Tijelo ili područje ulazi u ovo područje
 A body or area leaves this area	Tijelo ili područje napušta ovo područje
+A character that stands, walks, runs and jumps by itself, by how it moves	Lik koji sam stoji, hoda, trči i skače prema tome kako se kreće
 A direction from four actions	Smjer iz četiri radnje
 A filter, echo or reverb on a bus	Filter, eho ili reverb na sabirnici
 A link of this text is clicked	Klikne se veza u ovom tekstu
@@ -63,11 +64,13 @@ Anchors	Sidra
 Angle	Ugao
 Animating	Animiranje
 Animation	Animacija
+Animation states	Stanja animacije
 Another player joins	Pridružuje se drugi igrač
 Another player leaves	Drugi igrač odlazi
 Another scene…	Druga scena…
 Another tab is shown	Prikazuje se drugi tab
 Any	Bilo koji
+Any state	Bilo koje stanje
 Appearance	Izgled
 Application Menu	Meni aplikacije
 Arbitrary	Proizvoljan
@@ -78,6 +81,7 @@ Arrow	Strelica
 Ask a web server from an HTTPRequest	Pitajte web server iz HTTPRequest
 Assertive	Asertivno
 Assistant	Asistent
+At its end	Na kraju
 At rest	U mirovanju
 At the end	Na kraju
 At the end and expand	Na kraju i proširi
@@ -129,6 +133,7 @@ Braking over life	Kočenje tokom života
 Busy	Zauzeto
 Button Press	Pritisak dugmeta
 Button Release	Otpuštanje dugmeta
+By	Prema
 Call a function	Pozovi funkciju
 Call a function later	Pozovi funkciju kasnije
 Call a function of another script	Pozovi funkciju druge skripte
@@ -183,6 +188,7 @@ Colours over life	Boje tokom života
 Columns	Kolone
 Combine	Kombinuj
 Combine-Replace	Kombinuj-zamijeni
+Condition	Uslov
 Cone	Kupa
 Cone (Local)	Konus (lokalno)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Podrazumijevano
 Deferred	Odgođeno
 Delete	Obriši
 Delete animation	Obriši animaciju
+Delete arrow	Obriši strelicu
 Delete key	Obriši ključ
+Delete state	Obriši stanje
 Dependencies	Zavisnosti
 Depth	Dubina
 Desktop	Radna površina
@@ -335,6 +343,7 @@ Friction	Trenje
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 između dvije radnje
 From the bone	Od kosti
+From, to	Od, do
 Frozen	Zamrznuto
 Frustum	Odsječena piramida
 Full	Puno
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glifovi (smjer rasporeda)
 Glyphs (Left-to-Right)	Glifovi (lijevo prema desno)
 Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
 Go to another scene	Idi u drugu scenu
+Goes to…	Prelazi u…
 Gravity	Gravitacija
 Green	Zelena
 Grid	Mreža
@@ -402,6 +412,7 @@ Inverse	Inverzno
 Inverse Square	Inverzni kvadrat
 Is on	Uključeno je
 It cannot be moved there	Ne može se tamo premjestiti
+It never happens by itself: give it a condition or let it wait for the end.	Nikad se ne dešava samo: dajte mu uslov ili neka sačeka kraj.
 Join the game of a host	Pridruži se igri domaćina
 Joining the host did not work	Pridruživanje domaćinu nije uspjelo
 Joint	Zglob
@@ -417,6 +428,7 @@ Keep Size	Zadrži veličinu
 Keep Width	Zadrži širinu
 Keep the banner on screen	Zadrži baner na ekranu
 KeepActive	KeepActive
+Keeps step	Drži korak
 Keyboard shortcuts	Tastaturne prečice
 Kind	Vrsta
 Kinematic	Kinematičko
@@ -460,6 +472,7 @@ Main Thread	Glavna nit
 Main menu	Glavni meni
 Main scene	Glavna scena
 Make Static	Učini statičnim
+Make states from its animations	Napravi stanja od animacija
 Margin	Margina
 Mass	Masa
 Material	Materijal
@@ -511,6 +524,7 @@ New piece	Novi dio
 New scene based on this one	Nova scena zasnovana na ovoj
 New script	Nova skripta
 Next Frame	Sljedeći kadar
+No animation	Bez animacije
 No errors	Nema grešaka
 No node matches	Nijedan čvor se ne podudara
 No variables here	Ovdje nema varijabli
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
 On Hover	Pri lebdenju
 On contact	Pri dodiru
+On the floor	Na tlu
 On top	Preko
 Once	Jednom
 Once (Fast)	Jednom (brzo)
 One	Jedan
 One floor down (Page Down)	Sprat niže (Page Down)
 One floor up (Page Up)	Sprat više (Page Up)
+One of a script…	Vrijednost iz skripte…
 One shot	Jednokratno
 One way	Jednosmjerno
 Only the view	Samo prikaz
@@ -586,6 +602,7 @@ Perspective	Perspektiva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Odaberi čvor u sceni ili u prikazu
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Odaberite stanje ili strelicu. Prevucite od tačke jednog stanja do drugog da ih spojite.
 Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekat
 Project name	Naziv projekta
 Project settings	Postavke projekta
 Properties	Svojstva
+Property name	Naziv svojstva
 Pulled by attractors	Privlače ih privlačitelji
 Push a rigid body	Gurni kruto tijelo
 Push ahead	Potisak naprijed
@@ -642,6 +660,7 @@ Reflections	Odrazi
 Reinhard	Reinhard
 Remove	Ukloni
 Remove a point	Ukloni tačku
+Remove condition	Ukloni uslov
 Rename	Preimenuj
 Renamed; {} scenes updated	Preimenovano; ažurirano scena: {}
 Repeat	Ponavljanje
@@ -744,6 +763,8 @@ Sound file	Zvučna datoteka
 Source code	Izvorni kod
 SpecificBone	SpecificBone
 Speed	Brzina
+Speed over the ground	Brzina po tlu
+Speed upwards	Brzina uvis
 Sphere	Sfera
 Sphere Surface	Površina sfere
 Spin	Rotiranje
@@ -755,9 +776,11 @@ Spring	Opruga
 Sprite	Sprajt
 Start	Početak
 Start from the beginning	Pokreni ispočetka
+Start here	Počni ovdje
 Starting…	Pokretanje…
 Starts at	Počinje u
 Starts slowly	Počinje sporo
+State	Stanje
 Static	Statično
 Steepest	Najstrmije
 Steps	Koraci
@@ -959,12 +982,17 @@ game	igra
 integer is too large	cijeli broj je prevelik
 missing `}`	nedostaje `}`
 nested too deeply	preduboko ugniježđeno
+no	ne
 nodes	čvorovi
 notes	bilješke
+over	iznad
 script is too large	skripta je prevelika
 string literal is too long	string literal je predugačak
+under	ispod
 unknown escape	nepoznat escape niz
 unterminated string	nezatvoren string
+yes	da
+yes, once	da, jednom
 {} has no script yet	{} još nema skriptu
 {} nodes picked: changes go to those of this class	odabrano {} čvorova: promjene se primjenjuju na one iz ove klase
 {}: the file is too large	{}: datoteka je prevelika

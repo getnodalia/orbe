@@ -1520,6 +1520,12 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         _ => String::new(),
     };
     match (kind, key) {
+        // The states of a model say what it plays.
+        (
+            "MeshInstance3D",
+            "model_animation" | "model_playing" | "model_loop" | "model_blend" | "model_speed"
+            | "model_time" | "model_mix" | "model_mix_amount",
+        ) if orbe_runtime::States::of(tree, h).is_some() => false,
         // A model file brings its own shape and materials, and may bring animations.
         (
             "MeshInstance3D",
@@ -2040,7 +2046,7 @@ fn numbered(options: &str) -> Vec<(String, String)> {
 }
 
 /// A rounded field box at `rect`; `inside` draws in the space right of the optional `tag`.
-fn field_box(
+pub(crate) fn field_box(
     ui: &mut Ui,
     look: &Look,
     rect: Rect,
@@ -2087,7 +2093,7 @@ fn field_box(
 /// A number dragged or typed into a field box. Returns whether it changed and whether the
 /// drag or the entry ended.
 #[allow(clippy::too_many_arguments)]
-fn drag(
+pub(crate) fn drag(
     ui: &mut Ui,
     look: &Look,
     value: &mut f64,

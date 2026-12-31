@@ -197,6 +197,23 @@ impl Content {
         })
     }
 
+    /// The scripts of every scene that cannot be read, as `scene: node: why`.
+    pub fn script_problems(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for (path, tree) in self.scenes.iter() {
+            for h in tree.subtree(tree.root()) {
+                let Some(orbe_core::Variant::Str(code)) = tree.property(h, "script") else {
+                    continue;
+                };
+                if let Err(e) = orbe_script::Script::parse(code) {
+                    let node = tree.path_of(h).unwrap_or_default();
+                    out.push(format!("{path}: {node}: {e}"));
+                }
+            }
+        }
+        out
+    }
+
     /// A new game from the first scene, able to read the others.
     pub fn game(&self) -> Game {
         let scenes = Rc::clone(&self.scenes);
@@ -372,6 +389,25 @@ mod tests {
         assert!(c.problems.is_empty(), "{:?}", c.problems);
         assert!(c.textures.get("res://art/a.png").is_some());
         assert!(c.textures.get("b.png").is_some());
+    }
+
+    #[test]
+    fn a_script_that_cannot_be_read_is_told_with_its_scene_and_node() {
+        let scene = |code: &str| {
+            let mut t = SceneTree::new("Main", "Node2D").unwrap();
+            let hero = t.add_child(t.root(), "Hero", "Node2D").unwrap();
+            t.set_property(hero, "script", Variant::from(code)).unwrap();
+            t.to_text()
+        };
+        let good = Content::from_pack(&game(&scene("let t = 0.0"))).unwrap();
+        assert!(good.script_problems().is_empty());
+        let bad = Content::from_pack(&game(&scene("var t = 0.0"))).unwrap();
+        let told = bad.script_problems();
+        assert_eq!(told.len(), 1, "{told:?}");
+        assert!(
+            told[0].contains("Hero") && told[0].contains("line 1"),
+            "{told:?}"
+        );
     }
 
     #[test]

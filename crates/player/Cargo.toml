@@ -20,6 +20,7 @@ path = "src/main.rs"
 orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-scene = { path = "../scene" }
+orbe-script = { path = "../script" }
 orbe-render = { path = "../render" }
 orbe-render3d = { path = "../render3d" }
 orbe-gpu = { path = "../gpu" }

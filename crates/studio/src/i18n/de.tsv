@@ -18,6 +18,7 @@
 8× (Slowest)	8× (am langsamsten)
 A body or area comes into this area	Ein Körper oder Bereich betritt diesen Bereich
 A body or area leaves this area	Ein Körper oder Bereich verlässt diesen Bereich
+A character that stands, walks, runs and jumps by itself, by how it moves	Eine Figur, die von selbst steht, geht, rennt und springt, je nachdem, wie sie sich bewegt
 A direction from four actions	Eine Richtung aus vier Aktionen
 A filter, echo or reverb on a bus	Ein Filter, Echo oder Hall auf einem Bus
 A link of this text is clicked	Ein Link dieses Texts wird angeklickt
@@ -63,11 +64,13 @@ Anchors	Anker
 Angle	Winkel
 Animating	Animiert
 Animation	Animation
+Animation states	Animationszustände
 Another player joins	Ein weiterer Spieler tritt bei
 Another player leaves	Ein Spieler verlässt das Spiel
 Another scene…	Andere Szene…
 Another tab is shown	Ein anderer Tab wird angezeigt
 Any	Beliebig
+Any state	Beliebiger Zustand
 Appearance	Erscheinungsbild
 Application Menu	Anwendungsmenü
 Arbitrary	Beliebig
@@ -78,6 +81,7 @@ Arrow	Pfeil
 Ask a web server from an HTTPRequest	Einen Webserver über ein HTTPRequest fragen
 Assertive	Nachdrücklich
 Assistant	Assistent
+At its end	Am Ende
 At rest	Im Ruhezustand
 At the end	Am Ende
 At the end and expand	Am Ende und erweitern
@@ -129,6 +133,7 @@ Braking over life	Bremsung über die Lebensdauer
 Busy	Beschäftigt
 Button Press	Tastendruck
 Button Release	Tastenloslassen
+By	Nach
 Call a function	Funktion aufrufen
 Call a function later	Funktion später aufrufen
 Call a function of another script	Funktion eines anderen Skripts aufrufen
@@ -183,6 +188,7 @@ Colours over life	Farben über die Lebenszeit
 Columns	Spalten
 Combine	Kombinieren
 Combine-Replace	Kombinieren-ersetzen
+Condition	Bedingung
 Cone	Kegel
 Cone (Local)	Kegel (lokal)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Standard
 Deferred	Verzögert
 Delete	Löschen
 Delete animation	Animation löschen
+Delete arrow	Pfeil löschen
 Delete key	Schlüssel löschen
+Delete state	Zustand löschen
 Dependencies	Abhängigkeiten
 Depth	Tiefe
 Desktop	Desktop
@@ -335,6 +343,7 @@ Friction	Reibung
 From	Von
 From -1 to 1 between two actions	Von -1 bis 1 zwischen zwei Aktionen
 From the bone	Ab Knochen
+From, to	Von, bis
 Frozen	Eingefroren
 Frustum	Kegelstumpf
 Full	Voll
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyphen (Layoutrichtung)
 Glyphs (Left-to-Right)	Glyphen (von links nach rechts)
 Glyphs (Right-to-Left)	Glyphen (von rechts nach links)
 Go to another scene	Zu einer anderen Szene wechseln
+Goes to…	Wechselt zu…
 Gravity	Schwerkraft
 Green	Grün
 Grid	Raster
@@ -402,6 +412,7 @@ Inverse	Invers
 Inverse Square	Inverses Quadrat
 Is on	Ist ein
 It cannot be moved there	Dorthin kann es nicht verschoben werden
+It never happens by itself: give it a condition or let it wait for the end.	Das passiert nie von selbst: Gib eine Bedingung an oder lass es auf das Ende warten.
 Join the game of a host	Dem Spiel eines Hosts beitreten
 Joining the host did not work	Beitritt zum Host fehlgeschlagen
 Joint	Gelenk
@@ -417,6 +428,7 @@ Keep Size	Größe beibehalten
 Keep Width	Breite beibehalten
 Keep the banner on screen	Banner auf dem Bildschirm halten
 KeepActive	KeepActive
+Keeps step	Hält Schritt
 Keyboard shortcuts	Tastenkürzel
 Kind	Art
 Kinematic	Kinematisch
@@ -460,6 +472,7 @@ Main Thread	Hauptthread
 Main menu	Hauptmenü
 Main scene	Hauptszene
 Make Static	Statisch machen
+Make states from its animations	Zustände aus den Animationen erstellen
 Margin	Rand
 Mass	Masse
 Material	Material
@@ -511,6 +524,7 @@ New piece	Neues Teil
 New scene based on this one	Neue Szene auf Basis dieser
 New script	Neues Skript
 Next Frame	Nächstes Bild
+No animation	Keine Animation
 No errors	Keine Fehler
 No node matches	Kein Knoten passt
 No variables here	Hier gibt es keine Variablen
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D-Cluster
 On	An
 On Hover	Beim Überfahren
 On contact	Bei Berührung
+On the floor	Am Boden
 On top	Darüber
 Once	Einmal
 Once (Fast)	Einmal (schnell)
 One	Eins
 One floor down (Page Down)	Eine Etage tiefer (Bild ab)
 One floor up (Page Up)	Eine Etage höher (Bild auf)
+One of a script…	Wert eines Skripts…
 One shot	Einzelschuss
 One way	Einseitig
 Only the view	Nur die Ansicht
@@ -586,6 +602,7 @@ Perspective	Perspektive
 Phone	Telefon
 Physics	Physik
 Pick a node in the scene or in the view	Wähle einen Knoten in der Szene oder in der Ansicht
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Wähle einen Zustand oder einen Pfeil. Ziehe vom Punkt eines Zustands zu einem anderen, um sie zu verbinden.
 Piece	Teil
 Pieces	Teile
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekt
 Project name	Projektname
 Project settings	Projekteinstellungen
 Properties	Eigenschaften
+Property name	Name der Eigenschaft
 Pulled by attractors	Von Anziehern bewegt
 Push a rigid body	Einen starren Körper anstoßen
 Push ahead	Schub nach vorn
@@ -642,6 +660,7 @@ Reflections	Spiegelungen
 Reinhard	Reinhard
 Remove	Entfernen
 Remove a point	Einen Punkt entfernen
+Remove condition	Bedingung entfernen
 Rename	Umbenennen
 Renamed; {} scenes updated	{} Szenen aktualisiert; umbenannt
 Repeat	Wiederholen
@@ -744,6 +763,8 @@ Sound file	Audiodatei
 Source code	Quellcode
 SpecificBone	SpecificBone
 Speed	Geschwindigkeit
+Speed over the ground	Tempo am Boden
+Speed upwards	Tempo nach oben
 Sphere	Kugel
 Sphere Surface	Kugeloberfläche
 Spin	Drehen
@@ -755,9 +776,11 @@ Spring	Feder
 Sprite	Sprite
 Start	Start
 Start from the beginning	Von vorn beginnen
+Start here	Hier beginnen
 Starting…	Wird gestartet…
 Starts at	Beginnt bei
 Starts slowly	Beginnt langsam
+State	Zustand
 Static	Statisch
 Steepest	Steilste
 Steps	Schritte
@@ -959,12 +982,17 @@ game	Spiel
 integer is too large	Ganzzahl ist zu groß
 missing `}`	`}` fehlt
 nested too deeply	zu tief verschachtelt
+no	nein
 nodes	Knoten
 notes	Notizen
+over	über
 script is too large	Skript ist zu groß
 string literal is too long	Zeichenkettenliteral ist zu lang
+under	unter
 unknown escape	Unbekannte Escape-Sequenz
 unterminated string	Nicht abgeschlossene Zeichenkette
+yes	ja
+yes, once	ja, einmal
 {} has no script yet	{} hat noch kein Skript
 {} nodes picked: changes go to those of this class	{} Knoten ausgewählt: Änderungen gelten für die dieser Klasse
 {}: the file is too large	{}: Die Datei ist zu groß

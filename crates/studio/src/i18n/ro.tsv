@@ -18,6 +18,7 @@
 8× (Slowest)	8× (cel mai lent)
 A body or area comes into this area	Un corp sau o zonă intră în această zonă
 A body or area leaves this area	Un corp sau o zonă iese din această zonă
+A character that stands, walks, runs and jumps by itself, by how it moves	Un personaj care stă, merge, aleargă și sare singur, după cum se mișcă
 A direction from four actions	O direcție din patru acțiuni
 A filter, echo or reverb on a bus	Un filtru, ecou sau reverberație pe o magistrală
 A link of this text is clicked	Se face clic pe un link din acest text
@@ -63,11 +64,13 @@ Anchors	Ancore
 Angle	Unghi
 Animating	Se animează
 Animation	Animație
+Animation states	Stări de animație
 Another player joins	Se alătură alt jucător
 Another player leaves	Alt jucător pleacă
 Another scene…	Altă scenă…
 Another tab is shown	Se afișează un alt tab
 Any	Oricare
+Any state	Orice stare
 Appearance	Aspect
 Application Menu	Meniul aplicației
 Arbitrary	Arbitrar
@@ -78,6 +81,7 @@ Arrow	Săgeată
 Ask a web server from an HTTPRequest	Întreabă un server web dintr-un HTTPRequest
 Assertive	Asertiv
 Assistant	Asistent
+At its end	La final
 At rest	În repaus
 At the end	La sfârșit
 At the end and expand	La sfârșit și extinde
@@ -129,6 +133,7 @@ Braking over life	Frânare pe durata vieții
 Busy	Ocupat
 Button Press	Apăsare buton
 Button Release	Eliberare buton
+By	După
 Call a function	Apelează o funcție
 Call a function later	Apelează o funcție mai târziu
 Call a function of another script	Apelează o funcție dintr-un alt script
@@ -183,6 +188,7 @@ Colours over life	Culori pe durata vieții
 Columns	Coloane
 Combine	Combină
 Combine-Replace	Combină-înlocuiește
+Condition	Condiție
 Cone	Con
 Cone (Local)	Con (local)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Implicit
 Deferred	Amânat
 Delete	Șterge
 Delete animation	Șterge animația
+Delete arrow	Șterge săgeata
 Delete key	Șterge cheia
+Delete state	Șterge starea
 Dependencies	Dependențe
 Depth	Adâncime
 Desktop	Desktop
@@ -335,6 +343,7 @@ Friction	Frecare
 From	De la
 From -1 to 1 between two actions	De la -1 la 1 între două acțiuni
 From the bone	De la osul
+From, to	De la, până la
 Frozen	Înghețat
 Frustum	Trunchi de piramidă
 Full	Complet
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glife (direcția de așezare)
 Glyphs (Left-to-Right)	Glife (stânga-dreapta)
 Glyphs (Right-to-Left)	Glife (dreapta-stânga)
 Go to another scene	Mergi la altă scenă
+Goes to…	Trece la…
 Gravity	Gravitație
 Green	Verde
 Grid	Grilă
@@ -402,6 +412,7 @@ Inverse	Invers
 Inverse Square	Pătrat invers
 Is on	Este activat
 It cannot be moved there	Nu poate fi mutat acolo
+It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
 Join the game of a host	Alătură-te jocului unei gazde
 Joining the host did not work	Alăturarea la gazdă nu a reușit
 Joint	Articulație
@@ -417,6 +428,7 @@ Keep Size	Păstrează dimensiunea
 Keep Width	Păstrează lățimea
 Keep the banner on screen	Păstrează bannerul pe ecran
 KeepActive	KeepActive
+Keeps step	Ține pasul
 Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
 Kinematic	Cinematic
@@ -460,6 +472,7 @@ Main Thread	Fir principal
 Main menu	Meniu principal
 Main scene	Scenă principală
 Make Static	Fă static
+Make states from its animations	Creează stări din animații
 Margin	Margine
 Mass	Masă
 Material	Material
@@ -511,6 +524,7 @@ New piece	Piesă nouă
 New scene based on this one	Scenă nouă pe baza acesteia
 New script	Script nou
 Next Frame	Cadrul următor
+No animation	Fără animație
 No errors	Nicio eroare
 No node matches	Niciun nod nu corespunde
 No variables here	Nu există variabile aici
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Pornit
 On Hover	La trecerea cursorului
 On contact	La contact
+On the floor	Pe sol
 On top	Deasupra
 Once	Odată
 Once (Fast)	Odată (rapid)
 One	Unu
 One floor down (Page Down)	Un etaj mai jos (Page Down)
 One floor up (Page Up)	Un etaj mai sus (Page Up)
+One of a script…	O valoare dintr-un script…
 One shot	Lovitură unică
 One way	Sens unic
 Only the view	Doar vederea
@@ -586,6 +602,7 @@ Perspective	Perspectivă
 Phone	Telefon
 Physics	Fizică
 Pick a node in the scene or in the view	Alege un nod din scenă sau din vizualizare
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Alege o stare sau o săgeată. Trage de la punctul unei stări la alta pentru a le uni.
 Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Proiect
 Project name	Nume de proiect
 Project settings	Setările proiectului
 Properties	Proprietăți
+Property name	Numele proprietății
 Pulled by attractors	Atrase de atractori
 Push a rigid body	Împinge un corp rigid
 Push ahead	Împingere înainte
@@ -642,6 +660,7 @@ Reflections	Reflexii
 Reinhard	Reinhard
 Remove	Elimină
 Remove a point	Elimină un punct
+Remove condition	Elimină condiția
 Rename	Redenumește
 Renamed; {} scenes updated	Redenumit; {} scene actualizate
 Repeat	Repetă
@@ -744,6 +763,8 @@ Sound file	Fișier audio
 Source code	Cod sursă
 SpecificBone	SpecificBone
 Speed	Viteză
+Speed over the ground	Viteză pe sol
+Speed upwards	Viteză în sus
 Sphere	Sferă
 Sphere Surface	Suprafață sferică
 Spin	Rotire
@@ -755,9 +776,11 @@ Spring	Arc
 Sprite	Sprite
 Start	Start
 Start from the beginning	Ia de la început
+Start here	Începe aici
 Starting…	Se pornește…
 Starts at	Începe la
 Starts slowly	Începe lent
+State	Stare
 Static	Static
 Steepest	Cel mai abrupt
 Steps	Pași
@@ -959,12 +982,17 @@ game	joc
 integer is too large	numărul întreg este prea mare
 missing `}`	lipsește `}`
 nested too deeply	imbricat prea adânc
+no	nu
 nodes	noduri
 notes	note
+over	peste
 script is too large	scriptul este prea mare
 string literal is too long	șirul de caractere este prea lung
+under	sub
 unknown escape	secvență de escape necunoscută
 unterminated string	șir de caractere neterminat
+yes	da
+yes, once	da, o dată
 {} has no script yet	{} nu are încă niciun script
 {} nodes picked: changes go to those of this class	{} noduri alese: modificările se aplică celor din această clasă
 {}: the file is too large	{}: fișierul este prea mare

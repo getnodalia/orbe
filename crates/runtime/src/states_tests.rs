@@ -1,0 +1,303 @@
+// SPDX-License-Identifier: MIT
+//! Models that go through states: `idle` and `walk` last 1 second, `run` 0.5 and `jump` 0.4.
+
+use crate::{Ask, Change, Game, ModelClips, State, States, Test, STATE, STATES};
+use orbe_core::{Handle, Variant};
+use orbe_input::InputMap;
+use orbe_math::Vec3;
+use orbe_scene::{Node, SceneTree};
+
+fn plays(clip: &str, repeats: bool) -> State {
+    State {
+        clip: clip.into(),
+        repeats,
+        ..State::default()
+    }
+}
+
+fn when(value: &str, is: Ask, than: f64) -> Vec<Test> {
+    vec![Test {
+        value: value.into(),
+        is,
+        than,
+    }]
+}
+
+/// Standing, going (a walk with a run mixed in from 2 to 6 units a second) and jumping.
+fn hero_states() -> States {
+    let going = State {
+        mix: "run".into(),
+        mix_by: "ground_speed".into(),
+        mix_from: 2.0,
+        mix_to: 6.0,
+        ..plays("walk", true)
+    };
+    States {
+        start: "stand".into(),
+        states: [
+            ("stand".to_string(), plays("idle", true)),
+            ("go".to_string(), going),
+            ("jump".to_string(), plays("jump", false)),
+        ]
+        .into(),
+        changes: vec![
+            Change {
+                when: when("on_floor", Ask::Off, 0.0),
+                fade: 0.0,
+                ..Change::new("", "jump")
+            },
+            Change {
+                when: when("ground_speed", Ask::Over, 0.1),
+                ..Change::new("stand", "go")
+            },
+            Change {
+                when: when("ground_speed", Ask::Under, 0.1),
+                ..Change::new("go", "stand")
+            },
+            Change {
+                when: when("on_floor", Ask::On, 0.0),
+                at_end: true,
+                fade: 0.0,
+                ..Change::new("jump", "stand")
+            },
+        ],
+    }
+}
+
+fn game_of(states: &States) -> (Game, Handle<Node>, Handle<Node>) {
+    let mut tree = SceneTree::new("Main", "Node3D").unwrap();
+    let root = tree.root();
+    let body = tree.add_child(root, "Body", "CharacterBody3D").unwrap();
+    tree.set_property(body, "shape", "capsule".into()).unwrap();
+    let skin = tree.add_child(body, "Skin", "Node3D").unwrap();
+    let h = tree.add_child(skin, "Hero", "MeshInstance3D").unwrap();
+    tree.set_property(h, "mesh", "hero.glb".into()).unwrap();
+    tree.set_property(h, STATES, states.write()).unwrap();
+    let mut game = Game::new(tree, InputMap::default());
+    let lengths = [("idle", 1.0), ("walk", 1.0), ("run", 0.5), ("jump", 0.4)];
+    let lengths = lengths.map(|(name, length)| (name.to_string(), length));
+    game.set_model_clips(ModelClips {
+        lengths: [("hero.glb".to_string(), lengths.into())].into(),
+        carrier: None,
+    });
+    (game, body, h)
+}
+
+fn play(game: &mut Game, seconds: f64) {
+    for _ in 0..(seconds * 60.0).round() as usize {
+        game.update(1.0 / 60.0);
+    }
+}
+
+fn word(game: &Game, h: Handle<Node>, key: &str) -> String {
+    match game.tree().property(h, key) {
+        Some(Variant::Str(s)) => s.clone(),
+        _ => String::new(),
+    }
+}
+
+fn number(game: &Game, h: Handle<Node>, key: &str) -> f64 {
+    match game.tree().property(h, key) {
+        Some(Variant::Float(v)) => *v,
+        _ => f64::NAN,
+    }
+}
+
+fn set(game: &mut Game, h: Handle<Node>, key: &str, value: impl Into<Variant>) {
+    game.tree_mut().set_property(h, key, value.into()).unwrap();
+}
+
+fn pace(game: &mut Game, body: Handle<Node>, z: f32) {
+    set(
+        game,
+        body,
+        "velocity",
+        Variant::Vec3(Vec3::new(0.0, 0.0, z)),
+    );
+}
+
+#[test]
+fn states_are_read_as_they_are_written() {
+    let states = hero_states();
+    assert_eq!(States::read(&states.write()), Some(states));
+    assert_eq!(States::read(&Variant::Nil), None);
+    assert_eq!(States::read(&States::default().write()), None);
+}
+
+#[test]
+fn a_change_with_a_condition_that_makes_no_sense_is_left_out() {
+    let text = r#"{ "states": { "a": {}, "b": 3 }, "changes": [
+        { "from": "a", "to": "b", "when": [{ "value": "x", "is": "near" }] },
+        { "from": "b", "to": "a", "when": [{ "value": "x", "is": "on" }], "fade": -4 }, 7] }"#;
+    let states = States::read(&Variant::parse(text).unwrap()).unwrap();
+    assert_eq!(states.states["b"], State::default());
+    assert_eq!(states.changes.len(), 1);
+    assert_eq!(states.changes[0].fade, 0.0);
+    assert_eq!(states.first(), Some("a"));
+}
+
+#[test]
+fn a_character_stands_goes_and_jumps_with_no_script() {
+    let (mut game, body, h) = game_of(&hero_states());
+    play(&mut game, 0.5);
+    assert_eq!(word(&game, h, STATE), "stand");
+    assert_eq!(word(&game, h, "model_animation"), "idle");
+    pace(&mut game, body, 4.0);
+    play(&mut game, 1.0);
+    assert_eq!(word(&game, h, STATE), "go");
+    assert_eq!(word(&game, h, "model_animation"), "walk");
+    let mixed = number(&game, h, "model_mix_amount");
+    assert!((mixed - 0.5).abs() < 0.01, "{mixed}");
+    set(&mut game, body, "on_floor", false);
+    play(&mut game, 1.0);
+    assert_eq!(word(&game, h, STATE), "jump");
+    assert_eq!(
+        game.tree().property(h, "model_playing"),
+        Some(&Variant::Bool(false))
+    );
+    pace(&mut game, body, 0.0);
+    set(&mut game, body, "on_floor", true);
+    play(&mut game, 0.1);
+    assert_eq!(word(&game, h, STATE), "stand");
+    assert_eq!(
+        game.tree().property(h, "model_playing"),
+        Some(&Variant::Bool(true))
+    );
+}
+
+#[test]
+fn a_mix_follows_its_value_without_a_jerk() {
+    let (mut game, body, h) = game_of(&hero_states());
+    play(&mut game, 0.1);
+    pace(&mut game, body, 2.0);
+    play(&mut game, 1.0);
+    assert!(number(&game, h, "model_mix_amount") < 0.01);
+    pace(&mut game, body, 6.0);
+    game.update(1.0 / 60.0);
+    let first = number(&game, h, "model_mix_amount");
+    assert!(first > 0.05 && first < 0.3, "{first}");
+    play(&mut game, 1.0);
+    assert!(number(&game, h, "model_mix_amount") > 0.99);
+}
+
+#[test]
+fn a_change_ends_before_another_begins() {
+    let (mut game, body, h) = game_of(&hero_states());
+    play(&mut game, 0.1);
+    pace(&mut game, body, 3.0);
+    play(&mut game, 0.05);
+    assert_eq!(word(&game, h, STATE), "go");
+    pace(&mut game, body, 0.0);
+    play(&mut game, 0.05);
+    assert_eq!(word(&game, h, STATE), "go");
+    play(&mut game, 0.2);
+    assert_eq!(word(&game, h, STATE), "stand");
+}
+
+#[test]
+fn what_is_asked_once_is_turned_off_again() {
+    let mut states = hero_states();
+    states.changes = vec![
+        Change {
+            when: when("hit", Ask::Once, 0.0),
+            fade: 0.0,
+            ..Change::new("", "jump")
+        },
+        Change {
+            at_end: true,
+            fade: 0.0,
+            ..Change::new("jump", "stand")
+        },
+    ];
+    let (mut game, _, h) = game_of(&states);
+    play(&mut game, 0.1);
+    set(&mut game, h, "hit", true);
+    game.update(1.0 / 60.0);
+    assert_eq!(word(&game, h, STATE), "jump");
+    assert_eq!(game.tree().property(h, "hit"), Some(&Variant::Bool(false)));
+    play(&mut game, 0.35);
+    assert_eq!(word(&game, h, STATE), "jump");
+    play(&mut game, 0.1);
+    assert_eq!(word(&game, h, STATE), "stand");
+}
+
+#[test]
+fn a_repeating_state_waits_for_its_round_to_end() {
+    let mut states = hero_states();
+    states.changes = vec![Change {
+        at_end: true,
+        ..Change::new("stand", "go")
+    }];
+    let (mut game, _, h) = game_of(&states);
+    play(&mut game, 0.75);
+    assert_eq!(word(&game, h, STATE), "stand");
+    play(&mut game, 0.1);
+    assert_eq!(word(&game, h, STATE), "go");
+}
+
+#[test]
+fn a_change_in_step_goes_on_from_the_same_part() {
+    let states = States {
+        start: "walk".into(),
+        states: [
+            ("walk".to_string(), plays("walk", true)),
+            ("run".to_string(), plays("run", true)),
+        ]
+        .into(),
+        changes: vec![Change {
+            when: when("fast", Ask::On, 0.0),
+            in_step: true,
+            ..Change::new("walk", "run")
+        }],
+    };
+    let (mut game, _, h) = game_of(&states);
+    play(&mut game, 0.6);
+    set(&mut game, h, "fast", true);
+    game.update(0.0);
+    assert_eq!(word(&game, h, "model_animation"), "run");
+    let time = number(&game, h, "model_time");
+    assert!((time - 0.3).abs() < 0.01, "{time}");
+}
+
+#[test]
+fn a_script_sends_a_model_to_a_state_and_hears_of_it() {
+    let (mut game, _, h) = game_of(&hero_states());
+    set(
+        &mut game,
+        h,
+        "script",
+        r#"fn _ready() { set(".", "model_state", "jump") }
+fn _state_changed() { print(get(".", "model_state")) }"#,
+    );
+    let tree = game.tree().clone();
+    let mut again = Game::new(tree, InputMap::default());
+    again.update(1.0 / 60.0);
+    again.update(1.0 / 60.0);
+    assert!(again.failures().is_empty(), "{:?}", again.failures());
+    // It was asked for before the first moment, so it starts there.
+    assert_eq!(word(&again, h, STATE), "jump");
+    set(&mut again, h, STATE, "go");
+    again.update(1.0 / 60.0);
+    assert_eq!(word(&again, h, "model_animation"), "walk");
+    let log: Vec<String> = again.log().iter().map(ToString::to_string).collect();
+    assert!(log.iter().any(|l| l.contains("go")), "{log:?}");
+    // One there is not stays where it was.
+    set(&mut again, h, STATE, "swim");
+    again.update(1.0 / 60.0);
+    assert_eq!(word(&again, h, "model_animation"), "walk");
+}
+
+#[test]
+fn a_state_is_renamed_and_removed_with_its_ways() {
+    let mut states = hero_states();
+    assert!(!states.rename("go", "jump"));
+    assert!(states.rename("stand", "wait"));
+    assert_eq!(states.start, "wait");
+    assert!(states
+        .changes
+        .iter()
+        .all(|c| c.from != "stand" && c.to != "stand"));
+    states.remove("wait");
+    assert_eq!(states.changes.len(), 1);
+    assert_eq!(states.start, "go");
+}

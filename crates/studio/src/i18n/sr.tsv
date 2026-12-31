@@ -18,6 +18,7 @@
 8× (Slowest)	8× (најспорије)
 A body or area comes into this area	Тело или област улази у ову област
 A body or area leaves this area	Тело или област напушта ову област
+A character that stands, walks, runs and jumps by itself, by how it moves	Лик који сам стоји, хода, трчи и скаче према томе како се креће
 A direction from four actions	Смер из четири радње
 A filter, echo or reverb on a bus	Филтер, ехо или реверб на сабирници
 A link of this text is clicked	Клик на везу у овом тексту
@@ -63,11 +64,13 @@ Anchors	Сидра
 Angle	Угао
 Animating	Анимира се
 Animation	Анимација
+Animation states	Стања анимације
 Another player joins	Придружује се други играч
 Another player leaves	Други играч одлази
 Another scene…	Друга сцена…
 Another tab is shown	Приказује се друга картица
 Any	Било који
+Any state	Било које стање
 Appearance	Изглед
 Application Menu	Мени апликације
 Arbitrary	Произвољно
@@ -78,6 +81,7 @@ Arrow	Стрелица
 Ask a web server from an HTTPRequest	Питајте веб сервер из HTTPRequest
 Assertive	Асертивно
 Assistant	Асистент
+At its end	На крају
 At rest	Мирује
 At the end	На крају
 At the end and expand	На крају и растегни
@@ -129,6 +133,7 @@ Braking over life	Кочење током живота
 Busy	Заузето
 Button Press	Притисак на дугме
 Button Release	Отпуштање дугмета
+By	Према
 Call a function	Позови функцију
 Call a function later	Позови функцију касније
 Call a function of another script	Позови функцију друге скрипте
@@ -183,6 +188,7 @@ Colours over life	Боје током живота
 Columns	Колоне
 Combine	Комбинуј
 Combine-Replace	Комбинуј-замени
+Condition	Услов
 Cone	Купа
 Cone (Local)	Конус (локално)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Подразумевано
 Deferred	Одложено
 Delete	Обриши
 Delete animation	Обриши анимацију
+Delete arrow	Обриши стрелицу
 Delete key	Обриши кључ
+Delete state	Обриши стање
 Dependencies	Зависности
 Depth	Дубина
 Desktop	Радна површина
@@ -335,6 +343,7 @@ Friction	Трење
 From	Од
 From -1 to 1 between two actions	Од -1 до 1 између две радње
 From the bone	Од кости
+From, to	Од, до
 Frozen	Замрзнуто
 Frustum	Пресек пирамиде
 Full	Пун
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Глифови (смер распореда)
 Glyphs (Left-to-Right)	Глифови (слева надесно)
 Glyphs (Right-to-Left)	Глифови (здесна налево)
 Go to another scene	Иди на другу сцену
+Goes to…	Прелази у…
 Gravity	Гравитација
 Green	Зелена
 Grid	Мрежа
@@ -402,6 +412,7 @@ Inverse	Инверзно
 Inverse Square	Инверзни квадрат
 Is on	Укључено је
 It cannot be moved there	Тамо се не може померити
+It never happens by itself: give it a condition or let it wait for the end.	Никад се не дешава само: дајте му услов или нека сачека крај.
 Join the game of a host	Придружи се игри домаћина
 Joining the host did not work	Придруживање домаћину није успело
 Joint	Зглоб
@@ -417,6 +428,7 @@ Keep Size	Задржи величину
 Keep Width	Задржи ширину
 Keep the banner on screen	Задржи банер на екрану
 KeepActive	KeepActive
+Keeps step	Држи корак
 Keyboard shortcuts	Пречице на тастатури
 Kind	Врста
 Kinematic	Кинематички
@@ -460,6 +472,7 @@ Main Thread	Главна нит
 Main menu	Главни мени
 Main scene	Главна сцена
 Make Static	Учини статичним
+Make states from its animations	Направи стања од анимација
 Margin	Маргина
 Mass	Маса
 Material	Материјал
@@ -511,6 +524,7 @@ New piece	Нови део
 New scene based on this one	Нова сцена на основу ове
 New script	Нова скрипта
 Next Frame	Следећи кадар
+No animation	Без анимације
 No errors	Нема грешака
 No node matches	Ниједан чвор не одговара
 No variables here	Овде нема променљивих
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Кластер OmniLight3D
 On	Укључено
 On Hover	При преласку мишем
 On contact	При додиру
+On the floor	На тлу
 On top	Преко
 Once	Једном
 Once (Fast)	Једном (брзо)
 One	Један
 One floor down (Page Down)	Спрат ниже (Page Down)
 One floor up (Page Up)	Спрат више (Page Up)
+One of a script…	Вредност из скрипте…
 One shot	Појединачни
 One way	Једносмерно
 Only the view	Само приказ
@@ -586,6 +602,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Изаберите чвор у сцени или у приказу
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Изаберите стање или стрелицу. Превуците од тачке једног стања до другог да их спојите.
 Piece	Део
 Pieces	Делови
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Пројекат
 Project name	Назив пројекта
 Project settings	Подешавања пројекта
 Properties	Својства
+Property name	Назив својства
 Pulled by attractors	Привлаче их привлачиоци
 Push a rigid body	Гурни тело у покрету
 Push ahead	Потисак напред
@@ -642,6 +660,7 @@ Reflections	Одрази
 Reinhard	Reinhard
 Remove	Уклони
 Remove a point	Уклони тачку
+Remove condition	Уклони услов
 Rename	Преименуј
 Renamed; {} scenes updated	Преименовано; ажурирано сцена: {}
 Repeat	Понављај
@@ -744,6 +763,8 @@ Sound file	Звучна датотека
 Source code	Изворни код
 SpecificBone	SpecificBone
 Speed	Брзина
+Speed over the ground	Брзина по тлу
+Speed upwards	Брзина увис
 Sphere	Сфера
 Sphere Surface	Површина сфере
 Spin	Окретање
@@ -755,9 +776,11 @@ Spring	Опруга
 Sprite	Спрајт
 Start	Почетак
 Start from the beginning	Крени испочетка
+Start here	Почни овде
 Starting…	Покреће се…
 Starts at	Почиње на
 Starts slowly	Почиње споро
+State	Стање
 Static	Статично
 Steepest	Најстрмије
 Steps	Кораци
@@ -959,12 +982,17 @@ game	игра
 integer is too large	цео број је превелик
 missing `}`	недостаје `}`
 nested too deeply	превише дубоко угнежђено
+no	не
 nodes	чворова
 notes	белешке
+over	изнад
 script is too large	скрипта је превелика
 string literal is too long	низ знакова је предугачак
+under	испод
 unknown escape	непознат управљачки низ
 unterminated string	незавршен низ знакова
+yes	да
+yes, once	да, једном
 {} has no script yet	{} још нема скрипту
 {} nodes picked: changes go to those of this class	Изабрано чворова: {}; измене иду у оне ове класе
 {}: the file is too large	{}: датотека је превелика

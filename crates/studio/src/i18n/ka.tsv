@@ -18,6 +18,7 @@
 8× (Slowest)	8× (ყველაზე ნელი)
 A body or area comes into this area	სხეული ან არე შედის ამ არეში
 A body or area leaves this area	სხეული ან არე გამოდის ამ არიდან
+A character that stands, walks, runs and jumps by itself, by how it moves	პერსონაჟი, რომელიც თავად დგას, დადის, დარბის და ხტება მოძრაობის მიხედვით
 A direction from four actions	მიმართულება ოთხი მოქმედებიდან
 A filter, echo or reverb on a bus	ფილტრი, ექო ან რევერბერაცია სალტეზე
 A link of this text is clicked	ამ ტექსტის ბმულზე აწკაპუნებენ
@@ -63,11 +64,13 @@ Anchors	ღუზები
 Angle	კუთხე
 Animating	ანიმაცია მიმდინარეობს
 Animation	ანიმაცია
+Animation states	ანიმაციის მდგომარეობები
 Another player joins	სხვა მოთამაშე უერთდება
 Another player leaves	სხვა მოთამაშე გადის
 Another scene…	სხვა სცენა…
 Another tab is shown	ნაჩვენებია სხვა ჩანართი
 Any	ნებისმიერი
+Any state	ნებისმიერი მდგომარეობა
 Appearance	გარეგნობა
 Application Menu	აპლიკაციის მენიუ
 Arbitrary	თვითნებური
@@ -78,6 +81,7 @@ Arrow	ისარი
 Ask a web server from an HTTPRequest	ვებსერვერისთვის მოთხოვნა HTTPRequest-იდან
 Assertive	მკაცრი
 Assistant	ასისტენტი
+At its end	ბოლოს
 At rest	უმოქმედო მდგომარეობაში
 At the end	ბოლოს
 At the end and expand	ბოლოს და გაფართოება
@@ -129,6 +133,7 @@ Braking over life	დამუხრუჭება სიცოცხლის 
 Busy	დაკავებული
 Button Press	ღილაკის დაჭერა
 Button Release	ღილაკის გაშვება
+By	მიხედვით
 Call a function	ფუნქციის გამოძახება
 Call a function later	ფუნქციის მოგვიანებით გამოძახება
 Call a function of another script	სხვა სკრიპტის ფუნქციის გამოძახება
@@ -183,6 +188,7 @@ Colours over life	ფერები სიცოცხლის განმა
 Columns	სვეტები
 Combine	გაერთიანება
 Combine-Replace	გაერთიანება-ჩანაცვლება
+Condition	პირობა
 Cone	კონუსი
 Cone (Local)	კონუსი (ლოკალური)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	ნაგულისხმევი
 Deferred	გადავადებული
 Delete	წაშლა
 Delete animation	ანიმაციის წაშლა
+Delete arrow	ისრის წაშლა
 Delete key	გასაღების წაშლა
+Delete state	მდგომარეობის წაშლა
 Dependencies	დამოკიდებულებები
 Depth	სიღრმე
 Desktop	სამუშაო მაგიდა
@@ -335,6 +343,7 @@ Friction	ხახუნი
 From	დან
 From -1 to 1 between two actions	-1-დან 1-მდე ორ მოქმედებას შორის
 From the bone	ძვლიდან
+From, to	დან, მდე
 Frozen	გაყინული
 Frustum	ხედვის არე
 Full	სრული
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	გლიფები (განლაგების 
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
 Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მარცხნივ)
 Go to another scene	სხვა სცენაზე გადასვლა
+Goes to…	გადადის…
 Gravity	გრავიტაცია
 Green	მწვანე
 Grid	ბადე
@@ -402,6 +412,7 @@ Inverse	შებრუნებული
 Inverse Square	შებრუნებული კვადრატი
 Is on	ჩართულია
 It cannot be moved there	იქ ვერ გადაიტანება
+It never happens by itself: give it a condition or let it wait for the end.	თავისით არასდროს ხდება: მიეცით პირობა ან დაელოდოს დასასრულს.
 Join the game of a host	შეუერთდი მასპინძლის თამაშს
 Joining the host did not work	მასპინძელთან შეერთება ვერ მოხერხდა
 Joint	სახსარი
@@ -417,6 +428,7 @@ Keep Size	ზომის შენარჩუნება
 Keep Width	სიგანის შენარჩუნება
 Keep the banner on screen	ბანერის ეკრანზე შენარჩუნება
 KeepActive	KeepActive
+Keeps step	ნაბიჯს ინარჩუნებს
 Keyboard shortcuts	კლავიატურის მალსახმობები
 Kind	სახეობა
 Kinematic	კინემატიკური
@@ -460,6 +472,7 @@ Main Thread	მთავარი ნაკადი
 Main menu	მთავარი მენიუ
 Main scene	მთავარი სცენა
 Make Static	სტატიკურად გადაკეთება
+Make states from its animations	მდგომარეობების შექმნა ანიმაციებიდან
 Margin	ველი
 Mass	მასა
 Material	მასალა
@@ -511,6 +524,7 @@ New piece	ახალი ნაწილი
 New scene based on this one	ახალი სცენა ამის საფუძველზე
 New script	ახალი სკრიპტი
 Next Frame	შემდეგი კადრი
+No animation	ანიმაციის გარეშე
 No errors	შეცდომები არ არის
 No node matches	კვანძი არ ემთხვევა
 No variables here	აქ ცვლადები არ არის
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D კლასტერი
 On	ჩართული
 On Hover	მაუსის მოტანისას
 On contact	შეხებისას
+On the floor	მიწაზე
 On top	ზემოდან
 Once	ერთხელ
 Once (Fast)	ერთხელ (სწრაფი)
 One	ერთი
 One floor down (Page Down)	სართულით ქვემოთ (Page Down)
 One floor up (Page Up)	სართულით ზემოთ (Page Up)
+One of a script…	სკრიპტის მნიშვნელობა…
 One shot	ერთჯერადი
 One way	ცალმხრივი
 Only the view	მხოლოდ ხედი
@@ -586,6 +602,7 @@ Perspective	პერსპექტივა
 Phone	ტელეფონი
 Physics	ფიზიკა
 Pick a node in the scene or in the view	აირჩიეთ კვანძი სცენაში ან ხედში
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	აირჩიეთ მდგომარეობა ან ისარი. დასაკავშირებლად გადაათრიეთ ერთი მდგომარეობის წერტილიდან მეორემდე.
 Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	პროექტი
 Project name	პროექტის სახელი
 Project settings	პროექტის პარამეტრები
 Properties	თვისებები
+Property name	თვისების სახელი
 Pulled by attractors	იზიდავს მიმზიდველები
 Push a rigid body	ხისტი სხეულის გაწევა
 Push ahead	ბიძგი წინ
@@ -642,6 +660,7 @@ Reflections	ანარეკლები
 Reinhard	Reinhard
 Remove	წაშლა
 Remove a point	წერტილის წაშლა
+Remove condition	პირობის მოცილება
 Rename	სახელის შეცვლა
 Renamed; {} scenes updated	სახელი შეიცვალა; {} სცენა განახლდა
 Repeat	გამეორება
@@ -744,6 +763,8 @@ Sound file	ხმის ფაილი
 Source code	საწყისი კოდი
 SpecificBone	SpecificBone
 Speed	სიჩქარე
+Speed over the ground	სიჩქარე მიწაზე
+Speed upwards	სიჩქარე ზევით
 Sphere	სფერო
 Sphere Surface	სფეროს ზედაპირი
 Spin	ტრიალი
@@ -755,9 +776,11 @@ Spring	ზამბარა
 Sprite	სპრაიტი
 Start	დაწყება
 Start from the beginning	თავიდან დაწყება
+Start here	აქედან დაწყება
 Starting…	იწყება…
 Starts at	იწყება
 Starts slowly	ნელა იწყება
+State	მდგომარეობა
 Static	სტატიკური
 Steepest	ყველაზე ციცაბო
 Steps	ნაბიჯები
@@ -959,12 +982,17 @@ game	თამაში
 integer is too large	მთელი რიცხვი ძალიან დიდია
 missing `}`	აკლია `}`
 nested too deeply	ძალიან ღრმად ჩალაგებული
+no	არა
 nodes	კვანძი
 notes	შენიშვნები
+over	მეტი
 script is too large	სკრიპტი ძალიან დიდია
 string literal is too long	სტრიქონის ლიტერალი ძალიან გრძელია
+under	ნაკლები
 unknown escape	უცნობი სპეციალური სიმბოლო
 unterminated string	დაუსრულებელი სტრიქონი
+yes	კი
+yes, once	კი, ერთხელ
 {} has no script yet	{}-ს ჯერ სკრიპტი არ აქვს
 {} nodes picked: changes go to those of this class	{} კვანძი არჩეულია: ცვლილებები გავრცელდება ამ კლასის კვანძებზე
 {}: the file is too large	{}: ფაილი ძალიან დიდია

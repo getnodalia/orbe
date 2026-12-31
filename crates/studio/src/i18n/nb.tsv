@@ -18,6 +18,7 @@
 8× (Slowest)	8× (langsomst)
 A body or area comes into this area	Et legeme eller område kommer inn i dette området
 A body or area leaves this area	Et legeme eller område forlater dette området
+A character that stands, walks, runs and jumps by itself, by how it moves	En figur som selv står, går, løper og hopper etter hvordan den beveger seg
 A direction from four actions	En retning fra fire handlinger
 A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
 A link of this text is clicked	En lenke i denne teksten klikkes
@@ -63,11 +64,13 @@ Anchors	Ankre
 Angle	Vinkel
 Animating	Animerer
 Animation	Animasjon
+Animation states	Animasjonstilstander
 Another player joins	En annen spiller blir med
 Another player leaves	En annen spiller går ut
 Another scene…	En annen scene…
 Another tab is shown	En annen fane vises
 Any	Alle
+Any state	Enhver tilstand
 Appearance	Utseende
 Application Menu	Programmeny
 Arbitrary	Vilkårlig
@@ -78,6 +81,7 @@ Arrow	Pil
 Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
 Assistant	Assistent
+At its end	Ved slutten
 At rest	I hvile
 At the end	Til slutt
 At the end and expand	Til slutt og utvid
@@ -129,6 +133,7 @@ Braking over life	Bremsing gjennom livet
 Busy	Opptatt
 Button Press	Knapp trykket
 Button Release	Knapp sluppet
+By	Etter
 Call a function	Kall en funksjon
 Call a function later	Kall en funksjon senere
 Call a function of another script	Kall en funksjon i et annet skript
@@ -183,6 +188,7 @@ Colours over life	Farger gjennom levetiden
 Columns	Kolonner
 Combine	Kombiner
 Combine-Replace	Kombiner-erstatt
+Condition	Betingelse
 Cone	Kjegle
 Cone (Local)	Kjegle (lokal)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Standard
 Deferred	Utsatt
 Delete	Slett
 Delete animation	Slett animasjon
+Delete arrow	Slett pil
 Delete key	Slett nøkkel
+Delete state	Slett tilstand
 Dependencies	Avhengigheter
 Depth	Dybde
 Desktop	Skrivebord
@@ -335,6 +343,7 @@ Friction	Friksjon
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellom to handlinger
 From the bone	Fra beinet
+From, to	Fra, til
 Frozen	Frosset
 Frustum	Frustum
 Full	Full
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
 Go to another scene	Gå til en annen scene
+Goes to…	Går til…
 Gravity	Tyngdekraft
 Green	Grønn
 Grid	Rutenett
@@ -402,6 +412,7 @@ Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Er på
 It cannot be moved there	Det kan ikke flyttes dit
+It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
 Join the game of a host	Bli med i spillet til en vert
 Joining the host did not work	Kunne ikke koble til verten
 Joint	Ledd
@@ -417,6 +428,7 @@ Keep Size	Behold størrelse
 Keep Width	Behold bredde
 Keep the banner on screen	Behold banneret på skjermen
 KeepActive	KeepActive
+Keeps step	Holder takten
 Keyboard shortcuts	Tastatursnarveier
 Kind	Type
 Kinematic	Kinematisk
@@ -460,6 +472,7 @@ Main Thread	Hovedtråd
 Main menu	Hovedmeny
 Main scene	Hovedscene
 Make Static	Gjør statisk
+Make states from its animations	Lag tilstander av animasjonene
 Margin	Marg
 Mass	Masse
 Material	Materiale
@@ -511,6 +524,7 @@ New piece	Ny brikke
 New scene based on this one	Ny scene basert på denne
 New script	Nytt skript
 Next Frame	Neste ramme
+No animation	Ingen animasjon
 No errors	Ingen feil
 No node matches	Ingen node passer
 No variables here	Ingen variabler her
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D-klynge
 On	På
 On Hover	Ved sveving
 On contact	Ved kontakt
+On the floor	På bakken
 On top	Oppå
 Once	En gang
 Once (Fast)	En gang (rask)
 One	Én
 One floor down (Page Down)	En etasje ned (Page Down)
 One floor up (Page Up)	En etasje opp (Page Up)
+One of a script…	En verdi fra et skript…
 One shot	Enkeltskudd
 One way	Enveis
 Only the view	Bare visningen
@@ -586,6 +602,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysikk
 Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Velg en tilstand eller en pil. Dra fra prikken på en tilstand til en annen for å koble dem sammen.
 Piece	Brikke
 Pieces	Biter
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Prosjekt
 Project name	Prosjektnavn
 Project settings	Prosjektinnstillinger
 Properties	Egenskaper
+Property name	Navn på egenskapen
 Pulled by attractors	Trekkes av tiltrekkere
 Push a rigid body	Skyv et stivt legeme
 Push ahead	Skyv fremover
@@ -642,6 +660,7 @@ Reflections	Refleksjoner
 Reinhard	Reinhard
 Remove	Fjern
 Remove a point	Fjern et punkt
+Remove condition	Fjern betingelse
 Rename	Gi nytt navn
 Renamed; {} scenes updated	Omdøpt; {} scener oppdatert
 Repeat	Gjenta
@@ -744,6 +763,8 @@ Sound file	Lydfil
 Source code	Kildekode
 SpecificBone	SpecificBone
 Speed	Hastighet
+Speed over the ground	Fart langs bakken
+Speed upwards	Fart oppover
 Sphere	Kule
 Sphere Surface	Kuleoverflate
 Spin	Snurr
@@ -755,9 +776,11 @@ Spring	Fjær
 Sprite	Sprite
 Start	Start
 Start from the beginning	Start på nytt
+Start here	Start her
 Starting…	Starter…
 Starts at	Starter ved
 Starts slowly	Starter langsomt
+State	Tilstand
 Static	Statisk
 Steepest	Brattest
 Steps	Steg
@@ -959,12 +982,17 @@ game	spill
 integer is too large	heltallet er for stort
 missing `}`	mangler `}`
 nested too deeply	for dypt nøstet
+no	nei
 nodes	noder
 notes	notater
+over	over
 script is too large	skriptet er for stort
 string literal is too long	strengliteralen er for lang
+under	under
 unknown escape	ukjent escape-sekvens
 unterminated string	streng uten avslutning
+yes	ja
+yes, once	ja, én gang
 {} has no script yet	{} har ikke et skript ennå
 {} nodes picked: changes go to those of this class	{} noder valgt: endringene går til dem av denne klassen
 {}: the file is too large	{}: filen er for stor

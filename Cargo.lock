@@ -2950,6 +2950,7 @@ dependencies = [
  "orbe-runtime",
  "orbe-scene",
  "orbe-screen",
+ "orbe-script",
  "orbe-speaker",
 ]
 

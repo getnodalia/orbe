@@ -18,6 +18,7 @@
 8× (Slowest)	8× (Paling lambat)
 A body or area comes into this area	Sebuah benda atau area masuk ke area ini
 A body or area leaves this area	Sebuah benda atau area keluar dari area ini
+A character that stands, walks, runs and jumps by itself, by how it moves	Karakter yang berdiri, berjalan, berlari, dan melompat sendiri sesuai gerakannya
 A direction from four actions	Sebuah arah dari empat aksi
 A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
 A link of this text is clicked	Tautan pada teks ini diklik
@@ -63,11 +64,13 @@ Anchors	Jangkar
 Angle	Sudut
 Animating	Menganimasikan
 Animation	Animasi
+Animation states	Status animasi
 Another player joins	Pemain lain bergabung
 Another player leaves	Pemain lain keluar
 Another scene…	Adegan lain…
 Another tab is shown	Tab lain ditampilkan
 Any	Apa pun
+Any state	Status apa pun
 Appearance	Tampilan
 Application Menu	Menu Aplikasi
 Arbitrary	Sembarang
@@ -78,6 +81,7 @@ Arrow	Panah
 Ask a web server from an HTTPRequest	Meminta ke server web dari HTTPRequest
 Assertive	Tegas
 Assistant	Asisten
+At its end	Di akhir
 At rest	Diam
 At the end	Di akhir
 At the end and expand	Di akhir dan perluas
@@ -129,6 +133,7 @@ Braking over life	Pengereman sepanjang umur
 Busy	Sibuk
 Button Press	Tekan tombol
 Button Release	Lepas tombol
+By	Menurut
 Call a function	Panggil fungsi
 Call a function later	Panggil fungsi nanti
 Call a function of another script	Panggil fungsi dari skrip lain
@@ -183,6 +188,7 @@ Colours over life	Warna selama hidup
 Columns	Kolom
 Combine	Gabung
 Combine-Replace	Gabung-Ganti
+Condition	Syarat
 Cone	Kerucut
 Cone (Local)	Kerucut (Lokal)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Standar
 Deferred	Tertunda
 Delete	Hapus
 Delete animation	Hapus animasi
+Delete arrow	Hapus panah
 Delete key	Hapus kunci
+Delete state	Hapus status
 Dependencies	Dependensi
 Depth	Kedalaman
 Desktop	Desktop
@@ -335,6 +343,7 @@ Friction	Gesekan
 From	Dari
 From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
 From the bone	Dari tulang
+From, to	Dari, ke
 Frozen	Dibekukan
 Frustum	Frustum
 Full	Penuh
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glif (Arah tata letak)
 Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
 Glyphs (Right-to-Left)	Glif (Kanan ke kiri)
 Go to another scene	Pindah ke adegan lain
+Goes to…	Pindah ke…
 Gravity	Gravitasi
 Green	Hijau
 Grid	Kisi
@@ -402,6 +412,7 @@ Inverse	Terbalik
 Inverse Square	Kuadrat terbalik
 Is on	Sedang aktif
 It cannot be moved there	Tidak dapat dipindahkan ke sana
+It never happens by itself: give it a condition or let it wait for the end.	Ini tidak pernah terjadi sendiri: beri syarat atau biarkan menunggu akhir.
 Join the game of a host	Gabung ke game tuan rumah
 Joining the host did not work	Gagal bergabung dengan tuan rumah
 Joint	Sambungan
@@ -417,6 +428,7 @@ Keep Size	Pertahankan ukuran
 Keep Width	Pertahankan lebar
 Keep the banner on screen	Pertahankan banner di layar
 KeepActive	KeepActive
+Keeps step	Jaga langkah
 Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
 Kinematic	Kinematik
@@ -460,6 +472,7 @@ Main Thread	Thread utama
 Main menu	Menu utama
 Main scene	Adegan utama
 Make Static	Jadikan statis
+Make states from its animations	Buat status dari animasinya
 Margin	Margin
 Mass	Massa
 Material	Bahan
@@ -511,6 +524,7 @@ New piece	Keping baru
 New scene based on this one	Adegan baru berdasarkan ini
 New script	Skrip baru
 Next Frame	Bingkai berikutnya
+No animation	Tanpa animasi
 No errors	Tidak ada kesalahan
 No node matches	Tidak ada node yang cocok
 No variables here	Tidak ada variabel di sini
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Kluster OmniLight3D
 On	Nyala
 On Hover	Saat disorot
 On contact	Saat bersentuhan
+On the floor	Di tanah
 On top	Di atasnya
 Once	Sekali
 Once (Fast)	Sekali (Cepat)
 One	Satu
 One floor down (Page Down)	Turun satu lantai (Page Down)
 One floor up (Page Up)	Naik satu lantai (Page Up)
+One of a script…	Nilai dari skrip…
 One shot	Sekali jalan
 One way	Satu arah
 Only the view	Hanya tampilan
@@ -586,6 +602,7 @@ Perspective	Perspektif
 Phone	Ponsel
 Physics	Fisika
 Pick a node in the scene or in the view	Pilih node di adegan atau di tampilan
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Pilih status atau panah. Seret dari titik sebuah status ke status lain untuk menghubungkannya.
 Piece	Keping
 Pieces	Potongan
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Proyek
 Project name	Nama proyek
 Project settings	Pengaturan proyek
 Properties	Properti
+Property name	Nama properti
 Pulled by attractors	Ditarik penarik
 Push a rigid body	Dorong benda kaku
 Push ahead	Dorongan ke depan
@@ -642,6 +660,7 @@ Reflections	Pantulan
 Reinhard	Reinhard
 Remove	Hapus
 Remove a point	Hapus sebuah titik
+Remove condition	Hapus syarat
 Rename	Ganti nama
 Renamed; {} scenes updated	Diganti namanya; {} adegan diperbarui
 Repeat	Ulangi
@@ -744,6 +763,8 @@ Sound file	Berkas suara
 Source code	Kode sumber
 SpecificBone	SpecificBone
 Speed	Kecepatan
+Speed over the ground	Kecepatan di tanah
+Speed upwards	Kecepatan ke atas
 Sphere	Bola
 Sphere Surface	Permukaan bola
 Spin	Putar
@@ -755,9 +776,11 @@ Spring	Pegas
 Sprite	Sprite
 Start	Mulai
 Start from the beginning	Mulai dari awal
+Start here	Mulai di sini
 Starting…	Memulai…
 Starts at	Mulai pada
 Starts slowly	Mulai perlahan
+State	Status
 Static	Statis
 Steepest	Paling curam
 Steps	Langkah
@@ -959,12 +982,17 @@ game	gim
 integer is too large	bilangan bulat terlalu besar
 missing `}`	`}` hilang
 nested too deeply	bersarang terlalu dalam
+no	tidak
 nodes	simpul
 notes	catatan
+over	lebih dari
 script is too large	skrip terlalu besar
 string literal is too long	literal string terlalu panjang
+under	kurang dari
 unknown escape	escape tidak dikenal
 unterminated string	string tidak ditutup
+yes	ya
+yes, once	ya, sekali
 {} has no script yet	{} belum memiliki skrip
 {} nodes picked: changes go to those of this class	{} node dipilih: perubahan diterapkan ke node dari kelas ini
 {}: the file is too large	{}: berkas terlalu besar

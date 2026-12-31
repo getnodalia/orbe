@@ -18,6 +18,7 @@
 8× (Slowest)	8× (Chậm nhất)
 A body or area comes into this area	Một vật thể hoặc vùng đi vào vùng này
 A body or area leaves this area	Một vật thể hoặc vùng rời khỏi vùng này
+A character that stands, walks, runs and jumps by itself, by how it moves	Nhân vật tự đứng, đi, chạy và nhảy theo cách nó di chuyển
 A direction from four actions	Một hướng từ bốn hành động
 A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
@@ -63,11 +64,13 @@ Anchors	Neo
 Angle	Góc
 Animating	Đang hoạt hình
 Animation	Hoạt ảnh
+Animation states	Trạng thái hoạt ảnh
 Another player joins	Người chơi khác tham gia
 Another player leaves	Người chơi khác rời đi
 Another scene…	Cảnh khác…
 Another tab is shown	Một thẻ khác được hiển thị
 Any	Bất kỳ
+Any state	Trạng thái bất kỳ
 Appearance	Giao diện
 Application Menu	Menu ứng dụng
 Arbitrary	Tùy ý
@@ -78,6 +81,7 @@ Arrow	Mũi tên
 Ask a web server from an HTTPRequest	Hỏi máy chủ web từ HTTPRequest
 Assertive	Quyết đoán
 Assistant	Trợ lý
+At its end	Khi kết thúc
 At rest	Đang nghỉ
 At the end	Ở cuối
 At the end and expand	Ở cuối và mở rộng
@@ -129,6 +133,7 @@ Braking over life	Hãm theo vòng đời
 Busy	Bận
 Button Press	Nhấn nút
 Button Release	Nhả nút
+By	Theo
 Call a function	Gọi một hàm
 Call a function later	Gọi một hàm sau
 Call a function of another script	Gọi một hàm của script khác
@@ -183,6 +188,7 @@ Colours over life	Màu trong suốt vòng đời
 Columns	Cột
 Combine	Kết hợp
 Combine-Replace	Kết hợp-thay thế
+Condition	Điều kiện
 Cone	Hình nón
 Cone (Local)	Hình nón (Cục bộ)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Mặc định
 Deferred	Hoãn
 Delete	Xóa
 Delete animation	Xóa hoạt ảnh
+Delete arrow	Xóa mũi tên
 Delete key	Xóa khóa
+Delete state	Xóa trạng thái
 Dependencies	Phụ thuộc
 Depth	Độ sâu
 Desktop	Máy tính để bàn
@@ -335,6 +343,7 @@ Friction	Ma sát
 From	Từ
 From -1 to 1 between two actions	Từ -1 đến 1 giữa hai hành động
 From the bone	Từ xương
+From, to	Từ, đến
 Frozen	Đóng băng
 Frustum	Hình chóp cụt
 Full	Đầy đủ
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
 Glyphs (Right-to-Left)	Glyph (phải sang trái)
 Go to another scene	Chuyển sang cảnh khác
+Goes to…	Chuyển sang…
 Gravity	Trọng lực
 Green	Xanh lá
 Grid	Lưới
@@ -402,6 +412,7 @@ Inverse	Nghịch đảo
 Inverse Square	Bình phương nghịch đảo
 Is on	Đang bật
 It cannot be moved there	Không thể di chuyển đến đó
+It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
 Join the game of a host	Tham gia ván của một chủ phòng
 Joining the host did not work	Không vào được máy chủ phòng
 Joint	Khớp
@@ -417,6 +428,7 @@ Keep Size	Giữ kích thước
 Keep Width	Giữ chiều rộng
 Keep the banner on screen	Giữ biểu ngữ trên màn hình
 KeepActive	KeepActive
+Keeps step	Giữ nhịp bước
 Keyboard shortcuts	Phím tắt
 Kind	Loại
 Kinematic	Động học
@@ -460,6 +472,7 @@ Main Thread	Luồng chính
 Main menu	Menu chính
 Main scene	Cảnh chính
 Make Static	Đặt tĩnh
+Make states from its animations	Tạo trạng thái từ các hoạt ảnh
 Margin	Lề
 Mass	Khối lượng
 Material	Vật liệu
@@ -511,6 +524,7 @@ New piece	Mảnh mới
 New scene based on this one	Cảnh mới dựa trên cảnh này
 New script	Script mới
 Next Frame	Khung hình tiếp theo
+No animation	Không có hoạt ảnh
 No errors	Không có lỗi
 No node matches	Không có nút nào khớp
 No variables here	Không có biến nào ở đây
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Cụm OmniLight3D
 On	Bật
 On Hover	Khi rê chuột
 On contact	Khi chạm
+On the floor	Trên mặt đất
 On top	Phủ lên
 Once	Một lần
 Once (Fast)	Một lần (Nhanh)
 One	Một
 One floor down (Page Down)	Xuống một tầng (Page Down)
 One floor up (Page Up)	Lên một tầng (Page Up)
+One of a script…	Một giá trị của tập lệnh…
 One shot	Phát một lần
 One way	Một chiều
 Only the view	Chỉ khung nhìn
@@ -586,6 +602,7 @@ Perspective	Phối cảnh
 Phone	Điện thoại
 Physics	Vật lý
 Pick a node in the scene or in the view	Chọn một nút trong cảnh hoặc trong khung nhìn
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Chọn một trạng thái hoặc mũi tên. Kéo từ chấm của trạng thái này sang trạng thái khác để nối chúng.
 Piece	Mảnh
 Pieces	Số mảnh
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Dự án
 Project name	Tên dự án
 Project settings	Cài đặt dự án
 Properties	Thuộc tính
+Property name	Tên thuộc tính
 Pulled by attractors	Bị vật hút kéo
 Push a rigid body	Đẩy một vật thể cứng
 Push ahead	Đẩy về trước
@@ -642,6 +660,7 @@ Reflections	Phản chiếu
 Reinhard	Reinhard
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
+Remove condition	Bỏ điều kiện
 Rename	Đổi tên
 Renamed; {} scenes updated	Đã đổi tên; đã cập nhật {} cảnh
 Repeat	Lặp lại
@@ -744,6 +763,8 @@ Sound file	Tệp âm thanh
 Source code	Mã nguồn
 SpecificBone	SpecificBone
 Speed	Tốc độ
+Speed over the ground	Tốc độ trên mặt đất
+Speed upwards	Tốc độ hướng lên
 Sphere	Hình cầu
 Sphere Surface	Bề mặt hình cầu
 Spin	Quay
@@ -755,9 +776,11 @@ Spring	Lò xo
 Sprite	Sprite
 Start	Bắt đầu
 Start from the beginning	Bắt đầu lại từ đầu
+Start here	Bắt đầu ở đây
 Starting…	Đang bắt đầu…
 Starts at	Bắt đầu lúc
 Starts slowly	Bắt đầu chậm
+State	Trạng thái
 Static	Tĩnh
 Steepest	Dốc nhất
 Steps	Bước
@@ -959,12 +982,17 @@ game	trò chơi
 integer is too large	số nguyên quá lớn
 missing `}`	thiếu `}`
 nested too deeply	lồng quá sâu
+no	không
 nodes	nút
 notes	ghi chú
+over	trên
 script is too large	script quá lớn
 string literal is too long	chuỗi ký tự quá dài
+under	dưới
 unknown escape	chuỗi thoát không xác định
 unterminated string	chuỗi chưa đóng
+yes	có
+yes, once	có, một lần
 {} has no script yet	{} chưa có script
 {} nodes picked: changes go to those of this class	Đã chọn {} nút: thay đổi sẽ áp dụng cho các nút thuộc lớp này
 {}: the file is too large	{}: tệp quá lớn

@@ -18,6 +18,7 @@
 8× (Slowest)	8× (leglassabb)
 A body or area comes into this area	Egy test vagy terület belép ebbe a területbe
 A body or area leaves this area	Egy test vagy terület kilép ebből a területből
+A character that stands, walks, runs and jumps by itself, by how it moves	Egy szereplő, amely magától áll, jár, fut és ugrik aszerint, hogyan mozog
 A direction from four actions	Irány négy műveletből
 A filter, echo or reverb on a bus	Szűrő, visszhang vagy zengés egy buszon
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
@@ -63,11 +64,13 @@ Anchors	Horgonyok
 Angle	Szög
 Animating	Animálás
 Animation	Animáció
+Animation states	Animációs állapotok
 Another player joins	Csatlakozik egy másik játékos
 Another player leaves	Egy másik játékos kilép
 Another scene…	Másik jelenet…
 Another tab is shown	Egy másik lap látszik
 Any	Bármelyik
+Any state	Bármely állapot
 Appearance	Megjelenés
 Application Menu	Alkalmazásmenü
 Arbitrary	Tetszőleges
@@ -78,6 +81,7 @@ Arrow	Nyíl
 Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
 Assistant	Asszisztens
+At its end	A végén
 At rest	Nyugalomban
 At the end	A végén
 At the end and expand	A végén és kibontva
@@ -129,6 +133,7 @@ Braking over life	Fékezés az élettartam során
 Busy	Foglalt
 Button Press	Gombnyomás
 Button Release	Gomb felengedése
+By	Aszerint
 Call a function	Függvény hívása
 Call a function later	Függvény hívása később
 Call a function of another script	Egy másik szkript függvényének hívása
@@ -183,6 +188,7 @@ Colours over life	Színek az élettartam alatt
 Columns	Oszlopok
 Combine	Egyesítés
 Combine-Replace	Egyesítés-csere
+Condition	Feltétel
 Cone	Kúp
 Cone (Local)	Kúp (helyi)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Alapértelmezett
 Deferred	Késleltetett
 Delete	Törlés
 Delete animation	Animáció törlése
+Delete arrow	Nyíl törlése
 Delete key	Kulcs törlése
+Delete state	Állapot törlése
 Dependencies	Függőségek
 Depth	Mélység
 Desktop	Asztal
@@ -335,6 +343,7 @@ Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
 From the bone	Ettől a csonttól
+From, to	Ettől, eddig
 Frozen	Befagyasztva
 Frustum	Csonka gúla
 Full	Teljes
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
 Go to another scene	Ugrás másik jelenetre
+Goes to…	Átmegy ide…
 Gravity	Gravitáció
 Green	Zöld
 Grid	Rács
@@ -402,6 +412,7 @@ Inverse	Inverz
 Inverse Square	Inverz négyzet
 Is on	Be van kapcsolva
 It cannot be moved there	Oda nem lehet áthelyezni
+It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
 Join the game of a host	Csatlakozás egy gazda játékához
 Joining the host did not work	Nem sikerült csatlakozni a gazdához
 Joint	Csukló
@@ -417,6 +428,7 @@ Keep Size	Méret megtartása
 Keep Width	Szélesség megtartása
 Keep the banner on screen	A banner maradjon a képernyőn
 KeepActive	KeepActive
+Keeps step	Tartja a lépést
 Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
 Kinematic	Kinematikus
@@ -460,6 +472,7 @@ Main Thread	Főszál
 Main menu	Főmenü
 Main scene	Főjelenet
 Make Static	Statikussá tétel
+Make states from its animations	Állapotok készítése az animációkból
 Margin	Margó
 Mass	Tömeg
 Material	Anyag
@@ -511,6 +524,7 @@ New piece	Új elem
 New scene based on this one	Új jelenet ez alapján
 New script	Új szkript
 Next Frame	Következő képkocka
+No animation	Nincs animáció
 No errors	Nincs hiba
 No node matches	Nincs egyező csomópont
 No variables here	Itt nincsenek változók
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D-klaszter
 On	Be
 On Hover	Egérrávitelkor
 On contact	Érintkezéskor
+On the floor	A földön
 On top	Ráadásként
 Once	Egyszer
 Once (Fast)	Egyszer (gyors)
 One	Egy
 One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
 One floor up (Page Up)	Egy szinttel feljebb (Page Up)
+One of a script…	Egy szkript értéke…
 One shot	Egylövetes
 One way	Egyirányú
 Only the view	Csak a nézet
@@ -586,6 +602,7 @@ Perspective	Perspektíva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Válassz csomópontot a jelenetben vagy a nézetben
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Válassz egy állapotot vagy nyilat. Húzd az egyik állapot pontját a másikra az összekötéshez.
 Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekt
 Project name	Projekt neve
 Project settings	Projektbeállítások
 Properties	Tulajdonságok
+Property name	A tulajdonság neve
 Pulled by attractors	Vonzók mozgatják
 Push a rigid body	Merev test meglökése
 Push ahead	Tolás előre
@@ -642,6 +660,7 @@ Reflections	Tükröződések
 Reinhard	Reinhard
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
+Remove condition	Feltétel eltávolítása
 Rename	Átnevezés
 Renamed; {} scenes updated	Átnevezve; {} jelenet frissítve
 Repeat	Ismétlés
@@ -744,6 +763,8 @@ Sound file	Hangfájl
 Source code	Forráskód
 SpecificBone	SpecificBone
 Speed	Sebesség
+Speed over the ground	Sebesség a földön
+Speed upwards	Sebesség felfelé
 Sphere	Gömb
 Sphere Surface	Gömbfelület
 Spin	Pörgetés
@@ -755,9 +776,11 @@ Spring	Rugó
 Sprite	Sprite
 Start	Kezdés
 Start from the beginning	Indítás elölről
+Start here	Kezdés itt
 Starting…	Indítás…
 Starts at	Kezdődik ekkor
 Starts slowly	Lassan indul
+State	Állapot
 Static	Statikus
 Steepest	Legmeredekebb
 Steps	Lépések
@@ -959,12 +982,17 @@ game	játék
 integer is too large	az egész szám túl nagy
 missing `}`	hiányzik a `}`
 nested too deeply	túl mélyen egymásba ágyazott
+no	nem
 nodes	csomópont
 notes	jegyzetek
+over	több mint
 script is too large	a szkript túl nagy
 string literal is too long	a szövegliterál túl hosszú
+under	kevesebb mint
 unknown escape	ismeretlen escape-szekvencia
 unterminated string	le nem zárt szöveg
+yes	igen
+yes, once	igen, egyszer
 {} has no script yet	{}-nak még nincs szkriptje
 {} nodes picked: changes go to those of this class	{} csomópont kijelölve: a módosítások az ilyen osztályúakra vonatkoznak
 {}: the file is too large	{}: a fájl túl nagy

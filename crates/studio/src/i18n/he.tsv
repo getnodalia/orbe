@@ -18,6 +18,7 @@
 8× (Slowest)	8× (האיטי ביותר)
 A body or area comes into this area	גוף או אזור נכנס לאזור הזה
 A body or area leaves this area	גוף או אזור יוצא מהאזור הזה
+A character that stands, walks, runs and jumps by itself, by how it moves	דמות שעומדת, הולכת, רצה וקופצת מעצמה לפי התנועה שלה
 A direction from four actions	כיוון משילוב של ארבע פעולות
 A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
 A link of this text is clicked	נלחץ קישור בטקסט הזה
@@ -63,11 +64,13 @@ Anchors	עוגנים
 Angle	זווית
 Animating	מונפש
 Animation	אנימציה
+Animation states	מצבי הנפשה
 Another player joins	שחקן נוסף מצטרף
 Another player leaves	שחקן אחר עוזב
 Another scene…	סצנה אחרת…
 Another tab is shown	מוצגת לשונית אחרת
 Any	כל אחד
+Any state	כל מצב
 Appearance	מראה
 Application Menu	תפריט היישום
 Arbitrary	שרירותי
@@ -78,6 +81,7 @@ Arrow	חץ
 Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTTPRequest
 Assertive	נחרץ
 Assistant	עוזר
+At its end	בסיום
 At rest	במנוחה
 At the end	בסוף
 At the end and expand	בסוף והרחב
@@ -129,6 +133,7 @@ Braking over life	בלימה לאורך החיים
 Busy	עסוק
 Button Press	לחיצת כפתור
 Button Release	שחרור כפתור
+By	לפי
 Call a function	קריאה לפונקציה
 Call a function later	קריאה לפונקציה מאוחר יותר
 Call a function of another script	קריאה לפונקציה של סקריפט אחר
@@ -183,6 +188,7 @@ Colours over life	צבעים לאורך החיים
 Columns	עמודות
 Combine	שילוב
 Combine-Replace	שילוב-החלפה
+Condition	תנאי
 Cone	חרוט
 Cone (Local)	חרוט (מקומי)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	ברירת מחדל
 Deferred	נדחה
 Delete	מחיקה
 Delete animation	מחיקת אנימציה
+Delete arrow	מחיקת חץ
 Delete key	מחיקת מפתח
+Delete state	מחיקת מצב
 Dependencies	תלויות
 Depth	עומק
 Desktop	שולחן עבודה
@@ -335,6 +343,7 @@ Friction	חיכוך
 From	מ
 From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
 From the bone	מהעצם
+From, to	מ־, עד
 Frozen	קפוא
 Frustum	פירמידה חתוכה
 Full	מלא
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
 Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
 Go to another scene	מעבר לסצנה אחרת
+Goes to…	עובר אל…
 Gravity	כוח משיכה
 Green	ירוק
 Grid	רשת
@@ -402,6 +412,7 @@ Inverse	הפוך
 Inverse Square	ריבוע הפוך
 Is on	מופעל
 It cannot be moved there	אי אפשר להזיז לשם
+It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
 Join the game of a host	הצטרפות למשחק של מארח
 Joining the host did not work	ההצטרפות למארח נכשלה
 Joint	מפרק
@@ -417,6 +428,7 @@ Keep Size	שמירה על הגודל
 Keep Width	שמירה על הרוחב
 Keep the banner on screen	שמירת הבאנר על המסך
 KeepActive	KeepActive
+Keeps step	שומר על הצעד
 Keyboard shortcuts	קיצורי מקלדת
 Kind	סוג
 Kinematic	קינמטי
@@ -460,6 +472,7 @@ Main Thread	חוט ראשי
 Main menu	תפריט ראשי
 Main scene	סצנה ראשית
 Make Static	הפיכה לסטטית
+Make states from its animations	יצירת מצבים מההנפשות
 Margin	שוליים
 Mass	מסה
 Material	חומר
@@ -511,6 +524,7 @@ New piece	חלק חדש
 New scene based on this one	סצנה חדשה שמבוססת על זו
 New script	סקריפט חדש
 Next Frame	הפריים הבא
+No animation	ללא הנפשה
 No errors	אין שגיאות
 No node matches	אין צומת תואם
 No variables here	אין כאן משתנים
@@ -532,12 +546,14 @@ OmniLight3D Cluster	אשכול OmniLight3D
 On	מופעל
 On Hover	במעבר עכבר
 On contact	במגע
+On the floor	על הקרקע
 On top	מעל
 Once	פעם אחת
 Once (Fast)	פעם אחת (מהיר)
 One	אחד
 One floor down (Page Down)	קומה למטה (Page Down)
 One floor up (Page Up)	קומה למעלה (Page Up)
+One of a script…	ערך של סקריפט…
 One shot	ירייה בודדת
 One way	חד־כיווני
 Only the view	רק התצוגה
@@ -586,6 +602,7 @@ Perspective	פרספקטיבה
 Phone	טלפון
 Physics	פיזיקה
 Pick a node in the scene or in the view	בחרו צומת בסצנה או בתצוגה
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	בחרו מצב או חץ. גררו מהנקודה של מצב אחד לאחר כדי לחבר ביניהם.
 Piece	חלק
 Pieces	חלקים
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	פרויקט
 Project name	שם הפרויקט
 Project settings	הגדרות הפרויקט
 Properties	מאפיינים
+Property name	שם המאפיין
 Pulled by attractors	נמשך למושכים
 Push a rigid body	דחיפת גוף קשיח
 Push ahead	דחיפה קדימה
@@ -642,6 +660,7 @@ Reflections	השתקפויות
 Reinhard	Reinhard
 Remove	הסרה
 Remove a point	הסרת נקודה
+Remove condition	הסרת תנאי
 Rename	שינוי שם
 Renamed; {} scenes updated	שונה שמו; {} סצנות עודכנו
 Repeat	חזרה
@@ -744,6 +763,8 @@ Sound file	קובץ קול
 Source code	קוד מקור
 SpecificBone	SpecificBone
 Speed	מהירות
+Speed over the ground	מהירות על הקרקע
+Speed upwards	מהירות כלפי מעלה
 Sphere	כדור
 Sphere Surface	משטח כדור
 Spin	סחרור
@@ -755,9 +776,11 @@ Spring	קפיץ
 Sprite	ספרייט
 Start	התחלה
 Start from the beginning	התחלה מחדש
+Start here	התחלה כאן
 Starting…	מתחיל…
 Starts at	מתחיל ב
 Starts slowly	מתחיל לאט
+State	מצב
 Static	סטטי
 Steepest	התלול ביותר
 Steps	צעדים
@@ -959,12 +982,17 @@ game	משחק
 integer is too large	המספר השלם גדול מדי
 missing `}`	חסר `}`
 nested too deeply	קינון עמוק מדי
+no	לא
 nodes	צמתים
 notes	הערות
+over	מעל
 script is too large	הסקריפט גדול מדי
 string literal is too long	מחרוזת ליטרלית ארוכה מדי
+under	מתחת
 unknown escape	רצף בריחה לא מוכר
 unterminated string	מחרוזת לא סגורה
+yes	כן
+yes, once	כן, פעם אחת
 {} has no script yet	ל־{} אין עדיין סקריפט
 {} nodes picked: changes go to those of this class	נבחרו {} צמתים: השינויים יחולו על אלה מהמחלקה הזו
 {}: the file is too large	{}: הקובץ גדול מדי

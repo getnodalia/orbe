@@ -18,6 +18,7 @@
 8× (Slowest)	8× (найповільніше)
 A body or area comes into this area	Тіло або область входить у цю область
 A body or area leaves this area	Тіло або область виходить із цієї області
+A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, який сам стоїть, ходить, бігає і стрибає залежно від руху
 A direction from four actions	Напрямок з чотирьох дій
 A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A link of this text is clicked	Натиснуто посилання в цьому тексті
@@ -63,11 +64,13 @@ Anchors	Якорі
 Angle	Кут
 Animating	Анімується
 Animation	Анімація
+Animation states	Стани анімації
 Another player joins	Приєднується інший гравець
 Another player leaves	Інший гравець виходить
 Another scene…	Інша сцена…
 Another tab is shown	Показується інша вкладка
 Any	Будь-який
+Any state	Будь-який стан
 Appearance	Вигляд
 Application Menu	Меню застосунку
 Arbitrary	Довільний
@@ -78,6 +81,7 @@ Arrow	Стрілка
 Ask a web server from an HTTPRequest	Запит до вебсервера з HTTPRequest
 Assertive	Наполегливий
 Assistant	Асистент
+At its end	У кінці
 At rest	У спокої
 At the end	Наприкінці
 At the end and expand	Наприкінці та розтягнути
@@ -129,6 +133,7 @@ Braking over life	Гальмування протягом життя
 Busy	Зайнято
 Button Press	Натискання кнопки
 Button Release	Відпускання кнопки
+By	За значенням
 Call a function	Викликати функцію
 Call a function later	Викликати функцію пізніше
 Call a function of another script	Викликати функцію іншого скрипта
@@ -183,6 +188,7 @@ Colours over life	Кольори протягом життя
 Columns	Стовпці
 Combine	Об'єднати
 Combine-Replace	Об'єднати-замінити
+Condition	Умова
 Cone	Конус
 Cone (Local)	Конус (локальний)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Типовий
 Deferred	Відкладений
 Delete	Видалити
 Delete animation	Видалити анімацію
+Delete arrow	Видалити стрілку
 Delete key	Видалити ключ
+Delete state	Видалити стан
 Dependencies	Залежності
 Depth	Глибина
 Desktop	Стільниця
@@ -335,6 +343,7 @@ Friction	Тертя
 From	Від
 From -1 to 1 between two actions	Від -1 до 1 між двома діями
 From the bone	Від кістки
+From, to	Від, до
 Frozen	Заморожено
 Frustum	Усічена піраміда
 Full	Повний
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
 Go to another scene	Перейти до іншої сцени
+Goes to…	Переходить у…
 Gravity	Гравітація
 Green	Зелений
 Grid	Сітка
@@ -402,6 +412,7 @@ Inverse	Обернений
 Inverse Square	Обернений квадрат
 Is on	Увімкнено
 It cannot be moved there	Туди не можна перемістити
+It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
 Join the game of a host	Приєднатися до гри хоста
 Joining the host did not work	Не вдалося приєднатися до хоста
 Joint	З'єднання
@@ -417,6 +428,7 @@ Keep Size	Зберігати розмір
 Keep Width	Зберігати ширину
 Keep the banner on screen	Тримати банер на екрані
 KeepActive	KeepActive
+Keeps step	Тримає крок
 Keyboard shortcuts	Комбінації клавіш
 Kind	Вид
 Kinematic	Кінематичний
@@ -460,6 +472,7 @@ Main Thread	Головний потік
 Main menu	Головне меню
 Main scene	Головна сцена
 Make Static	Зробити статичним
+Make states from its animations	Створити стани з анімацій
 Margin	Відступ
 Mass	Маса
 Material	Матеріал
@@ -511,6 +524,7 @@ New piece	Нова деталь
 New scene based on this one	Нова сцена на основі цієї
 New script	Новий скрипт
 Next Frame	Наступний кадр
+No animation	Без анімації
 No errors	Помилок немає
 No node matches	Жоден вузол не відповідає
 No variables here	Тут немає змінних
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Кластер OmniLight3D
 On	Увімкнено
 On Hover	Під час наведення
 On contact	При дотику
+On the floor	На землі
 On top	Поверх
 Once	Один раз
 Once (Fast)	Один раз (швидко)
 One	Один
 One floor down (Page Down)	На поверх нижче (Page Down)
 One floor up (Page Up)	На поверх вище (Page Up)
+One of a script…	Значення зі скрипта…
 One shot	Одноразовий
 One way	Одностороннє
 Only the view	Лише перегляд
@@ -586,6 +602,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Фізика
 Pick a node in the scene or in the view	Оберіть вузол у сцені або у вікні перегляду
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Виберіть стан або стрілку. Потягніть від точки одного стану до іншого, щоб їх з’єднати.
 Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Проєкт
 Project name	Назва проєкту
 Project settings	Налаштування проєкту
 Properties	Властивості
+Property name	Назва властивості
 Pulled by attractors	Притягуються атракторами
 Push a rigid body	Штовхнути жорстке тіло
 Push ahead	Поштовх уперед
@@ -642,6 +660,7 @@ Reflections	Відбиття
 Reinhard	Reinhard
 Remove	Видалити
 Remove a point	Видалити точку
+Remove condition	Прибрати умову
 Rename	Перейменувати
 Renamed; {} scenes updated	Перейменовано; оновлено сцен: {}
 Repeat	Повторити
@@ -744,6 +763,8 @@ Sound file	Звуковий файл
 Source code	Вихідний код
 SpecificBone	SpecificBone
 Speed	Швидкість
+Speed over the ground	Швидкість по землі
+Speed upwards	Швидкість угору
 Sphere	Сфера
 Sphere Surface	Поверхня сфери
 Spin	Обертання
@@ -755,9 +776,11 @@ Spring	Пружина
 Sprite	Спрайт
 Start	Старт
 Start from the beginning	Почати спочатку
+Start here	Почати тут
 Starting…	Запуск…
 Starts at	Починається о
 Starts slowly	Починається повільно
+State	Стан
 Static	Статичний
 Steepest	Найкрутіший
 Steps	Кроки
@@ -959,12 +982,17 @@ game	гра
 integer is too large	ціле число завелике
 missing `}`	бракує `}`
 nested too deeply	занадто глибоке вкладення
+no	ні
 nodes	вузлів
 notes	нотатки
+over	більше
 script is too large	скрипт завеликий
 string literal is too long	рядковий літерал задовгий
+under	менше
 unknown escape	невідома escape-послідовність
 unterminated string	незавершений рядок
+yes	так
+yes, once	так, один раз
 {} has no script yet	{} ще не має скрипта
 {} nodes picked: changes go to those of this class	Вибрано вузлів: {}; зміни застосовуються до вузлів цього класу
 {}: the file is too large	{}: файл завеликий

@@ -18,6 +18,7 @@
 8× (Slowest)	8× (najwolniej)
 A body or area comes into this area	Ciało lub obszar wchodzi do tego obszaru
 A body or area leaves this area	Ciało lub obszar opuszcza ten obszar
+A character that stands, walks, runs and jumps by itself, by how it moves	Postać, która sama stoi, chodzi, biega i skacze zależnie od tego, jak się porusza
 A direction from four actions	Kierunek z czterech akcji
 A filter, echo or reverb on a bus	Filtr, echo lub pogłos na szynie
 A link of this text is clicked	Kliknięto odnośnik w tym tekście
@@ -63,11 +64,13 @@ Anchors	Kotwice
 Angle	Kąt
 Animating	Animowanie
 Animation	Animacja
+Animation states	Stany animacji
 Another player joins	Dołącza inny gracz
 Another player leaves	Inny gracz wychodzi
 Another scene…	Inna scena…
 Another tab is shown	Pokazywana jest inna karta
 Any	Dowolny
+Any state	Dowolny stan
 Appearance	Wygląd
 Application Menu	Menu aplikacji
 Arbitrary	Dowolny
@@ -78,6 +81,7 @@ Arrow	Strzałka
 Ask a web server from an HTTPRequest	Zapytaj serwer WWW przez HTTPRequest
 Assertive	Asertywny
 Assistant	Asystent
+At its end	Na końcu
 At rest	W spoczynku
 At the end	Na końcu
 At the end and expand	Na końcu i rozwiń
@@ -129,6 +133,7 @@ Braking over life	Hamowanie w czasie życia
 Busy	Zajęty
 Button Press	Naciśnięcie przycisku
 Button Release	Zwolnienie przycisku
+By	Według
 Call a function	Wywołaj funkcję
 Call a function later	Wywołaj funkcję później
 Call a function of another script	Wywołaj funkcję innego skryptu
@@ -183,6 +188,7 @@ Colours over life	Kolory w trakcie życia
 Columns	Kolumny
 Combine	Połącz
 Combine-Replace	Połącz-zastąp
+Condition	Warunek
 Cone	Stożek
 Cone (Local)	Stożek (lokalnie)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Domyślny
 Deferred	Odroczony
 Delete	Usuń
 Delete animation	Usuń animację
+Delete arrow	Usuń strzałkę
 Delete key	Usuń klucz
+Delete state	Usuń stan
 Dependencies	Zależności
 Depth	Głębokość
 Desktop	Pulpit
@@ -335,6 +343,7 @@ Friction	Tarcie
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 między dwiema akcjami
 From the bone	Od kości
+From, to	Od, do
 Frozen	Zamrożony
 Frustum	Ostrosłup ścięty
 Full	Pełny
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glify (kierunek układu)
 Glyphs (Left-to-Right)	Glify (od lewej do prawej)
 Glyphs (Right-to-Left)	Glify (od prawej do lewej)
 Go to another scene	Przejdź do innej sceny
+Goes to…	Przechodzi do…
 Gravity	Grawitacja
 Green	Zielony
 Grid	Siatka
@@ -402,6 +412,7 @@ Inverse	Odwrotny
 Inverse Square	Odwrotność kwadratu
 Is on	Jest włączony
 It cannot be moved there	Nie można tam przenieść
+It never happens by itself: give it a condition or let it wait for the end.	To nigdy nie dzieje się samo: dodaj warunek albo niech poczeka na koniec.
 Join the game of a host	Dołącz do gry gospodarza
 Joining the host did not work	Nie udało się dołączyć do gospodarza
 Joint	Złącze
@@ -417,6 +428,7 @@ Keep Size	Zachowaj rozmiar
 Keep Width	Zachowaj szerokość
 Keep the banner on screen	Zachowaj baner na ekranie
 KeepActive	KeepActive
+Keeps step	Trzyma krok
 Keyboard shortcuts	Skróty klawiaturowe
 Kind	Rodzaj
 Kinematic	Kinematyczny
@@ -460,6 +472,7 @@ Main Thread	Główny wątek
 Main menu	Menu główne
 Main scene	Scena główna
 Make Static	Ustaw jako statyczny
+Make states from its animations	Utwórz stany z animacji
 Margin	Margines
 Mass	Masa
 Material	Materiał
@@ -511,6 +524,7 @@ New piece	Nowy element
 New scene based on this one	Nowa scena oparta na tej
 New script	Nowy skrypt
 Next Frame	Następna klatka
+No animation	Bez animacji
 No errors	Brak błędów
 No node matches	Żaden węzeł nie pasuje
 No variables here	Brak zmiennych tutaj
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Klaster OmniLight3D
 On	Włączony
 On Hover	Po najechaniu
 On contact	Przy zetknięciu
+On the floor	Na ziemi
 On top	Na wierzchu
 Once	Raz
 Once (Fast)	Raz (szybki)
 One	Jeden
 One floor down (Page Down)	Piętro niżej (Page Down)
 One floor up (Page Up)	Piętro wyżej (Page Up)
+One of a script…	Wartość ze skryptu…
 One shot	Jednorazowo
 One way	Jednokierunkowy
 Only the view	Tylko widok
@@ -586,6 +602,7 @@ Perspective	Perspektywa
 Phone	Telefon
 Physics	Fizyka
 Pick a node in the scene or in the view	Wybierz węzeł w scenie lub w widoku
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Wybierz stan lub strzałkę. Przeciągnij od kropki jednego stanu do drugiego, aby je połączyć.
 Piece	Element
 Pieces	Części
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekt
 Project name	Nazwa projektu
 Project settings	Ustawienia projektu
 Properties	Właściwości
+Property name	Nazwa właściwości
 Pulled by attractors	Przyciągane przez atraktory
 Push a rigid body	Pchnij ciało sztywne
 Push ahead	Pchnięcie do przodu
@@ -642,6 +660,7 @@ Reflections	Odbicia
 Reinhard	Reinhard
 Remove	Usuń
 Remove a point	Usuń punkt
+Remove condition	Usuń warunek
 Rename	Zmień nazwę
 Renamed; {} scenes updated	Zmieniono nazwę; zaktualizowano sceny: {}
 Repeat	Powtórz
@@ -744,6 +763,8 @@ Sound file	Plik dźwiękowy
 Source code	Kod źródłowy
 SpecificBone	SpecificBone
 Speed	Prędkość
+Speed over the ground	Prędkość po ziemi
+Speed upwards	Prędkość w górę
 Sphere	Kula
 Sphere Surface	Powierzchnia kuli
 Spin	Obrót wokół osi
@@ -755,9 +776,11 @@ Spring	Sprężyna
 Sprite	Sprite
 Start	Start
 Start from the beginning	Zacznij od początku
+Start here	Zacznij tutaj
 Starting…	Uruchamianie…
 Starts at	Zaczyna się od
 Starts slowly	Zaczyna wolno
+State	Stan
 Static	Statyczny
 Steepest	Najbardziej stromy
 Steps	Kroki
@@ -959,12 +982,17 @@ game	gra
 integer is too large	liczba całkowita jest za duża
 missing `}`	brak `}`
 nested too deeply	zbyt głębokie zagnieżdżenie
+no	nie
 nodes	węzłów
 notes	notatki
+over	ponad
 script is too large	skrypt jest za duży
 string literal is too long	literał tekstowy jest za długi
+under	poniżej
 unknown escape	nieznana sekwencja ucieczki
 unterminated string	niezakończony ciąg znaków
+yes	tak
+yes, once	tak, raz
 {} has no script yet	{} nie ma jeszcze skryptu
 {} nodes picked: changes go to those of this class	wybrano węzły: {}; zmiany trafią do węzłów tej klasy
 {}: the file is too large	{}: plik jest za duży

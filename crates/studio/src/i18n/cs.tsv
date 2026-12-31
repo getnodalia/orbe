@@ -18,6 +18,7 @@
 8× (Slowest)	8× (nejpomalejší)
 A body or area comes into this area	Těleso nebo oblast vstupuje do této oblasti
 A body or area leaves this area	Těleso nebo oblast opouští tuto oblast
+A character that stands, walks, runs and jumps by itself, by how it moves	Postava, která sama stojí, chodí, běhá a skáče podle toho, jak se pohybuje
 A direction from four actions	Směr ze čtyř akcí
 A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
 A link of this text is clicked	Klikne se na odkaz v tomto textu
@@ -63,11 +64,13 @@ Anchors	Kotvy
 Angle	Úhel
 Animating	Animování
 Animation	Animace
+Animation states	Stavy animace
 Another player joins	Připojí se další hráč
 Another player leaves	Jiný hráč odejde
 Another scene…	Jiná scéna…
 Another tab is shown	Zobrazí se jiná karta
 Any	Libovolný
+Any state	Libovolný stav
 Appearance	Vzhled
 Application Menu	Nabídka aplikace
 Arbitrary	Libovolný
@@ -78,6 +81,7 @@ Arrow	Šipka
 Ask a web server from an HTTPRequest	Zeptat se webového serveru z HTTPRequest
 Assertive	Důrazné
 Assistant	Asistent
+At its end	Na konci
 At rest	V klidu
 At the end	Na konci
 At the end and expand	Na konci a roztáhnout
@@ -129,6 +133,7 @@ Braking over life	Brzdění během života
 Busy	Zaneprázdněno
 Button Press	Stisk tlačítka
 Button Release	Uvolnění tlačítka
+By	Podle
 Call a function	Zavolat funkci
 Call a function later	Zavolat funkci později
 Call a function of another script	Zavolat funkci jiného skriptu
@@ -183,6 +188,7 @@ Colours over life	Barvy během života
 Columns	Sloupce
 Combine	Kombinovat
 Combine-Replace	Kombinovat-nahradit
+Condition	Podmínka
 Cone	Kužel
 Cone (Local)	Kužel (lokální)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Výchozí
 Deferred	Odložené
 Delete	Smazat
 Delete animation	Smazat animaci
+Delete arrow	Smazat šipku
 Delete key	Smazat klíč
+Delete state	Smazat stav
 Dependencies	Závislosti
 Depth	Hloubka
 Desktop	Plocha
@@ -335,6 +343,7 @@ Friction	Tření
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
 From the bone	Od kosti
+From, to	Od, do
 Frozen	Zmrazeno
 Frustum	Komolý jehlan
 Full	Plné
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
 Glyphs (Right-to-Left)	Glyfy (zprava doleva)
 Go to another scene	Přejít na jinou scénu
+Goes to…	Přejde do…
 Gravity	Gravitace
 Green	Zelená
 Grid	Mřížka
@@ -402,6 +412,7 @@ Inverse	Inverzní
 Inverse Square	Inverzní čtverec
 Is on	Je zapnuto
 It cannot be moved there	Tam to nelze přesunout
+It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
 Join the game of a host	Připojit se ke hře hostitele
 Joining the host did not work	Připojení k hostiteli se nezdařilo
 Joint	Kloub
@@ -417,6 +428,7 @@ Keep Size	Zachovat velikost
 Keep Width	Zachovat šířku
 Keep the banner on screen	Ponechat banner na obrazovce
 KeepActive	KeepActive
+Keeps step	Drží krok
 Keyboard shortcuts	Klávesové zkratky
 Kind	Druh
 Kinematic	Kinematické
@@ -460,6 +472,7 @@ Main Thread	Hlavní vlákno
 Main menu	Hlavní nabídka
 Main scene	Hlavní scéna
 Make Static	Nastavit jako statické
+Make states from its animations	Vytvořit stavy z animací
 Margin	Okraj
 Mass	Hmotnost
 Material	Materiál
@@ -511,6 +524,7 @@ New piece	Nový dílek
 New scene based on this one	Nová scéna založená na této
 New script	Nový skript
 Next Frame	Další snímek
+No animation	Bez animace
 No errors	Žádné chyby
 No node matches	Žádný uzel neodpovídá
 No variables here	Zde nejsou žádné proměnné
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Shluk OmniLight3D
 On	Zapnuto
 On Hover	Při přejetí myší
 On contact	Při dotyku
+On the floor	Na zemi
 On top	Navrch
 Once	Jednou
 Once (Fast)	Jednou (rychlé)
 One	Jedna
 One floor down (Page Down)	O patro níž (Page Down)
 One floor up (Page Up)	O patro výš (Page Up)
+One of a script…	Hodnota ze skriptu…
 One shot	Jednorázové
 One way	Jednosměrné
 Only the view	Jen pohled
@@ -586,6 +602,7 @@ Perspective	Perspektiva
 Phone	Telefon
 Physics	Fyzika
 Pick a node in the scene or in the view	Vyberte uzel ve scéně nebo v náhledu
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Vyberte stav nebo šipku. Tažením od tečky jednoho stavu k druhému je spojíte.
 Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projekt
 Project name	Název projektu
 Project settings	Nastavení projektu
 Properties	Vlastnosti
+Property name	Název vlastnosti
 Pulled by attractors	Přitahují je atraktory
 Push a rigid body	Odstrčit tuhé těleso
 Push ahead	Tah vpřed
@@ -642,6 +660,7 @@ Reflections	Odrazy
 Reinhard	Reinhard
 Remove	Odebrat
 Remove a point	Odebrat bod
+Remove condition	Odebrat podmínku
 Rename	Přejmenovat
 Renamed; {} scenes updated	Přejmenováno; aktualizováno scén: {}
 Repeat	Opakovat
@@ -744,6 +763,8 @@ Sound file	Zvukový soubor
 Source code	Zdrojový kód
 SpecificBone	SpecificBone
 Speed	Rychlost
+Speed over the ground	Rychlost po zemi
+Speed upwards	Rychlost vzhůru
 Sphere	Koule
 Sphere Surface	Povrch koule
 Spin	Otáčení
@@ -755,9 +776,11 @@ Spring	Pružina
 Sprite	Sprite
 Start	Start
 Start from the beginning	Spustit od začátku
+Start here	Začít zde
 Starting…	Spouštění…
 Starts at	Začíná na
 Starts slowly	Začíná pomalu
+State	Stav
 Static	Statické
 Steepest	Nejstrmější
 Steps	Kroky
@@ -959,12 +982,17 @@ game	hra
 integer is too large	celé číslo je příliš velké
 missing `}`	chybí `}`
 nested too deeply	příliš hluboké vnoření
+no	ne
 nodes	uzlů
 notes	poznámky
+over	nad
 script is too large	skript je příliš velký
 string literal is too long	řetězcový literál je příliš dlouhý
+under	pod
 unknown escape	neznámá escape sekvence
 unterminated string	neukončený řetězec
+yes	ano
+yes, once	ano, jednou
 {} has no script yet	{} zatím nemá skript
 {} nodes picked: changes go to those of this class	vybráno {} uzlů: změny se použijí na uzly této třídy
 {}: the file is too large	{}: soubor je příliš velký

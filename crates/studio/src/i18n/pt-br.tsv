@@ -18,6 +18,7 @@
 8× (Slowest)	8× (Mais lento)
 A body or area comes into this area	Um corpo ou área entra nesta área
 A body or area leaves this area	Um corpo ou área sai desta área
+A character that stands, walks, runs and jumps by itself, by how it moves	Um personagem que fica parado, anda, corre e pula sozinho, conforme se move
 A direction from four actions	Uma direção a partir de quatro ações
 A filter, echo or reverb on a bus	Um filtro, eco ou reverberação em um barramento
 A link of this text is clicked	Um link deste texto é clicado
@@ -63,11 +64,13 @@ Anchors	Âncoras
 Angle	Ângulo
 Animating	Animando
 Animation	Animação
+Animation states	Estados de animação
 Another player joins	Outro jogador entra
 Another player leaves	Outro jogador sai
 Another scene…	Outra cena…
 Another tab is shown	Outra aba é mostrada
 Any	Qualquer
+Any state	Qualquer estado
 Appearance	Aparência
 Application Menu	Menu do aplicativo
 Arbitrary	Arbitrário
@@ -78,6 +81,7 @@ Arrow	Seta
 Ask a web server from an HTTPRequest	Consultar um servidor web a partir de um HTTPRequest
 Assertive	Assertivo
 Assistant	Assistente
+At its end	Ao terminar
 At rest	Em repouso
 At the end	No final
 At the end and expand	No final e expandir
@@ -129,6 +133,7 @@ Braking over life	Frenagem ao longo da vida
 Busy	Ocupado
 Button Press	Pressionar botão
 Button Release	Soltar botão
+By	Conforme
 Call a function	Chamar uma função
 Call a function later	Chamar uma função depois
 Call a function of another script	Chamar uma função de outro script
@@ -183,6 +188,7 @@ Colours over life	Cores ao longo da vida
 Columns	Colunas
 Combine	Combinar
 Combine-Replace	Combinar-substituir
+Condition	Condição
 Cone	Cone
 Cone (Local)	Cone (local)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Padrão
 Deferred	Adiado
 Delete	Excluir
 Delete animation	Excluir animação
+Delete arrow	Excluir seta
 Delete key	Excluir chave
+Delete state	Excluir estado
 Dependencies	Dependências
 Depth	Profundidade
 Desktop	Área de trabalho
@@ -335,6 +343,7 @@ Friction	Atrito
 From	De
 From -1 to 1 between two actions	De -1 a 1 entre duas ações
 From the bone	A partir do osso
+From, to	De, até
 Frozen	Congelado
 Frustum	Tronco de pirâmide
 Full	Completo
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glifos (direção do layout)
 Glyphs (Left-to-Right)	Glifos (da esquerda para a direita)
 Glyphs (Right-to-Left)	Glifos (da direita para a esquerda)
 Go to another scene	Ir para outra cena
+Goes to…	Vai para…
 Gravity	Gravidade
 Green	Verde
 Grid	Grade
@@ -402,6 +412,7 @@ Inverse	Inverso
 Inverse Square	Quadrado inverso
 Is on	Está ativado
 It cannot be moved there	Não pode ser movido para lá
+It never happens by itself: give it a condition or let it wait for the end.	Nunca acontece sozinho: dê uma condição ou faça esperar o fim.
 Join the game of a host	Entrar no jogo de um anfitrião
 Joining the host did not work	Não foi possível entrar no anfitrião
 Joint	Junta
@@ -417,6 +428,7 @@ Keep Size	Manter tamanho
 Keep Width	Manter largura
 Keep the banner on screen	Manter o banner na tela
 KeepActive	KeepActive
+Keeps step	Mantém o passo
 Keyboard shortcuts	Atalhos de teclado
 Kind	Tipo
 Kinematic	Cinemático
@@ -460,6 +472,7 @@ Main Thread	Thread principal
 Main menu	Menu principal
 Main scene	Cena principal
 Make Static	Tornar estático
+Make states from its animations	Criar estados com suas animações
 Margin	Margem
 Mass	Massa
 Material	Material
@@ -511,6 +524,7 @@ New piece	Nova peça
 New scene based on this one	Nova cena baseada nesta
 New script	Novo script
 Next Frame	Próximo quadro
+No animation	Sem animação
 No errors	Nenhum erro
 No node matches	Nenhum nó corresponde
 No variables here	Não há variáveis aqui
@@ -532,12 +546,14 @@ OmniLight3D Cluster	Cluster de OmniLight3D
 On	Ativado
 On Hover	Ao passar o mouse
 On contact	Ao tocar
+On the floor	No chão
 On top	Por cima
 Once	Uma vez
 Once (Fast)	Uma vez (rápido)
 One	Um
 One floor down (Page Down)	Descer um andar (Page Down)
 One floor up (Page Up)	Subir um andar (Page Up)
+One of a script…	Um valor de um script…
 One shot	Disparo único
 One way	Mão única
 Only the view	Somente a vista
@@ -586,6 +602,7 @@ Perspective	Perspectiva
 Phone	Telefone
 Physics	Física
 Pick a node in the scene or in the view	Escolha um nó na cena ou na visualização
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Escolha um estado ou uma seta. Arraste do ponto de um estado até outro para uni-los.
 Piece	Peça
 Pieces	Pedaços
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Projeto
 Project name	Nome do projeto
 Project settings	Configurações do projeto
 Properties	Propriedades
+Property name	Nome da propriedade
 Pulled by attractors	Puxada por atratores
 Push a rigid body	Empurrar um corpo rígido
 Push ahead	Empurrão para a frente
@@ -642,6 +660,7 @@ Reflections	Reflexos
 Reinhard	Reinhard
 Remove	Remover
 Remove a point	Remover um ponto
+Remove condition	Remover condição
 Rename	Renomear
 Renamed; {} scenes updated	Renomeado; {} cenas atualizadas
 Repeat	Repetir
@@ -744,6 +763,8 @@ Sound file	Arquivo de som
 Source code	Código-fonte
 SpecificBone	SpecificBone
 Speed	Velocidade
+Speed over the ground	Velocidade no chão
+Speed upwards	Velocidade para cima
 Sphere	Esfera
 Sphere Surface	Superfície da esfera
 Spin	Girar
@@ -755,9 +776,11 @@ Spring	Mola
 Sprite	Sprite
 Start	Início
 Start from the beginning	Recomeçar do início
+Start here	Começar aqui
 Starting…	Iniciando…
 Starts at	Começa em
 Starts slowly	Começa devagar
+State	Estado
 Static	Estático
 Steepest	Mais íngreme
 Steps	Passos
@@ -959,12 +982,17 @@ game	jogo
 integer is too large	o inteiro é grande demais
 missing `}`	`}` ausente
 nested too deeply	aninhado profundamente demais
+no	não
 nodes	nós
 notes	notas
+over	mais de
 script is too large	o script é grande demais
 string literal is too long	o literal de string é longo demais
+under	menos de
 unknown escape	escape desconhecido
 unterminated string	string não terminada
+yes	sim
+yes, once	sim, uma vez
 {} has no script yet	{} ainda não tem script
 {} nodes picked: changes go to those of this class	{} nós selecionados: as alterações vão para os desta classe
 {}: the file is too large	{}: o arquivo é grande demais

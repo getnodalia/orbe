@@ -18,6 +18,7 @@
 8× (Slowest)	8× (Traagst)
 A body or area comes into this area	Een lichaam of gebied komt dit gebied binnen
 A body or area leaves this area	Een lichaam of gebied verlaat dit gebied
+A character that stands, walks, runs and jumps by itself, by how it moves	Een personage dat vanzelf staat, loopt, rent en springt, naar hoe het beweegt
 A direction from four actions	Een richting uit vier acties
 A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
@@ -63,11 +64,13 @@ Anchors	Ankers
 Angle	Hoek
 Animating	Animeren
 Animation	Animatie
+Animation states	Animatietoestanden
 Another player joins	Een andere speler doet mee
 Another player leaves	Een andere speler gaat weg
 Another scene…	Een andere scène…
 Another tab is shown	Een ander tabblad wordt getoond
 Any	Elk
+Any state	Elke toestand
 Appearance	Uiterlijk
 Application Menu	Applicatiemenu
 Arbitrary	Willekeurig
@@ -78,6 +81,7 @@ Arrow	Pijl
 Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPRequest
 Assertive	Assertief
 Assistant	Assistent
+At its end	Aan het einde
 At rest	In rust
 At the end	Aan het einde
 At the end and expand	Aan het einde en uitbreiden
@@ -129,6 +133,7 @@ Braking over life	Afremming tijdens het leven
 Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
+By	Volgens
 Call a function	Een functie aanroepen
 Call a function later	Een functie later aanroepen
 Call a function of another script	Een functie van een ander script aanroepen
@@ -183,6 +188,7 @@ Colours over life	Kleuren tijdens het leven
 Columns	Kolommen
 Combine	Combineren
 Combine-Replace	Combineren-vervangen
+Condition	Voorwaarde
 Cone	Kegel
 Cone (Local)	Kegel (lokaal)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Standaard
 Deferred	Uitgesteld
 Delete	Verwijderen
 Delete animation	Animatie verwijderen
+Delete arrow	Pijl verwijderen
 Delete key	Sleutel verwijderen
+Delete state	Toestand verwijderen
 Dependencies	Afhankelijkheden
 Depth	Diepte
 Desktop	Bureaublad
@@ -335,6 +343,7 @@ Friction	Wrijving
 From	Van
 From -1 to 1 between two actions	Van -1 tot 1 tussen twee acties
 From the bone	Vanaf bot
+From, to	Van, tot
 Frozen	Bevroren
 Frustum	Frustum
 Full	Vol
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
 Glyphs (Right-to-Left)	Glyphs (rechts naar links)
 Go to another scene	Ga naar een andere scène
+Goes to…	Gaat naar…
 Gravity	Zwaartekracht
 Green	Groen
 Grid	Raster
@@ -402,6 +412,7 @@ Inverse	Omgekeerd
 Inverse Square	Omgekeerd kwadraat
 Is on	Staat aan
 It cannot be moved there	Het kan daar niet worden verplaatst
+It never happens by itself: give it a condition or let it wait for the end.	Dit gebeurt nooit vanzelf: geef het een voorwaarde of laat het op het einde wachten.
 Join the game of a host	Meedoen met het spel van een host
 Joining the host did not work	Deelnemen bij de host is mislukt
 Joint	Gewricht
@@ -417,6 +428,7 @@ Keep Size	Grootte behouden
 Keep Width	Breedte behouden
 Keep the banner on screen	Banner op het scherm houden
 KeepActive	KeepActive
+Keeps step	Houdt de pas
 Keyboard shortcuts	Sneltoetsen
 Kind	Soort
 Kinematic	Kinematisch
@@ -460,6 +472,7 @@ Main Thread	Hoofdthread
 Main menu	Hoofdmenu
 Main scene	Hoofdscène
 Make Static	Statisch maken
+Make states from its animations	Toestanden maken van de animaties
 Margin	Marge
 Mass	Massa
 Material	Materiaal
@@ -511,6 +524,7 @@ New piece	Nieuw stuk
 New scene based on this one	Nieuwe scène op basis van deze
 New script	Nieuw script
 Next Frame	Volgend frame
+No animation	Geen animatie
 No errors	Geen fouten
 No node matches	Geen node komt overeen
 No variables here	Hier zijn geen variabelen
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
 On Hover	Bij aanwijzen
 On contact	Bij contact
+On the floor	Op de grond
 On top	Eroverheen
 Once	Eenmaal
 Once (Fast)	Eenmaal (snel)
 One	Eén
 One floor down (Page Down)	Een verdieping omlaag (Page Down)
 One floor up (Page Up)	Een verdieping omhoog (Page Up)
+One of a script…	Een waarde van een script…
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only the view	Alleen de weergave
@@ -586,6 +602,7 @@ Perspective	Perspectief
 Phone	Telefoon
 Physics	Natuurkunde
 Pick a node in the scene or in the view	Kies een node in de scène of in het beeld
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Kies een toestand of een pijl. Sleep van de stip van een toestand naar een andere om ze te verbinden.
 Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Project
 Project name	Projectnaam
 Project settings	Projectinstellingen
 Properties	Eigenschappen
+Property name	Naam van de eigenschap
 Pulled by attractors	Aangetrokken door aantrekkers
 Push a rigid body	Een star lichaam duwen
 Push ahead	Duw vooruit
@@ -642,6 +660,7 @@ Reflections	Weerspiegelingen
 Reinhard	Reinhard
 Remove	Verwijderen
 Remove a point	Een punt verwijderen
+Remove condition	Voorwaarde verwijderen
 Rename	Hernoemen
 Renamed; {} scenes updated	Hernoemd; {} scènes bijgewerkt
 Repeat	Herhalen
@@ -744,6 +763,8 @@ Sound file	Geluidsbestand
 Source code	Broncode
 SpecificBone	SpecificBone
 Speed	Snelheid
+Speed over the ground	Snelheid op de grond
+Speed upwards	Snelheid omhoog
 Sphere	Bol
 Sphere Surface	Boloppervlak
 Spin	Draaien
@@ -755,9 +776,11 @@ Spring	Veer
 Sprite	Sprite
 Start	Start
 Start from the beginning	Opnieuw beginnen
+Start here	Hier beginnen
 Starting…	Starten…
 Starts at	Start bij
 Starts slowly	Start langzaam
+State	Toestand
 Static	Statisch
 Steepest	Steilst
 Steps	Stappen
@@ -959,12 +982,17 @@ game	spel
 integer is too large	geheel getal is te groot
 missing `}`	ontbrekende `}`
 nested too deeply	te diep genest
+no	nee
 nodes	knooppunten
 notes	notities
+over	meer dan
 script is too large	script is te groot
 string literal is too long	stringliteral is te lang
+under	minder dan
 unknown escape	onbekende escape
 unterminated string	niet-afgesloten string
+yes	ja
+yes, once	ja, één keer
 {} has no script yet	{} heeft nog geen script
 {} nodes picked: changes go to those of this class	{} nodes geselecteerd: wijzigingen gaan naar die van deze klasse
 {}: the file is too large	{}: het bestand is te groot

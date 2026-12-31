@@ -39,7 +39,8 @@ fn parameters(signal: &str, emitter_code: &str) -> &'static str {
         "id_pressed" => "id",
         "meta_clicked" => "meta",
         "ready" | "pressed" | "timeout" | "target_reached" | "animation_finished"
-        | "path_finished" | "confirmed" | "canceled" | "released" => "",
+        | "layer_finished" | "state_changed" | "path_finished" | "confirmed" | "canceled"
+        | "released" => "",
         custom => {
             // A script's own signal carries a value when it emits one.
             let with_value = format!("emit(\"{custom}\",");
@@ -83,6 +84,7 @@ fn signals_of(kind: &str, code: &str) -> Vec<String> {
         | "VisibleOnScreenEnabler3D" => &["screen_entered", "screen_exited"],
         "Timer" => &["timeout"],
         "AnimationPlayer" | "AnimatedSprite2D" => &["animation_finished"],
+        "MeshInstance3D" => &["animation_finished", "layer_finished", "state_changed"],
         "PathFollow2D" | "PathFollow3D" => &["path_finished"],
         "NavigationAgent2D" | "NavigationAgent3D" => &["target_reached"],
         _ => &[],

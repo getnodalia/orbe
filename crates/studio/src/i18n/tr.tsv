@@ -18,6 +18,7 @@
 8× (Slowest)	8× (En yavaş)
 A body or area comes into this area	Bir gövde veya alan bu alana giriyor
 A body or area leaves this area	Bir gövde veya alan bu alandan çıkıyor
+A character that stands, walks, runs and jumps by itself, by how it moves	Nasıl hareket ettiğine göre kendiliğinden duran, yürüyen, koşan ve zıplayan bir karakter
 A direction from four actions	Dört eylemden bir yön
 A filter, echo or reverb on a bus	Bir veri yolunda filtre, yankı veya reverb
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
@@ -63,11 +64,13 @@ Anchors	Çapalar
 Angle	Açı
 Animating	Canlandırılıyor
 Animation	Animasyon
+Animation states	Animasyon durumları
 Another player joins	Başka bir oyuncu katılır
 Another player leaves	Başka bir oyuncu ayrılır
 Another scene…	Başka bir sahne…
 Another tab is shown	Başka bir sekme gösteriliyor
 Any	Herhangi
+Any state	Herhangi bir durum
 Appearance	Görünüm
 Application Menu	Uygulama menüsü
 Arbitrary	Keyfi
@@ -78,6 +81,7 @@ Arrow	Ok
 Ask a web server from an HTTPRequest	HTTPRequest ile bir web sunucusuna sor
 Assertive	Kararlı
 Assistant	Asistan
+At its end	Bitince
 At rest	Dinlenmede
 At the end	Sonunda
 At the end and expand	Sonunda ve genişlet
@@ -129,6 +133,7 @@ Braking over life	Ömür boyunca frenleme
 Busy	Meşgul
 Button Press	Düğmeye basma
 Button Release	Düğmeden çekilme
+By	Şuna göre
 Call a function	Bir işlevi çağır
 Call a function later	Bir işlevi daha sonra çağır
 Call a function of another script	Başka bir betiğin işlevini çağır
@@ -183,6 +188,7 @@ Colours over life	Ömür boyunca renkler
 Columns	Sütunlar
 Combine	Birleştir
 Combine-Replace	Birleştir-değiştir
+Condition	Koşul
 Cone	Koni
 Cone (Local)	Koni (Yerel)
 ConeJoint	ConeJoint
@@ -225,7 +231,9 @@ Default	Varsayılan
 Deferred	Ertelenmiş
 Delete	Sil
 Delete animation	Canlandırmayı sil
+Delete arrow	Oku sil
 Delete key	Anahtarı sil
+Delete state	Durumu sil
 Dependencies	Bağımlılıklar
 Depth	Derinlik
 Desktop	Masaüstü
@@ -335,6 +343,7 @@ Friction	Sürtünme
 From	Kimden
 From -1 to 1 between two actions	İki eylem arasında -1 ile 1
 From the bone	Kemikten itibaren
+From, to	Başlangıç, bitiş
 Frozen	Donmuş
 Frustum	Kesik piramit
 Full	Tam
@@ -352,6 +361,7 @@ Glyphs (Layout Direction)	Glifler (yerleşim yönü)
 Glyphs (Left-to-Right)	Glifler (soldan sağa)
 Glyphs (Right-to-Left)	Glifler (sağdan sola)
 Go to another scene	Başka bir sahneye git
+Goes to…	Şuna geçer…
 Gravity	Yerçekimi
 Green	Yeşil
 Grid	Izgara
@@ -402,6 +412,7 @@ Inverse	Ters
 Inverse Square	Ters kare
 Is on	Açık
 It cannot be moved there	Oraya taşınamaz
+It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
 Join the game of a host	Bir ana bilgisayarın oyununa katıl
 Joining the host did not work	Ana bilgisayara katılınamadı
 Joint	Eklem
@@ -417,6 +428,7 @@ Keep Size	Boyutu koru
 Keep Width	Genişliği koru
 Keep the banner on screen	Afişi ekranda tut
 KeepActive	KeepActive
+Keeps step	Adımı korur
 Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
 Kinematic	Kinematik
@@ -460,6 +472,7 @@ Main Thread	Ana iş parçacığı
 Main menu	Ana menü
 Main scene	Ana sahne
 Make Static	Statik yap
+Make states from its animations	Animasyonlarından durum oluştur
 Margin	Kenar boşluğu
 Mass	Kütle
 Material	Malzeme
@@ -511,6 +524,7 @@ New piece	Yeni parça
 New scene based on this one	Bunu temel alan yeni sahne
 New script	Yeni betik
 Next Frame	Sonraki kare
+No animation	Animasyon yok
 No errors	Hata yok
 No node matches	Hiçbir düğüm eşleşmiyor
 No variables here	Burada değişken yok
@@ -532,12 +546,14 @@ OmniLight3D Cluster	OmniLight3D Kümesi
 On	Açık
 On Hover	Üzerine gelince
 On contact	Temas edince
+On the floor	Yerde
 On top	Üstünde
 Once	Bir kez
 Once (Fast)	Bir kez (Hızlı)
 One	Bir
 One floor down (Page Down)	Bir kat aşağı (Page Down)
 One floor up (Page Up)	Bir kat yukarı (Page Up)
+One of a script…	Bir betik değeri…
 One shot	Tek atımlık
 One way	Tek yönlü
 Only the view	Yalnızca görünüm
@@ -586,6 +602,7 @@ Perspective	Perspektif
 Phone	Telefon
 Physics	Fizik
 Pick a node in the scene or in the view	Sahnede veya görünümde bir düğüm seçin
+Pick a state or an arrow. Drag from the dot of a state to another to join them.	Bir durum ya da ok seçin. Birleştirmek için bir durumun noktasından diğerine sürükleyin.
 Piece	Parça
 Pieces	Parçalar
 PinJoint	PinJoint
@@ -613,6 +630,7 @@ Project	Proje
 Project name	Proje adı
 Project settings	Proje ayarları
 Properties	Özellikler
+Property name	Özellik adı
 Pulled by attractors	Çekiciler tarafından çekilir
 Push a rigid body	Katı bir gövdeyi it
 Push ahead	İleri itme
@@ -642,6 +660,7 @@ Reflections	Yansımalar
 Reinhard	Reinhard
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
+Remove condition	Koşulu kaldır
 Rename	Yeniden adlandır
 Renamed; {} scenes updated	Yeniden adlandırıldı; {} sahne güncellendi
 Repeat	Tekrarla
@@ -744,6 +763,8 @@ Sound file	Ses dosyası
 Source code	Kaynak kodu
 SpecificBone	SpecificBone
 Speed	Hız
+Speed over the ground	Yerdeki hız
+Speed upwards	Yukarı hız
 Sphere	Küre
 Sphere Surface	Küre yüzeyi
 Spin	Dönme
@@ -755,9 +776,11 @@ Spring	Yay
 Sprite	Sprite
 Start	Başlat
 Start from the beginning	Baştan başlat
+Start here	Buradan başla
 Starting…	Başlatılıyor…
 Starts at	Başlangıç
 Starts slowly	Yavaş başlar
+State	Durum
 Static	Durağan
 Steepest	En dik
 Steps	Adımlar
@@ -959,12 +982,17 @@ game	oyun
 integer is too large	tam sayı çok büyük
 missing `}`	`}` eksik
 nested too deeply	çok derin iç içe
+no	hayır
 nodes	düğüm
 notes	notlar
+over	üstünde
 script is too large	betik çok büyük
 string literal is too long	dize sabiti çok uzun
+under	altında
 unknown escape	bilinmeyen kaçış dizisi
 unterminated string	sonlandırılmamış dize
+yes	evet
+yes, once	evet, bir kez
 {} has no script yet	{} henüz bir betiğe sahip değil
 {} nodes picked: changes go to those of this class	{} düğüm seçildi: değişiklikler bu sınıftakilere uygulanır
 {}: the file is too large	{}: dosya çok büyük

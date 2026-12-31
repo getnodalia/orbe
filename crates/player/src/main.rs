@@ -81,7 +81,9 @@ fn main() -> ExitCode {
     let loaded = load(source);
     if check {
         return match loaded {
-            Ok(content) => {
+            Ok(mut content) => {
+                let scripts = content.script_problems();
+                content.problems.extend(scripts);
                 println!(
                     "{}: ok ({} images, {} problems)",
                     content.project.name,

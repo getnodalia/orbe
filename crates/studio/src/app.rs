@@ -28,7 +28,7 @@ use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
-use orbe_runtime::ModelClips;
+use orbe_runtime::{ModelClips, States};
 use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -49,6 +49,7 @@ pub(crate) mod script;
 mod signals;
 mod snap;
 mod space;
+pub(crate) mod states;
 mod thumbs;
 pub(crate) mod tiles;
 pub(crate) mod timeline;
@@ -198,6 +199,10 @@ pub enum Action {
     SetAutoplay(Handle<Node>, String),
     /// Show the timeline of a player.
     ShowTimeline(Handle<Node>),
+    /// Show the animation states of a model.
+    ShowStates(Handle<Node>),
+    /// Write the animation states of a model; true while something is being dragged.
+    SetStates(Handle<Node>, States, bool),
     /// Selects a node a held scene brings, giving it a place in this one.
     Override(Handle<Node>),
     SetTheme(egui::ThemePreference),
@@ -247,6 +252,7 @@ impl Action {
                 | Action::Connect(..)
                 | Action::Disconnect(..)
                 | Action::SetAnimations(..)
+                | Action::SetStates(..)
                 | Action::SetAutoplay(..)
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
@@ -276,6 +282,8 @@ pub struct Studio {
     preview: crate::instances::Preview,
     /// The scene's particles, moving while it is edited.
     pub(crate) live: crate::live::Live,
+    /// The animation states under the view.
+    pub(crate) states: states::Panel,
     status: Option<(String, bool)>,
     /// The message last drawn and when it first appeared, so a success can fade.
     status_seen: Option<(String, f64)>,
@@ -424,6 +432,7 @@ impl Studio {
             opened: String::new(),
             preview: Default::default(),
             live: Default::default(),
+            states: Default::default(),
             status: None,
             status_seen: None,
             viewport: Viewport::default(),
@@ -831,6 +840,20 @@ impl Studio {
                     self.editor
                         .set_property(player, "autoplay", Variant::Str(name))
                 }
+            }
+            Action::ShowStates(model) => {
+                self.states.open(model);
+                Ok(())
+            }
+            Action::SetStates(model, states, dragging) => {
+                if !dragging {
+                    self.editor.end_gesture();
+                }
+                let r = self.editor.set_properties(model, states::written(&states));
+                if !dragging {
+                    self.editor.end_gesture();
+                }
+                r
             }
             Action::ShowTimeline(player) => {
                 self.timeline.open(player);
@@ -2161,13 +2184,14 @@ impl Studio {
         } else {
             tr("New script")
         };
-        if glyph::button(ui, look, "code", &label, "", self.play.is_none(), false).clicked() {
-            if !scripted {
-                actions.push(Action::SetScript(h, script::NEW_SCRIPT.to_string()));
+        ui.horizontal_wrapped(|ui| {
+            if glyph::button(ui, look, "code", &label, "", self.play.is_none(), false).clicked() {
+                if !scripted {
+                    actions.push(Action::SetScript(h, script::NEW_SCRIPT.to_string()));
+                }
+                actions.push(Action::ShowScript(true));
             }
-            actions.push(Action::ShowScript(true));
-        }
-        if node.kind() == "MeshInstance3D"
+            if node.kind() == "MeshInstance3D"
             && !solid::has_body(tree, h)
             // The grid of a piece is what is stood on.
             && !orbe_tiles::grid::is_piece(tree, h)
@@ -2181,14 +2205,24 @@ impl Studio {
                 false,
             )
             .clicked()
-        {
-            actions.push(Action::MakeSolid(h));
-        }
-        if node.kind() == "AnimationPlayer"
-            && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()
-        {
-            actions.push(Action::ShowTimeline(h));
-        }
+            {
+                actions.push(Action::MakeSolid(h));
+            }
+            if node.kind() == "AnimationPlayer"
+                && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()
+            {
+                actions.push(Action::ShowTimeline(h));
+            }
+            let animated = node.kind() == "MeshInstance3D"
+                && matches!(tree.property(h, "mesh"), Some(Variant::Str(path))
+                if self.assets.models().get(path).is_some_and(|m| !m.rig.clips.is_empty()));
+            if animated
+                && glyph::button(ui, look, "play", &tr("Animation states"), "", true, false)
+                    .clicked()
+            {
+                actions.push(Action::ShowStates(h));
+            }
+        });
         ui.add_space(8.0);
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
@@ -2238,6 +2272,11 @@ impl Studio {
                     .filter(|(k, _)| {
                         !(k.as_str() == timeline::ANIMATIONS_KEY
                             && node.kind() == "AnimationPlayer")
+                    })
+                    // The states of a model have their own panel.
+                    .filter(|(k, _)| {
+                        !(node.kind() == "MeshInstance3D"
+                            && [orbe_runtime::STATES, orbe_runtime::STATE].contains(&k.as_str()))
                     })
                     // Connections have their own section.
                     .filter(|(k, _)| k.as_str() != orbe_scene::CONNECTIONS_KEY)
@@ -2372,8 +2411,13 @@ impl Studio {
         let live = {
             let models = self.assets.models();
             let picked = self.editor.selection();
-            self.live
-                .at(tree, of, picked, &|| models.clip_lengths(), now)?
+            self.live.at(
+                tree,
+                of,
+                (picked, self.states.shown()),
+                &|| models.clip_lengths(),
+                now,
+            )?
         };
         // Nothing moves behind another window.
         if self.live.running && focused {
@@ -2387,6 +2431,7 @@ impl Studio {
         // What the view draws while editing: held scenes are filled in.
         let shown = self.filled();
         self.timeline.follow(&self.editor);
+        self.states.follow(&self.editor);
         let still = self.editor.revision() + (self.preview.generation() << 32);
         let live = self.moving_particles(shown.as_deref(), ui.ctx());
         let posed = match &self.play {
@@ -2403,7 +2448,13 @@ impl Studio {
             .show(ui, |ui| {
                 let timeline = self.timeline.player().filter(|_| self.play.is_none());
                 // Two ids, so the height of one state is not remembered by the other.
-                let panel = if timeline.is_some() {
+                let states = self.states.model().is_some();
+                let panel = if states {
+                    egui::Panel::bottom("states")
+                        .resizable(true)
+                        .default_size(330.0)
+                        .size_range(200.0..=560.0)
+                } else if timeline.is_some() {
                     egui::Panel::bottom("timeline")
                         .resizable(true)
                         .default_size(230.0)
@@ -2422,7 +2473,9 @@ impl Studio {
                 panel.show(ui, |ui| {
                     Self::island_frame(look).show(ui, |ui| {
                         ui.set_min_size(ui.available_size());
-                        if timeline.is_some() {
+                        if states {
+                            self.states_panel(ui, look, actions);
+                        } else if timeline.is_some() {
                             self.timeline_panel(ui, look, actions);
                         } else {
                             self.output(ui, look);
