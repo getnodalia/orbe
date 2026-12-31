@@ -201,7 +201,7 @@ struct Running {
     content: Content,
     orbit: Orbit,
     renderer: Renderer,
-    /// The graphics device for 3D, opened when a scene first needs it.
+    /// The graphics device, opened for the first picture.
     gpu: Option<Option<Gpu>>,
     frames: u64,
     reported: usize,
@@ -443,21 +443,20 @@ impl Running {
         } else {
             orbe_render::scene_camera(tree, &self.content.textures)
         };
+        let renderer = self.renderer;
+        let gpu = self.gpu.get_or_insert_with(|| renderer.open()).as_ref();
         let image = if is_space(tree) {
             let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
-            let renderer = self.renderer;
-            let gpu = self.gpu.get_or_insert_with(|| renderer.open()).as_ref();
             match gpu.and_then(|g| g.render3d(&scene, w, h, CLEAR).ok()) {
                 Some(image) => Ok(image),
                 None => render3d(&scene, w, h, CLEAR),
             }
         } else {
-            render(
-                &build_draw_list_with(tree, &self.content.textures),
-                w,
-                h,
-                CLEAR,
-            )
+            let list = build_draw_list_with(tree, &self.content.textures);
+            match gpu.and_then(|g| g.render(&list, w, h, CLEAR).ok()) {
+                Some(image) => Ok(image),
+                None => render(&list, w, h, CLEAR),
+            }
         };
         if let Ok(image) = image {
             let pixels = egui::ColorImage::from_rgba_unmultiplied(

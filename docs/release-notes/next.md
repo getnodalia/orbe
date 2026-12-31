@@ -10,6 +10,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Motor y editor nuevos, propios y en Rust.** Escenas, renderizado 2D y 3D, físicas, audio, animación, navegación, interfaz y un lenguaje de scripts propio.
 - **Modelos glTF.** Importa modelos de Relieve y de otras herramientas, y los recarga cuando cambian.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
+- **Juegos 2D en la tarjeta gráfica.** Un juego 2D exportado se dibuja con ella, también con luces y sombras.
 - **Enlaces en los textos.** `[url]` en un `RichTextLabel` se subraya y, al pulsarlo, llama a `_meta_clicked(meta)` en su guion.
 - **Iconos en los botones.** Un botón muestra su `icon` junto al texto y `expand_icon` lo ajusta a su altura.
 
@@ -28,6 +29,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **A new engine and editor, Orbe's own, in Rust.** Scenes, 2D and 3D rendering, physics, audio, animation, navigation, interface and a scripting language of its own.
 - **glTF models.** Models from Relieve and other tools are imported and reloaded when they change.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
+- **2D games on the graphics card.** An exported 2D game is drawn with it, lights and shadows included.
 - **Links in texts.** `[url]` in a `RichTextLabel` is underlined and a click on it calls `_meta_clicked(meta)` in its script.
 - **Icons on buttons.** A button shows its `icon` beside its text, and `expand_icon` fits it to its height.
 
