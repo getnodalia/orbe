@@ -290,6 +290,7 @@ pub fn bare(tree: &SceneTree) -> Vec<Guide> {
                     || matches!(
                         kind,
                         "MeshInstance3D"
+                            | "SoftBody3D"
                             | "MultiMeshInstance3D"
                             | "GridMap"
                             | "Sprite3D"

@@ -48,6 +48,8 @@ Add property	הוספת מאפיין
 Add to group	הוספה לקבוצה
 Added {}	נוסף: {}
 Adds light	מוסיף אור
+Air	אוויר
+Air drag	התנגדות אוויר
 Align	יישור
 Align to Velocity	יישור למהירות
 All	הכול
@@ -85,6 +87,7 @@ AreaLight3D Atlas	אטלס AreaLight3D
 AreaLight3D Cluster	אשכול AreaLight3D
 Around	סביבה
 Arrow	חץ
+As it comes	כמות שהוא
 Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTTPRequest
 Assertive	נחרץ
 Assistant	עוזר
@@ -118,6 +121,7 @@ Blue	כחול
 Body A	גוף A
 Body B	גוף B
 Bone	עצם
+Border	שוליים
 Born from	נולד מ
 Born in	נולדים ב
 Born when	נולד כאשר
@@ -217,6 +221,7 @@ Continue	המשך
 Convex solid	גוף קמור
 Conveyor	מסוע
 Copy	העתקה
+Corners	פינות
 Corridorfunnel	Corridorfunnel
 Could not start the export	לא ניתן להתחיל את הייצוא
 Counter Clockwise	נגד כיוון השעון
@@ -251,6 +256,7 @@ Delete state	מחיקת מצב
 Dependencies	תלויות
 Depth	עומק
 Desktop	שולחן עבודה
+Detail	פירוט
 Dialog	תיבת דו-שיח
 Directed Points	נקודות מכוונות
 Direction	כיוון
@@ -326,6 +332,10 @@ Fill (F)	מילוי (F)
 Fill and expand	מילוי והרחבה
 Filmic	קולנועית
 Filter	מסנן
+Fine	עדין
+Finer	עדין יותר
+Finest	העדין ביותר
+Firmness	קשיחות
 First frame	פריים ראשון
 Fit	התאמה
 Fit Height	התאמה לגובה
@@ -392,6 +402,7 @@ Half size	חצי גודל
 Hears here	שומע מכאן
 Height	גובה
 Height Controls Width	הגובה קובע את הרוחב
+Held by	מוחזק ב
 Help	עזרה
 Help Menu	תפריט עזרה
 Hidden	מוסתר
@@ -452,6 +463,7 @@ Keep Size	שמירה על הגודל
 Keep Width	שמירה על הרוחב
 Keep the banner on screen	שמירת הבאנר על המסך
 KeepActive	KeepActive
+Keeps shape	שומר צורה
 Keeps step	שומר על הצעד
 Keyboard shortcuts	קיצורי מקלדת
 Kind	סוג
@@ -626,6 +638,7 @@ Particle obstacle	מכשול לחלקיקים
 Particles	חלקיקים
 Pass (Propagate Up)	מעבר (הפצה כלפי מעלה)
 Pass through	מעבר דרך
+Passes by	עובר דרך
 Password	סיסמה
 Paste inside	הדבקה בפנים
 Path	נתיב
@@ -661,9 +674,11 @@ Points where it goes	פונה לכיוון תנועתו
 Polite	מנומס
 Polygon	מצולע
 Position	מיקום
+Precision	דיוק
 Preferences	העדפות
 Pressed by sliding in	נלחץ בהחלקה פנימה
 Pressed texture	תמונה בלחיצה
+Pressure	לחץ
 Prism	מנסרה
 Project	פרויקט
 Project name	שם הפרויקט
@@ -781,6 +796,7 @@ Show	הצג
 Show Active Only	הצג פעילים בלבד
 Show Always	הצג תמיד
 Show Never	לעולם אל תציג
+Shrinks	מתכווץ
 Signal	אות
 Signals	אותות
 Sine	סינוס
@@ -796,6 +812,7 @@ Smart	חכם
 Smooth	חלק
 Smooth curve	עקומה חלקה
 Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
+Soft body	גוף רך
 Soft contact	מגע רך
 Soft edges	קצוות רכים
 Softness	רכות
@@ -931,6 +948,7 @@ Top Left	שמאל למעלה
 Top Right	ימין למעלה
 Top Wide	רחב למעלה
 Top and Left	למעלה ושמאל
+Top corners	פינות עליונות
 Top edge	קצה עליון
 Top margin	שוליים עליונים
 Top radius	רדיוס עליון
@@ -958,6 +976,7 @@ Twist	פיתול
 Uncontrolled	לא נשלט
 Undo	ביטול
 Unexpected character {}	תו לא צפוי {}
+Unfolds	נפרש
 Union	איחוד
 Unobstructed	לא חסום
 Unsaved changes	שינויים שלא נשמרו
@@ -978,6 +997,7 @@ Version {}	גרסה {}
 Vertical	אנכי
 Vertical Resize	שינוי גודל אנכי
 Vertical Split	פיצול אנכי
+Very fine	עדין מאוד
 View	תצוגה
 View Depth	עומק תצוגה
 Viewport	חלון תצוגה
@@ -1015,6 +1035,7 @@ Which node	איזה צומת
 While playing, {}	בזמן הניגון, {}
 Width	רוחב
 Width Controls Height	הרוחב קובע את הגובה
+Wind	רוח
 Window Menu	תפריט חלון
 Window controls	פקדי חלון
 Windowed	בחלון

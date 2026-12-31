@@ -76,6 +76,66 @@ pub fn has_body(tree: &SceneTree, h: Handle<Node>) -> bool {
     })
 }
 
+/// What a cloth or a jelly is like.
+pub fn soft() -> Vec<Section> {
+    const HELD: &[(&str, &str)] = &[
+        ("none", "Nothing"),
+        ("top", "Top edge"),
+        ("left", "Left edge"),
+        ("right", "Right edge"),
+        ("top_corners", "Top corners"),
+        ("corners", "Corners"),
+        ("border", "Border"),
+    ];
+    let share = |key, label, value| number(key, label, 1.0, 0.005, value);
+    let fine = Field::Enum("Automatic,As it comes,Fine,Finer,Very fine,Finest");
+    vec![
+        titled(
+            "Soft body",
+            vec![
+                spec(
+                    "pins",
+                    "Held by",
+                    Field::Pick(HELD),
+                    Variant::Str("none".into()),
+                ),
+                spec("detail", "Detail", fine, Variant::Int(0)),
+                number("total_mass", "Mass", 1.0e6, 0.05, 1.0),
+                signed("gravity_scale", "Gravity", 0.01, 1.0),
+                share("linear_stiffness", "Firmness", 0.5),
+                share("bending_stiffness", "Unfolds", 0.1),
+                share("shape_stiffness", "Keeps shape", 0.3),
+                number("pressure_coefficient", "Pressure", 100.0, 0.01, 1.0),
+                number("shrinking_factor", "Shrinks", 0.95, 0.005, 0.0),
+                share("damping_coefficient", "Damping", 0.01),
+                spec(
+                    "simulation_precision",
+                    "Precision",
+                    Field::Int,
+                    Variant::Int(5),
+                ),
+            ],
+        ),
+        titled(
+            "Air",
+            vec![
+                place("wind", "Wind", Vec3::ZERO),
+                number("drag_coefficient", "Air drag", 1.0e3, 0.01, 0.0),
+            ],
+        ),
+        titled(
+            "Collision",
+            vec![
+                layers("collision_layer", "Is on"),
+                layers("collision_mask", "Looks at"),
+                body("parent_collision_ignore", "Passes by"),
+                number("friction", "Friction", 10.0, 0.01, 0.5),
+                number("thickness", "Thickness", 1.0e3, 0.001, 0.0),
+            ],
+        ),
+    ]
+}
+
 /// The sections of a node the 3D physics reads; none for any other kind.
 pub fn sections(kind: &str) -> Vec<Section> {
     match kind {

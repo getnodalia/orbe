@@ -48,6 +48,8 @@ Add property	新增屬性
 Add to group	加入群組
 Added {}	已新增 {}
 Adds light	增加光亮
+Air	空氣
+Air drag	空氣阻力
 Align	對齊
 Align to Velocity	依速度對齊
 All	全部
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D 圖集
 AreaLight3D Cluster	AreaLight3D 叢集
 Around	周圍
 Arrow	箭頭
+As it comes	保持原樣
 Ask a web server from an HTTPRequest	透過 HTTPRequest 請求網頁伺服器
 Assertive	強勢
 Assistant	助理
@@ -118,6 +121,7 @@ Blue	藍色
 Body A	物體 A
 Body B	物體 B
 Bone	骨骼
+Border	邊緣
 Born from	產生自
 Born in	產生於
 Born when	產生時機
@@ -217,6 +221,7 @@ Continue	繼續
 Convex solid	凸面實體
 Conveyor	輸送帶
 Copy	複製
+Corners	四角
 Corridorfunnel	Corridorfunnel
 Could not start the export	無法開始匯出
 Counter Clockwise	逆時針
@@ -251,6 +256,7 @@ Delete state	刪除狀態
 Dependencies	相依項目
 Depth	深度
 Desktop	桌面
+Detail	細節
 Dialog	對話框
 Directed Points	定向點
 Direction	方向
@@ -326,6 +332,10 @@ Fill (F)	填滿 (F)
 Fill and expand	填滿並展開
 Filmic	電影感
 Filter	篩選
+Fine	細
+Finer	較細
+Finest	最細
+Firmness	緊實度
 First frame	第一個影格
 Fit	適合
 Fit Height	適合高度
@@ -392,6 +402,7 @@ Half size	一半大小
 Hears here	在此收聽
 Height	高度
 Height Controls Width	高度決定寬度
+Held by	固定處
 Help	說明
 Help Menu	說明選單
 Hidden	隱藏
@@ -452,6 +463,7 @@ Keep Size	保持大小
 Keep Width	保持寬度
 Keep the banner on screen	讓橫幅保持在螢幕上
 KeepActive	KeepActive
+Keeps shape	保持形狀
 Keeps step	保持步伐
 Keyboard shortcuts	鍵盤快速鍵
 Kind	類型
@@ -626,6 +638,7 @@ Particle obstacle	粒子障礙物
 Particles	粒子
 Pass (Propagate Up)	穿透（向上傳遞）
 Pass through	穿過
+Passes by	穿過
 Password	密碼
 Paste inside	貼入內部
 Path	路徑
@@ -661,9 +674,11 @@ Points where it goes	朝向移動方向
 Polite	禮貌
 Polygon	多邊形
 Position	位置
+Precision	精度
 Preferences	偏好設定
 Pressed by sliding in	滑入即按下
 Pressed texture	按下時的紋理
+Pressure	壓力
 Prism	稜柱
 Project	專案
 Project name	專案名稱
@@ -781,6 +796,7 @@ Show	顯示
 Show Active Only	僅顯示啟用的項目
 Show Always	總是顯示
 Show Never	從不顯示
+Shrinks	收縮
 Signal	訊號
 Signals	訊號
 Sine	正弦
@@ -796,6 +812,7 @@ Smart	智慧
 Smooth	平滑
 Smooth curve	平滑曲線
 Snap to the grid while dragging	拖曳時貼齊格線
+Soft body	軟體
 Soft contact	柔和接觸
 Soft edges	柔和邊緣
 Softness	柔軟度
@@ -931,6 +948,7 @@ Top Left	左上
 Top Right	右上
 Top Wide	頂部，寬
 Top and Left	頂部與左側
+Top corners	上方兩角
 Top edge	頂緣
 Top margin	上邊界
 Top radius	頂部半徑
@@ -958,6 +976,7 @@ Twist	扭轉
 Uncontrolled	不受控制
 Undo	復原
 Unexpected character {}	非預期的字元 {}
+Unfolds	展平
 Union	聯集
 Unobstructed	無遮擋
 Unsaved changes	未儲存的變更
@@ -978,6 +997,7 @@ Version {}	版本 {}
 Vertical	垂直
 Vertical Resize	垂直調整大小
 Vertical Split	垂直分割
+Very fine	很細
 View	檢視
 View Depth	檢視深度
 Viewport	視埠
@@ -1015,6 +1035,7 @@ Which node	哪個節點
 While playing, {}	播放時，{}
 Width	寬度
 Width Controls Height	寬度決定高度
+Wind	風
 Window Menu	視窗選單
 Window controls	視窗控制項
 Windowed	視窗化

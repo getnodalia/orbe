@@ -2147,7 +2147,7 @@ pub(crate) const CLASSES: &[Class] = &[
         Prop { name: "total_mass", kind: Float, default: "1.0", options: "" },
         Prop { name: "linear_stiffness", kind: Float, default: "0.5", options: "" },
         Prop { name: "shrinking_factor", kind: Float, default: "0.0", options: "" },
-        Prop { name: "pressure_coefficient", kind: Float, default: "0.0", options: "" },
+        Prop { name: "pressure_coefficient", kind: Float, default: "1.0", options: "" },
         Prop { name: "damping_coefficient", kind: Float, default: "0.01", options: "" },
         Prop { name: "drag_coefficient", kind: Float, default: "0.0", options: "" },
         Prop { name: "ray_pickable", kind: Bool, default: "true", options: "" },

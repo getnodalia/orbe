@@ -48,6 +48,8 @@ Add property	Tambah properti
 Add to group	Tambah ke grup
 Added {}	{} ditambahkan
 Adds light	Menambah cahaya
+Air	Udara
+Air drag	Hambatan udara
 Align	Rata
 Align to Velocity	Rata dengan kecepatan
 All	Semua
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Kluster AreaLight3D
 Around	Sekitar
 Arrow	Panah
+As it comes	Apa adanya
 Ask a web server from an HTTPRequest	Meminta ke server web dari HTTPRequest
 Assertive	Tegas
 Assistant	Asisten
@@ -118,6 +121,7 @@ Blue	Biru
 Body A	Benda A
 Body B	Benda B
 Bone	Tulang
+Border	Tepi
 Born from	Lahir dari
 Born in	Lahir di
 Born when	Lahir saat
@@ -217,6 +221,7 @@ Continue	Lanjutkan
 Convex solid	Padat cembung
 Conveyor	Konveyor
 Copy	Salin
+Corners	Sudut
 Corridorfunnel	Corridorfunnel
 Could not start the export	Tidak dapat memulai ekspor
 Counter Clockwise	Berlawanan jarum jam
@@ -251,6 +256,7 @@ Delete state	Hapus status
 Dependencies	Dependensi
 Depth	Kedalaman
 Desktop	Desktop
+Detail	Detail
 Dialog	Dialog
 Directed Points	Titik terarah
 Direction	Arah
@@ -326,6 +332,10 @@ Fill (F)	Isi (F)
 Fill and expand	Isi dan perluas
 Filmic	Sinematik
 Filter	Filter
+Fine	Halus
+Finer	Lebih halus
+Finest	Terhalus
+Firmness	Kekencangan
 First frame	Bingkai pertama
 Fit	Sesuaikan
 Fit Height	Sesuaikan tinggi
@@ -392,6 +402,7 @@ Half size	Setengah ukuran
 Hears here	Mendengar dari sini
 Height	Tinggi
 Height Controls Width	Tinggi mengatur lebar
+Held by	Ditahan di
 Help	Bantuan
 Help Menu	Menu Bantuan
 Hidden	Tersembunyi
@@ -452,6 +463,7 @@ Keep Size	Pertahankan ukuran
 Keep Width	Pertahankan lebar
 Keep the banner on screen	Pertahankan banner di layar
 KeepActive	KeepActive
+Keeps shape	Jaga bentuk
 Keeps step	Jaga langkah
 Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
@@ -626,6 +638,7 @@ Particle obstacle	Penghalang partikel
 Particles	Partikel
 Pass (Propagate Up)	Lewatkan (Sebarkan ke atas)
 Pass through	Tembus
+Passes by	Menembus
 Password	Kata sandi
 Paste inside	Tempel di dalam
 Path	Jalur
@@ -661,9 +674,11 @@ Points where it goes	Mengarah ke tujuannya
 Polite	Sopan
 Polygon	Poligon
 Position	Posisi
+Precision	Presisi
 Preferences	Preferensi
 Pressed by sliding in	Ditekan dengan menggeser masuk
 Pressed texture	Tekstur saat ditekan
+Pressure	Tekanan
 Prism	Prisma
 Project	Proyek
 Project name	Nama proyek
@@ -781,6 +796,7 @@ Show	Tampilkan
 Show Active Only	Tampilkan yang aktif saja
 Show Always	Selalu tampilkan
 Show Never	Jangan pernah tampilkan
+Shrinks	Menyusut
 Signal	Sinyal
 Signals	Sinyal
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Pintar
 Smooth	Halus
 Smooth curve	Kurva halus
 Snap to the grid while dragging	Tempel ke kisi saat diseret
+Soft body	Benda lunak
 Soft contact	Kontak lembut
 Soft edges	Tepi lembut
 Softness	Kelembutan
@@ -931,6 +948,7 @@ Top Left	Kiri atas
 Top Right	Kanan atas
 Top Wide	Atas lebar
 Top and Left	Atas dan kiri
+Top corners	Sudut atas
 Top edge	Tepi atas
 Top margin	Margin atas
 Top radius	Radius atas
@@ -958,6 +976,7 @@ Twist	Puntir
 Uncontrolled	Tidak terkendali
 Undo	Urungkan
 Unexpected character {}	Karakter tak terduga {}
+Unfolds	Membuka lipatan
 Union	Gabungan
 Unobstructed	Tanpa halangan
 Unsaved changes	Perubahan belum disimpan
@@ -978,6 +997,7 @@ Version {}	Versi {}
 Vertical	Vertikal
 Vertical Resize	Ubah ukuran vertikal
 Vertical Split	Pisah vertikal
+Very fine	Sangat halus
 View	Tampilan
 View Depth	Kedalaman tampilan
 Viewport	Viewport
@@ -1015,6 +1035,7 @@ Which node	Node yang mana
 While playing, {}	Saat memutar, {}
 Width	Lebar
 Width Controls Height	Lebar mengatur tinggi
+Wind	Angin
 Window Menu	Menu Jendela
 Window controls	Kontrol jendela
 Windowed	Dalam jendela

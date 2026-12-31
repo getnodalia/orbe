@@ -59,6 +59,7 @@ mod rays;
 mod remote;
 mod rows;
 mod saves;
+mod soft;
 mod solids;
 mod sound;
 mod space;
@@ -195,6 +196,7 @@ pub struct Game {
     links: Vec<String>,
     saves: saves::Saves,
     shaper: Option<Shaper>,
+    softs: soft::Softs,
     net: orbe_net::Net,
     web: web::Web,
     translations: Translations,
@@ -216,6 +218,7 @@ struct NodeHost<'a> {
     log: &'a mut Vec<String>,
     flat: &'a mut Physics<Flat>,
     deep: &'a mut Physics<Deep>,
+    softs: &'a mut soft::Softs,
     node: Handle<Node>,
     scenes: &'a mut Scenes,
     orders: &'a mut Orders,
@@ -765,10 +768,12 @@ impl Host for NodeHost<'_> {
                         flat.push(self.tree, h, *by, Some(*at))
                     }
                     ("apply_impulse", Some(Variant::Vec3(by)), None) => {
-                        deep.push(self.tree, h, *by, None)
+                        self.softs.push(self.tree, h, *by, None)
+                            || deep.push(self.tree, h, *by, None)
                     }
                     ("apply_impulse", Some(Variant::Vec3(by)), Some(Variant::Vec3(at))) => {
-                        deep.push(self.tree, h, *by, Some(*at))
+                        self.softs.push(self.tree, h, *by, Some(*at))
+                            || deep.push(self.tree, h, *by, Some(*at))
                     }
                     ("apply_torque_impulse", Some(Variant::Float(by)), None) => {
                         flat.twist(self.tree, h, *by as f32)
@@ -949,6 +954,7 @@ impl Game {
             tweens: tweens::Tweens::default(),
             saves: saves::Saves::default(),
             shaper: None,
+            softs: soft::Softs::default(),
             net: orbe_net::Net::default(),
             links: Vec::new(),
             scene_number: 0,
@@ -1088,6 +1094,7 @@ impl Game {
         }
         self.flat = Physics::new(&tree);
         self.deep = Physics::new(&tree);
+        self.softs = soft::Softs::default();
         self.tree = tree;
         self.globals = tops;
         self.carry = 0.0;
@@ -1157,7 +1164,12 @@ impl Game {
 
     /// Bodies that could not be created, as `path: reason`.
     pub fn physics_problems(&self) -> Vec<String> {
-        [self.flat.bodies.problems(), self.deep.bodies.problems()].concat()
+        [
+            self.flat.bodies.problems(),
+            self.deep.bodies.problems(),
+            self.softs.problems(),
+        ]
+        .concat()
     }
 
     /// The scene.
@@ -1478,6 +1490,8 @@ impl Game {
                 touched.extend(self.flat.step(&mut self.tree));
                 vehicles::drive(&mut self.deep.bodies, &mut self.tree);
                 touched.extend(self.deep.step(&mut self.tree));
+                let (deep, shaper) = (&mut self.deep.bodies, self.shaper.as_ref());
+                self.softs.step(deep, &mut self.tree, shaper);
             }
         }
         self.sounds.step(&mut self.tree, self.seen, &still);
@@ -1529,6 +1543,7 @@ impl Game {
                 log: &mut self.log,
                 flat: &mut self.flat,
                 deep: &mut self.deep,
+                softs: &mut self.softs,
                 node: s.node,
                 scenes: &mut self.scenes,
                 orders: &mut self.orders,
@@ -1659,6 +1674,8 @@ mod navigation_tests;
 mod physics3d_tests;
 #[cfg(test)]
 mod physics_tests;
+#[cfg(test)]
+mod soft_tests;
 #[cfg(test)]
 mod spawning_tests;
 #[cfg(test)]

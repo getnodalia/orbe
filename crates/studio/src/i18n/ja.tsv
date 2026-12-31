@@ -48,6 +48,8 @@ Add property	プロパティを追加
 Add to group	グループに追加
 Added {}	{}を追加しました
 Adds light	光を加える
+Air	空気
+Air drag	空気抵抗
 Align	整列
 Align to Velocity	速度に合わせる
 All	すべて
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D アトラス
 AreaLight3D Cluster	AreaLight3D クラスター
 Around	周囲
 Arrow	矢印
+As it comes	そのまま
 Ask a web server from an HTTPRequest	HTTPRequest から Web サーバーに問い合わせる
 Assertive	強い通知
 Assistant	アシスタント
@@ -118,6 +121,7 @@ Blue	青
 Body A	物体A
 Body B	物体B
 Bone	ボーン
+Border	ふち
 Born from	生まれる元
 Born in	発生場所
 Born when	生まれる時
@@ -217,6 +221,7 @@ Continue	続行
 Convex solid	凸形状
 Conveyor	コンベア
 Copy	コピー
+Corners	角
 Corridorfunnel	Corridorfunnel
 Could not start the export	エクスポートを開始できませんでした
 Counter Clockwise	反時計回り
@@ -251,6 +256,7 @@ Delete state	状態を削除
 Dependencies	依存関係
 Depth	深度
 Desktop	デスクトップ
+Detail	細かさ
 Dialog	ダイアログ
 Directed Points	方向付きの点
 Direction	方向
@@ -326,6 +332,10 @@ Fill (F)	塗りつぶし (F)
 Fill and expand	塗りつぶして広げる
 Filmic	フィルミック
 Filter	フィルター
+Fine	細かい
+Finer	より細かい
+Finest	最も細かい
+Firmness	張り
 First frame	最初のフレーム
 Fit	フィット
 Fit Height	高さに合わせる
@@ -392,6 +402,7 @@ Half size	半分のサイズ
 Hears here	ここで聞く
 Height	高さ
 Height Controls Width	高さで幅を制御
+Held by	固定する場所
 Help	ヘルプ
 Help Menu	ヘルプメニュー
 Hidden	非表示
@@ -452,6 +463,7 @@ Keep Size	サイズを維持
 Keep Width	幅を維持
 Keep the banner on screen	バナーを画面に表示したままにする
 KeepActive	KeepActive
+Keeps shape	形を保つ
 Keeps step	歩調を保つ
 Keyboard shortcuts	キーボードショートカット
 Kind	種類
@@ -626,6 +638,7 @@ Particle obstacle	パーティクルの障害物
 Particles	パーティクル
 Pass (Propagate Up)	パス（上へ伝播）
 Pass through	通過
+Passes by	すり抜ける
 Password	パスワード
 Paste inside	内側に貼り付け
 Path	パス
@@ -661,9 +674,11 @@ Points where it goes	進む方向を向く
 Polite	丁寧
 Polygon	ポリゴン
 Position	位置
+Precision	精度
 Preferences	環境設定
 Pressed by sliding in	スライドして入ると押す
 Pressed texture	押下時のテクスチャ
+Pressure	圧力
 Prism	角柱
 Project	プロジェクト
 Project name	プロジェクト名
@@ -781,6 +796,7 @@ Show	表示
 Show Active Only	有効なものだけ表示
 Show Always	常に表示
 Show Never	表示しない
+Shrinks	縮み
 Signal	シグナル
 Signals	シグナル
 Sine	正弦
@@ -796,6 +812,7 @@ Smart	スマート
 Smooth	滑らか
 Smooth curve	滑らかな曲線
 Snap to the grid while dragging	ドラッグ中にグリッドにスナップ
+Soft body	ソフトボディ
 Soft contact	柔らかい接触
 Soft edges	柔らかい端
 Softness	柔らかさ
@@ -931,6 +948,7 @@ Top Left	左上
 Top Right	右上
 Top Wide	上（幅いっぱい）
 Top and Left	上と左
+Top corners	上の角
 Top edge	上端
 Top margin	上余白
 Top radius	上部の半径
@@ -958,6 +976,7 @@ Twist	ねじり
 Uncontrolled	制御なし
 Undo	元に戻す
 Unexpected character {}	予期しない文字 {}
+Unfolds	折れ戻り
 Union	和
 Unobstructed	遮るものなし
 Unsaved changes	未保存の変更
@@ -978,6 +997,7 @@ Version {}	バージョン {}
 Vertical	垂直
 Vertical Resize	垂直方向のサイズ変更
 Vertical Split	垂直分割
+Very fine	とても細かい
 View	表示
 View Depth	表示深度
 Viewport	ビューポート
@@ -1015,6 +1035,7 @@ Which node	どのノード
 While playing, {}	再生中、{}
 Width	幅
 Width Controls Height	幅で高さを制御
+Wind	風
 Window Menu	ウィンドウメニュー
 Window controls	ウィンドウの操作ボタン
 Windowed	ウィンドウ

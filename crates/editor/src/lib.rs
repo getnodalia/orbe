@@ -84,6 +84,7 @@ pub const NODE_KINDS: &[&str] = &[
     "GrooveJoint2D",
     "Node3D",
     "MeshInstance3D",
+    "SoftBody3D",
     "MultiMeshInstance3D",
     "GridMap",
     "Camera3D",

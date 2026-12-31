@@ -34,12 +34,11 @@ use orbe_export::Target;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
 use orbe_render3d::When;
-use orbe_runtime::{ModelClips, States};
+use orbe_runtime::States;
 use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc::Receiver;
-use std::sync::Arc;
 use std::time::Instant;
 
 mod boxing;
@@ -1663,10 +1662,7 @@ impl Studio {
             ctx.copy_text(text);
         }
         let assets = &self.assets;
-        game.know_models(assets.generation(), || ModelClips {
-            lengths: assets.models().clip_lengths(),
-            carrier: Some(Arc::new(assets.models().carrier())),
-        });
+        game.know_models(assets.generation(), assets.models());
         let textures = self.assets.textures();
         game.know_pictures(textures.sizes());
         game.set_profiling(self.performance);
@@ -2474,6 +2470,8 @@ impl Studio {
                         !(k.as_str() == timeline::ANIMATIONS_KEY
                             && node.kind() == "AnimationPlayer")
                     })
+                    // Where the physics has the points of a soft body.
+                    .filter(|(k, _)| k.as_str() != "soft_points")
                     // The states of a model have their own panel.
                     .filter(|(k, _)| {
                         !(node.kind() == "MeshInstance3D"

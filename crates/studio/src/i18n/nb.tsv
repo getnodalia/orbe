@@ -48,6 +48,8 @@ Add property	Legg til egenskap
 Add to group	Legg til i gruppe
 Added {}	Lagt til {}
 Adds light	Legger til lys
+Air	Luft
+Air drag	Luftmotstand
 Align	Juster
 Align to Velocity	Juster til fart
 All	Alle
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klynge
 Around	Omgivelser
 Arrow	Pil
+As it comes	Som den er
 Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
 Assistant	Assistent
@@ -118,6 +121,7 @@ Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
 Bone	Bein
+Border	Kant
 Born from	Fødes av
 Born in	Fødes i
 Born when	Fødes når
@@ -217,6 +221,7 @@ Continue	Fortsett
 Convex solid	Konveks solid
 Conveyor	Transportbånd
 Copy	Kopier
+Corners	Hjørner
 Corridorfunnel	Corridorfunnel
 Could not start the export	Kunne ikke starte eksporten
 Counter Clockwise	Mot klokken
@@ -251,6 +256,7 @@ Delete state	Slett tilstand
 Dependencies	Avhengigheter
 Depth	Dybde
 Desktop	Skrivebord
+Detail	Detalj
 Dialog	Dialog
 Directed Points	Rettede punkter
 Direction	Retning
@@ -326,6 +332,10 @@ Fill (F)	Fyll (F)
 Fill and expand	Fyll og utvid
 Filmic	Filmatisk
 Filter	Filter
+Fine	Fin
+Finer	Finere
+Finest	Finest
+Firmness	Fasthet
 First frame	Første ramme
 Fit	Tilpass
 Fit Height	Tilpass høyde
@@ -392,6 +402,7 @@ Half size	Halv størrelse
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
+Held by	Holdes i
 Help	Hjelp
 Help Menu	Hjelpemeny
 Hidden	Skjult
@@ -452,6 +463,7 @@ Keep Size	Behold størrelse
 Keep Width	Behold bredde
 Keep the banner on screen	Behold banneret på skjermen
 KeepActive	KeepActive
+Keeps shape	Holder formen
 Keeps step	Holder takten
 Keyboard shortcuts	Tastatursnarveier
 Kind	Type
@@ -626,6 +638,7 @@ Particle obstacle	Partikkelhindring
 Particles	Partikler
 Pass (Propagate Up)	Pass (spre oppover)
 Pass through	Gå gjennom
+Passes by	Går gjennom
 Password	Passord
 Paste inside	Lim inn inni
 Path	Sti
@@ -661,9 +674,11 @@ Points where it goes	Peker dit den går
 Polite	Høflig
 Polygon	Polygon
 Position	Posisjon
+Precision	Presisjon
 Preferences	Innstillinger
 Pressed by sliding in	Trykkes ved å skli inn
 Pressed texture	Trykket tekstur
+Pressure	Trykk
 Prism	Prisme
 Project	Prosjekt
 Project name	Prosjektnavn
@@ -781,6 +796,7 @@ Show	Vis
 Show Active Only	Vis bare aktive
 Show Always	Vis alltid
 Show Never	Vis aldri
+Shrinks	Krymper
 Signal	Signal
 Signals	Signaler
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Smart
 Smooth	Jevn
 Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
+Soft body	Mykt legeme
 Soft contact	Myk kontakt
 Soft edges	Myke kanter
 Softness	Mykhet
@@ -931,6 +948,7 @@ Top Left	Øverst til venstre
 Top Right	Øverst til høyre
 Top Wide	Topp bred
 Top and Left	Topp og venstre
+Top corners	Øvre hjørner
 Top edge	Øvre kant
 Top margin	Øvre marg
 Top radius	Øvre radius
@@ -958,6 +976,7 @@ Twist	Vri
 Uncontrolled	Ukontrollert
 Undo	Angre
 Unexpected character {}	Uventet tegn {}
+Unfolds	Folder seg ut
 Union	Union
 Unobstructed	Uhindret
 Unsaved changes	Ulagrede endringer
@@ -978,6 +997,7 @@ Version {}	Versjon {}
 Vertical	Vertikal
 Vertical Resize	Vertikal endring av størrelse
 Vertical Split	Vertikal deling
+Very fine	Svært fin
 View	Vis
 View Depth	Visningsdybde
 Viewport	Visningsport
@@ -1015,6 +1035,7 @@ Which node	Hvilken node
 While playing, {}	Mens det spilles av, {}
 Width	Bredde
 Width Controls Height	Bredde styrer høyde
+Wind	Vind
 Window Menu	Vindusmeny
 Window controls	Vindureskontroller
 Windowed	I vindu

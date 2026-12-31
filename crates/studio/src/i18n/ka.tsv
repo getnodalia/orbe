@@ -48,6 +48,8 @@ Add property	თვისების დამატება
 Add to group	ჯგუფში დამატება
 Added {}	დამატებულია {}
 Adds light	სინათლის დამატება
+Air	ჰაერი
+Air drag	ჰაერის წინაღობა
 Align	გასწორება
 Align to Velocity	სიჩქარეზე გასწორება
 All	ყველა
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D ატლასი
 AreaLight3D Cluster	AreaLight3D კლასტერი
 Around	გარემო
 Arrow	ისარი
+As it comes	როგორც არის
 Ask a web server from an HTTPRequest	ვებსერვერისთვის მოთხოვნა HTTPRequest-იდან
 Assertive	მკაცრი
 Assistant	ასისტენტი
@@ -118,6 +121,7 @@ Blue	ლურჯი
 Body A	სხეული A
 Body B	სხეული B
 Bone	ძვალი
+Border	კიდე
 Born from	იბადება აქედან
 Born in	ჩნდება აქ
 Born when	იბადება, როცა
@@ -217,6 +221,7 @@ Continue	გაგრძელება
 Convex solid	ამოზნექილი მყარი
 Conveyor	კონვეიერი
 Copy	კოპირება
+Corners	კუთხეები
 Corridorfunnel	Corridorfunnel
 Could not start the export	ექსპორტის დაწყება ვერ მოხერხდა
 Counter Clockwise	საათის ისრის საწინააღმდეგოდ
@@ -251,6 +256,7 @@ Delete state	მდგომარეობის წაშლა
 Dependencies	დამოკიდებულებები
 Depth	სიღრმე
 Desktop	სამუშაო მაგიდა
+Detail	დეტალები
 Dialog	დიალოგი
 Directed Points	მიმართული წერტილები
 Direction	მიმართულება
@@ -326,6 +332,10 @@ Fill (F)	შევსება (F)
 Fill and expand	შევსება და გაფართოება
 Filmic	კინემატოგრაფიული
 Filter	ფილტრი
+Fine	წვრილი
+Finer	უფრო წვრილი
+Finest	უწვრილესი
+Firmness	სიმტკიცე
 First frame	პირველი კადრი
 Fit	მორგება
 Fit Height	სიმაღლის მორგება
@@ -392,6 +402,7 @@ Half size	ნახევარი ზომა
 Hears here	აქედან ისმენს
 Height	სიმაღლე
 Height Controls Width	სიმაღლე აკონტროლებს სიგანეს
+Held by	უჭირავს
 Help	დახმარება
 Help Menu	დახმარების მენიუ
 Hidden	დამალული
@@ -452,6 +463,7 @@ Keep Size	ზომის შენარჩუნება
 Keep Width	სიგანის შენარჩუნება
 Keep the banner on screen	ბანერის ეკრანზე შენარჩუნება
 KeepActive	KeepActive
+Keeps shape	ფორმას ინახავს
 Keeps step	ნაბიჯს ინარჩუნებს
 Keyboard shortcuts	კლავიატურის მალსახმობები
 Kind	სახეობა
@@ -626,6 +638,7 @@ Particle obstacle	ნაწილაკების დაბრკოლებ�
 Particles	ნაწილაკები
 Pass (Propagate Up)	გავლა (ზევით გავრცელება)
 Pass through	გავლა
+Passes by	გადის
 Password	პაროლი
 Paste inside	ჩასმა შიგნით
 Path	გზა
@@ -661,9 +674,11 @@ Points where it goes	მიმართულია სვლისკენ
 Polite	თავაზიანი
 Polygon	მრავალკუთხედი
 Position	პოზიცია
+Precision	სიზუსტე
 Preferences	პარამეტრები
 Pressed by sliding in	იჭირება გადასრიალებით
 Pressed texture	დაჭერილის ტექსტურა
+Pressure	წნევა
 Prism	პრიზმა
 Project	პროექტი
 Project name	პროექტის სახელი
@@ -781,6 +796,7 @@ Show	ჩვენება
 Show Active Only	მხოლოდ აქტიურის ჩვენება
 Show Always	ყოველთვის ჩვენება
 Show Never	არასდროს ჩვენება
+Shrinks	იკუმშება
 Signal	სიგნალი
 Signals	სიგნალები
 Sine	სინუსი
@@ -796,6 +812,7 @@ Smart	ჭკვიანი
 Smooth	გლუვი
 Smooth curve	გლუვი მრუდი
 Snap to the grid while dragging	გადათრევისას ბადეზე მიბმა
+Soft body	რბილი სხეული
 Soft contact	რბილი შეხება
 Soft edges	რბილი კიდეები
 Softness	სირბილე
@@ -931,6 +948,7 @@ Top Left	ზედა მარცხენა
 Top Right	ზედა მარჯვენა
 Top Wide	ზედა, განიერი
 Top and Left	ზედა და მარცხენა
+Top corners	ზედა კუთხეები
 Top edge	ზედა კიდე
 Top margin	ზედა ველი
 Top radius	ზედა რადიუსი
@@ -958,6 +976,7 @@ Twist	ბრუნვა
 Uncontrolled	უკონტროლო
 Undo	გაუქმება
 Unexpected character {}	მოულოდნელი სიმბოლო {}
+Unfolds	იშლება
 Union	გაერთიანება
 Unobstructed	დაუბრკოლებელი
 Unsaved changes	შეუნახავი ცვლილებები
@@ -978,6 +997,7 @@ Version {}	ვერსია {}
 Vertical	ვერტიკალური
 Vertical Resize	ვერტიკალური ზომის შეცვლა
 Vertical Split	ვერტიკალური გაყოფა
+Very fine	ძალიან წვრილი
 View	ხედი
 View Depth	ხედის სიღრმე
 Viewport	ხედვის პორტი
@@ -1015,6 +1035,7 @@ Which node	რომელი კვანძი
 While playing, {}	დაკვრისას, {}
 Width	სიგანე
 Width Controls Height	სიგანე აკონტროლებს სიმაღლეს
+Wind	ქარი
 Window Menu	ფანჯრის მენიუ
 Window controls	ფანჯრის მართვის ღილაკები
 Windowed	ფანჯრიანი

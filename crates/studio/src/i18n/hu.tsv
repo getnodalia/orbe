@@ -48,6 +48,8 @@ Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
 Added {}	Hozzáadva: {}
 Adds light	Fényt ad hozzá
+Air	Levegő
+Air drag	Légellenállás
 Align	Igazítás
 Align to Velocity	Igazítás a sebességhez
 All	Mind
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D-atlasz
 AreaLight3D Cluster	AreaLight3D-klaszter
 Around	Környezet
 Arrow	Nyíl
+As it comes	Ahogy van
 Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
 Assistant	Asszisztens
@@ -118,6 +121,7 @@ Blue	Kék
 Body A	A test
 Body B	B test
 Bone	Csont
+Border	Szegély
 Born from	Ebből születik
 Born in	Születés helye
 Born when	Akkor születik
@@ -217,6 +221,7 @@ Continue	Folytatás
 Convex solid	Konvex test
 Conveyor	Szállítószalag
 Copy	Másolás
+Corners	Sarkok
 Corridorfunnel	Corridorfunnel
 Could not start the export	Az exportálás nem indítható el
 Counter Clockwise	Óramutató járásával ellentétes
@@ -251,6 +256,7 @@ Delete state	Állapot törlése
 Dependencies	Függőségek
 Depth	Mélység
 Desktop	Asztal
+Detail	Részletesség
 Dialog	Párbeszédablak
 Directed Points	Irányított pontok
 Direction	Irány
@@ -326,6 +332,10 @@ Fill (F)	Kitöltés (F)
 Fill and expand	Kitöltés és kibontás
 Filmic	Filmes
 Filter	Szűrő
+Fine	Finom
+Finer	Finomabb
+Finest	Legfinomabb
+Firmness	Feszesség
 First frame	Első képkocka
 Fit	Illesztés
 Fit Height	Illesztés magassághoz
@@ -392,6 +402,7 @@ Half size	Fél méret
 Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
+Held by	Rögzítve
 Help	Súgó
 Help Menu	Súgó menü
 Hidden	Rejtett
@@ -452,6 +463,7 @@ Keep Size	Méret megtartása
 Keep Width	Szélesség megtartása
 Keep the banner on screen	A banner maradjon a képernyőn
 KeepActive	KeepActive
+Keeps shape	Alaktartó
 Keeps step	Tartja a lépést
 Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
@@ -626,6 +638,7 @@ Particle obstacle	Részecskeakadály
 Particles	Részecskék
 Pass (Propagate Up)	Átengedés (felfelé terjesztés)
 Pass through	Átmenő
+Passes by	Áthalad rajta
 Password	Jelszó
 Paste inside	Beillesztés belülre
 Path	Útvonal
@@ -661,9 +674,11 @@ Points where it goes	Arra mutat, amerre halad
 Polite	Udvarias
 Polygon	Sokszög
 Position	Pozíció
+Precision	Pontosság
 Preferences	Beállítások
 Pressed by sliding in	Rácsúsztatásra is lenyomódik
 Pressed texture	Lenyomott textúra
+Pressure	Nyomás
 Prism	Hasáb
 Project	Projekt
 Project name	Projekt neve
@@ -781,6 +796,7 @@ Show	Megjelenítés
 Show Active Only	Csak az aktívak megjelenítése
 Show Always	Mindig mutat
 Show Never	Soha ne mutasd
+Shrinks	Zsugorodik
 Signal	Jel
 Signals	Jelek
 Sine	Szinusz
@@ -796,6 +812,7 @@ Smart	Okos
 Smooth	Sima
 Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
+Soft body	Lágy test
 Soft contact	Lágy érintkezés
 Soft edges	Lágy szélek
 Softness	Lágyság
@@ -931,6 +948,7 @@ Top Left	Bal felül
 Top Right	Jobb felül
 Top Wide	Széles felül
 Top and Left	Felül és bal
+Top corners	Felső sarkok
 Top edge	Felső szegély
 Top margin	Felső margó
 Top radius	Felső sugár
@@ -958,6 +976,7 @@ Twist	Csavarás
 Uncontrolled	Ellenőrizetlen
 Undo	Visszavonás
 Unexpected character {}	Váratlan karakter: {}
+Unfolds	Kisimul
 Union	Unió
 Unobstructed	Akadálytalan
 Unsaved changes	Mentetlen módosítások
@@ -978,6 +997,7 @@ Version {}	{}. verzió
 Vertical	Függőleges
 Vertical Resize	Függőleges átméretezés
 Vertical Split	Függőleges felosztás
+Very fine	Nagyon finom
 View	Nézet
 View Depth	Nézet mélysége
 Viewport	Nézetablak
@@ -1015,6 +1035,7 @@ Which node	Melyik csomópont
 While playing, {}	Lejátszás közben, {}
 Width	Szélesség
 Width Controls Height	A szélesség határozza meg a magasságot
+Wind	Szél
 Window Menu	Ablak menü
 Window controls	Ablakvezérlők
 Windowed	Ablakban

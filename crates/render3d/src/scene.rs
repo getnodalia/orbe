@@ -9,6 +9,7 @@ use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
 use crate::projector::Projector;
 use crate::shape::{laid_out, Shape};
+use crate::soft;
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_gltf::{Over, Play, Root};
@@ -866,10 +867,12 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .into_iter()
         .flat_map(|h| match tree.node(h).map(|n| n.kind()) {
             // A model brings its own pictures; a built-in shape wears those the node names.
-            Some("MeshInstance3D" | "MultiMeshInstance3D" | "GridMap") => match model_of(tree, h) {
-                Some(model) => [Some(model), None],
-                None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
-            },
+            Some("MeshInstance3D" | "MultiMeshInstance3D" | "GridMap" | soft::KIND) => {
+                match model_of(tree, h) {
+                    Some(model) => [Some(model), None],
+                    None => [picture_of(tree, h), string_of(tree, h, "normal_map")],
+                }
+            }
             Some("Sprite3D" | orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D) => {
                 [picture_of(tree, h), None]
             }
@@ -917,35 +920,27 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
 
 /// The triangles of the mesh the node names, once.
 fn own_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
-    let built;
-    let solid;
     let kind = tree.node(h).map_or("", |n| n.kind());
-    let meshes: Vec<&Mesh> = if csg_scene::is_csg(kind) {
-        solid = csg_scene::parts(tree, h, models);
-        solid.iter().map(|part| part.mesh.as_ref()).collect()
+    let meshes: Vec<Arc<Mesh>> = if csg_scene::is_csg(kind) {
+        let solid = csg_scene::parts(tree, h, models).into_iter();
+        solid.map(|part| part.mesh).collect()
     } else {
         match model_of(tree, h) {
             Some(path) => models
                 .get(path)
                 .map_or(&[][..], |m| &m.parts)
                 .iter()
-                .map(|part| part.mesh.as_ref())
+                .map(|part| Arc::clone(&part.mesh))
                 .collect(),
-            None => {
-                built = mesh_of(tree, h);
-                built.as_deref().into_iter().collect()
-            }
+            None => mesh_of(tree, h).into_iter().collect(),
         }
     };
+    if kind == soft::KIND {
+        return soft::body(tree, h, meshes);
+    }
     meshes
-        .into_iter()
-        .flat_map(|mesh| {
-            mesh.indices().as_chunks::<3>().0.iter().filter_map(|c| {
-                let &[a, b, c] = c;
-                let at = |i: u32| mesh.positions().get(i as usize).copied();
-                Some([at(a)?, at(b)?, at(c)?])
-            })
-        })
+        .iter()
+        .flat_map(|mesh| soft::triangles(mesh))
         .take(MAX_GRID_TRIANGLES)
         .collect()
 }
@@ -996,6 +991,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
                 let drawn = drawn(tree, h, world, models);
+                scene.objects.extend(drawn.into_iter().take(room));
+            }
+            soft::KIND if scene.objects.len() < MAX_OBJECTS => {
+                let room = MAX_OBJECTS - scene.objects.len();
+                let drawn = soft::objects(tree, h, world, models);
                 scene.objects.extend(drawn.into_iter().take(room));
             }
             // One mesh drawn at each of the places of `instances`, sharing its triangles.

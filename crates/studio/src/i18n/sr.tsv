@@ -48,6 +48,8 @@ Add property	Додај својство
 Add to group	Додај у групу
 Added {}	Додато: {}
 Adds light	Додаје светлост
+Air	Ваздух
+Air drag	Отпор ваздуха
 Align	Поравнај
 Align to Velocity	Поравнај по брзини
 All	Све
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Around	Околина
 Arrow	Стрелица
+As it comes	Како јесте
 Ask a web server from an HTTPRequest	Питајте веб сервер из HTTPRequest
 Assertive	Асертивно
 Assistant	Асистент
@@ -118,6 +121,7 @@ Blue	Плава
 Body A	Тело A
 Body B	Тело B
 Bone	Кост
+Border	Ивица
 Born from	Настаје из
 Born in	Настају у
 Born when	Настаје када
@@ -217,6 +221,7 @@ Continue	Настави
 Convex solid	Конвексно тело
 Conveyor	Транспортна трака
 Copy	Копирај
+Corners	Углови
 Corridorfunnel	Corridorfunnel
 Could not start the export	Извоз није могао да почне
 Counter Clockwise	Супротно од казаљке на сату
@@ -251,6 +256,7 @@ Delete state	Обриши стање
 Dependencies	Зависности
 Depth	Дубина
 Desktop	Радна површина
+Detail	Детаљ
 Dialog	Дијалог
 Directed Points	Усмерене тачке
 Direction	Смер
@@ -326,6 +332,10 @@ Fill (F)	Попуни (F)
 Fill and expand	Попуни и прошири
 Filmic	Филмска
 Filter	Филтер
+Fine	Фино
+Finer	Финије
+Finest	Најфиније
+Firmness	Чврстина
 First frame	Први кадар
 Fit	Прилагоди
 Fit Height	Прилагоди висину
@@ -392,6 +402,7 @@ Half size	Половина величине
 Hears here	Слуша одавде
 Height	Висина
 Height Controls Width	Висина одређује ширину
+Held by	Држи се за
 Help	Помоћ
 Help Menu	Мени помоћи
 Hidden	Сакривено
@@ -452,6 +463,7 @@ Keep Size	Задржи величину
 Keep Width	Задржи ширину
 Keep the banner on screen	Задржи банер на екрану
 KeepActive	KeepActive
+Keeps shape	Чува облик
 Keeps step	Држи корак
 Keyboard shortcuts	Пречице на тастатури
 Kind	Врста
@@ -626,6 +638,7 @@ Particle obstacle	Препрека за честице
 Particles	Честице
 Pass (Propagate Up)	Пролази (шири нагоре)
 Pass through	Прођи кроз
+Passes by	Пролази кроз
 Password	Лозинка
 Paste inside	Залепи унутра
 Path	Путања
@@ -661,9 +674,11 @@ Points where it goes	Показује куда иде
 Polite	Учтиво
 Polygon	Полигон
 Position	Положај
+Precision	Прецизност
 Preferences	Подешавања
 Pressed by sliding in	Притиска се превлачењем
 Pressed texture	Текстура кад је притиснуто
+Pressure	Притисак
 Prism	Призма
 Project	Пројекат
 Project name	Назив пројекта
@@ -781,6 +796,7 @@ Show	Прикажи
 Show Active Only	Прикажи само активне
 Show Always	Прикажи увек
 Show Never	Никад не прикажи
+Shrinks	Скупља се
 Signal	Сигнал
 Signals	Сигнали
 Sine	Синус
@@ -796,6 +812,7 @@ Smart	Паметно
 Smooth	Глатко
 Smooth curve	Глатка крива
 Snap to the grid while dragging	Привлачи мрежи при превлачењу
+Soft body	Меко тело
 Soft contact	Мекан додир
 Soft edges	Меке ивице
 Softness	Мекоћа
@@ -931,6 +948,7 @@ Top Left	Горе лево
 Top Right	Горе десно
 Top Wide	Горе, широко
 Top and Left	Горе и лево
+Top corners	Горњи углови
 Top edge	Горња ивица
 Top margin	Горња маргина
 Top radius	Горњи полупречник
@@ -958,6 +976,7 @@ Twist	Увијање
 Uncontrolled	Неконтролисано
 Undo	Опозови
 Unexpected character {}	Неочекиван знак {}
+Unfolds	Одмотава се
 Union	Унија
 Unobstructed	Неометано
 Unsaved changes	Несачуване измене
@@ -978,6 +997,7 @@ Version {}	Верзија {}
 Vertical	Усправно
 Vertical Resize	Промена величине усправно
 Vertical Split	Усправна подела
+Very fine	Врло фино
 View	Приказ
 View Depth	Дубина прегледа
 Viewport	Прозор приказа
@@ -1015,6 +1035,7 @@ Which node	Који чвор
 While playing, {}	Док се пушта, {}
 Width	Ширина
 Width Controls Height	Ширина одређује висину
+Wind	Ветар
 Window Menu	Мени прозора
 Window controls	Контроле прозора
 Windowed	У прозору

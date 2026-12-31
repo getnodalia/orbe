@@ -48,6 +48,8 @@ Add property	속성 추가
 Add to group	그룹에 추가
 Added {}	{} 추가됨
 Adds light	빛을 더함
+Air	공기
+Air drag	공기 저항
 Align	정렬
 Align to Velocity	속도에 맞춤
 All	전체
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D 아틀라스
 AreaLight3D Cluster	AreaLight3D 클러스터
 Around	주변
 Arrow	화살표
+As it comes	있는 그대로
 Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
 Assertive	적극적
 Assistant	어시스턴트
@@ -118,6 +121,7 @@ Blue	파랑
 Body A	물체 A
 Body B	물체 B
 Bone	뼈
+Border	테두리
 Born from	생성 원본
 Born in	생성 위치
 Born when	생성 시점
@@ -217,6 +221,7 @@ Continue	계속
 Convex solid	볼록 솔리드
 Conveyor	컨베이어
 Copy	복사
+Corners	모서리
 Corridorfunnel	Corridorfunnel
 Could not start the export	내보내기를 시작할 수 없습니다
 Counter Clockwise	반시계 방향
@@ -251,6 +256,7 @@ Delete state	상태 삭제
 Dependencies	종속성
 Depth	깊이
 Desktop	데스크톱
+Detail	세밀도
 Dialog	대화 상자
 Directed Points	방향 있는 점
 Direction	방향
@@ -326,6 +332,10 @@ Fill (F)	채우기 (F)
 Fill and expand	채우고 확장
 Filmic	필름
 Filter	필터
+Fine	세밀
+Finer	더 세밀
+Finest	가장 세밀
+Firmness	탄탄함
 First frame	첫 프레임
 Fit	맞춤
 Fit Height	높이 맞춤
@@ -392,6 +402,7 @@ Half size	절반 크기
 Hears here	여기서 듣기
 Height	높이
 Height Controls Width	높이가 너비를 제어
+Held by	고정 위치
 Help	도움말
 Help Menu	도움말 메뉴
 Hidden	숨김
@@ -452,6 +463,7 @@ Keep Size	크기 유지
 Keep Width	너비 유지
 Keep the banner on screen	배너를 화면에 유지
 KeepActive	KeepActive
+Keeps shape	모양 유지
 Keeps step	걸음 맞추기
 Keyboard shortcuts	키보드 단축키
 Kind	종류
@@ -626,6 +638,7 @@ Particle obstacle	파티클 장애물
 Particles	파티클
 Pass (Propagate Up)	통과 (위로 전파)
 Pass through	통과
+Passes by	통과
 Password	비밀번호
 Paste inside	안에 붙여넣기
 Path	경로
@@ -661,9 +674,11 @@ Points where it goes	이동 방향을 향함
 Polite	정중함
 Polygon	다각형
 Position	위치
+Precision	정밀도
 Preferences	환경설정
 Pressed by sliding in	밀어 들어오면 눌림
 Pressed texture	눌렸을 때 텍스처
+Pressure	압력
 Prism	각기둥
 Project	프로젝트
 Project name	프로젝트 이름
@@ -781,6 +796,7 @@ Show	표시
 Show Active Only	활성 항목만 표시
 Show Always	항상 표시
 Show Never	표시 안 함
+Shrinks	수축
 Signal	시그널
 Signals	시그널
 Sine	사인
@@ -796,6 +812,7 @@ Smart	스마트
 Smooth	부드럽게
 Smooth curve	부드러운 곡선
 Snap to the grid while dragging	드래그하는 동안 격자에 맞춤
+Soft body	소프트 바디
 Soft contact	부드러운 접촉
 Soft edges	부드러운 가장자리
 Softness	부드러움
@@ -931,6 +948,7 @@ Top Left	왼쪽 위
 Top Right	오른쪽 위
 Top Wide	위 넓게
 Top and Left	위 및 왼쪽
+Top corners	위쪽 모서리
 Top edge	위쪽 가장자리
 Top margin	위 여백
 Top radius	위쪽 반지름
@@ -958,6 +976,7 @@ Twist	비틀기
 Uncontrolled	제어되지 않음
 Undo	실행 취소
 Unexpected character {}	예기치 않은 문자 {}
+Unfolds	펴짐
 Union	합집합
 Unobstructed	막힘 없음
 Unsaved changes	저장되지 않은 변경 사항
@@ -978,6 +997,7 @@ Version {}	버전 {}
 Vertical	세로
 Vertical Resize	세로 크기 조절
 Vertical Split	세로 분할
+Very fine	매우 세밀
 View	보기
 View Depth	뷰 깊이
 Viewport	뷰포트
@@ -1015,6 +1035,7 @@ Which node	어느 노드
 While playing, {}	재생 중, {}
 Width	너비
 Width Controls Height	너비가 높이를 제어
+Wind	바람
 Window Menu	창 메뉴
 Window controls	창 컨트롤
 Windowed	창 모드

@@ -60,7 +60,7 @@ impl Play {
             reported: 0,
             knows: None,
         };
-        play.cut_solids();
+        play.cut_solids(orbe_render3d::Models::default());
         play
     }
 
@@ -80,11 +80,15 @@ impl Play {
         self.game.set_save_folder(folder);
     }
 
-    /// Tells the game about the model animations, when the loaded files have changed.
-    pub fn know_models(&mut self, generation: u64, clips: impl FnOnce() -> ModelClips) {
+    /// Tells the game about the model files, when the loaded files have changed.
+    pub fn know_models(&mut self, generation: u64, models: &orbe_render3d::Models) {
         if self.knows != Some(generation) {
             self.knows = Some(generation);
-            self.game.set_model_clips(clips());
+            self.game.set_model_clips(ModelClips {
+                lengths: models.clip_lengths(),
+                carrier: Some(std::sync::Arc::new(models.carrier())),
+            });
+            self.cut_solids(models.clone());
         }
     }
 
@@ -96,11 +100,10 @@ impl Play {
         }
     }
 
-    /// Says how CSG solids are cut, so those that collide can be stood on. The model files a
-    /// CSG mesh names are not at hand here.
-    fn cut_solids(&mut self) {
-        self.game.set_shaper(Box::new(|tree, h| {
-            orbe_render3d::node_triangles(tree, h, &Default::default())
+    /// Says how CSG solids and soft bodies are cut, with the model files they name.
+    fn cut_solids(&mut self, models: orbe_render3d::Models) {
+        self.game.set_shaper(Box::new(move |tree, h| {
+            orbe_render3d::node_triangles(tree, h, &models)
         }));
     }
 

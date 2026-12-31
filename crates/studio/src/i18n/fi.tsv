@@ -48,6 +48,8 @@ Add property	Lisää ominaisuus
 Add to group	Lisää ryhmään
 Added {}	Lisätty: {}
 Adds light	Lisää valoa
+Air	Ilma
+Air drag	Ilmanvastus
 Align	Tasaa
 Align to Velocity	Tasaa nopeuden mukaan
 All	Kaikki
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klusteri
 Around	Ympäristö
 Arrow	Nuoli
+As it comes	Sellaisenaan
 Ask a web server from an HTTPRequest	Kysy verkkopalvelimelta HTTPRequest-solmulla
 Assertive	Vahva
 Assistant	Avustaja
@@ -118,6 +121,7 @@ Blue	Sininen
 Body A	Kappale A
 Body B	Kappale B
 Bone	Luu
+Border	Reuna
 Born from	Syntyy
 Born in	Syntyvät kohteessa
 Born when	Syntyy kun
@@ -217,6 +221,7 @@ Continue	Jatka
 Convex solid	Kupera runko
 Conveyor	Kuljetin
 Copy	Kopioi
+Corners	Kulmat
 Corridorfunnel	Corridorfunnel
 Could not start the export	Vientiä ei voitu käynnistää
 Counter Clockwise	Vastapäivään
@@ -251,6 +256,7 @@ Delete state	Poista tila
 Dependencies	Riippuvuudet
 Depth	Syvyys
 Desktop	Työpöytä
+Detail	Tarkkuustaso
 Dialog	Valintaikkuna
 Directed Points	Suunnatut pisteet
 Direction	Suunta
@@ -326,6 +332,10 @@ Fill (F)	Täyttö (F)
 Fill and expand	Täytä ja laajenna
 Filmic	Elokuvamainen
 Filter	Suodatin
+Fine	Hieno
+Finer	Hienompi
+Finest	Hienoin
+Firmness	Lujuus
 First frame	Ensimmäinen kehys
 Fit	Sovita
 Fit Height	Sovita korkeuteen
@@ -392,6 +402,7 @@ Half size	Puolikas koko
 Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
+Held by	Kiinni
 Help	Ohje
 Help Menu	Ohje-valikko
 Hidden	Piilotettu
@@ -452,6 +463,7 @@ Keep Size	Säilytä koko
 Keep Width	Säilytä leveys
 Keep the banner on screen	Pidä banneri näytöllä
 KeepActive	KeepActive
+Keeps shape	Pitää muodon
 Keeps step	Pitää tahdin
 Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
@@ -626,6 +638,7 @@ Particle obstacle	Hiukkaseste
 Particles	Hiukkaset
 Pass (Propagate Up)	Läpäisy (levitä ylös)
 Pass through	Läpäisevä
+Passes by	Läpäisee
 Password	Salasana
 Paste inside	Liitä sisään
 Path	Polku
@@ -661,9 +674,11 @@ Points where it goes	Osoittaa kulkusuuntaan
 Polite	Kohtelias
 Polygon	Monikulmio
 Position	Sijainti
+Precision	Tarkkuus
 Preferences	Asetukset
 Pressed by sliding in	Painuu liu'uttamalla
 Pressed texture	Painetun kuva
+Pressure	Paine
 Prism	Prisma
 Project	Projekti
 Project name	Projektin nimi
@@ -781,6 +796,7 @@ Show	Näytä
 Show Active Only	Näytä vain aktiiviset
 Show Always	Näytä aina
 Show Never	Älä näytä koskaan
+Shrinks	Kutistuu
 Signal	Signaali
 Signals	Signaalit
 Sine	Siniaalto
@@ -796,6 +812,7 @@ Smart	Älykäs
 Smooth	Sileä
 Smooth curve	Sulava käyrä
 Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
+Soft body	Pehmeä kappale
 Soft contact	Pehmeä kosketus
 Soft edges	Pehmeät reunat
 Softness	Pehmeys
@@ -931,6 +948,7 @@ Top Left	Vasen ylhäällä
 Top Right	Oikea ylhäällä
 Top Wide	Leveä ylhäällä
 Top and Left	Ylhäällä ja vasemmalla
+Top corners	Yläkulmat
 Top edge	Yläreuna
 Top margin	Yläreuna
 Top radius	Yläsäde
@@ -958,6 +976,7 @@ Twist	Kierto
 Uncontrolled	Hallitsematon
 Undo	Kumoa
 Unexpected character {}	Odottamaton merkki {}
+Unfolds	Oikenee
 Union	Yhdiste
 Unobstructed	Esteetön
 Unsaved changes	Tallentamattomia muutoksia
@@ -978,6 +997,7 @@ Version {}	Versio {}
 Vertical	Pysty
 Vertical Resize	Pystysuuntainen koon muutos
 Vertical Split	Pystysuuntainen jako
+Very fine	Erittäin hieno
 View	Näytä
 View Depth	Näkymän syvyys
 Viewport	Näkymä
@@ -1015,6 +1035,7 @@ Which node	Mikä solmu
 While playing, {}	Toiston aikana, {}
 Width	Leveys
 Width Controls Height	Leveys määrää korkeuden
+Wind	Tuuli
 Window Menu	Ikkuna-valikko
 Window controls	Ikkunan ohjaimet
 Windowed	Ikkunassa

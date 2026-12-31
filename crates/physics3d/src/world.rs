@@ -285,6 +285,23 @@ impl Body {
         }
     }
 
+    /// Moves it a little further.
+    pub(crate) fn go_on(&mut self, by: Vec3) {
+        if finite_vec(self.centre + by) {
+            self.centre = self.centre + by;
+        }
+    }
+
+    /// Takes an impulse at `point` in the world, when it is one that forces move.
+    pub(crate) fn take(&mut self, impulse: Vec3, point: Vec3) {
+        let twist = (point - self.centre).cross(impulse);
+        let v = self.linear_velocity + product(impulse, self.inv_mass);
+        let w = self.angular_velocity + self.turns.times(twist);
+        if self.kind == BodyKind::Dynamic && v.is_finite() && w.is_finite() {
+            (self.linear_velocity, self.angular_velocity) = (clamp_speed(v), clamp_speed(w));
+        }
+    }
+
     /// The parts of it that `within` comes across, where they stand.
     pub(crate) fn placed(&self, within: &Region) -> Vec<Placed> {
         let (at, mut out) = (self.position(), Vec::new());

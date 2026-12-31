@@ -48,6 +48,8 @@ Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
 Added {}	Đã thêm {}
 Adds light	Thêm ánh sáng
+Air	Không khí
+Air drag	Cản không khí
 Align	Căn chỉnh
 Align to Velocity	Căn theo vận tốc
 All	Tất cả
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cụm AreaLight3D
 Around	Xung quanh
 Arrow	Mũi tên
+As it comes	Như vốn có
 Ask a web server from an HTTPRequest	Hỏi máy chủ web từ HTTPRequest
 Assertive	Quyết đoán
 Assistant	Trợ lý
@@ -118,6 +121,7 @@ Blue	Xanh dương
 Body A	Vật thể A
 Body B	Vật thể B
 Bone	Xương
+Border	Viền
 Born from	Sinh ra từ
 Born in	Sinh ra trong
 Born when	Sinh ra khi
@@ -217,6 +221,7 @@ Continue	Tiếp tục
 Convex solid	Khối lồi
 Conveyor	Băng chuyền
 Copy	Sao chép
+Corners	Các góc
 Corridorfunnel	Corridorfunnel
 Could not start the export	Không thể bắt đầu xuất
 Counter Clockwise	Ngược chiều kim đồng hồ
@@ -251,6 +256,7 @@ Delete state	Xóa trạng thái
 Dependencies	Phụ thuộc
 Depth	Độ sâu
 Desktop	Máy tính để bàn
+Detail	Chi tiết
 Dialog	Hộp thoại
 Directed Points	Các điểm có hướng
 Direction	Hướng
@@ -326,6 +332,10 @@ Fill (F)	Tô đầy (F)
 Fill and expand	Tô đầy và mở rộng
 Filmic	Điện ảnh
 Filter	Bộ lọc
+Fine	Mịn
+Finer	Mịn hơn
+Finest	Mịn nhất
+Firmness	Độ căng
 First frame	Khung hình đầu
 Fit	Vừa khít
 Fit Height	Vừa chiều cao
@@ -392,6 +402,7 @@ Half size	Nửa kích thước
 Hears here	Nghe tại đây
 Height	Chiều cao
 Height Controls Width	Chiều cao quyết định chiều rộng
+Held by	Giữ ở
 Help	Trợ giúp
 Help Menu	Menu trợ giúp
 Hidden	Ẩn
@@ -452,6 +463,7 @@ Keep Size	Giữ kích thước
 Keep Width	Giữ chiều rộng
 Keep the banner on screen	Giữ biểu ngữ trên màn hình
 KeepActive	KeepActive
+Keeps shape	Giữ hình
 Keeps step	Giữ nhịp bước
 Keyboard shortcuts	Phím tắt
 Kind	Loại
@@ -626,6 +638,7 @@ Particle obstacle	Vật cản hạt
 Particles	Hạt
 Pass (Propagate Up)	Truyền (lan lên trên)
 Pass through	Xuyên qua
+Passes by	Xuyên qua
 Password	Mật khẩu
 Paste inside	Dán vào trong
 Path	Đường dẫn
@@ -661,9 +674,11 @@ Points where it goes	Hướng theo đường bay
 Polite	Lịch sự
 Polygon	Đa giác
 Position	Vị trí
+Precision	Độ chính xác
 Preferences	Tùy chọn
 Pressed by sliding in	Nhấn khi trượt vào
 Pressed texture	Kết cấu khi nhấn
+Pressure	Áp suất
 Prism	Lăng trụ
 Project	Dự án
 Project name	Tên dự án
@@ -781,6 +796,7 @@ Show	Hiển thị
 Show Active Only	Chỉ hiển thị những cái đang hoạt động
 Show Always	Luôn hiển thị
 Show Never	Không bao giờ hiển thị
+Shrinks	Co lại
 Signal	Tín hiệu
 Signals	Các tín hiệu
 Sine	Sin
@@ -796,6 +812,7 @@ Smart	Thông minh
 Smooth	Mượt
 Smooth curve	Đường cong mượt
 Snap to the grid while dragging	Bắt vào lưới khi kéo
+Soft body	Vật thể mềm
 Soft contact	Tiếp xúc mềm
 Soft edges	Viền mềm
 Softness	Độ mềm
@@ -931,6 +948,7 @@ Top Left	Trên trái
 Top Right	Trên phải
 Top Wide	Trên rộng
 Top and Left	Trên và trái
+Top corners	Góc trên
 Top edge	Cạnh trên
 Top margin	Lề trên
 Top radius	Bán kính trên
@@ -958,6 +976,7 @@ Twist	Xoắn
 Uncontrolled	Không kiểm soát
 Undo	Hoàn tác
 Unexpected character {}	Ký tự không mong đợi {}
+Unfolds	Tự mở ra
 Union	Hợp
 Unobstructed	Không bị chắn
 Unsaved changes	Thay đổi chưa lưu
@@ -978,6 +997,7 @@ Version {}	Phiên bản {}
 Vertical	Dọc
 Vertical Resize	Đổi kích thước theo chiều dọc
 Vertical Split	Chia dọc
+Very fine	Rất mịn
 View	Xem
 View Depth	Độ sâu khung nhìn
 Viewport	Khung nhìn
@@ -1015,6 +1035,7 @@ Which node	Nút nào
 While playing, {}	Khi đang phát, {}
 Width	Chiều rộng
 Width Controls Height	Chiều rộng quyết định chiều cao
+Wind	Gió
 Window Menu	Menu cửa sổ
 Window controls	Điều khiển cửa sổ
 Windowed	Chế độ cửa sổ

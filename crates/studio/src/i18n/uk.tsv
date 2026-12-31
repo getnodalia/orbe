@@ -48,6 +48,8 @@ Add property	Додати властивість
 Add to group	Додати до групи
 Added {}	Додано: {}
 Adds light	Додає світло
+Air	Повітря
+Air drag	Опір повітря
 Align	Вирівняти
 Align to Velocity	Вирівняти за швидкістю
 All	Усі
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
 Around	Оточення
 Arrow	Стрілка
+As it comes	Як є
 Ask a web server from an HTTPRequest	Запит до вебсервера з HTTPRequest
 Assertive	Наполегливий
 Assistant	Асистент
@@ -118,6 +121,7 @@ Blue	Синій
 Body A	Тіло A
 Body B	Тіло B
 Bone	Кістка
+Border	Край
 Born from	Народжується з
 Born in	З’являються в
 Born when	Народжується, коли
@@ -217,6 +221,7 @@ Continue	Продовжити
 Convex solid	Опуклий суцільний
 Conveyor	Конвеєр
 Copy	Копіювати
+Corners	Кути
 Corridorfunnel	Corridorfunnel
 Could not start the export	Не вдалося почати експорт
 Counter Clockwise	Проти годинникової стрілки
@@ -251,6 +256,7 @@ Delete state	Видалити стан
 Dependencies	Залежності
 Depth	Глибина
 Desktop	Стільниця
+Detail	Деталізація
 Dialog	Діалог
 Directed Points	Спрямовані точки
 Direction	Напрямок
@@ -326,6 +332,10 @@ Fill (F)	Заливка (F)
 Fill and expand	Заливка та розтягнення
 Filmic	Плівкова
 Filter	Фільтр
+Fine	Дрібно
+Finer	Дрібніше
+Finest	Найдрібніше
+Firmness	Пружність
 First frame	Перший кадр
 Fit	Підігнати
 Fit Height	Підігнати за висотою
@@ -392,6 +402,7 @@ Half size	Половина розміру
 Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
+Held by	Закріплено
 Help	Довідка
 Help Menu	Меню довідки
 Hidden	Приховано
@@ -452,6 +463,7 @@ Keep Size	Зберігати розмір
 Keep Width	Зберігати ширину
 Keep the banner on screen	Тримати банер на екрані
 KeepActive	KeepActive
+Keeps shape	Тримає форму
 Keeps step	Тримає крок
 Keyboard shortcuts	Комбінації клавіш
 Kind	Вид
@@ -626,6 +638,7 @@ Particle obstacle	Перешкода для частинок
 Particles	Частинки
 Pass (Propagate Up)	Передати (поширити вгору)
 Pass through	Пропускати
+Passes by	Проходить крізь
 Password	Пароль
 Paste inside	Вставити всередину
 Path	Шлях
@@ -661,9 +674,11 @@ Points where it goes	Дивиться туди, куди летить
 Polite	Ввічливий
 Polygon	Многокутник
 Position	Положення
+Precision	Точність
 Preferences	Налаштування
 Pressed by sliding in	Натискається проведенням
 Pressed texture	Текстура при натисканні
+Pressure	Тиск
 Prism	Призма
 Project	Проєкт
 Project name	Назва проєкту
@@ -781,6 +796,7 @@ Show	Показати
 Show Active Only	Показувати лише активні
 Show Always	Показувати завжди
 Show Never	Ніколи не показувати
+Shrinks	Стискається
 Signal	Сигнал
 Signals	Сигнали
 Sine	Синус
@@ -796,6 +812,7 @@ Smart	Розумний
 Smooth	Плавний
 Smooth curve	Плавна крива
 Snap to the grid while dragging	Прив'язка до сітки під час перетягування
+Soft body	М’яке тіло
 Soft contact	М'який контакт
 Soft edges	М’які краї
 Softness	М'якість
@@ -931,6 +948,7 @@ Top Left	Угорі ліворуч
 Top Right	Угорі праворуч
 Top Wide	Угорі, широко
 Top and Left	Угорі й ліворуч
+Top corners	Верхні кути
 Top edge	Верхній край
 Top margin	Верхнє поле
 Top radius	Верхній радіус
@@ -958,6 +976,7 @@ Twist	Закручування
 Uncontrolled	Некерований
 Undo	Скасувати
 Unexpected character {}	Неочікуваний символ {}
+Unfolds	Розправляється
 Union	Об'єднання
 Unobstructed	Без перешкод
 Unsaved changes	Незбережені зміни
@@ -978,6 +997,7 @@ Version {}	Версія {}
 Vertical	Вертикально
 Vertical Resize	Зміна розміру по вертикалі
 Vertical Split	Вертикальний поділ
+Very fine	Дуже дрібно
 View	Вигляд
 View Depth	Глибина перегляду
 Viewport	Вікно перегляду
@@ -1015,6 +1035,7 @@ Which node	Який вузол
 While playing, {}	Під час відтворення, {}
 Width	Ширина
 Width Controls Height	Ширина визначає висоту
+Wind	Вітер
 Window Menu	Меню вікна
 Window controls	Керування вікном
 Windowed	У вікні

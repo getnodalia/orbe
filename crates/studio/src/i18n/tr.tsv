@@ -48,6 +48,8 @@ Add property	Özellik ekle
 Add to group	Gruba ekle
 Added {}	Eklendi: {}
 Adds light	Işık ekler
+Air	Hava
+Air drag	Hava direnci
 Align	Hizala
 Align to Velocity	Hıza göre hizala
 All	Tümü
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D Atlası
 AreaLight3D Cluster	AreaLight3D Kümesi
 Around	Çevre
 Arrow	Ok
+As it comes	Olduğu gibi
 Ask a web server from an HTTPRequest	HTTPRequest ile bir web sunucusuna sor
 Assertive	Kararlı
 Assistant	Asistan
@@ -118,6 +121,7 @@ Blue	Mavi
 Body A	Gövde A
 Body B	Gövde B
 Bone	Kemik
+Border	Kenar
 Born from	Doğduğu yer
 Born in	Doğduğu yer
 Born when	Doğduğu an
@@ -217,6 +221,7 @@ Continue	Devam et
 Convex solid	Dışbükey katı
 Conveyor	Taşıyıcı bant
 Copy	Kopyala
+Corners	Köşeler
 Corridorfunnel	Corridorfunnel
 Could not start the export	Dışa aktarma başlatılamadı
 Counter Clockwise	Saat yönünün tersine
@@ -251,6 +256,7 @@ Delete state	Durumu sil
 Dependencies	Bağımlılıklar
 Depth	Derinlik
 Desktop	Masaüstü
+Detail	Ayrıntı
 Dialog	İletişim kutusu
 Directed Points	Yönlendirilmiş noktalar
 Direction	Yön
@@ -326,6 +332,10 @@ Fill (F)	Doldur (F)
 Fill and expand	Doldur ve genişlet
 Filmic	Sinematik
 Filter	Filtre
+Fine	İnce
+Finer	Daha ince
+Finest	En ince
+Firmness	Sıkılık
 First frame	İlk kare
 Fit	Sığdır
 Fit Height	Yüksekliğe sığdır
@@ -392,6 +402,7 @@ Half size	Yarım boyut
 Hears here	Buradan duyar
 Height	Yükseklik
 Height Controls Width	Yükseklik genişliği belirler
+Held by	Tutulduğu yer
 Help	Yardım
 Help Menu	Yardım menüsü
 Hidden	Gizli
@@ -452,6 +463,7 @@ Keep Size	Boyutu koru
 Keep Width	Genişliği koru
 Keep the banner on screen	Afişi ekranda tut
 KeepActive	KeepActive
+Keeps shape	Şeklini korur
 Keeps step	Adımı korur
 Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
@@ -626,6 +638,7 @@ Particle obstacle	Parçacık engeli
 Particles	Parçacıklar
 Pass (Propagate Up)	Geç (yukarı yay)
 Pass through	Geçir
+Passes by	İçinden geçer
 Password	Parola
 Paste inside	İçine yapıştır
 Path	Yol
@@ -661,9 +674,11 @@ Points where it goes	Gittiği yöne bakar
 Polite	Kibar
 Polygon	Çokgen
 Position	Konum
+Precision	Hassasiyet
 Preferences	Tercihler
 Pressed by sliding in	Üzerine kaydırınca basılır
 Pressed texture	Basılı doku
+Pressure	Basınç
 Prism	Prizma
 Project	Proje
 Project name	Proje adı
@@ -781,6 +796,7 @@ Show	Göster
 Show Active Only	Yalnızca etkinleri göster
 Show Always	Her zaman göster
 Show Never	Asla gösterme
+Shrinks	Çeker
 Signal	Sinyal
 Signals	Sinyaller
 Sine	Sinüs
@@ -796,6 +812,7 @@ Smart	Akıllı
 Smooth	Pürüzsüz
 Smooth curve	Yumuşak eğri
 Snap to the grid while dragging	Sürüklerken ızgaraya yapıştır
+Soft body	Yumuşak cisim
 Soft contact	Yumuşak temas
 Soft edges	Yumuşak kenar
 Softness	Yumuşaklık
@@ -931,6 +948,7 @@ Top Left	Sol üst
 Top Right	Sağ üst
 Top Wide	Üst geniş
 Top and Left	Üst ve sol
+Top corners	Üst köşeler
 Top edge	Üst kenar
 Top margin	Üst kenar boşluğu
 Top radius	Üst yarıçap
@@ -958,6 +976,7 @@ Twist	Burkma
 Uncontrolled	Kontrolsüz
 Undo	Geri al
 Unexpected character {}	Beklenmeyen karakter {}
+Unfolds	Açılır
 Union	Birleşim
 Unobstructed	Engelsiz
 Unsaved changes	Kaydedilmemiş değişiklikler
@@ -978,6 +997,7 @@ Version {}	Sürüm {}
 Vertical	Dikey
 Vertical Resize	Dikey yeniden boyutlandırma
 Vertical Split	Dikey bölme
+Very fine	Çok ince
 View	Görünüm
 View Depth	Görünüm derinliği
 Viewport	Görüntü alanı
@@ -1015,6 +1035,7 @@ Which node	Hangi düğüm
 While playing, {}	Oynatılırken, {}
 Width	Genişlik
 Width Controls Height	Genişlik yüksekliği belirler
+Wind	Rüzgâr
 Window Menu	Pencere menüsü
 Window controls	Pencere denetimleri
 Windowed	Pencere modu

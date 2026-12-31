@@ -48,6 +48,8 @@ Add property	Adicionar propriedade
 Add to group	Adicionar ao grupo
 Added {}	{} adicionado
 Adds light	Soma luz
+Air	Ar
+Air drag	Atrito do ar
 Align	Alinhar
 Align to Velocity	Alinhar à velocidade
 All	Todos
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas de AreaLight3D
 AreaLight3D Cluster	Cluster de AreaLight3D
 Around	Entorno
 Arrow	Seta
+As it comes	Como vem
 Ask a web server from an HTTPRequest	Consultar um servidor web a partir de um HTTPRequest
 Assertive	Assertivo
 Assistant	Assistente
@@ -118,6 +121,7 @@ Blue	Azul
 Body A	Corpo A
 Body B	Corpo B
 Bone	Osso
+Border	Contorno
 Born from	Nasce de
 Born in	Nascem em
 Born when	Nasce quando
@@ -217,6 +221,7 @@ Continue	Continuar
 Convex solid	Sólido convexo
 Conveyor	Esteira
 Copy	Copiar
+Corners	Cantos
 Corridorfunnel	Corridorfunnel
 Could not start the export	Não foi possível iniciar a exportação
 Counter Clockwise	Anti-horário
@@ -251,6 +256,7 @@ Delete state	Excluir estado
 Dependencies	Dependências
 Depth	Profundidade
 Desktop	Área de trabalho
+Detail	Detalhe
 Dialog	Diálogo
 Directed Points	Pontos direcionados
 Direction	Direção
@@ -326,6 +332,10 @@ Fill (F)	Preencher (F)
 Fill and expand	Preencher e expandir
 Filmic	Fílmica
 Filter	Filtro
+Fine	Fino
+Finer	Mais fino
+Finest	O mais fino
+Firmness	Firmeza
 First frame	Primeiro quadro
 Fit	Ajustar
 Fit Height	Ajustar altura
@@ -392,6 +402,7 @@ Half size	Metade do tamanho
 Hears here	Ouve daqui
 Height	Altura
 Height Controls Width	Altura controla a largura
+Held by	Preso por
 Help	Ajuda
 Help Menu	Menu Ajuda
 Hidden	Oculto
@@ -452,6 +463,7 @@ Keep Size	Manter tamanho
 Keep Width	Manter largura
 Keep the banner on screen	Manter o banner na tela
 KeepActive	KeepActive
+Keeps shape	Mantém a forma
 Keeps step	Mantém o passo
 Keyboard shortcuts	Atalhos de teclado
 Kind	Tipo
@@ -626,6 +638,7 @@ Particle obstacle	Obstáculo para partículas
 Particles	Partículas
 Pass (Propagate Up)	Passar (propagar para cima)
 Pass through	Atravessar
+Passes by	Atravessa
 Password	Senha
 Paste inside	Colar dentro
 Path	Caminho
@@ -661,9 +674,11 @@ Points where it goes	Aponta para onde vai
 Polite	Educado
 Polygon	Polígono
 Position	Posição
+Precision	Precisão
 Preferences	Preferências
 Pressed by sliding in	Pressionado ao deslizar para dentro
 Pressed texture	Textura pressionada
+Pressure	Pressão
 Prism	Prisma
 Project	Projeto
 Project name	Nome do projeto
@@ -781,6 +796,7 @@ Show	Mostrar
 Show Active Only	Mostrar somente ativos
 Show Always	Sempre mostrar
 Show Never	Nunca mostrar
+Shrinks	Encolhe
 Signal	Sinal
 Signals	Sinais
 Sine	Seno
@@ -796,6 +812,7 @@ Smart	Inteligente
 Smooth	Suave
 Smooth curve	Curva suave
 Snap to the grid while dragging	Encaixar na grade ao arrastar
+Soft body	Corpo macio
 Soft contact	Contato suave
 Soft edges	Bordas suaves
 Softness	Maciez
@@ -931,6 +948,7 @@ Top Left	Superior esquerdo
 Top Right	Superior direito
 Top Wide	Topo largo
 Top and Left	Topo e esquerda
+Top corners	Cantos de cima
 Top edge	Borda superior
 Top margin	Margem superior
 Top radius	Raio superior
@@ -958,6 +976,7 @@ Twist	Torção
 Uncontrolled	Não controlado
 Undo	Desfazer
 Unexpected character {}	Caractere inesperado {}
+Unfolds	Se desdobra
 Union	União
 Unobstructed	Sem obstrução
 Unsaved changes	Alterações não salvas
@@ -978,6 +997,7 @@ Version {}	Versão {}
 Vertical	Vertical
 Vertical Resize	Redimensionar verticalmente
 Vertical Split	Divisão vertical
+Very fine	Muito fino
 View	Exibir
 View Depth	Profundidade de visualização
 Viewport	Viewport
@@ -1015,6 +1035,7 @@ Which node	Qual nó
 While playing, {}	Durante a reprodução, {}
 Width	Largura
 Width Controls Height	Largura controla a altura
+Wind	Vento
 Window Menu	Menu Janela
 Window controls	Controles da janela
 Windowed	Em janela

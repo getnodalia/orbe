@@ -48,6 +48,8 @@ Add property	إضافة خاصية
 Add to group	إضافة إلى مجموعة
 Added {}	أُضيف {}
 Adds light	يضيف ضوءًا
+Air	الهواء
+Air drag	مقاومة الهواء
 Align	محاذاة
 Align to Velocity	محاذاة مع السرعة
 All	الكل
@@ -85,6 +87,7 @@ AreaLight3D Atlas	أطلس AreaLight3D
 AreaLight3D Cluster	عنقود AreaLight3D
 Around	المحيط
 Arrow	سهم
+As it comes	كما هو
 Ask a web server from an HTTPRequest	اطلب من خادم ويب عبر HTTPRequest
 Assertive	حازم
 Assistant	المساعد
@@ -118,6 +121,7 @@ Blue	أزرق
 Body A	الجسم A
 Body B	الجسم B
 Bone	عظمة
+Border	الحد
 Born from	يولد من
 Born in	تولد في
 Born when	يولد عندما
@@ -217,6 +221,7 @@ Continue	متابعة
 Convex solid	مجسم محدب
 Conveyor	ناقل
 Copy	نسخ
+Corners	الزوايا
 Corridorfunnel	Corridorfunnel
 Could not start the export	تعذّر بدء التصدير
 Counter Clockwise	عكس عقارب الساعة
@@ -251,6 +256,7 @@ Delete state	حذف الحالة
 Dependencies	التبعيات
 Depth	العمق
 Desktop	سطح المكتب
+Detail	التفصيل
 Dialog	حوار
 Directed Points	نقاط موجهة
 Direction	الاتجاه
@@ -326,6 +332,10 @@ Fill (F)	ملء (F)
 Fill and expand	ملء وتوسيع
 Filmic	سينمائي
 Filter	تصفية
+Fine	دقيق
+Finer	أدق
+Finest	الأدق
+Firmness	الصلابة
 First frame	الإطار الأول
 Fit	ملاءمة
 Fit Height	ملاءمة الارتفاع
@@ -392,6 +402,7 @@ Half size	نصف الحجم
 Hears here	يُسمع من هنا
 Height	الارتفاع
 Height Controls Width	الارتفاع يتحكم في العرض
+Held by	مثبت من
 Help	المساعدة
 Help Menu	قائمة المساعدة
 Hidden	مخفي
@@ -452,6 +463,7 @@ Keep Size	إبقاء الحجم
 Keep Width	إبقاء العرض
 Keep the banner on screen	إبقاء اللافتة على الشاشة
 KeepActive	KeepActive
+Keeps shape	يحفظ شكله
 Keeps step	يحافظ على الخطوة
 Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
@@ -626,6 +638,7 @@ Particle obstacle	عائق للجسيمات
 Particles	الجسيمات
 Pass (Propagate Up)	تمرير (نشر للأعلى)
 Pass through	عبور
+Passes by	يتجاوز
 Password	كلمة المرور
 Paste inside	لصق داخل
 Path	المسار
@@ -661,9 +674,11 @@ Points where it goes	تتجه حيث تذهب
 Polite	مهذّب
 Polygon	مضلع
 Position	الموضع
+Precision	الدقة
 Preferences	التفضيلات
 Pressed by sliding in	يُضغط بالانزلاق فوقه
 Pressed texture	صورة الضغط
+Pressure	الضغط
 Prism	منشور
 Project	المشروع
 Project name	اسم المشروع
@@ -781,6 +796,7 @@ Show	عرض
 Show Active Only	عرض النشط فقط
 Show Always	عرض دائمًا
 Show Never	عدم العرض أبدًا
+Shrinks	ينكمش
 Signal	إشارة
 Signals	الإشارات
 Sine	جيبي
@@ -796,6 +812,7 @@ Smart	ذكي
 Smooth	ناعم
 Smooth curve	منحنى أملس
 Snap to the grid while dragging	الالتصاق بالشبكة أثناء السحب
+Soft body	جسم مرن
 Soft contact	تلامس ناعم
 Soft edges	حواف ناعمة
 Softness	النعومة
@@ -931,6 +948,7 @@ Top Left	أعلى اليسار
 Top Right	أعلى اليمين
 Top Wide	أعلى عريض
 Top and Left	أعلى ويسار
+Top corners	الزوايا العليا
 Top edge	الحافة العلوية
 Top margin	الهامش العلوي
 Top radius	نصف القطر العلوي
@@ -958,6 +976,7 @@ Twist	التواء
 Uncontrolled	غير مُتحكَّم به
 Undo	تراجع
 Unexpected character {}	حرف غير متوقع {}
+Unfolds	ينبسط
 Union	الاتحاد
 Unobstructed	غير معترض
 Unsaved changes	تغييرات غير محفوظة
@@ -978,6 +997,7 @@ Version {}	الإصدار {}
 Vertical	عمودي
 Vertical Resize	تغيير الحجم عموديًا
 Vertical Split	تقسيم عمودي
+Very fine	دقيق جدًا
 View	عرض
 View Depth	عمق العرض
 Viewport	منفذ العرض
@@ -1015,6 +1035,7 @@ Which node	أي عقدة
 While playing, {}	أثناء التشغيل، {}
 Width	العرض
 Width Controls Height	العرض يتحكم في الارتفاع
+Wind	الرياح
 Window Menu	قائمة النافذة
 Window controls	عناصر تحكم النافذة
 Windowed	نافذة

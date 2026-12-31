@@ -48,6 +48,8 @@ Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
 Added {}	Přidáno: {}
 Adds light	Přidává světlo
+Air	Vzduch
+Air drag	Odpor vzduchu
 Align	Zarovnat
 Align to Velocity	Zarovnat podle rychlosti
 All	Vše
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Shluk AreaLight3D
 Around	Okolí
 Arrow	Šipka
+As it comes	Jak je
 Ask a web server from an HTTPRequest	Zeptat se webového serveru z HTTPRequest
 Assertive	Důrazné
 Assistant	Asistent
@@ -118,6 +121,7 @@ Blue	Modrá
 Body A	Těleso A
 Body B	Těleso B
 Bone	Kost
+Border	Okraj
 Born from	Vzniká z
 Born in	Vznikají v
 Born when	Vzniká, když
@@ -217,6 +221,7 @@ Continue	Pokračovat
 Convex solid	Konvexní těleso
 Conveyor	Dopravník
 Copy	Kopírovat
+Corners	Rohy
 Corridorfunnel	Corridorfunnel
 Could not start the export	Export nelze spustit
 Counter Clockwise	Proti směru hodinových ručiček
@@ -251,6 +256,7 @@ Delete state	Smazat stav
 Dependencies	Závislosti
 Depth	Hloubka
 Desktop	Plocha
+Detail	Detail
 Dialog	Dialog
 Directed Points	Směrované body
 Direction	Směr
@@ -326,6 +332,10 @@ Fill (F)	Výplň (F)
 Fill and expand	Výplň a roztáhnout
 Filmic	Filmová
 Filter	Filtr
+Fine	Jemné
+Finer	Jemnější
+Finest	Nejjemnější
+Firmness	Pevnost
 First frame	První snímek
 Fit	Přizpůsobit
 Fit Height	Přizpůsobit výšce
@@ -392,6 +402,7 @@ Half size	Poloviční velikost
 Hears here	Slyší odsud
 Height	Výška
 Height Controls Width	Výška určuje šířku
+Held by	Drží za
 Help	Nápověda
 Help Menu	Nabídka Nápověda
 Hidden	Skryté
@@ -452,6 +463,7 @@ Keep Size	Zachovat velikost
 Keep Width	Zachovat šířku
 Keep the banner on screen	Ponechat banner na obrazovce
 KeepActive	KeepActive
+Keeps shape	Drží tvar
 Keeps step	Drží krok
 Keyboard shortcuts	Klávesové zkratky
 Kind	Druh
@@ -626,6 +638,7 @@ Particle obstacle	Překážka pro částice
 Particles	Částice
 Pass (Propagate Up)	Průchod (šířit nahoru)
 Pass through	Průchozí
+Passes by	Projde skrz
 Password	Heslo
 Paste inside	Vložit dovnitř
 Path	Cesta
@@ -661,9 +674,11 @@ Points where it goes	Míří tam, kam letí
 Polite	Zdvořilé
 Polygon	Mnohoúhelník
 Position	Pozice
+Precision	Přesnost
 Preferences	Předvolby
 Pressed by sliding in	Stiskne se najetím
 Pressed texture	Textura po stisku
+Pressure	Tlak
 Prism	Hranol
 Project	Projekt
 Project name	Název projektu
@@ -781,6 +796,7 @@ Show	Zobrazit
 Show Active Only	Zobrazit pouze aktivní
 Show Always	Zobrazit vždy
 Show Never	Nikdy nezobrazovat
+Shrinks	Smrští se
 Signal	Signál
 Signals	Signály
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Chytré
 Smooth	Hladké
 Smooth curve	Hladká křivka
 Snap to the grid while dragging	Při tažení přichytávat k mřížce
+Soft body	Měkké těleso
 Soft contact	Měkký dotyk
 Soft edges	Měkké okraje
 Softness	Měkkost
@@ -931,6 +948,7 @@ Top Left	Vlevo nahoře
 Top Right	Vpravo nahoře
 Top Wide	Široké nahoře
 Top and Left	Nahoře a vlevo
+Top corners	Horní rohy
 Top edge	Horní hrana
 Top margin	Horní okraj
 Top radius	Horní poloměr
@@ -958,6 +976,7 @@ Twist	Zkroucení
 Uncontrolled	Nekontrolované
 Undo	Zpět
 Unexpected character {}	Neočekávaný znak {}
+Unfolds	Rozkládá se
 Union	Sjednocení
 Unobstructed	Nezastíněné
 Unsaved changes	Neuložené změny
@@ -978,6 +997,7 @@ Version {}	Verze {}
 Vertical	Svisle
 Vertical Resize	Změna velikosti svisle
 Vertical Split	Svislé rozdělení
+Very fine	Velmi jemné
 View	Zobrazení
 View Depth	Hloubka zobrazení
 Viewport	Výřez
@@ -1015,6 +1035,7 @@ Which node	Který uzel
 While playing, {}	Při přehrávání {}
 Width	Šířka
 Width Controls Height	Šířka určuje výšku
+Wind	Vítr
 Window Menu	Nabídka Okno
 Window controls	Ovládací prvky okna
 Windowed	V okně

@@ -48,6 +48,8 @@ Add property	Adaugă proprietate
 Add to group	Adaugă în grup
 Added {}	Adăugat: {}
 Adds light	Adaugă lumină
+Air	Aer
+Air drag	Frecarea aerului
 Align	Aliniere
 Align to Velocity	Aliniere la viteză
 All	Toate
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
 Around	Împrejurimi
 Arrow	Săgeată
+As it comes	Așa cum e
 Ask a web server from an HTTPRequest	Întreabă un server web dintr-un HTTPRequest
 Assertive	Asertiv
 Assistant	Asistent
@@ -118,6 +121,7 @@ Blue	Albastru
 Body A	Corpul A
 Body B	Corpul B
 Bone	Os
+Border	Margine
 Born from	Se naște din
 Born in	Apar în
 Born when	Se naște când
@@ -217,6 +221,7 @@ Continue	Continuă
 Convex solid	Solid convex
 Conveyor	Bandă transportoare
 Copy	Copiază
+Corners	Colțuri
 Corridorfunnel	Corridorfunnel
 Could not start the export	Exportul nu a putut porni
 Counter Clockwise	Invers acelor de ceas
@@ -251,6 +256,7 @@ Delete state	Șterge starea
 Dependencies	Dependențe
 Depth	Adâncime
 Desktop	Desktop
+Detail	Detaliu
 Dialog	Dialog
 Directed Points	Puncte orientate
 Direction	Direcție
@@ -326,6 +332,10 @@ Fill (F)	Umple (F)
 Fill and expand	Umple și extinde
 Filmic	Cinematografică
 Filter	Filtru
+Fine	Fin
+Finer	Mai fin
+Finest	Cel mai fin
+Firmness	Fermitate
 First frame	Primul cadru
 Fit	Potrivire
 Fit Height	Potrivire la înălțime
@@ -392,6 +402,7 @@ Half size	Jumătate din mărime
 Hears here	Aude de aici
 Height	Înălțime
 Height Controls Width	Înălțimea determină lățimea
+Held by	Ținut de
 Help	Ajutor
 Help Menu	Meniul de ajutor
 Hidden	Ascuns
@@ -452,6 +463,7 @@ Keep Size	Păstrează dimensiunea
 Keep Width	Păstrează lățimea
 Keep the banner on screen	Păstrează bannerul pe ecran
 KeepActive	KeepActive
+Keeps shape	Păstrează forma
 Keeps step	Ține pasul
 Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
@@ -626,6 +638,7 @@ Particle obstacle	Obstacol pentru particule
 Particles	Particule
 Pass (Propagate Up)	Trece (propagă în sus)
 Pass through	Trece prin
+Passes by	Trece prin
 Password	Parolă
 Paste inside	Lipește în interior
 Path	Cale
@@ -661,9 +674,11 @@ Points where it goes	Arată încotro merge
 Polite	Politicos
 Polygon	Poligon
 Position	Poziție
+Precision	Precizie
 Preferences	Preferințe
 Pressed by sliding in	Apăsat prin glisare
 Pressed texture	Textură apăsată
+Pressure	Presiune
 Prism	Prismă
 Project	Proiect
 Project name	Nume de proiect
@@ -781,6 +796,7 @@ Show	Arată
 Show Active Only	Arată doar cele active
 Show Always	Arată întotdeauna
 Show Never	Nu arăta niciodată
+Shrinks	Se strânge
 Signal	Semnal
 Signals	Semnale
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Inteligent
 Smooth	Neted
 Smooth curve	Curbă netedă
 Snap to the grid while dragging	Aliniază la grilă la trage
+Soft body	Corp moale
 Soft contact	Contact fin
 Soft edges	Margini moi
 Softness	Moliciune
@@ -931,6 +948,7 @@ Top Left	Sus stânga
 Top Right	Sus dreapta
 Top Wide	Sus, lat
 Top and Left	Sus și stânga
+Top corners	Colțurile de sus
 Top edge	Margine superioară
 Top margin	Margine superioară
 Top radius	Rază superioară
@@ -958,6 +976,7 @@ Twist	Răsucire
 Uncontrolled	Necontrolat
 Undo	Anulează
 Unexpected character {}	Caracter neașteptat {}
+Unfolds	Se desface
 Union	Reuniune
 Unobstructed	Neobstrucționat
 Unsaved changes	Modificări nesalvate
@@ -978,6 +997,7 @@ Version {}	Versiunea {}
 Vertical	Vertical
 Vertical Resize	Redimensionare verticală
 Vertical Split	Divizare verticală
+Very fine	Foarte fin
 View	Vizualizare
 View Depth	Adâncime de vizualizare
 Viewport	Viewport
@@ -1015,6 +1035,7 @@ Which node	Care nod
 While playing, {}	În timpul redării, {}
 Width	Lățime
 Width Controls Height	Lățimea determină înălțimea
+Wind	Vânt
 Window Menu	Meniul Fereastră
 Window controls	Comenzi ale ferestrei
 Windowed	În fereastră

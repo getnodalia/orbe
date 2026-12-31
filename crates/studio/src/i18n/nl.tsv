@@ -48,6 +48,8 @@ Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
 Added {}	{} toegevoegd
 Adds light	Voegt licht toe
+Air	Lucht
+Air drag	Luchtweerstand
 Align	Uitlijnen
 Align to Velocity	Uitlijnen op snelheid
 All	Alle
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-cluster
 Around	Omgeving
 Arrow	Pijl
+As it comes	Zoals het is
 Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPRequest
 Assertive	Assertief
 Assistant	Assistent
@@ -118,6 +121,7 @@ Blue	Blauw
 Body A	Lichaam A
 Body B	Lichaam B
 Bone	Bot
+Border	Rand
 Born from	Ontstaat uit
 Born in	Ontstaan in
 Born when	Ontstaat als
@@ -217,6 +221,7 @@ Continue	Doorgaan
 Convex solid	Convexe massieve vorm
 Conveyor	Transportband
 Copy	Kopiëren
+Corners	Hoeken
 Corridorfunnel	Corridorfunnel
 Could not start the export	Kon de export niet starten
 Counter Clockwise	Tegen de klok in
@@ -251,6 +256,7 @@ Delete state	Toestand verwijderen
 Dependencies	Afhankelijkheden
 Depth	Diepte
 Desktop	Bureaublad
+Detail	Detail
 Dialog	Dialoog
 Directed Points	Gerichte punten
 Direction	Richting
@@ -326,6 +332,10 @@ Fill (F)	Vullen (F)
 Fill and expand	Vullen en uitbreiden
 Filmic	Filmisch
 Filter	Filter
+Fine	Fijn
+Finer	Fijner
+Finest	Fijnst
+Firmness	Stevigheid
 First frame	Eerste frame
 Fit	Passend maken
 Fit Height	Hoogte passend maken
@@ -392,6 +402,7 @@ Half size	Halve grootte
 Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
+Held by	Vast aan
 Help	Help
 Help Menu	Helpmenu
 Hidden	Verborgen
@@ -452,6 +463,7 @@ Keep Size	Grootte behouden
 Keep Width	Breedte behouden
 Keep the banner on screen	Banner op het scherm houden
 KeepActive	KeepActive
+Keeps shape	Houdt vorm
 Keeps step	Houdt de pas
 Keyboard shortcuts	Sneltoetsen
 Kind	Soort
@@ -626,6 +638,7 @@ Particle obstacle	Deeltjesobstakel
 Particles	Deeltjes
 Pass (Propagate Up)	Doorgeven (omhoog verspreiden)
 Pass through	Doorlaten
+Passes by	Gaat door
 Password	Wachtwoord
 Paste inside	Plakken binnen
 Path	Pad
@@ -661,9 +674,11 @@ Points where it goes	Wijst waar het heen gaat
 Polite	Beleefd
 Polygon	Veelhoek
 Position	Positie
+Precision	Precisie
 Preferences	Voorkeuren
 Pressed by sliding in	Indrukken door erop te schuiven
 Pressed texture	Ingedrukte textuur
+Pressure	Druk
 Prism	Prisma
 Project	Project
 Project name	Projectnaam
@@ -781,6 +796,7 @@ Show	Tonen
 Show Active Only	Alleen actieve tonen
 Show Always	Altijd tonen
 Show Never	Nooit tonen
+Shrinks	Krimpt
 Signal	Signaal
 Signals	Signalen
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Slim
 Smooth	Glad
 Smooth curve	Vloeiende kromme
 Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
+Soft body	Zacht lichaam
 Soft contact	Zacht contact
 Soft edges	Zachte randen
 Softness	Zachtheid
@@ -931,6 +948,7 @@ Top Left	Linksboven
 Top Right	Rechtsboven
 Top Wide	Boven breed
 Top and Left	Boven en links
+Top corners	Bovenhoeken
 Top edge	Bovenrand
 Top margin	Bovenmarge
 Top radius	Bovenste straal
@@ -958,6 +976,7 @@ Twist	Draaien
 Uncontrolled	Ongecontroleerd
 Undo	Ongedaan maken
 Unexpected character {}	Onverwacht teken {}
+Unfolds	Vouwt open
 Union	Vereniging
 Unobstructed	Onbelemmerd
 Unsaved changes	Niet-opgeslagen wijzigingen
@@ -978,6 +997,7 @@ Version {}	Versie {}
 Vertical	Verticaal
 Vertical Resize	Verticaal formaat wijzigen
 Vertical Split	Verticaal splitsen
+Very fine	Zeer fijn
 View	Beeld
 View Depth	Zichtdiepte
 Viewport	Viewport
@@ -1015,6 +1035,7 @@ Which node	Welke node
 While playing, {}	Tijdens het afspelen, {}
 Width	Breedte
 Width Controls Height	Breedte bepaalt hoogte
+Wind	Wind
 Window Menu	Vensermenu
 Window controls	Vensterbediening
 Windowed	In venster

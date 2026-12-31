@@ -48,6 +48,8 @@ Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
 Added {}	{} hinzugefügt
 Adds light	Fügt Licht hinzu
+Air	Luft
+Air drag	Luftwiderstand
 Align	Ausrichten
 Align to Velocity	An Geschwindigkeit ausrichten
 All	Alle
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D-Atlas
 AreaLight3D Cluster	AreaLight3D-Cluster
 Around	Umgebung
 Arrow	Pfeil
+As it comes	Wie es ist
 Ask a web server from an HTTPRequest	Einen Webserver über ein HTTPRequest fragen
 Assertive	Nachdrücklich
 Assistant	Assistent
@@ -118,6 +121,7 @@ Blue	Blau
 Body A	Körper A
 Body B	Körper B
 Bone	Knochen
+Border	Rand
 Born from	Entsteht aus
 Born in	Entstehen in
 Born when	Entsteht, wenn
@@ -217,6 +221,7 @@ Continue	Weiter
 Convex solid	Konvexer Körper
 Conveyor	Förderband
 Copy	Kopieren
+Corners	Ecken
 Corridorfunnel	Corridorfunnel
 Could not start the export	Der Export konnte nicht gestartet werden
 Counter Clockwise	Gegen den Uhrzeigersinn
@@ -251,6 +256,7 @@ Delete state	Zustand löschen
 Dependencies	Abhängigkeiten
 Depth	Tiefe
 Desktop	Desktop
+Detail	Detail
 Dialog	Dialog
 Directed Points	Gerichtete Punkte
 Direction	Richtung
@@ -326,6 +332,10 @@ Fill (F)	Füllen (F)
 Fill and expand	Füllen und erweitern
 Filmic	Filmisch
 Filter	Filter
+Fine	Fein
+Finer	Feiner
+Finest	Am feinsten
+Firmness	Festigkeit
 First frame	Erstes Bild
 Fit	Einpassen
 Fit Height	Höhe einpassen
@@ -392,6 +402,7 @@ Half size	Halbe Größe
 Hears here	Hört von hier
 Height	Höhe
 Height Controls Width	Höhe bestimmt Breite
+Held by	Gehalten an
 Help	Hilfe
 Help Menu	Hilfemenü
 Hidden	Verborgen
@@ -452,6 +463,7 @@ Keep Size	Größe beibehalten
 Keep Width	Breite beibehalten
 Keep the banner on screen	Banner auf dem Bildschirm halten
 KeepActive	KeepActive
+Keeps shape	Hält Form
 Keeps step	Hält Schritt
 Keyboard shortcuts	Tastenkürzel
 Kind	Art
@@ -626,6 +638,7 @@ Particle obstacle	Partikelhindernis
 Particles	Partikel
 Pass (Propagate Up)	Durchreichen (nach oben weitergeben)
 Pass through	Durchlassen
+Passes by	Durchdringt
 Password	Passwort
 Paste inside	Innerhalb einfügen
 Path	Pfad
@@ -661,9 +674,11 @@ Points where it goes	Zeigt in Flugrichtung
 Polite	Höflich
 Polygon	Polygon
 Position	Position
+Precision	Genauigkeit
 Preferences	Einstellungen
 Pressed by sliding in	Durch Hineingleiten drücken
 Pressed texture	Textur beim Drücken
+Pressure	Druck
 Prism	Prisma
 Project	Projekt
 Project name	Projektname
@@ -781,6 +796,7 @@ Show	Anzeigen
 Show Active Only	Nur aktive anzeigen
 Show Always	Immer anzeigen
 Show Never	Nie anzeigen
+Shrinks	Schrumpft
 Signal	Signal
 Signals	Signale
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Intelligent
 Smooth	Glatt
 Smooth curve	Glatte Kurve
 Snap to the grid while dragging	Beim Ziehen am Raster einrasten
+Soft body	Weicher Körper
 Soft contact	Weicher Kontakt
 Soft edges	Weiche Ränder
 Softness	Weichheit
@@ -931,6 +948,7 @@ Top Left	Oben links
 Top Right	Oben rechts
 Top Wide	Oben breit
 Top and Left	Oben und links
+Top corners	Obere Ecken
 Top edge	Obere Kante
 Top margin	Oberer Rand
 Top radius	Oberer Radius
@@ -958,6 +976,7 @@ Twist	Verdrehen
 Uncontrolled	Unkontrolliert
 Undo	Rückgängig
 Unexpected character {}	Unerwartetes Zeichen {}
+Unfolds	Entfaltet sich
 Union	Vereinigung
 Unobstructed	Unverdeckt
 Unsaved changes	Ungespeicherte Änderungen
@@ -978,6 +997,7 @@ Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Vertikale Größenänderung
 Vertical Split	Vertikale Teilung
+Very fine	Sehr fein
 View	Ansicht
 View Depth	Sichttiefe
 Viewport	Ansichtsfenster
@@ -1015,6 +1035,7 @@ Which node	Welcher Knoten
 While playing, {}	Während der Wiedergabe, {}
 Width	Breite
 Width Controls Height	Breite bestimmt Höhe
+Wind	Wind
 Window Menu	Fenstermenü
 Window controls	Fenstersteuerung
 Windowed	Fenster

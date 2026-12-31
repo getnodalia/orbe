@@ -84,7 +84,7 @@ fn measure(tree: &SceneTree, h: Handle<Node>) -> Option<Measure> {
         };
     }
     match kind {
-        "MeshInstance3D" => {
+        "MeshInstance3D" | "SoftBody3D" => {
             let Some(Variant::Str(mesh)) = tree.property(h, "mesh") else {
                 return None;
             };

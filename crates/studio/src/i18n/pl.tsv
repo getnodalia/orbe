@@ -48,6 +48,8 @@ Add property	Dodaj właściwość
 Add to group	Dodaj do grupy
 Added {}	Dodano {}
 Adds light	Dodaje światło
+Air	Powietrze
+Air drag	Opór powietrza
 Align	Wyrównaj
 Align to Velocity	Wyrównaj do prędkości
 All	Wszystkie
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Klaster AreaLight3D
 Around	Otoczenie
 Arrow	Strzałka
+As it comes	Jak jest
 Ask a web server from an HTTPRequest	Zapytaj serwer WWW przez HTTPRequest
 Assertive	Asertywny
 Assistant	Asystent
@@ -118,6 +121,7 @@ Blue	Niebieski
 Body A	Ciało A
 Body B	Ciało B
 Bone	Kość
+Border	Brzeg
 Born from	Powstaje z
 Born in	Powstają w
 Born when	Powstaje, gdy
@@ -217,6 +221,7 @@ Continue	Kontynuuj
 Convex solid	Wypukła bryła
 Conveyor	Przenośnik
 Copy	Kopiuj
+Corners	Rogi
 Corridorfunnel	Corridorfunnel
 Could not start the export	Nie udało się rozpocząć eksportu
 Counter Clockwise	Przeciwnie do ruchu wskazówek zegara
@@ -251,6 +256,7 @@ Delete state	Usuń stan
 Dependencies	Zależności
 Depth	Głębokość
 Desktop	Pulpit
+Detail	Szczegółowość
 Dialog	Okno dialogowe
 Directed Points	Punkty skierowane
 Direction	Kierunek
@@ -326,6 +332,10 @@ Fill (F)	Wypełnij (F)
 Fill and expand	Wypełnij i rozwiń
 Filmic	Filmowa
 Filter	Filtr
+Fine	Drobne
+Finer	Drobniejsze
+Finest	Najdrobniejsze
+Firmness	Sprężystość
 First frame	Pierwsza klatka
 Fit	Dopasuj
 Fit Height	Dopasuj wysokość
@@ -392,6 +402,7 @@ Half size	Połowa rozmiaru
 Hears here	Słyszy stąd
 Height	Wysokość
 Height Controls Width	Wysokość steruje szerokością
+Held by	Trzymane za
 Help	Pomoc
 Help Menu	Menu pomocy
 Hidden	Ukryty
@@ -452,6 +463,7 @@ Keep Size	Zachowaj rozmiar
 Keep Width	Zachowaj szerokość
 Keep the banner on screen	Zachowaj baner na ekranie
 KeepActive	KeepActive
+Keeps shape	Trzyma kształt
 Keeps step	Trzyma krok
 Keyboard shortcuts	Skróty klawiaturowe
 Kind	Rodzaj
@@ -626,6 +638,7 @@ Particle obstacle	Przeszkoda dla cząstek
 Particles	Cząsteczki
 Pass (Propagate Up)	Przejście (propaguj w górę)
 Pass through	Przenikaj
+Passes by	Przenika
 Password	Hasło
 Paste inside	Wklej do środka
 Path	Ścieżka
@@ -661,9 +674,11 @@ Points where it goes	Wskazuje, dokąd leci
 Polite	Uprzejmy
 Polygon	Wielokąt
 Position	Pozycja
+Precision	Dokładność
 Preferences	Ustawienia
 Pressed by sliding in	Naciskany przez przesunięcie
 Pressed texture	Tekstura po naciśnięciu
+Pressure	Ciśnienie
 Prism	Graniastosłup
 Project	Projekt
 Project name	Nazwa projektu
@@ -781,6 +796,7 @@ Show	Pokaż
 Show Active Only	Pokazuj tylko aktywne
 Show Always	Zawsze pokazuj
 Show Never	Nigdy nie pokazuj
+Shrinks	Kurczy się
 Signal	Sygnał
 Signals	Sygnały
 Sine	Sinusoidalny
@@ -796,6 +812,7 @@ Smart	Inteligentny
 Smooth	Gładki
 Smooth curve	Gładka krzywa
 Snap to the grid while dragging	Przyciągaj do siatki podczas przeciągania
+Soft body	Ciało miękkie
 Soft contact	Miękki styk
 Soft edges	Miękkie brzegi
 Softness	Miękkość
@@ -931,6 +948,7 @@ Top Left	Lewy górny
 Top Right	Prawy górny
 Top Wide	Górny szeroki
 Top and Left	Góra i lewo
+Top corners	Górne rogi
 Top edge	Górna krawędź
 Top margin	Górny margines
 Top radius	Górny promień
@@ -958,6 +976,7 @@ Twist	Skręt
 Uncontrolled	Niekontrolowany
 Undo	Cofnij
 Unexpected character {}	Nieoczekiwany znak {}
+Unfolds	Rozkłada się
 Union	Suma
 Unobstructed	Bez przeszkód
 Unsaved changes	Niezapisane zmiany
@@ -978,6 +997,7 @@ Version {}	Wersja {}
 Vertical	Pionowy
 Vertical Resize	Zmiana rozmiaru w pionie
 Vertical Split	Podział pionowy
+Very fine	Bardzo drobne
 View	Widok
 View Depth	Głębia widoku
 Viewport	Viewport
@@ -1015,6 +1035,7 @@ Which node	Który węzeł
 While playing, {}	Podczas odtwarzania, {}
 Width	Szerokość
 Width Controls Height	Szerokość steruje wysokością
+Wind	Wiatr
 Window Menu	Menu okna
 Window controls	Przyciski okna
 Windowed	W oknie

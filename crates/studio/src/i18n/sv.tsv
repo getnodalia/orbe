@@ -48,6 +48,8 @@ Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
 Added {}	Lade till {}
 Adds light	Lägger till ljus
+Air	Luft
+Air drag	Luftmotstånd
 Align	Justera
 Align to Velocity	Justera efter hastighet
 All	Alla
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-kluster
 Around	Omgivning
 Arrow	Pil
+As it comes	Som den är
 Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
 Assertive	Bestämd
 Assistant	Assistent
@@ -118,6 +121,7 @@ Blue	Blå
 Body A	Kropp A
 Body B	Kropp B
 Bone	Ben
+Border	Kant
 Born from	Föds ur
 Born in	Föds i
 Born when	Föds när
@@ -217,6 +221,7 @@ Continue	Fortsätt
 Convex solid	Konvext fast ämne
 Conveyor	Transportband
 Copy	Kopiera
+Corners	Hörn
 Corridorfunnel	Corridorfunnel
 Could not start the export	Det gick inte att starta exporten
 Counter Clockwise	Motsols
@@ -251,6 +256,7 @@ Delete state	Ta bort tillstånd
 Dependencies	Beroenden
 Depth	Djup
 Desktop	Skrivbord
+Detail	Detalj
 Dialog	Dialog
 Directed Points	Riktade punkter
 Direction	Riktning
@@ -326,6 +332,10 @@ Fill (F)	Fyll (F)
 Fill and expand	Fyll och expandera
 Filmic	Filmisk
 Filter	Filter
+Fine	Fin
+Finer	Finare
+Finest	Finast
+Firmness	Fasthet
 First frame	Första bildrutan
 Fit	Passa
 Fit Height	Passa höjd
@@ -392,6 +402,7 @@ Half size	Halv storlek
 Hears here	Hör härifrån
 Height	Höjd
 Height Controls Width	Höjd styr bredd
+Held by	Hålls i
 Help	Hjälp
 Help Menu	Hjälpmeny
 Hidden	Dold
@@ -452,6 +463,7 @@ Keep Size	Behåll storlek
 Keep Width	Behåll bredd
 Keep the banner on screen	Håll bannern på skärmen
 KeepActive	KeepActive
+Keeps shape	Håller formen
 Keeps step	Håller takten
 Keyboard shortcuts	Kortkommandon
 Kind	Typ
@@ -626,6 +638,7 @@ Particle obstacle	Partikelhinder
 Particles	Partiklar
 Pass (Propagate Up)	Passera (förmedla uppåt)
 Pass through	Passera igenom
+Passes by	Går igenom
 Password	Lösenord
 Paste inside	Klistra in i
 Path	Sökväg
@@ -661,9 +674,11 @@ Points where it goes	Pekar dit den går
 Polite	Artig
 Polygon	Polygon
 Position	Position
+Precision	Precision
 Preferences	Inställningar
 Pressed by sliding in	Trycks när fingret glider in
 Pressed texture	Nedtryckt textur
+Pressure	Tryck
 Prism	Prisma
 Project	Projekt
 Project name	Projektnamn
@@ -781,6 +796,7 @@ Show	Visa
 Show Active Only	Visa endast aktiva
 Show Always	Visa alltid
 Show Never	Visa aldrig
+Shrinks	Krymper
 Signal	Signal
 Signals	Signaler
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Smart
 Smooth	Jämn
 Smooth curve	Mjuk kurva
 Snap to the grid while dragging	Fäst vid rutnätet vid dragning
+Soft body	Mjuk kropp
 Soft contact	Mjuk kontakt
 Soft edges	Mjuka kanter
 Softness	Mjukhet
@@ -931,6 +948,7 @@ Top Left	Övre vänster
 Top Right	Övre höger
 Top Wide	Topp, bred
 Top and Left	Topp och vänster
+Top corners	Övre hörn
 Top edge	Övre kant
 Top margin	Övre marginal
 Top radius	Övre radie
@@ -958,6 +976,7 @@ Twist	Vrid
 Uncontrolled	Okontrollerad
 Undo	Ångra
 Unexpected character {}	Oväntat tecken {}
+Unfolds	Vecklar ut sig
 Union	Union
 Unobstructed	Ohindrad
 Unsaved changes	Osparade ändringar
@@ -978,6 +997,7 @@ Version {}	Version {}
 Vertical	Vertikal
 Vertical Resize	Storleksändra vertikalt
 Vertical Split	Vertikal delning
+Very fine	Mycket fin
 View	Visa
 View Depth	Visningsdjup
 Viewport	Visningsfönster
@@ -1015,6 +1035,7 @@ Which node	Vilken nod
 While playing, {}	Under uppspelning, {}
 Width	Bredd
 Width Controls Height	Bredd styr höjd
+Wind	Vind
 Window Menu	Fönstermeny
 Window controls	Fönsterkontroller
 Windowed	Fönsterläge

@@ -48,6 +48,8 @@ Add property	Ajouter une propriété
 Add to group	Ajouter au groupe
 Added {}	{} ajouté
 Adds light	Ajoute de la lumière
+Air	Air
+Air drag	Frein de l’air
 Align	Aligner
 Align to Velocity	Aligner sur la vitesse
 All	Tous
@@ -85,6 +87,7 @@ AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
 Around	Alentours
 Arrow	Flèche
+As it comes	Tel quel
 Ask a web server from an HTTPRequest	Interroger un serveur web depuis un HTTPRequest
 Assertive	Assertif
 Assistant	Assistant
@@ -118,6 +121,7 @@ Blue	Bleu
 Body A	Corps A
 Body B	Corps B
 Bone	Os
+Border	Contour
 Born from	Naît de
 Born in	Naissent dans
 Born when	Naît quand
@@ -217,6 +221,7 @@ Continue	Continuer
 Convex solid	Solide convexe
 Conveyor	Convoyeur
 Copy	Copier
+Corners	Coins
 Corridorfunnel	Corridorfunnel
 Could not start the export	L'export n'a pas pu démarrer
 Counter Clockwise	Sens anti-horaire
@@ -251,6 +256,7 @@ Delete state	Supprimer l’état
 Dependencies	Dépendances
 Depth	Profondeur
 Desktop	Bureau
+Detail	Détail
 Dialog	Dialogue
 Directed Points	Points orientés
 Direction	Direction
@@ -326,6 +332,10 @@ Fill (F)	Remplir (F)
 Fill and expand	Remplir et étendre
 Filmic	Filmique
 Filter	Filtre
+Fine	Fin
+Finer	Plus fin
+Finest	Le plus fin
+Firmness	Fermeté
 First frame	Première image
 Fit	Ajuster
 Fit Height	Ajuster à la hauteur
@@ -392,6 +402,7 @@ Half size	Demi-taille
 Hears here	Écoute d’ici
 Height	Hauteur
 Height Controls Width	La hauteur détermine la largeur
+Held by	Tenu par
 Help	Aide
 Help Menu	Menu Aide
 Hidden	Masqué
@@ -452,6 +463,7 @@ Keep Size	Conserver la taille
 Keep Width	Conserver la largeur
 Keep the banner on screen	Garder la bannière à l'écran
 KeepActive	KeepActive
+Keeps shape	Garde sa forme
 Keeps step	Garde le pas
 Keyboard shortcuts	Raccourcis clavier
 Kind	Genre
@@ -626,6 +638,7 @@ Particle obstacle	Obstacle à particules
 Particles	Particules
 Pass (Propagate Up)	Passer (propager vers le haut)
 Pass through	Traversant
+Passes by	Traverse
 Password	Mot de passe
 Paste inside	Coller à l'intérieur
 Path	Chemin
@@ -661,9 +674,11 @@ Points where it goes	Pointe où elle va
 Polite	Poli
 Polygon	Polygone
 Position	Position
+Precision	Précision
 Preferences	Préférences
 Pressed by sliding in	Activé en glissant dessus
 Pressed texture	Texture enfoncée
+Pressure	Pression
 Prism	Prisme
 Project	Projet
 Project name	Nom du projet
@@ -781,6 +796,7 @@ Show	Afficher
 Show Active Only	Afficher seulement les actifs
 Show Always	Toujours afficher
 Show Never	Ne jamais afficher
+Shrinks	Rétrécit
 Signal	Signal
 Signals	Signaux
 Sine	Sinus
@@ -796,6 +812,7 @@ Smart	Intelligent
 Smooth	Lisse
 Smooth curve	Courbe lisse
 Snap to the grid while dragging	Aimanter à la grille pendant le glissement
+Soft body	Corps souple
 Soft contact	Contact doux
 Soft edges	Bords doux
 Softness	Douceur
@@ -931,6 +948,7 @@ Top Left	Haut gauche
 Top Right	Haut droite
 Top Wide	Haut large
 Top and Left	Haut et gauche
+Top corners	Coins du haut
 Top edge	Bord supérieur
 Top margin	Marge supérieure
 Top radius	Rayon supérieur
@@ -958,6 +976,7 @@ Twist	Torsion
 Uncontrolled	Non contrôlé
 Undo	Annuler
 Unexpected character {}	Caractère inattendu {}
+Unfolds	Se déplie
 Union	Union
 Unobstructed	Non obstrué
 Unsaved changes	Modifications non enregistrées
@@ -978,6 +997,7 @@ Version {}	Version {}
 Vertical	Vertical
 Vertical Resize	Redimensionnement vertical
 Vertical Split	Division verticale
+Very fine	Très fin
 View	Affichage
 View Depth	Profondeur de vue
 Viewport	Fenêtre d'affichage
@@ -1015,6 +1035,7 @@ Which node	Quel nœud
 While playing, {}	Pendant la lecture, {}
 Width	Largeur
 Width Controls Height	La largeur détermine la hauteur
+Wind	Vent
 Window Menu	Menu Fenêtre
 Window controls	Commandes de fenêtre
 Windowed	Fenêtré

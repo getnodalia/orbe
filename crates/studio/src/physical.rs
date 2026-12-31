@@ -301,7 +301,9 @@ pub fn shaped(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
         } else {
             let mesh = matches!(tree.property(h, "mesh"), Some(Variant::Str(s)) if !s.is_empty());
             !orbe_particles::is_3d(kind)
-                && (mesh || kind == "MeshInstance3D" || kind.starts_with("CSG"))
+                && (mesh
+                    || matches!(kind, "MeshInstance3D" | "SoftBody3D")
+                    || kind.starts_with("CSG"))
         }
     };
     let all = tree.subtree(tree.root()).into_iter();

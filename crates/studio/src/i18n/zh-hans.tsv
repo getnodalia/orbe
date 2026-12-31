@@ -48,6 +48,8 @@ Add property	添加属性
 Add to group	添加到分组
 Added {}	已添加 {}
 Adds light	增加光亮
+Air	空气
+Air drag	空气阻力
 Align	对齐
 Align to Velocity	沿速度对齐
 All	全部
@@ -85,6 +87,7 @@ AreaLight3D Atlas	AreaLight3D 图集
 AreaLight3D Cluster	AreaLight3D 簇
 Around	周围
 Arrow	箭头
+As it comes	保持原样
 Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
 Assistant	助手
@@ -118,6 +121,7 @@ Blue	蓝色
 Body A	物体 A
 Body B	物体 B
 Bone	骨骼
+Border	边缘
 Born from	产生自
 Born in	生成于
 Born when	产生时机
@@ -217,6 +221,7 @@ Continue	继续
 Convex solid	凸实体
 Conveyor	传送带
 Copy	复制
+Corners	四角
 Corridorfunnel	Corridorfunnel
 Could not start the export	无法开始导出
 Counter Clockwise	逆时针
@@ -251,6 +256,7 @@ Delete state	删除状态
 Dependencies	依赖项
 Depth	深度
 Desktop	桌面
+Detail	细节
 Dialog	对话框
 Directed Points	定向点
 Direction	方向
@@ -326,6 +332,10 @@ Fill (F)	填充 (F)
 Fill and expand	填充并扩展
 Filmic	电影感
 Filter	筛选
+Fine	细
+Finer	较细
+Finest	最细
+Firmness	紧实度
 First frame	第一帧
 Fit	适应
 Fit Height	适应高度
@@ -392,6 +402,7 @@ Half size	一半大小
 Hears here	在此收听
 Height	高度
 Height Controls Width	高度决定宽度
+Held by	固定处
 Help	帮助
 Help Menu	帮助菜单
 Hidden	隐藏
@@ -452,6 +463,7 @@ Keep Size	保持大小
 Keep Width	保持宽度
 Keep the banner on screen	让横幅保持在屏幕上
 KeepActive	KeepActive
+Keeps shape	保持形状
 Keeps step	保持步伐
 Keyboard shortcuts	键盘快捷键
 Kind	类型
@@ -626,6 +638,7 @@ Particle obstacle	粒子障碍物
 Particles	粒子
 Pass (Propagate Up)	穿透（向上传播）
 Pass through	穿过
+Passes by	穿过
 Password	密码
 Paste inside	粘贴到内部
 Path	路径
@@ -661,9 +674,11 @@ Points where it goes	朝向运动方向
 Polite	礼貌
 Polygon	多边形
 Position	位置
+Precision	精度
 Preferences	偏好设置
 Pressed by sliding in	滑入即按下
 Pressed texture	按下时的纹理
+Pressure	压力
 Prism	棱柱
 Project	项目
 Project name	项目名称
@@ -781,6 +796,7 @@ Show	显示
 Show Active Only	仅显示活动项
 Show Always	始终显示
 Show Never	从不显示
+Shrinks	收缩
 Signal	信号
 Signals	信号
 Sine	正弦
@@ -796,6 +812,7 @@ Smart	智能
 Smooth	平滑
 Smooth curve	平滑曲线
 Snap to the grid while dragging	拖动时对齐网格
+Soft body	软体
 Soft contact	柔和接触
 Soft edges	柔和边缘
 Softness	柔软度
@@ -931,6 +948,7 @@ Top Left	左上
 Top Right	右上
 Top Wide	顶部，宽
 Top and Left	顶部和左侧
+Top corners	上方两角
 Top edge	顶边
 Top margin	上边距
 Top radius	顶部半径
@@ -958,6 +976,7 @@ Twist	扭转
 Uncontrolled	不受控制
 Undo	撤销
 Unexpected character {}	意外字符 {}
+Unfolds	展平
 Union	并集
 Unobstructed	无遮挡
 Unsaved changes	未保存的更改
@@ -978,6 +997,7 @@ Version {}	版本 {}
 Vertical	垂直
 Vertical Resize	垂直调整大小
 Vertical Split	垂直分割
+Very fine	很细
 View	视图
 View Depth	视图深度
 Viewport	视口
@@ -1015,6 +1035,7 @@ Which node	哪个节点
 While playing, {}	播放时，{}
 Width	宽度
 Width Controls Height	宽度决定高度
+Wind	风
 Window Menu	窗口菜单
 Window controls	窗口控件
 Windowed	窗口化

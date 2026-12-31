@@ -22,8 +22,10 @@
 //! they lean on until something reaches them ([`Body::asleep`]). Stepping is deterministic: the same inputs give
 //! the same bodies, bit for bit, on the same platform.
 //!
-//! What it leaves out: the wobble of a fast spinning top (gyroscopic torque), and stopping fast
-//! bodies at each other.
+//! [`Soft`] bodies are cloth, flags and jelly: surfaces whose points give way, which lean on the
+//! bodies of a world and push them back. They do not feel themselves or each other.
+//!
+//! What it leaves out: stopping fast bodies at each other.
 //!
 //! The world has no unit system and no fixed "up"; pick units and a gravity vector that fit the
 //! scene. Every number that enters is checked, bodies with non-finite or absurd values are refused,
@@ -39,6 +41,7 @@ mod query;
 mod rest;
 mod shape;
 mod simplex;
+mod soft;
 mod world;
 
 pub use collide::{gap, touch, Contact, Gap, Manifold};
@@ -47,6 +50,7 @@ pub use joint::{Axis, Joint, JointDef, JointId, Motor, Spring, Travel};
 pub use mesh::{Mesh, MAX_TRIANGLES};
 pub use query::{Hit, Volume, Walk, Walked};
 pub use shape::{Piece, Placed, Shape, MAX_PIECES};
+pub use soft::{weld, Feel, Soft, MAX_SOFT_POINTS};
 pub use world::{
     Body, BodyDef, BodyId, BodyKind, Locks, PhysicsError, Traits, World, MAX_BODIES, MAX_CONTACTS,
     MAX_JOINTS, MAX_SPEED, MAX_STEP,

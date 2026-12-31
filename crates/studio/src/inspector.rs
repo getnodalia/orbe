@@ -832,75 +832,14 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             out.push(material_3d());
         }
         "MeshInstance3D" => {
-            out.push(Section {
-                title: "Mesh",
-                specs: vec![
-                    spec(
-                        "mesh",
-                        "Shape",
-                        Field::Model(&[
-                            ("cube", "Cube"),
-                            ("sphere", "Sphere"),
-                            ("plane", "Plane"),
-                            ("quad", "Rectangle"),
-                            ("capsule", "Capsule"),
-                            ("cylinder", "Cylinder"),
-                            ("cone", "Cone"),
-                            ("ring", "Ring"),
-                            ("prism", "Prism"),
-                        ]),
-                        Variant::Str(String::new()),
-                    ),
-                    spec(
-                        "size",
-                        "Size",
-                        Field::Vec3,
-                        Variant::Vec3(Vec3::new(1.0, 1.0, 1.0)),
-                    ),
-                    spec(
-                        "radius",
-                        "Radius",
-                        between(0.001, 1.0e6, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                    spec(
-                        "top_radius",
-                        "Top radius",
-                        between(0.0, 1.0e6, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                    spec(
-                        "height",
-                        "Height",
-                        between(0.001, 1.0e6, 0.01),
-                        Variant::Float(2.0),
-                    ),
-                    spec(
-                        "inner_radius",
-                        "Inner radius",
-                        between(0.0, 1.0e6, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                    spec(
-                        "outer_radius",
-                        "Outer radius",
-                        between(0.001, 1.0e6, 0.01),
-                        Variant::Float(1.0),
-                    ),
-                    spec(
-                        "ridge",
-                        "Ridge",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                    spec(
-                        "shape_weights",
-                        "Shape keys",
-                        Field::List(Item::Float),
-                        Variant::Array(Vec::new()),
-                    ),
-                ],
-            });
+            let mut mesh = mesh_3d();
+            mesh.specs.push(spec(
+                "shape_weights",
+                "Shape keys",
+                Field::List(Item::Float),
+                Variant::Array(Vec::new()),
+            ));
+            out.push(mesh);
             out.push(Section {
                 title: "Animation",
                 specs: vec![
@@ -972,6 +911,11 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     ),
                 ],
             });
+            out.push(material_3d());
+        }
+        "SoftBody3D" => {
+            out.push(mesh_3d());
+            out.extend(crate::solid::soft());
             out.push(material_3d());
         }
         "BoneAttachment3D" => out.push(Section {
@@ -1318,6 +1262,73 @@ pub(crate) fn soft_distance() -> Spec {
 }
 
 /// The surface of a shape in space.
+/// The mesh a node draws: one of the usual shapes with its measures, or a model file.
+fn mesh_3d() -> Section {
+    Section {
+        title: "Mesh",
+        specs: vec![
+            spec(
+                "mesh",
+                "Shape",
+                Field::Model(&[
+                    ("cube", "Cube"),
+                    ("sphere", "Sphere"),
+                    ("plane", "Plane"),
+                    ("quad", "Rectangle"),
+                    ("capsule", "Capsule"),
+                    ("cylinder", "Cylinder"),
+                    ("cone", "Cone"),
+                    ("ring", "Ring"),
+                    ("prism", "Prism"),
+                ]),
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "size",
+                "Size",
+                Field::Vec3,
+                Variant::Vec3(Vec3::new(1.0, 1.0, 1.0)),
+            ),
+            spec(
+                "radius",
+                "Radius",
+                between(0.001, 1.0e6, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "top_radius",
+                "Top radius",
+                between(0.0, 1.0e6, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "height",
+                "Height",
+                between(0.001, 1.0e6, 0.01),
+                Variant::Float(2.0),
+            ),
+            spec(
+                "inner_radius",
+                "Inner radius",
+                between(0.0, 1.0e6, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "outer_radius",
+                "Outer radius",
+                between(0.001, 1.0e6, 0.01),
+                Variant::Float(1.0),
+            ),
+            spec(
+                "ridge",
+                "Ridge",
+                between(0.0, 1.0, 0.01),
+                Variant::Float(0.5),
+            ),
+        ],
+    }
+}
+
 fn material_3d() -> Section {
     Section {
         title: "Material",
@@ -1745,6 +1756,12 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
     let text = |k: &str| match tree.property(h, k) {
         Some(Variant::Str(s)) => s.clone(),
         _ => String::new(),
+    };
+    // A soft body draws a mesh too.
+    let kind = if kind == "SoftBody3D" {
+        "MeshInstance3D"
+    } else {
+        kind
     };
     match (kind, key) {
         // The states of a model say what it plays.
@@ -3340,6 +3357,21 @@ mod tests {
             .find(|s| s.key == "rotation");
         assert_eq!(rotation.map(|s| s.field), Some(Field::Angle));
         assert!(sections("Node", false).is_empty());
+    }
+
+    #[test]
+    fn a_soft_body_shows_the_measures_of_its_mesh_and_what_it_is_like() {
+        let all = known("SoftBody3D", false);
+        for key in ["mesh", "pins", "wind", "friction", "albedo"] {
+            assert!(all.contains(&key), "{key}");
+        }
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let h = t.add_child(t.root(), "Ball", "SoftBody3D").unwrap();
+        t.set_property(h, "mesh", Variant::Str("sphere".into()))
+            .unwrap();
+        assert!(relevant("SoftBody3D", "radius", &t, h));
+        assert!(!relevant("SoftBody3D", "size", &t, h));
+        assert!(relevant("SoftBody3D", "friction", &t, h));
     }
 
     #[test]

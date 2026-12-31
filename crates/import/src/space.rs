@@ -26,7 +26,15 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
         },
         "NavigationRegion2D" => set.extend(walkable("navigation_polygon", node, resources)),
         "NavigationRegion3D" => set.extend(walkable("navigation_mesh", node, resources)),
-        "MeshInstance3D" => {
+        "MeshInstance3D" | "SoftBody3D" => {
+            if node.kind() == "SoftBody3D" {
+                // Where it says neither, the engine it comes from has none.
+                let own = |key: &str| node.properties().contains_key(key);
+                if !own("pressure_coefficient") {
+                    set.push(("pressure_coefficient", Variant::Float(0.0)));
+                }
+                set.push(("shape_stiffness", Variant::Float(0.0)));
+            }
             let mesh = resource("mesh");
             set.extend(mesh.map(mesh_values).unwrap_or_default());
             let of_mesh = mesh.and_then(|m| used(m.properties.get("material")?, resources));
@@ -828,6 +836,25 @@ mod tests {
         assert!(matches!(got(&t, "Ribbon", "mesh"), Some(Variant::Dict(_))));
         assert_eq!(got(&t, "Sun", "energy"), float(2.0));
         assert_eq!(got(&t, "Sun", "light_color"), None);
+    }
+
+    #[test]
+    fn a_soft_body_keeps_its_mesh_and_takes_no_fullness_it_did_not_have() {
+        let t = scene(
+            "[sub_resource type=\"StandardMaterial3D\" id=\"steel\"]\nmetallic = 1.0\n\
+             [sub_resource type=\"PlaneMesh\" id=\"cloth\"]\nmaterial = SubResource(\"steel\")\nsize = Vector2(3, 4)\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Cloth\" type=\"SoftBody3D\" parent=\".\"]\nmesh = SubResource(\"cloth\")\ntotal_mass = 0.2\n\
+             [node name=\"Ball\" type=\"SoftBody3D\" parent=\".\"]\npressure_coefficient = 0.5\n",
+        );
+        let float = |n: f64| Some(Variant::Float(n));
+        assert_eq!(got(&t, "Cloth", "mesh"), Some(text("plane")));
+        assert_eq!(vector(&t, "Cloth", "size"), Vec3::new(3.0, 0.0, 4.0));
+        assert_eq!(got(&t, "Cloth", "metallic"), float(1.0));
+        assert_eq!(got(&t, "Cloth", "total_mass"), float(0.2));
+        assert_eq!(got(&t, "Cloth", "pressure_coefficient"), float(0.0));
+        assert_eq!(got(&t, "Ball", "pressure_coefficient"), float(0.5));
+        assert_eq!(got(&t, "Ball", "shape_stiffness"), float(0.0));
     }
 
     #[test]

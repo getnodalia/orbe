@@ -9,7 +9,7 @@
 )]
 //! Orbe's 3D renderer.
 //!
-//! [`build_scene3d`] reads a scene tree (`Node3D`, `MeshInstance3D`, `Camera3D`,
+//! [`build_scene3d`] reads a scene tree (`Node3D`, `MeshInstance3D`, `SoftBody3D`, `Camera3D`,
 //! `DirectionalLight3D`, `OmniLight3D`, `SpotLight3D`, `WorldEnvironment`, `ReflectionProbe`) into a [`Scene3d`]; [`render3d`] draws it with a CPU rasteriser: a depth
 //! buffer, near-plane clipping, perspective-correct interpolation and metallic/roughness shading
 //! (GGX specular, Lambert diffuse). A mesh may also be a `.glb` or `.gltf` model file, drawn with
@@ -40,6 +40,7 @@ mod scene;
 mod shadow;
 mod shape;
 mod skylight;
+mod soft;
 
 pub use contact::view_projection;
 pub use environment::{
