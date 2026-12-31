@@ -8,13 +8,15 @@
 
 use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
-use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
-use orbe_render3d::{drawing_order, finish, rig, Blend, Mesh, Object, RigLight, Scene3d};
+use orbe_render::{check_size, srgb_byte, Image, RenderError, Texture, MAX_PIXELS};
+use orbe_render3d::{
+    drawing_order, finish, rig, Blend, Mesh, Object, Rig, RigLight, Scene3d, Slide,
+};
 use orbe_render3d::{
     out_of_sight, placed, Placed, ProbeLight, MAX_PROBES, PROBE_COLUMNS, PROBE_ROWS,
 };
 use orbe_render3d::{view_projection, Sky, SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
-use orbe_render3d::{MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
+use orbe_render3d::{MAX_LIGHTS, MAX_PROJECTORS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError};
 
@@ -25,12 +27,21 @@ const STRIDE: u64 = 32;
 const LIGHT_FLOATS: usize = 20;
 /// Floats one probe takes in the frame's uniform.
 const PROBE_FLOATS: usize = 20;
+/// Floats one thrown picture takes in the frame's uniform.
+const PROJECTOR_FLOATS: usize = 12;
 /// Probes one under the other on their picture; the rest go beside them.
 const PROBES_DOWN: usize = 8;
+/// Thrown pictures one under the other on the picture of them all; the rest go beside them.
+const SLIDES_DOWN: usize = 4;
 /// Floats in the frame's uniform: view matrix, projection, eye, ambient, count, fog, sky, the
-/// camera's axes, the shadow views, the lights and the probes.
-const FRAME_FLOATS: usize =
-    16 + 4 * 11 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS + MAX_PROBES * PROBE_FLOATS;
+/// camera's axes, the shadow views, the lights, the probes and the pictures the lights
+/// throw.
+const FRAME_FLOATS: usize = 16
+    + 4 * 11
+    + MAX_SHADOW_VIEWS * 16
+    + MAX_LIGHTS * LIGHT_FLOATS
+    + MAX_PROBES * PROBE_FLOATS
+    + MAX_PROJECTORS * PROJECTOR_FLOATS;
 /// Floats that say where an object is and what it looks like: two matrices, colour and settings.
 const OBJECT_FLOATS: usize = 16 + 12 + 4 + 4 + 4;
 
@@ -144,7 +155,8 @@ struct Light {
     // Fade with distance, fade to the rim, first shadow view (negative for none), how many
     // views it has.
     fade: vec4<f32>,
-    // The width of a shadow texel for each unit of distance, and the blur of its edge.
+    // The width of a shadow texel for each unit of distance, the blur of its edge and the
+    // picture it throws (negative for none).
     texel: vec4<f32>,
 };
 // A box whose surfaces show what is seen from its middle.
@@ -157,6 +169,14 @@ struct Probe {
     origin: vec4<f32>,
     // Half its sides; w: how far inside it takes to count in full.
     half_size: vec4<f32>,
+};
+// The picture a light throws.
+struct Projector {
+    // Its right side; w: how far its edges are from the middle, none when it goes all around.
+    right: vec4<f32>,
+    up: vec4<f32>,
+    // Its corner and its size on the picture of them all.
+    place: vec4<f32>,
 };
 struct Frame {
     view: mat4x4<f32>,
@@ -183,6 +203,7 @@ struct Frame {
     shadows: array<mat4x4<f32>, 32>,
     lights: array<Light, 128>,
     probes: array<Probe, 16>,
+    projectors: array<Projector, 16>,
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 // Depths are read as plain numbers: WebGL cannot fetch from a depth texture that is typed so.
@@ -192,6 +213,7 @@ struct Frame {
 @group(0) @binding(4) var seen: texture_2d<f32>;
 @group(0) @binding(5) var plain: texture_2d<f32>;
 @group(0) @binding(6) var probe_light: texture_2d<f32>;
+@group(0) @binding(7) var slides: texture_2d<f32>;
 
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
@@ -336,6 +358,37 @@ fn reflected(way: vec3<f32>, roughness: f32) -> vec3<f32> {
     var sharp: vec3<f32>;
     if (low == 0) { sharp = sky_seen(way); } else { sharp = sky_table(low, way); }
     return mix(sharp, sky_table(low + 1, way), level - f32(low));
+}
+
+// The part of each colour a light sends along `way` through the picture it throws.
+fn slide_place(place: vec4<f32>, x: i32, y: i32, round: bool) -> vec3<f32> {
+    let size = vec2<i32>(place.zw);
+    var column = clamp(x, 0, size.x - 1);
+    if (round) { column = (x + size.x) % size.x; }
+    let at = vec2<i32>(place.xy) + vec2<i32>(column, clamp(y, 0, size.y - 1));
+    return textureLoad(slides, at, 0).rgb;
+}
+fn thrown(i: i32, way: vec3<f32>) -> vec3<f32> {
+    let right = frame.projectors[i].right;
+    let up = frame.projectors[i].up.xyz;
+    let place = frame.projectors[i].place;
+    let to = vec3<f32>(dot(right.xyz, way), dot(up, way), dot(cross(up, right.xyz), way));
+    let round = right.w <= 0.0;
+    var uv: vec2<f32>;
+    if (round) {
+        uv = sky_uv(vec3<f32>(to.xy, -to.z));
+    } else {
+        let reach = 0.5 / (max(to.z, 1e-4) * right.w);
+        uv = clamp(vec2<f32>(0.5) + vec2<f32>(to.x, -to.y) * reach, vec2<f32>(0.0), vec2<f32>(1.0));
+    }
+    let at = uv * place.zw - vec2<f32>(0.5);
+    let base = floor(at);
+    let f = at - base;
+    let x = i32(base.x);
+    let y = i32(base.y);
+    let top = mix(slide_place(place, x, y, round), slide_place(place, x + 1, y, round), f.x);
+    let low = mix(slide_place(place, x, y + 1, round), slide_place(place, x + 1, y + 1, round), f.x);
+    return mix(top, low, f.y);
 }
 
 // What the probes saw: for each a sharp table, and beside it those of its `SkyLight`.
@@ -716,7 +769,10 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
         let specular = f * (d * g / max(4.0 * n_dot_l * n_dot_v, 1e-4));
         let diffuse = (vec3<f32>(1.0) - f) * (1.0 / PI) * diffuse_color;
         let seen = visible(i, v.world, n, l, distance);
-        out = out + (diffuse + specular) * frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
+        var radiance = frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
+        let slide = i32(frame.lights[i].texel.z);
+        if (slide >= 0) { radiance = radiance * thrown(slide, -l); }
+        out = out + (diffuse + specular) * radiance;
     }
     var light = object.emission.rgb;
     if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
@@ -789,6 +845,7 @@ pub(crate) struct Cache {
     shadows: Option<ShadowMaps>,
     sky: Option<SkyTables>,
     probes: Option<ProbePicture>,
+    slides: Option<SlidePicture>,
     frame: u64,
 }
 
@@ -803,6 +860,12 @@ struct SkyTables {
 /// What the probes of the last picture saw, all on one picture.
 struct ProbePicture {
     lights: Vec<Arc<ProbeLight>>,
+    view: wgpu::TextureView,
+}
+
+/// The pictures the lights of the last picture threw, all on one.
+struct SlidePicture {
+    slides: Vec<Arc<Slide>>,
     view: wgpu::TextureView,
 }
 
@@ -917,6 +980,14 @@ impl Pipelines {
                 ),
                 entry(
                     6,
+                    wgpu::ShaderStages::FRAGMENT,
+                    texture(
+                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureViewDimension::D2,
+                    ),
+                ),
+                entry(
+                    7,
                     wgpu::ShaderStages::FRAGMENT,
                     texture(
                         wgpu::TextureSampleType::Float { filterable: false },
@@ -1143,13 +1214,7 @@ fn normal_matrix(model: &Mat4) -> Option<Mat4> {
 }
 
 /// The frame's uniform, or `None` when the scene has no camera that can see.
-fn frame_uniform(
-    scene: &Scene3d,
-    lights: &[RigLight],
-    views: &[Mat4],
-    probes: &[Placed],
-    aspect: f32,
-) -> Option<Vec<f32>> {
+fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> Option<Vec<f32>> {
     let Some(camera) = &scene.camera else {
         return None;
     };
@@ -1183,7 +1248,7 @@ fn frame_uniform(
         f32::from(u8::from(env.sky.is_some())),
     ]);
     out.extend([
-        lights.len() as f32,
+        rig.lights.len() as f32,
         finite(env.exposure, 0.0).max(0.0),
         f32::from(env.tonemap.number()),
         f32::from(u8::from(scene.panorama.is_some())),
@@ -1221,16 +1286,47 @@ fn frame_uniform(
         out.extend([v.x, v.y, v.z, w]);
     }
     let start = out.len();
-    out.extend(views.iter().take(MAX_SHADOW_VIEWS).flat_map(columns));
+    out.extend(rig.views.iter().take(MAX_SHADOW_VIEWS).flat_map(columns));
     out.resize(start + MAX_SHADOW_VIEWS * 16, 0.0);
-    out.extend(lights.iter().take(MAX_LIGHTS).flat_map(light_floats));
+    out.extend(rig.lights.iter().take(MAX_LIGHTS).flat_map(light_floats));
     out.resize(
         start + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS,
         0.0,
     );
     out.extend(probes.iter().take(MAX_PROBES).flat_map(probe_floats));
+    out.resize(FRAME_FLOATS - MAX_PROJECTORS * PROJECTOR_FLOATS, 0.0);
+    let cell = slide_cell(&rig.slides);
+    out.extend(rig.projectors.iter().take(MAX_PROJECTORS).flat_map(|p| {
+        let (left, top) = slide_corner(p.slide, cell);
+        let (across, down) = rig.slides.get(p.slide).map_or((1, 1), |s| s.size());
+        [
+            p.right.x,
+            p.right.y,
+            p.right.z,
+            p.spread,
+            p.up.x,
+            p.up.y,
+            p.up.z,
+            0.0,
+            left as f32,
+            top as f32,
+            across as f32,
+            down as f32,
+        ]
+    }));
     out.resize(FRAME_FLOATS, 0.0);
     Some(out)
+}
+
+/// Each thrown picture has a square as wide as the largest of them.
+fn slide_cell(slides: &[Arc<Slide>]) -> usize {
+    let side = |s: &Arc<Slide>| s.size().0.max(s.size().1);
+    slides.iter().map(side).max().unwrap_or(1)
+}
+
+/// The left and top of the square of picture `i`.
+fn slide_corner(i: usize, cell: usize) -> (usize, usize) {
+    (i / SLIDES_DOWN * cell, i % SLIDES_DOWN * cell)
 }
 
 /// One probe as the shader's `Probe`.
@@ -1275,7 +1371,7 @@ fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
         views,
         l.texel,
         l.blur as f32,
-        0.0,
+        l.projector.map_or(-1.0, |p| p as f32),
         0.0,
     ]
 }
@@ -1621,6 +1717,69 @@ impl Gpu {
         Ok(view)
     }
 
+    /// The pictures the lights throw, put together again only when they are others.
+    fn slides(
+        &self,
+        cache: &mut Cache,
+        slides: &[Arc<Slide>],
+    ) -> Result<wgpu::TextureView, GpuError> {
+        if slides.is_empty() {
+            cache.slides = None;
+            return self.picture(cache, None);
+        }
+        if let Some(kept) = &cache.slides {
+            let same = |(a, b): (&Arc<Slide>, &Arc<Slide>)| Arc::ptr_eq(a, b);
+            if kept.slides.len() == slides.len() && kept.slides.iter().zip(slides).all(same) {
+                return Ok(kept.view.clone());
+            }
+        }
+        let cell = slide_cell(slides);
+        let across = cell * slides.len().div_ceil(SLIDES_DOWN);
+        let down = cell * slides.len().min(SLIDES_DOWN);
+        let mut dots = vec![0u8; across * down * 4];
+        for (i, slide) in slides.iter().enumerate() {
+            let (left, top) = slide_corner(i, cell);
+            for (y, row) in slide.colours().chunks(slide.size().0.max(1)).enumerate() {
+                let from = ((top + y) * across + left) * 4;
+                let to = dots.get_mut(from..).unwrap_or(&mut []);
+                for (to, [r, g, b]) in to.as_chunks_mut::<4>().0.iter_mut().zip(row) {
+                    *to = [srgb_byte(*r), srgb_byte(*g), srgb_byte(*b), 255];
+                }
+            }
+        }
+        let size = wgpu::Extent3d {
+            width: across as u32,
+            height: down as u32,
+            depth_or_array_layers: 1,
+        };
+        let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("orbe 3d thrown pictures"),
+            size,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8UnormSrgb,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            texture.as_image_copy(),
+            &dots,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(size.width * 4),
+                rows_per_image: Some(size.height),
+            },
+            size,
+        );
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        cache.slides = Some(SlidePicture {
+            slides: slides.to_vec(),
+            view: view.clone(),
+        });
+        Ok(view)
+    }
+
     /// Draws `scene` into a new `width` x `height` image on a background of `clear`, as
     /// [`orbe_render3d::render3d`] does.
     pub fn render3d(
@@ -1684,7 +1843,7 @@ impl Gpu {
         let aspect = width as f32 / height as f32;
         let rig = rig(scene, aspect);
         let probes = placed(scene);
-        let frame = frame_uniform(scene, &rig.lights, &rig.views, &probes, aspect);
+        let frame = frame_uniform(scene, &rig, &probes, aspect);
         let views = if frame.is_some() {
             rig.views.as_slice()
         } else {
@@ -1697,6 +1856,7 @@ impl Gpu {
         let panorama = self.picture(&mut cache, scene.panorama.as_ref())?;
         let sky_light = self.sky_light(&mut cache, scene)?;
         let probe_light = self.probe_light(&mut cache, &probes)?;
+        let slides = self.slides(&mut cache, &rig.slides)?;
         // The depth of the picture itself, which contact shadows are found from and soft surfaces
         // fade by.
         let to_clip = scene
@@ -1760,6 +1920,10 @@ impl Gpu {
                         wgpu::BindGroupEntry {
                             binding: 6,
                             resource: wgpu::BindingResource::TextureView(&probe_light),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 7,
+                            resource: wgpu::BindingResource::TextureView(&slides),
                         },
                     ],
                 })

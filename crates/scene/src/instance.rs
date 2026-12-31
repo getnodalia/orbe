@@ -161,7 +161,13 @@ pub fn rebase(tree: &mut SceneTree, folder: &str) {
 fn names_a_file(key: &str) -> bool {
     matches!(
         key,
-        INSTANCE_KEY | "mesh" | "stream" | "font" | "normal_map"
+        INSTANCE_KEY
+            | "mesh"
+            | "stream"
+            | "font"
+            | "normal_map"
+            | "sky_panorama"
+            | "light_projector"
     ) || key.starts_with("texture")
 }
 

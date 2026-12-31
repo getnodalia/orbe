@@ -34,6 +34,7 @@ mod orbit;
 mod particles;
 mod pick;
 mod probe;
+mod projector;
 mod raster;
 mod scene;
 mod shadow;
@@ -55,6 +56,7 @@ pub use pick::{pick, Hit, Ray, View};
 pub use probe::{
     placed, Placed, Probe, ProbeLight, Probes, Soft, When, MAX_PROBES, PROBE_COLUMNS, PROBE_ROWS,
 };
+pub use projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES, MAX_SLIDE_SIDE};
 pub use raster::{finish, glow_of, out_of_sight, render3d};
 pub use scene::{
     build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, piece_objects,

@@ -230,6 +230,14 @@ fn light_section(kind: &str) -> Section {
         ]),
         _ => {}
     }
+    if kind != "DirectionalLight3D" {
+        specs.push(spec(
+            "light_projector",
+            "Projects",
+            Field::File(Sort::Image),
+            Variant::Str(String::new()),
+        ));
+    }
     specs.push(spec(
         "shadow_enabled",
         "Shadows",
@@ -3366,5 +3374,11 @@ mod tests {
             assert!(!keys.contains(&"light_color") && !keys.contains(&"light_energy"));
         }
         assert!(known("SpotLight3D", false).contains(&"spot_angle"));
+        let throws = |kind| {
+            let specs = light_section(kind).specs;
+            specs.iter().any(|s| s.key == "light_projector")
+        };
+        assert!(throws("SpotLight3D") && throws("OmniLight3D"));
+        assert!(!throws("DirectionalLight3D"));
     }
 }

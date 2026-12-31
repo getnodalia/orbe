@@ -4,8 +4,10 @@
 //! [`rig`] turns a scene's lights into the numbers both renderers shade with, so the processor and
 //! the graphics card cannot disagree about where a light reaches or where its shadow falls.
 
+use crate::projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES};
 use crate::scene::Scene3d;
 use orbe_math::{Color, Mat4, Vec3};
+use std::sync::Arc;
 
 /// Most lights one scene may shine; later ones are ignored.
 pub const MAX_LIGHTS: usize = 128;
@@ -55,7 +57,7 @@ pub enum LightKind {
 }
 
 /// One light of a scene.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Light {
     /// Where it is and how it spreads.
     pub kind: LightKind,
@@ -67,6 +69,8 @@ pub struct Light {
     pub shadows: bool,
     /// How soft the edge of the shadow is: 0 is sharp, 1 the usual, up to [`MAX_SHADOW_BLUR`].
     pub blur: f32,
+    /// The picture it throws; a sun throws none.
+    pub projector: Option<Projector>,
 }
 
 impl Light {
@@ -78,6 +82,7 @@ impl Light {
             energy,
             shadows: false,
             blur: 1.0,
+            projector: None,
         }
     }
 }
@@ -112,6 +117,8 @@ pub struct RigLight {
     /// For a bulb or a spotlight, the width of a shadow texel in the world is this much of the
     /// distance to it. A sun's is in its views ([`flat_texel`]).
     pub texel: f32,
+    /// The picture it throws, by its place in [`Rig::projectors`].
+    pub projector: Option<usize>,
 }
 
 /// The lights of a scene and the depth views their shadows need.
@@ -121,6 +128,36 @@ pub struct Rig {
     pub lights: Vec<RigLight>,
     /// World to clip space, depth from 0 to 1, one for each shadow view.
     pub views: Vec<Mat4>,
+    /// How the lights that throw a picture hold it.
+    pub projectors: Vec<RigProjector>,
+    /// Those pictures, each once.
+    pub slides: Vec<Arc<Slide>>,
+}
+
+impl Rig {
+    /// The picture `light` throws, when it still fits.
+    fn throw(&mut self, light: &Light, ready: &RigLight) -> Option<usize> {
+        let own = &light.projector.as_ref()?.slide;
+        let known = self.slides.iter().position(|s| Arc::ptr_eq(s, own));
+        let slide = known.unwrap_or(self.slides.len());
+        if slide >= MAX_SLIDES || self.projectors.len() >= MAX_PROJECTORS {
+            return None;
+        }
+        let made = RigProjector::new(light, ready, slide)?;
+        if known.is_none() {
+            self.slides.push(Arc::clone(own));
+        }
+        self.projectors.push(made);
+        Some(self.projectors.len() - 1)
+    }
+
+    /// The part of each colour that `light` sends along `way`, a unit vector.
+    pub(crate) fn thrown(&self, light: &RigLight, way: Vec3) -> Option<Vec3> {
+        let projector = self.projectors.get(light.projector?)?;
+        let slide = self.slides.get(projector.slide)?;
+        let [r, g, b] = projector.through(slide, way);
+        Some(Vec3::new(r, g, b))
+    }
 }
 
 fn finite(v: Vec3) -> bool {
@@ -235,6 +272,7 @@ impl RigLight {
             cascades: 0,
             blur: within(light.blur, 0.0, MAX_SHADOW_BLUR as f32).round() as u32,
             texel: 0.0,
+            projector: None,
         };
         match light.kind {
             LightKind::Directional { direction } => {
@@ -413,6 +451,7 @@ pub fn rig(scene: &Scene3d, aspect: f32) -> Rig {
             // A light that cannot have its shadow still shines.
             let _ = ready.cast(light, around, slices, &mut out.views);
         }
+        ready.projector = out.throw(light, &ready);
         out.lights.push(ready);
     }
     out

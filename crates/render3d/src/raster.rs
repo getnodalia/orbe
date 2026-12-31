@@ -170,7 +170,10 @@ fn shade(
         let seen = lighting
             .maps
             .visible(&lighting.rig, light, position, n, l, distance);
-        let radiance = light.radiance * (part * seen * n_dot_l);
+        let mut radiance = light.radiance * (part * seen * n_dot_l);
+        if let Some(thrown) = lighting.rig.thrown(light, -l) {
+            radiance = mul(radiance, thrown);
+        }
         out = out + mul(diffuse + specular, radiance);
     }
     let e = material.emission;
@@ -1248,6 +1251,7 @@ mod tests {
                 },
                 shadows,
                 blur: 1.0,
+                projector: None,
             }],
             camera: Some(Camera3d {
                 world,
@@ -1359,8 +1363,8 @@ mod tests {
         assert!(rig(&s, 1.0).lights.is_empty());
         render3d(&s, 16, 16, CLEAR).unwrap();
         let [_, point, _, _] = kinds();
-        let bulb = shaded_floor(point, true).lights[0];
-        s.lights = vec![bulb; 6];
+        let bulb = shaded_floor(point, true).lights.remove(0);
+        s.lights = vec![bulb.clone(); 6];
         let ready = rig(&s, 1.0);
         // Five bulbs take thirty views; the sixth shines without a shadow.
         assert_eq!(ready.views.len(), 30);
@@ -1379,6 +1383,54 @@ mod tests {
     }
 
     /// The plate on its floor, with the end of the world 300 units away.
+    /// The colour of the floor's middle and of a place to each side of it.
+    fn left_and_right(scene: &Scene3d) -> [[u8; 4]; 2] {
+        let image = render3d(scene, 60, 60, Color::new(0.0, 0.0, 0.0, 1.0)).unwrap();
+        [(20, 30), (40, 30)].map(|(x, y)| image.pixel(x, y).unwrap())
+    }
+
+    #[test]
+    fn a_light_throws_its_picture_and_turns_it_with_it() {
+        let mut s = shaded_floor(
+            LightKind::Spot {
+                position: Vec3::new(0.0, 4.0, 0.0),
+                direction: -Vec3::Y,
+                range: 20.0,
+                attenuation: 0.0,
+                angle: 0.7,
+                angle_attenuation: 1.0,
+            },
+            false,
+        );
+        s.objects.truncate(1);
+        s.camera = Some(Camera3d {
+            world: Mat4::from_translation(Vec3::new(0.0, 6.0, 0.0))
+                * Mat4::from_quat(
+                    orbe_math::Quat::from_axis_angle(Vec3::X, -std::f32::consts::FRAC_PI_2)
+                        .unwrap(),
+                ),
+            ..Camera3d::default()
+        });
+        let picture = Texture::from_rgba8(2, 1, &[255, 0, 0, 255, 0, 0, 255, 255]).unwrap();
+        let slide = Arc::new(crate::Slide::new(&picture));
+        let mut turned = |right: Vec3, up: Vec3| {
+            s.lights[0].projector = Some(crate::Projector {
+                slide: Arc::clone(&slide),
+                right,
+                up,
+            });
+            left_and_right(&s)
+        };
+        let [left, right] = turned(Vec3::X, -Vec3::Z);
+        assert!(left[0] > left[2] + 60, "{left:?}");
+        assert!(right[2] > right[0] + 60, "{right:?}");
+        let [left, right] = turned(-Vec3::X, Vec3::Z);
+        assert!(
+            left[2] > left[0] + 60 && right[0] > right[2] + 60,
+            "{left:?} {right:?}"
+        );
+    }
+
     fn wide_floor(blur: f32) -> Scene3d {
         let mut s = shaded_floor(kinds()[0], true);
         let far = Object {

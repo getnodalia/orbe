@@ -82,6 +82,11 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
             }
         }
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
+            if let Some(Variant::Dict(d)) = node.properties().get("light_projector") {
+                if let Some(path @ Variant::Str(_)) = d.get("$ext") {
+                    set.push(("light_projector", path.clone()));
+                }
+            }
             if let Some(Variant::Color(c)) = node.properties().get("light_color") {
                 set.push(("color", Variant::Color(c.to_linear())));
                 gone.push("light_color");
@@ -828,8 +833,10 @@ mod tests {
     #[test]
     fn bulbs_and_spotlights_keep_their_colour_energy_and_reach() {
         let t = scene(
-            "[node name=\"Root\" type=\"Node3D\"]\n\
+            "[ext_resource type=\"Texture2D\" path=\"res://glass.png\" id=\"1\"]\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"Bulb\" type=\"OmniLight3D\" parent=\".\"]\n\
+             light_projector = ExtResource(\"1\")\n\
              light_energy = 3.0\n\
              light_color = Color(1, 0, 0, 1)\n\
              omni_range = 7.0\n\
@@ -841,6 +848,10 @@ mod tests {
             Some(Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0)))
         );
         assert_eq!(got(&t, "Bulb", "light_energy"), None);
+        assert_eq!(
+            got(&t, "Bulb", "light_projector"),
+            Some(Variant::Str("res://glass.png".into()))
+        );
         assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
         assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
     }

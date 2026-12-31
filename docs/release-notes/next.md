@@ -26,6 +26,7 @@ Novedades para la próxima versión de Orbe.
 - **Juegos nítidos en pantallas de alta resolución.** Con tarjeta gráfica, un juego usa todos los píxeles de la pantalla, también en ventanas grandes, sin cambiar lo que se ve ni dónde.
 - **Reflejos de la escena.** Los suelos pulidos, el metal y el agua reflejan lo que se ve en la imagen (se activa en `WorldEnvironment`).
 - **Reflejos y luz de toda la sala.** Un nodo `ReflectionProbe` mira a su alrededor: el metal refleja también lo que queda fuera de la imagen, y una pared roja tiñe de rojo lo que tiene cerca. Su caja se ajusta arrastrando en la vista.
+- **Luces que proyectan una imagen.** Un foco o una bombilla lanza la imagen que elijas en «Proyecta»: una vidriera, una linterna o la sombra de una reja.
 - **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
 - **Partículas en movimiento al editar.** La vista muestra las partículas vivas, en 2D y 3D, mientras cambias sus ajustes; se pausan y se vuelven a empezar con dos botones.
 - **Cuadrículas 3D que se pintan.** Un `GridMap` tiene varias piezas (cubos, formas o modelos) y se pinta en la vista con pincel, rectángulo y relleno, piso a piso; las piezas se giran, tienen choques y un guion puede ponerlas y quitarlas mientras se juega.
@@ -55,6 +56,7 @@ Novedades para la próxima versión de Orbe.
 - **Sharp games on high-resolution screens.** With a graphics card, a game uses every pixel of the screen, in large windows too, without changing what is seen or where.
 - **Reflections of the scene.** Polished floors, metal and water mirror what the picture shows (turned on in `WorldEnvironment`).
 - **Reflections and light of the whole room.** A `ReflectionProbe` node looks around itself: metal also reflects what is out of the picture, and a red wall tints what stands by it. Its box is fitted by dragging in the view.
+- **Lights that throw a picture.** A spotlight or a bulb throws the image chosen in “Projects”: a stained glass window, a torch or the shadow of a grille.
 - **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.
 - **Particles move while you edit.** The view shows them alive, in 2D and 3D, as you change their settings; two buttons pause them and start them again.
 - **3D grids you can paint.** A `GridMap` holds several pieces (cubes, shapes or models) and is painted in the view with a brush, a rectangle and a fill, floor by floor; pieces turn, are solid, and a script can place and remove them during the game.

@@ -7,6 +7,7 @@ use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
+use crate::projector::Projector;
 use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
@@ -312,9 +313,16 @@ fn inside_csg(tree: &SceneTree, h: Handle<Node>) -> bool {
 }
 
 /// The light a light node shines, along its -Z axis and from its place.
-fn light_of(tree: &SceneTree, h: Handle<Node>, kind: &str, world: &Mat4) -> Option<Light> {
+fn light_of(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    kind: &str,
+    world: &Mat4,
+    models: &Models,
+) -> Option<Light> {
     let z = Vec3::new(world.cols[2][0], world.cols[2][1], world.cols[2][2]);
     let position = world.transform_point(Vec3::ZERO);
+    let side = |v: Vec3| world.transform_point(v) - position;
     let or = |key: &str, d: f32| float(tree, h, key).unwrap_or(d);
     let kind = match kind {
         "OmniLight3D" => LightKind::Point {
@@ -343,6 +351,13 @@ fn light_of(tree: &SceneTree, h: Handle<Node>, kind: &str, world: &Mat4) -> Opti
             Some(Variant::Bool(true))
         ),
         blur: or("shadow_blur", 1.0),
+        projector: named(tree, h, "light_projector", models)
+            .and_then(Model3d::picture_slide)
+            .map(|slide| Projector {
+                slide,
+                right: side(Vec3::X),
+                up: side(Vec3::Y),
+            }),
     })
 }
 
@@ -859,6 +874,7 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
                 [picture_of(tree, h), None]
             }
             Some("WorldEnvironment") => [string_of(tree, h, "sky_panorama"), None],
+            Some("OmniLight3D" | "SpotLight3D") => [string_of(tree, h, "light_projector"), None],
             // The shot it shows now and those it may change to.
             Some("AnimatedSprite3D") => {
                 shots.extend(orbe_render::picture_paths(tree, h));
@@ -1073,7 +1089,9 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
                 if scene.lights.len() < MAX_LIGHTS =>
             {
-                scene.lights.extend(light_of(tree, h, node.kind(), &world));
+                scene
+                    .lights
+                    .extend(light_of(tree, h, node.kind(), &world, models));
             }
             _ => {}
         }
@@ -1167,6 +1185,38 @@ mod tests {
             }
         );
         assert_eq!(s.lights[0].energy, 2.0);
+    }
+
+    #[test]
+    fn bulbs_and_spotlights_throw_the_picture_they_name() {
+        let (mut t, root) = tree();
+        for kind in ["OmniLight3D", "SpotLight3D", "DirectionalLight3D"] {
+            let light = t.add_child(root, kind, kind).unwrap();
+            t.set_property(light, "light_projector", Variant::Str("a.svg".into()))
+                .unwrap();
+        }
+        assert_eq!(model_paths(&t).into_iter().collect::<Vec<_>>(), ["a.svg"]);
+        // Without the picture they are plain lights.
+        assert!(build_scene3d(&t)
+            .lights
+            .iter()
+            .all(|l| l.projector.is_none()));
+        let svg = b"<svg xmlns='http://www.w3.org/2000/svg' width='4' height='2'/>";
+        let mut models = Models::default();
+        models.insert(
+            "a.svg",
+            Model3d::read(svg, &mut |_| Err(String::new())).unwrap(),
+        );
+        let lights = build_scene3d_with(&t, &models).lights;
+        let sizes: Vec<_> = lights[..2]
+            .iter()
+            .map(|l| l.projector.as_ref().unwrap().slide.size())
+            .collect();
+        assert_eq!(sizes, [(4, 2); 2]);
+        // It is made once, however often the scene is read.
+        let again = build_scene3d_with(&t, &models).lights;
+        let slide = |l: &Light| Arc::clone(&l.projector.as_ref().unwrap().slide);
+        assert!(Arc::ptr_eq(&slide(&lights[0]), &slide(&again[1])));
     }
 
     #[test]

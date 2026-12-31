@@ -85,6 +85,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             energy: 3.0,
             shadows: true,
             blur: 1.0,
+            projector: None,
         }],
         camera: Some(Camera3d {
             world,

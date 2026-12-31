@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Model files (`.glb`, `.gltf`) ready to draw, and the store a scene's meshes look them up in.
 
+use crate::projector::Slide;
 use crate::scene::Material;
 use crate::{mesh::Mesh, MeshError};
 use orbe_gltf::Root;
@@ -126,6 +127,8 @@ pub struct Model3d {
     pub warnings: Vec<String>,
     /// The picture of a picture model read as numbers, once something asks for it.
     data: OnceLock<Arc<Texture>>,
+    /// That picture as a light throws it, once one does.
+    slide: OnceLock<Arc<Slide>>,
 }
 
 /// Whether the bytes begin like a PNG, JPEG or SVG picture.
@@ -158,6 +161,13 @@ impl Model3d {
         }
         let made = Arc::new(picture.as_data().ok()?);
         Some(Arc::clone(self.data.get_or_init(|| made)))
+    }
+
+    /// That picture as a light throws it.
+    pub(crate) fn picture_slide(&self) -> Option<Arc<Slide>> {
+        let picture = self.picture_texture()?;
+        let made = self.slide.get_or_init(|| Arc::new(Slide::new(picture)));
+        Some(Arc::clone(made))
     }
 
     /// A flat, unlit picture as a model: one rectangle as many units wide and high as the picture
@@ -275,6 +285,7 @@ impl Model3d {
             rig: model.rig,
             warnings,
             data: OnceLock::new(),
+            slide: OnceLock::new(),
         })
     }
 }

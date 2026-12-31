@@ -709,6 +709,11 @@ fn content_of(scene: &Scene3d) -> u64 {
         sum.floats([light.color.r, light.color.g, light.color.b]);
         sum.floats([light.energy, light.blur]);
         light.shadows.hash(&mut sum.0);
+        if let Some(thrown) = &light.projector {
+            (Arc::as_ptr(&thrown.slide) as usize).hash(&mut sum.0);
+            sum.floats(components(thrown.right));
+            sum.floats(components(thrown.up));
+        }
     }
     let env = &scene.environment;
     sum.floats([scene.ambient.r, scene.ambient.g, scene.ambient.b]);

@@ -13,7 +13,7 @@ use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
     render3d, Blend, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Probe,
-    Probes, Scene3d, Skin, Sky, Tonemap, When, MAX_LIGHTS,
+    Probes, Projector, Scene3d, Skin, Sky, Slide, Tonemap, When, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -352,7 +352,7 @@ fn hostile_scenes_are_drawn_or_refused_without_panicking() {
     gpu.render3d(&broken, 16, 16, CLEAR).unwrap();
     // Lights past the limit are left out, and a card is not asked for more maps than it has.
     let mut bright = scene();
-    bright.lights = vec![bright.lights[0]; MAX_LIGHTS + 1];
+    bright.lights = vec![bright.lights[0].clone(); MAX_LIGHTS + 1];
     for light in &mut bright.lights {
         light.shadows = true;
     }
@@ -399,8 +399,9 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
             energy: 6.0,
             shadows: true,
             blur: 2.0,
+            projector: None,
         };
-        scene.lights = vec![light];
+        scene.lights = vec![light.clone()];
         let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
         let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
         let share = differing(&reference, &drawn, 4);
@@ -409,13 +410,76 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
         scene.lights = vec![Light {
             shadows: false,
             blur: 1.0,
-            ..light
+            ..light.clone()
         }];
         let open = render3d(&scene, 160, 120, CLEAR).unwrap();
         assert!(differing(&reference, &open, 8) > 0.01, "{kind:?}");
     }
     // A scene that stops casting after one that did still draws.
     gpu.render3d(&scene, 64, 48, CLEAR).unwrap();
+}
+
+/// Lights that throw pictures of several sizes, turned and through a hole, over the scene.
+#[test]
+fn thrown_pictures_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let window = |across: u32, down: u32| {
+        let texels: Vec<u8> = (0..across * down)
+            .flat_map(|i| {
+                let (x, y) = (i % across, i / across);
+                let (r, g) = (x * 255 / across, y * 255 / down);
+                [r as u8, g as u8, 200, if x == y { 0 } else { 255 }]
+            })
+            .collect();
+        Arc::new(Slide::new(
+            &Texture::from_rgba8(across, down, &texels).unwrap(),
+        ))
+    };
+    let slides = [window(5, 3), window(9, 24), window(700, 40)];
+    let turned = (Vec3::new(0.8, 0.0, 0.6), Vec3::new(-0.6, 0.0, 0.8));
+    let light = |kind, slide: &Arc<Slide>, (right, up)| Light {
+        kind,
+        color: Color::new(1.0, 1.0, 1.0, 1.0),
+        energy: 6.0,
+        shadows: true,
+        blur: 1.0,
+        projector: Some(Projector {
+            slide: Arc::clone(slide),
+            right,
+            up,
+        }),
+    };
+    let spot = LightKind::Spot {
+        position: Vec3::new(0.5, 4.0, -3.0),
+        direction: -Vec3::Y,
+        range: 15.0,
+        attenuation: 1.0,
+        angle: 0.6,
+        angle_attenuation: 1.0,
+    };
+    let bulb = LightKind::Point {
+        position: Vec3::new(-0.5, 2.0, -1.5),
+        range: 12.0,
+        attenuation: 1.0,
+    };
+    let mut scene = scene();
+    let plain = render3d(&scene, 160, 120, CLEAR).unwrap();
+    for lights in [
+        vec![light(spot, &slides[0], turned)],
+        vec![light(bulb, &slides[1], (Vec3::X, Vec3::Y))],
+        vec![
+            light(bulb, &slides[2], (Vec3::Z, Vec3::Y)),
+            light(spot, &slides[1], turned),
+            light(spot, &slides[0], (Vec3::X, -Vec3::Z)),
+        ],
+    ] {
+        scene.lights = lights;
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.01, "{share} of the pixels differ");
+        assert!(differing(&reference, &plain, 8) > 0.05);
+    }
 }
 
 /// A sun over a scene that reaches far, which takes several views, over shiny things that show
@@ -448,6 +512,7 @@ fn far_reaching_shadows_and_reflections_match_the_processor() {
         energy: 2.0,
         shadows: true,
         blur: 1.0,
+        projector: None,
     }];
     assert!(orbe_render3d::rig(&scene, 4.0 / 3.0).views.len() > 1);
     for roughness in [0.0, 0.1, 0.4, 0.75, 1.0] {
