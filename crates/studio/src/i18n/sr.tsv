@@ -62,6 +62,7 @@ Already running (s)	Већ ради (с)
 Always	Увек
 Always (Slow)	Увек (споро)
 Always Show	Увек прикажи
+Always the same	Увек исто
 Ambient light	Амбијентално светло
 Amount	Количина
 An app, in a zip	Апликација у zip-у
@@ -221,6 +222,7 @@ Continue	Настави
 Convex solid	Конвексно тело
 Conveyor	Транспортна трака
 Copy	Копирај
+Corner	Угао
 Corners	Углови
 Corridorfunnel	Corridorfunnel
 Could not start the export	Извоз није могао да почне
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (брзо)
 FSR 2.2 (Slow)	FSR 2.2 (споро)
 FXAA (Fast)	FXAA (брзо)
 Fade in and out	Улаз и излаз
+Fades	Нестаје
 Fades with distance	Слаби са удаљеношћу
 Far	Далеко
 Field of view	Видно поље
@@ -397,6 +400,7 @@ Grid	Мрежа
 Grounded	На поду
 Group name	Назив групе
 Groups	Групе
+Grows	Расте
 HCenter Wide	Централно водоравно, широко
 Half size	Половина величине
 Hears here	Слуша одавде
@@ -483,6 +487,7 @@ Left to Right	Слева надесно
 Left-to-Right	Слева надесно
 Length	Дужина
 Let a held game go on	Пусти заустављену игру
+Level	Равно
 Lifetime	Трајање
 Light	Светло
 Light Only	Само светло
@@ -868,6 +873,7 @@ Subtraction	Одузимање
 Surface	Површина
 Surround	Окружење
 Swap the docks	Замени панеле
+Swells and fades	Расте па нестаје
 Swing	Љуљање
 Swirl size	Величина вртлога
 System	Систем

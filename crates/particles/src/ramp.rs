@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! What changes over a particle's life: a `color_ramp` (and a `color_initial_ramp` picked from
-//! at birth), a list of colours spread evenly or a dictionary of `offsets` and `colors`; and
-//! curves such as `scale_amount_curve`, lists of points from age 0 to 1 joined by straight lines.
+//! at birth), a list of colours spread evenly or a dictionary of `offsets` and `colors`.
 
 use orbe_core::{Handle, Variant};
-use orbe_math::{Color, Vec2};
+use orbe_math::Color;
 use orbe_scene::{Node, SceneTree};
 
 /// Most stops or points that are read.
@@ -70,57 +69,6 @@ impl Ramp {
             (Some(&(_, only)), None) | (None, Some(&(_, only))) => only,
             (None, None) => Color::new(1.0, 1.0, 1.0, 1.0),
         }
-    }
-}
-
-/// A factor over a particle's life.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(crate) struct Curve(Vec<Vec2>);
-
-impl Curve {
-    pub(crate) fn read(tree: &SceneTree, h: Handle<Node>, key: &str) -> Curve {
-        let mut points: Vec<Vec2> = match tree.property(h, key) {
-            Some(Variant::Array(all)) => all
-                .iter()
-                .take(MAX_STOPS)
-                .filter_map(|v| match v {
-                    Variant::Vec2(p) if p.is_finite() => Some(*p),
-                    _ => None,
-                })
-                .collect(),
-            _ => Vec::new(),
-        };
-        points.sort_by(|a, b| a.x.total_cmp(&b.x));
-        Curve(points)
-    }
-
-    /// The factor at `t`, 1 when there is no curve.
-    pub(crate) fn at(&self, t: f32) -> f32 {
-        let after = self.0.iter().position(|p| p.x > t);
-        let before = after.unwrap_or(self.0.len()).checked_sub(1);
-        match (
-            before.and_then(|i| self.0.get(i)),
-            after.and_then(|i| self.0.get(i)),
-        ) {
-            (Some(a), Some(b)) => a.y + (b.y - a.y) * (t - a.x) / (b.x - a.x),
-            (Some(only), None) | (None, Some(only)) => only.y,
-            (None, None) => 1.0,
-        }
-        .clamp(-1000.0, 1000.0)
-    }
-
-    pub(crate) fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    /// The mean of the factor from birth to `t`.
-    pub(crate) fn mean(&self, t: f32) -> f32 {
-        const PARTS: u8 = 16;
-        if self.0.is_empty() {
-            return 1.0;
-        }
-        let middle = |i: u8| (f32::from(i) + 0.5) / f32::from(PARTS) * t;
-        (0..PARTS).map(|i| self.at(middle(i))).sum::<f32>() / f32::from(PARTS)
     }
 }
 

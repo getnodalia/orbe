@@ -1036,7 +1036,7 @@ mod tests {
         assert_eq!(got("process_material"), None);
         assert_eq!(got("radial_accel_min"), Some(Variant::Float(-4.0)));
         assert_eq!(got("collision_mode"), Some(Variant::Int(1)));
-        assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 9));
+        assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 2));
     }
 
     #[test]

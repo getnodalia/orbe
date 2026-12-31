@@ -62,6 +62,7 @@ Already running (s)	Jo käynnissä (s)
 Always	Aina
 Always (Slow)	Aina (hidas)
 Always Show	Näytä aina
+Always the same	Aina sama
 Ambient light	Ympäristövalo
 Amount	Määrä
 An app, in a zip	Sovellus zip-tiedostossa
@@ -221,6 +222,7 @@ Continue	Jatka
 Convex solid	Kupera runko
 Conveyor	Kuljetin
 Copy	Kopioi
+Corner	Kulma
 Corners	Kulmat
 Corridorfunnel	Corridorfunnel
 Could not start the export	Vientiä ei voitu käynnistää
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (nopea)
 FSR 2.2 (Slow)	FSR 2.2 (hidas)
 FXAA (Fast)	FXAA (nopea)
 Fade in and out	Nousu ja lasku
+Fades	Häipyy
 Fades with distance	Heikkenee etäisyyden mukaan
 Far	Kaukainen
 Field of view	Näkökenttä
@@ -397,6 +400,7 @@ Grid	Ruudukko
 Grounded	Maassa
 Group name	Ryhmän nimi
 Groups	Ryhmät
+Grows	Kasvaa
 HCenter Wide	Keskitetty vaakasuunnassa leveä
 Half size	Puolikas koko
 Hears here	Kuulee täältä
@@ -483,6 +487,7 @@ Left to Right	Vasemmalta oikealle
 Left-to-Right	Vasemmalta oikealle
 Length	Pituus
 Let a held game go on	Päästä pysäytetty peli jatkamaan
+Level	Vaaka
 Lifetime	Elinikä
 Light	Valo
 Light Only	Vain valo
@@ -868,6 +873,7 @@ Subtraction	Vähennyslasku
 Surface	Pinta
 Surround	Ympäröi
 Swap the docks	Vaihda paneelit päittäin
+Swells and fades	Kasvaa ja häipyy
 Swing	Heilahdus
 Swirl size	Pyörteen koko
 System	Järjestelmä

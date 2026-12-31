@@ -62,6 +62,7 @@ Already running (s)	已執行（秒）
 Always	總是
 Always (Slow)	總是（慢）
 Always Show	總是顯示
+Always the same	始終不變
 Ambient light	環境光
 Amount	數量
 An app, in a zip	zip 中的應用程式
@@ -221,6 +222,7 @@ Continue	繼續
 Convex solid	凸面實體
 Conveyor	輸送帶
 Copy	複製
+Corner	轉角
 Corners	四角
 Corridorfunnel	Corridorfunnel
 Could not start the export	無法開始匯出
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0（快）
 FSR 2.2 (Slow)	FSR 2.2（慢）
 FXAA (Fast)	FXAA（快）
 Fade in and out	淡入淡出
+Fades	淡出
 Fades with distance	隨距離減弱
 Far	遠
 Field of view	視野
@@ -397,6 +400,7 @@ Grid	網格
 Grounded	落地
 Group name	群組名稱
 Groups	群組
+Grows	變大
 HCenter Wide	水平置中，寬
 Half size	一半大小
 Hears here	在此收聽
@@ -483,6 +487,7 @@ Left to Right	由左至右
 Left-to-Right	由左至右
 Length	長度
 Let a held game go on	讓停住的遊戲繼續
+Level	水平
 Lifetime	生命週期
 Light	光源
 Light Only	僅光源
@@ -868,6 +873,7 @@ Subtraction	減法
 Surface	表面
 Surround	環境
 Swap the docks	交換兩側面板
+Swells and fades	變大後淡出
 Swing	擺動
 Swirl size	漩渦大小
 System	系統

@@ -62,6 +62,7 @@ Already running (s)	כבר פועל (שנ׳)
 Always	תמיד
 Always (Slow)	תמיד (איטי)
 Always Show	הצג תמיד
+Always the same	תמיד אותו דבר
 Ambient light	אור סביבתי
 Amount	כמות
 An app, in a zip	אפליקציה בתוך zip
@@ -221,6 +222,7 @@ Continue	המשך
 Convex solid	גוף קמור
 Conveyor	מסוע
 Copy	העתקה
+Corner	פינה
 Corners	פינות
 Corridorfunnel	Corridorfunnel
 Could not start the export	לא ניתן להתחיל את הייצוא
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (מהיר)
 FSR 2.2 (Slow)	FSR 2.2 (איטי)
 FXAA (Fast)	FXAA (מהיר)
 Fade in and out	כניסה ויציאה
+Fades	דועך
 Fades with distance	נחלש עם המרחק
 Far	רחוק
 Field of view	שדה ראייה
@@ -397,6 +400,7 @@ Grid	רשת
 Grounded	על הקרקע
 Group name	שם הקבוצה
 Groups	קבוצות
+Grows	גדל
 HCenter Wide	מרכז אופקי רחב
 Half size	חצי גודל
 Hears here	שומע מכאן
@@ -483,6 +487,7 @@ Left to Right	משמאל לימין
 Left-to-Right	משמאל לימין
 Length	אורך
 Let a held game go on	תן למשחק העצור להמשיך
+Level	מאוזן
 Lifetime	משך חיים
 Light	אור
 Light Only	אור בלבד
@@ -868,6 +873,7 @@ Subtraction	חיסור
 Surface	משטח
 Surround	הקפה
 Swap the docks	החלפת צדדים בין הלוחות
+Swells and fades	גדל ודועך
 Swing	נדנוד
 Swirl size	גודל המערבולת
 System	מערכת

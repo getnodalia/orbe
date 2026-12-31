@@ -2,14 +2,14 @@
 //! An emitter's settings, and its particles at a moment, as a pure function of time. The flat and
 //! the 3D emitters fly the same way: a flat one stays at `z = 0`.
 
-use orbe_core::Handle;
+use orbe_core::{Curve, Handle};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::{Node, SceneTree};
 
 use crate::chain::{births, Birth};
 use crate::flight::{Flight, Flown, Launch};
 use crate::path::Path;
-use crate::ramp::{shifted, tint, Curve, Ramp};
+use crate::ramp::{shifted, tint, Ramp};
 use crate::source::{points, Source, Spot};
 use crate::swirl::Swirl;
 use crate::{color, flag, is_2d, is_3d, lerp, num, rand, vec2, vec3};
@@ -50,7 +50,7 @@ impl Varied {
         Varied {
             low: num(tree, h, &format!("{name}_min"), default) as f32,
             high: num(tree, h, &format!("{name}_max"), default) as f32,
-            curve: Curve::read(tree, h, &format!("{name}_curve")),
+            curve: Curve::read(tree.property(h, &format!("{name}_curve"))),
         }
     }
 

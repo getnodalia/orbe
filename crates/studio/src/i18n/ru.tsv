@@ -62,6 +62,7 @@ Already running (s)	Уже работает (с)
 Always	Всегда
 Always (Slow)	Всегда (медленно)
 Always Show	Всегда показывать
+Always the same	Всегда одинаково
 Ambient light	Фоновое освещение
 Amount	Количество
 An app, in a zip	Приложение в zip
@@ -221,6 +222,7 @@ Continue	Продолжить
 Convex solid	Выпуклое тело
 Conveyor	Конвейер
 Copy	Копировать
+Corner	Угол
 Corners	Углы
 Corridorfunnel	Corridorfunnel
 Could not start the export	Не удалось начать экспорт
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (быстро)
 FSR 2.2 (Slow)	FSR 2.2 (медленно)
 FXAA (Fast)	FXAA (быстро)
 Fade in and out	Появление и уход
+Fades	Затухает
 Fades with distance	Слабеет с расстоянием
 Far	Дальний
 Field of view	Поле зрения
@@ -397,6 +400,7 @@ Grid	Сетка
 Grounded	На земле
 Group name	Имя группы
 Groups	Группы
+Grows	Растёт
 HCenter Wide	Широко по центру по горизонтали
 Half size	Половина размера
 Hears here	Слышит отсюда
@@ -483,6 +487,7 @@ Left to Right	Слева направо
 Left-to-Right	Слева направо
 Length	Длина
 Let a held game go on	Продолжить остановленную игру
+Level	Ровно
 Lifetime	Время жизни
 Light	Свет
 Light Only	Только свет
@@ -868,6 +873,7 @@ Subtraction	Вычитание
 Surface	Поверхность
 Surround	Окружение
 Swap the docks	Поменять панели местами
+Swells and fades	Растёт и затухает
 Swing	Качание
 Swirl size	Размер вихря
 System	Система

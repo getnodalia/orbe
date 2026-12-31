@@ -62,6 +62,7 @@ Already running (s)	Já em andamento (s)
 Always	Sempre
 Always (Slow)	Sempre (Lento)
 Always Show	Sempre mostrar
+Always the same	Sempre igual
 Ambient light	Luz ambiente
 Amount	Quantidade
 An app, in a zip	Um app, dentro de um zip
@@ -221,6 +222,7 @@ Continue	Continuar
 Convex solid	Sólido convexo
 Conveyor	Esteira
 Copy	Copiar
+Corner	Canto
 Corners	Cantos
 Corridorfunnel	Corridorfunnel
 Could not start the export	Não foi possível iniciar a exportação
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (Rápido)
 FSR 2.2 (Slow)	FSR 2.2 (Lento)
 FXAA (Fast)	FXAA (Rápido)
 Fade in and out	Entrada e saída
+Fades	Some aos poucos
 Fades with distance	Enfraquece com a distância
 Far	Longe
 Field of view	Campo de visão
@@ -397,6 +400,7 @@ Grid	Grade
 Grounded	No chão
 Group name	Nome do grupo
 Groups	Grupos
+Grows	Cresce
 HCenter Wide	Centro largo horizontal
 Half size	Metade do tamanho
 Hears here	Ouve daqui
@@ -483,6 +487,7 @@ Left to Right	Da esquerda para a direita
 Left-to-Right	Da esquerda para a direita
 Length	Comprimento
 Let a held game go on	Deixar o jogo parado continuar
+Level	Plano
 Lifetime	Tempo de vida
 Light	Luz
 Light Only	Somente luz
@@ -868,6 +873,7 @@ Subtraction	Subtração
 Surface	Superfície
 Surround	Surround
 Swap the docks	Trocar os painéis
+Swells and fades	Cresce e some
 Swing	Balançar
 Swirl size	Tamanho do giro
 System	Sistema

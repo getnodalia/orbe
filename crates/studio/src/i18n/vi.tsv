@@ -62,6 +62,7 @@ Already running (s)	Đã chạy sẵn (s)
 Always	Luôn luôn
 Always (Slow)	Luôn luôn (Chậm)
 Always Show	Luôn hiển thị
+Always the same	Luôn như nhau
 Ambient light	Ánh sáng môi trường
 Amount	Số lượng
 An app, in a zip	Một ứng dụng trong tệp zip
@@ -221,6 +222,7 @@ Continue	Tiếp tục
 Convex solid	Khối lồi
 Conveyor	Băng chuyền
 Copy	Sao chép
+Corner	Góc
 Corners	Các góc
 Corridorfunnel	Corridorfunnel
 Could not start the export	Không thể bắt đầu xuất
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (Nhanh)
 FSR 2.2 (Slow)	FSR 2.2 (Chậm)
 FXAA (Fast)	FXAA (Nhanh)
 Fade in and out	Hiện và mờ dần
+Fades	Mờ dần
 Fades with distance	Yếu dần theo khoảng cách
 Far	Xa
 Field of view	Góc nhìn
@@ -397,6 +400,7 @@ Grid	Lưới
 Grounded	Trên mặt đất
 Group name	Tên nhóm
 Groups	Nhóm
+Grows	Lớn dần
 HCenter Wide	Giữa ngang, rộng
 Half size	Nửa kích thước
 Hears here	Nghe tại đây
@@ -483,6 +487,7 @@ Left to Right	Từ trái sang phải
 Left-to-Right	Trái sang phải
 Length	Độ dài
 Let a held game go on	Cho trò chơi đang dừng chạy tiếp
+Level	Nằm ngang
 Lifetime	Vòng đời
 Light	Ánh sáng
 Light Only	Chỉ ánh sáng
@@ -868,6 +873,7 @@ Subtraction	Phép trừ
 Surface	Bề mặt
 Surround	Xung quanh
 Swap the docks	Đổi chỗ hai bảng
+Swells and fades	Lớn dần rồi mờ dần
 Swing	Đung đưa
 Swirl size	Cỡ xoáy
 System	Hệ thống

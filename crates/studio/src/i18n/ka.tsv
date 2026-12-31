@@ -62,6 +62,7 @@ Already running (s)	უკვე მუშაობს (წმ)
 Always	ყოველთვის
 Always (Slow)	ყოველთვის (ნელი)
 Always Show	ყოველთვის ჩვენება
+Always the same	ყოველთვის ერთნაირი
 Ambient light	გარემო განათება
 Amount	რაოდენობა
 An app, in a zip	აპი zip-ში
@@ -221,6 +222,7 @@ Continue	გაგრძელება
 Convex solid	ამოზნექილი მყარი
 Conveyor	კონვეიერი
 Copy	კოპირება
+Corner	კუთხე
 Corners	კუთხეები
 Corridorfunnel	Corridorfunnel
 Could not start the export	ექსპორტის დაწყება ვერ მოხერხდა
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (სწრაფი)
 FSR 2.2 (Slow)	FSR 2.2 (ნელი)
 FXAA (Fast)	FXAA (სწრაფი)
 Fade in and out	გამოჩენა და გაქრობა
+Fades	ქრება
 Fades with distance	სუსტდება მანძილთან ერთად
 Far	შორი
 Field of view	ხედვის კუთხე
@@ -397,6 +400,7 @@ Grid	ბადე
 Grounded	მიწაზე მდგარი
 Group name	ჯგუფის სახელი
 Groups	ჯგუფები
+Grows	იზრდება
 HCenter Wide	ჰორიზონტალურად ცენტრში, განიერი
 Half size	ნახევარი ზომა
 Hears here	აქედან ისმენს
@@ -483,6 +487,7 @@ Left to Right	მარცხნიდან მარჯვნივ
 Left-to-Right	მარცხნიდან მარჯვნივ
 Length	სიგრძე
 Let a held game go on	შეჩერებული თამაშის გაგრძელება
+Level	ჰორიზონტალური
 Lifetime	სიცოცხლის ხანგრძლივობა
 Light	სინათლე
 Light Only	მხოლოდ სინათლე
@@ -868,6 +873,7 @@ Subtraction	გამოკლება
 Surface	ზედაპირი
 Surround	გარშემო
 Swap the docks	პანელების გაცვლა
+Swells and fades	იზრდება და ქრება
 Swing	ქანაობა
 Swirl size	მორევის ზომა
 System	სისტემა

@@ -62,6 +62,7 @@ Already running (s)	تعمل مسبقًا (ث)
 Always	دائمًا
 Always (Slow)	دائمًا (بطيء)
 Always Show	عرض دائمًا
+Always the same	ثابت دائمًا
 Ambient light	الإضاءة المحيطة
 Amount	المقدار
 An app, in a zip	تطبيق داخل ملف zip
@@ -221,6 +222,7 @@ Continue	متابعة
 Convex solid	مجسم محدب
 Conveyor	ناقل
 Copy	نسخ
+Corner	زاوية
 Corners	الزوايا
 Corridorfunnel	Corridorfunnel
 Could not start the export	تعذّر بدء التصدير
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (سريع)
 FSR 2.2 (Slow)	FSR 2.2 (بطيء)
 FXAA (Fast)	FXAA (سريع)
 Fade in and out	ظهور وتلاشٍ
+Fades	يتلاشى
 Fades with distance	يضعف مع المسافة
 Far	بعيد
 Field of view	مجال الرؤية
@@ -397,6 +400,7 @@ Grid	شبكة
 Grounded	على الأرض
 Group name	اسم المجموعة
 Groups	المجموعات
+Grows	ينمو
 HCenter Wide	منتصف أفقي عريض
 Half size	نصف الحجم
 Hears here	يُسمع من هنا
@@ -483,6 +487,7 @@ Left to Right	من اليسار إلى اليمين
 Left-to-Right	من اليسار إلى اليمين
 Length	الطول
 Let a held game go on	دع اللعبة الموقوفة تتابع
+Level	مستوٍ
 Lifetime	مدة الحياة
 Light	ضوء
 Light Only	الضوء فقط
@@ -868,6 +873,7 @@ Subtraction	الطرح
 Surface	السطح
 Surround	محيط
 Swap the docks	تبديل اللوحتين
+Swells and fades	ينمو ثم يتلاشى
 Swing	تأرجح
 Swirl size	حجم الدوامة
 System	النظام

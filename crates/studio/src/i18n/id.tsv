@@ -62,6 +62,7 @@ Already running (s)	Sudah berjalan (d)
 Always	Selalu
 Always (Slow)	Selalu (Lambat)
 Always Show	Selalu tampilkan
+Always the same	Selalu sama
 Ambient light	Cahaya ambien
 Amount	Jumlah
 An app, in a zip	Aplikasi, dalam zip
@@ -221,6 +222,7 @@ Continue	Lanjutkan
 Convex solid	Padat cembung
 Conveyor	Konveyor
 Copy	Salin
+Corner	Sudut
 Corners	Sudut
 Corridorfunnel	Corridorfunnel
 Could not start the export	Tidak dapat memulai ekspor
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (Cepat)
 FSR 2.2 (Slow)	FSR 2.2 (Lambat)
 FXAA (Fast)	FXAA (Cepat)
 Fade in and out	Muncul dan pudar
+Fades	Memudar
 Fades with distance	Memudar menurut jarak
 Far	Jauh
 Field of view	Sudut pandang
@@ -397,6 +400,7 @@ Grid	Kisi
 Grounded	Menapak
 Group name	Nama grup
 Groups	Grup
+Grows	Membesar
 HCenter Wide	Tengah horizontal lebar
 Half size	Setengah ukuran
 Hears here	Mendengar dari sini
@@ -483,6 +487,7 @@ Left to Right	Kiri ke kanan
 Left-to-Right	Kiri ke kanan
 Length	Panjang
 Let a held game go on	Lanjutkan permainan yang tertahan
+Level	Datar
 Lifetime	Masa hidup
 Light	Cahaya
 Light Only	Cahaya saja
@@ -868,6 +873,7 @@ Subtraction	Pengurangan
 Surface	Permukaan
 Surround	Surround
 Swap the docks	Tukar panel
+Swells and fades	Membesar lalu memudar
 Swing	Ayun
 Swirl size	Ukuran pusaran
 System	Sistem

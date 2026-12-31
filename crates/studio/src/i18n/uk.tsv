@@ -62,6 +62,7 @@ Already running (s)	Уже працює (с)
 Always	Завжди
 Always (Slow)	Завжди (повільно)
 Always Show	Завжди показувати
+Always the same	Завжди однаково
 Ambient light	Фонове світло
 Amount	Кількість
 An app, in a zip	Застосунок у zip
@@ -221,6 +222,7 @@ Continue	Продовжити
 Convex solid	Опуклий суцільний
 Conveyor	Конвеєр
 Copy	Копіювати
+Corner	Кут
 Corners	Кути
 Corridorfunnel	Corridorfunnel
 Could not start the export	Не вдалося почати експорт
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (швидко)
 FSR 2.2 (Slow)	FSR 2.2 (повільно)
 FXAA (Fast)	FXAA (швидко)
 Fade in and out	Поява і зникнення
+Fades	Згасає
 Fades with distance	Слабшає з відстанню
 Far	Далекий
 Field of view	Поле зору
@@ -397,6 +400,7 @@ Grid	Сітка
 Grounded	На землі
 Group name	Назва групи
 Groups	Групи
+Grows	Росте
 HCenter Wide	По центру горизонтально, широко
 Half size	Половина розміру
 Hears here	Чує звідси
@@ -483,6 +487,7 @@ Left to Right	Зліва направо
 Left-to-Right	Зліва направо
 Length	Довжина
 Let a held game go on	Продовжити зупинену гру
+Level	Рівно
 Lifetime	Час життя
 Light	Світло
 Light Only	Лише світло
@@ -868,6 +873,7 @@ Subtraction	Віднімання
 Surface	Поверхня
 Surround	Оточення
 Swap the docks	Поміняти панелі місцями
+Swells and fades	Росте й згасає
 Swing	Гойдання
 Swirl size	Розмір вихору
 System	Система

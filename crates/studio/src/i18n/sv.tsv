@@ -62,6 +62,7 @@ Already running (s)	Redan igång (s)
 Always	Alltid
 Always (Slow)	Alltid (långsam)
 Always Show	Visa alltid
+Always the same	Alltid lika
 Ambient light	Omgivningsljus
 Amount	Mängd
 An app, in a zip	En app i en zip
@@ -221,6 +222,7 @@ Continue	Fortsätt
 Convex solid	Konvext fast ämne
 Conveyor	Transportband
 Copy	Kopiera
+Corner	Hörn
 Corners	Hörn
 Corridorfunnel	Corridorfunnel
 Could not start the export	Det gick inte att starta exporten
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (snabb)
 FSR 2.2 (Slow)	FSR 2.2 (långsam)
 FXAA (Fast)	FXAA (snabb)
 Fade in and out	In- och uttoning
+Fades	Tonar ut
 Fades with distance	Avtar med avståndet
 Far	Avlägsen
 Field of view	Synfält
@@ -397,6 +400,7 @@ Grid	Rutnät
 Grounded	På marken
 Group name	Gruppnamn
 Groups	Grupper
+Grows	Växer
 HCenter Wide	Mitten horisontellt, bred
 Half size	Halv storlek
 Hears here	Hör härifrån
@@ -483,6 +487,7 @@ Left to Right	Vänster till höger
 Left-to-Right	Vänster-till-höger
 Length	Längd
 Let a held game go on	Låt ett stoppat spel fortsätta
+Level	Vågrät
 Lifetime	Livslängd
 Light	Ljus
 Light Only	Endast ljus
@@ -868,6 +873,7 @@ Subtraction	Subtraktion
 Surface	Yta
 Surround	Omgivning
 Swap the docks	Byt plats på panelerna
+Swells and fades	Växer och tonar ut
 Swing	Gunga
 Swirl size	Virvelstorlek
 System	System

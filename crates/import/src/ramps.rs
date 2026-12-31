@@ -3,11 +3,8 @@
 
 use crate::bodies::{used, Resources};
 use crate::import::SubResource;
-use orbe_core::Variant;
-use orbe_math::Vec2;
+use orbe_core::{Curve, Knot, Variant};
 
-/// Straight pieces each curved stretch is cut into.
-const PIECES: u8 = 8;
 /// Most stops or points that are read.
 const MOST: usize = 256;
 
@@ -94,42 +91,24 @@ fn curve(resource: &SubResource) -> Option<Variant> {
         Some(Variant::Int(i)) => *i as f32,
         _ => 0.0,
     };
-    let mut out: Vec<Variant> = Vec::new();
-    let mut before: Option<(Vec2, f32)> = None;
-    for knot in data.as_chunks::<5>().0.iter().take(MOST) {
+    let knots = data.as_chunks::<5>().0.iter().take(MOST).map(|knot| {
         let Some(Variant::Vec2(at)) = knot.first() else {
             return None;
         };
-        let at = *at;
-        match before {
-            None => out.push(Variant::Vec2(at)),
-            Some((from, leaving)) => {
-                let third = (at.x - from.x) / 3.0;
-                let (a, b) = (from.y + leaving * third, at.y - slope(knot.get(1)) * third);
-                for i in 1..=PIECES {
-                    let t = f32::from(i) / f32::from(PIECES);
-                    let s = 1.0 - t;
-                    let y = from.y * (s * s * s)
-                        + a * (3.0 * s * s * t)
-                        + b * (3.0 * s * t * t)
-                        + at.y * (t * t * t);
-                    out.push(Variant::Vec2(Vec2::new(from.x + (at.x - from.x) * t, y)));
-                }
-            }
-        }
-        before = Some((at, slope(knot.get(2))));
-        if out.len() >= MOST {
-            break;
-        }
-    }
-    out.truncate(MOST);
-    Some(Variant::Array(out))
+        let (into, out) = (slope(knot.get(1)), slope(knot.get(2)));
+        Some(Knot {
+            at: *at,
+            into: Some(into),
+            out: Some(out),
+        })
+    });
+    Some(Curve::new(knots.collect::<Option<_>>()?).write())
 }
 
 #[cfg(test)]
 mod tests {
     use crate::{import_scene, resources_to_properties};
-    use orbe_core::Variant;
+    use orbe_core::{Curve, Variant};
 
     #[test]
     fn the_gradient_and_curve_of_particles_become_lists() {
@@ -139,7 +118,7 @@ mod tests {
              offsets = PackedFloat32Array(0, 0.8, 1)\n\
              colors = PackedColorArray(1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0)\n\
              [sub_resource type=\"Curve\" id=\"c\"]\n\
-             _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]\n\
+             _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]\n\
              point_count = 2\n\
              [node name=\"Root\" type=\"Node\"]\n\
              [node name=\"P\" type=\"CPUParticles2D\" parent=\".\"]\n\
@@ -154,13 +133,11 @@ mod tests {
             t.property(p, "color_ramp"),
             Some(Variant::Dict(_))
         ));
-        let Some(Variant::Array(points)) = t.property(p, "scale_amount_curve") else {
-            panic!("no curve");
+        let curve = Curve::read(t.property(p, "scale_amount_curve"));
+        let [first, last] = curve.knots() else {
+            panic!("not its two points: {curve:?}");
         };
-        assert_eq!(points.len(), 9);
-        let Some(Variant::Vec2(middle)) = points.get(4) else {
-            panic!("no point");
-        };
-        assert!((middle.x - 0.5).abs() < 1.0e-4 && (middle.y - 0.5).abs() < 1.0e-4);
+        assert_eq!((first.out, last.into), (Some(0.0), Some(-2.0)));
+        assert!((curve.at(0.5) - 0.75).abs() < 1.0e-4, "{}", curve.at(0.5));
     }
 }

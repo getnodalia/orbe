@@ -62,6 +62,7 @@ Already running (s)	Już działa (s)
 Always	Zawsze
 Always (Slow)	Zawsze (wolno)
 Always Show	Zawsze pokazuj
+Always the same	Zawsze tak samo
 Ambient light	Światło otoczenia
 Amount	Ilość
 An app, in a zip	Aplikacja w pliku zip
@@ -221,6 +222,7 @@ Continue	Kontynuuj
 Convex solid	Wypukła bryła
 Conveyor	Przenośnik
 Copy	Kopiuj
+Corner	Narożnik
 Corners	Rogi
 Corridorfunnel	Corridorfunnel
 Could not start the export	Nie udało się rozpocząć eksportu
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (szybki)
 FSR 2.2 (Slow)	FSR 2.2 (wolny)
 FXAA (Fast)	FXAA (szybki)
 Fade in and out	Wejście i wyjście
+Fades	Zanika
 Fades with distance	Słabnie z odległością
 Far	Daleko
 Field of view	Pole widzenia
@@ -397,6 +400,7 @@ Grid	Siatka
 Grounded	Na ziemi
 Group name	Nazwa grupy
 Groups	Grupy
+Grows	Rośnie
 HCenter Wide	Środek szeroki poziomo
 Half size	Połowa rozmiaru
 Hears here	Słyszy stąd
@@ -483,6 +487,7 @@ Left to Right	Od lewej do prawej
 Left-to-Right	Od lewej do prawej
 Length	Długość
 Let a held game go on	Wznów zatrzymaną grę
+Level	Poziomo
 Lifetime	Czas życia
 Light	Światło
 Light Only	Tylko światło
@@ -868,6 +873,7 @@ Subtraction	Odejmowanie
 Surface	Powierzchnia
 Surround	Dźwięk przestrzenny
 Swap the docks	Zamień panele
+Swells and fades	Rośnie i zanika
 Swing	Wahadło
 Swirl size	Rozmiar wiru
 System	System

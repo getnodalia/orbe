@@ -62,6 +62,7 @@ Already running (s)	Már fut (s)
 Always	Mindig
 Always (Slow)	Mindig (lassú)
 Always Show	Mindig mutat
+Always the same	Mindig azonos
 Ambient light	Környezeti fény
 Amount	Mennyiség
 An app, in a zip	Egy alkalmazás zipben
@@ -221,6 +222,7 @@ Continue	Folytatás
 Convex solid	Konvex test
 Conveyor	Szállítószalag
 Copy	Másolás
+Corner	Sarok
 Corners	Sarkok
 Corridorfunnel	Corridorfunnel
 Could not start the export	Az exportálás nem indítható el
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (gyors)
 FSR 2.2 (Slow)	FSR 2.2 (lassú)
 FXAA (Fast)	FXAA (gyors)
 Fade in and out	Be- és kiúszás
+Fades	Elhalványul
 Fades with distance	Távolsággal gyengül
 Far	Távoli
 Field of view	Látómező
@@ -397,6 +400,7 @@ Grid	Rács
 Grounded	A földön
 Group name	Csoport neve
 Groups	Csoportok
+Grows	Növekszik
 HCenter Wide	Vízszintesen középre, szélesen
 Half size	Fél méret
 Hears here	Innen hall
@@ -483,6 +487,7 @@ Left to Right	Balról jobbra
 Left-to-Right	Balról jobbra
 Length	Hossz
 Let a held game go on	A megállított játék folytatása
+Level	Vízszintes
 Lifetime	Élettartam
 Light	Fény
 Light Only	Csak fény
@@ -868,6 +873,7 @@ Subtraction	Kivonás
 Surface	Felület
 Surround	Körülvétel
 Swap the docks	Panelek felcserélése
+Swells and fades	Nő, majd elhalványul
 Swing	Lendítés
 Swirl size	Örvény mérete
 System	Rendszer

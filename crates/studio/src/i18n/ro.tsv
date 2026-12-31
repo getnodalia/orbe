@@ -62,6 +62,7 @@ Already running (s)	Deja în mers (s)
 Always	Întotdeauna
 Always (Slow)	Întotdeauna (lent)
 Always Show	Afișează întotdeauna
+Always the same	Mereu la fel
 Ambient light	Lumină ambientală
 Amount	Cantitate
 An app, in a zip	O aplicație, într-un zip
@@ -221,6 +222,7 @@ Continue	Continuă
 Convex solid	Solid convex
 Conveyor	Bandă transportoare
 Copy	Copiază
+Corner	Colț
 Corners	Colțuri
 Corridorfunnel	Corridorfunnel
 Could not start the export	Exportul nu a putut porni
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (rapid)
 FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapid)
 Fade in and out	Intrare și ieșire
+Fades	Se stinge
 Fades with distance	Slăbește cu distanța
 Far	Îndepărtat
 Field of view	Câmp vizual
@@ -397,6 +400,7 @@ Grid	Grilă
 Grounded	La sol
 Group name	Nume de grup
 Groups	Grupuri
+Grows	Crește
 HCenter Wide	Centrat lat orizontal
 Half size	Jumătate din mărime
 Hears here	Aude de aici
@@ -483,6 +487,7 @@ Left to Right	De la stânga la dreapta
 Left-to-Right	Stânga-dreapta
 Length	Lungime
 Let a held game go on	Lasă jocul oprit să continue
+Level	Orizontal
 Lifetime	Durată de viață
 Light	Lumină
 Light Only	Doar lumină
@@ -868,6 +873,7 @@ Subtraction	Scădere
 Surface	Suprafață
 Surround	Înconjurător
 Swap the docks	Inversează panourile
+Swells and fades	Crește și se stinge
 Swing	Balansare
 Swirl size	Mărimea vârtejului
 System	Sistem

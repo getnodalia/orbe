@@ -9,12 +9,14 @@ pub const VERSION: &str = include_str!("../../../ORBE_VERSION").trim_ascii();
 
 mod arena;
 pub mod base64;
+mod curve;
 mod groups;
 mod respath;
 mod text;
 mod variant;
 
 pub use arena::{Arena, Handle};
+pub use curve::{Curve, Knot};
 pub use groups::Groups;
 pub use respath::{PathError, ResPath, Scheme};
 pub use text::ParseError;

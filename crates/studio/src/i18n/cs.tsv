@@ -62,6 +62,7 @@ Already running (s)	Už běží (s)
 Always	Vždy
 Always (Slow)	Vždy (pomalé)
 Always Show	Vždy zobrazit
+Always the same	Stále stejné
 Ambient light	Ambientní světlo
 Amount	Množství
 An app, in a zip	Aplikace v zipu
@@ -221,6 +222,7 @@ Continue	Pokračovat
 Convex solid	Konvexní těleso
 Conveyor	Dopravník
 Copy	Kopírovat
+Corner	Roh
 Corners	Rohy
 Corridorfunnel	Corridorfunnel
 Could not start the export	Export nelze spustit
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (rychlé)
 FSR 2.2 (Slow)	FSR 2.2 (pomalé)
 FXAA (Fast)	FXAA (rychlé)
 Fade in and out	Náběh a doznění
+Fades	Mizí
 Fades with distance	Slábne se vzdáleností
 Far	Daleko
 Field of view	Zorné pole
@@ -397,6 +400,7 @@ Grid	Mřížka
 Grounded	Na zemi
 Group name	Název skupiny
 Groups	Skupiny
+Grows	Roste
 HCenter Wide	Vodorovně uprostřed široké
 Half size	Poloviční velikost
 Hears here	Slyší odsud
@@ -483,6 +487,7 @@ Left to Right	Zleva doprava
 Left-to-Right	Zleva doprava
 Length	Délka
 Let a held game go on	Pustit pozastavenou hru dál
+Level	Vodorovně
 Lifetime	Životnost
 Light	Světlo
 Light Only	Pouze světlo
@@ -868,6 +873,7 @@ Subtraction	Odečítání
 Surface	Povrch
 Surround	Obklopit
 Swap the docks	Prohodit panely
+Swells and fades	Roste a mizí
 Swing	Kývání
 Swirl size	Velikost víru
 System	Systém

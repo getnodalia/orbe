@@ -62,6 +62,7 @@ Already running (s)	Kører allerede (s)
 Always	Altid
 Always (Slow)	Altid (langsom)
 Always Show	Vis altid
+Always the same	Altid ens
 Ambient light	Omgivende lys
 Amount	Mængde
 An app, in a zip	En app i en zip
@@ -221,6 +222,7 @@ Continue	Fortsæt
 Convex solid	Konveks legeme
 Conveyor	Transportbånd
 Copy	Kopiér
+Corner	Hjørne
 Corners	Hjørner
 Corridorfunnel	Corridorfunnel
 Could not start the export	Eksporten kunne ikke startes
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (hurtig)
 FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (hurtig)
 Fade in and out	Ind- og udtoning
+Fades	Toner ud
 Fades with distance	Aftager med afstanden
 Far	Fjern
 Field of view	Synsfelt
@@ -397,6 +400,7 @@ Grid	Gitter
 Grounded	På jorden
 Group name	Gruppenavn
 Groups	Grupper
+Grows	Vokser
 HCenter Wide	Vandret centreret bred
 Half size	Halv størrelse
 Hears here	Hører herfra
@@ -483,6 +487,7 @@ Left to Right	Venstre mod højre
 Left-to-Right	Venstre-til-højre
 Length	Længde
 Let a held game go on	Lad et standset spil fortsætte
+Level	Vandret
 Lifetime	Levetid
 Light	Lys
 Light Only	Kun lys
@@ -868,6 +873,7 @@ Subtraction	Subtraktion
 Surface	Overflade
 Surround	Omgiv
 Swap the docks	Byt panelerne
+Swells and fades	Vokser og toner ud
 Swing	Sving
 Swirl size	Hvirvelstørrelse
 System	System

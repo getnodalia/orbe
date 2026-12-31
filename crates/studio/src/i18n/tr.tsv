@@ -62,6 +62,7 @@ Already running (s)	Önceden çalışıyor (sn)
 Always	Her zaman
 Always (Slow)	Her zaman (Yavaş)
 Always Show	Her zaman göster
+Always the same	Hep aynı
 Ambient light	Ortam ışığı
 Amount	Miktar
 An app, in a zip	Zip içinde bir uygulama
@@ -221,6 +222,7 @@ Continue	Devam et
 Convex solid	Dışbükey katı
 Conveyor	Taşıyıcı bant
 Copy	Kopyala
+Corner	Köşe
 Corners	Köşeler
 Corridorfunnel	Corridorfunnel
 Could not start the export	Dışa aktarma başlatılamadı
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (Hızlı)
 FSR 2.2 (Slow)	FSR 2.2 (Yavaş)
 FXAA (Fast)	FXAA (Hızlı)
 Fade in and out	Giriş ve çıkış
+Fades	Söner
 Fades with distance	Uzaklıkla azalır
 Far	Uzak
 Field of view	Görüş alanı
@@ -397,6 +400,7 @@ Grid	Izgara
 Grounded	Zeminde
 Group name	Grup adı
 Groups	Gruplar
+Grows	Büyür
 HCenter Wide	Ortada yatay, geniş
 Half size	Yarım boyut
 Hears here	Buradan duyar
@@ -483,6 +487,7 @@ Left to Right	Soldan sağa
 Left-to-Right	Soldan sağa
 Length	Uzunluk
 Let a held game go on	Durdurulan oyunu sürdür
+Level	Yatay
 Lifetime	Ömür
 Light	Işık
 Light Only	Yalnızca ışık
@@ -868,6 +873,7 @@ Subtraction	Çıkarma
 Surface	Yüzey
 Surround	Çevre
 Swap the docks	Panelleri yer değiştir
+Swells and fades	Büyür ve söner
 Swing	Salınım
 Swirl size	Girdap boyutu
 System	Sistem

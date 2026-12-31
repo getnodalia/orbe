@@ -62,6 +62,7 @@ Already running (s)	Al bezig (s)
 Always	Altijd
 Always (Slow)	Altijd (traag)
 Always Show	Altijd tonen
+Always the same	Altijd gelijk
 Ambient light	Omgevingslicht
 Amount	Hoeveelheid
 An app, in a zip	Een app, in een zip
@@ -221,6 +222,7 @@ Continue	Doorgaan
 Convex solid	Convexe massieve vorm
 Conveyor	Transportband
 Copy	Kopiëren
+Corner	Hoek
 Corners	Hoeken
 Corridorfunnel	Corridorfunnel
 Could not start the export	Kon de export niet starten
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (Snel)
 FSR 2.2 (Slow)	FSR 2.2 (Traag)
 FXAA (Fast)	FXAA (Snel)
 Fade in and out	In- en uitfaden
+Fades	Vervaagt
 Fades with distance	Neemt af met de afstand
 Far	Ver
 Field of view	Gezichtsveld
@@ -397,6 +400,7 @@ Grid	Raster
 Grounded	Op de grond
 Group name	Groepsnaam
 Groups	Groepen
+Grows	Groeit
 HCenter Wide	Midden breed horizontaal
 Half size	Halve grootte
 Hears here	Luistert hier
@@ -483,6 +487,7 @@ Left to Right	Links naar rechts
 Left-to-Right	Links-naar-rechts
 Length	Lengte
 Let a held game go on	Een stilgezet spel laten doorgaan
+Level	Vlak
 Lifetime	Levensduur
 Light	Licht
 Light Only	Alleen licht
@@ -868,6 +873,7 @@ Subtraction	Aftrekking
 Surface	Oppervlak
 Surround	Surround
 Swap the docks	Panelen verwisselen
+Swells and fades	Groeit en vervaagt
 Swing	Zwaaien
 Swirl size	Wervelgrootte
 System	Systeem

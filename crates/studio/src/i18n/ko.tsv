@@ -62,6 +62,7 @@ Already running (s)	미리 실행 (초)
 Always	항상
 Always (Slow)	항상 (느림)
 Always Show	항상 표시
+Always the same	항상 같음
 Ambient light	환경광
 Amount	양
 An app, in a zip	zip에 든 앱
@@ -221,6 +222,7 @@ Continue	계속
 Convex solid	볼록 솔리드
 Conveyor	컨베이어
 Copy	복사
+Corner	모서리
 Corners	모서리
 Corridorfunnel	Corridorfunnel
 Could not start the export	내보내기를 시작할 수 없습니다
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (빠름)
 FSR 2.2 (Slow)	FSR 2.2 (느림)
 FXAA (Fast)	FXAA (빠름)
 Fade in and out	페이드 인/아웃
+Fades	사라짐
 Fades with distance	거리에 따라 약해짐
 Far	먼
 Field of view	시야각
@@ -397,6 +400,7 @@ Grid	격자
 Grounded	바닥에 닿음
 Group name	그룹 이름
 Groups	그룹
+Grows	커짐
 HCenter Wide	가운데 넓게 (가로)
 Half size	절반 크기
 Hears here	여기서 듣기
@@ -483,6 +487,7 @@ Left to Right	왼쪽에서 오른쪽
 Left-to-Right	왼쪽에서 오른쪽
 Length	길이
 Let a held game go on	멈춘 게임 계속하기
+Level	수평
 Lifetime	수명
 Light	빛
 Light Only	빛만
@@ -868,6 +873,7 @@ Subtraction	빼기
 Surface	표면
 Surround	서라운드
 Swap the docks	패널 좌우 바꾸기
+Swells and fades	커졌다가 사라짐
 Swing	흔들기
 Swirl size	소용돌이 크기
 System	시스템

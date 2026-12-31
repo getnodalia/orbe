@@ -62,6 +62,7 @@ Already running (s)	Вече работи (с)
 Always	Винаги
 Always (Slow)	Винаги (бавно)
 Always Show	Винаги показвай
+Always the same	Винаги еднакво
 Ambient light	Амбиентна светлина
 Amount	Количество
 An app, in a zip	Приложение в zip
@@ -221,6 +222,7 @@ Continue	Продължи
 Convex solid	Изпъкнало тяло
 Conveyor	Транспортна лента
 Copy	Копирай
+Corner	Ъгъл
 Corners	Ъгли
 Corridorfunnel	Corridorfunnel
 Could not start the export	Експортът не можа да започне
@@ -321,6 +323,7 @@ FSR 1.0 (Fast)	FSR 1.0 (бързо)
 FSR 2.2 (Slow)	FSR 2.2 (бавно)
 FXAA (Fast)	FXAA (бързо)
 Fade in and out	Поява и изчезване
+Fades	Затихва
 Fades with distance	Отслабва с разстоянието
 Far	Далечно
 Field of view	Зрително поле
@@ -397,6 +400,7 @@ Grid	Мрежа
 Grounded	На земята
 Group name	Име на група
 Groups	Групи
+Grows	Расте
 HCenter Wide	Централно хоризонтално широко
 Half size	Половин размер
 Hears here	Чува оттук
@@ -483,6 +487,7 @@ Left to Right	Отляво надясно
 Left-to-Right	Отляво надясно
 Length	Дължина
 Let a held game go on	Пусни спряната игра
+Level	Равно
 Lifetime	Продължителност
 Light	Светлина
 Light Only	Само светлина
@@ -868,6 +873,7 @@ Subtraction	Изваждане
 Surface	Повърхност
 Surround	Заобикаляне
 Swap the docks	Размяна на панелите
+Swells and fades	Расте и затихва
 Swing	Люлеене
 Swirl size	Размер на вихъра
 System	Система
