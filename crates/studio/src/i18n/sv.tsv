@@ -142,6 +142,7 @@ Canvas Items	Canvasobjekt
 Capsule	Kapsel
 Cast Ray	Kasta stråle
 Cast Shape	Kasta form
+Cell size	Cellstorlek
 Center	Mitten
 Center Bottom	Mitten nederst
 Center Left	Mitten vänster
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dubbelklicka för att lägga till i scenen
 Double-click to open	Dubbelklicka för att öppna
 Drag	Dra
 Drag Center	Dra från mitten
+Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra för att vrida, rulla för att zooma
 Drag to turn, Shift-drag to slide, scroll to zoom	Dra för att vrida, Skift + dra för att skjuta, rulla för att zooma
 Drags sideways	Dras åt sidan
 Drags up and down	Dras upp och ner
@@ -270,6 +272,7 @@ Ends slowly	Slutar långsamt
 Energy	Energi
 Enter is pressed in this field	Enter trycks i detta fält
 Environment	Miljö
+Eraser (X)	Suddgummi (X)
 Even	Jämna
 Every frame	Varje bildruta
 Exclusive Fullscreen	Exklusiv helskärm
@@ -310,6 +313,7 @@ Flip vertically	Vänd vertikalt
 Floating	Flytande
 Floats	Flyter
 Floor hold	Håll kvar på marken
+Floor {}	Våning {}
 Following	Följer
 Following a path	Följer en väg
 Follows smoothly	Följer mjukt
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glyfer (höger till vänster)
 Go to another scene	Gå till en annan scen
 Gravity	Gravitation
 Green	Grön
+Grid	Rutnät
 Grounded	På marken
 Group name	Gruppnamn
 Groups	Grupper
@@ -493,6 +498,7 @@ Never	Aldrig
 Never Show	Visa aldrig
 New	Ny
 New action	Ny åtgärd
+New piece	Ny bit
 New scene based on this one	Ny scen baserad på den här
 New script	Nytt skript
 Next Frame	Nästa bildruta
@@ -520,6 +526,8 @@ On contact	Vid kontakt
 Once	En gång
 Once (Fast)	En gång (snabb)
 One	En
+One floor down (Page Down)	En våning ned (Page Down)
+One floor up (Page Up)	En våning upp (Page Up)
 One shot	Engångs
 One way	Enkelriktad
 Only the view	Endast vyn
@@ -567,6 +575,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
 Pick a node in the scene or in the view	Välj en nod i scenen eller i vyn
+Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
 Pixels	Pixlar
@@ -596,6 +605,7 @@ Push a rigid body	Knuffa en stel kropp
 Push ahead	Knuff framåt
 Push outwards	Knuff utåt
 Push sideways	Knuff åt sidan
+Put a piece in a cell of a 3D grid	Lägg en bit i en cell i ett 3D-rutnät
 Put a scene in the game	Lägg en scen i spelet
 Put a tile in a layer	Lägg en kakel i ett lager
 Put it in the open scene	Lägg den i den öppna scenen
@@ -765,6 +775,7 @@ The export stopped	Exporten stoppades
 The first thing between two points	Det första mellan två punkter
 The function {} is written twice	Funktionen {} är skriven två gånger
 The game's language	Spelets språk
+The grid holds no more pieces	Rutnätet rymmer inte fler bitar
 The host is gone	Värden är borta
 The layer holds no more tiles	Lagret har inga fler kakel
 The main scene is outside the project	Huvudscenen ligger utanför projektet
@@ -832,6 +843,7 @@ Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
 Turn a node to face a point	Vrid en nod mot en punkt
+Turn the piece (T)	Vrid biten (T)
 Turned (°)	Vriden (°)
 Turns from	Vänder från
 Turns to	Vänder till
@@ -872,6 +884,7 @@ Wait time	Väntetid
 Walks	Går
 Way out	Utväg
 Website	Webbplats
+What is in a cell	Vad som finns i en cell
 What the game prints appears here	Det spelet skriver ut visas här
 When Moved (Fast)	Vid flyttning (snabb)
 When Parent Visible	När föräldern är synlig

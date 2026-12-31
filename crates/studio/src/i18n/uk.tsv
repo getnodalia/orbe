@@ -142,6 +142,7 @@ Canvas Items	Елементи полотна
 Capsule	Капсула
 Cast Ray	Пустити промінь
 Cast Shape	Пустити фігуру
+Cell size	Розмір клітинки
 Center	Центр
 Center Bottom	Центр унизу
 Center Left	Центр ліворуч
@@ -243,6 +244,7 @@ Double-click to add to the scene	Подвійне клацання, щоб до�
 Double-click to open	Подвійне клацання, щоб відкрити
 Drag	Перетягування
 Drag Center	Перетягнути від центру
+Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб малювати, правою кнопкою — щоб обертати, колесо — масштаб
 Drag to turn, Shift-drag to slide, scroll to zoom	Перетягування — обертання, Shift + перетягування — зсув, прокручування — масштаб
 Drags sideways	Перетягується горизонтально
 Drags up and down	Перетягується вгору і вниз
@@ -270,6 +272,7 @@ Ends slowly	Завершується повільно
 Energy	Енергія
 Enter is pressed in this field	Натиснуто Enter у цьому полі
 Environment	Середовище
+Eraser (X)	Гумка (X)
 Even	Парні
 Every frame	Кожен кадр
 Exclusive Fullscreen	Ексклюзивний повноекранний режим
@@ -310,6 +313,7 @@ Flip vertically	Віддзеркалити вертикально
 Floating	Плаваючий
 Floats	Плаває
 Floor hold	Утримання на землі
+Floor {}	Поверх {}
 Following	Слідує
 Following a path	Слідує шляхом
 Follows smoothly	Плавно слідує
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Гліфи (справа наліво)
 Go to another scene	Перейти до іншої сцени
 Gravity	Гравітація
 Green	Зелений
+Grid	Сітка
 Grounded	На землі
 Group name	Назва групи
 Groups	Групи
@@ -493,6 +498,7 @@ Never	Ніколи
 Never Show	Ніколи не показувати
 New	Новий
 New action	Нова дія
+New piece	Нова деталь
 New scene based on this one	Нова сцена на основі цієї
 New script	Новий скрипт
 Next Frame	Наступний кадр
@@ -520,6 +526,8 @@ On contact	При дотику
 Once	Один раз
 Once (Fast)	Один раз (швидко)
 One	Один
+One floor down (Page Down)	На поверх нижче (Page Down)
+One floor up (Page Up)	На поверх вище (Page Up)
 One shot	Одноразовий
 One way	Одностороннє
 Only the view	Лише перегляд
@@ -567,6 +575,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Фізика
 Pick a node in the scene or in the view	Оберіть вузол у сцені або у вікні перегляду
+Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
 Pixels	Пікселі
@@ -596,6 +605,7 @@ Push a rigid body	Штовхнути жорстке тіло
 Push ahead	Поштовх уперед
 Push outwards	Поштовх назовні
 Push sideways	Поштовх убік
+Put a piece in a cell of a 3D grid	Поставити деталь у клітинку 3D-сітки
 Put a scene in the game	Помістити сцену в гру
 Put a tile in a layer	Помістити плитку в шар
 Put it in the open scene	Помістити у відкриту сцену
@@ -765,6 +775,7 @@ The export stopped	Експорт зупинено
 The first thing between two points	Перше між двома точками
 The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
+The grid holds no more pieces	У сітці більше немає місця для деталей
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
 The main scene is outside the project	Головна сцена поза проєктом
@@ -832,6 +843,7 @@ Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
 Turn a node to face a point	Повернути вузол обличчям до точки
+Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
 Turns from	Повертається від
 Turns to	Повертається до
@@ -872,6 +884,7 @@ Wait time	Час очікування
 Walks	Ходить
 Way out	Вихід
 Website	Вебсайт
+What is in a cell	Що є в клітинці
 What the game prints appears here	Тут з'являється те, що виводить гра
 When Moved (Fast)	Під час переміщення (швидко)
 When Parent Visible	Коли батько видимий

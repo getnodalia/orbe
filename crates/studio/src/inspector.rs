@@ -257,7 +257,7 @@ fn sprite_3d() -> Section {
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
     let flat = kind.ends_with("2D") || kind == "ColorRect" || kind == "Label";
-    let space = kind.ends_with("3D");
+    let space = kind.ends_with("3D") || kind == "GridMap";
     let mut out = Vec::new();
     if flat {
         out.push(Section {
@@ -723,6 +723,21 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         "WorldEnvironment" => out.extend(environment_sections()),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
+            out.push(material_3d());
+        }
+        "GridMap" => {
+            out.push(Section {
+                title: "Grid",
+                specs: vec![
+                    spec(
+                        "cell_size",
+                        "Cell size",
+                        Field::Vec3,
+                        Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)),
+                    ),
+                    spec("use_collision", "Solid", Field::Bool, Variant::Bool(true)),
+                ],
+            });
             out.push(material_3d());
         }
         "MeshInstance3D" => {
@@ -1406,6 +1421,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             Some(Variant::Bool(true))
         ),
         (_, "alpha_cutoff") => text("alpha_mode") == "cut",
+        // The cells of a grid are painted in the view.
+        ("GridMap", "cells") => false,
         ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
         (
             "MeshInstance3D",

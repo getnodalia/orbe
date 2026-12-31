@@ -142,6 +142,7 @@ Canvas Items	Canvas-kohteet
 Capsule	Kapseli
 Cast Ray	Heitä säde
 Cast Shape	Heitä muoto
+Cell size	Ruudun koko
 Center	Keskus
 Center Bottom	Keskikohta alhaalla
 Center Left	Keskikohta vasemmalla
@@ -243,6 +244,7 @@ Double-click to add to the scene	Lisää kohtaukseen kaksoisnapsauttamalla
 Double-click to open	Avaa kaksoisnapsauttamalla
 Drag	Vedä
 Drag Center	Vedä keskikohta
+Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä vetämällä oikealla painikkeella, zoomaa vierittämällä
 Drag to turn, Shift-drag to slide, scroll to zoom	Vedä kääntääksesi, Shift + vedä siirtääksesi, vieritä zoomataksesi
 Drags sideways	Vetää sivusuunnassa
 Drags up and down	Vetää ylös ja alas
@@ -270,6 +272,7 @@ Ends slowly	Päättyy hitaasti
 Energy	Energia
 Enter is pressed in this field	Enter painettu tässä kentässä
 Environment	Ympäristö
+Eraser (X)	Pyyhekumi (X)
 Even	Parillinen
 Every frame	Joka kehys
 Exclusive Fullscreen	Yksinoikeudella kokoruutu
@@ -310,6 +313,7 @@ Flip vertically	Käännä pystysuunnassa
 Floating	Kelluva
 Floats	Liukuluvut
 Floor hold	Pitäminen maassa
+Floor {}	Kerros {}
 Following	Seuraaminen
 Following a path	Polun seuraaminen
 Follows smoothly	Seuraa sujuvasti
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
 Go to another scene	Siirry toiseen kohtaukseen
 Gravity	Painovoima
 Green	Vihreä
+Grid	Ruudukko
 Grounded	Maassa
 Group name	Ryhmän nimi
 Groups	Ryhmät
@@ -493,6 +498,7 @@ Never	Ei koskaan
 Never Show	Älä näytä koskaan
 New	Uusi
 New action	Uusi toiminto
+New piece	Uusi pala
 New scene based on this one	Uusi kohtaus tämän pohjalta
 New script	Uusi skripti
 Next Frame	Seuraava kehys
@@ -520,6 +526,8 @@ On contact	Kosketuksessa
 Once	Kerran
 Once (Fast)	Kerran (nopea)
 One	Yksi
+One floor down (Page Down)	Kerros alas (Page Down)
+One floor up (Page Up)	Kerros ylös (Page Up)
 One shot	Yksittäinen
 One way	Yksisuuntainen
 Only the view	Vain näkymä
@@ -567,6 +575,7 @@ Perspective	Perspektiivi
 Phone	Puhelin
 Physics	Fysiikka
 Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymästä
+Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
 Pixels	Pikselit
@@ -596,6 +605,7 @@ Push a rigid body	Työnnä jäykkä kappale
 Push ahead	Työntö eteenpäin
 Push outwards	Työntö ulospäin
 Push sideways	Työntö sivulle
+Put a piece in a cell of a 3D grid	Aseta pala 3D-ruudukon ruutuun
 Put a scene in the game	Lisää kohtaus peliin
 Put a tile in a layer	Lisää laatta tasoon
 Put it in the open scene	Laita se avoimeen kohtaukseen
@@ -765,6 +775,7 @@ The export stopped	Vienti pysähtyi
 The first thing between two points	Ensimmäinen asia kahden pisteen välillä
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
 The game's language	Pelin kieli
+The grid holds no more pieces	Ruudukkoon ei mahdu enempää paloja
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
 The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
@@ -832,6 +843,7 @@ Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
 Turn a node to face a point	Käännä solmu kohti pistettä
+Turn the piece (T)	Käännä pala (T)
 Turned (°)	Käännetty (°)
 Turns from	Kääntyy alkaen
 Turns to	Kääntyy kohteeseen
@@ -872,6 +884,7 @@ Wait time	Odotusaika
 Walks	Kävelee
 Way out	Ulospääsy
 Website	Verkkosivusto
+What is in a cell	Mitä ruudussa on
 What the game prints appears here	Pelin tulostus näkyy tässä
 When Moved (Fast)	Liikkuessa (nopea)
 When Parent Visible	Kun vanhempi näkyy

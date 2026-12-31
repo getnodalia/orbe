@@ -38,6 +38,7 @@ pub(crate) mod files;
 mod groups;
 pub(crate) mod outline;
 mod output;
+pub(crate) mod pieces;
 mod profiler;
 pub(crate) mod script;
 mod signals;
@@ -133,6 +134,8 @@ pub enum Action {
     RemoveProperty(String),
     /// Choose whether a drag in the view paints tiles or moves the layer.
     TileTool(tiles::TileTool),
+    /// Paint a grid, or change what it is painted with.
+    Grid(pieces::Act),
     /// Pick the tile of the sheet to paint.
     Brush(u16, u16),
     /// Paint, or erase, the cells on the line from one to another.
@@ -354,6 +357,7 @@ pub struct Studio {
     pub(crate) shown: Option<orbe_render::Shown>,
     /// The tile paint tool.
     pub(crate) tiles: tiles::TilePaint,
+    pub(crate) pieces: pieces::PiecePaint,
     /// The script of the selected node, when it is open in the middle.
     pub(crate) script: script::ScriptEditor,
     /// The rotate or scale handle being dragged.
@@ -461,6 +465,7 @@ impl Studio {
             view_rect: None,
             shown: None,
             tiles: tiles::TilePaint::default(),
+            pieces: pieces::PiecePaint::default(),
             script: Default::default(),
             gizmo: None,
             grip: None,
@@ -872,6 +877,7 @@ impl Studio {
             Action::Tool3(mode) => {
                 self.tool3 = mode;
                 self.gizmo3 = None;
+                self.tiles.tool = tiles::TileTool::Move;
                 Ok(())
             }
             Action::ArrowTo(ray) => match (selected, self.gizmo3.as_mut()) {
@@ -892,6 +898,7 @@ impl Studio {
                 self.tiles.stroke = None;
                 Ok(())
             }
+            Action::Grid(act) => self.paint_grid(act),
             Action::Brush(x, y) => {
                 self.tiles.brush = (x, y);
                 Ok(())
@@ -902,6 +909,7 @@ impl Studio {
             Action::EndDrag => {
                 self.free.clear();
                 self.tiles.stroke = None;
+                self.pieces.drop_stroke();
                 self.gizmo = None;
                 self.grip = None;
                 self.gizmo3 = None;
@@ -1330,9 +1338,10 @@ impl Studio {
                 "Save the scene first, so the model has a project to go in",
             )),
         };
+        // With a piece of a grid selected, the model is one more piece.
         let parent = self
-            .editor
-            .selection()
+            .grid_here()
+            .or(self.editor.selection())
             .unwrap_or_else(|| self.editor.tree().root());
         let base = file.file_stem().and_then(|s| s.to_str()).unwrap_or("Model");
         let added = value.and_then(|value| {
@@ -2143,6 +2152,8 @@ impl Studio {
         }
         if node.kind() == "MeshInstance3D"
             && !solid::has_body(tree, h)
+            // The grid of a piece is what is stood on.
+            && !orbe_tiles::grid::is_piece(tree, h)
             && glyph::button(
                 ui,
                 look,
@@ -2213,7 +2224,9 @@ impl Studio {
                     .filter(|(k, _)| k.as_str() != script::SCRIPT_KEY)
                     // A layer's tiles are edited by painting them, not as a line of numbers.
                     .filter(|(k, _)| {
-                        !(k.as_str() == orbe_tiles::CELLS && orbe_tiles::is_layer(node.kind()))
+                        let painted = orbe_tiles::is_layer(node.kind())
+                            || node.kind() == orbe_tiles::grid::KIND;
+                        !(k.as_str() == orbe_tiles::CELLS && painted)
                     })
                     .map(|(k, v)| (k.clone(), v.to_text()))
                     .collect();
@@ -2364,9 +2377,11 @@ impl Studio {
                         ui.add_space(6.0);
                         if !writing && self.play.is_none() && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
                             ui.label(
-                                RichText::new(tr(
-                                    "Drag to turn, Shift-drag to slide, scroll to zoom",
-                                ))
+                                RichText::new(tr(if self.painting_grid().is_some() {
+                                    "Drag to paint, right-drag to turn, scroll to zoom"
+                                } else {
+                                    "Drag to turn, Shift-drag to slide, scroll to zoom"
+                                }))
                                 .color(color(p.text_tertiary)),
                             );
                         }
@@ -2510,6 +2525,7 @@ impl Studio {
                             self.performance_card(ui.ctx(), look, response.rect);
                         } else {
                             self.space_input(ui, look, &response, size, actions);
+                            self.piece_strip(ui, look, actions);
                         }
                         return;
                     }

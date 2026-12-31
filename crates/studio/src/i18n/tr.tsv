@@ -142,6 +142,7 @@ Canvas Items	Tuval öğeleri
 Capsule	Kapsül
 Cast Ray	Işın at
 Cast Shape	Şekil at
+Cell size	Hücre boyutu
 Center	Merkez
 Center Bottom	Merkez alt
 Center Left	Merkez sol
@@ -243,6 +244,7 @@ Double-click to add to the scene	Sahneye eklemek için çift tıklayın
 Double-click to open	Açmak için çift tıklayın
 Drag	Sürükle
 Drag Center	Merkezden sürükle
+Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, döndürmek için sağ tuşla sürükleyin, yakınlaştırmak için kaydırın
 Drag to turn, Shift-drag to slide, scroll to zoom	Döndürmek için sürükle, Shift ile sürükleyerek kaydır, yakınlaştırmak için kaydır
 Drags sideways	Yana doğru sürüklenir
 Drags up and down	Yukarı ve aşağı sürüklenir
@@ -270,6 +272,7 @@ Ends slowly	Yavaşça biter
 Energy	Enerji
 Enter is pressed in this field	Bu alanda Enter tuşuna basıldı
 Environment	Ortam
+Eraser (X)	Silgi (X)
 Even	Çift
 Every frame	Her kare
 Exclusive Fullscreen	Özel tam ekran
@@ -310,6 +313,7 @@ Flip vertically	Dikey çevir
 Floating	Yüzen
 Floats	Yüzer
 Floor hold	Zeminde tut
+Floor {}	Kat {}
 Following	Takip ediyor
 Following a path	Bir yolu takip ediyor
 Follows smoothly	Yumuşak takip eder
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glifler (sağdan sola)
 Go to another scene	Başka bir sahneye git
 Gravity	Yerçekimi
 Green	Yeşil
+Grid	Izgara
 Grounded	Zeminde
 Group name	Grup adı
 Groups	Gruplar
@@ -493,6 +498,7 @@ Never	Asla
 Never Show	Asla gösterme
 New	Yeni
 New action	Yeni eylem
+New piece	Yeni parça
 New scene based on this one	Bunu temel alan yeni sahne
 New script	Yeni betik
 Next Frame	Sonraki kare
@@ -520,6 +526,8 @@ On contact	Temas edince
 Once	Bir kez
 Once (Fast)	Bir kez (Hızlı)
 One	Bir
+One floor down (Page Down)	Bir kat aşağı (Page Down)
+One floor up (Page Up)	Bir kat yukarı (Page Up)
 One shot	Tek atımlık
 One way	Tek yönlü
 Only the view	Yalnızca görünüm
@@ -567,6 +575,7 @@ Perspective	Perspektif
 Phone	Telefon
 Physics	Fizik
 Pick a node in the scene or in the view	Sahnede veya görünümde bir düğüm seçin
+Piece	Parça
 Pieces	Parçalar
 PinJoint	PinJoint
 Pixels	Piksel
@@ -596,6 +605,7 @@ Push a rigid body	Katı bir gövdeyi it
 Push ahead	İleri itme
 Push outwards	Dışa itme
 Push sideways	Yana itme
+Put a piece in a cell of a 3D grid	3B ızgaranın bir hücresine parça koyar
 Put a scene in the game	Oyuna bir sahne koy
 Put a tile in a layer	Bir katmana bir kiremit koy
 Put it in the open scene	Açık sahneye koy
@@ -765,6 +775,7 @@ The export stopped	Dışa aktarma durdu
 The first thing between two points	İki nokta arasındaki ilk şey
 The function {} is written twice	{} işlevi iki kez yazılmış
 The game's language	Oyunun dili
+The grid holds no more pieces	Izgaraya daha fazla parça sığmıyor
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The main scene is outside the project	Ana sahne projenin dışında
@@ -832,6 +843,7 @@ Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp
 Turn a node to face a point	Bir düğümü bir noktaya doğru çevir
+Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)
 Turns from	Şundan döner
 Turns to	Şuna döner
@@ -872,6 +884,7 @@ Wait time	Bekleme süresi
 Walks	Yürür
 Way out	Çıkış
 Website	Web sitesi
+What is in a cell	Bir hücrede ne olduğu
 What the game prints appears here	Oyunun yazdırdıkları burada görünür
 When Moved (Fast)	Taşınınca (Hızlı)
 When Parent Visible	Üst görünür olduğunda

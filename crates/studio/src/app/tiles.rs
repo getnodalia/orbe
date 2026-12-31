@@ -14,7 +14,7 @@ use orbe_math::Vec2;
 use orbe_render::Camera;
 use orbe_scene::Node;
 use orbe_tiles::{Cells, MAX_ATLAS, MAX_CELLS};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Height of the tile sheet under the view, and of the line that replaces it.
 const SHEET_HEIGHT: f32 = 120.0;
@@ -57,7 +57,7 @@ pub(crate) struct TilePaint {
 }
 
 /// The cells on the straight line from `a` to `b`, both included.
-fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
+pub(super) fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
     let dx = i64::from(b.0) - i64::from(a.0);
     let dy = i64::from(b.1) - i64::from(a.1);
     let steps = dx.abs().max(dy.abs()).min(MAX_LINE);
@@ -77,7 +77,7 @@ fn line(a: (i32, i32), b: (i32, i32)) -> Vec<(i32, i32)> {
 
 /// The cells of the box with `a` and `b` as opposite corners, or `None` when there are more than
 /// a layer holds.
-fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
+pub(super) fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
     let (x0, x1) = (a.0.min(b.0), a.0.max(b.0));
     let (y0, y1) = (a.1.min(b.1), a.1.max(b.1));
     let width = i64::from(x1) - i64::from(x0) + 1;
@@ -94,7 +94,10 @@ fn rectangle(a: (i32, i32), b: (i32, i32)) -> Option<Vec<(i32, i32)>> {
 
 /// The patch `start` is part of: cells holding the same tile that touch by a side. An empty patch
 /// only counts inside the box around the painted tiles; `None` when it has no end there.
-fn patch(map: &Cells, start: (i32, i32)) -> Option<Vec<(i32, i32)>> {
+pub(super) fn patch<T: PartialEq>(
+    map: &BTreeMap<(i32, i32), T>,
+    start: (i32, i32),
+) -> Option<Vec<(i32, i32)>> {
     let tile = map.get(&start);
     let inside = if tile.is_some() {
         None
@@ -169,6 +172,9 @@ impl Studio {
 
     /// Room to keep free under the view for the sheet.
     pub(crate) fn tile_strip_height(&self) -> f32 {
+        if self.painting_grid().is_some() {
+            return super::pieces::STRIP;
+        }
         match self.painting_layer() {
             None => 0.0,
             Some(node) => {

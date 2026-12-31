@@ -355,3 +355,23 @@ fn a_batch_is_one_step_and_a_failed_one_leaves_nothing() -> Result<(), EditError
     assert_eq!(editor.tree().len(), 1);
     Ok(())
 }
+
+#[test]
+fn a_renamed_piece_keeps_its_cells_in_one_step() {
+    use orbe_tiles::grid::{self, Grid, Placed};
+    let mut e = Editor::from_tree(SceneTree::new("Root", "Node3D").unwrap());
+    let root = e.tree().root();
+    let map = e.add_named(root, grid::KIND, "Map").unwrap();
+    let wall = e.add_named(map, grid::PIECE_KIND, "Wall").unwrap();
+    let placed = |piece: &str| {
+        let piece = piece.to_string();
+        Grid::from([((1, 0, 2), Placed { piece, turns: 3 })])
+    };
+    e.set_property(map, orbe_tiles::CELLS, grid::encode(&placed("Wall")))
+        .unwrap();
+    e.rename(wall, "Tower").unwrap();
+    assert_eq!(grid::cells(e.tree(), map), placed("Tower"));
+    e.undo();
+    let wall = e.tree().child_named(e.tree().root(), "Map").unwrap();
+    assert_eq!(grid::cells(e.tree(), wall), placed("Wall"));
+}

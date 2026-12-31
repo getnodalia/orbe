@@ -34,7 +34,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("orbe-pad", 2),
     ("orbe-script", 2),
     ("orbe-runtime", 4),
-    ("orbe-editor", 3),
+    ("orbe-editor", 4),
     ("orbe-render", 4),
     ("orbe-gpu", 6),
     ("orbe-physics3d", 2),

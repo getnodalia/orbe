@@ -15,6 +15,7 @@ orbe-math = { path = "../math" }
 orbe-particles = { path = "../particles" }
 orbe-render = { path = "../render" }
 orbe-scene = { path = "../scene" }
+orbe-tiles = { path = "../tiles" }
 
 [lints]
 workspace = true

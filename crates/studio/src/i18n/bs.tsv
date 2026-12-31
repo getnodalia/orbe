@@ -142,6 +142,7 @@ Canvas Items	Stavke platna
 Capsule	Kapsula
 Cast Ray	Baci zrak
 Cast Shape	Baci oblik
+Cell size	Veličina ćelije
 Center	Centar
 Center Bottom	Centar dolje
 Center Left	Centar lijevo
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dvaput kliknite za dodavanje na scenu
 Double-click to open	Dvaput kliknite za otvaranje
 Drag	Prevlačenje
 Drag Center	Prevuci centar
+Drag to paint, right-drag to turn, scroll to zoom	Povuci za crtanje, desnim dugmetom za okretanje, točkić za zumiranje
 Drag to turn, Shift-drag to slide, scroll to zoom	Prevuci za okretanje, Shift + prevuci za klizanje, točkić za zumiranje
 Drags sideways	Prevlači se u stranu
 Drags up and down	Prevlači se gore i dolje
@@ -270,6 +272,7 @@ Ends slowly	Završava sporo
 Energy	Energija
 Enter is pressed in this field	Pritisnuto je Enter u ovom polju
 Environment	Okruženje
+Eraser (X)	Gumica (X)
 Even	Parno
 Every frame	Svaki kadar
 Exclusive Fullscreen	Ekskluzivni cijeli ekran
@@ -310,6 +313,7 @@ Flip vertically	Okreni vertikalno
 Floating	Plutajuće
 Floats	Brojevi s pomičnim zarezom
 Floor hold	Zadržavanje poda
+Floor {}	Sprat {}
 Following	Praćenje
 Following a path	Praćenje putanje
 Follows smoothly	Glatko prati
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
 Go to another scene	Idi u drugu scenu
 Gravity	Gravitacija
 Green	Zelena
+Grid	Mreža
 Grounded	Na tlu
 Group name	Naziv grupe
 Groups	Grupe
@@ -493,6 +498,7 @@ Never	Nikad
 Never Show	Nikad ne prikazuj
 New	Novo
 New action	Nova radnja
+New piece	Novi dio
 New scene based on this one	Nova scena zasnovana na ovoj
 New script	Nova skripta
 Next Frame	Sljedeći kadar
@@ -520,6 +526,8 @@ On contact	Pri dodiru
 Once	Jednom
 Once (Fast)	Jednom (brzo)
 One	Jedan
+One floor down (Page Down)	Sprat niže (Page Down)
+One floor up (Page Up)	Sprat više (Page Up)
 One shot	Jednokratno
 One way	Jednosmjerno
 Only the view	Samo prikaz
@@ -567,6 +575,7 @@ Perspective	Perspektiva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Odaberi čvor u sceni ili u prikazu
+Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
 Pixels	Pikseli
@@ -596,6 +605,7 @@ Push a rigid body	Gurni kruto tijelo
 Push ahead	Potisak naprijed
 Push outwards	Potisak prema van
 Push sideways	Potisak u stranu
+Put a piece in a cell of a 3D grid	Stavi dio u ćeliju 3D mreže
 Put a scene in the game	Stavi scenu u igru
 Put a tile in a layer	Stavi pločicu u sloj
 Put it in the open scene	Stavi je u otvorenu scenu
@@ -765,6 +775,7 @@ The export stopped	Izvoz je zaustavljen
 The first thing between two points	Prvo između dvije tačke
 The function {} is written twice	Funkcija {} je napisana dvaput
 The game's language	Jezik igre
+The grid holds no more pieces	U mrežu ne stane više dijelova
 The host is gone	Domaćina više nema
 The layer holds no more tiles	Sloj nema više pločica
 The main scene is outside the project	Glavna scena je izvan projekta
@@ -832,6 +843,7 @@ Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
 Turn a node to face a point	Okreni čvor prema tački
+Turn the piece (T)	Okreni dio (T)
 Turned (°)	Zakret (°)
 Turns from	Okreće se od
 Turns to	Okreće se do
@@ -872,6 +884,7 @@ Wait time	Vrijeme čekanja
 Walks	Hoda
 Way out	Izlaz
 Website	Web-sajt
+What is in a cell	Šta je u ćeliji
 What the game prints appears here	Ovdje se prikazuje ono što igra ispisuje
 When Moved (Fast)	Pri pomjeranju (brzo)
 When Parent Visible	Kad je roditelj vidljiv

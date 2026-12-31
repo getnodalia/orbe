@@ -142,6 +142,7 @@ Canvas Items	פריטי קנבס
 Capsule	קפסולה
 Cast Ray	שליחת קרן
 Cast Shape	שליחת צורה
+Cell size	גודל תא
 Center	מרכז
 Center Bottom	מרכז למטה
 Center Left	מרכז שמאלה
@@ -243,6 +244,7 @@ Double-click to add to the scene	לחיצה כפולה להוספה לסצנה
 Double-click to open	לחיצה כפולה לפתיחה
 Drag	גרירה
 Drag Center	גרירת המרכז
+Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרירה עם הלחצן הימני לסיבוב, גלילה להגדלה
 Drag to turn, Shift-drag to slide, scroll to zoom	גרירה לסיבוב, Shift + גרירה להזזה, גלילה לזום
 Drags sideways	נגרר הצידה
 Drags up and down	נגרר למעלה ולמטה
@@ -270,6 +272,7 @@ Ends slowly	מסתיים לאט
 Energy	אנרגיה
 Enter is pressed in this field	הוקש Enter בשדה הזה
 Environment	סביבה
+Eraser (X)	מחק (X)
 Even	זוגי
 Every frame	כל פריים
 Exclusive Fullscreen	מסך מלא בלעדי
@@ -310,6 +313,7 @@ Flip vertically	הפיכה אנכית
 Floating	צף
 Floats	מספרים עשרוניים
 Floor hold	החזקה על הקרקע
+Floor {}	קומה {}
 Following	עוקב
 Following a path	עוקב אחרי נתיב
 Follows smoothly	עוקב בחלקות
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
 Go to another scene	מעבר לסצנה אחרת
 Gravity	כוח משיכה
 Green	ירוק
+Grid	רשת
 Grounded	על הקרקע
 Group name	שם הקבוצה
 Groups	קבוצות
@@ -493,6 +498,7 @@ Never	לעולם לא
 Never Show	לעולם אל תציג
 New	חדש
 New action	פעולה חדשה
+New piece	חלק חדש
 New scene based on this one	סצנה חדשה שמבוססת על זו
 New script	סקריפט חדש
 Next Frame	הפריים הבא
@@ -520,6 +526,8 @@ On contact	במגע
 Once	פעם אחת
 Once (Fast)	פעם אחת (מהיר)
 One	אחד
+One floor down (Page Down)	קומה למטה (Page Down)
+One floor up (Page Up)	קומה למעלה (Page Up)
 One shot	ירייה בודדת
 One way	חד־כיווני
 Only the view	רק התצוגה
@@ -567,6 +575,7 @@ Perspective	פרספקטיבה
 Phone	טלפון
 Physics	פיזיקה
 Pick a node in the scene or in the view	בחרו צומת בסצנה או בתצוגה
+Piece	חלק
 Pieces	חלקים
 PinJoint	PinJoint
 Pixels	פיקסלים
@@ -596,6 +605,7 @@ Push a rigid body	דחיפת גוף קשיח
 Push ahead	דחיפה קדימה
 Push outwards	דחיפה החוצה
 Push sideways	דחיפה הצידה
+Put a piece in a cell of a 3D grid	הנחת חלק בתא של רשת תלת-ממדית
 Put a scene in the game	הכנסת סצנה למשחק
 Put a tile in a layer	הנחת אריח בשכבה
 Put it in the open scene	הכניסו אותו לסצנה הפתוחה
@@ -765,6 +775,7 @@ The export stopped	הייצוא נעצר
 The first thing between two points	הראשון בין שתי נקודות
 The function {} is written twice	הפונקציה {} כתובה פעמיים
 The game's language	שפת המשחק
+The grid holds no more pieces	אין ברשת מקום לחלקים נוספים
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
 The main scene is outside the project	הסצנה הראשית נמצאת מחוץ לפרויקט
@@ -832,6 +843,7 @@ Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
 Turn a node to face a point	סיבוב צומת כך שיפנה לנקודה
+Turn the piece (T)	סיבוב החלק (T)
 Turned (°)	הטיה (°)
 Turns from	מסתובב מ
 Turns to	מסתובב אל
@@ -872,6 +884,7 @@ Wait time	זמן המתנה
 Walks	הולך
 Way out	מוצא
 Website	אתר אינטרנט
+What is in a cell	מה יש בתא
 What the game prints appears here	מה שהמשחק מדפיס מופיע כאן
 When Moved (Fast)	בזמן הזזה (מהיר)
 When Parent Visible	כשההורה גלוי

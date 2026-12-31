@@ -142,6 +142,7 @@ Canvas Items	Елементи на платното
 Capsule	Капсула
 Cast Ray	Хвърли лъч
 Cast Shape	Хвърли форма
+Cell size	Размер на клетката
 Center	Център
 Center Bottom	Център долу
 Center Left	Център вляво
@@ -243,6 +244,7 @@ Double-click to add to the scene	Щракни два пъти, за да доб�
 Double-click to open	Щракни два пъти, за да отвориш
 Drag	Влачене
 Drag Center	Влачене на центъра
+Drag to paint, right-drag to turn, scroll to zoom	Влачене за рисуване, с десния бутон за завъртане, превъртане за мащаб
 Drag to turn, Shift-drag to slide, scroll to zoom	Влачи за завъртане, Shift + влачи за плъзгане, превърти за мащаб
 Drags sideways	Влачене хоризонтално
 Drags up and down	Влачене нагоре и надолу
@@ -270,6 +272,7 @@ Ends slowly	Завършва бавно
 Energy	Енергия
 Enter is pressed in this field	Натисни Enter в това поле
 Environment	Среда
+Eraser (X)	Гума (X)
 Even	Четен
 Every frame	Всеки кадър
 Exclusive Fullscreen	Изключителен цял екран
@@ -310,6 +313,7 @@ Flip vertically	Обърни вертикално
 Floating	Плаваща
 Floats	Числа с плаваща запетая
 Floor hold	Задържане на пода
+Floor {}	Етаж {}
 Following	Следване
 Following a path	Следване на път
 Follows smoothly	Следва плавно
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Глифове (отдясно наляво)
 Go to another scene	Отиди в друга сцена
 Gravity	Гравитация
 Green	Зелен
+Grid	Мрежа
 Grounded	На земята
 Group name	Име на група
 Groups	Групи
@@ -493,6 +498,7 @@ Never	Никога
 Never Show	Никога не показвай
 New	Нов
 New action	Ново действие
+New piece	Нова част
 New scene based on this one	Нова сцена на база тази
 New script	Нов скрипт
 Next Frame	Следващ кадър
@@ -520,6 +526,8 @@ On contact	При допир
 Once	Веднъж
 Once (Fast)	Веднъж (бързо)
 One	Едно
+One floor down (Page Down)	Етаж надолу (Page Down)
+One floor up (Page Up)	Етаж нагоре (Page Up)
 One shot	Еднократно
 One way	Една посока
 Only the view	Само изгледът
@@ -567,6 +575,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Избери възел в сцената или в изгледа
+Piece	Част
 Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
@@ -596,6 +605,7 @@ Push a rigid body	Тласни твърдо тяло
 Push ahead	Тласък напред
 Push outwards	Тласък навън
 Push sideways	Тласък встрани
+Put a piece in a cell of a 3D grid	Поставя част в клетка на 3D мрежа
 Put a scene in the game	Постави сцена в играта
 Put a tile in a layer	Постави плочка в слой
 Put it in the open scene	Постави я в отворената сцена
@@ -765,6 +775,7 @@ The export stopped	Експортът спря
 The first thing between two points	Първото между две точки
 The function {} is written twice	Функцията {} е записана два пъти
 The game's language	Езикът на играта
+The grid holds no more pieces	Мрежата не побира повече части
 The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
 The main scene is outside the project	Главната сцена е извън проекта
@@ -832,6 +843,7 @@ Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите
 Turn a node to face a point	Завърта възел към точка
+Turn the piece (T)	Завъртане на частта (T)
 Turned (°)	Завъртане (°)
 Turns from	Завива от
 Turns to	Завива към
@@ -872,6 +884,7 @@ Wait time	Време на изчакване
 Walks	Ходи
 Way out	Изход
 Website	Уебсайт
+What is in a cell	Какво има в клетката
 What the game prints appears here	Тук се показва това, което играта извежда
 When Moved (Fast)	При преместване (бързо)
 When Parent Visible	Когато родителят е видим

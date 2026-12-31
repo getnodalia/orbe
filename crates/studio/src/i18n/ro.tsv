@@ -142,6 +142,7 @@ Canvas Items	Elemente canvas
 Capsule	Capsulă
 Cast Ray	Trimite rază
 Cast Shape	Trimite formă
+Cell size	Mărimea celulei
 Center	Centru
 Center Bottom	Centru jos
 Center Left	Centru stânga
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dublu clic pentru a adăuga în scenă
 Double-click to open	Dublu clic pentru a deschide
 Drag	Trage
 Drag Center	Trage din centru
+Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu butonul drept pentru a roti, derulează pentru zoom
 Drag to turn, Shift-drag to slide, scroll to zoom	Trage pentru a roti, Shift + trage pentru a glisa, derulează pentru zoom
 Drags sideways	Se trage lateral
 Drags up and down	Se trage în sus și în jos
@@ -270,6 +272,7 @@ Ends slowly	Se termină lent
 Energy	Energie
 Enter is pressed in this field	Se apasă Enter în acest câmp
 Environment	Mediu
+Eraser (X)	Radieră (X)
 Even	Par
 Every frame	La fiecare cadru
 Exclusive Fullscreen	Ecran complet exclusiv
@@ -310,6 +313,7 @@ Flip vertically	Oglindește vertical
 Floating	Flotant
 Floats	Plutește
 Floor hold	Menținere la sol
+Floor {}	Etajul {}
 Following	Urmează
 Following a path	Urmează o cale
 Follows smoothly	Urmează fin
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glife (dreapta-stânga)
 Go to another scene	Mergi la altă scenă
 Gravity	Gravitație
 Green	Verde
+Grid	Grilă
 Grounded	La sol
 Group name	Nume de grup
 Groups	Grupuri
@@ -493,6 +498,7 @@ Never	Niciodată
 Never Show	Nu afișa niciodată
 New	Nou
 New action	Acțiune nouă
+New piece	Piesă nouă
 New scene based on this one	Scenă nouă pe baza acesteia
 New script	Script nou
 Next Frame	Cadrul următor
@@ -520,6 +526,8 @@ On contact	La contact
 Once	Odată
 Once (Fast)	Odată (rapid)
 One	Unu
+One floor down (Page Down)	Un etaj mai jos (Page Down)
+One floor up (Page Up)	Un etaj mai sus (Page Up)
 One shot	Lovitură unică
 One way	Sens unic
 Only the view	Doar vederea
@@ -567,6 +575,7 @@ Perspective	Perspectivă
 Phone	Telefon
 Physics	Fizică
 Pick a node in the scene or in the view	Alege un nod din scenă sau din vizualizare
+Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
 Pixels	Pixeli
@@ -596,6 +605,7 @@ Push a rigid body	Împinge un corp rigid
 Push ahead	Împingere înainte
 Push outwards	Împingere în afară
 Push sideways	Împingere laterală
+Put a piece in a cell of a 3D grid	Pune o piesă într-o celulă a unei grile 3D
 Put a scene in the game	Pune o scenă în joc
 Put a tile in a layer	Pune o dală într-un strat
 Put it in the open scene	Pune-l în scena deschisă
@@ -765,6 +775,7 @@ The export stopped	Exportul s-a oprit
 The first thing between two points	Primul lucru dintre două puncte
 The function {} is written twice	Funcția {} este scrisă de două ori
 The game's language	Limba jocului
+The grid holds no more pieces	Grila nu mai încape alte piese
 The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
 The main scene is outside the project	Scena principală este în afara proiectului
@@ -832,6 +843,7 @@ Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
 Turn a node to face a point	Rotește un nod spre un punct
+Turn the piece (T)	Rotește piesa (T)
 Turned (°)	Înclinare (°)
 Turns from	Se întoarce de la
 Turns to	Se întoarce la
@@ -872,6 +884,7 @@ Wait time	Timp de așteptare
 Walks	Merge
 Way out	Ieșire
 Website	Site web
+What is in a cell	Ce este într-o celulă
 What the game prints appears here	Aici apare ce afișează jocul
 When Moved (Fast)	La mutare (rapid)
 When Parent Visible	Când părintele este vizibil

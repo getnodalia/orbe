@@ -142,6 +142,7 @@ Canvas Items	عناصر اللوحة
 Capsule	كبسولة
 Cast Ray	إطلاق شعاع
 Cast Shape	إطلاق شكل
+Cell size	حجم الخلية
 Center	المركز
 Center Bottom	المركز أسفل
 Center Left	المركز يساراً
@@ -243,6 +244,7 @@ Double-click to add to the scene	انقر مرتين للإضافة إلى ال�
 Double-click to open	انقر مرتين للفتح
 Drag	سحب
 Drag Center	سحب المركز
+Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسحب بالزر الأيمن للتدوير، ومرّر للتكبير
 Drag to turn, Shift-drag to slide, scroll to zoom	اسحب للتدوير، واسحب مع Shift للانزلاق، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
 Drags up and down	يُسحب لأعلى ولأسفل
@@ -270,6 +272,7 @@ Ends slowly	ينتهي ببطء
 Energy	الطاقة
 Enter is pressed in this field	يُضغط Enter في هذا الحقل
 Environment	البيئة
+Eraser (X)	ممحاة (X)
 Even	زوجي
 Every frame	كل إطار
 Exclusive Fullscreen	ملء الشاشة الحصري
@@ -310,6 +313,7 @@ Flip vertically	قلب عمودي
 Floating	عائم
 Floats	أعداد عشرية
 Floor hold	تثبيت على الأرض
+Floor {}	الطابق {}
 Following	متابعة
 Following a path	متابعة مسار
 Follows smoothly	يتبع بسلاسة
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
 Go to another scene	الانتقال إلى مشهد آخر
 Gravity	الجاذبية
 Green	أخضر
+Grid	شبكة
 Grounded	على الأرض
 Group name	اسم المجموعة
 Groups	المجموعات
@@ -493,6 +498,7 @@ Never	أبدًا
 Never Show	عدم العرض أبدًا
 New	جديد
 New action	إجراء جديد
+New piece	قطعة جديدة
 New scene based on this one	مشهد جديد بناءً على هذا
 New script	سكربت جديد
 Next Frame	الإطار التالي
@@ -520,6 +526,8 @@ On contact	عند التلامس
 Once	مرة واحدة
 Once (Fast)	مرة واحدة (سريع)
 One	واحد
+One floor down (Page Down)	طابق إلى الأسفل (Page Down)
+One floor up (Page Up)	طابق إلى الأعلى (Page Up)
 One shot	لقطة واحدة
 One way	اتجاه واحد
 Only the view	العرض فقط
@@ -567,6 +575,7 @@ Perspective	منظور
 Phone	الهاتف
 Physics	الفيزياء
 Pick a node in the scene or in the view	اختر عقدة في المشهد أو في العرض
+Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
 Pixels	بكسلات
@@ -596,6 +605,7 @@ Push a rigid body	دفع جسم صلب
 Push ahead	دفع إلى الأمام
 Push outwards	دفع إلى الخارج
 Push sideways	دفع جانبي
+Put a piece in a cell of a 3D grid	ضع قطعة في خلية من شبكة ثلاثية الأبعاد
 Put a scene in the game	وضع مشهد في اللعبة
 Put a tile in a layer	وضع بلاطة في طبقة
 Put it in the open scene	ضعه في المشهد المفتوح
@@ -765,6 +775,7 @@ The export stopped	توقف التصدير
 The first thing between two points	أول شيء بين نقطتين
 The function {} is written twice	الدالة {} مكتوبة مرتين
 The game's language	لغة اللعبة
+The grid holds no more pieces	لا تتسع الشبكة لمزيد من القطع
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
 The main scene is outside the project	المشهد الرئيسي خارج المشروع
@@ -832,6 +843,7 @@ Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات
 Turn a node to face a point	أدر عقدة لتواجه نقطة
+Turn the piece (T)	تدوير القطعة (T)
 Turned (°)	الميل (°)
 Turns from	يدور من
 Turns to	يدور إلى
@@ -872,6 +884,7 @@ Wait time	وقت الانتظار
 Walks	يمشي
 Way out	المخرج
 Website	موقع إلكتروني
+What is in a cell	ما يوجد في الخلية
 What the game prints appears here	يظهر هنا ما تطبعه اللعبة
 When Moved (Fast)	عند التحريك (سريع)
 When Parent Visible	عند ظهور الأصل

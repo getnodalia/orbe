@@ -15,6 +15,7 @@
 //! | `exists(path)` | Whether that node exists |
 //! | `get_cell(path, cell)` | The sheet place of the tile at `cell` of a tile layer, or `nil` |
 //! | `set_cell(path, cell, tile)`, `erase_cell(path, cell)` | Puts or removes a tile |
+//! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
 //! | `axis(negative, positive)` | -1 to 1 |
@@ -89,6 +90,7 @@ use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
 use orbe_script::{Host, Script, ScriptError, Stop, Vm};
+use orbe_tiles::grid::{self, Placed};
 pub use solids::Shaper;
 use sound::Sounds;
 pub use sound::{SoundRequest, MAX_PENDING};
@@ -368,6 +370,17 @@ fn first_between<S: Space>(
     })
 }
 
+impl NodeHost<'_> {
+    /// Notes that a script sets `key` of `h`, for what is made again when it changes.
+    fn changed(&mut self, h: Handle<Node>, key: &str) {
+        let grid = matches!(key, orbe_tiles::CELLS | "cell_size" | "use_collision")
+            && self.tree.node(h).is_some_and(|n| n.kind() == grid::KIND);
+        if grid {
+            self.orders.grids.insert(h);
+        }
+    }
+}
+
 impl Host for NodeHost<'_> {
     /// A name the script does not declare is a property of its node: what the scene says, or what
     /// the node's class says.
@@ -379,6 +392,7 @@ impl Host for NodeHost<'_> {
     }
 
     fn set_property(&mut self, name: &str, value: Variant) -> Result<(), String> {
+        self.changed(self.node, name);
         self.tree
             .set_property(self.node, name, value)
             .map_err(|e| format!("{name}: {e}"))
@@ -591,6 +605,7 @@ impl Host for NodeHost<'_> {
                 let Some(h) = self.tree.find(self.node, path) else {
                     return Some(Err(format!("set: no node at `{path}`")));
                 };
+                self.changed(h, key);
                 Some(
                     self.tree
                         .set_property(h, key, value.clone())
@@ -610,6 +625,49 @@ impl Host for NodeHost<'_> {
                         .map(|()| Variant::Nil)
                         .map_err(|e| format!("look_at: {e}")),
                 )
+            }
+            ("set_cell", 3 | 4) if matches!(args.get(1), Some(Variant::Vec3(_))) => {
+                let turns = match args.get(3) {
+                    None => Some(0),
+                    Some(Variant::Int(n)) => Some(n.rem_euclid(4) as u8),
+                    Some(_) => None,
+                };
+                let (
+                    Some(Variant::Str(path)),
+                    Some(Variant::Vec3(at)),
+                    Some(Variant::Str(piece)),
+                    Some(turns),
+                ) = (args.first(), args.get(1), args.get(2), turns)
+                else {
+                    return bad();
+                };
+                let piece = piece.clone();
+                let placed = Some(Placed { piece, turns });
+                let grid = tiles::place(self.tree, self.node, path, *at, placed);
+                Some(grid.map(|h| {
+                    self.orders.grids.insert(h);
+                    Variant::Nil
+                }))
+            }
+            ("erase_cell", 2) if matches!(args.get(1), Some(Variant::Vec3(_))) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let grid = tiles::place(self.tree, self.node, path, *at, None);
+                Some(grid.map(|h| {
+                    self.orders.grids.insert(h);
+                    Variant::Nil
+                }))
+            }
+            ("get_cell", 2) if matches!(args.get(1), Some(Variant::Vec3(_))) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec3(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                Some(tiles::piece(self.tree, self.node, path, *at))
             }
             ("set_cell", 3) => {
                 let (Some(Variant::Str(path)), Some(Variant::Vec2(at)), Some(Variant::Vec2(tile))) =
@@ -985,6 +1043,12 @@ impl Game {
     fn obey(&mut self) {
         for h in std::mem::take(&mut self.orders.gone) {
             let _ = self.tree.remove(h);
+        }
+        let grids = std::mem::take(&mut self.orders.grids);
+        if let Some(shaper) = &self.shaper {
+            for h in grids {
+                solids::again(&mut self.tree, shaper, h);
+            }
         }
         let Some(mut tree) = self.orders.next.take() else {
             return;

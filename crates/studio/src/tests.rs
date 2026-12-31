@@ -1893,3 +1893,88 @@ fn a_portable_copy_keeps_its_settings_beside_itself() {
     );
     std::fs::remove_dir_all(&folder).unwrap();
 }
+
+/// A new scene with an empty grid selected and the brush in hand.
+fn grid_scene() -> (Context, Studio, orbe_core::Handle<orbe_scene::Node>) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("GridMap"));
+    let map = s.editor.selection().unwrap();
+    s.apply(Action::TileTool(TileTool::Brush));
+    (ctx, s, map)
+}
+
+#[test]
+fn a_grid_is_painted_filled_and_erased_piece_by_piece() {
+    use crate::app::pieces::Act;
+    use orbe_tiles::grid;
+    let (ctx, mut s, map) = grid_scene();
+    let (from, to) = ((0, 0, 0), (2, 0, 2));
+    s.apply(Action::Grid(Act::Box {
+        from,
+        to,
+        erase: false,
+    }));
+    s.apply(Action::EndDrag);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 9);
+
+    // A new piece is the brush at once, turned, and fills only what the same piece holds.
+    s.apply(Action::Grid(Act::Add));
+    let piece = s.editor.selection().unwrap();
+    assert!(grid::is_piece(s.editor.tree(), piece));
+    assert_eq!(s.painting_grid(), Some(map));
+    s.apply(Action::Grid(Act::Turn));
+    let at = (1, 0, 1);
+    s.apply(Action::Grid(Act::Fill { at, erase: false }));
+    s.apply(Action::EndDrag);
+    let name = s.editor.tree().node(piece).unwrap().name().to_string();
+    let cells = grid::cells(s.editor.tree(), map);
+    assert!(cells.values().all(|c| c.piece == name && c.turns == 1));
+
+    // Another floor is a map of its own.
+    let (from, to) = ((0, 1, 0), (4, 1, 0));
+    s.apply(Action::Grid(Act::Line {
+        from,
+        to,
+        erase: false,
+    }));
+    s.apply(Action::EndDrag);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 14);
+    s.apply(Action::Grid(Act::Fill { at, erase: true }));
+    s.apply(Action::EndDrag);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 5);
+    s.apply(Action::Undo);
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 14);
+    for _ in 0..4 {
+        frame(&ctx, &mut s);
+    }
+
+    // Nothing brings back the cells of a piece that is gone.
+    s.apply(Action::Delete);
+    s.apply(Action::Select(map));
+    let (from, to) = ((9, 0, 9), (9, 0, 9));
+    s.apply(Action::Grid(Act::Line {
+        from,
+        to,
+        erase: false,
+    }));
+    assert_eq!(grid::cells(s.editor.tree(), map).len(), 1);
+}
+
+#[test]
+fn an_open_space_and_a_box_too_large_are_refused() {
+    use crate::app::pieces::Act;
+    let (_, mut s, map) = grid_scene();
+    let at = (5, 0, 5);
+    s.apply(Action::Grid(Act::Fill { at, erase: false }));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    let (from, to) = ((-100_000, 0, 0), (100_000, 0, 100));
+    s.apply(Action::Grid(Act::Box {
+        from,
+        to,
+        erase: false,
+    }));
+    assert!(s.status().is_some_and(|(_, error)| error));
+    assert!(orbe_tiles::grid::cells(s.editor.tree(), map).is_empty());
+    s.apply(Action::Tool3(crate::gizmo3d::Tool::Move));
+    assert_eq!(s.painting_grid(), None);
+}

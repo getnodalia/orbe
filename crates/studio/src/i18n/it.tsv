@@ -142,6 +142,7 @@ Canvas Items	Elementi della tela
 Capsule	Capsula
 Cast Ray	Lancia raggio
 Cast Shape	Lancia forma
+Cell size	Dimensione cella
 Center	Centro
 Center Bottom	Centro in basso
 Center Left	Centro a sinistra
@@ -243,6 +244,7 @@ Double-click to add to the scene	Doppio clic per aggiungere alla scena
 Double-click to open	Doppio clic per aprire
 Drag	Trascina
 Drag Center	Trascina centro
+Drag to paint, right-drag to turn, scroll to zoom	Trascina per dipingere, con il tasto destro per ruotare, scorri per lo zoom
 Drag to turn, Shift-drag to slide, scroll to zoom	Trascina per ruotare, Maiusc+trascina per scorrere, scorri per ingrandire
 Drags sideways	Trascina lateralmente
 Drags up and down	Trascina su e giù
@@ -270,6 +272,7 @@ Ends slowly	Termina lentamente
 Energy	Energia
 Enter is pressed in this field	Invio premuto in questo campo
 Environment	Ambiente
+Eraser (X)	Gomma (X)
 Even	Pari
 Every frame	Ogni fotogramma
 Exclusive Fullscreen	Schermo intero esclusivo
@@ -310,6 +313,7 @@ Flip vertically	Capovolgi verticalmente
 Floating	Fluttuante
 Floats	Galleggia
 Floor hold	Mantieni a terra
+Floor {}	Piano {}
 Following	Seguendo
 Following a path	Segue un percorso
 Follows smoothly	Segue in modo fluido
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glifi (da destra a sinistra)
 Go to another scene	Vai a un'altra scena
 Gravity	Gravità
 Green	Verde
+Grid	Griglia
 Grounded	A terra
 Group name	Nome del gruppo
 Groups	Gruppi
@@ -493,6 +498,7 @@ Never	Mai
 Never Show	Non mostrare mai
 New	Nuovo
 New action	Nuova azione
+New piece	Nuovo pezzo
 New scene based on this one	Nuova scena basata su questa
 New script	Nuovo script
 Next Frame	Fotogramma successivo
@@ -520,6 +526,8 @@ On contact	Al contatto
 Once	Una volta
 Once (Fast)	Una volta (veloce)
 One	Uno
+One floor down (Page Down)	Scendi di un piano (Pag giù)
+One floor up (Page Up)	Sali di un piano (Pag su)
 One shot	Colpo singolo
 One way	Senso unico
 Only the view	Solo la vista
@@ -567,6 +575,7 @@ Perspective	Prospettiva
 Phone	Telefono
 Physics	Fisica
 Pick a node in the scene or in the view	Scegli un nodo nella scena o nella vista
+Piece	Pezzo
 Pieces	Pezzi
 PinJoint	PinJoint
 Pixels	Pixel
@@ -596,6 +605,7 @@ Push a rigid body	Spingi un corpo rigido
 Push ahead	Spinta in avanti
 Push outwards	Spinta verso l’esterno
 Push sideways	Spinta laterale
+Put a piece in a cell of a 3D grid	Mette un pezzo in una cella di una griglia 3D
 Put a scene in the game	Inserisci una scena nel gioco
 Put a tile in a layer	Inserisci un tile in un livello
 Put it in the open scene	Mettilo nella scena aperta
@@ -765,6 +775,7 @@ The export stopped	L'esportazione si è fermata
 The first thing between two points	La prima cosa tra due punti
 The function {} is written twice	La funzione {} è scritta due volte
 The game's language	La lingua del gioco
+The grid holds no more pieces	La griglia non può contenere altri pezzi
 The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
 The main scene is outside the project	La scena principale è fuori dal progetto
@@ -832,6 +843,7 @@ Trim Characters	Taglia caratteri
 Trim Nothing	Non tagliare
 Trim Words	Taglia parole
 Turn a node to face a point	Ruota un nodo verso un punto
+Turn the piece (T)	Ruota il pezzo (T)
 Turned (°)	Inclinazione (°)
 Turns from	Gira da
 Turns to	Gira a
@@ -872,6 +884,7 @@ Wait time	Tempo di attesa
 Walks	Cammina
 Way out	Via d'uscita
 Website	Sito web
+What is in a cell	Che cosa c’è in una cella
 What the game prints appears here	Qui appare ciò che il gioco stampa
 When Moved (Fast)	Quando spostato (veloce)
 When Parent Visible	Quando il genitore è visibile

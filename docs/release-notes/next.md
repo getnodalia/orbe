@@ -12,6 +12,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
 - **Partículas nuevas.** El humo y el polvo se quedan atrás cuando su emisor se mueve, dejan estela, rebotan en el suelo, siguen a los atractores y cambian a lo largo de su vida con curvas. En 3D pueden mostrar una imagen o los fotogramas de una hoja.
+- **Cuadrículas 3D que se pintan.** Un `GridMap` tiene varias piezas (cubos, formas o modelos) y se pinta en la vista con pincel, rectángulo y relleno, piso a piso; las piezas se giran, tienen choques y un guion puede ponerlas y quitarlas mientras se juega.
 - **Multitudes en 3D.** Miles de objetos, sprites o partículas iguales comparten una sola forma y se dibujan juntos.
 - **Dibujo directo a la pantalla.** Con tarjeta gráfica, cada imagen va de la tarjeta a la ventana sin copiarse por el camino, en el editor y en los juegos exportados.
 - **El editor abre una escena 3D desde su propia cámara**, así empiezas con la vista que elegiste.
@@ -36,6 +37,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
 - **New particles.** Smoke and dust stay behind when their emitter moves, leave trails, bounce off the floor, follow attractors and change along their life with curves. In 3D they can show a picture or the frames of a sheet.
+- **3D grids you can paint.** A `GridMap` holds several pieces (cubes, shapes or models) and is painted in the view with a brush, a rectangle and a fill, floor by floor; pieces turn, are solid, and a script can place and remove them during the game.
 - **Crowds in 3D.** Thousands of equal objects, sprites or particles share one shape and are drawn together.
 - **Drawn straight to the screen.** With a graphics card, each picture goes from the card to the window with no copy on the way, in the editor and in exported games.
 - **The editor opens a 3D scene from its own camera**, so you start with the view you chose.

@@ -142,6 +142,7 @@ Canvas Items	Elementy canvas
 Capsule	Kapsuła
 Cast Ray	Wyślij promień
 Cast Shape	Wyślij kształt
+Cell size	Rozmiar komórki
 Center	Środek
 Center Bottom	Środek dół
 Center Left	Środek lewo
@@ -243,6 +244,7 @@ Double-click to add to the scene	Kliknij dwukrotnie, aby dodać do sceny
 Double-click to open	Kliknij dwukrotnie, aby otworzyć
 Drag	Przeciągnij
 Drag Center	Przeciągnij środek
+Drag to paint, right-drag to turn, scroll to zoom	Przeciągnij, aby malować, prawym przyciskiem, aby obracać, przewiń, aby powiększyć
 Drag to turn, Shift-drag to slide, scroll to zoom	Przeciągnij, aby obrócić, Shift + przeciągnij, aby przesunąć, przewijaj, aby przybliżyć
 Drags sideways	Przeciąganie w bok
 Drags up and down	Przeciąganie w górę i w dół
@@ -270,6 +272,7 @@ Ends slowly	Kończy się powoli
 Energy	Energia
 Enter is pressed in this field	Naciśnięto Enter w tym polu
 Environment	Środowisko
+Eraser (X)	Gumka (X)
 Even	Parzysta
 Every frame	Każda klatka
 Exclusive Fullscreen	Wyłączny tryb pełnoekranowy
@@ -310,6 +313,7 @@ Flip vertically	Odbij pionowo
 Floating	Pływający
 Floats	Unosi się
 Floor hold	Trzymaj na podłodze
+Floor {}	Piętro {}
 Following	Podąża
 Following a path	Podąża za ścieżką
 Follows smoothly	Podąża płynnie
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glify (od prawej do lewej)
 Go to another scene	Przejdź do innej sceny
 Gravity	Grawitacja
 Green	Zielony
+Grid	Siatka
 Grounded	Na ziemi
 Group name	Nazwa grupy
 Groups	Grupy
@@ -493,6 +498,7 @@ Never	Nigdy
 Never Show	Nigdy nie pokazuj
 New	Nowy
 New action	Nowa akcja
+New piece	Nowy element
 New scene based on this one	Nowa scena oparta na tej
 New script	Nowy skrypt
 Next Frame	Następna klatka
@@ -520,6 +526,8 @@ On contact	Przy zetknięciu
 Once	Raz
 Once (Fast)	Raz (szybki)
 One	Jeden
+One floor down (Page Down)	Piętro niżej (Page Down)
+One floor up (Page Up)	Piętro wyżej (Page Up)
 One shot	Jednorazowo
 One way	Jednokierunkowy
 Only the view	Tylko widok
@@ -567,6 +575,7 @@ Perspective	Perspektywa
 Phone	Telefon
 Physics	Fizyka
 Pick a node in the scene or in the view	Wybierz węzeł w scenie lub w widoku
+Piece	Element
 Pieces	Części
 PinJoint	PinJoint
 Pixels	Piksele
@@ -596,6 +605,7 @@ Push a rigid body	Pchnij ciało sztywne
 Push ahead	Pchnięcie do przodu
 Push outwards	Pchnięcie na zewnątrz
 Push sideways	Pchnięcie w bok
+Put a piece in a cell of a 3D grid	Wstawia element do komórki siatki 3D
 Put a scene in the game	Umieść scenę w grze
 Put a tile in a layer	Umieść kafelek w warstwie
 Put it in the open scene	Umieść w otwartej scenie
@@ -765,6 +775,7 @@ The export stopped	Eksport został zatrzymany
 The first thing between two points	Pierwsza rzecz między dwoma punktami
 The function {} is written twice	Funkcja {} jest zapisana dwa razy
 The game's language	Język gry
+The grid holds no more pieces	W siatce nie zmieści się więcej elementów
 The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
 The main scene is outside the project	Scena główna jest poza projektem
@@ -832,6 +843,7 @@ Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa
 Turn a node to face a point	Obraca węzeł w stronę punktu
+Turn the piece (T)	Obróć element (T)
 Turned (°)	Obrót (°)
 Turns from	Obraca się od
 Turns to	Obraca się do
@@ -872,6 +884,7 @@ Wait time	Czas oczekiwania
 Walks	Chodzi
 Way out	Wyjście
 Website	Strona internetowa
+What is in a cell	Co jest w komórce
 What the game prints appears here	Tutaj pojawia się to, co drukuje gra
 When Moved (Fast)	Po przesunięciu (szybki)
 When Parent Visible	Gdy rodzic jest widoczny

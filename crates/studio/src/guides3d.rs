@@ -161,6 +161,15 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
     lines
 }
 
+/// Whether `h` is the body the game gives a grid or a CSG solid. The solid itself is seen, and its
+/// faces may be thousands.
+fn made_for_a_solid(tree: &SceneTree, h: Handle<Node>) -> bool {
+    let parent = tree.node(h).and_then(Node::parent);
+    let kind = parent.and_then(|p| tree.node(p)).map_or("", Node::kind);
+    (kind == orbe_tiles::grid::KIND || kind.starts_with("CSG"))
+        && matches!(tree.property(h, "shape"), Some(Variant::Str(s)) if s == "concave")
+}
+
 /// The guides of every node that is shown.
 pub fn guides(tree: &SceneTree) -> Vec<Guide> {
     let mut out = Vec::new();
@@ -184,6 +193,8 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
                 lines: placed(&figure(tree, h), world_transform(tree, h)),
                 active: parent.is_some() && !flag(tree, h, "disabled", false),
             }
+        } else if made_for_a_solid(tree, h) {
+            continue;
         } else if has_shapes(kind) && sources(tree, h).first() == Some(&h) {
             Looks::Lines {
                 lines: placed(&figure(tree, h), world_transform(tree, h)),
@@ -258,7 +269,20 @@ pub fn points(guides: &[Guide]) -> Vec<Vec3> {
 pub fn bare(tree: &SceneTree) -> Vec<Guide> {
     let drawn = |h: Handle<Node>| {
         let mut all = tree.subtree(h).into_iter();
-        all.any(|n| tree.node(n).is_some_and(|n| n.kind() == "MeshInstance3D"))
+        all.any(|n| {
+            tree.node(n).is_some_and(|n| {
+                let kind = n.kind();
+                kind.starts_with("CSG")
+                    || matches!(
+                        kind,
+                        "MeshInstance3D"
+                            | "MultiMeshInstance3D"
+                            | "GridMap"
+                            | "Sprite3D"
+                            | "AnimatedSprite3D"
+                    )
+            })
+        })
     };
     let mut all = guides(tree);
     all.retain(|g| {
@@ -326,6 +350,22 @@ pub fn taken<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_body_of_a_grid_is_not_drawn_over_it() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let grid = t.add_child(t.root(), "Map", "GridMap").unwrap();
+        let body = t.add_child(grid, "CSGSolid", "StaticBody3D").unwrap();
+        let faces = [Vec3::X, Vec3::Y, Vec3::Z].map(Variant::Vec3).to_vec();
+        t.set_property(body, "shape", Variant::Str("concave".into()))
+            .unwrap();
+        t.set_property(body, "faces", Variant::Array(faces))
+            .unwrap();
+        assert!(guides(&t).is_empty());
+        assert!(bare(&t).is_empty());
+        t.reparent(body, t.root()).unwrap();
+        assert_eq!(bare(&t).len(), 1);
+    }
 
     fn scene() -> (SceneTree, [Handle<Node>; 5]) {
         let mut t = SceneTree::new("World", "Node3D").unwrap();

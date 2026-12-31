@@ -142,6 +142,7 @@ Canvas Items	Canvas-items
 Capsule	Capsule
 Cast Ray	Straal afvuren
 Cast Shape	Vorm afvuren
+Cell size	Celgrootte
 Center	Midden
 Center Bottom	Midden onder
 Center Left	Midden links
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dubbelklik om aan de scène toe te voegen
 Double-click to open	Dubbelklik om te openen
 Drag	Slepen
 Drag Center	Midden slepen
+Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechtsslepen om te draaien, scrol om te zoomen
 Drag to turn, Shift-drag to slide, scroll to zoom	Slepen om te draaien, Shift-slepen om te schuiven, scrollen om te zoomen
 Drags sideways	Sleept zijwaarts
 Drags up and down	Sleept omhoog en omlaag
@@ -270,6 +272,7 @@ Ends slowly	Eindigt langzaam
 Energy	Energie
 Enter is pressed in this field	Enter is ingedrukt in dit veld
 Environment	Omgeving
+Eraser (X)	Gum (X)
 Even	Even
 Every frame	Elk frame
 Exclusive Fullscreen	Exclusief volledig scherm
@@ -310,6 +313,7 @@ Flip vertically	Verticaal spiegelen
 Floating	Zwevend
 Floats	Zweeft
 Floor hold	Op de grond houden
+Floor {}	Verdieping {}
 Following	Volgend
 Following a path	Een pad volgen
 Follows smoothly	Volgt soepel
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glyphs (rechts naar links)
 Go to another scene	Ga naar een andere scène
 Gravity	Zwaartekracht
 Green	Groen
+Grid	Raster
 Grounded	Op de grond
 Group name	Groepsnaam
 Groups	Groepen
@@ -493,6 +498,7 @@ Never	Nooit
 Never Show	Nooit tonen
 New	Nieuw
 New action	Nieuwe actie
+New piece	Nieuw stuk
 New scene based on this one	Nieuwe scène op basis van deze
 New script	Nieuw script
 Next Frame	Volgend frame
@@ -520,6 +526,8 @@ On contact	Bij contact
 Once	Eenmaal
 Once (Fast)	Eenmaal (snel)
 One	Eén
+One floor down (Page Down)	Een verdieping omlaag (Page Down)
+One floor up (Page Up)	Een verdieping omhoog (Page Up)
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only the view	Alleen de weergave
@@ -567,6 +575,7 @@ Perspective	Perspectief
 Phone	Telefoon
 Physics	Natuurkunde
 Pick a node in the scene or in the view	Kies een node in de scène of in het beeld
+Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
 Pixels	Pixels
@@ -596,6 +605,7 @@ Push a rigid body	Een star lichaam duwen
 Push ahead	Duw vooruit
 Push outwards	Duw naar buiten
 Push sideways	Duw opzij
+Put a piece in a cell of a 3D grid	Zet een stuk in een cel van een 3D-raster
 Put a scene in the game	Een scène in het spel plaatsen
 Put a tile in a layer	Een tegel in een laag plaatsen
 Put it in the open scene	Plaats het in de open scène
@@ -765,6 +775,7 @@ The export stopped	De export is gestopt
 The first thing between two points	Het eerste tussen twee punten
 The function {} is written twice	De functie {} is twee keer geschreven
 The game's language	De taal van het spel
+The grid holds no more pieces	Er passen geen stukken meer in het raster
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
 The main scene is outside the project	De hoofdscène ligt buiten het project
@@ -832,6 +843,7 @@ Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
 Turn a node to face a point	Een knoop naar een punt draaien
+Turn the piece (T)	Stuk draaien (T)
 Turned (°)	Gedraaid (°)
 Turns from	Draait van
 Turns to	Draait naar
@@ -872,6 +884,7 @@ Wait time	Wachttijd
 Walks	Loopt
 Way out	Uitweg
 Website	Website
+What is in a cell	Wat er in een cel zit
 What the game prints appears here	Wat het spel afdrukt, verschijnt hier
 When Moved (Fast)	Bij verplaatsing (snel)
 When Parent Visible	Wanneer ouder zichtbaar is

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
-//! `get_cell`, `set_cell` and `erase_cell`: how scripts read and change tile layers. Cells and
-//! sheet places are whole `vec2`s.
+//! `get_cell`, `set_cell` and `erase_cell`: how scripts read and change tile layers and grids. The
+//! cells of a layer and the places of its sheet are whole `vec2`s; the cells of a grid are `vec3`s
+//! and hold the name of a piece.
 
 use orbe_core::{Handle, Variant};
-use orbe_math::Vec2;
+use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
+use orbe_tiles::grid::{self, Placed};
 use orbe_tiles::{MAX_ATLAS, MAX_CELLS, MAX_COORD};
 
 fn layer(tree: &SceneTree, from: Handle<Node>, path: &str) -> Result<Handle<Node>, String> {
@@ -71,5 +73,58 @@ pub(crate) fn set(
     }
     tree.set_property(h, orbe_tiles::CELLS, orbe_tiles::encode(&cells))
         .map(|_| Variant::Nil)
+        .map_err(|e| e.to_string())
+}
+
+fn grid(tree: &SceneTree, from: Handle<Node>, path: &str) -> Result<Handle<Node>, String> {
+    tree.find(from, path)
+        .filter(|&h| tree.node(h).is_some_and(|n| n.kind() == grid::KIND))
+        .ok_or_else(|| format!("no grid at `{path}`"))
+}
+
+/// The name of the piece in a cell of a grid (`""` for the grid's own mesh), or `nil`.
+pub(crate) fn piece(
+    tree: &SceneTree,
+    from: Handle<Node>,
+    path: &str,
+    at: Vec3,
+) -> Result<Variant, String> {
+    let h = grid(tree, from, path)?;
+    let cell = grid::cell_of(at).ok_or("cell out of range")?;
+    let held = grid::filled(tree, h).filter(|(c, ..)| *c == cell).last();
+    Ok(held.map_or(Variant::Nil, |(_, name, _)| Variant::Str(name.into())))
+}
+
+/// Puts a piece in a cell of a grid, or empties it. The grid, whose bodies have to be made again.
+pub(crate) fn place(
+    tree: &mut SceneTree,
+    from: Handle<Node>,
+    path: &str,
+    at: Vec3,
+    piece: Option<Placed>,
+) -> Result<Handle<Node>, String> {
+    let h = grid(tree, from, path)?;
+    let cell = grid::cell_of(at).ok_or("cell out of range")?;
+    let mut cells = grid::cells(tree, h);
+    match piece {
+        Some(placed) => {
+            let known = placed.piece.is_empty()
+                || tree
+                    .child_named(h, &placed.piece)
+                    .is_some_and(|c| grid::is_piece(tree, c));
+            if !known {
+                return Err(format!("the grid has no piece `{}`", placed.piece));
+            }
+            if cells.len() >= MAX_CELLS && !cells.contains_key(&cell) {
+                return Err("the grid is full".to_string());
+            }
+            cells.insert(cell, placed);
+        }
+        None => {
+            cells.remove(&cell);
+        }
+    }
+    tree.set_property(h, orbe_tiles::CELLS, grid::encode(&cells))
+        .map(|_| h)
         .map_err(|e| e.to_string())
 }

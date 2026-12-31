@@ -142,6 +142,7 @@ Canvas Items	ტილოს ელემენტები
 Capsule	კაფსულა
 Cast Ray	სხივის გაშვება
 Cast Shape	ფორმის გაშვება
+Cell size	უჯრის ზომა
 Center	ცენტრი
 Center Bottom	ცენტრი ქვევით
 Center Left	ცენტრი მარცხნივ
@@ -243,6 +244,7 @@ Double-click to add to the scene	ორჯერ დააწკაპუნე�
 Double-click to open	ორჯერ დააწკაპუნეთ გასახსნელად
 Drag	გადათრევა
 Drag Center	ცენტრის გადათრევა
+Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ დასახატად, მარჯვენა ღილაკით მოსაბრუნებლად, გადაახვიეთ მასშტაბისთვის
 Drag to turn, Shift-drag to slide, scroll to zoom	გადაათრიეთ ბრუნვისთვის, Shift-გადათრევა სრიალისთვის, გადახვევა გასადიდებლად
 Drags sideways	იგლება გვერდულად
 Drags up and down	იგლება ზემოთ და ქვემოთ
@@ -270,6 +272,7 @@ Ends slowly	ნელა სრულდება
 Energy	ენერგია
 Enter is pressed in this field	ამ ველში Enter დაჭერილია
 Environment	გარემო
+Eraser (X)	საშლელი (X)
 Even	ლუწი
 Every frame	ყოველი კადრი
 Exclusive Fullscreen	ექსკლუზიური სრული ეკრანი
@@ -310,6 +313,7 @@ Flip vertically	ვერტიკალურად შებრუნება
 Floating	მცურავი
 Floats	ცურავს
 Floor hold	იატაკზე დაჭერა
+Floor {}	სართული {}
 Following	მიყოლა
 Following a path	გზის მიყოლა
 Follows smoothly	რბილად მიჰყვება
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მ
 Go to another scene	სხვა სცენაზე გადასვლა
 Gravity	გრავიტაცია
 Green	მწვანე
+Grid	ბადე
 Grounded	მიწაზე მდგარი
 Group name	ჯგუფის სახელი
 Groups	ჯგუფები
@@ -493,6 +498,7 @@ Never	არასდროს
 Never Show	არასდროს ჩვენება
 New	ახალი
 New action	ახალი მოქმედება
+New piece	ახალი ნაწილი
 New scene based on this one	ახალი სცენა ამის საფუძველზე
 New script	ახალი სკრიპტი
 Next Frame	შემდეგი კადრი
@@ -520,6 +526,8 @@ On contact	შეხებისას
 Once	ერთხელ
 Once (Fast)	ერთხელ (სწრაფი)
 One	ერთი
+One floor down (Page Down)	სართულით ქვემოთ (Page Down)
+One floor up (Page Up)	სართულით ზემოთ (Page Up)
 One shot	ერთჯერადი
 One way	ცალმხრივი
 Only the view	მხოლოდ ხედი
@@ -567,6 +575,7 @@ Perspective	პერსპექტივა
 Phone	ტელეფონი
 Physics	ფიზიკა
 Pick a node in the scene or in the view	აირჩიეთ კვანძი სცენაში ან ხედში
+Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
 Pixels	პიქსელები
@@ -596,6 +605,7 @@ Push a rigid body	ხისტი სხეულის გაწევა
 Push ahead	ბიძგი წინ
 Push outwards	ბიძგი გარეთ
 Push sideways	ბიძგი გვერდზე
+Put a piece in a cell of a 3D grid	ათავსებს ნაწილს 3D ბადის უჯრაში
 Put a scene in the game	სცენის თამაშში ჩასმა
 Put a tile in a layer	ტაილის ფენაში ჩასმა
 Put it in the open scene	ჩადეთ ღია სცენაში
@@ -765,6 +775,7 @@ The export stopped	ექსპორტი შეწყდა
 The first thing between two points	პირველი, რაც ორ წერტილს შორისაა
 The function {} is written twice	ფუნქცია {} ორჯერ არის დაწერილი
 The game's language	თამაშის ენა
+The grid holds no more pieces	ბადეში მეტი ნაწილი ვერ ეტევა
 The host is gone	მასპინძელი აღარ არის
 The layer holds no more tiles	ფენაში მეტი ტაილი ვეღარ ეტევა
 The main scene is outside the project	მთავარი სცენა პროექტის გარეთაა
@@ -832,6 +843,7 @@ Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა
 Turn a node to face a point	კვანძის შებრუნება წერტილისკენ
+Turn the piece (T)	ნაწილის მობრუნება (T)
 Turned (°)	დახრა (°)
 Turns from	ბრუნავს საიდან
 Turns to	ბრუნავს საით
@@ -872,6 +884,7 @@ Wait time	ლოდინის დრო
 Walks	დადის
 Way out	გასასვლელი
 Website	ვებსაიტი
+What is in a cell	რა არის უჯრაში
 What the game prints appears here	აქ გამოჩნდება თამაშის მიერ დაბეჭდილი
 When Moved (Fast)	გადატანისას (სწრაფი)
 When Parent Visible	როცა მშობელი ჩანს

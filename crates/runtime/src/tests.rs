@@ -3218,3 +3218,43 @@ fn a_grid_map_can_be_stood_on() {
     }));
     assert!(game.tree().find(g, "CSGSolid").is_some());
 }
+
+#[test]
+fn a_script_builds_a_grid_and_its_bodies_follow() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    let g = t.add_child(root, "Floor", "GridMap").unwrap();
+    t.add_child(g, "Wall", "MeshInstance3D").unwrap();
+    let code = "fn _process(d) {\n if time() < 0.15 {\n  set_cell(\"Floor\", vec3(1, 0, -2), \"Wall\", 5)\n  set_cell(\"Floor\", vec3(0, 0, 0), \"\")\n  print(get_cell(\"Floor\", vec3(1, 0, -2)))\n  print(get_cell(\"Floor\", vec3(9, 9, 9)))\n } else {\n  erase_cell(\"Floor\", vec3(1, 0, -2))\n  erase_cell(\"Floor\", vec3(0, 0, 0))\n }\n}";
+    t.set_property(root, "script", Variant::Str(code.into()))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.set_shaper(Box::new(|tree, h| {
+        let filled = orbe_tiles::grid::filled(tree, h);
+        filled.map(|_| [orbe_math::Vec3::ZERO; 3]).collect()
+    }));
+    assert!(game.tree().find(g, "CSGSolid").is_none());
+    game.update(0.1);
+    assert_eq!(game.log(), ["Wall", "nil"]);
+    let cells = orbe_tiles::grid::cells(game.tree(), g);
+    assert_eq!(cells.len(), 2);
+    assert_eq!(cells[&(1, 0, -2)].turns, 1);
+    assert!(game.tree().find(g, "CSGSolid").is_some());
+    game.update(0.1);
+    assert!(orbe_tiles::grid::cells(game.tree(), g).is_empty());
+    assert!(game.tree().find(g, "CSGSolid").is_none());
+}
+
+#[test]
+fn a_grid_takes_only_pieces_it_has() {
+    let mut t = SceneTree::new("Root", "Node3D").unwrap();
+    let root = t.root();
+    t.add_child(root, "Floor", "GridMap").unwrap();
+    let code = "fn _ready() {\n set_cell(\"Floor\", vec3(0, 0, 0), \"Gate\")\n}";
+    t.set_property(root, "script", Variant::Str(code.into()))
+        .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    let error = game.failures()[0].error.to_string();
+    assert!(error.contains("no piece `Gate`"), "{error}");
+}

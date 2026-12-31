@@ -142,6 +142,7 @@ Canvas Items	キャンバスアイテム
 Capsule	カプセル
 Cast Ray	レイを飛ばす
 Cast Shape	形状を飛ばす
+Cell size	セルのサイズ
 Center	中央
 Center Bottom	中央下
 Center Left	左中央
@@ -243,6 +244,7 @@ Double-click to add to the scene	ダブルクリックでシーンに追加
 Double-click to open	ダブルクリックで開く
 Drag	ドラッグ
 Drag Center	中心をドラッグ
+Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ドラッグで回転、スクロールでズーム
 Drag to turn, Shift-drag to slide, scroll to zoom	ドラッグで回転、Shift＋ドラッグで移動、スクロールでズーム
 Drags sideways	横方向にドラッグ
 Drags up and down	上下にドラッグ
@@ -270,6 +272,7 @@ Ends slowly	ゆっくり終わる
 Energy	エネルギー
 Enter is pressed in this field	このフィールドでEnterが押された
 Environment	環境
+Eraser (X)	消しゴム (X)
 Even	偶数
 Every frame	毎フレーム
 Exclusive Fullscreen	排他的フルスクリーン
@@ -310,6 +313,7 @@ Flip vertically	上下反転
 Floating	浮動
 Floats	浮く
 Floor hold	床で保持
+Floor {}	{} 階
 Following	追従
 Following a path	パスに沿って追従
 Follows smoothly	滑らかに追従
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	グリフ（右から左）
 Go to another scene	別のシーンへ移動
 Gravity	重力
 Green	緑
+Grid	グリッド
 Grounded	接地
 Group name	グループ名
 Groups	グループ
@@ -493,6 +498,7 @@ Never	なし
 Never Show	表示しない
 New	新規
 New action	新しいアクション
+New piece	新しいピース
 New scene based on this one	これを元に新しいシーン
 New script	新規スクリプト
 Next Frame	次のフレーム
@@ -520,6 +526,8 @@ On contact	接触時
 Once	一度
 Once (Fast)	一度（高速）
 One	1
+One floor down (Page Down)	1 階下へ (Page Down)
+One floor up (Page Up)	1 階上へ (Page Up)
 One shot	ワンショット
 One way	一方向
 Only the view	ビューのみ
@@ -567,6 +575,7 @@ Perspective	透視投影
 Phone	電話
 Physics	物理
 Pick a node in the scene or in the view	シーンまたはビューでノードを選択
+Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
 Pixels	ピクセル
@@ -596,6 +605,7 @@ Push a rigid body	剛体を押す
 Push ahead	前方への力
 Push outwards	外側への力
 Push sideways	横方向への力
+Put a piece in a cell of a 3D grid	3D グリッドのセルにピースを置く
 Put a scene in the game	ゲームにシーンを配置
 Put a tile in a layer	レイヤーにタイルを配置
 Put it in the open scene	開いているシーンに配置
@@ -765,6 +775,7 @@ The export stopped	エクスポートが停止しました
 The first thing between two points	2点の間で最初に現れるもの
 The function {} is written twice	関数 {} が2回定義されています
 The game's language	ゲームの言語
+The grid holds no more pieces	グリッドにこれ以上ピースを置けません
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
 The main scene is outside the project	メインシーンがプロジェクトの外にあります
@@ -832,6 +843,7 @@ Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
 Turn a node to face a point	ノードを点の方向へ向ける
+Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)
 Turns from	回転の開始
 Turns to	回転の終了
@@ -872,6 +884,7 @@ Wait time	待ち時間
 Walks	歩行
 Way out	出口
 Website	ウェブサイト
+What is in a cell	セルの中身
 What the game prints appears here	ゲームの出力がここに表示されます
 When Moved (Fast)	移動時（高速）
 When Parent Visible	親が表示されているとき

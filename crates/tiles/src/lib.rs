@@ -13,6 +13,8 @@
 //!
 //! Cell `(0, 0)` has its top-left corner at the layer's origin.
 
+pub mod grid;
+
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};

@@ -2823,6 +2823,7 @@ dependencies = [
  "orbe-core",
  "orbe-math",
  "orbe-scene",
+ "orbe-tiles",
 ]
 
 [[package]]
@@ -2987,6 +2988,7 @@ dependencies = [
  "orbe-particles",
  "orbe-render",
  "orbe-scene",
+ "orbe-tiles",
 ]
 
 [[package]]

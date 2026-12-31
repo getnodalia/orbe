@@ -18,6 +18,7 @@
 
 use orbe_core::{Handle, Variant};
 use orbe_scene::{Connection, FormatError, Node, SceneError, SceneTree};
+use orbe_tiles::grid;
 use std::fmt;
 use std::path::Path;
 
@@ -551,10 +552,20 @@ impl Editor {
         Ok(())
     }
 
-    /// Renames a node.
+    /// Renames a node. The cells of a grid that hold a piece go on holding it.
     pub fn rename(&mut self, node: Handle<Node>, name: &str) -> Result<(), EditError> {
         self.edit(Last::Other, |t| {
-            orbe_scene::keeping_connections(t, |t| t.rename(node, name))
+            let piece = grid::is_piece(t, node).then(|| t.node(node));
+            let place = piece
+                .flatten()
+                .and_then(|n| Some((n.parent()?, n.name().to_string())));
+            orbe_scene::keeping_connections(t, |t| t.rename(node, name))?;
+            if let Some((map, old)) = place {
+                if let Some(cells) = grid::renamed(&grid::cells(t, map), &old, name) {
+                    t.set_property(map, orbe_tiles::CELLS, grid::encode(&cells))?;
+                }
+            }
+            Ok(())
         })
     }
 

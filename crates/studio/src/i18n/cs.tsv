@@ -142,6 +142,7 @@ Canvas Items	Položky plátna
 Capsule	Kapsle
 Cast Ray	Vyslat paprsek
 Cast Shape	Vyslat tvar
+Cell size	Velikost buňky
 Center	Střed
 Center Bottom	Střed dole
 Center Left	Střed vlevo
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dvojklikem přidáte do scény
 Double-click to open	Dvojklikem otevřete
 Drag	Tažení
 Drag Center	Tažení středu
+Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým tlačítkem otáčíte, kolečkem přibližujete
 Drag to turn, Shift-drag to slide, scroll to zoom	Tažením otáčejte, Shift + tažení posouvá, kolečkem přibližujte
 Drags sideways	Tažení do stran
 Drags up and down	Tažení nahoru a dolů
@@ -270,6 +272,7 @@ Ends slowly	Končí pomalu
 Energy	Energie
 Enter is pressed in this field	Stisknut Enter v tomto poli
 Environment	Prostředí
+Eraser (X)	Guma (X)
 Even	Sudé
 Every frame	Každý snímek
 Exclusive Fullscreen	Výhradní celá obrazovka
@@ -310,6 +313,7 @@ Flip vertically	Překlopit svisle
 Floating	Plovoucí
 Floats	Čísla s pohyblivou řádovou čárkou
 Floor hold	Držet na zemi
+Floor {}	Patro {}
 Following	Následování
 Following a path	Následování cesty
 Follows smoothly	Plynule následuje
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glyfy (zprava doleva)
 Go to another scene	Přejít na jinou scénu
 Gravity	Gravitace
 Green	Zelená
+Grid	Mřížka
 Grounded	Na zemi
 Group name	Název skupiny
 Groups	Skupiny
@@ -493,6 +498,7 @@ Never	Nikdy
 Never Show	Nikdy nezobrazovat
 New	Nové
 New action	Nová akce
+New piece	Nový dílek
 New scene based on this one	Nová scéna založená na této
 New script	Nový skript
 Next Frame	Další snímek
@@ -520,6 +526,8 @@ On contact	Při dotyku
 Once	Jednou
 Once (Fast)	Jednou (rychlé)
 One	Jedna
+One floor down (Page Down)	O patro níž (Page Down)
+One floor up (Page Up)	O patro výš (Page Up)
 One shot	Jednorázové
 One way	Jednosměrné
 Only the view	Jen pohled
@@ -567,6 +575,7 @@ Perspective	Perspektiva
 Phone	Telefon
 Physics	Fyzika
 Pick a node in the scene or in the view	Vyberte uzel ve scéně nebo v náhledu
+Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
 Pixels	Pixely
@@ -596,6 +605,7 @@ Push a rigid body	Odstrčit tuhé těleso
 Push ahead	Tah vpřed
 Push outwards	Tah ven
 Push sideways	Tah do strany
+Put a piece in a cell of a 3D grid	Vloží dílek do buňky 3D mřížky
 Put a scene in the game	Umístit scénu do hry
 Put a tile in a layer	Umístit dlaždici do vrstvy
 Put it in the open scene	Vložit do otevřené scény
@@ -765,6 +775,7 @@ The export stopped	Export byl zastaven
 The first thing between two points	První věc mezi dvěma body
 The function {} is written twice	Funkce {} je napsána dvakrát
 The game's language	Jazyk hry
+The grid holds no more pieces	Do mřížky se už nevejdou další dílky
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The main scene is outside the project	Hlavní scéna je mimo projekt
@@ -832,6 +843,7 @@ Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
 Turn a node to face a point	Otočí uzel čelem k bodu
+Turn the piece (T)	Otočit dílek (T)
 Turned (°)	Natočení (°)
 Turns from	Otáčí se z
 Turns to	Otáčí se do
@@ -872,6 +884,7 @@ Wait time	Doba čekání
 Walks	Chodí
 Way out	Východ
 Website	Webová stránka
+What is in a cell	Co je v buňce
 What the game prints appears here	Zde se zobrazí, co hra vypisuje
 When Moved (Fast)	Při pohybu (rychlé)
 When Parent Visible	Když je rodič viditelný

@@ -142,6 +142,7 @@ Canvas Items	Canvas-elementer
 Capsule	Kapsel
 Cast Ray	Kast stråle
 Cast Shape	Kast form
+Cell size	Cellestørrelse
 Center	Midten
 Center Bottom	Midt nederst
 Center Left	Midt til venstre
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dobbeltklikk for å legge til i scenen
 Double-click to open	Dobbeltklikk for å åpne
 Drag	Dra
 Drag Center	Dra midtpunkt
+Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for å dreie, rull for å zoome
 Drag to turn, Shift-drag to slide, scroll to zoom	Dra for å rotere, Shift-dra for å skyve, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
@@ -270,6 +272,7 @@ Ends slowly	Slutter langsomt
 Energy	Energi
 Enter is pressed in this field	Enter trykkes i dette feltet
 Environment	Miljø
+Eraser (X)	Viskelær (X)
 Even	Partall
 Every frame	Hver ramme
 Exclusive Fullscreen	Eksklusiv fullskjerm
@@ -310,6 +313,7 @@ Flip vertically	Speil vertikalt
 Floating	Svevende
 Floats	Flyter
 Floor hold	Hold på gulvet
+Floor {}	Etasje {}
 Following	Følger
 Following a path	Følger en sti
 Follows smoothly	Følger jevnt
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
 Go to another scene	Gå til en annen scene
 Gravity	Tyngdekraft
 Green	Grønn
+Grid	Rutenett
 Grounded	På bakken
 Group name	Gruppenavn
 Groups	Grupper
@@ -493,6 +498,7 @@ Never	Aldri
 Never Show	Vis aldri
 New	Ny
 New action	Ny handling
+New piece	Ny brikke
 New scene based on this one	Ny scene basert på denne
 New script	Nytt skript
 Next Frame	Neste ramme
@@ -520,6 +526,8 @@ On contact	Ved kontakt
 Once	En gang
 Once (Fast)	En gang (rask)
 One	Én
+One floor down (Page Down)	En etasje ned (Page Down)
+One floor up (Page Up)	En etasje opp (Page Up)
 One shot	Enkeltskudd
 One way	Enveis
 Only the view	Bare visningen
@@ -567,6 +575,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysikk
 Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
+Piece	Brikke
 Pieces	Biter
 PinJoint	PinJoint
 Pixels	Piksler
@@ -596,6 +605,7 @@ Push a rigid body	Skyv et stivt legeme
 Push ahead	Skyv fremover
 Push outwards	Skyv utover
 Push sideways	Skyv sidelengs
+Put a piece in a cell of a 3D grid	Legg en brikke i en celle i et 3D-rutenett
 Put a scene in the game	Legg en scene inn i spillet
 Put a tile in a layer	Legg en flis i et lag
 Put it in the open scene	Legg den i den åpne scenen
@@ -765,6 +775,7 @@ The export stopped	Eksporten stoppet
 The first thing between two points	Det første mellom to punkter
 The function {} is written twice	Funksjonen {} er skrevet to ganger
 The game's language	Spillets språk
+The grid holds no more pieces	Rutenettet har ikke plass til flere brikker
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
 The main scene is outside the project	Hovedscenen er utenfor prosjektet
@@ -832,6 +843,7 @@ Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
 Turn a node to face a point	Vri en node mot et punkt
+Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)
 Turns from	Snur fra
 Turns to	Snur til
@@ -872,6 +884,7 @@ Wait time	Ventetid
 Walks	Går
 Way out	Utgang
 Website	Nettsted
+What is in a cell	Hva som er i en celle
 What the game prints appears here	Det spillet skriver ut vises her
 When Moved (Fast)	Ved flytting (rask)
 When Parent Visible	Når forelderen er synlig

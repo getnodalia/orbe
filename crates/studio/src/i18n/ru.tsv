@@ -142,6 +142,7 @@ Canvas Items	Элементы канвы
 Capsule	Капсула
 Cast Ray	Пустить луч
 Cast Shape	Пустить форму
+Cell size	Размер ячейки
 Center	Центр
 Center Bottom	Центр снизу
 Center Left	Центр слева
@@ -243,6 +244,7 @@ Double-click to add to the scene	Двойной щелчок, чтобы доб�
 Double-click to open	Двойной щелчок, чтобы открыть
 Drag	Перетаскивание
 Drag Center	Перетащить от центра
+Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы рисовать, правой кнопкой — чтобы вращать, колесо — масштаб
 Drag to turn, Shift-drag to slide, scroll to zoom	Перетаскивание — поворот, Shift + перетаскивание — сдвиг, колёсико — масштаб
 Drags sideways	Перетаскивается по горизонтали
 Drags up and down	Перетаскивается вверх и вниз
@@ -270,6 +272,7 @@ Ends slowly	Замедляется к концу
 Energy	Энергия
 Enter is pressed in this field	Нажат Enter в этом поле
 Environment	Окружение
+Eraser (X)	Ластик (X)
 Even	Чётные
 Every frame	Каждый кадр
 Exclusive Fullscreen	Эксклюзивный полноэкранный режим
@@ -310,6 +313,7 @@ Flip vertically	Отразить по вертикали
 Floating	Плавающий
 Floats	Плавает
 Floor hold	Удержание на полу
+Floor {}	Этаж {}
 Following	Следует
 Following a path	Следует по пути
 Follows smoothly	Плавно следует
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Глифы (справа налево)
 Go to another scene	Перейти к другой сцене
 Gravity	Гравитация
 Green	Зелёный
+Grid	Сетка
 Grounded	На земле
 Group name	Имя группы
 Groups	Группы
@@ -493,6 +498,7 @@ Never	Никогда
 Never Show	Никогда не показывать
 New	Новый
 New action	Новое действие
+New piece	Новая деталь
 New scene based on this one	Новая сцена на основе этой
 New script	Новый скрипт
 Next Frame	Следующий кадр
@@ -520,6 +526,8 @@ On contact	При касании
 Once	Один раз
 Once (Fast)	Один раз (быстро)
 One	Один
+One floor down (Page Down)	На этаж ниже (Page Down)
+One floor up (Page Up)	На этаж выше (Page Up)
 One shot	Одиночный
 One way	Односторонний
 Only the view	Только вид
@@ -567,6 +575,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Выберите узел в сцене или в окне просмотра
+Piece	Деталь
 Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
@@ -596,6 +605,7 @@ Push a rigid body	Толкнуть твёрдое тело
 Push ahead	Толчок вперёд
 Push outwards	Толчок наружу
 Push sideways	Толчок вбок
+Put a piece in a cell of a 3D grid	Поставить деталь в ячейку 3D-сетки
 Put a scene in the game	Поместить сцену в игру
 Put a tile in a layer	Поместить тайл в слой
 Put it in the open scene	Поместить в открытую сцену
@@ -765,6 +775,7 @@ The export stopped	Экспорт остановлен
 The first thing between two points	Первое, что встречается между двумя точками
 The function {} is written twice	Функция {} записана дважды
 The game's language	Язык игры
+The grid holds no more pieces	В сетке больше нет места для деталей
 The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
 The main scene is outside the project	Главная сцена находится вне проекта
@@ -832,6 +843,7 @@ Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова
 Turn a node to face a point	Повернуть узел лицом к точке
+Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)
 Turns from	Поворачивает от
 Turns to	Поворачивает к
@@ -872,6 +884,7 @@ Wait time	Время ожидания
 Walks	Идёт
 Way out	Выход
 Website	Сайт
+What is in a cell	Что находится в ячейке
 What the game prints appears here	Здесь появляется то, что печатает игра
 When Moved (Fast)	При перемещении (быстро)
 When Parent Visible	Когда родитель видим

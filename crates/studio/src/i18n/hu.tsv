@@ -142,6 +142,7 @@ Canvas Items	Vászonelemek
 Capsule	Kapszula
 Cast Ray	Sugár kilövése
 Cast Shape	Alakzat kilövése
+Cell size	Cella mérete
 Center	Középre
 Center Bottom	Középen lent
 Center Left	Középen balra
@@ -243,6 +244,7 @@ Double-click to add to the scene	Dupla kattintás a jelenethez adáshoz
 Double-click to open	Dupla kattintás a megnyitáshoz
 Drag	Húzás
 Drag Center	Középpont húzása
+Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gombbal a forgatáshoz, görgetés a nagyításhoz
 Drag to turn, Shift-drag to slide, scroll to zoom	Húzás a forgatáshoz, Shift + húzás a csúsztatáshoz, görgetés a nagyításhoz
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
@@ -270,6 +272,7 @@ Ends slowly	Lassan ér véget
 Energy	Energia
 Enter is pressed in this field	Az Enter le lett nyomva ebben a mezőben
 Environment	Környezet
+Eraser (X)	Radír (X)
 Even	Páros
 Every frame	Minden képkocka
 Exclusive Fullscreen	Kizárólagos teljes képernyő
@@ -310,6 +313,7 @@ Flip vertically	Függőleges tükrözés
 Floating	Lebegő
 Floats	Lebegőpontos számok
 Floor hold	Földön tartás
+Floor {}	{}. szint
 Following	Követés
 Following a path	Útvonal követése
 Follows smoothly	Simán követ
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glifek (jobbról balra)
 Go to another scene	Ugrás másik jelenetre
 Gravity	Gravitáció
 Green	Zöld
+Grid	Rács
 Grounded	A földön
 Group name	Csoport neve
 Groups	Csoportok
@@ -493,6 +498,7 @@ Never	Soha
 Never Show	Soha ne mutasd
 New	Új
 New action	Új művelet
+New piece	Új elem
 New scene based on this one	Új jelenet ez alapján
 New script	Új szkript
 Next Frame	Következő képkocka
@@ -520,6 +526,8 @@ On contact	Érintkezéskor
 Once	Egyszer
 Once (Fast)	Egyszer (gyors)
 One	Egy
+One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
+One floor up (Page Up)	Egy szinttel feljebb (Page Up)
 One shot	Egylövetes
 One way	Egyirányú
 Only the view	Csak a nézet
@@ -567,6 +575,7 @@ Perspective	Perspektíva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Válassz csomópontot a jelenetben vagy a nézetben
+Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
 Pixels	Pixelek
@@ -596,6 +605,7 @@ Push a rigid body	Merev test meglökése
 Push ahead	Tolás előre
 Push outwards	Tolás kifelé
 Push sideways	Tolás oldalra
+Put a piece in a cell of a 3D grid	Elem elhelyezése egy 3D rács cellájában
 Put a scene in the game	Jelenet elhelyezése a játékban
 Put a tile in a layer	Csempe elhelyezése rétegben
 Put it in the open scene	Helyezd a megnyitott jelenetbe
@@ -765,6 +775,7 @@ The export stopped	Az exportálás leállt
 The first thing between two points	Az első dolog két pont között
 The function {} is written twice	A(z) {} függvény kétszer van megírva
 The game's language	A játék nyelve
+The grid holds no more pieces	A rácsba nem fér több elem
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
 The main scene is outside the project	A fő jelenet a projekten kívül van
@@ -832,6 +843,7 @@ Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
 Turn a node to face a point	Egy csomópont elforgatása egy pont felé
+Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)
 Turns from	Innen fordul el
 Turns to	Ide fordul el
@@ -872,6 +884,7 @@ Wait time	Várakozási idő
 Walks	Sétál
 Way out	Kijárat
 Website	Weboldal
+What is in a cell	Mi van egy cellában
 What the game prints appears here	Ide kerül, amit a játék kiír
 When Moved (Fast)	Mozgatáskor (gyors)
 When Parent Visible	Ha a szülő látható

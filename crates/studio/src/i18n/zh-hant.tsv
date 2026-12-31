@@ -142,6 +142,7 @@ Canvas Items	畫布項目
 Capsule	膠囊
 Cast Ray	投射射線
 Cast Shape	投射形狀
+Cell size	儲存格大小
 Center	置中
 Center Bottom	置中底部
 Center Left	置中左側
@@ -243,6 +244,7 @@ Double-click to add to the scene	按兩下以加入場景
 Double-click to open	按兩下以開啟
 Drag	拖曳
 Drag Center	從中心拖曳
+Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋轉，捲動縮放
 Drag to turn, Shift-drag to slide, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，滾輪以縮放
 Drags sideways	左右拖曳
 Drags up and down	上下拖曳
@@ -270,6 +272,7 @@ Ends slowly	緩慢結束
 Energy	能量
 Enter is pressed in this field	在此欄位按下 Enter
 Environment	環境
+Eraser (X)	橡皮擦 (X)
 Even	偶數
 Every frame	每個影格
 Exclusive Fullscreen	獨佔全螢幕
@@ -310,6 +313,7 @@ Flip vertically	垂直翻轉
 Floating	浮動
 Floats	浮動
 Floor hold	保持在地面上
+Floor {}	第 {} 層
 Following	跟隨
 Following a path	沿路徑跟隨
 Follows smoothly	平滑跟隨
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	字形（由右至左）
 Go to another scene	前往另一個場景
 Gravity	重力
 Green	綠色
+Grid	網格
 Grounded	落地
 Group name	群組名稱
 Groups	群組
@@ -493,6 +498,7 @@ Never	從不
 Never Show	從不顯示
 New	新增
 New action	新增動作
+New piece	新增部件
 New scene based on this one	以此場景為基礎的新場景
 New script	新增腳本
 Next Frame	下一個影格
@@ -520,6 +526,8 @@ On contact	接觸時
 Once	一次
 Once (Fast)	一次（快）
 One	一
+One floor down (Page Down)	下一層 (Page Down)
+One floor up (Page Up)	上一層 (Page Up)
 One shot	單次
 One way	單向
 Only the view	僅檢視
@@ -567,6 +575,7 @@ Perspective	透視
 Phone	手機
 Physics	物理
 Pick a node in the scene or in the view	在場景或檢視中選取一個節點
+Piece	部件
 Pieces	段數
 PinJoint	PinJoint
 Pixels	像素
@@ -596,6 +605,7 @@ Push a rigid body	推動剛體
 Push ahead	向前推力
 Push outwards	向外推力
 Push sideways	側向推力
+Put a piece in a cell of a 3D grid	在 3D 網格的儲存格中放置部件
 Put a scene in the game	將場景放入遊戲
 Put a tile in a layer	將圖塊放入圖層
 Put it in the open scene	放入目前開啟的場景
@@ -765,6 +775,7 @@ The export stopped	匯出已停止
 The first thing between two points	兩點之間的第一個交點
 The function {} is written twice	函式 {} 被寫了兩次
 The game's language	遊戲語言
+The grid holds no more pieces	網格放不下更多部件
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
 The main scene is outside the project	主場景位於專案之外
@@ -832,6 +843,7 @@ Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字
 Turn a node to face a point	讓節點朝向某個點
+Turn the piece (T)	旋轉部件 (T)
 Turned (°)	傾斜 (°)
 Turns from	轉向自
 Turns to	轉向至
@@ -872,6 +884,7 @@ Wait time	等待時間
 Walks	行走
 Way out	出口
 Website	網站
+What is in a cell	儲存格中的內容
 What the game prints appears here	遊戲輸出的內容會顯示在這裡
 When Moved (Fast)	移動時（快）
 When Parent Visible	父層可見時

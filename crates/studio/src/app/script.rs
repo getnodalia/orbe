@@ -96,6 +96,11 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("disconnect(path, signal, function)", "Stop listening to it"),
     ("set_cell(path, cell, tile)", "Put a tile in a layer"),
     ("erase_cell(path, cell)", "Empty a cell of a layer"),
+    (
+        "set_cell(path, vec3, piece, turns)",
+        "Put a piece in a cell of a 3D grid",
+    ),
+    ("get_cell(path, cell)", "What is in a cell"),
     ("time()", "Seconds since the game began"),
     (
         "set_bus_volume(bus, volume)",

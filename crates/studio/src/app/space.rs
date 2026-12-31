@@ -122,18 +122,23 @@ impl Studio {
             camera.ray(u, v, aspect)
         };
         // The arrows of the selection, as screen points: its place and the three tips.
-        let arrows = self.editor.selection().and_then(|sel| {
-            let (origin, tips) = gizmo3d::arrows(
-                self.preview.tree().as_deref().unwrap_or(self.editor.tree()),
-                sel,
-                &camera,
-            )?;
-            let screen = |w| camera.project(w, aspect).map(to_screen);
-            Some((
-                screen(origin)?,
-                [screen(tips[0])?, screen(tips[1])?, screen(tips[2])?],
-            ))
-        });
+        let painting = self.painting_grid().is_some();
+        let arrows = self
+            .editor
+            .selection()
+            .filter(|_| !painting)
+            .and_then(|sel| {
+                let (origin, tips) = gizmo3d::arrows(
+                    self.preview.tree().as_deref().unwrap_or(self.editor.tree()),
+                    sel,
+                    &camera,
+                )?;
+                let screen = |w| camera.project(w, aspect).map(to_screen);
+                Some((
+                    screen(origin)?,
+                    [screen(tips[0])?, screen(tips[1])?, screen(tips[2])?],
+                ))
+            });
         let grabbed = |pos: egui::Pos2| -> Option<Axis> {
             let (origin, tips) = arrows?;
             if (pos - origin).length() < HUB {
@@ -151,7 +156,8 @@ impl Studio {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
         }
         let key = |k: egui::Key| ui.input(|i| i.key_pressed(k) && !i.modifiers.any());
-        if response.hovered() && !ui.ctx().egui_wants_keyboard_input() {
+        self.grid_keys(ui, response, actions);
+        if response.hovered() && !painting && !ui.ctx().egui_wants_keyboard_input() {
             for (k, mode) in [
                 (egui::Key::W, Tool::Move),
                 (egui::Key::E, Tool::Rotate),
@@ -180,11 +186,12 @@ impl Studio {
                 if let Some(ray) = response.interact_pointer_pos().and_then(ray_at) {
                     actions.push(Action::ArrowTo(ray));
                 }
-            } else {
+            } else if !(painting && response.dragged_by(egui::PointerButton::Primary)) {
                 let d = response.drag_delta();
+                // While a grid is painted the secondary button turns the camera.
                 let slide = shift
                     || response.dragged_by(egui::PointerButton::Middle)
-                    || response.dragged_by(egui::PointerButton::Secondary);
+                    || !painting && response.dragged_by(egui::PointerButton::Secondary);
                 if slide {
                     self.orbit.pan(d.x, d.y);
                 } else {
@@ -205,7 +212,7 @@ impl Studio {
             return;
         };
         if let (true, false, Some(pos)) = (
-            response.clicked(),
+            response.clicked() && !painting,
             on_arrow,
             response.interact_pointer_pos(),
         ) {
@@ -232,7 +239,11 @@ impl Studio {
             .painter()
             .with_clip_rect(ui.clip_rect().intersect(response.rect));
         let step = view3d::grid_step(self.orbit.distance());
-        let ground = view3d::ground_grid(objects, &camera, aspect, self.orbit.target(), step);
+        let ground = match painting {
+            // The floor being painted has lines of its own.
+            true => Vec::new(),
+            false => view3d::ground_grid(objects, &camera, aspect, self.orbit.target(), step),
+        };
         let tints = [p.status_danger_fg, p.status_info_fg];
         for line in ground {
             let (base, weight) = match line.axis {
@@ -255,7 +266,7 @@ impl Studio {
             }
             ui.set_clip_rect(whole);
         }
-        if let Some(sel) = self.editor.selection() {
+        if let Some(sel) = self.editor.selection().filter(|_| !painting) {
             let stroke = egui::Stroke::new(2.0, color(p.accent_default));
             for [a, b] in view3d::outline(objects, &camera, sel, aspect) {
                 painter.line_segment([to_screen(a), to_screen(b)], stroke);
@@ -286,7 +297,9 @@ impl Studio {
             }
             painter.circle(origin, 3.5, color(p.accent_default), rim);
         }
+        self.grid_view(ui, look, response, &camera, actions);
         self.tool_buttons(ui, look, response.rect, actions);
+        self.grid_buttons(ui, look, response.rect, actions);
     }
 
     /// The three buttons in the corner of the 3D picture that choose what a handle does.
@@ -303,7 +316,7 @@ impl Studio {
                 ui.make_persistent_id(("tool3", i)),
                 egui::Sense::click(),
             );
-            let on = self.tool3 == mode;
+            let on = self.tool3 == mode && self.painting_grid().is_none();
             let fill = if on {
                 color(p.accent_default)
             } else if response.hovered() {

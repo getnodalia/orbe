@@ -142,6 +142,7 @@ Canvas Items	Mục canvas
 Capsule	Viên nang
 Cast Ray	Bắn tia
 Cast Shape	Bắn hình
+Cell size	Kích thước ô
 Center	Giữa
 Center Bottom	Giữa dưới
 Center Left	Giữa trái
@@ -243,6 +244,7 @@ Double-click to add to the scene	Nhấp đúp để thêm vào cảnh
 Double-click to open	Nhấp đúp để mở
 Drag	Kéo
 Drag Center	Kéo từ tâm
+Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột phải để xoay, cuộn để thu phóng
 Drag to turn, Shift-drag to slide, scroll to zoom	Kéo để xoay, Shift + kéo để trượt, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
 Drags up and down	Kéo lên và xuống
@@ -270,6 +272,7 @@ Ends slowly	Kết thúc chậm
 Energy	Năng lượng
 Enter is pressed in this field	Nhấn Enter trong trường này
 Environment	Môi trường
+Eraser (X)	Tẩy (X)
 Even	Chẵn
 Every frame	Mỗi khung hình
 Exclusive Fullscreen	Toàn màn hình độc quyền
@@ -310,6 +313,7 @@ Flip vertically	Lật dọc
 Floating	Nổi
 Floats	Trôi nổi
 Floor hold	Giữ trên mặt đất
+Floor {}	Tầng {}
 Following	Theo sau
 Following a path	Theo một đường dẫn
 Follows smoothly	Theo mượt
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	Glyph (phải sang trái)
 Go to another scene	Chuyển sang cảnh khác
 Gravity	Trọng lực
 Green	Xanh lá
+Grid	Lưới
 Grounded	Trên mặt đất
 Group name	Tên nhóm
 Groups	Nhóm
@@ -493,6 +498,7 @@ Never	Không bao giờ
 Never Show	Không bao giờ hiển thị
 New	Mới
 New action	Hành động mới
+New piece	Mảnh mới
 New scene based on this one	Cảnh mới dựa trên cảnh này
 New script	Script mới
 Next Frame	Khung hình tiếp theo
@@ -520,6 +526,8 @@ On contact	Khi chạm
 Once	Một lần
 Once (Fast)	Một lần (Nhanh)
 One	Một
+One floor down (Page Down)	Xuống một tầng (Page Down)
+One floor up (Page Up)	Lên một tầng (Page Up)
 One shot	Phát một lần
 One way	Một chiều
 Only the view	Chỉ khung nhìn
@@ -567,6 +575,7 @@ Perspective	Phối cảnh
 Phone	Điện thoại
 Physics	Vật lý
 Pick a node in the scene or in the view	Chọn một nút trong cảnh hoặc trong khung nhìn
+Piece	Mảnh
 Pieces	Số mảnh
 PinJoint	PinJoint
 Pixels	Pixel
@@ -596,6 +605,7 @@ Push a rigid body	Đẩy một vật thể cứng
 Push ahead	Đẩy về trước
 Push outwards	Đẩy ra ngoài
 Push sideways	Đẩy sang bên
+Put a piece in a cell of a 3D grid	Đặt một mảnh vào ô của lưới 3D
 Put a scene in the game	Đưa một cảnh vào trò chơi
 Put a tile in a layer	Đặt một ô vào một lớp
 Put it in the open scene	Đặt vào cảnh đang mở
@@ -765,6 +775,7 @@ The export stopped	Xuất đã dừng
 The first thing between two points	Điều đầu tiên giữa hai điểm
 The function {} is written twice	Hàm {} được viết hai lần
 The game's language	Ngôn ngữ của trò chơi
+The grid holds no more pieces	Lưới không chứa thêm được mảnh nào
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
 The main scene is outside the project	Cảnh chính nằm ngoài dự án
@@ -832,6 +843,7 @@ Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ
 Turn a node to face a point	Xoay một nút hướng về một điểm
+Turn the piece (T)	Xoay mảnh (T)
 Turned (°)	Độ nghiêng (°)
 Turns from	Quay từ
 Turns to	Quay đến
@@ -872,6 +884,7 @@ Wait time	Thời gian chờ
 Walks	Đi bộ
 Way out	Lối thoát
 Website	Trang web
+What is in a cell	Có gì trong một ô
 What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây
 When Moved (Fast)	Khi di chuyển (Nhanh)
 When Parent Visible	Khi cha hiển thị

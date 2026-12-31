@@ -9,9 +9,11 @@ use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Color, Mat4, Vec3};
+use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
+use orbe_tiles::grid;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// Most objects one scene may draw; later ones are ignored.
@@ -393,30 +395,56 @@ fn bone_place(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Mat4
     worlds.get(bone).copied()
 }
 
-/// The places a node draws its mesh at: the finite `vec3`s of a `MultiMeshInstance3D`'s
-/// `instances`, or the middle of each of a `GridMap`'s `cells` (grid coordinates, in cells of
-/// `cell_size`, 2 by default).
+/// The places a `MultiMeshInstance3D` draws its mesh at: the finite `vec3`s of its `instances`.
 fn places(tree: &SceneTree, h: Handle<Node>) -> impl Iterator<Item = Vec3> + '_ {
-    let grid = tree.node(h).is_some_and(|n| n.kind() == "GridMap");
-    let size = vector(tree, h, "cell_size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
-    let list = match tree.property(h, if grid { "cells" } else { "instances" }) {
+    let list = match tree.property(h, "instances") {
         Some(Variant::Array(list)) => list.as_slice(),
         _ => &[],
     };
-    list.iter().filter_map(move |v| {
-        let Variant::Vec3(p) = v else { return None };
-        let at = if grid {
-            let middle = |c: f32, s: f32| (c.floor() + 0.5) * s;
-            Vec3::new(
-                middle(p.x, size.x),
-                middle(p.y, size.y),
-                middle(p.z, size.z),
-            )
-        } else {
-            *p
-        };
-        (at.x.is_finite() && at.y.is_finite() && at.z.is_finite()).then_some(at)
+    list.iter().filter_map(|v| match v {
+        Variant::Vec3(p) if p.is_finite() => Some(*p),
+        _ => None,
     })
+}
+
+/// What `make` gives for the piece of each filled cell of the grid `h`, made once for each piece,
+/// with the place and the turn of the cell. Cells whose piece is not in the scene are left out.
+fn in_cells<'a, T: 'a>(
+    tree: &'a SceneTree,
+    h: Handle<Node>,
+    make: impl Fn(Handle<Node>, Mat4) -> T + 'a,
+) -> impl Iterator<Item = (Mat4, Arc<T>)> + 'a {
+    let size = grid::cell_size(tree, h);
+    let mut made: BTreeMap<&str, Option<Arc<T>>> = BTreeMap::new();
+    grid::filled(tree, h).filter_map(move |(cell, name, turns)| {
+        let piece = made.entry(name).or_insert_with(|| {
+            if name.is_empty() {
+                return Some(Arc::new(make(h, Mat4::IDENTITY)));
+            }
+            let piece = tree
+                .child_named(h, name)
+                .filter(|&c| grid::is_piece(tree, c))?;
+            Some(Arc::new(make(piece, local_transform(tree, piece))))
+        });
+        let place = Mat4::from_translation(grid::middle(cell, size));
+        let turn = match turns {
+            0 => Mat4::IDENTITY,
+            n => Quat::from_axis_angle(Vec3::Y, f32::from(n) * std::f32::consts::FRAC_PI_2)
+                .map_or(Mat4::IDENTITY, Mat4::from_quat),
+        };
+        Some((place * turn, Arc::clone(piece.as_ref()?)))
+    })
+}
+
+/// What `piece` draws at the middle of a cell of its grid, which may be the piece itself: a grid's
+/// own mesh is its first piece.
+pub fn piece_objects(tree: &SceneTree, piece: Handle<Node>, models: &Models) -> Vec<Object> {
+    let place = if grid::is_piece(tree, piece) {
+        local_transform(tree, piece)
+    } else {
+        Mat4::IDENTITY
+    };
+    drawn(tree, piece, place, models)
 }
 
 /// The picture a node shows, if it names one.
@@ -764,6 +792,25 @@ const MAX_GRID_TRIANGLES: usize = 500_000;
 /// The triangles a `MeshInstance3D` draws, in the node's own space and at rest: what a solid of the
 /// same shape is made of. Empty for a node that draws nothing.
 pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
+    if tree.node(h).is_some_and(|n| n.kind() == grid::KIND) {
+        // A grid's triangles are those of the piece in every cell.
+        return in_cells(tree, h, |piece, place| {
+            let own = own_triangles(tree, piece, models).into_iter();
+            own.map(|t| t.map(|p| place.transform_point(p)))
+                .collect::<Vec<_>>()
+        })
+        .flat_map(|(place, own)| {
+            let moved = |t: &[Vec3; 3]| t.map(|p| place.transform_point(p));
+            own.iter().map(moved).collect::<Vec<_>>()
+        })
+        .take(MAX_GRID_TRIANGLES)
+        .collect();
+    }
+    own_triangles(tree, h, models)
+}
+
+/// The triangles of the mesh the node names, once.
+fn own_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec<[Vec3; 3]> {
     let built;
     let solid;
     let kind = tree.node(h).map_or("", |n| n.kind());
@@ -784,12 +831,7 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
             }
         }
     };
-    // A grid's triangles are those of its mesh in every cell.
-    let at: Vec<Vec3> = match kind {
-        "GridMap" => places(tree, h).take(MAX_OBJECTS).collect(),
-        _ => vec![Vec3::ZERO],
-    };
-    let shape: Vec<[Vec3; 3]> = meshes
+    meshes
         .into_iter()
         .flat_map(|mesh| {
             mesh.indices().as_chunks::<3>().0.iter().filter_map(|c| {
@@ -798,9 +840,6 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
                 Some([at(a)?, at(b)?, at(c)?])
             })
         })
-        .collect();
-    at.into_iter()
-        .flat_map(|at| shape.iter().map(move |t| t.map(|p| p + at)))
         .take(MAX_GRID_TRIANGLES)
         .collect()
 }
@@ -846,13 +885,15 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         .cloned();
                 }
             }
+            // A piece of a grid is drawn in its cells.
+            grid::PIECE_KIND if grid::is_piece(tree, h) => {}
             "MeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let room = MAX_OBJECTS - scene.objects.len();
                 let drawn = drawn(tree, h, world, models);
                 scene.objects.extend(drawn.into_iter().take(room));
             }
             // One mesh drawn at each of the places of `instances`, sharing its triangles.
-            "MultiMeshInstance3D" | "GridMap" if scene.objects.len() < MAX_OBJECTS => {
+            "MultiMeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let base = drawn(tree, h, Mat4::IDENTITY, models);
                 let room = MAX_OBJECTS - scene.objects.len();
                 let copies = places(tree, h).flat_map(|at| {
@@ -862,6 +903,21 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         ..o.clone()
                     })
                 });
+                scene.objects.extend(copies.take(room));
+            }
+            grid::KIND if scene.objects.len() < MAX_OBJECTS => {
+                let room = MAX_OBJECTS - scene.objects.len();
+                let copies = in_cells(tree, h, |piece, place| drawn(tree, piece, place, models))
+                    .flat_map(|(place, own)| {
+                        let place = world * place;
+                        let copy = |o: &Object| Object {
+                            world: place * o.world,
+                            // A press on any of its cells picks the grid.
+                            source: Some(h),
+                            ..o.clone()
+                        };
+                        own.iter().map(copy).collect::<Vec<_>>()
+                    });
                 scene.objects.extend(copies.take(room));
             }
             // The topmost node of a solid draws it whole.
@@ -1323,6 +1379,49 @@ mod tests {
             .collect();
         assert_eq!(at, [1.0, 5.0]);
         assert_eq!(node_triangles(&t, g, &Models::default()).len(), 24);
+    }
+
+    #[test]
+    fn a_cell_draws_the_piece_it_names_turned_and_nothing_draws_a_piece_by_itself() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let g = t.add_child(t.root(), "Walls", "GridMap").unwrap();
+        let wall = t.add_child(g, "Wall", "MeshInstance3D").unwrap();
+        let red = Color::new(1.0, 0.0, 0.0, 1.0);
+        for (key, value) in [
+            ("mesh", "cube".into()),
+            ("position", Variant::Vec3(Vec3::X)),
+            ("albedo", Variant::Color(red)),
+        ] {
+            t.set_property(wall, key, value).unwrap();
+        }
+        assert!(build_scene3d(&t).objects.is_empty());
+        let cells = vec![
+            Variant::Vec3(Vec3::ZERO),
+            "Wall".into(),
+            Variant::Vec3(Vec3::new(1.0, 0.0, 0.0)),
+            "Wall".into(),
+            Variant::Int(1),
+            Variant::Vec3(Vec3::new(2.0, 0.0, 0.0)),
+            "Missing".into(),
+        ];
+        t.set_property(g, "cells", Variant::Array(cells)).unwrap();
+        let scene = build_scene3d(&t);
+        let at: Vec<Vec3> = scene
+            .objects
+            .iter()
+            .map(|o| o.world.transform_point(Vec3::ZERO))
+            .collect();
+        // One unit to the right of its cell's middle; a quarter turn to the left sends it away.
+        for (got, want) in at
+            .iter()
+            .zip([Vec3::new(2.0, 1.0, 1.0), Vec3::new(3.0, 1.0, 0.0)])
+        {
+            assert!((*got - want).length() < 1e-5, "{got:?} {want:?}");
+        }
+        assert_eq!(at.len(), 2);
+        assert!(scene.objects.iter().all(|o| o.source == Some(g)));
+        assert_eq!(node_triangles(&t, g, &Models::default()).len(), 24);
+        assert_eq!(piece_objects(&t, wall, &Models::default()).len(), 1);
     }
 
     #[test]

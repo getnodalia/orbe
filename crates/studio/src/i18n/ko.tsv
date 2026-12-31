@@ -142,6 +142,7 @@ Canvas Items	캔버스 항목
 Capsule	캡슐
 Cast Ray	광선 발사
 Cast Shape	도형 발사
+Cell size	칸 크기
 Center	가운데
 Center Bottom	가운데 아래
 Center Left	가운데 왼쪽
@@ -243,6 +244,7 @@ Double-click to add to the scene	더블클릭하여 씬에 추가
 Double-click to open	더블클릭하여 열기
 Drag	드래그
 Drag Center	중심 드래그
+Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오른쪽 드래그로 회전, 스크롤로 확대/축소
 Drag to turn, Shift-drag to slide, scroll to zoom	드래그로 회전, Shift+드래그로 이동, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
 Drags up and down	위아래로 드래그
@@ -270,6 +272,7 @@ Ends slowly	천천히 끝남
 Energy	에너지
 Enter is pressed in this field	이 필드에서 Enter를 누름
 Environment	환경
+Eraser (X)	지우개 (X)
 Even	짝수
 Every frame	매 프레임
 Exclusive Fullscreen	배타적 전체 화면
@@ -310,6 +313,7 @@ Flip vertically	세로로 뒤집기
 Floating	떠 있음
 Floats	떠다님
 Floor hold	바닥에서 유지
+Floor {}	{}층
 Following	따라가는 중
 Following a path	경로를 따라가기
 Follows smoothly	부드럽게 따라감
@@ -344,6 +348,7 @@ Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
 Go to another scene	다른 씬으로 이동
 Gravity	중력
 Green	녹색
+Grid	격자
 Grounded	바닥에 닿음
 Group name	그룹 이름
 Groups	그룹
@@ -493,6 +498,7 @@ Never	안 함
 Never Show	표시 안 함
 New	새로 만들기
 New action	새 동작
+New piece	새 조각
 New scene based on this one	이것을 기반으로 한 새 씬
 New script	새 스크립트
 Next Frame	다음 프레임
@@ -520,6 +526,8 @@ On contact	접촉 시
 Once	한 번
 Once (Fast)	한 번 (빠름)
 One	하나
+One floor down (Page Down)	한 층 아래로 (Page Down)
+One floor up (Page Up)	한 층 위로 (Page Up)
 One shot	한 번 재생
 One way	단방향
 Only the view	뷰만 보기
@@ -567,6 +575,7 @@ Perspective	원근
 Phone	휴대폰
 Physics	물리
 Pick a node in the scene or in the view	씬이나 뷰에서 노드를 고르세요
+Piece	조각
 Pieces	조각 수
 PinJoint	PinJoint
 Pixels	픽셀
@@ -596,6 +605,7 @@ Push a rigid body	강체 밀기
 Push ahead	앞으로 밀기
 Push outwards	바깥으로 밀기
 Push sideways	옆으로 밀기
+Put a piece in a cell of a 3D grid	3D 격자의 칸에 조각 놓기
 Put a scene in the game	게임에 씬 넣기
 Put a tile in a layer	레이어에 타일 넣기
 Put it in the open scene	열린 씬에 넣기
@@ -765,6 +775,7 @@ The export stopped	내보내기가 중지됨
 The first thing between two points	두 점 사이에서 먼저 만나는 것
 The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
 The game's language	게임 언어
+The grid holds no more pieces	격자에 조각을 더 놓을 수 없습니다
 The host is gone	호스트가 사라짐
 The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없습니다
 The main scene is outside the project	메인 장면이 프로젝트 밖에 있습니다
@@ -832,6 +843,7 @@ Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
 Turn a node to face a point	노드를 한 점을 향해 돌립니다
+Turn the piece (T)	조각 돌리기 (T)
 Turned (°)	기울기 (°)
 Turns from	회전 시작
 Turns to	회전 끝
@@ -872,6 +884,7 @@ Wait time	대기 시간
 Walks	걷기
 Way out	출구
 Website	웹사이트
+What is in a cell	칸에 있는 것
 What the game prints appears here	게임이 출력하는 내용이 여기에 표시됩니다
 When Moved (Fast)	이동 시 (빠름)
 When Parent Visible	부모가 보일 때
