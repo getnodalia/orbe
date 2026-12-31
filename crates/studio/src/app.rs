@@ -2442,13 +2442,17 @@ impl Studio {
                     "BoneAttachment3D" => node.parent().unwrap_or(h),
                     _ => h,
                 };
-                let model = match tree.property(holds, "mesh") {
-                    Some(Variant::Str(path)) => self.assets.models().get(path),
-                    _ => None,
+                let file = match tree.property(holds, "mesh") {
+                    Some(Variant::Str(path)) => path.as_str(),
+                    _ => "",
                 };
+                let model = self.assets.models().get(file);
+                let lent = self.assets.models().lent(file).iter();
+                let strange = lent.filter(|(_, did)| did.clips == 0);
                 let others = self.editor.also_picked();
                 let names = model.map_or_else(Default::default, |m| inspector::Names {
                     others: Vec::new(),
+                    strange: strange.map(|(file, _)| file.as_str()).collect(),
                     project: None,
                     clips: m.rig.clips.iter().map(|c| c.name.as_str()).collect(),
                     bones: m.rig.node_names().filter(|n| !n.is_empty()).collect(),

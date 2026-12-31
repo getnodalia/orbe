@@ -62,6 +62,7 @@ Alpha Edge Blend	Prolnutí alfa hran
 Alpha Edge Clip	Oříznutí alfa hran
 Alpha Hash	Alfa hash
 Already running (s)	Už běží (s)
+Also from	Také z
 Always	Vždy
 Always (Slow)	Vždy (pomalé)
 Always Show	Vždy zobrazit
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Uzel
 None	Žádné
 None (Fast)	Žádné (rychlé)
+None of its animations fit this model’s bones	Žádná z jeho animací nesedí na kosti tohoto modelu
 None set	Nenastaveno
 Normal Buffer	Vyrovnávací paměť normál
 Nothing	Nic

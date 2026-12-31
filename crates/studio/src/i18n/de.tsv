@@ -62,6 +62,7 @@ Alpha Edge Blend	Alpha-Kantenmischung
 Alpha Edge Clip	Alpha-Kantenbeschnitt
 Alpha Hash	Alpha-Hash
 Already running (s)	Läuft bereits (s)
+Also from	Auch aus
 Always	Immer
 Always (Slow)	Immer (langsam)
 Always Show	Immer anzeigen
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Knoten
 None	Keine
 None (Fast)	Keine (schnell)
+None of its animations fit this model’s bones	Keine seiner Animationen passt zu den Knochen dieses Modells
 None set	Nicht festgelegt
 Normal Buffer	Normalenpuffer
 Nothing	Nichts

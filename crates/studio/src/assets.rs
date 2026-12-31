@@ -342,6 +342,7 @@ impl Assets {
     /// when `stamp` differs from the last call's.
     pub fn refresh(&mut self, tree: &SceneTree, stamp: u64) -> Vec<String> {
         let mut problems = Vec::new();
+        let mut arrived = false;
         while let Ok(done) = self.done.try_recv() {
             if done.epoch != self.epoch {
                 continue;
@@ -361,12 +362,16 @@ impl Assets {
                 Ok(Loaded::Model(model)) => {
                     problems.extend(model.warnings.iter().map(|w| format!("{}: {w}", done.key)));
                     self.models.insert(&done.key, model);
+                    arrived = true;
                     self.generation += 1;
                 }
                 Err(e) => problems.push(format!("{}: {e}", done.key)),
             }
         }
         self.watch(&mut problems);
+        if (arrived || self.scanned != Some(stamp)) && self.models.lend([tree]) {
+            self.generation += 1;
+        }
         if self.scanned == Some(stamp) {
             return problems;
         }

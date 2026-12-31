@@ -62,6 +62,7 @@ Alpha Edge Blend	Campuran tepi alfa
 Alpha Edge Clip	Potongan tepi alfa
 Alpha Hash	Hash alfa
 Already running (s)	Sudah berjalan (d)
+Also from	Juga dari
 Always	Selalu
 Always (Slow)	Selalu (Lambat)
 Always Show	Selalu tampilkan
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Node
 None	Tidak ada
 None (Fast)	Tidak ada (Cepat)
+None of its animations fit this model’s bones	Tidak ada animasinya yang cocok dengan tulang model ini
 None set	Belum diatur
 Normal Buffer	Buffer normal
 Nothing	Tidak ada

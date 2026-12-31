@@ -62,6 +62,7 @@ Alpha Edge Blend	Hòa trộn viền alpha
 Alpha Edge Clip	Cắt viền alpha
 Alpha Hash	Băm alpha
 Already running (s)	Đã chạy sẵn (s)
+Also from	Cũng từ
 Always	Luôn luôn
 Always (Slow)	Luôn luôn (Chậm)
 Always Show	Luôn hiển thị
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Nút
 None	Không có
 None (Fast)	Không có (Nhanh)
+None of its animations fit this model’s bones	Không có hoạt ảnh nào của nó khớp với xương của mô hình này
 None set	Chưa đặt
 Normal Buffer	Bộ đệm pháp tuyến
 Nothing	Không có

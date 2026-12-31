@@ -62,6 +62,7 @@ Alpha Edge Blend	Alfa élkeverés
 Alpha Edge Clip	Alfa élvágás
 Alpha Hash	Alfa-hash
 Already running (s)	Már fut (s)
+Also from	Innen is
 Always	Mindig
 Always (Slow)	Mindig (lassú)
 Always Show	Mindig mutat
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Csomópont
 None	Nincs
 None (Fast)	Nincs (gyors)
+None of its animations fit this model’s bones	Egyik animációja sem illik ennek a modellnek a csontjaihoz
 None set	Nincs beállítva
 Normal Buffer	Normálpuffer
 Nothing	Semmi

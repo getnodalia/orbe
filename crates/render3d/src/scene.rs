@@ -5,7 +5,7 @@ use crate::csg_scene;
 use crate::environment::{self, Environment};
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
-use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
+use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
 use crate::projector::Projector;
 use crate::shape::{laid_out, Shape};
@@ -897,6 +897,8 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
         .flatten()
         .collect();
     paths.append(&mut shots);
+    let lent = tree.subtree(tree.root()).into_iter();
+    paths.extend(lent.filter_map(|h| lenders(tree, h)).flat_map(|(_, l)| l));
     paths
 }
 

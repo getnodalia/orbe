@@ -62,6 +62,7 @@ Alpha Edge Blend	مزج حواف ألفا
 Alpha Edge Clip	قص حواف ألفا
 Alpha Hash	تجزئة ألفا
 Already running (s)	تعمل مسبقًا (ث)
+Also from	أيضًا من
 Always	دائمًا
 Always (Slow)	دائمًا (بطيء)
 Always Show	عرض دائمًا
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	عقدة
 None	بلا
 None (Fast)	بلا (سريع)
+None of its animations fit this model’s bones	لا تلائم أيٌّ من حركاته عظام هذا النموذج
 None set	غير محدد
 Normal Buffer	المخزن المؤقت للأسطح العادية
 Nothing	لا شيء

@@ -52,7 +52,7 @@ pub use light::{
     SHADOW_SIZE,
 };
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
-pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
+pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin, LENDERS};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
 pub use probe::{

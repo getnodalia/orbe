@@ -62,6 +62,7 @@ Alpha Edge Blend	Alfakantblandning
 Alpha Edge Clip	Alfakantklippning
 Alpha Hash	Alfa-hash
 Already running (s)	Redan igång (s)
+Also from	Även från
 Always	Alltid
 Always (Slow)	Alltid (långsam)
 Always Show	Visa alltid
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Nod
 None	Ingen
 None (Fast)	Ingen (snabb)
+None of its animations fit this model’s bones	Ingen av dess animationer passar den här modellens ben
 None set	Ingen angiven
 Normal Buffer	Normalbuffer
 Nothing	Inget

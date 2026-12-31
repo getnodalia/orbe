@@ -62,6 +62,7 @@ Alpha Edge Blend	Fusion des bords alpha
 Alpha Edge Clip	Découpe des bords alpha
 Alpha Hash	Hachage alpha
 Already running (s)	Déjà en marche (s)
+Also from	Aussi de
 Always	Toujours
 Always (Slow)	Toujours (lent)
 Always Show	Toujours afficher
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Nœud
 None	Aucun
 None (Fast)	Aucun (rapide)
+None of its animations fit this model’s bones	Aucune de ses animations ne convient aux os de ce modèle
 None set	Aucun défini
 Normal Buffer	Tampon des normales
 Nothing	Rien

@@ -4,9 +4,11 @@
 use crate::projector::Slide;
 use crate::scene::Material;
 use crate::{mesh::Mesh, MeshError};
-use orbe_gltf::Root;
+use orbe_core::{Handle, Variant};
+use orbe_gltf::{Borrowed, Root};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
+use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
@@ -26,6 +28,30 @@ pub enum Blend {
     Mix,
     /// It adds its light to what is behind it: fire, sparks, rays.
     Add,
+}
+
+/// The property that lists the model files whose animations a mesh does too.
+pub const LENDERS: &str = "model_clips";
+/// Most models one takes animations from.
+const MAX_LENDERS: usize = 64;
+
+/// The model the mesh `h` shows and those it takes animations from.
+pub(crate) fn lenders(tree: &SceneTree, h: Handle<Node>) -> Option<(&str, Vec<&str>)> {
+    if tree.node(h)?.kind() != "MeshInstance3D" {
+        return None;
+    }
+    let value = match tree.property(h, "mesh")? {
+        Variant::Str(s) if is_model_path(s) => s,
+        _ => return None,
+    };
+    let Some(Variant::Array(list)) = tree.property(h, LENDERS) else {
+        return None;
+    };
+    let list = list.iter().filter_map(|v| match v {
+        Variant::Str(s) if is_model_path(s) => Some(s.as_str()),
+        _ => None,
+    });
+    Some((value, list.collect()))
 }
 
 /// The least alpha with which a see-through surface throws a shadow.
@@ -291,19 +317,96 @@ impl Model3d {
 }
 
 /// The models of a scene, by the value its `mesh` properties give.
+///
+/// A model may do the animations of others too, once [`Models::lend`] has fitted them to its bones.
 #[derive(Clone, Debug, Default)]
-pub struct Models(BTreeMap<String, Arc<Model3d>>);
+pub struct Models {
+    /// As their files have them.
+    own: BTreeMap<String, Arc<Model3d>>,
+    /// Those that have taken animations from others.
+    taught: BTreeMap<String, Taught>,
+}
+
+/// A model with the animations of others.
+#[derive(Clone, Debug)]
+struct Taught {
+    model: Arc<Model3d>,
+    /// The models they are from, in order, and what came of each.
+    from: Vec<(String, Borrowed)>,
+}
 
 impl Models {
     /// Keeps `model` under `value`.
     pub fn insert(&mut self, value: &str, model: Model3d) {
-        self.0.insert(value.to_string(), Arc::new(model));
+        // What was fitted to it or taken from it no longer holds.
+        self.taught
+            .retain(|name, t| name != value && t.from.iter().all(|(from, _)| from != value));
+        self.own.insert(value.to_string(), Arc::new(model));
+    }
+
+    /// Gives every model the animations of those its meshes in `trees` name in `model_clips`, as
+    /// far as all have been read. Whether anything changed.
+    pub fn lend<'a>(&mut self, trees: impl IntoIterator<Item = &'a SceneTree>) -> bool {
+        let mut wanted: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for tree in trees {
+            for h in tree.subtree(tree.root()) {
+                let Some((value, lent)) = lenders(tree, h) else {
+                    continue;
+                };
+                let all = wanted.entry(value).or_default();
+                for from in lent {
+                    let known = self.own.contains_key(from) && from != value;
+                    if known && all.len() < MAX_LENDERS && !all.contains(&from) {
+                        all.push(from);
+                    }
+                }
+            }
+        }
+        wanted.retain(|value, from| self.own.contains_key(*value) && !from.is_empty());
+        let before = self.taught.len();
+        self.taught
+            .retain(|value, _| wanted.contains_key(value.as_str()));
+        let mut changed = before != self.taught.len();
+        for (value, from) in wanted {
+            let has = self.taught.get(value);
+            if has.is_some_and(|t| t.from.iter().map(|(from, _)| from).eq(from.iter())) {
+                continue;
+            }
+            let Some(model) = self.own.get(value) else {
+                continue;
+            };
+            let mut model = Model3d::clone(model);
+            let from = from.into_iter().filter_map(|value| {
+                let file = value.rsplit(['/', '\\']).next().unwrap_or(value);
+                let stem = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
+                let did = model.rig.borrow(&self.own.get(value)?.rig, stem);
+                Some((value.to_string(), did))
+            });
+            let from = from.collect();
+            let model = Arc::new(model);
+            self.taught
+                .insert(value.to_string(), Taught { model, from });
+            changed = true;
+        }
+        changed
+    }
+
+    /// The models that `value` takes animations from, and what came of each.
+    pub fn lent(&self, value: &str) -> &[(String, Borrowed)] {
+        self.taught.get(value).map_or(&[], |t| &t.from)
+    }
+
+    /// Every model, with all the animations it can do.
+    fn all(&self) -> impl Iterator<Item = (&String, &Arc<Model3d>)> {
+        self.own.iter().map(|(value, model)| {
+            let taught = self.taught.get(value);
+            (value, taught.map_or(model, |t| &t.model))
+        })
     }
 
     /// How long every animation of every model lasts, in seconds, by model and then by name.
     pub fn clip_lengths(&self) -> BTreeMap<String, BTreeMap<String, f32>> {
-        self.0
-            .iter()
+        self.all()
             .map(|(value, model)| {
                 let clips = model.rig.clips.iter();
                 let lengths = clips.map(|c| (c.name.clone(), c.duration)).collect();
@@ -316,7 +419,10 @@ impl Models {
     /// animation, the bone that carries, whether its turning counts and the moment, as
     /// [`orbe_gltf::Rig::carried`] works it out.
     pub fn carrier(&self) -> impl Fn(&str, &str, &str, bool, f32) -> Option<Mat4> {
-        let models = self.0.clone();
+        let models: BTreeMap<String, Arc<Model3d>> = self
+            .all()
+            .map(|(value, model)| (value.clone(), Arc::clone(model)))
+            .collect();
         move |value, clip, name, turns, time| {
             let model = models.get(value)?;
             model.rig.carried(clip, &Root { name, turns }, time)
@@ -325,6 +431,7 @@ impl Models {
 
     /// The model `value` names, once it has been read.
     pub fn get(&self, value: &str) -> Option<&Model3d> {
-        self.0.get(value).map(Arc::as_ref)
+        let taught = self.taught.get(value).map(|t| &t.model);
+        taught.or_else(|| self.own.get(value)).map(Arc::as_ref)
     }
 }

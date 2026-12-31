@@ -284,3 +284,48 @@ fn an_animation_on_top_comes_in_and_goes_out() {
     );
     near(across(1.0), 0.0);
 }
+
+#[test]
+fn a_model_does_the_animations_of_the_ones_its_node_names() {
+    let read = |text: &str| Model3d::read(text.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let other = ARM.replace("reach", "wave");
+    let mut tree = scene();
+    let body = tree.child_named(tree.root(), "A").unwrap();
+    let names = ["art/Vase.GLB", "moves/Reach.glb", "moves/late.glb", "cube"];
+    let lenders = names.map(Variant::from).to_vec();
+    tree.set_property(body, "model_clips", Variant::Array(lenders))
+        .unwrap();
+    assert_eq!(
+        model_paths(&tree).into_iter().collect::<Vec<_>>(),
+        ["art/Vase.GLB", "moves/Reach.glb", "moves/late.glb"]
+    );
+    let mut models = Models::default();
+    assert!(!models.lend([&tree]));
+    models.insert("art/Vase.GLB", read(&other));
+    assert!(!models.lend([&tree]));
+    models.insert("moves/Reach.glb", read(ARM));
+    assert!(models.lend([&tree]));
+    // Asked again with nothing new it does nothing.
+    assert!(!models.lend([&tree]));
+    let lent = models.lent("art/Vase.GLB");
+    assert_eq!(lent.len(), 1);
+    assert_eq!(
+        (lent[0].0.as_str(), lent[0].1.clips),
+        ("moves/Reach.glb", 1)
+    );
+    let clip = |models: &Models| {
+        let model = models.get("art/Vase.GLB").unwrap();
+        model.rig.clip("Reach").map(|c| c.duration)
+    };
+    assert_eq!(clip(&models), Some(1.0));
+    assert_eq!(models.clip_lengths()["art/Vase.GLB"]["Reach"], 1.0);
+    // A file read again is taken from anew, and one that is no longer named is forgotten.
+    models.insert("moves/Reach.glb", read(&other.replace("hand", "wheel")));
+    assert_eq!(clip(&models), None);
+    assert!(models.lend([&tree]));
+    assert_eq!(models.lent("art/Vase.GLB")[0].1.clips, 0);
+    tree.set_property(body, "model_clips", Variant::Array(Vec::new()))
+        .unwrap();
+    assert!(models.lend([&tree]));
+    assert!(models.lent("art/Vase.GLB").is_empty() && !models.lend([&tree]));
+}

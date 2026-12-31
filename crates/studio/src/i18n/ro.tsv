@@ -62,6 +62,7 @@ Alpha Edge Blend	Amestecare margine alfa
 Alpha Edge Clip	Decupare margine alfa
 Alpha Hash	Hash alfa
 Already running (s)	Deja în mers (s)
+Also from	Și din
 Always	Întotdeauna
 Always (Slow)	Întotdeauna (lent)
 Always Show	Afișează întotdeauna
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Nod
 None	Niciunul
 None (Fast)	Niciunul (rapid)
+None of its animations fit this model’s bones	Niciuna dintre animațiile lui nu se potrivește cu oasele acestui model
 None set	Nimic setat
 Normal Buffer	Buffer de normale
 Nothing	Nimic

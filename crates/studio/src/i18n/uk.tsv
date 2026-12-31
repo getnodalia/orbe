@@ -62,6 +62,7 @@ Alpha Edge Blend	Змішування країв альфа
 Alpha Edge Clip	Обрізання країв альфа
 Alpha Hash	Альфа-хеш
 Already running (s)	Уже працює (с)
+Also from	Також із
 Always	Завжди
 Always (Slow)	Завжди (повільно)
 Always Show	Завжди показувати
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Вузол
 None	Немає
 None (Fast)	Немає (швидко)
+None of its animations fit this model’s bones	Жодна з його анімацій не підходить до кісток цієї моделі
 None set	Не задано
 Normal Buffer	Буфер нормалей
 Nothing	Нічого

@@ -62,6 +62,7 @@ Alpha Edge Blend	Alfareunan sekoitus
 Alpha Edge Clip	Alfareunan leikkaus
 Alpha Hash	Alfa-hajautus
 Already running (s)	Jo käynnissä (s)
+Also from	Myös täältä
 Always	Aina
 Always (Slow)	Aina (hidas)
 Always Show	Näytä aina
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Solmu
 None	Ei mitään
 None (Fast)	Ei mitään (nopea)
+None of its animations fit this model’s bones	Mikään sen animaatioista ei sovi tämän mallin luihin
 None set	Ei asetettu
 Normal Buffer	Normaalipuskuri
 Nothing	Ei mitään

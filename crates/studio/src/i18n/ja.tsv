@@ -62,6 +62,7 @@ Alpha Edge Blend	アルファ縁ブレンド
 Alpha Edge Clip	アルファ縁クリップ
 Alpha Hash	アルファハッシュ
 Already running (s)	開始前の経過 (秒)
+Also from	ほかの元
 Always	常に
 Always (Slow)	常に（低速）
 Always Show	常に表示
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	ノード
 None	なし
 None (Fast)	なし（高速）
+None of its animations fit this model’s bones	このモデルのボーンに合うアニメーションがありません
 None set	未設定
 Normal Buffer	法線バッファー
 Nothing	なし

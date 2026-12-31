@@ -62,6 +62,7 @@ Alpha Edge Blend	Miješanje alfa ivica
 Alpha Edge Clip	Odsijecanje alfa ivica
 Alpha Hash	Alfa heš
 Already running (s)	Već radi (s)
+Also from	Također iz
 Always	Uvijek
 Always (Slow)	Uvijek (sporo)
 Always Show	Uvijek prikaži
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Čvor
 None	Nijedno
 None (Fast)	Nijedno (brzo)
+None of its animations fit this model’s bones	Nijedna njegova animacija ne odgovara kostima ovog modela
 None set	Nije postavljeno
 Normal Buffer	Bafer normala
 Nothing	Ništa

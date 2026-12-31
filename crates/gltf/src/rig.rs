@@ -10,6 +10,9 @@ use crate::GltfError;
 use orbe_math::{Mat4, Quat, Vec3};
 use serde_json::Value;
 
+mod borrow;
+pub use borrow::Borrowed;
+
 /// Most channels all the animations of a model may have together.
 const MAX_CHANNELS: usize = 16_384;
 /// Most keys all the channels may have together.

@@ -62,6 +62,7 @@ Alpha Edge Blend	Alpha 边缘混合
 Alpha Edge Clip	Alpha 边缘裁剪
 Alpha Hash	Alpha 哈希
 Already running (s)	已运行（秒）
+Also from	也来自
 Always	始终
 Always (Slow)	始终（慢）
 Always Show	始终显示
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	节点
 None	无
 None (Fast)	无（快）
+None of its animations fit this model’s bones	其中没有动画适合此模型的骨骼
 None set	未设置
 Normal Buffer	法线缓冲区
 Nothing	无

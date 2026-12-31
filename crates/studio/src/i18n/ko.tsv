@@ -62,6 +62,7 @@ Alpha Edge Blend	알파 가장자리 혼합
 Alpha Edge Clip	알파 가장자리 자르기
 Alpha Hash	알파 해시
 Already running (s)	미리 실행 (초)
+Also from	추가 출처
 Always	항상
 Always (Slow)	항상 (느림)
 Always Show	항상 표시
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	노드
 None	없음
 None (Fast)	없음 (빠름)
+None of its animations fit this model’s bones	이 모델의 뼈에 맞는 애니메이션이 없습니다
 None set	설정 안 됨
 Normal Buffer	노멀 버퍼
 Nothing	없음

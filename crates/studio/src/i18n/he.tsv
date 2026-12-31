@@ -62,6 +62,7 @@ Alpha Edge Blend	מיזוג קצוות אלפא
 Alpha Edge Clip	חיתוך קצוות אלפא
 Alpha Hash	האש של אלפא
 Already running (s)	כבר פועל (שנ׳)
+Also from	גם מתוך
 Always	תמיד
 Always (Slow)	תמיד (איטי)
 Always Show	הצג תמיד
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	צומת
 None	ללא
 None (Fast)	ללא (מהיר)
+None of its animations fit this model’s bones	אף אחת מההנפשות שלו לא מתאימה לעצמות של הדגם הזה
 None set	לא הוגדר
 Normal Buffer	מאגר נורמלים
 Nothing	כלום

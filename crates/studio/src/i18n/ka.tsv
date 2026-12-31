@@ -62,6 +62,7 @@ Alpha Edge Blend	ალფა კიდის შერევა
 Alpha Edge Clip	ალფა კიდის ამოჭრა
 Alpha Hash	ალფა ჰეში
 Already running (s)	უკვე მუშაობს (წმ)
+Also from	ასევე აქედან
 Always	ყოველთვის
 Always (Slow)	ყოველთვის (ნელი)
 Always Show	ყოველთვის ჩვენება
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	კვანძი
 None	არცერთი
 None (Fast)	არცერთი (სწრაფი)
+None of its animations fit this model’s bones	მისი არცერთი ანიმაცია არ ერგება ამ მოდელის ძვლებს
 None set	არაა დაყენებული
 Normal Buffer	ნორმალების ბუფერი
 Nothing	არაფერი

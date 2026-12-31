@@ -173,6 +173,7 @@ impl Content {
                 Err(e) => problems.push(format!("{value}: {e}")),
             }
         }
+        models.lend(all.iter().copied());
         let words = project.translations.as_ref().and_then(|value| {
             let read = orbe_project::translation_files(value)
                 .map(|file| {
@@ -511,6 +512,43 @@ mod tests {
         assert_eq!(model.parts.len(), 1);
         assert_eq!(c.problems.len(), 1, "{:?}", c.problems);
         assert!(c.problems[0].starts_with("res://art/gone.glb: "));
+    }
+
+    #[test]
+    fn a_model_does_the_animations_of_another_file_of_the_pack() {
+        let file = |clip: &str| {
+            let text = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],
+                "nodes":[{"name":"body","mesh":0,"children":[1]},{"name":"hand"}],
+                "buffers":[{"uri":"t.bin","byteLength":68}],
+                "bufferViews":[{"buffer":0,"byteLength":36},
+                {"buffer":0,"byteOffset":36,"byteLength":8},
+                {"buffer":0,"byteOffset":44,"byteLength":24}],
+                "accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3"},
+                {"bufferView":1,"componentType":5126,"count":2,"type":"SCALAR"},
+                {"bufferView":2,"componentType":5126,"count":2,"type":"VEC3"}],
+                "animations":[{"name":"CLIP","samplers":[{"input":1,"output":2}],
+                "channels":[{"sampler":0,"target":{"node":1,"path":"translation"}}]}],
+                "meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}]}"#;
+            text.replace("CLIP", clip).into_bytes()
+        };
+        let mut bin = Vec::new();
+        for v in [0.0f32, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 2.0] {
+            bin.extend(v.to_le_bytes());
+        }
+        bin.extend([0; 24]);
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let n = t.add_child(t.root(), "A", "MeshInstance3D").unwrap();
+        t.set_property(n, "mesh", Variant::from("res://art/a.gltf"))
+            .unwrap();
+        let moves = Variant::Array(vec![Variant::from("res://art/wave.gltf")]);
+        t.set_property(n, "model_clips", moves).unwrap();
+        let mut p = game(&t.to_text());
+        p.insert("art/a.gltf", file("rest")).unwrap();
+        p.insert("art/wave.gltf", file("Take 001")).unwrap();
+        p.insert("art/t.bin", bin).unwrap();
+        let c = Content::from_pack(&p).unwrap();
+        assert!(c.problems.is_empty(), "{:?}", c.problems);
+        assert_eq!(c.models.clip_lengths()["res://art/a.gltf"]["wave"], 2.0);
     }
 
     #[test]

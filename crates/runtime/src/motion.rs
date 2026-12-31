@@ -22,6 +22,7 @@
 //! | `model_playing` | Whether it moves, `true` by default |
 //! | `model_blend` | Seconds over which a newly named animation takes over from the last one, none by default |
 //! | `model_time` | Seconds into the animation, written by the runtime |
+//! | `model_clips` | Other model files whose animations it does too, a list of paths: they are fitted to its own bones, matched by what each is in a body or by name. The one of a file with a single animation is called as the file |
 //! | `model_mixes` | Several animations mixed in instead of one, a list of `[name, share]`; the model's own has what they leave of `1` |
 //! | `model_mix`, `model_mix_amount` | A second animation and how much of it shows (`0` to `1`), such as a run mixed into a walk by the speed; both keep in step, at a pace between theirs |
 //! | `model_over` | An animation on top of the others, such as a wave while it walks; emptied when one that does not repeat ends |

@@ -62,6 +62,7 @@ Alpha Edge Blend	Alfa-randmenging
 Alpha Edge Clip	Alfa-randknipping
 Alpha Hash	Alfa-hash
 Already running (s)	Al bezig (s)
+Also from	Ook uit
 Always	Altijd
 Always (Slow)	Altijd (traag)
 Always Show	Altijd tonen
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Node
 None	Geen
 None (Fast)	Geen (snel)
+None of its animations fit this model’s bones	Geen van de animaties past bij de botten van dit model
 None set	Niet ingesteld
 Normal Buffer	Normaalbuffer
 Nothing	Niets

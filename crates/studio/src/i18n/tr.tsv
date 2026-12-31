@@ -62,6 +62,7 @@ Alpha Edge Blend	Alfa kenar karıştırma
 Alpha Edge Clip	Alfa kenar kırpma
 Alpha Hash	Alfa karma
 Already running (s)	Önceden çalışıyor (sn)
+Also from	Ayrıca buradan
 Always	Her zaman
 Always (Slow)	Her zaman (Yavaş)
 Always Show	Her zaman göster
@@ -597,6 +598,7 @@ Nodalia	Nodalia
 Node	Düğüm
 None	Hiçbiri
 None (Fast)	Hiçbiri (Hızlı)
+None of its animations fit this model’s bones	Animasyonlarından hiçbiri bu modelin kemiklerine uymuyor
 None set	Ayarlanmamış
 Normal Buffer	Normal arabellek
 Nothing	Hiçbiri

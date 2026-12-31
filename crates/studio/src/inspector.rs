@@ -22,7 +22,7 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, field_fill};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
-use orbe_render3d::is_model_path;
+use orbe_render3d::{is_model_path, LENDERS};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 
@@ -70,6 +70,8 @@ pub enum Field {
     Emitter,
     /// The path to a node of the scene with a shape for particles to be born over, or none.
     Shape,
+    /// The model files whose animations the node's own does too.
+    Motions,
     /// One of the animations of the node's model file, or none.
     Clip,
     /// One of the bones or other nodes of the model file, or none.
@@ -919,6 +921,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.0, 1.0e6, 0.01),
                         Variant::Float(0.0),
                     ),
+                    spec(
+                        LENDERS,
+                        "Also from",
+                        Field::Motions,
+                        Variant::Array(Vec::new()),
+                    ),
                 ],
             });
             out.push(material_3d());
@@ -1578,7 +1586,9 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         }
         Field::IntChoice(_) | Field::Layers => matches!(value, Variant::Int(_)),
         Field::Rect => value.as_rect().is_some(),
-        Field::List(_) | Field::Ramp | Field::Curve => matches!(value, Variant::Array(_)),
+        Field::List(_) | Field::Ramp | Field::Curve | Field::Motions => {
+            matches!(value, Variant::Array(_))
+        }
         Field::Runs => matches!(value, Variant::Dict(_)),
     };
     if fits {
@@ -1716,6 +1726,8 @@ pub struct Names<'a> {
     pub clips: Vec<&'a str>,
     /// Its bones and other nodes.
     pub bones: Vec<&'a str>,
+    /// The files it takes animations from in which none is for a body like its own.
+    pub strange: Vec<&'a str>,
     /// The other picked nodes, which get the changes too.
     pub others: Vec<Handle<Node>>,
     /// The project's files, once the scene is in one.
@@ -1807,7 +1819,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (_, "alpha_cutoff") => text("alpha_mode") == "cut",
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,
-        ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights") => {
+        ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights" | LENDERS) => {
             is_model_path(&text("mesh"))
         }
         (
@@ -1920,6 +1932,11 @@ fn property(
         Field::Rect => 2.0,
         Field::Layers if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => 4.0,
         Field::Curve => CURVE_ROWS,
+        // A row for each, and one to add another.
+        Field::Motions => match &value {
+            Variant::Array(items) => items.len().min(MAX_ROWS) as f32 + 1.0,
+            _ => 1.0,
+        },
         // The length, a row for each, and the one that adds.
         Field::List(_) | Field::Ramp
             if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) =>
@@ -1965,7 +1982,10 @@ fn property(
             .on_hover_text(told.join("\n"));
     }
     // The open layer boxes are named beside their first line.
-    let middle = if matches!(spec.field, Field::Layers | Field::List(_) | Field::Runs) {
+    let middle = if matches!(
+        spec.field,
+        Field::Layers | Field::List(_) | Field::Runs | Field::Motions
+    ) {
         row.top() + ROW_HEIGHT / 2.0
     } else {
         row.center().y
@@ -2072,6 +2092,14 @@ fn property(
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
+    } else if let (Field::Motions, Some(project)) = (spec.field, &names.project) {
+        let mut place = aside(ui, "files");
+        if says.mixed != 0 {
+            place.multiply_opacity(0.45);
+        }
+        let now = motions(&mut place, look, &value, (names, project), (field, id));
+        let changed = now.is_some();
+        (now, changed)
     } else if let (Field::File(_) | Field::Model(_), Some(project)) = (spec.field, &names.project) {
         let (sort, fixed) = match spec.field {
             Field::Model(shapes) => {
@@ -2132,6 +2160,61 @@ fn property(
     if ended {
         actions.push(Action::EndDrag);
     }
+}
+
+/// The model files `value` lists, one under the other, and an empty field to add one more.
+fn motions(
+    ui: &mut Ui,
+    look: &Look,
+    value: &Variant,
+    (names, project): (&Names<'_>, &Project<'_>),
+    (rect, id): (Rect, Id),
+) -> Edit {
+    let Variant::Array(items) = value else {
+        return None;
+    };
+    let mut edit = None;
+    let none = [(String::new(), tr("Nothing"))];
+    for i in 0..=items.len().min(MAX_ROWS) {
+        let named = match items.get(i) {
+            Some(Variant::Str(path)) => path.as_str(),
+            _ => "",
+        };
+        let top = rect.top() + ROW_HEIGHT * i as f32;
+        let mut row = Rect::from_min_size(pos2(rect.left(), top), vec2(rect.width(), FIELD_HEIGHT));
+        if names.strange.contains(&named) {
+            let mark =
+                Rect::from_center_size(pos2(row.right() - 8.0, row.center().y), vec2(16.0, 16.0));
+            row.max.x -= 22.0;
+            glyph::paint(ui, mark, "warning", color(look.palette.status_warning_fg));
+            ui.interact(mark, id.with(("strange", i)), Sense::hover())
+                .on_hover_text(tr("None of its animations fit this model’s bones"));
+        }
+        let of = (Sort::Model, none.as_slice());
+        let did = pickers::field(ui, look, of, named, project, (row, id.with(i)));
+        if let Some(chose) = did.chose {
+            edit = Some(Variant::Array(relisted(items, i, chose)));
+        }
+    }
+    edit
+}
+
+/// `items` with `chose` in the place `i`, or after them all: none leaves the list, and what is in
+/// it already is not in it twice.
+fn relisted(items: &[Variant], i: usize, chose: String) -> Vec<Variant> {
+    let mut all = items.to_vec();
+    let empty = chose.is_empty();
+    let chose = Variant::Str(chose);
+    let useless = empty || all.contains(&chose);
+    match all.get_mut(i) {
+        Some(_) if useless => {
+            all.remove(i);
+        }
+        Some(at) => *at = chose,
+        None if useless => {}
+        None => all.push(chose),
+    }
+    all
 }
 
 /// The widget of a field, drawn in `rect`. Returns the edit and whether a drag or a typed entry
@@ -2302,6 +2385,8 @@ fn editor(
             }
             _ => (None, false),
         },
+        // Drawn by `property` too.
+        Field::Motions => (None, false),
         Field::Curve => match value {
             Variant::Array(items) => {
                 let height = ROW_HEIGHT * CURVE_ROWS - (ROW_HEIGHT - FIELD_HEIGHT);
@@ -3232,7 +3317,7 @@ mod tests {
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
                             Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                             Field::Color => matches!(s.default, Variant::Color(_)),
-                            Field::List(_) | Field::Ramp | Field::Curve => {
+                            Field::List(_) | Field::Ramp | Field::Curve | Field::Motions => {
                                 matches!(s.default, Variant::Array(_))
                             }
                             Field::Runs => matches!(s.default, Variant::Dict(_)),
@@ -3257,6 +3342,23 @@ mod tests {
                 keys.dedup();
                 assert_eq!(keys.len(), n, "{} lists a property twice", class.name);
             }
+        }
+    }
+
+    #[test]
+    fn a_model_lends_its_animations_once() {
+        let list =
+            |files: &[&str]| -> Vec<Variant> { files.iter().map(|f| Variant::from(*f)).collect() };
+        let now = list(&["a.glb", "b.glb"]);
+        for (i, chose, then) in [
+            (2, "c.glb", &["a.glb", "b.glb", "c.glb"][..]),
+            (0, "c.glb", &["c.glb", "b.glb"]),
+            (0, "", &["b.glb"]),
+            (0, "b.glb", &["b.glb"]),
+            (2, "a.glb", &["a.glb", "b.glb"]),
+            (2, "", &["a.glb", "b.glb"]),
+        ] {
+            assert_eq!(relisted(&now, i, chose.into()), list(then), "{i} {chose}");
         }
     }
 
@@ -3329,7 +3431,7 @@ mod tests {
                             matches!(s.default, Variant::Str(_))
                         }
                         Field::IntChoice(_) | Field::Layers => matches!(s.default, Variant::Int(_)),
-                        Field::List(_) | Field::Ramp | Field::Curve => {
+                        Field::List(_) | Field::Ramp | Field::Curve | Field::Motions => {
                             matches!(s.default, Variant::Array(_))
                         }
                         Field::Runs => matches!(s.default, Variant::Dict(_)),
