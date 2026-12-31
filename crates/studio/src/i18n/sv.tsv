@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfakantblandning
 Alpha Edge Clip	Alfakantklippning
 Alpha Hash	Alfa-hash
+Already running (s)	Redan igång (s)
 Always	Alltid
 Always (Slow)	Alltid (långsam)
 Always Show	Visa alltid
@@ -105,6 +106,7 @@ Block	Block
 Blue	Blå
 Body A	Kropp A
 Body B	Kropp B
+Born in	Föds i
 Both	Båda
 Both sides	Båda sidor
 Bottom	Nederst
@@ -116,10 +118,13 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marginal
 Bottom to Top	Nedifrån och upp
 Bounce	Studs
+Bounces	Studsar
 Boundary	Gräns
 Boundless ground	Obegränsad mark
 Box	Låda
 Box (Local)	Låda (lokal)
+Braking	Bromsning
+Braking over life	Bromsning under livet
 Busy	Upptagen
 Button Press	Knapp nedtryckt
 Button Release	Knapp uppsläppt
@@ -168,6 +173,7 @@ Close	Stäng
 Closed	Stängd
 Collision	Kollision
 Colour	Färg
+Colour and size	Färg och storlek
 Colour at the end	Färg vid slutet
 Colours at birth	Färger vid födseln
 Colours over life	Färger under livstiden
@@ -181,6 +187,7 @@ Connect	Anslut
 Connect…	Anslut…
 Constant Color	Konstant färg
 Contact shadows	Kontaktskuggor
+Contact size	Kontaktstorlek
 Container	Behållare
 Continue	Fortsätt
 Convex solid	Konvext fast ämne
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (snabb)
 FSR 2.2 (Slow)	FSR 2.2 (långsam)
 FXAA (Fast)	FXAA (snabb)
+Fades with distance	Avtar med avståndet
 Far	Avlägsen
-Fastest	Snabbast
-Fastest spin (°/s)	Snabbaste rotation (°/s)
 Field of view	Synfält
 File	Fil
 File System	Filsystem
@@ -342,6 +348,7 @@ Grounded	På marken
 Group name	Gruppnamn
 Groups	Grupper
 HCenter Wide	Mitten horisontellt, bred
+Half size	Halv storlek
 Hears here	Hör härifrån
 Height	Höjd
 Height Controls Width	Höjd styr bredd
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
+Hue turn	Nyansvridning
 Humanoid	Humanoid
 I-Beam	Textmarkör
 Idle	Vilande
@@ -371,6 +379,7 @@ InOut	InOut
 Index	Index
 Inherit	Ärv
 Inherited	Ärvd
+Inner radius	Inre radie
 Inputs	Indata
 Inspector	Inspektor
 Integer	Heltal
@@ -400,12 +409,10 @@ Keyboard shortcuts	Kortkommandon
 Kind	Typ
 Kinematic	Kinematisk
 Landscape	Liggande
-Largest	Största
 Last frame	Sista bildrutan
 Layer	Lager
-Least braking	Minst bromsning
-Least turned (°)	Minst vriden (°)
 Leave the network game	Lämna nätverksspelet
+Leaves a trail	Lämnar ett spår
 Left	Vänster
 Left Hand	Vänster hand
 Left Wide	Vänster, bred
@@ -462,8 +469,6 @@ Mirrored Repeat	Spegel med upprepning
 Mix	Blanda
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
-Most braking	Mest bromsning
-Most turned (°)	Mest vriden (°)
 Motion Vectors	Rörelsevektorer
 Motor	Motor
 Move	Flytta
@@ -473,7 +478,9 @@ Move a tile layer	Flytta ett kakellager
 Move to	Flytta till
 Move until something is hit	Flytta tills något träffas
 Moved; {} scenes updated	Flyttade; {} scener uppdaterade
+Movement	Rörelse
 Moves	Flyttar
+Moves with the emitter	Rör sig med källan
 Multi	Flera
 Multiline	Flerrad
 Name	Namn
@@ -509,6 +516,7 @@ Offset	Förskjutning
 OmniLight3D Cluster	OmniLight3D-kluster
 On	På
 On Hover	Vid hovring
+On contact	Vid kontakt
 Once	En gång
 Once (Fast)	En gång (snabb)
 One	En
@@ -524,11 +532,13 @@ Open Files	Öppna filer
 Open Folder	Öppna mapp
 Opened {}	Öppnade {}
 Orbe scene	Orbe-scen
+Orbit (turns/s)	Omlopp (varv/s)
 Oriented	Orienterad
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (snabb)
 Out	Ut
 OutIn	OutIn
+Outer radius	Yttre radie
 Output	Utdata
 Overdraw	Överritning
 Overlay	Överlägg
@@ -542,6 +552,8 @@ Painting with the layer's colour	Målar med lagrets färg
 Panorama	Panorama
 Parent	Förälder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Particle attractor	Partikelattraktor
+Particle obstacle	Partikelhinder
 Particles	Partiklar
 Pass (Propagate Up)	Passera (förmedla uppåt)
 Pass through	Passera igenom
@@ -555,6 +567,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysik
 Pick a node in the scene or in the view	Välj en nod i scenen eller i vyn
+Pieces	Bitar
 PinJoint	PinJoint
 Pixels	Pixlar
 Plane	Plan
@@ -567,6 +580,7 @@ Plays	Spelar
 Point	Punkt
 Pointing Hand	Pekande hand
 Points	Punkter
+Points where it goes	Pekar dit den går
 Polite	Artig
 Polygon	Polygon
 Position	Position
@@ -577,7 +591,11 @@ Project	Projekt
 Project name	Projektnamn
 Project settings	Projektinställningar
 Properties	Egenskaper
+Pulled by attractors	Dras av attraktorer
 Push a rigid body	Knuffa en stel kropp
+Push ahead	Knuff framåt
+Push outwards	Knuff utåt
+Push sideways	Knuff åt sidan
 Put a scene in the game	Lägg en scen i spelet
 Put a tile in a layer	Lägg en kakel i ett lager
 Put it in the open scene	Lägg den i den öppna scenen
@@ -688,9 +706,6 @@ Skip parent	Hoppa över förälder
 Sky Only	Endast himmel
 SliderJoint	SliderJoint
 Slow at both ends	Långsam i båda ändar
-Slowest	Långsammast
-Slowest spin (°/s)	Långsammaste rotation (°/s)
-Smallest	Minsta
 Smart	Smart
 Smooth	Jämn
 Smooth curve	Mjuk kurva
@@ -706,6 +721,8 @@ Speed	Hastighet
 Sphere	Sfär
 Sphere Surface	Sfärisk yta
 Spin	Snurra
+Spin (°/s)	Rotation (°/s)
+Spin over life	Rotation under livet
 SpotLight3D Cluster	SpotLight3D-kluster
 Spread	Spridning
 Spring	Fjäder
@@ -805,6 +822,8 @@ Top radius	Övre radie
 Top to Bottom	Uppifrån och ned
 Touch button	Pekknapp
 TouchScreen Only	Endast pekskärm
+Trail	Spår
+Trail time (s)	Spårets tid (s)
 Trails	Spår
 Transform	Transformera
 Translations	Översättningar
@@ -813,6 +832,7 @@ Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
 Turn a node to face a point	Vrid en nod mot en punkt
+Turned (°)	Vriden (°)
 Turns from	Vänder från
 Turns to	Vänder till
 Turns with the path	Vänder med vägen
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Använd Lägg till nod för att börja
 User Data	Användardata
 VCenter Wide	Mitten vertikalt, bred
 Value	Värde
+Vanishes	Försvinner
 Velocity	Hastighet
 Version {}	Version {}
 Vertical	Vertikal

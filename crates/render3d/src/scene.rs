@@ -9,7 +9,7 @@ use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Color, Mat4, Quat, Vec3};
+use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
@@ -45,10 +45,12 @@ impl Default for Material {
 }
 
 /// How an object turns to whoever looks.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Facing {
     /// It only turns about the vertical, so it stays standing.
     pub upright: bool,
+    /// It only turns about its own up side, as a ribbon does.
+    pub along: bool,
     /// How far it is turned in its own plane, in radians.
     pub turn: f32,
 }
@@ -159,7 +161,7 @@ pub(crate) fn float(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<f32>
     tree.property(h, key).and_then(number)
 }
 
-fn finite(m: &Mat4) -> bool {
+pub(crate) fn finite(m: &Mat4) -> bool {
     m.cols.iter().flatten().all(|v| v.is_finite())
 }
 
@@ -226,7 +228,7 @@ pub fn drawing_order(scene: &Scene3d) -> Vec<usize> {
 }
 
 /// The surface a node's own properties describe.
-fn surface_of(tree: &SceneTree, h: Handle<Node>) -> Material {
+pub(crate) fn surface_of(tree: &SceneTree, h: Handle<Node>) -> Material {
     let d = Material::default();
     Material {
         albedo: color(tree, h, "albedo").unwrap_or(d.albedo),
@@ -241,13 +243,13 @@ fn surface_of(tree: &SceneTree, h: Handle<Node>) -> Material {
     }
 }
 
-fn is_on(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
+pub(crate) fn is_on(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
     matches!(tree.property(h, key), Some(Variant::Bool(true)))
 }
 
 /// What the `alpha_mode` of a node says of its alpha: how it is blended and where it is cut
 /// (`alpha_cutoff`). When it says nothing the surface is see-through if `clear` says so.
-fn alpha_of(tree: &SceneTree, h: Handle<Node>, clear: bool) -> (Blend, Option<f32>) {
+pub(crate) fn alpha_of(tree: &SceneTree, h: Handle<Node>, clear: bool) -> (Blend, Option<f32>) {
     match string_of(tree, h, "alpha_mode") {
         Some("opaque") => (Blend::Opaque, None),
         Some("cut") => {
@@ -423,7 +425,7 @@ fn picture_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 }
 
 /// A property that holds a path or a name, when it is not empty.
-fn string_of<'t>(tree: &'t SceneTree, h: Handle<Node>, key: &str) -> Option<&'t str> {
+pub(crate) fn string_of<'t>(tree: &'t SceneTree, h: Handle<Node>, key: &str) -> Option<&'t str> {
     match tree.property(h, key) {
         Some(Variant::Str(s)) if !s.is_empty() => Some(s),
         _ => None,
@@ -431,7 +433,7 @@ fn string_of<'t>(tree: &'t SceneTree, h: Handle<Node>, key: &str) -> Option<&'t 
 }
 
 /// A picture a property of `h` names, once it has been read.
-fn named<'m>(
+pub(crate) fn named<'m>(
     tree: &SceneTree,
     h: Handle<Node>,
     key: &str,
@@ -472,13 +474,16 @@ fn tiling(tree: &SceneTree, h: Handle<Node>) -> Option<([f32; 2], [f32; 2])> {
 }
 
 /// How the `billboard` of a node turns it: fully (1), or only about the vertical (2).
-fn facing(tree: &SceneTree, h: Handle<Node>) -> Option<Facing> {
+pub(crate) fn facing(tree: &SceneTree, h: Handle<Node>) -> Option<Facing> {
     let upright = match tree.property(h, "billboard") {
         Some(Variant::Int(1)) => false,
         Some(Variant::Int(2)) => true,
         _ => return None,
     };
-    Some(Facing { upright, turn: 0.0 })
+    Some(Facing {
+        upright,
+        ..Facing::default()
+    })
 }
 
 /// The rectangle a `Sprite3D` draws: the frame of its picture it shows, at its size.
@@ -598,102 +603,6 @@ fn label(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Option<Object> {
         source: Some(h),
         facing: facing(tree, h),
     })
-}
-
-/// Most frames the picture of a particle may have.
-const MAX_FRAMES: f32 = 256.0;
-
-/// One small mesh per live particle of an emitter: its `mesh`, or a rectangle that shows its
-/// `texture` and turns to the camera. The `hframes` by `vframes` frames of the picture pass by
-/// once in a life.
-fn particles(tree: &SceneTree, h: Handle<Node>, models: &Models, world: Mat4) -> Vec<Object> {
-    let picture = named(tree, h, "texture", models).and_then(Model3d::picture_texture);
-    let shape = string_of(tree, h, "mesh");
-    let flat = shape == Some("quad") || (shape.is_none() && picture.is_some());
-    let cells = |key| {
-        let n = float(tree, h, key).unwrap_or(1.0);
-        n.clamp(1.0, MAX_FRAMES).floor()
-    };
-    let (across, down) = (cells("hframes"), cells("vframes"));
-    let frames: Vec<Arc<Mesh>> = if flat {
-        let size = vector(tree, h, "size").unwrap_or_else(|| {
-            // As wide as one unit, with the proportions of a frame.
-            let tall = picture.map_or(1.0, |t| {
-                (t.height() as f32 / down) / (t.width() as f32 / across)
-            });
-            Vec3::new(1.0, tall, 1.0)
-        });
-        let count = (across * down).min(MAX_FRAMES) as usize;
-        (0..count)
-            .filter_map(|i| {
-                let (column, row) = (i as f32 % across, (i as f32 / across).floor());
-                let part = [
-                    column / across,
-                    row / down,
-                    (column + 1.0) / across,
-                    (row + 1.0) / down,
-                ];
-                Shape::Rectangle(size.x, size.y, part).mesh()
-            })
-            .collect()
-    } else {
-        mesh_of(tree, h)
-            .or_else(|| Shape::Block(Vec3::new(0.1, 0.1, 0.1)).mesh())
-            .into_iter()
-            .collect()
-    };
-    let facing = match tree.property(h, "billboard") {
-        _ if !flat => None,
-        Some(Variant::Int(_)) => facing(tree, h),
-        _ => Some(Facing {
-            upright: false,
-            turn: 0.0,
-        }),
-    };
-    let unlit = match tree.property(h, "unlit") {
-        Some(Variant::Bool(on)) => *on,
-        _ => picture.is_some(),
-    };
-    let base = color(tree, h, "albedo").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-    let own = surface_of(tree, h);
-    let live = orbe_particles::live_3d(tree, h);
-    let clear = picture.is_some() || base.a < 1.0 || live.iter().any(|q| q.color.a < 1.0);
-    let (blend, cutoff) = alpha_of(tree, h, clear);
-    let skin = Skin {
-        texture: picture.cloned(),
-        double_sided: flat || is_on(tree, h, "double_sided"),
-        blend,
-        cutoff,
-        ..Skin::default()
-    };
-    let at = |q: orbe_particles::Particle3d| {
-        let frame = (q.lived * frames.len() as f32) as usize;
-        let mesh = frames.get(frame).or(frames.last())?;
-        // One that does not face the camera turns where it is.
-        let axis = if flat { Vec3::Z } else { Vec3::Y };
-        let turned = Quat::from_axis_angle(axis, q.rotation).filter(|_| facing.is_none());
-        let world = world
-            * Mat4::from_translation(q.position)
-            * turned.map_or(Mat4::IDENTITY, Mat4::from_quat)
-            * Mat4::from_scale(Vec3::new(q.scale, q.scale, q.scale));
-        let c = q.color;
-        (finite(&world) && q.scale > 0.0).then(|| Object {
-            mesh: Arc::clone(mesh),
-            world,
-            material: Material {
-                albedo: Color::new(c.r * base.r, c.g * base.g, c.b * base.b, c.a * base.a),
-                unlit,
-                ..own
-            },
-            skin: skin.clone(),
-            source: Some(h),
-            facing: facing.map(|f| Facing {
-                turn: q.rotation,
-                ..f
-            }),
-        })
-    };
-    live.into_iter().filter_map(at).collect()
 }
 
 /// What a mesh gives off: its `emission` colour times `emission_energy`.
@@ -907,6 +816,7 @@ pub fn build_scene3d(tree: &SceneTree) -> Scene3d {
 /// A model that is not in `models` draws nothing.
 pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
     let mut scene = Scene3d::default();
+    let mut emitters = crate::particles::Emitters::default();
     if let Some(c) = color(tree, tree.root(), "ambient") {
         scene.ambient = c;
     }
@@ -983,9 +893,12 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             }
             orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => {
                 let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
-                scene
-                    .objects
-                    .extend(particles(tree, h, models, world).into_iter().take(room));
+                scene.objects.extend(
+                    emitters
+                        .objects(tree, h, models, world)
+                        .into_iter()
+                        .take(room),
+                );
             }
             "Camera3D"
                 if scene.camera.is_none()
@@ -1027,6 +940,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
 mod tests {
     use super::*;
     use orbe_collision::space::{parent_transform, world_transform};
+    use orbe_math::Quat;
 
     fn tree() -> (SceneTree, Handle<Node>) {
         let t = SceneTree::new("World", "Node3D").unwrap();
@@ -1217,7 +1131,7 @@ mod tests {
         t.set_property(p, "amount", Variant::Int(5)).unwrap();
         t.set_property(p, "explosiveness", Variant::Float(1.0))
             .unwrap();
-        orbe_particles::advance(&mut t, p, 0.1);
+        orbe_particles::advance(&mut t, p, 0.1, &Mat4::IDENTITY);
         let scene = build_scene3d(&t);
         assert_eq!(scene.objects.len(), 5);
         assert!(scene.objects.iter().all(|o| o.source == Some(p)));
@@ -1250,9 +1164,9 @@ mod tests {
             assert_eq!(scene.objects.len(), 3);
             scene.objects[0].mesh.uvs()[0][0]
         };
-        orbe_particles::advance(&mut t, p, 0.1);
+        orbe_particles::advance(&mut t, p, 0.1, &Mat4::IDENTITY);
         assert_eq!(left_edge(&t), 0.0);
-        orbe_particles::advance(&mut t, p, 0.6);
+        orbe_particles::advance(&mut t, p, 0.6, &Mat4::IDENTITY);
         assert_eq!(left_edge(&t), 0.5, "the second frame, later in its life");
         let mut scene = build_scene3d_with(&t, &models);
         let one = &scene.objects[0];
@@ -1454,5 +1368,37 @@ mod tests {
             .collect();
         assert_eq!(at, [1.0, 4.0, 9.0]);
         assert!(Arc::ptr_eq(&scene.objects[0].mesh, &scene.objects[2].mesh));
+    }
+
+    #[test]
+    fn a_trail_is_ribbons_that_reach_back_from_each_particle() {
+        let (mut t, root) = tree();
+        let p = t
+            .add_child(root, "Sparks", orbe_particles::KIND_3D)
+            .unwrap();
+        for (key, value) in [
+            ("amount", Variant::Int(1)),
+            ("emitter_time", Variant::Float(0.8)),
+            ("gravity", Variant::Vec3(Vec3::ZERO)),
+            ("spread", Variant::Float(0.0)),
+            ("direction", Variant::Vec3(Vec3::X)),
+            ("initial_velocity_min", Variant::Float(5.0)),
+            ("initial_velocity_max", Variant::Float(5.0)),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        let plain = build_scene3d(&t).objects;
+        assert_eq!(plain.len(), 1);
+        t.set_property(p, "trail_enabled", Variant::Bool(true))
+            .unwrap();
+        let trail = build_scene3d(&t).objects;
+        assert!(trail.len() > 1, "one per stretch");
+        assert!(trail.iter().all(|o| o.facing.is_some_and(|f| f.along)));
+        let head = plain[0].world.transform_point(Vec3::ZERO).x;
+        let back = trail
+            .iter()
+            .map(|o| o.world.transform_point(Vec3::ZERO).x)
+            .fold(f32::MAX, f32::min);
+        assert!(back < head - 0.5, "{back} {head}");
     }
 }

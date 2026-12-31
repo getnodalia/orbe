@@ -86,6 +86,25 @@ fn way(tree: &SceneTree, h: Handle<Node>) -> Vec<(Vec3, Vec3)> {
     lines
 }
 
+/// The shape of what particles bounce on or are pulled by.
+fn around(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Option<Figure> {
+    let half = || vector(tree, h, "size").map_or(Vec3::ONE, |size| size * 0.5);
+    let radius = || match tree.property(h, "radius") {
+        Some(Variant::Float(r)) => *r as f32,
+        Some(Variant::Int(r)) => *r as f32,
+        _ => 1.0,
+    };
+    match kind {
+        "GPUParticlesCollisionBox3D" | "GPUParticlesAttractorBox3D" => {
+            Some(Figure::Box { half: half() })
+        }
+        "GPUParticlesCollisionSphere3D" | "GPUParticlesAttractorSphere3D" => {
+            Some(Figure::Sphere { radius: radius() })
+        }
+        _ => None,
+    }
+}
+
 fn has_sign(kind: &str) -> bool {
     kind == "Camera3D" || kind.ends_with("Light3D") || kind.ends_with("Joint3D")
 }
@@ -168,6 +187,11 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
         } else if has_shapes(kind) && sources(tree, h).first() == Some(&h) {
             Looks::Lines {
                 lines: placed(&figure(tree, h), world_transform(tree, h)),
+                active: true,
+            }
+        } else if let Some(figure) = around(tree, h, kind) {
+            Looks::Lines {
+                lines: placed(&figure, world_transform(tree, h)),
                 active: true,
             }
         } else if kind == "Path3D" {
@@ -393,5 +417,22 @@ mod tests {
         let lines = reach(&t, spot, "SpotLight3D");
         assert_eq!(lines.len(), 36);
         assert!(lines.iter().all(|(_, b)| b.length() <= 5.0 + 1e-4));
+    }
+
+    #[test]
+    fn what_particles_meet_is_outlined() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        let floor = t
+            .add_child(root, "Floor", "GPUParticlesCollisionBox3D")
+            .unwrap();
+        t.add_child(root, "Pull", "GPUParticlesAttractorSphere3D")
+            .unwrap();
+        t.set_property(floor, "size", Variant::Vec3(Vec3::new(8.0, 2.0, 8.0)))
+            .unwrap();
+        let all = guides(&t);
+        assert_eq!(all.len(), 2);
+        let far = points(&all).iter().fold(0.0_f32, |m, p| m.max(p.x));
+        assert!((far - 4.0).abs() < 1.0e-4, "{far}");
     }
 }

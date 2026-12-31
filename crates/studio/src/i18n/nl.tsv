@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfa-randmenging
 Alpha Edge Clip	Alfa-randknipping
 Alpha Hash	Alfa-hash
+Already running (s)	Al bezig (s)
 Always	Altijd
 Always (Slow)	Altijd (traag)
 Always Show	Altijd tonen
@@ -105,6 +106,7 @@ Block	Blok
 Blue	Blauw
 Body A	Lichaam A
 Body B	Lichaam B
+Born in	Ontstaan in
 Both	Beide
 Both sides	Beide zijden
 Bottom	Onder
@@ -116,10 +118,13 @@ Bottom edge	Onderrand
 Bottom margin	Ondermarge
 Bottom to Top	Van onder naar boven
 Bounce	Stuiteren
+Bounces	Stuitert
 Boundary	Grens
 Boundless ground	Grenzeloze grond
 Box	Doos
 Box (Local)	Doos (lokaal)
+Braking	Afremming
+Braking over life	Afremming tijdens het leven
 Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
@@ -168,6 +173,7 @@ Close	Sluiten
 Closed	Gesloten
 Collision	Botsing
 Colour	Kleur
+Colour and size	Kleur en grootte
 Colour at the end	Kleur aan het einde
 Colours at birth	Kleuren bij geboorte
 Colours over life	Kleuren tijdens het leven
@@ -181,6 +187,7 @@ Connect	Verbinden
 Connect…	Verbinden…
 Constant Color	Constante kleur
 Contact shadows	Contactschaduwen
+Contact size	Contactgrootte
 Container	Container
 Continue	Doorgaan
 Convex solid	Convexe massieve vorm
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Snel)
 FSR 2.2 (Slow)	FSR 2.2 (Traag)
 FXAA (Fast)	FXAA (Snel)
+Fades with distance	Neemt af met de afstand
 Far	Ver
-Fastest	Snelst
-Fastest spin (°/s)	Snelste draaiing (°/s)
 Field of view	Gezichtsveld
 File	Bestand
 File System	Bestandssysteem
@@ -342,6 +348,7 @@ Grounded	Op de grond
 Group name	Groepsnaam
 Groups	Groepen
 HCenter Wide	Midden breed horizontaal
+Half size	Halve grootte
 Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+Hue turn	Tintdraaiing
 Humanoid	Humanoïde
 I-Beam	I-balk
 Idle	Inactief
@@ -371,6 +379,7 @@ InOut	In-uit
 Index	Index
 Inherit	Overerven
 Inherited	Overgeërfd
+Inner radius	Binnenstraal
 Inputs	Invoer
 Inspector	Inspecteur
 Integer	Geheel getal
@@ -400,12 +409,10 @@ Keyboard shortcuts	Sneltoetsen
 Kind	Soort
 Kinematic	Kinematisch
 Landscape	Liggend
-Largest	Grootst
 Last frame	Laatste frame
 Layer	Laag
-Least braking	Minste remming
-Least turned (°)	Minst gedraaid (°)
 Leave the network game	Het netwerkspel verlaten
+Leaves a trail	Laat een spoor na
 Left	Links
 Left Hand	Linkerhand
 Left Wide	Links breed
@@ -462,8 +469,6 @@ Mirrored Repeat	Spiegelherhaling
 Mix	Mengen
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
-Most braking	Maximale remming
-Most turned (°)	Meest gedraaid (°)
 Motion Vectors	Bewegingsvectoren
 Motor	Motor
 Move	Verplaatsen
@@ -473,7 +478,9 @@ Move a tile layer	Een tegellaag verplaatsen
 Move to	Verplaatsen naar
 Move until something is hit	Verplaatsen tot iets geraakt wordt
 Moved; {} scenes updated	Verplaatst; {} scènes bijgewerkt
+Movement	Beweging
 Moves	Verplaatst
+Moves with the emitter	Bewegen mee met de emitter
 Multi	Meerdere
 Multiline	Meerregelig
 Name	Naam
@@ -509,6 +516,7 @@ Offset	Verschuiving
 OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
 On Hover	Bij aanwijzen
+On contact	Bij contact
 Once	Eenmaal
 Once (Fast)	Eenmaal (snel)
 One	Eén
@@ -524,11 +532,13 @@ Open Files	Bestanden openen
 Open Folder	Map openen
 Opened {}	{} geopend
 Orbe scene	Orbe-scène
+Orbit (turns/s)	Baan (omwentelingen/s)
 Oriented	Georiënteerd
 Orthogonal	Orthogonaal
 Orthogonal (Fast)	Orthogonaal (snel)
 Out	Uit
 OutIn	Uit-in
+Outer radius	Buitenstraal
 Output	Uitvoer
 Overdraw	Overtekening
 Overlay	Overlay
@@ -542,6 +552,8 @@ Painting with the layer's colour	Schilderen met de kleur van de laag
 Panorama	Panorama
 Parent	Ouder
 Part of Nodalia · Creator	Onderdeel van Nodalia · Creator
+Particle attractor	Deeltjesaantrekker
+Particle obstacle	Deeltjesobstakel
 Particles	Deeltjes
 Pass (Propagate Up)	Doorgeven (omhoog verspreiden)
 Pass through	Doorlaten
@@ -555,6 +567,7 @@ Perspective	Perspectief
 Phone	Telefoon
 Physics	Natuurkunde
 Pick a node in the scene or in the view	Kies een node in de scène of in het beeld
+Pieces	Stukken
 PinJoint	PinJoint
 Pixels	Pixels
 Plane	Vlak
@@ -567,6 +580,7 @@ Plays	Speelt af
 Point	Punt
 Pointing Hand	Wijzende hand
 Points	Punten
+Points where it goes	Wijst waar het heen gaat
 Polite	Beleefd
 Polygon	Veelhoek
 Position	Positie
@@ -577,7 +591,11 @@ Project	Project
 Project name	Projectnaam
 Project settings	Projectinstellingen
 Properties	Eigenschappen
+Pulled by attractors	Aangetrokken door aantrekkers
 Push a rigid body	Een star lichaam duwen
+Push ahead	Duw vooruit
+Push outwards	Duw naar buiten
+Push sideways	Duw opzij
 Put a scene in the game	Een scène in het spel plaatsen
 Put a tile in a layer	Een tegel in een laag plaatsen
 Put it in the open scene	Plaats het in de open scène
@@ -688,9 +706,6 @@ Skip parent	Ouder overslaan
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint
 Slow at both ends	Traag aan beide uiteinden
-Slowest	Traagst
-Slowest spin (°/s)	Langzaamste draaiing (°/s)
-Smallest	Kleinst
 Smart	Slim
 Smooth	Glad
 Smooth curve	Vloeiende kromme
@@ -706,6 +721,8 @@ Speed	Snelheid
 Sphere	Bol
 Sphere Surface	Boloppervlak
 Spin	Draaien
+Spin (°/s)	Draaiing (°/s)
+Spin over life	Draaiing tijdens het leven
 SpotLight3D Cluster	SpotLight3D-cluster
 Spread	Spreiding
 Spring	Veer
@@ -805,6 +822,8 @@ Top radius	Bovenste straal
 Top to Bottom	Van boven naar onder
 Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
+Trail	Spoor
+Trail time (s)	Duur van het spoor (s)
 Trails	Sporen
 Transform	Transformeren
 Translations	Vertalingen
@@ -813,6 +832,7 @@ Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
 Turn a node to face a point	Een knoop naar een punt draaien
+Turned (°)	Gedraaid (°)
 Turns from	Draait van
 Turns to	Draait naar
 Turns with the path	Draait met het pad
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Gebruik Node toevoegen om je spel te g
 User Data	Gebruikersgegevens
 VCenter Wide	Midden breed verticaal
 Value	Waarde
+Vanishes	Verdwijnt
 Velocity	Snelheid
 Version {}	Versie {}
 Vertical	Verticaal

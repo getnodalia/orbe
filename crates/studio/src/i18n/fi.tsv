@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfareunan sekoitus
 Alpha Edge Clip	Alfareunan leikkaus
 Alpha Hash	Alfa-hajautus
+Already running (s)	Jo käynnissä (s)
 Always	Aina
 Always (Slow)	Aina (hidas)
 Always Show	Näytä aina
@@ -105,6 +106,7 @@ Block	Lohko
 Blue	Sininen
 Body A	Kappale A
 Body B	Kappale B
+Born in	Syntyvät kohteessa
 Both	Molemmat
 Both sides	Molemmat puolet
 Bottom	Alhaalla
@@ -116,10 +118,13 @@ Bottom edge	Alareuna
 Bottom margin	Alareuna
 Bottom to Top	Alhaalta ylös
 Bounce	Pomppu
+Bounces	Kimpoaa
 Boundary	Raja
 Boundless ground	Rajaton maa
 Box	Laatikko
 Box (Local)	Laatikko (paikallinen)
+Braking	Jarrutus
+Braking over life	Jarrutus eliniän aikana
 Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
@@ -168,6 +173,7 @@ Close	Sulje
 Closed	Suljettu
 Collision	Törmäys
 Colour	Väri
+Colour and size	Väri ja koko
 Colour at the end	Väri lopussa
 Colours at birth	Värit syntyessä
 Colours over life	Värit eliniän aikana
@@ -181,6 +187,7 @@ Connect	Yhdistä
 Connect…	Yhdistä…
 Constant Color	Vakioväri
 Contact shadows	Kosketusvarjot
+Contact size	Kosketuskoko
 Container	Säiliö
 Continue	Jatka
 Convex solid	Kupera runko
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (nopea)
 FSR 2.2 (Slow)	FSR 2.2 (hidas)
 FXAA (Fast)	FXAA (nopea)
+Fades with distance	Heikkenee etäisyyden mukaan
 Far	Kaukainen
-Fastest	Nopein
-Fastest spin (°/s)	Nopein pyöriminen (°/s)
 Field of view	Näkökenttä
 File	Tiedosto
 File System	Tiedostojärjestelmä
@@ -342,6 +348,7 @@ Grounded	Maassa
 Group name	Ryhmän nimi
 Groups	Ryhmät
 HCenter Wide	Keskitetty vaakasuunnassa leveä
+Half size	Puolikas koko
 Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
+Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
 Idle	Lepotila
@@ -371,6 +379,7 @@ InOut	Sisään ja ulos
 Index	Indeksi
 Inherit	Peri
 Inherited	Peritty
+Inner radius	Sisäsäde
 Inputs	Syötteet
 Inspector	Tarkastaja
 Integer	Kokonaisluku
@@ -400,12 +409,10 @@ Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
 Kinematic	Kinemaattinen
 Landscape	Vaaka
-Largest	Suurin
 Last frame	Viimeinen kehys
 Layer	Taso
-Least braking	Vähiten jarrutus
-Least turned (°)	Pienin kierto (°)
 Leave the network game	Poistu verkkopelistä
+Leaves a trail	Jättää vanan
 Left	Vasen
 Left Hand	Vasen käsi
 Left Wide	Leveä vasen
@@ -462,8 +469,6 @@ Mirrored Repeat	Peili toistettuna
 Mix	Sekoitus
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
-Most braking	Eniten jarrutus
-Most turned (°)	Suurin kierto (°)
 Motion Vectors	Liikevektorit
 Motor	Moottori
 Move	Siirrä
@@ -473,7 +478,9 @@ Move a tile layer	Siirrä laattatasoa
 Move to	Siirry kohteeseen
 Move until something is hit	Siirrä, kunnes jokin osuu
 Moved; {} scenes updated	Siirretty; {} kohtausta päivitetty
+Movement	Liike
 Moves	Siirtyy
+Moves with the emitter	Liikkuvat lähteen mukana
 Multi	Moni
 Multiline	Monirivinen
 Name	Nimi
@@ -509,6 +516,7 @@ Offset	Siirtymä
 OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
 On Hover	Osoittaessa
+On contact	Kosketuksessa
 Once	Kerran
 Once (Fast)	Kerran (nopea)
 One	Yksi
@@ -524,11 +532,13 @@ Open Files	Avaa tiedostot
 Open Folder	Avaa kansio
 Opened {}	Avattu: {}
 Orbe scene	Orbe-kohtaus
+Orbit (turns/s)	Kiertorata (kierrosta/s)
 Oriented	Suunnattu
 Orthogonal	Ortogonaalinen
 Orthogonal (Fast)	Ortogonaalinen (nopea)
 Out	Ulos
 OutIn	Ulos ja sisään
+Outer radius	Ulkosäde
 Output	Tulos
 Overdraw	Ylipiirto
 Overlay	Peitto
@@ -542,6 +552,8 @@ Painting with the layer's colour	Maalaus tason värillä
 Panorama	Panoraama
 Parent	Vanhempi
 Part of Nodalia · Creator	Osa Nodaliaa · Creator
+Particle attractor	Hiukkasvetäjä
+Particle obstacle	Hiukkaseste
 Particles	Hiukkaset
 Pass (Propagate Up)	Läpäisy (levitä ylös)
 Pass through	Läpäisevä
@@ -555,6 +567,7 @@ Perspective	Perspektiivi
 Phone	Puhelin
 Physics	Fysiikka
 Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymästä
+Pieces	Palat
 PinJoint	PinJoint
 Pixels	Pikselit
 Plane	Taso
@@ -567,6 +580,7 @@ Plays	Toistaa
 Point	Piste
 Pointing Hand	Osoittava käsi
 Points	Pisteet
+Points where it goes	Osoittaa kulkusuuntaan
 Polite	Kohtelias
 Polygon	Monikulmio
 Position	Sijainti
@@ -577,7 +591,11 @@ Project	Projekti
 Project name	Projektin nimi
 Project settings	Projektiasetukset
 Properties	Ominaisuudet
+Pulled by attractors	Vetäjät liikuttavat
 Push a rigid body	Työnnä jäykkä kappale
+Push ahead	Työntö eteenpäin
+Push outwards	Työntö ulospäin
+Push sideways	Työntö sivulle
 Put a scene in the game	Lisää kohtaus peliin
 Put a tile in a layer	Lisää laatta tasoon
 Put it in the open scene	Laita se avoimeen kohtaukseen
@@ -688,9 +706,6 @@ Skip parent	Ohita vanhempi
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
 Slow at both ends	Hidas molemmissa päissä
-Slowest	Hitain
-Slowest spin (°/s)	Hitain pyöriminen (°/s)
-Smallest	Pienin
 Smart	Älykäs
 Smooth	Sileä
 Smooth curve	Sulava käyrä
@@ -706,6 +721,8 @@ Speed	Nopeus
 Sphere	Pallo
 Sphere Surface	Pallon pinta
 Spin	Pyörähdys
+Spin (°/s)	Pyöriminen (°/s)
+Spin over life	Pyöriminen eliniän aikana
 SpotLight3D Cluster	SpotLight3D-klusteri
 Spread	Levitys
 Spring	Jousi
@@ -805,6 +822,8 @@ Top radius	Yläsäde
 Top to Bottom	Ylhäältä alas
 Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
+Trail	Vana
+Trail time (s)	Vanan kesto (s)
 Trails	Jäljet
 Transform	Muunnos
 Translations	Käännökset
@@ -813,6 +832,7 @@ Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
 Turn a node to face a point	Käännä solmu kohti pistettä
+Turned (°)	Käännetty (°)
 Turns from	Kääntyy alkaen
 Turns to	Kääntyy kohteeseen
 Turns with the path	Kääntyy polun mukana
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Aloita pelin rakentaminen valitsemalla
 User Data	Käyttäjän tiedot
 VCenter Wide	Keskitetty pystysuunnassa leveä
 Value	Arvo
+Vanishes	Katoaa
 Velocity	Nopeus
 Version {}	Versio {}
 Vertical	Pysty

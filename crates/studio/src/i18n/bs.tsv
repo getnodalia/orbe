@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Miješanje alfa ivica
 Alpha Edge Clip	Odsijecanje alfa ivica
 Alpha Hash	Alfa heš
+Already running (s)	Već radi (s)
 Always	Uvijek
 Always (Slow)	Uvijek (sporo)
 Always Show	Uvijek prikaži
@@ -105,6 +106,7 @@ Block	Blok
 Blue	Plava
 Body A	Tijelo A
 Body B	Tijelo B
+Born in	Nastaju u
 Both	Oba
 Both sides	Obje strane
 Bottom	Dolje
@@ -116,10 +118,13 @@ Bottom edge	Donja ivica
 Bottom margin	Donja margina
 Bottom to Top	Od dolje prema gore
 Bounce	Odskok
+Bounces	Odbija se
 Boundary	Granica
 Boundless ground	Beskonačno tlo
 Box	Kutija
 Box (Local)	Kutija (lokalno)
+Braking	Kočenje
+Braking over life	Kočenje tokom života
 Busy	Zauzeto
 Button Press	Pritisak dugmeta
 Button Release	Otpuštanje dugmeta
@@ -168,6 +173,7 @@ Close	Zatvori
 Closed	Zatvoreno
 Collision	Sudar
 Colour	Boja
+Colour and size	Boja i veličina
 Colour at the end	Boja na kraju
 Colours at birth	Boje pri rođenju
 Colours over life	Boje tokom života
@@ -181,6 +187,7 @@ Connect	Poveži
 Connect…	Poveži…
 Constant Color	Konstantna boja
 Contact shadows	Kontaktne sjene
+Contact size	Veličina dodira
 Container	Kontejner
 Continue	Nastavi
 Convex solid	Konveksno tijelo
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (brzo)
 FSR 2.2 (Slow)	FSR 2.2 (sporo)
 FXAA (Fast)	FXAA (brzo)
+Fades with distance	Slabi s udaljenošću
 Far	Daleko
-Fastest	Najbrže
-Fastest spin (°/s)	Najbrža vrtnja (°/s)
 Field of view	Vidno polje
 File	Datoteka
 File System	Datotečni sistem
@@ -342,6 +348,7 @@ Grounded	Na tlu
 Group name	Naziv grupe
 Groups	Grupe
 HCenter Wide	Centrirano horizontalno široko
+Half size	Pola veličine
 Hears here	Sluša odavde
 Height	Visina
 Height Controls Width	Visina određuje širinu
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
+Hue turn	Zakret nijanse
 Humanoid	Humanoid
 I-Beam	I-greda
 Idle	Mirovanje
@@ -371,6 +379,7 @@ InOut	Ulaz i izlaz
 Index	Indeks
 Inherit	Naslijedi
 Inherited	Naslijeđeno
+Inner radius	Unutrašnji poluprečnik
 Inputs	Ulazi
 Inspector	Inspektor
 Integer	Cijeli broj
@@ -400,12 +409,10 @@ Keyboard shortcuts	Tastaturne prečice
 Kind	Vrsta
 Kinematic	Kinematičko
 Landscape	Pejzaž
-Largest	Najveće
 Last frame	Posljednji kadar
 Layer	Sloj
-Least braking	Najmanje kočenje
-Least turned (°)	Najmanji zakret (°)
 Leave the network game	Napusti mrežnu igru
+Leaves a trail	Ostavlja trag
 Left	Lijevo
 Left Hand	Lijeva ruka
 Left Wide	Lijevo široko
@@ -462,8 +469,6 @@ Mirrored Repeat	Ponavljanje ogledalom
 Mix	Miješanje
 Moment (s)	Moment (s)
 More properties	Više svojstava
-Most braking	Najjače kočenje
-Most turned (°)	Najveći zakret (°)
 Motion Vectors	Vektori kretanja
 Motor	Motor
 Move	Pomjeri
@@ -473,7 +478,9 @@ Move a tile layer	Pomjeri sloj pločica
 Move to	Pomjeri na
 Move until something is hit	Pomjeraj dok nešto ne bude pogođeno
 Moved; {} scenes updated	Pomjereno; ažurirano scena: {}
+Movement	Kretanje
 Moves	Kreće se
+Moves with the emitter	Kreću se s emiterom
 Multi	Višestruko
 Multiline	Višeredno
 Name	Naziv
@@ -509,6 +516,7 @@ Offset	Pomak
 OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
 On Hover	Pri lebdenju
+On contact	Pri dodiru
 Once	Jednom
 Once (Fast)	Jednom (brzo)
 One	Jedan
@@ -524,11 +532,13 @@ Open Files	Otvori datoteke
 Open Folder	Otvori fasciklu
 Opened {}	Otvoreno: {}
 Orbe scene	Orbe scena
+Orbit (turns/s)	Orbita (okretaja/s)
 Oriented	Orijentisano
 Orthogonal	Ortogonalno
 Orthogonal (Fast)	Ortogonalno (brzo)
 Out	Izlaz
 OutIn	Izlaz pa ulaz
+Outer radius	Vanjski poluprečnik
 Output	Izlaz
 Overdraw	Preuzorkovanje (overdraw)
 Overlay	Preklapanje
@@ -542,6 +552,8 @@ Painting with the layer's colour	Boja sloja
 Panorama	Panorama
 Parent	Roditelj
 Part of Nodalia · Creator	Dio Nodalia · Creator
+Particle attractor	Privlačitelj čestica
+Particle obstacle	Prepreka za čestice
 Particles	Čestice
 Pass (Propagate Up)	Prolaz (propagiraj nagore)
 Pass through	Prolaz kroz
@@ -555,6 +567,7 @@ Perspective	Perspektiva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Odaberi čvor u sceni ili u prikazu
+Pieces	Dijelovi
 PinJoint	PinJoint
 Pixels	Pikseli
 Plane	Ravan
@@ -567,6 +580,7 @@ Plays	Reprodukuje
 Point	Tačka
 Pointing Hand	Ruka koja pokazuje
 Points	Tačke
+Points where it goes	Pokazuje kuda ide
 Polite	Uljudno
 Polygon	Poligon
 Position	Pozicija
@@ -577,7 +591,11 @@ Project	Projekat
 Project name	Naziv projekta
 Project settings	Postavke projekta
 Properties	Svojstva
+Pulled by attractors	Privlače ih privlačitelji
 Push a rigid body	Gurni kruto tijelo
+Push ahead	Potisak naprijed
+Push outwards	Potisak prema van
+Push sideways	Potisak u stranu
 Put a scene in the game	Stavi scenu u igru
 Put a tile in a layer	Stavi pločicu u sloj
 Put it in the open scene	Stavi je u otvorenu scenu
@@ -688,9 +706,6 @@ Skip parent	Preskoči roditelja
 Sky Only	Samo nebo
 SliderJoint	SliderJoint
 Slow at both ends	Sporo na oba kraja
-Slowest	Najsporije
-Slowest spin (°/s)	Najsporija vrtnja (°/s)
-Smallest	Najmanje
 Smart	Pametno
 Smooth	Glatko
 Smooth curve	Glatka kriva
@@ -706,6 +721,8 @@ Speed	Brzina
 Sphere	Sfera
 Sphere Surface	Površina sfere
 Spin	Rotiranje
+Spin (°/s)	Vrtnja (°/s)
+Spin over life	Vrtnja tokom života
 SpotLight3D Cluster	Klaster za SpotLight3D
 Spread	Raspršenje
 Spring	Opruga
@@ -805,6 +822,8 @@ Top radius	Gornji radijus
 Top to Bottom	Od vrha do dna
 Touch button	Dugme na dodir
 TouchScreen Only	Samo ekran osjetljiv na dodir
+Trail	Trag
+Trail time (s)	Trajanje traga (s)
 Trails	Tragovi
 Transform	Transformacija
 Translations	Prijevodi
@@ -813,6 +832,7 @@ Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
 Turn a node to face a point	Okreni čvor prema tački
+Turned (°)	Zakret (°)
 Turns from	Okreće se od
 Turns to	Okreće se do
 Turns with the path	Okreće se s putanjom
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Koristi „Dodaj čvor” da počneš 
 User Data	Korisnički podaci
 VCenter Wide	Centrirano vertikalno široko
 Value	Vrijednost
+Vanishes	Nestaje
 Velocity	Brzina
 Version {}	Verzija {}
 Vertical	Vertikalno

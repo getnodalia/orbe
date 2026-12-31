@@ -228,7 +228,11 @@ pub fn face_camera(scene: &mut Scene3d, camera: &Camera3d) {
             continue;
         };
         let back = camera.world.transform_vector(Vec3::Z);
-        let turned = if facing.upright {
+        let turned = if facing.along {
+            let up = object.world.transform_vector(Vec3::Y);
+            let side = up.cross(back).normalized();
+            side.and_then(|side| Quat::from_axes(side, up.normalized()?))
+        } else if facing.upright {
             let level = Vec3::new(back.x, 0.0, back.z);
             level
                 .normalized()

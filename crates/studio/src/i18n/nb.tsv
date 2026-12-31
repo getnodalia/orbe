@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfa-kantblanding
 Alpha Edge Clip	Alfa-kantklipp
 Alpha Hash	Alfa-hash
+Already running (s)	Kjører allerede (s)
 Always	Alltid
 Always (Slow)	Alltid (langsom)
 Always Show	Vis alltid
@@ -105,6 +106,7 @@ Block	Blokk
 Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
+Born in	Fødes i
 Both	Begge
 Both sides	Begge sider
 Bottom	Bunn
@@ -116,10 +118,13 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marg
 Bottom to Top	Nedenfra og opp
 Bounce	Sprett
+Bounces	Spretter
 Boundary	Grense
 Boundless ground	Grenseløs bakke
 Box	Boks
 Box (Local)	Boks (lokal)
+Braking	Bremsing
+Braking over life	Bremsing gjennom livet
 Busy	Opptatt
 Button Press	Knapp trykket
 Button Release	Knapp sluppet
@@ -168,6 +173,7 @@ Close	Lukk
 Closed	Lukket
 Collision	Kollisjon
 Colour	Farge
+Colour and size	Farge og størrelse
 Colour at the end	Farge til slutt
 Colours at birth	Farger ved fødsel
 Colours over life	Farger gjennom levetiden
@@ -181,6 +187,7 @@ Connect	Koble til
 Connect…	Koble til…
 Constant Color	Konstant farge
 Contact shadows	Kontaktskygger
+Contact size	Kontaktstørrelse
 Container	Beholder
 Continue	Fortsett
 Convex solid	Konveks solid
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rask)
 FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (rask)
+Fades with distance	Avtar med avstanden
 Far	Langt
-Fastest	Raskest
-Fastest spin (°/s)	Raskeste rotasjon (°/s)
 Field of view	Synsfelt
 File	Fil
 File System	Filsystem
@@ -342,6 +348,7 @@ Grounded	På bakken
 Group name	Gruppenavn
 Groups	Grupper
 HCenter Wide	Midten bred horisontalt
+Half size	Halv størrelse
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+Hue turn	Fargetonedreining
 Humanoid	Humanoid
 I-Beam	I-stråle
 Idle	Inaktiv
@@ -371,6 +379,7 @@ InOut	Inn-ut
 Index	Indeks
 Inherit	Arv
 Inherited	Arvet
+Inner radius	Indre radius
 Inputs	Innganger
 Inspector	Inspektør
 Integer	Heltall
@@ -400,12 +409,10 @@ Keyboard shortcuts	Tastatursnarveier
 Kind	Type
 Kinematic	Kinematisk
 Landscape	Liggende
-Largest	Størst
 Last frame	Siste ramme
 Layer	Lag
-Least braking	Minst bremsing
-Least turned (°)	Minst dreid (°)
 Leave the network game	Forlat nettverksspillet
+Leaves a trail	Etterlater et spor
 Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
@@ -462,8 +469,6 @@ Mirrored Repeat	Speil gjentakelse
 Mix	Miks
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
-Most braking	Mest bremsing
-Most turned (°)	Mest dreid (°)
 Motion Vectors	Bevegelsesvektorer
 Motor	Motor
 Move	Flytt
@@ -473,7 +478,9 @@ Move a tile layer	Flytt et flislag
 Move to	Flytt til
 Move until something is hit	Flytt til noe treffes
 Moved; {} scenes updated	Flyttet; {} scener oppdatert
+Movement	Bevegelse
 Moves	Flytter
+Moves with the emitter	Flytter seg med kilden
 Multi	Flere
 Multiline	Flerlinje
 Name	Navn
@@ -509,6 +516,7 @@ Offset	Forskyvning
 OmniLight3D Cluster	OmniLight3D-klynge
 On	På
 On Hover	Ved sveving
+On contact	Ved kontakt
 Once	En gang
 Once (Fast)	En gang (rask)
 One	Én
@@ -524,11 +532,13 @@ Open Files	Åpne filer
 Open Folder	Åpne mappe
 Opened {}	{} åpnet
 Orbe scene	Orbe-scene
+Orbit (turns/s)	Bane (omdr./s)
 Oriented	Orientert
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rask)
 Out	Ut
 OutIn	Ut-inn
+Outer radius	Ytre radius
 Output	Utdata
 Overdraw	Overtegning
 Overlay	Overlegg
@@ -542,6 +552,8 @@ Painting with the layer's colour	Maling med lagets farge
 Panorama	Panorama
 Parent	Forelder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Particle attractor	Partikkeltiltrekker
+Particle obstacle	Partikkelhindring
 Particles	Partikler
 Pass (Propagate Up)	Pass (spre oppover)
 Pass through	Gå gjennom
@@ -555,6 +567,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysikk
 Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
+Pieces	Biter
 PinJoint	PinJoint
 Pixels	Piksler
 Plane	Plan
@@ -567,6 +580,7 @@ Plays	Spiller
 Point	Punkt
 Pointing Hand	Pekende hånd
 Points	Punkter
+Points where it goes	Peker dit den går
 Polite	Høflig
 Polygon	Polygon
 Position	Posisjon
@@ -577,7 +591,11 @@ Project	Prosjekt
 Project name	Prosjektnavn
 Project settings	Prosjektinnstillinger
 Properties	Egenskaper
+Pulled by attractors	Trekkes av tiltrekkere
 Push a rigid body	Skyv et stivt legeme
+Push ahead	Skyv fremover
+Push outwards	Skyv utover
+Push sideways	Skyv sidelengs
 Put a scene in the game	Legg en scene inn i spillet
 Put a tile in a layer	Legg en flis i et lag
 Put it in the open scene	Legg den i den åpne scenen
@@ -688,9 +706,6 @@ Skip parent	Hopp over forelder
 Sky Only	Bare himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsom i begge ender
-Slowest	Langsomst
-Slowest spin (°/s)	Tregeste rotasjon (°/s)
-Smallest	Minst
 Smart	Smart
 Smooth	Jevn
 Smooth curve	Jevn kurve
@@ -706,6 +721,8 @@ Speed	Hastighet
 Sphere	Kule
 Sphere Surface	Kuleoverflate
 Spin	Snurr
+Spin (°/s)	Rotasjon (°/s)
+Spin over life	Rotasjon gjennom livet
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
 Spring	Fjær
@@ -805,6 +822,8 @@ Top radius	Øvre radius
 Top to Bottom	Topp til bunn
 Touch button	Berøringsknapp
 TouchScreen Only	Bare berøringsskjerm
+Trail	Spor
+Trail time (s)	Sportid (s)
 Trails	Spor
 Transform	Transformer
 Translations	Oversettelser
@@ -813,6 +832,7 @@ Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
 Turn a node to face a point	Vri en node mot et punkt
+Turned (°)	Dreid (°)
 Turns from	Snur fra
 Turns to	Snur til
 Turns with the path	Snur med stien
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Bruk Legg til node for å begynne å b
 User Data	Brukerdata
 VCenter Wide	Midten bred vertikalt
 Value	Verdi
+Vanishes	Forsvinner
 Velocity	Fart
 Version {}	Versjon {}
 Vertical	Vertikal

@@ -51,6 +51,7 @@ Alpha	Alpha
 Alpha Edge Blend	Fusion des bords alpha
 Alpha Edge Clip	Découpe des bords alpha
 Alpha Hash	Hachage alpha
+Already running (s)	Déjà en marche (s)
 Always	Toujours
 Always (Slow)	Toujours (lent)
 Always Show	Toujours afficher
@@ -105,6 +106,7 @@ Block	Bloc
 Blue	Bleu
 Body A	Corps A
 Body B	Corps B
+Born in	Naissent dans
 Both	Les deux
 Both sides	Les deux côtés
 Bottom	Bas
@@ -116,10 +118,13 @@ Bottom edge	Bord inférieur
 Bottom margin	Marge inférieure
 Bottom to Top	Du bas vers le haut
 Bounce	Rebond
+Bounces	Rebondit
 Boundary	Limite
 Boundless ground	Sol infini
 Box	Boîte
 Box (Local)	Boîte (local)
+Braking	Freinage
+Braking over life	Freinage au cours de la vie
 Busy	Occupé
 Button Press	Appui sur un bouton
 Button Release	Relâchement d'un bouton
@@ -168,6 +173,7 @@ Close	Fermer
 Closed	Fermé
 Collision	Collision
 Colour	Couleur
+Colour and size	Couleur et taille
 Colour at the end	Couleur à la fin
 Colours at birth	Couleurs à la naissance
 Colours over life	Couleurs au fil de la vie
@@ -181,6 +187,7 @@ Connect	Connecter
 Connect…	Connecter…
 Constant Color	Couleur constante
 Contact shadows	Ombres de contact
+Contact size	Taille de contact
 Container	Conteneur
 Continue	Continuer
 Convex solid	Solide convexe
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rapide)
 FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapide)
+Fades with distance	S’atténue avec la distance
 Far	Lointain
-Fastest	Le plus rapide
-Fastest spin (°/s)	Rotation la plus rapide (°/s)
 Field of view	Champ de vision
 File	Fichier
 File System	Système de fichiers
@@ -342,6 +348,7 @@ Grounded	Au sol
 Group name	Nom du groupe
 Groups	Groupes
 HCenter Wide	Centré horizontalement large
+Half size	Demi-taille
 Hears here	Écoute d’ici
 Height	Hauteur
 Height Controls Width	La hauteur détermine la largeur
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Redimensionnement horizontal
 Horizontal Split	Division horizontale
 Host a game that others can join	Héberger une partie que d'autres peuvent rejoindre
+Hue turn	Rotation de teinte
 Humanoid	Humanoïde
 I-Beam	Curseur I
 Idle	Inactif
@@ -371,6 +379,7 @@ InOut	Entrée et sortie
 Index	Index
 Inherit	Hériter
 Inherited	Hérité
+Inner radius	Rayon intérieur
 Inputs	Entrées
 Inspector	Inspecteur
 Integer	Entier
@@ -400,12 +409,10 @@ Keyboard shortcuts	Raccourcis clavier
 Kind	Genre
 Kinematic	Cinématique
 Landscape	Paysage
-Largest	Le plus grand
 Last frame	Dernière image
 Layer	Calque
-Least braking	Freinage minimal
-Least turned (°)	Inclinaison minimale (°)
 Leave the network game	Quitter la partie en réseau
+Leaves a trail	Laisse une traînée
 Left	Gauche
 Left Hand	Main gauche
 Left Wide	Gauche large
@@ -462,8 +469,6 @@ Mirrored Repeat	Répétition en miroir
 Mix	Mélange
 Moment (s)	Moment (s)
 More properties	Plus de propriétés
-Most braking	Freinage maximal
-Most turned (°)	Inclinaison maximale (°)
 Motion Vectors	Vecteurs de mouvement
 Motor	Moteur
 Move	Déplacer
@@ -473,7 +478,9 @@ Move a tile layer	Déplacer un calque de tuiles
 Move to	Déplacer vers
 Move until something is hit	Déplacer jusqu'à ce que quelque chose soit touché
 Moved; {} scenes updated	Déplacé ; {} scènes mises à jour
+Movement	Mouvement
 Moves	Déplacements
+Moves with the emitter	Suivent l’émetteur
 Multi	Multi
 Multiline	Multiligne
 Name	Nom
@@ -509,6 +516,7 @@ Offset	Décalage
 OmniLight3D Cluster	Cluster OmniLight3D
 On	Activé
 On Hover	Au survol
+On contact	Au contact
 Once	Une fois
 Once (Fast)	Une fois (rapide)
 One	Un
@@ -524,11 +532,13 @@ Open Files	Ouvrir des fichiers
 Open Folder	Ouvrir un dossier
 Opened {}	{} ouvert
 Orbe scene	Scène Orbe
+Orbit (turns/s)	Orbite (tours/s)
 Oriented	Orienté
 Orthogonal	Orthogonal
 Orthogonal (Fast)	Orthogonal (rapide)
 Out	Sortie
 OutIn	Sortie puis entrée
+Outer radius	Rayon extérieur
 Output	Sortie
 Overdraw	Surdessin
 Overlay	Superposition
@@ -542,6 +552,8 @@ Painting with the layer's colour	Peindre avec la couleur du calque
 Panorama	Panorama
 Parent	Parent
 Part of Nodalia · Creator	Élément de Nodalia · Creator
+Particle attractor	Attracteur de particules
+Particle obstacle	Obstacle à particules
 Particles	Particules
 Pass (Propagate Up)	Passer (propager vers le haut)
 Pass through	Traversant
@@ -555,6 +567,7 @@ Perspective	Perspective
 Phone	Téléphone
 Physics	Physique
 Pick a node in the scene or in the view	Choisissez un nœud dans la scène ou dans la vue
+Pieces	Morceaux
 PinJoint	PinJoint
 Pixels	Pixels
 Plane	Plan
@@ -567,6 +580,7 @@ Plays	Joue
 Point	Point
 Pointing Hand	Main pointant
 Points	Points
+Points where it goes	Pointe où elle va
 Polite	Poli
 Polygon	Polygone
 Position	Position
@@ -577,7 +591,11 @@ Project	Projet
 Project name	Nom du projet
 Project settings	Paramètres du projet
 Properties	Propriétés
+Pulled by attractors	Attirée par les attracteurs
 Push a rigid body	Pousser un corps rigide
+Push ahead	Poussée vers l’avant
+Push outwards	Poussée vers l’extérieur
+Push sideways	Poussée latérale
 Put a scene in the game	Placer une scène dans le jeu
 Put a tile in a layer	Placer une tuile dans un calque
 Put it in the open scene	Placez-le dans la scène ouverte
@@ -688,9 +706,6 @@ Skip parent	Ignorer le parent
 Sky Only	Ciel seulement
 SliderJoint	SliderJoint
 Slow at both ends	Lent aux deux extrémités
-Slowest	Le plus lent
-Slowest spin (°/s)	Rotation la plus lente (°/s)
-Smallest	Le plus petit
 Smart	Intelligent
 Smooth	Lisse
 Smooth curve	Courbe lisse
@@ -706,6 +721,8 @@ Speed	Vitesse
 Sphere	Sphère
 Sphere Surface	Surface de la sphère
 Spin	Rotation
+Spin (°/s)	Rotation (°/s)
+Spin over life	Rotation au cours de la vie
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Dispersion
 Spring	Ressort
@@ -805,6 +822,8 @@ Top radius	Rayon supérieur
 Top to Bottom	De haut en bas
 Touch button	Bouton tactile
 TouchScreen Only	Écran tactile uniquement
+Trail	Traînée
+Trail time (s)	Durée de la traînée (s)
 Trails	Traînées
 Transform	Transformation
 Translations	Traductions
@@ -813,6 +832,7 @@ Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots
 Turn a node to face a point	Tourner un nœud face à un point
+Turned (°)	Inclinaison (°)
 Turns from	Tourne de
 Turns to	Tourne vers
 Turns with the path	Tourne avec le chemin
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Utilisez Ajouter un nœud pour commenc
 User Data	Données utilisateur
 VCenter Wide	Centré verticalement large
 Value	Valeur
+Vanishes	Disparaît
 Velocity	Vitesse
 Version {}	Version {}
 Vertical	Vertical

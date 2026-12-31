@@ -4,6 +4,7 @@
 
 use crate::bodies::{number, used, Resources, Values};
 use crate::import::SubResource;
+use crate::ramps;
 use orbe_core::Variant;
 use orbe_math::{Quat, Vec2, Vec3};
 use orbe_scene::Node;
@@ -49,7 +50,7 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
             let flat = node.kind() == "GPUParticles2D";
             if let Some(m) = resource("process_material") {
                 if m.kind == "ParticleProcessMaterial" {
-                    set.extend(particle_values(m, flat));
+                    set.extend(particle_values(m, flat, resources));
                     gone.push("process_material");
                 }
             }
@@ -125,7 +126,7 @@ fn particle_look(
 
 /// What a `ParticleProcessMaterial` says, as the settings of the emitter that uses it. It keeps
 /// directions in three dimensions and pulls up to down, also for a 2D emitter.
-fn particle_values(material: &SubResource, flat: bool) -> Values {
+fn particle_values(material: &SubResource, flat: bool, resources: &Resources) -> Values {
     let vector = |key: &str, default: Vec3| match material.properties.get(key) {
         Some(Variant::Vec3(v)) => *v,
         _ => default,
@@ -169,6 +170,37 @@ fn particle_values(material: &SubResource, flat: bool) -> Values {
             Variant::Color(orbe_math::Color::new(1.0, 1.0, 1.0, 1.0)),
         ),
     ];
+    for key in [
+        "linear_accel_min",
+        "linear_accel_max",
+        "radial_accel_min",
+        "radial_accel_max",
+        "tangential_accel_min",
+        "tangential_accel_max",
+        "orbit_velocity_min",
+        "orbit_velocity_max",
+        "hue_variation_min",
+        "hue_variation_max",
+        "collision_mode",
+        "collision_friction",
+        "collision_bounce",
+        "attractor_interaction_enabled",
+        "particle_flag_align_y",
+        "emission_ring_axis",
+        "emission_ring_height",
+        "lifetime_randomness",
+    ] {
+        set.extend(material.properties.get(key).map(|v| (key, v.clone())));
+    }
+    set.extend(ramps::KEYS.into_iter().filter_map(|key| {
+        let from = if key == "scale_amount_curve" {
+            "scale_curve"
+        } else {
+            key
+        };
+        let resource = used(material.properties.get(from)?, resources)?;
+        Some((key, ramps::read(resource, resources)?))
+    }));
     let extents = vector("emission_box_extents", Vec3::ONE);
     set.push(if flat {
         ("emission_rect_extents", in_place(extents))
@@ -822,7 +854,11 @@ mod tests {
     #[test]
     fn a_particle_material_becomes_the_settings_of_its_emitter() {
         let scene = scene(
-            "[sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+            "[sub_resource type=\"Curve\" id=\"c\"]\n\
+             _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]\n\
+             [sub_resource type=\"CurveTexture\" id=\"t\"]\ncurve = SubResource(\"c\")\n\
+             [sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+             radial_accel_min = -4.0\ncollision_mode = 1\nscale_curve = SubResource(\"t\")\n\
              direction = Vector3(0, -1, 0)\ngravity = Vector3(0, 98, 0)\nspread = 10.0\n\
              initial_velocity_min = 5.0\nscale_min = 2.0\nemission_shape = 3\n\
              emission_box_extents = Vector3(4, 5, 6)\n\
@@ -842,5 +878,8 @@ mod tests {
             Some(Variant::Vec2(Vec2::new(4.0, 5.0)))
         );
         assert_eq!(got("process_material"), None);
+        assert_eq!(got("radial_accel_min"), Some(Variant::Float(-4.0)));
+        assert_eq!(got("collision_mode"), Some(Variant::Int(1)));
+        assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 9));
     }
 }

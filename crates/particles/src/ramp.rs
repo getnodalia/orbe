@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! What changes over a particle's life: a `color_ramp` (and a `color_initial_ramp` picked from
-//! at birth), a list of colours spread evenly or a dictionary of `offsets` and `colors`; and a
-//! `scale_amount_curve`, a list of points from age 0 to 1, joined by straight lines.
+//! at birth), a list of colours spread evenly or a dictionary of `offsets` and `colors`; and
+//! curves such as `scale_amount_curve`, lists of points from age 0 to 1 joined by straight lines.
 
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2};
@@ -14,7 +14,7 @@ const MAX_STOPS: usize = 256;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Ramp(Vec<(f32, Color)>);
 
-fn color(v: &Variant) -> Option<Color> {
+pub(crate) fn color(v: &Variant) -> Option<Color> {
     match v {
         Variant::Color(c) if [c.r, c.g, c.b, c.a].iter().all(|x| x.is_finite()) => Some(*c),
         _ => None,
@@ -106,11 +106,39 @@ impl Curve {
             (Some(only), None) | (None, Some(only)) => only.y,
             (None, None) => 1.0,
         }
-        .clamp(0.0, 1000.0)
+        .clamp(-1000.0, 1000.0)
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// The mean of the factor from birth to `t`.
+    pub(crate) fn mean(&self, t: f32) -> f32 {
+        const PARTS: u8 = 16;
+        if self.0.is_empty() {
+            return 1.0;
+        }
+        let middle = |i: u8| (f32::from(i) + 0.5) / f32::from(PARTS) * t;
+        (0..PARTS).map(|i| self.at(middle(i))).sum::<f32>() / f32::from(PARTS)
     }
 }
 
 /// `a` with each of its parts multiplied by that of `b`.
 pub(crate) fn tint(a: Color, b: Color) -> Color {
     Color::new(a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a)
+}
+
+/// `c` with its hue moved round by `by` turns, as bright as it was.
+pub(crate) fn shifted(c: Color, by: f32) -> Color {
+    let (sin, cos) = (by * std::f32::consts::TAU).sin_cos();
+    // A turn about the grey line, where red, green and blue are equal.
+    let grey = (c.r + c.g + c.b) / 3.0 * (1.0 - cos);
+    let side = sin / 3.0_f32.sqrt();
+    Color::new(
+        (c.r * cos + (c.b - c.g) * side + grey).max(0.0),
+        (c.g * cos + (c.r - c.b) * side + grey).max(0.0),
+        (c.b * cos + (c.g - c.r) * side + grey).max(0.0),
+        c.a,
+    )
 }

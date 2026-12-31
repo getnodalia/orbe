@@ -755,44 +755,13 @@ pub(crate) fn build_with_nodes(
                     }
                 }
                 orbe_particles::KIND | orbe_particles::GPU_KIND => {
-                    // A picture at its own size, or a small square, both scaled per particle.
-                    let texture = match tree.property(f.node, "texture") {
-                        Some(Variant::Str(path)) => textures.get(path),
-                        _ => None,
-                    };
-                    let natural = texture.as_ref().map_or(Vec2::new(4.0, 4.0), |t| {
-                        Vec2::new(t.width() as f32, t.height() as f32)
-                    });
-                    let filter = match tree.property(f.node, "texture_filter") {
-                        Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
-                        _ => Filter::Nearest,
-                    };
-                    for q in orbe_particles::live(tree, f.node) {
-                        let size = natural * q.scale;
-                        let half = size * 0.5;
-                        let (sin, cos) = q.rotation.sin_cos();
-                        let origin = Vec2::new(
-                            q.position.x - (cos * half.x - sin * half.y),
-                            q.position.y - (sin * half.x + cos * half.y),
-                        );
-                        let shape = match &texture {
-                            Some(texture) => Shape::Sprite {
-                                size,
-                                texture: Arc::clone(texture),
-                                filter,
-                                uv: FULL_UV,
-                            },
-                            None => Shape::Rect(size),
-                        };
+                    for (world, shape, c) in crate::particles::shapes(tree, f.node, textures, world)
+                    {
                         list.items.push(DrawItem {
-                            world: world.then(Transform2D::from_rotation_scale_origin(
-                                q.rotation,
-                                Vec2::ONE,
-                                origin,
-                            )),
+                            world,
                             z,
                             shape,
-                            color: multiply(q.color, modulate),
+                            color: multiply(c, modulate),
                             fixed: false,
                         });
                         nodes.push(f.node);
@@ -1733,7 +1702,7 @@ mod tests {
         t.set_property(p, "amount", Variant::Int(5)).unwrap();
         t.set_property(p, "explosiveness", Variant::Float(1.0))
             .unwrap();
-        // Nothing has run yet: the clock reads zero, so only what is born at zero shows.
+        // Nothing has run yet: one whole cycle shows, as in the editor.
         assert_eq!(build_draw_list(&t).items.len(), 5);
         t.set_property(p, "emitter_time", Variant::Float(0.2))
             .unwrap();
@@ -1746,6 +1715,41 @@ mod tests {
         t.set_property(p, "emitting", Variant::Bool(false)).unwrap();
         t.set_property(p, "visible", Variant::Bool(false)).unwrap();
         assert!(build_draw_list(&t).items.is_empty());
+    }
+
+    #[test]
+    fn an_emitter_draws_where_it_was_and_on_its_layer() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let r = t.root();
+        let layer = t.add_child(r, "Hud", "CanvasLayer").unwrap();
+        let offset = Variant::Vec2(Vec2::new(0.0, 50.0));
+        t.set_property(layer, "offset", offset).unwrap();
+        let p = t.add_child(layer, "Sparks", "CPUParticles2D").unwrap();
+        for (key, value) in [
+            ("amount", Variant::Int(1)),
+            ("gravity", Variant::Vec2(Vec2::ZERO)),
+            ("position", Variant::Vec2(Vec2::new(30.0, 0.0))),
+            ("rotation", Variant::Float(std::f64::consts::FRAC_PI_2)),
+            ("emitter_time", Variant::Float(0.5)),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        let list = build_draw_list(&t);
+        let at = list.items[0].world.apply(Vec2::new(2.0, 2.0));
+        assert!((at - Vec2::new(30.0, 50.0)).length() < 1.0e-3, "{at:?}");
+        // A trail is drawn instead of the square.
+        t.set_property(p, "trail_enabled", Variant::Bool(true))
+            .unwrap();
+        t.set_property(p, "initial_velocity_min", Variant::Float(80.0))
+            .unwrap();
+        t.set_property(p, "initial_velocity_max", Variant::Float(80.0))
+            .unwrap();
+        let list = build_draw_list(&t);
+        assert!(!list.items.is_empty());
+        assert!(list
+            .items
+            .iter()
+            .all(|i| matches!(i.shape, Shape::Polygon(_))));
     }
 
     #[test]

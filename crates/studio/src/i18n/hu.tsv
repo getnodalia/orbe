@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfa élkeverés
 Alpha Edge Clip	Alfa élvágás
 Alpha Hash	Alfa-hash
+Already running (s)	Már fut (s)
 Always	Mindig
 Always (Slow)	Mindig (lassú)
 Always Show	Mindig mutat
@@ -105,6 +106,7 @@ Block	Blokk
 Blue	Kék
 Body A	A test
 Body B	B test
+Born in	Születés helye
 Both	Mindkettő
 Both sides	Mindkét oldal
 Bottom	Lent
@@ -116,10 +118,13 @@ Bottom edge	Alsó szegély
 Bottom margin	Alsó margó
 Bottom to Top	Alulról felfelé
 Bounce	Visszapattanás
+Bounces	Visszapattan
 Boundary	Határ
 Boundless ground	Határtalan talaj
 Box	Doboz
 Box (Local)	Doboz (helyi)
+Braking	Fékezés
+Braking over life	Fékezés az élettartam során
 Busy	Foglalt
 Button Press	Gombnyomás
 Button Release	Gomb felengedése
@@ -168,6 +173,7 @@ Close	Bezárás
 Closed	Zárva
 Collision	Ütközés
 Colour	Szín
+Colour and size	Szín és méret
 Colour at the end	Szín a végén
 Colours at birth	Színek születéskor
 Colours over life	Színek az élettartam alatt
@@ -181,6 +187,7 @@ Connect	Csatlakozás
 Connect…	Csatlakozás…
 Constant Color	Állandó szín
 Contact shadows	Érintkezési árnyékok
+Contact size	Érintkezési méret
 Container	Tároló
 Continue	Folytatás
 Convex solid	Konvex test
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (gyors)
 FSR 2.2 (Slow)	FSR 2.2 (lassú)
 FXAA (Fast)	FXAA (gyors)
+Fades with distance	Távolsággal gyengül
 Far	Távoli
-Fastest	Leggyorsabb
-Fastest spin (°/s)	Leggyorsabb forgás (°/s)
 Field of view	Látómező
 File	Fájl
 File System	Fájlrendszer
@@ -342,6 +348,7 @@ Grounded	A földön
 Group name	Csoport neve
 Groups	Csoportok
 HCenter Wide	Vízszintesen középre, szélesen
+Half size	Fél méret
 Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
+Hue turn	Árnyalat elforgatása
 Humanoid	Humanoid
 I-Beam	I-nyaláb
 Idle	Tétlen
@@ -371,6 +379,7 @@ InOut	Be és ki
 Index	Index
 Inherit	Öröklés
 Inherited	Örökölt
+Inner radius	Belső sugár
 Inputs	Bemenetek
 Inspector	Vizsgáló
 Integer	Egész szám
@@ -400,12 +409,10 @@ Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
 Kinematic	Kinematikus
 Landscape	Fekvő
-Largest	Legnagyobb
 Last frame	Utolsó képkocka
 Layer	Réteg
-Least braking	Legkisebb fékezés
-Least turned (°)	Legkisebb elfordulás (°)
 Leave the network game	Kilépés a hálózati játékból
+Leaves a trail	Csóvát hagy
 Left	Bal
 Left Hand	Bal kéz
 Left Wide	Széles bal
@@ -462,8 +469,6 @@ Mirrored Repeat	Tükrözött ismétlés
 Mix	Keverés
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
-Most braking	Legnagyobb fékezés
-Most turned (°)	Legnagyobb elfordulás (°)
 Motion Vectors	Mozgásvektorok
 Motor	Motor
 Move	Mozgatás
@@ -473,7 +478,9 @@ Move a tile layer	Csemperéteg mozgatása
 Move to	Mozgatás ide
 Move until something is hit	Mozgatás, amíg valamibe nem ütközik
 Moved; {} scenes updated	Áthelyezve; {} jelenet frissítve
+Movement	Mozgás
 Moves	Mozog
+Moves with the emitter	A kibocsátóval mozognak
 Multi	Több
 Multiline	Többsoros
 Name	Név
@@ -509,6 +516,7 @@ Offset	Eltolás
 OmniLight3D Cluster	OmniLight3D-klaszter
 On	Be
 On Hover	Egérrávitelkor
+On contact	Érintkezéskor
 Once	Egyszer
 Once (Fast)	Egyszer (gyors)
 One	Egy
@@ -524,11 +532,13 @@ Open Files	Fájlok megnyitása
 Open Folder	Mappa megnyitása
 Opened {}	Megnyitva: {}
 Orbe scene	Orbe-jelenet
+Orbit (turns/s)	Keringés (fordulat/s)
 Oriented	Irányított
 Orthogonal	Ortogonális
 Orthogonal (Fast)	Ortogonális (gyors)
 Out	Ki
 OutIn	Ki, majd be
+Outer radius	Külső sugár
 Output	Kimenet
 Overdraw	Túlrajzolás
 Overlay	Átfedés
@@ -542,6 +552,8 @@ Painting with the layer's colour	Festés a réteg színével
 Panorama	Panoráma
 Parent	Szülő
 Part of Nodalia · Creator	A Nodalia · Creator része
+Particle attractor	Részecskevonzó
+Particle obstacle	Részecskeakadály
 Particles	Részecskék
 Pass (Propagate Up)	Átengedés (felfelé terjesztés)
 Pass through	Átmenő
@@ -555,6 +567,7 @@ Perspective	Perspektíva
 Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Válassz csomópontot a jelenetben vagy a nézetben
+Pieces	Darabok
 PinJoint	PinJoint
 Pixels	Pixelek
 Plane	Sík
@@ -567,6 +580,7 @@ Plays	Lejátszik
 Point	Pont
 Pointing Hand	Mutató kéz
 Points	Pontok
+Points where it goes	Arra mutat, amerre halad
 Polite	Udvarias
 Polygon	Sokszög
 Position	Pozíció
@@ -577,7 +591,11 @@ Project	Projekt
 Project name	Projekt neve
 Project settings	Projektbeállítások
 Properties	Tulajdonságok
+Pulled by attractors	Vonzók mozgatják
 Push a rigid body	Merev test meglökése
+Push ahead	Tolás előre
+Push outwards	Tolás kifelé
+Push sideways	Tolás oldalra
 Put a scene in the game	Jelenet elhelyezése a játékban
 Put a tile in a layer	Csempe elhelyezése rétegben
 Put it in the open scene	Helyezd a megnyitott jelenetbe
@@ -688,9 +706,6 @@ Skip parent	Szülő kihagyása
 Sky Only	Csak égbolt
 SliderJoint	SliderJoint
 Slow at both ends	Lassú mindkét végén
-Slowest	Leglassabb
-Slowest spin (°/s)	Leglassabb forgás (°/s)
-Smallest	Legkisebb
 Smart	Okos
 Smooth	Sima
 Smooth curve	Sima görbe
@@ -706,6 +721,8 @@ Speed	Sebesség
 Sphere	Gömb
 Sphere Surface	Gömbfelület
 Spin	Pörgetés
+Spin (°/s)	Forgás (°/s)
+Spin over life	Forgás az élettartam során
 SpotLight3D Cluster	SpotLight3D-klaszter
 Spread	Szóródás
 Spring	Rugó
@@ -805,6 +822,8 @@ Top radius	Felső sugár
 Top to Bottom	Fentről lefelé
 Touch button	Érintőgomb
 TouchScreen Only	Csak érintőképernyő
+Trail	Csóva
+Trail time (s)	Csóva ideje (s)
 Trails	Nyomok
 Transform	Transzformáció
 Translations	Fordítások
@@ -813,6 +832,7 @@ Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
 Turn a node to face a point	Egy csomópont elforgatása egy pont felé
+Turned (°)	Elforgatás (°)
 Turns from	Innen fordul el
 Turns to	Ide fordul el
 Turns with the path	Az útvonallal fordul
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Kezdd a játékod építését a Csom�
 User Data	Felhasználói adatok
 VCenter Wide	Függőlegesen középre igazítva, szélesen
 Value	Érték
+Vanishes	Eltűnik
 Velocity	Sebesség
 Version {}	{}. verzió
 Vertical	Függőleges

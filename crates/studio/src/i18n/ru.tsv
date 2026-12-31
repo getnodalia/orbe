@@ -51,6 +51,7 @@ Alpha	Альфа
 Alpha Edge Blend	Смешивание альфа-краёв
 Alpha Edge Clip	Обрезка альфа-краёв
 Alpha Hash	Альфа-хеш
+Already running (s)	Уже работает (с)
 Always	Всегда
 Always (Slow)	Всегда (медленно)
 Always Show	Всегда показывать
@@ -105,6 +106,7 @@ Block	Блок
 Blue	Синий
 Body A	Тело A
 Body B	Тело B
+Born in	Появляются в
 Both	Оба
 Both sides	Обе стороны
 Bottom	Низ
@@ -116,10 +118,13 @@ Bottom edge	Нижний край
 Bottom margin	Нижнее поле
 Bottom to Top	Снизу вверх
 Bounce	Отскок
+Bounces	Отскакивает
 Boundary	Граница
 Boundless ground	Бесконечная земля
 Box	Коробка
 Box (Local)	Коробка (локальная)
+Braking	Торможение
+Braking over life	Торможение в течение жизни
 Busy	Занят
 Button Press	Нажатие кнопки
 Button Release	Отпускание кнопки
@@ -168,6 +173,7 @@ Close	Закрыть
 Closed	Закрыто
 Collision	Столкновение
 Colour	Цвет
+Colour and size	Цвет и размер
 Colour at the end	Цвет в конце
 Colours at birth	Цвета при рождении
 Colours over life	Цвета в течение жизни
@@ -181,6 +187,7 @@ Connect	Подключить
 Connect…	Подключить…
 Constant Color	Постоянный цвет
 Contact shadows	Контактные тени
+Contact size	Размер касания
 Container	Контейнер
 Continue	Продолжить
 Convex solid	Выпуклое тело
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (быстро)
 FSR 2.2 (Slow)	FSR 2.2 (медленно)
 FXAA (Fast)	FXAA (быстро)
+Fades with distance	Слабеет с расстоянием
 Far	Дальний
-Fastest	Самое быстрое
-Fastest spin (°/s)	Самое быстрое вращение (°/с)
 Field of view	Поле зрения
 File	Файл
 File System	Файловая система
@@ -342,6 +348,7 @@ Grounded	На земле
 Group name	Имя группы
 Groups	Группы
 HCenter Wide	Широко по центру по горизонтали
+Half size	Половина размера
 Hears here	Слышит отсюда
 Height	Высота
 Height Controls Width	Высота задаёт ширину
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
 Host a game that others can join	Создать игру, к которой могут присоединиться другие
+Hue turn	Сдвиг оттенка
 Humanoid	Гуманоид
 I-Beam	Текстовый курсор
 Idle	Ожидание
@@ -371,6 +379,7 @@ InOut	InOut
 Index	Индекс
 Inherit	Наследовать
 Inherited	Унаследовано
+Inner radius	Внутренний радиус
 Inputs	Входы
 Inspector	Инспектор
 Integer	Целое
@@ -400,12 +409,10 @@ Keyboard shortcuts	Сочетания клавиш
 Kind	Вид
 Kinematic	Кинематический
 Landscape	Альбомная
-Largest	Самый большой
 Last frame	Последний кадр
 Layer	Слой
-Least braking	Наименьшее торможение
-Least turned (°)	Наименьший поворот (°)
 Leave the network game	Выйти из сетевой игры
+Leaves a trail	Оставляет след
 Left	Слева
 Left Hand	Левая рука
 Left Wide	Слева, широко
@@ -462,8 +469,6 @@ Mirrored Repeat	Зеркало с повтором
 Mix	Смешать
 Moment (s)	Момент (с)
 More properties	Другие свойства
-Most braking	Наибольшее торможение
-Most turned (°)	Наибольший поворот (°)
 Motion Vectors	Векторы движения
 Motor	Мотор
 Move	Переместить
@@ -473,7 +478,9 @@ Move a tile layer	Переместить слой тайлов
 Move to	Переместить в
 Move until something is hit	Двигаться, пока что-то не будет задето
 Moved; {} scenes updated	Перемещено; обновлено сцен: {}
+Movement	Движение
 Moves	Перемещения
+Moves with the emitter	Движутся с источником
 Multi	Несколько
 Multiline	Многострочный
 Name	Имя
@@ -509,6 +516,7 @@ Offset	Смещение
 OmniLight3D Cluster	Кластер OmniLight3D
 On	Вкл.
 On Hover	При наведении
+On contact	При касании
 Once	Один раз
 Once (Fast)	Один раз (быстро)
 One	Один
@@ -524,11 +532,13 @@ Open Files	Открыть файлы
 Open Folder	Открыть папку
 Opened {}	Открыто: {}
 Orbe scene	Сцена Orbe
+Orbit (turns/s)	Орбита (об/с)
 Oriented	Ориентированный
 Orthogonal	Ортогональный
 Orthogonal (Fast)	Ортогональный (быстро)
 Out	Наружу
 OutIn	OutIn
+Outer radius	Внешний радиус
 Output	Вывод
 Overdraw	Перерисовка
 Overlay	Наложение
@@ -542,6 +552,8 @@ Painting with the layer's colour	Рисование цветом слоя
 Panorama	Панорама
 Parent	Родитель
 Part of Nodalia · Creator	Часть Nodalia · Creator
+Particle attractor	Аттрактор частиц
+Particle obstacle	Препятствие для частиц
 Particles	Частицы
 Pass (Propagate Up)	Пропустить (передать вверх)
 Pass through	Пропускать
@@ -555,6 +567,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Выберите узел в сцене или в окне просмотра
+Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
 Plane	Плоскость
@@ -567,6 +580,7 @@ Plays	Воспроизводит
 Point	Точка
 Pointing Hand	Указующая рука
 Points	Точки
+Points where it goes	Смотрит туда, куда летит
 Polite	Вежливый
 Polygon	Многоугольник
 Position	Позиция
@@ -577,7 +591,11 @@ Project	Проект
 Project name	Имя проекта
 Project settings	Настройки проекта
 Properties	Свойства
+Pulled by attractors	Притягиваются аттракторами
 Push a rigid body	Толкнуть твёрдое тело
+Push ahead	Толчок вперёд
+Push outwards	Толчок наружу
+Push sideways	Толчок вбок
 Put a scene in the game	Поместить сцену в игру
 Put a tile in a layer	Поместить тайл в слой
 Put it in the open scene	Поместить в открытую сцену
@@ -688,9 +706,6 @@ Skip parent	Пропустить родителя
 Sky Only	Только небо
 SliderJoint	SliderJoint
 Slow at both ends	Медленно на обоих концах
-Slowest	Самое медленное
-Slowest spin (°/s)	Самое медленное вращение (°/с)
-Smallest	Наименьший
 Smart	Умный
 Smooth	Гладкий
 Smooth curve	Плавная кривая
@@ -706,6 +721,8 @@ Speed	Скорость
 Sphere	Сфера
 Sphere Surface	Поверхность сферы
 Spin	Вращение
+Spin (°/s)	Вращение (°/с)
+Spin over life	Вращение в течение жизни
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Разброс
 Spring	Пружина
@@ -805,6 +822,8 @@ Top radius	Верхний радиус
 Top to Bottom	Сверху вниз
 Touch button	Сенсорная кнопка
 TouchScreen Only	Только сенсорный экран
+Trail	След
+Trail time (s)	Время следа (с)
 Trails	Следы
 Transform	Трансформация
 Translations	Переводы
@@ -813,6 +832,7 @@ Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова
 Turn a node to face a point	Повернуть узел лицом к точке
+Turned (°)	Поворот (°)
 Turns from	Поворачивает от
 Turns to	Поворачивает к
 Turns with the path	Поворачивает вместе с путём
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Используйте «Добави�
 User Data	Пользовательские данные
 VCenter Wide	Широко по центру по вертикали
 Value	Значение
+Vanishes	Исчезает
 Velocity	Скорость
 Version {}	Версия {}
 Vertical	Вертикально

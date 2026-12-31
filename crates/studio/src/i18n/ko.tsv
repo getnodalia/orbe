@@ -51,6 +51,7 @@ Alpha	알파
 Alpha Edge Blend	알파 가장자리 혼합
 Alpha Edge Clip	알파 가장자리 자르기
 Alpha Hash	알파 해시
+Already running (s)	미리 실행 (초)
 Always	항상
 Always (Slow)	항상 (느림)
 Always Show	항상 표시
@@ -105,6 +106,7 @@ Block	블록
 Blue	파랑
 Body A	물체 A
 Body B	물체 B
+Born in	생성 위치
 Both	둘 다
 Both sides	양면
 Bottom	아래
@@ -116,10 +118,13 @@ Bottom edge	아래쪽 가장자리
 Bottom margin	아래 여백
 Bottom to Top	아래에서 위로
 Bounce	튕기기
+Bounces	튕김
 Boundary	경계
 Boundless ground	무한 바닥
 Box	상자
 Box (Local)	상자 (로컬)
+Braking	감속
+Braking over life	수명 동안의 감속
 Busy	바쁨
 Button Press	버튼 누름
 Button Release	버튼 놓음
@@ -168,6 +173,7 @@ Close	닫기
 Closed	닫힘
 Collision	충돌
 Colour	색
+Colour and size	색과 크기
 Colour at the end	끝에서의 색
 Colours at birth	생성 시 색
 Colours over life	수명 동안의 색
@@ -181,6 +187,7 @@ Connect	연결
 Connect…	연결…
 Constant Color	상수 색상
 Contact shadows	접촉 그림자
+Contact size	접촉 크기
 Container	컨테이너
 Continue	계속
 Convex solid	볼록 솔리드
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (빠름)
 FSR 2.2 (Slow)	FSR 2.2 (느림)
 FXAA (Fast)	FXAA (빠름)
+Fades with distance	거리에 따라 약해짐
 Far	먼
-Fastest	가장 빠름
-Fastest spin (°/s)	가장 빠른 회전 (°/초)
 Field of view	시야각
 File	파일
 File System	파일 시스템
@@ -342,6 +348,7 @@ Grounded	바닥에 닿음
 Group name	그룹 이름
 Groups	그룹
 HCenter Wide	가운데 넓게 (가로)
+Half size	절반 크기
 Hears here	여기서 듣기
 Height	높이
 Height Controls Width	높이가 너비를 제어
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
 Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
+Hue turn	색조 회전
 Humanoid	휴머노이드
 I-Beam	I-빔
 Idle	대기
@@ -371,6 +379,7 @@ InOut	들어옴-나감
 Index	인덱스
 Inherit	상속
 Inherited	상속됨
+Inner radius	안쪽 반지름
 Inputs	입력
 Inspector	인스펙터
 Integer	정수
@@ -400,12 +409,10 @@ Keyboard shortcuts	키보드 단축키
 Kind	종류
 Kinematic	키네마틱
 Landscape	가로 방향
-Largest	가장 큼
 Last frame	마지막 프레임
 Layer	레이어
-Least braking	제동 최소
-Least turned (°)	최소 기울기 (°)
 Leave the network game	네트워크 게임 나가기
+Leaves a trail	궤적 남기기
 Left	왼쪽
 Left Hand	왼손
 Left Wide	왼쪽 넓게
@@ -462,8 +469,6 @@ Mirrored Repeat	거울 반복
 Mix	혼합
 Moment (s)	모멘트 (초)
 More properties	더 많은 속성
-Most braking	최대 제동
-Most turned (°)	최대 기울기 (°)
 Motion Vectors	모션 벡터
 Motor	모터
 Move	이동
@@ -473,7 +478,9 @@ Move a tile layer	타일 레이어 이동
 Move to	다음으로 이동
 Move until something is hit	무언가에 부딪힐 때까지 이동
 Moved; {} scenes updated	이동됨; 씬 {}개 업데이트됨
+Movement	움직임
 Moves	이동함
+Moves with the emitter	방출기와 함께 이동
 Multi	다중
 Multiline	여러 줄
 Name	이름
@@ -509,6 +516,7 @@ Offset	오프셋
 OmniLight3D Cluster	OmniLight3D 클러스터
 On	켬
 On Hover	마우스 올렸을 때
+On contact	접촉 시
 Once	한 번
 Once (Fast)	한 번 (빠름)
 One	하나
@@ -524,11 +532,13 @@ Open Files	파일 열기
 Open Folder	폴더 열기
 Opened {}	{} 열림
 Orbe scene	Orbe 씬
+Orbit (turns/s)	궤도 (회전/초)
 Oriented	방향 지정
 Orthogonal	직교
 Orthogonal (Fast)	직교 (빠름)
 Out	나감
 OutIn	나감-들어옴
+Outer radius	바깥 반지름
 Output	출력
 Overdraw	오버드로
 Overlay	오버레이
@@ -542,6 +552,8 @@ Painting with the layer's colour	레이어 색상으로 칠하기
 Panorama	파노라마
 Parent	부모
 Part of Nodalia · Creator	Nodalia · Creator의 일부
+Particle attractor	파티클 끌개
+Particle obstacle	파티클 장애물
 Particles	파티클
 Pass (Propagate Up)	통과 (위로 전파)
 Pass through	통과
@@ -555,6 +567,7 @@ Perspective	원근
 Phone	휴대폰
 Physics	물리
 Pick a node in the scene or in the view	씬이나 뷰에서 노드를 고르세요
+Pieces	조각 수
 PinJoint	PinJoint
 Pixels	픽셀
 Plane	평면
@@ -567,6 +580,7 @@ Plays	재생함
 Point	점
 Pointing Hand	가리키는 손
 Points	점
+Points where it goes	이동 방향을 향함
 Polite	정중함
 Polygon	다각형
 Position	위치
@@ -577,7 +591,11 @@ Project	프로젝트
 Project name	프로젝트 이름
 Project settings	프로젝트 설정
 Properties	속성
+Pulled by attractors	끌개에 끌림
 Push a rigid body	강체 밀기
+Push ahead	앞으로 밀기
+Push outwards	바깥으로 밀기
+Push sideways	옆으로 밀기
 Put a scene in the game	게임에 씬 넣기
 Put a tile in a layer	레이어에 타일 넣기
 Put it in the open scene	열린 씬에 넣기
@@ -688,9 +706,6 @@ Skip parent	부모 건너뛰기
 Sky Only	하늘만
 SliderJoint	SliderJoint
 Slow at both ends	양 끝에서 느리게
-Slowest	가장 느림
-Slowest spin (°/s)	가장 느린 회전 (°/초)
-Smallest	가장 작게
 Smart	스마트
 Smooth	부드럽게
 Smooth curve	부드러운 곡선
@@ -706,6 +721,8 @@ Speed	속도
 Sphere	구
 Sphere Surface	구 표면
 Spin	회전
+Spin (°/s)	회전 (°/초)
+Spin over life	수명 동안의 회전
 SpotLight3D Cluster	SpotLight3D 클러스터
 Spread	확산
 Spring	스프링
@@ -805,6 +822,8 @@ Top radius	위쪽 반지름
 Top to Bottom	위에서 아래로
 Touch button	터치 버튼
 TouchScreen Only	터치스크린 전용
+Trail	궤적
+Trail time (s)	궤적 시간 (초)
 Trails	궤적
 Transform	변형
 Translations	번역
@@ -813,6 +832,7 @@ Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
 Turn a node to face a point	노드를 한 점을 향해 돌립니다
+Turned (°)	기울기 (°)
 Turns from	회전 시작
 Turns to	회전 끝
 Turns with the path	경로를 따라 회전
@@ -832,6 +852,7 @@ Use Add node to start building your game.	'노드 추가'를 사용해 게임 �
 User Data	사용자 데이터
 VCenter Wide	세로 가운데 넓게
 Value	값
+Vanishes	사라짐
 Velocity	속도
 Version {}	버전 {}
 Vertical	세로

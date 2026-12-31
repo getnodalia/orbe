@@ -17,6 +17,7 @@ mod assistant;
 mod chrome;
 mod curves;
 mod dialogs;
+mod emitters;
 mod export;
 mod foreign;
 mod gizmo;

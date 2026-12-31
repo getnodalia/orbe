@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Mesclagem de borda alfa
 Alpha Edge Clip	Recorte de borda alfa
 Alpha Hash	Hash alfa
+Already running (s)	Já em andamento (s)
 Always	Sempre
 Always (Slow)	Sempre (Lento)
 Always Show	Sempre mostrar
@@ -105,6 +106,7 @@ Block	Bloco
 Blue	Azul
 Body A	Corpo A
 Body B	Corpo B
+Born in	Nascem em
 Both	Ambos
 Both sides	Ambos os lados
 Bottom	Inferior
@@ -116,10 +118,13 @@ Bottom edge	Borda inferior
 Bottom margin	Margem inferior
 Bottom to Top	De baixo para cima
 Bounce	Quicar
+Bounces	Quica
 Boundary	Limite
 Boundless ground	Chão sem limites
 Box	Caixa
 Box (Local)	Caixa (local)
+Braking	Frenagem
+Braking over life	Frenagem ao longo da vida
 Busy	Ocupado
 Button Press	Pressionar botão
 Button Release	Soltar botão
@@ -168,6 +173,7 @@ Close	Fechar
 Closed	Fechado
 Collision	Colisão
 Colour	Cor
+Colour and size	Cor e tamanho
 Colour at the end	Cor no final
 Colours at birth	Cores ao nascer
 Colours over life	Cores ao longo da vida
@@ -181,6 +187,7 @@ Connect	Conectar
 Connect…	Conectar…
 Constant Color	Cor constante
 Contact shadows	Sombras de contato
+Contact size	Tamanho de contato
 Container	Contêiner
 Continue	Continuar
 Convex solid	Sólido convexo
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Rápido)
 FSR 2.2 (Slow)	FSR 2.2 (Lento)
 FXAA (Fast)	FXAA (Rápido)
+Fades with distance	Enfraquece com a distância
 Far	Longe
-Fastest	Mais rápido
-Fastest spin (°/s)	Giro mais rápido (°/s)
 Field of view	Campo de visão
 File	Arquivo
 File System	Sistema de arquivos
@@ -342,6 +348,7 @@ Grounded	No chão
 Group name	Nome do grupo
 Groups	Grupos
 HCenter Wide	Centro largo horizontal
+Half size	Metade do tamanho
 Hears here	Ouve daqui
 Height	Altura
 Height Controls Width	Altura controla a largura
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Redimensionar horizontalmente
 Horizontal Split	Divisão horizontal
 Host a game that others can join	Hospedar um jogo em que outros podem entrar
+Hue turn	Giro de matiz
 Humanoid	Humanoide
 I-Beam	Cursor I
 Idle	Ocioso
@@ -371,6 +379,7 @@ InOut	Entrada-saída
 Index	Índice
 Inherit	Herdar
 Inherited	Herdado
+Inner radius	Raio interno
 Inputs	Entradas
 Inspector	Inspetor
 Integer	Inteiro
@@ -400,12 +409,10 @@ Keyboard shortcuts	Atalhos de teclado
 Kind	Tipo
 Kinematic	Cinemático
 Landscape	Paisagem
-Largest	Maior
 Last frame	Último quadro
 Layer	Camada
-Least braking	Menor frenagem
-Least turned (°)	Menor inclinação (°)
 Leave the network game	Sair do jogo em rede
+Leaves a trail	Deixa um rastro
 Left	Esquerda
 Left Hand	Mão esquerda
 Left Wide	Esquerda larga
@@ -462,8 +469,6 @@ Mirrored Repeat	Repetição espelhada
 Mix	Mistura
 Moment (s)	Momento (s)
 More properties	Mais propriedades
-Most braking	Frenagem máxima
-Most turned (°)	Maior inclinação (°)
 Motion Vectors	Vetores de movimento
 Motor	Motor
 Move	Mover
@@ -473,7 +478,9 @@ Move a tile layer	Mover uma camada de tiles
 Move to	Mover para
 Move until something is hit	Mover até algo ser atingido
 Moved; {} scenes updated	Movido; {} cenas atualizadas
+Movement	Movimento
 Moves	Move
+Moves with the emitter	Movem-se com o emissor
 Multi	Múltiplo
 Multiline	Multilinha
 Name	Nome
@@ -509,6 +516,7 @@ Offset	Deslocamento
 OmniLight3D Cluster	Cluster de OmniLight3D
 On	Ativado
 On Hover	Ao passar o mouse
+On contact	Ao tocar
 Once	Uma vez
 Once (Fast)	Uma vez (rápido)
 One	Um
@@ -524,11 +532,13 @@ Open Files	Abrir arquivos
 Open Folder	Abrir pasta
 Opened {}	{} aberto
 Orbe scene	Cena do Orbe
+Orbit (turns/s)	Órbita (voltas/s)
 Oriented	Orientado
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rápido)
 Out	Saída
 OutIn	Saída-entrada
+Outer radius	Raio externo
 Output	Saída
 Overdraw	Overdraw
 Overlay	Sobreposição
@@ -542,6 +552,8 @@ Painting with the layer's colour	Pintando com a cor da camada
 Panorama	Panorama
 Parent	Pai
 Part of Nodalia · Creator	Parte do Nodalia · Creator
+Particle attractor	Atrator de partículas
+Particle obstacle	Obstáculo para partículas
 Particles	Partículas
 Pass (Propagate Up)	Passar (propagar para cima)
 Pass through	Atravessar
@@ -555,6 +567,7 @@ Perspective	Perspectiva
 Phone	Telefone
 Physics	Física
 Pick a node in the scene or in the view	Escolha um nó na cena ou na visualização
+Pieces	Pedaços
 PinJoint	PinJoint
 Pixels	Pixels
 Plane	Plano
@@ -567,6 +580,7 @@ Plays	Toca
 Point	Ponto
 Pointing Hand	Mão apontando
 Points	Pontos
+Points where it goes	Aponta para onde vai
 Polite	Educado
 Polygon	Polígono
 Position	Posição
@@ -577,7 +591,11 @@ Project	Projeto
 Project name	Nome do projeto
 Project settings	Configurações do projeto
 Properties	Propriedades
+Pulled by attractors	Puxada por atratores
 Push a rigid body	Empurrar um corpo rígido
+Push ahead	Empurrão para a frente
+Push outwards	Empurrão para fora
+Push sideways	Empurrão lateral
 Put a scene in the game	Colocar uma cena no jogo
 Put a tile in a layer	Colocar um tile em uma camada
 Put it in the open scene	Colocar na cena aberta
@@ -688,9 +706,6 @@ Skip parent	Pular pai
 Sky Only	Somente céu
 SliderJoint	SliderJoint
 Slow at both ends	Lento nas duas pontas
-Slowest	Mais lento
-Slowest spin (°/s)	Giro mais lento (°/s)
-Smallest	Menor
 Smart	Inteligente
 Smooth	Suave
 Smooth curve	Curva suave
@@ -706,6 +721,8 @@ Speed	Velocidade
 Sphere	Esfera
 Sphere Surface	Superfície da esfera
 Spin	Girar
+Spin (°/s)	Giro (°/s)
+Spin over life	Giro ao longo da vida
 SpotLight3D Cluster	Cluster de SpotLight3D
 Spread	Dispersão
 Spring	Mola
@@ -805,6 +822,8 @@ Top radius	Raio superior
 Top to Bottom	De cima para baixo
 Touch button	Botão de toque
 TouchScreen Only	Somente tela de toque
+Trail	Rastro
+Trail time (s)	Duração do rastro (s)
 Trails	Rastros
 Transform	Transformar
 Translations	Traduções
@@ -813,6 +832,7 @@ Trim Characters	Cortar caracteres
 Trim Nothing	Não cortar nada
 Trim Words	Cortar palavras
 Turn a node to face a point	Girar um nó para olhar para um ponto
+Turned (°)	Inclinação (°)
 Turns from	Gira de
 Turns to	Gira para
 Turns with the path	Gira com o caminho
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Use Adicionar nó para começar a cria
 User Data	Dados do usuário
 VCenter Wide	Centro largo vertical
 Value	Valor
+Vanishes	Desaparece
 Velocity	Velocidade
 Version {}	Versão {}
 Vertical	Vertical

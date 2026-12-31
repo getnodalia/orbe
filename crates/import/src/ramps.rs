@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! The gradients and curves particles change by, as the lists Orbe's emitters read.
 
+use crate::bodies::{used, Resources};
 use crate::import::SubResource;
 use orbe_core::Variant;
 use orbe_math::Vec2;
@@ -10,9 +11,36 @@ const PIECES: u8 = 8;
 /// Most stops or points that are read.
 const MOST: usize = 256;
 
+/// The settings of an emitter that change over a life or are picked from a gradient at birth.
+pub(crate) const KEYS: [&str; 11] = [
+    "color_ramp",
+    "color_initial_ramp",
+    "scale_amount_curve",
+    "angle_curve",
+    "angular_velocity_curve",
+    "damping_curve",
+    "linear_accel_curve",
+    "radial_accel_curve",
+    "tangential_accel_curve",
+    "orbit_velocity_curve",
+    "hue_variation_curve",
+];
+
+/// The list of a gradient or a curve, or of the texture made from one.
+pub(crate) fn read(resource: &SubResource, resources: &Resources) -> Option<Variant> {
+    let inside = |key: &str| used(resource.properties.get(key)?, resources);
+    let within = match resource.kind.as_str() {
+        "GradientTexture1D" => inside("gradient"),
+        "CurveTexture" => inside("curve"),
+        _ => None,
+    };
+    let resource = within.unwrap_or(resource);
+    gradient(resource).or_else(|| curve(resource))
+}
+
 /// The `color_ramp` of a `Gradient`: its colours, with their places when they are not evenly
 /// spread.
-pub(crate) fn gradient(resource: &SubResource) -> Option<Variant> {
+fn gradient(resource: &SubResource) -> Option<Variant> {
     if resource.kind != "Gradient" {
         return None;
     }
@@ -54,7 +82,7 @@ pub(crate) fn gradient(resource: &SubResource) -> Option<Variant> {
 
 /// The points of a `Curve`. Its data holds, for each of its points, the point, the slope that
 /// leads in, the one that leads out and how each was chosen.
-pub(crate) fn curve(resource: &SubResource) -> Option<Variant> {
+fn curve(resource: &SubResource) -> Option<Variant> {
     if resource.kind != "Curve" {
         return None;
     }

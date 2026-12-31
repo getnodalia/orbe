@@ -51,6 +51,7 @@ Alpha	אלפא
 Alpha Edge Blend	מיזוג קצוות אלפא
 Alpha Edge Clip	חיתוך קצוות אלפא
 Alpha Hash	האש של אלפא
+Already running (s)	כבר פועל (שנ׳)
 Always	תמיד
 Always (Slow)	תמיד (איטי)
 Always Show	הצג תמיד
@@ -105,6 +106,7 @@ Block	בלוק
 Blue	כחול
 Body A	גוף A
 Body B	גוף B
+Born in	נולדים ב
 Both	שניהם
 Both sides	שני הצדדים
 Bottom	למטה
@@ -116,10 +118,13 @@ Bottom edge	קצה תחתון
 Bottom margin	שוליים תחתונים
 Bottom to Top	מלמטה למעלה
 Bounce	קפיצה
+Bounces	קופץ
 Boundary	גבול
 Boundless ground	קרקע אינסופית
 Box	קופסה
 Box (Local)	קופסה (מקומי)
+Braking	בלימה
+Braking over life	בלימה לאורך החיים
 Busy	עסוק
 Button Press	לחיצת כפתור
 Button Release	שחרור כפתור
@@ -168,6 +173,7 @@ Close	סגור
 Closed	סגור
 Collision	התנגשות
 Colour	צבע
+Colour and size	צבע וגודל
 Colour at the end	צבע בסוף
 Colours at birth	צבעים בלידה
 Colours over life	צבעים לאורך החיים
@@ -181,6 +187,7 @@ Connect	חיבור
 Connect…	חיבור…
 Constant Color	צבע קבוע
 Contact shadows	צללי מגע
+Contact size	גודל מגע
 Container	מיכל
 Continue	המשך
 Convex solid	גוף קמור
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (מהיר)
 FSR 2.2 (Slow)	FSR 2.2 (איטי)
 FXAA (Fast)	FXAA (מהיר)
+Fades with distance	נחלש עם המרחק
 Far	רחוק
-Fastest	הכי מהיר
-Fastest spin (°/s)	הסיבוב המהיר ביותר (°/ש׳)
 Field of view	שדה ראייה
 File	קובץ
 File System	מערכת קבצים
@@ -342,6 +348,7 @@ Grounded	על הקרקע
 Group name	שם הקבוצה
 Groups	קבוצות
 HCenter Wide	מרכז אופקי רחב
+Half size	חצי גודל
 Hears here	שומע מכאן
 Height	גובה
 Height Controls Width	הגובה קובע את הרוחב
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
+Hue turn	סיבוב גוון
 Humanoid	דמוי אדם
 I-Beam	סמן טקסט
 Idle	ממתין
@@ -371,6 +379,7 @@ InOut	פנימה והחוצה
 Index	אינדקס
 Inherit	ירושה
 Inherited	מורש
+Inner radius	רדיוס פנימי
 Inputs	קלטים
 Inspector	מפקח
 Integer	מספר שלם
@@ -400,12 +409,10 @@ Keyboard shortcuts	קיצורי מקלדת
 Kind	סוג
 Kinematic	קינמטי
 Landscape	לרוחב
-Largest	הגדול ביותר
 Last frame	פריים אחרון
 Layer	שכבה
-Least braking	הבלימה הקטנה ביותר
-Least turned (°)	הטיה מזערית (°)
 Leave the network game	עזיבת המשחק ברשת
+Leaves a trail	משאיר שובל
 Left	שמאל
 Left Hand	יד שמאל
 Left Wide	שמאל רחב
@@ -462,8 +469,6 @@ Mirrored Repeat	מראה חוזר
 Mix	מיזוג
 Moment (s)	רגע (s)
 More properties	מאפיינים נוספים
-Most braking	הבלימה החזקה ביותר
-Most turned (°)	הטיה מרבית (°)
 Motion Vectors	וקטורי תנועה
 Motor	מנוע
 Move	הזזה
@@ -473,7 +478,9 @@ Move a tile layer	הזזת שכבת אריחים
 Move to	העבר אל
 Move until something is hit	הזז עד שמשהו ייפגע
 Moved; {} scenes updated	הועבר; {} סצנות עודכנו
+Movement	תנועה
 Moves	זז
+Moves with the emitter	נעים עם הפולט
 Multi	מרובה
 Multiline	רב־שורתי
 Name	שם
@@ -509,6 +516,7 @@ Offset	היסט
 OmniLight3D Cluster	אשכול OmniLight3D
 On	מופעל
 On Hover	במעבר עכבר
+On contact	במגע
 Once	פעם אחת
 Once (Fast)	פעם אחת (מהיר)
 One	אחד
@@ -524,11 +532,13 @@ Open Files	פתיחת קבצים
 Open Folder	פתיחת תיקייה
 Opened {}	נפתח: {}
 Orbe scene	סצנת Orbe
+Orbit (turns/s)	מסלול (סיבובים/שנ׳)
 Oriented	מכוון
 Orthogonal	אורתוגונלי
 Orthogonal (Fast)	אורתוגונלי (מהיר)
 Out	יציאה
 OutIn	יציאה ואז כניסה
+Outer radius	רדיוס חיצוני
 Output	פלט
 Overdraw	ציור כפול
 Overlay	שכבת-על
@@ -542,6 +552,8 @@ Painting with the layer's colour	צביעה בצבע השכבה
 Panorama	פנורמה
 Parent	הורה
 Part of Nodalia · Creator	חלק מ־Nodalia · Creator
+Particle attractor	מושך חלקיקים
+Particle obstacle	מכשול לחלקיקים
 Particles	חלקיקים
 Pass (Propagate Up)	מעבר (הפצה כלפי מעלה)
 Pass through	מעבר דרך
@@ -555,6 +567,7 @@ Perspective	פרספקטיבה
 Phone	טלפון
 Physics	פיזיקה
 Pick a node in the scene or in the view	בחרו צומת בסצנה או בתצוגה
+Pieces	חלקים
 PinJoint	PinJoint
 Pixels	פיקסלים
 Plane	מישור
@@ -567,6 +580,7 @@ Plays	מנגן
 Point	נקודה
 Pointing Hand	יד מצביעה
 Points	נקודות
+Points where it goes	פונה לכיוון תנועתו
 Polite	מנומס
 Polygon	מצולע
 Position	מיקום
@@ -577,7 +591,11 @@ Project	פרויקט
 Project name	שם הפרויקט
 Project settings	הגדרות הפרויקט
 Properties	מאפיינים
+Pulled by attractors	נמשך למושכים
 Push a rigid body	דחיפת גוף קשיח
+Push ahead	דחיפה קדימה
+Push outwards	דחיפה החוצה
+Push sideways	דחיפה הצידה
 Put a scene in the game	הכנסת סצנה למשחק
 Put a tile in a layer	הנחת אריח בשכבה
 Put it in the open scene	הכניסו אותו לסצנה הפתוחה
@@ -688,9 +706,6 @@ Skip parent	דילוג על ההורה
 Sky Only	שמיים בלבד
 SliderJoint	SliderJoint
 Slow at both ends	איטי בשני הקצוות
-Slowest	האיטי ביותר
-Slowest spin (°/s)	הסיבוב האיטי ביותר (°/ש׳)
-Smallest	הקטן ביותר
 Smart	חכם
 Smooth	חלק
 Smooth curve	עקומה חלקה
@@ -706,6 +721,8 @@ Speed	מהירות
 Sphere	כדור
 Sphere Surface	משטח כדור
 Spin	סחרור
+Spin (°/s)	סיבוב (°/שנ׳)
+Spin over life	סיבוב לאורך החיים
 SpotLight3D Cluster	אשכול SpotLight3D
 Spread	פיזור
 Spring	קפיץ
@@ -805,6 +822,8 @@ Top radius	רדיוס עליון
 Top to Bottom	מלמעלה למטה
 Touch button	לחצן מגע
 TouchScreen Only	מסך מגע בלבד
+Trail	שובל
+Trail time (s)	משך השובל (שנ׳)
 Trails	עקבות
 Transform	טרנספורמציה
 Translations	תרגומים
@@ -813,6 +832,7 @@ Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
 Turn a node to face a point	סיבוב צומת כך שיפנה לנקודה
+Turned (°)	הטיה (°)
 Turns from	מסתובב מ
 Turns to	מסתובב אל
 Turns with the path	מסתובב עם הנתיב
@@ -832,6 +852,7 @@ Use Add node to start building your game.	השתמשו ב"הוספת צומת" �
 User Data	נתוני משתמש
 VCenter Wide	ממורכז אנכית רחב
 Value	ערך
+Vanishes	נעלם
 Velocity	מהירות
 Version {}	גרסה {}
 Vertical	אנכי

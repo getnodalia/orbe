@@ -684,6 +684,26 @@ fn disabled_buttons_and_focus_mode_zero_are_skipped_and_a_click_focuses() {
 }
 
 #[test]
+fn particles_stay_behind_an_emitter_that_moves() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let r = t.root();
+    let ship = t.add_child(r, "Ship", "Node2D").unwrap();
+    let p = t.add_child(ship, "Smoke", "CPUParticles2D").unwrap();
+    t.set_property(p, "amount", Variant::Int(1)).unwrap();
+    t.set_property(p, "gravity", Variant::Vec2(Vec2::ZERO))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    let away = Variant::Vec2(Vec2::new(300.0, 0.0));
+    g.tree_mut().set_property(ship, "position", away).unwrap();
+    g.update(0.1);
+    let far = orbe_math::Mat4::from_translation(orbe_math::Vec3::new(300.0, 0.0, 0.0));
+    let all = orbe_particles::live(g.tree(), p, &far, &Default::default());
+    assert_eq!(all.len(), 1);
+    assert!(all[0].position.x.abs() < 1.0e-3, "{:?}", all[0].position);
+}
+
+#[test]
 fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let r = t.root();
@@ -698,7 +718,10 @@ fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
         g.tree().property(p, "emitter_time"),
         Some(&Variant::Float(0.5))
     );
-    assert_eq!(orbe_particles::live(g.tree(), p).len(), 6);
+    assert_eq!(
+        orbe_particles::live(g.tree(), p, &orbe_math::Mat4::IDENTITY, &Default::default()).len(),
+        6
+    );
     for _ in 0..20 {
         g.update(0.5);
     }
@@ -706,7 +729,10 @@ fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
         g.tree().property(p, "emitting"),
         Some(&Variant::Bool(false))
     );
-    assert!(orbe_particles::live(g.tree(), p).is_empty());
+    assert!(
+        orbe_particles::live(g.tree(), p, &orbe_math::Mat4::IDENTITY, &Default::default())
+            .is_empty()
+    );
 }
 
 #[test]

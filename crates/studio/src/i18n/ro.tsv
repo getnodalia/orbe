@@ -51,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Amestecare margine alfa
 Alpha Edge Clip	Decupare margine alfa
 Alpha Hash	Hash alfa
+Already running (s)	Deja în mers (s)
 Always	Întotdeauna
 Always (Slow)	Întotdeauna (lent)
 Always Show	Afișează întotdeauna
@@ -105,6 +106,7 @@ Block	Bloc
 Blue	Albastru
 Body A	Corpul A
 Body B	Corpul B
+Born in	Apar în
 Both	Ambele
 Both sides	Ambele părți
 Bottom	Jos
@@ -116,10 +118,13 @@ Bottom edge	Margine inferioară
 Bottom margin	Margine inferioară
 Bottom to Top	De jos în sus
 Bounce	Rebotare
+Bounces	Ricoșează
 Boundary	Limită
 Boundless ground	Sol infinit
 Box	Cutie
 Box (Local)	Cutie (locală)
+Braking	Frânare
+Braking over life	Frânare pe durata vieții
 Busy	Ocupat
 Button Press	Apăsare buton
 Button Release	Eliberare buton
@@ -168,6 +173,7 @@ Close	Închide
 Closed	Închis
 Collision	Coliziune
 Colour	Culoare
+Colour and size	Culoare și mărime
 Colour at the end	Culoare la sfârșit
 Colours at birth	Culori la naștere
 Colours over life	Culori pe durata vieții
@@ -181,6 +187,7 @@ Connect	Conectează
 Connect…	Conectează…
 Constant Color	Culoare constantă
 Contact shadows	Umbre de contact
+Contact size	Mărime de contact
 Container	Container
 Continue	Continuă
 Convex solid	Solid convex
@@ -277,9 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rapid)
 FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapid)
+Fades with distance	Slăbește cu distanța
 Far	Îndepărtat
-Fastest	Cel mai rapid
-Fastest spin (°/s)	Cea mai rapidă rotire (°/s)
 Field of view	Câmp vizual
 File	Fișier
 File System	Sistem de fișiere
@@ -342,6 +348,7 @@ Grounded	La sol
 Group name	Nume de grup
 Groups	Grupuri
 HCenter Wide	Centrat lat orizontal
+Half size	Jumătate din mărime
 Hears here	Aude de aici
 Height	Înălțime
 Height Controls Width	Înălțimea determină lățimea
@@ -355,6 +362,7 @@ HingeJoint	HingeJoint
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
+Hue turn	Rotirea nuanței
 Humanoid	Umanoid
 I-Beam	Cursor de text
 Idle	Inactiv
@@ -371,6 +379,7 @@ InOut	InOut
 Index	Index
 Inherit	Moștenește
 Inherited	Moștenit
+Inner radius	Rază interioară
 Inputs	Intrări
 Inspector	Inspector
 Integer	Întreg
@@ -400,12 +409,10 @@ Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
 Kinematic	Cinematic
 Landscape	Peisaj
-Largest	Cel mai mare
 Last frame	Ultimul cadru
 Layer	Strat
-Least braking	Cea mai slabă frânare
-Least turned (°)	Cea mai mică înclinare (°)
 Leave the network game	Părăsește jocul în rețea
+Leaves a trail	Lasă o dâră
 Left	Stânga
 Left Hand	Mâna stângă
 Left Wide	Stânga, lat
@@ -462,8 +469,6 @@ Mirrored Repeat	Oglindă repetată
 Mix	Amestecă
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
-Most braking	Cea mai puternică frânare
-Most turned (°)	Cea mai mare înclinare (°)
 Motion Vectors	Vectori de mișcare
 Motor	Motor
 Move	Mută
@@ -473,7 +478,9 @@ Move a tile layer	Mută un strat de dale
 Move to	Mută la
 Move until something is hit	Mută până când lovește ceva
 Moved; {} scenes updated	Mutat; {} scene actualizate
+Movement	Mișcare
 Moves	Mișcări
+Moves with the emitter	Se mișcă odată cu emițătorul
 Multi	Multiplu
 Multiline	Multirând
 Name	Nume
@@ -509,6 +516,7 @@ Offset	Decalaj
 OmniLight3D Cluster	Cluster OmniLight3D
 On	Pornit
 On Hover	La trecerea cursorului
+On contact	La contact
 Once	Odată
 Once (Fast)	Odată (rapid)
 One	Unu
@@ -524,11 +532,13 @@ Open Files	Deschide fișiere
 Open Folder	Deschide folder
 Opened {}	Deschis: {}
 Orbe scene	Scenă Orbe
+Orbit (turns/s)	Orbită (rotații/s)
 Oriented	Orientat
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rapid)
 Out	Afară
 OutIn	OutIn
+Outer radius	Rază exterioară
 Output	Ieșire
 Overdraw	Desenare multiplă
 Overlay	Suprapunere
@@ -542,6 +552,8 @@ Painting with the layer's colour	Pictează cu culoarea stratului
 Panorama	Panoramă
 Parent	Părinte
 Part of Nodalia · Creator	Parte din Nodalia · Creator
+Particle attractor	Atractor de particule
+Particle obstacle	Obstacol pentru particule
 Particles	Particule
 Pass (Propagate Up)	Trece (propagă în sus)
 Pass through	Trece prin
@@ -555,6 +567,7 @@ Perspective	Perspectivă
 Phone	Telefon
 Physics	Fizică
 Pick a node in the scene or in the view	Alege un nod din scenă sau din vizualizare
+Pieces	Bucăți
 PinJoint	PinJoint
 Pixels	Pixeli
 Plane	Plan
@@ -567,6 +580,7 @@ Plays	Redă
 Point	Punct
 Pointing Hand	Mână cu degetul arătător
 Points	Puncte
+Points where it goes	Arată încotro merge
 Polite	Politicos
 Polygon	Poligon
 Position	Poziție
@@ -577,7 +591,11 @@ Project	Proiect
 Project name	Nume de proiect
 Project settings	Setările proiectului
 Properties	Proprietăți
+Pulled by attractors	Atrase de atractori
 Push a rigid body	Împinge un corp rigid
+Push ahead	Împingere înainte
+Push outwards	Împingere în afară
+Push sideways	Împingere laterală
 Put a scene in the game	Pune o scenă în joc
 Put a tile in a layer	Pune o dală într-un strat
 Put it in the open scene	Pune-l în scena deschisă
@@ -688,9 +706,6 @@ Skip parent	Sari peste părinte
 Sky Only	Doar cer
 SliderJoint	SliderJoint
 Slow at both ends	Lent la ambele capete
-Slowest	Cel mai lent
-Slowest spin (°/s)	Cea mai lentă rotire (°/s)
-Smallest	Cel mai mic
 Smart	Inteligent
 Smooth	Neted
 Smooth curve	Curbă netedă
@@ -706,6 +721,8 @@ Speed	Viteză
 Sphere	Sferă
 Sphere Surface	Suprafață sferică
 Spin	Rotire
+Spin (°/s)	Rotire (°/s)
+Spin over life	Rotire pe durata vieții
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Răspândire
 Spring	Arc
@@ -805,6 +822,8 @@ Top radius	Rază superioară
 Top to Bottom	De sus în jos
 Touch button	Buton tactil
 TouchScreen Only	Doar ecran tactil
+Trail	Dâră
+Trail time (s)	Durata dârei (s)
 Trails	Urme
 Transform	Transformare
 Translations	Traduceri
@@ -813,6 +832,7 @@ Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
 Turn a node to face a point	Rotește un nod spre un punct
+Turned (°)	Înclinare (°)
 Turns from	Se întoarce de la
 Turns to	Se întoarce la
 Turns with the path	Se întoarce odată cu calea
@@ -832,6 +852,7 @@ Use Add node to start building your game.	Folosește Adaugă nod ca să începi 
 User Data	Date utilizator
 VCenter Wide	Centrat vertical, lat
 Value	Valoare
+Vanishes	Dispare
 Velocity	Viteză
 Version {}	Versiunea {}
 Vertical	Vertical

@@ -84,7 +84,7 @@ use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
 use orbe_input::{Event, Input, InputMap, InputState};
-use orbe_math::Vec2;
+use orbe_math::{Mat4, Vec2};
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
 use orbe_scene::{Node, SceneTree};
@@ -1253,7 +1253,16 @@ impl Game {
         remote::step(&mut self.tree);
         for h in self.tree.subtree(self.tree.root()) {
             if !still.contains(&h) {
-                orbe_particles::advance(&mut self.tree, h, dt);
+                let world = match self.tree.node(h).map_or("", |n| n.kind()) {
+                    kind if orbe_particles::is_2d(kind) => {
+                        Mat4::from_flat(orbe_collision::world_transform(&self.tree, h))
+                    }
+                    kind if orbe_particles::is_3d(kind) => {
+                        orbe_collision::space::world_transform(&self.tree, h)
+                    }
+                    _ => continue,
+                };
+                orbe_particles::advance(&mut self.tree, h, dt, &world);
             }
         }
         let mut moved = motion::step(&mut self.tree, dt, &self.clips, self.seen, &still);

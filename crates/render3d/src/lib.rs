@@ -30,6 +30,7 @@ mod light;
 mod mesh;
 mod model;
 mod orbit;
+mod particles;
 mod pick;
 mod raster;
 mod scene;

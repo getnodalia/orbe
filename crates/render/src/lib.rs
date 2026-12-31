@@ -24,6 +24,7 @@ mod draw;
 mod font;
 mod lights;
 mod mesh;
+mod particles;
 mod pick;
 mod pictures;
 mod raster;
