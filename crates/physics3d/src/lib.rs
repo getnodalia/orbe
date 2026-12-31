@@ -25,6 +25,9 @@
 //! [`Soft`] bodies are cloth, flags and jelly: surfaces whose points give way, which lean on the
 //! bodies of a world and push them back. They do not feel themselves or each other.
 //!
+//! [`Still`] keeps bodies that never move so that thousands of small balls, such as particles, can
+//! ask what is in their way without a world.
+//!
 //! What it leaves out: stopping fast bodies at each other.
 //!
 //! The world has no unit system and no fixed "up"; pick units and a gravity vector that fit the
@@ -42,6 +45,7 @@ mod rest;
 mod shape;
 mod simplex;
 mod soft;
+mod still;
 mod world;
 
 pub use collide::{gap, touch, Contact, Gap, Manifold};
@@ -51,6 +55,7 @@ pub use mesh::{Mesh, MAX_TRIANGLES};
 pub use query::{Hit, Volume, Walk, Walked};
 pub use shape::{Piece, Placed, Shape, MAX_PIECES};
 pub use soft::{weld, Feel, Soft, MAX_SOFT_POINTS};
+pub use still::{Bump, Form, Still};
 pub use world::{
     Body, BodyDef, BodyId, BodyKind, Locks, PhysicsError, Traits, World, MAX_BODIES, MAX_CONTACTS,
     MAX_JOINTS, MAX_SPEED, MAX_STEP,

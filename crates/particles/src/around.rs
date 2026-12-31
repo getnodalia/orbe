@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
-//! What stands around emitters: for flat ones the ground they are given, and for 3D ones the solids their particles bounce on
-//! (`GPUParticlesCollisionBox3D`, `GPUParticlesCollisionSphere3D`) and what pulls them
+//! What stands around emitters: the ground they are given and, for 3D ones, the solids made for
+//! particles (`GPUParticlesCollisionBox3D`, `GPUParticlesCollisionSphere3D`) and what pulls them
 //! (`GPUParticlesAttractorBox3D`, `GPUParticlesAttractorSphere3D`).
 
 use std::sync::Arc;
 
 use orbe_core::{Handle, Variant};
-use orbe_math::{Mat4, Vec3};
+use orbe_math::{Mat4, Vec2, Vec3};
 use orbe_physics::Still;
+use orbe_physics3d::Bump;
 use orbe_scene::{Node, SceneTree};
 
 use crate::source::Source;
@@ -131,7 +132,9 @@ pub struct Surroundings {
     pub(crate) solids: Vec<Solid>,
     pub(crate) pulls: Vec<Pull>,
     /// What flat particles bounce on.
-    pub(crate) ground: Option<Still>,
+    ground: Option<Still>,
+    /// What 3D ones bounce on, besides the solids made for them.
+    land: Option<orbe_physics3d::Still>,
     /// For each emitter that is born from a shape, that shape and what takes it to the emitter's
     /// own space.
     sources: Vec<(Handle<Node>, Arc<Source>, Mat4)>,
@@ -155,6 +158,36 @@ impl Surroundings {
     pub fn on(mut self, ground: Still) -> Surroundings {
         self.ground = (!ground.is_empty()).then_some(ground);
         self
+    }
+
+    /// With `land` for 3D particles to bounce on.
+    #[must_use]
+    pub fn on_land(mut self, land: orbe_physics3d::Still) -> Surroundings {
+        self.land = (!land.is_empty()).then_some(land);
+        self
+    }
+
+    /// Whether flat particles, or 3D ones, have anything to bounce on.
+    pub(crate) fn stops(&self, flat: bool) -> bool {
+        if flat {
+            self.ground.is_some()
+        } else {
+            self.land.is_some() || !self.solids.is_empty()
+        }
+    }
+
+    /// What of the ground or the land a ball of `radius` meets first on its way.
+    pub(crate) fn bump(&self, flat: bool, from: Vec3, to: Vec3, radius: f32) -> Option<Bump> {
+        if !flat {
+            return self.land.as_ref()?.bump(from, to, radius);
+        }
+        let (a, b) = (Vec2::new(from.x, from.y), Vec2::new(to.x, to.y));
+        let met = self.ground.as_ref()?.bump(a, b, radius)?;
+        Some(Bump {
+            at: Vec3::new(met.at.x, met.at.y, to.z),
+            fraction: met.fraction,
+            normal: Vec3::new(met.normal.x, met.normal.y, 0.0),
+        })
     }
 
     /// Lets the emitters of `tree` be born all over the nodes they name: `shape` cuts one into its

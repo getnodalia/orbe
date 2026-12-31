@@ -30,6 +30,7 @@ Novedades para la próxima versión de Orbe.
 - **Telas y gelatinas.** Un nodo `SoftBody3D` cede como lo que es: una bandera que ondea con el viento, un mantel que cae sobre una mesa, una pelota blanda o una cama elástica que devuelve lo que le cae. Se elige por dónde se sujeta, cuánto se dobla y cuánta presión tiene.
 - **Curvas con tiradores.** El tamaño, el giro y el frenado de las partículas a lo largo de su vida siguen curvas suaves: se doblan con dos tiradores, o se empieza por una hecha, como «Crece y se apaga», con el botón secundario.
 - **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
+- **Lluvia que choca de verdad.** Las partículas 3D rebotan, resbalan o desaparecen en los cuerpos fijos, los terrenos, las cuadrículas y las formas recortadas de la escena, también mientras editas. Se elige en «Colisión», en el emisor.
 - **Partículas en movimiento al editar.** La vista muestra las partículas vivas, en 2D y 3D, mientras cambias sus ajustes; se pausan y se vuelven a empezar con dos botones.
 - **Cuadrículas 3D que se pintan.** Un `GridMap` tiene varias piezas (cubos, formas o modelos) y se pinta en la vista con pincel, rectángulo y relleno, piso a piso; las piezas se giran, tienen choques y un guion puede ponerlas y quitarlas mientras se juega.
 - **3D más rápido sin tarjeta gráfica.** El dibujo por procesador usa todos sus núcleos: unas 3 veces más rápido con 4.
@@ -62,6 +63,7 @@ Novedades para la próxima versión de Orbe.
 - **Cloth and jelly.** A `SoftBody3D` node gives way as the real thing does: a flag in the wind, a tablecloth that falls over a table, a soft ball or a trampoline that throws back what lands on it. You choose what holds it, how it folds and how full it is.
 - **Curves with handles.** The size, the spin and the braking of particles over their life follow smooth curves: two handles bend them, or the secondary button starts from a ready one, such as "Swells and fades".
 - **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.
+- **Rain that really lands.** 3D particles bounce, slide or vanish on the still bodies, terrains, grids and cut shapes of the scene, while you edit too. Pick it under Collision, on the emitter.
 - **Particles move while you edit.** The view shows them alive, in 2D and 3D, as you change their settings; two buttons pause them and start them again.
 - **3D grids you can paint.** A `GridMap` holds several pieces (cubes, shapes or models) and is painted in the view with a brush, a rectangle and a fill, floor by floor; pieces turn, are solid, and a script can place and remove them during the game.
 - **Faster 3D with no graphics card.** Drawing on the processor uses all its cores: about 3 times as fast with 4.

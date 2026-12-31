@@ -113,6 +113,10 @@ impl Mesh {
         self.triangles.iter().map(|t| t.corners)
     }
 
+    pub(crate) fn all(&self) -> &[Triangle] {
+        &self.triangles
+    }
+
     pub(crate) fn triangle(&self) -> &Arc<Hull> {
         &self.shared
     }

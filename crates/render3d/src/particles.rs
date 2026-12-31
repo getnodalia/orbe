@@ -221,7 +221,8 @@ impl Emitters {
         let place = world_transform(tree, h);
         let around = self.around.get_or_insert_with(|| {
             let place = |n| world_transform(tree, n);
-            Surroundings::read(tree, place).with_shapes(tree, place, |n| skin_of(tree, n, models))
+            let around = Surroundings::read(tree, place).on_land(crate::land::of(tree, models));
+            around.with_shapes(tree, place, |n| skin_of(tree, n, models))
         });
         let live = orbe_particles::live_in(tree, h, &|n| world_transform(tree, n), around);
         let outer = place.inverse().map_or(Mat4::IDENTITY, |back| world * back);

@@ -12,6 +12,7 @@ pub mod base64;
 mod curve;
 mod groups;
 mod respath;
+mod share;
 mod text;
 mod variant;
 
@@ -19,5 +20,6 @@ pub use arena::{Arena, Handle};
 pub use curve::{Curve, Knot};
 pub use groups::Groups;
 pub use respath::{PathError, ResPath, Scheme};
+pub use share::{share, workers};
 pub use text::ParseError;
 pub use variant::{Variant, MAX_DEPTH};

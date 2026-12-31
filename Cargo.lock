@@ -3011,6 +3011,7 @@ dependencies = [
  "orbe-core",
  "orbe-math",
  "orbe-physics",
+ "orbe-physics3d",
  "orbe-scene",
 ]
 

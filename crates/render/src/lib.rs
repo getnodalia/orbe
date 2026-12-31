@@ -28,7 +28,6 @@ mod particles;
 mod pick;
 mod pictures;
 mod raster;
-mod share;
 mod skin;
 mod text;
 mod texture;
@@ -50,12 +49,12 @@ pub use mesh::{
 pub fn font(tree: &orbe_scene::SceneTree, h: orbe_core::Handle<orbe_scene::Node>) -> Option<&str> {
     orbe_ui::font(tree, h).filter(|path| *path != PIXEL_FONT)
 }
+pub use orbe_core::{share, workers};
 pub use pick::{
     bare_guides, guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick,
     scene_camera, world_to_image, world_transform, Guide, Shown,
 };
 pub use pictures::{picture_paths, PICTURE_KEYS};
 pub use raster::{check_size, render, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
-pub use share::{share, workers};
 pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
 pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES, PIXEL_FONT};

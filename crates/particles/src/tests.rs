@@ -375,6 +375,109 @@ fn particles_bounce_on_a_floor_slide_and_vanish_on_it() {
 }
 
 #[test]
+fn particles_land_on_slopes_and_never_go_through_thin_ground() {
+    // A sheet that leans down towards +x, met at sixty metres a second.
+    let v = Vec3::new;
+    let sheet = [
+        [
+            v(-50.0, 40.0, -50.0),
+            v(-50.0, 40.0, 50.0),
+            v(50.0, -60.0, 0.0),
+        ],
+        [
+            v(50.0, -60.0, -99.0),
+            v(-50.0, 40.0, -50.0),
+            v(50.0, -60.0, 0.0),
+        ],
+        [
+            v(50.0, -60.0, 0.0),
+            v(-50.0, 40.0, 50.0),
+            v(50.0, -60.0, 99.0),
+        ],
+    ];
+    let mesh = orbe_physics3d::Mesh::new(&sheet, false).unwrap();
+    let shape = orbe_physics3d::Shape::Mesh(std::sync::Arc::new(mesh));
+    let piece = orbe_physics3d::Piece::new(shape).unwrap();
+    let form = std::sync::Arc::new(orbe_physics3d::Form::new(&[piece]));
+    let land = orbe_physics3d::Still::new([(form, Vec3::ZERO, orbe_math::Quat::IDENTITY)]);
+    let land = Surroundings::default().on_land(land);
+    let mut settings = resting();
+    settings.extend([
+        ("direction", Variant::Vec3(-Vec3::Y)),
+        ("initial_velocity_min", f(60.0)),
+        ("initial_velocity_max", f(60.0)),
+        ("collision_base_size", f(0.1)),
+        ("collision_bounce", f(1.0)),
+        ("collision_friction", f(0.0)),
+    ]);
+    let (mut t, p) = emitter_3d(&settings);
+    let place = |t: &SceneTree, time: f64| {
+        let e = Emitter::read(t, p).unwrap();
+        let all = e.particles(time, None, &Mat4::IDENTITY, &land);
+        all.first().map(|q| q.position)
+    };
+    assert!(place(&t, 0.5).unwrap().y < -29.0);
+    t.set_property(p, "collision_mode", Variant::Int(1))
+        .unwrap();
+    // It comes back level, down the slope: the ground turns it by a right angle.
+    let q = place(&t, 0.5).unwrap();
+    assert!(
+        (q.y + 10.0).abs() < 0.2 && (q.x - 20.0).abs() < 0.4,
+        "{q:?}"
+    );
+    // Without a bounce it slides along it, as far over the sheet as it is wide.
+    t.set_property(p, "collision_bounce", f(0.0)).unwrap();
+    let q = place(&t, 0.6).unwrap();
+    assert!(
+        q.x > 10.0 && (q.x + q.y + 10.0 - 0.0707).abs() < 0.01,
+        "{q:?}"
+    );
+    t.set_property(p, "collision_mode", Variant::Int(2))
+        .unwrap();
+    assert!(place(&t, 0.1).is_some() && place(&t, 0.3).is_none());
+}
+
+#[test]
+fn many_particles_that_meet_nothing_fly_as_if_there_were_no_ground() {
+    let far = around(
+        "GPUParticlesCollisionBox3D",
+        Vec3::new(0.0, -900.0, 0.0),
+        &[],
+    );
+    let floor = orbe_physics3d::Shape::Floor {
+        normal: Vec3::Y,
+        offset: -900.0,
+    };
+    let piece = orbe_physics3d::Piece::new(floor).unwrap();
+    let form = std::sync::Arc::new(orbe_physics3d::Form::new(&[piece]));
+    let floor = orbe_physics3d::Still::new([(form, Vec3::ZERO, orbe_math::Quat::IDENTITY)]);
+    let floor = Surroundings::default().on_land(floor);
+    let mut settings = resting();
+    settings[0].1 = Variant::Int(700);
+    settings[3].1 = Variant::Vec3(Vec3::new(0.0, -10.0, 0.0));
+    settings.extend([
+        ("spread", f(180.0)),
+        ("initial_velocity_min", f(1.0)),
+        ("initial_velocity_max", f(5.0)),
+    ]);
+    let (mut t, p) = emitter_3d(&settings);
+    let all = |t: &SceneTree, around: &Surroundings| {
+        let e = Emitter::read(t, p).unwrap();
+        e.particles(5.0, None, &Mat4::IDENTITY, around)
+    };
+    let free = all(&t, &floor);
+    t.set_property(p, "collision_mode", Variant::Int(1))
+        .unwrap();
+    for (around, off) in [(&floor, 5.0e-3), (&far, 0.5)] {
+        let same = all(&t, around);
+        assert_eq!((free.len(), same.len()), (700, 700));
+        for (a, b) in free.iter().zip(&same) {
+            assert!((a.position - b.position).length() < off, "{a:?} {b:?}");
+        }
+    }
+}
+
+#[test]
 fn a_ball_and_the_inside_of_a_box_push_particles_out() {
     let mut settings = resting();
     settings.push(("collision_mode", Variant::Int(1)));

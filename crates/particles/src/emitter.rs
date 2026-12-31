@@ -2,7 +2,7 @@
 //! An emitter's settings, and its particles at a moment, as a pure function of time. The flat and
 //! the 3D emitters fly the same way: a flat one stays at `z = 0`.
 
-use orbe_core::{Curve, Handle};
+use orbe_core::{share, Curve, Handle};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::{Node, SceneTree};
 
@@ -17,6 +17,8 @@ use crate::{Surroundings, MAX_PARTICLES, MIN_LIFETIME};
 
 /// Most stretches a trail is drawn with.
 const MAX_SECTIONS: f64 = 64.0;
+/// How many particles are followed by one core at a time.
+const SHARE: usize = 128;
 
 /// One live particle, placed in the scene.
 #[derive(Clone, Debug, PartialEq)]
@@ -374,7 +376,17 @@ impl Emitter {
             let age = time - b.born;
             (age < b.life).then(|| self.particle(b, age as f32, around))?
         };
-        births.iter().filter_map(shown).collect()
+        if births.len() < 2 * SHARE || !self.flight.collides(around) {
+            return births.iter().filter_map(shown).collect();
+        }
+        // Those that look at what is around them take long enough to do them on all cores.
+        let shares = births.chunks(SHARE);
+        let mut done: Vec<Vec<Particle>> = shares.clone().map(|_| Vec::new()).collect();
+        let jobs = shares.zip(done.iter_mut()).collect();
+        share(jobs, |(births, out): (&[Birth], &mut Vec<Particle>)| {
+            *out = births.iter().filter_map(shown).collect();
+        });
+        done.into_iter().flatten().collect()
     }
 
     /// Where the particle `b` is at `age`, and was at the earlier `ages`.
