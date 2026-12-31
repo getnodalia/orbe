@@ -258,6 +258,36 @@ fn see_through_things_look_the_same_on_the_card_as_on_the_processor() {
     }
 }
 
+/// Two shapes taking turns, some see-through, so that objects drawn in one go are not neighbours
+/// and those that must keep their order are.
+#[test]
+fn a_crowd_that_shares_its_shapes_looks_the_same_as_one_by_one() {
+    let Some(gpu) = gpu() else { return };
+    let mut crowd = scene();
+    crowd.objects.clear();
+    crowd.lights[0].shadows = true;
+    let ball = Arc::new(Mesh::sphere(0.3, 16, 8).unwrap());
+    let block = Arc::new(Mesh::cuboid(Vec3::new(0.4, 0.4, 0.4)).unwrap());
+    for i in 0..255_usize {
+        let (x, z) = ((i % 20) as f32, (i / 20) as f32);
+        let mut one = object(
+            Mesh::cuboid(Vec3::ONE).unwrap(),
+            Vec3::new(x * 0.6 - 6.0, (i % 3) as f32 * 0.4 - 1.0, -z * 0.7 - 2.0),
+            Color::new(x / 20.0, z / 15.0, 0.5, if i % 5 == 0 { 0.5 } else { 1.0 }),
+            Skin {
+                blend: [Blend::Mix, Blend::Opaque][usize::from(i % 5 != 0)],
+                ..Skin::default()
+            },
+        );
+        one.mesh = Arc::clone([&ball, &block][i % 2]);
+        crowd.objects.push(one);
+    }
+    let reference = render3d(&crowd, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&crowd, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 4);
+    assert!(share < 0.02, "{share} of the pixels differ");
+}
+
 #[test]
 fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
     let Some(gpu) = gpu() else { return };

@@ -15,7 +15,7 @@ pub fn is_model_path(value: &str) -> bool {
 }
 
 /// How a surface goes over what is behind it.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Blend {
     /// It hides what is behind it, whatever its alpha.
     #[default]

@@ -5,7 +5,8 @@ use crate::csg_scene;
 use crate::environment::{self, Environment};
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
-use crate::model::{is_model_path, picture_mesh, Blend, Model3d, ModelPart, Models, Skin};
+use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
+use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Quat, Vec3};
@@ -165,37 +166,43 @@ fn finite(m: &Mat4) -> bool {
 /// All of a picture.
 const WHOLE: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
-pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Mesh> {
+/// The built-in shape a node's `mesh` names.
+fn shape_of(tree: &SceneTree, h: Handle<Node>) -> Option<Shape> {
     let grid = tree.node(h).is_some_and(|n| n.kind() == "GridMap");
     let kind = match tree.property(h, "mesh") {
         Some(Variant::Str(kind)) => kind.as_str(),
         // A grid map with no shape of its own is made of blocks that fill its cells.
         None if grid => {
             let size = vector(tree, h, "cell_size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
-            return Mesh::cuboid(size).ok();
+            return Some(Shape::Block(size));
         }
         _ => return None,
     };
     let radius = float(tree, h, "radius").unwrap_or(0.5);
     let height = float(tree, h, "height").unwrap_or(2.0);
-    match kind {
-        "cube" | "box" => Mesh::cuboid(vector(tree, h, "size").unwrap_or(Vec3::ONE)).ok(),
+    Some(match kind {
+        "cube" | "box" => Shape::Block(vector(tree, h, "size").unwrap_or(Vec3::ONE)),
         "plane" => {
             let size = vector(tree, h, "size").unwrap_or(Vec3::new(1.0, 0.0, 1.0));
-            Mesh::plane(size.x, size.z).ok()
+            Shape::Plane(size.x, size.z)
         }
         "quad" => {
             let size = vector(tree, h, "size").unwrap_or(Vec3::ONE);
-            picture_mesh(size.x, size.y, WHOLE).ok()
+            Shape::Rectangle(size.x, size.y, WHOLE)
         }
-        "sphere" => Mesh::sphere(radius, 32, 16).ok(),
-        "capsule" => Mesh::capsule(radius, height, 32).ok(),
+        "sphere" => Shape::Ball(radius),
+        "capsule" => Shape::Capsule(radius, height),
         "cylinder" => {
             let top = float(tree, h, "top_radius").unwrap_or(radius);
-            Mesh::cylinder(top, radius, height, 32).ok()
+            Shape::Cylinder(top, radius, height)
         }
-        _ => None,
-    }
+        _ => return None,
+    })
+}
+
+/// The built-in shape a node's `mesh` names, as triangles.
+pub(crate) fn mesh_of(tree: &SceneTree, h: Handle<Node>) -> Option<Arc<Mesh>> {
+    shape_of(tree, h)?.mesh()
 }
 
 /// The order to draw the objects of a scene in: those that hide what is behind them as they come,
@@ -326,10 +333,10 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 /// What the node `h` at `world` draws from its `mesh`: a built-in shape, or every part of a model.
 fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec<Object> {
     let Some(path) = model_of(tree, h) else {
-        return mesh_of(tree, h)
-            .map(|mesh| tiled(tree, h, mesh))
+        return shape_of(tree, h)
+            .and_then(|shape| shape.tiled(tiling(tree, h)))
             .map(|mesh| Object {
-                mesh: Arc::new(mesh),
+                mesh,
                 world,
                 material: surface_of(tree, h),
                 skin: pictures(tree, h, models),
@@ -464,19 +471,6 @@ fn tiling(tree: &SceneTree, h: Handle<Node>) -> Option<([f32; 2], [f32; 2])> {
     (both != ([1.0, 1.0], [0.0, 0.0])).then_some(both)
 }
 
-/// `mesh` with its pictures repeated `uv_scale` times and moved by `uv_offset`.
-fn tiled(tree: &SceneTree, h: Handle<Node>, mesh: Mesh) -> Mesh {
-    let Some(([sx, sy], [ox, oy])) = tiling(tree, h) else {
-        return mesh;
-    };
-    let uvs = mesh
-        .uvs()
-        .iter()
-        .map(|[u, v]| [u * sx + ox, v * sy + oy])
-        .collect();
-    mesh.clone().with_uvs(uvs).unwrap_or(mesh)
-}
-
 /// How the `billboard` of a node turns it: fully (1), or only about the vertical (2).
 fn facing(tree: &SceneTree, h: Handle<Node>) -> Option<Facing> {
     let upright = match tree.property(h, "billboard") {
@@ -516,7 +510,7 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
     .filter(|r| r[2] > 0.0 && r[3] > 0.0);
     let mesh = if let Some([x, y, wide, tall]) = region {
         let part = [x / w, y / h, (x + wide) / w, (y + tall) / h].map(|v| v.clamp(0.0, 1.0));
-        Arc::new(picture_mesh(wide, tall, part).ok()?)
+        Shape::Rectangle(wide, tall, part).mesh()?
     } else if across > 1.0 || down > 1.0 {
         let (column, row) = (frame % across, (frame / across).floor());
         let part = [
@@ -525,7 +519,7 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
             (column + 1.0) / across,
             (row + 1.0) / down,
         ];
-        Arc::new(picture_mesh(w / across, h / down, part).ok()?)
+        Shape::Rectangle(w / across, h / down, part).mesh()?
     } else {
         Arc::clone(&part.mesh)
     };
@@ -639,13 +633,12 @@ fn particles(tree: &SceneTree, h: Handle<Node>, models: &Models, world: Mat4) ->
                     (column + 1.0) / across,
                     (row + 1.0) / down,
                 ];
-                picture_mesh(size.x, size.y, part).ok().map(Arc::new)
+                Shape::Rectangle(size.x, size.y, part).mesh()
             })
             .collect()
     } else {
         mesh_of(tree, h)
-            .or_else(|| Mesh::cuboid(Vec3::new(0.1, 0.1, 0.1)).ok())
-            .map(Arc::new)
+            .or_else(|| Shape::Block(Vec3::new(0.1, 0.1, 0.1)).mesh())
             .into_iter()
             .collect()
     };
@@ -878,7 +871,7 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
                 .collect(),
             None => {
                 built = mesh_of(tree, h);
-                built.iter().collect()
+                built.as_deref().into_iter().collect()
             }
         }
     };
@@ -969,7 +962,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     .objects
                     .extend(parts.into_iter().take(room).map(|part| Object {
                         mesh: match tiling(tree, part.wears) {
-                            Some(_) => Arc::new(tiled(tree, part.wears, (*part.mesh).clone())),
+                            Some(how) => Arc::new(laid_out((*part.mesh).clone(), how)),
                             None => part.mesh,
                         },
                         world,

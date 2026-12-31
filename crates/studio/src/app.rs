@@ -1655,6 +1655,7 @@ impl Studio {
         let ndl = self.ndl_controls;
         let mode = mode_of(ui.ctx());
         egui::Panel::top("top-bar")
+            .show_separator_line(false)
             .exact_size(BAR_HEIGHT)
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
@@ -1704,6 +1705,7 @@ impl Studio {
     /// the hamburger menu.
     fn menu_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         egui::Panel::top("menu-bar")
+            .show_separator_line(false)
             .exact_size(MENU_BAR_HEIGHT)
             .frame(
                 Frame::NONE
@@ -2448,7 +2450,7 @@ impl Studio {
                         self.space_framed = !self.assets.loading();
                         let scene = orbe_render3d::build_scene3d_with(tree, self.assets.models());
                         let shapes = guides3d::points(&guides3d::guides(tree));
-                        self.orbit.frame_with(&scene, shapes);
+                        self.orbit.open(&scene, shapes);
                     }
                     let scene = Scene {
                         tree,
@@ -2470,6 +2472,7 @@ impl Studio {
                     };
                     let response = ui.add(
                         egui::Image::new(texture)
+                            .corner_radius(10.0)
                             .fit_to_exact_size(size)
                             .sense(egui::Sense::click_and_drag()),
                     );

@@ -34,6 +34,7 @@ mod pick;
 mod raster;
 mod scene;
 mod shadow;
+mod shape;
 mod skylight;
 
 pub use contact::view_projection;

@@ -118,6 +118,49 @@ impl Orbit {
         self.stamp += 1;
     }
 
+    /// Stands where `camera` stands and looks its way, turning around what is `reach` ahead of it.
+    /// A camera that rolls to a side is taken level.
+    pub fn stand_at(&mut self, camera: &Camera3d, reach: f32) {
+        let eye = camera.world.transform_point(Vec3::ZERO);
+        let ahead = camera
+            .world
+            .transform_vector(Vec3::new(0.0, 0.0, -1.0))
+            .normalized();
+        let Some(ahead) = ahead.filter(|_| eye.is_finite() && reach.is_finite()) else {
+            return;
+        };
+        self.pitch = ahead.y.clamp(-1.0, 1.0).asin().clamp(-MAX_PITCH, MAX_PITCH);
+        if ahead.x.hypot(ahead.z) > 1e-4 {
+            self.yaw = (-ahead.x).atan2(-ahead.z);
+        }
+        self.distance = reach.clamp(MIN_DISTANCE, MAX_DISTANCE);
+        let (sin, cos) = self.pitch.sin_cos();
+        let flat = self.distance * cos;
+        self.target = Vec3::new(
+            eye.x - self.yaw.sin() * flat,
+            eye.y + sin * self.distance,
+            eye.z - self.yaw.cos() * flat,
+        );
+        self.stamp += 1;
+    }
+
+    /// Opens a scene: from where its own camera stands, which is the view its author chose, or
+    /// else from far enough to see all of it and each of `more`.
+    pub fn open(&mut self, scene: &Scene3d, more: impl IntoIterator<Item = Vec3>) {
+        self.frame_with(scene, more);
+        if let Some(camera) = &scene.camera {
+            let eye = camera.world.transform_point(Vec3::ZERO);
+            let ahead = camera.world.transform_vector(Vec3::new(0.0, 0.0, -1.0));
+            // What it turns around is as far ahead as the middle of the scene.
+            let reach = ahead.normalized().map_or(0.0, |ahead| {
+                (self.target.x - eye.x) * ahead.x
+                    + (self.target.y - eye.y) * ahead.y
+                    + (self.target.z - eye.z) * ahead.z
+            });
+            self.stand_at(camera, reach.max(1.0));
+        }
+    }
+
     /// Looks at everything `scene` draws, from far enough to see all of it.
     pub fn frame(&mut self, scene: &Scene3d) {
         self.frame_with(scene, []);
@@ -227,6 +270,45 @@ mod tests {
         assert!(is_space(&cube_scene()));
         let flat = SceneTree::new("World", "Node2D").unwrap();
         assert!(!is_space(&flat));
+    }
+
+    #[test]
+    fn a_scene_opens_from_where_its_camera_stands() {
+        let mut t = cube_scene();
+        let bare = build_scene3d(&t);
+        let (mut open, mut framed) = (Orbit::default(), Orbit::default());
+        open.open(&bare, []);
+        framed.frame(&bare);
+        assert_eq!(open, framed, "without a camera all of it is shown");
+        let c = t.add_child(t.root(), "Eye", "Camera3D").unwrap();
+        for turn in [
+            Vec3::new(-0.3, 0.8, 0.0),
+            Vec3::new(0.4, -2.5, 0.0),
+            Vec3::ZERO,
+        ] {
+            t.set_property(c, "position", Variant::Vec3(Vec3::new(4.0, 3.0, 9.0)))
+                .unwrap();
+            t.set_property(c, "rotation", Variant::Vec3(turn)).unwrap();
+            let scene = build_scene3d(&t);
+            let theirs = scene.camera.unwrap().world;
+            open.open(&scene, []);
+            let ours = open.camera().world;
+            for point in [Vec3::ZERO, Vec3::new(1.0, 2.0, -3.0)] {
+                let (a, b) = (theirs.transform_point(point), ours.transform_point(point));
+                assert!(
+                    Vec3::new(a.x - b.x, a.y - b.y, a.z - b.z).length() < 1e-2,
+                    "{a:?} {b:?}"
+                );
+            }
+            assert!(open.distance() >= 1.0);
+        }
+        let before = open;
+        let broken = Camera3d {
+            world: Mat4::from_translation(Vec3::X * f32::NAN),
+            ..Camera3d::default()
+        };
+        open.stand_at(&broken, 2.0);
+        assert_eq!(open, before, "a camera that is nowhere changes nothing");
     }
 
     #[test]
