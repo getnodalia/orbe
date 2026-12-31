@@ -129,6 +129,30 @@ impl Image {
         Image::from_rgba(width, height, bytes)
     }
 
+    /// Lays `over`, a picture of the same size, on top of this one, in linear light. Nothing
+    /// happens when their sizes differ.
+    pub fn lay(&mut self, over: &Image) {
+        if (self.width, self.height) != (over.width, over.height) {
+            return;
+        }
+        let linear: Vec<f32> = (0..=255).map(crate::texture::srgb_to_linear).collect();
+        let light = |byte: u8| linear.get(usize::from(byte)).copied().unwrap_or(0.0);
+        let pixels = self.pixels.as_chunks_mut::<4>().0;
+        let above = over.pixels.as_chunks::<4>().0;
+        for ([r, g, b, a], [x, y, z, c]) in pixels.iter_mut().zip(above) {
+            let (above, below) = (f32::from(*c) / 255.0, f32::from(*a) / 255.0);
+            if *c == 0 {
+                continue;
+            }
+            let left = below * (1.0 - above);
+            let whole = above + left;
+            for (u, o) in [(r, x), (g, y), (b, z)] {
+                *u = srgb_byte((light(*o) * above + light(*u) * left) / whole);
+            }
+            *a = (whole * 255.0 + 0.5) as u8;
+        }
+    }
+
     /// One pixel, or `None` outside the image.
     pub fn pixel(&self, x: u32, y: u32) -> Option<[u8; 4]> {
         if x >= self.width || y >= self.height {
@@ -423,6 +447,47 @@ mod tests {
             shape: Shape::Rect(Vec2::new(w, h)),
             color,
             fixed: false,
+        }
+    }
+
+    #[test]
+    fn a_picture_is_laid_over_another_by_how_opaque_it_is() {
+        let of = |p: [u8; 4]| Image::from_rgba(1, 1, p.to_vec()).unwrap();
+        let laid = |under, over| {
+            let mut image = of(under);
+            image.lay(&of(over));
+            image.pixel(0, 0).unwrap()
+        };
+        let blue = [0, 0, 255, 255];
+        assert_eq!(laid(blue, [255, 0, 0, 0]), blue);
+        assert_eq!(laid(blue, [255, 0, 0, 255]), [255, 0, 0, 255]);
+        // Half of each in light is more than half in bytes.
+        assert_eq!(laid(blue, [255, 0, 0, 128]), [188, 0, 187, 255]);
+        assert_eq!(laid([0; 4], [255, 0, 0, 128]), [255, 0, 0, 128]);
+        let mut two = Image::from_rgba(2, 1, vec![9; 8]).unwrap();
+        two.lay(&of(blue));
+        assert_eq!(two.pixel(0, 0), Some([9; 4]), "of another size");
+    }
+
+    #[test]
+    fn a_magnified_list_shows_the_same_with_more_pixels() {
+        let mut list = DrawList::default();
+        list.items.push(rect_item(2.0, 3.0, 5.0, 4.0, WHITE));
+        let mut pinned = rect_item(10.0, 1.0, 3.0, 9.0, WHITE);
+        pinned.fixed = true;
+        list.items.push(pinned);
+        for camera in [
+            None,
+            Some(crate::Camera::new(Vec2::new(6.0, 7.0), Vec2::ONE)),
+        ] {
+            list.camera = camera;
+            let small = render(&list, 20, 16, BLACK).unwrap();
+            let large = render(&list.clone().magnified(20, 16, 3.0), 60, 48, BLACK).unwrap();
+            for y in 0..48 {
+                for x in 0..60 {
+                    assert_eq!(large.pixel(x, y), small.pixel(x / 3, y / 3), "{x} {y}");
+                }
+            }
         }
     }
 

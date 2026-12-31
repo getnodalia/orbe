@@ -99,7 +99,7 @@ impl Content {
             std::str::from_utf8(scene_bytes).map_err(|_| format!("{main} is not text"))?;
         let tree = SceneTree::from_text(scene_text).map_err(|e| format!("{main}: {e}"))?;
         let folder = scene_folder(&main);
-        let mut textures = Textures::new();
+        let mut textures = orbe_screen::textures();
         let mut images = 0;
         let mut problems = Vec::new();
         let scenes = read_scenes(pack, &folder, &mut problems);

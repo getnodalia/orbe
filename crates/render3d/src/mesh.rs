@@ -253,6 +253,78 @@ impl Mesh {
         Mesh::turned(&bands, segments)
     }
 
+    /// A ring lying around Y, centred on the origin: its hole is `inner` wide from the centre and it
+    /// reaches `outer`. Pictures go round it and round its thickness once.
+    pub fn ring(inner: f32, outer: f32, segments: u32) -> Result<Mesh, MeshError> {
+        let (a, b) = (inner.abs(), outer.abs());
+        let (middle, thick) = ((a + b) / 2.0, (a - b).abs() / 2.0);
+        let steps = (segments / 2).clamp(3, 128);
+        let around = |i: u32| {
+            let (sin, cos) = (std::f32::consts::TAU * i as f32 / steps as f32).sin_cos();
+            (middle + thick * sin, thick * cos, Vec3::new(sin, cos, 0.0))
+        };
+        let bands: Vec<_> = (0..steps).map(|i| [around(i), around(i + 1)]).collect();
+        let segments = segments.clamp(3, 256);
+        let mesh = Mesh::turned(&bands, segments)?;
+        let uvs = (0..steps * 2).flat_map(|row| {
+            let down = (row / 2 + row % 2) as f32 / steps as f32;
+            (0..=segments).map(move |j| [1.0 - j as f32 / segments as f32, down])
+        });
+        mesh.with_uvs(uvs.collect())
+    }
+
+    /// A roof: a block whose top is only an edge along Z, `ridge` of the way from its left side to
+    /// its right one.
+    pub fn prism(size: Vec3, ridge: f32) -> Result<Mesh, MeshError> {
+        if !size.is_finite() || !ridge.is_finite() {
+            return Err(MeshError::NotFinite);
+        }
+        let (x, y, z) = (size.x.abs() / 2.0, size.y.abs() / 2.0, size.z.abs() / 2.0);
+        let top = size.x.abs() * (ridge.clamp(0.0, 1.0) - 0.5);
+        let at = Vec3::new;
+        let peak = ridge.clamp(0.0, 1.0);
+        let whole = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]];
+        // Each face as seen from outside, from its lower left corner.
+        let front = [at(-x, -y, z), at(x, -y, z), at(top, y, z)];
+        let back = [at(x, -y, -z), at(-x, -y, -z), at(top, y, -z)];
+        let right = [at(x, -y, z), at(x, -y, -z), at(top, y, -z), at(top, y, z)];
+        let left = [at(-x, -y, -z), at(-x, -y, z), at(top, y, z), at(top, y, -z)];
+        let under = [at(-x, -y, -z), at(x, -y, -z), at(x, -y, z), at(-x, -y, z)];
+        type Corners = [[f32; 2]; 4];
+        let faces: [(&[Vec3], Vec3, Corners); 5] = [
+            (
+                &front,
+                Vec3::Z,
+                [[0.0, 1.0], [1.0, 1.0], [peak, 0.0], [0.0; 2]],
+            ),
+            (
+                &back,
+                -Vec3::Z,
+                [[0.0, 1.0], [1.0, 1.0], [1.0 - peak, 0.0], [0.0; 2]],
+            ),
+            (&right, at(2.0 * y, x - top, 0.0), whole),
+            (&left, at(-2.0 * y, x + top, 0.0), whole),
+            (&under, -Vec3::Y, whole),
+        ];
+        let (mut positions, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+        let mut uvs = Vec::new();
+        for (corners, out, picture) in faces {
+            // A roof with no size has no slope either.
+            let out = out.normalized().unwrap_or(Vec3::Y);
+            let first = positions.len() as u32;
+            for (corner, uv) in corners.iter().zip(picture) {
+                positions.push(*corner);
+                normals.push(out);
+                uvs.push(uv);
+            }
+            indices.extend([first, first + 1, first + 2]);
+            if corners.len() > 3 {
+                indices.extend([first, first + 2, first + 3]);
+            }
+        }
+        Mesh::new(positions, normals, indices)?.with_uvs(uvs)
+    }
+
     /// What bands leave behind when they turn around Y. Each goes from one ring to the one below
     /// it, a ring being its radius, its height and the way out there, with x away from the axis.
     fn turned(bands: &[[(f32, f32, Vec3); 2]], segments: u32) -> Result<Mesh, MeshError> {
@@ -301,6 +373,8 @@ mod tests {
             Mesh::sphere(1.0, 12, 6).unwrap(),
             Mesh::cylinder(0.5, 1.0, 2.0, 12).unwrap(),
             Mesh::capsule(0.5, 2.0, 12).unwrap(),
+            Mesh::ring(0.5, 1.0, 12).unwrap(),
+            Mesh::prism(Vec3::ONE, 0.3).unwrap(),
         ];
         for mesh in shapes {
             assert_eq!(mesh.uvs().len(), mesh.positions().len());
@@ -327,12 +401,33 @@ mod tests {
     }
 
     #[test]
+    fn a_ring_has_a_hole_and_every_triangle_faces_the_way_its_corners_do() {
+        let mesh = Mesh::ring(0.5, 1.5, 24).unwrap();
+        let far = |p: &Vec3| p.x.hypot(p.z);
+        let of = |at: &u32| (mesh.positions()[*at as usize], mesh.normals()[*at as usize]);
+        assert!(mesh
+            .positions()
+            .iter()
+            .all(|p| (0.499..1.501).contains(&far(p)) && p.y.abs() < 0.501));
+        for three in mesh.indices().as_chunks::<3>().0 {
+            let [(a, n), (b, _), (c, _)] = [of(&three[0]), of(&three[1]), of(&three[2])];
+            assert!((b - a).cross(c - a).dot(n) > -1e-6);
+        }
+        assert!(Mesh::ring(0.5, f32::NAN, 8).is_err());
+        assert!(Mesh::prism(Vec3::ONE, f32::NAN).is_err());
+        assert!(Mesh::prism(Vec3::ZERO, 0.5).is_ok());
+    }
+
+    #[test]
     fn turned_solids_wind_outward_and_have_their_measures() {
         for (mesh, wide, tall) in [
             (Mesh::cylinder(1.0, 1.0, 3.0, 24), 1.0, 1.5),
             (Mesh::cylinder(0.0, 2.0, 3.0, 24), 2.0, 1.5),
             (Mesh::capsule(0.5, 2.0, 24), 0.5, 1.0),
             (Mesh::capsule(0.5, 0.2, 24), 0.5, 0.5),
+            (Mesh::prism(Vec3::new(2.0, 3.0, 4.0), 0.5), 1.0, 1.5),
+            (Mesh::prism(Vec3::new(2.0, 3.0, 4.0), 0.2), 1.0, 1.5),
+            (Mesh::prism(Vec3::new(2.0, 3.0, 4.0), 0.8), 1.0, 1.5),
         ] {
             let mesh = mesh.unwrap();
             assert!(outward(&mesh, Vec3::ZERO));

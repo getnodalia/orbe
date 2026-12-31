@@ -192,6 +192,28 @@ pub struct DrawList {
     pub lighting: Option<Lighting>,
 }
 
+impl DrawList {
+    /// The same picture with `density` pixels for each of the scene's: what a `width` by `height`
+    /// image shows is then shown by one that many times larger.
+    pub fn magnified(mut self, width: u32, height: u32, density: f32) -> DrawList {
+        if !(density.is_finite() && density > 0.0) || density == 1.0 {
+            return self;
+        }
+        let larger =
+            Transform2D::from_rotation_scale_origin(0.0, Vec2::new(density, density), Vec2::ZERO);
+        for item in self.items.iter_mut().filter(|i| i.fixed) {
+            item.world = larger.then(item.world);
+        }
+        let mut camera = self.camera.unwrap_or_else(|| {
+            let middle = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
+            Camera::new(middle, Vec2::ONE)
+        });
+        camera.zoom = Vec2::new(camera.zoom.x * density, camera.zoom.y * density);
+        self.camera = Some(camera);
+        self
+    }
+}
+
 fn finite(v: Vec2) -> bool {
     v.is_finite()
 }
@@ -285,15 +307,19 @@ pub(crate) fn text_items(
         Some(own) if own <= 0.0 => own,
         _ => orbe_ui::font_size(tree, node),
     };
-    let real = orbe_ui::font(tree, node)
-        .filter(|_| size.is_finite() && size > 0.0)
-        .and_then(|path| textures.text_texture(path, text, size));
+    // Letters are drawn as fine as the picture shows them.
+    let fine = textures.density_for(size);
+    let path = orbe_ui::font(tree, node).unwrap_or_default();
+    let real = textures.text_texture(path, text, size * fine);
     if let Some(texture) = real {
         list.items.push(DrawItem {
             world,
             z,
             shape: Shape::Sprite {
-                size: Vec2::new(texture.width() as f32, texture.height() as f32),
+                size: Vec2::new(
+                    texture.width() as f32 / fine,
+                    texture.height() as f32 / fine,
+                ),
                 texture,
                 filter: Filter::Linear,
                 uv: FULL_UV,
@@ -370,7 +396,8 @@ fn label_lines(
         return whole();
     }
     let fs = orbe_ui::font_size(tree, node);
-    let font = orbe_ui::font(tree, node).and_then(|path| textures.text_metrics(path, &text, fs));
+    let path = orbe_ui::font(tree, node).unwrap_or_default();
+    let font = textures.text_metrics(path, &text, fs);
     // The built-in face is monospaced: six font pixels a character, ten a line. It has no
     // ellipsis of its own.
     let mut mark = match tree.property(node, "ellipsis_char") {
@@ -1631,6 +1658,34 @@ mod tests {
         let items = build_draw_list(&t).items;
         assert!(!items.is_empty());
         assert!(items.iter().all(|i| matches!(i.shape, Shape::Rect(_))));
+    }
+
+    #[test]
+    fn text_without_a_font_takes_the_plain_one_unless_it_asks_for_pixels() {
+        let font = crate::Font::from_bytes(nodalia_arco::UI[1].to_vec()).unwrap();
+        let mut textures = Textures::default();
+        textures.set_plain_font(font);
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Label").unwrap();
+        t.set_property(l, "text", Variant::Str("¡Señal!".into()))
+            .unwrap();
+        let smooth = |t: &SceneTree| {
+            let items = build_draw_list_with(t, &textures).items;
+            assert!(!items.is_empty());
+            items
+                .iter()
+                .all(|i| matches!(i.shape, Shape::Sprite { .. }))
+        };
+        assert!(smooth(&t));
+        assert_eq!(crate::font(&t, l), None);
+        t.set_property(l, "font", Variant::Str("res://missing.ttf".into()))
+            .unwrap();
+        assert!(smooth(&t), "a font that is not here");
+        t.set_property(l, "font", Variant::Str(crate::PIXEL_FONT.into()))
+            .unwrap();
+        assert!(!smooth(&t));
+        assert_eq!(crate::font(&t, l), None, "no file to load");
     }
 
     /// With `ORBE_TEST_FONT` set to a font file, a label with that font is one smooth sprite.

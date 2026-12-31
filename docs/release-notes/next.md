@@ -11,6 +11,10 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Modelos glTF.** Importa modelos de Relieve y de otras herramientas, y los recarga cuando cambian.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
+- **Más formas 3D.** Conos, anillos y prismas, junto a los cubos, esferas y cilindros.
+- **Menús y marcadores sobre los juegos 3D.** Los textos, botones y barras se dibujan encima de la escena, al jugar y en el juego exportado, y se colocan en el editor con el botón «Interfaz» de la vista.
+- **Textos con mejor letra.** Los textos sin fuente propia se dibujan suaves, con Nodalia Arco; con `font = "pixel"` vuelven a la letra de píxeles.
+- **Juegos nítidos en pantallas de alta resolución.** Con tarjeta gráfica, un juego usa todos los píxeles de la pantalla, también en ventanas grandes, sin cambiar lo que se ve ni dónde.
 - **Reflejos de la escena.** Los suelos pulidos, el metal y el agua reflejan lo que se ve en la imagen (se activa en `WorldEnvironment`).
 - **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
 - **Partículas nuevas.** El humo y el polvo se quedan atrás cuando su emisor se mueve, dejan estela, rebotan en el suelo, siguen a los atractores y cambian a lo largo de su vida con curvas. En 3D pueden mostrar una imagen o los fotogramas de una hoja.
@@ -40,6 +44,10 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **glTF models.** Models from Relieve and other tools are imported and reloaded when they change.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
+- **More 3D shapes.** Cones, rings and prisms, next to cubes, spheres and cylinders.
+- **Menus and scores over 3D games.** Texts, buttons and bars are drawn over the scene, while playing and in the exported game, and are laid out in the editor with the view's Interface button.
+- **Better letters.** Texts with no font of their own are drawn smooth, in Nodalia Arco; `font = "pixel"` brings back the pixel letters.
+- **Sharp games on high-resolution screens.** With a graphics card, a game uses every pixel of the screen, in large windows too, without changing what is seen or where.
 - **Reflections of the scene.** Polished floors, metal and water mirror what the picture shows (turned on in `WorldEnvironment`).
 - **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.
 - **New particles.** Smoke and dust stay behind when their emitter moves, leave trails, bounce off the floor, follow attractors and change along their life with curves. In 3D they can show a picture or the frames of a sheet.

@@ -15,8 +15,8 @@ use crate::view3d::{self, Orbit};
 const MAX_SIDE: u32 = 2048;
 
 /// What a picture was drawn for: the scene's revision, the images' generation, the size and the
-/// clear colour.
-pub type Key = (u64, u64, u32, u32, [u32; 4], Option<(u64, bool)>);
+/// clear colour with the density.
+pub type Key = (u64, u64, u32, u32, [u32; 5], Option<(u64, bool, bool)>);
 
 /// How a scene is looked at.
 #[derive(Clone, Copy)]
@@ -30,6 +30,8 @@ pub enum View<'a> {
         orbit: &'a Orbit,
         /// Whether the editor's camera is used even when the scene has one.
         free: bool,
+        /// Whether the scene's 2D nodes are drawn over it, as the game shows them.
+        over: bool,
     },
 }
 
@@ -42,6 +44,8 @@ pub struct Scene<'a> {
     pub models: &'a Models,
     pub generation: u64,
     pub view: View<'a>,
+    /// Pixels of the picture for each of the scene's.
+    pub density: f32,
 }
 
 /// A cached picture of the scene.
@@ -82,9 +86,14 @@ impl Viewport {
             models,
             generation,
             view,
+            density,
         } = scene;
         let width = width.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
         let height = height.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
+        let finest = MAX_SIDE as f32 / width.max(height) as f32;
+        let density = density.min(finest).max(1.0);
+        let fine = |side: u32| ((side as f32 * density).round() as u32).max(1);
+        let (across, down) = (fine(width), fine(height));
         let key = (
             revision,
             generation,
@@ -95,23 +104,34 @@ impl Viewport {
                 clear.g.to_bits(),
                 clear.b.to_bits(),
                 clear.a.to_bits(),
+                density.to_bits(),
             ],
             match view {
                 View::Flat => None,
-                View::Space { orbit, free } => Some((orbit.stamp(), free)),
+                View::Space { orbit, free, over } => Some((orbit.stamp(), free, over)),
             },
         );
         if self.drawn != Some(key) {
+            let list = || {
+                let mut textures = textures.clone();
+                textures.set_density(density);
+                build_draw_list_with(tree, &textures).magnified(width, height, density)
+            };
             let drawn = match view {
                 View::Flat => {
-                    let list = build_draw_list_with(tree, textures);
+                    let list = list();
                     let what = Subject::Flat(&list);
-                    self.screen.draw(ctx, what, width, height, clear)
+                    self.screen.draw(ctx, what, across, down, clear)
                 }
-                View::Space { orbit, free } => {
+                View::Space { orbit, free, over } => {
                     let scene = view3d::prepare_with(tree, models, orbit, free);
-                    let what = Subject::Space(&scene);
-                    self.screen.draw(ctx, what, width, height, clear)
+                    let list = if over { list() } else { Default::default() };
+                    let what = if list.items.is_empty() {
+                        Subject::Space(&scene)
+                    } else {
+                        Subject::Both(&scene, &list)
+                    };
+                    self.screen.draw(ctx, what, across, down, clear)
                 }
             };
             if !drawn {

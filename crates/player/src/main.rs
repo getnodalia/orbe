@@ -29,8 +29,10 @@ use std::sync::Arc;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
 const MAX_STEP: f64 = 0.1;
-/// Largest side of the picture, in pixels; a bigger window is drawn smaller and stretched.
+/// Largest side of the game's view, in its own pixels; a bigger window shows it stretched.
 const MAX_SIDE: u32 = 1600;
+/// Largest side of the picture a graphics card draws, in pixels.
+const FINEST: f32 = 4096.0;
 /// The colour behind the scene, linear.
 const CLEAR: Color = Color {
     r: 0.012,
@@ -431,18 +433,30 @@ impl Running {
         let scale = (MAX_SIDE as f32 / size.x.max(size.y).max(1.0)).min(1.0);
         let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);
         let h = ((size.y * scale) as u32).clamp(1, MAX_DIMENSION);
-        let tree = self.game.tree();
-        let camera = if is_space(tree) {
-            None
+        // A card draws every pixel of the screen; the processor draws only the game's own.
+        let long = w.max(h) as f32;
+        let density = if self.screen.device().is_some() {
+            let real = size.x.max(size.y) * ctx.pixels_per_point();
+            (real.min(FINEST) / long).max(1.0)
         } else {
-            orbe_render::scene_camera(tree, &self.content.textures)
+            1.0
         };
+        let fine = |side: u32| ((side as f32 * density).round() as u32).clamp(1, MAX_DIMENSION);
+        self.content.textures.set_density(density);
+        let tree = self.game.tree();
+        let camera = orbe_render::scene_camera(tree, &self.content.textures);
+        let list = build_draw_list_with(tree, &self.content.textures).magnified(w, h, density);
         if is_space(tree) {
             let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
-            self.screen.draw(ctx, Subject::Space(&scene), w, h, CLEAR);
+            let subject = if list.items.is_empty() {
+                Subject::Space(&scene)
+            } else {
+                Subject::Both(&scene, &list)
+            };
+            self.screen.draw(ctx, subject, fine(w), fine(h), CLEAR);
         } else {
-            let list = build_draw_list_with(tree, &self.content.textures);
-            self.screen.draw(ctx, Subject::Flat(&list), w, h, CLEAR);
+            self.screen
+                .draw(ctx, Subject::Flat(&list), fine(w), fine(h), CLEAR);
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(egui::Color32::BLACK))

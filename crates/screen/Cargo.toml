@@ -14,6 +14,7 @@ orbe-render = { path = "../render" }
 orbe-render3d = { path = "../render3d" }
 eframe = { version = "0.37", default-features = false, features = ["glow", "wayland", "wgpu", "x11"] }
 egui = "0.37"
+nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b" }
 
 [lints]
 workspace = true

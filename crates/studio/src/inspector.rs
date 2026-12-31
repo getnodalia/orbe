@@ -754,6 +754,9 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                             ("quad", "Rectangle"),
                             ("capsule", "Capsule"),
                             ("cylinder", "Cylinder"),
+                            ("cone", "Cone"),
+                            ("ring", "Ring"),
+                            ("prism", "Prism"),
                         ]),
                         Variant::Str(String::new()),
                     ),
@@ -780,6 +783,24 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         "Height",
                         between(0.001, 1.0e6, 0.01),
                         Variant::Float(2.0),
+                    ),
+                    spec(
+                        "inner_radius",
+                        "Inner radius",
+                        between(0.0, 1.0e6, 0.01),
+                        Variant::Float(0.5),
+                    ),
+                    spec(
+                        "outer_radius",
+                        "Outer radius",
+                        between(0.001, 1.0e6, 0.01),
+                        Variant::Float(1.0),
+                    ),
+                    spec(
+                        "ridge",
+                        "Ridge",
+                        between(0.0, 1.0, 0.01),
+                        Variant::Float(0.5),
                     ),
                     spec(
                         "shape_weights",
@@ -1458,13 +1479,21 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             "MeshInstance3D",
             "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time",
         ) => is_model_path(&text("mesh")) && !text("model_animation").is_empty(),
-        ("MeshInstance3D", "size") => {
-            !matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
-        }
+        ("MeshInstance3D", "size") => !matches!(
+            text("mesh").as_str(),
+            "sphere" | "capsule" | "cylinder" | "cone" | "ring"
+        ),
         ("MeshInstance3D", "radius") => {
-            matches!(text("mesh").as_str(), "sphere" | "capsule" | "cylinder")
+            matches!(
+                text("mesh").as_str(),
+                "sphere" | "capsule" | "cylinder" | "cone"
+            )
         }
-        ("MeshInstance3D", "height") => matches!(text("mesh").as_str(), "capsule" | "cylinder"),
+        ("MeshInstance3D", "height") => {
+            matches!(text("mesh").as_str(), "capsule" | "cylinder" | "cone")
+        }
+        ("MeshInstance3D", "inner_radius" | "outer_radius") => text("mesh") == "ring",
+        ("MeshInstance3D", "ridge") => text("mesh") == "prism",
         ("MeshInstance3D", "top_radius") => text("mesh") == "cylinder",
         _ => emitters::relevant(kind, key, tree, h) && physical::relevant(key, tree, h),
     }

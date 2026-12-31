@@ -693,7 +693,10 @@ fn dragging_in_the_view_turns_the_camera_and_never_edits_the_scene() {
     assert_eq!(s.editor.revision(), revision, "the scene did not");
     // The picture follows the camera.
     frame(&ctx, &mut s);
-    assert_eq!(s.viewport_key().unwrap().5, Some((s.orbit.stamp(), true)));
+    assert_eq!(
+        s.viewport_key().unwrap().5,
+        Some((s.orbit.stamp(), true, false))
+    );
 }
 
 #[test]
@@ -825,13 +828,68 @@ fn the_tool_decides_what_dragging_a_handle_does_and_choosing_one_never_edits() {
 }
 
 #[test]
+fn the_menus_of_a_scene_in_space_are_moved_over_it() {
+    let (ctx, mut s) = space_studio();
+    let mesh = s.editor.selection().unwrap();
+    frame(&ctx, &mut s);
+    let (_, free, over) = s.viewport_key().unwrap().5.unwrap();
+    assert!(free && !over, "no menus yet");
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("ColorRect"));
+    let menu = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty("size".into(), "vec2(80, 60)".into()));
+    let orbit = s.orbit;
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let (_, free, over) = s.viewport_key().unwrap().5.unwrap();
+    assert!(!free && over, "seen as in the game, with the menus over it");
+    // It is dragged on the plane of the screen, and the camera stays.
+    let place = |s: &Studio| s.editor.tree().property(menu, "position").cloned();
+    let before = place(&s);
+    let from = s.view_rect.unwrap().min + egui::vec2(40.0, 30.0);
+    frame_with(&ctx, &mut s, vec![pointer(from)]);
+    frame_with(&ctx, &mut s, vec![button(from, true)]);
+    for step in 1..=4 {
+        let to = from + egui::vec2(20.0 * step as f32, 10.0);
+        frame_with(&ctx, &mut s, vec![pointer(to)]);
+    }
+    let end = from + egui::vec2(80.0, 10.0);
+    frame_with(&ctx, &mut s, vec![button(end, false)]);
+    assert_ne!(place(&s), before);
+    assert_eq!(s.orbit, orbit);
+    // Picking what is in space goes back to it.
+    s.apply(Action::Select(mesh));
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let (_, free, over) = s.viewport_key().unwrap().5.unwrap();
+    assert!(free && !over);
+}
+
+#[test]
+fn a_running_game_in_space_shows_its_menus_and_they_are_pressed_where_they_are() {
+    let (ctx, mut s) = space_studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("Label"));
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(s.viewport_key().unwrap().5.unwrap().2);
+    let corner = s.view_rect.unwrap().min;
+    let at = orbe_math::Vec2::new(corner.x + 30.0, corner.y + 20.0);
+    let (_, world) = s.shown.as_ref().unwrap().under(at);
+    assert!(
+        (world.x - 30.0).abs() < 1.0 && (world.y - 20.0).abs() < 1.0,
+        "{world:?}"
+    );
+}
+
+#[test]
 fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
     let (ctx, mut s) = space_studio();
     s.apply(Action::Select(s.editor.tree().root()));
     s.apply(Action::Add("Camera3D"));
     s.apply(Action::Play);
     frame(&ctx, &mut s);
-    assert!(matches!(s.viewport_key(), Some(k) if k.5 == Some((s.orbit.stamp(), false))));
+    assert!(matches!(s.viewport_key(), Some(k) if k.5 == Some((s.orbit.stamp(), false, true))));
     let before = s.orbit;
     let from = egui::pos2(610.0, 430.0);
     frame_with(&ctx, &mut s, vec![pointer(from)]);

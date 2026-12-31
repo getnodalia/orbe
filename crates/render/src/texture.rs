@@ -24,7 +24,7 @@ pub struct Texture {
     texels: Vec<[f32; 4]>,
 }
 
-fn srgb_to_linear(byte: u8) -> f32 {
+pub(crate) fn srgb_to_linear(byte: u8) -> f32 {
     let c = f32::from(byte) / 255.0;
     if c <= 0.04045 {
         c / 12.92
@@ -219,9 +219,16 @@ type TextCache = BTreeMap<(String, String, u32), Arc<Texture>>;
 pub struct Textures {
     map: BTreeMap<String, Arc<Texture>>,
     fonts: BTreeMap<String, Font>,
+    /// The letters of text that names no font, or one that is not here.
+    plain: Option<Font>,
     /// Text already drawn, so a label that does not change is not filled again every frame.
     text: Arc<Mutex<TextCache>>,
+    /// Pixels of the picture for each of the scene's, when not one.
+    density: Option<f32>,
 }
+
+/// The `font` of text drawn with the built-in letters made of square pixels.
+pub const PIXEL_FONT: &str = "pixel";
 
 /// Most fonts one store may hold.
 pub const MAX_FONTS: usize = 256;
@@ -259,6 +266,36 @@ impl Textures {
         true
     }
 
+    /// Sets the font of text that names none, or names one that is not here. Without it such text
+    /// is drawn with the pixel letters, as text whose font is [`PIXEL_FONT`] always is.
+    pub fn set_plain_font(&mut self, font: Font) {
+        self.plain = Some(font);
+        if let Ok(mut cache) = self.text.lock() {
+            cache.clear();
+        }
+    }
+
+    /// The font of text that names `path`, which is empty when it names none.
+    fn face(&self, path: &str) -> Option<&Font> {
+        if path == PIXEL_FONT {
+            return None;
+        }
+        self.fonts.get(path).or(self.plain.as_ref())
+    }
+
+    /// Says how many pixels of the picture each of the scene's takes (see
+    /// [`crate::DrawList::magnified`]), so that letters are drawn that fine.
+    pub fn set_density(&mut self, density: f32) {
+        self.density = (density.is_finite() && density > 0.0).then_some(density);
+    }
+
+    /// How fine letters of `size` are drawn.
+    pub(crate) fn density_for(&self, size: f32) -> f32 {
+        self.density
+            .filter(|d| size * d <= crate::MAX_FONT_PIXELS)
+            .unwrap_or(1.0)
+    }
+
     /// Whether a font is stored at `path`.
     pub fn has_font(&self, path: &str) -> bool {
         self.fonts.contains_key(path)
@@ -267,7 +304,7 @@ impl Textures {
     /// `text` drawn with the font at `path` at `px` pixels per em, as a white texture whose alpha
     /// is the glyph coverage. `None` when there is no such font or nothing to draw.
     pub fn text_texture(&self, path: &str, text: &str, px: f32) -> Option<Arc<Texture>> {
-        let font = self.fonts.get(path)?;
+        let font = self.face(path)?;
         let key = (path.to_string(), text.to_string(), px.to_bits());
         if let Some(hit) = self.text.lock().ok().and_then(|c| c.get(&key).cloned()) {
             return Some(hit);
@@ -285,7 +322,7 @@ impl Textures {
 
     /// The advance of each character of `text` and the line height of the font at `path`.
     pub fn text_metrics(&self, path: &str, text: &str, px: f32) -> Option<(Vec<(char, f32)>, f32)> {
-        self.fonts.get(path)?.metrics(text, px)
+        self.face(path)?.metrics(text, px)
     }
 
     /// The path and size in pixels of every texture.

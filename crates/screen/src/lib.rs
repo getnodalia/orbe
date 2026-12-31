@@ -9,9 +9,10 @@ use eframe::egui_wgpu::RenderState;
 use egui::{ColorImage, Context, TextureHandle, TextureId, TextureOptions};
 use orbe_gpu::{Gpu, Picture, Renderer, Subject};
 use orbe_math::Color;
-use orbe_render::Image;
+use orbe_render::{Font, Image, Textures};
 use std::cell::Cell;
 use std::rc::Rc;
+use std::sync::OnceLock;
 
 /// Opens a window titled `title` with the graphics `choice` asks for, and OpenGL when they cannot
 /// be used. `create` is called once.
@@ -181,17 +182,29 @@ impl Screen {
         height: u32,
         clear: Color,
     ) -> Option<Image> {
+        if let Subject::Both(scene, list) = subject {
+            let mut image = self.image(Subject::Space(scene), width, height, clear)?;
+            let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+            if let Some(over) = self.image(Subject::Flat(list), width, height, nothing) {
+                image.lay(&over);
+            }
+            return Some(image);
+        }
         let on_card = self.device().and_then(|gpu| {
             match subject {
                 Subject::Flat(list) => gpu.render(list, width, height, clear),
-                Subject::Space(scene) => gpu.render3d(scene, width, height, clear),
+                Subject::Space(scene) | Subject::Both(scene, _) => {
+                    gpu.render3d(scene, width, height, clear)
+                }
             }
             .ok()
         });
         on_card.or_else(|| {
             match subject {
                 Subject::Flat(list) => orbe_render::render(list, width, height, clear),
-                Subject::Space(scene) => orbe_render3d::render3d(scene, width, height, clear),
+                Subject::Space(scene) | Subject::Both(scene, _) => {
+                    orbe_render3d::render3d(scene, width, height, clear)
+                }
             }
             .ok()
         })
@@ -216,6 +229,18 @@ impl Drop for Screen {
             window.renderer.write().free_texture(name);
         }
     }
+}
+
+/// An empty store of images and fonts whose plain letters are Nodalia Arco.
+pub fn textures() -> Textures {
+    static PLAIN: OnceLock<Option<Font>> = OnceLock::new();
+    let [_, medium, ..] = nodalia_arco::UI;
+    let plain = PLAIN.get_or_init(|| Font::from_bytes(medium.to_vec()).ok());
+    let mut textures = Textures::new();
+    if let Some(font) = plain {
+        textures.set_plain_font(font.clone());
+    }
+    textures
 }
 
 #[cfg(test)]
@@ -243,6 +268,25 @@ mod tests {
         assert_eq!(screen.picture().unwrap().size, egui::vec2(32.0, 24.0));
         assert!(!screen.draw(&ctx, Subject::Flat(&list()), 0, 24, CLEAR));
         assert!(screen.picture().is_some(), "the last picture stays");
+    }
+
+    #[test]
+    fn menus_are_laid_over_a_scene_in_space() {
+        let mut screen = Screen::new(Renderer::Cpu, None);
+        let mut menus = list();
+        menus.items.push(orbe_render::DrawItem {
+            world: orbe_math::Transform2D::default(),
+            z: 0,
+            shape: orbe_render::Shape::Rect(orbe_math::Vec2::new(8.0, 24.0)),
+            color: Color::new(1.0, 0.0, 0.0, 1.0),
+            fixed: true,
+        });
+        let scene = orbe_render3d::Scene3d::default();
+        let bare = screen.image(Subject::Space(&scene), 32, 24, CLEAR).unwrap();
+        let both = Subject::Both(&scene, &menus);
+        let shown = screen.image(both, 32, 24, CLEAR).unwrap();
+        assert_eq!(shown.pixel(4, 12), Some([255, 0, 0, 255]));
+        assert_eq!(shown.pixel(20, 12), bare.pixel(20, 12));
     }
 
     #[test]

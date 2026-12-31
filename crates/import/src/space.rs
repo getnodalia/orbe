@@ -463,6 +463,16 @@ fn mesh_values(mesh: &SubResource) -> Values {
             ("top_radius", of("top_radius", 0.5)),
             ("height", of("height", 2.0)),
         ],
+        "TorusMesh" => vec![
+            named("ring"),
+            ("inner_radius", of("inner_radius", 0.5)),
+            ("outer_radius", of("outer_radius", 1.0)),
+        ],
+        "PrismMesh" => vec![
+            named("prism"),
+            ("size", or(mesh, "size", Variant::Vec3(Vec3::ONE))),
+            ("ridge", of("left_to_right", 0.5)),
+        ],
         _ => Vec::new(),
     }
 }
@@ -710,12 +720,16 @@ mod tests {
              [sub_resource type=\"StandardMaterial3D\" id=\"steel\"]\nmetallic = 1.0\nroughness = 0.2\n\
              [sub_resource type=\"CylinderMesh\" id=\"cone\"]\nmaterial = SubResource(\"red\")\ntop_radius = 0.0\n\
              [sub_resource type=\"PlaneMesh\" id=\"floor\"]\nsize = Vector2(8, 6)\n\
-             [sub_resource type=\"TorusMesh\" id=\"ring\"]\n\
+             [sub_resource type=\"TorusMesh\" id=\"ring\"]\nouter_radius = 2.0\n\
+             [sub_resource type=\"PrismMesh\" id=\"roof\"]\nleft_to_right = 0.25\n\
+             [sub_resource type=\"RibbonTrailMesh\" id=\"ribbon\"]\n\
              [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"Ball\" type=\"RigidBody3D\" parent=\".\"]\nphysics_material_override = SubResource(\"rubber\")\n\
              [node name=\"Cone\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"cone\")\n\
              [node name=\"Floor\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"floor\")\nsurface_material_override/0 = SubResource(\"steel\")\n\
              [node name=\"Ring\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"ring\")\n\
+             [node name=\"Roof\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"roof\")\n\
+             [node name=\"Ribbon\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"ribbon\")\n\
              [node name=\"Sun\" type=\"DirectionalLight3D\" parent=\".\"]\nlight_energy = 2.0\nlight_color = Color(1, 1, 0, 1)\n",
         );
         let float = |n: f64| Some(Variant::Float(n));
@@ -730,7 +744,12 @@ mod tests {
         assert_eq!(got(&t, "Cone", "albedo"), Some(Variant::Color(warm)));
         assert_eq!(vector(&t, "Floor", "size"), Vec3::new(8.0, 0.0, 6.0));
         assert_eq!(got(&t, "Floor", "metallic"), float(1.0));
-        assert!(matches!(got(&t, "Ring", "mesh"), Some(Variant::Dict(_))));
+        assert_eq!(got(&t, "Ring", "mesh"), Some(text("ring")));
+        assert_eq!(got(&t, "Ring", "inner_radius"), float(0.5));
+        assert_eq!(got(&t, "Ring", "outer_radius"), float(2.0));
+        assert_eq!(got(&t, "Roof", "mesh"), Some(text("prism")));
+        assert_eq!(got(&t, "Roof", "ridge"), float(0.25));
+        assert!(matches!(got(&t, "Ribbon", "mesh"), Some(Variant::Dict(_))));
         assert_eq!(got(&t, "Sun", "energy"), float(2.0));
         assert_eq!(got(&t, "Sun", "light_color"), None);
     }

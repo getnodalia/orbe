@@ -38,6 +38,7 @@ mod boxing;
 mod debug;
 pub(crate) mod files;
 mod groups;
+mod menus;
 pub(crate) mod outline;
 mod output;
 pub(crate) mod pieces;
@@ -283,6 +284,10 @@ pub struct Studio {
     pub(crate) orbit: Orbit,
     /// Whether the camera has been pointed at the 3D scene being shown.
     space_framed: bool,
+    /// Whether the menus of a scene in space are laid out in the view, instead of its space, and
+    /// the node that was picked when that was last decided.
+    menus: bool,
+    menus_for: Option<Handle<Node>>,
     /// The 3D scene as of an editor revision, for picking and outlining.
     space_scene: Option<((u64, u64), orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
     /// The game's settings: those of the project file above the open scene, or the defaults.
@@ -425,6 +430,8 @@ impl Studio {
             draft: crate::project_page::Draft::default(),
             orbit: Orbit::default(),
             space_framed: false,
+            menus: false,
+            menus_for: None,
             space_scene: None,
             name_buf: String::new(),
             clipboard: None,
@@ -2422,7 +2429,14 @@ impl Studio {
                             }
                         }
                         ui.add_space(6.0);
-                        if !writing && self.play.is_none() && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
+                        let both = !writing && self.play.is_none() && self.follow_menus();
+                        if both {
+                            let on = self.menus;
+                            if glyph::button(ui, look, "layers", &tr("Interface"), "", true, on).clicked() {
+                                self.menus = !on;
+                            }
+                        }
+                        if !writing && self.play.is_none() && !(both && self.menus) && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
                             ui.label(
                                 RichText::new(tr(if self.painting_grid().is_some() {
                                     "Drag to paint, right-drag to turn, scroll to zoom"
@@ -2468,7 +2482,7 @@ impl Studio {
                         size.y = (size.y - strip - ui.spacing().item_spacing.y).max(1.0);
                     }
                     let ppp = ui.ctx().pixels_per_point();
-                    let (w, h) = ((size.x * ppp) as u32, (size.y * ppp) as u32);
+                    let (w, h) = (size.x as u32, size.y as u32);
                     let c = p.surface_sunken;
                     let linear = |v: u8| {
                         let s = f32::from(v) / 255.0;
@@ -2518,9 +2532,12 @@ impl Studio {
                     let camera = orbe_render::scene_camera(tree, textures);
                     let ctx = ui.ctx().clone();
                     let generation = self.assets.generation();
-                    let space = view3d::is_space(tree);
+                    let in_space = view3d::is_space(tree);
+                    // The menus of a scene in space are laid out as on a plane, over its picture.
+                    let menus = in_space && !playing && self.menus;
+                    let space = in_space && !menus;
                     if !space {
-                        self.space_framed = false;
+                        self.space_framed &= in_space;
                     } else if !self.space_framed {
                         // Framed again once the models have arrived.
                         self.space_framed = !self.assets.loading();
@@ -2534,14 +2551,16 @@ impl Studio {
                         textures,
                         models: self.assets.models(),
                         generation,
-                        view: if space {
+                        view: if in_space {
                             View::Space {
                                 orbit: &self.orbit,
-                                free: !playing,
+                                free: !playing && !menus,
+                                over: playing || menus,
                             }
                         } else {
                             View::Flat
                         },
+                        density: ppp,
                     };
                     let started = Instant::now();
                     let picture = self.viewport.picture(&ctx, scene, w, h, clear);
@@ -2559,7 +2578,7 @@ impl Studio {
                     self.shown = Some(orbe_render::Shown {
                         corner: Vec2::new(response.rect.min.x, response.rect.min.y),
                         scale: scale_of(size, w),
-                        camera: camera.filter(|_| !space),
+                        camera: camera.filter(|_| playing || !space),
                         size: (w, h),
                     });
                     play::hold_keyboard(&response, playing);

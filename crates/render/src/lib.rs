@@ -15,7 +15,7 @@
 //!
 //! Scene properties read: `position`, `rotation` (radians), `scale`, `z_index` (relative to the
 //! parent), `visible` and `modulate` on every node (they inherit down the tree); `size` and
-//! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `width`, `closed` and `color` on `Line2D`; `text`, `font_size` (the height of eight font pixels, default 16) and `color` on `Label`, drawn with the font named by `font` (a path in the [`Textures`] store) at `font_size` pixels per em, smoothed, or with a built-in pixel font when there is none; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
+//! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `width`, `closed` and `color` on `Line2D`; `text`, `font_size` (the height of eight font pixels, default 16) and `color` on `Label`, drawn with the font named by `font` (a path in the [`Textures`] store) at `font_size` pixels per em, smoothed, or with the store's plain font when there is none, or with built-in pixel letters when that is not set either or `font` is `pixel`; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
 //! `centered`, `texture_filter` (`"nearest"` or `"linear"`) and `color` on `Sprite2D`; `position`
 //! and `zoom` on `Camera2D`. The CPU rasteriser draws sprites; the GPU backend does not yet.
 
@@ -45,7 +45,11 @@ pub use lights::{Light, Lighting, MAX_LIGHTS, MAX_WALLS, PLAIN_RADIUS};
 pub use mesh::{
     build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
 };
-pub use orbe_ui::font;
+
+/// The font file a control's text is drawn with; `None` when it has none of its own.
+pub fn font(tree: &orbe_scene::SceneTree, h: orbe_core::Handle<orbe_scene::Node>) -> Option<&str> {
+    orbe_ui::font(tree, h).filter(|path| *path != PIXEL_FONT)
+}
 pub use pick::{
     bare_guides, guide, guides, image_delta_to_world, image_to_world, outline, parent_world, pick,
     scene_camera, world_to_image, world_transform, Guide, Shown,
@@ -54,4 +58,4 @@ pub use pictures::{picture_paths, PICTURE_KEYS};
 pub use raster::{check_size, render, srgb_byte, Image, RenderError, MAX_DIMENSION, MAX_PIXELS};
 pub use share::{share, workers};
 pub use text::{measure as measure_text, runs as text_runs, MAX_LABEL_CHARS};
-pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES};
+pub use texture::{Filter, Texture, Textures, MAX_FONTS, MAX_TEXTURES, PIXEL_FONT};

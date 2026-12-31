@@ -543,6 +543,54 @@ fn a_picture_left_on_the_card_is_the_one_that_is_read_back() {
 }
 
 #[test]
+fn menus_lie_over_a_scene_as_the_processor_lays_them() {
+    use orbe_render::{DrawItem, DrawList, Shape};
+    let Some(gpu) = gpu() else { return };
+    let mut lit = scene();
+    lit.environment.glow = Some(orbe_render3d::Glow {
+        intensity: 0.8,
+        threshold: 0.4,
+    });
+    let bar = |x: f32, color| DrawItem {
+        world: orbe_math::Transform2D::from_rotation_scale_origin(
+            0.0,
+            orbe_math::Vec2::ONE,
+            orbe_math::Vec2::new(x, 10.0),
+        ),
+        z: 0,
+        shape: Shape::Rect(orbe_math::Vec2::new(40.0, 90.0)),
+        color,
+        fixed: true,
+    };
+    let list = DrawList {
+        items: vec![
+            bar(10.0, Color::new(1.0, 1.0, 1.0, 1.0)),
+            bar(60.0, Color::new(1.0, 0.2, 0.1, 0.5)),
+        ],
+        ..DrawList::default()
+    };
+    let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+    // Over a see-through backdrop too.
+    for clear in [CLEAR, nothing] {
+        let mut expected = gpu.render3d(&lit, 160, 120, clear).unwrap();
+        expected.lay(&orbe_render::render(&list, 160, 120, nothing).unwrap());
+        let mut onto = None;
+        let both = orbe_gpu::Subject::Both(&lit, &list);
+        gpu.draw_onto(both, 160, 120, clear, &mut onto).unwrap();
+        let shown = gpu.read(onto.as_ref().unwrap()).unwrap();
+        // What stays on the card has its colours multiplied by how opaque they are.
+        let multiplied = expected.pixels().as_chunks::<4>().0.iter().flat_map(|p| {
+            let by = |c: u8| (f32::from(c) * f32::from(p[3]) / 255.0 + 0.5) as u8;
+            [by(p[0]), by(p[1]), by(p[2]), p[3]]
+        });
+        let expected = Image::from_rgba(160, 120, multiplied.collect()).unwrap();
+        let worst = apart(&expected, &shown);
+        assert!(worst <= 4, "{clear:?}: {worst}");
+        assert_eq!(shown.pixel(20, 40), Some([255; 4]), "nothing glows over it");
+    }
+}
+
+#[test]
 fn reflections_of_the_scene_match_the_processor() {
     let Some(gpu) = gpu() else { return };
     let mut scene = scene();

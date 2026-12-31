@@ -181,6 +181,7 @@ Colours over life	寿命中の色
 Columns	列
 Combine	結合
 Combine-Replace	結合して置換
+Cone	円錐
 Cone (Local)	円錐（ローカル）
 ConeJoint	ConeJoint
 Conform to controller	コントローラーに合わせる
@@ -599,6 +600,7 @@ Position	位置
 Preferences	環境設定
 Pressed by sliding in	スライドして入ると押す
 Pressed texture	押下時のテクスチャ
+Prism	角柱
 Project	プロジェクト
 Project name	プロジェクト名
 Project settings	プロジェクト設定
@@ -645,6 +647,7 @@ Reset	リセット
 Resources	リソース
 Restore	復元
 Reverse Lifetime	寿命を逆転
+Ridge	稜線
 Right	右
 Right Hand	右手
 Right Wide	右（幅いっぱい）

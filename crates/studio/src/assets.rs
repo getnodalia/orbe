@@ -248,7 +248,7 @@ impl Assets {
                 }
             });
         Assets {
-            textures: Textures::new(),
+            textures: orbe_screen::textures(),
             models: Models::default(),
             watched: BTreeMap::new(),
             looked: Instant::now(),
@@ -283,7 +283,7 @@ impl Assets {
             self.folder = folder;
             self.root = root;
             self.epoch += 1;
-            self.textures = Textures::new();
+            self.textures = orbe_screen::textures();
             self.models = Models::default();
             self.watched.clear();
             self.seen.clear();

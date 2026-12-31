@@ -16,7 +16,8 @@ const SHRINK: u32 = 4;
 /// The processor's version of this is `orbe_render3d`'s bloom and `orbe_render::srgb_byte`.
 const SHADER: &str = r#"
 struct Look {
-    // The strength of the glow, what it starts at, and whether the backdrop is left out of it.
+    // The strength of the glow, what it starts at, whether the backdrop is left out of it and
+    // whether something lies over the picture.
     glow: vec4<f32>,
     // The backdrop's stored bytes.
     backdrop: vec4<f32>,
@@ -24,6 +25,7 @@ struct Look {
 @group(0) @binding(0) var source: texture_2d<f32>;
 @group(0) @binding(1) var light: texture_2d<f32>;
 @group(0) @binding(2) var<uniform> look: Look;
+@group(0) @binding(3) var over: texture_2d<f32>;
 
 @vertex
 fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
@@ -114,6 +116,16 @@ fn finish(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> {
         color = min(color + add, vec3<f32>(1.0));
         alpha = max(alpha, min(max(add.r, max(add.g, add.b)), 1.0));
     }
+    if (look.glow.w > 0.5) {
+        let top = textureLoad(over, vec2<i32>(p.xy), 0);
+        if (top.a > 0.0) {
+            let above = min(top.a, 1.0);
+            let left = alpha * (1.0 - above);
+            alpha = above + left;
+            let sum = clamp(top.rgb, vec3<f32>(0.0), vec3<f32>(1.0)) + color * left;
+            color = min(sum / alpha, vec3<f32>(1.0));
+        }
+    }
     // Windows blend stored bytes, already multiplied by how opaque they are.
     return vec4<f32>(encoded(color) * alpha, alpha);
 }
@@ -175,6 +187,8 @@ pub enum Subject<'a> {
     Flat(&'a DrawList),
     /// A scene in space.
     Space(&'a Scene3d),
+    /// A scene in space with a 2D draw list over it: a game and its menus.
+    Both(&'a Scene3d, &'a DrawList),
 }
 
 /// A finished picture on the card, as the bytes a screen shows.
@@ -208,7 +222,18 @@ impl Gpu {
         onto: &mut Option<Picture>,
     ) -> Result<bool, GpuError> {
         self.guarded(|| {
+            let mut over = None;
             let (drawn, glow) = match subject {
+                Subject::Both(scene, list) => {
+                    let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+                    let menus = self.draw2d(list, width, height, nothing)?;
+                    self.queue.submit(Some(menus.encoder.finish()));
+                    over = Some(menus.texture);
+                    (
+                        self.draw3d(scene, width, height, clear)?,
+                        glow_of(&scene.environment, clear),
+                    )
+                }
                 Subject::Flat(list) => (self.draw2d(list, width, height, clear)?, None),
                 Subject::Space(scene) => (
                     self.draw3d(scene, width, height, clear)?,
@@ -220,7 +245,7 @@ impl Gpu {
                 *onto = Some(self.blank(width, height));
             }
             if let Some(picture) = onto {
-                self.finish(drawn, glow, picture);
+                self.finish(drawn, glow, over, picture);
             }
             Ok(fresh)
         })
@@ -293,6 +318,7 @@ impl Gpu {
         &self,
         drawn: Drawn,
         glow: Option<(orbe_render3d::Glow, Option<[u8; 4]>)>,
+        over: Option<wgpu::Texture>,
         picture: &Picture,
     ) {
         use wgpu::BindingResource::TextureView;
@@ -310,6 +336,10 @@ impl Gpu {
                 *slot = v;
             }
         }
+        if let (Some(_), Some(slot)) = (&over, look.get_mut(3)) {
+            *slot = 1.0;
+        }
+        let over = over.map(|t| t.create_view(&wgpu::TextureViewDescriptor::default()));
         let data: Vec<u8> = look.iter().flat_map(|f| f.to_le_bytes()).collect();
         let look = self.filled("orbe present", &data, wgpu::BufferUsages::UNIFORM);
         let small = glow.is_some().then(|| {
@@ -334,6 +364,7 @@ impl Gpu {
             (0, TextureView(&source)),
             (1, TextureView(light)),
             (2, look.as_entire_binding()),
+            (3, TextureView(over.as_ref().unwrap_or(&source))),
         ];
         self.pass(&mut encoder, &steps.finish, &inputs, &picture.view);
         self.queue.submit(Some(encoder.finish()));

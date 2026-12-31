@@ -56,7 +56,8 @@ fn advances(
     text: &str,
 ) -> (Vec<f32>, bool) {
     let fs = orbe_ui::font_size(tree, h);
-    let real = orbe_ui::font(tree, h).and_then(|path| textures.text_metrics(path, text, fs));
+    let path = orbe_ui::font(tree, h).unwrap_or_default();
+    let real = textures.text_metrics(path, text, fs);
     let known = real.is_some();
     let widths: HashMap<char, f32> = real.map(|r| r.0.into_iter().collect()).unwrap_or_default();
     let advances = text
@@ -342,9 +343,10 @@ impl Painter<'_> {
     /// [`Self::text_in`] with letters that lean right by `lean` of their height, as italics do.
     fn text_leaning(&mut self, x: f32, top: f32, band: f32, text: &str, c: Color, lean: f32) {
         let fs = self.font_size();
-        let (_, real) = self.advances(text);
+        let path = orbe_ui::font(self.tree, self.at.node).unwrap_or_default();
         // A real font's picture has room above and below its letters; the built-in one does not.
-        let height = if real { fs * 1.25 } else { fs * 0.875 };
+        let line = self.textures.text_metrics(path, "", fs);
+        let height = line.map_or(fs * 0.875, |(_, line)| line);
         let world = moved(self.at.world, x, top + (band - height) / 2.0).then(Transform2D {
             x: Vec2::new(1.0, 0.0),
             y: Vec2::new(-lean, 1.0),

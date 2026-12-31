@@ -200,6 +200,15 @@ fn shape_of(tree: &SceneTree, h: Handle<Node>) -> Option<Shape> {
             let top = float(tree, h, "top_radius").unwrap_or(radius);
             Shape::Cylinder(top, radius, height)
         }
+        "cone" => Shape::Cylinder(0.0, radius, height),
+        "ring" => Shape::Ring(
+            float(tree, h, "inner_radius").unwrap_or(0.5),
+            float(tree, h, "outer_radius").unwrap_or(1.0),
+        ),
+        "prism" => Shape::Prism(
+            vector(tree, h, "size").unwrap_or(Vec3::ONE),
+            float(tree, h, "ridge").unwrap_or(0.5),
+        ),
         _ => return None,
     })
 }
