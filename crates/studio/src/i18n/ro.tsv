@@ -321,6 +321,7 @@ End to Begin	Sfârșit până la început
 Ends slowly	Se termină lent
 Energy	Energie
 Engine	Motor
+Engine and gears	Motor și trepte
 Enter is pressed in this field	Se apasă Enter în acest câmp
 Environment	Mediu
 Eraser (X)	Radieră (X)
@@ -354,6 +355,7 @@ Fill (F)	Umple (F)
 Fill and expand	Umple și extinde
 Filmic	Cinematografică
 Filter	Filtru
+Final drive	Transmisie finală
 Fine	Fin
 Finer	Mai fin
 Finest	Cel mai fin
@@ -405,6 +407,7 @@ Functions	Funcții
 Functions under way	Funcții în curs
 Game	Joc
 Game view	Vizualizarea jocului
+Gears	Trepte
 General	General
 Give the layer a texture or a colour in the inspector	Dă stratului o textură sau o culoare în inspector
 Give the signal and the function a name	Dă un nume semnalului și funcției
@@ -447,6 +450,7 @@ Humanoid	Umanoid
 I-Beam	Cursor de text
 Icon	Pictogramă
 Idle	Inactiv
+Idle rpm	Turație la ralanti
 Ignore	Ignoră
 Ignore Size	Ignoră dimensiunea
 Ignores the light	Ignoră lumina
@@ -765,6 +769,7 @@ Reserve	Rezervă
 Reset	Resetează
 Resources	Resurse
 Restore	Restaurează
+Reverse	Marșarier
 Reverse Lifetime	Durată de viață inversă
 Ridge	Creastă
 Right	Dreapta
@@ -776,6 +781,7 @@ Right margin	Margine dreaptă
 Right to Left	De la dreapta la stânga
 Right-to-Left	Dreapta-stânga
 Ring	Inel
+Rolling drag	Rezistență la rulare
 Rotation	Rotație
 Rotation Only	Doar rotație
 Roughness	Rugozitate
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Face gamepadurile, sau unul dintre ele, să v
 Shape	Formă
 Shape keys	Chei de formă
 Sharp	Ascuțit
+Shift time	Timp de schimbare
 Show	Arată
 Show Active Only	Arată doar cele active
 Show Always	Arată întotdeauna
@@ -842,6 +849,7 @@ Single	Simplu
 Size	Dimensiune
 Size at the end	Dimensiune la sfârșit
 Size over life	Dimensiune pe durata vieții
+Skid marks	Urme de frânare
 Skip parent	Sari peste părinte
 Sky Only	Doar cer
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Colțurile de sus
 Top edge	Margine superioară
 Top margin	Margine superioară
 Top radius	Rază superioară
+Top rpm	Turație maximă
 Top to Bottom	De sus în jos
+Torque	Cuplu
 Touch button	Buton tactil
 TouchScreen Only	Doar ecran tactil
 Trail	Dâră
@@ -1007,6 +1017,7 @@ Transform	Transformare
 Translations	Traduceri
 Transparency	Transparență
 Travel	Cursă
+Tread	Lățimea anvelopei
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele

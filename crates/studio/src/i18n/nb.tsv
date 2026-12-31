@@ -321,6 +321,7 @@ End to Begin	Slutt til start
 Ends slowly	Slutter langsomt
 Energy	Energi
 Engine	Motor
+Engine and gears	Motor og gir
 Enter is pressed in this field	Enter trykkes i dette feltet
 Environment	Miljø
 Eraser (X)	Viskelær (X)
@@ -354,6 +355,7 @@ Fill (F)	Fyll (F)
 Fill and expand	Fyll og utvid
 Filmic	Filmatisk
 Filter	Filter
+Final drive	Sluttgir
 Fine	Fin
 Finer	Finere
 Finest	Finest
@@ -405,6 +407,7 @@ Functions	Funksjoner
 Functions under way	Funksjoner i gang
 Game	Spill
 Game view	Spillvisning
+Gears	Gir
 General	Generelt
 Give the layer a texture or a colour in the inspector	Gi laget en tekstur eller farge i inspektøren
 Give the signal and the function a name	Gi signalet og funksjonen et navn
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	I-stråle
 Icon	Ikon
 Idle	Inaktiv
+Idle rpm	Tomgang
 Ignore	Ignorer
 Ignore Size	Ignorer størrelse
 Ignores the light	Ignorerer lyset
@@ -765,6 +769,7 @@ Reserve	Reserver
 Reset	Tilbakestill
 Resources	Ressurser
 Restore	Gjenopprett
+Reverse	Revers
 Reverse Lifetime	Omvendt levetid
 Ridge	Møne
 Right	Høyre
@@ -776,6 +781,7 @@ Right margin	Høyre marg
 Right to Left	Høyre til venstre
 Right-to-Left	Høyre-til-venstre
 Ring	Ring
+Rolling drag	Rullemotstand
 Rotation	Rotasjon
 Rotation Only	Bare rotasjon
 Roughness	Ruhet
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Får kontrollerne, eller én av dem, til å v
 Shape	Form
 Shape keys	Formnøkler
 Sharp	Skarp
+Shift time	Girskiftetid
 Show	Vis
 Show Active Only	Vis bare aktive
 Show Always	Vis alltid
@@ -842,6 +849,7 @@ Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til slutt
 Size over life	Størrelse gjennom levetiden
+Skid marks	Bremsespor
 Skip parent	Hopp over forelder
 Sky Only	Bare himmel
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Øvre hjørner
 Top edge	Øvre kant
 Top margin	Øvre marg
 Top radius	Øvre radius
+Top rpm	Maks. turtall
 Top to Bottom	Topp til bunn
+Torque	Dreiemoment
 Touch button	Berøringsknapp
 TouchScreen Only	Bare berøringsskjerm
 Trail	Spor
@@ -1007,6 +1017,7 @@ Transform	Transformer
 Translations	Oversettelser
 Transparency	Gjennomsiktighet
 Travel	Vandring
+Tread	Dekkbredde
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord

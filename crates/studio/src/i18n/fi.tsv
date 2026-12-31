@@ -321,6 +321,7 @@ End to Begin	Lopusta alkuun
 Ends slowly	Päättyy hitaasti
 Energy	Energia
 Engine	Moottori
+Engine and gears	Moottori ja vaihteet
 Enter is pressed in this field	Enter painettu tässä kentässä
 Environment	Ympäristö
 Eraser (X)	Pyyhekumi (X)
@@ -354,6 +355,7 @@ Fill (F)	Täyttö (F)
 Fill and expand	Täytä ja laajenna
 Filmic	Elokuvamainen
 Filter	Suodatin
+Final drive	Loppuvälitys
 Fine	Hieno
 Finer	Hienompi
 Finest	Hienoin
@@ -405,6 +407,7 @@ Functions	Funktiot
 Functions under way	Käynnissä olevat funktiot
 Game	Peli
 Game view	Pelinäkymä
+Gears	Vaihteet
 General	Yleiset
 Give the layer a texture or a colour in the inspector	Anna tasolle tekstuuri tai väri tarkastajassa
 Give the signal and the function a name	Anna signaalille ja funktiolle nimi
@@ -447,6 +450,7 @@ Humanoid	Ihmismäinen
 I-Beam	I-palkki
 Icon	Kuvake
 Idle	Lepotila
+Idle rpm	Tyhjäkäynti
 Ignore	Ohita
 Ignore Size	Ohita koko
 Ignores the light	Ohittaa valon
@@ -765,6 +769,7 @@ Reserve	Varaa
 Reset	Palauta
 Resources	Resurssit
 Restore	Palauta
+Reverse	Peruutus
 Reverse Lifetime	Käänteinen elinikä
 Ridge	Harja
 Right	Oikea
@@ -776,6 +781,7 @@ Right margin	Oikea reuna
 Right to Left	Oikealta vasemmalle
 Right-to-Left	Oikealta vasemmalle
 Ring	Rengas
+Rolling drag	Vierintävastus
 Rotation	Kierto
 Rotation Only	Vain kierto
 Roughness	Karheus
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Värisyttää ohjaimia tai yhtä niistä
 Shape	Muoto
 Shape keys	Muotoavaimet
 Sharp	Terävä
+Shift time	Vaihtoaika
 Show	Näytä
 Show Active Only	Näytä vain aktiiviset
 Show Always	Näytä aina
@@ -842,6 +849,7 @@ Single	Yksittäinen
 Size	Koko
 Size at the end	Koko lopussa
 Size over life	Koko eliniän aikana
+Skid marks	Jarrutusjäljet
 Skip parent	Ohita vanhempi
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Yläkulmat
 Top edge	Yläreuna
 Top margin	Yläreuna
 Top radius	Yläsäde
+Top rpm	Enimmäiskierrokset
 Top to Bottom	Ylhäältä alas
+Torque	Vääntö
 Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
 Trail	Vana
@@ -1007,6 +1017,7 @@ Transform	Muunnos
 Translations	Käännökset
 Transparency	Läpinäkyvyys
 Travel	Liikevara
+Tread	Renkaan leveys
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat

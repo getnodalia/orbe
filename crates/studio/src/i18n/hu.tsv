@@ -321,6 +321,7 @@ End to Begin	A végétől az elejéig
 Ends slowly	Lassan ér véget
 Energy	Energia
 Engine	Motor
+Engine and gears	Motor és fokozatok
 Enter is pressed in this field	Az Enter le lett nyomva ebben a mezőben
 Environment	Környezet
 Eraser (X)	Radír (X)
@@ -354,6 +355,7 @@ Fill (F)	Kitöltés (F)
 Fill and expand	Kitöltés és kibontás
 Filmic	Filmes
 Filter	Szűrő
+Final drive	Végáttétel
 Fine	Finom
 Finer	Finomabb
 Finest	Legfinomabb
@@ -405,6 +407,7 @@ Functions	Függvények
 Functions under way	Futó függvények
 Game	Játék
 Game view	Játéknézet
+Gears	Fokozatok
 General	Általános
 Give the layer a texture or a colour in the inspector	Adj a rétegnek textúrát vagy színt a vizsgálóban
 Give the signal and the function a name	Nevezd el a jelet és a függvényt
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	I-nyaláb
 Icon	Ikon
 Idle	Tétlen
+Idle rpm	Alapjárat
 Ignore	Figyelmen kívül hagyás
 Ignore Size	Méret figyelmen kívül hagyása
 Ignores the light	Figyelmen kívül hagyja a fényt
@@ -765,6 +769,7 @@ Reserve	Foglalás
 Reset	Visszaállítás
 Resources	Erőforrások
 Restore	Visszaállítás
+Reverse	Hátramenet
 Reverse Lifetime	Fordított élettartam
 Ridge	Gerinc
 Right	Jobb
@@ -776,6 +781,7 @@ Right margin	Jobb margó
 Right to Left	Jobbról balra
 Right-to-Left	Jobbról balra
 Ring	Gyűrű
+Rolling drag	Gördülési ellenállás
 Rotation	Forgatás
 Rotation Only	Csak forgatás
 Roughness	Érdesség
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Megrezegteti a kontrollereket vagy az egyiket
 Shape	Alakzat
 Shape keys	Alakkulcsok
 Sharp	Éles
+Shift time	Váltási idő
 Show	Megjelenítés
 Show Active Only	Csak az aktívak megjelenítése
 Show Always	Mindig mutat
@@ -842,6 +849,7 @@ Single	Egyszerű
 Size	Méret
 Size at the end	Méret a végén
 Size over life	Méret az élettartam alatt
+Skid marks	Féknyomok
 Skip parent	Szülő kihagyása
 Sky Only	Csak égbolt
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Felső sarkok
 Top edge	Felső szegély
 Top margin	Felső margó
 Top radius	Felső sugár
+Top rpm	Max. fordulat
 Top to Bottom	Fentről lefelé
+Torque	Nyomaték
 Touch button	Érintőgomb
 TouchScreen Only	Csak érintőképernyő
 Trail	Csóva
@@ -1007,6 +1017,7 @@ Transform	Transzformáció
 Translations	Fordítások
 Transparency	Átlátszóság
 Travel	Rugóút
+Tread	Gumi szélessége
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása

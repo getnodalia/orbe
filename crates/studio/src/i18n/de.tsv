@@ -321,6 +321,7 @@ End to Begin	Vom Ende zum Anfang
 Ends slowly	Endet langsam
 Energy	Energie
 Engine	Motor
+Engine and gears	Motor und Gänge
 Enter is pressed in this field	Enter wird in diesem Feld gedrückt
 Environment	Umgebung
 Eraser (X)	Radierer (X)
@@ -354,6 +355,7 @@ Fill (F)	Füllen (F)
 Fill and expand	Füllen und erweitern
 Filmic	Filmisch
 Filter	Filter
+Final drive	Achsantrieb
 Fine	Fein
 Finer	Feiner
 Finest	Am feinsten
@@ -405,6 +407,7 @@ Functions	Funktionen
 Functions under way	Laufende Funktionen
 Game	Spiel
 Game view	Spielansicht
+Gears	Gänge
 General	Allgemein
 Give the layer a texture or a colour in the inspector	Gib der Ebene im Inspektor eine Textur oder Farbe
 Give the signal and the function a name	Gib dem Signal und der Funktion einen Namen
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	I-Balken
 Icon	Symbol
 Idle	Inaktiv
+Idle rpm	Leerlaufdrehzahl
 Ignore	Ignorieren
 Ignore Size	Größe ignorieren
 Ignores the light	Ignoriert das Licht
@@ -765,6 +769,7 @@ Reserve	Reservieren
 Reset	Zurücksetzen
 Resources	Ressourcen
 Restore	Wiederherstellen
+Reverse	Rückwärts
 Reverse Lifetime	Umgekehrte Lebensdauer
 Ridge	First
 Right	Rechts
@@ -776,6 +781,7 @@ Right margin	Rechter Rand
 Right to Left	Von rechts nach links
 Right-to-Left	Von rechts nach links
 Ring	Ring
+Rolling drag	Rollwiderstand
 Rotation	Rotation
 Rotation Only	Nur Rotation
 Roughness	Rauheit
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Lässt die Gamepads oder eines davon vibriere
 Shape	Form
 Shape keys	Formschlüssel
 Sharp	Scharf
+Shift time	Schaltzeit
 Show	Anzeigen
 Show Active Only	Nur aktive anzeigen
 Show Always	Immer anzeigen
@@ -842,6 +849,7 @@ Single	Einfach
 Size	Größe
 Size at the end	Größe am Ende
 Size over life	Größe über die Lebenszeit
+Skid marks	Bremsspuren
 Skip parent	Übergeordneten überspringen
 Sky Only	Nur Himmel
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Obere Ecken
 Top edge	Obere Kante
 Top margin	Oberer Rand
 Top radius	Oberer Radius
+Top rpm	Höchstdrehzahl
 Top to Bottom	Von oben nach unten
+Torque	Drehmoment
 Touch button	Touch-Taste
 TouchScreen Only	Nur Touchscreen
 Trail	Spur
@@ -1007,6 +1017,7 @@ Transform	Transformation
 Translations	Übersetzungen
 Transparency	Transparenz
 Travel	Federweg
+Tread	Reifenbreite
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden

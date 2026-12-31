@@ -541,7 +541,9 @@ fn a_car_rides_on_its_wheels_drives_and_steers() {
 /// A cart of 40 units of mass that drives on its back wheels, at rest on the floor.
 fn cart(grip: f64) -> (Game, Handle<Node>, Vec<Handle<Node>>) {
     let mut t = world();
-    floor(&mut t);
+    let ground = floor(&mut t);
+    let size = v(400.0, 1.0, 4000.0);
+    t.set_property(ground, "size", size).unwrap();
     let mass = ("mass", Variant::Float(40.0));
     let car = add(
         &mut t,
@@ -609,6 +611,116 @@ fn wheels_roll_as_fast_as_the_ground_goes_by() {
     go(&mut g, 1);
     let by = (vec_of(&g, wheels[0], "rotation").x - before).rem_euclid(std::f32::consts::TAU);
     assert!(by > 0.02 && by < 1.0, "{by}");
+}
+
+/// The cart with an engine that turns with `torque`.
+fn geared(grip: f64, torque: f64) -> (Game, Handle<Node>, Vec<Handle<Node>>) {
+    let (mut g, car, wheels) = cart(grip);
+    ask(&mut g, car, "engine_torque", torque);
+    (g, car, wheels)
+}
+
+fn gear(g: &Game, car: Handle<Node>) -> i64 {
+    match g.tree().property(car, "gear") {
+        Some(Variant::Int(v)) => *v,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn an_engine_goes_up_through_its_gears_and_the_pedal_brings_it_back() {
+    let (mut g, car, _) = geared(10.5, 9.0);
+    go(&mut g, 30);
+    assert_eq!(gear(&g, car), 0);
+    assert!((told(&g, car, "engine_rpm") - 900.0).abs() < 1.0);
+    ask(&mut g, car, "throttle", 1.0);
+    let (mut best, mut highest) = (0, 0.0_f64);
+    for _ in 0..1500 {
+        go(&mut g, 1);
+        let now = gear(&g, car);
+        assert!(
+            now >= best && now <= best + 1,
+            "one at a time: {best} {now}"
+        );
+        best = now;
+        highest = highest.max(told(&g, car, "engine_rpm"));
+    }
+    let speed = vec_of(&g, car, "velocity").z;
+    assert!(best >= 4, "{best} at {speed}");
+    assert!(highest > 5000.0 && highest <= 6500.0, "{highest}");
+    // Back on the pedal brakes first, and then it goes back.
+    ask(&mut g, car, "throttle", -1.0);
+    go(&mut g, 60);
+    let slower = vec_of(&g, car, "velocity").z;
+    assert!(slower < speed - 5.0 && gear(&g, car) > 0, "{slower}");
+    go(&mut g, 900);
+    assert_eq!(gear(&g, car), -1);
+    assert!(vec_of(&g, car, "velocity").z < -2.0);
+}
+
+#[test]
+fn a_gear_put_in_by_hand_stays_and_limits_the_speed() {
+    let (mut g, car, _) = geared(10.5, 6.0);
+    g.tree_mut()
+        .set_property(car, "automatic", Variant::Bool(false))
+        .unwrap();
+    ask(&mut g, car, "throttle", 1.0);
+    go(&mut g, 120);
+    assert!(vec_of(&g, car, "velocity").z.abs() < 0.05, "in none");
+    assert!(told(&g, car, "engine_rpm") > 6000.0);
+    g.tree_mut()
+        .set_property(car, "gear", Variant::Int(1))
+        .unwrap();
+    go(&mut g, 1200);
+    assert_eq!(gear(&g, car), 1);
+    // As fast as the wheels go with the engine at its most.
+    let most = 6500.0 / (3.6 * 3.7) / 60.0 * std::f32::consts::TAU * 0.5;
+    let speed = vec_of(&g, car, "velocity").z;
+    assert!((speed - most).abs() < most * 0.08, "{speed} of {most}");
+    // Without the pedal the engine holds it back.
+    ask(&mut g, car, "throttle", 0.0);
+    go(&mut g, 300);
+    assert!(vec_of(&g, car, "velocity").z < speed * 0.9);
+}
+
+#[test]
+fn a_cart_left_to_roll_stops_by_itself() {
+    let (mut g, car, _) = cart(10.5);
+    let push = v(0.0, 0.0, 1.0);
+    g.tree_mut().set_property(car, "velocity", push).unwrap();
+    go(&mut g, 60);
+    assert!(vec_of(&g, car, "velocity").z > 0.5);
+    go(&mut g, 600);
+    assert!(vec_of(&g, car, "velocity").z.abs() < 0.02);
+}
+
+#[test]
+fn locked_wheels_leave_marks_on_the_ground() {
+    let (mut g, car, wheels) = cart(0.4);
+    for w in &wheels {
+        g.tree_mut()
+            .set_property(*w, "skid_marks", Variant::Bool(true))
+            .unwrap();
+    }
+    ask(&mut g, car, "engine_force", 60.0);
+    go(&mut g, 200);
+    assert!(g.tree().property(wheels[0], "skid_trail").is_none());
+    let from = vec_of(&g, car, "position").z;
+    ask(&mut g, car, "engine_force", 0.0);
+    ask(&mut g, car, "brake", 50.0);
+    go(&mut g, 200);
+    let gone = vec_of(&g, car, "position").z - from;
+    let Some(Variant::Array(trail)) = g.tree().property(wheels[0], "skid_trail") else {
+        panic!("no marks")
+    };
+    let end = |i: usize| match &trail[i] {
+        Variant::Vec3(v) => *v,
+        other => panic!("{other:?}"),
+    };
+    let long = end(trail.len() - 3).z - end(0).z;
+    assert!((long - gone).abs() < 0.5, "{long} of {gone}");
+    assert!(end(0).y.abs() < 0.05, "{:?}", end(0));
+    assert_eq!(end(trail.len() - 1), Vec3::ZERO, "it ends where it stops");
 }
 
 #[test]

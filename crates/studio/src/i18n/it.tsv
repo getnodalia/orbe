@@ -321,6 +321,7 @@ End to Begin	Dalla fine all'inizio
 Ends slowly	Termina lentamente
 Energy	Energia
 Engine	Motore
+Engine and gears	Motore e marce
 Enter is pressed in this field	Invio premuto in questo campo
 Environment	Ambiente
 Eraser (X)	Gomma (X)
@@ -354,6 +355,7 @@ Fill (F)	Riempi (F)
 Fill and expand	Riempi ed espandi
 Filmic	Cinematografica
 Filter	Filtro
+Final drive	Rapporto finale
 Fine	Fine
 Finer	Più fine
 Finest	Il più fine
@@ -405,6 +407,7 @@ Functions	Funzioni
 Functions under way	Funzioni in corso
 Game	Gioco
 Game view	Vista di gioco
+Gears	Marce
 General	Generale
 Give the layer a texture or a colour in the inspector	Assegna al livello una texture o un colore nell'ispettore
 Give the signal and the function a name	Assegna un nome al segnale e alla funzione
@@ -447,6 +450,7 @@ Humanoid	Umanoide
 I-Beam	Cursore a I
 Icon	Icona
 Idle	Inattivo
+Idle rpm	Giri al minimo
 Ignore	Ignora
 Ignore Size	Ignora dimensione
 Ignores the light	Ignora la luce
@@ -765,6 +769,7 @@ Reserve	Riserva
 Reset	Ripristina
 Resources	Risorse
 Restore	Ripristina
+Reverse	Retromarcia
 Reverse Lifetime	Durata inversa
 Ridge	Colmo
 Right	Destra
@@ -776,6 +781,7 @@ Right margin	Margine destro
 Right to Left	Da destra a sinistra
 Right-to-Left	Da destra a sinistra
 Ring	Anello
+Rolling drag	Attrito di rotolamento
 Rotation	Rotazione
 Rotation Only	Solo rotazione
 Roughness	Ruvidità
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Fa vibrare i gamepad, o uno di essi
 Shape	Forma
 Shape keys	Chiavi di forma
 Sharp	Netto
+Shift time	Tempo di cambio
 Show	Mostra
 Show Active Only	Mostra solo attivi
 Show Always	Mostra sempre
@@ -842,6 +849,7 @@ Single	Singolo
 Size	Dimensione
 Size at the end	Dimensione alla fine
 Size over life	Dimensione durante la vita
+Skid marks	Segni di frenata
 Skip parent	Salta il genitore
 Sky Only	Solo cielo
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Angoli in alto
 Top edge	Bordo superiore
 Top margin	Margine superiore
 Top radius	Raggio superiore
+Top rpm	Giri massimi
 Top to Bottom	Dall'alto verso il basso
+Torque	Coppia
 Touch button	Pulsante a sfioramento
 TouchScreen Only	Solo schermo tattile
 Trail	Scia
@@ -1007,6 +1017,7 @@ Transform	Trasformazione
 Translations	Traduzioni
 Transparency	Trasparenza
 Travel	Escursione
+Tread	Larghezza gomma
 Trim Characters	Taglia caratteri
 Trim Nothing	Non tagliare
 Trim Words	Taglia parole

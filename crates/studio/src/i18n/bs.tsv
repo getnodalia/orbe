@@ -321,6 +321,7 @@ End to Begin	Od kraja do početka
 Ends slowly	Završava sporo
 Energy	Energija
 Engine	Motor
+Engine and gears	Motor i brzine
 Enter is pressed in this field	Pritisnuto je Enter u ovom polju
 Environment	Okruženje
 Eraser (X)	Gumica (X)
@@ -354,6 +355,7 @@ Fill (F)	Popuni (F)
 Fill and expand	Popuni i proširi
 Filmic	Filmska
 Filter	Filter
+Final drive	Završni prenos
 Fine	Fino
 Finer	Finije
 Finest	Najfinije
@@ -405,6 +407,7 @@ Functions	Funkcije
 Functions under way	Funkcije u toku
 Game	Igra
 Game view	Prikaz igre
+Gears	Brzine
 General	Opšte
 Give the layer a texture or a colour in the inspector	Dodijelite sloju teksturu ili boju u inspektoru
 Give the signal and the function a name	Dajte signalu i funkciji naziv
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	I-greda
 Icon	Ikona
 Idle	Mirovanje
+Idle rpm	Obrtaji u leru
 Ignore	Zanemari
 Ignore Size	Zanemari veličinu
 Ignores the light	Zanemaruje svjetlo
@@ -765,6 +769,7 @@ Reserve	Rezerviši
 Reset	Poništi
 Resources	Resursi
 Restore	Vrati
+Reverse	Rikverc
 Reverse Lifetime	Obrnuto trajanje
 Ridge	Sljeme
 Right	Desno
@@ -776,6 +781,7 @@ Right margin	Desna margina
 Right to Left	Desno prema lijevo
 Right-to-Left	Desno prema lijevo
 Ring	Prsten
+Rolling drag	Otpor kotrljanja
 Rotation	Rotacija
 Rotation Only	Samo rotacija
 Roughness	Hrapavost
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Zatrese gamepadove ili jedan od njih
 Shape	Oblik
 Shape keys	Ključevi oblika
 Sharp	Oštro
+Shift time	Vrijeme promjene
 Show	Prikaži
 Show Active Only	Prikaži samo aktivne
 Show Always	Uvijek prikaži
@@ -842,6 +849,7 @@ Single	Jedno
 Size	Veličina
 Size at the end	Veličina na kraju
 Size over life	Veličina tokom života
+Skid marks	Tragovi guma
 Skip parent	Preskoči roditelja
 Sky Only	Samo nebo
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Gornji uglovi
 Top edge	Gornja ivica
 Top margin	Gornja margina
 Top radius	Gornji radijus
+Top rpm	Najviše obrtaja
 Top to Bottom	Od vrha do dna
+Torque	Obrtni moment
 Touch button	Dugme na dodir
 TouchScreen Only	Samo ekran osjetljiv na dodir
 Trail	Trag
@@ -1007,6 +1017,7 @@ Transform	Transformacija
 Translations	Prijevodi
 Transparency	Prozirnost
 Travel	Hod
+Tread	Širina gume
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi

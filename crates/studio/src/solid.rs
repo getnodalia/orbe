@@ -180,7 +180,7 @@ pub fn sections(kind: &str) -> Vec<Section> {
             ]);
             let driven = (kind == vehicle::BODY).then(vehicle::driving);
             let mut all = vec![shape()];
-            all.extend(driven);
+            all.extend(driven.into_iter().flatten());
             all.extend([titled("Physics", specs), reach()]);
             all
         }

@@ -321,6 +321,7 @@ End to Begin	Từ cuối đến đầu
 Ends slowly	Kết thúc chậm
 Energy	Năng lượng
 Engine	Động cơ
+Engine and gears	Động cơ và số
 Enter is pressed in this field	Nhấn Enter trong trường này
 Environment	Môi trường
 Eraser (X)	Tẩy (X)
@@ -354,6 +355,7 @@ Fill (F)	Tô đầy (F)
 Fill and expand	Tô đầy và mở rộng
 Filmic	Điện ảnh
 Filter	Bộ lọc
+Final drive	Truyền động cuối
 Fine	Mịn
 Finer	Mịn hơn
 Finest	Mịn nhất
@@ -405,6 +407,7 @@ Functions	Các hàm
 Functions under way	Các hàm đang chạy
 Game	Trò chơi
 Game view	Chế độ xem trò chơi
+Gears	Các số
 General	Chung
 Give the layer a texture or a colour in the inspector	Gán cho lớp một kết cấu hoặc màu trong trình kiểm tra
 Give the signal and the function a name	Đặt tên cho tín hiệu và hàm
@@ -447,6 +450,7 @@ Humanoid	Hình người
 I-Beam	Con trỏ văn bản
 Icon	Biểu tượng
 Idle	Nhàn rỗi
+Idle rpm	Vòng tua không tải
 Ignore	Bỏ qua
 Ignore Size	Bỏ qua kích thước
 Ignores the light	Bỏ qua ánh sáng
@@ -765,6 +769,7 @@ Reserve	Dự trữ
 Reset	Đặt lại
 Resources	Tài nguyên
 Restore	Khôi phục
+Reverse	Số lùi
 Reverse Lifetime	Vòng đời đảo ngược
 Ridge	Đỉnh mái
 Right	Phải
@@ -776,6 +781,7 @@ Right margin	Lề phải
 Right to Left	Từ phải sang trái
 Right-to-Left	Phải sang trái
 Ring	Vòng
+Rolling drag	Lực cản lăn
 Rotation	Xoay
 Rotation Only	Chỉ xoay
 Roughness	Độ nhám
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Làm rung các tay cầm, hoặc một trong 
 Shape	Hình
 Shape keys	Khóa hình dạng
 Sharp	Sắc nét
+Shift time	Thời gian sang số
 Show	Hiển thị
 Show Active Only	Chỉ hiển thị những cái đang hoạt động
 Show Always	Luôn hiển thị
@@ -842,6 +849,7 @@ Single	Đơn
 Size	Kích thước
 Size at the end	Kích thước ở cuối
 Size over life	Kích thước trong suốt vòng đời
+Skid marks	Vết trượt
 Skip parent	Bỏ qua cha
 Sky Only	Chỉ bầu trời
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Góc trên
 Top edge	Cạnh trên
 Top margin	Lề trên
 Top radius	Bán kính trên
+Top rpm	Vòng tua tối đa
 Top to Bottom	Từ trên xuống dưới
+Torque	Mô-men xoắn
 Touch button	Nút cảm ứng
 TouchScreen Only	Chỉ màn hình cảm ứng
 Trail	Vệt
@@ -1007,6 +1017,7 @@ Transform	Biến đổi
 Translations	Bản dịch
 Transparency	Độ trong suốt
 Travel	Hành trình
+Tread	Bề rộng lốp
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ

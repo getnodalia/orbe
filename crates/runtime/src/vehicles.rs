@@ -9,9 +9,15 @@
 //! faster than it rolls, and one in the air keeps its spin for a while.
 //!
 //! Each wheel says how it goes in properties a script reads: `on_ground`, `rpm` (turns a minute,
-//! less than zero backwards) and `skid`, from 0 when it holds to 1 when it only slides.
+//! less than zero backwards) and `skid`, from 0 when it holds to 1 when it only slides. With
+//! `skid_marks` it leaves marks as wide as `tread_width` where it slides.
+//!
+//! `engine_force` pushes each driven wheel as it is; [`crate::gearbox`] is an engine with gears.
+//! `rolling_resistance` slows the vehicle down by itself, as a part of what its wheels carry.
 
 use crate::bodies::{bits, Bodies, STEP};
+use crate::gearbox::{self, Going, Shaft};
+use crate::skids::{self, Touch};
 use orbe_collision::space::Pose;
 use orbe_collision::{flag, number};
 use orbe_core::{Handle, Variant};
@@ -35,7 +41,7 @@ const LIGHT: f32 = 0.1;
 /// How much of its spin a wheel in the air loses in a second.
 const DRAG: f32 = 0.4;
 
-fn value(tree: &SceneTree, h: Handle<Node>, key: &str, default: f32) -> f32 {
+pub(crate) fn value(tree: &SceneTree, h: Handle<Node>, key: &str, default: f32) -> f32 {
     number(tree, h, key)
         .filter(|v| v.is_finite())
         .unwrap_or(default)
@@ -69,26 +75,72 @@ fn drive_one(bodies: &mut Bodies<World>, tree: &mut SceneTree, h: Handle<Node>) 
     let Some(id) = bodies.body_of(tree, h) else {
         return;
     };
-    let count = wheels.len().max(1) as f32;
+    let share = Share {
+        count: wheels.len().max(1) as f32,
+        shaft: engine(bodies, tree, h, id, &wheels),
+    };
     // Every wheel is worked out from the same motion, so that none goes first.
     let mut pushes = Vec::new();
     for wheel in wheels {
-        wheel_step(bodies, tree, h, id, wheel, count, &mut pushes);
+        wheel_step(bodies, tree, (h, id), wheel, &share, &mut pushes);
     }
     for (impulse, at) in pushes {
         bodies.push(tree, h, impulse, Some(at));
     }
 }
 
-fn wheel_step(
+/// What the wheels of a vehicle have in common.
+struct Share {
+    /// How many there are.
+    count: f32,
+    /// What the engine does, when it has gears.
+    shaft: Option<Shaft>,
+}
+
+/// Runs the engine of `h`, if it has one with gears.
+fn engine(
     bodies: &Bodies<World>,
     tree: &mut SceneTree,
     h: Handle<Node>,
     id: BodyId,
+    wheels: &[Handle<Node>],
+) -> Option<Shaft> {
+    let body = bodies.world.body(id)?;
+    let ahead = Pose::of(tree, h)?.rotation.rotate(Vec3::Z);
+    let speed = body.velocity_at(body.centre()).dot(ahead);
+    let driven: Vec<(f32, f32)> = wheels
+        .iter()
+        .filter(|w| flag(tree, **w, "use_as_traction", false))
+        .map(|w| (value(tree, *w, SPIN, 0.0), size(tree, *w)))
+        .collect();
+    let count = driven.len().max(1) as f32;
+    let (spin, radius) = driven
+        .iter()
+        .fold((0.0, 0.0), |all, w| (all.0 + w.0, all.1 + w.1));
+    let going = Going {
+        speed,
+        spin: spin / count,
+        radius: (radius / count).max(0.01),
+        driven: count,
+        dt: STEP as f32,
+    };
+    gearbox::turn(tree, h, &going)
+}
+
+/// The radius of a wheel.
+fn size(tree: &SceneTree, wheel: Handle<Node>) -> f32 {
+    value(tree, wheel, "wheel_radius", 0.5).max(0.01)
+}
+
+fn wheel_step(
+    bodies: &Bodies<World>,
+    tree: &mut SceneTree,
+    (h, id): (Handle<Node>, BodyId),
     wheel: Handle<Node>,
-    count: f32,
+    share: &Share,
     pushes: &mut Vec<(Vec3, Vec3)>,
 ) {
+    let count = share.count;
     let Some(pose) = Pose::of(tree, h) else {
         return;
     };
@@ -102,7 +154,7 @@ fn wheel_step(
 
     let rest = value(tree, wheel, "wheel_rest_length", 0.15).max(0.0);
     let travel = value(tree, wheel, "suspension_travel", 0.2).max(0.0);
-    let radius = value(tree, wheel, "wheel_radius", 0.5).max(0.01);
+    let radius = size(tree, wheel);
     let own = |tree: &SceneTree, key: &str| value(tree, wheel, key, 0.0);
     let steering = if flag(tree, wheel, "use_as_steering", false) {
         value(tree, h, "steering", 0.0)
@@ -120,11 +172,16 @@ fn wheel_step(
     });
     let _ = tree.set_property(wheel, "position", Variant::Vec3(home - Vec3::Y * length));
     let dt = STEP as f32;
-    let brake = own(tree, "brake").max(value(tree, h, "brake", 0.0));
+    let mut brake = own(tree, "brake").max(value(tree, h, "brake", 0.0));
+    if let Some(shaft) = &share.shaft {
+        // The pedal all the way back brakes about as hard as a tyre on a dry road holds.
+        brake = brake.max(shaft.brake * mass / count * 9.0 * dt);
+    }
     let engine = if flag(tree, wheel, "use_as_traction", false) {
-        match own(tree, "engine_force") {
-            0.0 => value(tree, h, "engine_force", 0.0),
-            f => f,
+        match (own(tree, "engine_force"), &share.shaft) {
+            (0.0, Some(shaft)) => shaft.torque / radius,
+            (0.0, None) => value(tree, h, "engine_force", 0.0),
+            (f, _) => f,
         }
     } else {
         0.0
@@ -193,7 +250,10 @@ fn wheel_step(
     } else {
         0.0
     };
-    let mut along = held + engine * dt;
+    // The tyre gives a little as it rolls, which slows the vehicle down.
+    let dull = value(tree, h, "rolling_resistance", 0.015).max(0.0) * force * dt;
+    let rolled = (-velocity.dot(ahead) * met(ahead) - held).clamp(-dull, dull);
+    let mut along = held + rolled + engine * dt;
     // A tyre holds only so much: past it, it slides.
     let grip = value(tree, wheel, "wheel_friction_slip", 10.5).max(0.0) * force * dt;
     let asked = (across * across + along * along).sqrt();
@@ -215,6 +275,21 @@ fn wheel_step(
         on_ground: true,
     };
     show(tree, wheel, &turning);
+    // What moves would leave its marks behind.
+    let still = ground.length() < 1.0e-3;
+    let sliding = velocity - normal * velocity.dot(normal);
+    let touch = Touch {
+        at: hit.point,
+        normal,
+        way: if sliding.length() > 0.5 {
+            sliding
+        } else {
+            ahead
+        },
+        skid: lost,
+        wide: value(tree, wheel, "tread_width", 0.2).max(0.01),
+    };
+    skids::mark(tree, wheel, still.then_some(touch));
 }
 
 /// How a wheel goes in one step.
@@ -232,6 +307,9 @@ fn slowed(spin: f32, by: f32) -> f32 {
 
 /// Turns the wheel for the step and says how it goes.
 fn show(tree: &mut SceneTree, wheel: Handle<Node>, how: &Turning) {
+    if !how.on_ground {
+        skids::mark(tree, wheel, None);
+    }
     // One that rolls goes as fast as its vehicle; only what slides or hangs has a limit.
     let free = how.skid > 0.0 || !how.on_ground;
     let was = value(tree, wheel, SPIN, 0.0).abs();

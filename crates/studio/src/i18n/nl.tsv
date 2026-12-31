@@ -321,6 +321,7 @@ End to Begin	Einde tot begin
 Ends slowly	Eindigt langzaam
 Energy	Energie
 Engine	Motor
+Engine and gears	Motor en versnellingen
 Enter is pressed in this field	Enter is ingedrukt in dit veld
 Environment	Omgeving
 Eraser (X)	Gum (X)
@@ -354,6 +355,7 @@ Fill (F)	Vullen (F)
 Fill and expand	Vullen en uitbreiden
 Filmic	Filmisch
 Filter	Filter
+Final drive	Eindoverbrenging
 Fine	Fijn
 Finer	Fijner
 Finest	Fijnst
@@ -405,6 +407,7 @@ Functions	Functies
 Functions under way	Lopende functies
 Game	Spel
 Game view	Spelweergave
+Gears	Versnellingen
 General	Algemeen
 Give the layer a texture or a colour in the inspector	Geef de laag een textuur of kleur in de inspecteur
 Give the signal and the function a name	Geef het signaal en de functie een naam
@@ -447,6 +450,7 @@ Humanoid	Humanoïde
 I-Beam	I-balk
 Icon	Pictogram
 Idle	Inactief
+Idle rpm	Stationair toerental
 Ignore	Negeren
 Ignore Size	Grootte negeren
 Ignores the light	Negeert het licht
@@ -765,6 +769,7 @@ Reserve	Reserveren
 Reset	Resetten
 Resources	Bronnen
 Restore	Herstellen
+Reverse	Achteruit
 Reverse Lifetime	Levensduur omkeren
 Ridge	Nok
 Right	Rechts
@@ -776,6 +781,7 @@ Right margin	Rechtermarge
 Right to Left	Rechts naar links
 Right-to-Left	Rechts-naar-links
 Ring	Ring
+Rolling drag	Rolweerstand
 Rotation	Rotatie
 Rotation Only	Alleen rotatie
 Roughness	Ruwheid
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Laat de gamepads, of een ervan, trillen
 Shape	Vorm
 Shape keys	Vormsleutels
 Sharp	Scherp
+Shift time	Schakeltijd
 Show	Tonen
 Show Active Only	Alleen actieve tonen
 Show Always	Altijd tonen
@@ -842,6 +849,7 @@ Single	Enkel
 Size	Grootte
 Size at the end	Grootte aan het einde
 Size over life	Grootte tijdens het leven
+Skid marks	Remsporen
 Skip parent	Ouder overslaan
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Bovenhoeken
 Top edge	Bovenrand
 Top margin	Bovenmarge
 Top radius	Bovenste straal
+Top rpm	Max. toerental
 Top to Bottom	Van boven naar onder
+Torque	Koppel
 Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
 Trail	Spoor
@@ -1007,6 +1017,7 @@ Transform	Transformeren
 Translations	Vertalingen
 Transparency	Transparantie
 Travel	Veerweg
+Tread	Bandbreedte
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen

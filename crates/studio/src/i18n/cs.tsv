@@ -321,6 +321,7 @@ End to Begin	Od konce na začátek
 Ends slowly	Končí pomalu
 Energy	Energie
 Engine	Motor
+Engine and gears	Motor a převody
 Enter is pressed in this field	Stisknut Enter v tomto poli
 Environment	Prostředí
 Eraser (X)	Guma (X)
@@ -354,6 +355,7 @@ Fill (F)	Výplň (F)
 Fill and expand	Výplň a roztáhnout
 Filmic	Filmová
 Filter	Filtr
+Final drive	Stálý převod
 Fine	Jemné
 Finer	Jemnější
 Finest	Nejjemnější
@@ -405,6 +407,7 @@ Functions	Funkce
 Functions under way	Probíhající funkce
 Game	Hra
 Game view	Zobrazení hry
+Gears	Převody
 General	Obecné
 Give the layer a texture or a colour in the inspector	Dejte vrstvě v inspektoru texturu nebo barvu
 Give the signal and the function a name	Pojmenujte signál a funkci
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	Textový kurzor
 Icon	Ikona
 Idle	Nečinný
+Idle rpm	Volnoběh
 Ignore	Ignorovat
 Ignore Size	Ignorovat velikost
 Ignores the light	Ignoruje světlo
@@ -765,6 +769,7 @@ Reserve	Rezervovat
 Reset	Obnovit
 Resources	Prostředky
 Restore	Obnovit
+Reverse	Zpátečka
 Reverse Lifetime	Obrácená životnost
 Ridge	Hřeben
 Right	Vpravo
@@ -776,6 +781,7 @@ Right margin	Pravý okraj
 Right to Left	Zprava doleva
 Right-to-Left	Zprava doleva
 Ring	Prstenec
+Rolling drag	Valivý odpor
 Rotation	Otočení
 Rotation Only	Pouze otočení
 Roughness	Drsnost
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Rozvibruje ovladače, nebo jeden z nich
 Shape	Tvar
 Shape keys	Tvarové klíče
 Sharp	Ostré
+Shift time	Doba řazení
 Show	Zobrazit
 Show Active Only	Zobrazit pouze aktivní
 Show Always	Zobrazit vždy
@@ -842,6 +849,7 @@ Single	Jednoduché
 Size	Velikost
 Size at the end	Velikost na konci
 Size over life	Velikost během života
+Skid marks	Stopy smyku
 Skip parent	Přeskočit rodiče
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Horní rohy
 Top edge	Horní hrana
 Top margin	Horní okraj
 Top radius	Horní poloměr
+Top rpm	Max. otáčky
 Top to Bottom	Shora dolů
+Torque	Točivý moment
 Touch button	Dotykové tlačítko
 TouchScreen Only	Pouze dotykový displej
 Trail	Stopa
@@ -1007,6 +1017,7 @@ Transform	Transformace
 Translations	Překlady
 Transparency	Průhlednost
 Travel	Zdvih
+Tread	Šířka pneu
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova

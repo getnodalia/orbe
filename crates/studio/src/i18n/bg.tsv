@@ -321,6 +321,7 @@ End to Begin	От края към началото
 Ends slowly	Завършва бавно
 Energy	Енергия
 Engine	Двигател
+Engine and gears	Двигател и предавки
 Enter is pressed in this field	Натисни Enter в това поле
 Environment	Среда
 Eraser (X)	Гума (X)
@@ -354,6 +355,7 @@ Fill (F)	Запълване (F)
 Fill and expand	Запълни и разшири
 Filmic	Филмова
 Filter	Филтър
+Final drive	Главно предаване
 Fine	Фино
 Finer	По-фино
 Finest	Най-фино
@@ -405,6 +407,7 @@ Functions	Функции
 Functions under way	Изпълнявани функции
 Game	Игра
 Game view	Изглед на играта
+Gears	Предавки
 General	Общи
 Give the layer a texture or a colour in the inspector	Задай на слоя текстура или цвят в инспектора
 Give the signal and the function a name	Дай име на сигнала и на функцията
@@ -447,6 +450,7 @@ Humanoid	Човекоподобен
 I-Beam	Текстов курсор
 Icon	Икона
 Idle	Бездействие
+Idle rpm	Обороти празен ход
 Ignore	Игнорирай
 Ignore Size	Игнорирай размера
 Ignores the light	Пренебрегва светлината
@@ -765,6 +769,7 @@ Reserve	Резервирай
 Reset	Нулирай
 Resources	Ресурси
 Restore	Възстанови
+Reverse	Заден ход
 Reverse Lifetime	Обратна продължителност
 Ridge	Било
 Right	Дясно
@@ -776,6 +781,7 @@ Right margin	Дясно поле
 Right to Left	Отдясно наляво
 Right-to-Left	Отдясно наляво
 Ring	Пръстен
+Rolling drag	Съпротивление
 Rotation	Завъртане
 Rotation Only	Само завъртане
 Roughness	Грапавост
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Разтърсва геймпадите ил�
 Shape	Форма
 Shape keys	Ключове за форма
 Sharp	Остър
+Shift time	Време за смяна
 Show	Покажи
 Show Active Only	Показвай само активните
 Show Always	Показвай винаги
@@ -842,6 +849,7 @@ Single	Единичен
 Size	Размер
 Size at the end	Размер в края
 Size over life	Размер през живота
+Skid marks	Следи от гуми
 Skip parent	Пропусни родителя
 Sky Only	Само небе
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Горни ъгли
 Top edge	Горен ръб
 Top margin	Горно поле
 Top radius	Горен радиус
+Top rpm	Макс. обороти
 Top to Bottom	Отгоре надолу
+Torque	Въртящ момент
 Touch button	Сензорен бутон
 TouchScreen Only	Само сензорен екран
 Trail	Следа
@@ -1007,6 +1017,7 @@ Transform	Трансформация
 Translations	Преводи
 Transparency	Прозрачност
 Travel	Ход
+Tread	Ширина на гумата
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите

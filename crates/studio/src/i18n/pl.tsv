@@ -321,6 +321,7 @@ End to Begin	Koniec do początku
 Ends slowly	Kończy się powoli
 Energy	Energia
 Engine	Silnik
+Engine and gears	Silnik i biegi
 Enter is pressed in this field	Naciśnięto Enter w tym polu
 Environment	Środowisko
 Eraser (X)	Gumka (X)
@@ -354,6 +355,7 @@ Fill (F)	Wypełnij (F)
 Fill and expand	Wypełnij i rozwiń
 Filmic	Filmowa
 Filter	Filtr
+Final drive	Przekładnia główna
 Fine	Drobne
 Finer	Drobniejsze
 Finest	Najdrobniejsze
@@ -405,6 +407,7 @@ Functions	Funkcje
 Functions under way	Funkcje w toku
 Game	Gra
 Game view	Widok gry
+Gears	Biegi
 General	Ogólne
 Give the layer a texture or a colour in the inspector	Nadaj warstwie teksturę lub kolor w inspektorze
 Give the signal and the function a name	Nadaj sygnałowi i funkcji nazwę
@@ -447,6 +450,7 @@ Humanoid	Humanoidalny
 I-Beam	Kursor tekstowy
 Icon	Ikona
 Idle	Bezczynny
+Idle rpm	Obroty jałowe
 Ignore	Ignoruj
 Ignore Size	Ignoruj rozmiar
 Ignores the light	Ignoruje światło
@@ -765,6 +769,7 @@ Reserve	Rezerwuj
 Reset	Resetuj
 Resources	Zasoby
 Restore	Przywróć
+Reverse	Wsteczny
 Reverse Lifetime	Odwróć czas życia
 Ridge	Kalenica
 Right	Prawy
@@ -776,6 +781,7 @@ Right margin	Prawy margines
 Right to Left	Od prawej do lewej
 Right-to-Left	Od prawej do lewej
 Ring	Pierścień
+Rolling drag	Opór toczenia
 Rotation	Obrót
 Rotation Only	Tylko obrót
 Roughness	Szorstkość
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Wprawia w wibracje pady lub jeden z nich
 Shape	Kształt
 Shape keys	Klucze kształtu
 Sharp	Ostry
+Shift time	Czas zmiany
 Show	Pokaż
 Show Active Only	Pokazuj tylko aktywne
 Show Always	Zawsze pokazuj
@@ -842,6 +849,7 @@ Single	Pojedynczy
 Size	Rozmiar
 Size at the end	Rozmiar na końcu
 Size over life	Rozmiar w trakcie życia
+Skid marks	Ślady opon
 Skip parent	Pomiń rodzica
 Sky Only	Tylko niebo
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Górne rogi
 Top edge	Górna krawędź
 Top margin	Górny margines
 Top radius	Górny promień
+Top rpm	Maks. obroty
 Top to Bottom	Od góry do dołu
+Torque	Moment obrotowy
 Touch button	Przycisk dotykowy
 TouchScreen Only	Tylko ekran dotykowy
 Trail	Smuga
@@ -1007,6 +1017,7 @@ Transform	Transformacja
 Translations	Tłumaczenia
 Transparency	Przezroczystość
 Travel	Skok
+Tread	Szerokość opony
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa

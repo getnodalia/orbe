@@ -321,6 +321,7 @@ End to Begin	Крај до почетка
 Ends slowly	Завршава се споро
 Energy	Енергија
 Engine	Мотор
+Engine and gears	Мотор и брзине
 Enter is pressed in this field	Притиснут је Enter у овом пољу
 Environment	Окружење
 Eraser (X)	Гумица (X)
@@ -354,6 +355,7 @@ Fill (F)	Попуни (F)
 Fill and expand	Попуни и прошири
 Filmic	Филмска
 Filter	Филтер
+Final drive	Завршни пренос
 Fine	Фино
 Finer	Финије
 Finest	Најфиније
@@ -405,6 +407,7 @@ Functions	Функције
 Functions under way	Функције у току
 Game	Игра
 Game view	Приказ игре
+Gears	Брзине
 General	Опште
 Give the layer a texture or a colour in the inspector	Дајте слоју текстуру или боју у инспектору
 Give the signal and the function a name	Дајте имена сигналу и функцији
@@ -447,6 +450,7 @@ Humanoid	Хуманоидни
 I-Beam	I-греда
 Icon	Икона
 Idle	Мирује
+Idle rpm	Обртаји у леру
 Ignore	Занемари
 Ignore Size	Занемари величину
 Ignores the light	Занемарује светлост
@@ -765,6 +769,7 @@ Reserve	Резерва
 Reset	Ресетуј
 Resources	Ресурси
 Restore	Врати
+Reverse	Рикверц
 Reverse Lifetime	Обрнуто трајање
 Ridge	Слеме
 Right	Десно
@@ -776,6 +781,7 @@ Right margin	Десна маргина
 Right to Left	Здесна налево
 Right-to-Left	Здесна налево
 Ring	Прстен
+Rolling drag	Отпор котрљања
 Rotation	Ротација
 Rotation Only	Само ротација
 Roughness	Храпавост
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Затресе гејмпадове или ј
 Shape	Облик
 Shape keys	Кључеви облика
 Sharp	Оштро
+Shift time	Време промене
 Show	Прикажи
 Show Active Only	Прикажи само активне
 Show Always	Прикажи увек
@@ -842,6 +849,7 @@ Single	Појединачно
 Size	Величина
 Size at the end	Величина на крају
 Size over life	Величина током живота
+Skid marks	Трагови гума
 Skip parent	Прескочи родитеља
 Sky Only	Само небо
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Горњи углови
 Top edge	Горња ивица
 Top margin	Горња маргина
 Top radius	Горњи полупречник
+Top rpm	Највише обртаја
 Top to Bottom	Одозго надоле
+Torque	Обртни момент
 Touch button	Дугме на додир
 TouchScreen Only	Само додирни екран
 Trail	Траг
@@ -1007,6 +1017,7 @@ Transform	Трансформација
 Translations	Преводи
 Transparency	Провидност
 Travel	Ход
+Tread	Ширина гуме
 Trim Characters	Скрати знакове
 Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи

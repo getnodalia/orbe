@@ -321,6 +321,7 @@ End to Begin	Fim para o início
 Ends slowly	Termina devagar
 Energy	Energia
 Engine	Motor
+Engine and gears	Motor e marchas
 Enter is pressed in this field	Enter foi pressionado neste campo
 Environment	Ambiente
 Eraser (X)	Borracha (X)
@@ -354,6 +355,7 @@ Fill (F)	Preencher (F)
 Fill and expand	Preencher e expandir
 Filmic	Fílmica
 Filter	Filtro
+Final drive	Relação final
 Fine	Fino
 Finer	Mais fino
 Finest	O mais fino
@@ -405,6 +407,7 @@ Functions	Funções
 Functions under way	Funções em andamento
 Game	Jogo
 Game view	Visualização do jogo
+Gears	Marchas
 General	Geral
 Give the layer a texture or a colour in the inspector	Dê à camada uma textura ou cor no inspetor
 Give the signal and the function a name	Dê um nome ao sinal e à função
@@ -447,6 +450,7 @@ Humanoid	Humanoide
 I-Beam	Cursor I
 Icon	Ícone
 Idle	Ocioso
+Idle rpm	Rotação em repouso
 Ignore	Ignorar
 Ignore Size	Ignorar tamanho
 Ignores the light	Ignora a luz
@@ -765,6 +769,7 @@ Reserve	Reservar
 Reset	Redefinir
 Resources	Recursos
 Restore	Restaurar
+Reverse	Ré
 Reverse Lifetime	Tempo de vida reverso
 Ridge	Cumeeira
 Right	Direita
@@ -776,6 +781,7 @@ Right margin	Margem direita
 Right to Left	Da direita para a esquerda
 Right-to-Left	Da direita para a esquerda
 Ring	Anel
+Rolling drag	Resistência ao rolar
 Rotation	Rotação
 Rotation Only	Somente rotação
 Roughness	Rugosidade
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Faz vibrar os controles, ou um deles
 Shape	Forma
 Shape keys	Chaves de forma
 Sharp	Nítido
+Shift time	Tempo de troca
 Show	Mostrar
 Show Active Only	Mostrar somente ativos
 Show Always	Sempre mostrar
@@ -842,6 +849,7 @@ Single	Único
 Size	Tamanho
 Size at the end	Tamanho no final
 Size over life	Tamanho ao longo da vida
+Skid marks	Marcas de pneu
 Skip parent	Pular pai
 Sky Only	Somente céu
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Cantos de cima
 Top edge	Borda superior
 Top margin	Margem superior
 Top radius	Raio superior
+Top rpm	Rotação máxima
 Top to Bottom	De cima para baixo
+Torque	Torque
 Touch button	Botão de toque
 TouchScreen Only	Somente tela de toque
 Trail	Rastro
@@ -1007,6 +1017,7 @@ Transform	Transformar
 Translations	Traduções
 Transparency	Transparência
 Travel	Curso
+Tread	Largura do pneu
 Trim Characters	Cortar caracteres
 Trim Nothing	Não cortar nada
 Trim Words	Cortar palavras

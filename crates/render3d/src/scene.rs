@@ -1024,6 +1024,9 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                 let drawn = soft::objects(tree, h, world, models);
                 scene.objects.extend(drawn.into_iter().take(room));
             }
+            crate::skid::KIND if scene.objects.len() < MAX_OBJECTS => {
+                scene.objects.extend(crate::skid::marks(tree, h));
+            }
             // One mesh drawn at each of the places of `instances`, sharing its triangles.
             "MultiMeshInstance3D" if scene.objects.len() < MAX_OBJECTS => {
                 let base = drawn(tree, h, Mat4::IDENTITY, models, &land);

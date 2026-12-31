@@ -2547,6 +2547,8 @@ pub(crate) fn drag(
             .range(range.0..=range.1)
             .max_decimals(match (whole, suffix.is_empty()) {
                 (true, _) => 0,
+                // A step this fine would not show in two.
+                (false, true) if speed < 0.005 => 3,
                 (false, true) => 2,
                 (false, false) => 1,
             });

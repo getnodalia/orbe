@@ -321,6 +321,7 @@ End to Begin	Slut till början
 Ends slowly	Slutar långsamt
 Energy	Energi
 Engine	Motor
+Engine and gears	Motor och växlar
 Enter is pressed in this field	Enter trycks i detta fält
 Environment	Miljö
 Eraser (X)	Suddgummi (X)
@@ -354,6 +355,7 @@ Fill (F)	Fyll (F)
 Fill and expand	Fyll och expandera
 Filmic	Filmisk
 Filter	Filter
+Final drive	Slutväxel
 Fine	Fin
 Finer	Finare
 Finest	Finast
@@ -405,6 +407,7 @@ Functions	Funktioner
 Functions under way	Funktioner som pågår
 Game	Spel
 Game view	Spelvy
+Gears	Växlar
 General	Allmänt
 Give the layer a texture or a colour in the inspector	Ge lagret en textur eller en färg i inspektorn
 Give the signal and the function a name	Ge signalen och funktionen ett namn
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	Textmarkör
 Icon	Ikon
 Idle	Vilande
+Idle rpm	Tomgångsvarv
 Ignore	Ignorera
 Ignore Size	Ignorera storlek
 Ignores the light	Ignorerar ljuset
@@ -765,6 +769,7 @@ Reserve	Reservera
 Reset	Återställ
 Resources	Resurser
 Restore	Återställ
+Reverse	Back
 Reverse Lifetime	Omvänd livslängd
 Ridge	Nock
 Right	Höger
@@ -776,6 +781,7 @@ Right margin	Höger marginal
 Right to Left	Höger till vänster
 Right-to-Left	Höger-till-vänster
 Ring	Ring
+Rolling drag	Rullmotstånd
 Rotation	Rotation
 Rotation Only	Endast rotation
 Roughness	Råhet
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Får handkontrollerna, eller en av dem, att v
 Shape	Form
 Shape keys	Formnycklar
 Sharp	Skarp
+Shift time	Växlingstid
 Show	Visa
 Show Active Only	Visa endast aktiva
 Show Always	Visa alltid
@@ -842,6 +849,7 @@ Single	Enkel
 Size	Storlek
 Size at the end	Storlek i slutet
 Size over life	Storlek under livstiden
+Skid marks	Bromsspår
 Skip parent	Hoppa över förälder
 Sky Only	Endast himmel
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Övre hörn
 Top edge	Övre kant
 Top margin	Övre marginal
 Top radius	Övre radie
+Top rpm	Högsta varvtal
 Top to Bottom	Uppifrån och ned
+Torque	Vridmoment
 Touch button	Pekknapp
 TouchScreen Only	Endast pekskärm
 Trail	Spår
@@ -1007,6 +1017,7 @@ Transform	Transformera
 Translations	Översättningar
 Transparency	Genomskinlighet
 Travel	Slaglängd
+Tread	Däckbredd
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord

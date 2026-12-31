@@ -321,6 +321,7 @@ End to Begin	מהסוף להתחלה
 Ends slowly	מסתיים לאט
 Energy	אנרגיה
 Engine	מנוע
+Engine and gears	מנוע והילוכים
 Enter is pressed in this field	הוקש Enter בשדה הזה
 Environment	סביבה
 Eraser (X)	מחק (X)
@@ -354,6 +355,7 @@ Fill (F)	מילוי (F)
 Fill and expand	מילוי והרחבה
 Filmic	קולנועית
 Filter	מסנן
+Final drive	תמסורת סופית
 Fine	עדין
 Finer	עדין יותר
 Finest	העדין ביותר
@@ -405,6 +407,7 @@ Functions	פונקציות
 Functions under way	פונקציות פעילות
 Game	משחק
 Game view	תצוגת המשחק
+Gears	הילוכים
 General	כללי
 Give the layer a texture or a colour in the inspector	תנו לשכבה מרקם או צבע במפקח
 Give the signal and the function a name	תנו שם לאות ולפונקציה
@@ -447,6 +450,7 @@ Humanoid	דמוי אדם
 I-Beam	סמן טקסט
 Icon	סמל
 Idle	ממתין
+Idle rpm	סל״ד סרק
 Ignore	התעלמות
 Ignore Size	התעלמות מהגודל
 Ignores the light	מתעלם מהאור
@@ -765,6 +769,7 @@ Reserve	שמירה בצד
 Reset	איפוס
 Resources	משאבים
 Restore	שחזור
+Reverse	הילוך אחורי
 Reverse Lifetime	משך חיים הפוך
 Ridge	רכס
 Right	ימין
@@ -776,6 +781,7 @@ Right margin	שוליים ימניים
 Right to Left	מימין לשמאל
 Right-to-Left	מימין לשמאל
 Ring	טבעת
+Rolling drag	התנגדות גלגול
 Rotation	סיבוב
 Rotation Only	סיבוב בלבד
 Roughness	חספוסיות
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	מרעיד את בקרי המשחק, או א�
 Shape	צורה
 Shape keys	מפתחות צורה
 Sharp	חד
+Shift time	זמן החלפה
 Show	הצג
 Show Active Only	הצג פעילים בלבד
 Show Always	הצג תמיד
@@ -842,6 +849,7 @@ Single	יחיד
 Size	גודל
 Size at the end	גודל בסוף
 Size over life	גודל לאורך החיים
+Skid marks	סימני החלקה
 Skip parent	דילוג על ההורה
 Sky Only	שמיים בלבד
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	פינות עליונות
 Top edge	קצה עליון
 Top margin	שוליים עליונים
 Top radius	רדיוס עליון
+Top rpm	סל״ד מרבי
 Top to Bottom	מלמעלה למטה
+Torque	מומנט
 Touch button	לחצן מגע
 TouchScreen Only	מסך מגע בלבד
 Trail	שובל
@@ -1007,6 +1017,7 @@ Transform	טרנספורמציה
 Translations	תרגומים
 Transparency	שקיפות
 Travel	מהלך
+Tread	רוחב הצמיג
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים

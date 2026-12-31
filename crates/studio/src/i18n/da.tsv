@@ -321,6 +321,7 @@ End to Begin	Fra slut til start
 Ends slowly	Slutter langsomt
 Energy	Energi
 Engine	Motor
+Engine and gears	Motor og gear
 Enter is pressed in this field	Enter trykkes i dette felt
 Environment	Miljø
 Eraser (X)	Viskelæder (X)
@@ -354,6 +355,7 @@ Fill (F)	Udfyld (F)
 Fill and expand	Udfyld og udvid
 Filmic	Filmisk
 Filter	Filter
+Final drive	Slutgear
 Fine	Fin
 Finer	Finere
 Finest	Finest
@@ -405,6 +407,7 @@ Functions	Funktioner
 Functions under way	Funktioner i gang
 Game	Spil
 Game view	Spilvisning
+Gears	Gear
 General	Generelt
 Give the layer a texture or a colour in the inspector	Giv laget en tekstur eller farve i inspektøren
 Give the signal and the function a name	Giv signalet og funktionen et navn
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	I-bjælke
 Icon	Ikon
 Idle	Inaktiv
+Idle rpm	Tomgang
 Ignore	Ignorér
 Ignore Size	Ignorér størrelse
 Ignores the light	Ignorerer lyset
@@ -765,6 +769,7 @@ Reserve	Reserver
 Reset	Nulstil
 Resources	Ressourcer
 Restore	Gendan
+Reverse	Bakgear
 Reverse Lifetime	Omvendt levetid
 Ridge	Tagryg
 Right	Højre
@@ -776,6 +781,7 @@ Right margin	Højre margen
 Right to Left	Højre mod venstre
 Right-to-Left	Højre-til-venstre
 Ring	Ring
+Rolling drag	Rullemodstand
 Rotation	Rotation
 Rotation Only	Kun rotation
 Roughness	Ruhed
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Får controllerne eller en af dem til at vibr
 Shape	Form
 Shape keys	Formnøgler
 Sharp	Skarp
+Shift time	Skiftetid
 Show	Vis
 Show Active Only	Vis kun aktive
 Show Always	Vis altid
@@ -842,6 +849,7 @@ Single	Enkelt
 Size	Størrelse
 Size at the end	Størrelse til sidst
 Size over life	Størrelse gennem livet
+Skid marks	Bremsespor
 Skip parent	Spring forælder over
 Sky Only	Kun himmel
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Øverste hjørner
 Top edge	Øverste kant
 Top margin	Øvre margen
 Top radius	Øverste radius
+Top rpm	Maks. omdr.
 Top to Bottom	Top til bund
+Torque	Moment
 Touch button	Berøringsknap
 TouchScreen Only	Kun berøringsskærm
 Trail	Spor
@@ -1007,6 +1017,7 @@ Transform	Transformation
 Translations	Oversættelser
 Transparency	Gennemsigtighed
 Travel	Vandring
+Tread	Dækbredde
 Trim Characters	Trim tegn
 Trim Nothing	Trim intet
 Trim Words	Trim ord

@@ -321,6 +321,7 @@ End to Begin	Akhir ke awal
 Ends slowly	Berakhir perlahan
 Energy	Energi
 Engine	Mesin
+Engine and gears	Mesin dan gigi
 Enter is pressed in this field	Enter ditekan di kolom ini
 Environment	Lingkungan
 Eraser (X)	Penghapus (X)
@@ -354,6 +355,7 @@ Fill (F)	Isi (F)
 Fill and expand	Isi dan perluas
 Filmic	Sinematik
 Filter	Filter
+Final drive	Gigi akhir
 Fine	Halus
 Finer	Lebih halus
 Finest	Terhalus
@@ -405,6 +407,7 @@ Functions	Fungsi
 Functions under way	Fungsi yang berjalan
 Game	Game
 Game view	Tampilan game
+Gears	Gigi
 General	Umum
 Give the layer a texture or a colour in the inspector	Beri lapisan tekstur atau warna di inspektor
 Give the signal and the function a name	Beri nama sinyal dan fungsi
@@ -447,6 +450,7 @@ Humanoid	Humanoid
 I-Beam	Kursor teks
 Icon	Ikon
 Idle	Diam
+Idle rpm	Putaran diam
 Ignore	Abaikan
 Ignore Size	Abaikan ukuran
 Ignores the light	Mengabaikan cahaya
@@ -765,6 +769,7 @@ Reserve	Cadangkan
 Reset	Atur ulang
 Resources	Sumber daya
 Restore	Pulihkan
+Reverse	Mundur
 Reverse Lifetime	Masa hidup terbalik
 Ridge	Bubungan
 Right	Kanan
@@ -776,6 +781,7 @@ Right margin	Margin kanan
 Right to Left	Kanan ke kiri
 Right-to-Left	Kanan ke kiri
 Ring	Cincin
+Rolling drag	Hambatan gulir
 Rotation	Rotasi
 Rotation Only	Rotasi saja
 Roughness	Kekasaran
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Menggetarkan gamepad, atau salah satunya
 Shape	Bentuk
 Shape keys	Kunci bentuk
 Sharp	Tajam
+Shift time	Waktu pindah
 Show	Tampilkan
 Show Active Only	Tampilkan yang aktif saja
 Show Always	Selalu tampilkan
@@ -842,6 +849,7 @@ Single	Tunggal
 Size	Ukuran
 Size at the end	Ukuran di akhir
 Size over life	Ukuran selama hidup
+Skid marks	Bekas selip
 Skip parent	Lewati induk
 Sky Only	Langit saja
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Sudut atas
 Top edge	Tepi atas
 Top margin	Margin atas
 Top radius	Radius atas
+Top rpm	Putaran maks.
 Top to Bottom	Atas ke bawah
+Torque	Torsi
 Touch button	Tombol sentuh
 TouchScreen Only	Layar sentuh saja
 Trail	Jejak
@@ -1007,6 +1017,7 @@ Transform	Transformasi
 Translations	Terjemahan
 Transparency	Transparansi
 Travel	Jarak gerak
+Tread	Lebar ban
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata

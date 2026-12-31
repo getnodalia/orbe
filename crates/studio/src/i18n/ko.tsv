@@ -321,6 +321,7 @@ End to Begin	끝에서 시작으로
 Ends slowly	천천히 끝남
 Energy	에너지
 Engine	엔진
+Engine and gears	엔진과 기어
 Enter is pressed in this field	이 필드에서 Enter를 누름
 Environment	환경
 Eraser (X)	지우개 (X)
@@ -354,6 +355,7 @@ Fill (F)	채우기 (F)
 Fill and expand	채우고 확장
 Filmic	필름
 Filter	필터
+Final drive	최종 감속비
 Fine	세밀
 Finer	더 세밀
 Finest	가장 세밀
@@ -405,6 +407,7 @@ Functions	함수
 Functions under way	실행 중인 함수
 Game	게임
 Game view	게임 뷰
+Gears	기어
 General	일반
 Give the layer a texture or a colour in the inspector	인스펙터에서 레이어에 텍스처나 색을 지정하세요
 Give the signal and the function a name	시그널과 함수에 이름을 지정하세요
@@ -447,6 +450,7 @@ Humanoid	휴머노이드
 I-Beam	I-빔
 Icon	아이콘
 Idle	대기
+Idle rpm	공회전 수
 Ignore	무시
 Ignore Size	크기 무시
 Ignores the light	빛 무시
@@ -765,6 +769,7 @@ Reserve	예약
 Reset	재설정
 Resources	리소스
 Restore	복원
+Reverse	후진
 Reverse Lifetime	수명 역전
 Ridge	능선
 Right	오른쪽
@@ -776,6 +781,7 @@ Right margin	오른쪽 여백
 Right to Left	오른쪽에서 왼쪽
 Right-to-Left	오른쪽에서 왼쪽
 Ring	고리
+Rolling drag	구름 저항
 Rotation	회전
 Rotation Only	회전만
 Roughness	거칠기
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	게임패드 전부 또는 하나를 진동�
 Shape	형태
 Shape keys	셰이프 키
 Sharp	날카롭게
+Shift time	변속 시간
 Show	표시
 Show Active Only	활성 항목만 표시
 Show Always	항상 표시
@@ -842,6 +849,7 @@ Single	단일
 Size	크기
 Size at the end	끝에서 크기
 Size over life	수명 동안의 크기
+Skid marks	스키드 마크
 Skip parent	부모 건너뛰기
 Sky Only	하늘만
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	위쪽 모서리
 Top edge	위쪽 가장자리
 Top margin	위 여백
 Top radius	위쪽 반지름
+Top rpm	최고 회전수
 Top to Bottom	위에서 아래로
+Torque	토크
 Touch button	터치 버튼
 TouchScreen Only	터치스크린 전용
 Trail	궤적
@@ -1007,6 +1017,7 @@ Transform	변형
 Translations	번역
 Transparency	투명도
 Travel	이동 거리
+Tread	타이어 폭
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기

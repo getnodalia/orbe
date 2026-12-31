@@ -164,6 +164,25 @@ const SWING: &[Prop] = &[
     one("spring_radius", PropKind::Float, "0.02"),
 ];
 
+const VEHICLE: &[Prop] = &[
+    one("throttle", PropKind::Float, "0.0"),
+    one("engine_torque", PropKind::Float, "0.0"),
+    one("idle_rpm", PropKind::Float, "900.0"),
+    one("max_rpm", PropKind::Float, "6500.0"),
+    one("engine_rpm", PropKind::Float, "900.0"),
+    one("automatic", PropKind::Bool, "true"),
+    one("gear", PropKind::Int, "0"),
+    one("reverse_gear", PropKind::Float, "3.4"),
+    one("final_drive", PropKind::Float, "3.7"),
+    one("shift_time", PropKind::Float, "0.2"),
+    one("rolling_resistance", PropKind::Float, "0.015"),
+];
+
+const WHEEL: &[Prop] = &[
+    one("skid_marks", PropKind::Bool, "false"),
+    one("tread_width", PropKind::Float, "0.2"),
+];
+
 /// The properties Orbe adds to a class that the table, a record of the scene format, does not have.
 pub fn extras(name: &str) -> &'static [Prop] {
     match name {
@@ -173,6 +192,8 @@ pub fn extras(name: &str) -> &'static [Prop] {
         "MultiMeshInstance3D" => INSTANCES_3D,
         "SpringBoneSimulator3D" => SWING,
         "TwoBoneIK3D" => LIMB,
+        "VehicleBody3D" => VEHICLE,
+        "VehicleWheel3D" => WHEEL,
         _ => &[],
     }
 }

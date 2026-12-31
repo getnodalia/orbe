@@ -321,6 +321,7 @@ End to Begin	Конец к началу
 Ends slowly	Замедляется к концу
 Energy	Энергия
 Engine	Двигатель
+Engine and gears	Двигатель и передачи
 Enter is pressed in this field	Нажат Enter в этом поле
 Environment	Окружение
 Eraser (X)	Ластик (X)
@@ -354,6 +355,7 @@ Fill (F)	Заливка (F)
 Fill and expand	Заливка и растяжение
 Filmic	Плёночная
 Filter	Фильтр
+Final drive	Главная передача
 Fine	Мелко
 Finer	Мельче
 Finest	Мельче всего
@@ -405,6 +407,7 @@ Functions	Функции
 Functions under way	Выполняемые функции
 Game	Игра
 Game view	Вид игры
+Gears	Передачи
 General	Общие
 Give the layer a texture or a colour in the inspector	Задайте слою текстуру или цвет в инспекторе
 Give the signal and the function a name	Задайте имя сигналу и функции
@@ -447,6 +450,7 @@ Humanoid	Гуманоид
 I-Beam	Текстовый курсор
 Icon	Значок
 Idle	Ожидание
+Idle rpm	Холостые обороты
 Ignore	Игнорировать
 Ignore Size	Игнорировать размер
 Ignores the light	Не учитывает свет
@@ -765,6 +769,7 @@ Reserve	Резерв
 Reset	Сбросить
 Resources	Ресурсы
 Restore	Восстановить
+Reverse	Задний ход
 Reverse Lifetime	Обратное время жизни
 Ridge	Конёк
 Right	Справа
@@ -776,6 +781,7 @@ Right margin	Правое поле
 Right to Left	Справа налево
 Right-to-Left	Справа налево
 Ring	Кольцо
+Rolling drag	Сопротивление качению
 Rotation	Поворот
 Rotation Only	Только поворот
 Roughness	Шероховатость
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Заставляет вибрировать �
 Shape	Форма
 Shape keys	Ключи формы
 Sharp	Резкий
+Shift time	Время переключения
 Show	Показать
 Show Active Only	Показывать только активные
 Show Always	Показывать всегда
@@ -842,6 +849,7 @@ Single	Одиночный
 Size	Размер
 Size at the end	Размер в конце
 Size over life	Размер в течение жизни
+Skid marks	Следы шин
 Skip parent	Пропустить родителя
 Sky Only	Только небо
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Верхние углы
 Top edge	Верхний край
 Top margin	Верхнее поле
 Top radius	Верхний радиус
+Top rpm	Макс. обороты
 Top to Bottom	Сверху вниз
+Torque	Крутящий момент
 Touch button	Сенсорная кнопка
 TouchScreen Only	Только сенсорный экран
 Trail	След
@@ -1007,6 +1017,7 @@ Transform	Трансформация
 Translations	Переводы
 Transparency	Прозрачность
 Travel	Ход
+Tread	Ширина шины
 Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова

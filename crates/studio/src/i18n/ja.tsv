@@ -321,6 +321,7 @@ End to Begin	終点から始点
 Ends slowly	ゆっくり終わる
 Energy	エネルギー
 Engine	エンジン
+Engine and gears	エンジンとギア
 Enter is pressed in this field	このフィールドでEnterが押された
 Environment	環境
 Eraser (X)	消しゴム (X)
@@ -354,6 +355,7 @@ Fill (F)	塗りつぶし (F)
 Fill and expand	塗りつぶして広げる
 Filmic	フィルミック
 Filter	フィルター
+Final drive	最終減速比
 Fine	細かい
 Finer	より細かい
 Finest	最も細かい
@@ -405,6 +407,7 @@ Functions	関数
 Functions under way	実行中の関数
 Game	ゲーム
 Game view	ゲームビュー
+Gears	ギア
 General	一般
 Give the layer a texture or a colour in the inspector	インスペクターでレイヤーにテクスチャまたは色を設定
 Give the signal and the function a name	シグナルと関数に名前を付ける
@@ -447,6 +450,7 @@ Humanoid	ヒューマノイド
 I-Beam	Iビーム
 Icon	アイコン
 Idle	アイドル
+Idle rpm	アイドル回転数
 Ignore	無視
 Ignore Size	サイズを無視
 Ignores the light	光を無視
@@ -765,6 +769,7 @@ Reserve	予約
 Reset	リセット
 Resources	リソース
 Restore	復元
+Reverse	リバース
 Reverse Lifetime	寿命を逆転
 Ridge	稜線
 Right	右
@@ -776,6 +781,7 @@ Right margin	右余白
 Right to Left	右から左
 Right-to-Left	右から左
 Ring	リング
+Rolling drag	転がり抵抗
 Rotation	回転
 Rotation Only	回転のみ
 Roughness	粗さ
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	ゲームパッド（またはその 1 台）
 Shape	形状
 Shape keys	シェイプキー
 Sharp	シャープ
+Shift time	変速時間
 Show	表示
 Show Active Only	有効なものだけ表示
 Show Always	常に表示
@@ -842,6 +849,7 @@ Single	単一
 Size	サイズ
 Size at the end	終了時のサイズ
 Size over life	寿命中のサイズ
+Skid marks	スキッドマーク
 Skip parent	親をスキップ
 Sky Only	空のみ
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	上の角
 Top edge	上端
 Top margin	上余白
 Top radius	上部の半径
+Top rpm	最高回転数
 Top to Bottom	上から下
+Torque	トルク
 Touch button	タッチボタン
 TouchScreen Only	タッチスクリーンのみ
 Trail	軌跡
@@ -1007,6 +1017,7 @@ Transform	変形
 Translations	翻訳
 Transparency	透明度
 Travel	ストローク
+Tread	タイヤ幅
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略

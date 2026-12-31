@@ -321,6 +321,7 @@ End to Begin	Sondan başa
 Ends slowly	Yavaşça biter
 Energy	Enerji
 Engine	Motor
+Engine and gears	Motor ve vitesler
 Enter is pressed in this field	Bu alanda Enter tuşuna basıldı
 Environment	Ortam
 Eraser (X)	Silgi (X)
@@ -354,6 +355,7 @@ Fill (F)	Doldur (F)
 Fill and expand	Doldur ve genişlet
 Filmic	Sinematik
 Filter	Filtre
+Final drive	Son dişli
 Fine	İnce
 Finer	Daha ince
 Finest	En ince
@@ -405,6 +407,7 @@ Functions	İşlevler
 Functions under way	Süren fonksiyonlar
 Game	Oyun
 Game view	Oyun görünümü
+Gears	Vitesler
 General	Genel
 Give the layer a texture or a colour in the inspector	Müfettişte katmana bir doku veya renk verin
 Give the signal and the function a name	Sinyale ve işleve bir ad verin
@@ -447,6 +450,7 @@ Humanoid	İnsansı
 I-Beam	Metin imleci
 Icon	Simge
 Idle	Boşta
+Idle rpm	Rölanti devri
 Ignore	Yoksay
 Ignore Size	Boyutu yoksay
 Ignores the light	Işığı yok sayar
@@ -765,6 +769,7 @@ Reserve	Ayır
 Reset	Sıfırla
 Resources	Kaynaklar
 Restore	Geri yükle
+Reverse	Geri vites
 Reverse Lifetime	Ters ömür
 Ridge	Sırt
 Right	Sağ
@@ -776,6 +781,7 @@ Right margin	Sağ kenar boşluğu
 Right to Left	Sağdan sola
 Right-to-Left	Sağdan sola
 Ring	Halka
+Rolling drag	Yuvarlanma direnci
 Rotation	Döndürme
 Rotation Only	Yalnızca döndürme
 Roughness	Pürüzlülük
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Oyun kollarını veya birini titreştirir
 Shape	Şekil
 Shape keys	Şekil anahtarları
 Sharp	Keskin
+Shift time	Vites süresi
 Show	Göster
 Show Active Only	Yalnızca etkinleri göster
 Show Always	Her zaman göster
@@ -842,6 +849,7 @@ Single	Tek
 Size	Boyut
 Size at the end	Sonda boyut
 Size over life	Ömür boyunca boyut
+Skid marks	Fren izleri
 Skip parent	Üstü atla
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Üst köşeler
 Top edge	Üst kenar
 Top margin	Üst kenar boşluğu
 Top radius	Üst yarıçap
+Top rpm	En yüksek devir
 Top to Bottom	Yukarıdan aşağı
+Torque	Tork
 Touch button	Dokunmatik düğme
 TouchScreen Only	Yalnızca dokunmatik ekran
 Trail	İz
@@ -1007,6 +1017,7 @@ Transform	Dönüşüm
 Translations	Çeviriler
 Transparency	Saydamlık
 Travel	Hareket payı
+Tread	Lastik genişliği
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp

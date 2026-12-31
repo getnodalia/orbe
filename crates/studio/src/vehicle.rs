@@ -2,7 +2,7 @@
 //! Vehicles in the editor: what the inspector shows of them and their wheels, the wheels drawn in
 //! the 3D view, a set of four made to the size of a body, and the script one starts with.
 
-use crate::inspector::{spec, Field, Section, Spec};
+use crate::inspector::{spec, Field, Item, Section, Spec};
 use crate::physical::{angle, number, signed, switch, titled};
 use orbe_collision::space::{figure, sources, world_transform};
 use orbe_core::{Handle, Variant};
@@ -15,18 +15,40 @@ pub const WHEEL: &str = "VehicleWheel3D";
 
 /// What the script of a new vehicle starts with. It asks of each unit of mass, so that a heavy one
 /// drives as a light one does.
-pub const SCRIPT: &str = "# Drives with the arrows or WASD, and brakes with Space.\nfn _physics_process(delta) {\n    let mass = get(\".\", \"mass\")\n    let go = axis(\"ui_down\", \"ui_up\")\n    let turn = axis(\"ui_right\", \"ui_left\")\n    set(\".\", \"engine_force\", go * mass * 4)\n    # Turning little by little is easier to drive.\n    let steering = get(\".\", \"steering\")\n    set(\".\", \"steering\", steering + (turn * 0.5 - steering) * 0.1)\n    if pressed(\"ui_accept\") {\n        set(\".\", \"brake\", mass * 0.05)\n    } else {\n        # It slows down by itself when nobody drives.\n        set(\".\", \"brake\", mass * 0.002)\n    }\n}\n";
+pub const SCRIPT: &str = "# Drives with the arrows or WASD, and brakes with Space.\nfn _physics_process(delta) {\n    let mass = get(\".\", \"mass\")\n    let go = axis(\"ui_down\", \"ui_up\")\n    let turn = axis(\"ui_right\", \"ui_left\")\n    if get(\".\", \"engine_torque\") > 0 {\n        # It has an engine with gears: this is its pedal.\n        set(\".\", \"throttle\", go)\n    } else {\n        set(\".\", \"engine_force\", go * mass * 4)\n    }\n    # Turning little by little is easier to drive.\n    let steering = get(\".\", \"steering\")\n    set(\".\", \"steering\", steering + (turn * 0.5 - steering) * 0.1)\n    if pressed(\"ui_accept\") {\n        set(\".\", \"brake\", mass * 0.05)\n    } else {\n        # It slows down by itself when nobody drives.\n        set(\".\", \"brake\", mass * 0.002)\n    }\n}\n";
 
 /// How the vehicle itself is driven.
-pub fn driving() -> Section {
-    titled(
-        "Vehicle",
-        vec![
-            signed("engine_force", "Engine", 0.5, 0.0),
-            number("brake", "Brake", 1.0e6, 0.01, 0.0),
-            angle("steering", "Steering", 0.0),
-        ],
-    )
+pub fn driving() -> [Section; 2] {
+    let gears = [3.6, 2.1, 1.4, 1.0, 0.8].map(Variant::Float).to_vec();
+    [
+        titled(
+            "Vehicle",
+            vec![
+                signed("engine_force", "Engine", 0.5, 0.0),
+                number("brake", "Brake", 1.0e6, 0.01, 0.0),
+                angle("steering", "Steering", 0.0),
+                number("rolling_resistance", "Rolling drag", 1.0, 0.001, 0.015),
+            ],
+        ),
+        titled(
+            "Engine and gears",
+            vec![
+                number("engine_torque", "Torque", 1.0e6, 1.0, 0.0),
+                number("idle_rpm", "Idle rpm", 1.0e5, 10.0, 900.0),
+                number("max_rpm", "Top rpm", 1.0e5, 10.0, 6500.0),
+                switch("automatic", "Automatic", true),
+                spec(
+                    "gears",
+                    "Gears",
+                    Field::List(Item::Float),
+                    Variant::Array(gears),
+                ),
+                number("reverse_gear", "Reverse", 100.0, 0.01, 3.4),
+                number("final_drive", "Final drive", 100.0, 0.01, 3.7),
+                number("shift_time", "Shift time", 10.0, 0.01, 0.2),
+            ],
+        ),
+    ]
 }
 
 /// What the inspector shows of a wheel.
@@ -43,6 +65,8 @@ pub fn wheel() -> Vec<Section> {
                 switch("use_as_steering", "Steers", false),
                 number("wheel_friction_slip", "Grip", 1.0e3, 0.01, 10.5),
                 share("wheel_roll_influence", "Body roll", 0.1),
+                switch("skid_marks", "Skid marks", false),
+                size("tread_width", "Tread", 0.2),
             ],
         ),
         titled(
@@ -176,6 +200,8 @@ pub fn wheels(tree: &SceneTree, body: Handle<Node>) -> Result<SceneTree, SceneEr
             ("wheel_friction_slip", Variant::Float(2.0)),
             ("use_as_traction", Variant::Bool(!ahead)),
             ("use_as_steering", Variant::Bool(ahead)),
+            ("skid_marks", Variant::Bool(true)),
+            ("tread_width", float(wide)),
         ] {
             set.set_property(wheel, key, value)?;
         }

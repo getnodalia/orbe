@@ -321,6 +321,7 @@ End to Begin	從結束到開始
 Ends slowly	緩慢結束
 Energy	能量
 Engine	引擎
+Engine and gears	引擎和檔位
 Enter is pressed in this field	在此欄位按下 Enter
 Environment	環境
 Eraser (X)	橡皮擦 (X)
@@ -354,6 +355,7 @@ Fill (F)	填滿 (F)
 Fill and expand	填滿並展開
 Filmic	電影感
 Filter	篩選
+Final drive	主減速比
 Fine	細
 Finer	較細
 Finest	最細
@@ -405,6 +407,7 @@ Functions	函式
 Functions under way	正在執行的函式
 Game	遊戲
 Game view	遊戲檢視
+Gears	檔位
 General	一般
 Give the layer a texture or a colour in the inspector	在檢查器中為圖層設定紋理或顏色
 Give the signal and the function a name	為訊號與函式命名
@@ -447,6 +450,7 @@ Humanoid	人形
 I-Beam	I 型游標
 Icon	圖示
 Idle	閒置
+Idle rpm	怠速轉速
 Ignore	忽略
 Ignore Size	忽略大小
 Ignores the light	忽略光照
@@ -765,6 +769,7 @@ Reserve	保留
 Reset	重設
 Resources	資源
 Restore	還原
+Reverse	倒檔
 Reverse Lifetime	反向生命週期
 Ridge	稜脊
 Right	右
@@ -776,6 +781,7 @@ Right margin	右邊界
 Right to Left	由右至左
 Right-to-Left	由右至左
 Ring	環
+Rolling drag	滾動阻力
 Rotation	旋轉
 Rotation Only	僅旋轉
 Roughness	粗糙度
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	讓所有手把或其中一個震動
 Shape	形狀
 Shape keys	形狀鍵
 Sharp	銳利
+Shift time	換檔時間
 Show	顯示
 Show Active Only	僅顯示啟用的項目
 Show Always	總是顯示
@@ -842,6 +849,7 @@ Single	單一
 Size	大小
 Size at the end	結尾大小
 Size over life	生命週期大小
+Skid marks	煞車痕
 Skip parent	跳過父層
 Sky Only	僅天空
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	上方兩角
 Top edge	頂緣
 Top margin	上邊界
 Top radius	頂部半徑
+Top rpm	最高轉速
 Top to Bottom	由上至下
+Torque	扭矩
 Touch button	觸控按鈕
 TouchScreen Only	僅觸控螢幕
 Trail	拖尾
@@ -1007,6 +1017,7 @@ Transform	變形
 Translations	翻譯
 Transparency	透明度
 Travel	行程
+Tread	輪胎寬度
 Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字

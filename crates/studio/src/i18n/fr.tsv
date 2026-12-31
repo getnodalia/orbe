@@ -321,6 +321,7 @@ End to Begin	De la fin au début
 Ends slowly	Se termine lentement
 Energy	Énergie
 Engine	Moteur
+Engine and gears	Moteur et vitesses
 Enter is pressed in this field	Enter est pressé dans ce champ
 Environment	Environnement
 Eraser (X)	Gomme (X)
@@ -354,6 +355,7 @@ Fill (F)	Remplir (F)
 Fill and expand	Remplir et étendre
 Filmic	Filmique
 Filter	Filtre
+Final drive	Pont
 Fine	Fin
 Finer	Plus fin
 Finest	Le plus fin
@@ -405,6 +407,7 @@ Functions	Fonctions
 Functions under way	Fonctions en cours
 Game	Jeu
 Game view	Vue du jeu
+Gears	Vitesses
 General	Général
 Give the layer a texture or a colour in the inspector	Donnez au calque une texture ou une couleur dans l'inspecteur
 Give the signal and the function a name	Donnez un nom au signal et à la fonction
@@ -447,6 +450,7 @@ Humanoid	Humanoïde
 I-Beam	Curseur I
 Icon	Icône
 Idle	Inactif
+Idle rpm	Régime de ralenti
 Ignore	Ignorer
 Ignore Size	Ignorer la taille
 Ignores the light	Ignore la lumière
@@ -765,6 +769,7 @@ Reserve	Réserver
 Reset	Réinitialiser
 Resources	Ressources
 Restore	Restaurer
+Reverse	Marche arrière
 Reverse Lifetime	Durée de vie inversée
 Ridge	Arête
 Right	Droite
@@ -776,6 +781,7 @@ Right margin	Marge droite
 Right to Left	De droite à gauche
 Right-to-Left	De droite à gauche
 Ring	Anneau
+Rolling drag	Résist. au roulement
 Rotation	Rotation
 Rotation Only	Rotation seule
 Roughness	Rugosité
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	Fait vibrer les manettes, ou l’une d’elle
 Shape	Forme
 Shape keys	Clés de forme
 Sharp	Net
+Shift time	Temps de passage
 Show	Afficher
 Show Active Only	Afficher seulement les actifs
 Show Always	Toujours afficher
@@ -842,6 +849,7 @@ Single	Simple
 Size	Taille
 Size at the end	Taille à la fin
 Size over life	Taille au fil de la vie
+Skid marks	Traces de pneus
 Skip parent	Ignorer le parent
 Sky Only	Ciel seulement
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	Coins du haut
 Top edge	Bord supérieur
 Top margin	Marge supérieure
 Top radius	Rayon supérieur
+Top rpm	Régime maximal
 Top to Bottom	De haut en bas
+Torque	Couple
 Touch button	Bouton tactile
 TouchScreen Only	Écran tactile uniquement
 Trail	Traînée
@@ -1007,6 +1017,7 @@ Transform	Transformation
 Translations	Traductions
 Transparency	Transparence
 Travel	Débattement
+Tread	Largeur du pneu
 Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots

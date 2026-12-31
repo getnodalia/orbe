@@ -321,6 +321,7 @@ End to Begin	من النهاية إلى البداية
 Ends slowly	ينتهي ببطء
 Energy	الطاقة
 Engine	المحرك
+Engine and gears	المحرك والتروس
 Enter is pressed in this field	يُضغط Enter في هذا الحقل
 Environment	البيئة
 Eraser (X)	ممحاة (X)
@@ -354,6 +355,7 @@ Fill (F)	ملء (F)
 Fill and expand	ملء وتوسيع
 Filmic	سينمائي
 Filter	تصفية
+Final drive	النقل النهائي
 Fine	دقيق
 Finer	أدق
 Finest	الأدق
@@ -405,6 +407,7 @@ Functions	الدوال
 Functions under way	الدوال الجارية
 Game	اللعبة
 Game view	عرض اللعبة
+Gears	التروس
 General	عام
 Give the layer a texture or a colour in the inspector	أعطِ الطبقة نسيجًا أو لونًا في المفتش
 Give the signal and the function a name	أعطِ الإشارة والدالة اسمًا
@@ -447,6 +450,7 @@ Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
 Icon	الأيقونة
 Idle	خامل
+Idle rpm	دورات الخمول
 Ignore	تجاهل
 Ignore Size	تجاهل الحجم
 Ignores the light	يتجاهل الضوء
@@ -765,6 +769,7 @@ Reserve	حجز
 Reset	إعادة ضبط
 Resources	الموارد
 Restore	استعادة
+Reverse	الخلف
 Reverse Lifetime	عكس مدة الحياة
 Ridge	الحافة العليا
 Right	يمين
@@ -776,6 +781,7 @@ Right margin	الهامش الأيمن
 Right to Left	من اليمين إلى اليسار
 Right-to-Left	من اليمين إلى اليسار
 Ring	حلقة
+Rolling drag	مقاومة التدحرج
 Rotation	الدوران
 Rotation Only	الدوران فقط
 Roughness	الخشونة
@@ -830,6 +836,7 @@ Shake the gamepads, or one of them	يهزّ أذرع التحكم أو واحد�
 Shape	الشكل
 Shape keys	مفاتيح الشكل
 Sharp	حاد
+Shift time	زمن التبديل
 Show	عرض
 Show Active Only	عرض النشط فقط
 Show Always	عرض دائمًا
@@ -842,6 +849,7 @@ Single	مفرد
 Size	الحجم
 Size at the end	الحجم في النهاية
 Size over life	الحجم خلال العمر
+Skid marks	آثار الانزلاق
 Skip parent	تخطي الأصل
 Sky Only	السماء فقط
 SliderJoint	SliderJoint
@@ -997,7 +1005,9 @@ Top corners	الزوايا العليا
 Top edge	الحافة العلوية
 Top margin	الهامش العلوي
 Top radius	نصف القطر العلوي
+Top rpm	أقصى دورات
 Top to Bottom	من الأعلى إلى الأسفل
+Torque	العزم
 Touch button	زر لمس
 TouchScreen Only	شاشة اللمس فقط
 Trail	الأثر
@@ -1007,6 +1017,7 @@ Transform	التحويل
 Translations	الترجمات
 Transparency	الشفافية
 Travel	المدى
+Tread	عرض الإطار
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات
