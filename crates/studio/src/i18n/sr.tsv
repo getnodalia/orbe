@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Лик
 A direction from four actions	Смер из четири радње
 A filter, echo or reverb on a bus	Филтер, ехо или реверб на сабирници
 A link of this text is clicked	Клик на везу у овом тексту
+A node's shape	Облик чвора
 A number at random between two	Насумични број између два
 A program, in a zip	Програм у zip-у
 A scene cannot hold itself	Сцена не може да садржи саму себе
@@ -142,6 +143,7 @@ Busy	Заузето
 Button Press	Притисак на дугме
 Button Release	Отпуштање дугмета
 By	Према
+By hand	Ручно
 Call a function	Позови функцију
 Call a function later	Позови функцију касније
 Call a function of another script	Позови функцију друге скрипте
@@ -332,6 +334,7 @@ Fit to LineEdit	Прилагоди LineEdit
 Fit to Text	Прилагоди тексту
 Fixed	Фиксирано
 Fixed Top Left	Фиксирано горе лево
+Flies outwards	Лети ка споља
 Flip horizontally	Преокрени водоравно
 Flip vertically	Преокрени усправно
 Floating	Лебдећи
@@ -429,6 +432,7 @@ It cannot be moved there	Тамо се не може померити
 It ends	Заврши
 It flies	Лети
 It never happens by itself: give it a condition or let it wait for the end.	Никад се не дешава само: дајте му услов или нека сачека крај.
+Its shapes	Његови облици
 Itself	Самог себе
 Join the game of a host	Придружи се игри домаћина
 Joining the host did not work	Придруживање домаћину није успело
@@ -635,6 +639,7 @@ Pieces	Делови
 PinJoint	PinJoint
 Pixels	Пиксели
 Place	Место
+Placed at	Постављено на
 Plane	Раван
 Play	Пусти
 Play a sound	Пусти звук
@@ -981,6 +986,7 @@ Way out	Излаз
 Web	Веб
 Web page	Веб страница
 Website	Веб-сајт
+Weight centre	Тежиште
 What is in a cell	Шта је у ћелији
 What the game prints appears here	Овде се приказује оно што игра исписује
 When Moved (Fast)	При померању (брзо)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Да ли је радња управо при
 Whether an action was just released	Да ли је радња управо отпуштена
 Whether the game is paused	Да ли је игра паузирана
 Whether there is a node there	Да ли тамо постоји чвор
+Which node	Који чвор
 While playing, {}	Док се пушта, {}
 Width	Ширина
 Width Controls Height	Ширина одређује висину

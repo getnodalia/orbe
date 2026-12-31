@@ -111,6 +111,38 @@ pub fn tile_size(tree: &SceneTree, node: Handle<Node>) -> Vec2 {
     }
 }
 
+/// Whether `h` is a tile layer that blocks bodies.
+pub fn is_solid(tree: &SceneTree, h: Handle<Node>) -> bool {
+    tree.node(h).is_some_and(|n| is_layer(n.kind()))
+        && matches!(tree.property(h, "solid"), Some(Variant::Bool(true)))
+}
+
+/// Where a solid layer is in the scene's space: the sum of `position` up the tree.
+pub fn origin(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
+    let mut at = Some(h);
+    let mut sum = Vec2::ZERO;
+    for _ in 0..1024 {
+        let Some(n) = at else { break };
+        match tree.property(n, "position") {
+            Some(Variant::Vec2(p)) if p.is_finite() => sum = sum + *p,
+            _ => {}
+        }
+        at = tree.node(n).and_then(Node::parent);
+    }
+    sum
+}
+
+/// The boxes a solid layer blocks, each as its middle in the scene's space and half its size.
+pub fn boxes(tree: &SceneTree, h: Handle<Node>) -> Vec<(Vec2, Vec2)> {
+    let (size, origin) = (tile_size(tree, h), origin(tree, h));
+    let boxed = |b: Block| {
+        let half = Vec2::new(b.w as f32 * size.x * 0.5, b.h as f32 * size.y * 0.5);
+        let corner = Vec2::new(b.x as f32 * size.x, b.y as f32 * size.y);
+        (origin + corner + half, half)
+    };
+    blocks(&cells(tree, h)).into_iter().map(boxed).collect()
+}
+
 /// The cell that holds `point`, given in the layer's own space.
 pub fn cell_at(point: Vec2, size: Vec2) -> Option<(i32, i32)> {
     let x = (point.x / size.x).floor();

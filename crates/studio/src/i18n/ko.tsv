@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	움직
 A direction from four actions	네 가지 동작으로 정해지는 방향
 A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
 A link of this text is clicked	이 텍스트의 링크를 클릭할 때
+A node's shape	노드의 모양
 A number at random between two	두 값 사이의 임의의 숫자
 A program, in a zip	zip에 든 프로그램
 A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
@@ -142,6 +143,7 @@ Busy	바쁨
 Button Press	버튼 누름
 Button Release	버튼 놓음
 By	기준
+By hand	직접
 Call a function	함수 호출
 Call a function later	나중에 함수 호출
 Call a function of another script	다른 스크립트의 함수 호출
@@ -332,6 +334,7 @@ Fit to LineEdit	LineEdit에 맞춤
 Fit to Text	텍스트에 맞춤
 Fixed	고정
 Fixed Top Left	왼쪽 위 고정
+Flies outwards	바깥으로 날아감
 Flip horizontally	가로로 뒤집기
 Flip vertically	세로로 뒤집기
 Floating	떠 있음
@@ -429,6 +432,7 @@ It cannot be moved there	그곳으로는 이동할 수 없습니다
 It ends	끝날 때
 It flies	나는 동안
 It never happens by itself: give it a condition or let it wait for the end.	저절로 일어나지 않습니다. 조건을 주거나 끝을 기다리게 하세요.
+Its shapes	자체 모양
 Itself	자기 자신
 Join the game of a host	호스트의 게임에 참가
 Joining the host did not work	호스트 참가에 실패함
@@ -635,6 +639,7 @@ Pieces	조각 수
 PinJoint	PinJoint
 Pixels	픽셀
 Place	위치
+Placed at	위치
 Plane	평면
 Play	재생
 Play a sound	소리 재생
@@ -981,6 +986,7 @@ Way out	출구
 Web	웹
 Web page	웹 페이지
 Website	웹사이트
+Weight centre	무게중심
 What is in a cell	칸에 있는 것
 What the game prints appears here	게임이 출력하는 내용이 여기에 표시됩니다
 When Moved (Fast)	이동 시 (빠름)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	동작이 막 눌렸는지 여부
 Whether an action was just released	동작이 막 떨어졌는지 여부
 Whether the game is paused	게임이 일시 정지되었는지 여부
 Whether there is a node there	그곳에 노드가 있는지 여부
+Which node	어느 노드
 While playing, {}	재생 중, {}
 Width	너비
 Width Controls Height	너비가 높이를 제어

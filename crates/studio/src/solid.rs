@@ -105,6 +105,8 @@ pub fn sections(kind: &str) -> Vec<Section> {
             ];
             specs.extend(surface());
             specs.extend([
+                crate::physical::weight(),
+                place("center_of_mass", "Placed at", Vec3::ZERO),
                 place("velocity", "Velocity", Vec3::ZERO),
                 spec(
                     "angular_velocity",
@@ -176,6 +178,9 @@ pub fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         }
         "motor/target_velocity" | "motor/max_impulse" => {
             return flag(tree, h, "motor/enable", false)
+        }
+        "center_of_mass" => {
+            return orbe_collision::number(tree, h, "center_of_mass_mode") == Some(1.0)
         }
         "floor_max_angle" | "floor_snap_length" => {
             return orbe_collision::number(tree, h, "motion_mode") != Some(1.0)

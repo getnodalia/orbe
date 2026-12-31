@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Гер
 A direction from four actions	Посока от четири действия
 A filter, echo or reverb on a bus	Филтър, ехо или реверберация на шина
 A link of this text is clicked	Щракнат е линк в този текст
+A node's shape	Формата на възел
 A number at random between two	Случайно число между две
 A program, in a zip	Програма в zip
 A scene cannot hold itself	Сцената не може да съдържа себе си
@@ -142,6 +143,7 @@ Busy	Зает
 Button Press	Натискане на бутон
 Button Release	Пускане на бутон
 By	Според
+By hand	Ръчно
 Call a function	Извикай функция
 Call a function later	Извикай функция по-късно
 Call a function of another script	Извикай функция на друг скрипт
@@ -332,6 +334,7 @@ Fit to LineEdit	Побиране към LineEdit
 Fit to Text	Побиране към текста
 Fixed	Фиксиран
 Fixed Top Left	Фиксиран горе вляво
+Flies outwards	Лети навън
 Flip horizontally	Обърни хоризонтално
 Flip vertically	Обърни вертикално
 Floating	Плаваща
@@ -429,6 +432,7 @@ It cannot be moved there	Не може да се премести там
 It ends	Свършва
 It flies	Лети
 It never happens by itself: give it a condition or let it wait for the end.	Никога не става само: дайте му условие или нека изчака края.
+Its shapes	Формите му
 Itself	Себе си
 Join the game of a host	Присъединяване към играта на домакин
 Joining the host did not work	Присъединяването към домакина не успя
@@ -635,6 +639,7 @@ Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
 Place	Място
+Placed at	Поставен в
 Plane	Равнина
 Play	Възпроизведи
 Play a sound	Възпроизведи звук
@@ -981,6 +986,7 @@ Way out	Изход
 Web	Уеб
 Web page	Уеб страница
 Website	Уебсайт
+Weight centre	Център на тежестта
 What is in a cell	Какво има в клетката
 What the game prints appears here	Тук се показва това, което играта извежда
 When Moved (Fast)	При преместване (бързо)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Дали действието току-що �
 Whether an action was just released	Дали действието току-що е пуснато
 Whether the game is paused	Дали играта е на пауза
 Whether there is a node there	Дали там има възел
+Which node	Кой възел
 While playing, {}	Докато се възпроизвежда, {}
 Width	Ширина
 Width Controls Height	Ширината определя височината

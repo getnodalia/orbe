@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Een pe
 A direction from four actions	Een richting uit vier acties
 A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
+A node's shape	De vorm van een node
 A number at random between two	Een willekeurig getal tussen twee
 A program, in a zip	Een programma, in een zip
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
@@ -142,6 +143,7 @@ Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
 By	Volgens
+By hand	Met de hand
 Call a function	Een functie aanroepen
 Call a function later	Een functie later aanroepen
 Call a function of another script	Een functie van een ander script aanroepen
@@ -332,6 +334,7 @@ Fit to LineEdit	Passend maken voor LineEdit
 Fit to Text	Passend maken voor tekst
 Fixed	Vast
 Fixed Top Left	Vast linksboven
+Flies outwards	Vliegt naar buiten
 Flip horizontally	Horizontaal spiegelen
 Flip vertically	Verticaal spiegelen
 Floating	Zwevend
@@ -429,6 +432,7 @@ It cannot be moved there	Het kan daar niet worden verplaatst
 It ends	Het eindigt
 It flies	Het vliegt
 It never happens by itself: give it a condition or let it wait for the end.	Dit gebeurt nooit vanzelf: geef het een voorwaarde of laat het op het einde wachten.
+Its shapes	Zijn vormen
 Itself	Zichzelf
 Join the game of a host	Meedoen met het spel van een host
 Joining the host did not work	Deelnemen bij de host is mislukt
@@ -635,6 +639,7 @@ Pieces	Stukken
 PinJoint	PinJoint
 Pixels	Pixels
 Place	Plaats
+Placed at	Geplaatst op
 Plane	Vlak
 Play	Afspelen
 Play a sound	Een geluid afspelen
@@ -981,6 +986,7 @@ Way out	Uitweg
 Web	Web
 Web page	Webpagina
 Website	Website
+Weight centre	Zwaartepunt
 What is in a cell	Wat er in een cel zit
 What the game prints appears here	Wat het spel afdrukt, verschijnt hier
 When Moved (Fast)	Bij verplaatsing (snel)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Of een actie zojuist is ingedrukt
 Whether an action was just released	Of een actie zojuist is losgelaten
 Whether the game is paused	Of het spel gepauzeerd is
 Whether there is a node there	Of er daar een node is
+Which node	Welke node
 While playing, {}	Tijdens het afspelen, {}
 Width	Breedte
 Width Controls Height	Breedte bepaalt hoogte

@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Пер
 A direction from four actions	Напрямок з чотирьох дій
 A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A link of this text is clicked	Натиснуто посилання в цьому тексті
+A node's shape	Форма вузла
 A number at random between two	Випадкове число між двома
 A program, in a zip	Програма у zip
 A scene cannot hold itself	Сцена не може містити саму себе
@@ -142,6 +143,7 @@ Busy	Зайнято
 Button Press	Натискання кнопки
 Button Release	Відпускання кнопки
 By	За значенням
+By hand	Вручну
 Call a function	Викликати функцію
 Call a function later	Викликати функцію пізніше
 Call a function of another script	Викликати функцію іншого скрипта
@@ -332,6 +334,7 @@ Fit to LineEdit	Підігнати до LineEdit
 Fit to Text	Підігнати до тексту
 Fixed	Фіксовано
 Fixed Top Left	Фіксовано вгорі ліворуч
+Flies outwards	Летить назовні
 Flip horizontally	Віддзеркалити горизонтально
 Flip vertically	Віддзеркалити вертикально
 Floating	Плаваючий
@@ -429,6 +432,7 @@ It cannot be moved there	Туди не можна перемістити
 It ends	Закінчується
 It flies	Летить
 It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
+Its shapes	Його форми
 Itself	Себе
 Join the game of a host	Приєднатися до гри хоста
 Joining the host did not work	Не вдалося приєднатися до хоста
@@ -635,6 +639,7 @@ Pieces	Частини
 PinJoint	PinJoint
 Pixels	Пікселі
 Place	Місце
+Placed at	Розташування
 Plane	Площина
 Play	Відтворити
 Play a sound	Відтворити звук
@@ -981,6 +986,7 @@ Way out	Вихід
 Web	Веб
 Web page	Вебсторінка
 Website	Вебсайт
+Weight centre	Центр мас
 What is in a cell	Що є в клітинці
 What the game prints appears here	Тут з'являється те, що виводить гра
 When Moved (Fast)	Під час переміщення (швидко)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Чи щойно натиснуто дію
 Whether an action was just released	Чи щойно відпущено дію
 Whether the game is paused	Чи призупинено гру
 Whether there is a node there	Чи є там вузол
+Which node	Який вузол
 While playing, {}	Під час відтворення, {}
 Width	Ширина
 Width Controls Height	Ширина визначає висоту

@@ -116,7 +116,7 @@ impl LetGo {
             end.map_or_else(Vec::new, |end| vec![end; n])
         };
         let tint = if self.tinted {
-            parent.colour_at_birth(p)
+            parent.colour_at_birth(p, around)
         } else {
             Color::new(1.0, 1.0, 1.0, 1.0)
         };

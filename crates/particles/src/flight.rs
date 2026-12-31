@@ -3,7 +3,8 @@
 //! place is a formula; with anything else it is followed from its birth in equal steps, always the same ones,
 //! so the same age gives the same place.
 
-use orbe_math::Vec3;
+use orbe_math::{Vec2, Vec3};
+use orbe_physics::Still;
 
 use crate::emitter::Varied;
 use crate::swirl::Swirl;
@@ -13,6 +14,8 @@ use crate::Surroundings;
 const STEP: f32 = 1.0 / 60.0;
 /// Most steps in a whole life; a long one takes larger steps.
 const MAX_STEPS: f32 = 240.0;
+/// Most things a flat particle meets in one step.
+const MOST_BUMPS: usize = 3;
 
 /// The forces on an emitter's particles and what they do when they touch something.
 #[derive(Clone, Debug)]
@@ -83,12 +86,53 @@ impl Flight {
                 || (self.damping.is_steady()
                     && launch.gravity == Vec3::ZERO
                     && launch.carried == Vec3::ZERO))
-            && (!self.collides() || around.solids.is_empty())
+            && !self.collides(around)
             && (self.flat || !self.attracted || around.pulls.is_empty())
     }
 
-    fn collides(&self) -> bool {
-        !self.flat && matches!(self.collision, 1 | 2)
+    /// Whether there is something it does not go through.
+    fn collides(&self, around: &Surroundings) -> bool {
+        let nothing = if self.flat {
+            around.ground.is_none()
+        } else {
+            around.solids.is_empty()
+        };
+        !nothing && matches!(self.collision, 1 | 2)
+    }
+
+    /// The speed left of `v` after touching something that faces `normal`.
+    fn turned_back(&self, v: Vec3, normal: Vec3) -> Vec3 {
+        let into = v.dot(normal);
+        if into >= 0.0 {
+            return v;
+        }
+        let across = (v - normal * into) * (1.0 - self.friction);
+        across - normal * (into * self.bounce)
+    }
+
+    /// Takes a flat particle from `from` to `p`, or as far as the ground lets it, turning `v`
+    /// back. True when it touched something.
+    fn land(&self, ground: &Still, from: Vec3, p: &mut Vec3, v: &mut Vec3, dt: f32) -> bool {
+        let (mut at, mut to) = (Vec2::new(from.x, from.y), Vec2::new(p.x, p.y));
+        let (mut left, mut touched) = (1.0_f32, false);
+        for _ in 0..MOST_BUMPS {
+            let Some(bump) = ground.bump(at, to, self.size * 0.5) else {
+                at = to;
+                break;
+            };
+            if self.collision == 2 {
+                *p = Vec3::new(bump.at.x, bump.at.y, p.z);
+                return true;
+            }
+            touched = true;
+            *v = self.turned_back(*v, Vec3::new(bump.normal.x, bump.normal.y, 0.0));
+            // The rest of the step goes the new way.
+            left *= 1.0 - bump.fraction;
+            at = bump.at;
+            to = at + Vec2::new(v.x, v.y) * (left * dt);
+        }
+        *p = Vec3::new(at.x, at.y, p.z);
+        touched
     }
 
     /// Where the particle is at `age`, and was at the earlier `ages`, newest first (those before
@@ -142,6 +186,7 @@ impl Flight {
         let (mut p, mut v, mut t) = (l.start, l.way * l.speed + l.carried, 0.0_f32);
         let mut places = vec![(0.0, p)];
         let mut gone = None;
+        let collides = self.collides(around);
         while age - t > 1.0e-6 && gone.is_none() {
             let dt = step.min(age - t);
             let lived = t / l.life;
@@ -165,6 +210,7 @@ impl Flight {
                 v + push * dt,
                 self.damping.at(brake, lived).max(0.0) * unit * dt,
             );
+            let from = p;
             p = p + v * dt;
             if self.flat && !self.orbit.is_zero() {
                 let turn = self.orbit.at(orbit, lived) * std::f32::consts::TAU * dt;
@@ -172,7 +218,13 @@ impl Flight {
                 let d = p - l.centre;
                 p = l.centre + Vec3::new(d.x * cos - d.y * sin, d.x * sin + d.y * cos, 0.0);
             }
-            if self.collides() {
+            let ground = around.ground.as_ref().filter(|_| self.flat && collides);
+            if let Some(ground) = ground {
+                if self.land(ground, from, &mut p, &mut v, dt) && self.collision == 2 {
+                    gone = Some(t + dt);
+                }
+            }
+            if !self.flat && collides {
                 for solid in &around.solids {
                     let Some((depth, normal)) = solid.touch(p, self.size * 0.5) else {
                         continue;
@@ -182,11 +234,7 @@ impl Flight {
                         break;
                     }
                     p = p + normal * depth;
-                    let into = v.dot(normal);
-                    if into < 0.0 {
-                        let across = (v - normal * into) * (1.0 - self.friction);
-                        v = across - normal * (into * self.bounce);
-                    }
+                    v = self.turned_back(v, normal);
                 }
             }
             t += dt;

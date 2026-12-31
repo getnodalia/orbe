@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Nasıl
 A direction from four actions	Dört eylemden bir yön
 A filter, echo or reverb on a bus	Bir veri yolunda filtre, yankı veya reverb
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
+A node's shape	Bir düğümün şekli
 A number at random between two	İki sayı arasında rastgele bir sayı
 A program, in a zip	Zip içinde bir program
 A scene cannot hold itself	Bir sahne kendini içeremez
@@ -142,6 +143,7 @@ Busy	Meşgul
 Button Press	Düğmeye basma
 Button Release	Düğmeden çekilme
 By	Şuna göre
+By hand	Elle
 Call a function	Bir işlevi çağır
 Call a function later	Bir işlevi daha sonra çağır
 Call a function of another script	Başka bir betiğin işlevini çağır
@@ -332,6 +334,7 @@ Fit to LineEdit	LineEdit'e sığdır
 Fit to Text	Metne sığdır
 Fixed	Sabit
 Fixed Top Left	Sabit sol üst
+Flies outwards	Dışarı doğru uçar
 Flip horizontally	Yatay çevir
 Flip vertically	Dikey çevir
 Floating	Yüzen
@@ -429,6 +432,7 @@ It cannot be moved there	Oraya taşınamaz
 It ends	Bitince
 It flies	Uçarken
 It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
+Its shapes	Kendi şekilleri
 Itself	Kendisi
 Join the game of a host	Bir ana bilgisayarın oyununa katıl
 Joining the host did not work	Ana bilgisayara katılınamadı
@@ -635,6 +639,7 @@ Pieces	Parçalar
 PinJoint	PinJoint
 Pixels	Piksel
 Place	Yer
+Placed at	Konumu
 Plane	Düzlem
 Play	Oynat
 Play a sound	Bir ses çal
@@ -981,6 +986,7 @@ Way out	Çıkış
 Web	Web
 Web page	Web sayfası
 Website	Web sitesi
+Weight centre	Ağırlık merkezi
 What is in a cell	Bir hücrede ne olduğu
 What the game prints appears here	Oyunun yazdırdıkları burada görünür
 When Moved (Fast)	Taşınınca (Hızlı)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Bir eylem az önce basıldıysa
 Whether an action was just released	Bir eylem az önce bırakıldıysa
 Whether the game is paused	Oyunun duraklatılıp duraklatılmadığı
 Whether there is a node there	Orada bir düğüm varsa
+Which node	Hangi düğüm
 While playing, {}	Oynatılırken, {}
 Width	Genişlik
 Width Controls Height	Genişlik yüksekliği belirler

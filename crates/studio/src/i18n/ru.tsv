@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Пер
 A direction from four actions	Направление из четырёх действий
 A filter, echo or reverb on a bus	Фильтр, эхо или реверберация на шине
 A link of this text is clicked	Нажата ссылка в этом тексте
+A node's shape	Форма узла
 A number at random between two	Случайное число между двумя значениями
 A program, in a zip	Программа в zip
 A scene cannot hold itself	Сцена не может содержать саму себя
@@ -142,6 +143,7 @@ Busy	Занят
 Button Press	Нажатие кнопки
 Button Release	Отпускание кнопки
 By	По значению
+By hand	Вручную
 Call a function	Вызвать функцию
 Call a function later	Вызвать функцию позже
 Call a function of another script	Вызвать функцию другого скрипта
@@ -332,6 +334,7 @@ Fit to LineEdit	По размеру LineEdit
 Fit to Text	По размеру текста
 Fixed	Фиксированный
 Fixed Top Left	Фиксировано вверху слева
+Flies outwards	Летит наружу
 Flip horizontally	Отразить по горизонтали
 Flip vertically	Отразить по вертикали
 Floating	Плавающий
@@ -429,6 +432,7 @@ It cannot be moved there	Туда нельзя переместить
 It ends	Кончается
 It flies	Летит
 It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
+Its shapes	Его формы
 Itself	Себя
 Join the game of a host	Присоединиться к игре хоста
 Joining the host did not work	Не удалось присоединиться к хосту
@@ -635,6 +639,7 @@ Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
 Place	Место
+Placed at	Находится в
 Plane	Плоскость
 Play	Воспроизвести
 Play a sound	Воспроизвести звук
@@ -981,6 +986,7 @@ Way out	Выход
 Web	Веб
 Web page	Веб-страница
 Website	Сайт
+Weight centre	Центр масс
 What is in a cell	Что находится в ячейке
 What the game prints appears here	Здесь появляется то, что печатает игра
 When Moved (Fast)	При перемещении (быстро)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Только что ли нажато дей�
 Whether an action was just released	Только что ли отпущено действие
 Whether the game is paused	Приостановлена ли игра
 Whether there is a node there	Есть ли там узел
+Which node	Какой узел
 While playing, {}	Во время воспроизведения: {}
 Width	Ширина
 Width Controls Height	Ширина задаёт высоту

@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Eine F
 A direction from four actions	Eine Richtung aus vier Aktionen
 A filter, echo or reverb on a bus	Ein Filter, Echo oder Hall auf einem Bus
 A link of this text is clicked	Ein Link dieses Texts wird angeklickt
+A node's shape	Form eines Knotens
 A number at random between two	Eine Zufallszahl zwischen zwei Werten
 A program, in a zip	Ein Programm in einer Zip-Datei
 A scene cannot hold itself	Eine Szene kann sich nicht selbst enthalten
@@ -142,6 +143,7 @@ Busy	Beschäftigt
 Button Press	Tastendruck
 Button Release	Tastenloslassen
 By	Nach
+By hand	Von Hand
 Call a function	Funktion aufrufen
 Call a function later	Funktion später aufrufen
 Call a function of another script	Funktion eines anderen Skripts aufrufen
@@ -332,6 +334,7 @@ Fit to LineEdit	An LineEdit anpassen
 Fit to Text	An Text anpassen
 Fixed	Fest
 Fixed Top Left	Fest oben links
+Flies outwards	Fliegt nach außen
 Flip horizontally	Horizontal spiegeln
 Flip vertically	Vertikal spiegeln
 Floating	Schwebend
@@ -429,6 +432,7 @@ It cannot be moved there	Dorthin kann es nicht verschoben werden
 It ends	Es endet
 It flies	Es fliegt
 It never happens by itself: give it a condition or let it wait for the end.	Das passiert nie von selbst: Gib eine Bedingung an oder lass es auf das Ende warten.
+Its shapes	Seine Formen
 Itself	Sich selbst
 Join the game of a host	Dem Spiel eines Hosts beitreten
 Joining the host did not work	Beitritt zum Host fehlgeschlagen
@@ -635,6 +639,7 @@ Pieces	Teile
 PinJoint	PinJoint
 Pixels	Pixel
 Place	Ort
+Placed at	Liegt bei
 Plane	Ebene
 Play	Abspielen
 Play a sound	Ton abspielen
@@ -981,6 +986,7 @@ Way out	Ausweg
 Web	Web
 Web page	Webseite
 Website	Webseite
+Weight centre	Schwerpunkt
 What is in a cell	Was in einer Zelle ist
 What the game prints appears here	Was das Spiel ausgibt, erscheint hier
 When Moved (Fast)	Bei Bewegung (schnell)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Ob eine Aktion gerade gedrückt wurde
 Whether an action was just released	Ob eine Aktion gerade losgelassen wurde
 Whether the game is paused	Ob das Spiel angehalten ist
 Whether there is a node there	Ob dort ein Knoten ist
+Which node	Welcher Knoten
 While playing, {}	Während der Wiedergabe, {}
 Width	Breite
 Width Controls Height	Breite bestimmt Höhe

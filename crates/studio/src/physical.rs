@@ -154,6 +154,8 @@ pub fn sections(kind: &str) -> Vec<Section> {
             ];
             specs.extend(surface());
             specs.extend([
+                weight(),
+                place("center_of_mass", "Placed at", 0.0, 0.0),
                 place("velocity", "Velocity", 0.0, 0.0),
                 angle("angular_velocity", "Spin", 0.0),
                 switch("lock_rotation", "Upright", false),
@@ -219,6 +221,12 @@ pub fn sections(kind: &str) -> Vec<Section> {
     }
 }
 
+/// Whether the weight of a body is in the middle of its shapes or where a person says.
+pub fn weight() -> Spec {
+    let how = Field::IntChoice(&[("0", "Its shapes"), ("1", "By hand")]);
+    spec("center_of_mass_mode", "Weight centre", how, Variant::Int(0))
+}
+
 /// Whether `key` matters for the node as it is now: a circle has a radius and no size, and a body
 /// whose shapes are nodes of their own has none itself.
 pub fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
@@ -230,6 +238,9 @@ pub fn relevant(key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         "one_way_collision_margin" => return on("one_way_collision"),
         "angular_limit_lower" | "angular_limit_upper" => return on("angular_limit_enabled"),
         "motor_target_velocity" => return on("motor_enabled"),
+        "center_of_mass" => {
+            return orbe_collision::number(tree, h, "center_of_mass_mode") == Some(1.0)
+        }
         "floor_max_angle" | "floor_snap_length" => {
             return orbe_collision::number(tree, h, "motion_mode") != Some(1.0)
         }
@@ -275,6 +286,31 @@ pub fn bodies(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
             Some((path, node.name().to_string()))
         })
         .collect()
+}
+
+/// The nodes with a shape the emitter `from` can cover, as it names them, and their names.
+pub fn shaped(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
+    let flat = tree
+        .node(from)
+        .is_some_and(|n| orbe_particles::is_2d(n.kind()));
+    let has_shape = |h: Handle<Node>, kind: &str| {
+        if flat {
+            matches!(kind, "Sprite2D" | "AnimatedSprite2D" | "Polygon2D")
+                || orbe_collision::has_shapes(kind)
+                || orbe_collision::is_shape(kind)
+        } else {
+            let mesh = matches!(tree.property(h, "mesh"), Some(Variant::Str(s)) if !s.is_empty());
+            !orbe_particles::is_3d(kind)
+                && (mesh || kind == "MeshInstance3D" || kind.starts_with("CSG"))
+        }
+    };
+    let all = tree.subtree(tree.root()).into_iter();
+    all.filter_map(|h| {
+        let node = tree.node(h)?;
+        let path = has_shape(h, node.kind()).then(|| path(tree, from, h))??;
+        Some((path, node.name().to_string()))
+    })
+    .collect()
 }
 
 /// The other emitters of the scene, as `from` names them, and their names.

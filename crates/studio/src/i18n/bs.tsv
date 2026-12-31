@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Lik ko
 A direction from four actions	Smjer iz četiri radnje
 A filter, echo or reverb on a bus	Filter, eho ili reverb na sabirnici
 A link of this text is clicked	Klikne se veza u ovom tekstu
+A node's shape	Oblik čvora
 A number at random between two	Nasumičan broj između dva
 A program, in a zip	Program u zipu
 A scene cannot hold itself	Scena ne može sadržavati samu sebe
@@ -142,6 +143,7 @@ Busy	Zauzeto
 Button Press	Pritisak dugmeta
 Button Release	Otpuštanje dugmeta
 By	Prema
+By hand	Ručno
 Call a function	Pozovi funkciju
 Call a function later	Pozovi funkciju kasnije
 Call a function of another script	Pozovi funkciju druge skripte
@@ -332,6 +334,7 @@ Fit to LineEdit	Uklopi u LineEdit
 Fit to Text	Uklopi u tekst
 Fixed	Fiksno
 Fixed Top Left	Fiksno gore lijevo
+Flies outwards	Leti prema van
 Flip horizontally	Okreni horizontalno
 Flip vertically	Okreni vertikalno
 Floating	Plutajuće
@@ -429,6 +432,7 @@ It cannot be moved there	Ne može se tamo premjestiti
 It ends	Završi
 It flies	Leti
 It never happens by itself: give it a condition or let it wait for the end.	Nikad se ne dešava samo: dajte mu uslov ili neka sačeka kraj.
+Its shapes	Njegovi oblici
 Itself	Samog sebe
 Join the game of a host	Pridruži se igri domaćina
 Joining the host did not work	Pridruživanje domaćinu nije uspjelo
@@ -635,6 +639,7 @@ Pieces	Dijelovi
 PinJoint	PinJoint
 Pixels	Pikseli
 Place	Mjesto
+Placed at	Postavljeno na
 Plane	Ravan
 Play	Reprodukuj
 Play a sound	Reprodukuj zvuk
@@ -981,6 +986,7 @@ Way out	Izlaz
 Web	Web
 Web page	Web stranica
 Website	Web-sajt
+Weight centre	Težište
 What is in a cell	Šta je u ćeliji
 What the game prints appears here	Ovdje se prikazuje ono što igra ispisuje
 When Moved (Fast)	Pri pomjeranju (brzo)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Da li je radnja upravo pritisnuta
 Whether an action was just released	Da li je radnja upravo otpuštena
 Whether the game is paused	Da li je igra pauzirana
 Whether there is a node there	Da li tu postoji čvor
+Which node	Koji čvor
 While playing, {}	Dok se reprodukuje, {}
 Width	Širina
 Width Controls Height	Širina određuje visinu

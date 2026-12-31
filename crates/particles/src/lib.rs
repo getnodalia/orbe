@@ -20,8 +20,10 @@
 //! They can be stirred by turbulence (see `swirl`), and an emitter can be born from the particles of
 //! another, where they die or along their way (see `chain`).
 //!
-//! Not yet: emission from lists of points or meshes, and
-//! collision for flat particles or with height fields.
+//! They are born at a point, in a simple shape, on a list of points or all over a model, a picture or a
+//! polygon (see `source`). Flat ones bounce on what stands still in the scene ([`Surroundings::on`]).
+//!
+//! Not yet: collision of 3D particles with meshes or height fields.
 //! Everything read is hostile: numbers are clamped and `amount` is capped.
 
 mod around;
@@ -30,6 +32,7 @@ mod emitter;
 mod flight;
 mod path;
 mod ramp;
+mod source;
 mod swirl;
 #[cfg(test)]
 mod tests;
@@ -41,6 +44,7 @@ use orbe_scene::{Node, SceneTree};
 pub use around::Surroundings;
 pub use chain::afterlife;
 pub use emitter::{live, live_in, Emitter, Particle};
+pub use source::{Patch, Source, MAX_PATCHES};
 
 /// The node kind of a flat emitter.
 pub const KIND: &str = "CPUParticles2D";

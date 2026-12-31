@@ -350,7 +350,12 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 }
 
 /// What the node `h` at `world` draws from its `mesh`: a built-in shape, or every part of a model.
-fn drawn(tree: &SceneTree, h: Handle<Node>, world: Mat4, models: &Models) -> Vec<Object> {
+pub(crate) fn drawn(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    world: Mat4,
+    models: &Models,
+) -> Vec<Object> {
     let Some(path) = model_of(tree, h) else {
         return shape_of(tree, h)
             .and_then(|shape| shape.tiled(tiling(tree, h)))
@@ -489,7 +494,7 @@ pub(crate) fn named<'m>(
 }
 
 /// What is laid on a built-in shape: its `texture` and its `normal_map`, and how its alpha counts.
-fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
+pub(crate) fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
     let clear = color(tree, h, "albedo").is_some_and(|c| c.a < 1.0);
     let (blend, cutoff) = alpha_of(tree, h, clear);
     Skin {
@@ -1271,6 +1276,45 @@ mod tests {
         let scene = build_scene3d(&t);
         assert_eq!(scene.objects.len(), 5);
         assert!(scene.objects.iter().all(|o| o.source == Some(p)));
+    }
+
+    #[test]
+    fn an_emitter_covers_a_mesh_in_its_colours() {
+        let (mut t, root) = tree();
+        let ball = t.add_child(root, "Ball", "MeshInstance3D").unwrap();
+        for (key, value) in [
+            ("mesh", Variant::from("sphere")),
+            ("position", Variant::Vec3(Vec3::new(5.0, 0.0, 0.0))),
+            ("albedo", Variant::Color(Color::new(0.0, 0.0, 1.0, 1.0))),
+        ] {
+            t.set_property(ball, key, value).unwrap();
+        }
+        let p = t.add_child(root, "Dust", orbe_particles::KIND_3D).unwrap();
+        for (key, value) in [
+            ("amount", Variant::Int(80)),
+            ("explosiveness", Variant::Float(1.0)),
+            ("gravity", Variant::Vec3(Vec3::ZERO)),
+            ("initial_velocity_min", Variant::Float(0.0)),
+            ("initial_velocity_max", Variant::Float(0.0)),
+            ("emission_shape", Variant::Int(7)),
+            ("emission_from", Variant::from("../Ball")),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        orbe_particles::advance(&mut t, p, 0.1, &Mat4::IDENTITY);
+        let scene = build_scene3d(&t);
+        let dust: Vec<_> = scene
+            .objects
+            .iter()
+            .filter(|o| o.source == Some(p))
+            .collect();
+        assert_eq!(dust.len(), 80);
+        for o in dust {
+            let far = (o.world.transform_point(Vec3::ZERO) - Vec3::new(5.0, 0.0, 0.0)).length();
+            assert!((0.4..0.51).contains(&far), "{far}");
+            let c = o.material.albedo;
+            assert!(c.b > 0.9 && c.r < 0.1, "{c:?}");
+        }
     }
 
     #[test]

@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Hahmo,
 A direction from four actions	Suunta neljästä toiminnosta
 A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
+A node's shape	Solmun muoto
 A number at random between two	Satunnaisluku kahden välillä
 A program, in a zip	Ohjelma zip-tiedostossa
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
@@ -142,6 +143,7 @@ Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
 By	Mukaan
+By hand	Käsin
 Call a function	Kutsu funktiota
 Call a function later	Kutsu funktiota myöhemmin
 Call a function of another script	Kutsu toisen skriptin funktiota
@@ -332,6 +334,7 @@ Fit to LineEdit	Sovita LineEdit-kenttään
 Fit to Text	Sovita tekstiin
 Fixed	Kiinteä
 Fixed Top Left	Kiinteä vasemmalle ylös
+Flies outwards	Lentää ulospäin
 Flip horizontally	Käännä vaakasuunnassa
 Flip vertically	Käännä pystysuunnassa
 Floating	Kelluva
@@ -429,6 +432,7 @@ It cannot be moved there	Sinne ei voi siirtää
 It ends	Se päättyy
 It flies	Se lentää
 It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
+Its shapes	Sen muodot
 Itself	Itsestään
 Join the game of a host	Liity isännän peliin
 Joining the host did not work	Isäntään liittyminen ei onnistunut
@@ -635,6 +639,7 @@ Pieces	Palat
 PinJoint	PinJoint
 Pixels	Pikselit
 Place	Paikka
+Placed at	Sijainti
 Plane	Taso
 Play	Toista
 Play a sound	Toista ääni
@@ -981,6 +986,7 @@ Way out	Ulospääsy
 Web	Verkko
 Web page	Verkkosivu
 Website	Verkkosivusto
+Weight centre	Painopiste
 What is in a cell	Mitä ruudussa on
 What the game prints appears here	Pelin tulostus näkyy tässä
 When Moved (Fast)	Liikkuessa (nopea)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Onko toiminto juuri painettu
 Whether an action was just released	Onko toiminto juuri vapautettu
 Whether the game is paused	Onko peli keskeytetty
 Whether there is a node there	Onko siellä solmu
+Which node	Mikä solmu
 While playing, {}	Toiston aikana, {}
 Width	Leveys
 Width Controls Height	Leveys määrää korkeuden

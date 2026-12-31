@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	პე
 A direction from four actions	მიმართულება ოთხი მოქმედებიდან
 A filter, echo or reverb on a bus	ფილტრი, ექო ან რევერბერაცია სალტეზე
 A link of this text is clicked	ამ ტექსტის ბმულზე აწკაპუნებენ
+A node's shape	კვანძის ფორმა
 A number at random between two	შემთხვევითი რიცხვი ორს შორის
 A program, in a zip	პროგრამა zip-ში
 A scene cannot hold itself	სცენა ვერ შეიცავს საკუთარ თავს
@@ -142,6 +143,7 @@ Busy	დაკავებული
 Button Press	ღილაკის დაჭერა
 Button Release	ღილაკის გაშვება
 By	მიხედვით
+By hand	ხელით
 Call a function	ფუნქციის გამოძახება
 Call a function later	ფუნქციის მოგვიანებით გამოძახება
 Call a function of another script	სხვა სკრიპტის ფუნქციის გამოძახება
@@ -332,6 +334,7 @@ Fit to LineEdit	LineEdit-ზე მორგება
 Fit to Text	ტექსტზე მორგება
 Fixed	ფიქსირებული
 Fixed Top Left	ფიქსირებული ზედა მარცხენა
+Flies outwards	გარეთ მიფრინავს
 Flip horizontally	ჰორიზონტალურად შებრუნება
 Flip vertically	ვერტიკალურად შებრუნება
 Floating	მცურავი
@@ -429,6 +432,7 @@ It cannot be moved there	იქ ვერ გადაიტანება
 It ends	სრულდება
 It flies	დაფრინავს
 It never happens by itself: give it a condition or let it wait for the end.	თავისით არასდროს ხდება: მიეცით პირობა ან დაელოდოს დასასრულს.
+Its shapes	მისი ფორმები
 Itself	თავისით
 Join the game of a host	შეუერთდი მასპინძლის თამაშს
 Joining the host did not work	მასპინძელთან შეერთება ვერ მოხერხდა
@@ -635,6 +639,7 @@ Pieces	ნაწილები
 PinJoint	PinJoint
 Pixels	პიქსელები
 Place	ადგილი
+Placed at	მდებარეობა
 Plane	სიბრტყე
 Play	დაკვრა
 Play a sound	ხმის დაკვრა
@@ -981,6 +986,7 @@ Way out	გასასვლელი
 Web	ვები
 Web page	ვებგვერდი
 Website	ვებსაიტი
+Weight centre	სიმძიმის ცენტრი
 What is in a cell	რა არის უჯრაში
 What the game prints appears here	აქ გამოჩნდება თამაშის მიერ დაბეჭდილი
 When Moved (Fast)	გადატანისას (სწრაფი)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	ახლახან დაჭირეს �
 Whether an action was just released	ახლახან გაუშვეს თუ არა მოქმედება
 Whether the game is paused	შეჩერებულია თუ არა თამაში
 Whether there is a node there	არის თუ არა იქ კვანძი
+Which node	რომელი კვანძი
 While playing, {}	დაკვრისას, {}
 Width	სიგანე
 Width Controls Height	სიგანე აკონტროლებს სიმაღლეს

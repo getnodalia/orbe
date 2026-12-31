@@ -694,3 +694,126 @@ fn turbulence_stirs_particles_the_same_way_every_time() {
         assert!(shown(&t, p).iter().all(|q| q.position.is_finite()));
     }
 }
+
+/// A floor whose top is at `y = 100`, for flat emitters.
+fn floor() -> Surroundings {
+    let half = Vec2::new(500.0, 10.0);
+    let piece = orbe_physics::Piece::from(orbe_physics::Shape::Box { half });
+    let placed = orbe_physics::Placed::new(&piece, Vec2::new(0.0, 110.0), 0.0);
+    Surroundings::default().on(orbe_physics::Still::new(vec![placed]))
+}
+
+#[test]
+fn flat_particles_bounce_on_the_ground_or_vanish_on_it() {
+    let mut settings = still(1);
+    settings.extend([
+        ("lifetime", f(4.0)),
+        ("direction", Variant::Vec2(Vec2::new(0.0, 1.0))),
+        ("collision_bounce", f(1.0)),
+        ("collision_friction", f(0.0)),
+        ("collision_base_size", f(0.0)),
+    ]);
+    let (mut t, p) = emitter(&settings);
+    let place = |t: &SceneTree, time: f64| {
+        let e = Emitter::read(t, p).unwrap();
+        let all = e.particles(time, None, &Mat4::IDENTITY, &floor());
+        all.first().map(|q| q.position.y)
+    };
+    // Without a collision mode it goes through.
+    assert!((place(&t, 2.0).unwrap() - 200.0).abs() < 1.0);
+    t.set_property(p, "collision_mode", Variant::Int(1))
+        .unwrap();
+    assert!((place(&t, 0.5).unwrap() - 50.0).abs() < 1.0);
+    // Bouncing with all its speed, it is back up at the same height below the ground.
+    let back = place(&t, 1.5).unwrap();
+    assert!((back - 50.0).abs() < 4.0, "{back}");
+    t.set_property(p, "collision_mode", Variant::Int(2))
+        .unwrap();
+    assert!(place(&t, 0.5).is_some());
+    assert!(place(&t, 1.5).is_none());
+}
+
+#[test]
+fn particles_are_born_at_points_given_by_hand() {
+    let point = |x: f32| Variant::Vec3(Vec3::new(x, 0.0, 0.0));
+    let mut settings = resting();
+    settings.extend([
+        ("emission_shape", Variant::Int(5)),
+        (
+            "emission_points",
+            Variant::Array(vec![point(1.0), point(5.0)]),
+        ),
+        (
+            "emission_normals",
+            Variant::Array(vec![Variant::Vec3(Vec3::Y), Variant::Vec3(Vec3::Y)]),
+        ),
+        (
+            "emission_colors",
+            Variant::Array(vec![
+                Variant::Color(Color::new(1.0, 0.0, 0.0, 1.0)),
+                Variant::Color(Color::new(0.0, 0.0, 1.0, 1.0)),
+            ]),
+        ),
+        ("initial_velocity_min", f(2.0)),
+        ("initial_velocity_max", f(2.0)),
+        ("explosiveness", f(1.0)),
+    ]);
+    settings[0].1 = Variant::Int(40);
+    let (mut t, p) = emitter_3d(&settings);
+    let e = Emitter::read(&t, p).unwrap();
+    let none = Surroundings::default();
+    let all = e.particles(1.0, None, &Mat4::IDENTITY, &none);
+    assert_eq!(all.len(), 40);
+    let left = all.iter().filter(|q| q.position.x < 3.0).count();
+    assert!((5..35).contains(&left), "{left}");
+    for q in &all {
+        // Each leaves along its point's way out, in its point's colour.
+        assert!((q.position.y - 2.0).abs() < 0.05, "{q:?}");
+        assert_eq!(q.color.r > 0.5, q.position.x < 3.0);
+    }
+    // Lists that make no sense fall back to the emitter itself, without a panic.
+    let odd = Variant::Array(vec![Variant::Int(3), Variant::Nil, point(f32::NAN)]);
+    if t.set_property(p, "emission_points", odd).is_ok() {
+        let _ = shown(&t, p);
+    }
+}
+
+#[test]
+fn particles_are_born_all_over_the_shape_of_a_node() {
+    let mut settings = resting();
+    settings[0].1 = Variant::Int(200);
+    settings.extend([
+        ("emission_shape", Variant::Int(7)),
+        ("emission_from", Variant::from("../Shape")),
+        ("explosiveness", f(1.0)),
+        ("emission_outwards", Variant::Bool(true)),
+        ("initial_velocity_min", f(1.0)),
+        ("initial_velocity_max", f(1.0)),
+    ]);
+    let (mut t, p) = emitter_3d(&settings);
+    let node = t.add_child(t.root(), "Shape", "Node3D").unwrap();
+    let place = |n| Mat4::from_translation(Vec3::X * if n == node { 10.0 } else { 0.0 });
+    let green = Color::new(0.0, 1.0, 0.0, 1.0);
+    let around = Surroundings::default().with_shapes(&t, place, |n| {
+        assert_eq!(n, node);
+        Source::new([Patch {
+            out: Vec3::Y,
+            color: green,
+            ..Patch::triangle([Vec3::ZERO, Vec3::X * 2.0, Vec3::Z * 2.0])
+        }])
+    });
+    let all = live(&t, p, &Mat4::IDENTITY, &around);
+    assert_eq!(all.len(), 200);
+    for q in &all {
+        let (x, z) = (q.position.x - 10.0, q.position.z);
+        assert!(x >= -0.01 && z >= -0.01 && x + z <= 2.01, "{q:?}");
+        assert!(q.position.y > -0.01);
+        assert_eq!(q.color, green);
+    }
+    // All over it, not in a corner.
+    assert!(all.iter().any(|q| q.position.x > 11.0) && all.iter().any(|q| q.position.z > 1.0));
+    t.set_property(p, "emission_tinted", Variant::Bool(false))
+        .unwrap();
+    let plain = live(&t, p, &Mat4::IDENTITY, &around);
+    assert!(plain.iter().all(|q| q.color != green));
+}

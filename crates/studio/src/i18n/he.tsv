@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	דמו
 A direction from four actions	כיוון משילוב של ארבע פעולות
 A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
 A link of this text is clicked	נלחץ קישור בטקסט הזה
+A node's shape	צורה של צומת
 A number at random between two	מספר אקראי בין שניים
 A program, in a zip	תוכנית בתוך zip
 A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
@@ -142,6 +143,7 @@ Busy	עסוק
 Button Press	לחיצת כפתור
 Button Release	שחרור כפתור
 By	לפי
+By hand	ידנית
 Call a function	קריאה לפונקציה
 Call a function later	קריאה לפונקציה מאוחר יותר
 Call a function of another script	קריאה לפונקציה של סקריפט אחר
@@ -332,6 +334,7 @@ Fit to LineEdit	התאמה ל-LineEdit
 Fit to Text	התאמה לטקסט
 Fixed	קבוע
 Fixed Top Left	קבוע שמאלה למעלה
+Flies outwards	עף החוצה
 Flip horizontally	הפיכה אופקית
 Flip vertically	הפיכה אנכית
 Floating	צף
@@ -429,6 +432,7 @@ It cannot be moved there	אי אפשר להזיז לשם
 It ends	הוא נגמר
 It flies	הוא עף
 It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
+Its shapes	הצורות שלו
 Itself	עצמו
 Join the game of a host	הצטרפות למשחק של מארח
 Joining the host did not work	ההצטרפות למארח נכשלה
@@ -635,6 +639,7 @@ Pieces	חלקים
 PinJoint	PinJoint
 Pixels	פיקסלים
 Place	מקום
+Placed at	ממוקם ב
 Plane	מישור
 Play	ניגון
 Play a sound	ניגון צליל
@@ -981,6 +986,7 @@ Way out	מוצא
 Web	אינטרנט
 Web page	דף אינטרנט
 Website	אתר אינטרנט
+Weight centre	מרכז הכובד
 What is in a cell	מה יש בתא
 What the game prints appears here	מה שהמשחק מדפיס מופיע כאן
 When Moved (Fast)	בזמן הזזה (מהיר)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	אם הפעולה נלחצה זה עתה
 Whether an action was just released	אם הפעולה שוחררה זה עתה
 Whether the game is paused	האם המשחק מושהה
 Whether there is a node there	אם יש שם צומת
+Which node	איזה צומת
 While playing, {}	בזמן הניגון, {}
 Width	רוחב
 Width Controls Height	הרוחב קובע את הגובה

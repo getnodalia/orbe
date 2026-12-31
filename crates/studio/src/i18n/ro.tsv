@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Un per
 A direction from four actions	O direcție din patru acțiuni
 A filter, echo or reverb on a bus	Un filtru, ecou sau reverberație pe o magistrală
 A link of this text is clicked	Se face clic pe un link din acest text
+A node's shape	Forma unui nod
 A number at random between two	Un număr aleatoriu între două valori
 A program, in a zip	Un program, într-un zip
 A scene cannot hold itself	O scenă nu se poate conține pe sine
@@ -142,6 +143,7 @@ Busy	Ocupat
 Button Press	Apăsare buton
 Button Release	Eliberare buton
 By	După
+By hand	Manual
 Call a function	Apelează o funcție
 Call a function later	Apelează o funcție mai târziu
 Call a function of another script	Apelează o funcție dintr-un alt script
@@ -332,6 +334,7 @@ Fit to LineEdit	Potrivire la LineEdit
 Fit to Text	Potrivire la text
 Fixed	Fix
 Fixed Top Left	Fix sus stânga
+Flies outwards	Zboară spre exterior
 Flip horizontally	Oglindește orizontal
 Flip vertically	Oglindește vertical
 Floating	Flotant
@@ -429,6 +432,7 @@ It cannot be moved there	Nu poate fi mutat acolo
 It ends	Se termină
 It flies	Zboară
 It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
+Its shapes	Formele sale
 Itself	Sine însuși
 Join the game of a host	Alătură-te jocului unei gazde
 Joining the host did not work	Alăturarea la gazdă nu a reușit
@@ -635,6 +639,7 @@ Pieces	Bucăți
 PinJoint	PinJoint
 Pixels	Pixeli
 Place	Loc
+Placed at	Așezat la
 Plane	Plan
 Play	Redă
 Play a sound	Redă un sunet
@@ -981,6 +986,7 @@ Way out	Ieșire
 Web	Web
 Web page	Pagină web
 Website	Site web
+Weight centre	Centrul de greutate
 What is in a cell	Ce este într-o celulă
 What the game prints appears here	Aici apare ce afișează jocul
 When Moved (Fast)	La mutare (rapid)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Dacă o acțiune tocmai a fost apăsată
 Whether an action was just released	Dacă o acțiune tocmai a fost eliberată
 Whether the game is paused	Dacă jocul este în pauză
 Whether there is a node there	Dacă există un nod acolo
+Which node	Care nod
 While playing, {}	În timpul redării, {}
 Width	Lățime
 Width Controls Height	Lățimea determină înălțimea

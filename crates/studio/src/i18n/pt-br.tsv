@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Um per
 A direction from four actions	Uma direção a partir de quatro ações
 A filter, echo or reverb on a bus	Um filtro, eco ou reverberação em um barramento
 A link of this text is clicked	Um link deste texto é clicado
+A node's shape	A forma de um nó
 A number at random between two	Um número aleatório entre dois
 A program, in a zip	Um programa, dentro de um zip
 A scene cannot hold itself	Uma cena não pode conter a si mesma
@@ -142,6 +143,7 @@ Busy	Ocupado
 Button Press	Pressionar botão
 Button Release	Soltar botão
 By	Conforme
+By hand	À mão
 Call a function	Chamar uma função
 Call a function later	Chamar uma função depois
 Call a function of another script	Chamar uma função de outro script
@@ -332,6 +334,7 @@ Fit to LineEdit	Ajustar ao LineEdit
 Fit to Text	Ajustar ao texto
 Fixed	Fixo
 Fixed Top Left	Fixo no canto superior esquerdo
+Flies outwards	Voa para fora
 Flip horizontally	Inverter horizontalmente
 Flip vertically	Inverter verticalmente
 Floating	Flutuante
@@ -429,6 +432,7 @@ It cannot be moved there	Não pode ser movido para lá
 It ends	Acaba
 It flies	Voa
 It never happens by itself: give it a condition or let it wait for the end.	Nunca acontece sozinho: dê uma condição ou faça esperar o fim.
+Its shapes	Suas formas
 Itself	Si mesmo
 Join the game of a host	Entrar no jogo de um anfitrião
 Joining the host did not work	Não foi possível entrar no anfitrião
@@ -635,6 +639,7 @@ Pieces	Pedaços
 PinJoint	PinJoint
 Pixels	Pixels
 Place	Lugar
+Placed at	Situado em
 Plane	Plano
 Play	Tocar
 Play a sound	Tocar um som
@@ -981,6 +986,7 @@ Way out	Saída
 Web	Web
 Web page	Página web
 Website	Site
+Weight centre	Centro de massa
 What is in a cell	O que há em uma célula
 What the game prints appears here	O que o jogo imprimir aparece aqui
 When Moved (Fast)	Ao mover (rápido)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Se uma ação acabou de ser pressionada
 Whether an action was just released	Se uma ação acabou de ser solta
 Whether the game is paused	Se o jogo está pausado
 Whether there is a node there	Se há um nó ali
+Which node	Qual nó
 While playing, {}	Durante a reprodução, {}
 Width	Largura
 Width Controls Height	Largura controla a altura

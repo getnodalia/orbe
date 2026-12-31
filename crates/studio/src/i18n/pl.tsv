@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Posta�
 A direction from four actions	Kierunek z czterech akcji
 A filter, echo or reverb on a bus	Filtr, echo lub pogłos na szynie
 A link of this text is clicked	Kliknięto odnośnik w tym tekście
+A node's shape	Kształt węzła
 A number at random between two	Losowa liczba między dwiema
 A program, in a zip	Program w pliku zip
 A scene cannot hold itself	Scena nie może zawierać samej siebie
@@ -142,6 +143,7 @@ Busy	Zajęty
 Button Press	Naciśnięcie przycisku
 Button Release	Zwolnienie przycisku
 By	Według
+By hand	Ręcznie
 Call a function	Wywołaj funkcję
 Call a function later	Wywołaj funkcję później
 Call a function of another script	Wywołaj funkcję innego skryptu
@@ -332,6 +334,7 @@ Fit to LineEdit	Dopasuj do LineEdit
 Fit to Text	Dopasuj do tekstu
 Fixed	Stałe
 Fixed Top Left	Stałe lewy górny
+Flies outwards	Leci na zewnątrz
 Flip horizontally	Odbij poziomo
 Flip vertically	Odbij pionowo
 Floating	Pływający
@@ -429,6 +432,7 @@ It cannot be moved there	Nie można tam przenieść
 It ends	Kończy się
 It flies	Leci
 It never happens by itself: give it a condition or let it wait for the end.	To nigdy nie dzieje się samo: dodaj warunek albo niech poczeka na koniec.
+Its shapes	Jego kształty
 Itself	Samego siebie
 Join the game of a host	Dołącz do gry gospodarza
 Joining the host did not work	Nie udało się dołączyć do gospodarza
@@ -635,6 +639,7 @@ Pieces	Części
 PinJoint	PinJoint
 Pixels	Piksele
 Place	Miejsce
+Placed at	Położenie
 Plane	Płaszczyzna
 Play	Odtwórz
 Play a sound	Odtwórz dźwięk
@@ -981,6 +986,7 @@ Way out	Wyjście
 Web	Sieć
 Web page	Strona internetowa
 Website	Strona internetowa
+Weight centre	Środek masy
 What is in a cell	Co jest w komórce
 What the game prints appears here	Tutaj pojawia się to, co drukuje gra
 When Moved (Fast)	Po przesunięciu (szybki)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Czy akcja właśnie została wciśnięta
 Whether an action was just released	Czy akcja właśnie została zwolniona
 Whether the game is paused	Czy gra jest wstrzymana
 Whether there is a node there	Czy tam jest węzeł
+Which node	Który węzeł
 While playing, {}	Podczas odtwarzania, {}
 Width	Szerokość
 Width Controls Height	Szerokość steruje wysokością

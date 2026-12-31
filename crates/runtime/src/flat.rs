@@ -50,26 +50,6 @@ impl Region {
     }
 }
 
-/// Whether `h` is a tile layer that blocks bodies.
-fn solid(tree: &SceneTree, h: Handle<Node>) -> bool {
-    tree.node(h).is_some_and(|n| orbe_tiles::is_layer(n.kind()))
-        && matches!(tree.property(h, "solid"), Some(Variant::Bool(true)))
-}
-
-/// Where `h` is in the scene's space: the sum of `position` up the tree.
-fn origin(tree: &SceneTree, h: Handle<Node>) -> Vec2 {
-    let mut at = Some(h);
-    let mut sum = Vec2::ZERO;
-    for _ in 0..1024 {
-        let Some(n) = at else { break };
-        if let Some(p) = vector(tree, n, "position").filter(|p| p.is_finite()) {
-            sum = sum + p;
-        }
-        at = tree.node(n).and_then(Node::parent);
-    }
-    sum
-}
-
 readers!(orbe_physics, Vec2, Vec2::new(0.0, -1.0));
 
 fn definition(tree: &SceneTree, h: Handle<Node>, kind: BodyKind, at: Pose) -> BodyDef {
@@ -179,18 +159,18 @@ impl Space for World {
             }
         };
         tiles.retain(|t| {
-            let alive = solid(tree, t.node);
+            let alive = orbe_tiles::is_solid(tree, t.node);
             if !alive {
                 clear(&t.bodies);
             }
             alive
         });
         for &h in nodes {
-            if !solid(tree, h) {
+            if !orbe_tiles::is_solid(tree, h) {
                 continue;
             }
             let size = orbe_tiles::tile_size(tree, h);
-            let origin = origin(tree, h);
+            let origin = orbe_tiles::origin(tree, h);
             let cells = orbe_tiles::cells(tree, h);
             let mut hasher = DefaultHasher::new();
             for v in [size.x, size.y, origin.x, origin.y] {
@@ -211,12 +191,7 @@ impl Space for World {
                 }
             }
             let mut bodies = Vec::new();
-            for block in orbe_tiles::blocks(&cells) {
-                let half = Vec2::new(block.w as f32 * size.x * 0.5, block.h as f32 * size.y * 0.5);
-                let centre = Vec2::new(
-                    origin.x + block.x as f32 * size.x + half.x,
-                    origin.y + block.y as f32 * size.y + half.y,
-                );
+            for (centre, half) in orbe_tiles::boxes(tree, h) {
                 let mut def = BodyDef::new(BodyKind::Static, Shape::Box { half }, centre);
                 def.traits.layer = traits.layer;
                 def.traits.mask = traits.mask;
@@ -294,21 +269,12 @@ impl Space for World {
     }
 
     fn solid_region(tree: &SceneTree, h: Handle<Node>) -> Option<Region> {
-        if !solid(tree, h) {
+        if !orbe_tiles::is_solid(tree, h) {
             return None;
         }
-        let size = orbe_tiles::tile_size(tree, h);
-        let origin = origin(tree, h);
-        let shapes = orbe_tiles::blocks(&orbe_tiles::cells(tree, h))
-            .iter()
-            .map(|block| {
-                let half = Vec2::new(block.w as f32 * size.x * 0.5, block.h as f32 * size.y * 0.5);
-                let centre = Vec2::new(
-                    origin.x + block.x as f32 * size.x + half.x,
-                    origin.y + block.y as f32 * size.y + half.y,
-                );
-                Placed::new(&Piece::from(Shape::Box { half }), centre, 0.0)
-            })
+        let shapes = orbe_tiles::boxes(tree, h)
+            .into_iter()
+            .map(|(centre, half)| Placed::new(&Piece::from(Shape::Box { half }), centre, 0.0))
             .collect();
         Region::around(shapes)
     }

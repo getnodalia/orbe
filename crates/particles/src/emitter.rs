@@ -10,6 +10,7 @@ use crate::chain::{births, Birth};
 use crate::flight::{Flight, Flown, Launch};
 use crate::path::Path;
 use crate::ramp::{shifted, tint, Curve, Ramp};
+use crate::source::{points, Source, Spot};
 use crate::swirl::Swirl;
 use crate::{color, flag, is_2d, is_3d, lerp, num, rand, vec2, vec3};
 use crate::{Surroundings, MAX_PARTICLES, MIN_LIFETIME};
@@ -77,6 +78,7 @@ impl Varied {
 /// An emitter's settings.
 #[derive(Clone, Debug)]
 pub struct Emitter {
+    node: Handle<Node>,
     flat: bool,
     amount: usize,
     lifetime: f64,
@@ -90,6 +92,12 @@ pub struct Emitter {
     ring: (f32, f32),
     ring_axis: Vec3,
     ring_height: f32,
+    /// The points it is born on.
+    points: Option<Source>,
+    /// Whether they set off away from what they are born on.
+    outwards: bool,
+    /// Whether they take its colours.
+    tinted: bool,
     direction: Vec3,
     spread: f32,
     velocity: Varied,
@@ -165,8 +173,10 @@ impl Emitter {
         } else {
             (Vec3::Y, Vec3::new(0.0, -9.8, 0.0), "emission_box_extents")
         };
+        let shape = num(tree, h, "emission_shape", 0.0) as i64;
         let start_color = color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
         Some(Emitter {
+            node: h,
             flat,
             amount: num(tree, h, "amount", 8.0).clamp(0.0, MAX_PARTICLES as f64) as usize,
             lifetime: num(tree, h, "lifetime", 1.0).clamp(MIN_LIFETIME, 1.0e6),
@@ -174,7 +184,12 @@ impl Emitter {
             explosiveness: num(tree, h, "explosiveness", 0.0).clamp(0.0, 1.0),
             lifetime_randomness: num(tree, h, "lifetime_randomness", 0.0).clamp(0.0, 1.0),
             seed: num(tree, h, "seed", 1_190_364_549.0) as i64 as u64,
-            shape: num(tree, h, "emission_shape", 0.0) as i64,
+            shape,
+            points: matches!(shape, 4 | 5)
+                .then(|| points(tree, h, flat))
+                .flatten(),
+            outwards: shape == 5 || (shape == 7 && flag(tree, h, "emission_outwards", false)),
+            tinted: flag(tree, h, "emission_tinted", true),
             sphere_radius: positive("emission_sphere_radius", 1.0),
             extents: vector(box_key, Vec3::ONE),
             ring: {
@@ -202,7 +217,7 @@ impl Emitter {
                 collision: num(tree, h, "collision_mode", 0.0) as i64,
                 friction: num(tree, h, "collision_friction", 0.0).clamp(0.0, 1.0) as f32,
                 bounce: num(tree, h, "collision_bounce", 0.0).clamp(0.0, 1.0) as f32,
-                size: positive("collision_base_size", 0.01),
+                size: positive("collision_base_size", if flat { 1.0 } else { 0.01 }),
                 attracted: flag(tree, h, "attractor_interaction_enabled", true),
                 swirl: Swirl::read(tree, h, flat),
             },
@@ -228,6 +243,22 @@ impl Emitter {
     /// How long one cycle lasts, in seconds.
     pub fn lifetime(&self) -> f64 {
         self.lifetime
+    }
+
+    /// Where the particle with the numbers `u` is born, in the emitter's own space.
+    fn spot(&self, u: &impl Fn(u64) -> f32, around: &Surroundings) -> Spot {
+        let picks = [u(17), u(11), u(12)];
+        let shaped = around.source(self.node).filter(|_| self.shape == 7);
+        let spot = if let Some((source, to)) = shaped {
+            source.spot(picks).map(|s| Spot {
+                at: to.transform_point(s.at),
+                out: s.out.and_then(|o| to.transform_vector(o).normalized()),
+                ..s
+            })
+        } else {
+            self.points.as_ref().and_then(|p| p.spot(picks))
+        };
+        spot.unwrap_or_else(|| Spot::plain(self.spawn_point(u)))
     }
 
     fn spawn_point(&self, u: &impl Fn(u64) -> f32) -> Vec3 {
@@ -349,13 +380,16 @@ impl Emitter {
     /// Where the particle `b` is at `age`, and was at the earlier `ages`.
     fn flown(&self, b: &Birth, age: f32, ages: &[f32], around: &Surroundings) -> Option<Flown> {
         let (u, place) = (self.pick(b.who), &b.place);
+        let spot = self.spot(&u, around);
+        let ahead = spot.out.filter(|_| self.outwards);
+        let ahead = ahead.unwrap_or(self.direction);
         let way = if self.flat {
             let turn = (u(0) * 2.0 - 1.0) * self.spread;
             let (sin, cos) = turn.sin_cos();
-            let d = self.direction;
+            let d = ahead;
             Vec3::new(d.x * cos - d.y * sin, d.x * sin + d.y * cos, 0.0)
         } else {
-            cone(self.direction, self.spread, u(0), u(2))
+            cone(ahead, self.spread, u(0), u(2))
         };
         // One that stays with its emitter falls as the emitter does; a free one falls down.
         let falling = if self.path.follows() {
@@ -364,7 +398,7 @@ impl Emitter {
             self.flight.gravity
         };
         let launch = Launch {
-            start: place.transform_point(self.spawn_point(&u)),
+            start: place.transform_point(spot.at),
             centre: place.transform_point(Vec3::ZERO),
             way: place.transform_vector(way),
             speed: self.velocity.at(u(1), 0.0),
@@ -426,12 +460,18 @@ impl Emitter {
     }
 
     /// The colour the particle `b` is born with.
-    pub(crate) fn colour_at_birth(&self, b: &Birth) -> Color {
-        self.colour(b, &self.pick(b.who), 0.0)
+    pub(crate) fn colour_at_birth(&self, b: &Birth, around: &Surroundings) -> Color {
+        self.colour(b, &self.pick(b.who), 0.0, around)
     }
 
     /// The colour of the particle `b`, `lived` into its life.
-    fn colour(&self, b: &Birth, u: &impl Fn(u64) -> f32, lived: f32) -> Color {
+    fn colour(
+        &self,
+        b: &Birth,
+        u: &impl Fn(u64) -> f32,
+        lived: f32,
+        around: &Surroundings,
+    ) -> Color {
         let (from, to) = (self.color, self.color_end);
         let plain = Color::new(
             lerp(from.r, to.r, lived),
@@ -441,6 +481,11 @@ impl Emitter {
         );
         let color = tint(tint(plain, self.ramp.at(lived)), self.born.at(u(8)));
         let color = tint(color, b.tint);
+        let color = if self.tinted && matches!(self.shape, 4 | 5 | 7) {
+            tint(color, self.spot(u, around).color)
+        } else {
+            color
+        };
         if self.hue.is_zero() {
             color
         } else {
@@ -474,7 +519,7 @@ impl Emitter {
             rotation,
             scale: self.scale.at(u(6), lived).max(0.0) * lerp(1.0, self.scale_end, lived),
             lived,
-            color: self.colour(b, &u, lived),
+            color: self.colour(b, &u, lived, around),
             trail: flown.before,
         };
         (particle.position.is_finite() && rotation.is_finite()).then_some(particle)

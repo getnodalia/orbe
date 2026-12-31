@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Karakt
 A direction from four actions	Sebuah arah dari empat aksi
 A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
 A link of this text is clicked	Tautan pada teks ini diklik
+A node's shape	Bentuk sebuah node
 A number at random between two	Sebuah angka acak di antara dua
 A program, in a zip	Program, dalam zip
 A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
@@ -142,6 +143,7 @@ Busy	Sibuk
 Button Press	Tekan tombol
 Button Release	Lepas tombol
 By	Menurut
+By hand	Manual
 Call a function	Panggil fungsi
 Call a function later	Panggil fungsi nanti
 Call a function of another script	Panggil fungsi dari skrip lain
@@ -332,6 +334,7 @@ Fit to LineEdit	Sesuaikan dengan LineEdit
 Fit to Text	Sesuaikan dengan teks
 Fixed	Tetap
 Fixed Top Left	Kiri atas tetap
+Flies outwards	Terbang ke luar
 Flip horizontally	Balik horizontal
 Flip vertically	Balik vertikal
 Floating	Mengambang
@@ -429,6 +432,7 @@ It cannot be moved there	Tidak dapat dipindahkan ke sana
 It ends	Berakhir
 It flies	Terbang
 It never happens by itself: give it a condition or let it wait for the end.	Ini tidak pernah terjadi sendiri: beri syarat atau biarkan menunggu akhir.
+Its shapes	Bentuknya
 Itself	Dirinya
 Join the game of a host	Gabung ke game tuan rumah
 Joining the host did not work	Gagal bergabung dengan tuan rumah
@@ -635,6 +639,7 @@ Pieces	Potongan
 PinJoint	PinJoint
 Pixels	Piksel
 Place	Tempat
+Placed at	Letaknya
 Plane	Bidang
 Play	Putar
 Play a sound	Putar suara
@@ -981,6 +986,7 @@ Way out	Jalan keluar
 Web	Web
 Web page	Halaman web
 Website	Situs web
+Weight centre	Pusat massa
 What is in a cell	Isi sebuah sel
 What the game prints appears here	Yang dicetak game muncul di sini
 When Moved (Fast)	Saat dipindahkan (Cepat)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Apakah sebuah aksi baru saja ditekan
 Whether an action was just released	Apakah sebuah aksi baru saja dilepas
 Whether the game is paused	Apakah permainan dijeda
 Whether there is a node there	Apakah ada node di sana
+Which node	Node yang mana
 While playing, {}	Saat memutar, {}
 Width	Lebar
 Width Controls Height	Lebar mengatur tinggi

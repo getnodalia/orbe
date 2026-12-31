@@ -68,6 +68,8 @@ pub enum Field {
     Body,
     /// The path to another emitter of the scene, or none.
     Emitter,
+    /// The path to a node of the scene with a shape for particles to be born over, or none.
+    Shape,
     /// One of the animations of the node's model file, or none.
     Clip,
     /// One of the bones or other nodes of the model file, or none.
@@ -1483,6 +1485,7 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         | Field::Pick(_)
         | Field::Body
         | Field::Emitter
+        | Field::Shape
         | Field::Clip
         | Field::Bone => {
             matches!(value, Variant::Str(_))
@@ -1944,11 +1947,11 @@ fn property(
             }
         }
         (None, ended)
-    } else if matches!(spec.field, Field::Body | Field::Emitter) {
-        let (none, others) = if spec.field == Field::Body {
-            ("The scene", physical::bodies(tree, h))
-        } else {
-            ("Itself", physical::emitters(tree, h))
+    } else if matches!(spec.field, Field::Body | Field::Emitter | Field::Shape) {
+        let (none, others) = match spec.field {
+            Field::Body => ("The scene", physical::bodies(tree, h)),
+            Field::Shape => ("None", physical::shaped(tree, h)),
+            _ => ("Itself", physical::emitters(tree, h)),
         };
         let named = match &value {
             Variant::Str(path) => path.as_str(),
@@ -2185,9 +2188,12 @@ fn editor(
             )
         }
         // Drawn by `property`, which knows the scene and the model.
-        Field::Body | Field::Emitter | Field::Clip | Field::Bone | Field::Span { .. } => {
-            (None, false)
-        }
+        Field::Body
+        | Field::Emitter
+        | Field::Shape
+        | Field::Clip
+        | Field::Bone
+        | Field::Span { .. } => (None, false),
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
             _ => (None, false),
@@ -3120,6 +3126,7 @@ mod tests {
                             | Field::Pick(_)
                             | Field::Body
                             | Field::Emitter
+                            | Field::Shape
                             | Field::Clip
                             | Field::Bone => {
                                 matches!(s.default, Variant::Str(_))
@@ -3199,6 +3206,7 @@ mod tests {
                         | Field::Pick(_)
                         | Field::Body
                         | Field::Emitter
+                        | Field::Shape
                         | Field::Clip
                         | Field::Bone => {
                             matches!(s.default, Variant::Str(_))

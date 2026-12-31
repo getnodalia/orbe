@@ -50,6 +50,7 @@ const SPANISH: &[(&str, &str)] = &[
         "A link of this text is clicked",
         "Se pulsa un enlace de este texto",
     ),
+    ("A node's shape", "La forma de un nodo"),
     (
         "A number at random between two",
         "Un número al azar entre dos",
@@ -202,6 +203,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Button Press", "Al pulsar"),
     ("Button Release", "Al soltar"),
     ("By", "Según"),
+    ("By hand", "A mano"),
     ("Call a function", "Llamar a una función"),
     ("Call a function later", "Llama a una función más tarde"),
     (
@@ -439,6 +441,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Fit to Text", "Ajustar al texto"),
     ("Fixed", "Fijo"),
     ("Fixed Top Left", "Fija arriba a la izquierda"),
+    ("Flies outwards", "Sale hacia fuera"),
     ("Flip horizontally", "Voltear horizontalmente"),
     ("Flip vertically", "Voltear verticalmente"),
     ("Floating", "Flotante"),
@@ -560,6 +563,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("It ends", "Acaba"),
     ("It flies", "Vuela"),
     ("It never happens by itself: give it a condition or let it wait for the end.", "Nunca ocurre sola: dale una condición o haz que espere al final."),
+    ("Its shapes", "Sus formas"),
     ("Itself", "Por sí mismo"),
     (
         "Join the game of a host",
@@ -808,6 +812,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Pixel size", "Tamaño del píxel"),
     ("Pixels", "Píxeles"),
     ("Place", "Lugar"),
+    ("Placed at", "Situado en"),
     ("Plane", "Plano"),
     ("Play", "Jugar"),
     ("Play a sound", "Reproducir un sonido"),
@@ -1306,6 +1311,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Web", "Web"),
     ("Web page", "Página web"),
     ("Website", "Sitio web"),
+    ("Weight centre", "Centro de masas"),
     ("What is in a cell", "Lo que hay en una celda"),
     (
         "What the game prints appears here",
@@ -1336,6 +1342,7 @@ const SPANISH: &[(&str, &str)] = &[
     ),
     ("Whether the game is paused", "Si el juego está en pausa"),
     ("Whether there is a node there", "Si hay un nodo ahí"),
+    ("Which node", "Qué nodo"),
     ("While playing, {}", "Al jugar, {}"),
     ("Width", "Grosor"),
     ("Width Controls Height", "El ancho fija el alto"),

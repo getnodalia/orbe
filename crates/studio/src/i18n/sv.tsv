@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	En fig
 A direction from four actions	En riktning från fyra åtgärder
 A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A link of this text is clicked	En länk i texten klickas
+A node's shape	En nods form
 A number at random between two	Ett slumpmässigt tal mellan två
 A program, in a zip	Ett program i en zip
 A scene cannot hold itself	En scen kan inte innehålla sig själv
@@ -142,6 +143,7 @@ Busy	Upptagen
 Button Press	Knapp nedtryckt
 Button Release	Knapp uppsläppt
 By	Efter
+By hand	För hand
 Call a function	Anropa en funktion
 Call a function later	Anropa en funktion senare
 Call a function of another script	Anropa en funktion i ett annat skript
@@ -332,6 +334,7 @@ Fit to LineEdit	Passa till LineEdit
 Fit to Text	Passa till text
 Fixed	Fast
 Fixed Top Left	Fast uppe till vänster
+Flies outwards	Flyger utåt
 Flip horizontally	Vänd horisontellt
 Flip vertically	Vänd vertikalt
 Floating	Flytande
@@ -429,6 +432,7 @@ It cannot be moved there	Det går inte att flytta dit
 It ends	Den slutar
 It flies	Den flyger
 It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
+Its shapes	Dess former
 Itself	Sig själv
 Join the game of a host	Gå med i en värds spel
 Joining the host did not work	Det gick inte att ansluta till värden
@@ -635,6 +639,7 @@ Pieces	Bitar
 PinJoint	PinJoint
 Pixels	Pixlar
 Place	Plats
+Placed at	Placerad vid
 Plane	Plan
 Play	Spela
 Play a sound	Spela upp ett ljud
@@ -981,6 +986,7 @@ Way out	Utväg
 Web	Webb
 Web page	Webbsida
 Website	Webbplats
+Weight centre	Tyngdpunkt
 What is in a cell	Vad som finns i en cell
 What the game prints appears here	Det spelet skriver ut visas här
 When Moved (Fast)	Vid flyttning (snabb)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Om en åtgärd just trycktes ned
 Whether an action was just released	Om en åtgärd just släpptes
 Whether the game is paused	Om spelet är pausat
 Whether there is a node there	Om det finns en nod där
+Which node	Vilken nod
 While playing, {}	Under uppspelning, {}
 Width	Bredd
 Width Controls Height	Bredd styr höjd

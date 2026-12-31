@@ -57,7 +57,7 @@ fn birth(flat: bool) -> Section {
                 Field::Vec2,
                 Variant::Vec2(Vec2::ONE),
             ),
-            "Point:0,Sphere:1,Sphere Surface:2,Rectangle:3,Ring:6",
+            "Point:0,Sphere:1,Sphere Surface:2,Rectangle:3,Ring:6,A node's shape:7",
         )
     } else {
         (
@@ -67,7 +67,7 @@ fn birth(flat: bool) -> Section {
                 Field::Vec3,
                 Variant::Vec3(Vec3::ONE),
             ),
-            "Point:0,Sphere:1,Sphere Surface:2,Box:3,Ring:6",
+            "Point:0,Sphere:1,Sphere Surface:2,Box:3,Ring:6,A node's shape:7",
         )
     };
     let radius = |key, label, default| number(key, label, between(0.0, 1.0e5, radii), default);
@@ -115,6 +115,14 @@ fn birth(flat: bool) -> Section {
             extents,
             radius("emission_ring_radius", "Outer radius", 1.0),
             radius("emission_ring_inner_radius", "Inner radius", 0.8),
+            spec(
+                "emission_from",
+                "Which node",
+                Field::Shape,
+                Variant::Str(String::new()),
+            ),
+            yes_or_no("emission_outwards", "Flies outwards", false),
+            yes_or_no("emission_tinted", "Takes its colour", true),
         ],
     }
 }
@@ -317,31 +325,35 @@ fn trail() -> Section {
     }
 }
 
-fn collision() -> Section {
+fn collision(flat: bool) -> Section {
     let share = || between(0.0, 1.0, 0.01);
+    let (size, fine) = if flat { (1.0, 0.1) } else { (0.01, 0.01) };
+    let mut specs = vec![
+        spec(
+            "collision_mode",
+            "On contact",
+            Field::Enum("None:0,Bounces:1,Vanishes:2"),
+            Variant::Int(0),
+        ),
+        number("collision_bounce", "Bounce", share(), 0.0),
+        number("collision_friction", "Friction", share(), 0.0),
+        number(
+            "collision_base_size",
+            "Contact size",
+            between(0.0, 1000.0, fine),
+            size,
+        ),
+    ];
+    if !flat {
+        specs.push(yes_or_no(
+            "attractor_interaction_enabled",
+            "Pulled by attractors",
+            true,
+        ));
+    }
     Section {
         title: "Collision",
-        specs: vec![
-            spec(
-                "collision_mode",
-                "On contact",
-                Field::Enum("None:0,Bounces:1,Vanishes:2"),
-                Variant::Int(0),
-            ),
-            number("collision_bounce", "Bounce", share(), 0.0),
-            number("collision_friction", "Friction", share(), 0.0),
-            number(
-                "collision_base_size",
-                "Contact size",
-                between(0.0, 1000.0, 0.01),
-                0.01,
-            ),
-            yes_or_no(
-                "attractor_interaction_enabled",
-                "Pulled by attractors",
-                true,
-            ),
-        ],
+        specs,
     }
 }
 
@@ -387,17 +399,14 @@ pub fn sections(kind: &str) -> Vec<Section> {
     if !flat && !orbe_particles::is_3d(kind) {
         return around(kind).into_iter().collect();
     }
-    let mut all = vec![
+    vec![
         birth(flat),
         movement(flat),
         turbulence(flat),
         looks(flat),
         trail(),
-    ];
-    if !flat {
-        all.push(collision());
-    }
-    all
+        collision(flat),
+    ]
 }
 
 /// Whether the property `key` matters for the node as it is now.
@@ -429,6 +438,13 @@ pub fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> boo
         "emission_sphere_radius" => matches!(chosen("emission_shape"), 1 | 2),
         "emission_box_extents" | "emission_rect_extents" => chosen("emission_shape") == 3,
         "emission_ring_radius" | "emission_ring_inner_radius" => chosen("emission_shape") == 6,
+        "emission_from" | "emission_outwards" | "emission_tinted" => chosen("emission_shape") == 7,
+        // Each leaves its own way.
+        "direction" => match chosen("emission_shape") {
+            5 => false,
+            7 => !is_on("emission_outwards"),
+            _ => true,
+        },
         "trail_lifetime" | "trail_sections" => is_on("trail_enabled"),
         "collision_bounce" | "collision_friction" => chosen("collision_mode") == 1,
         "collision_base_size" => chosen("collision_mode") != 0,
@@ -468,6 +484,12 @@ mod tests {
         assert!(shows(&t, "collision_bounce") && !shows(&t, "angle_min"));
         assert!(!shows(&t, "emission_box_extents"));
         assert!(shows(&t, "one_shot") && !shows(&t, "born_when"));
+        assert!(!shows(&t, "emission_from") && shows(&t, "direction"));
+        t.set_property(p, "emission_shape", Variant::Int(7))
+            .unwrap();
+        t.set_property(p, "emission_outwards", Variant::Bool(true))
+            .unwrap();
+        assert!(shows(&t, "emission_from") && !shows(&t, "direction"));
         assert!(!shows(&t, "turbulence_size"));
         t.set_property(p, "born_from", Variant::Str("../Q".into()))
             .unwrap();
@@ -490,5 +512,6 @@ mod tests {
         );
         assert_eq!(title("CSGSphere3D"), None);
         assert_eq!(sections("CPUParticles3D").len(), 6);
+        assert_eq!(sections("CPUParticles2D").len(), 6);
     }
 }

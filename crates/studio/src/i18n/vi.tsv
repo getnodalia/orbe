@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Nhân 
 A direction from four actions	Một hướng từ bốn hành động
 A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
+A node's shape	Hình dạng của một nút
 A number at random between two	Một số ngẫu nhiên giữa hai số
 A program, in a zip	Một chương trình trong tệp zip
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
@@ -142,6 +143,7 @@ Busy	Bận
 Button Press	Nhấn nút
 Button Release	Nhả nút
 By	Theo
+By hand	Bằng tay
 Call a function	Gọi một hàm
 Call a function later	Gọi một hàm sau
 Call a function of another script	Gọi một hàm của script khác
@@ -332,6 +334,7 @@ Fit to LineEdit	Vừa với LineEdit
 Fit to Text	Vừa với văn bản
 Fixed	Cố định
 Fixed Top Left	Cố định trên trái
+Flies outwards	Bay ra ngoài
 Flip horizontally	Lật ngang
 Flip vertically	Lật dọc
 Floating	Nổi
@@ -429,6 +432,7 @@ It cannot be moved there	Không thể di chuyển đến đó
 It ends	Nó kết thúc
 It flies	Nó bay
 It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
+Its shapes	Các hình của nó
 Itself	Chính nó
 Join the game of a host	Tham gia ván của một chủ phòng
 Joining the host did not work	Không vào được máy chủ phòng
@@ -635,6 +639,7 @@ Pieces	Số mảnh
 PinJoint	PinJoint
 Pixels	Pixel
 Place	Vị trí
+Placed at	Đặt tại
 Plane	Mặt phẳng
 Play	Phát
 Play a sound	Phát âm thanh
@@ -981,6 +986,7 @@ Way out	Lối thoát
 Web	Web
 Web page	Trang web
 Website	Trang web
+Weight centre	Trọng tâm
 What is in a cell	Có gì trong một ô
 What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây
 When Moved (Fast)	Khi di chuyển (Nhanh)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Có vừa nhấn hành động không
 Whether an action was just released	Có vừa thả hành động không
 Whether the game is paused	Trò chơi có đang tạm dừng không
 Whether there is a node there	Có nút nào ở đó không
+Which node	Nút nào
 While playing, {}	Khi đang phát, {}
 Width	Chiều rộng
 Width Controls Height	Chiều rộng quyết định chiều cao

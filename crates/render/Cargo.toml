@@ -16,6 +16,7 @@ orbe-scene = { path = "../scene" }
 orbe-tiles = { path = "../tiles" }
 orbe-ui = { path = "../ui" }
 orbe-particles = { path = "../particles" }
+orbe-physics = { path = "../physics" }
 orbe-classes = { path = "../classes" }
 skrifa = { version = "0.44", default-features = false, features = ["std"] }
 

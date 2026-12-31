@@ -110,6 +110,36 @@ fn region(tree: &SceneTree, node: Handle<Node>, whole: Vec2, uv: [f32; 4]) -> (V
     }
 }
 
+/// The picture a sprite shows, from its `corner` in the sprite's own space.
+pub(crate) struct Sprite {
+    pub(crate) texture: Arc<Texture>,
+    pub(crate) uv: [f32; 4],
+    pub(crate) corner: Vec2,
+    pub(crate) size: Vec2,
+}
+
+/// The picture the sprite `h` shows, when it has one.
+pub(crate) fn sprite(tree: &SceneTree, h: Handle<Node>, textures: &Textures) -> Option<Sprite> {
+    let texture = match tree.property(h, "texture") {
+        Some(Variant::Str(path)) => textures.get(path)?,
+        _ => return None,
+    };
+    let (cells, uv) = sheet(tree, h);
+    let whole = Vec2::new(texture.width() as f32, texture.height() as f32);
+    let (part, uv) = region(tree, h, whole, uv);
+    let natural = Vec2::new(part.x / cells.0 as f32, part.y / cells.1 as f32);
+    let size = vec2(tree, h, "size")
+        .filter(|s| s.x > 0.0 && s.y > 0.0)
+        .unwrap_or(natural);
+    let centered = !matches!(tree.property(h, "centered"), Some(Variant::Bool(false)));
+    Some(Sprite {
+        texture,
+        uv,
+        corner: if centered { size * -0.5 } else { Vec2::ZERO },
+        size,
+    })
+}
+
 /// The whole of a texture.
 pub const FULL_UV: [f32; 4] = [0.0, 0.0, 1.0, 1.0];
 
@@ -234,7 +264,7 @@ pub(crate) fn vec2(tree: &SceneTree, h: Handle<Node>, key: &str) -> Option<Vec2>
     }
 }
 
-fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
+pub(crate) fn polygon(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec2>> {
     point_list(tree, h, "polygon", 3)
 }
 
@@ -609,6 +639,7 @@ pub(crate) fn build_with_nodes(
     let mut lights = Vec::new();
     let mut walls = Vec::new();
     let mut sun: Option<[f32; 3]> = None;
+    let mut around: Option<orbe_particles::Surroundings> = None;
     let mut stack = vec![Frame {
         node: tree.root(),
         world: Transform2D::IDENTITY,
@@ -782,7 +813,10 @@ pub(crate) fn build_with_nodes(
                     }
                 }
                 orbe_particles::KIND | orbe_particles::GPU_KIND => {
-                    for (world, shape, c) in crate::particles::shapes(tree, f.node, textures, world)
+                    let around =
+                        around.get_or_insert_with(|| crate::particles::around(tree, textures));
+                    for (world, shape, c) in
+                        crate::particles::shapes(tree, f.node, textures, world, around)
                     {
                         list.items.push(DrawItem {
                             world,
@@ -878,31 +912,12 @@ pub(crate) fn build_with_nodes(
                     }
                 }
                 "Sprite2D" | "AnimatedSprite2D" | "MultiMeshInstance2D" => {
-                    let texture = match tree.property(f.node, "texture") {
-                        Some(Variant::Str(path)) => textures.get(path),
-                        _ => None,
-                    };
-                    if let Some(texture) = texture {
-                        let (cells, uv) = sheet(tree, f.node);
-                        let whole = Vec2::new(texture.width() as f32, texture.height() as f32);
-                        let (part, uv) = region(tree, f.node, whole, uv);
-                        let natural = Vec2::new(part.x / cells.0 as f32, part.y / cells.1 as f32);
-                        let size = vec2(tree, f.node, "size")
-                            .filter(|s| s.x > 0.0 && s.y > 0.0)
-                            .unwrap_or(natural);
-                        let centered = !matches!(
-                            tree.property(f.node, "centered"),
-                            Some(Variant::Bool(false))
-                        );
-                        let world = if centered {
-                            world.then(Transform2D::from_rotation_scale_origin(
-                                0.0,
-                                Vec2::ONE,
-                                Vec2::new(-size.x / 2.0, -size.y / 2.0),
-                            ))
-                        } else {
-                            world
-                        };
+                    if let Some(sprite) = sprite(tree, f.node, textures) {
+                        let world = world.then(Transform2D::from_rotation_scale_origin(
+                            0.0,
+                            Vec2::ONE,
+                            sprite.corner,
+                        ));
                         let filter = match tree.property(f.node, "texture_filter") {
                             Some(Variant::Str(s)) if s == "linear" => Filter::Linear,
                             _ => Filter::Nearest,
@@ -922,10 +937,10 @@ pub(crate) fn build_with_nodes(
                                 )),
                                 z,
                                 shape: Shape::Sprite {
-                                    size,
-                                    texture: texture.clone(),
+                                    size: sprite.size,
+                                    texture: sprite.texture.clone(),
                                     filter,
-                                    uv,
+                                    uv: sprite.uv,
                                 },
                                 color: multiply(c, modulate),
                                 fixed: false,
@@ -1770,6 +1785,87 @@ mod tests {
         t.set_property(p, "emitting", Variant::Bool(false)).unwrap();
         t.set_property(p, "visible", Variant::Bool(false)).unwrap();
         assert!(build_draw_list(&t).items.is_empty());
+    }
+
+    #[test]
+    fn flat_particles_land_on_still_bodies_and_not_on_moving_ones() {
+        for (kind, lands) in [("StaticBody2D", true), ("RigidBody2D", false)] {
+            let mut t = SceneTree::new("Root", "Node2D").unwrap();
+            let r = t.root();
+            let body = t.add_child(r, "Floor", kind).unwrap();
+            let low = Variant::Vec2(Vec2::new(0.0, 100.0));
+            t.set_property(body, "position", low).unwrap();
+            let shape = t.add_child(body, "Shape", "CollisionShape2D").unwrap();
+            t.set_property(shape, "size", Variant::Vec2(Vec2::new(400.0, 20.0)))
+                .unwrap();
+            let p = t.add_child(r, "Rain", "CPUParticles2D").unwrap();
+            for (key, value) in [
+                ("amount", Variant::Int(1)),
+                ("lifetime", Variant::Float(5.0)),
+                ("spread", Variant::Float(0.0)),
+                ("gravity", Variant::Vec2(Vec2::new(0.0, 200.0))),
+                ("collision_mode", Variant::Int(1)),
+                ("collision_bounce", Variant::Float(0.0)),
+                ("emitter_time", Variant::Float(3.0)),
+            ] {
+                t.set_property(p, key, value).unwrap();
+            }
+            let list = build_draw_list(&t);
+            let y = list.items.first().unwrap().world.apply(Vec2::ZERO).y;
+            assert_eq!(y < 91.0, lands, "{kind}: {y}");
+        }
+    }
+
+    #[test]
+    fn particles_are_born_over_a_picture_where_it_can_be_seen_and_over_shapes() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let r = t.root();
+        let sprite = t.add_child(r, "Logo", "Sprite2D").unwrap();
+        t.set_property(sprite, "texture", Variant::from("half.svg"))
+            .unwrap();
+        // Only its right half is painted, in red.
+        let svg = br##"<svg width="40" height="20"><rect x="20" width="20" height="20" fill="#f00"/></svg>"##;
+        let mut textures = Textures::default();
+        textures.insert("half.svg", crate::Texture::from_image(svg).unwrap());
+        let area = t.add_child(r, "Zone", "Area2D").unwrap();
+        t.set_property(area, "position", Variant::Vec2(Vec2::new(500.0, 0.0)))
+            .unwrap();
+        let shape = t.add_child(area, "Shape", "CollisionShape2D").unwrap();
+        t.set_property(shape, "size", Variant::Vec2(Vec2::new(100.0, 50.0)))
+            .unwrap();
+        let p = t.add_child(r, "Dust", "CPUParticles2D").unwrap();
+        for (key, value) in [
+            ("amount", Variant::Int(100)),
+            ("explosiveness", Variant::Float(1.0)),
+            ("gravity", Variant::Vec2(Vec2::ZERO)),
+            ("emission_shape", Variant::Int(7)),
+            ("emission_from", Variant::from("../Logo")),
+            ("emitter_time", Variant::Float(0.1)),
+        ] {
+            t.set_property(p, key, value).unwrap();
+        }
+        let born = |t: &SceneTree| -> Vec<(Vec2, Color)> {
+            let list = build_draw_list_with(t, &textures);
+            let dots = list
+                .items
+                .into_iter()
+                .filter(|i| i.shape == Shape::Rect(Vec2::new(4.0, 4.0)));
+            dots.map(|i| (i.world.apply(Vec2::ZERO), i.color)).collect()
+        };
+        let all = born(&t);
+        assert_eq!(all.len(), 100);
+        for (at, color) in &all {
+            assert!(at.x > -3.0 && at.x < 21.0 && at.y.abs() < 13.0, "{at:?}");
+            assert!(color.r > 0.9 && color.g < 0.1, "{color:?}");
+        }
+        t.set_property(p, "emission_from", Variant::from("../Zone"))
+            .unwrap();
+        let all = born(&t);
+        assert_eq!(all.len(), 100);
+        assert!(all
+            .iter()
+            .all(|(at, _)| (at.x - 500.0).abs() < 53.0 && at.y.abs() < 28.0));
+        assert!(all.iter().any(|(at, _)| at.x < 480.0) && all.iter().any(|(at, _)| at.x > 520.0));
     }
 
     #[test]

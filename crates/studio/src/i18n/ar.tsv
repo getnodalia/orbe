@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	شخص
 A direction from four actions	اتجاه من أربعة إجراءات
 A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
 A link of this text is clicked	يُنقر رابط في هذا النص
+A node's shape	شكل عقدة
 A number at random between two	رقم عشوائي بين اثنين
 A program, in a zip	برنامج داخل ملف zip
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
@@ -142,6 +143,7 @@ Busy	مشغول
 Button Press	ضغط الزر
 Button Release	إفلات الزر
 By	حسب
+By hand	يدويًا
 Call a function	استدعاء دالة
 Call a function later	استدعاء دالة لاحقًا
 Call a function of another script	استدعاء دالة من سكربت آخر
@@ -332,6 +334,7 @@ Fit to LineEdit	ملاءمة مع LineEdit
 Fit to Text	ملاءمة مع النص
 Fixed	ثابت
 Fixed Top Left	ثابت أعلى اليسار
+Flies outwards	يطير إلى الخارج
 Flip horizontally	قلب أفقي
 Flip vertically	قلب عمودي
 Floating	عائم
@@ -429,6 +432,7 @@ It cannot be moved there	لا يمكن نقله إلى هناك
 It ends	تنتهي
 It flies	تطير
 It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
+Its shapes	أشكاله
 Itself	نفسه
 Join the game of a host	انضم إلى لعبة مضيف
 Joining the host did not work	تعذر الانضمام إلى المضيف
@@ -635,6 +639,7 @@ Pieces	القطع
 PinJoint	PinJoint
 Pixels	بكسلات
 Place	الموضع
+Placed at	موضعه
 Plane	مستوى
 Play	تشغيل
 Play a sound	تشغيل صوت
@@ -981,6 +986,7 @@ Way out	المخرج
 Web	الويب
 Web page	صفحة ويب
 Website	موقع إلكتروني
+Weight centre	مركز الثقل
 What is in a cell	ما يوجد في الخلية
 What the game prints appears here	يظهر هنا ما تطبعه اللعبة
 When Moved (Fast)	عند التحريك (سريع)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	ما إذا كان الإجراء قد ضُغ
 Whether an action was just released	ما إذا كان الإجراء قد أُفلت للتو
 Whether the game is paused	هل اللعبة متوقفة مؤقتًا
 Whether there is a node there	ما إذا كانت توجد عقدة هناك
+Which node	أي عقدة
 While playing, {}	أثناء التشغيل، {}
 Width	العرض
 Width Controls Height	العرض يتحكم في الارتفاع

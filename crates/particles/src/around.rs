@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: MIT
-//! What stands around 3D emitters: the solids their particles bounce on
+//! What stands around emitters: for flat ones the ground they are given, and for 3D ones the solids their particles bounce on
 //! (`GPUParticlesCollisionBox3D`, `GPUParticlesCollisionSphere3D`) and what pulls them
 //! (`GPUParticlesAttractorBox3D`, `GPUParticlesAttractorSphere3D`).
 
-use orbe_core::Handle;
+use std::sync::Arc;
+
+use orbe_core::{Handle, Variant};
 use orbe_math::{Mat4, Vec3};
+use orbe_physics::Still;
 use orbe_scene::{Node, SceneTree};
 
-use crate::{num, vec3};
+use crate::source::Source;
+use crate::{is_2d, is_3d, num, vec3};
 
 /// Most solids and most pulls that are read from a scene.
 const MAX_AROUND: usize = 32;
@@ -121,14 +125,72 @@ impl Pull {
     }
 }
 
-/// The solids and pulls of a scene.
-#[derive(Clone, Debug, Default, PartialEq)]
+/// The solids and pulls of a scene, and the shapes its particles are born all over.
+#[derive(Clone, Debug, Default)]
 pub struct Surroundings {
     pub(crate) solids: Vec<Solid>,
     pub(crate) pulls: Vec<Pull>,
+    /// What flat particles bounce on.
+    pub(crate) ground: Option<Still>,
+    /// For each emitter that is born from a shape, that shape and what takes it to the emitter's
+    /// own space.
+    sources: Vec<(Handle<Node>, Arc<Source>, Mat4)>,
+}
+
+/// The node whose shape the emitter `h` is born all over (`emission_from`), when it is.
+pub fn shaped_after(tree: &SceneTree, h: Handle<Node>) -> Option<Handle<Node>> {
+    let kind = tree.node(h)?.kind();
+    if !(is_2d(kind) || is_3d(kind)) || num(tree, h, "emission_shape", 0.0) as i64 != 7 {
+        return None;
+    }
+    match tree.property(h, "emission_from") {
+        Some(Variant::Str(path)) if !path.is_empty() => tree.find(h, path),
+        _ => None,
+    }
 }
 
 impl Surroundings {
+    /// With `ground` for flat particles to bounce on.
+    #[must_use]
+    pub fn on(mut self, ground: Still) -> Surroundings {
+        self.ground = (!ground.is_empty()).then_some(ground);
+        self
+    }
+
+    /// Lets the emitters of `tree` be born all over the nodes they name: `shape` cuts one into its
+    /// `Source`, in its own space, and `world` says where each node is.
+    #[must_use]
+    pub fn with_shapes(
+        mut self,
+        tree: &SceneTree,
+        world: impl Fn(Handle<Node>) -> Mat4,
+        shape: impl Fn(Handle<Node>) -> Option<Source>,
+    ) -> Surroundings {
+        let mut cut: Vec<(Handle<Node>, Option<Arc<Source>>)> = Vec::new();
+        for h in tree.subtree(tree.root()) {
+            let Some(from) = shaped_after(tree, h) else {
+                continue;
+            };
+            let known = cut.iter().find(|(n, _)| *n == from).map(|(_, s)| s.clone());
+            let source = known.unwrap_or_else(|| {
+                let made = shape(from).map(Arc::new);
+                cut.push((from, made.clone()));
+                made
+            });
+            let to = world(h).inverse().map(|back| back * world(from));
+            if let (Some(source), Some(to)) = (source, to) {
+                self.sources.push((h, source, to));
+            }
+        }
+        self
+    }
+
+    /// The shape the emitter `h` is born all over, and what takes it to the emitter's space.
+    pub(crate) fn source(&self, h: Handle<Node>) -> Option<(&Source, &Mat4)> {
+        let (_, source, to) = self.sources.iter().find(|(n, ..)| *n == h)?;
+        Some((source, to))
+    }
+
     /// Those of `tree`, each where `world` says its node is.
     pub fn read(tree: &SceneTree, world: impl Fn(Handle<Node>) -> Mat4) -> Surroundings {
         let mut all = Surroundings::default();

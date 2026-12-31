@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	En fig
 A direction from four actions	En retning fra fire handlinger
 A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
 A link of this text is clicked	En lenke i denne teksten klikkes
+A node's shape	Formen til en node
 A number at random between two	Et tilfeldig tall mellom to
 A program, in a zip	Et program i en zip
 A scene cannot hold itself	En scene kan ikke inneholde seg selv
@@ -142,6 +143,7 @@ Busy	Opptatt
 Button Press	Knapp trykket
 Button Release	Knapp sluppet
 By	Etter
+By hand	For hånd
 Call a function	Kall en funksjon
 Call a function later	Kall en funksjon senere
 Call a function of another script	Kall en funksjon i et annet skript
@@ -332,6 +334,7 @@ Fit to LineEdit	Tilpass til LineEdit
 Fit to Text	Tilpass til tekst
 Fixed	Fast
 Fixed Top Left	Fast øvre venstre
+Flies outwards	Flyr utover
 Flip horizontally	Speil horisontalt
 Flip vertically	Speil vertikalt
 Floating	Svevende
@@ -429,6 +432,7 @@ It cannot be moved there	Det kan ikke flyttes dit
 It ends	Den slutter
 It flies	Den flyr
 It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
+Its shapes	Dens former
 Itself	Seg selv
 Join the game of a host	Bli med i spillet til en vert
 Joining the host did not work	Kunne ikke koble til verten
@@ -635,6 +639,7 @@ Pieces	Biter
 PinJoint	PinJoint
 Pixels	Piksler
 Place	Sted
+Placed at	Plassert ved
 Plane	Plan
 Play	Spill av
 Play a sound	Spill av en lyd
@@ -981,6 +986,7 @@ Way out	Utgang
 Web	Nett
 Web page	Nettside
 Website	Nettsted
+Weight centre	Tyngdepunkt
 What is in a cell	Hva som er i en celle
 What the game prints appears here	Det spillet skriver ut vises her
 When Moved (Fast)	Ved flytting (rask)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Om en handling nettopp ble trykket
 Whether an action was just released	Om en handling nettopp ble sluppet
 Whether the game is paused	Om spillet er satt på pause
 Whether there is a node there	Om det finnes en node der
+Which node	Hvilken node
 While playing, {}	Mens det spilles av, {}
 Width	Bredde
 Width Controls Height	Bredde styrer høyde

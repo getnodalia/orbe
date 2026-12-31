@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	動き
 A direction from four actions	4つのアクションからの方向
 A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
 A link of this text is clicked	このテキストのリンクがクリックされたとき
+A node's shape	ノードの形
 A number at random between two	2つの間のランダムな数
 A program, in a zip	zip に入ったプログラム
 A scene cannot hold itself	シーンは自分自身を含めることができません
@@ -142,6 +143,7 @@ Busy	使用中
 Button Press	ボタン押下
 Button Release	ボタン解放
 By	基準
+By hand	手動
 Call a function	関数を呼び出す
 Call a function later	後で関数を呼び出す
 Call a function of another script	別のスクリプトの関数を呼び出す
@@ -332,6 +334,7 @@ Fit to LineEdit	LineEditに合わせる
 Fit to Text	テキストに合わせる
 Fixed	固定
 Fixed Top Left	左上に固定
+Flies outwards	外側へ飛ぶ
 Flip horizontally	左右反転
 Flip vertically	上下反転
 Floating	浮動
@@ -429,6 +432,7 @@ It cannot be moved there	そこには移動できません
 It ends	消える時
 It flies	飛ぶ間
 It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
+Its shapes	自身の形
 Itself	自分自身
 Join the game of a host	ホストのゲームに参加する
 Joining the host did not work	ホストへの参加に失敗した
@@ -635,6 +639,7 @@ Pieces	分割数
 PinJoint	PinJoint
 Pixels	ピクセル
 Place	位置
+Placed at	位置
 Plane	平面
 Play	再生
 Play a sound	サウンドを再生
@@ -981,6 +986,7 @@ Way out	出口
 Web	ウェブ
 Web page	ウェブページ
 Website	ウェブサイト
+Weight centre	重心
 What is in a cell	セルの中身
 What the game prints appears here	ゲームの出力がここに表示されます
 When Moved (Fast)	移動時（高速）
@@ -996,6 +1002,7 @@ Whether an action was just pressed	アクションが押されたばかりかど
 Whether an action was just released	アクションが離されたばかりかどうか
 Whether the game is paused	ゲームが一時停止中かどうか
 Whether there is a node there	そこにノードがあるかどうか
+Which node	どのノード
 While playing, {}	再生中、{}
 Width	幅
 Width Controls Height	幅で高さを制御

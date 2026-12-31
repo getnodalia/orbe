@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	Postav
 A direction from four actions	Směr ze čtyř akcí
 A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
 A link of this text is clicked	Klikne se na odkaz v tomto textu
+A node's shape	Tvar uzlu
 A number at random between two	Náhodné číslo mezi dvěma
 A program, in a zip	Program v zipu
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
@@ -142,6 +143,7 @@ Busy	Zaneprázdněno
 Button Press	Stisk tlačítka
 Button Release	Uvolnění tlačítka
 By	Podle
+By hand	Ručně
 Call a function	Zavolat funkci
 Call a function later	Zavolat funkci později
 Call a function of another script	Zavolat funkci jiného skriptu
@@ -332,6 +334,7 @@ Fit to LineEdit	Přizpůsobit poli LineEdit
 Fit to Text	Přizpůsobit textu
 Fixed	Pevné
 Fixed Top Left	Pevně vlevo nahoře
+Flies outwards	Letí ven
 Flip horizontally	Překlopit vodorovně
 Flip vertically	Překlopit svisle
 Floating	Plovoucí
@@ -429,6 +432,7 @@ It cannot be moved there	Tam to nelze přesunout
 It ends	Skončí
 It flies	Letí
 It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
+Its shapes	Jeho tvary
 Itself	Sám ze sebe
 Join the game of a host	Připojit se ke hře hostitele
 Joining the host did not work	Připojení k hostiteli se nezdařilo
@@ -635,6 +639,7 @@ Pieces	Dílky
 PinJoint	PinJoint
 Pixels	Pixely
 Place	Místo
+Placed at	Umístěno v
 Plane	Rovina
 Play	Přehrát
 Play a sound	Přehrát zvuk
@@ -981,6 +986,7 @@ Way out	Východ
 Web	Web
 Web page	Webová stránka
 Website	Webová stránka
+Weight centre	Těžiště
 What is in a cell	Co je v buňce
 What the game prints appears here	Zde se zobrazí, co hra vypisuje
 When Moved (Fast)	Při pohybu (rychlé)
@@ -996,6 +1002,7 @@ Whether an action was just pressed	Zda byla akce právě stisknuta
 Whether an action was just released	Zda byla akce právě uvolněna
 Whether the game is paused	Zda je hra pozastavená
 Whether there is a node there	Zda je tam uzel
+Which node	Který uzel
 While playing, {}	Při přehrávání {}
 Width	Šířka
 Width Controls Height	Šířka určuje výšku

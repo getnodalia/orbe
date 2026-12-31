@@ -3010,6 +3010,7 @@ version = "0.4.0-dev"
 dependencies = [
  "orbe-core",
  "orbe-math",
+ "orbe-physics",
  "orbe-scene",
 ]
 
@@ -3075,6 +3076,7 @@ dependencies = [
  "orbe-image",
  "orbe-math",
  "orbe-particles",
+ "orbe-physics",
  "orbe-scene",
  "orbe-tiles",
  "orbe-ui",

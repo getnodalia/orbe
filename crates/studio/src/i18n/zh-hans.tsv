@@ -22,6 +22,7 @@ A character that stands, walks, runs and jumps by itself, by how it moves	能根
 A direction from four actions	四个动作中的一个方向
 A filter, echo or reverb on a bus	总线上的滤波、回声或混响
 A link of this text is clicked	点击此文本中的链接
+A node's shape	节点的形状
 A number at random between two	两个数之间的随机数
 A program, in a zip	zip 中的程序
 A scene cannot hold itself	场景不能包含它自己
@@ -142,6 +143,7 @@ Busy	忙碌
 Button Press	按钮按下
 Button Release	按钮释放
 By	依据
+By hand	手动
 Call a function	调用函数
 Call a function later	稍后调用函数
 Call a function of another script	调用其他脚本的函数
@@ -332,6 +334,7 @@ Fit to LineEdit	适应 LineEdit
 Fit to Text	适应文本
 Fixed	固定
 Fixed Top Left	固定在左上角
+Flies outwards	向外飞
 Flip horizontally	水平翻转
 Flip vertically	垂直翻转
 Floating	浮动
@@ -429,6 +432,7 @@ It cannot be moved there	无法移动到那里
 It ends	结束时
 It flies	飞行时
 It never happens by itself: give it a condition or let it wait for the end.	它不会自行发生：请添加条件，或让它等到结束。
+Its shapes	自身形状
 Itself	自身
 Join the game of a host	加入某个主机的游戏
 Joining the host did not work	加入主机失败
@@ -635,6 +639,7 @@ Pieces	段数
 PinJoint	PinJoint
 Pixels	像素
 Place	位置
+Placed at	位于
 Plane	平面
 Play	播放
 Play a sound	播放声音
@@ -981,6 +986,7 @@ Way out	出口
 Web	网页
 Web page	网页
 Website	网站
+Weight centre	重心
 What is in a cell	单元格中的内容
 What the game prints appears here	游戏输出的内容显示在这里
 When Moved (Fast)	移动时（快）
@@ -996,6 +1002,7 @@ Whether an action was just pressed	动作是否刚刚被按下
 Whether an action was just released	动作是否刚刚被释放
 Whether the game is paused	游戏是否已暂停
 Whether there is a node there	那里是否有节点
+Which node	哪个节点
 While playing, {}	播放时，{}
 Width	宽度
 Width Controls Height	宽度决定高度

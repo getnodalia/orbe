@@ -22,12 +22,14 @@ mod joint;
 mod query;
 mod rest;
 mod shape;
+mod still;
 mod world;
 
 pub use collide::{gap, touch, Contact, Gap, Manifold};
 pub use joint::{Joint, JointDef, JointId, JointKind};
 pub use query::{Hit, Walk, Walked};
 pub use shape::{hulls, Hull, OneWay, Piece, Placed, Shape, MAX_CORNERS, MAX_OUTLINE, MAX_PIECES};
+pub use still::{Bump, Still};
 pub use world::{
     Body, BodyDef, BodyId, BodyKind, PhysicsError, Traits, World, MAX_BODIES, MAX_CONTACTS,
     MAX_JOINTS, MAX_SPEED, MAX_STEP,
