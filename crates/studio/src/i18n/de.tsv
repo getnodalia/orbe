@@ -47,6 +47,8 @@ A scene cannot hold itself	Eine Szene kann sich nicht selbst enthalten
 A script can call	Ein Skript kann aufrufen
 A setting that each node has in the inspector	Eine Einstellung, die jeder Knoten im Inspektor hat
 A single program	Ein einzelnes Programm
+A slope that goes down	Ein Gefälle
+A slope that goes up	Eine Steigung
 A value arrives from another player	Ein Wert kommt von einem anderen Spieler an
 A value with a name	Ein Wert mit einem Namen
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Ausrichten
 Align to Velocity	An Geschwindigkeit ausrichten
 All	Alle
 All at once	Alle auf einmal
+All of it blocks	Blockiert ganz
 Alpha	Alpha
 Alpha Edge Blend	Alpha-Kantenmischung
 Alpha Edge Clip	Alpha-Kantenbeschnitt
@@ -134,6 +137,7 @@ Audio buses	Audiobusse
 Auto	Automatisch
 Autoloads	Autoloads
 Automatic	Automatisch
+Automatic edges	Auto-Kanten
 Autoplay	Automatische Wiedergabe
 Autostart	Automatisch starten
 Back	Zurück
@@ -327,11 +331,13 @@ Dominant	Dominant
 Doppler	Doppler
 Dots	Punkte
 Double-Sided	Doppelseitig
+Double-click an edge to add a corner	Doppelklick auf eine Kante fügt eine Ecke hinzu
 Double-click to add to the scene	Zum Hinzufügen zur Szene doppelklicken
 Double-click to open	Zum Öffnen doppelklicken
 Drag	Ziehen
 Drag Center	Mitte ziehen
 Drag states here	Zustände hierher ziehen
+Drag to move, right-click to remove	Ziehen zum Verschieben, Rechtsklick zum Entfernen
 Drag to paint, right-drag to turn, scroll to zoom	Zum Malen ziehen, mit der rechten Taste drehen, Scrollen zum Zoomen
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Ziehen zum Drehen, Umschalt+Ziehen zum Verschieben, Strg+Ziehen zum Auswählen, Scrollen zum Zoomen
 Drags sideways	Zieht seitwärts
@@ -428,6 +434,7 @@ Following a path	Einem Pfad folgen
 Follows	Folgt
 Follows smoothly	Folgt sanft
 Font	Schrift
+For scripts	Für Skripte
 Forbidden	Verboten
 Force Continuous	Dauerhaft erzwingen
 Force Hide	Ausblenden erzwingen
@@ -636,6 +643,7 @@ Main menu	Hauptmenü
 Main scene	Hauptszene
 Make Static	Statisch machen
 Make states from its animations	Zustände aus den Animationen erstellen
+Makes a terrain of three by three tiles from this one	Macht aus drei mal drei Kacheln ab dieser ein Gelände
 Map of animations	Karte der Animationen
 Margin	Rand
 Mass	Masse
@@ -712,6 +720,7 @@ None set	Nicht festgelegt
 Normal Buffer	Normalenpuffer
 Not at all	Gar nicht
 Nothing	Nichts
+Nothing blocks	Blockiert nicht
 Nothing closes this space in	Nichts schließt diesen Raum
 Nothing is connected to this node's signals	Mit den Signalen dieses Knotens ist nichts verbunden
 Nothing is selected	Nichts ausgewählt
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Ein Pixel des Gezeichneten als Teil 
 One raised to the other	Eins hoch das andere
 One shot	Einzelschuss
 One way	Einseitig
+Only from above	Nur von oben
 Only rows of numbers have curves	Nur Zeilen mit Zahlen haben Kurven
 Only the view	Nur die Ansicht
 Only this one	Nur dieser
@@ -834,6 +844,7 @@ Push outwards	Schub nach außen
 Push sideways	Schub zur Seite
 Put a piece in a cell of a 3D grid	Ein Teil in eine Zelle eines 3D-Rasters setzen
 Put a scene in the game	Eine Szene ins Spiel bringen
+Put a terrain in a cell	Ein Gelände in eine Zelle setzen
 Put a tile in a layer	Eine Kachel in eine Ebene setzen
 Put it in the open scene	In die geöffnete Szene einfügen
 Quad	Quad
@@ -1052,6 +1063,7 @@ Take it off the map	Von der Karte nehmen
 Takes its colour	Übernimmt Farbe
 Takes their place	Ersetzt sie
 Tell whoever is connected	Allen Verbundenen mitteilen
+Terrain	Gelände
 Text	Text
 Texture	Textur
 That file is not in the project	Diese Datei ist nicht im Projekt
@@ -1060,6 +1072,7 @@ The angle of a direction	Der Winkel einer Richtung
 The angle that has this cosine	Der Winkel mit diesem Kosinus
 The angle that has this sine	Der Winkel mit diesem Sinus
 The bus another one goes into	Der Bus, in den ein anderer geht
+The cell a place is in	Die Zelle, in der ein Ort liegt
 The cosine	Der Kosinus
 The engine calls	Die Engine ruft auf
 The exponential	Die Exponentialfunktion
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
 The lesser	Der kleinere Wert
 The light it gives off	Das Licht, das es abgibt
 The light of what is drawn behind, at a place of the screen	Das Licht dessen, was dahinter gezeichnet ist, an einer Stelle des Bildschirms
+The lower half blocks	Untere Hälfte blockiert
 The main scene is outside the project	Die Hauptszene liegt außerhalb des Projekts
 The material’s own	Das des Materials
 The model's name cannot be used in a project	Der Name des Modells kann nicht in einem Projekt verwendet werden
+The name of the tile in a cell	Der Name der Kachel in einer Zelle
 The natural logarithm	Der natürliche Logarithmus
 The navigation agent arrives	Der Navigationsagent kommt an
 The nearest whole number	Die nächste ganze Zahl
@@ -1106,6 +1121,7 @@ The text of this field changes	Der Text dieses Feldes ändert sich
 The tile sheet is not loaded	Das Kachelblatt ist nicht geladen
 The tile sheet is smaller than one tile	Das Kachelblatt ist kleiner als eine Kachel
 The tile sheet is too large to show	Das Kachelblatt ist zu groß zum Anzeigen
+The upper half blocks	Obere Hälfte blockiert
 The way it faces	Wohin es zeigt
 The whole game goes in one file; nobody needs Orbe to play it.	Das ganze Spiel steckt in einer Datei; zum Spielen braucht niemand Orbe.
 The whole number above	Die ganze Zahl darüber
@@ -1258,6 +1274,7 @@ Whether an action is held	Ob eine Aktion gehalten wird
 Whether an action was just pressed	Ob eine Aktion gerade gedrückt wurde
 Whether an action was just released	Ob eine Aktion gerade losgelassen wurde
 Whether the game is paused	Ob das Spiel angehalten ist
+Whether the terrain goes on there	Ob das Gelände dort weitergeht
 Whether there is a node there	Ob dort ein Knoten ist
 Which node	Welcher Knoten
 Which way the surface faces	Wohin die Oberfläche zeigt
@@ -1322,6 +1339,7 @@ nodes	Knoten
 notes	Notizen
 nothing is called "{}"	nichts heißt "{}"
 over	über
+per second	pro Sekunde
 script is too large	Skript ist zu groß
 script ran too long	Das Skript lief zu lange
 string literal is too long	Zeichenkettenliteral ist zu lang

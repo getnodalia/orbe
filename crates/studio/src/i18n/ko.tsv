@@ -47,6 +47,8 @@ A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
 A script can call	스크립트에서 호출할 수 있음
 A setting that each node has in the inspector	각 노드가 검사기에서 갖는 설정
 A single program	프로그램 하나
+A slope that goes down	내려가는 비탈
+A slope that goes up	올라가는 비탈
 A value arrives from another player	다른 플레이어로부터 값이 도착함
 A value with a name	이름이 있는 값
 ACES	ACES
@@ -81,6 +83,7 @@ Align	정렬
 Align to Velocity	속도에 맞춤
 All	전체
 All at once	한꺼번에
+All of it blocks	전체가 막음
 Alpha	알파
 Alpha Edge Blend	알파 가장자리 혼합
 Alpha Edge Clip	알파 가장자리 자르기
@@ -134,6 +137,7 @@ Audio buses	오디오 버스
 Auto	자동
 Autoloads	자동 로드
 Automatic	자동
+Automatic edges	자동 가장자리
 Autoplay	자동 재생
 Autostart	자동 시작
 Back	뒤로
@@ -327,11 +331,13 @@ Dominant	우세
 Doppler	도플러
 Dots	점
 Double-Sided	양면
+Double-click an edge to add a corner	변을 두 번 클릭하면 꼭짓점 추가
 Double-click to add to the scene	더블클릭하여 씬에 추가
 Double-click to open	더블클릭하여 열기
 Drag	드래그
 Drag Center	중심 드래그
 Drag states here	상태를 여기로 끌어 놓기
+Drag to move, right-click to remove	끌어서 이동, 오른쪽 클릭으로 제거
 Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오른쪽 드래그로 회전, 스크롤로 확대/축소
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	드래그로 회전, Shift+드래그로 이동, Ctrl+드래그로 선택, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
@@ -428,6 +434,7 @@ Following a path	경로를 따라가기
 Follows	따라갈 대상
 Follows smoothly	부드럽게 따라감
 Font	글꼴
+For scripts	스크립트용
 Forbidden	금지됨
 Force Continuous	강제 연속
 Force Hide	강제 숨기기
@@ -636,6 +643,7 @@ Main menu	메인 메뉴
 Main scene	메인 씬
 Make Static	정적으로 만들기
 Make states from its animations	애니메이션으로 상태 만들기
+Makes a terrain of three by three tiles from this one	이 타일부터 3×3 타일로 지형 만들기
 Map of animations	애니메이션 맵
 Margin	여백
 Mass	질량
@@ -712,6 +720,7 @@ None set	설정 안 됨
 Normal Buffer	노멀 버퍼
 Not at all	없음
 Nothing	없음
+Nothing blocks	막지 않음
 Nothing closes this space in	이 공간을 닫는 것이 없음
 Nothing is connected to this node's signals	이 노드의 시그널에 연결된 것이 없음
 Nothing is selected	선택된 항목 없음
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	그려지는 것의 한 픽셀, uv�
 One raised to the other	하나를 다른 하나로 거듭제곱
 One shot	한 번 재생
 One way	단방향
+Only from above	위에서만
 Only rows of numbers have curves	숫자 행에만 곡선이 있습니다
 Only the view	뷰만 보기
 Only this one	이것만 듣기
@@ -834,6 +844,7 @@ Push outwards	바깥으로 밀기
 Push sideways	옆으로 밀기
 Put a piece in a cell of a 3D grid	3D 격자의 칸에 조각 놓기
 Put a scene in the game	게임에 씬 넣기
+Put a terrain in a cell	칸에 지형 놓기
 Put a tile in a layer	레이어에 타일 넣기
 Put it in the open scene	열린 씬에 넣기
 Quad	쿼드
@@ -1052,6 +1063,7 @@ Take it off the map	맵에서 빼기
 Takes its colour	색 이어받기
 Takes their place	대체
 Tell whoever is connected	연결된 대상에게 알림
+Terrain	지형
 Text	텍스트
 Texture	텍스처
 That file is not in the project	해당 파일은 프로젝트에 없습니다
@@ -1060,6 +1072,7 @@ The angle of a direction	방향의 각도
 The angle that has this cosine	이 코사인을 가진 각도
 The angle that has this sine	이 사인을 가진 각도
 The bus another one goes into	다른 버스가 들어가는 버스
+The cell a place is in	어떤 위치가 속한 칸
 The cosine	코사인
 The engine calls	엔진이 호출함
 The exponential	지수 함수
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	레이어에 더 이상 타일을 넣을 수 없�
 The lesser	더 작은 값
 The light it gives off	내는 빛
 The light of what is drawn behind, at a place of the screen	화면의 한 곳에서 뒤에 그려진 것의 빛
+The lower half blocks	아래 절반이 막음
 The main scene is outside the project	메인 장면이 프로젝트 밖에 있습니다
 The material’s own	재질 자체의 것
 The model's name cannot be used in a project	모델 이름은 프로젝트에서 사용할 수 없습니다
+The name of the tile in a cell	칸에 있는 타일의 이름
 The natural logarithm	자연로그
 The navigation agent arrives	내비게이션 에이전트가 도착함
 The nearest whole number	가장 가까운 정수
@@ -1106,6 +1121,7 @@ The text of this field changes	이 필드의 텍스트가 바뀜
 The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
 The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
 The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
+The upper half blocks	위 절반이 막음
 The way it faces	향하는 방향
 The whole game goes in one file; nobody needs Orbe to play it.	게임 전체가 파일 하나에 들어갑니다. 플레이하는 데 Orbe는 필요 없습니다.
 The whole number above	위의 정수
@@ -1258,6 +1274,7 @@ Whether an action is held	동작이 눌려 있는지 여부
 Whether an action was just pressed	동작이 막 눌렸는지 여부
 Whether an action was just released	동작이 막 떨어졌는지 여부
 Whether the game is paused	게임이 일시 정지되었는지 여부
+Whether the terrain goes on there	지형이 그쪽으로 이어지는지
 Whether there is a node there	그곳에 노드가 있는지 여부
 Which node	어느 노드
 Which way the surface faces	표면이 향하는 방향
@@ -1322,6 +1339,7 @@ nodes	노드
 notes	메모
 nothing is called "{}"	"{}"(이)라는 것은 없습니다
 over	초과
+per second	초당
 script is too large	스크립트가 너무 큽니다
 script ran too long	스크립트가 너무 오래 실행되었습니다
 string literal is too long	문자열 리터럴이 너무 깁니다

@@ -47,6 +47,8 @@ A scene cannot hold itself	Uma cena não pode conter a si mesma
 A script can call	Um script pode chamar
 A setting that each node has in the inspector	Um ajuste que cada nó tem no inspetor
 A single program	Um só programa
+A slope that goes down	Uma ladeira que desce
+A slope that goes up	Uma ladeira que sobe
 A value arrives from another player	Chega um valor de outro jogador
 A value with a name	Um valor com nome
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Alinhar
 Align to Velocity	Alinhar à velocidade
 All	Todos
 All at once	Todos de uma vez
+All of it blocks	Bloqueia inteiro
 Alpha	Alfa
 Alpha Edge Blend	Mesclagem de borda alfa
 Alpha Edge Clip	Recorte de borda alfa
@@ -134,6 +137,7 @@ Audio buses	Barramentos de áudio
 Auto	Automático
 Autoloads	Autoloads
 Automatic	Automático
+Automatic edges	Bordas autom.
 Autoplay	Reprodução automática
 Autostart	Início automático
 Back	Voltar
@@ -327,11 +331,13 @@ Dominant	Dominante
 Doppler	Doppler
 Dots	Pontos
 Double-Sided	Dupla face
+Double-click an edge to add a corner	Clique duplo numa borda para adicionar um canto
 Double-click to add to the scene	Clique duas vezes para adicionar à cena
 Double-click to open	Clique duas vezes para abrir
 Drag	Arrastar
 Drag Center	Arrastar centro
 Drag states here	Arraste estados para cá
+Drag to move, right-click to remove	Arraste para mover, clique direito para remover
 Drag to paint, right-drag to turn, scroll to zoom	Arraste para pintar, com o botão direito para girar, role para dar zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Arraste para girar, Shift+arrastar para deslizar, Ctrl+arrastar para escolher, role para dar zoom
 Drags sideways	Arrasta para os lados
@@ -428,6 +434,7 @@ Following a path	Seguindo um caminho
 Follows	Segue
 Follows smoothly	Segue suavemente
 Font	Fonte
+For scripts	Para scripts
 Forbidden	Proibido
 Force Continuous	Forçar contínuo
 Force Hide	Forçar ocultar
@@ -636,6 +643,7 @@ Main menu	Menu principal
 Main scene	Cena principal
 Make Static	Tornar estático
 Make states from its animations	Criar estados com suas animações
+Makes a terrain of three by three tiles from this one	Faz um terreno de três por três blocos a partir deste
 Map of animations	Mapa de animações
 Margin	Margem
 Mass	Massa
@@ -712,6 +720,7 @@ None set	Nenhum definido
 Normal Buffer	Buffer de normais
 Not at all	Nada
 Nothing	Nada
+Nothing blocks	Não bloqueia
 Nothing closes this space in	Nada fecha este espaço
 Nothing is connected to this node's signals	Nada está conectado aos sinais deste nó
 Nothing is selected	Nada está selecionado
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Um pixel do que é desenhado, como p
 One raised to the other	Um elevado ao outro
 One shot	Disparo único
 One way	Mão única
+Only from above	Só por cima
 Only rows of numbers have curves	Só as linhas de números têm curvas
 Only the view	Somente a vista
 Only this one	Só este
@@ -834,6 +844,7 @@ Push outwards	Empurrão para fora
 Push sideways	Empurrão lateral
 Put a piece in a cell of a 3D grid	Põe uma peça em uma célula de uma grade 3D
 Put a scene in the game	Colocar uma cena no jogo
+Put a terrain in a cell	Pôr um terreno em uma célula
 Put a tile in a layer	Colocar um tile em uma camada
 Put it in the open scene	Colocar na cena aberta
 Quad	Quad
@@ -1052,6 +1063,7 @@ Take it off the map	Tirar do mapa
 Takes its colour	Toma a cor dela
 Takes their place	Substitui as outras
 Tell whoever is connected	Avisar quem estiver conectado
+Terrain	Terreno
 Text	Texto
 Texture	Textura
 That file is not in the project	Esse arquivo não está no projeto
@@ -1060,6 +1072,7 @@ The angle of a direction	O ângulo de uma direção
 The angle that has this cosine	O ângulo que tem este cosseno
 The angle that has this sine	O ângulo que tem este seno
 The bus another one goes into	O barramento em que outro entra
+The cell a place is in	A célula em que um lugar está
 The cosine	O cosseno
 The engine calls	O motor chama
 The exponential	A exponencial
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	A camada não comporta mais tiles
 The lesser	O menor
 The light it gives off	A luz que emite
 The light of what is drawn behind, at a place of the screen	A luz do que é desenhado atrás, em um lugar da tela
+The lower half blocks	A metade de baixo bloqueia
 The main scene is outside the project	A cena principal está fora do projeto
 The material’s own	A do material
 The model's name cannot be used in a project	O nome do modelo não pode ser usado em um projeto
+The name of the tile in a cell	O nome do bloco de uma célula
 The natural logarithm	O logaritmo natural
 The navigation agent arrives	O agente de navegação chega
 The nearest whole number	O número inteiro mais próximo
@@ -1106,6 +1121,7 @@ The text of this field changes	O texto deste campo muda
 The tile sheet is not loaded	A folha de tiles não está carregada
 The tile sheet is smaller than one tile	A folha de tiles é menor que um tile
 The tile sheet is too large to show	A folha de tiles é grande demais para mostrar
+The upper half blocks	A metade de cima bloqueia
 The way it faces	Para onde está virado
 The whole game goes in one file; nobody needs Orbe to play it.	O jogo inteiro vai em um arquivo; ninguém precisa do Orbe para jogar.
 The whole number above	O número inteiro acima
@@ -1258,6 +1274,7 @@ Whether an action is held	Se uma ação está sendo mantida
 Whether an action was just pressed	Se uma ação acabou de ser pressionada
 Whether an action was just released	Se uma ação acabou de ser solta
 Whether the game is paused	Se o jogo está pausado
+Whether the terrain goes on there	Se o terreno continua por ali
 Whether there is a node there	Se há um nó ali
 Which node	Qual nó
 Which way the surface faces	Para onde a superfície está virada
@@ -1322,6 +1339,7 @@ nodes	nós
 notes	notas
 nothing is called "{}"	nada se chama "{}"
 over	mais de
+per second	por segundo
 script is too large	o script é grande demais
 script ran too long	O script demorou demais
 string literal is too long	o literal de string é longo demais

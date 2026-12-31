@@ -47,6 +47,8 @@ A scene cannot hold itself	シーンは自分自身を含めることができ�
 A script can call	スクリプトから呼び出せるもの
 A setting that each node has in the inspector	各ノードがインスペクターで持つ設定
 A single program	1 つのプログラム
+A slope that goes down	下り坂
+A slope that goes up	上り坂
 A value arrives from another player	別のプレイヤーから値が届く
 A value with a name	名前付きの値
 ACES	ACES
@@ -81,6 +83,7 @@ Align	整列
 Align to Velocity	速度に合わせる
 All	すべて
 All at once	一度にすべて
+All of it blocks	全体が当たる
 Alpha	アルファ
 Alpha Edge Blend	アルファ縁ブレンド
 Alpha Edge Clip	アルファ縁クリップ
@@ -134,6 +137,7 @@ Audio buses	オーディオバス
 Auto	自動
 Autoloads	オートロード
 Automatic	自動
+Automatic edges	自動の縁
 Autoplay	自動再生
 Autostart	自動開始
 Back	戻る
@@ -327,11 +331,13 @@ Dominant	優勢
 Doppler	ドップラー
 Dots	ドット
 Double-Sided	両面
+Double-click an edge to add a corner	辺をダブルクリックで角を追加
 Double-click to add to the scene	ダブルクリックでシーンに追加
 Double-click to open	ダブルクリックで開く
 Drag	ドラッグ
 Drag Center	中心をドラッグ
 Drag states here	状態をここへドラッグ
+Drag to move, right-click to remove	ドラッグで移動、右クリックで削除
 Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ドラッグで回転、スクロールでズーム
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
@@ -428,6 +434,7 @@ Following a path	パスに沿って追従
 Follows	追従先
 Follows smoothly	滑らかに追従
 Font	フォント
+For scripts	スクリプト用
 Forbidden	禁止
 Force Continuous	強制連続
 Force Hide	強制非表示
@@ -636,6 +643,7 @@ Main menu	メインメニュー
 Main scene	メインシーン
 Make Static	静的にする
 Make states from its animations	アニメーションから状態を作る
+Makes a terrain of three by three tiles from this one	このタイルから3×3で地形を作る
 Map of animations	アニメーションのマップ
 Margin	余白
 Mass	質量
@@ -712,6 +720,7 @@ None set	未設定
 Normal Buffer	法線バッファー
 Not at all	しない
 Nothing	なし
+Nothing blocks	何も当たらない
 Nothing closes this space in	この空間を閉じるものがない
 Nothing is connected to this node's signals	このノードのシグナルには何も接続されていません
 Nothing is selected	何も選択されていません
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	描かれるものの 1 ピクセル
 One raised to the other	一方をもう一方で累乗
 One shot	ワンショット
 One way	一方向
+Only from above	上からのみ
 Only rows of numbers have curves	カーブがあるのは数値の行だけです
 Only the view	ビューのみ
 Only this one	これだけ聞く
@@ -834,6 +844,7 @@ Push outwards	外側への力
 Push sideways	横方向への力
 Put a piece in a cell of a 3D grid	3D グリッドのセルにピースを置く
 Put a scene in the game	ゲームにシーンを配置
+Put a terrain in a cell	セルに地形を置く
 Put a tile in a layer	レイヤーにタイルを配置
 Put it in the open scene	開いているシーンに配置
 Quad	クアッド
@@ -1052,6 +1063,7 @@ Take it off the map	マップから外す
 Takes its colour	色を引き継ぐ
 Takes their place	置き換える
 Tell whoever is connected	接続先に通知
+Terrain	地形
 Text	テキスト
 Texture	テクスチャ
 That file is not in the project	そのファイルはプロジェクトにありません
@@ -1060,6 +1072,7 @@ The angle of a direction	方向の角度
 The angle that has this cosine	このコサインを持つ角度
 The angle that has this sine	このサインを持つ角度
 The bus another one goes into	別のバスの送り先のバス
+The cell a place is in	ある位置が入っているセル
 The cosine	コサイン
 The engine calls	エンジンが呼び出す
 The exponential	指数関数
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	レイヤーにこれ以上タイルを置けま�
 The lesser	小さいほう
 The light it gives off	放つ光
 The light of what is drawn behind, at a place of the screen	画面のある場所で、後ろに描かれているものの光
+The lower half blocks	下半分が当たる
 The main scene is outside the project	メインシーンがプロジェクトの外にあります
 The material’s own	マテリアル自身のもの
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
+The name of the tile in a cell	セルにあるタイルの名前
 The natural logarithm	自然対数
 The navigation agent arrives	ナビゲーションエージェントが到着する
 The nearest whole number	最も近い整数
@@ -1106,6 +1121,7 @@ The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The upper half blocks	上半分が当たる
 The way it faces	向き
 The whole game goes in one file; nobody needs Orbe to play it.	ゲーム全体が 1 つのファイルに入ります。遊ぶのに Orbe は要りません。
 The whole number above	上の整数
@@ -1258,6 +1274,7 @@ Whether an action is held	アクションが押され続けているかどうか
 Whether an action was just pressed	アクションが押されたばかりかどうか
 Whether an action was just released	アクションが離されたばかりかどうか
 Whether the game is paused	ゲームが一時停止中かどうか
+Whether the terrain goes on there	地形がそちらへ続くか
 Whether there is a node there	そこにノードがあるかどうか
 Which node	どのノード
 Which way the surface faces	面の向き
@@ -1322,6 +1339,7 @@ nodes	ノード
 notes	メモ
 nothing is called "{}"	"{}"という名前のものはありません
 over	より大きい
+per second	毎秒
 script is too large	スクリプトが大きすぎます
 script ran too long	スクリプトの実行が長すぎます
 string literal is too long	文字列リテラルが長すぎます

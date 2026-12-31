@@ -47,6 +47,8 @@ A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
 A setting that each node has in the inspector	Een instelling die elke node in de inspector heeft
 A single program	Eén programma
+A slope that goes down	Een helling omlaag
+A slope that goes up	Een helling omhoog
 A value arrives from another player	Er komt een waarde van een andere speler
 A value with a name	Een waarde met een naam
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Uitlijnen
 Align to Velocity	Uitlijnen op snelheid
 All	Alle
 All at once	Allemaal tegelijk
+All of it blocks	Blokkeert helemaal
 Alpha	Alfa
 Alpha Edge Blend	Alfa-randmenging
 Alpha Edge Clip	Alfa-randknipping
@@ -134,6 +137,7 @@ Audio buses	Audiobussen
 Auto	Auto
 Autoloads	Autoloads
 Automatic	Automatisch
+Automatic edges	Autoranden
 Autoplay	Automatisch afspelen
 Autostart	Automatisch starten
 Back	Terug
@@ -327,11 +331,13 @@ Dominant	Dominant
 Doppler	Doppler
 Dots	Stippen
 Double-Sided	Dubbelzijdig
+Double-click an edge to add a corner	Dubbelklik op een rand voor een nieuwe hoek
 Double-click to add to the scene	Dubbelklik om aan de scène toe te voegen
 Double-click to open	Dubbelklik om te openen
 Drag	Slepen
 Drag Center	Midden slepen
 Drag states here	Sleep toestanden hierheen
+Drag to move, right-click to remove	Sleep om te verplaatsen, rechtsklik om te verwijderen
 Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechtsslepen om te draaien, scrol om te zoomen
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Sleep om te draaien, Shift+slepen om te schuiven, Ctrl+slepen om te kiezen, scroll om te zoomen
 Drags sideways	Sleept zijwaarts
@@ -428,6 +434,7 @@ Following a path	Een pad volgen
 Follows	Volgt
 Follows smoothly	Volgt soepel
 Font	Lettertype
+For scripts	Voor scripts
 Forbidden	Verboden
 Force Continuous	Continu forceren
 Force Hide	Verbergen forceren
@@ -636,6 +643,7 @@ Main menu	Hoofdmenu
 Main scene	Hoofdscène
 Make Static	Statisch maken
 Make states from its animations	Toestanden maken van de animaties
+Makes a terrain of three by three tiles from this one	Maakt een terrein van drie bij drie tegels vanaf deze
 Map of animations	Kaart van animaties
 Margin	Marge
 Mass	Massa
@@ -712,6 +720,7 @@ None set	Niet ingesteld
 Normal Buffer	Normaalbuffer
 Not at all	Helemaal niet
 Nothing	Niets
+Nothing blocks	Blokkeert niet
 Nothing closes this space in	Niets sluit deze ruimte af
 Nothing is connected to this node's signals	Niets is verbonden met de signalen van deze node
 Nothing is selected	Niets is geselecteerd
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Eén pixel van het getekende, als de
 One raised to the other	De een tot de macht van de ander
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
+Only from above	Van bovenaf
 Only rows of numbers have curves	Alleen rijen met getallen hebben curven
 Only the view	Alleen de weergave
 Only this one	Alleen deze
@@ -834,6 +844,7 @@ Push outwards	Duw naar buiten
 Push sideways	Duw opzij
 Put a piece in a cell of a 3D grid	Zet een stuk in een cel van een 3D-raster
 Put a scene in the game	Een scène in het spel plaatsen
+Put a terrain in a cell	Een terrein in een cel zetten
 Put a tile in a layer	Een tegel in een laag plaatsen
 Put it in the open scene	Plaats het in de open scène
 Quad	Quad
@@ -1052,6 +1063,7 @@ Take it off the map	Van de kaart halen
 Takes its colour	Neemt kleur over
 Takes their place	Vervangt ze
 Tell whoever is connected	Laat iedereen die is verbonden het weten
+Terrain	Terrein
 Text	Tekst
 Texture	Textuur
 That file is not in the project	Dat bestand staat niet in het project
@@ -1060,6 +1072,7 @@ The angle of a direction	De hoek van een richting
 The angle that has this cosine	De hoek met deze cosinus
 The angle that has this sine	De hoek met deze sinus
 The bus another one goes into	De bus waar een andere naartoe gaat
+The cell a place is in	De cel waarin een plek ligt
 The cosine	De cosinus
 The engine calls	De engine roept aan
 The exponential	De exponentiële functie
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	De laag bevat geen tegels meer
 The lesser	De kleinste
 The light it gives off	Het licht dat het geeft
 The light of what is drawn behind, at a place of the screen	Het licht van wat erachter is getekend, op een plek van het scherm
+The lower half blocks	De onderste helft blokkeert
 The main scene is outside the project	De hoofdscène ligt buiten het project
 The material’s own	Die van het materiaal
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
+The name of the tile in a cell	De naam van de tegel in een cel
 The natural logarithm	De natuurlijke logaritme
 The navigation agent arrives	De navigatie-agent arriveert
 The nearest whole number	Het dichtstbijzijnde gehele getal
@@ -1106,6 +1121,7 @@ The text of this field changes	De tekst van dit veld verandert
 The tile sheet is not loaded	Het tegelblad is niet geladen
 The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
 The tile sheet is too large to show	Het tegelblad is te groot om te tonen
+The upper half blocks	De bovenste helft blokkeert
 The way it faces	Welke kant het op kijkt
 The whole game goes in one file; nobody needs Orbe to play it.	Het hele spel zit in één bestand; niemand heeft Orbe nodig om het te spelen.
 The whole number above	Het gehele getal erboven
@@ -1258,6 +1274,7 @@ Whether an action is held	Of een actie wordt vastgehouden
 Whether an action was just pressed	Of een actie zojuist is ingedrukt
 Whether an action was just released	Of een actie zojuist is losgelaten
 Whether the game is paused	Of het spel gepauzeerd is
+Whether the terrain goes on there	Of het terrein daar doorgaat
 Whether there is a node there	Of er daar een node is
 Which node	Welke node
 Which way the surface faces	Welke kant het oppervlak op kijkt
@@ -1322,6 +1339,7 @@ nodes	knooppunten
 notes	notities
 nothing is called "{}"	niets heet "{}"
 over	meer dan
+per second	per seconde
 script is too large	script is te groot
 script ran too long	Het script duurde te lang
 string literal is too long	stringliteral is te lang

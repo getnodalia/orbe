@@ -1174,6 +1174,78 @@ fn a_stroke_paints_and_erases_and_is_one_undo_step() {
 }
 
 #[test]
+fn a_tile_does_the_same_in_every_layer_of_its_sheet() {
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    use orbe_tiles::rules::{Blocks, Rule, Rules};
+    let (ctx, mut s) = studio();
+    let sheet = || Action::SetValue("texture".into(), Variant::Str("res://ground.png".into()));
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(sheet());
+    let first = s.editor.selection().unwrap();
+    s.apply(Action::TileTool(TileTool::Brush));
+    let slope = Rule {
+        blocks: Blocks::Inside(vec![Vec2::new(1.0, 0.0), Vec2::ONE, Vec2::new(0.0, 1.0)]),
+        ..Rule::default()
+    };
+    s.apply(Action::TileRules(vec![((2, 0), slope.clone())]));
+    s.apply(Action::EndDrag);
+    assert!(orbe_tiles::is_solid(s.editor.tree(), first));
+    // A layer given the sheet later knows what its tiles do, and a change goes to both.
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(sheet());
+    let second = s.editor.selection().unwrap();
+    assert_ne!(first, second);
+    let of = |s: &Studio, h| Rules::of(s.editor.tree(), h).get((2, 0)).cloned();
+    assert_eq!(of(&s, second), Some(slope.clone()));
+    let named = Rule {
+        name: "grass".into(),
+        ..slope.clone()
+    };
+    s.apply(Action::TileRules(vec![((2, 0), named.clone())]));
+    s.apply(Action::EndDrag);
+    assert_eq!(of(&s, first), Some(named.clone()));
+    assert_eq!(of(&s, second), Some(named));
+    s.apply(Action::Undo);
+    assert_eq!(of(&s, first), Some(slope));
+    // A plain tile leaves nothing behind.
+    s.apply(Action::TileRules(vec![((2, 0), Rule::default())]));
+    assert_eq!(s.editor.tree().property(first, "tile_rules"), None);
+    frame(&ctx, &mut s);
+}
+
+#[test]
+fn a_brush_with_a_terrain_picks_its_edges() {
+    use orbe_tiles::rules::Rules;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("TileMapLayer"));
+    s.apply(Action::TileTool(TileTool::Rectangle));
+    let mut rules = Rules::default();
+    rules.block((0, 0), 1);
+    let all = rules.all().map(|(tile, rule)| (tile, rule.clone()));
+    s.apply(Action::TileRules(all.collect()));
+    s.apply(Action::Brush(1, 1));
+    let paint = |to, erase| Action::PaintBox {
+        from: (0, 0),
+        to,
+        erase,
+    };
+    s.apply(paint((3, 2), false));
+    let tiles = tiles_in(&s);
+    assert_eq!(tiles.get(&(0, 0)), Some(&(0, 0)));
+    assert_eq!(tiles.get(&(2, 1)), Some(&(1, 1)));
+    assert_eq!(tiles.get(&(3, 2)), Some(&(2, 2)));
+    // What is left after erasing a column gets edges of its own.
+    s.apply(paint((0, 2), true));
+    assert_eq!(tiles_in(&s).get(&(1, 1)), Some(&(0, 1)));
+    // Tile by tile, the picked one goes down as it is.
+    s.tiles.exact = true;
+    s.apply(paint((3, 2), false));
+    assert!(tiles_in(&s).values().all(|tile| *tile == (1, 1)));
+    frame(&ctx, &mut s);
+}
+
+#[test]
 fn a_box_and_a_bucket_are_one_undo_step_each() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("TileMapLayer"));

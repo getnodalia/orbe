@@ -47,6 +47,8 @@ A scene cannot hold itself	Сцената не може да съдържа се
 A script can call	Скриптът може да извика
 A setting that each node has in the inspector	Настройка на всеки възел в инспектора
 A single program	Една програма
+A slope that goes down	Наклон надолу
+A slope that goes up	Наклон нагоре
 A value arrives from another player	Пристига стойност от друг играч
 A value with a name	Стойност с име
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Подравняване
 Align to Velocity	Подравни по скоростта
 All	Всички
 All at once	Всички наведнъж
+All of it blocks	Цялата спира
 Alpha	Алфа
 Alpha Edge Blend	Смесване на алфа ръбове
 Alpha Edge Clip	Отрязване на алфа ръбове
@@ -134,6 +137,7 @@ Audio buses	Аудио шини
 Auto	Автоматично
 Autoloads	Автозареждания
 Automatic	Автоматично
+Automatic edges	Авторъбове
 Autoplay	Автоматично възпроизвеждане
 Autostart	Автоматично стартиране
 Back	Назад
@@ -327,11 +331,13 @@ Dominant	Доминиращ
 Doppler	Доплер
 Dots	Точки
 Double-Sided	Двустранен
+Double-click an edge to add a corner	Щракнете двукратно върху ръб за нов ъгъл
 Double-click to add to the scene	Щракни два пъти, за да добавиш към сцената
 Double-click to open	Щракни два пъти, за да отвориш
 Drag	Влачене
 Drag Center	Влачене на центъра
 Drag states here	Плъзнете състояния тук
+Drag to move, right-click to remove	Плъзнете за местене, десен бутон за махане
 Drag to paint, right-drag to turn, scroll to zoom	Влачене за рисуване, с десния бутон за завъртане, превъртане за мащаб
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Влачи за завъртане, Shift + влачи за плъзгане, Ctrl + влачи за избор, превърти за мащаб
 Drags sideways	Влачене хоризонтално
@@ -428,6 +434,7 @@ Following a path	Следване на път
 Follows	Следва
 Follows smoothly	Следва плавно
 Font	Шрифт
+For scripts	За скриптове
 Forbidden	Забранено
 Force Continuous	Принудително непрекъснато
 Force Hide	Принудително скриване
@@ -636,6 +643,7 @@ Main menu	Главно меню
 Main scene	Главна сцена
 Make Static	Направи статичен
 Make states from its animations	Създаване на състояния от анимациите
+Makes a terrain of three by three tiles from this one	Прави терен от три на три плочки, започвайки от тази
 Map of animations	Карта на анимациите
 Margin	Отстъп
 Mass	Маса
@@ -712,6 +720,7 @@ None set	Не е зададено
 Normal Buffer	Буфер на нормалите
 Not at all	Никак
 Nothing	Нищо
+Nothing blocks	Нищо не спира
 Nothing closes this space in	Нищо не затваря това пространство
 Nothing is connected to this node's signals	Нищо не е свързано със сигналите на този възел
 Nothing is selected	Нищо не е избрано
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Един пиксел от нари�
 One raised to the other	Едното на степен другото
 One shot	Еднократно
 One way	Една посока
+Only from above	Само отгоре
 Only rows of numbers have curves	Само редовете с числа имат криви
 Only the view	Само изгледът
 Only this one	Само тази
@@ -834,6 +844,7 @@ Push outwards	Тласък навън
 Push sideways	Тласък встрани
 Put a piece in a cell of a 3D grid	Поставя част в клетка на 3D мрежа
 Put a scene in the game	Постави сцена в играта
+Put a terrain in a cell	Поставя терен в клетка
 Put a tile in a layer	Постави плочка в слой
 Put it in the open scene	Постави я в отворената сцена
 Quad	Четириъгълник
@@ -1052,6 +1063,7 @@ Take it off the map	Махане от картата
 Takes its colour	Взема цвета ѝ
 Takes their place	Заменя ги
 Tell whoever is connected	Уведоми всеки, който е свързан
+Terrain	Терен
 Text	Текст
 Texture	Текстура
 That file is not in the project	Този файл не е в проекта
@@ -1060,6 +1072,7 @@ The angle of a direction	Ъгълът на посока
 The angle that has this cosine	Ъгълът с този косинус
 The angle that has this sine	Ъгълът с този синус
 The bus another one goes into	Шината, в която влиза друга
+The cell a place is in	Клетката, в която е дадено място
 The cosine	Косинусът
 The engine calls	Двигателят извиква
 The exponential	Експонентата
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Слоят не съдържа повече пло
 The lesser	По-малкото
 The light it gives off	Светлината, която излъчва
 The light of what is drawn behind, at a place of the screen	Светлината на нарисуваното отзад, на дадено място на екрана
+The lower half blocks	Спира долната половина
 The main scene is outside the project	Главната сцена е извън проекта
 The material’s own	Собственото на материала
 The model's name cannot be used in a project	Името на модела не може да се използва в проект
+The name of the tile in a cell	Името на плочката в клетка
 The natural logarithm	Натуралният логаритъм
 The navigation agent arrives	Агентът за навигация пристига
 The nearest whole number	Най-близкото цяло число
@@ -1106,6 +1121,7 @@ The text of this field changes	Текстът на полето се проме�
 The tile sheet is not loaded	Листът с плочки не е зареден
 The tile sheet is smaller than one tile	Листът с плочки е по-малък от една плочка
 The tile sheet is too large to show	Листът с плочки е твърде голям за показване
+The upper half blocks	Спира горната половина
 The way it faces	Накъде гледа
 The whole game goes in one file; nobody needs Orbe to play it.	Цялата игра е в един файл; никой не се нуждае от Orbe, за да я играе.
 The whole number above	Цялото число отгоре
@@ -1258,6 +1274,7 @@ Whether an action is held	Дали действието е задържано
 Whether an action was just pressed	Дали действието току-що е натиснато
 Whether an action was just released	Дали действието току-що е пуснато
 Whether the game is paused	Дали играта е на пауза
+Whether the terrain goes on there	Дали теренът продължава натам
 Whether there is a node there	Дали там има възел
 Which node	Кой възел
 Which way the surface faces	Накъде гледа повърхността
@@ -1322,6 +1339,7 @@ nodes	възли
 notes	бележки
 nothing is called "{}"	нищо не се казва "{}"
 over	над
+per second	в секунда
 script is too large	скриптът е твърде голям
 script ran too long	Скриптът работи твърде дълго
 string literal is too long	низовият литерал е твърде дълъг

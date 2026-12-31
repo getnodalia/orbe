@@ -15,6 +15,9 @@
 //! | `exists(path)` | Whether that node exists |
 //! | `get_cell(path, cell)` | The sheet place of the tile at `cell` of a tile layer, or `nil` |
 //! | `set_cell(path, cell, tile)`, `erase_cell(path, cell)` | Puts or removes a tile |
+//! | `cell_name(path, cell)` | What the sheet calls the tile there, or `nil` |
+//! | `cell_at(path, place)` | The cell of a layer that a place of the scene is in |
+//! | `set_land(path, cell, land)` | Puts a land of the sheet in a cell, with the edges it asks for there and around |
 //! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
 //! | `strength(action)` | 0 to 1 |
@@ -834,6 +837,27 @@ impl Host for NodeHost<'_> {
                     return bad();
                 };
                 Some(tiles::get(self.tree, self.node, path, *at))
+            }
+            ("cell_name" | "cell_at", 2) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at))) =
+                    (args.first(), args.get(1))
+                else {
+                    return bad();
+                };
+                let told = if name == "cell_name" {
+                    tiles::name
+                } else {
+                    tiles::under
+                };
+                Some(told(self.tree, self.node, path, *at))
+            }
+            ("set_land", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Vec2(at)), Some(Variant::Int(land))) =
+                    (args.first(), args.get(1), args.get(2))
+                else {
+                    return bad();
+                };
+                Some(tiles::lay(self.tree, self.node, path, *at, *land))
             }
             ("exists", 1) => match args.first() {
                 Some(Variant::Str(path)) => {

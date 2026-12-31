@@ -47,6 +47,8 @@ A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على ن�
 A script can call	يمكن لسكربت أن يستدعي
 A setting that each node has in the inspector	إعداد لكل عقدة في المفتش
 A single program	برنامج واحد
+A slope that goes down	منحدر هابط
+A slope that goes up	منحدر صاعد
 A value arrives from another player	تصل قيمة من لاعب آخر
 A value with a name	قيمة لها اسم
 ACES	ACES
@@ -81,6 +83,7 @@ Align	محاذاة
 Align to Velocity	محاذاة مع السرعة
 All	الكل
 All at once	دفعة واحدة
+All of it blocks	تصدّ كلها
 Alpha	ألفا
 Alpha Edge Blend	مزج حواف ألفا
 Alpha Edge Clip	قص حواف ألفا
@@ -134,6 +137,7 @@ Audio buses	نواقل الصوت
 Auto	تلقائي
 Autoloads	التحميلات التلقائية
 Automatic	تلقائي
+Automatic edges	حواف تلقائية
 Autoplay	تشغيل تلقائي
 Autostart	بدء تلقائي
 Back	رجوع
@@ -327,11 +331,13 @@ Dominant	المهيمن
 Doppler	دوبلر
 Dots	نقاط
 Double-Sided	وجهان
+Double-click an edge to add a corner	انقر مرتين على حافة لإضافة زاوية
 Double-click to add to the scene	انقر مرتين للإضافة إلى المشهد
 Double-click to open	انقر مرتين للفتح
 Drag	سحب
 Drag Center	سحب المركز
 Drag states here	اسحب الحالات إلى هنا
+Drag to move, right-click to remove	اسحب للنقل، وانقر باليمين للحذف
 Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسحب بالزر الأيمن للتدوير، ومرّر للتكبير
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
@@ -428,6 +434,7 @@ Following a path	متابعة مسار
 Follows	يتبع
 Follows smoothly	يتبع بسلاسة
 Font	الخط
+For scripts	للنصوص البرمجية
 Forbidden	محظور
 Force Continuous	فرض المتواصل
 Force Hide	فرض الإخفاء
@@ -636,6 +643,7 @@ Main menu	القائمة الرئيسية
 Main scene	المشهد الرئيسي
 Make Static	جعله ثابتًا
 Make states from its animations	إنشاء حالات من حركاته
+Makes a terrain of three by three tiles from this one	تصنع أرضًا من ثلاث في ثلاث بلاطات بدءًا من هذه
 Map of animations	خريطة الرسوم المتحركة
 Margin	الهامش
 Mass	الكتلة
@@ -712,6 +720,7 @@ None set	غير محدد
 Normal Buffer	المخزن المؤقت للأسطح العادية
 Not at all	لا يخفت
 Nothing	لا شيء
+Nothing blocks	لا تصدّ
 Nothing closes this space in	لا شيء يغلق هذه المساحة
 Nothing is connected to this node's signals	لا شيء متصل بإشارات هذه العقدة
 Nothing is selected	لم يُحدَّد شيء
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	بكسل واحد مما يُرسم�
 One raised to the other	أحدهما مرفوعًا إلى الآخر
 One shot	لقطة واحدة
 One way	اتجاه واحد
+Only from above	من أعلى فقط
 Only rows of numbers have curves	صفوف الأرقام فقط لها منحنيات
 Only the view	العرض فقط
 Only this one	هذا فقط
@@ -834,6 +844,7 @@ Push outwards	دفع إلى الخارج
 Push sideways	دفع جانبي
 Put a piece in a cell of a 3D grid	ضع قطعة في خلية من شبكة ثلاثية الأبعاد
 Put a scene in the game	وضع مشهد في اللعبة
+Put a terrain in a cell	وضع أرض في خلية
 Put a tile in a layer	وضع بلاطة في طبقة
 Put it in the open scene	ضعه في المشهد المفتوح
 Quad	رباعي
@@ -1052,6 +1063,7 @@ Take it off the map	إزالتها من الخريطة
 Takes its colour	يأخذ لونها
 Takes their place	تحلّ محلّها
 Tell whoever is connected	إخبار كل من هو متصل
+Terrain	الأرض
 Text	نص
 Texture	نسيج
 That file is not in the project	هذا الملف ليس في المشروع
@@ -1060,6 +1072,7 @@ The angle of a direction	زاوية اتجاه
 The angle that has this cosine	الزاوية التي لها جيب التمام هذا
 The angle that has this sine	الزاوية التي لها هذا الجيب
 The bus another one goes into	الناقل الذي يصب فيه ناقل آخر
+The cell a place is in	الخلية التي يقع فيها موضع
 The cosine	جيب التمام
 The engine calls	يستدعي المحرك
 The exponential	الدالة الأسية
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	الطبقة لا تحتوي على بلاطات �
 The lesser	الأصغر
 The light it gives off	الضوء الذي يصدره
 The light of what is drawn behind, at a place of the screen	ضوء ما يُرسم في الخلف، عند موضع من الشاشة
+The lower half blocks	يصدّ نصفها السفلي
 The main scene is outside the project	المشهد الرئيسي خارج المشروع
 The material’s own	الخاص بالمادة
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
+The name of the tile in a cell	اسم البلاطة في خلية
 The natural logarithm	اللوغاريتم الطبيعي
 The navigation agent arrives	يصل وكيل الملاحة
 The nearest whole number	أقرب عدد صحيح
@@ -1106,6 +1121,7 @@ The text of this field changes	يتغير نص هذا الحقل
 The tile sheet is not loaded	ورقة البلاطات غير محمّلة
 The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
 The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
+The upper half blocks	يصدّ نصفها العلوي
 The way it faces	الاتجاه الذي يواجهه
 The whole game goes in one file; nobody needs Orbe to play it.	اللعبة كاملة في ملف واحد؛ لا يحتاج أحد إلى Orbe ليلعبها.
 The whole number above	العدد الصحيح الأعلى
@@ -1258,6 +1274,7 @@ Whether an action is held	ما إذا كان الإجراء مضغوطًا
 Whether an action was just pressed	ما إذا كان الإجراء قد ضُغط للتو
 Whether an action was just released	ما إذا كان الإجراء قد أُفلت للتو
 Whether the game is paused	هل اللعبة متوقفة مؤقتًا
+Whether the terrain goes on there	هل تستمر الأرض هناك
 Whether there is a node there	ما إذا كانت توجد عقدة هناك
 Which node	أي عقدة
 Which way the surface faces	الاتجاه الذي يواجهه السطح
@@ -1322,6 +1339,7 @@ nodes	عقد
 notes	ملاحظات
 nothing is called "{}"	لا شيء اسمه "{}"
 over	أكثر من
+per second	في الثانية
 script is too large	السكربت كبير جدًا
 script ran too long	عمل النص البرمجي أطول من اللازم
 string literal is too long	النص الحرفي طويل جدًا

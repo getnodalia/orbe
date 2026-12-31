@@ -47,6 +47,8 @@ A scene cannot hold itself	Сцена не може да садржи саму �
 A script can call	Скрипта може да позове
 A setting that each node has in the inspector	Подешавање које сваки чвор има у инспектору
 A single program	Један програм
+A slope that goes down	Низбрдица
+A slope that goes up	Успон
 A value arrives from another player	Стиже вредност од другог играча
 A value with a name	Вредност са именом
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Поравнај
 Align to Velocity	Поравнај по брзини
 All	Све
 All at once	Све одједном
+All of it blocks	Цела зауставља
 Alpha	Алфа
 Alpha Edge Blend	Стапање алфа ивица
 Alpha Edge Clip	Одсецање алфа ивица
@@ -134,6 +137,7 @@ Audio buses	Аудио магистрале
 Auto	Аутоматски
 Autoloads	Аутоучитавања
 Automatic	Аутоматски
+Automatic edges	Аутоивице
 Autoplay	Аутоматска репродукција
 Autostart	Аутоматско покретање
 Back	Назад
@@ -327,11 +331,13 @@ Dominant	Доминантно
 Doppler	Доплер
 Dots	Тачке
 Double-Sided	Двострано
+Double-click an edge to add a corner	Двапут кликните на ивицу за нови угао
 Double-click to add to the scene	Двоструки клик за додавање у сцену
 Double-click to open	Двоструки клик за отварање
 Drag	Превлачење
 Drag Center	Превуци из центра
 Drag states here	Превуците стања овде
+Drag to move, right-click to remove	Превуците за померање, десни клик за уклањање
 Drag to paint, right-drag to turn, scroll to zoom	Превуци за цртање, десним дугметом за окретање, точкић за зумирање
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Превуци за окретање, Shift + превуци за померање, Ctrl + превуци за избор, точкић за зумирање
 Drags sideways	Вуче се бочно
@@ -428,6 +434,7 @@ Following a path	Прати путању
 Follows	Прати
 Follows smoothly	Глатко прати
 Font	Фонт
+For scripts	За скрипте
 Forbidden	Забрањено
 Force Continuous	Принудно непрекидно
 Force Hide	Принудно сакриј
@@ -636,6 +643,7 @@ Main menu	Главни мени
 Main scene	Главна сцена
 Make Static	Учини статичним
 Make states from its animations	Направи стања од анимација
+Makes a terrain of three by three tiles from this one	Прави терен од три пута три плочице почев од ове
 Map of animations	Мапа анимација
 Margin	Маргина
 Mass	Маса
@@ -712,6 +720,7 @@ None set	Ништа није постављено
 Normal Buffer	Бафер нормала
 Not at all	Нимало
 Nothing	Ништа
+Nothing blocks	Ништа не зауставља
 Nothing closes this space in	Ништа не затвара овај простор у
 Nothing is connected to this node's signals	Ништа није повезано са сигналима овог чвора
 Nothing is selected	Ништа није изабрано
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Један пиксел нацрта
 One raised to the other	Једно на степен другог
 One shot	Појединачни
 One way	Једносмерно
+Only from above	Само одозго
 Only rows of numbers have curves	Само редови с бројевима имају криве
 Only the view	Само приказ
 Only this one	Само ова
@@ -834,6 +844,7 @@ Push outwards	Потисак ка споља
 Push sideways	Потисак у страну
 Put a piece in a cell of a 3D grid	Ставља део у ћелију 3D мреже
 Put a scene in the game	Стави сцену у игру
+Put a terrain in a cell	Стави терен у ћелију
 Put a tile in a layer	Стави плочицу у слој
 Put it in the open scene	Стави у отворену сцену
 Quad	Четвороугао
@@ -1052,6 +1063,7 @@ Take it off the map	Уклони са мапе
 Takes its colour	Узима њену боју
 Takes their place	Замењује их
 Tell whoever is connected	Реци ономе ко је повезан
+Terrain	Терен
 Text	Текст
 Texture	Текстура
 That file is not in the project	Та датотека није у пројекту
@@ -1060,6 +1072,7 @@ The angle of a direction	Угао смера
 The angle that has this cosine	Угао који има овај косинус
 The angle that has this sine	Угао који има овај синус
 The bus another one goes into	Магистрала у коју улази друга
+The cell a place is in	Ћелија у којој је неко место
 The cosine	Косинус
 The engine calls	Мотор позива
 The exponential	Експоненцијална функција
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Слој више нема плочица
 The lesser	Мање
 The light it gives off	Светлост коју даје
 The light of what is drawn behind, at a place of the screen	Светло онога што је нацртано иза, на неком месту екрана
+The lower half blocks	Зауставља доња половина
 The main scene is outside the project	Главна сцена је изван пројекта
 The material’s own	Оно од материјала
 The model's name cannot be used in a project	Име модела не може да се користи у пројекту
+The name of the tile in a cell	Назив плочице у ћелији
 The natural logarithm	Природни логаритам
 The navigation agent arrives	Агент навигације стиже
 The nearest whole number	Најближи цео број
@@ -1106,6 +1121,7 @@ The text of this field changes	Текст овог поља се мења
 The tile sheet is not loaded	Скуп плочица није учитан
 The tile sheet is smaller than one tile	Скуп плочица је мањи од једне плочице
 The tile sheet is too large to show	Скуп плочица је превелик за приказ
+The upper half blocks	Зауставља горња половина
 The way it faces	Куда гледа
 The whole game goes in one file; nobody needs Orbe to play it.	Цела игра је у једној датотеци; никоме не треба Orbe да би је играо.
 The whole number above	Цео број изнад
@@ -1258,6 +1274,7 @@ Whether an action is held	Да ли је радња држана
 Whether an action was just pressed	Да ли је радња управо притиснута
 Whether an action was just released	Да ли је радња управо отпуштена
 Whether the game is paused	Да ли је игра паузирана
+Whether the terrain goes on there	Да ли се терен тамо наставља
 Whether there is a node there	Да ли тамо постоји чвор
 Which node	Који чвор
 Which way the surface faces	Куда гледа површина
@@ -1322,6 +1339,7 @@ nodes	чворова
 notes	белешке
 nothing is called "{}"	ништа се не зове "{}"
 over	изнад
+per second	у секунди
 script is too large	скрипта је превелика
 script ran too long	Скрипта је радила предуго
 string literal is too long	низ знакова је предугачак

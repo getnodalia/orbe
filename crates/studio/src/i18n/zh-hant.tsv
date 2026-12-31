@@ -47,6 +47,8 @@ A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
 A setting that each node has in the inspector	每個節點在檢查器中擁有的設定
 A single program	單一程式
+A slope that goes down	下坡
+A slope that goes up	上坡
 A value arrives from another player	收到另一名玩家傳來的值
 A value with a name	有名字的值
 ACES	ACES
@@ -81,6 +83,7 @@ Align	對齊
 Align to Velocity	依速度對齊
 All	全部
 All at once	一次全部
+All of it blocks	整塊阻擋
 Alpha	Alpha
 Alpha Edge Blend	Alpha 邊緣混合
 Alpha Edge Clip	Alpha 邊緣裁切
@@ -134,6 +137,7 @@ Audio buses	音訊匯流排
 Auto	自動
 Autoloads	自動載入
 Automatic	自動
+Automatic edges	自動邊緣
 Autoplay	自動播放
 Autostart	自動啟動
 Back	返回
@@ -327,11 +331,13 @@ Dominant	主導
 Doppler	都卜勒
 Dots	點
 Double-Sided	雙面
+Double-click an edge to add a corner	按兩下邊緣以新增角
 Double-click to add to the scene	按兩下以加入場景
 Double-click to open	按兩下以開啟
 Drag	拖曳
 Drag Center	從中心拖曳
 Drag states here	將狀態拖到這裡
+Drag to move, right-click to remove	拖曳以移動，按右鍵以移除
 Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋轉，捲動縮放
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，Ctrl + 拖曳以選取，捲動以縮放
 Drags sideways	左右拖曳
@@ -428,6 +434,7 @@ Following a path	沿路徑跟隨
 Follows	跟隨
 Follows smoothly	平滑跟隨
 Font	字型
+For scripts	供指令碼使用
 Forbidden	禁止
 Force Continuous	強制連續
 Force Hide	強制隱藏
@@ -636,6 +643,7 @@ Main menu	主選單
 Main scene	主場景
 Make Static	設為靜態
 Make states from its animations	用動畫建立狀態
+Makes a terrain of three by three tiles from this one	從此圖塊起用三乘三圖塊產生地形
 Map of animations	動畫圖
 Margin	邊界
 Mass	質量
@@ -712,6 +720,7 @@ None set	未設定
 Normal Buffer	法線緩衝區
 Not at all	不衰減
 Nothing	無
+Nothing blocks	不阻擋
 Nothing closes this space in	沒有任何東西能封閉此空間
 Nothing is connected to this node's signals	此節點的訊號沒有連接任何東西
 Nothing is selected	未選取任何項目
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	所繪內容的一個像素，以 uv
 One raised to the other	一個的另一個次方
 One shot	單次
 One way	單向
+Only from above	僅從上方
 Only rows of numbers have curves	只有數值列才有曲線
 Only the view	僅檢視
 Only this one	只聽這個
@@ -834,6 +844,7 @@ Push outwards	向外推力
 Push sideways	側向推力
 Put a piece in a cell of a 3D grid	在 3D 網格的儲存格中放置部件
 Put a scene in the game	將場景放入遊戲
+Put a terrain in a cell	在儲存格中放置地形
 Put a tile in a layer	將圖塊放入圖層
 Put it in the open scene	放入目前開啟的場景
 Quad	四邊形
@@ -1052,6 +1063,7 @@ Take it off the map	從圖中移除
 Takes its colour	繼承顏色
 Takes their place	取代它們
 Tell whoever is connected	告知已連接的對象
+Terrain	地形
 Text	文字
 Texture	紋理
 That file is not in the project	該檔案不在專案中
@@ -1060,6 +1072,7 @@ The angle of a direction	方向的角度
 The angle that has this cosine	具有此餘弦的角度
 The angle that has this sine	具有此正弦的角度
 The bus another one goes into	另一條匯流排送入的匯流排
+The cell a place is in	某位置所在的儲存格
 The cosine	餘弦
 The engine calls	引擎呼叫
 The exponential	指數函數
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	該圖層已沒有圖塊
 The lesser	較小者
 The light it gives off	它發出的光
 The light of what is drawn behind, at a place of the screen	螢幕某處後方所繪內容的光
+The lower half blocks	下半部阻擋
 The main scene is outside the project	主場景位於專案之外
 The material’s own	材質自帶的
 The model's name cannot be used in a project	模型名稱不能在專案中使用
+The name of the tile in a cell	儲存格中圖塊的名稱
 The natural logarithm	自然對數
 The navigation agent arrives	導覽代理抵達
 The nearest whole number	最近的整數
@@ -1106,6 +1121,7 @@ The text of this field changes	此欄位的文字有變動
 The tile sheet is not loaded	圖塊集未載入
 The tile sheet is smaller than one tile	圖塊集小於一個圖塊
 The tile sheet is too large to show	圖塊集太大，無法顯示
+The upper half blocks	上半部阻擋
 The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整個遊戲都在一個檔案裡；玩遊戲不需要 Orbe。
 The whole number above	上方的整數
@@ -1258,6 +1274,7 @@ Whether an action is held	動作是否按住
 Whether an action was just pressed	動作是否剛按下
 Whether an action was just released	動作是否剛放開
 Whether the game is paused	遊戲是否已暫停
+Whether the terrain goes on there	地形是否往那邊延伸
 Whether there is a node there	該處是否有節點
 Which node	哪個節點
 Which way the surface faces	表面朝向
@@ -1322,6 +1339,7 @@ nodes	節點
 notes	備註
 nothing is called "{}"	沒有名為 "{}" 的內容
 over	大於
+per second	每秒
 script is too large	腳本太大
 script ran too long	指令碼執行過久
 string literal is too long	字串常值太長

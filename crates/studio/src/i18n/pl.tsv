@@ -47,6 +47,8 @@ A scene cannot hold itself	Scena nie może zawierać samej siebie
 A script can call	Skrypt może wywołać
 A setting that each node has in the inspector	Ustawienie, które każdy węzeł ma w inspektorze
 A single program	Jeden program
+A slope that goes down	Zbocze w dół
+A slope that goes up	Zbocze w górę
 A value arrives from another player	Przychodzi wartość od innego gracza
 A value with a name	Wartość z nazwą
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Wyrównaj
 Align to Velocity	Wyrównaj do prędkości
 All	Wszystkie
 All at once	Wszystkie naraz
+All of it blocks	Blokuje w całości
 Alpha	Alfa
 Alpha Edge Blend	Mieszanie krawędzi alfa
 Alpha Edge Clip	Przycinanie krawędzi alfa
@@ -134,6 +137,7 @@ Audio buses	Szyny audio
 Auto	Auto
 Autoloads	Autoloady
 Automatic	Automatycznie
+Automatic edges	Autokrawędzie
 Autoplay	Autoodtwarzanie
 Autostart	Autostart
 Back	Wstecz
@@ -327,11 +331,13 @@ Dominant	Dominujący
 Doppler	Doppler
 Dots	Kropki
 Double-Sided	Dwustronny
+Double-click an edge to add a corner	Kliknij dwukrotnie krawędź, aby dodać róg
 Double-click to add to the scene	Kliknij dwukrotnie, aby dodać do sceny
 Double-click to open	Kliknij dwukrotnie, aby otworzyć
 Drag	Przeciągnij
 Drag Center	Przeciągnij środek
 Drag states here	Przeciągnij stany tutaj
+Drag to move, right-click to remove	Przeciągnij, aby przesunąć; prawy przycisk usuwa
 Drag to paint, right-drag to turn, scroll to zoom	Przeciągnij, aby malować, prawym przyciskiem, aby obracać, przewiń, aby powiększyć
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Przeciągnij, aby obracać, z Shift – przesuwać, z Ctrl – wybierać, kółko przybliża
 Drags sideways	Przeciąganie w bok
@@ -428,6 +434,7 @@ Following a path	Podąża za ścieżką
 Follows	Podąża za
 Follows smoothly	Podąża płynnie
 Font	Czcionka
+For scripts	Dla skryptów
 Forbidden	Zabronione
 Force Continuous	Wymuś ciągłość
 Force Hide	Wymuś ukrycie
@@ -636,6 +643,7 @@ Main menu	Menu główne
 Main scene	Scena główna
 Make Static	Ustaw jako statyczny
 Make states from its animations	Utwórz stany z animacji
+Makes a terrain of three by three tiles from this one	Tworzy teren z trzech na trzy kafelków od tego
 Map of animations	Mapa animacji
 Margin	Margines
 Mass	Masa
@@ -712,6 +720,7 @@ None set	Nie ustawiono
 Normal Buffer	Bufor normalnych
 Not at all	Wcale
 Nothing	Nic
+Nothing blocks	Nie blokuje
 Nothing closes this space in	Nic nie zamyka tej przestrzeni
 Nothing is connected to this node's signals	Żadne sygnały tego węzła nie są połączone
 Nothing is selected	Nic nie jest zaznaczone
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Jeden piksel rysunku jako część u
 One raised to the other	Jedno podniesione do drugiego
 One shot	Jednorazowo
 One way	Jednokierunkowy
+Only from above	Tylko z góry
 Only rows of numbers have curves	Tylko wiersze z liczbami mają krzywe
 Only the view	Tylko widok
 Only this one	Tylko ta
@@ -834,6 +844,7 @@ Push outwards	Pchnięcie na zewnątrz
 Push sideways	Pchnięcie w bok
 Put a piece in a cell of a 3D grid	Wstawia element do komórki siatki 3D
 Put a scene in the game	Umieść scenę w grze
+Put a terrain in a cell	Umieść teren w komórce
 Put a tile in a layer	Umieść kafelek w warstwie
 Put it in the open scene	Umieść w otwartej scenie
 Quad	Czworokąt
@@ -1052,6 +1063,7 @@ Take it off the map	Usuń z mapy
 Takes its colour	Przejmuje kolor
 Takes their place	Zastępuje je
 Tell whoever is connected	Powiadom wszystkich połączonych
+Terrain	Teren
 Text	Tekst
 Texture	Tekstura
 That file is not in the project	Tego pliku nie ma w projekcie
@@ -1060,6 +1072,7 @@ The angle of a direction	Kąt kierunku
 The angle that has this cosine	Kąt o tym cosinusie
 The angle that has this sine	Kąt o tym sinusie
 The bus another one goes into	Szyna, do której trafia inna
+The cell a place is in	Komórka, w której jest miejsce
 The cosine	Cosinus
 The engine calls	Silnik wywołuje
 The exponential	Funkcja wykładnicza
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Warstwa nie mieści już kafelków
 The lesser	Mniejsze
 The light it gives off	Światło, które wydziela
 The light of what is drawn behind, at a place of the screen	Światło tego, co narysowano z tyłu, w danym miejscu ekranu
+The lower half blocks	Blokuje dolna połowa
 The main scene is outside the project	Scena główna jest poza projektem
 The material’s own	Własne materiału
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
+The name of the tile in a cell	Nazwa kafelka w komórce
 The natural logarithm	Logarytm naturalny
 The navigation agent arrives	Agent nawigacji dociera
 The nearest whole number	Najbliższa liczba całkowita
@@ -1106,6 +1121,7 @@ The text of this field changes	Tekst w tym polu się zmienia
 The tile sheet is not loaded	Arkusz kafelków nie jest wczytany
 The tile sheet is smaller than one tile	Arkusz kafelków jest mniejszy niż jeden kafelek
 The tile sheet is too large to show	Arkusz kafelków jest za duży, by go pokazać
+The upper half blocks	Blokuje górna połowa
 The way it faces	W którą stronę jest zwrócony
 The whole game goes in one file; nobody needs Orbe to play it.	Cała gra mieści się w jednym pliku; nikt nie potrzebuje Orbe, by w nią zagrać.
 The whole number above	Liczba całkowita powyżej
@@ -1258,6 +1274,7 @@ Whether an action is held	Czy akcja jest przytrzymana
 Whether an action was just pressed	Czy akcja właśnie została wciśnięta
 Whether an action was just released	Czy akcja właśnie została zwolniona
 Whether the game is paused	Czy gra jest wstrzymana
+Whether the terrain goes on there	Czy teren ciągnie się tam dalej
 Whether there is a node there	Czy tam jest węzeł
 Which node	Który węzeł
 Which way the surface faces	W którą stronę zwrócona jest powierzchnia
@@ -1322,6 +1339,7 @@ nodes	węzłów
 notes	notatki
 nothing is called "{}"	nic nie nazywa się "{}"
 over	ponad
+per second	na sekundę
 script is too large	skrypt jest za duży
 script ran too long	Skrypt działał zbyt długo
 string literal is too long	literał tekstowy jest za długi

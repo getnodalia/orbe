@@ -96,9 +96,8 @@ fn ground(tree: &SceneTree) -> Still {
     let mut all = Vec::new();
     for h in tree.subtree(tree.root()) {
         if orbe_tiles::is_solid(tree, h) {
-            all.extend(orbe_tiles::boxes(tree, h).into_iter().map(|(at, half)| {
-                Placed::new(&Piece::from(orbe_physics::Shape::Box { half }), at, 0.0)
-            }));
+            let solid = orbe_tiles::rules::solids(tree, h).into_iter();
+            all.extend(solid.map(|(piece, at)| Placed::new(&piece, at, 0.0)));
         } else if tree.node(h).map(Node::kind) == Some("StaticBody2D") {
             let Some(at) = Pose::of(world_transform(tree, h)) else {
                 continue;

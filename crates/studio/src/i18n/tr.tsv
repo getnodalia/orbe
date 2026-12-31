@@ -47,6 +47,8 @@ A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
 A setting that each node has in the inspector	Her düğümün denetçide sahip olduğu bir ayar
 A single program	Tek bir program
+A slope that goes down	İnen bir yokuş
+A slope that goes up	Çıkan bir yokuş
 A value arrives from another player	Başka bir oyuncudan bir değer gelir
 A value with a name	Adı olan bir değer
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Hizala
 Align to Velocity	Hıza göre hizala
 All	Tümü
 All at once	Hepsi bir anda
+All of it blocks	Tamamı engeller
 Alpha	Alfa
 Alpha Edge Blend	Alfa kenar karıştırma
 Alpha Edge Clip	Alfa kenar kırpma
@@ -134,6 +137,7 @@ Audio buses	Ses veri yolları
 Auto	Otomatik
 Autoloads	Otomatik yüklemeler
 Automatic	Otomatik
+Automatic edges	Oto. kenarlar
 Autoplay	Otomatik oynat
 Autostart	Otomatik başlat
 Back	Geri
@@ -327,11 +331,13 @@ Dominant	Baskın
 Doppler	Doppler
 Dots	Noktalar
 Double-Sided	Çift taraflı
+Double-click an edge to add a corner	Köşe eklemek için kenara çift tıkla
 Double-click to add to the scene	Sahneye eklemek için çift tıklayın
 Double-click to open	Açmak için çift tıklayın
 Drag	Sürükle
 Drag Center	Merkezden sürükle
 Drag states here	Durumları buraya sürükleyin
+Drag to move, right-click to remove	Taşımak için sürükle, kaldırmak için sağ tıkla
 Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, döndürmek için sağ tuşla sürükleyin, yakınlaştırmak için kaydırın
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Döndürmek için sürükle, Shift ile kaydır, Ctrl ile seç, yakınlaştırmak için tekerleği çevir
 Drags sideways	Yana doğru sürüklenir
@@ -428,6 +434,7 @@ Following a path	Bir yolu takip ediyor
 Follows	Takip ettiği
 Follows smoothly	Yumuşak takip eder
 Font	Yazı tipi
+For scripts	Betikler için
 Forbidden	Yasak
 Force Continuous	Sürekli zorla
 Force Hide	Zorla gizle
@@ -636,6 +643,7 @@ Main menu	Ana menü
 Main scene	Ana sahne
 Make Static	Statik yap
 Make states from its animations	Animasyonlarından durum oluştur
+Makes a terrain of three by three tiles from this one	Bu karodan başlayarak üçe üç karodan arazi yapar
 Map of animations	Animasyon haritası
 Margin	Kenar boşluğu
 Mass	Kütle
@@ -712,6 +720,7 @@ None set	Ayarlanmamış
 Normal Buffer	Normal arabellek
 Not at all	Hiç
 Nothing	Hiçbiri
+Nothing blocks	Hiçbir yeri engellemez
 Nothing closes this space in	Hiçbir şey bu alanı kapatmıyor
 Nothing is connected to this node's signals	Bu düğümün sinyallerine hiçbir şey bağlı değil
 Nothing is selected	Hiçbir şey seçilmedi
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Çizilenin bir pikseli, uv’nin par
 One raised to the other	Birinin diğeri kadar kuvveti
 One shot	Tek atımlık
 One way	Tek yönlü
+Only from above	Yalnız üstten
 Only rows of numbers have curves	Yalnızca sayı satırlarının eğrileri vardır
 Only the view	Yalnızca görünüm
 Only this one	Yalnızca bu
@@ -834,6 +844,7 @@ Push outwards	Dışa itme
 Push sideways	Yana itme
 Put a piece in a cell of a 3D grid	3B ızgaranın bir hücresine parça koyar
 Put a scene in the game	Oyuna bir sahne koy
+Put a terrain in a cell	Bir hücreye arazi koy
 Put a tile in a layer	Bir katmana bir kiremit koy
 Put it in the open scene	Açık sahneye koy
 Quad	Dörtgen
@@ -1052,6 +1063,7 @@ Take it off the map	Haritadan çıkar
 Takes its colour	Rengini alır
 Takes their place	Yerlerini alır
 Tell whoever is connected	Bağlı olana söyle
+Terrain	Arazi
 Text	Metin
 Texture	Doku
 That file is not in the project	Bu dosya projede değil
@@ -1060,6 +1072,7 @@ The angle of a direction	Bir yönün açısı
 The angle that has this cosine	Bu kosinüse sahip açı
 The angle that has this sine	Bu sinüse sahip açı
 The bus another one goes into	Başka bir veri yolunun gittiği veri yolu
+The cell a place is in	Bir yerin bulunduğu hücre
 The cosine	Kosinüs
 The engine calls	Motor çağırır
 The exponential	Üstel fonksiyon
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Katmanda daha fazla kiremit yok
 The lesser	Küçük olan
 The light it gives off	Yaydığı ışık
 The light of what is drawn behind, at a place of the screen	Arkada çizilenin ışığı, ekranın bir yerinde
+The lower half blocks	Alt yarısı engeller
 The main scene is outside the project	Ana sahne projenin dışında
 The material’s own	Malzemenin kendisininki
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
+The name of the tile in a cell	Bir hücredeki karonun adı
 The natural logarithm	Doğal logaritma
 The navigation agent arrives	Gezinme ajanı varır
 The nearest whole number	En yakın tam sayı
@@ -1106,6 +1121,7 @@ The text of this field changes	Bu alanın metni değişir
 The tile sheet is not loaded	Kiremit sayfası yüklenmedi
 The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
 The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
+The upper half blocks	Üst yarısı engeller
 The way it faces	Baktığı yön
 The whole game goes in one file; nobody needs Orbe to play it.	Oyunun tamamı tek dosyada; oynamak için kimseye Orbe gerekmez.
 The whole number above	Üstteki tam sayı
@@ -1258,6 +1274,7 @@ Whether an action is held	Bir eylem basılı tutuluyorsa
 Whether an action was just pressed	Bir eylem az önce basıldıysa
 Whether an action was just released	Bir eylem az önce bırakıldıysa
 Whether the game is paused	Oyunun duraklatılıp duraklatılmadığı
+Whether the terrain goes on there	Arazi oraya devam ediyor mu
 Whether there is a node there	Orada bir düğüm varsa
 Which node	Hangi düğüm
 Which way the surface faces	Yüzeyin baktığı yön
@@ -1322,6 +1339,7 @@ nodes	düğüm
 notes	notlar
 nothing is called "{}"	"{}" adında bir şey yok
 over	üstünde
+per second	saniyede
 script is too large	betik çok büyük
 script ran too long	Betik çok uzun sürdü
 string literal is too long	dize sabiti çok uzun

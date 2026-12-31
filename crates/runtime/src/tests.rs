@@ -3341,3 +3341,84 @@ fn a_grid_takes_only_pieces_it_has() {
     let error = game.failures()[0].error.to_string();
     assert!(error.contains("no piece `Gate`"), "{error}");
 }
+
+#[test]
+fn tiles_block_with_their_own_shape_and_scripts_know_them() {
+    use orbe_tiles::rules::{Blocks, Rules, RULES};
+    let mut rules = Rules::default();
+    // Water that is only drawn, a slab one can jump up through and a land of three by three.
+    rules.change((1, 0), |r| {
+        r.blocks = Blocks::Nothing;
+        r.name = "water".into();
+    });
+    rules.change((2, 0), |r| {
+        let half = [(0.0, 0.5), (1.0, 0.5), (1.0, 1.0), (0.0, 1.0)];
+        r.blocks = Blocks::Inside(half.map(|(x, y)| Vec2::new(x, y)).to_vec());
+        r.one_way = true;
+    });
+    rules.block((4, 0), 3);
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let map = t.add_child(root, "Map", "TileMapLayer").unwrap();
+    let mut cells = orbe_tiles::Cells::new();
+    for (x, tile) in [(0, 0), (4, 1), (8, 2)] {
+        for i in 0..3 {
+            cells.insert((x + i, 5), (tile, 0));
+        }
+    }
+    for (key, v) in [
+        ("tile_size", Variant::Vec2(Vec2::new(20.0, 20.0))),
+        ("solid", Variant::Bool(true)),
+        (orbe_tiles::CELLS, orbe_tiles::encode(&cells)),
+        (RULES, rules.encode().unwrap()),
+    ] {
+        t.set_property(map, key, v).unwrap();
+    }
+    let mut fall = |name: &str, x: f32, y: f32| {
+        let b = body(&mut t, name, "RigidBody2D", Vec2::new(x, y));
+        t.set_property(b, "size", Variant::Vec2(Vec2::new(10.0, 10.0)))
+            .unwrap();
+        b
+    };
+    let whole = fall("Whole", 30.0, 60.0);
+    let wet = fall("Wet", 110.0, 60.0);
+    let slab = fall("Slab", 200.0, 60.0);
+    let below = fall("Below", 170.0, 140.0);
+    let up = Variant::Vec2(Vec2::new(0.0, -500.0));
+    t.set_property(below, "linear_velocity", up).unwrap();
+    let code = r#"fn _ready() {
+        print(cell_name("Map", vec2(4, 5)))
+        print(cell_name("Map", vec2(0, 5)))
+        print(cell_at("Map", vec2(105, 110)))
+        for x in range(3) {
+            set_land("Map", vec2(x, 20), 3)
+            set_land("Map", vec2(x, 21), 3)
+        }
+        print(get_cell("Map", vec2(0, 20)))
+        print(get_cell("Map", vec2(1, 21)))
+        erase_cell("Map", vec2(0, 20))
+        erase_cell("Map", vec2(0, 21))
+        print(get_cell("Map", vec2(1, 20)))
+        set_land("Map", vec2(9, 9), 5)
+    }"#;
+    t.set_property(root, "script", Variant::from(code)).unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    let mut highest = f32::MAX;
+    for _ in 0..180 {
+        g.update(1.0 / 60.0);
+        highest = highest.min(position(&g, below).y);
+    }
+    let y = |h| position(&g, h).y;
+    assert!((y(whole) - 95.0).abs() < 1.0, "{}", y(whole));
+    assert!(y(wet) > 200.0);
+    assert!((y(slab) - 105.0).abs() < 1.0, "{}", y(slab));
+    // It went up through the slab and came to rest on it.
+    assert!(highest < 100.0, "{highest}");
+    assert!((y(below) - 105.0).abs() < 1.0, "{}", y(below));
+    assert_eq!(
+        g.log(),
+        ["water", "nil", "(5, 5)", "(4, 0)", "(5, 2)", "(4, 0)"]
+    );
+    let failure = &g.failures()[0].error.message;
+    assert!(failure.contains("no land 5"), "{failure}");
+}

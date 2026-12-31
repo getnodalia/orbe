@@ -9,9 +9,7 @@ use orbe_collision::{
 };
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
-use orbe_physics::{
-    gap, BodyDef, BodyId, BodyKind, JointDef, JointId, JointKind, Piece, Placed, Shape, World,
-};
+use orbe_physics::{gap, BodyDef, BodyId, BodyKind, JointDef, JointId, JointKind, Placed, World};
 use orbe_scene::{Node, SceneTree};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -176,7 +174,12 @@ impl Space for World {
             for v in [size.x, size.y, origin.x, origin.y] {
                 v.to_bits().hash(&mut hasher);
             }
-            cells.keys().for_each(|c| c.hash(&mut hasher));
+            digest(tree.property(h, orbe_tiles::rules::RULES), &mut hasher);
+            let ruled = tree.property(h, orbe_tiles::rules::RULES).is_some();
+            for (cell, tile) in &cells {
+                // Which tile it is only matters when tiles differ.
+                (cell, ruled.then_some(tile)).hash(&mut hasher);
+            }
             let traits = traits(tree, h);
             (traits.layer, traits.mask).hash(&mut hasher);
             let key = hasher.finish();
@@ -191,8 +194,8 @@ impl Space for World {
                 }
             }
             let mut bodies = Vec::new();
-            for (centre, half) in orbe_tiles::boxes(tree, h) {
-                let mut def = BodyDef::new(BodyKind::Static, Shape::Box { half }, centre);
+            for (piece, at) in orbe_tiles::rules::solids(tree, h) {
+                let mut def = BodyDef::of(BodyKind::Static, vec![piece], at);
                 def.traits.layer = traits.layer;
                 def.traits.mask = traits.mask;
                 match self.add_body(def) {
@@ -272,9 +275,9 @@ impl Space for World {
         if !orbe_tiles::is_solid(tree, h) {
             return None;
         }
-        let shapes = orbe_tiles::boxes(tree, h)
+        let shapes = orbe_tiles::rules::solids(tree, h)
             .into_iter()
-            .map(|(centre, half)| Placed::new(&Piece::from(Shape::Box { half }), centre, 0.0))
+            .map(|(piece, at)| Placed::new(&piece, at, 0.0))
             .collect();
         Region::around(shapes)
     }

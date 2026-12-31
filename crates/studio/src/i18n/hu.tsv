@@ -47,6 +47,8 @@ A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
 A setting that each node has in the inspector	Beállítás, amely minden csomópontnál ott van a vizsgálóban
 A single program	Egyetlen program
+A slope that goes down	Ereszkedő lejtő
+A slope that goes up	Emelkedő lejtő
 A value arrives from another player	Érték érkezik egy másik játékostól
 A value with a name	Érték névvel
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Igazítás
 Align to Velocity	Igazítás a sebességhez
 All	Mind
 All at once	Mind egyszerre
+All of it blocks	Az egész akadály
 Alpha	Alfa
 Alpha Edge Blend	Alfa élkeverés
 Alpha Edge Clip	Alfa élvágás
@@ -134,6 +137,7 @@ Audio buses	Hangbuszok
 Auto	Automatikus
 Autoloads	Automatikus betöltések
 Automatic	Automatikus
+Automatic edges	Auto. szélek
 Autoplay	Automatikus lejátszás
 Autostart	Automatikus indítás
 Back	Vissza
@@ -327,11 +331,13 @@ Dominant	Domináns
 Doppler	Doppler
 Dots	Pontok
 Double-Sided	Kétoldalú
+Double-click an edge to add a corner	Dupla kattintás egy élre új sarkot ad
 Double-click to add to the scene	Dupla kattintás a jelenethez adáshoz
 Double-click to open	Dupla kattintás a megnyitáshoz
 Drag	Húzás
 Drag Center	Középpont húzása
 Drag states here	Húzzon ide állapotokat
+Drag to move, right-click to remove	Húzással mozgatható, jobb kattintással törölhető
 Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gombbal a forgatáshoz, görgetés a nagyításhoz
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
@@ -428,6 +434,7 @@ Following a path	Útvonal követése
 Follows	Követi
 Follows smoothly	Simán követ
 Font	Betűtípus
+For scripts	Szkripteknek
 Forbidden	Tilos
 Force Continuous	Folyamatos kényszerítése
 Force Hide	Elrejtés kényszerítése
@@ -636,6 +643,7 @@ Main menu	Főmenü
 Main scene	Főjelenet
 Make Static	Statikussá tétel
 Make states from its animations	Állapotok készítése az animációkból
+Makes a terrain of three by three tiles from this one	Háromszor három csempéből terepet készít ettől kezdve
 Map of animations	Animációk térképe
 Margin	Margó
 Mass	Tömeg
@@ -712,6 +720,7 @@ None set	Nincs beállítva
 Normal Buffer	Normálpuffer
 Not at all	Egyáltalán nem
 Nothing	Semmi
+Nothing blocks	Semmi sem akadály
 Nothing closes this space in	Semmi sem zárja le ezt a teret
 Nothing is connected to this node's signals	A csomópont jelei nincsenek összekötve
 Nothing is selected	Nincs kijelölve semmi
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	A rajzolat egy képpontja az uv rés
 One raised to the other	Egyik a másik hatványára emelve
 One shot	Egylövetes
 One way	Egyirányú
+Only from above	Csak felülről
 Only rows of numbers have curves	Csak a számokat tartalmazó soroknak van görbéjük
 Only the view	Csak a nézet
 Only this one	Csak ez
@@ -834,6 +844,7 @@ Push outwards	Tolás kifelé
 Push sideways	Tolás oldalra
 Put a piece in a cell of a 3D grid	Elem elhelyezése egy 3D rács cellájában
 Put a scene in the game	Jelenet elhelyezése a játékban
+Put a terrain in a cell	Terep egy cellába
 Put a tile in a layer	Csempe elhelyezése rétegben
 Put it in the open scene	Helyezd a megnyitott jelenetbe
 Quad	Négyszög
@@ -1052,6 +1063,7 @@ Take it off the map	Levétel a térképről
 Takes its colour	Átveszi a színét
 Takes their place	Helyükre lép
 Tell whoever is connected	Értesítés minden kapcsolódónak
+Terrain	Terep
 Text	Szöveg
 Texture	Textúra
 That file is not in the project	Ez a fájl nincs a projektben
@@ -1060,6 +1072,7 @@ The angle of a direction	Egy irány szöge
 The angle that has this cosine	A szög, amelynek ez a koszinusza
 The angle that has this sine	A szög, amelynek ez a szinusza
 The bus another one goes into	A busz, amelybe egy másik megy
+The cell a place is in	A cella, amelyben egy hely van
 The cosine	A koszinusz
 The engine calls	A motor meghívja
 The exponential	Az exponenciális
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	A rétegben nincs több csempe
 The lesser	A kisebb
 The light it gives off	A fény, amelyet kibocsát
 The light of what is drawn behind, at a place of the screen	A mögötte rajzoltak fénye a képernyő egy helyén
+The lower half blocks	Az alsó fele akadály
 The main scene is outside the project	A fő jelenet a projekten kívül van
 The material’s own	Az anyag sajátja
 The model's name cannot be used in a project	A modell neve nem használható projektben
+The name of the tile in a cell	A cella csempéjének neve
 The natural logarithm	A természetes logaritmus
 The navigation agent arrives	A navigációs ügynök megérkezik
 The nearest whole number	A legközelebbi egész szám
@@ -1106,6 +1121,7 @@ The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The upper half blocks	A felső fele akadály
 The way it faces	Merre néz
 The whole game goes in one file; nobody needs Orbe to play it.	Az egész játék egy fájlba kerül; a játékhoz senkinek sem kell az Orbe.
 The whole number above	A fölötte lévő egész szám
@@ -1258,6 +1274,7 @@ Whether an action is held	Tartva van-e a művelet
 Whether an action was just pressed	Éppen lenyomták-e a műveletet
 Whether an action was just released	Éppen elengedték-e a műveletet
 Whether the game is paused	Szünetel-e a játék
+Whether the terrain goes on there	Folytatódik-e arra a terep
 Whether there is a node there	Van-e ott csomópont
 Which node	Melyik csomópont
 Which way the surface faces	Merre néz a felület
@@ -1322,6 +1339,7 @@ nodes	csomópont
 notes	jegyzetek
 nothing is called "{}"	semminek sem "{}" a neve
 over	több mint
+per second	másodpercenként
 script is too large	a szkript túl nagy
 script ran too long	A szkript túl sokáig futott
 string literal is too long	a szövegliterál túl hosszú

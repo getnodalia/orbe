@@ -47,6 +47,8 @@ A scene cannot hold itself	Сцена не може містити саму се
 A script can call	Скрипт може викликати
 A setting that each node has in the inspector	Налаштування кожного вузла в інспекторі
 A single program	Одна програма
+A slope that goes down	Спуск
+A slope that goes up	Підйом
 A value arrives from another player	Надходить значення від іншого гравця
 A value with a name	Значення з іменем
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Вирівняти
 Align to Velocity	Вирівняти за швидкістю
 All	Усі
 All at once	Усі одразу
+All of it blocks	Перегороджує вся
 Alpha	Альфа
 Alpha Edge Blend	Змішування країв альфа
 Alpha Edge Clip	Обрізання країв альфа
@@ -134,6 +137,7 @@ Audio buses	Аудіошини
 Auto	Авто
 Autoloads	Автозавантаження
 Automatic	Автоматично
+Automatic edges	Автокраї
 Autoplay	Автовідтворення
 Autostart	Автозапуск
 Back	Назад
@@ -327,11 +331,13 @@ Dominant	Домінантний
 Doppler	Доплер
 Dots	Крапки
 Double-Sided	Двосторонній
+Double-click an edge to add a corner	Двічі клацніть край, щоб додати кут
 Double-click to add to the scene	Подвійне клацання, щоб додати до сцени
 Double-click to open	Подвійне клацання, щоб відкрити
 Drag	Перетягування
 Drag Center	Перетягнути від центру
 Drag states here	Перетягніть стани сюди
+Drag to move, right-click to remove	Тягніть, щоб пересунути; правий клік видаляє
 Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб малювати, правою кнопкою — щоб обертати, колесо — масштаб
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
@@ -428,6 +434,7 @@ Following a path	Слідує шляхом
 Follows	Слідує за
 Follows smoothly	Плавно слідує
 Font	Шрифт
+For scripts	Для скриптів
 Forbidden	Заборонено
 Force Continuous	Примусово безперервно
 Force Hide	Примусово сховати
@@ -636,6 +643,7 @@ Main menu	Головне меню
 Main scene	Головна сцена
 Make Static	Зробити статичним
 Make states from its animations	Створити стани з анімацій
+Makes a terrain of three by three tiles from this one	Робить місцевість із трьох на три плиток від цієї
 Map of animations	Карта анімацій
 Margin	Відступ
 Mass	Маса
@@ -712,6 +720,7 @@ None set	Не задано
 Normal Buffer	Буфер нормалей
 Not at all	Ніяк
 Nothing	Нічого
+Nothing blocks	Не перегороджує
 Nothing closes this space in	Ніщо не закриває цей простір у
 Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
 Nothing is selected	Нічого не вибрано
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Один піксель намаль
 One raised to the other	Одне в степені іншого
 One shot	Одноразовий
 One way	Одностороннє
+Only from above	Лише згори
 Only rows of numbers have curves	Криві мають лише рядки з числами
 Only the view	Лише перегляд
 Only this one	Лише ця
@@ -834,6 +844,7 @@ Push outwards	Поштовх назовні
 Push sideways	Поштовх убік
 Put a piece in a cell of a 3D grid	Поставити деталь у клітинку 3D-сітки
 Put a scene in the game	Помістити сцену в гру
+Put a terrain in a cell	Покласти місцевість у клітинку
 Put a tile in a layer	Помістити плитку в шар
 Put it in the open scene	Помістити у відкриту сцену
 Quad	Чотирикутник
@@ -1052,6 +1063,7 @@ Take it off the map	Прибрати з карти
 Takes its colour	Бере її колір
 Takes their place	Замінює їх
 Tell whoever is connected	Повідомити підключеному
+Terrain	Місцевість
 Text	Текст
 Texture	Текстура
 That file is not in the project	Цього файлу немає в проєкті
@@ -1060,6 +1072,7 @@ The angle of a direction	Кут напрямку
 The angle that has this cosine	Кут із цим косинусом
 The angle that has this sine	Кут із цим синусом
 The bus another one goes into	Шина, у яку йде інша
+The cell a place is in	Клітинка, у якій є місце
 The cosine	Косинус
 The engine calls	Рушій викликає
 The exponential	Експонента
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	У шарі більше немає плиток
 The lesser	Менше
 The light it gives off	Світло, яке він випромінює
 The light of what is drawn behind, at a place of the screen	Світло намальованого позаду в певному місці екрана
+The lower half blocks	Перегороджує нижня половина
 The main scene is outside the project	Головна сцена поза проєктом
 The material’s own	Власна в матеріалу
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
+The name of the tile in a cell	Назва плитки в клітинці
 The natural logarithm	Натуральний логарифм
 The navigation agent arrives	Агент навігації прибуває
 The nearest whole number	Найближче ціле число
@@ -1106,6 +1121,7 @@ The text of this field changes	Текст цього поля змінюєтьс
 The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
+The upper half blocks	Перегороджує верхня половина
 The way it faces	Куди він звернений
 The whole game goes in one file; nobody needs Orbe to play it.	Уся гра в одному файлі; щоб грати, Orbe не потрібен.
 The whole number above	Ціле число зверху
@@ -1258,6 +1274,7 @@ Whether an action is held	Чи утримується дія
 Whether an action was just pressed	Чи щойно натиснуто дію
 Whether an action was just released	Чи щойно відпущено дію
 Whether the game is paused	Чи призупинено гру
+Whether the terrain goes on there	Чи продовжується там місцевість
 Whether there is a node there	Чи є там вузол
 Which node	Який вузол
 Which way the surface faces	Куди звернена поверхня
@@ -1322,6 +1339,7 @@ nodes	вузлів
 notes	нотатки
 nothing is called "{}"	нічого не називається "{}"
 over	більше
+per second	за секунду
 script is too large	скрипт завеликий
 script ran too long	Скрипт виконувався надто довго
 string literal is too long	рядковий літерал задовгий

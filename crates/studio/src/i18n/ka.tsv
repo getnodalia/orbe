@@ -47,6 +47,8 @@ A scene cannot hold itself	სცენა ვერ შეიცავს ს�
 A script can call	სკრიპტს შეუძლია გამოიძახოს
 A setting that each node has in the inspector	პარამეტრი, რომელიც ყოველ კვანძს აქვს ინსპექტორში
 A single program	ერთი პროგრამა
+A slope that goes down	დაღმართი
+A slope that goes up	აღმართი
 A value arrives from another player	სხვა მოთამაშისგან მნიშვნელობა მოდის
 A value with a name	მნიშვნელობა სახელით
 ACES	ACES
@@ -81,6 +83,7 @@ Align	გასწორება
 Align to Velocity	სიჩქარეზე გასწორება
 All	ყველა
 All at once	ერთდროულად
+All of it blocks	მთლიანად აჩერებს
 Alpha	ალფა
 Alpha Edge Blend	ალფა კიდის შერევა
 Alpha Edge Clip	ალფა კიდის ამოჭრა
@@ -134,6 +137,7 @@ Audio buses	აუდიო სალტეები
 Auto	ავტო
 Autoloads	ავტოჩატვირთვები
 Automatic	ავტომატური
+Automatic edges	ავტოკიდეები
 Autoplay	ავტოგაშვება
 Autostart	ავტომატური გაშვება
 Back	უკან
@@ -327,11 +331,13 @@ Dominant	დომინანტური
 Doppler	დოპლერი
 Dots	წერტილები
 Double-Sided	ორმხრივი
+Double-click an edge to add a corner	ორმაგი წკაპი კიდეზე კუთხის დასამატებლად
 Double-click to add to the scene	ორჯერ დააწკაპუნეთ სცენაში დასამატებლად
 Double-click to open	ორჯერ დააწკაპუნეთ გასახსნელად
 Drag	გადათრევა
 Drag Center	ცენტრის გადათრევა
 Drag states here	ჩააგდეთ მდგომარეობები აქ
+Drag to move, right-click to remove	გადაათრიეთ გადასატანად, მარჯვენა წკაპი წასაშლელად
 Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ დასახატად, მარჯვენა ღილაკით მოსაბრუნებლად, გადაახვიეთ მასშტაბისთვის
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	გადაათრიეთ მოსაბრუნებლად, Shift-ით გადასაწევად, Ctrl-ით ასარჩევად, გორგოლაჭი მასშტაბისთვის
 Drags sideways	იგლება გვერდულად
@@ -428,6 +434,7 @@ Following a path	გზის მიყოლა
 Follows	მიჰყვება
 Follows smoothly	რბილად მიჰყვება
 Font	შრიფტი
+For scripts	სკრიპტებისთვის
 Forbidden	აკრძალულია
 Force Continuous	იძულებითი უწყვეტი
 Force Hide	იძულებითი დამალვა
@@ -636,6 +643,7 @@ Main menu	მთავარი მენიუ
 Main scene	მთავარი სცენა
 Make Static	სტატიკურად გადაკეთება
 Make states from its animations	მდგომარეობების შექმნა ანიმაციებიდან
+Makes a terrain of three by three tiles from this one	ქმნის რელიეფს სამი სამზე ფილისგან ამ ფილიდან
 Map of animations	ანიმაციების რუკა
 Margin	ველი
 Mass	მასა
@@ -712,6 +720,7 @@ None set	არაა დაყენებული
 Normal Buffer	ნორმალების ბუფერი
 Not at all	საერთოდ არა
 Nothing	არაფერი
+Nothing blocks	არაფერი აჩერებს
 Nothing closes this space in	ამ სივრცეს არაფერი არ ხურავს
 Nothing is connected to this node's signals	ამ კვანძის სიგნალებზე არაფერია მიერთებული
 Nothing is selected	არაფერია არჩეული
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	დახატულის ერ�
 One raised to the other	ერთი მეორის ხარისხში
 One shot	ერთჯერადი
 One way	ცალმხრივი
+Only from above	მხოლოდ ზემოდან
 Only rows of numbers have curves	მრუდები მხოლოდ რიცხვების მწკრივებს აქვს
 Only the view	მხოლოდ ხედი
 Only this one	მხოლოდ ეს
@@ -834,6 +844,7 @@ Push outwards	ბიძგი გარეთ
 Push sideways	ბიძგი გვერდზე
 Put a piece in a cell of a 3D grid	ათავსებს ნაწილს 3D ბადის უჯრაში
 Put a scene in the game	სცენის თამაშში ჩასმა
+Put a terrain in a cell	რელიეფის ჩასმა უჯრაში
 Put a tile in a layer	ტაილის ფენაში ჩასმა
 Put it in the open scene	ჩადეთ ღია სცენაში
 Quad	ოთხკუთხედი
@@ -1052,6 +1063,7 @@ Take it off the map	რუკიდან მოხსნა
 Takes its colour	იღებს მის ფერს
 Takes their place	ცვლის მათ
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
+Terrain	რელიეფი
 Text	ტექსტი
 Texture	ტექსტურა
 That file is not in the project	ეს ფაილი პროექტში არ არის
@@ -1060,6 +1072,7 @@ The angle of a direction	მიმართულების კუთხე
 The angle that has this cosine	კუთხე, რომელსაც ეს კოსინუსი აქვს
 The angle that has this sine	კუთხე, რომელსაც ეს სინუსი აქვს
 The bus another one goes into	სალტე, რომელშიც სხვა შედის
+The cell a place is in	უჯრა, რომელშიც ადგილია
 The cosine	კოსინუსი
 The engine calls	ძრავა იძახებს
 The exponential	ექსპონენტა
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	ფენაში მეტი ტაილი �
 The lesser	უმცირესი
 The light it gives off	სინათლე, რომელსაც გამოსცემს
 The light of what is drawn behind, at a place of the screen	უკან დახატულის სინათლე ეკრანის რომელიმე ადგილას
+The lower half blocks	ქვედა ნახევარი აჩერებს
 The main scene is outside the project	მთავარი სცენა პროექტის გარეთაა
 The material’s own	მასალის საკუთარი
 The model's name cannot be used in a project	მოდელის სახელი პროექტში ვერ გამოიყენება
+The name of the tile in a cell	უჯრის ფილის სახელი
 The natural logarithm	ნატურალური ლოგარითმი
 The navigation agent arrives	ნავიგაციის აგენტი მიდის
 The nearest whole number	უახლოესი მთელი რიცხვი
@@ -1106,6 +1121,7 @@ The text of this field changes	ამ ველის ტექსტი იც�
 The tile sheet is not loaded	ტაილების ფურცელი არ არის ჩატვირთული
 The tile sheet is smaller than one tile	ტაილების ფურცელი ერთ ტაილზე პატარაა
 The tile sheet is too large to show	ტაილების ფურცელი ძალიან დიდია საჩვენებლად
+The upper half blocks	ზედა ნახევარი აჩერებს
 The way it faces	საით იყურება
 The whole game goes in one file; nobody needs Orbe to play it.	მთელი თამაში ერთ ფაილშია; სათამაშოდ Orbe არავის სჭირდება.
 The whole number above	ზედა მთელი რიცხვი
@@ -1258,6 +1274,7 @@ Whether an action is held	დაჭერილია თუ არა მოქ
 Whether an action was just pressed	ახლახან დაჭირეს თუ არა მოქმედება
 Whether an action was just released	ახლახან გაუშვეს თუ არა მოქმედება
 Whether the game is paused	შეჩერებულია თუ არა თამაში
+Whether the terrain goes on there	გრძელდება თუ არა რელიეფი იქით
 Whether there is a node there	არის თუ არა იქ კვანძი
 Which node	რომელი კვანძი
 Which way the surface faces	საით იყურება ზედაპირი
@@ -1322,6 +1339,7 @@ nodes	კვანძი
 notes	შენიშვნები
 nothing is called "{}"	არაფერს ჰქვია "{}"
 over	მეტი
+per second	წამში
 script is too large	სკრიპტი ძალიან დიდია
 script ran too long	სკრიპტი ძალიან დიდხანს მუშაობდა
 string literal is too long	სტრიქონის ლიტერალი ძალიან გრძელია

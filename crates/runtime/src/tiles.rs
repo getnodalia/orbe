@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! `get_cell`, `set_cell` and `erase_cell`: how scripts read and change tile layers and grids. The
+//! `get_cell`, `set_cell`, `erase_cell` and what goes with them: how scripts read and change tile layers and grids. The
 //! cells of a layer and the places of its sheet are whole `vec2`s; the cells of a grid are `vec3`s
 //! and hold the name of a piece.
 
@@ -7,6 +7,7 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 use orbe_tiles::grid::{self, Placed};
+use orbe_tiles::rules::Rules;
 use orbe_tiles::{MAX_ATLAS, MAX_CELLS, MAX_COORD};
 
 fn layer(tree: &SceneTree, from: Handle<Node>, path: &str) -> Result<Handle<Node>, String> {
@@ -44,6 +45,67 @@ pub(crate) fn get(
         }))
 }
 
+/// What the sheet calls the tile at a cell: `nil` when there is none, or it has no name.
+pub(crate) fn name(
+    tree: &SceneTree,
+    from: Handle<Node>,
+    path: &str,
+    at: Vec2,
+) -> Result<Variant, String> {
+    let h = layer(tree, from, path)?;
+    let at = cell(at)?;
+    let Some(tile) = orbe_tiles::cells(tree, h).get(&at).copied() else {
+        return Ok(Variant::Nil);
+    };
+    Ok(match Rules::of(tree, h).get(tile) {
+        Some(rule) if !rule.name.is_empty() => Variant::Str(rule.name.clone()),
+        _ => Variant::Nil,
+    })
+}
+
+/// The cell of a layer that a place of the scene is in.
+pub(crate) fn under(
+    tree: &SceneTree,
+    from: Handle<Node>,
+    path: &str,
+    point: Vec2,
+) -> Result<Variant, String> {
+    let h = layer(tree, from, path)?;
+    let back = orbe_collision::world_transform(tree, h).inverse();
+    let local = back.map(|b| b.apply(point));
+    let size = orbe_tiles::tile_size(tree, h);
+    Ok(local
+        .and_then(|p| orbe_tiles::cell_at(p, size))
+        .map_or(Variant::Nil, |(x, y)| {
+            Variant::Vec2(Vec2::new(x as f32, y as f32))
+        }))
+}
+
+/// Puts a land of the sheet in a cell, with the tile that goes with those around it.
+pub(crate) fn lay(
+    tree: &mut SceneTree,
+    from: Handle<Node>,
+    path: &str,
+    at: Vec2,
+    land: i64,
+) -> Result<Variant, String> {
+    let h = layer(tree, from, path)?;
+    let at = cell(at)?;
+    let rules = Rules::of(tree, h);
+    let land = u8::try_from(land)
+        .ok()
+        .filter(|l| rules.lands().contains(l))
+        .ok_or_else(|| format!("the sheet of `{path}` has no land {land}"))?;
+    let mut cells = orbe_tiles::cells(tree, h);
+    rules.lay(&mut cells, land, &[at], MAX_CELLS);
+    if !cells.contains_key(&at) {
+        return Err("the layer is full".to_string());
+    }
+    tree.set_property(h, orbe_tiles::CELLS, orbe_tiles::encode(&cells))
+        .map(|_| Variant::Nil)
+        .map_err(|e| e.to_string())
+}
+
 pub(crate) fn set(
     tree: &mut SceneTree,
     from: Handle<Node>,
@@ -69,6 +131,8 @@ pub(crate) fn set(
         }
         None => {
             cells.remove(&at);
+            // The land around it closes the gap with an edge.
+            Rules::of(tree, h).settle(&mut cells, &[at]);
         }
     }
     tree.set_property(h, orbe_tiles::CELLS, orbe_tiles::encode(&cells))

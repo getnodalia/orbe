@@ -7,7 +7,7 @@ use eframe::egui;
 use orbe_gpu::Subject;
 use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
-use orbe_render::{build_draw_list_with, MAX_DIMENSION};
+use orbe_render::{build_draw_list_at, MAX_DIMENSION};
 use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit, Probes, When};
 use orbe_runtime::{Game, SoundChange};
 use orbe_screen::Screen;
@@ -332,11 +332,11 @@ impl Running {
         self.content.textures.set_density(density);
         let tree = self.game.tree();
         let camera = orbe_render::scene_camera(tree, &self.content.textures);
-        let mut list = build_draw_list_with(tree, &self.content.textures).magnified(w, h, density);
-        list.time = self.game.time() as f32;
+        let time = self.game.time() as f32;
+        let list = build_draw_list_at(tree, &self.content.textures, time).magnified(w, h, density);
         if is_space(tree) {
             let mut scene = prepare_with(tree, &self.content.models, &self.orbit, false);
-            scene.time = self.game.time() as f32;
+            scene.time = time;
             let when = When::Playing(self.game.scene_number());
             self.probes.look(&mut scene, when);
             let subject = if list.items.is_empty() {

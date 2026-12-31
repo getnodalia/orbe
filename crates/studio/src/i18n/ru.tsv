@@ -47,6 +47,8 @@ A scene cannot hold itself	Сцена не может содержать сам�
 A script can call	Скрипт может вызвать
 A setting that each node has in the inspector	Настройка каждого узла в инспекторе
 A single program	Одна программа
+A slope that goes down	Спуск
+A slope that goes up	Подъём
 A value arrives from another player	Приходит значение от другого игрока
 A value with a name	Значение с именем
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Выравнивание
 Align to Velocity	Выровнять по скорости
 All	Все
 All at once	Все сразу
+All of it blocks	Преграждает целиком
 Alpha	Альфа
 Alpha Edge Blend	Смешивание альфа-краёв
 Alpha Edge Clip	Обрезка альфа-краёв
@@ -134,6 +137,7 @@ Audio buses	Аудиошины
 Auto	Авто
 Autoloads	Автозагрузки
 Automatic	Автоматически
+Automatic edges	Автокрая
 Autoplay	Автовоспроизведение
 Autostart	Автозапуск
 Back	Назад
@@ -327,11 +331,13 @@ Dominant	Доминирующий
 Doppler	Доплер
 Dots	Точки
 Double-Sided	Двусторонний
+Double-click an edge to add a corner	Двойной щелчок по краю добавляет угол
 Double-click to add to the scene	Двойной щелчок, чтобы добавить в сцену
 Double-click to open	Двойной щелчок, чтобы открыть
 Drag	Перетаскивание
 Drag Center	Перетащить от центра
 Drag states here	Перетащите состояния сюда
+Drag to move, right-click to remove	Тяните, чтобы сдвинуть; правый щелчок удаляет
 Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы рисовать, правой кнопкой — чтобы вращать, колесо — масштаб
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тяните, чтобы повернуть, с Shift — сдвинуть, с Ctrl — выбрать, колесо — масштаб
 Drags sideways	Перетаскивается по горизонтали
@@ -428,6 +434,7 @@ Following a path	Следует по пути
 Follows	Следует за
 Follows smoothly	Плавно следует
 Font	Шрифт
+For scripts	Для скриптов
 Forbidden	Запрещено
 Force Continuous	Принудительно непрерывно
 Force Hide	Принудительно скрыть
@@ -636,6 +643,7 @@ Main menu	Главное меню
 Main scene	Главная сцена
 Make Static	Сделать статичным
 Make states from its animations	Создать состояния из анимаций
+Makes a terrain of three by three tiles from this one	Делает местность из трёх на три плиток начиная с этой
 Map of animations	Карта анимаций
 Margin	Отступ
 Mass	Масса
@@ -712,6 +720,7 @@ None set	Не задано
 Normal Buffer	Буфер нормалей
 Not at all	Никак
 Nothing	Ничего
+Nothing blocks	Не преграждает
 Nothing closes this space in	Ничто не закрывает это пространство
 Nothing is connected to this node's signals	К сигналам этого узла ничего не подключено
 Nothing is selected	Ничего не выбрано
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Один пиксель нарисо
 One raised to the other	Одно в степени другого
 One shot	Одиночный
 One way	Односторонний
+Only from above	Только сверху
 Only rows of numbers have curves	Кривые есть только у строк с числами
 Only the view	Только вид
 Only this one	Только эта
@@ -834,6 +844,7 @@ Push outwards	Толчок наружу
 Push sideways	Толчок вбок
 Put a piece in a cell of a 3D grid	Поставить деталь в ячейку 3D-сетки
 Put a scene in the game	Поместить сцену в игру
+Put a terrain in a cell	Поместить местность в клетку
 Put a tile in a layer	Поместить тайл в слой
 Put it in the open scene	Поместить в открытую сцену
 Quad	Четырёхугольник
@@ -1052,6 +1063,7 @@ Take it off the map	Убрать с карты
 Takes its colour	Берёт её цвет
 Takes their place	Заменяет их
 Tell whoever is connected	Сообщить подключённому
+Terrain	Местность
 Text	Текст
 Texture	Текстура
 That file is not in the project	Файл не входит в проект
@@ -1060,6 +1072,7 @@ The angle of a direction	Угол направления
 The angle that has this cosine	Угол с этим косинусом
 The angle that has this sine	Угол с этим синусом
 The bus another one goes into	Шина, в которую идёт другая
+The cell a place is in	Клетка, в которой находится место
 The cosine	Косинус
 The engine calls	Движок вызывает
 The exponential	Экспонента
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	В слое больше нет тайлов
 The lesser	Меньшее
 The light it gives off	Свет, который он излучает
 The light of what is drawn behind, at a place of the screen	Свет того, что нарисовано позади, в каком-то месте экрана
+The lower half blocks	Преграждает нижняя половина
 The main scene is outside the project	Главная сцена находится вне проекта
 The material’s own	Собственная у материала
 The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
+The name of the tile in a cell	Имя плитки в клетке
 The natural logarithm	Натуральный логарифм
 The navigation agent arrives	Агент навигации прибывает
 The nearest whole number	Ближайшее целое число
@@ -1106,6 +1121,7 @@ The text of this field changes	Текст этого поля меняется
 The tile sheet is not loaded	Набор тайлов не загружен
 The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
 The tile sheet is too large to show	Набор тайлов слишком велик для показа
+The upper half blocks	Преграждает верхняя половина
 The way it faces	Куда он обращён
 The whole game goes in one file; nobody needs Orbe to play it.	Вся игра в одном файле; чтобы играть, Orbe не нужен.
 The whole number above	Целое число сверху
@@ -1258,6 +1274,7 @@ Whether an action is held	Удерживается ли действие
 Whether an action was just pressed	Только что ли нажато действие
 Whether an action was just released	Только что ли отпущено действие
 Whether the game is paused	Приостановлена ли игра
+Whether the terrain goes on there	Продолжается ли там местность
 Whether there is a node there	Есть ли там узел
 Which node	Какой узел
 Which way the surface faces	Куда обращена поверхность
@@ -1322,6 +1339,7 @@ nodes	узлов
 notes	заметки
 nothing is called "{}"	ничего не называется "{}"
 over	больше
+per second	в секунду
 script is too large	скрипт слишком большой
 script ran too long	Скрипт выполнялся слишком долго
 string literal is too long	строковый литерал слишком длинный

@@ -47,6 +47,8 @@ A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
 A setting that each node has in the inspector	Asetus, joka jokaisella solmulla on tarkastimessa
 A single program	Yksi ohjelma
+A slope that goes down	Alaspäin viettävä rinne
+A slope that goes up	Ylöspäin viettävä rinne
 A value arrives from another player	Arvo saapuu toiselta pelaajalta
 A value with a name	Nimetty arvo
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Tasaa
 Align to Velocity	Tasaa nopeuden mukaan
 All	Kaikki
 All at once	Kaikki kerralla
+All of it blocks	Koko laatta estää
 Alpha	Alfa
 Alpha Edge Blend	Alfareunan sekoitus
 Alpha Edge Clip	Alfareunan leikkaus
@@ -134,6 +137,7 @@ Audio buses	Ääniväylät
 Auto	Automaattinen
 Autoloads	Automaattilataukset
 Automatic	Automaattinen
+Automatic edges	Autom. reunat
 Autoplay	Automaattinen toisto
 Autostart	Automaattinen käynnistys
 Back	Takaisin
@@ -327,11 +331,13 @@ Dominant	Hallitseva
 Doppler	Doppler
 Dots	Pisteet
 Double-Sided	Kaksipuolinen
+Double-click an edge to add a corner	Lisää kulma kaksoisnapsauttamalla reunaa
 Double-click to add to the scene	Lisää kohtaukseen kaksoisnapsauttamalla
 Double-click to open	Avaa kaksoisnapsauttamalla
 Drag	Vedä
 Drag Center	Vedä keskikohta
 Drag states here	Vedä tiloja tähän
+Drag to move, right-click to remove	Siirrä vetämällä, poista oikealla painikkeella
 Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä vetämällä oikealla painikkeella, zoomaa vierittämällä
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
@@ -428,6 +434,7 @@ Following a path	Polun seuraaminen
 Follows	Seuraa
 Follows smoothly	Seuraa sujuvasti
 Font	Fontti
+For scripts	Skripteille
 Forbidden	Kielletty
 Force Continuous	Pakota jatkuva
 Force Hide	Pakota piilotus
@@ -636,6 +643,7 @@ Main menu	Päävalikko
 Main scene	Pääkohtaus
 Make Static	Tee staattiseksi
 Make states from its animations	Tee tilat animaatioista
+Makes a terrain of three by three tiles from this one	Tekee maaston kolme kertaa kolme laatasta tästä alkaen
 Map of animations	Animaatioiden kartta
 Margin	Marginaali
 Mass	Massa
@@ -712,6 +720,7 @@ None set	Ei asetettu
 Normal Buffer	Normaalipuskuri
 Not at all	Ei lainkaan
 Nothing	Ei mitään
+Nothing blocks	Mikään ei estä
 Nothing closes this space in	Mikään ei sulje tätä tilaa
 Nothing is connected to this node's signals	Mikään ei ole yhdistetty tämän solmun signaaleihin
 Nothing is selected	Mitään ei ole valittu
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Yksi pikseli piirretystä uv:n osana
 One raised to the other	Toinen korotettuna toiseen
 One shot	Yksittäinen
 One way	Yksisuuntainen
+Only from above	Vain ylhäältä
 Only rows of numbers have curves	Vain numerorivien arvoilla on käyrät
 Only the view	Vain näkymä
 Only this one	Vain tämä
@@ -834,6 +844,7 @@ Push outwards	Työntö ulospäin
 Push sideways	Työntö sivulle
 Put a piece in a cell of a 3D grid	Aseta pala 3D-ruudukon ruutuun
 Put a scene in the game	Lisää kohtaus peliin
+Put a terrain in a cell	Laita maasto ruutuun
 Put a tile in a layer	Lisää laatta tasoon
 Put it in the open scene	Laita se avoimeen kohtaukseen
 Quad	Nelikulmio
@@ -1052,6 +1063,7 @@ Take it off the map	Poista kartalta
 Takes its colour	Ottaa sen värin
 Takes their place	Korvaa ne
 Tell whoever is connected	Kerro kaikille yhdistetyille
+Terrain	Maasto
 Text	Teksti
 Texture	Tekstuuri
 That file is not in the project	Tiedosto ei ole projektissa
@@ -1060,6 +1072,7 @@ The angle of a direction	Suunnan kulma
 The angle that has this cosine	Kulma, jolla on tämä kosini
 The angle that has this sine	Kulma, jolla on tämä sini
 The bus another one goes into	Väylä, johon toinen menee
+The cell a place is in	Ruutu, jossa paikka on
 The cosine	Kosini
 The engine calls	Moottori kutsuu
 The exponential	Eksponenttifunktio
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Tasolla ei ole enää laattoja
 The lesser	Pienempi
 The light it gives off	Valo, jota se antaa
 The light of what is drawn behind, at a place of the screen	Taakse piirretyn valo jossakin näytön kohdassa
+The lower half blocks	Alapuolisko estää
 The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
 The material’s own	Materiaalin oma
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
+The name of the tile in a cell	Ruudun laatan nimi
 The natural logarithm	Luonnollinen logaritmi
 The navigation agent arrives	Navigointiagentti saapuu
 The nearest whole number	Lähin kokonaisluku
@@ -1106,6 +1121,7 @@ The text of this field changes	Tämän kentän teksti muuttuu
 The tile sheet is not loaded	Laattalevy ei ole ladattu
 The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
 The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
+The upper half blocks	Yläpuolisko estää
 The way it faces	Mihin se osoittaa
 The whole game goes in one file; nobody needs Orbe to play it.	Koko peli on yhdessä tiedostossa; kukaan ei tarvitse Orbea pelatakseen.
 The whole number above	Kokonaisluku yläpuolella
@@ -1258,6 +1274,7 @@ Whether an action is held	Onko toiminto pidettynä
 Whether an action was just pressed	Onko toiminto juuri painettu
 Whether an action was just released	Onko toiminto juuri vapautettu
 Whether the game is paused	Onko peli keskeytetty
+Whether the terrain goes on there	Jatkuuko maasto siellä
 Whether there is a node there	Onko siellä solmu
 Which node	Mikä solmu
 Which way the surface faces	Mihin pinta osoittaa
@@ -1322,6 +1339,7 @@ nodes	solmua
 notes	muistiinpanot
 nothing is called "{}"	minkään nimi ei ole "{}"
 over	yli
+per second	sekunnissa
 script is too large	skripti on liian suuri
 script ran too long	Skripti kesti liian kauan
 string literal is too long	merkkijonoliteraali on liian pitkä

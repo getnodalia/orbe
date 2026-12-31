@@ -47,6 +47,8 @@ A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
 A setting that each node has in the inspector	Nastavení, které má každý uzel v inspektoru
 A single program	Jediný program
+A slope that goes down	Svah dolů
+A slope that goes up	Svah nahoru
 A value arrives from another player	Přijde hodnota od jiného hráče
 A value with a name	Hodnota se jménem
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Zarovnat
 Align to Velocity	Zarovnat podle rychlosti
 All	Vše
 All at once	Všechny najednou
+All of it blocks	Blokuje celá
 Alpha	Alfa
 Alpha Edge Blend	Prolnutí alfa hran
 Alpha Edge Clip	Oříznutí alfa hran
@@ -134,6 +137,7 @@ Audio buses	Zvukové sběrnice
 Auto	Automaticky
 Autoloads	Automatická načtení
 Automatic	Automaticky
+Automatic edges	Auto. okraje
 Autoplay	Automatické přehrávání
 Autostart	Automatické spuštění
 Back	Zpět
@@ -327,11 +331,13 @@ Dominant	Dominantní
 Doppler	Doppler
 Dots	Tečky
 Double-Sided	Oboustranné
+Double-click an edge to add a corner	Dvojklikem na hranu přidáte roh
 Double-click to add to the scene	Dvojklikem přidáte do scény
 Double-click to open	Dvojklikem otevřete
 Drag	Tažení
 Drag Center	Tažení středu
 Drag states here	Přetáhněte sem stavy
+Drag to move, right-click to remove	Tažením přesunete, pravým tlačítkem odeberete
 Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým tlačítkem otáčíte, kolečkem přibližujete
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
@@ -428,6 +434,7 @@ Following a path	Následování cesty
 Follows	Sleduje
 Follows smoothly	Plynule následuje
 Font	Písmo
+For scripts	Pro skripty
 Forbidden	Zakázáno
 Force Continuous	Vynutit průběžné
 Force Hide	Vynutit skrytí
@@ -636,6 +643,7 @@ Main menu	Hlavní nabídka
 Main scene	Hlavní scéna
 Make Static	Nastavit jako statické
 Make states from its animations	Vytvořit stavy z animací
+Makes a terrain of three by three tiles from this one	Vytvoří terén ze tří krát tří dlaždic od této
 Map of animations	Mapa animací
 Margin	Okraj
 Mass	Hmotnost
@@ -712,6 +720,7 @@ None set	Nenastaveno
 Normal Buffer	Vyrovnávací paměť normál
 Not at all	Vůbec
 Nothing	Nic
+Nothing blocks	Nic neblokuje
 Nothing closes this space in	Nic tento prostor neuzavírá
 Nothing is connected to this node's signals	K signálům tohoto uzlu není nic připojeno
 Nothing is selected	Nic není vybráno
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Jeden pixel kresby jako část uv
 One raised to the other	Jedno umocněné druhým
 One shot	Jednorázové
 One way	Jednosměrné
+Only from above	Jen shora
 Only rows of numbers have curves	Křivky mají jen řádky s čísly
 Only the view	Jen pohled
 Only this one	Jen tato
@@ -834,6 +844,7 @@ Push outwards	Tah ven
 Push sideways	Tah do strany
 Put a piece in a cell of a 3D grid	Vloží dílek do buňky 3D mřížky
 Put a scene in the game	Umístit scénu do hry
+Put a terrain in a cell	Vložit terén do buňky
 Put a tile in a layer	Umístit dlaždici do vrstvy
 Put it in the open scene	Vložit do otevřené scény
 Quad	Čtyřúhelník
@@ -1052,6 +1063,7 @@ Take it off the map	Odebrat z mapy
 Takes its colour	Převezme barvu
 Takes their place	Nahradí je
 Tell whoever is connected	Informovat všechny připojené
+Terrain	Terén
 Text	Text
 Texture	Textura
 That file is not in the project	Tento soubor není v projektu
@@ -1060,6 +1072,7 @@ The angle of a direction	Úhel směru
 The angle that has this cosine	Úhel s tímto kosinem
 The angle that has this sine	Úhel s tímto sinem
 The bus another one goes into	Sběrnice, do které vede jiná
+The cell a place is in	Buňka, ve které je místo
 The cosine	Kosinus
 The engine calls	Engine volá
 The exponential	Exponenciála
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Vrstva už nemá žádné dlaždice
 The lesser	Menší
 The light it gives off	Světlo, které vydává
 The light of what is drawn behind, at a place of the screen	Světlo toho, co je nakresleno vzadu, na místě obrazovky
+The lower half blocks	Blokuje dolní polovina
 The main scene is outside the project	Hlavní scéna je mimo projekt
 The material’s own	To z materiálu
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
+The name of the tile in a cell	Název dlaždice v buňce
 The natural logarithm	Přirozený logaritmus
 The navigation agent arrives	Navigační agent dorazí
 The nearest whole number	Nejbližší celé číslo
@@ -1106,6 +1121,7 @@ The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+The upper half blocks	Blokuje horní polovina
 The way it faces	Kam je obrácen
 The whole game goes in one file; nobody needs Orbe to play it.	Celá hra je v jednom souboru; k hraní nikdo nepotřebuje Orbe.
 The whole number above	Celé číslo nad
@@ -1258,6 +1274,7 @@ Whether an action is held	Zda je akce držena
 Whether an action was just pressed	Zda byla akce právě stisknuta
 Whether an action was just released	Zda byla akce právě uvolněna
 Whether the game is paused	Zda je hra pozastavená
+Whether the terrain goes on there	Zda tam terén pokračuje
 Whether there is a node there	Zda je tam uzel
 Which node	Který uzel
 Which way the surface faces	Kam je povrch obrácen
@@ -1322,6 +1339,7 @@ nodes	uzlů
 notes	poznámky
 nothing is called "{}"	nic se nejmenuje "{}"
 over	nad
+per second	za sekundu
 script is too large	skript je příliš velký
 script ran too long	Skript běžel příliš dlouho
 string literal is too long	řetězcový literál je příliš dlouhý

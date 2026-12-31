@@ -4,7 +4,7 @@
 use egui::Context;
 use orbe_gpu::{Renderer, Subject};
 use orbe_math::{Color, Vec2};
-use orbe_render::{build_draw_list_with, Textures, MAX_DIMENSION};
+use orbe_render::{build_draw_list_at, Textures, MAX_DIMENSION};
 use orbe_render3d::{Models, Probes, When};
 use orbe_scene::SceneTree;
 use orbe_screen::Screen;
@@ -159,12 +159,12 @@ impl Viewport {
                     View::Flat(placed) => placed,
                     View::Space { .. } => None,
                 };
-                let mut list = match placed {
+                match placed {
                     Some(at) => {
                         let scale = at.scale * density;
                         let corner = Vec2::new(at.corner.0 * density, at.corner.1 * density);
                         textures.set_density(letters(scale));
-                        build_draw_list_with(tree, &textures).placed(
+                        build_draw_list_at(tree, &textures, time).placed(
                             at.size,
                             scale,
                             corner,
@@ -173,11 +173,9 @@ impl Viewport {
                     }
                     None => {
                         textures.set_density(density);
-                        build_draw_list_with(tree, &textures).magnified(width, height, density)
+                        build_draw_list_at(tree, &textures, time).magnified(width, height, density)
                     }
-                };
-                list.time = time;
-                list
+                }
             };
             let drawn = match view {
                 View::Flat(_) => {

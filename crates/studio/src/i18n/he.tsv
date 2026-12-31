@@ -47,6 +47,8 @@ A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
 A script can call	סקריפט יכול לקרוא ל
 A setting that each node has in the inspector	הגדרה שיש לכל צומת במפקח
 A single program	תוכנית אחת
+A slope that goes down	שיפוע יורד
+A slope that goes up	שיפוע עולה
 A value arrives from another player	ערך מגיע משחקן אחר
 A value with a name	ערך עם שם
 ACES	ACES
@@ -81,6 +83,7 @@ Align	יישור
 Align to Velocity	יישור למהירות
 All	הכול
 All at once	הכול בבת אחת
+All of it blocks	כולו חוסם
 Alpha	אלפא
 Alpha Edge Blend	מיזוג קצוות אלפא
 Alpha Edge Clip	חיתוך קצוות אלפא
@@ -134,6 +137,7 @@ Audio buses	ערוצי שמע
 Auto	אוטומטי
 Autoloads	טעינות אוטומטיות
 Automatic	אוטומטי
+Automatic edges	קצוות אוטומטיים
 Autoplay	ניגון אוטומטי
 Autostart	הפעלה אוטומטית
 Back	אחורה
@@ -327,11 +331,13 @@ Dominant	דומיננטי
 Doppler	דופלר
 Dots	נקודות
 Double-Sided	דו־צדדי
+Double-click an edge to add a corner	לחיצה כפולה על קצה מוסיפה פינה
 Double-click to add to the scene	לחיצה כפולה להוספה לסצנה
 Double-click to open	לחיצה כפולה לפתיחה
 Drag	גרירה
 Drag Center	גרירת המרכז
 Drag states here	גררו מצבים לכאן
+Drag to move, right-click to remove	גררו להזזה, לחיצה ימנית להסרה
 Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרירה עם הלחצן הימני לסיבוב, גלילה להגדלה
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
@@ -428,6 +434,7 @@ Following a path	עוקב אחרי נתיב
 Follows	עוקב אחרי
 Follows smoothly	עוקב בחלקות
 Font	גופן
+For scripts	לסקריפטים
 Forbidden	אסור
 Force Continuous	כפיית רציף
 Force Hide	כפיית הסתרה
@@ -636,6 +643,7 @@ Main menu	תפריט ראשי
 Main scene	סצנה ראשית
 Make Static	הפיכה לסטטית
 Make states from its animations	יצירת מצבים מההנפשות
+Makes a terrain of three by three tiles from this one	יוצר שטח משלושה על שלושה אריחים החל מזה
 Map of animations	מפת הנפשות
 Margin	שוליים
 Mass	מסה
@@ -712,6 +720,7 @@ None set	לא הוגדר
 Normal Buffer	מאגר נורמלים
 Not at all	בכלל לא
 Nothing	כלום
+Nothing blocks	לא חוסם
 Nothing closes this space in	שום דבר לא סוגר את החלל הזה
 Nothing is connected to this node's signals	שום דבר לא מחובר לאותות של הצומת הזה
 Nothing is selected	לא נבחר דבר
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	פיקסל אחד ממה שמצוי�
 One raised to the other	האחד בחזקת השני
 One shot	ירייה בודדת
 One way	חד־כיווני
+Only from above	רק מלמעלה
 Only rows of numbers have curves	רק לשורות של מספרים יש עקומות
 Only the view	רק התצוגה
 Only this one	רק זה
@@ -834,6 +844,7 @@ Push outwards	דחיפה החוצה
 Push sideways	דחיפה הצידה
 Put a piece in a cell of a 3D grid	הנחת חלק בתא של רשת תלת-ממדית
 Put a scene in the game	הכנסת סצנה למשחק
+Put a terrain in a cell	הנחת שטח בתא
 Put a tile in a layer	הנחת אריח בשכבה
 Put it in the open scene	הכניסו אותו לסצנה הפתוחה
 Quad	מרובע
@@ -1052,6 +1063,7 @@ Take it off the map	הסרה מהמפה
 Takes its colour	לוקח את צבעו
 Takes their place	מחליפה אותן
 Tell whoever is connected	ליידע את כל המחוברים
+Terrain	שטח
 Text	טקסט
 Texture	מרקם
 That file is not in the project	הקובץ הזה אינו בפרויקט
@@ -1060,6 +1072,7 @@ The angle of a direction	הזווית של כיוון
 The angle that has this cosine	הזווית שיש לה הקוסינוס הזה
 The angle that has this sine	הזווית שיש לה הסינוס הזה
 The bus another one goes into	הערוץ שאחר נכנס אליו
+The cell a place is in	התא שבו נמצא מקום
 The cosine	הקוסינוס
 The engine calls	המנוע קורא ל
 The exponential	האקספוננט
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	לשכבה אין יותר אריחים
 The lesser	הקטן מביניהם
 The light it gives off	האור שהוא פולט
 The light of what is drawn behind, at a place of the screen	האור של מה שמצויר מאחור, במקום כלשהו במסך
+The lower half blocks	החצי התחתון חוסם
 The main scene is outside the project	הסצנה הראשית נמצאת מחוץ לפרויקט
 The material’s own	של החומר עצמו
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
+The name of the tile in a cell	שם האריח בתא
 The natural logarithm	הלוגריתם הטבעי
 The navigation agent arrives	סוכן הניווט מגיע
 The nearest whole number	המספר השלם הקרוב ביותר
@@ -1106,6 +1121,7 @@ The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The upper half blocks	החצי העליון חוסם
 The way it faces	לאן הוא פונה
 The whole game goes in one file; nobody needs Orbe to play it.	כל המשחק בקובץ אחד; אף אחד לא צריך את Orbe כדי לשחק בו.
 The whole number above	המספר השלם שמעל
@@ -1258,6 +1274,7 @@ Whether an action is held	אם הפעולה מוחזקת
 Whether an action was just pressed	אם הפעולה נלחצה זה עתה
 Whether an action was just released	אם הפעולה שוחררה זה עתה
 Whether the game is paused	האם המשחק מושהה
+Whether the terrain goes on there	האם השטח ממשיך לשם
 Whether there is a node there	אם יש שם צומת
 Which node	איזה צומת
 Which way the surface faces	לאן המשטח פונה
@@ -1322,6 +1339,7 @@ nodes	צמתים
 notes	הערות
 nothing is called "{}"	שום דבר אינו נקרא "{}"
 over	מעל
+per second	בשנייה
 script is too large	הסקריפט גדול מדי
 script ran too long	הסקריפט רץ זמן רב מדי
 string literal is too long	מחרוזת ליטרלית ארוכה מדי

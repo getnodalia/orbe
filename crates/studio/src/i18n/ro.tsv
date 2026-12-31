@@ -47,6 +47,8 @@ A scene cannot hold itself	O scenă nu se poate conține pe sine
 A script can call	Un script poate apela
 A setting that each node has in the inspector	O setare pe care fiecare nod o are în inspector
 A single program	Un singur program
+A slope that goes down	O pantă în jos
+A slope that goes up	O pantă în sus
 A value arrives from another player	Sosește o valoare de la alt jucător
 A value with a name	O valoare cu nume
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Aliniere
 Align to Velocity	Aliniere la viteză
 All	Toate
 All at once	Toate deodată
+All of it blocks	Blochează toată
 Alpha	Alfa
 Alpha Edge Blend	Amestecare margine alfa
 Alpha Edge Clip	Decupare margine alfa
@@ -134,6 +137,7 @@ Audio buses	Magistrale audio
 Auto	Automat
 Autoloads	Autoload-uri
 Automatic	Automat
+Automatic edges	Margini auto
 Autoplay	Redare automată
 Autostart	Pornire automată
 Back	Înapoi
@@ -327,11 +331,13 @@ Dominant	Dominant
 Doppler	Doppler
 Dots	Puncte
 Double-Sided	Dublă față
+Double-click an edge to add a corner	Dublu clic pe o margine pentru a adăuga un colț
 Double-click to add to the scene	Dublu clic pentru a adăuga în scenă
 Double-click to open	Dublu clic pentru a deschide
 Drag	Trage
 Drag Center	Trage din centru
 Drag states here	Trage stări aici
+Drag to move, right-click to remove	Trage pentru a muta, clic dreapta pentru a elimina
 Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu butonul drept pentru a roti, derulează pentru zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
@@ -428,6 +434,7 @@ Following a path	Urmează o cale
 Follows	Urmează
 Follows smoothly	Urmează fin
 Font	Font
+For scripts	Pentru scripturi
 Forbidden	Interzis
 Force Continuous	Forțează continuu
 Force Hide	Forțează ascunderea
@@ -636,6 +643,7 @@ Main menu	Meniu principal
 Main scene	Scenă principală
 Make Static	Fă static
 Make states from its animations	Creează stări din animații
+Makes a terrain of three by three tiles from this one	Face un teren din trei pe trei dale începând cu aceasta
 Map of animations	Harta animațiilor
 Margin	Margine
 Mass	Masă
@@ -712,6 +720,7 @@ None set	Nimic setat
 Normal Buffer	Buffer de normale
 Not at all	Deloc
 Nothing	Nimic
+Nothing blocks	Nu blochează
 Nothing closes this space in	Nimic nu închide acest spațiu în
 Nothing is connected to this node's signals	Niciun semnal al acestui nod nu este conectat
 Nothing is selected	Nimic selectat
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Un pixel din ce se desenează, ca pa
 One raised to the other	Unul ridicat la celălalt
 One shot	Lovitură unică
 One way	Sens unic
+Only from above	Doar de sus
 Only rows of numbers have curves	Doar rândurile cu numere au curbe
 Only the view	Doar vederea
 Only this one	Doar aceasta
@@ -834,6 +844,7 @@ Push outwards	Împingere în afară
 Push sideways	Împingere laterală
 Put a piece in a cell of a 3D grid	Pune o piesă într-o celulă a unei grile 3D
 Put a scene in the game	Pune o scenă în joc
+Put a terrain in a cell	Pune un teren într-o celulă
 Put a tile in a layer	Pune o dală într-un strat
 Put it in the open scene	Pune-l în scena deschisă
 Quad	Patrulater
@@ -1052,6 +1063,7 @@ Take it off the map	Scoate de pe hartă
 Takes its colour	Îi ia culoarea
 Takes their place	Le înlocuiește
 Tell whoever is connected	Spune celui conectat
+Terrain	Teren
 Text	Text
 Texture	Textură
 That file is not in the project	Fișierul nu se află în proiect
@@ -1060,6 +1072,7 @@ The angle of a direction	Unghiul unei direcții
 The angle that has this cosine	Unghiul care are acest cosinus
 The angle that has this sine	Unghiul care are acest sinus
 The bus another one goes into	Magistrala în care intră alta
+The cell a place is in	Celula în care se află un loc
 The cosine	Cosinusul
 The engine calls	Motorul apelează
 The exponential	Exponențiala
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Stratul nu mai are dale
 The lesser	Cel mai mic
 The light it gives off	Lumina pe care o emite
 The light of what is drawn behind, at a place of the screen	Lumina a ceea ce e desenat în spate, într-un loc al ecranului
+The lower half blocks	Blochează jumătatea de jos
 The main scene is outside the project	Scena principală este în afara proiectului
 The material’s own	A materialului
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
+The name of the tile in a cell	Numele dalei dintr-o celulă
 The natural logarithm	Logaritmul natural
 The navigation agent arrives	Agentul de navigație ajunge
 The nearest whole number	Cel mai apropiat număr întreg
@@ -1106,6 +1121,7 @@ The text of this field changes	Textul acestui câmp se schimbă
 The tile sheet is not loaded	Foaia de dale nu este încărcată
 The tile sheet is smaller than one tile	Foaia de dale este mai mică decât o dală
 The tile sheet is too large to show	Foaia de dale este prea mare pentru a fi afișată
+The upper half blocks	Blochează jumătatea de sus
 The way it faces	Încotro este îndreptat
 The whole game goes in one file; nobody needs Orbe to play it.	Tot jocul stă într-un fișier; nimeni nu are nevoie de Orbe ca să-l joace.
 The whole number above	Numărul întreg de deasupra
@@ -1258,6 +1274,7 @@ Whether an action is held	Dacă o acțiune este ținută apăsată
 Whether an action was just pressed	Dacă o acțiune tocmai a fost apăsată
 Whether an action was just released	Dacă o acțiune tocmai a fost eliberată
 Whether the game is paused	Dacă jocul este în pauză
+Whether the terrain goes on there	Dacă terenul continuă acolo
 Whether there is a node there	Dacă există un nod acolo
 Which node	Care nod
 Which way the surface faces	Încotro este îndreptată suprafața
@@ -1322,6 +1339,7 @@ nodes	noduri
 notes	note
 nothing is called "{}"	nimic nu se numește "{}"
 over	peste
+per second	pe secundă
 script is too large	scriptul este prea mare
 script ran too long	Scriptul a durat prea mult
 string literal is too long	șirul de caractere este prea lung

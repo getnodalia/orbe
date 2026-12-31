@@ -64,6 +64,7 @@ pub(crate) mod snap;
 mod space;
 pub(crate) mod states;
 mod thumbs;
+mod tile_rules;
 pub(crate) mod tiles;
 pub(crate) mod timeline;
 
@@ -194,6 +195,8 @@ pub enum Action {
         onto: Handle<Node>,
         drop: outline::Drop,
     },
+    /// Changes what tiles of the selected layer's sheet do.
+    TileRules(tile_rules::Changes),
     /// Paint or erase the box between two cells of the selected tile layer.
     PaintBox {
         from: (i32, i32),
@@ -307,6 +310,7 @@ impl Action {
                 | Action::SetValue(..)
                 | Action::RemoveProperty(_)
                 | Action::Paint { .. }
+                | Action::TileRules(_)
                 | Action::PaintBox { .. }
                 | Action::Fill { .. }
         )
@@ -1079,6 +1083,7 @@ impl Studio {
                 Ok(())
             }
             Action::Paint { from, to, erase } => self.paint_tiles(from, to, erase),
+            Action::TileRules(changes) => self.change_tiles(changes),
             Action::PaintBox { from, to, erase } => self.box_tiles(from, to, erase),
             Action::Fill { at, erase } => self.fill_tiles(at, erase),
             Action::EndDrag => {
@@ -1405,6 +1410,10 @@ impl Studio {
                     let mut all = together::spread(tree, h, &others, &key, &value);
                     all.insert(0, (h, value));
                     let mut values = Vec::new();
+                    if key == "texture" {
+                        let known = self.known_tiles(h, &all);
+                        values.extend(known.map(|rules| (h, orbe_tiles::rules::RULES, rules)));
+                    }
                     for (h, value) in all {
                         let also = match &value {
                             Variant::Str(shape) if key == "shape" => {
@@ -2613,7 +2622,8 @@ impl Studio {
                     .filter(|(k, _)| {
                         let painted = orbe_tiles::is_layer(node.kind())
                             || node.kind() == orbe_tiles::grid::KIND;
-                        !(k.as_str() == orbe_tiles::CELLS && painted)
+                        !(painted
+                            && [orbe_tiles::CELLS, orbe_tiles::rules::RULES].contains(&k.as_str()))
                     })
                     .map(|(k, v)| (k.clone(), v.to_text()))
                     .collect();
@@ -2749,7 +2759,7 @@ impl Studio {
                 tree,
                 of,
                 (picked, self.states.shown(), &lean),
-                orbe_render3d::flows(tree, models),
+                orbe_render3d::flows(tree, models) || orbe_tiles::rules::any_moves(tree),
                 &|| models.clip_lengths(),
                 now,
             )?

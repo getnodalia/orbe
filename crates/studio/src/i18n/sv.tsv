@@ -47,6 +47,8 @@ A scene cannot hold itself	En scen kan inte innehålla sig själv
 A script can call	Ett skript kan anropa
 A setting that each node has in the inspector	En inställning som varje nod har i inspektören
 A single program	Ett enda program
+A slope that goes down	En backe nedåt
+A slope that goes up	En backe uppåt
 A value arrives from another player	Ett värde kommer från en annan spelare
 A value with a name	Ett värde med ett namn
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Justera
 Align to Velocity	Justera efter hastighet
 All	Alla
 All at once	Alla på en gång
+All of it blocks	Hela rutan blockerar
 Alpha	Alfa
 Alpha Edge Blend	Alfakantblandning
 Alpha Edge Clip	Alfakantklippning
@@ -134,6 +137,7 @@ Audio buses	Ljudbussar
 Auto	Auto
 Autoloads	Autoloads
 Automatic	Automatiskt
+Automatic edges	Autokanter
 Autoplay	Automatisk uppspelning
 Autostart	Starta automatiskt
 Back	Bakåt
@@ -327,11 +331,13 @@ Dominant	Dominerande
 Doppler	Doppler
 Dots	Punkter
 Double-Sided	Dubbelsidig
+Double-click an edge to add a corner	Dubbelklicka på en kant för att lägga till ett hörn
 Double-click to add to the scene	Dubbelklicka för att lägga till i scenen
 Double-click to open	Dubbelklicka för att öppna
 Drag	Dra
 Drag Center	Dra från mitten
 Drag states here	Dra tillstånd hit
+Drag to move, right-click to remove	Dra för att flytta, högerklicka för att ta bort
 Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra för att vrida, rulla för att zooma
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
@@ -428,6 +434,7 @@ Following a path	Följer en väg
 Follows	Följer
 Follows smoothly	Följer mjukt
 Font	Typsnitt
+For scripts	För skript
 Forbidden	Förbjudet
 Force Continuous	Tvinga kontinuerlig
 Force Hide	Tvinga dold
@@ -636,6 +643,7 @@ Main menu	Huvudmeny
 Main scene	Huvudscen
 Make Static	Gör statisk
 Make states from its animations	Skapa tillstånd av animationerna
+Makes a terrain of three by three tiles from this one	Gör en terräng av tre gånger tre rutor från denna
 Map of animations	Karta över animationer
 Margin	Marginal
 Mass	Massa
@@ -712,6 +720,7 @@ None set	Ingen angiven
 Normal Buffer	Normalbuffer
 Not at all	Inte alls
 Nothing	Inget
+Nothing blocks	Inget blockerar
 Nothing closes this space in	Inget stänger det här utrymmet i
 Nothing is connected to this node's signals	Inget är anslutet till den här nodens signaler
 Nothing is selected	Inget är markerat
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	En pixel av det ritade, som en del a
 One raised to the other	Den ena upphöjd till den andra
 One shot	Engångs
 One way	Enkelriktad
+Only from above	Bara uppifrån
 Only rows of numbers have curves	Bara rader med tal har kurvor
 Only the view	Endast vyn
 Only this one	Bara denna
@@ -834,6 +844,7 @@ Push outwards	Knuff utåt
 Push sideways	Knuff åt sidan
 Put a piece in a cell of a 3D grid	Lägg en bit i en cell i ett 3D-rutnät
 Put a scene in the game	Lägg en scen i spelet
+Put a terrain in a cell	Lägg en terräng i en cell
 Put a tile in a layer	Lägg en kakel i ett lager
 Put it in the open scene	Lägg den i den öppna scenen
 Quad	Fyrhörning
@@ -1052,6 +1063,7 @@ Take it off the map	Ta bort från kartan
 Takes its colour	Tar dess färg
 Takes their place	Tar deras plats
 Tell whoever is connected	Berätta för den som är ansluten
+Terrain	Terräng
 Text	Text
 Texture	Textur
 That file is not in the project	Den filen finns inte i projektet
@@ -1060,6 +1072,7 @@ The angle of a direction	Vinkeln för en riktning
 The angle that has this cosine	Vinkeln med denna cosinus
 The angle that has this sine	Vinkeln med denna sinus
 The bus another one goes into	Bussen som en annan går in i
+The cell a place is in	Cellen som en plats är i
 The cosine	Cosinus
 The engine calls	Motorn anropar
 The exponential	Exponentialfunktionen
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Lagret har inga fler kakel
 The lesser	Den mindre
 The light it gives off	Ljuset den avger
 The light of what is drawn behind, at a place of the screen	Ljuset från det som är ritat bakom, på en plats på skärmen
+The lower half blocks	Nedre halvan blockerar
 The main scene is outside the project	Huvudscenen ligger utanför projektet
 The material’s own	Materialets egen
 The model's name cannot be used in a project	Modellens namn kan inte användas i ett projekt
+The name of the tile in a cell	Namnet på rutan i en cell
 The natural logarithm	Den naturliga logaritmen
 The navigation agent arrives	Navigeringsagenten anländer
 The nearest whole number	Det närmaste heltalet
@@ -1106,6 +1121,7 @@ The text of this field changes	Den här fältets text ändras
 The tile sheet is not loaded	Kakelbladet är inte laddat
 The tile sheet is smaller than one tile	Kakelbladet är mindre än ett kakel
 The tile sheet is too large to show	Kakelbladet är för stort för att visas
+The upper half blocks	Övre halvan blockerar
 The way it faces	Åt vilket håll den vetter
 The whole game goes in one file; nobody needs Orbe to play it.	Hela spelet ryms i en fil; ingen behöver Orbe för att spela det.
 The whole number above	Heltalet ovanför
@@ -1258,6 +1274,7 @@ Whether an action is held	Om en åtgärd hålls nedtryckt
 Whether an action was just pressed	Om en åtgärd just trycktes ned
 Whether an action was just released	Om en åtgärd just släpptes
 Whether the game is paused	Om spelet är pausat
+Whether the terrain goes on there	Om terrängen fortsätter där
 Whether there is a node there	Om det finns en nod där
 Which node	Vilken nod
 Which way the surface faces	Åt vilket håll ytan vetter
@@ -1322,6 +1339,7 @@ nodes	noder
 notes	anteckningar
 nothing is called "{}"	inget heter "{}"
 over	över
+per second	per sekund
 script is too large	skriptet är för stort
 script ran too long	Skriptet körde för länge
 string literal is too long	strängliteralen är för lång

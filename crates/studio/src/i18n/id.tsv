@@ -47,6 +47,8 @@ A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
 A script can call	Sebuah skrip dapat memanggil
 A setting that each node has in the inspector	Setelan yang dimiliki tiap node di inspektur
 A single program	Satu program
+A slope that goes down	Lereng turun
+A slope that goes up	Lereng naik
 A value arrives from another player	Nilai tiba dari pemain lain
 A value with a name	Nilai dengan nama
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Rata
 Align to Velocity	Rata dengan kecepatan
 All	Semua
 All at once	Sekaligus
+All of it blocks	Seluruhnya menghalangi
 Alpha	Alfa
 Alpha Edge Blend	Campuran tepi alfa
 Alpha Edge Clip	Potongan tepi alfa
@@ -134,6 +137,7 @@ Audio buses	Bus audio
 Auto	Otomatis
 Autoloads	Autoload
 Automatic	Otomatis
+Automatic edges	Tepi otomatis
 Autoplay	Putar otomatis
 Autostart	Mulai otomatis
 Back	Kembali
@@ -327,11 +331,13 @@ Dominant	Dominan
 Doppler	Doppler
 Dots	Titik
 Double-Sided	Dua sisi
+Double-click an edge to add a corner	Klik dua kali tepi untuk menambah sudut
 Double-click to add to the scene	Klik dua kali untuk menambahkan ke adegan
 Double-click to open	Klik dua kali untuk membuka
 Drag	Seret
 Drag Center	Seret Tengah
 Drag states here	Seret keadaan ke sini
+Drag to move, right-click to remove	Seret untuk memindah, klik kanan untuk menghapus
 Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret dengan tombol kanan untuk memutar, gulir untuk zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
@@ -428,6 +434,7 @@ Following a path	Mengikuti jalur
 Follows	Mengikuti
 Follows smoothly	Mengikuti dengan halus
 Font	Font
+For scripts	Untuk skrip
 Forbidden	Dilarang
 Force Continuous	Paksa kontinu
 Force Hide	Paksa sembunyikan
@@ -636,6 +643,7 @@ Main menu	Menu utama
 Main scene	Adegan utama
 Make Static	Jadikan statis
 Make states from its animations	Buat status dari animasinya
+Makes a terrain of three by three tiles from this one	Membuat medan dari tiga kali tiga ubin mulai dari ini
 Map of animations	Peta animasi
 Margin	Margin
 Mass	Massa
@@ -712,6 +720,7 @@ None set	Belum diatur
 Normal Buffer	Buffer normal
 Not at all	Tidak sama sekali
 Nothing	Tidak ada
+Nothing blocks	Tidak menghalangi
 Nothing closes this space in	Tidak ada yang menutup ruang ini
 Nothing is connected to this node's signals	Tidak ada yang terhubung ke sinyal node ini
 Nothing is selected	Tidak ada yang dipilih
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Satu piksel dari yang digambar, seba
 One raised to the other	Satu dipangkatkan yang lain
 One shot	Sekali jalan
 One way	Satu arah
+Only from above	Hanya dari atas
 Only rows of numbers have curves	Hanya baris angka yang memiliki kurva
 Only the view	Hanya tampilan
 Only this one	Hanya ini
@@ -834,6 +844,7 @@ Push outwards	Dorongan ke luar
 Push sideways	Dorongan ke samping
 Put a piece in a cell of a 3D grid	Taruh keping di sel kisi 3D
 Put a scene in the game	Taruh adegan di dalam game
+Put a terrain in a cell	Menaruh medan di sebuah sel
 Put a tile in a layer	Taruh tile di dalam lapisan
 Put it in the open scene	Taruh di adegan yang terbuka
 Quad	Quad
@@ -1052,6 +1063,7 @@ Take it off the map	Hapus dari peta
 Takes its colour	Ambil warnanya
 Takes their place	Menggantikannya
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
+Terrain	Medan
 Text	Teks
 Texture	Tekstur
 That file is not in the project	Berkas itu tidak ada di proyek
@@ -1060,6 +1072,7 @@ The angle of a direction	Sudut sebuah arah
 The angle that has this cosine	Sudut dengan kosinus ini
 The angle that has this sine	Sudut dengan sinus ini
 The bus another one goes into	Bus yang dimasuki bus lain
+The cell a place is in	Sel tempat suatu titik berada
 The cosine	Kosinus
 The engine calls	Mesin memanggil
 The exponential	Eksponensial
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Lapisan tidak memuat tile lagi
 The lesser	Yang lebih kecil
 The light it gives off	Cahaya yang dipancarkan
 The light of what is drawn behind, at a place of the screen	Cahaya dari yang digambar di belakang, pada suatu tempat di layar
+The lower half blocks	Separuh bawah menghalangi
 The main scene is outside the project	Adegan utama berada di luar proyek
 The material’s own	Milik material
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
+The name of the tile in a cell	Nama ubin di sebuah sel
 The natural logarithm	Logaritma natural
 The navigation agent arrives	Agen navigasi tiba
 The nearest whole number	Bilangan bulat terdekat
@@ -1106,6 +1121,7 @@ The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+The upper half blocks	Separuh atas menghalangi
 The way it faces	Arah hadapnya
 The whole game goes in one file; nobody needs Orbe to play it.	Seluruh permainan ada dalam satu berkas; tak ada yang perlu Orbe untuk memainkannya.
 The whole number above	Bilangan bulat di atasnya
@@ -1258,6 +1274,7 @@ Whether an action is held	Apakah sebuah aksi ditahan
 Whether an action was just pressed	Apakah sebuah aksi baru saja ditekan
 Whether an action was just released	Apakah sebuah aksi baru saja dilepas
 Whether the game is paused	Apakah permainan dijeda
+Whether the terrain goes on there	Apakah medan berlanjut ke sana
 Whether there is a node there	Apakah ada node di sana
 Which node	Node yang mana
 Which way the surface faces	Arah hadap permukaan
@@ -1322,6 +1339,7 @@ nodes	simpul
 notes	catatan
 nothing is called "{}"	tidak ada yang bernama "{}"
 over	lebih dari
+per second	per detik
 script is too large	skrip terlalu besar
 script ran too long	Skrip berjalan terlalu lama
 string literal is too long	literal string terlalu panjang

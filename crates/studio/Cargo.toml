@@ -28,6 +28,7 @@ orbe-core = { path = "../core" }
 orbe-math = { path = "../math" }
 orbe-paint = { path = "../paint" }
 orbe-particles = { path = "../particles" }
+orbe-physics = { path = "../physics" }
 orbe-scene = { path = "../scene" }
 orbe-tiles = { path = "../tiles" }
 orbe-classes = { path = "../classes" }

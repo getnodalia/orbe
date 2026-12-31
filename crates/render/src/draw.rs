@@ -8,6 +8,7 @@ use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
+use orbe_tiles::rules::Rules;
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -582,12 +583,13 @@ fn tile_items(
         return;
     }
     let tint = multiply(tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)), modulate);
+    let rules = Rules::of(tree, node);
     for ((x, y), (ax, ay)) in orbe_tiles::cells(tree, node) {
         let transposed = ax & orbe_tiles::TRANSPOSE != 0;
         let shape = match &texture {
             Some(t) => {
                 let (w, h) = (t.width() as f32, t.height() as f32);
-                let column = f32::from(ax & orbe_tiles::COLUMN);
+                let column = f32::from(rules.column((ax, ay), list.time));
                 let (u, v) = (column * size.x, f32::from(ay) * size.y);
                 if u + size.x > w || v + size.y > h {
                     continue;
@@ -685,7 +687,12 @@ pub fn build_draw_list(tree: &SceneTree) -> DrawList {
 /// Like [`build_draw_list`], and `Sprite2D` nodes whose `texture` property names an entry of
 /// `textures` are drawn too.
 pub fn build_draw_list_with(tree: &SceneTree, textures: &Textures) -> DrawList {
-    build_with_nodes(tree, textures).0
+    build_draw_list_at(tree, textures, 0.0)
+}
+
+/// Like [`build_draw_list_with`], `time` seconds after what moves by itself began.
+pub fn build_draw_list_at(tree: &SceneTree, textures: &Textures, time: f32) -> DrawList {
+    build_at(tree, textures, time).0
 }
 
 /// What a `Camera2D` at `origin` looks at: where smoothing has got it to while a game runs, moved
@@ -712,7 +719,14 @@ pub(crate) fn build_with_nodes(
     tree: &SceneTree,
     textures: &Textures,
 ) -> (DrawList, Vec<Handle<Node>>) {
-    let mut list = DrawList::default();
+    build_at(tree, textures, 0.0)
+}
+
+fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<Handle<Node>>) {
+    let mut list = DrawList {
+        time,
+        ..DrawList::default()
+    };
     let mut nodes: Vec<Handle<Node>> = Vec::new();
     let layout = orbe_ui::layout(tree);
     let mut popups = Vec::new();
@@ -1549,6 +1563,34 @@ mod tests {
         // Swapped, then mirrored left to right: that runs down the sheet.
         let turned = shown(1 | orbe_tiles::TRANSPOSE | orbe_tiles::FLIP_H);
         assert_eq!(turned, ([0.5, 1.0, 1.0, 0.0], Vec2::new(0.0, 1.0)));
+    }
+
+    #[test]
+    fn a_tile_with_frames_goes_along_the_sheet() {
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let map = t.add_child(t.root(), "Map", "TileMapLayer").unwrap();
+        let mut rules = Rules::default();
+        rules.change((0, 0), |r| (r.frames, r.rate) = (2, 4.0));
+        for (key, v) in [
+            ("texture", Variant::from("sheet.png")),
+            ("cells", Variant::Array([0; 4].map(Variant::Int).to_vec())),
+            (orbe_tiles::rules::RULES, rules.encode().unwrap()),
+        ] {
+            t.set_property(map, key, v).unwrap();
+        }
+        let mut textures = Textures::new();
+        textures.insert(
+            "sheet.png",
+            Texture::from_rgba8(32, 16, &[255; 32 * 16 * 4]).unwrap(),
+        );
+        let left = |time| {
+            let list = build_draw_list_at(&t, &textures, time);
+            match &list.items[0].shape {
+                Shape::Sprite { uv, .. } => uv[0],
+                other => panic!("{other:?}"),
+            }
+        };
+        assert_eq!([0.0, 0.3, 0.6].map(left), [0.0, 0.5, 0.0]);
     }
 
     #[test]

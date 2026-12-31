@@ -47,6 +47,8 @@ A scene cannot hold itself	En scene kan ikke indeholde sig selv
 A script can call	Et script kan kalde
 A setting that each node has in the inspector	En indstilling, som hver node har i inspektøren
 A single program	Et enkelt program
+A slope that goes down	En skråning ned
+A slope that goes up	En skråning op
 A value arrives from another player	En værdi ankommer fra en anden spiller
 A value with a name	En værdi med et navn
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Justér
 Align to Velocity	Justér efter hastighed
 All	Alle
 All at once	Alle på én gang
+All of it blocks	Hele feltet spærrer
 Alpha	Alfa
 Alpha Edge Blend	Alfa-kantblanding
 Alpha Edge Clip	Alfa-kantklipning
@@ -134,6 +137,7 @@ Audio buses	Lydbusser
 Auto	Auto
 Autoloads	Autoloads
 Automatic	Automatisk
+Automatic edges	Auto-kanter
 Autoplay	Automatisk afspilning
 Autostart	Automatisk start
 Back	Tilbage
@@ -327,11 +331,13 @@ Dominant	Dominerende
 Doppler	Doppler
 Dots	Prikker
 Double-Sided	Dobbeltsidet
+Double-click an edge to add a corner	Dobbeltklik på en kant for at tilføje et hjørne
 Double-click to add to the scene	Dobbeltklik for at tilføje til scenen
 Double-click to open	Dobbeltklik for at åbne
 Drag	Træk
 Drag Center	Træk midten
 Drag states here	Træk tilstande hertil
+Drag to move, right-click to remove	Træk for at flytte, højreklik for at fjerne
 Drag to paint, right-drag to turn, scroll to zoom	Træk for at male, højretræk for at dreje, rul for at zoome
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Træk for at dreje, Shift-træk for at flytte, Ctrl-træk for at vælge, rul for at zoome
 Drags sideways	Trækker sidelæns
@@ -428,6 +434,7 @@ Following a path	Følger en sti
 Follows	Følger
 Follows smoothly	Følger glat
 Font	Skrifttype
+For scripts	Til scripts
 Forbidden	Forbudt
 Force Continuous	Tving kontinuerlig
 Force Hide	Tving skjul
@@ -636,6 +643,7 @@ Main menu	Hovedmenu
 Main scene	Hovedscene
 Make Static	Gør statisk
 Make states from its animations	Lav tilstande af animationerne
+Makes a terrain of three by three tiles from this one	Laver et terræn af tre gange tre felter fra dette
 Map of animations	Kort over animationer
 Margin	Margen
 Mass	Masse
@@ -712,6 +720,7 @@ None set	Ingen angivet
 Normal Buffer	Normalbuffer
 Not at all	Slet ikke
 Nothing	Intet
+Nothing blocks	Intet spærrer
 Nothing closes this space in	Intet lukker dette rum
 Nothing is connected to this node's signals	Intet er forbundet til denne nodes signaler
 Nothing is selected	Intet er valgt
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Én pixel af det tegnede, som en del
 One raised to the other	Den ene opløftet i den anden
 One shot	Enkelt
 One way	Envejs
+Only from above	Kun oppefra
 Only rows of numbers have curves	Kun rækker med tal har kurver
 Only the view	Kun visningen
 Only this one	Kun denne
@@ -834,6 +844,7 @@ Push outwards	Skub udad
 Push sideways	Skub sidelæns
 Put a piece in a cell of a 3D grid	Læg en brik i en celle i et 3D-gitter
 Put a scene in the game	Sæt en scene ind i spillet
+Put a terrain in a cell	Læg et terræn i en celle
 Put a tile in a layer	Læg en flise i et lag
 Put it in the open scene	Læg den i den åbne scene
 Quad	Kvadrat
@@ -1052,6 +1063,7 @@ Take it off the map	Fjern fra kortet
 Takes its colour	Tager dens farve
 Takes their place	Tager deres plads
 Tell whoever is connected	Fortæl alle, der er forbundet
+Terrain	Terræn
 Text	Tekst
 Texture	Tekstur
 That file is not in the project	Den fil er ikke i projektet
@@ -1060,6 +1072,7 @@ The angle of a direction	Vinklen af en retning
 The angle that has this cosine	Vinklen med denne cosinus
 The angle that has this sine	Vinklen med denne sinus
 The bus another one goes into	Bussen, som en anden går ind i
+The cell a place is in	Cellen, et sted er i
 The cosine	Cosinus
 The engine calls	Motoren kalder
 The exponential	Eksponentialfunktionen
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Laget har ikke flere fliser
 The lesser	Den mindste
 The light it gives off	Lyset den udsender
 The light of what is drawn behind, at a place of the screen	Lyset af det, der er tegnet bagved, på et sted på skærmen
+The lower half blocks	Nederste halvdel spærrer
 The main scene is outside the project	Hovedscenen ligger uden for projektet
 The material’s own	Materialets eget
 The model's name cannot be used in a project	Modellens navn kan ikke bruges i et projekt
+The name of the tile in a cell	Navnet på feltet i en celle
 The natural logarithm	Den naturlige logaritme
 The navigation agent arrives	Navigationsagenten ankommer
 The nearest whole number	Det nærmeste hele tal
@@ -1106,6 +1121,7 @@ The text of this field changes	Teksten i dette felt ændres
 The tile sheet is not loaded	Flisearket er ikke indlæst
 The tile sheet is smaller than one tile	Flisearket er mindre end én flise
 The tile sheet is too large to show	Flisearket er for stort til at vise
+The upper half blocks	Øverste halvdel spærrer
 The way it faces	Hvilken vej den vender
 The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i én fil; ingen behøver Orbe for at spille det.
 The whole number above	Det hele tal over
@@ -1258,6 +1274,7 @@ Whether an action is held	Om en handling holdes nede
 Whether an action was just pressed	Om en handling lige er trykket
 Whether an action was just released	Om en handling lige er sluppet
 Whether the game is paused	Om spillet er sat på pause
+Whether the terrain goes on there	Om terrænet fortsætter der
 Whether there is a node there	Om der er en node dér
 Which node	Hvilken node
 Which way the surface faces	Hvilken vej overfladen vender
@@ -1322,6 +1339,7 @@ nodes	noder
 notes	noter
 nothing is called "{}"	intet hedder "{}"
 over	over
+per second	pr. sekund
 script is too large	script er for stort
 script ran too long	Scriptet kørte for længe
 string literal is too long	strengliteral er for lang

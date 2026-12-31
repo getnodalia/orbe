@@ -47,6 +47,8 @@ A scene cannot hold itself	Una scena non può contenere sé stessa
 A script can call	Uno script può chiamare
 A setting that each node has in the inspector	Un’impostazione che ogni nodo ha nell’ispettore
 A single program	Un solo programma
+A slope that goes down	Una discesa
+A slope that goes up	Una salita
 A value arrives from another player	Arriva un valore da un altro giocatore
 A value with a name	Un valore con un nome
 ACES	ACES
@@ -81,6 +83,7 @@ Align	Allinea
 Align to Velocity	Allinea alla velocità
 All	Tutti
 All at once	Tutti insieme
+All of it blocks	Blocca tutta
 Alpha	Alfa
 Alpha Edge Blend	Fusione bordo alfa
 Alpha Edge Clip	Ritaglio bordo alfa
@@ -134,6 +137,7 @@ Audio buses	Bus audio
 Auto	Automatico
 Autoloads	Autoload
 Automatic	Automatico
+Automatic edges	Bordi auto
 Autoplay	Riproduzione automatica
 Autostart	Avvio automatico
 Back	Indietro
@@ -327,11 +331,13 @@ Dominant	Dominante
 Doppler	Doppler
 Dots	Punti
 Double-Sided	Doppia faccia
+Double-click an edge to add a corner	Doppio clic su un bordo per aggiungere un angolo
 Double-click to add to the scene	Doppio clic per aggiungere alla scena
 Double-click to open	Doppio clic per aprire
 Drag	Trascina
 Drag Center	Trascina centro
 Drag states here	Trascina qui gli stati
+Drag to move, right-click to remove	Trascina per spostare, clic destro per togliere
 Drag to paint, right-drag to turn, scroll to zoom	Trascina per dipingere, con il tasto destro per ruotare, scorri per lo zoom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trascina per ruotare, Maiusc+trascina per spostare, Ctrl+trascina per scegliere, rotella per ingrandire
 Drags sideways	Trascina lateralmente
@@ -428,6 +434,7 @@ Following a path	Segue un percorso
 Follows	Segue
 Follows smoothly	Segue in modo fluido
 Font	Carattere
+For scripts	Per gli script
 Forbidden	Vietato
 Force Continuous	Forza continuo
 Force Hide	Forza nascondi
@@ -636,6 +643,7 @@ Main menu	Menu principale
 Main scene	Scena principale
 Make Static	Rendi statico
 Make states from its animations	Crea stati dalle sue animazioni
+Makes a terrain of three by three tiles from this one	Fa un terreno con tre tessere per tre a partire da questa
 Map of animations	Mappa delle animazioni
 Margin	Margine
 Mass	Massa
@@ -712,6 +720,7 @@ None set	Nessuno impostato
 Normal Buffer	Buffer delle normali
 Not at all	Per niente
 Nothing	Niente
+Nothing blocks	Non blocca
 Nothing closes this space in	Niente chiude questo spazio
 Nothing is connected to this node's signals	Nulla è collegato ai segnali di questo nodo
 Nothing is selected	Nulla è selezionato
@@ -739,6 +748,7 @@ One pixel of what is drawn, as a part of uv	Un pixel di ciò che è disegnato, c
 One raised to the other	Uno elevato all’altro
 One shot	Colpo singolo
 One way	Senso unico
+Only from above	Solo dall’alto
 Only rows of numbers have curves	Solo le righe di numeri hanno curve
 Only the view	Solo la vista
 Only this one	Solo questo
@@ -834,6 +844,7 @@ Push outwards	Spinta verso l’esterno
 Push sideways	Spinta laterale
 Put a piece in a cell of a 3D grid	Mette un pezzo in una cella di una griglia 3D
 Put a scene in the game	Inserisci una scena nel gioco
+Put a terrain in a cell	Mettere un terreno in una casella
 Put a tile in a layer	Inserisci un tile in un livello
 Put it in the open scene	Mettilo nella scena aperta
 Quad	Quad
@@ -1052,6 +1063,7 @@ Take it off the map	Togli dalla mappa
 Takes its colour	Prende il colore
 Takes their place	Le sostituisce
 Tell whoever is connected	Avvisa chi è collegato
+Terrain	Terreno
 Text	Testo
 Texture	Texture
 That file is not in the project	Quel file non è nel progetto
@@ -1060,6 +1072,7 @@ The angle of a direction	L’angolo di una direzione
 The angle that has this cosine	L’angolo che ha questo coseno
 The angle that has this sine	L’angolo che ha questo seno
 The bus another one goes into	Il bus in cui va un altro
+The cell a place is in	La casella in cui si trova un punto
 The cosine	Il coseno
 The engine calls	Il motore chiama
 The exponential	L’esponenziale
@@ -1077,9 +1090,11 @@ The layer holds no more tiles	Il livello non contiene altri tile
 The lesser	Il minore
 The light it gives off	La luce che emette
 The light of what is drawn behind, at a place of the screen	La luce di ciò che è disegnato dietro, in un punto dello schermo
+The lower half blocks	Blocca la metà inferiore
 The main scene is outside the project	La scena principale è fuori dal progetto
 The material’s own	Quella del materiale
 The model's name cannot be used in a project	Il nome del modello non può essere usato in un progetto
+The name of the tile in a cell	Il nome della tessera di una casella
 The natural logarithm	Il logaritmo naturale
 The navigation agent arrives	L'agente di navigazione arriva
 The nearest whole number	Il numero intero più vicino
@@ -1106,6 +1121,7 @@ The text of this field changes	Il testo di questo campo cambia
 The tile sheet is not loaded	Il foglio di tile non è caricato
 The tile sheet is smaller than one tile	Il foglio di tile è più piccolo di un tile
 The tile sheet is too large to show	Il foglio di tile è troppo grande per essere mostrato
+The upper half blocks	Blocca la metà superiore
 The way it faces	Dove guarda
 The whole game goes in one file; nobody needs Orbe to play it.	Tutto il gioco sta in un file; a nessuno serve Orbe per giocarci.
 The whole number above	Il numero intero sopra
@@ -1258,6 +1274,7 @@ Whether an action is held	Se un'azione è tenuta premuta
 Whether an action was just pressed	Se un'azione è appena stata premuta
 Whether an action was just released	Se un'azione è appena stata rilasciata
 Whether the game is paused	Se il gioco è in pausa
+Whether the terrain goes on there	Se il terreno continua di là
 Whether there is a node there	Se c'è un nodo lì
 Which node	Quale nodo
 Which way the surface faces	Dove guarda la superficie
@@ -1322,6 +1339,7 @@ nodes	nodi
 notes	note
 nothing is called "{}"	niente si chiama "{}"
 over	più di
+per second	al secondo
 script is too large	script troppo grande
 script ran too long	Lo script è durato troppo
 string literal is too long	letterale stringa troppo lungo

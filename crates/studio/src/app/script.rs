@@ -111,6 +111,9 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "Put a piece in a cell of a 3D grid",
     ),
     ("get_cell(path, cell)", "What is in a cell"),
+    ("cell_name(path, cell)", "The name of the tile in a cell"),
+    ("cell_at(path, place)", "The cell a place is in"),
+    ("set_land(path, cell, terrain)", "Put a terrain in a cell"),
     ("time()", "Seconds since the game began"),
     ("play_sound(path, seconds)", "Start a sound, fading in"),
     ("stop_sound(path, seconds)", "Stop a sound, fading out"),
@@ -625,6 +628,8 @@ const NODES: usize = 512;
 /// The calls whose first argument is the path of a node.
 const TAKE_PATHS: &[&str] = &[
     "apply_impulse",
+    "cell_at",
+    "cell_name",
     "connect",
     "destroy",
     "disconnect",
@@ -635,6 +640,7 @@ const TAKE_PATHS: &[&str] = &[
     "send",
     "set",
     "set_cell",
+    "set_land",
     "tween",
 ];
 
