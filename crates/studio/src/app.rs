@@ -2465,9 +2465,14 @@ impl Studio {
             .show(ui, |ui| {
                 // These are about a bone of what they hang from.
                 let holds = match node.kind() {
-                    "BoneAttachment3D" | reach::LIMB | reach::LOOK => node.parent().unwrap_or(h),
-                    _ => h,
+                    "BoneAttachment3D" | reach::LIMB | reach::LOOK | reach::SWING => node.parent(),
+                    kind if orbe_render3d::is_guard(kind) => {
+                        let spring = node.parent().and_then(|p| tree.node(p));
+                        spring.and_then(Node::parent)
+                    }
+                    _ => None,
                 };
+                let holds = holds.unwrap_or(h);
                 let file = match tree.property(holds, "mesh") {
                     Some(Variant::Str(path)) => path.as_str(),
                     _ => "",
@@ -2960,7 +2965,11 @@ impl Studio {
                             self.space_scene = Some((
                                 (revision, generation),
                                 orbe_render3d::build_scene3d_with(tree, self.assets.models()),
-                                guides3d::guides(tree),
+                                [
+                                    guides3d::guides(tree),
+                                    guides3d::guards(tree, self.assets.models()),
+                                ]
+                                .concat(),
                             ));
                         }
                     }

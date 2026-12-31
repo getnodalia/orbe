@@ -481,7 +481,25 @@ pub fn advance_model(
 ) -> (bool, bool) {
     states::step(tree, h, dt, &clips.lengths);
     let over = play_over(tree, h, dt, &clips.lengths);
+    let children = tree
+        .node(h)
+        .map_or_else(Vec::new, |n| n.children().to_vec());
+    for c in children {
+        swing(tree, c, dt);
+    }
     (play_model(tree, h, dt, clips), over)
+}
+
+/// The time a `SpringBoneSimulator3D` has been moving, written by the runtime.
+pub const SWING_CLOCK: &str = "spring_time";
+/// The node that lets the bones of a model swing.
+pub const SWING: &str = "SpringBoneSimulator3D";
+
+fn swing(tree: &mut SceneTree, h: Handle<Node>, dt: f64) {
+    if tree.node(h).is_some_and(|n| n.kind() == SWING) {
+        let time = number(tree, h, SWING_CLOCK, 0.0) + dt;
+        let _ = tree.set_property(h, SWING_CLOCK, Variant::Float(time));
+    }
 }
 
 /// Notices a newly named animation and, with `model_blend`, lets it take over gradually: the one
@@ -555,6 +573,10 @@ pub(crate) fn step(
                     finished.push((h, "_layer_finished"));
                 }
                 play_model(tree, h, dt, clips).then_some("_animation_finished")
+            }
+            Some(SWING) => {
+                swing(tree, h, dt);
+                None
             }
             Some(CAMERA) => {
                 let half = view.map(|(least, most)| (most - least) * 0.5);
@@ -1267,6 +1289,19 @@ mod tests {
             panic!("it has not moved")
         };
         assert!(at.y < -0.3, "{at:?}");
+    }
+
+    #[test]
+    fn hair_has_a_clock_that_goes_on_with_the_game() {
+        let mut t = SceneTree::new("Root", "Node3D").unwrap();
+        let model = t.add_child(t.root(), "M", "MeshInstance3D").unwrap();
+        let hair = t.add_child(model, "Hair", SWING).unwrap();
+        let clock = |t: &SceneTree| number(t, hair, SWING_CLOCK, -1.0);
+        step_with(&mut t, 0.25);
+        assert!((clock(&t) - 0.25).abs() < 1e-9);
+        // An editor moves the hair with its model.
+        advance_model(&mut t, model, 0.25, &ModelClips::default());
+        assert!((clock(&t) - 0.5).abs() < 1e-9);
     }
 
     #[test]

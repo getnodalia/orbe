@@ -93,6 +93,10 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         "ReflectionProbe" | "LookAtModifier3D" => "view",
         "BoneAttachment3D" => "pin",
         "TwoBoneIK3D" => "polyline",
+        "SpringBoneSimulator3D" => "spline",
+        "SpringBoneCollisionSphere3D"
+        | "SpringBoneCollisionCapsule3D"
+        | "SpringBoneCollisionPlane3D" => "boundary",
         "DirectionalLight3D" => "sun",
         "LightOccluder2D" => "square",
         _ if kind.contains("Particles") => "sparkle",

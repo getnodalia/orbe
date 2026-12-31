@@ -156,6 +156,14 @@ const LOOK: &[Prop] = &[
     one("look_bones", PropKind::Int, "2"),
 ];
 
+const SWING: &[Prop] = &[
+    one("bone_name", PropKind::Str, "\"\""),
+    one("spring_pace", PropKind::Float, "2.0"),
+    one("spring_damping", PropKind::Float, "0.3"),
+    one("spring_gravity", PropKind::Float, "4.0"),
+    one("spring_radius", PropKind::Float, "0.02"),
+];
+
 /// The properties Orbe adds to a class that the table, a record of the scene format, does not have.
 pub fn extras(name: &str) -> &'static [Prop] {
     match name {
@@ -163,6 +171,7 @@ pub fn extras(name: &str) -> &'static [Prop] {
         "LookAtModifier3D" => LOOK,
         "MultiMeshInstance2D" => INSTANCES_2D,
         "MultiMeshInstance3D" => INSTANCES_3D,
+        "SpringBoneSimulator3D" => SWING,
         "TwoBoneIK3D" => LIMB,
         _ => &[],
     }

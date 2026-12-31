@@ -8,7 +8,7 @@ use orbe_collision::space::{
 };
 use orbe_core::{Handle, Variant};
 use orbe_math::{Mat4, Vec3};
-use orbe_render3d::Camera3d;
+use orbe_render3d::{Camera3d, Models};
 use orbe_scene::{Node, SceneTree};
 
 /// Most nodes that get a guide, and most lines all of them have together.
@@ -273,6 +273,39 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
         }
     }
     out
+}
+
+/// The guides of what keeps hair and tails out of the bodies, drawn where the bones are.
+pub fn guards(tree: &SceneTree, models: &Models) -> Vec<Guide> {
+    let guard = |(h, world): (Handle<Node>, Mat4)| {
+        let kind = tree.node(h)?.kind();
+        let number = |key: &str, or: f32| match tree.property(h, key) {
+            Some(Variant::Float(v)) => *v as f32,
+            Some(Variant::Int(v)) => *v as f32,
+            _ => or,
+        };
+        let radius = number("radius", 0.1).max(0.0);
+        let figure = if kind.contains("Sphere") {
+            Figure::Sphere { radius }
+        } else if kind.contains("Capsule") {
+            let half = (number("height", 0.5) / 2.0 - radius).max(0.0);
+            Figure::Capsule { radius, half }
+        } else {
+            let half = Vec3::new(0.3, 0.0, 0.3);
+            Figure::Box { half }
+        };
+        Some(Guide {
+            node: h,
+            owner: h,
+            look: Looks::Sign {
+                at: world.transform_point(Vec3::ZERO),
+                kind: kind.to_string(),
+                reach: placed(&figure, world),
+            },
+        })
+    };
+    let all = orbe_render3d::guards(tree, models);
+    all.into_iter().filter_map(guard).take(MAX_GUIDES).collect()
 }
 
 /// The ends of all the lines of `guides`, to put the camera where they are seen.

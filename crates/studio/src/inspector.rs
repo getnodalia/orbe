@@ -942,7 +942,6 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Bone",
             specs: vec![spec("bone_name", "Follows", Field::Bone, none())],
         }),
-        crate::reach::LIMB | crate::reach::LOOK => out.extend(crate::reach::section(kind)),
         "Camera3D" => out.push(Section {
             title: "Camera",
             specs: vec![
@@ -1074,7 +1073,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec("autostart", "Autostart", Field::Bool, Variant::Bool(false)),
             ],
         }),
-        _ => {}
+        _ => out.extend(crate::reach::section(kind)),
     }
     if root && space {
         out.push(Section {

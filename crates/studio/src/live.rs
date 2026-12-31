@@ -7,7 +7,9 @@ use std::time::Duration;
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Mat4;
-use orbe_runtime::{ClipLengths, ModelClips, States, MODEL_CLOCK, STATE, STATES};
+use orbe_runtime::{
+    ClipLengths, ModelClips, States, MODEL_CLOCK, STATE, STATES, SWING, SWING_CLOCK,
+};
 use orbe_scene::{Node, SceneTree};
 
 /// The properties a running emitter keeps, which are not of the scene.
@@ -64,11 +66,34 @@ fn is_emitter(tree: &SceneTree, h: Handle<Node>) -> bool {
         .is_some_and(|n| orbe_particles::is_2d(n.kind()) || orbe_particles::is_3d(n.kind()))
 }
 
-/// Whether `h` is a model with an animation to show.
+/// The nodes that let bones of the model `h` swing.
+fn springs(tree: &SceneTree, h: Handle<Node>) -> impl Iterator<Item = Handle<Node>> + '_ {
+    let children = tree.node(h).map_or(&[][..], Node::children).iter();
+    let swings = |c: &Handle<Node>| tree.node(*c).is_some_and(|n| n.kind() == SWING);
+    children.copied().filter(swings)
+}
+
+/// Whether `h` is a model with an animation or hair to show.
 fn moves(tree: &SceneTree, h: Handle<Node>) -> bool {
     let named = |key: &str| matches!(tree.property(h, key), Some(Variant::Str(s)) if !s.is_empty());
     tree.node(h).is_some_and(|n| n.kind() == "MeshInstance3D")
-        && (named("model_animation") || named("model_over") || States::of(tree, h).is_some())
+        && (named("model_animation")
+            || named("model_over")
+            || States::of(tree, h).is_some()
+            || springs(tree, h).next().is_some())
+}
+
+/// The model whose bones the node `h` moves, or the node itself.
+fn moved_by(tree: &SceneTree, h: Handle<Node>) -> Handle<Node> {
+    let mut at = h;
+    while let Some(node) = tree
+        .node(at)
+        .filter(|n| crate::reach::section(n.kind()).is_some())
+    {
+        let Some(up) = node.parent() else { break };
+        at = up;
+    }
+    at
 }
 
 fn placed(tree: &SceneTree, h: Handle<Node>) -> Mat4 {
@@ -117,7 +142,9 @@ impl Live {
         clips: &dyn Fn() -> ClipLengths,
         now: f64,
     ) -> Option<Rc<SceneTree>> {
-        let picked = picked.filter(|h| moves(tree, *h));
+        let picked = picked
+            .map(|h| moved_by(tree, h))
+            .filter(|h| moves(tree, *h));
         let of = (of.0, of.1, picked);
         if self.of != Some(of) || self.state.as_deref() != state {
             self.of = Some(of);
@@ -201,6 +228,16 @@ impl Live {
                 if let Some(v) = there.and_then(|(b, there)| b.property(there, key)) {
                     let _ = copy.set_property(h, key, v.clone());
                 }
+            }
+        }
+        // Hair goes on from how it was.
+        for h in picked.map_or_else(Vec::new, |h| springs(tree, h).collect()) {
+            let time = before.as_ref().and_then(|b| {
+                let there = b.find(b.root(), &tree.path_of(h)?)?;
+                b.property(there, SWING_CLOCK).cloned()
+            });
+            if let Some(time) = time {
+                let _ = copy.set_property(h, SWING_CLOCK, time);
             }
         }
         for h in &self.emitters {
@@ -453,5 +490,24 @@ mod tests {
             panic!("no path");
         };
         assert!(places.len() > 1);
+    }
+
+    #[test]
+    fn hair_swings_while_it_or_its_model_is_picked_and_goes_on_after_a_change() {
+        let (t, model) = scene("MeshInstance3D");
+        let mut t = t;
+        let hair = t.add_child(model, "Hair", SWING).unwrap();
+        let ball = t.add_child(hair, "Ball", "SpringBoneCollisionSphere3D");
+        let mut live = Live::default();
+        let mut see = |t: &SceneTree, of, picked, now| {
+            let shown = (Some(picked), None, &[][..]);
+            let now = live.at(t, of, shown, &ClipLengths::new, now).unwrap();
+            now.property(hair, SWING_CLOCK).cloned()
+        };
+        assert_eq!(see(&t, (1, 0), ball.unwrap(), 0.0), None);
+        let half = Some(Variant::Float(0.05));
+        assert_eq!(see(&t, (1, 0), hair, 0.05), half);
+        assert_eq!(see(&t, (2, 0), model, 0.05), half);
+        assert_eq!(t.property(hair, SWING_CLOCK), None);
     }
 }

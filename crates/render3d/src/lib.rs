@@ -43,6 +43,7 @@ mod shadow;
 mod shape;
 mod skylight;
 mod soft;
+mod spring;
 
 pub use contact::view_projection;
 pub use environment::{
@@ -66,3 +67,4 @@ pub use scene::{
     Camera3d, Facing, Material, Object, Scene3d, MAX_OBJECTS,
 };
 pub use skylight::{SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
+pub use spring::{guards, is_guard};

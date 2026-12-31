@@ -2,11 +2,12 @@
 //! The nodes under a model that move its bones on top of what its animations do: `TwoBoneIK3D`
 //! takes a hand to a node or a foot to the ground, and `LookAtModifier3D` turns a head to a node.
 //!
-//! Everything is worked out from the scene as it stands, with nothing kept from one picture to the
-//! next, so the editor shows what the game does.
+//! These are worked out from the scene as it stands, with nothing kept from one picture to the
+//! next, so the editor shows what the game does. The bones that swing come last (`spring`).
 
 use crate::land::Land;
 use crate::scene::{bone_place, float, string_of};
+use crate::spring::{Body, SWING};
 use crate::{Model3d, Models};
 use orbe_collision::space::local_transform;
 use orbe_core::{Handle, Variant};
@@ -49,7 +50,7 @@ fn amount(tree: &SceneTree, h: Handle<Node>) -> f32 {
 fn movers(tree: &SceneTree, h: Handle<Node>, rig: &Rig) -> Vec<(Handle<Node>, usize, f32)> {
     let children = tree.node(h).map_or(&[][..], Node::children);
     let all = children.iter().filter_map(|&c| {
-        let share = matches!(tree.node(c)?.kind(), LIMB | LOOK).then(|| amount(tree, c))?;
+        let share = matches!(tree.node(c)?.kind(), LIMB | LOOK | SWING).then(|| amount(tree, c))?;
         let bone = rig.node_named(string_of(tree, c, "bone_name")?)?;
         (share > 0.0).then_some((c, bone, share))
     });
@@ -359,20 +360,31 @@ pub(crate) fn pose(
     if !feet.is_empty() {
         posed.stand(&feet);
     }
+    let kind = |h| tree.node(h).map(Node::kind);
+    let (swings, rest): (Vec<_>, Vec<_>) = rest.into_iter().partition(|m| kind(m.0) == Some(SWING));
     for (h, bone, share) in rest {
         posed.obey(h, bone, share);
+    }
+    let body = Body {
+        tree,
+        rig: &model.rig,
+        out: posed.out,
+        back: posed.back,
+    };
+    for swing in swings {
+        body.swing(&models.swings, &mut posed.worlds, swing);
     }
     Some(posed.worlds)
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::build_scene3d_with;
 
     /// Hips at 1, two legs of two bones with their feet at 0.1, a head at 1.6 and an arm.
     const BODY: &str = r#"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[
-      {"name":"hips","mesh":0,"translation":[0,1,0],"children":[1,4,7,8]},
+      {"name":"hips","mesh":0,"translation":[0,1,0],"children":[1,4,7,8,11]},
       {"name":"thigh.L","translation":[0.2,0,0],"children":[2]},
       {"name":"shin.L","translation":[0,-0.45,0.02],"children":[3]},
       {"name":"foot.L","translation":[0,-0.45,-0.02]},
@@ -382,7 +394,10 @@ mod tests {
       {"name":"head","translation":[0,0.6,0]},
       {"name":"arm","translation":[0.2,0.4,0],"children":[9]},
       {"name":"forearm","translation":[0.3,0,0],"children":[10]},
-      {"name":"hand","translation":[0.3,0,0]}],
+      {"name":"hand","translation":[0.3,0,0]},
+      {"name":"tail","translation":[0,0,-0.1],"children":[12]},
+      {"name":"tail.1","translation":[0,-0.2,0],"children":[13]},
+      {"name":"tail.2","translation":[0,-0.2,0]}],
       "meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}],
       "buffers":[{"byteLength":36,"uri":"data:application/octet-stream;base64,AAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgD8AAAAA"}],
       "bufferViews":[{"buffer":0,"byteLength":36}],
@@ -392,25 +407,25 @@ mod tests {
       "animations":[{"name":"still","samplers":[{"input":1,"output":2}],
         "channels":[{"sampler":0,"target":{"node":10,"path":"translation"}}]}]}"#;
 
-    fn set(t: &mut SceneTree, h: Handle<Node>, all: &[(&str, Variant)]) {
+    pub(crate) fn set(t: &mut SceneTree, h: Handle<Node>, all: &[(&str, Variant)]) {
         for (key, value) in all {
             t.set_property(h, key, value.clone()).unwrap();
         }
     }
 
-    fn vec(x: f32, y: f32, z: f32) -> Variant {
+    pub(crate) fn vec(x: f32, y: f32, z: f32) -> Variant {
         Variant::Vec3(Vec3::new(x, y, z))
     }
 
     /// The body on a floor whose top is at 0, with a cube held by each bone asked for.
-    struct Set {
-        tree: SceneTree,
-        models: Models,
-        body: Handle<Node>,
+    pub(crate) struct Set {
+        pub tree: SceneTree,
+        pub models: Models,
+        pub body: Handle<Node>,
     }
 
     impl Set {
-        fn new() -> Set {
+        pub fn new() -> Set {
             let mut tree = SceneTree::new("Root", "Node3D").unwrap();
             let root = tree.root();
             let body = tree.add_child(root, "Body", "MeshInstance3D").unwrap();
@@ -433,7 +448,7 @@ mod tests {
             h
         }
 
-        fn under(&mut self, name: &str, kind: &str, all: &[(&str, Variant)]) -> Handle<Node> {
+        pub fn under(&mut self, name: &str, kind: &str, all: &[(&str, Variant)]) -> Handle<Node> {
             let h = self.tree.add_child(self.body, name, kind).unwrap();
             set(&mut self.tree, h, all);
             h
@@ -446,7 +461,7 @@ mod tests {
             }
         }
 
-        fn bone(&mut self, name: &str) -> Mat4 {
+        pub fn bone(&mut self, name: &str) -> Mat4 {
             let held = self.under("Probe", "BoneAttachment3D", &[("bone_name", name.into())]);
             let thing = self.tree.add_child(held, "Thing", "MeshInstance3D");
             let thing = thing.unwrap();
@@ -458,7 +473,7 @@ mod tests {
             world
         }
 
-        fn at(&mut self, name: &str) -> Vec3 {
+        pub fn at(&mut self, name: &str) -> Vec3 {
             self.bone(name).transform_point(Vec3::ZERO)
         }
     }

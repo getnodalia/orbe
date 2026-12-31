@@ -101,6 +101,47 @@ impl Rig {
         }
     }
 
+    /// Turns the node `n`, and all that hangs from it, from the way `from` to the way `to`.
+    pub fn swing(&self, worlds: &mut [Mat4], n: usize, from: Vec3, to: Vec3) {
+        if let Some(at) = worlds.get(n).map(|w| w.transform_point(Vec3::ZERO)) {
+            self.carry(worlds, n, about(at, arc(from, to), at));
+        }
+    }
+
+    /// The node `top` and all that hangs from it, each before what it carries, with where it ends
+    /// in its own space: the middle of the bones it carries, or as far on as it is from the one
+    /// that carries it.
+    pub fn ends_from(&self, top: usize) -> Vec<(usize, Vec3)> {
+        let rest = self.rest_worlds();
+        let at = |n: usize| rest.get(n).map(|w| w.transform_point(Vec3::ZERO));
+        let mut held = vec![false; rest.len()];
+        let mut sums = vec![(Vec3::ZERO, 0.0_f32); rest.len()];
+        let mut all = Vec::new();
+        for &n in &self.order {
+            let up = self.up(n);
+            let hangs = up.and_then(|p| held.get(p)).copied() == Some(true);
+            if let (true, Some(up), Some(at)) = (hangs, up, at(n)) {
+                if let Some(sum) = sums.get_mut(up) {
+                    *sum = (sum.0 + at, sum.1 + 1.0);
+                }
+            }
+            if let (true, Some(held)) = (hangs || n == top, held.get_mut(n)) {
+                *held = true;
+                all.push(n);
+            }
+        }
+        let end = |n: usize| {
+            let own = at(n)?;
+            let end = match sums.get(n) {
+                Some((sum, count)) if *count > 0.0 => *sum * (1.0 / count),
+                _ => own + own - at(self.up(n)?)?,
+            };
+            let end = rest.get(n)?.inverse()?.transform_point(end);
+            (end.is_finite() && (end.length() > 1e-6)).then_some((n, end))
+        };
+        all.into_iter().filter_map(end).collect()
+    }
+
     /// The bones that move `end`: the upper one, such as a thigh, and the lower one.
     fn limb(&self, end: usize) -> Option<(usize, usize)> {
         let lower = self.up(end)?;

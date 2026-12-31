@@ -10,6 +10,8 @@ use orbe_scene::{Node, SceneError, SceneTree};
 pub const LIMB: &str = "TwoBoneIK3D";
 /// The node that turns a head to a node.
 pub const LOOK: &str = "LookAtModifier3D";
+/// The node that lets hair, a tail or a cape swing.
+pub const SWING: &str = orbe_runtime::SWING;
 
 /// What the inspector offers for one of them.
 pub fn section(kind: &str) -> Option<Section> {
@@ -68,6 +70,59 @@ pub fn section(kind: &str) -> Option<Section> {
                 on(),
             ],
         }),
+        SWING => Some(Section {
+            title: "Hair or tail",
+            specs: vec![
+                spec("bone_name", "Bone", Field::Bone, none()),
+                spec(
+                    "spring_pace",
+                    "Stiffness",
+                    between(0.0, 60.0, 0.02),
+                    Variant::Float(2.0),
+                ),
+                spec(
+                    "spring_damping",
+                    "Damping",
+                    between(0.0, 1.0, 0.005),
+                    Variant::Float(0.3),
+                ),
+                spec(
+                    "spring_gravity",
+                    "Gravity",
+                    between(0.0, 1000.0, 0.05),
+                    Variant::Float(4.0),
+                ),
+                spec(
+                    "spring_radius",
+                    "Thickness",
+                    between(0.0, 100.0, 0.002),
+                    Variant::Float(0.02),
+                ),
+                amount(),
+                on(),
+            ],
+        }),
+        guard if orbe_render3d::is_guard(guard) => {
+            let mut specs = vec![spec("bone_name", "Follows", Field::Bone, none())];
+            let size = |key, title, or| {
+                let field = between(0.0, 1000.0, 0.005);
+                spec(key, title, field, Variant::Float(or))
+            };
+            if !guard.contains("Plane") {
+                specs.push(size("radius", "Radius", 0.1));
+            }
+            if guard.contains("Capsule") {
+                specs.push(size("height", "Height", 0.5));
+            }
+            if !guard.contains("Plane") {
+                let inside = spec("inside", "Keeps it in", Field::Bool, Variant::Bool(false));
+                specs.push(inside);
+            }
+            Some(Section {
+                title: "Collision",
+                specs,
+            })
+        }
         _ => None,
     }
 }

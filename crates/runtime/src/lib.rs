@@ -82,7 +82,9 @@ pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
 pub use globals::MAX_GLOBALS;
-pub use motion::{advance_model, Carrier, ClipLengths, ModelClips, MODEL_CLOCK};
+pub use motion::{
+    advance_model, Carrier, ClipLengths, ModelClips, MODEL_CLOCK, SWING, SWING_CLOCK,
+};
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};

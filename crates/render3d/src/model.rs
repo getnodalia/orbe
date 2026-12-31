@@ -3,6 +3,7 @@
 
 use crate::projector::Slide;
 use crate::scene::Material;
+use crate::spring::Memory;
 use crate::{mesh::Mesh, MeshError};
 use orbe_core::{Handle, Variant};
 use orbe_gltf::{Borrowed, Root};
@@ -325,6 +326,8 @@ pub struct Models {
     own: BTreeMap<String, Arc<Model3d>>,
     /// Those that have taken animations from others.
     taught: BTreeMap<String, Taught>,
+    /// How the bones that swing go.
+    pub(crate) swings: Memory,
 }
 
 /// A model with the animations of others.
