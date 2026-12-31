@@ -129,6 +129,13 @@ impl Play {
         }
     }
 
+    /// Has the gamepads do what the game asked of their motors since the last call.
+    pub fn vibrate(&mut self) {
+        for asked in self.game.take_vibrations() {
+            self.pads.vibrate(asked);
+        }
+    }
+
     /// Feeds one input event to the game.
     pub fn handle(&mut self, event: Event) {
         self.game.handle(event);

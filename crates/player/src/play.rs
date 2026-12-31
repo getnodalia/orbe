@@ -290,6 +290,9 @@ impl Running {
             self.reported = failures.len();
         }
         self.play_sounds();
+        for asked in self.game.take_vibrations() {
+            self.pads.vibrate(asked);
+        }
         for link in self.game.take_links() {
             ui.ctx().open_url(egui::OpenUrl::new_tab(link));
         }

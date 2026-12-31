@@ -134,6 +134,10 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "A filter, echo or reverb on a bus",
     ),
     (
+        "vibrate(strong, weak, seconds, pad)",
+        "Shake the gamepads, or one of them",
+    ),
+    (
         "save(name, value)",
         "Keep a value for the next time the game runs",
     ),

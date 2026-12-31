@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! The gamepads a browser shows a page. A page sees a pad once one of its buttons is pressed.
 
-use orbe_input::Event;
+use js_sys::{Function, Object, Reflect};
+use orbe_input::{Event, Vibration};
 use std::collections::BTreeMap;
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Gamepad, GamepadButton, GamepadMappingType};
 
 use crate::other::{Board, Key, Move, Report};
@@ -47,19 +48,59 @@ pub(crate) struct Devices {
     seen: BTreeMap<usize, Rest>,
 }
 
+/// The pads there are now. A page that may not read them has none.
+fn pads() -> Vec<Gamepad> {
+    web_sys::window()
+        .and_then(|w| w.navigator().get_gamepads().ok())
+        .map(|list| {
+            list.iter()
+                .filter_map(|pad| pad.dyn_into::<Gamepad>().ok())
+                .filter(|p| p.connected() && p.mapping() == GamepadMappingType::Standard)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Asks the browser to shake a pad; an error when it cannot.
+fn shake(pad: &Gamepad, asked: Vibration) -> Result<(), JsValue> {
+    // Not every browser has it, so it is looked for by its name.
+    let motor = Reflect::get(pad, &"vibrationActuator".into())?;
+    if !motor.is_object() {
+        return Ok(());
+    }
+    let play: Function = Reflect::get(&motor, &"playEffect".into())?.dyn_into()?;
+    let (strong, weak) = if asked.is_still() {
+        (0.0, 0.0)
+    } else {
+        (asked.strong, asked.weak)
+    };
+    let how = Object::new();
+    for (name, value) in [
+        ("startDelay", 0.0),
+        ("duration", f64::from(asked.millis())),
+        ("strongMagnitude", f64::from(strong)),
+        ("weakMagnitude", f64::from(weak)),
+    ] {
+        Reflect::set(&how, &name.into(), &value.into())?;
+    }
+    play.call2(&motor, &"dual-rumble".into(), &how)?;
+    Ok(())
+}
+
 impl Devices {
+    pub(crate) fn vibrate(&mut self, asked: Vibration) {
+        let ids = self.board.of_pad(asked.pad);
+        for pad in pads() {
+            if ids.contains(&(pad.index() as usize)) {
+                // A pad that cannot stays still.
+                let _ = shake(&pad, asked);
+            }
+        }
+    }
+
     pub(crate) fn events(&mut self) -> Vec<Event> {
         let mut out = Vec::new();
-        // A page that may not read pads has none.
-        let pads: Vec<Gamepad> = web_sys::window()
-            .and_then(|w| w.navigator().get_gamepads().ok())
-            .map(|list| {
-                list.iter()
-                    .filter_map(|pad| pad.dyn_into::<Gamepad>().ok())
-                    .filter(|p| p.connected() && p.mapping() == GamepadMappingType::Standard)
-                    .collect()
-            })
-            .unwrap_or_default();
+        let pads = pads();
         let gone: Vec<usize> = self
             .seen
             .keys()

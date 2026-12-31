@@ -86,7 +86,7 @@ pub use motion::{advance_model, Carrier, ClipLengths, ModelClips, MODEL_CLOCK};
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
-use orbe_input::{Event, Input, InputMap, InputState};
+use orbe_input::{Event, Input, InputMap, InputState, Vibration};
 use orbe_math::{Mat4, Vec2};
 use orbe_physics::World as Flat;
 use orbe_physics3d::World as Deep;
@@ -185,9 +185,9 @@ pub struct Game {
     orders: Orders,
     /// How long the animations of the models last.
     clips: ModelClips,
-    /// The top node of each autoload.
     /// Tells the scene being played from any other played by this program.
     scene_number: u64,
+    /// The top node of each autoload.
     globals: Vec<Handle<Node>>,
     /// What the autoloads' scripts declare for every other script.
     shared: Script,
@@ -195,6 +195,7 @@ pub struct Game {
     seed: u64,
     tweens: tweens::Tweens,
     links: Vec<String>,
+    vibrations: Vec<Vibration>,
     saves: saves::Saves,
     shaper: Option<Shaper>,
     softs: soft::Softs,
@@ -228,6 +229,7 @@ struct NodeHost<'a> {
     tweens: &'a mut tweens::Tweens,
     saves: &'a mut saves::Saves,
     sounds: &'a mut Sounds,
+    vibrations: &'a mut Vec<Vibration>,
     net: &'a mut orbe_net::Net,
     web: &'a mut web::Web,
     translations: &'a Translations,
@@ -359,6 +361,8 @@ fn described(event: Event, mouse: Vec2) -> Variant {
 
 /// Most web addresses waiting to be opened.
 const MAX_LINKS: usize = 4;
+/// The vibrations kept between two calls of [`Game::take_vibrations`]; past them the oldest goes.
+const MAX_VIBRATIONS: usize = 16;
 /// Longest web address that is opened.
 const MAX_URI: usize = 2048;
 
@@ -493,6 +497,32 @@ impl Host for NodeHost<'_> {
                         .map(|()| Variant::Nil)
                         .map_err(|e| format!("set_bus_effect: {e}")),
                 )
+            }
+            ("vibrate", 3 | 4) => {
+                let (Some(strong), Some(weak), Some(seconds)) = (
+                    args.first().and_then(number),
+                    args.get(1).and_then(number),
+                    args.get(2).and_then(number),
+                ) else {
+                    return bad();
+                };
+                let pad = match args.get(3) {
+                    None | Some(Variant::Nil) => None,
+                    // A number no pad has stays one no pad has.
+                    Some(Variant::Int(n)) => Some(u8::try_from(*n).unwrap_or(0)),
+                    Some(_) => return bad(),
+                };
+                let Some(asked) = Vibration::new(pad, strong, weak, seconds) else {
+                    return Some(Err(format!(
+                        "vibrate: pads go from 1 to {}",
+                        orbe_input::PAD_PLAYERS
+                    )));
+                };
+                if self.vibrations.len() >= MAX_VIBRATIONS {
+                    self.vibrations.remove(0);
+                }
+                self.vibrations.push(asked);
+                Some(Ok(Variant::Nil))
             }
             ("tr", 1) => {
                 let Some(Variant::Str(key)) = args.first() else {
@@ -958,6 +988,7 @@ impl Game {
             softs: soft::Softs::default(),
             net: orbe_net::Net::default(),
             links: Vec::new(),
+            vibrations: Vec::new(),
             scene_number: 0,
             web: web::Web::default(),
         };
@@ -1552,6 +1583,7 @@ impl Game {
                 tweens: &mut self.tweens,
                 saves: &mut self.saves,
                 sounds: &mut self.sounds,
+                vibrations: &mut self.vibrations,
                 net: &mut self.net,
                 web: &mut self.web,
                 translations: &self.translations,
@@ -1655,6 +1687,11 @@ impl Game {
     /// the person's browser. Only `http` and `https` ones are given.
     pub fn take_links(&mut self) -> Vec<String> {
         std::mem::take(&mut self.links)
+    }
+
+    /// What scripts asked of the gamepads' motors since the last call, oldest first.
+    pub fn take_vibrations(&mut self) -> Vec<Vibration> {
+        std::mem::take(&mut self.vibrations)
     }
 
     /// The mouse position, for a front end to display.

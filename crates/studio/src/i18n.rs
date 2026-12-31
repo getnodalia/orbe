@@ -1034,6 +1034,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Shadow softness", "Sombra suave"),
     ("Shadows", "Sombras"),
     ("Shadows Only", "Solo sombras"),
+    ("Shake the gamepads, or one of them", "Hace vibrar los mandos, o uno de ellos"),
     ("Shape", "Forma"),
     ("Shape keys", "Formas clave"),
     ("Sharp", "Afilado"),

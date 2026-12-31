@@ -2312,6 +2312,46 @@ fn a_script_puts_effects_on_a_bus_and_the_front_end_takes_them() {
 }
 
 #[test]
+fn a_script_makes_the_pads_vibrate() {
+    let run = |script: &str| {
+        let mut t = SceneTree::new("Root", "Node").unwrap();
+        let root = t.root();
+        t.set_property(root, "script", Variant::from(script))
+            .unwrap();
+        let mut game = Game::new(t, InputMap::new());
+        game.update(0.1);
+        game
+    };
+    let mut game = run("vibrate(1, 0.5, 0.25)\nvibrate(0, 0, 0, 2)\n");
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    assert_eq!(
+        game.take_vibrations(),
+        [
+            Vibration::new(None, 1.0, 0.5, 0.25).unwrap(),
+            Vibration::new(Some(2), 0.0, 0.0, 0.0).unwrap(),
+        ]
+    );
+    assert!(game.take_vibrations().is_empty());
+    // One that asks without end keeps the last ones.
+    let mut game = run("for i in range(100) {\n    vibrate(i / 100.0, 0, 1)\n}\n");
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    let kept = game.take_vibrations();
+    assert_eq!(
+        (kept.len(), kept.last().map(|v| v.strong)),
+        (16, Some(0.99))
+    );
+    for odd in [
+        "vibrate(1, 1, 1, 9)",
+        "vibrate(1, 1, 1, 0 - 1)",
+        r#"vibrate("a", 1, 1)"#,
+    ] {
+        let mut game = run(odd);
+        assert_eq!(game.failures().len(), 1, "{odd}");
+        assert!(game.take_vibrations().is_empty(), "{odd}");
+    }
+}
+
+#[test]
 fn a_script_speaks_the_language_it_is_set_to() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

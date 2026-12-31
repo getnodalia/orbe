@@ -1701,6 +1701,7 @@ impl Studio {
         let effects = game.take_bus_effects();
         let sounds = game.take_sounds();
         let held = game.held_sounds();
+        game.vibrate();
         for link in game.take_links() {
             ctx.open_url(egui::OpenUrl::new_tab(link));
         }

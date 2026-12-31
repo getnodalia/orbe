@@ -10,11 +10,15 @@
 //! The plain numbers hear every pad; the first four also answer to their own (see
 //! [`orbe_input::PAD_BUTTONS`]).
 //!
+//! [`Pads::vibrate`] turns their motors, where the system lets a program do it: not on macOS.
+//!
 //! A web page reads them from the browser. On any other system no pad is found.
 
 #[cfg(target_os = "linux")]
 mod linux;
 mod map;
+#[cfg(target_os = "linux")]
+mod motor;
 #[cfg(any(windows, target_os = "macos", target_arch = "wasm32", test))]
 // Elsewhere it is only compiled for its tests, which do not name every part.
 #[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
@@ -33,7 +37,7 @@ mod share;
 mod system;
 
 pub use map::{translate, Layout};
-use orbe_input::Event;
+use orbe_input::{Event, Vibration};
 
 /// The pads of this computer. Ask it what happened once a frame.
 #[derive(Default)]
@@ -50,6 +54,25 @@ impl Pads {
     /// Watches the pads plugged in now and later.
     pub fn new() -> Pads {
         Pads::default()
+    }
+
+    /// Has a pad, or every one, vibrate as asked in place of what it was doing. A pad with no
+    /// motors, or a system that does not reach them, stays still.
+    pub fn vibrate(&mut self, asked: Vibration) {
+        #[cfg(any(
+            target_os = "linux",
+            windows,
+            target_os = "macos",
+            target_arch = "wasm32"
+        ))]
+        self.devices.vibrate(asked);
+        #[cfg(not(any(
+            target_os = "linux",
+            windows,
+            target_os = "macos",
+            target_arch = "wasm32"
+        )))]
+        let _ = asked;
     }
 
     /// What the pads did since the last call. A pad taken away lets go of everything it held.

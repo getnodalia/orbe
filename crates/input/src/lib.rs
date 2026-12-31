@@ -10,8 +10,10 @@
 //! ignored or refused; nothing here panics.
 
 mod names;
+mod vibration;
 
 pub use names::{key_code, key_name};
+pub use vibration::{Vibration, MAX_VIBRATION};
 
 use orbe_math::Vec2;
 use std::collections::{BTreeMap, BTreeSet};
