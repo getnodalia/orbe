@@ -470,6 +470,7 @@ Minimize	Pienennä
 Minimized	Pienennetty
 Mirror	Peili
 Mirror Clamp to Edge	Peili reunaan rajattuna
+Mirror the scene	Heijasta kohtaus
 Mirrored Repeat	Peili toistettuna
 Mix	Sekoitus
 Moment (s)	Hetki (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Suorakulmio (R)
 Red	Punainen
 Redo	Tee uudelleen
 ReflectionProbe Cluster	ReflectionProbe-klusteri
+Reflections	Heijastukset
 Reinhard	Reinhard
 Remove	Poista
 Remove a point	Poista piste
@@ -722,6 +724,7 @@ Smart	Älykäs
 Smooth	Sileä
 Smooth curve	Sulava käyrä
 Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
+Soft contact	Pehmeä kosketus
 Softness	Pehmeys
 Solid	Kiinteä
 Solids	Kiinteät kappaleet
@@ -801,6 +804,7 @@ Theme	Teema
 There are too many models with that name	Samalla nimellä on liian monta mallia
 There is already a file with that name	Samanniminen tiedosto on jo olemassa
 There is no node to paste	Ei solmua liitettäväksi
+Thickness	Paksuus
 This button is pressed	Tätä painiketta painetaan
 This button is switched	Tämä painike on kytketty
 This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään

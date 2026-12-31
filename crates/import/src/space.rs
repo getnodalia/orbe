@@ -268,6 +268,7 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
     for key in [
         "ambient_light_energy",
+        "ssr_depth_tolerance",
         "ssao_radius",
         "ssao_intensity",
         "fog_density",
@@ -280,7 +281,7 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
         set.push(("tonemap_mode", mode.clone()));
     }
-    for key in ["fog_enabled", "glow_enabled", "ssao_enabled"] {
+    for key in ["fog_enabled", "glow_enabled", "ssao_enabled", "ssr_enabled"] {
         if let Some(Variant::Bool(on)) = properties.get(key) {
             set.push((key, Variant::Bool(*on)));
         }
@@ -500,6 +501,12 @@ fn material_values(material: &SubResource) -> Values {
         values.push(("alpha_mode", text("mix")));
     } else if albedo.a < 1.0 || material.properties.contains_key("albedo_texture") {
         values.push(("alpha_mode", text("opaque")));
+    }
+    if material.properties.get("proximity_fade_enabled") == Some(&Variant::Bool(true)) {
+        values.push((
+            "soft_distance",
+            or(material, "proximity_fade_distance", Variant::Float(1.0)),
+        ));
     }
     if material.properties.get("shading_mode").and_then(number) == Some(0.0) {
         values.push(("unlit", Variant::Bool(true)));
@@ -764,6 +771,7 @@ mod tests {
              ambient_light_source = 1\n\
              ambient_light_color = Color(1, 1, 1, 1)\n\
              ssao_enabled = true\n\
+             ssr_enabled = true\n\
              ssao_radius = 0.5\n\
              [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
@@ -781,6 +789,7 @@ mod tests {
         );
         assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
         assert_eq!(got(&t, "World", "ssao_enabled"), Some(Variant::Bool(true)));
+        assert_eq!(got(&t, "World", "ssr_enabled"), Some(Variant::Bool(true)));
         assert_eq!(got(&t, "World", "ssao_radius"), Some(Variant::Float(0.5)));
         // Its light from all around is switched off, whatever colour is left written.
         assert_eq!(
@@ -817,6 +826,7 @@ mod tests {
         let t = scene(
             "[ext_resource type=\"Texture2D\" path=\"res://puff.png\" id=\"1\"]\n\
              [sub_resource type=\"StandardMaterial3D\" id=\"smoke\"]\ntransparency = 1\n\
+             proximity_fade_enabled = true\nproximity_fade_distance = 0.4\n\
              shading_mode = 0\nbillboard_mode = 3\nparticles_anim_h_frames = 4\n\
              particles_anim_v_frames = 2\nalbedo_texture = ExtResource(\"1\")\n\
              [sub_resource type=\"QuadMesh\" id=\"q\"]\nmaterial = SubResource(\"smoke\")\n\
@@ -838,6 +848,7 @@ mod tests {
             ("Smoke", "size", Variant::Vec3(Vec3::new(0.5, 0.25, 1.0))),
             ("Smoke", "texture", Variant::from("res://puff.png")),
             ("Smoke", "alpha_mode", Variant::from("mix")),
+            ("Smoke", "soft_distance", Variant::Float(0.4)),
             ("Smoke", "unlit", Variant::Bool(true)),
             ("Smoke", "billboard", Variant::Int(1)),
             ("Smoke", "hframes", Variant::Int(4)),

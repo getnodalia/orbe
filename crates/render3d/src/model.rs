@@ -46,12 +46,25 @@ pub struct Skin {
     pub double_sided: bool,
     /// How it goes over what is behind it.
     pub blend: Blend,
+    /// How far in front of what is solid a see-through surface begins to fade, to vanish where
+    /// they touch. With 0 it is cut there.
+    pub soft: f32,
 }
 
 impl Skin {
     /// Whether what is behind it shows through.
     pub fn see_through(&self) -> bool {
         self.blend != Blend::Opaque
+    }
+
+    /// The part of a see-through surface at `depth` that is left so near the solid thing behind
+    /// it, whose depth is `solid`, for a camera that sees from `near` to `far`.
+    pub(crate) fn softened(&self, depth: f32, solid: f32, (near, far): (f32, f32)) -> f32 {
+        if !(self.soft > 0.0 && self.see_through() && solid < 1.0) {
+            return 1.0;
+        }
+        let (a, b) = (far / (near - far), near * far / (near - far));
+        ((b / (solid + a) - b / (depth + a)) / self.soft).clamp(0.0, 1.0)
     }
 
     /// The least alpha that stops the light. A surface that adds light never does.
@@ -172,6 +185,7 @@ impl Model3d {
                     cutoff: Some(0.5),
                     double_sided: true,
                     blend: Blend::Opaque,
+                    soft: 0.0,
                 },
             }],
             ..Model3d::default()
@@ -244,6 +258,7 @@ impl Model3d {
                     cutoff: s.cutoff,
                     double_sided: s.double_sided,
                     blend: if s.blend { Blend::Mix } else { Blend::Opaque },
+                    soft: 0.0,
                     glow: s
                         .emissive_image
                         .and_then(|i| textures.get(i).cloned().flatten()),

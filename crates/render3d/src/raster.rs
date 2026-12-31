@@ -2,9 +2,10 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::contact::Contact;
+use crate::contact::{view_projection, Contact};
 use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
+use crate::mirror::Mirror;
 use crate::model::{Blend, Skin};
 use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
 use crate::shadow::Maps;
@@ -98,8 +99,11 @@ fn vec3([x, y, z]: [f32; 3]) -> Vec3 {
     Vec3::new(x, y, z)
 }
 
+/// The brightest light a reflection shows.
+const BRIGHTEST: f32 = 100.0;
+
 /// Metallic/roughness shading with a GGX specular lobe and a Lambert diffuse lobe. `open` is how
-/// much of the light from all around gets there.
+/// much of the light from all around gets there, `at` the sample drawn.
 fn shade(
     position: Vec3,
     normal: Vec3,
@@ -107,6 +111,7 @@ fn shade(
     material: &Material,
     lighting: &Lighting,
     open: f32,
+    at: (usize, usize),
 ) -> [f32; 3] {
     if material.unlit {
         let c = material.albedo;
@@ -134,7 +139,11 @@ fn shade(
 
     let soft = vec3(lighting.around.soft(n));
     let mirrored = n * (2.0 * n.dot(v)) - v;
-    let shown = vec3(lighting.around.reflected(mirrored, roughness));
+    let mut shown = vec3(lighting.around.reflected(mirrored, roughness));
+    if let Some(mirror) = &lighting.mirror {
+        let (light, part) = mirror.look(position, n, -v, mirrored, roughness, at);
+        shown = shown.lerp(light, part);
+    }
     let (tinted, white) = thrown_back(roughness, n_dot_v);
     let back = f0 * tinted + Vec3::ONE * white;
     let mut out = (mul(diffuse_color, soft) + mul(back, shown)) * open;
@@ -164,7 +173,11 @@ fn shade(
         out = out + mul(diffuse + specular, radiance);
     }
     let e = material.emission;
-    out = (out + Vec3::new(e.r, e.g, e.b)) * lighting.exposure;
+    out = out + Vec3::new(e.r, e.g, e.b);
+    if lighting.bare {
+        return [out.x, out.y, out.z].map(|x| finite_or_zero(x).clamp(0.0, BRIGHTEST));
+    }
+    out = out * lighting.exposure;
     [out.x, out.y, out.z].map(|x| lighting.tonemap.apply(finite_or_zero(x)).clamp(0.0, 1.0))
 }
 
@@ -196,6 +209,10 @@ struct Lighting {
     around: Surroundings,
     /// The dark where things meet.
     contact: Option<Contact>,
+    /// What smooth surfaces show of the scene.
+    mirror: Option<Mirror>,
+    /// Only the light itself is wanted, before the fog and the exposure.
+    bare: bool,
     /// What the light on surfaces is multiplied by.
     exposure: f32,
     /// How what is brighter than white is brought into the picture.
@@ -324,10 +341,10 @@ fn fill(
                 continue;
             }
             let idx = (y - target.top) * target.width + x;
-            match target.depth.get(idx) {
-                Some(&d) if depth < d => {}
+            let solid = match target.depth.get(idx) {
+                Some(&d) if depth < d => d,
                 _ => continue,
-            }
+            };
             let (w0, w1, w2) = (l0 * a.inv_w, l1 * b.inv_w, l2 * c.inv_w);
             let sum = w0 + w1 + w2;
             if sum <= 0.0 || !sum.is_finite() {
@@ -354,6 +371,7 @@ fn fill(
             if skin.cutoff.is_some_and(|c| alpha < c) || (skin.see_through() && alpha <= 0.0) {
                 continue;
             }
+            alpha *= skin.softened(depth, solid, (view.camera.near, view.camera.far));
             if let Some(map) = &skin.metal_rough {
                 let [_, rough, metal, _] = texel(map);
                 surface.roughness *= rough;
@@ -372,8 +390,17 @@ fn fill(
             if let (Some((map, strength)), Some(frame)) = (&skin.normal, frame) {
                 normal = bend(normal, frame, texel(map), *strength);
             }
-            let mut rgb = shade(world, normal, view.eye, &surface, &view.lighting, open);
-            if let Some(fog) = &scene.environment.fog {
+            let mut rgb = shade(
+                world,
+                normal,
+                view.eye,
+                &surface,
+                &view.lighting,
+                open,
+                (x, y),
+            );
+            let fog = scene.environment.fog.filter(|_| !view.lighting.bare);
+            if let Some(fog) = fog {
                 let part = fog.amount((world - view.eye).length());
                 // Light that is added sinks into the fog, which what is behind already wears.
                 let into = match skin.blend {
@@ -571,6 +598,8 @@ pub fn render3d(
                         scene.panorama.clone(),
                     ),
                     contact: Contact::new(scene, camera, aspect, (w, h)),
+                    mirror: None,
+                    bare: scene.environment.reflections.is_some(),
                     exposure,
                     tonemap: scene.environment.tonemap,
                 },
@@ -584,15 +613,18 @@ pub fn render3d(
     }
 
     let order = drawing_order(scene);
-    let paint = |target: &mut Target| {
-        let Some((view, view_matrix)) = &eye else {
+    let paint = |eye: &Option<(View, Mat4)>, target: &mut Target| {
+        let Some((view, view_matrix)) = eye else {
             return;
         };
-        if let Some(sky) = &scene.environment.sky {
+        let bare = view.lighting.bare;
+        if let Some(sky) = scene.environment.sky.as_ref().filter(|_| !bare) {
             draw_sky(sky, scene.panorama.as_deref(), view, target);
         }
         for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
-            draw_object(object, scene, view, view_matrix, target);
+            if !(bare && object.skin.see_through()) {
+                draw_object(object, scene, view, view_matrix, target);
+            }
         }
     };
 
@@ -606,20 +638,53 @@ pub fn render3d(
         .sum();
     let parts = workers() * if triangles > w * h / 8 { 1 } else { 4 };
     let tall = (height as usize).div_ceil(parts).max(1);
+    let band = |i: usize, rows: usize, background: [f32; 4]| Target {
+        width: w,
+        height: h,
+        top: i * tall * s,
+        rows,
+        color: vec![background; w * rows],
+        depth: vec![f32::INFINITY; w * rows],
+    };
+    // What is reflected is drawn first, without reflections of its own.
+    if let (Some((view, _)), Some(settings)) = (&eye, scene.environment.reflections) {
+        if let Some(to_clip) = view_projection(view.camera, view.aspect) {
+            let mut mirror = Mirror {
+                settings,
+                size: (w, h),
+                light: vec![[0.0; 3]; w * h],
+                depth: vec![f32::INFINITY; w * h],
+                to_clip,
+                near: view.camera.near,
+                far: view.camera.far,
+                focal: view.focal * h as f32 * 0.5,
+            };
+            let deep = w * tall * s;
+            let parts = mirror.light.chunks_mut(deep);
+            let jobs = parts.zip(mirror.depth.chunks_mut(deep)).enumerate();
+            share(jobs.collect(), |(i, (light, depth))| {
+                let mut target = band(i, depth.len() / w, [0.0; 4]);
+                paint(&eye, &mut target);
+                depth.copy_from_slice(&target.depth);
+                for (to, [r, g, b, _]) in light.iter_mut().zip(target.color) {
+                    *to = [r, g, b];
+                }
+            });
+            if let Some((view, _)) = &mut eye {
+                view.lighting.mirror = Some(mirror);
+            }
+        }
+    }
+    if let Some((view, _)) = &mut eye {
+        view.lighting.bare = false;
+    }
     let row = width as usize * 4;
     let mut bytes = vec![0u8; row * height as usize];
     let jobs = bytes.chunks_mut(row * tall).enumerate().collect();
     share(jobs, |(i, out)| {
         let rows = out.len() / row * s;
-        let mut target = Target {
-            width: w,
-            height: h,
-            top: i * tall * s,
-            rows,
-            color: vec![background; w * rows],
-            depth: vec![f32::INFINITY; w * rows],
-        };
-        paint(&mut target);
+        let mut target = band(i, rows, background);
+        paint(&eye, &mut target);
         let small = halved(&target.color, w, s);
         if let Ok(image) = Image::from_premultiplied_linear(width, (rows / s) as u32, &small) {
             for (to, from) in out.iter_mut().zip(image.pixels()) {
@@ -740,6 +805,73 @@ mod tests {
         // What hides them is in front of them, wherever it comes in the list.
         let wall = layer(-1.6, Color::new(1.0, 1.0, 1.0, 1.0), Blend::Opaque);
         assert_eq!(middle(vec![red, wall], CLEAR), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn a_smooth_floor_mirrors_what_stands_on_it() {
+        let floor = |roughness: f32, on: bool| {
+            let mut ground = cube_at(0.0, 1.0, Color::new(0.02, 0.02, 0.02, 1.0));
+            ground.world = Mat4::from_translation(Vec3::new(0.0, -1.5, -6.0))
+                * Mat4::from_scale(Vec3::new(20.0, 1.0, 20.0));
+            ground.material.roughness = roughness;
+            ground.material.metallic = 0.0;
+            let mut lamp = cube_at(0.0, 1.0, Color::new(0.0, 0.0, 0.0, 1.0));
+            lamp.world = Mat4::from_translation(Vec3::new(0.0, -0.5, -7.0));
+            lamp.material.emission = Color::new(8.0, 0.0, 0.0, 1.0);
+            let mut s = scene(vec![ground, lamp]);
+            s.lights.clear();
+            s.environment.reflections = on.then_some(crate::Reflections {
+                reach: 20.0,
+                thickness: 0.5,
+            });
+            render3d(&s, 64, 64, CLEAR).unwrap()
+        };
+        // Below the lamp, and at the same height far to its side.
+        let red = |image: &Image, x| image.pixel(x, 40).unwrap()[0];
+        let (none, smooth, rough) = (floor(0.05, false), floor(0.05, true), floor(0.9, true));
+        assert!(red(&smooth, 32) > red(&none, 32) + 60);
+        assert!(red(&smooth, 4).abs_diff(red(&none, 4)) <= 1);
+        assert_eq!(rough.pixels(), floor(0.9, false).pixels());
+    }
+
+    #[test]
+    fn a_soft_surface_fades_where_it_nears_a_solid_one() {
+        // A black wall 6 away, and a white sheet in front of it by `gap`.
+        let sheet = |gap: f32, soft: f32| {
+            let pane = |z: f32, white: f32, blend, soft| {
+                let mut o = cube_at(0.0, 1.0, Color::new(white, white, white, 1.0));
+                o.world = Mat4::from_translation(Vec3::new(0.0, 0.0, z - 0.05))
+                    * Mat4::from_scale(Vec3::new(8.0, 8.0, 0.1));
+                o.material.unlit = true;
+                o.skin.blend = blend;
+                o.skin.soft = soft;
+                o
+            };
+            let mut s = scene(vec![
+                pane(-6.0, 0.0, Blend::Opaque, 0.0),
+                pane(-6.0 + gap, 1.0, Blend::Mix, soft),
+            ]);
+            s.lights.clear();
+            let drawn = render3d(&s, 32, 32, CLEAR).unwrap();
+            f32::from(drawn.pixel(16, 16).unwrap()[3].min(drawn.pixel(16, 16).unwrap()[0])) / 255.0
+        };
+        let light = |encoded: f32| orbe_math::Color::new(encoded, 0.0, 0.0, 1.0).to_linear().r;
+        assert!(sheet(0.5, 0.0) > 0.99);
+        assert!((light(sheet(0.5, 1.0)) - 0.5).abs() < 0.02);
+        assert!((light(sheet(0.25, 1.0)) - 0.25).abs() < 0.02);
+        assert!(sheet(1.5, 1.0) > 0.99);
+        // What is solid itself never fades, nor does anything in front of nothing.
+        let skin = Skin {
+            soft: 1.0,
+            ..Skin::default()
+        };
+        assert_eq!(skin.softened(0.5, 0.5, (0.1, 100.0)), 1.0);
+        let skin = Skin {
+            blend: Blend::Add,
+            ..skin
+        };
+        assert_eq!(skin.softened(0.5, 0.5, (0.1, 100.0)), 0.0);
+        assert_eq!(skin.softened(0.5, 1.0, (0.1, 100.0)), 1.0);
     }
 
     #[test]
@@ -1286,6 +1418,8 @@ mod tests {
             maps,
             around: Surroundings::new(black, 1.0, 1.0, None, None),
             contact: None,
+            mirror: None,
+            bare: false,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
         };
@@ -1297,6 +1431,7 @@ mod tests {
             &material,
             &lighting,
             1.0,
+            (0, 0),
         );
         assert!((r - 0.5).abs() < 1e-6 && (g - 0.25).abs() < 1e-6 && b == 0.0);
     }

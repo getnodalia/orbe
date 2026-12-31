@@ -28,6 +28,7 @@ mod csg_scene;
 mod environment;
 mod light;
 mod mesh;
+mod mirror;
 mod model;
 mod orbit;
 mod particles;
@@ -39,7 +40,9 @@ mod shape;
 mod skylight;
 
 pub use contact::view_projection;
-pub use environment::{panorama_uv, ContactShadow, Environment, Fog, Glow, Sky, Tonemap};
+pub use environment::{
+    panorama_uv, ContactShadow, Environment, Fog, Glow, Reflections, Sky, Tonemap,
+};
 pub use light::{
     rig, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_BLUR, MAX_SHADOW_VIEWS,
     SHADOW_SIZE,

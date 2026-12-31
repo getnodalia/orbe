@@ -10,7 +10,7 @@ use orbe_particles::{Particle, Surroundings};
 use orbe_scene::{Node, SceneTree};
 
 use crate::scene::{
-    alpha_of, color, facing, finite, float, is_on, mesh_of, named, string_of, surface_of,
+    alpha_of, color, facing, finite, float, is_on, mesh_of, named, soft_of, string_of, surface_of,
 };
 use crate::shape::Shape;
 use crate::{Facing, Material, Mesh, Model3d, Models, Object, Skin};
@@ -189,6 +189,7 @@ impl Emitters {
                 double_sided: flat || is_on(tree, h, "double_sided"),
                 blend,
                 cutoff,
+                soft: soft_of(tree, h),
                 ..Skin::default()
             },
         };

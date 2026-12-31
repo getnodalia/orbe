@@ -470,6 +470,7 @@ Minimize	Minimiziraj
 Minimized	Minimizirano
 Mirror	Ogledalo
 Mirror Clamp to Edge	Ogledalo pritisnuto do ivice
+Mirror the scene	Odraz scene
 Mirrored Repeat	Ponavljanje ogledalom
 Mix	Miješanje
 Moment (s)	Moment (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Pravougaonik (R)
 Red	Crvena
 Redo	Ponovi
 ReflectionProbe Cluster	Klaster za ReflectionProbe
+Reflections	Odrazi
 Reinhard	Reinhard
 Remove	Ukloni
 Remove a point	Ukloni tačku
@@ -722,6 +724,7 @@ Smart	Pametno
 Smooth	Glatko
 Smooth curve	Glatka kriva
 Snap to the grid while dragging	Pri prevlačenju hvataj za mrežu
+Soft contact	Mekan dodir
 Softness	Mekoća
 Solid	Čvrsto
 Solids	Čvrsta tijela
@@ -801,6 +804,7 @@ Theme	Tema
 There are too many models with that name	Previše je modela s tim nazivom
 There is already a file with that name	Datoteka s tim nazivom već postoji
 There is no node to paste	Nema čvora za lijepljenje
+Thickness	Debljina
 This button is pressed	Ovo dugme je pritisnuto
 This button is switched	Ovo dugme je prebačeno
 This folder has more files than are shown	Ova fascikla ima više datoteka nego što je prikazano

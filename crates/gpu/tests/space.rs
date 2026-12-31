@@ -201,6 +201,7 @@ fn see_through_things_look_the_same_on_the_card_as_on_the_processor() {
     let puff = Skin {
         texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
         double_sided: true,
+        soft: 0.3,
         ..Skin::default()
     };
     let mut full = scene();
@@ -245,6 +246,7 @@ fn see_through_things_look_the_same_on_the_card_as_on_the_processor() {
         Color::new(0.2, 0.7, 0.9, 0.6),
         Skin {
             blend: Blend::Mix,
+            soft: 0.5,
             ..Skin::default()
         },
     ));
@@ -306,6 +308,7 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
         sky_light: 0.7,
         sky_energy: 1.5,
         contact: None,
+        reflections: None,
         glow: Some(orbe_render3d::Glow {
             intensity: 1.0,
             threshold: 0.5,
@@ -537,4 +540,32 @@ fn a_picture_left_on_the_card_is_the_one_that_is_read_back() {
         .draw_onto(Subject::Space(&scene), 40, 30, CLEAR, &mut onto)
         .unwrap());
     assert_eq!(onto.unwrap().size(), (40, 30));
+}
+
+#[test]
+fn reflections_of_the_scene_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    scene.environment.reflections = Some(orbe_render3d::Reflections {
+        reach: 20.0,
+        thickness: 0.4,
+    });
+    for (roughness, unlike) in [(0.05, 0.03), (0.4, 0.03)] {
+        for o in &mut scene.objects {
+            o.material.roughness = roughness;
+            o.material.metallic = 0.8;
+        }
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 6);
+        assert!(share < unlike, "{share} of the pixels differ");
+        let mut without = scene.clone();
+        without.environment.reflections = None;
+        let without = render3d(&without, 160, 120, CLEAR).unwrap();
+        let changed = differing(&reference, &without, 8);
+        assert!(
+            changed > 0.02,
+            "only {changed} of the picture shows a reflection"
+        );
+    }
 }

@@ -470,6 +470,7 @@ Minimize	Minimera
 Minimized	Minimerad
 Mirror	Spegel
 Mirror Clamp to Edge	Spegel med kant-klämning
+Mirror the scene	Spegla scenen
 Mirrored Repeat	Spegel med upprepning
 Mix	Blanda
 Moment (s)	Ögonblick (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Rektangel (R)
 Red	Röd
 Redo	Gör om
 ReflectionProbe Cluster	ReflectionProbe-kluster
+Reflections	Reflektioner
 Reinhard	Reinhard
 Remove	Ta bort
 Remove a point	Ta bort en punkt
@@ -722,6 +724,7 @@ Smart	Smart
 Smooth	Jämn
 Smooth curve	Mjuk kurva
 Snap to the grid while dragging	Fäst vid rutnätet vid dragning
+Soft contact	Mjuk kontakt
 Softness	Mjukhet
 Solid	Fast
 Solids	Fasta ämnen
@@ -801,6 +804,7 @@ Theme	Tema
 There are too many models with that name	Det finns för många modeller med det namnet
 There is already a file with that name	Det finns redan en fil med det namnet
 There is no node to paste	Det finns ingen nod att klistra in
+Thickness	Tjocklek
 This button is pressed	Den här knappen är nedtryckt
 This button is switched	Den här knappen är påslagen
 This folder has more files than are shown	Den här mappen har fler filer än som visas

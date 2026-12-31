@@ -5,7 +5,9 @@ use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 
-use crate::inspector::{alpha_cutoff, alpha_mode, between, spec, Field, Section, Spec};
+use crate::inspector::{
+    alpha_cutoff, alpha_mode, between, soft_distance, spec, Field, Section, Spec,
+};
 
 const WHITE: Color = Color {
     r: 1.0,
@@ -232,6 +234,7 @@ fn looks(flat: bool) -> Section {
             spec("vframes", "Rows", Field::Int, Variant::Int(1)),
             alpha_mode(),
             alpha_cutoff(),
+            soft_distance(),
         ]);
     }
     Section {

@@ -470,6 +470,7 @@ Minimize	Згорнути
 Minimized	Згорнуто
 Mirror	Дзеркало
 Mirror Clamp to Edge	Дзеркало з затисканням до краю
+Mirror the scene	Відбивати сцену
 Mirrored Repeat	Дзеркало з повторенням
 Mix	Змішати
 Moment (s)	Момент (с)
@@ -627,6 +628,7 @@ Rectangle (R)	Прямокутник (R)
 Red	Червоний
 Redo	Повторити
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reflections	Відбиття
 Reinhard	Reinhard
 Remove	Видалити
 Remove a point	Видалити точку
@@ -722,6 +724,7 @@ Smart	Розумний
 Smooth	Плавний
 Smooth curve	Плавна крива
 Snap to the grid while dragging	Прив'язка до сітки під час перетягування
+Soft contact	М'який контакт
 Softness	М'якість
 Solid	Твердий
 Solids	Тверді тіла
@@ -801,6 +804,7 @@ Theme	Тема
 There are too many models with that name	Забагато моделей із такою назвою
 There is already a file with that name	Файл із такою назвою вже є
 There is no node to paste	Немає вузла для вставлення
+Thickness	Товщина
 This button is pressed	Цю кнопку натиснуто
 This button is switched	Цю кнопку перемкнуто
 This folder has more files than are shown	У цій папці більше файлів, ніж показано

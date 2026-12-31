@@ -470,6 +470,7 @@ Minimize	最小化
 Minimized	最小化済み
 Mirror	ミラー
 Mirror Clamp to Edge	ミラー（端で固定）
+Mirror the scene	シーンを映す
 Mirrored Repeat	ミラーリピート
 Mix	ミックス
 Moment (s)	モーメント (s)
@@ -627,6 +628,7 @@ Rectangle (R)	長方形 (R)
 Red	赤
 Redo	やり直し
 ReflectionProbe Cluster	ReflectionProbe クラスター
+Reflections	反射
 Reinhard	Reinhard
 Remove	削除
 Remove a point	点を削除
@@ -722,6 +724,7 @@ Smart	スマート
 Smooth	滑らか
 Smooth curve	滑らかな曲線
 Snap to the grid while dragging	ドラッグ中にグリッドにスナップ
+Soft contact	柔らかい接触
 Softness	柔らかさ
 Solid	実体
 Solids	実体
@@ -801,6 +804,7 @@ Theme	テーマ
 There are too many models with that name	その名前のモデルが多すぎます
 There is already a file with that name	その名前のファイルは既にあります
 There is no node to paste	貼り付けるノードがありません
+Thickness	厚み
 This button is pressed	このボタンが押された
 This button is switched	このボタンが切り替えられた
 This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります

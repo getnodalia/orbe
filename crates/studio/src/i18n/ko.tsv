@@ -470,6 +470,7 @@ Minimize	최소화
 Minimized	최소화됨
 Mirror	거울
 Mirror Clamp to Edge	거울 가장자리 고정
+Mirror the scene	장면 비추기
 Mirrored Repeat	거울 반복
 Mix	혼합
 Moment (s)	모멘트 (초)
@@ -627,6 +628,7 @@ Rectangle (R)	직사각형 (R)
 Red	빨강
 Redo	다시 실행
 ReflectionProbe Cluster	ReflectionProbe 클러스터
+Reflections	반사
 Reinhard	Reinhard
 Remove	제거
 Remove a point	점 제거
@@ -722,6 +724,7 @@ Smart	스마트
 Smooth	부드럽게
 Smooth curve	부드러운 곡선
 Snap to the grid while dragging	드래그하는 동안 격자에 맞춤
+Soft contact	부드러운 접촉
 Softness	부드러움
 Solid	솔리드
 Solids	솔리드
@@ -801,6 +804,7 @@ Theme	테마
 There are too many models with that name	그 이름의 모델이 너무 많습니다
 There is already a file with that name	그 이름의 파일이 이미 있습니다
 There is no node to paste	붙여넣을 노드가 없습니다
+Thickness	두께
 This button is pressed	이 버튼이 눌림
 This button is switched	이 버튼이 전환됨
 This folder has more files than are shown	이 폴더에는 표시된 것보다 파일이 많습니다

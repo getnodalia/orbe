@@ -470,6 +470,7 @@ Minimize	Riduci a icona
 Minimized	Ridotto a icona
 Mirror	Specchio
 Mirror Clamp to Edge	Specchio, blocca al bordo
+Mirror the scene	Rifletti la scena
 Mirrored Repeat	Ripetizione speculare
 Mix	Mix
 Moment (s)	Momento (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Rettangolo (R)
 Red	Rosso
 Redo	Ripeti
 ReflectionProbe Cluster	Cluster ReflectionProbe
+Reflections	Riflessi
 Reinhard	Reinhard
 Remove	Rimuovi
 Remove a point	Rimuovi un punto
@@ -722,6 +724,7 @@ Smart	Intelligente
 Smooth	Liscio
 Smooth curve	Curva morbida
 Snap to the grid while dragging	Aggancia alla griglia durante il trascinamento
+Soft contact	Contatto morbido
 Softness	Morbidezza
 Solid	Solido
 Solids	Solidi
@@ -801,6 +804,7 @@ Theme	Tema
 There are too many models with that name	Ci sono troppi modelli con quel nome
 There is already a file with that name	Esiste già un file con quel nome
 There is no node to paste	Non c'è nessun nodo da incollare
+Thickness	Spessore
 This button is pressed	Questo pulsante è premuto
 This button is switched	Questo pulsante è attivato
 This folder has more files than are shown	Questa cartella contiene più file di quelli mostrati

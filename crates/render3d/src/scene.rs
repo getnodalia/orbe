@@ -265,6 +265,11 @@ pub(crate) fn alpha_of(tree: &SceneTree, h: Handle<Node>, clear: bool) -> (Blend
     }
 }
 
+/// How far from what is solid the see-through surface of a node begins to fade.
+pub(crate) fn soft_of(tree: &SceneTree, h: Handle<Node>) -> f32 {
+    float(tree, h, "soft_distance").unwrap_or(0.0).max(0.0)
+}
+
 /// Fades objects by the `transparency` of their node: 0 as they are, 1 not seen at all.
 fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
     let left = 1.0
@@ -480,6 +485,7 @@ fn pictures(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Skin {
     Skin {
         blend,
         cutoff,
+        soft: soft_of(tree, h),
         double_sided: is_on(tree, h, "double_sided"),
         texture: named(tree, h, "texture", models)
             .and_then(Model3d::picture_texture)
@@ -576,6 +582,7 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
         skin: Skin {
             blend,
             cutoff,
+            soft: soft_of(tree, node),
             ..part.skin.clone()
         },
         source: Some(node),

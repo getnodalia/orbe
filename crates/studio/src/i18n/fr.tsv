@@ -470,6 +470,7 @@ Minimize	Minimiser
 Minimized	Minimisée
 Mirror	Miroir
 Mirror Clamp to Edge	Miroir, bord serré
+Mirror the scene	Refléter la scène
 Mirrored Repeat	Répétition en miroir
 Mix	Mélange
 Moment (s)	Moment (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Rectangle (R)
 Red	Rouge
 Redo	Rétablir
 ReflectionProbe Cluster	Cluster ReflectionProbe
+Reflections	Reflets
 Reinhard	Reinhard
 Remove	Retirer
 Remove a point	Retirer un point
@@ -722,6 +724,7 @@ Smart	Intelligent
 Smooth	Lisse
 Smooth curve	Courbe lisse
 Snap to the grid while dragging	Aimanter à la grille pendant le glissement
+Soft contact	Contact doux
 Softness	Douceur
 Solid	Plein
 Solids	Corps pleins
@@ -801,6 +804,7 @@ Theme	Thème
 There are too many models with that name	Il existe trop de modèles avec ce nom
 There is already a file with that name	Un fichier portant ce nom existe déjà
 There is no node to paste	Aucun nœud à coller
+Thickness	Épaisseur
 This button is pressed	Ce bouton est enfoncé
 This button is switched	Ce bouton est basculé
 This folder has more files than are shown	Ce dossier contient plus de fichiers que ceux affichés

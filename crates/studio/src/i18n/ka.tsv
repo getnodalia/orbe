@@ -470,6 +470,7 @@ Minimize	მინიმიზაცია
 Minimized	მინიმიზებული
 Mirror	სარკე
 Mirror Clamp to Edge	სარკისებური კიდეზე შეზღუდვა
+Mirror the scene	სცენის არეკვლა
 Mirrored Repeat	სარკისებური გამეორება
 Mix	შერევა
 Moment (s)	მომენტი (წმ)
@@ -627,6 +628,7 @@ Rectangle (R)	მართკუთხედი (R)
 Red	წითელი
 Redo	გამეორება
 ReflectionProbe Cluster	ReflectionProbe კლასტერი
+Reflections	ანარეკლები
 Reinhard	Reinhard
 Remove	წაშლა
 Remove a point	წერტილის წაშლა
@@ -722,6 +724,7 @@ Smart	ჭკვიანი
 Smooth	გლუვი
 Smooth curve	გლუვი მრუდი
 Snap to the grid while dragging	გადათრევისას ბადეზე მიბმა
+Soft contact	რბილი შეხება
 Softness	სირბილე
 Solid	მყარი
 Solids	მყარი სხეულები
@@ -801,6 +804,7 @@ Theme	თემა
 There are too many models with that name	ამ სახელით მოდელები ძალიან ბევრია
 There is already a file with that name	ამ სახელით ფაილი უკვე არსებობს
 There is no node to paste	ჩასასმელი კვანძი არ არის
+Thickness	სისქე
 This button is pressed	ეს ღილაკი დაჭერილია
 This button is switched	ეს ღილაკი გადართულია
 This folder has more files than are shown	ამ საქაღალდეში ნაჩვენებზე მეტი ფაილია

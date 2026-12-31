@@ -11,6 +11,8 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Modelos glTF.** Importa modelos de Relieve y de otras herramientas, y los recarga cuando cambian.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
+- **Reflejos de la escena.** Los suelos pulidos, el metal y el agua reflejan lo que se ve en la imagen (se activa en `WorldEnvironment`).
+- **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
 - **Partículas nuevas.** El humo y el polvo se quedan atrás cuando su emisor se mueve, dejan estela, rebotan en el suelo, siguen a los atractores y cambian a lo largo de su vida con curvas. En 3D pueden mostrar una imagen o los fotogramas de una hoja.
 - **Partículas en movimiento al editar.** La vista muestra las partículas vivas, en 2D y 3D, mientras cambias sus ajustes; se pausan y se vuelven a empezar con dos botones.
 - **Cuadrículas 3D que se pintan.** Un `GridMap` tiene varias piezas (cubos, formas o modelos) y se pinta en la vista con pincel, rectángulo y relleno, piso a piso; las piezas se giran, tienen choques y un guion puede ponerlas y quitarlas mientras se juega.
@@ -38,6 +40,8 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **glTF models.** Models from Relieve and other tools are imported and reloaded when they change.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
+- **Reflections of the scene.** Polished floors, metal and water mirror what the picture shows (turned on in `WorldEnvironment`).
+- **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.
 - **New particles.** Smoke and dust stay behind when their emitter moves, leave trails, bounce off the floor, follow attractors and change along their life with curves. In 3D they can show a picture or the frames of a sheet.
 - **Particles move while you edit.** The view shows them alive, in 2D and 3D, as you change their settings; two buttons pause them and start them again.
 - **3D grids you can paint.** A `GridMap` holds several pieces (cubes, shapes or models) and is painted in the view with a brush, a rectangle and a fill, floor by floor; pieces turn, are solid, and a script can place and remove them during the game.

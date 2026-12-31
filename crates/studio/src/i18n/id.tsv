@@ -470,6 +470,7 @@ Minimize	Minimalkan
 Minimized	Diminimalkan
 Mirror	Cermin
 Mirror Clamp to Edge	Cermin Jepit ke tepi
+Mirror the scene	Pantulkan adegan
 Mirrored Repeat	Ulang cermin
 Mix	Campur
 Moment (s)	Momen (dtk)
@@ -627,6 +628,7 @@ Rectangle (R)	Persegi panjang (R)
 Red	Merah
 Redo	Ulangi
 ReflectionProbe Cluster	Kluster ReflectionProbe
+Reflections	Pantulan
 Reinhard	Reinhard
 Remove	Hapus
 Remove a point	Hapus sebuah titik
@@ -722,6 +724,7 @@ Smart	Pintar
 Smooth	Halus
 Smooth curve	Kurva halus
 Snap to the grid while dragging	Tempel ke kisi saat diseret
+Soft contact	Kontak lembut
 Softness	Kelembutan
 Solid	Padat
 Solids	Benda padat
@@ -801,6 +804,7 @@ Theme	Tema
 There are too many models with that name	Terlalu banyak model dengan nama itu
 There is already a file with that name	Sudah ada berkas dengan nama itu
 There is no node to paste	Tidak ada node untuk ditempel
+Thickness	Ketebalan
 This button is pressed	Tombol ini ditekan
 This button is switched	Tombol ini dihidupkan
 This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan

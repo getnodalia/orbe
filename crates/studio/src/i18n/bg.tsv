@@ -470,6 +470,7 @@ Minimize	Минимизирай
 Minimized	Минимизиран
 Mirror	Огледало
 Mirror Clamp to Edge	Огледално притискане към ръба
+Mirror the scene	Отразяване на сцената
 Mirrored Repeat	Огледално повторение
 Mix	Смесване
 Moment (s)	Момент (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Правоъгълник (R)
 Red	Червен
 Redo	Повтори
 ReflectionProbe Cluster	Клъстер на ReflectionProbe
+Reflections	Отражения
 Reinhard	Reinhard
 Remove	Премахни
 Remove a point	Премахни точка
@@ -722,6 +724,7 @@ Smart	Умно
 Smooth	Гладко
 Smooth curve	Гладка крива
 Snap to the grid while dragging	Прилепване към мрежата при влачене
+Soft contact	Мек контакт
 Softness	Мекота
 Solid	Плътен
 Solids	Плътни тела
@@ -801,6 +804,7 @@ Theme	Тема
 There are too many models with that name	Има твърде много модели с това име
 There is already a file with that name	Вече има файл с това име
 There is no node to paste	Няма възел за поставяне
+Thickness	Дебелина
 This button is pressed	Този бутон е натиснат
 This button is switched	Този бутон е превключен
 This folder has more files than are shown	Тази папка има повече файлове, отколкото се показват

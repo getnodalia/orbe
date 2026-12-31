@@ -470,6 +470,7 @@ Minimize	Minimalizálás
 Minimized	Minimalizálva
 Mirror	Tükör
 Mirror Clamp to Edge	Tükör szélre szorítva
+Mirror the scene	Jelenet tükrözése
 Mirrored Repeat	Tükrözött ismétlés
 Mix	Keverés
 Moment (s)	Pillanat (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Téglalap (R)
 Red	Piros
 Redo	Újra
 ReflectionProbe Cluster	ReflectionProbe-klaszter
+Reflections	Tükröződések
 Reinhard	Reinhard
 Remove	Eltávolítás
 Remove a point	Pont eltávolítása
@@ -722,6 +724,7 @@ Smart	Okos
 Smooth	Sima
 Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
+Soft contact	Lágy érintkezés
 Softness	Lágyság
 Solid	Tömör
 Solids	Tömör testek
@@ -801,6 +804,7 @@ Theme	Téma
 There are too many models with that name	Túl sok modell van ezzel a névvel
 There is already a file with that name	Már van fájl ezzel a névvel
 There is no node to paste	Nincs beillesztendő csomópont
+Thickness	Vastagság
 This button is pressed	Ez a gomb le van nyomva
 This button is switched	Ez a gomb be van kapcsolva
 This folder has more files than are shown	Ebben a mappában több fájl van, mint amennyi látszik

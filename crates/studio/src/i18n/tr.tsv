@@ -470,6 +470,7 @@ Minimize	Küçült
 Minimized	Küçültülmüş
 Mirror	Ayna
 Mirror Clamp to Edge	Kenarda kıstırılmış ayna
+Mirror the scene	Sahneyi yansıt
 Mirrored Repeat	Tekrarlanan ayna
 Mix	Karıştır
 Moment (s)	An (sn)
@@ -627,6 +628,7 @@ Rectangle (R)	Dikdörtgen (R)
 Red	Kırmızı
 Redo	Yinele
 ReflectionProbe Cluster	ReflectionProbe Kümesi
+Reflections	Yansımalar
 Reinhard	Reinhard
 Remove	Kaldır
 Remove a point	Bir noktayı kaldır
@@ -722,6 +724,7 @@ Smart	Akıllı
 Smooth	Pürüzsüz
 Smooth curve	Yumuşak eğri
 Snap to the grid while dragging	Sürüklerken ızgaraya yapıştır
+Soft contact	Yumuşak temas
 Softness	Yumuşaklık
 Solid	Katı
 Solids	Katılar
@@ -801,6 +804,7 @@ Theme	Tema
 There are too many models with that name	Bu adla çok fazla model var
 There is already a file with that name	Bu adla zaten bir dosya var
 There is no node to paste	Yapıştırılacak düğüm yok
+Thickness	Kalınlık
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var

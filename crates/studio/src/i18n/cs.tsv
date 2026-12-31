@@ -470,6 +470,7 @@ Minimize	Minimalizovat
 Minimized	Minimalizováno
 Mirror	Zrcadlo
 Mirror Clamp to Edge	Zrcadlově ořezat k hraně
+Mirror the scene	Zrcadlit scénu
 Mirrored Repeat	Zrcadlově opakovat
 Mix	Směs
 Moment (s)	Moment (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Obdélník (R)
 Red	Červená
 Redo	Znovu
 ReflectionProbe Cluster	Shluk ReflectionProbe
+Reflections	Odrazy
 Reinhard	Reinhard
 Remove	Odebrat
 Remove a point	Odebrat bod
@@ -722,6 +724,7 @@ Smart	Chytré
 Smooth	Hladké
 Smooth curve	Hladká křivka
 Snap to the grid while dragging	Při tažení přichytávat k mřížce
+Soft contact	Měkký dotyk
 Softness	Měkkost
 Solid	Plné
 Solids	Plná tělesa
@@ -801,6 +804,7 @@ Theme	Motiv
 There are too many models with that name	Modelů s tímto názvem je příliš mnoho
 There is already a file with that name	Soubor s tímto názvem už existuje
 There is no node to paste	Není žádný uzel k vložení
+Thickness	Tloušťka
 This button is pressed	Toto tlačítko je stisknuto
 This button is switched	Toto tlačítko je přepnuto
 This folder has more files than are shown	Tato složka má více souborů, než je zobrazeno

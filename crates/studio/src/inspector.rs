@@ -972,7 +972,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
 }
 
 /// What a `WorldEnvironment` says of its sky, light and fog.
-fn environment_sections() -> [Section; 5] {
+fn environment_sections() -> [Section; 6] {
     let tint = |key, title, r, g, b| {
         spec(
             key,
@@ -998,6 +998,24 @@ fn environment_sections() -> [Section; 5] {
                     "Strength",
                     between(0.0, 16.0, 0.05),
                     Variant::Float(2.0),
+                ),
+            ],
+        },
+        Section {
+            title: "Reflections",
+            specs: vec![
+                flag("ssr_enabled", "Mirror the scene"),
+                spec(
+                    "ssr_max_distance",
+                    "Reach",
+                    between(0.01, 10_000.0, 0.1),
+                    Variant::Float(40.0),
+                ),
+                spec(
+                    "ssr_depth_tolerance",
+                    "Thickness",
+                    between(0.001, 1000.0, 0.01),
+                    Variant::Float(0.2),
                 ),
             ],
         },
@@ -1123,6 +1141,16 @@ pub(crate) fn alpha_cutoff() -> Spec {
     )
 }
 
+/// Where a see-through surface fades instead of being cut by what it touches.
+pub(crate) fn soft_distance() -> Spec {
+    spec(
+        "soft_distance",
+        "Soft contact",
+        between(0.0, 1000.0, 0.01),
+        Variant::Float(0.0),
+    )
+}
+
 /// The surface of a shape in space.
 fn material_3d() -> Section {
     Section {
@@ -1137,6 +1165,7 @@ fn material_3d() -> Section {
             spec("texture", "Image", Field::Text, Variant::Str(String::new())),
             alpha_mode(),
             alpha_cutoff(),
+            soft_distance(),
             spec(
                 "normal_map",
                 "Relief map",
@@ -1405,7 +1434,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             "MeshInstance3D",
             "size" | "albedo" | "texture" | "normal_map" | "uv_scale" | "uv_offset" | "metallic"
             | "roughness" | "emission" | "emission_energy" | "alpha_mode" | "alpha_cutoff"
-            | "unlit" | "double_sided",
+            | "soft_distance" | "unlit" | "double_sided",
         ) if is_model_path(&text("mesh")) => false,
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
@@ -1420,6 +1449,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
         ),
+        (_, "soft_distance") => !matches!(text("alpha_mode").as_str(), "opaque" | "cut"),
         (_, "alpha_cutoff") => text("alpha_mode") == "cut",
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,

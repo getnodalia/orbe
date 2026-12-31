@@ -470,6 +470,7 @@ Minimize	Minimer
 Minimized	Minimert
 Mirror	Speil
 Mirror Clamp to Edge	Speil med klemme til kant
+Mirror the scene	Speil scenen
 Mirrored Repeat	Speil gjentakelse
 Mix	Miks
 Moment (s)	Moment (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Rektangel (R)
 Red	Rød
 Redo	Gjør om
 ReflectionProbe Cluster	ReflectionProbe-klynge
+Reflections	Refleksjoner
 Reinhard	Reinhard
 Remove	Fjern
 Remove a point	Fjern et punkt
@@ -722,6 +724,7 @@ Smart	Smart
 Smooth	Jevn
 Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
+Soft contact	Myk kontakt
 Softness	Mykhet
 Solid	Solid
 Solids	Solide
@@ -801,6 +804,7 @@ Theme	Tema
 There are too many models with that name	Det er for mange modeller med det navnet
 There is already a file with that name	Det finnes allerede en fil med det navnet
 There is no node to paste	Det finnes ingen node å lime inn
+Thickness	Tykkelse
 This button is pressed	Denne knappen er trykket
 This button is switched	Denne knappen er slått
 This folder has more files than are shown	Denne mappen har flere filer enn det som vises

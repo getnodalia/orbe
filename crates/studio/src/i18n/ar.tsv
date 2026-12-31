@@ -470,6 +470,7 @@ Minimize	تصغير
 Minimized	مصغّر
 Mirror	مرآة
 Mirror Clamp to Edge	تثبيت المرآة عند الحافة
+Mirror the scene	عكس المشهد
 Mirrored Repeat	تكرار بالمرآة
 Mix	مزج
 Moment (s)	العزم (ث)
@@ -627,6 +628,7 @@ Rectangle (R)	مستطيل (R)
 Red	أحمر
 Redo	إعادة
 ReflectionProbe Cluster	عنقود ReflectionProbe
+Reflections	الانعكاسات
 Reinhard	Reinhard
 Remove	إزالة
 Remove a point	إزالة نقطة
@@ -722,6 +724,7 @@ Smart	ذكي
 Smooth	ناعم
 Smooth curve	منحنى أملس
 Snap to the grid while dragging	الالتصاق بالشبكة أثناء السحب
+Soft contact	تلامس ناعم
 Softness	النعومة
 Solid	صلب
 Solids	الأجسام الصلبة
@@ -801,6 +804,7 @@ Theme	السمة
 There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
 There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
 There is no node to paste	لا توجد عقدة للصق
+Thickness	السُمك
 This button is pressed	يُضغط هذا الزر
 This button is switched	يُبدَّل هذا الزر
 This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض

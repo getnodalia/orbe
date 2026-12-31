@@ -470,6 +470,7 @@ Minimize	Умањи
 Minimized	Умањено
 Mirror	Огледало
 Mirror Clamp to Edge	Огледало са закључавањем на ивици
+Mirror the scene	Одраз сцене
 Mirrored Repeat	Огледало са понављањем
 Mix	Мешај
 Moment (s)	Тренутак (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Правоугаоник (R)
 Red	Црвена
 Redo	Понови
 ReflectionProbe Cluster	Кластер ReflectionProbe
+Reflections	Одрази
 Reinhard	Reinhard
 Remove	Уклони
 Remove a point	Уклони тачку
@@ -722,6 +724,7 @@ Smart	Паметно
 Smooth	Глатко
 Smooth curve	Глатка крива
 Snap to the grid while dragging	Привлачи мрежи при превлачењу
+Soft contact	Мекан додир
 Softness	Мекоћа
 Solid	Чврсто
 Solids	Чврста тела
@@ -801,6 +804,7 @@ Theme	Тема
 There are too many models with that name	Има превише модела са тим именом
 There is already a file with that name	Датотека са тим именом већ постоји
 There is no node to paste	Нема чвора за лепљење
+Thickness	Дебљина
 This button is pressed	Ово дугме је притиснуто
 This button is switched	Ово дугме је укључено
 This folder has more files than are shown	Ова фасцикла има више датотека него што је приказано

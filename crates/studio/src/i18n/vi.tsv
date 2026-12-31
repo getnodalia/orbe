@@ -470,6 +470,7 @@ Minimize	Thu nhỏ
 Minimized	Đã thu nhỏ
 Mirror	Gương
 Mirror Clamp to Edge	Gương kẹp theo cạnh
+Mirror the scene	Phản chiếu cảnh
 Mirrored Repeat	Gương lặp lại
 Mix	Trộn
 Moment (s)	Thời điểm (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Hình chữ nhật (R)
 Red	Đỏ
 Redo	Làm lại
 ReflectionProbe Cluster	Cụm ReflectionProbe
+Reflections	Phản chiếu
 Reinhard	Reinhard
 Remove	Gỡ bỏ
 Remove a point	Gỡ bỏ một điểm
@@ -722,6 +724,7 @@ Smart	Thông minh
 Smooth	Mượt
 Smooth curve	Đường cong mượt
 Snap to the grid while dragging	Bắt vào lưới khi kéo
+Soft contact	Tiếp xúc mềm
 Softness	Độ mềm
 Solid	Đặc
 Solids	Các vật thể đặc
@@ -801,6 +804,7 @@ Theme	Chủ đề
 There are too many models with that name	Có quá nhiều mô hình với tên đó
 There is already a file with that name	Đã có tệp với tên đó
 There is no node to paste	Không có nút nào để dán
+Thickness	Độ dày
 This button is pressed	Nút này đang được nhấn
 This button is switched	Nút này đang được bật
 This folder has more files than are shown	Thư mục này có nhiều tệp hơn số được hiển thị

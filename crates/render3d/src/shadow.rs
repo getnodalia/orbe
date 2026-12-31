@@ -46,11 +46,13 @@ pub(crate) struct DepthMap {
 }
 
 impl DepthMap {
-    /// Draws what of the scene `view` sees and `wanted` picks.
+    /// Draws what of the scene `view` sees and `wanted` picks, the back of one-sided surfaces only
+    /// with `backs`.
     pub(crate) fn new(
         scene: &Scene3d,
         view: &Mat4,
         (width, height): (usize, usize),
+        backs: bool,
         wanted: impl Fn(&Object) -> bool,
     ) -> DepthMap {
         let mut map = DepthMap {
@@ -59,7 +61,7 @@ impl DepthMap {
             depth: vec![1.0; width * height],
         };
         for object in scene.objects.iter().filter(|o| wanted(o)) {
-            draw(object, view, &mut map);
+            draw(object, view, backs, &mut map);
         }
         map
     }
@@ -103,8 +105,8 @@ fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
     (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0)
 }
 
-/// Writes the nearest depth of one triangle. Both faces cast.
-fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object) {
+/// Writes the nearest depth of one triangle, seen from behind too with `backs`.
+fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, backs: bool) {
     let (width, height) = (map.width as f32, map.height as f32);
     let at = |c: &Clip| {
         let w = c.p[3];
@@ -119,7 +121,8 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object) {
     let [a, b, c] = tri;
     let (pa, pb, pc) = (at(&a), at(&b), at(&c));
     let area = edge(pa, pb, pc);
-    if !area.is_finite() || area.abs() <= 1e-9 {
+    let hidden = area > 0.0 && !backs && !object.skin.double_sided;
+    if !area.is_finite() || area.abs() <= 1e-9 || hidden {
         return;
     }
     let min_x = pa.0.min(pb.0).min(pc.0).floor().max(0.0) as usize;
@@ -167,7 +170,7 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object) {
     }
 }
 
-fn draw(object: &Object, view: &Mat4, map: &mut DepthMap) {
+fn draw(object: &Object, view: &Mat4, backs: bool, map: &mut DepthMap) {
     // An object too flat to be drawn casts nothing either.
     let mut linear = object.world;
     linear.cols[3] = [0.0, 0.0, 0.0, 1.0];
@@ -193,7 +196,7 @@ fn draw(object: &Object, view: &Mat4, map: &mut DepthMap) {
         let Some(&first) = poly.first() else { continue };
         for pair in poly.get(1..).unwrap_or(&[]).windows(2) {
             if let (Some(&p), Some(&q)) = (pair.first(), pair.get(1)) {
-                fill([first, p, q], map, object);
+                fill([first, p, q], map, object, backs);
             }
         }
     }
@@ -205,7 +208,7 @@ impl Maps {
         let mut maps: Vec<Option<DepthMap>> = rig.views.iter().map(|_| None).collect();
         let jobs = maps.iter_mut().zip(&rig.views).collect();
         orbe_render::share(jobs, |(map, view)| {
-            *map = Some(DepthMap::new(scene, view, size, |o| {
+            *map = Some(DepthMap::new(scene, view, size, true, |o| {
                 o.skin.blend != Blend::Add
             }));
         });

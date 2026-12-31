@@ -470,6 +470,7 @@ Minimize	Minimalizuj
 Minimized	Zminimalizowany
 Mirror	Lustro
 Mirror Clamp to Edge	Lustro, przycinanie do krawędzi
+Mirror the scene	Odbijaj scenę
 Mirrored Repeat	Lustrzane powtarzanie
 Mix	Mieszanie
 Moment (s)	Moment (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Prostokąt (R)
 Red	Czerwony
 Redo	Ponów
 ReflectionProbe Cluster	Klaster ReflectionProbe
+Reflections	Odbicia
 Reinhard	Reinhard
 Remove	Usuń
 Remove a point	Usuń punkt
@@ -722,6 +724,7 @@ Smart	Inteligentny
 Smooth	Gładki
 Smooth curve	Gładka krzywa
 Snap to the grid while dragging	Przyciągaj do siatki podczas przeciągania
+Soft contact	Miękki styk
 Softness	Miękkość
 Solid	Bryła
 Solids	Bryły
@@ -801,6 +804,7 @@ Theme	Motyw
 There are too many models with that name	Jest zbyt wiele modeli o tej nazwie
 There is already a file with that name	Plik o tej nazwie już istnieje
 There is no node to paste	Brak węzła do wklejenia
+Thickness	Grubość
 This button is pressed	Ten przycisk jest wciśnięty
 This button is switched	Ten przycisk jest przełączony
 This folder has more files than are shown	Ten folder ma więcej plików, niż jest pokazanych

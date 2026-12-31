@@ -129,6 +129,8 @@ pub struct Environment {
     pub sky_energy: f32,
     /// The dark where things meet, if it is to be drawn.
     pub contact: Option<ContactShadow>,
+    /// What smooth surfaces show of the scene itself.
+    pub reflections: Option<Reflections>,
     /// The fog.
     pub fog: Option<Fog>,
     /// What the light on surfaces is multiplied by.
@@ -147,6 +149,7 @@ impl Default for Environment {
             sky_light: 1.0,
             sky_energy: 1.0,
             contact: None,
+            reflections: None,
             fog: None,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
@@ -175,6 +178,15 @@ pub struct ContactShadow {
     pub radius: f32,
     /// How dark it is: 0 is not at all.
     pub strength: f32,
+}
+
+/// Reflections of what the picture shows on what is smooth.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reflections {
+    /// How far from a surface things are still reflected.
+    pub reach: f32,
+    /// How thick things are taken to be, as the picture shows only their front.
+    pub thickness: f32,
 }
 
 /// Reads the `WorldEnvironment` node `h`: the environment, and the ambient light if it says one.
@@ -206,6 +218,10 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
         contact: on(tree, h, "ssao_enabled").then(|| ContactShadow {
             radius: at_least_zero("ssao_radius", 1.0).clamp(0.001, 1.0e3),
             strength: at_least_zero("ssao_intensity", 2.0).min(16.0),
+        }),
+        reflections: on(tree, h, "ssr_enabled").then(|| Reflections {
+            reach: at_least_zero("ssr_max_distance", 40.0).clamp(0.01, 1.0e4),
+            thickness: at_least_zero("ssr_depth_tolerance", 0.2).clamp(0.001, 1.0e3),
         }),
         fog,
         exposure: at_least_zero("tonemap_exposure", 1.0),

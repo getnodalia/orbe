@@ -470,6 +470,7 @@ Minimize	הקטנה
 Minimized	מוקטן
 Mirror	מראה
 Mirror Clamp to Edge	מראה מהודק לקצה
+Mirror the scene	שיקוף הסצנה
 Mirrored Repeat	מראה חוזר
 Mix	מיזוג
 Moment (s)	רגע (s)
@@ -627,6 +628,7 @@ Rectangle (R)	מלבן (R)
 Red	אדום
 Redo	בצע שוב
 ReflectionProbe Cluster	אשכול ReflectionProbe
+Reflections	השתקפויות
 Reinhard	Reinhard
 Remove	הסרה
 Remove a point	הסרת נקודה
@@ -722,6 +724,7 @@ Smart	חכם
 Smooth	חלק
 Smooth curve	עקומה חלקה
 Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
+Soft contact	מגע רך
 Softness	רכות
 Solid	מלא
 Solids	גופים מלאים
@@ -801,6 +804,7 @@ Theme	ערכת נושא
 There are too many models with that name	יש יותר מדי מודלים בשם הזה
 There is already a file with that name	כבר יש קובץ בשם הזה
 There is no node to paste	אין צומת להדביק
+Thickness	עובי
 This button is pressed	הכפתור הזה לחוץ
 This button is switched	הכפתור הזה הוחלף
 This folder has more files than are shown	בתיקייה הזו יש יותר קבצים ממה שמוצג

@@ -470,6 +470,7 @@ Minimize	最小化
 Minimized	已最小化
 Mirror	鏡像
 Mirror Clamp to Edge	邊緣夾住鏡像
+Mirror the scene	映照場景
 Mirrored Repeat	重複鏡像
 Mix	混合
 Moment (s)	時刻（秒）
@@ -627,6 +628,7 @@ Rectangle (R)	矩形 (R)
 Red	紅色
 Redo	重做
 ReflectionProbe Cluster	ReflectionProbe 叢集
+Reflections	反射
 Reinhard	Reinhard
 Remove	移除
 Remove a point	移除一個點
@@ -722,6 +724,7 @@ Smart	智慧
 Smooth	平滑
 Smooth curve	平滑曲線
 Snap to the grid while dragging	拖曳時貼齊格線
+Soft contact	柔和接觸
 Softness	柔軟度
 Solid	實心
 Solids	實心體
@@ -801,6 +804,7 @@ Theme	主題
 There are too many models with that name	同名模型太多
 There is already a file with that name	已有同名檔案
 There is no node to paste	沒有可貼上的節點
+Thickness	厚度
 This button is pressed	此按鈕已按下
 This button is switched	此按鈕已切換
 This folder has more files than are shown	此資料夾的檔案比顯示的多

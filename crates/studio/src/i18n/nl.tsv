@@ -470,6 +470,7 @@ Minimize	Minimaliseren
 Minimized	Geminimaliseerd
 Mirror	Spiegel
 Mirror Clamp to Edge	Spiegel klemmen aan rand
+Mirror the scene	Scène weerspiegelen
 Mirrored Repeat	Spiegelherhaling
 Mix	Mengen
 Moment (s)	Moment (s)
@@ -627,6 +628,7 @@ Rectangle (R)	Rechthoek (R)
 Red	Rood
 Redo	Opnieuw
 ReflectionProbe Cluster	ReflectionProbe-cluster
+Reflections	Weerspiegelingen
 Reinhard	Reinhard
 Remove	Verwijderen
 Remove a point	Een punt verwijderen
@@ -722,6 +724,7 @@ Smart	Slim
 Smooth	Glad
 Smooth curve	Vloeiende kromme
 Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
+Soft contact	Zacht contact
 Softness	Zachtheid
 Solid	Massief
 Solids	Massieve vormen
@@ -801,6 +804,7 @@ Theme	Thema
 There are too many models with that name	Er zijn te veel modellen met die naam
 There is already a file with that name	Er bestaat al een bestand met die naam
 There is no node to paste	Er is geen node om te plakken
+Thickness	Dikte
 This button is pressed	Deze knop is ingedrukt
 This button is switched	Deze knop is ingeschakeld
 This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
