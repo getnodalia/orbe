@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Un’impostazione che ogni nodo ha
 A single program	Un solo programma
 A slope that goes down	Una discesa
 A slope that goes up	Una salita
+A theme goes on a control	Un tema si mette su un controllo
 A value arrives from another player	Arriva un valore da un altro giocatore
 A value with a name	Un valore con un nome
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Prima di ogni passo di fisica
 Begin	Inizio
 Begin to End	Dall'inizio alla fine
 Behind walls	Dietro i muri
+Bend	Curva
 Bends towards	Si piega verso
 Bevel	Smussatura
 Bilinear (Fastest)	Bilineare (il più veloce)
@@ -164,6 +166,7 @@ Body roll	Rollio
 Bone	Osso
 Bones that turn	Ossa che girano
 Border	Contorno
+Border colour	Colore del bordo
 Born from	Nasce da
 Born in	Nascono in
 Born when	Nasce quando
@@ -185,6 +188,7 @@ Boundary	Confine
 Boundless ground	Terreno senza confini
 Box	Scatola
 Box (Local)	Scatola (locale)
+Boxes	Riquadri
 Brake	Freno
 Braking	Frenata
 Braking over life	Frenata durante la vita
@@ -204,9 +208,11 @@ Can Drop	Può essere rilasciato
 Can be seen	Può essere visto
 Cancel	Annulla
 Cancel button	Pulsante Annulla
+Candy	Caramella
 Cannot find the editor's folder	Impossibile trovare la cartella dell'editor
 Canvas Items	Elementi della tela
 Capsule	Capsula
+Caret	Cursore
 Carried by	Avanza con
 Cast Ray	Lancia raggio
 Cast Shape	Lancia forma
@@ -234,6 +240,8 @@ Characters After Shaping	Caratteri dopo lo shaping
 Characters Before Shaping	Caratteri prima dello shaping
 Choose an image of the project	Scegli un’immagine del progetto
 Chorus	Chorus
+Chosen row	Riga scelta
+Chosen tab	Scheda scelta
 Circ	Circ
 Circle	Cerchio
 Clamp to Border	Blocca al bordo
@@ -250,6 +258,7 @@ Collision	Collisione
 Colour	Colore
 Colour and size	Colore e dimensione
 Colour at the end	Colore alla fine
+Colours	Colori
 Colours at birth	Colori alla nascita
 Colours over life	Colori durante la vita
 Columns	Colonne
@@ -362,6 +371,7 @@ Ellipsis (Always)	Puntini (sempre)
 Ellipsoid (Local)	Ellissoide (locale)
 Email	Email
 Emitting	In emissione
+Empty	Vuoto
 Empty a cell of a layer	Svuota una cella di un livello
 Empty scene	Scena vuota
 Enabled	Abilitato
@@ -376,6 +386,7 @@ Environment	Ambiente
 Equalizer	Equalizzatore
 Eraser (X)	Gomma (X)
 Even	Pari
+Every control	Tutti i controlli
 Every frame	Ogni fotogramma
 Exclusive Fullscreen	Schermo intero esclusivo
 Expand	Espandi
@@ -421,6 +432,7 @@ Fit to Text	Adatta al testo
 Fits the walls	Segue i muri
 Fixed	Fisso
 Fixed Top Left	Fisso in alto a sinistra
+Fixed edges	Bordi fissi
 Flash	Lampo
 Flies outwards	Vola verso l’esterno
 Flip horizontally	Capovolgi orizzontalmente
@@ -435,6 +447,7 @@ Follows	Segue
 Follows smoothly	Segue in modo fluido
 Font	Carattere
 For scripts	Per gli script
+For the whole game	Per tutto il gioco
 Forbidden	Vietato
 Force Continuous	Forza continuo
 Force Hide	Forza nascondi
@@ -465,10 +478,14 @@ Further	Più lontano
 Gain	Guadagno
 Game	Gioco
 Game view	Vista di gioco
+Gap	Distanza
+Gap across	Distanza orizzontale
+Gap down	Distanza verticale
 Gears	Marce
 General	Generale
 Give the layer a texture or a colour in the inspector	Assegna al livello una texture o un colore nell'ispettore
 Give the signal and the function a name	Assegna un nome al segnale e alla funzione
+Gives every point handles to shape the curve with; a double click does it with one	Dà a ogni punto maniglie per modellare la curva; un doppio clic lo fa con uno solo
 Glass	Vetro
 Glyphs (Layout Direction)	Glifi (direzione del layout)
 Glyphs (Left-to-Right)	Glifi (da sinistra a destra)
@@ -493,6 +510,7 @@ Hair or tail	Capelli o coda
 Half a turn	Mezzo giro
 Half size	Metà dimensione
 Hand or foot	Mano o piede
+Handle	Maniglia
 Hears here	Ascolta da qui
 Height	Altezza
 Height Controls Width	L'altezza controlla la larghezza
@@ -505,16 +523,19 @@ Hide	Nascondi
 High	Alto
 High pass	Passa-alto
 HingeJoint	HingeJoint
+Hint	Suggerimento
 Hologram	Ologramma
 Horizontal Resize	Ridimensiona orizzontale
 Horizontal Split	Divisione orizzontale
 Host a game that others can join	Ospita una partita a cui altri possono unirsi
 Hot air	Aria calda
 How big the screen of the game is	Quanto è grande lo schermo del gioco
+How far along a path the nearest place is	A che distanza lungo un percorso è il posto più vicino
 How far from zero	La distanza da zero
 How far one is from the other	La distanza dell’uno dall’altro
 How far the nearest of some strewn points is, from 0 to 1	La distanza dal più vicino di alcuni punti sparsi, da 0 a 1
 How far the surface goes from its place	Quanto la superficie si sposta dal suo posto
+How long a path is	Quanto è lungo un percorso
 How long it is	Quanto è lungo
 How loud a bus is right now	Quanto è forte un bus in questo momento
 How many pixels the screen has	Quanti pixel ha lo schermo
@@ -605,6 +626,7 @@ Left to Right	Da sinistra a destra
 Left-to-Right	Da sinistra a destra
 Length	Lunghezza
 Let a held game go on	Lascia proseguire il gioco fermo
+Letter size	Dimensione lettere
 Level	Piatto
 Lifetime	Durata
 Light	Luce
@@ -617,6 +639,7 @@ Lights layers	Illumina
 Limited	Limitato
 Limiter	Limitatore
 Line	Linea
+Line numbers	Numeri di riga
 Line {}	Riga {}
 Linear	Lineare
 Linear Mipmap	Mipmap lineare
@@ -646,6 +669,7 @@ Make states from its animations	Crea stati dalle sue animazioni
 Makes a terrain of three by three tiles from this one	Fa un terreno con tre tessere per tre a partire da questa
 Map of animations	Mappa delle animazioni
 Margin	Margine
+Marked text	Testo evidenziato
 Mass	Massa
 Material	Materiale
 Maximize	Massimizza
@@ -706,6 +730,7 @@ New piece	Nuovo pezzo
 New scene based on this one	Nuova scena basata su questa
 New script	Nuovo script
 Next Frame	Fotogramma successivo
+Night	Notte
 No animation	Nessuna animazione
 No errors	Nessun errore
 No node matches	Nessun nodo corrisponde
@@ -717,8 +742,10 @@ None	Nessuno
 None (Fast)	Nessuno (veloce)
 None of its animations fit this model’s bones	Nessuna delle sue animazioni si adatta alle ossa di questo modello
 None set	Nessuno impostato
+Normal	Normale
 Normal Buffer	Buffer delle normali
 Not at all	Per niente
+Not ticked	Non spuntato
 Nothing	Niente
 Nothing blocks	Non blocca
 Nothing closes this space in	Niente chiude questo spazio
@@ -742,6 +769,7 @@ Once (Fast)	Una volta (veloce)
 One	Uno
 One floor down (Page Down)	Scendi di un piano (Pag giù)
 One floor up (Page Up)	Sali di un piano (Pag su)
+One for each side	Uno per ogni lato
 One of a script…	Un valore di uno script…
 One page for any browser	Una pagina per qualsiasi browser
 One pixel of what is drawn, as a part of uv	Un pixel di ciò che è disegnato, come parte di uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Orbita (giri/s)
 Oriented	Orientato
 Orthogonal	Ortogonale
 Orthogonal (Fast)	Ortogonale (veloce)
+Other tabs	Altre schede
 Out	Fuori
 OutIn	Fuori-dentro
 Outer radius	Raggio esterno
@@ -781,6 +810,7 @@ Paint (B)	Dipingi (B)
 Paint tiles	Dipingi tile
 Painting with the layer's colour	Dipingere con il colore del livello
 Panorama	Panorama
+Paper	Carta
 Parent	Genitore
 Part of Nodalia · Creator	Parte di Nodalia · Creator
 Particle attractor	Attrattore di particelle
@@ -827,6 +857,7 @@ Polygon	Poligono
 Position	Posizione
 Precision	Precisione
 Preferences	Preferenze
+Pressed	Premuto
 Pressed by sliding in	Si preme scorrendoci sopra
 Pressed texture	Texture premuta
 Pressure	Pressione
@@ -903,6 +934,7 @@ Right-to-Left	Da destra a sinistra
 Ring	Anello
 Ripples	Increspature
 Rolling drag	Attrito di rotolamento
+Room inside	Spazio interno
 Rotation	Rotazione
 Rotation Only	Solo rotazione
 Roughness	Ruvidità
@@ -955,7 +987,10 @@ Self	Se stesso
 Send a value to the others, or to one	Invia un valore agli altri, o a uno solo
 Several, over two values	Diverse, secondo due valori
 Shades layers	Fanno ombra
+Shadow	Ombra
 Shadow Atlas	Atlas delle ombre
+Shadow colour	Colore dell’ombra
+Shadow moved	Ombra spostata
 Shadow softness	Morbidezza dell’ombra
 Shadows	Ombre
 Shadows Only	Solo ombre
@@ -1041,6 +1076,7 @@ Stop listening to it	Smetti di ascoltarlo
 Stop only when	Fermati solo quando
 Stopped at line {}	Fermato alla riga {}
 Straight	Dritto
+Straighten	Raddrizza
 Stream	Flusso
 Strength	Intensità
 Stretch	Allunga
@@ -1061,8 +1097,10 @@ Take a node out of the game	Rimuovi il nodo dal gioco
 Take a property to a value over time	Porta una proprietà a un valore nel tempo
 Take it off the map	Togli dalla mappa
 Takes its colour	Prende il colore
+Takes the handles of every point away	Toglie le maniglie di tutti i punti
 Takes their place	Le sostituisce
 Tell whoever is connected	Avvisa chi è collegato
+Terminal	Terminale
 Terrain	Terreno
 Text	Testo
 Texture	Texture
@@ -1106,6 +1144,7 @@ The place in the mesh	Il posto nella mesh
 The place in the pictures	Il posto nelle immagini
 The place in the world	Il posto nel mondo
 The place on the screen, from 0 to 1 from the top left	Il punto sullo schermo, da 0 a 1 dall’alto a sinistra
+The place that far along a path	Il posto a quella distanza lungo un percorso
 The player could not be downloaded: {}	Non è stato possibile scaricare il lettore: {}
 The player is missing: {}	Manca il lettore: {}
 The player that arrived is damaged; try again	Il lettore è arrivato danneggiato; riprova
@@ -1153,6 +1192,8 @@ This timer runs out	Questo timer scade
 This version of Orbe has no player for that system	Questa versione di Orbe non ha un lettore per quel sistema
 Three numbers	Tre numeri
 Thumbnails	Miniature
+Tick	Spunta
+Ticked	Spuntato
 Tile	Tile
 Tile Fit	Adatta tile
 Tile size	Dimensione tile
@@ -1162,6 +1203,7 @@ Timeline	Linea temporale
 Timer	Timer
 Tint	Tinta
 Title	Titolo
+Title when folded	Titolo ripiegato
 To	A
 To the sides	Ai lati
 Toggle	Attiva/disattiva
@@ -1206,6 +1248,7 @@ Turns with the path	Gira seguendo il percorso
 Twist	Torsione
 Two numbers	Due numeri
 Uncontrolled	Non controllato
+Under the pointer	Sotto il puntatore
 Undo	Annulla
 Unexpected character {}	Carattere imprevisto {}
 Unfolds	Si distende
@@ -1252,6 +1295,7 @@ Web	Web
 Web page	Pagina web
 Website	Sito web
 Weight centre	Centro di massa
+What is done	Parte fatta
 What is drawn there without the paint, with how much of it there is	Ciò che è disegnato lì senza il materiale, e quanto ce n’è
 What is in a cell	Che cosa c’è in una cella
 What is over the whole number	Ciò che supera il numero intero
@@ -1286,6 +1330,7 @@ Window Menu	Menu Finestra
 Window controls	Controlli della finestra
 Windowed	In finestra
 Wireframe	Wireframe
+With the keyboard	Con la tastiera
 Without sky	Senza cielo
 Word	Parola
 Word (Smart)	Parola (intelligente)

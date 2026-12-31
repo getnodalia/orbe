@@ -23,6 +23,7 @@ pub enum Sort {
     Font,
     Model,
     Paint,
+    Theme,
 }
 
 impl Sort {
@@ -33,6 +34,7 @@ impl Sort {
             Sort::Font => Kind::Font,
             Sort::Model => Kind::Model,
             Sort::Paint => Kind::Paint,
+            Sort::Theme => Kind::Theme,
         }
     }
 
@@ -42,6 +44,7 @@ impl Sort {
             "stream" => Some(Sort::Sound),
             "font" => Some(Sort::Font),
             "paint" => Some(Sort::Paint),
+            "theme" => Some(Sort::Theme),
             _ if key.starts_with("texture")
                 || key.ends_with("texture")
                 || key.ends_with("icon") =>

@@ -49,6 +49,7 @@ A setting that each node has in the inspector	En inställning som varje nod har 
 A single program	Ett enda program
 A slope that goes down	En backe nedåt
 A slope that goes up	En backe uppåt
+A theme goes on a control	Ett tema läggs på en kontroll
 A value arrives from another player	Ett värde kommer från en annan spelare
 A value with a name	Ett värde med ett namn
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Före varje fysiksteg
 Begin	Början
 Begin to End	Från början till slut
 Behind walls	Bakom väggar
+Bend	Böj
 Bends towards	Böjs mot
 Bevel	Fas
 Bilinear (Fastest)	Bilinjär (snabbast)
@@ -164,6 +166,7 @@ Body roll	Krängning
 Bone	Ben
 Bones that turn	Ben som vrids
 Border	Kant
+Border colour	Kantfärg
 Born from	Föds ur
 Born in	Föds i
 Born when	Föds när
@@ -185,6 +188,7 @@ Boundary	Gräns
 Boundless ground	Obegränsad mark
 Box	Låda
 Box (Local)	Låda (lokal)
+Boxes	Rutor
 Brake	Broms
 Braking	Bromsning
 Braking over life	Bromsning under livet
@@ -204,9 +208,11 @@ Can Drop	Kan släppas
 Can be seen	Kan ses
 Cancel	Avbryt
 Cancel button	Avbryt-knapp
+Candy	Karamell
 Cannot find the editor's folder	Kan inte hitta redigerarens mapp
 Canvas Items	Canvasobjekt
 Capsule	Kapsel
+Caret	Textmarkör
 Carried by	Förs av
 Cast Ray	Kasta stråle
 Cast Shape	Kasta form
@@ -234,6 +240,8 @@ Characters After Shaping	Tecken efter formning
 Characters Before Shaping	Tecken före formning
 Choose an image of the project	Välj en bild från projektet
 Chorus	Chorus
+Chosen row	Vald rad
+Chosen tab	Vald flik
 Circ	Circ
 Circle	Cirkel
 Clamp to Border	Fäst vid kant
@@ -250,6 +258,7 @@ Collision	Kollision
 Colour	Färg
 Colour and size	Färg och storlek
 Colour at the end	Färg vid slutet
+Colours	Färger
 Colours at birth	Färger vid födseln
 Colours over life	Färger under livstiden
 Columns	Kolumner
@@ -362,6 +371,7 @@ Ellipsis (Always)	Ellips (alltid)
 Ellipsoid (Local)	Ellipsoid (lokal)
 Email	E-post
 Emitting	Sänder ut
+Empty	Tom
 Empty a cell of a layer	Töm en cell i ett lager
 Empty scene	Tom scen
 Enabled	Aktiverad
@@ -376,6 +386,7 @@ Environment	Miljö
 Equalizer	Equalizer
 Eraser (X)	Suddgummi (X)
 Even	Jämna
+Every control	Alla kontroller
 Every frame	Varje bildruta
 Exclusive Fullscreen	Exklusiv helskärm
 Expand	Expandera
@@ -421,6 +432,7 @@ Fit to Text	Passa till text
 Fits the walls	Följer väggar
 Fixed	Fast
 Fixed Top Left	Fast uppe till vänster
+Fixed edges	Fasta kanter
 Flash	Blixt
 Flies outwards	Flyger utåt
 Flip horizontally	Vänd horisontellt
@@ -435,6 +447,7 @@ Follows	Följer
 Follows smoothly	Följer mjukt
 Font	Typsnitt
 For scripts	För skript
+For the whole game	För hela spelet
 Forbidden	Förbjudet
 Force Continuous	Tvinga kontinuerlig
 Force Hide	Tvinga dold
@@ -465,10 +478,14 @@ Further	Längre bort
 Gain	Förstärkning
 Game	Spel
 Game view	Spelvy
+Gap	Avstånd
+Gap across	Vågrätt avstånd
+Gap down	Lodrätt avstånd
 Gears	Växlar
 General	Allmänt
 Give the layer a texture or a colour in the inspector	Ge lagret en textur eller en färg i inspektorn
 Give the signal and the function a name	Ge signalen och funktionen ett namn
+Gives every point handles to shape the curve with; a double click does it with one	Ger varje punkt handtag för att forma kurvan; ett dubbelklick gör det för en
 Glass	Glas
 Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
@@ -493,6 +510,7 @@ Hair or tail	Hår eller svans
 Half a turn	Ett halvt varv
 Half size	Halv storlek
 Hand or foot	Hand eller fot
+Handle	Handtag
 Hears here	Hör härifrån
 Height	Höjd
 Height Controls Width	Höjd styr bredd
@@ -505,16 +523,19 @@ Hide	Dölj
 High	Hög
 High pass	Högpass
 HingeJoint	HingeJoint
+Hint	Ledtext
 Hologram	Hologram
 Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
 Hot air	Het luft
 How big the screen of the game is	Hur stor spelets skärm är
+How far along a path the nearest place is	Hur långt längs en bana den närmaste platsen är
 How far from zero	Hur långt från noll
 How far one is from the other	Hur långt den ena är från den andra
 How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
 How far the surface goes from its place	Hur långt ytan går från sin plats
+How long a path is	Hur lång en bana är
 How long it is	Hur lång den är
 How loud a bus is right now	Hur högt en buss låter just nu
 How many pixels the screen has	Hur många pixlar skärmen har
@@ -605,6 +626,7 @@ Left to Right	Vänster till höger
 Left-to-Right	Vänster-till-höger
 Length	Längd
 Let a held game go on	Låt ett stoppat spel fortsätta
+Letter size	Bokstavsstorlek
 Level	Vågrät
 Lifetime	Livslängd
 Light	Ljus
@@ -617,6 +639,7 @@ Lights layers	Belyser lagren
 Limited	Begränsad
 Limiter	Limiter
 Line	Linje
+Line numbers	Radnummer
 Line {}	Rad {}
 Linear	Linjär
 Linear Mipmap	Linjär mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Skapa tillstånd av animationerna
 Makes a terrain of three by three tiles from this one	Gör en terräng av tre gånger tre rutor från denna
 Map of animations	Karta över animationer
 Margin	Marginal
+Marked text	Markerad text
 Mass	Massa
 Material	Material
 Maximize	Maximera
@@ -706,6 +730,7 @@ New piece	Ny bit
 New scene based on this one	Ny scen baserad på den här
 New script	Nytt skript
 Next Frame	Nästa bildruta
+Night	Natt
 No animation	Ingen animation
 No errors	Inga fel
 No node matches	Ingen nod matchar
@@ -717,8 +742,10 @@ None	Ingen
 None (Fast)	Ingen (snabb)
 None of its animations fit this model’s bones	Ingen av dess animationer passar den här modellens ben
 None set	Ingen angiven
+Normal	Normal
 Normal Buffer	Normalbuffer
 Not at all	Inte alls
+Not ticked	Ej ikryssad
 Nothing	Inget
 Nothing blocks	Inget blockerar
 Nothing closes this space in	Inget stänger det här utrymmet i
@@ -742,6 +769,7 @@ Once (Fast)	En gång (snabb)
 One	En
 One floor down (Page Down)	En våning ned (Page Down)
 One floor up (Page Up)	En våning upp (Page Up)
+One for each side	En för varje sida
 One of a script…	Ett värde från ett skript…
 One page for any browser	En sida för alla webbläsare
 One pixel of what is drawn, as a part of uv	En pixel av det ritade, som en del av uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Omlopp (varv/s)
 Oriented	Orienterad
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (snabb)
+Other tabs	Andra flikar
 Out	Ut
 OutIn	OutIn
 Outer radius	Yttre radie
@@ -781,6 +810,7 @@ Paint (B)	Måla (B)
 Paint tiles	Måla kakel
 Painting with the layer's colour	Målar med lagrets färg
 Panorama	Panorama
+Paper	Papper
 Parent	Förälder
 Part of Nodalia · Creator	Del av Nodalia · Creator
 Particle attractor	Partikelattraktor
@@ -827,6 +857,7 @@ Polygon	Polygon
 Position	Position
 Precision	Precision
 Preferences	Inställningar
+Pressed	Nedtryckt
 Pressed by sliding in	Trycks när fingret glider in
 Pressed texture	Nedtryckt textur
 Pressure	Tryck
@@ -903,6 +934,7 @@ Right-to-Left	Höger-till-vänster
 Ring	Ring
 Ripples	Krusningar
 Rolling drag	Rullmotstånd
+Room inside	Utrymme inuti
 Rotation	Rotation
 Rotation Only	Endast rotation
 Roughness	Råhet
@@ -955,7 +987,10 @@ Self	Själv
 Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
 Several, over two values	Flera, efter två värden
 Shades layers	Kastar skugga
+Shadow	Skugga
 Shadow Atlas	Skuggatlas
+Shadow colour	Skuggfärg
+Shadow moved	Förskjuten skugga
 Shadow softness	Skuggans mjukhet
 Shadows	Skuggor
 Shadows Only	Endast skuggor
@@ -1041,6 +1076,7 @@ Stop listening to it	Sluta lyssna på den
 Stop only when	Stanna bara när
 Stopped at line {}	Stoppad på rad {}
 Straight	Rak
+Straighten	Räta ut
 Stream	Ström
 Strength	Styrka
 Stretch	Töj ut
@@ -1061,8 +1097,10 @@ Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
 Take it off the map	Ta bort från kartan
 Takes its colour	Tar dess färg
+Takes the handles of every point away	Tar bort handtagen på alla punkter
 Takes their place	Tar deras plats
 Tell whoever is connected	Berätta för den som är ansluten
+Terminal	Terminal
 Terrain	Terräng
 Text	Text
 Texture	Textur
@@ -1106,6 +1144,7 @@ The place in the mesh	Platsen i nätet
 The place in the pictures	Platsen i bilderna
 The place in the world	Platsen i världen
 The place on the screen, from 0 to 1 from the top left	Platsen på skärmen, från 0 till 1 från övre vänstra hörnet
+The place that far along a path	Platsen så långt längs en bana
 The player could not be downloaded: {}	Spelaren kunde inte hämtas: {}
 The player is missing: {}	Spelaren saknas: {}
 The player that arrived is damaged; try again	Spelaren kom fram skadad; försök igen
@@ -1153,6 +1192,8 @@ This timer runs out	Den här timern går ut
 This version of Orbe has no player for that system	Den här versionen av Orbe har ingen spelare för det systemet
 Three numbers	Tre tal
 Thumbnails	Miniatyrer
+Tick	Bock
+Ticked	Ikryssad
 Tile	Kakel
 Tile Fit	Anpassa kakel
 Tile size	Kakelstorlek
@@ -1162,6 +1203,7 @@ Timeline	Tidslinje
 Timer	Timer
 Tint	Nyans
 Title	Titel
+Title when folded	Rubrik när den är hopfälld
 To	Till
 To the sides	Åt sidorna
 Toggle	Växla
@@ -1206,6 +1248,7 @@ Turns with the path	Vänder med vägen
 Twist	Vrid
 Two numbers	Två tal
 Uncontrolled	Okontrollerad
+Under the pointer	Under pekaren
 Undo	Ångra
 Unexpected character {}	Oväntat tecken {}
 Unfolds	Vecklar ut sig
@@ -1252,6 +1295,7 @@ Web	Webb
 Web page	Webbsida
 Website	Webbplats
 Weight centre	Tyngdpunkt
+What is done	Det som är klart
 What is drawn there without the paint, with how much of it there is	Vad som ritas där utan materialet, och hur mycket det finns av det
 What is in a cell	Vad som finns i en cell
 What is over the whole number	Det som är över heltalet
@@ -1286,6 +1330,7 @@ Window Menu	Fönstermeny
 Window controls	Fönsterkontroller
 Windowed	Fönsterläge
 Wireframe	Tråd
+With the keyboard	Med tangentbordet
 Without sky	Utan himmel
 Word	Ord
 Word (Smart)	Ord (smart)

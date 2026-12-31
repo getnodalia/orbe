@@ -3103,6 +3103,7 @@ dependencies = [
  "orbe-screen",
  "orbe-script",
  "orbe-speaker",
+ "orbe-ui",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

@@ -23,6 +23,8 @@ pub(crate) enum Kind {
     Font,
     /// A surface written as an `orbe_paint`.
     Paint,
+    /// What the controls look like.
+    Theme,
     Other,
 }
 
@@ -50,6 +52,7 @@ impl Kind {
             Some("wav" | "ogg" | "mp3") => Kind::Sound,
             Some("ttf" | "otf") => Kind::Font,
             Some(orbe_paint::EXTENSION) => Kind::Paint,
+            Some(orbe_scene::THEME_EXTENSION) => Kind::Theme,
             _ if crate::models::is_model(path) => Kind::Model,
             _ => Kind::Other,
         }
@@ -64,6 +67,7 @@ impl Kind {
             Kind::Sound => "volume",
             Kind::Font => "text",
             Kind::Paint => "palette",
+            Kind::Theme => "brush",
             Kind::Other => "file",
         }
     }
@@ -308,7 +312,7 @@ impl Studio {
                         Kind::Model | Kind::Image | Kind::Sound => {
                             row.on_hover_text(tr("Double-click to add to the scene"))
                         }
-                        Kind::Paint => row.on_hover_text(tr("Double-click to open")),
+                        Kind::Paint | Kind::Theme => row.on_hover_text(tr("Double-click to open")),
                         Kind::Folder | Kind::Font | Kind::Other => row,
                     };
                     row.context_menu(|ui| {
@@ -362,6 +366,9 @@ impl Studio {
                         }
                         Kind::Paint if row.double_clicked() => {
                             actions.push(Action::OpenPaint(entry.path.clone()));
+                        }
+                        Kind::Theme if row.double_clicked() => {
+                            actions.push(Action::OpenTheme(entry.path.clone()));
                         }
                         Kind::Model if row.double_clicked() => {
                             actions.push(Action::AddModel(entry.path.clone()));
@@ -428,6 +435,8 @@ impl Studio {
                 if let Some(paint) = &mut self.paint.open {
                     paint.moved(file, &done.to);
                 }
+                self.themes.hurry();
+                self.theme_moved(file, &done.to);
                 let now = open
                     .strip_prefix(file)
                     .map(|rest| {

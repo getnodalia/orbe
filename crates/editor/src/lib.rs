@@ -237,6 +237,17 @@ impl Editor {
         }
     }
 
+    /// Says what is in the theme files of the project. The scene only names them.
+    pub fn set_themes(&mut self, themes: &std::sync::Arc<orbe_scene::Themes>) {
+        if !std::sync::Arc::ptr_eq(self.tree.themes(), themes) {
+            let others = self.tree.themes() != themes;
+            self.tree.set_themes(std::sync::Arc::clone(themes));
+            if others {
+                self.shown_anew();
+            }
+        }
+    }
+
     /// Says how big the screen of the game is, for the controls that hold on to its edges.
     /// It is not part of the scene: there is nothing to save or undo.
     pub fn set_screen(&mut self, screen: orbe_math::Vec2) {

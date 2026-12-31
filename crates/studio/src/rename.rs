@@ -60,10 +60,11 @@ fn scenes(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
         if kind.is_dir() && depth < MAX_DEPTH {
             scenes(&path, depth + 1, found);
         } else if kind.is_file()
-            && path
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| orbe_scene::is_scene_extension(e) || e == orbe_paint::EXTENSION)
+            && path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+                orbe_scene::is_scene_extension(e)
+                    || e == orbe_paint::EXTENSION
+                    || e == orbe_scene::THEME_EXTENSION
+            })
         {
             found.push(path);
         }
@@ -197,7 +198,7 @@ fn relocate(root: &Path, from: &Path, to: &Path, old: &str) -> Result<Renamed, S
     let is_scene = to
         .extension()
         .and_then(|e| e.to_str())
-        .is_some_and(orbe_scene::is_scene_extension);
+        .is_some_and(|e| orbe_scene::is_scene_extension(e) || e == orbe_scene::THEME_EXTENSION);
     if moved && !is_folder && is_scene {
         match keep_neighbours(root, &to, folder) {
             Ok(true) => updated += 1,

@@ -49,6 +49,7 @@ A setting that each node has in the inspector	각 노드가 검사기에서 갖�
 A single program	프로그램 하나
 A slope that goes down	내려가는 비탈
 A slope that goes up	올라가는 비탈
+A theme goes on a control	테마는 컨트롤에 적용합니다
 A value arrives from another player	다른 플레이어로부터 값이 도착함
 A value with a name	이름이 있는 값
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	모든 물리 단계 전
 Begin	시작
 Begin to End	시작에서 끝으로
 Behind walls	벽 뒤
+Bend	구부리기
 Bends towards	굽히는 방향
 Bevel	베벨
 Bilinear (Fastest)	바이리니어 (가장 빠름)
@@ -164,6 +166,7 @@ Body roll	차체 기울기
 Bone	뼈
 Bones that turn	회전하는 뼈
 Border	테두리
+Border colour	테두리 색
 Born from	생성 원본
 Born in	생성 위치
 Born when	생성 시점
@@ -185,6 +188,7 @@ Boundary	경계
 Boundless ground	무한 바닥
 Box	상자
 Box (Local)	상자 (로컬)
+Boxes	상자
 Brake	브레이크
 Braking	감속
 Braking over life	수명 동안의 감속
@@ -204,9 +208,11 @@ Can Drop	놓을 수 있음
 Can be seen	보임
 Cancel	취소
 Cancel button	취소 버튼
+Candy	사탕
 Cannot find the editor's folder	편집기 폴더를 찾을 수 없습니다
 Canvas Items	캔버스 항목
 Capsule	캡슐
+Caret	캐럿
 Carried by	이동 기준 뼈
 Cast Ray	광선 발사
 Cast Shape	도형 발사
@@ -234,6 +240,8 @@ Characters After Shaping	형성 후 문자
 Characters Before Shaping	형성 전 문자
 Choose an image of the project	프로젝트의 이미지 선택
 Chorus	코러스
+Chosen row	선택한 행
+Chosen tab	선택한 탭
 Circ	원형
 Circle	원
 Clamp to Border	테두리에 고정
@@ -250,6 +258,7 @@ Collision	충돌
 Colour	색
 Colour and size	색과 크기
 Colour at the end	끝에서의 색
+Colours	색상
 Colours at birth	생성 시 색
 Colours over life	수명 동안의 색
 Columns	열
@@ -362,6 +371,7 @@ Ellipsis (Always)	생략 부호 (항상)
 Ellipsoid (Local)	타원체 (로컬)
 Email	이메일
 Emitting	방출 중
+Empty	비어 있음
 Empty a cell of a layer	레이어 셀 비우기
 Empty scene	빈 씬
 Enabled	활성화됨
@@ -376,6 +386,7 @@ Environment	환경
 Equalizer	이퀄라이저
 Eraser (X)	지우개 (X)
 Even	짝수
+Every control	모든 컨트롤
 Every frame	매 프레임
 Exclusive Fullscreen	배타적 전체 화면
 Expand	확장
@@ -421,6 +432,7 @@ Fit to Text	텍스트에 맞춤
 Fits the walls	벽에 맞춤
 Fixed	고정
 Fixed Top Left	왼쪽 위 고정
+Fixed edges	고정 가장자리
 Flash	번쩍임
 Flies outwards	바깥으로 날아감
 Flip horizontally	가로로 뒤집기
@@ -435,6 +447,7 @@ Follows	따라갈 대상
 Follows smoothly	부드럽게 따라감
 Font	글꼴
 For scripts	스크립트용
+For the whole game	게임 전체에 적용
 Forbidden	금지됨
 Force Continuous	강제 연속
 Force Hide	강제 숨기기
@@ -465,10 +478,14 @@ Further	더 멀리
 Gain	게인
 Game	게임
 Game view	게임 뷰
+Gap	간격
+Gap across	가로 간격
+Gap down	세로 간격
 Gears	기어
 General	일반
 Give the layer a texture or a colour in the inspector	인스펙터에서 레이어에 텍스처나 색을 지정하세요
 Give the signal and the function a name	시그널과 함수에 이름을 지정하세요
+Gives every point handles to shape the curve with; a double click does it with one	모든 점에 곡선을 다듬는 핸들을 붙입니다. 두 번 클릭하면 한 점에만 붙습니다
 Glass	유리
 Glyphs (Layout Direction)	글리프 (레이아웃 방향)
 Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
@@ -493,6 +510,7 @@ Hair or tail	머리카락 또는 꼬리
 Half a turn	반 바퀴
 Half size	절반 크기
 Hand or foot	손 또는 발
+Handle	손잡이
 Hears here	여기서 듣기
 Height	높이
 Height Controls Width	높이가 너비를 제어
@@ -505,16 +523,19 @@ Hide	숨기기
 High	높음
 High pass	하이 패스
 HingeJoint	HingeJoint
+Hint	힌트
 Hologram	홀로그램
 Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
 Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
 Hot air	뜨거운 공기
 How big the screen of the game is	게임 화면의 크기
+How far along a path the nearest place is	가장 가까운 위치까지 경로를 따라간 거리
 How far from zero	0에서 떨어진 거리
 How far one is from the other	둘 사이의 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
 How far the surface goes from its place	표면이 제자리에서 움직이는 거리
+How long a path is	경로의 길이
 How long it is	길이
 How loud a bus is right now	지금 버스의 소리 크기
 How many pixels the screen has	화면의 픽셀 수
@@ -605,6 +626,7 @@ Left to Right	왼쪽에서 오른쪽
 Left-to-Right	왼쪽에서 오른쪽
 Length	길이
 Let a held game go on	멈춘 게임 계속하기
+Letter size	글자 크기
 Level	수평
 Lifetime	수명
 Light	빛
@@ -617,6 +639,7 @@ Lights layers	비추는 레이어
 Limited	제한됨
 Limiter	리미터
 Line	선
+Line numbers	줄 번호
 Line {}	{} 줄
 Linear	선형
 Linear Mipmap	선형 밉맵
@@ -646,6 +669,7 @@ Make states from its animations	애니메이션으로 상태 만들기
 Makes a terrain of three by three tiles from this one	이 타일부터 3×3 타일로 지형 만들기
 Map of animations	애니메이션 맵
 Margin	여백
+Marked text	선택한 텍스트
 Mass	질량
 Material	재질
 Maximize	최대화
@@ -706,6 +730,7 @@ New piece	새 조각
 New scene based on this one	이것을 기반으로 한 새 씬
 New script	새 스크립트
 Next Frame	다음 프레임
+Night	밤
 No animation	애니메이션 없음
 No errors	오류 없음
 No node matches	일치하는 노드 없음
@@ -717,8 +742,10 @@ None	없음
 None (Fast)	없음 (빠름)
 None of its animations fit this model’s bones	이 모델의 뼈에 맞는 애니메이션이 없습니다
 None set	설정 안 됨
+Normal	보통
 Normal Buffer	노멀 버퍼
 Not at all	없음
+Not ticked	선택 안 됨
 Nothing	없음
 Nothing blocks	막지 않음
 Nothing closes this space in	이 공간을 닫는 것이 없음
@@ -742,6 +769,7 @@ Once (Fast)	한 번 (빠름)
 One	하나
 One floor down (Page Down)	한 층 아래로 (Page Down)
 One floor up (Page Up)	한 층 위로 (Page Up)
+One for each side	면마다 따로
 One of a script…	스크립트의 값…
 One page for any browser	어떤 브라우저에서도 열리는 한 페이지
 One pixel of what is drawn, as a part of uv	그려지는 것의 한 픽셀, uv의 일부로
@@ -766,6 +794,7 @@ Orbit (turns/s)	궤도 (회전/초)
 Oriented	방향 지정
 Orthogonal	직교
 Orthogonal (Fast)	직교 (빠름)
+Other tabs	다른 탭
 Out	나감
 OutIn	나감-들어옴
 Outer radius	바깥 반지름
@@ -781,6 +810,7 @@ Paint (B)	페인트 (B)
 Paint tiles	타일 칠하기
 Painting with the layer's colour	레이어 색상으로 칠하기
 Panorama	파노라마
+Paper	종이
 Parent	부모
 Part of Nodalia · Creator	Nodalia · Creator의 일부
 Particle attractor	파티클 끌개
@@ -827,6 +857,7 @@ Polygon	다각형
 Position	위치
 Precision	정밀도
 Preferences	환경설정
+Pressed	눌림
 Pressed by sliding in	밀어 들어오면 눌림
 Pressed texture	눌렸을 때 텍스처
 Pressure	압력
@@ -903,6 +934,7 @@ Right-to-Left	오른쪽에서 왼쪽
 Ring	고리
 Ripples	잔물결
 Rolling drag	구름 저항
+Room inside	안쪽 여백
 Rotation	회전
 Rotation Only	회전만
 Roughness	거칠기
@@ -955,7 +987,10 @@ Self	자기 자신
 Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
 Several, over two values	두 값에 따라 여러 개
 Shades layers	그림자 레이어
+Shadow	그림자
 Shadow Atlas	그림자 아틀라스
+Shadow colour	그림자 색
+Shadow moved	그림자 이동
 Shadow softness	그림자 부드러움
 Shadows	그림자
 Shadows Only	그림자만
@@ -1041,6 +1076,7 @@ Stop listening to it	듣기 중지
 Stop only when	다음일 때만 멈춤
 Stopped at line {}	{}번째 줄에서 멈춤
 Straight	직선
+Straighten	펴기
 Stream	스트림
 Strength	강도
 Stretch	늘이기
@@ -1061,8 +1097,10 @@ Take a node out of the game	게임에서 노드 빼기
 Take a property to a value over time	시간에 따라 속성을 값까지 변경
 Take it off the map	맵에서 빼기
 Takes its colour	색 이어받기
+Takes the handles of every point away	모든 점의 핸들을 없앱니다
 Takes their place	대체
 Tell whoever is connected	연결된 대상에게 알림
+Terminal	터미널
 Terrain	지형
 Text	텍스트
 Texture	텍스처
@@ -1106,6 +1144,7 @@ The place in the mesh	메시 속 위치
 The place in the pictures	그림 속 위치
 The place in the world	월드 속 위치
 The place on the screen, from 0 to 1 from the top left	화면에서의 위치, 왼쪽 위부터 0에서 1까지
+The place that far along a path	경로를 그만큼 따라간 위치
 The player could not be downloaded: {}	플레이어를 내려받지 못했습니다: {}
 The player is missing: {}	재생기가 없습니다: {}
 The player that arrived is damaged; try again	플레이어가 손상된 채 도착했습니다. 다시 시도하세요
@@ -1153,6 +1192,8 @@ This timer runs out	이 타이머가 끝남
 This version of Orbe has no player for that system	이 버전의 Orbe에는 그 시스템용 플레이어가 없습니다
 Three numbers	숫자 세 개
 Thumbnails	미리보기
+Tick	체크 표시
+Ticked	선택됨
 Tile	타일
 Tile Fit	타일 맞춤
 Tile size	타일 크기
@@ -1162,6 +1203,7 @@ Timeline	타임라인
 Timer	타이머
 Tint	틴트
 Title	제목
+Title when folded	접었을 때 제목
 To	대상
 To the sides	좌우로
 Toggle	전환
@@ -1206,6 +1248,7 @@ Turns with the path	경로를 따라 회전
 Twist	비틀기
 Two numbers	숫자 두 개
 Uncontrolled	제어되지 않음
+Under the pointer	포인터 아래
 Undo	실행 취소
 Unexpected character {}	예기치 않은 문자 {}
 Unfolds	펴짐
@@ -1252,6 +1295,7 @@ Web	웹
 Web page	웹 페이지
 Website	웹사이트
 Weight centre	무게중심
+What is done	완료된 부분
 What is drawn there without the paint, with how much of it there is	재질 없이 그곳에 그려지는 것과 그 정도
 What is in a cell	칸에 있는 것
 What is over the whole number	정수를 넘는 부분
@@ -1286,6 +1330,7 @@ Window Menu	창 메뉴
 Window controls	창 컨트롤
 Windowed	창 모드
 Wireframe	와이어프레임
+With the keyboard	키보드 사용 중
 Without sky	하늘 제외
 Word	단어
 Word (Smart)	단어 (스마트)

@@ -45,6 +45,10 @@
 //! | `rotates` | Whether it turns the way the path goes, `true` by default |
 //! | `h_offset`, `v_offset` | Moved along and beside the path (only across the view when it does not turn) |
 //!
+//! The path goes from one of its `points` to the next, straight or bent by their `handles` (see
+//! [`orbe_collision::route`]), and the follower keeps its pace along the bends and turns with
+//! them little by little.
+//!
 //! A `PathFollow3D` does the same along the `points` (a list of 3D places) of its parent `Path3D`,
 //! `progress` and `speed` in units, facing along the way with its -Z when `rotates`; its
 //! `h_offset` moves it to the right of the way and `v_offset` up from it.
@@ -54,8 +58,9 @@
 //! a path without looping calls `_path_finished()`. Both are signals too.
 
 use crate::states;
+use orbe_collision::route;
 use orbe_core::{Handle, Variant};
-use orbe_math::{Mat4, Quat, Vec2, Vec3};
+use orbe_math::{along3, length3, Mat4, Quat, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -70,8 +75,6 @@ pub(crate) const PATH: &str = "Path2D";
 const FOLLOW_3D: &str = "PathFollow3D";
 /// The line in space something travels along.
 const PATH_3D: &str = "Path3D";
-/// Most corners a 3D path is read with.
-const MAX_CORNERS: usize = 10_000;
 /// What travels along it.
 pub(crate) const FOLLOW: &str = "PathFollow2D";
 
@@ -1075,50 +1078,6 @@ fn run_number(
     }
 }
 
-/// The corners of a `Path3D`, the first again at the end when it is closed.
-fn way_points(tree: &SceneTree, path: Handle<Node>) -> Vec<Vec3> {
-    let Some(Variant::Array(items)) = tree.property(path, "points") else {
-        return Vec::new();
-    };
-    let mut points: Vec<Vec3> = items
-        .iter()
-        .take(MAX_CORNERS)
-        .filter_map(|v| match v {
-            Variant::Vec3(p) if p.is_finite() => Some(*p),
-            _ => None,
-        })
-        .collect();
-    let closed = flag(tree, path, "closed", false);
-    if flag(tree, path, "smooth", false) {
-        points = orbe_math::smooth3(&points, closed);
-    }
-    if closed {
-        points.extend(points.first().copied());
-    }
-    points
-}
-
-/// The point `along` a line in 3D, and the direction it goes there.
-fn at_3d(points: &[Vec3], along: f64) -> Option<(Vec3, Vec3)> {
-    let mut left = along;
-    let mut last = None;
-    for pair in points.windows(2) {
-        let [a, b] = pair else { continue };
-        let d = *b - *a;
-        let length = f64::from(d.length());
-        if length <= 0.0 || !length.is_finite() {
-            continue;
-        }
-        let way = d * (1.0 / length as f32);
-        if left <= length {
-            return Some((*a + d * (left / length) as f32, way));
-        }
-        left -= length;
-        last = Some((*b, way));
-    }
-    last
-}
-
 /// The turns that point -Z along `way`, keeping upright.
 fn facing(way: Vec3) -> Option<Vec3> {
     let back = -way;
@@ -1135,18 +1094,11 @@ fn follow_3d(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     else {
         return false;
     };
-    let points = way_points(tree, path);
-    let length: f64 = points
-        .windows(2)
-        .filter_map(|pair| match pair {
-            [a, b] => Some(f64::from((*b - *a).length())),
-            _ => None,
-        })
-        .sum();
-    let Some((now, done)) = advance_progress(tree, h, dt, length) else {
+    let points = route::whole(tree, path);
+    let Some((now, done)) = advance_progress(tree, h, dt, length3(&points)) else {
         return false;
     };
-    if let Some((point, way)) = at_3d(&points, now) {
+    if let Some((point, way)) = along3(&points, now) {
         let (across, up) = beside(way);
         let shift = across * number(tree, h, "h_offset", 0.0) as f32
             + up * number(tree, h, "v_offset", 0.0) as f32;
@@ -1197,27 +1149,6 @@ fn advance_progress(
     Some((now, done))
 }
 
-/// The point `along` a line, and the direction it goes there.
-fn at(points: &[Vec2], along: f64) -> Option<(Vec2, f32)> {
-    let mut left = along;
-    let mut last = None;
-    for pair in points.windows(2) {
-        let [a, b] = pair else { continue };
-        let d = *b - *a;
-        let length = f64::from(d.x.hypot(d.y));
-        if length <= 0.0 || !length.is_finite() {
-            continue;
-        }
-        let way = d.y.atan2(d.x);
-        if left <= length {
-            return Some((*a + d * (left / length) as f32, way));
-        }
-        left -= length;
-        last = Some((*b, way));
-    }
-    last
-}
-
 fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     let Some(path) = tree
         .node(h)
@@ -1226,25 +1157,12 @@ fn follow(tree: &mut SceneTree, h: Handle<Node>, dt: f64) -> bool {
     else {
         return false;
     };
-    let mut points = orbe_collision::points(tree, path, "points");
-    let closed = flag(tree, path, "closed", false);
-    if flag(tree, path, "smooth", false) {
-        points = orbe_math::smooth2(&points, closed);
-    }
-    if closed {
-        points.extend(points.first().copied());
-    }
-    let length: f64 = points
-        .windows(2)
-        .filter_map(|pair| match pair {
-            [a, b] => Some(f64::from((b.x - a.x).hypot(b.y - a.y))),
-            _ => None,
-        })
-        .sum();
-    let Some((now, done)) = advance_progress(tree, h, dt, length) else {
+    let points = route::whole(tree, path);
+    let Some((now, done)) = advance_progress(tree, h, dt, length3(&points)) else {
         return false;
     };
-    if let Some((point, way)) = at(&points, now) {
+    if let Some((point, way)) = along3(&points, now) {
+        let (point, way) = (Vec2::new(point.x, point.y), way.y.atan2(way.x));
         let turns = flag(tree, h, "rotates", true);
         let mut shift = Vec2::new(
             number(tree, h, "h_offset", 0.0) as f32,

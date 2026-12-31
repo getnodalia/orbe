@@ -9,6 +9,7 @@
 //!
 //! icon = "res://icon.png"
 //! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
+//! theme = "res://ui/night.theme"  # what every control looks like
 //!
 //! [screen]
 //! width = 1152
@@ -132,6 +133,8 @@ pub struct Project {
     pub autoload: Vec<(String, String)>,
     /// The CSV file with the game's words in several languages, as a `res://` path.
     pub translations: Option<String>,
+    /// The theme file every control takes when nothing nearer says otherwise, a `res://` path.
+    pub theme: Option<String>,
     /// The picture the game is known by, a `res://` path.
     pub icon: Option<String>,
     /// The sound buses as a game starts with them (`[buses]`).
@@ -181,6 +184,7 @@ impl Default for Project {
             input: default_input(),
             autoload: Vec::new(),
             translations: None,
+            theme: None,
             icon: None,
             buses: Vec::new(),
             screen: Screen::default(),
@@ -212,6 +216,12 @@ impl Project {
         if let Some(file) = &self.translations {
             out.push_str(&format!(
                 "translations = {}\n",
+                Variant::from(file.as_str()).to_text()
+            ));
+        }
+        if let Some(file) = &self.theme {
+            out.push_str(&format!(
+                "theme = {}\n",
                 Variant::from(file.as_str()).to_text()
             ));
         }
@@ -272,6 +282,7 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            theme: None,
             icon: None,
             buses: Vec::new(),
             screen: Screen::unsaid(),
@@ -304,6 +315,17 @@ impl Project {
             check_translations(file).map_err(|m| err(0, m))?;
         }
         self.translations = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
+    }
+
+    /// Names the theme every control takes when nothing nearer says otherwise, or none when `file`
+    /// is blank.
+    pub fn set_theme(&mut self, file: &str) -> Result<(), ProjectError> {
+        let file = file.trim();
+        if !file.is_empty() {
+            check_theme(file).map_err(|m| err(0, m))?;
+        }
+        self.theme = (!file.is_empty()).then(|| file.to_string());
         Ok(())
     }
 
@@ -370,6 +392,7 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            theme: None,
             icon: None,
             buses: Vec::new(),
             screen: Screen::unsaid(),
@@ -437,6 +460,11 @@ impl Project {
                     let file = string(value, ln)?;
                     check_translations(&file).map_err(|m| err(ln, m))?;
                     project.translations = Some(file);
+                }
+                "theme" => {
+                    let file = string(value, ln)?;
+                    check_theme(&file).map_err(|m| err(ln, m))?;
+                    project.theme = Some(file);
                 }
                 "icon" => {
                     let file = string(value, ln)?;
@@ -548,6 +576,17 @@ fn check_translations(value: &str) -> Result<(), &'static str> {
     }
 }
 
+fn check_theme(file: &str) -> Result<(), &'static str> {
+    match ResPath::parse(file) {
+        Ok(path)
+            if path.scheme() == Scheme::Res && path.extension().as_deref() == Some("theme") =>
+        {
+            Ok(())
+        }
+        _ => Err("theme must be a `res://` path to a .theme file"),
+    }
+}
+
 /// What an icon's file can end in.
 pub const ICON_EXTENSIONS: [&str; 5] = ["png", "jpg", "jpeg", "webp", "svg"];
 
@@ -592,6 +631,9 @@ mod tests {
         assert!(check_translations("res://a.csv, res://es.po").is_err());
         assert!(check_translations("es.po").is_err());
         assert!(check_translations(" , ").is_err());
+        assert!(check_theme("res://ui/a.theme").is_ok());
+        assert!(check_theme("ui/a.theme").is_err());
+        assert!(check_theme("res://a.png").is_err());
     }
 
     #[test]
@@ -632,6 +674,7 @@ mod tests {
             name: "Mi \"juego\" ñ".into(),
             main_scene: Some("res://levels/one.orbe".into()),
             translations: Some("res://words.csv".to_string()),
+            theme: Some("res://ui/night.theme".to_string()),
             icon: Some("res://art/icon.png".to_string()),
             ..Project::default()
         };

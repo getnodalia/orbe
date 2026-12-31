@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Nastavení, které má každý uze
 A single program	Jediný program
 A slope that goes down	Svah dolů
 A slope that goes up	Svah nahoru
+A theme goes on a control	Motiv se dává na ovládací prvek
 A value arrives from another player	Přijde hodnota od jiného hráče
 A value with a name	Hodnota se jménem
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Před každým krokem fyziky
 Begin	Začátek
 Begin to End	Od začátku do konce
 Behind walls	Za zdmi
+Bend	Ohnout
 Bends towards	Ohýbá se k
 Bevel	Zkosení
 Bilinear (Fastest)	Bilineární (nejrychlejší)
@@ -164,6 +166,7 @@ Body roll	Náklon
 Bone	Kost
 Bones that turn	Kosti, které se otáčejí
 Border	Okraj
+Border colour	Barva okraje
 Born from	Vzniká z
 Born in	Vznikají v
 Born when	Vzniká, když
@@ -185,6 +188,7 @@ Boundary	Hranice
 Boundless ground	Nekonečná zem
 Box	Krabice
 Box (Local)	Krabice (lokální)
+Boxes	Rámečky
 Brake	Brzda
 Braking	Brzdění
 Braking over life	Brzdění během života
@@ -204,9 +208,11 @@ Can Drop	Lze vložit
 Can be seen	Lze vidět
 Cancel	Zrušit
 Cancel button	Tlačítko Zrušit
+Candy	Bonbón
 Cannot find the editor's folder	Nelze najít složku editoru
 Canvas Items	Položky plátna
 Capsule	Kapsle
+Caret	Kurzor
 Carried by	Posouvá ho
 Cast Ray	Vyslat paprsek
 Cast Shape	Vyslat tvar
@@ -234,6 +240,8 @@ Characters After Shaping	Znaky po tvarování
 Characters Before Shaping	Znaky před tvarováním
 Choose an image of the project	Vybrat obrázek z projektu
 Chorus	Chorus
+Chosen row	Vybraný řádek
+Chosen tab	Vybraná karta
 Circ	Kruhové
 Circle	Kruh
 Clamp to Border	Ořezat na okraj
@@ -250,6 +258,7 @@ Collision	Kolize
 Colour	Barva
 Colour and size	Barva a velikost
 Colour at the end	Barva na konci
+Colours	Barvy
 Colours at birth	Barvy při zrození
 Colours over life	Barvy během života
 Columns	Sloupce
@@ -362,6 +371,7 @@ Ellipsis (Always)	Výpustka (vždy)
 Ellipsoid (Local)	Elipsoid (lokální)
 Email	E-mail
 Emitting	Vysílá
+Empty	Prázdný
 Empty a cell of a layer	Vyprázdnit buňku vrstvy
 Empty scene	Prázdná scéna
 Enabled	Povoleno
@@ -376,6 +386,7 @@ Environment	Prostředí
 Equalizer	Ekvalizér
 Eraser (X)	Guma (X)
 Even	Sudé
+Every control	Všechny ovládací prvky
 Every frame	Každý snímek
 Exclusive Fullscreen	Výhradní celá obrazovka
 Expand	Roztáhnout
@@ -421,6 +432,7 @@ Fit to Text	Přizpůsobit textu
 Fits the walls	Podle stěn
 Fixed	Pevné
 Fixed Top Left	Pevně vlevo nahoře
+Fixed edges	Pevné okraje
 Flash	Záblesk
 Flies outwards	Letí ven
 Flip horizontally	Překlopit vodorovně
@@ -435,6 +447,7 @@ Follows	Sleduje
 Follows smoothly	Plynule následuje
 Font	Písmo
 For scripts	Pro skripty
+For the whole game	Pro celou hru
 Forbidden	Zakázáno
 Force Continuous	Vynutit průběžné
 Force Hide	Vynutit skrytí
@@ -465,10 +478,14 @@ Further	Dál
 Gain	Zesílení
 Game	Hra
 Game view	Zobrazení hry
+Gap	Mezera
+Gap across	Vodorovná mezera
+Gap down	Svislá mezera
 Gears	Převody
 General	Obecné
 Give the layer a texture or a colour in the inspector	Dejte vrstvě v inspektoru texturu nebo barvu
 Give the signal and the function a name	Pojmenujte signál a funkci
+Gives every point handles to shape the curve with; a double click does it with one	Dá každému bodu táhla k tvarování křivky; dvojklik to udělá u jednoho
 Glass	Sklo
 Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
@@ -493,6 +510,7 @@ Hair or tail	Vlasy nebo ocas
 Half a turn	Půl otáčky
 Half size	Poloviční velikost
 Hand or foot	Ruka nebo noha
+Handle	Táhlo
 Hears here	Slyší odsud
 Height	Výška
 Height Controls Width	Výška určuje šířku
@@ -505,16 +523,19 @@ Hide	Skrýt
 High	Vysoká
 High pass	Horní propust
 HingeJoint	HingeJoint
+Hint	Nápověda
 Hologram	Hologram
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
 Hot air	Horký vzduch
 How big the screen of the game is	Jak velká je obrazovka hry
+How far along a path the nearest place is	Jak daleko po cestě je nejbližší místo
 How far from zero	Jak daleko od nuly
 How far one is from the other	Jak daleko je jeden od druhého
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
 How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
+How long a path is	Jak dlouhá je cesta
 How long it is	Jak je dlouhý
 How loud a bus is right now	Jak hlasitá je sběrnice právě teď
 How many pixels the screen has	Kolik pixelů má obrazovka
@@ -605,6 +626,7 @@ Left to Right	Zleva doprava
 Left-to-Right	Zleva doprava
 Length	Délka
 Let a held game go on	Pustit pozastavenou hru dál
+Letter size	Velikost písma
 Level	Vodorovně
 Lifetime	Životnost
 Light	Světlo
@@ -617,6 +639,7 @@ Lights layers	Osvětluje
 Limited	Omezené
 Limiter	Limiter
 Line	Čára
+Line numbers	Čísla řádků
 Line {}	Řádek {}
 Linear	Lineární
 Linear Mipmap	Lineární mipmapa
@@ -646,6 +669,7 @@ Make states from its animations	Vytvořit stavy z animací
 Makes a terrain of three by three tiles from this one	Vytvoří terén ze tří krát tří dlaždic od této
 Map of animations	Mapa animací
 Margin	Okraj
+Marked text	Označený text
 Mass	Hmotnost
 Material	Materiál
 Maximize	Maximalizovat
@@ -706,6 +730,7 @@ New piece	Nový dílek
 New scene based on this one	Nová scéna založená na této
 New script	Nový skript
 Next Frame	Další snímek
+Night	Noc
 No animation	Bez animace
 No errors	Žádné chyby
 No node matches	Žádný uzel neodpovídá
@@ -717,8 +742,10 @@ None	Žádné
 None (Fast)	Žádné (rychlé)
 None of its animations fit this model’s bones	Žádná z jeho animací nesedí na kosti tohoto modelu
 None set	Nenastaveno
+Normal	Normální
 Normal Buffer	Vyrovnávací paměť normál
 Not at all	Vůbec
+Not ticked	Nezaškrtnuto
 Nothing	Nic
 Nothing blocks	Nic neblokuje
 Nothing closes this space in	Nic tento prostor neuzavírá
@@ -742,6 +769,7 @@ Once (Fast)	Jednou (rychlé)
 One	Jedna
 One floor down (Page Down)	O patro níž (Page Down)
 One floor up (Page Up)	O patro výš (Page Up)
+One for each side	Zvlášť pro každou stranu
 One of a script…	Hodnota ze skriptu…
 One page for any browser	Jedna stránka pro každý prohlížeč
 One pixel of what is drawn, as a part of uv	Jeden pixel kresby jako část uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Oběh (otáčky/s)
 Oriented	Orientované
 Orthogonal	Ortogonální
 Orthogonal (Fast)	Ortogonální (rychlé)
+Other tabs	Ostatní karty
 Out	Ven
 OutIn	Ven a pak dovnitř
 Outer radius	Vnější poloměr
@@ -781,6 +810,7 @@ Paint (B)	Malovat (B)
 Paint tiles	Malovat dlaždice
 Painting with the layer's colour	Malování barvou vrstvy
 Panorama	Panorama
+Paper	Papír
 Parent	Rodič
 Part of Nodalia · Creator	Součást Nodalia · Creator
 Particle attractor	Atraktor částic
@@ -827,6 +857,7 @@ Polygon	Mnohoúhelník
 Position	Pozice
 Precision	Přesnost
 Preferences	Předvolby
+Pressed	Stisknuto
 Pressed by sliding in	Stiskne se najetím
 Pressed texture	Textura po stisku
 Pressure	Tlak
@@ -903,6 +934,7 @@ Right-to-Left	Zprava doleva
 Ring	Prstenec
 Ripples	Vlnky
 Rolling drag	Valivý odpor
+Room inside	Vnitřní prostor
 Rotation	Otočení
 Rotation Only	Pouze otočení
 Roughness	Drsnost
@@ -955,7 +987,10 @@ Self	Sám sebe
 Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
 Several, over two values	Několik, podle dvou hodnot
 Shades layers	Vrhají stín
+Shadow	Stín
 Shadow Atlas	Atlas stínů
+Shadow colour	Barva stínu
+Shadow moved	Posun stínu
 Shadow softness	Měkkost stínu
 Shadows	Stíny
 Shadows Only	Pouze stíny
@@ -1041,6 +1076,7 @@ Stop listening to it	Přestat poslouchat
 Stop only when	Zastavit jen když
 Stopped at line {}	Zastaveno na řádku {}
 Straight	Přímka
+Straighten	Narovnat
 Stream	Proud
 Strength	Síla
 Stretch	Roztažení
@@ -1061,8 +1097,10 @@ Take a node out of the game	Vyjmout uzel ze hry
 Take a property to a value over time	Postupně změnit vlastnost na hodnotu
 Take it off the map	Odebrat z mapy
 Takes its colour	Převezme barvu
+Takes the handles of every point away	Odebere táhla všech bodů
 Takes their place	Nahradí je
 Tell whoever is connected	Informovat všechny připojené
+Terminal	Terminál
 Terrain	Terén
 Text	Text
 Texture	Textura
@@ -1106,6 +1144,7 @@ The place in the mesh	Místo v síti
 The place in the pictures	Místo v obrázcích
 The place in the world	Místo ve světě
 The place on the screen, from 0 to 1 from the top left	Místo na obrazovce, od 0 do 1 zleva shora
+The place that far along a path	Místo v této vzdálenosti po cestě
 The player could not be downloaded: {}	Přehrávač se nepodařilo stáhnout: {}
 The player is missing: {}	Chybí přehrávač: {}
 The player that arrived is damaged; try again	Přehrávač dorazil poškozený; zkuste to znovu
@@ -1153,6 +1192,8 @@ This timer runs out	Tento časovač doběhne
 This version of Orbe has no player for that system	Tato verze Orbe nemá přehrávač pro tento systém
 Three numbers	Tři čísla
 Thumbnails	Náhledy
+Tick	Zaškrtnutí
+Ticked	Zaškrtnuto
 Tile	Dlaždice
 Tile Fit	Přizpůsobení dlaždic
 Tile size	Velikost dlaždice
@@ -1162,6 +1203,7 @@ Timeline	Časová osa
 Timer	Časovač
 Tint	Odstín
 Title	Nadpis
+Title when folded	Titulek po sbalení
 To	Do
 To the sides	Do stran
 Toggle	Přepínač
@@ -1206,6 +1248,7 @@ Turns with the path	Otáčí se s cestou
 Twist	Zkroucení
 Two numbers	Dvě čísla
 Uncontrolled	Nekontrolované
+Under the pointer	Pod ukazatelem
 Undo	Zpět
 Unexpected character {}	Neočekávaný znak {}
 Unfolds	Rozkládá se
@@ -1252,6 +1295,7 @@ Web	Web
 Web page	Webová stránka
 Website	Webová stránka
 Weight centre	Těžiště
+What is done	Hotová část
 What is drawn there without the paint, with how much of it there is	Co se tam kreslí bez materiálu a kolik toho je
 What is in a cell	Co je v buňce
 What is over the whole number	Co přebývá nad celé číslo
@@ -1286,6 +1330,7 @@ Window Menu	Nabídka Okno
 Window controls	Ovládací prvky okna
 Windowed	V okně
 Wireframe	Drátový model
+With the keyboard	S klávesnicí
 Without sky	Bez oblohy
 Word	Slovo
 Word (Smart)	Slovo (chytře)

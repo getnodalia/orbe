@@ -39,11 +39,12 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
         if matches!(kind, "Path2D" | "Path3D") {
             let curve = node.properties().get("curve");
             let flat = kind == "Path2D";
-            if let Some(points) = curve
+            if let Some((points, handles)) = curve
                 .and_then(|v| used(v, resources))
                 .and_then(|c| curves::points(c, flat))
             {
                 set.push(("points", points));
+                set.extend(handles.map(|handles| ("handles", handles)));
                 gone.push("curve");
             }
         }

@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Настройка на всеки
 A single program	Една програма
 A slope that goes down	Наклон надолу
 A slope that goes up	Наклон нагоре
+A theme goes on a control	Темата се слага на контрола
 A value arrives from another player	Пристига стойност от друг играч
 A value with a name	Стойност с име
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Преди всяка стъпка на физикат
 Begin	Начало
 Begin to End	От началото към края
 Behind walls	Зад стени
+Bend	Огъни
 Bends towards	Сгъва се към
 Bevel	Фасета
 Bilinear (Fastest)	Билинейно (най-бързо)
@@ -164,6 +166,7 @@ Body roll	Накланяне
 Bone	Кост
 Bones that turn	Кости, които се въртят
 Border	Ръб
+Border colour	Цвят на рамката
 Born from	Ражда се от
 Born in	Раждат се в
 Born when	Ражда се, когато
@@ -185,6 +188,7 @@ Boundary	Граница
 Boundless ground	Безкрайна земя
 Box	Кутия
 Box (Local)	Кутия (локално)
+Boxes	Кутии
 Brake	Спирачка
 Braking	Спиране
 Braking over life	Спиране през живота
@@ -204,9 +208,11 @@ Can Drop	Може да се пусне
 Can be seen	Може да се види
 Cancel	Отказ
 Cancel button	Бутон за отказ
+Candy	Бонбон
 Cannot find the editor's folder	Не може да се намери папката на редактора
 Canvas Items	Елементи на платното
 Capsule	Капсула
+Caret	Курсор
 Carried by	Движи се с
 Cast Ray	Хвърли лъч
 Cast Shape	Хвърли форма
@@ -234,6 +240,8 @@ Characters After Shaping	Знаците след оформяне
 Characters Before Shaping	Знаците преди оформяне
 Choose an image of the project	Изберете изображение от проекта
 Chorus	Хорус
+Chosen row	Избран ред
+Chosen tab	Избран раздел
 Circ	Кръгов
 Circle	Кръг
 Clamp to Border	Ограничи до границата
@@ -250,6 +258,7 @@ Collision	Сблъсък
 Colour	Цвят
 Colour and size	Цвят и размер
 Colour at the end	Цвят в края
+Colours	Цветове
 Colours at birth	Цветове при раждане
 Colours over life	Цветове през живота
 Columns	Колони
@@ -362,6 +371,7 @@ Ellipsis (Always)	Многоточие (винаги)
 Ellipsoid (Local)	Елипсоид (локално)
 Email	Имейл
 Emitting	Излъчва
+Empty	Празна
 Empty a cell of a layer	Изчисти клетка на слой
 Empty scene	Празна сцена
 Enabled	Включен
@@ -376,6 +386,7 @@ Environment	Среда
 Equalizer	Еквалайзер
 Eraser (X)	Гума (X)
 Even	Четен
+Every control	Всички контроли
 Every frame	Всеки кадър
 Exclusive Fullscreen	Изключителен цял екран
 Expand	Разширяване
@@ -421,6 +432,7 @@ Fit to Text	Побиране към текста
 Fits the walls	По стените
 Fixed	Фиксиран
 Fixed Top Left	Фиксиран горе вляво
+Fixed edges	Неподвижни краища
 Flash	Проблясък
 Flies outwards	Лети навън
 Flip horizontally	Обърни хоризонтално
@@ -435,6 +447,7 @@ Follows	Следва
 Follows smoothly	Следва плавно
 Font	Шрифт
 For scripts	За скриптове
+For the whole game	За цялата игра
 Forbidden	Забранено
 Force Continuous	Принудително непрекъснато
 Force Hide	Принудително скриване
@@ -465,10 +478,14 @@ Further	По-далеч
 Gain	Усилване
 Game	Игра
 Game view	Изглед на играта
+Gap	Разстояние
+Gap across	Разстояние хоризонтално
+Gap down	Разстояние вертикално
 Gears	Предавки
 General	Общи
 Give the layer a texture or a colour in the inspector	Задай на слоя текстура или цвят в инспектора
 Give the signal and the function a name	Дай име на сигнала и на функцията
+Gives every point handles to shape the curve with; a double click does it with one	Дава на всяка точка дръжки за оформяне на кривата; двойно щракване го прави само за една
 Glass	Стъкло
 Glyphs (Layout Direction)	Глифове (посока на оформяне)
 Glyphs (Left-to-Right)	Глифове (отляво надясно)
@@ -493,6 +510,7 @@ Hair or tail	Коса или опашка
 Half a turn	Половин оборот
 Half size	Половин размер
 Hand or foot	Ръка или крак
+Handle	Дръжка
 Hears here	Чува оттук
 Height	Височина
 Height Controls Width	Височината определя ширината
@@ -505,16 +523,19 @@ Hide	Скрий
 High	Високо
 High pass	Високочестотен
 HingeJoint	HingeJoint
+Hint	Подсказка
 Hologram	Холограма
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
 Hot air	Горещ въздух
 How big the screen of the game is	Колко голям е екранът на играта
+How far along a path the nearest place is	На какво разстояние по пътя е най-близкото място
 How far from zero	Колко е далеч от нулата
 How far one is from the other	Разстоянието между двете
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
 How far the surface goes from its place	Колко се отмества повърхността от мястото си
+How long a path is	Колко е дълъг пътят
 How long it is	Колко е дълго
 How loud a bus is right now	Колко силно звучи шината сега
 How many pixels the screen has	Колко пиксела има екранът
@@ -605,6 +626,7 @@ Left to Right	Отляво надясно
 Left-to-Right	Отляво надясно
 Length	Дължина
 Let a held game go on	Пусни спряната игра
+Letter size	Размер на буквите
 Level	Равно
 Lifetime	Продължителност
 Light	Светлина
@@ -617,6 +639,7 @@ Lights layers	Осветява слоеве
 Limited	Ограничен
 Limiter	Лимитер
 Line	Линия
+Line numbers	Номера на редовете
 Line {}	Ред {}
 Linear	Линеен
 Linear Mipmap	Линейно Mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Създаване на състояния от 
 Makes a terrain of three by three tiles from this one	Прави терен от три на три плочки, започвайки от тази
 Map of animations	Карта на анимациите
 Margin	Отстъп
+Marked text	Маркиран текст
 Mass	Маса
 Material	Материал
 Maximize	Максимизирай
@@ -706,6 +730,7 @@ New piece	Нова част
 New scene based on this one	Нова сцена на база тази
 New script	Нов скрипт
 Next Frame	Следващ кадър
+Night	Нощ
 No animation	Без анимация
 No errors	Няма грешки
 No node matches	Няма съвпадащ възел
@@ -717,8 +742,10 @@ None	Няма
 None (Fast)	Няма (бързо)
 None of its animations fit this model’s bones	Никоя от анимациите му не пасва на костите на този модел
 None set	Не е зададено
+Normal	Обикновен
 Normal Buffer	Буфер на нормалите
 Not at all	Никак
+Not ticked	Без отметка
 Nothing	Нищо
 Nothing blocks	Нищо не спира
 Nothing closes this space in	Нищо не затваря това пространство
@@ -742,6 +769,7 @@ Once (Fast)	Веднъж (бързо)
 One	Едно
 One floor down (Page Down)	Етаж надолу (Page Down)
 One floor up (Page Up)	Етаж нагоре (Page Up)
+One for each side	По едно за всяка страна
 One of a script…	Стойност от скрипт…
 One page for any browser	Една страница за всеки браузър
 One pixel of what is drawn, as a part of uv	Един пиксел от нарисуваното като част от uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Орбита (обороти/с)
 Oriented	Ориентиран
 Orthogonal	Ортогонален
 Orthogonal (Fast)	Ортогонален (бързо)
+Other tabs	Други раздели
 Out	Изход
 OutIn	Изход и вход
 Outer radius	Външен радиус
@@ -781,6 +810,7 @@ Paint (B)	Боядисване (B)
 Paint tiles	Боядисване на плочки
 Painting with the layer's colour	Боядисване с цвета на слоя
 Panorama	Панорама
+Paper	Хартия
 Parent	Родител
 Part of Nodalia · Creator	Част от Nodalia · Creator
 Particle attractor	Привличащ за частици
@@ -827,6 +857,7 @@ Polygon	Многоъгълник
 Position	Позиция
 Precision	Точност
 Preferences	Предпочитания
+Pressed	Натиснат
 Pressed by sliding in	Натиска се с плъзгане
 Pressed texture	Текстура при натискане
 Pressure	Налягане
@@ -903,6 +934,7 @@ Right-to-Left	Отдясно наляво
 Ring	Пръстен
 Ripples	Вълнички
 Rolling drag	Съпротивление
+Room inside	Вътрешно място
 Rotation	Завъртане
 Rotation Only	Само завъртане
 Roughness	Грапавост
@@ -955,7 +987,10 @@ Self	Себе си
 Send a value to the others, or to one	Изпращане на стойност до другите или до един
 Several, over two values	Няколко, по две стойности
 Shades layers	Хвърлят сянка
+Shadow	Сянка
 Shadow Atlas	Атлас на сенките
+Shadow colour	Цвят на сянката
+Shadow moved	Отместена сянка
 Shadow softness	Мекота на сянката
 Shadows	Сенки
 Shadows Only	Само сенки
@@ -1041,6 +1076,7 @@ Stop listening to it	Спри да го слушаш
 Stop only when	Спри само когато
 Stopped at line {}	Спряно на ред {}
 Straight	Направо
+Straighten	Изправи
 Stream	Поток
 Strength	Сила
 Stretch	Разтягане
@@ -1061,8 +1097,10 @@ Take a node out of the game	Извади възел от играта
 Take a property to a value over time	Промени свойство до стойност във времето
 Take it off the map	Махане от картата
 Takes its colour	Взема цвета ѝ
+Takes the handles of every point away	Маха дръжките на всички точки
 Takes their place	Заменя ги
 Tell whoever is connected	Уведоми всеки, който е свързан
+Terminal	Терминал
 Terrain	Терен
 Text	Текст
 Texture	Текстура
@@ -1106,6 +1144,7 @@ The place in the mesh	Мястото в мрежата
 The place in the pictures	Мястото в картините
 The place in the world	Мястото в света
 The place on the screen, from 0 to 1 from the top left	Мястото на екрана, от 0 до 1 от горния ляв ъгъл
+The place that far along a path	Мястото на това разстояние по пътя
 The player could not be downloaded: {}	Плейърът не можа да бъде изтеглен: {}
 The player is missing: {}	Липсва плейърът: {}
 The player that arrived is damaged; try again	Плейърът пристигна повреден; опитайте отново
@@ -1153,6 +1192,8 @@ This timer runs out	Този таймер изтича
 This version of Orbe has no player for that system	Тази версия на Orbe няма плейър за тази система
 Three numbers	Три числа
 Thumbnails	Миниатюри
+Tick	Отметка
+Ticked	С отметка
 Tile	Плочка
 Tile Fit	Побиране на плочките
 Tile size	Размер на плочката
@@ -1162,6 +1203,7 @@ Timeline	Времева линия
 Timer	Таймер
 Tint	Оцветяване
 Title	Заглавие
+Title when folded	Заглавие при свиване
 To	До
 To the sides	Встрани
 Toggle	Превключвател
@@ -1206,6 +1248,7 @@ Turns with the path	Завива по пътя
 Twist	Усукване
 Two numbers	Две числа
 Uncontrolled	Неконтролиран
+Under the pointer	Под показалеца
 Undo	Отмени
 Unexpected character {}	Неочакван знак {}
 Unfolds	Разгъва се
@@ -1252,6 +1295,7 @@ Web	Уеб
 Web page	Уеб страница
 Website	Уебсайт
 Weight centre	Център на тежестта
+What is done	Готовото
 What is drawn there without the paint, with how much of it there is	Какво се рисува там без материала и колко от него има
 What is in a cell	Какво има в клетката
 What is over the whole number	Остатъкът над цялото число
@@ -1286,6 +1330,7 @@ Window Menu	Меню Прозорец
 Window controls	Контроли на прозореца
 Windowed	Прозорец
 Wireframe	Тел (wireframe)
+With the keyboard	С клавиатурата
 Without sky	Без небето
 Word	Дума
 Word (Smart)	Дума (умно)

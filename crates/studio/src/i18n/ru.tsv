@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Настройка каждого 
 A single program	Одна программа
 A slope that goes down	Спуск
 A slope that goes up	Подъём
+A theme goes on a control	Тема назначается элементу управления
 A value arrives from another player	Приходит значение от другого игрока
 A value with a name	Значение с именем
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Перед каждым шагом физики
 Begin	Начало
 Begin to End	От начала к концу
 Behind walls	За стенами
+Bend	Изогнуть
 Bends towards	Сгибается к
 Bevel	Фаска
 Bilinear (Fastest)	Билинейная (самая быстрая)
@@ -164,6 +166,7 @@ Body roll	Крен
 Bone	Кость
 Bones that turn	Поворачиваемые кости
 Border	Кромка
+Border colour	Цвет рамки
 Born from	Рождается из
 Born in	Появляются в
 Born when	Рождается, когда
@@ -185,6 +188,7 @@ Boundary	Граница
 Boundless ground	Бесконечная земля
 Box	Коробка
 Box (Local)	Коробка (локальная)
+Boxes	Блоки
 Brake	Тормоз
 Braking	Торможение
 Braking over life	Торможение в течение жизни
@@ -204,9 +208,11 @@ Can Drop	Можно бросить
 Can be seen	Видно
 Cancel	Отмена
 Cancel button	Кнопка отмены
+Candy	Леденец
 Cannot find the editor's folder	Не удаётся найти папку редактора
 Canvas Items	Элементы канвы
 Capsule	Капсула
+Caret	Курсор
 Carried by	Движется с
 Cast Ray	Пустить луч
 Cast Shape	Пустить форму
@@ -234,6 +240,8 @@ Characters After Shaping	Символы после формирования
 Characters Before Shaping	Символы до формирования
 Choose an image of the project	Выбрать изображение из проекта
 Chorus	Хорус
+Chosen row	Выбранная строка
+Chosen tab	Выбранная вкладка
 Circ	Circ
 Circle	Круг
 Clamp to Border	Прижать к границе
@@ -250,6 +258,7 @@ Collision	Столкновение
 Colour	Цвет
 Colour and size	Цвет и размер
 Colour at the end	Цвет в конце
+Colours	Цвета
 Colours at birth	Цвета при рождении
 Colours over life	Цвета в течение жизни
 Columns	Столбцы
@@ -362,6 +371,7 @@ Ellipsis (Always)	Многоточие (всегда)
 Ellipsoid (Local)	Эллипсоид (локальный)
 Email	Эл. почта
 Emitting	Излучает
+Empty	Пустая
 Empty a cell of a layer	Очистить ячейку слоя
 Empty scene	Пустая сцена
 Enabled	Включено
@@ -376,6 +386,7 @@ Environment	Окружение
 Equalizer	Эквалайзер
 Eraser (X)	Ластик (X)
 Even	Чётные
+Every control	Все элементы
 Every frame	Каждый кадр
 Exclusive Fullscreen	Эксклюзивный полноэкранный режим
 Expand	Растянуть
@@ -421,6 +432,7 @@ Fit to Text	По размеру текста
 Fits the walls	По стенам
 Fixed	Фиксированный
 Fixed Top Left	Фиксировано вверху слева
+Fixed edges	Неподвижные края
 Flash	Вспышка
 Flies outwards	Летит наружу
 Flip horizontally	Отразить по горизонтали
@@ -435,6 +447,7 @@ Follows	Следует за
 Follows smoothly	Плавно следует
 Font	Шрифт
 For scripts	Для скриптов
+For the whole game	Для всей игры
 Forbidden	Запрещено
 Force Continuous	Принудительно непрерывно
 Force Hide	Принудительно скрыть
@@ -465,10 +478,14 @@ Further	Дальше
 Gain	Усиление
 Game	Игра
 Game view	Вид игры
+Gap	Промежуток
+Gap across	Промежуток по горизонтали
+Gap down	Промежуток по вертикали
 Gears	Передачи
 General	Общие
 Give the layer a texture or a colour in the inspector	Задайте слою текстуру или цвет в инспекторе
 Give the signal and the function a name	Задайте имя сигналу и функции
+Gives every point handles to shape the curve with; a double click does it with one	Даёт каждой точке рычаги для формы кривой; двойной щелчок — только одной
 Glass	Стекло
 Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
@@ -493,6 +510,7 @@ Hair or tail	Волосы или хвост
 Half a turn	Пол-оборота
 Half size	Половина размера
 Hand or foot	Рука или нога
+Handle	Ползунок
 Hears here	Слышит отсюда
 Height	Высота
 Height Controls Width	Высота задаёт ширину
@@ -505,16 +523,19 @@ Hide	Скрыть
 High	Высокий
 High pass	Верхние частоты
 HingeJoint	HingeJoint
+Hint	Подсказка
 Hologram	Голограмма
 Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
 Host a game that others can join	Создать игру, к которой могут присоединиться другие
 Hot air	Горячий воздух
 How big the screen of the game is	Насколько велик экран игры
+How far along a path the nearest place is	Как далеко вдоль пути ближайшее место
 How far from zero	Расстояние до нуля
 How far one is from the other	Расстояние между ними
 How far the nearest of some strewn points is, from 0 to 1	Расстояние до ближайшей из разбросанных точек, от 0 до 1
 How far the surface goes from its place	Насколько поверхность отходит от своего места
+How long a path is	Какой длины путь
 How long it is	Длина
 How loud a bus is right now	Насколько громка шина сейчас
 How many pixels the screen has	Сколько пикселей у экрана
@@ -605,6 +626,7 @@ Left to Right	Слева направо
 Left-to-Right	Слева направо
 Length	Длина
 Let a held game go on	Продолжить остановленную игру
+Letter size	Размер букв
 Level	Ровно
 Lifetime	Время жизни
 Light	Свет
@@ -617,6 +639,7 @@ Lights layers	Освещает слои
 Limited	Ограничено
 Limiter	Лимитер
 Line	Линия
+Line numbers	Номера строк
 Line {}	Строка {}
 Linear	Линейный
 Linear Mipmap	Линейный mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Создать состояния из аним�
 Makes a terrain of three by three tiles from this one	Делает местность из трёх на три плиток начиная с этой
 Map of animations	Карта анимаций
 Margin	Отступ
+Marked text	Выделенный текст
 Mass	Масса
 Material	Материал
 Maximize	Развернуть
@@ -706,6 +730,7 @@ New piece	Новая деталь
 New scene based on this one	Новая сцена на основе этой
 New script	Новый скрипт
 Next Frame	Следующий кадр
+Night	Ночь
 No animation	Без анимации
 No errors	Ошибок нет
 No node matches	Ни один узел не подходит
@@ -717,8 +742,10 @@ None	Нет
 None (Fast)	Нет (быстро)
 None of its animations fit this model’s bones	Ни одна из его анимаций не подходит к костям этой модели
 None set	Не задано
+Normal	Обычный
 Normal Buffer	Буфер нормалей
 Not at all	Никак
+Not ticked	Без отметки
 Nothing	Ничего
 Nothing blocks	Не преграждает
 Nothing closes this space in	Ничто не закрывает это пространство
@@ -742,6 +769,7 @@ Once (Fast)	Один раз (быстро)
 One	Один
 One floor down (Page Down)	На этаж ниже (Page Down)
 One floor up (Page Up)	На этаж выше (Page Up)
+One for each side	Отдельно для каждой стороны
 One of a script…	Значение из скрипта…
 One page for any browser	Одна страница для любого браузера
 One pixel of what is drawn, as a part of uv	Один пиксель нарисованного как доля uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Орбита (об/с)
 Oriented	Ориентированный
 Orthogonal	Ортогональный
 Orthogonal (Fast)	Ортогональный (быстро)
+Other tabs	Другие вкладки
 Out	Наружу
 OutIn	OutIn
 Outer radius	Внешний радиус
@@ -781,6 +810,7 @@ Paint (B)	Рисовать (B)
 Paint tiles	Рисовать тайлы
 Painting with the layer's colour	Рисование цветом слоя
 Panorama	Панорама
+Paper	Бумага
 Parent	Родитель
 Part of Nodalia · Creator	Часть Nodalia · Creator
 Particle attractor	Аттрактор частиц
@@ -827,6 +857,7 @@ Polygon	Многоугольник
 Position	Позиция
 Precision	Точность
 Preferences	Настройки
+Pressed	Нажата
 Pressed by sliding in	Нажимается при проведении
 Pressed texture	Текстура при нажатии
 Pressure	Давление
@@ -903,6 +934,7 @@ Right-to-Left	Справа налево
 Ring	Кольцо
 Ripples	Рябь
 Rolling drag	Сопротивление качению
+Room inside	Место внутри
 Rotation	Поворот
 Rotation Only	Только поворот
 Roughness	Шероховатость
@@ -955,7 +987,10 @@ Self	Сам
 Send a value to the others, or to one	Отправить значение остальным или одному
 Several, over two values	Несколько, по двум значениям
 Shades layers	Дают тень
+Shadow	Тень
 Shadow Atlas	Атлас теней
+Shadow colour	Цвет тени
+Shadow moved	Сдвиг тени
 Shadow softness	Мягкость тени
 Shadows	Тени
 Shadows Only	Только тени
@@ -1041,6 +1076,7 @@ Stop listening to it	Перестать слушать
 Stop only when	Остановить, только если
 Stopped at line {}	Остановлено на строке {}
 Straight	Прямой
+Straighten	Выпрямить
 Stream	Поток
 Strength	Сила
 Stretch	Растянуть
@@ -1061,8 +1097,10 @@ Take a node out of the game	Вынести узел из игры
 Take a property to a value over time	Плавно изменить свойство до значения за время
 Take it off the map	Убрать с карты
 Takes its colour	Берёт её цвет
+Takes the handles of every point away	Убирает рычаги всех точек
 Takes their place	Заменяет их
 Tell whoever is connected	Сообщить подключённому
+Terminal	Терминал
 Terrain	Местность
 Text	Текст
 Texture	Текстура
@@ -1106,6 +1144,7 @@ The place in the mesh	Место в сетке
 The place in the pictures	Место на картинках
 The place in the world	Место в мире
 The place on the screen, from 0 to 1 from the top left	Место на экране, от 0 до 1 от левого верхнего угла
+The place that far along a path	Место на таком расстоянии вдоль пути
 The player could not be downloaded: {}	Не удалось загрузить проигрыватель: {}
 The player is missing: {}	Проигрыватель отсутствует: {}
 The player that arrived is damaged; try again	Проигрыватель пришёл повреждённым; попробуйте ещё раз
@@ -1153,6 +1192,8 @@ This timer runs out	Этот таймер истекает
 This version of Orbe has no player for that system	В этой версии Orbe нет проигрывателя для этой системы
 Three numbers	Три числа
 Thumbnails	Миниатюры
+Tick	Галочка
+Ticked	С отметкой
 Tile	Тайл
 Tile Fit	Вписать тайл
 Tile size	Размер тайла
@@ -1162,6 +1203,7 @@ Timeline	Таймлайн
 Timer	Таймер
 Tint	Оттенок
 Title	Заголовок
+Title when folded	Заголовок в свёрнутом виде
 To	До
 To the sides	По сторонам
 Toggle	Переключатель
@@ -1206,6 +1248,7 @@ Turns with the path	Поворачивает вместе с путём
 Twist	Скручивание
 Two numbers	Два числа
 Uncontrolled	Не управляется
+Under the pointer	Под указателем
 Undo	Отменить
 Unexpected character {}	Неожиданный символ {}
 Unfolds	Распрямляется
@@ -1252,6 +1295,7 @@ Web	Веб
 Web page	Веб-страница
 Website	Сайт
 Weight centre	Центр масс
+What is done	Готовая часть
 What is drawn there without the paint, with how much of it there is	Что рисуется там без материала и сколько его
 What is in a cell	Что находится в ячейке
 What is over the whole number	Остаток сверх целого числа
@@ -1286,6 +1330,7 @@ Window Menu	Меню «Окно»
 Window controls	Элементы управления окном
 Windowed	В окне
 Wireframe	Каркас
+With the keyboard	С клавиатурой
 Without sky	Без неба
 Word	Слово
 Word (Smart)	Слово (умно)

@@ -17,6 +17,9 @@
 //! | `set_cell(path, cell, tile)`, `erase_cell(path, cell)` | Puts or removes a tile |
 //! | `cell_name(path, cell)` | What the sheet calls the tile there, or `nil` |
 //! | `cell_at(path, place)` | The cell of a layer that a place of the scene is in |
+//! | `path_length(path)` | How long a `Path2D` or a `Path3D` is |
+//! | `path_point(path, distance)` | The place in the scene that far along it |
+//! | `path_nearest(path, place)` | How far along it the place nearest to that one is |
 //! | `set_land(path, cell, land)` | Puts a land of the sheet in a cell, with the edges it asks for there and around |
 //! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
@@ -79,6 +82,7 @@ mod touch;
 mod translations;
 mod tweens;
 mod vehicles;
+mod way;
 mod web;
 mod writing;
 
@@ -859,6 +863,27 @@ impl Host for NodeHost<'_> {
                 };
                 Some(tiles::lay(self.tree, self.node, path, *at, *land))
             }
+            ("path_length", 1) => match args.first() {
+                Some(Variant::Str(path)) => Some(way::length(self.tree, self.node, path)),
+                _ => bad(),
+            },
+            ("path_point", 2) => {
+                let along = match args.get(1) {
+                    Some(Variant::Float(f)) => *f,
+                    Some(Variant::Int(i)) => *i as f64,
+                    _ => return bad(),
+                };
+                match args.first() {
+                    Some(Variant::Str(path)) => Some(way::point(self.tree, self.node, path, along)),
+                    _ => bad(),
+                }
+            }
+            ("path_nearest", 2) => match (args.first(), args.get(1)) {
+                (Some(Variant::Str(path)), Some(to @ (Variant::Vec2(_) | Variant::Vec3(_)))) => {
+                    Some(way::nearest(self.tree, self.node, path, to))
+                }
+                _ => bad(),
+            },
             ("exists", 1) => match args.first() {
                 Some(Variant::Str(path)) => {
                     Some(Ok(Variant::Bool(self.tree.find(self.node, path).is_some())))
@@ -1055,6 +1080,11 @@ impl Game {
         self.tree.set_letters(letters);
     }
 
+    /// Says what is in the theme files of the project.
+    pub fn set_themes(&mut self, themes: Arc<orbe_scene::Themes>) {
+        self.tree.set_themes(themes);
+    }
+
     /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
     /// that are as big as their picture.
     pub fn set_picture_size(&mut self, path: &str, width: f32, height: f32) {
@@ -1249,6 +1279,7 @@ impl Game {
         };
         tree.set_screen(self.tree.screen());
         tree.set_letters(self.tree.letters().cloned());
+        tree.set_themes(Arc::clone(self.tree.themes()));
         // The autoloads go on to the new scene with all they hold.
         let mut moved = globals::Moved::new();
         let mut tops = Vec::new();

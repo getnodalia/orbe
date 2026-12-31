@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+use crate::themes::Themes;
 use crate::SceneError;
 use orbe_core::{Arena, Handle, Variant};
 use orbe_math::Vec2;
@@ -117,6 +118,8 @@ pub struct SceneTree {
     screen: Vec2,
     /// How big its letters are, once somebody who has the fonts says so.
     letters: Option<Letters>,
+    /// The themes its controls name by their files.
+    themes: Arc<Themes>,
 }
 
 /// The screen of a scene nobody said the screen of.
@@ -143,6 +146,7 @@ impl SceneTree {
             words: Arc::default(),
             screen: SCREEN,
             letters: None,
+            themes: Arc::default(),
         })
     }
 
@@ -166,6 +170,16 @@ impl SceneTree {
     /// Says who measures the letters of the scene.
     pub fn set_letters(&mut self, letters: Option<Letters>) {
         self.letters = letters;
+    }
+
+    /// The themes the controls of the scene name by their files.
+    pub fn themes(&self) -> &Arc<Themes> {
+        &self.themes
+    }
+
+    /// Says what is in the theme files of the project.
+    pub fn set_themes(&mut self, themes: Arc<Themes>) {
+        self.themes = themes;
     }
 
     /// How far each character of `text` moves the pen in the font at `path`, empty when none is

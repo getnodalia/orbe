@@ -3422,3 +3422,24 @@ fn tiles_block_with_their_own_shape_and_scripts_know_them() {
     let failure = &g.failures()[0].error.message;
     assert!(failure.contains("no land 5"), "{failure}");
 }
+
+#[test]
+fn a_script_asks_a_path_how_long_it_is_and_where_things_are() {
+    let mut t = SceneTree::from_text(
+        "orbe_scene 1\nnode \"W\" \"Node\"\nnode \"A\" \"Path2D\" parent \".\"\n\
+         position = vec2(100, 0)\npoints = [vec2(0, 0), vec2(30, 0), vec2(30, 40)]\n\
+         node \"B\" \"Path3D\" parent \".\"\nposition = vec3(0, 5, 0)\n\
+         points = [vec3(0, 0, 0), vec3(0, 0, 9)]\n",
+    )
+    .unwrap();
+    let root = t.root();
+    let code = "fn _ready() {\n print(path_length(\"A\"))\n print(path_point(\"A\", 40))\n\
+         print(path_nearest(\"A\", vec2(170, 20)))\n print(path_point(\"B\", 100.0))\n\
+         print(path_nearest(\"B\", vec3(3, 5, 4)))\n path_length(\"C\")\n}";
+    t.set_property(root, "script", Variant::from(code)).unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.01);
+    assert_eq!(game.log(), ["70", "(130, 10)", "50", "(0, 5, 9)", "4"]);
+    let told = game.failures().first().map(|f| f.error.message.clone());
+    assert_eq!(told.as_deref(), Some("no path at `C`"));
+}

@@ -1,24 +1,26 @@
 // SPDX-License-Identifier: MIT
-//! The Bézier curves of an imported path, as the run of straight pieces Orbe travels along.
+//! The Bézier curves of an imported path, as the points and the handles Orbe keeps.
 
 use crate::import::SubResource;
 use orbe_core::Variant;
 use orbe_math::{Vec2, Vec3};
 
-/// Pieces each curved stretch is cut into.
-const PIECES: u8 = 16;
 /// Most points a path is given.
 const MOST: usize = 10_000;
 
-/// The points of a `Curve2D` (`flat`) or a `Curve3D`. Its data holds three vectors for each of
-/// its points: the handle that leads in, the one that leads out and the point itself.
-pub(crate) fn points(curve: &SubResource, flat: bool) -> Option<Variant> {
+/// The `points` and the `handles` of a `Curve2D` (`flat`) or a `Curve3D`; there are no handles
+/// when none of them bends it. Its data holds three vectors for each of its points: the handle
+/// that leads in, the one that leads out and the point itself.
+pub(crate) fn points(curve: &SubResource, flat: bool) -> Option<(Variant, Option<Variant>)> {
     let Some(Variant::Dict(data)) = curve.properties.get("_data") else {
         return None;
     };
     let Some(Variant::Array(listed)) = data.get("points") else {
         return None;
     };
+    if listed.len() > MOST * 3 {
+        return None;
+    }
     let vectors: Vec<Vec3> = listed
         .iter()
         .map(|v| match v {
@@ -27,31 +29,6 @@ pub(crate) fn points(curve: &SubResource, flat: bool) -> Option<Variant> {
             _ => None,
         })
         .collect::<Option<_>>()?;
-    let mut out: Vec<Vec3> = Vec::new();
-    let mut before: Option<(Vec3, Vec3)> = None;
-    for &[lead_in, lead_out, at] in vectors.as_chunks::<3>().0 {
-        match before {
-            None => out.push(at),
-            Some((from, leaving)) => {
-                let bent = leaving != Vec3::ZERO || lead_in != Vec3::ZERO;
-                let pieces = if bent { PIECES } else { 1 };
-                for i in 1..=pieces {
-                    let t = f32::from(i) / f32::from(pieces);
-                    let s = 1.0 - t;
-                    out.push(
-                        from * (s * s * s)
-                            + (from + leaving) * (3.0 * s * s * t)
-                            + (at + lead_in) * (3.0 * s * t * t)
-                            + at * (t * t * t),
-                    );
-                }
-            }
-        }
-        if out.len() > MOST {
-            return None;
-        }
-        before = Some((at, lead_out));
-    }
     let point = |v: Vec3| {
         if flat {
             Variant::Vec2(Vec2::new(v.x, v.y))
@@ -59,7 +36,12 @@ pub(crate) fn points(curve: &SubResource, flat: bool) -> Option<Variant> {
             Variant::Vec3(v)
         }
     };
-    Some(Variant::Array(out.into_iter().map(point).collect()))
+    let list = |all: Vec<Vec3>| Variant::Array(all.into_iter().map(point).collect());
+    let threes = vectors.as_chunks::<3>().0;
+    let handles: Vec<Vec3> = threes.iter().flat_map(|&[a, b, _]| [a, b]).collect();
+    let bent = handles.iter().any(|v| *v != Vec3::ZERO);
+    let points = threes.iter().map(|&[_, _, at]| at).collect();
+    Some((list(points), bent.then(|| list(handles))))
 }
 
 #[cfg(test)]
@@ -89,17 +71,26 @@ mod tests {
             let h = t.find(t.root(), path).unwrap();
             t.property(h, key).cloned()
         };
-        let Some(Variant::Array(flat)) = read("Way", "points") else {
-            panic!("no points")
+        let flat = |all: &[(f32, f32)]| {
+            let all = all.iter().map(|(x, y)| Variant::Vec2(Vec2::new(*x, *y)));
+            Some(Variant::Array(all.collect()))
         };
-        // A straight stretch and then one that bulges, which is cut into pieces.
-        assert_eq!(flat.len(), 2 + 16);
-        assert_eq!(flat.last(), Some(&Variant::Vec2(Vec2::new(8.0, 8.0))));
-        // Halfway along the bend: its handle pushes it down from the straight line.
-        let Some(Variant::Vec2(middle)) = flat.get(9) else {
-            panic!("not a point")
-        };
-        assert!(middle.y > 30.0, "{middle:?}");
+        assert_eq!(
+            read("Way", "points"),
+            flat(&[(0.0, 0.0), (8.0, 0.0), (8.0, 8.0)])
+        );
+        assert_eq!(
+            read("Way", "handles"),
+            flat(&[
+                (0.0, 0.0),
+                (0.0, 0.0),
+                (0.0, 0.0),
+                (0.0, 100.0),
+                (0.0, 0.0),
+                (0.0, 0.0)
+            ])
+        );
+        assert_eq!(read("Rail", "handles"), None);
         assert_eq!(read("Way", "curve"), None);
         assert_eq!(
             read("Rail", "points"),

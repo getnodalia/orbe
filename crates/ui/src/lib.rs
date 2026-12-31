@@ -75,7 +75,7 @@ pub use controls::{
 pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
 pub use rich::{link_at, shown_characters, Line, Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
-pub use theme::{font, font_size, theme_color, theme_style, Style};
+pub use theme::{font, font_size, padding, theme_color, theme_style, Shadow, Style};
 pub use views::{
     current_tab, fold_height, fold_title, fold_tops, is_folded, is_shown, list_scroll, pages,
     picking, row_count, row_folds, row_height, row_indent, row_is_folded, row_is_picked, row_level,
@@ -302,9 +302,14 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         });
         Vec2::new(inner.x + l + r, inner.y + t + b)
     } else if matches!(kind, "PanelContainer" | "PopupPanel" | "CenterContainer") {
-        managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
+        let inner = managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
-        })
+        });
+        let [l, t, r, b] = match kind {
+            "CenterContainer" => [0.0; 4],
+            _ => padding(tree, h, "panel").unwrap_or_default(),
+        };
+        Vec2::new(inner.x + l + r, inner.y + t + b)
     } else if kind == "AspectRatioContainer" {
         managed_children(tree, h).iter().fold(Vec2::ZERO, |m, k| {
             max2(m, min_of(tree, *k, depth + 1, widths))
@@ -390,7 +395,9 @@ fn min_of(tree: &SceneTree, h: Handle<Node>, depth: usize, widths: &Widths) -> V
         // Its pictures are not known here.
         Vec2::ZERO
     } else if orbe_classes::is_a(kind, "BaseButton") {
-        choices::button_min(tree, h, text_size(tree, h, 16.0, 8.0))
+        // The room the usual box leaves, or what a theme says.
+        let [l, t, r, b] = padding(tree, h, "normal").unwrap_or([16.0, 8.0, 16.0, 8.0]);
+        choices::button_min(tree, h, text_size(tree, h, (l + r) / 2.0, (t + b) / 2.0))
     } else if kind == "LineEdit" || kind == "SpinBox" {
         let fs = font_size(tree, h);
         let arrows = if kind == "SpinBox" { ARROWS } else { 0.0 };
@@ -588,8 +595,10 @@ fn place(
             );
         }
     } else if kind == "PanelContainer" || kind == "PopupPanel" {
+        let [l, t, r, b] = padding(tree, h, "panel").unwrap_or_default();
+        let room = Vec2::new((size.x - l - r).max(0.0), (size.y - t - b).max(0.0));
         for k in kids {
-            put(k, Vec2::ZERO, size, out);
+            put(k, Vec2::new(l, t), room, out);
         }
     } else if kind == "AspectRatioContainer" {
         for k in kids {

@@ -2,10 +2,10 @@
 //! What the 3D view draws for the nodes that have no picture of their own: the shapes of bodies
 //! and areas, rays, and the places of joints, cameras and lights.
 
-use orbe_collision::flag;
 use orbe_collision::space::{
     figure, has_shapes, is_shape, sources, vector, world_transform, Figure,
 };
+use orbe_collision::{flag, route};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Mat4, Vec3};
 use orbe_render3d::{Camera3d, Models};
@@ -53,32 +53,18 @@ fn placed(figure: &Figure, by: Mat4) -> Vec<(Vec3, Vec3)> {
 
 /// The line a `Path3D` draws, with a small cross on each of its points.
 fn way(tree: &SceneTree, h: Handle<Node>) -> Vec<(Vec3, Vec3)> {
-    let Some(Variant::Array(items)) = tree.property(h, "points") else {
-        return Vec::new();
-    };
     let world = world_transform(tree, h);
-    let mut points: Vec<Vec3> = items
-        .iter()
-        .take(MAX_GUIDES)
-        .filter_map(|v| match v {
-            Variant::Vec3(p) => Some(world.transform_point(*p)),
-            _ => None,
-        })
-        .filter(|p| p.is_finite())
-        .collect();
+    let there = |points: Vec<Vec3>| -> Vec<Vec3> {
+        let points = points.into_iter().map(|p| world.transform_point(p));
+        points.filter(|p| p.is_finite()).take(MAX_GUIDES).collect()
+    };
     let mut lines = Vec::new();
-    for p in &points {
+    for p in there(route::places(tree, h, "points")) {
         for side in [Vec3::X, Vec3::Y, Vec3::Z] {
-            lines.push((*p - side * 0.08, *p + side * 0.08));
+            lines.push((p - side * 0.08, p + side * 0.08));
         }
     }
-    let closed = flag(tree, h, "closed", false);
-    if flag(tree, h, "smooth", false) {
-        points = orbe_math::smooth3(&points, closed);
-    }
-    if closed {
-        points.extend(points.first().copied());
-    }
+    let points = there(route::whole(tree, h));
     lines.extend(points.windows(2).filter_map(|pair| match pair {
         [a, b] => Some((*a, *b)),
         _ => None,

@@ -842,13 +842,7 @@ fn build_at(tree: &SceneTree, textures: &Textures, time: f32) -> (DrawList, Vec<
                     {
                         let c =
                             color(tree, f.node, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
-                        let points =
-                            if matches!(tree.property(f.node, "smooth"), Some(Variant::Bool(true)))
-                            {
-                                orbe_math::smooth2(&points, closed)
-                            } else {
-                                points
-                            };
+                        let points = orbe_collision::route::bent(tree, f.node, &points);
                         for quad in line_polygons(&points, width, closed) {
                             list.items.push(DrawItem {
                                 world,

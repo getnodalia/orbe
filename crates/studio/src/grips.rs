@@ -5,9 +5,10 @@
 //! Dragging one changes the shape itself, never the node's scale. As in [`crate::gizmo`], a drag
 //! keeps the node as it was when it began and works out the new values from where the pointer is.
 
+use crate::bends::{Bends, Mate, Pole};
 use orbe_collision::{figure, flag, has_shapes, is_shape, local_transform, sources, Figure};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Transform2D, Vec2};
+use orbe_math::{Transform2D, Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 
 /// Most points of one node that get a grip.
@@ -38,6 +39,26 @@ pub enum Grip {
     Point(usize),
     /// The middle of an edge, where a point is added after this one.
     Insert(usize),
+    /// A handle that bends a line beside one of its points.
+    Handle(Pole),
+}
+
+impl Grip {
+    /// What is held with Alt down: a point gives its handles, a handle moves without its mate.
+    pub fn apart(self) -> Grip {
+        match self {
+            Grip::Point(point) => Grip::Handle(Pole {
+                point,
+                leaves: true,
+                alone: false,
+            }),
+            Grip::Handle(pole) => Grip::Handle(Pole {
+                alone: true,
+                ..pole
+            }),
+            other => other,
+        }
+    }
 }
 
 /// The list of points of a node.
@@ -105,6 +126,19 @@ pub fn grips(tree: &SceneTree, node: Handle<Node>) -> Vec<(Grip, Vec2)> {
         }
         _ => {}
     }
+    if let Some(bends) = Bends::of(tree, node) {
+        let flat = |p: Vec3| Vec2::new(p.x, p.y);
+        let points = bends.points();
+        out.extend((0..).map(Grip::Point).zip(points.iter().map(|p| flat(*p))));
+        let poles = bends.poles().into_iter();
+        out.extend(poles.map(|(pole, at)| (Grip::Handle(pole), flat(at))));
+        if points.len() < MAX_POINTS {
+            let closed = flag(tree, node, "closed", false);
+            let stretches = points.len() - usize::from(!closed);
+            out.extend((0..stretches).map(|i| (Grip::Insert(i), flat(bends.middle(i)))));
+        }
+        return out;
+    }
     if let Some(list) = list(tree, node) {
         let count = list.points.len();
         let place = list.points.iter().enumerate();
@@ -159,6 +193,8 @@ pub struct Drag {
     across: Vec2,
     key: &'static str,
     points: Vec<Vec2>,
+    /// The line whose points and handles are moved, and what the handle across does.
+    bends: Option<(Bends, Mate)>,
     normal: Vec2,
     distance: f32,
 }
@@ -188,7 +224,13 @@ impl Drag {
             .map(|(_, p)| p)
             .max_by(|a, b| (*a - at).length().total_cmp(&(*b - at).length()))
             .unwrap_or(Vec2::ZERO);
+        let (grip, bends) = match Bends::of(tree, node) {
+            Some(bends) => bent(grip, bends),
+            None => (grip, None),
+        };
         let (key, mut points) = match (grip, list(tree, node)) {
+            _ if bends.is_some() => ("", Vec::new()),
+            (Grip::Handle(_), _) => return None,
             (Grip::Point(_) | Grip::Insert(_), Some(l)) => (l.key, l.points),
             (Grip::Point(_) | Grip::Insert(_), None) => return None,
             _ => ("", Vec::new()),
@@ -211,6 +253,7 @@ impl Drag {
             across,
             key,
             points,
+            bends,
             normal,
             distance,
         })
@@ -221,6 +264,15 @@ impl Drag {
         let at = self.back.apply(pointer);
         if !at.is_finite() {
             return Vec::new();
+        }
+        if let Some((bends, mate)) = self.bends.as_mut() {
+            let at = Vec3::new(at.x, at.y, 0.0);
+            match self.grip {
+                Grip::Point(i) => bends.place(i, at),
+                Grip::Handle(pole) => bends.pull(pole, at, *mate),
+                _ => return Vec::new(),
+            }
+            return bends.values();
         }
         match self.grip {
             Grip::Corner => {
@@ -250,19 +302,42 @@ impl Drag {
                 *p = at;
                 vec![(self.key, stored(&self.points))]
             }
-            Grip::Insert(_) => Vec::new(),
+            Grip::Insert(_) | Grip::Handle(_) => Vec::new(),
         }
     }
 }
 
-/// The list of `node` without its point `i`; `None` when it would be left with too few.
-pub fn without(tree: &SceneTree, node: Handle<Node>, i: usize) -> Option<(&'static str, Variant)> {
+/// The grip a drag of `grip` goes on with and the line as it is then: a point is added first
+/// where there was none.
+fn bent(grip: Grip, mut bends: Bends) -> (Grip, Option<(Bends, Mate)>) {
+    let (grip, mate) = match grip {
+        Grip::Insert(i) => {
+            bends.insert(i);
+            (Grip::Point(i + 1), Mate::Stays)
+        }
+        Grip::Handle(pole) => {
+            let mut pole = pole;
+            // The last point of an open line has only the one it comes in by.
+            pole.leaves = pole.leaves && bends.out_of(pole.point).leaves;
+            (Grip::Handle(pole), bends.mate(pole))
+        }
+        Grip::Point(i) => (Grip::Point(i), Mate::Stays),
+        other => return (other, None),
+    };
+    (grip, Some((bends, mate)))
+}
+
+/// What `node` is without its point `i`; `None` when it would be left with too few.
+pub fn without(tree: &SceneTree, node: Handle<Node>, i: usize) -> Option<Values> {
+    if let Some(mut bends) = Bends::of(tree, node) {
+        return bends.remove(i).then(|| bends.values());
+    }
     let mut l = list(tree, node)?;
     if !l.loose || l.points.len() <= l.least || i >= l.points.len() {
         return None;
     }
     l.points.remove(i);
-    Some((l.key, stored(&l.points)))
+    Some(vec![(l.key, stored(&l.points))])
 }
 
 /// The lines of the selected node, in the world, when it is more than a box around what it draws.
@@ -273,7 +348,9 @@ pub fn strokes(tree: &SceneTree, node: Handle<Node>) -> Vec<(Vec<Vec2>, bool)> {
     match list(tree, node) {
         Some(l) => {
             let world = orbe_render::world_transform(tree, node);
-            let points = l.points.iter().map(|p| world.apply(*p)).collect();
+            let line = orbe_collision::route::flat(tree, node);
+            let points = if line.is_empty() { &l.points } else { &line };
+            let points = points.iter().map(|p| world.apply(*p)).collect();
             vec![(points, l.closed)]
         }
         None => Vec::new(),
@@ -457,7 +534,7 @@ mod tests {
         t.set_property(n, "polygon", Variant::Array(five.clone()))
             .unwrap();
         for left in [4, 3] {
-            let (key, less) = without(&t, n, 0).unwrap();
+            let (key, less) = without(&t, n, 0).unwrap().swap_remove(0);
             assert!(matches!(&less, Variant::Array(a) if a.len() == left));
             t.set_property(n, key, less).unwrap();
         }

@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Asetus, joka jokaisella solmulla o
 A single program	Yksi ohjelma
 A slope that goes down	Alaspäin viettävä rinne
 A slope that goes up	Ylöspäin viettävä rinne
+A theme goes on a control	Teema laitetaan ohjaimelle
 A value arrives from another player	Arvo saapuu toiselta pelaajalta
 A value with a name	Nimetty arvo
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Ennen jokaista fysiikka-askelta
 Begin	Alku
 Begin to End	Alusta loppuun
 Behind walls	Seinien takana
+Bend	Taivuta
 Bends towards	Taipuu kohti
 Bevel	Viiste
 Bilinear (Fastest)	Bilineaarinen (nopein)
@@ -164,6 +166,7 @@ Body roll	Kallistelu
 Bone	Luu
 Bones that turn	Kääntyvät luut
 Border	Reuna
+Border colour	Reunan väri
 Born from	Syntyy
 Born in	Syntyvät kohteessa
 Born when	Syntyy kun
@@ -185,6 +188,7 @@ Boundary	Raja
 Boundless ground	Rajaton maa
 Box	Laatikko
 Box (Local)	Laatikko (paikallinen)
+Boxes	Laatikot
 Brake	Jarru
 Braking	Jarrutus
 Braking over life	Jarrutus eliniän aikana
@@ -204,9 +208,11 @@ Can Drop	Voi pudottaa
 Can be seen	Voidaan nähdä
 Cancel	Peruuta
 Cancel button	Peruuta-painike
+Candy	Karamelli
 Cannot find the editor's folder	Editorin kansiota ei löydy
 Canvas Items	Canvas-kohteet
 Capsule	Kapseli
+Caret	Kohdistin
 Carried by	Liikuttaja
 Cast Ray	Heitä säde
 Cast Shape	Heitä muoto
@@ -234,6 +240,8 @@ Characters After Shaping	Merkit muotoilun jälkeen
 Characters Before Shaping	Merkit ennen muotoilua
 Choose an image of the project	Valitse projektin kuva
 Chorus	Chorus
+Chosen row	Valittu rivi
+Chosen tab	Valittu välilehti
 Circ	Ympyrämäinen
 Circle	Ympyrä
 Clamp to Border	Rajoita reunaan
@@ -250,6 +258,7 @@ Collision	Törmäys
 Colour	Väri
 Colour and size	Väri ja koko
 Colour at the end	Väri lopussa
+Colours	Värit
 Colours at birth	Värit syntyessä
 Colours over life	Värit eliniän aikana
 Columns	Sarakkeet
@@ -362,6 +371,7 @@ Ellipsis (Always)	Ellipsi (aina)
 Ellipsoid (Local)	Ellipsoidi (paikallinen)
 Email	Sähköposti
 Emitting	Lähettää
+Empty	Tyhjä
 Empty a cell of a layer	Tyhjennä solu tasolta
 Empty scene	Tyhjä kohtaus
 Enabled	Käytössä
@@ -376,6 +386,7 @@ Environment	Ympäristö
 Equalizer	Taajuuskorjain
 Eraser (X)	Pyyhekumi (X)
 Even	Parillinen
+Every control	Kaikki ohjaimet
 Every frame	Joka kehys
 Exclusive Fullscreen	Yksinoikeudella kokoruutu
 Expand	Laajenna
@@ -421,6 +432,7 @@ Fit to Text	Sovita tekstiin
 Fits the walls	Seinien mukaan
 Fixed	Kiinteä
 Fixed Top Left	Kiinteä vasemmalle ylös
+Fixed edges	Kiinteät reunat
 Flash	Välähdys
 Flies outwards	Lentää ulospäin
 Flip horizontally	Käännä vaakasuunnassa
@@ -435,6 +447,7 @@ Follows	Seuraa
 Follows smoothly	Seuraa sujuvasti
 Font	Fontti
 For scripts	Skripteille
+For the whole game	Koko pelille
 Forbidden	Kielletty
 Force Continuous	Pakota jatkuva
 Force Hide	Pakota piilotus
@@ -465,10 +478,14 @@ Further	Kauemmas
 Gain	Vahvistus
 Game	Peli
 Game view	Pelinäkymä
+Gap	Väli
+Gap across	Väli vaakaan
+Gap down	Väli pystyyn
 Gears	Vaihteet
 General	Yleiset
 Give the layer a texture or a colour in the inspector	Anna tasolle tekstuuri tai väri tarkastajassa
 Give the signal and the function a name	Anna signaalille ja funktiolle nimi
+Gives every point handles to shape the curve with; a double click does it with one	Antaa joka pisteelle kahvat käyrän muotoiluun; kaksoisnapsautus tekee sen yhdelle
 Glass	Lasi
 Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
@@ -493,6 +510,7 @@ Hair or tail	Hiukset tai häntä
 Half a turn	Puoli kierrosta
 Half size	Puolikas koko
 Hand or foot	Käsi tai jalka
+Handle	Kahva
 Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
@@ -505,16 +523,19 @@ Hide	Piilota
 High	Korkea
 High pass	Ylipäästö
 HingeJoint	HingeJoint
+Hint	Vihje
 Hologram	Hologrammi
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
 Hot air	Kuuma ilma
 How big the screen of the game is	Kuinka suuri pelin näyttö on
+How far along a path the nearest place is	Kuinka pitkällä polulla lähin paikka on
 How far from zero	Etäisyys nollasta
 How far one is from the other	Kuinka kaukana toinen on toisesta
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
 How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
+How long a path is	Kuinka pitkä polku on
 How long it is	Kuinka pitkä se on
 How loud a bus is right now	Kuinka kovaa väylä soi juuri nyt
 How many pixels the screen has	Kuinka monta pikseliä näytössä on
@@ -605,6 +626,7 @@ Left to Right	Vasemmalta oikealle
 Left-to-Right	Vasemmalta oikealle
 Length	Pituus
 Let a held game go on	Päästä pysäytetty peli jatkamaan
+Letter size	Kirjainkoko
 Level	Vaaka
 Lifetime	Elinikä
 Light	Valo
@@ -617,6 +639,7 @@ Lights layers	Valaisee tasot
 Limited	Rajoitettu
 Limiter	Rajoitin
 Line	Viiva
+Line numbers	Rivinumerot
 Line {}	Rivi {}
 Linear	Lineaarinen
 Linear Mipmap	Lineaarinen mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Tee tilat animaatioista
 Makes a terrain of three by three tiles from this one	Tekee maaston kolme kertaa kolme laatasta tästä alkaen
 Map of animations	Animaatioiden kartta
 Margin	Marginaali
+Marked text	Merkitty teksti
 Mass	Massa
 Material	Materiaali
 Maximize	Suurenna
@@ -706,6 +730,7 @@ New piece	Uusi pala
 New scene based on this one	Uusi kohtaus tämän pohjalta
 New script	Uusi skripti
 Next Frame	Seuraava kehys
+Night	Yö
 No animation	Ei animaatiota
 No errors	Ei virheitä
 No node matches	Yhtään solmua ei vastaa
@@ -717,8 +742,10 @@ None	Ei mitään
 None (Fast)	Ei mitään (nopea)
 None of its animations fit this model’s bones	Mikään sen animaatioista ei sovi tämän mallin luihin
 None set	Ei asetettu
+Normal	Tavallinen
 Normal Buffer	Normaalipuskuri
 Not at all	Ei lainkaan
+Not ticked	Ei rastia
 Nothing	Ei mitään
 Nothing blocks	Mikään ei estä
 Nothing closes this space in	Mikään ei sulje tätä tilaa
@@ -742,6 +769,7 @@ Once (Fast)	Kerran (nopea)
 One	Yksi
 One floor down (Page Down)	Kerros alas (Page Down)
 One floor up (Page Up)	Kerros ylös (Page Up)
+One for each side	Oma joka sivulle
 One of a script…	Skriptin arvo…
 One page for any browser	Yksi sivu mille tahansa selaimelle
 One pixel of what is drawn, as a part of uv	Yksi pikseli piirretystä uv:n osana
@@ -766,6 +794,7 @@ Orbit (turns/s)	Kiertorata (kierrosta/s)
 Oriented	Suunnattu
 Orthogonal	Ortogonaalinen
 Orthogonal (Fast)	Ortogonaalinen (nopea)
+Other tabs	Muut välilehdet
 Out	Ulos
 OutIn	Ulos ja sisään
 Outer radius	Ulkosäde
@@ -781,6 +810,7 @@ Paint (B)	Maalaa (B)
 Paint tiles	Maalaa laattoja
 Painting with the layer's colour	Maalaus tason värillä
 Panorama	Panoraama
+Paper	Paperi
 Parent	Vanhempi
 Part of Nodalia · Creator	Osa Nodaliaa · Creator
 Particle attractor	Hiukkasvetäjä
@@ -827,6 +857,7 @@ Polygon	Monikulmio
 Position	Sijainti
 Precision	Tarkkuus
 Preferences	Asetukset
+Pressed	Painettu
 Pressed by sliding in	Painuu liu'uttamalla
 Pressed texture	Painetun kuva
 Pressure	Paine
@@ -903,6 +934,7 @@ Right-to-Left	Oikealta vasemmalle
 Ring	Rengas
 Ripples	Väreet
 Rolling drag	Vierintävastus
+Room inside	Sisätila
 Rotation	Kierto
 Rotation Only	Vain kierto
 Roughness	Karheus
@@ -955,7 +987,10 @@ Self	Itse
 Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
 Several, over two values	Useita kahden arvon mukaan
 Shades layers	Luovat varjon
+Shadow	Varjo
 Shadow Atlas	Varjoatlas
+Shadow colour	Varjon väri
+Shadow moved	Varjon siirto
 Shadow softness	Varjon pehmeys
 Shadows	Varjot
 Shadows Only	Vain varjot
@@ -1041,6 +1076,7 @@ Stop listening to it	Lopeta sen kuuntelu
 Stop only when	Pysähdy vain kun
 Stopped at line {}	Pysähtyi riville {}
 Straight	Suora
+Straighten	Suorista
 Stream	Virta
 Strength	Voimakkuus
 Stretch	Venytys
@@ -1061,8 +1097,10 @@ Take a node out of the game	Poista solmu pelistä
 Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
 Take it off the map	Poista kartalta
 Takes its colour	Ottaa sen värin
+Takes the handles of every point away	Poistaa kaikkien pisteiden kahvat
 Takes their place	Korvaa ne
 Tell whoever is connected	Kerro kaikille yhdistetyille
+Terminal	Pääte
 Terrain	Maasto
 Text	Teksti
 Texture	Tekstuuri
@@ -1106,6 +1144,7 @@ The place in the mesh	Paikka verkossa
 The place in the pictures	Paikka kuvissa
 The place in the world	Paikka maailmassa
 The place on the screen, from 0 to 1 from the top left	Paikka näytöllä, 0–1 vasemmasta yläkulmasta
+The place that far along a path	Paikka tuon matkan päässä polulla
 The player could not be downloaded: {}	Soitinta ei voitu ladata: {}
 The player is missing: {}	Soitin puuttuu: {}
 The player that arrived is damaged; try again	Soitin saapui vioittuneena; yritä uudelleen
@@ -1153,6 +1192,8 @@ This timer runs out	Tämä ajastin päättyy
 This version of Orbe has no player for that system	Tässä Orben versiossa ei ole soitinta tälle järjestelmälle
 Three numbers	Kolme lukua
 Thumbnails	Pikkukuvat
+Tick	Rasti
+Ticked	Rastittu
 Tile	Laatta
 Tile Fit	Laatan sovitus
 Tile size	Laatan koko
@@ -1162,6 +1203,7 @@ Timeline	Aikajana
 Timer	Ajastin
 Tint	Sävytys
 Title	Otsikko
+Title when folded	Otsikko taitettuna
 To	Kohteeseen
 To the sides	Sivuille
 Toggle	Vaihda
@@ -1206,6 +1248,7 @@ Turns with the path	Kääntyy polun mukana
 Twist	Kierto
 Two numbers	Kaksi lukua
 Uncontrolled	Hallitsematon
+Under the pointer	Osoittimen alla
 Undo	Kumoa
 Unexpected character {}	Odottamaton merkki {}
 Unfolds	Oikenee
@@ -1252,6 +1295,7 @@ Web	Verkko
 Web page	Verkkosivu
 Website	Verkkosivusto
 Weight centre	Painopiste
+What is done	Valmis osuus
 What is drawn there without the paint, with how much of it there is	Mitä siihen piirretään ilman materiaalia ja kuinka paljon sitä on
 What is in a cell	Mitä ruudussa on
 What is over the whole number	Kokonaisluvun ylittävä osa
@@ -1286,6 +1330,7 @@ Window Menu	Ikkuna-valikko
 Window controls	Ikkunan ohjaimet
 Windowed	Ikkunassa
 Wireframe	Lankamalli
+With the keyboard	Näppäimistöllä
 Without sky	Ilman taivasta
 Word	Sana
 Word (Smart)	Sana (älykäs)

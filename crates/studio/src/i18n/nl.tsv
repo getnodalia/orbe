@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Een instelling die elke node in de
 A single program	Eén programma
 A slope that goes down	Een helling omlaag
 A slope that goes up	Een helling omhoog
+A theme goes on a control	Een thema hoort op een besturingselement
 A value arrives from another player	Er komt een waarde van een andere speler
 A value with a name	Een waarde met een naam
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Vóór elke natuurkundige stap
 Begin	Begin
 Begin to End	Begin tot einde
 Behind walls	Achter muren
+Bend	Buigen
 Bends towards	Buigt naar
 Bevel	Afschuining
 Bilinear (Fastest)	Bilineair (snelst)
@@ -164,6 +166,7 @@ Body roll	Overhellen
 Bone	Bot
 Bones that turn	Botten die draaien
 Border	Rand
+Border colour	Randkleur
 Born from	Ontstaat uit
 Born in	Ontstaan in
 Born when	Ontstaat als
@@ -185,6 +188,7 @@ Boundary	Grens
 Boundless ground	Grenzeloze grond
 Box	Doos
 Box (Local)	Doos (lokaal)
+Boxes	Vakken
 Brake	Rem
 Braking	Afremming
 Braking over life	Afremming tijdens het leven
@@ -204,9 +208,11 @@ Can Drop	Kan neerzetten
 Can be seen	Kan worden gezien
 Cancel	Annuleren
 Cancel button	Annuleerknop
+Candy	Snoep
 Cannot find the editor's folder	Kan de map van de editor niet vinden
 Canvas Items	Canvas-items
 Capsule	Capsule
+Caret	Invoegteken
 Carried by	Beweegt met
 Cast Ray	Straal afvuren
 Cast Shape	Vorm afvuren
@@ -234,6 +240,8 @@ Characters After Shaping	Tekens na vormgeving
 Characters Before Shaping	Tekens vóór vormgeving
 Choose an image of the project	Kies een afbeelding uit het project
 Chorus	Chorus
+Chosen row	Gekozen rij
+Chosen tab	Gekozen tabblad
 Circ	Cirkelvormig
 Circle	Cirkel
 Clamp to Border	Vastklemmen aan rand
@@ -250,6 +258,7 @@ Collision	Botsing
 Colour	Kleur
 Colour and size	Kleur en grootte
 Colour at the end	Kleur aan het einde
+Colours	Kleuren
 Colours at birth	Kleuren bij geboorte
 Colours over life	Kleuren tijdens het leven
 Columns	Kolommen
@@ -362,6 +371,7 @@ Ellipsis (Always)	Weglatingsteken (altijd)
 Ellipsoid (Local)	Ellipsoïde (lokaal)
 Email	E-mail
 Emitting	Zendt uit
+Empty	Leeg
 Empty a cell of a layer	Een cel van een laag leegmaken
 Empty scene	Lege scène
 Enabled	Ingeschakeld
@@ -376,6 +386,7 @@ Environment	Omgeving
 Equalizer	Equalizer
 Eraser (X)	Gum (X)
 Even	Even
+Every control	Alle besturingselementen
 Every frame	Elk frame
 Exclusive Fullscreen	Exclusief volledig scherm
 Expand	Uitbreiden
@@ -421,6 +432,7 @@ Fit to Text	Passend maken voor tekst
 Fits the walls	Volgt muren
 Fixed	Vast
 Fixed Top Left	Vast linksboven
+Fixed edges	Vaste randen
 Flash	Flits
 Flies outwards	Vliegt naar buiten
 Flip horizontally	Horizontaal spiegelen
@@ -435,6 +447,7 @@ Follows	Volgt
 Follows smoothly	Volgt soepel
 Font	Lettertype
 For scripts	Voor scripts
+For the whole game	Voor het hele spel
 Forbidden	Verboden
 Force Continuous	Continu forceren
 Force Hide	Verbergen forceren
@@ -465,10 +478,14 @@ Further	Verder weg
 Gain	Versterking
 Game	Spel
 Game view	Spelweergave
+Gap	Tussenruimte
+Gap across	Tussenruimte horizontaal
+Gap down	Tussenruimte verticaal
 Gears	Versnellingen
 General	Algemeen
 Give the layer a texture or a colour in the inspector	Geef de laag een textuur of kleur in de inspecteur
 Give the signal and the function a name	Geef het signaal en de functie een naam
+Gives every point handles to shape the curve with; a double click does it with one	Geeft elk punt handgrepen om de kromme te vormen; dubbelklikken doet het bij één
 Glass	Glas
 Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
@@ -493,6 +510,7 @@ Hair or tail	Haar of staart
 Half a turn	Een halve draai
 Half size	Halve grootte
 Hand or foot	Hand of voet
+Handle	Greep
 Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
@@ -505,16 +523,19 @@ Hide	Verbergen
 High	Hoog
 High pass	Hoogdoorlaat
 HingeJoint	HingeJoint
+Hint	Hint
 Hologram	Hologram
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
 Hot air	Hete lucht
 How big the screen of the game is	Hoe groot het scherm van het spel is
+How far along a path the nearest place is	Hoe ver langs een pad de dichtstbijzijnde plek ligt
 How far from zero	Hoe ver van nul
 How far one is from the other	Hoe ver de een van de ander is
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
 How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
+How long a path is	Hoe lang een pad is
 How long it is	Hoe lang het is
 How loud a bus is right now	Hoe luid een bus nu is
 How many pixels the screen has	Hoeveel pixels het scherm heeft
@@ -605,6 +626,7 @@ Left to Right	Links naar rechts
 Left-to-Right	Links-naar-rechts
 Length	Lengte
 Let a held game go on	Een stilgezet spel laten doorgaan
+Letter size	Lettergrootte
 Level	Vlak
 Lifetime	Levensduur
 Light	Licht
@@ -617,6 +639,7 @@ Lights layers	Verlicht lagen
 Limited	Beperkt
 Limiter	Limiter
 Line	Lijn
+Line numbers	Regelnummers
 Line {}	Lijn {}
 Linear	Lineair
 Linear Mipmap	Lineaire mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Toestanden maken van de animaties
 Makes a terrain of three by three tiles from this one	Maakt een terrein van drie bij drie tegels vanaf deze
 Map of animations	Kaart van animaties
 Margin	Marge
+Marked text	Gemarkeerde tekst
 Mass	Massa
 Material	Materiaal
 Maximize	Maximaliseren
@@ -706,6 +730,7 @@ New piece	Nieuw stuk
 New scene based on this one	Nieuwe scène op basis van deze
 New script	Nieuw script
 Next Frame	Volgend frame
+Night	Nacht
 No animation	Geen animatie
 No errors	Geen fouten
 No node matches	Geen node komt overeen
@@ -717,8 +742,10 @@ None	Geen
 None (Fast)	Geen (snel)
 None of its animations fit this model’s bones	Geen van de animaties past bij de botten van dit model
 None set	Niet ingesteld
+Normal	Normaal
 Normal Buffer	Normaalbuffer
 Not at all	Helemaal niet
+Not ticked	Niet aangevinkt
 Nothing	Niets
 Nothing blocks	Blokkeert niet
 Nothing closes this space in	Niets sluit deze ruimte af
@@ -742,6 +769,7 @@ Once (Fast)	Eenmaal (snel)
 One	Eén
 One floor down (Page Down)	Een verdieping omlaag (Page Down)
 One floor up (Page Up)	Een verdieping omhoog (Page Up)
+One for each side	Eén per zijde
 One of a script…	Een waarde van een script…
 One page for any browser	Eén pagina voor elke browser
 One pixel of what is drawn, as a part of uv	Eén pixel van het getekende, als deel van uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Baan (omwentelingen/s)
 Oriented	Georiënteerd
 Orthogonal	Orthogonaal
 Orthogonal (Fast)	Orthogonaal (snel)
+Other tabs	Andere tabbladen
 Out	Uit
 OutIn	Uit-in
 Outer radius	Buitenstraal
@@ -781,6 +810,7 @@ Paint (B)	Schilderen (B)
 Paint tiles	Tegels schilderen
 Painting with the layer's colour	Schilderen met de kleur van de laag
 Panorama	Panorama
+Paper	Papier
 Parent	Ouder
 Part of Nodalia · Creator	Onderdeel van Nodalia · Creator
 Particle attractor	Deeltjesaantrekker
@@ -827,6 +857,7 @@ Polygon	Veelhoek
 Position	Positie
 Precision	Precisie
 Preferences	Voorkeuren
+Pressed	Ingedrukt
 Pressed by sliding in	Indrukken door erop te schuiven
 Pressed texture	Ingedrukte textuur
 Pressure	Druk
@@ -903,6 +934,7 @@ Right-to-Left	Rechts-naar-links
 Ring	Ring
 Ripples	Rimpels
 Rolling drag	Rolweerstand
+Room inside	Ruimte binnenin
 Rotation	Rotatie
 Rotation Only	Alleen rotatie
 Roughness	Ruwheid
@@ -955,7 +987,10 @@ Self	Zelf
 Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
 Several, over two values	Meerdere, volgens twee waarden
 Shades layers	Geven schaduw
+Shadow	Schaduw
 Shadow Atlas	Schaduwatlas
+Shadow colour	Schaduwkleur
+Shadow moved	Verschoven schaduw
 Shadow softness	Zachtheid van de schaduw
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
@@ -1041,6 +1076,7 @@ Stop listening to it	Stop met luisteren ernaar
 Stop only when	Alleen stoppen als
 Stopped at line {}	Gestopt bij regel {}
 Straight	Recht
+Straighten	Rechtmaken
 Stream	Stroom
 Strength	Sterkte
 Stretch	Uitrekken
@@ -1061,8 +1097,10 @@ Take a node out of the game	Een node uit het spel halen
 Take a property to a value over time	Een eigenschap over tijd naar een waarde brengen
 Take it off the map	Van de kaart halen
 Takes its colour	Neemt kleur over
+Takes the handles of every point away	Haalt de handgrepen van alle punten weg
 Takes their place	Vervangt ze
 Tell whoever is connected	Laat iedereen die is verbonden het weten
+Terminal	Terminal
 Terrain	Terrein
 Text	Tekst
 Texture	Textuur
@@ -1106,6 +1144,7 @@ The place in the mesh	De plek in de mesh
 The place in the pictures	De plek in de afbeeldingen
 The place in the world	De plek in de wereld
 The place on the screen, from 0 to 1 from the top left	De plek op het scherm, van 0 tot 1 vanaf linksboven
+The place that far along a path	De plek zo ver langs een pad
 The player could not be downloaded: {}	De speler kon niet worden gedownload: {}
 The player is missing: {}	De speler ontbreekt: {}
 The player that arrived is damaged; try again	De speler is beschadigd aangekomen; probeer het opnieuw
@@ -1153,6 +1192,8 @@ This timer runs out	Deze timer loopt af
 This version of Orbe has no player for that system	Deze versie van Orbe heeft geen speler voor dat systeem
 Three numbers	Drie getallen
 Thumbnails	Miniaturen
+Tick	Vinkje
+Ticked	Aangevinkt
 Tile	Tegel
 Tile Fit	Tegel passend maken
 Tile size	Tegelgrootte
@@ -1162,6 +1203,7 @@ Timeline	Tijdlijn
 Timer	Timer
 Tint	Tint
 Title	Titel
+Title when folded	Titel ingeklapt
 To	Naar
 To the sides	Naar opzij
 Toggle	Schakelen
@@ -1206,6 +1248,7 @@ Turns with the path	Draait met het pad
 Twist	Draaien
 Two numbers	Twee getallen
 Uncontrolled	Ongecontroleerd
+Under the pointer	Onder de aanwijzer
 Undo	Ongedaan maken
 Unexpected character {}	Onverwacht teken {}
 Unfolds	Vouwt open
@@ -1252,6 +1295,7 @@ Web	Web
 Web page	Webpagina
 Website	Website
 Weight centre	Zwaartepunt
+What is done	Wat klaar is
 What is drawn there without the paint, with how much of it there is	Wat daar zonder het materiaal wordt getekend, en hoeveel ervan
 What is in a cell	Wat er in een cel zit
 What is over the whole number	Wat boven het gehele getal uitkomt
@@ -1286,6 +1330,7 @@ Window Menu	Vensermenu
 Window controls	Vensterbediening
 Windowed	In venster
 Wireframe	Draadmodel
+With the keyboard	Met het toetsenbord
 Without sky	Zonder lucht
 Word	Woord
 Word (Smart)	Woord (slim)

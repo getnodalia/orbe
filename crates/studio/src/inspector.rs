@@ -449,6 +449,20 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         });
     }
+    if ["Control", "Window"]
+        .iter()
+        .any(|base| orbe_classes::is_a(kind, base))
+    {
+        out.push(Section {
+            title: "Theme",
+            specs: vec![spec(
+                "theme",
+                "Theme",
+                Field::File(Sort::Theme),
+                Variant::Str(String::new()),
+            )],
+        });
+    }
     if space {
         out.push(Section {
             title: "Transform",
@@ -1915,6 +1929,13 @@ pub fn show(
                     (salt, names, &others),
                     actions,
                 );
+                if spec.key == "theme" {
+                    let file = match own.property(h, "theme") {
+                        Some(Variant::Str(file)) if !file.is_empty() => Some(file.as_str()),
+                        _ => None,
+                    };
+                    crate::app::themes::buttons(ui, look, file, actions);
+                }
             }
             if section.specs.iter().any(|s| s.key == PAINT) {
                 crate::coats::show(ui, look, (own, tree), h, names, salt, actions);

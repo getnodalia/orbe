@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Beállítás, amely minden csomóp
 A single program	Egyetlen program
 A slope that goes down	Ereszkedő lejtő
 A slope that goes up	Emelkedő lejtő
+A theme goes on a control	A téma egy vezérlőre kerül
 A value arrives from another player	Érték érkezik egy másik játékostól
 A value with a name	Érték névvel
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Minden fizikai lépés előtt
 Begin	Kezdet
 Begin to End	Kezdettől a végéig
 Behind walls	Falak mögött
+Bend	Hajlítás
 Bends towards	Erre hajlik
 Bevel	Letörés
 Bilinear (Fastest)	Bilineáris (leggyorsabb)
@@ -164,6 +166,7 @@ Body roll	Dőlés
 Bone	Csont
 Bones that turn	Forduló csontok
 Border	Szegély
+Border colour	Szegélyszín
 Born from	Ebből születik
 Born in	Születés helye
 Born when	Akkor születik
@@ -185,6 +188,7 @@ Boundary	Határ
 Boundless ground	Határtalan talaj
 Box	Doboz
 Box (Local)	Doboz (helyi)
+Boxes	Dobozok
 Brake	Fék
 Braking	Fékezés
 Braking over life	Fékezés az élettartam során
@@ -204,9 +208,11 @@ Can Drop	Ejthető
 Can be seen	Látható
 Cancel	Mégse
 Cancel button	Mégse gomb
+Candy	Cukorka
 Cannot find the editor's folder	A szerkesztő mappája nem található
 Canvas Items	Vászonelemek
 Capsule	Kapszula
+Caret	Kurzor
 Carried by	Ez viszi
 Cast Ray	Sugár kilövése
 Cast Shape	Alakzat kilövése
@@ -234,6 +240,8 @@ Characters After Shaping	Karakterek alakítás után
 Characters Before Shaping	Karakterek alakítás előtt
 Choose an image of the project	Kép választása a projektből
 Chorus	Kórus
+Chosen row	Kiválasztott sor
+Chosen tab	Kiválasztott lap
 Circ	Körszerű
 Circle	Kör
 Clamp to Border	Szorítás a szegélyre
@@ -250,6 +258,7 @@ Collision	Ütközés
 Colour	Szín
 Colour and size	Szín és méret
 Colour at the end	Szín a végén
+Colours	Színek
 Colours at birth	Színek születéskor
 Colours over life	Színek az élettartam alatt
 Columns	Oszlopok
@@ -362,6 +371,7 @@ Ellipsis (Always)	Három pont (mindig)
 Ellipsoid (Local)	Ellipszoid (helyi)
 Email	E-mail
 Emitting	Sugároz
+Empty	Üres
 Empty a cell of a layer	Réteg egy cellájának ürítése
 Empty scene	Üres jelenet
 Enabled	Engedélyezve
@@ -376,6 +386,7 @@ Environment	Környezet
 Equalizer	Hangszínszabályzó
 Eraser (X)	Radír (X)
 Even	Páros
+Every control	Minden vezérlő
 Every frame	Minden képkocka
 Exclusive Fullscreen	Kizárólagos teljes képernyő
 Expand	Kibontás
@@ -421,6 +432,7 @@ Fit to Text	Illesztés szöveghez
 Fits the walls	Falakhoz igazul
 Fixed	Rögzített
 Fixed Top Left	Rögzített bal felső
+Fixed edges	Rögzített szélek
 Flash	Villanás
 Flies outwards	Kifelé repül
 Flip horizontally	Vízszintes tükrözés
@@ -435,6 +447,7 @@ Follows	Követi
 Follows smoothly	Simán követ
 Font	Betűtípus
 For scripts	Szkripteknek
+For the whole game	Az egész játékhoz
 Forbidden	Tilos
 Force Continuous	Folyamatos kényszerítése
 Force Hide	Elrejtés kényszerítése
@@ -465,10 +478,14 @@ Further	Távolabb
 Gain	Erősítés
 Game	Játék
 Game view	Játéknézet
+Gap	Térköz
+Gap across	Vízszintes térköz
+Gap down	Függőleges térköz
 Gears	Fokozatok
 General	Általános
 Give the layer a texture or a colour in the inspector	Adj a rétegnek textúrát vagy színt a vizsgálóban
 Give the signal and the function a name	Nevezd el a jelet és a függvényt
+Gives every point handles to shape the curve with; a double click does it with one	Minden pontnak fogantyút ad a görbe formázásához; dupla kattintással csak egynek
 Glass	Üveg
 Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
@@ -493,6 +510,7 @@ Hair or tail	Haj vagy farok
 Half a turn	Fél fordulat
 Half size	Fél méret
 Hand or foot	Kéz vagy láb
+Handle	Fogantyú
 Hears here	Innen hall
 Height	Magasság
 Height Controls Width	A magasság határozza meg a szélességet
@@ -505,16 +523,19 @@ Hide	Elrejtés
 High	Magas
 High pass	Felüláteresztő
 HingeJoint	HingeJoint
+Hint	Súgószöveg
 Hologram	Hologram
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
 Hot air	Forró levegő
 How big the screen of the game is	Mekkora a játék képernyője
+How far along a path the nearest place is	Milyen messze van az útvonalon a legközelebbi hely
 How far from zero	Milyen messze van a nullától
 How far one is from the other	Milyen messze van egyik a másiktól
 How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
 How far the surface goes from its place	Mennyire mozdul el a felület a helyéről
+How long a path is	Milyen hosszú egy útvonal
 How long it is	Milyen hosszú
 How loud a bus is right now	Milyen hangos most egy busz
 How many pixels the screen has	Hány képpontos a képernyő
@@ -605,6 +626,7 @@ Left to Right	Balról jobbra
 Left-to-Right	Balról jobbra
 Length	Hossz
 Let a held game go on	A megállított játék folytatása
+Letter size	Betűméret
 Level	Vízszintes
 Lifetime	Élettartam
 Light	Fény
@@ -617,6 +639,7 @@ Lights layers	Megvilágít
 Limited	Korlátozott
 Limiter	Limiter
 Line	Vonal
+Line numbers	Sorszámok
 Line {}	{}. sor
 Linear	Lineáris
 Linear Mipmap	Lineáris mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Állapotok készítése az animációkból
 Makes a terrain of three by three tiles from this one	Háromszor három csempéből terepet készít ettől kezdve
 Map of animations	Animációk térképe
 Margin	Margó
+Marked text	Kijelölt szöveg
 Mass	Tömeg
 Material	Anyag
 Maximize	Maximalizálás
@@ -706,6 +730,7 @@ New piece	Új elem
 New scene based on this one	Új jelenet ez alapján
 New script	Új szkript
 Next Frame	Következő képkocka
+Night	Éjszaka
 No animation	Nincs animáció
 No errors	Nincs hiba
 No node matches	Nincs egyező csomópont
@@ -717,8 +742,10 @@ None	Nincs
 None (Fast)	Nincs (gyors)
 None of its animations fit this model’s bones	Egyik animációja sem illik ennek a modellnek a csontjaihoz
 None set	Nincs beállítva
+Normal	Normál
 Normal Buffer	Normálpuffer
 Not at all	Egyáltalán nem
+Not ticked	Nincs bejelölve
 Nothing	Semmi
 Nothing blocks	Semmi sem akadály
 Nothing closes this space in	Semmi sem zárja le ezt a teret
@@ -742,6 +769,7 @@ Once (Fast)	Egyszer (gyors)
 One	Egy
 One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
 One floor up (Page Up)	Egy szinttel feljebb (Page Up)
+One for each side	Oldalanként külön
 One of a script…	Egy szkript értéke…
 One page for any browser	Egy oldal bármely böngészőhöz
 One pixel of what is drawn, as a part of uv	A rajzolat egy képpontja az uv részeként
@@ -766,6 +794,7 @@ Orbit (turns/s)	Keringés (fordulat/s)
 Oriented	Irányított
 Orthogonal	Ortogonális
 Orthogonal (Fast)	Ortogonális (gyors)
+Other tabs	Többi lap
 Out	Ki
 OutIn	Ki, majd be
 Outer radius	Külső sugár
@@ -781,6 +810,7 @@ Paint (B)	Festés (B)
 Paint tiles	Csempék festése
 Painting with the layer's colour	Festés a réteg színével
 Panorama	Panoráma
+Paper	Papír
 Parent	Szülő
 Part of Nodalia · Creator	A Nodalia · Creator része
 Particle attractor	Részecskevonzó
@@ -827,6 +857,7 @@ Polygon	Sokszög
 Position	Pozíció
 Precision	Pontosság
 Preferences	Beállítások
+Pressed	Lenyomva
 Pressed by sliding in	Rácsúsztatásra is lenyomódik
 Pressed texture	Lenyomott textúra
 Pressure	Nyomás
@@ -903,6 +934,7 @@ Right-to-Left	Jobbról balra
 Ring	Gyűrű
 Ripples	Fodrok
 Rolling drag	Gördülési ellenállás
+Room inside	Belső hely
 Rotation	Forgatás
 Rotation Only	Csak forgatás
 Roughness	Érdesség
@@ -955,7 +987,10 @@ Self	Önmaga
 Send a value to the others, or to one	Érték küldése a többieknek vagy egynek
 Several, over two values	Több, két érték szerint
 Shades layers	Árnyékot vet
+Shadow	Árnyék
 Shadow Atlas	Árnyék-atlasz
+Shadow colour	Árnyékszín
+Shadow moved	Árnyék eltolása
 Shadow softness	Árnyék lágysága
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
@@ -1041,6 +1076,7 @@ Stop listening to it	Hallgatás leállítása
 Stop only when	Csak akkor álljon meg, ha
 Stopped at line {}	Megállt a(z) {}. sornál
 Straight	Egyenes
+Straighten	Kiegyenesítés
 Stream	Folyam
 Strength	Erő
 Stretch	Nyújtás
@@ -1061,8 +1097,10 @@ Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
 Take it off the map	Levétel a térképről
 Takes its colour	Átveszi a színét
+Takes the handles of every point away	Eltávolítja minden pont fogantyúit
 Takes their place	Helyükre lép
 Tell whoever is connected	Értesítés minden kapcsolódónak
+Terminal	Terminál
 Terrain	Terep
 Text	Szöveg
 Texture	Textúra
@@ -1106,6 +1144,7 @@ The place in the mesh	A hely a hálóban
 The place in the pictures	A hely a képeken
 The place in the world	A hely a világban
 The place on the screen, from 0 to 1 from the top left	A hely a képernyőn, 0-tól 1-ig a bal felső saroktól
+The place that far along a path	A hely ennyire az útvonal mentén
 The player could not be downloaded: {}	A lejátszó nem tölthető le: {}
 The player is missing: {}	Hiányzik a lejátszó: {}
 The player that arrived is damaged; try again	A lejátszó sérülten érkezett; próbálja újra
@@ -1153,6 +1192,8 @@ This timer runs out	Ez az időzítő lejár
 This version of Orbe has no player for that system	Az Orbe e verziójának nincs lejátszója ehhez a rendszerhez
 Three numbers	Három szám
 Thumbnails	Bélyegképek
+Tick	Pipa
+Ticked	Bejelölve
 Tile	Csempe
 Tile Fit	Csempe-illesztés
 Tile size	Csempeméret
@@ -1162,6 +1203,7 @@ Timeline	Idővonal
 Timer	Időzítő
 Tint	Árnyalat
 Title	Cím
+Title when folded	Cím összecsukva
 To	Ide
 To the sides	Oldalra
 Toggle	Kapcsoló
@@ -1206,6 +1248,7 @@ Turns with the path	Az útvonallal fordul
 Twist	Csavarás
 Two numbers	Két szám
 Uncontrolled	Ellenőrizetlen
+Under the pointer	A mutató alatt
 Undo	Visszavonás
 Unexpected character {}	Váratlan karakter: {}
 Unfolds	Kisimul
@@ -1252,6 +1295,7 @@ Web	Web
 Web page	Weboldal
 Website	Weboldal
 Weight centre	Súlypont
+What is done	A kész rész
 What is drawn there without the paint, with how much of it there is	Amit az anyag nélkül oda rajzol, és hogy mennyi van belőle
 What is in a cell	Mi van egy cellában
 What is over the whole number	Ami az egész számon felül marad
@@ -1286,6 +1330,7 @@ Window Menu	Ablak menü
 Window controls	Ablakvezérlők
 Windowed	Ablakban
 Wireframe	Drótváz
+With the keyboard	Billentyűzettel
 Without sky	Égbolt nélkül
 Word	Szó
 Word (Smart)	Szó (okos)

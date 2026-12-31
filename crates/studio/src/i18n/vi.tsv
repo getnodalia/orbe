@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Một thiết lập mà mỗi nút
 A single program	Một chương trình duy nhất
 A slope that goes down	Dốc đi xuống
 A slope that goes up	Dốc đi lên
+A theme goes on a control	Chủ đề được đặt lên một điều khiển
 A value arrives from another player	Một giá trị đến từ người chơi khác
 A value with a name	Một giá trị có tên
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Trước mỗi bước vật lý
 Begin	Bắt đầu
 Begin to End	Từ đầu đến cuối
 Behind walls	Sau tường
+Bend	Uốn cong
 Bends towards	Gập về phía
 Bevel	Vát cạnh
 Bilinear (Fastest)	Song tuyến tính (Nhanh nhất)
@@ -164,6 +166,7 @@ Body roll	Độ nghiêng thân
 Bone	Xương
 Bones that turn	Xương xoay theo
 Border	Viền
+Border colour	Màu viền
 Born from	Sinh ra từ
 Born in	Sinh ra trong
 Born when	Sinh ra khi
@@ -185,6 +188,7 @@ Boundary	Ranh giới
 Boundless ground	Mặt đất vô hạn
 Box	Hộp
 Box (Local)	Hộp (Cục bộ)
+Boxes	Khung
 Brake	Phanh
 Braking	Hãm
 Braking over life	Hãm theo vòng đời
@@ -204,9 +208,11 @@ Can Drop	Có thể thả
 Can be seen	Có thể thấy
 Cancel	Hủy
 Cancel button	Nút Hủy
+Candy	Kẹo
 Cannot find the editor's folder	Không tìm thấy thư mục của trình chỉnh sửa
 Canvas Items	Mục canvas
 Capsule	Viên nang
+Caret	Con nháy
 Carried by	Di chuyển theo
 Cast Ray	Bắn tia
 Cast Shape	Bắn hình
@@ -234,6 +240,8 @@ Characters After Shaping	Ký tự sau khi định hình
 Characters Before Shaping	Ký tự trước khi định hình
 Choose an image of the project	Chọn một hình ảnh trong dự án
 Chorus	Chorus
+Chosen row	Hàng đã chọn
+Chosen tab	Thẻ đã chọn
 Circ	Circ
 Circle	Hình tròn
 Clamp to Border	Kẹp vào viền
@@ -250,6 +258,7 @@ Collision	Va chạm
 Colour	Màu
 Colour and size	Màu và kích thước
 Colour at the end	Màu ở cuối
+Colours	Màu sắc
 Colours at birth	Màu khi sinh ra
 Colours over life	Màu trong suốt vòng đời
 Columns	Cột
@@ -362,6 +371,7 @@ Ellipsis (Always)	Dấu ba chấm (luôn luôn)
 Ellipsoid (Local)	Ellipsoid (Cục bộ)
 Email	Email
 Emitting	Đang phát xạ
+Empty	Trống
 Empty a cell of a layer	Xóa một ô của lớp
 Empty scene	Cảnh trống
 Enabled	Đã bật
@@ -376,6 +386,7 @@ Environment	Môi trường
 Equalizer	Bộ chỉnh âm
 Eraser (X)	Tẩy (X)
 Even	Chẵn
+Every control	Mọi điều khiển
 Every frame	Mỗi khung hình
 Exclusive Fullscreen	Toàn màn hình độc quyền
 Expand	Mở rộng
@@ -421,6 +432,7 @@ Fit to Text	Vừa với văn bản
 Fits the walls	Khớp với tường
 Fixed	Cố định
 Fixed Top Left	Cố định trên trái
+Fixed edges	Mép cố định
 Flash	Lóe sáng
 Flies outwards	Bay ra ngoài
 Flip horizontally	Lật ngang
@@ -435,6 +447,7 @@ Follows	Đi theo
 Follows smoothly	Theo mượt
 Font	Phông chữ
 For scripts	Cho tập lệnh
+For the whole game	Cho cả trò chơi
 Forbidden	Bị cấm
 Force Continuous	Buộc liên tục
 Force Hide	Buộc ẩn
@@ -465,10 +478,14 @@ Further	Xa hơn
 Gain	Khuếch đại
 Game	Trò chơi
 Game view	Chế độ xem trò chơi
+Gap	Khoảng cách
+Gap across	Khoảng cách ngang
+Gap down	Khoảng cách dọc
 Gears	Các số
 General	Chung
 Give the layer a texture or a colour in the inspector	Gán cho lớp một kết cấu hoặc màu trong trình kiểm tra
 Give the signal and the function a name	Đặt tên cho tín hiệu và hàm
+Gives every point handles to shape the curve with; a double click does it with one	Cho mỗi điểm tay nắm để tạo hình đường cong; nhấp đúp chỉ làm với một điểm
 Glass	Kính
 Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
@@ -493,6 +510,7 @@ Hair or tail	Tóc hoặc đuôi
 Half a turn	Nửa vòng
 Half size	Nửa kích thước
 Hand or foot	Bàn tay hoặc bàn chân
+Handle	Tay nắm
 Hears here	Nghe tại đây
 Height	Chiều cao
 Height Controls Width	Chiều cao quyết định chiều rộng
@@ -505,16 +523,19 @@ Hide	Ẩn
 High	Cao
 High pass	Thông cao
 HingeJoint	HingeJoint
+Hint	Gợi ý
 Hologram	Ảnh nổi ba chiều
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
 Hot air	Khí nóng
 How big the screen of the game is	Màn hình trò chơi lớn bao nhiêu
+How far along a path the nearest place is	Vị trí gần nhất cách bao xa dọc theo đường đi
 How far from zero	Cách số không bao xa
 How far one is from the other	Khoảng cách giữa hai điểm
 How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
 How far the surface goes from its place	Bề mặt rời khỏi chỗ của nó bao xa
+How long a path is	Độ dài của một đường đi
 How long it is	Độ dài
 How loud a bus is right now	Bus đang to đến mức nào
 How many pixels the screen has	Màn hình có bao nhiêu điểm ảnh
@@ -605,6 +626,7 @@ Left to Right	Từ trái sang phải
 Left-to-Right	Trái sang phải
 Length	Độ dài
 Let a held game go on	Cho trò chơi đang dừng chạy tiếp
+Letter size	Cỡ chữ
 Level	Nằm ngang
 Lifetime	Vòng đời
 Light	Ánh sáng
@@ -617,6 +639,7 @@ Lights layers	Chiếu các lớp
 Limited	Giới hạn
 Limiter	Bộ giới hạn
 Line	Đường
+Line numbers	Số dòng
 Line {}	Dòng {}
 Linear	Tuyến tính
 Linear Mipmap	Mipmap tuyến tính
@@ -646,6 +669,7 @@ Make states from its animations	Tạo trạng thái từ các hoạt ảnh
 Makes a terrain of three by three tiles from this one	Tạo địa hình ba nhân ba ô gạch bắt đầu từ ô này
 Map of animations	Bản đồ hoạt ảnh
 Margin	Lề
+Marked text	Văn bản được chọn
 Mass	Khối lượng
 Material	Vật liệu
 Maximize	Phóng to
@@ -706,6 +730,7 @@ New piece	Mảnh mới
 New scene based on this one	Cảnh mới dựa trên cảnh này
 New script	Script mới
 Next Frame	Khung hình tiếp theo
+Night	Đêm
 No animation	Không có hoạt ảnh
 No errors	Không có lỗi
 No node matches	Không có nút nào khớp
@@ -717,8 +742,10 @@ None	Không có
 None (Fast)	Không có (Nhanh)
 None of its animations fit this model’s bones	Không có hoạt ảnh nào của nó khớp với xương của mô hình này
 None set	Chưa đặt
+Normal	Bình thường
 Normal Buffer	Bộ đệm pháp tuyến
 Not at all	Không
+Not ticked	Chưa đánh dấu
 Nothing	Không có
 Nothing blocks	Không chặn
 Nothing closes this space in	Không có gì đóng khoảng không này trong
@@ -742,6 +769,7 @@ Once (Fast)	Một lần (Nhanh)
 One	Một
 One floor down (Page Down)	Xuống một tầng (Page Down)
 One floor up (Page Up)	Lên một tầng (Page Up)
+One for each side	Riêng cho từng cạnh
 One of a script…	Một giá trị của tập lệnh…
 One page for any browser	Một trang cho mọi trình duyệt
 One pixel of what is drawn, as a part of uv	Một điểm ảnh của thứ được vẽ, tính theo phần của uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Quỹ đạo (vòng/s)
 Oriented	Theo hướng
 Orthogonal	Trực giao
 Orthogonal (Fast)	Trực giao (Nhanh)
+Other tabs	Các thẻ khác
 Out	Ra
 OutIn	OutIn
 Outer radius	Bán kính ngoài
@@ -781,6 +810,7 @@ Paint (B)	Tô (B)
 Paint tiles	Tô ô
 Painting with the layer's colour	Tô bằng màu của lớp
 Panorama	Toàn cảnh
+Paper	Giấy
 Parent	Cha
 Part of Nodalia · Creator	Một phần của Nodalia · Creator
 Particle attractor	Vật hút hạt
@@ -827,6 +857,7 @@ Polygon	Đa giác
 Position	Vị trí
 Precision	Độ chính xác
 Preferences	Tùy chọn
+Pressed	Đang nhấn
 Pressed by sliding in	Nhấn khi trượt vào
 Pressed texture	Kết cấu khi nhấn
 Pressure	Áp suất
@@ -903,6 +934,7 @@ Right-to-Left	Phải sang trái
 Ring	Vòng
 Ripples	Gợn sóng
 Rolling drag	Lực cản lăn
+Room inside	Khoảng trống bên trong
 Rotation	Xoay
 Rotation Only	Chỉ xoay
 Roughness	Độ nhám
@@ -955,7 +987,10 @@ Self	Chính nó
 Send a value to the others, or to one	Gửi giá trị cho người khác, hoặc cho một người
 Several, over two values	Nhiều, theo hai giá trị
 Shades layers	Đổ bóng
+Shadow	Bóng
 Shadow Atlas	Atlas bóng
+Shadow colour	Màu bóng
+Shadow moved	Độ lệch bóng
 Shadow softness	Độ mềm của bóng
 Shadows	Bóng
 Shadows Only	Chỉ bóng
@@ -1041,6 +1076,7 @@ Stop listening to it	Ngừng lắng nghe
 Stop only when	Chỉ dừng khi
 Stopped at line {}	Đã dừng ở dòng {}
 Straight	Thẳng
+Straighten	Làm thẳng
 Stream	Luồng
 Strength	Cường độ
 Stretch	Kéo giãn
@@ -1061,8 +1097,10 @@ Take a node out of the game	Đưa một nút ra khỏi trò chơi
 Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
 Take it off the map	Bỏ khỏi bản đồ
 Takes its colour	Lấy màu của nó
+Takes the handles of every point away	Bỏ tay nắm của mọi điểm
 Takes their place	Thay thế chúng
 Tell whoever is connected	Báo cho bên đang kết nối
+Terminal	Dòng lệnh
 Terrain	Địa hình
 Text	Văn bản
 Texture	Kết cấu
@@ -1106,6 +1144,7 @@ The place in the mesh	Vị trí trong lưới
 The place in the pictures	Vị trí trong hình
 The place in the world	Vị trí trong thế giới
 The place on the screen, from 0 to 1 from the top left	Vị trí trên màn hình, từ 0 đến 1 tính từ góc trên bên trái
+The place that far along a path	Vị trí ở khoảng cách đó dọc theo đường đi
 The player could not be downloaded: {}	Không tải được trình phát: {}
 The player is missing: {}	Thiếu trình phát: {}
 The player that arrived is damaged; try again	Trình phát đến nơi bị hỏng; hãy thử lại
@@ -1153,6 +1192,8 @@ This timer runs out	Bộ hẹn giờ này hết giờ
 This version of Orbe has no player for that system	Phiên bản Orbe này không có trình phát cho hệ thống đó
 Three numbers	Ba số
 Thumbnails	Ảnh thu nhỏ
+Tick	Dấu chọn
+Ticked	Đã đánh dấu
 Tile	Ô
 Tile Fit	Vừa ô
 Tile size	Kích thước ô
@@ -1162,6 +1203,7 @@ Timeline	Dòng thời gian
 Timer	Bộ hẹn giờ
 Tint	Sắc thái
 Title	Tiêu đề
+Title when folded	Tiêu đề khi gập
 To	Đến
 To the sides	Sang hai bên
 Toggle	Bật tắt
@@ -1206,6 +1248,7 @@ Turns with the path	Quay theo đường dẫn
 Twist	Xoắn
 Two numbers	Hai số
 Uncontrolled	Không kiểm soát
+Under the pointer	Dưới con trỏ
 Undo	Hoàn tác
 Unexpected character {}	Ký tự không mong đợi {}
 Unfolds	Tự mở ra
@@ -1252,6 +1295,7 @@ Web	Web
 Web page	Trang web
 Website	Trang web
 Weight centre	Trọng tâm
+What is done	Phần đã xong
 What is drawn there without the paint, with how much of it there is	Thứ được vẽ ở đó khi không có vật liệu, và có bao nhiêu
 What is in a cell	Có gì trong một ô
 What is over the whole number	Phần vượt quá số nguyên
@@ -1286,6 +1330,7 @@ Window Menu	Menu cửa sổ
 Window controls	Điều khiển cửa sổ
 Windowed	Chế độ cửa sổ
 Wireframe	Khung dây
+With the keyboard	Với bàn phím
 Without sky	Không có trời
 Word	Từ
 Word (Smart)	Từ (Thông minh)

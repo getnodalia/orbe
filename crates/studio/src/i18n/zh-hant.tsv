@@ -49,6 +49,7 @@ A setting that each node has in the inspector	每個節點在檢查器中擁有�
 A single program	單一程式
 A slope that goes down	下坡
 A slope that goes up	上坡
+A theme goes on a control	主題要放在控制項上
 A value arrives from another player	收到另一名玩家傳來的值
 A value with a name	有名字的值
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	每個物理步驟之前
 Begin	開始
 Begin to End	從開始到結束
 Behind walls	隔牆
+Bend	彎曲
 Bends towards	彎曲朝向
 Bevel	斜角
 Bilinear (Fastest)	雙線性（最快）
@@ -164,6 +166,7 @@ Body roll	車身側傾
 Bone	骨骼
 Bones that turn	參與轉動的骨骼
 Border	邊緣
+Border colour	邊框顏色
 Born from	產生自
 Born in	產生於
 Born when	產生時機
@@ -185,6 +188,7 @@ Boundary	邊界
 Boundless ground	無限地面
 Box	方塊
 Box (Local)	方塊（區域）
+Boxes	方框
 Brake	煞車
 Braking	減速
 Braking over life	隨生命減速
@@ -204,9 +208,11 @@ Can Drop	可放下
 Can be seen	可見
 Cancel	取消
 Cancel button	取消按鈕
+Candy	糖果
 Cannot find the editor's folder	找不到編輯器資料夾
 Canvas Items	畫布項目
 Capsule	膠囊
+Caret	游標
 Carried by	移動依據
 Cast Ray	投射射線
 Cast Shape	投射形狀
@@ -234,6 +240,8 @@ Characters After Shaping	塑形後的字元
 Characters Before Shaping	塑形前的字元
 Choose an image of the project	選擇專案中的圖像
 Chorus	合唱
+Chosen row	選取的列
+Chosen tab	選取的分頁
 Circ	Circ
 Circle	圓形
 Clamp to Border	夾至邊界
@@ -250,6 +258,7 @@ Collision	碰撞
 Colour	顏色
 Colour and size	顏色和大小
 Colour at the end	結尾顏色
+Colours	顏色
 Colours at birth	出生時顏色
 Colours over life	生命週期顏色
 Columns	欄
@@ -362,6 +371,7 @@ Ellipsis (Always)	省略號（總是）
 Ellipsoid (Local)	橢球（區域）
 Email	電子郵件
 Emitting	發射中
+Empty	空白
 Empty a cell of a layer	清空圖層中的一個儲存格
 Empty scene	空白場景
 Enabled	已啟用
@@ -376,6 +386,7 @@ Environment	環境
 Equalizer	等化器
 Eraser (X)	橡皮擦 (X)
 Even	偶數
+Every control	所有控制項
 Every frame	每個影格
 Exclusive Fullscreen	獨佔全螢幕
 Expand	展開
@@ -421,6 +432,7 @@ Fit to Text	適合文字
 Fits the walls	貼合牆面
 Fixed	固定
 Fixed Top Left	固定於左上
+Fixed edges	固定邊緣
 Flash	閃白
 Flies outwards	向外飛
 Flip horizontally	水平翻轉
@@ -435,6 +447,7 @@ Follows	跟隨
 Follows smoothly	平滑跟隨
 Font	字型
 For scripts	供指令碼使用
+For the whole game	用於整個遊戲
 Forbidden	禁止
 Force Continuous	強制連續
 Force Hide	強制隱藏
@@ -465,10 +478,14 @@ Further	更遠
 Gain	增益
 Game	遊戲
 Game view	遊戲檢視
+Gap	間距
+Gap across	水平間距
+Gap down	垂直間距
 Gears	檔位
 General	一般
 Give the layer a texture or a colour in the inspector	在檢查器中為圖層設定紋理或顏色
 Give the signal and the function a name	為訊號與函式命名
+Gives every point handles to shape the curve with; a double click does it with one	給每個點加上控制柄來調整曲線；按兩下只對一個點生效
 Glass	玻璃
 Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（由左至右）
@@ -493,6 +510,7 @@ Hair or tail	頭髮或尾巴
 Half a turn	半圈
 Half size	一半大小
 Hand or foot	手或腳
+Handle	滑塊
 Hears here	在此收聽
 Height	高度
 Height Controls Width	高度決定寬度
@@ -505,16 +523,19 @@ Hide	隱藏
 High	高
 High pass	高通
 HingeJoint	HingeJoint
+Hint	提示文字
 Hologram	全像影像
 Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
 Host a game that others can join	建立可供他人加入的遊戲
 Hot air	熱氣
 How big the screen of the game is	遊戲螢幕有多大
+How far along a path the nearest place is	最近位置沿路徑有多遠
 How far from zero	離零有多遠
 How far one is from the other	兩者之間的距離
 How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
 How far the surface goes from its place	表面離開原位的距離
+How long a path is	路徑有多長
 How long it is	長度
 How loud a bus is right now	匯流排此刻的響度
 How many pixels the screen has	螢幕有多少像素
@@ -605,6 +626,7 @@ Left to Right	由左至右
 Left-to-Right	由左至右
 Length	長度
 Let a held game go on	讓停住的遊戲繼續
+Letter size	字級
 Level	水平
 Lifetime	生命週期
 Light	光源
@@ -617,6 +639,7 @@ Lights layers	照亮圖層
 Limited	受限
 Limiter	限幅器
 Line	線
+Line numbers	行號
 Line {}	第 {} 行
 Linear	線性
 Linear Mipmap	線性 mipmap
@@ -646,6 +669,7 @@ Make states from its animations	用動畫建立狀態
 Makes a terrain of three by three tiles from this one	從此圖塊起用三乘三圖塊產生地形
 Map of animations	動畫圖
 Margin	邊界
+Marked text	選取的文字
 Mass	質量
 Material	材質
 Maximize	最大化
@@ -706,6 +730,7 @@ New piece	新增部件
 New scene based on this one	以此場景為基礎的新場景
 New script	新增腳本
 Next Frame	下一個影格
+Night	夜晚
 No animation	無動畫
 No errors	沒有錯誤
 No node matches	沒有符合的節點
@@ -717,8 +742,10 @@ None	無
 None (Fast)	無（快）
 None of its animations fit this model’s bones	其中沒有動畫適合此模型的骨骼
 None set	未設定
+Normal	一般
 Normal Buffer	法線緩衝區
 Not at all	不衰減
+Not ticked	未勾選
 Nothing	無
 Nothing blocks	不阻擋
 Nothing closes this space in	沒有任何東西能封閉此空間
@@ -742,6 +769,7 @@ Once (Fast)	一次（快）
 One	一
 One floor down (Page Down)	下一層 (Page Down)
 One floor up (Page Up)	上一層 (Page Up)
+One for each side	每邊分別設定
 One of a script…	腳本中的值…
 One page for any browser	一個頁面，任何瀏覽器都能開啟
 One pixel of what is drawn, as a part of uv	所繪內容的一個像素，以 uv 的份額表示
@@ -766,6 +794,7 @@ Orbit (turns/s)	環繞（圈/秒）
 Oriented	定向
 Orthogonal	正交
 Orthogonal (Fast)	正交（快）
+Other tabs	其他分頁
 Out	向外
 OutIn	OutIn
 Outer radius	外半徑
@@ -781,6 +810,7 @@ Paint (B)	繪製 (B)
 Paint tiles	繪製圖塊
 Painting with the layer's colour	使用圖層顏色繪製
 Panorama	全景圖
+Paper	紙張
 Parent	父層
 Part of Nodalia · Creator	Nodalia · Creator 的一部分
 Particle attractor	粒子吸引體
@@ -827,6 +857,7 @@ Polygon	多邊形
 Position	位置
 Precision	精度
 Preferences	偏好設定
+Pressed	按下
 Pressed by sliding in	滑入即按下
 Pressed texture	按下時的紋理
 Pressure	壓力
@@ -903,6 +934,7 @@ Right-to-Left	由右至左
 Ring	環
 Ripples	漣漪
 Rolling drag	滾動阻力
+Room inside	內距
 Rotation	旋轉
 Rotation Only	僅旋轉
 Roughness	粗糙度
@@ -955,7 +987,10 @@ Self	自己
 Send a value to the others, or to one	向其他人或某一人傳送值
 Several, over two values	多個，依兩個數值
 Shades layers	投影圖層
+Shadow	陰影
 Shadow Atlas	陰影圖集
+Shadow colour	陰影顏色
+Shadow moved	陰影位移
 Shadow softness	陰影柔和度
 Shadows	陰影
 Shadows Only	僅陰影
@@ -1041,6 +1076,7 @@ Stop listening to it	停止監聽
 Stop only when	僅在此時停止
 Stopped at line {}	停在第 {} 行
 Straight	直線
+Straighten	拉直
 Stream	串流
 Strength	強度
 Stretch	拉伸
@@ -1061,8 +1097,10 @@ Take a node out of the game	將節點移出遊戲
 Take a property to a value over time	在一段時間內將屬性變為某個值
 Take it off the map	從圖中移除
 Takes its colour	繼承顏色
+Takes the handles of every point away	移除所有點的控制柄
 Takes their place	取代它們
 Tell whoever is connected	告知已連接的對象
+Terminal	終端機
 Terrain	地形
 Text	文字
 Texture	紋理
@@ -1106,6 +1144,7 @@ The place in the mesh	在網格中的位置
 The place in the pictures	在圖片中的位置
 The place in the world	在世界中的位置
 The place on the screen, from 0 to 1 from the top left	在螢幕上的位置，從左上角起為 0 到 1
+The place that far along a path	沿路徑該距離處的位置
 The player could not be downloaded: {}	無法下載播放器：{}
 The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已損壞，請重試
@@ -1153,6 +1192,8 @@ This timer runs out	此計時器已逾時
 This version of Orbe has no player for that system	此版本的 Orbe 沒有適用於該系統的播放器
 Three numbers	三個數
 Thumbnails	縮圖
+Tick	勾選標記
+Ticked	已勾選
 Tile	圖塊
 Tile Fit	符合圖塊
 Tile size	圖塊大小
@@ -1162,6 +1203,7 @@ Timeline	時間軸
 Timer	計時器
 Tint	色調
 Title	標題
+Title when folded	摺疊時的標題
 To	至
 To the sides	左右偏移
 Toggle	切換
@@ -1206,6 +1248,7 @@ Turns with the path	隨路徑轉向
 Twist	扭轉
 Two numbers	兩個數
 Uncontrolled	不受控制
+Under the pointer	指標下方
 Undo	復原
 Unexpected character {}	非預期的字元 {}
 Unfolds	展平
@@ -1252,6 +1295,7 @@ Web	網頁
 Web page	網頁
 Website	網站
 Weight centre	重心
+What is done	已完成部分
 What is drawn there without the paint, with how much of it there is	不帶材質時此處所繪的內容及其多少
 What is in a cell	儲存格中的內容
 What is over the whole number	超出整數的部分
@@ -1286,6 +1330,7 @@ Window Menu	視窗選單
 Window controls	視窗控制項
 Windowed	視窗化
 Wireframe	線框
+With the keyboard	使用鍵盤時
 Without sky	不含天空
 Word	單字
 Word (Smart)	單字（智慧）

@@ -49,6 +49,7 @@ A setting that each node has in the inspector	En innstilling hver node har i ins
 A single program	Ett enkelt program
 A slope that goes down	En bakke ned
 A slope that goes up	En bakke opp
+A theme goes on a control	Et tema legges på en kontroll
 A value arrives from another player	En verdi kommer fra en annen spiller
 A value with a name	En verdi med navn
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Før hvert fysikksteg
 Begin	Start
 Begin to End	Start til slutt
 Behind walls	Bak vegger
+Bend	Bøy
 Bends towards	Bøyer mot
 Bevel	Skråkant
 Bilinear (Fastest)	Bilineær (raskest)
@@ -164,6 +166,7 @@ Body roll	Krenging
 Bone	Bein
 Bones that turn	Knokler som snur
 Border	Kant
+Border colour	Kantfarge
 Born from	Fødes av
 Born in	Fødes i
 Born when	Fødes når
@@ -185,6 +188,7 @@ Boundary	Grense
 Boundless ground	Grenseløs bakke
 Box	Boks
 Box (Local)	Boks (lokal)
+Boxes	Bokser
 Brake	Brems
 Braking	Bremsing
 Braking over life	Bremsing gjennom livet
@@ -204,9 +208,11 @@ Can Drop	Kan slippes
 Can be seen	Kan sees
 Cancel	Avbryt
 Cancel button	Avbryt-knapp
+Candy	Drops
 Cannot find the editor's folder	Finner ikke redigererens mappe
 Canvas Items	Canvas-elementer
 Capsule	Kapsel
+Caret	Skrivemerke
 Carried by	Føres av
 Cast Ray	Kast stråle
 Cast Shape	Kast form
@@ -234,6 +240,8 @@ Characters After Shaping	Tegn etter formning
 Characters Before Shaping	Tegn før formning
 Choose an image of the project	Velg et bilde fra prosjektet
 Chorus	Chorus
+Chosen row	Valgt rad
+Chosen tab	Valgt fane
 Circ	Sirk
 Circle	Sirkel
 Clamp to Border	Lås til kanten
@@ -250,6 +258,7 @@ Collision	Kollisjon
 Colour	Farge
 Colour and size	Farge og størrelse
 Colour at the end	Farge til slutt
+Colours	Farger
 Colours at birth	Farger ved fødsel
 Colours over life	Farger gjennom levetiden
 Columns	Kolonner
@@ -362,6 +371,7 @@ Ellipsis (Always)	Ellipse (alltid)
 Ellipsoid (Local)	Ellipsoide (lokal)
 Email	E-post
 Emitting	Sender ut
+Empty	Tom
 Empty a cell of a layer	Tøm en celle i et lag
 Empty scene	Tom scene
 Enabled	Aktivert
@@ -376,6 +386,7 @@ Environment	Miljø
 Equalizer	Equalizer
 Eraser (X)	Viskelær (X)
 Even	Partall
+Every control	Alle kontroller
 Every frame	Hver ramme
 Exclusive Fullscreen	Eksklusiv fullskjerm
 Expand	Utvid
@@ -421,6 +432,7 @@ Fit to Text	Tilpass til tekst
 Fits the walls	Følger vegger
 Fixed	Fast
 Fixed Top Left	Fast øvre venstre
+Fixed edges	Faste kanter
 Flash	Glimt
 Flies outwards	Flyr utover
 Flip horizontally	Speil horisontalt
@@ -435,6 +447,7 @@ Follows	Følger
 Follows smoothly	Følger jevnt
 Font	Skrift
 For scripts	For skript
+For the whole game	For hele spillet
 Forbidden	Forbudt
 Force Continuous	Tving kontinuerlig
 Force Hide	Tving skjul
@@ -465,10 +478,14 @@ Further	Lenger unna
 Gain	Forsterkning
 Game	Spill
 Game view	Spillvisning
+Gap	Avstand
+Gap across	Vannrett avstand
+Gap down	Loddrett avstand
 Gears	Gir
 General	Generelt
 Give the layer a texture or a colour in the inspector	Gi laget en tekstur eller farge i inspektøren
 Give the signal and the function a name	Gi signalet og funksjonen et navn
+Gives every point handles to shape the curve with; a double click does it with one	Gir hvert punkt håndtak til å forme kurven; et dobbeltklikk gjør det for ett
 Glass	Glass
 Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
@@ -493,6 +510,7 @@ Hair or tail	Hår eller hale
 Half a turn	En halv omdreining
 Half size	Halv størrelse
 Hand or foot	Hånd eller fot
+Handle	Håndtak
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
@@ -505,16 +523,19 @@ Hide	Skjul
 High	Høy
 High pass	Høypass
 HingeJoint	HingeJoint
+Hint	Hint
 Hologram	Hologram
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
 Hot air	Varm luft
 How big the screen of the game is	Hvor stor skjermen til spillet er
+How far along a path the nearest place is	Hvor langt langs en sti det nærmeste stedet er
 How far from zero	Hvor langt fra null
 How far one is from the other	Hvor langt den ene er fra den andre
 How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overflaten går fra sin plass
+How long a path is	Hvor lang en sti er
 How long it is	Hvor lang den er
 How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
 How many pixels the screen has	Hvor mange piksler skjermen har
@@ -605,6 +626,7 @@ Left to Right	Venstre til høyre
 Left-to-Right	Venstre-til-høyre
 Length	Lengde
 Let a held game go on	La et stanset spill fortsette
+Letter size	Bokstavstørrelse
 Level	Vannrett
 Lifetime	Levetid
 Light	Lys
@@ -617,6 +639,7 @@ Lights layers	Belyser lagene
 Limited	Begrenset
 Limiter	Limiter
 Line	Linje
+Line numbers	Linjenumre
 Line {}	Linje {}
 Linear	Lineær
 Linear Mipmap	Lineær mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Lag tilstander av animasjonene
 Makes a terrain of three by three tiles from this one	Lager et terreng av tre ganger tre fliser fra denne
 Map of animations	Kart over animasjoner
 Margin	Marg
+Marked text	Markert tekst
 Mass	Masse
 Material	Materiale
 Maximize	Maksimer
@@ -706,6 +730,7 @@ New piece	Ny brikke
 New scene based on this one	Ny scene basert på denne
 New script	Nytt skript
 Next Frame	Neste ramme
+Night	Natt
 No animation	Ingen animasjon
 No errors	Ingen feil
 No node matches	Ingen node passer
@@ -717,8 +742,10 @@ None	Ingen
 None (Fast)	Ingen (rask)
 None of its animations fit this model’s bones	Ingen av animasjonene passer til knoklene i denne modellen
 None set	Ingen angitt
+Normal	Normal
 Normal Buffer	Normalbuffer
 Not at all	Ikke i det hele tatt
+Not ticked	Ikke avkrysset
 Nothing	Ingenting
 Nothing blocks	Ingenting stopper
 Nothing closes this space in	Ingenting lukker dette rommet
@@ -742,6 +769,7 @@ Once (Fast)	En gang (rask)
 One	Én
 One floor down (Page Down)	En etasje ned (Page Down)
 One floor up (Page Up)	En etasje opp (Page Up)
+One for each side	Én for hver side
 One of a script…	En verdi fra et skript…
 One page for any browser	Én side for alle nettlesere
 One pixel of what is drawn, as a part of uv	Én piksel av det tegnede, som en del av uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Bane (omdr./s)
 Oriented	Orientert
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rask)
+Other tabs	Andre faner
 Out	Ut
 OutIn	Ut-inn
 Outer radius	Ytre radius
@@ -781,6 +810,7 @@ Paint (B)	Mal (B)
 Paint tiles	Mal fliser
 Painting with the layer's colour	Maling med lagets farge
 Panorama	Panorama
+Paper	Papir
 Parent	Forelder
 Part of Nodalia · Creator	Del av Nodalia · Creator
 Particle attractor	Partikkeltiltrekker
@@ -827,6 +857,7 @@ Polygon	Polygon
 Position	Posisjon
 Precision	Presisjon
 Preferences	Innstillinger
+Pressed	Trykket
 Pressed by sliding in	Trykkes ved å skli inn
 Pressed texture	Trykket tekstur
 Pressure	Trykk
@@ -903,6 +934,7 @@ Right-to-Left	Høyre-til-venstre
 Ring	Ring
 Ripples	Krusninger
 Rolling drag	Rullemotstand
+Room inside	Plass inni
 Rotation	Rotasjon
 Rotation Only	Bare rotasjon
 Roughness	Ruhet
@@ -955,7 +987,10 @@ Self	Selv
 Send a value to the others, or to one	Send en verdi til de andre, eller til én
 Several, over two values	Flere, etter to verdier
 Shades layers	Kaster skygge
+Shadow	Skygge
 Shadow Atlas	Skyggeatlas
+Shadow colour	Skyggefarge
+Shadow moved	Forskjøvet skygge
 Shadow softness	Skyggens mykhet
 Shadows	Skygger
 Shadows Only	Bare skygger
@@ -1041,6 +1076,7 @@ Stop listening to it	Slutt å lytte til den
 Stop only when	Stopp bare når
 Stopped at line {}	Stoppet på linje {}
 Straight	Rett
+Straighten	Rett ut
 Stream	Strøm
 Strength	Styrke
 Stretch	Strekk
@@ -1061,8 +1097,10 @@ Take a node out of the game	Ta en node ut av spillet
 Take a property to a value over time	Endre en egenskap til en verdi over tid
 Take it off the map	Fjern fra kartet
 Takes its colour	Tar fargen dens
+Takes the handles of every point away	Fjerner håndtakene på alle punktene
 Takes their place	Tar plassen deres
 Tell whoever is connected	Si fra til alle som er koblet til
+Terminal	Terminal
 Terrain	Terreng
 Text	Tekst
 Texture	Tekstur
@@ -1106,6 +1144,7 @@ The place in the mesh	Stedet i nettet
 The place in the pictures	Stedet i bildene
 The place in the world	Stedet i verden
 The place on the screen, from 0 to 1 from the top left	Stedet på skjermen, fra 0 til 1 fra øverst til venstre
+The place that far along a path	Stedet så langt langs en sti
 The player could not be downloaded: {}	Spilleren kunne ikke lastes ned: {}
 The player is missing: {}	Spilleren mangler: {}
 The player that arrived is damaged; try again	Spilleren kom skadet frem; prøv igjen
@@ -1153,6 +1192,8 @@ This timer runs out	Denne tidtakeren går ut
 This version of Orbe has no player for that system	Denne versjonen av Orbe har ingen spiller for det systemet
 Three numbers	Tre tall
 Thumbnails	Miniatyrbilder
+Tick	Hake
+Ticked	Avkrysset
 Tile	Flis
 Tile Fit	Tilpass flis
 Tile size	Flisstørrelse
@@ -1162,6 +1203,7 @@ Timeline	Tidslinje
 Timer	Tidtaker
 Tint	Fargetone
 Title	Tittel
+Title when folded	Tittel når foldet
 To	Til
 To the sides	Til sidene
 Toggle	Veksle
@@ -1206,6 +1248,7 @@ Turns with the path	Snur med stien
 Twist	Vri
 Two numbers	To tall
 Uncontrolled	Ukontrollert
+Under the pointer	Under pekeren
 Undo	Angre
 Unexpected character {}	Uventet tegn {}
 Unfolds	Folder seg ut
@@ -1252,6 +1295,7 @@ Web	Nett
 Web page	Nettside
 Website	Nettsted
 Weight centre	Tyngdepunkt
+What is done	Det som er gjort
 What is drawn there without the paint, with how much of it there is	Det som tegnes der uten materialet, og hvor mye det er av det
 What is in a cell	Hva som er i en celle
 What is over the whole number	Det som er over heltallet
@@ -1286,6 +1330,7 @@ Window Menu	Vindusmeny
 Window controls	Vindureskontroller
 Windowed	I vindu
 Wireframe	Trådmodell
+With the keyboard	Med tastaturet
 Without sky	Uten himmel
 Word	Ord
 Word (Smart)	Ord (smart)

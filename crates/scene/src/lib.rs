@@ -9,6 +9,7 @@ mod error;
 mod format;
 mod instance;
 mod signals;
+mod themes;
 mod tree;
 
 /// What scene files end in.
@@ -24,11 +25,16 @@ pub fn is_scene_extension(extension: &str) -> bool {
 pub use error::{FormatError, SceneError};
 pub use format::{FORMAT_VERSION, MAX_FILE_BYTES};
 pub use instance::{
-    expand, rebase, Loader, INSTANCE_KEY, MAX_INSTANCE_DEPTH, MAX_INSTANCE_WORK, PLACEHOLDER_KIND,
+    expand, rebase, rebase_path, Loader, INSTANCE_KEY, MAX_INSTANCE_DEPTH, MAX_INSTANCE_WORK,
+    PLACEHOLDER_KIND,
 };
 pub use signals::{
     connections, connections_value, keeping_connections, relative_path, set_connections,
     Connection, CONNECTIONS_KEY, MAX_CONNECTIONS,
+};
+pub use themes::{
+    read_theme, style_picture, theme_pictures, write_theme, Theme, ThemeError, Themes,
+    MAX_THEME_BYTES, THEME_EXTENSION,
 };
 pub use tree::{
     valid_kind, valid_name, valid_property, Letters, Node, SceneTree, MAX_NODES, MAX_TREE_DEPTH,

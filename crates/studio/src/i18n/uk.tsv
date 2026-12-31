@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Налаштування кожн�
 A single program	Одна програма
 A slope that goes down	Спуск
 A slope that goes up	Підйом
+A theme goes on a control	Тема призначається елементу керування
 A value arrives from another player	Надходить значення від іншого гравця
 A value with a name	Значення з іменем
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Перед кожним кроком фізики
 Begin	Початок
 Begin to End	Від початку до кінця
 Behind walls	За стінами
+Bend	Зігнути
 Bends towards	Згинається до
 Bevel	Фаска
 Bilinear (Fastest)	Білінійна (найшвидша)
@@ -164,6 +166,7 @@ Body roll	Крен
 Bone	Кістка
 Bones that turn	Кістки, що повертаються
 Border	Край
+Border colour	Колір рамки
 Born from	Народжується з
 Born in	З’являються в
 Born when	Народжується, коли
@@ -185,6 +188,7 @@ Boundary	Межа
 Boundless ground	Нескінченна земля
 Box	Коробка
 Box (Local)	Коробка (локальна)
+Boxes	Блоки
 Brake	Гальмо
 Braking	Гальмування
 Braking over life	Гальмування протягом життя
@@ -204,9 +208,11 @@ Can Drop	Можна скинути
 Can be seen	Видно
 Cancel	Скасувати
 Cancel button	Кнопка скасування
+Candy	Льодяник
 Cannot find the editor's folder	Не вдається знайти папку редактора
 Canvas Items	Елементи полотна
 Capsule	Капсула
+Caret	Курсор
 Carried by	Рухається з
 Cast Ray	Пустити промінь
 Cast Shape	Пустити фігуру
@@ -234,6 +240,8 @@ Characters After Shaping	Символи після формування
 Characters Before Shaping	Символи до формування
 Choose an image of the project	Вибрати зображення з проєкту
 Chorus	Хорус
+Chosen row	Вибраний рядок
+Chosen tab	Вибрана вкладка
 Circ	Circ
 Circle	Коло
 Clamp to Border	Прив'язати до межі
@@ -250,6 +258,7 @@ Collision	Зіткнення
 Colour	Колір
 Colour and size	Колір і розмір
 Colour at the end	Колір наприкінці
+Colours	Кольори
 Colours at birth	Кольори при народженні
 Colours over life	Кольори протягом життя
 Columns	Стовпці
@@ -362,6 +371,7 @@ Ellipsis (Always)	Многокрапка (завжди)
 Ellipsoid (Local)	Еліпсоїд (локальний)
 Email	Ел. пошта
 Emitting	Випромінює
+Empty	Порожня
 Empty a cell of a layer	Очистити комірку шару
 Empty scene	Порожня сцена
 Enabled	Увімкнено
@@ -376,6 +386,7 @@ Environment	Середовище
 Equalizer	Еквалайзер
 Eraser (X)	Гумка (X)
 Even	Парні
+Every control	Усі елементи
 Every frame	Кожен кадр
 Exclusive Fullscreen	Ексклюзивний повноекранний режим
 Expand	Розтягнути
@@ -421,6 +432,7 @@ Fit to Text	Підігнати до тексту
 Fits the walls	За стінами
 Fixed	Фіксовано
 Fixed Top Left	Фіксовано вгорі ліворуч
+Fixed edges	Нерухомі краї
 Flash	Спалах
 Flies outwards	Летить назовні
 Flip horizontally	Віддзеркалити горизонтально
@@ -435,6 +447,7 @@ Follows	Слідує за
 Follows smoothly	Плавно слідує
 Font	Шрифт
 For scripts	Для скриптів
+For the whole game	Для всієї гри
 Forbidden	Заборонено
 Force Continuous	Примусово безперервно
 Force Hide	Примусово сховати
@@ -465,10 +478,14 @@ Further	Далі
 Gain	Підсилення
 Game	Гра
 Game view	Вигляд гри
+Gap	Проміжок
+Gap across	Проміжок по горизонталі
+Gap down	Проміжок по вертикалі
 Gears	Передачі
 General	Загальні
 Give the layer a texture or a colour in the inspector	Задайте шарові текстуру або колір в інспекторі
 Give the signal and the function a name	Задайте назву сигналу та функції
+Gives every point handles to shape the curve with; a double click does it with one	Дає кожній точці важелі для форми кривої; подвійне клацання — лише одній
 Glass	Скло
 Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
@@ -493,6 +510,7 @@ Hair or tail	Волосся чи хвіст
 Half a turn	Пів оберту
 Half size	Половина розміру
 Hand or foot	Рука чи нога
+Handle	Повзунок
 Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
@@ -505,16 +523,19 @@ Hide	Приховати
 High	Високий
 High pass	Верхні частоти
 HingeJoint	HingeJoint
+Hint	Підказка
 Hologram	Голограма
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
 Hot air	Гаряче повітря
 How big the screen of the game is	Наскільки великий екран гри
+How far along a path the nearest place is	Як далеко вздовж шляху найближче місце
 How far from zero	Відстань до нуля
 How far one is from the other	Відстань між ними
 How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
 How far the surface goes from its place	Наскільки поверхня відходить від свого місця
+How long a path is	Якої довжини шлях
 How long it is	Довжина
 How loud a bus is right now	Наскільки гучна шина зараз
 How many pixels the screen has	Скільки пікселів має екран
@@ -605,6 +626,7 @@ Left to Right	Зліва направо
 Left-to-Right	Зліва направо
 Length	Довжина
 Let a held game go on	Продовжити зупинену гру
+Letter size	Розмір літер
 Level	Рівно
 Lifetime	Час життя
 Light	Світло
@@ -617,6 +639,7 @@ Lights layers	Освітлює шари
 Limited	Обмежено
 Limiter	Лімітер
 Line	Лінія
+Line numbers	Номери рядків
 Line {}	Рядок {}
 Linear	Лінійний
 Linear Mipmap	Лінійний mipmap
@@ -646,6 +669,7 @@ Make states from its animations	Створити стани з анімацій
 Makes a terrain of three by three tiles from this one	Робить місцевість із трьох на три плиток від цієї
 Map of animations	Карта анімацій
 Margin	Відступ
+Marked text	Виділений текст
 Mass	Маса
 Material	Матеріал
 Maximize	Розгорнути
@@ -706,6 +730,7 @@ New piece	Нова деталь
 New scene based on this one	Нова сцена на основі цієї
 New script	Новий скрипт
 Next Frame	Наступний кадр
+Night	Ніч
 No animation	Без анімації
 No errors	Помилок немає
 No node matches	Жоден вузол не відповідає
@@ -717,8 +742,10 @@ None	Немає
 None (Fast)	Немає (швидко)
 None of its animations fit this model’s bones	Жодна з його анімацій не підходить до кісток цієї моделі
 None set	Не задано
+Normal	Звичайний
 Normal Buffer	Буфер нормалей
 Not at all	Ніяк
+Not ticked	Без позначки
 Nothing	Нічого
 Nothing blocks	Не перегороджує
 Nothing closes this space in	Ніщо не закриває цей простір у
@@ -742,6 +769,7 @@ Once (Fast)	Один раз (швидко)
 One	Один
 One floor down (Page Down)	На поверх нижче (Page Down)
 One floor up (Page Up)	На поверх вище (Page Up)
+One for each side	Окремо для кожного боку
 One of a script…	Значення зі скрипта…
 One page for any browser	Одна сторінка для будь-якого браузера
 One pixel of what is drawn, as a part of uv	Один піксель намальованого як частка uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Орбіта (об/с)
 Oriented	Орієнтований
 Orthogonal	Ортогональний
 Orthogonal (Fast)	Ортогональний (швидко)
+Other tabs	Інші вкладки
 Out	Назовні
 OutIn	OutIn
 Outer radius	Зовнішній радіус
@@ -781,6 +810,7 @@ Paint (B)	Малювати (B)
 Paint tiles	Малювати плитки
 Painting with the layer's colour	Малювання кольором шару
 Panorama	Панорама
+Paper	Папір
 Parent	Батько
 Part of Nodalia · Creator	Частина Nodalia · Creator
 Particle attractor	Атрактор частинок
@@ -827,6 +857,7 @@ Polygon	Многокутник
 Position	Положення
 Precision	Точність
 Preferences	Налаштування
+Pressed	Натиснута
 Pressed by sliding in	Натискається проведенням
 Pressed texture	Текстура при натисканні
 Pressure	Тиск
@@ -903,6 +934,7 @@ Right-to-Left	Справа наліво
 Ring	Кільце
 Ripples	Брижі
 Rolling drag	Опір коченню
+Room inside	Місце всередині
 Rotation	Обертання
 Rotation Only	Лише обертання
 Roughness	Шорсткість
@@ -955,7 +987,10 @@ Self	Сам
 Send a value to the others, or to one	Надіслати значення іншим або одному
 Several, over two values	Кілька, за двома значеннями
 Shades layers	Дають тінь
+Shadow	Тінь
 Shadow Atlas	Атлас тіней
+Shadow colour	Колір тіні
+Shadow moved	Зсув тіні
 Shadow softness	М’якість тіні
 Shadows	Тіні
 Shadows Only	Лише тіні
@@ -1041,6 +1076,7 @@ Stop listening to it	Припинити слухати
 Stop only when	Зупиняти, лише якщо
 Stopped at line {}	Зупинено на рядку {}
 Straight	Прямий
+Straighten	Випрямити
 Stream	Потік
 Strength	Сила
 Stretch	Розтягнути
@@ -1061,8 +1097,10 @@ Take a node out of the game	Вилучити вузол із гри
 Take a property to a value over time	Поступово довести властивість до значення
 Take it off the map	Прибрати з карти
 Takes its colour	Бере її колір
+Takes the handles of every point away	Прибирає важелі всіх точок
 Takes their place	Замінює їх
 Tell whoever is connected	Повідомити підключеному
+Terminal	Термінал
 Terrain	Місцевість
 Text	Текст
 Texture	Текстура
@@ -1106,6 +1144,7 @@ The place in the mesh	Місце в сітці
 The place in the pictures	Місце на картинках
 The place in the world	Місце у світі
 The place on the screen, from 0 to 1 from the top left	Місце на екрані, від 0 до 1 від лівого верхнього кута
+The place that far along a path	Місце на такій відстані вздовж шляху
 The player could not be downloaded: {}	Не вдалося завантажити програвач: {}
 The player is missing: {}	Програвач відсутній: {}
 The player that arrived is damaged; try again	Програвач надійшов пошкодженим; спробуйте ще раз
@@ -1153,6 +1192,8 @@ This timer runs out	Цей таймер спливає
 This version of Orbe has no player for that system	Ця версія Orbe не має програвача для цієї системи
 Three numbers	Три числа
 Thumbnails	Мініатюри
+Tick	Галочка
+Ticked	З позначкою
 Tile	Плитка
 Tile Fit	Вписати плитку
 Tile size	Розмір плитки
@@ -1162,6 +1203,7 @@ Timeline	Часова шкала
 Timer	Таймер
 Tint	Відтінок
 Title	Заголовок
+Title when folded	Заголовок у згорнутому вигляді
 To	До
 To the sides	У боки
 Toggle	Перемикач
@@ -1206,6 +1248,7 @@ Turns with the path	Повертається разом зі шляхом
 Twist	Закручування
 Two numbers	Два числа
 Uncontrolled	Некерований
+Under the pointer	Під вказівником
 Undo	Скасувати
 Unexpected character {}	Неочікуваний символ {}
 Unfolds	Розправляється
@@ -1252,6 +1295,7 @@ Web	Веб
 Web page	Вебсторінка
 Website	Вебсайт
 Weight centre	Центр мас
+What is done	Готова частина
 What is drawn there without the paint, with how much of it there is	Що малюється там без матеріалу і скільки його
 What is in a cell	Що є в клітинці
 What is over the whole number	Залишок понад ціле число
@@ -1286,6 +1330,7 @@ Window Menu	Меню вікна
 Window controls	Керування вікном
 Windowed	У вікні
 Wireframe	Каркас
+With the keyboard	З клавіатурою
 Without sky	Без неба
 Word	Слово
 Word (Smart)	Слово (розумно)

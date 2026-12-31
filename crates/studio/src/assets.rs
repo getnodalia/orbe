@@ -202,7 +202,7 @@ pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<Pat
     let kinds = ["gltf", "obj", "png", "jpg", "jpeg", "webp", "svg"];
     let extension = kinds
         .into_iter()
-        .chain([orbe_paint::EXTENSION])
+        .chain([orbe_paint::EXTENSION, orbe_scene::THEME_EXTENSION])
         .find(|e| lower.ends_with(&format!(".{e}")))
         .unwrap_or("glb");
     locate_as(root, scene_folder, value, &[extension], "3D models")
@@ -385,6 +385,8 @@ impl Assets {
             wanted.extend(pictures.into_iter().map(|s| (s, false)));
             wanted.extend(orbe_render::font(tree, h).map(|s| (s, true)));
         }
+        // The boxes of a theme may have pictures.
+        wanted.extend(tree.themes().pictures().map(|s| (s, false)));
         for (value, font) in wanted {
             // A font and an image never share an entry, whatever their paths.
             let seen_key = if font {

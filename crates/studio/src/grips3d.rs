@@ -5,7 +5,9 @@
 //! As in [`crate::grips`], dragging one changes the shape itself and never the node's scale, and a
 //! drag works from what the node was when it began.
 
+use crate::bends::{Bends, Mate, Pole, MAX_POINTS};
 use crate::gizmo3d::{across, along};
+use orbe_collision::route;
 use orbe_collision::space::{figure, has_shapes, is_shape, local_transform, sources, vector};
 use orbe_collision::space::{world_transform, Figure};
 use orbe_core::{Handle, Variant};
@@ -13,8 +15,6 @@ use orbe_math::{Mat4, Vec2, Vec3};
 use orbe_render3d::Ray;
 use orbe_scene::{Node, SceneTree};
 
-/// Most points of one path that get a grip.
-const MAX_POINTS: usize = 256;
 /// The least a size, a radius or a reach is dragged down to.
 const LEAST: f32 = 0.01;
 /// What sizes and places go by in steps while Ctrl is held.
@@ -35,6 +35,8 @@ pub enum Grip {
     Point(usize),
     /// The middle of a stretch of a path, where a point is added after this one.
     Insert(usize),
+    /// A handle that bends a path beside one of its points.
+    Handle(Pole),
 }
 
 /// A grip, where it is and which way it goes, in the space of its node.
@@ -120,24 +122,6 @@ fn measure(tree: &SceneTree, h: Handle<Node>) -> Option<Measure> {
     }
 }
 
-/// The points of a path; `None` when there are none or too many to hold.
-fn path(tree: &SceneTree, h: Handle<Node>) -> Option<Vec<Vec3>> {
-    if tree.node(h)?.kind() != "Path3D" {
-        return None;
-    }
-    let Some(Variant::Array(items)) = tree.property(h, "points") else {
-        return None;
-    };
-    if items.is_empty() || items.len() > MAX_POINTS {
-        return None;
-    }
-    let point = |v: &Variant| match v {
-        Variant::Vec3(p) if p.is_finite() => Some(*p),
-        _ => None,
-    };
-    items.iter().map(point).collect()
-}
-
 const AXES: [Vec3; 3] = [Vec3::X, Vec3::Y, Vec3::Z];
 
 fn part(v: Vec3, axis: usize) -> f32 {
@@ -196,21 +180,16 @@ pub fn grips(tree: &SceneTree, node: Handle<Node>) -> Vec<Place> {
         }
         _ => {}
     }
-    if let Some(points) = path(tree, node) {
-        let count = points.len();
-        out.extend(
-            points
-                .iter()
-                .enumerate()
-                .map(|(i, p)| free(Grip::Point(i), *p)),
-        );
-        if count < MAX_POINTS {
+    if let Some(bends) = Bends::of(tree, node).filter(|_| route::is_deep(tree, node)) {
+        let points = bends.points();
+        let at = points.iter().enumerate();
+        out.extend(at.map(|(i, p)| free(Grip::Point(i), *p)));
+        let poles = bends.poles().into_iter();
+        out.extend(poles.map(|(pole, at)| free(Grip::Handle(pole), at)));
+        if points.len() < MAX_POINTS {
             let closed = orbe_collision::flag(tree, node, "closed", false);
-            let next = points.iter().skip(1).chain(points.first());
-            let stretches = if closed { count } else { count - 1 };
-            for (i, (a, b)) in points.iter().zip(next).take(stretches).enumerate() {
-                out.push(free(Grip::Insert(i), (*a + *b) * 0.5));
-            }
+            let stretches = points.len() - usize::from(!closed);
+            out.extend((0..stretches).map(|i| free(Grip::Insert(i), bends.middle(i))));
         }
     }
     match measure(tree, node) {
@@ -275,15 +254,12 @@ pub struct Drag {
     flat: bool,
     local: Mat4,
     back: Mat4,
-    points: Vec<Vec3>,
+    /// The path whose points and handles are moved, and what the handle across does.
+    bends: Option<(Bends, Mate)>,
 }
 
 /// Values for properties of the node, by name.
 pub type Values = Vec<(&'static str, Variant)>;
-
-fn stored(points: &[Vec3]) -> Variant {
-    Variant::Array(points.iter().copied().map(Variant::Vec3).collect())
-}
 
 fn stepped(v: f32) -> f32 {
     (v / STEP).round() * STEP
@@ -313,13 +289,14 @@ impl Drag {
             Some(Measure::Box(size, _)) => size,
             _ => Vec3::ONE,
         };
-        let mut points = path(tree, node).unwrap_or_default();
-        let grip = match place.grip {
-            Grip::Insert(i) if i < points.len() => {
-                points.insert(i + 1, place.at);
-                Grip::Point(i + 1)
+        let mut bends = Bends::of(tree, node);
+        let (grip, mate) = match (place.grip, bends.as_mut()) {
+            (Grip::Insert(i), Some(bends)) => {
+                bends.insert(i);
+                (Grip::Point(i + 1), Mate::Stays)
             }
-            other => other,
+            (Grip::Handle(pole), Some(bends)) => (Grip::Handle(pole), bends.mate(pole)),
+            (other, _) => (other, Mate::Stays),
         };
         Some(Drag {
             node,
@@ -334,7 +311,7 @@ impl Drag {
             flat: tree.node(node)?.kind() == "AreaLight3D",
             local: local_transform(tree, node),
             back,
-            points,
+            bends: bends.map(|b| (b, mate)),
         })
     }
 
@@ -378,9 +355,14 @@ impl Drag {
             Grip::Reach(key) => slid().map(|by| vec![(key, float(round(self.reach + by)))]),
             Grip::Half(key) => slid().map(|by| vec![(key, float(round((self.reach + by) * 2.0)))]),
             Grip::Place(key) => moved().map(|at| vec![(key, Variant::Vec3(at))]),
-            Grip::Point(i) => moved().and_then(|at| {
-                *self.points.get_mut(i)? = at;
-                Some(vec![("points", stored(&self.points))])
+            Grip::Point(_) | Grip::Handle(_) => moved().and_then(|at| {
+                let (bends, mate) = self.bends.as_mut()?;
+                match self.grip {
+                    Grip::Handle(pole) => bends.pull(pole, at, *mate),
+                    Grip::Point(i) => bends.place(i, at),
+                    _ => {}
+                }
+                Some(bends.values())
             }),
             Grip::Insert(_) => None,
         };
@@ -392,14 +374,19 @@ fn float(n: f32) -> Variant {
     Variant::Float(f64::from(n))
 }
 
-/// The points of the path `node` without its point `i`; `None` when it would be left with one.
-pub fn without(tree: &SceneTree, node: Handle<Node>, i: usize) -> Option<(&'static str, Variant)> {
-    let mut points = path(tree, node)?;
-    if points.len() <= 2 || i >= points.len() {
-        return None;
+impl Place {
+    /// What is held with Alt down: a point gives its handles, a handle moves without its mate.
+    pub fn apart(self, tree: &SceneTree, node: Handle<Node>) -> Place {
+        let grip = match (self.grip, Bends::of(tree, node)) {
+            (Grip::Point(i), Some(bends)) => Grip::Handle(bends.out_of(i)),
+            (Grip::Handle(pole), _) => Grip::Handle(Pole {
+                alone: true,
+                ..pole
+            }),
+            (other, _) => other,
+        };
+        Place { grip, ..self }
     }
-    points.remove(i);
-    Some(("points", stored(&points)))
 }
 
 #[cfg(test)]
@@ -515,14 +502,33 @@ mod tests {
             scene("node \"N\" \"Path3D\" parent \".\"\npoints = [vec3(0, 0, 0), vec3(4, 0, 0)]");
         drag(&mut t, n, Grip::Point(1), &ray(4.0, 2.0), false);
         drag(&mut t, n, Grip::Insert(0), &ray(1.0, 3.0), false);
-        let points = path(&t, n).unwrap();
+        let points = route::places(&t, n, "points");
         assert_eq!(points.len(), 3);
         assert!((points[1] - Vec3::new(1.0, 3.0, 0.0)).length() < 1e-4);
         assert!((points[2] - Vec3::new(4.0, 2.0, 0.0)).length() < 1e-4);
-        let (key, value) = without(&t, n, 1).unwrap();
-        t.set_property(n, key, value).unwrap();
-        assert_eq!(path(&t, n).unwrap().len(), 2);
-        assert!(without(&t, n, 0).is_none());
+        for (key, value) in crate::grips::without(&t, n, 1).unwrap() {
+            t.set_property(n, key, value).unwrap();
+        }
+        assert_eq!(route::places(&t, n, "points").len(), 2);
+        assert!(crate::grips::without(&t, n, 0).is_none());
+    }
+
+    #[test]
+    fn a_point_of_a_path_gives_its_handles_with_alt() {
+        let (mut t, n) =
+            scene("node \"N\" \"Path3D\" parent \".\"\npoints = [vec3(0, 0, 0), vec3(4, 0, 0)]");
+        let place = grip(&t, n, Grip::Point(1)).apart(&t, n);
+        let mut d = Drag::begin(&t, n, &place, &ray(4.0, 0.0)).unwrap();
+        for (key, value) in d.update(&ray(4.0, 3.0), false) {
+            t.set_property(n, key, value).unwrap();
+        }
+        let handles = route::places(&t, n, "handles");
+        assert!((handles[2] - Vec3::Y * 3.0).length() < 1e-4, "{handles:?}");
+        assert!((handles[3] + Vec3::Y * 3.0).length() < 1e-4);
+        // Only the one the path comes in by is there to hold, since it ends there.
+        let poles = grips(&t, n);
+        let poles = poles.iter().filter(|p| matches!(p.grip, Grip::Handle(_)));
+        assert_eq!(poles.count(), 1);
     }
 
     #[test]

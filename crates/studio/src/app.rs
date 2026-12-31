@@ -3,6 +3,7 @@
 
 use crate::assets::{self, Assets};
 use crate::assistant::NARROW;
+use crate::bends::Change;
 use crate::chrome;
 use crate::flock::{self, Flock};
 use crate::gizmo::{self, Drag, Kind};
@@ -63,6 +64,7 @@ mod signals;
 pub(crate) mod snap;
 mod space;
 pub(crate) mod states;
+pub(crate) mod themes;
 mod thumbs;
 mod tile_rules;
 pub(crate) mod tiles;
@@ -122,6 +124,8 @@ pub enum Action {
     GizmoTo(Vec2),
     /// Start dragging a grip of the selection's shape with the pointer at this world point.
     GripBegin(Grip, Vec2),
+    /// Bends or straightens the picked path.
+    Bend(crate::bends::Change),
     /// Take a point out of the selection's polygon or line.
     RemovePoint(usize),
     /// A drag, of a handle or of the node itself, is over.
@@ -215,6 +219,16 @@ pub enum Action {
     EditPaint(String),
     OpenPaint(PathBuf),
     ClosePaint,
+    /// Write one of the ready-made themes as a new file and give it to the control that is picked.
+    NewTheme(&'static str),
+    /// Open the theme a property names, or the one in a file, under the view.
+    EditTheme(String),
+    OpenTheme(PathBuf),
+    CloseTheme,
+    /// Undo what was done to the open theme, or do it again.
+    TurnTheme(bool),
+    /// Give a theme to the whole game; an empty path is none.
+    WearTheme(String),
     /// Show, hide or move the panels around the view.
     Dock(Dock),
     /// Put the model file in the scene as a new mesh.
@@ -272,6 +286,7 @@ impl Action {
                 | Action::FlockBegin { .. }
                 | Action::GizmoTo(_)
                 | Action::GripBegin(..)
+                | Action::Bend(_)
                 | Action::RemovePoint(_)
                 | Action::EndDrag
                 | Action::ArrowBegin(..)
@@ -290,6 +305,7 @@ impl Action {
                 | Action::PlaceFile(..)
                 | Action::OpenFile(_)
                 | Action::NewPaint(_)
+                | Action::NewTheme(_)
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
                 | Action::Delete
@@ -432,6 +448,10 @@ pub struct Studio {
     pub(crate) mixer: mixer::Mixer,
     /// The paint being written under the view.
     pub(crate) paint: paint::Desk,
+    /// The theme being made under the view.
+    pub(crate) looks: themes::Desk,
+    /// The theme files of the project.
+    pub(crate) themes: crate::themes::Store,
     /// Buses set while there is no sound output yet.
     buses: Vec<orbe_speaker::Bus>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
@@ -556,6 +576,8 @@ impl Studio {
             speaker: None,
             mixer: Default::default(),
             paint: Default::default(),
+            looks: Default::default(),
+            themes: Default::default(),
             buses: Vec::new(),
             view_rect: None,
             shown: None,
@@ -805,7 +827,17 @@ impl Studio {
         // The script has its own undo while it is being written.
         let writing = self.script.open && self.script.focused || self.paint.focused;
         let undoes = !writing && (self.play.is_none() || ctx.text_edit_focused());
+        // Over the theme that is open they undo what was done to it.
+        let theme = self.theme_open() && self.looks.over && !ctx.text_edit_focused();
         ctx.input_mut(|i| {
+            if theme
+                && (i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
+                    || i.consume_key(Modifiers::COMMAND, Key::Y))
+            {
+                actions.push(Action::TurnTheme(true));
+            } else if theme && i.consume_key(Modifiers::COMMAND, Key::Z) {
+                actions.push(Action::TurnTheme(false));
+            }
             if undoes
                 && (i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
                     || i.consume_key(Modifiers::COMMAND, Key::Y))
@@ -1017,16 +1049,28 @@ impl Studio {
             Action::RemovePoint(i) => {
                 let copy = self.preview.tree();
                 let tree = copy.as_deref().unwrap_or(self.editor.tree());
-                let less = selected.and_then(|h| {
-                    let (key, value) =
-                        grips::without(tree, h, i).or_else(|| grips3d::without(tree, h, i))?;
-                    Some((h, key, value))
-                });
+                let less = selected.and_then(|h| Some((h, grips::without(tree, h, i)?)));
                 self.editor.end_gesture();
                 match less {
-                    Some((h, key, value)) => self.editor.set_property(h, key, value),
+                    Some((h, values)) => self.editor.set_properties(h, values),
                     None => Ok(()),
                 }
+            }
+            Action::Bend(change) => {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                let bent = selected.and_then(|h| {
+                    let mut bends = crate::bends::Bends::of(tree, h)?;
+                    bends.change(change);
+                    Some((h, bends.values()))
+                });
+                self.editor.end_gesture();
+                let done = match bent {
+                    Some((h, values)) => self.editor.set_properties(h, values),
+                    None => Ok(()),
+                };
+                self.editor.end_gesture();
+                done
             }
             Action::ArrowBegin(axis, ray) => {
                 let mode = self.tool3;
@@ -1118,6 +1162,7 @@ impl Studio {
                 );
                 play.set_screen(self.editor.tree().screen());
                 play.set_letters(self.assets.textures().letters());
+                play.set_themes(self.themes.themes());
                 play.set_buses(&self.project.buses);
                 if let Some(folder) = orbe_runtime::save_folder(&self.project.name) {
                     play.set_save_folder(folder);
@@ -1234,6 +1279,30 @@ impl Studio {
                 self.close_paint();
                 return;
             }
+            Action::NewTheme(name) => {
+                self.new_theme(name);
+                return;
+            }
+            Action::EditTheme(value) => {
+                self.edit_theme(&value);
+                return;
+            }
+            Action::OpenTheme(file) => {
+                self.open_theme(file);
+                return;
+            }
+            Action::CloseTheme => {
+                self.close_theme();
+                return;
+            }
+            Action::TurnTheme(forward) => {
+                self.turn_theme(forward);
+                return;
+            }
+            Action::WearTheme(path) => {
+                self.wear_theme(&path);
+                return;
+            }
             Action::OpenFile(file) => {
                 self.open_file(&file);
                 return;
@@ -1262,6 +1331,7 @@ impl Studio {
                     files::Kind::Image => self.add_image(&file),
                     files::Kind::Sound => self.add_sound(&file),
                     files::Kind::Paint => self.lay_paint(&file),
+                    files::Kind::Theme => self.lay_theme(&file),
                     _ => {}
                 }
                 return;
@@ -1450,6 +1520,7 @@ impl Studio {
                         assets::project_root(&scene).filter(|_| !scene.as_os_str().is_empty())
                     {
                         self.draft.pictures = files::pictures(&root);
+                        self.draft.themes = self.themes.paths().map(str::to_owned).collect();
                         self.draft.root = Some(root);
                     }
                 }
@@ -2381,7 +2452,7 @@ impl Studio {
                 ui,
                 Rect::from_center_size(tile.center(), egui::vec2(24.0, 24.0)),
                 icon,
-                category.ink().unwrap_or(color(p.text_secondary)),
+                category.ink(p).unwrap_or(color(p.text_secondary)),
             );
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
@@ -2492,6 +2563,21 @@ impl Studio {
                 .clicked()
             {
                 actions.push(Action::AddWheels(h));
+            }
+            if let Some(bends) = crate::bends::Bends::of(tree, h) {
+                let idle = self.play.is_none();
+                let (icon, name, about) = if bends.bent() {
+                    ("polyline", "Straighten", "Takes the handles of every point away")
+                } else {
+                    (
+                        "spline",
+                        "Bend",
+                        "Gives every point handles to shape the curve with; a double click does it with one",
+                    )
+                };
+                if glyph::button(ui, look, icon, &tr(name), &tr(about), idle, false).clicked() {
+                    actions.push(Action::Bend(Change::All(!bends.bent())));
+                }
             }
             if node.kind() == "AnimationPlayer"
                 && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()
@@ -2776,6 +2862,11 @@ impl Studio {
         let (width, height) = self.project.screen.size();
         self.editor.set_screen(Vec2::new(width, height));
         self.editor.set_letters(self.assets.textures().letters());
+        let common = self.project.theme.as_deref();
+        if let Some(problem) = self.themes.follow(self.assets.root(), common) {
+            self.status = Some((problem, true));
+        }
+        self.editor.set_themes(self.themes.themes());
         // What the view draws while editing: held scenes are filled in.
         let shown = self.filled();
         self.timeline.follow(&self.editor);
@@ -2799,8 +2890,9 @@ impl Studio {
                 // An id each, so the height of one is not remembered by the others.
                 let mixer = self.mixer.open;
                 let paint = self.paint.open.is_some() && !mixer;
-                let states = self.states.model().is_some() && !mixer && !paint;
-                let timeline = timeline.filter(|_| !mixer && !paint);
+                let theme = self.theme_open() && !mixer && !paint;
+                let states = self.states.model().is_some() && !mixer && !paint && !theme;
+                let timeline = timeline.filter(|_| !mixer && !paint && !theme);
                 let panel = if mixer {
                     egui::Panel::bottom("mixer")
                         .resizable(true)
@@ -2811,6 +2903,11 @@ impl Studio {
                         .resizable(true)
                         .default_size(330.0)
                         .size_range(180.0..=640.0)
+                } else if theme {
+                    egui::Panel::bottom("theme")
+                        .resizable(true)
+                        .default_size(360.0)
+                        .size_range(220.0..=640.0)
                 } else if states {
                     egui::Panel::bottom("states")
                         .resizable(true)
@@ -2845,6 +2942,8 @@ impl Studio {
                             self.mixer_panel(ui, look, actions);
                         } else if paint {
                             self.paint_panel(ui, look, actions);
+                        } else if theme {
+                            self.theme_panel(ui, look, actions);
                         } else if states {
                             self.states_panel(ui, look, actions);
                         } else if timeline.is_some() {
@@ -2950,6 +3049,7 @@ impl Studio {
                     if let Some(play) = &mut self.play {
                         play.set_screen(Vec2::new(w as f32, h as f32));
                         play.set_letters(self.assets.textures().letters());
+                        play.set_themes(self.themes.themes());
                     }
                     let ppp = match fitted {
                         Some(f) => ppp * f.shown.0 / w.max(1) as f32,
@@ -3330,8 +3430,18 @@ impl Studio {
                         self.gizmo.is_some() || self.grip.is_some() || self.flock.is_some();
                     if response.secondary_clicked() {
                         let at = response.interact_pointer_pos().and_then(grip_at);
+                        match at {
+                            Some(Grip::Point(i)) => actions.push(Action::RemovePoint(i)),
+                            Some(Grip::Handle(pole)) => {
+                                actions.push(Action::Bend(Change::Clear(pole)));
+                            }
+                            _ => {}
+                        }
+                    }
+                    if response.double_clicked() {
+                        let at = response.interact_pointer_pos().and_then(grip_at);
                         if let Some(Grip::Point(i)) = at {
-                            actions.push(Action::RemovePoint(i));
+                            actions.push(Action::Bend(Change::Turn(i)));
                         }
                     }
                     if response.drag_started() {
@@ -3348,6 +3458,9 @@ impl Studio {
                                     },
                                     _ => Action::GizmoBegin(kind, at),
                                 },
+                                Held::Grip(grip) if ui.input(|i| i.modifiers.alt) => {
+                                    Action::GripBegin(grip.apart(), at)
+                                }
                                 Held::Grip(grip) => Action::GripBegin(grip, at),
                             });
                             on_handle = true;
@@ -3507,11 +3620,31 @@ impl Studio {
                         }
                         let window = color(p.surface_window);
                         for (grip, at) in &held_by {
-                            if matches!(grip, Grip::Insert(_)) {
+                            let thin = egui::Stroke::new(1.5, accent);
+                            match grip {
                                 // Where there is no point yet: a small hollow dot.
-                                painter.circle(*at, 3.5, window, egui::Stroke::new(1.5, accent));
-                            } else {
-                                knob(&painter, *at, 10.0, accent, egui::Stroke::new(2.0, window));
+                                Grip::Insert(_) => {
+                                    painter.circle(*at, 3.5, window, thin);
+                                }
+                                Grip::Handle(pole) => {
+                                    let from = held_by
+                                        .iter()
+                                        .find(|(g, _)| *g == Grip::Point(pole.point));
+                                    if let Some((_, from)) = from {
+                                        painter.line_segment([*from, *at], thin);
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                        for (grip, at) in &held_by {
+                            let rim = egui::Stroke::new(2.0, window);
+                            match grip {
+                                Grip::Insert(_) => {}
+                                Grip::Handle(_) => {
+                                    painter.circle(*at, 5.5, accent, rim);
+                                }
+                                _ => knob(&painter, *at, 10.0, accent, rim),
                             }
                         }
                     }
@@ -3786,7 +3919,7 @@ fn kind_row(ui: &mut Ui, look: &Look, kind: &str, label: &str) -> egui::Response
             egui::vec2(16.0, 16.0),
         ),
         name,
-        category.ink().unwrap_or(color(p.text_secondary)),
+        category.ink(p).unwrap_or(color(p.text_secondary)),
     );
     ui.painter().text(
         pos2(rect.left() + 38.0, rect.center().y),

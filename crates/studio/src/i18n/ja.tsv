@@ -49,6 +49,7 @@ A setting that each node has in the inspector	各ノードがインスペクタ�
 A single program	1 つのプログラム
 A slope that goes down	下り坂
 A slope that goes up	上り坂
+A theme goes on a control	テーマはコントロールに付けます
 A value arrives from another player	別のプレイヤーから値が届く
 A value with a name	名前付きの値
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	物理ステップごとに前
 Begin	開始
 Begin to End	始点から終点
 Behind walls	壁の向こう
+Bend	曲げる
 Bends towards	曲げる向き
 Bevel	ベベル
 Bilinear (Fastest)	バイリニア（最速）
@@ -164,6 +166,7 @@ Body roll	車体の傾き
 Bone	ボーン
 Bones that turn	回るボーン
 Border	ふち
+Border colour	枠線の色
 Born from	生まれる元
 Born in	発生場所
 Born when	生まれる時
@@ -185,6 +188,7 @@ Boundary	境界
 Boundless ground	無限の地面
 Box	ボックス
 Box (Local)	ボックス（ローカル）
+Boxes	ボックス
 Brake	ブレーキ
 Braking	減速
 Braking over life	寿命中の減速
@@ -204,9 +208,11 @@ Can Drop	ドロップ可能
 Can be seen	見える
 Cancel	キャンセル
 Cancel button	キャンセルボタン
+Candy	キャンディ
 Cannot find the editor's folder	エディターのフォルダーが見つかりません
 Canvas Items	キャンバスアイテム
 Capsule	カプセル
+Caret	キャレット
 Carried by	移動の基準
 Cast Ray	レイを飛ばす
 Cast Shape	形状を飛ばす
@@ -234,6 +240,8 @@ Characters After Shaping	整形後の文字
 Characters Before Shaping	整形前の文字
 Choose an image of the project	プロジェクトの画像を選ぶ
 Chorus	コーラス
+Chosen row	選択中の行
+Chosen tab	選択中のタブ
 Circ	円形
 Circle	円
 Clamp to Border	境界で固定
@@ -250,6 +258,7 @@ Collision	衝突
 Colour	色
 Colour and size	色とサイズ
 Colour at the end	終了時の色
+Colours	色
 Colours at birth	生成時の色
 Colours over life	寿命中の色
 Columns	列
@@ -362,6 +371,7 @@ Ellipsis (Always)	省略記号（常に）
 Ellipsoid (Local)	楕円体（ローカル）
 Email	メール
 Emitting	放出中
+Empty	空
 Empty a cell of a layer	レイヤーのセルを空にする
 Empty scene	空のシーン
 Enabled	有効
@@ -376,6 +386,7 @@ Environment	環境
 Equalizer	イコライザー
 Eraser (X)	消しゴム (X)
 Even	偶数
+Every control	すべてのコントロール
 Every frame	毎フレーム
 Exclusive Fullscreen	排他的フルスクリーン
 Expand	展開
@@ -421,6 +432,7 @@ Fit to Text	テキストに合わせる
 Fits the walls	壁に合わせる
 Fixed	固定
 Fixed Top Left	左上に固定
+Fixed edges	固定する端
 Flash	フラッシュ
 Flies outwards	外側へ飛ぶ
 Flip horizontally	左右反転
@@ -435,6 +447,7 @@ Follows	追従先
 Follows smoothly	滑らかに追従
 Font	フォント
 For scripts	スクリプト用
+For the whole game	ゲーム全体に使う
 Forbidden	禁止
 Force Continuous	強制連続
 Force Hide	強制非表示
@@ -465,10 +478,14 @@ Further	遠ざける
 Gain	ゲイン
 Game	ゲーム
 Game view	ゲームビュー
+Gap	間隔
+Gap across	横の間隔
+Gap down	縦の間隔
 Gears	ギア
 General	一般
 Give the layer a texture or a colour in the inspector	インスペクターでレイヤーにテクスチャまたは色を設定
 Give the signal and the function a name	シグナルと関数に名前を付ける
+Gives every point handles to shape the curve with; a double click does it with one	すべての点に曲線を整えるハンドルを付けます。ダブルクリックなら一点だけ
 Glass	ガラス
 Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
@@ -493,6 +510,7 @@ Hair or tail	髪やしっぽ
 Half a turn	半回転
 Half size	半分のサイズ
 Hand or foot	手または足
+Handle	つまみ
 Hears here	ここで聞く
 Height	高さ
 Height Controls Width	高さで幅を制御
@@ -505,16 +523,19 @@ Hide	非表示
 High	高
 High pass	ハイパス
 HingeJoint	HingeJoint
+Hint	ヒント
 Hologram	ホログラム
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
 Hot air	熱気
 How big the screen of the game is	ゲームの画面の大きさ
+How far along a path the nearest place is	最も近い位置までのパス上の距離
 How far from zero	0からの距離
 How far one is from the other	2つの間の距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
 How far the surface goes from its place	面を元の位置から動かす量
+How long a path is	パスの長さ
 How long it is	長さ
 How loud a bus is right now	今のバスの音の大きさ
 How many pixels the screen has	画面のピクセル数
@@ -605,6 +626,7 @@ Left to Right	左から右
 Left-to-Right	左から右
 Length	長さ
 Let a held game go on	止めたゲームを続ける
+Letter size	文字の大きさ
 Level	水平
 Lifetime	寿命
 Light	ライト
@@ -617,6 +639,7 @@ Lights layers	照らすレイヤー
 Limited	制限あり
 Limiter	リミッター
 Line	線
+Line numbers	行番号
 Line {}	行 {}
 Linear	線形
 Linear Mipmap	線形ミップマップ
@@ -646,6 +669,7 @@ Make states from its animations	アニメーションから状態を作る
 Makes a terrain of three by three tiles from this one	このタイルから3×3で地形を作る
 Map of animations	アニメーションのマップ
 Margin	余白
+Marked text	選択したテキスト
 Mass	質量
 Material	マテリアル
 Maximize	最大化
@@ -706,6 +730,7 @@ New piece	新しいピース
 New scene based on this one	これを元に新しいシーン
 New script	新規スクリプト
 Next Frame	次のフレーム
+Night	夜
 No animation	アニメーションなし
 No errors	エラーなし
 No node matches	一致するノードがありません
@@ -717,8 +742,10 @@ None	なし
 None (Fast)	なし（高速）
 None of its animations fit this model’s bones	このモデルのボーンに合うアニメーションがありません
 None set	未設定
+Normal	通常
 Normal Buffer	法線バッファー
 Not at all	しない
+Not ticked	チェックなし
 Nothing	なし
 Nothing blocks	何も当たらない
 Nothing closes this space in	この空間を閉じるものがない
@@ -742,6 +769,7 @@ Once (Fast)	一度（高速）
 One	1
 One floor down (Page Down)	1 階下へ (Page Down)
 One floor up (Page Up)	1 階上へ (Page Up)
+One for each side	辺ごとに指定
 One of a script…	スクリプトの値…
 One page for any browser	どのブラウザーでも開ける 1 ページ
 One pixel of what is drawn, as a part of uv	描かれるものの 1 ピクセル（uv に対する割合）
@@ -766,6 +794,7 @@ Orbit (turns/s)	軌道 (回転/秒)
 Oriented	向き付き
 Orthogonal	正投影
 Orthogonal (Fast)	正投影（高速）
+Other tabs	ほかのタブ
 Out	出
 OutIn	出入
 Outer radius	外側の半径
@@ -781,6 +810,7 @@ Paint (B)	ペイント (B)
 Paint tiles	タイルを描く
 Painting with the layer's colour	レイヤーの色で描画
 Panorama	パノラマ
+Paper	紙
 Parent	親
 Part of Nodalia · Creator	Nodalia · Creator の一部
 Particle attractor	パーティクルのアトラクター
@@ -827,6 +857,7 @@ Polygon	ポリゴン
 Position	位置
 Precision	精度
 Preferences	環境設定
+Pressed	押したとき
 Pressed by sliding in	スライドして入ると押す
 Pressed texture	押下時のテクスチャ
 Pressure	圧力
@@ -903,6 +934,7 @@ Right-to-Left	右から左
 Ring	リング
 Ripples	さざ波
 Rolling drag	転がり抵抗
+Room inside	内側の余白
 Rotation	回転
 Rotation Only	回転のみ
 Roughness	粗さ
@@ -955,7 +987,10 @@ Self	自身
 Send a value to the others, or to one	他の全員または一人に値を送る
 Several, over two values	2つの値で複数を混合
 Shades layers	影を落とすレイヤー
+Shadow	影
 Shadow Atlas	影アトラス
+Shadow colour	影の色
+Shadow moved	影のずれ
 Shadow softness	影の柔らかさ
 Shadows	影
 Shadows Only	影のみ
@@ -1041,6 +1076,7 @@ Stop listening to it	受信をやめる
 Stop only when	この条件のときだけ止める
 Stopped at line {}	{} 行目で停止
 Straight	直線
+Straighten	まっすぐに
 Stream	ストリーム
 Strength	強さ
 Stretch	伸縮
@@ -1061,8 +1097,10 @@ Take a node out of the game	ゲームからノードを取り除く
 Take a property to a value over time	時間をかけてプロパティを値まで変化させる
 Take it off the map	マップから外す
 Takes its colour	色を引き継ぐ
+Takes the handles of every point away	すべての点のハンドルを外します
 Takes their place	置き換える
 Tell whoever is connected	接続先に通知
+Terminal	ターミナル
 Terrain	地形
 Text	テキスト
 Texture	テクスチャ
@@ -1106,6 +1144,7 @@ The place in the mesh	メッシュの中の位置
 The place in the pictures	画像の中の位置
 The place in the world	ワールドの中の位置
 The place on the screen, from 0 to 1 from the top left	画面上の場所（左上から 0～1）
+The place that far along a path	パスをその距離だけ進んだ位置
 The player could not be downloaded: {}	プレーヤーをダウンロードできませんでした: {}
 The player is missing: {}	プレーヤーが見つかりません: {}
 The player that arrived is damaged; try again	届いたプレーヤーが壊れています。もう一度お試しください
@@ -1153,6 +1192,8 @@ This timer runs out	このタイマーが終了する
 This version of Orbe has no player for that system	この版の Orbe には、そのシステム用のプレーヤーがありません
 Three numbers	3つの数
 Thumbnails	サムネイル
+Tick	チェックマーク
+Ticked	チェックあり
 Tile	タイル
 Tile Fit	タイルに合わせる
 Tile size	タイルサイズ
@@ -1162,6 +1203,7 @@ Timeline	タイムライン
 Timer	タイマー
 Tint	ティント
 Title	タイトル
+Title when folded	折りたたみ時の見出し
 To	終点
 To the sides	左右への振れ
 Toggle	切り替え
@@ -1206,6 +1248,7 @@ Turns with the path	パスに沿って回転
 Twist	ねじり
 Two numbers	2つの数
 Uncontrolled	制御なし
+Under the pointer	ポインターの下
 Undo	元に戻す
 Unexpected character {}	予期しない文字 {}
 Unfolds	折れ戻り
@@ -1252,6 +1295,7 @@ Web	ウェブ
 Web page	ウェブページ
 Website	ウェブサイト
 Weight centre	重心
+What is done	進んだ部分
 What is drawn there without the paint, with how much of it there is	マテリアルなしでそこに描かれるものと、その濃さ
 What is in a cell	セルの中身
 What is over the whole number	整数を超えた部分
@@ -1286,6 +1330,7 @@ Window Menu	ウィンドウメニュー
 Window controls	ウィンドウの操作ボタン
 Windowed	ウィンドウ
 Wireframe	ワイヤーフレーム
+With the keyboard	キーボード操作中
 Without sky	空を除く
 Word	単語
 Word (Smart)	単語（スマート）

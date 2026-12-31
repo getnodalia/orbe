@@ -21,6 +21,10 @@ pub struct Draft {
     pub main_scene: String,
     /// The CSV file of the game's words, empty for none.
     pub translations: String,
+    /// The theme of all its controls, empty for none.
+    pub theme: String,
+    /// The theme files there are, to pick it from.
+    pub themes: Vec<String>,
     /// The picture the game is known by, empty for none.
     pub icon: String,
     /// The project's images, to pick the icon from.
@@ -47,6 +51,8 @@ impl Draft {
             name: project.name.clone(),
             main_scene: project.main_scene.clone().unwrap_or_default(),
             translations: project.translations.clone().unwrap_or_default(),
+            theme: project.theme.clone().unwrap_or_default(),
+            themes: Vec::new(),
             icon: project.icon.clone().unwrap_or_default(),
             pictures: Vec::new(),
             root: None,
@@ -81,6 +87,7 @@ impl Draft {
             &self.autoload,
         )?;
         project.set_translations(&self.translations)?;
+        project.set_theme(&self.theme)?;
         project.set_icon(&self.icon)?;
         project.set_buses(&self.buses)?;
         project.set_screen(self.screen)?;
@@ -116,10 +123,14 @@ impl Studio {
         let mut mixer = false;
         // The button stays in sight: what is above it scrolls when the window is short.
         let most = (ui.ctx().content_rect().height() - 170.0).max(200.0);
+        let room = ui.available_width();
+        ui.set_max_width(room + 14.0);
         egui::ScrollArea::vertical()
             .id_salt("project")
             .max_height(most)
             .show(ui, |ui| {
+                // The bar goes in the margin, beside the fields.
+                ui.set_max_width(room);
                 section_title(ui, look, &tr("Project"));
                 row(ui, look, &tr("Project name"), |ui| {
                     ui.add(
@@ -146,6 +157,19 @@ impl Studio {
                             .hint_text("res://text.csv")
                             .desired_width(ui.available_width()),
                     );
+                });
+                row(ui, look, &tr("Theme"), |ui| {
+                    let size = egui::vec2(ui.available_width(), layout::BUTTON_HEIGHT);
+                    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+                    let mut rows = vec![(String::new(), tr("None"))];
+                    let shown = |path: &str| path.strip_prefix("res://").unwrap_or(path).to_owned();
+                    rows.extend(draft.themes.iter().map(|t| (t.clone(), shown(t))));
+                    let id = ui.scope_id().with("theme");
+                    let picked =
+                        crate::inspector::pick_one(ui, look, &rows, &draft.theme, rect, id);
+                    if let Some(theme) = picked {
+                        draft.theme = theme;
+                    }
                 });
                 row(ui, look, &tr("Screen"), |ui| {
                     let screen = &mut draft.screen;
@@ -374,6 +398,7 @@ mod tests {
             main_scene: Some("res://level.orbe".into()),
             translations: Some("res://words.csv".into()),
             icon: Some("res://art/icon.png".into()),
+            theme: Some("res://night.theme".into()),
             screen: Screen {
                 width: 640,
                 height: 360,

@@ -49,6 +49,7 @@ A setting that each node has in the inspector	הגדרה שיש לכל צומת 
 A single program	תוכנית אחת
 A slope that goes down	שיפוע יורד
 A slope that goes up	שיפוע עולה
+A theme goes on a control	ערכת נושא מונחת על פקד
 A value arrives from another player	ערך מגיע משחקן אחר
 A value with a name	ערך עם שם
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	לפני כל צעד פיזיקלי
 Begin	התחלה
 Begin to End	מההתחלה לסוף
 Behind walls	מאחורי קירות
+Bend	כיפוף
 Bends towards	מתכופף אל
 Bevel	שיפוע
 Bilinear (Fastest)	בילינארי (הכי מהיר)
@@ -164,6 +166,7 @@ Body roll	נטיית הגוף
 Bone	עצם
 Bones that turn	עצמות שמסתובבות
 Border	שוליים
+Border colour	צבע הגבול
 Born from	נולד מ
 Born in	נולדים ב
 Born when	נולד כאשר
@@ -185,6 +188,7 @@ Boundary	גבול
 Boundless ground	קרקע אינסופית
 Box	קופסה
 Box (Local)	קופסה (מקומי)
+Boxes	תיבות
 Brake	בלם
 Braking	בלימה
 Braking over life	בלימה לאורך החיים
@@ -204,9 +208,11 @@ Can Drop	ניתן להניח
 Can be seen	ניתן לראות
 Cancel	ביטול
 Cancel button	כפתור ביטול
+Candy	סוכרייה
 Cannot find the editor's folder	לא ניתן למצוא את תיקיית העורך
 Canvas Items	פריטי קנבס
 Capsule	קפסולה
+Caret	סמן
 Carried by	מתקדם עם
 Cast Ray	שליחת קרן
 Cast Shape	שליחת צורה
@@ -234,6 +240,8 @@ Characters After Shaping	תווים אחרי עיצוב
 Characters Before Shaping	תווים לפני עיצוב
 Choose an image of the project	בחירת תמונה מהפרויקט
 Chorus	קורוס
+Chosen row	השורה שנבחרה
+Chosen tab	הלשונית שנבחרה
 Circ	מעגלי
 Circle	מעגל
 Clamp to Border	הידוק לגבול
@@ -250,6 +258,7 @@ Collision	התנגשות
 Colour	צבע
 Colour and size	צבע וגודל
 Colour at the end	צבע בסוף
+Colours	צבעים
 Colours at birth	צבעים בלידה
 Colours over life	צבעים לאורך החיים
 Columns	עמודות
@@ -362,6 +371,7 @@ Ellipsis (Always)	אליפסיס (תמיד)
 Ellipsoid (Local)	אליפסואיד (מקומי)
 Email	דוא"ל
 Emitting	פולט
+Empty	ריק
 Empty a cell of a layer	ריקון תא של שכבה
 Empty scene	סצנה ריקה
 Enabled	מופעל
@@ -376,6 +386,7 @@ Environment	סביבה
 Equalizer	אקולייזר
 Eraser (X)	מחק (X)
 Even	זוגי
+Every control	כל הפקדים
 Every frame	כל פריים
 Exclusive Fullscreen	מסך מלא בלעדי
 Expand	הרחבה
@@ -421,6 +432,7 @@ Fit to Text	התאמה לטקסט
 Fits the walls	לפי הקירות
 Fixed	קבוע
 Fixed Top Left	קבוע שמאלה למעלה
+Fixed edges	קצוות קבועים
 Flash	הבזק
 Flies outwards	עף החוצה
 Flip horizontally	הפיכה אופקית
@@ -435,6 +447,7 @@ Follows	עוקב אחרי
 Follows smoothly	עוקב בחלקות
 Font	גופן
 For scripts	לסקריפטים
+For the whole game	לכל המשחק
 Forbidden	אסור
 Force Continuous	כפיית רציף
 Force Hide	כפיית הסתרה
@@ -465,10 +478,14 @@ Further	רחוק יותר
 Gain	הגבר
 Game	משחק
 Game view	תצוגת המשחק
+Gap	מרווח
+Gap across	מרווח אופקי
+Gap down	מרווח אנכי
 Gears	הילוכים
 General	כללי
 Give the layer a texture or a colour in the inspector	תנו לשכבה מרקם או צבע במפקח
 Give the signal and the function a name	תנו שם לאות ולפונקציה
+Gives every point handles to shape the curve with; a double click does it with one	נותן לכל נקודה ידיות לעיצוב העקומה; לחיצה כפולה עושה זאת לאחת
 Glass	זכוכית
 Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
@@ -493,6 +510,7 @@ Hair or tail	שיער או זנב
 Half a turn	חצי סיבוב
 Half size	חצי גודל
 Hand or foot	יד או כף רגל
+Handle	ידית
 Hears here	שומע מכאן
 Height	גובה
 Height Controls Width	הגובה קובע את הרוחב
@@ -505,16 +523,19 @@ Hide	הסתרה
 High	גבוה
 High pass	מעביר גבוהים
 HingeJoint	HingeJoint
+Hint	רמז
 Hologram	הולוגרמה
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
 Hot air	אוויר חם
 How big the screen of the game is	מה גודל המסך של המשחק
+How far along a path the nearest place is	באיזה מרחק לאורך מסלול נמצא המקום הקרוב ביותר
 How far from zero	המרחק מאפס
 How far one is from the other	המרחק של האחד מהשני
 How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
 How far the surface goes from its place	כמה המשטח זז ממקומו
+How long a path is	מה אורך המסלול
 How long it is	האורך שלו
 How loud a bus is right now	עוצמת הערוץ כרגע
 How many pixels the screen has	כמה פיקסלים יש למסך
@@ -605,6 +626,7 @@ Left to Right	משמאל לימין
 Left-to-Right	משמאל לימין
 Length	אורך
 Let a held game go on	תן למשחק העצור להמשיך
+Letter size	גודל האותיות
 Level	מאוזן
 Lifetime	משך חיים
 Light	אור
@@ -617,6 +639,7 @@ Lights layers	מאיר שכבות
 Limited	מוגבל
 Limiter	מגביל
 Line	קו
+Line numbers	מספרי שורות
 Line {}	שורה {}
 Linear	ליניארי
 Linear Mipmap	מיפמאפ ליניארי
@@ -646,6 +669,7 @@ Make states from its animations	יצירת מצבים מההנפשות
 Makes a terrain of three by three tiles from this one	יוצר שטח משלושה על שלושה אריחים החל מזה
 Map of animations	מפת הנפשות
 Margin	שוליים
+Marked text	טקסט מסומן
 Mass	מסה
 Material	חומר
 Maximize	הגדלה למקסימום
@@ -706,6 +730,7 @@ New piece	חלק חדש
 New scene based on this one	סצנה חדשה שמבוססת על זו
 New script	סקריפט חדש
 Next Frame	הפריים הבא
+Night	לילה
 No animation	ללא הנפשה
 No errors	אין שגיאות
 No node matches	אין צומת תואם
@@ -717,8 +742,10 @@ None	ללא
 None (Fast)	ללא (מהיר)
 None of its animations fit this model’s bones	אף אחת מההנפשות שלו לא מתאימה לעצמות של הדגם הזה
 None set	לא הוגדר
+Normal	רגיל
 Normal Buffer	מאגר נורמלים
 Not at all	בכלל לא
+Not ticked	לא מסומן
 Nothing	כלום
 Nothing blocks	לא חוסם
 Nothing closes this space in	שום דבר לא סוגר את החלל הזה
@@ -742,6 +769,7 @@ Once (Fast)	פעם אחת (מהיר)
 One	אחד
 One floor down (Page Down)	קומה למטה (Page Down)
 One floor up (Page Up)	קומה למעלה (Page Up)
+One for each side	אחד לכל צד
 One of a script…	ערך של סקריפט…
 One page for any browser	דף אחד לכל דפדפן
 One pixel of what is drawn, as a part of uv	פיקסל אחד ממה שמצויר, כחלק מ־uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	מסלול (סיבובים/שנ׳)
 Oriented	מכוון
 Orthogonal	אורתוגונלי
 Orthogonal (Fast)	אורתוגונלי (מהיר)
+Other tabs	לשוניות אחרות
 Out	יציאה
 OutIn	יציאה ואז כניסה
 Outer radius	רדיוס חיצוני
@@ -781,6 +810,7 @@ Paint (B)	צביעה (B)
 Paint tiles	צביעת אריחים
 Painting with the layer's colour	צביעה בצבע השכבה
 Panorama	פנורמה
+Paper	נייר
 Parent	הורה
 Part of Nodalia · Creator	חלק מ־Nodalia · Creator
 Particle attractor	מושך חלקיקים
@@ -827,6 +857,7 @@ Polygon	מצולע
 Position	מיקום
 Precision	דיוק
 Preferences	העדפות
+Pressed	לחוץ
 Pressed by sliding in	נלחץ בהחלקה פנימה
 Pressed texture	תמונה בלחיצה
 Pressure	לחץ
@@ -903,6 +934,7 @@ Right-to-Left	מימין לשמאל
 Ring	טבעת
 Ripples	אדוות
 Rolling drag	התנגדות גלגול
+Room inside	מרווח פנימי
 Rotation	סיבוב
 Rotation Only	סיבוב בלבד
 Roughness	חספוסיות
@@ -955,7 +987,10 @@ Self	עצמו
 Send a value to the others, or to one	שליחת ערך לאחרים או לאחד
 Several, over two values	כמה, לפי שני ערכים
 Shades layers	מטילות צל
+Shadow	צל
 Shadow Atlas	אטלס צללים
+Shadow colour	צבע הצל
+Shadow moved	היסט הצל
 Shadow softness	רכות הצל
 Shadows	צללים
 Shadows Only	צללים בלבד
@@ -1041,6 +1076,7 @@ Stop listening to it	הפסק להאזין לו
 Stop only when	עצור רק כאשר
 Stopped at line {}	נעצר בשורה {}
 Straight	ישר
+Straighten	יישור
 Stream	זרם
 Strength	עוצמה
 Stretch	מתיחה
@@ -1061,8 +1097,10 @@ Take a node out of the game	הוצאת צומת מהמשחק
 Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
 Take it off the map	הסרה מהמפה
 Takes its colour	לוקח את צבעו
+Takes the handles of every point away	מסיר את הידיות של כל הנקודות
 Takes their place	מחליפה אותן
 Tell whoever is connected	ליידע את כל המחוברים
+Terminal	מסוף
 Terrain	שטח
 Text	טקסט
 Texture	מרקם
@@ -1106,6 +1144,7 @@ The place in the mesh	המקום ברשת
 The place in the pictures	המקום בתמונות
 The place in the world	המקום בעולם
 The place on the screen, from 0 to 1 from the top left	המקום במסך, מ־0 עד 1 מלמעלה משמאל
+The place that far along a path	המקום במרחק הזה לאורך מסלול
 The player could not be downloaded: {}	לא ניתן להוריד את הנגן: {}
 The player is missing: {}	הנגן חסר: {}
 The player that arrived is damaged; try again	הנגן הגיע פגום; נסו שוב
@@ -1153,6 +1192,8 @@ This timer runs out	הטיימר הזה מסתיים
 This version of Orbe has no player for that system	בגרסה הזו של Orbe אין נגן למערכת הזו
 Three numbers	שלושה מספרים
 Thumbnails	תמונות מוקטנות
+Tick	סימן
+Ticked	מסומן
 Tile	אריח
 Tile Fit	התאמת אריחים
 Tile size	גודל אריח
@@ -1162,6 +1203,7 @@ Timeline	ציר זמן
 Timer	טיימר
 Tint	גוון
 Title	כותרת
+Title when folded	כותרת במצב מקופל
 To	אל
 To the sides	לצדדים
 Toggle	מיתוג
@@ -1206,6 +1248,7 @@ Turns with the path	מסתובב עם הנתיב
 Twist	פיתול
 Two numbers	שני מספרים
 Uncontrolled	לא נשלט
+Under the pointer	מתחת לסמן
 Undo	ביטול
 Unexpected character {}	תו לא צפוי {}
 Unfolds	נפרש
@@ -1252,6 +1295,7 @@ Web	אינטרנט
 Web page	דף אינטרנט
 Website	אתר אינטרנט
 Weight centre	מרכז הכובד
+What is done	מה שהושלם
 What is drawn there without the paint, with how much of it there is	מה שמצויר שם בלי החומר, וכמה ממנו יש
 What is in a cell	מה יש בתא
 What is over the whole number	מה שמעבר למספר השלם
@@ -1286,6 +1330,7 @@ Window Menu	תפריט חלון
 Window controls	פקדי חלון
 Windowed	בחלון
 Wireframe	מסגרת חוטים
+With the keyboard	עם המקלדת
 Without sky	בלי השמיים
 Word	מילה
 Word (Smart)	מילה (חכם)

@@ -4,6 +4,7 @@
 
 use super::{placing, snap};
 use super::{Action, Studio};
+use crate::bends::Change;
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
 use crate::grips3d::{self, Grip};
@@ -210,6 +211,11 @@ impl Studio {
             let press = ui.input(|i| i.pointer.press_origin());
             let grip = press.and_then(|pos| Some((grip_at(pos)?, ray_at(pos)?)));
             if let (Some((place, ray)), Some(node)) = (grip, held.first().copied()) {
+                let place = if ui.input(|i| i.modifiers.alt) {
+                    place.apart(self.editor.tree(), node)
+                } else {
+                    place
+                };
                 actions.push(Action::Grip3Begin(node, place, ray));
                 on_arrow = true;
             } else if let Some((axis, pos)) = press.and_then(|pos| Some((grabbed(pos)?, pos))) {
@@ -225,8 +231,16 @@ impl Studio {
         }
         if response.secondary_clicked() {
             let at = response.interact_pointer_pos().and_then(grip_at);
+            match at.map(|p| p.grip) {
+                Some(Grip::Point(i)) => actions.push(Action::RemovePoint(i)),
+                Some(Grip::Handle(pole)) => actions.push(Action::Bend(Change::Clear(pole))),
+                _ => {}
+            }
+        }
+        if response.double_clicked() {
+            let at = response.interact_pointer_pos().and_then(grip_at);
             if let Some(Grip::Point(i)) = at.map(|p| p.grip) {
-                actions.push(Action::RemovePoint(i));
+                actions.push(Action::Bend(Change::Turn(i)));
             }
         }
         let boxed = self
@@ -396,11 +410,28 @@ impl Studio {
         let window = color(p.surface_window);
         let accent = color(p.accent_default);
         for (place, at) in &held_by {
-            if matches!(place.grip, Grip::Insert(_)) {
+            let Grip::Handle(pole) = place.grip else {
+                continue;
+            };
+            let from = held_by
+                .iter()
+                .find(|(p, _)| p.grip == Grip::Point(pole.point));
+            if let Some((_, from)) = from {
+                painter.line_segment([*from, *at], egui::Stroke::new(1.5, accent));
+            }
+        }
+        for (place, at) in &held_by {
+            let rim = egui::Stroke::new(1.5, window);
+            match place.grip {
                 // Where there is no point yet: a small hollow dot.
-                painter.circle(*at, 3.5, window, egui::Stroke::new(1.5, accent));
-            } else {
-                painter.circle(*at, 5.0, accent, egui::Stroke::new(1.5, window));
+                Grip::Insert(_) => {
+                    painter.circle(*at, 3.5, window, egui::Stroke::new(1.5, accent));
+                }
+                // Points are square beside the round ends of their handles.
+                Grip::Point(_) => super::knob(&painter, *at, 10.0, accent, rim),
+                _ => {
+                    painter.circle(*at, 5.0, accent, rim);
+                }
             }
         }
         self.grid_view(ui, look, response, &camera, actions);

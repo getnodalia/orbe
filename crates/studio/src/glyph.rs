@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 //! The studio's icons: NDL's bold set, drawn beside the labels of buttons, in the scene tree and in
-//! menus. Node kinds get an icon and a category colour (flat nodes blue, 3D nodes coral, interface
-//! nodes green), so a scene reads at a glance.
+//! menus. Node kinds get an icon and a category colour (flat nodes blue, 3D nodes violet, interface
+//! nodes teal), so a scene reads at a glance.
 
 use egui::{pos2, vec2, Color32, FontId, Rect, Response, Sense, Ui, WidgetInfo};
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, control_fills};
-use nodalia_theme::icons;
+use nodalia_theme::{icons, Palette};
 
 /// The side of an icon beside a label, in points.
 pub const SIZE: f32 = 16.0;
@@ -25,15 +25,19 @@ pub enum Category {
 }
 
 impl Category {
-    /// The colour of the family's icons, the same in every theme: they are chosen to read on the
-    /// light and the dark islands alike. `Plain` follows the text colour of the caller.
-    pub fn ink(self) -> Option<Color32> {
-        match self {
-            Category::Plain => None,
-            Category::Flat => Some(Color32::from_rgb(0x8d, 0xa5, 0xf3)),
-            Category::Space => Some(Color32::from_rgb(0xfc, 0x7f, 0x7f)),
-            Category::Interface => Some(Color32::from_rgb(0x8e, 0xef, 0x97)),
-        }
+    /// The colour of the family's icons on the islands of `p`: lighter in the dark theme, deeper
+    /// in the light one. `Plain` follows the text colour of the caller.
+    pub fn ink(self, p: &Palette) -> Option<Color32> {
+        let island = p.surface_panel;
+        let dark = u32::from(island.r) + u32::from(island.g) + u32::from(island.b) < 384;
+        let (on_dark, on_light) = match self {
+            Category::Plain => return None,
+            Category::Flat => ([0x62, 0xb0, 0xff], [0x1b, 0x6c, 0xc9]),
+            Category::Space => ([0xb8, 0x9c, 0xff], [0x74, 0x47, 0xd1]),
+            Category::Interface => ([0x4a, 0xd0, 0xb4], [0x0c, 0x80, 0x69]),
+        };
+        let [r, g, b] = if dark { on_dark } else { on_light };
+        Some(Color32::from_rgb(r, g, b))
     }
 }
 
@@ -267,7 +271,7 @@ pub fn tree_row(
         icon,
         icon_name,
         category
-            .ink()
+            .ink(&look.palette)
             .filter(|_| place != Place::Inner)
             .unwrap_or(ink),
     );
@@ -397,6 +401,31 @@ mod tests {
         assert_eq!(node_icon("DirectionalLight3D").0, "sun");
         assert_eq!(node_icon("CPUParticles3D").0, "sparkle");
         assert_eq!(node_icon("MyLight").0, "bulb");
-        assert!(Category::Plain.ink().is_none());
+    }
+
+    #[test]
+    fn the_colours_of_the_families_are_read_on_both_themes() {
+        let light = |c: [u8; 3]| {
+            let [r, g, b] = c.map(|v| {
+                let v = f32::from(v) / 255.0;
+                if v <= 0.04045 {
+                    v / 12.92
+                } else {
+                    ((v + 0.055) / 1.055).powf(2.4)
+                }
+            });
+            0.2126 * r + 0.7152 * g + 0.0722 * b
+        };
+        for mode in [nodalia_theme::Mode::Light, nodalia_theme::Mode::Dark] {
+            let p = mode.palette_with(nodalia_theme::Accent::Orbe);
+            assert!(Category::Plain.ink(&p).is_none());
+            let island = light([p.surface_panel.r, p.surface_panel.g, p.surface_panel.b]);
+            for family in [Category::Flat, Category::Space, Category::Interface] {
+                let c = family.ink(&p).unwrap();
+                let ink = light([c.r(), c.g(), c.b()]);
+                let (a, b) = (ink.max(island), ink.min(island));
+                assert!((a + 0.05) / (b + 0.05) >= 4.5, "{family:?} in {mode:?}");
+            }
+        }
     }
 }

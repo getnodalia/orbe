@@ -218,14 +218,14 @@ fn offer(code: &str, cursor: usize) -> Option<Offer> {
     })
 }
 
-/// A file of `folder` that is not there yet, called after `name`.
-fn free(folder: &Path, name: &str) -> PathBuf {
+/// A file of `folder` that is not there yet, called after `name`, that ends in `extension`.
+pub(super) fn free(folder: &Path, name: &str, extension: &str) -> PathBuf {
     let base: String = name
         .to_lowercase()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join("-");
-    let named = |tail: String| folder.join(format!("{base}{tail}.{}", orbe_paint::EXTENSION));
+    let named = |tail: String| folder.join(format!("{base}{tail}.{extension}"));
     let first = named(String::new());
     if !first.exists() {
         return first;
@@ -265,6 +265,7 @@ impl Studio {
                     ..Desk::default()
                 };
                 self.mixer.open = false;
+                self.close_theme();
             }
             Err(e) => self.status = Some((e, true)),
         }
@@ -301,7 +302,7 @@ impl Studio {
             orbe_paint::in_pixels(source)
         };
         let folder = root.join(FOLDER);
-        let file = free(&folder, name);
+        let file = free(&folder, name, orbe_paint::EXTENSION);
         let written = std::fs::create_dir_all(&folder)
             .and_then(|()| crate::rename::write_whole(&file, &source))
             .map_err(|e| format!("{}: {e}", file.display()))
@@ -681,10 +682,10 @@ mod tests {
     #[test]
     fn a_new_paint_never_takes_the_place_of_another() {
         let dir = folder("free");
-        let first = free(&dir, "Leaves in the wind");
+        let first = free(&dir, "Leaves in the wind", "paint");
         assert_eq!(first, dir.join("leaves-in-the-wind.paint"));
         std::fs::write(&first, "x").unwrap();
-        let second = free(&dir, "Leaves in the wind");
+        let second = free(&dir, "Leaves in the wind", "paint");
         assert_eq!(second, dir.join("leaves-in-the-wind-2.paint"));
         std::fs::remove_dir_all(dir).unwrap();
     }

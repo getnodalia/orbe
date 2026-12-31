@@ -49,6 +49,7 @@ A setting that each node has in the inspector	Setelan yang dimiliki tiap node di
 A single program	Satu program
 A slope that goes down	Lereng turun
 A slope that goes up	Lereng naik
+A theme goes on a control	Tema dipasang pada kontrol
 A value arrives from another player	Nilai tiba dari pemain lain
 A value with a name	Nilai dengan nama
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	Sebelum setiap langkah fisika
 Begin	Mulai
 Begin to End	Awal ke akhir
 Behind walls	Di balik dinding
+Bend	Lengkungkan
 Bends towards	Menekuk ke
 Bevel	Pelengkung
 Bilinear (Fastest)	Bilinear (Tercepat)
@@ -164,6 +166,7 @@ Body roll	Kemiringan bodi
 Bone	Tulang
 Bones that turn	Tulang yang berputar
 Border	Tepi
+Border colour	Warna tepi
 Born from	Lahir dari
 Born in	Lahir di
 Born when	Lahir saat
@@ -185,6 +188,7 @@ Boundary	Batas
 Boundless ground	Tanah tanpa batas
 Box	Kotak
 Box (Local)	Kotak (Lokal)
+Boxes	Kotak
 Brake	Rem
 Braking	Pengereman
 Braking over life	Pengereman sepanjang umur
@@ -204,9 +208,11 @@ Can Drop	Bisa dijatuhkan
 Can be seen	Bisa dilihat
 Cancel	Batal
 Cancel button	Tombol Batal
+Candy	Permen
 Cannot find the editor's folder	Tidak dapat menemukan folder editor
 Canvas Items	Item kanvas
 Capsule	Kapsul
+Caret	Kursor teks
 Carried by	Dibawa oleh
 Cast Ray	Lempar sinar
 Cast Shape	Lempar bentuk
@@ -234,6 +240,8 @@ Characters After Shaping	Karakter setelah pembentukan
 Characters Before Shaping	Karakter sebelum pembentukan
 Choose an image of the project	Pilih gambar dari proyek
 Chorus	Chorus
+Chosen row	Baris terpilih
+Chosen tab	Tab terpilih
 Circ	Circ
 Circle	Lingkaran
 Clamp to Border	Jepit ke batas
@@ -250,6 +258,7 @@ Collision	Tabrakan
 Colour	Warna
 Colour and size	Warna dan ukuran
 Colour at the end	Warna di akhir
+Colours	Warna
 Colours at birth	Warna saat lahir
 Colours over life	Warna selama hidup
 Columns	Kolom
@@ -362,6 +371,7 @@ Ellipsis (Always)	Elipsis (Selalu)
 Ellipsoid (Local)	Elipsoid (Lokal)
 Email	Email
 Emitting	Memancarkan
+Empty	Kosong
 Empty a cell of a layer	Kosongkan sel pada lapisan
 Empty scene	Adegan kosong
 Enabled	Diaktifkan
@@ -376,6 +386,7 @@ Environment	Lingkungan
 Equalizer	Ekualiser
 Eraser (X)	Penghapus (X)
 Even	Genap
+Every control	Semua kontrol
 Every frame	Setiap bingkai
 Exclusive Fullscreen	Layar penuh eksklusif
 Expand	Perluas
@@ -421,6 +432,7 @@ Fit to Text	Sesuaikan dengan teks
 Fits the walls	Ikuti dinding
 Fixed	Tetap
 Fixed Top Left	Kiri atas tetap
+Fixed edges	Tepi tetap
 Flash	Kilat
 Flies outwards	Terbang ke luar
 Flip horizontally	Balik horizontal
@@ -435,6 +447,7 @@ Follows	Mengikuti
 Follows smoothly	Mengikuti dengan halus
 Font	Font
 For scripts	Untuk skrip
+For the whole game	Untuk seluruh gim
 Forbidden	Dilarang
 Force Continuous	Paksa kontinu
 Force Hide	Paksa sembunyikan
@@ -465,10 +478,14 @@ Further	Lebih jauh
 Gain	Penguatan
 Game	Game
 Game view	Tampilan game
+Gap	Jarak
+Gap across	Jarak mendatar
+Gap down	Jarak tegak
 Gears	Gigi
 General	Umum
 Give the layer a texture or a colour in the inspector	Beri lapisan tekstur atau warna di inspektor
 Give the signal and the function a name	Beri nama sinyal dan fungsi
+Gives every point handles to shape the curve with; a double click does it with one	Memberi setiap titik gagang untuk membentuk kurva; klik dua kali untuk satu titik saja
 Glass	Kaca
 Glyphs (Layout Direction)	Glif (Arah tata letak)
 Glyphs (Left-to-Right)	Glif (Kiri ke kanan)
@@ -493,6 +510,7 @@ Hair or tail	Rambut atau ekor
 Half a turn	Setengah putaran
 Half size	Setengah ukuran
 Hand or foot	Tangan atau kaki
+Handle	Pegangan
 Hears here	Mendengar dari sini
 Height	Tinggi
 Height Controls Width	Tinggi mengatur lebar
@@ -505,16 +523,19 @@ Hide	Sembunyikan
 High	Tinggi
 High pass	Lolos tinggi
 HingeJoint	HingeJoint
+Hint	Petunjuk
 Hologram	Hologram
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
 Host a game that others can join	Buat game yang bisa diikuti orang lain
 Hot air	Udara panas
 How big the screen of the game is	Seberapa besar layar permainan
+How far along a path the nearest place is	Seberapa jauh di sepanjang jalur tempat terdekat berada
 How far from zero	Seberapa jauh dari nol
 How far one is from the other	Seberapa jauh satu dari yang lain
 How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
 How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
+How long a path is	Panjang sebuah jalur
 How long it is	Seberapa panjang
 How loud a bus is right now	Seberapa keras bus saat ini
 How many pixels the screen has	Berapa piksel yang dimiliki layar
@@ -605,6 +626,7 @@ Left to Right	Kiri ke kanan
 Left-to-Right	Kiri ke kanan
 Length	Panjang
 Let a held game go on	Lanjutkan permainan yang tertahan
+Letter size	Ukuran huruf
 Level	Datar
 Lifetime	Masa hidup
 Light	Cahaya
@@ -617,6 +639,7 @@ Lights layers	Menerangi
 Limited	Terbatas
 Limiter	Pembatas
 Line	Garis
+Line numbers	Nomor baris
 Line {}	Baris {}
 Linear	Linear
 Linear Mipmap	Mipmap linear
@@ -646,6 +669,7 @@ Make states from its animations	Buat status dari animasinya
 Makes a terrain of three by three tiles from this one	Membuat medan dari tiga kali tiga ubin mulai dari ini
 Map of animations	Peta animasi
 Margin	Margin
+Marked text	Teks ditandai
 Mass	Massa
 Material	Bahan
 Maximize	Maksimalkan
@@ -706,6 +730,7 @@ New piece	Keping baru
 New scene based on this one	Adegan baru berdasarkan ini
 New script	Skrip baru
 Next Frame	Bingkai berikutnya
+Night	Malam
 No animation	Tanpa animasi
 No errors	Tidak ada kesalahan
 No node matches	Tidak ada node yang cocok
@@ -717,8 +742,10 @@ None	Tidak ada
 None (Fast)	Tidak ada (Cepat)
 None of its animations fit this model’s bones	Tidak ada animasinya yang cocok dengan tulang model ini
 None set	Belum diatur
+Normal	Normal
 Normal Buffer	Buffer normal
 Not at all	Tidak sama sekali
+Not ticked	Tidak dicentang
 Nothing	Tidak ada
 Nothing blocks	Tidak menghalangi
 Nothing closes this space in	Tidak ada yang menutup ruang ini
@@ -742,6 +769,7 @@ Once (Fast)	Sekali (Cepat)
 One	Satu
 One floor down (Page Down)	Turun satu lantai (Page Down)
 One floor up (Page Up)	Naik satu lantai (Page Up)
+One for each side	Satu untuk tiap sisi
 One of a script…	Nilai dari skrip…
 One page for any browser	Satu halaman untuk peramban apa pun
 One pixel of what is drawn, as a part of uv	Satu piksel dari yang digambar, sebagai bagian dari uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	Orbit (putaran/d)
 Oriented	Berorientasi
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (Cepat)
+Other tabs	Tab lain
 Out	Keluar
 OutIn	Keluar-Masuk
 Outer radius	Radius luar
@@ -781,6 +810,7 @@ Paint (B)	Cat (B)
 Paint tiles	Cat tile
 Painting with the layer's colour	Mengecat dengan warna lapisan
 Panorama	Panorama
+Paper	Kertas
 Parent	Induk
 Part of Nodalia · Creator	Bagian dari Nodalia · Creator
 Particle attractor	Penarik partikel
@@ -827,6 +857,7 @@ Polygon	Poligon
 Position	Posisi
 Precision	Presisi
 Preferences	Preferensi
+Pressed	Ditekan
 Pressed by sliding in	Ditekan dengan menggeser masuk
 Pressed texture	Tekstur saat ditekan
 Pressure	Tekanan
@@ -903,6 +934,7 @@ Right-to-Left	Kanan ke kiri
 Ring	Cincin
 Ripples	Riak
 Rolling drag	Hambatan gulir
+Room inside	Ruang dalam
 Rotation	Rotasi
 Rotation Only	Rotasi saja
 Roughness	Kekasaran
@@ -955,7 +987,10 @@ Self	Diri sendiri
 Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
 Several, over two values	Beberapa, menurut dua nilai
 Shades layers	Memberi bayangan
+Shadow	Bayangan
 Shadow Atlas	Atlas bayangan
+Shadow colour	Warna bayangan
+Shadow moved	Geser bayangan
 Shadow softness	Kelembutan bayangan
 Shadows	Bayangan
 Shadows Only	Bayangan saja
@@ -1041,6 +1076,7 @@ Stop listening to it	Berhenti mendengarkannya
 Stop only when	Berhenti hanya jika
 Stopped at line {}	Berhenti di baris {}
 Straight	Lurus
+Straighten	Luruskan
 Stream	Aliran
 Strength	Kekuatan
 Stretch	Regangkan
@@ -1061,8 +1097,10 @@ Take a node out of the game	Keluarkan node dari game
 Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
 Take it off the map	Hapus dari peta
 Takes its colour	Ambil warnanya
+Takes the handles of every point away	Menghapus gagang semua titik
 Takes their place	Menggantikannya
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
+Terminal	Terminal
 Terrain	Medan
 Text	Teks
 Texture	Tekstur
@@ -1106,6 +1144,7 @@ The place in the mesh	Tempat di mesh
 The place in the pictures	Tempat di gambar
 The place in the world	Tempat di dunia
 The place on the screen, from 0 to 1 from the top left	Tempat pada layar, dari 0 sampai 1 dari kiri atas
+The place that far along a path	Tempat sejauh itu di sepanjang jalur
 The player could not be downloaded: {}	Pemutar tidak dapat diunduh: {}
 The player is missing: {}	Pemutar hilang: {}
 The player that arrived is damaged; try again	Pemutar tiba dalam keadaan rusak; coba lagi
@@ -1153,6 +1192,8 @@ This timer runs out	Pengatur waktu ini habis
 This version of Orbe has no player for that system	Versi Orbe ini tidak punya pemutar untuk sistem itu
 Three numbers	Tiga angka
 Thumbnails	Miniatur
+Tick	Centang
+Ticked	Dicentang
 Tile	Tile
 Tile Fit	Sesuaikan tile
 Tile size	Ukuran tile
@@ -1162,6 +1203,7 @@ Timeline	Linimasa
 Timer	Pengatur waktu
 Tint	Rona
 Title	Judul
+Title when folded	Judul saat dilipat
 To	Ke
 To the sides	Ke samping
 Toggle	Alihkan
@@ -1206,6 +1248,7 @@ Turns with the path	Berputar mengikuti jalur
 Twist	Puntir
 Two numbers	Dua angka
 Uncontrolled	Tidak terkendali
+Under the pointer	Di bawah penunjuk
 Undo	Urungkan
 Unexpected character {}	Karakter tak terduga {}
 Unfolds	Membuka lipatan
@@ -1252,6 +1295,7 @@ Web	Web
 Web page	Halaman web
 Website	Situs web
 Weight centre	Pusat massa
+What is done	Yang selesai
 What is drawn there without the paint, with how much of it there is	Yang digambar di sana tanpa material, beserta seberapa banyak
 What is in a cell	Isi sebuah sel
 What is over the whole number	Sisa di atas bilangan bulat
@@ -1286,6 +1330,7 @@ Window Menu	Menu Jendela
 Window controls	Kontrol jendela
 Windowed	Dalam jendela
 Wireframe	Kerangka kawat
+With the keyboard	Dengan papan ketik
 Without sky	Tanpa langit
 Word	Kata
 Word (Smart)	Kata (Pintar)

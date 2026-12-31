@@ -14,6 +14,7 @@
 mod app;
 mod assets;
 mod assistant;
+mod bends;
 mod chrome;
 mod coats;
 mod curves;
@@ -35,6 +36,7 @@ mod instances;
 #[cfg(target_os = "linux")]
 mod linux_menu;
 mod live;
+mod looks;
 mod menu;
 mod models;
 mod physical;
@@ -48,6 +50,7 @@ mod rename;
 mod settings;
 mod solid;
 mod splash;
+mod themes;
 mod together;
 mod vehicle;
 mod view3d;

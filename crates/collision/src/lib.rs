@@ -29,6 +29,7 @@ use orbe_scene::{Node, SceneTree};
 use std::f32::consts::{PI, TAU};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+pub mod route;
 pub mod space;
 
 /// Deepest a node may be for its place to be worked out.

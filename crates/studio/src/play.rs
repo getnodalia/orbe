@@ -80,6 +80,13 @@ impl Play {
         self.game.set_letters(letters);
     }
 
+    /// Says what is in the theme files of the project.
+    pub fn set_themes(&mut self, themes: &std::sync::Arc<orbe_scene::Themes>) {
+        if !std::sync::Arc::ptr_eq(self.game.tree().themes(), themes) {
+            self.game.set_themes(std::sync::Arc::clone(themes));
+        }
+    }
+
     /// Sets sound buses as the project has them.
     pub fn set_buses(&mut self, buses: &[orbe_speaker::Bus]) {
         self.game.set_buses(buses);

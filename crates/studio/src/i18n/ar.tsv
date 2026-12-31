@@ -49,6 +49,7 @@ A setting that each node has in the inspector	إعداد لكل عقدة في ا
 A single program	برنامج واحد
 A slope that goes down	منحدر هابط
 A slope that goes up	منحدر صاعد
+A theme goes on a control	توضع السمة على عنصر تحكم
 A value arrives from another player	تصل قيمة من لاعب آخر
 A value with a name	قيمة لها اسم
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	قبل كل خطوة فيزيائية
 Begin	البداية
 Begin to End	من البداية إلى النهاية
 Behind walls	خلف الجدران
+Bend	ثني
 Bends towards	ينثني نحو
 Bevel	شطب
 Bilinear (Fastest)	ثنائي الخطي (الأسرع)
@@ -164,6 +166,7 @@ Body roll	ميل الهيكل
 Bone	عظمة
 Bones that turn	العظام التي تدور
 Border	الحد
+Border colour	لون الحد
 Born from	يولد من
 Born in	تولد في
 Born when	يولد عندما
@@ -185,6 +188,7 @@ Boundary	الحد
 Boundless ground	أرض بلا حدود
 Box	صندوق
 Box (Local)	صندوق (محلي)
+Boxes	الصناديق
 Brake	المكابح
 Braking	الكبح
 Braking over life	الكبح خلال العمر
@@ -204,9 +208,11 @@ Can Drop	يمكن الإفلات
 Can be seen	يمكن رؤيته
 Cancel	إلغاء
 Cancel button	زر الإلغاء
+Candy	حلوى
 Cannot find the editor's folder	تعذّر العثور على مجلد المحرر
 Canvas Items	عناصر اللوحة
 Capsule	كبسولة
+Caret	المؤشر
 Carried by	يتقدم مع
 Cast Ray	إطلاق شعاع
 Cast Shape	إطلاق شكل
@@ -234,6 +240,8 @@ Characters After Shaping	الحروف بعد التشكيل
 Characters Before Shaping	الحروف قبل التشكيل
 Choose an image of the project	اختر صورة من المشروع
 Chorus	كورس
+Chosen row	الصف المختار
+Chosen tab	التبويب المختار
 Circ	دائري
 Circle	دائرة
 Clamp to Border	تثبيت عند الحد
@@ -250,6 +258,7 @@ Collision	تصادم
 Colour	اللون
 Colour and size	اللون والحجم
 Colour at the end	اللون في النهاية
+Colours	الألوان
 Colours at birth	الألوان عند الولادة
 Colours over life	الألوان خلال العمر
 Columns	الأعمدة
@@ -362,6 +371,7 @@ Ellipsis (Always)	قطع بالنقاط (دائمًا)
 Ellipsoid (Local)	قطع ناقص دوراني (محلي)
 Email	البريد الإلكتروني
 Emitting	يُصدر
+Empty	فارغ
 Empty a cell of a layer	إفراغ خلية من طبقة
 Empty scene	مشهد فارغ
 Enabled	مفعّل
@@ -376,6 +386,7 @@ Environment	البيئة
 Equalizer	معادل
 Eraser (X)	ممحاة (X)
 Even	زوجي
+Every control	كل عناصر التحكم
 Every frame	كل إطار
 Exclusive Fullscreen	ملء الشاشة الحصري
 Expand	توسيع
@@ -421,6 +432,7 @@ Fit to Text	ملاءمة مع النص
 Fits the walls	يلائم الجدران
 Fixed	ثابت
 Fixed Top Left	ثابت أعلى اليسار
+Fixed edges	حواف ثابتة
 Flash	وميض
 Flies outwards	يطير إلى الخارج
 Flip horizontally	قلب أفقي
@@ -435,6 +447,7 @@ Follows	يتبع
 Follows smoothly	يتبع بسلاسة
 Font	الخط
 For scripts	للنصوص البرمجية
+For the whole game	للعبة كلها
 Forbidden	محظور
 Force Continuous	فرض المتواصل
 Force Hide	فرض الإخفاء
@@ -465,10 +478,14 @@ Further	أبعد
 Gain	الكسب
 Game	اللعبة
 Game view	عرض اللعبة
+Gap	المسافة
+Gap across	المسافة الأفقية
+Gap down	المسافة الرأسية
 Gears	التروس
 General	عام
 Give the layer a texture or a colour in the inspector	أعطِ الطبقة نسيجًا أو لونًا في المفتش
 Give the signal and the function a name	أعطِ الإشارة والدالة اسمًا
+Gives every point handles to shape the curve with; a double click does it with one	يعطي كل نقطة مقابض لتشكيل المنحنى؛ والنقر المزدوج يفعل ذلك لنقطة واحدة
 Glass	زجاج
 Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
@@ -493,6 +510,7 @@ Hair or tail	شعر أو ذيل
 Half a turn	نصف دورة
 Half size	نصف الحجم
 Hand or foot	يد أو قدم
+Handle	المقبض
 Hears here	يُسمع من هنا
 Height	الارتفاع
 Height Controls Width	الارتفاع يتحكم في العرض
@@ -505,16 +523,19 @@ Hide	إخفاء
 High	عالٍ
 High pass	تمرير مرتفع
 HingeJoint	HingeJoint
+Hint	تلميح
 Hologram	هولوغرام
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
 Hot air	هواء ساخن
 How big the screen of the game is	حجم شاشة اللعبة
+How far along a path the nearest place is	المسافة على المسار إلى أقرب موضع
 How far from zero	البعد عن الصفر
 How far one is from the other	بعد أحدهما عن الآخر
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
 How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
+How long a path is	طول المسار
 How long it is	طوله
 How loud a bus is right now	شدة صوت الناقل الآن
 How many pixels the screen has	عدد بكسلات الشاشة
@@ -605,6 +626,7 @@ Left to Right	من اليسار إلى اليمين
 Left-to-Right	من اليسار إلى اليمين
 Length	الطول
 Let a held game go on	دع اللعبة الموقوفة تتابع
+Letter size	حجم الخط
 Level	مستوٍ
 Lifetime	مدة الحياة
 Light	ضوء
@@ -617,6 +639,7 @@ Lights layers	يضيء الطبقات
 Limited	محدود
 Limiter	محدد
 Line	خط
+Line numbers	أرقام الأسطر
 Line {}	السطر {}
 Linear	خطي
 Linear Mipmap	Mipmap خطي
@@ -646,6 +669,7 @@ Make states from its animations	إنشاء حالات من حركاته
 Makes a terrain of three by three tiles from this one	تصنع أرضًا من ثلاث في ثلاث بلاطات بدءًا من هذه
 Map of animations	خريطة الرسوم المتحركة
 Margin	الهامش
+Marked text	النص المحدد
 Mass	الكتلة
 Material	المادة
 Maximize	تكبير
@@ -706,6 +730,7 @@ New piece	قطعة جديدة
 New scene based on this one	مشهد جديد بناءً على هذا
 New script	سكربت جديد
 Next Frame	الإطار التالي
+Night	ليل
 No animation	بلا حركة
 No errors	لا أخطاء
 No node matches	لا توجد عقدة مطابقة
@@ -717,8 +742,10 @@ None	بلا
 None (Fast)	بلا (سريع)
 None of its animations fit this model’s bones	لا تلائم أيٌّ من حركاته عظام هذا النموذج
 None set	غير محدد
+Normal	عادي
 Normal Buffer	المخزن المؤقت للأسطح العادية
 Not at all	لا يخفت
+Not ticked	غير معلَّم
 Nothing	لا شيء
 Nothing blocks	لا تصدّ
 Nothing closes this space in	لا شيء يغلق هذه المساحة
@@ -742,6 +769,7 @@ Once (Fast)	مرة واحدة (سريع)
 One	واحد
 One floor down (Page Down)	طابق إلى الأسفل (Page Down)
 One floor up (Page Up)	طابق إلى الأعلى (Page Up)
+One for each side	واحد لكل جانب
 One of a script…	قيمة من نص برمجي…
 One page for any browser	صفحة واحدة لأي متصفح
 One pixel of what is drawn, as a part of uv	بكسل واحد مما يُرسم، كجزء من uv
@@ -766,6 +794,7 @@ Orbit (turns/s)	المدار (دورة/ث)
 Oriented	موجّه
 Orthogonal	متعامد
 Orthogonal (Fast)	متعامد (سريع)
+Other tabs	تبويبات أخرى
 Out	خروج
 OutIn	خروج ثم دخول
 Outer radius	نصف القطر الخارجي
@@ -781,6 +810,7 @@ Paint (B)	رسم (B)
 Paint tiles	رسم البلاطات
 Painting with the layer's colour	الرسم بلون الطبقة
 Panorama	بانوراما
+Paper	ورق
 Parent	الأصل
 Part of Nodalia · Creator	جزء من Nodalia · Creator
 Particle attractor	جاذب للجسيمات
@@ -827,6 +857,7 @@ Polygon	مضلع
 Position	الموضع
 Precision	الدقة
 Preferences	التفضيلات
+Pressed	مضغوط
 Pressed by sliding in	يُضغط بالانزلاق فوقه
 Pressed texture	صورة الضغط
 Pressure	الضغط
@@ -903,6 +934,7 @@ Right-to-Left	من اليمين إلى اليسار
 Ring	حلقة
 Ripples	تموّجات
 Rolling drag	مقاومة التدحرج
+Room inside	المساحة الداخلية
 Rotation	الدوران
 Rotation Only	الدوران فقط
 Roughness	الخشونة
@@ -955,7 +987,10 @@ Self	الذات
 Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
 Several, over two values	عدة، حسب قيمتين
 Shades layers	تلقي ظلًا
+Shadow	الظل
 Shadow Atlas	أطلس الظلال
+Shadow colour	لون الظل
+Shadow moved	إزاحة الظل
 Shadow softness	نعومة الظل
 Shadows	الظلال
 Shadows Only	الظلال فقط
@@ -1041,6 +1076,7 @@ Stop listening to it	إيقاف الاستماع إليها
 Stop only when	توقَّف فقط عندما
 Stopped at line {}	توقف عند السطر {}
 Straight	مستقيم
+Straighten	تقويم
 Stream	تيار
 Strength	القوة
 Stretch	تمدد
@@ -1061,8 +1097,10 @@ Take a node out of the game	إخراج عقدة من اللعبة
 Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
 Take it off the map	إزالتها من الخريطة
 Takes its colour	يأخذ لونها
+Takes the handles of every point away	يزيل مقابض كل النقاط
 Takes their place	تحلّ محلّها
 Tell whoever is connected	إخبار كل من هو متصل
+Terminal	طرفية
 Terrain	الأرض
 Text	نص
 Texture	نسيج
@@ -1106,6 +1144,7 @@ The place in the mesh	الموضع في الشبكة
 The place in the pictures	الموضع في الصور
 The place in the world	الموضع في العالم
 The place on the screen, from 0 to 1 from the top left	الموضع على الشاشة، من 0 إلى 1 من أعلى اليسار
+The place that far along a path	الموضع على هذه المسافة من المسار
 The player could not be downloaded: {}	تعذّر تنزيل المشغّل: {}
 The player is missing: {}	المشغّل مفقود: {}
 The player that arrived is damaged; try again	وصل المشغّل تالفًا؛ حاول مرة أخرى
@@ -1153,6 +1192,8 @@ This timer runs out	ينتهي هذا المؤقت
 This version of Orbe has no player for that system	لا يوجد مشغّل لهذا النظام في هذا الإصدار من Orbe
 Three numbers	ثلاثة أعداد
 Thumbnails	الصور المصغّرة
+Tick	علامة
+Ticked	معلَّم
 Tile	بلاطة
 Tile Fit	ملاءمة البلاطات
 Tile size	حجم البلاطة
@@ -1162,6 +1203,7 @@ Timeline	الخط الزمني
 Timer	المؤقت
 Tint	تلوين
 Title	العنوان
+Title when folded	العنوان عند الطي
 To	إلى
 To the sides	إلى الجانبين
 Toggle	تبديل
@@ -1206,6 +1248,7 @@ Turns with the path	يدور مع المسار
 Twist	التواء
 Two numbers	عددان
 Uncontrolled	غير مُتحكَّم به
+Under the pointer	تحت المؤشر
 Undo	تراجع
 Unexpected character {}	حرف غير متوقع {}
 Unfolds	ينبسط
@@ -1252,6 +1295,7 @@ Web	الويب
 Web page	صفحة ويب
 Website	موقع إلكتروني
 Weight centre	مركز الثقل
+What is done	ما اكتمل
 What is drawn there without the paint, with how much of it there is	ما يُرسم هناك من دون المادة، مع مقدار ما يوجد منه
 What is in a cell	ما يوجد في الخلية
 What is over the whole number	ما يزيد على العدد الصحيح
@@ -1286,6 +1330,7 @@ Window Menu	قائمة النافذة
 Window controls	عناصر تحكم النافذة
 Windowed	نافذة
 Wireframe	الإطار السلكي
+With the keyboard	مع لوحة المفاتيح
 Without sky	دون السماء
 Word	كلمة
 Word (Smart)	كلمة (ذكي)

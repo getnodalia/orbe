@@ -49,6 +49,7 @@ A setting that each node has in the inspector	პარამეტრი, რ�
 A single program	ერთი პროგრამა
 A slope that goes down	დაღმართი
 A slope that goes up	აღმართი
+A theme goes on a control	თემა მართვის ელემენტს ედება
 A value arrives from another player	სხვა მოთამაშისგან მნიშვნელობა მოდის
 A value with a name	მნიშვნელობა სახელით
 ACES	ACES
@@ -150,6 +151,7 @@ Before every physics step	ყოველი ფიზიკური ნაბ�
 Begin	დაწყება
 Begin to End	დასაწყისიდან ბოლომდე
 Behind walls	კედლების მიღმა
+Bend	მოღუნვა
 Bends towards	იხრება მხარეს
 Bevel	ფასკუნჯი
 Bilinear (Fastest)	ბილინეარული (ყველაზე სწრაფი)
@@ -164,6 +166,7 @@ Body roll	ძარის გადახრა
 Bone	ძვალი
 Bones that turn	მბრუნავი ძვლები
 Border	კიდე
+Border colour	ჩარჩოს ფერი
 Born from	იბადება აქედან
 Born in	ჩნდება აქ
 Born when	იბადება, როცა
@@ -185,6 +188,7 @@ Boundary	საზღვარი
 Boundless ground	უსასრულო მიწა
 Box	ყუთი
 Box (Local)	ყუთი (ლოკალური)
+Boxes	ყუთები
 Brake	მუხრუჭი
 Braking	დამუხრუჭება
 Braking over life	დამუხრუჭება სიცოცხლის განმავლობაში
@@ -204,9 +208,11 @@ Can Drop	შეიძლება დაგდება
 Can be seen	ჩანს
 Cancel	გაუქმება
 Cancel button	გაუქმების ღილაკი
+Candy	კანფეტი
 Cannot find the editor's folder	რედაქტორის საქაღალდე ვერ მოიძებნა
 Canvas Items	ტილოს ელემენტები
 Capsule	კაფსულა
+Caret	კურსორი
 Carried by	მოძრაობს ძვლით
 Cast Ray	სხივის გაშვება
 Cast Shape	ფორმის გაშვება
@@ -234,6 +240,8 @@ Characters After Shaping	სიმბოლოები ფორმირებ
 Characters Before Shaping	სიმბოლოები ფორმირებამდე
 Choose an image of the project	აირჩიეთ პროექტის სურათი
 Chorus	ქორუსი
+Chosen row	არჩეული სტრიქონი
+Chosen tab	არჩეული ჩანართი
 Circ	წრიული
 Circle	წრე
 Clamp to Border	საზღვარზე შეზღუდვა
@@ -250,6 +258,7 @@ Collision	შეჯახება
 Colour	ფერი
 Colour and size	ფერი და ზომა
 Colour at the end	ფერი ბოლოს
+Colours	ფერები
 Colours at birth	ფერები გაჩენისას
 Colours over life	ფერები სიცოცხლის განმავლობაში
 Columns	სვეტები
@@ -362,6 +371,7 @@ Ellipsis (Always)	მრავალწერტილი (ყოველთვ
 Ellipsoid (Local)	ელიფსოიდი (ლოკალური)
 Email	ელფოსტა
 Emitting	გამოსხივება
+Empty	ცარიელი
 Empty a cell of a layer	ფენის უჯრედის დაცლა
 Empty scene	ცარიელი სცენა
 Enabled	ჩართული
@@ -376,6 +386,7 @@ Environment	გარემო
 Equalizer	ეკვალაიზერი
 Eraser (X)	საშლელი (X)
 Even	ლუწი
+Every control	ყველა ელემენტი
 Every frame	ყოველი კადრი
 Exclusive Fullscreen	ექსკლუზიური სრული ეკრანი
 Expand	გაფართოება
@@ -421,6 +432,7 @@ Fit to Text	ტექსტზე მორგება
 Fits the walls	კედლებზე მორგება
 Fixed	ფიქსირებული
 Fixed Top Left	ფიქსირებული ზედა მარცხენა
+Fixed edges	უძრავი კიდეები
 Flash	გაელვება
 Flies outwards	გარეთ მიფრინავს
 Flip horizontally	ჰორიზონტალურად შებრუნება
@@ -435,6 +447,7 @@ Follows	მიჰყვება
 Follows smoothly	რბილად მიჰყვება
 Font	შრიფტი
 For scripts	სკრიპტებისთვის
+For the whole game	მთელი თამაშისთვის
 Forbidden	აკრძალულია
 Force Continuous	იძულებითი უწყვეტი
 Force Hide	იძულებითი დამალვა
@@ -465,10 +478,14 @@ Further	უფრო შორს
 Gain	გაძლიერება
 Game	თამაში
 Game view	თამაშის ხედი
+Gap	დაშორება
+Gap across	ჰორიზონტალური დაშორება
+Gap down	ვერტიკალური დაშორება
 Gears	გადაცემები
 General	ზოგადი
 Give the layer a texture or a colour in the inspector	მიანიჭეთ ფენას ტექსტურა ან ფერი ინსპექტორში
 Give the signal and the function a name	დაასახელეთ სიგნალი და ფუნქცია
+Gives every point handles to shape the curve with; a double click does it with one	ყველა წერტილს აძლევს სახელურებს მრუდის მოსაყვანად; ორმაგი წკაპი ერთისთვის აკეთებს
 Glass	მინა
 Glyphs (Layout Direction)	გლიფები (განლაგების მიმართულება)
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
@@ -493,6 +510,7 @@ Hair or tail	თმა ან კუდი
 Half a turn	ნახევარი ბრუნი
 Half size	ნახევარი ზომა
 Hand or foot	ხელი ან ფეხი
+Handle	სახელური
 Hears here	აქედან ისმენს
 Height	სიმაღლე
 Height Controls Width	სიმაღლე აკონტროლებს სიგანეს
@@ -505,16 +523,19 @@ Hide	დამალვა
 High	მაღალი
 High pass	მაღალი გამტარი
 HingeJoint	HingeJoint
+Hint	მინიშნება
 Hologram	ჰოლოგრამა
 Horizontal Resize	ჰორიზონტალური ზომის შეცვლა
 Horizontal Split	ჰორიზონტალური გაყოფა
 Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
 Hot air	ცხელი ჰაერი
 How big the screen of the game is	რამხელაა თამაშის ეკრანი
+How far along a path the nearest place is	ბილიკის რა მანძილზეა უახლოესი ადგილი
 How far from zero	რამდენად შორსაა ნულიდან
 How far one is from the other	რამდენად შორსაა ერთი მეორისგან
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
 How far the surface goes from its place	რამდენად სცილდება ზედაპირი თავის ადგილს
+How long a path is	რა სიგრძისაა ბილიკი
 How long it is	რამდენად გრძელია
 How loud a bus is right now	რამდენად ხმამაღალია სალტე ახლა
 How many pixels the screen has	რამდენი პიქსელი აქვს ეკრანს
@@ -605,6 +626,7 @@ Left to Right	მარცხნიდან მარჯვნივ
 Left-to-Right	მარცხნიდან მარჯვნივ
 Length	სიგრძე
 Let a held game go on	შეჩერებული თამაშის გაგრძელება
+Letter size	ასოების ზომა
 Level	ჰორიზონტალური
 Lifetime	სიცოცხლის ხანგრძლივობა
 Light	სინათლე
@@ -617,6 +639,7 @@ Lights layers	ანათებს ფენებს
 Limited	შეზღუდული
 Limiter	ლიმიტერი
 Line	ხაზი
+Line numbers	სტრიქონის ნომრები
 Line {}	ხაზი {}
 Linear	წრფივი
 Linear Mipmap	წრფივი მიპმაპი
@@ -646,6 +669,7 @@ Make states from its animations	მდგომარეობების შ�
 Makes a terrain of three by three tiles from this one	ქმნის რელიეფს სამი სამზე ფილისგან ამ ფილიდან
 Map of animations	ანიმაციების რუკა
 Margin	ველი
+Marked text	მონიშნული ტექსტი
 Mass	მასა
 Material	მასალა
 Maximize	მაქსიმიზაცია
@@ -706,6 +730,7 @@ New piece	ახალი ნაწილი
 New scene based on this one	ახალი სცენა ამის საფუძველზე
 New script	ახალი სკრიპტი
 Next Frame	შემდეგი კადრი
+Night	ღამე
 No animation	ანიმაციის გარეშე
 No errors	შეცდომები არ არის
 No node matches	კვანძი არ ემთხვევა
@@ -717,8 +742,10 @@ None	არცერთი
 None (Fast)	არცერთი (სწრაფი)
 None of its animations fit this model’s bones	მისი არცერთი ანიმაცია არ ერგება ამ მოდელის ძვლებს
 None set	არაა დაყენებული
+Normal	ჩვეულებრივი
 Normal Buffer	ნორმალების ბუფერი
 Not at all	საერთოდ არა
+Not ticked	მოუნიშნავი
 Nothing	არაფერი
 Nothing blocks	არაფერი აჩერებს
 Nothing closes this space in	ამ სივრცეს არაფერი არ ხურავს
@@ -742,6 +769,7 @@ Once (Fast)	ერთხელ (სწრაფი)
 One	ერთი
 One floor down (Page Down)	სართულით ქვემოთ (Page Down)
 One floor up (Page Up)	სართულით ზემოთ (Page Up)
+One for each side	თითო ყოველი მხრისთვის
 One of a script…	სკრიპტის მნიშვნელობა…
 One page for any browser	ერთი გვერდი ნებისმიერი ბრაუზერისთვის
 One pixel of what is drawn, as a part of uv	დახატულის ერთი პიქსელი, uv-ის ნაწილად
@@ -766,6 +794,7 @@ Orbit (turns/s)	ორბიტა (ბრუნი/წმ)
 Oriented	ორიენტირებული
 Orthogonal	ორთოგონალური
 Orthogonal (Fast)	ორთოგონალური (სწრაფი)
+Other tabs	სხვა ჩანართები
 Out	გასვლა
 OutIn	გასვლა-შესვლა
 Outer radius	გარე რადიუსი
@@ -781,6 +810,7 @@ Paint (B)	შეღებვა (B)
 Paint tiles	ტაილების შეღებვა
 Painting with the layer's colour	შეღებვა ფენის ფერით
 Panorama	პანორამა
+Paper	ქაღალდი
 Parent	მშობელი
 Part of Nodalia · Creator	Nodalia · Creator-ის ნაწილი
 Particle attractor	ნაწილაკების მიმზიდველი
@@ -827,6 +857,7 @@ Polygon	მრავალკუთხედი
 Position	პოზიცია
 Precision	სიზუსტე
 Preferences	პარამეტრები
+Pressed	დაჭერილი
 Pressed by sliding in	იჭირება გადასრიალებით
 Pressed texture	დაჭერილის ტექსტურა
 Pressure	წნევა
@@ -903,6 +934,7 @@ Right-to-Left	მარჯვნიდან მარცხნივ
 Ring	რგოლი
 Ripples	ჭავლები
 Rolling drag	გორვის წინაღობა
+Room inside	შიდა სივრცე
 Rotation	ბრუნვა
 Rotation Only	მხოლოდ ბრუნვა
 Roughness	უხეშობა
@@ -955,7 +987,10 @@ Self	საკუთარი თავი
 Send a value to the others, or to one	გაუგზავნე მნიშვნელობა სხვებს ან ერთს
 Several, over two values	რამდენიმე, ორი მნიშვნელობით
 Shades layers	ჩრდილს აგდებს
+Shadow	ჩრდილი
 Shadow Atlas	ჩრდილების ატლასი
+Shadow colour	ჩრდილის ფერი
+Shadow moved	ჩრდილის წანაცვლება
 Shadow softness	ჩრდილის სირბილე
 Shadows	ჩრდილები
 Shadows Only	მხოლოდ ჩრდილები
@@ -1041,6 +1076,7 @@ Stop listening to it	მისი მოსმენის შეწყვეტ
 Stop only when	გაჩერდეს მხოლოდ მაშინ, როცა
 Stopped at line {}	შეჩერდა {} სტრიქონზე
 Straight	სწორი
+Straighten	გასწორება
 Stream	ნაკადი
 Strength	სიძლიერე
 Stretch	გაჭიმვა
@@ -1061,8 +1097,10 @@ Take a node out of the game	კვანძის თამაშიდან �
 Take a property to a value over time	თვისების მნიშვნელობამდე დროში შეცვლა
 Take it off the map	რუკიდან მოხსნა
 Takes its colour	იღებს მის ფერს
+Takes the handles of every point away	ხსნის ყველა წერტილის სახელურებს
 Takes their place	ცვლის მათ
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
+Terminal	ტერმინალი
 Terrain	რელიეფი
 Text	ტექსტი
 Texture	ტექსტურა
@@ -1106,6 +1144,7 @@ The place in the mesh	ადგილი ბადეში
 The place in the pictures	ადგილი სურათებში
 The place in the world	ადგილი სამყაროში
 The place on the screen, from 0 to 1 from the top left	ადგილი ეკრანზე, 0-დან 1-მდე ზედა მარცხენა კუთხიდან
+The place that far along a path	ადგილი ბილიკის ამ მანძილზე
 The player could not be downloaded: {}	დამკვრელის ჩამოტვირთვა ვერ მოხერხდა: {}
 The player is missing: {}	დამკვრელი აკლია: {}
 The player that arrived is damaged; try again	დამკვრელი დაზიანებული მოვიდა; სცადეთ ხელახლა
@@ -1153,6 +1192,8 @@ This timer runs out	ეს ტაიმერი ამოიწურება
 This version of Orbe has no player for that system	Orbe-ს ამ ვერსიას არ აქვს დამკვრელი ამ სისტემისთვის
 Three numbers	სამი რიცხვი
 Thumbnails	მინიატურები
+Tick	ნიშანი
+Ticked	მონიშნული
 Tile	ტაილი
 Tile Fit	ტაილის მორგება
 Tile size	ტაილის ზომა
@@ -1162,6 +1203,7 @@ Timeline	ტაიმლაინი
 Timer	ტაიმერი
 Tint	ტონი
 Title	სათაური
+Title when folded	სათაური დაკეცვისას
 To	მიზნობრივი
 To the sides	გვერდებზე
 Toggle	გადართვა
@@ -1206,6 +1248,7 @@ Turns with the path	ბრუნავს გზის მიხედვით
 Twist	ბრუნვა
 Two numbers	ორი რიცხვი
 Uncontrolled	უკონტროლო
+Under the pointer	მაჩვენებლის ქვეშ
 Undo	გაუქმება
 Unexpected character {}	მოულოდნელი სიმბოლო {}
 Unfolds	იშლება
@@ -1252,6 +1295,7 @@ Web	ვები
 Web page	ვებგვერდი
 Website	ვებსაიტი
 Weight centre	სიმძიმის ცენტრი
+What is done	შესრულებული
 What is drawn there without the paint, with how much of it there is	რა იხატება იქ მასალის გარეშე და რამდენია
 What is in a cell	რა არის უჯრაში
 What is over the whole number	რაც მთელ რიცხვს აღემატება
@@ -1286,6 +1330,7 @@ Window Menu	ფანჯრის მენიუ
 Window controls	ფანჯრის მართვის ღილაკები
 Windowed	ფანჯრიანი
 Wireframe	მავთულჩარჩო
+With the keyboard	კლავიატურით
 Without sky	ცის გარეშე
 Word	სიტყვა
 Word (Smart)	სიტყვა (ჭკვიანი)
