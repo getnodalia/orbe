@@ -416,6 +416,7 @@ impl Studio {
         self.files.listed = None;
         match done {
             Ok(done) => {
+                self.move_marks(file, &done.to);
                 let now = open
                     .strip_prefix(file)
                     .map(|rest| {

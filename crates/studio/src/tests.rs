@@ -145,7 +145,7 @@ fn the_choices_are_kept_between_runs() {
     let dir = std::env::temp_dir().join(format!("orbe-studio-keep-{}", std::process::id()));
     let path = dir.join("studio.ini");
     let (ctx, mut s) = studio();
-    s.configure(Settings::default(), Some(path.clone()));
+    s.configure(crate::settings::Settings::default(), Some(path.clone()));
     s.apply(Action::SetTheme(egui::ThemePreference::Light));
     s.apply(Action::SetNdlControls(false));
     frame(&ctx, &mut s);
@@ -165,7 +165,7 @@ fn the_view_menu_hides_and_swaps_the_docks_and_they_stay_that_way() {
     let dir = std::env::temp_dir().join(format!("orbe-studio-docks-{}", std::process::id()));
     let path = dir.join("studio.ini");
     let (ctx, mut s) = studio();
-    s.configure(Settings::default(), Some(path.clone()));
+    s.configure(crate::settings::Settings::default(), Some(path.clone()));
     s.apply(Action::Dock(Dock::Scene));
     s.apply(Action::Dock(Dock::Performance));
     assert!(s.settings().performance);
@@ -1998,6 +1998,87 @@ fn a_breakpoint_holds_the_running_game_until_told_to_go_on() {
     assert!(s.debugger.held.is_none());
     assert!(s.play.as_ref().unwrap().frames() > frames);
     s.apply(Action::Stop);
+}
+
+#[test]
+fn breakpoints_come_back_with_their_scene_and_follow_their_node() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-marks-{}", std::process::id()));
+    let ini = dir.join("cfg").join("studio.ini");
+    std::fs::create_dir_all(&dir).unwrap();
+    let scene = |name: &str, node: &str| {
+        let text = format!(
+            "orbe_scene 1\n\nnode \"World\" \"Node2D\"\n\nnode \"{node}\" \"Node2D\" parent \".\"\nscript = \"let a = 1\\nlet b = 2\\nlet c = 3\"\n"
+        );
+        let file = dir.join(name);
+        std::fs::write(&file, text).unwrap();
+        file.to_string_lossy().into_owned()
+    };
+    let (one, two) = (scene("one.orb", "Hero"), scene("two.orb", "Foe"));
+    let start = |open: &str| {
+        let (ctx, mut s) = studio();
+        s.configure(crate::settings::Settings::default(), Some(ini.clone()));
+        s.open_path(open);
+        frame(&ctx, &mut s);
+        (ctx, s)
+    };
+    let lines = |s: &Studio| s.script.breakpoints.clone();
+    let mark = |node: &str| -> orbe_runtime::Breakpoints {
+        [(node.to_string(), [(2, "a > 0".to_string())].into())].into()
+    };
+    let (ctx, mut s) = start(&one);
+    s.script.breakpoints = mark("Hero");
+    frame(&ctx, &mut s);
+    // Another scene has its own, and going back brings these.
+    s.open_path(&two);
+    assert!(lines(&s).is_empty());
+    s.script.breakpoints = mark("Foe");
+    s.open_path(&one);
+    assert_eq!(lines(&s), mark("Hero"));
+    // Under another name, and back when that is undone.
+    frame(&ctx, &mut s);
+    let root = s.editor.tree().root();
+    let hero = s.editor.tree().find(root, "Hero").unwrap();
+    s.apply(Action::Select(hero));
+    s.apply(Action::Rename("Champion".into()));
+    frame(&ctx, &mut s);
+    assert_eq!(lines(&s), mark("Champion"));
+    s.apply(Action::Undo);
+    frame(&ctx, &mut s);
+    assert_eq!(lines(&s), mark("Hero"));
+    s.apply(Action::Redo);
+    frame(&ctx, &mut s);
+    s.apply(Action::Save);
+    // The editor closed and opened again.
+    let (_, s) = start(&one);
+    assert_eq!(lines(&s), mark("Champion"));
+    let (_, s) = start(&two);
+    assert_eq!(lines(&s), mark("Foe"));
+    // A line the script no longer has is let go.
+    let kept = dir.join("cfg").join("breakpoints.txt");
+    std::fs::write(&kept, format!("{two}\tFoe\t40\t\n{two}\tGone\t1\t\n")).unwrap();
+    let (_, s) = start(&two);
+    assert!(lines(&s).is_empty());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_inspector_names_the_root_of_the_scene_just_opened() {
+    let dir = std::env::temp_dir().join(format!("orbe-studio-names-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (ctx, mut s) = studio();
+    for name in ["First", "Second"] {
+        let file = dir.join(format!("{name}.orb"));
+        std::fs::write(
+            &file,
+            format!("orbe_scene 1\n\nnode \"{name}\" \"Node2D\"\n"),
+        )
+        .unwrap();
+        s.open_path(&file.to_string_lossy());
+        s.apply(Action::Select(s.editor.tree().root()));
+        frame(&ctx, &mut s);
+        assert_eq!(s.shown_name(), name);
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// A running game whose root has `code`, held at `line`.

@@ -45,6 +45,7 @@ mod boxing;
 pub(crate) mod debug;
 pub(crate) mod files;
 mod groups;
+mod marks;
 mod menus;
 mod mixpad;
 pub(crate) mod outline;
@@ -345,6 +346,8 @@ pub struct Studio {
     /// What is typed in the Add node search box.
     add_query: String,
     name_for: Option<Handle<Node>>,
+    /// The lines the game stops at, kept between sessions.
+    pub(crate) marks: marks::Marks,
     /// The connection being made in the inspector.
     wiring: Option<signals::Wiring>,
     /// The group name being typed in the inspector.
@@ -485,6 +488,7 @@ impl Studio {
             renaming_node: false,
             add_query: String::new(),
             name_for: None,
+            marks: marks::Marks::default(),
             wiring: None,
             group_draft: String::new(),
             timeline: Default::default(),
@@ -725,6 +729,7 @@ impl Studio {
         self.shortcuts(ctx, &mut actions);
         self.snapping = ctx.input(|i| i.modifiers.command);
         self.node_keys(ctx, &mut actions);
+        self.follow_marks();
         self.run_play(ctx);
         self.land();
         self.tick_assistant(ctx);
@@ -1243,8 +1248,11 @@ impl Studio {
                     self.import_scene(&path);
                     return;
                 }
+                self.leave_marks();
                 let r = self.editor.open(&path);
                 if r.is_ok() {
+                    self.forget_name_field();
+                    self.bring_marks(&path);
                     self.status = Some((tr_with("Opened {}", &self.path_text), false));
                     self.set_scene_file(&path);
                 } else {
@@ -1306,6 +1314,7 @@ impl Studio {
                 if r.is_ok() {
                     self.status = Some((tr_with("Saved {}", &self.path_text), false));
                     self.set_scene_file(&path);
+                    self.save_marks(&path);
                 }
                 r
             }
@@ -1428,7 +1437,11 @@ impl Studio {
     fn import_scene(&mut self, path: &Path) {
         match crate::foreign::read(path) {
             Ok(imported) => {
+                self.leave_marks();
                 self.editor = Editor::from_tree(imported.tree);
+                self.forget_name_field();
+                // It has no file of its own until it is saved.
+                self.bring_marks(Path::new(""));
                 self.path_text = crate::foreign::native_path(path)
                     .map(|p| p.to_string_lossy().into_owned())
                     .unwrap_or_default();
@@ -1456,13 +1469,18 @@ impl Studio {
         }
     }
 
+    /// The name the inspector shows for the selected node.
+    #[cfg(test)]
+    pub(crate) fn shown_name(&self) -> &str {
+        &self.name_buf
+    }
+
     /// The running game's scene, while one runs.
     #[cfg(test)]
     pub(crate) fn playing_tree(&self) -> Option<&orbe_scene::SceneTree> {
         self.play.as_ref().map(Play::tree)
     }
 
-    /// The file the scene on screen is saved in.
     /// Whether a window other than Preferences is open, where an edit from outside would land
     /// in the middle of the person's own.
     pub(crate) fn in_the_middle_of_something(&self) -> bool {
@@ -1474,6 +1492,7 @@ impl Studio {
         self.name_for = None;
     }
 
+    /// The file the scene on screen is saved in.
     pub(crate) fn scene_file(&self) -> Option<PathBuf> {
         Some(PathBuf::from(&self.opened)).filter(|p| !p.as_os_str().is_empty())
     }
