@@ -62,6 +62,7 @@ Always Show	Toujours afficher
 Ambient light	Lumière ambiante
 Amount	Quantité
 An app, in a zip	Une app, dans un zip
+An expression, such as life * 2	Une expression, comme life * 2
 An item of a list of several is picked or left	Un élément d'une liste multiple est choisi ou laissé
 An item of this list is chosen	Un élément de cette liste est choisi
 Anchors	Ancres
@@ -363,6 +364,7 @@ Fullscreen	Plein écran
 Function	Fonction
 Function name	Nom de la fonction
 Functions	Fonctions
+Functions under way	Fonctions en cours
 Game	Jeu
 Game view	Vue du jeu
 General	Général
@@ -456,10 +458,12 @@ Left	Gauche
 Left Hand	Main gauche
 Left Wide	Gauche large
 Left edge	Bord gauche
+Left empty, it always stops there	Vide, il s’arrête toujours là
 Left margin	Marge gauche
 Left to Right	De gauche à droite
 Left-to-Right	De gauche à droite
 Length	Longueur
+Let a held game go on	Laisser le jeu arrêté continuer
 Lifetime	Durée de vie
 Light	Lumière
 Light Only	Lumière seule
@@ -811,12 +815,16 @@ Starts slowly	Démarre lentement
 State	État
 Static	Statique
 Steepest	Le plus raide
+Step into	Entrer dans la fonction
+Step out	Sortir de la fonction
+Step over	Passer l’appel
 Steps	Pas
 Stereo	Stéréo
 Stiffness	Rigidité
 Stirred air	Air agité
 Stop	Arrêter
 Stop listening to it	Arrêter de l'écouter
+Stop only when	S’arrêter seulement si
 Stopped at line {}	Arrêté à la ligne {}
 Straight	Droit
 Stream	Flux
@@ -877,6 +885,7 @@ There are no images in the project	Il n’y a pas d’image dans le projet
 There are too many models with that name	Il existe trop de modèles avec ce nom
 There is already a file with that name	Un fichier portant ce nom existe déjà
 There is no folder to keep the player in	Il n’y a pas de dossier où garder le lecteur
+There is no function {}	La fonction {} n’existe pas
 There is no node to paste	Aucun nœud à coller
 Thickness	Épaisseur
 This button is pressed	Ce bouton est enfoncé
@@ -949,6 +958,7 @@ User Data	Données utilisateur
 VCenter Wide	Centré verticalement large
 Value	Valeur
 Vanishes	Disparaît
+Variables	Variables
 Velocity	Vitesse
 Version {}	Version {}
 Vertical	Vertical
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Tampon VoxelGI/SDFGI
 Wait	Attendre
 Wait time	Temps d'attente
 Walks	Marche
+Watched	Surveillées
 Way out	Sortie
 Web	Web
 Web page	Page web
@@ -1016,13 +1027,16 @@ a parameter name	un nom de paramètre
 a variable name	un nom de variable
 animation	animation
 bad number	nombre incorrect
+calls are nested too deeply	Les appels sont trop imbriqués
 cannot assign to this	impossible d'affecter ceci
+division by zero	Division par zéro
 expected `,` or a closing bracket	`,` ou une parenthèse fermante attendue
 expected an expression	expression attendue
 expected the end of the statement	fin d'instruction attendue
 files	fichiers
 functions can only be defined at the top level	les fonctions ne peuvent être définies qu'au niveau supérieur
 game	jeu
+index out of range	Indice hors limites
 integer is too large	entier trop grand
 missing `}`	`}` manquant
 nested too deeply	imbrication trop profonde
@@ -1031,13 +1045,16 @@ nodes	nœuds
 notes	notes
 over	plus de
 script is too large	script trop grand
+script ran too long	Le script a duré trop longtemps
 string literal is too long	littéral de chaîne trop long
 under	moins de
 unknown escape	séquence d'échappement inconnue
 unterminated string	chaîne non terminée
+wrong arguments	Arguments incorrects
 yes	oui
 yes, once	oui, une fois
 {} has no script yet	{} n'a pas encore de script
+{} is not defined	{} n’est pas défini
 {} is not in the project	{} n’est pas dans le projet
 {} nodes picked: a change reaches all that have it	{} nœuds choisis : un changement atteint tous ceux qui l’ont
 {}: the file is too large	{} : fichier trop volumineux

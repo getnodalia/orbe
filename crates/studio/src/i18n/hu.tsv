@@ -62,6 +62,7 @@ Always Show	Mindig mutat
 Ambient light	Környezeti fény
 Amount	Mennyiség
 An app, in a zip	Egy alkalmazás zipben
+An expression, such as life * 2	Egy kifejezés, például life * 2
 An item of a list of several is picked or left	Egy többválasztós lista eleme kijelölődik vagy megszűnik a kijelölése
 An item of this list is chosen	A lista egyik eleme kiválasztódik
 Anchors	Horgonyok
@@ -363,6 +364,7 @@ Fullscreen	Teljes képernyő
 Function	Függvény
 Function name	Függvény neve
 Functions	Függvények
+Functions under way	Futó függvények
 Game	Játék
 Game view	Játéknézet
 General	Általános
@@ -456,10 +458,12 @@ Left	Bal
 Left Hand	Bal kéz
 Left Wide	Széles bal
 Left edge	Bal szél
+Left empty, it always stops there	Üresen mindig megáll ott
 Left margin	Bal margó
 Left to Right	Balról jobbra
 Left-to-Right	Balról jobbra
 Length	Hossz
+Let a held game go on	A megállított játék folytatása
 Lifetime	Élettartam
 Light	Fény
 Light Only	Csak fény
@@ -811,12 +815,16 @@ Starts slowly	Lassan indul
 State	Állapot
 Static	Statikus
 Steepest	Legmeredekebb
+Step into	Belépés a függvénybe
+Step out	Kilépés a függvényből
+Step over	Hívás átlépése
 Steps	Lépések
 Stereo	Sztereó
 Stiffness	Merevség
 Stirred air	Felkavart levegő
 Stop	Leállítás
 Stop listening to it	Hallgatás leállítása
+Stop only when	Csak akkor álljon meg, ha
 Stopped at line {}	Megállt a(z) {}. sornál
 Straight	Egyenes
 Stream	Folyam
@@ -877,6 +885,7 @@ There are no images in the project	Nincsenek képek a projektben
 There are too many models with that name	Túl sok modell van ezzel a névvel
 There is already a file with that name	Már van fájl ezzel a névvel
 There is no folder to keep the player in	Nincs mappa a lejátszó tárolására
+There is no function {}	Nincs {} függvény
 There is no node to paste	Nincs beillesztendő csomópont
 Thickness	Vastagság
 This button is pressed	Ez a gomb le van nyomva
@@ -949,6 +958,7 @@ User Data	Felhasználói adatok
 VCenter Wide	Függőlegesen középre igazítva, szélesen
 Value	Érték
 Vanishes	Eltűnik
+Variables	Változók
 Velocity	Sebesség
 Version {}	{}. verzió
 Vertical	Függőleges
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI puffer
 Wait	Várakozás
 Wait time	Várakozási idő
 Walks	Sétál
+Watched	Figyelt
 Way out	Kijárat
 Web	Web
 Web page	Weboldal
@@ -1016,13 +1027,16 @@ a parameter name	egy paraméternév
 a variable name	egy változónév
 animation	animáció
 bad number	hibás szám
+calls are nested too deeply	A hívások túl mélyen vannak egymásba ágyazva
 cannot assign to this	ide nem lehet értéket adni
+division by zero	Osztás nullával
 expected `,` or a closing bracket	`,` vagy záró zárójel várt
 expected an expression	kifejezés várt
 expected the end of the statement	utasítás vége várt
 files	fájlok
 functions can only be defined at the top level	függvényeket csak a legfelső szinten lehet definiálni
 game	játék
+index out of range	Az index kívül esik a tartományon
 integer is too large	az egész szám túl nagy
 missing `}`	hiányzik a `}`
 nested too deeply	túl mélyen egymásba ágyazott
@@ -1031,13 +1045,16 @@ nodes	csomópont
 notes	jegyzetek
 over	több mint
 script is too large	a szkript túl nagy
+script ran too long	A szkript túl sokáig futott
 string literal is too long	a szövegliterál túl hosszú
 under	kevesebb mint
 unknown escape	ismeretlen escape-szekvencia
 unterminated string	le nem zárt szöveg
+wrong arguments	Hibás argumentumok
 yes	igen
 yes, once	igen, egyszer
 {} has no script yet	{}-nak még nincs szkriptje
+{} is not defined	{} nincs definiálva
 {} is not in the project	{} nincs a projektben
 {} nodes picked: a change reaches all that have it	{} csomópont kijelölve: a változás mindet eléri, amelyikben megvan
 {}: the file is too large	{}: a fájl túl nagy

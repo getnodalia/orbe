@@ -42,7 +42,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 mod boxing;
-mod debug;
+pub(crate) mod debug;
 pub(crate) mod files;
 mod groups;
 mod menus;
@@ -142,6 +142,8 @@ pub enum Action {
     SetProperty(String, String),
     /// Write the script of a node.
     SetScript(Handle<Node>, String),
+    /// Moves among the lines that ran where the game is held.
+    Debug(debug::Go),
     /// Connect a signal of a node, with the listener's script if it had to gain the function.
     Connect(
         Handle<Node>,
@@ -393,10 +395,8 @@ pub struct Studio {
     pub(crate) export_note: Option<crate::export_page::Note>,
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
-    /// The breakpoint the running game is held at.
-    pub(crate) stopped: Option<(String, orbe_script::Stop)>,
-    /// The step after that stop being looked at; zero is the stop itself.
-    pub(crate) stop_step: usize,
+    /// Where the running game is held, and what is watched there.
+    pub(crate) debugger: debug::Debugger,
     /// The sound output of the running game, opened when it first asks for a sound.
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// Bus volumes set while there is no sound output yet.
@@ -516,8 +516,7 @@ impl Studio {
             exporting: None,
             export_note: None,
             play: None,
-            stopped: None,
-            stop_step: 0,
+            debugger: Default::default(),
             speaker: None,
             bus_volumes: Vec::new(),
             bus_effects: Vec::new(),
@@ -780,6 +779,19 @@ impl Studio {
             }
             if i.consume_key(Modifiers::COMMAND, Key::O) {
                 actions.push(Action::Browse(Browse::Open));
+            }
+            if self.debugger.held.is_some() {
+                for (held, key, go) in [
+                    (Modifiers::SHIFT, Key::F10, debug::Go::Back),
+                    (Modifiers::SHIFT, Key::F11, debug::Go::Out),
+                    (Modifiers::NONE, Key::F10, debug::Go::Over),
+                    (Modifiers::NONE, Key::F11, debug::Go::Into),
+                    (Modifiers::NONE, Key::F8, debug::Go::On),
+                ] {
+                    if i.consume_key(held, key) {
+                        actions.push(Action::Debug(go));
+                    }
+                }
             }
             if i.consume_key(Modifiers::NONE, Key::F5) {
                 actions.push(if self.play.is_some() {
@@ -1054,7 +1066,7 @@ impl Studio {
                 self.bus_volumes.clear();
                 self.bus_effects.clear();
                 self.run_errors.clear();
-                self.stopped = None;
+                self.debugger.begin();
                 let scenes = crate::instances::loader(self.scene_file().as_deref());
                 let mut play = Play::start(
                     self.editor.tree(),
@@ -1080,7 +1092,7 @@ impl Studio {
                 Ok(())
             }
             Action::Stop => {
-                self.stopped = None;
+                self.debugger.begin();
                 if let Some(play) = self.play.take() {
                     self.last_log = play.log().to_vec();
                     self.run_errors = script::run_errors(self.editor.tree(), play.failures());
@@ -1308,6 +1320,10 @@ impl Studio {
             }
             Action::Connect(h, connection, code) => self.editor.connect(h, connection, code),
             Action::Disconnect(h, index) => self.editor.disconnect(h, index),
+            Action::Debug(go) => {
+                self.debugger.go(go);
+                Ok(())
+            }
             Action::ShowScript(open) => {
                 self.script.open = open;
                 self.script.focused = false;
@@ -1552,7 +1568,7 @@ impl Studio {
         }
         let Some(game) = &mut self.play else { return };
         // Held at a breakpoint until told to go on.
-        if self.stopped.is_some() {
+        if self.debugger.held.is_some() {
             return;
         }
         game.set_breakpoints(self.script.breakpoints.clone());
@@ -1650,8 +1666,11 @@ impl Studio {
         if self.performance {
             self.profiler.record(dt, took, &game.take_profile());
         }
-        self.stopped = game.take_stop();
-        self.stop_step = 0;
+        if let Some((node, stop)) = game.take_stop() {
+            let lines = self.script.breakpoints.get(&node);
+            let asked = lines.is_some_and(|l| l.contains_key(&stop.line()));
+            self.debugger.hold(node, stop, asked);
+        }
         let news = game.news();
         let buses = game.take_bus_volumes();
         let effects = game.take_bus_effects();
@@ -2649,14 +2668,21 @@ impl Studio {
                     ui.set_min_size(ui.available_size());
                     // A running game is watched, not written.
                     let writing = self.script.open && self.play.is_none();
+                    let held = self.held_code();
+                    let reads = self.debugger.held.as_ref().is_some_and(|h| h.code);
+                    let reading = held.filter(|_| reads);
+                    let holds = self.debugger.held.is_some();
                     ui.horizontal(|ui| {
                         for (icon, label, script) in
                             [("view", tr("Game view"), false), ("code", tr("Script"), true)]
                         {
-                            let on = writing == script;
-                            let usable = self.play.is_none() || !script;
+                            let on = (writing || reading.is_some()) == script;
+                            let usable = self.play.is_none() || holds || !script;
                             if glyph::button(ui, look, icon, &label, "", usable, on).clicked() {
-                                actions.push(Action::ShowScript(script));
+                                match &mut self.debugger.held {
+                                    Some(held) => held.code = script,
+                                    None => actions.push(Action::ShowScript(script)),
+                                }
                             }
                         }
                         ui.add_space(6.0);
@@ -2706,6 +2732,12 @@ impl Studio {
                         }
                     });
                     ui.add_space(6.0);
+                    if let Some(code) = reading {
+                        self.view_rect = None;
+                        self.shown = None;
+                        self.held_view(ui, look, &code);
+                        return;
+                    }
                     if writing {
                         self.view_rect = None;
                         self.shown = None;

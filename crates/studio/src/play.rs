@@ -189,7 +189,8 @@ impl Play {
         if failures.len() > self.reported {
             let failure = failures.get(self.reported)?;
             self.reported = failures.len();
-            return Some(format!("{}: {}", failure.node, failure.error));
+            let said = crate::app::script::told(&failure.error);
+            return Some(format!("{}: {said}", failure.node));
         }
         None
     }

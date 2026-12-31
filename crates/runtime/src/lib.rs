@@ -101,7 +101,7 @@ pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
 pub use states::{
     state_value, Ask, Change, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE, STATES,
 };
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use timers::Timers;
 pub use translations::Translations;
@@ -140,17 +140,19 @@ struct Scripted {
 
 pub use saves::{save_folder, Store};
 
-/// The lines to stop at, by the path of the node whose script has them.
-pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
+/// The lines to stop at, by the path of the node whose script has them. Each may have an
+/// expression that has to hold there; with nothing it always stops.
+pub type Breakpoints = BTreeMap<String, BTreeMap<u32, String>>;
 
 /// A running game: scene, scripts, input and time.
 pub struct Game {
     tree: SceneTree,
     scripts: Vec<Scripted>,
-    breakpoints: Breakpoints,
+    /// The lines to stop at while someone looks for what goes wrong.
+    breakpoints: Option<Breakpoints>,
     /// The seconds each node's script has taken since last asked, while that is measured.
     costs: Option<HashMap<Handle<Node>, f64>>,
-    /// The first breakpoint reached and not yet asked for.
+    /// The first breakpoint or failure reached and not yet asked for.
     stopped: Option<(String, Stop)>,
     actions: InputMap,
     input: InputState,
@@ -921,7 +923,7 @@ impl Game {
             area_events: Vec::new(),
             players: Vec::new(),
             scripts: Vec::new(),
-            breakpoints: Breakpoints::new(),
+            breakpoints: None,
             costs: None,
             stopped: None,
             actions,
@@ -1499,13 +1501,11 @@ impl Game {
                 self.scripts.remove(i);
                 continue;
             }
-            let path = if self.breakpoints.is_empty() {
-                None
-            } else {
-                self.tree.path_of(s.node)
-            };
-            let lines = path.as_ref().and_then(|p| self.breakpoints.get(p));
-            s.vm.set_breakpoints(lines.cloned().unwrap_or_default());
+            if let Some(all) = &self.breakpoints {
+                let path = (!all.is_empty()).then(|| self.tree.path_of(s.node));
+                let lines = path.flatten().and_then(|p| all.get(&p));
+                s.vm.watch(lines.unwrap_or(&BTreeMap::new()), true);
+            }
             let mut host = NodeHost {
                 tree: &mut self.tree,
                 actions: &self.actions,
@@ -1534,7 +1534,8 @@ impl Game {
             if let (Some(costs), Some(began)) = (&mut self.costs, began) {
                 *costs.entry(s.node).or_default() += began.elapsed().as_secs_f64();
             }
-            if let (Some(stop), Some(path)) = (s.vm.take_stop(), path) {
+            if let Some(stop) = s.vm.take_stop() {
+                let path = self.tree.path_of(s.node).unwrap_or_default();
                 self.stopped.get_or_insert((path, stop));
             }
             match outcome {
@@ -1567,12 +1568,13 @@ impl Game {
             .collect()
     }
 
-    /// The lines of scripts to report when they are reached (see [`Game::take_stop`]).
+    /// The lines of scripts to report when they are reached (see [`Game::take_stop`]). From then on
+    /// a script that fails is reported the same way.
     pub fn set_breakpoints(&mut self, breakpoints: Breakpoints) {
-        self.breakpoints = breakpoints;
+        self.breakpoints = Some(breakpoints);
     }
 
-    /// The first breakpoint reached since the last call, with the path of its node. The update
+    /// The first breakpoint or failure reached since the last call, with the path of its node. The update
     /// it was reached in is carried out to the end.
     pub fn take_stop(&mut self) -> Option<(String, Stop)> {
         self.stopped.take()

@@ -62,6 +62,7 @@ Always Show	Увек прикажи
 Ambient light	Амбијентално светло
 Amount	Количина
 An app, in a zip	Апликација у zip-у
+An expression, such as life * 2	Израз, на пример life * 2
 An item of a list of several is picked or left	Ставка листе са вишеструким избором се означи или одзначи
 An item of this list is chosen	Бира се једна ставка са списка
 Anchors	Сидра
@@ -363,6 +364,7 @@ Fullscreen	Цео екран
 Function	Функција
 Function name	Назив функције
 Functions	Функције
+Functions under way	Функције у току
 Game	Игра
 Game view	Приказ игре
 General	Опште
@@ -456,10 +458,12 @@ Left	Лево
 Left Hand	Лева рука
 Left Wide	Лево, широко
 Left edge	Лева ивица
+Left empty, it always stops there	Ако је празно, увек стаје ту
 Left margin	Лева маргина
 Left to Right	Слева надесно
 Left-to-Right	Слева надесно
 Length	Дужина
+Let a held game go on	Пусти заустављену игру
 Lifetime	Трајање
 Light	Светло
 Light Only	Само светло
@@ -811,12 +815,16 @@ Starts slowly	Почиње споро
 State	Стање
 Static	Статично
 Steepest	Најстрмије
+Step into	Уђи у функцију
+Step out	Изађи из функције
+Step over	Прескочи позив
 Steps	Кораци
 Stereo	Стерео
 Stiffness	Крутост
 Stirred air	Узбуркан ваздух
 Stop	Заустави
 Stop listening to it	Престани да слушаш
+Stop only when	Стани само када
 Stopped at line {}	Заустављено на реду {}
 Straight	Право
 Stream	Ток
@@ -877,6 +885,7 @@ There are no images in the project	У пројекту нема слика
 There are too many models with that name	Има превише модела са тим именом
 There is already a file with that name	Датотека са тим именом већ постоји
 There is no folder to keep the player in	Нема фасцикле у којој би се чувао плејер
+There is no function {}	Нема функције {}
 There is no node to paste	Нема чвора за лепљење
 Thickness	Дебљина
 This button is pressed	Ово дугме је притиснуто
@@ -949,6 +958,7 @@ User Data	Кориснички подаци
 VCenter Wide	Централно усправно, широко
 Value	Вредност
 Vanishes	Нестаје
+Variables	Променљиве
 Velocity	Брзина
 Version {}	Верзија {}
 Vertical	Усправно
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI бафер
 Wait	Чекај
 Wait time	Време чекања
 Walks	Хода
+Watched	Праћено
 Way out	Излаз
 Web	Веб
 Web page	Веб страница
@@ -1016,13 +1027,16 @@ a parameter name	назив параметра
 a variable name	назив променљиве
 animation	анимација
 bad number	лош број
+calls are nested too deeply	Позиви су предубоко угнежђени
 cannot assign to this	овде није могуће доделити
+division by zero	Дељење нулом
 expected `,` or a closing bracket	очекивано `,` или затворена заграда
 expected an expression	очекиван израз
 expected the end of the statement	очекиван крај наредбе
 files	датотеке
 functions can only be defined at the top level	функције могу да се дефинишу само на врху
 game	игра
+index out of range	Индекс је ван опсега
 integer is too large	цео број је превелик
 missing `}`	недостаје `}`
 nested too deeply	превише дубоко угнежђено
@@ -1031,13 +1045,16 @@ nodes	чворова
 notes	белешке
 over	изнад
 script is too large	скрипта је превелика
+script ran too long	Скрипта је радила предуго
 string literal is too long	низ знакова је предугачак
 under	испод
 unknown escape	непознат управљачки низ
 unterminated string	незавршен низ знакова
+wrong arguments	Погрешни аргументи
 yes	да
 yes, once	да, једном
 {} has no script yet	{} још нема скрипту
+{} is not defined	{} није дефинисано
 {} is not in the project	{} није у пројекту
 {} nodes picked: a change reaches all that have it	Изабрано чворова: {}. Промена стиже до свих који имају то својство
 {}: the file is too large	{}: датотека је превелика

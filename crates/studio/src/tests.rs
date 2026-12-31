@@ -1981,22 +1981,88 @@ fn a_breakpoint_holds_the_running_game_until_told_to_go_on() {
     let node = s.editor.tree().path_of(s.editor.tree().root()).unwrap();
     s.script
         .breakpoints
-        .insert(node.clone(), [3].into_iter().collect());
+        .insert(node.clone(), [(3, String::new())].into());
     s.apply(Action::Play);
     frame(&ctx, &mut s);
     frame(&ctx, &mut s);
-    let held = s.stopped.clone().unwrap();
-    assert_eq!((held.0, held.1.line), (node, 3));
-    assert_eq!(held.1.variables[0].0, "delta");
+    let held = s.debugger.held.clone().unwrap();
+    assert_eq!((held.node, held.stop.line()), (node, 3));
+    assert_eq!(held.stop.steps[0].calls[0].variables[0].0, "delta");
     // Nothing moves while it is held: the same stop is still there.
     let frames = s.play.as_ref().unwrap().frames();
     frame(&ctx, &mut s);
     assert_eq!(s.play.as_ref().unwrap().frames(), frames);
-    s.stopped = None;
     s.script.breakpoints.clear();
+    frame_with(&ctx, &mut s, vec![key(egui::Key::F8, true)]);
     frame(&ctx, &mut s);
-    assert!(s.stopped.is_none());
+    assert!(s.debugger.held.is_none());
+    assert!(s.play.as_ref().unwrap().frames() > frames);
     s.apply(Action::Stop);
+}
+
+/// A running game whose root has `code`, held at `line`.
+fn held_at(code: &str, line: u32) -> (egui::Context, Studio) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    let root = s.editor.tree().root();
+    s.apply(Action::SetScript(root, code.to_string()));
+    let node = s.editor.tree().path_of(root).unwrap();
+    if line > 0 {
+        let lines = [(line, String::new())].into();
+        s.script.breakpoints.insert(node, lines);
+    }
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    (ctx, s)
+}
+
+#[test]
+fn the_keys_step_over_into_and_out_of_functions() {
+    let code = "fn half(n) {\n    return n / 2\n}\nfn _process(delta) {\n    let a = half(8)\n    let b = a\n}\n";
+    let (ctx, mut s) = held_at(code, 5);
+    s.debugger.watched = vec!["n * 10".into(), "a".into(), "a +".into()];
+    let mut go = |shift: bool, code| {
+        let mut event = key(code, true);
+        if let egui::Event::Key { modifiers, .. } = &mut event {
+            modifiers.shift = shift;
+        }
+        frame_with(&ctx, &mut s, vec![event]);
+        let held = s.debugger.held.as_ref().unwrap();
+        held.stop.steps[held.step].line()
+    };
+    use egui::Key::{F10, F11};
+    assert_eq!(go(false, F11), 2);
+    assert_eq!(go(true, F11), 6);
+    assert_eq!(go(true, F10), 2);
+    assert_eq!(go(true, F10), 5);
+    assert_eq!(go(false, F10), 6);
+    // There is no line after the last one.
+    assert_eq!(go(false, F10), 6);
+    // The game itself can be looked at too.
+    s.debugger.held.as_mut().unwrap().code = false;
+    frame(&ctx, &mut s);
+    assert!(s.debugger.held.is_some());
+}
+
+#[test]
+fn a_script_that_fails_holds_the_game_once_where_it_did() {
+    let code = "fn _process(delta) {\n    let list = [1]\n    let n = list[4]\n}\n";
+    let (ctx, mut s) = held_at(code, 0);
+    let held = s.debugger.held.clone().unwrap();
+    assert_eq!(held.stop.steps[held.step].line(), 3);
+    assert!(held.stop.error.is_some());
+    let stop = held.stop.clone();
+    s.apply(Action::Debug(crate::app::debug::Go::On));
+    s.debugger.hold(held.node.clone(), stop.clone(), false);
+    assert!(s.debugger.held.is_none());
+    // Asked for with a breakpoint, it does every time.
+    s.debugger.hold(held.node, stop, true);
+    assert!(s.debugger.held.is_some());
+    s.apply(Action::Stop);
+    assert!(s.debugger.held.is_none());
+    assert_eq!(s.run_errors.len(), 1);
+    frame(&ctx, &mut s);
 }
 
 #[test]

@@ -62,6 +62,7 @@ Always Show	常に表示
 Ambient light	環境光
 Amount	量
 An app, in a zip	zip に入ったアプリ
+An expression, such as life * 2	式（例: life * 2）
 An item of a list of several is picked or left	複数選択リストの項目が選択または解除される
 An item of this list is chosen	このリストの項目が選ばれる
 Anchors	アンカー
@@ -363,6 +364,7 @@ Fullscreen	フルスクリーン
 Function	関数
 Function name	関数名
 Functions	関数
+Functions under way	実行中の関数
 Game	ゲーム
 Game view	ゲームビュー
 General	一般
@@ -456,10 +458,12 @@ Left	左
 Left Hand	左手
 Left Wide	左（幅いっぱい）
 Left edge	左端
+Left empty, it always stops there	空なら常にそこで止まります
 Left margin	左余白
 Left to Right	左から右
 Left-to-Right	左から右
 Length	長さ
+Let a held game go on	止めたゲームを続ける
 Lifetime	寿命
 Light	ライト
 Light Only	ライトのみ
@@ -811,12 +815,16 @@ Starts slowly	ゆっくり開始
 State	状態
 Static	静的
 Steepest	最急
+Step into	関数に入る
+Step out	関数から出る
+Step over	呼び出しを飛ばす
 Steps	ステップ
 Stereo	ステレオ
 Stiffness	剛性
 Stirred air	乱れた空気
 Stop	停止
 Stop listening to it	受信をやめる
+Stop only when	この条件のときだけ止める
 Stopped at line {}	{} 行目で停止
 Straight	直線
 Stream	ストリーム
@@ -877,6 +885,7 @@ There are no images in the project	プロジェクトに画像がありません
 There are too many models with that name	その名前のモデルが多すぎます
 There is already a file with that name	その名前のファイルは既にあります
 There is no folder to keep the player in	プレーヤーを置くフォルダーがありません
+There is no function {}	関数 {} はありません
 There is no node to paste	貼り付けるノードがありません
 Thickness	厚み
 This button is pressed	このボタンが押された
@@ -949,6 +958,7 @@ User Data	ユーザーデータ
 VCenter Wide	垂直中央（幅いっぱい）
 Value	値
 Vanishes	消える
+Variables	変数
 Velocity	速度
 Version {}	バージョン {}
 Vertical	垂直
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI バッファー
 Wait	待機
 Wait time	待ち時間
 Walks	歩行
+Watched	監視中
 Way out	出口
 Web	ウェブ
 Web page	ウェブページ
@@ -1016,13 +1027,16 @@ a parameter name	パラメーター名
 a variable name	変数名
 animation	アニメーション
 bad number	不正な数値
+calls are nested too deeply	呼び出しの入れ子が深すぎます
 cannot assign to this	これには代入できません
+division by zero	ゼロによる除算
 expected `,` or a closing bracket	`,` または閉じ括弧が必要です
 expected an expression	式が必要です
 expected the end of the statement	文の終わりが必要です
 files	ファイル
 functions can only be defined at the top level	関数はトップレベルでのみ定義できます
 game	ゲーム
+index out of range	インデックスが範囲外です
 integer is too large	整数が大きすぎます
 missing `}`	`}` がありません
 nested too deeply	ネストが深すぎます
@@ -1031,13 +1045,16 @@ nodes	ノード
 notes	メモ
 over	より大きい
 script is too large	スクリプトが大きすぎます
+script ran too long	スクリプトの実行が長すぎます
 string literal is too long	文字列リテラルが長すぎます
 under	より小さい
 unknown escape	不明なエスケープ
 unterminated string	文字列が閉じられていません
+wrong arguments	引数が正しくありません
 yes	はい
 yes, once	はい、一度だけ
 {} has no script yet	{} にはまだスクリプトがありません
+{} is not defined	{} は定義されていません
 {} is not in the project	{} はプロジェクトにありません
 {} nodes picked: a change reaches all that have it	{} 個のノードを選択中：変更は同じ項目を持つすべてに反映されます
 {}: the file is too large	{}: ファイルが大きすぎます

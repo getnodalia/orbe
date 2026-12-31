@@ -62,6 +62,7 @@ Always Show	הצג תמיד
 Ambient light	אור סביבתי
 Amount	כמות
 An app, in a zip	אפליקציה בתוך zip
+An expression, such as life * 2	ביטוי, למשל life * 2
 An item of a list of several is picked or left	פריט ברשימה מרובה נבחר או מבוטל
 An item of this list is chosen	נבחר פריט מהרשימה הזו
 Anchors	עוגנים
@@ -363,6 +364,7 @@ Fullscreen	מסך מלא
 Function	פונקציה
 Function name	שם פונקציה
 Functions	פונקציות
+Functions under way	פונקציות פעילות
 Game	משחק
 Game view	תצוגת המשחק
 General	כללי
@@ -456,10 +458,12 @@ Left	שמאל
 Left Hand	יד שמאל
 Left Wide	שמאל רחב
 Left edge	קצה שמאלי
+Left empty, it always stops there	אם ריק, עוצר שם תמיד
 Left margin	שוליים שמאליים
 Left to Right	משמאל לימין
 Left-to-Right	משמאל לימין
 Length	אורך
+Let a held game go on	תן למשחק העצור להמשיך
 Lifetime	משך חיים
 Light	אור
 Light Only	אור בלבד
@@ -811,12 +815,16 @@ Starts slowly	מתחיל לאט
 State	מצב
 Static	סטטי
 Steepest	התלול ביותר
+Step into	היכנס לפונקציה
+Step out	צא מהפונקציה
+Step over	דלג על הקריאה
 Steps	צעדים
 Stereo	סטריאו
 Stiffness	קשיחות
 Stirred air	אוויר סוער
 Stop	עצירה
 Stop listening to it	הפסק להאזין לו
+Stop only when	עצור רק כאשר
 Stopped at line {}	נעצר בשורה {}
 Straight	ישר
 Stream	זרם
@@ -877,6 +885,7 @@ There are no images in the project	אין תמונות בפרויקט
 There are too many models with that name	יש יותר מדי מודלים בשם הזה
 There is already a file with that name	כבר יש קובץ בשם הזה
 There is no folder to keep the player in	אין תיקייה לשמור בה את הנגן
+There is no function {}	אין פונקציה {}
 There is no node to paste	אין צומת להדביק
 Thickness	עובי
 This button is pressed	הכפתור הזה לחוץ
@@ -949,6 +958,7 @@ User Data	נתוני משתמש
 VCenter Wide	ממורכז אנכית רחב
 Value	ערך
 Vanishes	נעלם
+Variables	משתנים
 Velocity	מהירות
 Version {}	גרסה {}
 Vertical	אנכי
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	מאגר VoxelGI/SDFGI
 Wait	המתנה
 Wait time	זמן המתנה
 Walks	הולך
+Watched	במעקב
 Way out	מוצא
 Web	אינטרנט
 Web page	דף אינטרנט
@@ -1016,13 +1027,16 @@ a parameter name	שם של פרמטר
 a variable name	שם של משתנה
 animation	אנימציה
 bad number	מספר לא תקין
+calls are nested too deeply	הקריאות מקוננות עמוק מדי
 cannot assign to this	לא ניתן להשים כאן
+division by zero	חלוקה באפס
 expected `,` or a closing bracket	צפוי `,` או סוגר סוגר
 expected an expression	צפוי ביטוי
 expected the end of the statement	צפוי סוף של הפקודה
 files	קבצים
 functions can only be defined at the top level	ניתן להגדיר פונקציות רק ברמה העליונה
 game	משחק
+index out of range	האינדקס מחוץ לטווח
 integer is too large	המספר השלם גדול מדי
 missing `}`	חסר `}`
 nested too deeply	קינון עמוק מדי
@@ -1031,13 +1045,16 @@ nodes	צמתים
 notes	הערות
 over	מעל
 script is too large	הסקריפט גדול מדי
+script ran too long	הסקריפט רץ זמן רב מדי
 string literal is too long	מחרוזת ליטרלית ארוכה מדי
 under	מתחת
 unknown escape	רצף בריחה לא מוכר
 unterminated string	מחרוזת לא סגורה
+wrong arguments	ארגומנטים שגויים
 yes	כן
 yes, once	כן, פעם אחת
 {} has no script yet	ל־{} אין עדיין סקריפט
+{} is not defined	{} אינו מוגדר
 {} is not in the project	{} אינו בפרויקט
 {} nodes picked: a change reaches all that have it	{} צמתים נבחרו: שינוי מגיע לכל מי שיש לו את המאפיין
 {}: the file is too large	{}: הקובץ גדול מדי

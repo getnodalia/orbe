@@ -62,6 +62,7 @@ Always Show	ყოველთვის ჩვენება
 Ambient light	გარემო განათება
 Amount	რაოდენობა
 An app, in a zip	აპი zip-ში
+An expression, such as life * 2	გამოსახულება, მაგალითად life * 2
 An item of a list of several is picked or left	მრავალარჩევანიანი სიის ელემენტი მოინიშნება ან მოიხსნება
 An item of this list is chosen	ამ სიიდან ერთი ელემენტი შეირჩევა
 Anchors	ღუზები
@@ -363,6 +364,7 @@ Fullscreen	სრული ეკრანი
 Function	ფუნქცია
 Function name	ფუნქციის სახელი
 Functions	ფუნქციები
+Functions under way	მიმდინარე ფუნქციები
 Game	თამაში
 Game view	თამაშის ხედი
 General	ზოგადი
@@ -456,10 +458,12 @@ Left	მარცხნივ
 Left Hand	მარცხენა ხელი
 Left Wide	მარცხნივ, განიერი
 Left edge	მარცხენა კიდე
+Left empty, it always stops there	ცარიელი ყოველთვის იქ აჩერებს
 Left margin	მარცხენა ველი
 Left to Right	მარცხნიდან მარჯვნივ
 Left-to-Right	მარცხნიდან მარჯვნივ
 Length	სიგრძე
+Let a held game go on	შეჩერებული თამაშის გაგრძელება
 Lifetime	სიცოცხლის ხანგრძლივობა
 Light	სინათლე
 Light Only	მხოლოდ სინათლე
@@ -811,12 +815,16 @@ Starts slowly	ნელა იწყება
 State	მდგომარეობა
 Static	სტატიკური
 Steepest	ყველაზე ციცაბო
+Step into	ფუნქციაში შესვლა
+Step out	ფუნქციიდან გამოსვლა
+Step over	გამოძახების გამოტოვება
 Steps	ნაბიჯები
 Stereo	სტერეო
 Stiffness	სიხისტე
 Stirred air	აფორიაქებული ჰაერი
 Stop	გაჩერება
 Stop listening to it	მისი მოსმენის შეწყვეტა
+Stop only when	გაჩერდეს მხოლოდ მაშინ, როცა
 Stopped at line {}	შეჩერდა {} სტრიქონზე
 Straight	სწორი
 Stream	ნაკადი
@@ -877,6 +885,7 @@ There are no images in the project	პროექტში სურათე�
 There are too many models with that name	ამ სახელით მოდელები ძალიან ბევრია
 There is already a file with that name	ამ სახელით ფაილი უკვე არსებობს
 There is no folder to keep the player in	დამკვრელის შესანახი საქაღალდე არ არის
+There is no function {}	ფუნქცია {} არ არსებობს
 There is no node to paste	ჩასასმელი კვანძი არ არის
 Thickness	სისქე
 This button is pressed	ეს ღილაკი დაჭერილია
@@ -949,6 +958,7 @@ User Data	მომხმარებლის მონაცემები
 VCenter Wide	ვერტიკალურად ცენტრში, განიერი
 Value	მნიშვნელობა
 Vanishes	ქრება
+Variables	ცვლადები
 Velocity	სიჩქარე
 Version {}	ვერსია {}
 Vertical	ვერტიკალური
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI ბუფერი
 Wait	ლოდინი
 Wait time	ლოდინის დრო
 Walks	დადის
+Watched	დაკვირვებული
 Way out	გასასვლელი
 Web	ვები
 Web page	ვებგვერდი
@@ -1016,13 +1027,16 @@ a parameter name	პარამეტრის სახელი
 a variable name	ცვლადის სახელი
 animation	ანიმაცია
 bad number	არასწორი რიცხვი
+calls are nested too deeply	გამოძახებები ძალიან ღრმადაა ჩადგმული
 cannot assign to this	აქ მინიჭება შეუძლებელია
+division by zero	ნულზე გაყოფა
 expected `,` or a closing bracket	მოსალოდნელია `,` ან დახურვის ფრჩხილი
 expected an expression	მოსალოდნელია გამოსახულება
 expected the end of the statement	მოსალოდნელია გამოსახულების დასასრული
 files	ფაილები
 functions can only be defined at the top level	ფუნქციების განსაზღვრა მხოლოდ უმაღლეს დონეზეა შესაძლებელი
 game	თამაში
+index out of range	ინდექსი საზღვრებს გარეთაა
 integer is too large	მთელი რიცხვი ძალიან დიდია
 missing `}`	აკლია `}`
 nested too deeply	ძალიან ღრმად ჩალაგებული
@@ -1031,13 +1045,16 @@ nodes	კვანძი
 notes	შენიშვნები
 over	მეტი
 script is too large	სკრიპტი ძალიან დიდია
+script ran too long	სკრიპტი ძალიან დიდხანს მუშაობდა
 string literal is too long	სტრიქონის ლიტერალი ძალიან გრძელია
 under	ნაკლები
 unknown escape	უცნობი სპეციალური სიმბოლო
 unterminated string	დაუსრულებელი სტრიქონი
+wrong arguments	არასწორი არგუმენტები
 yes	კი
 yes, once	კი, ერთხელ
 {} has no script yet	{}-ს ჯერ სკრიპტი არ აქვს
+{} is not defined	{} არ არის განსაზღვრული
 {} is not in the project	{} პროექტში არ არის
 {} nodes picked: a change reaches all that have it	არჩეულია {} კვანძი: ცვლილება ყველას ეხება, ვისაც ეს თვისება აქვს
 {}: the file is too large	{}: ფაილი ძალიან დიდია

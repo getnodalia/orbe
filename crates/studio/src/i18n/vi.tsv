@@ -62,6 +62,7 @@ Always Show	Luôn hiển thị
 Ambient light	Ánh sáng môi trường
 Amount	Số lượng
 An app, in a zip	Một ứng dụng trong tệp zip
+An expression, such as life * 2	Một biểu thức, như life * 2
 An item of a list of several is picked or left	Một mục trong danh sách chọn nhiều được chọn hoặc bỏ
 An item of this list is chosen	Một mục trong danh sách này được chọn
 Anchors	Neo
@@ -363,6 +364,7 @@ Fullscreen	Toàn màn hình
 Function	Hàm
 Function name	Tên hàm
 Functions	Các hàm
+Functions under way	Các hàm đang chạy
 Game	Trò chơi
 Game view	Chế độ xem trò chơi
 General	Chung
@@ -456,10 +458,12 @@ Left	Trái
 Left Hand	Tay trái
 Left Wide	Trái rộng
 Left edge	Cạnh trái
+Left empty, it always stops there	Để trống thì luôn dừng ở đó
 Left margin	Lề trái
 Left to Right	Từ trái sang phải
 Left-to-Right	Trái sang phải
 Length	Độ dài
+Let a held game go on	Cho trò chơi đang dừng chạy tiếp
 Lifetime	Vòng đời
 Light	Ánh sáng
 Light Only	Chỉ ánh sáng
@@ -811,12 +815,16 @@ Starts slowly	Bắt đầu chậm
 State	Trạng thái
 Static	Tĩnh
 Steepest	Dốc nhất
+Step into	Vào trong hàm
+Step out	Ra khỏi hàm
+Step over	Bước qua lời gọi
 Steps	Bước
 Stereo	Âm thanh nổi
 Stiffness	Độ cứng
 Stirred air	Không khí xáo động
 Stop	Dừng
 Stop listening to it	Ngừng lắng nghe
+Stop only when	Chỉ dừng khi
 Stopped at line {}	Đã dừng ở dòng {}
 Straight	Thẳng
 Stream	Luồng
@@ -877,6 +885,7 @@ There are no images in the project	Dự án không có hình ảnh nào
 There are too many models with that name	Có quá nhiều mô hình với tên đó
 There is already a file with that name	Đã có tệp với tên đó
 There is no folder to keep the player in	Không có thư mục để giữ trình phát
+There is no function {}	Không có hàm {}
 There is no node to paste	Không có nút nào để dán
 Thickness	Độ dày
 This button is pressed	Nút này đang được nhấn
@@ -949,6 +958,7 @@ User Data	Dữ liệu người dùng
 VCenter Wide	Giữa dọc, rộng
 Value	Giá trị
 Vanishes	Biến mất
+Variables	Biến
 Velocity	Vận tốc
 Version {}	Phiên bản {}
 Vertical	Dọc
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Bộ đệm VoxelGI/SDFGI
 Wait	Chờ
 Wait time	Thời gian chờ
 Walks	Đi bộ
+Watched	Đang theo dõi
 Way out	Lối thoát
 Web	Web
 Web page	Trang web
@@ -1016,13 +1027,16 @@ a parameter name	một tên tham số
 a variable name	một tên biến
 animation	hoạt ảnh
 bad number	số không hợp lệ
+calls are nested too deeply	Các lời gọi lồng nhau quá sâu
 cannot assign to this	không thể gán vào đây
+division by zero	Chia cho không
 expected `,` or a closing bracket	mong đợi `,` hoặc dấu ngoặc đóng
 expected an expression	mong đợi một biểu thức
 expected the end of the statement	mong đợi kết thúc câu lệnh
 files	tệp
 functions can only be defined at the top level	hàm chỉ có thể được định nghĩa ở cấp cao nhất
 game	trò chơi
+index out of range	Chỉ số ngoài phạm vi
 integer is too large	số nguyên quá lớn
 missing `}`	thiếu `}`
 nested too deeply	lồng quá sâu
@@ -1031,13 +1045,16 @@ nodes	nút
 notes	ghi chú
 over	trên
 script is too large	script quá lớn
+script ran too long	Tập lệnh chạy quá lâu
 string literal is too long	chuỗi ký tự quá dài
 under	dưới
 unknown escape	chuỗi thoát không xác định
 unterminated string	chuỗi chưa đóng
+wrong arguments	Đối số sai
 yes	có
 yes, once	có, một lần
 {} has no script yet	{} chưa có script
+{} is not defined	{} chưa được định nghĩa
 {} is not in the project	{} không có trong dự án
 {} nodes picked: a change reaches all that have it	Đã chọn {} nút: thay đổi áp dụng cho mọi nút có thuộc tính đó
 {}: the file is too large	{}: tệp quá lớn

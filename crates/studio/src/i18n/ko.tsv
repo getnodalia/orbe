@@ -62,6 +62,7 @@ Always Show	항상 표시
 Ambient light	환경광
 Amount	양
 An app, in a zip	zip에 든 앱
+An expression, such as life * 2	식, 예: life * 2
 An item of a list of several is picked or left	다중 선택 목록의 항목이 선택되거나 해제됨
 An item of this list is chosen	이 목록에서 항목 하나가 선택됨
 Anchors	앵커
@@ -363,6 +364,7 @@ Fullscreen	전체 화면
 Function	함수
 Function name	함수 이름
 Functions	함수
+Functions under way	실행 중인 함수
 Game	게임
 Game view	게임 뷰
 General	일반
@@ -456,10 +458,12 @@ Left	왼쪽
 Left Hand	왼손
 Left Wide	왼쪽 넓게
 Left edge	왼쪽 가장자리
+Left empty, it always stops there	비워 두면 항상 거기서 멈춥니다
 Left margin	왼쪽 여백
 Left to Right	왼쪽에서 오른쪽
 Left-to-Right	왼쪽에서 오른쪽
 Length	길이
+Let a held game go on	멈춘 게임 계속하기
 Lifetime	수명
 Light	빛
 Light Only	빛만
@@ -811,12 +815,16 @@ Starts slowly	천천히 시작
 State	상태
 Static	정적
 Steepest	가장 가파름
+Step into	함수로 들어가기
+Step out	함수에서 나가기
+Step over	호출 건너뛰기
 Steps	단계
 Stereo	스테레오
 Stiffness	강성
 Stirred air	흐트러진 공기
 Stop	정지
 Stop listening to it	듣기 중지
+Stop only when	다음일 때만 멈춤
 Stopped at line {}	{}번째 줄에서 멈춤
 Straight	직선
 Stream	스트림
@@ -877,6 +885,7 @@ There are no images in the project	프로젝트에 이미지가 없습니다
 There are too many models with that name	그 이름의 모델이 너무 많습니다
 There is already a file with that name	그 이름의 파일이 이미 있습니다
 There is no folder to keep the player in	플레이어를 보관할 폴더가 없습니다
+There is no function {}	{} 함수가 없습니다
 There is no node to paste	붙여넣을 노드가 없습니다
 Thickness	두께
 This button is pressed	이 버튼이 눌림
@@ -949,6 +958,7 @@ User Data	사용자 데이터
 VCenter Wide	세로 가운데 넓게
 Value	값
 Vanishes	사라짐
+Variables	변수
 Velocity	속도
 Version {}	버전 {}
 Vertical	세로
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI 버퍼
 Wait	대기
 Wait time	대기 시간
 Walks	걷기
+Watched	지켜보는 값
 Way out	출구
 Web	웹
 Web page	웹 페이지
@@ -1016,13 +1027,16 @@ a parameter name	매개변수 이름
 a variable name	변수 이름
 animation	애니메이션
 bad number	잘못된 숫자
+calls are nested too deeply	호출이 너무 깊게 중첩되었습니다
 cannot assign to this	이것에는 대입할 수 없습니다
+division by zero	0으로 나누기
 expected `,` or a closing bracket	`,` 또는 닫는 괄호가 필요합니다
 expected an expression	식이 필요합니다
 expected the end of the statement	문의 끝이 필요합니다
 files	파일
 functions can only be defined at the top level	함수는 최상위 수준에서만 정의할 수 있습니다
 game	게임
+index out of range	인덱스가 범위를 벗어났습니다
 integer is too large	정수가 너무 큽니다
 missing `}`	`}`가 없습니다
 nested too deeply	너무 깊게 중첩됨
@@ -1031,13 +1045,16 @@ nodes	노드
 notes	메모
 over	초과
 script is too large	스크립트가 너무 큽니다
+script ran too long	스크립트가 너무 오래 실행되었습니다
 string literal is too long	문자열 리터럴이 너무 깁니다
 under	미만
 unknown escape	알 수 없는 이스케이프
 unterminated string	닫히지 않은 문자열
+wrong arguments	잘못된 인수
 yes	예
 yes, once	예, 한 번
 {} has no script yet	{}에 아직 스크립트가 없습니다
+{} is not defined	{}이(가) 정의되지 않았습니다
 {} is not in the project	{} 이(가) 프로젝트에 없습니다
 {} nodes picked: a change reaches all that have it	노드 {}개 선택됨: 변경은 그 속성이 있는 모든 노드에 적용됩니다
 {}: the file is too large	{}: 파일이 너무 큽니다

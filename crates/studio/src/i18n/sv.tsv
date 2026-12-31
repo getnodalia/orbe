@@ -62,6 +62,7 @@ Always Show	Visa alltid
 Ambient light	Omgivningsljus
 Amount	Mängd
 An app, in a zip	En app i en zip
+An expression, such as life * 2	Ett uttryck, t.ex. life * 2
 An item of a list of several is picked or left	En post i en flervalslista markeras eller avmarkeras
 An item of this list is chosen	Ett objekt i listan väljs
 Anchors	Ankare
@@ -363,6 +364,7 @@ Fullscreen	Helskärm
 Function	Funktion
 Function name	Funktionsnamn
 Functions	Funktioner
+Functions under way	Funktioner som pågår
 Game	Spel
 Game view	Spelvy
 General	Allmänt
@@ -456,10 +458,12 @@ Left	Vänster
 Left Hand	Vänster hand
 Left Wide	Vänster, bred
 Left edge	Vänster kant
+Left empty, it always stops there	Tomt stannar alltid där
 Left margin	Vänster marginal
 Left to Right	Vänster till höger
 Left-to-Right	Vänster-till-höger
 Length	Längd
+Let a held game go on	Låt ett stoppat spel fortsätta
 Lifetime	Livslängd
 Light	Ljus
 Light Only	Endast ljus
@@ -811,12 +815,16 @@ Starts slowly	Startar långsamt
 State	Tillstånd
 Static	Statisk
 Steepest	Brantast
+Step into	Gå in i funktionen
+Step out	Gå ut ur funktionen
+Step over	Hoppa över anropet
 Steps	Steg
 Stereo	Stereo
 Stiffness	Styvhet
 Stirred air	Orolig luft
 Stop	Stopp
 Stop listening to it	Sluta lyssna på den
+Stop only when	Stanna bara när
 Stopped at line {}	Stoppad på rad {}
 Straight	Rak
 Stream	Ström
@@ -877,6 +885,7 @@ There are no images in the project	Det finns inga bilder i projektet
 There are too many models with that name	Det finns för många modeller med det namnet
 There is already a file with that name	Det finns redan en fil med det namnet
 There is no folder to keep the player in	Det finns ingen mapp att ha spelaren i
+There is no function {}	Funktionen {} finns inte
 There is no node to paste	Det finns ingen nod att klistra in
 Thickness	Tjocklek
 This button is pressed	Den här knappen är nedtryckt
@@ -949,6 +958,7 @@ User Data	Användardata
 VCenter Wide	Mitten vertikalt, bred
 Value	Värde
 Vanishes	Försvinner
+Variables	Variabler
 Velocity	Hastighet
 Version {}	Version {}
 Vertical	Vertikal
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Vänta
 Wait time	Väntetid
 Walks	Går
+Watched	Bevakade
 Way out	Utväg
 Web	Webb
 Web page	Webbsida
@@ -1016,13 +1027,16 @@ a parameter name	ett parameternamn
 a variable name	ett variabelnamn
 animation	animation
 bad number	ogiltigt tal
+calls are nested too deeply	Anropen är för djupt nästlade
 cannot assign to this	kan inte tilldelas här
+division by zero	Division med noll
 expected `,` or a closing bracket	förväntade `,` eller en avslutande parentes
 expected an expression	förväntade ett uttryck
 expected the end of the statement	förväntade slutet på satsen
 files	filer
 functions can only be defined at the top level	funktioner kan bara definieras på översta nivån
 game	spel
+index out of range	Index utanför intervallet
 integer is too large	heltalet är för stort
 missing `}`	saknar `}`
 nested too deeply	nästlat för djupt
@@ -1031,13 +1045,16 @@ nodes	noder
 notes	anteckningar
 over	över
 script is too large	skriptet är för stort
+script ran too long	Skriptet körde för länge
 string literal is too long	strängliteralen är för lång
 under	under
 unknown escape	okänd escape-sekvens
 unterminated string	oavslutad sträng
+wrong arguments	Fel argument
 yes	ja
 yes, once	ja, en gång
 {} has no script yet	{} har inget skript än
+{} is not defined	{} är inte definierat
 {} is not in the project	{} finns inte i projektet
 {} nodes picked: a change reaches all that have it	{} noder valda: en ändring når alla som har egenskapen
 {}: the file is too large	{}: filen är för stor

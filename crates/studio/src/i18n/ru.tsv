@@ -62,6 +62,7 @@ Always Show	Всегда показывать
 Ambient light	Фоновое освещение
 Amount	Количество
 An app, in a zip	Приложение в zip
+An expression, such as life * 2	Выражение, например life * 2
 An item of a list of several is picked or left	Пункт списка с множественным выбором отмечается или снимается
 An item of this list is chosen	Выбирается один элемент этого списка
 Anchors	Якоря
@@ -363,6 +364,7 @@ Fullscreen	Полноэкранный
 Function	Функция
 Function name	Имя функции
 Functions	Функции
+Functions under way	Выполняемые функции
 Game	Игра
 Game view	Вид игры
 General	Общие
@@ -456,10 +458,12 @@ Left	Слева
 Left Hand	Левая рука
 Left Wide	Слева, широко
 Left edge	Левый край
+Left empty, it always stops there	Пустое поле останавливает всегда
 Left margin	Левое поле
 Left to Right	Слева направо
 Left-to-Right	Слева направо
 Length	Длина
+Let a held game go on	Продолжить остановленную игру
 Lifetime	Время жизни
 Light	Свет
 Light Only	Только свет
@@ -811,12 +815,16 @@ Starts slowly	Начинается медленно
 State	Состояние
 Static	Статичный
 Steepest	Самый крутой
+Step into	Войти в функцию
+Step out	Выйти из функции
+Step over	Перешагнуть вызов
 Steps	Шаги
 Stereo	Стерео
 Stiffness	Жёсткость
 Stirred air	Бурный воздух
 Stop	Стоп
 Stop listening to it	Перестать слушать
+Stop only when	Остановить, только если
 Stopped at line {}	Остановлено на строке {}
 Straight	Прямой
 Stream	Поток
@@ -877,6 +885,7 @@ There are no images in the project	В проекте нет изображени
 There are too many models with that name	Слишком много моделей с таким именем
 There is already a file with that name	Файл с таким именем уже есть
 There is no folder to keep the player in	Нет папки, где хранить проигрыватель
+There is no function {}	Функции {} нет
 There is no node to paste	Нет узла для вставки
 Thickness	Толщина
 This button is pressed	Эта кнопка нажата
@@ -949,6 +958,7 @@ User Data	Пользовательские данные
 VCenter Wide	Широко по центру по вертикали
 Value	Значение
 Vanishes	Исчезает
+Variables	Переменные
 Velocity	Скорость
 Version {}	Версия {}
 Vertical	Вертикально
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Буфер VoxelGI/SDFGI
 Wait	Ждать
 Wait time	Время ожидания
 Walks	Идёт
+Watched	Наблюдаемые
 Way out	Выход
 Web	Веб
 Web page	Веб-страница
@@ -1016,13 +1027,16 @@ a parameter name	имя параметра
 a variable name	имя переменной
 animation	анимация
 bad number	неверное число
+calls are nested too deeply	Слишком глубокая вложенность вызовов
 cannot assign to this	сюда нельзя присвоить
+division by zero	Деление на ноль
 expected `,` or a closing bracket	ожидалось `,` или закрывающая скобка
 expected an expression	ожидалось выражение
 expected the end of the statement	ожидался конец инструкции
 files	файлы
 functions can only be defined at the top level	функции можно определять только на верхнем уровне
 game	игра
+index out of range	Индекс вне диапазона
 integer is too large	целое число слишком большое
 missing `}`	пропущена `}`
 nested too deeply	слишком глубокая вложенность
@@ -1031,13 +1045,16 @@ nodes	узлов
 notes	заметки
 over	больше
 script is too large	скрипт слишком большой
+script ran too long	Скрипт выполнялся слишком долго
 string literal is too long	строковый литерал слишком длинный
 under	меньше
 unknown escape	неизвестная escape-последовательность
 unterminated string	незавершённая строка
+wrong arguments	Неверные аргументы
 yes	да
 yes, once	да, один раз
 {} has no script yet	у {} пока нет скрипта
+{} is not defined	{} не определено
 {} is not in the project	{} нет в проекте
 {} nodes picked: a change reaches all that have it	Выбрано узлов: {}. Изменение получат все, у кого есть это свойство
 {}: the file is too large	{}: файл слишком большой

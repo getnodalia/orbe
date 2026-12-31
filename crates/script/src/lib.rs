@@ -35,9 +35,11 @@ mod interp;
 mod lexer;
 mod library;
 mod parser;
+mod trace;
 
-pub use interp::{Host, Limits, NoHost, Step, Stop, Vm};
+pub use interp::{Host, Limits, NoHost, Vm};
 pub use parser::Script;
+pub use trace::{Call, Step, Stop};
 
 use std::fmt;
 

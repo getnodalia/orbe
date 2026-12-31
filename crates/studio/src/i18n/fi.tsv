@@ -62,6 +62,7 @@ Always Show	Näytä aina
 Ambient light	Ympäristövalo
 Amount	Määrä
 An app, in a zip	Sovellus zip-tiedostossa
+An expression, such as life * 2	Lauseke, esim. life * 2
 An item of a list of several is picked or left	Monivalintaluettelon kohta valitaan tai jätetään
 An item of this list is chosen	Tästä luettelosta valitaan kohde
 Anchors	Ankkurit
@@ -363,6 +364,7 @@ Fullscreen	Kokoruutu
 Function	Funktio
 Function name	Funktion nimi
 Functions	Funktiot
+Functions under way	Käynnissä olevat funktiot
 Game	Peli
 Game view	Pelinäkymä
 General	Yleiset
@@ -456,10 +458,12 @@ Left	Vasen
 Left Hand	Vasen käsi
 Left Wide	Leveä vasen
 Left edge	Vasen reuna
+Left empty, it always stops there	Tyhjänä pysähtyy aina
 Left margin	Vasen reuna
 Left to Right	Vasemmalta oikealle
 Left-to-Right	Vasemmalta oikealle
 Length	Pituus
+Let a held game go on	Päästä pysäytetty peli jatkamaan
 Lifetime	Elinikä
 Light	Valo
 Light Only	Vain valo
@@ -811,12 +815,16 @@ Starts slowly	Alkaa hitaasti
 State	Tila
 Static	Staattinen
 Steepest	Jyrkin
+Step into	Astu funktioon
+Step out	Poistu funktiosta
+Step over	Ohita kutsu
 Steps	Askeleet
 Stereo	Stereo
 Stiffness	Jäykkyys
 Stirred air	Levoton ilma
 Stop	Pysäytä
 Stop listening to it	Lopeta sen kuuntelu
+Stop only when	Pysähdy vain kun
 Stopped at line {}	Pysähtyi riville {}
 Straight	Suora
 Stream	Virta
@@ -877,6 +885,7 @@ There are no images in the project	Projektissa ei ole kuvia
 There are too many models with that name	Samalla nimellä on liian monta mallia
 There is already a file with that name	Samanniminen tiedosto on jo olemassa
 There is no folder to keep the player in	Soittimelle ei ole kansiota
+There is no function {}	Funktiota {} ei ole
 There is no node to paste	Ei solmua liitettäväksi
 Thickness	Paksuus
 This button is pressed	Tätä painiketta painetaan
@@ -949,6 +958,7 @@ User Data	Käyttäjän tiedot
 VCenter Wide	Keskitetty pystysuunnassa leveä
 Value	Arvo
 Vanishes	Katoaa
+Variables	Muuttujat
 Velocity	Nopeus
 Version {}	Versio {}
 Vertical	Pysty
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-puskuri
 Wait	Odota
 Wait time	Odotusaika
 Walks	Kävelee
+Watched	Seuratut
 Way out	Ulospääsy
 Web	Verkko
 Web page	Verkkosivu
@@ -1016,13 +1027,16 @@ a parameter name	parametrin nimi
 a variable name	muuttujan nimi
 animation	animaatio
 bad number	virheellinen luku
+calls are nested too deeply	Kutsut ovat liian syvällä sisäkkäin
 cannot assign to this	tähän ei voi sijoittaa
+division by zero	Jako nollalla
 expected `,` or a closing bracket	odotettiin `,` tai sulkevaa sulkua
 expected an expression	odotettiin lauseketta
 expected the end of the statement	odotettiin lauseen loppua
 files	tiedostot
 functions can only be defined at the top level	funktioita voi määritellä vain ylimmällä tasolla
 game	peli
+index out of range	Indeksi on alueen ulkopuolella
 integer is too large	kokonaisluku on liian suuri
 missing `}`	puuttuu `}`
 nested too deeply	liian syvälle sisennetty
@@ -1031,13 +1045,16 @@ nodes	solmua
 notes	muistiinpanot
 over	yli
 script is too large	skripti on liian suuri
+script ran too long	Skripti kesti liian kauan
 string literal is too long	merkkijonoliteraali on liian pitkä
 under	alle
 unknown escape	tuntematon escape-merkki
 unterminated string	päättymätön merkkijono
+wrong arguments	Väärät argumentit
 yes	kyllä
 yes, once	kyllä, kerran
 {} has no script yet	{}:llä ei ole vielä skriptiä
+{} is not defined	{} ei ole määritelty
 {} is not in the project	{} ei ole projektissa
 {} nodes picked: a change reaches all that have it	{} solmua valittu: muutos koskee kaikkia, joilla ominaisuus on
 {}: the file is too large	{}: tiedosto on liian suuri

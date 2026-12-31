@@ -62,6 +62,7 @@ Always Show	Vždy zobrazit
 Ambient light	Ambientní světlo
 Amount	Množství
 An app, in a zip	Aplikace v zipu
+An expression, such as life * 2	Výraz, například life * 2
 An item of a list of several is picked or left	Položka seznamu s vícenásobným výběrem se označí nebo odznačí
 An item of this list is chosen	Vybrána položka z tohoto seznamu
 Anchors	Kotvy
@@ -363,6 +364,7 @@ Fullscreen	Celá obrazovka
 Function	Funkce
 Function name	Název funkce
 Functions	Funkce
+Functions under way	Probíhající funkce
 Game	Hra
 Game view	Zobrazení hry
 General	Obecné
@@ -456,10 +458,12 @@ Left	Vlevo
 Left Hand	Levá ruka
 Left Wide	Široké vlevo
 Left edge	Levá hrana
+Left empty, it always stops there	Prázdné zastaví vždy
 Left margin	Levý okraj
 Left to Right	Zleva doprava
 Left-to-Right	Zleva doprava
 Length	Délka
+Let a held game go on	Pustit pozastavenou hru dál
 Lifetime	Životnost
 Light	Světlo
 Light Only	Pouze světlo
@@ -811,12 +815,16 @@ Starts slowly	Začíná pomalu
 State	Stav
 Static	Statické
 Steepest	Nejstrmější
+Step into	Vstoupit do funkce
+Step out	Vystoupit z funkce
+Step over	Překročit volání
 Steps	Kroky
 Stereo	Stereo
 Stiffness	Tuhost
 Stirred air	Zvířený vzduch
 Stop	Zastavit
 Stop listening to it	Přestat poslouchat
+Stop only when	Zastavit jen když
 Stopped at line {}	Zastaveno na řádku {}
 Straight	Přímka
 Stream	Proud
@@ -877,6 +885,7 @@ There are no images in the project	V projektu nejsou žádné obrázky
 There are too many models with that name	Modelů s tímto názvem je příliš mnoho
 There is already a file with that name	Soubor s tímto názvem už existuje
 There is no folder to keep the player in	Není složka, kam přehrávač uložit
+There is no function {}	Funkce {} neexistuje
 There is no node to paste	Není žádný uzel k vložení
 Thickness	Tloušťka
 This button is pressed	Toto tlačítko je stisknuto
@@ -949,6 +958,7 @@ User Data	Uživatelská data
 VCenter Wide	Svisle uprostřed široké
 Value	Hodnota
 Vanishes	Zmizí
+Variables	Proměnné
 Velocity	Rychlost
 Version {}	Verze {}
 Vertical	Svisle
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Vyrovnávací paměť VoxelGI/SDFGI
 Wait	Čekat
 Wait time	Doba čekání
 Walks	Chodí
+Watched	Sledované
 Way out	Východ
 Web	Web
 Web page	Webová stránka
@@ -1016,13 +1027,16 @@ a parameter name	název parametru
 a variable name	název proměnné
 animation	animace
 bad number	špatné číslo
+calls are nested too deeply	Volání jsou příliš hluboko vnořená
 cannot assign to this	do tohoto nelze přiřadit
+division by zero	Dělení nulou
 expected `,` or a closing bracket	očekáváno `,` nebo uzavírací závorka
 expected an expression	očekáván výraz
 expected the end of the statement	očekáván konec příkazu
 files	soubory
 functions can only be defined at the top level	funkce lze definovat pouze na nejvyšší úrovni
 game	hra
+index out of range	Index je mimo rozsah
 integer is too large	celé číslo je příliš velké
 missing `}`	chybí `}`
 nested too deeply	příliš hluboké vnoření
@@ -1031,13 +1045,16 @@ nodes	uzlů
 notes	poznámky
 over	nad
 script is too large	skript je příliš velký
+script ran too long	Skript běžel příliš dlouho
 string literal is too long	řetězcový literál je příliš dlouhý
 under	pod
 unknown escape	neznámá escape sekvence
 unterminated string	neukončený řetězec
+wrong arguments	Nesprávné argumenty
 yes	ano
 yes, once	ano, jednou
 {} has no script yet	{} zatím nemá skript
+{} is not defined	{} není definováno
 {} is not in the project	{} není v projektu
 {} nodes picked: a change reaches all that have it	Vybrané uzly: {}. Změna se projeví u všech, které vlastnost mají
 {}: the file is too large	{}: soubor je příliš velký

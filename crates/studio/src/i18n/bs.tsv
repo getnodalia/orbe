@@ -62,6 +62,7 @@ Always Show	Uvijek prikaži
 Ambient light	Ambijentalno svjetlo
 Amount	Iznos
 An app, in a zip	Aplikacija u zipu
+An expression, such as life * 2	Izraz, na primjer life * 2
 An item of a list of several is picked or left	Stavka liste s višestrukim izborom se označi ili odznači
 An item of this list is chosen	Bira se stavka s ove liste
 Anchors	Sidra
@@ -363,6 +364,7 @@ Fullscreen	Cijeli ekran
 Function	Funkcija
 Function name	Naziv funkcije
 Functions	Funkcije
+Functions under way	Funkcije u toku
 Game	Igra
 Game view	Prikaz igre
 General	Opšte
@@ -456,10 +458,12 @@ Left	Lijevo
 Left Hand	Lijeva ruka
 Left Wide	Lijevo široko
 Left edge	Lijeva ivica
+Left empty, it always stops there	Ako je prazno, uvijek staje tu
 Left margin	Lijeva margina
 Left to Right	Lijevo prema desno
 Left-to-Right	Lijevo prema desno
 Length	Dužina
+Let a held game go on	Pusti zaustavljenu igru
 Lifetime	Trajanje
 Light	Svjetlo
 Light Only	Samo svjetlo
@@ -811,12 +815,16 @@ Starts slowly	Počinje sporo
 State	Stanje
 Static	Statično
 Steepest	Najstrmije
+Step into	Uđi u funkciju
+Step out	Izađi iz funkcije
+Step over	Preskoči poziv
 Steps	Koraci
 Stereo	Stereo
 Stiffness	Krutost
 Stirred air	Uzburkan zrak
 Stop	Zaustavi
 Stop listening to it	Prestani slušati
+Stop only when	Stani samo kad
 Stopped at line {}	Zaustavljeno na redu {}
 Straight	Pravo
 Stream	Tok
@@ -877,6 +885,7 @@ There are no images in the project	U projektu nema slika
 There are too many models with that name	Previše je modela s tim nazivom
 There is already a file with that name	Datoteka s tim nazivom već postoji
 There is no folder to keep the player in	Nema mape u kojoj bi se čuvao plejer
+There is no function {}	Nema funkcije {}
 There is no node to paste	Nema čvora za lijepljenje
 Thickness	Debljina
 This button is pressed	Ovo dugme je pritisnuto
@@ -949,6 +958,7 @@ User Data	Korisnički podaci
 VCenter Wide	Centrirano vertikalno široko
 Value	Vrijednost
 Vanishes	Nestaje
+Variables	Varijable
 Velocity	Brzina
 Version {}	Verzija {}
 Vertical	Vertikalno
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI bafer
 Wait	Čekaj
 Wait time	Vrijeme čekanja
 Walks	Hoda
+Watched	Praćeno
 Way out	Izlaz
 Web	Web
 Web page	Web stranica
@@ -1016,13 +1027,16 @@ a parameter name	naziv parametra
 a variable name	naziv promjenljive
 animation	animacija
 bad number	loš broj
+calls are nested too deeply	Pozivi su preduboko ugniježđeni
 cannot assign to this	ne može se dodijeliti ovome
+division by zero	Dijeljenje nulom
 expected `,` or a closing bracket	očekivano `,` ili zatvarajuća zagrada
 expected an expression	očekivan izraz
 expected the end of the statement	očekivan kraj naredbe
 files	datoteke
 functions can only be defined at the top level	funkcije se mogu definisati samo na najvišem nivou
 game	igra
+index out of range	Indeks je izvan opsega
 integer is too large	cijeli broj je prevelik
 missing `}`	nedostaje `}`
 nested too deeply	preduboko ugniježđeno
@@ -1031,13 +1045,16 @@ nodes	čvorovi
 notes	bilješke
 over	iznad
 script is too large	skripta je prevelika
+script ran too long	Skripta je radila predugo
 string literal is too long	string literal je predugačak
 under	ispod
 unknown escape	nepoznat escape niz
 unterminated string	nezatvoren string
+wrong arguments	Pogrešni argumenti
 yes	da
 yes, once	da, jednom
 {} has no script yet	{} još nema skriptu
+{} is not defined	{} nije definisano
 {} is not in the project	{} nije u projektu
 {} nodes picked: a change reaches all that have it	Odabrano čvorova: {}. Promjena stiže do svih koji imaju to svojstvo
 {}: the file is too large	{}: datoteka je prevelika

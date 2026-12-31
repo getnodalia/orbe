@@ -15,7 +15,7 @@ pub const WEBSITE: &str = "https://getnodalia.com/orbe";
 pub const SOURCE: &str = "https://github.com/getnodalia/orbe";
 
 /// The shortcuts the editor answers to, as (keys, what they do).
-pub fn shortcuts() -> [(&'static str, &'static str); 23] {
+pub fn shortcuts() -> [(&'static str, &'static str); 28] {
     [
         ("Ctrl+O", "Open"),
         ("Ctrl+S", "Save"),
@@ -30,6 +30,11 @@ pub fn shortcuts() -> [(&'static str, &'static str); 23] {
         ("Del", "Delete"),
         ("F2", "Rename"),
         ("F5", "Play or stop"),
+        ("F8", "Let a held game go on"),
+        ("F10", "Step over"),
+        ("Shift+F10", "Previous step"),
+        ("F11", "Step into"),
+        ("Shift+F11", "Step out"),
         ("Ctrl+1", "Scene dock"),
         ("Ctrl+2", "Inspector"),
         ("Ctrl+Shift+F", "Only the view"),

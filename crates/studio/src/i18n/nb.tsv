@@ -62,6 +62,7 @@ Always Show	Vis alltid
 Ambient light	Omgivelseslys
 Amount	Mengde
 An app, in a zip	En app i en zip
+An expression, such as life * 2	Et uttrykk, f.eks. life * 2
 An item of a list of several is picked or left	Et element i en liste med flere valg velges eller velges bort
 An item of this list is chosen	Et element i denne listen velges
 Anchors	Ankre
@@ -363,6 +364,7 @@ Fullscreen	Fullskjerm
 Function	Funksjon
 Function name	Funksjonsnavn
 Functions	Funksjoner
+Functions under way	Funksjoner i gang
 Game	Spill
 Game view	Spillvisning
 General	Generelt
@@ -456,10 +458,12 @@ Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
 Left edge	Venstre kant
+Left empty, it always stops there	Tomt stopper alltid der
 Left margin	Venstre marg
 Left to Right	Venstre til høyre
 Left-to-Right	Venstre-til-høyre
 Length	Lengde
+Let a held game go on	La et stanset spill fortsette
 Lifetime	Levetid
 Light	Lys
 Light Only	Kun lys
@@ -811,12 +815,16 @@ Starts slowly	Starter langsomt
 State	Tilstand
 Static	Statisk
 Steepest	Brattest
+Step into	Gå inn i funksjonen
+Step out	Gå ut av funksjonen
+Step over	Hopp over kallet
 Steps	Steg
 Stereo	Stereo
 Stiffness	Stivhet
 Stirred air	Urolig luft
 Stop	Stopp
 Stop listening to it	Slutt å lytte til den
+Stop only when	Stopp bare når
 Stopped at line {}	Stoppet på linje {}
 Straight	Rett
 Stream	Strøm
@@ -877,6 +885,7 @@ There are no images in the project	Det er ingen bilder i prosjektet
 There are too many models with that name	Det er for mange modeller med det navnet
 There is already a file with that name	Det finnes allerede en fil med det navnet
 There is no folder to keep the player in	Det finnes ingen mappe å ha spilleren i
+There is no function {}	Funksjonen {} finnes ikke
 There is no node to paste	Det finnes ingen node å lime inn
 Thickness	Tykkelse
 This button is pressed	Denne knappen er trykket
@@ -949,6 +958,7 @@ User Data	Brukerdata
 VCenter Wide	Midten bred vertikalt
 Value	Verdi
 Vanishes	Forsvinner
+Variables	Variabler
 Velocity	Fart
 Version {}	Versjon {}
 Vertical	Vertikal
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Vent
 Wait time	Ventetid
 Walks	Går
+Watched	Overvåket
 Way out	Utgang
 Web	Nett
 Web page	Nettside
@@ -1016,13 +1027,16 @@ a parameter name	et parameternavn
 a variable name	et variabelnavn
 animation	animasjon
 bad number	ugyldig tall
+calls are nested too deeply	Kallene er nøstet for dypt
 cannot assign to this	kan ikke tilordnes til dette
+division by zero	Divisjon med null
 expected `,` or a closing bracket	forventet `,` eller en avsluttende parentes
 expected an expression	forventet et uttrykk
 expected the end of the statement	forventet slutten på setningen
 files	filer
 functions can only be defined at the top level	funksjoner kan bare defineres på øverste nivå
 game	spill
+index out of range	Indeksen er utenfor området
 integer is too large	heltallet er for stort
 missing `}`	mangler `}`
 nested too deeply	for dypt nøstet
@@ -1031,13 +1045,16 @@ nodes	noder
 notes	notater
 over	over
 script is too large	skriptet er for stort
+script ran too long	Skriptet kjørte for lenge
 string literal is too long	strengliteralen er for lang
 under	under
 unknown escape	ukjent escape-sekvens
 unterminated string	streng uten avslutning
+wrong arguments	Feil argumenter
 yes	ja
 yes, once	ja, én gang
 {} has no script yet	{} har ikke et skript ennå
+{} is not defined	{} er ikke definert
 {} is not in the project	{} er ikke i prosjektet
 {} nodes picked: a change reaches all that have it	{} noder valgt: en endring når alle som har egenskapen
 {}: the file is too large	{}: filen er for stor

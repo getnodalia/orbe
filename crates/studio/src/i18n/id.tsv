@@ -62,6 +62,7 @@ Always Show	Selalu tampilkan
 Ambient light	Cahaya ambien
 Amount	Jumlah
 An app, in a zip	Aplikasi, dalam zip
+An expression, such as life * 2	Sebuah ekspresi, misalnya life * 2
 An item of a list of several is picked or left	Butir daftar pilihan ganda dipilih atau dilepas
 An item of this list is chosen	Sebuah item dari daftar ini dipilih
 Anchors	Jangkar
@@ -363,6 +364,7 @@ Fullscreen	Layar penuh
 Function	Fungsi
 Function name	Nama fungsi
 Functions	Fungsi
+Functions under way	Fungsi yang berjalan
 Game	Game
 Game view	Tampilan game
 General	Umum
@@ -456,10 +458,12 @@ Left	Kiri
 Left Hand	Tangan kiri
 Left Wide	Kiri lebar
 Left edge	Tepi kiri
+Left empty, it always stops there	Jika kosong, selalu berhenti di sana
 Left margin	Margin kiri
 Left to Right	Kiri ke kanan
 Left-to-Right	Kiri ke kanan
 Length	Panjang
+Let a held game go on	Lanjutkan permainan yang tertahan
 Lifetime	Masa hidup
 Light	Cahaya
 Light Only	Cahaya saja
@@ -811,12 +815,16 @@ Starts slowly	Mulai perlahan
 State	Status
 Static	Statis
 Steepest	Paling curam
+Step into	Masuk ke fungsi
+Step out	Keluar dari fungsi
+Step over	Lewati pemanggilan
 Steps	Langkah
 Stereo	Stereo
 Stiffness	Kekakuan
 Stirred air	Udara bergolak
 Stop	Hentikan
 Stop listening to it	Berhenti mendengarkannya
+Stop only when	Berhenti hanya jika
 Stopped at line {}	Berhenti di baris {}
 Straight	Lurus
 Stream	Aliran
@@ -877,6 +885,7 @@ There are no images in the project	Tidak ada gambar di proyek
 There are too many models with that name	Terlalu banyak model dengan nama itu
 There is already a file with that name	Sudah ada berkas dengan nama itu
 There is no folder to keep the player in	Tidak ada folder untuk menyimpan pemutar
+There is no function {}	Tidak ada fungsi {}
 There is no node to paste	Tidak ada node untuk ditempel
 Thickness	Ketebalan
 This button is pressed	Tombol ini ditekan
@@ -949,6 +958,7 @@ User Data	Data pengguna
 VCenter Wide	Tengah vertikal lebar
 Value	Nilai
 Vanishes	Menghilang
+Variables	Variabel
 Velocity	Kecepatan
 Version {}	Versi {}
 Vertical	Vertikal
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Buffer VoxelGI/SDFGI
 Wait	Tunggu
 Wait time	Waktu tunggu
 Walks	Berjalan
+Watched	Dipantau
 Way out	Jalan keluar
 Web	Web
 Web page	Halaman web
@@ -1016,13 +1027,16 @@ a parameter name	nama parameter
 a variable name	nama variabel
 animation	animasi
 bad number	angka tidak valid
+calls are nested too deeply	Pemanggilan bersarang terlalu dalam
 cannot assign to this	tidak dapat diberi nilai
+division by zero	Pembagian dengan nol
 expected `,` or a closing bracket	diharapkan `,` atau tanda kurung tutup
 expected an expression	diharapkan sebuah ekspresi
 expected the end of the statement	diharapkan akhir pernyataan
 files	berkas
 functions can only be defined at the top level	fungsi hanya dapat didefinisikan di tingkat teratas
 game	gim
+index out of range	Indeks di luar jangkauan
 integer is too large	bilangan bulat terlalu besar
 missing `}`	`}` hilang
 nested too deeply	bersarang terlalu dalam
@@ -1031,13 +1045,16 @@ nodes	simpul
 notes	catatan
 over	lebih dari
 script is too large	skrip terlalu besar
+script ran too long	Skrip berjalan terlalu lama
 string literal is too long	literal string terlalu panjang
 under	kurang dari
 unknown escape	escape tidak dikenal
 unterminated string	string tidak ditutup
+wrong arguments	Argumen salah
 yes	ya
 yes, once	ya, sekali
 {} has no script yet	{} belum memiliki skrip
+{} is not defined	{} belum didefinisikan
 {} is not in the project	{} tidak ada di proyek
 {} nodes picked: a change reaches all that have it	{} simpul dipilih: perubahan berlaku untuk semua yang memilikinya
 {}: the file is too large	{}: berkas terlalu besar

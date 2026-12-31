@@ -2,6 +2,7 @@
 //! The tree-walking interpreter.
 
 use crate::parser::{BinOp, ClassDef, Expr, ExprKind, FnDef, Script, Stmt, StmtKind};
+use crate::trace::{Call, Step, Stop};
 use crate::ScriptError;
 use orbe_core::Variant;
 use orbe_math::{Vec2, Vec3};
@@ -58,31 +59,12 @@ impl Host for NoHost {
     }
 }
 
-/// The variables a script had when it first reached a line that asks to stop, and after each line
-/// it ran from there. The script is not held there: it goes on, and this is what it saw.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Stop {
-    /// The line reached, counted from 1.
-    pub line: u32,
-    /// The variables seen from that line, those of the function first and the script's after.
-    pub variables: Vec<(String, Variant)>,
-    /// The lines run next, as each was about to run, until the call ended.
-    pub after: Vec<Step>,
-}
-
-/// One line run after a [`Stop`].
-#[derive(Clone, Debug, PartialEq)]
-pub struct Step {
-    /// The line, counted from 1.
-    pub line: u32,
-    /// The variables seen from it.
-    pub variables: Vec<(String, Variant)>,
-}
-
-/// The most variables a [`Stop`] keeps.
+/// The most variables a [`Call`] keeps.
 const MAX_STOPPED: usize = 200;
-/// The most [`Step`]s it keeps.
+/// The most [`Step`]s a [`Stop`] keeps.
 const MAX_STEPS: usize = 200;
+/// The most functions under way that a [`Step`] keeps.
+const MAX_CALLS: usize = 32;
 /// The most of a list or of a text kept of a value seen.
 const MAX_SEEN: usize = 64;
 
@@ -98,14 +80,31 @@ fn brief(value: &Variant, depth: u32) -> Variant {
                 .map(|v| brief(v, depth + 1))
                 .collect(),
         ),
+        Variant::Dict(_) if depth >= 3 => Variant::Str("{…}".to_string()),
+        Variant::Dict(items) => Variant::Dict(
+            items
+                .iter()
+                .take(MAX_SEEN)
+                .map(|(k, v)| (k.clone(), brief(v, depth + 1)))
+                .collect(),
+        ),
         other => other.clone(),
     }
 }
 
+/// A line to stop at: always, or when an expression that may not make sense holds.
+type Breakpoint = Option<Res<Expr>>;
+
 /// A script and its global variables.
 pub struct Vm {
-    breakpoints: BTreeSet<u32>,
+    /// The lines to stop at as they were given, and what they say.
+    asked: BTreeMap<u32, String>,
+    breakpoints: BTreeMap<u32, Breakpoint>,
+    /// Whether a line that fails is told like one that asks to stop.
+    faults: bool,
     stop: Option<Stop>,
+    names: BTreeSet<String>,
+    lent: BTreeSet<String>,
     functions: BTreeMap<String, Rc<FnDef>>,
     classes: BTreeMap<String, Rc<ClassDef>>,
     body: Vec<Stmt>,
@@ -127,8 +126,12 @@ impl Vm {
             body: script.body,
             globals: Scope::new(),
             limits,
-            breakpoints: BTreeSet::new(),
+            asked: BTreeMap::new(),
+            breakpoints: BTreeMap::new(),
+            faults: false,
             stop: None,
+            names: script.names,
+            lent: script.lent,
         }
     }
 
@@ -145,12 +148,24 @@ impl Vm {
         self.with_ctx(host, |ctx| ctx.call_user(name, args, 0))
     }
 
-    /// The lines to [`Stop`] at. Replaces those of before.
-    pub fn set_breakpoints(&mut self, lines: BTreeSet<u32>) {
-        self.breakpoints = lines;
+    /// The value of an expression among the script's own variables.
+    pub(crate) fn evaluate(&mut self, e: &Expr, host: &mut dyn Host) -> Res<Variant> {
+        self.with_ctx(host, |ctx| ctx.eval(e))
     }
 
-    /// The first line of [`Vm::set_breakpoints`] reached since the last call, with what was seen.
+    /// The lines to [`Stop`] at, each with the expression that has to hold there or nothing to
+    /// stop always; with `faults`, also at one that fails. Replaces those of before.
+    pub fn watch(&mut self, lines: &BTreeMap<u32, String>, faults: bool) {
+        self.faults = faults;
+        if self.asked == *lines {
+            return;
+        }
+        self.asked = lines.clone();
+        let read = |when: &String| (!when.trim().is_empty()).then(|| Script::expression(when));
+        self.breakpoints = lines.iter().map(|(l, when)| (*l, read(when))).collect();
+    }
+
+    /// What was seen from the first line of [`Vm::watch`] reached since the last time.
     pub fn take_stop(&mut self) -> Option<Stop> {
         self.stop.take()
     }
@@ -180,11 +195,16 @@ impl Vm {
             classes: &self.classes,
             host,
             frames: vec![vec![std::mem::take(&mut self.globals)]],
+            under_way: vec![Place::default()],
             steps: 0,
             depth: 0,
             limits: self.limits,
             breakpoints: &self.breakpoints,
+            faults: self.faults,
+            judging: false,
             stop: &mut self.stop,
+            names: &self.names,
+            lent: &self.lent,
         };
         let result = f(&mut ctx);
         // Frame 0 is always the globals, whatever happened.
@@ -218,12 +238,28 @@ struct Ctx<'a> {
     host: &'a mut dyn Host,
     /// Frame 0 holds the globals; each call pushes a frame of scopes.
     frames: Vec<Vec<Scope>>,
+    /// Where each frame is.
+    under_way: Vec<Place>,
     steps: u64,
     /// Rust recursion in progress (statements and expressions), bounded by [`MAX_DEPTH`].
     depth: u32,
     limits: Limits,
-    breakpoints: &'a BTreeSet<u32>,
+    breakpoints: &'a BTreeMap<u32, Breakpoint>,
+    faults: bool,
+    /// Whether what runs is the condition of a line to stop at.
+    judging: bool,
     stop: &'a mut Option<Stop>,
+    names: &'a BTreeSet<String>,
+    lent: &'a BTreeSet<String>,
+}
+
+/// Where a function under way is.
+#[derive(Default)]
+struct Place {
+    name: String,
+    line: u32,
+    /// Whether another script lends it.
+    lent: bool,
 }
 
 /// Deepest combined nesting of statements and expressions being evaluated at once; it keeps the
@@ -348,16 +384,11 @@ impl Ctx<'_> {
         }
     }
 
-    /// The variables seen from here, the innermost first; a name hides the same one further out.
-    fn seen(&self) -> Vec<(String, Variant)> {
-        let top = self.frames.len().saturating_sub(1);
-        let local = self.frames.get(top).filter(|_| top > 0);
-        let scopes = local
-            .into_iter()
-            .flat_map(|f| f.iter().rev())
-            .chain(self.frames.first().into_iter().flat_map(|f| f.iter().rev()));
+    /// The variables of a frame, the innermost first; a name hides the same one further out.
+    fn variables(&self, frame: usize) -> Vec<(String, Variant)> {
         let mut names = BTreeSet::new();
         let mut out = Vec::new();
+        let scopes = self.frames.get(frame).into_iter().flatten().rev();
         for (name, value) in scopes.flat_map(|s| s.iter()) {
             if out.len() >= MAX_STOPPED {
                 break;
@@ -367,6 +398,108 @@ impl Ctx<'_> {
             }
         }
         out
+    }
+
+    /// All that is known here.
+    fn seen(&mut self) -> Step {
+        let depth = self.under_way.len().saturating_sub(1);
+        let kept = (1..=depth).rev().take(MAX_CALLS).chain([0]);
+        let calls: Vec<Call> = kept
+            .filter_map(|i| {
+                let place = self.under_way.get(i)?;
+                Some(Call {
+                    name: place.name.clone(),
+                    line: place.line,
+                    own: !place.lent,
+                    variables: self.variables(i),
+                })
+            })
+            .collect();
+        let known = |name: &str| {
+            let of = |c: &Call| c.variables.iter().any(|(n, _)| n == name);
+            calls.first().is_some_and(of) || calls.last().is_some_and(of)
+        };
+        let mut properties = Vec::new();
+        for name in self.names.iter().filter(|n| !known(n)).take(MAX_STOPPED) {
+            if let Some(value) = self.host.property(name) {
+                properties.push((name.clone(), brief(&value, 0)));
+            }
+        }
+        Step {
+            calls,
+            depth,
+            properties,
+        }
+    }
+
+    /// Keeps what is known at `line`, when it asks to stop or something did before it.
+    fn trace(&mut self, line: u32) {
+        let mut lent = false;
+        if let Some(place) = self.under_way.last_mut() {
+            place.line = line;
+            lent = place.lent;
+        }
+        if self.judging {
+            return;
+        }
+        let Some(kept) = self.stop.as_ref().map(|s| s.steps.len()) else {
+            if !lent {
+                self.reach(line);
+            }
+            return;
+        };
+        if kept < MAX_STEPS {
+            let step = self.seen();
+            if let Some(stop) = self.stop.as_mut() {
+                stop.steps.push(step);
+            }
+        }
+    }
+
+    /// Stops at `line` when it asks to and what it says holds, or makes no sense.
+    fn reach(&mut self, line: u32) {
+        let breakpoints = self.breakpoints;
+        let error = match breakpoints.get(&line) {
+            None => return,
+            Some(None) => None,
+            Some(Some(Err(e))) => Some(e.message.clone()),
+            Some(Some(Ok(when))) => {
+                self.judging = true;
+                let holds = self.eval(when);
+                self.judging = false;
+                match holds {
+                    Ok(v) if truthy(&v) => None,
+                    Ok(_) => return,
+                    Err(e) => Some(e.message),
+                }
+            }
+        };
+        let steps = vec![self.seen()];
+        *self.stop = Some(Stop { steps, error });
+    }
+
+    /// Keeps that the statement under way failed.
+    fn fail(&mut self, error: &ScriptError) {
+        if !self.faults || self.judging {
+            return;
+        }
+        let last = self.seen();
+        match self.stop.as_mut() {
+            // The statements around it fail with it.
+            Some(stop) if stop.error.is_some() => {}
+            Some(stop) => {
+                stop.error = Some(error.message.clone());
+                if stop.steps.last() != Some(&last) {
+                    stop.steps.push(last);
+                }
+            }
+            None => {
+                *self.stop = Some(Stop {
+                    steps: vec![last],
+                    error: Some(error.message.clone()),
+                });
+            }
+        }
     }
 
     // ---- statements ----
@@ -397,31 +530,15 @@ impl Ctx<'_> {
         self.enter(s.line)?;
         let r = self.exec_inner(s);
         self.depth -= 1;
+        if let Err(e) = &r {
+            self.fail(e);
+        }
         r
     }
 
     fn exec_inner(&mut self, s: &Stmt) -> Res<Flow> {
         self.step(s.line)?;
-        let kept = self.stop.as_ref().map(|stop| stop.after.len());
-        match kept {
-            None if self.breakpoints.contains(&s.line) => {
-                *self.stop = Some(Stop {
-                    line: s.line,
-                    variables: self.seen(),
-                    after: Vec::new(),
-                });
-            }
-            Some(kept) if kept < MAX_STEPS => {
-                let step = Step {
-                    line: s.line,
-                    variables: self.seen(),
-                };
-                if let Some(stop) = self.stop.as_mut() {
-                    stop.after.push(step);
-                }
-            }
-            _ => {}
-        }
+        self.trace(s.line);
         match &s.kind {
             StmtKind::Let(name, e) => {
                 let v = self.eval(e)?;
@@ -655,13 +772,14 @@ impl Ctx<'_> {
             .get(name)
             .cloned()
             .ok_or_else(|| ScriptError::new(line, format!("unknown function `{name}`")))?;
-        self.invoke(name, &def, None, args, line).map(|(v, _)| v)
+        self.invoke((name, ""), &def, None, args, line)
+            .map(|(v, _)| v)
     }
 
-    /// Runs `def` with `args`, and with `self` when it is a method, which comes back as it ends.
+    /// Runs `def`, by its name and that of its class, with `args`, and with `self` when it is a method, which comes back as it ends.
     fn invoke(
         &mut self,
-        name: &str,
+        (name, class): (&str, &str),
         def: &FnDef,
         this: Option<Variant>,
         args: &[Variant],
@@ -690,6 +808,15 @@ impl Ctx<'_> {
             scope.insert(p.clone(), a.clone());
         }
         self.frames.push(vec![scope]);
+        self.under_way.push(Place {
+            name: if class.is_empty() {
+                name.to_string()
+            } else {
+                format!("{class}.{name}")
+            },
+            line,
+            lent: self.lent.contains(class),
+        });
         let depth = self.frames.len();
         let r = self.exec_block_in_place(&def.body);
         let this = self
@@ -699,6 +826,7 @@ impl Ctx<'_> {
             .filter(|_| method)
             .and_then(|s| s.remove("self"));
         self.frames.truncate(depth - 1);
+        self.under_way.truncate(depth - 1);
         match r? {
             Flow::Return(v) => Ok((v, this)),
             _ => Ok((Variant::Nil, this)),
@@ -745,7 +873,7 @@ impl Ctx<'_> {
         let object = Variant::Dict(object);
         match self.method_of(class, "init", line)? {
             Some(init) => {
-                let (_, made) = self.invoke(class, &init, Some(object), args, line)?;
+                let (_, made) = self.invoke(("init", class), &init, Some(object), args, line)?;
                 Ok(made.unwrap_or(Variant::Nil))
             }
             None if args.is_empty() => Ok(object),
@@ -803,7 +931,7 @@ impl Ctx<'_> {
             ));
         };
         let args = self.values(args)?;
-        let (out, this) = self.invoke(name, &def, Some(object), &args, line)?;
+        let (out, this) = self.invoke((name, &class), &def, Some(object), &args, line)?;
         if let (Some(variable), Some(this)) = (variable, this) {
             self.assign(variable, &indices, None, this, line)?;
         }

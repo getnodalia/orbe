@@ -62,6 +62,7 @@ Always Show	Завжди показувати
 Ambient light	Фонове світло
 Amount	Кількість
 An app, in a zip	Застосунок у zip
+An expression, such as life * 2	Вираз, наприклад life * 2
 An item of a list of several is picked or left	Пункт списку з множинним вибором позначається або знімається
 An item of this list is chosen	Обирається один елемент цього списку
 Anchors	Якорі
@@ -363,6 +364,7 @@ Fullscreen	Повноекранний
 Function	Функція
 Function name	Назва функції
 Functions	Функції
+Functions under way	Виконувані функції
 Game	Гра
 Game view	Вигляд гри
 General	Загальні
@@ -456,10 +458,12 @@ Left	Ліворуч
 Left Hand	Ліва рука
 Left Wide	Ліворуч, широко
 Left edge	Лівий край
+Left empty, it always stops there	Порожнє завжди зупиняє тут
 Left margin	Ліве поле
 Left to Right	Зліва направо
 Left-to-Right	Зліва направо
 Length	Довжина
+Let a held game go on	Продовжити зупинену гру
 Lifetime	Час життя
 Light	Світло
 Light Only	Лише світло
@@ -811,12 +815,16 @@ Starts slowly	Починається повільно
 State	Стан
 Static	Статичний
 Steepest	Найкрутіший
+Step into	Увійти у функцію
+Step out	Вийти з функції
+Step over	Переступити виклик
 Steps	Кроки
 Stereo	Стерео
 Stiffness	Жорсткість
 Stirred air	Бурхливе повітря
 Stop	Стоп
 Stop listening to it	Припинити слухати
+Stop only when	Зупиняти, лише якщо
 Stopped at line {}	Зупинено на рядку {}
 Straight	Прямий
 Stream	Потік
@@ -877,6 +885,7 @@ There are no images in the project	У проєкті немає зображен
 There are too many models with that name	Забагато моделей із такою назвою
 There is already a file with that name	Файл із такою назвою вже є
 There is no folder to keep the player in	Немає теки, де зберігати програвач
+There is no function {}	Функції {} немає
 There is no node to paste	Немає вузла для вставлення
 Thickness	Товщина
 This button is pressed	Цю кнопку натиснуто
@@ -949,6 +958,7 @@ User Data	Користувацькі дані
 VCenter Wide	По центру вертикально, широко
 Value	Значення
 Vanishes	Зникає
+Variables	Змінні
 Velocity	Швидкість
 Version {}	Версія {}
 Vertical	Вертикально
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Буфер VoxelGI/SDFGI
 Wait	Очікувати
 Wait time	Час очікування
 Walks	Ходить
+Watched	Спостережувані
 Way out	Вихід
 Web	Веб
 Web page	Вебсторінка
@@ -1016,13 +1027,16 @@ a parameter name	назву параметра
 a variable name	назву змінної
 animation	анімація
 bad number	хибне число
+calls are nested too deeply	Виклики вкладено надто глибоко
 cannot assign to this	сюди не можна присвоїти
+division by zero	Ділення на нуль
 expected `,` or a closing bracket	очікувалося `,` або закриваюча дужка
 expected an expression	очікувався вираз
 expected the end of the statement	очікувався кінець інструкції
 files	файли
 functions can only be defined at the top level	функції можна визначати лише на верхньому рівні
 game	гра
+index out of range	Індекс поза межами
 integer is too large	ціле число завелике
 missing `}`	бракує `}`
 nested too deeply	занадто глибоке вкладення
@@ -1031,13 +1045,16 @@ nodes	вузлів
 notes	нотатки
 over	більше
 script is too large	скрипт завеликий
+script ran too long	Скрипт виконувався надто довго
 string literal is too long	рядковий літерал задовгий
 under	менше
 unknown escape	невідома escape-послідовність
 unterminated string	незавершений рядок
+wrong arguments	Неправильні аргументи
 yes	так
 yes, once	так, один раз
 {} has no script yet	{} ще не має скрипта
+{} is not defined	{} не визначено
 {} is not in the project	{} немає в проєкті
 {} nodes picked: a change reaches all that have it	Вибрано вузлів: {}. Зміну отримають усі, хто має цю властивість
 {}: the file is too large	{}: файл завеликий

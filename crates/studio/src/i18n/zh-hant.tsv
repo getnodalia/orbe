@@ -62,6 +62,7 @@ Always Show	總是顯示
 Ambient light	環境光
 Amount	數量
 An app, in a zip	zip 中的應用程式
+An expression, such as life * 2	運算式，例如 life * 2
 An item of a list of several is picked or left	多選清單中的項目被選取或取消
 An item of this list is chosen	從此清單中隨機選取一項
 Anchors	錨點
@@ -363,6 +364,7 @@ Fullscreen	全螢幕
 Function	函式
 Function name	函式名稱
 Functions	函式
+Functions under way	正在執行的函式
 Game	遊戲
 Game view	遊戲檢視
 General	一般
@@ -456,10 +458,12 @@ Left	左
 Left Hand	左手
 Left Wide	左側，寬
 Left edge	左緣
+Left empty, it always stops there	留空則一律在此停止
 Left margin	左邊界
 Left to Right	由左至右
 Left-to-Right	由左至右
 Length	長度
+Let a held game go on	讓停住的遊戲繼續
 Lifetime	生命週期
 Light	光源
 Light Only	僅光源
@@ -811,12 +815,16 @@ Starts slowly	緩慢開始
 State	狀態
 Static	靜態
 Steepest	最陡
+Step into	進入函式
+Step out	跳出函式
+Step over	跳過呼叫
 Steps	步數
 Stereo	立體聲
 Stiffness	剛性
 Stirred air	擾動的空氣
 Stop	停止
 Stop listening to it	停止監聽
+Stop only when	僅在此時停止
 Stopped at line {}	停在第 {} 行
 Straight	直線
 Stream	串流
@@ -877,6 +885,7 @@ There are no images in the project	專案中沒有圖像
 There are too many models with that name	同名模型太多
 There is already a file with that name	已有同名檔案
 There is no folder to keep the player in	沒有存放播放器的資料夾
+There is no function {}	沒有函式 {}
 There is no node to paste	沒有可貼上的節點
 Thickness	厚度
 This button is pressed	此按鈕已按下
@@ -949,6 +958,7 @@ User Data	使用者資料
 VCenter Wide	垂直置中，寬
 Value	數值
 Vanishes	消失
+Variables	變數
 Velocity	速度
 Version {}	版本 {}
 Vertical	垂直
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI 緩衝區
 Wait	等待
 Wait time	等待時間
 Walks	行走
+Watched	監看
 Way out	出口
 Web	網頁
 Web page	網頁
@@ -1016,13 +1027,16 @@ a parameter name	參數名稱
 a variable name	變數名稱
 animation	動畫
 bad number	無效的數字
+calls are nested too deeply	呼叫巢狀過深
 cannot assign to this	無法指派到這裡
+division by zero	除以零
 expected `,` or a closing bracket	預期 `,` 或右括號
 expected an expression	預期運算式
 expected the end of the statement	預期陳述式結尾
 files	檔案
 functions can only be defined at the top level	函式只能在最上層定義
 game	遊戲
+index out of range	索引超出範圍
 integer is too large	整數太大
 missing `}`	缺少 `}`
 nested too deeply	巢狀層級過深
@@ -1031,13 +1045,16 @@ nodes	節點
 notes	備註
 over	大於
 script is too large	腳本太大
+script ran too long	指令碼執行過久
 string literal is too long	字串常值太長
 under	小於
 unknown escape	未知的跳脫序列
 unterminated string	字串未結束
+wrong arguments	引數錯誤
 yes	是
 yes, once	是，一次
 {} has no script yet	{} 尚無腳本
+{} is not defined	{} 未定義
 {} is not in the project	{} 不在專案中
 {} nodes picked: a change reaches all that have it	已選擇 {} 個節點：變更會套用到所有具有該屬性的節點
 {}: the file is too large	{}：檔案太大

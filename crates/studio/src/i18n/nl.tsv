@@ -62,6 +62,7 @@ Always Show	Altijd tonen
 Ambient light	Omgevingslicht
 Amount	Hoeveelheid
 An app, in a zip	Een app, in een zip
+An expression, such as life * 2	Een expressie, zoals life * 2
 An item of a list of several is picked or left	Een item van een meervoudige lijst wordt gekozen of losgelaten
 An item of this list is chosen	Een item uit deze lijst wordt gekozen
 Anchors	Ankers
@@ -363,6 +364,7 @@ Fullscreen	Volledig scherm
 Function	Functie
 Function name	Functienaam
 Functions	Functies
+Functions under way	Lopende functies
 Game	Spel
 Game view	Spelweergave
 General	Algemeen
@@ -456,10 +458,12 @@ Left	Links
 Left Hand	Linkerhand
 Left Wide	Links breed
 Left edge	Linkerrand
+Left empty, it always stops there	Leeg stopt het daar altijd
 Left margin	Linkermarge
 Left to Right	Links naar rechts
 Left-to-Right	Links-naar-rechts
 Length	Lengte
+Let a held game go on	Een stilgezet spel laten doorgaan
 Lifetime	Levensduur
 Light	Licht
 Light Only	Alleen licht
@@ -811,12 +815,16 @@ Starts slowly	Start langzaam
 State	Toestand
 Static	Statisch
 Steepest	Steilst
+Step into	De functie in
+Step out	De functie uit
+Step over	Aanroep overslaan
 Steps	Stappen
 Stereo	Stereo
 Stiffness	Stijfheid
 Stirred air	Woelige lucht
 Stop	Stoppen
 Stop listening to it	Stop met luisteren ernaar
+Stop only when	Alleen stoppen als
 Stopped at line {}	Gestopt bij regel {}
 Straight	Recht
 Stream	Stroom
@@ -877,6 +885,7 @@ There are no images in the project	Er zijn geen afbeeldingen in het project
 There are too many models with that name	Er zijn te veel modellen met die naam
 There is already a file with that name	Er bestaat al een bestand met die naam
 There is no folder to keep the player in	Er is geen map om de speler in te bewaren
+There is no function {}	De functie {} bestaat niet
 There is no node to paste	Er is geen node om te plakken
 Thickness	Dikte
 This button is pressed	Deze knop is ingedrukt
@@ -949,6 +958,7 @@ User Data	Gebruikersgegevens
 VCenter Wide	Midden breed verticaal
 Value	Waarde
 Vanishes	Verdwijnt
+Variables	Variabelen
 Velocity	Snelheid
 Version {}	Versie {}
 Vertical	Verticaal
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI-buffer
 Wait	Wachten
 Wait time	Wachttijd
 Walks	Loopt
+Watched	Gevolgd
 Way out	Uitweg
 Web	Web
 Web page	Webpagina
@@ -1016,13 +1027,16 @@ a parameter name	een parameternaam
 a variable name	een variabelenaam
 animation	animatie
 bad number	ongeldig getal
+calls are nested too deeply	De aanroepen zijn te diep genest
 cannot assign to this	kan hieraan niet toewijzen
+division by zero	Deling door nul
 expected `,` or a closing bracket	verwacht `,` of een sluithaakje
 expected an expression	verwacht een expressie
 expected the end of the statement	verwacht het einde van de instructie
 files	bestanden
 functions can only be defined at the top level	functies kunnen alleen op het hoogste niveau worden gedefinieerd
 game	spel
+index out of range	Index buiten bereik
 integer is too large	geheel getal is te groot
 missing `}`	ontbrekende `}`
 nested too deeply	te diep genest
@@ -1031,13 +1045,16 @@ nodes	knooppunten
 notes	notities
 over	meer dan
 script is too large	script is te groot
+script ran too long	Het script duurde te lang
 string literal is too long	stringliteral is te lang
 under	minder dan
 unknown escape	onbekende escape
 unterminated string	niet-afgesloten string
+wrong arguments	Verkeerde argumenten
 yes	ja
 yes, once	ja, één keer
 {} has no script yet	{} heeft nog geen script
+{} is not defined	{} is niet gedefinieerd
 {} is not in the project	{} zit niet in het project
 {} nodes picked: a change reaches all that have it	{} knopen gekozen: een wijziging bereikt alle die het hebben
 {}: the file is too large	{}: het bestand is te groot

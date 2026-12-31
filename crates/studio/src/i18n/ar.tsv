@@ -62,6 +62,7 @@ Always Show	عرض دائمًا
 Ambient light	الإضاءة المحيطة
 Amount	المقدار
 An app, in a zip	تطبيق داخل ملف zip
+An expression, such as life * 2	تعبير، مثل life * 2
 An item of a list of several is picked or left	يُحدَّد عنصر في قائمة متعددة أو يُلغى تحديده
 An item of this list is chosen	يُختار عنصر من هذه القائمة
 Anchors	المراسي
@@ -363,6 +364,7 @@ Fullscreen	ملء الشاشة
 Function	الدالة
 Function name	اسم الدالة
 Functions	الدوال
+Functions under way	الدوال الجارية
 Game	اللعبة
 Game view	عرض اللعبة
 General	عام
@@ -456,10 +458,12 @@ Left	يسار
 Left Hand	اليد اليسرى
 Left Wide	يسار عريض
 Left edge	الحافة اليسرى
+Left empty, it always stops there	إن تُرك فارغًا يتوقف هناك دائمًا
 Left margin	الهامش الأيسر
 Left to Right	من اليسار إلى اليمين
 Left-to-Right	من اليسار إلى اليمين
 Length	الطول
+Let a held game go on	دع اللعبة الموقوفة تتابع
 Lifetime	مدة الحياة
 Light	ضوء
 Light Only	الضوء فقط
@@ -811,12 +815,16 @@ Starts slowly	يبدأ ببطء
 State	حالة
 Static	ثابت
 Steepest	الأشد انحدارًا
+Step into	ادخل الدالة
+Step out	اخرج من الدالة
+Step over	تخطَّ الاستدعاء
 Steps	الخطوات
 Stereo	ستيريو
 Stiffness	الصلابة
 Stirred air	هواء مضطرب
 Stop	إيقاف
 Stop listening to it	إيقاف الاستماع إليها
+Stop only when	توقَّف فقط عندما
 Stopped at line {}	توقف عند السطر {}
 Straight	مستقيم
 Stream	تيار
@@ -877,6 +885,7 @@ There are no images in the project	لا توجد صور في المشروع
 There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
 There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
 There is no folder to keep the player in	لا يوجد مجلد لحفظ المشغّل
+There is no function {}	لا توجد دالة {}
 There is no node to paste	لا توجد عقدة للصق
 Thickness	السُمك
 This button is pressed	يُضغط هذا الزر
@@ -949,6 +958,7 @@ User Data	بيانات المستخدم
 VCenter Wide	منتصف عمودي عريض
 Value	القيمة
 Vanishes	تختفي
+Variables	المتغيرات
 Velocity	السرعة الموجّهة
 Version {}	الإصدار {}
 Vertical	عمودي
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	مخزن VoxelGI/SDFGI
 Wait	انتظار
 Wait time	وقت الانتظار
 Walks	يمشي
+Watched	تحت المراقبة
 Way out	المخرج
 Web	الويب
 Web page	صفحة ويب
@@ -1016,13 +1027,16 @@ a parameter name	اسم معامل
 a variable name	اسم متغير
 animation	حركة
 bad number	رقم غير صالح
+calls are nested too deeply	الاستدعاءات متداخلة أكثر من اللازم
 cannot assign to this	لا يمكن الإسناد إلى هذا
+division by zero	قسمة على صفر
 expected `,` or a closing bracket	متوقع `,` أو قوس إغلاق
 expected an expression	متوقع تعبير
 expected the end of the statement	متوقع نهاية العبارة
 files	ملفات
 functions can only be defined at the top level	لا يمكن تعريف الدوال إلا في المستوى الأعلى
 game	اللعبة
+index out of range	الفهرس خارج النطاق
 integer is too large	العدد الصحيح كبير جدًا
 missing `}`	`}` مفقود
 nested too deeply	متداخل بعمق زائد
@@ -1031,13 +1045,16 @@ nodes	عقد
 notes	ملاحظات
 over	أكثر من
 script is too large	السكربت كبير جدًا
+script ran too long	عمل النص البرمجي أطول من اللازم
 string literal is too long	النص الحرفي طويل جدًا
 under	أقل من
 unknown escape	تسلسل هروب غير معروف
 unterminated string	نص غير مغلق
+wrong arguments	وسائط غير صحيحة
 yes	نعم
 yes, once	نعم، مرة واحدة
 {} has no script yet	{} ليس لديه سكربت بعد
+{} is not defined	{} غير معرَّف
 {} is not in the project	{} غير موجود في المشروع
 {} nodes picked: a change reaches all that have it	{} عقد محددة: يصل التغيير إلى كل ما يملك الخاصية
 {}: the file is too large	{}: الملف كبير جدًا

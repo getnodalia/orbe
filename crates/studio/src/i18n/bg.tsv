@@ -62,6 +62,7 @@ Always Show	Винаги показвай
 Ambient light	Амбиентна светлина
 Amount	Количество
 An app, in a zip	Приложение в zip
+An expression, such as life * 2	Израз, например life * 2
 An item of a list of several is picked or left	Елемент от списък с множествен избор се маркира или отмаркира
 An item of this list is chosen	Избира се елемент от този списък
 Anchors	Котви
@@ -363,6 +364,7 @@ Fullscreen	Цял екран
 Function	Функция
 Function name	Име на функция
 Functions	Функции
+Functions under way	Изпълнявани функции
 Game	Игра
 Game view	Изглед на играта
 General	Общи
@@ -456,10 +458,12 @@ Left	Ляво
 Left Hand	Лява ръка
 Left Wide	Широко вляво
 Left edge	Лев ръб
+Left empty, it always stops there	Ако е празно, спира винаги там
 Left margin	Ляво поле
 Left to Right	Отляво надясно
 Left-to-Right	Отляво надясно
 Length	Дължина
+Let a held game go on	Пусни спряната игра
 Lifetime	Продължителност
 Light	Светлина
 Light Only	Само светлина
@@ -811,12 +815,16 @@ Starts slowly	Започва бавно
 State	Състояние
 Static	Статичен
 Steepest	Най-стръмен
+Step into	Влез във функцията
+Step out	Излез от функцията
+Step over	Прескочи извикването
 Steps	Стъпки
 Stereo	Стерео
 Stiffness	Твърдост
 Stirred air	Развълнуван въздух
 Stop	Спри
 Stop listening to it	Спри да го слушаш
+Stop only when	Спри само когато
 Stopped at line {}	Спряно на ред {}
 Straight	Направо
 Stream	Поток
@@ -877,6 +885,7 @@ There are no images in the project	В проекта няма изображен
 There are too many models with that name	Има твърде много модели с това име
 There is already a file with that name	Вече има файл с това име
 There is no folder to keep the player in	Няма папка, в която да се пази плейърът
+There is no function {}	Няма функция {}
 There is no node to paste	Няма възел за поставяне
 Thickness	Дебелина
 This button is pressed	Този бутон е натиснат
@@ -949,6 +958,7 @@ User Data	Потребителски данни
 VCenter Wide	Централно вертикално широко
 Value	Стойност
 Vanishes	Изчезва
+Variables	Променливи
 Velocity	Скорост
 Version {}	Версия {}
 Vertical	Вертикално
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	Буфер на VoxelGI/SDFGI
 Wait	Изчакай
 Wait time	Време на изчакване
 Walks	Ходи
+Watched	Наблюдавани
 Way out	Изход
 Web	Уеб
 Web page	Уеб страница
@@ -1016,13 +1027,16 @@ a parameter name	име на параметър
 a variable name	име на променлива
 animation	анимация
 bad number	неправилно число
+calls are nested too deeply	Извикванията са вложени твърде дълбоко
 cannot assign to this	не може да се присвоява на това
+division by zero	Деление на нула
 expected `,` or a closing bracket	очаква се `,` или затваряща скоба
 expected an expression	очаква се израз
 expected the end of the statement	очаква се край на оператора
 files	файлове
 functions can only be defined at the top level	функции могат да се дефинират само на най-горното ниво
 game	игра
+index out of range	Индексът е извън обхвата
 integer is too large	цялото число е твърде голямо
 missing `}`	липсва `}`
 nested too deeply	твърде дълбоко вложено
@@ -1031,13 +1045,16 @@ nodes	възли
 notes	бележки
 over	над
 script is too large	скриптът е твърде голям
+script ran too long	Скриптът работи твърде дълго
 string literal is too long	низовият литерал е твърде дълъг
 under	под
 unknown escape	неизвестна escape последователност
 unterminated string	незатворен низ
+wrong arguments	Грешни аргументи
 yes	да
 yes, once	да, веднъж
 {} has no script yet	{} още няма скрипт
+{} is not defined	{} не е дефинирано
 {} is not in the project	{} не е в проекта
 {} nodes picked: a change reaches all that have it	Избрани възли: {}. Промяната стига до всички, които имат свойството
 {}: the file is too large	{}: файлът е твърде голям

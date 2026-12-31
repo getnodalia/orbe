@@ -62,6 +62,7 @@ Always Show	Her zaman göster
 Ambient light	Ortam ışığı
 Amount	Miktar
 An app, in a zip	Zip içinde bir uygulama
+An expression, such as life * 2	Bir ifade, örneğin life * 2
 An item of a list of several is picked or left	Çoklu listenin bir öğesi seçilir ya da bırakılır
 An item of this list is chosen	Bu listedeki bir öğe seçilir
 Anchors	Çapalar
@@ -363,6 +364,7 @@ Fullscreen	Tam ekran
 Function	İşlev
 Function name	İşlev adı
 Functions	İşlevler
+Functions under way	Süren fonksiyonlar
 Game	Oyun
 Game view	Oyun görünümü
 General	Genel
@@ -456,10 +458,12 @@ Left	Sol
 Left Hand	Sol el
 Left Wide	Sol geniş
 Left edge	Sol kenar
+Left empty, it always stops there	Boşsa orada her zaman durur
 Left margin	Sol kenar boşluğu
 Left to Right	Soldan sağa
 Left-to-Right	Soldan sağa
 Length	Uzunluk
+Let a held game go on	Durdurulan oyunu sürdür
 Lifetime	Ömür
 Light	Işık
 Light Only	Yalnızca ışık
@@ -811,12 +815,16 @@ Starts slowly	Yavaş başlar
 State	Durum
 Static	Durağan
 Steepest	En dik
+Step into	Fonksiyona gir
+Step out	Fonksiyondan çık
+Step over	Çağrıyı atla
 Steps	Adımlar
 Stereo	Stereo
 Stiffness	Sertlik
 Stirred air	Çalkantılı hava
 Stop	Durdur
 Stop listening to it	Dinlemeyi bırak
+Stop only when	Yalnızca şu durumda dur
 Stopped at line {}	{}. satırda durduruldu
 Straight	Düz
 Stream	Akış
@@ -877,6 +885,7 @@ There are no images in the project	Projede görüntü yok
 There are too many models with that name	Bu adla çok fazla model var
 There is already a file with that name	Bu adla zaten bir dosya var
 There is no folder to keep the player in	Oynatıcının tutulacağı bir klasör yok
+There is no function {}	{} fonksiyonu yok
 There is no node to paste	Yapıştırılacak düğüm yok
 Thickness	Kalınlık
 This button is pressed	Bu düğmeye basıldı
@@ -949,6 +958,7 @@ User Data	Kullanıcı verisi
 VCenter Wide	Dikeyde ortada, geniş
 Value	Değer
 Vanishes	Kaybolur
+Variables	Değişkenler
 Velocity	Hız
 Version {}	Sürüm {}
 Vertical	Dikey
@@ -966,6 +976,7 @@ VoxelGI/SDFGI Buffer	VoxelGI/SDFGI Arabelleği
 Wait	Bekle
 Wait time	Bekleme süresi
 Walks	Yürür
+Watched	İzlenenler
 Way out	Çıkış
 Web	Web
 Web page	Web sayfası
@@ -1016,13 +1027,16 @@ a parameter name	bir parametre adı
 a variable name	bir değişken adı
 animation	animasyon
 bad number	hatalı sayı
+calls are nested too deeply	Çağrılar çok derin iç içe
 cannot assign to this	buraya atanamaz
+division by zero	Sıfıra bölme
 expected `,` or a closing bracket	`,` veya kapatan bir parantez bekleniyordu
 expected an expression	bir ifade bekleniyordu
 expected the end of the statement	deyimin sonu bekleniyordu
 files	dosyalar
 functions can only be defined at the top level	işlevler yalnızca en üst düzeyde tanımlanabilir
 game	oyun
+index out of range	Dizin aralık dışında
 integer is too large	tam sayı çok büyük
 missing `}`	`}` eksik
 nested too deeply	çok derin iç içe
@@ -1031,13 +1045,16 @@ nodes	düğüm
 notes	notlar
 over	üstünde
 script is too large	betik çok büyük
+script ran too long	Betik çok uzun sürdü
 string literal is too long	dize sabiti çok uzun
 under	altında
 unknown escape	bilinmeyen kaçış dizisi
 unterminated string	sonlandırılmamış dize
+wrong arguments	Yanlış argümanlar
 yes	evet
 yes, once	evet, bir kez
 {} has no script yet	{} henüz bir betiğe sahip değil
+{} is not defined	{} tanımlı değil
 {} is not in the project	{} projede değil
 {} nodes picked: a change reaches all that have it	{} düğüm seçildi: değişiklik bu özelliği olan hepsine ulaşır
 {}: the file is too large	{}: dosya çok büyük
