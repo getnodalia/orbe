@@ -256,7 +256,7 @@ Double-click to open	ダブルクリックで開く
 Drag	ドラッグ
 Drag Center	中心をドラッグ
 Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ドラッグで回転、スクロールでズーム
-Drag to turn, Shift-drag to slide, scroll to zoom	ドラッグで回転、Shift＋ドラッグで移動、スクロールでズーム
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
 Drags up and down	上下にドラッグ
 Dual Paraboloid	デュアル放物面
@@ -463,6 +463,7 @@ Listen to a signal of a node	ノードのシグナルを受け取る
 Loading banner	読み込み中のバナー
 Local Billboard	ローカルビルボード
 Logarithmic	対数
+Look at what is picked	選んだものを見る
 Looks at	注視先
 Loop	ループ
 Low	低
@@ -603,6 +604,8 @@ Phone	電話
 Physics	物理
 Pick a node in the scene or in the view	シーンまたはビューでノードを選択
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	状態か矢印を選んでください。状態の点から別の状態へドラッグするとつながります。
+Pick one more	もう一つ選ぶ
+Pick with a box in 3D	3D で枠を引いて選ぶ
 Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	ナビゲーションエージェントが到着す
 The nodes inside a node	ノードの中にあるノード
 The nodes of a group	グループのノード
 The numbers of the other players	他のプレイヤーの番号
+The picked nodes differ here	選んだノードで値が異なります
 The player is missing: {}	プレーヤーが見つかりません: {}
 The project file keeps its name	プロジェクトファイルは名前を維持する
 The project file stays where it is	プロジェクトファイルはその場所に残る
@@ -994,5 +998,5 @@ unterminated string	文字列が閉じられていません
 yes	はい
 yes, once	はい、一度だけ
 {} has no script yet	{} にはまだスクリプトがありません
-{} nodes picked: changes go to those of this class	{} 個のノードを選択中: 変更はこのクラスのノードに適用されます
+{} nodes picked: a change reaches all that have it	{} 個のノードを選択中：変更は同じ項目を持つすべてに反映されます
 {}: the file is too large	{}: ファイルが大きすぎます

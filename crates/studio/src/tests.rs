@@ -2099,3 +2099,41 @@ fn particles_move_in_the_view_and_the_scene_does_not_change() {
     let h = s.editor.selection().unwrap();
     assert!(s.editor.tree().property(h, "emitter_time").is_none());
 }
+
+#[test]
+fn a_change_in_the_inspector_reaches_every_picked_node_that_has_it() {
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    let mut add = |kind| {
+        s.apply(Action::Select(root));
+        s.apply(Action::Add(kind));
+        s.editor.selection().unwrap()
+    };
+    let (a, b, plain) = (add("Sprite2D"), add("ColorRect"), add("Node"));
+    let at = |x, y| Variant::Vec2(orbe_math::Vec2::new(x, y));
+    s.editor.set_property(a, "position", at(3.0, 4.0)).unwrap();
+    s.editor
+        .set_property(b, "position", at(30.0, 40.0))
+        .unwrap();
+    s.apply(Action::Select(b));
+    s.apply(Action::Toggle(plain));
+    s.apply(Action::Toggle(a));
+    assert_eq!(s.editor.selected_count(), 3);
+    assert_eq!(s.editor.selection(), Some(a));
+    frame(&ctx, &mut s);
+    s.apply(Action::SetValue("position".into(), at(3.0, 9.0)));
+    frame(&ctx, &mut s);
+    let place = |s: &Studio, h| s.editor.tree().property(h, "position").cloned();
+    assert_eq!(place(&s, a), Some(at(3.0, 9.0)));
+    assert_eq!(place(&s, b), Some(at(30.0, 9.0)));
+    assert_eq!(place(&s, plain), None);
+    // One undo takes all of it back.
+    s.apply(Action::Undo);
+    assert_eq!(place(&s, a), Some(at(3.0, 4.0)));
+    assert_eq!(place(&s, b), Some(at(30.0, 40.0)));
+    s.apply(Action::RemoveProperty("position".into()));
+    assert_eq!((place(&s, a), place(&s, b)), (None, None));
+    s.apply(Action::Undo);
+    assert_eq!(place(&s, b), Some(at(30.0, 40.0)));
+}

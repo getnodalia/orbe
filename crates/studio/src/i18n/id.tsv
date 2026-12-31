@@ -256,7 +256,7 @@ Double-click to open	Klik dua kali untuk membuka
 Drag	Seret
 Drag Center	Seret Tengah
 Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret dengan tombol kanan untuk memutar, gulir untuk zoom
-Drag to turn, Shift-drag to slide, scroll to zoom	Seret untuk memutar, Shift-seret untuk menggeser, gulir untuk memperbesar
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
 Drags up and down	Diseret naik dan turun
 Dual Paraboloid	Paraboloid Ganda
@@ -463,6 +463,7 @@ Listen to a signal of a node	Dengarkan sinyal sebuah node
 Loading banner	Banner pemuatan
 Local Billboard	Papan iklan lokal
 Logarithmic	Logaritmik
+Look at what is picked	Lihat yang dipilih
 Looks at	Melihat ke
 Loop	Loop
 Low	Rendah
@@ -603,6 +604,8 @@ Phone	Ponsel
 Physics	Fisika
 Pick a node in the scene or in the view	Pilih node di adegan atau di tampilan
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Pilih status atau panah. Seret dari titik sebuah status ke status lain untuk menghubungkannya.
+Pick one more	Pilih satu lagi
+Pick with a box in 3D	Pilih dengan kotak di 3D
 Piece	Keping
 Pieces	Potongan
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Agen navigasi tiba
 The nodes inside a node	Simpul di dalam sebuah simpul
 The nodes of a group	Node-node dalam grup
 The numbers of the other players	Nomor pemain lain
+The picked nodes differ here	Simpul yang dipilih berbeda di sini
 The player is missing: {}	Pemutar hilang: {}
 The project file keeps its name	Berkas proyek mempertahankan namanya
 The project file stays where it is	Berkas proyek tetap di tempatnya
@@ -994,5 +998,5 @@ unterminated string	string tidak ditutup
 yes	ya
 yes, once	ya, sekali
 {} has no script yet	{} belum memiliki skrip
-{} nodes picked: changes go to those of this class	{} node dipilih: perubahan diterapkan ke node dari kelas ini
+{} nodes picked: a change reaches all that have it	{} simpul dipilih: perubahan berlaku untuk semua yang memilikinya
 {}: the file is too large	{}: berkas terlalu besar

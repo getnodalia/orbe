@@ -256,7 +256,7 @@ Double-click to open	انقر مرتين للفتح
 Drag	سحب
 Drag Center	سحب المركز
 Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسحب بالزر الأيمن للتدوير، ومرّر للتكبير
-Drag to turn, Shift-drag to slide, scroll to zoom	اسحب للتدوير، واسحب مع Shift للانزلاق، ومرّر للتكبير
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
 Drags up and down	يُسحب لأعلى ولأسفل
 Dual Paraboloid	مكافئ مزدوج
@@ -463,6 +463,7 @@ Listen to a signal of a node	الاستماع إلى إشارة من عقدة
 Loading banner	لافتة التحميل
 Local Billboard	لوحة إعلانية محلية
 Logarithmic	لوغاريتمي
+Look at what is picked	النظر إلى المحدد
 Looks at	ينظر إلى
 Loop	حلقة
 Low	منخفض
@@ -603,6 +604,8 @@ Phone	الهاتف
 Physics	الفيزياء
 Pick a node in the scene or in the view	اختر عقدة في المشهد أو في العرض
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	اختر حالة أو سهمًا. اسحب من نقطة حالة إلى أخرى لربطهما.
+Pick one more	تحديد عقدة أخرى
+Pick with a box in 3D	التحديد بإطار في العرض ثلاثي الأبعاد
 Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	يصل وكيل الملاحة
 The nodes inside a node	العقد داخل عقدة
 The nodes of a group	عقد المجموعة
 The numbers of the other players	أرقام اللاعبين الآخرين
+The picked nodes differ here	العقد المحددة مختلفة هنا
 The player is missing: {}	المشغّل مفقود: {}
 The project file keeps its name	يحتفظ ملف المشروع باسمه
 The project file stays where it is	يبقى ملف المشروع في مكانه
@@ -994,5 +998,5 @@ unterminated string	نص غير مغلق
 yes	نعم
 yes, once	نعم، مرة واحدة
 {} has no script yet	{} ليس لديه سكربت بعد
-{} nodes picked: changes go to those of this class	{} عقد محددة: التغييرات تُطبَّق على عقد هذه الفئة
+{} nodes picked: a change reaches all that have it	{} عقد محددة: يصل التغيير إلى كل ما يملك الخاصية
 {}: the file is too large	{}: الملف كبير جدًا

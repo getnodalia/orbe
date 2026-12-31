@@ -256,7 +256,7 @@ Double-click to open	按兩下以開啟
 Drag	拖曳
 Drag Center	從中心拖曳
 Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋轉，捲動縮放
-Drag to turn, Shift-drag to slide, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，滾輪以縮放
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，Ctrl + 拖曳以選取，捲動以縮放
 Drags sideways	左右拖曳
 Drags up and down	上下拖曳
 Dual Paraboloid	雙拋物面
@@ -463,6 +463,7 @@ Listen to a signal of a node	監聽節點的訊號
 Loading banner	載入橫幅
 Local Billboard	區域看板
 Logarithmic	對數
+Look at what is picked	查看所選內容
 Looks at	注視
 Loop	迴圈
 Low	低
@@ -603,6 +604,8 @@ Phone	手機
 Physics	物理
 Pick a node in the scene or in the view	在場景或檢視中選取一個節點
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	選擇一個狀態或箭頭。從一個狀態的圓點拖到另一個狀態即可連接。
+Pick one more	再選一個
+Pick with a box in 3D	在 3D 中框選
 Piece	部件
 Pieces	段數
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	導覽代理抵達
 The nodes inside a node	節點內部的節點
 The nodes of a group	群組中的節點
 The numbers of the other players	其他玩家的編號
+The picked nodes differ here	所選節點在此處不同
 The player is missing: {}	缺少播放器：{}
 The project file keeps its name	專案檔案保留其名稱
 The project file stays where it is	專案檔案維持原位
@@ -994,5 +998,5 @@ unterminated string	字串未結束
 yes	是
 yes, once	是，一次
 {} has no script yet	{} 尚無腳本
-{} nodes picked: changes go to those of this class	已選取 {} 個節點：變更會套用到此類別的節點
+{} nodes picked: a change reaches all that have it	已選擇 {} 個節點：變更會套用到所有具有該屬性的節點
 {}: the file is too large	{}：檔案太大

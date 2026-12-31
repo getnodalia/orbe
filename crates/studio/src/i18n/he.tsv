@@ -256,7 +256,7 @@ Double-click to open	לחיצה כפולה לפתיחה
 Drag	גרירה
 Drag Center	גרירת המרכז
 Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרירה עם הלחצן הימני לסיבוב, גלילה להגדלה
-Drag to turn, Shift-drag to slide, scroll to zoom	גרירה לסיבוב, Shift + גרירה להזזה, גלילה לזום
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
 Drags up and down	נגרר למעלה ולמטה
 Dual Paraboloid	פרבולואיד כפול
@@ -463,6 +463,7 @@ Listen to a signal of a node	האזנה לאות של צומת
 Loading banner	באנר טעינה
 Local Billboard	שלט פרסומת מקומי
 Logarithmic	לוגריתמי
+Look at what is picked	הצגת הנבחרים
 Looks at	מביט אל
 Loop	לולאה
 Low	נמוך
@@ -603,6 +604,8 @@ Phone	טלפון
 Physics	פיזיקה
 Pick a node in the scene or in the view	בחרו צומת בסצנה או בתצוגה
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	בחרו מצב או חץ. גררו מהנקודה של מצב אחד לאחר כדי לחבר ביניהם.
+Pick one more	בחירת צומת נוסף
+Pick with a box in 3D	בחירה במסגרת בתלת־ממד
 Piece	חלק
 Pieces	חלקים
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	סוכן הניווט מגיע
 The nodes inside a node	הצמתים שבתוך צומת
 The nodes of a group	הצמתים של קבוצה
 The numbers of the other players	המספרים של השחקנים האחרים
+The picked nodes differ here	הצמתים שנבחרו שונים כאן
 The player is missing: {}	הנגן חסר: {}
 The project file keeps its name	קובץ הפרויקט שומר על שמו
 The project file stays where it is	קובץ הפרויקט נשאר במקומו
@@ -994,5 +998,5 @@ unterminated string	מחרוזת לא סגורה
 yes	כן
 yes, once	כן, פעם אחת
 {} has no script yet	ל־{} אין עדיין סקריפט
-{} nodes picked: changes go to those of this class	נבחרו {} צמתים: השינויים יחולו על אלה מהמחלקה הזו
+{} nodes picked: a change reaches all that have it	{} צמתים נבחרו: שינוי מגיע לכל מי שיש לו את המאפיין
 {}: the file is too large	{}: הקובץ גדול מדי

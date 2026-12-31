@@ -172,11 +172,20 @@ impl Orbit {
             let points = object.mesh.positions().iter();
             points.map(|p| object.world.transform_point(*p))
         });
-        let points = meshes.chain(more);
+        if !self.look_over(meshes.chain(more)) {
+            self.target = Vec3::ZERO;
+            self.distance = 8.0;
+            self.stamp += 1;
+        }
+    }
+
+    /// Looks at `points` from far enough to see them all, from the side it already looks from.
+    /// Nothing changes, and it says so, when there are none.
+    pub fn look_over(&mut self, points: impl IntoIterator<Item = Vec3>) -> bool {
         let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
         let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
         let mut any = false;
-        for w in points.filter(|w| w.is_finite()) {
+        for w in points.into_iter().filter(|w| w.is_finite()) {
             any = true;
             low = Vec3::new(low.x.min(w.x), low.y.min(w.y), low.z.min(w.z));
             high = Vec3::new(high.x.max(w.x), high.y.max(w.y), high.z.max(w.z));
@@ -186,11 +195,9 @@ impl Orbit {
             let radius = Vec3::new(high.x - low.x, high.y - low.y, high.z - low.z).length() * 0.5;
             self.target = middle;
             self.distance = (radius * 1.9).clamp(MIN_DISTANCE, MAX_DISTANCE);
-        } else {
-            self.target = Vec3::ZERO;
-            self.distance = 8.0;
+            self.stamp += 1;
         }
-        self.stamp += 1;
+        any
     }
 }
 

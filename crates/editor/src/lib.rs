@@ -366,6 +366,50 @@ impl Editor {
         })
     }
 
+    /// The nodes picked besides the selected one.
+    pub fn also_picked(&self) -> Vec<Handle<Node>> {
+        let there = |h: &Handle<Node>| self.tree.node(*h).is_some();
+        self.marked.iter().copied().filter(there).collect()
+    }
+
+    /// Sets properties of several nodes as one step. Consecutive sets of the same properties of
+    /// the same nodes share an undo step.
+    pub fn set_each(
+        &mut self,
+        values: Vec<(Handle<Node>, &str, Variant)>,
+    ) -> Result<(), EditError> {
+        let Some(&(first, _, _)) = values.first() else {
+            return Ok(());
+        };
+        let mut keys: Vec<&str> = values.iter().map(|(_, k, _)| *k).collect();
+        keys.sort_unstable();
+        keys.dedup();
+        let key = format!("{} of {}", keys.join("\n"), values.len());
+        self.edit(Last::Property(first, key), |t| {
+            for (node, key, value) in values {
+                t.set_property(node, key, value)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Takes a property from every picked node that has it, as one step.
+    pub fn remove_picked_property(&mut self, key: &str) -> Result<(), EditError> {
+        let node = self.selection().ok_or(EditError::NoSelection)?;
+        let mut nodes = self.also_picked();
+        nodes.push(node);
+        nodes.retain(|h| self.tree.property(*h, key).is_some());
+        if nodes.is_empty() {
+            return Ok(());
+        }
+        self.edit(Last::Other, |t| {
+            for h in nodes {
+                t.remove_property(h, key);
+            }
+            Ok(())
+        })
+    }
+
     /// A number that changes whenever the scene does, for a view to know when to redraw.
     pub fn revision(&self) -> u64 {
         self.revision

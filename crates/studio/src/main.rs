@@ -41,6 +41,7 @@ mod rename;
 mod settings;
 mod solid;
 mod splash;
+mod together;
 mod view3d;
 mod viewport;
 

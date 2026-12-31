@@ -256,7 +256,7 @@ Double-click to open	Dvojklikem otevřete
 Drag	Tažení
 Drag Center	Tažení středu
 Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým tlačítkem otáčíte, kolečkem přibližujete
-Drag to turn, Shift-drag to slide, scroll to zoom	Tažením otáčejte, Shift + tažení posouvá, kolečkem přibližujte
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
 Drags up and down	Tažení nahoru a dolů
 Dual Paraboloid	Duální paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Poslouchat signál uzlu
 Loading banner	Banner načítání
 Local Billboard	Lokální billboard
 Logarithmic	Logaritmické
+Look at what is picked	Podívat se na výběr
 Looks at	Dívá se na
 Loop	Smyčka
 Low	Nízké
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fyzika
 Pick a node in the scene or in the view	Vyberte uzel ve scéně nebo v náhledu
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Vyberte stav nebo šipku. Tažením od tečky jednoho stavu k druhému je spojíte.
+Pick one more	Vybrat další
+Pick with a box in 3D	Výběr rámečkem ve 3D
 Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Navigační agent dorazí
 The nodes inside a node	Uzly uvnitř uzlu
 The nodes of a group	Uzly skupiny
 The numbers of the other players	Čísla ostatních hráčů
+The picked nodes differ here	Vybrané uzly se zde liší
 The player is missing: {}	Chybí přehrávač: {}
 The project file keeps its name	Soubor projektu si zachová název
 The project file stays where it is	Soubor projektu zůstane, kde je
@@ -994,5 +998,5 @@ unterminated string	neukončený řetězec
 yes	ano
 yes, once	ano, jednou
 {} has no script yet	{} zatím nemá skript
-{} nodes picked: changes go to those of this class	vybráno {} uzlů: změny se použijí na uzly této třídy
+{} nodes picked: a change reaches all that have it	Vybrané uzly: {}. Změna se projeví u všech, které vlastnost mají
 {}: the file is too large	{}: soubor je příliš velký

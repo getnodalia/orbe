@@ -256,7 +256,7 @@ Double-click to open	Dvaput kliknite za otvaranje
 Drag	Prevlačenje
 Drag Center	Prevuci centar
 Drag to paint, right-drag to turn, scroll to zoom	Povuci za crtanje, desnim dugmetom za okretanje, točkić za zumiranje
-Drag to turn, Shift-drag to slide, scroll to zoom	Prevuci za okretanje, Shift + prevuci za klizanje, točkić za zumiranje
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Prevuci za okretanje, Shift + prevuci za pomicanje, Ctrl + prevuci za odabir, točkić za zumiranje
 Drags sideways	Prevlači se u stranu
 Drags up and down	Prevlači se gore i dolje
 Dual Paraboloid	Dvostruki paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Slušaj signal čvora
 Loading banner	Baner učitavanja
 Local Billboard	Lokalni billboard
 Logarithmic	Logaritamsko
+Look at what is picked	Pogledaj odabrano
 Looks at	Gleda u
 Loop	Petlja
 Low	Nisko
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Odaberi čvor u sceni ili u prikazu
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Odaberite stanje ili strelicu. Prevucite od tačke jednog stanja do drugog da ih spojite.
+Pick one more	Odaberi još jedan
+Pick with a box in 3D	Odabir okvirom u 3D
 Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Navigacijski agent stiže
 The nodes inside a node	Čvorovi unutar čvora
 The nodes of a group	Čvorovi grupe
 The numbers of the other players	Brojevi ostalih igrača
+The picked nodes differ here	Odabrani čvorovi se ovdje razlikuju
 The player is missing: {}	Nedostaje igrač: {}
 The project file keeps its name	Datoteka projekta zadržava naziv
 The project file stays where it is	Datoteka projekta ostaje gdje jeste
@@ -994,5 +998,5 @@ unterminated string	nezatvoren string
 yes	da
 yes, once	da, jednom
 {} has no script yet	{} još nema skriptu
-{} nodes picked: changes go to those of this class	odabrano {} čvorova: promjene se primjenjuju na one iz ove klase
+{} nodes picked: a change reaches all that have it	Odabrano čvorova: {}. Promjena stiže do svih koji imaju to svojstvo
 {}: the file is too large	{}: datoteka je prevelika

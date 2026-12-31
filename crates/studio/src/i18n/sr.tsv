@@ -256,7 +256,7 @@ Double-click to open	Двоструки клик за отварање
 Drag	Превлачење
 Drag Center	Превуци из центра
 Drag to paint, right-drag to turn, scroll to zoom	Превуци за цртање, десним дугметом за окретање, точкић за зумирање
-Drag to turn, Shift-drag to slide, scroll to zoom	Превлачење за окретање, Shift + превлачење за клизање, точкић за зумирање
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Превуци за окретање, Shift + превуци за померање, Ctrl + превуци за избор, точкић за зумирање
 Drags sideways	Вуче се бочно
 Drags up and down	Вуче се горе и доле
 Dual Paraboloid	Дуални параболоид
@@ -463,6 +463,7 @@ Listen to a signal of a node	Слушај сигнал чвора
 Loading banner	Банер учитавања
 Local Billboard	Билборд (локално)
 Logarithmic	Логаритамски
+Look at what is picked	Погледај изабрано
 Looks at	Гледа у
 Loop	Петља
 Low	Ниско
@@ -603,6 +604,8 @@ Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Изаберите чвор у сцени или у приказу
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Изаберите стање или стрелицу. Превуците од тачке једног стања до другог да их спојите.
+Pick one more	Изабери још један
+Pick with a box in 3D	Избор оквиром у 3D
 Piece	Део
 Pieces	Делови
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Агент навигације стиже
 The nodes inside a node	Чворови унутар чвора
 The nodes of a group	Чворови групе
 The numbers of the other players	Бројеви осталих играча
+The picked nodes differ here	Изабрани чворови се овде разликују
 The player is missing: {}	Недостаје плејер: {}
 The project file keeps its name	Датотека пројекта задржава своје име
 The project file stays where it is	Датотека пројекта остаје где јесте
@@ -994,5 +998,5 @@ unterminated string	незавршен низ знакова
 yes	да
 yes, once	да, једном
 {} has no script yet	{} још нема скрипту
-{} nodes picked: changes go to those of this class	Изабрано чворова: {}; измене иду у оне ове класе
+{} nodes picked: a change reaches all that have it	Изабрано чворова: {}. Промена стиже до свих који имају то својство
 {}: the file is too large	{}: датотека је превелика

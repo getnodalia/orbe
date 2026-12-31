@@ -256,7 +256,7 @@ Double-click to open	Avaa kaksoisnapsauttamalla
 Drag	Vedä
 Drag Center	Vedä keskikohta
 Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä vetämällä oikealla painikkeella, zoomaa vierittämällä
-Drag to turn, Shift-drag to slide, scroll to zoom	Vedä kääntääksesi, Shift + vedä siirtääksesi, vieritä zoomataksesi
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
 Drags up and down	Vetää ylös ja alas
 Dual Paraboloid	Kaksoisparaboloidi
@@ -463,6 +463,7 @@ Listen to a signal of a node	Kuuntele solmun signaalia
 Loading banner	Latausbanneri
 Local Billboard	Paikallinen billboard
 Logarithmic	Logaritminen
+Look at what is picked	Katso valittua
 Looks at	Katsoo kohti
 Loop	Silmukka
 Low	Matala
@@ -603,6 +604,8 @@ Phone	Puhelin
 Physics	Fysiikka
 Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymästä
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Valitse tila tai nuoli. Yhdistä tilat vetämällä toisen pisteestä toiseen.
+Pick one more	Valitse yksi lisää
+Pick with a box in 3D	Valitse kehyksellä 3D:ssä
 Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Navigointiagentti saapuu
 The nodes inside a node	Solmun sisällä olevat solmut
 The nodes of a group	Ryhmän solmut
 The numbers of the other players	Muiden pelaajien numerot
+The picked nodes differ here	Valitut solmut eroavat tässä
 The player is missing: {}	Soitin puuttuu: {}
 The project file keeps its name	Projektitiedosto säilyttää nimensä
 The project file stays where it is	Projektitiedosto pysyy paikallaan
@@ -994,5 +998,5 @@ unterminated string	päättymätön merkkijono
 yes	kyllä
 yes, once	kyllä, kerran
 {} has no script yet	{}:llä ei ole vielä skriptiä
-{} nodes picked: changes go to those of this class	{} solmua valittu: muutokset kohdistuvat tämän luokan solmuihin
+{} nodes picked: a change reaches all that have it	{} solmua valittu: muutos koskee kaikkia, joilla ominaisuus on
 {}: the file is too large	{}: tiedosto on liian suuri

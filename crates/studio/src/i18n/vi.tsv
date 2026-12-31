@@ -256,7 +256,7 @@ Double-click to open	Nhấp đúp để mở
 Drag	Kéo
 Drag Center	Kéo từ tâm
 Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột phải để xoay, cuộn để thu phóng
-Drag to turn, Shift-drag to slide, scroll to zoom	Kéo để xoay, Shift + kéo để trượt, cuộn để thu phóng
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Kéo để xoay, Shift+kéo để trượt, Ctrl+kéo để chọn, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
 Drags up and down	Kéo lên và xuống
 Dual Paraboloid	Paraboloid kép
@@ -463,6 +463,7 @@ Listen to a signal of a node	Lắng nghe một tín hiệu của nút
 Loading banner	Biểu ngữ tải
 Local Billboard	Billboard cục bộ
 Logarithmic	Logarit
+Look at what is picked	Nhìn vào phần đã chọn
 Looks at	Nhìn về phía
 Loop	Lặp
 Low	Thấp
@@ -603,6 +604,8 @@ Phone	Điện thoại
 Physics	Vật lý
 Pick a node in the scene or in the view	Chọn một nút trong cảnh hoặc trong khung nhìn
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Chọn một trạng thái hoặc mũi tên. Kéo từ chấm của trạng thái này sang trạng thái khác để nối chúng.
+Pick one more	Chọn thêm một nút
+Pick with a box in 3D	Chọn bằng khung trong 3D
 Piece	Mảnh
 Pieces	Số mảnh
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Tác nhân điều hướng đến nơi
 The nodes inside a node	Các nút bên trong một nút
 The nodes of a group	Các nút của một nhóm
 The numbers of the other players	Số của những người chơi khác
+The picked nodes differ here	Các nút đã chọn khác nhau ở đây
 The player is missing: {}	Thiếu trình phát: {}
 The project file keeps its name	Tệp dự án giữ nguyên tên
 The project file stays where it is	Tệp dự án vẫn ở nguyên vị trí
@@ -994,5 +998,5 @@ unterminated string	chuỗi chưa đóng
 yes	có
 yes, once	có, một lần
 {} has no script yet	{} chưa có script
-{} nodes picked: changes go to those of this class	Đã chọn {} nút: thay đổi sẽ áp dụng cho các nút thuộc lớp này
+{} nodes picked: a change reaches all that have it	Đã chọn {} nút: thay đổi áp dụng cho mọi nút có thuộc tính đó
 {}: the file is too large	{}: tệp quá lớn

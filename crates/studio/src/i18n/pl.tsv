@@ -256,7 +256,7 @@ Double-click to open	Kliknij dwukrotnie, aby otworzyć
 Drag	Przeciągnij
 Drag Center	Przeciągnij środek
 Drag to paint, right-drag to turn, scroll to zoom	Przeciągnij, aby malować, prawym przyciskiem, aby obracać, przewiń, aby powiększyć
-Drag to turn, Shift-drag to slide, scroll to zoom	Przeciągnij, aby obrócić, Shift + przeciągnij, aby przesunąć, przewijaj, aby przybliżyć
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Przeciągnij, aby obracać, z Shift – przesuwać, z Ctrl – wybierać, kółko przybliża
 Drags sideways	Przeciąganie w bok
 Drags up and down	Przeciąganie w górę i w dół
 Dual Paraboloid	Podwójny paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Nasłuchuj sygnału węzła
 Loading banner	Baner ładowania
 Local Billboard	Lokalny billboard
 Logarithmic	Logarytmiczny
+Look at what is picked	Spójrz na wybrane
 Looks at	Patrzy na
 Loop	Pętla
 Low	Niski
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fizyka
 Pick a node in the scene or in the view	Wybierz węzeł w scenie lub w widoku
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Wybierz stan lub strzałkę. Przeciągnij od kropki jednego stanu do drugiego, aby je połączyć.
+Pick one more	Wybierz jeszcze jeden
+Pick with a box in 3D	Wybór ramką w 3D
 Piece	Element
 Pieces	Części
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Agent nawigacji dociera
 The nodes inside a node	Węzły wewnątrz węzła
 The nodes of a group	Węzły grupy
 The numbers of the other players	Numery pozostałych graczy
+The picked nodes differ here	Wybrane węzły różnią się tutaj
 The player is missing: {}	Brak odtwarzacza: {}
 The project file keeps its name	Plik projektu zachowuje nazwę
 The project file stays where it is	Plik projektu pozostaje tam, gdzie jest
@@ -994,5 +998,5 @@ unterminated string	niezakończony ciąg znaków
 yes	tak
 yes, once	tak, raz
 {} has no script yet	{} nie ma jeszcze skryptu
-{} nodes picked: changes go to those of this class	wybrano węzły: {}; zmiany trafią do węzłów tej klasy
+{} nodes picked: a change reaches all that have it	Wybrane węzły: {}. Zmiana trafia do wszystkich, które mają tę właściwość
 {}: the file is too large	{}: plik jest za duży

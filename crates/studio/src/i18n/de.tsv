@@ -256,7 +256,7 @@ Double-click to open	Zum Öffnen doppelklicken
 Drag	Ziehen
 Drag Center	Mitte ziehen
 Drag to paint, right-drag to turn, scroll to zoom	Zum Malen ziehen, mit der rechten Taste drehen, Scrollen zum Zoomen
-Drag to turn, Shift-drag to slide, scroll to zoom	Zum Drehen ziehen, mit Shift ziehen zum Verschieben, Scrollen zum Zoomen
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Ziehen zum Drehen, Umschalt+Ziehen zum Verschieben, Strg+Ziehen zum Auswählen, Scrollen zum Zoomen
 Drags sideways	Zieht seitwärts
 Drags up and down	Zieht auf und ab
 Dual Paraboloid	Dualer Paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Auf ein Signal eines Knotens hören
 Loading banner	Ladebanner
 Local Billboard	Lokales Billboard
 Logarithmic	Logarithmisch
+Look at what is picked	Auswahl ansehen
 Looks at	Schaut auf
 Loop	Schleife
 Low	Niedrig
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Physik
 Pick a node in the scene or in the view	Wähle einen Knoten in der Szene oder in der Ansicht
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Wähle einen Zustand oder einen Pfeil. Ziehe vom Punkt eines Zustands zu einem anderen, um sie zu verbinden.
+Pick one more	Einen weiteren wählen
+Pick with a box in 3D	Mit einem Rahmen in 3D wählen
 Piece	Teil
 Pieces	Teile
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Der Navigationsagent kommt an
 The nodes inside a node	Die Knoten in einem Knoten
 The nodes of a group	Die Knoten einer Gruppe
 The numbers of the other players	Die Nummern der anderen Spieler
+The picked nodes differ here	Die gewählten Knoten unterscheiden sich hier
 The player is missing: {}	Der Player fehlt: {}
 The project file keeps its name	Die Projektdatei behält ihren Namen
 The project file stays where it is	Die Projektdatei bleibt, wo sie ist
@@ -994,5 +998,5 @@ unterminated string	Nicht abgeschlossene Zeichenkette
 yes	ja
 yes, once	ja, einmal
 {} has no script yet	{} hat noch kein Skript
-{} nodes picked: changes go to those of this class	{} Knoten ausgewählt: Änderungen gelten für die dieser Klasse
+{} nodes picked: a change reaches all that have it	{} Knoten gewählt: Eine Änderung erreicht alle, die sie haben
 {}: the file is too large	{}: Die Datei ist zu groß

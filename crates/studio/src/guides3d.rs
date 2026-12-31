@@ -347,6 +347,38 @@ pub fn taken<'a>(
     best(signs).or_else(|| best(near))
 }
 
+/// The nodes whose sign is inside `area`, a rectangle of the picture whose sides go from 0 to 1,
+/// and the bodies and shapes whose lines are mostly in it.
+pub fn inside(
+    guides: &[Guide],
+    camera: &Camera3d,
+    area: egui::Rect,
+    aspect: f32,
+) -> Vec<Handle<Node>> {
+    let Some(view) = camera.view(aspect) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for g in guides {
+        let (node, taken) = match &g.look {
+            Looks::Sign { at, .. } => {
+                let at = view.point(*at);
+                (g.node, at.is_some_and(|p| area.contains(p.into())))
+            }
+            Looks::Lines { lines, .. } => {
+                let ends = lines.iter().flat_map(|(a, b)| [*a, *b]);
+                let points: Option<Vec<_>> = ends.map(|p| view.point(p)).collect();
+                let taken = points.is_some_and(|all| crate::view3d::mostly_in(area, all));
+                (g.owner, taken)
+            }
+        };
+        if taken && !found.contains(&node) {
+            found.push(node);
+        }
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

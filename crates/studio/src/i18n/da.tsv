@@ -256,7 +256,7 @@ Double-click to open	Dobbeltklik for at åbne
 Drag	Træk
 Drag Center	Træk midten
 Drag to paint, right-drag to turn, scroll to zoom	Træk for at male, højretræk for at dreje, rul for at zoome
-Drag to turn, Shift-drag to slide, scroll to zoom	Træk for at dreje, Shift-træk for at glide, rul for at zoome
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Træk for at dreje, Shift-træk for at flytte, Ctrl-træk for at vælge, rul for at zoome
 Drags sideways	Trækker sidelæns
 Drags up and down	Trækker op og ned
 Dual Paraboloid	Dobbelt paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Lyt til et signal fra en node
 Loading banner	Indlæsningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Look at what is picked	Se på det valgte
 Looks at	Kigger på
 Loop	Løkke
 Low	Lav
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fysik
 Pick a node in the scene or in the view	Vælg en node i scenen eller i visningen
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Vælg en tilstand eller en pil. Træk fra prikken på en tilstand til en anden for at forbinde dem.
+Pick one more	Vælg en til
+Pick with a box in 3D	Vælg med en ramme i 3D
 Piece	Brik
 Pieces	Stykker
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Navigationsagenten ankommer
 The nodes inside a node	Noderne inde i en node
 The nodes of a group	Noderne i en gruppe
 The numbers of the other players	De andre spilleres numre
+The picked nodes differ here	De valgte knuder er forskellige her
 The player is missing: {}	Afspilleren mangler: {}
 The project file keeps its name	Projektfilen beholder sit navn
 The project file stays where it is	Projektfilen bliver, hvor den er
@@ -994,5 +998,5 @@ unterminated string	ikke-afsluttet streng
 yes	ja
 yes, once	ja, én gang
 {} has no script yet	{} har endnu intet script
-{} nodes picked: changes go to those of this class	{} noder valgt: ændringer går til dem af denne klasse
+{} nodes picked: a change reaches all that have it	{} knuder valgt: en ændring når alle, der har egenskaben
 {}: the file is too large	{}: filen er for stor

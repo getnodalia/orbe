@@ -256,7 +256,7 @@ Double-click to open	ორჯერ დააწკაპუნეთ გას
 Drag	გადათრევა
 Drag Center	ცენტრის გადათრევა
 Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ დასახატად, მარჯვენა ღილაკით მოსაბრუნებლად, გადაახვიეთ მასშტაბისთვის
-Drag to turn, Shift-drag to slide, scroll to zoom	გადაათრიეთ ბრუნვისთვის, Shift-გადათრევა სრიალისთვის, გადახვევა გასადიდებლად
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	გადაათრიეთ მოსაბრუნებლად, Shift-ით გადასაწევად, Ctrl-ით ასარჩევად, გორგოლაჭი მასშტაბისთვის
 Drags sideways	იგლება გვერდულად
 Drags up and down	იგლება ზემოთ და ქვემოთ
 Dual Paraboloid	ორმაგი პარაბოლოიდი
@@ -463,6 +463,7 @@ Listen to a signal of a node	კვანძის სიგნალის მ�
 Loading banner	ჩატვირთვის ბანერი
 Local Billboard	ლოკალური ბილბორდი
 Logarithmic	ლოგარითმული
+Look at what is picked	არჩეულის ნახვა
 Looks at	შეხედავს
 Loop	ციკლი
 Low	დაბალი
@@ -603,6 +604,8 @@ Phone	ტელეფონი
 Physics	ფიზიკა
 Pick a node in the scene or in the view	აირჩიეთ კვანძი სცენაში ან ხედში
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	აირჩიეთ მდგომარეობა ან ისარი. დასაკავშირებლად გადაათრიეთ ერთი მდგომარეობის წერტილიდან მეორემდე.
+Pick one more	კიდევ ერთის არჩევა
+Pick with a box in 3D	ჩარჩოთი არჩევა 3D-ში
 Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	ნავიგაციის აგენტი �
 The nodes inside a node	კვანძის შიგნით მყოფი კვანძები
 The nodes of a group	ჯგუფის კვანძები
 The numbers of the other players	სხვა მოთამაშეების ნომრები
+The picked nodes differ here	არჩეული კვანძები აქ განსხვავდება
 The player is missing: {}	დამკვრელი აკლია: {}
 The project file keeps its name	პროექტის ფაილი თავის სახელს ინარჩუნებს
 The project file stays where it is	პროექტის ფაილი რჩება თავის ადგილას
@@ -994,5 +998,5 @@ unterminated string	დაუსრულებელი სტრიქონ�
 yes	კი
 yes, once	კი, ერთხელ
 {} has no script yet	{}-ს ჯერ სკრიპტი არ აქვს
-{} nodes picked: changes go to those of this class	{} კვანძი არჩეულია: ცვლილებები გავრცელდება ამ კლასის კვანძებზე
+{} nodes picked: a change reaches all that have it	არჩეულია {} კვანძი: ცვლილება ყველას ეხება, ვისაც ეს თვისება აქვს
 {}: the file is too large	{}: ფაილი ძალიან დიდია

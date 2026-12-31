@@ -256,7 +256,7 @@ Double-click to open	Dobbeltklikk for å åpne
 Drag	Dra
 Drag Center	Dra midtpunkt
 Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for å dreie, rull for å zoome
-Drag to turn, Shift-drag to slide, scroll to zoom	Dra for å rotere, Shift-dra for å skyve, rull for å zoome
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
 Dual Paraboloid	Dual paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Lytt til et signal fra en node
 Loading banner	Lastebanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Look at what is picked	Se på det valgte
 Looks at	Ser på
 Loop	Løkke
 Low	Lav
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fysikk
 Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Velg en tilstand eller en pil. Dra fra prikken på en tilstand til en annen for å koble dem sammen.
+Pick one more	Velg én til
+Pick with a box in 3D	Velg med en ramme i 3D
 Piece	Brikke
 Pieces	Biter
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Navigasjonsagenten ankommer
 The nodes inside a node	Nodene inne i en node
 The nodes of a group	Nodene i en gruppe
 The numbers of the other players	Numrene til de andre spillerne
+The picked nodes differ here	De valgte nodene er ulike her
 The player is missing: {}	Spilleren mangler: {}
 The project file keeps its name	Prosjektfilen beholder navnet sitt
 The project file stays where it is	Prosjektfilen blir værende der den er
@@ -994,5 +998,5 @@ unterminated string	streng uten avslutning
 yes	ja
 yes, once	ja, én gang
 {} has no script yet	{} har ikke et skript ennå
-{} nodes picked: changes go to those of this class	{} noder valgt: endringene går til dem av denne klassen
+{} nodes picked: a change reaches all that have it	{} noder valgt: en endring når alle som har egenskapen
 {}: the file is too large	{}: filen er for stor

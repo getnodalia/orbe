@@ -256,7 +256,7 @@ Double-click to open	Dublu clic pentru a deschide
 Drag	Trage
 Drag Center	Trage din centru
 Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu butonul drept pentru a roti, derulează pentru zoom
-Drag to turn, Shift-drag to slide, scroll to zoom	Trage pentru a roti, Shift + trage pentru a glisa, derulează pentru zoom
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
 Drags up and down	Se trage în sus și în jos
 Dual Paraboloid	Paraboloid dual
@@ -463,6 +463,7 @@ Listen to a signal of a node	Ascultă un semnal al unui nod
 Loading banner	Banner de încărcare
 Local Billboard	Billboard local
 Logarithmic	Logaritmic
+Look at what is picked	Privește ce este ales
 Looks at	Privește spre
 Loop	Buclă
 Low	Scăzut
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fizică
 Pick a node in the scene or in the view	Alege un nod din scenă sau din vizualizare
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Alege o stare sau o săgeată. Trage de la punctul unei stări la alta pentru a le uni.
+Pick one more	Alege încă unul
+Pick with a box in 3D	Alege cu un cadru în 3D
 Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Agentul de navigație ajunge
 The nodes inside a node	Nodurile dintr-un nod
 The nodes of a group	Nodurile unui grup
 The numbers of the other players	Numerele celorlalți jucători
+The picked nodes differ here	Nodurile alese diferă aici
 The player is missing: {}	Lipsește playerul: {}
 The project file keeps its name	Fișierul proiectului își păstrează numele
 The project file stays where it is	Fișierul proiectului rămâne unde este
@@ -994,5 +998,5 @@ unterminated string	șir de caractere neterminat
 yes	da
 yes, once	da, o dată
 {} has no script yet	{} nu are încă niciun script
-{} nodes picked: changes go to those of this class	{} noduri alese: modificările se aplică celor din această clasă
+{} nodes picked: a change reaches all that have it	{} noduri alese: o schimbare ajunge la toate care o au
 {}: the file is too large	{}: fișierul este prea mare

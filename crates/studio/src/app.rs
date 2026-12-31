@@ -5,7 +5,7 @@ use crate::assets::{self, Assets};
 use crate::assistant::NARROW;
 use crate::chrome;
 use crate::gizmo::{self, Drag, Kind};
-use crate::gizmo3d::{self, Axis, Tool};
+use crate::gizmo3d::{self, Axis, Held as Held3, Tool};
 use crate::glyph;
 use crate::grips::{self, Grip};
 use crate::guides3d;
@@ -15,6 +15,7 @@ use crate::picker::{self, Browse, Launcher};
 use crate::play::{self, Play};
 use crate::settings::Settings;
 use crate::solid;
+use crate::together;
 use crate::view3d::{self, Orbit};
 use crate::viewport::{Scene, View, Viewport};
 use egui::{
@@ -47,7 +48,7 @@ pub(crate) mod pieces;
 mod profiler;
 pub(crate) mod script;
 mod signals;
-mod snap;
+pub(crate) mod snap;
 mod space;
 pub(crate) mod states;
 mod thumbs;
@@ -384,7 +385,7 @@ pub struct Studio {
     /// The drag of a grip of its shape.
     grip: Option<grips::Drag>,
     /// An arrow of the selection being dragged in space.
-    gizmo3: Option<gizmo3d::Drag>,
+    gizmo3: Option<gizmo3d::Held>,
     /// What dragging a handle of the selection in space does.
     tool3: Tool,
     /// The menus exported to the desktop's top bar (Linux, when it has one to show them).
@@ -907,8 +908,11 @@ impl Studio {
                 let mode = self.tool3;
                 let copy = self.preview.tree();
                 let tree = copy.as_deref().unwrap_or(self.editor.tree());
-                self.gizmo3 =
-                    selected.and_then(|h| gizmo3d::Drag::begin(tree, h, mode, axis, &ray));
+                self.gizmo3 = match together::held(&self.editor).as_slice() {
+                    [h] => gizmo3d::Drag::begin(tree, *h, mode, axis, &ray)
+                        .map(|drag| Held3::One(*h, drag)),
+                    all => together::Group::begin(tree, all, mode, axis, &ray).map(Held3::Several),
+                };
                 Ok(())
             }
             Action::Tool3(mode) => {
@@ -917,18 +921,22 @@ impl Studio {
                 self.tiles.tool = tiles::TileTool::Move;
                 Ok(())
             }
-            Action::ArrowTo(ray) => match (selected, self.gizmo3.as_mut()) {
-                (Some(h), Some(drag)) => match drag.update(&ray) {
+            Action::ArrowTo(ray) => match self.gizmo3.as_mut() {
+                Some(Held3::Several(group)) => {
+                    let values = group.update(&ray, self.snapping);
+                    self.editor.set_each(values)
+                }
+                Some(Held3::One(h, drag)) => match drag.update(&ray) {
                     Some((key, value)) => {
                         let value = match self.snapping {
                             true => snap::rounded(key, value),
                             false => value,
                         };
-                        self.editor.set_property(h, key, value)
+                        self.editor.set_property(*h, key, value)
                     }
                     None => Ok(()),
                 },
-                _ => Ok(()),
+                None => Ok(()),
             },
             Action::TileTool(tool) => {
                 self.tiles.tool = tool;
@@ -1206,24 +1214,32 @@ impl Studio {
             }
             Action::SetValue(key, value) => match selected {
                 Some(h) => {
-                    let also = match &value {
-                        Variant::Str(shape) if key == "shape" => {
-                            let copy = self.preview.tree();
-                            let tree = copy.as_deref().unwrap_or(self.editor.tree());
-                            grips::reshaped(tree, h, shape)
-                        }
-                        _ => None,
-                    };
-                    let mut values = vec![(key.as_str(), value)];
-                    values.extend(also);
-                    self.editor.set_properties(h, values)
+                    let copy = self.preview.tree();
+                    let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                    let others = self.editor.also_picked();
+                    let mut all = together::spread(tree, h, &others, &key, &value);
+                    all.insert(0, (h, value));
+                    let mut values = Vec::new();
+                    for (h, value) in all {
+                        let also = match &value {
+                            Variant::Str(shape) if key == "shape" => {
+                                grips::reshaped(tree, h, shape)
+                            }
+                            _ => None,
+                        };
+                        values.push((h, key.as_str(), value));
+                        values.extend(also.map(|(k, v)| (h, k, v)));
+                    }
+                    if others.is_empty() {
+                        let own = values.into_iter().map(|(_, k, v)| (k, v)).collect();
+                        self.editor.set_properties(h, own)
+                    } else {
+                        self.editor.set_each(values)
+                    }
                 }
                 None => Err(orbe_editor::EditError::NoSelection),
             },
-            Action::RemoveProperty(key) => match selected {
-                Some(h) => self.editor.remove_property(h, &key).map(|_| ()),
-                None => Err(orbe_editor::EditError::NoSelection),
-            },
+            Action::RemoveProperty(key) => self.editor.remove_picked_property(&key),
             Action::SaveProject => {
                 self.save_project();
                 Ok(())
@@ -2145,7 +2161,7 @@ impl Studio {
             let count = self.editor.selected_count().to_string();
             ui.label(
                 RichText::new(tr_with(
-                    "{} nodes picked: changes go to those of this class",
+                    "{} nodes picked: a change reaches all that have it",
                     &count,
                 ))
                 .size(12.0)
@@ -2236,10 +2252,13 @@ impl Studio {
                     Some(Variant::Str(path)) => self.assets.models().get(path),
                     _ => None,
                 };
+                let others = self.editor.also_picked();
                 let names = model.map_or_else(Default::default, |m| inspector::Names {
+                    others: Vec::new(),
                     clips: m.rig.clips.iter().map(|c| c.name.as_str()).collect(),
                     bones: m.rig.node_names().filter(|n| !n.is_empty()).collect(),
                 });
+                let names = inspector::Names { others, ..names };
                 inspector::show(ui, look, (own, tree), h, node.kind(), &names, actions);
                 signals::show(
                     ui,
@@ -2505,14 +2524,14 @@ impl Studio {
                             }
                         }
                         if !writing && self.play.is_none() && !(both && self.menus) && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
-                            ui.label(
+                            ui.add(egui::Label::new(
                                 RichText::new(tr(if self.painting_grid().is_some() {
                                     "Drag to paint, right-drag to turn, scroll to zoom"
                                 } else {
-                                    "Drag to turn, Shift-drag to slide, scroll to zoom"
+                                    "Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom"
                                 }))
                                 .color(color(p.text_tertiary)),
-                            );
+                            ).truncate());
                         }
                         if live.is_some() {
                             self.particle_buttons(ui, look);
@@ -2852,7 +2871,10 @@ impl Studio {
                                 body_of(tree, hit).unwrap_or(hit)
                             }
                         });
+                        let adds = response.clicked() && ui.input(|i| i.modifiers.command);
                         match hit {
+                            Some(node) if adds => actions.push(Action::Toggle(node)),
+                            None if adds => {}
                             // A drag on a picked node keeps the others picked and moves all.
                             Some(node)
                                 if response.drag_started() && self.editor.is_selected(node) => {}

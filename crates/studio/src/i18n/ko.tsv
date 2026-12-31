@@ -256,7 +256,7 @@ Double-click to open	더블클릭하여 열기
 Drag	드래그
 Drag Center	중심 드래그
 Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오른쪽 드래그로 회전, 스크롤로 확대/축소
-Drag to turn, Shift-drag to slide, scroll to zoom	드래그로 회전, Shift+드래그로 이동, 스크롤로 확대/축소
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	드래그로 회전, Shift+드래그로 이동, Ctrl+드래그로 선택, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
 Drags up and down	위아래로 드래그
 Dual Paraboloid	이중 파라볼로이드
@@ -463,6 +463,7 @@ Listen to a signal of a node	노드의 시그널 듣기
 Loading banner	로딩 배너
 Local Billboard	로컬 빌보드
 Logarithmic	로그
+Look at what is picked	선택한 것 보기
 Looks at	바라보는 곳
 Loop	루프
 Low	낮음
@@ -603,6 +604,8 @@ Phone	휴대폰
 Physics	물리
 Pick a node in the scene or in the view	씬이나 뷰에서 노드를 고르세요
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	상태나 화살표를 고르세요. 한 상태의 점에서 다른 상태로 끌면 이어집니다.
+Pick one more	하나 더 선택
+Pick with a box in 3D	3D에서 상자로 선택
 Piece	조각
 Pieces	조각 수
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	내비게이션 에이전트가 도착함
 The nodes inside a node	노드 안에 있는 노드
 The nodes of a group	그룹의 노드들
 The numbers of the other players	다른 플레이어들의 번호
+The picked nodes differ here	선택한 노드의 값이 서로 다릅니다
 The player is missing: {}	재생기가 없습니다: {}
 The project file keeps its name	프로젝트 파일은 이름을 유지함
 The project file stays where it is	프로젝트 파일은 제자리에 남음
@@ -994,5 +998,5 @@ unterminated string	닫히지 않은 문자열
 yes	예
 yes, once	예, 한 번
 {} has no script yet	{}에 아직 스크립트가 없습니다
-{} nodes picked: changes go to those of this class	노드 {}개 선택됨: 변경 사항은 이 클래스의 노드에 적용됩니다
+{} nodes picked: a change reaches all that have it	노드 {}개 선택됨: 변경은 그 속성이 있는 모든 노드에 적용됩니다
 {}: the file is too large	{}: 파일이 너무 큽니다

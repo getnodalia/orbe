@@ -256,7 +256,7 @@ Double-click to open	Подвійне клацання, щоб відкрити
 Drag	Перетягування
 Drag Center	Перетягнути від центру
 Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб малювати, правою кнопкою — щоб обертати, колесо — масштаб
-Drag to turn, Shift-drag to slide, scroll to zoom	Перетягування — обертання, Shift + перетягування — зсув, прокручування — масштаб
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
 Drags up and down	Перетягується вгору і вниз
 Dual Paraboloid	Подвійний параболоїд
@@ -463,6 +463,7 @@ Listen to a signal of a node	Слухати сигнал вузла
 Loading banner	Банер завантаження
 Local Billboard	Локальний білборд
 Logarithmic	Логарифмічний
+Look at what is picked	Показати вибране
 Looks at	Дивиться на
 Loop	Цикл
 Low	Низький
@@ -603,6 +604,8 @@ Phone	Телефон
 Physics	Фізика
 Pick a node in the scene or in the view	Оберіть вузол у сцені або у вікні перегляду
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Виберіть стан або стрілку. Потягніть від точки одного стану до іншого, щоб їх з’єднати.
+Pick one more	Вибрати ще один
+Pick with a box in 3D	Вибрати рамкою в 3D
 Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Агент навігації прибуває
 The nodes inside a node	Вузли всередині вузла
 The nodes of a group	Вузли групи
 The numbers of the other players	Номери інших гравців
+The picked nodes differ here	Вибрані вузли тут відрізняються
 The player is missing: {}	Програвач відсутній: {}
 The project file keeps its name	Файл проєкту зберігає назву
 The project file stays where it is	Файл проєкту залишається на місці
@@ -994,5 +998,5 @@ unterminated string	незавершений рядок
 yes	так
 yes, once	так, один раз
 {} has no script yet	{} ще не має скрипта
-{} nodes picked: changes go to those of this class	Вибрано вузлів: {}; зміни застосовуються до вузлів цього класу
+{} nodes picked: a change reaches all that have it	Вибрано вузлів: {}. Зміну отримають усі, хто має цю властивість
 {}: the file is too large	{}: файл завеликий

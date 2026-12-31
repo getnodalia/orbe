@@ -256,7 +256,7 @@ Double-click to open	Dubbelklicka för att öppna
 Drag	Dra
 Drag Center	Dra från mitten
 Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra för att vrida, rulla för att zooma
-Drag to turn, Shift-drag to slide, scroll to zoom	Dra för att vrida, Skift + dra för att skjuta, rulla för att zooma
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
 Drags up and down	Dras upp och ner
 Dual Paraboloid	Dubbel paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Lyssna på en signal från en nod
 Loading banner	Laddningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
+Look at what is picked	Titta på det valda
 Looks at	Tittar på
 Loop	Slinga
 Low	Låg
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fysik
 Pick a node in the scene or in the view	Välj en nod i scenen eller i vyn
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Välj ett tillstånd eller en pil. Dra från punkten på ett tillstånd till ett annat för att koppla ihop dem.
+Pick one more	Välj en till
+Pick with a box in 3D	Välj med en ram i 3D
 Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	Navigeringsagenten anländer
 The nodes inside a node	Noderna inuti en nod
 The nodes of a group	Noderna i en grupp
 The numbers of the other players	De andra spelarnas nummer
+The picked nodes differ here	De valda noderna skiljer sig här
 The player is missing: {}	Spelaren saknas: {}
 The project file keeps its name	Projektfilen behåller sitt namn
 The project file stays where it is	Projektfilen ligger kvar där den är
@@ -994,5 +998,5 @@ unterminated string	oavslutad sträng
 yes	ja
 yes, once	ja, en gång
 {} has no script yet	{} har inget skript än
-{} nodes picked: changes go to those of this class	{} noder valda: ändringarna gäller de av den här klassen
+{} nodes picked: a change reaches all that have it	{} noder valda: en ändring når alla som har egenskapen
 {}: the file is too large	{}: filen är för stor

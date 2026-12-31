@@ -256,7 +256,7 @@ Double-click to open	Dubbelklik om te openen
 Drag	Slepen
 Drag Center	Midden slepen
 Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechtsslepen om te draaien, scrol om te zoomen
-Drag to turn, Shift-drag to slide, scroll to zoom	Slepen om te draaien, Shift-slepen om te schuiven, scrollen om te zoomen
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Sleep om te draaien, Shift+slepen om te schuiven, Ctrl+slepen om te kiezen, scroll om te zoomen
 Drags sideways	Sleept zijwaarts
 Drags up and down	Sleept omhoog en omlaag
 Dual Paraboloid	Dubbele paraboloïde
@@ -463,6 +463,7 @@ Listen to a signal of a node	Luisteren naar een signaal van een node
 Loading banner	Laadbanner
 Local Billboard	Lokale billboard
 Logarithmic	Logaritmisch
+Look at what is picked	Kijk naar wat gekozen is
 Looks at	Kijkt naar
 Loop	Lus
 Low	Laag
@@ -603,6 +604,8 @@ Phone	Telefoon
 Physics	Natuurkunde
 Pick a node in the scene or in the view	Kies een node in de scène of in het beeld
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Kies een toestand of een pijl. Sleep van de stip van een toestand naar een andere om ze te verbinden.
+Pick one more	Nog een kiezen
+Pick with a box in 3D	Kiezen met een kader in 3D
 Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	De navigatie-agent arriveert
 The nodes inside a node	De knopen binnen een knoop
 The nodes of a group	De nodes van een groep
 The numbers of the other players	De nummers van de andere spelers
+The picked nodes differ here	De gekozen knopen verschillen hier
 The player is missing: {}	De speler ontbreekt: {}
 The project file keeps its name	Het projectbestand behoudt zijn naam
 The project file stays where it is	Het projectbestand blijft waar het is
@@ -994,5 +998,5 @@ unterminated string	niet-afgesloten string
 yes	ja
 yes, once	ja, één keer
 {} has no script yet	{} heeft nog geen script
-{} nodes picked: changes go to those of this class	{} nodes geselecteerd: wijzigingen gaan naar die van deze klasse
+{} nodes picked: a change reaches all that have it	{} knopen gekozen: een wijziging bereikt alle die het hebben
 {}: the file is too large	{}: het bestand is te groot

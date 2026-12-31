@@ -6,6 +6,7 @@ use super::{Action, Studio};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
 use crate::guides3d::{self, from_segment, Guide, Looks, SIGN};
+use crate::together;
 use crate::view3d::{self, Orbit};
 use egui::{Ui, Vec2};
 use nodalia_theme::creator::Look;
@@ -109,7 +110,10 @@ impl Studio {
         actions: &mut Vec<Action>,
     ) {
         let p = &look.palette;
-        let (shift, wheel) = ui.input(|i| (i.modifiers.shift, i.smooth_scroll_delta.y));
+        let (shift, command, wheel) = ui.input(|i| {
+            let held = i.modifiers;
+            (held.shift, held.command, i.smooth_scroll_delta.y)
+        });
         let camera = self.orbit.camera();
         let aspect = size.x / size.y.max(1.0);
         let at = |pos: egui::Pos2| {
@@ -123,16 +127,15 @@ impl Studio {
         };
         // The arrows of the selection, as screen points: its place and the three tips.
         let painting = self.painting_grid().is_some();
-        let arrows = self
-            .editor
-            .selection()
-            .filter(|_| !painting)
-            .and_then(|sel| {
-                let (origin, tips) = gizmo3d::arrows(
-                    self.preview.tree().as_deref().unwrap_or(self.editor.tree()),
-                    sel,
-                    &camera,
-                )?;
+        let arrows = (!painting)
+            .then(|| together::held(&self.editor))
+            .and_then(|held| {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                let (origin, tips) = match held.as_slice() {
+                    [one] => gizmo3d::arrows(tree, *one, &camera)?,
+                    all => gizmo3d::arrows_at(together::middle(tree, all)?, &camera)?,
+                };
                 let screen = |w| camera.project(w, aspect).map(to_screen);
                 Some((
                     screen(origin)?,
@@ -167,6 +170,9 @@ impl Studio {
                     actions.push(Action::Tool3(mode));
                 }
             }
+            if key(egui::Key::F) {
+                self.look_at_picked();
+            }
         }
         let mut on_arrow = self.gizmo3.is_some();
         if response.drag_started() {
@@ -176,12 +182,18 @@ impl Studio {
                     actions.push(Action::ArrowBegin(axis, ray));
                     on_arrow = true;
                 }
+            } else if command && !painting && response.dragged_by(egui::PointerButton::Primary) {
+                self.boxing = press;
             }
         } else if response.clicked() && response.interact_pointer_pos().and_then(grabbed).is_some()
         {
             on_arrow = true;
         }
-        if response.dragged() {
+        let boxed = self
+            .boxing
+            .zip(response.interact_pointer_pos())
+            .map(|(from, to)| egui::Rect::from_two_pos(from, to));
+        if response.dragged() && self.boxing.is_none() {
             if on_arrow {
                 if let Some(ray) = response.interact_pointer_pos().and_then(ray_at) {
                     actions.push(Action::ArrowTo(ray));
@@ -216,6 +228,7 @@ impl Studio {
             on_arrow,
             response.interact_pointer_pos(),
         ) {
+            let adds = command;
             // A sign is in front of everything, a mesh hides the lines behind it.
             let (u, v) = at(pos);
             let near = (pos - response.rect.min).to_pos2();
@@ -223,7 +236,7 @@ impl Studio {
             let shape = |g: &guides3d::Guide| {
                 // The first click takes the body, the next one the shape it hit.
                 let chosen = self.editor.selection();
-                if response.double_clicked() || chosen == Some(g.owner) {
+                if !adds && (response.double_clicked() || chosen == Some(g.owner)) {
                     g.node
                 } else {
                     g.owner
@@ -233,7 +246,11 @@ impl Studio {
                 .map(|g| g.node)
                 .or_else(|| view3d::node_at(objects, &camera, u, v, aspect))
                 .or_else(|| guide(true).map(shape));
-            actions.push(node.map_or(Action::Deselect, Action::Select));
+            match node {
+                Some(node) if adds => actions.push(Action::Toggle(node)),
+                None if adds => {}
+                node => actions.push(node.map_or(Action::Deselect, Action::Select)),
+            }
         }
         let painter = ui
             .painter()
@@ -260,17 +277,36 @@ impl Studio {
             let whole = ui.clip_rect();
             ui.set_clip_rect(whole.intersect(response.rect));
             for guide in guides {
-                let chosen = self.editor.selection();
-                let chosen = chosen == Some(guide.node) || chosen == Some(guide.owner);
+                let picked = |h| self.editor.is_selected(h);
+                let chosen = picked(guide.node) || picked(guide.owner);
                 paint_guide(ui, look, guide, chosen, &view, &to_screen);
             }
             ui.set_clip_rect(whole);
         }
-        if let Some(sel) = self.editor.selection().filter(|_| !painting) {
+        if !painting {
+            let mut picked = self.editor.also_picked();
+            picked.extend(self.editor.selection());
             let stroke = egui::Stroke::new(2.0, color(p.accent_default));
-            for [a, b] in view3d::outline(objects, &camera, sel, aspect) {
-                painter.line_segment([to_screen(a), to_screen(b)], stroke);
+            for node in picked {
+                for [a, b] in view3d::outline(objects, &camera, node, aspect) {
+                    painter.line_segment([to_screen(a), to_screen(b)], stroke);
+                }
             }
+        }
+        if let Some(area) = boxed {
+            super::boxing::paint(&painter, area, look);
+            if response.drag_stopped() {
+                let part = egui::Rect::from_min_max(at(area.min).into(), at(area.max).into());
+                let mut found = view3d::inside(objects, &camera, part, aspect);
+                found.extend(guides3d::inside(guides, &camera, part, aspect));
+                // What a held scene brings is not this scene's to pick.
+                let tree = self.editor.tree();
+                found.retain(|h| *h != tree.root() && tree.node(*h).is_some());
+                actions.push(Action::SelectMany(found));
+            }
+        }
+        if !response.dragged() {
+            self.boxing = None;
         }
         if let Some((origin, tips)) = arrows {
             let rim = egui::Stroke::new(2.0, color(p.surface_window));
@@ -300,6 +336,34 @@ impl Studio {
         self.grid_view(ui, look, response, &camera, actions);
         self.tool_buttons(ui, look, response.rect, actions);
         self.grid_buttons(ui, look, response.rect, actions);
+    }
+
+    /// Brings the picked nodes into the middle of the 3D view.
+    fn look_at_picked(&mut self) {
+        let copy = self.preview.tree();
+        let tree = copy.as_deref().unwrap_or(self.editor.tree());
+        let mut points = Vec::new();
+        for node in together::held(&self.editor) {
+            let all = tree.subtree(node);
+            let boxes = self
+                .space_scene
+                .iter()
+                .flat_map(|(_, scene, _)| &scene.objects);
+            let before = points.len();
+            points.extend(
+                boxes
+                    .filter(|o| o.source.is_some_and(|h| all.contains(&h)))
+                    .flat_map(|o| o.box_corners()),
+            );
+            if points.len() == before {
+                // A light or a camera has no size: a little room around its place.
+                points.extend(together::middle(tree, &[node]).into_iter().flat_map(|at| {
+                    let room = orbe_math::Vec3::ONE;
+                    [at - room, at + room]
+                }));
+            }
+        }
+        self.orbit.look_over(points);
     }
 
     /// The three buttons in the corner of the 3D picture that choose what a handle does.

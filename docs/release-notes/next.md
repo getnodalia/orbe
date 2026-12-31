@@ -12,6 +12,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Personajes que mezclan animaciones.** Un modelo pasa de andar a correr poco a poco, con los pasos a la vez, y puede saludar o disparar con un brazo mientras camina. Se elige en el inspector, hueso incluido, y se ve moverse en la vista al seleccionarlo.
 - **Personajes que avanzan con sus propios pasos.** Elige el hueso que lleva al modelo y recorrerá el mismo suelo que su animación, sin que los pies patinen; un cuerpo con guion también puede seguir ese paso.
 - **Estados de animación.** Un personaje pasa solo de quieto a andar, correr o saltar según lo que hace, sin guion. Se dibujan en el editor como cajas unidas por flechas, cada una con sus condiciones, y al jugar se ve en cuál está.
+- **Varios objetos a la vez.** Elige varios con Ctrl+clic o con un recuadro (en 3D, Ctrl+arrastrar) y muévelos, gíralos o estíralos juntos en 3D; lo que cambias en el inspector llega a todos, y cada uno conserva lo que no tocas. La tecla F lleva la vista 3D a lo elegido.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
 - **Más formas 3D.** Conos, anillos y prismas, junto a los cubos, esferas y cilindros.
@@ -48,6 +49,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Characters that mix animations.** A model goes from a walk to a run little by little, its steps in time, and can wave or shoot with one arm while it walks. It is picked in the inspector, bone included, and seen moving in the view when selected.
 - **Characters that walk with their own steps.** Pick the bone that carries a model and it covers the ground its animation does, so its feet do not slide; a body with a script can take that pace too.
 - **Animation states.** A character goes from standing to walking, running or jumping by what it does, with no script. They are drawn in the editor as boxes joined by arrows, each with its conditions, and the current one is lit while playing.
+- **Several objects at once.** Pick several with Ctrl+click or a box (Ctrl+drag in 3D) and move, turn or stretch them together in 3D; what you change in the inspector reaches all of them, and each keeps what you did not touch. The F key brings the 3D view to what is picked.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
 - **More 3D shapes.** Cones, rings and prisms, next to cubes, spheres and cylinders.

@@ -1438,7 +1438,7 @@ fn triple(v: &Variant) -> Option<[f64; 3]> {
 /// How many rows the graph of a curve takes.
 const CURVE_ROWS: f32 = 4.0;
 
-fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
+pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     let fits = match field {
         Field::Bool => matches!(value, Variant::Bool(_)),
         Field::Int | Field::Enum(_) => matches!(value, Variant::Int(_)),
@@ -1466,6 +1466,31 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     }
 }
 
+impl Field {
+    /// Whether it edits plain numbers, which show a dash where the picked nodes differ.
+    fn is_numbers(self) -> bool {
+        matches!(
+            self,
+            Field::Int
+                | Field::Float { .. }
+                | Field::Span { .. }
+                | Field::Angle
+                | Field::Vec2
+                | Field::Vec3
+                | Field::Euler
+                | Field::Rect
+        )
+    }
+
+    /// Whether a value of one can be given to the other: numbers with other limits can, and
+    /// choices only when they are the same ones.
+    pub(crate) fn alike(self, other: Field) -> bool {
+        use Field::{Float, Span};
+        let loose = |f| matches!(f, Float { .. } | Span { .. });
+        self == other || loose(self) && loose(other)
+    }
+}
+
 /// What a drag changed: the new stored value, or nothing.
 type Edit = Option<Variant>;
 
@@ -1474,13 +1499,103 @@ const ROW_HEIGHT: f32 = 28.0;
 const FIELD_HEIGHT: f32 = 26.0;
 const RESET_WIDTH: f32 = 22.0;
 
-/// What the model file of a node, or of the node it hangs from, calls its parts.
+/// The field and default of the property `key` of a node of class `kind`.
+pub(crate) fn field_of(kind: &str, root: bool, key: &str) -> Option<(Field, Variant)> {
+    let all = sections(kind, root)
+        .into_iter()
+        .chain(generic_sections(kind, root));
+    let mut specs = all.flat_map(|s| s.specs);
+    let spec = specs.find(|s| s.keys().any(|k| k == key))?;
+    Some((spec.field, spec.default))
+}
+
+/// Most of the other picked nodes that are looked at to tell whether a value is the same in all.
+const MOST_COMPARED: usize = 256;
+
+/// The fields of a class by key, with their defaults.
+type Fields = std::rc::Rc<BTreeMap<&'static str, (Field, Variant)>>;
+
+/// The other picked nodes and what each can hold.
+struct Others(Vec<(Handle<Node>, Fields)>);
+
+impl Others {
+    fn of(tree: &SceneTree, nodes: &[Handle<Node>]) -> Others {
+        let mut kinds: BTreeMap<(String, bool), Fields> = BTreeMap::new();
+        let mut out = Vec::new();
+        for &h in nodes.iter().take(MOST_COMPARED) {
+            let Some(node) = tree.node(h) else { continue };
+            let (kind, root) = (node.kind().to_string(), h == tree.root());
+            let fields = kinds
+                .entry((kind, root))
+                .or_insert_with_key(|(kind, root)| {
+                    let all = sections(kind, *root).into_iter();
+                    let mut fields = BTreeMap::new();
+                    for spec in all
+                        .chain(generic_sections(kind, *root))
+                        .flat_map(|s| s.specs)
+                    {
+                        for key in spec.keys() {
+                            let held = (spec.field, spec.default.clone());
+                            fields.entry(key).or_insert(held);
+                        }
+                    }
+                    std::rc::Rc::new(fields)
+                });
+            out.push((h, std::rc::Rc::clone(fields)));
+        }
+        Others(out)
+    }
+
+    /// Which parts of `value` some of them hold otherwise.
+    fn unlike(&self, tree: &SceneTree, spec: &Spec, value: &Variant) -> u8 {
+        self.0.iter().fold(0, |all, (h, fields)| {
+            let Some((field, default)) = fields.get(spec.key).filter(|f| f.0.alike(spec.field))
+            else {
+                return all;
+            };
+            let theirs = shown(
+                *field,
+                tree.property(*h, spec.key).unwrap_or(default),
+                default,
+            );
+            all | crate::together::unlike(spec.field, value, &theirs)
+        })
+    }
+}
+
+/// How a value is written: in full ink when the scene sets it, and as a dash when the picked nodes
+/// hold different ones.
+#[derive(Clone, Copy)]
+pub(crate) struct Says {
+    set: bool,
+    /// A bit for each part of the value.
+    mixed: u8,
+}
+
+impl From<bool> for Says {
+    fn from(set: bool) -> Says {
+        Says { set, mixed: 0 }
+    }
+}
+
+impl Says {
+    /// Of the part `i` alone.
+    fn part(self, i: usize) -> Says {
+        let mixed = self.mixed.checked_shr(i as u32).unwrap_or(0) & 1;
+        Says { mixed, ..self }
+    }
+}
+
+/// What the model file of a node, or of the node it hangs from, calls its parts, and the nodes
+/// picked with it.
 #[derive(Default)]
 pub struct Names<'a> {
     /// Its animations.
     pub clips: Vec<&'a str>,
     /// Its bones and other nodes.
     pub bones: Vec<&'a str>,
+    /// The other picked nodes, which get the changes too.
+    pub others: Vec<Handle<Node>>,
 }
 
 /// Draws the typed sections of the node `h` and pushes what the person changes.
@@ -1495,6 +1610,7 @@ pub fn show(
 ) {
     let salt = ui.make_persistent_id(format!("{h:?}"));
     let root = h == tree.root();
+    let others = Others::of(tree, &names.others);
     let hand_made = sections(kind, root).into_iter().map(|s| (s, true));
     let from_table = generic_sections(kind, root).into_iter().map(|s| (s, false));
     for (section, start_open) in hand_made.chain(from_table) {
@@ -1505,7 +1621,15 @@ pub fn show(
             .collect();
         if !specs.is_empty() && section_header(ui, look, section.title, start_open) {
             for spec in specs {
-                property(ui, look, (own, tree), h, spec, (salt, names), actions);
+                property(
+                    ui,
+                    look,
+                    (own, tree),
+                    h,
+                    spec,
+                    (salt, names, &others),
+                    actions,
+                );
             }
             ui.add_space(4.0);
         }
@@ -1647,7 +1771,7 @@ fn property(
     (own, tree): (&SceneTree, &SceneTree),
     h: Handle<Node>,
     spec: &Spec,
-    (salt, names): (Id, &Names<'_>),
+    (salt, names, others): (Id, &Names<'_>, &Others),
     actions: &mut Vec<Action>,
 ) {
     let p = &look.palette;
@@ -1655,6 +1779,10 @@ fn property(
     // A value a held scene brings is shown, and is not one this scene set.
     let set = spec.keys().any(|key| own.property(h, key).is_some());
     let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
+    let says = Says {
+        set,
+        mixed: others.unlike(tree, spec, &value),
+    };
     let lines = match spec.field {
         Field::Rect => 2.0,
         Field::Layers if ui.data(|d| d.get_temp(salt.with(spec.key))) == Some(true) => 4.0,
@@ -1691,10 +1819,17 @@ fn property(
     // A long name ends in dots before the field, and is read whole under the pointer.
     name.wrap = egui::text::TextWrapping::truncate_at_width(LABEL_WIDTH - 10.0);
     let galley = ui.painter().layout_job(name);
-    if galley.elided {
+    if galley.elided || says.mixed != 0 {
         let words = Rect::from_min_size(row.min, vec2(LABEL_WIDTH - 6.0, row.height()));
+        let mut told = Vec::new();
+        if galley.elided {
+            told.push(tr(spec.label));
+        }
+        if says.mixed != 0 {
+            told.push(tr("The picked nodes differ here"));
+        }
         ui.interact(words, salt.with(("name", spec.key)), Sense::hover())
-            .on_hover_text(tr(spec.label));
+            .on_hover_text(told.join("\n"));
     }
     // The open layer boxes are named beside their first line.
     let middle = if matches!(spec.field, Field::Layers | Field::List(_) | Field::Runs) {
@@ -1726,6 +1861,13 @@ fn property(
     } = spec.field
     {
         let least = number(&value).unwrap_or(0.0);
+        let highest =
+            Variant::Float(number(tree.property(h, high).unwrap_or(&value)).unwrap_or(0.0));
+        let top = Spec {
+            key: high,
+            ..spec.clone()
+        };
+        let most_mixed = others.unlike(tree, &top, &highest);
         let most = tree.property(h, high).and_then(number);
         let was = [least, most.or(number(&spec.default)).unwrap_or(0.0)];
         let mut now = was;
@@ -1742,7 +1884,10 @@ fn property(
                 (min, max),
                 cell,
                 None,
-                set,
+                Says {
+                    mixed: if i == 0 { says.mixed } else { most_mixed },
+                    ..says
+                },
                 "",
                 false,
             );
@@ -1790,8 +1935,13 @@ fn property(
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
+    } else if says.mixed != 0 && !spec.field.is_numbers() {
+        // What is not a number is shown faint: it is what only one of them has.
+        let mut faint = aside(ui, "mixed");
+        faint.multiply_opacity(0.45);
+        editor(&mut faint, look, spec, &value, says, field, id)
     } else {
-        editor(ui, look, spec, &value, set, field, id)
+        editor(ui, look, spec, &value, says, field, id)
     };
     if set {
         let reset = Rect::from_center_size(
@@ -1830,10 +1980,11 @@ fn editor(
     look: &Look,
     spec: &Spec,
     value: &Variant,
-    set: bool,
+    says: Says,
     rect: Rect,
     id: Id,
 ) -> (Edit, bool) {
+    let set = says.set;
     match spec.field {
         Field::Bool => {
             let mut on = matches!(value, Variant::Bool(true));
@@ -1843,7 +1994,7 @@ fn editor(
         Field::Int => {
             let mut n = number(value).unwrap_or(0.0);
             let range = (i64::MIN as f64, i64::MAX as f64);
-            let (changed, ended) = drag(ui, look, &mut n, 0.1, range, rect, None, set, "", true);
+            let (changed, ended) = drag(ui, look, &mut n, 0.1, range, rect, None, says, "", true);
             (changed.then_some(Variant::Int(n.round() as i64)), ended)
         }
         Field::Float { min, max, speed } => {
@@ -1856,7 +2007,7 @@ fn editor(
                 (min, max),
                 rect,
                 None,
-                set,
+                says,
                 "",
                 false,
             );
@@ -1866,12 +2017,12 @@ fn editor(
             let mut deg = number(value).unwrap_or(0.0).to_degrees();
             let range = (-1.0e5, 1.0e5);
             let (changed, ended) =
-                drag(ui, look, &mut deg, 0.5, range, rect, None, set, "°", false);
+                drag(ui, look, &mut deg, 0.5, range, rect, None, says, "°", false);
             (changed.then_some(Variant::Float(deg.to_radians())), ended)
         }
         Field::Vec2 => {
             let mut v = pair(value).unwrap_or([0.0; 2]);
-            let (changed, ended) = axes(ui, look, &mut v, rect, set, false);
+            let (changed, ended) = axes(ui, look, &mut v, rect, says, false);
             (
                 changed.then(|| Variant::Vec2(Vec2::new(v[0] as f32, v[1] as f32))),
                 ended,
@@ -1883,7 +2034,7 @@ fn editor(
             if euler {
                 v = v.map(f64::to_degrees);
             }
-            let (changed, ended) = axes(ui, look, &mut v, rect, set, euler);
+            let (changed, ended) = axes(ui, look, &mut v, rect, says, euler);
             if euler {
                 v = v.map(f64::to_radians);
             }
@@ -1906,7 +2057,7 @@ fn editor(
                 look,
                 &mut corner,
                 line(0.0),
-                set,
+                says,
                 false,
             );
             let low = labelled_axes(
@@ -1915,7 +2066,10 @@ fn editor(
                 &mut size,
                 ["W", "H"],
                 line(1.0),
-                set,
+                Says {
+                    mixed: says.mixed >> 2,
+                    ..says
+                },
                 false,
             );
             let changed = top.0 || low.0;
@@ -2101,12 +2255,13 @@ pub(crate) fn drag(
     range: (f64, f64),
     rect: Rect,
     tag: Option<(&str, Color32)>,
-    set: bool,
+    says: impl Into<Says>,
     suffix: &str,
     whole: bool,
 ) -> (bool, bool) {
     let p = &look.palette;
-    let ink = if set {
+    let says = says.into();
+    let ink = if says.set {
         color(p.text_primary)
     } else {
         color(p.text_tertiary)
@@ -2134,7 +2289,9 @@ pub(crate) fn drag(
                 (false, true) => 2,
                 (false, false) => 1,
             });
-        if !suffix.is_empty() {
+        if says.mixed & 1 != 0 {
+            widget = widget.custom_formatter(|_, _| "—".into());
+        } else if !suffix.is_empty() {
             widget = widget.suffix(suffix);
         }
         let r = ui.add(widget);
@@ -2151,10 +2308,10 @@ fn axes<const N: usize>(
     look: &Look,
     values: &mut [f64; N],
     rect: Rect,
-    set: bool,
+    says: Says,
     degrees: bool,
 ) -> (bool, bool) {
-    labelled_axes(ui, look, values, ["X", "Y", "Z"], rect, set, degrees)
+    labelled_axes(ui, look, values, ["X", "Y", "Z"], rect, says, degrees)
 }
 
 /// Number boxes side by side, each with its letter.
@@ -2164,7 +2321,7 @@ fn labelled_axes<const N: usize, const L: usize>(
     values: &mut [f64; N],
     names: [&str; L],
     rect: Rect,
-    set: bool,
+    says: Says,
     degrees: bool,
 ) -> (bool, bool) {
     let p = &look.palette;
@@ -2188,7 +2345,7 @@ fn labelled_axes<const N: usize, const L: usize>(
             (-1.0e7, 1.0e7),
             cell,
             tint.map(|t| (name, t)),
-            set,
+            says.part(i),
             if degrees { "°" } else { "" },
             false,
         );
@@ -2610,7 +2767,7 @@ fn runs(
                 look,
                 &one,
                 &value,
-                set,
+                set.into(),
                 at,
                 id.with((i, key)),
             );
@@ -2691,7 +2848,7 @@ fn list(
             look,
             &one,
             &value,
-            set,
+            set.into(),
             field,
             id.with(i),
         );

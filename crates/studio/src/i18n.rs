@@ -351,10 +351,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Drag to paint, right-drag to turn, scroll to zoom",
         "Arrastra para pintar, con el botón derecho para girar, rueda para acercar",
     ),
-    (
-        "Drag to turn, Shift-drag to slide, scroll to zoom",
-        "Arrastra para girar, Mayús+arrastrar para desplazar, rueda para acercar",
-    ),
+    ("Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom", "Arrastra para girar, Mayús+arrastrar para desplazar, Ctrl+arrastrar para elegir, rueda para acercar"),
     ("Drags sideways", "Arrastra en horizontal"),
     ("Drags up and down", "Arrastra en vertical"),
     ("Dual Paraboloid", "Doble paraboloide"),
@@ -615,6 +612,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Loading banner", "Banner de carga"),
     ("Local Billboard", "Cartel local"),
     ("Logarithmic", "Logarítmica"),
+    ("Look at what is picked", "Mirar lo elegido"),
     ("Looks at", "Mira a"),
     ("Loop", "Repetir"),
     ("Low", "Bajo"),
@@ -778,6 +776,8 @@ const SPANISH: &[(&str, &str)] = &[
         "Elige un nodo en la escena o en la vista",
     ),
     ("Pick a state or an arrow. Drag from the dot of a state to another to join them.", "Elige un estado o una flecha. Arrastra desde el punto de un estado hasta otro para unirlos."),
+    ("Pick one more", "Elegir uno más"),
+    ("Pick with a box in 3D", "Elegir con un recuadro en 3D"),
     ("Piece", "Pieza"),
     ("Pieces", "Trozos"),
     ("PinJoint", "Pasador"),
@@ -1085,6 +1085,7 @@ const SPANISH: &[(&str, &str)] = &[
         "The numbers of the other players",
         "Los números de los otros jugadores",
     ),
+    ("The picked nodes differ here", "Aquí los nodos elegidos no coinciden"),
     ("The player is missing: {}", "Falta el reproductor: {}"),
     (
         "The project file keeps its name",
@@ -1359,10 +1360,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("{} animations", "{} animaciones"),
     ("{} has no script yet", "{} aún no tiene guion"),
     ("{} items", "{} elementos"),
-    (
-        "{} nodes picked: changes go to those of this class",
-        "{} nodos elegidos: los cambios van a los de esta clase",
-    ),
+    ("{} nodes picked: a change reaches all that have it", "{} nodos elegidos: un cambio llega a todos los que lo tienen"),
     (
         "{}: the file is too large",
         "{}: el archivo es demasiado grande",

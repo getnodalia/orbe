@@ -78,6 +78,61 @@ pub fn outline(
     edges
 }
 
+/// How much of what is seen of a node must be in a box dragged over the picture to be picked, so
+/// that the floor under a few things is not.
+const ENOUGH: f32 = 0.5;
+
+/// Whether enough of the rectangle around `points` of the picture is inside `area`.
+pub fn mostly_in(area: egui::Rect, points: impl IntoIterator<Item = (f32, f32)>) -> bool {
+    let mut seen = egui::Rect::NOTHING;
+    for (u, v) in points {
+        seen.extend_with(egui::pos2(u, v));
+    }
+    if !seen.is_finite() || seen.is_negative() {
+        return false;
+    }
+    // Something flat seen from its side still has a middle.
+    if seen.area() < 1.0e-9 {
+        return area.contains(seen.center());
+    }
+    let common = area.intersect(seen);
+    common.is_positive() && common.area() >= seen.area() * ENOUGH
+}
+
+/// The nodes with a mesh mostly inside `area`, a rectangle of the picture whose sides go from 0
+/// to 1. What reaches behind the camera is left out.
+pub fn inside(
+    scene: &Scene3d,
+    camera: &Camera3d,
+    area: egui::Rect,
+    aspect: f32,
+) -> Vec<Handle<Node>> {
+    let Some(view) = camera.view(aspect) else {
+        return Vec::new();
+    };
+    let mut order: Vec<Handle<Node>> = Vec::new();
+    let mut points: std::collections::HashMap<Handle<Node>, Option<Vec<(f32, f32)>>> =
+        Default::default();
+    for object in &scene.objects {
+        let Some(node) = object.source else { continue };
+        let all = points.entry(node).or_insert_with(|| {
+            order.push(node);
+            Some(Vec::new())
+        });
+        for corner in object.box_corners() {
+            match (view.point(corner), all.as_mut()) {
+                (Some(at), Some(all)) => all.push(at),
+                _ => *all = None,
+            }
+        }
+    }
+    order.retain(|h| {
+        let seen = points.remove(h).flatten();
+        seen.is_some_and(|all| mostly_in(area, all))
+    });
+    order
+}
+
 /// Which world axis a grid line lies along, when it is one of the two through the origin.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GridAxis {
@@ -235,6 +290,32 @@ mod tests {
         }
         assert_eq!(node_at(&scene, &camera, 0.99, 0.01, 1.5), None);
         assert!(outline(&scene, &camera, root, 1.5).is_empty());
+    }
+
+    #[test]
+    fn a_box_takes_what_is_mostly_in_it_and_not_the_floor_under_it() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let mut add = |name: &str, x: f32, scale: f32| {
+            let h = t.add_child(t.root(), name, "MeshInstance3D").unwrap();
+            t.set_property(h, "mesh", Variant::from("cube")).unwrap();
+            let at = Variant::Vec3(Vec3::new(x, 0.0, 0.0));
+            t.set_property(h, "position", at).unwrap();
+            let size = Variant::Vec3(Vec3::new(scale, 0.1, scale));
+            t.set_property(h, "scale", size).unwrap();
+            h
+        };
+        let (a, b) = (add("A", -2.0, 1.0), add("B", 0.0, 1.0));
+        let (_, _) = (add("C", 4.0, 1.0), add("Floor", 0.0, 12.0));
+        let scene = build_scene3d(&t);
+        let mut orbit = Orbit::default();
+        orbit.frame(&scene);
+        let camera = orbit.camera();
+        let seen = |x: f32| camera.project(Vec3::new(x, 0.0, 0.0), 1.5).unwrap();
+        let (from, to) = (seen(-2.0), seen(0.0));
+        let area = egui::Rect::from_two_pos(from.into(), to.into()).expand(0.1);
+        assert_eq!(inside(&scene, &camera, area, 1.5), [a, b]);
+        let nothing = egui::Rect::from_two_pos(egui::pos2(0.0, 0.0), egui::pos2(0.01, 0.01));
+        assert!(inside(&scene, &camera, nothing, 1.5).is_empty());
     }
 
     #[test]

@@ -256,7 +256,7 @@ Double-click to open	Dupla kattintás a megnyitáshoz
 Drag	Húzás
 Drag Center	Középpont húzása
 Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gombbal a forgatáshoz, görgetés a nagyításhoz
-Drag to turn, Shift-drag to slide, scroll to zoom	Húzás a forgatáshoz, Shift + húzás a csúsztatáshoz, görgetés a nagyításhoz
+Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
 Dual Paraboloid	Kettős paraboloid
@@ -463,6 +463,7 @@ Listen to a signal of a node	Egy csomópont jelére figyelés
 Loading banner	Betöltési banner
 Local Billboard	Helyi billboard
 Logarithmic	Logaritmikus
+Look at what is picked	Ugrás a kijelöltekre
 Looks at	Erre néz
 Loop	Ciklus
 Low	Alacsony
@@ -603,6 +604,8 @@ Phone	Telefon
 Physics	Fizika
 Pick a node in the scene or in the view	Válassz csomópontot a jelenetben vagy a nézetben
 Pick a state or an arrow. Drag from the dot of a state to another to join them.	Válassz egy állapotot vagy nyilat. Húzd az egyik állapot pontját a másikra az összekötéshez.
+Pick one more	Még egy kijelölése
+Pick with a box in 3D	Kijelölés kerettel 3D-ben
 Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
@@ -824,6 +827,7 @@ The navigation agent arrives	A navigációs ügynök megérkezik
 The nodes inside a node	Egy csomóponton belüli csomópontok
 The nodes of a group	Egy csoport csomópontjai
 The numbers of the other players	A többi játékos száma
+The picked nodes differ here	A kijelölt csomópontok itt eltérnek
 The player is missing: {}	Hiányzik a lejátszó: {}
 The project file keeps its name	A projektfájl megtartja a nevét
 The project file stays where it is	A projektfájl a helyén marad
@@ -994,5 +998,5 @@ unterminated string	le nem zárt szöveg
 yes	igen
 yes, once	igen, egyszer
 {} has no script yet	{}-nak még nincs szkriptje
-{} nodes picked: changes go to those of this class	{} csomópont kijelölve: a módosítások az ilyen osztályúakra vonatkoznak
+{} nodes picked: a change reaches all that have it	{} csomópont kijelölve: a változás mindet eléri, amelyikben megvan
 {}: the file is too large	{}: a fájl túl nagy
