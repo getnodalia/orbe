@@ -120,6 +120,10 @@ pub(crate) trait Space: Sized {
     fn lead(&mut self, id: Self::Id, pose: Self::Pose);
     /// Stops a body that was told to move.
     fn still(&mut self, id: Self::Id);
+    /// Whether a body rests until something reaches it.
+    fn rests(&self, id: Self::Id) -> bool;
+    /// Has a body rest, or go on.
+    fn rest(&mut self, id: Self::Id, rests: bool);
     /// Moves a body along; `false` when that is too far away.
     fn shift(&mut self, id: Self::Id, by: Self::Vector) -> bool;
     fn set_velocity(&mut self, id: Self::Id, velocity: Self::Vector);
@@ -303,6 +307,18 @@ macro_rules! shared {
             self.halt(id);
         }
 
+        fn rests(&self, id: Self::Id) -> bool {
+            self.body(id).is_some_and(|b| b.asleep())
+        }
+
+        fn rest(&mut self, id: Self::Id, rests: bool) {
+            if rests {
+                self.sleep(id);
+            } else {
+                self.wake(id);
+            }
+        }
+
         fn shift(&mut self, id: Self::Id, by: $vector) -> bool {
             let at = self.body(id).map(|b| (b.position() + by, b.$turn()));
             at.is_some_and(|(position, turn)| self.place(id, position, turn))
@@ -435,6 +451,7 @@ macro_rules! readers {
                 torque: $engine::World::spin(tree, h, "constant_torque"),
                 layer: bits(tree, h, "collision_layer"),
                 mask: bits(tree, h, "collision_mask"),
+                sleeps: flag(tree, h, "can_sleep", default.sleeps),
             }
         }
 

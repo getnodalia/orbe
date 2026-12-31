@@ -3,6 +3,7 @@
 
 use crate::collide::{touch, Manifold};
 use crate::joint::{Joint, JointDef, JointId, Row};
+use crate::rest::Rest;
 use crate::shape::{Piece, Placed, Shape, MAX_EXTENT, MAX_PIECES};
 use orbe_core::{Arena, Handle};
 use orbe_math::Vec2;
@@ -22,7 +23,7 @@ pub const MAX_STEP: f32 = 0.1;
 pub const MAX_SPEED: f32 = 1.0e5;
 
 /// Solver iterations per step.
-const ITERATIONS: usize = 10;
+const ITERATIONS: usize = 20;
 /// Overlap that is tolerated so resting contacts stay stable.
 const SLOP: f32 = 0.005;
 /// Share of the remaining overlap removed per step.
@@ -60,6 +61,8 @@ pub struct Traits {
     pub force: Vec2,
     /// A torque that always turns it.
     pub torque: f32,
+    /// Whether it may fall asleep once it is at rest.
+    pub sleeps: bool,
     /// The layers it is on, one per bit.
     pub layer: u32,
     /// The layers whose bodies stop it.
@@ -76,6 +79,7 @@ impl Default for Traits {
             angular_damp: 0.0,
             force: Vec2::ZERO,
             torque: 0.0,
+            sleeps: true,
             layer: 1,
             mask: 1,
         }
@@ -186,7 +190,8 @@ pub struct Body {
     inv_mass: f32,
     inv_inertia: f32,
     /// The smallest it is across, to notice when it moves further than that in one step.
-    slim: f32,
+    pub(crate) slim: f32,
+    pub(crate) rest: Rest,
 }
 
 impl Body {
@@ -248,6 +253,20 @@ impl Body {
         bounds_of(self.placed())
     }
 
+    /// How fast it moves and how fast it turns.
+    pub(crate) fn pace(&self) -> (f32, f32) {
+        (self.linear_velocity.length(), self.angular_velocity.abs())
+    }
+
+    pub(crate) fn stopped(&self) -> bool {
+        self.linear_velocity == Vec2::ZERO && self.angular_velocity == 0.0
+    }
+
+    pub(crate) fn stop(&mut self) {
+        self.linear_velocity = Vec2::ZERO;
+        self.angular_velocity = 0.0;
+    }
+
     pub(crate) fn place(&mut self, position: Vec2, angle: f32) {
         self.angle = angle;
         self.centre = position + self.middle.rotated(angle);
@@ -286,13 +305,18 @@ pub(crate) fn meet(a: (Vec2, Vec2), b: (Vec2, Vec2)) -> bool {
 /// Identifies a body in a [`World`].
 pub type BodyId = Handle<Body>;
 
+/// Where two bodies touched, from the first one's centre in its own space, and the push that took.
+type Kept = (Vec2, Vec2);
+
 /// A set of bodies and the rules they move by.
 #[derive(Debug)]
 pub struct World {
     pub(crate) bodies: Arena<Body>,
-    joints: Arena<Joint>,
+    pub(crate) joints: Arena<Joint>,
     gravity: Vec2,
-    contacts: Vec<(BodyId, BodyId, Manifold)>,
+    pub(crate) contacts: Vec<(BodyId, BodyId, Manifold)>,
+    /// What held the bodies that touch, to start from next time.
+    kept: HashMap<(BodyId, BodyId), Vec<Kept>>,
 }
 
 pub(crate) fn finite_vec(v: Vec2) -> bool {
@@ -358,6 +382,7 @@ fn build(def: BodyDef) -> Result<Body, PhysicsError> {
         inv_mass,
         inv_inertia,
         slim,
+        rest: Rest::default(),
     };
     body.place(def.position, def.angle);
     Ok(body)
@@ -395,6 +420,9 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec2, f32)> {
 struct Constraint {
     a: usize,
     b: usize,
+    ids: (BodyId, BodyId),
+    /// Where it is, from the first body's centre in its own space.
+    at: Vec2,
     normal: Vec2,
     ra: Vec2,
     rb: Vec2,
@@ -410,6 +438,26 @@ struct Constraint {
     friction: f32,
     jn: f32,
     jt: f32,
+}
+
+impl Constraint {
+    /// How it pushes the second body and pushes the first one back.
+    fn push(&self) -> Vec2 {
+        self.normal * self.jn + Vec2::new(-self.normal.y, self.normal.x) * self.jt
+    }
+
+    /// Pushes with what it starts from.
+    fn start(&self, work: &mut [Body]) {
+        let push = self.push();
+        if let Some(a) = work.get_mut(self.a) {
+            a.linear_velocity = a.linear_velocity - push * self.ima;
+            a.angular_velocity -= self.iia * self.ra.cross(push);
+        }
+        if let Some(b) = work.get_mut(self.b) {
+            b.linear_velocity = b.linear_velocity + push * self.imb;
+            b.angular_velocity += self.iib * self.rb.cross(push);
+        }
+    }
 }
 
 /// A contact by the places of its bodies in the step's list, with what each of them weighs in it.
@@ -431,6 +479,7 @@ impl World {
         };
         World {
             bodies: Arena::new(),
+            kept: HashMap::new(),
             joints: Arena::new(),
             gravity,
             contacts: Vec::new(),
@@ -444,8 +493,9 @@ impl World {
 
     /// Sets the gravity; a non-finite vector is ignored.
     pub fn set_gravity(&mut self, gravity: Vec2) {
-        if gravity.is_finite() {
+        if gravity.is_finite() && gravity != self.gravity {
             self.gravity = gravity;
+            self.wake_all();
         }
     }
 
@@ -461,7 +511,8 @@ impl World {
 
     /// Adds a body.
     pub fn add_body(&mut self, def: BodyDef) -> Result<BodyId, PhysicsError> {
-        let body = build(def)?;
+        let mut body = build(def)?;
+        body.rouse();
         if self.bodies.len() >= MAX_BODIES {
             return Err(PhysicsError::TooManyBodies);
         }
@@ -471,7 +522,8 @@ impl World {
     /// Makes a body anew from `def`, as another kind or of other pieces, keeping its joints where
     /// they hold it. It stays as it was when `def` is not valid.
     pub fn remake(&mut self, id: BodyId, def: BodyDef) -> Result<(), PhysicsError> {
-        let body = build(def)?;
+        let mut body = build(def)?;
+        body.rouse();
         let old = self.bodies.get_mut(id).ok_or(PhysicsError::InvalidBody)?;
         let shift = old.middle - body.middle;
         *old = body;
@@ -481,11 +533,13 @@ impl World {
                 j.recentre(id, shift);
             }
         }
+        self.disturb(id);
         Ok(())
     }
 
     /// Removes a body and the joints that held it. Returns whether it existed.
     pub fn remove_body(&mut self, id: BodyId) -> bool {
+        self.disturb(id);
         let loose: Vec<JointId> = self
             .joints
             .iter()
@@ -493,7 +547,7 @@ impl World {
             .map(|(h, _)| h)
             .collect();
         for h in loose {
-            self.joints.remove(h);
+            self.remove_joint(h);
         }
         self.bodies.remove(id).is_some()
     }
@@ -514,6 +568,9 @@ impl World {
         }
         let body = |id: Option<BodyId>| id.and_then(|id| self.bodies.get(id));
         let joint = Joint::new(&def, body(def.a), body(def.b)).ok_or(PhysicsError::InvalidJoint)?;
+        for id in [def.a, def.b].into_iter().flatten() {
+            self.wake(id);
+        }
         self.joints.insert(joint).ok_or(PhysicsError::TooManyJoints)
     }
 
@@ -525,58 +582,97 @@ impl World {
     /// Sets how fast a pin turns its second body from the first, or lets it turn freely. Returns
     /// whether it was applied.
     pub fn drive(&mut self, id: JointId, motor: Option<f32>) -> bool {
-        motor.is_none_or(f32::is_finite) && self.joints.get_mut(id).is_some_and(|j| j.drive(motor))
+        let before = self.joints.get(id).cloned();
+        let done = motor.is_none_or(f32::is_finite)
+            && self.joints.get_mut(id).is_some_and(|j| j.drive(motor));
+        if self.joints.get(id) != before.as_ref() {
+            self.wake_tied(id);
+        }
+        done
+    }
+
+    /// Wakes the bodies a joint ties.
+    fn wake_tied(&mut self, id: JointId) {
+        let ends = self.joints.get(id).map(|j| [j.a, j.b]);
+        for id in ends.into_iter().flatten().flatten() {
+            self.wake(id);
+        }
     }
 
     /// Takes a joint away. Returns whether it existed.
     pub fn remove_joint(&mut self, id: JointId) -> bool {
+        self.wake_tied(id);
         self.joints.remove(id).is_some()
+    }
+
+    /// Changes a body with `how`, and wakes it and what touches it when that made a difference.
+    /// Returns whether the body was there and `how` applied.
+    fn alter(&mut self, id: BodyId, how: impl FnOnce(&mut Body) -> bool) -> bool {
+        let Some(b) = self.bodies.get_mut(id) else {
+            return false;
+        };
+        let before = b.clone();
+        let done = how(b);
+        let changed = *b != before;
+        if changed && b.kind == BodyKind::Dynamic {
+            b.rouse();
+        } else if changed {
+            self.disturb(id);
+        }
+        done
     }
 
     /// Sets a dynamic body's linear velocity, or how fast a static one carries things along.
     /// Returns whether it was applied.
     pub fn set_linear_velocity(&mut self, id: BodyId, v: Vec2) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if b.kind != BodyKind::Kinematic && v.is_finite() => {
+        self.alter(id, |b| {
+            let ok = b.kind != BodyKind::Kinematic && v.is_finite();
+            if ok {
                 b.linear_velocity = clamp_speed(v);
-                true
             }
-            _ => false,
-        }
+            ok
+        })
     }
 
     /// Sets how fast a dynamic body turns, or how fast a static one turns things around it.
     /// Returns whether it was applied.
     pub fn set_angular_velocity(&mut self, id: BodyId, w: f32) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if b.kind != BodyKind::Kinematic && w.is_finite() => {
+        self.alter(id, |b| {
+            let ok = b.kind != BodyKind::Kinematic && w.is_finite();
+            if ok {
                 b.angular_velocity = w.clamp(-MAX_SPEED, MAX_SPEED);
-                true
             }
-            _ => false,
-        }
+            ok
+        })
     }
 
     /// Changes a body's traits. Returns whether they were applied.
     pub fn set_traits(&mut self, id: BodyId, traits: Traits) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if traits.valid() => {
+        self.alter(id, |b| {
+            if traits.valid() {
                 b.traits = traits;
-                true
             }
-            _ => false,
-        }
+            traits.valid()
+        })
     }
 
     /// Puts a body somewhere else at once, keeping its speed. Returns whether it was applied.
     pub fn place(&mut self, id: BodyId, position: Vec2, angle: f32) -> bool {
-        match self.bodies.get_mut(id) {
-            Some(b) if finite_vec(position) && angle.is_finite() => {
-                b.place(position, angle);
-                true
-            }
-            _ => false,
+        let ok = finite_vec(position) && angle.is_finite();
+        let moves = self
+            .bodies
+            .get(id)
+            .is_some_and(|b| b.position() != position || b.angle != angle);
+        if ok && moves {
+            // What leaned on it does so no longer.
+            self.disturb(id);
         }
+        self.alter(id, |b| {
+            if ok {
+                b.place(position, angle);
+            }
+            ok
+        })
     }
 
     /// Moves a kinematic body to where it has to be after `dt` seconds, so that it pushes and
@@ -624,6 +720,9 @@ impl World {
         match self.bodies.get_mut(id) {
             Some(b) if b.kind == BodyKind::Dynamic && impulse.is_finite() && finite_vec(point) => {
                 let arm = point - b.centre;
+                if impulse != Vec2::ZERO {
+                    b.rouse();
+                }
                 b.push(impulse, arm);
                 if !b.linear_velocity.is_finite() {
                     b.linear_velocity = Vec2::ZERO;
@@ -643,6 +742,9 @@ impl World {
     pub fn apply_twist(&mut self, id: BodyId, twist: f32) -> bool {
         match self.bodies.get_mut(id) {
             Some(b) if b.kind == BodyKind::Dynamic && twist.is_finite() => {
+                if twist != 0.0 {
+                    b.rouse();
+                }
                 let spin = b.angular_velocity + twist * b.inv_inertia;
                 b.angular_velocity = if spin.is_finite() {
                     spin.clamp(-MAX_SPEED, MAX_SPEED)
@@ -669,39 +771,53 @@ impl World {
         }
         let dt = dt.min(MAX_STEP);
         let handles: Vec<BodyId> = self.bodies.iter().map(|(h, _)| h).collect();
-        let mut work: Vec<Body> = handles
-            .iter()
-            .filter_map(|&h| self.bodies.get(h).cloned())
-            .collect();
-        if work.len() != handles.len() {
-            return;
-        }
         let places: HashMap<BodyId, usize> =
             handles.iter().enumerate().map(|(i, &h)| (h, i)).collect();
+        self.wake_reached();
+        let (mut work, (pressed, mut constraints)) = loop {
+            let mut work: Vec<Body> = handles
+                .iter()
+                .filter_map(|&h| self.bodies.get(h).cloned())
+                .collect();
+            if work.len() != handles.len() {
+                return;
+            }
 
-        for b in work.iter_mut().filter(|b| b.kind == BodyKind::Dynamic) {
-            let t = b.traits;
-            let pull = self.gravity * t.gravity_scale + t.force * b.inv_mass;
-            b.linear_velocity =
-                clamp_speed((b.linear_velocity + pull * dt) / (1.0 + t.linear_damp * dt));
-            b.angular_velocity =
-                (b.angular_velocity + t.torque * b.inv_inertia * dt) / (1.0 + t.angular_damp * dt);
-        }
+            for b in work.iter_mut().filter(|b| b.awake()) {
+                let t = b.traits;
+                let pull = self.gravity * t.gravity_scale + t.force * b.inv_mass;
+                b.linear_velocity =
+                    clamp_speed((b.linear_velocity + pull * dt) / (1.0 + t.linear_damp * dt));
+                b.angular_velocity = (b.angular_velocity + t.torque * b.inv_inertia * dt)
+                    / (1.0 + t.angular_damp * dt);
+            }
 
-        let (pressed, mut constraints) = self.find_contacts(&work, &handles, &places, dt);
+            let found = self.find_contacts(&work, &handles, &places, dt);
+            // What was asleep and is touched now takes part in this step too.
+            if !self.wake_reached() {
+                break (work, found);
+            }
+        };
 
         let mut rows: Vec<(JointId, Option<usize>, Option<usize>, Row)> = Vec::new();
         for (h, j) in self.joints.iter() {
             let at = |id: Option<BodyId>| id.and_then(|id| places.get(&id)).copied();
             let (a, b) = (at(j.a), at(j.b));
             let body = |i: Option<usize>| i.and_then(|i| work.get(i));
+            if !(body(a).is_some_and(Body::awake) || body(b).is_some_and(Body::awake)) {
+                continue;
+            }
             for row in j.rows(body(a), body(b), dt) {
                 rows.push((h, a, b, row));
             }
         }
-        // Joints start from what held them last time, so that chains stay taut.
+        // Everything starts from what held it last time, so that chains stay taut and piles up.
         for (_, a, b, row) in &rows {
             row.apply(&mut work, *a, *b, row.total);
+        }
+
+        for c in &constraints {
+            c.start(&mut work);
         }
 
         for _ in 0..ITERATIONS {
@@ -717,9 +833,18 @@ impl World {
                 j.remember(row);
             }
         }
+        let bodies = &self.bodies;
+        let idle = |id: &BodyId| bodies.get(*id).is_some_and(|b| !b.active());
+        self.kept.retain(|(a, b), _| idle(a) && idle(b));
+        for c in &constraints {
+            let push = c.push();
+            if push.is_finite() {
+                self.kept.entry(c.ids).or_default().push((c.at, push));
+            }
+        }
 
         for (i, &h) in handles.iter().enumerate() {
-            let Some(b) = work.get_mut(i).filter(|b| b.kind == BodyKind::Dynamic) else {
+            let Some(b) = work.get_mut(i).filter(|b| b.awake()) else {
                 continue;
             };
             b.linear_velocity = clamp_speed(b.linear_velocity);
@@ -761,6 +886,7 @@ impl World {
                 *slot = b;
             }
         }
+        self.settle(&handles, &places, dt);
     }
 
     /// Finds what touches what, remembers it, and says how the solver has to hold it.
@@ -784,7 +910,10 @@ impl World {
             .iter()
             .map(|b| b.placed().map(|p| (p, p.bounds())).collect())
             .collect();
-        self.contacts.clear();
+        // What rests on what stays as it was found.
+        let bodies = &self.bodies;
+        let idle = |id: &BodyId| bodies.get(*id).is_some_and(|b| !b.active());
+        self.contacts.retain(|(a, b, _)| idle(a) && idle(b));
         let mut pressed = Vec::new();
         let mut constraints: Vec<Constraint> = Vec::new();
         for (i, j) in broadphase(work) {
@@ -811,6 +940,8 @@ impl World {
             else {
                 continue;
             };
+            let mut kept = self.kept.get(&(ha, hb)).cloned().unwrap_or_default();
+            let close = a.slim.min(b.slim) * 0.1;
             for (p, p_bounds) in pa {
                 for (q, q_bounds) in pb {
                     if self.contacts.len() >= MAX_CONTACTS {
@@ -844,9 +975,16 @@ impl World {
                         }
                         let vn = (b.velocity_at(c.point) - a.velocity_at(c.point)).dot(n);
                         let e = a.traits.restitution.max(b.traits.restitution);
+                        let at = ra.rotated(-a.angle);
+                        let friction = (a.traits.friction * b.traits.friction).sqrt();
+                        let was = recall(&mut kept, at, close);
+                        let jn = was.dot(n).max(0.0);
+                        let most = friction * jn;
                         constraints.push(Constraint {
                             a: i,
                             b: j,
+                            ids: (ha, hb),
+                            at,
                             normal: n,
                             ra,
                             rb,
@@ -857,9 +995,9 @@ impl World {
                             mass_n: 1.0 / kn,
                             mass_t: 1.0 / kt,
                             bias: if vn < -BOUNCE_THRESHOLD { -e * vn } else { 0.0 },
-                            friction: (a.traits.friction * b.traits.friction).sqrt(),
-                            jn: 0.0,
-                            jt: 0.0,
+                            friction,
+                            jn,
+                            jt: was.dot(t).clamp(-most, most),
                         });
                     }
                 }
@@ -888,7 +1026,15 @@ fn lets_stop(p: &Placed, q: &Placed, m: &Manifold, a: &Body, b: &Body, dt: f32) 
     holds(p, m.normal, relative) && holds(q, -m.normal, -relative)
 }
 
-/// Candidate pairs by sweeping along the x axis; two bodies that forces do not move never pair.
+/// Whether what happens between two bodies has to be looked at: forces move one of them, and one is
+/// not at rest.
+fn pairs_up(a: &Body, b: &Body) -> bool {
+    let moves = |b: &Body| b.kind == BodyKind::Dynamic;
+    (moves(a) || moves(b)) && (a.active() || b.active())
+}
+
+/// Candidate pairs by sweeping along the x axis; two bodies that are at rest or that forces do
+/// not move never pair.
 fn broadphase(bodies: &[Body]) -> Vec<(usize, usize)> {
     let mut order: Vec<(usize, Vec2, Vec2)> = bodies
         .iter()
@@ -909,14 +1055,29 @@ fn broadphase(bodies: &[Body]) -> Vec<(usize, usize)> {
                 continue;
             }
             let (a, b) = if i < j { (i, j) } else { (j, i) };
-            let moves = |i: usize| bodies.get(i).is_some_and(|b| b.kind == BodyKind::Dynamic);
-            if moves(a) || moves(b) {
+            if bodies
+                .get(a)
+                .zip(bodies.get(b))
+                .is_some_and(|(a, b)| pairs_up(a, b))
+            {
                 pairs.push((a, b));
             }
         }
     }
     pairs.sort_unstable();
     pairs
+}
+
+/// The push that held the contact closest to `at` last time, taken from the list.
+fn recall(kept: &mut Vec<Kept>, at: Vec2, close: f32) -> Vec2 {
+    let mut best: Option<(f32, usize)> = None;
+    for (i, (was, _)) in kept.iter().enumerate() {
+        let far = (*was - at).length();
+        if far <= close && best.is_none_or(|(least, _)| far < least) {
+            best = Some((far, i));
+        }
+    }
+    best.map_or(Vec2::ZERO, |(_, i)| kept.swap_remove(i).1)
 }
 
 fn solve(work: &mut [Body], c: &mut Constraint) {
@@ -942,15 +1103,15 @@ fn solve(work: &mut [Body], c: &mut Constraint) {
         (vb + cross_sv(wb, c.rb)) - (va + cross_sv(wa, c.ra))
     };
 
-    let vn = relative(va, wa, vb, wb).dot(n);
-    let new_jn = (c.jn + c.mass_n * (-vn + c.bias)).max(0.0);
-    let dj = new_jn - c.jn;
-    apply(n * dj, &mut va, &mut wa, &mut vb, &mut wb);
-
+    // Holding against sliding first leaves the last word to not going in.
     let vt = relative(va, wa, vb, wb).dot(t);
-    let max_t = c.friction * new_jn;
+    let max_t = c.friction * c.jn;
     let new_jt = (c.jt + c.mass_t * -vt).clamp(-max_t, max_t);
     apply(t * (new_jt - c.jt), &mut va, &mut wa, &mut vb, &mut wb);
+
+    let vn = relative(va, wa, vb, wb).dot(n);
+    let new_jn = (c.jn + c.mass_n * (-vn + c.bias)).max(0.0);
+    apply(n * (new_jn - c.jn), &mut va, &mut wa, &mut vb, &mut wb);
     c.jn = new_jn;
     c.jt = new_jt;
 

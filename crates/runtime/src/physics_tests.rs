@@ -693,3 +693,64 @@ fn an_area_slows_the_bodies_inside_it() {
     let (free, slowed) = (fall(0), fall(1));
     assert!(slowed > 0.0 && slowed < free * 0.4, "{slowed} {free}");
 }
+
+#[test]
+fn what_lies_still_falls_asleep_and_a_script_can_wake_it() {
+    let mut t = world();
+    let root = t.root();
+    let floor = [at(0.0, 100.0), size(400.0, 20.0)];
+    let floor = add(&mut t, root, "Floor", "StaticBody2D", &floor);
+    let watch = (
+        "script",
+        Variant::Str("fn _exited(p) { print(\"out \" + p) }".into()),
+    );
+    let set = [
+        at(0.0, 70.0),
+        size(32.0, 32.0),
+        ("contact_monitor", Variant::Bool(true)),
+        watch,
+    ];
+    let a = add(&mut t, root, "A", "RigidBody2D", &set);
+    let set = [
+        at(100.0, 70.0),
+        size(32.0, 32.0),
+        ("can_sleep", Variant::Bool(false)),
+    ];
+    let b = add(&mut t, root, "B", "RigidBody2D", &set);
+    let set = [
+        at(-100.0, -300.0),
+        size(32.0, 32.0),
+        ("sleeping", Variant::Bool(true)),
+    ];
+    let c = add(&mut t, root, "C", "RigidBody2D", &set);
+    let mut g = run(t);
+    let asleep = |g: &Game, h| g.tree().property(h, "sleeping") == Some(&Variant::Bool(true));
+    go(&mut g, 180);
+    assert!(asleep(&g, a) && !asleep(&g, b) && asleep(&g, c));
+    // Still touching the floor, and hanging where the scene put it.
+    assert_eq!(num_of(&g, a, "contact_count"), 1.0);
+    assert!(g.log().is_empty());
+    assert_eq!(vec_of(&g, c, "position"), v(-100.0, -300.0));
+    assert_eq!(vec_of(&g, a, "velocity"), Vec2::ZERO);
+
+    let set = |g: &mut Game, h, key: &str, value| {
+        g.tree_mut().set_property(h, key, value).unwrap();
+    };
+    set(&mut g, c, "sleeping", Variant::Bool(false));
+    set(&mut g, a, "velocity", Variant::Vec2(v(0.0, -300.0)));
+    go(&mut g, 10);
+    assert!(!asleep(&g, a) && !asleep(&g, c));
+    assert!(vec_of(&g, a, "position").y < 50.0);
+    assert!(vec_of(&g, c, "position").y > -300.0);
+    go(&mut g, 240);
+    assert!(asleep(&g, a) && asleep(&g, c));
+    // Growing wakes it, and so does losing the floor.
+    set(&mut g, a, "size", Variant::Vec2(v(40.0, 40.0)));
+    go(&mut g, 2);
+    assert!(!asleep(&g, a));
+    go(&mut g, 240);
+    assert!(asleep(&g, a));
+    set(&mut g, floor, "position", Variant::Vec2(v(0.0, 900.0)));
+    go(&mut g, 30);
+    assert!(!asleep(&g, a) && vec_of(&g, a, "position").y > 150.0);
+}

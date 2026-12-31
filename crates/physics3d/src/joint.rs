@@ -317,6 +317,12 @@ impl Joint {
         }
     }
 
+    /// Whether a motor keeps it going.
+    pub(crate) fn driven(&self) -> bool {
+        let goes = |a: &Axis| a.motor.is_some_and(|m| m.speed != 0.0 && m.strength > 0.0);
+        self.axes.iter().any(goes)
+    }
+
     /// Sets the motor of one of the six axes: x, y and z along, then around. Returns whether it
     /// was applied.
     pub(crate) fn drive(&mut self, axis: usize, motor: Option<Motor>) -> bool {

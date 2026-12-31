@@ -18,11 +18,12 @@
 //! from what held the last step. Fast bodies stop at what they would have gone through. Joints
 //! ([`JointDef`]) tie bodies together with limits, motors and springs on each of six axes,
 //! [`World::ray`] and [`World::cast`] ask what is in the way, and [`World::walk`] moves a character
-//! that slides along walls and stands on floors. Stepping is deterministic: the same inputs give
+//! that slides along walls and stands on floors. Bodies that have come to rest fall asleep with all
+//! they lean on until something reaches them ([`Body::asleep`]). Stepping is deterministic: the same inputs give
 //! the same bodies, bit for bit, on the same platform.
 //!
-//! What it leaves out: the wobble of a fast spinning top (gyroscopic torque), stopping fast bodies
-//! at each other, and letting bodies at rest sleep.
+//! What it leaves out: the wobble of a fast spinning top (gyroscopic torque), and stopping fast
+//! bodies at each other.
 //!
 //! The world has no unit system and no fixed "up"; pick units and a gravity vector that fit the
 //! scene. Every number that enters is checked, bodies with non-finite or absurd values are refused,
@@ -34,6 +35,7 @@ mod joint;
 mod matrix;
 mod mesh;
 mod query;
+mod rest;
 mod shape;
 mod simplex;
 mod world;

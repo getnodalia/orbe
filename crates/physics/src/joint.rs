@@ -228,6 +228,11 @@ impl Joint {
         }
     }
 
+    /// Whether a motor keeps it going.
+    pub(crate) fn driven(&self) -> bool {
+        matches!(self.held, Held::Pin { motor: Some(speed), .. } if speed != 0.0)
+    }
+
     /// Sets a pin's motor. Returns whether this is a pin.
     pub(crate) fn drive(&mut self, to: Option<f32>) -> bool {
         match &mut self.held {

@@ -8,7 +8,8 @@
 //! resolves them with a sequential impulse solver with friction and restitution. Fast bodies stop
 //! at what they would have gone through. Pins, springs and grooves ([`JointKind`]) tie bodies
 //! together, [`World::ray`] and [`World::cast`] ask what is in the way, and [`World::walk`] moves a
-//! character that slides along walls and stands on floors. Stepping is deterministic: the same
+//! character that slides along walls and stands on floors. Bodies that have come to rest fall
+//! asleep with all they lean on until something reaches them ([`Body::asleep`]). Stepping is deterministic: the same
 //! inputs give the same bodies, bit for bit, on the same platform.
 //!
 //! The world has no unit system and no preferred "up": pick units and a gravity vector that fit
@@ -18,6 +19,7 @@
 mod collide;
 mod joint;
 mod query;
+mod rest;
 mod shape;
 mod world;
 
