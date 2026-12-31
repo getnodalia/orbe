@@ -196,7 +196,7 @@ fn plane(n: Vec3, offset: f32, from: Vec3, to: Vec3, r: f32) -> Option<Met> {
     if a < 0.0 {
         return Some((a, n));
     }
-    (b < 0.0).then(|| (a / (a - b), n))
+    (b < 0.0).then_some((a / (a - b), n))
 }
 
 fn block(planes: &[(Vec3, f32)], from: Vec3, to: Vec3, r: f32) -> Option<Met> {
@@ -293,7 +293,7 @@ fn face(
     // Where it touches, or where its middle goes through: between two faces that meet in an edge
     // it touches neither.
     let touches = inside(at(r)) || (after < 0.0 && inside(at(0.0)));
-    touches.then(|| ((before - r) / (before - after), n))
+    touches.then_some(((before - r) / (before - after), n))
 }
 
 impl Part {
