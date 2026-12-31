@@ -115,7 +115,9 @@ Blue	Kék
 Body A	A test
 Body B	B test
 Bone	Csont
+Born from	Ebből születik
 Born in	Születés helye
+Born when	Akkor születik
 Both	Mindkettő
 Both sides	Mindkét oldal
 Bottom	Lent
@@ -170,6 +172,7 @@ Centred	Középre igazítva
 Centred and expand	Középre igazítva és kibontva
 Change a property of a node	Csomópont tulajdonságának módosítása
 Change the game's language	A játék nyelvének váltása
+Changes (1/s)	Változás (1/s)
 Character	Karakter
 Characters After Shaping	Karakterek alakítás után
 Characters Before Shaping	Karakterek alakítás előtt
@@ -421,7 +424,10 @@ Inverse	Inverz
 Inverse Square	Inverz négyzet
 Is on	Be van kapcsolva
 It cannot be moved there	Oda nem lehet áthelyezni
+It ends	Véget ér
+It flies	Repül
 It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
+Itself	Önmagából
 Join the game of a host	Csatlakozás egy gazda játékához
 Joining the host did not work	Nem sikerült csatlakozni a gazdához
 Joint	Csukló
@@ -781,6 +787,7 @@ Source code	Forráskód
 SpecificBone	SpecificBone
 Speed	Sebesség
 Speed ahead	Sebesség előre
+Speed it keeps	Megtartott sebesség
 Speed over the ground	Sebesség a földön
 Speed to the right	Sebesség jobbra
 Speed upwards	Sebesség felfelé
@@ -805,6 +812,7 @@ Steepest	Legmeredekebb
 Steps	Lépések
 Stereo	Sztereó
 Stiffness	Merevség
+Stirred air	Felkavart levegő
 Stop	Leállítás
 Stop listening to it	Hallgatás leállítása
 Stopped at line {}	Megállt a(z) {}. sornál
@@ -820,11 +828,13 @@ Surface	Felület
 Surround	Körülvétel
 Swap the docks	Panelek felcserélése
 Swing	Lendítés
+Swirl size	Örvény mérete
 System	Rendszer
 Tab to write it	Tab a beírásához
 Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
 Take it off the map	Levétel a térképről
+Takes its colour	Átveszi a színét
 Tell whoever is connected	Értesítés minden kapcsolódónak
 Text	Szöveg
 Texture	Textúra
@@ -910,6 +920,7 @@ Transparency	Átlátszóság
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
+Turbulence	Turbulencia
 Turn a node to face a point	Egy csomópont elforgatása egy pont felé
 Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)

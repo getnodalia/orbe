@@ -115,7 +115,9 @@ Blue	Niebieski
 Body A	Ciało A
 Body B	Ciało B
 Bone	Kość
+Born from	Powstaje z
 Born in	Powstają w
+Born when	Powstaje, gdy
 Both	Oba
 Both sides	Obie strony
 Bottom	Dół
@@ -170,6 +172,7 @@ Centred	Wyśrodkowany
 Centred and expand	Wyśrodkowany i rozwinięty
 Change a property of a node	Zmień właściwość węzła
 Change the game's language	Zmień język gry
+Changes (1/s)	Zmiany (1/s)
 Character	Znak
 Characters After Shaping	Znaki po kształtowaniu
 Characters Before Shaping	Znaki przed kształtowaniem
@@ -421,7 +424,10 @@ Inverse	Odwrotny
 Inverse Square	Odwrotność kwadratu
 Is on	Jest włączony
 It cannot be moved there	Nie można tam przenieść
+It ends	Kończy się
+It flies	Leci
 It never happens by itself: give it a condition or let it wait for the end.	To nigdy nie dzieje się samo: dodaj warunek albo niech poczeka na koniec.
+Itself	Samego siebie
 Join the game of a host	Dołącz do gry gospodarza
 Joining the host did not work	Nie udało się dołączyć do gospodarza
 Joint	Złącze
@@ -781,6 +787,7 @@ Source code	Kod źródłowy
 SpecificBone	SpecificBone
 Speed	Prędkość
 Speed ahead	Prędkość do przodu
+Speed it keeps	Zachowana prędkość
 Speed over the ground	Prędkość po ziemi
 Speed to the right	Prędkość w prawo
 Speed upwards	Prędkość w górę
@@ -805,6 +812,7 @@ Steepest	Najbardziej stromy
 Steps	Kroki
 Stereo	Stereo
 Stiffness	Sztywność
+Stirred air	Wzburzone powietrze
 Stop	Zatrzymaj
 Stop listening to it	Przestań nasłuchiwać
 Stopped at line {}	Zatrzymano w wierszu {}
@@ -820,11 +828,13 @@ Surface	Powierzchnia
 Surround	Dźwięk przestrzenny
 Swap the docks	Zamień panele
 Swing	Wahadło
+Swirl size	Rozmiar wiru
 System	System
 Tab to write it	Tab, aby to wpisać
 Take a node out of the game	Usuń węzeł z gry
 Take a property to a value over time	Zmieniaj właściwość do wartości w czasie
 Take it off the map	Usuń z mapy
+Takes its colour	Przejmuje kolor
 Tell whoever is connected	Powiadom wszystkich połączonych
 Text	Tekst
 Texture	Tekstura
@@ -910,6 +920,7 @@ Transparency	Przezroczystość
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa
+Turbulence	Turbulencja
 Turn a node to face a point	Obraca węzeł w stronę punktu
 Turn the piece (T)	Obróć element (T)
 Turned (°)	Obrót (°)

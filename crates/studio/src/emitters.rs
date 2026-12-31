@@ -73,6 +73,25 @@ fn birth(flat: bool) -> Section {
     Section {
         title: "Particles",
         specs: vec![
+            spec(
+                "born_from",
+                "Born from",
+                Field::Emitter,
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "born_when",
+                "Born when",
+                Field::Enum("It ends:0,It flies:1"),
+                Variant::Int(0),
+            ),
+            number(
+                "born_speed_kept",
+                "Speed it keeps",
+                between(-10.0, 10.0, 0.01),
+                0.0,
+            ),
+            yes_or_no("born_tinted", "Takes its colour", false),
             yes_or_no("emitting", "Emitting", true),
             spec("amount", "Amount", Field::Int, Variant::Int(8)),
             number("lifetime", "Lifetime", between(0.01, 600.0, 0.05), 1.0),
@@ -243,6 +262,39 @@ fn looks(flat: bool) -> Section {
     }
 }
 
+/// The air they fly through.
+fn turbulence(flat: bool) -> Section {
+    let (strength, size, fine) = if flat {
+        (200.0, 100.0, 1.0)
+    } else {
+        (4.0, 1.0, 0.05)
+    };
+    Section {
+        title: "Turbulence",
+        specs: vec![
+            yes_or_no("turbulence_enabled", "Stirred air", false),
+            number(
+                "turbulence_strength",
+                "Strength",
+                between(-1.0e5, 1.0e5, fine),
+                strength,
+            ),
+            number(
+                "turbulence_size",
+                "Swirl size",
+                between(0.01, 1.0e5, fine),
+                size,
+            ),
+            number(
+                "turbulence_speed",
+                "Changes (1/s)",
+                between(0.0, 100.0, 0.01),
+                0.5,
+            ),
+        ],
+    }
+}
+
 fn trail() -> Section {
     Section {
         title: "Trail",
@@ -329,7 +381,13 @@ pub fn sections(kind: &str) -> Vec<Section> {
     if !flat && !orbe_particles::is_3d(kind) {
         return around(kind).into_iter().collect();
     }
-    let mut all = vec![birth(flat), movement(flat), looks(flat), trail()];
+    let mut all = vec![
+        birth(flat),
+        movement(flat),
+        turbulence(flat),
+        looks(flat),
+        trail(),
+    ];
     if !flat {
         all.push(collision());
     }
@@ -351,7 +409,17 @@ pub fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> boo
         _ => false,
     };
     let is_on = |key: &str| matches!(tree.property(h, key), Some(Variant::Bool(true)));
+    let born_of_another =
+        matches!(tree.property(h, "born_from"), Some(Variant::Str(s)) if !s.is_empty());
     match key {
+        "born_when" | "born_speed_kept" | "born_tinted" => born_of_another,
+        // The emitter it is born from says when.
+        "emitting" | "one_shot" | "explosiveness" | "preprocess" | "local_coords" => {
+            !born_of_another
+        }
+        "turbulence_strength" | "turbulence_size" | "turbulence_speed" => {
+            is_on("turbulence_enabled")
+        }
         "emission_sphere_radius" => matches!(chosen("emission_shape"), 1 | 2),
         "emission_box_extents" | "emission_rect_extents" => chosen("emission_shape") == 3,
         "emission_ring_radius" | "emission_ring_inner_radius" => chosen("emission_shape") == 6,
@@ -393,6 +461,14 @@ mod tests {
         assert!(shows(&t, "emission_sphere_radius") && shows(&t, "trail_sections"));
         assert!(shows(&t, "collision_bounce") && !shows(&t, "angle_min"));
         assert!(!shows(&t, "emission_box_extents"));
+        assert!(shows(&t, "one_shot") && !shows(&t, "born_when"));
+        assert!(!shows(&t, "turbulence_size"));
+        t.set_property(p, "born_from", Variant::Str("../Q".into()))
+            .unwrap();
+        t.set_property(p, "turbulence_enabled", Variant::Bool(true))
+            .unwrap();
+        assert!(!shows(&t, "one_shot") && shows(&t, "born_when"));
+        assert!(shows(&t, "turbulence_size"));
     }
 
     #[test]
@@ -407,6 +483,6 @@ mod tests {
             Some("Particle attractor")
         );
         assert_eq!(title("CSGSphere3D"), None);
-        assert_eq!(sections("CPUParticles3D").len(), 5);
+        assert_eq!(sections("CPUParticles3D").len(), 6);
     }
 }

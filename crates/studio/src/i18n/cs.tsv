@@ -115,7 +115,9 @@ Blue	Modrá
 Body A	Těleso A
 Body B	Těleso B
 Bone	Kost
+Born from	Vzniká z
 Born in	Vznikají v
+Born when	Vzniká, když
 Both	Obě
 Both sides	Obě strany
 Bottom	Dole
@@ -170,6 +172,7 @@ Centred	Na střed
 Centred and expand	Na střed a roztáhnout
 Change a property of a node	Změnit vlastnost uzlu
 Change the game's language	Změnit jazyk hry
+Changes (1/s)	Změny (1/s)
 Character	Znak
 Characters After Shaping	Znaky po tvarování
 Characters Before Shaping	Znaky před tvarováním
@@ -421,7 +424,10 @@ Inverse	Inverzní
 Inverse Square	Inverzní čtverec
 Is on	Je zapnuto
 It cannot be moved there	Tam to nelze přesunout
+It ends	Skončí
+It flies	Letí
 It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
+Itself	Sám ze sebe
 Join the game of a host	Připojit se ke hře hostitele
 Joining the host did not work	Připojení k hostiteli se nezdařilo
 Joint	Kloub
@@ -781,6 +787,7 @@ Source code	Zdrojový kód
 SpecificBone	SpecificBone
 Speed	Rychlost
 Speed ahead	Rychlost vpřed
+Speed it keeps	Zachovaná rychlost
 Speed over the ground	Rychlost po zemi
 Speed to the right	Rychlost doprava
 Speed upwards	Rychlost vzhůru
@@ -805,6 +812,7 @@ Steepest	Nejstrmější
 Steps	Kroky
 Stereo	Stereo
 Stiffness	Tuhost
+Stirred air	Zvířený vzduch
 Stop	Zastavit
 Stop listening to it	Přestat poslouchat
 Stopped at line {}	Zastaveno na řádku {}
@@ -820,11 +828,13 @@ Surface	Povrch
 Surround	Obklopit
 Swap the docks	Prohodit panely
 Swing	Kývání
+Swirl size	Velikost víru
 System	Systém
 Tab to write it	Tab pro zápis
 Take a node out of the game	Vyjmout uzel ze hry
 Take a property to a value over time	Postupně změnit vlastnost na hodnotu
 Take it off the map	Odebrat z mapy
+Takes its colour	Převezme barvu
 Tell whoever is connected	Informovat všechny připojené
 Text	Text
 Texture	Textura
@@ -910,6 +920,7 @@ Transparency	Průhlednost
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
+Turbulence	Turbulence
 Turn a node to face a point	Otočí uzel čelem k bodu
 Turn the piece (T)	Otočit dílek (T)
 Turned (°)	Natočení (°)

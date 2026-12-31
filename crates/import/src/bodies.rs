@@ -155,6 +155,7 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
             tree.remove_property(h, key);
         }
     }
+    space::link_emitters(tree);
     // An animation looks at the nodes it moves, so these come once all of them are as Orbe has them.
     for h in tree.subtree(tree.root()) {
         match tree.node(h).map(|n| n.kind()) {

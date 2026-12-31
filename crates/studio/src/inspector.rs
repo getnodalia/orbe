@@ -61,6 +61,8 @@ pub enum Field {
     Enum(&'static str),
     /// The path to a body of the scene.
     Body,
+    /// The path to another emitter of the scene, or none.
+    Emitter,
     /// One of the animations of the node's model file, or none.
     Clip,
     /// One of the bones or other nodes of the model file, or none.
@@ -1450,6 +1452,7 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         | Field::Choice(_)
         | Field::Pick(_)
         | Field::Body
+        | Field::Emitter
         | Field::Clip
         | Field::Bone => {
             matches!(value, Variant::Str(_))
@@ -1909,14 +1912,18 @@ fn property(
             }
         }
         (None, ended)
-    } else if spec.field == Field::Body {
-        let bodies = physical::bodies(tree, h);
+    } else if matches!(spec.field, Field::Body | Field::Emitter) {
+        let (none, others) = if spec.field == Field::Body {
+            ("The scene", physical::bodies(tree, h))
+        } else {
+            ("Itself", physical::emitters(tree, h))
+        };
         let named = match &value {
             Variant::Str(path) => path.as_str(),
             _ => "",
         };
-        let mut rows = vec![(String::new(), tr("The scene"))];
-        rows.extend(bodies);
+        let mut rows = vec![(String::new(), tr(none))];
+        rows.extend(others);
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
@@ -2121,7 +2128,9 @@ fn editor(
             )
         }
         // Drawn by `property`, which knows the scene and the model.
-        Field::Body | Field::Clip | Field::Bone | Field::Span { .. } => (None, false),
+        Field::Body | Field::Emitter | Field::Clip | Field::Bone | Field::Span { .. } => {
+            (None, false)
+        }
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
             _ => (None, false),
@@ -3051,6 +3060,7 @@ mod tests {
                             | Field::Choice(_)
                             | Field::Pick(_)
                             | Field::Body
+                            | Field::Emitter
                             | Field::Clip
                             | Field::Bone => {
                                 matches!(s.default, Variant::Str(_))
@@ -3127,6 +3137,7 @@ mod tests {
                         | Field::Choice(_)
                         | Field::Pick(_)
                         | Field::Body
+                        | Field::Emitter
                         | Field::Clip
                         | Field::Bone => {
                             matches!(s.default, Variant::Str(_))

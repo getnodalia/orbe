@@ -115,7 +115,9 @@ Blue	כחול
 Body A	גוף A
 Body B	גוף B
 Bone	עצם
+Born from	נולד מ
 Born in	נולדים ב
+Born when	נולד כאשר
 Both	שניהם
 Both sides	שני הצדדים
 Bottom	למטה
@@ -170,6 +172,7 @@ Centred	ממורכז
 Centred and expand	ממורכז והרחב
 Change a property of a node	שינוי מאפיין של צומת
 Change the game's language	שינוי שפת המשחק
+Changes (1/s)	שינויים (1/ש׳)
 Character	תו
 Characters After Shaping	תווים אחרי עיצוב
 Characters Before Shaping	תווים לפני עיצוב
@@ -421,7 +424,10 @@ Inverse	הפוך
 Inverse Square	ריבוע הפוך
 Is on	מופעל
 It cannot be moved there	אי אפשר להזיז לשם
+It ends	הוא נגמר
+It flies	הוא עף
 It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
+Itself	עצמו
 Join the game of a host	הצטרפות למשחק של מארח
 Joining the host did not work	ההצטרפות למארח נכשלה
 Joint	מפרק
@@ -781,6 +787,7 @@ Source code	קוד מקור
 SpecificBone	SpecificBone
 Speed	מהירות
 Speed ahead	מהירות קדימה
+Speed it keeps	מהירות נשמרת
 Speed over the ground	מהירות על הקרקע
 Speed to the right	מהירות ימינה
 Speed upwards	מהירות כלפי מעלה
@@ -805,6 +812,7 @@ Steepest	התלול ביותר
 Steps	צעדים
 Stereo	סטריאו
 Stiffness	קשיחות
+Stirred air	אוויר סוער
 Stop	עצירה
 Stop listening to it	הפסק להאזין לו
 Stopped at line {}	נעצר בשורה {}
@@ -820,11 +828,13 @@ Surface	משטח
 Surround	הקפה
 Swap the docks	החלפת צדדים בין הלוחות
 Swing	נדנוד
+Swirl size	גודל המערבולת
 System	מערכת
 Tab to write it	Tab לכתיבה
 Take a node out of the game	הוצאת צומת מהמשחק
 Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
 Take it off the map	הסרה מהמפה
+Takes its colour	לוקח את צבעו
 Tell whoever is connected	ליידע את כל המחוברים
 Text	טקסט
 Texture	מרקם
@@ -910,6 +920,7 @@ Transparency	שקיפות
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
+Turbulence	מערבולות
 Turn a node to face a point	סיבוב צומת כך שיפנה לנקודה
 Turn the piece (T)	סיבוב החלק (T)
 Turned (°)	הטיה (°)

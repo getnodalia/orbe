@@ -115,7 +115,9 @@ Blue	Blå
 Body A	Kropp A
 Body B	Kropp B
 Bone	Ben
+Born from	Föds ur
 Born in	Föds i
+Born when	Föds när
 Both	Båda
 Both sides	Båda sidor
 Bottom	Nederst
@@ -170,6 +172,7 @@ Centred	Centrerad
 Centred and expand	Centrerad och expandera
 Change a property of a node	Ändra en egenskap hos en nod
 Change the game's language	Byt spelets språk
+Changes (1/s)	Ändringar (1/s)
 Character	Karaktär
 Characters After Shaping	Tecken efter formning
 Characters Before Shaping	Tecken före formning
@@ -421,7 +424,10 @@ Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Är på
 It cannot be moved there	Det går inte att flytta dit
+It ends	Den slutar
+It flies	Den flyger
 It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
+Itself	Sig själv
 Join the game of a host	Gå med i en värds spel
 Joining the host did not work	Det gick inte att ansluta till värden
 Joint	Led
@@ -781,6 +787,7 @@ Source code	Källkod
 SpecificBone	SpecificBone
 Speed	Hastighet
 Speed ahead	Fart framåt
+Speed it keeps	Behållen fart
 Speed over the ground	Fart längs marken
 Speed to the right	Fart åt höger
 Speed upwards	Fart uppåt
@@ -805,6 +812,7 @@ Steepest	Brantast
 Steps	Steg
 Stereo	Stereo
 Stiffness	Styvhet
+Stirred air	Orolig luft
 Stop	Stopp
 Stop listening to it	Sluta lyssna på den
 Stopped at line {}	Stoppad på rad {}
@@ -820,11 +828,13 @@ Surface	Yta
 Surround	Omgivning
 Swap the docks	Byt plats på panelerna
 Swing	Gunga
+Swirl size	Virvelstorlek
 System	System
 Tab to write it	Tabb för att skriva den
 Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
 Take it off the map	Ta bort från kartan
+Takes its colour	Tar dess färg
 Tell whoever is connected	Berätta för den som är ansluten
 Text	Text
 Texture	Textur
@@ -910,6 +920,7 @@ Transparency	Genomskinlighet
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
+Turbulence	Turbulens
 Turn a node to face a point	Vrid en nod mot en punkt
 Turn the piece (T)	Vrid biten (T)
 Turned (°)	Vriden (°)

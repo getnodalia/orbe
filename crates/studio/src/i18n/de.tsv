@@ -115,7 +115,9 @@ Blue	Blau
 Body A	Körper A
 Body B	Körper B
 Bone	Knochen
+Born from	Entsteht aus
 Born in	Entstehen in
+Born when	Entsteht, wenn
 Both	Beide
 Both sides	Beide Seiten
 Bottom	Unten
@@ -170,6 +172,7 @@ Centred	Zentriert
 Centred and expand	Zentriert und erweitern
 Change a property of a node	Eigenschaft eines Knotens ändern
 Change the game's language	Die Sprache des Spiels ändern
+Changes (1/s)	Wechsel (1/s)
 Character	Zeichen
 Characters After Shaping	Zeichen nach Formung
 Characters Before Shaping	Zeichen vor Formung
@@ -421,7 +424,10 @@ Inverse	Invers
 Inverse Square	Inverses Quadrat
 Is on	Ist ein
 It cannot be moved there	Dorthin kann es nicht verschoben werden
+It ends	Es endet
+It flies	Es fliegt
 It never happens by itself: give it a condition or let it wait for the end.	Das passiert nie von selbst: Gib eine Bedingung an oder lass es auf das Ende warten.
+Itself	Sich selbst
 Join the game of a host	Dem Spiel eines Hosts beitreten
 Joining the host did not work	Beitritt zum Host fehlgeschlagen
 Joint	Gelenk
@@ -781,6 +787,7 @@ Source code	Quellcode
 SpecificBone	SpecificBone
 Speed	Geschwindigkeit
 Speed ahead	Tempo vorwärts
+Speed it keeps	Behaltenes Tempo
 Speed over the ground	Tempo am Boden
 Speed to the right	Tempo nach rechts
 Speed upwards	Tempo nach oben
@@ -805,6 +812,7 @@ Steepest	Steilste
 Steps	Schritte
 Stereo	Stereo
 Stiffness	Steifigkeit
+Stirred air	Bewegte Luft
 Stop	Stopp
 Stop listening to it	Nicht mehr darauf hören
 Stopped at line {}	Angehalten bei Zeile {}
@@ -820,11 +828,13 @@ Surface	Oberfläche
 Surround	Umgeben
 Swap the docks	Bereiche tauschen
 Swing	Schwung
+Swirl size	Wirbelgröße
 System	System
 Tab to write it	Tab zum Schreiben
 Take a node out of the game	Einen Knoten aus dem Spiel entfernen
 Take a property to a value over time	Eine Eigenschaft über die Zeit auf einen Wert bringen
 Take it off the map	Von der Karte nehmen
+Takes its colour	Übernimmt Farbe
 Tell whoever is connected	Allen Verbundenen mitteilen
 Text	Text
 Texture	Textur
@@ -910,6 +920,7 @@ Transparency	Transparenz
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden
+Turbulence	Turbulenz
 Turn a node to face a point	Einen Knoten zu einem Punkt drehen
 Turn the piece (T)	Teil drehen (T)
 Turned (°)	Gedreht (°)

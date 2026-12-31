@@ -2,14 +2,16 @@
 //! An emitter's settings, and its particles at a moment, as a pure function of time. The flat and
 //! the 3D emitters fly the same way: a flat one stays at `z = 0`.
 
-use orbe_core::{Handle, Variant};
+use orbe_core::Handle;
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_scene::{Node, SceneTree};
 
-use crate::flight::{Flight, Launch};
+use crate::chain::{births, Birth};
+use crate::flight::{Flight, Flown, Launch};
 use crate::path::Path;
 use crate::ramp::{shifted, tint, Curve, Ramp};
-use crate::{clock, color, flag, is_2d, is_3d, lerp, num, rand, vec2, vec3};
+use crate::swirl::Swirl;
+use crate::{color, flag, is_2d, is_3d, lerp, num, rand, vec2, vec3};
 use crate::{Surroundings, MAX_PARTICLES, MIN_LIFETIME};
 
 /// Most stretches a trail is drawn with.
@@ -202,6 +204,7 @@ impl Emitter {
                 bounce: num(tree, h, "collision_bounce", 0.0).clamp(0.0, 1.0) as f32,
                 size: positive("collision_base_size", 0.01),
                 attracted: flag(tree, h, "attractor_interaction_enabled", true),
+                swirl: Swirl::read(tree, h, flat),
             },
             angle: varied("angle"),
             spin: varied("angular_velocity"),
@@ -260,6 +263,67 @@ impl Emitter {
         }
     }
 
+    /// How many it lets go in a cycle, or for each particle it is born from.
+    pub(crate) fn amount(&self) -> usize {
+        self.amount
+    }
+
+    /// How long the particle `who` lives.
+    pub(crate) fn life_of(&self, who: (u64, u64)) -> f64 {
+        self.lifetime * (1.0 - self.lifetime_randomness * f64::from(self.pick(who)(3)))
+    }
+
+    /// The random numbers of the particle `who`.
+    fn pick(&self, who: (u64, u64)) -> impl Fn(u64) -> f32 {
+        let seed = self.seed;
+        move |k| rand(seed, who.0, who.1, k)
+    }
+
+    /// The births until `time` of an emitter placed at `world`, among which are all of those no
+    /// longer than `span` seconds ago. `stop` is the time emission stopped, when it did: nothing is
+    /// born after it.
+    pub(crate) fn births(
+        &self,
+        time: f64,
+        stop: Option<f64>,
+        world: &Mat4,
+        span: f64,
+    ) -> Vec<Birth> {
+        let mut out = Vec::new();
+        if self.amount == 0 || !time.is_finite() || time < 0.0 {
+            return out;
+        }
+        // The newest birth of each at or before `time`, and those before it that still matter.
+        let most = (2 * MAX_PARTICLES / self.amount).max(1) as f64;
+        let earlier = (span / self.lifetime).ceil().clamp(1.0, most) as u64;
+        for i in 0..self.amount {
+            let turn = i as f64 / self.amount as f64;
+            let offset = turn * self.lifetime * (1.0 - self.explosiveness);
+            let newest = ((time - offset) / self.lifetime).floor();
+            if newest < 0.0 {
+                continue;
+            }
+            let newest = newest as u64;
+            for cycle in newest.saturating_sub(earlier)..=newest {
+                let born = cycle as f64 * self.lifetime + offset;
+                let late = stop.is_some_and(|s| born > s) || (self.one_shot && cycle > 0);
+                if born > time || late {
+                    continue;
+                }
+                let who = (i as u64, cycle);
+                out.push(Birth {
+                    born,
+                    life: self.life_of(who),
+                    place: self.path.at(born).unwrap_or(*world),
+                    carried: Vec3::ZERO,
+                    who,
+                    tint: Color::new(1.0, 1.0, 1.0, 1.0),
+                });
+            }
+        }
+        out
+    }
+
     /// The live particles at `time` of an emitter placed at `world`. `stop` is the time emission
     /// stopped, when it did (nothing is born after it; what was already born lives out its life).
     pub fn particles(
@@ -269,47 +333,22 @@ impl Emitter {
         world: &Mat4,
         around: &Surroundings,
     ) -> Vec<Particle> {
-        let mut out = Vec::new();
-        if self.amount == 0 || !time.is_finite() || time < 0.0 {
-            return out;
-        }
-        for i in 0..self.amount {
-            let turn = i as f64 / self.amount as f64;
-            let offset = turn * self.lifetime * (1.0 - self.explosiveness);
-            // The newest birth at or before `time`, and the one before, that may still be alive.
-            let newest = ((time - offset) / self.lifetime).floor();
-            if newest < 0.0 {
-                continue;
-            }
-            let newest = newest as u64;
-            for cycle in newest.saturating_sub(1)..=newest {
-                let born = cycle as f64 * self.lifetime + offset;
-                let late = stop.is_some_and(|s| born > s) || (self.one_shot && cycle > 0);
-                if born > time || late {
-                    continue;
-                }
-                let u = |k| rand(self.seed, i as u64, cycle, k);
-                let life = self.lifetime * (1.0 - self.lifetime_randomness * f64::from(u(3)));
-                let age = time - born;
-                if age < life {
-                    let place = self.path.at(born).unwrap_or(*world);
-                    out.extend(self.particle(&u, age as f32, life as f32, &place, around));
-                }
-            }
-        }
-        out
+        let births = self.births(time, stop, world, self.lifetime);
+        self.alive(&births, time, around)
     }
 
-    /// The particle with the picks `u`, `age` seconds after its birth at `place`.
-    fn particle(
-        &self,
-        u: &impl Fn(u64) -> f32,
-        age: f32,
-        life: f32,
-        place: &Mat4,
-        around: &Surroundings,
-    ) -> Option<Particle> {
-        let lived = (age / life).clamp(0.0, 1.0);
+    /// The particles of `births` that are alive at `time`.
+    fn alive(&self, births: &[Birth], time: f64, around: &Surroundings) -> Vec<Particle> {
+        let shown = |b: &Birth| {
+            let age = time - b.born;
+            (age < b.life).then(|| self.particle(b, age as f32, around))?
+        };
+        births.iter().filter_map(shown).collect()
+    }
+
+    /// Where the particle `b` is at `age`, and was at the earlier `ages`.
+    fn flown(&self, b: &Birth, age: f32, ages: &[f32], around: &Surroundings) -> Option<Flown> {
+        let (u, place) = (self.pick(b.who), &b.place);
         let way = if self.flat {
             let turn = (u(0) * 2.0 - 1.0) * self.spread;
             let (sin, cos) = turn.sin_cos();
@@ -325,20 +364,103 @@ impl Emitter {
             self.flight.gravity
         };
         let launch = Launch {
-            start: place.transform_point(self.spawn_point(u)),
+            start: place.transform_point(self.spawn_point(&u)),
             centre: place.transform_point(Vec3::ZERO),
             way: place.transform_vector(way),
             speed: self.velocity.at(u(1), 0.0),
+            carried: b.carried,
+            born: b.born,
             gravity: falling,
             picks: [u(7), u(13), u(14), u(15), u(16)],
-            life,
+            life: b.life as f32,
         };
+        self.flight.fly(&launch, age, ages, around)
+    }
+
+    /// When and where the particle `b` had ended by `age`, and how fast it went: at the end of its
+    /// life or on what it vanishes on. `None` while it goes on.
+    pub(crate) fn end(
+        &self,
+        b: &Birth,
+        age: f64,
+        around: &Surroundings,
+    ) -> Option<(f64, Vec3, Vec3)> {
+        let flown = self.flown(b, age as f32, &[], around)?;
+        let at = match flown.gone {
+            Some(at) => f64::from(at).min(b.life),
+            None => (age >= b.life).then_some(b.life)?,
+        };
+        Some((at, flown.position, flown.velocity))
+    }
+
+    /// Where the particle `b` was at each of `ages`, in order, and how fast it went. Those it did
+    /// not live to see are left out.
+    pub(crate) fn passes(
+        &self,
+        b: &Birth,
+        ages: &[f64],
+        around: &Surroundings,
+    ) -> Vec<(f64, Vec3, Vec3)> {
+        // Each is seen twice, a moment apart, to know how fast it went.
+        let moment = |a: f64| (a * 0.5).min(0.01);
+        let twice = |a: &f64| [*a as f32, (*a - moment(*a)) as f32];
+        let asked: Vec<f32> = ages.iter().rev().flat_map(twice).collect();
+        let Some(flown) = asked
+            .first()
+            .and_then(|last| self.flown(b, *last, &asked, around))
+        else {
+            return Vec::new();
+        };
+        let seen = ages.iter().rev().zip(flown.before.chunks(2));
+        let mut out: Vec<_> = seen
+            .filter(|(a, _)| flown.gone.is_none_or(|gone| **a < f64::from(gone)))
+            .filter_map(|(a, places)| match places {
+                [now, just] if moment(*a) > 0.0 => {
+                    Some((*a, *now, (*now - *just) * (1.0 / moment(*a) as f32)))
+                }
+                _ => None,
+            })
+            .collect();
+        out.reverse();
+        out
+    }
+
+    /// The colour the particle `b` is born with.
+    pub(crate) fn colour_at_birth(&self, b: &Birth) -> Color {
+        self.colour(b, &self.pick(b.who), 0.0)
+    }
+
+    /// The colour of the particle `b`, `lived` into its life.
+    fn colour(&self, b: &Birth, u: &impl Fn(u64) -> f32, lived: f32) -> Color {
+        let (from, to) = (self.color, self.color_end);
+        let plain = Color::new(
+            lerp(from.r, to.r, lived),
+            lerp(from.g, to.g, lived),
+            lerp(from.b, to.b, lived),
+            lerp(from.a, to.a, lived),
+        );
+        let color = tint(tint(plain, self.ramp.at(lived)), self.born.at(u(8)));
+        let color = tint(color, b.tint);
+        if self.hue.is_zero() {
+            color
+        } else {
+            shifted(color, self.hue.at(u(9), lived))
+        }
+    }
+
+    /// The particle `b`, `age` seconds after its birth.
+    fn particle(&self, b: &Birth, age: f32, around: &Surroundings) -> Option<Particle> {
+        let u = self.pick(b.who);
+        let lived = (age / b.life as f32).clamp(0.0, 1.0);
         let sections = self
             .trail
             .map(|(long, n)| (1..=n).map(move |k| age - long * k as f32 / n as f32));
         let ages: Vec<f32> = sections.into_iter().flatten().collect();
-        let flown = self.flight.fly(&launch, age, &ages, around)?;
-        let mut basis = turned_and_sized(place);
+        let flown = self.flown(b, age, &ages, around)?;
+        if flown.gone.is_some() {
+            return None;
+        }
+        let mut basis = turned_and_sized(&b.place);
         let mut rotation =
             (self.angle.at(u(4), lived) + self.spin.mean(u(5), lived) * age).to_radians();
         if self.align {
@@ -346,25 +468,13 @@ impl Emitter {
                 (basis, rotation) = (b, 0.0);
             }
         }
-        let (a, b) = (self.color, self.color_end);
-        let plain = Color::new(
-            lerp(a.r, b.r, lived),
-            lerp(a.g, b.g, lived),
-            lerp(a.b, b.b, lived),
-            lerp(a.a, b.a, lived),
-        );
-        let color = tint(tint(plain, self.ramp.at(lived)), self.born.at(u(8)));
         let particle = Particle {
             position: flown.position,
             basis,
             rotation,
             scale: self.scale.at(u(6), lived).max(0.0) * lerp(1.0, self.scale_end, lived),
             lived,
-            color: if self.hue.is_zero() {
-                color
-            } else {
-                shifted(color, self.hue.at(u(9), lived))
-            },
+            color: self.colour(b, &u, lived),
             trail: flown.before,
         };
         (particle.position.is_finite() && rotation.is_finite()).then_some(particle)
@@ -372,20 +482,29 @@ impl Emitter {
 }
 
 /// The particles of emitter `h`, placed at `world`, right now: from its properties and clock.
-/// Empty when `h` is not an emitter.
+/// Empty when `h` is not an emitter. For one that may be born from another's particles see
+/// [`live_in`].
 pub fn live(
     tree: &SceneTree,
     h: Handle<Node>,
     world: &Mat4,
     around: &Surroundings,
 ) -> Vec<Particle> {
+    live_in(tree, h, &|_| *world, around)
+}
+
+/// The particles of emitter `h` right now, where `world` says each node is.
+pub fn live_in(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    world: &dyn Fn(Handle<Node>) -> Mat4,
+    around: &Surroundings,
+) -> Vec<Particle> {
     let Some(e) = Emitter::read(tree, h) else {
         return Vec::new();
     };
-    let (mut time, stop) = clock(tree, h);
-    // An emitter that never ran (as in the editor) shows one full cycle, so its shape can be seen.
-    if !matches!(tree.property(h, "emitter_time"), Some(Variant::Float(_))) {
-        time = e.lifetime * 0.999;
+    match births(tree, h, &e, world, around, (e.lifetime, 0)) {
+        Some((time, births)) => e.alive(&births, time, around),
+        None => Vec::new(),
     }
-    e.particles(time, stop, world, around)
 }

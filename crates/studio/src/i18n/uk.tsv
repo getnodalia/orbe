@@ -115,7 +115,9 @@ Blue	Синій
 Body A	Тіло A
 Body B	Тіло B
 Bone	Кістка
+Born from	Народжується з
 Born in	З’являються в
+Born when	Народжується, коли
 Both	Обидва
 Both sides	Обидві сторони
 Bottom	Унизу
@@ -170,6 +172,7 @@ Centred	По центру
 Centred and expand	По центру та розтягнути
 Change a property of a node	Змінити властивість вузла
 Change the game's language	Змінити мову гри
+Changes (1/s)	Зміни (1/с)
 Character	Персонаж
 Characters After Shaping	Символи після формування
 Characters Before Shaping	Символи до формування
@@ -421,7 +424,10 @@ Inverse	Обернений
 Inverse Square	Обернений квадрат
 Is on	Увімкнено
 It cannot be moved there	Туди не можна перемістити
+It ends	Закінчується
+It flies	Летить
 It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
+Itself	Себе
 Join the game of a host	Приєднатися до гри хоста
 Joining the host did not work	Не вдалося приєднатися до хоста
 Joint	З'єднання
@@ -781,6 +787,7 @@ Source code	Вихідний код
 SpecificBone	SpecificBone
 Speed	Швидкість
 Speed ahead	Швидкість уперед
+Speed it keeps	Збережена швидкість
 Speed over the ground	Швидкість по землі
 Speed to the right	Швидкість праворуч
 Speed upwards	Швидкість угору
@@ -805,6 +812,7 @@ Steepest	Найкрутіший
 Steps	Кроки
 Stereo	Стерео
 Stiffness	Жорсткість
+Stirred air	Бурхливе повітря
 Stop	Стоп
 Stop listening to it	Припинити слухати
 Stopped at line {}	Зупинено на рядку {}
@@ -820,11 +828,13 @@ Surface	Поверхня
 Surround	Оточення
 Swap the docks	Поміняти панелі місцями
 Swing	Гойдання
+Swirl size	Розмір вихору
 System	Система
 Tab to write it	Табуляція, щоб писати
 Take a node out of the game	Вилучити вузол із гри
 Take a property to a value over time	Поступово довести властивість до значення
 Take it off the map	Прибрати з карти
+Takes its colour	Бере її колір
 Tell whoever is connected	Повідомити підключеному
 Text	Текст
 Texture	Текстура
@@ -910,6 +920,7 @@ Transparency	Прозорість
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
+Turbulence	Турбулентність
 Turn a node to face a point	Повернути вузол обличчям до точки
 Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)

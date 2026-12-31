@@ -115,7 +115,9 @@ Blue	Xanh dương
 Body A	Vật thể A
 Body B	Vật thể B
 Bone	Xương
+Born from	Sinh ra từ
 Born in	Sinh ra trong
+Born when	Sinh ra khi
 Both	Cả hai
 Both sides	Cả hai mặt
 Bottom	Dưới
@@ -170,6 +172,7 @@ Centred	Căn giữa
 Centred and expand	Căn giữa và mở rộng
 Change a property of a node	Đổi một thuộc tính của nút
 Change the game's language	Đổi ngôn ngữ trò chơi
+Changes (1/s)	Thay đổi (1/s)
 Character	Nhân vật
 Characters After Shaping	Ký tự sau khi định hình
 Characters Before Shaping	Ký tự trước khi định hình
@@ -421,7 +424,10 @@ Inverse	Nghịch đảo
 Inverse Square	Bình phương nghịch đảo
 Is on	Đang bật
 It cannot be moved there	Không thể di chuyển đến đó
+It ends	Nó kết thúc
+It flies	Nó bay
 It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
+Itself	Chính nó
 Join the game of a host	Tham gia ván của một chủ phòng
 Joining the host did not work	Không vào được máy chủ phòng
 Joint	Khớp
@@ -781,6 +787,7 @@ Source code	Mã nguồn
 SpecificBone	SpecificBone
 Speed	Tốc độ
 Speed ahead	Tốc độ về phía trước
+Speed it keeps	Tốc độ giữ lại
 Speed over the ground	Tốc độ trên mặt đất
 Speed to the right	Tốc độ sang phải
 Speed upwards	Tốc độ hướng lên
@@ -805,6 +812,7 @@ Steepest	Dốc nhất
 Steps	Bước
 Stereo	Âm thanh nổi
 Stiffness	Độ cứng
+Stirred air	Không khí xáo động
 Stop	Dừng
 Stop listening to it	Ngừng lắng nghe
 Stopped at line {}	Đã dừng ở dòng {}
@@ -820,11 +828,13 @@ Surface	Bề mặt
 Surround	Xung quanh
 Swap the docks	Đổi chỗ hai bảng
 Swing	Đung đưa
+Swirl size	Cỡ xoáy
 System	Hệ thống
 Tab to write it	Nhấn Tab để viết
 Take a node out of the game	Đưa một nút ra khỏi trò chơi
 Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
 Take it off the map	Bỏ khỏi bản đồ
+Takes its colour	Lấy màu của nó
 Tell whoever is connected	Báo cho bên đang kết nối
 Text	Văn bản
 Texture	Kết cấu
@@ -910,6 +920,7 @@ Transparency	Độ trong suốt
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ
+Turbulence	Nhiễu loạn
 Turn a node to face a point	Xoay một nút hướng về một điểm
 Turn the piece (T)	Xoay mảnh (T)
 Turned (°)	Độ nghiêng (°)

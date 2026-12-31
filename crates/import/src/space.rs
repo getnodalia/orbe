@@ -7,7 +7,7 @@ use crate::import::SubResource;
 use crate::ramps;
 use orbe_core::Variant;
 use orbe_math::{Quat, Vec2, Vec3};
-use orbe_scene::Node;
+use orbe_scene::{Node, SceneTree};
 
 /// The properties to set on `node`, and the names of those they take the place of.
 pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'static str>) {
@@ -85,6 +85,63 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
         _ => {}
     }
     (set, gone)
+}
+
+/// What an upstream emitter says about the one its particles start.
+const STARTS: [&str; 6] = [
+    "sub_emitter",
+    "sub_emitter_mode",
+    "sub_emitter_frequency",
+    "sub_emitter_amount_at_end",
+    "sub_emitter_amount_at_collision",
+    "sub_emitter_keep_velocity",
+];
+
+/// Turns round which emitter names the other: upstream the first names the one its particles
+/// start, and Orbe's second says whose particles it is born from. What Orbe cannot do the same way
+/// stays as it was read.
+pub(crate) fn link_emitters(tree: &mut SceneTree) {
+    for from in tree.subtree(tree.root()) {
+        let started = match tree.property(from, "sub_emitter") {
+            Some(Variant::Str(path)) if !path.is_empty() => tree.find(from, path),
+            _ => None,
+        };
+        let value =
+            |key: &str, default: f64| tree.property(from, key).and_then(number).unwrap_or(default);
+        // 1 along the way, 2 at the end, 3 on contact, which for Orbe is an end when it vanishes.
+        let set = match value("sub_emitter_mode", 0.0) as i64 {
+            1 => Some((
+                1,
+                value("sub_emitter_frequency", 4.0) * value("lifetime", 1.0),
+            )),
+            2 => Some((0, value("sub_emitter_amount_at_end", 1.0))),
+            3 if value("collision_mode", 0.0) == 2.0 => {
+                Some((0, value("sub_emitter_amount_at_collision", 1.0)))
+            }
+            _ => None,
+        };
+        let keeps = tree.property(from, "sub_emitter_keep_velocity") == Some(&Variant::Bool(true));
+        let (Some(h), Some((when, amount))) = (started, set) else {
+            continue;
+        };
+        let Some(path) = orbe_scene::relative_path(tree, h, from) else {
+            continue;
+        };
+        for (key, v) in [
+            ("born_from", Variant::Str(path)),
+            ("born_when", Variant::Int(when)),
+            ("amount", Variant::Int(amount.round().max(1.0) as i64)),
+            (
+                "born_speed_kept",
+                Variant::Float(f64::from(u8::from(keeps))),
+            ),
+        ] {
+            let _ = tree.set_property(h, key, v);
+        }
+        for key in STARTS {
+            tree.remove_property(from, key);
+        }
+    }
 }
 
 /// The mesh of a 3D emitter's particles and the material on it, which is that of the node or that
@@ -189,6 +246,11 @@ fn particle_values(material: &SubResource, flat: bool, resources: &Resources) ->
         "emission_ring_axis",
         "emission_ring_height",
         "lifetime_randomness",
+        "sub_emitter_mode",
+        "sub_emitter_frequency",
+        "sub_emitter_amount_at_end",
+        "sub_emitter_amount_at_collision",
+        "sub_emitter_keep_velocity",
     ] {
         set.extend(material.properties.get(key).map(|v| (key, v.clone())));
     }
@@ -911,5 +973,35 @@ mod tests {
         assert_eq!(got("radial_accel_min"), Some(Variant::Float(-4.0)));
         assert_eq!(got("collision_mode"), Some(Variant::Int(1)));
         assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 9));
+    }
+
+    #[test]
+    fn an_emitter_started_by_another_says_whose_particles_it_is_born_from() {
+        let read = |mode: &str| {
+            scene(&format!(
+                "[sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+                 sub_emitter_mode = {mode}\nsub_emitter_frequency = 5.0\n\
+                 sub_emitter_amount_at_end = 40\nsub_emitter_keep_velocity = true\n\
+                 [node name=\"Root\" type=\"Node3D\"]\n\
+                 [node name=\"Rocket\" type=\"GPUParticles3D\" parent=\".\"]\nlifetime = 2.0\n\
+                 process_material = SubResource(\"p\")\nsub_emitter = NodePath(\"../Burst\")\n\
+                 [node name=\"Burst\" type=\"GPUParticles3D\" parent=\".\"]\n"
+            ))
+        };
+        for (mode, when, amount) in [("2", 0, 40), ("1", 1, 10)] {
+            let t = read(mode);
+            let burst = t.find(t.root(), "Burst").unwrap();
+            let got = |key: &str| t.property(burst, key).cloned();
+            assert_eq!(got("born_from"), Some(Variant::Str("../Rocket".into())));
+            assert_eq!(got("born_when"), Some(Variant::Int(when)));
+            assert_eq!(got("amount"), Some(Variant::Int(amount)));
+            assert_eq!(got("born_speed_kept"), Some(Variant::Float(1.0)));
+            let rocket = t.find(t.root(), "Rocket").unwrap();
+            assert_eq!(t.property(rocket, "sub_emitter"), None);
+        }
+        // One started on birth is not something Orbe does: it is left as it came.
+        let t = read("4");
+        let rocket = t.find(t.root(), "Rocket").unwrap();
+        assert!(t.property(rocket, "sub_emitter").is_some());
     }
 }

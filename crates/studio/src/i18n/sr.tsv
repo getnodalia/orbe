@@ -115,7 +115,9 @@ Blue	Плава
 Body A	Тело A
 Body B	Тело B
 Bone	Кост
+Born from	Настаје из
 Born in	Настају у
+Born when	Настаје када
 Both	Оба
 Both sides	Обе стране
 Bottom	Доле
@@ -170,6 +172,7 @@ Centred	Центрирано
 Centred and expand	Центрирано и растегнуто
 Change a property of a node	Промени својство чвора
 Change the game's language	Промени језик игре
+Changes (1/s)	Промене (1/s)
 Character	Лик
 Characters After Shaping	Знакови после обликовања
 Characters Before Shaping	Знакови пре обликовања
@@ -421,7 +424,10 @@ Inverse	Инверзно
 Inverse Square	Инверзни квадрат
 Is on	Укључено је
 It cannot be moved there	Тамо се не може померити
+It ends	Заврши
+It flies	Лети
 It never happens by itself: give it a condition or let it wait for the end.	Никад се не дешава само: дајте му услов или нека сачека крај.
+Itself	Самог себе
 Join the game of a host	Придружи се игри домаћина
 Joining the host did not work	Придруживање домаћину није успело
 Joint	Зглоб
@@ -781,6 +787,7 @@ Source code	Изворни код
 SpecificBone	SpecificBone
 Speed	Брзина
 Speed ahead	Брзина напред
+Speed it keeps	Задржана брзина
 Speed over the ground	Брзина по тлу
 Speed to the right	Брзина удесно
 Speed upwards	Брзина увис
@@ -805,6 +812,7 @@ Steepest	Најстрмије
 Steps	Кораци
 Stereo	Стерео
 Stiffness	Крутост
+Stirred air	Узбуркан ваздух
 Stop	Заустави
 Stop listening to it	Престани да слушаш
 Stopped at line {}	Заустављено на реду {}
@@ -820,11 +828,13 @@ Surface	Површина
 Surround	Окружење
 Swap the docks	Замени панеле
 Swing	Љуљање
+Swirl size	Величина вртлога
 System	Систем
 Tab to write it	Притисните Tab за писање
 Take a node out of the game	Извади чвор из игре
 Take a property to a value over time	Доведи својство до вредности током времена
 Take it off the map	Уклони са мапе
+Takes its colour	Узима њену боју
 Tell whoever is connected	Реци ономе ко је повезан
 Text	Текст
 Texture	Текстура
@@ -910,6 +920,7 @@ Transparency	Провидност
 Trim Characters	Скрати знакове
 Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи
+Turbulence	Турбуленција
 Turn a node to face a point	Окрени чвор према тачки
 Turn the piece (T)	Окрени део (T)
 Turned (°)	Закрет (°)

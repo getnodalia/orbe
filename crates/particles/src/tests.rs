@@ -524,3 +524,173 @@ fn hostile_pushes_never_give_a_place_that_is_not_a_number() {
         assert!(q.position.is_finite() && q.trail.iter().all(|v| v.is_finite()));
     }
 }
+
+/// A rocket that flies up for a second and `Burst`, born from it with `extra`, run for `time`.
+fn rocket(extra: &[(&str, Variant)], time: f64) -> (SceneTree, Handle<Node>, Handle<Node>) {
+    let (mut t, p) = emitter(&still(1));
+    t.set_property(p, "one_shot", Variant::Bool(true)).unwrap();
+    let b = t.add_child(t.root(), "Burst", KIND).unwrap();
+    let mut settings = still(6);
+    settings.push(("born_from", Variant::Str("../P".into())));
+    settings.extend(extra.iter().map(|(k, v)| (*k, v.clone())));
+    for (k, v) in settings {
+        t.set_property(b, k, v).unwrap();
+    }
+    let steps = (time / 0.05).round() as usize;
+    for _ in 0..steps {
+        for h in [p, b] {
+            advance(&mut t, h, 0.05, &Mat4::IDENTITY);
+        }
+    }
+    (t, p, b)
+}
+
+#[test]
+fn a_burst_is_born_where_the_rocket_dies_and_lives_its_own_life() {
+    let (t, _, b) = rocket(&[], 0.5);
+    assert!(shown(&t, b).is_empty(), "the rocket still flies");
+    let (t, p, b) = rocket(&[], 1.5);
+    assert!(shown(&t, p).is_empty());
+    let all = shown(&t, b);
+    assert_eq!(all.len(), 6);
+    // It died 100 px away, and half a second at 100 px/s has gone by.
+    for q in &all {
+        assert!((q.position.x - 150.0).abs() < 0.1, "{q:?}");
+    }
+    // The clock goes on until the burst is over, and then nothing is left.
+    assert!((afterlife(&t, p) - 1.0).abs() < 1.0e-9);
+    assert!(shown(&rocket(&[], 2.5).0, b).is_empty());
+    assert!(clock(&rocket(&[], 9.0).0, p).0 <= 5.0);
+}
+
+#[test]
+fn a_trail_of_sparks_is_let_go_along_the_way_and_keeps_part_of_the_speed() {
+    let along = [
+        ("born_when", Variant::Int(1)),
+        ("born_speed_kept", f(0.5)),
+        ("initial_velocity_min", f(0.0)),
+        ("initial_velocity_max", f(0.0)),
+    ];
+    let (t, _, b) = rocket(&along, 0.5);
+    let all = shown(&t, b);
+    // Six a life, the first after a twelfth of it: three by now, 50 px/s each.
+    assert_eq!(all.len(), 3);
+    for (q, born) in all.iter().zip([1.0 / 12.0, 3.0 / 12.0, 5.0 / 12.0]) {
+        let place = born * 100.0 + (0.5 - born) * 50.0;
+        assert!((q.position.x - place).abs() < 0.1, "{q:?} {place}");
+    }
+}
+
+#[test]
+fn a_burst_takes_the_colour_of_what_it_comes_from() {
+    let (mut t, p, b) = rocket(&[("born_tinted", Variant::Bool(true))], 1.5);
+    let red = Color::new(1.0, 0.0, 0.0, 1.0);
+    t.set_property(p, "color", Variant::Color(red)).unwrap();
+    t.set_property(
+        p,
+        "color_end",
+        Variant::Color(Color::new(0.0, 0.0, 0.0, 0.0)),
+    )
+    .unwrap();
+    assert!(shown(&t, b).iter().all(|q| q.color == red));
+    t.set_property(b, "born_tinted", Variant::Bool(false))
+        .unwrap();
+    assert!(shown(&t, b).iter().all(|q| q.color.g == 1.0));
+}
+
+#[test]
+fn a_drop_splashes_where_it_touches() {
+    let mut drop = resting();
+    drop.extend([
+        ("amount", Variant::Int(1)),
+        ("lifetime", f(5.0)),
+        ("gravity", Variant::Vec3(Vec3::new(0.0, -10.0, 0.0))),
+        ("collision_mode", Variant::Int(2)),
+        ("emitter_time", f(1.2)),
+    ]);
+    let (mut t, p) = emitter_3d(&drop);
+    let s = t.add_child(t.root(), "Splash", KIND_3D).unwrap();
+    for (k, v) in [
+        ("born_from", Variant::Str("../P".into())),
+        ("amount", Variant::Int(3)),
+        ("gravity", Variant::Vec3(Vec3::ZERO)),
+    ] {
+        t.set_property(s, k, v).unwrap();
+    }
+    let floor = around(
+        "GPUParticlesCollisionBox3D",
+        Vec3::new(0.0, -6.0, 0.0),
+        &[("size", Variant::Vec3(Vec3::new(10.0, 2.0, 10.0)))],
+    );
+    let all = live(&t, s, &Mat4::IDENTITY, &floor);
+    assert_eq!(all.len(), 3, "it fell 5 m in a second");
+    assert!(
+        all.iter().all(|q| (q.position.y + 5.0).abs() < 0.3),
+        "{all:?}"
+    );
+    assert!(live(&t, p, &Mat4::IDENTITY, &floor).is_empty());
+}
+
+#[test]
+fn chains_that_lead_nowhere_or_round_give_nothing() {
+    for name in ["../P", "../Nobody", ".", ".."] {
+        let (mut t, p, b) = rocket(&[("born_from", Variant::Str(name.into()))], 1.0);
+        if name == "../P" {
+            t.set_property(p, "born_from", Variant::Str("../Burst".into()))
+                .unwrap();
+        }
+        for h in [p, b, p, b, p, b] {
+            advance(&mut t, h, 0.05, &Mat4::IDENTITY);
+        }
+        assert!(shown(&t, b).is_empty(), "{name}");
+        assert!(afterlife(&t, p) <= 4.0 && afterlife(&t, b) <= 4.0);
+    }
+    // A thousand rockets of a thousand sparks each stay within what one emitter may show.
+    let (mut t, p, b) = rocket(&[("amount", Variant::Int(1000))], 1.0);
+    t.set_property(p, "amount", Variant::Int(1000)).unwrap();
+    t.set_property(p, "explosiveness", f(1.0)).unwrap();
+    advance(&mut t, p, 0.2, &Mat4::IDENTITY);
+    assert_eq!(shown(&t, b).len(), MAX_PARTICLES);
+}
+
+#[test]
+fn turbulence_stirs_particles_the_same_way_every_time() {
+    for flat in [true, false] {
+        let (mut t, p) = if flat {
+            emitter(&still(40))
+        } else {
+            emitter_3d(&resting())
+        };
+        t.set_property(p, "emitter_time", f(2.0)).unwrap();
+        let calm = shown(&t, p);
+        t.set_property(p, "turbulence_enabled", Variant::Bool(true))
+            .unwrap();
+        let stirred = shown(&t, p);
+        assert_eq!(stirred, shown(&t, p));
+        assert_eq!(calm.len(), stirred.len());
+        let moved = |(a, b): (&Particle, &Particle)| (a.position - b.position).length();
+        assert!(calm.iter().zip(&stirred).any(|pair| moved(pair) > 0.05));
+        assert!(!flat || stirred.iter().all(|q| q.position.z == 0.0));
+        // It is as strong as it says, whatever its size: the mean of its square over many places.
+        for (strength, size) in [(3.0, 0.5), (50.0, 20.0)] {
+            t.set_property(p, "turbulence_strength", f(strength))
+                .unwrap();
+            t.set_property(p, "turbulence_size", f(size)).unwrap();
+            let air = swirl::Swirl::read(&t, p, flat).unwrap();
+            let n = 4000;
+            let sum: f32 = (0..n)
+                .map(|i| {
+                    let at = |k| rand(3, i, 0, k) * 1000.0;
+                    let push = air.at(Vec3::new(at(0), at(1), at(2)), 0.0);
+                    push.dot(push)
+                })
+                .sum();
+            let mean = f64::from((sum / n as f32).sqrt());
+            assert!((mean / strength - 1.0).abs() < 0.1, "{mean} {strength}");
+        }
+        t.set_property(p, "turbulence_size", f(f64::NAN)).unwrap();
+        t.set_property(p, "turbulence_strength", f(1.0e300))
+            .unwrap();
+        assert!(shown(&t, p).iter().all(|q| q.position.is_finite()));
+    }
+}

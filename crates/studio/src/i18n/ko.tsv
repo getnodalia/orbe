@@ -115,7 +115,9 @@ Blue	파랑
 Body A	물체 A
 Body B	물체 B
 Bone	뼈
+Born from	생성 원본
 Born in	생성 위치
+Born when	생성 시점
 Both	둘 다
 Both sides	양면
 Bottom	아래
@@ -170,6 +172,7 @@ Centred	가운데 정렬
 Centred and expand	가운데 정렬 후 확장
 Change a property of a node	노드의 속성 변경
 Change the game's language	게임 언어 바꾸기
+Changes (1/s)	변화 (1/s)
 Character	문자
 Characters After Shaping	형성 후 문자
 Characters Before Shaping	형성 전 문자
@@ -421,7 +424,10 @@ Inverse	역
 Inverse Square	역제곱
 Is on	켜짐
 It cannot be moved there	그곳으로는 이동할 수 없습니다
+It ends	끝날 때
+It flies	나는 동안
 It never happens by itself: give it a condition or let it wait for the end.	저절로 일어나지 않습니다. 조건을 주거나 끝을 기다리게 하세요.
+Itself	자기 자신
 Join the game of a host	호스트의 게임에 참가
 Joining the host did not work	호스트 참가에 실패함
 Joint	조인트
@@ -781,6 +787,7 @@ Source code	소스 코드
 SpecificBone	SpecificBone
 Speed	속도
 Speed ahead	앞쪽 속도
+Speed it keeps	이어받는 속도
 Speed over the ground	바닥에서의 속도
 Speed to the right	오른쪽 속도
 Speed upwards	위쪽 속도
@@ -805,6 +812,7 @@ Steepest	가장 가파름
 Steps	단계
 Stereo	스테레오
 Stiffness	강성
+Stirred air	흐트러진 공기
 Stop	정지
 Stop listening to it	듣기 중지
 Stopped at line {}	{}번째 줄에서 멈춤
@@ -820,11 +828,13 @@ Surface	표면
 Surround	서라운드
 Swap the docks	패널 좌우 바꾸기
 Swing	흔들기
+Swirl size	소용돌이 크기
 System	시스템
 Tab to write it	Tab으로 입력
 Take a node out of the game	게임에서 노드 빼기
 Take a property to a value over time	시간에 따라 속성을 값까지 변경
 Take it off the map	맵에서 빼기
+Takes its colour	색 이어받기
 Tell whoever is connected	연결된 대상에게 알림
 Text	텍스트
 Texture	텍스처
@@ -910,6 +920,7 @@ Transparency	투명도
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
+Turbulence	난류
 Turn a node to face a point	노드를 한 점을 향해 돌립니다
 Turn the piece (T)	조각 돌리기 (T)
 Turned (°)	기울기 (°)

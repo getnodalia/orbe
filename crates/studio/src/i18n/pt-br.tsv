@@ -115,7 +115,9 @@ Blue	Azul
 Body A	Corpo A
 Body B	Corpo B
 Bone	Osso
+Born from	Nasce de
 Born in	Nascem em
+Born when	Nasce quando
 Both	Ambos
 Both sides	Ambos os lados
 Bottom	Inferior
@@ -170,6 +172,7 @@ Centred	Centralizado
 Centred and expand	Centralizado e expandir
 Change a property of a node	Alterar uma propriedade de um nó
 Change the game's language	Mudar o idioma do jogo
+Changes (1/s)	Mudanças (1/s)
 Character	Caractere
 Characters After Shaping	Caracteres após a formatação
 Characters Before Shaping	Caracteres antes da formatação
@@ -421,7 +424,10 @@ Inverse	Inverso
 Inverse Square	Quadrado inverso
 Is on	Está ativado
 It cannot be moved there	Não pode ser movido para lá
+It ends	Acaba
+It flies	Voa
 It never happens by itself: give it a condition or let it wait for the end.	Nunca acontece sozinho: dê uma condição ou faça esperar o fim.
+Itself	Si mesmo
 Join the game of a host	Entrar no jogo de um anfitrião
 Joining the host did not work	Não foi possível entrar no anfitrião
 Joint	Junta
@@ -781,6 +787,7 @@ Source code	Código-fonte
 SpecificBone	SpecificBone
 Speed	Velocidade
 Speed ahead	Velocidade para a frente
+Speed it keeps	Velocidade mantida
 Speed over the ground	Velocidade no chão
 Speed to the right	Velocidade para a direita
 Speed upwards	Velocidade para cima
@@ -805,6 +812,7 @@ Steepest	Mais íngreme
 Steps	Passos
 Stereo	Estéreo
 Stiffness	Rigidez
+Stirred air	Ar agitado
 Stop	Parar
 Stop listening to it	Parar de ouvi-lo
 Stopped at line {}	Parado na linha {}
@@ -820,11 +828,13 @@ Surface	Superfície
 Surround	Surround
 Swap the docks	Trocar os painéis
 Swing	Balançar
+Swirl size	Tamanho do giro
 System	Sistema
 Tab to write it	Tab para escrever
 Take a node out of the game	Tirar um nó do jogo
 Take a property to a value over time	Levar uma propriedade a um valor ao longo do tempo
 Take it off the map	Tirar do mapa
+Takes its colour	Toma a cor dela
 Tell whoever is connected	Avisar quem estiver conectado
 Text	Texto
 Texture	Textura
@@ -910,6 +920,7 @@ Transparency	Transparência
 Trim Characters	Cortar caracteres
 Trim Nothing	Não cortar nada
 Trim Words	Cortar palavras
+Turbulence	Turbulência
 Turn a node to face a point	Girar um nó para olhar para um ponto
 Turn the piece (T)	Girar a peça (T)
 Turned (°)	Inclinação (°)

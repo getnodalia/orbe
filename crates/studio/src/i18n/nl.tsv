@@ -115,7 +115,9 @@ Blue	Blauw
 Body A	Lichaam A
 Body B	Lichaam B
 Bone	Bot
+Born from	Ontstaat uit
 Born in	Ontstaan in
+Born when	Ontstaat als
 Both	Beide
 Both sides	Beide zijden
 Bottom	Onder
@@ -170,6 +172,7 @@ Centred	Gecentreerd
 Centred and expand	Gecentreerd en uitbreiden
 Change a property of a node	Een eigenschap van een node wijzigen
 Change the game's language	De taal van het spel wijzigen
+Changes (1/s)	Wisselingen (1/s)
 Character	Teken
 Characters After Shaping	Tekens na vormgeving
 Characters Before Shaping	Tekens vóór vormgeving
@@ -421,7 +424,10 @@ Inverse	Omgekeerd
 Inverse Square	Omgekeerd kwadraat
 Is on	Staat aan
 It cannot be moved there	Het kan daar niet worden verplaatst
+It ends	Het eindigt
+It flies	Het vliegt
 It never happens by itself: give it a condition or let it wait for the end.	Dit gebeurt nooit vanzelf: geef het een voorwaarde of laat het op het einde wachten.
+Itself	Zichzelf
 Join the game of a host	Meedoen met het spel van een host
 Joining the host did not work	Deelnemen bij de host is mislukt
 Joint	Gewricht
@@ -781,6 +787,7 @@ Source code	Broncode
 SpecificBone	SpecificBone
 Speed	Snelheid
 Speed ahead	Snelheid vooruit
+Speed it keeps	Behouden snelheid
 Speed over the ground	Snelheid op de grond
 Speed to the right	Snelheid naar rechts
 Speed upwards	Snelheid omhoog
@@ -805,6 +812,7 @@ Steepest	Steilst
 Steps	Stappen
 Stereo	Stereo
 Stiffness	Stijfheid
+Stirred air	Woelige lucht
 Stop	Stoppen
 Stop listening to it	Stop met luisteren ernaar
 Stopped at line {}	Gestopt bij regel {}
@@ -820,11 +828,13 @@ Surface	Oppervlak
 Surround	Surround
 Swap the docks	Panelen verwisselen
 Swing	Zwaaien
+Swirl size	Wervelgrootte
 System	Systeem
 Tab to write it	Tab om het te typen
 Take a node out of the game	Een node uit het spel halen
 Take a property to a value over time	Een eigenschap over tijd naar een waarde brengen
 Take it off the map	Van de kaart halen
+Takes its colour	Neemt kleur over
 Tell whoever is connected	Laat iedereen die is verbonden het weten
 Text	Tekst
 Texture	Textuur
@@ -910,6 +920,7 @@ Transparency	Transparantie
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
+Turbulence	Turbulentie
 Turn a node to face a point	Een knoop naar een punt draaien
 Turn the piece (T)	Stuk draaien (T)
 Turned (°)	Gedraaid (°)

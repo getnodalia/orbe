@@ -115,7 +115,9 @@ Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
 Bone	Bein
+Born from	Fødes av
 Born in	Fødes i
+Born when	Fødes når
 Both	Begge
 Both sides	Begge sider
 Bottom	Bunn
@@ -170,6 +172,7 @@ Centred	Sentrert
 Centred and expand	Sentrert og utvid
 Change a property of a node	Endre en egenskap for en node
 Change the game's language	Bytt spillets språk
+Changes (1/s)	Endringer (1/s)
 Character	Tegn
 Characters After Shaping	Tegn etter formning
 Characters Before Shaping	Tegn før formning
@@ -421,7 +424,10 @@ Inverse	Invers
 Inverse Square	Invers kvadrat
 Is on	Er på
 It cannot be moved there	Det kan ikke flyttes dit
+It ends	Den slutter
+It flies	Den flyr
 It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
+Itself	Seg selv
 Join the game of a host	Bli med i spillet til en vert
 Joining the host did not work	Kunne ikke koble til verten
 Joint	Ledd
@@ -781,6 +787,7 @@ Source code	Kildekode
 SpecificBone	SpecificBone
 Speed	Hastighet
 Speed ahead	Fart fremover
+Speed it keeps	Beholdt fart
 Speed over the ground	Fart langs bakken
 Speed to the right	Fart mot høyre
 Speed upwards	Fart oppover
@@ -805,6 +812,7 @@ Steepest	Brattest
 Steps	Steg
 Stereo	Stereo
 Stiffness	Stivhet
+Stirred air	Urolig luft
 Stop	Stopp
 Stop listening to it	Slutt å lytte til den
 Stopped at line {}	Stoppet på linje {}
@@ -820,11 +828,13 @@ Surface	Overflate
 Surround	Surround
 Swap the docks	Bytt om panelene
 Swing	Sving
+Swirl size	Virvelstørrelse
 System	System
 Tab to write it	Tab for å skrive den
 Take a node out of the game	Ta en node ut av spillet
 Take a property to a value over time	Endre en egenskap til en verdi over tid
 Take it off the map	Fjern fra kartet
+Takes its colour	Tar fargen dens
 Tell whoever is connected	Si fra til alle som er koblet til
 Text	Tekst
 Texture	Tekstur
@@ -910,6 +920,7 @@ Transparency	Gjennomsiktighet
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
+Turbulence	Turbulens
 Turn a node to face a point	Vri en node mot et punkt
 Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)

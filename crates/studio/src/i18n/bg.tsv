@@ -115,7 +115,9 @@ Blue	Син
 Body A	Тяло A
 Body B	Тяло B
 Bone	Кост
+Born from	Ражда се от
 Born in	Раждат се в
+Born when	Ражда се, когато
 Both	И двете
 Both sides	И двете страни
 Bottom	Долу
@@ -170,6 +172,7 @@ Centred	Центрирано
 Centred and expand	Центрирано и разширено
 Change a property of a node	Промени свойство на възел
 Change the game's language	Смяна на езика на играта
+Changes (1/s)	Промени (1/s)
 Character	Знак
 Characters After Shaping	Знаците след оформяне
 Characters Before Shaping	Знаците преди оформяне
@@ -421,7 +424,10 @@ Inverse	Обратен
 Inverse Square	Обратен квадрат
 Is on	Включено
 It cannot be moved there	Не може да се премести там
+It ends	Свършва
+It flies	Лети
 It never happens by itself: give it a condition or let it wait for the end.	Никога не става само: дайте му условие или нека изчака края.
+Itself	Себе си
 Join the game of a host	Присъединяване към играта на домакин
 Joining the host did not work	Присъединяването към домакина не успя
 Joint	Съединение
@@ -781,6 +787,7 @@ Source code	Изходен код
 SpecificBone	SpecificBone
 Speed	Скорост
 Speed ahead	Скорост напред
+Speed it keeps	Запазена скорост
 Speed over the ground	Скорост по земята
 Speed to the right	Скорост надясно
 Speed upwards	Скорост нагоре
@@ -805,6 +812,7 @@ Steepest	Най-стръмен
 Steps	Стъпки
 Stereo	Стерео
 Stiffness	Твърдост
+Stirred air	Развълнуван въздух
 Stop	Спри
 Stop listening to it	Спри да го слушаш
 Stopped at line {}	Спряно на ред {}
@@ -820,11 +828,13 @@ Surface	Повърхност
 Surround	Заобикаляне
 Swap the docks	Размяна на панелите
 Swing	Люлеене
+Swirl size	Размер на вихъра
 System	Система
 Tab to write it	Tab за писане
 Take a node out of the game	Извади възел от играта
 Take a property to a value over time	Промени свойство до стойност във времето
 Take it off the map	Махане от картата
+Takes its colour	Взема цвета ѝ
 Tell whoever is connected	Уведоми всеки, който е свързан
 Text	Текст
 Texture	Текстура
@@ -910,6 +920,7 @@ Transparency	Прозрачност
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите
+Turbulence	Турбуленция
 Turn a node to face a point	Завърта възел към точка
 Turn the piece (T)	Завъртане на частта (T)
 Turned (°)	Завъртане (°)

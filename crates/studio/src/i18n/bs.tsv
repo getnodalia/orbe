@@ -115,7 +115,9 @@ Blue	Plava
 Body A	Tijelo A
 Body B	Tijelo B
 Bone	Kost
+Born from	Nastaje iz
 Born in	Nastaju u
+Born when	Nastaje kada
 Both	Oba
 Both sides	Obje strane
 Bottom	Dolje
@@ -170,6 +172,7 @@ Centred	Centrirano
 Centred and expand	Centrirano i prošireno
 Change a property of a node	Promijeni svojstvo čvora
 Change the game's language	Promijeni jezik igre
+Changes (1/s)	Promjene (1/s)
 Character	Znak
 Characters After Shaping	Znakovi nakon oblikovanja
 Characters Before Shaping	Znakovi prije oblikovanja
@@ -421,7 +424,10 @@ Inverse	Inverzno
 Inverse Square	Inverzni kvadrat
 Is on	Uključeno je
 It cannot be moved there	Ne može se tamo premjestiti
+It ends	Završi
+It flies	Leti
 It never happens by itself: give it a condition or let it wait for the end.	Nikad se ne dešava samo: dajte mu uslov ili neka sačeka kraj.
+Itself	Samog sebe
 Join the game of a host	Pridruži se igri domaćina
 Joining the host did not work	Pridruživanje domaćinu nije uspjelo
 Joint	Zglob
@@ -781,6 +787,7 @@ Source code	Izvorni kod
 SpecificBone	SpecificBone
 Speed	Brzina
 Speed ahead	Brzina naprijed
+Speed it keeps	Zadržana brzina
 Speed over the ground	Brzina po tlu
 Speed to the right	Brzina udesno
 Speed upwards	Brzina uvis
@@ -805,6 +812,7 @@ Steepest	Najstrmije
 Steps	Koraci
 Stereo	Stereo
 Stiffness	Krutost
+Stirred air	Uzburkan zrak
 Stop	Zaustavi
 Stop listening to it	Prestani slušati
 Stopped at line {}	Zaustavljeno na redu {}
@@ -820,11 +828,13 @@ Surface	Površina
 Surround	Okruži
 Swap the docks	Zamijeni panele
 Swing	Njihanje
+Swirl size	Veličina vrtloga
 System	Sistem
 Tab to write it	Tab za pisanje
 Take a node out of the game	Izvadi čvor iz igre
 Take a property to a value over time	Postepeno promijeni svojstvo do vrijednosti
 Take it off the map	Ukloni s mape
+Takes its colour	Uzima njenu boju
 Tell whoever is connected	Obavijesti sve koji su povezani
 Text	Tekst
 Texture	Tekstura
@@ -910,6 +920,7 @@ Transparency	Prozirnost
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
+Turbulence	Turbulencija
 Turn a node to face a point	Okreni čvor prema tački
 Turn the piece (T)	Okreni dio (T)
 Turned (°)	Zakret (°)

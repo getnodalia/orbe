@@ -115,7 +115,9 @@ Blue	Albastru
 Body A	Corpul A
 Body B	Corpul B
 Bone	Os
+Born from	Se naște din
 Born in	Apar în
+Born when	Se naște când
 Both	Ambele
 Both sides	Ambele părți
 Bottom	Jos
@@ -170,6 +172,7 @@ Centred	Centrat
 Centred and expand	Centrat și extins
 Change a property of a node	Schimbă o proprietate a unui nod
 Change the game's language	Schimbă limba jocului
+Changes (1/s)	Schimbări (1/s)
 Character	Caracter
 Characters After Shaping	Caractere după formatare
 Characters Before Shaping	Caractere înainte de formatare
@@ -421,7 +424,10 @@ Inverse	Invers
 Inverse Square	Pătrat invers
 Is on	Este activat
 It cannot be moved there	Nu poate fi mutat acolo
+It ends	Se termină
+It flies	Zboară
 It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
+Itself	Sine însuși
 Join the game of a host	Alătură-te jocului unei gazde
 Joining the host did not work	Alăturarea la gazdă nu a reușit
 Joint	Articulație
@@ -781,6 +787,7 @@ Source code	Cod sursă
 SpecificBone	SpecificBone
 Speed	Viteză
 Speed ahead	Viteză înainte
+Speed it keeps	Viteză păstrată
 Speed over the ground	Viteză pe sol
 Speed to the right	Viteză spre dreapta
 Speed upwards	Viteză în sus
@@ -805,6 +812,7 @@ Steepest	Cel mai abrupt
 Steps	Pași
 Stereo	Stereo
 Stiffness	Rigiditate
+Stirred air	Aer agitat
 Stop	Oprește
 Stop listening to it	Nu mai asculta
 Stopped at line {}	Oprit la linia {}
@@ -820,11 +828,13 @@ Surface	Suprafață
 Surround	Înconjurător
 Swap the docks	Inversează panourile
 Swing	Balansare
+Swirl size	Mărimea vârtejului
 System	Sistem
 Tab to write it	Apasă Tab pentru a scrie
 Take a node out of the game	Scoate un nod din joc
 Take a property to a value over time	Duce o proprietate la o valoare în timp
 Take it off the map	Scoate de pe hartă
+Takes its colour	Îi ia culoarea
 Tell whoever is connected	Spune celui conectat
 Text	Text
 Texture	Textură
@@ -910,6 +920,7 @@ Transparency	Transparență
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
+Turbulence	Turbulență
 Turn a node to face a point	Rotește un nod spre un punct
 Turn the piece (T)	Rotește piesa (T)
 Turned (°)	Înclinare (°)

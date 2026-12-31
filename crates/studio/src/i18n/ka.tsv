@@ -115,7 +115,9 @@ Blue	ლურჯი
 Body A	სხეული A
 Body B	სხეული B
 Bone	ძვალი
+Born from	იბადება აქედან
 Born in	ჩნდება აქ
+Born when	იბადება, როცა
 Both	ორივე
 Both sides	ორივე მხარე
 Bottom	ქვედა
@@ -170,6 +172,7 @@ Centred	ცენტრში
 Centred and expand	ცენტრში და გაფართოება
 Change a property of a node	კვანძის თვისების შეცვლა
 Change the game's language	თამაშის ენის შეცვლა
+Changes (1/s)	ცვლილება (1/წმ)
 Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
 Characters Before Shaping	სიმბოლოები ფორმირებამდე
@@ -421,7 +424,10 @@ Inverse	შებრუნებული
 Inverse Square	შებრუნებული კვადრატი
 Is on	ჩართულია
 It cannot be moved there	იქ ვერ გადაიტანება
+It ends	სრულდება
+It flies	დაფრინავს
 It never happens by itself: give it a condition or let it wait for the end.	თავისით არასდროს ხდება: მიეცით პირობა ან დაელოდოს დასასრულს.
+Itself	თავისით
 Join the game of a host	შეუერთდი მასპინძლის თამაშს
 Joining the host did not work	მასპინძელთან შეერთება ვერ მოხერხდა
 Joint	სახსარი
@@ -781,6 +787,7 @@ Source code	საწყისი კოდი
 SpecificBone	SpecificBone
 Speed	სიჩქარე
 Speed ahead	სიჩქარე წინ
+Speed it keeps	შენარჩ. სიჩქარე
 Speed over the ground	სიჩქარე მიწაზე
 Speed to the right	სიჩქარე მარჯვნივ
 Speed upwards	სიჩქარე ზევით
@@ -805,6 +812,7 @@ Steepest	ყველაზე ციცაბო
 Steps	ნაბიჯები
 Stereo	სტერეო
 Stiffness	სიხისტე
+Stirred air	აფორიაქებული ჰაერი
 Stop	გაჩერება
 Stop listening to it	მისი მოსმენის შეწყვეტა
 Stopped at line {}	შეჩერდა {} სტრიქონზე
@@ -820,11 +828,13 @@ Surface	ზედაპირი
 Surround	გარშემო
 Swap the docks	პანელების გაცვლა
 Swing	ქანაობა
+Swirl size	მორევის ზომა
 System	სისტემა
 Tab to write it	Tab დასაწერად
 Take a node out of the game	კვანძის თამაშიდან ამოღება
 Take a property to a value over time	თვისების მნიშვნელობამდე დროში შეცვლა
 Take it off the map	რუკიდან მოხსნა
+Takes its colour	იღებს მის ფერს
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
 Text	ტექსტი
 Texture	ტექსტურა
@@ -910,6 +920,7 @@ Transparency	გამჭვირვალობა
 Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა
+Turbulence	ტურბულენტობა
 Turn a node to face a point	კვანძის შებრუნება წერტილისკენ
 Turn the piece (T)	ნაწილის მობრუნება (T)
 Turned (°)	დახრა (°)

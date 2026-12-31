@@ -115,7 +115,9 @@ Blue	蓝色
 Body A	物体 A
 Body B	物体 B
 Bone	骨骼
+Born from	产生自
 Born in	生成于
+Born when	产生时机
 Both	两者
 Both sides	双面
 Bottom	底部
@@ -170,6 +172,7 @@ Centred	居中
 Centred and expand	居中并扩展
 Change a property of a node	更改节点的属性
 Change the game's language	更改游戏语言
+Changes (1/s)	变化 (1/s)
 Character	角色
 Characters After Shaping	整形后的字符
 Characters Before Shaping	整形前的字符
@@ -421,7 +424,10 @@ Inverse	反向
 Inverse Square	平方反比
 Is on	已开启
 It cannot be moved there	无法移动到那里
+It ends	结束时
+It flies	飞行时
 It never happens by itself: give it a condition or let it wait for the end.	它不会自行发生：请添加条件，或让它等到结束。
+Itself	自身
 Join the game of a host	加入某个主机的游戏
 Joining the host did not work	加入主机失败
 Joint	关节
@@ -781,6 +787,7 @@ Source code	源代码
 SpecificBone	SpecificBone
 Speed	速度
 Speed ahead	向前速度
+Speed it keeps	保留的速度
 Speed over the ground	地面速度
 Speed to the right	向右速度
 Speed upwards	向上速度
@@ -805,6 +812,7 @@ Steepest	最陡
 Steps	步数
 Stereo	立体声
 Stiffness	刚度
+Stirred air	扰动的空气
 Stop	停止
 Stop listening to it	停止监听
 Stopped at line {}	停在第 {} 行
@@ -820,11 +828,13 @@ Surface	表面
 Surround	环绕
 Swap the docks	交换两侧面板
 Swing	摆动
+Swirl size	漩涡大小
 System	系统
 Tab to write it	按 Tab 键开始输入
 Take a node out of the game	将节点移出游戏
 Take a property to a value over time	在一段时间内将属性变为某个值
 Take it off the map	从图中移除
+Takes its colour	继承颜色
 Tell whoever is connected	告知已连接的对象
 Text	文本
 Texture	纹理
@@ -910,6 +920,7 @@ Transparency	透明度
 Trim Characters	修剪字符
 Trim Nothing	不修剪
 Trim Words	修剪单词
+Turbulence	湍流
 Turn a node to face a point	让节点朝向某个点
 Turn the piece (T)	旋转部件 (T)
 Turned (°)	倾斜 (°)

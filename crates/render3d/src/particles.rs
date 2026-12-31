@@ -163,7 +163,7 @@ impl Emitters {
         let around = self
             .around
             .get_or_insert_with(|| Surroundings::read(tree, |n| world_transform(tree, n)));
-        let live = orbe_particles::live(tree, h, &place, around);
+        let live = orbe_particles::live_in(tree, h, &|n| world_transform(tree, n), around);
         let outer = place.inverse().map_or(Mat4::IDENTITY, |back| world * back);
         let clear = picture.is_some() || base.a < 1.0 || live.iter().any(|q| q.color.a < 1.0);
         let (blend, cutoff) = alpha_of(tree, h, clear);

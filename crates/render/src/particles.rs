@@ -52,7 +52,12 @@ pub(crate) fn shapes(
     let Some(outer) = place.inverse().map(|back| world.then(back)) else {
         return Vec::new();
     };
-    let live = orbe_particles::live(tree, h, &Mat4::from_flat(place), &Surroundings::default());
+    let live = orbe_particles::live_in(
+        tree,
+        h,
+        &|n| Mat4::from_flat(world_transform(tree, n)),
+        &Surroundings::default(),
+    );
     let mut out = Vec::new();
     for q in &live {
         if trails {

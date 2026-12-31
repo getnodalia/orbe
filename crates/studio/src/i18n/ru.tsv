@@ -115,7 +115,9 @@ Blue	Синий
 Body A	Тело A
 Body B	Тело B
 Bone	Кость
+Born from	Рождается из
 Born in	Появляются в
+Born when	Рождается, когда
 Both	Оба
 Both sides	Обе стороны
 Bottom	Низ
@@ -170,6 +172,7 @@ Centred	По центру
 Centred and expand	По центру и растянуть
 Change a property of a node	Изменить свойство узла
 Change the game's language	Сменить язык игры
+Changes (1/s)	Изменения (1/с)
 Character	Персонаж
 Characters After Shaping	Символы после формирования
 Characters Before Shaping	Символы до формирования
@@ -421,7 +424,10 @@ Inverse	Инверсия
 Inverse Square	Обратный квадрат
 Is on	Включено
 It cannot be moved there	Туда нельзя переместить
+It ends	Кончается
+It flies	Летит
 It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
+Itself	Себя
 Join the game of a host	Присоединиться к игре хоста
 Joining the host did not work	Не удалось присоединиться к хосту
 Joint	Соединение
@@ -781,6 +787,7 @@ Source code	Исходный код
 SpecificBone	SpecificBone
 Speed	Скорость
 Speed ahead	Скорость вперёд
+Speed it keeps	Сохраняемая скорость
 Speed over the ground	Скорость по земле
 Speed to the right	Скорость вправо
 Speed upwards	Скорость вверх
@@ -805,6 +812,7 @@ Steepest	Самый крутой
 Steps	Шаги
 Stereo	Стерео
 Stiffness	Жёсткость
+Stirred air	Бурный воздух
 Stop	Стоп
 Stop listening to it	Перестать слушать
 Stopped at line {}	Остановлено на строке {}
@@ -820,11 +828,13 @@ Surface	Поверхность
 Surround	Окружение
 Swap the docks	Поменять панели местами
 Swing	Качание
+Swirl size	Размер вихря
 System	Система
 Tab to write it	Нажмите Tab, чтобы написать
 Take a node out of the game	Вынести узел из игры
 Take a property to a value over time	Плавно изменить свойство до значения за время
 Take it off the map	Убрать с карты
+Takes its colour	Берёт её цвет
 Tell whoever is connected	Сообщить подключённому
 Text	Текст
 Texture	Текстура
@@ -910,6 +920,7 @@ Transparency	Прозрачность
 Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова
+Turbulence	Турбулентность
 Turn a node to face a point	Повернуть узел лицом к точке
 Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)

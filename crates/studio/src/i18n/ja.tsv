@@ -115,7 +115,9 @@ Blue	青
 Body A	物体A
 Body B	物体B
 Bone	ボーン
+Born from	生まれる元
 Born in	発生場所
+Born when	生まれる時
 Both	両方
 Both sides	両面
 Bottom	下
@@ -170,6 +172,7 @@ Centred	中央揃え
 Centred and expand	中央揃えして広げる
 Change a property of a node	ノードのプロパティを変更
 Change the game's language	ゲームの言語を変更
+Changes (1/s)	変化 (1/s)
 Character	文字
 Characters After Shaping	整形後の文字
 Characters Before Shaping	整形前の文字
@@ -421,7 +424,10 @@ Inverse	逆
 Inverse Square	逆二乗
 Is on	オンかどうか
 It cannot be moved there	そこには移動できません
+It ends	消える時
+It flies	飛ぶ間
 It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
+Itself	自分自身
 Join the game of a host	ホストのゲームに参加する
 Joining the host did not work	ホストへの参加に失敗した
 Joint	ジョイント
@@ -781,6 +787,7 @@ Source code	ソースコード
 SpecificBone	SpecificBone
 Speed	速度
 Speed ahead	前方への速度
+Speed it keeps	引き継ぐ速度
 Speed over the ground	地面での速さ
 Speed to the right	右への速度
 Speed upwards	上向きの速さ
@@ -805,6 +812,7 @@ Steepest	最急
 Steps	ステップ
 Stereo	ステレオ
 Stiffness	剛性
+Stirred air	乱れた空気
 Stop	停止
 Stop listening to it	受信をやめる
 Stopped at line {}	{} 行目で停止
@@ -820,11 +828,13 @@ Surface	面
 Surround	サラウンド
 Swap the docks	パネルを入れ替える
 Swing	揺れ
+Swirl size	渦の大きさ
 System	システム
 Tab to write it	Tabキーで記述
 Take a node out of the game	ゲームからノードを取り除く
 Take a property to a value over time	時間をかけてプロパティを値まで変化させる
 Take it off the map	マップから外す
+Takes its colour	色を引き継ぐ
 Tell whoever is connected	接続先に通知
 Text	テキスト
 Texture	テクスチャ
@@ -910,6 +920,7 @@ Transparency	透明度
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
+Turbulence	乱気流
 Turn a node to face a point	ノードを点の方向へ向ける
 Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)

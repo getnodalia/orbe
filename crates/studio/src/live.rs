@@ -99,7 +99,9 @@ fn rested(tree: &SceneTree, h: Handle<Node>) -> bool {
         _ => 1.0,
     };
     let life = life.max(orbe_particles::MIN_LIFETIME);
-    stop.is_some_and(|s| time >= s + life + REST.min(life * 0.9))
+    stop.is_some_and(|s| {
+        time >= s + life + orbe_particles::afterlife(tree, h) + REST.min(life * 0.9)
+    })
 }
 
 impl Live {

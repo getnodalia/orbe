@@ -115,7 +115,9 @@ Blue	Mavi
 Body A	Gövde A
 Body B	Gövde B
 Bone	Kemik
+Born from	Doğduğu yer
 Born in	Doğduğu yer
+Born when	Doğduğu an
 Both	İkisi de
 Both sides	Her iki yüz
 Bottom	Alt
@@ -170,6 +172,7 @@ Centred	Ortalanmış
 Centred and expand	Ortalanmış ve genişlet
 Change a property of a node	Bir düğümün özelliğini değiştir
 Change the game's language	Oyunun dilini değiştir
+Changes (1/s)	Değişim (1/sn)
 Character	Karakter
 Characters After Shaping	Şekillendirmeden sonraki karakterler
 Characters Before Shaping	Şekillendirmeden önceki karakterler
@@ -421,7 +424,10 @@ Inverse	Ters
 Inverse Square	Ters kare
 Is on	Açık
 It cannot be moved there	Oraya taşınamaz
+It ends	Bitince
+It flies	Uçarken
 It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
+Itself	Kendisi
 Join the game of a host	Bir ana bilgisayarın oyununa katıl
 Joining the host did not work	Ana bilgisayara katılınamadı
 Joint	Eklem
@@ -781,6 +787,7 @@ Source code	Kaynak kodu
 SpecificBone	SpecificBone
 Speed	Hız
 Speed ahead	İleri hız
+Speed it keeps	Korunan hız
 Speed over the ground	Yerdeki hız
 Speed to the right	Sağa hız
 Speed upwards	Yukarı hız
@@ -805,6 +812,7 @@ Steepest	En dik
 Steps	Adımlar
 Stereo	Stereo
 Stiffness	Sertlik
+Stirred air	Çalkantılı hava
 Stop	Durdur
 Stop listening to it	Dinlemeyi bırak
 Stopped at line {}	{}. satırda durduruldu
@@ -820,11 +828,13 @@ Surface	Yüzey
 Surround	Çevre
 Swap the docks	Panelleri yer değiştir
 Swing	Salınım
+Swirl size	Girdap boyutu
 System	Sistem
 Tab to write it	Yazmak için Tab
 Take a node out of the game	Bir düğümü oyundan çıkar
 Take a property to a value over time	Bir özelliği zaman içinde bir değere getir
 Take it off the map	Haritadan çıkar
+Takes its colour	Rengini alır
 Tell whoever is connected	Bağlı olana söyle
 Text	Metin
 Texture	Doku
@@ -910,6 +920,7 @@ Transparency	Saydamlık
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp
+Turbulence	Türbülans
 Turn a node to face a point	Bir düğümü bir noktaya doğru çevir
 Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)

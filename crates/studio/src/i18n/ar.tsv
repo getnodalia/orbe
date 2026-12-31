@@ -115,7 +115,9 @@ Blue	أزرق
 Body A	الجسم A
 Body B	الجسم B
 Bone	عظمة
+Born from	يولد من
 Born in	تولد في
+Born when	يولد عندما
 Both	كلاهما
 Both sides	الجانبان
 Bottom	أسفل
@@ -170,6 +172,7 @@ Centred	في المنتصف
 Centred and expand	في المنتصف والتوسيع
 Change a property of a node	تغيير خاصية عقدة
 Change the game's language	تغيير لغة اللعبة
+Changes (1/s)	تغيّرات (1/ث)
 Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
 Characters Before Shaping	الحروف قبل التشكيل
@@ -421,7 +424,10 @@ Inverse	عكسي
 Inverse Square	مربع عكسي
 Is on	مفعّل
 It cannot be moved there	لا يمكن نقله إلى هناك
+It ends	تنتهي
+It flies	تطير
 It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
+Itself	نفسه
 Join the game of a host	انضم إلى لعبة مضيف
 Joining the host did not work	تعذر الانضمام إلى المضيف
 Joint	المفصل
@@ -781,6 +787,7 @@ Source code	الشيفرة المصدرية
 SpecificBone	SpecificBone
 Speed	السرعة
 Speed ahead	السرعة إلى الأمام
+Speed it keeps	السرعة المحتفظ بها
 Speed over the ground	السرعة على الأرض
 Speed to the right	السرعة إلى اليمين
 Speed upwards	السرعة لأعلى
@@ -805,6 +812,7 @@ Steepest	الأشد انحدارًا
 Steps	الخطوات
 Stereo	ستيريو
 Stiffness	الصلابة
+Stirred air	هواء مضطرب
 Stop	إيقاف
 Stop listening to it	إيقاف الاستماع إليها
 Stopped at line {}	توقف عند السطر {}
@@ -820,11 +828,13 @@ Surface	السطح
 Surround	محيط
 Swap the docks	تبديل اللوحتين
 Swing	تأرجح
+Swirl size	حجم الدوامة
 System	النظام
 Tab to write it	Tab للكتابة
 Take a node out of the game	إخراج عقدة من اللعبة
 Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
 Take it off the map	إزالتها من الخريطة
+Takes its colour	يأخذ لونها
 Tell whoever is connected	إخبار كل من هو متصل
 Text	نص
 Texture	نسيج
@@ -910,6 +920,7 @@ Transparency	الشفافية
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات
+Turbulence	الاضطراب
 Turn a node to face a point	أدر عقدة لتواجه نقطة
 Turn the piece (T)	تدوير القطعة (T)
 Turned (°)	الميل (°)

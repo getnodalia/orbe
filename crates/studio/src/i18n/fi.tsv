@@ -115,7 +115,9 @@ Blue	Sininen
 Body A	Kappale A
 Body B	Kappale B
 Bone	Luu
+Born from	Syntyy
 Born in	Syntyvät kohteessa
+Born when	Syntyy kun
 Both	Molemmat
 Both sides	Molemmat puolet
 Bottom	Alhaalla
@@ -170,6 +172,7 @@ Centred	Keskitetty
 Centred and expand	Keskitetty ja laajenna
 Change a property of a node	Muuta solmun ominaisuutta
 Change the game's language	Vaihda pelin kieli
+Changes (1/s)	Muutokset (1/s)
 Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
 Characters Before Shaping	Merkit ennen muotoilua
@@ -421,7 +424,10 @@ Inverse	Käänteinen
 Inverse Square	Käänteinen neliö
 Is on	On päällä
 It cannot be moved there	Sinne ei voi siirtää
+It ends	Se päättyy
+It flies	Se lentää
 It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
+Itself	Itsestään
 Join the game of a host	Liity isännän peliin
 Joining the host did not work	Isäntään liittyminen ei onnistunut
 Joint	Nivel
@@ -781,6 +787,7 @@ Source code	Lähdekoodi
 SpecificBone	SpecificBone
 Speed	Nopeus
 Speed ahead	Nopeus eteenpäin
+Speed it keeps	Säilyvä nopeus
 Speed over the ground	Nopeus maassa
 Speed to the right	Nopeus oikealle
 Speed upwards	Nopeus ylöspäin
@@ -805,6 +812,7 @@ Steepest	Jyrkin
 Steps	Askeleet
 Stereo	Stereo
 Stiffness	Jäykkyys
+Stirred air	Levoton ilma
 Stop	Pysäytä
 Stop listening to it	Lopeta sen kuuntelu
 Stopped at line {}	Pysähtyi riville {}
@@ -820,11 +828,13 @@ Surface	Pinta
 Surround	Ympäröi
 Swap the docks	Vaihda paneelit päittäin
 Swing	Heilahdus
+Swirl size	Pyörteen koko
 System	Järjestelmä
 Tab to write it	Tab kirjoittaaksesi sen
 Take a node out of the game	Poista solmu pelistä
 Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
 Take it off the map	Poista kartalta
+Takes its colour	Ottaa sen värin
 Tell whoever is connected	Kerro kaikille yhdistetyille
 Text	Teksti
 Texture	Tekstuuri
@@ -910,6 +920,7 @@ Transparency	Läpinäkyvyys
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
+Turbulence	Turbulenssi
 Turn a node to face a point	Käännä solmu kohti pistettä
 Turn the piece (T)	Käännä pala (T)
 Turned (°)	Käännetty (°)

@@ -277,6 +277,19 @@ pub fn bodies(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The other emitters of the scene, as `from` names them, and their names.
+pub fn emitters(tree: &SceneTree, from: Handle<Node>) -> Vec<(String, String)> {
+    let others = tree.subtree(tree.root()).into_iter().filter(|h| *h != from);
+    let named = others.filter_map(|h| {
+        let node = tree.node(h)?;
+        let kind = node.kind();
+        let emits = orbe_particles::is_2d(kind) || orbe_particles::is_3d(kind);
+        let path = emits.then(|| path(tree, from, h))??;
+        Some((path, node.name().to_string()))
+    });
+    named.collect()
+}
+
 /// The way from `from` to `to`, as a path that still holds when what is above both moves.
 fn path(tree: &SceneTree, from: Handle<Node>, to: Handle<Node>) -> Option<String> {
     let line = |mut h: Handle<Node>| {

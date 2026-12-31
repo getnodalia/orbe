@@ -115,7 +115,9 @@ Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
 Bone	Knogle
+Born from	Fødes af
 Born in	Fødes i
+Born when	Fødes når
 Both	Begge
 Both sides	Begge sider
 Bottom	Bund
@@ -170,6 +172,7 @@ Centred	Centreret
 Centred and expand	Centreret og udvid
 Change a property of a node	Ændr en egenskab for en node
 Change the game's language	Skift spillets sprog
+Changes (1/s)	Ændringer (1/s)
 Character	Tegn
 Characters After Shaping	Tegn efter formning
 Characters Before Shaping	Tegn før formning
@@ -421,7 +424,10 @@ Inverse	Omvendt
 Inverse Square	Omvendt kvadrat
 Is on	Er tændt
 It cannot be moved there	Den kan ikke flyttes derhen
+It ends	Den slutter
+It flies	Den flyver
 It never happens by itself: give it a condition or let it wait for the end.	Det sker aldrig af sig selv: giv det en betingelse, eller lad det vente på slutningen.
+Itself	Sig selv
 Join the game of a host	Deltag i en værts spil
 Joining the host did not work	Det lykkedes ikke at koble på værten
 Joint	Led
@@ -781,6 +787,7 @@ Source code	Kildekode
 SpecificBone	SpecificBone
 Speed	Hastighed
 Speed ahead	Fart fremad
+Speed it keeps	Bevaret fart
 Speed over the ground	Fart over jorden
 Speed to the right	Fart til højre
 Speed upwards	Fart opad
@@ -805,6 +812,7 @@ Steepest	Stejlest
 Steps	Trin
 Stereo	Stereo
 Stiffness	Stivhed
+Stirred air	Urolig luft
 Stop	Stop
 Stop listening to it	Stop med at lytte til det
 Stopped at line {}	Stoppet ved linje {}
@@ -820,11 +828,13 @@ Surface	Overflade
 Surround	Omgiv
 Swap the docks	Byt panelerne
 Swing	Sving
+Swirl size	Hvirvelstørrelse
 System	System
 Tab to write it	Tab for at skrive den
 Take a node out of the game	Tag en node ud af spillet
 Take a property to a value over time	Lad en egenskab gå til en værdi over tid
 Take it off the map	Fjern fra kortet
+Takes its colour	Tager dens farve
 Tell whoever is connected	Fortæl alle, der er forbundet
 Text	Tekst
 Texture	Tekstur
@@ -910,6 +920,7 @@ Transparency	Gennemsigtighed
 Trim Characters	Trim tegn
 Trim Nothing	Trim intet
 Trim Words	Trim ord
+Turbulence	Turbulens
 Turn a node to face a point	Drej en node mod et punkt
 Turn the piece (T)	Drej brikken (T)
 Turned (°)	Drejet (°)

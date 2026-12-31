@@ -115,7 +115,9 @@ Blue	Biru
 Body A	Benda A
 Body B	Benda B
 Bone	Tulang
+Born from	Lahir dari
 Born in	Lahir di
+Born when	Lahir saat
 Both	Keduanya
 Both sides	Kedua sisi
 Bottom	Bawah
@@ -170,6 +172,7 @@ Centred	Di tengah
 Centred and expand	Di tengah dan perluas
 Change a property of a node	Ubah properti sebuah node
 Change the game's language	Ganti bahasa gim
+Changes (1/s)	Perubahan (1/s)
 Character	Karakter
 Characters After Shaping	Karakter setelah pembentukan
 Characters Before Shaping	Karakter sebelum pembentukan
@@ -421,7 +424,10 @@ Inverse	Terbalik
 Inverse Square	Kuadrat terbalik
 Is on	Sedang aktif
 It cannot be moved there	Tidak dapat dipindahkan ke sana
+It ends	Berakhir
+It flies	Terbang
 It never happens by itself: give it a condition or let it wait for the end.	Ini tidak pernah terjadi sendiri: beri syarat atau biarkan menunggu akhir.
+Itself	Dirinya
 Join the game of a host	Gabung ke game tuan rumah
 Joining the host did not work	Gagal bergabung dengan tuan rumah
 Joint	Sambungan
@@ -781,6 +787,7 @@ Source code	Kode sumber
 SpecificBone	SpecificBone
 Speed	Kecepatan
 Speed ahead	Kecepatan ke depan
+Speed it keeps	Laju dibawa
 Speed over the ground	Kecepatan di tanah
 Speed to the right	Kecepatan ke kanan
 Speed upwards	Kecepatan ke atas
@@ -805,6 +812,7 @@ Steepest	Paling curam
 Steps	Langkah
 Stereo	Stereo
 Stiffness	Kekakuan
+Stirred air	Udara bergolak
 Stop	Hentikan
 Stop listening to it	Berhenti mendengarkannya
 Stopped at line {}	Berhenti di baris {}
@@ -820,11 +828,13 @@ Surface	Permukaan
 Surround	Surround
 Swap the docks	Tukar panel
 Swing	Ayun
+Swirl size	Ukuran pusaran
 System	Sistem
 Tab to write it	Tab untuk menulisnya
 Take a node out of the game	Keluarkan node dari game
 Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
 Take it off the map	Hapus dari peta
+Takes its colour	Ambil warnanya
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
 Text	Teks
 Texture	Tekstur
@@ -910,6 +920,7 @@ Transparency	Transparansi
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata
+Turbulence	Turbulensi
 Turn a node to face a point	Putar simpul agar menghadap ke suatu titik
 Turn the piece (T)	Putar keping (T)
 Turned (°)	Kemiringan (°)
