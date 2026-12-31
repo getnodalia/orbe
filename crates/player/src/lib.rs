@@ -213,7 +213,10 @@ impl Content {
             }),
             &self.project.autoload,
         );
-        game.set_model_clips(self.models.clip_lengths());
+        game.set_model_clips(orbe_runtime::ModelClips {
+            lengths: self.models.clip_lengths(),
+            carrier: Some(std::sync::Arc::new(self.models.carrier())),
+        });
         game.set_buses(&self.project.buses);
         for (path, width, height) in self.textures.sizes() {
             game.set_picture_size(path, width as f32, height as f32);

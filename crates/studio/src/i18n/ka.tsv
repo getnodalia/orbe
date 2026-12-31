@@ -141,6 +141,7 @@ Cancel button	გაუქმების ღილაკი
 Cannot find the editor's folder	რედაქტორის საქაღალდე ვერ მოიძებნა
 Canvas Items	ტილოს ელემენტები
 Capsule	კაფსულა
+Carried by	მოძრაობს ძვლით
 Cast Ray	სხივის გაშვება
 Cast Shape	ფორმის გაშვება
 Cell size	უჯრის ზომა
@@ -863,6 +864,7 @@ Turn a node to face a point	კვანძის შებრუნება �
 Turn the piece (T)	ნაწილის მობრუნება (T)
 Turned (°)	დახრა (°)
 Turns from	ბრუნავს საიდან
+Turns it too	ბრუნავსაც
 Turns to	ბრუნავს საით
 Turns with the path	ბრუნავს გზის მიხედვით
 Twist	ბრუნვა

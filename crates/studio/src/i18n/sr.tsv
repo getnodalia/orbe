@@ -141,6 +141,7 @@ Cancel button	Дугме Откажи
 Cannot find the editor's folder	Не могу да пронађем фасциклу уређивача
 Canvas Items	Ставке платна
 Capsule	Капсула
+Carried by	Креће се уз
 Cast Ray	Баци зрак
 Cast Shape	Баци облик
 Cell size	Величина ћелије
@@ -863,6 +864,7 @@ Turn a node to face a point	Окрени чвор према тачки
 Turn the piece (T)	Окрени део (T)
 Turned (°)	Закрет (°)
 Turns from	Окреће се од
+Turns it too	И окреће се
 Turns to	Окреће се ка
 Turns with the path	Окреће се са путањом
 Twist	Увијање

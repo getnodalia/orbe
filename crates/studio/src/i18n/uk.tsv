@@ -141,6 +141,7 @@ Cancel button	Кнопка скасування
 Cannot find the editor's folder	Не вдається знайти папку редактора
 Canvas Items	Елементи полотна
 Capsule	Капсула
+Carried by	Рухається з
 Cast Ray	Пустити промінь
 Cast Shape	Пустити фігуру
 Cell size	Розмір клітинки
@@ -863,6 +864,7 @@ Turn a node to face a point	Повернути вузол обличчям до 
 Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
 Turns from	Повертається від
+Turns it too	І повертає
 Turns to	Повертається до
 Turns with the path	Повертається разом зі шляхом
 Twist	Закручування

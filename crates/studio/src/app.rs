@@ -28,10 +28,12 @@ use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
+use orbe_runtime::ModelClips;
 use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc::Receiver;
+use std::sync::Arc;
 use std::time::Instant;
 
 mod boxing;
@@ -1474,7 +1476,10 @@ impl Studio {
             ctx.copy_text(text);
         }
         let assets = &self.assets;
-        game.know_models(assets.generation(), || assets.models().clip_lengths());
+        game.know_models(assets.generation(), || ModelClips {
+            lengths: assets.models().clip_lengths(),
+            carrier: Some(Arc::new(assets.models().carrier())),
+        });
         let textures = self.assets.textures();
         game.know_pictures(textures.sizes());
         game.set_profiling(self.performance);

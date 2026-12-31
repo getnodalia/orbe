@@ -141,6 +141,7 @@ Cancel button	取消按鈕
 Cannot find the editor's folder	找不到編輯器資料夾
 Canvas Items	畫布項目
 Capsule	膠囊
+Carried by	移動依據
 Cast Ray	投射射線
 Cast Shape	投射形狀
 Cell size	儲存格大小
@@ -863,6 +864,7 @@ Turn a node to face a point	讓節點朝向某個點
 Turn the piece (T)	旋轉部件 (T)
 Turned (°)	傾斜 (°)
 Turns from	轉向自
+Turns it too	同時轉向
 Turns to	轉向至
 Turns with the path	隨路徑轉向
 Twist	扭轉

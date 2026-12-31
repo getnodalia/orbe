@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Mat4;
-use orbe_runtime::{ClipLengths, MODEL_CLOCK};
+use orbe_runtime::{ClipLengths, ModelClips, MODEL_CLOCK};
 use orbe_scene::{Node, SceneTree};
 
 /// The properties a running emitter keeps, which are not of the scene.
@@ -138,7 +138,9 @@ impl Live {
                 orbe_particles::advance(copy, *h, dt, &world);
             }
             if let Some(h) = self.model {
-                let (ended, over) = orbe_runtime::advance_model(copy, h, dt, &clips());
+                // While editing, what an animation carries along walks on the spot.
+                let clips = ModelClips::from(clips());
+                let (ended, over) = orbe_runtime::advance_model(copy, h, dt, &clips);
                 // What plays once plays again.
                 if ended {
                     let _ = copy.set_property(h, "model_playing", Variant::Bool(true));

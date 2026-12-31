@@ -4,7 +4,7 @@
 
 use orbe_input::{Event, InputMap};
 use orbe_math::Vec2;
-use orbe_runtime::{ClipLengths, Game, SceneLoader};
+use orbe_runtime::{Game, ModelClips, SceneLoader};
 use orbe_scene::SceneTree;
 
 /// Longest step the game takes at once, so a stalled window does not make it jump.
@@ -80,11 +80,11 @@ impl Play {
         self.game.set_save_folder(folder);
     }
 
-    /// Tells the game how long the model animations last, when the loaded files have changed.
-    pub fn know_models(&mut self, generation: u64, lengths: impl FnOnce() -> ClipLengths) {
+    /// Tells the game about the model animations, when the loaded files have changed.
+    pub fn know_models(&mut self, generation: u64, clips: impl FnOnce() -> ModelClips) {
         if self.knows != Some(generation) {
             self.knows = Some(generation);
-            self.game.set_model_clips(lengths());
+            self.game.set_model_clips(clips());
         }
     }
 

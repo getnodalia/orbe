@@ -141,6 +141,7 @@ Cancel button	キャンセルボタン
 Cannot find the editor's folder	エディターのフォルダーが見つかりません
 Canvas Items	キャンバスアイテム
 Capsule	カプセル
+Carried by	移動の基準
 Cast Ray	レイを飛ばす
 Cast Shape	形状を飛ばす
 Cell size	セルのサイズ
@@ -863,6 +864,7 @@ Turn a node to face a point	ノードを点の方向へ向ける
 Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)
 Turns from	回転の開始
+Turns it too	向きも変える
 Turns to	回転の終了
 Turns with the path	パスに沿って回転
 Twist	ねじり

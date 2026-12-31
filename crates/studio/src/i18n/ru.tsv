@@ -141,6 +141,7 @@ Cancel button	Кнопка отмены
 Cannot find the editor's folder	Не удаётся найти папку редактора
 Canvas Items	Элементы канвы
 Capsule	Капсула
+Carried by	Движется с
 Cast Ray	Пустить луч
 Cast Shape	Пустить форму
 Cell size	Размер ячейки
@@ -863,6 +864,7 @@ Turn a node to face a point	Повернуть узел лицом к точке
 Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)
 Turns from	Поворачивает от
+Turns it too	И поворачивает
 Turns to	Поворачивает к
 Turns with the path	Поворачивает вместе с путём
 Twist	Скручивание

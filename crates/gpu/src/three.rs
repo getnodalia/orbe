@@ -324,6 +324,15 @@ fn thrown_back(roughness: f32, n_dot_v: f32) -> vec2<f32> {
 
 // How much of the light from all around reaches a point, as `orbe_render3d`'s `Contact::open`.
 const GOLDEN: f32 = 0.618034;
+fn scattered(x: i32, y: i32) -> i32 {
+    var all = 0;
+    for (var bit = 0u; bit < 3u; bit = bit + 1u) {
+        let a = (x >> bit) & 1;
+        let b = (y >> bit) & 1;
+        all = all * 4 + (a ^ b) * 2 + b;
+    }
+    return all;
+}
 fn open_to_light(position: vec3<f32>, n: vec3<f32>, pixel: vec2<i32>) -> f32 {
     let reach = frame.right.w;
     if (!(reach > 0.0)) { return 1.0; }
@@ -331,17 +340,19 @@ fn open_to_light(position: vec3<f32>, n: vec3<f32>, pixel: vec2<i32>) -> f32 {
     if (abs(n.y) >= 0.99) { helper = vec3<f32>(1.0, 0.0, 0.0); }
     let right = normalize(cross(n, helper));
     let up = cross(right, n);
-    let turn = f32((pixel.x & 1) + (pixel.y & 1) * 2);
+    let turn = f32(scattered(pixel.x, pixel.y));
+    let lift = fract(turn * 0.754878);
+    let away = fract(turn * 0.56984);
     let dims = vec2<f32>(textureDimensions(seen));
     let p = frame.projection;
     let near = p.w / p.z;
     var dark = 0.0;
     for (var k = 0; k < 16; k = k + 1) {
         let i = f32(k);
-        let high = 1.0 - (i + 0.5) / 16.0 * 0.95;
+        let high = 1.0 - (i + lift) / 16.0 * 0.95;
         let flat_part = sqrt(1.0 - high * high);
-        let angle = (i * GOLDEN * 4.0 + turn * GOLDEN) * (PI / 2.0);
-        let spread = fract(i * GOLDEN * GOLDEN + turn * 0.25);
+        let angle = (i * GOLDEN + turn / 64.0) * (PI * 2.0);
+        let spread = fract(i * GOLDEN * GOLDEN + away);
         let way = right * (cos(angle) * flat_part) + up * (sin(angle) * flat_part) + n * high;
         let q = position + way * (reach * (0.1 + 0.9 * spread * spread));
         let view = frame.view * vec4<f32>(q, 1.0);

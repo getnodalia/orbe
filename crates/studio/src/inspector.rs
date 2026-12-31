@@ -853,6 +853,13 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                         between(0.0, 1.0, 0.005),
                         Variant::Float(0.0),
                     ),
+                    spec("model_root", "Carried by", Field::Bone, none()),
+                    spec(
+                        "model_root_turns",
+                        "Turns it too",
+                        Field::Bool,
+                        Variant::Bool(false),
+                    ),
                     spec("model_over", "On top", Field::Clip, none()),
                     spec("model_over_from", "From the bone", Field::Bone, none()),
                     spec(
@@ -1543,8 +1550,13 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (
             "MeshInstance3D",
             "model_playing" | "model_loop" | "model_blend" | "model_speed" | "model_time"
-            | "model_mix",
+            | "model_mix" | "model_root",
         ) => is_model_path(&text("mesh")) && !text("model_animation").is_empty(),
+        ("MeshInstance3D", "model_root_turns") => {
+            is_model_path(&text("mesh"))
+                && !text("model_animation").is_empty()
+                && !text("model_root").is_empty()
+        }
         ("MeshInstance3D", "model_mix_amount") => {
             is_model_path(&text("mesh"))
                 && !text("model_animation").is_empty()

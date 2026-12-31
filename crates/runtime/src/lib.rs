@@ -80,7 +80,7 @@ pub use controls::wheel_units;
 use controls::{Controls, Frame};
 pub use fields::Measure;
 pub use globals::MAX_GLOBALS;
-pub use motion::{advance_model, ClipLengths, MODEL_CLOCK};
+pub use motion::{advance_model, Carrier, ClipLengths, ModelClips, MODEL_CLOCK};
 use navigation::Navigation;
 use orbe_anim::{Animation, Player};
 use orbe_core::{Handle, Variant};
@@ -175,7 +175,7 @@ pub struct Game {
     scenes: Scenes,
     orders: Orders,
     /// How long the animations of the models last.
-    clips: ClipLengths,
+    clips: ModelClips,
     /// The top node of each autoload.
     globals: Vec<Handle<Node>>,
     /// What the autoloads' scripts declare for every other script.
@@ -872,8 +872,8 @@ impl Game {
     }
 
     /// Says how long the animations of the models last, so that one that does not loop can
-    /// stop and call `_animation_finished`.
-    pub fn set_model_clips(&mut self, clips: ClipLengths) {
+    /// stop and call `_animation_finished`, and how they carry the models along.
+    pub fn set_model_clips(&mut self, clips: ModelClips) {
         self.clips = clips;
     }
 
@@ -889,7 +889,7 @@ impl Game {
             flat: Physics::new(&tree),
             deep: Physics::new(&tree),
             tree,
-            clips: ClipLengths::new(),
+            clips: ModelClips::default(),
             carry: 0.0,
             sounds: Sounds::default(),
             translations: Translations::default(),
@@ -1622,6 +1622,8 @@ impl Game {
 
 #[cfg(test)]
 mod blending_tests;
+#[cfg(test)]
+mod carrying_tests;
 #[cfg(test)]
 mod globals_tests;
 #[cfg(test)]

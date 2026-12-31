@@ -9,7 +9,7 @@ use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
-use orbe_gltf::{Over, Play};
+use orbe_gltf::{Over, Play, Root};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
@@ -717,6 +717,7 @@ impl Pose {
 /// The pose the node asks for: `model_animation` names the clip, `model_time` says when, and
 /// `model_loop` (on by default) whether it starts again. `model_mix` is mixed into it by
 /// `model_mix_amount`, and `model_over` moves what hangs from the bone `model_over_from` on top.
+/// The way `model_root` goes over the ground is left out, as it is the node that goes it.
 /// `shape_weights` sets the shape keys, with or without a clip.
 fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
     let set = shape_weights(tree, h);
@@ -737,9 +738,15 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
     };
     let fade = number("model_fade", 1.0);
     let over = over_of(tree, h, model);
-    let look = model
-        .rig
-        .look(&now, (fade < 1.0).then_some((&before, fade)), over.as_ref());
+    let root = string_of(tree, h, "model_root").map(|name| Root {
+        name,
+        turns: matches!(
+            tree.property(h, "model_root_turns"),
+            Some(Variant::Bool(true))
+        ),
+    });
+    let before = (fade < 1.0).then_some((&before, fade));
+    let look = model.rig.look(&now, before, over.as_ref(), root.as_ref());
     let (worlds, moved, weights) = match look {
         Some(look) => {
             let moved = model.rig.moved_from(look.worlds.clone());

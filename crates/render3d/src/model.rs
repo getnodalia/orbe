@@ -3,7 +3,8 @@
 
 use crate::scene::Material;
 use crate::{mesh::Mesh, MeshError};
-use orbe_math::{Color, Vec3};
+use orbe_gltf::Root;
+use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
@@ -298,6 +299,17 @@ impl Models {
                 (value.clone(), lengths)
             })
             .collect()
+    }
+
+    /// What tells how the animations of these models carry them along: the value of the model, the
+    /// animation, the bone that carries, whether its turning counts and the moment, as
+    /// [`orbe_gltf::Rig::carried`] works it out.
+    pub fn carrier(&self) -> impl Fn(&str, &str, &str, bool, f32) -> Option<Mat4> {
+        let models = self.0.clone();
+        move |value, clip, name, turns, time| {
+            let model = models.get(value)?;
+            model.rig.carried(clip, &Root { name, turns }, time)
+        }
     }
 
     /// The model `value` names, once it has been read.

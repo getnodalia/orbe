@@ -10,6 +10,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Motor y editor nuevos, propios y en Rust.** Escenas, renderizado 2D y 3D, físicas, audio, animación, navegación, interfaz y un lenguaje de scripts propio.
 - **Modelos glTF.** Importa modelos de Relieve y de otras herramientas, y los recarga cuando cambian.
 - **Personajes que mezclan animaciones.** Un modelo pasa de andar a correr poco a poco, con los pasos a la vez, y puede saludar o disparar con un brazo mientras camina. Se elige en el inspector, hueso incluido, y se ve moverse en la vista al seleccionarlo.
+- **Personajes que avanzan con sus propios pasos.** Elige el hueso que lleva al modelo y recorrerá el mismo suelo que su animación, sin que los pies patinen; un cuerpo con guion también puede seguir ese paso.
 - **Mejor luz en 3D.** Sombras suaves y nítidas también en escenas grandes, reflejos y luz del cielo, y sombra de contacto en los rincones (se activa en `WorldEnvironment`).
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
 - **Más formas 3D.** Conos, anillos y prismas, junto a los cubos, esferas y cilindros.
@@ -44,6 +45,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **A new engine and editor, Orbe's own, in Rust.** Scenes, 2D and 3D rendering, physics, audio, animation, navigation, interface and a scripting language of its own.
 - **glTF models.** Models from Relieve and other tools are imported and reloaded when they change.
 - **Characters that mix animations.** A model goes from a walk to a run little by little, its steps in time, and can wave or shoot with one arm while it walks. It is picked in the inspector, bone included, and seen moving in the view when selected.
+- **Characters that walk with their own steps.** Pick the bone that carries a model and it covers the ground its animation does, so its feet do not slide; a body with a script can take that pace too.
 - **Better light in 3D.** Soft shadows that stay sharp in large scenes, reflections and light from the sky, and contact shadows in corners (turned on in `WorldEnvironment`).
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
 - **More 3D shapes.** Cones, rings and prisms, next to cubes, spheres and cylinders.

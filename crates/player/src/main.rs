@@ -160,6 +160,15 @@ fn load(source: Source) -> Result<Content, String> {
 }
 
 fn pack_from(path: &Path) -> Result<Pack, String> {
+    // The project file stands for the folder it is in.
+    let named = path
+        .file_name()
+        .is_some_and(|n| n == "project.orb" || n == "project.orbe");
+    let path = match path.parent() {
+        Some(folder) if named && folder.as_os_str().is_empty() => Path::new("."),
+        Some(folder) if named => folder,
+        _ => path,
+    };
     if path.is_dir() {
         Pack::from_folder(path).map_err(|e| e.to_string())
     } else {

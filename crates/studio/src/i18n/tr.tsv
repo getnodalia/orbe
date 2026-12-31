@@ -141,6 +141,7 @@ Cancel button	İptal düğmesi
 Cannot find the editor's folder	Düzenleyicinin klasörü bulunamadı
 Canvas Items	Tuval öğeleri
 Capsule	Kapsül
+Carried by	Şununla ilerler
 Cast Ray	Işın at
 Cast Shape	Şekil at
 Cell size	Hücre boyutu
@@ -863,6 +864,7 @@ Turn a node to face a point	Bir düğümü bir noktaya doğru çevir
 Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)
 Turns from	Şundan döner
+Turns it too	Dönüşü de al
 Turns to	Şuna döner
 Turns with the path	Yolla birlikte döner
 Twist	Burkma

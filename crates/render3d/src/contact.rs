@@ -7,12 +7,22 @@ use crate::light::axes;
 use crate::scene::{Camera3d, Scene3d};
 use crate::shadow::{clip_space, DepthMap};
 use orbe_math::{Mat4, Vec3};
-use std::f32::consts::FRAC_PI_2;
+use std::f32::consts::TAU;
 
 /// Looks taken around a point.
 const LOOKS: u32 = 16;
 /// The part of a turn between one look and the next that spreads them evenly.
 const GOLDEN: f32 = 0.618_034;
+/// Steps that go around evenly beside [`GOLDEN`].
+const STEPS: [f32; 2] = [0.754_878, 0.569_84];
+
+/// A number from 0 to 63 for each place of a square of eight, neighbours far from each other.
+fn scattered((x, y): (usize, usize)) -> usize {
+    (0..3).fold(0, |all, bit| {
+        let (a, b) = ((x >> bit) & 1, (y >> bit) & 1);
+        all * 4 + (a ^ b) * 2 + b
+    })
+}
 
 /// World to clip space for a camera whose picture is `aspect` times as wide as it is high, depth
 /// from 0 to 1. Nothing when the camera cannot see.
@@ -77,8 +87,11 @@ impl Contact {
             return 1.0;
         };
         let (right, up, n) = axes(n);
-        // Four neighbouring samples look different ways and are averaged into one pixel.
-        let turn = ((at.0 & 1) + (at.1 & 1) * 2) as f32;
+        // Neighbours look different ways: the same ones everywhere would draw copies of what
+        // stands on a floor around it.
+        let part = |v: f32| v - v.floor();
+        let turn = scattered(at) as f32;
+        let [lift, away] = STEPS.map(|step| part(turn * step));
         let reach = self.settings.radius;
         let (a, b) = (
             self.far / (self.near - self.far),
@@ -87,11 +100,10 @@ impl Contact {
         let mut dark = 0.0;
         for i in 0..LOOKS {
             let i = i as f32;
-            let high = 1.0 - (i + 0.5) / LOOKS as f32 * 0.95;
+            let high = 1.0 - (i + lift) / LOOKS as f32 * 0.95;
             let flat = (1.0 - high * high).sqrt();
-            let (sin, cos) = ((i * GOLDEN * 4.0 + turn * GOLDEN) * FRAC_PI_2).sin_cos();
-            let spread = i * GOLDEN * GOLDEN + turn * 0.25;
-            let spread = spread - spread.floor();
+            let (sin, cos) = ((i * GOLDEN + turn / 64.0) * TAU).sin_cos();
+            let spread = part(i * GOLDEN * GOLDEN + away);
             let way = right * (cos * flat) + up * (sin * flat) + n * high;
             let p = position + way * (reach * (0.1 + 0.9 * spread * spread));
             let c = clip_space(&self.to_clip, p);

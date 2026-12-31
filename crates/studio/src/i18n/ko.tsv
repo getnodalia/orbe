@@ -141,6 +141,7 @@ Cancel button	취소 버튼
 Cannot find the editor's folder	편집기 폴더를 찾을 수 없습니다
 Canvas Items	캔버스 항목
 Capsule	캡슐
+Carried by	이동 기준 뼈
 Cast Ray	광선 발사
 Cast Shape	도형 발사
 Cell size	칸 크기
@@ -863,6 +864,7 @@ Turn a node to face a point	노드를 한 점을 향해 돌립니다
 Turn the piece (T)	조각 돌리기 (T)
 Turned (°)	기울기 (°)
 Turns from	회전 시작
+Turns it too	회전도 적용
 Turns to	회전 끝
 Turns with the path	경로를 따라 회전
 Twist	비틀기
