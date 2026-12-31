@@ -173,6 +173,7 @@ Change the game's language	Đổi ngôn ngữ trò chơi
 Character	Nhân vật
 Characters After Shaping	Ký tự sau khi định hình
 Characters Before Shaping	Ký tự trước khi định hình
+Choose an image of the project	Chọn một hình ảnh trong dự án
 Circ	Circ
 Circle	Hình tròn
 Clamp to Border	Kẹp vào viền
@@ -394,6 +395,7 @@ How much of it	Bao nhiêu
 Hue turn	Xoay sắc độ
 Humanoid	Hình người
 I-Beam	Con trỏ văn bản
+Icon	Biểu tượng
 Idle	Nhàn rỗi
 Ignore	Bỏ qua
 Ignore Size	Bỏ qua kích thước
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	Cả trò chơi n
 The words of a key for a number of things	Lời của một khóa theo số lượng
 The words of a key in the game's language	Lời của một khóa theo ngôn ngữ trò chơi
 Theme	Chủ đề
+There are no images in the project	Dự án không có hình ảnh nào
 There are too many models with that name	Có quá nhiều mô hình với tên đó
 There is already a file with that name	Đã có tệp với tên đó
 There is no folder to keep the player in	Không có thư mục để giữ trình phát

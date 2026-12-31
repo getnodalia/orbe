@@ -173,6 +173,7 @@ Change the game's language	تغيير لغة اللعبة
 Character	شخصية
 Characters After Shaping	الحروف بعد التشكيل
 Characters Before Shaping	الحروف قبل التشكيل
+Choose an image of the project	اختر صورة من المشروع
 Circ	دائري
 Circle	دائرة
 Clamp to Border	تثبيت عند الحد
@@ -394,6 +395,7 @@ How much of it	المقدار
 Hue turn	تدوير الصبغة
 Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
+Icon	الأيقونة
 Idle	خامل
 Ignore	تجاهل
 Ignore Size	تجاهل الحجم
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	اللعبة كا
 The words of a key for a number of things	كلمات المفتاح حسب العدد
 The words of a key in the game's language	نص المفتاح بلغة اللعبة
 Theme	السمة
+There are no images in the project	لا توجد صور في المشروع
 There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
 There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
 There is no folder to keep the player in	لا يوجد مجلد لحفظ المشغّل

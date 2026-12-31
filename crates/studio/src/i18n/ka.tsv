@@ -173,6 +173,7 @@ Change the game's language	თამაშის ენის შეცვლა
 Character	სიმბოლო
 Characters After Shaping	სიმბოლოები ფორმირების შემდეგ
 Characters Before Shaping	სიმბოლოები ფორმირებამდე
+Choose an image of the project	აირჩიეთ პროექტის სურათი
 Circ	წრიული
 Circle	წრე
 Clamp to Border	საზღვარზე შეზღუდვა
@@ -394,6 +395,7 @@ How much of it	რამდენად
 Hue turn	ტონის ბრუნვა
 Humanoid	ჰუმანოიდი
 I-Beam	I-სხივი
+Icon	ხატულა
 Idle	უმოქმედო
 Ignore	უგულებელყოფა
 Ignore Size	ზომის უგულებელყოფა
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	მთელი �
 The words of a key for a number of things	გასაღების სიტყვები რაოდენობის მიხედვით
 The words of a key in the game's language	გასაღების ტექსტი თამაშის ენაზე
 Theme	თემა
+There are no images in the project	პროექტში სურათები არ არის
 There are too many models with that name	ამ სახელით მოდელები ძალიან ბევრია
 There is already a file with that name	ამ სახელით ფაილი უკვე არსებობს
 There is no folder to keep the player in	დამკვრელის შესანახი საქაღალდე არ არის

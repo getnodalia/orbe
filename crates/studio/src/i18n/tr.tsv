@@ -173,6 +173,7 @@ Change the game's language	Oyunun dilini değiştir
 Character	Karakter
 Characters After Shaping	Şekillendirmeden sonraki karakterler
 Characters Before Shaping	Şekillendirmeden önceki karakterler
+Choose an image of the project	Projeden bir görüntü seç
 Circ	Circ
 Circle	Daire
 Clamp to Border	Kenara sabitle
@@ -394,6 +395,7 @@ How much of it	Ne kadar
 Hue turn	Renk tonu dönüşü
 Humanoid	İnsansı
 I-Beam	Metin imleci
+Icon	Simge
 Idle	Boşta
 Ignore	Yoksay
 Ignore Size	Boyutu yoksay
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	Oyunun tamamı te
 The words of a key for a number of things	Bir anahtarın sayıya göre metni
 The words of a key in the game's language	Bir anahtarın oyun dilindeki metni
 Theme	Tema
+There are no images in the project	Projede görüntü yok
 There are too many models with that name	Bu adla çok fazla model var
 There is already a file with that name	Bu adla zaten bir dosya var
 There is no folder to keep the player in	Oynatıcının tutulacağı bir klasör yok

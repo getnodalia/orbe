@@ -173,6 +173,7 @@ Change the game's language	שינוי שפת המשחק
 Character	תו
 Characters After Shaping	תווים אחרי עיצוב
 Characters Before Shaping	תווים לפני עיצוב
+Choose an image of the project	בחירת תמונה מהפרויקט
 Circ	מעגלי
 Circle	מעגל
 Clamp to Border	הידוק לגבול
@@ -394,6 +395,7 @@ How much of it	כמה
 Hue turn	סיבוב גוון
 Humanoid	דמוי אדם
 I-Beam	סמן טקסט
+Icon	סמל
 Idle	ממתין
 Ignore	התעלמות
 Ignore Size	התעלמות מהגודל
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	כל המשחק �
 The words of a key for a number of things	המילים של מפתח לפי כמות
 The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
+There are no images in the project	אין תמונות בפרויקט
 There are too many models with that name	יש יותר מדי מודלים בשם הזה
 There is already a file with that name	כבר יש קובץ בשם הזה
 There is no folder to keep the player in	אין תיקייה לשמור בה את הנגן

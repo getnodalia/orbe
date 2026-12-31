@@ -254,6 +254,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Character", "Personaje"),
     ("Characters After Shaping", "Letras después de componer"),
     ("Characters Before Shaping", "Letras antes de componer"),
+    ("Choose an image of the project", "Elegir una imagen del proyecto"),
     ("Circ", "Circular"),
     ("Circle", "Círculo"),
     ("Clamp to Border", "Fijar al borde exterior"),
@@ -524,6 +525,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Hue turn", "Giro de tono"),
     ("Humanoid", "Humanoide"),
     ("I-Beam", "Cursor de texto"),
+    ("Icon", "Icono"),
     ("Idle", "Inactivo"),
     ("Ignore", "Ignorar"),
     ("Ignore Size", "Ignorar tamaño"),
@@ -1141,6 +1143,7 @@ const SPANISH: &[(&str, &str)] = &[
         "El texto de una clave en el idioma del juego",
     ),
     ("Theme", "Tema"),
+    ("There are no images in the project", "No hay imágenes en el proyecto"),
     (
         "There are too many models with that name",
         "Hay demasiados modelos con ese nombre",

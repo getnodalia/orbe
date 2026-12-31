@@ -173,6 +173,7 @@ Change the game's language	Skift spillets sprog
 Character	Tegn
 Characters After Shaping	Tegn efter formning
 Characters Before Shaping	Tegn før formning
+Choose an image of the project	Vælg et billede fra projektet
 Circ	Cirkulær
 Circle	Cirkel
 Clamp to Border	Klem til kant
@@ -394,6 +395,7 @@ How much of it	Hvor meget
 Hue turn	Farvetonedrejning
 Humanoid	Humanoid
 I-Beam	I-bjælke
+Icon	Ikon
 Idle	Inaktiv
 Ignore	Ignorér
 Ignore Size	Ignorér størrelse
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i
 The words of a key for a number of things	En nøgles ord for et antal
 The words of a key in the game's language	Ordene for en nøgle på spillets sprog
 Theme	Tema
+There are no images in the project	Der er ingen billeder i projektet
 There are too many models with that name	Der er for mange modeller med det navn
 There is already a file with that name	Der findes allerede en fil med det navn
 There is no folder to keep the player in	Der er ingen mappe at gemme afspilleren i

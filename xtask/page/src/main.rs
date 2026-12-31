@@ -5,7 +5,7 @@
 //! that starts it. The page is shipped beside the editor, which writes games in it
 //! (`orbe_export::page`). Needs the target: `rustup target add wasm32-unknown-unknown`.
 
-use orbe_export::page::{to_base64, CANVAS, GAME_MARK, NAME_MARK, STATUS};
+use orbe_export::page::{to_base64, CANVAS, GAME_MARK, ICON_MARK, NAME_MARK, STATUS};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -100,6 +100,7 @@ fn page(script: &str, wasm: &[u8]) -> Result<String, String> {
         ("@CANVAS@", CANVAS),
         ("@STATUS@", STATUS),
         ("@NAME_MARK@", NAME_MARK),
+        ("@ICON_MARK@", ICON_MARK),
         ("@GAME_MARK@", GAME_MARK),
         ("@SCRIPT@", script),
         ("@PLAYER@", &to_base64(&packed)),

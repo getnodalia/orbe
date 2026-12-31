@@ -34,6 +34,11 @@ orbe-speaker = { path = "../speaker" }
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "links", "wayland", "x11"] }
 egui = "0.37"
 
+# The icons inside the Windows program.
+[build-dependencies]
+embed-resource = "3"
+orbe-export = { path = "../export" }
+
 # The player in a web page.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"

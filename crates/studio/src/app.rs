@@ -357,7 +357,7 @@ pub struct Studio {
     /// What the last frames and scripts cost, for the performance card.
     profiler: profiler::Profiler,
     /// Where the files panel is looking.
-    files: files::Files,
+    pub(crate) files: files::Files,
     pub(crate) assistant_rt: crate::assistant::Runtime,
     /// Whether Ctrl is held, so that dragging in the view keeps to round numbers.
     pub(crate) snapping: bool,
@@ -1321,6 +1321,13 @@ impl Studio {
             Action::ShowDialog(dialog) => {
                 if dialog == Some(Dialog::Project) && self.dialog != dialog {
                     self.draft = crate::project_page::Draft::of(&self.project);
+                    let scene = PathBuf::from(self.path_text.trim());
+                    if let Some(root) =
+                        assets::project_root(&scene).filter(|_| !scene.as_os_str().is_empty())
+                    {
+                        self.draft.pictures = files::pictures(&root);
+                        self.draft.root = Some(root);
+                    }
                 }
                 self.dialog = dialog;
                 Ok(())

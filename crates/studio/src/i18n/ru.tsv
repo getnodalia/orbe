@@ -173,6 +173,7 @@ Change the game's language	Сменить язык игры
 Character	Персонаж
 Characters After Shaping	Символы после формирования
 Characters Before Shaping	Символы до формирования
+Choose an image of the project	Выбрать изображение из проекта
 Circ	Circ
 Circle	Круг
 Clamp to Border	Прижать к границе
@@ -394,6 +395,7 @@ How much of it	Сколько
 Hue turn	Сдвиг оттенка
 Humanoid	Гуманоид
 I-Beam	Текстовый курсор
+Icon	Значок
 Idle	Ожидание
 Ignore	Игнорировать
 Ignore Size	Игнорировать размер
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	Вся игра �
 The words of a key for a number of things	Слова ключа для количества
 The words of a key in the game's language	Текст ключа на языке игры
 Theme	Тема
+There are no images in the project	В проекте нет изображений
 There are too many models with that name	Слишком много моделей с таким именем
 There is already a file with that name	Файл с таким именем уже есть
 There is no folder to keep the player in	Нет папки, где хранить проигрыватель

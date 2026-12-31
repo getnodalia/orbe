@@ -536,7 +536,7 @@ mod tests {
         std::fs::write(&player, b"not a real player").unwrap();
         let pack = game(&scene_with(&["res://art/a.png"]));
         let out = dir.join("game");
-        orbe_export::export_executable(&player, &pack, &out).unwrap();
+        orbe_export::export_executable(orbe_export::Target::Linux, &player, &pack, &out).unwrap();
         let carried = orbe_export::embedded_pack(&out).unwrap().unwrap();
         let c = Content::from_pack(&carried).unwrap();
         assert_eq!((c.project.name.as_str(), c.images), ("G", 1));

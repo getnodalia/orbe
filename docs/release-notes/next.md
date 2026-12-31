@@ -12,6 +12,7 @@ Novedades para la próxima versión de Orbe.
 - **Estados de animación.** Un personaje pasa solo de quieto a andar, correr o saltar según lo que hace, sin guion. Se dibujan en el editor como cajas unidas por flechas, cada una con sus condiciones, y al jugar se ve en cuál está.
 - **Varios objetos a la vez.** Elige varios con Ctrl+clic o con un recuadro (en 3D, Ctrl+arrastrar) y muévelos, gíralos o estíralos juntos en 3D; lo que cambias en el inspector llega a todos, y cada uno conserva lo que no tocas. La tecla F lleva la vista 3D a lo elegido.
 - **Juegos para otros sistemas.** «Juego ▸ Exportar juego» saca tu juego para Linux, macOS y Windows desde cualquiera de los tres. La primera vez que eliges otro sistema, Orbe descarga lo que necesita y comprueba que es lo publicado.
+- **Cada juego con su icono.** Elige una imagen en «Ajustes del proyecto» y será la cara del juego en su ventana, en el programa de Windows, en la app de Mac y en la pestaña del navegador.
 - **Juegos en la web.** En la misma ventana, «Web» guarda el juego entero en una sola página `.html`, que se abre con un doble clic o se sube a cualquier sitio; ocupa unos 4 MB más lo que pese el juego. Funcionan el teclado, el ratón, el sonido y las partidas guardadas; el multijugador, no. Se ha probado solo en Chromium.
 - **Más formas 3D.** Conos, anillos y prismas, junto a los cubos, esferas y cilindros.
 - **Menús y marcadores sobre los juegos 3D.** Los textos, botones y barras se dibujan encima de la escena, al jugar y en el juego exportado, y se colocan en el editor con el botón «Interfaz» de la vista.
@@ -33,6 +34,7 @@ Novedades para la próxima versión de Orbe.
 - **Animation states.** A character goes from standing to walking, running or jumping by what it does, with no script. They are drawn in the editor as boxes joined by arrows, each with its conditions, and the current one is lit while playing.
 - **Several objects at once.** Pick several with Ctrl+click or a box (Ctrl+drag in 3D) and move, turn or stretch them together in 3D; what you change in the inspector reaches all of them, and each keeps what you did not touch. The F key brings the 3D view to what is picked.
 - **Games for other systems.** Game ▸ Export game makes your game for Linux, macOS and Windows from any of the three. The first time you pick another system, Orbe downloads what it needs and checks that it is what was published.
+- **An icon for each game.** Pick an image in Project settings and it is the game's face in its window, in the Windows program, in the Mac app and in the browser's tab.
 - **Games on the web.** In the same window, Web saves the whole game as a single `.html` page, which opens with a double click or goes on any site; it takes about 4 MB and the game's own size. Keyboard, mouse, sound and saves work; multiplayer does not. It has been checked in Chromium only.
 - **More 3D shapes.** Cones, rings and prisms, next to cubes, spheres and cylinders.
 - **Menus and scores over 3D games.** Texts, buttons and bars are drawn over the scene, while playing and in the exported game, and are laid out in the editor with the view's Interface button.

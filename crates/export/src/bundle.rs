@@ -8,7 +8,7 @@
 use crate::embed::{embedded_pack, game_bytes};
 use crate::pack::Pack;
 use crate::zip::Zip;
-use crate::ExportError;
+use crate::{ExportError, Icon, Target};
 use std::fs::File;
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
@@ -17,6 +17,8 @@ use std::path::{Path, PathBuf};
 const IN_APP: &str = "../Resources/game.orbepack";
 /// The player inside a Mac app.
 const PROGRAM: &str = "orbe-player";
+/// The game's icon inside a Mac app.
+const ICON: &str = "game.icns";
 /// The oldest macOS the player runs on.
 const OLDEST_MACOS: &str = "11.0";
 
@@ -35,15 +37,16 @@ pub fn game_of(program: &Path) -> Result<Option<Pack>, ExportError> {
     Pack::load(&file).map(Some)
 }
 
-/// Writes a zip with `name`, a program for Linux made of `player` and `pack`, in it.
+/// Writes a zip with one program in it: the game called `name`, made of `player` and `pack`.
 pub fn export_zipped(
+    target: Target,
     player: &Path,
     pack: &Pack,
     name: &str,
     out: &Path,
 ) -> Result<(), ExportError> {
-    let bytes = game_bytes(player, pack)?;
-    write(out, |zip| zip.add(name, &bytes, true))
+    let bytes = game_bytes(target, player, pack)?;
+    write(out, |zip| zip.add(&target.program_file(name), &bytes, true))
 }
 
 /// Writes a zip with `name`.app in it: the Mac `player` and the game.
@@ -57,11 +60,13 @@ pub fn export_mac(player: &Path, pack: &Pack, name: &str, out: &Path) -> Result<
     let program = std::fs::read(player)
         .map_err(|e| ExportError::new(format!("{}: {e}", player.display())))?;
     let game = pack.to_bytes()?;
+    let icon = Icon::shown(pack)?.icns()?;
     write(out, |zip| {
         let inside = |rest: &str| format!("{name}.app/Contents/{rest}");
         zip.add(&inside("Info.plist"), info(name).as_bytes(), false)?;
         zip.add(&inside("PkgInfo"), b"APPL????", false)?;
         zip.add(&inside(&format!("MacOS/{PROGRAM}")), &program, true)?;
+        zip.add(&inside(&format!("Resources/{ICON}")), &icon, false)?;
         zip.add(&inside("Resources/game.orbepack"), &game, false)
     })
 }
@@ -99,6 +104,7 @@ fn info(name: &str) -> String {
   <key>CFBundleDisplayName</key><string>{shown}</string>
   <key>CFBundleName</key><string>{shown}</string>
   <key>CFBundleExecutable</key><string>{PROGRAM}</string>
+  <key>CFBundleIconFile</key><string>{ICON}</string>
   <key>CFBundleIdentifier</key><string>{id}</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -160,7 +166,12 @@ mod tests {
         let out = dir.join("Nave.zip");
         export_mac(&player, &pack, "Nave", &out).unwrap();
         let zip = std::fs::read(&out).unwrap();
-        for name in ["MacOS/orbe-player", "Resources/game.orbepack", "Info.plist"] {
+        for name in [
+            "MacOS/orbe-player",
+            "Resources/game.orbepack",
+            "Resources/game.icns",
+            "Info.plist",
+        ] {
             let name = format!("Nave.app/Contents/{name}");
             assert!(holds(&zip, name.as_bytes()), "{name}");
         }
@@ -187,17 +198,17 @@ mod tests {
     fn a_linux_game_in_a_zip_carries_its_pack() {
         let (dir, player, pack) = setting("linux");
         let out = dir.join("nave.zip");
-        export_zipped(&player, &pack, "nave", &out).unwrap();
+        export_zipped(Target::Linux, &player, &pack, "nave", &out).unwrap();
         assert!(holds(
             &std::fs::read(&out).unwrap(),
             crate::embed::TRAILER_MAGIC
         ));
         // A game is not a player, and a missing player leaves nothing behind.
         let game = dir.join("game");
-        crate::export_executable(&player, &pack, &game).unwrap();
+        crate::export_executable(Target::Linux, &player, &pack, &game).unwrap();
         for bad in [game, dir.join("missing")] {
             let to = dir.join("no.zip");
-            assert!(export_zipped(&bad, &pack, "no", &to).is_err());
+            assert!(export_zipped(Target::Linux, &bad, &pack, "no", &to).is_err());
             assert!(export_mac(&bad, &pack, "no", &to).is_err());
             assert!(!to.exists() && !dir.join("no.part").exists());
         }

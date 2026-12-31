@@ -7,6 +7,7 @@
 //! main_scene = "res://level.orb"
 //! deadzone = 0.3
 //!
+//! icon = "res://icon.png"
 //! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
 //!
 //! [buses]
@@ -125,6 +126,8 @@ pub struct Project {
     pub autoload: Vec<(String, String)>,
     /// The CSV file with the game's words in several languages, as a `res://` path.
     pub translations: Option<String>,
+    /// The picture the game is known by, a `res://` path.
+    pub icon: Option<String>,
     /// The volume each sound bus starts at (`[buses]`), from 0 to [`MAX_BUS_VOLUME`].
     pub buses: Vec<(String, f32)>,
 }
@@ -170,6 +173,7 @@ impl Default for Project {
             input: default_input(),
             autoload: Vec::new(),
             translations: None,
+            icon: None,
             buses: Vec::new(),
         }
     }
@@ -188,6 +192,12 @@ impl Project {
             out.push_str(&format!(
                 "main_scene = {}\n",
                 Variant::from(scene.as_str()).to_text()
+            ));
+        }
+        if let Some(file) = &self.icon {
+            out.push_str(&format!(
+                "icon = {}\n",
+                Variant::from(file.as_str()).to_text()
             ));
         }
         if let Some(file) = &self.translations {
@@ -252,6 +262,7 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            icon: None,
             buses: Vec::new(),
         };
         for (global, path) in autoload {
@@ -282,6 +293,16 @@ impl Project {
             check_translations(file).map_err(|m| err(0, m))?;
         }
         self.translations = (!file.is_empty()).then(|| file.to_string());
+        Ok(())
+    }
+
+    /// Names the picture the game is known by, or none when `file` is blank.
+    pub fn set_icon(&mut self, file: &str) -> Result<(), ProjectError> {
+        let file = file.trim();
+        if !file.is_empty() {
+            check_icon(file).map_err(|m| err(0, m))?;
+        }
+        self.icon = (!file.is_empty()).then(|| file.to_string());
         Ok(())
     }
 
@@ -330,6 +351,7 @@ impl Project {
             input: InputMap::new(),
             autoload: Vec::new(),
             translations: None,
+            icon: None,
             buses: Vec::new(),
         };
         let mut in_input = false;
@@ -391,6 +413,11 @@ impl Project {
                     let file = string(value, ln)?;
                     check_translations(&file).map_err(|m| err(ln, m))?;
                     project.translations = Some(file);
+                }
+                "icon" => {
+                    let file = string(value, ln)?;
+                    check_icon(&file).map_err(|m| err(ln, m))?;
+                    project.icon = Some(file);
                 }
                 "deadzone" => {
                     let v: f32 = value
@@ -497,6 +524,23 @@ fn check_translations(value: &str) -> Result<(), &'static str> {
     }
 }
 
+/// What an icon's file can end in.
+pub const ICON_EXTENSIONS: [&str; 5] = ["png", "jpg", "jpeg", "webp", "svg"];
+
+fn check_icon(file: &str) -> Result<(), &'static str> {
+    let ends = |path: &ResPath| {
+        path.extension().is_some_and(|e| {
+            ICON_EXTENSIONS
+                .iter()
+                .any(|known| e.eq_ignore_ascii_case(known))
+        })
+    };
+    match ResPath::parse(file) {
+        Ok(path) if path.scheme() == Scheme::Res && ends(&path) => Ok(()),
+        _ => Err("icon must be a `res://` path to a PNG, JPEG, WebP or SVG picture"),
+    }
+}
+
 fn check_deadzone(v: f32) -> Result<(), &'static str> {
     if (0.0..1.0).contains(&v) {
         Ok(())
@@ -542,11 +586,26 @@ mod tests {
     }
 
     #[test]
+    fn an_icon_is_a_picture_of_the_project() {
+        let mut p = Project::default();
+        for bad in ["icon.png", "res://icon.ico", "user://a.png", "res://"] {
+            assert!(p.set_icon(bad).is_err(), "{bad}");
+            let text = format!("orbe_project 1\nicon = \"{bad}\"\n");
+            assert!(Project::from_text(&text).is_err(), "{bad}");
+        }
+        p.set_icon(" res://a/Icon.PNG ").unwrap();
+        assert_eq!(p.icon.as_deref(), Some("res://a/Icon.PNG"));
+        p.set_icon("").unwrap();
+        assert_eq!(p.icon, None);
+    }
+
+    #[test]
     fn a_new_project_has_the_standard_actions_and_round_trips() {
         let mut p = Project {
             name: "Mi \"juego\" ñ".into(),
             main_scene: Some("res://levels/one.orbe".into()),
             translations: Some("res://words.csv".to_string()),
+            icon: Some("res://art/icon.png".to_string()),
             ..Project::default()
         };
         p.input.set_deadzone(0.35);

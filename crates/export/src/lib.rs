@@ -15,13 +15,16 @@
 mod bundle;
 mod crc;
 pub mod embed;
+mod icon;
 pub mod pack;
 pub mod page;
 mod target;
+mod windows;
 mod zip;
 
 pub use bundle::{export_mac, export_zipped, game_of};
 pub use embed::{embedded_pack, export_executable};
+pub use icon::Icon;
 pub use pack::Pack;
 pub use page::export_page;
 pub use target::Target;
@@ -30,7 +33,8 @@ use std::fmt;
 use std::path::Path;
 
 /// Writes the game in `pack`, called `name`, to `out` for `target`, whose player is `player`: a
-/// web page, a Mac app in a zip, or one program, itself in a zip when `out` ends in `.zip`.
+/// web page, a Mac app in a zip, or one program, itself in a zip when `out` ends in `.zip`. The
+/// page, the app and the program for Windows get the icon the project names.
 pub fn export(
     target: Target,
     player: &Path,
@@ -44,8 +48,8 @@ pub fn export(
     match target {
         Target::Web => export_page(player, pack, name, out),
         Target::MacOs => export_mac(player, pack, &Target::safe_name(name), out),
-        _ if zipped => export_zipped(player, pack, &target.program_file(name), out),
-        _ => export_executable(player, pack, out),
+        _ if zipped => export_zipped(target, player, pack, name, out),
+        _ => export_executable(target, player, pack, out),
     }
 }
 

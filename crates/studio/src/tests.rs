@@ -920,6 +920,15 @@ fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
         std::env::temp_dir().join(format!("orbe-studio-project-window-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     s.path_text = folder.join("main.orbe").to_string_lossy().into_owned();
+    std::fs::create_dir_all(folder.join("art")).unwrap();
+    for name in ["art/moon.png", "sun.svg", "notes.txt"] {
+        std::fs::write(folder.join(name), b"x").unwrap();
+    }
+    s.apply(Action::ShowDialog(None));
+    s.apply(Action::ShowDialog(Some(Dialog::Project)));
+    frame(&ctx, &mut s);
+    assert_eq!(s.draft.pictures, ["res://art/moon.png", "res://sun.svg"]);
+    s.draft.icon = "res://sun.svg".into();
     s.draft.name = "Sun".into();
     s.draft.new_action = "jump".into();
     s.draft.add_action();
@@ -931,6 +940,7 @@ fn the_project_window_edits_and_saves_the_settings_next_to_the_scene() {
     assert_eq!(s.project.name, "Sun");
     let saved = orbe_project::Project::load(&folder).unwrap().unwrap();
     assert_eq!(saved.name, "Sun");
+    assert_eq!(saved.icon.as_deref(), Some("res://sun.svg"));
     assert!(saved.input.actions().any(|a| a == "jump"));
 
     // A bad field is reported and leaves the saved project alone.

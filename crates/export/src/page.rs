@@ -3,10 +3,10 @@
 //! double click, from any server and in any site that takes a single file.
 //!
 //! The player's page is made once (`cargo run -p orbe-page`) and shipped beside the editor. It has
-//! the player inside and two marks, where the game's name and its pack go.
+//! the player inside and marks where the game's name, its icon and its pack go.
 
 use crate::pack::{Pack, MAX_PACK_BYTES};
-use crate::ExportError;
+use crate::{ExportError, Icon};
 use std::path::Path;
 
 /// The id of the element that carries the pack.
@@ -17,6 +17,10 @@ pub const CANVAS: &str = "orbe-canvas";
 pub const STATUS: &str = "orbe-status";
 /// Where the player's page has the game's name.
 pub const NAME_MARK: &str = "<!--orbe:name-->";
+/// Where the player's page has the picture browsers show in its tab.
+pub const ICON_MARK: &str = "<!--orbe:icon-->";
+/// The side of that picture, in pixels.
+const ICON_SIDE: u32 = 64;
 /// Where the player's page has the game's pack.
 pub const GAME_MARK: &str = "<!--orbe:game-->";
 /// Largest player page read.
@@ -108,8 +112,10 @@ pub fn with_game(player: &str, pack: &Pack, name: &str) -> Result<String, Export
         "<script id=\"{GAME}\" type=\"text/plain\">{}</script>",
         to_base64(&pack.to_bytes()?)
     );
+    let icon = to_base64(&Icon::shown(pack)?.at(ICON_SIDE).png()?);
     Ok(player
         .replace(NAME_MARK, &escaped(name))
+        .replacen(ICON_MARK, &format!("data:image/png;base64,{icon}"), 1)
         .replacen(GAME_MARK, &carried, 1))
 }
 
@@ -169,9 +175,13 @@ mod tests {
 
     #[test]
     fn a_page_carries_a_game_and_its_name() {
-        let shell = format!("<title>{NAME_MARK}</title><h1>{NAME_MARK}</h1>{GAME_MARK}<p>");
+        let shell =
+            format!("<title>{NAME_MARK}</title><h1>{NAME_MARK}</h1>{ICON_MARK}{GAME_MARK}<p>");
         let page = with_game(&shell, &pack(), "Tú & <yo>").unwrap();
         assert!(page.starts_with("<title>Tú &amp; &lt;yo&gt;</title><h1>Tú &amp;"));
+        let (_, icon) = page.split_once("data:image/png;base64,").unwrap();
+        let icon = from_base64(icon.split_once('<').unwrap().0).unwrap();
+        assert_eq!(Icon::read(&icon).unwrap().side(), ICON_SIDE);
         let (_, rest) = page.split_once("type=\"text/plain\">").unwrap();
         let (carried, after) = rest.split_once("</script>").unwrap();
         assert_eq!(after, "<p>");

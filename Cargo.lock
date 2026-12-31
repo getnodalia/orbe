@@ -2909,7 +2909,9 @@ dependencies = [
 name = "orbe-export"
 version = "0.4.0-dev"
 dependencies = [
+ "flate2",
  "orbe-core",
+ "orbe-image",
  "orbe-project",
 ]
 
@@ -3032,6 +3034,7 @@ version = "0.4.0-dev"
 dependencies = [
  "eframe",
  "egui",
+ "embed-resource",
  "js-sys",
  "orbe-core",
  "orbe-export",

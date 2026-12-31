@@ -17,6 +17,10 @@ cat >"$WORK/game/project.orb" <<'P'
 orbe_project 1
 name = "Check me"
 main_scene = "res://main.orb"
+icon = "res://icon.svg"
+P
+cat >"$WORK/game/icon.svg" <<'P'
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="30" fill="#2a7de1"/></svg>
 P
 cat >"$WORK/game/main.orb" <<'P'
 orbe_scene 1
@@ -44,6 +48,7 @@ case "$(uname -s)" in
     ditto -x -k "$WORK/check.zip" "$WORK/out"
     app="$WORK/out/Check me.app"
     plutil -lint "$app/Contents/Info.plist"
+    sips -g pixelWidth "$app/Contents/Resources/game.icns"
     codesign --verify --verbose=2 "$app/Contents/MacOS/orbe-player"
     said="$("$app/Contents/MacOS/orbe-player" --check)"
     ;;

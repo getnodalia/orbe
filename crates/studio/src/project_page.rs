@@ -2,6 +2,7 @@
 //! The project settings window: what the game is called, which scene it starts with, the dead zone
 //! of its sticks and the actions the input can trigger.
 
+use crate::app::files::{file_row, Files};
 use crate::app::{Action, Studio};
 use crate::dialogs::{row, section_title};
 use crate::glyph;
@@ -11,6 +12,7 @@ use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::color;
 use orbe_input::Input;
 use orbe_project::Project;
+use std::path::PathBuf;
 
 /// What the window edits: the project as text fields, kept until it is saved.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -19,6 +21,12 @@ pub struct Draft {
     pub main_scene: String,
     /// The CSV file of the game's words, empty for none.
     pub translations: String,
+    /// The picture the game is known by, empty for none.
+    pub icon: String,
+    /// The project's images, to pick the icon from.
+    pub pictures: Vec<String>,
+    /// The project's folder, when it has one.
+    pub root: Option<PathBuf>,
     pub dead_zone: f32,
     /// Each action with its inputs, separated by spaces (`Key:Space Pad:0`).
     pub actions: Vec<(String, String)>,
@@ -37,6 +45,9 @@ impl Draft {
             name: project.name.clone(),
             main_scene: project.main_scene.clone().unwrap_or_default(),
             translations: project.translations.clone().unwrap_or_default(),
+            icon: project.icon.clone().unwrap_or_default(),
+            pictures: Vec::new(),
+            root: None,
             dead_zone: project.input.deadzone(),
             actions: project
                 .input
@@ -67,6 +78,7 @@ impl Draft {
             &self.autoload,
         )?;
         project.set_translations(&self.translations)?;
+        project.set_icon(&self.icon)?;
         project.set_buses(&self.buses)?;
         Ok(project)
     }
@@ -89,9 +101,14 @@ const LIST_HEIGHT: f32 = 220.0;
 /// The most height the autoloads take before they scroll.
 const AUTOLOAD_HEIGHT: f32 = 96.0;
 
+/// The size of the list the icon is picked from.
+const PICTURES_WIDTH: f32 = 260.0;
+const PICTURES_HEIGHT: f32 = 260.0;
+
 impl Studio {
     pub(crate) fn project_page(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let draft = &mut self.draft;
+        let files = &mut self.files;
         // The button stays in sight: what is above it scrolls when the window is short.
         let most = (ui.ctx().content_rect().height() - 170.0).max(200.0);
         egui::ScrollArea::vertical()
@@ -110,6 +127,9 @@ impl Studio {
                             .hint_text("res://level.orb")
                             .desired_width(ui.available_width()),
                     );
+                });
+                row(ui, look, &tr("Icon"), |ui| {
+                    icon_controls(ui, look, draft, files)
                 });
                 row(ui, look, &tr("Translations"), |ui| {
                     ui.add(
@@ -191,6 +211,70 @@ impl Studio {
             actions.push(Action::SaveProject);
         }
     }
+}
+
+/// The picture the game is known by: how it looks, its path, and the project's images to pick
+/// another from.
+fn icon_controls(ui: &mut Ui, look: &Look, draft: &mut Draft, files: &mut Files) {
+    let side = layout::BUTTON_HEIGHT;
+    let file = |icon: &str| {
+        let root = draft.root.as_deref()?;
+        crate::assets::locate(root, root, icon).ok()
+    };
+    let named = draft.icon.trim().to_string();
+    let picture = file(&named).and_then(|file| files.thumbnail(ui.ctx(), &file));
+    let (tile, _) = ui.allocate_exact_size(egui::Vec2::splat(side), egui::Sense::hover());
+    ui.painter().rect_filled(
+        tile,
+        layout::CONTROL_RADIUS,
+        color(look.palette.surface_sunken),
+    );
+    match picture {
+        Some(picture) => {
+            let size = picture.size_vec2();
+            let size = size * ((side - 6.0) / size.x.max(size.y).max(1.0));
+            egui::Image::new(&picture)
+                .paint_at(ui, egui::Rect::from_center_size(tile.center(), size));
+        }
+        None => {
+            let at = egui::Rect::from_center_size(tile.center(), egui::Vec2::splat(glyph::SIZE));
+            glyph::paint(ui, at, "image", color(look.palette.text_tertiary));
+        }
+    }
+    let room = ui.available_width() - layout::BUTTON_HEIGHT - ui.spacing().item_spacing.x;
+    ui.add(
+        TextEdit::singleline(&mut draft.icon)
+            .hint_text("res://icon.png")
+            .desired_width(room.max(80.0)),
+    );
+    let hint = tr("Choose an image of the project");
+    let pick = glyph::button(ui, look, "folder", "", &hint, true, false);
+    egui::Popup::menu(&pick)
+        .align(egui::RectAlign::BOTTOM_END)
+        .show(|ui| {
+            ui.set_width(PICTURES_WIDTH);
+            if draft.pictures.is_empty() {
+                ui.label(tr("There are no images in the project"));
+            }
+            egui::ScrollArea::vertical()
+                .max_height(PICTURES_HEIGHT)
+                .show(ui, |ui| {
+                    for name in &draft.pictures {
+                        // Only rows that show ask for their picture.
+                        let next = ui.available_rect_before_wrap().top();
+                        let seen = next < ui.clip_rect().bottom()
+                            && next + layout::NAV_ROW > ui.clip_rect().top();
+                        let picture = file(name)
+                            .filter(|_| seen)
+                            .and_then(|file| files.thumbnail(ui.ctx(), &file));
+                        let shown = name.strip_prefix("res://").unwrap_or(name);
+                        if file_row(ui, look, "image", shown, true, picture).clicked() {
+                            draft.icon.clone_from(name);
+                            ui.close();
+                        }
+                    }
+                });
+        });
 }
 
 /// The autoloads, one a row, and the button that adds one.
@@ -276,6 +360,7 @@ mod tests {
         let mut project = Project {
             main_scene: Some("res://level.orbe".into()),
             translations: Some("res://words.csv".into()),
+            icon: Some("res://art/icon.png".into()),
             ..Project::default()
         };
         project.input.set_deadzone(0.4);

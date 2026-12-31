@@ -16,6 +16,10 @@ missing.
   - macOS: an app in a zip, for Intel and Apple silicon. The game sits among the app's resources and
     the player is left as it was, so its signature stays good.
   - Web: one `.html` page with the player and the game inside.
+- **The game's icon.** `icon = "res://icon.png"` in the project (Project settings ▸ Icon) names a PNG,
+  JPEG, WebP or SVG picture; one that is not square is centred. `orbe-export` writes it in each size
+  a system asks for: in the window, in the Windows program (over the icons its player is built with),
+  in the Mac app (`game.icns`) and in the browser's tab. A game that names none shows Orbe's.
 - **The players.** The editor's package brings its own system's and the web's. Another system's is
   published with each release (`orbe-<version>-player-<system>.gz`) and is downloaded the first time
   a game is exported for it, checked against the release's `SHA256SUMS`, and kept in the editor's
@@ -53,7 +57,8 @@ checked: Firefox, Safari, phones, a real graphics card, a gamepad in hand.
 ## What is not there yet
 
 - Android and iOS, Windows and Linux on ARM.
-- An icon and a version of the game's own: a program has none and a Mac app shows the system's.
+- A version of the game's own, and an icon on a Linux program's file: Linux keeps none inside a
+  program, so only the game's window shows it (some Wayland desktops do not show it either).
 - Signing with a developer's certificate: macOS asks for right click ▸ Open the first time a
   downloaded game starts, and Windows for "More info ▸ Run anyway".
 - Multiplayer in a web page: a page cannot open TCP connections.

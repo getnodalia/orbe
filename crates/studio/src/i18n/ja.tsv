@@ -173,6 +173,7 @@ Change the game's language	ゲームの言語を変更
 Character	文字
 Characters After Shaping	整形後の文字
 Characters Before Shaping	整形前の文字
+Choose an image of the project	プロジェクトの画像を選ぶ
 Circ	円形
 Circle	円
 Clamp to Border	境界で固定
@@ -394,6 +395,7 @@ How much of it	割合
 Hue turn	色相の回転
 Humanoid	ヒューマノイド
 I-Beam	Iビーム
+Icon	アイコン
 Idle	アイドル
 Ignore	無視
 Ignore Size	サイズを無視
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	ゲーム全体�
 The words of a key for a number of things	個数に応じたキーの言葉
 The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
+There are no images in the project	プロジェクトに画像がありません
 There are too many models with that name	その名前のモデルが多すぎます
 There is already a file with that name	その名前のファイルは既にあります
 There is no folder to keep the player in	プレーヤーを置くフォルダーがありません

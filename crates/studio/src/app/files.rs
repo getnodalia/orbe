@@ -68,6 +68,27 @@ pub(crate) struct Entry {
     written: Option<SystemTime>,
 }
 
+/// Most images offered to pick one from, and most folders looked in for them.
+const PICTURES: usize = 300;
+
+/// The images of the project at `root` as `res://` paths, in order of their paths.
+pub(crate) fn pictures(root: &Path) -> Vec<String> {
+    let mut found: Vec<String> = crate::rename::folders(root)
+        .iter()
+        .take(PICTURES)
+        .flat_map(|folder| list(folder).0)
+        .filter(|entry| entry.kind == Kind::Image)
+        .filter_map(|entry| {
+            let below = entry.path.strip_prefix(root).ok()?;
+            let parts: Option<Vec<&str>> = below.iter().map(|part| part.to_str()).collect();
+            Some(format!("res://{}", parts?.join("/")))
+        })
+        .take(PICTURES)
+        .collect();
+    found.sort();
+    found
+}
+
 /// Where the panel is looking.
 #[derive(Default)]
 pub(crate) struct Files {
@@ -77,6 +98,14 @@ pub(crate) struct Files {
     /// The file being given another name, and what has been typed.
     renaming: Option<Naming>,
     thumbs: Thumbs,
+}
+
+impl Files {
+    /// The small picture of the image at `path`, once it is made.
+    pub(crate) fn thumbnail(&mut self, ctx: &egui::Context, path: &Path) -> Option<TextureHandle> {
+        let written = std::fs::metadata(path).ok()?.modified().ok()?;
+        self.thumbs.get(ctx, path, written)
+    }
 }
 
 /// A name being typed for a file.
@@ -528,13 +557,13 @@ fn carried(ctx: &egui::Context, look: &Look, file: &Path) {
 }
 
 /// One file: its icon, then its name, filled softly under the pointer.
-fn file_row(
+pub(crate) fn file_row(
     ui: &mut Ui,
     look: &Look,
     icon: &str,
     name: &str,
     usable: bool,
-    thumb: Option<egui::TextureHandle>,
+    thumb: Option<TextureHandle>,
 ) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(

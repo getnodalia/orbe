@@ -173,6 +173,7 @@ Change the game's language	Vaihda pelin kieli
 Character	Merkki
 Characters After Shaping	Merkit muotoilun jälkeen
 Characters Before Shaping	Merkit ennen muotoilua
+Choose an image of the project	Valitse projektin kuva
 Circ	Ympyrämäinen
 Circle	Ympyrä
 Clamp to Border	Rajoita reunaan
@@ -394,6 +395,7 @@ How much of it	Kuinka paljon
 Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
+Icon	Kuvake
 Idle	Lepotila
 Ignore	Ohita
 Ignore Size	Ohita koko
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	Koko peli on yhde
 The words of a key for a number of things	Avaimen sanat lukumäärän mukaan
 The words of a key in the game's language	Avaimen teksti pelin kielellä
 Theme	Teema
+There are no images in the project	Projektissa ei ole kuvia
 There are too many models with that name	Samalla nimellä on liian monta mallia
 There is already a file with that name	Samanniminen tiedosto on jo olemassa
 There is no folder to keep the player in	Soittimelle ei ole kansiota

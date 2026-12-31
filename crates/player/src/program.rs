@@ -2,7 +2,7 @@
 //! The player as a program of its own: its command line, and where the game comes from.
 
 use eframe::egui;
-use orbe_export::{Pack, Target};
+use orbe_export::{Icon, Pack, Target};
 use orbe_gpu::Renderer;
 use orbe_player::play::Player;
 use orbe_player::Content;
@@ -62,7 +62,7 @@ pub fn main() -> ExitCode {
     let loaded = load(source);
     if check {
         return match loaded {
-            Ok(mut content) => {
+            Ok((mut content, _)) => {
                 let scripts = content.script_problems();
                 content.problems.extend(scripts);
                 println!(
@@ -80,13 +80,24 @@ pub fn main() -> ExitCode {
         };
     }
     let title = match &loaded {
-        Ok(c) if !c.project.name.is_empty() => c.project.name.clone(),
+        Ok((c, _)) if !c.project.name.is_empty() => c.project.name.clone(),
         _ => "Orbe".to_string(),
     };
-    let viewport = egui::ViewportBuilder::default()
+    let mut viewport = egui::ViewportBuilder::default()
         .with_title(title.clone())
         .with_inner_size([1280.0, 720.0])
         .with_min_inner_size([320.0, 200.0]);
+    let (loaded, icon) = match loaded {
+        Ok((content, icon)) => (Ok(content), icon),
+        Err(e) => (Err(e), None),
+    };
+    if let Some(icon) = icon.map(|icon| icon.at(WINDOW_ICON.min(icon.side()))) {
+        viewport = viewport.with_icon(egui::IconData {
+            width: icon.side(),
+            height: icon.side(),
+            rgba: icon.rgba().to_vec(),
+        });
+    }
     let renderer = Renderer::from_env();
     let result = orbe_screen::run(&title, renderer, viewport, move |cc| {
         let screen = Screen::new(renderer, cc.wgpu_render_state.clone());
@@ -183,12 +194,21 @@ fn find_source(given: Option<PathBuf>) -> Result<Source, String> {
     }
 }
 
-fn load(source: Source) -> Result<Content, String> {
+/// Largest side of the icon a window is given, in pixels.
+const WINDOW_ICON: u32 = 256;
+
+/// The game and the icon of its window. An icon that cannot be read is one more problem of the
+/// game's, and does not stop it.
+fn load(source: Source) -> Result<(Content, Option<Icon>), String> {
     let pack = match source {
         Source::Embedded(pack) => pack,
         Source::Given(path) => pack_from(&path)?,
     };
-    Content::from_pack(&pack).map_err(|e| e.to_string())
+    let mut content = Content::from_pack(&pack).map_err(|e| e.to_string())?;
+    let icon = Icon::shown(&pack)
+        .map_err(|e| content.problems.push(e.to_string()))
+        .ok();
+    Ok((content, icon))
 }
 
 fn pack_from(path: &Path) -> Result<Pack, String> {
@@ -225,6 +245,23 @@ mod tests {
         assert_eq!(of("a", None).ok(), Target::host());
         assert_eq!(of("a", Some("macos")), Ok(Target::MacOs));
         assert!(of("a", Some("amiga")).is_err());
+    }
+
+    #[test]
+    fn a_missing_icon_is_a_problem_and_the_game_still_starts() {
+        let game = |icon: &str| {
+            let mut pack = Pack::new();
+            let project = format!("orbe_project 1\nmain_scene = \"res://a.orb\"\n{icon}");
+            pack.insert("project.orb", project.into_bytes()).unwrap();
+            let scene = b"orbe_scene 1\n\nnode \"A\" \"Node2D\"\n";
+            pack.insert("a.orb", scene.to_vec()).unwrap();
+            load(Source::Embedded(pack)).unwrap()
+        };
+        let (content, icon) = game("");
+        assert!(content.problems.is_empty() && icon.is_some());
+        let (content, icon) = game("icon = \"res://none.png\"\n");
+        assert_eq!(content.problems.len(), 1);
+        assert!(icon.is_none());
     }
 
     #[test]

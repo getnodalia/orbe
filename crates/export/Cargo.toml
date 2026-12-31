@@ -9,7 +9,9 @@ rust-version.workspace = true
 
 [dependencies]
 orbe-core = { path = "../core" }
+orbe-image = { path = "../image" }
 orbe-project = { path = "../project" }
+flate2 = "1"
 
 [dev-dependencies]
 

@@ -173,6 +173,7 @@ Change the game's language	更改游戏语言
 Character	角色
 Characters After Shaping	整形后的字符
 Characters Before Shaping	整形前的字符
+Choose an image of the project	选择项目中的图像
 Circ	Circ
 Circle	圆形
 Clamp to Border	夹紧到边界
@@ -394,6 +395,7 @@ How much of it	多少
 Hue turn	色相旋转
 Humanoid	人形
 I-Beam	工字形光标
+Icon	图标
 Idle	空闲
 Ignore	忽略
 Ignore Size	忽略大小
@@ -858,6 +860,7 @@ The whole game goes in one file; nobody needs Orbe to play it.	整个游戏都�
 The words of a key for a number of things	按数量取键的文字
 The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
+There are no images in the project	项目中没有图像
 There are too many models with that name	同名模型太多
 There is already a file with that name	已存在同名文件
 There is no folder to keep the player in	没有存放播放器的文件夹
