@@ -12,8 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Blend, Camera3d, Casts, Environment, Fog, Light, LightKind, Material, Mesh, Object,
-    Probe, Probes, Projector, Scene3d, Skin, Sky, Slide, Tonemap, When, MAX_LIGHTS,
+    render3d, Blend, Camera3d, Casts, Coat, Environment, Fog, Light, LightKind, Material, Mesh,
+    Object, Probe, Probes, Projector, Scene3d, Skin, Sky, Slide, Tonemap, When, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -115,6 +115,7 @@ fn scene() -> Scene3d {
         environment: Environment::default(),
         panorama: None,
         probes: Vec::new(),
+        time: 0.0,
     }
 }
 
@@ -774,4 +775,108 @@ fn probes_look_the_same_on_the_card_as_on_the_processor() {
     assert!(off < 0.01, "{off}");
     let changed = differing(&cpu, &plain, 8);
     assert!(changed > 0.2, "{changed}");
+}
+
+/// A scene whose floor heaves, whose sphere has holes and whose cube wears the pictures of a
+/// paint.
+fn painted() -> Scene3d {
+    let mut scene = scene();
+    let dots = [
+        [255, 40, 40, 255],
+        [40, 255, 40, 128],
+        [40, 40, 255, 255],
+        [250, 250, 250, 20],
+    ];
+    let dots = Arc::new(Texture::from_rgba8(2, 2, &dots.concat()).unwrap());
+    let paint = |source: &str| {
+        let source = format!("orbe_paint 1\n{source}");
+        let none = &mut |_: &str| Err("not here".to_string());
+        let read = orbe_render3d::Model3d::read(source.as_bytes(), none);
+        let mut coat = Coat::clone(&read.unwrap().coat.unwrap());
+        for (_, to) in coat.paint.pictures().iter().zip(&mut coat.pictures) {
+            *to = Some(Arc::clone(&dots));
+        }
+        Some(Arc::new(coat))
+    };
+    let waves = "param high = 0.4\n\
+        move = vec3(0, sin(world.x * 2 + time) * cos(world.z * 1.5) * high, 0)\n\
+        color = mix(color, color(\"#3aa5b8\"), clouds(world * 2))\n\
+        roughness = 0.3 + noise(place * 3) * 0.4";
+    let holes = "move = normal * noise(place * 4 + time) * 0.3\n\
+        alpha = step(0.45, noise(place * 5))\n\
+        glow = hue(uv.x, 1, 1) * fresnel(2)";
+    let worn = "picture one = \"a.png\"\npicture two = \"a.png\" as numbers\n\
+        color = one(uv * 2 + time * 0.1).rgb\nmetallic = two(turn(uv, 0.4)).b\n\
+        alpha = 0.3 + one(uv).a * 0.7\n\
+        normal = normalize(normal + vec3(cells(uv * 6) * 0.4, 0, 0))";
+    let floor = scene.objects.len() - 1;
+    for (i, source) in [(0, holes), (1, worn), (floor, waves)] {
+        let object = &mut scene.objects[i];
+        object.skin.coat = paint(source);
+    }
+    scene.objects[0].skin.double_sided = true;
+    scene.objects[0].skin.blend = Blend::Mix;
+    scene.objects[1].skin.blend = Blend::Mix;
+    scene.objects[1].skin.cutoff = None;
+    // Enough corners to heave.
+    let side = 24u32;
+    let at = |i: u32| i as f32 / side as f32 * 8.0 - 4.0;
+    let (mut points, mut uvs, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+    for z in 0..=side {
+        for x in 0..=side {
+            points.push(Vec3::new(at(x), 0.0, at(z)));
+            uvs.push([at(x), at(z)]);
+            if x < side && z < side {
+                let (a, b) = (z * (side + 1) + x, (z + 1) * (side + 1) + x);
+                indices.extend([a, b, a + 1, a + 1, b, b + 1]);
+            }
+        }
+    }
+    let normals = vec![Vec3::Y; points.len()];
+    let mesh = Mesh::new(points, normals, indices).unwrap().with_uvs(uvs);
+    scene.objects[floor].mesh = Arc::new(mesh.unwrap());
+    scene.time = 1.7;
+    scene
+}
+
+#[test]
+fn paints_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let scene = painted();
+    let mut later = scene.clone();
+    later.time = 3.0;
+    let mut plain = scene.clone();
+    for object in &mut plain.objects {
+        object.skin.coat = None;
+    }
+    let mut mirrored = scene.clone();
+    mirrored.environment.reflections = Some(orbe_render3d::Reflections {
+        reach: 8.0,
+        thickness: 0.3,
+    });
+    mirrored.lights[0].shadows = true;
+    mirrored.environment.contact = Some(orbe_render3d::ContactShadow {
+        radius: 0.5,
+        strength: 1.0,
+    });
+    for (name, scene) in [
+        ("painted", &scene),
+        ("later", &later),
+        ("mirrored", &mirrored),
+    ] {
+        let reference = render3d(scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(scene, 160, 120, CLEAR).unwrap();
+        if let Ok(to) = std::env::var("ORBE_SHOTS") {
+            for (who, image) in [("cpu", &reference), ("card", &drawn)] {
+                let rgb = image.pixels().as_chunks::<4>().0.iter();
+                let mut ppm = b"P6 160 120 255\n".to_vec();
+                ppm.extend(rgb.flat_map(|[r, g, b, _]| [*r, *g, *b]));
+                std::fs::write(format!("{to}/{name}-{who}.ppm"), ppm).unwrap();
+            }
+        }
+        let share = differing(&reference, &drawn, 6);
+        assert!(share < 0.02, "{name}: {share} of the pixels differ");
+        let without = render3d(&plain, 160, 120, CLEAR).unwrap();
+        assert!(differing(&reference, &without, 8) > 0.2, "{name}");
+    }
 }

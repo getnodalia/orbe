@@ -15,6 +15,7 @@ mod app;
 mod assets;
 mod assistant;
 mod chrome;
+mod coats;
 mod curves;
 mod dialogs;
 mod emitters;

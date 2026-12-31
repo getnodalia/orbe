@@ -63,7 +63,7 @@ fn scenes(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
             && path
                 .extension()
                 .and_then(|e| e.to_str())
-                .is_some_and(orbe_scene::is_scene_extension)
+                .is_some_and(|e| orbe_scene::is_scene_extension(e) || e == orbe_paint::EXTENSION)
         {
             found.push(path);
         }
@@ -86,7 +86,7 @@ fn replace_references(text: &str, old: &str, new: &str, folder: bool) -> String 
     out
 }
 
-fn write_whole(path: &Path, text: &str) -> std::io::Result<()> {
+pub(crate) fn write_whole(path: &Path, text: &str) -> std::io::Result<()> {
     let beside = path.with_extension("orbe.tmp");
     std::fs::write(&beside, text)?;
     std::fs::rename(&beside, path)

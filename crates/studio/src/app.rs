@@ -53,6 +53,7 @@ mod mixpad;
 mod motion;
 pub(crate) mod outline;
 mod output;
+pub(crate) mod paint;
 pub(crate) mod pieces;
 pub(crate) mod placing;
 mod profiler;
@@ -204,6 +205,12 @@ pub enum Action {
         erase: bool,
     },
     ShowDialog(Option<Dialog>),
+    /// Write one of the examples as a new paint and lay it on what is picked.
+    NewPaint(usize),
+    /// Open the paint a property names, or the one in a file, under the view.
+    EditPaint(String),
+    OpenPaint(PathBuf),
+    ClosePaint,
     /// Show, hide or move the panels around the view.
     Dock(Dock),
     /// Put the model file in the scene as a new mesh.
@@ -278,6 +285,7 @@ impl Action {
                 | Action::DropFile(..)
                 | Action::PlaceFile(..)
                 | Action::OpenFile(_)
+                | Action::NewPaint(_)
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
                 | Action::Delete
@@ -415,6 +423,8 @@ pub struct Studio {
     pub(crate) speaker: Option<orbe_speaker::Speaker>,
     /// The sound buses, when they are open.
     pub(crate) mixer: mixer::Mixer,
+    /// The paint being written under the view.
+    pub(crate) paint: paint::Desk,
     /// Buses set while there is no sound output yet.
     buses: Vec<orbe_speaker::Bus>,
     /// Where the game view was last drawn, to tell whether the pointer is over it.
@@ -535,6 +545,7 @@ impl Studio {
             debugger: Default::default(),
             speaker: None,
             mixer: Default::default(),
+            paint: Default::default(),
             buses: Vec::new(),
             view_rect: None,
             shown: None,
@@ -782,7 +793,7 @@ impl Studio {
     fn shortcuts(&self, ctx: &Context, actions: &mut Vec<Action>) {
         // In a running game they undo what is written in it.
         // The script has its own undo while it is being written.
-        let writing = self.script.open && self.script.focused;
+        let writing = self.script.open && self.script.focused || self.paint.focused;
         let undoes = !writing && (self.play.is_none() || ctx.text_edit_focused());
         ctx.input_mut(|i| {
             if undoes
@@ -1194,6 +1205,22 @@ impl Studio {
                 self.listen(stream);
                 return;
             }
+            Action::NewPaint(example) => {
+                self.new_paint(example);
+                return;
+            }
+            Action::EditPaint(value) => {
+                self.edit_paint(&value);
+                return;
+            }
+            Action::OpenPaint(file) => {
+                self.open_paint(file);
+                return;
+            }
+            Action::ClosePaint => {
+                self.close_paint();
+                return;
+            }
             Action::OpenFile(file) => {
                 self.open_file(&file);
                 return;
@@ -1221,6 +1248,7 @@ impl Studio {
                     files::Kind::Model => self.add_model(&file),
                     files::Kind::Image => self.add_image(&file),
                     files::Kind::Sound => self.add_sound(&file),
+                    files::Kind::Paint => self.lay_paint(&file),
                     _ => {}
                 }
                 return;
@@ -2502,6 +2530,7 @@ impl Studio {
                 let names = model.map_or_else(Default::default, |m| inspector::Names {
                     others: Vec::new(),
                     strange: strange.map(|(file, _)| file.as_str()).collect(),
+                    paint: None,
                     project: None,
                     clips: m.rig.clips.iter().map(|c| c.name.as_str()).collect(),
                     bones: m.rig.node_names().filter(|n| !n.is_empty()).collect(),
@@ -2514,9 +2543,14 @@ impl Studio {
                     }),
                     _ => None,
                 };
+                let paint = match tree.property(h, orbe_render3d::PAINT) {
+                    Some(Variant::Str(file)) => self.assets.models().get(file),
+                    _ => None,
+                };
                 let names = inspector::Names {
                     others,
                     project,
+                    paint: paint.and_then(|m| Some(&*m.coat.as_ref()?.paint)),
                     ..names
                 };
                 inspector::show(ui, look, (own, tree), h, node.kind(), &names, actions);
@@ -2703,6 +2737,7 @@ impl Studio {
                 tree,
                 of,
                 (picked, self.states.shown(), &lean),
+                orbe_render3d::flows(tree, models),
                 &|| models.clip_lengths(),
                 now,
             )?
@@ -2738,13 +2773,19 @@ impl Studio {
                 let timeline = self.timeline.player().filter(|_| self.play.is_none());
                 // An id each, so the height of one is not remembered by the others.
                 let mixer = self.mixer.open;
-                let states = self.states.model().is_some() && !mixer;
-                let timeline = timeline.filter(|_| !mixer);
+                let paint = self.paint.open.is_some() && !mixer;
+                let states = self.states.model().is_some() && !mixer && !paint;
+                let timeline = timeline.filter(|_| !mixer && !paint);
                 let panel = if mixer {
                     egui::Panel::bottom("mixer")
                         .resizable(true)
                         .default_size(340.0)
                         .size_range(260.0..=560.0)
+                } else if paint {
+                    egui::Panel::bottom("paint")
+                        .resizable(true)
+                        .default_size(330.0)
+                        .size_range(180.0..=640.0)
                 } else if states {
                     egui::Panel::bottom("states")
                         .resizable(true)
@@ -2777,6 +2818,8 @@ impl Studio {
                         ui.set_min_size(ui.available_size());
                         if mixer {
                             self.mixer_panel(ui, look, actions);
+                        } else if paint {
+                            self.paint_panel(ui, look, actions);
                         } else if states {
                             self.states_panel(ui, look, actions);
                         } else if timeline.is_some() {
@@ -2955,6 +2998,10 @@ impl Studio {
                             View::Flat
                         },
                         density: ppp,
+                        time: match &self.play {
+                            Some(play) => play.time(),
+                            None => self.live.time(),
+                        } as f32,
                     };
                     let started = Instant::now();
                     let picture = self.viewport.picture(&ctx, scene, w, h, clear);
@@ -3036,7 +3083,7 @@ impl Studio {
                     let to_world = |pos: egui::Pos2| {
                         orbe_render::image_to_world(camera, w, h, to_pixel(pos))
                     };
-                    if let Some((file, true)) = self.file_over_view(ui, look, &response) {
+                    if let Some((file, true)) = self.file_over_view(ui, look, &response, false) {
                         if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
                             let at = orbe_render::image_to_world(scene_camera, w, h, to_pixel(pos));
                             let rounds = ui.input(|i| i.modifiers.command);

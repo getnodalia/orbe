@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Reads a scene tree into what the 3D rasteriser draws.
 
+use crate::coat::{self, paint_paths};
 use crate::csg_scene;
 use crate::environment::{self, Environment};
 use crate::land::Land;
@@ -190,6 +191,8 @@ pub struct Scene3d {
     /// Where it is looked at from all around, for what shiny things show and the light that
     /// surfaces throw at one another. They do nothing until [`crate::Probes`] has looked.
     pub probes: Vec<Probe>,
+    /// How long it has been going, in seconds, for the paints that change by themselves.
+    pub time: f32,
 }
 
 impl Default for Scene3d {
@@ -202,6 +205,7 @@ impl Default for Scene3d {
             environment: Environment::default(),
             panorama: None,
             probes: Vec::new(),
+            time: 0.0,
         }
     }
 }
@@ -373,7 +377,11 @@ fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
         return;
     }
     for object in objects {
-        object.material.albedo.a *= left;
+        match &mut object.skin.coat {
+            // A paint may say how much there is, so it is faded after it.
+            Some(coat) => Arc::make_mut(coat).left *= left,
+            None => object.material.albedo.a *= left,
+        }
         object.skin.cutoff = object.skin.cutoff.map(|c| c * left);
         if !object.skin.see_through() {
             object.skin.blend = Blend::Mix;
@@ -472,6 +480,19 @@ fn model_of(tree: &SceneTree, h: Handle<Node>) -> Option<&str> {
 
 /// What the node `h` at `world` draws from its `mesh`: a built-in shape, or every part of a model.
 pub(crate) fn drawn(
+    tree: &SceneTree,
+    h: Handle<Node>,
+    world: Mat4,
+    models: &Models,
+    land: &Land,
+) -> Vec<Object> {
+    let mut out = bare(tree, h, world, models, land);
+    coat::wear(tree, h, models, &mut out);
+    out
+}
+
+/// [`drawn`] without the paint of the node.
+fn bare(
     tree: &SceneTree,
     h: Handle<Node>,
     world: Mat4,
@@ -1019,6 +1040,8 @@ pub fn model_paths(tree: &SceneTree) -> std::collections::BTreeSet<&str> {
     paths.append(&mut shots);
     let lent = tree.subtree(tree.root()).into_iter();
     paths.extend(lent.filter_map(|h| lenders(tree, h)).flat_map(|(_, l)| l));
+    let all = tree.subtree(tree.root()).into_iter();
+    paths.extend(all.flat_map(|h| paint_paths(tree, h)));
     paths
 }
 
@@ -1163,9 +1186,8 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             kind if csg_scene::is_csg(kind) && !inside_csg(tree, h) => {
                 let room = MAX_OBJECTS.saturating_sub(scene.objects.len());
                 let parts = csg_scene::parts(tree, h, models);
-                scene
-                    .objects
-                    .extend(parts.into_iter().take(room).map(|part| Object {
+                let parts = parts.into_iter().take(room).map(|part| {
+                    let mut object = Object {
                         mesh: match tiling(tree, part.wears) {
                             Some(how) => Arc::new(laid_out((*part.mesh).clone(), how)),
                             None => part.mesh,
@@ -1176,7 +1198,11 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         source: Some(h),
                         facing: None,
                         showing: Showing::default(),
-                    }));
+                    };
+                    coat::wear(tree, part.wears, models, std::slice::from_mut(&mut object));
+                    object
+                });
+                scene.objects.extend(parts);
             }
             "Sprite3D" | "AnimatedSprite3D" if scene.objects.len() < MAX_OBJECTS => {
                 let model = picture_of(tree, h).and_then(|p| models.get(p));
@@ -1231,6 +1257,16 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             _ => {}
         }
         let own = scene.objects.get_mut(before..).unwrap_or(&mut []);
+        if matches!(
+            node.kind(),
+            soft::KIND
+                | "Sprite3D"
+                | "AnimatedSprite3D"
+                | orbe_particles::KIND_3D
+                | orbe_particles::GPU_KIND_3D
+        ) {
+            coat::wear(tree, h, models, own);
+        }
         fade(tree, h, own);
         let showing = showing(tree, h);
         for object in own {

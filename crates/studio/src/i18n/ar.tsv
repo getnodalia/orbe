@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	لا يمكن لـ "move" استخدام إلا uv وtime وplace وworld وorigin وnormal
+"{}" already means something else	"{}" له معنى آخر بالفعل
+"{}" cannot be changed here	لا يمكن تغيير "{}" هنا
+"{}" is followed by brackets	"{}" يتبعه قوسان
+"{}" is given something of another kind	أُعطي "{}" شيئًا من نوع آخر
+"{}" is given too many things or too few	أُعطي "{}" أشياء أكثر أو أقل من اللازم
+"{}" is new: write "let" before it	"{}" جديد: اكتب "let" قبله
+"{}" is not a number	"{}" ليس عددًا
+"{}" is not expected here	"{}" غير متوقع هنا
+-1, 0 or 1	‎-1 أو 0 أو 1
+0 before the edge and 1 past it	0 قبل الحد و1 بعده
+0 seen from the front, 1 at the edges	0 من الأمام و1 عند الحواف
 1 Shadow	1 ظل
 1024 Shadows	1024 ظل
 16 Shadows	16 ظل
@@ -19,16 +31,24 @@
 A body or area comes into this area	يدخل جسم أو منطقة إلى هذه المنطقة
 A body or area leaves this area	يغادر جسم أو منطقة هذه المنطقة
 A character that stands, walks, runs and jumps by itself, by how it moves	شخصية تقف وتمشي وتركض وتقفز من تلقاء نفسها حسب حركتها
+A click writes it in the code	النقر يكتبه في الشيفرة
+A colour	لون
+A colour from its place in the rainbow	لون حسب موضعه في قوس قزح
+A colour that each node has in the inspector	لون لكل عقدة في المفتش
 A direction from four actions	اتجاه من أربعة إجراءات
 A link of this text is clicked	يُنقر رابط في هذا النص
+A material goes on something with a surface in 3D	توضع المادة على شيء له سطح ثلاثي الأبعاد
 A node	عقدة
 A node's shape	شكل عقدة
 A number at random between two	رقم عشوائي بين اثنين
+A picture, read with grain(uv)	صورة تُقرأ باستخدام grain(uv)
 A program, in a zip	برنامج داخل ملف zip
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
 A script can call	يمكن لسكربت أن يستدعي
+A setting that each node has in the inspector	إعداد لكل عقدة في المفتش
 A single program	برنامج واحد
 A value arrives from another player	تصل قيمة من لاعب آخر
+A value with a name	قيمة لها اسم
 ACES	ACES
 About {}	حول {}
 Absolute	مطلق
@@ -40,9 +60,11 @@ Add	إضافة
 Add Upward Velocity	إضافة سرعة لأعلى
 Add Velocity	إضافة سرعة
 Add action	إضافة إجراء
+Add animation	إضافة حركة
 Add autoload	إضافة تحميل تلقائي
 Add bus	إضافة ناقل
 Add effect	إضافة مؤثر
+Add item	إضافة عنصر
 Add key	إضافة مفتاح
 Add node	إضافة عقدة
 Add property	إضافة خاصية
@@ -152,6 +174,7 @@ Bottom margin	الهامش السفلي
 Bottom to Top	من الأسفل إلى الأعلى
 Bounce	ارتداد
 Bounced light	ضوء مرتد
+Bounced off a surface	مرتد عن سطح
 Bounces	ترتد
 Boundary	الحد
 Boundless ground	أرض بلا حدود
@@ -165,6 +188,7 @@ Busy	مشغول
 Button Press	ضغط الزر
 Button Release	إفلات الزر
 By	حسب
+By chance from 0 to 1, the same between whole numbers	عشوائي من 0 إلى 1، ثابت بين الأعداد الصحيحة
 By hand	يدويًا
 Call a function	استدعاء دالة
 Call a function later	استدعاء دالة لاحقًا
@@ -197,6 +221,7 @@ Centered	في المنتصف
 Centred	في المنتصف
 Centred and expand	في المنتصف والتوسيع
 Change a property of a node	تغيير خاصية عقدة
+Change a setting of the custom material of a node	تغيير إعداد في المادة المخصصة لعقدة
 Change the game's language	تغيير لغة اللعبة
 Changes (1/s)	تغيّرات (1/ث)
 Character	شخصية
@@ -215,6 +240,7 @@ Clockwise	باتجاه عقارب الساعة
 Clockwise and Counter Clockwise	باتجاه عقارب الساعة وعكسه
 Close	إغلاق
 Closed	مغلق
+Clouds	غيوم
 Collision	تصادم
 Colour	اللون
 Colour and size	اللون والحجم
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	تعذّر بدء التصدير
 Counter Clockwise	عكس عقارب الساعة
 Cover	تغطية
+Create	إنشاء
 Create an animation to move the nodes beside this player	أنشئ حركة لتحريك العقد بجانب هذا المشغّل
 Cross	صليب
 Cross-fade (s)	مزج متدرج (ث)
@@ -257,6 +284,7 @@ Curves	المنحنيات
 Custom	مخصص
 Custom Color	لون مخصص
 Custom Sky	سماء مخصصة
+Custom material	مادة مخصصة
 Cut	قص
 Cut below	القص تحت
 Cut out	مقصوص
@@ -290,6 +318,7 @@ Disable Mesh LOD	تعطيل مستويات تفاصيل الشبكة
 Disabled	معطّل
 Disabled (Fastest)	معطّل (الأسرع)
 Discard	تجاهل
+Dissolve	تلاشٍ
 Distance	المسافة
 Distortion	تشويه
 Do Nothing	لا شيء
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسح
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
 Drags up and down	يُسحب لأعلى ولأسفل
+Drawing	رسم
 Drive	الدفع
 Driven	تُدار بالمحرك
 Dual Paraboloid	مكافئ مزدوج
@@ -400,6 +430,7 @@ Forbidden	محظور
 Force Continuous	فرض المتواصل
 Force Hide	فرض الإخفاء
 Force Show	فرض العرض
+Four numbers	أربعة أعداد
 Fractional	كسري
 Frame	إطار
 Frames	الإطارات
@@ -408,6 +439,8 @@ Frequency	التردد
 Friction	الاحتكاك
 From	من
 From -1 to 1 between two actions	من -1 إلى 1 بين إجراءين
+From 0 to 1 as x goes from one to the other, gently	من 0 إلى 1 بسلاسة بينما ينتقل x من أحدهما إلى الآخر
+From one to the other	من أحدهما إلى الآخر
 From the bone	من العظمة
 From, to	من، إلى
 Frozen	مجمّد
@@ -445,6 +478,7 @@ Groups	المجموعات
 Grows	ينمو
 HCenter Wide	منتصف أفقي عريض
 Hair or tail	شعر أو ذيل
+Half a turn	نصف دورة
 Half size	نصف الحجم
 Hand or foot	يد أو قدم
 Hears here	يُسمع من هنا
@@ -459,11 +493,21 @@ Hide	إخفاء
 High	عالٍ
 High pass	تمرير مرتفع
 HingeJoint	HingeJoint
+Hologram	هولوغرام
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
+How far from zero	البعد عن الصفر
+How far one is from the other	بعد أحدهما عن الآخر
+How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
+How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
+How long it is	طوله
 How loud a bus is right now	شدة صوت الناقل الآن
+How much both go the same way	مدى توافق اتجاههما
+How much of a metal it is, from 0 to 1	مقدار كونه معدنًا، من 0 إلى 1
 How much of it	المقدار
+How much of it there is, from 0 to 1	مقدار ما يوجد منه، من 0 إلى 1
+How rough it is, from 0 to 1	مدى خشونته، من 0 إلى 1
 Hue turn	تدوير الصبغة
 Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
@@ -500,6 +544,7 @@ It ends	تنتهي
 It flies	تطير
 It goes quieter while that bus sounds.	يخفت ما دام ذلك الناقل يُصدر صوتًا.
 It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
+Its colour	لونه
 Its shapes	أشكاله
 Itself	نفسه
 Join the game of a host	انضم إلى لعبة مضيف
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	يبقيه في الداخل
 Keeps shape	يحفظ شكله
 Keeps step	يحافظ على الخطوة
+Kept between two; between 0 and 1 when they are not given	محصور بين حدين؛ بين 0 و1 إن لم يُذكرا
 Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
 Kinematic	حركي
 Landscape	أفقي
 Last frame	الإطار الأخير
+Lava	حمم
 Layer	الطبقة
 Layers	الطبقات
 Leave the network game	غادر اللعبة عبر الشبكة
 Leaves a trail	تترك أثرًا
+Leaves in the wind	أوراق في الريح
 Left	يسار
 Left Hand	اليد اليسرى
 Left Wide	يسار عريض
@@ -643,6 +691,7 @@ No node matches	لا توجد عقدة مطابقة
 No variables here	لا توجد متغيرات هنا
 Nodalia	Nodalia
 Node	عقدة
+Noise with finer noise in it, from 0 to 1	ضوضاء بداخلها ضوضاء أدق، من 0 إلى 1
 None	بلا
 None (Fast)	بلا (سريع)
 None of its animations fit this model’s bones	لا تلائم أيٌّ من حركاته عظام هذا النموذج
@@ -673,6 +722,7 @@ One floor down (Page Down)	طابق إلى الأسفل (Page Down)
 One floor up (Page Up)	طابق إلى الأعلى (Page Up)
 One of a script…	قيمة من نص برمجي…
 One page for any browser	صفحة واحدة لأي متصفح
+One raised to the other	أحدهما مرفوعًا إلى الآخر
 One shot	لقطة واحدة
 One way	اتجاه واحد
 Only rows of numbers have curves	صفوف الأرقام فقط لها منحنيات
@@ -845,6 +895,7 @@ Save the scene before renaming files	احفظ المشهد قبل إعادة ت�
 Save the scene before renaming or moving files	احفظ المشهد قبل إعادة تسمية الملفات أو نقلها
 Save the scene first, so the model has a project to go in	احفظ المشهد أولًا ليكون للنموذج مشروع يُضاف إليه
 Save the scene to see its project's files	احفظ المشهد لرؤية ملفات مشروعه
+Saved	محفوظ
 Saved {}	حُفظ {}
 Scale	المقياس
 Scene	المشهد
@@ -861,6 +912,7 @@ Search	بحث
 Search (Ctrl+F)	بحث (Ctrl+F)
 Search nodes	بحث في العقد
 Secondary Diagonal Resize	تغيير الحجم على القطر الثانوي
+Seconds	الثواني
 Seconds since the game began	الثواني منذ بدء اللعبة
 See-through	شفاف
 Sees layers	يرى الطبقات
@@ -906,6 +958,7 @@ Smooth	ناعم
 Smooth curve	منحنى أملس
 Snap to the grid while dragging	الالتصاق بالشبكة أثناء السحب
 Soft body	جسم مرن
+Soft chance, from 0 to 1	عشوائية ناعمة، من 0 إلى 1
 Soft contact	تلامس ناعم
 Soft edges	حواف ناعمة
 Softness	النعومة
@@ -983,36 +1036,58 @@ Text	نص
 Texture	نسيج
 That file is not in the project	هذا الملف ليس في المشروع
 That name cannot be used	لا يمكن استخدام هذا الاسم
+The angle of a direction	زاوية اتجاه
+The angle that has this cosine	الزاوية التي لها جيب التمام هذا
+The angle that has this sine	الزاوية التي لها هذا الجيب
 The bus another one goes into	الناقل الذي يصب فيه ناقل آخر
+The cosine	جيب التمام
 The engine calls	يستدعي المحرك
+The exponential	الدالة الأسية
 The export stopped	توقف التصدير
 The first game for another system downloads what it needs.	أول لعبة لنظام آخر تُنزّل ما تحتاج إليه.
 The first thing between two points	أول شيء بين نقطتين
+The first when it holds, else the second	الأول إن تحقق وإلا فالثاني
 The function {} is written twice	الدالة {} مكتوبة مرتين
 The game's language	لغة اللعبة
+The greater	الأكبر
 The grid holds no more pieces	لا تتسع الشبكة لمزيد من القطع
 The ground	الأرض
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
+The lesser	الأصغر
+The light it gives off	الضوء الذي يصدره
 The main scene is outside the project	المشهد الرئيسي خارج المشروع
+The material’s own	الخاص بالمادة
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
+The natural logarithm	اللوغاريتم الطبيعي
 The navigation agent arrives	يصل وكيل الملاحة
+The nearest whole number	أقرب عدد صحيح
 The nodes inside a node	العقد داخل عقدة
 The nodes of a group	عقد المجموعة
 The numbers of the other players	أرقام اللاعبين الآخرين
 The picked nodes differ here	العقد المحددة مختلفة هنا
+The place in the mesh	الموضع في الشبكة
+The place in the pictures	الموضع في الصور
+The place in the world	الموضع في العالم
 The player could not be downloaded: {}	تعذّر تنزيل المشغّل: {}
 The player is missing: {}	المشغّل مفقود: {}
 The player that arrived is damaged; try again	وصل المشغّل تالفًا؛ حاول مرة أخرى
 The project file keeps its name	يحتفظ ملف المشروع باسمه
 The project file stays where it is	يبقى ملف المشروع في مكانه
 The project has no files of this kind	لا توجد في المشروع ملفات من هذا النوع
+The same way, of length one	الاتجاه نفسه بطول واحد
 The scene	المشهد
+The sine	الجيب
+The square root	الجذر التربيعي
+The tangent	الظل
 The text of this field changes	يتغير نص هذا الحقل
 The tile sheet is not loaded	ورقة البلاطات غير محمّلة
 The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
 The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
+The way it faces	الاتجاه الذي يواجهه
 The whole game goes in one file; nobody needs Orbe to play it.	اللعبة كاملة في ملف واحد؛ لا يحتاج أحد إلى Orbe ليلعبها.
+The whole number above	العدد الصحيح الأعلى
+The whole number below	العدد الصحيح الأدنى
 The words of a key for a number of things	كلمات المفتاح حسب العدد
 The words of a key in the game's language	نص المفتاح بلغة اللعبة
 Theme	السمة
@@ -1028,6 +1103,8 @@ This button is switched	يُبدَّل هذا الزر
 This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض
 This folder has no project with a main scene	لا يحتوي هذا المجلد على مشروع له مشهد رئيسي
 This game has joined the host	انضمت هذه اللعبة إلى المضيف
+This mesh has nothing to make solid	لا يوجد في هذه الشبكة ما يُجعل صلبًا
+This mesh is too detailed to make solid	هذه الشبكة مفصلة جدًا لجعلها صلبة
 This node	هذه العقدة
 This node is in no group	هذه العقدة ليست في أي مجموعة
 This player's number	رقم هذا اللاعب
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	هذا السكرب�
 This slider or bar changes	يتغير هذا المنزلق أو الشريط
 This timer runs out	ينتهي هذا المؤقت
 This version of Orbe has no player for that system	لا يوجد مشغّل لهذا النظام في هذا الإصدار من Orbe
+Three numbers	ثلاثة أعداد
 Thumbnails	الصور المصغّرة
 Tile	بلاطة
 Tile Fit	ملاءمة البلاطات
@@ -1063,6 +1141,7 @@ Top to Bottom	من الأعلى إلى الأسفل
 Torque	العزم
 Touch button	زر لمس
 TouchScreen Only	شاشة اللمس فقط
+Towards the eye	نحو العين
 Trail	الأثر
 Trail time (s)	مدة الأثر (ث)
 Trails	الآثار
@@ -1079,12 +1158,14 @@ Turbulence	الاضطراب
 Turn a node to face a point	أدر عقدة لتواجه نقطة
 Turn the piece (T)	تدوير القطعة (T)
 Turned (°)	الميل (°)
+Turned about the origin	مُدار حول الأصل
 Turns from	يدور من
 Turns it too	يدور أيضًا
 Turns like it	يدور مثلها
 Turns to	يدور إلى
 Turns with the path	يدور مع المسار
 Twist	التواء
+Two numbers	عددان
 Uncontrolled	غير مُتحكَّم به
 Undo	تراجع
 Unexpected character {}	حرف غير متوقع {}
@@ -1126,12 +1207,17 @@ Wait	انتظار
 Wait time	وقت الانتظار
 Walks	يمشي
 Watched	تحت المراقبة
+Water	ماء
 Way out	المخرج
 Web	الويب
 Web page	صفحة ويب
 Website	موقع إلكتروني
 Weight centre	مركز الثقل
 What is in a cell	ما يوجد في الخلية
+What is over the whole number	ما يزيد على العدد الصحيح
+What is square to both	العمودي على كليهما
+What it knows	ما تعرفه
+What it sets	ما تضبطه
 What the game prints appears here	يظهر هنا ما تطبعه اللعبة
 Wheel	العجلة
 When Moved (Fast)	عند التحريك (سريع)
@@ -1140,6 +1226,7 @@ When Paused	عند الإيقاف المؤقت
 When Touched	عند اللمس
 When Visible	عند الظهور
 When the node enters the game	عند دخول العقدة إلى اللعبة
+Where the node is	مكان العقدة
 Where the pointer is	حيث يقع المؤشر
 Whether a character stands on the floor	ما إذا كانت الشخصية واقفة على الأرض
 Whether a sound is heard	هل يُسمع الصوت
@@ -1149,6 +1236,7 @@ Whether an action was just released	ما إذا كان الإجراء قد أُ�
 Whether the game is paused	هل اللعبة متوقفة مؤقتًا
 Whether there is a node there	ما إذا كانت توجد عقدة هناك
 Which node	أي عقدة
+Which way the surface faces	الاتجاه الذي يواجهه السطح
 While playing, {}	أثناء التشغيل، {}
 Width	العرض
 Width Controls Height	العرض يتحكم في الارتفاع
@@ -1174,11 +1262,19 @@ Y-Billboard	لوحة إعلانية Y
 Z-Axis	المحور Z
 Zero	صفر
 Zoom	تكبير
+a "{}" is missing	ينقص "{}"
+a colour is written like color("{}")	يُكتب اللون هكذا: color("{}")
 a function name	اسم دالة
 a loop variable	متغير حلقة
 a name after `.`	اسم بعد `.`
 a node that is gone	عقدة لم تعد موجودة
+a paint begins with "{}"	تبدأ المادة بـ "{}"
+a paint has {} pictures at most	للمادة {} من الصور على الأكثر
+a paint has {} settings at most	للمادة {} من الإعدادات على الأكثر
 a parameter name	اسم معامل
+a picture is named between quotes	يُكتب اسم الصورة بين علامتي اقتباس
+a range goes from less to more	يذهب المدى من الأقل إلى الأكثر
+a setting begins with a value that is the same everywhere	يبدأ الإعداد بقيمة ثابتة في كل مكان
 a variable name	اسم متغير
 animation	حركة
 bad number	رقم غير صالح
@@ -1198,18 +1294,34 @@ nested too deeply	متداخل بعمق زائد
 no	لا
 nodes	عقد
 notes	ملاحظات
+nothing is called "{}"	لا شيء اسمه "{}"
 over	أكثر من
 script is too large	السكربت كبير جدًا
 script ran too long	عمل النص البرمجي أطول من اللازم
 string literal is too long	النص الحرفي طويل جدًا
+the line ends too soon	ينتهي السطر مبكرًا
+the paint does too much	تفعل المادة أكثر من اللازم
+the paint is too long	المادة طويلة جدًا
+there is no ".{}" in this	لا يوجد ".{}" في هذا
+there is no function called "{}"	لا توجد دالة اسمها "{}"
+these have a different count of numbers: {}	لهذه أعداد مختلفة من الأرقام: {}
+this goes too deep	هذا متداخل أكثر من اللازم
+this needs a yes or a no and not numbers	يحتاج هذا إلى نعم أو لا وليس إلى أعداد
+this needs numbers and not a yes or a no	يحتاج هذا إلى أعداد وليس إلى نعم أو لا
+this paint is for a newer version of Orbe	هذه المادة لإصدار أحدث من Orbe
+this takes one number	يأخذ هذا عددًا واحدًا
+this takes three numbers	يأخذ هذا ثلاثة أعداد
+this text is not closed	هذا النص غير مغلق
 under	أقل من
 unknown escape	تسلسل هروب غير معروف
 unterminated string	نص غير مغلق
 wrong arguments	وسائط غير صحيحة
 yes	نعم
 yes, once	نعم، مرة واحدة
+{} animations	{} من الحركات
 {} has no script yet	{} ليس لديه سكربت بعد
 {} is not defined	{} غير معرَّف
 {} is not in the project	{} غير موجود في المشروع
+{} items	{} من العناصر
 {} nodes picked: a change reaches all that have it	{} عقد محددة: يصل التغيير إلى كل ما يملك الخاصية
 {}: the file is too large	{}: الملف كبير جدًا

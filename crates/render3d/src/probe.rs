@@ -639,7 +639,7 @@ impl Sum {
         }
     }
 
-    fn object(&mut self, o: &Object) {
+    fn object(&mut self, o: &Object, time: f32) {
         // What turns to the camera is told by its place alone, as the camera is not in the sum.
         match o.facing {
             Some(_) => self.floats(components(o.world.transform_point(Vec3::ZERO))),
@@ -661,6 +661,19 @@ impl Sum {
         ]
         .hash(&mut self.0);
         self.floats(normal.map(|(_, strength)| *strength));
+        if let Some(coat) = o.skin.coat.as_deref() {
+            (Arc::as_ptr(&coat.paint) as usize).hash(&mut self.0);
+            self.floats(coat.values.all().iter().flatten().copied());
+            coat.pictures
+                .each_ref()
+                .map(|p| of(p.as_ref()))
+                .hash(&mut self.0);
+            self.floats([coat.left]);
+            // One that is always on the move is looked at again each time.
+            if coat.paint.is_alive() {
+                self.floats([time]);
+            }
+        }
         // Some shapes are made anew for every picture, so a mesh is told by some of its corners.
         let corners = o.mesh.positions();
         (corners.len(), o.mesh.indices().len()).hash(&mut self.0);
@@ -685,7 +698,7 @@ fn content_of(scene: &Scene3d) -> u64 {
     let mut sum = Sum::new();
     for object in &scene.objects {
         if object.skin.blend == Blend::Opaque {
-            sum.object(object);
+            sum.object(object, scene.time);
             object.showing.hash(&mut sum.0);
         }
     }

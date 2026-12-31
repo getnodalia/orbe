@@ -22,7 +22,7 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, field_fill};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Vec2, Vec3};
-use orbe_render3d::{is_model_path, LENDERS};
+use orbe_render3d::{is_model_path, LENDERS, PAINT, PAINT_VALUES};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 
@@ -335,6 +335,34 @@ fn probe_sections() -> Vec<Section> {
             ],
         },
     ]
+}
+
+/// The paint over what a node draws in space.
+fn paint_section() -> Section {
+    Section {
+        title: "Custom material",
+        specs: vec![spec(PAINT, "File", Field::File(Sort::Paint), none())],
+    }
+}
+
+/// Whether nodes of `kind` draw something in space that a paint can go over.
+pub(crate) fn takes_paint(kind: &str) -> bool {
+    matches!(
+        kind,
+        "CSGBox3D"
+            | "CSGSphere3D"
+            | "CSGCylinder3D"
+            | "CSGTorus3D"
+            | "CSGPolygon3D"
+            | "CSGMesh3D"
+            | "GridMap"
+            | "MeshInstance3D"
+            | "SoftBody3D"
+            | "Sprite3D"
+            | "AnimatedSprite3D"
+            | "GPUParticles3D"
+            | "CPUParticles3D"
+    )
 }
 
 /// The settings of a picture standing in space.
@@ -1181,6 +1209,13 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             )],
         });
     }
+    if takes_paint(kind) {
+        // Before what it takes the place of.
+        let material = out.iter().position(|s| s.title == "Material");
+        let sprite = out.iter().position(|s| s.title == "Sprite");
+        let at = material.or(sprite.map(|i| i + 1)).unwrap_or(out.len());
+        out.insert(at, paint_section());
+    }
     out
 }
 
@@ -1620,10 +1655,16 @@ pub fn known(kind: &str, root: bool) -> Vec<&'static str> {
         .iter()
         .chain(generic_sections(kind, root).iter())
         .flat_map(|s| s.specs.iter().flat_map(Spec::keys))
+        // What is set of a paint is edited under it.
+        .flat_map(|key| {
+            [key]
+                .into_iter()
+                .chain((key == PAINT).then_some(PAINT_VALUES))
+        })
         .collect()
 }
 
-fn number(v: &Variant) -> Option<f64> {
+pub(crate) fn number(v: &Variant) -> Option<f64> {
     match v {
         Variant::Float(f) if f.is_finite() => Some(*f),
         Variant::Int(i) => Some(*i as f64),
@@ -1713,10 +1754,10 @@ impl Field {
 /// What a drag changed: the new stored value, or nothing.
 type Edit = Option<Variant>;
 
-const LABEL_WIDTH: f32 = 106.0;
-const ROW_HEIGHT: f32 = 28.0;
-const FIELD_HEIGHT: f32 = 26.0;
-const RESET_WIDTH: f32 = 22.0;
+pub(crate) const LABEL_WIDTH: f32 = 106.0;
+pub(crate) const ROW_HEIGHT: f32 = 28.0;
+pub(crate) const FIELD_HEIGHT: f32 = 26.0;
+pub(crate) const RESET_WIDTH: f32 = 22.0;
 
 /// The field and default of the property `key` of a node of class `kind`.
 pub(crate) fn field_of(kind: &str, root: bool, key: &str) -> Option<(Field, Variant)> {
@@ -1817,6 +1858,8 @@ pub struct Names<'a> {
     pub strange: Vec<&'a str>,
     /// The other picked nodes, which get the changes too.
     pub others: Vec<Handle<Node>>,
+    /// The paint it wears.
+    pub paint: Option<&'a orbe_paint::Paint>,
     /// The project's files, once the scene is in one.
     pub project: Option<Project<'a>>,
 }
@@ -1853,6 +1896,9 @@ pub fn show(
                     (salt, names, &others),
                     actions,
                 );
+            }
+            if section.specs.iter().any(|s| s.key == PAINT) {
+                crate::coats::show(ui, look, (own, tree), h, names, salt, actions);
             }
             ui.add_space(4.0);
         }
@@ -2311,7 +2357,7 @@ fn relisted(items: &[Variant], i: usize, chose: String) -> Vec<Variant> {
 
 /// The widget of a field, drawn in `rect`. Returns the edit and whether a drag or a typed entry
 /// just ended.
-fn editor(
+pub(crate) fn editor(
     ui: &mut Ui,
     look: &Look,
     spec: &Spec,
@@ -2674,7 +2720,7 @@ fn axes<const N: usize>(
 }
 
 /// Number boxes side by side, each with its letter.
-fn labelled_axes<const N: usize, const L: usize>(
+pub(crate) fn labelled_axes<const N: usize, const L: usize>(
     ui: &mut Ui,
     look: &Look,
     values: &mut [f64; N],
@@ -2997,7 +3043,7 @@ pub(crate) fn pick_one(
 }
 
 /// A row of a field's menu, with a check on the one in force.
-fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
+pub(crate) fn menu_line(ui: &mut Ui, look: &Look, name: &str, on: bool) -> egui::Response {
     let p = &look.palette;
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
     if response.hovered() || response.has_focus() {

@@ -326,6 +326,7 @@ impl Running {
         let list = build_draw_list_with(tree, &self.content.textures).magnified(w, h, density);
         if is_space(tree) {
             let mut scene = prepare_with(tree, &self.content.models, &self.orbit, false);
+            scene.time = self.game.time() as f32;
             let when = When::Playing(self.game.scene_number());
             self.probes.look(&mut scene, when);
             let subject = if list.items.is_empty() {

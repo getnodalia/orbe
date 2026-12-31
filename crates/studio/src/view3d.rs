@@ -4,7 +4,7 @@
 use orbe_core::Handle;
 use orbe_math::Vec3;
 pub use orbe_render3d::{face_camera, is_space, prepare, prepare_with, Orbit};
-use orbe_render3d::{pick, Camera3d, Scene3d};
+use orbe_render3d::{pick, Camera3d, Ray, Scene3d};
 use orbe_scene::Node;
 
 /// The node whose mesh is under the point `(u, v)` of a picture of the given `aspect` (see
@@ -16,9 +16,12 @@ pub fn node_at(
     v: f32,
     aspect: f32,
 ) -> Option<Handle<Node>> {
-    let ray = camera.ray(u, v, aspect)?;
-    let hit = pick(scene, &ray)?;
-    scene.objects.get(hit.object)?.source
+    node_under(scene, &camera.ray(u, v, aspect)?)
+}
+
+/// The node of the surface `ray` meets first.
+pub fn node_under(scene: &Scene3d, ray: &Ray) -> Option<Handle<Node>> {
+    scene.objects.get(pick(scene, ray)?.object)?.source
 }
 
 /// Most boxes drawn around the pieces of one node; with more, one goes around them all.

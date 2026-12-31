@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" 只能使用 uv、time、place、world、origin 和 normal
+"{}" already means something else	"{}" 已有其他含义
+"{}" cannot be changed here	"{}" 在这里不能更改
+"{}" is followed by brackets	"{}" 后面要跟括号
+"{}" is given something of another kind	"{}" 得到了其他类型的内容
+"{}" is given too many things or too few	"{}" 得到的内容过多或过少
+"{}" is new: write "let" before it	"{}" 是新的：请在前面写 "let"
+"{}" is not a number	"{}" 不是数
+"{}" is not expected here	这里不应出现 "{}"
+-1, 0 or 1	-1、0 或 1
+0 before the edge and 1 past it	边界前为 0，之后为 1
+0 seen from the front, 1 at the edges	正面看为 0，边缘为 1
 1 Shadow	1 个阴影
 1024 Shadows	1024 个阴影
 16 Shadows	16 个阴影
@@ -19,16 +31,24 @@
 A body or area comes into this area	物体或区域进入此区域
 A body or area leaves this area	物体或区域离开此区域
 A character that stands, walks, runs and jumps by itself, by how it moves	能根据移动自己站立、行走、奔跑和跳跃的角色
+A click writes it in the code	单击即可写入代码
+A colour	一种颜色
+A colour from its place in the rainbow	按彩虹中的位置取的颜色
+A colour that each node has in the inspector	每个节点在检查器中拥有的颜色
 A direction from four actions	四个动作中的一个方向
 A link of this text is clicked	点击此文本中的链接
+A material goes on something with a surface in 3D	材质要放在有三维表面的物体上
 A node	节点
 A node's shape	节点的形状
 A number at random between two	两个数之间的随机数
+A picture, read with grain(uv)	用 grain(uv) 读取的图片
 A program, in a zip	zip 中的程序
 A scene cannot hold itself	场景不能包含它自己
 A script can call	脚本可以调用
+A setting that each node has in the inspector	每个节点在检查器中拥有的设置
 A single program	单个程序
 A value arrives from another player	收到另一名玩家发来的值
+A value with a name	有名字的值
 ACES	ACES
 About {}	关于 {}
 Absolute	绝对
@@ -40,9 +60,11 @@ Add	添加
 Add Upward Velocity	添加向上速度
 Add Velocity	添加速度
 Add action	添加动作
+Add animation	添加动画
 Add autoload	添加自动加载
 Add bus	添加总线
 Add effect	添加效果
+Add item	添加项目
 Add key	添加关键帧
 Add node	添加节点
 Add property	添加属性
@@ -152,6 +174,7 @@ Bottom margin	下边距
 Bottom to Top	从下到上
 Bounce	弹跳
 Bounced light	反弹光
+Bounced off a surface	从表面反弹
 Bounces	反弹
 Boundary	边界
 Boundless ground	无限地面
@@ -165,6 +188,7 @@ Busy	忙碌
 Button Press	按钮按下
 Button Release	按钮释放
 By	依据
+By chance from 0 to 1, the same between whole numbers	0 到 1 的随机数，整数之间相同
 By hand	手动
 Call a function	调用函数
 Call a function later	稍后调用函数
@@ -197,6 +221,7 @@ Centered	居中
 Centred	居中
 Centred and expand	居中并扩展
 Change a property of a node	更改节点的属性
+Change a setting of the custom material of a node	更改节点自定义材质的设置
 Change the game's language	更改游戏语言
 Changes (1/s)	变化 (1/s)
 Character	角色
@@ -215,6 +240,7 @@ Clockwise	顺时针
 Clockwise and Counter Clockwise	顺时针和逆时针
 Close	关闭
 Closed	已关闭
+Clouds	云
 Collision	碰撞
 Colour	颜色
 Colour and size	颜色和大小
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	无法开始导出
 Counter Clockwise	逆时针
 Cover	覆盖
+Create	创建
 Create an animation to move the nodes beside this player	创建动画，使节点随此播放器一起移动
 Cross	十字
 Cross-fade (s)	交叉淡化（秒）
@@ -257,6 +284,7 @@ Curves	曲线
 Custom	自定义
 Custom Color	自定义颜色
 Custom Sky	自定义天空
+Custom material	自定义材质
 Cut	剪切
 Cut below	低于此值裁切
 Cut out	裁切
@@ -290,6 +318,7 @@ Disable Mesh LOD	禁用网格 LOD
 Disabled	已禁用
 Disabled (Fastest)	已禁用（最快）
 Discard	丢弃
+Dissolve	溶解
 Distance	距离
 Distortion	失真
 Do Nothing	不执行任何操作
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	拖动绘制，右键拖动旋
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖动以旋转，Shift + 拖动以平移，Ctrl + 拖动以选择，滚动以缩放
 Drags sideways	左右拖动
 Drags up and down	上下拖动
+Drawing	手绘
 Drive	激励
 Driven	驱动轮
 Dual Paraboloid	双抛物面
@@ -400,6 +430,7 @@ Forbidden	禁止
 Force Continuous	强制连续
 Force Hide	强制隐藏
 Force Show	强制显示
+Four numbers	四个数
 Fractional	小数
 Frame	帧
 Frames	帧
@@ -408,6 +439,8 @@ Frequency	频率
 Friction	摩擦
 From	从
 From -1 to 1 between two actions	两个动作之间从 -1 到 1
+From 0 to 1 as x goes from one to the other, gently	x 从一个到另一个时，平缓地从 0 到 1
+From one to the other	从一个到另一个
 From the bone	起始骨骼
 From, to	从，到
 Frozen	冻结
@@ -445,6 +478,7 @@ Groups	分组
 Grows	变大
 HCenter Wide	水平居中，宽
 Hair or tail	头发或尾巴
+Half a turn	半圈
 Half size	一半大小
 Hand or foot	手或脚
 Hears here	在此收听
@@ -459,11 +493,21 @@ Hide	隐藏
 High	高
 High pass	高通
 HingeJoint	HingeJoint
+Hologram	全息影像
 Horizontal Resize	水平调整大小
 Horizontal Split	水平分割
 Host a game that others can join	创建可供他人加入的游戏
+How far from zero	离零有多远
+How far one is from the other	两者之间的距离
+How far the nearest of some strewn points is, from 0 to 1	到散布点中最近一点的距离，0 到 1
+How far the surface goes from its place	表面离开原位的距离
+How long it is	长度
 How loud a bus is right now	总线此刻的响度
+How much both go the same way	两者同向的程度
+How much of a metal it is, from 0 to 1	金属程度，0 到 1
 How much of it	多少
+How much of it there is, from 0 to 1	有多少，0 到 1
+How rough it is, from 0 to 1	粗糙程度，0 到 1
 Hue turn	色相旋转
 Humanoid	人形
 I-Beam	工字形光标
@@ -500,6 +544,7 @@ It ends	结束时
 It flies	飞行时
 It goes quieter while that bus sounds.	那条总线发声时它会变轻。
 It never happens by itself: give it a condition or let it wait for the end.	它不会自行发生：请添加条件，或让它等到结束。
+Its colour	它的颜色
 Its shapes	自身形状
 Itself	自身
 Join the game of a host	加入某个主机的游戏
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	保持在内部
 Keeps shape	保持形状
 Keeps step	保持步伐
+Kept between two; between 0 and 1 when they are not given	限制在两者之间；未给出时在 0 到 1 之间
 Keyboard shortcuts	键盘快捷键
 Kind	类型
 Kinematic	运动学
 Landscape	横向
 Last frame	最后一帧
+Lava	熔岩
 Layer	图层
 Layers	图层
 Leave the network game	退出联网游戏
 Leaves a trail	留下拖尾
+Leaves in the wind	风中的树叶
 Left	左
 Left Hand	左手
 Left Wide	左侧，宽
@@ -643,6 +691,7 @@ No node matches	没有匹配的节点
 No variables here	此处没有变量
 Nodalia	Nodalia
 Node	节点
+Noise with finer noise in it, from 0 to 1	带有更细噪声的噪声，0 到 1
 None	无
 None (Fast)	无（快）
 None of its animations fit this model’s bones	其中没有动画适合此模型的骨骼
@@ -673,6 +722,7 @@ One floor down (Page Down)	下一层 (Page Down)
 One floor up (Page Up)	上一层 (Page Up)
 One of a script…	脚本中的值…
 One page for any browser	一个页面，任何浏览器都能打开
+One raised to the other	一个的另一个次幂
 One shot	单次
 One way	单向
 Only rows of numbers have curves	只有数值行才有曲线
@@ -845,6 +895,7 @@ Save the scene before renaming files	重命名文件前请先保存场景
 Save the scene before renaming or moving files	重命名或移动文件前请先保存场景
 Save the scene first, so the model has a project to go in	请先保存场景，以便模型有可以放入的项目
 Save the scene to see its project's files	保存场景后即可查看项目文件
+Saved	已保存
 Saved {}	已保存 {}
 Scale	缩放
 Scene	场景
@@ -861,6 +912,7 @@ Search	搜索
 Search (Ctrl+F)	搜索 (Ctrl+F)
 Search nodes	搜索节点
 Secondary Diagonal Resize	沿副对角线调整大小
+Seconds	秒
 Seconds since the game began	游戏开始后经过的秒数
 See-through	半透明
 Sees layers	可见图层
@@ -906,6 +958,7 @@ Smooth	平滑
 Smooth curve	平滑曲线
 Snap to the grid while dragging	拖动时对齐网格
 Soft body	软体
+Soft chance, from 0 to 1	柔和的随机，0 到 1
 Soft contact	柔和接触
 Soft edges	柔和边缘
 Softness	柔软度
@@ -983,36 +1036,58 @@ Text	文本
 Texture	纹理
 That file is not in the project	该文件不在项目中
 That name cannot be used	无法使用该名称
+The angle of a direction	方向的角度
+The angle that has this cosine	具有此余弦的角度
+The angle that has this sine	具有此正弦的角度
 The bus another one goes into	另一条总线送入的总线
+The cosine	余弦
 The engine calls	引擎调用
+The exponential	指数函数
 The export stopped	导出已停止
 The first game for another system downloads what it needs.	第一次为其他系统导出时，会下载所需的内容。
 The first thing between two points	两点之间的第一个相交
+The first when it holds, else the second	成立时取第一个，否则取第二个
 The function {} is written twice	函数 {} 被写了两次
 The game's language	游戏语言
+The greater	较大者
 The grid holds no more pieces	网格放不下更多部件
 The ground	地面
 The host is gone	主机已离开
 The layer holds no more tiles	该图层中已没有瓦片
+The lesser	较小者
+The light it gives off	它发出的光
 The main scene is outside the project	主场景在项目之外
+The material’s own	材质自带的
 The model's name cannot be used in a project	模型名称不能在项目中使用
+The natural logarithm	自然对数
 The navigation agent arrives	导航代理到达
+The nearest whole number	最近的整数
 The nodes inside a node	节点内部的节点
 The nodes of a group	分组中的节点
 The numbers of the other players	其他玩家的编号
 The picked nodes differ here	所选节点在此处不同
+The place in the mesh	在网格中的位置
+The place in the pictures	在图片中的位置
+The place in the world	在世界中的位置
 The player could not be downloaded: {}	无法下载播放器：{}
 The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已损坏，请重试
 The project file keeps its name	项目文件保留其名称
 The project file stays where it is	项目文件保持原位
 The project has no files of this kind	项目中没有此类文件
+The same way, of length one	同一方向，长度为一
 The scene	场景
+The sine	正弦
+The square root	平方根
+The tangent	正切
 The text of this field changes	此字段的文本发生了变化
 The tile sheet is not loaded	瓦片集未加载
 The tile sheet is smaller than one tile	瓦片集小于一个瓦片
 The tile sheet is too large to show	瓦片集太大，无法显示
+The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整个游戏都在一个文件里；玩游戏不需要 Orbe。
+The whole number above	上方的整数
+The whole number below	下方的整数
 The words of a key for a number of things	按数量取键的文字
 The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
@@ -1028,6 +1103,8 @@ This button is switched	此按钮已切换
 This folder has more files than are shown	此文件夹中的文件多于显示的数量
 This folder has no project with a main scene	此文件夹中没有带主场景的项目
 This game has joined the host	本游戏已加入主机
+This mesh has nothing to make solid	此网格没有可变为实体的内容
+This mesh is too detailed to make solid	此网格过于精细，无法变为实体
 This node	此节点
 This node is in no group	此节点不属于任何分组
 This player's number	本玩家的编号
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	此脚本来自其�
 This slider or bar changes	此滑块或进度条发生变化
 This timer runs out	此计时器到时
 This version of Orbe has no player for that system	此版本的 Orbe 没有适用于该系统的播放器
+Three numbers	三个数
 Thumbnails	缩略图
 Tile	瓦片
 Tile Fit	适应瓦片
@@ -1063,6 +1141,7 @@ Top to Bottom	从上到下
 Torque	扭矩
 Touch button	触摸按钮
 TouchScreen Only	仅触摸屏
+Towards the eye	朝向眼睛
 Trail	拖尾
 Trail time (s)	拖尾时长（秒）
 Trails	轨迹
@@ -1079,12 +1158,14 @@ Turbulence	湍流
 Turn a node to face a point	让节点朝向某个点
 Turn the piece (T)	旋转部件 (T)
 Turned (°)	倾斜 (°)
+Turned about the origin	绕原点旋转
 Turns from	从…转向
 Turns it too	同时转向
 Turns like it	随其转动
 Turns to	转向…
 Turns with the path	随路径转动
 Twist	扭转
+Two numbers	两个数
 Uncontrolled	不受控制
 Undo	撤销
 Unexpected character {}	意外字符 {}
@@ -1126,12 +1207,17 @@ Wait	等待
 Wait time	等待时间
 Walks	行走
 Watched	监视
+Water	水
 Way out	出口
 Web	网页
 Web page	网页
 Website	网站
 Weight centre	重心
 What is in a cell	单元格中的内容
+What is over the whole number	超出整数的部分
+What is square to both	与两者垂直的方向
+What it knows	它可用的值
+What it sets	它设置的内容
 What the game prints appears here	游戏输出的内容显示在这里
 Wheel	车轮
 When Moved (Fast)	移动时（快）
@@ -1140,6 +1226,7 @@ When Paused	暂停时
 When Touched	被触摸时
 When Visible	可见时
 When the node enters the game	节点进入游戏时
+Where the node is	节点所在的位置
 Where the pointer is	指针所在位置
 Whether a character stands on the floor	角色是否站在地面上
 Whether a sound is heard	声音是否在播放
@@ -1149,6 +1236,7 @@ Whether an action was just released	动作是否刚刚被释放
 Whether the game is paused	游戏是否已暂停
 Whether there is a node there	那里是否有节点
 Which node	哪个节点
+Which way the surface faces	表面朝向
 While playing, {}	播放时，{}
 Width	宽度
 Width Controls Height	宽度决定高度
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Z 轴
 Zero	零
 Zoom	缩放
+a "{}" is missing	缺少 "{}"
+a colour is written like color("{}")	颜色写作 color("{}")
 a function name	函数名
 a loop variable	循环变量
 a name after `.`	`.` 后面的名称
 a node that is gone	已不存在的节点
+a paint begins with "{}"	材质以 "{}" 开头
+a paint has {} pictures at most	一个材质最多有 {} 张图片
+a paint has {} settings at most	一个材质最多有 {} 个设置
 a parameter name	参数名
+a picture is named between quotes	图片名写在引号中
+a range goes from less to more	范围要从小到大
+a setting begins with a value that is the same everywhere	设置以处处相同的值开始
 a variable name	变量名
 animation	动画
 bad number	无效数字
@@ -1198,18 +1294,34 @@ nested too deeply	嵌套过深
 no	否
 nodes	节点
 notes	注释
+nothing is called "{}"	没有名为 "{}" 的内容
 over	大于
 script is too large	脚本太大
 script ran too long	脚本运行时间过长
 string literal is too long	字符串字面量太长
+the line ends too soon	这一行结束得太早
+the paint does too much	材质做的事太多
+the paint is too long	材质太长
+there is no ".{}" in this	这里没有 ".{}"
+there is no function called "{}"	没有名为 "{}" 的函数
+these have a different count of numbers: {}	这些的数字个数不同：{}
+this goes too deep	嵌套太深
+this needs a yes or a no and not numbers	这里需要是或否，而不是数
+this needs numbers and not a yes or a no	这里需要数，而不是是或否
+this paint is for a newer version of Orbe	此材质适用于更新版本的 Orbe
+this takes one number	这里接受一个数
+this takes three numbers	这里接受三个数
+this text is not closed	这段文字没有结束
 under	小于
 unknown escape	未知的转义序列
 unterminated string	字符串未闭合
 wrong arguments	参数错误
 yes	是
 yes, once	是，一次
+{} animations	{} 个动画
 {} has no script yet	{} 还没有脚本
 {} is not defined	{} 未定义
 {} is not in the project	{} 不在项目中
+{} items	{} 个项目
 {} nodes picked: a change reaches all that have it	已选择 {} 个节点：更改会应用到所有具有该属性的节点
 {}: the file is too large	{}：文件太大

@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" kan bare bruke uv, time, place, world, origin og normal
+"{}" already means something else	"{}" betyr allerede noe annet
+"{}" cannot be changed here	"{}" kan ikke endres her
+"{}" is followed by brackets	"{}" følges av parenteser
+"{}" is given something of another kind	"{}" får noe av et annet slag
+"{}" is given too many things or too few	"{}" får for mange eller for få ting
+"{}" is new: write "let" before it	"{}" er nytt: skriv "let" foran
+"{}" is not a number	"{}" er ikke et tall
+"{}" is not expected here	"{}" ventes ikke her
+-1, 0 or 1	-1, 0 eller 1
+0 before the edge and 1 past it	0 før kanten og 1 etter den
+0 seen from the front, 1 at the edges	0 sett forfra, 1 ved kantene
 1 Shadow	1 skygge
 1024 Shadows	1024 skygger
 16 Shadows	16 skygger
@@ -19,16 +31,24 @@
 A body or area comes into this area	Et legeme eller område kommer inn i dette området
 A body or area leaves this area	Et legeme eller område forlater dette området
 A character that stands, walks, runs and jumps by itself, by how it moves	En figur som selv står, går, løper og hopper etter hvordan den beveger seg
+A click writes it in the code	Et klikk skriver det i koden
+A colour	En farge
+A colour from its place in the rainbow	En farge etter plassen i regnbuen
+A colour that each node has in the inspector	En farge hver node har i inspektøren
 A direction from four actions	En retning fra fire handlinger
 A link of this text is clicked	En lenke i denne teksten klikkes
+A material goes on something with a surface in 3D	Et materiale legges på noe med en overflate i 3D
 A node	En node
 A node's shape	Formen til en node
 A number at random between two	Et tilfeldig tall mellom to
+A picture, read with grain(uv)	Et bilde, leses med grain(uv)
 A program, in a zip	Et program i en zip
 A scene cannot hold itself	En scene kan ikke inneholde seg selv
 A script can call	Et skript kan kalle
+A setting that each node has in the inspector	En innstilling hver node har i inspektøren
 A single program	Ett enkelt program
 A value arrives from another player	En verdi kommer fra en annen spiller
+A value with a name	En verdi med navn
 ACES	ACES
 About {}	Om {}
 Absolute	Absolutt
@@ -40,9 +60,11 @@ Add	Legg til
 Add Upward Velocity	Legg til oppadgående fart
 Add Velocity	Legg til fart
 Add action	Legg til handling
+Add animation	Legg til animasjon
 Add autoload	Legg til autoload
 Add bus	Legg til buss
 Add effect	Legg til effekt
+Add item	Legg til element
 Add key	Legg til nøkkel
 Add node	Legg til node
 Add property	Legg til egenskap
@@ -152,6 +174,7 @@ Bottom margin	Nedre marg
 Bottom to Top	Nedenfra og opp
 Bounce	Sprett
 Bounced light	Kastet lys
+Bounced off a surface	Kastet tilbake fra en overflate
 Bounces	Spretter
 Boundary	Grense
 Boundless ground	Grenseløs bakke
@@ -165,6 +188,7 @@ Busy	Opptatt
 Button Press	Knapp trykket
 Button Release	Knapp sluppet
 By	Etter
+By chance from 0 to 1, the same between whole numbers	Tilfeldig fra 0 til 1, likt mellom heltall
 By hand	For hånd
 Call a function	Kall en funksjon
 Call a function later	Kall en funksjon senere
@@ -197,6 +221,7 @@ Centered	Sentrert
 Centred	Sentrert
 Centred and expand	Sentrert og utvid
 Change a property of a node	Endre en egenskap for en node
+Change a setting of the custom material of a node	Endre en innstilling i det egne materialet til en node
 Change the game's language	Bytt spillets språk
 Changes (1/s)	Endringer (1/s)
 Character	Tegn
@@ -215,6 +240,7 @@ Clockwise	Med klokken
 Clockwise and Counter Clockwise	Med og mot klokken
 Close	Lukk
 Closed	Lukket
+Clouds	Skyer
 Collision	Kollisjon
 Colour	Farge
 Colour and size	Farge og størrelse
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Kunne ikke starte eksporten
 Counter Clockwise	Mot klokken
 Cover	Dekk
+Create	Opprett
 Create an animation to move the nodes beside this player	Lag en animasjon for å flytte nodene ved siden av denne spilleren
 Cross	Kors
 Cross-fade (s)	Overtoning (s)
@@ -257,6 +284,7 @@ Curves	Kurver
 Custom	Egendefinert
 Custom Color	Egendefinert farge
 Custom Sky	Egendefinert himmel
+Custom material	Eget materiale
 Cut	Klipp ut
 Cut below	Kutt under
 Cut out	Utskåret
@@ -290,6 +318,7 @@ Disable Mesh LOD	Deaktiver mesh-LOD
 Disabled	Deaktivert
 Disabled (Fastest)	Deaktivert (raskest)
 Discard	Forkast
+Dissolve	Oppløsning
 Distance	Avstand
 Distortion	Forvrengning
 Do Nothing	Gjør ingenting
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
+Drawing	Tegning
 Drive	Overstyring
 Driven	Drevet
 Dual Paraboloid	Dual paraboloid
@@ -400,6 +430,7 @@ Forbidden	Forbudt
 Force Continuous	Tving kontinuerlig
 Force Hide	Tving skjul
 Force Show	Tving vis
+Four numbers	Fire tall
 Fractional	Brøkdel
 Frame	Ramme
 Frames	Rammer
@@ -408,6 +439,8 @@ Frequency	Frekvens
 Friction	Friksjon
 From	Fra
 From -1 to 1 between two actions	Fra -1 til 1 mellom to handlinger
+From 0 to 1 as x goes from one to the other, gently	Mykt fra 0 til 1 mens x går fra den ene til den andre
+From one to the other	Fra den ene til den andre
 From the bone	Fra beinet
 From, to	Fra, til
 Frozen	Frosset
@@ -445,6 +478,7 @@ Groups	Grupper
 Grows	Vokser
 HCenter Wide	Midten bred horisontalt
 Hair or tail	Hår eller hale
+Half a turn	En halv omdreining
 Half size	Halv størrelse
 Hand or foot	Hånd eller fot
 Hears here	Hører herfra
@@ -459,11 +493,21 @@ Hide	Skjul
 High	Høy
 High pass	Høypass
 HingeJoint	HingeJoint
+Hologram	Hologram
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+How far from zero	Hvor langt fra null
+How far one is from the other	Hvor langt den ene er fra den andre
+How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
+How far the surface goes from its place	Hvor langt overflaten går fra sin plass
+How long it is	Hvor lang den er
 How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
+How much both go the same way	Hvor mye begge peker samme vei
+How much of a metal it is, from 0 to 1	Hvor mye metall det er, fra 0 til 1
 How much of it	Hvor mye
+How much of it there is, from 0 to 1	Hvor mye det er av den, fra 0 til 1
+How rough it is, from 0 to 1	Hvor ru den er, fra 0 til 1
 Hue turn	Fargetonedreining
 Humanoid	Humanoid
 I-Beam	I-stråle
@@ -500,6 +544,7 @@ It ends	Den slutter
 It flies	Den flyr
 It goes quieter while that bus sounds.	Den blir lavere mens den bussen lyder.
 It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
+Its colour	Fargen
 Its shapes	Dens former
 Itself	Seg selv
 Join the game of a host	Bli med i spillet til en vert
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Holder det inne
 Keeps shape	Holder formen
 Keeps step	Holder takten
+Kept between two; between 0 and 1 when they are not given	Holdt mellom to; mellom 0 og 1 når de ikke er gitt
 Keyboard shortcuts	Tastatursnarveier
 Kind	Type
 Kinematic	Kinematisk
 Landscape	Liggende
 Last frame	Siste ramme
+Lava	Lava
 Layer	Lag
 Layers	Lag
 Leave the network game	Forlat nettverksspillet
 Leaves a trail	Etterlater et spor
+Leaves in the wind	Blader i vinden
 Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
@@ -643,6 +691,7 @@ No node matches	Ingen node passer
 No variables here	Ingen variabler her
 Nodalia	Nodalia
 Node	Node
+Noise with finer noise in it, from 0 to 1	Støy med finere støy i, fra 0 til 1
 None	Ingen
 None (Fast)	Ingen (rask)
 None of its animations fit this model’s bones	Ingen av animasjonene passer til knoklene i denne modellen
@@ -673,6 +722,7 @@ One floor down (Page Down)	En etasje ned (Page Down)
 One floor up (Page Up)	En etasje opp (Page Up)
 One of a script…	En verdi fra et skript…
 One page for any browser	Én side for alle nettlesere
+One raised to the other	Den ene opphøyd i den andre
 One shot	Enkeltskudd
 One way	Enveis
 Only rows of numbers have curves	Bare rader med tall har kurver
@@ -845,6 +895,7 @@ Save the scene before renaming files	Lagre scenen før du gir filer nytt navn
 Save the scene before renaming or moving files	Lagre scenen før du gir nytt navn til eller flytter filer
 Save the scene first, so the model has a project to go in	Lagre scenen først, slik at modellen har et prosjekt å havne i
 Save the scene to see its project's files	Lagre scenen for å se prosjektets filer
+Saved	Lagret
 Saved {}	{} lagret
 Scale	Skala
 Scene	Scene
@@ -861,6 +912,7 @@ Search	Søk
 Search (Ctrl+F)	Søk (Ctrl+F)
 Search nodes	Søk etter noder
 Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
+Seconds	Sekunder
 Seconds since the game began	Sekunder siden spillet startet
 See-through	Gjennomsiktig
 Sees layers	Ser lagene
@@ -906,6 +958,7 @@ Smooth	Jevn
 Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
 Soft body	Mykt legeme
+Soft chance, from 0 to 1	Myk tilfeldighet, fra 0 til 1
 Soft contact	Myk kontakt
 Soft edges	Myke kanter
 Softness	Mykhet
@@ -983,36 +1036,58 @@ Text	Tekst
 Texture	Tekstur
 That file is not in the project	Den filen finnes ikke i prosjektet
 That name cannot be used	Det navnet kan ikke brukes
+The angle of a direction	Vinkelen til en retning
+The angle that has this cosine	Vinkelen med denne cosinusen
+The angle that has this sine	Vinkelen med denne sinusen
 The bus another one goes into	Bussen en annen går inn i
+The cosine	Cosinus
 The engine calls	Motoren kaller
+The exponential	Eksponentialfunksjonen
 The export stopped	Eksporten stoppet
 The first game for another system downloads what it needs.	Det første spillet for et annet system laster ned det det trenger.
 The first thing between two points	Det første mellom to punkter
+The first when it holds, else the second	Den første når det stemmer, ellers den andre
 The function {} is written twice	Funksjonen {} er skrevet to ganger
 The game's language	Spillets språk
+The greater	Den største
 The grid holds no more pieces	Rutenettet har ikke plass til flere brikker
 The ground	Bakken
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
+The lesser	Den minste
+The light it gives off	Lyset den gir fra seg
 The main scene is outside the project	Hovedscenen er utenfor prosjektet
+The material’s own	Materialets eget
 The model's name cannot be used in a project	Modellens navn kan ikke brukes i et prosjekt
+The natural logarithm	Den naturlige logaritmen
 The navigation agent arrives	Navigasjonsagenten ankommer
+The nearest whole number	Det nærmeste heltallet
 The nodes inside a node	Nodene inne i en node
 The nodes of a group	Nodene i en gruppe
 The numbers of the other players	Numrene til de andre spillerne
 The picked nodes differ here	De valgte nodene er ulike her
+The place in the mesh	Stedet i nettet
+The place in the pictures	Stedet i bildene
+The place in the world	Stedet i verden
 The player could not be downloaded: {}	Spilleren kunne ikke lastes ned: {}
 The player is missing: {}	Spilleren mangler: {}
 The player that arrived is damaged; try again	Spilleren kom skadet frem; prøv igjen
 The project file keeps its name	Prosjektfilen beholder navnet sitt
 The project file stays where it is	Prosjektfilen blir værende der den er
 The project has no files of this kind	Prosjektet har ingen filer av denne typen
+The same way, of length one	Samme retning med lengde én
 The scene	Scenen
+The sine	Sinus
+The square root	Kvadratroten
+The tangent	Tangens
 The text of this field changes	Teksten i dette feltet endres
 The tile sheet is not loaded	Flisarket er ikke lastet
 The tile sheet is smaller than one tile	Flisarket er mindre enn én flis
 The tile sheet is too large to show	Flisarket er for stort til å vises
+The way it faces	Hvilken vei den vender
 The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i én fil; ingen trenger Orbe for å spille det.
+The whole number above	Heltallet over
+The whole number below	Heltallet under
 The words of a key for a number of things	Ordene til en nøkkel etter antall
 The words of a key in the game's language	Ordene for en nøkkel på spillets språk
 Theme	Tema
@@ -1028,6 +1103,8 @@ This button is switched	Denne knappen er slått
 This folder has more files than are shown	Denne mappen har flere filer enn det som vises
 This folder has no project with a main scene	Denne mappen har ikke noe prosjekt med en hovedscene
 This game has joined the host	Dette spillet har koblet seg til verten
+This mesh has nothing to make solid	Dette nettet har ingenting å gjøre fast
+This mesh is too detailed to make solid	Dette nettet er for detaljert til å gjøres fast
 This node	Denne noden
 This node is in no group	Denne noden er i ingen gruppe
 This player's number	Nummeret til denne spilleren
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Dette skriptet komme
 This slider or bar changes	Denne skyveknappen eller linjen endres
 This timer runs out	Denne tidtakeren går ut
 This version of Orbe has no player for that system	Denne versjonen av Orbe har ingen spiller for det systemet
+Three numbers	Tre tall
 Thumbnails	Miniatyrbilder
 Tile	Flis
 Tile Fit	Tilpass flis
@@ -1063,6 +1141,7 @@ Top to Bottom	Topp til bunn
 Torque	Dreiemoment
 Touch button	Berøringsknapp
 TouchScreen Only	Bare berøringsskjerm
+Towards the eye	Mot øyet
 Trail	Spor
 Trail time (s)	Sportid (s)
 Trails	Spor
@@ -1079,12 +1158,14 @@ Turbulence	Turbulens
 Turn a node to face a point	Vri en node mot et punkt
 Turn the piece (T)	Drei brikken (T)
 Turned (°)	Dreid (°)
+Turned about the origin	Dreid om origo
 Turns from	Snur fra
 Turns it too	Dreier også
 Turns like it	Snur som den
 Turns to	Snur til
 Turns with the path	Snur med stien
 Twist	Vri
+Two numbers	To tall
 Uncontrolled	Ukontrollert
 Undo	Angre
 Unexpected character {}	Uventet tegn {}
@@ -1126,12 +1207,17 @@ Wait	Vent
 Wait time	Ventetid
 Walks	Går
 Watched	Overvåket
+Water	Vann
 Way out	Utgang
 Web	Nett
 Web page	Nettside
 Website	Nettsted
 Weight centre	Tyngdepunkt
 What is in a cell	Hva som er i en celle
+What is over the whole number	Det som er over heltallet
+What is square to both	Det som står vinkelrett på begge
+What it knows	Hva det kjenner
+What it sets	Hva det setter
 What the game prints appears here	Det spillet skriver ut vises her
 Wheel	Hjul
 When Moved (Fast)	Ved flytting (rask)
@@ -1140,6 +1226,7 @@ When Paused	Når satt på pause
 When Touched	Når berørt
 When Visible	Når synlig
 When the node enters the game	Når noden kommer inn i spillet
+Where the node is	Hvor noden er
 Where the pointer is	Der pekeren er
 Whether a character stands on the floor	Om en karakter står på gulvet
 Whether a sound is heard	Om en lyd høres
@@ -1149,6 +1236,7 @@ Whether an action was just released	Om en handling nettopp ble sluppet
 Whether the game is paused	Om spillet er satt på pause
 Whether there is a node there	Om det finnes en node der
 Which node	Hvilken node
+Which way the surface faces	Hvilken vei overflaten vender
 While playing, {}	Mens det spilles av, {}
 Width	Bredde
 Width Controls Height	Bredde styrer høyde
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-akse
 Zero	Null
 Zoom	Zoom
+a "{}" is missing	det mangler en "{}"
+a colour is written like color("{}")	en farge skrives som color("{}")
 a function name	et funksjonsnavn
 a loop variable	en løkkevariabel
 a name after `.`	et navn etter `.`
 a node that is gone	en node som er borte
+a paint begins with "{}"	et materiale begynner med "{}"
+a paint has {} pictures at most	et materiale har høyst {} bilder
+a paint has {} settings at most	et materiale har høyst {} innstillinger
 a parameter name	et parameternavn
+a picture is named between quotes	et bilde nevnes i anførselstegn
+a range goes from less to more	et område går fra mindre til mer
+a setting begins with a value that is the same everywhere	en innstilling begynner med en verdi som er lik overalt
 a variable name	et variabelnavn
 animation	animasjon
 bad number	ugyldig tall
@@ -1198,18 +1294,34 @@ nested too deeply	for dypt nøstet
 no	nei
 nodes	noder
 notes	notater
+nothing is called "{}"	ingenting heter "{}"
 over	over
 script is too large	skriptet er for stort
 script ran too long	Skriptet kjørte for lenge
 string literal is too long	strengliteralen er for lang
+the line ends too soon	linjen slutter for tidlig
+the paint does too much	materialet gjør for mye
+the paint is too long	materialet er for langt
+there is no ".{}" in this	det er ingen ".{}" i dette
+there is no function called "{}"	ingen funksjon heter "{}"
+these have a different count of numbers: {}	disse har ulikt antall tall: {}
+this goes too deep	dette går for dypt
+this needs a yes or a no and not numbers	her trengs et ja eller nei og ikke tall
+this needs numbers and not a yes or a no	her trengs tall og ikke et ja eller nei
+this paint is for a newer version of Orbe	dette materialet er for en nyere versjon av Orbe
+this takes one number	dette tar ett tall
+this takes three numbers	dette tar tre tall
+this text is not closed	denne teksten er ikke lukket
 under	under
 unknown escape	ukjent escape-sekvens
 unterminated string	streng uten avslutning
 wrong arguments	Feil argumenter
 yes	ja
 yes, once	ja, én gang
+{} animations	{} animasjoner
 {} has no script yet	{} har ikke et skript ennå
 {} is not defined	{} er ikke definert
 {} is not in the project	{} er ikke i prosjektet
+{} items	{} elementer
 {} nodes picked: a change reaches all that have it	{} noder valgt: en endring når alle som har egenskapen
 {}: the file is too large	{}: filen er for stor

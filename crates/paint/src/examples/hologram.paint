@@ -1,0 +1,18 @@
+orbe_paint 1
+
+# Light in the air, with lines that climb.
+param tint = color("#4fd6ff")
+param lines = 40 from 1 to 200
+param speed = 1.5 from 0 to 10
+param strength = 1.5 from 0 to 8
+
+let band = smooth(0.35, 0.65, abs(fract(world.y * lines * 0.5 - time * speed) - 0.5) * 2)
+let sweep = smooth(0.92, 1, fract(world.y * 0.5 - time * 0.3))
+let flicker = 0.9 + 0.1 * random(vec3(floor(time * 18), 0, 0))
+let edge = fresnel(2)
+
+color = vec3(0, 0, 0)
+roughness = 1
+metallic = 0
+glow = tint * strength * flicker * (edge + band * 0.35 + sweep)
+alpha = clamp(edge + band * 0.25 + sweep * 0.5 + 0.06)

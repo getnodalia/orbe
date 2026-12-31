@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" может использовать только uv, time, place, world, origin и normal
+"{}" already means something else	"{}" уже означает что-то другое
+"{}" cannot be changed here	"{}" здесь нельзя изменить
+"{}" is followed by brackets	после "{}" идут скобки
+"{}" is given something of another kind	"{}" получает что-то другого вида
+"{}" is given too many things or too few	"{}" получает слишком много или слишком мало
+"{}" is new: write "let" before it	"{}" — новое имя: напишите перед ним "let"
+"{}" is not a number	"{}" — не число
+"{}" is not expected here	"{}" здесь не ожидается
+-1, 0 or 1	-1, 0 или 1
+0 before the edge and 1 past it	0 до границы и 1 после неё
+0 seen from the front, 1 at the edges	0 при взгляде спереди, 1 по краям
 1 Shadow	1 тень
 1024 Shadows	1024 тени
 16 Shadows	16 теней
@@ -19,16 +31,24 @@
 A body or area comes into this area	Тело или область входит в эту область
 A body or area leaves this area	Тело или область выходит из этой области
 A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, который сам стоит, ходит, бегает и прыгает в зависимости от движения
+A click writes it in the code	Щелчок записывает это в код
+A colour	Цвет
+A colour from its place in the rainbow	Цвет по его месту в радуге
+A colour that each node has in the inspector	Цвет каждого узла в инспекторе
 A direction from four actions	Направление из четырёх действий
 A link of this text is clicked	Нажата ссылка в этом тексте
+A material goes on something with a surface in 3D	Материал кладут на то, у чего есть поверхность в 3D
 A node	Узел
 A node's shape	Форма узла
 A number at random between two	Случайное число между двумя значениями
+A picture, read with grain(uv)	Картинка, читается через grain(uv)
 A program, in a zip	Программа в zip
 A scene cannot hold itself	Сцена не может содержать саму себя
 A script can call	Скрипт может вызвать
+A setting that each node has in the inspector	Настройка каждого узла в инспекторе
 A single program	Одна программа
 A value arrives from another player	Приходит значение от другого игрока
+A value with a name	Значение с именем
 ACES	ACES
 About {}	О программе {}
 Absolute	Абсолютный
@@ -40,9 +60,11 @@ Add	Добавить
 Add Upward Velocity	Добавить восходящую скорость
 Add Velocity	Добавить скорость
 Add action	Добавить действие
+Add animation	Добавить анимацию
 Add autoload	Добавить автозагрузку
 Add bus	Добавить шину
 Add effect	Добавить эффект
+Add item	Добавить элемент
 Add key	Добавить ключ
 Add node	Добавить узел
 Add property	Добавить свойство
@@ -152,6 +174,7 @@ Bottom margin	Нижнее поле
 Bottom to Top	Снизу вверх
 Bounce	Отскок
 Bounced light	Отражённый свет
+Bounced off a surface	Отражённое от поверхности
 Bounces	Отскакивает
 Boundary	Граница
 Boundless ground	Бесконечная земля
@@ -165,6 +188,7 @@ Busy	Занят
 Button Press	Нажатие кнопки
 Button Release	Отпускание кнопки
 By	По значению
+By chance from 0 to 1, the same between whole numbers	Случайное от 0 до 1, одинаковое между целыми числами
 By hand	Вручную
 Call a function	Вызвать функцию
 Call a function later	Вызвать функцию позже
@@ -197,6 +221,7 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру и растянуть
 Change a property of a node	Изменить свойство узла
+Change a setting of the custom material of a node	Меняет настройку своего материала узла
 Change the game's language	Сменить язык игры
 Changes (1/s)	Изменения (1/с)
 Character	Персонаж
@@ -215,6 +240,7 @@ Clockwise	По часовой стрелке
 Clockwise and Counter Clockwise	По часовой и против часовой стрелки
 Close	Закрыть
 Closed	Закрыто
+Clouds	Облака
 Collision	Столкновение
 Colour	Цвет
 Colour and size	Цвет и размер
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Не удалось начать экспорт
 Counter Clockwise	Против часовой стрелки
 Cover	Заполнение
+Create	Создать
 Create an animation to move the nodes beside this player	Создать анимацию, которая перемещает узлы рядом с этим проигрывателем
 Cross	Крест
 Cross-fade (s)	Плавный переход (с)
@@ -257,6 +284,7 @@ Curves	Кривые
 Custom	Свой
 Custom Color	Свой цвет
 Custom Sky	Своё небо
+Custom material	Свой материал
 Cut	Вырезать
 Cut below	Вырезать ниже
 Cut out	Вырезано
@@ -290,6 +318,7 @@ Disable Mesh LOD	Отключить LOD сетки
 Disabled	Отключено
 Disabled (Fastest)	Отключено (самое быстрое)
 Discard	Отбросить
+Dissolve	Растворение
 Distance	Расстояние
 Distortion	Искажение
 Do Nothing	Ничего не делать
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы ри�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тяните, чтобы повернуть, с Shift — сдвинуть, с Ctrl — выбрать, колесо — масштаб
 Drags sideways	Перетаскивается по горизонтали
 Drags up and down	Перетаскивается вверх и вниз
+Drawing	Рисунок
 Drive	Перегруз
 Driven	Ведущее
 Dual Paraboloid	Двойной параболоид
@@ -400,6 +430,7 @@ Forbidden	Запрещено
 Force Continuous	Принудительно непрерывно
 Force Hide	Принудительно скрыть
 Force Show	Принудительно показать
+Four numbers	Четыре числа
 Fractional	Дробный
 Frame	Кадр
 Frames	Кадры
@@ -408,6 +439,8 @@ Frequency	Частота
 Friction	Трение
 From	От
 From -1 to 1 between two actions	От -1 до 1 между двумя действиями
+From 0 to 1 as x goes from one to the other, gently	Плавно от 0 до 1, пока x идёт от одного к другому
+From one to the other	От одного к другому
 From the bone	От кости
 From, to	От, до
 Frozen	Заморожено
@@ -445,6 +478,7 @@ Groups	Группы
 Grows	Растёт
 HCenter Wide	Широко по центру по горизонтали
 Hair or tail	Волосы или хвост
+Half a turn	Пол-оборота
 Half size	Половина размера
 Hand or foot	Рука или нога
 Hears here	Слышит отсюда
@@ -459,11 +493,21 @@ Hide	Скрыть
 High	Высокий
 High pass	Верхние частоты
 HingeJoint	HingeJoint
+Hologram	Голограмма
 Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
 Host a game that others can join	Создать игру, к которой могут присоединиться другие
+How far from zero	Расстояние до нуля
+How far one is from the other	Расстояние между ними
+How far the nearest of some strewn points is, from 0 to 1	Расстояние до ближайшей из разбросанных точек, от 0 до 1
+How far the surface goes from its place	Насколько поверхность отходит от своего места
+How long it is	Длина
 How loud a bus is right now	Насколько громка шина сейчас
+How much both go the same way	Насколько оба направлены одинаково
+How much of a metal it is, from 0 to 1	Насколько это металл, от 0 до 1
 How much of it	Сколько
+How much of it there is, from 0 to 1	Сколько его, от 0 до 1
+How rough it is, from 0 to 1	Насколько он шероховат, от 0 до 1
 Hue turn	Сдвиг оттенка
 Humanoid	Гуманоид
 I-Beam	Текстовый курсор
@@ -500,6 +544,7 @@ It ends	Кончается
 It flies	Летит
 It goes quieter while that bus sounds.	Становится тише, пока звучит та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
+Its colour	Его цвет
 Its shapes	Его формы
 Itself	Себя
 Join the game of a host	Присоединиться к игре хоста
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Держит внутри
 Keeps shape	Держит форму
 Keeps step	Держит шаг
+Kept between two; between 0 and 1 when they are not given	В пределах двух границ; от 0 до 1, если они не заданы
 Keyboard shortcuts	Сочетания клавиш
 Kind	Вид
 Kinematic	Кинематический
 Landscape	Альбомная
 Last frame	Последний кадр
+Lava	Лава
 Layer	Слой
 Layers	Слои
 Leave the network game	Выйти из сетевой игры
 Leaves a trail	Оставляет след
+Leaves in the wind	Листья на ветру
 Left	Слева
 Left Hand	Левая рука
 Left Wide	Слева, широко
@@ -643,6 +691,7 @@ No node matches	Ни один узел не подходит
 No variables here	Здесь нет переменных
 Nodalia	Nodalia
 Node	Узел
+Noise with finer noise in it, from 0 to 1	Шум с более мелким шумом внутри, от 0 до 1
 None	Нет
 None (Fast)	Нет (быстро)
 None of its animations fit this model’s bones	Ни одна из его анимаций не подходит к костям этой модели
@@ -673,6 +722,7 @@ One floor down (Page Down)	На этаж ниже (Page Down)
 One floor up (Page Up)	На этаж выше (Page Up)
 One of a script…	Значение из скрипта…
 One page for any browser	Одна страница для любого браузера
+One raised to the other	Одно в степени другого
 One shot	Одиночный
 One way	Односторонний
 Only rows of numbers have curves	Кривые есть только у строк с числами
@@ -845,6 +895,7 @@ Save the scene before renaming files	Сохраните сцену перед п
 Save the scene before renaming or moving files	Сохраните сцену перед переименованием или перемещением файлов
 Save the scene first, so the model has a project to go in	Сначала сохраните сцену, чтобы у модели был проект, в который её можно поместить
 Save the scene to see its project's files	Сохраните сцену, чтобы увидеть файлы проекта
+Saved	Сохранено
 Saved {}	Сохранено: {}
 Scale	Масштаб
 Scene	Сцена
@@ -861,6 +912,7 @@ Search	Поиск
 Search (Ctrl+F)	Поиск (Ctrl+F)
 Search nodes	Поиск узлов
 Secondary Diagonal Resize	Изменение размера по побочной диагонали
+Seconds	Секунды
 Seconds since the game began	Секунд с начала игры
 See-through	Просвечивает
 Sees layers	Видит слои
@@ -906,6 +958,7 @@ Smooth	Гладкий
 Smooth curve	Плавная кривая
 Snap to the grid while dragging	Привязка к сетке при перетаскивании
 Soft body	Мягкое тело
+Soft chance, from 0 to 1	Мягкая случайность, от 0 до 1
 Soft contact	Мягкий контакт
 Soft edges	Мягкие края
 Softness	Мягкость
@@ -983,36 +1036,58 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Файл не входит в проект
 That name cannot be used	Это имя нельзя использовать
+The angle of a direction	Угол направления
+The angle that has this cosine	Угол с этим косинусом
+The angle that has this sine	Угол с этим синусом
 The bus another one goes into	Шина, в которую идёт другая
+The cosine	Косинус
 The engine calls	Движок вызывает
+The exponential	Экспонента
 The export stopped	Экспорт остановлен
 The first game for another system downloads what it needs.	Первая игра для другой системы загружает всё нужное.
 The first thing between two points	Первое, что встречается между двумя точками
+The first when it holds, else the second	Первое, если верно, иначе второе
 The function {} is written twice	Функция {} записана дважды
 The game's language	Язык игры
+The greater	Большее
 The grid holds no more pieces	В сетке больше нет места для деталей
 The ground	Земля
 The host is gone	Хоста больше нет
 The layer holds no more tiles	В слое больше нет тайлов
+The lesser	Меньшее
+The light it gives off	Свет, который он излучает
 The main scene is outside the project	Главная сцена находится вне проекта
+The material’s own	Собственная у материала
 The model's name cannot be used in a project	Имя модели нельзя использовать в проекте
+The natural logarithm	Натуральный логарифм
 The navigation agent arrives	Агент навигации прибывает
+The nearest whole number	Ближайшее целое число
 The nodes inside a node	Узлы внутри узла
 The nodes of a group	Узлы группы
 The numbers of the other players	Номера других игроков
 The picked nodes differ here	Выбранные узлы здесь различаются
+The place in the mesh	Место в сетке
+The place in the pictures	Место на картинках
+The place in the world	Место в мире
 The player could not be downloaded: {}	Не удалось загрузить проигрыватель: {}
 The player is missing: {}	Проигрыватель отсутствует: {}
 The player that arrived is damaged; try again	Проигрыватель пришёл повреждённым; попробуйте ещё раз
 The project file keeps its name	Файл проекта сохраняет своё имя
 The project file stays where it is	Файл проекта остаётся на месте
 The project has no files of this kind	В проекте нет файлов этого вида
+The same way, of length one	То же направление длиной один
 The scene	Сцена
+The sine	Синус
+The square root	Квадратный корень
+The tangent	Тангенс
 The text of this field changes	Текст этого поля меняется
 The tile sheet is not loaded	Набор тайлов не загружен
 The tile sheet is smaller than one tile	Набор тайлов меньше одного тайла
 The tile sheet is too large to show	Набор тайлов слишком велик для показа
+The way it faces	Куда он обращён
 The whole game goes in one file; nobody needs Orbe to play it.	Вся игра в одном файле; чтобы играть, Orbe не нужен.
+The whole number above	Целое число сверху
+The whole number below	Целое число снизу
 The words of a key for a number of things	Слова ключа для количества
 The words of a key in the game's language	Текст ключа на языке игры
 Theme	Тема
@@ -1028,6 +1103,8 @@ This button is switched	Эта кнопка переключена
 This folder has more files than are shown	В этой папке больше файлов, чем показано
 This folder has no project with a main scene	В этой папке нет проекта с главной сценой
 This game has joined the host	Эта игра присоединилась к хосту
+This mesh has nothing to make solid	В этой сетке нечего сделать твёрдым
+This mesh is too detailed to make solid	Эта сетка слишком подробна, чтобы сделать её твёрдой
 This node	Этот узел
 This node is in no group	Этот узел не входит ни в одну группу
 This player's number	Номер этого игрока
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Этот скрип�
 This slider or bar changes	Этот ползунок или полоса меняются
 This timer runs out	Этот таймер истекает
 This version of Orbe has no player for that system	В этой версии Orbe нет проигрывателя для этой системы
+Three numbers	Три числа
 Thumbnails	Миниатюры
 Tile	Тайл
 Tile Fit	Вписать тайл
@@ -1063,6 +1141,7 @@ Top to Bottom	Сверху вниз
 Torque	Крутящий момент
 Touch button	Сенсорная кнопка
 TouchScreen Only	Только сенсорный экран
+Towards the eye	В сторону глаза
 Trail	След
 Trail time (s)	Время следа (с)
 Trails	Следы
@@ -1079,12 +1158,14 @@ Turbulence	Турбулентность
 Turn a node to face a point	Повернуть узел лицом к точке
 Turn the piece (T)	Повернуть деталь (T)
 Turned (°)	Поворот (°)
+Turned about the origin	Повёрнуто вокруг начала координат
 Turns from	Поворачивает от
 Turns it too	И поворачивает
 Turns like it	Поворот как у него
 Turns to	Поворачивает к
 Turns with the path	Поворачивает вместе с путём
 Twist	Скручивание
+Two numbers	Два числа
 Uncontrolled	Не управляется
 Undo	Отменить
 Unexpected character {}	Неожиданный символ {}
@@ -1126,12 +1207,17 @@ Wait	Ждать
 Wait time	Время ожидания
 Walks	Идёт
 Watched	Наблюдаемые
+Water	Вода
 Way out	Выход
 Web	Веб
 Web page	Веб-страница
 Website	Сайт
 Weight centre	Центр масс
 What is in a cell	Что находится в ячейке
+What is over the whole number	Остаток сверх целого числа
+What is square to both	То, что перпендикулярно обоим
+What it knows	Что он знает
+What it sets	Что он задаёт
 What the game prints appears here	Здесь появляется то, что печатает игра
 Wheel	Колесо
 When Moved (Fast)	При перемещении (быстро)
@@ -1140,6 +1226,7 @@ When Paused	Когда на паузе
 When Touched	Когда касаются
 When Visible	Когда видим
 When the node enters the game	Когда узел входит в игру
+Where the node is	Где находится узел
 Where the pointer is	Там, где указатель
 Whether a character stands on the floor	Стоит ли персонаж на полу
 Whether a sound is heard	Слышен ли звук
@@ -1149,6 +1236,7 @@ Whether an action was just released	Только что ли отпущено д
 Whether the game is paused	Приостановлена ли игра
 Whether there is a node there	Есть ли там узел
 Which node	Какой узел
+Which way the surface faces	Куда обращена поверхность
 While playing, {}	Во время воспроизведения: {}
 Width	Ширина
 Width Controls Height	Ширина задаёт высоту
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Ось Z
 Zero	Ноль
 Zoom	Масштаб
+a "{}" is missing	не хватает "{}"
+a colour is written like color("{}")	цвет пишется так: color("{}")
 a function name	имя функции
 a loop variable	переменная цикла
 a name after `.`	имя после `.`
 a node that is gone	узел, которого больше нет
+a paint begins with "{}"	материал начинается с "{}"
+a paint has {} pictures at most	картинок в материале не больше {}
+a paint has {} settings at most	настроек в материале не больше {}
 a parameter name	имя параметра
+a picture is named between quotes	картинка называется в кавычках
+a range goes from less to more	диапазон идёт от меньшего к большему
+a setting begins with a value that is the same everywhere	настройка начинается со значения, одинакового везде
 a variable name	имя переменной
 animation	анимация
 bad number	неверное число
@@ -1198,18 +1294,34 @@ nested too deeply	слишком глубокая вложенность
 no	нет
 nodes	узлов
 notes	заметки
+nothing is called "{}"	ничего не называется "{}"
 over	больше
 script is too large	скрипт слишком большой
 script ran too long	Скрипт выполнялся слишком долго
 string literal is too long	строковый литерал слишком длинный
+the line ends too soon	строка кончается слишком рано
+the paint does too much	материал делает слишком много
+the paint is too long	материал слишком длинный
+there is no ".{}" in this	здесь нет ".{}"
+there is no function called "{}"	нет функции с именем "{}"
+these have a different count of numbers: {}	у них разное количество чисел: {}
+this goes too deep	слишком глубокая вложенность
+this needs a yes or a no and not numbers	здесь нужно да или нет, а не числа
+this needs numbers and not a yes or a no	здесь нужны числа, а не да или нет
+this paint is for a newer version of Orbe	этот материал для более новой версии Orbe
+this takes one number	здесь нужно одно число
+this takes three numbers	здесь нужны три числа
+this text is not closed	этот текст не закрыт
 under	меньше
 unknown escape	неизвестная escape-последовательность
 unterminated string	незавершённая строка
 wrong arguments	Неверные аргументы
 yes	да
 yes, once	да, один раз
+{} animations	Анимаций: {}
 {} has no script yet	у {} пока нет скрипта
 {} is not defined	{} не определено
 {} is not in the project	{} нет в проекте
+{} items	Элементов: {}
 {} nodes picked: a change reaches all that have it	Выбрано узлов: {}. Изменение получат все, у кого есть это свойство
 {}: the file is too large	{}: файл слишком большой

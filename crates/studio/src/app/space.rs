@@ -260,7 +260,7 @@ impl Studio {
         if let Some((_, objects, _)) = &mut self.space_scene {
             view3d::face_camera(objects, &camera);
         }
-        if let Some((file, true)) = self.file_over_view(ui, look, response) {
+        if let Some((file, true)) = self.file_over_view(ui, look, response, true) {
             let ray = ui.input(|i| i.pointer.interact_pos()).and_then(ray_at);
             if let Some(ray) = ray {
                 let scene = self.space_scene.as_ref().map(|(_, scene, _)| scene);
@@ -272,7 +272,12 @@ impl Studio {
                         *at = Vec3 { y: at.y, ..near };
                     }
                 }
-                actions.push(Action::PlaceFile(file, spot));
+                if super::files::Kind::of(&file, false) == super::files::Kind::Paint {
+                    let node = scene.and_then(|scene| view3d::node_under(scene, &ray));
+                    actions.extend(node.map(|node| Action::DropFile(file, node)));
+                } else {
+                    actions.push(Action::PlaceFile(file, spot));
+                }
             }
         }
         let Some((_, objects, guides)) = &self.space_scene else {

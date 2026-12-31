@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" yalnızca uv, time, place, world, origin ve normal kullanabilir
+"{}" already means something else	"{}" zaten başka bir anlama geliyor
+"{}" cannot be changed here	"{}" burada değiştirilemez
+"{}" is followed by brackets	"{}" sonrasında parantez gelir
+"{}" is given something of another kind	"{}" başka türden bir şey alıyor
+"{}" is given too many things or too few	"{}" çok fazla veya çok az şey alıyor
+"{}" is new: write "let" before it	"{}" yeni: önüne "let" yazın
+"{}" is not a number	"{}" bir sayı değil
+"{}" is not expected here	"{}" burada beklenmiyor
+-1, 0 or 1	-1, 0 veya 1
+0 before the edge and 1 past it	Sınırdan önce 0, sonra 1
+0 seen from the front, 1 at the edges	Önden bakınca 0, kenarlarda 1
 1 Shadow	1 Gölge
 1024 Shadows	1024 Gölge
 16 Shadows	16 Gölge
@@ -19,16 +31,24 @@
 A body or area comes into this area	Bir gövde veya alan bu alana giriyor
 A body or area leaves this area	Bir gövde veya alan bu alandan çıkıyor
 A character that stands, walks, runs and jumps by itself, by how it moves	Nasıl hareket ettiğine göre kendiliğinden duran, yürüyen, koşan ve zıplayan bir karakter
+A click writes it in the code	Tıklamak onu koda yazar
+A colour	Bir renk
+A colour from its place in the rainbow	Gökkuşağındaki yerine göre bir renk
+A colour that each node has in the inspector	Her düğümün denetçide sahip olduğu bir renk
 A direction from four actions	Dört eylemden bir yön
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
+A material goes on something with a surface in 3D	Malzeme, 3B yüzeyi olan bir şeye uygulanır
 A node	Bir düğüm
 A node's shape	Bir düğümün şekli
 A number at random between two	İki sayı arasında rastgele bir sayı
+A picture, read with grain(uv)	grain(uv) ile okunan bir resim
 A program, in a zip	Zip içinde bir program
 A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
+A setting that each node has in the inspector	Her düğümün denetçide sahip olduğu bir ayar
 A single program	Tek bir program
 A value arrives from another player	Başka bir oyuncudan bir değer gelir
+A value with a name	Adı olan bir değer
 ACES	ACES
 About {}	{} hakkında
 Absolute	Mutlak
@@ -40,9 +60,11 @@ Add	Ekle
 Add Upward Velocity	Yukarı hız ekle
 Add Velocity	Hız ekle
 Add action	Eylem ekle
+Add animation	Animasyon ekle
 Add autoload	Otomatik yükleme ekle
 Add bus	Veri yolu ekle
 Add effect	Efekt ekle
+Add item	Öğe ekle
 Add key	Anahtar ekle
 Add node	Düğüm ekle
 Add property	Özellik ekle
@@ -152,6 +174,7 @@ Bottom margin	Alt kenar boşluğu
 Bottom to Top	Alttan üste
 Bounce	Zıplama
 Bounced light	Yansıyan ışık
+Bounced off a surface	Bir yüzeyden sekmiş
 Bounces	Seker
 Boundary	Sınır
 Boundless ground	Sınırsız zemin
@@ -165,6 +188,7 @@ Busy	Meşgul
 Button Press	Düğmeye basma
 Button Release	Düğmeden çekilme
 By	Şuna göre
+By chance from 0 to 1, the same between whole numbers	0 ile 1 arası rastgele, tam sayılar arasında aynı
 By hand	Elle
 Call a function	Bir işlevi çağır
 Call a function later	Bir işlevi daha sonra çağır
@@ -197,6 +221,7 @@ Centered	Ortalanmış
 Centred	Ortalanmış
 Centred and expand	Ortalanmış ve genişlet
 Change a property of a node	Bir düğümün özelliğini değiştir
+Change a setting of the custom material of a node	Bir düğümün özel malzemesinin ayarını değiştir
 Change the game's language	Oyunun dilini değiştir
 Changes (1/s)	Değişim (1/sn)
 Character	Karakter
@@ -215,6 +240,7 @@ Clockwise	Saat yönünde
 Clockwise and Counter Clockwise	Saat yönünde ve saat yönünün tersine
 Close	Kapat
 Closed	Kapalı
+Clouds	Bulutlar
 Collision	Çarpışma
 Colour	Renk
 Colour and size	Renk ve boyut
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Dışa aktarma başlatılamadı
 Counter Clockwise	Saat yönünün tersine
 Cover	Kapla
+Create	Oluştur
 Create an animation to move the nodes beside this player	Bu oynatıcının yanındaki düğümleri taşıyan bir canlandırma oluştur
 Cross	Çapraz
 Cross-fade (s)	Çapraz geçiş (sn)
@@ -257,6 +284,7 @@ Curves	Eğriler
 Custom	Özel
 Custom Color	Özel renk
 Custom Sky	Özel gökyüzü
+Custom material	Özel malzeme
 Cut	Kes
 Cut below	Bunun altını kes
 Cut out	Kesilmiş
@@ -290,6 +318,7 @@ Disable Mesh LOD	Ağ LOD'unu devre dışı bırak
 Disabled	Devre dışı
 Disabled (Fastest)	Devre dışı (En hızlı)
 Discard	At
+Dissolve	Çözülme
 Distance	Uzaklık
 Distortion	Bozulma
 Do Nothing	Hiçbir şey yapma
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, d�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Döndürmek için sürükle, Shift ile kaydır, Ctrl ile seç, yakınlaştırmak için tekerleği çevir
 Drags sideways	Yana doğru sürüklenir
 Drags up and down	Yukarı ve aşağı sürüklenir
+Drawing	Çizim
 Drive	Doygunluk
 Driven	Çekişli
 Dual Paraboloid	Çift paraboloid
@@ -400,6 +430,7 @@ Forbidden	Yasak
 Force Continuous	Sürekli zorla
 Force Hide	Zorla gizle
 Force Show	Zorla göster
+Four numbers	Dört sayı
 Fractional	Kesirli
 Frame	Kare
 Frames	Kareler
@@ -408,6 +439,8 @@ Frequency	Frekans
 Friction	Sürtünme
 From	Kimden
 From -1 to 1 between two actions	İki eylem arasında -1 ile 1
+From 0 to 1 as x goes from one to the other, gently	x birinden diğerine giderken 0’dan 1’e yumuşakça
+From one to the other	Birinden diğerine
 From the bone	Kemikten itibaren
 From, to	Başlangıç, bitiş
 Frozen	Donmuş
@@ -445,6 +478,7 @@ Groups	Gruplar
 Grows	Büyür
 HCenter Wide	Ortada yatay, geniş
 Hair or tail	Saç veya kuyruk
+Half a turn	Yarım tur
 Half size	Yarım boyut
 Hand or foot	El veya ayak
 Hears here	Buradan duyar
@@ -459,11 +493,21 @@ Hide	Gizle
 High	Yüksek
 High pass	Yüksek geçiren
 HingeJoint	HingeJoint
+Hologram	Hologram
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
+How far from zero	Sıfırdan ne kadar uzak
+How far one is from the other	Birinin diğerinden uzaklığı
+How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
+How far the surface goes from its place	Yüzeyin yerinden ne kadar uzaklaştığı
+How long it is	Ne kadar uzun
 How loud a bus is right now	Bir veri yolunun şu anki ses düzeyi
+How much both go the same way	İkisinin ne kadar aynı yöne baktığı
+How much of a metal it is, from 0 to 1	Ne kadar metal olduğu, 0 ile 1 arası
 How much of it	Ne kadar
+How much of it there is, from 0 to 1	Ne kadar olduğu, 0 ile 1 arası
+How rough it is, from 0 to 1	Ne kadar pürüzlü olduğu, 0 ile 1 arası
 Hue turn	Renk tonu dönüşü
 Humanoid	İnsansı
 I-Beam	Metin imleci
@@ -500,6 +544,7 @@ It ends	Bitince
 It flies	Uçarken
 It goes quieter while that bus sounds.	O veri yolu çalarken sesi kısılır.
 It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
+Its colour	Rengi
 Its shapes	Kendi şekilleri
 Itself	Kendisi
 Join the game of a host	Bir ana bilgisayarın oyununa katıl
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	İçeride tutar
 Keeps shape	Şeklini korur
 Keeps step	Adımı korur
+Kept between two; between 0 and 1 when they are not given	İki sınır arasında tutulur; verilmezse 0 ile 1 arasında
 Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
 Kinematic	Kinematik
 Landscape	Yatay
 Last frame	Son kare
+Lava	Lav
 Layer	Katman
 Layers	Katmanlar
 Leave the network game	Ağ oyunundan ayrıl
 Leaves a trail	İz bırakır
+Leaves in the wind	Rüzgârda yapraklar
 Left	Sol
 Left Hand	Sol el
 Left Wide	Sol geniş
@@ -643,6 +691,7 @@ No node matches	Hiçbir düğüm eşleşmiyor
 No variables here	Burada değişken yok
 Nodalia	Nodalia
 Node	Düğüm
+Noise with finer noise in it, from 0 to 1	İçinde daha ince gürültü olan gürültü, 0 ile 1 arası
 None	Hiçbiri
 None (Fast)	Hiçbiri (Hızlı)
 None of its animations fit this model’s bones	Animasyonlarından hiçbiri bu modelin kemiklerine uymuyor
@@ -673,6 +722,7 @@ One floor down (Page Down)	Bir kat aşağı (Page Down)
 One floor up (Page Up)	Bir kat yukarı (Page Up)
 One of a script…	Bir betik değeri…
 One page for any browser	Her tarayıcı için tek sayfa
+One raised to the other	Birinin diğeri kadar kuvveti
 One shot	Tek atımlık
 One way	Tek yönlü
 Only rows of numbers have curves	Yalnızca sayı satırlarının eğrileri vardır
@@ -845,6 +895,7 @@ Save the scene before renaming files	Dosyaların adını değiştirmeden önce s
 Save the scene before renaming or moving files	Dosyaları yeniden adlandırmadan veya taşımadan önce sahneyi kaydedin
 Save the scene first, so the model has a project to go in	Modelin gideceği bir projesi olsun diye önce sahneyi kaydedin
 Save the scene to see its project's files	Projenin dosyalarını görmek için sahneyi kaydedin
+Saved	Kaydedildi
 Saved {}	{} kaydedildi
 Scale	Ölçek
 Scene	Sahne
@@ -861,6 +912,7 @@ Search	Ara
 Search (Ctrl+F)	Ara (Ctrl+F)
 Search nodes	Düğümleri ara
 Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
+Seconds	Saniyeler
 Seconds since the game began	Oyun başladığından beri geçen saniye
 See-through	Yarı saydam
 Sees layers	Gördükleri
@@ -906,6 +958,7 @@ Smooth	Pürüzsüz
 Smooth curve	Yumuşak eğri
 Snap to the grid while dragging	Sürüklerken ızgaraya yapıştır
 Soft body	Yumuşak cisim
+Soft chance, from 0 to 1	Yumuşak rastlantı, 0 ile 1 arası
 Soft contact	Yumuşak temas
 Soft edges	Yumuşak kenar
 Softness	Yumuşaklık
@@ -983,36 +1036,58 @@ Text	Metin
 Texture	Doku
 That file is not in the project	Bu dosya projede değil
 That name cannot be used	Bu ad kullanılamaz
+The angle of a direction	Bir yönün açısı
+The angle that has this cosine	Bu kosinüse sahip açı
+The angle that has this sine	Bu sinüse sahip açı
 The bus another one goes into	Başka bir veri yolunun gittiği veri yolu
+The cosine	Kosinüs
 The engine calls	Motor çağırır
+The exponential	Üstel fonksiyon
 The export stopped	Dışa aktarma durdu
 The first game for another system downloads what it needs.	Başka bir sistem için ilk oyun gerekenleri indirir.
 The first thing between two points	İki nokta arasındaki ilk şey
+The first when it holds, else the second	Doğruysa birincisi, değilse ikincisi
 The function {} is written twice	{} işlevi iki kez yazılmış
 The game's language	Oyunun dili
+The greater	Büyük olan
 The grid holds no more pieces	Izgaraya daha fazla parça sığmıyor
 The ground	Zemin
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
+The lesser	Küçük olan
+The light it gives off	Yaydığı ışık
 The main scene is outside the project	Ana sahne projenin dışında
+The material’s own	Malzemenin kendisininki
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
+The natural logarithm	Doğal logaritma
 The navigation agent arrives	Gezinme ajanı varır
+The nearest whole number	En yakın tam sayı
 The nodes inside a node	Bir düğümün içindeki düğümler
 The nodes of a group	Bir grubun düğümleri
 The numbers of the other players	Diğer oyuncuların numaraları
 The picked nodes differ here	Seçilen düğümler burada farklı
+The place in the mesh	Ağdaki yer
+The place in the pictures	Resimlerdeki yer
+The place in the world	Dünyadaki yer
 The player could not be downloaded: {}	Oynatıcı indirilemedi: {}
 The player is missing: {}	Oynatıcı eksik: {}
 The player that arrived is damaged; try again	Oynatıcı bozuk geldi; yeniden deneyin
 The project file keeps its name	Proje dosyası adını korur
 The project file stays where it is	Proje dosyası olduğu yerde kalır
 The project has no files of this kind	Projede bu türden dosya yok
+The same way, of length one	Aynı yön, uzunluğu bir
 The scene	Sahne
+The sine	Sinüs
+The square root	Karekök
+The tangent	Tanjant
 The text of this field changes	Bu alanın metni değişir
 The tile sheet is not loaded	Kiremit sayfası yüklenmedi
 The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
 The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
+The way it faces	Baktığı yön
 The whole game goes in one file; nobody needs Orbe to play it.	Oyunun tamamı tek dosyada; oynamak için kimseye Orbe gerekmez.
+The whole number above	Üstteki tam sayı
+The whole number below	Alttaki tam sayı
 The words of a key for a number of things	Bir anahtarın sayıya göre metni
 The words of a key in the game's language	Bir anahtarın oyun dilindeki metni
 Theme	Tema
@@ -1028,6 +1103,8 @@ This button is switched	Bu düğme açık
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
 This folder has no project with a main scene	Bu klasörde ana sahnesi olan bir proje yok
 This game has joined the host	Bu oyun ana bilgisayara katıldı
+This mesh has nothing to make solid	Bu ağda katı yapılacak bir şey yok
+This mesh is too detailed to make solid	Bu ağ katı yapılamayacak kadar ayrıntılı
 This node	Bu düğüm
 This node is in no group	Bu düğüm hiçbir grupta değil
 This player's number	Bu oyuncunun numarası
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Bu betik başka bir 
 This slider or bar changes	Bu kaydırıcı veya çubuk değişir
 This timer runs out	Bu zamanlayıcı bitiyor
 This version of Orbe has no player for that system	Orbe’nin bu sürümünde o sistem için oynatıcı yok
+Three numbers	Üç sayı
 Thumbnails	Küçük resimler
 Tile	Kiremit
 Tile Fit	Kiremit sığdır
@@ -1063,6 +1141,7 @@ Top to Bottom	Yukarıdan aşağı
 Torque	Tork
 Touch button	Dokunmatik düğme
 TouchScreen Only	Yalnızca dokunmatik ekran
+Towards the eye	Göze doğru
 Trail	İz
 Trail time (s)	İz süresi (sn)
 Trails	İzler
@@ -1079,12 +1158,14 @@ Turbulence	Türbülans
 Turn a node to face a point	Bir düğümü bir noktaya doğru çevir
 Turn the piece (T)	Parçayı döndür (T)
 Turned (°)	Dönüklük (°)
+Turned about the origin	Başlangıç noktası çevresinde döndürülmüş
 Turns from	Şundan döner
 Turns it too	Dönüşü de al
 Turns like it	Onun gibi döner
 Turns to	Şuna döner
 Turns with the path	Yolla birlikte döner
 Twist	Burkma
+Two numbers	İki sayı
 Uncontrolled	Kontrolsüz
 Undo	Geri al
 Unexpected character {}	Beklenmeyen karakter {}
@@ -1126,12 +1207,17 @@ Wait	Bekle
 Wait time	Bekleme süresi
 Walks	Yürür
 Watched	İzlenenler
+Water	Su
 Way out	Çıkış
 Web	Web
 Web page	Web sayfası
 Website	Web sitesi
 Weight centre	Ağırlık merkezi
 What is in a cell	Bir hücrede ne olduğu
+What is over the whole number	Tam sayının üstünde kalan
+What is square to both	İkisine de dik olan
+What it knows	Ne bilir
+What it sets	Ne ayarlar
 What the game prints appears here	Oyunun yazdırdıkları burada görünür
 Wheel	Tekerlek
 When Moved (Fast)	Taşınınca (Hızlı)
@@ -1140,6 +1226,7 @@ When Paused	Duraklatıldığında
 When Touched	Dokunulduğunda
 When Visible	Görünür olduğunda
 When the node enters the game	Düğüm oyuna girdiğinde
+Where the node is	Düğümün bulunduğu yer
 Where the pointer is	İmlecin olduğu yer
 Whether a character stands on the floor	Bir karakter zeminde duruyorsa
 Whether a sound is heard	Bir sesin duyulup duyulmadığı
@@ -1149,6 +1236,7 @@ Whether an action was just released	Bir eylem az önce bırakıldıysa
 Whether the game is paused	Oyunun duraklatılıp duraklatılmadığı
 Whether there is a node there	Orada bir düğüm varsa
 Which node	Hangi düğüm
+Which way the surface faces	Yüzeyin baktığı yön
 While playing, {}	Oynatılırken, {}
 Width	Genişlik
 Width Controls Height	Genişlik yüksekliği belirler
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Z ekseni
 Zero	Sıfır
 Zoom	Yakınlaştır
+a "{}" is missing	bir "{}" eksik
+a colour is written like color("{}")	renk color("{}") biçiminde yazılır
 a function name	bir işlev adı
 a loop variable	bir döngü değişkeni
 a name after `.`	`.` sonrasında bir ad
 a node that is gone	artık olmayan bir düğüm
+a paint begins with "{}"	malzeme "{}" ile başlar
+a paint has {} pictures at most	bir malzemede en çok {} resim olur
+a paint has {} settings at most	bir malzemede en çok {} ayar olur
 a parameter name	bir parametre adı
+a picture is named between quotes	resim adı tırnak içinde yazılır
+a range goes from less to more	aralık küçükten büyüğe gider
+a setting begins with a value that is the same everywhere	ayar her yerde aynı olan bir değerle başlar
 a variable name	bir değişken adı
 animation	animasyon
 bad number	hatalı sayı
@@ -1198,18 +1294,34 @@ nested too deeply	çok derin iç içe
 no	hayır
 nodes	düğüm
 notes	notlar
+nothing is called "{}"	"{}" adında bir şey yok
 over	üstünde
 script is too large	betik çok büyük
 script ran too long	Betik çok uzun sürdü
 string literal is too long	dize sabiti çok uzun
+the line ends too soon	satır çok erken bitiyor
+the paint does too much	malzeme çok fazla iş yapıyor
+the paint is too long	malzeme çok uzun
+there is no ".{}" in this	burada ".{}" yok
+there is no function called "{}"	"{}" adında bir işlev yok
+these have a different count of numbers: {}	bunların sayı adedi farklı: {}
+this goes too deep	bu çok derine iniyor
+this needs a yes or a no and not numbers	burada sayı değil evet veya hayır gerekir
+this needs numbers and not a yes or a no	burada evet veya hayır değil sayı gerekir
+this paint is for a newer version of Orbe	bu malzeme Orbe’nin daha yeni bir sürümü için
+this takes one number	bu bir sayı alır
+this takes three numbers	bu üç sayı alır
+this text is not closed	bu metin kapatılmamış
 under	altında
 unknown escape	bilinmeyen kaçış dizisi
 unterminated string	sonlandırılmamış dize
 wrong arguments	Yanlış argümanlar
 yes	evet
 yes, once	evet, bir kez
+{} animations	{} animasyon
 {} has no script yet	{} henüz bir betiğe sahip değil
 {} is not defined	{} tanımlı değil
 {} is not in the project	{} projede değil
+{} items	{} öğe
 {} nodes picked: a change reaches all that have it	{} düğüm seçildi: değişiklik bu özelliği olan hepsine ulaşır
 {}: the file is too large	{}: dosya çok büyük

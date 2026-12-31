@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" voi käyttää vain arvoja uv, time, place, world, origin ja normal
+"{}" already means something else	"{}" tarkoittaa jo jotain muuta
+"{}" cannot be changed here	"{}" ei voi muuttaa tässä
+"{}" is followed by brackets	"{}" jälkeen tulevat sulkeet
+"{}" is given something of another kind	"{}" saa jotain muunlaista
+"{}" is given too many things or too few	"{}" saa liikaa tai liian vähän asioita
+"{}" is new: write "let" before it	"{}" on uusi: kirjoita sen eteen "let"
+"{}" is not a number	"{}" ei ole luku
+"{}" is not expected here	"{}" ei kuulu tähän
+-1, 0 or 1	-1, 0 tai 1
+0 before the edge and 1 past it	0 ennen rajaa ja 1 sen jälkeen
+0 seen from the front, 1 at the edges	0 edestä katsottuna, 1 reunoilla
 1 Shadow	1 varjo
 1024 Shadows	1024 varjoa
 16 Shadows	16 varjoa
@@ -19,16 +31,24 @@
 A body or area comes into this area	Kappale tai alue tulee tälle alueelle
 A body or area leaves this area	Kappale tai alue poistuu tältä alueelta
 A character that stands, walks, runs and jumps by itself, by how it moves	Hahmo, joka seisoo, kävelee, juoksee ja hyppää itsestään sen mukaan, miten se liikkuu
+A click writes it in the code	Napsautus kirjoittaa sen koodiin
+A colour	Väri
+A colour from its place in the rainbow	Väri sen paikasta sateenkaaressa
+A colour that each node has in the inspector	Väri, joka jokaisella solmulla on tarkastimessa
 A direction from four actions	Suunta neljästä toiminnosta
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
+A material goes on something with a surface in 3D	Materiaali asetetaan johonkin, jolla on 3D-pinta
 A node	Solmu
 A node's shape	Solmun muoto
 A number at random between two	Satunnaisluku kahden välillä
+A picture, read with grain(uv)	Kuva, luetaan grain(uv):lla
 A program, in a zip	Ohjelma zip-tiedostossa
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
+A setting that each node has in the inspector	Asetus, joka jokaisella solmulla on tarkastimessa
 A single program	Yksi ohjelma
 A value arrives from another player	Arvo saapuu toiselta pelaajalta
+A value with a name	Nimetty arvo
 ACES	ACES
 About {}	Tietoja: {}
 Absolute	Absoluuttinen
@@ -40,9 +60,11 @@ Add	Lisää
 Add Upward Velocity	Lisää nousunopeus
 Add Velocity	Lisää nopeus
 Add action	Lisää toiminto
+Add animation	Lisää animaatio
 Add autoload	Lisää automaattilataus
 Add bus	Lisää väylä
 Add effect	Lisää tehoste
+Add item	Lisää kohde
 Add key	Lisää avain
 Add node	Lisää solmu
 Add property	Lisää ominaisuus
@@ -152,6 +174,7 @@ Bottom margin	Alareuna
 Bottom to Top	Alhaalta ylös
 Bounce	Pomppu
 Bounced light	Kimpoava valo
+Bounced off a surface	Kimmonnut pinnasta
 Bounces	Kimpoaa
 Boundary	Raja
 Boundless ground	Rajaton maa
@@ -165,6 +188,7 @@ Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
 By	Mukaan
+By chance from 0 to 1, the same between whole numbers	Satunnainen 0–1, sama kokonaislukujen välillä
 By hand	Käsin
 Call a function	Kutsu funktiota
 Call a function later	Kutsu funktiota myöhemmin
@@ -197,6 +221,7 @@ Centered	Keskitetty
 Centred	Keskitetty
 Centred and expand	Keskitetty ja laajenna
 Change a property of a node	Muuta solmun ominaisuutta
+Change a setting of the custom material of a node	Muuta solmun oman materiaalin asetusta
 Change the game's language	Vaihda pelin kieli
 Changes (1/s)	Muutokset (1/s)
 Character	Merkki
@@ -215,6 +240,7 @@ Clockwise	Myötäpäivään
 Clockwise and Counter Clockwise	Myötä- ja vastapäivään
 Close	Sulje
 Closed	Suljettu
+Clouds	Pilvet
 Collision	Törmäys
 Colour	Väri
 Colour and size	Väri ja koko
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Vientiä ei voitu käynnistää
 Counter Clockwise	Vastapäivään
 Cover	Peitto
+Create	Luo
 Create an animation to move the nodes beside this player	Luo animaatio, joka siirtää solmuja tämän soittimen vierellä
 Cross	Risti
 Cross-fade (s)	Ristihäivytys (s)
@@ -257,6 +284,7 @@ Curves	Käyrät
 Custom	Mukautettu
 Custom Color	Mukautettu väri
 Custom Sky	Mukautettu taivas
+Custom material	Oma materiaali
 Cut	Leikkaa
 Cut below	Leikkaa alle
 Cut out	Leikattu
@@ -290,6 +318,7 @@ Disable Mesh LOD	Poista verkon LOD käytöstä
 Disabled	Pois käytöstä
 Disabled (Fastest)	Pois käytöstä (nopein)
 Discard	Hylkää
+Dissolve	Hajoaminen
 Distance	Etäisyys
 Distortion	Särö
 Do Nothing	Ei mitään
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
 Drags up and down	Vetää ylös ja alas
+Drawing	Piirros
 Drive	Yliohjaus
 Driven	Vetävä
 Dual Paraboloid	Kaksoisparaboloidi
@@ -400,6 +430,7 @@ Forbidden	Kielletty
 Force Continuous	Pakota jatkuva
 Force Hide	Pakota piilotus
 Force Show	Pakota näyttö
+Four numbers	Neljä lukua
 Fractional	Murtoluku
 Frame	Kehys
 Frames	Kehykset
@@ -408,6 +439,8 @@ Frequency	Taajuus
 Friction	Kitka
 From	Lähtöpiste
 From -1 to 1 between two actions	Välillä -1–1 kahden toiminnon välillä
+From 0 to 1 as x goes from one to the other, gently	Pehmeästi 0:sta 1:een, kun x kulkee toisesta toiseen
+From one to the other	Toisesta toiseen
 From the bone	Luusta alkaen
 From, to	Alku, loppu
 Frozen	Jäädytetty
@@ -445,6 +478,7 @@ Groups	Ryhmät
 Grows	Kasvaa
 HCenter Wide	Keskitetty vaakasuunnassa leveä
 Hair or tail	Hiukset tai häntä
+Half a turn	Puoli kierrosta
 Half size	Puolikas koko
 Hand or foot	Käsi tai jalka
 Hears here	Kuulee täältä
@@ -459,11 +493,21 @@ Hide	Piilota
 High	Korkea
 High pass	Ylipäästö
 HingeJoint	HingeJoint
+Hologram	Hologrammi
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
+How far from zero	Etäisyys nollasta
+How far one is from the other	Kuinka kaukana toinen on toisesta
+How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
+How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
+How long it is	Kuinka pitkä se on
 How loud a bus is right now	Kuinka kovaa väylä soi juuri nyt
+How much both go the same way	Kuinka paljon ne osoittavat samaan suuntaan
+How much of a metal it is, from 0 to 1	Kuinka metallinen se on, 0–1
 How much of it	Kuinka paljon
+How much of it there is, from 0 to 1	Kuinka paljon sitä on, 0–1
+How rough it is, from 0 to 1	Kuinka karhea se on, 0–1
 Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
@@ -500,6 +544,7 @@ It ends	Se päättyy
 It flies	Se lentää
 It goes quieter while that bus sounds.	Se hiljenee, kun tuo väylä soi.
 It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
+Its colour	Sen väri
 Its shapes	Sen muodot
 Itself	Itsestään
 Join the game of a host	Liity isännän peliin
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Pitää sisällä
 Keeps shape	Pitää muodon
 Keeps step	Pitää tahdin
+Kept between two; between 0 and 1 when they are not given	Pidetään kahden välissä; 0:n ja 1:n välissä, jos niitä ei anneta
 Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
 Kinematic	Kinemaattinen
 Landscape	Vaaka
 Last frame	Viimeinen kehys
+Lava	Laava
 Layer	Taso
 Layers	Tasot
 Leave the network game	Poistu verkkopelistä
 Leaves a trail	Jättää vanan
+Leaves in the wind	Lehdet tuulessa
 Left	Vasen
 Left Hand	Vasen käsi
 Left Wide	Leveä vasen
@@ -643,6 +691,7 @@ No node matches	Yhtään solmua ei vastaa
 No variables here	Ei muuttujia täällä
 Nodalia	Nodalia
 Node	Solmu
+Noise with finer noise in it, from 0 to 1	Kohinaa, jossa on hienompaa kohinaa, 0–1
 None	Ei mitään
 None (Fast)	Ei mitään (nopea)
 None of its animations fit this model’s bones	Mikään sen animaatioista ei sovi tämän mallin luihin
@@ -673,6 +722,7 @@ One floor down (Page Down)	Kerros alas (Page Down)
 One floor up (Page Up)	Kerros ylös (Page Up)
 One of a script…	Skriptin arvo…
 One page for any browser	Yksi sivu mille tahansa selaimelle
+One raised to the other	Toinen korotettuna toiseen
 One shot	Yksittäinen
 One way	Yksisuuntainen
 Only rows of numbers have curves	Vain numerorivien arvoilla on käyrät
@@ -845,6 +895,7 @@ Save the scene before renaming files	Tallenna kohtaus ennen tiedostojen nimeämi
 Save the scene before renaming or moving files	Tallenna kohtaus ennen tiedostojen nimeämistä tai siirtämistä
 Save the scene first, so the model has a project to go in	Tallenna kohtaus ensin, jotta mallilla on projekti, johon se kuuluu
 Save the scene to see its project's files	Tallenna kohtaus nähdäksesi projektin tiedostot
+Saved	Tallennettu
 Saved {}	Tallennettu: {}
 Scale	Mittakaava
 Scene	Kohtaus
@@ -861,6 +912,7 @@ Search	Haku
 Search (Ctrl+F)	Haku (Ctrl+F)
 Search nodes	Hae solmuja
 Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
+Seconds	Sekunnit
 Seconds since the game began	Sekuntia pelin alusta
 See-through	Läpinäkyvä
 Sees layers	Näkee tasot
@@ -906,6 +958,7 @@ Smooth	Sileä
 Smooth curve	Sulava käyrä
 Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
 Soft body	Pehmeä kappale
+Soft chance, from 0 to 1	Pehmeää sattumaa, 0–1
 Soft contact	Pehmeä kosketus
 Soft edges	Pehmeät reunat
 Softness	Pehmeys
@@ -983,36 +1036,58 @@ Text	Teksti
 Texture	Tekstuuri
 That file is not in the project	Tiedosto ei ole projektissa
 That name cannot be used	Tätä nimeä ei voi käyttää
+The angle of a direction	Suunnan kulma
+The angle that has this cosine	Kulma, jolla on tämä kosini
+The angle that has this sine	Kulma, jolla on tämä sini
 The bus another one goes into	Väylä, johon toinen menee
+The cosine	Kosini
 The engine calls	Moottori kutsuu
+The exponential	Eksponenttifunktio
 The export stopped	Vienti pysähtyi
 The first game for another system downloads what it needs.	Ensimmäinen peli toiselle järjestelmälle lataa tarvitsemansa.
 The first thing between two points	Ensimmäinen asia kahden pisteen välillä
+The first when it holds, else the second	Ensimmäinen, kun ehto pätee, muuten toinen
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
 The game's language	Pelin kieli
+The greater	Suurempi
 The grid holds no more pieces	Ruudukkoon ei mahdu enempää paloja
 The ground	Maa
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
+The lesser	Pienempi
+The light it gives off	Valo, jota se antaa
 The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
+The material’s own	Materiaalin oma
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
+The natural logarithm	Luonnollinen logaritmi
 The navigation agent arrives	Navigointiagentti saapuu
+The nearest whole number	Lähin kokonaisluku
 The nodes inside a node	Solmun sisällä olevat solmut
 The nodes of a group	Ryhmän solmut
 The numbers of the other players	Muiden pelaajien numerot
 The picked nodes differ here	Valitut solmut eroavat tässä
+The place in the mesh	Paikka verkossa
+The place in the pictures	Paikka kuvissa
+The place in the world	Paikka maailmassa
 The player could not be downloaded: {}	Soitinta ei voitu ladata: {}
 The player is missing: {}	Soitin puuttuu: {}
 The player that arrived is damaged; try again	Soitin saapui vioittuneena; yritä uudelleen
 The project file keeps its name	Projektitiedosto säilyttää nimensä
 The project file stays where it is	Projektitiedosto pysyy paikallaan
 The project has no files of this kind	Projektissa ei ole tämänlaisia tiedostoja
+The same way, of length one	Sama suunta, pituus yksi
 The scene	Kohtaus
+The sine	Sini
+The square root	Neliöjuuri
+The tangent	Tangentti
 The text of this field changes	Tämän kentän teksti muuttuu
 The tile sheet is not loaded	Laattalevy ei ole ladattu
 The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
 The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
+The way it faces	Mihin se osoittaa
 The whole game goes in one file; nobody needs Orbe to play it.	Koko peli on yhdessä tiedostossa; kukaan ei tarvitse Orbea pelatakseen.
+The whole number above	Kokonaisluku yläpuolella
+The whole number below	Kokonaisluku alapuolella
 The words of a key for a number of things	Avaimen sanat lukumäärän mukaan
 The words of a key in the game's language	Avaimen teksti pelin kielellä
 Theme	Teema
@@ -1028,6 +1103,8 @@ This button is switched	Tämä painike on kytketty
 This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään
 This folder has no project with a main scene	Tässä kansiossa ei ole projektia, jossa on pääkohtaus
 This game has joined the host	Tämä peli on liittynyt isäntään
+This mesh has nothing to make solid	Tässä verkossa ei ole mitään kiinteäksi tehtävää
+This mesh is too detailed to make solid	Tämä verkko on liian yksityiskohtainen kiinteäksi
 This node	Tämä solmu
 This node is in no group	Tämä solmu ei kuulu mihinkään ryhmään
 This player's number	Tämän pelaajan numero
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Tämä skripti on pe
 This slider or bar changes	Tämä liukusäädin tai palkki muuttuu
 This timer runs out	Tämä ajastin päättyy
 This version of Orbe has no player for that system	Tässä Orben versiossa ei ole soitinta tälle järjestelmälle
+Three numbers	Kolme lukua
 Thumbnails	Pikkukuvat
 Tile	Laatta
 Tile Fit	Laatan sovitus
@@ -1063,6 +1141,7 @@ Top to Bottom	Ylhäältä alas
 Torque	Vääntö
 Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
+Towards the eye	Kohti silmää
 Trail	Vana
 Trail time (s)	Vanan kesto (s)
 Trails	Jäljet
@@ -1079,12 +1158,14 @@ Turbulence	Turbulenssi
 Turn a node to face a point	Käännä solmu kohti pistettä
 Turn the piece (T)	Käännä pala (T)
 Turned (°)	Käännetty (°)
+Turned about the origin	Käännetty origon ympäri
 Turns from	Kääntyy alkaen
 Turns it too	Kääntää myös
 Turns like it	Kääntyy kuten se
 Turns to	Kääntyy kohteeseen
 Turns with the path	Kääntyy polun mukana
 Twist	Kierto
+Two numbers	Kaksi lukua
 Uncontrolled	Hallitsematon
 Undo	Kumoa
 Unexpected character {}	Odottamaton merkki {}
@@ -1126,12 +1207,17 @@ Wait	Odota
 Wait time	Odotusaika
 Walks	Kävelee
 Watched	Seuratut
+Water	Vesi
 Way out	Ulospääsy
 Web	Verkko
 Web page	Verkkosivu
 Website	Verkkosivusto
 Weight centre	Painopiste
 What is in a cell	Mitä ruudussa on
+What is over the whole number	Kokonaisluvun ylittävä osa
+What is square to both	Kumpaankin kohtisuora
+What it knows	Mitä se tietää
+What it sets	Mitä se asettaa
 What the game prints appears here	Pelin tulostus näkyy tässä
 Wheel	Pyörä
 When Moved (Fast)	Liikkuessa (nopea)
@@ -1140,6 +1226,7 @@ When Paused	Tauolla
 When Touched	Kosketettaessa
 When Visible	Kun näkyvissä
 When the node enters the game	Kun solmu tulee peliin
+Where the node is	Missä solmu on
 Where the pointer is	Missä osoitin on
 Whether a character stands on the floor	Seisooko hahmo maassa
 Whether a sound is heard	Kuuluuko ääni
@@ -1149,6 +1236,7 @@ Whether an action was just released	Onko toiminto juuri vapautettu
 Whether the game is paused	Onko peli keskeytetty
 Whether there is a node there	Onko siellä solmu
 Which node	Mikä solmu
+Which way the surface faces	Mihin pinta osoittaa
 While playing, {}	Toiston aikana, {}
 Width	Leveys
 Width Controls Height	Leveys määrää korkeuden
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-akseli
 Zero	Nolla
 Zoom	Zoomaus
+a "{}" is missing	puuttuu "{}"
+a colour is written like color("{}")	väri kirjoitetaan näin: color("{}")
 a function name	funktion nimi
 a loop variable	silmukkamuuttuja
 a name after `.`	nimi pisteen `.` jälkeen
 a node that is gone	solmu, jota ei enää ole
+a paint begins with "{}"	materiaali alkaa "{}"
+a paint has {} pictures at most	materiaalissa on enintään {} kuvaa
+a paint has {} settings at most	materiaalissa on enintään {} asetusta
 a parameter name	parametrin nimi
+a picture is named between quotes	kuvan nimi kirjoitetaan lainausmerkkeihin
+a range goes from less to more	väli kulkee pienemmästä suurempaan
+a setting begins with a value that is the same everywhere	asetus alkaa arvolla, joka on kaikkialla sama
 a variable name	muuttujan nimi
 animation	animaatio
 bad number	virheellinen luku
@@ -1198,18 +1294,34 @@ nested too deeply	liian syvälle sisennetty
 no	ei
 nodes	solmua
 notes	muistiinpanot
+nothing is called "{}"	minkään nimi ei ole "{}"
 over	yli
 script is too large	skripti on liian suuri
 script ran too long	Skripti kesti liian kauan
 string literal is too long	merkkijonoliteraali on liian pitkä
+the line ends too soon	rivi loppuu liian aikaisin
+the paint does too much	materiaali tekee liikaa
+the paint is too long	materiaali on liian pitkä
+there is no ".{}" in this	tässä ei ole ".{}"
+there is no function called "{}"	minkään funktion nimi ei ole "{}"
+these have a different count of numbers: {}	näissä on eri määrä lukuja: {}
+this goes too deep	tämä menee liian syvälle
+this needs a yes or a no and not numbers	tähän tarvitaan kyllä tai ei, ei lukuja
+this needs numbers and not a yes or a no	tähän tarvitaan lukuja, ei kyllä tai ei
+this paint is for a newer version of Orbe	tämä materiaali on uudemmalle Orben versiolle
+this takes one number	tämä ottaa yhden luvun
+this takes three numbers	tämä ottaa kolme lukua
+this text is not closed	tätä tekstiä ei ole suljettu
 under	alle
 unknown escape	tuntematon escape-merkki
 unterminated string	päättymätön merkkijono
 wrong arguments	Väärät argumentit
 yes	kyllä
 yes, once	kyllä, kerran
+{} animations	{} animaatiota
 {} has no script yet	{}:llä ei ole vielä skriptiä
 {} is not defined	{} ei ole määritelty
 {} is not in the project	{} ei ole projektissa
+{} items	{} kohdetta
 {} nodes picked: a change reaches all that have it	{} solmua valittu: muutos koskee kaikkia, joilla ominaisuus on
 {}: the file is too large	{}: tiedosto on liian suuri

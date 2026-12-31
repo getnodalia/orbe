@@ -14,6 +14,7 @@
 //! Creating a [`Gpu`] fails with [`GpuError::NoAdapter`] when the machine has no usable graphics
 //! device; callers fall back to the CPU rasteriser.
 
+mod coat;
 mod flat;
 mod present;
 mod three;
@@ -453,7 +454,7 @@ mod tests {
     // card, a frame every few seconds.
     #[test]
     fn every_shader_suits_webgl() {
-        for source in [flat::shaders(), three::shaders()].concat() {
+        for source in [flat::shaders(), three::shaders(), coat::shaders()].concat() {
             let module = naga::front::wgsl::parse_str(&source).expect("a shader that parses");
             for (_, global) in module.global_variables.iter() {
                 let name = global.name.as_deref().unwrap_or("?");

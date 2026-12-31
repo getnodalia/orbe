@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" può usare solo uv, time, place, world, origin e normal
+"{}" already means something else	"{}" significa già altro
+"{}" cannot be changed here	"{}" non si può cambiare qui
+"{}" is followed by brackets	"{}" è seguito da parentesi
+"{}" is given something of another kind	"{}" riceve qualcosa di un altro tipo
+"{}" is given too many things or too few	"{}" riceve troppe cose o troppo poche
+"{}" is new: write "let" before it	"{}" è nuovo: scrivi "let" davanti
+"{}" is not a number	"{}" non è un numero
+"{}" is not expected here	"{}" non è atteso qui
+-1, 0 or 1	-1, 0 o 1
+0 before the edge and 1 past it	0 prima del bordo e 1 dopo
+0 seen from the front, 1 at the edges	0 visto di fronte, 1 ai bordi
 1 Shadow	1 ombra
 1024 Shadows	1024 ombre
 16 Shadows	16 ombre
@@ -19,16 +31,24 @@
 A body or area comes into this area	Un corpo o un'area entra in quest'area
 A body or area leaves this area	Un corpo o un'area esce da quest'area
 A character that stands, walks, runs and jumps by itself, by how it moves	Un personaggio che sta fermo, cammina, corre e salta da solo, in base a come si muove
+A click writes it in the code	Un clic lo scrive nel codice
+A colour	Un colore
+A colour from its place in the rainbow	Un colore dal suo posto nell’arcobaleno
+A colour that each node has in the inspector	Un colore che ogni nodo ha nell’ispettore
 A direction from four actions	Una direzione da quattro azioni
 A link of this text is clicked	Si fa clic su un link di questo testo
+A material goes on something with a surface in 3D	Un materiale va su qualcosa con una superficie in 3D
 A node	Un nodo
 A node's shape	La forma di un nodo
 A number at random between two	Un numero casuale tra due
+A picture, read with grain(uv)	Un’immagine, letta con grain(uv)
 A program, in a zip	Un programma, in uno zip
 A scene cannot hold itself	Una scena non può contenere sé stessa
 A script can call	Uno script può chiamare
+A setting that each node has in the inspector	Un’impostazione che ogni nodo ha nell’ispettore
 A single program	Un solo programma
 A value arrives from another player	Arriva un valore da un altro giocatore
+A value with a name	Un valore con un nome
 ACES	ACES
 About {}	Informazioni su {}
 Absolute	Assoluto
@@ -40,9 +60,11 @@ Add	Aggiungi
 Add Upward Velocity	Aggiungi velocità verso l'alto
 Add Velocity	Aggiungi velocità
 Add action	Aggiungi azione
+Add animation	Aggiungi animazione
 Add autoload	Aggiungi autoload
 Add bus	Aggiungi bus
 Add effect	Aggiungi effetto
+Add item	Aggiungi elemento
 Add key	Aggiungi chiave
 Add node	Aggiungi nodo
 Add property	Aggiungi proprietà
@@ -152,6 +174,7 @@ Bottom margin	Margine inferiore
 Bottom to Top	Dal basso verso l'alto
 Bounce	Rimbalzo
 Bounced light	Luce riflessa
+Bounced off a surface	Rimbalzato su una superficie
 Bounces	Rimbalza
 Boundary	Confine
 Boundless ground	Terreno senza confini
@@ -165,6 +188,7 @@ Busy	Occupato
 Button Press	Pressione pulsante
 Button Release	Rilascio pulsante
 By	In base a
+By chance from 0 to 1, the same between whole numbers	A caso da 0 a 1, uguale tra numeri interi
 By hand	A mano
 Call a function	Chiama una funzione
 Call a function later	Chiama una funzione più tardi
@@ -197,6 +221,7 @@ Centered	Centrato
 Centred	Centrato
 Centred and expand	Centrato ed espanso
 Change a property of a node	Modifica una proprietà di un nodo
+Change a setting of the custom material of a node	Cambia un’impostazione del materiale personalizzato di un nodo
 Change the game's language	Cambia la lingua del gioco
 Changes (1/s)	Variazioni (1/s)
 Character	Carattere
@@ -215,6 +240,7 @@ Clockwise	In senso orario
 Clockwise and Counter Clockwise	In senso orario e antiorario
 Close	Chiudi
 Closed	Chiuso
+Clouds	Nuvole
 Collision	Collisione
 Colour	Colore
 Colour and size	Colore e dimensione
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Impossibile avviare l'esportazione
 Counter Clockwise	In senso antiorario
 Cover	Copri
+Create	Crea
 Create an animation to move the nodes beside this player	Crea un'animazione per muovere i nodi accanto a questo lettore
 Cross	Croce
 Cross-fade (s)	Dissolvenza (s)
@@ -257,6 +284,7 @@ Curves	Curve
 Custom	Personalizzato
 Custom Color	Colore personalizzato
 Custom Sky	Cielo personalizzato
+Custom material	Materiale personalizzato
 Cut	Taglia
 Cut below	Ritaglia sotto
 Cut out	Ritagliato
@@ -290,6 +318,7 @@ Disable Mesh LOD	Disattiva LOD della mesh
 Disabled	Disattivato
 Disabled (Fastest)	Disattivato (il più veloce)
 Discard	Scarta
+Dissolve	Dissolvenza
 Distance	Distanza
 Distortion	Distorsione
 Do Nothing	Non fare nulla
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Trascina per dipingere, con il
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trascina per ruotare, Maiusc+trascina per spostare, Ctrl+trascina per scegliere, rotella per ingrandire
 Drags sideways	Trascina lateralmente
 Drags up and down	Trascina su e giù
+Drawing	Disegno
 Drive	Saturazione
 Driven	Motrice
 Dual Paraboloid	Paraboloide doppio
@@ -400,6 +430,7 @@ Forbidden	Vietato
 Force Continuous	Forza continuo
 Force Hide	Forza nascondi
 Force Show	Forza mostra
+Four numbers	Quattro numeri
 Fractional	Frazionario
 Frame	Fotogramma
 Frames	Fotogrammi
@@ -408,6 +439,8 @@ Frequency	Frequenza
 Friction	Attrito
 From	Da
 From -1 to 1 between two actions	Da -1 a 1 tra due azioni
+From 0 to 1 as x goes from one to the other, gently	Da 0 a 1 dolcemente mentre x va dall’uno all’altro
+From one to the other	Dall’uno all’altro
 From the bone	Dall’osso
 From, to	Da, a
 Frozen	Bloccato
@@ -445,6 +478,7 @@ Groups	Gruppi
 Grows	Cresce
 HCenter Wide	Centro orizzontale largo
 Hair or tail	Capelli o coda
+Half a turn	Mezzo giro
 Half size	Metà dimensione
 Hand or foot	Mano o piede
 Hears here	Ascolta da qui
@@ -459,11 +493,21 @@ Hide	Nascondi
 High	Alto
 High pass	Passa-alto
 HingeJoint	HingeJoint
+Hologram	Ologramma
 Horizontal Resize	Ridimensiona orizzontale
 Horizontal Split	Divisione orizzontale
 Host a game that others can join	Ospita una partita a cui altri possono unirsi
+How far from zero	La distanza da zero
+How far one is from the other	La distanza dell’uno dall’altro
+How far the nearest of some strewn points is, from 0 to 1	La distanza dal più vicino di alcuni punti sparsi, da 0 a 1
+How far the surface goes from its place	Quanto la superficie si sposta dal suo posto
+How long it is	Quanto è lungo
 How loud a bus is right now	Quanto è forte un bus in questo momento
+How much both go the same way	Quanto vanno nella stessa direzione
+How much of a metal it is, from 0 to 1	Quanto è metallico, da 0 a 1
 How much of it	Quanto
+How much of it there is, from 0 to 1	Quanto ce n’è, da 0 a 1
+How rough it is, from 0 to 1	Quanto è ruvido, da 0 a 1
 Hue turn	Rotazione di tonalità
 Humanoid	Umanoide
 I-Beam	Cursore a I
@@ -500,6 +544,7 @@ It ends	Finisce
 It flies	Vola
 It goes quieter while that bus sounds.	Si abbassa finché quel bus suona.
 It never happens by itself: give it a condition or let it wait for the end.	Non succede mai da solo: dagli una condizione o fallo aspettare la fine.
+Its colour	Il suo colore
 Its shapes	Le sue forme
 Itself	Sé stesso
 Join the game of a host	Unisciti alla partita di un host
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Tiene dentro
 Keeps shape	Tiene la forma
 Keeps step	Tiene il passo
+Kept between two; between 0 and 1 when they are not given	Tenuto tra due limiti; tra 0 e 1 se non sono dati
 Keyboard shortcuts	Scorciatoie da tastiera
 Kind	Tipo
 Kinematic	Cinematico
 Landscape	Orizzontale
 Last frame	Ultimo fotogramma
+Lava	Lava
 Layer	Livello
 Layers	Livelli
 Leave the network game	Esci dalla partita in rete
 Leaves a trail	Lascia una scia
+Leaves in the wind	Foglie al vento
 Left	Sinistra
 Left Hand	Mano sinistra
 Left Wide	Sinistra larga
@@ -643,6 +691,7 @@ No node matches	Nessun nodo corrisponde
 No variables here	Nessuna variabile qui
 Nodalia	Nodalia
 Node	Nodo
+Noise with finer noise in it, from 0 to 1	Rumore con rumore più fine dentro, da 0 a 1
 None	Nessuno
 None (Fast)	Nessuno (veloce)
 None of its animations fit this model’s bones	Nessuna delle sue animazioni si adatta alle ossa di questo modello
@@ -673,6 +722,7 @@ One floor down (Page Down)	Scendi di un piano (Pag giù)
 One floor up (Page Up)	Sali di un piano (Pag su)
 One of a script…	Un valore di uno script…
 One page for any browser	Una pagina per qualsiasi browser
+One raised to the other	Uno elevato all’altro
 One shot	Colpo singolo
 One way	Senso unico
 Only rows of numbers have curves	Solo le righe di numeri hanno curve
@@ -845,6 +895,7 @@ Save the scene before renaming files	Salva la scena prima di rinominare i file
 Save the scene before renaming or moving files	Salva la scena prima di rinominare o spostare i file
 Save the scene first, so the model has a project to go in	Salva prima la scena, così il modello ha un progetto in cui andare
 Save the scene to see its project's files	Salva la scena per vedere i file del suo progetto
+Saved	Salvato
 Saved {}	{} salvato
 Scale	Scala
 Scene	Scena
@@ -861,6 +912,7 @@ Search	Cerca
 Search (Ctrl+F)	Cerca (Ctrl+F)
 Search nodes	Cerca nodi
 Secondary Diagonal Resize	Ridimensiona diagonale secondaria
+Seconds	Secondi
 Seconds since the game began	Secondi dall'avvio del gioco
 See-through	Trasparente
 Sees layers	Vede i livelli
@@ -906,6 +958,7 @@ Smooth	Liscio
 Smooth curve	Curva morbida
 Snap to the grid while dragging	Aggancia alla griglia durante il trascinamento
 Soft body	Corpo morbido
+Soft chance, from 0 to 1	Caso morbido, da 0 a 1
 Soft contact	Contatto morbido
 Soft edges	Bordi morbidi
 Softness	Morbidezza
@@ -983,36 +1036,58 @@ Text	Testo
 Texture	Texture
 That file is not in the project	Quel file non è nel progetto
 That name cannot be used	Quel nome non può essere usato
+The angle of a direction	L’angolo di una direzione
+The angle that has this cosine	L’angolo che ha questo coseno
+The angle that has this sine	L’angolo che ha questo seno
 The bus another one goes into	Il bus in cui va un altro
+The cosine	Il coseno
 The engine calls	Il motore chiama
+The exponential	L’esponenziale
 The export stopped	L'esportazione si è fermata
 The first game for another system downloads what it needs.	Il primo gioco per un altro sistema scarica ciò che gli serve.
 The first thing between two points	La prima cosa tra due punti
+The first when it holds, else the second	Il primo se vale, altrimenti il secondo
 The function {} is written twice	La funzione {} è scritta due volte
 The game's language	La lingua del gioco
+The greater	Il maggiore
 The grid holds no more pieces	La griglia non può contenere altri pezzi
 The ground	Il suolo
 The host is gone	L'host non c'è più
 The layer holds no more tiles	Il livello non contiene altri tile
+The lesser	Il minore
+The light it gives off	La luce che emette
 The main scene is outside the project	La scena principale è fuori dal progetto
+The material’s own	Quella del materiale
 The model's name cannot be used in a project	Il nome del modello non può essere usato in un progetto
+The natural logarithm	Il logaritmo naturale
 The navigation agent arrives	L'agente di navigazione arriva
+The nearest whole number	Il numero intero più vicino
 The nodes inside a node	I nodi dentro un nodo
 The nodes of a group	I nodi di un gruppo
 The numbers of the other players	I numeri degli altri giocatori
 The picked nodes differ here	I nodi scelti sono diversi qui
+The place in the mesh	Il posto nella mesh
+The place in the pictures	Il posto nelle immagini
+The place in the world	Il posto nel mondo
 The player could not be downloaded: {}	Non è stato possibile scaricare il lettore: {}
 The player is missing: {}	Manca il lettore: {}
 The player that arrived is damaged; try again	Il lettore è arrivato danneggiato; riprova
 The project file keeps its name	Il file del progetto mantiene il suo nome
 The project file stays where it is	Il file del progetto resta dov'è
 The project has no files of this kind	Il progetto non ha file di questo tipo
+The same way, of length one	La stessa direzione, di lunghezza uno
 The scene	La scena
+The sine	Il seno
+The square root	La radice quadrata
+The tangent	La tangente
 The text of this field changes	Il testo di questo campo cambia
 The tile sheet is not loaded	Il foglio di tile non è caricato
 The tile sheet is smaller than one tile	Il foglio di tile è più piccolo di un tile
 The tile sheet is too large to show	Il foglio di tile è troppo grande per essere mostrato
+The way it faces	Dove guarda
 The whole game goes in one file; nobody needs Orbe to play it.	Tutto il gioco sta in un file; a nessuno serve Orbe per giocarci.
+The whole number above	Il numero intero sopra
+The whole number below	Il numero intero sotto
 The words of a key for a number of things	Il testo di una chiave per una quantità
 The words of a key in the game's language	Le parole di una chiave nella lingua del gioco
 Theme	Tema
@@ -1028,6 +1103,8 @@ This button is switched	Questo pulsante è attivato
 This folder has more files than are shown	Questa cartella contiene più file di quelli mostrati
 This folder has no project with a main scene	Questa cartella non ha un progetto con una scena principale
 This game has joined the host	Questo gioco si è unito all'host
+This mesh has nothing to make solid	Questa mesh non ha nulla da rendere solido
+This mesh is too detailed to make solid	Questa mesh è troppo dettagliata per renderla solida
 This node	Questo nodo
 This node is in no group	Questo nodo non è in nessun gruppo
 This player's number	Il numero di questo giocatore
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Questo script viene 
 This slider or bar changes	Questo cursore o questa barra cambia
 This timer runs out	Questo timer scade
 This version of Orbe has no player for that system	Questa versione di Orbe non ha un lettore per quel sistema
+Three numbers	Tre numeri
 Thumbnails	Miniature
 Tile	Tile
 Tile Fit	Adatta tile
@@ -1063,6 +1141,7 @@ Top to Bottom	Dall'alto verso il basso
 Torque	Coppia
 Touch button	Pulsante a sfioramento
 TouchScreen Only	Solo schermo tattile
+Towards the eye	Verso l’occhio
 Trail	Scia
 Trail time (s)	Durata della scia (s)
 Trails	Scie
@@ -1079,12 +1158,14 @@ Turbulence	Turbolenza
 Turn a node to face a point	Ruota un nodo verso un punto
 Turn the piece (T)	Ruota il pezzo (T)
 Turned (°)	Inclinazione (°)
+Turned about the origin	Girato attorno all’origine
 Turns from	Gira da
 Turns it too	Gira anche
 Turns like it	Gira come lui
 Turns to	Gira a
 Turns with the path	Gira seguendo il percorso
 Twist	Torsione
+Two numbers	Due numeri
 Uncontrolled	Non controllato
 Undo	Annulla
 Unexpected character {}	Carattere imprevisto {}
@@ -1126,12 +1207,17 @@ Wait	Attendi
 Wait time	Tempo di attesa
 Walks	Cammina
 Watched	Osservate
+Water	Acqua
 Way out	Via d'uscita
 Web	Web
 Web page	Pagina web
 Website	Sito web
 Weight centre	Centro di massa
 What is in a cell	Che cosa c’è in una cella
+What is over the whole number	Ciò che supera il numero intero
+What is square to both	Ciò che è perpendicolare a entrambi
+What it knows	Cosa conosce
+What it sets	Cosa imposta
 What the game prints appears here	Qui appare ciò che il gioco stampa
 Wheel	Ruota
 When Moved (Fast)	Quando spostato (veloce)
@@ -1140,6 +1226,7 @@ When Paused	Quando in pausa
 When Touched	Quando toccato
 When Visible	Quando visibile
 When the node enters the game	Quando il nodo entra nel gioco
+Where the node is	Dove si trova il nodo
 Where the pointer is	Dove si trova il puntatore
 Whether a character stands on the floor	Se un personaggio sta in piedi sul pavimento
 Whether a sound is heard	Se un suono si sente
@@ -1149,6 +1236,7 @@ Whether an action was just released	Se un'azione è appena stata rilasciata
 Whether the game is paused	Se il gioco è in pausa
 Whether there is a node there	Se c'è un nodo lì
 Which node	Quale nodo
+Which way the surface faces	Dove guarda la superficie
 While playing, {}	Durante la riproduzione, {}
 Width	Larghezza
 Width Controls Height	La larghezza controlla l'altezza
@@ -1174,11 +1262,19 @@ Y-Billboard	Billboard Y
 Z-Axis	Asse Z
 Zero	Zero
 Zoom	Zoom
+a "{}" is missing	manca un "{}"
+a colour is written like color("{}")	un colore si scrive così: color("{}")
 a function name	un nome di funzione
 a loop variable	una variabile di ciclo
 a name after `.`	un nome dopo `.`
 a node that is gone	un nodo che non esiste più
+a paint begins with "{}"	un materiale inizia con "{}"
+a paint has {} pictures at most	un materiale ha al massimo {} immagini
+a paint has {} settings at most	un materiale ha al massimo {} impostazioni
 a parameter name	un nome di parametro
+a picture is named between quotes	un’immagine si nomina tra virgolette
+a range goes from less to more	un intervallo va dal meno al più
+a setting begins with a value that is the same everywhere	un’impostazione inizia con un valore uguale ovunque
 a variable name	un nome di variabile
 animation	animazione
 bad number	numero non valido
@@ -1198,18 +1294,34 @@ nested too deeply	annidato troppo in profondità
 no	no
 nodes	nodi
 notes	note
+nothing is called "{}"	niente si chiama "{}"
 over	più di
 script is too large	script troppo grande
 script ran too long	Lo script è durato troppo
 string literal is too long	letterale stringa troppo lungo
+the line ends too soon	la riga finisce troppo presto
+the paint does too much	il materiale fa troppo
+the paint is too long	il materiale è troppo lungo
+there is no ".{}" in this	qui non c’è ".{}"
+there is no function called "{}"	nessuna funzione si chiama "{}"
+these have a different count of numbers: {}	questi hanno una quantità diversa di numeri: {}
+this goes too deep	questo è troppo annidato
+this needs a yes or a no and not numbers	qui serve un sì o un no e non numeri
+this needs numbers and not a yes or a no	qui servono numeri e non un sì o un no
+this paint is for a newer version of Orbe	questo materiale è per una versione più recente di Orbe
+this takes one number	questo prende un numero
+this takes three numbers	questo prende tre numeri
+this text is not closed	questo testo non è chiuso
 under	meno di
 unknown escape	escape sconosciuto
 unterminated string	stringa non terminata
 wrong arguments	Argomenti errati
 yes	sì
 yes, once	sì, una volta
+{} animations	{} animazioni
 {} has no script yet	{} non ha ancora uno script
 {} is not defined	{} non è definito
 {} is not in the project	{} non è nel progetto
+{} items	{} elementi
 {} nodes picked: a change reaches all that have it	{} nodi scelti: una modifica raggiunge tutti quelli che la hanno
 {}: the file is too large	{}: il file è troppo grande

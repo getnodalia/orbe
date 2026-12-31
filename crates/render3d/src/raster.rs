@@ -2,6 +2,7 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
+use crate::coat::{moved, Point};
 use crate::contact::{view_projection, Contact};
 use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
@@ -23,6 +24,9 @@ struct Corner {
     normal: Vec3,
     /// Picture coordinates in x and y.
     uv: Vec3,
+    /// Where it is in the mesh, and in the world before its paint moves it.
+    place: Vec3,
+    still: Vec3,
 }
 
 impl Corner {
@@ -32,6 +36,8 @@ impl Corner {
             world: self.world.lerp(o.world, t),
             normal: self.normal.lerp(o.normal, t),
             uv: self.uv.lerp(o.uv, t),
+            place: self.place.lerp(o.place, t),
+            still: self.still.lerp(o.still, t),
         }
     }
 }
@@ -46,6 +52,8 @@ struct Screen {
     world: Vec3,
     normal: Vec3,
     uv: Vec3,
+    place: Vec3,
+    still: Vec3,
 }
 
 fn row_dot(m: &Mat4, row: usize, v: Vec3) -> f32 {
@@ -66,7 +74,7 @@ fn direction(m: &Mat4, v: Vec3) -> Vec3 {
 
 /// The transpose of the inverse of the matrix's 3x3 part, which keeps normals perpendicular under
 /// non-uniform scale. `None` when the matrix cannot be inverted.
-fn normal_matrix(model: &Mat4) -> Option<Mat4> {
+pub(crate) fn normal_matrix(model: &Mat4) -> Option<Mat4> {
     let mut linear = *model;
     linear.cols[3] = [0.0, 0.0, 0.0, 1.0];
     let inv = linear.inverse()?;
@@ -308,6 +316,8 @@ fn project(c: Corner, view: &View, target: &Target) -> Option<Screen> {
         world: c.world,
         normal: c.normal,
         uv: c.uv,
+        place: c.place,
+        still: c.still,
     };
     [s.x, s.y, s.depth, s.inv_w]
         .iter()
@@ -372,6 +382,7 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
         return;
     }
     let frame = skin.normal.as_ref().and_then(|_| tangents(&tri));
+    let origin = object.world.transform_point(Vec3::ZERO);
     for y in min_y..max_y {
         for x in min_x..max_x {
             let p = (x as f32 + 0.5, y as f32 + 0.5);
@@ -415,10 +426,12 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                 surface.albedo.g *= texel[1];
                 surface.albedo.b *= texel[2];
             }
-            if skin.cutoff.is_some_and(|c| alpha < c) || (skin.see_through() && alpha <= 0.0) {
+            let gone = |alpha: f32| {
+                skin.cutoff.is_some_and(|c| alpha < c) || (skin.see_through() && alpha <= 0.0)
+            };
+            if skin.coat.is_none() && gone(alpha) {
                 continue;
             }
-            alpha *= skin.softened(depth, solid, (view.camera.near, view.camera.far));
             if let Some(map) = &skin.metal_rough {
                 let [_, rough, metal, _] = texel(map);
                 surface.roughness *= rough;
@@ -437,6 +450,38 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
             if let (Some((map, strength)), Some(frame)) = (&skin.normal, frame) {
                 normal = bend(normal, frame, texel(map), *strength);
             }
+            if let Some(coat) = &skin.coat {
+                let normal_before = normal.normalized().unwrap_or(Vec3::Y);
+                let point = Point {
+                    uv: [uv.x, uv.y],
+                    place: a.place * w0 + b.place * w1 + c.place * w2,
+                    still: a.still * w0 + b.still * w1 + c.still * w2,
+                    normal,
+                    view: (view.eye - world).normalized().unwrap_or(normal_before),
+                };
+                let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
+                let (own, glow) = (&surface.albedo, &surface.emission);
+                let look = orbe_paint::Look {
+                    color: [part(own.r), part(own.g), part(own.b)],
+                    alpha,
+                    metallic: part(surface.metallic),
+                    roughness: surface.roughness.clamp(0.04, 1.0),
+                    glow: [glow.r, glow.g, glow.b],
+                    normal: [normal_before.x, normal_before.y, normal_before.z],
+                };
+                let look = coat.look(&point, origin, scene.time, look);
+                let light = |[r, g, b]: [f32; 3]| Color::new(r, g, b, 1.0);
+                surface.albedo = light(look.color);
+                surface.emission = light(look.glow);
+                surface.metallic = look.metallic;
+                surface.roughness = look.roughness;
+                alpha = look.alpha;
+                normal = vec3(look.normal);
+                if gone(alpha) {
+                    continue;
+                }
+            }
+            alpha *= skin.softened(depth, solid, (view.camera.near, view.camera.far));
             let mut rgb = shade(
                 world,
                 normal,
@@ -499,14 +544,19 @@ fn draw_object(
         return;
     };
     let mesh = &object.mesh;
+    let moved = moved(object, &normals, scene.time);
     let corner = |i: u32| -> Option<Corner> {
         let p = *mesh.positions().get(i as usize)?;
         let n = *mesh.normals().get(i as usize)?;
-        let world = object.world.transform_point(p);
+        let still = object.world.transform_point(p);
+        let own = moved.as_ref().and_then(|all| all.get(i as usize));
+        let (world, normal) = own.copied().unwrap_or((still, direction(&normals, n)));
         Some(Corner {
             view: view_matrix.transform_point(world),
             world,
-            normal: direction(&normals, n),
+            normal,
+            place: p,
+            still,
             uv: mesh
                 .uvs()
                 .get(i as usize)
@@ -771,7 +821,8 @@ pub(crate) fn sides(
         if let (Some(to_view), Some(to_clip)) = (to_view, to_clip) {
             for object in &scene.objects {
                 let seen = object.showing.seen_by(side.camera.layers);
-                if seen && !out_of_sight(&to_clip, &object.box_corners()) {
+                let moves = object.skin.coat.as_ref().is_some_and(|c| c.moves());
+                if seen && (moves || !out_of_sight(&to_clip, &object.box_corners())) {
                     draw_object(object, scene, &view, &to_view, &mut target);
                 }
             }
@@ -873,6 +924,7 @@ mod tests {
         Scene3d {
             panorama: None,
             probes: Vec::new(),
+            time: 0.0,
             objects,
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
@@ -1268,6 +1320,7 @@ mod tests {
         Scene3d {
             panorama: None,
             probes: Vec::new(),
+            time: 0.0,
             objects: vec![floor, plate],
             lights: vec![Light {
                 kind,

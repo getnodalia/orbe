@@ -81,6 +81,22 @@ pub fn spread(
         let now = tree.property(h, key).unwrap_or(&default);
         Some((field, inspector::shown(field, now, &default)))
     };
+    if key == orbe_render3d::PAINT_VALUES {
+        // Those that wear the same paint get what changed of its settings.
+        let Variant::Dict(new) = value else {
+            return Vec::new();
+        };
+        let old = crate::coats::set_of(tree, node);
+        let worn = tree.property(node, orbe_render3d::PAINT);
+        let same = |h: &&Handle<Node>| tree.property(**h, orbe_render3d::PAINT) == worn;
+        let all = others.iter().filter(same);
+        return all
+            .map(|&h| {
+                let theirs = crate::coats::set_of(tree, h);
+                (h, Variant::Dict(crate::coats::merged(&old, new, &theirs)))
+            })
+            .collect();
+    }
     let Some((field, old)) = has(node) else {
         return Vec::new();
     };

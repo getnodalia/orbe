@@ -199,8 +199,10 @@ fn beside(root: &Path, model: &Path, name: &str) -> Result<PathBuf, String> {
 /// The file a `mesh` value names: a `.glb`, `.gltf` or `.obj` inside the project.
 pub fn locate_model(root: &Path, scene_folder: &Path, value: &str) -> Result<PathBuf, String> {
     let lower = value.to_ascii_lowercase();
-    let extension = ["gltf", "obj", "png", "jpg", "jpeg", "webp", "svg"]
+    let kinds = ["gltf", "obj", "png", "jpg", "jpeg", "webp", "svg"];
+    let extension = kinds
         .into_iter()
+        .chain([orbe_paint::EXTENSION])
         .find(|e| lower.ends_with(&format!(".{e}")))
         .unwrap_or("glb");
     locate_as(root, scene_folder, value, &[extension], "3D models")
@@ -492,6 +494,12 @@ impl Assets {
             return;
         }
         self.look_again(problems);
+    }
+
+    /// Reads what was written since without waiting for the next look.
+    pub fn hurry(&mut self) {
+        let mut problems = Vec::new();
+        self.look_again(&mut problems);
     }
 
     fn look_again(&mut self, problems: &mut Vec<String>) {

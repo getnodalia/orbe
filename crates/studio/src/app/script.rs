@@ -119,6 +119,10 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "How loud the sounds of a bus are",
     ),
     ("bus_volume(bus)", "The volume of a bus"),
+    (
+        "set_paint(path, setting, value)",
+        "Change a setting of the custom material of a node",
+    ),
     ("tr(key)", "The words of a key in the game's language"),
     (
         "tr_n(key, count)",
@@ -264,7 +268,7 @@ const TAKES: &[&str] = &[
 
 /// The call the cursor is writing the arguments of: the function's name and which argument,
 /// counted from zero. `cursor` counts characters.
-fn call_at(code: &str, cursor: usize) -> Option<(String, usize)> {
+pub(super) fn call_at(code: &str, cursor: usize) -> Option<(String, usize)> {
     let mut open: Vec<(char, String, usize)> = Vec::new();
     let mut word = String::new();
     let (mut string, mut comment, mut escaped) = (false, false, false);
@@ -328,7 +332,7 @@ fn signature(code: &str, name: &str) -> Option<(String, Option<&'static str>)> {
 }
 
 /// The signature of the call being written, with the argument it is on picked out.
-fn hint(
+pub(super) fn hint(
     ctx: &egui::Context,
     look: &Look,
     at: egui::Pos2,
@@ -464,6 +468,33 @@ pub(crate) enum Part {
 /// The code cut in stretches that follow one another and cover all of it. It never fails: what
 /// does not make sense stays plain.
 pub(crate) fn parts(code: &str) -> Vec<(std::ops::Range<usize>, Part)> {
+    parts_by(code, &|word, called| {
+        let engine = || {
+            FUNCTIONS
+                .iter()
+                .any(|(f, _)| f.split('(').next() == Some(word))
+                || LANGUAGE.contains(&word)
+                || ["strength", "floor_normal", "is_on_wall", "is_on_ceiling"].contains(&word)
+                || ["get_cell", "apply_torque_impulse"].contains(&word)
+        };
+        if KEYWORDS.contains(&word) {
+            Part::Keyword
+        } else if word.starts_with('_') && called {
+            Part::Callback
+        } else if called && engine() {
+            Part::Builtin
+        } else {
+            Part::Plain
+        }
+    })
+}
+
+/// The code cut as [`parts`] does, with each word being what `of` says of it and of whether it is
+/// called.
+pub(super) fn parts_by(
+    code: &str,
+    of: &dyn Fn(&str, bool) -> Part,
+) -> Vec<(std::ops::Range<usize>, Part)> {
     let mut out: Vec<(std::ops::Range<usize>, Part)> = Vec::new();
     let mut chars = code.char_indices().peekable();
     while let Some((start, c)) = chars.next() {
@@ -507,23 +538,7 @@ pub(crate) fn parts(code: &str) -> Vec<(std::ops::Range<usize>, Part)> {
             let called = code
                 .get(end..)
                 .is_some_and(|rest| rest.trim_start_matches(' ').starts_with('('));
-            let engine = |name: &str| {
-                FUNCTIONS
-                    .iter()
-                    .any(|(f, _)| f.split('(').next() == Some(name))
-                    || LANGUAGE.contains(&name)
-                    || ["strength", "floor_normal", "is_on_wall", "is_on_ceiling"].contains(&name)
-                    || ["get_cell", "apply_torque_impulse"].contains(&name)
-            };
-            if KEYWORDS.contains(&word) {
-                Part::Keyword
-            } else if word.starts_with('_') && called {
-                Part::Callback
-            } else if called && engine(word) {
-                Part::Builtin
-            } else {
-                Part::Plain
-            }
+            of(word, called)
         } else {
             Part::Plain
         };
@@ -981,8 +996,21 @@ fn moved(lines: &BTreeMap<u32, String>, before: &str, after: &str) -> BTreeMap<u
     out
 }
 
+/// A piece of code and what it is.
+pub(super) type Stretch = (std::ops::Range<usize>, Part);
+
 /// The code coloured and laid out, without breaking its lines.
 pub(super) fn laid_out(ui: &Ui, look: &Look, code: &str) -> std::sync::Arc<egui::Galley> {
+    laid_out_by(ui, look, code, &parts)
+}
+
+/// The code laid out with the colours of the stretches `cut` makes of it.
+pub(super) fn laid_out_by(
+    ui: &Ui,
+    look: &Look,
+    code: &str,
+    cut: &dyn Fn(&str) -> Vec<Stretch>,
+) -> std::sync::Arc<egui::Galley> {
     let p = &look.palette;
     let inks = [
         color(p.text_primary),
@@ -999,7 +1027,7 @@ pub(super) fn laid_out(ui: &Ui, look: &Look, code: &str) -> std::sync::Arc<egui:
     if code.len() > COLOURED_UP_TO {
         job.append(code, 0.0, format(inks[0]));
     } else {
-        for (range, part) in parts(code) {
+        for (range, part) in cut(code) {
             let ink = inks.get(part as usize).copied().unwrap_or(inks[0]);
             job.append(code.get(range).unwrap_or(""), 0.0, format(ink));
         }
@@ -1551,7 +1579,7 @@ impl Studio {
 }
 
 /// Selects the characters from `from` to `to` in the code box `id`.
-fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
+pub(super) fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
     let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
     state.cursor.set_char_range(Some(CCursorRange::two(
         CCursor::new(from),
@@ -1561,7 +1589,13 @@ fn set_cursor(ctx: &egui::Context, id: egui::Id, from: usize, to: usize) {
 }
 
 /// The offered names, under the cursor.
-fn offered_list(ctx: &egui::Context, look: &Look, at: egui::Pos2, offer: &Offer, picked: usize) {
+pub(super) fn offered_list(
+    ctx: &egui::Context,
+    look: &Look,
+    at: egui::Pos2,
+    offer: &Offer,
+    picked: usize,
+) {
     let p = &look.palette;
     egui::Area::new(egui::Id::unique("script-offer"))
         .order(egui::Order::Foreground)

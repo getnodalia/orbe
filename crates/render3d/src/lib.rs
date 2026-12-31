@@ -13,7 +13,8 @@
 //! `DirectionalLight3D`, `OmniLight3D`, `SpotLight3D`, `AreaLight3D`, `WorldEnvironment`, `ReflectionProbe`) into a [`Scene3d`]; [`render3d`] draws it with a CPU rasteriser: a depth
 //! buffer, near-plane clipping, perspective-correct interpolation and metallic/roughness shading
 //! (GGX specular, Lambert diffuse). A mesh may also be a `.glb` or `.gltf` model file, drawn with
-//! its own materials and colour pictures. Coordinates are right-handed with Y up, and a camera or light
+//! its own materials and colour pictures. A `paint` ([`Coat`]) makes any of them look and move as
+//! it says. Coordinates are right-handed with Y up, and a camera or light
 //! looks down its own -Z axis.
 //!
 //! This is the reference renderer, the oracle a GPU backend will be tested against. It is correct
@@ -23,6 +24,7 @@
 
 mod area;
 mod bloom;
+mod coat;
 mod contact;
 mod csg;
 mod csg_scene;
@@ -47,6 +49,7 @@ mod skylight;
 mod soft;
 mod spring;
 
+pub use coat::{flows, is_paint_path, paint_value, Coat, COAT_STEP, PAINT, PAINT_VALUES};
 pub use contact::view_projection;
 pub use environment::{
     panorama_uv, ContactShadow, Environment, Fog, Glow, Reflections, Sky, Tonemap,

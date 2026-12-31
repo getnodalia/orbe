@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	a "move" csak ezeket használhatja: uv, time, place, world, origin és normal
+"{}" already means something else	a "{}" már mást jelent
+"{}" cannot be changed here	a "{}" itt nem módosítható
+"{}" is followed by brackets	a "{}" után zárójel jön
+"{}" is given something of another kind	a "{}" más fajtájú dolgot kap
+"{}" is given too many things or too few	a "{}" túl sok vagy túl kevés dolgot kap
+"{}" is new: write "let" before it	a "{}" új: írjon elé "let" szót
+"{}" is not a number	a "{}" nem szám
+"{}" is not expected here	a "{}" itt nem várt
+-1, 0 or 1	-1, 0 vagy 1
+0 before the edge and 1 past it	0 a határ előtt és 1 utána
+0 seen from the front, 1 at the edges	0 szemből nézve, 1 a széleken
 1 Shadow	1 árnyék
 1024 Shadows	1024 árnyék
 16 Shadows	16 árnyék
@@ -19,16 +31,24 @@
 A body or area comes into this area	Egy test vagy terület belép ebbe a területbe
 A body or area leaves this area	Egy test vagy terület kilép ebből a területből
 A character that stands, walks, runs and jumps by itself, by how it moves	Egy szereplő, amely magától áll, jár, fut és ugrik aszerint, hogyan mozog
+A click writes it in the code	Egy kattintás beírja a kódba
+A colour	Egy szín
+A colour from its place in the rainbow	Egy szín a szivárványban elfoglalt helye szerint
+A colour that each node has in the inspector	Szín, amely minden csomópontnál ott van a vizsgálóban
 A direction from four actions	Irány négy műveletből
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
+A material goes on something with a surface in 3D	Az anyag olyasmire kerül, aminek 3D felülete van
 A node	Egy csomópont
 A node's shape	Egy csomópont alakja
 A number at random between two	Véletlen szám két érték között
+A picture, read with grain(uv)	Kép, a grain(uv) olvassa
 A program, in a zip	Egy program zipben
 A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
+A setting that each node has in the inspector	Beállítás, amely minden csomópontnál ott van a vizsgálóban
 A single program	Egyetlen program
 A value arrives from another player	Érték érkezik egy másik játékostól
+A value with a name	Érték névvel
 ACES	ACES
 About {}	Névjegy: {}
 Absolute	Abszolút
@@ -40,9 +60,11 @@ Add	Hozzáadás
 Add Upward Velocity	Felfelé irányuló sebesség hozzáadása
 Add Velocity	Sebesség hozzáadása
 Add action	Művelet hozzáadása
+Add animation	Animáció hozzáadása
 Add autoload	Automatikus betöltés hozzáadása
 Add bus	Busz hozzáadása
 Add effect	Effekt hozzáadása
+Add item	Elem hozzáadása
 Add key	Kulcs hozzáadása
 Add node	Csomópont hozzáadása
 Add property	Tulajdonság hozzáadása
@@ -152,6 +174,7 @@ Bottom margin	Alsó margó
 Bottom to Top	Alulról felfelé
 Bounce	Visszapattanás
 Bounced light	Visszavert fény
+Bounced off a surface	Egy felületről visszaverődve
 Bounces	Visszapattan
 Boundary	Határ
 Boundless ground	Határtalan talaj
@@ -165,6 +188,7 @@ Busy	Foglalt
 Button Press	Gombnyomás
 Button Release	Gomb felengedése
 By	Aszerint
+By chance from 0 to 1, the same between whole numbers	Véletlen 0 és 1 között, egész számok között azonos
 By hand	Kézzel
 Call a function	Függvény hívása
 Call a function later	Függvény hívása később
@@ -197,6 +221,7 @@ Centered	Középre igazítva
 Centred	Középre igazítva
 Centred and expand	Középre igazítva és kibontva
 Change a property of a node	Csomópont tulajdonságának módosítása
+Change a setting of the custom material of a node	Egy csomópont egyéni anyagának beállítását módosítja
 Change the game's language	A játék nyelvének váltása
 Changes (1/s)	Változás (1/s)
 Character	Karakter
@@ -215,6 +240,7 @@ Clockwise	Óramutató járásával megegyező
 Clockwise and Counter Clockwise	Óramutató járásával megegyező és ellentétes
 Close	Bezárás
 Closed	Zárva
+Clouds	Felhők
 Collision	Ütközés
 Colour	Szín
 Colour and size	Szín és méret
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Az exportálás nem indítható el
 Counter Clockwise	Óramutató járásával ellentétes
 Cover	Fedés
+Create	Létrehozás
 Create an animation to move the nodes beside this player	Animáció létrehozása, amely a csomópontokat a lejátszó mellé mozgatja
 Cross	Kereszt
 Cross-fade (s)	Átúsztatás (mp)
@@ -257,6 +284,7 @@ Curves	Görbék
 Custom	Egyéni
 Custom Color	Egyéni szín
 Custom Sky	Egyéni égbolt
+Custom material	Egyéni anyag
 Cut	Kivágás
 Cut below	Kivágás ez alatt
 Cut out	Kivágott
@@ -290,6 +318,7 @@ Disable Mesh LOD	Háló LOD letiltása
 Disabled	Letiltva
 Disabled (Fastest)	Letiltva (leggyorsabb)
 Discard	Elvetés
+Dissolve	Feloldódás
 Distance	Távolság
 Distortion	Torzítás
 Do Nothing	Nincs teendő
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
+Drawing	Rajz
 Drive	Túlvezérlés
 Driven	Hajtott
 Dual Paraboloid	Kettős paraboloid
@@ -400,6 +430,7 @@ Forbidden	Tilos
 Force Continuous	Folyamatos kényszerítése
 Force Hide	Elrejtés kényszerítése
 Force Show	Megjelenítés kényszerítése
+Four numbers	Négy szám
 Fractional	Törtrész
 Frame	Képkocka
 Frames	Képkockák
@@ -408,6 +439,8 @@ Frequency	Frekvencia
 Friction	Súrlódás
 From	Innen
 From -1 to 1 between two actions	-1 és 1 között két művelet között
+From 0 to 1 as x goes from one to the other, gently	0-ról 1-re lágyan, ahogy x egyikből a másikba megy
+From one to the other	Egyikből a másikba
 From the bone	Ettől a csonttól
 From, to	Ettől, eddig
 Frozen	Befagyasztva
@@ -445,6 +478,7 @@ Groups	Csoportok
 Grows	Növekszik
 HCenter Wide	Vízszintesen középre, szélesen
 Hair or tail	Haj vagy farok
+Half a turn	Fél fordulat
 Half size	Fél méret
 Hand or foot	Kéz vagy láb
 Hears here	Innen hall
@@ -459,11 +493,21 @@ Hide	Elrejtés
 High	Magas
 High pass	Felüláteresztő
 HingeJoint	HingeJoint
+Hologram	Hologram
 Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
+How far from zero	Milyen messze van a nullától
+How far one is from the other	Milyen messze van egyik a másiktól
+How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
+How far the surface goes from its place	Mennyire mozdul el a felület a helyéről
+How long it is	Milyen hosszú
 How loud a bus is right now	Milyen hangos most egy busz
+How much both go the same way	Mennyire mutatnak egy irányba
+How much of a metal it is, from 0 to 1	Mennyire fém, 0 és 1 között
 How much of it	Mennyi
+How much of it there is, from 0 to 1	Mennyi van belőle, 0 és 1 között
+How rough it is, from 0 to 1	Mennyire érdes, 0 és 1 között
 Hue turn	Árnyalat elforgatása
 Humanoid	Humanoid
 I-Beam	I-nyaláb
@@ -500,6 +544,7 @@ It ends	Véget ér
 It flies	Repül
 It goes quieter while that bus sounds.	Lehalkul, amíg az a busz szól.
 It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
+Its colour	A színe
 Its shapes	Az alakjai
 Itself	Önmagából
 Join the game of a host	Csatlakozás egy gazda játékához
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Bent tartja
 Keeps shape	Alaktartó
 Keeps step	Tartja a lépést
+Kept between two; between 0 and 1 when they are not given	Két határ között tartva; ha nincs megadva, 0 és 1 között
 Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
 Kinematic	Kinematikus
 Landscape	Fekvő
 Last frame	Utolsó képkocka
+Lava	Láva
 Layer	Réteg
 Layers	Rétegek
 Leave the network game	Kilépés a hálózati játékból
 Leaves a trail	Csóvát hagy
+Leaves in the wind	Levelek a szélben
 Left	Bal
 Left Hand	Bal kéz
 Left Wide	Széles bal
@@ -643,6 +691,7 @@ No node matches	Nincs egyező csomópont
 No variables here	Itt nincsenek változók
 Nodalia	Nodalia
 Node	Csomópont
+Noise with finer noise in it, from 0 to 1	Zaj, benne finomabb zajjal, 0 és 1 között
 None	Nincs
 None (Fast)	Nincs (gyors)
 None of its animations fit this model’s bones	Egyik animációja sem illik ennek a modellnek a csontjaihoz
@@ -673,6 +722,7 @@ One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
 One floor up (Page Up)	Egy szinttel feljebb (Page Up)
 One of a script…	Egy szkript értéke…
 One page for any browser	Egy oldal bármely böngészőhöz
+One raised to the other	Egyik a másik hatványára emelve
 One shot	Egylövetes
 One way	Egyirányú
 Only rows of numbers have curves	Csak a számokat tartalmazó soroknak van görbéjük
@@ -845,6 +895,7 @@ Save the scene before renaming files	Mentsd a jelenetet fájlok átnevezése el�
 Save the scene before renaming or moving files	Mentsd a jelenetet fájlok átnevezése vagy áthelyezése előtt
 Save the scene first, so the model has a project to go in	Először mentsd a jelenetet, hogy a modellnek legyen projektje, ahová tartozik
 Save the scene to see its project's files	Mentsd a jelenetet, hogy lásd a projekt fájljait
+Saved	Mentve
 Saved {}	Mentve: {}
 Scale	Méretarány
 Scene	Jelenet
@@ -861,6 +912,7 @@ Search	Keresés
 Search (Ctrl+F)	Keresés (Ctrl+F)
 Search nodes	Csomópontok keresése
 Secondary Diagonal Resize	Átméretezés a mellékátló mentén
+Seconds	Másodpercek
 Seconds since the game began	Másodpercek a játék indulása óta
 See-through	Átlátszó
 Sees layers	Látott rétegek
@@ -906,6 +958,7 @@ Smooth	Sima
 Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
 Soft body	Lágy test
+Soft chance, from 0 to 1	Lágy véletlen, 0 és 1 között
 Soft contact	Lágy érintkezés
 Soft edges	Lágy szélek
 Softness	Lágyság
@@ -983,36 +1036,58 @@ Text	Szöveg
 Texture	Textúra
 That file is not in the project	Ez a fájl nincs a projektben
 That name cannot be used	Ez a név nem használható
+The angle of a direction	Egy irány szöge
+The angle that has this cosine	A szög, amelynek ez a koszinusza
+The angle that has this sine	A szög, amelynek ez a szinusza
 The bus another one goes into	A busz, amelybe egy másik megy
+The cosine	A koszinusz
 The engine calls	A motor meghívja
+The exponential	Az exponenciális
 The export stopped	Az exportálás leállt
 The first game for another system downloads what it needs.	Az első játék egy másik rendszerre letölti, amire szüksége van.
 The first thing between two points	Az első dolog két pont között
+The first when it holds, else the second	Az első, ha teljesül, különben a második
 The function {} is written twice	A(z) {} függvény kétszer van megírva
 The game's language	A játék nyelve
+The greater	A nagyobb
 The grid holds no more pieces	A rácsba nem fér több elem
 The ground	A talaj
 The host is gone	A gazda eltűnt
 The layer holds no more tiles	A rétegben nincs több csempe
+The lesser	A kisebb
+The light it gives off	A fény, amelyet kibocsát
 The main scene is outside the project	A fő jelenet a projekten kívül van
+The material’s own	Az anyag sajátja
 The model's name cannot be used in a project	A modell neve nem használható projektben
+The natural logarithm	A természetes logaritmus
 The navigation agent arrives	A navigációs ügynök megérkezik
+The nearest whole number	A legközelebbi egész szám
 The nodes inside a node	Egy csomóponton belüli csomópontok
 The nodes of a group	Egy csoport csomópontjai
 The numbers of the other players	A többi játékos száma
 The picked nodes differ here	A kijelölt csomópontok itt eltérnek
+The place in the mesh	A hely a hálóban
+The place in the pictures	A hely a képeken
+The place in the world	A hely a világban
 The player could not be downloaded: {}	A lejátszó nem tölthető le: {}
 The player is missing: {}	Hiányzik a lejátszó: {}
 The player that arrived is damaged; try again	A lejátszó sérülten érkezett; próbálja újra
 The project file keeps its name	A projektfájl megtartja a nevét
 The project file stays where it is	A projektfájl a helyén marad
 The project has no files of this kind	A projektben nincs ilyen fájl
+The same way, of length one	Ugyanaz az irány, egységnyi hosszal
 The scene	A jelenet
+The sine	A szinusz
+The square root	A négyzetgyök
+The tangent	A tangens
 The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The way it faces	Merre néz
 The whole game goes in one file; nobody needs Orbe to play it.	Az egész játék egy fájlba kerül; a játékhoz senkinek sem kell az Orbe.
+The whole number above	A fölötte lévő egész szám
+The whole number below	Az alatta lévő egész szám
 The words of a key for a number of things	Egy kulcs szövege a darabszám szerint
 The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
@@ -1028,6 +1103,8 @@ This button is switched	Ez a gomb be van kapcsolva
 This folder has more files than are shown	Ebben a mappában több fájl van, mint amennyi látszik
 This folder has no project with a main scene	Ebben a mappában nincs fő jelenettel rendelkező projekt
 This game has joined the host	Ez a játék csatlakozott a gazdához
+This mesh has nothing to make solid	Ebben a hálóban nincs mit szilárddá tenni
+This mesh is too detailed to make solid	Ez a háló túl részletes ahhoz, hogy szilárd legyen
 This node	Ez a csomópont
 This node is in no group	Ez a csomópont nincs csoportban
 This player's number	E játékos száma
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Ez a szkript másik 
 This slider or bar changes	Ez a csúszka vagy sáv változik
 This timer runs out	Ez az időzítő lejár
 This version of Orbe has no player for that system	Az Orbe e verziójának nincs lejátszója ehhez a rendszerhez
+Three numbers	Három szám
 Thumbnails	Bélyegképek
 Tile	Csempe
 Tile Fit	Csempe-illesztés
@@ -1063,6 +1141,7 @@ Top to Bottom	Fentről lefelé
 Torque	Nyomaték
 Touch button	Érintőgomb
 TouchScreen Only	Csak érintőképernyő
+Towards the eye	A szem felé
 Trail	Csóva
 Trail time (s)	Csóva ideje (s)
 Trails	Nyomok
@@ -1079,12 +1158,14 @@ Turbulence	Turbulencia
 Turn a node to face a point	Egy csomópont elforgatása egy pont felé
 Turn the piece (T)	Elem elforgatása (T)
 Turned (°)	Elforgatás (°)
+Turned about the origin	Az origó körül elforgatva
 Turns from	Innen fordul el
 Turns it too	Forgatja is
 Turns like it	Vele fordul
 Turns to	Ide fordul el
 Turns with the path	Az útvonallal fordul
 Twist	Csavarás
+Two numbers	Két szám
 Uncontrolled	Ellenőrizetlen
 Undo	Visszavonás
 Unexpected character {}	Váratlan karakter: {}
@@ -1126,12 +1207,17 @@ Wait	Várakozás
 Wait time	Várakozási idő
 Walks	Sétál
 Watched	Figyelt
+Water	Víz
 Way out	Kijárat
 Web	Web
 Web page	Weboldal
 Website	Weboldal
 Weight centre	Súlypont
 What is in a cell	Mi van egy cellában
+What is over the whole number	Ami az egész számon felül marad
+What is square to both	Ami mindkettőre merőleges
+What it knows	Amit ismer
+What it sets	Amit beállít
 What the game prints appears here	Ide kerül, amit a játék kiír
 Wheel	Kerék
 When Moved (Fast)	Mozgatáskor (gyors)
@@ -1140,6 +1226,7 @@ When Paused	Szüneteltetéskor
 When Touched	Érintéskor
 When Visible	Ha látható
 When the node enters the game	Amikor a csomópont belép a játékba
+Where the node is	Hol van a csomópont
 Where the pointer is	Ahol a mutató van
 Whether a character stands on the floor	Áll-e a karakter a földön
 Whether a sound is heard	Hallható-e egy hang
@@ -1149,6 +1236,7 @@ Whether an action was just released	Éppen elengedték-e a műveletet
 Whether the game is paused	Szünetel-e a játék
 Whether there is a node there	Van-e ott csomópont
 Which node	Melyik csomópont
+Which way the surface faces	Merre néz a felület
 While playing, {}	Lejátszás közben, {}
 Width	Szélesség
 Width Controls Height	A szélesség határozza meg a magasságot
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-tengely
 Zero	Nulla
 Zoom	Nagyítás
+a "{}" is missing	hiányzik egy "{}"
+a colour is written like color("{}")	egy szín így írható: color("{}")
 a function name	egy függvénynév
 a loop variable	egy ciklusváltozó
 a name after `.`	egy név a `.` után
 a node that is gone	egy csomópont, amely már nincs
+a paint begins with "{}"	egy anyag így kezdődik: "{}"
+a paint has {} pictures at most	egy anyagnak legfeljebb {} képe lehet
+a paint has {} settings at most	egy anyagnak legfeljebb {} beállítása lehet
 a parameter name	egy paraméternév
+a picture is named between quotes	a kép neve idézőjelbe kerül
+a range goes from less to more	a tartomány kisebbtől nagyobbig megy
+a setting begins with a value that is the same everywhere	a beállítás mindenhol azonos értékkel kezdődik
 a variable name	egy változónév
 animation	animáció
 bad number	hibás szám
@@ -1198,18 +1294,34 @@ nested too deeply	túl mélyen egymásba ágyazott
 no	nem
 nodes	csomópont
 notes	jegyzetek
+nothing is called "{}"	semminek sem "{}" a neve
 over	több mint
 script is too large	a szkript túl nagy
 script ran too long	A szkript túl sokáig futott
 string literal is too long	a szövegliterál túl hosszú
+the line ends too soon	a sor túl korán ér véget
+the paint does too much	az anyag túl sokat csinál
+the paint is too long	az anyag túl hosszú
+there is no ".{}" in this	ebben nincs ".{}"
+there is no function called "{}"	nincs "{}" nevű függvény
+these have a different count of numbers: {}	ezekben eltérő számú szám van: {}
+this goes too deep	ez túl mélyre megy
+this needs a yes or a no and not numbers	ide igen vagy nem kell, nem számok
+this needs numbers and not a yes or a no	ide számok kellenek, nem igen vagy nem
+this paint is for a newer version of Orbe	ez az anyag az Orbe újabb verziójához való
+this takes one number	ez egy számot kap
+this takes three numbers	ez három számot kap
+this text is not closed	ez a szöveg nincs lezárva
 under	kevesebb mint
 unknown escape	ismeretlen escape-szekvencia
 unterminated string	le nem zárt szöveg
 wrong arguments	Hibás argumentumok
 yes	igen
 yes, once	igen, egyszer
+{} animations	{} animáció
 {} has no script yet	{}-nak még nincs szkriptje
 {} is not defined	{} nincs definiálva
 {} is not in the project	{} nincs a projektben
+{} items	{} elem
 {} nodes picked: a change reaches all that have it	{} csomópont kijelölve: a változás mindet eléri, amelyikben megvan
 {}: the file is too large	{}: a fájl túl nagy

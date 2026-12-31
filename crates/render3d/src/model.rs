@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Model files (`.glb`, `.gltf`) ready to draw, and the store a scene's meshes look them up in.
 
+use crate::coat::Coat;
 use crate::projector::Slide;
 use crate::scene::Material;
 use crate::spring::Memory;
@@ -8,6 +9,7 @@ use crate::{mesh::Mesh, MeshError};
 use orbe_core::{Handle, Variant};
 use orbe_gltf::{Borrowed, Root};
 use orbe_math::{Color, Mat4, Vec3};
+use orbe_paint::{Paint, MAX_PICTURES};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
@@ -78,6 +80,8 @@ pub struct Skin {
     /// How far in front of what is solid a see-through surface begins to fade, to vanish where
     /// they touch. With 0 it is cut there.
     pub soft: f32,
+    /// The paint over all that.
+    pub coat: Option<Arc<Coat>>,
 }
 
 impl Skin {
@@ -152,6 +156,8 @@ pub struct Model3d {
     pub rig: orbe_gltf::Rig,
     /// What was left out, in plain words.
     pub warnings: Vec<String>,
+    /// What it does to a surface, when its file is a paint and not a model.
+    pub coat: Option<Arc<Coat>>,
     /// The picture of a picture model read as numbers, once something asks for it.
     data: OnceLock<Arc<Texture>>,
     /// That picture as a light throws it, once one does.
@@ -197,6 +203,39 @@ impl Model3d {
         Some(Arc::clone(made))
     }
 
+    /// The file of a paint, with the pictures it names.
+    fn painted(
+        bytes: &[u8],
+        open: &mut dyn FnMut(&str) -> Result<Vec<u8>, String>,
+    ) -> Result<Model3d, String> {
+        let source = std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_string())?;
+        let paint = Paint::parse(source).map_err(|e| e.to_string())?;
+        let mut warnings = Vec::new();
+        let mut pictures: [Option<Arc<Texture>>; MAX_PICTURES] = Default::default();
+        for (picture, to) in paint.pictures().iter().zip(&mut pictures) {
+            if picture.file.is_empty() {
+                continue;
+            }
+            let read = open(&picture.file).and_then(|bytes| {
+                let texture = if picture.numbers {
+                    Texture::from_image_data(&bytes)
+                } else {
+                    Texture::from_image(&bytes)
+                };
+                texture.map_err(|e| e.to_string())
+            });
+            match read {
+                Ok(texture) => *to = Some(Arc::new(texture)),
+                Err(e) => warnings.push(format!("{}: {e}", picture.file)),
+            }
+        }
+        Ok(Model3d {
+            warnings,
+            coat: Some(Arc::new(Coat::new(paint, pictures))),
+            ..Model3d::default()
+        })
+    }
+
     /// A flat, unlit picture as a model: one rectangle as many units wide and high as the picture
     /// has pixels, centred on the origin and facing +Z. A `Sprite3D` scales it by its
     /// `pixel_size`.
@@ -224,6 +263,7 @@ impl Model3d {
                     double_sided: true,
                     blend: Blend::Opaque,
                     soft: 0.0,
+                    coat: None,
                 },
             }],
             ..Model3d::default()
@@ -238,6 +278,9 @@ impl Model3d {
     ) -> Result<Model3d, String> {
         if is_picture(bytes) {
             return Model3d::picture(bytes);
+        }
+        if Paint::is_paint(bytes) {
+            return Model3d::painted(bytes, open);
         }
         let gltf = bytes.starts_with(b"glTF")
             || bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{');
@@ -297,6 +340,7 @@ impl Model3d {
                     double_sided: s.double_sided,
                     blend: if s.blend { Blend::Mix } else { Blend::Opaque },
                     soft: 0.0,
+                    coat: None,
                     glow: s
                         .emissive_image
                         .and_then(|i| textures.get(i).cloned().flatten()),
@@ -311,6 +355,7 @@ impl Model3d {
             parts,
             rig: model.rig,
             warnings,
+            coat: None,
             data: OnceLock::new(),
             slide: OnceLock::new(),
         })

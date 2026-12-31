@@ -12,6 +12,7 @@ use std::process::{Command, ExitCode};
 /// A new crate needs a row here.
 const LAYERS: &[(&str, u8)] = &[
     ("orbe-math", 0),
+    ("orbe-paint", 0),
     ("orbe-image", 0),
     ("orbe-gltf", 2),
     ("orbe-core", 1),

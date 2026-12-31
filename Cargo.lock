@@ -2974,6 +2974,7 @@ dependencies = [
  "naga",
  "orbe-core",
  "orbe-math",
+ "orbe-paint",
  "orbe-render",
  "orbe-render3d",
  "orbe-scene",
@@ -3048,6 +3049,10 @@ dependencies = [
  "orbe-export",
  "wasm-bindgen-cli-support",
 ]
+
+[[package]]
+name = "orbe-paint"
+version = "0.4.0-dev"
 
 [[package]]
 name = "orbe-particles"
@@ -3138,6 +3143,7 @@ dependencies = [
  "orbe-core",
  "orbe-gltf",
  "orbe-math",
+ "orbe-paint",
  "orbe-particles",
  "orbe-physics3d",
  "orbe-render",
@@ -3239,6 +3245,7 @@ dependencies = [
  "orbe-input",
  "orbe-math",
  "orbe-pad",
+ "orbe-paint",
  "orbe-particles",
  "orbe-project",
  "orbe-render",

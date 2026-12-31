@@ -1,0 +1,24 @@
+orbe_paint 1
+
+# Water that swells. Lay it on a plane with many pieces.
+param deep = color("#06303f")
+param shallow = color("#3fb3bf")
+param foam = color("#eef8f7")
+param height = 0.25 from 0 to 2
+param size = 0.5 from 0.05 to 4
+param speed = 0.6 from 0 to 4
+
+let there = vec2(world.x, world.z) * size
+let wave = clouds(vec3(there.x + time * speed, there.y, time * speed * 0.4))
+move = vec3(0, (wave - 0.5) * height, 0)
+
+let ripple = noise(vec3(there.x * 6, there.y * 6 - time * speed * 2, time))
+let ripple_x = noise(vec3(there.x * 6 + 9, there.y * 6, time)) - 0.5
+normal = normalize(normal + vec3(ripple_x, 0, ripple - 0.5) * 0.25)
+
+# White on the crests, lighter where it is seen from the side.
+let crest = smooth(0.62, 0.78, wave + (ripple - 0.5) * 0.2)
+color = mix(mix(deep, shallow, smooth(0.3, 0.8, wave)), foam, crest)
+roughness = mix(0.06, 0.6, crest)
+metallic = 0
+glow = shallow * fresnel(4) * 0.15

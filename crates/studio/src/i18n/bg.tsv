@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" може да ползва само uv, time, place, world, origin и normal
+"{}" already means something else	"{}" вече означава нещо друго
+"{}" cannot be changed here	"{}" не може да се променя тук
+"{}" is followed by brackets	"{}" се следва от скоби
+"{}" is given something of another kind	"{}" получава нещо от друг вид
+"{}" is given too many things or too few	"{}" получава твърде много или твърде малко неща
+"{}" is new: write "let" before it	"{}" е ново: напишете "let" пред него
+"{}" is not a number	"{}" не е число
+"{}" is not expected here	"{}" не се очаква тук
+-1, 0 or 1	-1, 0 или 1
+0 before the edge and 1 past it	0 преди границата и 1 след нея
+0 seen from the front, 1 at the edges	0 гледано отпред, 1 по ръбовете
 1 Shadow	1 сянка
 1024 Shadows	1024 сенки
 16 Shadows	16 сенки
@@ -19,16 +31,24 @@
 A body or area comes into this area	Тяло или област влиза в тази област
 A body or area leaves this area	Тяло или област напуска тази област
 A character that stands, walks, runs and jumps by itself, by how it moves	Герой, който сам стои, ходи, тича и скача според движението си
+A click writes it in the code	Щракване го записва в кода
+A colour	Цвят
+A colour from its place in the rainbow	Цвят по мястото му в дъгата
+A colour that each node has in the inspector	Цвят на всеки възел в инспектора
 A direction from four actions	Посока от четири действия
 A link of this text is clicked	Щракнат е линк в този текст
+A material goes on something with a surface in 3D	Материалът се слага на нещо с повърхност в 3D
 A node	Възел
 A node's shape	Формата на възел
 A number at random between two	Случайно число между две
+A picture, read with grain(uv)	Картина, която се чете с grain(uv)
 A program, in a zip	Програма в zip
 A scene cannot hold itself	Сцената не може да съдържа себе си
 A script can call	Скриптът може да извика
+A setting that each node has in the inspector	Настройка на всеки възел в инспектора
 A single program	Една програма
 A value arrives from another player	Пристига стойност от друг играч
+A value with a name	Стойност с име
 ACES	ACES
 About {}	Относно {}
 Absolute	Абсолютно
@@ -40,9 +60,11 @@ Add	Добави
 Add Upward Velocity	Добави възходяща скорост
 Add Velocity	Добави скорост
 Add action	Добави действие
+Add animation	Добавяне на анимация
 Add autoload	Добави автозареждане
 Add bus	Добавяне на шина
 Add effect	Добавяне на ефект
+Add item	Добавяне на елемент
 Add key	Добави ключ
 Add node	Добави възел
 Add property	Добави свойство
@@ -152,6 +174,7 @@ Bottom margin	Долно поле
 Bottom to Top	Отдолу нагоре
 Bounce	Отскок
 Bounced light	Отразена светлина
+Bounced off a surface	Отразено от повърхност
 Bounces	Отскача
 Boundary	Граница
 Boundless ground	Безкрайна земя
@@ -165,6 +188,7 @@ Busy	Зает
 Button Press	Натискане на бутон
 Button Release	Пускане на бутон
 By	Според
+By chance from 0 to 1, the same between whole numbers	Случайно от 0 до 1, еднакво между целите числа
 By hand	Ръчно
 Call a function	Извикай функция
 Call a function later	Извикай функция по-късно
@@ -197,6 +221,7 @@ Centered	Центрирано
 Centred	Центрирано
 Centred and expand	Центрирано и разширено
 Change a property of a node	Промени свойство на възел
+Change a setting of the custom material of a node	Променя настройка на собствения материал на възел
 Change the game's language	Смяна на езика на играта
 Changes (1/s)	Промени (1/s)
 Character	Знак
@@ -215,6 +240,7 @@ Clockwise	По часовниковата стрелка
 Clockwise and Counter Clockwise	По и обратно на часовниковата стрелка
 Close	Затвори
 Closed	Затворено
+Clouds	Облаци
 Collision	Сблъсък
 Colour	Цвят
 Colour and size	Цвят и размер
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Експортът не можа да започне
 Counter Clockwise	Обратно на часовниковата стрелка
 Cover	Покритие
+Create	Създаване
 Create an animation to move the nodes beside this player	Създай анимация, която да премества възлите до този плейър
 Cross	Кръст
 Cross-fade (s)	Плавен преход (с)
@@ -257,6 +284,7 @@ Curves	Криви
 Custom	Персонализиран
 Custom Color	Персонализиран цвят
 Custom Sky	Персонализирано небе
+Custom material	Собствен материал
 Cut	Изрежи
 Cut below	Изрязване под
 Cut out	Изрязано
@@ -290,6 +318,7 @@ Disable Mesh LOD	Изключи LOD на мрежата
 Disabled	Изключено
 Disabled (Fastest)	Изключено (най-бързо)
 Discard	Отхвърли
+Dissolve	Разтваряне
 Distance	Разстояние
 Distortion	Дисторшън
 Do Nothing	Нищо
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Влачене за рисув
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Влачи за завъртане, Shift + влачи за плъзгане, Ctrl + влачи за избор, превърти за мащаб
 Drags sideways	Влачене хоризонтално
 Drags up and down	Влачене нагоре и надолу
+Drawing	Рисунка
 Drive	Насищане
 Driven	Задвижва се
 Dual Paraboloid	Двоен параболоид
@@ -400,6 +430,7 @@ Forbidden	Забранено
 Force Continuous	Принудително непрекъснато
 Force Hide	Принудително скриване
 Force Show	Принудително показване
+Four numbers	Четири числа
 Fractional	Дробен
 Frame	Кадър
 Frames	Кадри
@@ -408,6 +439,8 @@ Frequency	Честота
 Friction	Триене
 From	От
 From -1 to 1 between two actions	От -1 до 1 между две действия
+From 0 to 1 as x goes from one to the other, gently	От 0 до 1 плавно, докато x минава от едното до другото
+From one to the other	От едното към другото
 From the bone	От костта
 From, to	От, до
 Frozen	Замръзнал
@@ -445,6 +478,7 @@ Groups	Групи
 Grows	Расте
 HCenter Wide	Централно хоризонтално широко
 Hair or tail	Коса или опашка
+Half a turn	Половин оборот
 Half size	Половин размер
 Hand or foot	Ръка или крак
 Hears here	Чува оттук
@@ -459,11 +493,21 @@ Hide	Скрий
 High	Високо
 High pass	Високочестотен
 HingeJoint	HingeJoint
+Hologram	Холограма
 Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
+How far from zero	Колко е далеч от нулата
+How far one is from the other	Разстоянието между двете
+How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
+How far the surface goes from its place	Колко се отмества повърхността от мястото си
+How long it is	Колко е дълго
 How loud a bus is right now	Колко силно звучи шината сега
+How much both go the same way	Доколко сочат в една посока
+How much of a metal it is, from 0 to 1	Доколко е метал, от 0 до 1
 How much of it	Колко
+How much of it there is, from 0 to 1	Колко има от него, от 0 до 1
+How rough it is, from 0 to 1	Колко е грапаво, от 0 до 1
 Hue turn	Завъртане на тона
 Humanoid	Човекоподобен
 I-Beam	Текстов курсор
@@ -500,6 +544,7 @@ It ends	Свършва
 It flies	Лети
 It goes quieter while that bus sounds.	Затихва, докато тази шина звучи.
 It never happens by itself: give it a condition or let it wait for the end.	Никога не става само: дайте му условие или нека изчака края.
+Its colour	Цветът му
 Its shapes	Формите му
 Itself	Себе си
 Join the game of a host	Присъединяване към играта на домакин
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Държи го вътре
 Keeps shape	Пази форма
 Keeps step	Пази крачката
+Kept between two; between 0 and 1 when they are not given	Ограничено между две стойности; между 0 и 1, ако не са дадени
 Keyboard shortcuts	Клавишни комбинации
 Kind	Вид
 Kinematic	Кинематичен
 Landscape	Пейзаж
 Last frame	Последен кадър
+Lava	Лава
 Layer	Слой
 Layers	Слоеве
 Leave the network game	Напускане на мрежовата игра
 Leaves a trail	Оставя следа
+Leaves in the wind	Листа на вятъра
 Left	Ляво
 Left Hand	Лява ръка
 Left Wide	Широко вляво
@@ -643,6 +691,7 @@ No node matches	Няма съвпадащ възел
 No variables here	Тук няма променливи
 Nodalia	Nodalia
 Node	Възел
+Noise with finer noise in it, from 0 to 1	Шум с по-фин шум в него, от 0 до 1
 None	Няма
 None (Fast)	Няма (бързо)
 None of its animations fit this model’s bones	Никоя от анимациите му не пасва на костите на този модел
@@ -673,6 +722,7 @@ One floor down (Page Down)	Етаж надолу (Page Down)
 One floor up (Page Up)	Етаж нагоре (Page Up)
 One of a script…	Стойност от скрипт…
 One page for any browser	Една страница за всеки браузър
+One raised to the other	Едното на степен другото
 One shot	Еднократно
 One way	Една посока
 Only rows of numbers have curves	Само редовете с числа имат криви
@@ -845,6 +895,7 @@ Save the scene before renaming files	Запази сцената преди пр
 Save the scene before renaming or moving files	Запази сцената преди преименуване или преместване на файлове
 Save the scene first, so the model has a project to go in	Запази първо сцената, за да има моделът проект, в който да отиде
 Save the scene to see its project's files	Запази сцената, за да видиш файловете на проекта
+Saved	Запазено
 Saved {}	Запазено: {}
 Scale	Мащаб
 Scene	Сцена
@@ -861,6 +912,7 @@ Search	Търсене
 Search (Ctrl+F)	Търсене (Ctrl+F)
 Search nodes	Търси възли
 Secondary Diagonal Resize	Промяна на размера по вторичния диагонал
+Seconds	Секунди
 Seconds since the game began	Секунди от началото на играта
 See-through	Прозрачно
 Sees layers	Вижда слоеве
@@ -906,6 +958,7 @@ Smooth	Гладко
 Smooth curve	Гладка крива
 Snap to the grid while dragging	Прилепване към мрежата при влачене
 Soft body	Меко тяло
+Soft chance, from 0 to 1	Мека случайност, от 0 до 1
 Soft contact	Мек контакт
 Soft edges	Меки краища
 Softness	Мекота
@@ -983,36 +1036,58 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Този файл не е в проекта
 That name cannot be used	Това име не може да се използва
+The angle of a direction	Ъгълът на посока
+The angle that has this cosine	Ъгълът с този косинус
+The angle that has this sine	Ъгълът с този синус
 The bus another one goes into	Шината, в която влиза друга
+The cosine	Косинусът
 The engine calls	Двигателят извиква
+The exponential	Експонентата
 The export stopped	Експортът спря
 The first game for another system downloads what it needs.	Първата игра за друга система изтегля каквото ѝ трябва.
 The first thing between two points	Първото между две точки
+The first when it holds, else the second	Първото, ако е вярно, иначе второто
 The function {} is written twice	Функцията {} е записана два пъти
 The game's language	Езикът на играта
+The greater	По-голямото
 The grid holds no more pieces	Мрежата не побира повече части
 The ground	Земята
 The host is gone	Домакинът го няма
 The layer holds no more tiles	Слоят не съдържа повече плочки
+The lesser	По-малкото
+The light it gives off	Светлината, която излъчва
 The main scene is outside the project	Главната сцена е извън проекта
+The material’s own	Собственото на материала
 The model's name cannot be used in a project	Името на модела не може да се използва в проект
+The natural logarithm	Натуралният логаритъм
 The navigation agent arrives	Агентът за навигация пристига
+The nearest whole number	Най-близкото цяло число
 The nodes inside a node	Възлите във възел
 The nodes of a group	Възлите на група
 The numbers of the other players	Номерата на другите играчи
 The picked nodes differ here	Избраните възли се различават тук
+The place in the mesh	Мястото в мрежата
+The place in the pictures	Мястото в картините
+The place in the world	Мястото в света
 The player could not be downloaded: {}	Плейърът не можа да бъде изтеглен: {}
 The player is missing: {}	Липсва плейърът: {}
 The player that arrived is damaged; try again	Плейърът пристигна повреден; опитайте отново
 The project file keeps its name	Файлът на проекта запазва името си
 The project file stays where it is	Файлът на проекта остава където е
 The project has no files of this kind	В проекта няма файлове от този вид
+The same way, of length one	Същата посока с дължина едно
 The scene	Сцената
+The sine	Синусът
+The square root	Квадратният корен
+The tangent	Тангенсът
 The text of this field changes	Текстът на полето се променя
 The tile sheet is not loaded	Листът с плочки не е зареден
 The tile sheet is smaller than one tile	Листът с плочки е по-малък от една плочка
 The tile sheet is too large to show	Листът с плочки е твърде голям за показване
+The way it faces	Накъде гледа
 The whole game goes in one file; nobody needs Orbe to play it.	Цялата игра е в един файл; никой не се нуждае от Orbe, за да я играе.
+The whole number above	Цялото число отгоре
+The whole number below	Цялото число отдолу
 The words of a key for a number of things	Думите на ключ според броя
 The words of a key in the game's language	Думите на ключ на езика на играта
 Theme	Тема
@@ -1028,6 +1103,8 @@ This button is switched	Този бутон е превключен
 This folder has more files than are shown	Тази папка има повече файлове, отколкото се показват
 This folder has no project with a main scene	В тази папка няма проект с главна сцена
 This game has joined the host	Тази игра се присъедини към домакина
+This mesh has nothing to make solid	В тази мрежа няма какво да стане твърдо
+This mesh is too detailed to make solid	Тази мрежа е твърде подробна, за да стане твърда
 This node	Този възел
 This node is in no group	Този възел не е в група
 This player's number	Номерът на този играч
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Този скрип�
 This slider or bar changes	Този плъзгач или лента се променя
 This timer runs out	Този таймер изтича
 This version of Orbe has no player for that system	Тази версия на Orbe няма плейър за тази система
+Three numbers	Три числа
 Thumbnails	Миниатюри
 Tile	Плочка
 Tile Fit	Побиране на плочките
@@ -1063,6 +1141,7 @@ Top to Bottom	Отгоре надолу
 Torque	Въртящ момент
 Touch button	Сензорен бутон
 TouchScreen Only	Само сензорен екран
+Towards the eye	Към окото
 Trail	Следа
 Trail time (s)	Време на следата (с)
 Trails	Следи
@@ -1079,12 +1158,14 @@ Turbulence	Турбуленция
 Turn a node to face a point	Завърта възел към точка
 Turn the piece (T)	Завъртане на частта (T)
 Turned (°)	Завъртане (°)
+Turned about the origin	Завъртяно около началото
 Turns from	Завива от
 Turns it too	И се завърта
 Turns like it	Върти се като него
 Turns to	Завива към
 Turns with the path	Завива по пътя
 Twist	Усукване
+Two numbers	Две числа
 Uncontrolled	Неконтролиран
 Undo	Отмени
 Unexpected character {}	Неочакван знак {}
@@ -1126,12 +1207,17 @@ Wait	Изчакай
 Wait time	Време на изчакване
 Walks	Ходи
 Watched	Наблюдавани
+Water	Вода
 Way out	Изход
 Web	Уеб
 Web page	Уеб страница
 Website	Уебсайт
 Weight centre	Център на тежестта
 What is in a cell	Какво има в клетката
+What is over the whole number	Остатъкът над цялото число
+What is square to both	Перпендикулярното на двете
+What it knows	Какво знае
+What it sets	Какво задава
 What the game prints appears here	Тук се показва това, което играта извежда
 Wheel	Колело
 When Moved (Fast)	При преместване (бързо)
@@ -1140,6 +1226,7 @@ When Paused	При пауза
 When Touched	При докосване
 When Visible	Когато е видим
 When the node enters the game	Когато възелът влезе в играта
+Where the node is	Къде е възелът
 Where the pointer is	Където е показалецът
 Whether a character stands on the floor	Дали знакът стои на земята
 Whether a sound is heard	Дали звукът се чува
@@ -1149,6 +1236,7 @@ Whether an action was just released	Дали действието току-що 
 Whether the game is paused	Дали играта е на пауза
 Whether there is a node there	Дали там има възел
 Which node	Кой възел
+Which way the surface faces	Накъде гледа повърхността
 While playing, {}	Докато се възпроизвежда, {}
 Width	Ширина
 Width Controls Height	Ширината определя височината
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-билборд
 Z-Axis	Ос Z
 Zero	Нула
 Zoom	Мащаб
+a "{}" is missing	липсва "{}"
+a colour is written like color("{}")	цвят се пише така: color("{}")
 a function name	име на функция
 a loop variable	променлива на цикъл
 a name after `.`	име след `.`
 a node that is gone	възел, който вече го няма
+a paint begins with "{}"	материалът започва с "{}"
+a paint has {} pictures at most	материалът има най-много {} картини
+a paint has {} settings at most	материалът има най-много {} настройки
 a parameter name	име на параметър
+a picture is named between quotes	картината се назовава в кавички
+a range goes from less to more	обхватът върви от по-малко към повече
+a setting begins with a value that is the same everywhere	настройката започва със стойност, еднаква навсякъде
 a variable name	име на променлива
 animation	анимация
 bad number	неправилно число
@@ -1198,18 +1294,34 @@ nested too deeply	твърде дълбоко вложено
 no	не
 nodes	възли
 notes	бележки
+nothing is called "{}"	нищо не се казва "{}"
 over	над
 script is too large	скриптът е твърде голям
 script ran too long	Скриптът работи твърде дълго
 string literal is too long	низовият литерал е твърде дълъг
+the line ends too soon	редът свършва твърде рано
+the paint does too much	материалът прави твърде много
+the paint is too long	материалът е твърде дълъг
+there is no ".{}" in this	тук няма ".{}"
+there is no function called "{}"	няма функция с име "{}"
+these have a different count of numbers: {}	тези имат различен брой числа: {}
+this goes too deep	това е твърде вложено
+this needs a yes or a no and not numbers	тук трябва да или не, а не числа
+this needs numbers and not a yes or a no	тук трябват числа, а не да или не
+this paint is for a newer version of Orbe	този материал е за по-нова версия на Orbe
+this takes one number	това приема едно число
+this takes three numbers	това приема три числа
+this text is not closed	този текст не е затворен
 under	под
 unknown escape	неизвестна escape последователност
 unterminated string	незатворен низ
 wrong arguments	Грешни аргументи
 yes	да
 yes, once	да, веднъж
+{} animations	{} анимации
 {} has no script yet	{} още няма скрипт
 {} is not defined	{} не е дефинирано
 {} is not in the project	{} не е в проекта
+{} items	{} елемента
 {} nodes picked: a change reaches all that have it	Избрани възли: {}. Промяната стига до всички, които имат свойството
 {}: the file is too large	{}: файлът е твърде голям

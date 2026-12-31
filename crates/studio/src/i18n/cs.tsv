@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" smí použít jen uv, time, place, world, origin a normal
+"{}" already means something else	"{}" už znamená něco jiného
+"{}" cannot be changed here	"{}" tu nelze měnit
+"{}" is followed by brackets	za "{}" následují závorky
+"{}" is given something of another kind	"{}" dostává něco jiného druhu
+"{}" is given too many things or too few	"{}" dostává příliš mnoho nebo příliš málo věcí
+"{}" is new: write "let" before it	"{}" je nové: napište před něj "let"
+"{}" is not a number	"{}" není číslo
+"{}" is not expected here	"{}" se tu neočekává
+-1, 0 or 1	-1, 0 nebo 1
+0 before the edge and 1 past it	0 před hranou a 1 za ní
+0 seen from the front, 1 at the edges	0 zepředu, 1 na okrajích
 1 Shadow	1 stín
 1024 Shadows	1024 stínů
 16 Shadows	16 stínů
@@ -19,16 +31,24 @@
 A body or area comes into this area	Těleso nebo oblast vstupuje do této oblasti
 A body or area leaves this area	Těleso nebo oblast opouští tuto oblast
 A character that stands, walks, runs and jumps by itself, by how it moves	Postava, která sama stojí, chodí, běhá a skáče podle toho, jak se pohybuje
+A click writes it in the code	Kliknutí to vepíše do kódu
+A colour	Barva
+A colour from its place in the rainbow	Barva podle místa v duze
+A colour that each node has in the inspector	Barva, kterou má každý uzel v inspektoru
 A direction from four actions	Směr ze čtyř akcí
 A link of this text is clicked	Klikne se na odkaz v tomto textu
+A material goes on something with a surface in 3D	Materiál patří na něco s povrchem ve 3D
 A node	Uzel
 A node's shape	Tvar uzlu
 A number at random between two	Náhodné číslo mezi dvěma
+A picture, read with grain(uv)	Obrázek, čte se pomocí grain(uv)
 A program, in a zip	Program v zipu
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
+A setting that each node has in the inspector	Nastavení, které má každý uzel v inspektoru
 A single program	Jediný program
 A value arrives from another player	Přijde hodnota od jiného hráče
+A value with a name	Hodnota se jménem
 ACES	ACES
 About {}	O aplikaci {}
 Absolute	Absolutní
@@ -40,9 +60,11 @@ Add	Přidat
 Add Upward Velocity	Přidat rychlost nahoru
 Add Velocity	Přidat rychlost
 Add action	Přidat akci
+Add animation	Přidat animaci
 Add autoload	Přidat automatické načtení
 Add bus	Přidat sběrnici
 Add effect	Přidat efekt
+Add item	Přidat položku
 Add key	Přidat klíč
 Add node	Přidat uzel
 Add property	Přidat vlastnost
@@ -152,6 +174,7 @@ Bottom margin	Dolní okraj
 Bottom to Top	Zdola nahoru
 Bounce	Odraz
 Bounced light	Odražené světlo
+Bounced off a surface	Odražený od povrchu
 Bounces	Odrazí se
 Boundary	Hranice
 Boundless ground	Nekonečná zem
@@ -165,6 +188,7 @@ Busy	Zaneprázdněno
 Button Press	Stisk tlačítka
 Button Release	Uvolnění tlačítka
 By	Podle
+By chance from 0 to 1, the same between whole numbers	Náhodně od 0 do 1, stejné mezi celými čísly
 By hand	Ručně
 Call a function	Zavolat funkci
 Call a function later	Zavolat funkci později
@@ -197,6 +221,7 @@ Centered	Na střed
 Centred	Na střed
 Centred and expand	Na střed a roztáhnout
 Change a property of a node	Změnit vlastnost uzlu
+Change a setting of the custom material of a node	Změní nastavení vlastního materiálu uzlu
 Change the game's language	Změnit jazyk hry
 Changes (1/s)	Změny (1/s)
 Character	Znak
@@ -215,6 +240,7 @@ Clockwise	Ve směru hodinových ručiček
 Clockwise and Counter Clockwise	Po i proti směru hodinových ručiček
 Close	Zavřít
 Closed	Zavřeno
+Clouds	Mraky
 Collision	Kolize
 Colour	Barva
 Colour and size	Barva a velikost
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Export nelze spustit
 Counter Clockwise	Proti směru hodinových ručiček
 Cover	Pokrytí
+Create	Vytvořit
 Create an animation to move the nodes beside this player	Vytvořte animaci, která přesune uzly vedle tohoto přehrávače
 Cross	Kříž
 Cross-fade (s)	Prolínání (s)
@@ -257,6 +284,7 @@ Curves	Křivky
 Custom	Vlastní
 Custom Color	Vlastní barva
 Custom Sky	Vlastní obloha
+Custom material	Vlastní materiál
 Cut	Vyjmout
 Cut below	Oříznout pod
 Cut out	Vyříznuté
@@ -290,6 +318,7 @@ Disable Mesh LOD	Vypnout LOD sítě
 Disabled	Zakázáno
 Disabled (Fastest)	Zakázáno (nejrychlejší)
 Discard	Zahodit
+Dissolve	Rozpouštění
 Distance	Vzdálenost
 Distortion	Zkreslení
 Do Nothing	Nic nedělat
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým t
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
 Drags up and down	Tažení nahoru a dolů
+Drawing	Kresba
 Drive	Přebuzení
 Driven	Poháněné
 Dual Paraboloid	Duální paraboloid
@@ -400,6 +430,7 @@ Forbidden	Zakázáno
 Force Continuous	Vynutit průběžné
 Force Hide	Vynutit skrytí
 Force Show	Vynutit zobrazení
+Four numbers	Čtyři čísla
 Fractional	Zlomkové
 Frame	Snímek
 Frames	Snímky
@@ -408,6 +439,8 @@ Frequency	Frekvence
 Friction	Tření
 From	Od
 From -1 to 1 between two actions	Od -1 do 1 mezi dvěma akcemi
+From 0 to 1 as x goes from one to the other, gently	Od 0 do 1 pozvolna, jak x jde od jednoho k druhému
+From one to the other	Od jednoho k druhému
 From the bone	Od kosti
 From, to	Od, do
 Frozen	Zmrazeno
@@ -445,6 +478,7 @@ Groups	Skupiny
 Grows	Roste
 HCenter Wide	Vodorovně uprostřed široké
 Hair or tail	Vlasy nebo ocas
+Half a turn	Půl otáčky
 Half size	Poloviční velikost
 Hand or foot	Ruka nebo noha
 Hears here	Slyší odsud
@@ -459,11 +493,21 @@ Hide	Skrýt
 High	Vysoká
 High pass	Horní propust
 HingeJoint	HingeJoint
+Hologram	Hologram
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
+How far from zero	Jak daleko od nuly
+How far one is from the other	Jak daleko je jeden od druhého
+How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
+How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
+How long it is	Jak je dlouhý
 How loud a bus is right now	Jak hlasitá je sběrnice právě teď
+How much both go the same way	Jak moc oba míří stejně
+How much of a metal it is, from 0 to 1	Nakolik je kovový, od 0 do 1
 How much of it	Kolik
+How much of it there is, from 0 to 1	Kolik ho je, od 0 do 1
+How rough it is, from 0 to 1	Jak je drsný, od 0 do 1
 Hue turn	Posun odstínu
 Humanoid	Humanoid
 I-Beam	Textový kurzor
@@ -500,6 +544,7 @@ It ends	Skončí
 It flies	Letí
 It goes quieter while that bus sounds.	Ztiší se, dokud ta sběrnice hraje.
 It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
+Its colour	Jeho barva
 Its shapes	Jeho tvary
 Itself	Sám ze sebe
 Join the game of a host	Připojit se ke hře hostitele
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Drží uvnitř
 Keeps shape	Drží tvar
 Keeps step	Drží krok
+Kept between two; between 0 and 1 when they are not given	Omezeno mezi dvěma; mezi 0 a 1, když nejsou zadány
 Keyboard shortcuts	Klávesové zkratky
 Kind	Druh
 Kinematic	Kinematické
 Landscape	Na šířku
 Last frame	Poslední snímek
+Lava	Láva
 Layer	Vrstva
 Layers	Vrstvy
 Leave the network game	Opustit síťovou hru
 Leaves a trail	Zanechává stopu
+Leaves in the wind	Listí ve větru
 Left	Vlevo
 Left Hand	Levá ruka
 Left Wide	Široké vlevo
@@ -643,6 +691,7 @@ No node matches	Žádný uzel neodpovídá
 No variables here	Zde nejsou žádné proměnné
 Nodalia	Nodalia
 Node	Uzel
+Noise with finer noise in it, from 0 to 1	Šum s jemnějším šumem uvnitř, od 0 do 1
 None	Žádné
 None (Fast)	Žádné (rychlé)
 None of its animations fit this model’s bones	Žádná z jeho animací nesedí na kosti tohoto modelu
@@ -673,6 +722,7 @@ One floor down (Page Down)	O patro níž (Page Down)
 One floor up (Page Up)	O patro výš (Page Up)
 One of a script…	Hodnota ze skriptu…
 One page for any browser	Jedna stránka pro každý prohlížeč
+One raised to the other	Jedno umocněné druhým
 One shot	Jednorázové
 One way	Jednosměrné
 Only rows of numbers have curves	Křivky mají jen řádky s čísly
@@ -845,6 +895,7 @@ Save the scene before renaming files	Před přejmenováním souborů uložte sc�
 Save the scene before renaming or moving files	Před přejmenováním nebo přesunem souborů uložte scénu
 Save the scene first, so the model has a project to go in	Nejprve uložte scénu, aby měl model projekt, do kterého patří
 Save the scene to see its project's files	Uložte scénu, abyste viděli soubory projektu
+Saved	Uloženo
 Saved {}	Uloženo: {}
 Scale	Měřítko
 Scene	Scéna
@@ -861,6 +912,7 @@ Search	Hledat
 Search (Ctrl+F)	Hledat (Ctrl+F)
 Search nodes	Hledat uzly
 Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
+Seconds	Sekundy
 Seconds since the game began	Sekund od začátku hry
 See-through	Průhledné
 Sees layers	Vidí vrstvy
@@ -906,6 +958,7 @@ Smooth	Hladké
 Smooth curve	Hladká křivka
 Snap to the grid while dragging	Při tažení přichytávat k mřížce
 Soft body	Měkké těleso
+Soft chance, from 0 to 1	Jemná náhoda, od 0 do 1
 Soft contact	Měkký dotyk
 Soft edges	Měkké okraje
 Softness	Měkkost
@@ -983,36 +1036,58 @@ Text	Text
 Texture	Textura
 That file is not in the project	Tento soubor není v projektu
 That name cannot be used	Tento název nelze použít
+The angle of a direction	Úhel směru
+The angle that has this cosine	Úhel s tímto kosinem
+The angle that has this sine	Úhel s tímto sinem
 The bus another one goes into	Sběrnice, do které vede jiná
+The cosine	Kosinus
 The engine calls	Engine volá
+The exponential	Exponenciála
 The export stopped	Export byl zastaven
 The first game for another system downloads what it needs.	První hra pro jiný systém stáhne, co potřebuje.
 The first thing between two points	První věc mezi dvěma body
+The first when it holds, else the second	První, když platí, jinak druhý
 The function {} is written twice	Funkce {} je napsána dvakrát
 The game's language	Jazyk hry
+The greater	Větší
 The grid holds no more pieces	Do mřížky se už nevejdou další dílky
 The ground	Zem
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
+The lesser	Menší
+The light it gives off	Světlo, které vydává
 The main scene is outside the project	Hlavní scéna je mimo projekt
+The material’s own	To z materiálu
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
+The natural logarithm	Přirozený logaritmus
 The navigation agent arrives	Navigační agent dorazí
+The nearest whole number	Nejbližší celé číslo
 The nodes inside a node	Uzly uvnitř uzlu
 The nodes of a group	Uzly skupiny
 The numbers of the other players	Čísla ostatních hráčů
 The picked nodes differ here	Vybrané uzly se zde liší
+The place in the mesh	Místo v síti
+The place in the pictures	Místo v obrázcích
+The place in the world	Místo ve světě
 The player could not be downloaded: {}	Přehrávač se nepodařilo stáhnout: {}
 The player is missing: {}	Chybí přehrávač: {}
 The player that arrived is damaged; try again	Přehrávač dorazil poškozený; zkuste to znovu
 The project file keeps its name	Soubor projektu si zachová název
 The project file stays where it is	Soubor projektu zůstane, kde je
 The project has no files of this kind	Projekt nemá soubory tohoto druhu
+The same way, of length one	Stejný směr, délka jedna
 The scene	Scéna
+The sine	Sinus
+The square root	Druhá odmocnina
+The tangent	Tangens
 The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+The way it faces	Kam je obrácen
 The whole game goes in one file; nobody needs Orbe to play it.	Celá hra je v jednom souboru; k hraní nikdo nepotřebuje Orbe.
+The whole number above	Celé číslo nad
+The whole number below	Celé číslo pod
 The words of a key for a number of things	Slova klíče podle počtu
 The words of a key in the game's language	Slova klíče v jazyce hry
 Theme	Motiv
@@ -1028,6 +1103,8 @@ This button is switched	Toto tlačítko je přepnuto
 This folder has more files than are shown	Tato složka má více souborů, než je zobrazeno
 This folder has no project with a main scene	V této složce není projekt s hlavní scénou
 This game has joined the host	Tato hra se připojila k hostiteli
+This mesh has nothing to make solid	V této síti není co udělat pevným
+This mesh is too detailed to make solid	Tato síť je na zpevnění příliš podrobná
 This node	Tento uzel
 This node is in no group	Tento uzel není v žádné skupině
 This player's number	Číslo tohoto hráče
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Tento skript pocház
 This slider or bar changes	Tento posuvník nebo lišta se mění
 This timer runs out	Tento časovač doběhne
 This version of Orbe has no player for that system	Tato verze Orbe nemá přehrávač pro tento systém
+Three numbers	Tři čísla
 Thumbnails	Náhledy
 Tile	Dlaždice
 Tile Fit	Přizpůsobení dlaždic
@@ -1063,6 +1141,7 @@ Top to Bottom	Shora dolů
 Torque	Točivý moment
 Touch button	Dotykové tlačítko
 TouchScreen Only	Pouze dotykový displej
+Towards the eye	Směrem k oku
 Trail	Stopa
 Trail time (s)	Doba stopy (s)
 Trails	Stopy
@@ -1079,12 +1158,14 @@ Turbulence	Turbulence
 Turn a node to face a point	Otočí uzel čelem k bodu
 Turn the piece (T)	Otočit dílek (T)
 Turned (°)	Natočení (°)
+Turned about the origin	Otočeno kolem počátku
 Turns from	Otáčí se z
 Turns it too	Také otáčí
 Turns like it	Otáčí se jako on
 Turns to	Otáčí se do
 Turns with the path	Otáčí se s cestou
 Twist	Zkroucení
+Two numbers	Dvě čísla
 Uncontrolled	Nekontrolované
 Undo	Zpět
 Unexpected character {}	Neočekávaný znak {}
@@ -1126,12 +1207,17 @@ Wait	Čekat
 Wait time	Doba čekání
 Walks	Chodí
 Watched	Sledované
+Water	Voda
 Way out	Východ
 Web	Web
 Web page	Webová stránka
 Website	Webová stránka
 Weight centre	Těžiště
 What is in a cell	Co je v buňce
+What is over the whole number	Co přebývá nad celé číslo
+What is square to both	Co je kolmé na oba
+What it knows	Co ví
+What it sets	Co nastavuje
 What the game prints appears here	Zde se zobrazí, co hra vypisuje
 Wheel	Kolo
 When Moved (Fast)	Při pohybu (rychlé)
@@ -1140,6 +1226,7 @@ When Paused	Při pozastavení
 When Touched	Při dotyku
 When Visible	Když je viditelné
 When the node enters the game	Když uzel vstoupí do hry
+Where the node is	Kde je uzel
 Where the pointer is	Kde je ukazatel
 Whether a character stands on the floor	Zda postava stojí na zemi
 Whether a sound is heard	Zda je zvuk slyšet
@@ -1149,6 +1236,7 @@ Whether an action was just released	Zda byla akce právě uvolněna
 Whether the game is paused	Zda je hra pozastavená
 Whether there is a node there	Zda je tam uzel
 Which node	Který uzel
+Which way the surface faces	Kam je povrch obrácen
 While playing, {}	Při přehrávání {}
 Width	Šířka
 Width Controls Height	Šířka určuje výšku
@@ -1174,11 +1262,19 @@ Y-Billboard	Billboard Y
 Z-Axis	Osa Z
 Zero	Nula
 Zoom	Přiblížení
+a "{}" is missing	chybí "{}"
+a colour is written like color("{}")	barva se píše takto: color("{}")
 a function name	název funkce
 a loop variable	proměnná smyčky
 a name after `.`	název za `.`
 a node that is gone	uzel, který už neexistuje
+a paint begins with "{}"	materiál začíná "{}"
+a paint has {} pictures at most	materiál má nejvýše {} obrázků
+a paint has {} settings at most	materiál má nejvýše {} nastavení
 a parameter name	název parametru
+a picture is named between quotes	obrázek se uvádí v uvozovkách
+a range goes from less to more	rozsah jde od menšího k většímu
+a setting begins with a value that is the same everywhere	nastavení začíná hodnotou, která je všude stejná
 a variable name	název proměnné
 animation	animace
 bad number	špatné číslo
@@ -1198,18 +1294,34 @@ nested too deeply	příliš hluboké vnoření
 no	ne
 nodes	uzlů
 notes	poznámky
+nothing is called "{}"	nic se nejmenuje "{}"
 over	nad
 script is too large	skript je příliš velký
 script ran too long	Skript běžel příliš dlouho
 string literal is too long	řetězcový literál je příliš dlouhý
+the line ends too soon	řádek končí příliš brzy
+the paint does too much	materiál toho dělá příliš
+the paint is too long	materiál je příliš dlouhý
+there is no ".{}" in this	tady není ".{}"
+there is no function called "{}"	žádná funkce se nejmenuje "{}"
+these have a different count of numbers: {}	tyto mají různý počet čísel: {}
+this goes too deep	tohle je příliš vnořené
+this needs a yes or a no and not numbers	tady je potřeba ano nebo ne, ne čísla
+this needs numbers and not a yes or a no	tady jsou potřeba čísla, ne ano nebo ne
+this paint is for a newer version of Orbe	tento materiál je pro novější verzi Orbe
+this takes one number	tohle bere jedno číslo
+this takes three numbers	tohle bere tři čísla
+this text is not closed	tento text není uzavřen
 under	pod
 unknown escape	neznámá escape sekvence
 unterminated string	neukončený řetězec
 wrong arguments	Nesprávné argumenty
 yes	ano
 yes, once	ano, jednou
+{} animations	{} animací
 {} has no script yet	{} zatím nemá skript
 {} is not defined	{} není definováno
 {} is not in the project	{} není v projektu
+{} items	{} položek
 {} nodes picked: a change reaches all that have it	Vybrané uzly: {}. Změna se projeví u všech, které vlastnost mají
 {}: the file is too large	{}: soubor je příliš velký

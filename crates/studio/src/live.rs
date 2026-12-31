@@ -35,7 +35,9 @@ pub struct Live {
     model: Option<Handle<Node>>,
     /// The moments the scene itself gives the picked model.
     moments_set: [Option<Variant>; 2],
-    of: Option<(u64, u64, Option<Handle<Node>>)>,
+    of: Option<(u64, u64, Option<Handle<Node>>, bool)>,
+    /// Seconds that have passed for the paints that go on by themselves.
+    time: f64,
     /// The state the picked model is shown in, the one it starts in when none.
     state: Option<String>,
     last: Option<f64>,
@@ -53,6 +55,7 @@ impl Default for Live {
             model: None,
             moments_set: [None, None],
             of: None,
+            time: 0.0,
             state: None,
             last: None,
             moments: 0,
@@ -134,22 +137,24 @@ impl Live {
     /// scene as of `of`: when that changes the emitters go on from where they were.
     /// `picked` is the node whose animations play, in that state when it has any, as if the values
     /// `lean` names were what it says, with the lengths `clips` gives.
+    /// `flows` says that something in it wears a paint that goes on by itself.
     pub fn at(
         &mut self,
         tree: &SceneTree,
         of: (u64, u64),
         (picked, state, lean): Shown<'_>,
+        flows: bool,
         clips: &dyn Fn() -> ClipLengths,
         now: f64,
     ) -> Option<Rc<SceneTree>> {
         let picked = picked
             .map(|h| moved_by(tree, h))
             .filter(|h| moves(tree, *h));
-        let of = (of.0, of.1, picked);
+        let of = (of.0, of.1, picked, flows);
         if self.of != Some(of) || self.state.as_deref() != state {
             self.of = Some(of);
             self.state = state.map(ToString::to_string);
-            self.take(tree, picked);
+            self.take(tree, picked, flows);
         }
         let half = self.wait().as_secs_f64() / 2.0;
         let copy = self.copy.as_mut()?;
@@ -166,6 +171,7 @@ impl Live {
             .first()
             .is_some_and(|h| copy.property(*h, "emitter_time").is_none());
         if (self.running && dt > 0.0) || fresh {
+            self.time += dt;
             let copy = Rc::make_mut(copy);
             for h in &self.emitters {
                 if rested(copy, *h) {
@@ -195,12 +201,12 @@ impl Live {
         Some(Rc::clone(copy))
     }
 
-    fn take(&mut self, tree: &SceneTree, picked: Option<Handle<Node>>) {
+    fn take(&mut self, tree: &SceneTree, picked: Option<Handle<Node>>, flows: bool) {
         let before = self.copy.take();
         self.emitters = tree.subtree(tree.root());
         self.emitters.retain(|h| is_emitter(tree, *h));
         self.model = picked;
-        if self.emitters.is_empty() && picked.is_none() {
+        if self.emitters.is_empty() && picked.is_none() && !flows {
             return;
         }
         let mut copy = tree.clone();
@@ -264,6 +270,12 @@ impl Live {
     pub fn restart(&mut self) {
         self.copy = None;
         self.of = None;
+        self.time = 0.0;
+    }
+
+    /// Seconds that have passed for the paints that go on by themselves.
+    pub fn time(&self) -> f64 {
+        self.time
     }
 
     /// Whether the scene last asked for has emitters.
@@ -301,7 +313,7 @@ mod tests {
     }
 
     fn at(live: &mut Live, t: &SceneTree, of: (u64, u64), now: f64) -> Option<Rc<SceneTree>> {
-        live.at(t, of, (None, None, &[]), &ClipLengths::new, now)
+        live.at(t, of, (None, None, &[]), false, &ClipLengths::new, now)
     }
 
     #[test]
@@ -315,7 +327,14 @@ mod tests {
         let mut live = Live::default();
         let mut plays = |state: Option<&str>, now: f64| {
             let shown = live
-                .at(&t, (1, 0), (Some(h), state, &[]), &ClipLengths::new, now)
+                .at(
+                    &t,
+                    (1, 0),
+                    (Some(h), state, &[]),
+                    false,
+                    &ClipLengths::new,
+                    now,
+                )
                 .unwrap();
             shown.property(h, "model_animation").cloned()
         };
@@ -345,13 +364,13 @@ mod tests {
         };
         let mut live = Live::default();
         assert!(live
-            .at(&t, (1, 0), (None, None, &[]), &clips, 0.0)
+            .at(&t, (1, 0), (None, None, &[]), false, &clips, 0.0)
             .is_none());
         let mut seen = Vec::new();
         for i in 0..5 {
             let now = f64::from(i) * 0.1;
             let now = live
-                .at(&t, (1, 0), (Some(h), None, &[]), &clips, now)
+                .at(&t, (1, 0), (Some(h), None, &[]), false, &clips, now)
                 .unwrap();
             let read = |key: &str| match now.property(h, key) {
                 Some(Variant::Float(f)) => (f * 100.0).round() as i32,
@@ -363,7 +382,7 @@ mod tests {
         assert_eq!(seen, [(0, 0), (10, 10), (20, 0), (0, 10), (10, 0)]);
         // An edit goes on from there.
         let now = live
-            .at(&t, (2, 0), (Some(h), None, &[]), &clips, 0.5)
+            .at(&t, (2, 0), (Some(h), None, &[]), false, &clips, 0.5)
             .unwrap();
         let time = |t: &SceneTree| match t.property(h, "model_time") {
             Some(Variant::Float(f)) => *f,
@@ -376,11 +395,11 @@ mod tests {
         t.set_property(h, "model_time", Variant::Float(0.05))
             .unwrap();
         let now = live
-            .at(&t, (3, 0), (Some(h), None, &[]), &clips, 0.6)
+            .at(&t, (3, 0), (Some(h), None, &[]), false, &clips, 0.6)
             .unwrap();
         assert_eq!(time(&now), 0.05);
         assert!(live
-            .at(&t, (3, 0), (None, None, &[]), &clips, 0.7)
+            .at(&t, (3, 0), (None, None, &[]), false, &clips, 0.7)
             .is_none());
     }
 
@@ -412,6 +431,28 @@ mod tests {
         let mut live = Live::default();
         assert!(at(&mut live, &t, (1, 0), 0.0).is_none());
         assert!(!live.any());
+    }
+
+    #[test]
+    fn a_paint_that_flows_goes_on_and_can_be_paused() {
+        let (t, _) = scene("MeshInstance3D");
+        let mut live = Live::default();
+        let clips = ClipLengths::new;
+        let go = |live: &mut Live, revision, now| {
+            let none = (None, None, &[][..]);
+            assert!(live
+                .at(&t, (revision, 0), none, true, &clips, now)
+                .is_some());
+            (live.time() * 100.0).round() as i32
+        };
+        assert_eq!(go(&mut live, 1, 0.0), 0);
+        assert_eq!(go(&mut live, 1, 0.05), 5);
+        // An edit goes on from there.
+        assert_eq!(go(&mut live, 2, 0.1), 10);
+        live.running = false;
+        assert_eq!(go(&mut live, 2, 0.2), 10);
+        live.restart();
+        assert_eq!(go(&mut live, 2, 0.3), 0);
     }
 
     #[test]
@@ -501,7 +542,9 @@ mod tests {
         let mut live = Live::default();
         let mut see = |t: &SceneTree, of, picked, now| {
             let shown = (Some(picked), None, &[][..]);
-            let now = live.at(t, of, shown, &ClipLengths::new, now).unwrap();
+            let now = live
+                .at(t, of, shown, false, &ClipLengths::new, now)
+                .unwrap();
             now.property(hair, SWING_CLOCK).cloned()
         };
         assert_eq!(see(&t, (1, 0), ball.unwrap(), 0.0), None);

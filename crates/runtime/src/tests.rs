@@ -2284,6 +2284,34 @@ fn _ready() {
 }
 
 #[test]
+fn a_script_changes_the_paint_a_node_wears() {
+    let mut t = SceneTree::new("Root", "Node").unwrap();
+    let root = t.root();
+    let ball = t.add_child(root, "Ball", "CSGSphere3D").unwrap();
+    let was = [("speed".to_string(), Variant::Float(1.0))];
+    t.set_property(ball, "paint_values", Variant::Dict(was.into()))
+        .unwrap();
+    t.set_property(
+        root,
+        "script",
+        Variant::from(
+            "set_paint(\"Ball\", \"amount\", 0.5)\nset_paint(\"Ball\", \"speed\", nil)\nset_paint(\"Gone\", \"speed\", 1)\n",
+        ),
+    )
+    .unwrap();
+    let mut game = Game::new(t, InputMap::new());
+    game.update(0.1);
+    let now = [("amount".to_string(), Variant::Float(0.5))];
+    let ball = game.tree().find(game.tree().root(), "Ball").unwrap();
+    assert_eq!(
+        game.tree().property(ball, "paint_values"),
+        Some(&Variant::Dict(now.into()))
+    );
+    let said = &game.failures()[0].error.message;
+    assert!(said.contains("no node at `Gone`"), "{said}");
+}
+
+#[test]
 fn a_script_sets_the_volume_of_a_bus() {
     let mut t = SceneTree::new("Root", "Node").unwrap();
     let root = t.root();

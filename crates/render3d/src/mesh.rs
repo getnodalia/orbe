@@ -107,6 +107,48 @@ impl Mesh {
         self.bounds
     }
 
+    /// How the picture coordinates change across the surface at each vertex: the way `u` grows and
+    /// how fast, and the same for `v`. Empty when the mesh has none.
+    pub fn uv_slopes(&self) -> Vec<(Vec3, Vec3)> {
+        if self.uvs.is_empty() {
+            return Vec::new();
+        }
+        let mut sums = vec![(Vec3::ZERO, Vec3::ZERO, 0.0f32); self.positions.len()];
+        for tri in self.indices.as_chunks::<3>().0 {
+            let corner = |i: u32| {
+                let i = i as usize;
+                Some((*self.positions.get(i)?, *self.uvs.get(i)?))
+            };
+            let [Some((a, uv)), Some((b, uv_b)), Some((c, uv_c))] = tri.map(corner) else {
+                continue;
+            };
+            let (e1, e2) = (b - a, c - a);
+            let across = e1.cross(e2);
+            let size = across.dot(across);
+            if size.is_nan() || size <= 1e-24 {
+                continue;
+            }
+            // A slope that gives each edge its change, in the plane of the triangle.
+            let slope =
+                |d1: f32, d2: f32| (e2.cross(across) * d1 + across.cross(e1) * d2) * (1.0 / size);
+            let of = |i: usize| {
+                let at = |uv: &[f32; 2]| uv.get(i).copied().unwrap_or(0.0);
+                slope(at(&uv_b) - at(&uv), at(&uv_c) - at(&uv))
+            };
+            let (u, v, weight) = (of(0), of(1), size.sqrt());
+            for i in tri {
+                if let Some(sum) = sums.get_mut(*i as usize) {
+                    *sum = (sum.0 + u * weight, sum.1 + v * weight, sum.2 + weight);
+                }
+            }
+        }
+        let mean = |(u, v, weight): (Vec3, Vec3, f32)| {
+            let part = if weight > 0.0 { 1.0 / weight } else { 0.0 };
+            (u * part, v * part)
+        };
+        sums.into_iter().map(mean).collect()
+    }
+
     /// Vertex positions.
     pub fn positions(&self) -> &[Vec3] {
         &self.positions

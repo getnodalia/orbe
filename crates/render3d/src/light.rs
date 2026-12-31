@@ -4,6 +4,7 @@
 //! [`rig`] turns a scene's lights into the numbers both renderers shade with, so the processor and
 //! the graphics card cannot disagree about where a light reaches or where its shadow falls.
 
+use crate::coat::sway;
 use crate::projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES};
 use crate::scene::{Scene3d, ALL_LAYERS};
 use orbe_math::{Color, Mat4, Vec3};
@@ -258,10 +259,12 @@ fn bounds(scene: &Scene3d) -> Option<(Vec3, f32)> {
     let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
     let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
     for object in &scene.objects {
+        let more = Vec3::ONE * sway(object, scene.time);
         for p in object.box_corners() {
             if finite(p) {
-                low = Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z));
-                high = Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z));
+                let (a, b) = (p - more, p + more);
+                low = Vec3::new(low.x.min(a.x), low.y.min(a.y), low.z.min(a.z));
+                high = Vec3::new(high.x.max(b.x), high.y.max(b.y), high.z.max(b.z));
             }
         }
     }

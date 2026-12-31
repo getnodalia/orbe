@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" kan alleen uv, time, place, world, origin en normal gebruiken
+"{}" already means something else	"{}" betekent al iets anders
+"{}" cannot be changed here	"{}" kan hier niet worden gewijzigd
+"{}" is followed by brackets	"{}" wordt gevolgd door haakjes
+"{}" is given something of another kind	"{}" krijgt iets van een andere soort
+"{}" is given too many things or too few	"{}" krijgt te veel of te weinig dingen
+"{}" is new: write "let" before it	"{}" is nieuw: schrijf er "let" voor
+"{}" is not a number	"{}" is geen getal
+"{}" is not expected here	"{}" wordt hier niet verwacht
+-1, 0 or 1	-1, 0 of 1
+0 before the edge and 1 past it	0 voor de grens en 1 erna
+0 seen from the front, 1 at the edges	0 van voren gezien, 1 aan de randen
 1 Shadow	1 schaduw
 1024 Shadows	1024 schaduwen
 16 Shadows	16 schaduwen
@@ -19,16 +31,24 @@
 A body or area comes into this area	Een lichaam of gebied komt dit gebied binnen
 A body or area leaves this area	Een lichaam of gebied verlaat dit gebied
 A character that stands, walks, runs and jumps by itself, by how it moves	Een personage dat vanzelf staat, loopt, rent en springt, naar hoe het beweegt
+A click writes it in the code	Een klik schrijft het in de code
+A colour	Een kleur
+A colour from its place in the rainbow	Een kleur naar zijn plaats in de regenboog
+A colour that each node has in the inspector	Een kleur die elke node in de inspector heeft
 A direction from four actions	Een richting uit vier acties
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
+A material goes on something with a surface in 3D	Een materiaal gaat op iets met een oppervlak in 3D
 A node	Een node
 A node's shape	De vorm van een node
 A number at random between two	Een willekeurig getal tussen twee
+A picture, read with grain(uv)	Een afbeelding, gelezen met grain(uv)
 A program, in a zip	Een programma, in een zip
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
+A setting that each node has in the inspector	Een instelling die elke node in de inspector heeft
 A single program	Eén programma
 A value arrives from another player	Er komt een waarde van een andere speler
+A value with a name	Een waarde met een naam
 ACES	ACES
 About {}	Over {}
 Absolute	Absoluut
@@ -40,9 +60,11 @@ Add	Toevoegen
 Add Upward Velocity	Opwaartse snelheid toevoegen
 Add Velocity	Snelheid toevoegen
 Add action	Actie toevoegen
+Add animation	Animatie toevoegen
 Add autoload	Autoload toevoegen
 Add bus	Bus toevoegen
 Add effect	Effect toevoegen
+Add item	Item toevoegen
 Add key	Sleutel toevoegen
 Add node	Node toevoegen
 Add property	Eigenschap toevoegen
@@ -152,6 +174,7 @@ Bottom margin	Ondermarge
 Bottom to Top	Van onder naar boven
 Bounce	Stuiteren
 Bounced light	Weerkaatst licht
+Bounced off a surface	Teruggekaatst van een oppervlak
 Bounces	Stuitert
 Boundary	Grens
 Boundless ground	Grenzeloze grond
@@ -165,6 +188,7 @@ Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
 By	Volgens
+By chance from 0 to 1, the same between whole numbers	Willekeurig van 0 tot 1, gelijk tussen gehele getallen
 By hand	Met de hand
 Call a function	Een functie aanroepen
 Call a function later	Een functie later aanroepen
@@ -197,6 +221,7 @@ Centered	Gecentreerd
 Centred	Gecentreerd
 Centred and expand	Gecentreerd en uitbreiden
 Change a property of a node	Een eigenschap van een node wijzigen
+Change a setting of the custom material of a node	Een instelling van het eigen materiaal van een node wijzigen
 Change the game's language	De taal van het spel wijzigen
 Changes (1/s)	Wisselingen (1/s)
 Character	Teken
@@ -215,6 +240,7 @@ Clockwise	Met de klok mee
 Clockwise and Counter Clockwise	Met en tegen de klok in
 Close	Sluiten
 Closed	Gesloten
+Clouds	Wolken
 Collision	Botsing
 Colour	Kleur
 Colour and size	Kleur en grootte
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Kon de export niet starten
 Counter Clockwise	Tegen de klok in
 Cover	Bedekken
+Create	Maken
 Create an animation to move the nodes beside this player	Maak een animatie om de nodes naast deze speler te verplaatsen
 Cross	Kruis
 Cross-fade (s)	Overvloeien (s)
@@ -257,6 +284,7 @@ Curves	Curven
 Custom	Aangepast
 Custom Color	Aangepaste kleur
 Custom Sky	Aangepaste lucht
+Custom material	Eigen materiaal
 Cut	Knippen
 Cut below	Uitsnijden onder
 Cut out	Uitgesneden
@@ -290,6 +318,7 @@ Disable Mesh LOD	Mesh-LOD uitschakelen
 Disabled	Uitgeschakeld
 Disabled (Fastest)	Uitgeschakeld (snelst)
 Discard	Weggooien
+Dissolve	Oplossen
 Distance	Afstand
 Distortion	Vervorming
 Do Nothing	Niets doen
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechts
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Sleep om te draaien, Shift+slepen om te schuiven, Ctrl+slepen om te kiezen, scroll om te zoomen
 Drags sideways	Sleept zijwaarts
 Drags up and down	Sleept omhoog en omlaag
+Drawing	Tekening
 Drive	Oversturing
 Driven	Aangedreven
 Dual Paraboloid	Dubbele paraboloïde
@@ -400,6 +430,7 @@ Forbidden	Verboden
 Force Continuous	Continu forceren
 Force Hide	Verbergen forceren
 Force Show	Tonen forceren
+Four numbers	Vier getallen
 Fractional	Breuk
 Frame	Frame
 Frames	Frames
@@ -408,6 +439,8 @@ Frequency	Frequentie
 Friction	Wrijving
 From	Van
 From -1 to 1 between two actions	Van -1 tot 1 tussen twee acties
+From 0 to 1 as x goes from one to the other, gently	Geleidelijk van 0 tot 1 terwijl x van de een naar de ander gaat
+From one to the other	Van de een naar de ander
 From the bone	Vanaf bot
 From, to	Van, tot
 Frozen	Bevroren
@@ -445,6 +478,7 @@ Groups	Groepen
 Grows	Groeit
 HCenter Wide	Midden breed horizontaal
 Hair or tail	Haar of staart
+Half a turn	Een halve draai
 Half size	Halve grootte
 Hand or foot	Hand of voet
 Hears here	Luistert hier
@@ -459,11 +493,21 @@ Hide	Verbergen
 High	Hoog
 High pass	Hoogdoorlaat
 HingeJoint	HingeJoint
+Hologram	Hologram
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+How far from zero	Hoe ver van nul
+How far one is from the other	Hoe ver de een van de ander is
+How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
+How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
+How long it is	Hoe lang het is
 How loud a bus is right now	Hoe luid een bus nu is
+How much both go the same way	Hoezeer beide dezelfde kant op gaan
+How much of a metal it is, from 0 to 1	Hoezeer het metaal is, van 0 tot 1
 How much of it	Hoeveel
+How much of it there is, from 0 to 1	Hoeveel ervan is, van 0 tot 1
+How rough it is, from 0 to 1	Hoe ruw het is, van 0 tot 1
 Hue turn	Tintdraaiing
 Humanoid	Humanoïde
 I-Beam	I-balk
@@ -500,6 +544,7 @@ It ends	Het eindigt
 It flies	Het vliegt
 It goes quieter while that bus sounds.	Hij wordt zachter zolang die bus klinkt.
 It never happens by itself: give it a condition or let it wait for the end.	Dit gebeurt nooit vanzelf: geef het een voorwaarde of laat het op het einde wachten.
+Its colour	De kleur
 Its shapes	Zijn vormen
 Itself	Zichzelf
 Join the game of a host	Meedoen met het spel van een host
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Houdt het binnen
 Keeps shape	Houdt vorm
 Keeps step	Houdt de pas
+Kept between two; between 0 and 1 when they are not given	Tussen twee grenzen gehouden; tussen 0 en 1 als ze niet zijn gegeven
 Keyboard shortcuts	Sneltoetsen
 Kind	Soort
 Kinematic	Kinematisch
 Landscape	Liggend
 Last frame	Laatste frame
+Lava	Lava
 Layer	Laag
 Layers	Lagen
 Leave the network game	Het netwerkspel verlaten
 Leaves a trail	Laat een spoor na
+Leaves in the wind	Bladeren in de wind
 Left	Links
 Left Hand	Linkerhand
 Left Wide	Links breed
@@ -643,6 +691,7 @@ No node matches	Geen node komt overeen
 No variables here	Hier zijn geen variabelen
 Nodalia	Nodalia
 Node	Node
+Noise with finer noise in it, from 0 to 1	Ruis met fijnere ruis erin, van 0 tot 1
 None	Geen
 None (Fast)	Geen (snel)
 None of its animations fit this model’s bones	Geen van de animaties past bij de botten van dit model
@@ -673,6 +722,7 @@ One floor down (Page Down)	Een verdieping omlaag (Page Down)
 One floor up (Page Up)	Een verdieping omhoog (Page Up)
 One of a script…	Een waarde van een script…
 One page for any browser	Eén pagina voor elke browser
+One raised to the other	De een tot de macht van de ander
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only rows of numbers have curves	Alleen rijen met getallen hebben curven
@@ -845,6 +895,7 @@ Save the scene before renaming files	Sla de scène op voordat je bestanden herno
 Save the scene before renaming or moving files	Sla de scène op voordat je bestanden hernoemt of verplaatst
 Save the scene first, so the model has a project to go in	Sla de scène eerst op, zodat het model een project heeft om in te komen
 Save the scene to see its project's files	Sla de scène op om de bestanden van het project te zien
+Saved	Opgeslagen
 Saved {}	{} opgeslagen
 Scale	Schaal
 Scene	Scène
@@ -861,6 +912,7 @@ Search	Zoeken
 Search (Ctrl+F)	Zoeken (Ctrl+F)
 Search nodes	Nodes zoeken
 Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
+Seconds	Seconden
 Seconds since the game began	Seconden sinds het spel startte
 See-through	Doorzichtig
 Sees layers	Ziet lagen
@@ -906,6 +958,7 @@ Smooth	Glad
 Smooth curve	Vloeiende kromme
 Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
 Soft body	Zacht lichaam
+Soft chance, from 0 to 1	Zacht toeval, van 0 tot 1
 Soft contact	Zacht contact
 Soft edges	Zachte randen
 Softness	Zachtheid
@@ -983,36 +1036,58 @@ Text	Tekst
 Texture	Textuur
 That file is not in the project	Dat bestand staat niet in het project
 That name cannot be used	Die naam kan niet worden gebruikt
+The angle of a direction	De hoek van een richting
+The angle that has this cosine	De hoek met deze cosinus
+The angle that has this sine	De hoek met deze sinus
 The bus another one goes into	De bus waar een andere naartoe gaat
+The cosine	De cosinus
 The engine calls	De engine roept aan
+The exponential	De exponentiële functie
 The export stopped	De export is gestopt
 The first game for another system downloads what it needs.	Het eerste spel voor een ander systeem downloadt wat het nodig heeft.
 The first thing between two points	Het eerste tussen twee punten
+The first when it holds, else the second	De eerste als het klopt, anders de tweede
 The function {} is written twice	De functie {} is twee keer geschreven
 The game's language	De taal van het spel
+The greater	De grootste
 The grid holds no more pieces	Er passen geen stukken meer in het raster
 The ground	De grond
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
+The lesser	De kleinste
+The light it gives off	Het licht dat het geeft
 The main scene is outside the project	De hoofdscène ligt buiten het project
+The material’s own	Die van het materiaal
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
+The natural logarithm	De natuurlijke logaritme
 The navigation agent arrives	De navigatie-agent arriveert
+The nearest whole number	Het dichtstbijzijnde gehele getal
 The nodes inside a node	De knopen binnen een knoop
 The nodes of a group	De nodes van een groep
 The numbers of the other players	De nummers van de andere spelers
 The picked nodes differ here	De gekozen knopen verschillen hier
+The place in the mesh	De plek in de mesh
+The place in the pictures	De plek in de afbeeldingen
+The place in the world	De plek in de wereld
 The player could not be downloaded: {}	De speler kon niet worden gedownload: {}
 The player is missing: {}	De speler ontbreekt: {}
 The player that arrived is damaged; try again	De speler is beschadigd aangekomen; probeer het opnieuw
 The project file keeps its name	Het projectbestand behoudt zijn naam
 The project file stays where it is	Het projectbestand blijft waar het is
 The project has no files of this kind	Het project heeft geen bestanden van deze soort
+The same way, of length one	Dezelfde richting, met lengte één
 The scene	De scène
+The sine	De sinus
+The square root	De vierkantswortel
+The tangent	De tangens
 The text of this field changes	De tekst van dit veld verandert
 The tile sheet is not loaded	Het tegelblad is niet geladen
 The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
 The tile sheet is too large to show	Het tegelblad is te groot om te tonen
+The way it faces	Welke kant het op kijkt
 The whole game goes in one file; nobody needs Orbe to play it.	Het hele spel zit in één bestand; niemand heeft Orbe nodig om het te spelen.
+The whole number above	Het gehele getal erboven
+The whole number below	Het gehele getal eronder
 The words of a key for a number of things	De woorden van een sleutel voor een aantal
 The words of a key in the game's language	De woorden van een sleutel in de taal van het spel
 Theme	Thema
@@ -1028,6 +1103,8 @@ This button is switched	Deze knop is ingeschakeld
 This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
 This folder has no project with a main scene	Deze map bevat geen project met een hoofdscène
 This game has joined the host	Dit spel doet mee bij de host
+This mesh has nothing to make solid	Deze mesh heeft niets om vast te maken
+This mesh is too detailed to make solid	Deze mesh is te gedetailleerd om vast te maken
 This node	Deze node
 This node is in no group	Deze node zit in geen enkele groep
 This player's number	Het nummer van deze speler
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Dit script komt uit 
 This slider or bar changes	Deze schuifregelaar of balk verandert
 This timer runs out	Deze timer loopt af
 This version of Orbe has no player for that system	Deze versie van Orbe heeft geen speler voor dat systeem
+Three numbers	Drie getallen
 Thumbnails	Miniaturen
 Tile	Tegel
 Tile Fit	Tegel passend maken
@@ -1063,6 +1141,7 @@ Top to Bottom	Van boven naar onder
 Torque	Koppel
 Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
+Towards the eye	Naar het oog toe
 Trail	Spoor
 Trail time (s)	Duur van het spoor (s)
 Trails	Sporen
@@ -1079,12 +1158,14 @@ Turbulence	Turbulentie
 Turn a node to face a point	Een knoop naar een punt draaien
 Turn the piece (T)	Stuk draaien (T)
 Turned (°)	Gedraaid (°)
+Turned about the origin	Om de oorsprong gedraaid
 Turns from	Draait van
 Turns it too	Draait ook
 Turns like it	Draait mee
 Turns to	Draait naar
 Turns with the path	Draait met het pad
 Twist	Draaien
+Two numbers	Twee getallen
 Uncontrolled	Ongecontroleerd
 Undo	Ongedaan maken
 Unexpected character {}	Onverwacht teken {}
@@ -1126,12 +1207,17 @@ Wait	Wachten
 Wait time	Wachttijd
 Walks	Loopt
 Watched	Gevolgd
+Water	Water
 Way out	Uitweg
 Web	Web
 Web page	Webpagina
 Website	Website
 Weight centre	Zwaartepunt
 What is in a cell	Wat er in een cel zit
+What is over the whole number	Wat boven het gehele getal uitkomt
+What is square to both	Wat loodrecht op beide staat
+What it knows	Wat het kent
+What it sets	Wat het instelt
 What the game prints appears here	Wat het spel afdrukt, verschijnt hier
 Wheel	Wiel
 When Moved (Fast)	Bij verplaatsing (snel)
@@ -1140,6 +1226,7 @@ When Paused	Bij pauze
 When Touched	Bij aanraking
 When Visible	Wanneer zichtbaar
 When the node enters the game	Wanneer de node het spel binnenkomt
+Where the node is	Waar de node is
 Where the pointer is	Waar de aanwijzer is
 Whether a character stands on the floor	Of een personage op de vloer staat
 Whether a sound is heard	Of een geluid te horen is
@@ -1149,6 +1236,7 @@ Whether an action was just released	Of een actie zojuist is losgelaten
 Whether the game is paused	Of het spel gepauzeerd is
 Whether there is a node there	Of er daar een node is
 Which node	Welke node
+Which way the surface faces	Welke kant het oppervlak op kijkt
 While playing, {}	Tijdens het afspelen, {}
 Width	Breedte
 Width Controls Height	Breedte bepaalt hoogte
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-billboard
 Z-Axis	Z-as
 Zero	Nul
 Zoom	Zoomen
+a "{}" is missing	er ontbreekt een "{}"
+a colour is written like color("{}")	een kleur schrijf je als color("{}")
 a function name	een functienaam
 a loop variable	een lusvariabele
 a name after `.`	een naam na `.`
 a node that is gone	een node die weg is
+a paint begins with "{}"	een materiaal begint met "{}"
+a paint has {} pictures at most	een materiaal heeft hoogstens {} afbeeldingen
+a paint has {} settings at most	een materiaal heeft hoogstens {} instellingen
 a parameter name	een parameternaam
+a picture is named between quotes	een afbeelding staat tussen aanhalingstekens
+a range goes from less to more	een bereik gaat van minder naar meer
+a setting begins with a value that is the same everywhere	een instelling begint met een waarde die overal gelijk is
 a variable name	een variabelenaam
 animation	animatie
 bad number	ongeldig getal
@@ -1198,18 +1294,34 @@ nested too deeply	te diep genest
 no	nee
 nodes	knooppunten
 notes	notities
+nothing is called "{}"	niets heet "{}"
 over	meer dan
 script is too large	script is te groot
 script ran too long	Het script duurde te lang
 string literal is too long	stringliteral is te lang
+the line ends too soon	de regel eindigt te vroeg
+the paint does too much	het materiaal doet te veel
+the paint is too long	het materiaal is te lang
+there is no ".{}" in this	hier is geen ".{}"
+there is no function called "{}"	geen functie heet "{}"
+these have a different count of numbers: {}	deze hebben een verschillend aantal getallen: {}
+this goes too deep	dit gaat te diep
+this needs a yes or a no and not numbers	hier is een ja of nee nodig en geen getallen
+this needs numbers and not a yes or a no	hier zijn getallen nodig en geen ja of nee
+this paint is for a newer version of Orbe	dit materiaal is voor een nieuwere versie van Orbe
+this takes one number	dit neemt één getal
+this takes three numbers	dit neemt drie getallen
+this text is not closed	deze tekst is niet gesloten
 under	minder dan
 unknown escape	onbekende escape
 unterminated string	niet-afgesloten string
 wrong arguments	Verkeerde argumenten
 yes	ja
 yes, once	ja, één keer
+{} animations	{} animaties
 {} has no script yet	{} heeft nog geen script
 {} is not defined	{} is niet gedefinieerd
 {} is not in the project	{} zit niet in het project
+{} items	{} items
 {} nodes picked: a change reaches all that have it	{} knopen gekozen: een wijziging bereikt alle die het hebben
 {}: the file is too large	{}: het bestand is te groot

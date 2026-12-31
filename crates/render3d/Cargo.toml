@@ -12,6 +12,7 @@ orbe-collision = { path = "../collision" }
 orbe-core = { path = "../core" }
 orbe-gltf = { path = "../gltf" }
 orbe-math = { path = "../math" }
+orbe-paint = { path = "../paint" }
 orbe-particles = { path = "../particles" }
 orbe-physics3d = { path = "../physics3d" }
 orbe-render = { path = "../render" }

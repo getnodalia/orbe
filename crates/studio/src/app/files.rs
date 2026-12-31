@@ -21,6 +21,8 @@ pub(crate) enum Kind {
     Image,
     Sound,
     Font,
+    /// A surface written as an `orbe_paint`.
+    Paint,
     Other,
 }
 
@@ -47,6 +49,7 @@ impl Kind {
             Some("png" | "jpg" | "jpeg" | "webp" | "svg") => Kind::Image,
             Some("wav" | "ogg" | "mp3") => Kind::Sound,
             Some("ttf" | "otf") => Kind::Font,
+            Some(orbe_paint::EXTENSION) => Kind::Paint,
             _ if crate::models::is_model(path) => Kind::Model,
             _ => Kind::Other,
         }
@@ -60,6 +63,7 @@ impl Kind {
             Kind::Image => "image",
             Kind::Sound => "volume",
             Kind::Font => "text",
+            Kind::Paint => "palette",
             Kind::Other => "file",
         }
     }
@@ -106,7 +110,7 @@ fn of_kind(root: &Path, kind: Kind) -> Vec<String> {
 pub(crate) struct Files {
     /// The folder on show, below the project's root.
     below: PathBuf,
-    listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
+    pub(super) listed: Option<(PathBuf, Instant, Vec<Entry>, bool)>,
     /// The file being given another name, and what has been typed.
     renaming: Option<Naming>,
     thumbs: Thumbs,
@@ -304,6 +308,7 @@ impl Studio {
                         Kind::Model | Kind::Image | Kind::Sound => {
                             row.on_hover_text(tr("Double-click to add to the scene"))
                         }
+                        Kind::Paint => row.on_hover_text(tr("Double-click to open")),
                         Kind::Folder | Kind::Font | Kind::Other => row,
                     };
                     row.context_menu(|ui| {
@@ -354,6 +359,9 @@ impl Studio {
                         }
                         Kind::Scene if row.double_clicked() => {
                             actions.push(Action::OpenFile(entry.path.clone()));
+                        }
+                        Kind::Paint if row.double_clicked() => {
+                            actions.push(Action::OpenPaint(entry.path.clone()));
                         }
                         Kind::Model if row.double_clicked() => {
                             actions.push(Action::AddModel(entry.path.clone()));
@@ -417,6 +425,9 @@ impl Studio {
         match done {
             Ok(done) => {
                 self.move_marks(file, &done.to);
+                if let Some(paint) = &mut self.paint.open {
+                    paint.moved(file, &done.to);
+                }
                 let now = open
                     .strip_prefix(file)
                     .map(|rest| {
@@ -557,7 +568,7 @@ impl Studio {
         let file = row.dnd_hover_payload::<PathBuf>()?;
         if !matches!(
             Kind::of(&file, file.is_dir()),
-            Kind::Scene | Kind::Model | Kind::Image | Kind::Sound
+            Kind::Scene | Kind::Model | Kind::Image | Kind::Sound | Kind::Paint
         ) {
             return None;
         }

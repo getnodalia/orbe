@@ -67,15 +67,19 @@ impl Studio {
         ui: &Ui,
         look: &Look,
         view: &egui::Response,
+        space: bool,
     ) -> Option<(PathBuf, bool)> {
         if self.play.is_some() {
             return None;
         }
         let file = view.dnd_hover_payload::<PathBuf>()?;
-        let taken = matches!(
-            files::Kind::of(&file, file.is_dir()),
-            files::Kind::Scene | files::Kind::Model | files::Kind::Image | files::Kind::Sound
-        );
+        let taken = match files::Kind::of(&file, file.is_dir()) {
+            files::Kind::Scene | files::Kind::Model | files::Kind::Image | files::Kind::Sound => {
+                true
+            }
+            files::Kind::Paint => space,
+            _ => false,
+        };
         if !taken {
             return None;
         }

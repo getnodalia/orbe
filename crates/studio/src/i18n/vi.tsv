@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" chỉ dùng được uv, time, place, world, origin và normal
+"{}" already means something else	"{}" đã mang nghĩa khác
+"{}" cannot be changed here	không thể đổi "{}" ở đây
+"{}" is followed by brackets	sau "{}" là dấu ngoặc
+"{}" is given something of another kind	"{}" nhận thứ thuộc loại khác
+"{}" is given too many things or too few	"{}" nhận quá nhiều hoặc quá ít thứ
+"{}" is new: write "let" before it	"{}" là mới: viết "let" phía trước
+"{}" is not a number	"{}" không phải là số
+"{}" is not expected here	không nên có "{}" ở đây
+-1, 0 or 1	-1, 0 hoặc 1
+0 before the edge and 1 past it	0 trước ranh giới và 1 sau đó
+0 seen from the front, 1 at the edges	0 khi nhìn từ trước, 1 ở rìa
 1 Shadow	1 bóng
 1024 Shadows	1024 bóng
 16 Shadows	16 bóng
@@ -19,16 +31,24 @@
 A body or area comes into this area	Một vật thể hoặc vùng đi vào vùng này
 A body or area leaves this area	Một vật thể hoặc vùng rời khỏi vùng này
 A character that stands, walks, runs and jumps by itself, by how it moves	Nhân vật tự đứng, đi, chạy và nhảy theo cách nó di chuyển
+A click writes it in the code	Nhấp để viết vào mã
+A colour	Một màu
+A colour from its place in the rainbow	Một màu theo vị trí trên cầu vồng
+A colour that each node has in the inspector	Một màu mà mỗi nút có trong trình kiểm tra
 A direction from four actions	Một hướng từ bốn hành động
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
+A material goes on something with a surface in 3D	Vật liệu được đặt lên thứ có bề mặt 3D
 A node	Một nút
 A node's shape	Hình dạng của một nút
 A number at random between two	Một số ngẫu nhiên giữa hai số
+A picture, read with grain(uv)	Một hình, đọc bằng grain(uv)
 A program, in a zip	Một chương trình trong tệp zip
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
 A script can call	Một script có thể gọi
+A setting that each node has in the inspector	Một thiết lập mà mỗi nút có trong trình kiểm tra
 A single program	Một chương trình duy nhất
 A value arrives from another player	Một giá trị đến từ người chơi khác
+A value with a name	Một giá trị có tên
 ACES	ACES
 About {}	Giới thiệu về {}
 Absolute	Tuyệt đối
@@ -40,9 +60,11 @@ Add	Thêm
 Add Upward Velocity	Thêm vận tốc hướng lên
 Add Velocity	Thêm vận tốc
 Add action	Thêm hành động
+Add animation	Thêm hoạt ảnh
 Add autoload	Thêm autoload
 Add bus	Thêm bus
 Add effect	Thêm hiệu ứng
+Add item	Thêm mục
 Add key	Thêm khóa
 Add node	Thêm nút
 Add property	Thêm thuộc tính
@@ -152,6 +174,7 @@ Bottom margin	Lề dưới
 Bottom to Top	Từ dưới lên trên
 Bounce	Nảy
 Bounced light	Ánh sáng dội
+Bounced off a surface	Bật lại từ một bề mặt
 Bounces	Nảy lại
 Boundary	Ranh giới
 Boundless ground	Mặt đất vô hạn
@@ -165,6 +188,7 @@ Busy	Bận
 Button Press	Nhấn nút
 Button Release	Nhả nút
 By	Theo
+By chance from 0 to 1, the same between whole numbers	Ngẫu nhiên từ 0 đến 1, như nhau giữa các số nguyên
 By hand	Bằng tay
 Call a function	Gọi một hàm
 Call a function later	Gọi một hàm sau
@@ -197,6 +221,7 @@ Centered	Căn giữa
 Centred	Căn giữa
 Centred and expand	Căn giữa và mở rộng
 Change a property of a node	Đổi một thuộc tính của nút
+Change a setting of the custom material of a node	Đổi một thiết lập của vật liệu tùy chỉnh trên một nút
 Change the game's language	Đổi ngôn ngữ trò chơi
 Changes (1/s)	Thay đổi (1/s)
 Character	Nhân vật
@@ -215,6 +240,7 @@ Clockwise	Theo chiều kim đồng hồ
 Clockwise and Counter Clockwise	Theo và ngược chiều kim đồng hồ
 Close	Đóng
 Closed	Đã đóng
+Clouds	Mây
 Collision	Va chạm
 Colour	Màu
 Colour and size	Màu và kích thước
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Không thể bắt đầu xuất
 Counter Clockwise	Ngược chiều kim đồng hồ
 Cover	Phủ
+Create	Tạo
 Create an animation to move the nodes beside this player	Tạo một hoạt ảnh để di chuyển các nút bên cạnh trình phát này
 Cross	Chữ thập
 Cross-fade (s)	Chuyển tiếp (giây)
@@ -257,6 +284,7 @@ Curves	Đường cong
 Custom	Tùy chỉnh
 Custom Color	Màu tùy chỉnh
 Custom Sky	Bầu trời tùy chỉnh
+Custom material	Vật liệu tùy chỉnh
 Cut	Cắt
 Cut below	Cắt dưới
 Cut out	Cắt rời
@@ -290,6 +318,7 @@ Disable Mesh LOD	Tắt LOD lưới
 Disabled	Tắt
 Disabled (Fastest)	Tắt (Nhanh nhất)
 Discard	Loại bỏ
+Dissolve	Tan biến
 Distance	Khoảng cách
 Distortion	Méo tiếng
 Do Nothing	Không làm gì
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột p
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Kéo để xoay, Shift+kéo để trượt, Ctrl+kéo để chọn, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
 Drags up and down	Kéo lên và xuống
+Drawing	Nét vẽ
 Drive	Độ bão hòa
 Driven	Dẫn động
 Dual Paraboloid	Paraboloid kép
@@ -400,6 +430,7 @@ Forbidden	Bị cấm
 Force Continuous	Buộc liên tục
 Force Hide	Buộc ẩn
 Force Show	Buộc hiển thị
+Four numbers	Bốn số
 Fractional	Phân số
 Frame	Khung hình
 Frames	Khung hình
@@ -408,6 +439,8 @@ Frequency	Tần số
 Friction	Ma sát
 From	Từ
 From -1 to 1 between two actions	Từ -1 đến 1 giữa hai hành động
+From 0 to 1 as x goes from one to the other, gently	Nhẹ nhàng từ 0 đến 1 khi x đi từ cái này sang cái kia
+From one to the other	Từ cái này sang cái kia
 From the bone	Từ xương
 From, to	Từ, đến
 Frozen	Đóng băng
@@ -445,6 +478,7 @@ Groups	Nhóm
 Grows	Lớn dần
 HCenter Wide	Giữa ngang, rộng
 Hair or tail	Tóc hoặc đuôi
+Half a turn	Nửa vòng
 Half size	Nửa kích thước
 Hand or foot	Bàn tay hoặc bàn chân
 Hears here	Nghe tại đây
@@ -459,11 +493,21 @@ Hide	Ẩn
 High	Cao
 High pass	Thông cao
 HingeJoint	HingeJoint
+Hologram	Ảnh nổi ba chiều
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
+How far from zero	Cách số không bao xa
+How far one is from the other	Khoảng cách giữa hai điểm
+How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
+How far the surface goes from its place	Bề mặt rời khỏi chỗ của nó bao xa
+How long it is	Độ dài
 How loud a bus is right now	Bus đang to đến mức nào
+How much both go the same way	Hai hướng giống nhau đến mức nào
+How much of a metal it is, from 0 to 1	Độ kim loại, từ 0 đến 1
 How much of it	Bao nhiêu
+How much of it there is, from 0 to 1	Có bao nhiêu, từ 0 đến 1
+How rough it is, from 0 to 1	Độ nhám, từ 0 đến 1
 Hue turn	Xoay sắc độ
 Humanoid	Hình người
 I-Beam	Con trỏ văn bản
@@ -500,6 +544,7 @@ It ends	Nó kết thúc
 It flies	Nó bay
 It goes quieter while that bus sounds.	Nó nhỏ đi khi bus kia đang phát.
 It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
+Its colour	Màu của nó
 Its shapes	Các hình của nó
 Itself	Chính nó
 Join the game of a host	Tham gia ván của một chủ phòng
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Giữ bên trong
 Keeps shape	Giữ hình
 Keeps step	Giữ nhịp bước
+Kept between two; between 0 and 1 when they are not given	Giữ giữa hai giới hạn; giữa 0 và 1 khi không cho
 Keyboard shortcuts	Phím tắt
 Kind	Loại
 Kinematic	Động học
 Landscape	Ngang
 Last frame	Khung hình cuối
+Lava	Dung nham
 Layer	Lớp
 Layers	Lớp
 Leave the network game	Rời ván chơi mạng
 Leaves a trail	Để lại vệt
+Leaves in the wind	Lá trong gió
 Left	Trái
 Left Hand	Tay trái
 Left Wide	Trái rộng
@@ -643,6 +691,7 @@ No node matches	Không có nút nào khớp
 No variables here	Không có biến nào ở đây
 Nodalia	Nodalia
 Node	Nút
+Noise with finer noise in it, from 0 to 1	Nhiễu có nhiễu mịn hơn bên trong, từ 0 đến 1
 None	Không có
 None (Fast)	Không có (Nhanh)
 None of its animations fit this model’s bones	Không có hoạt ảnh nào của nó khớp với xương của mô hình này
@@ -673,6 +722,7 @@ One floor down (Page Down)	Xuống một tầng (Page Down)
 One floor up (Page Up)	Lên một tầng (Page Up)
 One of a script…	Một giá trị của tập lệnh…
 One page for any browser	Một trang cho mọi trình duyệt
+One raised to the other	Số này lũy thừa số kia
 One shot	Phát một lần
 One way	Một chiều
 Only rows of numbers have curves	Chỉ các hàng số mới có đường cong
@@ -845,6 +895,7 @@ Save the scene before renaming files	Lưu cảnh trước khi đổi tên tệp
 Save the scene before renaming or moving files	Lưu cảnh trước khi đổi tên hoặc di chuyển tệp
 Save the scene first, so the model has a project to go in	Lưu cảnh trước để mô hình có dự án để vào
 Save the scene to see its project's files	Lưu cảnh để xem các tệp của dự án
+Saved	Đã lưu
 Saved {}	Đã lưu {}
 Scale	Tỷ lệ
 Scene	Cảnh
@@ -861,6 +912,7 @@ Search	Tìm kiếm
 Search (Ctrl+F)	Tìm kiếm (Ctrl+F)
 Search nodes	Tìm nút
 Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
+Seconds	Giây
 Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
 See-through	Trong suốt
 Sees layers	Thấy các lớp
@@ -906,6 +958,7 @@ Smooth	Mượt
 Smooth curve	Đường cong mượt
 Snap to the grid while dragging	Bắt vào lưới khi kéo
 Soft body	Vật thể mềm
+Soft chance, from 0 to 1	Ngẫu nhiên mềm mại, từ 0 đến 1
 Soft contact	Tiếp xúc mềm
 Soft edges	Viền mềm
 Softness	Độ mềm
@@ -983,36 +1036,58 @@ Text	Văn bản
 Texture	Kết cấu
 That file is not in the project	Tệp đó không có trong dự án
 That name cannot be used	Tên đó không thể dùng
+The angle of a direction	Góc của một hướng
+The angle that has this cosine	Góc có cosin này
+The angle that has this sine	Góc có sin này
 The bus another one goes into	Bus mà một bus khác đi vào
+The cosine	Cosin
 The engine calls	Động cơ gọi
+The exponential	Hàm mũ
 The export stopped	Xuất đã dừng
 The first game for another system downloads what it needs.	Trò chơi đầu tiên cho hệ thống khác sẽ tải những gì cần.
 The first thing between two points	Điều đầu tiên giữa hai điểm
+The first when it holds, else the second	Cái đầu nếu đúng, ngược lại cái thứ hai
 The function {} is written twice	Hàm {} được viết hai lần
 The game's language	Ngôn ngữ của trò chơi
+The greater	Số lớn hơn
 The grid holds no more pieces	Lưới không chứa thêm được mảnh nào
 The ground	Mặt đất
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
+The lesser	Số nhỏ hơn
+The light it gives off	Ánh sáng nó phát ra
 The main scene is outside the project	Cảnh chính nằm ngoài dự án
+The material’s own	Của chính vật liệu
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
+The natural logarithm	Logarit tự nhiên
 The navigation agent arrives	Tác nhân điều hướng đến nơi
+The nearest whole number	Số nguyên gần nhất
 The nodes inside a node	Các nút bên trong một nút
 The nodes of a group	Các nút của một nhóm
 The numbers of the other players	Số của những người chơi khác
 The picked nodes differ here	Các nút đã chọn khác nhau ở đây
+The place in the mesh	Vị trí trong lưới
+The place in the pictures	Vị trí trong hình
+The place in the world	Vị trí trong thế giới
 The player could not be downloaded: {}	Không tải được trình phát: {}
 The player is missing: {}	Thiếu trình phát: {}
 The player that arrived is damaged; try again	Trình phát đến nơi bị hỏng; hãy thử lại
 The project file keeps its name	Tệp dự án giữ nguyên tên
 The project file stays where it is	Tệp dự án vẫn ở nguyên vị trí
 The project has no files of this kind	Dự án không có tệp loại này
+The same way, of length one	Cùng hướng, độ dài bằng một
 The scene	Cảnh
+The sine	Sin
+The square root	Căn bậc hai
+The tangent	Tang
 The text of this field changes	Văn bản của trường này thay đổi
 The tile sheet is not loaded	Bảng ô chưa được tải
 The tile sheet is smaller than one tile	Bảng ô nhỏ hơn một ô
 The tile sheet is too large to show	Bảng ô quá lớn để hiển thị
+The way it faces	Hướng của nó
 The whole game goes in one file; nobody needs Orbe to play it.	Cả trò chơi nằm trong một tệp; không ai cần Orbe để chơi.
+The whole number above	Số nguyên ở trên
+The whole number below	Số nguyên ở dưới
 The words of a key for a number of things	Lời của một khóa theo số lượng
 The words of a key in the game's language	Lời của một khóa theo ngôn ngữ trò chơi
 Theme	Chủ đề
@@ -1028,6 +1103,8 @@ This button is switched	Nút này đang được bật
 This folder has more files than are shown	Thư mục này có nhiều tệp hơn số được hiển thị
 This folder has no project with a main scene	Thư mục này không có dự án nào có cảnh chính
 This game has joined the host	Trò chơi này đã vào máy chủ phòng
+This mesh has nothing to make solid	Lưới này không có gì để làm cứng
+This mesh is too detailed to make solid	Lưới này quá chi tiết để làm cứng
 This node	Nút này
 This node is in no group	Nút này không thuộc nhóm nào
 This player's number	Số của người chơi này
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Script này đến t
 This slider or bar changes	Thanh trượt hoặc thanh này thay đổi
 This timer runs out	Bộ hẹn giờ này hết giờ
 This version of Orbe has no player for that system	Phiên bản Orbe này không có trình phát cho hệ thống đó
+Three numbers	Ba số
 Thumbnails	Ảnh thu nhỏ
 Tile	Ô
 Tile Fit	Vừa ô
@@ -1063,6 +1141,7 @@ Top to Bottom	Từ trên xuống dưới
 Torque	Mô-men xoắn
 Touch button	Nút cảm ứng
 TouchScreen Only	Chỉ màn hình cảm ứng
+Towards the eye	Hướng về mắt
 Trail	Vệt
 Trail time (s)	Thời gian vệt (s)
 Trails	Vệt
@@ -1079,12 +1158,14 @@ Turbulence	Nhiễu loạn
 Turn a node to face a point	Xoay một nút hướng về một điểm
 Turn the piece (T)	Xoay mảnh (T)
 Turned (°)	Độ nghiêng (°)
+Turned about the origin	Xoay quanh gốc tọa độ
 Turns from	Quay từ
 Turns it too	Xoay cả hướng
 Turns like it	Xoay theo nó
 Turns to	Quay đến
 Turns with the path	Quay theo đường dẫn
 Twist	Xoắn
+Two numbers	Hai số
 Uncontrolled	Không kiểm soát
 Undo	Hoàn tác
 Unexpected character {}	Ký tự không mong đợi {}
@@ -1126,12 +1207,17 @@ Wait	Chờ
 Wait time	Thời gian chờ
 Walks	Đi bộ
 Watched	Đang theo dõi
+Water	Nước
 Way out	Lối thoát
 Web	Web
 Web page	Trang web
 Website	Trang web
 Weight centre	Trọng tâm
 What is in a cell	Có gì trong một ô
+What is over the whole number	Phần vượt quá số nguyên
+What is square to both	Hướng vuông góc với cả hai
+What it knows	Những gì nó biết
+What it sets	Những gì nó đặt
 What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây
 Wheel	Bánh xe
 When Moved (Fast)	Khi di chuyển (Nhanh)
@@ -1140,6 +1226,7 @@ When Paused	Khi tạm dừng
 When Touched	Khi chạm
 When Visible	Khi hiển thị
 When the node enters the game	Khi nút vào trò chơi
+Where the node is	Nút ở đâu
 Where the pointer is	Vị trí con trỏ
 Whether a character stands on the floor	Có đứng trên mặt đất không
 Whether a sound is heard	Âm thanh có đang nghe được không
@@ -1149,6 +1236,7 @@ Whether an action was just released	Có vừa thả hành động không
 Whether the game is paused	Trò chơi có đang tạm dừng không
 Whether there is a node there	Có nút nào ở đó không
 Which node	Nút nào
+Which way the surface faces	Bề mặt hướng về đâu
 While playing, {}	Khi đang phát, {}
 Width	Chiều rộng
 Width Controls Height	Chiều rộng quyết định chiều cao
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Trục Z
 Zero	Không
 Zoom	Thu phóng
+a "{}" is missing	thiếu một "{}"
+a colour is written like color("{}")	màu được viết như color("{}")
 a function name	một tên hàm
 a loop variable	một biến vòng lặp
 a name after `.`	một tên sau `.`
 a node that is gone	một nút đã không còn
+a paint begins with "{}"	vật liệu bắt đầu bằng "{}"
+a paint has {} pictures at most	vật liệu có nhiều nhất {} hình
+a paint has {} settings at most	vật liệu có nhiều nhất {} thiết lập
 a parameter name	một tên tham số
+a picture is named between quotes	tên hình đặt trong dấu ngoặc kép
+a range goes from less to more	khoảng đi từ nhỏ đến lớn
+a setting begins with a value that is the same everywhere	thiết lập bắt đầu bằng giá trị giống nhau ở mọi nơi
 a variable name	một tên biến
 animation	hoạt ảnh
 bad number	số không hợp lệ
@@ -1198,18 +1294,34 @@ nested too deeply	lồng quá sâu
 no	không
 nodes	nút
 notes	ghi chú
+nothing is called "{}"	không có gì tên là "{}"
 over	trên
 script is too large	script quá lớn
 script ran too long	Tập lệnh chạy quá lâu
 string literal is too long	chuỗi ký tự quá dài
+the line ends too soon	dòng kết thúc quá sớm
+the paint does too much	vật liệu làm quá nhiều việc
+the paint is too long	vật liệu quá dài
+there is no ".{}" in this	không có ".{}" ở đây
+there is no function called "{}"	không có hàm nào tên là "{}"
+these have a different count of numbers: {}	số lượng số khác nhau: {}
+this goes too deep	lồng nhau quá sâu
+this needs a yes or a no and not numbers	ở đây cần có hoặc không, không phải số
+this needs numbers and not a yes or a no	ở đây cần số, không phải có hoặc không
+this paint is for a newer version of Orbe	vật liệu này dành cho phiên bản Orbe mới hơn
+this takes one number	cái này nhận một số
+this takes three numbers	cái này nhận ba số
+this text is not closed	văn bản này chưa được đóng
 under	dưới
 unknown escape	chuỗi thoát không xác định
 unterminated string	chuỗi chưa đóng
 wrong arguments	Đối số sai
 yes	có
 yes, once	có, một lần
+{} animations	{} hoạt ảnh
 {} has no script yet	{} chưa có script
 {} is not defined	{} chưa được định nghĩa
 {} is not in the project	{} không có trong dự án
+{} items	{} mục
 {} nodes picked: a change reaches all that have it	Đã chọn {} nút: thay đổi áp dụng cho mọi nút có thuộc tính đó
 {}: the file is too large	{}: tệp quá lớn

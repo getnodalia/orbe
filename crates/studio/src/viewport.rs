@@ -48,6 +48,8 @@ pub struct Scene<'a> {
     pub view: View<'a>,
     /// Pixels of the picture for each of the scene's.
     pub density: f32,
+    /// Seconds that have passed for the paints that move.
+    pub time: f32,
 }
 
 /// A cached picture of the scene.
@@ -91,6 +93,7 @@ impl Viewport {
             generation,
             view,
             density,
+            time,
         } = scene;
         let width = width.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
         let height = height.clamp(1, MAX_SIDE.min(MAX_DIMENSION));
@@ -140,6 +143,7 @@ impl Viewport {
                     when,
                 } => {
                     let mut scene = view3d::prepare_with(tree, models, orbit, free);
+                    scene.time = time;
                     self.probes.look(&mut scene, when);
                     let list = if over { list() } else { Default::default() };
                     let what = if list.items.is_empty() {

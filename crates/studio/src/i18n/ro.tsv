@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" poate folosi doar uv, time, place, world, origin și normal
+"{}" already means something else	"{}" înseamnă deja altceva
+"{}" cannot be changed here	"{}" nu poate fi schimbat aici
+"{}" is followed by brackets	"{}" este urmat de paranteze
+"{}" is given something of another kind	"{}" primește ceva de alt fel
+"{}" is given too many things or too few	"{}" primește prea multe sau prea puține lucruri
+"{}" is new: write "let" before it	"{}" este nou: scrie "let" în față
+"{}" is not a number	"{}" nu este un număr
+"{}" is not expected here	"{}" nu este așteptat aici
+-1, 0 or 1	-1, 0 sau 1
+0 before the edge and 1 past it	0 înainte de margine și 1 după
+0 seen from the front, 1 at the edges	0 văzut din față, 1 la margini
 1 Shadow	1 umbră
 1024 Shadows	1024 de umbre
 16 Shadows	16 umbre
@@ -19,16 +31,24 @@
 A body or area comes into this area	Un corp sau o zonă intră în această zonă
 A body or area leaves this area	Un corp sau o zonă iese din această zonă
 A character that stands, walks, runs and jumps by itself, by how it moves	Un personaj care stă, merge, aleargă și sare singur, după cum se mișcă
+A click writes it in the code	Un clic îl scrie în cod
+A colour	O culoare
+A colour from its place in the rainbow	O culoare după locul ei în curcubeu
+A colour that each node has in the inspector	O culoare pe care fiecare nod o are în inspector
 A direction from four actions	O direcție din patru acțiuni
 A link of this text is clicked	Se face clic pe un link din acest text
+A material goes on something with a surface in 3D	Un material se pune pe ceva cu suprafață în 3D
 A node	Un nod
 A node's shape	Forma unui nod
 A number at random between two	Un număr aleatoriu între două valori
+A picture, read with grain(uv)	O imagine, citită cu grain(uv)
 A program, in a zip	Un program, într-un zip
 A scene cannot hold itself	O scenă nu se poate conține pe sine
 A script can call	Un script poate apela
+A setting that each node has in the inspector	O setare pe care fiecare nod o are în inspector
 A single program	Un singur program
 A value arrives from another player	Sosește o valoare de la alt jucător
+A value with a name	O valoare cu nume
 ACES	ACES
 About {}	Despre {}
 Absolute	Absolut
@@ -40,9 +60,11 @@ Add	Adaugă
 Add Upward Velocity	Adaugă viteză ascendentă
 Add Velocity	Adaugă viteză
 Add action	Adaugă acțiune
+Add animation	Adaugă animație
 Add autoload	Adaugă autoload
 Add bus	Adaugă magistrală
 Add effect	Adaugă efect
+Add item	Adaugă element
 Add key	Adaugă cheie
 Add node	Adaugă nod
 Add property	Adaugă proprietate
@@ -152,6 +174,7 @@ Bottom margin	Margine inferioară
 Bottom to Top	De jos în sus
 Bounce	Rebotare
 Bounced light	Lumină reflectată
+Bounced off a surface	Reflectat de o suprafață
 Bounces	Ricoșează
 Boundary	Limită
 Boundless ground	Sol infinit
@@ -165,6 +188,7 @@ Busy	Ocupat
 Button Press	Apăsare buton
 Button Release	Eliberare buton
 By	După
+By chance from 0 to 1, the same between whole numbers	La întâmplare de la 0 la 1, la fel între numere întregi
 By hand	Manual
 Call a function	Apelează o funcție
 Call a function later	Apelează o funcție mai târziu
@@ -197,6 +221,7 @@ Centered	Centrat
 Centred	Centrat
 Centred and expand	Centrat și extins
 Change a property of a node	Schimbă o proprietate a unui nod
+Change a setting of the custom material of a node	Schimbă o setare a materialului propriu al unui nod
 Change the game's language	Schimbă limba jocului
 Changes (1/s)	Schimbări (1/s)
 Character	Caracter
@@ -215,6 +240,7 @@ Clockwise	În sensul acelor de ceas
 Clockwise and Counter Clockwise	În sensul acelor și invers
 Close	Închide
 Closed	Închis
+Clouds	Nori
 Collision	Coliziune
 Colour	Culoare
 Colour and size	Culoare și mărime
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Exportul nu a putut porni
 Counter Clockwise	Invers acelor de ceas
 Cover	Acoperire
+Create	Creează
 Create an animation to move the nodes beside this player	Creează o animație care mută nodurile de lângă acest player de animație
 Cross	Cruce
 Cross-fade (s)	Tranziție lină (s)
@@ -257,6 +284,7 @@ Curves	Curbe
 Custom	Personalizat
 Custom Color	Culoare personalizată
 Custom Sky	Cer personalizat
+Custom material	Material propriu
 Cut	Taie
 Cut below	Decupează sub
 Cut out	Decupat
@@ -290,6 +318,7 @@ Disable Mesh LOD	Dezactivează LOD-ul mesh-ului
 Disabled	Dezactivat
 Disabled (Fastest)	Dezactivat (cel mai rapid)
 Discard	Renunță
+Dissolve	Dizolvare
 Distance	Distanță
 Distortion	Distorsiune
 Do Nothing	Nu face nimic
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu buton
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
 Drags up and down	Se trage în sus și în jos
+Drawing	Desen
 Drive	Saturație
 Driven	Motoare
 Dual Paraboloid	Paraboloid dual
@@ -400,6 +430,7 @@ Forbidden	Interzis
 Force Continuous	Forțează continuu
 Force Hide	Forțează ascunderea
 Force Show	Forțează afișarea
+Four numbers	Patru numere
 Fractional	Fracționar
 Frame	Cadru
 Frames	Cadre
@@ -408,6 +439,8 @@ Frequency	Frecvență
 Friction	Frecare
 From	De la
 From -1 to 1 between two actions	De la -1 la 1 între două acțiuni
+From 0 to 1 as x goes from one to the other, gently	Lin de la 0 la 1 când x merge de la unul la celălalt
+From one to the other	De la unul la celălalt
 From the bone	De la osul
 From, to	De la, până la
 Frozen	Înghețat
@@ -445,6 +478,7 @@ Groups	Grupuri
 Grows	Crește
 HCenter Wide	Centrat lat orizontal
 Hair or tail	Păr sau coadă
+Half a turn	O jumătate de tură
 Half size	Jumătate din mărime
 Hand or foot	Mână sau picior
 Hears here	Aude de aici
@@ -459,11 +493,21 @@ Hide	Ascunde
 High	Ridicat
 High pass	Trece-sus
 HingeJoint	HingeJoint
+Hologram	Hologramă
 Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
+How far from zero	Cât de departe e de zero
+How far one is from the other	Cât de departe e unul de celălalt
+How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
+How far the surface goes from its place	Cât se îndepărtează suprafața de locul ei
+How long it is	Cât de lung este
 How loud a bus is right now	Cât de tare se aude o magistrală acum
+How much both go the same way	Cât de mult merg în aceeași direcție
+How much of a metal it is, from 0 to 1	Cât de metalic este, de la 0 la 1
 How much of it	Cât
+How much of it there is, from 0 to 1	Cât există din el, de la 0 la 1
+How rough it is, from 0 to 1	Cât de aspru este, de la 0 la 1
 Hue turn	Rotirea nuanței
 Humanoid	Umanoid
 I-Beam	Cursor de text
@@ -500,6 +544,7 @@ It ends	Se termină
 It flies	Zboară
 It goes quieter while that bus sounds.	Se aude mai încet cât timp sună acea magistrală.
 It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
+Its colour	Culoarea lui
 Its shapes	Formele sale
 Itself	Sine însuși
 Join the game of a host	Alătură-te jocului unei gazde
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Ține înăuntru
 Keeps shape	Păstrează forma
 Keeps step	Ține pasul
+Kept between two; between 0 and 1 when they are not given	Ținut între două limite; între 0 și 1 când nu sunt date
 Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
 Kinematic	Cinematic
 Landscape	Peisaj
 Last frame	Ultimul cadru
+Lava	Lavă
 Layer	Strat
 Layers	Straturi
 Leave the network game	Părăsește jocul în rețea
 Leaves a trail	Lasă o dâră
+Leaves in the wind	Frunze în vânt
 Left	Stânga
 Left Hand	Mâna stângă
 Left Wide	Stânga, lat
@@ -643,6 +691,7 @@ No node matches	Niciun nod nu corespunde
 No variables here	Nu există variabile aici
 Nodalia	Nodalia
 Node	Nod
+Noise with finer noise in it, from 0 to 1	Zgomot cu zgomot mai fin în el, de la 0 la 1
 None	Niciunul
 None (Fast)	Niciunul (rapid)
 None of its animations fit this model’s bones	Niciuna dintre animațiile lui nu se potrivește cu oasele acestui model
@@ -673,6 +722,7 @@ One floor down (Page Down)	Un etaj mai jos (Page Down)
 One floor up (Page Up)	Un etaj mai sus (Page Up)
 One of a script…	O valoare dintr-un script…
 One page for any browser	O pagină pentru orice browser
+One raised to the other	Unul ridicat la celălalt
 One shot	Lovitură unică
 One way	Sens unic
 Only rows of numbers have curves	Doar rândurile cu numere au curbe
@@ -845,6 +895,7 @@ Save the scene before renaming files	Salvează scena înainte de a redenumi fiș
 Save the scene before renaming or moving files	Salvează scena înainte de a redenumi sau muta fișierele
 Save the scene first, so the model has a project to go in	Salvează mai întâi scena, ca modelul să aibă un proiect în care să intre
 Save the scene to see its project's files	Salvează scena pentru a vedea fișierele proiectului
+Saved	Salvat
 Saved {}	Salvat: {}
 Scale	Scară
 Scene	Scenă
@@ -861,6 +912,7 @@ Search	Caută
 Search (Ctrl+F)	Caută (Ctrl+F)
 Search nodes	Caută noduri
 Secondary Diagonal Resize	Redimensionare pe cealaltă diagonală
+Seconds	Secunde
 Seconds since the game began	Secunde de la începerea jocului
 See-through	Translucid
 Sees layers	Vede straturile
@@ -906,6 +958,7 @@ Smooth	Neted
 Smooth curve	Curbă netedă
 Snap to the grid while dragging	Aliniază la grilă la trage
 Soft body	Corp moale
+Soft chance, from 0 to 1	Întâmplare lină, de la 0 la 1
 Soft contact	Contact fin
 Soft edges	Margini moi
 Softness	Moliciune
@@ -983,36 +1036,58 @@ Text	Text
 Texture	Textură
 That file is not in the project	Fișierul nu se află în proiect
 That name cannot be used	Numele nu poate fi folosit
+The angle of a direction	Unghiul unei direcții
+The angle that has this cosine	Unghiul care are acest cosinus
+The angle that has this sine	Unghiul care are acest sinus
 The bus another one goes into	Magistrala în care intră alta
+The cosine	Cosinusul
 The engine calls	Motorul apelează
+The exponential	Exponențiala
 The export stopped	Exportul s-a oprit
 The first game for another system downloads what it needs.	Primul joc pentru alt sistem descarcă ce îi trebuie.
 The first thing between two points	Primul lucru dintre două puncte
+The first when it holds, else the second	Primul când e adevărat, altfel al doilea
 The function {} is written twice	Funcția {} este scrisă de două ori
 The game's language	Limba jocului
+The greater	Cel mai mare
 The grid holds no more pieces	Grila nu mai încape alte piese
 The ground	Solul
 The host is gone	Gazda nu mai este
 The layer holds no more tiles	Stratul nu mai are dale
+The lesser	Cel mai mic
+The light it gives off	Lumina pe care o emite
 The main scene is outside the project	Scena principală este în afara proiectului
+The material’s own	A materialului
 The model's name cannot be used in a project	Numele modelului nu poate fi folosit într-un proiect
+The natural logarithm	Logaritmul natural
 The navigation agent arrives	Agentul de navigație ajunge
+The nearest whole number	Cel mai apropiat număr întreg
 The nodes inside a node	Nodurile dintr-un nod
 The nodes of a group	Nodurile unui grup
 The numbers of the other players	Numerele celorlalți jucători
 The picked nodes differ here	Nodurile alese diferă aici
+The place in the mesh	Locul în plasă
+The place in the pictures	Locul în imagini
+The place in the world	Locul în lume
 The player could not be downloaded: {}	Playerul nu a putut fi descărcat: {}
 The player is missing: {}	Lipsește playerul: {}
 The player that arrived is damaged; try again	Playerul a ajuns deteriorat; încearcă din nou
 The project file keeps its name	Fișierul proiectului își păstrează numele
 The project file stays where it is	Fișierul proiectului rămâne unde este
 The project has no files of this kind	Proiectul nu are fișiere de acest fel
+The same way, of length one	Aceeași direcție, de lungime unu
 The scene	Scena
+The sine	Sinusul
+The square root	Rădăcina pătrată
+The tangent	Tangenta
 The text of this field changes	Textul acestui câmp se schimbă
 The tile sheet is not loaded	Foaia de dale nu este încărcată
 The tile sheet is smaller than one tile	Foaia de dale este mai mică decât o dală
 The tile sheet is too large to show	Foaia de dale este prea mare pentru a fi afișată
+The way it faces	Încotro este îndreptat
 The whole game goes in one file; nobody needs Orbe to play it.	Tot jocul stă într-un fișier; nimeni nu are nevoie de Orbe ca să-l joace.
+The whole number above	Numărul întreg de deasupra
+The whole number below	Numărul întreg de dedesubt
 The words of a key for a number of things	Cuvintele unei chei pentru un număr
 The words of a key in the game's language	Cuvintele unei chei în limba jocului
 Theme	Temă
@@ -1028,6 +1103,8 @@ This button is switched	Acest buton este comutat
 This folder has more files than are shown	Acest folder are mai multe fișiere decât cele afișate
 This folder has no project with a main scene	Acest dosar nu are un proiect cu scenă principală
 This game has joined the host	Acest joc s-a alăturat gazdei
+This mesh has nothing to make solid	Această plasă nu are nimic de făcut solid
+This mesh is too detailed to make solid	Această plasă este prea detaliată pentru a fi făcută solidă
 This node	Acest nod
 This node is in no group	Acest nod nu este în niciun grup
 This player's number	Numărul acestui jucător
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Acest script vine di
 This slider or bar changes	Acest glisor sau această bară se schimbă
 This timer runs out	Acest cronometru expiră
 This version of Orbe has no player for that system	Această versiune de Orbe nu are player pentru acel sistem
+Three numbers	Trei numere
 Thumbnails	Miniaturi
 Tile	Dală
 Tile Fit	Potrivire dală
@@ -1063,6 +1141,7 @@ Top to Bottom	De sus în jos
 Torque	Cuplu
 Touch button	Buton tactil
 TouchScreen Only	Doar ecran tactil
+Towards the eye	Spre ochi
 Trail	Dâră
 Trail time (s)	Durata dârei (s)
 Trails	Urme
@@ -1079,12 +1158,14 @@ Turbulence	Turbulență
 Turn a node to face a point	Rotește un nod spre un punct
 Turn the piece (T)	Rotește piesa (T)
 Turned (°)	Înclinare (°)
+Turned about the origin	Rotit în jurul originii
 Turns from	Se întoarce de la
 Turns it too	Se și rotește
 Turns like it	Se rotește ca el
 Turns to	Se întoarce la
 Turns with the path	Se întoarce odată cu calea
 Twist	Răsucire
+Two numbers	Două numere
 Uncontrolled	Necontrolat
 Undo	Anulează
 Unexpected character {}	Caracter neașteptat {}
@@ -1126,12 +1207,17 @@ Wait	Așteaptă
 Wait time	Timp de așteptare
 Walks	Merge
 Watched	Urmărite
+Water	Apă
 Way out	Ieșire
 Web	Web
 Web page	Pagină web
 Website	Site web
 Weight centre	Centrul de greutate
 What is in a cell	Ce este într-o celulă
+What is over the whole number	Ce trece peste numărul întreg
+What is square to both	Ce este perpendicular pe ambele
+What it knows	Ce cunoaște
+What it sets	Ce stabilește
 What the game prints appears here	Aici apare ce afișează jocul
 Wheel	Roată
 When Moved (Fast)	La mutare (rapid)
@@ -1140,6 +1226,7 @@ When Paused	Când este pus pe pauză
 When Touched	Când este atins
 When Visible	Când este vizibil
 When the node enters the game	Când nodul intră în joc
+Where the node is	Unde este nodul
 Where the pointer is	Unde se află cursorul
 Whether a character stands on the floor	Dacă un personaj stă pe sol
 Whether a sound is heard	Dacă un sunet se aude
@@ -1149,6 +1236,7 @@ Whether an action was just released	Dacă o acțiune tocmai a fost eliberată
 Whether the game is paused	Dacă jocul este în pauză
 Whether there is a node there	Dacă există un nod acolo
 Which node	Care nod
+Which way the surface faces	Încotro este îndreptată suprafața
 While playing, {}	În timpul redării, {}
 Width	Lățime
 Width Controls Height	Lățimea determină înălțimea
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Axa Z
 Zero	Zero
 Zoom	Zoom
+a "{}" is missing	lipsește un "{}"
+a colour is written like color("{}")	o culoare se scrie color("{}")
 a function name	un nume de funcție
 a loop variable	o variabilă de buclă
 a name after `.`	un nume după `.`
 a node that is gone	un nod care nu mai există
+a paint begins with "{}"	un material începe cu "{}"
+a paint has {} pictures at most	un material are cel mult {} imagini
+a paint has {} settings at most	un material are cel mult {} setări
 a parameter name	un nume de parametru
+a picture is named between quotes	o imagine se numește între ghilimele
+a range goes from less to more	un interval merge de la mai puțin la mai mult
+a setting begins with a value that is the same everywhere	o setare începe cu o valoare aceeași peste tot
 a variable name	un nume de variabilă
 animation	animație
 bad number	număr greșit
@@ -1198,18 +1294,34 @@ nested too deeply	imbricat prea adânc
 no	nu
 nodes	noduri
 notes	note
+nothing is called "{}"	nimic nu se numește "{}"
 over	peste
 script is too large	scriptul este prea mare
 script ran too long	Scriptul a durat prea mult
 string literal is too long	șirul de caractere este prea lung
+the line ends too soon	linia se termină prea devreme
+the paint does too much	materialul face prea multe
+the paint is too long	materialul este prea lung
+there is no ".{}" in this	nu există ".{}" aici
+there is no function called "{}"	nicio funcție nu se numește "{}"
+these have a different count of numbers: {}	acestea au un număr diferit de numere: {}
+this goes too deep	acesta este prea imbricat
+this needs a yes or a no and not numbers	aici trebuie un da sau nu, nu numere
+this needs numbers and not a yes or a no	aici trebuie numere, nu un da sau nu
+this paint is for a newer version of Orbe	acest material este pentru o versiune mai nouă de Orbe
+this takes one number	acesta primește un număr
+this takes three numbers	acesta primește trei numere
+this text is not closed	acest text nu este închis
 under	sub
 unknown escape	secvență de escape necunoscută
 unterminated string	șir de caractere neterminat
 wrong arguments	Argumente greșite
 yes	da
 yes, once	da, o dată
+{} animations	{} animații
 {} has no script yet	{} nu are încă niciun script
 {} is not defined	{} nu este definit
 {} is not in the project	{} nu este în proiect
+{} items	{} elemente
 {} nodes picked: a change reaches all that have it	{} noduri alese: o schimbare ajunge la toate care o au
 {}: the file is too large	{}: fișierul este prea mare

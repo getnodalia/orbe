@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" 只能使用 uv、time、place、world、origin 和 normal
+"{}" already means something else	"{}" 已有其他含義
+"{}" cannot be changed here	"{}" 在這裡不能變更
+"{}" is followed by brackets	"{}" 後面要跟括號
+"{}" is given something of another kind	"{}" 得到了其他類型的內容
+"{}" is given too many things or too few	"{}" 得到的內容過多或過少
+"{}" is new: write "let" before it	"{}" 是新的：請在前面寫 "let"
+"{}" is not a number	"{}" 不是數
+"{}" is not expected here	這裡不應出現 "{}"
+-1, 0 or 1	-1、0 或 1
+0 before the edge and 1 past it	邊界前為 0，之後為 1
+0 seen from the front, 1 at the edges	正面看為 0，邊緣為 1
 1 Shadow	1 個陰影
 1024 Shadows	1024 個陰影
 16 Shadows	16 個陰影
@@ -19,16 +31,24 @@
 A body or area comes into this area	物體或區域進入此區域
 A body or area leaves this area	物體或區域離開此區域
 A character that stands, walks, runs and jumps by itself, by how it moves	能依移動自己站立、行走、奔跑和跳躍的角色
+A click writes it in the code	按一下即可寫入程式碼
+A colour	一種顏色
+A colour from its place in the rainbow	依彩虹中的位置取的顏色
+A colour that each node has in the inspector	每個節點在檢查器中擁有的顏色
 A direction from four actions	四個動作中的一個方向
 A link of this text is clicked	按下此文字中的連結
+A material goes on something with a surface in 3D	材質要放在有三維表面的物體上
 A node	節點
 A node's shape	節點的形狀
 A number at random between two	兩個數值之間的隨機數
+A picture, read with grain(uv)	用 grain(uv) 讀取的圖片
 A program, in a zip	zip 中的程式
 A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
+A setting that each node has in the inspector	每個節點在檢查器中擁有的設定
 A single program	單一程式
 A value arrives from another player	收到另一名玩家傳來的值
+A value with a name	有名字的值
 ACES	ACES
 About {}	關於 {}
 Absolute	絕對
@@ -40,9 +60,11 @@ Add	新增
 Add Upward Velocity	新增向上速度
 Add Velocity	新增速度
 Add action	新增動作
+Add animation	新增動畫
 Add autoload	新增自動載入
 Add bus	新增匯流排
 Add effect	加入效果
+Add item	新增項目
 Add key	新增關鍵影格
 Add node	新增節點
 Add property	新增屬性
@@ -152,6 +174,7 @@ Bottom margin	下邊界
 Bottom to Top	由下至上
 Bounce	彈跳
 Bounced light	反彈光
+Bounced off a surface	從表面反彈
 Bounces	反彈
 Boundary	邊界
 Boundless ground	無限地面
@@ -165,6 +188,7 @@ Busy	忙碌
 Button Press	按鈕按下
 Button Release	按鈕放開
 By	依據
+By chance from 0 to 1, the same between whole numbers	0 到 1 的隨機數，整數之間相同
 By hand	手動
 Call a function	呼叫函式
 Call a function later	稍後呼叫函式
@@ -197,6 +221,7 @@ Centered	置中
 Centred	置中
 Centred and expand	置中並展開
 Change a property of a node	變更節點的屬性
+Change a setting of the custom material of a node	變更節點自訂材質的設定
 Change the game's language	變更遊戲語言
 Changes (1/s)	變化 (1/s)
 Character	角色
@@ -215,6 +240,7 @@ Clockwise	順時針
 Clockwise and Counter Clockwise	順時針和逆時針
 Close	關閉
 Closed	已關閉
+Clouds	雲
 Collision	碰撞
 Colour	顏色
 Colour and size	顏色和大小
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	無法開始匯出
 Counter Clockwise	逆時針
 Cover	覆蓋
+Create	建立
 Create an animation to move the nodes beside this player	建立動畫，讓節點隨此播放器一起移動
 Cross	十字
 Cross-fade (s)	交叉淡化（秒）
@@ -257,6 +284,7 @@ Curves	曲線
 Custom	自訂
 Custom Color	自訂顏色
 Custom Sky	自訂天空
+Custom material	自訂材質
 Cut	剪下
 Cut below	低於此值裁切
 Cut out	裁切
@@ -290,6 +318,7 @@ Disable Mesh LOD	停用網格 LOD
 Disabled	已停用
 Disabled (Fastest)	已停用（最快）
 Discard	捨棄
+Dissolve	溶解
 Distance	距離
 Distortion	失真
 Do Nothing	不做任何事
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，Ctrl + 拖曳以選取，捲動以縮放
 Drags sideways	左右拖曳
 Drags up and down	上下拖曳
+Drawing	手繪
 Drive	激勵
 Driven	驅動輪
 Dual Paraboloid	雙拋物面
@@ -400,6 +430,7 @@ Forbidden	禁止
 Force Continuous	強制連續
 Force Hide	強制隱藏
 Force Show	強制顯示
+Four numbers	四個數
 Fractional	小數
 Frame	影格
 Frames	影格
@@ -408,6 +439,8 @@ Frequency	頻率
 Friction	摩擦
 From	從
 From -1 to 1 between two actions	兩個動作之間從 -1 到 1
+From 0 to 1 as x goes from one to the other, gently	x 從一個到另一個時，平緩地從 0 到 1
+From one to the other	從一個到另一個
 From the bone	起始骨骼
 From, to	從，到
 Frozen	凍結
@@ -445,6 +478,7 @@ Groups	群組
 Grows	變大
 HCenter Wide	水平置中，寬
 Hair or tail	頭髮或尾巴
+Half a turn	半圈
 Half size	一半大小
 Hand or foot	手或腳
 Hears here	在此收聽
@@ -459,11 +493,21 @@ Hide	隱藏
 High	高
 High pass	高通
 HingeJoint	HingeJoint
+Hologram	全像影像
 Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
 Host a game that others can join	建立可供他人加入的遊戲
+How far from zero	離零有多遠
+How far one is from the other	兩者之間的距離
+How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
+How far the surface goes from its place	表面離開原位的距離
+How long it is	長度
 How loud a bus is right now	匯流排此刻的響度
+How much both go the same way	兩者同向的程度
+How much of a metal it is, from 0 to 1	金屬程度，0 到 1
 How much of it	多少
+How much of it there is, from 0 to 1	有多少，0 到 1
+How rough it is, from 0 to 1	粗糙程度，0 到 1
 Hue turn	色相旋轉
 Humanoid	人形
 I-Beam	I 型游標
@@ -500,6 +544,7 @@ It ends	結束時
 It flies	飛行時
 It goes quieter while that bus sounds.	那條匯流排發聲時它會變輕。
 It never happens by itself: give it a condition or let it wait for the end.	它不會自行發生：請加上條件，或讓它等到結束。
+Its colour	它的顏色
 Its shapes	自身形狀
 Itself	自身
 Join the game of a host	加入某個主機的遊戲
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	保持在內部
 Keeps shape	保持形狀
 Keeps step	保持步伐
+Kept between two; between 0 and 1 when they are not given	限制在兩者之間；未給出時在 0 到 1 之間
 Keyboard shortcuts	鍵盤快速鍵
 Kind	類型
 Kinematic	運動學
 Landscape	橫向
 Last frame	最後一個影格
+Lava	熔岩
 Layer	圖層
 Layers	圖層
 Leave the network game	離開連線遊戲
 Leaves a trail	留下拖尾
+Leaves in the wind	風中的樹葉
 Left	左
 Left Hand	左手
 Left Wide	左側，寬
@@ -643,6 +691,7 @@ No node matches	沒有符合的節點
 No variables here	這裡沒有變數
 Nodalia	Nodalia
 Node	節點
+Noise with finer noise in it, from 0 to 1	帶有更細雜訊的雜訊，0 到 1
 None	無
 None (Fast)	無（快）
 None of its animations fit this model’s bones	其中沒有動畫適合此模型的骨骼
@@ -673,6 +722,7 @@ One floor down (Page Down)	下一層 (Page Down)
 One floor up (Page Up)	上一層 (Page Up)
 One of a script…	腳本中的值…
 One page for any browser	一個頁面，任何瀏覽器都能開啟
+One raised to the other	一個的另一個次方
 One shot	單次
 One way	單向
 Only rows of numbers have curves	只有數值列才有曲線
@@ -845,6 +895,7 @@ Save the scene before renaming files	重新命名檔案前請先儲存場景
 Save the scene before renaming or moving files	重新命名或移動檔案前請先儲存場景
 Save the scene first, so the model has a project to go in	請先儲存場景，讓模型有可放入的專案
 Save the scene to see its project's files	儲存場景後即可查看專案的檔案
+Saved	已儲存
 Saved {}	已儲存 {}
 Scale	縮放
 Scene	場景
@@ -861,6 +912,7 @@ Search	搜尋
 Search (Ctrl+F)	搜尋 (Ctrl+F)
 Search nodes	搜尋節點
 Secondary Diagonal Resize	沿副對角線調整大小
+Seconds	秒
 Seconds since the game began	遊戲開始後經過的秒數
 See-through	半透明
 Sees layers	可見圖層
@@ -906,6 +958,7 @@ Smooth	平滑
 Smooth curve	平滑曲線
 Snap to the grid while dragging	拖曳時貼齊格線
 Soft body	軟體
+Soft chance, from 0 to 1	柔和的隨機，0 到 1
 Soft contact	柔和接觸
 Soft edges	柔和邊緣
 Softness	柔軟度
@@ -983,36 +1036,58 @@ Text	文字
 Texture	紋理
 That file is not in the project	該檔案不在專案中
 That name cannot be used	無法使用該名稱
+The angle of a direction	方向的角度
+The angle that has this cosine	具有此餘弦的角度
+The angle that has this sine	具有此正弦的角度
 The bus another one goes into	另一條匯流排送入的匯流排
+The cosine	餘弦
 The engine calls	引擎呼叫
+The exponential	指數函數
 The export stopped	匯出已停止
 The first game for another system downloads what it needs.	第一次為其他系統匯出時，會下載所需的內容。
 The first thing between two points	兩點之間的第一個交點
+The first when it holds, else the second	成立時取第一個，否則取第二個
 The function {} is written twice	函式 {} 被寫了兩次
 The game's language	遊戲語言
+The greater	較大者
 The grid holds no more pieces	網格放不下更多部件
 The ground	地面
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
+The lesser	較小者
+The light it gives off	它發出的光
 The main scene is outside the project	主場景位於專案之外
+The material’s own	材質自帶的
 The model's name cannot be used in a project	模型名稱不能在專案中使用
+The natural logarithm	自然對數
 The navigation agent arrives	導覽代理抵達
+The nearest whole number	最近的整數
 The nodes inside a node	節點內部的節點
 The nodes of a group	群組中的節點
 The numbers of the other players	其他玩家的編號
 The picked nodes differ here	所選節點在此處不同
+The place in the mesh	在網格中的位置
+The place in the pictures	在圖片中的位置
+The place in the world	在世界中的位置
 The player could not be downloaded: {}	無法下載播放器：{}
 The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已損壞，請重試
 The project file keeps its name	專案檔案保留其名稱
 The project file stays where it is	專案檔案維持原位
 The project has no files of this kind	專案中沒有此類檔案
+The same way, of length one	同一方向，長度為一
 The scene	場景
+The sine	正弦
+The square root	平方根
+The tangent	正切
 The text of this field changes	此欄位的文字有變動
 The tile sheet is not loaded	圖塊集未載入
 The tile sheet is smaller than one tile	圖塊集小於一個圖塊
 The tile sheet is too large to show	圖塊集太大，無法顯示
+The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整個遊戲都在一個檔案裡；玩遊戲不需要 Orbe。
+The whole number above	上方的整數
+The whole number below	下方的整數
 The words of a key for a number of things	依數量取鍵的文字
 The words of a key in the game's language	鍵在遊戲語言中的文字
 Theme	主題
@@ -1028,6 +1103,8 @@ This button is switched	此按鈕已切換
 This folder has more files than are shown	此資料夾的檔案比顯示的多
 This folder has no project with a main scene	此資料夾中沒有含主場景的專案
 This game has joined the host	本遊戲已加入主機
+This mesh has nothing to make solid	此網格沒有可變為實體的內容
+This mesh is too detailed to make solid	此網格過於精細，無法變為實體
 This node	此節點
 This node is in no group	此節點不屬於任何群組
 This player's number	本玩家的編號
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	此腳本來自其�
 This slider or bar changes	此滑桿或進度列有變動
 This timer runs out	此計時器已逾時
 This version of Orbe has no player for that system	此版本的 Orbe 沒有適用於該系統的播放器
+Three numbers	三個數
 Thumbnails	縮圖
 Tile	圖塊
 Tile Fit	符合圖塊
@@ -1063,6 +1141,7 @@ Top to Bottom	由上至下
 Torque	扭矩
 Touch button	觸控按鈕
 TouchScreen Only	僅觸控螢幕
+Towards the eye	朝向眼睛
 Trail	拖尾
 Trail time (s)	拖尾時間（秒）
 Trails	軌跡
@@ -1079,12 +1158,14 @@ Turbulence	湍流
 Turn a node to face a point	讓節點朝向某個點
 Turn the piece (T)	旋轉部件 (T)
 Turned (°)	傾斜 (°)
+Turned about the origin	繞原點旋轉
 Turns from	轉向自
 Turns it too	同時轉向
 Turns like it	隨其轉動
 Turns to	轉向至
 Turns with the path	隨路徑轉向
 Twist	扭轉
+Two numbers	兩個數
 Uncontrolled	不受控制
 Undo	復原
 Unexpected character {}	非預期的字元 {}
@@ -1126,12 +1207,17 @@ Wait	等待
 Wait time	等待時間
 Walks	行走
 Watched	監看
+Water	水
 Way out	出口
 Web	網頁
 Web page	網頁
 Website	網站
 Weight centre	重心
 What is in a cell	儲存格中的內容
+What is over the whole number	超出整數的部分
+What is square to both	與兩者垂直的方向
+What it knows	它可用的值
+What it sets	它設定的內容
 What the game prints appears here	遊戲輸出的內容會顯示在這裡
 Wheel	車輪
 When Moved (Fast)	移動時（快）
@@ -1140,6 +1226,7 @@ When Paused	暫停時
 When Touched	觸碰時
 When Visible	可見時
 When the node enters the game	節點進入遊戲時
+Where the node is	節點所在的位置
 Where the pointer is	指標所在位置
 Whether a character stands on the floor	角色是否站在地面上
 Whether a sound is heard	聲音是否在播放
@@ -1149,6 +1236,7 @@ Whether an action was just released	動作是否剛放開
 Whether the game is paused	遊戲是否已暫停
 Whether there is a node there	該處是否有節點
 Which node	哪個節點
+Which way the surface faces	表面朝向
 While playing, {}	播放時，{}
 Width	寬度
 Width Controls Height	寬度決定高度
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Z 軸
 Zero	零
 Zoom	縮放
+a "{}" is missing	缺少 "{}"
+a colour is written like color("{}")	顏色寫作 color("{}")
 a function name	函式名稱
 a loop variable	迴圈變數
 a name after `.`	`.` 之後的名稱
 a node that is gone	已不存在的節點
+a paint begins with "{}"	材質以 "{}" 開頭
+a paint has {} pictures at most	一個材質最多有 {} 張圖片
+a paint has {} settings at most	一個材質最多有 {} 個設定
 a parameter name	參數名稱
+a picture is named between quotes	圖片名稱寫在引號中
+a range goes from less to more	範圍要從小到大
+a setting begins with a value that is the same everywhere	設定以處處相同的值開始
 a variable name	變數名稱
 animation	動畫
 bad number	無效的數字
@@ -1198,18 +1294,34 @@ nested too deeply	巢狀層級過深
 no	否
 nodes	節點
 notes	備註
+nothing is called "{}"	沒有名為 "{}" 的內容
 over	大於
 script is too large	腳本太大
 script ran too long	指令碼執行過久
 string literal is too long	字串常值太長
+the line ends too soon	這一行結束得太早
+the paint does too much	材質做的事太多
+the paint is too long	材質太長
+there is no ".{}" in this	這裡沒有 ".{}"
+there is no function called "{}"	沒有名為 "{}" 的函式
+these have a different count of numbers: {}	這些的數字個數不同：{}
+this goes too deep	巢狀太深
+this needs a yes or a no and not numbers	這裡需要是或否，而不是數
+this needs numbers and not a yes or a no	這裡需要數，而不是是或否
+this paint is for a newer version of Orbe	此材質適用於較新版本的 Orbe
+this takes one number	這裡接受一個數
+this takes three numbers	這裡接受三個數
+this text is not closed	這段文字沒有結束
 under	小於
 unknown escape	未知的跳脫序列
 unterminated string	字串未結束
 wrong arguments	引數錯誤
 yes	是
 yes, once	是，一次
+{} animations	{} 個動畫
 {} has no script yet	{} 尚無腳本
 {} is not defined	{} 未定義
 {} is not in the project	{} 不在專案中
+{} items	{} 個項目
 {} nodes picked: a change reaches all that have it	已選擇 {} 個節點：變更會套用到所有具有該屬性的節點
 {}: the file is too large	{}：檔案太大

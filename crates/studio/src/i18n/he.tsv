@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" יכול להשתמש רק ב-uv, time, place, world, origin ו-normal
+"{}" already means something else	"{}" כבר אומר משהו אחר
+"{}" cannot be changed here	אי אפשר לשנות את "{}" כאן
+"{}" is followed by brackets	אחרי "{}" באים סוגריים
+"{}" is given something of another kind	"{}" מקבל משהו מסוג אחר
+"{}" is given too many things or too few	"{}" מקבל יותר מדי או פחות מדי דברים
+"{}" is new: write "let" before it	"{}" חדש: כתבו "let" לפניו
+"{}" is not a number	"{}" אינו מספר
+"{}" is not expected here	"{}" לא צפוי כאן
+-1, 0 or 1	‎-1, ‏0 או 1
+0 before the edge and 1 past it	0 לפני הגבול ו-1 אחריו
+0 seen from the front, 1 at the edges	0 במבט מלפנים, 1 בקצוות
 1 Shadow	צל אחד
 1024 Shadows	1024 צללים
 16 Shadows	16 צללים
@@ -19,16 +31,24 @@
 A body or area comes into this area	גוף או אזור נכנס לאזור הזה
 A body or area leaves this area	גוף או אזור יוצא מהאזור הזה
 A character that stands, walks, runs and jumps by itself, by how it moves	דמות שעומדת, הולכת, רצה וקופצת מעצמה לפי התנועה שלה
+A click writes it in the code	לחיצה כותבת אותו בקוד
+A colour	צבע
+A colour from its place in the rainbow	צבע לפי מקומו בקשת
+A colour that each node has in the inspector	צבע שיש לכל צומת במפקח
 A direction from four actions	כיוון משילוב של ארבע פעולות
 A link of this text is clicked	נלחץ קישור בטקסט הזה
+A material goes on something with a surface in 3D	חומר מונח על משהו עם משטח בתלת־ממד
 A node	צומת
 A node's shape	צורה של צומת
 A number at random between two	מספר אקראי בין שניים
+A picture, read with grain(uv)	תמונה, נקראת עם grain(uv)
 A program, in a zip	תוכנית בתוך zip
 A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
 A script can call	סקריפט יכול לקרוא ל
+A setting that each node has in the inspector	הגדרה שיש לכל צומת במפקח
 A single program	תוכנית אחת
 A value arrives from another player	ערך מגיע משחקן אחר
+A value with a name	ערך עם שם
 ACES	ACES
 About {}	אודות {}
 Absolute	מוחלט
@@ -40,9 +60,11 @@ Add	הוספה
 Add Upward Velocity	הוספת מהירות כלפי מעלה
 Add Velocity	הוספת מהירות
 Add action	הוספת פעולה
+Add animation	הוספת הנפשה
 Add autoload	הוספת טעינה אוטומטית
 Add bus	הוספת ערוץ
 Add effect	הוספת אפקט
+Add item	הוספת פריט
 Add key	הוספת מפתח
 Add node	הוספת צומת
 Add property	הוספת מאפיין
@@ -152,6 +174,7 @@ Bottom margin	שוליים תחתונים
 Bottom to Top	מלמטה למעלה
 Bounce	קפיצה
 Bounced light	אור מוחזר
+Bounced off a surface	מוחזר ממשטח
 Bounces	קופץ
 Boundary	גבול
 Boundless ground	קרקע אינסופית
@@ -165,6 +188,7 @@ Busy	עסוק
 Button Press	לחיצת כפתור
 Button Release	שחרור כפתור
 By	לפי
+By chance from 0 to 1, the same between whole numbers	אקראי מ-0 עד 1, זהה בין מספרים שלמים
 By hand	ידנית
 Call a function	קריאה לפונקציה
 Call a function later	קריאה לפונקציה מאוחר יותר
@@ -197,6 +221,7 @@ Centered	ממורכז
 Centred	ממורכז
 Centred and expand	ממורכז והרחב
 Change a property of a node	שינוי מאפיין של צומת
+Change a setting of the custom material of a node	שינוי הגדרה בחומר המותאם אישית של צומת
 Change the game's language	שינוי שפת המשחק
 Changes (1/s)	שינויים (1/ש׳)
 Character	תו
@@ -215,6 +240,7 @@ Clockwise	בכיוון השעון
 Clockwise and Counter Clockwise	בכיוון השעון ונגדו
 Close	סגור
 Closed	סגור
+Clouds	עננים
 Collision	התנגשות
 Colour	צבע
 Colour and size	צבע וגודל
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	לא ניתן להתחיל את הייצוא
 Counter Clockwise	נגד כיוון השעון
 Cover	כיסוי
+Create	יצירה
 Create an animation to move the nodes beside this player	יצירת אנימציה שמזיזה את הצמתים ליד הנגן הזה
 Cross	צלב
 Cross-fade (s)	מעבר הדרגתי (שנ׳)
@@ -257,6 +284,7 @@ Curves	עקומות
 Custom	מותאם אישית
 Custom Color	צבע מותאם אישית
 Custom Sky	שמיים מותאמים אישית
+Custom material	חומר מותאם אישית
 Cut	גזירה
 Cut below	חיתוך מתחת ל
 Cut out	חתוך
@@ -290,6 +318,7 @@ Disable Mesh LOD	השבתת LOD של רשת
 Disabled	מושבת
 Disabled (Fastest)	מושבת (הכי מהיר)
 Discard	השלכה
+Dissolve	התפוגגות
 Distance	מרחק
 Distortion	עיוות
 Do Nothing	לא לעשות כלום
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרי�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
 Drags up and down	נגרר למעלה ולמטה
+Drawing	ציור
 Drive	הרוויה
 Driven	מונע
 Dual Paraboloid	פרבולואיד כפול
@@ -400,6 +430,7 @@ Forbidden	אסור
 Force Continuous	כפיית רציף
 Force Hide	כפיית הסתרה
 Force Show	כפיית הצגה
+Four numbers	ארבעה מספרים
 Fractional	שברי
 Frame	פריים
 Frames	פריימים
@@ -408,6 +439,8 @@ Frequency	תדר
 Friction	חיכוך
 From	מ
 From -1 to 1 between two actions	מ־-1 עד 1 בין שתי פעולות
+From 0 to 1 as x goes from one to the other, gently	מ-0 עד 1 בעדינות כש-x עובר מהאחד לשני
+From one to the other	מהאחד לשני
 From the bone	מהעצם
 From, to	מ־, עד
 Frozen	קפוא
@@ -445,6 +478,7 @@ Groups	קבוצות
 Grows	גדל
 HCenter Wide	מרכז אופקי רחב
 Hair or tail	שיער או זנב
+Half a turn	חצי סיבוב
 Half size	חצי גודל
 Hand or foot	יד או כף רגל
 Hears here	שומע מכאן
@@ -459,11 +493,21 @@ Hide	הסתרה
 High	גבוה
 High pass	מעביר גבוהים
 HingeJoint	HingeJoint
+Hologram	הולוגרמה
 Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
+How far from zero	המרחק מאפס
+How far one is from the other	המרחק של האחד מהשני
+How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
+How far the surface goes from its place	כמה המשטח זז ממקומו
+How long it is	האורך שלו
 How loud a bus is right now	עוצמת הערוץ כרגע
+How much both go the same way	עד כמה שניהם באותו כיוון
+How much of a metal it is, from 0 to 1	עד כמה הוא מתכת, מ-0 עד 1
 How much of it	כמה
+How much of it there is, from 0 to 1	כמה ממנו יש, מ-0 עד 1
+How rough it is, from 0 to 1	עד כמה הוא מחוספס, מ-0 עד 1
 Hue turn	סיבוב גוון
 Humanoid	דמוי אדם
 I-Beam	סמן טקסט
@@ -500,6 +544,7 @@ It ends	הוא נגמר
 It flies	הוא עף
 It goes quieter while that bus sounds.	הוא נחלש כל עוד הערוץ ההוא נשמע.
 It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
+Its colour	הצבע שלו
 Its shapes	הצורות שלו
 Itself	עצמו
 Join the game of a host	הצטרפות למשחק של מארח
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	שומר בפנים
 Keeps shape	שומר צורה
 Keeps step	שומר על הצעד
+Kept between two; between 0 and 1 when they are not given	מוחזק בין שני גבולות; בין 0 ל-1 כשלא צוינו
 Keyboard shortcuts	קיצורי מקלדת
 Kind	סוג
 Kinematic	קינמטי
 Landscape	לרוחב
 Last frame	פריים אחרון
+Lava	לבה
 Layer	שכבה
 Layers	שכבות
 Leave the network game	עזיבת המשחק ברשת
 Leaves a trail	משאיר שובל
+Leaves in the wind	עלים ברוח
 Left	שמאל
 Left Hand	יד שמאל
 Left Wide	שמאל רחב
@@ -643,6 +691,7 @@ No node matches	אין צומת תואם
 No variables here	אין כאן משתנים
 Nodalia	Nodalia
 Node	צומת
+Noise with finer noise in it, from 0 to 1	רעש ובו רעש עדין יותר, מ-0 עד 1
 None	ללא
 None (Fast)	ללא (מהיר)
 None of its animations fit this model’s bones	אף אחת מההנפשות שלו לא מתאימה לעצמות של הדגם הזה
@@ -673,6 +722,7 @@ One floor down (Page Down)	קומה למטה (Page Down)
 One floor up (Page Up)	קומה למעלה (Page Up)
 One of a script…	ערך של סקריפט…
 One page for any browser	דף אחד לכל דפדפן
+One raised to the other	האחד בחזקת השני
 One shot	ירייה בודדת
 One way	חד־כיווני
 Only rows of numbers have curves	רק לשורות של מספרים יש עקומות
@@ -845,6 +895,7 @@ Save the scene before renaming files	שמרו את הסצנה לפני שינו�
 Save the scene before renaming or moving files	שמרו את הסצנה לפני שינוי שם או העברה של קבצים
 Save the scene first, so the model has a project to go in	שמרו קודם את הסצנה, כדי שלמודל יהיה פרויקט שאליו הוא שייך
 Save the scene to see its project's files	שמרו את הסצנה כדי לראות את קבצי הפרויקט
+Saved	נשמר
 Saved {}	נשמר: {}
 Scale	קנה מידה
 Scene	סצנה
@@ -861,6 +912,7 @@ Search	חיפוש
 Search (Ctrl+F)	חיפוש (Ctrl+F)
 Search nodes	חיפוש צמתים
 Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשני
+Seconds	שניות
 Seconds since the game began	שניות מאז תחילת המשחק
 See-through	שקוף
 Sees layers	רואה שכבות
@@ -906,6 +958,7 @@ Smooth	חלק
 Smooth curve	עקומה חלקה
 Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
 Soft body	גוף רך
+Soft chance, from 0 to 1	אקראיות רכה, מ-0 עד 1
 Soft contact	מגע רך
 Soft edges	קצוות רכים
 Softness	רכות
@@ -983,36 +1036,58 @@ Text	טקסט
 Texture	מרקם
 That file is not in the project	הקובץ הזה אינו בפרויקט
 That name cannot be used	אי אפשר להשתמש בשם הזה
+The angle of a direction	הזווית של כיוון
+The angle that has this cosine	הזווית שיש לה הקוסינוס הזה
+The angle that has this sine	הזווית שיש לה הסינוס הזה
 The bus another one goes into	הערוץ שאחר נכנס אליו
+The cosine	הקוסינוס
 The engine calls	המנוע קורא ל
+The exponential	האקספוננט
 The export stopped	הייצוא נעצר
 The first game for another system downloads what it needs.	המשחק הראשון למערכת אחרת מוריד את מה שהוא צריך.
 The first thing between two points	הראשון בין שתי נקודות
+The first when it holds, else the second	הראשון אם מתקיים, אחרת השני
 The function {} is written twice	הפונקציה {} כתובה פעמיים
 The game's language	שפת המשחק
+The greater	הגדול מביניהם
 The grid holds no more pieces	אין ברשת מקום לחלקים נוספים
 The ground	הקרקע
 The host is gone	המארח איננו
 The layer holds no more tiles	לשכבה אין יותר אריחים
+The lesser	הקטן מביניהם
+The light it gives off	האור שהוא פולט
 The main scene is outside the project	הסצנה הראשית נמצאת מחוץ לפרויקט
+The material’s own	של החומר עצמו
 The model's name cannot be used in a project	אי אפשר להשתמש בשם המודל בפרויקט
+The natural logarithm	הלוגריתם הטבעי
 The navigation agent arrives	סוכן הניווט מגיע
+The nearest whole number	המספר השלם הקרוב ביותר
 The nodes inside a node	הצמתים שבתוך צומת
 The nodes of a group	הצמתים של קבוצה
 The numbers of the other players	המספרים של השחקנים האחרים
 The picked nodes differ here	הצמתים שנבחרו שונים כאן
+The place in the mesh	המקום ברשת
+The place in the pictures	המקום בתמונות
+The place in the world	המקום בעולם
 The player could not be downloaded: {}	לא ניתן להוריד את הנגן: {}
 The player is missing: {}	הנגן חסר: {}
 The player that arrived is damaged; try again	הנגן הגיע פגום; נסו שוב
 The project file keeps its name	קובץ הפרויקט שומר על שמו
 The project file stays where it is	קובץ הפרויקט נשאר במקומו
 The project has no files of this kind	אין בפרויקט קבצים מסוג זה
+The same way, of length one	אותו כיוון באורך אחד
 The scene	הסצנה
+The sine	הסינוס
+The square root	השורש הריבועי
+The tangent	הטנגנס
 The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The way it faces	לאן הוא פונה
 The whole game goes in one file; nobody needs Orbe to play it.	כל המשחק בקובץ אחד; אף אחד לא צריך את Orbe כדי לשחק בו.
+The whole number above	המספר השלם שמעל
+The whole number below	המספר השלם שמתחת
 The words of a key for a number of things	המילים של מפתח לפי כמות
 The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
@@ -1028,6 +1103,8 @@ This button is switched	הכפתור הזה הוחלף
 This folder has more files than are shown	בתיקייה הזו יש יותר קבצים ממה שמוצג
 This folder has no project with a main scene	בתיקייה זו אין פרויקט עם סצנה ראשית
 This game has joined the host	המשחק הזה הצטרף למארח
+This mesh has nothing to make solid	אין ברשת הזו מה להפוך למוצק
+This mesh is too detailed to make solid	הרשת הזו מפורטת מדי מכדי להפוך למוצקה
 This node	הצומת הזה
 This node is in no group	הצומת הזה לא נמצא באף קבוצה
 This player's number	המספר של השחקן הזה
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	הסקריפט הז�
 This slider or bar changes	המחוון או הפס הזה משתנים
 This timer runs out	הטיימר הזה מסתיים
 This version of Orbe has no player for that system	בגרסה הזו של Orbe אין נגן למערכת הזו
+Three numbers	שלושה מספרים
 Thumbnails	תמונות מוקטנות
 Tile	אריח
 Tile Fit	התאמת אריחים
@@ -1063,6 +1141,7 @@ Top to Bottom	מלמעלה למטה
 Torque	מומנט
 Touch button	לחצן מגע
 TouchScreen Only	מסך מגע בלבד
+Towards the eye	לכיוון העין
 Trail	שובל
 Trail time (s)	משך השובל (שנ׳)
 Trails	עקבות
@@ -1079,12 +1158,14 @@ Turbulence	מערבולות
 Turn a node to face a point	סיבוב צומת כך שיפנה לנקודה
 Turn the piece (T)	סיבוב החלק (T)
 Turned (°)	הטיה (°)
+Turned about the origin	מסובב סביב הראשית
 Turns from	מסתובב מ
 Turns it too	גם מסתובב
 Turns like it	מסתובב כמוהו
 Turns to	מסתובב אל
 Turns with the path	מסתובב עם הנתיב
 Twist	פיתול
+Two numbers	שני מספרים
 Uncontrolled	לא נשלט
 Undo	ביטול
 Unexpected character {}	תו לא צפוי {}
@@ -1126,12 +1207,17 @@ Wait	המתנה
 Wait time	זמן המתנה
 Walks	הולך
 Watched	במעקב
+Water	מים
 Way out	מוצא
 Web	אינטרנט
 Web page	דף אינטרנט
 Website	אתר אינטרנט
 Weight centre	מרכז הכובד
 What is in a cell	מה יש בתא
+What is over the whole number	מה שמעבר למספר השלם
+What is square to both	מה שמאונך לשניהם
+What it knows	מה הוא יודע
+What it sets	מה הוא קובע
 What the game prints appears here	מה שהמשחק מדפיס מופיע כאן
 Wheel	גלגל
 When Moved (Fast)	בזמן הזזה (מהיר)
@@ -1140,6 +1226,7 @@ When Paused	במצב השהיה
 When Touched	בעת מגע
 When Visible	כשגלוי
 When the node enters the game	כשהצומת נכנס למשחק
+Where the node is	היכן הצומת
 Where the pointer is	היכן שנמצא הסמן
 Whether a character stands on the floor	אם דמות עומדת על הקרקע
 Whether a sound is heard	האם צליל נשמע
@@ -1149,6 +1236,7 @@ Whether an action was just released	אם הפעולה שוחררה זה עתה
 Whether the game is paused	האם המשחק מושהה
 Whether there is a node there	אם יש שם צומת
 Which node	איזה צומת
+Which way the surface faces	לאן המשטח פונה
 While playing, {}	בזמן הניגון, {}
 Width	רוחב
 Width Controls Height	הרוחב קובע את הגובה
@@ -1174,11 +1262,19 @@ Y-Billboard	שלט Y
 Z-Axis	ציר Z
 Zero	אפס
 Zoom	זום
+a "{}" is missing	חסר "{}"
+a colour is written like color("{}")	צבע נכתב כך: color("{}")
 a function name	שם של פונקציה
 a loop variable	משתנה לולאה
 a name after `.`	שם אחרי `.`
 a node that is gone	צומת שכבר לא קיים
+a paint begins with "{}"	חומר מתחיל ב-"{}"
+a paint has {} pictures at most	לחומר יש {} תמונות לכל היותר
+a paint has {} settings at most	לחומר יש {} הגדרות לכל היותר
 a parameter name	שם של פרמטר
+a picture is named between quotes	שם תמונה נכתב במירכאות
+a range goes from less to more	טווח הולך מפחות ליותר
+a setting begins with a value that is the same everywhere	הגדרה מתחילה בערך שזהה בכל מקום
 a variable name	שם של משתנה
 animation	אנימציה
 bad number	מספר לא תקין
@@ -1198,18 +1294,34 @@ nested too deeply	קינון עמוק מדי
 no	לא
 nodes	צמתים
 notes	הערות
+nothing is called "{}"	שום דבר אינו נקרא "{}"
 over	מעל
 script is too large	הסקריפט גדול מדי
 script ran too long	הסקריפט רץ זמן רב מדי
 string literal is too long	מחרוזת ליטרלית ארוכה מדי
+the line ends too soon	השורה נגמרת מוקדם מדי
+the paint does too much	החומר עושה יותר מדי
+the paint is too long	החומר ארוך מדי
+there is no ".{}" in this	אין כאן ".{}"
+there is no function called "{}"	אין פונקציה בשם "{}"
+these have a different count of numbers: {}	לאלה מספר שונה של מספרים: {}
+this goes too deep	זה מקונן עמוק מדי
+this needs a yes or a no and not numbers	כאן נדרש כן או לא ולא מספרים
+this needs numbers and not a yes or a no	כאן נדרשים מספרים ולא כן או לא
+this paint is for a newer version of Orbe	החומר הזה מיועד לגרסה חדשה יותר של Orbe
+this takes one number	זה מקבל מספר אחד
+this takes three numbers	זה מקבל שלושה מספרים
+this text is not closed	הטקסט הזה לא נסגר
 under	מתחת
 unknown escape	רצף בריחה לא מוכר
 unterminated string	מחרוזת לא סגורה
 wrong arguments	ארגומנטים שגויים
 yes	כן
 yes, once	כן, פעם אחת
+{} animations	{} הנפשות
 {} has no script yet	ל־{} אין עדיין סקריפט
 {} is not defined	{} אינו מוגדר
 {} is not in the project	{} אינו בפרויקט
+{} items	{} פריטים
 {} nodes picked: a change reaches all that have it	{} צמתים נבחרו: שינוי מגיע לכל מי שיש לו את המאפיין
 {}: the file is too large	{}: הקובץ גדול מדי

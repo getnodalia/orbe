@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" hanya dapat memakai uv, time, place, world, origin, dan normal
+"{}" already means something else	"{}" sudah berarti hal lain
+"{}" cannot be changed here	"{}" tidak dapat diubah di sini
+"{}" is followed by brackets	"{}" diikuti tanda kurung
+"{}" is given something of another kind	"{}" diberi sesuatu dari jenis lain
+"{}" is given too many things or too few	"{}" diberi terlalu banyak atau terlalu sedikit
+"{}" is new: write "let" before it	"{}" baru: tulis "let" di depannya
+"{}" is not a number	"{}" bukan angka
+"{}" is not expected here	"{}" tidak diharapkan di sini
+-1, 0 or 1	-1, 0, atau 1
+0 before the edge and 1 past it	0 sebelum batas dan 1 sesudahnya
+0 seen from the front, 1 at the edges	0 dilihat dari depan, 1 di tepi
 1 Shadow	1 bayangan
 1024 Shadows	1024 bayangan
 16 Shadows	16 bayangan
@@ -19,16 +31,24 @@
 A body or area comes into this area	Sebuah benda atau area masuk ke area ini
 A body or area leaves this area	Sebuah benda atau area keluar dari area ini
 A character that stands, walks, runs and jumps by itself, by how it moves	Karakter yang berdiri, berjalan, berlari, dan melompat sendiri sesuai gerakannya
+A click writes it in the code	Klik untuk menulisnya di kode
+A colour	Sebuah warna
+A colour from its place in the rainbow	Warna menurut tempatnya di pelangi
+A colour that each node has in the inspector	Warna yang dimiliki tiap node di inspektur
 A direction from four actions	Sebuah arah dari empat aksi
 A link of this text is clicked	Tautan pada teks ini diklik
+A material goes on something with a surface in 3D	Material dipasang pada sesuatu yang punya permukaan 3D
 A node	Sebuah node
 A node's shape	Bentuk sebuah node
 A number at random between two	Sebuah angka acak di antara dua
+A picture, read with grain(uv)	Gambar, dibaca dengan grain(uv)
 A program, in a zip	Program, dalam zip
 A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
 A script can call	Sebuah skrip dapat memanggil
+A setting that each node has in the inspector	Setelan yang dimiliki tiap node di inspektur
 A single program	Satu program
 A value arrives from another player	Nilai tiba dari pemain lain
+A value with a name	Nilai dengan nama
 ACES	ACES
 About {}	Tentang {}
 Absolute	Absolut
@@ -40,9 +60,11 @@ Add	Tambah
 Add Upward Velocity	Tambah Kecepatan ke Atas
 Add Velocity	Tambah Kecepatan
 Add action	Tambah aksi
+Add animation	Tambah animasi
 Add autoload	Tambah autoload
 Add bus	Tambah bus
 Add effect	Tambah efek
+Add item	Tambah item
 Add key	Tambah kunci
 Add node	Tambah node
 Add property	Tambah properti
@@ -152,6 +174,7 @@ Bottom margin	Margin bawah
 Bottom to Top	Bawah ke atas
 Bounce	Memantul
 Bounced light	Cahaya pantulan
+Bounced off a surface	Dipantulkan dari permukaan
 Bounces	Memantul
 Boundary	Batas
 Boundless ground	Tanah tanpa batas
@@ -165,6 +188,7 @@ Busy	Sibuk
 Button Press	Tekan tombol
 Button Release	Lepas tombol
 By	Menurut
+By chance from 0 to 1, the same between whole numbers	Acak dari 0 sampai 1, sama di antara bilangan bulat
 By hand	Manual
 Call a function	Panggil fungsi
 Call a function later	Panggil fungsi nanti
@@ -197,6 +221,7 @@ Centered	Di tengah
 Centred	Di tengah
 Centred and expand	Di tengah dan perluas
 Change a property of a node	Ubah properti sebuah node
+Change a setting of the custom material of a node	Ubah setelan material khusus sebuah node
 Change the game's language	Ganti bahasa gim
 Changes (1/s)	Perubahan (1/s)
 Character	Karakter
@@ -215,6 +240,7 @@ Clockwise	Searah jarum jam
 Clockwise and Counter Clockwise	Searah dan berlawanan jarum jam
 Close	Tutup
 Closed	Tertutup
+Clouds	Awan
 Collision	Tabrakan
 Colour	Warna
 Colour and size	Warna dan ukuran
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Tidak dapat memulai ekspor
 Counter Clockwise	Berlawanan jarum jam
 Cover	Tutupi
+Create	Buat
 Create an animation to move the nodes beside this player	Buat animasi untuk memindahkan node di samping pemutar ini
 Cross	Silang
 Cross-fade (s)	Peralihan (d)
@@ -257,6 +284,7 @@ Curves	Kurva
 Custom	Kustom
 Custom Color	Warna kustom
 Custom Sky	Langit kustom
+Custom material	Material khusus
 Cut	Potong
 Cut below	Potong di bawah
 Cut out	Terpotong
@@ -290,6 +318,7 @@ Disable Mesh LOD	Nonaktifkan LOD mesh
 Disabled	Dinonaktifkan
 Disabled (Fastest)	Dinonaktifkan (Tercepat)
 Discard	Buang
+Dissolve	Larut
 Distance	Jarak
 Distortion	Distorsi
 Do Nothing	Jangan lakukan apa pun
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret den
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
 Drags up and down	Diseret naik dan turun
+Drawing	Gambar tangan
 Drive	Saturasi
 Driven	Digerakkan mesin
 Dual Paraboloid	Paraboloid Ganda
@@ -400,6 +430,7 @@ Forbidden	Dilarang
 Force Continuous	Paksa kontinu
 Force Hide	Paksa sembunyikan
 Force Show	Paksa tampilkan
+Four numbers	Empat angka
 Fractional	Pecahan
 Frame	Bingkai
 Frames	Bingkai
@@ -408,6 +439,8 @@ Frequency	Frekuensi
 Friction	Gesekan
 From	Dari
 From -1 to 1 between two actions	Dari -1 sampai 1 di antara dua aksi
+From 0 to 1 as x goes from one to the other, gently	Dari 0 ke 1 dengan lembut saat x bergerak dari satu ke yang lain
+From one to the other	Dari satu ke yang lain
 From the bone	Dari tulang
 From, to	Dari, ke
 Frozen	Dibekukan
@@ -445,6 +478,7 @@ Groups	Grup
 Grows	Membesar
 HCenter Wide	Tengah horizontal lebar
 Hair or tail	Rambut atau ekor
+Half a turn	Setengah putaran
 Half size	Setengah ukuran
 Hand or foot	Tangan atau kaki
 Hears here	Mendengar dari sini
@@ -459,11 +493,21 @@ Hide	Sembunyikan
 High	Tinggi
 High pass	Lolos tinggi
 HingeJoint	HingeJoint
+Hologram	Hologram
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
 Host a game that others can join	Buat game yang bisa diikuti orang lain
+How far from zero	Seberapa jauh dari nol
+How far one is from the other	Seberapa jauh satu dari yang lain
+How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
+How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
+How long it is	Seberapa panjang
 How loud a bus is right now	Seberapa keras bus saat ini
+How much both go the same way	Seberapa searah keduanya
+How much of a metal it is, from 0 to 1	Seberapa logam, dari 0 sampai 1
 How much of it	Seberapa banyak
+How much of it there is, from 0 to 1	Seberapa banyak, dari 0 sampai 1
+How rough it is, from 0 to 1	Seberapa kasar, dari 0 sampai 1
 Hue turn	Putaran rona
 Humanoid	Humanoid
 I-Beam	Kursor teks
@@ -500,6 +544,7 @@ It ends	Berakhir
 It flies	Terbang
 It goes quieter while that bus sounds.	Suaranya mengecil selama bus itu berbunyi.
 It never happens by itself: give it a condition or let it wait for the end.	Ini tidak pernah terjadi sendiri: beri syarat atau biarkan menunggu akhir.
+Its colour	Warnanya
 Its shapes	Bentuknya
 Itself	Dirinya
 Join the game of a host	Gabung ke game tuan rumah
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Tahan di dalam
 Keeps shape	Jaga bentuk
 Keeps step	Jaga langkah
+Kept between two; between 0 and 1 when they are not given	Dijaga di antara dua batas; antara 0 dan 1 bila tidak diberikan
 Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
 Kinematic	Kinematik
 Landscape	Lanskap
 Last frame	Bingkai terakhir
+Lava	Lava
 Layer	Lapisan
 Layers	Lapisan
 Leave the network game	Keluar dari game jaringan
 Leaves a trail	Meninggalkan jejak
+Leaves in the wind	Daun tertiup angin
 Left	Kiri
 Left Hand	Tangan kiri
 Left Wide	Kiri lebar
@@ -643,6 +691,7 @@ No node matches	Tidak ada node yang cocok
 No variables here	Tidak ada variabel di sini
 Nodalia	Nodalia
 Node	Node
+Noise with finer noise in it, from 0 to 1	Derau dengan derau lebih halus di dalamnya, dari 0 sampai 1
 None	Tidak ada
 None (Fast)	Tidak ada (Cepat)
 None of its animations fit this model’s bones	Tidak ada animasinya yang cocok dengan tulang model ini
@@ -673,6 +722,7 @@ One floor down (Page Down)	Turun satu lantai (Page Down)
 One floor up (Page Up)	Naik satu lantai (Page Up)
 One of a script…	Nilai dari skrip…
 One page for any browser	Satu halaman untuk peramban apa pun
+One raised to the other	Satu dipangkatkan yang lain
 One shot	Sekali jalan
 One way	Satu arah
 Only rows of numbers have curves	Hanya baris angka yang memiliki kurva
@@ -845,6 +895,7 @@ Save the scene before renaming files	Simpan adegan sebelum mengganti nama berkas
 Save the scene before renaming or moving files	Simpan adegan sebelum mengganti nama atau memindahkan berkas
 Save the scene first, so the model has a project to go in	Simpan adegan dulu, agar model punya proyek untuk ditempatkan
 Save the scene to see its project's files	Simpan adegan untuk melihat berkas proyeknya
+Saved	Tersimpan
 Saved {}	{} disimpan
 Scale	Skala
 Scene	Adegan
@@ -861,6 +912,7 @@ Search	Cari
 Search (Ctrl+F)	Cari (Ctrl+F)
 Search nodes	Cari node
 Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
+Seconds	Detik
 Seconds since the game began	Detik sejak game dimulai
 See-through	Tembus pandang
 Sees layers	Melihat lapisan
@@ -906,6 +958,7 @@ Smooth	Halus
 Smooth curve	Kurva halus
 Snap to the grid while dragging	Tempel ke kisi saat diseret
 Soft body	Benda lunak
+Soft chance, from 0 to 1	Acak yang lembut, dari 0 sampai 1
 Soft contact	Kontak lembut
 Soft edges	Tepi lembut
 Softness	Kelembutan
@@ -983,36 +1036,58 @@ Text	Teks
 Texture	Tekstur
 That file is not in the project	Berkas itu tidak ada di proyek
 That name cannot be used	Nama itu tidak dapat digunakan
+The angle of a direction	Sudut sebuah arah
+The angle that has this cosine	Sudut dengan kosinus ini
+The angle that has this sine	Sudut dengan sinus ini
 The bus another one goes into	Bus yang dimasuki bus lain
+The cosine	Kosinus
 The engine calls	Mesin memanggil
+The exponential	Eksponensial
 The export stopped	Ekspor dihentikan
 The first game for another system downloads what it needs.	Permainan pertama untuk sistem lain mengunduh yang diperlukannya.
 The first thing between two points	Hal pertama di antara dua titik
+The first when it holds, else the second	Yang pertama bila benar, selain itu yang kedua
 The function {} is written twice	Fungsi {} ditulis dua kali
 The game's language	Bahasa gim
+The greater	Yang lebih besar
 The grid holds no more pieces	Kisi tidak memuat keping lagi
 The ground	Tanah
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
+The lesser	Yang lebih kecil
+The light it gives off	Cahaya yang dipancarkan
 The main scene is outside the project	Adegan utama berada di luar proyek
+The material’s own	Milik material
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
+The natural logarithm	Logaritma natural
 The navigation agent arrives	Agen navigasi tiba
+The nearest whole number	Bilangan bulat terdekat
 The nodes inside a node	Simpul di dalam sebuah simpul
 The nodes of a group	Node-node dalam grup
 The numbers of the other players	Nomor pemain lain
 The picked nodes differ here	Simpul yang dipilih berbeda di sini
+The place in the mesh	Tempat di mesh
+The place in the pictures	Tempat di gambar
+The place in the world	Tempat di dunia
 The player could not be downloaded: {}	Pemutar tidak dapat diunduh: {}
 The player is missing: {}	Pemutar hilang: {}
 The player that arrived is damaged; try again	Pemutar tiba dalam keadaan rusak; coba lagi
 The project file keeps its name	Berkas proyek mempertahankan namanya
 The project file stays where it is	Berkas proyek tetap di tempatnya
 The project has no files of this kind	Proyek tidak punya berkas jenis ini
+The same way, of length one	Arah yang sama, dengan panjang satu
 The scene	Adegan
+The sine	Sinus
+The square root	Akar kuadrat
+The tangent	Tangen
 The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+The way it faces	Arah hadapnya
 The whole game goes in one file; nobody needs Orbe to play it.	Seluruh permainan ada dalam satu berkas; tak ada yang perlu Orbe untuk memainkannya.
+The whole number above	Bilangan bulat di atasnya
+The whole number below	Bilangan bulat di bawahnya
 The words of a key for a number of things	Kata-kata sebuah kunci menurut jumlah
 The words of a key in the game's language	Kata dari sebuah kunci dalam bahasa gim
 Theme	Tema
@@ -1028,6 +1103,8 @@ This button is switched	Tombol ini dihidupkan
 This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan
 This folder has no project with a main scene	Folder ini tidak berisi proyek dengan adegan utama
 This game has joined the host	Game ini telah bergabung dengan tuan rumah
+This mesh has nothing to make solid	Mesh ini tidak punya apa pun untuk dibuat padat
+This mesh is too detailed to make solid	Mesh ini terlalu rinci untuk dibuat padat
 This node	Node ini
 This node is in no group	Node ini tidak ada di grup mana pun
 This player's number	Nomor pemain ini
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Skrip ini berasal da
 This slider or bar changes	Penggeser atau bilah ini berubah
 This timer runs out	Pengatur waktu ini habis
 This version of Orbe has no player for that system	Versi Orbe ini tidak punya pemutar untuk sistem itu
+Three numbers	Tiga angka
 Thumbnails	Miniatur
 Tile	Tile
 Tile Fit	Sesuaikan tile
@@ -1063,6 +1141,7 @@ Top to Bottom	Atas ke bawah
 Torque	Torsi
 Touch button	Tombol sentuh
 TouchScreen Only	Layar sentuh saja
+Towards the eye	Ke arah mata
 Trail	Jejak
 Trail time (s)	Waktu jejak (d)
 Trails	Jejak
@@ -1079,12 +1158,14 @@ Turbulence	Turbulensi
 Turn a node to face a point	Putar simpul agar menghadap ke suatu titik
 Turn the piece (T)	Putar keping (T)
 Turned (°)	Kemiringan (°)
+Turned about the origin	Diputar mengelilingi titik asal
 Turns from	Berputar dari
 Turns it too	Juga berputar
 Turns like it	Berputar seperti itu
 Turns to	Berputar ke
 Turns with the path	Berputar mengikuti jalur
 Twist	Puntir
+Two numbers	Dua angka
 Uncontrolled	Tidak terkendali
 Undo	Urungkan
 Unexpected character {}	Karakter tak terduga {}
@@ -1126,12 +1207,17 @@ Wait	Tunggu
 Wait time	Waktu tunggu
 Walks	Berjalan
 Watched	Dipantau
+Water	Air
 Way out	Jalan keluar
 Web	Web
 Web page	Halaman web
 Website	Situs web
 Weight centre	Pusat massa
 What is in a cell	Isi sebuah sel
+What is over the whole number	Sisa di atas bilangan bulat
+What is square to both	Yang tegak lurus pada keduanya
+What it knows	Yang diketahui
+What it sets	Yang diatur
 What the game prints appears here	Yang dicetak game muncul di sini
 Wheel	Roda
 When Moved (Fast)	Saat dipindahkan (Cepat)
@@ -1140,6 +1226,7 @@ When Paused	Saat dijeda
 When Touched	Saat disentuh
 When Visible	Saat terlihat
 When the node enters the game	Saat node masuk ke game
+Where the node is	Letak node
 Where the pointer is	Tempat penunjuk berada
 Whether a character stands on the floor	Apakah karakter berdiri di lantai
 Whether a sound is heard	Apakah suara terdengar
@@ -1149,6 +1236,7 @@ Whether an action was just released	Apakah sebuah aksi baru saja dilepas
 Whether the game is paused	Apakah permainan dijeda
 Whether there is a node there	Apakah ada node di sana
 Which node	Node yang mana
+Which way the surface faces	Arah hadap permukaan
 While playing, {}	Saat memutar, {}
 Width	Lebar
 Width Controls Height	Lebar mengatur tinggi
@@ -1174,11 +1262,19 @@ Y-Billboard	Papan iklan Y
 Z-Axis	Sumbu Z
 Zero	Nol
 Zoom	Perbesar
+a "{}" is missing	"{}" tidak ada
+a colour is written like color("{}")	warna ditulis seperti color("{}")
 a function name	nama fungsi
 a loop variable	variabel loop
 a name after `.`	nama setelah `.`
 a node that is gone	node yang sudah hilang
+a paint begins with "{}"	material dimulai dengan "{}"
+a paint has {} pictures at most	material punya paling banyak {} gambar
+a paint has {} settings at most	material punya paling banyak {} setelan
 a parameter name	nama parameter
+a picture is named between quotes	gambar disebut di antara tanda kutip
+a range goes from less to more	rentang bergerak dari kecil ke besar
+a setting begins with a value that is the same everywhere	setelan dimulai dengan nilai yang sama di mana-mana
 a variable name	nama variabel
 animation	animasi
 bad number	angka tidak valid
@@ -1198,18 +1294,34 @@ nested too deeply	bersarang terlalu dalam
 no	tidak
 nodes	simpul
 notes	catatan
+nothing is called "{}"	tidak ada yang bernama "{}"
 over	lebih dari
 script is too large	skrip terlalu besar
 script ran too long	Skrip berjalan terlalu lama
 string literal is too long	literal string terlalu panjang
+the line ends too soon	baris berakhir terlalu cepat
+the paint does too much	material melakukan terlalu banyak
+the paint is too long	material terlalu panjang
+there is no ".{}" in this	tidak ada ".{}" di sini
+there is no function called "{}"	tidak ada fungsi bernama "{}"
+these have a different count of numbers: {}	jumlah angkanya berbeda: {}
+this goes too deep	ini terlalu dalam
+this needs a yes or a no and not numbers	ini perlu ya atau tidak, bukan angka
+this needs numbers and not a yes or a no	ini perlu angka, bukan ya atau tidak
+this paint is for a newer version of Orbe	material ini untuk versi Orbe yang lebih baru
+this takes one number	ini menerima satu angka
+this takes three numbers	ini menerima tiga angka
+this text is not closed	teks ini tidak ditutup
 under	kurang dari
 unknown escape	escape tidak dikenal
 unterminated string	string tidak ditutup
 wrong arguments	Argumen salah
 yes	ya
 yes, once	ya, sekali
+{} animations	{} animasi
 {} has no script yet	{} belum memiliki skrip
 {} is not defined	{} belum didefinisikan
 {} is not in the project	{} tidak ada di proyek
+{} items	{} item
 {} nodes picked: a change reaches all that have it	{} simpul dipilih: perubahan berlaku untuk semua yang memilikinya
 {}: the file is too large	{}: berkas terlalu besar

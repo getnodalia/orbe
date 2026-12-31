@@ -3,8 +3,10 @@
 //! through to a point.
 
 use crate::area::{spread, FIRST_TAPS, SEARCH_TAPS, SHADOW_TAPS, WIDEST_SHADOW};
+use crate::coat::{moved, Point};
 use crate::light::{flat_texel, Rig, RigLight, SHADOW_SIZE};
 use crate::model::Blend;
+use crate::raster::normal_matrix;
 use crate::scene::{Object, Scene3d};
 use orbe_math::{Mat4, Vec3};
 use orbe_render::Filter;
@@ -14,6 +16,8 @@ use orbe_render::Filter;
 struct Clip {
     p: [f32; 4],
     uv: [f32; 2],
+    /// Where it is in the mesh, in the world before its paint moves it, and which way it faces.
+    own: [Vec3; 3],
 }
 
 impl Clip {
@@ -23,8 +27,10 @@ impl Clip {
         for (a, b) in p.iter_mut().zip(o.p) {
             *a = mix(*a, b);
         }
+        let ([a, b, c], [d, e, f]) = (self.own, o.own);
         Clip {
             p,
+            own: [a.lerp(d, t), b.lerp(e, t), c.lerp(f, t)],
             uv: [mix(self.uv[0], o.uv[0]), mix(self.uv[1], o.uv[1])],
         }
     }
@@ -62,7 +68,7 @@ impl DepthMap {
             depth: vec![1.0; width * height],
         };
         for object in scene.objects.iter().filter(|o| wanted(o)) {
-            draw(object, view, backs, &mut map);
+            draw(object, (view, scene.time), backs, &mut map);
         }
         map
     }
@@ -107,7 +113,7 @@ fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
 }
 
 /// Writes the nearest depth of one triangle, seen from behind too with `backs`.
-fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, backs: bool) {
+fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, time: f32, backs: bool) {
     let (width, height) = (map.width as f32, map.height as f32);
     let at = |c: &Clip| {
         let w = c.p[3];
@@ -152,15 +158,30 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, backs: bool) {
             // Holes cut out of a picture let the light through.
             if let Some(cutoff) = skin.shadow_cutoff() {
                 let mut alpha = object.material.albedo.a;
+                let (w0, w1, w2) = (l0 / a.p[3], l1 / b.p[3], l2 / c.p[3]);
+                let sum = w0 + w1 + w2;
+                let uv = |i: usize| {
+                    let pick = |c: &Clip| c.uv.get(i).copied().unwrap_or(0.0);
+                    (pick(&a) * w0 + pick(&b) * w1 + pick(&c) * w2) / sum
+                };
                 if let Some(texture) = &skin.texture {
-                    let (w0, w1, w2) = (l0 / a.p[3], l1 / b.p[3], l2 / c.p[3]);
-                    let sum = w0 + w1 + w2;
-                    let uv = |i: usize| {
-                        let pick = |c: &Clip| c.uv.get(i).copied().unwrap_or(0.0);
-                        (pick(&a) * w0 + pick(&b) * w1 + pick(&c) * w2) / sum
-                    };
                     let wrap = |v: f32| v - v.floor();
                     alpha *= texture.sample(wrap(uv(0)), wrap(uv(1)), Filter::Linear)[3];
+                }
+                if let Some(coat) = &skin.coat {
+                    let own = |pick: fn(&Clip) -> Vec3| {
+                        (pick(&a) * w0 + pick(&b) * w1 + pick(&c) * w2) * (1.0 / sum)
+                    };
+                    let normal = own(|c| c.own[2]);
+                    let point = Point {
+                        uv: [uv(0), uv(1)],
+                        place: own(|c| c.own[0]),
+                        still: own(|c| c.own[1]),
+                        normal,
+                        view: normal.normalized().unwrap_or(Vec3::Y),
+                    };
+                    let origin = object.world.transform_point(Vec3::ZERO);
+                    alpha = coat.alpha(&point, origin, time, alpha);
                 }
                 if alpha < cutoff {
                     continue;
@@ -171,18 +192,24 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, backs: bool) {
     }
 }
 
-fn draw(object: &Object, view: &Mat4, backs: bool, map: &mut DepthMap) {
+fn draw(object: &Object, (view, time): (&Mat4, f32), backs: bool, map: &mut DepthMap) {
     // An object too flat to be drawn casts nothing either.
-    let mut linear = object.world;
-    linear.cols[3] = [0.0, 0.0, 0.0, 1.0];
-    if linear.inverse().is_none() {
+    let Some(normals) = normal_matrix(&object.world) else {
         return;
-    }
+    };
     let mesh = &object.mesh;
+    let moved = moved(object, &normals, time);
     let corner = |i: u32| -> Option<Clip> {
         let p = *mesh.positions().get(i as usize)?;
+        let still = object.world.transform_point(p);
+        let own = moved.as_ref().and_then(|all| all.get(i as usize));
+        let n = *mesh.normals().get(i as usize)?;
+        let (world, normal) = own
+            .copied()
+            .unwrap_or_else(|| (still, normals.transform_vector(n)));
         Some(Clip {
-            p: clip_space(view, object.world.transform_point(p)),
+            p: clip_space(view, world),
+            own: [p, still, normal],
             uv: mesh.uvs().get(i as usize).copied().unwrap_or([0.0, 0.0]),
         })
     };
@@ -197,7 +224,7 @@ fn draw(object: &Object, view: &Mat4, backs: bool, map: &mut DepthMap) {
         let Some(&first) = poly.first() else { continue };
         for pair in poly.get(1..).unwrap_or(&[]).windows(2) {
             if let (Some(&p), Some(&q)) = (pair.first(), pair.get(1)) {
-                fill([first, p, q], map, object, backs);
+                fill([first, p, q], map, object, time, backs);
             }
         }
     }

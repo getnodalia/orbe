@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move"で使えるのはuv、time、place、world、origin、normalだけです
+"{}" already means something else	"{}"にはすでに別の意味があります
+"{}" cannot be changed here	"{}"はここでは変更できません
+"{}" is followed by brackets	"{}"の後にはかっこが必要です
+"{}" is given something of another kind	"{}"に種類の違うものが渡されています
+"{}" is given too many things or too few	"{}"に渡すものが多すぎるか少なすぎます
+"{}" is new: write "let" before it	"{}"は新しい名前です。前に"let"を書いてください
+"{}" is not a number	"{}"は数ではありません
+"{}" is not expected here	ここに"{}"は書けません
+-1, 0 or 1	-1、0、1のいずれか
+0 before the edge and 1 past it	境界の前は0、後は1
+0 seen from the front, 1 at the edges	正面から見ると0、縁で1
 1 Shadow	1 影
 1024 Shadows	1024 影
 16 Shadows	16 影
@@ -19,16 +31,24 @@
 A body or area comes into this area	このエリアに物体または領域が入る
 A body or area leaves this area	このエリアから物体または領域が出る
 A character that stands, walks, runs and jumps by itself, by how it moves	動きに合わせて自分で立ち、歩き、走り、跳ぶキャラクター
+A click writes it in the code	クリックするとコードに書き込みます
+A colour	色
+A colour from its place in the rainbow	虹の中の位置で決まる色
+A colour that each node has in the inspector	各ノードがインスペクターで持つ色
 A direction from four actions	4つのアクションからの方向
 A link of this text is clicked	このテキストのリンクがクリックされたとき
+A material goes on something with a surface in 3D	マテリアルは3Dの面を持つものに付けます
 A node	ノード
 A node's shape	ノードの形
 A number at random between two	2つの間のランダムな数
+A picture, read with grain(uv)	grain(uv)で読む画像
 A program, in a zip	zip に入ったプログラム
 A scene cannot hold itself	シーンは自分自身を含めることができません
 A script can call	スクリプトから呼び出せるもの
+A setting that each node has in the inspector	各ノードがインスペクターで持つ設定
 A single program	1 つのプログラム
 A value arrives from another player	別のプレイヤーから値が届く
+A value with a name	名前付きの値
 ACES	ACES
 About {}	{}について
 Absolute	絶対
@@ -40,9 +60,11 @@ Add	追加
 Add Upward Velocity	上向きの速度を加算
 Add Velocity	速度を加算
 Add action	アクションを追加
+Add animation	アニメーションを追加
 Add autoload	オートロードを追加
 Add bus	バスを追加
 Add effect	エフェクトを追加
+Add item	項目を追加
 Add key	キーを追加
 Add node	ノードを追加
 Add property	プロパティを追加
@@ -152,6 +174,7 @@ Bottom margin	下余白
 Bottom to Top	下から上
 Bounce	バウンス
 Bounced light	跳ね返る光
+Bounced off a surface	面で跳ね返した向き
 Bounces	跳ね返る
 Boundary	境界
 Boundless ground	無限の地面
@@ -165,6 +188,7 @@ Busy	使用中
 Button Press	ボタン押下
 Button Release	ボタン解放
 By	基準
+By chance from 0 to 1, the same between whole numbers	0〜1の乱数。整数の間では同じ値
 By hand	手動
 Call a function	関数を呼び出す
 Call a function later	後で関数を呼び出す
@@ -197,6 +221,7 @@ Centered	中央揃え
 Centred	中央揃え
 Centred and expand	中央揃えして広げる
 Change a property of a node	ノードのプロパティを変更
+Change a setting of the custom material of a node	ノードのカスタムマテリアルの設定を変える
 Change the game's language	ゲームの言語を変更
 Changes (1/s)	変化 (1/s)
 Character	文字
@@ -215,6 +240,7 @@ Clockwise	時計回り
 Clockwise and Counter Clockwise	時計回りと反時計回り
 Close	閉じる
 Closed	閉
+Clouds	雲
 Collision	衝突
 Colour	色
 Colour and size	色とサイズ
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	エクスポートを開始できませんでした
 Counter Clockwise	反時計回り
 Cover	覆う
+Create	作成
 Create an animation to move the nodes beside this player	このプレーヤーの横にあるノードを動かすアニメーションを作成
 Cross	十字
 Cross-fade (s)	クロスフェード（秒）
@@ -257,6 +284,7 @@ Curves	カーブ
 Custom	カスタム
 Custom Color	カスタムカラー
 Custom Sky	カスタム空
+Custom material	カスタムマテリアル
 Cut	切り取り
 Cut below	これ未満を切り抜き
 Cut out	切り抜き
@@ -290,6 +318,7 @@ Disable Mesh LOD	メッシュのLODを無効化
 Disabled	無効
 Disabled (Fastest)	無効（最速）
 Discard	破棄
+Dissolve	溶けて消える
 Distance	距離
 Distortion	ディストーション
 Do Nothing	何もしない
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ド
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
 Drags up and down	上下にドラッグ
+Drawing	手描き
 Drive	ドライブ
 Driven	駆動輪
 Dual Paraboloid	デュアル放物面
@@ -400,6 +430,7 @@ Forbidden	禁止
 Force Continuous	強制連続
 Force Hide	強制非表示
 Force Show	強制表示
+Four numbers	4つの数
 Fractional	小数
 Frame	フレーム
 Frames	フレーム
@@ -408,6 +439,8 @@ Frequency	周波数
 Friction	摩擦
 From	開始
 From -1 to 1 between two actions	2つのアクション間の -1 から 1
+From 0 to 1 as x goes from one to the other, gently	xが一方からもう一方へ進むと0から1へなめらかに変わる
+From one to the other	一方からもう一方へ
 From the bone	起点のボーン
 From, to	開始、終了
 Frozen	凍結
@@ -445,6 +478,7 @@ Groups	グループ
 Grows	大きくなる
 HCenter Wide	水平中央（幅いっぱい）
 Hair or tail	髪やしっぽ
+Half a turn	半回転
 Half size	半分のサイズ
 Hand or foot	手または足
 Hears here	ここで聞く
@@ -459,11 +493,21 @@ Hide	非表示
 High	高
 High pass	ハイパス
 HingeJoint	HingeJoint
+Hologram	ホログラム
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
+How far from zero	0からの距離
+How far one is from the other	2つの間の距離
+How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
+How far the surface goes from its place	面を元の位置から動かす量
+How long it is	長さ
 How loud a bus is right now	今のバスの音の大きさ
+How much both go the same way	同じ向きにどれだけ近いか
+How much of a metal it is, from 0 to 1	どれだけ金属か(0〜1)
 How much of it	割合
+How much of it there is, from 0 to 1	どれだけあるか(0〜1)
+How rough it is, from 0 to 1	どれだけ粗いか(0〜1)
 Hue turn	色相の回転
 Humanoid	ヒューマノイド
 I-Beam	Iビーム
@@ -500,6 +544,7 @@ It ends	消える時
 It flies	飛ぶ間
 It goes quieter while that bus sounds.	そのバスが鳴っている間、音量が下がります。
 It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
+Its colour	色
 Its shapes	自身の形
 Itself	自分自身
 Join the game of a host	ホストのゲームに参加する
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	内側に保つ
 Keeps shape	形を保つ
 Keeps step	歩調を保つ
+Kept between two; between 0 and 1 when they are not given	2つの値の間に収める。指定がなければ0〜1
 Keyboard shortcuts	キーボードショートカット
 Kind	種類
 Kinematic	キネマティック
 Landscape	横向き
 Last frame	最後のフレーム
+Lava	溶岩
 Layer	レイヤー
 Layers	レイヤー
 Leave the network game	ネットワークゲームから抜ける
 Leaves a trail	軌跡を残す
+Leaves in the wind	風に揺れる葉
 Left	左
 Left Hand	左手
 Left Wide	左（幅いっぱい）
@@ -643,6 +691,7 @@ No node matches	一致するノードがありません
 No variables here	ここには変数がありません
 Nodalia	Nodalia
 Node	ノード
+Noise with finer noise in it, from 0 to 1	細かいノイズを重ねたノイズ(0〜1)
 None	なし
 None (Fast)	なし（高速）
 None of its animations fit this model’s bones	このモデルのボーンに合うアニメーションがありません
@@ -673,6 +722,7 @@ One floor down (Page Down)	1 階下へ (Page Down)
 One floor up (Page Up)	1 階上へ (Page Up)
 One of a script…	スクリプトの値…
 One page for any browser	どのブラウザーでも開ける 1 ページ
+One raised to the other	一方をもう一方で累乗
 One shot	ワンショット
 One way	一方向
 Only rows of numbers have curves	カーブがあるのは数値の行だけです
@@ -845,6 +895,7 @@ Save the scene before renaming files	ファイル名を変更する前にシー�
 Save the scene before renaming or moving files	ファイル名を変更または移動する前にシーンを保存してください
 Save the scene first, so the model has a project to go in	モデルを配置するプロジェクトができるように、先にシーンを保存してください
 Save the scene to see its project's files	プロジェクトのファイルを表示するにはシーンを保存してください
+Saved	保存済み
 Saved {}	{}を保存しました
 Scale	スケール
 Scene	シーン
@@ -861,6 +912,7 @@ Search	検索
 Search (Ctrl+F)	検索 (Ctrl+F)
 Search nodes	ノードを検索
 Secondary Diagonal Resize	副対角線方向のサイズ変更
+Seconds	秒
 Seconds since the game began	ゲーム開始からの秒数
 See-through	半透明
 Sees layers	見るレイヤー
@@ -906,6 +958,7 @@ Smooth	滑らか
 Smooth curve	滑らかな曲線
 Snap to the grid while dragging	ドラッグ中にグリッドにスナップ
 Soft body	ソフトボディ
+Soft chance, from 0 to 1	なめらかな乱数(0〜1)
 Soft contact	柔らかい接触
 Soft edges	柔らかい端
 Softness	柔らかさ
@@ -983,36 +1036,58 @@ Text	テキスト
 Texture	テクスチャ
 That file is not in the project	そのファイルはプロジェクトにありません
 That name cannot be used	その名前は使用できません
+The angle of a direction	方向の角度
+The angle that has this cosine	このコサインを持つ角度
+The angle that has this sine	このサインを持つ角度
 The bus another one goes into	別のバスの送り先のバス
+The cosine	コサイン
 The engine calls	エンジンが呼び出す
+The exponential	指数関数
 The export stopped	エクスポートが停止しました
 The first game for another system downloads what it needs.	別のシステム向けの最初のゲームでは、必要なものをダウンロードします。
 The first thing between two points	2点の間で最初に現れるもの
+The first when it holds, else the second	成り立てば1つ目、そうでなければ2つ目
 The function {} is written twice	関数 {} が2回定義されています
 The game's language	ゲームの言語
+The greater	大きいほう
 The grid holds no more pieces	グリッドにこれ以上ピースを置けません
 The ground	地面
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
+The lesser	小さいほう
+The light it gives off	放つ光
 The main scene is outside the project	メインシーンがプロジェクトの外にあります
+The material’s own	マテリアル自身のもの
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
+The natural logarithm	自然対数
 The navigation agent arrives	ナビゲーションエージェントが到着する
+The nearest whole number	最も近い整数
 The nodes inside a node	ノードの中にあるノード
 The nodes of a group	グループのノード
 The numbers of the other players	他のプレイヤーの番号
 The picked nodes differ here	選んだノードで値が異なります
+The place in the mesh	メッシュの中の位置
+The place in the pictures	画像の中の位置
+The place in the world	ワールドの中の位置
 The player could not be downloaded: {}	プレーヤーをダウンロードできませんでした: {}
 The player is missing: {}	プレーヤーが見つかりません: {}
 The player that arrived is damaged; try again	届いたプレーヤーが壊れています。もう一度お試しください
 The project file keeps its name	プロジェクトファイルは名前を維持する
 The project file stays where it is	プロジェクトファイルはその場所に残る
 The project has no files of this kind	この種類のファイルはプロジェクトにありません
+The same way, of length one	同じ向きで長さ1
 The scene	シーン
+The sine	サイン
+The square root	平方根
+The tangent	タンジェント
 The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The way it faces	向き
 The whole game goes in one file; nobody needs Orbe to play it.	ゲーム全体が 1 つのファイルに入ります。遊ぶのに Orbe は要りません。
+The whole number above	上の整数
+The whole number below	下の整数
 The words of a key for a number of things	個数に応じたキーの言葉
 The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
@@ -1028,6 +1103,8 @@ This button is switched	このボタンが切り替えられた
 This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります
 This folder has no project with a main scene	このフォルダーにはメインシーンのあるプロジェクトがありません
 This game has joined the host	このゲームがホストに参加した
+This mesh has nothing to make solid	このメッシュには固体にできるものがありません
+This mesh is too detailed to make solid	このメッシュは細かすぎて固体にできません
 This node	このノード
 This node is in no group	このノードはどのグループにも属していません
 This player's number	このプレイヤーの番号
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	このスクリプ�
 This slider or bar changes	このスライダーまたはバーが変わる
 This timer runs out	このタイマーが終了する
 This version of Orbe has no player for that system	この版の Orbe には、そのシステム用のプレーヤーがありません
+Three numbers	3つの数
 Thumbnails	サムネイル
 Tile	タイル
 Tile Fit	タイルに合わせる
@@ -1063,6 +1141,7 @@ Top to Bottom	上から下
 Torque	トルク
 Touch button	タッチボタン
 TouchScreen Only	タッチスクリーンのみ
+Towards the eye	視点への向き
 Trail	軌跡
 Trail time (s)	軌跡の時間 (秒)
 Trails	軌跡
@@ -1079,12 +1158,14 @@ Turbulence	乱気流
 Turn a node to face a point	ノードを点の方向へ向ける
 Turn the piece (T)	ピースを回す (T)
 Turned (°)	傾き (°)
+Turned about the origin	原点を中心に回転
 Turns from	回転の開始
 Turns it too	向きも変える
 Turns like it	同じ向きにする
 Turns to	回転の終了
 Turns with the path	パスに沿って回転
 Twist	ねじり
+Two numbers	2つの数
 Uncontrolled	制御なし
 Undo	元に戻す
 Unexpected character {}	予期しない文字 {}
@@ -1126,12 +1207,17 @@ Wait	待機
 Wait time	待ち時間
 Walks	歩行
 Watched	監視中
+Water	水
 Way out	出口
 Web	ウェブ
 Web page	ウェブページ
 Website	ウェブサイト
 Weight centre	重心
 What is in a cell	セルの中身
+What is over the whole number	整数を超えた部分
+What is square to both	両方に垂直な向き
+What it knows	使える値
+What it sets	設定できるもの
 What the game prints appears here	ゲームの出力がここに表示されます
 Wheel	車輪
 When Moved (Fast)	移動時（高速）
@@ -1140,6 +1226,7 @@ When Paused	一時停止時
 When Touched	タッチ時
 When Visible	表示時
 When the node enters the game	ノードがゲームに入ったとき
+Where the node is	ノードの位置
 Where the pointer is	ポインターのある位置
 Whether a character stands on the floor	キャラクターが床に立っているかどうか
 Whether a sound is heard	音が鳴っているか
@@ -1149,6 +1236,7 @@ Whether an action was just released	アクションが離されたばかりか�
 Whether the game is paused	ゲームが一時停止中かどうか
 Whether there is a node there	そこにノードがあるかどうか
 Which node	どのノード
+Which way the surface faces	面の向き
 While playing, {}	再生中、{}
 Width	幅
 Width Controls Height	幅で高さを制御
@@ -1174,11 +1262,19 @@ Y-Billboard	Yビルボード
 Z-Axis	Z軸
 Zero	ゼロ
 Zoom	ズーム
+a "{}" is missing	"{}"がありません
+a colour is written like color("{}")	色はcolor("{}")のように書きます
 a function name	関数名
 a loop variable	ループ変数
 a name after `.`	`.` の後の名前
 a node that is gone	存在しなくなったノード
+a paint begins with "{}"	マテリアルは"{}"で始まります
+a paint has {} pictures at most	マテリアルの画像は{}個までです
+a paint has {} settings at most	マテリアルの設定は{}個までです
 a parameter name	パラメーター名
+a picture is named between quotes	画像の名前は引用符で囲みます
+a range goes from less to more	範囲は小さいほうから大きいほうへ書きます
+a setting begins with a value that is the same everywhere	設定はどこでも同じ値で始まります
 a variable name	変数名
 animation	アニメーション
 bad number	不正な数値
@@ -1198,18 +1294,34 @@ nested too deeply	ネストが深すぎます
 no	いいえ
 nodes	ノード
 notes	メモ
+nothing is called "{}"	"{}"という名前のものはありません
 over	より大きい
 script is too large	スクリプトが大きすぎます
 script ran too long	スクリプトの実行が長すぎます
 string literal is too long	文字列リテラルが長すぎます
+the line ends too soon	行が途中で終わっています
+the paint does too much	マテリアルの処理が多すぎます
+the paint is too long	マテリアルが長すぎます
+there is no ".{}" in this	これに".{}"はありません
+there is no function called "{}"	"{}"という関数はありません
+these have a different count of numbers: {}	数の個数が違います: {}
+this goes too deep	入れ子が深すぎます
+this needs a yes or a no and not numbers	ここには数ではなく、はい・いいえが必要です
+this needs numbers and not a yes or a no	ここには、はい・いいえではなく数が必要です
+this paint is for a newer version of Orbe	このマテリアルは新しいバージョンのOrbe用です
+this takes one number	これは数を1つ取ります
+this takes three numbers	これは数を3つ取ります
+this text is not closed	この文字列は閉じられていません
 under	より小さい
 unknown escape	不明なエスケープ
 unterminated string	文字列が閉じられていません
 wrong arguments	引数が正しくありません
 yes	はい
 yes, once	はい、一度だけ
+{} animations	アニメーション{}個
 {} has no script yet	{} にはまだスクリプトがありません
 {} is not defined	{} は定義されていません
 {} is not in the project	{} はプロジェクトにありません
+{} items	{}個の項目
 {} nodes picked: a change reaches all that have it	{} 個のノードを選択中：変更は同じ項目を持つすべてに反映されます
 {}: the file is too large	{}: ファイルが大きすぎます

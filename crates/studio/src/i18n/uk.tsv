@@ -1,3 +1,15 @@
+"move" can only use uv, time, place, world, origin and normal	"move" може використовувати лише uv, time, place, world, origin і normal
+"{}" already means something else	"{}" уже означає щось інше
+"{}" cannot be changed here	"{}" тут не можна змінити
+"{}" is followed by brackets	після "{}" ідуть дужки
+"{}" is given something of another kind	"{}" отримує щось іншого виду
+"{}" is given too many things or too few	"{}" отримує забагато або замало
+"{}" is new: write "let" before it	"{}" — нове ім’я: напишіть перед ним "let"
+"{}" is not a number	"{}" — не число
+"{}" is not expected here	"{}" тут не очікується
+-1, 0 or 1	-1, 0 або 1
+0 before the edge and 1 past it	0 до межі та 1 після неї
+0 seen from the front, 1 at the edges	0 спереду, 1 по краях
 1 Shadow	1 тінь
 1024 Shadows	1024 тіні
 16 Shadows	16 тіней
@@ -19,16 +31,24 @@
 A body or area comes into this area	Тіло або область входить у цю область
 A body or area leaves this area	Тіло або область виходить із цієї області
 A character that stands, walks, runs and jumps by itself, by how it moves	Персонаж, який сам стоїть, ходить, бігає і стрибає залежно від руху
+A click writes it in the code	Клацання записує це в код
+A colour	Колір
+A colour from its place in the rainbow	Колір за його місцем у веселці
+A colour that each node has in the inspector	Колір кожного вузла в інспекторі
 A direction from four actions	Напрямок з чотирьох дій
 A link of this text is clicked	Натиснуто посилання в цьому тексті
+A material goes on something with a surface in 3D	Матеріал кладуть на те, що має поверхню в 3D
 A node	Вузол
 A node's shape	Форма вузла
 A number at random between two	Випадкове число між двома
+A picture, read with grain(uv)	Картинка, читається через grain(uv)
 A program, in a zip	Програма у zip
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
+A setting that each node has in the inspector	Налаштування кожного вузла в інспекторі
 A single program	Одна програма
 A value arrives from another player	Надходить значення від іншого гравця
+A value with a name	Значення з іменем
 ACES	ACES
 About {}	Про {}
 Absolute	Абсолютний
@@ -40,9 +60,11 @@ Add	Додати
 Add Upward Velocity	Додати швидкість угору
 Add Velocity	Додати швидкість
 Add action	Додати дію
+Add animation	Додати анімацію
 Add autoload	Додати автозавантаження
 Add bus	Додати шину
 Add effect	Додати ефект
+Add item	Додати елемент
 Add key	Додати ключ
 Add node	Додати вузол
 Add property	Додати властивість
@@ -152,6 +174,7 @@ Bottom margin	Нижнє поле
 Bottom to Top	Знизу вгору
 Bounce	Відскок
 Bounced light	Відбите світло
+Bounced off a surface	Відбите від поверхні
 Bounces	Відскакує
 Boundary	Межа
 Boundless ground	Нескінченна земля
@@ -165,6 +188,7 @@ Busy	Зайнято
 Button Press	Натискання кнопки
 Button Release	Відпускання кнопки
 By	За значенням
+By chance from 0 to 1, the same between whole numbers	Випадкове від 0 до 1, однакове між цілими числами
 By hand	Вручну
 Call a function	Викликати функцію
 Call a function later	Викликати функцію пізніше
@@ -197,6 +221,7 @@ Centered	По центру
 Centred	По центру
 Centred and expand	По центру та розтягнути
 Change a property of a node	Змінити властивість вузла
+Change a setting of the custom material of a node	Змінює налаштування власного матеріалу вузла
 Change the game's language	Змінити мову гри
 Changes (1/s)	Зміни (1/с)
 Character	Персонаж
@@ -215,6 +240,7 @@ Clockwise	За годинниковою стрілкою
 Clockwise and Counter Clockwise	За годинниковою та проти годинникової стрілки
 Close	Закрити
 Closed	Закрито
+Clouds	Хмари
 Collision	Зіткнення
 Colour	Колір
 Colour and size	Колір і розмір
@@ -247,6 +273,7 @@ Corridorfunnel	Corridorfunnel
 Could not start the export	Не вдалося почати експорт
 Counter Clockwise	Проти годинникової стрілки
 Cover	Покрити
+Create	Створити
 Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
 Cross	Хрест
 Cross-fade (s)	Плавний перехід (с)
@@ -257,6 +284,7 @@ Curves	Криві
 Custom	Власний
 Custom Color	Власний колір
 Custom Sky	Власне небо
+Custom material	Власний матеріал
 Cut	Вирізати
 Cut below	Вирізати нижче
 Cut out	Вирізано
@@ -290,6 +318,7 @@ Disable Mesh LOD	Вимкнути LOD сітки
 Disabled	Вимкнено
 Disabled (Fastest)	Вимкнено (найшвидше)
 Discard	Відкинути
+Dissolve	Розчинення
 Distance	Відстань
 Distortion	Спотворення
 Do Nothing	Нічого не робити
@@ -306,6 +335,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Тягніть, щоб мал�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тягніть, щоб повернути, з Shift — зсунути, з Ctrl — вибрати, коліщатко — масштаб
 Drags sideways	Перетягується горизонтально
 Drags up and down	Перетягується вгору і вниз
+Drawing	Малюнок
 Drive	Перевантаження
 Driven	Ведуче
 Dual Paraboloid	Подвійний параболоїд
@@ -400,6 +430,7 @@ Forbidden	Заборонено
 Force Continuous	Примусово безперервно
 Force Hide	Примусово сховати
 Force Show	Примусово показати
+Four numbers	Чотири числа
 Fractional	Дробовий
 Frame	Кадр
 Frames	Кадри
@@ -408,6 +439,8 @@ Frequency	Частота
 Friction	Тертя
 From	Від
 From -1 to 1 between two actions	Від -1 до 1 між двома діями
+From 0 to 1 as x goes from one to the other, gently	Плавно від 0 до 1, поки x іде від одного до іншого
+From one to the other	Від одного до іншого
 From the bone	Від кістки
 From, to	Від, до
 Frozen	Заморожено
@@ -445,6 +478,7 @@ Groups	Групи
 Grows	Росте
 HCenter Wide	По центру горизонтально, широко
 Hair or tail	Волосся чи хвіст
+Half a turn	Пів оберту
 Half size	Половина розміру
 Hand or foot	Рука чи нога
 Hears here	Чує звідси
@@ -459,11 +493,21 @@ Hide	Приховати
 High	Високий
 High pass	Верхні частоти
 HingeJoint	HingeJoint
+Hologram	Голограма
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
+How far from zero	Відстань до нуля
+How far one is from the other	Відстань між ними
+How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
+How far the surface goes from its place	Наскільки поверхня відходить від свого місця
+How long it is	Довжина
 How loud a bus is right now	Наскільки гучна шина зараз
+How much both go the same way	Наскільки обидва спрямовані однаково
+How much of a metal it is, from 0 to 1	Наскільки це метал, від 0 до 1
 How much of it	Скільки
+How much of it there is, from 0 to 1	Скільки його, від 0 до 1
+How rough it is, from 0 to 1	Наскільки він шорсткий, від 0 до 1
 Hue turn	Зсув відтінку
 Humanoid	Гуманоїд
 I-Beam	Текстовий курсор
@@ -500,6 +544,7 @@ It ends	Закінчується
 It flies	Летить
 It goes quieter while that bus sounds.	Тихішає, поки звучить та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
+Its colour	Його колір
 Its shapes	Його форми
 Itself	Себе
 Join the game of a host	Приєднатися до гри хоста
@@ -520,15 +565,18 @@ KeepActive	KeepActive
 Keeps it in	Тримає всередині
 Keeps shape	Тримає форму
 Keeps step	Тримає крок
+Kept between two; between 0 and 1 when they are not given	У межах двох значень; від 0 до 1, якщо їх не задано
 Keyboard shortcuts	Комбінації клавіш
 Kind	Вид
 Kinematic	Кінематичний
 Landscape	Альбомна
 Last frame	Останній кадр
+Lava	Лава
 Layer	Шар
 Layers	Шари
 Leave the network game	Вийти з мережевої гри
 Leaves a trail	Залишає слід
+Leaves in the wind	Листя на вітрі
 Left	Ліворуч
 Left Hand	Ліва рука
 Left Wide	Ліворуч, широко
@@ -643,6 +691,7 @@ No node matches	Жоден вузол не відповідає
 No variables here	Тут немає змінних
 Nodalia	Nodalia
 Node	Вузол
+Noise with finer noise in it, from 0 to 1	Шум із дрібнішим шумом усередині, від 0 до 1
 None	Немає
 None (Fast)	Немає (швидко)
 None of its animations fit this model’s bones	Жодна з його анімацій не підходить до кісток цієї моделі
@@ -673,6 +722,7 @@ One floor down (Page Down)	На поверх нижче (Page Down)
 One floor up (Page Up)	На поверх вище (Page Up)
 One of a script…	Значення зі скрипта…
 One page for any browser	Одна сторінка для будь-якого браузера
+One raised to the other	Одне в степені іншого
 One shot	Одноразовий
 One way	Одностороннє
 Only rows of numbers have curves	Криві мають лише рядки з числами
@@ -845,6 +895,7 @@ Save the scene before renaming files	Збережіть сцену перед п
 Save the scene before renaming or moving files	Збережіть сцену перед перейменуванням або переміщенням файлів
 Save the scene first, so the model has a project to go in	Спочатку збережіть сцену, щоб модель мала проєкт, до якого її можна додати
 Save the scene to see its project's files	Збережіть сцену, щоб побачити файли проєкту
+Saved	Збережено
 Saved {}	Збережено: {}
 Scale	Масштаб
 Scene	Сцена
@@ -861,6 +912,7 @@ Search	Пошук
 Search (Ctrl+F)	Пошук (Ctrl+F)
 Search nodes	Пошук вузлів
 Secondary Diagonal Resize	Зміна розміру побічною діагоналлю
+Seconds	Секунди
 Seconds since the game began	Секунд від початку гри
 See-through	Просвічує
 Sees layers	Бачить шари
@@ -906,6 +958,7 @@ Smooth	Плавний
 Smooth curve	Плавна крива
 Snap to the grid while dragging	Прив'язка до сітки під час перетягування
 Soft body	М’яке тіло
+Soft chance, from 0 to 1	М’яка випадковість, від 0 до 1
 Soft contact	М'який контакт
 Soft edges	М’які краї
 Softness	М'якість
@@ -983,36 +1036,58 @@ Text	Текст
 Texture	Текстура
 That file is not in the project	Цього файлу немає в проєкті
 That name cannot be used	Цю назву не можна використати
+The angle of a direction	Кут напрямку
+The angle that has this cosine	Кут із цим косинусом
+The angle that has this sine	Кут із цим синусом
 The bus another one goes into	Шина, у яку йде інша
+The cosine	Косинус
 The engine calls	Рушій викликає
+The exponential	Експонента
 The export stopped	Експорт зупинено
 The first game for another system downloads what it needs.	Перша гра для іншої системи завантажує все потрібне.
 The first thing between two points	Перше між двома точками
+The first when it holds, else the second	Перше, якщо справджується, інакше друге
 The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
+The greater	Більше
 The grid holds no more pieces	У сітці більше немає місця для деталей
 The ground	Земля
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
+The lesser	Менше
+The light it gives off	Світло, яке він випромінює
 The main scene is outside the project	Головна сцена поза проєктом
+The material’s own	Власна в матеріалу
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
+The natural logarithm	Натуральний логарифм
 The navigation agent arrives	Агент навігації прибуває
+The nearest whole number	Найближче ціле число
 The nodes inside a node	Вузли всередині вузла
 The nodes of a group	Вузли групи
 The numbers of the other players	Номери інших гравців
 The picked nodes differ here	Вибрані вузли тут відрізняються
+The place in the mesh	Місце в сітці
+The place in the pictures	Місце на картинках
+The place in the world	Місце у світі
 The player could not be downloaded: {}	Не вдалося завантажити програвач: {}
 The player is missing: {}	Програвач відсутній: {}
 The player that arrived is damaged; try again	Програвач надійшов пошкодженим; спробуйте ще раз
 The project file keeps its name	Файл проєкту зберігає назву
 The project file stays where it is	Файл проєкту залишається на місці
 The project has no files of this kind	У проєкті немає файлів цього виду
+The same way, of length one	Той самий напрямок довжиною один
 The scene	Сцена
+The sine	Синус
+The square root	Квадратний корінь
+The tangent	Тангенс
 The text of this field changes	Текст цього поля змінюється
 The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
+The way it faces	Куди він звернений
 The whole game goes in one file; nobody needs Orbe to play it.	Уся гра в одному файлі; щоб грати, Orbe не потрібен.
+The whole number above	Ціле число зверху
+The whole number below	Ціле число знизу
 The words of a key for a number of things	Слова ключа для кількості
 The words of a key in the game's language	Текст ключа мовою гри
 Theme	Тема
@@ -1028,6 +1103,8 @@ This button is switched	Цю кнопку перемкнуто
 This folder has more files than are shown	У цій папці більше файлів, ніж показано
 This folder has no project with a main scene	У цій теці немає проєкту з головною сценою
 This game has joined the host	Ця гра приєдналася до хоста
+This mesh has nothing to make solid	У цій сітці нема чого зробити твердим
+This mesh is too detailed to make solid	Ця сітка надто детальна, щоб зробити її твердою
 This node	Цей вузол
 This node is in no group	Цей вузол не входить до жодної групи
 This player's number	Номер цього гравця
@@ -1035,6 +1112,7 @@ This script comes from another engine and does not run here	Цей скрипт 
 This slider or bar changes	Цей повзунок або смуга змінюються
 This timer runs out	Цей таймер спливає
 This version of Orbe has no player for that system	Ця версія Orbe не має програвача для цієї системи
+Three numbers	Три числа
 Thumbnails	Мініатюри
 Tile	Плитка
 Tile Fit	Вписати плитку
@@ -1063,6 +1141,7 @@ Top to Bottom	Зверху вниз
 Torque	Крутний момент
 Touch button	Сенсорна кнопка
 TouchScreen Only	Лише сенсорний екран
+Towards the eye	У бік ока
 Trail	Слід
 Trail time (s)	Час сліду (с)
 Trails	Сліди
@@ -1079,12 +1158,14 @@ Turbulence	Турбулентність
 Turn a node to face a point	Повернути вузол обличчям до точки
 Turn the piece (T)	Повернути деталь (T)
 Turned (°)	Поворот (°)
+Turned about the origin	Повернуто навколо початку координат
 Turns from	Повертається від
 Turns it too	І повертає
 Turns like it	Повертається як він
 Turns to	Повертається до
 Turns with the path	Повертається разом зі шляхом
 Twist	Закручування
+Two numbers	Два числа
 Uncontrolled	Некерований
 Undo	Скасувати
 Unexpected character {}	Неочікуваний символ {}
@@ -1126,12 +1207,17 @@ Wait	Очікувати
 Wait time	Час очікування
 Walks	Ходить
 Watched	Спостережувані
+Water	Вода
 Way out	Вихід
 Web	Веб
 Web page	Вебсторінка
 Website	Вебсайт
 Weight centre	Центр мас
 What is in a cell	Що є в клітинці
+What is over the whole number	Залишок понад ціле число
+What is square to both	Те, що перпендикулярне до обох
+What it knows	Що він знає
+What it sets	Що він задає
 What the game prints appears here	Тут з'являється те, що виводить гра
 Wheel	Колесо
 When Moved (Fast)	Під час переміщення (швидко)
@@ -1140,6 +1226,7 @@ When Paused	Коли призупинено
 When Touched	Коли торкаються
 When Visible	Коли видимий
 When the node enters the game	Коли вузол входить у гру
+Where the node is	Де розташований вузол
 Where the pointer is	Де покажчик
 Whether a character stands on the floor	Чи стоїть персонаж на землі
 Whether a sound is heard	Чи чути звук
@@ -1149,6 +1236,7 @@ Whether an action was just released	Чи щойно відпущено дію
 Whether the game is paused	Чи призупинено гру
 Whether there is a node there	Чи є там вузол
 Which node	Який вузол
+Which way the surface faces	Куди звернена поверхня
 While playing, {}	Під час відтворення, {}
 Width	Ширина
 Width Controls Height	Ширина визначає висоту
@@ -1174,11 +1262,19 @@ Y-Billboard	Y-Billboard
 Z-Axis	Вісь Z
 Zero	Нуль
 Zoom	Масштаб
+a "{}" is missing	бракує "{}"
+a colour is written like color("{}")	колір пишеться так: color("{}")
 a function name	назву функції
 a loop variable	змінну циклу
 a name after `.`	назву після `.`
 a node that is gone	вузол, якого більше немає
+a paint begins with "{}"	матеріал починається з "{}"
+a paint has {} pictures at most	картинок у матеріалі не більше ніж {}
+a paint has {} settings at most	налаштувань у матеріалі не більше ніж {}
 a parameter name	назву параметра
+a picture is named between quotes	картинку називають у лапках
+a range goes from less to more	діапазон іде від меншого до більшого
+a setting begins with a value that is the same everywhere	налаштування починається зі значення, однакового всюди
 a variable name	назву змінної
 animation	анімація
 bad number	хибне число
@@ -1198,18 +1294,34 @@ nested too deeply	занадто глибоке вкладення
 no	ні
 nodes	вузлів
 notes	нотатки
+nothing is called "{}"	нічого не називається "{}"
 over	більше
 script is too large	скрипт завеликий
 script ran too long	Скрипт виконувався надто довго
 string literal is too long	рядковий літерал задовгий
+the line ends too soon	рядок закінчується зарано
+the paint does too much	матеріал робить забагато
+the paint is too long	матеріал задовгий
+there is no ".{}" in this	тут немає ".{}"
+there is no function called "{}"	немає функції з назвою "{}"
+these have a different count of numbers: {}	у них різна кількість чисел: {}
+this goes too deep	занадто глибока вкладеність
+this needs a yes or a no and not numbers	тут потрібне так чи ні, а не числа
+this needs numbers and not a yes or a no	тут потрібні числа, а не так чи ні
+this paint is for a newer version of Orbe	цей матеріал для новішої версії Orbe
+this takes one number	тут потрібне одне число
+this takes three numbers	тут потрібні три числа
+this text is not closed	цей текст не закрито
 under	менше
 unknown escape	невідома escape-послідовність
 unterminated string	незавершений рядок
 wrong arguments	Неправильні аргументи
 yes	так
 yes, once	так, один раз
+{} animations	Анімацій: {}
 {} has no script yet	{} ще не має скрипта
 {} is not defined	{} не визначено
 {} is not in the project	{} немає в проєкті
+{} items	Елементів: {}
 {} nodes picked: a change reaches all that have it	Вибрано вузлів: {}. Зміну отримають усі, хто має цю властивість
 {}: the file is too large	{}: файл завеликий

@@ -54,6 +54,7 @@ mod joints;
 mod motion;
 mod navigation;
 mod network;
+mod paints;
 mod pause;
 mod picker;
 mod po;
@@ -736,6 +737,21 @@ impl Host for NodeHost<'_> {
                         .set_property(h, key, value.clone())
                         .map(|_| Variant::Nil)
                         .map_err(|e| format!("set: {e}")),
+                )
+            }
+            ("set_paint", 3) => {
+                let (Some(Variant::Str(path)), Some(Variant::Str(setting)), Some(value)) =
+                    (args.first(), args.get(1), args.get(2))
+                else {
+                    return bad();
+                };
+                let Some(h) = self.tree.find(self.node, path) else {
+                    return Some(Err(format!("set_paint: no node at `{path}`")));
+                };
+                Some(
+                    paints::set_paint(self.tree, h, setting, value)
+                        .map(|()| Variant::Nil)
+                        .map_err(|e| format!("set_paint: {e}")),
                 )
             }
             ("look_at", 2) => {
