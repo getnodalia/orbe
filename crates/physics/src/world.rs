@@ -2,6 +2,7 @@
 //! The physics world and its solver.
 
 use crate::collide::{touch, Manifold};
+use crate::fast::Met;
 use crate::joint::{Joint, JointDef, JointId, Row};
 use crate::rest::Rest;
 use crate::shape::{Piece, Placed, Shape, MAX_EXTENT, MAX_PIECES};
@@ -115,6 +116,8 @@ pub struct BodyDef {
     pub density: f32,
     /// Its whole mass, instead of what `density` gives.
     pub mass: Option<f32>,
+    /// Where its centre of mass is, from its origin, instead of where its shapes put it.
+    pub middle: Option<Vec2>,
     /// Whether it never turns.
     pub upright: bool,
     /// Starting linear velocity.
@@ -140,6 +143,7 @@ impl BodyDef {
             angle: 0.0,
             density: 1.0,
             mass: None,
+            middle: None,
             upright: false,
             linear_velocity: Vec2::ZERO,
             angular_velocity: 0.0,
@@ -251,6 +255,15 @@ impl Body {
     /// Axis-aligned bounds as `(min, max)`.
     pub(crate) fn bounds(&self) -> (Vec2, Vec2) {
         bounds_of(self.placed())
+    }
+
+    /// How far it goes in `dt` seconds if nothing stops it.
+    pub(crate) fn way(&self, dt: f32) -> Vec2 {
+        if self.awake() {
+            self.linear_velocity * dt
+        } else {
+            Vec2::ZERO
+        }
     }
 
     /// How fast it moves and how fast it turns.
@@ -392,7 +405,9 @@ fn build(def: BodyDef) -> Result<Body, PhysicsError> {
 fn weigh(def: &BodyDef) -> Option<(f32, Vec2, f32)> {
     if def.pieces.is_empty() {
         let mass = def.mass.unwrap_or(def.density);
-        return (mass.is_finite() && mass > 0.0).then_some((mass, Vec2::ZERO, mass));
+        let middle = def.middle.unwrap_or(Vec2::ZERO);
+        let ok = mass.is_finite() && mass > 0.0 && finite_vec(middle);
+        return ok.then_some((mass, middle, mass));
     }
     let (mut area, mut centre) = (0.0, Vec2::ZERO);
     let bulks: Vec<_> = def
@@ -406,7 +421,7 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec2, f32)> {
             b
         })
         .collect();
-    let centre = centre / area;
+    let centre = def.middle.unwrap_or(centre / area);
     let mass = def.mass.unwrap_or(def.density * area);
     let round: f32 = bulks
         .iter()
@@ -414,7 +429,7 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec2, f32)> {
         .sum();
     let inertia = mass * round;
     let ok = |v: f32| v.is_finite() && v > 0.0;
-    (ok(mass) && ok(inertia) && centre.is_finite()).then_some((mass, centre, inertia))
+    (ok(mass) && ok(inertia) && finite_vec(centre)).then_some((mass, centre, inertia))
 }
 
 struct Constraint {
@@ -916,7 +931,7 @@ impl World {
         self.contacts.retain(|(a, b, _)| idle(a) && idle(b));
         let mut pressed = Vec::new();
         let mut constraints: Vec<Constraint> = Vec::new();
-        for (i, j) in broadphase(work) {
+        for (i, j) in broadphase(work, dt) {
             let (Some(a), Some(b)) = (work.get(i), work.get(j)) else {
                 continue;
             };
@@ -942,65 +957,82 @@ impl World {
             };
             let mut kept = self.kept.get(&(ha, hb)).cloned().unwrap_or_default();
             let close = a.slim.min(b.slim) * 0.1;
+            let mut met: Vec<Met> = Vec::new();
             for (p, p_bounds) in pa {
                 for (q, q_bounds) in pb {
-                    if self.contacts.len() >= MAX_CONTACTS {
+                    if self.contacts.len() + met.len() >= MAX_CONTACTS {
                         return (pressed, constraints);
                     }
-                    if !meet(*p_bounds, *q_bounds) {
-                        continue;
-                    }
-                    let Some(m) = touch(p, q).filter(|m| lets_stop(p, q, m, a, b, dt)) else {
-                        continue;
-                    };
-                    self.contacts.push((ha, hb, m));
-                    pressed.push(Pressed {
-                        a: i,
-                        b: j,
-                        ima,
-                        imb,
-                        manifold: m,
-                    });
-                    for c in m.contacts() {
-                        let (ra, rb) = (c.point - a.centre, c.point - b.centre);
-                        let n = m.normal;
-                        let t = Vec2::new(-n.y, n.x);
-                        let k = |dir: Vec2| {
-                            let (rna, rnb) = (ra.cross(dir), rb.cross(dir));
-                            ima + imb + iia * rna * rna + iib * rnb * rnb
-                        };
-                        let (kn, kt) = (k(n), k(t));
-                        if !(kn > 0.0 && kt > 0.0) {
-                            continue;
-                        }
-                        let vn = (b.velocity_at(c.point) - a.velocity_at(c.point)).dot(n);
-                        let e = a.traits.restitution.max(b.traits.restitution);
-                        let at = ra.rotated(-a.angle);
-                        let friction = (a.traits.friction * b.traits.friction).sqrt();
-                        let was = recall(&mut kept, at, close);
-                        let jn = was.dot(n).max(0.0);
-                        let most = friction * jn;
-                        constraints.push(Constraint {
-                            a: i,
-                            b: j,
-                            ids: (ha, hb),
-                            at,
-                            normal: n,
-                            ra,
-                            rb,
-                            ima,
-                            iia,
-                            imb,
-                            iib,
-                            mass_n: 1.0 / kn,
-                            mass_t: 1.0 / kt,
-                            bias: if vn < -BOUNCE_THRESHOLD { -e * vn } else { 0.0 },
-                            friction,
-                            jn,
-                            jt: was.dot(t).clamp(-most, most),
-                        });
+                    if meet(*p_bounds, *q_bounds) {
+                        let m = touch(p, q).filter(|m| lets_stop(p, q, m, a, b, dt));
+                        met.extend(m.map(Met::now));
                     }
                 }
+            }
+            if met.is_empty() {
+                met.extend(Met::ahead((a, pa), (b, pb), dt));
+            }
+            for m in &met {
+                self.contacts.push((ha, hb, m.manifold));
+                pressed.push(Pressed {
+                    a: i,
+                    b: j,
+                    ima,
+                    imb,
+                    manifold: m.manifold,
+                });
+            }
+            let each = met
+                .iter()
+                .flat_map(|m| m.manifold.contacts().iter().map(move |c| (m, c)));
+            for (m, c) in each {
+                let n = m.manifold.normal;
+                let (ra, rb) = (
+                    c.point - (a.centre + m.gone.0),
+                    c.point - (b.centre + m.gone.1),
+                );
+                let t = Vec2::new(-n.y, n.x);
+                let k = |dir: Vec2| {
+                    let (rna, rnb) = (ra.cross(dir), rb.cross(dir));
+                    ima + imb + iia * rna * rna + iib * rnb * rnb
+                };
+                let (kn, kt) = (k(n), k(t));
+                if !(kn > 0.0 && kt > 0.0) {
+                    continue;
+                }
+                let speed = |b: &Body, r: Vec2| b.linear_velocity + cross_sv(b.angular_velocity, r);
+                let vn = (speed(b, rb) - speed(a, ra)).dot(n);
+                let e = a.traits.restitution.max(b.traits.restitution);
+                let bias = if vn < -BOUNCE_THRESHOLD && e > 0.0 {
+                    -e * vn
+                } else {
+                    // They may still come as close as they are.
+                    -m.away / dt
+                };
+                let at = ra.rotated(-a.angle);
+                let friction = (a.traits.friction * b.traits.friction).sqrt();
+                let was = recall(&mut kept, at, close);
+                let jn = was.dot(n).max(0.0);
+                let most = friction * jn;
+                constraints.push(Constraint {
+                    a: i,
+                    b: j,
+                    ids: (ha, hb),
+                    at,
+                    normal: n,
+                    ra,
+                    rb,
+                    ima,
+                    iia,
+                    imb,
+                    iib,
+                    mass_n: 1.0 / kn,
+                    mass_t: 1.0 / kt,
+                    bias,
+                    friction,
+                    jn,
+                    jt: was.dot(t).clamp(-most, most),
+                });
             }
         }
         (pressed, constraints)
@@ -1035,13 +1067,18 @@ fn pairs_up(a: &Body, b: &Body) -> bool {
 
 /// Candidate pairs by sweeping along the x axis; two bodies that are at rest or that forces do
 /// not move never pair.
-fn broadphase(bodies: &[Body]) -> Vec<(usize, usize)> {
+fn broadphase(bodies: &[Body], dt: f32) -> Vec<(usize, usize)> {
     let mut order: Vec<(usize, Vec2, Vec2)> = bodies
         .iter()
         .enumerate()
         .map(|(i, b)| {
-            let (lo, hi) = b.bounds();
-            (i, lo, hi)
+            // Where it is and where it may be by the end of the step.
+            let ((lo, hi), way) = (b.bounds(), b.way(dt));
+            let (least, most) = (
+                Vec2::new(way.x.min(0.0), way.y.min(0.0)),
+                Vec2::new(way.x.max(0.0), way.y.max(0.0)),
+            );
+            (i, lo + least, hi + most)
         })
         .collect();
     order.sort_by(|a, b| a.1.x.total_cmp(&b.1.x).then(a.0.cmp(&b.0)));

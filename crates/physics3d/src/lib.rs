@@ -30,6 +30,7 @@
 //! and nothing here panics.
 
 mod collide;
+mod fast;
 mod hull;
 mod joint;
 mod matrix;

@@ -35,6 +35,9 @@ fn definition(tree: &SceneTree, h: Handle<Node>, kind: BodyKind, at: Pose) -> Bo
     let locked = |way: &str| AXES.map(|a| flag(tree, h, &format!("axis_lock_{way}_{a}"), false));
     def.locks.linear = locked("linear");
     def.locks.angular = locked("angular").map(|l| l || still);
+    if number(tree, h, "center_of_mass_mode") == Some(1.0) {
+        def.middle = vector(tree, h, "center_of_mass");
+    }
     def
 }
 
@@ -147,6 +150,8 @@ impl Space for World {
     const MADE_FROM: &'static [&'static str] = &[
         "mass",
         "density",
+        "center_of_mass",
+        "center_of_mass_mode",
         "lock_rotation",
         "axis_lock_linear_x",
         "axis_lock_linear_y",

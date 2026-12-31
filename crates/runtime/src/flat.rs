@@ -76,6 +76,9 @@ fn definition(tree: &SceneTree, h: Handle<Node>, kind: BodyKind, at: Pose) -> Bo
     let mut def = BodyDef::of(kind, pieces(tree, h), at.position);
     def.angle = at.angle;
     def.upright = flag(tree, h, "lock_rotation", false);
+    if number(tree, h, "center_of_mass_mode") == Some(1.0) {
+        def.middle = vector(tree, h, "center_of_mass");
+    }
     def
 }
 
@@ -134,7 +137,13 @@ impl Space for World {
     type Extra = Vec<Tiles>;
 
     const ENDING: &'static str = "2D";
-    const MADE_FROM: &'static [&'static str] = &["mass", "density", "lock_rotation"];
+    const MADE_FROM: &'static [&'static str] = &[
+        "mass",
+        "density",
+        "center_of_mass",
+        "center_of_mass_mode",
+        "lock_rotation",
+    ];
 
     fn spin(tree: &SceneTree, h: Handle<Node>, key: &str) -> f32 {
         number(tree, h, key)

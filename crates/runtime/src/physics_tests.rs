@@ -754,3 +754,25 @@ fn what_lies_still_falls_asleep_and_a_script_can_wake_it() {
     go(&mut g, 30);
     assert!(!asleep(&g, a) && vec_of(&g, a, "position").y > 150.0);
 }
+
+#[test]
+fn a_flat_body_turns_around_the_centre_it_is_given() {
+    let spun = |custom: i64| {
+        let mut t = world();
+        let root = t.root();
+        t.set_property(root, "gravity", Variant::Vec2(Vec2::ZERO))
+            .unwrap();
+        let hammer = [
+            ("center_of_mass_mode", Variant::Int(custom)),
+            ("center_of_mass", Variant::Vec2(v(40.0, 0.0))),
+            ("angular_velocity", Variant::Float(std::f64::consts::PI)),
+        ];
+        let hammer = add(&mut t, root, "Hammer", "RigidBody2D", &hammer);
+        let mut g = run(t);
+        go(&mut g, 60);
+        vec_of(&g, hammer, "position")
+    };
+    // Half a turn around a point 40 to its right leaves it 80 to the right.
+    assert!((spun(1) - v(80.0, 0.0)).length() < 2.0, "{:?}", spun(1));
+    assert!(spun(0).length() < 0.1);
+}

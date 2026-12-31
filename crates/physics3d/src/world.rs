@@ -2,6 +2,7 @@
 //! The physics world and its solver.
 
 use crate::collide::{touch, Manifold};
+use crate::fast::Met;
 use crate::hull::across;
 use crate::joint::{Joint, JointDef, JointId, Motor, Ties};
 use crate::matrix::Mat3;
@@ -134,6 +135,8 @@ pub struct BodyDef {
     pub density: f32,
     /// Its whole mass, instead of what `density` gives.
     pub mass: Option<f32>,
+    /// Where its centre of mass is, from its origin, instead of where its shapes put it.
+    pub middle: Option<Vec3>,
     /// What it never does.
     pub locks: Locks,
     /// Starting linear velocity.
@@ -155,6 +158,7 @@ impl BodyDef {
             rotation: Quat::IDENTITY,
             density: 1.0,
             mass: None,
+            middle: None,
             locks: Locks::default(),
             linear_velocity: Vec3::ZERO,
             angular_velocity: Vec3::ZERO,
@@ -301,6 +305,21 @@ impl Body {
         self.pieces
             .iter()
             .fold(NOWHERE, |b, p| joined(b, p.bounds(at, self.rotation)))
+    }
+
+    /// How far it goes in `dt` seconds if nothing stops it.
+    pub(crate) fn way(&self, dt: f32) -> Vec3 {
+        if self.awake() {
+            self.linear_velocity * dt
+        } else {
+            Vec3::ZERO
+        }
+    }
+
+    /// The bounds of where it is and where it may be `dt` seconds later.
+    fn reach(&self, dt: f32) -> Bounds {
+        let (own, way) = (self.bounds(), self.way(dt));
+        joined(own, (own.0 + way, own.1 + way))
     }
 
     /// How fast it moves and how fast it turns.
@@ -530,10 +549,39 @@ impl Body {
         let t = self.traits;
         let pull = gravity * t.gravity_scale + t.force * (1.0 / self.mass);
         let v = self.linear_velocity + pull * dt;
-        let w = self.angular_velocity + self.turns.times(t.torque) * dt;
+        let w = self.wobbled(dt) + self.turns.times(t.torque) * dt;
         self.linear_velocity = clamp_speed(v / (1.0 + t.linear_damp * dt));
         self.angular_velocity = clamp_speed(w / (1.0 + t.angular_damp * dt));
         self.hold();
+    }
+
+    /// How it turns after `dt` seconds left to itself. Something longer one way than another does
+    /// not keep turning around the same line: a plate wobbles and a thrown racket turns over.
+    fn wobbled(&self, dt: f32) -> Vec3 {
+        let was = self.angular_velocity;
+        if self.mass <= 0.0 || self.locks.angular != [false; 3] || was == Vec3::ZERO {
+            return was;
+        }
+        // One step of Newton's method for the speed at the end of the step, in the body's own
+        // space, where its inertia stays as it is. It never gains speed out of nothing.
+        let w = self.rotation.conjugate().rotate(was);
+        let held = self.inertia.times(w);
+        let off = w.cross(held) * dt;
+        let slope = self
+            .inertia
+            .crossed(w)
+            .plus(
+                Mat3::diagonal(Vec3::new(1.0, 1.0, 1.0))
+                    .crossed(held)
+                    .scaled(-1.0),
+            )
+            .scaled(dt)
+            .plus(self.inertia);
+        slope
+            .inverse()
+            .map(|m| self.rotation.rotate(w - m.times(off)))
+            .filter(|w| w.is_finite())
+            .unwrap_or(was)
     }
 
     /// Moves and turns it. Returns whether where that leads is in range; otherwise it stays.
@@ -563,7 +611,8 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec3, Mat3)> {
     if def.pieces.is_empty() {
         let mass = def.mass.unwrap_or(def.density);
         let ok = mass.is_finite() && mass > 0.0;
-        return ok.then_some((mass, Vec3::ZERO, one.scaled(mass)));
+        let middle = def.middle.unwrap_or(Vec3::ZERO);
+        return (ok && finite_vec(middle)).then(|| (mass, middle, one.scaled(mass)));
     }
     let mut bulks = Vec::with_capacity(def.pieces.len());
     let (mut volume, mut centre) = (0.0, Vec3::ZERO);
@@ -575,13 +624,13 @@ fn weigh(def: &BodyDef) -> Option<(f32, Vec3, Mat3)> {
         centre = centre + b.centre * b.volume;
         bulks.push(b);
     }
-    let centre = centre / volume;
+    let centre = def.middle.unwrap_or(centre / volume);
     let mass = def.mass.unwrap_or(def.density * volume);
     let round = bulks.iter().fold(Mat3::ZERO, |sum, b| {
         let own = b.inertia.shifted(b.centre - centre);
         sum.plus(own.scaled(b.volume / volume))
     });
-    let ok = mass.is_finite() && mass > 0.0 && centre.is_finite() && round.trace() > 0.0;
+    let ok = mass.is_finite() && mass > 0.0 && finite_vec(centre) && round.trace() > 0.0;
     ok.then(|| (mass, centre, round.scaled(mass)))
 }
 
@@ -936,7 +985,7 @@ impl World {
                 return;
             }
 
-            let found = self.find_contacts(&work, &handles, &places);
+            let found = self.find_contacts(&work, &handles, &places, dt);
             // What was asleep and is touched now takes part in this step too.
             if !self.wake_reached() {
                 break (work, found);
@@ -1076,6 +1125,7 @@ impl World {
         work: &[Body],
         handles: &[BodyId],
         places: &HashMap<BodyId, usize>,
+        dt: f32,
     ) -> Vec<Constraint> {
         let apart: HashSet<(usize, usize)> = self
             .joints
@@ -1086,7 +1136,7 @@ impl World {
                 Some((a.min(b), a.max(b)))
             })
             .collect();
-        let bounds: Vec<Bounds> = work.iter().map(Body::bounds).collect();
+        let bounds: Vec<Bounds> = work.iter().map(|b| b.reach(dt)).collect();
         // Bodies that forces move are whole in many pairs; of the others only what is near counts.
         let whole: Vec<Option<Vec<Placed>>> =
             work.iter().map(|b| b.awake().then(|| b.whole())).collect();
@@ -1120,49 +1170,60 @@ impl World {
             let yb = if b_stops { b.yields() } else { still };
             let mut kept = self.kept.get(&(ha, hb)).cloned().unwrap_or_default();
             let close = (a.slim.min(b.slim) * 0.1).clamp(0.01, 1.0);
+            let mut met: Vec<Met> = Vec::new();
             for p in &pa {
                 for q in &pb {
-                    if self.contacts.len() >= MAX_CONTACTS {
+                    if self.contacts.len() + met.len() >= MAX_CONTACTS {
                         return constraints;
                     }
-                    if !meet(p.bounds(), q.bounds()) {
-                        continue;
-                    }
-                    let Some(m) = touch(p, q) else { continue };
-                    self.contacts.push((ha, hb, m));
-                    for c in m.contacts() {
-                        let line = |dir: Vec3| {
-                            let (ra, rb) = (c.point - a.centre, c.point - b.centre);
-                            Line::new(dir, ra.cross(dir), rb.cross(dir), ya, yb)
-                        };
-                        let (t, u) = across(m.normal);
-                        let (normal, slide) = (line(m.normal), [line(t), line(u)]);
-                        if normal.weight() <= 0.0 {
-                            continue;
-                        }
-                        let vn = (b.velocity_at(c.point) - a.velocity_at(c.point)).dot(m.normal);
-                        let e = a.traits.restitution.max(b.traits.restitution);
-                        let at = a.rotation.conjugate().rotate(c.point - a.centre);
-                        let friction = (a.traits.friction * b.traits.friction).sqrt();
-                        let was = recall(&mut kept, at, close);
-                        let (jn, most) = (was.dot(m.normal).max(0.0), friction);
-                        constraints.push(Constraint {
-                            a: i,
-                            b: j,
-                            ids: (ha, hb),
-                            at,
-                            normal,
-                            slide,
-                            bounce: if vn < -BOUNCE_THRESHOLD { -e * vn } else { 0.0 },
-                            apart: 0.0,
-                            friction,
-                            jn,
-                            deep: c.depth,
-                            hardest: 0.0,
-                            jt: within([was.dot(t), was.dot(u)], jn * most),
-                        });
+                    if meet(p.bounds(), q.bounds()) {
+                        met.extend(touch(p, q).map(Met::now));
                     }
                 }
+            }
+            if met.is_empty() {
+                met.extend(Met::ahead((a, &pa), (b, &pb), dt));
+            }
+            for Met { manifold: m, .. } in &met {
+                self.contacts.push((ha, hb, *m));
+            }
+            let each = met
+                .iter()
+                .flat_map(|m| m.manifold.contacts().iter().map(move |c| (m, c)));
+            for (m, c) in each {
+                let normal = m.manifold.normal;
+                let (ra, rb) = (
+                    c.point - (a.centre + m.gone.0),
+                    c.point - (b.centre + m.gone.1),
+                );
+                let line = |dir: Vec3| Line::new(dir, ra.cross(dir), rb.cross(dir), ya, yb);
+                let (t, u) = across(normal);
+                let (push, slide) = (line(normal), [line(t), line(u)]);
+                if push.weight() <= 0.0 {
+                    continue;
+                }
+                let speed = |b: &Body, r: Vec3| b.linear_velocity + b.angular_velocity.cross(r);
+                let vn = (speed(b, rb) - speed(a, ra)).dot(normal);
+                let e = a.traits.restitution.max(b.traits.restitution);
+                let at = a.rotation.conjugate().rotate(ra);
+                let friction = (a.traits.friction * b.traits.friction).sqrt();
+                let was = recall(&mut kept, at, close);
+                let jn = was.dot(normal).max(0.0);
+                constraints.push(Constraint {
+                    a: i,
+                    b: j,
+                    ids: (ha, hb),
+                    at,
+                    normal: push,
+                    slide,
+                    bounce: if vn < -BOUNCE_THRESHOLD { -e * vn } else { 0.0 },
+                    apart: 0.0,
+                    friction,
+                    jn,
+                    deep: c.depth - m.away,
+                    hardest: 0.0,
+                    jt: within([was.dot(t), was.dot(u)], jn * friction),
+                });
             }
         }
         constraints

@@ -77,7 +77,7 @@ pub struct Walked {
 
 /// How far along `motion` the shape goes before it is `skin` away from `other`: the share of the
 /// way and the gap there. `None` when it never comes that close, or is moving away.
-fn meets(shape: &Placed, motion: Vec3, other: &Placed, skin: f32) -> Option<(f32, Gap)> {
+pub(crate) fn meets(shape: &Placed, motion: Vec3, other: &Placed, skin: f32) -> Option<(f32, Gap)> {
     let long = motion.length();
     let (mut t, mut moving) = (0.0_f32, shape.clone());
     let mut last: Option<Gap> = None;

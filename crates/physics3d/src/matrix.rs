@@ -63,6 +63,16 @@ impl Mat3 {
         }
     }
 
+    /// What turns a vector by this symmetric matrix and then takes `by` cross the result.
+    pub(crate) fn crossed(self, by: Vec3) -> Mat3 {
+        Mat3 {
+            x: by.cross(self.x),
+            y: by.cross(self.y),
+            z: by.cross(self.z),
+        }
+        .transposed()
+    }
+
     pub(crate) fn trace(self) -> f32 {
         self.x.x + self.y.y + self.z.z
     }

@@ -6,7 +6,7 @@
 //! [`World::step`] moves the dynamic ones with semi-implicit Euler integration, finds contacts
 //! (separating axes, closest points and side clipping, one test for every pair of shapes) and
 //! resolves them with a sequential impulse solver with friction and restitution. Fast bodies stop
-//! at what they would have gone through. Pins, springs and grooves ([`JointKind`]) tie bodies
+//! at what they would have gone through, moving or not. Pins, springs and grooves ([`JointKind`]) tie bodies
 //! together, [`World::ray`] and [`World::cast`] ask what is in the way, and [`World::walk`] moves a
 //! character that slides along walls and stands on floors. Bodies that have come to rest fall
 //! asleep with all they lean on until something reaches them ([`Body::asleep`]). Stepping is deterministic: the same
@@ -17,6 +17,7 @@
 //! values are refused, and the simulation never panics.
 
 mod collide;
+mod fast;
 mod joint;
 mod query;
 mod rest;

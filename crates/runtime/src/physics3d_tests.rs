@@ -567,3 +567,32 @@ fn a_csg_floor_with_collision_holds_what_falls_on_it() {
     );
     assert!(game.tree().property(body, "faces").is_some());
 }
+
+#[test]
+fn a_toy_with_its_weight_low_stands_up_again() {
+    let leaning = |custom: i64| {
+        let mut t = world();
+        let ground = [
+            ("shape", text("box")),
+            ("size", v(20.0, 1.0, 20.0)),
+            ("position", v(0.0, -0.5, 0.0)),
+        ];
+        add(&mut t, "Ground", "StaticBody3D", &ground);
+        let toy = [
+            ("shape", text("sphere")),
+            ("position", v(0.0, 0.5, 0.0)),
+            ("rotation", v(0.0, 0.0, 1.0)),
+            ("center_of_mass_mode", Variant::Int(custom)),
+            ("center_of_mass", v(0.0, -0.3, 0.0)),
+            ("angular_damp", num(2.0)),
+        ];
+        let toy = add(&mut t, "Toy", "RigidBody3D", &toy);
+        let mut g = run(t);
+        for _ in 0..600 {
+            g.update(1.0 / 60.0);
+        }
+        vec_of(&g, toy, "rotation").z
+    };
+    assert!(leaning(1).abs() < 0.05, "{}", leaning(1));
+    assert!(leaning(0) > 0.9);
+}

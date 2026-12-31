@@ -26,7 +26,7 @@ pub struct Manifold {
 }
 
 impl Manifold {
-    fn one(normal: Vec2, point: Vec2, depth: f32) -> Manifold {
+    pub(crate) fn one(normal: Vec2, point: Vec2, depth: f32) -> Manifold {
         let c = Contact { point, depth };
         Manifold {
             normal,
