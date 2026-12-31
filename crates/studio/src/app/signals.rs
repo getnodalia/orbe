@@ -277,7 +277,11 @@ fn section(
             .size(12.5)
             .color(color(p.text_secondary)),
     );
-    let field = ui.add(egui::TextEdit::singleline(&mut w.function).desired_width(f32::INFINITY));
+    let field = ui.add(
+        egui::TextEdit::singleline(&mut w.function)
+            .align(egui::Align2::LEFT_CENTER)
+            .desired_width(f32::INFINITY),
+    );
     if field.changed() {
         w.named = true;
     }

@@ -1907,6 +1907,75 @@ fn an_animation_is_keyed_previewed_and_undone() {
 }
 
 #[test]
+fn a_key_is_dragged_and_bent_in_the_curves_of_an_animation() {
+    use orbe_anim::{Clip, Side};
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Node2D"));
+    s.apply(Action::Deselect);
+    s.apply(Action::Add("AnimationPlayer"));
+    let player = s.editor.selection().unwrap();
+    let mut clip = Clip::new(2.0);
+    for (time, turn) in [(0.0, 0.0), (1.0, 1.0), (2.0, 0.0)] {
+        clip.set_key("Node2D", "rotation", time, Variant::Float(turn));
+    }
+    let clips = std::collections::BTreeMap::from([("spin".to_string(), clip.write())]);
+    s.apply(Action::SetAnimations(player, Variant::Dict(clips), false));
+    s.timeline.graph.open = true;
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    let now = |s: &Studio| {
+        let clips = crate::app::timeline::clips(s.editor.tree(), player);
+        Clip::read(&clips["spin"]).unwrap()
+    };
+    let area = ctx
+        .read_response(egui::Id::unique("timeline-curves"))
+        .unwrap()
+        .rect;
+    // The middle key is the highest: 1 of what goes from -0.15 to 1.15.
+    let sheet = area.shrink2(egui::vec2(6.0, 12.0));
+    let key = egui::pos2(
+        sheet.center().x,
+        sheet.bottom() - sheet.height() * 1.15 / 1.3,
+    );
+    let drag = |s: &mut Studio, from: egui::Pos2, to: egui::Pos2| {
+        for events in [
+            vec![pointer(from)],
+            vec![button(from, true)],
+            vec![pointer(from.lerp(to, 0.5))],
+            vec![pointer(to)],
+            vec![button(to, false)],
+            Vec::new(),
+        ] {
+            frame_with(&ctx, s, events);
+        }
+    };
+    drag(&mut s, key, key + egui::vec2(0.0, sheet.height() / 2.6));
+    let read = now(&s);
+    assert_eq!(read.lanes()[0].times().nth(1), Some(1.0));
+    let Some(Variant::Float(turn)) = read.lanes()[0].value(1).cloned() else {
+        panic!("{read:?}")
+    };
+    assert!((turn - 0.5).abs() < 0.02, "{turn}");
+    // One drag is one step to undo, and so is bending it.
+    s.apply(Action::Undo);
+    assert_eq!(now(&s).lanes()[0].value(1), Some(&Variant::Float(1.0)));
+    frame(&ctx, &mut s);
+    let across = f64::from(sheet.width()) / 2.0;
+    let up = f64::from(sheet.height()) / 1.3;
+    let way = egui::vec2(across as f32, -up as f32).normalized() * -40.0;
+    drag(&mut s, key + way, key - egui::vec2(60.0, 0.0));
+    let lane = now(&s).lanes()[0].clone();
+    assert_eq!(lane.interpolation(), "cubic");
+    let Some(Variant::Float(steep)) = lane.slope(1, Side::Into) else {
+        panic!("{lane:?}")
+    };
+    assert!(steep.abs() < 0.05, "{steep}");
+    s.apply(Action::Undo);
+    assert_eq!(now(&s).lanes()[0].interpolation(), "linear");
+}
+
+#[test]
 fn the_states_of_a_model_are_written_shown_and_undone() {
     use orbe_core::Variant;
     use orbe_runtime::States;

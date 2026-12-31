@@ -234,6 +234,7 @@ Cross-fade (s)	クロスフェード（秒）
 Cube	立方体
 Cubic	三次
 Curve graph	カーブのグラフ
+Curves	カーブ
 Custom	カスタム
 Custom Color	カスタムカラー
 Custom Sky	カスタム空
@@ -608,6 +609,7 @@ One of a script…	スクリプトの値…
 One page for any browser	どのブラウザーでも開ける 1 ページ
 One shot	ワンショット
 One way	一方向
+Only rows of numbers have curves	カーブがあるのは数値の行だけです
 Only the view	ビューのみ
 Opaque	不透明
 Opaque Pre-Pass	不透明プリパス

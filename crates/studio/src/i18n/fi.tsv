@@ -234,6 +234,7 @@ Cross-fade (s)	Ristihäivytys (s)
 Cube	Kuutio
 Cubic	Kuutiollinen
 Curve graph	Käyrän kaavio
+Curves	Käyrät
 Custom	Mukautettu
 Custom Color	Mukautettu väri
 Custom Sky	Mukautettu taivas
@@ -608,6 +609,7 @@ One of a script…	Skriptin arvo…
 One page for any browser	Yksi sivu mille tahansa selaimelle
 One shot	Yksittäinen
 One way	Yksisuuntainen
+Only rows of numbers have curves	Vain numerorivien arvoilla on käyrät
 Only the view	Vain näkymä
 Opaque	Peittävä
 Opaque Pre-Pass	Peittävien esiohitus

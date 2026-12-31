@@ -234,6 +234,7 @@ Cross-fade (s)	크로스페이드(초)
 Cube	큐브
 Cubic	3차
 Curve graph	곡선 그래프
+Curves	곡선
 Custom	사용자 지정
 Custom Color	사용자 지정 색상
 Custom Sky	사용자 지정 하늘
@@ -608,6 +609,7 @@ One of a script…	스크립트의 값…
 One page for any browser	어떤 브라우저에서도 열리는 한 페이지
 One shot	한 번 재생
 One way	단방향
+Only rows of numbers have curves	숫자 행에만 곡선이 있습니다
 Only the view	뷰만 보기
 Opaque	불투명
 Opaque Pre-Pass	불투명 사전 패스

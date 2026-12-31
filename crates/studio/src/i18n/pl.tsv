@@ -234,6 +234,7 @@ Cross-fade (s)	Przenikanie (s)
 Cube	Sześcian
 Cubic	Sześcienny
 Curve graph	Wykres krzywej
+Curves	Krzywe
 Custom	Niestandardowy
 Custom Color	Niestandardowy kolor
 Custom Sky	Niestandardowe niebo
@@ -608,6 +609,7 @@ One of a script…	Wartość ze skryptu…
 One page for any browser	Jedna strona dla każdej przeglądarki
 One shot	Jednorazowo
 One way	Jednokierunkowy
+Only rows of numbers have curves	Tylko wiersze z liczbami mają krzywe
 Only the view	Tylko widok
 Opaque	Kryjące
 Opaque Pre-Pass	Nieprzezroczyste przejście wstępne

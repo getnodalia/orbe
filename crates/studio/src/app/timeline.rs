@@ -10,7 +10,7 @@ use crate::inspector::{self, pick_one, toggle, Field};
 use egui::{pos2, vec2, Id, Rect, RichText, Sense, Stroke, Ui};
 use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::color;
-use orbe_anim::{Clip, Happening, MIN_LENGTH};
+use orbe_anim::{Clip, Happening, Lane, MIN_LENGTH};
 use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
 use orbe_scene::{Node, SceneTree};
@@ -20,8 +20,8 @@ use std::collections::BTreeMap;
 pub(crate) const ANIMATIONS_KEY: &str = "animations";
 
 const PLAYER: &str = "AnimationPlayer";
-const NAMES_WIDTH: f32 = 220.0;
-const ROW: f32 = 24.0;
+pub(super) const NAMES_WIDTH: f32 = 220.0;
+pub(super) const ROW: f32 = 24.0;
 const RULER: f32 = 20.0;
 
 type Clips = BTreeMap<String, Variant>;
@@ -37,9 +37,11 @@ pub(crate) struct Timeline {
     pub(crate) time: f32,
     /// Whether the view shows the scene as the animation leaves it at the playhead.
     pub(crate) preview: bool,
-    running: bool,
+    pub(super) running: bool,
     /// The chosen key: its row and its place in the row.
-    chosen: Option<(usize, usize)>,
+    pub(super) chosen: Option<(usize, usize)>,
+    /// The curves of one row, in place of the keys of all.
+    pub(crate) graph: super::motion::Graph,
     /// The name being typed for the animation.
     renaming: Option<String>,
     /// The function or sound being typed for the chosen key.
@@ -126,6 +128,8 @@ impl Timeline {
         if self.player != Some(player) {
             *self = Timeline {
                 player: Some(player),
+                // Curves stay in place of rows from one player to the next.
+                graph: self.graph.emptied(),
                 ..Default::default()
             };
         }
@@ -245,6 +249,7 @@ impl Studio {
                 let mut typed = self.timeline.renaming.clone().unwrap_or(name.clone());
                 let field = ui.add(
                     egui::TextEdit::singleline(&mut typed)
+                        .align(egui::Align2::LEFT_CENTER)
                         .id_salt("timeline-name")
                         .desired_width(110.0),
                 );
@@ -368,6 +373,11 @@ impl Studio {
                     self.timeline.chosen = None;
                 }
             }
+            ui.add_space(10.0);
+            let open = self.timeline.graph.open;
+            if glyph::button(ui, look, "spline", &tr("Curves"), "", true, open).clicked() {
+                self.timeline.graph.open = !open;
+            }
         });
         ui.add_space(4.0);
         dragging |= self.tracks(ui, look, &mut clip);
@@ -487,149 +497,155 @@ impl Studio {
         let top = ruler.bottom();
         let tree = self.editor.tree();
         let player = self.timeline.player;
-        egui::ScrollArea::vertical()
-            .id_salt("timeline-rows")
-            .auto_shrink([false, false])
-            .show(ui, |ui| {
-                if clip.lanes().is_empty() {
-                    ui.label(
-                        RichText::new(tr(
-                            "Select a node, put the playhead on a moment and press Add key",
-                        ))
-                        .size(12.0)
-                        .color(color(p.text_tertiary)),
-                    );
-                }
-                let mut moved = None;
-                let mut dropped = None;
-                let mut shape = None;
-                for (index, lane) in clip.lanes().iter().enumerate() {
-                    let (row, _) = ui
-                        .allocate_exact_size(vec2(NAMES_WIDTH + width + 16.0, ROW), Sense::hover());
-                    if index % 2 == 0 {
-                        ui.painter().rect_filled(
-                            row,
-                            egui::CornerRadius::same(layout::CONTROL_RADIUS),
-                            color(p.control_bg_hover).gamma_multiply(0.45),
+        if self.timeline.graph.open {
+            let top = top + 6.0;
+            let bottom = ui.max_rect().bottom().max(top + 60.0);
+            let area = Rect::from_min_max(pos2(ruler.left(), top), pos2(ruler.right(), bottom));
+            ui.allocate_rect(area, Sense::hover());
+            dragging = self
+                .timeline
+                .curves(ui, look, clip, tree, area, span.x_range());
+        } else {
+            egui::ScrollArea::vertical()
+                .id_salt("timeline-rows")
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    if clip.lanes().is_empty() {
+                        ui.label(
+                            RichText::new(tr(
+                                "Select a node, put the playhead on a moment and press Add key",
+                            ))
+                            .size(12.0)
+                            .color(color(p.text_tertiary)),
                         );
                     }
-                    let what = lane.property().map_or_else(
-                        || tr("Calls and sounds"),
-                        |property| label_of(tree, player, lane.node(), property),
-                    );
-                    let node = match lane.node() {
-                        "." => tr("Parent"),
-                        other => other.to_string(),
-                    };
-                    let name = Rect::from_min_size(
-                        row.min + vec2(8.0, 0.0),
-                        vec2(NAMES_WIDTH - 56.0, ROW),
-                    );
-                    ui.painter().with_clip_rect(name).text(
-                        pos2(name.left(), name.center().y),
-                        egui::Align2::LEFT_CENTER,
-                        format!("{node} · {what}"),
-                        egui::FontId::new(12.0, look.medium.clone()),
-                        color(p.text_primary),
-                    );
-                    // How it goes between keys, one click to the next way.
-                    if lane.property().is_some() {
-                        let chip = Rect::from_min_size(
-                            pos2(row.left() + NAMES_WIDTH - 46.0, row.top() + 2.0),
-                            vec2(48.0, ROW - 4.0),
+                    let mut moved = None;
+                    let mut dropped = None;
+                    let mut shape = None;
+                    for (index, lane) in clip.lanes().iter().enumerate() {
+                        let (row, _) = ui.allocate_exact_size(
+                            vec2(NAMES_WIDTH + width + 16.0, ROW),
+                            Sense::hover(),
                         );
-                        let (label, next) = following(lane.interpolation());
-                        let r = ui.interact(chip, Id::unique(("lane-how", index)), Sense::click());
-                        if r.hovered() {
+                        if index % 2 == 0 {
                             ui.painter().rect_filled(
-                                chip,
+                                row,
                                 egui::CornerRadius::same(layout::CONTROL_RADIUS),
-                                color(p.control_bg_hover),
+                                color(p.control_bg_hover).gamma_multiply(0.45),
                             );
                         }
-                        ui.painter().text(
-                            chip.center(),
-                            egui::Align2::CENTER_CENTER,
-                            tr(label),
-                            egui::FontId::new(11.0, look.medium.clone()),
-                            color(p.text_secondary),
+                        let name = Rect::from_min_size(
+                            row.min + vec2(8.0, 0.0),
+                            vec2(NAMES_WIDTH - 56.0, ROW),
                         );
-                        if r.clicked() {
-                            shape = Some((index, next));
-                        }
-                    }
-                    let span_x = |t: f32| span.left() + span.width() * (t / length).clamp(0.0, 1.0);
-                    for (key, time) in lane.times().enumerate() {
-                        let at = pos2(span_x(time), row.center().y);
-                        let hit = Rect::from_center_size(at, vec2(14.0, ROW));
-                        let r = ui.interact(
-                            hit,
-                            Id::unique(("lane-key", index, key)),
-                            Sense::click_and_drag(),
+                        ui.painter().with_clip_rect(name).text(
+                            pos2(name.left(), name.center().y),
+                            egui::Align2::LEFT_CENTER,
+                            row_name(tree, player, lane),
+                            egui::FontId::new(12.0, look.medium.clone()),
+                            color(p.text_primary),
                         );
-                        if r.clicked() || r.drag_started() {
-                            self.timeline.typing = None;
-                            self.timeline.chosen = Some((index, key));
-                            self.timeline.time = time;
-                            self.timeline.preview = true;
-                            self.timeline.running = false;
+                        // How it goes between keys, one click to the next way.
+                        if lane.property().is_some() {
+                            let chip = Rect::from_min_size(
+                                pos2(row.left() + NAMES_WIDTH - 46.0, row.top() + 2.0),
+                                vec2(48.0, ROW - 4.0),
+                            );
+                            let (label, next) = following(lane.interpolation());
+                            let r =
+                                ui.interact(chip, Id::unique(("lane-how", index)), Sense::click());
+                            if r.hovered() {
+                                ui.painter().rect_filled(
+                                    chip,
+                                    egui::CornerRadius::same(layout::CONTROL_RADIUS),
+                                    color(p.control_bg_hover),
+                                );
+                            }
+                            ui.painter().text(
+                                chip.center(),
+                                egui::Align2::CENTER_CENTER,
+                                tr(label),
+                                egui::FontId::new(11.0, look.medium.clone()),
+                                color(p.text_secondary),
+                            );
+                            if r.clicked() {
+                                shape = Some((index, next));
+                            }
                         }
-                        if r.dragged() {
-                            dragging = true;
-                            if let Some(pos) = r.interact_pointer_pos() {
-                                let to = (time_at(pos.x) * 100.0).round() / 100.0;
-                                if (to - time).abs() > 0.001 {
-                                    moved = Some((index, key, to));
+                        let span_x =
+                            |t: f32| span.left() + span.width() * (t / length).clamp(0.0, 1.0);
+                        for (key, time) in lane.times().enumerate() {
+                            let at = pos2(span_x(time), row.center().y);
+                            let hit = Rect::from_center_size(at, vec2(14.0, ROW));
+                            let r = ui.interact(
+                                hit,
+                                Id::unique(("lane-key", index, key)),
+                                Sense::click_and_drag(),
+                            );
+                            if r.clicked() || r.drag_started() {
+                                self.timeline.typing = None;
+                                self.timeline.chosen = Some((index, key));
+                                self.timeline.time = time;
+                                self.timeline.preview = true;
+                                self.timeline.running = false;
+                            }
+                            if r.dragged() {
+                                dragging = true;
+                                if let Some(pos) = r.interact_pointer_pos() {
+                                    let to = (time_at(pos.x) * 100.0).round() / 100.0;
+                                    if (to - time).abs() > 0.001 {
+                                        moved = Some((index, key, to));
+                                    }
                                 }
                             }
-                        }
-                        if r.secondary_clicked() {
-                            dropped = Some((index, key));
-                        }
-                        let chosen = self.timeline.chosen == Some((index, key));
-                        let ink = if chosen {
-                            color(p.accent_default)
-                        } else {
-                            color(p.text_secondary)
-                        };
-                        let r_key = r;
-                        let r = if chosen || r_key.hovered() { 6.0 } else { 5.0 };
-                        let does = lane.happening(key).map(|what| match what {
-                            Happening::Call(name) => {
-                                let call = written_call(name, lane.arguments(key));
-                                format!("{}: {call}", tr("Call a function"))
+                            if r.secondary_clicked() {
+                                dropped = Some((index, key));
                             }
-                            Happening::Play(file) => format!("{}: {file}", tr("Play a sound")),
-                        });
-                        ui.painter().add(egui::Shape::convex_polygon(
-                            vec![
-                                at + vec2(0.0, -r),
-                                at + vec2(r, 0.0),
-                                at + vec2(0.0, r),
-                                at + vec2(-r, 0.0),
-                            ],
-                            ink,
-                            Stroke::NONE,
-                        ));
-                        if let Some(does) = does {
-                            r_key.on_hover_text(does);
+                            let chosen = self.timeline.chosen == Some((index, key));
+                            let ink = if chosen {
+                                color(p.accent_default)
+                            } else {
+                                color(p.text_secondary)
+                            };
+                            let r_key = r;
+                            let r = if chosen || r_key.hovered() { 6.0 } else { 5.0 };
+                            let does = lane.happening(key).map(|what| match what {
+                                Happening::Call(name) => {
+                                    let call = written_call(name, lane.arguments(key));
+                                    format!("{}: {call}", tr("Call a function"))
+                                }
+                                Happening::Play(file) => format!("{}: {file}", tr("Play a sound")),
+                            });
+                            ui.painter().add(egui::Shape::convex_polygon(
+                                vec![
+                                    at + vec2(0.0, -r),
+                                    at + vec2(r, 0.0),
+                                    at + vec2(0.0, r),
+                                    at + vec2(-r, 0.0),
+                                ],
+                                ink,
+                                Stroke::NONE,
+                            ));
+                            if let Some(does) = does {
+                                r_key.on_hover_text(does);
+                            }
                         }
                     }
-                }
-                if let Some((lane, key, to)) = moved {
-                    if let Some(new) = clip.move_key(lane, key, to) {
-                        self.timeline.chosen = Some((lane, new));
-                        self.timeline.time = to.min(length);
+                    if let Some((lane, key, to)) = moved {
+                        if let Some(new) = clip.move_key(lane, key, to) {
+                            self.timeline.chosen = Some((lane, new));
+                            self.timeline.time = to.min(length);
+                        }
                     }
-                }
-                if let Some((lane, key)) = dropped {
-                    clip.remove_key(lane, key);
-                    self.timeline.chosen = None;
-                }
-                if let Some((lane, how)) = shape {
-                    clip.set_interpolation(lane, how);
-                }
-            });
+                    if let Some((lane, key)) = dropped {
+                        clip.remove_key(lane, key);
+                        self.timeline.chosen = None;
+                    }
+                    if let Some((lane, how)) = shape {
+                        clip.set_interpolation(lane, how);
+                    }
+                });
+        }
         // The playhead, over the ruler and the rows.
         let x = x_of(self.timeline.time);
         let bottom = ui.min_rect().bottom();
@@ -769,6 +785,19 @@ fn following(how: &str) -> (&'static str, &'static str) {
         "jump" => ("Jumps", "linear"),
         _ => ("Straight", "cubic"),
     }
+}
+
+/// The node a row moves and what of it.
+pub(super) fn row_name(tree: &SceneTree, player: Option<Handle<Node>>, lane: &Lane) -> String {
+    let what = lane.property().map_or_else(
+        || tr("Calls and sounds"),
+        |property| label_of(tree, player, lane.node(), property),
+    );
+    let node = match lane.node() {
+        "." => tr("Parent"),
+        other => other.to_string(),
+    };
+    format!("{node} · {what}")
 }
 
 /// The inspector's name for a property of the node a row moves, or the property itself.

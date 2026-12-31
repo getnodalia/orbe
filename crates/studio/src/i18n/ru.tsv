@@ -234,6 +234,7 @@ Cross-fade (s)	Плавный переход (с)
 Cube	Куб
 Cubic	Кубический
 Curve graph	График кривой
+Curves	Кривые
 Custom	Свой
 Custom Color	Свой цвет
 Custom Sky	Своё небо
@@ -608,6 +609,7 @@ One of a script…	Значение из скрипта…
 One page for any browser	Одна страница для любого браузера
 One shot	Одиночный
 One way	Односторонний
+Only rows of numbers have curves	Кривые есть только у строк с числами
 Only the view	Только вид
 Opaque	Непрозрачно
 Opaque Pre-Pass	Предпроход непрозрачных

@@ -234,6 +234,7 @@ Cross-fade (s)	Chuyển tiếp (giây)
 Cube	Khối lập phương
 Cubic	Bậc ba
 Curve graph	Đồ thị đường cong
+Curves	Đường cong
 Custom	Tùy chỉnh
 Custom Color	Màu tùy chỉnh
 Custom Sky	Bầu trời tùy chỉnh
@@ -608,6 +609,7 @@ One of a script…	Một giá trị của tập lệnh…
 One page for any browser	Một trang cho mọi trình duyệt
 One shot	Phát một lần
 One way	Một chiều
+Only rows of numbers have curves	Chỉ các hàng số mới có đường cong
 Only the view	Chỉ khung nhìn
 Opaque	Đục
 Opaque Pre-Pass	Pre-pass không trong suốt

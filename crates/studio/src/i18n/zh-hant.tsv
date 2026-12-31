@@ -234,6 +234,7 @@ Cross-fade (s)	交叉淡化（秒）
 Cube	立方體
 Cubic	三次方
 Curve graph	曲線圖
+Curves	曲線
 Custom	自訂
 Custom Color	自訂顏色
 Custom Sky	自訂天空
@@ -608,6 +609,7 @@ One of a script…	腳本中的值…
 One page for any browser	一個頁面，任何瀏覽器都能開啟
 One shot	單次
 One way	單向
+Only rows of numbers have curves	只有數值列才有曲線
 Only the view	僅檢視
 Opaque	不透明
 Opaque Pre-Pass	不透明預通道

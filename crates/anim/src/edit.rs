@@ -2,9 +2,46 @@
 //! Editing the animations an `AnimationPlayer` keeps in its scene, without losing what an editor
 //! does not show: a [`Clip`] is read from the stored value, changed, and written back.
 
-use crate::{MAX_KEYS, MAX_LENGTH, MAX_TRACKS};
+use crate::pose::with_number;
+use crate::{Interpolation, Key, Side, Track, MAX_KEYS, MAX_LENGTH, MAX_TRACKS};
 use orbe_core::Variant;
 use std::collections::BTreeMap;
+
+impl Side {
+    /// The two, as they come in time.
+    pub const BOTH: [Side; 2] = [Side::Into, Side::Out];
+
+    /// What a key calls how steep the curve is on this side of it.
+    pub fn field(self) -> &'static str {
+        match self {
+            Side::Into => "slope_in",
+            Side::Out => "slope_out",
+        }
+    }
+}
+
+/// A way for a curve to go through a key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bend {
+    /// As the keys around it ask.
+    Smooth,
+    /// Flat.
+    Level,
+    /// Straight to the keys on both sides.
+    Corner,
+}
+
+impl Interpolation {
+    /// The one a scene calls `name`; straight for a name that is none.
+    pub fn named(name: &str) -> Interpolation {
+        match name {
+            "step" => Interpolation::Step,
+            "jump" => Interpolation::Jump,
+            "cubic" => Interpolation::Cubic,
+            _ => Interpolation::Linear,
+        }
+    }
+}
 
 /// Two keys closer than this are one key.
 const SAME: f32 = 0.0005;
@@ -125,6 +162,31 @@ impl Lane {
             .get(index)
             .and_then(|(_, k)| number(k.get("transition")))
             .unwrap_or(1.0)
+    }
+
+    /// The row as it plays; `None` for a row of calls and sounds, or one that cannot play.
+    pub fn track(&self) -> Option<Track> {
+        self.track_as(Interpolation::named(self.interpolation()))
+    }
+
+    fn track_as(&self, how: Interpolation) -> Option<Track> {
+        let mut keys = Vec::with_capacity(self.keys.len());
+        let (mut eases, mut slopes) = (Vec::new(), Vec::new());
+        for (time, fields) in &self.keys {
+            let Some(value) = fields.get("value").cloned() else {
+                continue;
+            };
+            keys.push(Key { time: *time, value });
+            eases.push(number(fields.get("transition")).unwrap_or(1.0));
+            slopes.push(Side::BOTH.map(|side| fields.get(side.field()).cloned()));
+        }
+        let track = Track::new(self.node(), self.property()?, how, keys).ok()?;
+        Some(track.with_eases(eases).with_slopes(slopes))
+    }
+
+    /// How much the value changes in a second on one side of a key, where that was set by hand.
+    pub fn slope(&self, index: usize, side: Side) -> Option<&Variant> {
+        self.keys.get(index)?.1.get(side.field())
     }
 }
 
@@ -277,10 +339,12 @@ impl Clip {
             return;
         };
         let mut key = Fields::new();
-        // A key keyed again keeps how it is eased.
+        // A key keyed again keeps how it is eased and how steep it is.
         if let Some((_, old)) = lane.keys.iter().find(|k| (k.0 - time).abs() < SAME) {
-            if let Some(ease) = old.get("transition") {
-                key.insert("transition".to_string(), ease.clone());
+            for name in ["transition", Side::Into.field(), Side::Out.field()] {
+                if let Some(kept) = old.get(name) {
+                    key.insert(name.to_string(), kept.clone());
+                }
             }
         }
         key.insert("value".to_string(), value);
@@ -372,6 +436,77 @@ impl Clip {
         } else {
             fields.insert("transition".to_string(), stored(ease));
         }
+    }
+
+    /// Changes the value of a key, keeping what else it says.
+    pub fn set_value(&mut self, lane: usize, key: usize, value: Variant) {
+        if let Some((_, fields)) = self.lanes.get_mut(lane).and_then(|l| l.keys.get_mut(key)) {
+            fields.insert("value".to_string(), value);
+        }
+    }
+
+    /// Sets how much the value changes in a second on one side of a key, or lets the curve find its
+    /// way there. A row of straight lines becomes one of curves that go the same way, and the way
+    /// on that side is no longer eased.
+    pub fn set_slope(&mut self, lane: usize, key: usize, side: Side, slope: Option<Variant>) {
+        self.bend(lane);
+        let Some(lane) = self.lanes.get_mut(lane) else {
+            return;
+        };
+        let starts = match side {
+            Side::Into => key.checked_sub(1),
+            Side::Out => Some(key),
+        };
+        if let Some((_, fields)) = starts.and_then(|i| lane.keys.get_mut(i)) {
+            fields.remove("transition");
+        }
+        if let Some((_, fields)) = lane.keys.get_mut(key) {
+            match slope {
+                Some(slope) => fields.insert(side.field().to_string(), slope),
+                None => fields.remove(side.field()),
+            };
+        }
+    }
+
+    /// Has the curve go through a key in one of the ready ways.
+    pub fn set_bend(&mut self, lane: usize, key: usize, bend: Bend) {
+        let straight = self
+            .lanes
+            .get(lane)
+            .and_then(|l| l.track_as(Interpolation::Linear));
+        for side in Side::BOTH {
+            let slope = straight.as_ref().and_then(|t| t.slope(key, side));
+            let slope = match bend {
+                Bend::Smooth => None,
+                Bend::Corner => slope,
+                Bend::Level => slope.map(|mut s| {
+                    for i in 0..4 {
+                        s = with_number(&s, i, 0.0);
+                    }
+                    s
+                }),
+            };
+            self.set_slope(lane, key, side, slope);
+        }
+    }
+
+    /// Makes a row of straight lines one of curves that look the same.
+    fn bend(&mut self, lane: usize) {
+        let Some(row) = self.lanes.get_mut(lane) else {
+            return;
+        };
+        let Some(track) = row.track().filter(|_| row.interpolation() == "linear") else {
+            return;
+        };
+        for (i, (_, fields)) in row.keys.iter_mut().enumerate() {
+            for side in Side::BOTH {
+                match track.slope(i, side) {
+                    Some(slope) => fields.insert(side.field().to_string(), slope),
+                    None => fields.remove(side.field()),
+                };
+            }
+        }
+        self.set_interpolation(lane, "cubic");
     }
 
     /// Takes a key away; a row left without keys goes with it.
@@ -514,5 +649,71 @@ mod tests {
         assert!(c.lanes()[0].arguments(0).is_empty());
         c.set_arguments(0, 0, vec![Variant::Int(5)]);
         assert!(c.lanes()[0].arguments(0).is_empty());
+    }
+
+    fn play(clip: &Clip, time: f32) -> Variant {
+        clip.lanes()[0].track().unwrap().sample(time).unwrap()
+    }
+
+    #[test]
+    fn a_straight_row_bends_only_where_it_is_pulled() {
+        let mut clip = Clip::new(3.0);
+        for (time, value) in [(0.0, 0.0), (1.0, 10.0), (2.0, 0.0), (3.0, 6.0)] {
+            clip.set_key("A", "size", time, Variant::Float(value));
+        }
+        clip.set_ease(0, 1, 2.0);
+        clip.set_slope(0, 1, Side::Into, Some(Variant::Float(0.0)));
+        let row = &clip.lanes()[0];
+        assert_eq!(row.interpolation(), "cubic");
+        assert_eq!(row.slope(1, Side::Into), Some(&Variant::Float(0.0)));
+        assert_eq!(row.slope(1, Side::Out), Some(&Variant::Float(-10.0)));
+        assert_eq!(row.ease(1), 2.0);
+        // Leaves the first key as it did and reaches the second level.
+        assert_eq!(play(&clip, 0.5), Variant::Float(5.0 + 10.0 * 0.125));
+        // The others go on as straight as they were, eased where they were.
+        assert_eq!(play(&clip, 1.5), Variant::Float(7.5));
+        assert_eq!(play(&clip, 2.25), Variant::Float(1.5));
+        // Pulling that side takes the easing away.
+        clip.set_slope(0, 1, Side::Out, None);
+        assert_eq!(clip.lanes()[0].ease(1), 1.0);
+        assert_eq!(clip.lanes()[0].slope(1, Side::Out), None);
+    }
+
+    #[test]
+    fn a_key_is_made_smooth_level_or_a_corner() {
+        let mut clip = Clip::new(3.0);
+        for (time, value) in [(0.0, 0.0), (1.0, 10.0), (3.0, 20.0)] {
+            clip.set_key("A", "size", time, Variant::Float(value));
+        }
+        let sides = |clip: &Clip| {
+            let track = clip.lanes()[0].track().unwrap();
+            Side::BOTH.map(|side| match track.slope(1, side) {
+                Some(Variant::Float(f)) => (f * 1000.0).round() / 1000.0,
+                other => panic!("{other:?}"),
+            })
+        };
+        clip.set_bend(0, 1, Bend::Level);
+        assert_eq!(sides(&clip), [0.0, 0.0]);
+        clip.set_bend(0, 1, Bend::Corner);
+        assert_eq!(sides(&clip), [10.0, 5.0]);
+        clip.set_bend(0, 1, Bend::Smooth);
+        assert_eq!(sides(&clip), [8.333, 8.333]);
+        assert_eq!(clip.lanes()[0].slope(1, Side::Into), None);
+    }
+
+    #[test]
+    fn a_key_keyed_again_keeps_its_slopes_and_they_are_written() {
+        let mut clip = Clip::new(1.0);
+        clip.set_key("A", "size", 0.0, Variant::Int(0));
+        clip.set_key("A", "size", 1.0, Variant::Int(8));
+        clip.set_slope(0, 0, Side::Out, Some(Variant::Float(32.0)));
+        clip.set_key("A", "size", 0.0, Variant::Int(4));
+        clip.set_value(0, 1, Variant::Int(4));
+        let read = Clip::read(&clip.write()).unwrap();
+        assert_eq!(read.write(), clip.write());
+        let row = &read.lanes()[0];
+        assert_eq!(row.slope(0, Side::Out), Some(&Variant::Float(32.0)));
+        // Whole numbers stay whole on the way: 4 + (32 - 8) / 8.
+        assert!(matches!(play(&read, 0.5), Variant::Int(7)));
     }
 }

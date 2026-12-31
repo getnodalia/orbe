@@ -234,6 +234,7 @@ Cross-fade (s)	Átúsztatás (mp)
 Cube	Kocka
 Cubic	Köbös
 Curve graph	Görbe grafikonja
+Curves	Görbék
 Custom	Egyéni
 Custom Color	Egyéni szín
 Custom Sky	Egyéni égbolt
@@ -608,6 +609,7 @@ One of a script…	Egy szkript értéke…
 One page for any browser	Egy oldal bármely böngészőhöz
 One shot	Egylövetes
 One way	Egyirányú
+Only rows of numbers have curves	Csak a számokat tartalmazó soroknak van görbéjük
 Only the view	Csak a nézet
 Opaque	Átlátszatlan
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása

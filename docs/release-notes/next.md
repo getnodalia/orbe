@@ -29,6 +29,7 @@ Novedades para la próxima versión de Orbe.
 - **Luces que proyectan una imagen.** Un foco o una bombilla lanza la imagen que elijas en «Proyecta»: una vidriera, una linterna o la sombra de una reja.
 - **Telas y gelatinas.** Un nodo `SoftBody3D` cede como lo que es: una bandera que ondea con el viento, un mantel que cae sobre una mesa, una pelota blanda o una cama elástica que devuelve lo que le cae. Se elige por dónde se sujeta, cuánto se dobla y cuánta presión tiene.
 - **Curvas con tiradores.** El tamaño, el giro y el frenado de las partículas a lo largo de su vida siguen curvas suaves: se doblan con dos tiradores, o se empieza por una hecha, como «Crece y se apaga», con el botón secundario.
+- **Curvas de movimiento.** El editor de animaciones enseña cómo cambia cada número con el tiempo: arrastra los puntos para mover un fotograma y los tiradores para que arranque, frene o rebote a tu gusto. Se abre con «Curvas».
 - **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
 - **Lluvia que choca de verdad.** Las partículas 3D rebotan, resbalan o desaparecen en los cuerpos fijos, los terrenos, las cuadrículas y las formas recortadas de la escena, también mientras editas. Se elige en «Colisión», en el emisor.
 - **Partículas en movimiento al editar.** La vista muestra las partículas vivas, en 2D y 3D, mientras cambias sus ajustes; se pausan y se vuelven a empezar con dos botones.
@@ -62,6 +63,7 @@ Novedades para la próxima versión de Orbe.
 - **Lights that throw a picture.** A spotlight or a bulb throws the image chosen in “Projects”: a stained glass window, a torch or the shadow of a grille.
 - **Cloth and jelly.** A `SoftBody3D` node gives way as the real thing does: a flag in the wind, a tablecloth that falls over a table, a soft ball or a trampoline that throws back what lands on it. You choose what holds it, how it folds and how full it is.
 - **Curves with handles.** The size, the spin and the braking of particles over their life follow smooth curves: two handles bend them, or the secondary button starts from a ready one, such as "Swells and fades".
+- **Motion curves.** The animation editor shows how each number changes over time: drag the points to move a key and the handles to make it start, brake or bounce as you like. It opens with Curves.
 - **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.
 - **Rain that really lands.** 3D particles bounce, slide or vanish on the still bodies, terrains, grids and cut shapes of the scene, while you edit too. Pick it under Collision, on the emitter.
 - **Particles move while you edit.** The view shows them alive, in 2D and 3D, as you change their settings; two buttons pause them and start them again.

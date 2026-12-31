@@ -118,12 +118,15 @@ impl Studio {
                 section_title(ui, look, &tr("Project"));
                 row(ui, look, &tr("Project name"), |ui| {
                     ui.add(
-                        TextEdit::singleline(&mut draft.name).desired_width(ui.available_width()),
+                        TextEdit::singleline(&mut draft.name)
+                            .align(egui::Align2::LEFT_CENTER)
+                            .desired_width(ui.available_width()),
                     );
                 });
                 row(ui, look, &tr("Main scene"), |ui| {
                     ui.add(
                         TextEdit::singleline(&mut draft.main_scene)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text("res://level.orb")
                             .desired_width(ui.available_width()),
                     );
@@ -134,6 +137,7 @@ impl Studio {
                 row(ui, look, &tr("Translations"), |ui| {
                     ui.add(
                         TextEdit::singleline(&mut draft.translations)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text("res://text.csv")
                             .desired_width(ui.available_width()),
                     );
@@ -176,6 +180,7 @@ impl Studio {
                                 let room = ui.available_width() - layout::BUTTON_HEIGHT - 14.0;
                                 ui.add(
                                     TextEdit::singleline(inputs)
+                                        .align(egui::Align2::LEFT_CENTER)
                                         .hint_text("Key:Space Pad:0")
                                         .desired_width(room.max(80.0)),
                                 );
@@ -195,6 +200,7 @@ impl Studio {
                 ui.horizontal(|ui| {
                     let field = ui.add(
                         TextEdit::singleline(&mut draft.new_action)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text(tr("New action"))
                             .desired_width(NAME_WIDTH + 100.0),
                     );
@@ -244,6 +250,7 @@ fn icon_controls(ui: &mut Ui, look: &Look, draft: &mut Draft, files: &mut Files)
     let room = ui.available_width() - layout::BUTTON_HEIGHT - ui.spacing().item_spacing.x;
     ui.add(
         TextEdit::singleline(&mut draft.icon)
+            .align(egui::Align2::LEFT_CENTER)
             .hint_text("res://icon.png")
             .desired_width(room.max(80.0)),
     );
@@ -288,10 +295,15 @@ fn autoload_rows(ui: &mut Ui, look: &Look, rows: &mut Vec<(String, String)>) {
             for (i, (name, path)) in rows.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
-                    ui.add(TextEdit::singleline(name).desired_width(NAME_WIDTH - 10.0));
+                    ui.add(
+                        TextEdit::singleline(name)
+                            .align(egui::Align2::LEFT_CENTER)
+                            .desired_width(NAME_WIDTH - 10.0),
+                    );
                     let room = ui.available_width() - layout::BUTTON_HEIGHT - 14.0;
                     ui.add(
                         TextEdit::singleline(path)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text("res://music.orb")
                             .desired_width(room.max(80.0)),
                     );
@@ -324,7 +336,11 @@ fn bus_rows(ui: &mut Ui, look: &Look, rows: &mut Vec<(String, f32)>) {
             for (i, (name, volume)) in rows.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
-                    ui.add(TextEdit::singleline(name).desired_width(NAME_WIDTH - 10.0));
+                    ui.add(
+                        TextEdit::singleline(name)
+                            .align(egui::Align2::LEFT_CENTER)
+                            .desired_width(NAME_WIDTH - 10.0),
+                    );
                     ui.add(
                         egui::Slider::new(volume, 0.0..=orbe_project::MAX_BUS_VOLUME)
                             .fixed_decimals(2),

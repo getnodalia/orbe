@@ -27,7 +27,7 @@
 //! Not yet: bones. The importer writes bezier curves out as keys.
 
 use crate::blending::Graph;
-use orbe_anim::{Animation, Event, Interpolation, Key, Player, Pose, Track, What};
+use orbe_anim::{Animation, Event, Interpolation, Key, Player, Pose, Side, Track, What};
 use orbe_core::{Handle, Variant};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
@@ -137,13 +137,8 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
             }
             continue;
         };
-        let mode = match text(t, "interpolation") {
-            Some("step") => Interpolation::Step,
-            Some("jump") => Interpolation::Jump,
-            Some("cubic") => Interpolation::Cubic,
-            _ => Interpolation::Linear,
-        };
-        let (keys, eases): (Vec<Key>, Vec<f32>) = match t.get("keys") {
+        let mode = Interpolation::named(text(t, "interpolation").unwrap_or_default());
+        let (keys, (eases, slopes)): (Vec<Key>, (Vec<f32>, Vec<_>)) = match t.get("keys") {
             Some(Variant::Array(ks)) => ks
                 .iter()
                 .filter_map(|k| match k {
@@ -152,7 +147,10 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
                             time: num(k.get("time"))?,
                             value: k.get("value")?.clone(),
                         },
-                        num(k.get("transition")).unwrap_or(1.0),
+                        (
+                            num(k.get("transition")).unwrap_or(1.0),
+                            Side::BOTH.map(|side| k.get(side.field()).cloned()),
+                        ),
                     )),
                     _ => None,
                 })
@@ -160,7 +158,7 @@ pub(crate) fn decode(name: &str, v: &Variant) -> Option<Animation> {
             _ => continue,
         };
         if let Ok(track) = Track::new(node, property, mode, keys) {
-            let _ = anim.add_track(track.with_eases(eases));
+            let _ = anim.add_track(track.with_eases(eases).with_slopes(slopes));
         }
     }
     Some(anim)

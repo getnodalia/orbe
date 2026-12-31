@@ -48,6 +48,7 @@ mod groups;
 mod marks;
 mod menus;
 mod mixpad;
+mod motion;
 pub(crate) mod outline;
 mod output;
 pub(crate) mod pieces;
@@ -2115,6 +2116,7 @@ impl Studio {
                             ui.spacing_mut().item_spacing.y = 2.0;
                             let search = ui.add(
                                 TextEdit::singleline(&mut self.add_query)
+                                    .align(egui::Align2::LEFT_CENTER)
                                     .hint_text(tr("Search nodes"))
                                     .desired_width(240.0),
                             );
@@ -2302,6 +2304,7 @@ impl Studio {
                 ui.spacing_mut().item_spacing.y = 2.0;
                 let name = ui.add(
                     TextEdit::singleline(&mut self.name_buf)
+                        .align(egui::Align2::LEFT_CENTER)
                         .font(egui::FontId::new(15.0, look.strong.clone()))
                         .desired_width(f32::INFINITY),
                 );
@@ -2510,7 +2513,11 @@ impl Studio {
                         Some((k, t)) if *k == key => t.clone(),
                         _ => value.clone(),
                     };
-                    let r = ui.add(TextEdit::singleline(&mut text).desired_width(f32::INFINITY));
+                    let r = ui.add(
+                        TextEdit::singleline(&mut text)
+                            .align(egui::Align2::LEFT_CENTER)
+                            .desired_width(f32::INFINITY),
+                    );
                     if r.has_focus() || r.changed() {
                         self.editing = Some((key.clone(), text.clone()));
                     }
@@ -2532,11 +2539,13 @@ impl Studio {
                         ((ui.available_width() - 28.0 - layout::BUTTON_HEIGHT) / 2.0).max(40.0);
                     ui.add(
                         TextEdit::singleline(&mut self.new_key)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text(tr("Name"))
                             .desired_width(each),
                     );
                     ui.add(
                         TextEdit::singleline(&mut self.new_value)
+                            .align(egui::Align2::LEFT_CENTER)
                             .hint_text(tr("Value"))
                             .desired_width(each),
                     );
@@ -2654,6 +2663,12 @@ impl Studio {
                         .resizable(true)
                         .default_size(330.0)
                         .size_range(200.0..=560.0)
+                } else if timeline.is_some() && self.timeline.graph.open {
+                    // Curves want more height than rows.
+                    egui::Panel::bottom("timeline-curves")
+                        .resizable(true)
+                        .default_size(360.0)
+                        .size_range(220.0..=600.0)
                 } else if timeline.is_some() {
                     egui::Panel::bottom("timeline")
                         .resizable(true)
