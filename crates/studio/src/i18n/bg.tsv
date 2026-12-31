@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Относно {}
 Absolute	Абсолютно
 Accessibility	Достъпност
+Across	Хоризонтално
 Action	Действие
 Active	Активен
 Add	Добави
@@ -475,6 +476,7 @@ Main menu	Главно меню
 Main scene	Главна сцена
 Make Static	Направи статичен
 Make states from its animations	Създаване на състояния от анимациите
+Map of animations	Карта на анимациите
 Margin	Отстъп
 Mass	Маса
 Material	Материал
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Огледално притискане към ръба
 Mirror the scene	Отразяване на сцената
 Mirrored Repeat	Огледално повторение
 Mix	Смесване
+Mix of {n}	Смес от {n}
 Mixed with	Смесена с
 Moment (s)	Момент (s)
 More properties	Още свойства
@@ -611,6 +614,7 @@ Piece	Част
 Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
+Place	Място
 Plane	Равнина
 Play	Възпроизведи
 Play a sound	Възпроизведи звук
@@ -732,6 +736,7 @@ Select a node to write its script	Избери възел, за да напиш�
 Select a node, put the playhead on a moment and press Add key	Избери възел, постави главата за възпроизвеждане на момент и натисни Добави ключ
 Self	Себе си
 Send a value to the others, or to one	Изпращане на стойност до другите или до един
+Several, over two values	Няколко, по две стойности
 Shadow Atlas	Атлас на сенките
 Shadow softness	Мекота на сянката
 Shadows	Сенки
@@ -767,7 +772,9 @@ Sound file	Звуков файл
 Source code	Изходен код
 SpecificBone	SpecificBone
 Speed	Скорост
+Speed ahead	Скорост напред
 Speed over the ground	Скорост по земята
+Speed to the right	Скорост надясно
 Speed upwards	Скорост нагоре
 Sphere	Сфера
 Sphere Surface	Повърхност на сфера
@@ -809,6 +816,7 @@ System	Система
 Tab to write it	Tab за писане
 Take a node out of the game	Извади възел от играта
 Take a property to a value over time	Промени свойство до стойност във времето
+Take it off the map	Махане от картата
 Tell whoever is connected	Уведоми всеки, който е свързан
 Text	Текст
 Texture	Текстура
@@ -907,6 +915,7 @@ Until ready	До готовност
 Untitled	Без име
 Untitled scene	Сцена без име
 Upright	Изправен
+Upwards	Вертикално
 Use Add node to start building your game.	Използвай „Добави възел“, за да започнеш да изграждаш играта си.
 User Data	Потребителски данни
 VCenter Wide	Централно вертикално широко

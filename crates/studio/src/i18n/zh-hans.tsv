@@ -30,6 +30,7 @@ ACES	ACES
 About {}	关于 {}
 Absolute	绝对
 Accessibility	无障碍
+Across	横向
 Action	动作
 Active	活动
 Add	添加
@@ -475,6 +476,7 @@ Main menu	主菜单
 Main scene	主场景
 Make Static	设为静态
 Make states from its animations	用动画创建状态
+Map of animations	动画图
 Margin	边距
 Mass	质量
 Material	材质
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	边缘夹紧镜像
 Mirror the scene	映照场景
 Mirrored Repeat	重复镜像
 Mix	混合
+Mix of {n}	{n} 个混合
 Mixed with	混合对象
 Moment (s)	时刻（秒）
 More properties	更多属性
@@ -611,6 +614,7 @@ Piece	部件
 Pieces	段数
 PinJoint	PinJoint
 Pixels	像素
+Place	位置
 Plane	平面
 Play	播放
 Play a sound	播放声音
@@ -732,6 +736,7 @@ Select a node to write its script	选择一个节点以编写其脚本
 Select a node, put the playhead on a moment and press Add key	选择一个节点，将播放头移动到某个时刻，然后按“添加关键帧”
 Self	自身
 Send a value to the others, or to one	向其他人或某一人发送值
+Several, over two values	多个，按两个数值
 Shadow Atlas	阴影图集
 Shadow softness	阴影柔和度
 Shadows	阴影
@@ -767,7 +772,9 @@ Sound file	声音文件
 Source code	源代码
 SpecificBone	SpecificBone
 Speed	速度
+Speed ahead	向前速度
 Speed over the ground	地面速度
+Speed to the right	向右速度
 Speed upwards	向上速度
 Sphere	球体
 Sphere Surface	球面
@@ -809,6 +816,7 @@ System	系统
 Tab to write it	按 Tab 键开始输入
 Take a node out of the game	将节点移出游戏
 Take a property to a value over time	在一段时间内将属性变为某个值
+Take it off the map	从图中移除
 Tell whoever is connected	告知已连接的对象
 Text	文本
 Texture	纹理
@@ -907,6 +915,7 @@ Until ready	就绪前
 Untitled	未命名
 Untitled scene	未命名场景
 Upright	直立
+Upwards	纵向
 Use Add node to start building your game.	点击“添加节点”开始构建你的游戏。
 User Data	用户数据
 VCenter Wide	垂直居中，宽

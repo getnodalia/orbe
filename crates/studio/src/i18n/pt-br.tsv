@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Sobre {}
 Absolute	Absoluto
 Accessibility	Acessibilidade
+Across	Na horizontal
 Action	Ação
 Active	Ativo
 Add	Adicionar
@@ -475,6 +476,7 @@ Main menu	Menu principal
 Main scene	Cena principal
 Make Static	Tornar estático
 Make states from its animations	Criar estados com suas animações
+Map of animations	Mapa de animações
 Margin	Margem
 Mass	Massa
 Material	Material
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Espelho com fixação na borda
 Mirror the scene	Refletir a cena
 Mirrored Repeat	Repetição espelhada
 Mix	Mistura
+Mix of {n}	Mistura de {n}
 Mixed with	Misturada com
 Moment (s)	Momento (s)
 More properties	Mais propriedades
@@ -611,6 +614,7 @@ Piece	Peça
 Pieces	Pedaços
 PinJoint	PinJoint
 Pixels	Pixels
+Place	Lugar
 Plane	Plano
 Play	Tocar
 Play a sound	Tocar um som
@@ -732,6 +736,7 @@ Select a node to write its script	Selecione um nó para escrever o script dele
 Select a node, put the playhead on a moment and press Add key	Selecione um nó, posicione o cursor de reprodução em um momento e pressione Adicionar chave
 Self	Próprio
 Send a value to the others, or to one	Enviar um valor aos outros, ou a um
+Several, over two values	Várias, segundo dois valores
 Shadow Atlas	Atlas de sombras
 Shadow softness	Suavidade da sombra
 Shadows	Sombras
@@ -767,7 +772,9 @@ Sound file	Arquivo de som
 Source code	Código-fonte
 SpecificBone	SpecificBone
 Speed	Velocidade
+Speed ahead	Velocidade para a frente
 Speed over the ground	Velocidade no chão
+Speed to the right	Velocidade para a direita
 Speed upwards	Velocidade para cima
 Sphere	Esfera
 Sphere Surface	Superfície da esfera
@@ -809,6 +816,7 @@ System	Sistema
 Tab to write it	Tab para escrever
 Take a node out of the game	Tirar um nó do jogo
 Take a property to a value over time	Levar uma propriedade a um valor ao longo do tempo
+Take it off the map	Tirar do mapa
 Tell whoever is connected	Avisar quem estiver conectado
 Text	Texto
 Texture	Textura
@@ -907,6 +915,7 @@ Until ready	Até estar pronto
 Untitled	Sem título
 Untitled scene	Cena sem título
 Upright	Vertical
+Upwards	Na vertical
 Use Add node to start building your game.	Use Adicionar nó para começar a criar seu jogo.
 User Data	Dados do usuário
 VCenter Wide	Centro largo vertical

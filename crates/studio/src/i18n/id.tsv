@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Tentang {}
 Absolute	Absolut
 Accessibility	Aksesibilitas
+Across	Mendatar
 Action	Aksi
 Active	Aktif
 Add	Tambah
@@ -475,6 +476,7 @@ Main menu	Menu utama
 Main scene	Adegan utama
 Make Static	Jadikan statis
 Make states from its animations	Buat status dari animasinya
+Map of animations	Peta animasi
 Margin	Margin
 Mass	Massa
 Material	Bahan
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Cermin Jepit ke tepi
 Mirror the scene	Pantulkan adegan
 Mirrored Repeat	Ulang cermin
 Mix	Campur
+Mix of {n}	Campuran {n}
 Mixed with	Dicampur dengan
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
@@ -611,6 +614,7 @@ Piece	Keping
 Pieces	Potongan
 PinJoint	PinJoint
 Pixels	Piksel
+Place	Tempat
 Plane	Bidang
 Play	Putar
 Play a sound	Putar suara
@@ -732,6 +736,7 @@ Select a node to write its script	Pilih node untuk menulis skripnya
 Select a node, put the playhead on a moment and press Add key	Pilih node, letakkan playhead pada suatu momen, lalu tekan Tambah kunci
 Self	Diri sendiri
 Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
+Several, over two values	Beberapa, menurut dua nilai
 Shadow Atlas	Atlas bayangan
 Shadow softness	Kelembutan bayangan
 Shadows	Bayangan
@@ -767,7 +772,9 @@ Sound file	Berkas suara
 Source code	Kode sumber
 SpecificBone	SpecificBone
 Speed	Kecepatan
+Speed ahead	Kecepatan ke depan
 Speed over the ground	Kecepatan di tanah
+Speed to the right	Kecepatan ke kanan
 Speed upwards	Kecepatan ke atas
 Sphere	Bola
 Sphere Surface	Permukaan bola
@@ -809,6 +816,7 @@ System	Sistem
 Tab to write it	Tab untuk menulisnya
 Take a node out of the game	Keluarkan node dari game
 Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
+Take it off the map	Hapus dari peta
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
 Text	Teks
 Texture	Tekstur
@@ -907,6 +915,7 @@ Until ready	Sampai siap
 Untitled	Tanpa judul
 Untitled scene	Adegan tanpa judul
 Upright	Tegak
+Upwards	Tegak
 Use Add node to start building your game.	Gunakan Tambah node untuk mulai membangun game Anda.
 User Data	Data pengguna
 VCenter Wide	Tengah vertikal lebar

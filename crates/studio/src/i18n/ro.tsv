@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Despre {}
 Absolute	Absolut
 Accessibility	Accesibilitate
+Across	Pe orizontală
 Action	Acțiune
 Active	Activ
 Add	Adaugă
@@ -475,6 +476,7 @@ Main menu	Meniu principal
 Main scene	Scenă principală
 Make Static	Fă static
 Make states from its animations	Creează stări din animații
+Map of animations	Harta animațiilor
 Margin	Margine
 Mass	Masă
 Material	Material
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Oglindă cu fixare la margine
 Mirror the scene	Reflectă scena
 Mirrored Repeat	Oglindă repetată
 Mix	Amestecă
+Mix of {n}	Amestec de {n}
 Mixed with	Amestecată cu
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
@@ -611,6 +614,7 @@ Piece	Piesă
 Pieces	Bucăți
 PinJoint	PinJoint
 Pixels	Pixeli
+Place	Loc
 Plane	Plan
 Play	Redă
 Play a sound	Redă un sunet
@@ -732,6 +736,7 @@ Select a node to write its script	Selectează un nod pentru a-i scrie scriptul
 Select a node, put the playhead on a moment and press Add key	Selectează un nod, pune capul de redare pe un moment și apasă Adaugă cheie
 Self	Propriul
 Send a value to the others, or to one	Trimite o valoare celorlalți sau unuia
+Several, over two values	Mai multe, după două valori
 Shadow Atlas	Atlas de umbre
 Shadow softness	Finețea umbrei
 Shadows	Umbre
@@ -767,7 +772,9 @@ Sound file	Fișier audio
 Source code	Cod sursă
 SpecificBone	SpecificBone
 Speed	Viteză
+Speed ahead	Viteză înainte
 Speed over the ground	Viteză pe sol
+Speed to the right	Viteză spre dreapta
 Speed upwards	Viteză în sus
 Sphere	Sferă
 Sphere Surface	Suprafață sferică
@@ -809,6 +816,7 @@ System	Sistem
 Tab to write it	Apasă Tab pentru a scrie
 Take a node out of the game	Scoate un nod din joc
 Take a property to a value over time	Duce o proprietate la o valoare în timp
+Take it off the map	Scoate de pe hartă
 Tell whoever is connected	Spune celui conectat
 Text	Text
 Texture	Textură
@@ -907,6 +915,7 @@ Until ready	Până este gata
 Untitled	Fără titlu
 Untitled scene	Scenă fără titlu
 Upright	Drept
+Upwards	Pe verticală
 Use Add node to start building your game.	Folosește Adaugă nod ca să începi să construiești jocul.
 User Data	Date utilizator
 VCenter Wide	Centrat vertical, lat

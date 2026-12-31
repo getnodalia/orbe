@@ -98,7 +98,9 @@ pub use sound::{SoundRequest, MAX_PENDING};
 use space::{kind_in, Physics, Space};
 use spawning::{listeners, Orders, Scenes};
 pub use spawning::{SceneLoader, MAX_GAME_NODES, MAX_MESSAGES};
-pub use states::{Ask, Change, State, States, Test, GIVEN, MAX_STATES, STATE, STATES};
+pub use states::{
+    state_value, Ask, Change, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE, STATES,
+};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 use timers::Timers;

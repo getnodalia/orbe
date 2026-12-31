@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Про {}
 Absolute	Абсолютний
 Accessibility	Доступність
+Across	По горизонталі
 Action	Дія
 Active	Активний
 Add	Додати
@@ -475,6 +476,7 @@ Main menu	Головне меню
 Main scene	Головна сцена
 Make Static	Зробити статичним
 Make states from its animations	Створити стани з анімацій
+Map of animations	Карта анімацій
 Margin	Відступ
 Mass	Маса
 Material	Матеріал
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Дзеркало з затисканням до краю
 Mirror the scene	Відбивати сцену
 Mirrored Repeat	Дзеркало з повторенням
 Mix	Змішати
+Mix of {n}	Суміш із {n}
 Mixed with	Змішана з
 Moment (s)	Момент (с)
 More properties	Більше властивостей
@@ -611,6 +614,7 @@ Piece	Деталь
 Pieces	Частини
 PinJoint	PinJoint
 Pixels	Пікселі
+Place	Місце
 Plane	Площина
 Play	Відтворити
 Play a sound	Відтворити звук
@@ -732,6 +736,7 @@ Select a node to write its script	Оберіть вузол, щоб написа
 Select a node, put the playhead on a moment and press Add key	Оберіть вузол, поставте позицію відтворення на момент і натисніть «Додати ключ»
 Self	Сам
 Send a value to the others, or to one	Надіслати значення іншим або одному
+Several, over two values	Кілька, за двома значеннями
 Shadow Atlas	Атлас тіней
 Shadow softness	М’якість тіні
 Shadows	Тіні
@@ -767,7 +772,9 @@ Sound file	Звуковий файл
 Source code	Вихідний код
 SpecificBone	SpecificBone
 Speed	Швидкість
+Speed ahead	Швидкість уперед
 Speed over the ground	Швидкість по землі
+Speed to the right	Швидкість праворуч
 Speed upwards	Швидкість угору
 Sphere	Сфера
 Sphere Surface	Поверхня сфери
@@ -809,6 +816,7 @@ System	Система
 Tab to write it	Табуляція, щоб писати
 Take a node out of the game	Вилучити вузол із гри
 Take a property to a value over time	Поступово довести властивість до значення
+Take it off the map	Прибрати з карти
 Tell whoever is connected	Повідомити підключеному
 Text	Текст
 Texture	Текстура
@@ -907,6 +915,7 @@ Until ready	Доки не буде готово
 Untitled	Без назви
 Untitled scene	Сцена без назви
 Upright	Прямо
+Upwards	По вертикалі
 Use Add node to start building your game.	Щоб почати створювати гру, скористайтеся «Додати вузол».
 User Data	Користувацькі дані
 VCenter Wide	По центру вертикально, широко

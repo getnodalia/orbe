@@ -30,6 +30,7 @@ ACES	ACES
 About {}	{}-ს შესახებ
 Absolute	აბსოლუტური
 Accessibility	ხელმისაწვდომობა
+Across	ჰორიზონტალურად
 Action	მოქმედება
 Active	აქტიური
 Add	დამატება
@@ -475,6 +476,7 @@ Main menu	მთავარი მენიუ
 Main scene	მთავარი სცენა
 Make Static	სტატიკურად გადაკეთება
 Make states from its animations	მდგომარეობების შექმნა ანიმაციებიდან
+Map of animations	ანიმაციების რუკა
 Margin	ველი
 Mass	მასა
 Material	მასალა
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	სარკისებური კიდეზე შე
 Mirror the scene	სცენის არეკვლა
 Mirrored Repeat	სარკისებური გამეორება
 Mix	შერევა
+Mix of {n}	{n}-ის ნაზავი
 Mixed with	შერეულია
 Moment (s)	მომენტი (წმ)
 More properties	მეტი თვისება
@@ -611,6 +614,7 @@ Piece	ნაწილი
 Pieces	ნაწილები
 PinJoint	PinJoint
 Pixels	პიქსელები
+Place	ადგილი
 Plane	სიბრტყე
 Play	დაკვრა
 Play a sound	ხმის დაკვრა
@@ -732,6 +736,7 @@ Select a node to write its script	აირჩიეთ კვანძი მ�
 Select a node, put the playhead on a moment and press Add key	აირჩიეთ კვანძი, დააყენეთ დაკვრის ხაზი მომენტზე და დააჭირეთ გასაღების დამატებას
 Self	საკუთარი თავი
 Send a value to the others, or to one	გაუგზავნე მნიშვნელობა სხვებს ან ერთს
+Several, over two values	რამდენიმე, ორი მნიშვნელობით
 Shadow Atlas	ჩრდილების ატლასი
 Shadow softness	ჩრდილის სირბილე
 Shadows	ჩრდილები
@@ -767,7 +772,9 @@ Sound file	ხმის ფაილი
 Source code	საწყისი კოდი
 SpecificBone	SpecificBone
 Speed	სიჩქარე
+Speed ahead	სიჩქარე წინ
 Speed over the ground	სიჩქარე მიწაზე
+Speed to the right	სიჩქარე მარჯვნივ
 Speed upwards	სიჩქარე ზევით
 Sphere	სფერო
 Sphere Surface	სფეროს ზედაპირი
@@ -809,6 +816,7 @@ System	სისტემა
 Tab to write it	Tab დასაწერად
 Take a node out of the game	კვანძის თამაშიდან ამოღება
 Take a property to a value over time	თვისების მნიშვნელობამდე დროში შეცვლა
+Take it off the map	რუკიდან მოხსნა
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
 Text	ტექსტი
 Texture	ტექსტურა
@@ -907,6 +915,7 @@ Until ready	მზადყოფნამდე
 Untitled	უსათაურო
 Untitled scene	უსათაურო სცენა
 Upright	ვერტიკალური
+Upwards	ვერტიკალურად
 Use Add node to start building your game.	დაიწყეთ თქვენი თამაშის აწყობა „კვანძის დამატების“ გამოყენებით.
 User Data	მომხმარებლის მონაცემები
 VCenter Wide	ვერტიკალურად ცენტრში, განიერი

@@ -30,6 +30,7 @@ ACES	ACES
 About {}	{}について
 Absolute	絶対
 Accessibility	アクセシビリティ
+Across	横方向
 Action	アクション
 Active	有効
 Add	追加
@@ -475,6 +476,7 @@ Main menu	メインメニュー
 Main scene	メインシーン
 Make Static	静的にする
 Make states from its animations	アニメーションから状態を作る
+Map of animations	アニメーションのマップ
 Margin	余白
 Mass	質量
 Material	マテリアル
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	ミラー（端で固定）
 Mirror the scene	シーンを映す
 Mirrored Repeat	ミラーリピート
 Mix	ミックス
+Mix of {n}	{n}個の混合
 Mixed with	混ぜる相手
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
@@ -611,6 +614,7 @@ Piece	ピース
 Pieces	分割数
 PinJoint	PinJoint
 Pixels	ピクセル
+Place	位置
 Plane	平面
 Play	再生
 Play a sound	サウンドを再生
@@ -732,6 +736,7 @@ Select a node to write its script	スクリプトを書くノードを選択
 Select a node, put the playhead on a moment and press Add key	ノードを選び、再生ヘッドを時点に合わせて「キーを追加」を押す
 Self	自身
 Send a value to the others, or to one	他の全員または一人に値を送る
+Several, over two values	2つの値で複数を混合
 Shadow Atlas	影アトラス
 Shadow softness	影の柔らかさ
 Shadows	影
@@ -767,7 +772,9 @@ Sound file	サウンドファイル
 Source code	ソースコード
 SpecificBone	SpecificBone
 Speed	速度
+Speed ahead	前方への速度
 Speed over the ground	地面での速さ
+Speed to the right	右への速度
 Speed upwards	上向きの速さ
 Sphere	球
 Sphere Surface	球面
@@ -809,6 +816,7 @@ System	システム
 Tab to write it	Tabキーで記述
 Take a node out of the game	ゲームからノードを取り除く
 Take a property to a value over time	時間をかけてプロパティを値まで変化させる
+Take it off the map	マップから外す
 Tell whoever is connected	接続先に通知
 Text	テキスト
 Texture	テクスチャ
@@ -907,6 +915,7 @@ Until ready	準備ができるまで
 Untitled	無題
 Untitled scene	無題のシーン
 Upright	直立
+Upwards	縦方向
 Use Add node to start building your game.	「ノードを追加」を使ってゲームの作成を始めましょう。
 User Data	ユーザーデータ
 VCenter Wide	垂直中央（幅いっぱい）

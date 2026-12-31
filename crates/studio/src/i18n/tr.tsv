@@ -30,6 +30,7 @@ ACES	ACES
 About {}	{} hakkında
 Absolute	Mutlak
 Accessibility	Erişilebilirlik
+Across	Yatay
 Action	Eylem
 Active	Etkin
 Add	Ekle
@@ -475,6 +476,7 @@ Main menu	Ana menü
 Main scene	Ana sahne
 Make Static	Statik yap
 Make states from its animations	Animasyonlarından durum oluştur
+Map of animations	Animasyon haritası
 Margin	Kenar boşluğu
 Mass	Kütle
 Material	Malzeme
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Kenarda kıstırılmış ayna
 Mirror the scene	Sahneyi yansıt
 Mirrored Repeat	Tekrarlanan ayna
 Mix	Karıştır
+Mix of {n}	{n} karışımı
 Mixed with	Karıştırılan
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
@@ -611,6 +614,7 @@ Piece	Parça
 Pieces	Parçalar
 PinJoint	PinJoint
 Pixels	Piksel
+Place	Yer
 Plane	Düzlem
 Play	Oynat
 Play a sound	Bir ses çal
@@ -732,6 +736,7 @@ Select a node to write its script	Betiğini yazmak için bir düğüm seçin
 Select a node, put the playhead on a moment and press Add key	Bir düğüm seçin, oynatma imlecini bir ana getirin ve Anahtar ekle'ye basın
 Self	Kendisi
 Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
+Several, over two values	Birkaç tane, iki değere göre
 Shadow Atlas	Gölge Atlası
 Shadow softness	Gölge yumuşaklığı
 Shadows	Gölgeler
@@ -767,7 +772,9 @@ Sound file	Ses dosyası
 Source code	Kaynak kodu
 SpecificBone	SpecificBone
 Speed	Hız
+Speed ahead	İleri hız
 Speed over the ground	Yerdeki hız
+Speed to the right	Sağa hız
 Speed upwards	Yukarı hız
 Sphere	Küre
 Sphere Surface	Küre yüzeyi
@@ -809,6 +816,7 @@ System	Sistem
 Tab to write it	Yazmak için Tab
 Take a node out of the game	Bir düğümü oyundan çıkar
 Take a property to a value over time	Bir özelliği zaman içinde bir değere getir
+Take it off the map	Haritadan çıkar
 Tell whoever is connected	Bağlı olana söyle
 Text	Metin
 Texture	Doku
@@ -907,6 +915,7 @@ Until ready	Hazır olana kadar
 Untitled	Adsız
 Untitled scene	Adsız sahne
 Upright	Dik
+Upwards	Dikey
 Use Add node to start building your game.	Oyununuzu oluşturmaya başlamak için Düğüm ekle'yi kullanın.
 User Data	Kullanıcı verisi
 VCenter Wide	Dikeyde ortada, geniş

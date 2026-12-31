@@ -3,6 +3,7 @@
 //! them, and beside them what the picked one says. While the game runs, the box the model is in
 //! lights up.
 
+use super::mixpad::{lay_out, Pad};
 use super::{Action, Studio};
 use crate::glyph;
 use crate::i18n::tr;
@@ -12,7 +13,7 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::{color, control_fills};
 use orbe_core::{Handle, Variant};
 use orbe_editor::Editor;
-use orbe_runtime::{Ask, Change, State, States, Test, GIVEN, STATE, STATES};
+use orbe_runtime::{state_value, Ask, Change, State, States, Test, GIVEN, STATE, STATES};
 use orbe_scene::{Node, SceneTree};
 
 const BOX: egui::Vec2 = vec2(138.0, 44.0);
@@ -45,6 +46,9 @@ pub(crate) struct Panel {
     drawing: Option<String>,
     /// A name being typed, for the state or for the value of a condition.
     typing: Option<(Id, String)>,
+    /// The map of a state that mixes over two values, and the state it is of.
+    pub(super) pad: Pad,
+    pad_of: String,
 }
 
 /// Whether `h` is a mesh, which may show a model.
@@ -106,10 +110,27 @@ impl Panel {
             _ => None,
         }
     }
+
+    /// The values the cross of the map of `model` has been put at, for the view to show it so.
+    pub(crate) fn lean(&self, tree: &SceneTree) -> Vec<(String, f64)> {
+        let space = self.shown().and_then(|name| {
+            let states = States::of(tree, self.model?)?;
+            states.states.get(name)?.space.clone()
+        });
+        let Some(space) = space else {
+            return Vec::new();
+        };
+        let probe = self
+            .pad
+            .probe
+            .filter(|_| Some(self.pad_of.as_str()) == self.shown());
+        let at = probe.unwrap_or(space.home);
+        vec![(space.across, f64::from(at.x)), (space.up, f64::from(at.y))]
+    }
 }
 
 /// What an animation is for, by its name in English or Spanish.
-fn role(clip: &str) -> Option<&'static str> {
+pub(super) fn role(clip: &str) -> Option<&'static str> {
     let name = clip.to_lowercase();
     let is = |words: &[&str]| words.iter().any(|w| name.contains(w));
     if is(&["idle", "stand", "reposo", "quiet", "parado"]) {
@@ -196,9 +217,11 @@ fn free_name(states: &States) -> String {
 }
 
 /// The name of a value as the panel shows it.
-fn value_name(value: &str) -> String {
+pub(super) fn value_name(value: &str) -> String {
     match value {
         "ground_speed" => tr("Speed over the ground"),
+        "forward_speed" => tr("Speed ahead"),
+        "side_speed" => tr("Speed to the right"),
         "rise_speed" => tr("Speed upwards"),
         "on_floor" => tr("On the floor"),
         other => other.to_string(),
@@ -260,7 +283,7 @@ fn arrow(ui: &Ui, (a, b): (Pos2, Pos2), ink: egui::Color32, width: f32) {
 }
 
 /// A row of the side: a label and room for its field.
-fn row(ui: &mut Ui, look: &Look, label: &str) -> Rect {
+pub(super) fn row(ui: &mut Ui, look: &Look, label: &str) -> Rect {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::hover());
     let words = Rect::from_min_size(rect.min, vec2(LABEL - 6.0, ROW));
     ui.painter().with_clip_rect(words).text(
@@ -274,7 +297,7 @@ fn row(ui: &mut Ui, look: &Look, label: &str) -> Rect {
 }
 
 /// A number dragged or typed in `rect`. Says whether it changed, and whether that is over.
-fn number(
+pub(super) fn number(
     ui: &mut Ui,
     look: &Look,
     value: &mut f64,
@@ -286,14 +309,14 @@ fn number(
 
 /// What the side did to the states.
 #[derive(Default)]
-struct Did {
-    changed: bool,
-    dragging: bool,
-    ended: bool,
+pub(super) struct Did {
+    pub(super) changed: bool,
+    pub(super) dragging: bool,
+    pub(super) ended: bool,
 }
 
 impl Did {
-    fn number(&mut self, (changed, ended): (bool, bool)) {
+    pub(super) fn number(&mut self, (changed, ended): (bool, bool)) {
         self.changed |= changed;
         self.dragging |= changed;
         self.ended |= ended;
@@ -318,18 +341,28 @@ impl Studio {
         let before = States::of(tree, model);
         let mut states = before.clone().unwrap_or_default();
         // The state the running game has it in.
-        let now = self.play.as_ref().and_then(|play| {
+        let running = self.play.as_ref().and_then(|play| {
             let running = play.tree();
-            let there = running.find(running.root(), &tree.path_of(model)?)?;
-            match running.property(there, STATE) {
-                Some(Variant::Str(name)) => Some(name.clone()),
-                _ => None,
-            }
+            Some((
+                running,
+                running.find(running.root(), &tree.path_of(model)?)?,
+            ))
+        });
+        let live = self.states.shown().and_then(|name| {
+            let (running, there) = running?;
+            let space = states.states.get(name)?.space.as_ref()?;
+            let of = |value: &str| state_value(running, there, value) as f32;
+            Some(orbe_math::Vec2::new(of(&space.across), of(&space.up)))
+        });
+        let now = running.and_then(|(running, there)| match running.property(there, STATE) {
+            Some(Variant::Str(name)) => Some(name.clone()),
+            _ => None,
         });
         let name = tree
             .node(model)
             .map(|n| n.name().to_string())
             .unwrap_or_default();
+        self.states.pad.live = live;
         let mut did = Did::default();
         ui.horizontal(|ui| {
             ui.label(
@@ -566,6 +599,9 @@ impl Studio {
                 let starts = first.as_deref() == Some(name.as_str());
                 let left = rect.left() + if starts { 28.0 } else { 12.0 };
                 let plays = states.states.get(name).map_or_else(String::new, |s| {
+                    if let Some(n) = s.space.as_ref().map(|s| s.points.len() + 1) {
+                        return tr("Mix of {n}").replace("{n}", &n.to_string());
+                    }
                     match (s.clip.as_str(), s.mix.as_str()) {
                         ("", _) => tr("No animation"),
                         (clip, "") if clip == name => String::new(),
@@ -730,10 +766,13 @@ impl Studio {
             return;
         };
         let rows: Vec<(String, String)> = clips.iter().map(|c| (c.clone(), c.clone())).collect();
-        let at = row(ui, look, &tr("Animation"));
-        if let Some(clip) = pick_one(ui, look, &rows, &state.clip, at, id.with("clip")) {
-            state.clip = clip;
-            did.changed = true;
+        // With a map, the animation is that of the dot that is picked.
+        if state.space.is_none() {
+            let at = row(ui, look, &tr("Animation"));
+            if let Some(clip) = pick_one(ui, look, &rows, &state.clip, at, id.with("clip")) {
+                state.clip = clip;
+                did.changed = true;
+            }
         }
         let at = row(ui, look, &tr("Repeats"));
         did.changed |= toggle(ui, look, &mut state.repeats, at, id.with("loop"));
@@ -746,15 +785,42 @@ impl Studio {
             ((-100.0, 100.0), 0.01),
         ));
         let mut others = vec![(String::new(), tr("None"))];
+        // No animation is called this.
+        const SEVERAL: &str = "\n";
+        others.push((SEVERAL.to_string(), tr("Several, over two values")));
         others.extend(rows);
         let at = row(ui, look, &tr("Mixed with"));
-        if let Some(mix) = pick_one(ui, look, &others, &state.mix, at, id.with("mix")) {
+        let mix = if state.space.is_some() {
+            SEVERAL
+        } else {
+            &state.mix
+        };
+        let mix = pick_one(ui, look, &others, mix, at, id.with("mix"));
+        if mix.as_deref() == Some(SEVERAL) {
+            if state.space.is_none() {
+                state.space = Some(lay_out(&state.clip, clips));
+                state.mix.clear();
+                did.changed = true;
+            }
+        } else if let Some(mix) = mix {
+            state.space = None;
             if state.mix_by.is_empty() {
                 state.mix_by = "ground_speed".to_string();
                 (state.mix_from, state.mix_to) = (1.5, 5.0);
             }
             state.mix = mix;
             did.changed = true;
+        }
+        if self.states.pad_of != name {
+            self.states.pad = Pad {
+                live: self.states.pad.live,
+                ..Pad::default()
+            };
+            self.states.pad_of = name.to_string();
+        }
+        if let Some(space) = &mut state.space {
+            let own = &mut state.clip;
+            self.mix_side(ui, look, id.with("map"), (own, space), clips, did);
         }
         if !state.mix.is_empty() {
             let at = row(ui, look, &tr("By"));
@@ -821,7 +887,7 @@ impl Studio {
     }
 
     /// The value something goes by: one of those a character has, or the name of any other.
-    fn value_field(
+    pub(super) fn value_field(
         &mut self,
         ui: &mut Ui,
         look: &Look,
@@ -889,7 +955,7 @@ impl Studio {
             if let Some(v) = self.value_field(ui, look, id.with("value"), &test.value, value) {
                 // What a floor or a speed is asked is not the same.
                 test.is = match v.as_str() {
-                    "ground_speed" | "rise_speed" => Ask::Over,
+                    "ground_speed" | "forward_speed" | "side_speed" | "rise_speed" => Ask::Over,
                     _ => Ask::On,
                 };
                 test.value = v;

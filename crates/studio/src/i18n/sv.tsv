@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tillgänglighet
+Across	Vågrätt
 Action	Åtgärd
 Active	Aktiv
 Add	Lägg till
@@ -475,6 +476,7 @@ Main menu	Huvudmeny
 Main scene	Huvudscen
 Make Static	Gör statisk
 Make states from its animations	Skapa tillstånd av animationerna
+Map of animations	Karta över animationer
 Margin	Marginal
 Mass	Massa
 Material	Material
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Spegel med kant-klämning
 Mirror the scene	Spegla scenen
 Mirrored Repeat	Spegel med upprepning
 Mix	Blanda
+Mix of {n}	Blandning av {n}
 Mixed with	Blandad med
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
@@ -611,6 +614,7 @@ Piece	Bit
 Pieces	Bitar
 PinJoint	PinJoint
 Pixels	Pixlar
+Place	Plats
 Plane	Plan
 Play	Spela
 Play a sound	Spela upp ett ljud
@@ -732,6 +736,7 @@ Select a node to write its script	Välj en nod för att skriva dess skript
 Select a node, put the playhead on a moment and press Add key	Välj en nod, placera uppspelningshuvudet på ett ögonblick och tryck på Lägg till nyckel
 Self	Själv
 Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
+Several, over two values	Flera, efter två värden
 Shadow Atlas	Skuggatlas
 Shadow softness	Skuggans mjukhet
 Shadows	Skuggor
@@ -767,7 +772,9 @@ Sound file	Ljudfil
 Source code	Källkod
 SpecificBone	SpecificBone
 Speed	Hastighet
+Speed ahead	Fart framåt
 Speed over the ground	Fart längs marken
+Speed to the right	Fart åt höger
 Speed upwards	Fart uppåt
 Sphere	Sfär
 Sphere Surface	Sfärisk yta
@@ -809,6 +816,7 @@ System	System
 Tab to write it	Tabb för att skriva den
 Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
+Take it off the map	Ta bort från kartan
 Tell whoever is connected	Berätta för den som är ansluten
 Text	Text
 Texture	Textur
@@ -907,6 +915,7 @@ Until ready	Tills klar
 Untitled	Namnlös
 Untitled scene	Namnlös scen
 Upright	Upprätt
+Upwards	Lodrätt
 Use Add node to start building your game.	Använd Lägg till nod för att börja bygga ditt spel.
 User Data	Användardata
 VCenter Wide	Mitten vertikalt, bred

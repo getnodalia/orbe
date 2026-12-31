@@ -21,6 +21,9 @@ const SHORTEST_WAIT: Duration = Duration::from_millis(16);
 /// Longest wait before what happens once happens again, in the emitter's seconds.
 const REST: f64 = 0.5;
 
+/// The node whose animations are shown, the state it is in and what values it is taken to have.
+pub type Shown<'a> = (Option<Handle<Node>>, Option<&'a str>, &'a [(String, f64)]);
+
 /// The emitters of the open scene and the picked model, running.
 pub struct Live {
     /// Whether time passes for them.
@@ -102,13 +105,13 @@ fn rested(tree: &SceneTree, h: Handle<Node>) -> bool {
 impl Live {
     /// The scene at this moment, `now` in seconds, or `None` when nothing in it runs. `tree` is the
     /// scene as of `of`: when that changes the emitters go on from where they were.
-    /// `picked` is the node whose animations play, in that state when it has any, with the lengths
-    /// `clips` gives.
+    /// `picked` is the node whose animations play, in that state when it has any, as if the values
+    /// `lean` names were what it says, with the lengths `clips` gives.
     pub fn at(
         &mut self,
         tree: &SceneTree,
         of: (u64, u64),
-        (picked, state): (Option<Handle<Node>>, Option<&str>),
+        (picked, state, lean): Shown<'_>,
         clips: &dyn Fn() -> ClipLengths,
         now: f64,
     ) -> Option<Rc<SceneTree>> {
@@ -143,6 +146,9 @@ impl Live {
                 orbe_particles::advance(copy, *h, dt, &world);
             }
             if let Some(h) = self.model {
+                for (value, now) in lean {
+                    let _ = copy.set_property(h, value, Variant::Float(*now));
+                }
                 // While editing, what an animation carries along walks on the spot.
                 let clips = ModelClips::from(clips());
                 let (ended, over) = orbe_runtime::advance_model(copy, h, dt, &clips);
@@ -256,7 +262,7 @@ mod tests {
     }
 
     fn at(live: &mut Live, t: &SceneTree, of: (u64, u64), now: f64) -> Option<Rc<SceneTree>> {
-        live.at(t, of, (None, None), &ClipLengths::new, now)
+        live.at(t, of, (None, None, &[]), &ClipLengths::new, now)
     }
 
     #[test]
@@ -270,7 +276,7 @@ mod tests {
         let mut live = Live::default();
         let mut plays = |state: Option<&str>, now: f64| {
             let shown = live
-                .at(&t, (1, 0), (Some(h), state), &ClipLengths::new, now)
+                .at(&t, (1, 0), (Some(h), state, &[]), &ClipLengths::new, now)
                 .unwrap();
             shown.property(h, "model_animation").cloned()
         };
@@ -299,11 +305,15 @@ mod tests {
             [("hero.glb".to_string(), lengths.into())].into()
         };
         let mut live = Live::default();
-        assert!(live.at(&t, (1, 0), (None, None), &clips, 0.0).is_none());
+        assert!(live
+            .at(&t, (1, 0), (None, None, &[]), &clips, 0.0)
+            .is_none());
         let mut seen = Vec::new();
         for i in 0..5 {
             let now = f64::from(i) * 0.1;
-            let now = live.at(&t, (1, 0), (Some(h), None), &clips, now).unwrap();
+            let now = live
+                .at(&t, (1, 0), (Some(h), None, &[]), &clips, now)
+                .unwrap();
             let read = |key: &str| match now.property(h, key) {
                 Some(Variant::Float(f)) => (f * 100.0).round() as i32,
                 _ => 0,
@@ -313,7 +323,9 @@ mod tests {
         }
         assert_eq!(seen, [(0, 0), (10, 10), (20, 0), (0, 10), (10, 0)]);
         // An edit goes on from there.
-        let now = live.at(&t, (2, 0), (Some(h), None), &clips, 0.5).unwrap();
+        let now = live
+            .at(&t, (2, 0), (Some(h), None, &[]), &clips, 0.5)
+            .unwrap();
         let time = |t: &SceneTree| match t.property(h, "model_time") {
             Some(Variant::Float(f)) => *f,
             _ => 0.0,
@@ -324,9 +336,13 @@ mod tests {
         live.running = false;
         t.set_property(h, "model_time", Variant::Float(0.05))
             .unwrap();
-        let now = live.at(&t, (3, 0), (Some(h), None), &clips, 0.6).unwrap();
+        let now = live
+            .at(&t, (3, 0), (Some(h), None, &[]), &clips, 0.6)
+            .unwrap();
         assert_eq!(time(&now), 0.05);
-        assert!(live.at(&t, (3, 0), (None, None), &clips, 0.7).is_none());
+        assert!(live
+            .at(&t, (3, 0), (None, None, &[]), &clips, 0.7)
+            .is_none());
     }
 
     fn time(t: &SceneTree, h: Handle<Node>) -> f64 {

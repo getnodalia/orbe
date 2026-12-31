@@ -30,6 +30,7 @@ ACES	ACES
 About {}	À propos de {}
 Absolute	Absolu
 Accessibility	Accessibilité
+Across	Horizontal
 Action	Action
 Active	Actif
 Add	Ajouter
@@ -475,6 +476,7 @@ Main menu	Menu principal
 Main scene	Scène principale
 Make Static	Rendre statique
 Make states from its animations	Créer des états avec ses animations
+Map of animations	Carte des animations
 Margin	Marge
 Mass	Masse
 Material	Matériau
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Miroir, bord serré
 Mirror the scene	Refléter la scène
 Mirrored Repeat	Répétition en miroir
 Mix	Mélange
+Mix of {n}	Mélange de {n}
 Mixed with	Mélangée avec
 Moment (s)	Moment (s)
 More properties	Plus de propriétés
@@ -611,6 +614,7 @@ Piece	Pièce
 Pieces	Morceaux
 PinJoint	PinJoint
 Pixels	Pixels
+Place	Place
 Plane	Plan
 Play	Lecture
 Play a sound	Jouer un son
@@ -732,6 +736,7 @@ Select a node to write its script	Sélectionnez un nœud pour écrire son script
 Select a node, put the playhead on a moment and press Add key	Sélectionnez un nœud, placez la tête de lecture sur un instant et appuyez sur Ajouter une clé
 Self	Lui-même
 Send a value to the others, or to one	Envoyer une valeur aux autres, ou à un seul
+Several, over two values	Plusieurs, selon deux valeurs
 Shadow Atlas	Atlas d'ombres
 Shadow softness	Douceur de l’ombre
 Shadows	Ombres
@@ -767,7 +772,9 @@ Sound file	Fichier audio
 Source code	Code source
 SpecificBone	SpecificBone
 Speed	Vitesse
+Speed ahead	Vitesse vers l’avant
 Speed over the ground	Vitesse au sol
+Speed to the right	Vitesse vers la droite
 Speed upwards	Vitesse vers le haut
 Sphere	Sphère
 Sphere Surface	Surface de la sphère
@@ -809,6 +816,7 @@ System	Système
 Tab to write it	Tab pour l'écrire
 Take a node out of the game	Retirer un nœud du jeu
 Take a property to a value over time	Faire passer une propriété à une valeur au fil du temps
+Take it off the map	Retirer de la carte
 Tell whoever is connected	Prévenir tous les connectés
 Text	Texte
 Texture	Texture
@@ -907,6 +915,7 @@ Until ready	Jusqu'à ce qu'il soit prêt
 Untitled	Sans titre
 Untitled scene	Scène sans titre
 Upright	Debout
+Upwards	Vertical
 Use Add node to start building your game.	Utilisez Ajouter un nœud pour commencer à construire votre jeu.
 User Data	Données utilisateur
 VCenter Wide	Centré verticalement large

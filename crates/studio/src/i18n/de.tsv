@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Über {}
 Absolute	Absolut
 Accessibility	Barrierefreiheit
+Across	Waagerecht
 Action	Aktion
 Active	Aktiv
 Add	Hinzufügen
@@ -475,6 +476,7 @@ Main menu	Hauptmenü
 Main scene	Hauptszene
 Make Static	Statisch machen
 Make states from its animations	Zustände aus den Animationen erstellen
+Map of animations	Karte der Animationen
 Margin	Rand
 Mass	Masse
 Material	Material
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Spiegel, an Kante geklemmt
 Mirror the scene	Szene spiegeln
 Mirrored Repeat	Spiegel wiederholt
 Mix	Mischen
+Mix of {n}	Mischung aus {n}
 Mixed with	Gemischt mit
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
@@ -611,6 +614,7 @@ Piece	Teil
 Pieces	Teile
 PinJoint	PinJoint
 Pixels	Pixel
+Place	Ort
 Plane	Ebene
 Play	Abspielen
 Play a sound	Ton abspielen
@@ -732,6 +736,7 @@ Select a node to write its script	Wähle einen Knoten, um sein Skript zu schreib
 Select a node, put the playhead on a moment and press Add key	Wähle einen Knoten, setze den Abspielkopf auf einen Zeitpunkt und drücke Schlüssel hinzufügen
 Self	Selbst
 Send a value to the others, or to one	Einen Wert an die anderen oder an einen senden
+Several, over two values	Mehrere, nach zwei Werten
 Shadow Atlas	Schattenatlas
 Shadow softness	Weichheit des Schattens
 Shadows	Schatten
@@ -767,7 +772,9 @@ Sound file	Audiodatei
 Source code	Quellcode
 SpecificBone	SpecificBone
 Speed	Geschwindigkeit
+Speed ahead	Tempo vorwärts
 Speed over the ground	Tempo am Boden
+Speed to the right	Tempo nach rechts
 Speed upwards	Tempo nach oben
 Sphere	Kugel
 Sphere Surface	Kugeloberfläche
@@ -809,6 +816,7 @@ System	System
 Tab to write it	Tab zum Schreiben
 Take a node out of the game	Einen Knoten aus dem Spiel entfernen
 Take a property to a value over time	Eine Eigenschaft über die Zeit auf einen Wert bringen
+Take it off the map	Von der Karte nehmen
 Tell whoever is connected	Allen Verbundenen mitteilen
 Text	Text
 Texture	Textur
@@ -907,6 +915,7 @@ Until ready	Bis bereit
 Untitled	Unbenannt
 Untitled scene	Unbenannte Szene
 Upright	Aufrecht
+Upwards	Senkrecht
 Use Add node to start building your game.	Verwende Knoten hinzufügen, um dein Spiel zu bauen.
 User Data	Benutzerdaten
 VCenter Wide	Vertikal mittig breit

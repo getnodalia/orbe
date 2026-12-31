@@ -30,6 +30,7 @@ ACES	ACES
 About {}	О программе {}
 Absolute	Абсолютный
 Accessibility	Специальные возможности
+Across	По горизонтали
 Action	Действие
 Active	Активен
 Add	Добавить
@@ -475,6 +476,7 @@ Main menu	Главное меню
 Main scene	Главная сцена
 Make Static	Сделать статичным
 Make states from its animations	Создать состояния из анимаций
+Map of animations	Карта анимаций
 Margin	Отступ
 Mass	Масса
 Material	Материал
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Зеркало с обрезкой по краю
 Mirror the scene	Отражать сцену
 Mirrored Repeat	Зеркало с повтором
 Mix	Смешать
+Mix of {n}	Смесь из {n}
 Mixed with	Смешана с
 Moment (s)	Момент (с)
 More properties	Другие свойства
@@ -611,6 +614,7 @@ Piece	Деталь
 Pieces	Части
 PinJoint	PinJoint
 Pixels	Пиксели
+Place	Место
 Plane	Плоскость
 Play	Воспроизвести
 Play a sound	Воспроизвести звук
@@ -732,6 +736,7 @@ Select a node to write its script	Выберите узел, чтобы напи
 Select a node, put the playhead on a moment and press Add key	Выберите узел, поставьте курсор на момент и нажмите «Добавить ключ»
 Self	Сам
 Send a value to the others, or to one	Отправить значение остальным или одному
+Several, over two values	Несколько, по двум значениям
 Shadow Atlas	Атлас теней
 Shadow softness	Мягкость тени
 Shadows	Тени
@@ -767,7 +772,9 @@ Sound file	Звуковой файл
 Source code	Исходный код
 SpecificBone	SpecificBone
 Speed	Скорость
+Speed ahead	Скорость вперёд
 Speed over the ground	Скорость по земле
+Speed to the right	Скорость вправо
 Speed upwards	Скорость вверх
 Sphere	Сфера
 Sphere Surface	Поверхность сферы
@@ -809,6 +816,7 @@ System	Система
 Tab to write it	Нажмите Tab, чтобы написать
 Take a node out of the game	Вынести узел из игры
 Take a property to a value over time	Плавно изменить свойство до значения за время
+Take it off the map	Убрать с карты
 Tell whoever is connected	Сообщить подключённому
 Text	Текст
 Texture	Текстура
@@ -907,6 +915,7 @@ Until ready	До готовности
 Untitled	Без названия
 Untitled scene	Сцена без названия
 Upright	Прямо
+Upwards	По вертикали
 Use Add node to start building your game.	Используйте «Добавить узел», чтобы начать создавать игру.
 User Data	Пользовательские данные
 VCenter Wide	Широко по центру по вертикали

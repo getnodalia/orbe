@@ -30,6 +30,7 @@ ACES	ACES
 About {}	O programu {}
 Absolute	Apsolutno
 Accessibility	Pristupačnost
+Across	Vodoravno
 Action	Akcija
 Active	Aktivno
 Add	Dodaj
@@ -475,6 +476,7 @@ Main menu	Glavni meni
 Main scene	Glavna scena
 Make Static	Učini statičnim
 Make states from its animations	Napravi stanja od animacija
+Map of animations	Mapa animacija
 Margin	Margina
 Mass	Masa
 Material	Materijal
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Ogledalo pritisnuto do ivice
 Mirror the scene	Odraz scene
 Mirrored Repeat	Ponavljanje ogledalom
 Mix	Miješanje
+Mix of {n}	Mješavina od {n}
 Mixed with	Miješano sa
 Moment (s)	Moment (s)
 More properties	Više svojstava
@@ -611,6 +614,7 @@ Piece	Dio
 Pieces	Dijelovi
 PinJoint	PinJoint
 Pixels	Pikseli
+Place	Mjesto
 Plane	Ravan
 Play	Reprodukuj
 Play a sound	Reprodukuj zvuk
@@ -732,6 +736,7 @@ Select a node to write its script	Odaberi čvor za pisanje njegove skripte
 Select a node, put the playhead on a moment and press Add key	Odaberi čvor, postavi glavu reprodukcije na trenutak i pritisni Dodaj ključ
 Self	Sebe
 Send a value to the others, or to one	Pošalji vrijednost ostalima ili jednom
+Several, over two values	Više njih, po dvije vrijednosti
 Shadow Atlas	Atlas sjena
 Shadow softness	Mekoća sjene
 Shadows	Sjene
@@ -767,7 +772,9 @@ Sound file	Zvučna datoteka
 Source code	Izvorni kod
 SpecificBone	SpecificBone
 Speed	Brzina
+Speed ahead	Brzina naprijed
 Speed over the ground	Brzina po tlu
+Speed to the right	Brzina udesno
 Speed upwards	Brzina uvis
 Sphere	Sfera
 Sphere Surface	Površina sfere
@@ -809,6 +816,7 @@ System	Sistem
 Tab to write it	Tab za pisanje
 Take a node out of the game	Izvadi čvor iz igre
 Take a property to a value over time	Postepeno promijeni svojstvo do vrijednosti
+Take it off the map	Ukloni s mape
 Tell whoever is connected	Obavijesti sve koji su povezani
 Text	Tekst
 Texture	Tekstura
@@ -907,6 +915,7 @@ Until ready	Dok ne bude spremno
 Untitled	Bez naziva
 Untitled scene	Scena bez naziva
 Upright	Uspravno
+Upwards	Uspravno
 Use Add node to start building your game.	Koristi „Dodaj čvor” da počneš graditi svoju igru.
 User Data	Korisnički podaci
 VCenter Wide	Centrirano vertikalno široko

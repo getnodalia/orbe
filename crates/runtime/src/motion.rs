@@ -22,6 +22,7 @@
 //! | `model_playing` | Whether it moves, `true` by default |
 //! | `model_blend` | Seconds over which a newly named animation takes over from the last one, none by default |
 //! | `model_time` | Seconds into the animation, written by the runtime |
+//! | `model_mixes` | Several animations mixed in instead of one, a list of `[name, share]`; the model's own has what they leave of `1` |
 //! | `model_mix`, `model_mix_amount` | A second animation and how much of it shows (`0` to `1`), such as a run mixed into a walk by the speed; both keep in step, at a pace between theirs |
 //! | `model_over` | An animation on top of the others, such as a wave while it walks; emptied when one that does not repeat ends |
 //! | `model_over_from` | The bone it moves with all that hangs from it, the whole model when empty |
@@ -166,17 +167,80 @@ pub(crate) fn word(tree: &SceneTree, h: Handle<Node>, key: &str) -> String {
     }
 }
 
-/// How fast the clock of an animation of `length` seconds goes so that it and the one mixed into
-/// it, which is shown in step, take a time between both of theirs.
-fn mixed_pace(tree: &SceneTree, h: Handle<Node>, length: Option<f32>, clips: &ClipLengths) -> f64 {
-    let amount = number(tree, h, "model_mix_amount", 0.0).clamp(0.0, 1.0);
-    let other = length_of(tree, h, &word(tree, h, "model_mix"), clips);
-    match (length, other) {
-        (Some(one), Some(other)) if one > 0.0 && other > 0.0 => {
-            let (one, other) = (f64::from(one), f64::from(other));
-            one / (one + (other - one) * amount)
+/// Most animations that are mixed into another.
+pub(crate) const MAX_MIXES: usize = 64;
+
+/// The properties that say what is mixed in: a list, or one with its amount.
+type MixKeys = (&'static str, &'static str, &'static str);
+/// What is mixed into the animation of a model.
+const MIXED: MixKeys = ("model_mixes", "model_mix", "model_mix_amount");
+/// What was when it last moved.
+const MIXED_SHOWN: MixKeys = ("model_shown_mixes", "model_shown_mix", "model_shown_amount");
+/// What was mixed into the one it changes from.
+const MIXED_FROM: MixKeys = ("model_from_mixes", "model_from_mix", "model_from_amount");
+
+/// The animations mixed into the one of `h`, and how much of each shows. Together no more than all.
+fn mixes(tree: &SceneTree, h: Handle<Node>, (list, one, amount): MixKeys) -> Vec<(String, f64)> {
+    let mut out: Vec<(String, f64)> = match tree.property(h, list) {
+        Some(Variant::Array(all)) if !all.is_empty() => all
+            .iter()
+            .take(MAX_MIXES)
+            .filter_map(|v| match v {
+                Variant::Array(pair) => match pair.as_slice() {
+                    [Variant::Str(name), Variant::Float(share)] if share.is_finite() => {
+                        Some((name.clone(), share.clamp(0.0, 1.0)))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect(),
+        _ => {
+            let share = number(tree, h, amount, 0.0).clamp(0.0, 1.0);
+            vec![(word(tree, h, one), share)]
         }
-        _ => 1.0,
+    };
+    out.retain(|(_, share)| *share > 0.0);
+    let all: f64 = out.iter().map(|(_, share)| share).sum();
+    if all > 1.0 {
+        out.iter_mut().for_each(|(_, share)| *share /= all);
+    }
+    out
+}
+
+/// Has what is mixed in at `to` be what is at `from`.
+fn copy_mixes(tree: &mut SceneTree, h: Handle<Node>, from: MixKeys, to: MixKeys) {
+    let list = match tree.property(h, from.0) {
+        Some(Variant::Array(all)) => all.clone(),
+        _ => Vec::new(),
+    };
+    // The list is only there where something uses one.
+    if !list.is_empty() || tree.property(h, to.0).is_some() {
+        let _ = tree.set_property(h, to.0, Variant::Array(list));
+    }
+    let one = word(tree, h, from.1);
+    let amount = number(tree, h, from.2, 0.0);
+    let _ = tree.set_property(h, to.1, Variant::Str(one));
+    let _ = tree.set_property(h, to.2, Variant::Float(amount));
+}
+
+/// How fast the clock of an animation of `length` seconds goes so that it and those mixed into
+/// it, which are shown in step, take a time between those of all of them.
+fn mixed_pace(tree: &SceneTree, h: Handle<Node>, length: Option<f32>, clips: &ClipLengths) -> f64 {
+    let Some(one) = length.map(f64::from).filter(|l| *l > 0.0) else {
+        return 1.0;
+    };
+    let whole = mixes(tree, h, MIXED)
+        .iter()
+        .filter_map(|(name, share)| {
+            let other = f64::from(length_of(tree, h, name, clips)?);
+            (other > 0.0).then_some((other - one) * share)
+        })
+        .fold(one, |whole, more| whole + more);
+    if whole > 0.0 {
+        one / whole
+    } else {
+        1.0
     }
 }
 
@@ -272,23 +336,31 @@ fn stride(
     .filter(|s| s.way.is_finite() && s.turn.is_finite())
 }
 
-/// The same for an animation with another mixed into it, both in step.
+/// The same for an animation with others mixed into it, all in step.
 fn mixed_stride(
     tree: &SceneTree,
     h: Handle<Node>,
     clips: &ModelClips,
-    (name, mix, amount): (&str, &str, f64),
+    (name, mixes): (&str, &[(String, f64)]),
     (from, to): (f64, f64),
 ) -> Stride {
-    let one = stride(tree, h, clips, name, (from, to)).unwrap_or_default();
-    let length = |name| length_of(tree, h, name, &clips.lengths).map(f64::from);
-    match (length(name), length(mix)) {
-        (Some(a), Some(b)) if a > 0.0 && amount > 0.0 => {
-            let other = stride(tree, h, clips, mix, (from / a * b, to / a * b));
-            one.toward(other.unwrap_or_default(), amount)
-        }
-        _ => one,
+    let mut gone = stride(tree, h, clips, name, (from, to)).unwrap_or_default();
+    let length = |name: &str| length_of(tree, h, name, &clips.lengths).map(f64::from);
+    let Some(own) = length(name).filter(|l| *l > 0.0) else {
+        return gone;
+    };
+    let there: Vec<(&str, f64, f64)> = mixes
+        .iter()
+        .filter_map(|(name, share)| Some((name.as_str(), length(name)?, *share)))
+        .collect();
+    let mut so_far = 1.0 - there.iter().map(|(_, _, share)| share).sum::<f64>();
+    for (name, length, share) in there {
+        so_far = so_far.max(0.0) + share;
+        let moments = (from / own * length, to / own * length);
+        let other = stride(tree, h, clips, name, moments).unwrap_or_default();
+        gone = gone.toward(other, share / so_far);
     }
+    gone
 }
 
 /// How far what the model plays carries it in the `dt` seconds that take its clock to `time`, its
@@ -300,18 +372,16 @@ fn whole_stride(
     name: &str,
     (before, time, past): (f64, f64, f64),
 ) -> Stride {
-    let mix = word(tree, h, "model_mix");
-    let amount = number(tree, h, "model_mix_amount", 0.0);
-    let now = mixed_stride(tree, h, clips, (name, &mix, amount), (before, time));
+    let mixed = mixes(tree, h, MIXED);
+    let now = mixed_stride(tree, h, clips, (name, &mixed), (before, time));
     let fade = number(tree, h, "model_fade", 1.0);
     if fade >= 1.0 {
         return now;
     }
     let old = word(tree, h, "model_from");
-    let mix = word(tree, h, "model_from_mix");
-    let amount = number(tree, h, "model_from_amount", 0.0);
+    let mixed = mixes(tree, h, MIXED_FROM);
     let to = number(tree, h, "model_from_time", 0.0);
-    mixed_stride(tree, h, clips, (&old, &mix, amount), (to - past, to)).toward(now, fade)
+    mixed_stride(tree, h, clips, (&old, &mixed), (to - past, to)).toward(now, fade)
 }
 
 /// Moves a model along with its animation, unless it is the script of the body that holds it that
@@ -381,15 +451,17 @@ fn play_model(tree: &mut SceneTree, h: Handle<Node>, dt: f64, clips: &ModelClips
 }
 
 /// What the runtime writes on a model to keep the time of its animations.
-pub const MODEL_CLOCK: [&str; 13] = [
+pub const MODEL_CLOCK: [&str; 15] = [
     "model_time",
     "model_shown",
     "model_shown_time",
+    "model_shown_mixes",
     "model_shown_mix",
     "model_shown_amount",
     "model_fade",
     "model_from",
     "model_from_time",
+    "model_from_mixes",
     "model_from_mix",
     "model_from_amount",
     "model_over_time",
@@ -427,10 +499,7 @@ fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed
                 "model_from_time",
                 Variant::Float(number(tree, h, "model_shown_time", time)),
             );
-            let mix = word(tree, h, "model_shown_mix");
-            let amount = number(tree, h, "model_shown_amount", 0.0);
-            let _ = tree.set_property(h, "model_from_mix", Variant::Str(mix));
-            let _ = tree.set_property(h, "model_from_amount", Variant::Float(amount));
+            copy_mixes(tree, h, MIXED_SHOWN, MIXED_FROM);
             let _ = tree.set_property(h, "model_fade", Variant::Float(0.0));
         } else {
             let _ = tree.set_property(h, "model_fade", Variant::Float(1.0));
@@ -441,10 +510,7 @@ fn blend_clips(tree: &mut SceneTree, h: Handle<Node>, name: &str, dt: f64, speed
     }
     if blend > 0.0 {
         // What a change that comes next fades from.
-        let mix = word(tree, h, "model_mix");
-        let amount = number(tree, h, "model_mix_amount", 0.0);
-        let _ = tree.set_property(h, "model_shown_mix", Variant::Str(mix));
-        let _ = tree.set_property(h, "model_shown_amount", Variant::Float(amount));
+        copy_mixes(tree, h, MIXED, MIXED_SHOWN);
     }
     let fade = number(tree, h, "model_fade", 1.0);
     if fade < 1.0 {
@@ -1286,6 +1352,31 @@ mod tests {
         play_model(&mut t, m, 0.0, &clips);
         assert_eq!(word(&t, m, "model_from_mix"), "run");
         assert_eq!(number(&t, m, "model_from_amount", 0.0), 0.5);
+    }
+
+    #[test]
+    fn several_animations_share_the_pace_and_what_is_left_is_the_own() {
+        let (mut t, m, clips) = walker();
+        let share = |name: &str, much: f64| {
+            Variant::Array(vec![Variant::Str(name.into()), Variant::Float(much)])
+        };
+        let list = Variant::Array(vec![share("run", 0.5), share("wave", 0.2)]);
+        set(&mut t, m, "model_mixes", list.clone());
+        // 0.3 of a second, 0.5 of a half and 0.2 of three quarters.
+        play_model(&mut t, m, 0.7, &clips);
+        assert!((number(&t, m, "model_time", 0.0) - 1.0).abs() < 1e-6);
+        set(&mut t, m, "model_blend", Variant::Float(0.5));
+        play_model(&mut t, m, 0.0, &clips);
+        set(&mut t, m, "model_animation", Variant::Str("run".into()));
+        set(&mut t, m, "model_mixes", Variant::Array(Vec::new()));
+        play_model(&mut t, m, 0.0, &clips);
+        assert_eq!(t.property(m, "model_from_mixes"), Some(&list));
+        assert_eq!(mixes(&t, m, MIXED), []);
+        // More than all of it is all of it, and what cannot be read is left out.
+        let much = vec![share("run", 1.0), share("wave", 1.0), Variant::Int(3)];
+        set(&mut t, m, "model_mixes", Variant::Array(much));
+        let all = mixes(&t, m, MIXED);
+        assert_eq!(all, [("run".to_string(), 0.5), ("wave".to_string(), 0.5)]);
     }
 
     #[test]

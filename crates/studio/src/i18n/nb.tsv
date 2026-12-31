@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolutt
 Accessibility	Tilgjengelighet
+Across	Vannrett
 Action	Handling
 Active	Aktiv
 Add	Legg til
@@ -475,6 +476,7 @@ Main menu	Hovedmeny
 Main scene	Hovedscene
 Make Static	Gjør statisk
 Make states from its animations	Lag tilstander av animasjonene
+Map of animations	Kart over animasjoner
 Margin	Marg
 Mass	Masse
 Material	Materiale
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Speil med klemme til kant
 Mirror the scene	Speil scenen
 Mirrored Repeat	Speil gjentakelse
 Mix	Miks
+Mix of {n}	Blanding av {n}
 Mixed with	Blandet med
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
@@ -611,6 +614,7 @@ Piece	Brikke
 Pieces	Biter
 PinJoint	PinJoint
 Pixels	Piksler
+Place	Sted
 Plane	Plan
 Play	Spill av
 Play a sound	Spill av en lyd
@@ -732,6 +736,7 @@ Select a node to write its script	Velg en node for å skrive skriptet
 Select a node, put the playhead on a moment and press Add key	Velg en node, sett spillehodet på et tidspunkt og trykk Legg til nøkkel
 Self	Selv
 Send a value to the others, or to one	Send en verdi til de andre, eller til én
+Several, over two values	Flere, etter to verdier
 Shadow Atlas	Skyggeatlas
 Shadow softness	Skyggens mykhet
 Shadows	Skygger
@@ -767,7 +772,9 @@ Sound file	Lydfil
 Source code	Kildekode
 SpecificBone	SpecificBone
 Speed	Hastighet
+Speed ahead	Fart fremover
 Speed over the ground	Fart langs bakken
+Speed to the right	Fart mot høyre
 Speed upwards	Fart oppover
 Sphere	Kule
 Sphere Surface	Kuleoverflate
@@ -809,6 +816,7 @@ System	System
 Tab to write it	Tab for å skrive den
 Take a node out of the game	Ta en node ut av spillet
 Take a property to a value over time	Endre en egenskap til en verdi over tid
+Take it off the map	Fjern fra kartet
 Tell whoever is connected	Si fra til alle som er koblet til
 Text	Tekst
 Texture	Tekstur
@@ -907,6 +915,7 @@ Until ready	Inntil klar
 Untitled	Uten tittel
 Untitled scene	Scene uten tittel
 Upright	Loddrett
+Upwards	Loddrett
 Use Add node to start building your game.	Bruk Legg til node for å begynne å bygge spillet ditt.
 User Data	Brukerdata
 VCenter Wide	Midten bred vertikalt

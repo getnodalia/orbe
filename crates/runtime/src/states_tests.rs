@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Models that go through states: `idle` and `walk` last 1 second, `run` 0.5 and `jump` 0.4.
 
-use crate::{Ask, Change, Game, ModelClips, State, States, Test, STATE, STATES};
+use crate::{Ask, Change, Game, MixSpace, ModelClips, State, States, Test, STATE, STATES};
 use orbe_core::{Handle, Variant};
 use orbe_input::InputMap;
-use orbe_math::Vec3;
+use orbe_math::{Vec2, Vec3};
 use orbe_scene::{Node, SceneTree};
 
 fn plays(clip: &str, repeats: bool) -> State {
@@ -300,4 +300,88 @@ fn a_state_is_renamed_and_removed_with_its_ways() {
     states.remove("wait");
     assert_eq!(states.changes.len(), 1);
     assert_eq!(states.start, "go");
+}
+
+#[test]
+fn a_state_mixes_animations_over_two_values() {
+    let at = |x: f32, y: f32| Vec2::new(x, y);
+    let mut states = hero_states();
+    let go = states.states.get_mut("go").unwrap();
+    go.space = Some(MixSpace {
+        across: "side_speed".into(),
+        up: "forward_speed".into(),
+        home: at(0.0, 2.0),
+        points: vec![("run".into(), at(0.0, 6.0)), ("jump".into(), at(4.0, 2.0))],
+    });
+    assert_eq!(States::read(&states.write()), Some(states.clone()));
+    let (mut game, body, h) = game_of(&states);
+    let share = |game: &Game, n: usize| match game.tree().property(h, "model_mixes") {
+        Some(Variant::Array(all)) => match &all[n] {
+            Variant::Array(pair) => match pair[1] {
+                Variant::Float(v) => v,
+                _ => f64::NAN,
+            },
+            _ => f64::NAN,
+        },
+        _ => f64::NAN,
+    };
+    let go = |game: &mut Game, x: f32, z: f32| {
+        for _ in 0..60 {
+            set(game, body, "velocity", Vec3::new(x, 0.0, z));
+            game.update(1.0 / 60.0);
+        }
+    };
+    game.update(1.0 / 60.0);
+    go(&mut game, 0.0, 2.0);
+    assert_eq!(word(&game, h, "model_state"), "go");
+    assert!(share(&game, 0) < 0.01 && share(&game, 1) < 0.01);
+    go(&mut game, 0.0, 6.0);
+    assert!(share(&game, 0) > 0.99 && share(&game, 1) < 0.01);
+    // To the right of who looks along +Z is -X.
+    go(&mut game, -4.0, 2.0);
+    assert!(share(&game, 0) < 0.01 && share(&game, 1) > 0.99);
+    // The other way there is nothing further than the walk.
+    go(&mut game, 4.0, 2.0);
+    assert!(share(&game, 0) < 0.01 && share(&game, 1) < 0.01);
+    // One turned to the right goes ahead with what was to its side.
+    set(
+        &mut game,
+        h,
+        "rotation",
+        Vec3::new(0.0, -90.0_f32.to_radians(), 0.0),
+    );
+    let right = crate::state_value(game.tree(), h, "forward_speed");
+    assert!((right + 4.0).abs() < 0.1, "{right}");
+    // Another state leaves the list behind.
+    go(&mut game, 0.0, 0.0);
+    assert_eq!(word(&game, h, "model_state"), "stand");
+    assert_eq!(
+        game.tree().property(h, "model_mixes"),
+        Some(&Variant::Array(Vec::new()))
+    );
+}
+
+#[test]
+fn a_space_counts_each_value_by_how_far_it_goes() {
+    let space = MixSpace {
+        points: vec![
+            ("left".into(), Vec2::new(-90.0, 0.0)),
+            ("right".into(), Vec2::new(90.0, 0.0)),
+            ("run".into(), Vec2::new(0.0, 2.0)),
+        ],
+        ..MixSpace::default()
+    };
+    let near = |at: Vec2, want: [f32; 4]| {
+        let got = space.shares(at);
+        for (a, b) in got.iter().zip(want) {
+            assert!((a - b).abs() < 1e-4, "{at:?}: {got:?}");
+        }
+    };
+    near(Vec2::ZERO, [1.0, 0.0, 0.0, 0.0]);
+    near(Vec2::new(45.0, 0.0), [0.5, 0.0, 0.5, 0.0]);
+    near(Vec2::new(0.0, 1.0), [0.5, 0.0, 0.0, 0.5]);
+    near(Vec2::new(500.0, 0.0), [0.0, 0.0, 1.0, 0.0]);
+    assert!((space.shares(Vec2::new(45.0, 1.0)).iter().sum::<f32>() - 1.0).abs() < 1e-4);
+    // Alone there is nothing to mix, wherever the values are.
+    assert_eq!(MixSpace::default().shares(Vec2::new(3.0, f32::NAN)), [1.0]);
 }

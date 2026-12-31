@@ -4,10 +4,12 @@
 use crate::assets::{self, Assets};
 use crate::assistant::NARROW;
 use crate::chrome;
+use crate::flock::{self, Flock};
 use crate::gizmo::{self, Drag, Kind};
 use crate::gizmo3d::{self, Axis, Held as Held3, Tool};
 use crate::glyph;
 use crate::grips::{self, Grip};
+use crate::grips3d;
 use crate::guides3d;
 use crate::i18n::{tr, tr_with};
 use crate::inspector;
@@ -43,6 +45,7 @@ mod debug;
 pub(crate) mod files;
 mod groups;
 mod menus;
+mod mixpad;
 pub(crate) mod outline;
 mod output;
 pub(crate) mod pieces;
@@ -94,6 +97,12 @@ pub enum Action {
     Open,
     /// Start dragging a rotate or scale handle with the pointer at this world point.
     GizmoBegin(Kind, Vec2),
+    /// The same for all the picked nodes, about `middle`.
+    FlockBegin {
+        kind: Kind,
+        middle: Vec2,
+        pointer: Vec2,
+    },
     /// The pointer of a handle or grip drag is now at this world point.
     GizmoTo(Vec2),
     /// Start dragging a grip of the selection's shape with the pointer at this world point.
@@ -104,6 +113,8 @@ pub enum Action {
     EndDrag,
     /// Start dragging an arrow of the selection in space, with the pointer's ray at this.
     ArrowBegin(Axis, orbe_render3d::Ray),
+    /// Start dragging a grip of the shape of this node, with the pointer's ray at this.
+    Grip3Begin(Handle<Node>, grips3d::Place, orbe_render3d::Ray),
     /// Choose what dragging a handle in space does.
     Tool3(Tool),
     /// The pointer's ray of an arrow drag is now this.
@@ -228,11 +239,13 @@ impl Action {
                 | Action::Deselect
                 | Action::MoveBy(_)
                 | Action::GizmoBegin(..)
+                | Action::FlockBegin { .. }
                 | Action::GizmoTo(_)
                 | Action::GripBegin(..)
                 | Action::RemovePoint(_)
                 | Action::EndDrag
                 | Action::ArrowBegin(..)
+                | Action::Grip3Begin(..)
                 | Action::ArrowTo(_)
                 | Action::Add(_)
                 | Action::MakeSolid(_)
@@ -386,6 +399,8 @@ pub struct Studio {
     pub(crate) script: script::ScriptEditor,
     /// The rotate or scale handle being dragged.
     gizmo: Option<Drag>,
+    /// Several nodes being turned or stretched together.
+    flock: Option<Flock>,
     /// The drag of a grip of its shape.
     grip: Option<grips::Drag>,
     /// An arrow of the selection being dragged in space.
@@ -496,6 +511,7 @@ impl Studio {
             pieces: pieces::PiecePaint::default(),
             script: Default::default(),
             gizmo: None,
+            flock: None,
             grip: None,
             gizmo3: None,
             tool3: Tool::Move,
@@ -870,6 +886,23 @@ impl Studio {
                 self.gizmo = selected.and_then(|h| Drag::begin(kind, tree, h, pointer));
                 Ok(())
             }
+            Action::FlockBegin {
+                kind,
+                middle,
+                pointer,
+            } => {
+                let nodes = flock::held(&self.editor);
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.flock = Flock::begin(kind, tree, &nodes, middle, pointer);
+                Ok(())
+            }
+            Action::GizmoTo(pointer) if self.flock.is_some() => {
+                let stepped = self.snapping;
+                let flock = self.flock.as_mut();
+                let values = flock.map(|f| f.update(pointer, stepped));
+                self.editor.set_each(values.unwrap_or_default())
+            }
             Action::GizmoTo(pointer) => {
                 let values = if let Some(drag) = self.grip.as_mut() {
                     drag.update(pointer)
@@ -899,7 +932,8 @@ impl Studio {
                 let copy = self.preview.tree();
                 let tree = copy.as_deref().unwrap_or(self.editor.tree());
                 let less = selected.and_then(|h| {
-                    let (key, value) = grips::without(tree, h, i)?;
+                    let (key, value) =
+                        grips::without(tree, h, i).or_else(|| grips3d::without(tree, h, i))?;
                     Some((h, key, value))
                 });
                 self.editor.end_gesture();
@@ -919,6 +953,12 @@ impl Studio {
                 };
                 Ok(())
             }
+            Action::Grip3Begin(node, place, ray) => {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                self.gizmo3 = grips3d::Drag::begin(tree, node, &place, &ray).map(Held3::Grip);
+                Ok(())
+            }
             Action::Tool3(mode) => {
                 self.tool3 = mode;
                 self.gizmo3 = None;
@@ -929,6 +969,10 @@ impl Studio {
                 Some(Held3::Several(group)) => {
                     let values = group.update(&ray, self.snapping);
                     self.editor.set_each(values)
+                }
+                Some(Held3::Grip(drag)) => {
+                    let values = drag.update(&ray, self.snapping);
+                    self.editor.set_properties(drag.node(), values)
                 }
                 Some(Held3::One(h, drag)) => match drag.update(&ray) {
                     Some((key, value)) => {
@@ -960,6 +1004,7 @@ impl Studio {
                 self.tiles.stroke = None;
                 self.pieces.drop_stroke();
                 self.gizmo = None;
+                self.flock = None;
                 self.grip = None;
                 self.gizmo3 = None;
                 self.editor.end_gesture();
@@ -969,6 +1014,7 @@ impl Studio {
                 self.pace = (0.0, 0.0);
                 self.profiler = Default::default();
                 self.gizmo = None;
+                self.flock = None;
                 self.grip = None;
                 self.gizmo3 = None;
                 self.speaker = None;
@@ -2441,10 +2487,11 @@ impl Studio {
         let live = {
             let models = self.assets.models();
             let picked = self.editor.selection();
+            let lean = self.states.lean(tree);
             self.live.at(
                 tree,
                 of,
-                (picked, self.states.shown()),
+                (picked, self.states.shown(), &lean),
                 &|| models.clip_lengths(),
                 now,
             )?
@@ -2535,6 +2582,10 @@ impl Studio {
                             }
                         }
                         if !writing && self.play.is_none() && !(both && self.menus) && view3d::is_space(shown.as_deref().unwrap_or(self.editor.tree())) {
+                            // What stops and starts the movement goes after it.
+                            let after = if live.is_some() { 88.0 } else { 0.0 };
+                            ui.scope(|ui| {
+                            ui.set_max_width((ui.available_width() - after).max(0.0));
                             ui.add(egui::Label::new(
                                 RichText::new(tr(if self.painting_grid().is_some() {
                                     "Drag to paint, right-drag to turn, scroll to zoom"
@@ -2543,6 +2594,7 @@ impl Studio {
                                 }))
                                 .color(color(p.text_tertiary)),
                             ).truncate());
+                            });
                         }
                         if live.is_some() {
                             self.particle_buttons(ui, look);
@@ -2767,9 +2819,27 @@ impl Studio {
                         orbe_render::outline(seen, textures, sel)
                             .map(|corners| (sel, corners))
                     });
+                    // Several picked nodes have the handles of the group instead of their own.
+                    let group: Vec<Handle<Node>> = match selection {
+                        Some(_) => flock::held(&self.editor),
+                        None => Vec::new(),
+                    };
+                    let around = group
+                        .iter()
+                        .flat_map(|h| {
+                            orbe_render::outline(seen, textures, *h).unwrap_or_else(|| {
+                                vec![orbe_render::world_transform(seen, *h).apply(Vec2::ZERO)]
+                            })
+                        })
+                        .map(|c| {
+                            let at = to_screen(c);
+                            Vec2::new(at.x, at.y)
+                        })
+                        .collect::<Vec<Vec2>>();
+                    let around = flock::handles(&around, 26.0);
                     // What of its own shape can be held, in screen points.
                     let held_by: Vec<(Grip, egui::Pos2)> = match selection {
-                        Some(sel) if outline.is_some() => {
+                        Some(sel) if outline.is_some() && around.is_none() => {
                             let world = orbe_render::world_transform(seen, sel);
                             grips::grips(seen, sel)
                                 .into_iter()
@@ -2812,6 +2882,13 @@ impl Studio {
                         )
                         .map(|(far, turn)| (o, pos2(far.x, far.y), pos2(turn.x, turn.y)))
                     });
+                    let marks = match around {
+                        Some(([_, far], middle, turn)) => {
+                            let at = |v: Vec2| pos2(v.x, v.y);
+                            Some((at(middle), at(far), at(turn)))
+                        }
+                        None => marks,
+                    };
                     let scales = held_by.is_empty();
                     let grip_at = |pos: egui::Pos2| {
                         held_by
@@ -2841,7 +2918,8 @@ impl Studio {
                     if response.hover_pos().and_then(grabbed).is_some() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                     }
-                    let mut on_handle = self.gizmo.is_some() || self.grip.is_some();
+                    let mut on_handle =
+                        self.gizmo.is_some() || self.grip.is_some() || self.flock.is_some();
                     if response.secondary_clicked() {
                         let at = response.interact_pointer_pos().and_then(grip_at);
                         if let Some(Grip::Point(i)) = at {
@@ -2854,7 +2932,14 @@ impl Studio {
                         {
                             let at = to_world(pos);
                             actions.push(match held {
-                                Held::Handle(kind) => Action::GizmoBegin(kind, at),
+                                Held::Handle(kind) => match (around, marks) {
+                                    (Some(_), Some((middle, _, _))) => Action::FlockBegin {
+                                        kind,
+                                        middle: to_world(middle),
+                                        pointer: at,
+                                    },
+                                    _ => Action::GizmoBegin(kind, at),
+                                },
                                 Held::Grip(grip) => Action::GripBegin(grip, at),
                             });
                             on_handle = true;
@@ -2920,7 +3005,8 @@ impl Studio {
                             self.boxing = None;
                         }
                     } else if response.dragged() {
-                        let holds = self.gizmo.is_some() || self.grip.is_some();
+                        let holds =
+                            self.gizmo.is_some() || self.grip.is_some() || self.flock.is_some();
                         match (holds, response.interact_pointer_pos()) {
                             (true, Some(pos)) => actions.push(Action::GizmoTo(to_world(pos))),
                             _ if on_handle => {}
@@ -3002,7 +3088,7 @@ impl Studio {
                                 egui::epaint::PathShape::line(points, stroke)
                             });
                         }
-                        if let Some((origin, far, turn)) = marks {
+                        if let Some((origin, far, turn)) = marks.filter(|_| around.is_none()) {
                             let edge = egui::Stroke::new(2.0, color(p.surface_window));
                             painter.line_segment([origin, turn], egui::Stroke::new(1.5, accent));
                             painter.circle(origin, 3.0, accent, edge);
@@ -3019,6 +3105,28 @@ impl Studio {
                             } else {
                                 knob(&painter, *at, 10.0, accent, egui::Stroke::new(2.0, window));
                             }
+                        }
+                    }
+                    if let (Some((sides, _, _)), Some((middle, far, turn))) = (around, marks) {
+                        let painter = ui.painter_at(response.rect);
+                        let accent = color(p.accent_default);
+                        let edge = egui::Stroke::new(2.0, color(p.surface_window));
+                        let thin = egui::Stroke::new(1.5, accent);
+                        let hand = response.interact_pointer_pos();
+                        if let (Some(flock), Some(hand)) = (&self.flock, hand) {
+                            // The box changes as they turn: what stays is their middle.
+                            let middle = to_screen(flock.middle());
+                            painter.line_segment([middle, hand], thin);
+                            painter.circle(middle, 3.0, accent, edge);
+                        } else {
+                            let [low, high] = sides.map(|v| pos2(v.x, v.y));
+                            let area = Rect::from_min_max(low, high);
+                            let faint = egui::Stroke::new(1.0, accent.gamma_multiply(0.6));
+                            painter.rect_stroke(area, 0.0, faint, egui::StrokeKind::Middle);
+                            painter.line_segment([area.center_top(), turn], thin);
+                            painter.circle(middle, 3.0, accent, edge);
+                            painter.circle(turn, 6.0, accent, edge);
+                            knob(&painter, far, 11.0, accent, edge);
                         }
                     }
                     self.tile_buttons(ui, look, response.rect, actions);

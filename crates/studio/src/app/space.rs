@@ -5,6 +5,7 @@
 use super::{Action, Studio};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
+use crate::grips3d::{self, Grip};
 use crate::guides3d::{self, from_segment, Guide, Looks, SIGN};
 use crate::together;
 use crate::view3d::{self, Orbit};
@@ -142,6 +143,32 @@ impl Studio {
                     [screen(tips[0])?, screen(tips[1])?, screen(tips[2])?],
                 ))
             });
+        let held = together::held(&self.editor);
+        // What of the shape of the one node picked can be held.
+        let held_by: Vec<(grips3d::Place, egui::Pos2)> = match held[..] {
+            [one] if !painting => {
+                let copy = self.preview.tree();
+                let tree = copy.as_deref().unwrap_or(self.editor.tree());
+                let on_view = |place: grips3d::Place| {
+                    let at = grips3d::in_scene(tree, one, &place)?;
+                    Some((place, to_screen(camera.project(at, aspect)?)))
+                };
+                grips3d::grips(tree, one)
+                    .into_iter()
+                    .filter_map(on_view)
+                    .collect()
+            }
+            _ => Vec::new(),
+        };
+        let grip_at = |pos: egui::Pos2| {
+            let near = held_by.iter().map(|(p, at)| (*p, (*at - pos).length()));
+            near.filter(|(_, d)| *d <= GRAB)
+                .min_by(|a, b| {
+                    let adds = |p: &grips3d::Place| matches!(p.grip, Grip::Insert(_));
+                    adds(&a.0).cmp(&adds(&b.0)).then(a.1.total_cmp(&b.1))
+                })
+                .map(|(place, _)| place)
+        };
         let grabbed = |pos: egui::Pos2| -> Option<Axis> {
             let (origin, tips) = arrows?;
             if (pos - origin).length() < HUB {
@@ -155,7 +182,8 @@ impl Studio {
                 .min_by(|a, b| a.1.total_cmp(&b.1))
                 .map(|(axis, _)| axis)
         };
-        if response.hover_pos().and_then(grabbed).is_some() {
+        let holds = |pos| grip_at(pos).is_some() || grabbed(pos).is_some();
+        if response.hover_pos().is_some_and(holds) {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
         }
         let key = |k: egui::Key| ui.input(|i| i.key_pressed(k) && !i.modifiers.any());
@@ -177,7 +205,11 @@ impl Studio {
         let mut on_arrow = self.gizmo3.is_some();
         if response.drag_started() {
             let press = ui.input(|i| i.pointer.press_origin());
-            if let Some((axis, pos)) = press.and_then(|pos| Some((grabbed(pos)?, pos))) {
+            let grip = press.and_then(|pos| Some((grip_at(pos)?, ray_at(pos)?)));
+            if let (Some((place, ray)), Some(node)) = (grip, held.first().copied()) {
+                actions.push(Action::Grip3Begin(node, place, ray));
+                on_arrow = true;
+            } else if let Some((axis, pos)) = press.and_then(|pos| Some((grabbed(pos)?, pos))) {
                 if let Some(ray) = ray_at(pos) {
                     actions.push(Action::ArrowBegin(axis, ray));
                     on_arrow = true;
@@ -185,9 +217,14 @@ impl Studio {
             } else if command && !painting && response.dragged_by(egui::PointerButton::Primary) {
                 self.boxing = press;
             }
-        } else if response.clicked() && response.interact_pointer_pos().and_then(grabbed).is_some()
-        {
+        } else if response.clicked() && response.interact_pointer_pos().is_some_and(holds) {
             on_arrow = true;
+        }
+        if response.secondary_clicked() {
+            let at = response.interact_pointer_pos().and_then(grip_at);
+            if let Some(Grip::Point(i)) = at.map(|p| p.grip) {
+                actions.push(Action::RemovePoint(i));
+            }
         }
         let boxed = self
             .boxing
@@ -332,6 +369,16 @@ impl Studio {
                 }
             }
             painter.circle(origin, 3.5, color(p.accent_default), rim);
+        }
+        let window = color(p.surface_window);
+        let accent = color(p.accent_default);
+        for (place, at) in &held_by {
+            if matches!(place.grip, Grip::Insert(_)) {
+                // Where there is no point yet: a small hollow dot.
+                painter.circle(*at, 3.5, window, egui::Stroke::new(1.5, accent));
+            } else {
+                painter.circle(*at, 5.0, accent, egui::Stroke::new(1.5, window));
+            }
         }
         self.grid_view(ui, look, response, &camera, actions);
         self.tool_buttons(ui, look, response.rect, actions);

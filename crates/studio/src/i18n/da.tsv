@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Om {}
 Absolute	Absolut
 Accessibility	Tilgængelighed
+Across	Vandret
 Action	Handling
 Active	Aktiv
 Add	Tilføj
@@ -475,6 +476,7 @@ Main menu	Hovedmenu
 Main scene	Hovedscene
 Make Static	Gør statisk
 Make states from its animations	Lav tilstande af animationerne
+Map of animations	Kort over animationer
 Margin	Margen
 Mass	Masse
 Material	Materiale
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Spejl klem til kant
 Mirror the scene	Spejl scenen
 Mirrored Repeat	Spejl gentag
 Mix	Blanding
+Mix of {n}	Blanding af {n}
 Mixed with	Blandet med
 Moment (s)	Moment (s)
 More properties	Flere egenskaber
@@ -611,6 +614,7 @@ Piece	Brik
 Pieces	Stykker
 PinJoint	PinJoint
 Pixels	Pixels
+Place	Sted
 Plane	Plan
 Play	Afspil
 Play a sound	Afspil en lyd
@@ -732,6 +736,7 @@ Select a node to write its script	Vælg en node for at skrive dens script
 Select a node, put the playhead on a moment and press Add key	Vælg en node, sæt afspilningshovedet på et øjeblik, og tryk på Tilføj nøgle
 Self	Selv
 Send a value to the others, or to one	Send en værdi til de andre eller til én
+Several, over two values	Flere, efter to værdier
 Shadow Atlas	Skyggeatlas
 Shadow softness	Skyggens blødhed
 Shadows	Skygger
@@ -767,7 +772,9 @@ Sound file	Lydfil
 Source code	Kildekode
 SpecificBone	SpecificBone
 Speed	Hastighed
+Speed ahead	Fart fremad
 Speed over the ground	Fart over jorden
+Speed to the right	Fart til højre
 Speed upwards	Fart opad
 Sphere	Kugle
 Sphere Surface	Kugleoverflade
@@ -809,6 +816,7 @@ System	System
 Tab to write it	Tab for at skrive den
 Take a node out of the game	Tag en node ud af spillet
 Take a property to a value over time	Lad en egenskab gå til en værdi over tid
+Take it off the map	Fjern fra kortet
 Tell whoever is connected	Fortæl alle, der er forbundet
 Text	Tekst
 Texture	Tekstur
@@ -907,6 +915,7 @@ Until ready	Indtil klar
 Untitled	Unavngivet
 Untitled scene	Unavngiven scene
 Upright	Oprejst
+Upwards	Lodret
 Use Add node to start building your game.	Brug Tilføj node til at begynde at bygge dit spil.
 User Data	Brugerdata
 VCenter Wide	Lodret centreret bred

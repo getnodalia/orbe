@@ -191,7 +191,7 @@ impl Clip {
     }
 }
 
-/// What a model plays: a clip, and perhaps another mixed in.
+/// What a model plays: a clip, and perhaps others mixed in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Play<'a> {
     /// The clip.
@@ -200,9 +200,10 @@ pub struct Play<'a> {
     pub time: f32,
     /// Whether it starts again after its end.
     pub looping: bool,
-    /// Another clip and how much of it shows, from `0` to `1`. Both go through their animations
-    /// together, however long each is, so the feet of a walk and a run meet the ground at once.
-    pub with: Option<(&'a str, f32)>,
+    /// Other clips and how much of each shows, from `0` to `1`; the first has what they leave. They
+    /// go through their animations together, however long each is, so the feet of a walk and a run
+    /// meet the ground at once.
+    pub with: &'a [(&'a str, f32)],
 }
 
 /// A clip on top of what a model plays, such as a wave of the arm while it walks.
@@ -462,29 +463,33 @@ impl Rig {
         out
     }
 
-    /// The nodes and shape keys while `play` plays, both of its clips in step.
+    /// The nodes and shape keys while `play` plays, all of its clips in step.
     fn mixed(&self, play: &Play<'_>, root: Option<(usize, bool)>) -> Option<(Vec<Rest>, Weights)> {
         let clip = self.clip(play.name)?;
-        let posed = self.posed(play.name, play.time, play.looping, root)?;
-        let weights = self.weights_at(play.name, play.time, play.looping);
-        let Some((other, share)) = play
-            .with
-            .and_then(|(name, share)| Some((self.clip(name)?, part(share))))
-            .filter(|(_, share)| *share > 0.0)
-        else {
-            return Some((posed, weights));
+        let mut posed = self.posed(play.name, play.time, play.looping, root)?;
+        let mut weights = self.weights_at(play.name, play.time, play.looping);
+        let others = || {
+            let heard = play.with.iter().map(|(name, share)| (name, part(*share)));
+            heard
+                .filter(|(_, share)| *share > 0.0)
+                .filter_map(|(name, share)| Some((self.clip(name)?, share)))
         };
-        let time = if clip.duration > 0.0 {
-            clip.moment(play.time, play.looping) / clip.duration * other.duration
-        } else {
-            play.time
-        };
-        let there = self.posed(&other.name, time, false, root)?;
-        let there_weights = self.weights_at(&other.name, time, false);
-        Some((
-            between_rests(posed, &there, share),
-            between_weights(weights, there_weights, share),
-        ))
+        // Each comes in over all those before it, by its part of what they are together.
+        let mut so_far = (1.0 - others().map(|(_, share)| share).sum::<f32>()).max(0.0);
+        for (other, share) in others() {
+            so_far += share;
+            let share = part(share / so_far);
+            let time = if clip.duration > 0.0 {
+                clip.moment(play.time, play.looping) / clip.duration * other.duration
+            } else {
+                play.time
+            };
+            let there = self.posed(&other.name, time, false, root)?;
+            let there_weights = self.weights_at(&other.name, time, false);
+            posed = between_rests(posed, &there, share);
+            weights = between_weights(weights, there_weights, share);
+        }
+        Some((posed, weights))
     }
 
     /// Every node's own placement while the clip `name` is at `time`, without the way the node

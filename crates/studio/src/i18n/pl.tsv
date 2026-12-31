@@ -30,6 +30,7 @@ ACES	ACES
 About {}	O {}
 Absolute	Bezwzględny
 Accessibility	Dostępność
+Across	Poziomo
 Action	Akcja
 Active	Aktywny
 Add	Dodaj
@@ -475,6 +476,7 @@ Main menu	Menu główne
 Main scene	Scena główna
 Make Static	Ustaw jako statyczny
 Make states from its animations	Utwórz stany z animacji
+Map of animations	Mapa animacji
 Margin	Margines
 Mass	Masa
 Material	Materiał
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Lustro, przycinanie do krawędzi
 Mirror the scene	Odbijaj scenę
 Mirrored Repeat	Lustrzane powtarzanie
 Mix	Mieszanie
+Mix of {n}	Mieszanka {n}
 Mixed with	Zmieszana z
 Moment (s)	Moment (s)
 More properties	Więcej właściwości
@@ -611,6 +614,7 @@ Piece	Element
 Pieces	Części
 PinJoint	PinJoint
 Pixels	Piksele
+Place	Miejsce
 Plane	Płaszczyzna
 Play	Odtwórz
 Play a sound	Odtwórz dźwięk
@@ -732,6 +736,7 @@ Select a node to write its script	Zaznacz węzeł, aby napisać jego skrypt
 Select a node, put the playhead on a moment and press Add key	Zaznacz węzeł, ustaw głowicę odtwarzania w danym momencie i naciśnij Dodaj klucz
 Self	Samego siebie
 Send a value to the others, or to one	Wyślij wartość do pozostałych lub do jednego
+Several, over two values	Kilka, według dwóch wartości
 Shadow Atlas	Atlas cieni
 Shadow softness	Miękkość cienia
 Shadows	Cienie
@@ -767,7 +772,9 @@ Sound file	Plik dźwiękowy
 Source code	Kod źródłowy
 SpecificBone	SpecificBone
 Speed	Prędkość
+Speed ahead	Prędkość do przodu
 Speed over the ground	Prędkość po ziemi
+Speed to the right	Prędkość w prawo
 Speed upwards	Prędkość w górę
 Sphere	Kula
 Sphere Surface	Powierzchnia kuli
@@ -809,6 +816,7 @@ System	System
 Tab to write it	Tab, aby to wpisać
 Take a node out of the game	Usuń węzeł z gry
 Take a property to a value over time	Zmieniaj właściwość do wartości w czasie
+Take it off the map	Usuń z mapy
 Tell whoever is connected	Powiadom wszystkich połączonych
 Text	Tekst
 Texture	Tekstura
@@ -907,6 +915,7 @@ Until ready	Do gotowości
 Untitled	Bez tytułu
 Untitled scene	Scena bez tytułu
 Upright	Pionowy
+Upwards	Pionowo
 Use Add node to start building your game.	Użyj opcji Dodaj węzeł, aby zacząć budowanie gry.
 User Data	Dane użytkownika
 VCenter Wide	Środek szeroki pionowo

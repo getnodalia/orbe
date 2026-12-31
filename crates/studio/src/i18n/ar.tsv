@@ -30,6 +30,7 @@ ACES	ACES
 About {}	حول {}
 Absolute	مطلق
 Accessibility	إمكانية الوصول
+Across	أفقيًا
 Action	الإجراء
 Active	نشط
 Add	إضافة
@@ -475,6 +476,7 @@ Main menu	القائمة الرئيسية
 Main scene	المشهد الرئيسي
 Make Static	جعله ثابتًا
 Make states from its animations	إنشاء حالات من حركاته
+Map of animations	خريطة الرسوم المتحركة
 Margin	الهامش
 Mass	الكتلة
 Material	المادة
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	تثبيت المرآة عند الحافة
 Mirror the scene	عكس المشهد
 Mirrored Repeat	تكرار بالمرآة
 Mix	مزج
+Mix of {n}	مزيج من {n}
 Mixed with	ممزوجة مع
 Moment (s)	العزم (ث)
 More properties	مزيد من الخصائص
@@ -611,6 +614,7 @@ Piece	قطعة
 Pieces	القطع
 PinJoint	PinJoint
 Pixels	بكسلات
+Place	الموضع
 Plane	مستوى
 Play	تشغيل
 Play a sound	تشغيل صوت
@@ -732,6 +736,7 @@ Select a node to write its script	حدّد عقدة لكتابة سكربتها
 Select a node, put the playhead on a moment and press Add key	حدّد عقدة، وضع رأس التشغيل عند لحظة، واضغط إضافة مفتاح
 Self	الذات
 Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
+Several, over two values	عدة، حسب قيمتين
 Shadow Atlas	أطلس الظلال
 Shadow softness	نعومة الظل
 Shadows	الظلال
@@ -767,7 +772,9 @@ Sound file	ملف صوتي
 Source code	الشيفرة المصدرية
 SpecificBone	SpecificBone
 Speed	السرعة
+Speed ahead	السرعة إلى الأمام
 Speed over the ground	السرعة على الأرض
+Speed to the right	السرعة إلى اليمين
 Speed upwards	السرعة لأعلى
 Sphere	كرة
 Sphere Surface	سطح الكرة
@@ -809,6 +816,7 @@ System	النظام
 Tab to write it	Tab للكتابة
 Take a node out of the game	إخراج عقدة من اللعبة
 Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
+Take it off the map	إزالتها من الخريطة
 Tell whoever is connected	إخبار كل من هو متصل
 Text	نص
 Texture	نسيج
@@ -907,6 +915,7 @@ Until ready	حتى الجاهزية
 Untitled	بلا عنوان
 Untitled scene	مشهد بلا عنوان
 Upright	منتصب
+Upwards	عموديًا
 Use Add node to start building your game.	استخدم «إضافة عقدة» لبدء بناء لعبتك.
 User Data	بيانات المستخدم
 VCenter Wide	منتصف عمودي عريض

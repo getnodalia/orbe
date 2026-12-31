@@ -317,7 +317,7 @@ fn slide(time: f32) -> Play<'static> {
         name: "slide",
         time,
         looping: false,
-        with: None,
+        with: &[],
     }
 }
 
@@ -402,13 +402,20 @@ fn two_clips_mix_in_step_and_another_moves_one_arm_on_top() {
         name: "walk",
         time: 0.5,
         looping: true,
-        with: Some(("run", 0.5)),
+        with: &[("run", 0.5)],
     };
     let look = model.rig.look(&play, None, None, None).unwrap();
     // Half way through both, the walk is at a half and the run at one.
     assert!(close(place(&look, 1), Vec3::new(0.75, 0.0, 0.0)));
     assert!(close(place(&look, 2), Vec3::new(0.75, 0.0, 0.0)));
-    play.with = None;
+    // The three of them, a quarter of the walk being left.
+    play.with = &[("run", 0.25), ("wave", 0.5)];
+    let three = model.rig.look(&play, None, None, None).unwrap();
+    let wave = model.rig.worlds_at("wave", 0.375, false).unwrap();
+    let wave = wave[1].transform_point(Vec3::ZERO);
+    let there = Vec3::new(0.25 * 0.5 + 0.25, 0.0, 0.0) + wave * 0.5;
+    assert!(close(place(&three, 1), there), "{:?}", place(&three, 1));
+    play.with = &[];
     let wave = |weight, from| Over {
         name: "wave",
         time: 0.0,
@@ -648,7 +655,7 @@ fn a_bone_that_carries_the_model_leaves_it_in_its_place() {
                 name: clip,
                 time,
                 looping: false,
-                with: None,
+                with: &[],
             };
             let free = model.rig.look(&play, None, None, None).unwrap().worlds[1];
             let held = model.rig.look(&play, None, None, Some(&root(turns)));
@@ -670,7 +677,7 @@ fn a_bone_that_carries_the_model_leaves_it_in_its_place() {
         name: "walk",
         time: 0.5,
         looping: false,
-        with: None,
+        with: &[],
     };
     let look = model.rig.look(&play, None, None, Some(&root(false)));
     near(

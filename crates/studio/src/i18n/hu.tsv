@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Névjegy: {}
 Absolute	Abszolút
 Accessibility	Akadálymentesség
+Across	Vízszintesen
 Action	Művelet
 Active	Aktív
 Add	Hozzáadás
@@ -475,6 +476,7 @@ Main menu	Főmenü
 Main scene	Főjelenet
 Make Static	Statikussá tétel
 Make states from its animations	Állapotok készítése az animációkból
+Map of animations	Animációk térképe
 Margin	Margó
 Mass	Tömeg
 Material	Anyag
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Tükör szélre szorítva
 Mirror the scene	Jelenet tükrözése
 Mirrored Repeat	Tükrözött ismétlés
 Mix	Keverés
+Mix of {n}	{n} keveréke
 Mixed with	Keverve ezzel
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
@@ -611,6 +614,7 @@ Piece	Elem
 Pieces	Darabok
 PinJoint	PinJoint
 Pixels	Pixelek
+Place	Hely
 Plane	Sík
 Play	Lejátszás
 Play a sound	Hang lejátszása
@@ -732,6 +736,7 @@ Select a node to write its script	Válassz egy csomópontot a szkriptje megírá
 Select a node, put the playhead on a moment and press Add key	Válassz csomópontot, állítsd a lejátszófejet egy pillanatra, és nyomd meg a Kulcs hozzáadása gombot
 Self	Önmaga
 Send a value to the others, or to one	Érték küldése a többieknek vagy egynek
+Several, over two values	Több, két érték szerint
 Shadow Atlas	Árnyék-atlasz
 Shadow softness	Árnyék lágysága
 Shadows	Árnyékok
@@ -767,7 +772,9 @@ Sound file	Hangfájl
 Source code	Forráskód
 SpecificBone	SpecificBone
 Speed	Sebesség
+Speed ahead	Sebesség előre
 Speed over the ground	Sebesség a földön
+Speed to the right	Sebesség jobbra
 Speed upwards	Sebesség felfelé
 Sphere	Gömb
 Sphere Surface	Gömbfelület
@@ -809,6 +816,7 @@ System	Rendszer
 Tab to write it	Tab a beírásához
 Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
+Take it off the map	Levétel a térképről
 Tell whoever is connected	Értesítés minden kapcsolódónak
 Text	Szöveg
 Texture	Textúra
@@ -907,6 +915,7 @@ Until ready	Amíg kész nem lesz
 Untitled	Névtelen
 Untitled scene	Névtelen jelenet
 Upright	Függőleges
+Upwards	Függőlegesen
 Use Add node to start building your game.	Kezdd a játékod építését a Csomópont hozzáadása gombbal.
 User Data	Felhasználói adatok
 VCenter Wide	Függőlegesen középre igazítva, szélesen

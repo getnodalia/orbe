@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Giới thiệu về {}
 Absolute	Tuyệt đối
 Accessibility	Trợ năng
+Across	Chiều ngang
 Action	Hành động
 Active	Đang hoạt động
 Add	Thêm
@@ -475,6 +476,7 @@ Main menu	Menu chính
 Main scene	Cảnh chính
 Make Static	Đặt tĩnh
 Make states from its animations	Tạo trạng thái từ các hoạt ảnh
+Map of animations	Bản đồ hoạt ảnh
 Margin	Lề
 Mass	Khối lượng
 Material	Vật liệu
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Gương kẹp theo cạnh
 Mirror the scene	Phản chiếu cảnh
 Mirrored Repeat	Gương lặp lại
 Mix	Trộn
+Mix of {n}	Trộn {n}
 Mixed with	Trộn với
 Moment (s)	Thời điểm (s)
 More properties	Thêm thuộc tính
@@ -611,6 +614,7 @@ Piece	Mảnh
 Pieces	Số mảnh
 PinJoint	PinJoint
 Pixels	Pixel
+Place	Vị trí
 Plane	Mặt phẳng
 Play	Phát
 Play a sound	Phát âm thanh
@@ -732,6 +736,7 @@ Select a node to write its script	Chọn một nút để viết script của n�
 Select a node, put the playhead on a moment and press Add key	Chọn một nút, đặt đầu phát tại một thời điểm và nhấn Thêm khóa
 Self	Chính nó
 Send a value to the others, or to one	Gửi giá trị cho người khác, hoặc cho một người
+Several, over two values	Nhiều, theo hai giá trị
 Shadow Atlas	Atlas bóng
 Shadow softness	Độ mềm của bóng
 Shadows	Bóng
@@ -767,7 +772,9 @@ Sound file	Tệp âm thanh
 Source code	Mã nguồn
 SpecificBone	SpecificBone
 Speed	Tốc độ
+Speed ahead	Tốc độ về phía trước
 Speed over the ground	Tốc độ trên mặt đất
+Speed to the right	Tốc độ sang phải
 Speed upwards	Tốc độ hướng lên
 Sphere	Hình cầu
 Sphere Surface	Bề mặt hình cầu
@@ -809,6 +816,7 @@ System	Hệ thống
 Tab to write it	Nhấn Tab để viết
 Take a node out of the game	Đưa một nút ra khỏi trò chơi
 Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
+Take it off the map	Bỏ khỏi bản đồ
 Tell whoever is connected	Báo cho bên đang kết nối
 Text	Văn bản
 Texture	Kết cấu
@@ -907,6 +915,7 @@ Until ready	Cho đến khi sẵn sàng
 Untitled	Chưa đặt tên
 Untitled scene	Cảnh chưa đặt tên
 Upright	Thẳng đứng
+Upwards	Chiều dọc
 Use Add node to start building your game.	Dùng Thêm nút để bắt đầu xây dựng trò chơi của bạn.
 User Data	Dữ liệu người dùng
 VCenter Wide	Giữa dọc, rộng

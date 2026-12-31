@@ -1211,6 +1211,48 @@ fn dragging_with_ctrl_keeps_to_the_grid() {
 }
 
 #[test]
+fn several_nodes_turn_together_in_one_step() {
+    use crate::gizmo::Kind;
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let (_, mut s) = studio();
+    s.apply(Action::Add("Sprite2D"));
+    let a = s.editor.selection().unwrap();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("Sprite2D"));
+    let b = s.editor.selection().unwrap();
+    s.editor
+        .set_property(b, "position", Variant::Vec2(Vec2::new(20.0, 0.0)))
+        .unwrap();
+    s.editor
+        .set_property(a, "position", Variant::Vec2(Vec2::ZERO))
+        .unwrap();
+    s.editor.select_all_of(&[a, b]);
+    let steps = s.editor.undo_depth();
+    let middle = Vec2::new(10.0, 0.0);
+    s.apply(Action::FlockBegin {
+        kind: Kind::Rotate,
+        middle,
+        pointer: Vec2::new(30.0, 0.0),
+    });
+    s.apply(Action::GizmoTo(Vec2::new(20.0, 10.0)));
+    s.apply(Action::GizmoTo(Vec2::new(10.0, 20.0)));
+    s.apply(Action::EndDrag);
+    let place = |s: &Studio, h| match s.editor.tree().property(h, "position") {
+        Some(Variant::Vec2(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    assert!((place(&s, a) - Vec2::new(10.0, -10.0)).length() < 1e-3);
+    assert!((place(&s, b) - Vec2::new(10.0, 10.0)).length() < 1e-3);
+    assert_eq!(s.editor.undo_depth(), steps + 1);
+    s.apply(Action::Undo);
+    assert_eq!(place(&s, a), Vec2::ZERO);
+    // With the drag over, the pointer turns nothing.
+    s.apply(Action::GizmoTo(Vec2::new(99.0, 0.0)));
+    assert_eq!(place(&s, a), Vec2::ZERO);
+}
+
+#[test]
 fn several_nodes_are_picked_and_changed_together() {
     let (ctx, mut s) = studio();
     s.apply(Action::Add("Node2D"));

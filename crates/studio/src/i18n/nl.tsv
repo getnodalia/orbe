@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Over {}
 Absolute	Absoluut
 Accessibility	Toegankelijkheid
+Across	Horizontaal
 Action	Actie
 Active	Actief
 Add	Toevoegen
@@ -475,6 +476,7 @@ Main menu	Hoofdmenu
 Main scene	Hoofdscène
 Make Static	Statisch maken
 Make states from its animations	Toestanden maken van de animaties
+Map of animations	Kaart van animaties
 Margin	Marge
 Mass	Massa
 Material	Materiaal
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Spiegel klemmen aan rand
 Mirror the scene	Scène weerspiegelen
 Mirrored Repeat	Spiegelherhaling
 Mix	Mengen
+Mix of {n}	Mix van {n}
 Mixed with	Gemengd met
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
@@ -611,6 +614,7 @@ Piece	Stuk
 Pieces	Stukken
 PinJoint	PinJoint
 Pixels	Pixels
+Place	Plaats
 Plane	Vlak
 Play	Afspelen
 Play a sound	Een geluid afspelen
@@ -732,6 +736,7 @@ Select a node to write its script	Selecteer een node om het script te schrijven
 Select a node, put the playhead on a moment and press Add key	Selecteer een node, zet de afspeelkop op een moment en druk op Sleutel toevoegen
 Self	Zelf
 Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
+Several, over two values	Meerdere, volgens twee waarden
 Shadow Atlas	Schaduwatlas
 Shadow softness	Zachtheid van de schaduw
 Shadows	Schaduwen
@@ -767,7 +772,9 @@ Sound file	Geluidsbestand
 Source code	Broncode
 SpecificBone	SpecificBone
 Speed	Snelheid
+Speed ahead	Snelheid vooruit
 Speed over the ground	Snelheid op de grond
+Speed to the right	Snelheid naar rechts
 Speed upwards	Snelheid omhoog
 Sphere	Bol
 Sphere Surface	Boloppervlak
@@ -809,6 +816,7 @@ System	Systeem
 Tab to write it	Tab om het te typen
 Take a node out of the game	Een node uit het spel halen
 Take a property to a value over time	Een eigenschap over tijd naar een waarde brengen
+Take it off the map	Van de kaart halen
 Tell whoever is connected	Laat iedereen die is verbonden het weten
 Text	Tekst
 Texture	Textuur
@@ -907,6 +915,7 @@ Until ready	Tot klaar
 Untitled	Naamloos
 Untitled scene	Naamloze scène
 Upright	Rechtop
+Upwards	Verticaal
 Use Add node to start building your game.	Gebruik Node toevoegen om je spel te gaan bouwen.
 User Data	Gebruikersgegevens
 VCenter Wide	Midden breed verticaal

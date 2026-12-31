@@ -30,6 +30,7 @@ ACES	ACES
 About {}	O aplikaci {}
 Absolute	Absolutní
 Accessibility	Přístupnost
+Across	Vodorovně
 Action	Akce
 Active	Aktivní
 Add	Přidat
@@ -475,6 +476,7 @@ Main menu	Hlavní nabídka
 Main scene	Hlavní scéna
 Make Static	Nastavit jako statické
 Make states from its animations	Vytvořit stavy z animací
+Map of animations	Mapa animací
 Margin	Okraj
 Mass	Hmotnost
 Material	Materiál
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Zrcadlově ořezat k hraně
 Mirror the scene	Zrcadlit scénu
 Mirrored Repeat	Zrcadlově opakovat
 Mix	Směs
+Mix of {n}	Směs {n}
 Mixed with	Smícháno s
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
@@ -611,6 +614,7 @@ Piece	Dílek
 Pieces	Dílky
 PinJoint	PinJoint
 Pixels	Pixely
+Place	Místo
 Plane	Rovina
 Play	Přehrát
 Play a sound	Přehrát zvuk
@@ -732,6 +736,7 @@ Select a node to write its script	Vyberte uzel, pro který chcete napsat skript
 Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nastavte hlavu přehrávání na okamžik a stiskněte Přidat klíč
 Self	Sám sebe
 Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
+Several, over two values	Několik, podle dvou hodnot
 Shadow Atlas	Atlas stínů
 Shadow softness	Měkkost stínu
 Shadows	Stíny
@@ -767,7 +772,9 @@ Sound file	Zvukový soubor
 Source code	Zdrojový kód
 SpecificBone	SpecificBone
 Speed	Rychlost
+Speed ahead	Rychlost vpřed
 Speed over the ground	Rychlost po zemi
+Speed to the right	Rychlost doprava
 Speed upwards	Rychlost vzhůru
 Sphere	Koule
 Sphere Surface	Povrch koule
@@ -809,6 +816,7 @@ System	Systém
 Tab to write it	Tab pro zápis
 Take a node out of the game	Vyjmout uzel ze hry
 Take a property to a value over time	Postupně změnit vlastnost na hodnotu
+Take it off the map	Odebrat z mapy
 Tell whoever is connected	Informovat všechny připojené
 Text	Text
 Texture	Textura
@@ -907,6 +915,7 @@ Until ready	Dokud nebude připraveno
 Untitled	Bez názvu
 Untitled scene	Scéna bez názvu
 Upright	Vzpřímené
+Upwards	Svisle
 Use Add node to start building your game.	Pomocí Přidat uzel začněte stavět svou hru.
 User Data	Uživatelská data
 VCenter Wide	Svisle uprostřed široké

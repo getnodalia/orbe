@@ -716,7 +716,7 @@ impl Pose {
 
 /// The pose the node asks for: `model_animation` names the clip, `model_time` says when, and
 /// `model_loop` (on by default) whether it starts again. `model_mix` is mixed into it by
-/// `model_mix_amount`, and `model_over` moves what hangs from the bone `model_over_from` on top.
+/// `model_mix_amount`, or several are as the list `model_mixes` says, and `model_over` moves what hangs from the bone `model_over_from` on top.
 /// The way `model_root` goes over the ground is left out, as it is the node that goes it.
 /// `shape_weights` sets the shape keys, with or without a clip.
 fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
@@ -724,17 +724,23 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
     let text = |key: &str| string_of(tree, h, key).unwrap_or("");
     let number = |key: &str, or: f32| float(tree, h, key).unwrap_or(or);
     let looping = !matches!(tree.property(h, "model_loop"), Some(Variant::Bool(false)));
+    let mixes = |list: &str, one: &str, amount: &str| match tree.property(h, list) {
+        Some(Variant::Array(all)) if !all.is_empty() => mixes_of(all),
+        _ => vec![(text(one), number(amount, 0.0))],
+    };
+    let mixed = mixes("model_mixes", "model_mix", "model_mix_amount");
+    let mixed_before = mixes("model_from_mixes", "model_from_mix", "model_from_amount");
     let now = Play {
         name: text("model_animation"),
         time: number("model_time", 0.0),
         looping,
-        with: Some((text("model_mix"), number("model_mix_amount", 0.0))),
+        with: &mixed,
     };
     let before = Play {
         name: text("model_from"),
         time: number("model_from_time", 0.0),
         looping,
-        with: Some((text("model_from_mix"), number("model_from_amount", 0.0))),
+        with: &mixed_before,
     };
     let fade = number("model_fade", 1.0);
     let over = over_of(tree, h, model);
@@ -761,6 +767,23 @@ fn pose_of(tree: &SceneTree, h: Handle<Node>, model: &Model3d) -> Option<Pose> {
         weights,
         set,
     })
+}
+
+/// The most animations that are mixed into another.
+const MAX_MIXES: usize = 64;
+
+/// The animations a list says are mixed in, each `[name, share]`.
+fn mixes_of(all: &[Variant]) -> Vec<(&str, f32)> {
+    all.iter()
+        .take(MAX_MIXES)
+        .filter_map(|v| match v {
+            Variant::Array(pair) => match pair.as_slice() {
+                [Variant::Str(name), Variant::Float(share)] => Some((name.as_str(), *share as f32)),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
 }
 
 /// The clip a node plays on top, coming in and, when it does not repeat, going out over

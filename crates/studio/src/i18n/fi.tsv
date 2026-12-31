@@ -30,6 +30,7 @@ ACES	ACES
 About {}	Tietoja: {}
 Absolute	Absoluuttinen
 Accessibility	Saavutettavuus
+Across	Vaakasuunta
 Action	Toiminto
 Active	Aktiivinen
 Add	Lisää
@@ -475,6 +476,7 @@ Main menu	Päävalikko
 Main scene	Pääkohtaus
 Make Static	Tee staattiseksi
 Make states from its animations	Tee tilat animaatioista
+Map of animations	Animaatioiden kartta
 Margin	Marginaali
 Mass	Massa
 Material	Materiaali
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	Peili reunaan rajattuna
 Mirror the scene	Heijasta kohtaus
 Mirrored Repeat	Peili toistettuna
 Mix	Sekoitus
+Mix of {n}	{n} sekoitettuna
 Mixed with	Sekoitettu
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
@@ -611,6 +614,7 @@ Piece	Pala
 Pieces	Palat
 PinJoint	PinJoint
 Pixels	Pikselit
+Place	Paikka
 Plane	Taso
 Play	Toista
 Play a sound	Toista ääni
@@ -732,6 +736,7 @@ Select a node to write its script	Valitse solmu kirjoittaaksesi sen skriptin
 Select a node, put the playhead on a moment and press Add key	Valitse solmu, aseta toistopää hetkeen ja paina Lisää avain
 Self	Itse
 Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
+Several, over two values	Useita kahden arvon mukaan
 Shadow Atlas	Varjoatlas
 Shadow softness	Varjon pehmeys
 Shadows	Varjot
@@ -767,7 +772,9 @@ Sound file	Äänitiedosto
 Source code	Lähdekoodi
 SpecificBone	SpecificBone
 Speed	Nopeus
+Speed ahead	Nopeus eteenpäin
 Speed over the ground	Nopeus maassa
+Speed to the right	Nopeus oikealle
 Speed upwards	Nopeus ylöspäin
 Sphere	Pallo
 Sphere Surface	Pallon pinta
@@ -809,6 +816,7 @@ System	Järjestelmä
 Tab to write it	Tab kirjoittaaksesi sen
 Take a node out of the game	Poista solmu pelistä
 Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
+Take it off the map	Poista kartalta
 Tell whoever is connected	Kerro kaikille yhdistetyille
 Text	Teksti
 Texture	Tekstuuri
@@ -907,6 +915,7 @@ Until ready	Kunnes valmis
 Untitled	Nimetön
 Untitled scene	Nimetön kohtaus
 Upright	Pystysuora
+Upwards	Pystysuunta
 Use Add node to start building your game.	Aloita pelin rakentaminen valitsemalla Lisää solmu.
 User Data	Käyttäjän tiedot
 VCenter Wide	Keskitetty pystysuunnassa leveä

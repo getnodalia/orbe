@@ -30,6 +30,7 @@ ACES	ACES
 About {}	אודות {}
 Absolute	מוחלט
 Accessibility	נגישות
+Across	אופקית
 Action	פעולה
 Active	פעיל
 Add	הוספה
@@ -475,6 +476,7 @@ Main menu	תפריט ראשי
 Main scene	סצנה ראשית
 Make Static	הפיכה לסטטית
 Make states from its animations	יצירת מצבים מההנפשות
+Map of animations	מפת הנפשות
 Margin	שוליים
 Mass	מסה
 Material	חומר
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	מראה מהודק לקצה
 Mirror the scene	שיקוף הסצנה
 Mirrored Repeat	מראה חוזר
 Mix	מיזוג
+Mix of {n}	תערובת של {n}
 Mixed with	מעורבב עם
 Moment (s)	רגע (s)
 More properties	מאפיינים נוספים
@@ -611,6 +614,7 @@ Piece	חלק
 Pieces	חלקים
 PinJoint	PinJoint
 Pixels	פיקסלים
+Place	מקום
 Plane	מישור
 Play	ניגון
 Play a sound	ניגון צליל
@@ -732,6 +736,7 @@ Select a node to write its script	בחרו צומת כדי לכתוב את הס�
 Select a node, put the playhead on a moment and press Add key	בחרו צומת, הציבו את ראש הניגון ברגע מסוים ולחצו הוספת מפתח
 Self	עצמו
 Send a value to the others, or to one	שליחת ערך לאחרים או לאחד
+Several, over two values	כמה, לפי שני ערכים
 Shadow Atlas	אטלס צללים
 Shadow softness	רכות הצל
 Shadows	צללים
@@ -767,7 +772,9 @@ Sound file	קובץ קול
 Source code	קוד מקור
 SpecificBone	SpecificBone
 Speed	מהירות
+Speed ahead	מהירות קדימה
 Speed over the ground	מהירות על הקרקע
+Speed to the right	מהירות ימינה
 Speed upwards	מהירות כלפי מעלה
 Sphere	כדור
 Sphere Surface	משטח כדור
@@ -809,6 +816,7 @@ System	מערכת
 Tab to write it	Tab לכתיבה
 Take a node out of the game	הוצאת צומת מהמשחק
 Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
+Take it off the map	הסרה מהמפה
 Tell whoever is connected	ליידע את כל המחוברים
 Text	טקסט
 Texture	מרקם
@@ -907,6 +915,7 @@ Until ready	עד מוכנות
 Untitled	ללא שם
 Untitled scene	סצנה ללא שם
 Upright	זקוף
+Upwards	אנכית
 Use Add node to start building your game.	השתמשו ב"הוספת צומת" כדי להתחיל לבנות את המשחק שלכם.
 User Data	נתוני משתמש
 VCenter Wide	ממורכז אנכית רחב

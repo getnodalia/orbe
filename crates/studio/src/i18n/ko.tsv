@@ -30,6 +30,7 @@ ACES	ACES
 About {}	{} 정보
 Absolute	절대
 Accessibility	접근성
+Across	가로
 Action	액션
 Active	활성
 Add	추가
@@ -475,6 +476,7 @@ Main menu	메인 메뉴
 Main scene	메인 씬
 Make Static	정적으로 만들기
 Make states from its animations	애니메이션으로 상태 만들기
+Map of animations	애니메이션 맵
 Margin	여백
 Mass	질량
 Material	재질
@@ -495,6 +497,7 @@ Mirror Clamp to Edge	거울 가장자리 고정
 Mirror the scene	장면 비추기
 Mirrored Repeat	거울 반복
 Mix	혼합
+Mix of {n}	{n}개 혼합
 Mixed with	섞을 대상
 Moment (s)	모멘트 (초)
 More properties	더 많은 속성
@@ -611,6 +614,7 @@ Piece	조각
 Pieces	조각 수
 PinJoint	PinJoint
 Pixels	픽셀
+Place	위치
 Plane	평면
 Play	재생
 Play a sound	소리 재생
@@ -732,6 +736,7 @@ Select a node to write its script	스크립트를 작성할 노드를 선택하�
 Select a node, put the playhead on a moment and press Add key	노드를 선택하고, 재생 헤드를 특정 시점에 두고 키 추가를 누르세요
 Self	자기 자신
 Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
+Several, over two values	두 값에 따라 여러 개
 Shadow Atlas	그림자 아틀라스
 Shadow softness	그림자 부드러움
 Shadows	그림자
@@ -767,7 +772,9 @@ Sound file	사운드 파일
 Source code	소스 코드
 SpecificBone	SpecificBone
 Speed	속도
+Speed ahead	앞쪽 속도
 Speed over the ground	바닥에서의 속도
+Speed to the right	오른쪽 속도
 Speed upwards	위쪽 속도
 Sphere	구
 Sphere Surface	구 표면
@@ -809,6 +816,7 @@ System	시스템
 Tab to write it	Tab으로 입력
 Take a node out of the game	게임에서 노드 빼기
 Take a property to a value over time	시간에 따라 속성을 값까지 변경
+Take it off the map	맵에서 빼기
 Tell whoever is connected	연결된 대상에게 알림
 Text	텍스트
 Texture	텍스처
@@ -907,6 +915,7 @@ Until ready	준비될 때까지
 Untitled	제목 없음
 Untitled scene	제목 없는 씬
 Upright	똑바로
+Upwards	세로
 Use Add node to start building your game.	'노드 추가'를 사용해 게임 만들기를 시작하세요.
 User Data	사용자 데이터
 VCenter Wide	세로 가운데 넓게

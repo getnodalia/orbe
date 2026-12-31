@@ -184,7 +184,7 @@ pub struct Drag {
 
 /// The point where `ray` meets the plane through `origin` across `axis`; `None` when the ray runs
 /// nearly along the plane.
-fn across(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<Vec3> {
+pub(crate) fn across(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<Vec3> {
     let facing = axis.dot(ray.direction);
     if facing.abs() < MIN_SINE {
         return None;
@@ -214,7 +214,7 @@ fn wrap(value: f32) -> f32 {
 
 /// How far along the line from `origin` in the direction `axis` (a unit vector) lies the point
 /// nearest to `ray`; `None` when they are nearly parallel.
-fn along(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<f32> {
+pub(crate) fn along(origin: Vec3, axis: Vec3, ray: &Ray) -> Option<f32> {
     let b = axis.dot(ray.direction);
     let denominator = 1.0 - b * b;
     if denominator < MIN_SINE * MIN_SINE {
@@ -279,6 +279,8 @@ impl Drag {
 pub enum Held {
     /// One node.
     One(Handle<Node>, Drag),
+    /// The shape of one node.
+    Grip(crate::grips3d::Drag),
     /// All the picked ones.
     Several(crate::together::Group),
 }
