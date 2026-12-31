@@ -460,6 +460,7 @@ Image tiling	Lặp ảnh
 Immediate	Ngay lập tức
 Imported {}	Đã nhập {}
 In	Vào trong
+In layers	Trong các lớp
 InOut	InOut
 Index	Chỉ mục
 Inherit	Kế thừa
@@ -505,6 +506,7 @@ Kinematic	Động học
 Landscape	Ngang
 Last frame	Khung hình cuối
 Layer	Lớp
+Layers	Lớp
 Leave the network game	Rời ván chơi mạng
 Leaves a trail	Để lại vệt
 Left	Trái
@@ -525,6 +527,7 @@ Light and Sky	Ánh sáng và bầu trời
 Light from the sky	Ánh sáng từ bầu trời
 Light kind	Loại ánh sáng
 Lighting	Chiếu sáng
+Lights layers	Chiếu các lớp
 Limited	Giới hạn
 Line	Đường
 Line {}	Dòng {}
@@ -819,6 +822,7 @@ Search nodes	Tìm nút
 Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
 Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
 See-through	Trong suốt
+Sees layers	Thấy các lớp
 Sees up to	Nhìn xa đến
 Segment	Đoạn
 Segments	Các đoạn
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Chọn một nút,
 Self	Chính nó
 Send a value to the others, or to one	Gửi giá trị cho người khác, hoặc cho một người
 Several, over two values	Nhiều, theo hai giá trị
+Shades layers	Đổ bóng
 Shadow Atlas	Atlas bóng
 Shadow softness	Độ mềm của bóng
 Shadows	Bóng
@@ -881,6 +886,7 @@ Spin (°/s)	Xoay (°/s)
 Spin over life	Xoay theo vòng đời
 SpotLight3D Cluster	Cụm SpotLight3D
 Spread	Lan rộng
+Spreads light	Phân bổ ánh sáng
 Spring	Lò xo
 Sprite	Sprite
 Start	Bắt đầu

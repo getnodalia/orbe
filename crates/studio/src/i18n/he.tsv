@@ -460,6 +460,7 @@ Image tiling	ריצוף התמונה
 Immediate	מיידי
 Imported {}	יובא: {}
 In	פנימה
+In layers	בשכבות
 InOut	פנימה והחוצה
 Index	אינדקס
 Inherit	ירושה
@@ -505,6 +506,7 @@ Kinematic	קינמטי
 Landscape	לרוחב
 Last frame	פריים אחרון
 Layer	שכבה
+Layers	שכבות
 Leave the network game	עזיבת המשחק ברשת
 Leaves a trail	משאיר שובל
 Left	שמאל
@@ -525,6 +527,7 @@ Light and Sky	אור ושמיים
 Light from the sky	אור מהשמיים
 Light kind	סוג האור
 Lighting	תאורה
+Lights layers	מאיר שכבות
 Limited	מוגבל
 Line	קו
 Line {}	שורה {}
@@ -819,6 +822,7 @@ Search nodes	חיפוש צמתים
 Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשני
 Seconds since the game began	שניות מאז תחילת המשחק
 See-through	שקוף
+Sees layers	רואה שכבות
 Sees up to	רואה עד
 Segment	קטע
 Segments	קטעים
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	בחרו צומת,
 Self	עצמו
 Send a value to the others, or to one	שליחת ערך לאחרים או לאחד
 Several, over two values	כמה, לפי שני ערכים
+Shades layers	מטילות צל
 Shadow Atlas	אטלס צללים
 Shadow softness	רכות הצל
 Shadows	צללים
@@ -881,6 +886,7 @@ Spin (°/s)	סיבוב (°/שנ׳)
 Spin over life	סיבוב לאורך החיים
 SpotLight3D Cluster	אשכול SpotLight3D
 Spread	פיזור
+Spreads light	מפזר את האור
 Spring	קפיץ
 Sprite	ספרייט
 Start	התחלה

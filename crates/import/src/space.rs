@@ -89,7 +89,7 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 set.push(("ambient_color", Variant::Color(c.to_linear())));
             }
         }
-        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D" => {
             if let Some(Variant::Dict(d)) = node.properties().get("light_projector") {
                 if let Some(path @ Variant::Str(_)) = d.get("$ext") {
                     set.push(("light_projector", path.clone()));

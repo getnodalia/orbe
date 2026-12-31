@@ -10,7 +10,7 @@ use crate::light::{rig, Rig};
 use crate::model::Blend;
 use crate::orbit::face_camera;
 use crate::raster::{sides, Lighting, Side};
-use crate::scene::{color, float, Camera3d, Scene3d};
+use crate::scene::{color, float, layers, Camera3d, Scene3d, ALL_LAYERS};
 use crate::shadow::Maps;
 use crate::skylight::{looked_up, towards, SkyLight, Surroundings};
 use crate::{LightKind, Object};
@@ -77,6 +77,8 @@ pub struct Probe {
     pub always: bool,
     /// Where its soft light comes from.
     pub soft: Soft,
+    /// The layers it sees, one bit each.
+    pub layers: u32,
     /// What it saw. Without it the probe does nothing; [`Probes::look`] fills it.
     pub light: Option<Arc<ProbeLight>>,
 }
@@ -96,6 +98,7 @@ impl Default for Probe {
             shadows: true,
             always: false,
             soft: Soft::Around,
+            layers: ALL_LAYERS,
             light: None,
         }
     }
@@ -135,6 +138,7 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Probe {
         shadows: on("enable_shadows", d.shadows),
         always: number("update_mode", 0) == 1,
         soft,
+        layers: layers(tree, h, "cull_mask", ALL_LAYERS),
         light: None,
     }
 }
@@ -327,7 +331,7 @@ const WAYS: [(Vec3, Vec3); 6] = [
 /// there are samples on both sides of where two of them meet.
 const SPAN: f32 = 1.0 + 2.0 / SIDE as f32;
 
-fn camera(from: Vec3, (ahead, up): (Vec3, Vec3), reach: f32) -> Camera3d {
+fn camera(from: Vec3, (ahead, up): (Vec3, Vec3), reach: f32, layers: u32) -> Camera3d {
     let right = ahead.cross(up);
     let column = |v: Vec3| [v.x, v.y, v.z, 0.0];
     let mut world = Mat4::IDENTITY;
@@ -342,6 +346,7 @@ fn camera(from: Vec3, (ahead, up): (Vec3, Vec3), reach: f32) -> Camera3d {
         fov_y: 2.0 * SPAN.atan(),
         near: 0.02,
         far: if reach > 0.02 { reach } else { 10_000.0 },
+        layers,
     }
 }
 
@@ -417,7 +422,7 @@ fn look(scene: &Scene3d, which: &[usize]) -> Vec<Arc<ProbeLight>> {
             let surroundings = if probe.interior { &inside } else { &outside };
             let lighting = Lighting::for_probe(rig, maps, surroundings.with(around.clone()));
             let views = WAYS.map(|way| {
-                let camera = camera(from, way, probe.reach);
+                let camera = camera(from, way, probe.reach, probe.layers);
                 let turned = scene.objects.iter().any(|o| o.facing.is_some()).then(|| {
                     let mut turned = scene.clone();
                     face_camera(&mut turned, &camera);
@@ -625,6 +630,7 @@ impl Sum {
         self.floats(components(p.size));
         self.floats(components(p.origin));
         self.floats([p.blend, p.reach, p.intensity]);
+        p.layers.hash(&mut self.0);
         [p.boxed, p.interior, p.shadows].hash(&mut self.0);
         match p.soft {
             Soft::None => 0u8.hash(&mut self.0),
@@ -680,6 +686,7 @@ fn content_of(scene: &Scene3d) -> u64 {
     for object in &scene.objects {
         if object.skin.blend == Blend::Opaque {
             sum.object(object);
+            object.showing.hash(&mut sum.0);
         }
     }
     for light in &scene.lights {
@@ -705,10 +712,23 @@ fn content_of(scene: &Scene3d) -> u64 {
                 sum.floats(components(direction));
                 sum.floats([range, attenuation, angle, angle_attenuation]);
             }
+            LightKind::Area {
+                position,
+                right,
+                up,
+                range,
+                attenuation,
+            } => {
+                sum.floats(components(position));
+                sum.floats(components(right));
+                sum.floats(components(up));
+                sum.floats([range, attenuation]);
+            }
         }
         sum.floats([light.color.r, light.color.g, light.color.b]);
         sum.floats([light.energy, light.blur]);
         light.shadows.hash(&mut sum.0);
+        (light.layers, light.casters).hash(&mut sum.0);
         if let Some(thrown) = &light.projector {
             (Arc::as_ptr(&thrown.slide) as usize).hash(&mut sum.0);
             sum.floats(components(thrown.right));
@@ -754,6 +774,7 @@ mod tests {
             skin: Skin::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         }
     }
 

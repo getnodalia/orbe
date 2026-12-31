@@ -207,6 +207,7 @@ mod tests {
             skin: Default::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         }
     }
 

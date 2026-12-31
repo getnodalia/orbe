@@ -460,6 +460,7 @@ Image tiling	Bildegjentakelse
 Immediate	Umiddelbar
 Imported {}	{} importert
 In	Inn
+In layers	I lagene
 InOut	Inn-ut
 Index	Indeks
 Inherit	Arv
@@ -505,6 +506,7 @@ Kinematic	Kinematisk
 Landscape	Liggende
 Last frame	Siste ramme
 Layer	Lag
+Layers	Lag
 Leave the network game	Forlat nettverksspillet
 Leaves a trail	Etterlater et spor
 Left	Venstre
@@ -525,6 +527,7 @@ Light and Sky	Lys og himmel
 Light from the sky	Lys fra himmelen
 Light kind	Lystype
 Lighting	Belysning
+Lights layers	Belyser lagene
 Limited	Begrenset
 Line	Linje
 Line {}	Linje {}
@@ -819,6 +822,7 @@ Search nodes	Søk etter noder
 Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
 Seconds since the game began	Sekunder siden spillet startet
 See-through	Gjennomsiktig
+Sees layers	Ser lagene
 Sees up to	Ser opptil
 Segment	Segment
 Segments	Segmenter
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Velg en node, sett
 Self	Selv
 Send a value to the others, or to one	Send en verdi til de andre, eller til én
 Several, over two values	Flere, etter to verdier
+Shades layers	Kaster skygge
 Shadow Atlas	Skyggeatlas
 Shadow softness	Skyggens mykhet
 Shadows	Skygger
@@ -881,6 +886,7 @@ Spin (°/s)	Rotasjon (°/s)
 Spin over life	Rotasjon gjennom livet
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
+Spreads light	Fordeler lyset
 Spring	Fjær
 Sprite	Sprite
 Start	Start

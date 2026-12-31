@@ -460,6 +460,7 @@ Image tiling	影像並排
 Immediate	立即
 Imported {}	已匯入 {}
 In	內部
+In layers	所在圖層
 InOut	InOut
 Index	索引
 Inherit	繼承
@@ -505,6 +506,7 @@ Kinematic	運動學
 Landscape	橫向
 Last frame	最後一個影格
 Layer	圖層
+Layers	圖層
 Leave the network game	離開連線遊戲
 Leaves a trail	留下拖尾
 Left	左
@@ -525,6 +527,7 @@ Light and Sky	光源與天空
 Light from the sky	來自天空的光
 Light kind	光的類型
 Lighting	照明
+Lights layers	照亮圖層
 Limited	受限
 Line	線
 Line {}	第 {} 行
@@ -819,6 +822,7 @@ Search nodes	搜尋節點
 Secondary Diagonal Resize	沿副對角線調整大小
 Seconds since the game began	遊戲開始後經過的秒數
 See-through	半透明
+Sees layers	可見圖層
 Sees up to	可見距離
 Segment	線段
 Segments	線段
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	選取一個節點
 Self	自己
 Send a value to the others, or to one	向其他人或某一人傳送值
 Several, over two values	多個，依兩個數值
+Shades layers	投影圖層
 Shadow Atlas	陰影圖集
 Shadow softness	陰影柔和度
 Shadows	陰影
@@ -881,6 +886,7 @@ Spin (°/s)	旋轉 (°/秒)
 Spin over life	隨生命旋轉
 SpotLight3D Cluster	SpotLight3D 叢集
 Spread	擴散
+Spreads light	分散光線
 Spring	彈簧
 Sprite	精靈
 Start	開始

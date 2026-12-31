@@ -460,6 +460,7 @@ Image tiling	Opakování obrázku
 Immediate	Okamžité
 Imported {}	Importováno: {}
 In	Dovnitř
+In layers	Ve vrstvách
 InOut	Dovnitř a ven
 Index	Index
 Inherit	Zdědit
@@ -505,6 +506,7 @@ Kinematic	Kinematické
 Landscape	Na šířku
 Last frame	Poslední snímek
 Layer	Vrstva
+Layers	Vrstvy
 Leave the network game	Opustit síťovou hru
 Leaves a trail	Zanechává stopu
 Left	Vlevo
@@ -525,6 +527,7 @@ Light and Sky	Světlo a obloha
 Light from the sky	Světlo z oblohy
 Light kind	Druh světla
 Lighting	Osvětlení
+Lights layers	Osvětluje
 Limited	Omezené
 Line	Čára
 Line {}	Řádek {}
@@ -819,6 +822,7 @@ Search nodes	Hledat uzly
 Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds since the game began	Sekund od začátku hry
 See-through	Průhledné
+Sees layers	Vidí vrstvy
 Sees up to	Vidí do
 Segment	Úsečka
 Segments	Úsečky
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nast
 Self	Sám sebe
 Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
 Several, over two values	Několik, podle dvou hodnot
+Shades layers	Vrhají stín
 Shadow Atlas	Atlas stínů
 Shadow softness	Měkkost stínu
 Shadows	Stíny
@@ -881,6 +886,7 @@ Spin (°/s)	Otáčení (°/s)
 Spin over life	Otáčení během života
 SpotLight3D Cluster	Shluk SpotLight3D
 Spread	Rozptyl
+Spreads light	Rozkládá světlo
 Spring	Pružina
 Sprite	Sprite
 Start	Start

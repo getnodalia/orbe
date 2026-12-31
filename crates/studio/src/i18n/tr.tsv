@@ -460,6 +460,7 @@ Image tiling	Görüntü yineleme
 Immediate	Hemen
 Imported {}	{} içe aktarıldı
 In	İçinde
+In layers	Katmanlarda
 InOut	InOut
 Index	Dizin
 Inherit	Miras al
@@ -505,6 +506,7 @@ Kinematic	Kinematik
 Landscape	Yatay
 Last frame	Son kare
 Layer	Katman
+Layers	Katmanlar
 Leave the network game	Ağ oyunundan ayrıl
 Leaves a trail	İz bırakır
 Left	Sol
@@ -525,6 +527,7 @@ Light and Sky	Işık ve gökyüzü
 Light from the sky	Gökyüzünden gelen ışık
 Light kind	Işık türü
 Lighting	Aydınlatma
+Lights layers	Aydınlattıkları
 Limited	Sınırlı
 Line	Çizgi
 Line {}	Satır {}
@@ -819,6 +822,7 @@ Search nodes	Düğümleri ara
 Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds since the game began	Oyun başladığından beri geçen saniye
 See-through	Yarı saydam
+Sees layers	Gördükleri
 Sees up to	Gördüğü uzaklık
 Segment	Parça
 Segments	Parçalar
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Bir düğüm seçi
 Self	Kendisi
 Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
 Several, over two values	Birkaç tane, iki değere göre
+Shades layers	Gölge verenler
 Shadow Atlas	Gölge Atlası
 Shadow softness	Gölge yumuşaklığı
 Shadows	Gölgeler
@@ -881,6 +886,7 @@ Spin (°/s)	Dönüş (°/sn)
 Spin over life	Ömür boyunca dönüş
 SpotLight3D Cluster	SpotLight3D Kümesi
 Spread	Yayılma
+Spreads light	Işığı dağıtır
 Spring	Yay
 Sprite	Sprite
 Start	Başlat

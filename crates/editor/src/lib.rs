@@ -91,6 +91,7 @@ pub const NODE_KINDS: &[&str] = &[
     "DirectionalLight3D",
     "OmniLight3D",
     "SpotLight3D",
+    "AreaLight3D",
     "ReflectionProbe",
     "CPUParticles3D",
     "GPUParticles2D",

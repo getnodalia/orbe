@@ -150,6 +150,28 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
                 lines.push((at, centre + side * radius));
             }
         }
+        // Its sides, and how far ahead of each corner it reaches.
+        "AreaLight3D" => {
+            let range = number("area_range", 5.0).max(0.0);
+            let size = match tree.property(h, "area_size") {
+                Some(Variant::Vec2(v)) => *v,
+                _ => orbe_math::Vec2::new(1.0, 1.0),
+            };
+            let corner = |a: f32, b: f32| {
+                world.transform_point(Vec3::new(size.x * a, size.y * b, 0.0) * 0.5)
+            };
+            let corners = [
+                corner(-1.0, -1.0),
+                corner(1.0, -1.0),
+                corner(1.0, 1.0),
+                corner(-1.0, 1.0),
+            ];
+            for (&a, &b) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+                lines.push((a, b));
+                lines.push((a + ahead * range, b + ahead * range));
+                lines.push((a, a + ahead * range));
+            }
+        }
         // The room it is for, and a cross where it looks from when that is not the middle.
         "ReflectionProbe" => {
             let half = vector(tree, h, "size").unwrap_or(Vec3::new(20.0, 20.0, 20.0)) * 0.5;
@@ -557,6 +579,10 @@ mod tests {
         let lines = reach(&t, spot, "SpotLight3D");
         assert_eq!(lines.len(), 36);
         assert!(lines.iter().all(|(_, b)| b.length() <= 5.0 + 1e-4));
+        let panel = t.add_child(root, "Panel", "AreaLight3D").unwrap();
+        let lines = reach(&t, panel, "AreaLight3D");
+        assert_eq!(lines.len(), 12);
+        assert!(lines.iter().all(|(a, _)| a.x.abs() == 0.5 && a.z <= 0.0));
     }
 
     #[test]

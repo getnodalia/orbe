@@ -12,8 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Blend, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Probe,
-    Probes, Projector, Scene3d, Skin, Sky, Slide, Tonemap, When, MAX_LIGHTS,
+    render3d, Blend, Camera3d, Casts, Environment, Fog, Light, LightKind, Material, Mesh, Object,
+    Probe, Probes, Projector, Scene3d, Skin, Sky, Slide, Tonemap, When, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -47,6 +47,7 @@ fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
         skin,
         source: None,
         facing: None,
+        showing: orbe_render3d::Showing::default(),
     }
 }
 
@@ -383,6 +384,21 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
         },
         spot(35.0),
         spot(80.0),
+        LightKind::Area {
+            position: above,
+            right: Vec3::new(0.9, 0.3, 0.0),
+            up: Vec3::new(0.0, 0.1, -0.4),
+            range: 12.0,
+            attenuation: 1.0,
+        },
+        // A tube on its side.
+        LightKind::Area {
+            position: Vec3::new(-1.0, 1.5, -3.0),
+            right: Vec3::new(1.0, 0.0, 0.2),
+            up: Vec3::new(0.0, 0.05, -0.1),
+            range: 9.0,
+            attenuation: 0.5,
+        },
     ];
     let mut scene = scene();
     // A floor small enough for the sun's map to be fine.
@@ -399,6 +415,8 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
             energy: 6.0,
             shadows: true,
             blur: 2.0,
+            layers: orbe_render3d::ALL_LAYERS,
+            casters: orbe_render3d::ALL_LAYERS,
             projector: None,
         };
         scene.lights = vec![light.clone()];
@@ -406,6 +424,26 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
         let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
         let share = differing(&reference, &drawn, 4);
         assert!(share < 0.01, "{kind:?}: {share} of the pixels differ");
+        // Things on other layers than those of the light, its shadows and the camera.
+        let mut picky = scene.clone();
+        for (i, o) in picky.objects.iter_mut().enumerate() {
+            o.showing.layers = 1 << (i % 3);
+            o.showing.casts = [Casts::On, Casts::Only, Casts::Off][i / 3 % 3];
+        }
+        for (layers, casters, seen) in [(1, 6, 7), (6, 3, 7), (1 << 2, 7, 5), (7, 1, 6)] {
+            picky.lights[0].layers = layers;
+            picky.lights[0].casters = casters;
+            if let Some(camera) = &mut picky.camera {
+                camera.layers = seen;
+            }
+            let reference = render3d(&picky, 160, 120, CLEAR).unwrap();
+            let drawn = gpu.render3d(&picky, 160, 120, CLEAR).unwrap();
+            let share = differing(&reference, &drawn, 4);
+            assert!(
+                share < 0.01,
+                "{kind:?} {layers}: {share} of the pixels differ"
+            );
+        }
         // And the shadow really is there.
         scene.lights = vec![Light {
             shadows: false,
@@ -443,6 +481,8 @@ fn thrown_pictures_match_the_processor() {
         energy: 6.0,
         shadows: true,
         blur: 1.0,
+        layers: orbe_render3d::ALL_LAYERS,
+        casters: orbe_render3d::ALL_LAYERS,
         projector: Some(Projector {
             slide: Arc::clone(slide),
             right,
@@ -512,6 +552,8 @@ fn far_reaching_shadows_and_reflections_match_the_processor() {
         energy: 2.0,
         shadows: true,
         blur: 1.0,
+        layers: orbe_render3d::ALL_LAYERS,
+        casters: orbe_render3d::ALL_LAYERS,
         projector: None,
     }];
     assert!(orbe_render3d::rig(&scene, 4.0 / 3.0).views.len() > 1);

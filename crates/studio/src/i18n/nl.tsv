@@ -460,6 +460,7 @@ Image tiling	Herhaling van afbeelding
 Immediate	Direct
 Imported {}	{} geïmporteerd
 In	In
+In layers	In de lagen
 InOut	In-uit
 Index	Index
 Inherit	Overerven
@@ -505,6 +506,7 @@ Kinematic	Kinematisch
 Landscape	Liggend
 Last frame	Laatste frame
 Layer	Laag
+Layers	Lagen
 Leave the network game	Het netwerkspel verlaten
 Leaves a trail	Laat een spoor na
 Left	Links
@@ -525,6 +527,7 @@ Light and Sky	Licht en lucht
 Light from the sky	Licht uit de lucht
 Light kind	Soort licht
 Lighting	Verlichting
+Lights layers	Verlicht lagen
 Limited	Beperkt
 Line	Lijn
 Line {}	Lijn {}
@@ -819,6 +822,7 @@ Search nodes	Nodes zoeken
 Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds since the game began	Seconden sinds het spel startte
 See-through	Doorzichtig
+Sees layers	Ziet lagen
 Sees up to	Ziet tot
 Segment	Segment
 Segments	Segmenten
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Selecteer een node
 Self	Zelf
 Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
 Several, over two values	Meerdere, volgens twee waarden
+Shades layers	Geven schaduw
 Shadow Atlas	Schaduwatlas
 Shadow softness	Zachtheid van de schaduw
 Shadows	Schaduwen
@@ -881,6 +886,7 @@ Spin (°/s)	Draaiing (°/s)
 Spin over life	Draaiing tijdens het leven
 SpotLight3D Cluster	SpotLight3D-cluster
 Spread	Spreiding
+Spreads light	Verdeelt het licht
 Spring	Veer
 Sprite	Sprite
 Start	Start

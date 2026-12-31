@@ -92,6 +92,7 @@ pub(crate) fn marks(tree: &SceneTree, h: Handle<Node>) -> Option<Object> {
         // A press on them picks what lies under.
         source: None,
         facing: None,
+        showing: crate::Showing::default(),
     })
 }
 

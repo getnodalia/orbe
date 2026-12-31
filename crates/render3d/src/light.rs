@@ -5,7 +5,7 @@
 //! the graphics card cannot disagree about where a light reaches or where its shadow falls.
 
 use crate::projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES};
-use crate::scene::Scene3d;
+use crate::scene::{Scene3d, ALL_LAYERS};
 use orbe_math::{Color, Mat4, Vec3};
 use std::sync::Arc;
 
@@ -54,6 +54,20 @@ pub enum LightKind {
         /// How fast it fades towards the rim of the cone.
         angle_attenuation: f32,
     },
+    /// A rectangle whose front gives off light, along `up` x `right`. Its energy is how bright
+    /// its surface is.
+    Area {
+        /// Its middle.
+        position: Vec3,
+        /// From its middle to its right side.
+        right: Vec3,
+        /// From its middle to its top.
+        up: Vec3,
+        /// Distance from its surface at which nothing is left of it.
+        range: f32,
+        /// How early it fades towards the range: the exponent of that fade.
+        attenuation: f32,
+    },
 }
 
 /// One light of a scene.
@@ -69,6 +83,10 @@ pub struct Light {
     pub shadows: bool,
     /// How soft the edge of the shadow is: 0 is sharp, 1 the usual, up to [`MAX_SHADOW_BLUR`].
     pub blur: f32,
+    /// The layers it lights, one bit each.
+    pub layers: u32,
+    /// The layers that leave a shadow, one bit each.
+    pub casters: u32,
     /// The picture it throws; a sun throws none.
     pub projector: Option<Projector>,
 }
@@ -82,6 +100,8 @@ impl Light {
             energy,
             shadows: false,
             blur: 1.0,
+            layers: ALL_LAYERS,
+            casters: ALL_LAYERS,
             projector: None,
         }
     }
@@ -90,12 +110,14 @@ impl Light {
 /// A light ready to shade with: every number finite and in range.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RigLight {
-    /// 0 for a sun, 1 for a bulb, 2 for a spotlight.
+    /// 0 for a sun, 1 for a bulb, 2 for a spotlight, 3 for a rectangle.
     pub kind: u32,
     /// Towards the light for a sun, the light's place otherwise.
     pub vector: Vec3,
-    /// The way a spotlight points.
+    /// The way a spotlight points; from a rectangle's middle to its right side.
     pub axis: Vec3,
+    /// From a rectangle's middle to its top.
+    pub upward: Vec3,
     /// Colour times energy.
     pub radiance: Vec3,
     /// One over the range; zero for a sun.
@@ -119,6 +141,8 @@ pub struct RigLight {
     pub texel: f32,
     /// The picture it throws, by its place in [`Rig::projectors`].
     pub projector: Option<usize>,
+    /// The layers it lights, one bit each.
+    pub layers: u32,
 }
 
 /// The lights of a scene and the depth views their shadows need.
@@ -128,6 +152,8 @@ pub struct Rig {
     pub lights: Vec<RigLight>,
     /// World to clip space, depth from 0 to 1, one for each shadow view.
     pub views: Vec<Mat4>,
+    /// The layers that leave a shadow in each of them, one bit each.
+    pub casters: Vec<u32>,
     /// How the lights that throw a picture hold it.
     pub projectors: Vec<RigProjector>,
     /// Those pictures, each once.
@@ -258,6 +284,7 @@ impl RigLight {
             kind: 0,
             vector: Vec3::ZERO,
             axis: Vec3::ZERO,
+            upward: Vec3::ZERO,
             radiance: Vec3::new(
                 channel(radiance.x),
                 channel(radiance.y),
@@ -273,6 +300,7 @@ impl RigLight {
             blur: within(light.blur, 0.0, MAX_SHADOW_BLUR as f32).round() as u32,
             texel: 0.0,
             projector: None,
+            layers: light.layers,
         };
         match light.kind {
             LightKind::Directional { direction } => {
@@ -307,8 +335,27 @@ impl RigLight {
                 out.angle_attenuation = within(angle_attenuation, 0.001, 8.0);
                 out.cube = angle > ONE_VIEW_ANGLE;
             }
+            LightKind::Area {
+                position,
+                right,
+                up,
+                range,
+                attenuation,
+            } => {
+                out.kind = 3;
+                out.vector = position;
+                // A line or a point is a very thin rectangle.
+                let half = |side: Vec3| within(side.length(), 5e-4, 1e4);
+                let across = right.normalized()?;
+                let upward = (up - across * across.dot(up)).normalized()?;
+                out.axis = across * half(right);
+                out.upward = upward * half(up);
+                out.inv_range = 1.0 / range;
+                out.attenuation = within(attenuation, 0.0, 8.0);
+                out.cube = true;
+            }
         }
-        let placed = finite(out.vector) && finite(out.axis);
+        let placed = finite(out.vector) && finite(out.axis) && finite(out.upward);
         let reaches = out.kind == 0 || (out.inv_range.is_finite() && out.inv_range > 0.0);
         (placed && reaches).then_some(out)
     }
@@ -365,9 +412,10 @@ impl RigLight {
                 flat(origin, half);
                 self.cascades += 1;
             }
-            LightKind::Point { range, .. } | LightKind::Spot { range, .. } => {
-                let near = (range * 0.002).clamp(0.001, 0.1);
-                let far = range.max(near * 2.0);
+            LightKind::Point { range, .. }
+            | LightKind::Spot { range, .. }
+            | LightKind::Area { range, .. } => {
+                let (near, far) = depths(range);
                 // A little wider than needed, so smoothing at an edge stays on the map.
                 let margin = 1.0 + 2.0 * (MAX_SHADOW_BLUR + 1) as f32 / size;
                 let tan = if self.cube {
@@ -385,6 +433,20 @@ impl RigLight {
         }
         self.view = Some(first);
         Some(())
+    }
+}
+
+/// Where the shadow views of a light that reaches `range` begin and end.
+fn depths(range: f32) -> (f32, f32) {
+    let near = (range * 0.002).clamp(0.001, 0.1);
+    (near, range.max(near * 2.0))
+}
+
+impl RigLight {
+    /// Where its shadow views begin, and the depth they would give what is endlessly far away.
+    pub(crate) fn near_and_scale(&self) -> (f32, f32) {
+        let (near, far) = depths(1.0 / self.inv_range);
+        (near, far / (far - near))
     }
 }
 
@@ -450,6 +512,7 @@ pub fn rig(scene: &Scene3d, aspect: f32) -> Rig {
             });
             // A light that cannot have its shadow still shines.
             let _ = ready.cast(light, around, slices, &mut out.views);
+            out.casters.resize(out.views.len(), light.casters);
         }
         ready.projector = out.throw(light, &ready);
         out.lights.push(ready);

@@ -10,7 +10,8 @@ use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, srgb_byte, Image, RenderError, Texture, MAX_PIXELS};
 use orbe_render3d::{
-    drawing_order, finish, rig, Blend, Mesh, Object, Rig, RigLight, Scene3d, Slide,
+    drawing_order, finish, rig, Blend, Mesh, Object, Rig, RigLight, Scene3d, Showing, Slide,
+    ALL_LAYERS,
 };
 use orbe_render3d::{
     out_of_sight, placed, Placed, ProbeLight, MAX_PROBES, PROBE_COLUMNS, PROBE_ROWS,
@@ -72,6 +73,7 @@ struct VertexIn {
     @location(6) model_w: vec4<f32>,
     // w: how far from what is solid it begins to fade.
     @location(7) normal_x: vec4<f32>,
+    // w: the layers it is on.
     @location(8) normal_y: vec4<f32>,
     @location(9) normal_z: vec4<f32>,
     @location(10) albedo: vec4<f32>,
@@ -146,11 +148,13 @@ fn cut(v: ShadowOut) {
 
 const SHADER: &str = r#"
 struct Light {
-    // The way to a sun or the light's place, and its kind: 0 sun, 1 bulb, 2 spotlight.
+    // The way to a sun or the light's place, and its kind: 0 sun, 1 bulb, 2 spotlight,
+    // 3 rectangle, with 4 times the layers it lights.
     vector: vec4<f32>,
     // Colour times energy, and one over the range.
     radiance: vec4<f32>,
-    // A spotlight's axis and the cosine of its half angle.
+    // A spotlight's axis and the cosine of its half angle. A rectangle's half to its right side,
+    // and x of its half to its top, whose y is in `fade.y` and z in `texel.w`.
     axis: vec4<f32>,
     // Fade with distance, fade to the rim, first shadow view (negative for none), how many
     // views it has.
@@ -224,6 +228,10 @@ fn depth_seen(at: vec2<f32>) -> f32 {
     return textureSampleLevel(seen, exact, uv, 0.0).r;
 }
 
+fn kind_of(i: u32) -> u32 {
+    return u32(frame.lights[i].vector.w) & 3u;
+}
+
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) world: vec3<f32>,
@@ -233,6 +241,7 @@ struct VertexOut {
     @location(4) @interpolate(flat) surface: vec4<f32>,
     @location(5) @interpolate(flat) emission: vec4<f32>,
     @location(6) @interpolate(flat) soft: f32,
+    @location(7) @interpolate(flat) layers: f32,
 };
 
 @vertex
@@ -250,7 +259,179 @@ fn vs_main(v: VertexIn) -> VertexOut {
     out.surface = v.surface;
     out.emission = v.emission;
     out.soft = v.normal_x.w;
+    out.layers = v.normal_y.w;
     return out;
+}
+
+// The sums of `orbe_render3d`'s light from a rectangle.
+const SHADOW_TAPS: i32 = 32;
+const SEARCH_TAPS: i32 = 16;
+const FIRST_TAPS: i32 = 8;
+const WIDEST_SHADOW: f32 = 2.0;
+fn upward(i: u32) -> vec3<f32> {
+    return vec3<f32>(frame.lights[i].axis.w, frame.lights[i].fade.y, frame.lights[i].texel.w);
+}
+fn aside(way: vec3<f32>, side: vec3<f32>) -> f32 {
+    return clamp(dot(way, side) / max(dot(side, side), 1e-12), -1.0, 1.0);
+}
+// The share of its range left at a place, 0 behind it.
+fn area_part(i: u32, at: vec3<f32>) -> f32 {
+    let right = frame.lights[i].axis.xyz;
+    let up = upward(i);
+    let off = at - frame.lights[i].vector.xyz;
+    if (dot(cross(up, right), off) <= 0.0) { return 0.0; }
+    let gap = length(off - right * aside(off, right) - up * aside(off, up));
+    let near = gap * frame.lights[i].radiance.w;
+    let window = max(1.0 - near * near * near * near, 0.0);
+    if (window <= 0.0) { return 0.0; }
+    return pow(window * window, frame.lights[i].fade.x);
+}
+fn edge(a: vec3<f32>, b: vec3<f32>, normal: vec3<f32>) -> f32 {
+    let size = length(a) * length(b);
+    if (!(size > 1e-12)) { return 0.0; }
+    let turn = cross(a, b) / size;
+    let sine = length(turn);
+    var angle = 1.0;
+    if (sine > 1e-6) { angle = atan2(sine, dot(a, b) / size) / sine; }
+    return dot(turn, normal) * angle;
+}
+// The light it throws on a surface, for a brightness of 1.
+fn area_irradiance(i: u32, at: vec3<f32>, normal: vec3<f32>) -> f32 {
+    let right = frame.lights[i].axis.xyz;
+    let up = upward(i);
+    let middle = frame.lights[i].vector.xyz - at;
+    var a = middle - right - up;
+    var sum = 0.0;
+    var leaves = vec3<f32>(0.0);
+    var enters = vec3<f32>(0.0);
+    for (var k = 0; k < 4; k = k + 1) {
+        let x = select(-1.0, 1.0, k < 2);
+        let y = select(-1.0, 1.0, k == 1 || k == 2);
+        let b = middle + right * x + up * y;
+        let above_a = dot(a, normal);
+        let above_b = dot(b, normal);
+        if (above_a > 0.0 || above_b > 0.0) {
+            var from_here = a;
+            var to_there = b;
+            if (above_a <= 0.0) {
+                from_here = a + (b - a) * (above_a / (above_a - above_b));
+                enters = from_here;
+            }
+            if (above_b <= 0.0) {
+                to_there = a + (b - a) * (above_a / (above_a - above_b));
+                leaves = to_there;
+            }
+            sum = sum + edge(from_here, to_there, normal);
+        }
+        a = b;
+    }
+    return max((sum + edge(leaves, enters, normal)) * 0.5, 0.0);
+}
+fn covered(hit: vec3<f32>, side: vec3<f32>, near: f32, peak: f32) -> f32 {
+    let size = max(dot(side, side), 1e-12);
+    let at = dot(hit, side) / size;
+    let wide = near / sqrt(peak * size);
+    return (clamp(at - wide, -1.0, 1.0) + clamp(at + wide, -1.0, 1.0)) * 0.5;
+}
+fn gathered(side: vec3<f32>, towards: vec3<f32>, distance: f32, peak: f32) -> f32 {
+    let angle = 2.0 * atan(length(side - towards * dot(side, towards)) / distance);
+    return angle / sqrt(1.0 + angle * angle * peak);
+}
+// The way to the part of it that a surface shows, and w: the solid angle its shine gathers.
+fn area_shine(i: u32, at: vec3<f32>, way: vec3<f32>, peak: f32) -> vec4<f32> {
+    let right = frame.lights[i].axis.xyz;
+    let up = upward(i);
+    let middle = frame.lights[i].vector.xyz - at;
+    let ahead = normalize(cross(up, right));
+    let hit = way * (-dot(middle, ahead) / max(-dot(way, ahead), 1e-3)) - middle;
+    let near = length(middle + right * aside(hit, right) + up * aside(hit, up));
+    let to_it = middle + right * covered(hit, right, near, peak) + up * covered(hit, up, near, peak);
+    let distance = length(to_it);
+    if (!(distance > 1e-6)) { return vec4<f32>(0.0); }
+    let l = to_it / distance;
+    return vec4<f32>(l, gathered(right, l, distance, peak) * gathered(up, l, distance, peak));
+}
+
+// What the looks for a rectangle's shadow have in common, worked out once a dot: there are dozens.
+struct Look {
+    // From the light's middle to the place, and how far from its plane that middle is.
+    off: vec4<f32>,
+    normal: vec3<f32>,
+    // Its halves, and w: the least part of each that counts.
+    right: vec4<f32>,
+    up: vec4<f32>,
+    // One over the width of a texel at a distance of 1, the texels across, the first layer.
+    map: vec3<f32>,
+    // Where its views begin and end, and what brings a depth back to a distance.
+    depths: vec3<f32>,
+};
+// How far what shades a place `d` from a rectangle's middle is from it, in distances to the
+// place; 2 for nothing. Its six views look along the axes, so the longest part of `d` is the depth.
+fn in_the_way(look: Look, d: vec3<f32>) -> f32 {
+    let a = abs(d);
+    var to = vec4<f32>(-d.x * sign(d.z), d.y, a.z, select(4.0, 5.0, d.z < 0.0));
+    if (a.x >= a.y && a.x >= a.z) {
+        to = vec4<f32>(d.z * sign(d.x), d.y, a.x, select(0.0, 1.0, d.x < 0.0));
+    } else if (a.y >= a.z) {
+        to = vec4<f32>(-d.z * sign(d.y), d.x, a.y, select(2.0, 3.0, d.y < 0.0));
+    }
+    if (!(to.z >= look.depths.x && to.z <= look.depths.y)) { return 2.0; }
+    let size = look.map.y;
+    let at = vec2<f32>(to.x, -to.y) * (look.map.x / to.z) + size * 0.5;
+    let texel = clamp(floor(at), vec2<f32>(0.0), vec2<f32>(size - 1.0));
+    let stored = textureSampleLevel(shadow_maps, exact, (texel + 0.5) / size, i32(look.map.z + to.w), 0.0).r;
+    let near = look.depths.x * look.depths.z / (look.depths.z - stored);
+    return select(2.0, near / to.z, near < to.z);
+}
+fn moved(look: Look, k: i32, wide: f32) -> vec3<f32> {
+    let at = fract(0.5 + f32(k) * vec2<f32>(0.7548777, 0.5698403)) * 2.0 - 1.0;
+    let way = look.off.xyz + look.right.xyz * (at.x * max(wide, look.right.w))
+        + look.up.xyz * (at.y * max(wide, look.up.w));
+    let along = look.off.w / dot(look.normal, way);
+    return way * select(1.0, along, along > 0.0 && along < 4.0 && look.off.w < 0.0);
+}
+// How much of a rectangle is seen past what is in its way.
+fn visible_area(i: u32, position: vec3<f32>, normal: vec3<f32>) -> f32 {
+    if (frame.lights[i].fade.z < 0.0) { return 1.0; }
+    let to_it = frame.lights[i].vector.xyz - position;
+    let distance = length(to_it);
+    let wide_texel = frame.lights[i].texel.x;
+    let texel = wide_texel * distance;
+    let off = normal * (texel * 1.5) + to_it / max(distance, 1e-6) * texel - to_it;
+    let least = texel * frame.lights[i].texel.y;
+    let right = frame.lights[i].axis.xyz;
+    let up = upward(i);
+    let range = 1.0 / frame.lights[i].radiance.w;
+    let first = clamp(range * 0.002, 0.001, 0.1);
+    let last = max(range, first * 2.0);
+    var look: Look;
+    look.off = vec4<f32>(off, dot(normal, off));
+    look.normal = normal;
+    look.right = vec4<f32>(right, least / max(length(right), 1e-6));
+    look.up = vec4<f32>(up, least / max(length(up), 1e-6));
+    look.map = vec3<f32>(1.0 / wide_texel, f32(textureDimensions(shadow_maps).x), frame.lights[i].fade.z);
+    look.depths = vec3<f32>(first, last, last / (last - first));
+    var found = 0.0;
+    var sum = 0.0;
+    for (var k = 0; k < SEARCH_TAPS; k = k + 1) {
+        let near = in_the_way(look, moved(look, k, WIDEST_SHADOW));
+        if (near < 1.5) {
+            found = found + 1.0;
+            sum = sum + near;
+        }
+    }
+    if (found < 1.0) { return 1.0; }
+    let near = clamp(sum / found, 1e-3, 1.0);
+    let wide = min((1.0 - near) / near, WIDEST_SHADOW);
+    var lit = 0.0;
+    for (var k = 0; k < SHADOW_TAPS; k = k + 1) {
+        // Where the first few agree the rest would too: only the edge of a shadow needs them all.
+        if (k == FIRST_TAPS && (lit < 0.5 || lit > f32(FIRST_TAPS) - 0.5)) {
+            return lit / f32(FIRST_TAPS);
+        }
+        if (in_the_way(look, moved(look, k, wide)) > 1.5) { lit = lit + 1.0; }
+    }
+    return lit / f32(SHADOW_TAPS);
 }
 
 // How much of a light gets past what is in its way, from the depth it saw.
@@ -264,7 +445,7 @@ fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, d
     var p = position + normal * (width * (blur + 0.5)) + towards * width;
     var side = 0;
     let views = i32(frame.lights[i].fade.w);
-    if (frame.lights[i].vector.w == 0.0) {
+    if (kind_of(i) == 0u) {
         // The first of a sun's views that holds the point with room for the smoothing.
         let room = 1.0 - 2.0 * (blur + 2.0) / size;
         for (var k = 0; k < views; k = k + 1) {
@@ -745,11 +926,37 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     var out = (diffuse_color * soft + (f0 * back.x + vec3<f32>(back.y)) * shown) * open;
     let count = u32(frame.count.x);
     for (var i = 0u; i < count; i = i + 1u) {
-        let kind = frame.lights[i].vector.w;
+        if (((u32(frame.lights[i].vector.w) >> 2u) & u32(v.layers)) == 0u) { continue; }
+        let kind = kind_of(i);
+        if (kind == 3u) {
+            let part = area_part(i, v.world);
+            if (!(part > 0.0)) { continue; }
+            let peak = a2 / max(PI * a2 * a2, 1e-6) / (4.0 * n_dot_v);
+            let to_it = area_shine(i, v.world, mirror_way, peak);
+            var f = f0;
+            var shine = vec3<f32>(0.0);
+            if (to_it.w > 0.0) {
+                var h = n;
+                if (dot(to_it.xyz + view, to_it.xyz + view) > 0.0) { h = normalize(to_it.xyz + view); }
+                f = f0 + (vec3<f32>(1.0) - f0) * pow(max(1.0 - max(dot(view, h), 0.0), 0.0), 5.0);
+                let n_dot_l = dot(n, to_it.xyz);
+                if (n_dot_l > 0.0) {
+                    let n_dot_h = max(dot(n, h), 0.0);
+                    let denom = n_dot_h * n_dot_h * (a2 - 1.0) + 1.0;
+                    let g = (n_dot_l / (n_dot_l * (1.0 - k) + k)) * (n_dot_v / (n_dot_v * (1.0 - k) + k));
+                    shine = f * (a2 / max(PI * denom * denom, 1e-6) * g / (4.0 * n_dot_v) * to_it.w);
+                }
+            }
+            let dull = (vec3<f32>(1.0) - f) * (1.0 / PI) * diffuse_color * area_irradiance(i, v.world, n);
+            // Nothing to shade where none of it arrives.
+            if (!(max(dull.r + dull.g + dull.b, shine.r + shine.g + shine.b) > 0.0)) { continue; }
+            out = out + (dull + shine) * frame.lights[i].radiance.rgb * (part * visible_area(i, v.world, n));
+            continue;
+        }
         var l = frame.lights[i].vector.xyz;
         var part = 1.0;
         var distance = 0.0;
-        if (kind > 0.0) {
+        if (kind > 0u) {
             let offset = l - v.world;
             distance = length(offset);
             if (!(distance > 1e-6)) { continue; }
@@ -757,7 +964,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
             let near = distance * frame.lights[i].radiance.w;
             let window = max(1.0 - near * near * near * near, 0.0);
             part = window * window * pow(max(distance, 1e-4), -frame.lights[i].fade.x);
-            if (kind > 1.5) {
+            if (kind == 2u) {
                 let edge = frame.lights[i].axis.w;
                 let cosine = max(dot(-l, frame.lights[i].axis.xyz), edge);
                 let rim = max((1.0 - cosine) / (1.0 - edge), 1e-4);
@@ -1375,6 +1582,12 @@ fn probe_floats(p: &Placed) -> [f32; PROBE_FLOATS] {
 fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
     let (v, c, a) = (l.vector, l.radiance, l.axis);
     let view = l.view.map_or(-1.0, |view| view as f32);
+    let up = l.upward;
+    let (edge, rim) = if l.kind == 3 {
+        (up.x, up.y)
+    } else {
+        (l.cos_angle, l.angle_attenuation)
+    };
     let views = match (l.kind, l.cube) {
         (0, _) => l.cascades as f32,
         (_, true) => 6.0,
@@ -1384,7 +1597,8 @@ fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
         v.x,
         v.y,
         v.z,
-        l.kind as f32,
+        // Both fit a number of 24 bits.
+        (l.kind + 4 * (l.layers & ALL_LAYERS)) as f32,
         c.x,
         c.y,
         c.z,
@@ -1392,16 +1606,35 @@ fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
         a.x,
         a.y,
         a.z,
-        l.cos_angle,
+        edge,
         l.attenuation,
-        l.angle_attenuation,
+        rim,
         view,
         views,
         l.texel,
         l.blur as f32,
         l.projector.map_or(-1.0, |p| p as f32),
-        0.0,
+        up.z,
     ]
+}
+
+/// Layers for the depth pictures of `views` shadow views. In a browser one layer makes a plain
+/// picture and any number of sixes the sides of boxes, and neither can be read as a list of them.
+fn layers_for(views: usize) -> usize {
+    let count = views.max(2);
+    count + usize::from(count.is_multiple_of(6))
+}
+
+#[cfg(test)]
+#[test]
+fn shadows_are_never_taken_for_a_plain_picture_or_the_sides_of_a_box() {
+    for views in 0..=MAX_SHADOW_VIEWS {
+        let layers = layers_for(views);
+        assert!(
+            layers >= views && layers > 1 && !layers.is_multiple_of(6),
+            "{views}"
+        );
+    }
 }
 
 /// What the card is told of one object, or `None` when its transform flattens it or is not a number.
@@ -1416,6 +1649,10 @@ fn object_floats(object: &Object) -> Option<Vec<f32>> {
     // The free place beside the normal's first column.
     if let Some(soft) = out.get_mut(19) {
         *soft = finite(object.skin.soft, 0.0).max(0.0);
+    }
+    // And beside the second.
+    if let Some(layers) = out.get_mut(23) {
+        *layers = (object.showing.layers & ALL_LAYERS) as f32;
     }
     let m = &object.material;
     out.extend([
@@ -1480,17 +1717,24 @@ struct Batch {
     blend: Blend,
     /// Where its objects begin among those of the picture.
     first: u32,
-    /// The box around each of its objects.
-    corners: Vec<[Vec3; 8]>,
+    /// The box around each of its objects, and who takes them into account.
+    objects: Vec<([Vec3; 8], Showing)>,
 }
 
 impl Batch {
-    /// Draws the objects that `view` can see, each run of them at once.
-    fn draw(&self, pass: &mut wgpu::RenderPass<'_>, view: Option<&Mat4>) {
+    /// Draws the objects that `view` can see and `wanted` picks, each run of them at once.
+    fn draw(
+        &self,
+        pass: &mut wgpu::RenderPass<'_>,
+        view: Option<&Mat4>,
+        wanted: impl Fn(&Showing) -> bool,
+    ) {
         let mut ready = false;
         let mut at = self.first;
-        let seen = |c: &[Vec3; 8]| !view.is_some_and(|view| out_of_sight(view, c));
-        for run in self.corners.chunk_by(|a, b| seen(a) == seen(b)) {
+        let seen = |(corners, showing): &([Vec3; 8], Showing)| {
+            wanted(showing) && !view.is_some_and(|view| out_of_sight(view, corners))
+        };
+        for run in self.objects.chunk_by(|a, b| seen(a) == seen(b)) {
             let from = at;
             at += run.len() as u32;
             if !run.first().is_some_and(seen) {
@@ -1593,7 +1837,7 @@ impl Gpu {
     /// shadows gets a single dot, which the shader never reads.
     fn shadow_maps(&self, cache: &mut Cache, views: usize) -> ShadowMaps {
         let size = if views == 0 { 1 } else { SHADOW_SIZE };
-        let count = views.max(1);
+        let count = layers_for(views);
         if let Some(maps) = &cache.shadows {
             if maps.size == size && maps.layers.len() == count {
                 return maps.clone();
@@ -2014,7 +2258,7 @@ impl Gpu {
                             group,
                             blend: skin.blend,
                             first: 0,
-                            corners: Vec::new(),
+                            objects: Vec::new(),
                         });
                         let Some(batch) = draws.last_mut() else {
                             continue;
@@ -2022,7 +2266,7 @@ impl Gpu {
                         batch
                     }
                 };
-                batch.corners.push(object.box_corners());
+                batch.objects.push((object.box_corners(), object.showing));
                 if let Some(all) = each.get_mut(found.unwrap_or(last.wrapping_add(1))) {
                     all.extend(floats);
                 }
@@ -2032,7 +2276,7 @@ impl Gpu {
         let mut first = 0;
         for batch in &mut draws {
             batch.first = first;
-            first += batch.corners.len() as u32;
+            first += batch.objects.len() as u32;
         }
         let each: Vec<f32> = each.into_iter().flatten().collect();
         let each = (!each.is_empty())
@@ -2050,8 +2294,10 @@ impl Gpu {
         let alpha = unit(clear.a);
         let premul = |v: f32| f64::from(unit(v) * alpha);
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        let own = contact.as_ref().map(|view| (view, &seen));
-        for (view, layer) in views.iter().zip(&maps.layers).chain(own) {
+        let sees = scene.camera.map_or(ALL_LAYERS, |c| c.layers);
+        let own = contact.as_ref().map(|view| ((view, &sees), &seen));
+        let lit = views.iter().zip(&rig.casters).zip(&maps.layers);
+        for ((view, &layers), layer) in lit.chain(own) {
             let floats: Vec<f32> = columns(view).collect();
             let uniform = self.buffer(
                 "orbe 3d light view",
@@ -2094,7 +2340,13 @@ impl Gpu {
                 // See-through things darken no corners, and what adds light throws no shadow.
                 let blend = batch.blend;
                 if blend != Blend::Add && (blend == Blend::Opaque || !own) {
-                    batch.draw(&mut pass, Some(view));
+                    batch.draw(&mut pass, Some(view), |o| {
+                        if own {
+                            o.seen_by(layers)
+                        } else {
+                            o.shades(layers)
+                        }
+                    });
                 }
             }
         }
@@ -2126,7 +2378,7 @@ impl Gpu {
             pass.set_bind_group(0, group, &[]);
             pass.set_vertex_buffer(1, each.slice(..));
             for batch in draws.iter().filter(|b| b.blend == Blend::Opaque) {
-                batch.draw(&mut pass, to_clip.as_ref());
+                batch.draw(&mut pass, to_clip.as_ref(), |o| o.seen_by(sees));
             }
         }
         {
@@ -2178,7 +2430,7 @@ impl Gpu {
                             Blend::Add => &self.space.add,
                         });
                     }
-                    batch.draw(&mut pass, to_clip.as_ref());
+                    batch.draw(&mut pass, to_clip.as_ref(), |o| o.seen_by(sees));
                 }
             }
         }

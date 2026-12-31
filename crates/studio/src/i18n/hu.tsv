@@ -460,6 +460,7 @@ Image tiling	Kép ismétlése
 Immediate	Azonnali
 Imported {}	Importálva: {}
 In	Be
+In layers	Rétegeken
 InOut	Be és ki
 Index	Index
 Inherit	Öröklés
@@ -505,6 +506,7 @@ Kinematic	Kinematikus
 Landscape	Fekvő
 Last frame	Utolsó képkocka
 Layer	Réteg
+Layers	Rétegek
 Leave the network game	Kilépés a hálózati játékból
 Leaves a trail	Csóvát hagy
 Left	Bal
@@ -525,6 +527,7 @@ Light and Sky	Fény és égbolt
 Light from the sky	Fény az égből
 Light kind	Fény fajtája
 Lighting	Világítás
+Lights layers	Megvilágít
 Limited	Korlátozott
 Line	Vonal
 Line {}	{}. sor
@@ -819,6 +822,7 @@ Search nodes	Csomópontok keresése
 Secondary Diagonal Resize	Átméretezés a mellékátló mentén
 Seconds since the game began	Másodpercek a játék indulása óta
 See-through	Átlátszó
+Sees layers	Látott rétegek
 Sees up to	Eddig lát
 Segment	Szakasz
 Segments	Szakaszok
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Válassz csomópon
 Self	Önmaga
 Send a value to the others, or to one	Érték küldése a többieknek vagy egynek
 Several, over two values	Több, két érték szerint
+Shades layers	Árnyékot vet
 Shadow Atlas	Árnyék-atlasz
 Shadow softness	Árnyék lágysága
 Shadows	Árnyékok
@@ -881,6 +886,7 @@ Spin (°/s)	Forgás (°/s)
 Spin over life	Forgás az élettartam során
 SpotLight3D Cluster	SpotLight3D-klaszter
 Spread	Szóródás
+Spreads light	Elosztja a fényt
 Spring	Rugó
 Sprite	Sprite
 Start	Kezdés

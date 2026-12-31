@@ -460,6 +460,7 @@ Image tiling	Повторення зображення
 Immediate	Негайно
 Imported {}	Імпортовано: {}
 In	Всередину
+In layers	У шарах
 InOut	InOut
 Index	Індекс
 Inherit	Успадкувати
@@ -505,6 +506,7 @@ Kinematic	Кінематичний
 Landscape	Альбомна
 Last frame	Останній кадр
 Layer	Шар
+Layers	Шари
 Leave the network game	Вийти з мережевої гри
 Leaves a trail	Залишає слід
 Left	Ліворуч
@@ -525,6 +527,7 @@ Light and Sky	Світло і небо
 Light from the sky	Світло від неба
 Light kind	Вид світла
 Lighting	Освітлення
+Lights layers	Освітлює шари
 Limited	Обмежено
 Line	Лінія
 Line {}	Рядок {}
@@ -819,6 +822,7 @@ Search nodes	Пошук вузлів
 Secondary Diagonal Resize	Зміна розміру побічною діагоналлю
 Seconds since the game began	Секунд від початку гри
 See-through	Просвічує
+Sees layers	Бачить шари
 Sees up to	Бачить до
 Segment	Відрізок
 Segments	Відрізки
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Оберіть в�
 Self	Сам
 Send a value to the others, or to one	Надіслати значення іншим або одному
 Several, over two values	Кілька, за двома значеннями
+Shades layers	Дають тінь
 Shadow Atlas	Атлас тіней
 Shadow softness	М’якість тіні
 Shadows	Тіні
@@ -881,6 +886,7 @@ Spin (°/s)	Обертання (°/с)
 Spin over life	Обертання протягом життя
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Розкид
+Spreads light	Розподіляє світло
 Spring	Пружина
 Sprite	Спрайт
 Start	Старт

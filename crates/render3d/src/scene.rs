@@ -63,6 +63,54 @@ pub struct Facing {
     pub turn: f32,
 }
 
+/// How many layers there are: what lights and cameras pick things by.
+pub const LAYERS: u32 = 20;
+
+/// Every layer.
+pub const ALL_LAYERS: u32 = (1 << LAYERS) - 1;
+
+/// Whether an object is seen and whether it throws a shadow.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Casts {
+    /// It throws no shadow.
+    Off,
+    /// It is seen and throws a shadow.
+    #[default]
+    On,
+    /// Only its shadow is seen.
+    Only,
+}
+
+/// Which lights and cameras take an object into account.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Showing {
+    /// The layers it is on, one bit each.
+    pub layers: u32,
+    /// Its shadow.
+    pub casts: Casts,
+}
+
+impl Default for Showing {
+    fn default() -> Self {
+        Showing {
+            layers: 1,
+            casts: Casts::On,
+        }
+    }
+}
+
+impl Showing {
+    /// Whether a camera that sees the layers `mask` sees it.
+    pub fn seen_by(&self, mask: u32) -> bool {
+        self.layers & mask != 0 && self.casts != Casts::Only
+    }
+
+    /// Whether it throws a shadow of a light whose shadows are of the layers `mask`.
+    pub fn shades(&self, mask: u32) -> bool {
+        self.layers & mask != 0 && self.casts != Casts::Off
+    }
+}
+
 /// One mesh placed in the world.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Object {
@@ -78,6 +126,8 @@ pub struct Object {
     pub source: Option<Handle<Node>>,
     /// How it turns to the camera, when it does.
     pub facing: Option<Facing>,
+    /// Which lights and cameras take it into account.
+    pub showing: Showing,
 }
 
 impl Object {
@@ -106,6 +156,8 @@ pub struct Camera3d {
     pub near: f32,
     /// Distance of the far plane.
     pub far: f32,
+    /// The layers it sees, one bit each.
+    pub layers: u32,
 }
 
 impl Default for Camera3d {
@@ -115,6 +167,7 @@ impl Default for Camera3d {
             fov_y: 70f32.to_radians(),
             near: 0.05,
             far: 4000.0,
+            layers: ALL_LAYERS,
         }
     }
 }
@@ -289,6 +342,27 @@ pub(crate) fn soft_of(tree: &SceneTree, h: Handle<Node>) -> f32 {
     float(tree, h, "soft_distance").unwrap_or(0.0).max(0.0)
 }
 
+/// The layers a property names, or `usual` when it is not set.
+pub(crate) fn layers(tree: &SceneTree, h: Handle<Node>, key: &str, usual: u32) -> u32 {
+    match tree.property(h, key) {
+        Some(Variant::Int(set)) => (*set & i64::from(ALL_LAYERS)) as u32,
+        _ => usual,
+    }
+}
+
+/// Which lights and cameras take what a node draws into account.
+fn showing(tree: &SceneTree, h: Handle<Node>) -> Showing {
+    Showing {
+        layers: layers(tree, h, "layers", 1),
+        // Shadows are always of both sides, so 1 and 2 are the same.
+        casts: match tree.property(h, "cast_shadow") {
+            Some(Variant::Int(0)) => Casts::Off,
+            Some(Variant::Int(3)) => Casts::Only,
+            _ => Casts::On,
+        },
+    }
+}
+
 /// Fades objects by the `transparency` of their node: 0 as they are, 1 not seen at all.
 fn fade(tree: &SceneTree, h: Handle<Node>, objects: &mut [Object]) {
     let left = 1.0
@@ -341,19 +415,43 @@ fn light_of(
             angle: or("spot_angle", 45.0).to_radians(),
             angle_attenuation: or("spot_angle_attenuation", 1.0),
         },
+        "AreaLight3D" => {
+            let (w, h) = match tree.property(h, "area_size") {
+                Some(Variant::Vec2(v)) if v.is_finite() => (v.x.abs(), v.y.abs()),
+                _ => (1.0, 1.0),
+            };
+            let (right, up) = (side(Vec3::X) * (w * 0.5), side(Vec3::Y) * (h * 0.5));
+            LightKind::Area {
+                position,
+                right,
+                up,
+                range: Some(or("area_range", 5.0)).filter(|r| *r > 0.0)?,
+                attenuation: or("area_attenuation", 1.0),
+            }
+        }
         _ => LightKind::Directional {
             direction: (-z).normalized()?,
         },
     };
+    // A rectangle gives off the same light whatever its size, unless told otherwise.
+    let spread = tree.property(h, "area_normalize_energy") != Some(&Variant::Bool(false));
+    let over = match kind {
+        LightKind::Area { right, up, .. } if spread => {
+            (4.0 * right.length() * up.length()).max(1e-6)
+        }
+        _ => 1.0,
+    };
     Some(Light {
         kind,
         color: color(tree, h, "color").unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0)),
-        energy: or("energy", 1.0).max(0.0),
+        energy: or("energy", 1.0).max(0.0) / over,
         shadows: matches!(
             tree.property(h, "shadow_enabled"),
             Some(Variant::Bool(true))
         ),
         blur: or("shadow_blur", 1.0),
+        layers: layers(tree, h, "light_cull_mask", ALL_LAYERS),
+        casters: layers(tree, h, "shadow_caster_mask", ALL_LAYERS),
         projector: named(tree, h, "light_projector", models)
             .and_then(Model3d::picture_slide)
             .map(|slide| Projector {
@@ -390,6 +488,7 @@ pub(crate) fn drawn(
                 skin: pictures(tree, h, models),
                 source: Some(h),
                 facing: None,
+                showing: Showing::default(),
             })
             .into_iter()
             .collect();
@@ -412,6 +511,7 @@ pub(crate) fn drawn(
                 skin: part.skin.clone(),
                 source: Some(h),
                 facing: None,
+                showing: Showing::default(),
             }
         })
         .collect()
@@ -631,6 +731,7 @@ fn sprite(tree: &SceneTree, node: Handle<Node>, model: &Model3d, world: Mat4) ->
         },
         source: Some(node),
         facing: facing(tree, node),
+        showing: Showing::default(),
     })
 }
 
@@ -681,6 +782,7 @@ fn label(tree: &SceneTree, h: Handle<Node>, world: Mat4) -> Option<Object> {
         },
         source: Some(h),
         facing: facing(tree, h),
+        showing: Showing::default(),
     })
 }
 
@@ -1073,6 +1175,7 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                         skin: pictures(tree, part.wears, models),
                         source: Some(h),
                         facing: None,
+                        showing: Showing::default(),
                     }));
             }
             "Sprite3D" | "AnimatedSprite3D" if scene.objects.len() < MAX_OBJECTS => {
@@ -1112,12 +1215,13 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     fov_y: fov,
                     near,
                     far,
+                    layers: layers(tree, h, "cull_mask", ALL_LAYERS),
                 });
             }
             probe::KIND if scene.probes.len() < MAX_PROBES => {
                 scene.probes.push(probe::read(tree, h, world));
             }
-            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
+            "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D"
                 if scene.lights.len() < MAX_LIGHTS =>
             {
                 scene
@@ -1126,7 +1230,12 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
             }
             _ => {}
         }
-        fade(tree, h, scene.objects.get_mut(before..).unwrap_or(&mut []));
+        let own = scene.objects.get_mut(before..).unwrap_or(&mut []);
+        fade(tree, h, own);
+        let showing = showing(tree, h);
+        for object in own {
+            object.showing = showing;
+        }
         for &child in node.children().iter().rev() {
             stack.push((child, world));
         }
@@ -1173,6 +1282,37 @@ mod tests {
         let numbers = map.texels()[0];
         assert!((numbers[0] - 128.0 / 255.0).abs() < 1e-6 && colour[0] < 0.25);
         assert_eq!((numbers[2], strength), (1.0, 1.0));
+    }
+
+    #[test]
+    fn layers_and_shadows_are_read_from_nodes() {
+        let (mut t, root) = tree();
+        let cube = t.add_child(root, "Cube", "MeshInstance3D").unwrap();
+        let light = t.add_child(root, "Bulb", "OmniLight3D").unwrap();
+        let eye = t.add_child(root, "Eye", "Camera3D").unwrap();
+        t.set_property(cube, "mesh", Variant::Str("cube".into()))
+            .unwrap();
+        let s = build_scene3d(&t);
+        assert_eq!(s.objects[0].showing, Showing::default());
+        assert_eq!(
+            (s.lights[0].layers, s.lights[0].casters),
+            (ALL_LAYERS, ALL_LAYERS)
+        );
+        assert_eq!(s.camera.unwrap().layers, ALL_LAYERS);
+        for (node, key, value) in [
+            (cube, "layers", 6),
+            (cube, "cast_shadow", 3),
+            (light, "light_cull_mask", 4_294_967_295),
+            (light, "shadow_caster_mask", 5),
+            (eye, "cull_mask", -1),
+        ] {
+            t.set_property(node, key, Variant::Int(value)).unwrap();
+        }
+        let s = build_scene3d(&t);
+        let showing = s.objects[0].showing;
+        assert_eq!((showing.layers, showing.casts), (6, Casts::Only));
+        assert_eq!((s.lights[0].layers, s.lights[0].casters), (ALL_LAYERS, 5));
+        assert_eq!(s.camera.unwrap().layers, ALL_LAYERS);
     }
 
     #[test]

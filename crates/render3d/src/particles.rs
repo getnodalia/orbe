@@ -54,6 +54,7 @@ impl Look {
             skin: self.skin.clone(),
             source: Some(self.source),
             facing,
+            showing: crate::Showing::default(),
         }
     }
 
@@ -119,6 +120,7 @@ fn skin_of(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Source>
             skin: pictures(tree, p.wears, models),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         };
         let parts = csg_scene::parts(tree, h, models);
         parts.into_iter().map(part).collect()

@@ -460,6 +460,7 @@ Image tiling	Répétition de l'image
 Immediate	Immédiat
 Imported {}	{} importé
 In	Entrée
+In layers	Sur les calques
 InOut	Entrée et sortie
 Index	Index
 Inherit	Hériter
@@ -505,6 +506,7 @@ Kinematic	Cinématique
 Landscape	Paysage
 Last frame	Dernière image
 Layer	Calque
+Layers	Calques
 Leave the network game	Quitter la partie en réseau
 Leaves a trail	Laisse une traînée
 Left	Gauche
@@ -525,6 +527,7 @@ Light and Sky	Lumière et ciel
 Light from the sky	Lumière du ciel
 Light kind	Type de lumière
 Lighting	Éclairage
+Lights layers	Éclaire
 Limited	Limité
 Line	Ligne
 Line {}	Ligne {}
@@ -819,6 +822,7 @@ Search nodes	Rechercher des nœuds
 Secondary Diagonal Resize	Redimensionnement sur la diagonale secondaire
 Seconds since the game began	Secondes depuis le lancement du jeu
 See-through	Translucide
+Sees layers	Voit les calques
 Sees up to	Voit jusqu’à
 Segment	Segment
 Segments	Segments
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Sélectionnez un n
 Self	Lui-même
 Send a value to the others, or to one	Envoyer une valeur aux autres, ou à un seul
 Several, over two values	Plusieurs, selon deux valeurs
+Shades layers	Font de l’ombre
 Shadow Atlas	Atlas d'ombres
 Shadow softness	Douceur de l’ombre
 Shadows	Ombres
@@ -881,6 +886,7 @@ Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation au cours de la vie
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Dispersion
+Spreads light	Répartit la lumière
 Spring	Ressort
 Sprite	Sprite
 Start	Début

@@ -207,6 +207,11 @@ const WHITE: Color = Color {
     a: 1.0,
 };
 
+/// A set of layers, one bit each.
+fn layer_set(key: &'static str, label: &'static str, usual: u32) -> Spec {
+    spec(key, label, Field::Layers, Variant::Int(i64::from(usual)))
+}
+
 /// What a light node shines like.
 fn light_section(kind: &str) -> Section {
     let mut specs = vec![
@@ -232,9 +237,25 @@ fn light_section(kind: &str) -> Section {
             number("spot_attenuation", "Attenuation", 0.0, 8.0, 0.01, 1.0),
             number("spot_angle_attenuation", "Edge fade", 0.01, 8.0, 0.01, 1.0),
         ]),
+        "AreaLight3D" => specs.extend([
+            spec(
+                "area_size",
+                "Size",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(1.0, 1.0)),
+            ),
+            number("area_range", "Range", 0.01, 1.0e5, 0.05, 5.0),
+            number("area_attenuation", "Attenuation", 0.0, 8.0, 0.01, 1.0),
+            spec(
+                "area_normalize_energy",
+                "Spreads light",
+                Field::Bool,
+                Variant::Bool(true),
+            ),
+        ]),
         _ => {}
     }
-    if kind != "DirectionalLight3D" {
+    if matches!(kind, "OmniLight3D" | "SpotLight3D") {
         specs.push(spec(
             "light_projector",
             "Projects",
@@ -249,6 +270,8 @@ fn light_section(kind: &str) -> Section {
         Variant::Bool(false),
     ));
     specs.push(number("shadow_blur", "Shadow softness", 0.0, 4.0, 1.0, 1.0));
+    specs.push(layer_set("light_cull_mask", "Lights layers", u32::MAX));
+    specs.push(layer_set("shadow_caster_mask", "Shades layers", u32::MAX));
     Section {
         title: "Lighting",
         specs,
@@ -286,6 +309,7 @@ fn probe_sections() -> Vec<Section> {
                 number("blend_distance", "Soft edges", 1.0e4, 1.0),
                 number("max_distance", "Sees up to", 1.0e5, 0.0),
                 tick("box_projection", "Fits the walls", false),
+                layer_set("cull_mask", "Sees layers", orbe_render3d::ALL_LAYERS),
                 tick("interior", "Without sky", false),
                 tick("enable_shadows", "Shadows", true),
             ],
@@ -963,6 +987,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     between(0.01, 1.0e7, 1.0),
                     Variant::Float(4000.0),
                 ),
+                layer_set("cull_mask", "Sees layers", orbe_render3d::ALL_LAYERS),
                 spec("enabled", "Active", Field::Bool, Variant::Bool(true)),
             ],
         }),
@@ -996,7 +1021,9 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 Variant::Bool(false),
             )],
         }),
-        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => out.push(light_section(kind)),
+        "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" | "AreaLight3D" => {
+            out.push(light_section(kind));
+        }
         "PointLight2D" | "DirectionalLight2D" => out.push(light_2d_section(kind)),
         "AudioStreamPlayer" | "AudioStreamPlayer2D" | "AudioStreamPlayer3D" => out.push(Section {
             title: "Sound",
@@ -1074,6 +1101,23 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         _ => out.extend(crate::reach::section(kind)),
+    }
+    if orbe_classes::chain(kind)
+        .iter()
+        .any(|class| class.name == "GeometryInstance3D")
+    {
+        out.push(Section {
+            title: "Layers",
+            specs: vec![
+                layer_set("layers", "In layers", 1),
+                spec(
+                    "cast_shadow",
+                    "Shadows",
+                    Field::Enum("Off,On,Double-Sided,Shadows Only"),
+                    Variant::Int(1),
+                ),
+            ],
+        });
     }
     if root && space {
         out.push(Section {
@@ -3547,7 +3591,12 @@ mod tests {
 
     #[test]
     fn every_light_has_shadows_and_only_one_name_for_its_colour() {
-        for kind in ["DirectionalLight3D", "OmniLight3D", "SpotLight3D"] {
+        for kind in [
+            "DirectionalLight3D",
+            "OmniLight3D",
+            "SpotLight3D",
+            "AreaLight3D",
+        ] {
             let keys = known(kind, false);
             assert!(keys.contains(&"shadow_enabled") && keys.contains(&"energy"));
             assert!(!keys.contains(&"light_color") && !keys.contains(&"light_energy"));
@@ -3558,6 +3607,6 @@ mod tests {
             specs.iter().any(|s| s.key == "light_projector")
         };
         assert!(throws("SpotLight3D") && throws("OmniLight3D"));
-        assert!(!throws("DirectionalLight3D"));
+        assert!(!throws("DirectionalLight3D") && !throws("AreaLight3D"));
     }
 }

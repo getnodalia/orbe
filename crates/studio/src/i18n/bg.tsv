@@ -460,6 +460,7 @@ Image tiling	Повторение на изображението
 Immediate	Незабавно
 Imported {}	Импортирано: {}
 In	Вход
+In layers	В слоеве
 InOut	Вход и изход
 Index	Индекс
 Inherit	Наследяване
@@ -505,6 +506,7 @@ Kinematic	Кинематичен
 Landscape	Пейзаж
 Last frame	Последен кадър
 Layer	Слой
+Layers	Слоеве
 Leave the network game	Напускане на мрежовата игра
 Leaves a trail	Оставя следа
 Left	Ляво
@@ -525,6 +527,7 @@ Light and Sky	Светлина и небе
 Light from the sky	Светлина от небето
 Light kind	Вид светлина
 Lighting	Осветление
+Lights layers	Осветява слоеве
 Limited	Ограничен
 Line	Линия
 Line {}	Ред {}
@@ -819,6 +822,7 @@ Search nodes	Търси възли
 Secondary Diagonal Resize	Промяна на размера по вторичния диагонал
 Seconds since the game began	Секунди от началото на играта
 See-through	Прозрачно
+Sees layers	Вижда слоеве
 Sees up to	Вижда до
 Segment	Сегмент
 Segments	Сегменти
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Избери въ�
 Self	Себе си
 Send a value to the others, or to one	Изпращане на стойност до другите или до един
 Several, over two values	Няколко, по две стойности
+Shades layers	Хвърлят сянка
 Shadow Atlas	Атлас на сенките
 Shadow softness	Мекота на сянката
 Shadows	Сенки
@@ -881,6 +886,7 @@ Spin (°/s)	Въртене (°/с)
 Spin over life	Въртене през живота
 SpotLight3D Cluster	Клъстер на SpotLight3D
 Spread	Разпръскване
+Spreads light	Разпределя светлината
 Spring	Пружина
 Sprite	Спрайт
 Start	Старт

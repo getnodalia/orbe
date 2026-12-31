@@ -2,6 +2,7 @@
 //! Shadows on the processor: depth maps seen from the lights, and how much of a light they let
 //! through to a point.
 
+use crate::area::{spread, FIRST_TAPS, SEARCH_TAPS, SHADOW_TAPS, WIDEST_SHADOW};
 use crate::light::{flat_texel, Rig, RigLight, SHADOW_SIZE};
 use crate::model::Blend;
 use crate::scene::{Object, Scene3d};
@@ -202,14 +203,27 @@ fn draw(object: &Object, view: &Mat4, backs: bool, map: &mut DepthMap) {
     }
 }
 
+/// Which of the six views of a box around a light looks along `d`.
+fn side_of(d: Vec3) -> usize {
+    let (x, y, z) = (d.x.abs(), d.y.abs(), d.z.abs());
+    if x >= y && x >= z {
+        usize::from(d.x < 0.0)
+    } else if y >= z {
+        2 + usize::from(d.y < 0.0)
+    } else {
+        4 + usize::from(d.z < 0.0)
+    }
+}
+
 impl Maps {
     pub(crate) fn new(scene: &Scene3d, rig: &Rig) -> Maps {
         let size = (SHADOW_SIZE as usize, SHADOW_SIZE as usize);
         let mut maps: Vec<Option<DepthMap>> = rig.views.iter().map(|_| None).collect();
-        let jobs = maps.iter_mut().zip(&rig.views).collect();
-        orbe_render::share(jobs, |(map, view)| {
+        let views = rig.views.iter().zip(&rig.casters);
+        let jobs = maps.iter_mut().zip(views).collect();
+        orbe_render::share(jobs, |(map, (view, &casters))| {
             *map = Some(DepthMap::new(scene, view, size, true, |o| {
-                o.skin.blend != Blend::Add
+                o.skin.blend != Blend::Add && o.showing.shades(casters)
             }));
         });
         let maps = maps.into_iter().flatten().collect();
@@ -228,20 +242,15 @@ impl Maps {
         distance: f32,
     ) -> f32 {
         let Some(first) = light.view else { return 1.0 };
+        if light.kind == 3 {
+            return self.visible_area(rig, light, position, normal, towards, distance);
+        }
         // Step off the surface by about a texel, so it does not shade itself.
         let blur = light.blur as f32;
         let off = |texel: f32| position + normal * (texel * (blur + 0.5)) + towards * texel;
         let mut p = off(light.texel * distance);
         let side = if light.cube {
-            let d = p - light.vector;
-            let (x, y, z) = (d.x.abs(), d.y.abs(), d.z.abs());
-            if x >= y && x >= z {
-                usize::from(d.x < 0.0)
-            } else if y >= z {
-                2 + usize::from(d.y < 0.0)
-            } else {
-                4 + usize::from(d.z < 0.0)
-            }
+            side_of(p - light.vector)
         } else {
             // The first of a sun's views that holds the point with room for the smoothing.
             let room = 1.0 - 2.0 * (blur + 2.0) / SHADOW_SIZE as f32;
@@ -304,5 +313,75 @@ impl Maps {
             }
         }
         lit / ((across - 1) * (across - 1)) as f32
+    }
+
+    /// How far what a rectangle's middle sees towards `p` is, in distances to `p`; `None` where
+    /// nothing is nearer than `p`.
+    fn in_the_way(&self, rig: &Rig, light: &RigLight, p: Vec3) -> Option<f32> {
+        let layer = light.view? + side_of(p - light.vector);
+        let (view, map) = (rig.views.get(layer)?, self.maps.get(layer)?);
+        let c = clip_space(view, p);
+        if c[3].is_nan() || c[3] <= 0.0 {
+            return None;
+        }
+        let (x, y, depth) = (c[0] / c[3], c[1] / c[3], c[2] / c[3]);
+        if !(0.0..=1.0).contains(&depth) {
+            return None;
+        }
+        let size = SHADOW_SIZE as f32;
+        let texel = |v: f32| ((v * 0.5 + 0.5) * size).floor().clamp(0.0, size - 1.0) as usize;
+        let stored = *map.depth.get(texel(-y) * SHADOW_SIZE as usize + texel(x))?;
+        // Depths back to distances: depth = scale - scale * near / distance.
+        let (near, scale) = light.near_and_scale();
+        (depth > stored).then(|| near * scale / (scale - stored) / c[3])
+    }
+
+    /// [`Maps::visible`] for a rectangle: the farther a surface is from what shades it, the wider
+    /// the edge of the shadow, as each part of the light sees a little more or less behind it.
+    fn visible_area(
+        &self,
+        rig: &Rig,
+        light: &RigLight,
+        position: Vec3,
+        normal: Vec3,
+        towards: Vec3,
+        distance: f32,
+    ) -> f32 {
+        let texel = light.texel * distance;
+        let p = position + normal * (texel * 1.5) + towards * texel;
+        let (right, up) = light.sides();
+        let height = normal.dot(p - light.vector);
+        // Where the middle of the light sees the surface when the point is moved aside by a part
+        // of the light, `wide` times its width.
+        let moved = |i: usize, wide: f32| {
+            let (x, y) = spread(i);
+            let least = texel * light.blur as f32;
+            let aside =
+                |side: Vec3, by: f32| side * (by * wide.max(least / side.length().max(1e-6)));
+            let to = p + aside(right, x) + aside(up, y) - light.vector;
+            let along = height / normal.dot(to);
+            let keeps = along > 0.0 && along < 4.0 && height < 0.0;
+            light.vector + to * if keeps { along } else { 1.0 }
+        };
+        let (mut found, mut sum) = (0.0, 0.0);
+        for i in 0..SEARCH_TAPS {
+            if let Some(near) = self.in_the_way(rig, light, moved(i, WIDEST_SHADOW)) {
+                found += 1.0;
+                sum += near;
+            }
+        }
+        if found < 1.0 {
+            return 1.0;
+        }
+        let near = (sum / found).clamp(1e-3, 1.0);
+        let wide = ((1.0 - near) / near).min(WIDEST_SHADOW);
+        let seen = |i: &usize| self.in_the_way(rig, light, moved(*i, wide)).is_none();
+        // Where the first few agree the rest would too: only the edge of a shadow needs them all.
+        let first = (0..FIRST_TAPS).filter(seen).count();
+        if first == 0 || first == FIRST_TAPS {
+            return first as f32 / FIRST_TAPS as f32;
+        }
+        let lit = first + (FIRST_TAPS..SHADOW_TAPS).filter(seen).count();
+        lit as f32 / SHADOW_TAPS as f32
     }
 }

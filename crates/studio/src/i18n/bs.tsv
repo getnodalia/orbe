@@ -460,6 +460,7 @@ Image tiling	Ponavljanje slike
 Immediate	Odmah
 Imported {}	Uvezeno: {}
 In	Ulaz
+In layers	U slojevima
 InOut	Ulaz i izlaz
 Index	Indeks
 Inherit	Naslijedi
@@ -505,6 +506,7 @@ Kinematic	Kinematičko
 Landscape	Pejzaž
 Last frame	Posljednji kadar
 Layer	Sloj
+Layers	Slojevi
 Leave the network game	Napusti mrežnu igru
 Leaves a trail	Ostavlja trag
 Left	Lijevo
@@ -525,6 +527,7 @@ Light and Sky	Svjetlo i nebo
 Light from the sky	Svjetlo s neba
 Light kind	Vrsta svjetla
 Lighting	Osvjetljenje
+Lights layers	Osvjetljava
 Limited	Ograničeno
 Line	Linija
 Line {}	Linija {}
@@ -819,6 +822,7 @@ Search nodes	Pretraži čvorove
 Secondary Diagonal Resize	Promjena veličine po sporednoj dijagonali
 Seconds since the game began	Sekundi od početka igre
 See-through	Prozirno
+Sees layers	Vidi slojeve
 Sees up to	Vidi do
 Segment	Segment
 Segments	Segmenti
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Odaberi čvor, pos
 Self	Sebe
 Send a value to the others, or to one	Pošalji vrijednost ostalima ili jednom
 Several, over two values	Više njih, po dvije vrijednosti
+Shades layers	Bacaju sjenu
 Shadow Atlas	Atlas sjena
 Shadow softness	Mekoća sjene
 Shadows	Sjene
@@ -881,6 +886,7 @@ Spin (°/s)	Vrtnja (°/s)
 Spin over life	Vrtnja tokom života
 SpotLight3D Cluster	Klaster za SpotLight3D
 Spread	Raspršenje
+Spreads light	Raspoređuje svjetlo
 Spring	Opruga
 Sprite	Sprajt
 Start	Početak

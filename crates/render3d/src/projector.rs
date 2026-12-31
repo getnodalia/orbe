@@ -135,13 +135,13 @@ pub struct RigProjector {
 }
 
 impl RigProjector {
-    /// `None` for a sun, which has no place to throw a picture from.
+    /// `None` for a sun and a rectangle, which have no one place to throw a picture from.
     pub(crate) fn new(light: &Light, ready: &RigLight, slide: usize) -> Option<RigProjector> {
         let of = light.projector.as_ref()?;
         let right = of.right.normalized()?;
         let up = (of.up - right * right.dot(of.up)).normalized()?;
         let spread = match light.kind {
-            LightKind::Directional { .. } => return None,
+            LightKind::Directional { .. } | LightKind::Area { .. } => return None,
             LightKind::Point { .. } => 0.0,
             LightKind::Spot { .. } => ready.cos_angle.acos().min(WIDEST).tan(),
         };
@@ -191,6 +191,8 @@ mod tests {
             energy: 1.0,
             shadows: false,
             blur: 1.0,
+            layers: crate::ALL_LAYERS,
+            casters: crate::ALL_LAYERS,
             projector: Some(Projector {
                 slide: Arc::clone(slide),
                 right: Vec3::X,

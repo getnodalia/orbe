@@ -460,6 +460,7 @@ Image tiling	Ripetizione immagine
 Immediate	Immediato
 Imported {}	{} importato
 In	Dentro
+In layers	Nei livelli
 InOut	Dentro-fuori
 Index	Indice
 Inherit	Eredita
@@ -505,6 +506,7 @@ Kinematic	Cinematico
 Landscape	Orizzontale
 Last frame	Ultimo fotogramma
 Layer	Livello
+Layers	Livelli
 Leave the network game	Esci dalla partita in rete
 Leaves a trail	Lascia una scia
 Left	Sinistra
@@ -525,6 +527,7 @@ Light and Sky	Luce e cielo
 Light from the sky	Luce dal cielo
 Light kind	Tipo di luce
 Lighting	Illuminazione
+Lights layers	Illumina
 Limited	Limitato
 Line	Linea
 Line {}	Riga {}
@@ -819,6 +822,7 @@ Search nodes	Cerca nodi
 Secondary Diagonal Resize	Ridimensiona diagonale secondaria
 Seconds since the game began	Secondi dall'avvio del gioco
 See-through	Trasparente
+Sees layers	Vede i livelli
 Sees up to	Vede fino a
 Segment	Segmento
 Segments	Segmenti
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Seleziona un nodo,
 Self	Se stesso
 Send a value to the others, or to one	Invia un valore agli altri, o a uno solo
 Several, over two values	Diverse, secondo due valori
+Shades layers	Fanno ombra
 Shadow Atlas	Atlas delle ombre
 Shadow softness	Morbidezza dell’ombra
 Shadows	Ombre
@@ -881,6 +886,7 @@ Spin (°/s)	Rotazione (°/s)
 Spin over life	Rotazione durante la vita
 SpotLight3D Cluster	Cluster SpotLight3D
 Spread	Diffusione
+Spreads light	Distribuisce la luce
 Spring	Molla
 Sprite	Sprite
 Start	Inizio

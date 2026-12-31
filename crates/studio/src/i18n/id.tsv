@@ -460,6 +460,7 @@ Image tiling	Pengulangan gambar
 Immediate	Langsung
 Imported {}	{} diimpor
 In	Masuk
+In layers	Di lapisan
 InOut	Masuk-Keluar
 Index	Indeks
 Inherit	Warisi
@@ -505,6 +506,7 @@ Kinematic	Kinematik
 Landscape	Lanskap
 Last frame	Bingkai terakhir
 Layer	Lapisan
+Layers	Lapisan
 Leave the network game	Keluar dari game jaringan
 Leaves a trail	Meninggalkan jejak
 Left	Kiri
@@ -525,6 +527,7 @@ Light and Sky	Cahaya dan langit
 Light from the sky	Cahaya dari langit
 Light kind	Jenis cahaya
 Lighting	Pencahayaan
+Lights layers	Menerangi
 Limited	Terbatas
 Line	Garis
 Line {}	Baris {}
@@ -819,6 +822,7 @@ Search nodes	Cari node
 Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds since the game began	Detik sejak game dimulai
 See-through	Tembus pandang
+Sees layers	Melihat lapisan
 Sees up to	Melihat hingga
 Segment	Segmen
 Segments	Segmen
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Pilih node, letakk
 Self	Diri sendiri
 Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
 Several, over two values	Beberapa, menurut dua nilai
+Shades layers	Memberi bayangan
 Shadow Atlas	Atlas bayangan
 Shadow softness	Kelembutan bayangan
 Shadows	Bayangan
@@ -881,6 +886,7 @@ Spin (°/s)	Putaran (°/d)
 Spin over life	Putaran sepanjang umur
 SpotLight3D Cluster	Kluster SpotLight3D
 Spread	Sebaran
+Spreads light	Sebarkan cahaya
 Spring	Pegas
 Sprite	Sprite
 Start	Mulai

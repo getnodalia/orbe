@@ -460,6 +460,7 @@ Image tiling	Upprepning av bild
 Immediate	Omedelbar
 Imported {}	Importerade {}
 In	In
+In layers	I lagren
 InOut	InOut
 Index	Index
 Inherit	Ärv
@@ -505,6 +506,7 @@ Kinematic	Kinematisk
 Landscape	Liggande
 Last frame	Sista bildrutan
 Layer	Lager
+Layers	Lager
 Leave the network game	Lämna nätverksspelet
 Leaves a trail	Lämnar ett spår
 Left	Vänster
@@ -525,6 +527,7 @@ Light and Sky	Ljus och himmel
 Light from the sky	Ljus från himlen
 Light kind	Ljustyp
 Lighting	Belysning
+Lights layers	Belyser lagren
 Limited	Begränsad
 Line	Linje
 Line {}	Rad {}
@@ -819,6 +822,7 @@ Search nodes	Sök noder
 Secondary Diagonal Resize	Storleksändra längs sekundärdiagonalen
 Seconds since the game began	Sekunder sedan spelet startade
 See-through	Genomskinlig
+Sees layers	Ser lagren
 Sees up to	Ser till
 Segment	Segment
 Segments	Segment
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Välj en nod, plac
 Self	Själv
 Send a value to the others, or to one	Skicka ett värde till de andra, eller till en
 Several, over two values	Flera, efter två värden
+Shades layers	Kastar skugga
 Shadow Atlas	Skuggatlas
 Shadow softness	Skuggans mjukhet
 Shadows	Skuggor
@@ -881,6 +886,7 @@ Spin (°/s)	Rotation (°/s)
 Spin over life	Rotation under livet
 SpotLight3D Cluster	SpotLight3D-kluster
 Spread	Spridning
+Spreads light	Fördelar ljuset
 Spring	Fjäder
 Sprite	Sprite
 Start	Start

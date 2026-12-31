@@ -6,7 +6,7 @@ use crate::contact::{view_projection, Contact};
 use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
 use crate::mirror::Mirror;
-use crate::model::{Blend, Skin};
+use crate::model::Blend;
 use crate::probe::placed;
 use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
 use crate::shadow::{clip_space, Maps};
@@ -104,12 +104,13 @@ fn vec3([x, y, z]: [f32; 3]) -> Vec3 {
 const BRIGHTEST: f32 = 100.0;
 
 /// Metallic/roughness shading with a GGX specular lobe and a Lambert diffuse lobe. `open` is how
-/// much of the light from all around gets there, `at` the sample drawn.
+/// much of the light from all around gets there, `at` the sample drawn. Only lights that light one of
+/// `layers` count.
 fn shade(
     position: Vec3,
     normal: Vec3,
     eye: Vec3,
-    material: &Material,
+    (material, layers): (&Material, u32),
     lighting: &Lighting,
     open: f32,
     at: (usize, usize),
@@ -149,6 +150,38 @@ fn shade(
     let back = f0 * tinted + Vec3::ONE * white;
     let mut out = (mul(diffuse_color, soft) + mul(back, shown)) * open;
     for light in &lighting.rig.lights {
+        if light.layers & layers == 0 {
+            continue;
+        }
+        if light.kind == 3 {
+            let Some(part) = light.area_part(position) else {
+                continue;
+            };
+            let to = light.vector - position;
+            let distance = to.length();
+            let Some(way) = to.normalized() else { continue };
+            // How bright the shine is at its brightest.
+            let peak = a2 / (std::f32::consts::PI * a2 * a2).max(1e-6) / (4.0 * n_dot_v);
+            let mut f = f0;
+            let mut shine = Vec3::ZERO;
+            if let Some((l, solid)) = light.area_shine(position, mirrored, peak) {
+                let h = (l + v).normalized().unwrap_or(n);
+                f = f0 + (Vec3::ONE - f0) * (1.0 - v.dot(h).max(0.0)).powi(5);
+                let n_dot_l = n.dot(l);
+                if n_dot_l > 0.0 {
+                    let d_denom = n.dot(h).max(0.0).powi(2) * (a2 - 1.0) + 1.0;
+                    let d = a2 / (std::f32::consts::PI * d_denom * d_denom).max(1e-6);
+                    shine = f * (d * g1(n_dot_l) * g1(n_dot_v) / (4.0 * n_dot_v) * solid);
+                }
+            }
+            let kd = (Vec3::ONE - f) * (1.0 / std::f32::consts::PI);
+            let dull = mul(kd, diffuse_color) * light.area_irradiance(position, n);
+            let seen = lighting
+                .maps
+                .visible(&lighting.rig, light, position, n, way, distance);
+            out = out + mul(dull + shine, light.radiance * (part * seen));
+            continue;
+        }
         let Some((l, part, distance)) = light.reach(position) else {
             continue;
         };
@@ -321,14 +354,8 @@ fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn fill(
-    tri: [Screen; 3],
-    target: &mut Target,
-    material: &Material,
-    skin: &Skin,
-    scene: &Scene3d,
-    view: &View,
-) {
+fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d, view: &View) {
+    let (material, skin) = (&object.material, &object.skin);
     let [a, b, c] = tri;
     let (pa, pb, pc) = ((a.x, a.y), (b.x, b.y), (c.x, c.y));
     let area = edge(pa, pb, pc);
@@ -414,7 +441,7 @@ fn fill(
                 world,
                 normal,
                 view.eye,
-                &surface,
+                (&surface, object.showing.layers),
                 &view.lighting,
                 open,
                 (x, y),
@@ -504,14 +531,7 @@ fn draw_object(
             ) else {
                 continue;
             };
-            fill(
-                [first, p, q],
-                target,
-                &object.material,
-                &object.skin,
-                scene,
-                view,
-            );
+            fill([first, p, q], target, object, scene, view);
         }
     }
 }
@@ -636,7 +656,8 @@ pub fn render3d(
             draw_sky(sky, scene.panorama.as_deref(), view, target);
         }
         for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
-            if !(bare && object.skin.see_through()) {
+            let seen = object.showing.seen_by(view.camera.layers);
+            if seen && !(bare && object.skin.see_through()) {
                 draw_object(object, scene, view, view_matrix, target);
             }
         }
@@ -749,7 +770,8 @@ pub(crate) fn sides(
         let to_clip = view_projection(&side.camera, 1.0);
         if let (Some(to_view), Some(to_clip)) = (to_view, to_clip) {
             for object in &scene.objects {
-                if !out_of_sight(&to_clip, &object.box_corners()) {
+                let seen = object.showing.seen_by(side.camera.layers);
+                if seen && !out_of_sight(&to_clip, &object.box_corners()) {
                     draw_object(object, scene, &view, &to_view, &mut target);
                 }
             }
@@ -823,6 +845,7 @@ mod tests {
     use crate::environment::Fog;
     use crate::light::{rig, Light, LightKind, MAX_LIGHTS};
     use crate::mesh::Mesh;
+    use crate::model::Skin;
     use std::sync::Arc;
 
     const CLEAR: Color = Color::new(0.0, 0.0, 0.0, 1.0);
@@ -842,6 +865,7 @@ mod tests {
             skin: Skin::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         }
     }
 
@@ -1101,6 +1125,7 @@ mod tests {
             skin: Default::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         };
         let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
         ball.material.metallic = 1.0;
@@ -1137,6 +1162,7 @@ mod tests {
             skin: Default::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         };
         let mut s = scene(vec![floor]);
         s.lights[0].kind = LightKind::Directional {
@@ -1207,6 +1233,7 @@ mod tests {
             skin: Default::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         };
         let mut s = scene(vec![big]);
         s.lights[0].kind = LightKind::Directional {
@@ -1225,6 +1252,7 @@ mod tests {
             skin: Skin::default(),
             source: None,
             facing: None,
+            showing: crate::Showing::default(),
         };
         let plate = Object {
             mesh: Arc::new(Mesh::cuboid(Vec3::new(1.0, 0.1, 1.0)).unwrap()),
@@ -1251,6 +1279,8 @@ mod tests {
                 },
                 shadows,
                 blur: 1.0,
+                layers: crate::ALL_LAYERS,
+                casters: crate::ALL_LAYERS,
                 projector: None,
             }],
             camera: Some(Camera3d {
@@ -1329,6 +1359,49 @@ mod tests {
     }
 
     #[test]
+    fn lights_and_cameras_only_take_their_layers_into_account() {
+        use crate::{Casts, Showing};
+        let under = Vec3::new(0.0, 0.0, 0.3);
+        let top = Vec3::new(0.0, 1.05, 0.0);
+        for kind in kinds() {
+            // The plate is on the second layer.
+            let mut s = shaded_floor(kind, true);
+            s.objects[1].showing.layers = 2;
+            let look = |s: &Scene3d| {
+                let image = render3d(s, 128, 128, CLEAR).unwrap();
+                (brightness(&image, s, top), brightness(&image, s, under))
+            };
+            let (plate, floor) = look(&s);
+            assert!(plate > 30 && floor < 5, "{kind:?}: {plate} {floor}");
+            // A light for the first layer leaves it dark, though it still shades the floor.
+            s.lights[0].layers = 1;
+            assert_eq!(look(&s), (0, floor), "{kind:?}");
+            // Shadows of the first layer only.
+            s.lights[0].casters = 1;
+            assert!(look(&s).1 > 30, "{kind:?}");
+            s.lights[0].casters = 3;
+            s.objects[1].showing.casts = Casts::Off;
+            assert!(look(&s).1 > 30, "{kind:?}");
+            // Whether a camera does not look at its layer or it is only a shadow, the shadow stays.
+            s.lights[0].layers = 3;
+            s.objects[1].showing.casts = Casts::Only;
+            let only = render3d(&s, 128, 128, CLEAR).unwrap();
+            s.objects[1].showing = Showing {
+                layers: 2,
+                casts: Casts::On,
+            };
+            s.camera.as_mut().unwrap().layers = 1;
+            assert_eq!(only, render3d(&s, 128, 128, CLEAR).unwrap());
+            assert!(brightness(&only, &s, under) < 5, "{kind:?}");
+            // The plate hid this part of the floor, which its shadow now darkens.
+            assert!(
+                brightness(&only, &s, Vec3::new(0.0, 0.0, -0.3)) < 5,
+                "{kind:?}"
+            );
+        }
+    }
+
+    #[test]
     fn a_bulb_fades_with_distance_and_a_spotlight_stays_in_its_cone() {
         let [_, point, _, _] = kinds();
         let s = shaded_floor(point, false);
@@ -1348,6 +1421,86 @@ mod tests {
         let img = render3d(&s, 128, 128, CLEAR).unwrap();
         assert!(brightness(&img, &s, Vec3::new(0.0, 0.0, 0.3)) > 10);
         assert_eq!(brightness(&img, &s, Vec3::new(2.5, 0.0, 0.0)), 0);
+    }
+
+    /// A square light `size` across, 3 above the floor's middle, that shines down.
+    fn ceiling(size: f32) -> LightKind {
+        LightKind::Area {
+            position: Vec3::new(0.0, 3.0, 0.0),
+            right: Vec3::X * (size * 0.5),
+            up: -Vec3::Z * (size * 0.5),
+            range: 20.0,
+            attenuation: 1.0,
+        }
+    }
+
+    #[test]
+    fn a_wide_light_leaves_a_wide_edge_on_its_shadow_and_a_small_one_a_sharp_one() {
+        // Places along the floor in half shadow, from the plate's middle out.
+        let half = |size: f32| {
+            let mut s = shaded_floor(ceiling(size), true);
+            s.lights[0].energy = 12.0 / (size * size);
+            let shaded = render3d(&s, 256, 256, CLEAR).unwrap();
+            s.lights[0].shadows = false;
+            let open = render3d(&s, 256, 256, CLEAR).unwrap();
+            let part = |x: f32| {
+                let at = Vec3::new(x, 0.0, 0.6);
+                f32::from(brightness(&shaded, &s, at)) / f32::from(brightness(&open, &s, at))
+            };
+            // Well outside it there is no shadow at all.
+            assert!(part(2.6) > 0.98, "{size}: {}", part(2.6));
+            (0..52)
+                .filter(|&i| (0.15..0.85).contains(&part(i as f32 * 0.05)))
+                .count()
+        };
+        let (sharp, soft) = (half(0.05), half(1.5));
+        assert!(sharp <= 3 && soft >= 9, "{sharp} {soft}");
+    }
+
+    #[test]
+    fn a_rectangle_shines_only_ahead_and_shows_in_what_is_polished() {
+        let mut s = shaded_floor(ceiling(1.0), false);
+        s.objects.truncate(1);
+        s.lights[0].energy = 0.8;
+        let at = Vec3::new(0.0, 0.0, -1.0);
+        let dull = render3d(&s, 128, 128, CLEAR).unwrap();
+        let far = brightness(&dull, &s, Vec3::new(3.5, 0.0, 0.0));
+        assert!(brightness(&dull, &s, Vec3::ZERO) > far && far > 0);
+        // A mirror shows it as bright as it is, where the eye's way bounces to it.
+        s.objects[0].material = Material {
+            metallic: 1.0,
+            roughness: 0.1,
+            albedo: Color::new(1.0, 1.0, 1.0, 1.0),
+            ..Material::default()
+        };
+        let polished = render3d(&s, 128, 128, CLEAR).unwrap();
+        let seen = (0..40)
+            .map(|i| brightness(&polished, &s, at + Vec3::Z * (i as f32 * 0.08)))
+            .max()
+            .unwrap();
+        assert!((175..=206).contains(&seen), "{seen}");
+        // Turned to the ceiling it lights nothing below.
+        if let LightKind::Area { up, .. } = &mut s.lights[0].kind {
+            *up = -*up;
+        }
+        let away = render3d(&s, 128, 128, CLEAR).unwrap();
+        assert_eq!(brightness(&away, &s, Vec3::ZERO), 0);
+        // Sizes and places that make no sense draw nothing and break nothing.
+        for (right, up) in [
+            (Vec3::ZERO, Vec3::Z),
+            (Vec3::X, Vec3::X),
+            (Vec3::X * f32::NAN, Vec3::Z),
+        ] {
+            s.lights[0].shadows = true;
+            if let LightKind::Area {
+                right: r, up: u, ..
+            } = &mut s.lights[0].kind
+            {
+                (*r, *u) = (right, up);
+            }
+            assert!(rig(&s, 1.0).lights.is_empty());
+            render3d(&s, 16, 16, CLEAR).unwrap();
+        }
     }
 
     #[test]
@@ -1568,7 +1721,7 @@ mod tests {
             Vec3::ZERO,
             Vec3::new(0.0, 0.0, 1.0),
             eye,
-            &material,
+            (&material, 1),
             &lighting,
             1.0,
             (0, 0),

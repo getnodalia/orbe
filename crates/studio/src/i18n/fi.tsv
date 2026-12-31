@@ -460,6 +460,7 @@ Image tiling	Kuvan toisto
 Immediate	Välitön
 Imported {}	Tuotu: {}
 In	Sisään
+In layers	Tasoilla
 InOut	Sisään ja ulos
 Index	Indeksi
 Inherit	Peri
@@ -505,6 +506,7 @@ Kinematic	Kinemaattinen
 Landscape	Vaaka
 Last frame	Viimeinen kehys
 Layer	Taso
+Layers	Tasot
 Leave the network game	Poistu verkkopelistä
 Leaves a trail	Jättää vanan
 Left	Vasen
@@ -525,6 +527,7 @@ Light and Sky	Valo ja taivas
 Light from the sky	Valo taivaalta
 Light kind	Valon laji
 Lighting	Valaistus
+Lights layers	Valaisee tasot
 Limited	Rajoitettu
 Line	Viiva
 Line {}	Rivi {}
@@ -819,6 +822,7 @@ Search nodes	Hae solmuja
 Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
 Seconds since the game began	Sekuntia pelin alusta
 See-through	Läpinäkyvä
+Sees layers	Näkee tasot
 Sees up to	Näkee asti
 Segment	Jana
 Segments	Janat
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	Valitse solmu, ase
 Self	Itse
 Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
 Several, over two values	Useita kahden arvon mukaan
+Shades layers	Luovat varjon
 Shadow Atlas	Varjoatlas
 Shadow softness	Varjon pehmeys
 Shadows	Varjot
@@ -881,6 +886,7 @@ Spin (°/s)	Pyöriminen (°/s)
 Spin over life	Pyöriminen eliniän aikana
 SpotLight3D Cluster	SpotLight3D-klusteri
 Spread	Levitys
+Spreads light	Jakaa valon
 Spring	Jousi
 Sprite	Sprite
 Start	Aloita

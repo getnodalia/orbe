@@ -460,6 +460,7 @@ Image tiling	تكرار الصورة
 Immediate	فوري
 Imported {}	استُورد {}
 In	دخول
+In layers	في الطبقات
 InOut	دخول وخروج
 Index	الفهرس
 Inherit	وراثة
@@ -505,6 +506,7 @@ Kinematic	حركي
 Landscape	أفقي
 Last frame	الإطار الأخير
 Layer	الطبقة
+Layers	الطبقات
 Leave the network game	غادر اللعبة عبر الشبكة
 Leaves a trail	تترك أثرًا
 Left	يسار
@@ -525,6 +527,7 @@ Light and Sky	الضوء والسماء
 Light from the sky	ضوء من السماء
 Light kind	نوع الضوء
 Lighting	الإضاءة
+Lights layers	يضيء الطبقات
 Limited	محدود
 Line	خط
 Line {}	السطر {}
@@ -819,6 +822,7 @@ Search nodes	بحث في العقد
 Secondary Diagonal Resize	تغيير الحجم على القطر الثانوي
 Seconds since the game began	الثواني منذ بدء اللعبة
 See-through	شفاف
+Sees layers	يرى الطبقات
 Sees up to	يرى حتى
 Segment	مقطع
 Segments	المقاطع
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	حدّد عقدة�
 Self	الذات
 Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
 Several, over two values	عدة، حسب قيمتين
+Shades layers	تلقي ظلًا
 Shadow Atlas	أطلس الظلال
 Shadow softness	نعومة الظل
 Shadows	الظلال
@@ -881,6 +886,7 @@ Spin (°/s)	الدوران (°/ث)
 Spin over life	الدوران خلال العمر
 SpotLight3D Cluster	عنقود SpotLight3D
 Spread	الانتشار
+Spreads light	يوزع الضوء
 Spring	نابض
 Sprite	سبرايت
 Start	بدء

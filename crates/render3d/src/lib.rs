@@ -10,7 +10,7 @@
 //! Orbe's 3D renderer.
 //!
 //! [`build_scene3d`] reads a scene tree (`Node3D`, `MeshInstance3D`, `SoftBody3D`, `Camera3D`,
-//! `DirectionalLight3D`, `OmniLight3D`, `SpotLight3D`, `WorldEnvironment`, `ReflectionProbe`) into a [`Scene3d`]; [`render3d`] draws it with a CPU rasteriser: a depth
+//! `DirectionalLight3D`, `OmniLight3D`, `SpotLight3D`, `AreaLight3D`, `WorldEnvironment`, `ReflectionProbe`) into a [`Scene3d`]; [`render3d`] draws it with a CPU rasteriser: a depth
 //! buffer, near-plane clipping, perspective-correct interpolation and metallic/roughness shading
 //! (GGX specular, Lambert diffuse). A mesh may also be a `.glb` or `.gltf` model file, drawn with
 //! its own materials and colour pictures. Coordinates are right-handed with Y up, and a camera or light
@@ -21,6 +21,7 @@
 //! for a narrow spotlight and six for a bulb. A sun has one that covers the whole scene and, when
 //! the scene is large, up to three finer ones for what is near the camera.
 
+mod area;
 mod bloom;
 mod contact;
 mod csg;
@@ -65,7 +66,7 @@ pub use projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES, 
 pub use raster::{finish, glow_of, out_of_sight, render3d};
 pub use scene::{
     build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, piece_objects,
-    Camera3d, Facing, Material, Object, Scene3d, MAX_OBJECTS,
+    Camera3d, Casts, Facing, Material, Object, Scene3d, Showing, ALL_LAYERS, LAYERS, MAX_OBJECTS,
 };
 pub use skylight::{SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
 pub use spring::{guards, is_guard};

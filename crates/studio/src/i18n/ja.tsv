@@ -460,6 +460,7 @@ Image tiling	画像の繰り返し
 Immediate	即時
 Imported {}	{}をインポートしました
 In	入
+In layers	属するレイヤー
 InOut	入出
 Index	インデックス
 Inherit	継承
@@ -505,6 +506,7 @@ Kinematic	キネマティック
 Landscape	横向き
 Last frame	最後のフレーム
 Layer	レイヤー
+Layers	レイヤー
 Leave the network game	ネットワークゲームから抜ける
 Leaves a trail	軌跡を残す
 Left	左
@@ -525,6 +527,7 @@ Light and Sky	ライトと空
 Light from the sky	空からの光
 Light kind	光の種類
 Lighting	ライティング
+Lights layers	照らすレイヤー
 Limited	制限あり
 Line	線
 Line {}	行 {}
@@ -819,6 +822,7 @@ Search nodes	ノードを検索
 Secondary Diagonal Resize	副対角線方向のサイズ変更
 Seconds since the game began	ゲーム開始からの秒数
 See-through	半透明
+Sees layers	見るレイヤー
 Sees up to	見える距離
 Segment	セグメント
 Segments	セグメント
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	ノードを選び
 Self	自身
 Send a value to the others, or to one	他の全員または一人に値を送る
 Several, over two values	2つの値で複数を混合
+Shades layers	影を落とすレイヤー
 Shadow Atlas	影アトラス
 Shadow softness	影の柔らかさ
 Shadows	影
@@ -881,6 +886,7 @@ Spin (°/s)	回転 (°/秒)
 Spin over life	寿命中の回転
 SpotLight3D Cluster	SpotLight3D クラスター
 Spread	広がり
+Spreads light	光を分散
 Spring	スプリング
 Sprite	スプライト
 Start	開始

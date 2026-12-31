@@ -460,6 +460,7 @@ Image tiling	이미지 반복
 Immediate	즉시
 Imported {}	{} 가져옴
 In	들어옴
+In layers	속한 레이어
 InOut	들어옴-나감
 Index	인덱스
 Inherit	상속
@@ -505,6 +506,7 @@ Kinematic	키네마틱
 Landscape	가로 방향
 Last frame	마지막 프레임
 Layer	레이어
+Layers	레이어
 Leave the network game	네트워크 게임 나가기
 Leaves a trail	궤적 남기기
 Left	왼쪽
@@ -525,6 +527,7 @@ Light and Sky	빛과 하늘
 Light from the sky	하늘에서 오는 빛
 Light kind	빛 종류
 Lighting	조명
+Lights layers	비추는 레이어
 Limited	제한됨
 Line	선
 Line {}	{} 줄
@@ -819,6 +822,7 @@ Search nodes	노드 검색
 Secondary Diagonal Resize	보조 대각선 크기 조절
 Seconds since the game began	게임 시작 후 경과 초
 See-through	반투명
+Sees layers	보는 레이어
 Sees up to	보이는 거리
 Segment	세그먼트
 Segments	세그먼트
@@ -828,6 +832,7 @@ Select a node, put the playhead on a moment and press Add key	노드를 선택�
 Self	자기 자신
 Send a value to the others, or to one	다른 모두 또는 한 명에게 값 보내기
 Several, over two values	두 값에 따라 여러 개
+Shades layers	그림자 레이어
 Shadow Atlas	그림자 아틀라스
 Shadow softness	그림자 부드러움
 Shadows	그림자
@@ -881,6 +886,7 @@ Spin (°/s)	회전 (°/초)
 Spin over life	수명 동안의 회전
 SpotLight3D Cluster	SpotLight3D 클러스터
 Spread	확산
+Spreads light	빛 분산
 Spring	스프링
 Sprite	스프라이트
 Start	시작

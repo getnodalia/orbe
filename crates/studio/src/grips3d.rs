@@ -9,7 +9,7 @@ use crate::gizmo3d::{across, along};
 use orbe_collision::space::{figure, has_shapes, is_shape, local_transform, sources, vector};
 use orbe_collision::space::{world_transform, Figure};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Mat4, Vec3};
+use orbe_math::{Mat4, Vec2, Vec3};
 use orbe_render3d::Ray;
 use orbe_scene::{Node, SceneTree};
 
@@ -104,6 +104,13 @@ fn measure(tree: &SceneTree, h: Handle<Node>) -> Option<Measure> {
             Some(Measure::Box(size(Vec3::ONE), all))
         }
         "ReflectionProbe" => Some(Measure::Box(size(Vec3::new(20.0, 20.0, 20.0)), all)),
+        "AreaLight3D" => {
+            let size = match tree.property(h, "area_size") {
+                Some(Variant::Vec2(v)) => Vec3::new(v.x, v.y, 0.0),
+                _ => Vec3::new(1.0, 1.0, 0.0),
+            };
+            Some(Measure::Box(size, [true, true, false]))
+        }
         "CSGSphere3D" => Some(round(0.5, false)),
         "CSGCylinder3D" => Some(round(0.5, true)),
         "GPUParticlesCollisionSphere3D" | "GPUParticlesAttractorSphere3D" => {
@@ -170,6 +177,13 @@ pub fn grips(tree: &SceneTree, node: Handle<Node>) -> Vec<Place> {
             out.push(Place {
                 plain: true,
                 ..slides(Grip::Reach("spot_range"), -Vec3::Z * reach, -Vec3::Z)
+            });
+        }
+        "AreaLight3D" => {
+            let reach = number(tree, node, "area_range", 5.0);
+            out.push(Place {
+                plain: true,
+                ..slides(Grip::Reach("area_range"), -Vec3::Z * reach, -Vec3::Z)
             });
         }
         "ReflectionProbe" => {
@@ -257,6 +271,8 @@ pub struct Drag {
     /// From where the pointer was on the plane to the grip.
     slack: Vec3,
     size: Vec3,
+    /// Whether it is flat, and what it is measured by.
+    flat: bool,
     local: Mat4,
     back: Mat4,
     points: Vec<Vec3>,
@@ -315,6 +331,7 @@ impl Drag {
             reach: place.at.length(),
             slack,
             size,
+            flat: tree.node(node)?.kind() == "AreaLight3D",
             local: local_transform(tree, node),
             back,
             points,
@@ -351,10 +368,12 @@ impl Drag {
                 // The other side stays, so the middle goes half as far.
                 let aside = (now - was) * if far { 0.5 } else { -0.5 };
                 let middle = self.local.transform_point(way * aside);
-                Some(vec![
-                    ("size", Variant::Vec3(size)),
-                    ("position", Variant::Vec3(middle)),
-                ])
+                let size = if self.flat {
+                    ("area_size", Variant::Vec2(Vec2::new(size.x, size.y)))
+                } else {
+                    ("size", Variant::Vec3(size))
+                };
+                Some(vec![size, ("position", Variant::Vec3(middle))])
             }),
             Grip::Reach(key) => slid().map(|by| vec![(key, float(round(self.reach + by)))]),
             Grip::Half(key) => slid().map(|by| vec![(key, float(round((self.reach + by) * 2.0)))]),
@@ -466,6 +485,17 @@ mod tests {
         );
         drag(&mut t, n, Grip::Reach("omni_range"), &ray(6.0, 0.0), false);
         assert!((number(&t, n, "omni_range", 0.0) - 6.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_light_panel_is_stretched_by_its_sides() {
+        let (mut t, n) = scene("node \"N\" \"AreaLight3D\" parent \".\"");
+        assert_eq!(grips(&t, n).len(), 5);
+        drag(&mut t, n, Grip::Side(0, true), &ray(2.5, 0.0), false);
+        let size = Variant::Vec2(Vec2::new(3.0, 1.0));
+        assert_eq!(t.property(n, "area_size"), Some(&size));
+        near(t.property(n, "position"), Vec3::new(1.0, 0.0, 0.0));
+        assert_eq!(t.property(n, "size"), None);
     }
 
     #[test]
