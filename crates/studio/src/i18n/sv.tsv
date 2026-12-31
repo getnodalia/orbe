@@ -48,6 +48,8 @@ Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
 Add wheels	Lägg till hjul
 Added {}	Lade till {}
+Adds how it moves	Lägger till sin rörelse
+Adds its pose	Lägger till sin pose
 Adds light	Lägger till ljus
 Air	Luft
 Air drag	Luftmotstånd
@@ -608,6 +610,7 @@ On Hover	Vid hovring
 On contact	Vid kontakt
 On its own	För sig
 On the floor	På marken
+On those below	På dem under
 On top	Ovanpå
 Once	En gång
 Once (Fast)	En gång (snabb)
@@ -896,6 +899,7 @@ Take a node out of the game	Ta en nod ur spelet
 Take a property to a value over time	Låt en egenskap nå ett värde över tid
 Take it off the map	Ta bort från kartan
 Takes its colour	Tar dess färg
+Takes their place	Tar deras plats
 Tell whoever is connected	Berätta för den som är ansluten
 Text	Text
 Texture	Textur

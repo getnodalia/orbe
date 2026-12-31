@@ -48,6 +48,8 @@ Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
 Add wheels	Přidat kola
 Added {}	Přidáno: {}
+Adds how it moves	Přidá svůj pohyb
+Adds its pose	Přidá svou pózu
 Adds light	Přidává světlo
 Air	Vzduch
 Air drag	Odpor vzduchu
@@ -608,6 +610,7 @@ On Hover	Při přejetí myší
 On contact	Při dotyku
 On its own	Samostatně
 On the floor	Na zemi
+On those below	Na ostatní
 On top	Navrch
 Once	Jednou
 Once (Fast)	Jednou (rychlé)
@@ -896,6 +899,7 @@ Take a node out of the game	Vyjmout uzel ze hry
 Take a property to a value over time	Postupně změnit vlastnost na hodnotu
 Take it off the map	Odebrat z mapy
 Takes its colour	Převezme barvu
+Takes their place	Nahradí je
 Tell whoever is connected	Informovat všechny připojené
 Text	Text
 Texture	Textura

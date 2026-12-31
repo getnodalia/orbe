@@ -48,6 +48,8 @@ Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
 Add wheels	Thêm bánh xe
 Added {}	Đã thêm {}
+Adds how it moves	Cộng thêm chuyển động
+Adds its pose	Cộng thêm tư thế
 Adds light	Thêm ánh sáng
 Air	Không khí
 Air drag	Cản không khí
@@ -608,6 +610,7 @@ On Hover	Khi rê chuột
 On contact	Khi chạm
 On its own	Riêng lẻ
 On the floor	Trên mặt đất
+On those below	Lên các lớp dưới
 On top	Phủ lên
 Once	Một lần
 Once (Fast)	Một lần (Nhanh)
@@ -896,6 +899,7 @@ Take a node out of the game	Đưa một nút ra khỏi trò chơi
 Take a property to a value over time	Chuyển một thuộc tính đến một giá trị theo thời gian
 Take it off the map	Bỏ khỏi bản đồ
 Takes its colour	Lấy màu của nó
+Takes their place	Thay thế chúng
 Tell whoever is connected	Báo cho bên đang kết nối
 Text	Văn bản
 Texture	Kết cấu

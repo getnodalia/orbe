@@ -886,6 +886,16 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     spec("model_over", "On top", Field::Clip, none()),
                     spec("model_over_from", "From the bone", Field::Bone, none()),
                     spec(
+                        "model_over_adds",
+                        "On those below",
+                        Field::Choice(&[
+                            ("", "Takes their place"),
+                            ("start", "Adds how it moves"),
+                            ("rest", "Adds its pose"),
+                        ]),
+                        none(),
+                    ),
+                    spec(
                         "model_over_amount",
                         "Strength",
                         between(0.0, 1.0, 0.005),
@@ -1817,8 +1827,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         }
         (
             "MeshInstance3D",
-            "model_over_from" | "model_over_amount" | "model_over_fade" | "model_over_loop"
-            | "model_over_time",
+            "model_over_from" | "model_over_adds" | "model_over_amount" | "model_over_fade"
+            | "model_over_loop" | "model_over_time",
         ) => is_model_path(&text("mesh")) && !text("model_over").is_empty(),
         ("MeshInstance3D", "size") => !matches!(
             text("mesh").as_str(),
@@ -2658,7 +2668,19 @@ fn text(ui: &mut Ui, look: &Look, value: &Variant, set: bool, rect: Rect, id: Id
     (edit, ended)
 }
 
-/// A few choices side by side, the current one filled. Returns the one just picked.
+/// Whether every one of `names` can be read whole in `each` points, in the letters of a choice.
+fn side_by_side(ui: &Ui, look: &Look, names: &[String], each: f32) -> bool {
+    let font = FontId::new(12.0, look.strong.clone());
+    names.iter().all(|name| {
+        let line = ui
+            .painter()
+            .layout_no_wrap(name.clone(), font.clone(), Color32::WHITE);
+        line.size().x + 8.0 <= each
+    })
+}
+
+/// A few choices side by side, the current one filled, or a menu of them where the words of the
+/// language do not fit. Returns the one just picked.
 fn segments(
     ui: &mut Ui,
     look: &Look,
@@ -2668,11 +2690,21 @@ fn segments(
     id: Id,
 ) -> Option<&'static str> {
     let p = &look.palette;
+    let count = options.len().max(1) as f32;
+    let each = (rect.width() - 4.0) / count;
+    let names: Vec<String> = options.iter().map(|(_, name)| tr(name)).collect();
+    if !side_by_side(ui, look, &names, each) {
+        let keys = options.iter().map(|(key, _)| key.to_string());
+        let rows: Vec<(String, String)> = keys.zip(names).collect();
+        let picked = pick_one(ui, look, &rows, current, rect, id)?;
+        return options
+            .iter()
+            .map(|(key, _)| *key)
+            .find(|key| *key == picked);
+    }
     let rounding = CornerRadius::same(layout::FIELD_RADIUS);
     ui.painter()
         .rect_filled(rect, rounding, color(field_fill(p)));
-    let count = options.len().max(1) as f32;
-    let each = (rect.width() - 4.0) / count;
     let inner_round = CornerRadius::same(layout::FIELD_RADIUS.saturating_sub(2));
     let mut picked = None;
     for (i, (value, name)) in options.iter().enumerate() {

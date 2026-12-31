@@ -48,6 +48,8 @@ Add property	Добави свойство
 Add to group	Добави към група
 Add wheels	Добавяне на колела
 Added {}	Добавено: {}
+Adds how it moves	Добавя движението си
+Adds its pose	Добавя позата си
 Adds light	Добавя светлина
 Air	Въздух
 Air drag	Въздушно триене
@@ -608,6 +610,7 @@ On Hover	При задържане с курсора
 On contact	При допир
 On its own	Самостоятелно
 On the floor	На земята
+On those below	Върху другите
 On top	Отгоре
 Once	Веднъж
 Once (Fast)	Веднъж (бързо)
@@ -896,6 +899,7 @@ Take a node out of the game	Извади възел от играта
 Take a property to a value over time	Промени свойство до стойност във времето
 Take it off the map	Махане от картата
 Takes its colour	Взема цвета ѝ
+Takes their place	Заменя ги
 Tell whoever is connected	Уведоми всеки, който е свързан
 Text	Текст
 Texture	Текстура

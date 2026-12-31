@@ -48,6 +48,8 @@ Add property	속성 추가
 Add to group	그룹에 추가
 Add wheels	바퀴 추가
 Added {}	{} 추가됨
+Adds how it moves	움직임 더하기
+Adds its pose	자세 더하기
 Adds light	빛을 더함
 Air	공기
 Air drag	공기 저항
@@ -608,6 +610,7 @@ On Hover	마우스 올렸을 때
 On contact	접촉 시
 On its own	개별 설정
 On the floor	바닥 위
+On those below	아래 동작에 대해
 On top	위에 겹치기
 Once	한 번
 Once (Fast)	한 번 (빠름)
@@ -896,6 +899,7 @@ Take a node out of the game	게임에서 노드 빼기
 Take a property to a value over time	시간에 따라 속성을 값까지 변경
 Take it off the map	맵에서 빼기
 Takes its colour	색 이어받기
+Takes their place	대체
 Tell whoever is connected	연결된 대상에게 알림
 Text	텍스트
 Texture	텍스처

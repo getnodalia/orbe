@@ -43,6 +43,33 @@ impl Rest {
             matrix: self.matrix,
         }
     }
+
+    /// Moved, turned and sized a `share` of what it takes to go from one placement to another, all
+    /// of it as its parent sees it.
+    fn with(&self, from: &Rest, to: &Rest, share: f32) -> Rest {
+        let turn = to.rotation * from.rotation.conjugate();
+        let turn = Quat::IDENTITY.slerp(turn, share);
+        let sized = |now: f32, from: f32, to: f32| {
+            let times = to / from;
+            if times.is_finite() {
+                now * (1.0 + (times - 1.0) * share)
+            } else {
+                now
+            }
+        };
+        let (now, a, b) = (self.scale, from.scale, to.scale);
+        let rotation = turn * self.rotation;
+        Rest {
+            translation: self.translation + (to.translation - from.translation) * share,
+            scale: Vec3::new(
+                sized(now.x, a.x, b.x),
+                sized(now.y, a.y, b.y),
+                sized(now.z, a.z, b.z),
+            ),
+            rotation: rotation.normalized().unwrap_or(self.rotation),
+            matrix: self.matrix,
+        }
+    }
 }
 
 /// Which part of a node's transform a channel moves.
@@ -219,6 +246,18 @@ pub struct Over<'a> {
     pub weight: f32,
     /// The node it moves, with all that hangs from it; the whole model without one.
     pub from: Option<&'a str>,
+    /// Counted from here, its movement is added to what the model does, such as a breath or a lean
+    /// that a walk keeps under it. Without one it takes the place of what the model does.
+    pub adds: Option<Since>,
+}
+
+/// Where the movement of a clip that is added to others is counted from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Since {
+    /// How the clip itself begins, for one that moves, such as a breath.
+    Start,
+    /// How the model stands with no animation, for one that holds a pose, such as a lean.
+    Rest,
 }
 
 /// The node whose way over the ground is not shown, as it is what carries the whole model along.
@@ -417,6 +456,13 @@ impl Rig {
             let time = clip.moment(over.time, over.looping);
             let moves = self.under(over.from);
             let moves = |n: usize| moves.get(n).copied().unwrap_or(false);
+            if let Some(since) = over.adds {
+                self.add(&mut posed, &mut weights, over, since, root, moves);
+                return Some(Look {
+                    worlds: self.worlds(&posed),
+                    weights,
+                });
+            }
             // What carries the model goes to where the clip has it once its own way is taken off.
             let held = root
                 .map(|(n, _)| n)
@@ -443,6 +489,59 @@ impl Rig {
             worlds: self.worlds(&posed),
             weights,
         })
+    }
+
+    /// Adds how far the clip of `over` has gone since it began, or from the model at rest, to the
+    /// nodes and shape keys it moves.
+    fn add(
+        &self,
+        posed: &mut [Rest],
+        weights: &mut Weights,
+        over: &Over<'_>,
+        since: Since,
+        root: Option<(usize, bool)>,
+        moves: impl Fn(usize) -> bool,
+    ) {
+        let (Some(clip), share) = (self.clip(over.name), part(over.weight)) else {
+            return;
+        };
+        let Some(now) = self.posed(over.name, over.time, over.looping, root) else {
+            return;
+        };
+        let start = match since {
+            Since::Start => self.posed(over.name, 0.0, false, root),
+            Since::Rest => None,
+        };
+        let start = start.as_ref().unwrap_or(&self.rest);
+        // A node may have a channel for each of its place, turn and size, and is moved once.
+        let mut moved = vec![false; posed.len()];
+        for channel in clip.channels.iter().filter(|c| moves(c.node)) {
+            if let Some(slot) = moved.get_mut(channel.node) {
+                *slot = true;
+            }
+        }
+        let ends = start.iter().zip(&now).zip(moved);
+        for (node, ((from, to), _)) in posed.iter_mut().zip(ends).filter(|(_, (_, m))| *m) {
+            *node = node.with(from, to, share);
+        }
+        let time = clip.moment(over.time, over.looping);
+        for shapes in clip.shapes.iter().filter(|s| moves(s.node)) {
+            let mut keys = shapes.sample(time);
+            if since == Since::Start {
+                for (key, first) in keys.iter_mut().zip(shapes.sample(0.0)) {
+                    *key -= first;
+                }
+            }
+            let set = weights.iter().find(|(n, _)| *n == shapes.node);
+            if let Some((_, set)) = set {
+                for (key, set) in keys.iter_mut().zip(set) {
+                    *key += set;
+                }
+            }
+            if share > 0.0 {
+                lay_weights(weights, shapes.node, &keys, share);
+            }
+        }
     }
 
     /// Which nodes hang from the one called `from`, itself included: every one without a name, and
@@ -854,5 +953,49 @@ pub(crate) fn read(doc: &Value, buffers: &[Vec<u8>], warn: &mut dyn FnMut(String
         parent,
         order,
         clips,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_turn_is_added_about_the_axes_of_the_parent() {
+        let rest = Rest {
+            translation: Vec3::ZERO,
+            rotation: Quat::IDENTITY,
+            scale: Vec3::new(1.0, 1.0, 0.0),
+            matrix: None,
+        };
+        let turned = |axis, by| Quat::from_axis_angle(axis, by).unwrap();
+        let quarter = std::f32::consts::FRAC_PI_2;
+        // Something turned aside leans the same way as one that is not.
+        let aside = Rest {
+            rotation: turned(Vec3::Y, quarter),
+            scale: Vec3::new(2.0, 2.0, 2.0),
+            ..rest
+        };
+        let lean = Rest {
+            rotation: turned(Vec3::X, quarter),
+            scale: Vec3::new(3.0, 1.0, 1.0),
+            ..rest
+        };
+        let both = aside.with(&rest, &lean, 1.0);
+        let same = |a: Vec3, b: Vec3| assert!((a - b).length() < 1e-5, "{a:?} {b:?}");
+        same(both.rotation.rotate(Vec3::Z), Vec3::X);
+        same(both.rotation.rotate(Vec3::Y), Vec3::Z);
+        // What had no size keeps the one it has instead of growing without end.
+        same(both.scale, Vec3::new(6.0, 2.0, 2.0));
+        let half = aside.with(&rest, &lean, 0.5);
+        same(half.scale, Vec3::new(4.0, 2.0, 2.0));
+        let eighth = std::f32::consts::FRAC_1_SQRT_2;
+        same(
+            half.rotation.rotate(Vec3::Y),
+            Vec3::new(0.0, eighth, eighth),
+        );
+        let none = aside.with(&rest, &lean, 0.0);
+        same(none.rotation.rotate(Vec3::Z), Vec3::X);
+        assert_eq!(none.scale, aside.scale);
     }
 }

@@ -48,6 +48,8 @@ Add property	إضافة خاصية
 Add to group	إضافة إلى مجموعة
 Add wheels	إضافة عجلات
 Added {}	أُضيف {}
+Adds how it moves	تضيف حركتها
+Adds its pose	تضيف وضعيتها
 Adds light	يضيف ضوءًا
 Air	الهواء
 Air drag	مقاومة الهواء
@@ -608,6 +610,7 @@ On Hover	عند التمرير
 On contact	عند التلامس
 On its own	بمفردها
 On the floor	على الأرض
+On those below	على ما تحتها
 On top	في الأعلى
 Once	مرة واحدة
 Once (Fast)	مرة واحدة (سريع)
@@ -896,6 +899,7 @@ Take a node out of the game	إخراج عقدة من اللعبة
 Take a property to a value over time	نقل خاصية إلى قيمة عبر الزمن
 Take it off the map	إزالتها من الخريطة
 Takes its colour	يأخذ لونها
+Takes their place	تحلّ محلّها
 Tell whoever is connected	إخبار كل من هو متصل
 Text	نص
 Texture	نسيج

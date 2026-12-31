@@ -6,7 +6,7 @@ Novedades para la próxima versión de Orbe.
 
 ### Novedades
 
-- **Personajes que mezclan animaciones.** Un modelo pasa de andar a correr poco a poco, con los pasos a la vez, y puede saludar o disparar con un brazo mientras camina. Se elige en el inspector, hueso incluido, y se ve moverse en la vista al seleccionarlo. Un estado puede repartir varias animaciones en un mapa (adelante, atrás y a los lados): se colocan arrastrando y el personaje las combina según hacia dónde se mueve.
+- **Personajes que mezclan animaciones.** Un modelo pasa de andar a correr poco a poco, con los pasos a la vez, y puede saludar o disparar con un brazo mientras camina, o respirar e inclinarse sin dejar de correr. Se elige en el inspector, hueso incluido, y se ve moverse en la vista al seleccionarlo. Un estado puede repartir varias animaciones en un mapa (adelante, atrás y a los lados): se colocan arrastrando y el personaje las combina según hacia dónde se mueve.
 - **Tiradores en la vista 3D.** Las formas, los cuerpos, las mallas, las luces, los rayos y los puntos de un camino se ajustan arrastrando en la propia escena. En 2D, varios nodos elegidos se giran y se estiran juntos.
 - **Personajes que avanzan con sus propios pasos.** Elige el hueso que lleva al modelo y recorrerá el mismo suelo que su animación, sin que los pies patinen; un cuerpo con guion también puede seguir ese paso.
 - **Estados de animación.** Un personaje pasa solo de quieto a andar, correr o saltar según lo que hace, sin guion. Se dibujan en el editor como cajas unidas por flechas, cada una con sus condiciones, y al jugar se ve en cuál está.
@@ -41,7 +41,7 @@ Novedades para la próxima versión de Orbe.
 
 ### What's new
 
-- **Characters that mix animations.** A model goes from a walk to a run little by little, its steps in time, and can wave or shoot with one arm while it walks. It is picked in the inspector, bone included, and seen moving in the view when selected. A state can lay several animations out on a map (ahead, back and to the sides): they are placed by dragging and the character combines them by where it is heading.
+- **Characters that mix animations.** A model goes from a walk to a run little by little, its steps in time, and can wave or shoot with one arm while it walks, or breathe and lean without breaking its run. It is picked in the inspector, bone included, and seen moving in the view when selected. A state can lay several animations out on a map (ahead, back and to the sides): they are placed by dragging and the character combines them by where it is heading.
 - **Grips in the 3D view.** Shapes, bodies, meshes, lights, rays and the points of a path are adjusted by dragging in the scene itself. In 2D, several picked nodes turn and stretch together.
 - **Characters that walk with their own steps.** Pick the bone that carries a model and it covers the ground its animation does, so its feet do not slide; a body with a script can take that pace too.
 - **Animation states.** A character goes from standing to walking, running or jumping by what it does, with no script. They are drawn in the editor as boxes joined by arrows, each with its conditions, and the current one is lit while playing.

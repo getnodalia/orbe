@@ -48,6 +48,8 @@ Add property	Legg til egenskap
 Add to group	Legg til i gruppe
 Add wheels	Legg til hjul
 Added {}	Lagt til {}
+Adds how it moves	Legger til bevegelsen sin
+Adds its pose	Legger til stillingen sin
 Adds light	Legger til lys
 Air	Luft
 Air drag	Luftmotstand
@@ -608,6 +610,7 @@ On Hover	Ved sveving
 On contact	Ved kontakt
 On its own	For seg selv
 On the floor	På bakken
+On those below	På dem under
 On top	Oppå
 Once	En gang
 Once (Fast)	En gang (rask)
@@ -896,6 +899,7 @@ Take a node out of the game	Ta en node ut av spillet
 Take a property to a value over time	Endre en egenskap til en verdi over tid
 Take it off the map	Fjern fra kartet
 Takes its colour	Tar fargen dens
+Takes their place	Tar plassen deres
 Tell whoever is connected	Si fra til alle som er koblet til
 Text	Tekst
 Texture	Tekstur

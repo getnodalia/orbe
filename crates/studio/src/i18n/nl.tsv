@@ -48,6 +48,8 @@ Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
 Add wheels	Wielen toevoegen
 Added {}	{} toegevoegd
+Adds how it moves	Voegt zijn beweging toe
+Adds its pose	Voegt zijn houding toe
 Adds light	Voegt licht toe
 Air	Lucht
 Air drag	Luchtweerstand
@@ -608,6 +610,7 @@ On Hover	Bij aanwijzen
 On contact	Bij contact
 On its own	Afzonderlijk
 On the floor	Op de grond
+On those below	Op die eronder
 On top	Eroverheen
 Once	Eenmaal
 Once (Fast)	Eenmaal (snel)
@@ -896,6 +899,7 @@ Take a node out of the game	Een node uit het spel halen
 Take a property to a value over time	Een eigenschap over tijd naar een waarde brengen
 Take it off the map	Van de kaart halen
 Takes its colour	Neemt kleur over
+Takes their place	Vervangt ze
 Tell whoever is connected	Laat iedereen die is verbonden het weten
 Text	Tekst
 Texture	Textuur

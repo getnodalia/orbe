@@ -48,6 +48,8 @@ Add property	Додај својство
 Add to group	Додај у групу
 Add wheels	Додај точкове
 Added {}	Додато: {}
+Adds how it moves	Додаје свој покрет
+Adds its pose	Додаје своју позу
 Adds light	Додаје светлост
 Air	Ваздух
 Air drag	Отпор ваздуха
@@ -608,6 +610,7 @@ On Hover	При преласку мишем
 On contact	При додиру
 On its own	Засебно
 On the floor	На тлу
+On those below	На остале
 On top	Преко
 Once	Једном
 Once (Fast)	Једном (брзо)
@@ -896,6 +899,7 @@ Take a node out of the game	Извади чвор из игре
 Take a property to a value over time	Доведи својство до вредности током времена
 Take it off the map	Уклони са мапе
 Takes its colour	Узима њену боју
+Takes their place	Замењује их
 Tell whoever is connected	Реци ономе ко је повезан
 Text	Текст
 Texture	Текстура

@@ -48,6 +48,8 @@ Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
 Add wheels	Räder hinzufügen
 Added {}	{} hinzugefügt
+Adds how it moves	Addiert ihre Bewegung
+Adds its pose	Addiert ihre Haltung
 Adds light	Fügt Licht hinzu
 Air	Luft
 Air drag	Luftwiderstand
@@ -608,6 +610,7 @@ On Hover	Beim Überfahren
 On contact	Bei Berührung
 On its own	Für sich
 On the floor	Am Boden
+On those below	Auf die darunter
 On top	Darüber
 Once	Einmal
 Once (Fast)	Einmal (schnell)
@@ -896,6 +899,7 @@ Take a node out of the game	Einen Knoten aus dem Spiel entfernen
 Take a property to a value over time	Eine Eigenschaft über die Zeit auf einen Wert bringen
 Take it off the map	Von der Karte nehmen
 Takes its colour	Übernimmt Farbe
+Takes their place	Ersetzt sie
 Tell whoever is connected	Allen Verbundenen mitteilen
 Text	Text
 Texture	Textur

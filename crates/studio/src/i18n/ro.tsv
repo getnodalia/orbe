@@ -48,6 +48,8 @@ Add property	Adaugă proprietate
 Add to group	Adaugă în grup
 Add wheels	Adaugă roți
 Added {}	Adăugat: {}
+Adds how it moves	Își adaugă mișcarea
+Adds its pose	Își adaugă poziția
 Adds light	Adaugă lumină
 Air	Aer
 Air drag	Frecarea aerului
@@ -608,6 +610,7 @@ On Hover	La trecerea cursorului
 On contact	La contact
 On its own	Separat
 On the floor	Pe sol
+On those below	Peste celelalte
 On top	Deasupra
 Once	Odată
 Once (Fast)	Odată (rapid)
@@ -896,6 +899,7 @@ Take a node out of the game	Scoate un nod din joc
 Take a property to a value over time	Duce o proprietate la o valoare în timp
 Take it off the map	Scoate de pe hartă
 Takes its colour	Îi ia culoarea
+Takes their place	Le înlocuiește
 Tell whoever is connected	Spune celui conectat
 Text	Text
 Texture	Textură

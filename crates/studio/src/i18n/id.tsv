@@ -48,6 +48,8 @@ Add property	Tambah properti
 Add to group	Tambah ke grup
 Add wheels	Tambahkan roda
 Added {}	{} ditambahkan
+Adds how it moves	Menambahkan geraknya
+Adds its pose	Menambahkan posenya
 Adds light	Menambah cahaya
 Air	Udara
 Air drag	Hambatan udara
@@ -608,6 +610,7 @@ On Hover	Saat disorot
 On contact	Saat bersentuhan
 On its own	Tersendiri
 On the floor	Di tanah
+On those below	Pada yang di bawah
 On top	Di atasnya
 Once	Sekali
 Once (Fast)	Sekali (Cepat)
@@ -896,6 +899,7 @@ Take a node out of the game	Keluarkan node dari game
 Take a property to a value over time	Ubah properti ke suatu nilai seiring waktu
 Take it off the map	Hapus dari peta
 Takes its colour	Ambil warnanya
+Takes their place	Menggantikannya
 Tell whoever is connected	Beri tahu siapa pun yang terhubung
 Text	Teks
 Texture	Tekstur

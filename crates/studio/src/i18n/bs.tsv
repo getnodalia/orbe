@@ -48,6 +48,8 @@ Add property	Dodaj svojstvo
 Add to group	Dodaj u grupu
 Add wheels	Dodaj točkove
 Added {}	Dodano: {}
+Adds how it moves	Dodaje svoj pokret
+Adds its pose	Dodaje svoju pozu
 Adds light	Dodaje svjetlo
 Air	Zrak
 Air drag	Otpor zraka
@@ -608,6 +610,7 @@ On Hover	Pri lebdenju
 On contact	Pri dodiru
 On its own	Zasebno
 On the floor	Na tlu
+On those below	Na ostale
 On top	Preko
 Once	Jednom
 Once (Fast)	Jednom (brzo)
@@ -896,6 +899,7 @@ Take a node out of the game	Izvadi čvor iz igre
 Take a property to a value over time	Postepeno promijeni svojstvo do vrijednosti
 Take it off the map	Ukloni s mape
 Takes its colour	Uzima njenu boju
+Takes their place	Zamjenjuje ih
 Tell whoever is connected	Obavijesti sve koji su povezani
 Text	Tekst
 Texture	Tekstura

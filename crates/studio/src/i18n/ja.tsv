@@ -48,6 +48,8 @@ Add property	プロパティを追加
 Add to group	グループに追加
 Add wheels	車輪を追加
 Added {}	{}を追加しました
+Adds how it moves	動きを足す
+Adds its pose	姿勢を足す
 Adds light	光を加える
 Air	空気
 Air drag	空気抵抗
@@ -608,6 +610,7 @@ On Hover	ホバー時
 On contact	接触時
 On its own	個別
 On the floor	地面の上
+On those below	下の動きに対して
 On top	上に重ねる
 Once	一度
 Once (Fast)	一度（高速）
@@ -896,6 +899,7 @@ Take a node out of the game	ゲームからノードを取り除く
 Take a property to a value over time	時間をかけてプロパティを値まで変化させる
 Take it off the map	マップから外す
 Takes its colour	色を引き継ぐ
+Takes their place	置き換える
 Tell whoever is connected	接続先に通知
 Text	テキスト
 Texture	テクスチャ

@@ -48,6 +48,8 @@ Add property	Lisää ominaisuus
 Add to group	Lisää ryhmään
 Add wheels	Lisää pyörät
 Added {}	Lisätty: {}
+Adds how it moves	Lisää liikkeensä
+Adds its pose	Lisää asentonsa
 Adds light	Lisää valoa
 Air	Ilma
 Air drag	Ilmanvastus
@@ -608,6 +610,7 @@ On Hover	Osoittaessa
 On contact	Kosketuksessa
 On its own	Itsenäisesti
 On the floor	Maassa
+On those below	Alempien päällä
 On top	Päällä
 Once	Kerran
 Once (Fast)	Kerran (nopea)
@@ -896,6 +899,7 @@ Take a node out of the game	Poista solmu pelistä
 Take a property to a value over time	Muuta ominaisuus ajan kuluessa arvoon
 Take it off the map	Poista kartalta
 Takes its colour	Ottaa sen värin
+Takes their place	Korvaa ne
 Tell whoever is connected	Kerro kaikille yhdistetyille
 Text	Teksti
 Texture	Tekstuuri

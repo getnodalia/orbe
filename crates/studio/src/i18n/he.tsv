@@ -48,6 +48,8 @@ Add property	הוספת מאפיין
 Add to group	הוספה לקבוצה
 Add wheels	הוספת גלגלים
 Added {}	נוסף: {}
+Adds how it moves	מוסיפה את תנועתה
+Adds its pose	מוסיפה את תנוחתה
 Adds light	מוסיף אור
 Air	אוויר
 Air drag	התנגדות אוויר
@@ -608,6 +610,7 @@ On Hover	במעבר עכבר
 On contact	במגע
 On its own	בנפרד
 On the floor	על הקרקע
+On those below	על אלה שמתחת
 On top	מעל
 Once	פעם אחת
 Once (Fast)	פעם אחת (מהיר)
@@ -896,6 +899,7 @@ Take a node out of the game	הוצאת צומת מהמשחק
 Take a property to a value over time	שינוי מאפיין לערך לאורך זמן
 Take it off the map	הסרה מהמפה
 Takes its colour	לוקח את צבעו
+Takes their place	מחליפה אותן
 Tell whoever is connected	ליידע את כל המחוברים
 Text	טקסט
 Texture	מרקם

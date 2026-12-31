@@ -12,7 +12,7 @@ use crate::shape::{laid_out, Shape};
 use crate::soft;
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
-use orbe_gltf::{Over, Play, Root};
+use orbe_gltf::{Over, Play, Root, Since};
 use orbe_math::{Color, Mat4, Quat, Vec3};
 use orbe_render::Texture;
 use orbe_scene::{Node, SceneTree};
@@ -839,6 +839,11 @@ fn over_of<'a>(tree: &'a SceneTree, h: Handle<Node>, model: &Model3d) -> Option<
         looping,
         weight,
         from: string_of(tree, h, "model_over_from"),
+        adds: match string_of(tree, h, "model_over_adds") {
+            Some("start") => Some(Since::Start),
+            Some("rest") => Some(Since::Rest),
+            _ => None,
+        },
     })
 }
 

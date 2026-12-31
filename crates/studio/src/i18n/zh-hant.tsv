@@ -48,6 +48,8 @@ Add property	新增屬性
 Add to group	加入群組
 Add wheels	新增車輪
 Added {}	已新增 {}
+Adds how it moves	疊加其動作
+Adds its pose	疊加其姿勢
 Adds light	增加光亮
 Air	空氣
 Air drag	空氣阻力
@@ -608,6 +610,7 @@ On Hover	滑鼠懸停時
 On contact	接觸時
 On its own	個別設定
 On the floor	在地面上
+On those below	對下層動畫
 On top	疊加在上
 Once	一次
 Once (Fast)	一次（快）
@@ -896,6 +899,7 @@ Take a node out of the game	將節點移出遊戲
 Take a property to a value over time	在一段時間內將屬性變為某個值
 Take it off the map	從圖中移除
 Takes its colour	繼承顏色
+Takes their place	取代它們
 Tell whoever is connected	告知已連接的對象
 Text	文字
 Texture	紋理

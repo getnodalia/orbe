@@ -48,6 +48,8 @@ Add property	Aggiungi proprietà
 Add to group	Aggiungi al gruppo
 Add wheels	Aggiungi ruote
 Added {}	{} aggiunto
+Adds how it moves	Aggiunge il suo movimento
+Adds its pose	Aggiunge la sua posa
 Adds light	Aggiunge luce
 Air	Aria
 Air drag	Attrito dell’aria
@@ -608,6 +610,7 @@ On Hover	Al passaggio del mouse
 On contact	Al contatto
 On its own	Per conto suo
 On the floor	A terra
+On those below	Sulle altre
 On top	Sopra
 Once	Una volta
 Once (Fast)	Una volta (veloce)
@@ -896,6 +899,7 @@ Take a node out of the game	Rimuovi il nodo dal gioco
 Take a property to a value over time	Porta una proprietà a un valore nel tempo
 Take it off the map	Togli dalla mappa
 Takes its colour	Prende il colore
+Takes their place	Le sostituisce
 Tell whoever is connected	Avvisa chi è collegato
 Text	Testo
 Texture	Texture

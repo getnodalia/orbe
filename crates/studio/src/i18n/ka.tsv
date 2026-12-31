@@ -48,6 +48,8 @@ Add property	თვისების დამატება
 Add to group	ჯგუფში დამატება
 Add wheels	თვლების დამატება
 Added {}	დამატებულია {}
+Adds how it moves	უმატებს თავის მოძრაობას
+Adds its pose	უმატებს თავის პოზას
 Adds light	სინათლის დამატება
 Air	ჰაერი
 Air drag	ჰაერის წინაღობა
@@ -608,6 +610,7 @@ On Hover	მაუსის მოტანისას
 On contact	შეხებისას
 On its own	ცალკე
 On the floor	მიწაზე
+On those below	ქვედაებზე
 On top	ზემოდან
 Once	ერთხელ
 Once (Fast)	ერთხელ (სწრაფი)
@@ -896,6 +899,7 @@ Take a node out of the game	კვანძის თამაშიდან �
 Take a property to a value over time	თვისების მნიშვნელობამდე დროში შეცვლა
 Take it off the map	რუკიდან მოხსნა
 Takes its colour	იღებს მის ფერს
+Takes their place	ცვლის მათ
 Tell whoever is connected	შეატყობინეთ ყველას, ვინც მიერთებულია
 Text	ტექსტი
 Texture	ტექსტურა

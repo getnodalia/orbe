@@ -6,7 +6,7 @@
     clippy::indexing_slicing
 )]
 
-use orbe_gltf::{load, Look, Model, Over, Play, Root};
+use orbe_gltf::{load, Look, Model, Over, Play, Root, Since};
 use orbe_math::Vec3;
 use serde_json::{json, Value};
 
@@ -422,6 +422,7 @@ fn two_clips_mix_in_step_and_another_moves_one_arm_on_top() {
         looping: false,
         weight,
         from,
+        adds: None,
     };
     let look = |over| model.rig.look(&play, None, Some(&over), None).unwrap();
     let left = look(wave(1.0, Some("left")));
@@ -440,6 +441,40 @@ fn two_clips_mix_in_step_and_another_moves_one_arm_on_top() {
         .look(&play, None, Some(&wave(1.0, None)), None)
         .unwrap();
     assert!(close(place(&alone, 1), Vec3::new(0.0, 3.0, 0.0)));
+}
+
+#[test]
+fn a_clip_is_added_to_what_the_model_does() {
+    let model = arms();
+    let place = |look: &Look, n: usize| look.worlds[n].transform_point(Vec3::ZERO);
+    let walk = Play {
+        name: "walk",
+        time: 0.5,
+        looping: true,
+        with: &[],
+    };
+    let over = |name, time, weight, from, since| {
+        let over = Over {
+            name,
+            time,
+            looping: false,
+            weight,
+            from,
+            adds: Some(since),
+        };
+        model.rig.look(&walk, None, Some(&over), None).unwrap()
+    };
+    // The walk is at a half; the run goes one further by its first second.
+    let run = over("run", 1.0, 1.0, None, Since::Start);
+    assert!(close(place(&run, 1), Vec3::new(1.5, 0.0, 0.0)));
+    let half = over("run", 1.0, 0.5, Some("left"), Since::Start);
+    assert!(close(place(&half, 1), Vec3::new(1.0, 0.0, 0.0)));
+    assert!(close(place(&half, 2), Vec3::new(0.5, 0.0, 0.0)), "not it");
+    // The wave holds one pose: it goes nowhere from its start, but is three over the rest.
+    let still = over("wave", 0.7, 1.0, None, Since::Start);
+    assert!(close(place(&still, 1), Vec3::new(0.5, 0.0, 0.0)));
+    let held = over("wave", 0.7, 1.0, None, Since::Rest);
+    assert!(close(place(&held, 1), Vec3::new(0.5, 3.0, 0.0)));
 }
 
 #[test]

@@ -48,6 +48,8 @@ Add property	Özellik ekle
 Add to group	Gruba ekle
 Add wheels	Tekerlek ekle
 Added {}	Eklendi: {}
+Adds how it moves	Hareketini ekler
+Adds its pose	Duruşunu ekler
 Adds light	Işık ekler
 Air	Hava
 Air drag	Hava direnci
@@ -608,6 +610,7 @@ On Hover	Üzerine gelince
 On contact	Temas edince
 On its own	Kendi başına
 On the floor	Yerde
+On those below	Alttakilerin üzerine
 On top	Üstünde
 Once	Bir kez
 Once (Fast)	Bir kez (Hızlı)
@@ -896,6 +899,7 @@ Take a node out of the game	Bir düğümü oyundan çıkar
 Take a property to a value over time	Bir özelliği zaman içinde bir değere getir
 Take it off the map	Haritadan çıkar
 Takes its colour	Rengini alır
+Takes their place	Yerlerini alır
 Tell whoever is connected	Bağlı olana söyle
 Text	Metin
 Texture	Doku

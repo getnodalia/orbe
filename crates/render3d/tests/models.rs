@@ -212,6 +212,43 @@ fn a_bone_attachment_follows_the_bone_of_its_parent() {
 }
 
 #[test]
+fn an_animation_on_top_adds_to_the_one_under_it() {
+    let mut tree = scene();
+    let model = Model3d::read(ARM.as_bytes(), &mut |_| Err("none".into())).unwrap();
+    let mut models = Models::default();
+    models.insert("art/Vase.GLB", model);
+    let body = tree.child_named(tree.root(), "A").unwrap();
+    let held = tree.add_child(body, "Held", "BoneAttachment3D").unwrap();
+    let thing = tree.add_child(held, "Thing", "MeshInstance3D").unwrap();
+    for (h, key, value) in [
+        (held, "bone_name", "hand"),
+        (thing, "mesh", "cube"),
+        (body, "model_animation", "reach"),
+        (body, "model_over", "reach"),
+    ] {
+        tree.set_property(h, key, Variant::from(value)).unwrap();
+    }
+    for (key, value) in [
+        ("model_time", 0.5),
+        ("model_over_time", 0.5),
+        ("model_over_fade", 0.0),
+    ] {
+        tree.set_property(body, key, Variant::Float(value)).unwrap();
+    }
+    let mut across = |how: &str| {
+        tree.set_property(body, "model_over_adds", Variant::from(how))
+            .unwrap();
+        let s = build_scene3d_with(&tree, &models);
+        let o = s.objects.iter().find(|o| o.source == Some(thing)).unwrap();
+        o.world.transform_point(Vec3::ZERO).x
+    };
+    // The clip takes the hand from one to three in a second, on a body that stands at -1.
+    assert_eq!(across(""), 1.0);
+    assert_eq!(across("start"), 2.0);
+    assert_eq!(across("rest"), 2.0);
+}
+
+#[test]
 fn an_animation_on_top_comes_in_and_goes_out() {
     let mut tree = scene();
     let model = Model3d::read(ARM.as_bytes(), &mut |_| Err("none".into())).unwrap();

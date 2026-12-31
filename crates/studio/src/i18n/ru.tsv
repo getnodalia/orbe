@@ -48,6 +48,8 @@ Add property	Добавить свойство
 Add to group	Добавить в группу
 Add wheels	Добавить колёса
 Added {}	Добавлено: {}
+Adds how it moves	Добавляет своё движение
+Adds its pose	Добавляет свою позу
 Adds light	Добавляет свет
 Air	Воздух
 Air drag	Сопр. воздуха
@@ -608,6 +610,7 @@ On Hover	При наведении
 On contact	При касании
 On its own	Отдельно
 On the floor	На земле
+On those below	На те, что ниже
 On top	Поверх
 Once	Один раз
 Once (Fast)	Один раз (быстро)
@@ -896,6 +899,7 @@ Take a node out of the game	Вынести узел из игры
 Take a property to a value over time	Плавно изменить свойство до значения за время
 Take it off the map	Убрать с карты
 Takes its colour	Берёт её цвет
+Takes their place	Заменяет их
 Tell whoever is connected	Сообщить подключённому
 Text	Текст
 Texture	Текстура

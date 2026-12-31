@@ -27,6 +27,7 @@
 //! | `model_over` | An animation on top of the others, such as a wave while it walks; emptied when one that does not repeat ends |
 //! | `model_over_from` | The bone it moves with all that hangs from it, the whole model when empty |
 //! | `model_over_amount` | How much of it shows, `1` by default |
+//! | `model_over_adds` | What it does with the ones under it: nothing or empty takes their place, `start` adds how far it goes from its own first moment (a breath, a recoil) and `rest` how far it is from the model at rest (a lean, a pose that is held) |
 //! | `model_over_fade` | Seconds in which it comes in and goes out, `0.15` by default |
 //! | `model_over_loop` | Whether it starts again, `false` by default |
 //! | `model_over_time` | Seconds into it, written by the runtime |

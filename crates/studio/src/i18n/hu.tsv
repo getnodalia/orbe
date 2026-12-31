@@ -48,6 +48,8 @@ Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
 Add wheels	Kerekek hozzáadása
 Added {}	Hozzáadva: {}
+Adds how it moves	Hozzáadja a mozgását
+Adds its pose	Hozzáadja a testtartását
 Adds light	Fényt ad hozzá
 Air	Levegő
 Air drag	Légellenállás
@@ -608,6 +610,7 @@ On Hover	Egérrávitelkor
 On contact	Érintkezéskor
 On its own	Önállóan
 On the floor	A földön
+On those below	Az alatta lévőkre
 On top	Ráadásként
 Once	Egyszer
 Once (Fast)	Egyszer (gyors)
@@ -896,6 +899,7 @@ Take a node out of the game	Csomópont kivétele a játékból
 Take a property to a value over time	Tulajdonság időbeli változtatása egy értékre
 Take it off the map	Levétel a térképről
 Takes its colour	Átveszi a színét
+Takes their place	Helyükre lép
 Tell whoever is connected	Értesítés minden kapcsolódónak
 Text	Szöveg
 Texture	Textúra
