@@ -453,3 +453,17 @@ fn a_shape_that_crosses_itself_is_refused_rather_than_left_out() {
     let refused = gpu.render(&list, 8, 8, Color::default());
     assert!(matches!(refused, Err(GpuError::Shape)));
 }
+
+#[test]
+fn a_flat_picture_left_on_the_card_is_the_one_that_is_read_back() {
+    let Some(gpu) = gpu() else { return };
+    let (room, clear) = (dark_room(), Color::new(0.1, 0.1, 0.1, 1.0));
+    let mut onto = None;
+    let subject = orbe_gpu::Subject::Flat(&room);
+    assert!(gpu.draw_onto(subject, 121, 95, clear, &mut onto).unwrap());
+    let shown = gpu.read(onto.as_ref().unwrap()).unwrap();
+    let reference = gpu.render(&room, 121, 95, clear).unwrap();
+    let pairs = reference.pixels().iter().zip(shown.pixels());
+    let worst = pairs.map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+    assert!(worst <= 1, "{worst}");
+}

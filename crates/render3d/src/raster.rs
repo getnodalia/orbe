@@ -3,7 +3,7 @@
 
 use crate::bloom::add_glow;
 use crate::contact::Contact;
-use crate::environment::{Environment, Sky, Tonemap};
+use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
 use crate::model::{Blend, Skin};
 use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
@@ -590,17 +590,21 @@ pub fn render3d(
 
 /// What is done to the finished picture, by this renderer and by the card's one.
 pub fn finish(image: Image, environment: &Environment, clear: Color) -> Image {
-    match &environment.glow {
-        Some(glow) => {
-            // The backdrop the caller chose is not a light: a pale one would fog everything over.
-            // A background or sky of the scene's own glows like anything else.
-            let backdrop = (environment.background.is_none() && environment.sky.is_none())
-                .then(|| encoded(clear))
-                .flatten();
-            add_glow(image, glow, backdrop)
-        }
+    match glow_of(environment, clear) {
+        Some((glow, backdrop)) => add_glow(image, &glow, backdrop),
         None => image,
     }
+}
+
+/// The glow of a picture over `clear`, if it has any, and the bytes of the backdrop that gives off
+/// none: one the caller chose is not a light, and a pale one would fog everything over. A
+/// background or sky of the scene's own glows like anything else.
+pub fn glow_of(environment: &Environment, clear: Color) -> Option<(Glow, Option<[u8; 4]>)> {
+    let glow = environment.glow.as_ref().filter(|g| g.intensity > 0.0)?;
+    let backdrop = (environment.background.is_none() && environment.sky.is_none())
+        .then(|| encoded(clear))
+        .flatten();
+    Some((*glow, backdrop))
 }
 
 /// The bytes a pixel of `clear` ends up as.

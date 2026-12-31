@@ -6,7 +6,7 @@
 //! triangle's edge falls exactly on a sample. Meshes and pictures stay on the card between
 //! frames.
 
-use crate::{Gpu, GpuError, COLOR_FORMAT};
+use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
 use orbe_render3d::{drawing_order, finish, rig, Blend, Mesh, Object, RigLight, Scene3d};
@@ -1284,29 +1284,19 @@ impl Gpu {
         height: u32,
         clear: Color,
     ) -> Result<Image, GpuError> {
-        check_size(width, height)?;
-        // A device that refuses something must not take the program with it.
-        let invalid = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let memory = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
-        let drawn = self.draw3d(scene, width, height, clear);
-        let failed = [
-            pollster::block_on(memory.pop()),
-            pollster::block_on(invalid.pop()),
-        ];
-        if let Some(error) = failed.into_iter().flatten().next() {
-            *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Cache::default();
-            return Err(GpuError::Device(error.to_string()));
-        }
-        drawn.map(|image| finish(image, &scene.environment, clear))
+        let drawn = self.guarded(|| self.draw3d(scene, width, height, clear))?;
+        let image = self.read_back(drawn)?;
+        Ok(finish(image, &scene.environment, clear))
     }
 
-    fn draw3d(
+    pub(crate) fn draw3d(
         &self,
         scene: &Scene3d,
         width: u32,
         height: u32,
         clear: Color,
-    ) -> Result<Image, GpuError> {
+    ) -> Result<Drawn, GpuError> {
+        check_size(width, height)?;
         let device = &self.device;
         let max_side = device.limits().max_texture_dimension_2d;
         if width > max_side || height > max_side {
@@ -1333,11 +1323,8 @@ impl Gpu {
             })
         };
         let drawn_usage = wgpu::TextureUsages::RENDER_ATTACHMENT
-            | if twice {
-                wgpu::TextureUsages::TEXTURE_BINDING
-            } else {
-                wgpu::TextureUsages::COPY_SRC
-            };
+            | wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_SRC;
         let color = target(width * samples, height * samples, COLOR_FORMAT, drawn_usage);
         let depth = target(
             width * samples,
@@ -1595,13 +1582,18 @@ impl Gpu {
             }
         }
         if !twice {
-            return self.read_back(encoder, &color, width, height);
+            return Ok(Drawn {
+                encoder,
+                texture: color,
+            });
         }
         let resolved = target(
             width,
             height,
             COLOR_FORMAT,
-            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            wgpu::TextureUsages::RENDER_ATTACHMENT
+                | wgpu::TextureUsages::COPY_SRC
+                | wgpu::TextureUsages::TEXTURE_BINDING,
         );
         let resolved_view = resolved.create_view(&wgpu::TextureViewDescriptor::default());
         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -1633,6 +1625,9 @@ impl Gpu {
             pass.set_bind_group(0, &group, &[]);
             pass.draw(0..3, 0..1);
         }
-        self.read_back(encoder, &resolved, width, height)
+        Ok(Drawn {
+            encoder,
+            texture: resolved,
+        })
     }
 }

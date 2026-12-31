@@ -31,6 +31,7 @@ orbe-import = { path = "../import" }
 orbe-ui = { path = "../ui" }
 orbe-render = { path = "../render" }
 orbe-gpu = { path = "../gpu" }
+orbe-screen = { path = "../screen" }
 orbe-render3d = { path = "../render3d" }
 orbe-image = { path = "../image" }
 orbe-input = { path = "../input" }

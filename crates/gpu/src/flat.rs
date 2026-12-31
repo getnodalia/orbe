@@ -11,7 +11,7 @@ use orbe_render::{
     RenderError, TexVertex, Texture, Vertex, MAX_WALLS,
 };
 
-use crate::{Gpu, GpuError, COLOR_FORMAT, MAX_VERTICES, SAMPLES};
+use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT, MAX_VERTICES, SAMPLES};
 
 /// Pictures drawn without a texture before it leaves the card. A label that changes often makes a
 /// new texture each time, and a sprite that blinks should not be sent again.
@@ -489,7 +489,12 @@ impl Gpu {
     }
 
     /// A buffer that holds `data`.
-    fn filled(&self, label: &str, data: &[u8], usage: wgpu::BufferUsages) -> wgpu::Buffer {
+    pub(crate) fn filled(
+        &self,
+        label: &str,
+        data: &[u8],
+        usage: wgpu::BufferUsages,
+    ) -> wgpu::Buffer {
         let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some(label),
             size: data.len() as u64,
@@ -500,7 +505,7 @@ impl Gpu {
         buffer
     }
 
-    fn target(
+    pub(crate) fn target(
         &self,
         label: &str,
         (width, height): (u32, u32),
@@ -632,6 +637,17 @@ impl Gpu {
         height: u32,
         clear: Color,
     ) -> Result<Image, GpuError> {
+        let drawn = self.guarded(|| self.draw2d(list, width, height, clear))?;
+        self.read_back(drawn)
+    }
+
+    pub(crate) fn draw2d(
+        &self,
+        list: &DrawList,
+        width: u32,
+        height: u32,
+        clear: Color,
+    ) -> Result<Drawn, GpuError> {
         check_size(width, height)?;
         let max_side = self.device.limits().max_texture_dimension_2d;
         if width > max_side || height > max_side {
@@ -745,7 +761,7 @@ impl Gpu {
             "orbe 2d target",
             (width, height),
             1,
-            wgpu::TextureUsages::COPY_SRC,
+            wgpu::TextureUsages::COPY_SRC | wgpu::TextureUsages::TEXTURE_BINDING,
         );
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -794,6 +810,9 @@ impl Gpu {
         pictures
             .held
             .retain(|_, p| now.wrapping_sub(p.frame) < KEEP);
-        self.read_back(encoder, &resolved, width, height)
+        Ok(Drawn {
+            encoder,
+            texture: resolved,
+        })
     }
 }

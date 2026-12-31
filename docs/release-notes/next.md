@@ -13,6 +13,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **Transparencia en 3D.** Cristal, humo y fuego: las superficies se mezclan con lo que hay detrás, se recortan o suman luz, y los bordes de los sprites son suaves.
 - **Partículas 3D con imagen.** Miran a la cámara, giran y recorren los fotogramas de una hoja.
 - **Multitudes en 3D.** Miles de objetos, sprites o partículas iguales comparten una sola forma y se dibujan juntos.
+- **Dibujo directo a la pantalla.** Con tarjeta gráfica, cada imagen va de la tarjeta a la ventana sin copiarse por el camino, en el editor y en los juegos exportados.
 - **El editor abre una escena 3D desde su propia cámara**, así empiezas con la vista que elegiste.
 - **Juegos 2D en la tarjeta gráfica.** Un juego 2D exportado se dibuja con ella, también con luces y sombras.
 - **Enlaces en los textos.** `[url]` en un `RichTextLabel` se subraya y, al pulsarlo, llama a `_meta_clicked(meta)` en su guion.
@@ -36,6 +37,7 @@ Orbe pasa a su motor y editor propios, escritos en Rust.
 - **See-through surfaces in 3D.** Glass, smoke and fire: surfaces blend with what is behind them, are cut out or add light, and sprites have soft edges.
 - **3D particles with a picture.** They face the camera, turn and run through the frames of a sheet.
 - **Crowds in 3D.** Thousands of equal objects, sprites or particles share one shape and are drawn together.
+- **Drawn straight to the screen.** With a graphics card, each picture goes from the card to the window with no copy on the way, in the editor and in exported games.
 - **The editor opens a 3D scene from its own camera**, so you start with the view you chose.
 - **2D games on the graphics card.** An exported 2D game is drawn with it, lights and shadows included.
 - **Links in texts.** `[url]` in a `RichTextLabel` is underlined and a click on it calls `_meta_clicked(meta)` in its script.

@@ -499,3 +499,42 @@ fn timing() {
         eprintln!("{w}x{h}: card {card:?}, processor {processor:?}");
     }
 }
+
+/// The largest difference between two pictures of the same size, in stored bytes.
+fn apart(a: &orbe_render::Image, b: &orbe_render::Image) -> u8 {
+    assert_eq!((a.width(), a.height()), (b.width(), b.height()));
+    let pairs = a.pixels().iter().zip(b.pixels());
+    pairs.map(|(a, b)| a.abs_diff(*b)).max().unwrap()
+}
+
+#[test]
+fn a_picture_left_on_the_card_is_the_one_that_is_read_back() {
+    use orbe_gpu::Subject;
+    let Some(gpu) = gpu() else { return };
+    let pale = Color::new(0.9, 0.9, 0.95, 1.0);
+    let mut onto = None;
+    for (clear, glow) in [(CLEAR, None), (CLEAR, Some(0.4)), (pale, Some(0.4))] {
+        let mut lit = scene();
+        lit.environment.glow = glow.map(|threshold| orbe_render3d::Glow {
+            intensity: 0.8,
+            threshold,
+        });
+        // An odd size, so the small pictures of the glow end in part of a block.
+        let reference = gpu.render3d(&lit, 163, 121, clear).unwrap();
+        let first = onto.is_none();
+        let fresh = gpu.draw_onto(Subject::Space(&lit), 163, 121, clear, &mut onto);
+        assert_eq!(fresh.unwrap(), first, "the texture is used again");
+        let shown = gpu.read(onto.as_ref().unwrap()).unwrap();
+        let worst = apart(&reference, &shown);
+        assert!(worst <= 3, "{glow:?}: {worst}");
+        assert!(shown.pixels().iter().any(|b| *b > 60 && *b < 255));
+    }
+    let scene = scene();
+    assert!(gpu
+        .draw_onto(Subject::Space(&scene), 0, 5, CLEAR, &mut onto)
+        .is_err());
+    assert!(gpu
+        .draw_onto(Subject::Space(&scene), 40, 30, CLEAR, &mut onto)
+        .unwrap());
+    assert_eq!(onto.unwrap().size(), (40, 30));
+}

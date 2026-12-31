@@ -874,6 +874,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
+ "pollster 1.0.3",
  "profiling",
  "raw-window-handle",
  "send_wrapper",
@@ -881,6 +882,7 @@ dependencies = [
  "wasm-bindgen",
  "web-sys",
  "web-time",
+ "wgpu",
  "windows-sys 0.61.2",
  "winit",
 ]
@@ -2849,7 +2851,7 @@ dependencies = [
  "orbe-render",
  "orbe-render3d",
  "orbe-scene",
- "pollster",
+ "pollster 0.4.0",
  "wgpu",
 ]
 
@@ -2946,6 +2948,7 @@ dependencies = [
  "orbe-render3d",
  "orbe-runtime",
  "orbe-scene",
+ "orbe-screen",
  "orbe-speaker",
 ]
 
@@ -3018,6 +3021,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "orbe-screen"
+version = "0.4.0-dev"
+dependencies = [
+ "eframe",
+ "egui",
+ "orbe-gpu",
+ "orbe-math",
+ "orbe-render",
+ "orbe-render3d",
+]
+
+[[package]]
 name = "orbe-script"
 version = "0.4.0-dev"
 dependencies = [
@@ -3067,6 +3082,7 @@ dependencies = [
  "orbe-render3d",
  "orbe-runtime",
  "orbe-scene",
+ "orbe-screen",
  "orbe-script",
  "orbe-speaker",
  "orbe-tiles",
@@ -3282,6 +3298,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
 
 [[package]]
+name = "pollster"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7e9b9cf600136f5b976fbc5727d58c26e1ecab8ee23088d44ef1c7af793550ab"
+
+[[package]]
 name = "polycool"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3493,7 +3515,7 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
  "percent-encoding",
- "pollster",
+ "pollster 0.4.0",
  "raw-window-handle",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -4689,6 +4711,7 @@ dependencies = [
  "thiserror 2.0.21",
  "wgpu-core-deps-apple",
  "wgpu-core-deps-emscripten",
+ "wgpu-core-deps-wasm",
  "wgpu-core-deps-windows-linux-android",
  "wgpu-hal",
  "wgpu-naga-bridge",
@@ -4709,6 +4732,15 @@ name = "wgpu-core-deps-emscripten"
 version = "30.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "55ccf093bd215ae9dc4f96df293e675513ac1f2569f8293a2911cc34ca3505d1"
+dependencies = [
+ "wgpu-hal",
+]
+
+[[package]]
+name = "wgpu-core-deps-wasm"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b20f43aeb9962d05e61e3ccb717e2e27ba1b04e979d4ca7e361384f8ee03db56"
 dependencies = [
  "wgpu-hal",
 ]

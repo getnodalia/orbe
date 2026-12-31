@@ -1650,6 +1650,11 @@ impl Studio {
         self.status.as_ref().map(|(m, e)| (m.as_str(), *e))
     }
 
+    /// Shows the game view on `screen`, which knows the window it is in.
+    pub fn show_on(&mut self, screen: orbe_screen::Screen) {
+        self.viewport = Viewport::new(screen);
+    }
+
     fn top_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
         let ndl = self.ndl_controls;

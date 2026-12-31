@@ -1,0 +1,19 @@
+[package]
+name = "orbe-screen"
+description = "Shows Orbe's pictures in a window: drawn by the graphics card straight into it, or by the processor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+orbe-gpu = { path = "../gpu" }
+orbe-math = { path = "../math" }
+orbe-render = { path = "../render" }
+orbe-render3d = { path = "../render3d" }
+eframe = { version = "0.37", default-features = false, features = ["glow", "wayland", "wgpu", "x11"] }
+egui = "0.37"
+
+[lints]
+workspace = true

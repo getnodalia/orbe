@@ -14,13 +14,14 @@
 
 use eframe::egui;
 use orbe_export::Pack;
-use orbe_gpu::{Gpu, Renderer};
+use orbe_gpu::{Renderer, Subject};
 use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
 use orbe_player::Content;
-use orbe_render::{build_draw_list_with, render, MAX_DIMENSION};
-use orbe_render3d::{build_scene3d_with, is_space, prepare_with, render3d, Orbit};
+use orbe_render::{build_draw_list_with, MAX_DIMENSION};
+use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit};
 use orbe_runtime::Game;
+use orbe_screen::Screen;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -97,18 +98,15 @@ fn main() -> ExitCode {
         Ok(c) if !c.project.name.is_empty() => c.project.name.clone(),
         _ => "Orbe".to_string(),
     };
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title(title.clone())
-            .with_inner_size([1280.0, 720.0])
-            .with_min_inner_size([320.0, 200.0]),
-        ..Default::default()
-    };
-    let result = eframe::run_native(
-        &title,
-        options,
-        Box::new(move |_cc| Ok(Box::new(Player::new(loaded)))),
-    );
+    let viewport = egui::ViewportBuilder::default()
+        .with_title(title.clone())
+        .with_inner_size([1280.0, 720.0])
+        .with_min_inner_size([320.0, 200.0]);
+    let renderer = Renderer::from_env();
+    let result = orbe_screen::run(&title, renderer, viewport, move |cc| {
+        let screen = Screen::new(renderer, cc.wgpu_render_state.clone());
+        Ok(Box::new(Player::new(loaded, screen)))
+    });
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => fail(&e.to_string(), true),
@@ -200,12 +198,10 @@ struct Running {
     game: Game,
     content: Content,
     orbit: Orbit,
-    renderer: Renderer,
-    /// The graphics device, opened for the first picture.
-    gpu: Option<Option<Gpu>>,
+    /// What draws the game and shows it.
+    screen: Screen,
     frames: u64,
     reported: usize,
-    texture: Option<egui::TextureHandle>,
     speaker: Option<orbe_speaker::Speaker>,
     /// Bus volumes set while there is no sound output yet.
     bus_volumes: Vec<(String, f32)>,
@@ -223,7 +219,7 @@ struct Player {
 }
 
 impl Player {
-    fn new(loaded: Result<Content, String>) -> Player {
+    fn new(loaded: Result<Content, String>, screen: Screen) -> Player {
         let state = loaded.map(|content| {
             let mut orbit = Orbit::default();
             let mut game = content.game();
@@ -237,11 +233,9 @@ impl Player {
                 pads: orbe_pad::Pads::new(),
                 content,
                 orbit,
-                renderer: Renderer::from_env(),
-                gpu: None,
+                screen,
                 frames: 0,
                 reported: 0,
-                texture: None,
                 speaker: None,
                 bus_volumes: Vec::new(),
                 bus_effects: Vec::new(),
@@ -443,38 +437,17 @@ impl Running {
         } else {
             orbe_render::scene_camera(tree, &self.content.textures)
         };
-        let renderer = self.renderer;
-        let gpu = self.gpu.get_or_insert_with(|| renderer.open()).as_ref();
-        let image = if is_space(tree) {
+        if is_space(tree) {
             let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
-            match gpu.and_then(|g| g.render3d(&scene, w, h, CLEAR).ok()) {
-                Some(image) => Ok(image),
-                None => render3d(&scene, w, h, CLEAR),
-            }
+            self.screen.draw(ctx, Subject::Space(&scene), w, h, CLEAR);
         } else {
             let list = build_draw_list_with(tree, &self.content.textures);
-            match gpu.and_then(|g| g.render(&list, w, h, CLEAR).ok()) {
-                Some(image) => Ok(image),
-                None => render(&list, w, h, CLEAR),
-            }
-        };
-        if let Ok(image) = image {
-            let pixels = egui::ColorImage::from_rgba_unmultiplied(
-                [image.width() as usize, image.height() as usize],
-                image.pixels(),
-            );
-            match &mut self.texture {
-                Some(t) => t.set(pixels, egui::TextureOptions::LINEAR),
-                None => {
-                    self.texture =
-                        Some(ctx.load_texture("game", pixels, egui::TextureOptions::LINEAR));
-                }
-            }
+            self.screen.draw(ctx, Subject::Flat(&list), w, h, CLEAR);
         }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(egui::Color32::BLACK))
             .show(ui, |ui| {
-                if let Some(texture) = &self.texture {
+                if let Some(texture) = self.screen.picture() {
                     let response = ui.add(
                         egui::Image::new(texture)
                             .fit_to_exact_size(size)

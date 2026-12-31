@@ -15,11 +15,14 @@
 //! device; callers fall back to the CPU rasteriser.
 
 mod flat;
+mod present;
 mod three;
+
+pub use present::{Picture, Subject};
 
 use orbe_render::{srgb_byte, Image, RenderError, Texture};
 use std::fmt;
-use std::sync::OnceLock;
+use std::sync::{OnceLock, PoisonError};
 
 /// Most vertices one frame may use, flat and textured together.
 pub const MAX_VERTICES: usize = 4_000_000;
@@ -63,6 +66,39 @@ impl Renderer {
             .flatten()
             .filter(|g| self == Renderer::Gpu || !g.is_software())
     }
+
+    /// Whether this choice has an adapter to draw with, without opening it.
+    pub fn has_card(self) -> bool {
+        if self == Renderer::Cpu {
+            return false;
+        }
+        let kind = std::panic::catch_unwind(|| {
+            let found = pollster::block_on(find_adapter(native_backends()));
+            found.ok().map(|a| a.get_info().device_type)
+        });
+        match kind.ok().flatten() {
+            Some(wgpu::DeviceType::Cpu) => self == Renderer::Gpu,
+            found => found.is_some(),
+        }
+    }
+}
+
+/// The native graphics APIs: Vulkan, Metal and Direct3D 12, leaving OpenGL out.
+pub fn native_backends() -> wgpu::Backends {
+    wgpu::Backends::PRIMARY
+}
+
+/// The best adapter among `backends`: the powerful one where a machine has two.
+async fn find_adapter(backends: wgpu::Backends) -> Result<wgpu::Adapter, GpuError> {
+    let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
+    descriptor.backends = backends;
+    wgpu::Instance::new(descriptor)
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            ..Default::default()
+        })
+        .await
+        .map_err(|_| GpuError::NoAdapter)
 }
 
 /// Why the GPU could not draw.
@@ -111,8 +147,16 @@ pub struct Gpu {
     software: bool,
     space: three::Pipelines,
     flat: flat::Pipelines,
+    present: present::Pipelines,
     pictures: std::sync::Mutex<flat::Pictures>,
     cache: std::sync::Mutex<three::Cache>,
+}
+
+/// A picture whose drawing is written down but not handed to the card yet.
+struct Drawn {
+    encoder: wgpu::CommandEncoder,
+    /// Premultiplied linear light, in [`COLOR_FORMAT`].
+    texture: wgpu::Texture,
 }
 
 /// Converts an IEEE half float to `f32`.
@@ -173,17 +217,11 @@ impl Gpu {
     /// leaving OpenGL out. A program that already owns an OpenGL context, such as the editor's
     /// window, must use this one: asking OpenGL for a second context can abort the process.
     pub fn new_native() -> Result<Gpu, GpuError> {
-        pollster::block_on(Self::open(wgpu::Backends::PRIMARY))
+        pollster::block_on(Self::open(native_backends()))
     }
 
     async fn open(backends: wgpu::Backends) -> Result<Gpu, GpuError> {
-        let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
-        descriptor.backends = backends;
-        let instance = wgpu::Instance::new(descriptor);
-        let adapter = instance
-            .request_adapter(&wgpu::RequestAdapterOptions::default())
-            .await
-            .map_err(|_| GpuError::NoAdapter)?;
+        let adapter = find_adapter(backends).await?;
         let info = adapter.get_info();
         let adapter_name = info.name;
         let software = info.device_type == wgpu::DeviceType::Cpu;
@@ -191,18 +229,61 @@ impl Gpu {
             .request_device(&wgpu::DeviceDescriptor::default())
             .await
             .map_err(|e| GpuError::Device(e.to_string()))?;
-        let space = three::Pipelines::new(&device);
-        let flat = flat::Pipelines::new(&device);
-        Ok(Gpu {
-            space,
-            flat,
+        Self::on(device, queue, adapter_name, software)
+    }
+
+    /// Draws with the device a window already has, so that its pictures can be shown in it
+    /// without leaving the card (see [`Gpu::draw_onto`]).
+    pub fn sharing(
+        adapter: &wgpu::Adapter,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Result<Gpu, GpuError> {
+        let info = adapter.get_info();
+        let software = info.device_type == wgpu::DeviceType::Cpu;
+        Self::on(device.clone(), queue.clone(), info.name, software)
+    }
+
+    fn on(
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        adapter_name: String,
+        software: bool,
+    ) -> Result<Gpu, GpuError> {
+        let invalid = device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let gpu = Gpu {
+            space: three::Pipelines::new(&device),
+            flat: flat::Pipelines::new(&device),
+            present: present::Pipelines::new(&device),
             pictures: Default::default(),
             cache: Default::default(),
             device,
             queue,
             adapter_name,
             software,
-        })
+        };
+        match pollster::block_on(invalid.pop()) {
+            Some(error) => Err(GpuError::Device(error.to_string())),
+            None => Ok(gpu),
+        }
+    }
+
+    /// Runs `work` so that a device that refuses something gives an error, instead of taking the
+    /// program with it.
+    fn guarded<T>(&self, work: impl FnOnce() -> Result<T, GpuError>) -> Result<T, GpuError> {
+        let invalid = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let memory = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        let done = work();
+        let failed = [
+            pollster::block_on(memory.pop()),
+            pollster::block_on(invalid.pop()),
+        ];
+        if let Some(error) = failed.into_iter().flatten().next() {
+            *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Default::default();
+            *self.pictures.lock().unwrap_or_else(PoisonError::into_inner) = Default::default();
+            return Err(GpuError::Device(error.to_string()));
+        }
+        done
     }
 
     /// Uploads `texture` as 32-bit float RGBA.
@@ -264,21 +345,32 @@ impl Gpu {
         &self.adapter_name
     }
 
-    /// Submits `encoder` and reads the float picture in `texture` back.
-    fn read_back(
+    /// Hands `drawn` to the card and reads the float picture back.
+    fn read_back(&self, drawn: Drawn) -> Result<Image, GpuError> {
+        let Drawn { encoder, texture } = drawn;
+        let (width, height) = (texture.width(), texture.height());
+        let mut bytes: Vec<u8> = Vec::with_capacity(width as usize * height as usize * 4);
+        let table = opaque_bytes();
+        self.rows(encoder, &texture, width as usize * 8, |row| {
+            for texel in row.as_chunks::<8>().0 {
+                let [r0, r1, g0, g1, b0, b1, a0, a1] = *texel;
+                let halves = [[r0, r1], [g0, g1], [b0, b1], [a0, a1]].map(u16::from_le_bytes);
+                bytes.extend(to_bytes(halves, table));
+            }
+        })?;
+        Ok(Image::from_rgba(width, height, bytes)?)
+    }
+
+    /// Submits `encoder` and gives each row of `texture`, `row_bytes` long, to `each`.
+    fn rows(
         &self,
         mut encoder: wgpu::CommandEncoder,
         texture: &wgpu::Texture,
-        width: u32,
-        height: u32,
-    ) -> Result<Image, GpuError> {
+        row_bytes: usize,
+        mut each: impl FnMut(&[u8]),
+    ) -> Result<(), GpuError> {
         let device = &self.device;
-        let size = wgpu::Extent3d {
-            width,
-            height,
-            depth_or_array_layers: 1,
-        };
-        let row_bytes = width as usize * 8;
+        let height = texture.height();
         let padded = row_bytes.div_ceil(256) * 256;
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("orbe readback"),
@@ -301,7 +393,7 @@ impl Gpu {
                     rows_per_image: Some(height),
                 },
             },
-            size,
+            texture.size(),
         );
         self.queue.submit(Some(encoder.finish()));
 
@@ -319,18 +411,12 @@ impl Gpu {
         let data = slice
             .get_mapped_range()
             .map_err(|e| GpuError::Readback(e.to_string()))?;
-        let mut bytes: Vec<u8> = Vec::with_capacity(width as usize * height as usize * 4);
-        let table = opaque_bytes();
         for row in data.chunks(padded).take(height as usize) {
-            for texel in row.get(..row_bytes).unwrap_or(&[]).as_chunks::<8>().0 {
-                let [r0, r1, g0, g1, b0, b1, a0, a1] = *texel;
-                let halves = [[r0, r1], [g0, g1], [b0, b1], [a0, a1]].map(u16::from_le_bytes);
-                bytes.extend(to_bytes(halves, table));
-            }
+            each(row.get(..row_bytes).unwrap_or(&[]));
         }
         drop(data);
         readback.unmap();
-        Ok(Image::from_rgba(width, height, bytes)?)
+        Ok(())
     }
 }
 
