@@ -71,6 +71,7 @@ Add property	添加属性
 Add to group	添加到分组
 Add wheels	添加车轮
 Added {}	已添加 {}
+Adds bars	加黑边
 Adds how it moves	叠加其动作
 Adds its pose	叠加其姿势
 Adds light	增加光亮
@@ -453,6 +454,7 @@ Function	函数
 Function name	函数名
 Functions	函数
 Functions under way	正在运行的函数
+Further	更远
 Gain	增益
 Game	游戏
 Game view	游戏视图
@@ -464,6 +466,7 @@ Glass	玻璃
 Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（从左到右）
 Glyphs (Right-to-Left)	字形（从右到左）
+Go nearer or further	靠近或远离
 Go to another scene	转到另一个场景
 Goes by	依据
 Goes into	送入
@@ -500,6 +503,7 @@ Horizontal Resize	水平调整大小
 Horizontal Split	水平分割
 Host a game that others can join	创建可供他人加入的游戏
 Hot air	热气
+How big the screen of the game is	游戏屏幕有多大
 How far from zero	离零有多远
 How far one is from the other	两者之间的距离
 How far the nearest of some strewn points is, from 0 to 1	到散布点中最近一点的距离，0 到 1
@@ -528,6 +532,7 @@ Immediate	立即
 Imported {}	已导入 {}
 In	内部
 In layers	所在图层
+In other windows	在其他窗口中
 InOut	InOut
 Index	索引
 Inherit	继承
@@ -549,6 +554,7 @@ It flies	飞行时
 It goes quieter while that bus sounds.	那条总线发声时它会变轻。
 It never happens by itself: give it a condition or let it wait for the end.	它不会自行发生：请添加条件，或让它等到结束。
 Its colour	它的颜色
+Its real size	实际大小
 Its shapes	自身形状
 Itself	自身
 Join the game of a host	加入某个主机的游戏
@@ -567,6 +573,7 @@ Keep Width	保持宽度
 Keep the banner on screen	让横幅保持在屏幕上
 KeepActive	KeepActive
 Keeps it in	保持在内部
+Keeps its size	保持大小
 Keeps shape	保持形状
 Keeps step	保持步伐
 Kept between two; between 0 and 1 when they are not given	限制在两者之间；未给出时在 0 到 1 之间
@@ -664,6 +671,7 @@ Move (V)	移动 (V)
 Move a character, sliding along walls	移动角色，沿墙滑动
 Move a tile layer	移动瓦片图层
 Move down	下移
+Move the 2D view	移动 2D 视图
 Move to	移动到
 Move until something is hit	移动直到碰到某物
 Move up	上移
@@ -677,6 +685,7 @@ Multiline	多行
 Mute	静音
 Name	名称
 Near	近
+Nearer	更近
 Nearest	最近
 Nearest (Fastest)	最近（最快）
 Nearest Mipmap	最近 mipmap
@@ -912,6 +921,7 @@ Scene file	场景文件
 Scene inside	场景内
 Scene settings	场景设置
 Scenes to import	要导入的场景
+Screen	屏幕
 Screen filter	屏幕滤镜
 Script	脚本
 Scroll Pans	滚动平移
@@ -947,6 +957,7 @@ Show	显示
 Show Active Only	仅显示活动项
 Show Always	始终显示
 Show Never	从不显示
+Shows more	显示更多
 Shrinks	收缩
 Signal	信号
 Signals	信号
@@ -975,6 +986,7 @@ Solids	实体
 Sound	声音
 Sound file	声音文件
 Source code	源代码
+Space	空格
 SpecificBone	SpecificBone
 Speed	速度
 Speed ahead	向前速度
@@ -1098,6 +1110,7 @@ The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整个游戏都在一个文件里；玩游戏不需要 Orbe。
 The whole number above	上方的整数
 The whole number below	下方的整数
+The whole screen	整个屏幕
 The words of a key for a number of things	按数量取键的文字
 The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
@@ -1291,7 +1304,9 @@ animation	动画
 bad number	无效数字
 calls are nested too deeply	调用嵌套过深
 cannot assign to this	无法赋值给此项
+click	点击
 division by zero	除以零
+drag	拖动
 expected `,` or a closing bracket	应为 `,` 或右括号
 expected an expression	应为表达式
 expected the end of the statement	应为语句结束

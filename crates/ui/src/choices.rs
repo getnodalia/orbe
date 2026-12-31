@@ -4,7 +4,9 @@
 //! `MenuButton` can open another menu: `submenu` names a `PopupMenu` inside the button, whose rows
 //! are `item_<number>/text` and can open others the same way.
 
-use crate::{font_size, num, row_count, row_height, vec_max, Scroll, BAR, FIELD_PADDING, LIMIT};
+use crate::{
+    font_size, num, row_count, row_height, text_width, vec_max, Scroll, BAR, FIELD_PADDING, LIMIT,
+};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
 use orbe_scene::{Node, SceneTree};
@@ -40,7 +42,6 @@ pub fn bar_titles(tree: &SceneTree, h: Handle<Node>) -> Vec<BarTitle> {
     let Some(node) = tree.node(h).filter(|n| n.kind() == "MenuBar") else {
         return Vec::new();
     };
-    let letters = font_size(tree, h) * 0.75;
     let mut x = 0.0;
     let mut out = Vec::new();
     for menu in node.children().iter().copied() {
@@ -54,7 +55,7 @@ pub fn bar_titles(tree: &SceneTree, h: Handle<Node>) -> Vec<BarTitle> {
             Some(Variant::Str(s)) if !s.is_empty() => s.to_string(),
             _ => child.name().to_string(),
         };
-        let width = (text.chars().count() as f32 * letters).min(LIMIT) + FIELD_PADDING * 3.0;
+        let width = text_width(tree, h, &text).min(LIMIT) + FIELD_PADDING * 3.0;
         out.push(BarTitle {
             menu,
             x,
@@ -150,11 +151,10 @@ pub fn unfolded(tree: &SceneTree, menu: Handle<Node>) -> Option<(usize, Handle<N
 
 /// The room the longest row's text takes; `looks` says how large the letters are.
 fn longest(tree: &SceneTree, menu: Handle<Node>, looks: Handle<Node>) -> f32 {
-    let letters = (0..row_count(tree, menu))
-        .map(|row| choice_text(tree, menu, row).chars().count())
-        .max()
-        .unwrap_or(0);
-    (letters as f32 * font_size(tree, looks) * 0.75).min(LIMIT)
+    (0..row_count(tree, menu))
+        .map(|row| text_width(tree, looks, choice_text(tree, menu, row)))
+        .fold(0.0, f32::max)
+        .min(LIMIT)
 }
 
 /// The room a drop-down's button needs, given what its own `text` takes.

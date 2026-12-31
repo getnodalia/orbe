@@ -71,6 +71,7 @@ Add property	Legg til egenskap
 Add to group	Legg til i gruppe
 Add wheels	Legg til hjul
 Added {}	Lagt til {}
+Adds bars	Legger til striper
 Adds how it moves	Legger til bevegelsen sin
 Adds its pose	Legger til stillingen sin
 Adds light	Legger til lys
@@ -453,6 +454,7 @@ Function	Funksjon
 Function name	Funksjonsnavn
 Functions	Funksjoner
 Functions under way	Funksjoner i gang
+Further	Lenger unna
 Gain	Forsterkning
 Game	Spill
 Game view	Spillvisning
@@ -464,6 +466,7 @@ Glass	Glass
 Glyphs (Layout Direction)	Glyfer (layoutretning)
 Glyphs (Left-to-Right)	Glyfer (venstre til høyre)
 Glyphs (Right-to-Left)	Glyfer (høyre til venstre)
+Go nearer or further	Gå nærmere eller lenger unna
 Go to another scene	Gå til en annen scene
 Goes by	Følger
 Goes into	Går inn i
@@ -500,6 +503,7 @@ Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
 Hot air	Varm luft
+How big the screen of the game is	Hvor stor skjermen til spillet er
 How far from zero	Hvor langt fra null
 How far one is from the other	Hvor langt den ene er fra den andre
 How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
@@ -528,6 +532,7 @@ Immediate	Umiddelbar
 Imported {}	{} importert
 In	Inn
 In layers	I lagene
+In other windows	I andre vinduer
 InOut	Inn-ut
 Index	Indeks
 Inherit	Arv
@@ -549,6 +554,7 @@ It flies	Den flyr
 It goes quieter while that bus sounds.	Den blir lavere mens den bussen lyder.
 It never happens by itself: give it a condition or let it wait for the end.	Det skjer aldri av seg selv: gi det en betingelse, eller la det vente på slutten.
 Its colour	Fargen
+Its real size	Den virkelige størrelsen
 Its shapes	Dens former
 Itself	Seg selv
 Join the game of a host	Bli med i spillet til en vert
@@ -567,6 +573,7 @@ Keep Width	Behold bredde
 Keep the banner on screen	Behold banneret på skjermen
 KeepActive	KeepActive
 Keeps it in	Holder det inne
+Keeps its size	Beholder størrelsen
 Keeps shape	Holder formen
 Keeps step	Holder takten
 Kept between two; between 0 and 1 when they are not given	Holdt mellom to; mellom 0 og 1 når de ikke er gitt
@@ -664,6 +671,7 @@ Move (V)	Flytt (V)
 Move a character, sliding along walls	Flytt en karakter, glidende langs veggene
 Move a tile layer	Flytt et flislag
 Move down	Flytt ned
+Move the 2D view	Flytt 2D-visningen
 Move to	Flytt til
 Move until something is hit	Flytt til noe treffes
 Move up	Flytt opp
@@ -677,6 +685,7 @@ Multiline	Flerlinje
 Mute	Demp
 Name	Navn
 Near	Nær
+Nearer	Nærmere
 Nearest	Nærmest
 Nearest (Fastest)	Nærmest (raskest)
 Nearest Mipmap	Nærmeste mipmap
@@ -912,6 +921,7 @@ Scene file	Scenefil
 Scene inside	Scene inni
 Scene settings	Sceneinnstillinger
 Scenes to import	Scener å importere
+Screen	Skjerm
 Screen filter	Skjermfilter
 Script	Skript
 Scroll Pans	Rulling panorerer
@@ -947,6 +957,7 @@ Show	Vis
 Show Active Only	Vis bare aktive
 Show Always	Vis alltid
 Show Never	Vis aldri
+Shows more	Viser mer
 Shrinks	Krymper
 Signal	Signal
 Signals	Signaler
@@ -975,6 +986,7 @@ Solids	Solide
 Sound	Lyd
 Sound file	Lydfil
 Source code	Kildekode
+Space	Mellomrom
 SpecificBone	SpecificBone
 Speed	Hastighet
 Speed ahead	Fart fremover
@@ -1098,6 +1110,7 @@ The way it faces	Hvilken vei den vender
 The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i én fil; ingen trenger Orbe for å spille det.
 The whole number above	Heltallet over
 The whole number below	Heltallet under
+The whole screen	Hele skjermen
 The words of a key for a number of things	Ordene til en nøkkel etter antall
 The words of a key in the game's language	Ordene for en nøkkel på spillets språk
 Theme	Tema
@@ -1291,7 +1304,9 @@ animation	animasjon
 bad number	ugyldig tall
 calls are nested too deeply	Kallene er nøstet for dypt
 cannot assign to this	kan ikke tilordnes til dette
+click	klikk
 division by zero	Divisjon med null
+drag	dra
 expected `,` or a closing bracket	forventet `,` eller en avsluttende parentes
 expected an expression	forventet et uttrykk
 expected the end of the statement	forventet slutten på setningen

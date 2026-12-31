@@ -11,7 +11,7 @@ use egui::{TextEdit, Ui};
 use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::color;
 use orbe_input::Input;
-use orbe_project::Project;
+use orbe_project::{Grows, Project, Screen, SCREEN_SIDES};
 use std::path::PathBuf;
 
 /// What the window edits: the project as text fields, kept until it is saved.
@@ -36,6 +36,8 @@ pub struct Draft {
     pub autoload: Vec<(String, String)>,
     /// The sound buses, which the mixer changes.
     pub buses: Vec<orbe_speaker::Bus>,
+    /// The screen the game is made for.
+    pub screen: Screen,
 }
 
 impl Draft {
@@ -65,6 +67,7 @@ impl Draft {
             new_action: String::new(),
             autoload: project.autoload.clone(),
             buses: project.buses.clone(),
+            screen: project.screen,
         }
     }
 
@@ -80,6 +83,7 @@ impl Draft {
         project.set_translations(&self.translations)?;
         project.set_icon(&self.icon)?;
         project.set_buses(&self.buses)?;
+        project.set_screen(self.screen)?;
         Ok(project)
     }
 
@@ -142,6 +146,25 @@ impl Studio {
                             .hint_text("res://text.csv")
                             .desired_width(ui.available_width()),
                     );
+                });
+                row(ui, look, &tr("Screen"), |ui| {
+                    let screen = &mut draft.screen;
+                    let side = |value| egui::DragValue::new(value).range(SCREEN_SIDES);
+                    ui.add(side(&mut screen.width));
+                    ui.label("×");
+                    ui.add(side(&mut screen.height));
+                });
+                row(ui, look, &tr("In other windows"), |ui| {
+                    for grows in Grows::ALL {
+                        let label = tr(match grows {
+                            Grows::Expand => "Shows more",
+                            Grows::Fit => "Adds bars",
+                            Grows::Free => "Keeps its size",
+                        });
+                        if cr::tab(ui, look, &label, draft.screen.grows == grows).clicked() {
+                            draft.screen.grows = grows;
+                        }
+                    }
                 });
                 row(ui, look, &tr("Dead zone"), |ui| {
                     ui.add(
@@ -351,6 +374,11 @@ mod tests {
             main_scene: Some("res://level.orbe".into()),
             translations: Some("res://words.csv".into()),
             icon: Some("res://art/icon.png".into()),
+            screen: Screen {
+                width: 640,
+                height: 360,
+                grows: Grows::Fit,
+            },
             ..Project::default()
         };
         project.input.set_deadzone(0.4);

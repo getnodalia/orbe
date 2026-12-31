@@ -179,6 +179,8 @@ impl Studio {
             self.marks.scenes = now;
         }
         self.marks.scene = name_of(file);
+        // Another scene is looked at whole.
+        self.sight = Default::default();
         let kept = self.marks.scenes.get(&self.marks.scene);
         let kept = kept.cloned().unwrap_or_default();
         self.script.breakpoints = alive(kept, self.editor.tree());

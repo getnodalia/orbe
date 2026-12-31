@@ -26,6 +26,7 @@
 //! | `apply_torque_impulse(path, impulse)` | Turns a rigid body at once: a number in 2D, a `vec3` in 3D |
 //! | `ray(from, to)`, `ray(from, to, mask)` | The first body between two places of the scene: `{node, position, normal}`, or `nil`. `vec2`s look among 2D bodies and `vec3`s among 3D ones |
 //! | `mouse()` | The mouse position as a `vec2` |
+//! | `screen_size()` | How big the screen of the game is, as a `vec2`, in its own units |
 //! | `time()` | Seconds since the game started |
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
@@ -940,6 +941,7 @@ impl Host for NodeHost<'_> {
                 }))
             }
             ("mouse", 0) => Some(Ok(Variant::Vec2(self.input.mouse_position()))),
+            ("screen_size", 0) => Some(Ok(Variant::Vec2(self.tree.screen()))),
             ("time", 0) => Some(Ok(Variant::Float(self.time))),
             ("print", 1) => {
                 if self.log.len() >= MAX_LOG_LINES {
@@ -1016,6 +1018,17 @@ impl Game {
             self.words_in = Some(self.locale.clone());
         }
         self.tree.set_words(Arc::clone(&self.words));
+    }
+
+    /// Says how big the screen of the game is, in its own units: what the controls that hold on
+    /// to its edges and `screen_size()` go by.
+    pub fn set_screen(&mut self, screen: Vec2) {
+        self.tree.set_screen(screen);
+    }
+
+    /// Says who measures the letters, so that the controls are as big as their text.
+    pub fn set_letters(&mut self, letters: Option<orbe_scene::Letters>) {
+        self.tree.set_letters(letters);
     }
 
     /// Tells the game how big a picture is, by the path scenes name it with, for the buttons
@@ -1210,6 +1223,8 @@ impl Game {
         let Some(mut tree) = self.orders.next.take() else {
             return;
         };
+        tree.set_screen(self.tree.screen());
+        tree.set_letters(self.tree.letters().cloned());
         // The autoloads go on to the new scene with all they hold.
         let mut moved = globals::Moved::new();
         let mut tops = Vec::new();

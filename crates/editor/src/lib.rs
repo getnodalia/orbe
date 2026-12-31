@@ -224,6 +224,37 @@ impl Editor {
         &self.tree
     }
 
+    /// Says who measures the letters, for the controls that are as big as their text. It is not
+    /// part of the scene either.
+    pub fn set_letters(&mut self, letters: Option<orbe_scene::Letters>) {
+        let same = match (self.tree.letters(), &letters) {
+            (Some(a), Some(b)) => a.same(b),
+            (a, b) => a.is_none() && b.is_none(),
+        };
+        if !same {
+            self.tree.set_letters(letters);
+            self.shown_anew();
+        }
+    }
+
+    /// Says how big the screen of the game is, for the controls that hold on to its edges.
+    /// It is not part of the scene: there is nothing to save or undo.
+    pub fn set_screen(&mut self, screen: orbe_math::Vec2) {
+        if self.tree.screen() != screen {
+            self.tree.set_screen(screen);
+            self.shown_anew();
+        }
+    }
+
+    /// The scene looks different with nothing in it changed: there is nothing to save.
+    fn shown_anew(&mut self) {
+        let modified = self.is_modified();
+        self.revision += 1;
+        if !modified {
+            self.saved = self.revision;
+        }
+    }
+
     /// The selected node, if it still exists.
     pub fn selection(&self) -> Option<Handle<Node>> {
         self.selection.filter(|h| self.tree.node(*h).is_some())
@@ -398,6 +429,26 @@ impl Editor {
         self.edit(Last::Property(first, key), |t| {
             for (node, key, value) in values {
                 t.set_property(node, key, value)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Sets properties of several nodes and takes others from `nodes`, as one step.
+    pub fn set_and_clear(
+        &mut self,
+        values: Vec<(Handle<Node>, &str, Variant)>,
+        nodes: &[Handle<Node>],
+        without: &[&str],
+    ) -> Result<(), EditError> {
+        self.edit(Last::Other, |t| {
+            for (node, key, value) in values {
+                t.set_property(node, key, value)?;
+            }
+            for node in nodes {
+                for key in without {
+                    t.remove_property(*node, key);
+                }
             }
             Ok(())
         })

@@ -71,6 +71,7 @@ Add property	Dodaj właściwość
 Add to group	Dodaj do grupy
 Add wheels	Dodaj koła
 Added {}	Dodano {}
+Adds bars	Dodaje pasy
 Adds how it moves	Dodaje swój ruch
 Adds its pose	Dodaje swoją pozę
 Adds light	Dodaje światło
@@ -453,6 +454,7 @@ Function	Funkcja
 Function name	Nazwa funkcji
 Functions	Funkcje
 Functions under way	Funkcje w toku
+Further	Dalej
 Gain	Wzmocnienie
 Game	Gra
 Game view	Widok gry
@@ -464,6 +466,7 @@ Glass	Szkło
 Glyphs (Layout Direction)	Glify (kierunek układu)
 Glyphs (Left-to-Right)	Glify (od lewej do prawej)
 Glyphs (Right-to-Left)	Glify (od prawej do lewej)
+Go nearer or further	Przybliż lub oddal
 Go to another scene	Przejdź do innej sceny
 Goes by	Kieruje się
 Goes into	Trafia do
@@ -500,6 +503,7 @@ Horizontal Resize	Zmiana rozmiaru w poziomie
 Horizontal Split	Podział poziomy
 Host a game that others can join	Załóż grę, do której inni mogą dołączyć
 Hot air	Gorące powietrze
+How big the screen of the game is	Jak duży jest ekran gry
 How far from zero	Jak daleko od zera
 How far one is from the other	Jak daleko jedno jest od drugiego
 How far the nearest of some strewn points is, from 0 to 1	Odległość do najbliższego z rozrzuconych punktów, od 0 do 1
@@ -528,6 +532,7 @@ Immediate	Natychmiastowy
 Imported {}	Zaimportowano {}
 In	Wejście
 In layers	Na warstwach
+In other windows	W innych oknach
 InOut	Wejście-wyjście
 Index	Indeks
 Inherit	Dziedzicz
@@ -549,6 +554,7 @@ It flies	Leci
 It goes quieter while that bus sounds.	Cichnie, gdy ta szyna gra.
 It never happens by itself: give it a condition or let it wait for the end.	To nigdy nie dzieje się samo: dodaj warunek albo niech poczeka na koniec.
 Its colour	Jego kolor
+Its real size	Prawdziwy rozmiar
 Its shapes	Jego kształty
 Itself	Samego siebie
 Join the game of a host	Dołącz do gry gospodarza
@@ -567,6 +573,7 @@ Keep Width	Zachowaj szerokość
 Keep the banner on screen	Zachowaj baner na ekranie
 KeepActive	KeepActive
 Keeps it in	Trzyma w środku
+Keeps its size	Zachowuje rozmiar
 Keeps shape	Trzyma kształt
 Keeps step	Trzyma krok
 Kept between two; between 0 and 1 when they are not given	Utrzymane między dwiema granicami; między 0 a 1, gdy ich nie podano
@@ -664,6 +671,7 @@ Move (V)	Przesuń (V)
 Move a character, sliding along walls	Przesuń postać, ślizgając się wzdłuż ścian
 Move a tile layer	Przesuń warstwę kafelków
 Move down	W dół
+Move the 2D view	Przesuń widok 2D
 Move to	Przesuń do
 Move until something is hit	Przesuwaj, aż coś zostanie trafione
 Move up	W górę
@@ -677,6 +685,7 @@ Multiline	Wieloliniowe
 Mute	Wycisz
 Name	Nazwa
 Near	Bliski
+Nearer	Bliżej
 Nearest	Najbliższy
 Nearest (Fastest)	Najbliższy (najszybszy)
 Nearest Mipmap	Najbliższy mipmap
@@ -912,6 +921,7 @@ Scene file	Plik sceny
 Scene inside	Scena wewnątrz
 Scene settings	Ustawienia sceny
 Scenes to import	Sceny do zaimportowania
+Screen	Ekran
 Screen filter	Filtr ekranu
 Script	Skrypt
 Scroll Pans	Przewijanie przesuwa
@@ -947,6 +957,7 @@ Show	Pokaż
 Show Active Only	Pokazuj tylko aktywne
 Show Always	Zawsze pokazuj
 Show Never	Nigdy nie pokazuj
+Shows more	Pokazuje więcej
 Shrinks	Kurczy się
 Signal	Sygnał
 Signals	Sygnały
@@ -975,6 +986,7 @@ Solids	Bryły
 Sound	Dźwięk
 Sound file	Plik dźwiękowy
 Source code	Kod źródłowy
+Space	Spacja
 SpecificBone	SpecificBone
 Speed	Prędkość
 Speed ahead	Prędkość do przodu
@@ -1098,6 +1110,7 @@ The way it faces	W którą stronę jest zwrócony
 The whole game goes in one file; nobody needs Orbe to play it.	Cała gra mieści się w jednym pliku; nikt nie potrzebuje Orbe, by w nią zagrać.
 The whole number above	Liczba całkowita powyżej
 The whole number below	Liczba całkowita poniżej
+The whole screen	Cały ekran
 The words of a key for a number of things	Słowa klucza dla danej liczby
 The words of a key in the game's language	Tekst klucza w języku gry
 Theme	Motyw
@@ -1291,7 +1304,9 @@ animation	animacja
 bad number	nieprawidłowa liczba
 calls are nested too deeply	Wywołania są zbyt głęboko zagnieżdżone
 cannot assign to this	nie można przypisać do tego
+click	kliknięcie
 division by zero	Dzielenie przez zero
+drag	przeciągnij
 expected `,` or a closing bracket	oczekiwano `,` lub nawiasu zamykającego
 expected an expression	oczekiwano wyrażenia
 expected the end of the statement	oczekiwano końca instrukcji

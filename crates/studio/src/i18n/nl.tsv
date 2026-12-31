@@ -71,6 +71,7 @@ Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
 Add wheels	Wielen toevoegen
 Added {}	{} toegevoegd
+Adds bars	Voegt balken toe
 Adds how it moves	Voegt zijn beweging toe
 Adds its pose	Voegt zijn houding toe
 Adds light	Voegt licht toe
@@ -453,6 +454,7 @@ Function	Functie
 Function name	Functienaam
 Functions	Functies
 Functions under way	Lopende functies
+Further	Verder weg
 Gain	Versterking
 Game	Spel
 Game view	Spelweergave
@@ -464,6 +466,7 @@ Glass	Glas
 Glyphs (Layout Direction)	Glyphs (lay-outrichting)
 Glyphs (Left-to-Right)	Glyphs (links naar rechts)
 Glyphs (Right-to-Left)	Glyphs (rechts naar links)
+Go nearer or further	Dichterbij of verder weg gaan
 Go to another scene	Ga naar een andere scène
 Goes by	Volgt
 Goes into	Gaat naar
@@ -500,6 +503,7 @@ Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
 Hot air	Hete lucht
+How big the screen of the game is	Hoe groot het scherm van het spel is
 How far from zero	Hoe ver van nul
 How far one is from the other	Hoe ver de een van de ander is
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
@@ -528,6 +532,7 @@ Immediate	Direct
 Imported {}	{} geïmporteerd
 In	In
 In layers	In de lagen
+In other windows	In andere vensters
 InOut	In-uit
 Index	Index
 Inherit	Overerven
@@ -549,6 +554,7 @@ It flies	Het vliegt
 It goes quieter while that bus sounds.	Hij wordt zachter zolang die bus klinkt.
 It never happens by itself: give it a condition or let it wait for the end.	Dit gebeurt nooit vanzelf: geef het een voorwaarde of laat het op het einde wachten.
 Its colour	De kleur
+Its real size	De echte grootte
 Its shapes	Zijn vormen
 Itself	Zichzelf
 Join the game of a host	Meedoen met het spel van een host
@@ -567,6 +573,7 @@ Keep Width	Breedte behouden
 Keep the banner on screen	Banner op het scherm houden
 KeepActive	KeepActive
 Keeps it in	Houdt het binnen
+Keeps its size	Houdt zijn grootte
 Keeps shape	Houdt vorm
 Keeps step	Houdt de pas
 Kept between two; between 0 and 1 when they are not given	Tussen twee grenzen gehouden; tussen 0 en 1 als ze niet zijn gegeven
@@ -664,6 +671,7 @@ Move (V)	Verplaatsen (V)
 Move a character, sliding along walls	Een personage verplaatsen, langs muren glijdend
 Move a tile layer	Een tegellaag verplaatsen
 Move down	Omlaag
+Move the 2D view	De 2D-weergave verschuiven
 Move to	Verplaatsen naar
 Move until something is hit	Verplaatsen tot iets geraakt wordt
 Move up	Omhoog
@@ -677,6 +685,7 @@ Multiline	Meerregelig
 Mute	Dempen
 Name	Naam
 Near	Dichtbij
+Nearer	Dichterbij
 Nearest	Dichtstbijzijnde
 Nearest (Fastest)	Dichtstbijzijnde (snelst)
 Nearest Mipmap	Dichtstbijzijnde mipmap
@@ -912,6 +921,7 @@ Scene file	Scènebestand
 Scene inside	Scène binnenin
 Scene settings	Scèneinstellingen
 Scenes to import	Te importeren scènes
+Screen	Scherm
 Screen filter	Schermfilter
 Script	Script
 Scroll Pans	Scrollen verschuift
@@ -947,6 +957,7 @@ Show	Tonen
 Show Active Only	Alleen actieve tonen
 Show Always	Altijd tonen
 Show Never	Nooit tonen
+Shows more	Toont meer
 Shrinks	Krimpt
 Signal	Signaal
 Signals	Signalen
@@ -975,6 +986,7 @@ Solids	Massieve vormen
 Sound	Geluid
 Sound file	Geluidsbestand
 Source code	Broncode
+Space	Spatie
 SpecificBone	SpecificBone
 Speed	Snelheid
 Speed ahead	Snelheid vooruit
@@ -1098,6 +1110,7 @@ The way it faces	Welke kant het op kijkt
 The whole game goes in one file; nobody needs Orbe to play it.	Het hele spel zit in één bestand; niemand heeft Orbe nodig om het te spelen.
 The whole number above	Het gehele getal erboven
 The whole number below	Het gehele getal eronder
+The whole screen	Het hele scherm
 The words of a key for a number of things	De woorden van een sleutel voor een aantal
 The words of a key in the game's language	De woorden van een sleutel in de taal van het spel
 Theme	Thema
@@ -1291,7 +1304,9 @@ animation	animatie
 bad number	ongeldig getal
 calls are nested too deeply	De aanroepen zijn te diep genest
 cannot assign to this	kan hieraan niet toewijzen
+click	klik
 division by zero	Deling door nul
+drag	slepen
 expected `,` or a closing bracket	verwacht `,` of een sluithaakje
 expected an expression	verwacht een expressie
 expected the end of the statement	verwacht het einde van de instructie

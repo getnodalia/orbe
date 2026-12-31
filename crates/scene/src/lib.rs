@@ -31,5 +31,5 @@ pub use signals::{
     Connection, CONNECTIONS_KEY, MAX_CONNECTIONS,
 };
 pub use tree::{
-    valid_kind, valid_name, valid_property, Node, SceneTree, MAX_NODES, MAX_TREE_DEPTH,
+    valid_kind, valid_name, valid_property, Letters, Node, SceneTree, MAX_NODES, MAX_TREE_DEPTH,
 };

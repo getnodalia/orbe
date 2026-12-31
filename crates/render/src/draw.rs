@@ -279,6 +279,46 @@ impl DrawList {
         self.camera = Some(camera);
         self
     }
+
+    /// The picture as part of another of `to` pixels: what an image of `size` shows is there
+    /// `scale` times larger with its corner at `corner`, and around it the rest of the world.
+    pub fn placed(
+        mut self,
+        size: (u32, u32),
+        scale: f32,
+        corner: Vec2,
+        to: (u32, u32),
+    ) -> DrawList {
+        if !(scale.is_finite() && scale > 0.0 && corner.is_finite()) {
+            return self;
+        }
+        let step = Transform2D::from_rotation_scale_origin(0.0, Vec2::new(scale, scale), corner);
+        for item in self.items.iter_mut().filter(|i| i.fixed) {
+            item.world = step.then(item.world);
+            item.wear_on(step);
+        }
+        let (w, h) = (size.0 as f32, size.1 as f32);
+        let from = self
+            .camera
+            .unwrap_or_else(|| Camera::new(Vec2::new(w / 2.0, h / 2.0), Vec2::ONE));
+        let eye = from.eye(size.0, size.1);
+        let zoom = Vec2::new(from.zoom.x * scale, from.zoom.y * scale);
+        // Where the middle of the image went, away from the middle of the picture.
+        let along = |middle: f32, corner: f32, whole: u32, zoom: f32| {
+            let off = (middle * scale + corner - whole as f32 / 2.0) / zoom;
+            if off.is_finite() {
+                off
+            } else {
+                0.0
+            }
+        };
+        let center = Vec2::new(
+            eye.x - along(w / 2.0, corner.x, to.0, zoom.x),
+            eye.y - along(h / 2.0, corner.y, to.1, zoom.y),
+        );
+        self.camera = Some(Camera::new(center, zoom));
+        self
+    }
 }
 
 fn finite(v: Vec2) -> bool {
@@ -1759,6 +1799,42 @@ mod tests {
             .unwrap();
         assert!(!smooth(&t));
         assert_eq!(crate::font(&t, l), None, "no file to load");
+    }
+
+    #[test]
+    fn a_control_is_as_big_as_its_text_in_its_own_font() {
+        let font = crate::Font::from_bytes(nodalia_arco::UI[1].to_vec()).unwrap();
+        let mut textures = Textures::default();
+        assert!(textures.letters().is_none());
+        textures.set_plain_font(font);
+        let mut t = SceneTree::new("Root", "Node2D").unwrap();
+        let root = t.root();
+        let l = t.add_child(root, "L", "Label").unwrap();
+        let mut set = |k: &str, v: Variant| t.set_property(l, k, v).unwrap();
+        set("text", Variant::Str("Centro\nil".into()));
+        set("font_size", Variant::Float(40.0));
+        assert_eq!(
+            orbe_ui::min_size(&t, l, 0),
+            Vec2::new(180.0, 100.0),
+            "nobody says"
+        );
+
+        t.set_letters(textures.letters());
+        let size = orbe_ui::min_size(&t, l, 0);
+        let drawn: f32 = crate::letter_widths(&t, &textures, l, "Centro")
+            .iter()
+            .sum();
+        assert!(
+            size.x >= drawn - 0.01 && size.x < drawn + 1.01,
+            "{size:?}, {drawn}"
+        );
+        assert!(size.x < 170.0, "{size:?}");
+        let line = textures.text_metrics("", "C", 40.0).unwrap().1;
+        assert!((size.y - line * 2.0).abs() < 0.01, "{size:?}, {line}");
+        // The letters made of squares are as wide as they were.
+        t.set_property(l, "font", Variant::Str(crate::PIXEL_FONT.into()))
+            .unwrap();
+        assert_eq!(orbe_ui::min_size(&t, l, 0), Vec2::new(180.0, 100.0));
     }
 
     /// With `ORBE_TEST_FONT` set to a font file, a label with that font is one smooth sprite.

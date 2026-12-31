@@ -71,6 +71,7 @@ Add property	Dodaj svojstvo
 Add to group	Dodaj u grupu
 Add wheels	Dodaj točkove
 Added {}	Dodano: {}
+Adds bars	Dodaje trake
 Adds how it moves	Dodaje svoj pokret
 Adds its pose	Dodaje svoju pozu
 Adds light	Dodaje svjetlo
@@ -453,6 +454,7 @@ Function	Funkcija
 Function name	Naziv funkcije
 Functions	Funkcije
 Functions under way	Funkcije u toku
+Further	Dalje
 Gain	Pojačanje
 Game	Igra
 Game view	Prikaz igre
@@ -464,6 +466,7 @@ Glass	Staklo
 Glyphs (Layout Direction)	Glifovi (smjer rasporeda)
 Glyphs (Left-to-Right)	Glifovi (lijevo prema desno)
 Glyphs (Right-to-Left)	Glifovi (desno prema lijevo)
+Go nearer or further	Približavanje ili udaljavanje
 Go to another scene	Idi u drugu scenu
 Goes by	Prati
 Goes into	Ulazi u
@@ -500,6 +503,7 @@ Horizontal Resize	Horizontalno mijenjanje veličine
 Horizontal Split	Horizontalna podjela
 Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
 Hot air	Vreli zrak
+How big the screen of the game is	Koliki je ekran igre
 How far from zero	Koliko je daleko od nule
 How far one is from the other	Koliko je jedno udaljeno od drugog
 How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
@@ -528,6 +532,7 @@ Immediate	Odmah
 Imported {}	Uvezeno: {}
 In	Ulaz
 In layers	U slojevima
+In other windows	U drugim prozorima
 InOut	Ulaz i izlaz
 Index	Indeks
 Inherit	Naslijedi
@@ -549,6 +554,7 @@ It flies	Leti
 It goes quieter while that bus sounds.	Utišava se dok ta sabirnica svira.
 It never happens by itself: give it a condition or let it wait for the end.	Nikad se ne dešava samo: dajte mu uslov ili neka sačeka kraj.
 Its colour	Njegova boja
+Its real size	Prava veličina
 Its shapes	Njegovi oblici
 Itself	Samog sebe
 Join the game of a host	Pridruži se igri domaćina
@@ -567,6 +573,7 @@ Keep Width	Zadrži širinu
 Keep the banner on screen	Zadrži baner na ekranu
 KeepActive	KeepActive
 Keeps it in	Drži unutra
+Keeps its size	Zadržava veličinu
 Keeps shape	Čuva oblik
 Keeps step	Drži korak
 Kept between two; between 0 and 1 when they are not given	Ograničeno između dva; između 0 i 1 ako nisu dati
@@ -664,6 +671,7 @@ Move (V)	Pomjeri (V)
 Move a character, sliding along walls	Pomjeraj lik klizeći uz zidove
 Move a tile layer	Pomjeri sloj pločica
 Move down	Pomjeri dolje
+Move the 2D view	Pomjeranje 2D prikaza
 Move to	Pomjeri na
 Move until something is hit	Pomjeraj dok nešto ne bude pogođeno
 Move up	Pomjeri gore
@@ -677,6 +685,7 @@ Multiline	Višeredno
 Mute	Utišaj
 Name	Naziv
 Near	Blizu
+Nearer	Bliže
 Nearest	Najbliže
 Nearest (Fastest)	Najbliže (najbrže)
 Nearest Mipmap	Najbliži mipmap
@@ -912,6 +921,7 @@ Scene file	Datoteka scene
 Scene inside	Scena unutra
 Scene settings	Postavke scene
 Scenes to import	Scene za uvoz
+Screen	Ekran
 Screen filter	Filter ekrana
 Script	Skripta
 Scroll Pans	Točkić pomjera prikaz
@@ -947,6 +957,7 @@ Show	Prikaži
 Show Active Only	Prikaži samo aktivne
 Show Always	Uvijek prikaži
 Show Never	Nikad ne prikazuj
+Shows more	Prikazuje više
 Shrinks	Skuplja se
 Signal	Signal
 Signals	Signali
@@ -975,6 +986,7 @@ Solids	Čvrsta tijela
 Sound	Zvuk
 Sound file	Zvučna datoteka
 Source code	Izvorni kod
+Space	Razmaknica
 SpecificBone	SpecificBone
 Speed	Brzina
 Speed ahead	Brzina naprijed
@@ -1098,6 +1110,7 @@ The way it faces	Kuda gleda
 The whole game goes in one file; nobody needs Orbe to play it.	Cijela igra ide u jednu datoteku; nikome ne treba Orbe da je igra.
 The whole number above	Cijeli broj iznad
 The whole number below	Cijeli broj ispod
+The whole screen	Cijeli ekran
 The words of a key for a number of things	Riječi ključa prema broju
 The words of a key in the game's language	Riječi ključa na jeziku igre
 Theme	Tema
@@ -1291,7 +1304,9 @@ animation	animacija
 bad number	loš broj
 calls are nested too deeply	Pozivi su preduboko ugniježđeni
 cannot assign to this	ne može se dodijeliti ovome
+click	klik
 division by zero	Dijeljenje nulom
+drag	povlačenje
 expected `,` or a closing bracket	očekivano `,` ili zatvarajuća zagrada
 expected an expression	očekivan izraz
 expected the end of the statement	očekivan kraj naredbe

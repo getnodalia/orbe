@@ -71,6 +71,7 @@ Add property	プロパティを追加
 Add to group	グループに追加
 Add wheels	車輪を追加
 Added {}	{}を追加しました
+Adds bars	帯を付ける
 Adds how it moves	動きを足す
 Adds its pose	姿勢を足す
 Adds light	光を加える
@@ -453,6 +454,7 @@ Function	関数
 Function name	関数名
 Functions	関数
 Functions under way	実行中の関数
+Further	遠ざける
 Gain	ゲイン
 Game	ゲーム
 Game view	ゲームビュー
@@ -464,6 +466,7 @@ Glass	ガラス
 Glyphs (Layout Direction)	グリフ（レイアウト方向）
 Glyphs (Left-to-Right)	グリフ（左から右）
 Glyphs (Right-to-Left)	グリフ（右から左）
+Go nearer or further	近づく、または遠ざかる
 Go to another scene	別のシーンへ移動
 Goes by	基準にする音
 Goes into	送り先
@@ -500,6 +503,7 @@ Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
 Hot air	熱気
+How big the screen of the game is	ゲームの画面の大きさ
 How far from zero	0からの距離
 How far one is from the other	2つの間の距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
@@ -528,6 +532,7 @@ Immediate	即時
 Imported {}	{}をインポートしました
 In	入
 In layers	属するレイヤー
+In other windows	他のウィンドウでは
 InOut	入出
 Index	インデックス
 Inherit	継承
@@ -549,6 +554,7 @@ It flies	飛ぶ間
 It goes quieter while that bus sounds.	そのバスが鳴っている間、音量が下がります。
 It never happens by itself: give it a condition or let it wait for the end.	自動では起こりません。条件を付けるか、終わりを待つようにしてください。
 Its colour	色
+Its real size	実際の大きさ
 Its shapes	自身の形
 Itself	自分自身
 Join the game of a host	ホストのゲームに参加する
@@ -567,6 +573,7 @@ Keep Width	幅を維持
 Keep the banner on screen	バナーを画面に表示したままにする
 KeepActive	KeepActive
 Keeps it in	内側に保つ
+Keeps its size	大きさを保つ
 Keeps shape	形を保つ
 Keeps step	歩調を保つ
 Kept between two; between 0 and 1 when they are not given	2つの値の間に収める。指定がなければ0〜1
@@ -664,6 +671,7 @@ Move (V)	移動 (V)
 Move a character, sliding along walls	キャラクターを移動（壁沿いに滑る）
 Move a tile layer	タイルレイヤーを移動
 Move down	下へ移動
+Move the 2D view	2D ビューを動かす
 Move to	移動先
 Move until something is hit	何かに当たるまで移動
 Move up	上へ移動
@@ -677,6 +685,7 @@ Multiline	複数行
 Mute	ミュート
 Name	名前
 Near	近距離
+Nearer	近づける
 Nearest	最近傍
 Nearest (Fastest)	最近傍（最速）
 Nearest Mipmap	最近傍ミップマップ
@@ -912,6 +921,7 @@ Scene file	シーンファイル
 Scene inside	内部のシーン
 Scene settings	シーン設定
 Scenes to import	インポートするシーン
+Screen	画面
 Screen filter	画面フィルター
 Script	スクリプト
 Scroll Pans	スクロールで移動
@@ -947,6 +957,7 @@ Show	表示
 Show Active Only	有効なものだけ表示
 Show Always	常に表示
 Show Never	表示しない
+Shows more	広く見せる
 Shrinks	縮み
 Signal	シグナル
 Signals	シグナル
@@ -975,6 +986,7 @@ Solids	実体
 Sound	サウンド
 Sound file	サウンドファイル
 Source code	ソースコード
+Space	スペース
 SpecificBone	SpecificBone
 Speed	速度
 Speed ahead	前方への速度
@@ -1098,6 +1110,7 @@ The way it faces	向き
 The whole game goes in one file; nobody needs Orbe to play it.	ゲーム全体が 1 つのファイルに入ります。遊ぶのに Orbe は要りません。
 The whole number above	上の整数
 The whole number below	下の整数
+The whole screen	画面全体
 The words of a key for a number of things	個数に応じたキーの言葉
 The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
@@ -1291,7 +1304,9 @@ animation	アニメーション
 bad number	不正な数値
 calls are nested too deeply	呼び出しの入れ子が深すぎます
 cannot assign to this	これには代入できません
+click	クリック
 division by zero	ゼロによる除算
+drag	ドラッグ
 expected `,` or a closing bracket	`,` または閉じ括弧が必要です
 expected an expression	式が必要です
 expected the end of the statement	文の終わりが必要です

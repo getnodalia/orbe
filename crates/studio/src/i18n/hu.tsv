@@ -71,6 +71,7 @@ Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
 Add wheels	Kerekek hozzáadása
 Added {}	Hozzáadva: {}
+Adds bars	Sávokat ad hozzá
 Adds how it moves	Hozzáadja a mozgását
 Adds its pose	Hozzáadja a testtartását
 Adds light	Fényt ad hozzá
@@ -453,6 +454,7 @@ Function	Függvény
 Function name	Függvény neve
 Functions	Függvények
 Functions under way	Futó függvények
+Further	Távolabb
 Gain	Erősítés
 Game	Játék
 Game view	Játéknézet
@@ -464,6 +466,7 @@ Glass	Üveg
 Glyphs (Layout Direction)	Glifek (elrendezési irány)
 Glyphs (Left-to-Right)	Glifek (balról jobbra)
 Glyphs (Right-to-Left)	Glifek (jobbról balra)
+Go nearer or further	Közelítés vagy távolítás
 Go to another scene	Ugrás másik jelenetre
 Goes by	Ehhez igazodik
 Goes into	Ide megy
@@ -500,6 +503,7 @@ Horizontal Resize	Vízszintes átméretezés
 Horizontal Split	Vízszintes felosztás
 Host a game that others can join	Játék indítása, amelyhez mások csatlakozhatnak
 Hot air	Forró levegő
+How big the screen of the game is	Mekkora a játék képernyője
 How far from zero	Milyen messze van a nullától
 How far one is from the other	Milyen messze van egyik a másiktól
 How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
@@ -528,6 +532,7 @@ Immediate	Azonnali
 Imported {}	Importálva: {}
 In	Be
 In layers	Rétegeken
+In other windows	Más ablakokban
 InOut	Be és ki
 Index	Index
 Inherit	Öröklés
@@ -549,6 +554,7 @@ It flies	Repül
 It goes quieter while that bus sounds.	Lehalkul, amíg az a busz szól.
 It never happens by itself: give it a condition or let it wait for the end.	Magától sosem történik meg: adj neki feltételt, vagy várja meg a végét.
 Its colour	A színe
+Its real size	Valódi méret
 Its shapes	Az alakjai
 Itself	Önmagából
 Join the game of a host	Csatlakozás egy gazda játékához
@@ -567,6 +573,7 @@ Keep Width	Szélesség megtartása
 Keep the banner on screen	A banner maradjon a képernyőn
 KeepActive	KeepActive
 Keeps it in	Bent tartja
+Keeps its size	Megtartja a méretét
 Keeps shape	Alaktartó
 Keeps step	Tartja a lépést
 Kept between two; between 0 and 1 when they are not given	Két határ között tartva; ha nincs megadva, 0 és 1 között
@@ -664,6 +671,7 @@ Move (V)	Mozgatás (V)
 Move a character, sliding along walls	Karakter mozgatása, falak mentén csúszva
 Move a tile layer	Csemperéteg mozgatása
 Move down	Mozgatás le
+Move the 2D view	A 2D nézet mozgatása
 Move to	Mozgatás ide
 Move until something is hit	Mozgatás, amíg valamibe nem ütközik
 Move up	Mozgatás fel
@@ -677,6 +685,7 @@ Multiline	Többsoros
 Mute	Némítás
 Name	Név
 Near	Közeli
+Nearer	Közelebb
 Nearest	Legközelebbi
 Nearest (Fastest)	Legközelebbi (leggyorsabb)
 Nearest Mipmap	Legközelebbi mipmap
@@ -912,6 +921,7 @@ Scene file	Jelenetfájl
 Scene inside	Jelenet belül
 Scene settings	Jelenetbeállítások
 Scenes to import	Importálandó jelenetek
+Screen	Képernyő
 Screen filter	Képernyőszűrő
 Script	Szkript
 Scroll Pans	A görgetés mozgatja a nézetet
@@ -947,6 +957,7 @@ Show	Megjelenítés
 Show Active Only	Csak az aktívak megjelenítése
 Show Always	Mindig mutat
 Show Never	Soha ne mutasd
+Shows more	Többet mutat
 Shrinks	Zsugorodik
 Signal	Jel
 Signals	Jelek
@@ -975,6 +986,7 @@ Solids	Tömör testek
 Sound	Hang
 Sound file	Hangfájl
 Source code	Forráskód
+Space	Szóköz
 SpecificBone	SpecificBone
 Speed	Sebesség
 Speed ahead	Sebesség előre
@@ -1098,6 +1110,7 @@ The way it faces	Merre néz
 The whole game goes in one file; nobody needs Orbe to play it.	Az egész játék egy fájlba kerül; a játékhoz senkinek sem kell az Orbe.
 The whole number above	A fölötte lévő egész szám
 The whole number below	Az alatta lévő egész szám
+The whole screen	A teljes képernyő
 The words of a key for a number of things	Egy kulcs szövege a darabszám szerint
 The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
@@ -1291,7 +1304,9 @@ animation	animáció
 bad number	hibás szám
 calls are nested too deeply	A hívások túl mélyen vannak egymásba ágyazva
 cannot assign to this	ide nem lehet értéket adni
+click	kattintás
 division by zero	Osztás nullával
+drag	húzás
 expected `,` or a closing bracket	`,` vagy záró zárójel várt
 expected an expression	kifejezés várt
 expected the end of the statement	utasítás vége várt

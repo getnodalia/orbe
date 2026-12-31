@@ -71,6 +71,7 @@ Add property	Добавить свойство
 Add to group	Добавить в группу
 Add wheels	Добавить колёса
 Added {}	Добавлено: {}
+Adds bars	Добавляет полосы
 Adds how it moves	Добавляет своё движение
 Adds its pose	Добавляет свою позу
 Adds light	Добавляет свет
@@ -453,6 +454,7 @@ Function	Функция
 Function name	Имя функции
 Functions	Функции
 Functions under way	Выполняемые функции
+Further	Дальше
 Gain	Усиление
 Game	Игра
 Game view	Вид игры
@@ -464,6 +466,7 @@ Glass	Стекло
 Glyphs (Layout Direction)	Глифы (направление раскладки)
 Glyphs (Left-to-Right)	Глифы (слева направо)
 Glyphs (Right-to-Left)	Глифы (справа налево)
+Go nearer or further	Приблизить или отдалить
 Go to another scene	Перейти к другой сцене
 Goes by	Следует за
 Goes into	Идёт в
@@ -500,6 +503,7 @@ Horizontal Resize	Изменение размера по горизонтали
 Horizontal Split	Горизонтальное разделение
 Host a game that others can join	Создать игру, к которой могут присоединиться другие
 Hot air	Горячий воздух
+How big the screen of the game is	Насколько велик экран игры
 How far from zero	Расстояние до нуля
 How far one is from the other	Расстояние между ними
 How far the nearest of some strewn points is, from 0 to 1	Расстояние до ближайшей из разбросанных точек, от 0 до 1
@@ -528,6 +532,7 @@ Immediate	Немедленно
 Imported {}	Импортировано: {}
 In	Внутрь
 In layers	В слоях
+In other windows	В других окнах
 InOut	InOut
 Index	Индекс
 Inherit	Наследовать
@@ -549,6 +554,7 @@ It flies	Летит
 It goes quieter while that bus sounds.	Становится тише, пока звучит та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Само это не произойдёт: задайте условие или пусть дождётся конца.
 Its colour	Его цвет
+Its real size	Настоящий размер
 Its shapes	Его формы
 Itself	Себя
 Join the game of a host	Присоединиться к игре хоста
@@ -567,6 +573,7 @@ Keep Width	Сохранять ширину
 Keep the banner on screen	Держать баннер на экране
 KeepActive	KeepActive
 Keeps it in	Держит внутри
+Keeps its size	Сохраняет размер
 Keeps shape	Держит форму
 Keeps step	Держит шаг
 Kept between two; between 0 and 1 when they are not given	В пределах двух границ; от 0 до 1, если они не заданы
@@ -664,6 +671,7 @@ Move (V)	Переместить (V)
 Move a character, sliding along walls	Переместить персонажа, скользя вдоль стен
 Move a tile layer	Переместить слой тайлов
 Move down	Вниз
+Move the 2D view	Сдвинуть 2D-вид
 Move to	Переместить в
 Move until something is hit	Двигаться, пока что-то не будет задето
 Move up	Вверх
@@ -677,6 +685,7 @@ Multiline	Многострочный
 Mute	Заглушить
 Name	Имя
 Near	Близкий
+Nearer	Ближе
 Nearest	Ближайший
 Nearest (Fastest)	Ближайший (самый быстрый)
 Nearest Mipmap	Ближайший mipmap
@@ -912,6 +921,7 @@ Scene file	Файл сцены
 Scene inside	Сцена внутри
 Scene settings	Настройки сцены
 Scenes to import	Сцены для импорта
+Screen	Экран
 Screen filter	Фильтр экрана
 Script	Скрипт
 Scroll Pans	Прокрутка двигает
@@ -947,6 +957,7 @@ Show	Показать
 Show Active Only	Показывать только активные
 Show Always	Показывать всегда
 Show Never	Никогда не показывать
+Shows more	Показывает больше
 Shrinks	Сжимается
 Signal	Сигнал
 Signals	Сигналы
@@ -975,6 +986,7 @@ Solids	Твёрдые тела
 Sound	Звук
 Sound file	Звуковой файл
 Source code	Исходный код
+Space	Пробел
 SpecificBone	SpecificBone
 Speed	Скорость
 Speed ahead	Скорость вперёд
@@ -1098,6 +1110,7 @@ The way it faces	Куда он обращён
 The whole game goes in one file; nobody needs Orbe to play it.	Вся игра в одном файле; чтобы играть, Orbe не нужен.
 The whole number above	Целое число сверху
 The whole number below	Целое число снизу
+The whole screen	Весь экран
 The words of a key for a number of things	Слова ключа для количества
 The words of a key in the game's language	Текст ключа на языке игры
 Theme	Тема
@@ -1291,7 +1304,9 @@ animation	анимация
 bad number	неверное число
 calls are nested too deeply	Слишком глубокая вложенность вызовов
 cannot assign to this	сюда нельзя присвоить
+click	щелчок
 division by zero	Деление на ноль
+drag	перетаскивание
 expected `,` or a closing bracket	ожидалось `,` или закрывающая скобка
 expected an expression	ожидалось выражение
 expected the end of the statement	ожидался конец инструкции

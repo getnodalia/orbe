@@ -34,6 +34,16 @@ impl Shown {
         (pixel, image_to_world(self.camera, w, h, pixel))
     }
 
+    /// The point of the screen where one of the scene is shown.
+    pub fn on_screen(&self, world: Vec2) -> Vec2 {
+        let (w, h) = self.size;
+        let at = world_to_image(self.camera, w, h, world);
+        Vec2::new(
+            at.x / self.scale + self.corner.x,
+            at.y / self.scale + self.corner.y,
+        )
+    }
+
     /// The part of the scene the picture shows, from its least to its greatest corner.
     pub fn seen(&self) -> (Vec2, Vec2) {
         let (w, h) = self.size;

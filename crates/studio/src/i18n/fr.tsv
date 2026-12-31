@@ -71,6 +71,7 @@ Add property	Ajouter une propriété
 Add to group	Ajouter au groupe
 Add wheels	Ajouter des roues
 Added {}	{} ajouté
+Adds bars	Ajoute des bandes
 Adds how it moves	Ajoute son mouvement
 Adds its pose	Ajoute sa pose
 Adds light	Ajoute de la lumière
@@ -453,6 +454,7 @@ Function	Fonction
 Function name	Nom de la fonction
 Functions	Fonctions
 Functions under way	Fonctions en cours
+Further	Plus loin
 Gain	Gain
 Game	Jeu
 Game view	Vue du jeu
@@ -464,6 +466,7 @@ Glass	Verre
 Glyphs (Layout Direction)	Glyphes (sens de mise en page)
 Glyphs (Left-to-Right)	Glyphes (de gauche à droite)
 Glyphs (Right-to-Left)	Glyphes (de droite à gauche)
+Go nearer or further	S’approcher ou s’éloigner
 Go to another scene	Aller vers une autre scène
 Goes by	Se règle sur
 Goes into	Va dans
@@ -500,6 +503,7 @@ Horizontal Resize	Redimensionnement horizontal
 Horizontal Split	Division horizontale
 Host a game that others can join	Héberger une partie que d'autres peuvent rejoindre
 Hot air	Air chaud
+How big the screen of the game is	La taille de l’écran du jeu
 How far from zero	La distance à zéro
 How far one is from the other	La distance de l’un à l’autre
 How far the nearest of some strewn points is, from 0 to 1	La distance au plus proche de points éparpillés, de 0 à 1
@@ -528,6 +532,7 @@ Immediate	Immédiat
 Imported {}	{} importé
 In	Entrée
 In layers	Sur les calques
+In other windows	Dans d’autres fenêtres
 InOut	Entrée et sortie
 Index	Index
 Inherit	Hériter
@@ -549,6 +554,7 @@ It flies	Elle vole
 It goes quieter while that bus sounds.	Il baisse tant que ce bus sonne.
 It never happens by itself: give it a condition or let it wait for the end.	Cela n’arrive jamais tout seul : donnez une condition ou faites attendre la fin.
 Its colour	Sa couleur
+Its real size	Sa taille réelle
 Its shapes	Ses formes
 Itself	Lui-même
 Join the game of a host	Rejoindre la partie d'un hôte
@@ -567,6 +573,7 @@ Keep Width	Conserver la largeur
 Keep the banner on screen	Garder la bannière à l'écran
 KeepActive	KeepActive
 Keeps it in	Garde dedans
+Keeps its size	Garde sa taille
 Keeps shape	Garde sa forme
 Keeps step	Garde le pas
 Kept between two; between 0 and 1 when they are not given	Gardé entre deux limites ; entre 0 et 1 si elles ne sont pas données
@@ -664,6 +671,7 @@ Move (V)	Déplacer (V)
 Move a character, sliding along walls	Déplacer un personnage en glissant le long des murs
 Move a tile layer	Déplacer un calque de tuiles
 Move down	Descendre
+Move the 2D view	Déplacer la vue 2D
 Move to	Déplacer vers
 Move until something is hit	Déplacer jusqu'à ce que quelque chose soit touché
 Move up	Monter
@@ -677,6 +685,7 @@ Multiline	Multiligne
 Mute	Couper le son
 Name	Nom
 Near	Proche
+Nearer	Plus près
 Nearest	Le plus proche
 Nearest (Fastest)	Le plus proche (le plus rapide)
 Nearest Mipmap	Mipmap le plus proche
@@ -912,6 +921,7 @@ Scene file	Fichier de scène
 Scene inside	Scène dedans
 Scene settings	Paramètres de la scène
 Scenes to import	Scènes à importer
+Screen	Écran
 Screen filter	Filtre d’écran
 Script	Script
 Scroll Pans	La molette déplace la vue
@@ -947,6 +957,7 @@ Show	Afficher
 Show Active Only	Afficher seulement les actifs
 Show Always	Toujours afficher
 Show Never	Ne jamais afficher
+Shows more	Montre plus
 Shrinks	Rétrécit
 Signal	Signal
 Signals	Signaux
@@ -975,6 +986,7 @@ Solids	Corps pleins
 Sound	Son
 Sound file	Fichier audio
 Source code	Code source
+Space	Espace
 SpecificBone	SpecificBone
 Speed	Vitesse
 Speed ahead	Vitesse vers l’avant
@@ -1098,6 +1110,7 @@ The way it faces	Vers où il est tourné
 The whole game goes in one file; nobody needs Orbe to play it.	Tout le jeu tient dans un fichier ; personne n’a besoin d’Orbe pour y jouer.
 The whole number above	Le nombre entier au-dessus
 The whole number below	Le nombre entier au-dessous
+The whole screen	L’écran entier
 The words of a key for a number of things	Le texte d'une clé selon un nombre
 The words of a key in the game's language	Le texte d'une clé dans la langue du jeu
 Theme	Thème
@@ -1291,7 +1304,9 @@ animation	animation
 bad number	nombre incorrect
 calls are nested too deeply	Les appels sont trop imbriqués
 cannot assign to this	impossible d'affecter ceci
+click	clic
 division by zero	Division par zéro
+drag	glisser
 expected `,` or a closing bracket	`,` ou une parenthèse fermante attendue
 expected an expression	expression attendue
 expected the end of the statement	fin d'instruction attendue

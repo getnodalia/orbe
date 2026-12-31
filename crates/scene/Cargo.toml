@@ -9,8 +9,6 @@ rust-version.workspace = true
 
 [dependencies]
 orbe-core = { path = "../core" }
-
-[dev-dependencies]
 orbe-math = { path = "../math" }
 
 [lints]

@@ -8,12 +8,10 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+orbe-math = { path = "../math" }
 orbe-core = { path = "../core" }
 orbe-scene = { path = "../scene" }
 orbe-tiles = { path = "../tiles" }
-
-[dev-dependencies]
-orbe-math = { path = "../math" }
 
 [lints]
 workspace = true

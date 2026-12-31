@@ -71,6 +71,7 @@ Add property	הוספת מאפיין
 Add to group	הוספה לקבוצה
 Add wheels	הוספת גלגלים
 Added {}	נוסף: {}
+Adds bars	מוסיף פסים
 Adds how it moves	מוסיפה את תנועתה
 Adds its pose	מוסיפה את תנוחתה
 Adds light	מוסיף אור
@@ -453,6 +454,7 @@ Function	פונקציה
 Function name	שם פונקציה
 Functions	פונקציות
 Functions under way	פונקציות פעילות
+Further	רחוק יותר
 Gain	הגבר
 Game	משחק
 Game view	תצוגת המשחק
@@ -464,6 +466,7 @@ Glass	זכוכית
 Glyphs (Layout Direction)	גליפים (כיוון פריסה)
 Glyphs (Left-to-Right)	גליפים (משמאל לימין)
 Glyphs (Right-to-Left)	גליפים (מימין לשמאל)
+Go nearer or further	להתקרב או להתרחק
 Go to another scene	מעבר לסצנה אחרת
 Goes by	נקבע לפי
 Goes into	נכנס אל
@@ -500,6 +503,7 @@ Horizontal Resize	שינוי גודל אופקי
 Horizontal Split	פיצול אופקי
 Host a game that others can join	אירוח משחק שאחרים יכולים להצטרף אליו
 Hot air	אוויר חם
+How big the screen of the game is	מה גודל המסך של המשחק
 How far from zero	המרחק מאפס
 How far one is from the other	המרחק של האחד מהשני
 How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
@@ -528,6 +532,7 @@ Immediate	מיידי
 Imported {}	יובא: {}
 In	פנימה
 In layers	בשכבות
+In other windows	בחלונות אחרים
 InOut	פנימה והחוצה
 Index	אינדקס
 Inherit	ירושה
@@ -549,6 +554,7 @@ It flies	הוא עף
 It goes quieter while that bus sounds.	הוא נחלש כל עוד הערוץ ההוא נשמע.
 It never happens by itself: give it a condition or let it wait for the end.	זה לא קורה מעצמו: תנו לו תנאי או תנו לו לחכות לסוף.
 Its colour	הצבע שלו
+Its real size	הגודל האמיתי
 Its shapes	הצורות שלו
 Itself	עצמו
 Join the game of a host	הצטרפות למשחק של מארח
@@ -567,6 +573,7 @@ Keep Width	שמירה על הרוחב
 Keep the banner on screen	שמירת הבאנר על המסך
 KeepActive	KeepActive
 Keeps it in	שומר בפנים
+Keeps its size	שומר על גודלו
 Keeps shape	שומר צורה
 Keeps step	שומר על הצעד
 Kept between two; between 0 and 1 when they are not given	מוחזק בין שני גבולות; בין 0 ל-1 כשלא צוינו
@@ -664,6 +671,7 @@ Move (V)	הזזה (V)
 Move a character, sliding along walls	הזזת דמות בהחלקה לאורך קירות
 Move a tile layer	הזזת שכבת אריחים
 Move down	הזזה למטה
+Move the 2D view	הזזת התצוגה הדו־ממדית
 Move to	העבר אל
 Move until something is hit	הזז עד שמשהו ייפגע
 Move up	הזזה למעלה
@@ -677,6 +685,7 @@ Multiline	רב־שורתי
 Mute	השתקה
 Name	שם
 Near	קרוב
+Nearer	קרוב יותר
 Nearest	הקרוב ביותר
 Nearest (Fastest)	הקרוב ביותר (הכי מהיר)
 Nearest Mipmap	מיפמאפ הקרוב ביותר
@@ -912,6 +921,7 @@ Scene file	קובץ סצנה
 Scene inside	סצנה בתוך
 Scene settings	הגדרות הסצנה
 Scenes to import	סצנות לייבוא
+Screen	מסך
 Screen filter	מסנן מסך
 Script	סקריפט
 Scroll Pans	גלילה מזיזה את התצוגה
@@ -947,6 +957,7 @@ Show	הצג
 Show Active Only	הצג פעילים בלבד
 Show Always	הצג תמיד
 Show Never	לעולם אל תציג
+Shows more	מציג יותר
 Shrinks	מתכווץ
 Signal	אות
 Signals	אותות
@@ -975,6 +986,7 @@ Solids	גופים מלאים
 Sound	צליל
 Sound file	קובץ קול
 Source code	קוד מקור
+Space	רווח
 SpecificBone	SpecificBone
 Speed	מהירות
 Speed ahead	מהירות קדימה
@@ -1098,6 +1110,7 @@ The way it faces	לאן הוא פונה
 The whole game goes in one file; nobody needs Orbe to play it.	כל המשחק בקובץ אחד; אף אחד לא צריך את Orbe כדי לשחק בו.
 The whole number above	המספר השלם שמעל
 The whole number below	המספר השלם שמתחת
+The whole screen	המסך כולו
 The words of a key for a number of things	המילים של מפתח לפי כמות
 The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
@@ -1291,7 +1304,9 @@ animation	אנימציה
 bad number	מספר לא תקין
 calls are nested too deeply	הקריאות מקוננות עמוק מדי
 cannot assign to this	לא ניתן להשים כאן
+click	לחיצה
 division by zero	חלוקה באפס
+drag	גרירה
 expected `,` or a closing bracket	צפוי `,` או סוגר סוגר
 expected an expression	צפוי ביטוי
 expected the end of the statement	צפוי סוף של הפקודה

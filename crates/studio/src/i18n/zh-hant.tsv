@@ -71,6 +71,7 @@ Add property	新增屬性
 Add to group	加入群組
 Add wheels	新增車輪
 Added {}	已新增 {}
+Adds bars	加黑邊
 Adds how it moves	疊加其動作
 Adds its pose	疊加其姿勢
 Adds light	增加光亮
@@ -453,6 +454,7 @@ Function	函式
 Function name	函式名稱
 Functions	函式
 Functions under way	正在執行的函式
+Further	更遠
 Gain	增益
 Game	遊戲
 Game view	遊戲檢視
@@ -464,6 +466,7 @@ Glass	玻璃
 Glyphs (Layout Direction)	字形（排版方向）
 Glyphs (Left-to-Right)	字形（由左至右）
 Glyphs (Right-to-Left)	字形（由右至左）
+Go nearer or further	靠近或遠離
 Go to another scene	前往另一個場景
 Goes by	依據
 Goes into	送入
@@ -500,6 +503,7 @@ Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
 Host a game that others can join	建立可供他人加入的遊戲
 Hot air	熱氣
+How big the screen of the game is	遊戲螢幕有多大
 How far from zero	離零有多遠
 How far one is from the other	兩者之間的距離
 How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
@@ -528,6 +532,7 @@ Immediate	立即
 Imported {}	已匯入 {}
 In	內部
 In layers	所在圖層
+In other windows	在其他視窗中
 InOut	InOut
 Index	索引
 Inherit	繼承
@@ -549,6 +554,7 @@ It flies	飛行時
 It goes quieter while that bus sounds.	那條匯流排發聲時它會變輕。
 It never happens by itself: give it a condition or let it wait for the end.	它不會自行發生：請加上條件，或讓它等到結束。
 Its colour	它的顏色
+Its real size	實際大小
 Its shapes	自身形狀
 Itself	自身
 Join the game of a host	加入某個主機的遊戲
@@ -567,6 +573,7 @@ Keep Width	保持寬度
 Keep the banner on screen	讓橫幅保持在螢幕上
 KeepActive	KeepActive
 Keeps it in	保持在內部
+Keeps its size	保持大小
 Keeps shape	保持形狀
 Keeps step	保持步伐
 Kept between two; between 0 and 1 when they are not given	限制在兩者之間；未給出時在 0 到 1 之間
@@ -664,6 +671,7 @@ Move (V)	移動 (V)
 Move a character, sliding along walls	移動角色，沿牆滑動
 Move a tile layer	移動圖塊圖層
 Move down	下移
+Move the 2D view	移動 2D 檢視
 Move to	移動到
 Move until something is hit	移動直到碰到東西
 Move up	上移
@@ -677,6 +685,7 @@ Multiline	多行
 Mute	靜音
 Name	名稱
 Near	近
+Nearer	更近
 Nearest	最近
 Nearest (Fastest)	最近（最快）
 Nearest Mipmap	最近 mipmap
@@ -912,6 +921,7 @@ Scene file	場景檔案
 Scene inside	場景內
 Scene settings	場景設定
 Scenes to import	要匯入的場景
+Screen	螢幕
 Screen filter	螢幕濾鏡
 Script	腳本
 Scroll Pans	捲動平移
@@ -947,6 +957,7 @@ Show	顯示
 Show Active Only	僅顯示啟用的項目
 Show Always	總是顯示
 Show Never	從不顯示
+Shows more	顯示更多
 Shrinks	收縮
 Signal	訊號
 Signals	訊號
@@ -975,6 +986,7 @@ Solids	實心體
 Sound	聲音
 Sound file	聲音檔案
 Source code	原始碼
+Space	空白鍵
 SpecificBone	SpecificBone
 Speed	速度
 Speed ahead	向前速度
@@ -1098,6 +1110,7 @@ The way it faces	它的朝向
 The whole game goes in one file; nobody needs Orbe to play it.	整個遊戲都在一個檔案裡；玩遊戲不需要 Orbe。
 The whole number above	上方的整數
 The whole number below	下方的整數
+The whole screen	整個螢幕
 The words of a key for a number of things	依數量取鍵的文字
 The words of a key in the game's language	鍵在遊戲語言中的文字
 Theme	主題
@@ -1291,7 +1304,9 @@ animation	動畫
 bad number	無效的數字
 calls are nested too deeply	呼叫巢狀過深
 cannot assign to this	無法指派到這裡
+click	點擊
 division by zero	除以零
+drag	拖曳
 expected `,` or a closing bracket	預期 `,` 或右括號
 expected an expression	預期運算式
 expected the end of the statement	預期陳述式結尾

@@ -11,7 +11,6 @@ use nodalia_theme::creator::{layout, Look};
 use nodalia_theme::for_egui::color;
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec2;
-use orbe_render::Camera;
 use orbe_scene::Node;
 use orbe_tiles::{Cells, MAX_ATLAS, MAX_CELLS};
 use std::collections::{BTreeMap, BTreeSet};
@@ -148,7 +147,7 @@ fn srgb(linear: f32) -> u8 {
 
 impl Studio {
     /// The selected node when it is a tile layer of the scene being edited.
-    fn tile_layer(&self) -> Option<Handle<Node>> {
+    pub(super) fn tile_layer(&self) -> Option<Handle<Node>> {
         if self.play.is_some() {
             return None;
         }
@@ -345,28 +344,19 @@ impl Studio {
         ui: &mut Ui,
         look: &Look,
         view: &egui::Response,
-        camera: Option<Camera>,
-        picture: (u32, u32),
+        shown: &orbe_render::Shown,
         actions: &mut Vec<Action>,
     ) {
         let Some(layer) = self.painting_layer() else {
             return;
         };
-        let (w, h) = picture;
         let size = orbe_tiles::tile_size(self.editor.tree(), layer);
         let world = orbe_render::world_transform(self.editor.tree(), layer);
         let Some(inverse) = world.inverse() else {
             return;
         };
-        let scale = if view.rect.width() > 0.0 {
-            w as f32 / view.rect.width()
-        } else {
-            1.0
-        };
         let cell_of = |pos: egui::Pos2| {
-            let rel = pos - view.rect.min;
-            let at =
-                orbe_render::image_to_world(camera, w, h, Vec2::new(rel.x * scale, rel.y * scale));
+            let (_, at) = shown.under(Vec2::new(pos.x, pos.y));
             orbe_tiles::cell_at(inverse.apply(at), size)
         };
 
@@ -421,8 +411,8 @@ impl Studio {
         }
 
         let to_screen = |local: Vec2| {
-            let img = orbe_render::world_to_image(camera, w, h, world.apply(local));
-            view.rect.min + egui::vec2(img.x / scale, img.y / scale)
+            let at = shown.on_screen(world.apply(local));
+            egui::pos2(at.x, at.y)
         };
         self.tile_grid(ui, look, view.rect, size, &cell_of, &to_screen);
         let buttons = Rect::from_min_size(

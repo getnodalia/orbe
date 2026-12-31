@@ -1,5 +1,6 @@
 use crate::app::tiles::TileTool;
 use crate::app::{Action, Dock, Studio};
+use crate::viewport::Taken;
 use egui::{Context, RawInput};
 
 fn frame(ctx: &Context, studio: &mut Studio) {
@@ -668,11 +669,11 @@ fn a_3d_scene_is_drawn_in_space_through_the_editor_camera() {
     let (ctx, mut s) = space_studio();
     frame(&ctx, &mut s);
     let key = s.viewport_key().unwrap();
-    assert!(key.5.is_some(), "drawn in space");
+    assert!(matches!(key.5, Taken::Space(..)), "drawn in space");
     // A flat scene is not.
     let (ctx2, mut flat) = studio();
     frame(&ctx2, &mut flat);
-    assert!(flat.viewport_key().unwrap().5.is_none());
+    assert!(matches!(flat.viewport_key().unwrap().5, Taken::Plane(_)));
 }
 
 #[test]
@@ -700,7 +701,7 @@ fn dragging_in_the_view_turns_the_camera_and_never_edits_the_scene() {
     frame(&ctx, &mut s);
     assert_eq!(
         s.viewport_key().unwrap().5,
-        Some((s.orbit.stamp(), true, false))
+        Taken::Space(s.orbit.stamp(), true, false)
     );
 }
 
@@ -837,7 +838,9 @@ fn the_menus_of_a_scene_in_space_are_moved_over_it() {
     let (ctx, mut s) = space_studio();
     let mesh = s.editor.selection().unwrap();
     frame(&ctx, &mut s);
-    let (_, free, over) = s.viewport_key().unwrap().5.unwrap();
+    let Taken::Space(_, free, over) = s.viewport_key().unwrap().5 else {
+        panic!("not in space");
+    };
     assert!(free && !over, "no menus yet");
     s.apply(Action::Select(s.editor.tree().root()));
     s.apply(Action::Add("ColorRect"));
@@ -846,12 +849,15 @@ fn the_menus_of_a_scene_in_space_are_moved_over_it() {
     let orbit = s.orbit;
     frame(&ctx, &mut s);
     frame(&ctx, &mut s);
-    let (_, free, over) = s.viewport_key().unwrap().5.unwrap();
+    let Taken::Space(_, free, over) = s.viewport_key().unwrap().5 else {
+        panic!("not in space");
+    };
     assert!(!free && over, "seen as in the game, with the menus over it");
     // It is dragged on the plane of the screen, and the camera stays.
     let place = |s: &Studio| s.editor.tree().property(menu, "position").cloned();
     let before = place(&s);
-    let from = s.view_rect.unwrap().min + egui::vec2(40.0, 30.0);
+    let menu_at = s.shown.unwrap().corner;
+    let from = egui::pos2(menu_at.x + 20.0, menu_at.y + 15.0);
     frame_with(&ctx, &mut s, vec![pointer(from)]);
     frame_with(&ctx, &mut s, vec![button(from, true)]);
     for step in 1..=4 {
@@ -866,7 +872,9 @@ fn the_menus_of_a_scene_in_space_are_moved_over_it() {
     s.apply(Action::Select(mesh));
     frame(&ctx, &mut s);
     frame(&ctx, &mut s);
-    let (_, free, over) = s.viewport_key().unwrap().5.unwrap();
+    let Taken::Space(_, free, over) = s.viewport_key().unwrap().5 else {
+        panic!("not in space");
+    };
     assert!(free && !over);
 }
 
@@ -877,10 +885,15 @@ fn a_running_game_in_space_shows_its_menus_and_they_are_pressed_where_they_are()
     s.apply(Action::Add("Label"));
     s.apply(Action::Play);
     frame(&ctx, &mut s);
-    assert!(s.viewport_key().unwrap().5.unwrap().2);
+    assert!(matches!(
+        s.viewport_key().unwrap().5,
+        Taken::Space(_, _, true)
+    ));
     let corner = s.view_rect.unwrap().min;
-    let at = orbe_math::Vec2::new(corner.x + 30.0, corner.y + 20.0);
-    let (_, world) = s.shown.as_ref().unwrap().under(at);
+    // A window smaller than the game's shows it smaller.
+    let shown = s.shown.unwrap();
+    let at = orbe_math::Vec2::new(corner.x + 30.0 / shown.scale, corner.y + 20.0 / shown.scale);
+    let (_, world) = shown.under(at);
     assert!(
         (world.x - 30.0).abs() < 1.0 && (world.y - 20.0).abs() < 1.0,
         "{world:?}"
@@ -894,7 +907,9 @@ fn a_game_in_space_uses_the_scenes_camera_and_the_view_cannot_be_dragged() {
     s.apply(Action::Add("Camera3D"));
     s.apply(Action::Play);
     frame(&ctx, &mut s);
-    assert!(matches!(s.viewport_key(), Some(k) if k.5 == Some((s.orbit.stamp(), false, true))));
+    assert!(
+        matches!(s.viewport_key(), Some(k) if k.5 == Taken::Space(s.orbit.stamp(), false, true))
+    );
     let before = s.orbit;
     let from = egui::pos2(610.0, 430.0);
     frame_with(&ctx, &mut s, vec![pointer(from)]);
@@ -2674,4 +2689,167 @@ fn the_mixer_changes_the_buses_of_the_project_and_takes_it_back() {
     frame(&ctx, &mut s);
     assert!(!s.mixer.open);
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// A studio with a 100 by 80 rectangle at 200, 150, seen on a plane, and it.
+fn flat_studio() -> (Context, Studio, orbe_core::Handle<orbe_scene::Node>) {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("ColorRect"));
+    let node = s.editor.selection().unwrap();
+    for (key, value) in [("size", "vec2(100, 80)"), ("position", "vec2(200, 150)")] {
+        s.apply(Action::SetProperty(key.into(), value.into()));
+    }
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    (ctx, s, node)
+}
+
+/// Where a point of the scene is on the screen.
+fn seen(s: &Studio, x: f32, y: f32) -> egui::Pos2 {
+    let at = s.shown.unwrap().on_screen(orbe_math::Vec2::new(x, y));
+    egui::pos2(at.x, at.y)
+}
+
+#[test]
+fn the_flat_view_shows_the_whole_screen_of_the_game_and_goes_nearer() {
+    let (ctx, mut s, node) = flat_studio();
+    let view = s.view_rect.unwrap();
+    assert!(view.contains(seen(&s, 0.0, 0.0)) && view.contains(seen(&s, 1152.0, 648.0)));
+    // The wheel goes nearer to what is under the pointer.
+    let at = seen(&s, 250.0, 190.0);
+    let wheel = |unit, y| egui::Event::MouseWheel {
+        unit,
+        delta: egui::vec2(0.0, y),
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Unknown,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let before = s.shown.unwrap().scale;
+    frame_with(&ctx, &mut s, vec![pointer(at)]);
+    frame_with(&ctx, &mut s, vec![wheel(egui::MouseWheelUnit::Line, 3.0)]);
+    frame_with(&ctx, &mut s, Vec::new());
+    assert!(s.shown.unwrap().scale < before * 0.8);
+    assert!((seen(&s, 250.0, 190.0) - at).length() < 1.0);
+    // Two fingers on a pad move it.
+    frame_with(&ctx, &mut s, vec![wheel(egui::MouseWheelUnit::Point, 25.0)]);
+    frame_with(&ctx, &mut s, Vec::new());
+    let moved = seen(&s, 250.0, 190.0) - at;
+    assert!((moved - egui::vec2(0.0, 25.0)).length() < 1.0, "{moved:?}");
+    // What is there is picked where it is now.
+    s.apply(Action::Deselect);
+    let on = seen(&s, 290.0, 220.0);
+    frame_with(&ctx, &mut s, vec![pointer(on)]);
+    frame_with(&ctx, &mut s, vec![button(on, true)]);
+    frame_with(&ctx, &mut s, vec![button(on, false)]);
+    assert_eq!(s.editor.selection(), Some(node));
+    // Another scene is seen whole again.
+    let folder = std::env::temp_dir().join(format!("orbe-sight-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let other = folder.join("other.orb");
+    std::fs::write(&other, "orbe_scene 1\nnode \"Other\" \"Node2D\"\n").unwrap();
+    s.open_path(other.to_str().unwrap());
+    frame(&ctx, &mut s);
+    assert!((s.shown.unwrap().scale - before).abs() < 1e-3);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_drag_with_space_or_the_middle_button_moves_the_view_and_nothing_in_it() {
+    let (ctx, mut s, node) = flat_studio();
+    let place = |s: &Studio| s.editor.tree().property(node, "position").cloned();
+    let before = place(&s);
+    let space = |pressed| egui::Event::Key {
+        key: egui::Key::Space,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    for middle in [false, true] {
+        let from = seen(&s, 250.0, 190.0);
+        let press = |pos, pressed| egui::Event::PointerButton {
+            pos,
+            button: match middle {
+                true => egui::PointerButton::Middle,
+                false => egui::PointerButton::Primary,
+            },
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame_with(&ctx, &mut s, vec![pointer(from)]);
+        frame_with(&ctx, &mut s, vec![space(!middle), press(from, true)]);
+        for step in 1..=4 {
+            let to = from + egui::vec2(15.0 * step as f32, 5.0 * step as f32);
+            frame_with(&ctx, &mut s, vec![pointer(to)]);
+        }
+        // The key may be let go first.
+        let end = from + egui::vec2(60.0, 20.0);
+        frame_with(&ctx, &mut s, vec![space(false)]);
+        frame_with(&ctx, &mut s, vec![press(end, false)]);
+        frame_with(&ctx, &mut s, Vec::new());
+        let moved = seen(&s, 250.0, 190.0) - from;
+        assert!((moved - egui::vec2(60.0, 20.0)).length() < 1.5, "{moved:?}");
+        assert_eq!(place(&s), before);
+    }
+    // F looks at what is picked, and at all of the screen when nothing is.
+    let key = |pressed| egui::Event::Key {
+        key: egui::Key::F,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let view = s.view_rect.unwrap();
+    for picked in [true, false] {
+        if !picked {
+            s.apply(Action::Deselect);
+        }
+        frame_with(&ctx, &mut s, vec![pointer(view.center())]);
+        frame_with(&ctx, &mut s, vec![key(true), key(false)]);
+        frame_with(&ctx, &mut s, Vec::new());
+        let middle = match picked {
+            true => seen(&s, 250.0, 190.0),
+            false => seen(&s, 576.0, 324.0),
+        };
+        assert!(
+            (middle - view.center()).length() < 2.0,
+            "{picked} {middle:?}"
+        );
+    }
+}
+
+#[test]
+fn a_node_held_to_an_edge_starts_there_and_it_is_one_step_back() {
+    let (_, mut s, node) = flat_studio();
+    let full = orbe_core::Variant::Int(15);
+    s.apply(Action::SetValue("anchors_preset".into(), full));
+    let of = |s: &Studio, key: &str| s.editor.tree().property(node, key).cloned();
+    assert_eq!(of(&s, "position"), None);
+    let layout = orbe_ui::layout(s.editor.tree());
+    let rect = layout.get(node).unwrap();
+    assert_eq!(rect.size, orbe_math::Vec2::new(1152.0, 648.0));
+    s.apply(Action::Undo);
+    assert_eq!(
+        of(&s, "position"),
+        Some(orbe_core::Variant::Vec2(orbe_math::Vec2::new(200.0, 150.0)))
+    );
+    assert_eq!(of(&s, "anchors_preset"), None);
+}
+
+#[test]
+fn a_game_that_adds_bars_is_played_whole_with_its_shape() {
+    let (ctx, mut s, _) = flat_studio();
+    s.project.screen = orbe_project::Screen {
+        width: 320,
+        height: 320,
+        grows: orbe_project::Grows::Fit,
+    };
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    frame(&ctx, &mut s);
+    assert_eq!(s.shown.unwrap().size, (320, 320));
+    let picture = s.view_rect.unwrap();
+    assert!((picture.width() - picture.height()).abs() < 1.0);
+    let screen = s.play.as_ref().unwrap().tree().screen();
+    assert_eq!(screen, orbe_math::Vec2::new(320.0, 320.0));
 }

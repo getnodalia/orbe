@@ -71,6 +71,7 @@ Add property	Özellik ekle
 Add to group	Gruba ekle
 Add wheels	Tekerlek ekle
 Added {}	Eklendi: {}
+Adds bars	Şerit ekler
 Adds how it moves	Hareketini ekler
 Adds its pose	Duruşunu ekler
 Adds light	Işık ekler
@@ -453,6 +454,7 @@ Function	İşlev
 Function name	İşlev adı
 Functions	İşlevler
 Functions under way	Süren fonksiyonlar
+Further	Daha uzak
 Gain	Kazanç
 Game	Oyun
 Game view	Oyun görünümü
@@ -464,6 +466,7 @@ Glass	Cam
 Glyphs (Layout Direction)	Glifler (yerleşim yönü)
 Glyphs (Left-to-Right)	Glifler (soldan sağa)
 Glyphs (Right-to-Left)	Glifler (sağdan sola)
+Go nearer or further	Yaklaş ya da uzaklaş
 Go to another scene	Başka bir sahneye git
 Goes by	Şunu izler
 Goes into	Şuraya gider
@@ -500,6 +503,7 @@ Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
 Hot air	Sıcak hava
+How big the screen of the game is	Oyun ekranının ne kadar büyük olduğu
 How far from zero	Sıfırdan ne kadar uzak
 How far one is from the other	Birinin diğerinden uzaklığı
 How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
@@ -528,6 +532,7 @@ Immediate	Hemen
 Imported {}	{} içe aktarıldı
 In	İçinde
 In layers	Katmanlarda
+In other windows	Diğer pencerelerde
 InOut	InOut
 Index	Dizin
 Inherit	Miras al
@@ -549,6 +554,7 @@ It flies	Uçarken
 It goes quieter while that bus sounds.	O veri yolu çalarken sesi kısılır.
 It never happens by itself: give it a condition or let it wait for the end.	Kendiliğinden hiç olmaz: bir koşul verin ya da sonunu beklesin.
 Its colour	Rengi
+Its real size	Gerçek boyutu
 Its shapes	Kendi şekilleri
 Itself	Kendisi
 Join the game of a host	Bir ana bilgisayarın oyununa katıl
@@ -567,6 +573,7 @@ Keep Width	Genişliği koru
 Keep the banner on screen	Afişi ekranda tut
 KeepActive	KeepActive
 Keeps it in	İçeride tutar
+Keeps its size	Boyutunu korur
 Keeps shape	Şeklini korur
 Keeps step	Adımı korur
 Kept between two; between 0 and 1 when they are not given	İki sınır arasında tutulur; verilmezse 0 ile 1 arasında
@@ -664,6 +671,7 @@ Move (V)	Taşı (V)
 Move a character, sliding along walls	Bir karakteri duvarlar boyunca kaydırarak hareket ettir
 Move a tile layer	Bir kiremit katmanını taşı
 Move down	Aşağı taşı
+Move the 2D view	2B görünümü kaydır
 Move to	Şuraya taşı
 Move until something is hit	Bir şeye çarpana kadar hareket et
 Move up	Yukarı taşı
@@ -677,6 +685,7 @@ Multiline	Çok satırlı
 Mute	Sessize al
 Name	Ad
 Near	Yakın
+Nearer	Daha yakın
 Nearest	En yakın
 Nearest (Fastest)	En yakın (En hızlı)
 Nearest Mipmap	En yakın mipmap
@@ -912,6 +921,7 @@ Scene file	Sahne dosyası
 Scene inside	İçinde sahne
 Scene settings	Sahne ayarları
 Scenes to import	İçe aktarılacak sahneler
+Screen	Ekran
 Screen filter	Ekran filtresi
 Script	Betik
 Scroll Pans	Kaydırma ile kaydır
@@ -947,6 +957,7 @@ Show	Göster
 Show Active Only	Yalnızca etkinleri göster
 Show Always	Her zaman göster
 Show Never	Asla gösterme
+Shows more	Daha fazlasını gösterir
 Shrinks	Çeker
 Signal	Sinyal
 Signals	Sinyaller
@@ -975,6 +986,7 @@ Solids	Katılar
 Sound	Ses
 Sound file	Ses dosyası
 Source code	Kaynak kodu
+Space	Boşluk
 SpecificBone	SpecificBone
 Speed	Hız
 Speed ahead	İleri hız
@@ -1098,6 +1110,7 @@ The way it faces	Baktığı yön
 The whole game goes in one file; nobody needs Orbe to play it.	Oyunun tamamı tek dosyada; oynamak için kimseye Orbe gerekmez.
 The whole number above	Üstteki tam sayı
 The whole number below	Alttaki tam sayı
+The whole screen	Ekranın tamamı
 The words of a key for a number of things	Bir anahtarın sayıya göre metni
 The words of a key in the game's language	Bir anahtarın oyun dilindeki metni
 Theme	Tema
@@ -1291,7 +1304,9 @@ animation	animasyon
 bad number	hatalı sayı
 calls are nested too deeply	Çağrılar çok derin iç içe
 cannot assign to this	buraya atanamaz
+click	tıkla
 division by zero	Sıfıra bölme
+drag	sürükle
 expected `,` or a closing bracket	`,` veya kapatan bir parantez bekleniyordu
 expected an expression	bir ifade bekleniyordu
 expected the end of the statement	deyimin sonu bekleniyordu

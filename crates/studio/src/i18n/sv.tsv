@@ -71,6 +71,7 @@ Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
 Add wheels	Lägg till hjul
 Added {}	Lade till {}
+Adds bars	Lägger till band
 Adds how it moves	Lägger till sin rörelse
 Adds its pose	Lägger till sin pose
 Adds light	Lägger till ljus
@@ -453,6 +454,7 @@ Function	Funktion
 Function name	Funktionsnamn
 Functions	Funktioner
 Functions under way	Funktioner som pågår
+Further	Längre bort
 Gain	Förstärkning
 Game	Spel
 Game view	Spelvy
@@ -464,6 +466,7 @@ Glass	Glas
 Glyphs (Layout Direction)	Glyfer (layoutriktning)
 Glyphs (Left-to-Right)	Glyfer (vänster till höger)
 Glyphs (Right-to-Left)	Glyfer (höger till vänster)
+Go nearer or further	Gå närmare eller längre bort
 Go to another scene	Gå till en annan scen
 Goes by	Följer
 Goes into	Går in i
@@ -500,6 +503,7 @@ Horizontal Resize	Storleksändra horisontellt
 Horizontal Split	Horisontell delning
 Host a game that others can join	Var värd för ett spel som andra kan gå med i
 Hot air	Het luft
+How big the screen of the game is	Hur stor spelets skärm är
 How far from zero	Hur långt från noll
 How far one is from the other	Hur långt den ena är från den andra
 How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
@@ -528,6 +532,7 @@ Immediate	Omedelbar
 Imported {}	Importerade {}
 In	In
 In layers	I lagren
+In other windows	I andra fönster
 InOut	InOut
 Index	Index
 Inherit	Ärv
@@ -549,6 +554,7 @@ It flies	Den flyger
 It goes quieter while that bus sounds.	Den blir tystare medan den bussen låter.
 It never happens by itself: give it a condition or let it wait for the end.	Det händer aldrig av sig självt: ge det ett villkor eller låt det vänta på slutet.
 Its colour	Dess färg
+Its real size	Den verkliga storleken
 Its shapes	Dess former
 Itself	Sig själv
 Join the game of a host	Gå med i en värds spel
@@ -567,6 +573,7 @@ Keep Width	Behåll bredd
 Keep the banner on screen	Håll bannern på skärmen
 KeepActive	KeepActive
 Keeps it in	Håller inne
+Keeps its size	Behåller sin storlek
 Keeps shape	Håller formen
 Keeps step	Håller takten
 Kept between two; between 0 and 1 when they are not given	Hålls mellan två; mellan 0 och 1 när de inte anges
@@ -664,6 +671,7 @@ Move (V)	Flytta (V)
 Move a character, sliding along walls	Flytta en karaktär och glid längs väggar
 Move a tile layer	Flytta ett kakellager
 Move down	Flytta ned
+Move the 2D view	Flytta 2D-vyn
 Move to	Flytta till
 Move until something is hit	Flytta tills något träffas
 Move up	Flytta upp
@@ -677,6 +685,7 @@ Multiline	Flerrad
 Mute	Tysta
 Name	Namn
 Near	Nära
+Nearer	Närmare
 Nearest	Närmaste
 Nearest (Fastest)	Närmaste (snabbast)
 Nearest Mipmap	Närmaste mipmap
@@ -912,6 +921,7 @@ Scene file	Scenfil
 Scene inside	Scen inuti
 Scene settings	Sceninställningar
 Scenes to import	Scener att importera
+Screen	Skärm
 Screen filter	Skärmfilter
 Script	Skript
 Scroll Pans	Rullning panorerar
@@ -947,6 +957,7 @@ Show	Visa
 Show Active Only	Visa endast aktiva
 Show Always	Visa alltid
 Show Never	Visa aldrig
+Shows more	Visar mer
 Shrinks	Krymper
 Signal	Signal
 Signals	Signaler
@@ -975,6 +986,7 @@ Solids	Fasta ämnen
 Sound	Ljud
 Sound file	Ljudfil
 Source code	Källkod
+Space	Blanksteg
 SpecificBone	SpecificBone
 Speed	Hastighet
 Speed ahead	Fart framåt
@@ -1098,6 +1110,7 @@ The way it faces	Åt vilket håll den vetter
 The whole game goes in one file; nobody needs Orbe to play it.	Hela spelet ryms i en fil; ingen behöver Orbe för att spela det.
 The whole number above	Heltalet ovanför
 The whole number below	Heltalet nedanför
+The whole screen	Hela skärmen
 The words of a key for a number of things	En nyckels ord för ett antal
 The words of a key in the game's language	Orden för en nyckel på spelets språk
 Theme	Tema
@@ -1291,7 +1304,9 @@ animation	animation
 bad number	ogiltigt tal
 calls are nested too deeply	Anropen är för djupt nästlade
 cannot assign to this	kan inte tilldelas här
+click	klick
 division by zero	Division med noll
+drag	dra
 expected `,` or a closing bracket	förväntade `,` eller en avslutande parentes
 expected an expression	förväntade ett uttryck
 expected the end of the statement	förväntade slutet på satsen

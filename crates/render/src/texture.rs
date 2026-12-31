@@ -4,6 +4,7 @@
 use crate::coat::Coat;
 use crate::font::Font;
 use crate::raster::{RenderError, MAX_DIMENSION, MAX_PIXELS};
+use orbe_scene::Letters;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -222,6 +223,8 @@ pub struct Textures {
     fonts: BTreeMap<String, Font>,
     /// The letters of text that names no font, or one that is not here.
     plain: Option<Font>,
+    /// Who measures the letters of those fonts, once there is one.
+    letters: Option<Letters>,
     /// Text already drawn, so a label that does not change is not filled again every frame.
     text: Arc<Mutex<TextCache>>,
     /// Pixels of the picture for each of the scene's, when not one.
@@ -311,6 +314,7 @@ impl Textures {
             return false;
         }
         self.fonts.insert(path.to_string(), font);
+        self.measure();
         if let Ok(mut cache) = self.text.lock() {
             cache.clear();
         }
@@ -321,9 +325,26 @@ impl Textures {
     /// is drawn with the pixel letters, as text whose font is [`PIXEL_FONT`] always is.
     pub fn set_plain_font(&mut self, font: Font) {
         self.plain = Some(font);
+        self.measure();
         if let Ok(mut cache) = self.text.lock() {
             cache.clear();
         }
+    }
+
+    /// Makes what measures the letters anew, for the fonts there are now.
+    fn measure(&mut self) {
+        let (fonts, plain) = (self.fonts.clone(), self.plain.clone());
+        self.letters = Some(Letters::new(move |path, text| {
+            if path == PIXEL_FONT {
+                return None;
+            }
+            fonts.get(path).or(plain.as_ref())?.letters(text)
+        }));
+    }
+
+    /// Who measures the letters of these fonts, for [`orbe_scene::SceneTree::set_letters`].
+    pub fn letters(&self) -> Option<Letters> {
+        self.letters.clone()
     }
 
     /// The font of text that names `path`, which is empty when it names none.

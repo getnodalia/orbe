@@ -70,6 +70,16 @@ impl Play {
         self.game.set_locale(locale);
     }
 
+    /// Says how big the screen of the game is, in its own units.
+    pub fn set_screen(&mut self, screen: Vec2) {
+        self.game.set_screen(screen);
+    }
+
+    /// Says who measures the letters of the game.
+    pub fn set_letters(&mut self, letters: Option<orbe_scene::Letters>) {
+        self.game.set_letters(letters);
+    }
+
     /// Sets sound buses as the project has them.
     pub fn set_buses(&mut self, buses: &[orbe_speaker::Bus]) {
         self.game.set_buses(buses);

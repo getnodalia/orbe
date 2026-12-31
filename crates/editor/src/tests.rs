@@ -144,6 +144,23 @@ fn history_is_bounded() {
 }
 
 #[test]
+fn the_size_of_the_screen_is_not_a_change_to_save() {
+    let mut e = editor();
+    let before = (e.is_modified(), e.revision());
+    let screen = orbe_math::Vec2::new(320.0, 180.0);
+    e.set_screen(screen);
+    assert_eq!(e.tree().screen(), screen);
+    assert_eq!(e.is_modified(), before.0);
+    assert_ne!(e.revision(), before.1, "it is drawn anew");
+    let now = e.revision();
+    e.set_screen(screen);
+    assert_eq!(e.revision(), now);
+    e.add_node(e.tree().root(), "Node2D").unwrap();
+    e.set_screen(orbe_math::Vec2::new(640.0, 360.0));
+    assert!(e.is_modified(), "what was not saved still is not");
+}
+
+#[test]
 fn save_and_open_round_trip_and_track_unsaved_work() {
     let dir = std::env::temp_dir().join(format!("orbe-editor-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

@@ -71,6 +71,7 @@ Add property	إضافة خاصية
 Add to group	إضافة إلى مجموعة
 Add wheels	إضافة عجلات
 Added {}	أُضيف {}
+Adds bars	تضيف أشرطة
 Adds how it moves	تضيف حركتها
 Adds its pose	تضيف وضعيتها
 Adds light	يضيف ضوءًا
@@ -453,6 +454,7 @@ Function	الدالة
 Function name	اسم الدالة
 Functions	الدوال
 Functions under way	الدوال الجارية
+Further	أبعد
 Gain	الكسب
 Game	اللعبة
 Game view	عرض اللعبة
@@ -464,6 +466,7 @@ Glass	زجاج
 Glyphs (Layout Direction)	الرموز (اتجاه التخطيط)
 Glyphs (Left-to-Right)	الرموز (من اليسار إلى اليمين)
 Glyphs (Right-to-Left)	الرموز (من اليمين إلى اليسار)
+Go nearer or further	الاقتراب أو الابتعاد
 Go to another scene	الانتقال إلى مشهد آخر
 Goes by	يتبع
 Goes into	يصب في
@@ -500,6 +503,7 @@ Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
 Hot air	هواء ساخن
+How big the screen of the game is	حجم شاشة اللعبة
 How far from zero	البعد عن الصفر
 How far one is from the other	بعد أحدهما عن الآخر
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
@@ -528,6 +532,7 @@ Immediate	فوري
 Imported {}	استُورد {}
 In	دخول
 In layers	في الطبقات
+In other windows	في النوافذ الأخرى
 InOut	دخول وخروج
 Index	الفهرس
 Inherit	وراثة
@@ -549,6 +554,7 @@ It flies	تطير
 It goes quieter while that bus sounds.	يخفت ما دام ذلك الناقل يُصدر صوتًا.
 It never happens by itself: give it a condition or let it wait for the end.	لا يحدث من تلقاء نفسه: أعطه شرطًا أو اجعله ينتظر النهاية.
 Its colour	لونه
+Its real size	حجمها الحقيقي
 Its shapes	أشكاله
 Itself	نفسه
 Join the game of a host	انضم إلى لعبة مضيف
@@ -567,6 +573,7 @@ Keep Width	إبقاء العرض
 Keep the banner on screen	إبقاء اللافتة على الشاشة
 KeepActive	KeepActive
 Keeps it in	يبقيه في الداخل
+Keeps its size	تحفظ حجمها
 Keeps shape	يحفظ شكله
 Keeps step	يحافظ على الخطوة
 Kept between two; between 0 and 1 when they are not given	محصور بين حدين؛ بين 0 و1 إن لم يُذكرا
@@ -664,6 +671,7 @@ Move (V)	تحريك (V)
 Move a character, sliding along walls	تحريك شخصية مع الانزلاق على الجدران
 Move a tile layer	تحريك طبقة بلاطات
 Move down	تحريك لأسفل
+Move the 2D view	تحريك العرض ثنائي الأبعاد
 Move to	نقل إلى
 Move until something is hit	تحريك حتى يُصطدم شيء ما
 Move up	تحريك لأعلى
@@ -677,6 +685,7 @@ Multiline	متعدد الأسطر
 Mute	كتم
 Name	الاسم
 Near	قريب
+Nearer	أقرب
 Nearest	الأقرب
 Nearest (Fastest)	الأقرب (الأسرع)
 Nearest Mipmap	Mipmap الأقرب
@@ -912,6 +921,7 @@ Scene file	ملف المشهد
 Scene inside	مشهد داخل
 Scene settings	إعدادات المشهد
 Scenes to import	المشاهد المراد استيرادها
+Screen	الشاشة
 Screen filter	مرشّح الشاشة
 Script	السكربت
 Scroll Pans	التمرير يحرّك العرض
@@ -947,6 +957,7 @@ Show	عرض
 Show Active Only	عرض النشط فقط
 Show Always	عرض دائمًا
 Show Never	عدم العرض أبدًا
+Shows more	تُظهر المزيد
 Shrinks	ينكمش
 Signal	إشارة
 Signals	الإشارات
@@ -975,6 +986,7 @@ Solids	الأجسام الصلبة
 Sound	الصوت
 Sound file	ملف صوتي
 Source code	الشيفرة المصدرية
+Space	مسافة
 SpecificBone	SpecificBone
 Speed	السرعة
 Speed ahead	السرعة إلى الأمام
@@ -1098,6 +1110,7 @@ The way it faces	الاتجاه الذي يواجهه
 The whole game goes in one file; nobody needs Orbe to play it.	اللعبة كاملة في ملف واحد؛ لا يحتاج أحد إلى Orbe ليلعبها.
 The whole number above	العدد الصحيح الأعلى
 The whole number below	العدد الصحيح الأدنى
+The whole screen	الشاشة كاملة
 The words of a key for a number of things	كلمات المفتاح حسب العدد
 The words of a key in the game's language	نص المفتاح بلغة اللعبة
 Theme	السمة
@@ -1291,7 +1304,9 @@ animation	حركة
 bad number	رقم غير صالح
 calls are nested too deeply	الاستدعاءات متداخلة أكثر من اللازم
 cannot assign to this	لا يمكن الإسناد إلى هذا
+click	نقر
 division by zero	قسمة على صفر
+drag	سحب
 expected `,` or a closing bracket	متوقع `,` أو قوس إغلاق
 expected an expression	متوقع تعبير
 expected the end of the statement	متوقع نهاية العبارة

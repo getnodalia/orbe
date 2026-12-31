@@ -71,6 +71,7 @@ Add property	Додати властивість
 Add to group	Додати до групи
 Add wheels	Додати колеса
 Added {}	Додано: {}
+Adds bars	Додає смуги
 Adds how it moves	Додає свій рух
 Adds its pose	Додає свою позу
 Adds light	Додає світло
@@ -453,6 +454,7 @@ Function	Функція
 Function name	Назва функції
 Functions	Функції
 Functions under way	Виконувані функції
+Further	Далі
 Gain	Підсилення
 Game	Гра
 Game view	Вигляд гри
@@ -464,6 +466,7 @@ Glass	Скло
 Glyphs (Layout Direction)	Гліфи (напрямок розкладки)
 Glyphs (Left-to-Right)	Гліфи (зліва направо)
 Glyphs (Right-to-Left)	Гліфи (справа наліво)
+Go nearer or further	Наблизити або віддалити
 Go to another scene	Перейти до іншої сцени
 Goes by	Іде за
 Goes into	Іде в
@@ -500,6 +503,7 @@ Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
 Hot air	Гаряче повітря
+How big the screen of the game is	Наскільки великий екран гри
 How far from zero	Відстань до нуля
 How far one is from the other	Відстань між ними
 How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
@@ -528,6 +532,7 @@ Immediate	Негайно
 Imported {}	Імпортовано: {}
 In	Всередину
 In layers	У шарах
+In other windows	В інших вікнах
 InOut	InOut
 Index	Індекс
 Inherit	Успадкувати
@@ -549,6 +554,7 @@ It flies	Летить
 It goes quieter while that bus sounds.	Тихішає, поки звучить та шина.
 It never happens by itself: give it a condition or let it wait for the end.	Саме це ніколи не станеться: задайте умову або нехай дочекається кінця.
 Its colour	Його колір
+Its real size	Справжній розмір
 Its shapes	Його форми
 Itself	Себе
 Join the game of a host	Приєднатися до гри хоста
@@ -567,6 +573,7 @@ Keep Width	Зберігати ширину
 Keep the banner on screen	Тримати банер на екрані
 KeepActive	KeepActive
 Keeps it in	Тримає всередині
+Keeps its size	Зберігає розмір
 Keeps shape	Тримає форму
 Keeps step	Тримає крок
 Kept between two; between 0 and 1 when they are not given	У межах двох значень; від 0 до 1, якщо їх не задано
@@ -664,6 +671,7 @@ Move (V)	Перемістити (V)
 Move a character, sliding along walls	Перемістити персонажа, ковзаючи вздовж стін
 Move a tile layer	Перемістити шар плиток
 Move down	Вниз
+Move the 2D view	Посунути 2D-вигляд
 Move to	Перемістити до
 Move until something is hit	Рухатися, доки щось не буде зачеплено
 Move up	Вгору
@@ -677,6 +685,7 @@ Multiline	Багаторядковий
 Mute	Заглушити
 Name	Назва
 Near	Близький
+Nearer	Ближче
 Nearest	Найближчий
 Nearest (Fastest)	Найближчий (найшвидший)
 Nearest Mipmap	Найближчий mipmap
@@ -912,6 +921,7 @@ Scene file	Файл сцени
 Scene inside	Сцена всередині
 Scene settings	Налаштування сцени
 Scenes to import	Сцени для імпорту
+Screen	Екран
 Screen filter	Фільтр екрана
 Script	Скрипт
 Scroll Pans	Прокручування переміщує
@@ -947,6 +957,7 @@ Show	Показати
 Show Active Only	Показувати лише активні
 Show Always	Показувати завжди
 Show Never	Ніколи не показувати
+Shows more	Показує більше
 Shrinks	Стискається
 Signal	Сигнал
 Signals	Сигнали
@@ -975,6 +986,7 @@ Solids	Тверді тіла
 Sound	Звук
 Sound file	Звуковий файл
 Source code	Вихідний код
+Space	Пробіл
 SpecificBone	SpecificBone
 Speed	Швидкість
 Speed ahead	Швидкість уперед
@@ -1098,6 +1110,7 @@ The way it faces	Куди він звернений
 The whole game goes in one file; nobody needs Orbe to play it.	Уся гра в одному файлі; щоб грати, Orbe не потрібен.
 The whole number above	Ціле число зверху
 The whole number below	Ціле число знизу
+The whole screen	Увесь екран
 The words of a key for a number of things	Слова ключа для кількості
 The words of a key in the game's language	Текст ключа мовою гри
 Theme	Тема
@@ -1291,7 +1304,9 @@ animation	анімація
 bad number	хибне число
 calls are nested too deeply	Виклики вкладено надто глибоко
 cannot assign to this	сюди не можна присвоїти
+click	клацання
 division by zero	Ділення на нуль
+drag	перетягування
 expected `,` or a closing bracket	очікувалося `,` або закриваюча дужка
 expected an expression	очікувався вираз
 expected the end of the statement	очікувався кінець інструкції

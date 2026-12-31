@@ -58,6 +58,7 @@ pub(crate) mod pieces;
 pub(crate) mod placing;
 mod profiler;
 pub(crate) mod script;
+mod sight;
 mod signals;
 pub(crate) mod snap;
 mod space;
@@ -344,6 +345,8 @@ pub struct Studio {
     pub(crate) orbit: Orbit,
     /// Whether the camera has been pointed at the 3D scene being shown.
     space_framed: bool,
+    /// Where the 2D view looks.
+    pub(crate) sight: sight::Sight,
     /// Whether the menus of a scene in space are laid out in the view, instead of its space, and
     /// the node that was picked when that was last decided.
     menus: bool,
@@ -484,7 +487,9 @@ impl Studio {
                 ..Appearance::default()
             },
         );
-        let editor = Editor::new()?;
+        let assets = Assets::new(ctx);
+        let mut editor = Editor::new()?;
+        editor.set_letters(assets.textures().letters());
         Ok(Studio {
             editor,
             path_text: String::new(),
@@ -495,11 +500,12 @@ impl Studio {
             status: None,
             status_seen: None,
             viewport: Viewport::default(),
-            assets: Assets::new(ctx),
+            assets,
             project: Project::default(),
             draft: crate::project_page::Draft::default(),
             orbit: Orbit::default(),
             space_framed: false,
+            sight: Default::default(),
             menus: false,
             menus_for: None,
             landing: None,
@@ -1105,6 +1111,8 @@ impl Studio {
                     scenes,
                     &self.project.autoload,
                 );
+                play.set_screen(self.editor.tree().screen());
+                play.set_letters(self.assets.textures().letters());
                 play.set_buses(&self.project.buses);
                 if let Some(folder) = orbe_runtime::save_folder(&self.project.name) {
                     play.set_save_folder(folder);
@@ -1407,7 +1415,11 @@ impl Studio {
                         values.push((h, key.as_str(), value));
                         values.extend(also.map(|(k, v)| (h, k, v)));
                     }
-                    if others.is_empty() {
+                    if key == "anchors_preset" && value_of(&values) != Some(-1) {
+                        // Held to another edge, it starts there.
+                        let nodes: Vec<Handle<Node>> = values.iter().map(|v| v.0).collect();
+                        self.editor.set_and_clear(values, &nodes, &orbe_ui::PLACING)
+                    } else if others.is_empty() {
                         let own = values.into_iter().map(|(_, k, v)| (k, v)).collect();
                         self.editor.set_properties(h, own)
                     } else {
@@ -2751,6 +2763,9 @@ impl Studio {
 
     fn center_panel(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
+        let (width, height) = self.project.screen.size();
+        self.editor.set_screen(Vec2::new(width, height));
+        self.editor.set_letters(self.assets.textures().letters());
         // What the view draws while editing: held scenes are filled in.
         let shown = self.filled();
         self.timeline.follow(&self.editor);
@@ -2915,7 +2930,22 @@ impl Studio {
                         size.y = (size.y - strip - ui.spacing().item_spacing.y).max(1.0);
                     }
                     let ppp = ui.ctx().pixels_per_point();
-                    let (w, h) = (size.x as u32, size.y as u32);
+                    let area = Rect::from_min_size(ui.cursor().min, size);
+                    // The running game is shown as in a window; while it is edited, its screen
+                    // is somewhere in the view, with the world around it.
+                    let own = self.project.screen;
+                    let view_size = size;
+                    let fitted = self.play.is_some().then(|| own.fitted(size.x, size.y));
+                    let (w, h) = fitted.map_or((size.x as u32, size.y as u32), |f| f.size);
+                    if let Some(play) = &mut self.play {
+                        play.set_screen(Vec2::new(w as f32, h as f32));
+                        play.set_letters(self.assets.textures().letters());
+                    }
+                    let ppp = match fitted {
+                        Some(f) => ppp * f.shown.0 / w.max(1) as f32,
+                        None => ppp,
+                    };
+                    let size = fitted.map_or(size, |f| egui::vec2(f.shown.0, f.shown.1));
                     let c = p.surface_sunken;
                     let linear = |v: u8| {
                         let s = f32::from(v) / 255.0;
@@ -2978,6 +3008,20 @@ impl Studio {
                         let shapes = guides3d::points(&guides3d::guides(tree));
                         self.orbit.open(&scene, shapes);
                     }
+                    let screen = own.size();
+                    let edits_flat = !playing && !space;
+                    if edits_flat {
+                        self.sight.settle(view_size, egui::vec2(screen.0, screen.1));
+                    }
+                    let sight = self.sight;
+                    let design = (screen.0 as u32, screen.1 as u32);
+                    let on_plane = !in_space;
+                    // Over a scene in space only the screen itself is drawn, as the game does.
+                    let ((w, h), (across, down), ppp) = match (edits_flat, on_plane) {
+                        (true, true) => (design, (w, h), ppp),
+                        (true, false) => (design, design, ppp * sight.scale),
+                        _ => ((w, h), (w, h), ppp),
+                    };
                     let scene = Scene {
                         tree,
                         revision,
@@ -2995,7 +3039,11 @@ impl Studio {
                                 },
                             }
                         } else {
-                            View::Flat
+                            View::Flat(edits_flat.then_some(crate::viewport::Placed {
+                                size: design,
+                                scale: sight.scale,
+                                corner: (sight.corner.x, sight.corner.y),
+                            }))
                         },
                         density: ppp,
                         time: match &self.play {
@@ -3004,24 +3052,52 @@ impl Studio {
                         } as f32,
                     };
                     let started = Instant::now();
-                    let picture = self.viewport.picture(&ctx, scene, w, h, clear);
+                    let picture = self.viewport.picture(&ctx, scene, across, down, clear);
                     self.live.took(started.elapsed());
                     let Some(texture) = picture else {
                         return;
                     };
-                    let response = ui.add(
-                        egui::Image::new(texture)
-                            .corner_radius(10.0)
-                            .fit_to_exact_size(size)
-                            .sense(egui::Sense::click_and_drag()),
-                    );
+                    let at = fitted.map_or((0.0, 0.0), |f| f.corner);
+                    if at != (0.0, 0.0) {
+                        ui.painter()
+                            .rect_filled(area, 10.0, egui::Color32::BLACK);
+                    }
+                    let place = Rect::from_min_size(area.min + egui::vec2(at.0, at.1), size);
+                    // Where the screen of the game is, and how large.
+                    let seen_at = match edits_flat {
+                        true => Rect::from_min_size(
+                            place.min + sight.corner,
+                            egui::vec2(screen.0, screen.1) * sight.scale,
+                        ),
+                        false => place,
+                    };
+                    let response = if edits_flat && !on_plane {
+                        ui.painter().rect_filled(place, 10.0, color(c));
+                        let all = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+                        ui.painter_at(place).image(
+                            texture.id,
+                            seen_at,
+                            all,
+                            egui::Color32::WHITE,
+                        );
+                        ui.allocate_rect(place, egui::Sense::click_and_drag())
+                    } else {
+                        ui.put(
+                            place,
+                            egui::Image::new(texture)
+                                .corner_radius(10.0)
+                                .fit_to_exact_size(size)
+                                .sense(egui::Sense::click_and_drag()),
+                        )
+                    };
                     self.view_rect = Some(response.rect);
-                    self.shown = Some(orbe_render::Shown {
-                        corner: Vec2::new(response.rect.min.x, response.rect.min.y),
-                        scale: scale_of(size, w),
+                    let shown_at = orbe_render::Shown {
+                        corner: Vec2::new(seen_at.min.x, seen_at.min.y),
+                        scale: scale_of(seen_at.size(), w),
                         camera: camera.filter(|_| playing || !space),
                         size: (w, h),
-                    });
+                    };
+                    self.shown = Some(shown_at);
                     play::hold_keyboard(&response, playing);
                     if !playing && tree.subtree(tree.root()).len() <= 1 {
                         empty_hint(ui, look, response.rect);
@@ -3060,17 +3136,29 @@ impl Studio {
                         }
                         return;
                     }
+                    // While the view itself is moved, the pointer does nothing else.
+                    let slides = !playing && self.sight.input(ui, &response);
+                    let response = match slides {
+                        true => ui.interact(
+                            response.rect,
+                            response.id.with("still"),
+                            egui::Sense::hover(),
+                        ),
+                        false => response,
+                    };
                     self.tile_keys(ui, &response, actions);
                     if self.painting_layer().is_some() {
-                        self.tile_view(ui, look, &response, camera, (w, h), actions);
+                        self.tile_view(ui, look, &response, &shown_at, actions);
                         self.tile_buttons(ui, look, response.rect, actions);
+                        self.sight.buttons(ui, look, response.rect);
                         self.tile_strip(ui, look, actions);
                         return;
                     }
                     // Pixels of the picture per point on screen.
-                    let scale = if size.x > 0.0 { w as f32 / size.x } else { 1.0 };
+                    let scale = shown_at.scale;
+                    let corner = seen_at.min;
                     let to_pixel = |pos: egui::Pos2| {
-                        let rel = pos - response.rect.min;
+                        let rel = pos - corner;
                         Vec2::new(rel.x * scale, rel.y * scale)
                     };
                     // A node of a canvas layer is edited where it is on the screen.
@@ -3098,7 +3186,7 @@ impl Studio {
                     };
                     let to_screen = |world: Vec2| {
                         let img = orbe_render::world_to_image(camera, w, h, world);
-                        response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                        corner + egui::vec2(img.x / scale, img.y / scale)
                     };
                     if playing {
                         // A body draws nothing of its own, so the running game would show an
@@ -3113,6 +3201,13 @@ impl Studio {
                             self.performance_card(ui.ctx(), look, response.rect);
                         return;
                     }
+                    // Where the screen of the game ends.
+                    ui.painter_at(response.rect).rect_stroke(
+                        seen_at,
+                        0.0,
+                        egui::Stroke::new(1.0, color(p.text_tertiary).gamma_multiply(0.6)),
+                        egui::StrokeKind::Outside,
+                    );
                     if self.snapping {
                         boxing::grid(&ui.painter_at(response.rect), look, &to_world, &to_screen);
                     }
@@ -3294,7 +3389,7 @@ impl Studio {
                                 None => scene_camera,
                             };
                             let img = orbe_render::world_to_image(by, w, h, world);
-                            response.rect.min + egui::vec2(img.x / scale, img.y / scale)
+                            corner + egui::vec2(img.x / scale, img.y / scale)
                         };
                         if let Some(end) = response.interact_pointer_pos() {
                             let area = Rect::from_two_pos(from, end);
@@ -3432,10 +3527,35 @@ impl Studio {
                             knob(&painter, far, 11.0, accent, edge);
                         }
                     }
+                    let looks = response.hovered()
+                        && !ui.ctx().egui_wants_keyboard_input()
+                        && ui.input(|i| i.key_pressed(egui::Key::F) && !i.modifiers.any())
+                        && self.tile_layer().is_none();
+                    if looks {
+                        let points: Vec<Vec2> = around_all(seen, textures, &self.editor)
+                            .into_iter()
+                            .map(|at| orbe_render::world_to_image(camera, w, h, at))
+                            .collect();
+                        self.sight.look_over(response.rect.size(), &points);
+                        ui.ctx().request_repaint();
+                    }
                     self.tile_buttons(ui, look, response.rect, actions);
+                    self.sight.buttons(ui, look, response.rect);
                 });
             });
     }
+}
+
+/// The corners of the picked nodes, but the root, and of all they hold.
+fn around_all(tree: &SceneTree, textures: &orbe_render::Textures, editor: &Editor) -> Vec<Vec2> {
+    let picked = tree
+        .subtree(tree.root())
+        .into_iter()
+        .filter(|node| *node != tree.root() && editor.is_selected(*node));
+    let all = picked.flat_map(|node| tree.subtree(node));
+    all.filter_map(|node| orbe_render::outline(tree, textures, node))
+        .flatten()
+        .collect()
 }
 
 /// What a press in the view holds on to.
@@ -3540,6 +3660,14 @@ fn convex(points: &[egui::Pos2]) -> bool {
     });
     let left = turns.clone().any(|t| t > 1e-3);
     !(left && turns.any(|t| t < -1e-3))
+}
+
+/// The whole number the first of `values` is.
+fn value_of(values: &[(Handle<Node>, &str, Variant)]) -> Option<i64> {
+    match values.first() {
+        Some((_, _, Variant::Int(i))) => Some(*i),
+        _ => None,
+    }
 }
 
 /// Pixels of the picture per point on screen, for a picture `w` pixels wide shown `size` large.

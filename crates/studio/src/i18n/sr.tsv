@@ -71,6 +71,7 @@ Add property	Додај својство
 Add to group	Додај у групу
 Add wheels	Додај точкове
 Added {}	Додато: {}
+Adds bars	Додаје траке
 Adds how it moves	Додаје свој покрет
 Adds its pose	Додаје своју позу
 Adds light	Додаје светлост
@@ -453,6 +454,7 @@ Function	Функција
 Function name	Назив функције
 Functions	Функције
 Functions under way	Функције у току
+Further	Даље
 Gain	Појачање
 Game	Игра
 Game view	Приказ игре
@@ -464,6 +466,7 @@ Glass	Стакло
 Glyphs (Layout Direction)	Глифови (смер распореда)
 Glyphs (Left-to-Right)	Глифови (слева надесно)
 Glyphs (Right-to-Left)	Глифови (здесна налево)
+Go nearer or further	Приближавање или удаљавање
 Go to another scene	Иди на другу сцену
 Goes by	Прати
 Goes into	Улази у
@@ -500,6 +503,7 @@ Horizontal Resize	Промена величине водоравно
 Horizontal Split	Водоравна подела
 Host a game that others can join	Покрените игру којој други могу да се придруже
 Hot air	Врео ваздух
+How big the screen of the game is	Колики је екран игре
 How far from zero	Колико је далеко од нуле
 How far one is from the other	Колико је једно удаљено од другог
 How far the nearest of some strewn points is, from 0 to 1	Удаљеност до најближе од расутих тачака, од 0 до 1
@@ -528,6 +532,7 @@ Immediate	Одмах
 Imported {}	Увезено: {}
 In	Унутра
 In layers	У слојевима
+In other windows	У другим прозорима
 InOut	InOut
 Index	Индекс
 Inherit	Наслеђује
@@ -549,6 +554,7 @@ It flies	Лети
 It goes quieter while that bus sounds.	Утишава се док та магистрала свира.
 It never happens by itself: give it a condition or let it wait for the end.	Никад се не дешава само: дајте му услов или нека сачека крај.
 Its colour	Његова боја
+Its real size	Права величина
 Its shapes	Његови облици
 Itself	Самог себе
 Join the game of a host	Придружи се игри домаћина
@@ -567,6 +573,7 @@ Keep Width	Задржи ширину
 Keep the banner on screen	Задржи банер на екрану
 KeepActive	KeepActive
 Keeps it in	Држи унутра
+Keeps its size	Задржава величину
 Keeps shape	Чува облик
 Keeps step	Држи корак
 Kept between two; between 0 and 1 when they are not given	Ограничено између два; између 0 и 1 ако нису дати
@@ -664,6 +671,7 @@ Move (V)	Помери (V)
 Move a character, sliding along walls	Помери лик, клизећи уз зидове
 Move a tile layer	Помери слој плочица
 Move down	Помери доле
+Move the 2D view	Померање 2D приказа
 Move to	Помери на
 Move until something is hit	Крећи се док нешто не погоди
 Move up	Помери горе
@@ -677,6 +685,7 @@ Multiline	Више редова
 Mute	Утишај
 Name	Назив
 Near	Блиско
+Nearer	Ближе
 Nearest	Најближи
 Nearest (Fastest)	Најближи (најбрже)
 Nearest Mipmap	Најближи mipmap
@@ -912,6 +921,7 @@ Scene file	Датотека сцене
 Scene inside	Сцена унутра
 Scene settings	Подешавања сцене
 Scenes to import	Сцене за увоз
+Screen	Екран
 Screen filter	Филтер екрана
 Script	Скрипта
 Scroll Pans	Точкић помера приказ
@@ -947,6 +957,7 @@ Show	Прикажи
 Show Active Only	Прикажи само активне
 Show Always	Прикажи увек
 Show Never	Никад не прикажи
+Shows more	Приказује више
 Shrinks	Скупља се
 Signal	Сигнал
 Signals	Сигнали
@@ -975,6 +986,7 @@ Solids	Чврста тела
 Sound	Звук
 Sound file	Звучна датотека
 Source code	Изворни код
+Space	Размак
 SpecificBone	SpecificBone
 Speed	Брзина
 Speed ahead	Брзина напред
@@ -1098,6 +1110,7 @@ The way it faces	Куда гледа
 The whole game goes in one file; nobody needs Orbe to play it.	Цела игра је у једној датотеци; никоме не треба Orbe да би је играо.
 The whole number above	Цео број изнад
 The whole number below	Цео број испод
+The whole screen	Цео екран
 The words of a key for a number of things	Речи кључа према броју
 The words of a key in the game's language	Речи кључа на језику игре
 Theme	Тема
@@ -1291,7 +1304,9 @@ animation	анимација
 bad number	лош број
 calls are nested too deeply	Позиви су предубоко угнежђени
 cannot assign to this	овде није могуће доделити
+click	клик
 division by zero	Дељење нулом
+drag	превлачење
 expected `,` or a closing bracket	очекивано `,` или затворена заграда
 expected an expression	очекиван израз
 expected the end of the statement	очекиван крај наредбе

@@ -71,6 +71,7 @@ Add property	Добави свойство
 Add to group	Добави към група
 Add wheels	Добавяне на колела
 Added {}	Добавено: {}
+Adds bars	Добавя ленти
 Adds how it moves	Добавя движението си
 Adds its pose	Добавя позата си
 Adds light	Добавя светлина
@@ -453,6 +454,7 @@ Function	Функция
 Function name	Име на функция
 Functions	Функции
 Functions under way	Изпълнявани функции
+Further	По-далеч
 Gain	Усилване
 Game	Игра
 Game view	Изглед на играта
@@ -464,6 +466,7 @@ Glass	Стъкло
 Glyphs (Layout Direction)	Глифове (посока на оформяне)
 Glyphs (Left-to-Right)	Глифове (отляво надясно)
 Glyphs (Right-to-Left)	Глифове (отдясно наляво)
+Go nearer or further	Приближаване или отдалечаване
 Go to another scene	Отиди в друга сцена
 Goes by	Следва
 Goes into	Влиза в
@@ -500,6 +503,7 @@ Horizontal Resize	Хоризонтална промяна на размера
 Horizontal Split	Хоризонтално разделяне
 Host a game that others can join	Домакинствайте игра, към която други могат да се присъединят
 Hot air	Горещ въздух
+How big the screen of the game is	Колко голям е екранът на играта
 How far from zero	Колко е далеч от нулата
 How far one is from the other	Разстоянието между двете
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
@@ -528,6 +532,7 @@ Immediate	Незабавно
 Imported {}	Импортирано: {}
 In	Вход
 In layers	В слоеве
+In other windows	В други прозорци
 InOut	Вход и изход
 Index	Индекс
 Inherit	Наследяване
@@ -549,6 +554,7 @@ It flies	Лети
 It goes quieter while that bus sounds.	Затихва, докато тази шина звучи.
 It never happens by itself: give it a condition or let it wait for the end.	Никога не става само: дайте му условие или нека изчака края.
 Its colour	Цветът му
+Its real size	Истинският размер
 Its shapes	Формите му
 Itself	Себе си
 Join the game of a host	Присъединяване към играта на домакин
@@ -567,6 +573,7 @@ Keep Width	Запази ширината
 Keep the banner on screen	Запази банера на екрана
 KeepActive	KeepActive
 Keeps it in	Държи го вътре
+Keeps its size	Пази размера си
 Keeps shape	Пази форма
 Keeps step	Пази крачката
 Kept between two; between 0 and 1 when they are not given	Ограничено между две стойности; между 0 и 1, ако не са дадени
@@ -664,6 +671,7 @@ Move (V)	Преместване (V)
 Move a character, sliding along walls	Придвижване на знак с плъзгане по стените
 Move a tile layer	Преместване на слой с плочки
 Move down	Надолу
+Move the 2D view	Местене на 2D изгледа
 Move to	Премести в
 Move until something is hit	Придвижване, докато нещо бъде уцелено
 Move up	Нагоре
@@ -677,6 +685,7 @@ Multiline	Многоредов
 Mute	Заглушаване
 Name	Име
 Near	Близо
+Nearer	По-близо
 Nearest	Най-близко
 Nearest (Fastest)	Най-близко (най-бързо)
 Nearest Mipmap	Най-близко Mipmap
@@ -912,6 +921,7 @@ Scene file	Файл на сцена
 Scene inside	Сцена вътре
 Scene settings	Настройки на сцената
 Scenes to import	Сцени за импорт
+Screen	Екран
 Screen filter	Филтър на екрана
 Script	Скрипт
 Scroll Pans	Превъртането измества
@@ -947,6 +957,7 @@ Show	Покажи
 Show Active Only	Показвай само активните
 Show Always	Показвай винаги
 Show Never	Никога не показвай
+Shows more	Показва повече
 Shrinks	Свива се
 Signal	Сигнал
 Signals	Сигнали
@@ -975,6 +986,7 @@ Solids	Плътни тела
 Sound	Звук
 Sound file	Звуков файл
 Source code	Изходен код
+Space	Интервал
 SpecificBone	SpecificBone
 Speed	Скорост
 Speed ahead	Скорост напред
@@ -1098,6 +1110,7 @@ The way it faces	Накъде гледа
 The whole game goes in one file; nobody needs Orbe to play it.	Цялата игра е в един файл; никой не се нуждае от Orbe, за да я играе.
 The whole number above	Цялото число отгоре
 The whole number below	Цялото число отдолу
+The whole screen	Целият екран
 The words of a key for a number of things	Думите на ключ според броя
 The words of a key in the game's language	Думите на ключ на езика на играта
 Theme	Тема
@@ -1291,7 +1304,9 @@ animation	анимация
 bad number	неправилно число
 calls are nested too deeply	Извикванията са вложени твърде дълбоко
 cannot assign to this	не може да се присвоява на това
+click	щракване
 division by zero	Деление на нула
+drag	влачене
 expected `,` or a closing bracket	очаква се `,` или затваряща скоба
 expected an expression	очаква се израз
 expected the end of the statement	очаква се край на оператора

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 use crate::SceneError;
 use orbe_core::{Arena, Handle, Variant};
+use orbe_math::Vec2;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -75,6 +76,36 @@ impl Node {
     }
 }
 
+/// How big letters are: for the path of a font (empty when none is named) and a text, how far each
+/// character moves the pen and how tall a line is, for letters of size 1. `None` where the font
+/// is not known.
+type Measuring = dyn Fn(&str, &str) -> Option<(Vec<f32>, f32)> + Send + Sync;
+
+/// What tells how big the letters of the fonts are, so that a control is as big as its text.
+#[derive(Clone)]
+pub struct Letters(Arc<Measuring>);
+
+impl Letters {
+    /// Measures with `how`: given the path of a font, empty when none is named, and a text, how
+    /// far each character moves the pen and how tall a line is, for letters of size 1.
+    pub fn new(
+        how: impl Fn(&str, &str) -> Option<(Vec<f32>, f32)> + Send + Sync + 'static,
+    ) -> Letters {
+        Letters(Arc::new(how))
+    }
+
+    /// Whether both measure the same way.
+    pub fn same(&self, other: &Letters) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl std::fmt::Debug for Letters {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Letters")
+    }
+}
+
 /// A tree of nodes with a root. Handles stay valid until their node is removed.
 #[derive(Clone, Debug)]
 pub struct SceneTree {
@@ -82,7 +113,14 @@ pub struct SceneTree {
     root: Handle<Node>,
     /// What each text key says in the language being played; empty while editing.
     words: Arc<BTreeMap<String, String>>,
+    /// How big the screen the scene is on is.
+    screen: Vec2,
+    /// How big its letters are, once somebody who has the fonts says so.
+    letters: Option<Letters>,
 }
+
+/// The screen of a scene nobody said the screen of.
+const SCREEN: Vec2 = Vec2::new(1152.0, 648.0);
 
 impl SceneTree {
     /// A tree holding only a root node.
@@ -103,7 +141,37 @@ impl SceneTree {
             arena,
             root,
             words: Arc::default(),
+            screen: SCREEN,
+            letters: None,
         })
+    }
+
+    /// How big the screen the scene is on is: the room of the controls that hold on to its edges.
+    pub fn screen(&self) -> Vec2 {
+        self.screen
+    }
+
+    /// Says how big the screen is. One without a size is left alone.
+    pub fn set_screen(&mut self, screen: Vec2) {
+        if screen.is_finite() && screen.x > 0.0 && screen.y > 0.0 {
+            self.screen = screen;
+        }
+    }
+
+    /// Who measures the letters of the scene, if anybody does.
+    pub fn letters(&self) -> Option<&Letters> {
+        self.letters.as_ref()
+    }
+
+    /// Says who measures the letters of the scene.
+    pub fn set_letters(&mut self, letters: Option<Letters>) {
+        self.letters = letters;
+    }
+
+    /// How far each character of `text` moves the pen in the font at `path`, empty when none is
+    /// named, and how tall a line is, for letters of size 1.
+    pub fn measured(&self, path: &str, text: &str) -> Option<(Vec<f32>, f32)> {
+        (self.letters.as_ref()?.0)(path, text)
     }
 
     /// Sets what the texts of the controls say: each key and its words.

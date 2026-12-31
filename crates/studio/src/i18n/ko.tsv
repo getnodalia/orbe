@@ -71,6 +71,7 @@ Add property	속성 추가
 Add to group	그룹에 추가
 Add wheels	바퀴 추가
 Added {}	{} 추가됨
+Adds bars	띠를 넣음
 Adds how it moves	움직임 더하기
 Adds its pose	자세 더하기
 Adds light	빛을 더함
@@ -453,6 +454,7 @@ Function	함수
 Function name	함수 이름
 Functions	함수
 Functions under way	실행 중인 함수
+Further	더 멀리
 Gain	게인
 Game	게임
 Game view	게임 뷰
@@ -464,6 +466,7 @@ Glass	유리
 Glyphs (Layout Direction)	글리프 (레이아웃 방향)
 Glyphs (Left-to-Right)	글리프 (왼쪽에서 오른쪽)
 Glyphs (Right-to-Left)	글리프 (오른쪽에서 왼쪽)
+Go nearer or further	다가가거나 멀어지기
 Go to another scene	다른 씬으로 이동
 Goes by	기준 소리
 Goes into	보낼 곳
@@ -500,6 +503,7 @@ Horizontal Resize	가로 크기 조절
 Horizontal Split	가로 분할
 Host a game that others can join	다른 사람이 참가할 수 있는 게임 열기
 Hot air	뜨거운 공기
+How big the screen of the game is	게임 화면의 크기
 How far from zero	0에서 떨어진 거리
 How far one is from the other	둘 사이의 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
@@ -528,6 +532,7 @@ Immediate	즉시
 Imported {}	{} 가져옴
 In	들어옴
 In layers	속한 레이어
+In other windows	다른 창에서는
 InOut	들어옴-나감
 Index	인덱스
 Inherit	상속
@@ -549,6 +554,7 @@ It flies	나는 동안
 It goes quieter while that bus sounds.	그 버스가 울리는 동안 소리가 작아집니다.
 It never happens by itself: give it a condition or let it wait for the end.	저절로 일어나지 않습니다. 조건을 주거나 끝을 기다리게 하세요.
 Its colour	색
+Its real size	실제 크기
 Its shapes	자체 모양
 Itself	자기 자신
 Join the game of a host	호스트의 게임에 참가
@@ -567,6 +573,7 @@ Keep Width	너비 유지
 Keep the banner on screen	배너를 화면에 유지
 KeepActive	KeepActive
 Keeps it in	안에 유지
+Keeps its size	크기를 유지함
 Keeps shape	모양 유지
 Keeps step	걸음 맞추기
 Kept between two; between 0 and 1 when they are not given	두 값 사이로 제한, 지정하지 않으면 0~1
@@ -664,6 +671,7 @@ Move (V)	이동 (V)
 Move a character, sliding along walls	캐릭터를 벽을 따라 미끄러지며 이동
 Move a tile layer	타일 레이어 이동
 Move down	아래로 이동
+Move the 2D view	2D 보기 옮기기
 Move to	다음으로 이동
 Move until something is hit	무언가에 부딪힐 때까지 이동
 Move up	위로 이동
@@ -677,6 +685,7 @@ Multiline	여러 줄
 Mute	음소거
 Name	이름
 Near	가까움
+Nearer	더 가까이
 Nearest	가장 가까움
 Nearest (Fastest)	가장 가까움 (가장 빠름)
 Nearest Mipmap	가장 가까운 밉맵
@@ -912,6 +921,7 @@ Scene file	씬 파일
 Scene inside	씬 내부
 Scene settings	씬 설정
 Scenes to import	가져올 씬
+Screen	화면
 Screen filter	화면 필터
 Script	스크립트
 Scroll Pans	스크롤은 이동
@@ -947,6 +957,7 @@ Show	표시
 Show Active Only	활성 항목만 표시
 Show Always	항상 표시
 Show Never	표시 안 함
+Shows more	더 많이 보여 줌
 Shrinks	수축
 Signal	시그널
 Signals	시그널
@@ -975,6 +986,7 @@ Solids	솔리드
 Sound	소리
 Sound file	사운드 파일
 Source code	소스 코드
+Space	스페이스
 SpecificBone	SpecificBone
 Speed	속도
 Speed ahead	앞쪽 속도
@@ -1098,6 +1110,7 @@ The way it faces	향하는 방향
 The whole game goes in one file; nobody needs Orbe to play it.	게임 전체가 파일 하나에 들어갑니다. 플레이하는 데 Orbe는 필요 없습니다.
 The whole number above	위의 정수
 The whole number below	아래의 정수
+The whole screen	화면 전체
 The words of a key for a number of things	개수에 따른 키의 문구
 The words of a key in the game's language	게임 언어로 된 키의 문구
 Theme	테마
@@ -1291,7 +1304,9 @@ animation	애니메이션
 bad number	잘못된 숫자
 calls are nested too deeply	호출이 너무 깊게 중첩되었습니다
 cannot assign to this	이것에는 대입할 수 없습니다
+click	클릭
 division by zero	0으로 나누기
+drag	끌기
 expected `,` or a closing bracket	`,` 또는 닫는 괄호가 필요합니다
 expected an expression	식이 필요합니다
 expected the end of the statement	문의 끝이 필요합니다

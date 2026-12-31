@@ -71,6 +71,7 @@ Add property	Adaugă proprietate
 Add to group	Adaugă în grup
 Add wheels	Adaugă roți
 Added {}	Adăugat: {}
+Adds bars	Adaugă benzi
 Adds how it moves	Își adaugă mișcarea
 Adds its pose	Își adaugă poziția
 Adds light	Adaugă lumină
@@ -453,6 +454,7 @@ Function	Funcție
 Function name	Nume de funcție
 Functions	Funcții
 Functions under way	Funcții în curs
+Further	Mai departe
 Gain	Câștig
 Game	Joc
 Game view	Vizualizarea jocului
@@ -464,6 +466,7 @@ Glass	Sticlă
 Glyphs (Layout Direction)	Glife (direcția de așezare)
 Glyphs (Left-to-Right)	Glife (stânga-dreapta)
 Glyphs (Right-to-Left)	Glife (dreapta-stânga)
+Go nearer or further	Apropie sau depărtează
 Go to another scene	Mergi la altă scenă
 Goes by	Se ia după
 Goes into	Intră în
@@ -500,6 +503,7 @@ Horizontal Resize	Redimensionare orizontală
 Horizontal Split	Divizare orizontală
 Host a game that others can join	Găzduiește un joc la care se pot alătura alții
 Hot air	Aer fierbinte
+How big the screen of the game is	Cât de mare este ecranul jocului
 How far from zero	Cât de departe e de zero
 How far one is from the other	Cât de departe e unul de celălalt
 How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
@@ -528,6 +532,7 @@ Immediate	Imediat
 Imported {}	Importat: {}
 In	În
 In layers	În straturile
+In other windows	În alte ferestre
 InOut	InOut
 Index	Index
 Inherit	Moștenește
@@ -549,6 +554,7 @@ It flies	Zboară
 It goes quieter while that bus sounds.	Se aude mai încet cât timp sună acea magistrală.
 It never happens by itself: give it a condition or let it wait for the end.	Nu se întâmplă niciodată singur: dă-i o condiție sau lasă-l să aștepte sfârșitul.
 Its colour	Culoarea lui
+Its real size	Mărimea reală
 Its shapes	Formele sale
 Itself	Sine însuși
 Join the game of a host	Alătură-te jocului unei gazde
@@ -567,6 +573,7 @@ Keep Width	Păstrează lățimea
 Keep the banner on screen	Păstrează bannerul pe ecran
 KeepActive	KeepActive
 Keeps it in	Ține înăuntru
+Keeps its size	Își păstrează mărimea
 Keeps shape	Păstrează forma
 Keeps step	Ține pasul
 Kept between two; between 0 and 1 when they are not given	Ținut între două limite; între 0 și 1 când nu sunt date
@@ -664,6 +671,7 @@ Move (V)	Mută (V)
 Move a character, sliding along walls	Mută un personaj, alunecând pe lângă pereți
 Move a tile layer	Mută un strat de dale
 Move down	Mută în jos
+Move the 2D view	Mută vederea 2D
 Move to	Mută la
 Move until something is hit	Mută până când lovește ceva
 Move up	Mută în sus
@@ -677,6 +685,7 @@ Multiline	Multirând
 Mute	Fără sunet
 Name	Nume
 Near	Aproape
+Nearer	Mai aproape
 Nearest	Cel mai apropiat
 Nearest (Fastest)	Cel mai apropiat (cel mai rapid)
 Nearest Mipmap	Mipmap apropiat
@@ -912,6 +921,7 @@ Scene file	Fișier de scenă
 Scene inside	Scenă în interior
 Scene settings	Setările scenei
 Scenes to import	Scene de importat
+Screen	Ecran
 Screen filter	Filtru de ecran
 Script	Script
 Scroll Pans	Derularea mută vizualizarea
@@ -947,6 +957,7 @@ Show	Arată
 Show Active Only	Arată doar cele active
 Show Always	Arată întotdeauna
 Show Never	Nu arăta niciodată
+Shows more	Arată mai mult
 Shrinks	Se strânge
 Signal	Semnal
 Signals	Semnale
@@ -975,6 +986,7 @@ Solids	Solide
 Sound	Sunet
 Sound file	Fișier audio
 Source code	Cod sursă
+Space	Spațiu
 SpecificBone	SpecificBone
 Speed	Viteză
 Speed ahead	Viteză înainte
@@ -1098,6 +1110,7 @@ The way it faces	Încotro este îndreptat
 The whole game goes in one file; nobody needs Orbe to play it.	Tot jocul stă într-un fișier; nimeni nu are nevoie de Orbe ca să-l joace.
 The whole number above	Numărul întreg de deasupra
 The whole number below	Numărul întreg de dedesubt
+The whole screen	Tot ecranul
 The words of a key for a number of things	Cuvintele unei chei pentru un număr
 The words of a key in the game's language	Cuvintele unei chei în limba jocului
 Theme	Temă
@@ -1291,7 +1304,9 @@ animation	animație
 bad number	număr greșit
 calls are nested too deeply	Apelurile sunt imbricate prea adânc
 cannot assign to this	nu se poate atribui aici
+click	clic
 division by zero	Împărțire la zero
+drag	trage
 expected `,` or a closing bracket	se aștepta `,` sau o paranteză de închidere
 expected an expression	se aștepta o expresie
 expected the end of the statement	se aștepta sfârșitul instrucțiunii

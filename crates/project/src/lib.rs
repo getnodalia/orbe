@@ -10,6 +10,11 @@
 //! icon = "res://icon.png"
 //! translations = "res://text.csv"  # or "res://es.po, res://fr.po"
 //!
+//! [screen]
+//! width = 1152
+//! height = 648
+//! grows = expand  # or fit, or free
+//!
 //! [buses]
 //! Music = 0.8; echo 0.3 0.4 0.5; compressor -30 8 10 400 0 by Voices
 //! Voices = 1; into Game
@@ -23,11 +28,16 @@
 //! ```
 //!
 //! The folder holding the file is what `res://` means. `name`, `main_scene` and `deadzone` are
-//! optional; `[autoload]` lists scenes kept in the game whatever scene is
+//! optional; `[screen]` is the size the game is made for and what it does in a window of another
+//! size ([`Grows`]); `[autoload]` lists scenes kept in the game whatever scene is
 //! showing, each under its name; `[buses]` lists the sound buses as [`orbe_audio::Bus::to_text`]
 //! writes them; `[input]` lists each action with the inputs that trigger it, written as
 //! [`orbe_input::Input::to_text`] does. Blank lines and lines starting with `#` are ignored.
 //! Nothing here panics: a bad file is a [`ProjectError`] naming the line.
+
+mod screen;
+
+pub use screen::{Fitted, Grows, Screen, SCREEN_SIDES};
 
 use orbe_audio::Bus;
 use orbe_core::{ResPath, Scheme, Variant};
@@ -126,6 +136,8 @@ pub struct Project {
     pub icon: Option<String>,
     /// The sound buses as a game starts with them (`[buses]`).
     pub buses: Vec<Bus>,
+    /// The screen the game is made for (`[screen]`).
+    pub screen: Screen,
 }
 
 /// Whether `name` can name an action: letters, digits, `_`, `.`, `-` and `/`, up to
@@ -171,6 +183,7 @@ impl Default for Project {
             translations: None,
             icon: None,
             buses: Vec::new(),
+            screen: Screen::default(),
         }
     }
 }
@@ -218,6 +231,7 @@ impl Project {
                 out.push_str(&format!("{} = {}\n", bus.name, bus.to_text()));
             }
         }
+        out.push_str(&self.screen.to_text());
         out.push_str("\n[input]\n");
         for action in self.input.actions() {
             let inputs: Vec<String> = self
@@ -260,6 +274,7 @@ impl Project {
             translations: None,
             icon: None,
             buses: Vec::new(),
+            screen: Screen::unsaid(),
         };
         for (global, path) in autoload {
             add_autoload(&mut project.autoload, global.trim(), path.trim())
@@ -314,6 +329,13 @@ impl Project {
         Ok(())
     }
 
+    /// Sets the screen the game is made for.
+    pub fn set_screen(&mut self, screen: Screen) -> Result<(), ProjectError> {
+        screen.check().map_err(|m| err(0, m))?;
+        self.screen = screen;
+        Ok(())
+    }
+
     /// Reads a project from `project.orb` text.
     pub fn from_text(text: &str) -> Result<Project, ProjectError> {
         if text.len() > MAX_FILE_BYTES {
@@ -350,15 +372,18 @@ impl Project {
             translations: None,
             icon: None,
             buses: Vec::new(),
+            screen: Screen::unsaid(),
         };
         let mut in_input = false;
         let mut in_autoload = false;
         let mut in_buses = false;
+        let mut in_screen = false;
         for (ln, line) in lines {
-            if matches!(line, "[input]" | "[autoload]" | "[buses]") {
+            if matches!(line, "[input]" | "[autoload]" | "[buses]" | "[screen]") {
                 in_input = line == "[input]";
                 in_autoload = line == "[autoload]";
                 in_buses = line == "[buses]";
+                in_screen = line == "[screen]";
                 continue;
             }
             if line.starts_with('[') {
@@ -376,6 +401,10 @@ impl Project {
             if in_buses {
                 let bus = Bus::parse(key, value).map_err(|m| err(ln, m))?;
                 add_bus(&mut project.buses, bus).map_err(|m| err(ln, m))?;
+                continue;
+            }
+            if in_screen {
+                project.screen.read(key, value).map_err(|m| err(ln, m))?;
                 continue;
             }
             if in_input {

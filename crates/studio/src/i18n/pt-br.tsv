@@ -71,6 +71,7 @@ Add property	Adicionar propriedade
 Add to group	Adicionar ao grupo
 Add wheels	Adicionar rodas
 Added {}	{} adicionado
+Adds bars	Adiciona faixas
 Adds how it moves	Soma seu movimento
 Adds its pose	Soma sua pose
 Adds light	Soma luz
@@ -453,6 +454,7 @@ Function	Função
 Function name	Nome da função
 Functions	Funções
 Functions under way	Funções em andamento
+Further	Mais longe
 Gain	Ganho
 Game	Jogo
 Game view	Visualização do jogo
@@ -464,6 +466,7 @@ Glass	Vidro
 Glyphs (Layout Direction)	Glifos (direção do layout)
 Glyphs (Left-to-Right)	Glifos (da esquerda para a direita)
 Glyphs (Right-to-Left)	Glifos (da direita para a esquerda)
+Go nearer or further	Aproximar ou afastar
 Go to another scene	Ir para outra cena
 Goes by	Guia-se por
 Goes into	Entra em
@@ -500,6 +503,7 @@ Horizontal Resize	Redimensionar horizontalmente
 Horizontal Split	Divisão horizontal
 Host a game that others can join	Hospedar um jogo em que outros podem entrar
 Hot air	Ar quente
+How big the screen of the game is	O tamanho da tela do jogo
 How far from zero	A distância até zero
 How far one is from the other	A distância de um ao outro
 How far the nearest of some strewn points is, from 0 to 1	A distância até o mais próximo de alguns pontos espalhados, de 0 a 1
@@ -528,6 +532,7 @@ Immediate	Imediato
 Imported {}	{} importado
 In	Entrada
 In layers	Nas camadas
+In other windows	Em outras janelas
 InOut	Entrada-saída
 Index	Índice
 Inherit	Herdar
@@ -549,6 +554,7 @@ It flies	Voa
 It goes quieter while that bus sounds.	Ele abaixa enquanto aquele barramento soa.
 It never happens by itself: give it a condition or let it wait for the end.	Nunca acontece sozinho: dê uma condição ou faça esperar o fim.
 Its colour	A sua cor
+Its real size	O tamanho real
 Its shapes	Suas formas
 Itself	Si mesmo
 Join the game of a host	Entrar no jogo de um anfitrião
@@ -567,6 +573,7 @@ Keep Width	Manter largura
 Keep the banner on screen	Manter o banner na tela
 KeepActive	KeepActive
 Keeps it in	Mantém dentro
+Keeps its size	Mantém o tamanho
 Keeps shape	Mantém a forma
 Keeps step	Mantém o passo
 Kept between two; between 0 and 1 when they are not given	Mantido entre dois limites; entre 0 e 1 quando não são dados
@@ -664,6 +671,7 @@ Move (V)	Mover (V)
 Move a character, sliding along walls	Mover um personagem deslizando pelas paredes
 Move a tile layer	Mover uma camada de tiles
 Move down	Mover para baixo
+Move the 2D view	Mover a vista 2D
 Move to	Mover para
 Move until something is hit	Mover até algo ser atingido
 Move up	Mover para cima
@@ -677,6 +685,7 @@ Multiline	Multilinha
 Mute	Silenciar
 Name	Nome
 Near	Próximo
+Nearer	Mais perto
 Nearest	Mais próximo
 Nearest (Fastest)	Mais próximo (mais rápido)
 Nearest Mipmap	Mipmap mais próximo
@@ -912,6 +921,7 @@ Scene file	Arquivo de cena
 Scene inside	Cena dentro
 Scene settings	Configurações da cena
 Scenes to import	Cenas a importar
+Screen	Tela
 Screen filter	Filtro de tela
 Script	Script
 Scroll Pans	Rolagem move
@@ -947,6 +957,7 @@ Show	Mostrar
 Show Active Only	Mostrar somente ativos
 Show Always	Sempre mostrar
 Show Never	Nunca mostrar
+Shows more	Mostra mais
 Shrinks	Encolhe
 Signal	Sinal
 Signals	Sinais
@@ -975,6 +986,7 @@ Solids	Sólidos
 Sound	Som
 Sound file	Arquivo de som
 Source code	Código-fonte
+Space	Espaço
 SpecificBone	SpecificBone
 Speed	Velocidade
 Speed ahead	Velocidade para a frente
@@ -1098,6 +1110,7 @@ The way it faces	Para onde está virado
 The whole game goes in one file; nobody needs Orbe to play it.	O jogo inteiro vai em um arquivo; ninguém precisa do Orbe para jogar.
 The whole number above	O número inteiro acima
 The whole number below	O número inteiro abaixo
+The whole screen	A tela inteira
 The words of a key for a number of things	O texto de uma chave para uma quantidade
 The words of a key in the game's language	As palavras de uma chave no idioma do jogo
 Theme	Tema
@@ -1291,7 +1304,9 @@ animation	animação
 bad number	número inválido
 calls are nested too deeply	As chamadas estão aninhadas demais
 cannot assign to this	não é possível atribuir a isto
+click	clique
 division by zero	Divisão por zero
+drag	arrastar
 expected `,` or a closing bracket	esperado `,` ou um colchete de fechamento
 expected an expression	esperada uma expressão
 expected the end of the statement	esperado o fim da instrução

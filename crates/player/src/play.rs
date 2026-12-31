@@ -209,6 +209,19 @@ impl Running {
     }
 
     fn frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let size = ui.available_size();
+        let fitted = self.content.project.screen.fitted(size.x, size.y);
+        // A window without an end is drawn with fewer units, each a little bigger.
+        let units = fitted.size.0.max(fitted.size.1) as f32;
+        let most = match self.content.project.screen.grows {
+            orbe_project::Grows::Free => MAX_SIDE as f32,
+            _ => MAX_DIMENSION as f32,
+        };
+        let less = (most / units.max(1.0)).min(1.0);
+        let own = |side: u32| ((side as f32 * less) as u32).clamp(1, MAX_DIMENSION);
+        let (w, h) = (own(fitted.size.0), own(fitted.size.1));
+        self.game.set_screen(Vec2::new(w as f32, h as f32));
+        self.game.set_letters(self.content.textures.letters());
         // Before the buttons, so that a click lands where it was made.
         let pointer = ctx.input(|i| i.pointer.latest_pos());
         if let (Some(shown), Some(pos)) = (&self.shown, pointer) {
@@ -300,14 +313,10 @@ impl Running {
         for link in self.game.take_links() {
             ui.ctx().open_url(egui::OpenUrl::new_tab(link));
         }
-        let size = ui.available_size();
-        let scale = (MAX_SIDE as f32 / size.x.max(size.y).max(1.0)).min(1.0);
-        let w = ((size.x * scale) as u32).clamp(1, MAX_DIMENSION);
-        let h = ((size.y * scale) as u32).clamp(1, MAX_DIMENSION);
         // A card draws every pixel of the screen; the processor draws only the game's own.
         let long = w.max(h) as f32;
         let density = if self.screen.device().is_some() {
-            let real = size.x.max(size.y) * ctx.pixels_per_point();
+            let real = fitted.shown.0.max(fitted.shown.1) * ctx.pixels_per_point();
             let whole = (real.min(FINEST) / long).max(1.0);
             if is_space(self.game.tree()) {
                 let grain = self.pace.grain();
@@ -344,9 +353,14 @@ impl Running {
             .frame(egui::Frame::NONE.fill(egui::Color32::BLACK))
             .show(ui, |ui| {
                 if let Some(texture) = self.screen.picture() {
-                    let response = ui.add(
+                    let shown = egui::Rect::from_min_size(
+                        ui.max_rect().min + egui::vec2(fitted.corner.0, fitted.corner.1),
+                        egui::vec2(fitted.shown.0, fitted.shown.1),
+                    );
+                    let response = ui.put(
+                        shown,
                         egui::Image::new(texture)
-                            .fit_to_exact_size(size)
+                            .fit_to_exact_size(shown.size())
                             .sense(egui::Sense::hover()),
                     );
                     if let Some(error) = &self.last_error {
@@ -361,7 +375,7 @@ impl Running {
                     }
                     self.shown = Some(orbe_render::Shown {
                         corner: Vec2::new(response.rect.min.x, response.rect.min.y),
-                        scale,
+                        scale: w as f32 / fitted.shown.0.max(1.0),
                         camera,
                         size: (w, h),
                     });

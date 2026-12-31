@@ -3,7 +3,7 @@
 
 use egui::Context;
 use orbe_gpu::{Renderer, Subject};
-use orbe_math::Color;
+use orbe_math::{Color, Vec2};
 use orbe_render::{build_draw_list_with, Textures, MAX_DIMENSION};
 use orbe_render3d::{Models, Probes, When};
 use orbe_scene::SceneTree;
@@ -16,13 +16,32 @@ const MAX_SIDE: u32 = 2048;
 
 /// What a picture was drawn for: the scene's revision, the images' generation, the size and the
 /// clear colour with the density.
-pub type Key = (u64, u64, u32, u32, [u32; 5], Option<(u64, bool, bool)>);
+pub type Key = (u64, u64, u32, u32, [u32; 5], Taken);
+
+/// What a picture is taken of: a part of a plane, or space through a camera.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Taken {
+    Plane(Option<Placed>),
+    Space(u64, bool, bool),
+}
+
+/// Where the screen of a game is in a picture that shows the world around it too.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Placed {
+    /// The screen's width and height.
+    pub size: (u32, u32),
+    /// How much larger it is shown.
+    pub scale: f32,
+    /// Where it starts.
+    pub corner: (f32, f32),
+}
 
 /// How a scene is looked at.
 #[derive(Clone, Copy)]
 pub enum View<'a> {
-    /// On a plane, through the scene's own 2D camera.
-    Flat,
+    /// On a plane, through the scene's own 2D camera: the picture is what the game shows, or has
+    /// its screen in it.
+    Flat(Option<Placed>),
     /// In space, through the scene's 3D camera, or through `orbit` when `free` is set or the scene
     /// has none.
     Space {
@@ -57,6 +76,15 @@ pub struct Viewport {
     screen: Screen,
     drawn: Option<Key>,
     probes: Probes,
+}
+
+/// How fine letters are drawn when they are seen `scale` times larger: in few steps, so that they
+/// are not drawn anew at each moment of going nearer.
+fn letters(scale: f32) -> f32 {
+    if scale == 1.0 {
+        return scale;
+    }
+    ((scale.log2() * 2.0).ceil() / 2.0).exp2()
 }
 
 impl Default for Viewport {
@@ -114,10 +142,10 @@ impl Viewport {
                 density.to_bits(),
             ],
             match view {
-                View::Flat => None,
+                View::Flat(placed) => Taken::Plane(placed),
                 View::Space {
                     orbit, free, over, ..
-                } => Some((orbit.stamp(), free, over)),
+                } => Taken::Space(orbit.stamp(), free, over),
             },
         );
         // What the probes saw since the last picture is worth another one.
@@ -127,14 +155,32 @@ impl Viewport {
         if self.drawn != Some(key) {
             let list = || {
                 let mut textures = textures.clone();
-                textures.set_density(density);
-                let mut list =
-                    build_draw_list_with(tree, &textures).magnified(width, height, density);
+                let placed = match view {
+                    View::Flat(placed) => placed,
+                    View::Space { .. } => None,
+                };
+                let mut list = match placed {
+                    Some(at) => {
+                        let scale = at.scale * density;
+                        let corner = Vec2::new(at.corner.0 * density, at.corner.1 * density);
+                        textures.set_density(letters(scale));
+                        build_draw_list_with(tree, &textures).placed(
+                            at.size,
+                            scale,
+                            corner,
+                            (across, down),
+                        )
+                    }
+                    None => {
+                        textures.set_density(density);
+                        build_draw_list_with(tree, &textures).magnified(width, height, density)
+                    }
+                };
                 list.time = time;
                 list
             };
             let drawn = match view {
-                View::Flat => {
+                View::Flat(_) => {
                     let list = list();
                     let what = Subject::Flat(&list);
                     self.screen.draw(ctx, what, across, down, clear)

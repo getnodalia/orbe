@@ -9,7 +9,8 @@ use crate::raster::{RenderError, MAX_DIMENSION, MAX_PIXELS};
 use skrifa::instance::{LocationRef, Size};
 use skrifa::outline::{DrawSettings, OutlinePen};
 use skrifa::{FontRef, MetadataProvider};
-use std::sync::Arc;
+use std::collections::{BTreeSet, HashMap};
+use std::sync::{Arc, Mutex, PoisonError};
 
 /// Largest font file that is accepted, in bytes.
 pub const MAX_FONT_BYTES: usize = 64 * 1024 * 1024;
@@ -21,7 +22,12 @@ pub const MAX_FONT_PIXELS: f32 = 1024.0;
 #[derive(Clone, Debug)]
 pub struct Font {
     data: Arc<Vec<u8>>,
+    /// The letters measured so far and how tall a line is, for letters of size 1.
+    known: Arc<Mutex<(HashMap<char, f32>, f32)>>,
 }
+
+/// Most letters a font remembers the width of.
+const MAX_KNOWN: usize = 20_000;
 
 /// Coverage of a block of text: one byte per pixel, rows from the top, `255` fully covered.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,7 +53,34 @@ impl Font {
         }
         Ok(Font {
             data: Arc::new(bytes),
+            known: Arc::default(),
         })
+    }
+
+    /// How far the pen moves after each of `text`'s characters and how tall a line is, for letters
+    /// of size 1. What was measured once is remembered.
+    pub(crate) fn letters(&self, text: &str) -> Option<(Vec<f32>, f32)> {
+        const AT: f32 = 1000.0;
+        let mut known = self.known.lock().unwrap_or_else(PoisonError::into_inner);
+        let new: BTreeSet<char> = text.chars().filter(|c| !known.0.contains_key(c)).collect();
+        if !new.is_empty() || known.1 == 0.0 {
+            if known.0.len() > MAX_KNOWN {
+                known.0.clear();
+            }
+            let new: Vec<char> = new.into_iter().collect();
+            for some in new.chunks(crate::MAX_LABEL_CHARS) {
+                let some: String = some.iter().collect();
+                let (widths, line) = self.metrics(&some, AT)?;
+                known.0.extend(widths.into_iter().map(|(c, w)| (c, w / AT)));
+                known.1 = line / AT;
+            }
+        }
+        if known.1 == 0.0 {
+            known.1 = self.metrics("", AT)?.1 / AT;
+        }
+        let all = &known.0;
+        let widths = text.chars().map(|c| all.get(&c).copied().unwrap_or(0.75));
+        Some((widths.collect(), known.1))
     }
 
     /// How far the pen moves after each of `text`'s characters and from line to line, at `px`

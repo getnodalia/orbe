@@ -619,6 +619,41 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_is_placed_in_a_larger_one_with_the_world_around_it() {
+        let mut list = DrawList::default();
+        list.items.push(rect_item(-4.0, 3.0, 9.0, 4.0, WHITE));
+        let mut pinned = rect_item(10.0, 1.0, 3.0, 9.0, WHITE);
+        pinned.fixed = true;
+        list.items.push(pinned);
+        // The last camera is held back by its limits: where it looks counts, not its centre.
+        let held = crate::Camera {
+            low: Vec2::new(0.0, 0.0),
+            ..crate::Camera::new(Vec2::new(-90.0, 8.0), Vec2::ONE)
+        };
+        for camera in [
+            None,
+            Some(crate::Camera::new(Vec2::new(6.0, 8.0), Vec2::ONE)),
+            Some(held),
+        ] {
+            list.camera = camera;
+            let small = render(&list, 20, 16, BLACK).unwrap();
+            let placed = list
+                .clone()
+                .placed((20, 16), 2.0, Vec2::new(12.0, 6.0), (70, 50));
+            let large = render(&placed, 70, 50, BLACK).unwrap();
+            for y in 0..32 {
+                for x in 0..40 {
+                    let there = large.pixel(x + 12, y + 6);
+                    assert_eq!(there, small.pixel(x / 2, y / 2), "{x} {y}");
+                }
+            }
+            if camera.is_none() {
+                assert_eq!(large.pixel(5, 14), Some([255; 4]), "left of the image");
+            }
+        }
+    }
+
+    #[test]
     fn rejects_bad_sizes() {
         let l = DrawList::default();
         assert_eq!(render(&l, 0, 4, BLACK), Err(RenderError::EmptyImage));

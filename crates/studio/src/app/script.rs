@@ -86,6 +86,7 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "A direction from four actions",
     ),
     ("mouse()", "Where the pointer is"),
+    ("screen_size()", "How big the screen of the game is"),
     ("move_and_slide()", "Move a character, sliding along walls"),
     ("move_and_collide(by)", "Move until something is hit"),
     ("is_on_floor()", "Whether a character stands on the floor"),

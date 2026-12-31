@@ -71,6 +71,7 @@ Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
 Add wheels	Thêm bánh xe
 Added {}	Đã thêm {}
+Adds bars	Thêm dải đen
 Adds how it moves	Cộng thêm chuyển động
 Adds its pose	Cộng thêm tư thế
 Adds light	Thêm ánh sáng
@@ -453,6 +454,7 @@ Function	Hàm
 Function name	Tên hàm
 Functions	Các hàm
 Functions under way	Các hàm đang chạy
+Further	Xa hơn
 Gain	Khuếch đại
 Game	Trò chơi
 Game view	Chế độ xem trò chơi
@@ -464,6 +466,7 @@ Glass	Kính
 Glyphs (Layout Direction)	Glyph (hướng bố cục)
 Glyphs (Left-to-Right)	Glyph (trái sang phải)
 Glyphs (Right-to-Left)	Glyph (phải sang trái)
+Go nearer or further	Lại gần hoặc ra xa
 Go to another scene	Chuyển sang cảnh khác
 Goes by	Dựa theo
 Goes into	Đi vào
@@ -500,6 +503,7 @@ Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
 Hot air	Khí nóng
+How big the screen of the game is	Màn hình trò chơi lớn bao nhiêu
 How far from zero	Cách số không bao xa
 How far one is from the other	Khoảng cách giữa hai điểm
 How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
@@ -528,6 +532,7 @@ Immediate	Ngay lập tức
 Imported {}	Đã nhập {}
 In	Vào trong
 In layers	Trong các lớp
+In other windows	Trong cửa sổ khác
 InOut	InOut
 Index	Chỉ mục
 Inherit	Kế thừa
@@ -549,6 +554,7 @@ It flies	Nó bay
 It goes quieter while that bus sounds.	Nó nhỏ đi khi bus kia đang phát.
 It never happens by itself: give it a condition or let it wait for the end.	Nó không bao giờ tự xảy ra: hãy thêm điều kiện hoặc để nó chờ đến cuối.
 Its colour	Màu của nó
+Its real size	Cỡ thật
 Its shapes	Các hình của nó
 Itself	Chính nó
 Join the game of a host	Tham gia ván của một chủ phòng
@@ -567,6 +573,7 @@ Keep Width	Giữ chiều rộng
 Keep the banner on screen	Giữ biểu ngữ trên màn hình
 KeepActive	KeepActive
 Keeps it in	Giữ bên trong
+Keeps its size	Giữ nguyên cỡ
 Keeps shape	Giữ hình
 Keeps step	Giữ nhịp bước
 Kept between two; between 0 and 1 when they are not given	Giữ giữa hai giới hạn; giữa 0 và 1 khi không cho
@@ -664,6 +671,7 @@ Move (V)	Di chuyển (V)
 Move a character, sliding along walls	Di chuyển nhân vật, trượt dọc theo tường
 Move a tile layer	Di chuyển một lớp ô
 Move down	Chuyển xuống
+Move the 2D view	Di chuyển khung nhìn 2D
 Move to	Di chuyển đến
 Move until something is hit	Di chuyển cho đến khi va vào thứ gì đó
 Move up	Chuyển lên
@@ -677,6 +685,7 @@ Multiline	Nhiều dòng
 Mute	Tắt tiếng
 Name	Tên
 Near	Gần
+Nearer	Gần hơn
 Nearest	Gần nhất
 Nearest (Fastest)	Gần nhất (Nhanh nhất)
 Nearest Mipmap	Mipmap gần nhất
@@ -912,6 +921,7 @@ Scene file	Tệp cảnh
 Scene inside	Cảnh bên trong
 Scene settings	Cài đặt cảnh
 Scenes to import	Cảnh cần nhập
+Screen	Màn hình
 Screen filter	Bộ lọc màn hình
 Script	Script
 Scroll Pans	Cuộn để di chuyển khung nhìn
@@ -947,6 +957,7 @@ Show	Hiển thị
 Show Active Only	Chỉ hiển thị những cái đang hoạt động
 Show Always	Luôn hiển thị
 Show Never	Không bao giờ hiển thị
+Shows more	Hiện nhiều hơn
 Shrinks	Co lại
 Signal	Tín hiệu
 Signals	Các tín hiệu
@@ -975,6 +986,7 @@ Solids	Các vật thể đặc
 Sound	Âm thanh
 Sound file	Tệp âm thanh
 Source code	Mã nguồn
+Space	Phím cách
 SpecificBone	SpecificBone
 Speed	Tốc độ
 Speed ahead	Tốc độ về phía trước
@@ -1098,6 +1110,7 @@ The way it faces	Hướng của nó
 The whole game goes in one file; nobody needs Orbe to play it.	Cả trò chơi nằm trong một tệp; không ai cần Orbe để chơi.
 The whole number above	Số nguyên ở trên
 The whole number below	Số nguyên ở dưới
+The whole screen	Toàn bộ màn hình
 The words of a key for a number of things	Lời của một khóa theo số lượng
 The words of a key in the game's language	Lời của một khóa theo ngôn ngữ trò chơi
 Theme	Chủ đề
@@ -1291,7 +1304,9 @@ animation	hoạt ảnh
 bad number	số không hợp lệ
 calls are nested too deeply	Các lời gọi lồng nhau quá sâu
 cannot assign to this	không thể gán vào đây
+click	nhấp
 division by zero	Chia cho không
+drag	kéo
 expected `,` or a closing bracket	mong đợi `,` hoặc dấu ngoặc đóng
 expected an expression	mong đợi một biểu thức
 expected the end of the statement	mong đợi kết thúc câu lệnh

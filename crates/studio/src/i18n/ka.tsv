@@ -71,6 +71,7 @@ Add property	თვისების დამატება
 Add to group	ჯგუფში დამატება
 Add wheels	თვლების დამატება
 Added {}	დამატებულია {}
+Adds bars	ამატებს ზოლებს
 Adds how it moves	უმატებს თავის მოძრაობას
 Adds its pose	უმატებს თავის პოზას
 Adds light	სინათლის დამატება
@@ -453,6 +454,7 @@ Function	ფუნქცია
 Function name	ფუნქციის სახელი
 Functions	ფუნქციები
 Functions under way	მიმდინარე ფუნქციები
+Further	უფრო შორს
 Gain	გაძლიერება
 Game	თამაში
 Game view	თამაშის ხედი
@@ -464,6 +466,7 @@ Glass	მინა
 Glyphs (Layout Direction)	გლიფები (განლაგების მიმართულება)
 Glyphs (Left-to-Right)	გლიფები (მარცხნიდან მარჯვნივ)
 Glyphs (Right-to-Left)	გლიფები (მარჯვნიდან მარცხნივ)
+Go nearer or further	მიახლოება ან დაშორება
 Go to another scene	სხვა სცენაზე გადასვლა
 Goes by	მიჰყვება
 Goes into	შედის
@@ -500,6 +503,7 @@ Horizontal Resize	ჰორიზონტალური ზომის შე
 Horizontal Split	ჰორიზონტალური გაყოფა
 Host a game that others can join	გახსენი თამაში, რომელსაც სხვები შეუერთდებიან
 Hot air	ცხელი ჰაერი
+How big the screen of the game is	რამხელაა თამაშის ეკრანი
 How far from zero	რამდენად შორსაა ნულიდან
 How far one is from the other	რამდენად შორსაა ერთი მეორისგან
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
@@ -528,6 +532,7 @@ Immediate	უშუალო
 Imported {}	იმპორტირებულია {}
 In	შესვლა
 In layers	ფენებში
+In other windows	სხვა ფანჯრებში
 InOut	შესვლა-გასვლა
 Index	ინდექსი
 Inherit	მემკვიდრეობა
@@ -549,6 +554,7 @@ It flies	დაფრინავს
 It goes quieter while that bus sounds.	ის წყნარდება, სანამ ის სალტე ჟღერს.
 It never happens by itself: give it a condition or let it wait for the end.	თავისით არასდროს ხდება: მიეცით პირობა ან დაელოდოს დასასრულს.
 Its colour	მისი ფერი
+Its real size	ნამდვილი ზომა
 Its shapes	მისი ფორმები
 Itself	თავისით
 Join the game of a host	შეუერთდი მასპინძლის თამაშს
@@ -567,6 +573,7 @@ Keep Width	სიგანის შენარჩუნება
 Keep the banner on screen	ბანერის ეკრანზე შენარჩუნება
 KeepActive	KeepActive
 Keeps it in	შიგნით ტოვებს
+Keeps its size	ინარჩუნებს ზომას
 Keeps shape	ფორმას ინახავს
 Keeps step	ნაბიჯს ინარჩუნებს
 Kept between two; between 0 and 1 when they are not given	ორ ზღვარს შორის; თუ არ არის მითითებული, 0-სა და 1-ს შორის
@@ -664,6 +671,7 @@ Move (V)	გადაადგილება (V)
 Move a character, sliding along walls	პერსონაჟის გადაადგილება, კედლების გასწვრივ სრიალით
 Move a tile layer	ტაილების ფენის გადაადგილება
 Move down	ქვემოთ
+Move the 2D view	2D ხედის გადაადგილება
 Move to	გადაადგილება ადგილზე
 Move until something is hit	გადაადგილება, სანამ რამეს არ შეეჯახება
 Move up	ზემოთ
@@ -677,6 +685,7 @@ Multiline	მრავალხაზიანი
 Mute	დადუმება
 Name	სახელი
 Near	ახლო
+Nearer	უფრო ახლოს
 Nearest	უახლოესი
 Nearest (Fastest)	უახლოესი (ყველაზე სწრაფი)
 Nearest Mipmap	უახლოესი მიპმაპი
@@ -912,6 +921,7 @@ Scene file	სცენის ფაილი
 Scene inside	სცენა შიგნით
 Scene settings	სცენის პარამეტრები
 Scenes to import	სასაიმპორტო სცენები
+Screen	ეკრანი
 Screen filter	ეკრანის ფილტრი
 Script	სკრიპტი
 Scroll Pans	გადახვევა აადგილებს
@@ -947,6 +957,7 @@ Show	ჩვენება
 Show Active Only	მხოლოდ აქტიურის ჩვენება
 Show Always	ყოველთვის ჩვენება
 Show Never	არასდროს ჩვენება
+Shows more	აჩვენებს მეტს
 Shrinks	იკუმშება
 Signal	სიგნალი
 Signals	სიგნალები
@@ -975,6 +986,7 @@ Solids	მყარი სხეულები
 Sound	ხმა
 Sound file	ხმის ფაილი
 Source code	საწყისი კოდი
+Space	ჰარი
 SpecificBone	SpecificBone
 Speed	სიჩქარე
 Speed ahead	სიჩქარე წინ
@@ -1098,6 +1110,7 @@ The way it faces	საით იყურება
 The whole game goes in one file; nobody needs Orbe to play it.	მთელი თამაში ერთ ფაილშია; სათამაშოდ Orbe არავის სჭირდება.
 The whole number above	ზედა მთელი რიცხვი
 The whole number below	ქვედა მთელი რიცხვი
+The whole screen	მთელი ეკრანი
 The words of a key for a number of things	გასაღების სიტყვები რაოდენობის მიხედვით
 The words of a key in the game's language	გასაღების ტექსტი თამაშის ენაზე
 Theme	თემა
@@ -1291,7 +1304,9 @@ animation	ანიმაცია
 bad number	არასწორი რიცხვი
 calls are nested too deeply	გამოძახებები ძალიან ღრმადაა ჩადგმული
 cannot assign to this	აქ მინიჭება შეუძლებელია
+click	დაწკაპუნება
 division by zero	ნულზე გაყოფა
+drag	გადათრევა
 expected `,` or a closing bracket	მოსალოდნელია `,` ან დახურვის ფრჩხილი
 expected an expression	მოსალოდნელია გამოსახულება
 expected the end of the statement	მოსალოდნელია გამოსახულების დასასრული

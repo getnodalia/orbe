@@ -71,6 +71,7 @@ Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
 Add wheels	Přidat kola
 Added {}	Přidáno: {}
+Adds bars	Přidá pruhy
 Adds how it moves	Přidá svůj pohyb
 Adds its pose	Přidá svou pózu
 Adds light	Přidává světlo
@@ -453,6 +454,7 @@ Function	Funkce
 Function name	Název funkce
 Functions	Funkce
 Functions under way	Probíhající funkce
+Further	Dál
 Gain	Zesílení
 Game	Hra
 Game view	Zobrazení hry
@@ -464,6 +466,7 @@ Glass	Sklo
 Glyphs (Layout Direction)	Glyfy (směr rozvržení)
 Glyphs (Left-to-Right)	Glyfy (zleva doprava)
 Glyphs (Right-to-Left)	Glyfy (zprava doleva)
+Go nearer or further	Přiblížit nebo oddálit
 Go to another scene	Přejít na jinou scénu
 Goes by	Řídí se
 Goes into	Vede do
@@ -500,6 +503,7 @@ Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
 Hot air	Horký vzduch
+How big the screen of the game is	Jak velká je obrazovka hry
 How far from zero	Jak daleko od nuly
 How far one is from the other	Jak daleko je jeden od druhého
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
@@ -528,6 +532,7 @@ Immediate	Okamžité
 Imported {}	Importováno: {}
 In	Dovnitř
 In layers	Ve vrstvách
+In other windows	V jiných oknech
 InOut	Dovnitř a ven
 Index	Index
 Inherit	Zdědit
@@ -549,6 +554,7 @@ It flies	Letí
 It goes quieter while that bus sounds.	Ztiší se, dokud ta sběrnice hraje.
 It never happens by itself: give it a condition or let it wait for the end.	Samo se to nikdy nestane: dejte tomu podmínku nebo ať to počká na konec.
 Its colour	Jeho barva
+Its real size	Skutečná velikost
 Its shapes	Jeho tvary
 Itself	Sám ze sebe
 Join the game of a host	Připojit se ke hře hostitele
@@ -567,6 +573,7 @@ Keep Width	Zachovat šířku
 Keep the banner on screen	Ponechat banner na obrazovce
 KeepActive	KeepActive
 Keeps it in	Drží uvnitř
+Keeps its size	Zachová velikost
 Keeps shape	Drží tvar
 Keeps step	Drží krok
 Kept between two; between 0 and 1 when they are not given	Omezeno mezi dvěma; mezi 0 a 1, když nejsou zadány
@@ -664,6 +671,7 @@ Move (V)	Přesunout (V)
 Move a character, sliding along walls	Pohyb postavy s klouzáním podél stěn
 Move a tile layer	Přesunout vrstvu dlaždic
 Move down	Posunout dolů
+Move the 2D view	Posunout 2D pohled
 Move to	Přesunout do
 Move until something is hit	Pohybovat, dokud něco nenarazí
 Move up	Posunout nahoru
@@ -677,6 +685,7 @@ Multiline	Víceřádkové
 Mute	Ztlumit
 Name	Název
 Near	Blízko
+Nearer	Blíž
 Nearest	Nejbližší
 Nearest (Fastest)	Nejbližší (nejrychlejší)
 Nearest Mipmap	Nejbližší mipmapa
@@ -912,6 +921,7 @@ Scene file	Soubor scény
 Scene inside	Scéna uvnitř
 Scene settings	Nastavení scény
 Scenes to import	Scény k importu
+Screen	Obrazovka
 Screen filter	Filtr obrazovky
 Script	Skript
 Scroll Pans	Posouvání kolečkem posouvá pohled
@@ -947,6 +957,7 @@ Show	Zobrazit
 Show Active Only	Zobrazit pouze aktivní
 Show Always	Zobrazit vždy
 Show Never	Nikdy nezobrazovat
+Shows more	Ukáže více
 Shrinks	Smrští se
 Signal	Signál
 Signals	Signály
@@ -975,6 +986,7 @@ Solids	Plná tělesa
 Sound	Zvuk
 Sound file	Zvukový soubor
 Source code	Zdrojový kód
+Space	Mezerník
 SpecificBone	SpecificBone
 Speed	Rychlost
 Speed ahead	Rychlost vpřed
@@ -1098,6 +1110,7 @@ The way it faces	Kam je obrácen
 The whole game goes in one file; nobody needs Orbe to play it.	Celá hra je v jednom souboru; k hraní nikdo nepotřebuje Orbe.
 The whole number above	Celé číslo nad
 The whole number below	Celé číslo pod
+The whole screen	Celá obrazovka
 The words of a key for a number of things	Slova klíče podle počtu
 The words of a key in the game's language	Slova klíče v jazyce hry
 Theme	Motiv
@@ -1291,7 +1304,9 @@ animation	animace
 bad number	špatné číslo
 calls are nested too deeply	Volání jsou příliš hluboko vnořená
 cannot assign to this	do tohoto nelze přiřadit
+click	kliknutí
 division by zero	Dělení nulou
+drag	tažení
 expected `,` or a closing bracket	očekáváno `,` nebo uzavírací závorka
 expected an expression	očekáván výraz
 expected the end of the statement	očekáván konec příkazu

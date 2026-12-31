@@ -83,9 +83,14 @@ pub fn main() -> ExitCode {
         Ok((c, _)) if !c.project.name.is_empty() => c.project.name.clone(),
         _ => "Orbe".to_string(),
     };
+    // As big as the game was made for.
+    let window = match &loaded {
+        Ok((c, _)) => <[f32; 2]>::from(c.project.screen.size()),
+        Err(_) => [1152.0, 648.0],
+    };
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(title.clone())
-        .with_inner_size([1280.0, 720.0])
+        .with_inner_size(window)
         .with_min_inner_size([320.0, 200.0]);
     let (loaded, icon) = match loaded {
         Ok((content, icon)) => (Ok(content), icon),

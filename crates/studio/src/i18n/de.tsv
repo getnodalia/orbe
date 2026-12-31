@@ -71,6 +71,7 @@ Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
 Add wheels	Räder hinzufügen
 Added {}	{} hinzugefügt
+Adds bars	Fügt Balken hinzu
 Adds how it moves	Addiert ihre Bewegung
 Adds its pose	Addiert ihre Haltung
 Adds light	Fügt Licht hinzu
@@ -453,6 +454,7 @@ Function	Funktion
 Function name	Funktionsname
 Functions	Funktionen
 Functions under way	Laufende Funktionen
+Further	Weiter weg
 Gain	Verstärkung
 Game	Spiel
 Game view	Spielansicht
@@ -464,6 +466,7 @@ Glass	Glas
 Glyphs (Layout Direction)	Glyphen (Layoutrichtung)
 Glyphs (Left-to-Right)	Glyphen (von links nach rechts)
 Glyphs (Right-to-Left)	Glyphen (von rechts nach links)
+Go nearer or further	Näher heran oder weiter weg
 Go to another scene	Zu einer anderen Szene wechseln
 Goes by	Richtet sich nach
 Goes into	Geht in
@@ -500,6 +503,7 @@ Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
 Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
 Hot air	Heiße Luft
+How big the screen of the game is	Wie groß der Bildschirm des Spiels ist
 How far from zero	Der Abstand von null
 How far one is from the other	Der Abstand zwischen beiden
 How far the nearest of some strewn points is, from 0 to 1	Der Abstand zum nächsten von verstreuten Punkten, von 0 bis 1
@@ -528,6 +532,7 @@ Immediate	Sofort
 Imported {}	{} importiert
 In	Ein
 In layers	In Ebenen
+In other windows	In anderen Fenstern
 InOut	Ein und aus
 Index	Index
 Inherit	Erben
@@ -549,6 +554,7 @@ It flies	Es fliegt
 It goes quieter while that bus sounds.	Er wird leiser, solange jener Bus klingt.
 It never happens by itself: give it a condition or let it wait for the end.	Das passiert nie von selbst: Gib eine Bedingung an oder lass es auf das Ende warten.
 Its colour	Seine Farbe
+Its real size	Echte Größe
 Its shapes	Seine Formen
 Itself	Sich selbst
 Join the game of a host	Dem Spiel eines Hosts beitreten
@@ -567,6 +573,7 @@ Keep Width	Breite beibehalten
 Keep the banner on screen	Banner auf dem Bildschirm halten
 KeepActive	KeepActive
 Keeps it in	Hält es innen
+Keeps its size	Behält seine Größe
 Keeps shape	Hält Form
 Keeps step	Hält Schritt
 Kept between two; between 0 and 1 when they are not given	Zwischen zwei Grenzen gehalten; ohne Angabe zwischen 0 und 1
@@ -664,6 +671,7 @@ Move (V)	Bewegen (V)
 Move a character, sliding along walls	Eine Figur bewegen und dabei an Wänden entlanggleiten
 Move a tile layer	Eine Kachelebene verschieben
 Move down	Nach unten
+Move the 2D view	Die 2D-Ansicht verschieben
 Move to	Verschieben nach
 Move until something is hit	Bewegen, bis etwas getroffen wird
 Move up	Nach oben
@@ -677,6 +685,7 @@ Multiline	Mehrzeilig
 Mute	Stumm
 Name	Name
 Near	Nah
+Nearer	Näher
 Nearest	Nächste
 Nearest (Fastest)	Nächste (am schnellsten)
 Nearest Mipmap	Nächste Mipmap
@@ -912,6 +921,7 @@ Scene file	Szenendatei
 Scene inside	Szene innerhalb
 Scene settings	Szeneneinstellungen
 Scenes to import	Zu importierende Szenen
+Screen	Bildschirm
 Screen filter	Bildschirmfilter
 Script	Skript
 Scroll Pans	Scrollen verschiebt
@@ -947,6 +957,7 @@ Show	Anzeigen
 Show Active Only	Nur aktive anzeigen
 Show Always	Immer anzeigen
 Show Never	Nie anzeigen
+Shows more	Zeigt mehr
 Shrinks	Schrumpft
 Signal	Signal
 Signals	Signale
@@ -975,6 +986,7 @@ Solids	Massive Körper
 Sound	Ton
 Sound file	Audiodatei
 Source code	Quellcode
+Space	Leertaste
 SpecificBone	SpecificBone
 Speed	Geschwindigkeit
 Speed ahead	Tempo vorwärts
@@ -1098,6 +1110,7 @@ The way it faces	Wohin es zeigt
 The whole game goes in one file; nobody needs Orbe to play it.	Das ganze Spiel steckt in einer Datei; zum Spielen braucht niemand Orbe.
 The whole number above	Die ganze Zahl darüber
 The whole number below	Die ganze Zahl darunter
+The whole screen	Der ganze Bildschirm
 The words of a key for a number of things	Der Text eines Schlüssels für eine Anzahl
 The words of a key in the game's language	Der Text eines Schlüssels in der Sprache des Spiels
 Theme	Design
@@ -1291,7 +1304,9 @@ animation	Animation
 bad number	ungültige Zahl
 calls are nested too deeply	Die Aufrufe sind zu tief verschachtelt
 cannot assign to this	dem kann nichts zugewiesen werden
+click	Klick
 division by zero	Division durch null
+drag	ziehen
 expected `,` or a closing bracket	erwartet `,` oder eine schließende Klammer
 expected an expression	erwartet einen Ausdruck
 expected the end of the statement	erwartet das Ende der Anweisung

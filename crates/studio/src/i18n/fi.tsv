@@ -71,6 +71,7 @@ Add property	Lisää ominaisuus
 Add to group	Lisää ryhmään
 Add wheels	Lisää pyörät
 Added {}	Lisätty: {}
+Adds bars	Lisää palkit
 Adds how it moves	Lisää liikkeensä
 Adds its pose	Lisää asentonsa
 Adds light	Lisää valoa
@@ -453,6 +454,7 @@ Function	Funktio
 Function name	Funktion nimi
 Functions	Funktiot
 Functions under way	Käynnissä olevat funktiot
+Further	Kauemmas
 Gain	Vahvistus
 Game	Peli
 Game view	Pelinäkymä
@@ -464,6 +466,7 @@ Glass	Lasi
 Glyphs (Layout Direction)	Glyfit (asettelun suunta)
 Glyphs (Left-to-Right)	Glyfit (vasemmalta oikealle)
 Glyphs (Right-to-Left)	Glyfit (oikealta vasemmalle)
+Go nearer or further	Lähennä tai loitonna
 Go to another scene	Siirry toiseen kohtaukseen
 Goes by	Seuraa
 Goes into	Menee väylään
@@ -500,6 +503,7 @@ Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
 Hot air	Kuuma ilma
+How big the screen of the game is	Kuinka suuri pelin näyttö on
 How far from zero	Etäisyys nollasta
 How far one is from the other	Kuinka kaukana toinen on toisesta
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
@@ -528,6 +532,7 @@ Immediate	Välitön
 Imported {}	Tuotu: {}
 In	Sisään
 In layers	Tasoilla
+In other windows	Muissa ikkunoissa
 InOut	Sisään ja ulos
 Index	Indeksi
 Inherit	Peri
@@ -549,6 +554,7 @@ It flies	Se lentää
 It goes quieter while that bus sounds.	Se hiljenee, kun tuo väylä soi.
 It never happens by itself: give it a condition or let it wait for the end.	Se ei tapahdu koskaan itsestään: anna ehto tai anna sen odottaa loppua.
 Its colour	Sen väri
+Its real size	Todellinen koko
 Its shapes	Sen muodot
 Itself	Itsestään
 Join the game of a host	Liity isännän peliin
@@ -567,6 +573,7 @@ Keep Width	Säilytä leveys
 Keep the banner on screen	Pidä banneri näytöllä
 KeepActive	KeepActive
 Keeps it in	Pitää sisällä
+Keeps its size	Pitää kokonsa
 Keeps shape	Pitää muodon
 Keeps step	Pitää tahdin
 Kept between two; between 0 and 1 when they are not given	Pidetään kahden välissä; 0:n ja 1:n välissä, jos niitä ei anneta
@@ -664,6 +671,7 @@ Move (V)	Siirrä (V)
 Move a character, sliding along walls	Siirrä hahmoa liukuen seinien suuntaisesti
 Move a tile layer	Siirrä laattatasoa
 Move down	Siirrä alas
+Move the 2D view	Siirrä 2D-näkymää
 Move to	Siirry kohteeseen
 Move until something is hit	Siirrä, kunnes jokin osuu
 Move up	Siirrä ylös
@@ -677,6 +685,7 @@ Multiline	Monirivinen
 Mute	Mykistä
 Name	Nimi
 Near	Lähellä
+Nearer	Lähemmäs
 Nearest	Lähin
 Nearest (Fastest)	Lähin (nopein)
 Nearest Mipmap	Lähin mipmap
@@ -912,6 +921,7 @@ Scene file	Kohtaustiedosto
 Scene inside	Kohtaus sisällä
 Scene settings	Kohtauksen asetukset
 Scenes to import	Tuotavat kohtaukset
+Screen	Näyttö
 Screen filter	Näyttösuodatin
 Script	Skripti
 Scroll Pans	Vieritys siirtää näkymää
@@ -947,6 +957,7 @@ Show	Näytä
 Show Active Only	Näytä vain aktiiviset
 Show Always	Näytä aina
 Show Never	Älä näytä koskaan
+Shows more	Näyttää enemmän
 Shrinks	Kutistuu
 Signal	Signaali
 Signals	Signaalit
@@ -975,6 +986,7 @@ Solids	Kiinteät kappaleet
 Sound	Ääni
 Sound file	Äänitiedosto
 Source code	Lähdekoodi
+Space	Välilyönti
 SpecificBone	SpecificBone
 Speed	Nopeus
 Speed ahead	Nopeus eteenpäin
@@ -1098,6 +1110,7 @@ The way it faces	Mihin se osoittaa
 The whole game goes in one file; nobody needs Orbe to play it.	Koko peli on yhdessä tiedostossa; kukaan ei tarvitse Orbea pelatakseen.
 The whole number above	Kokonaisluku yläpuolella
 The whole number below	Kokonaisluku alapuolella
+The whole screen	Koko näyttö
 The words of a key for a number of things	Avaimen sanat lukumäärän mukaan
 The words of a key in the game's language	Avaimen teksti pelin kielellä
 Theme	Teema
@@ -1291,7 +1304,9 @@ animation	animaatio
 bad number	virheellinen luku
 calls are nested too deeply	Kutsut ovat liian syvällä sisäkkäin
 cannot assign to this	tähän ei voi sijoittaa
+click	napsautus
 division by zero	Jako nollalla
+drag	vedä
 expected `,` or a closing bracket	odotettiin `,` tai sulkevaa sulkua
 expected an expression	odotettiin lauseketta
 expected the end of the statement	odotettiin lauseen loppua
