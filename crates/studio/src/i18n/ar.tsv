@@ -20,6 +20,7 @@ A body or area comes into this area	يدخل جسم أو منطقة إلى هذ�
 A body or area leaves this area	يغادر جسم أو منطقة هذه المنطقة
 A direction from four actions	اتجاه من أربعة إجراءات
 A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
+A link of this text is clicked	يُنقر رابط في هذا النص
 A number at random between two	رقم عشوائي بين اثنين
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
 A script can call	يمكن لسكربت أن يستدعي
@@ -41,6 +42,7 @@ Add node	إضافة عقدة
 Add property	إضافة خاصية
 Add to group	إضافة إلى مجموعة
 Added {}	أُضيف {}
+Adds light	يضيف ضوءًا
 Align	محاذاة
 Align to Velocity	محاذاة مع السرعة
 All	الكل
@@ -49,6 +51,7 @@ Alpha	ألفا
 Alpha Edge Blend	مزج حواف ألفا
 Alpha Edge Clip	قص حواف ألفا
 Alpha Hash	تجزئة ألفا
+Already running (s)	تعمل مسبقًا (ث)
 Always	دائمًا
 Always (Slow)	دائمًا (بطيء)
 Always Show	عرض دائمًا
@@ -83,6 +86,7 @@ Attenuation	التخميد
 Audio buses	نواقل الصوت
 Auto	تلقائي
 Autoloads	التحميلات التلقائية
+Automatic	تلقائي
 Autoplay	تشغيل تلقائي
 Autostart	بدء تلقائي
 Back	رجوع
@@ -102,6 +106,7 @@ Block	كتلة
 Blue	أزرق
 Body A	الجسم A
 Body B	الجسم B
+Born in	تولد في
 Both	كلاهما
 Both sides	الجانبان
 Bottom	أسفل
@@ -113,10 +118,13 @@ Bottom edge	الحافة السفلية
 Bottom margin	الهامش السفلي
 Bottom to Top	من الأسفل إلى الأعلى
 Bounce	ارتداد
+Bounces	ترتد
 Boundary	الحد
 Boundless ground	أرض بلا حدود
 Box	صندوق
 Box (Local)	صندوق (محلي)
+Braking	الكبح
+Braking over life	الكبح خلال العمر
 Busy	مشغول
 Button Press	ضغط الزر
 Button Release	إفلات الزر
@@ -165,6 +173,7 @@ Close	إغلاق
 Closed	مغلق
 Collision	تصادم
 Colour	اللون
+Colour and size	اللون والحجم
 Colour at the end	اللون في النهاية
 Colours at birth	الألوان عند الولادة
 Colours over life	الألوان خلال العمر
@@ -177,6 +186,8 @@ Conform to controller	مطابقة وحدة التحكم
 Connect	توصيل
 Connect…	توصيل…
 Constant Color	لون ثابت
+Contact shadows	ظلال التلامس
+Contact size	حجم التلامس
 Container	حاوية
 Continue	متابعة
 Convex solid	مجسم محدب
@@ -196,10 +207,13 @@ Custom	مخصص
 Custom Color	لون مخصص
 Custom Sky	سماء مخصصة
 Cut	قص
+Cut below	القص تحت
+Cut out	مقصوص
 Cylinder	أسطوانة
 Cylinder (Local)	أسطوانة (محلية)
 Damping	التخميد
 Dark	داكن
+Darken corners	تعتيم الزوايا
 Dead zone	المنطقة الميتة
 Decal Atlas	أطلس الملصقات
 Decal Cluster	عنقود الملصقات
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (سريع)
 FSR 2.2 (Slow)	FSR 2.2 (بطيء)
 FXAA (Fast)	FXAA (سريع)
+Fades with distance	يضعف مع المسافة
 Far	بعيد
-Fastest	الأسرع
 Field of view	مجال الرؤية
 File	ملف
 File System	نظام الملفات
@@ -334,6 +348,7 @@ Grounded	على الأرض
 Group name	اسم المجموعة
 Groups	المجموعات
 HCenter Wide	منتصف أفقي عريض
+Half size	نصف الحجم
 Hears here	يُسمع من هنا
 Height	الارتفاع
 Height Controls Width	الارتفاع يتحكم في العرض
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	تغيير الحجم أفقيًا
 Horizontal Split	تقسيم أفقي
 Host a game that others can join	استضف لعبة يمكن للآخرين الانضمام إليها
+Hue turn	تدوير الصبغة
 Humanoid	شبيه بالإنسان
 I-Beam	مؤشر النص
 Idle	خامل
 Ignore	تجاهل
 Ignore Size	تجاهل الحجم
+Ignores the light	يتجاهل الضوء
 Image	صورة
 Image offset	إزاحة الصورة
 Image tiling	تكرار الصورة
@@ -362,6 +379,7 @@ InOut	دخول وخروج
 Index	الفهرس
 Inherit	وراثة
 Inherited	موروث
+Inner radius	نصف القطر الداخلي
 Inputs	المدخلات
 Inspector	المفتش
 Integer	عدد صحيح
@@ -391,11 +409,10 @@ Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
 Kinematic	حركي
 Landscape	أفقي
-Largest	الأكبر
 Last frame	الإطار الأخير
 Layer	الطبقة
-Least braking	أقل كبح
 Leave the network game	غادر اللعبة عبر الشبكة
+Leaves a trail	تترك أثرًا
 Left	يسار
 Left Hand	اليد اليسرى
 Left Wide	يسار عريض
@@ -408,6 +425,7 @@ Lifetime	مدة الحياة
 Light	ضوء
 Light Only	الضوء فقط
 Light and Sky	الضوء والسماء
+Light from the sky	ضوء من السماء
 Lighting	الإضاءة
 Limited	محدود
 Line	خط
@@ -451,7 +469,6 @@ Mirrored Repeat	تكرار بالمرآة
 Mix	مزج
 Moment (s)	العزم (ث)
 More properties	مزيد من الخصائص
-Most braking	أكبر كبح
 Motion Vectors	متجهات الحركة
 Motor	المحرك
 Move	تحريك
@@ -461,7 +478,9 @@ Move a tile layer	تحريك طبقة بلاطات
 Move to	نقل إلى
 Move until something is hit	تحريك حتى يُصطدم شيء ما
 Moved; {} scenes updated	نُقل؛ تم تحديث {} مشهد
+Movement	الحركة
 Moves	يتحرك
+Moves with the emitter	تتحرك مع المصدر
 Multi	متعدد
 Multiline	متعدد الأسطر
 Name	الاسم
@@ -497,12 +516,14 @@ Offset	الإزاحة
 OmniLight3D Cluster	عنقود OmniLight3D
 On	تشغيل
 On Hover	عند التمرير
+On contact	عند التلامس
 Once	مرة واحدة
 Once (Fast)	مرة واحدة (سريع)
 One	واحد
 One shot	لقطة واحدة
 One way	اتجاه واحد
 Only the view	العرض فقط
+Opaque	معتم
 Opaque Pre-Pass	تمرير مسبق للمعتم
 Open	فتح
 Open Any	فتح أي
@@ -511,11 +532,13 @@ Open Files	فتح الملفات
 Open Folder	فتح مجلد
 Opened {}	فُتح {}
 Orbe scene	مشهد Orbe
+Orbit (turns/s)	المدار (دورة/ث)
 Oriented	موجّه
 Orthogonal	متعامد
 Orthogonal (Fast)	متعامد (سريع)
 Out	خروج
 OutIn	خروج ثم دخول
+Outer radius	نصف القطر الخارجي
 Output	المخرجات
 Overdraw	إعادة الرسم
 Overlay	تراكب
@@ -529,6 +552,8 @@ Painting with the layer's colour	الرسم بلون الطبقة
 Panorama	بانوراما
 Parent	الأصل
 Part of Nodalia · Creator	جزء من Nodalia · Creator
+Particle attractor	جاذب للجسيمات
+Particle obstacle	عائق للجسيمات
 Particles	الجسيمات
 Pass (Propagate Up)	تمرير (نشر للأعلى)
 Pass through	عبور
@@ -542,6 +567,7 @@ Perspective	منظور
 Phone	الهاتف
 Physics	الفيزياء
 Pick a node in the scene or in the view	اختر عقدة في المشهد أو في العرض
+Pieces	القطع
 PinJoint	PinJoint
 Pixels	بكسلات
 Plane	مستوى
@@ -554,6 +580,7 @@ Plays	يُشغَّل
 Point	نقطة
 Pointing Hand	يد الإشارة
 Points	نقاط
+Points where it goes	تتجه حيث تذهب
 Polite	مهذّب
 Polygon	مضلع
 Position	الموضع
@@ -564,7 +591,11 @@ Project	المشروع
 Project name	اسم المشروع
 Project settings	إعدادات المشروع
 Properties	الخصائص
+Pulled by attractors	تجذبها الجاذبات
 Push a rigid body	دفع جسم صلب
+Push ahead	دفع إلى الأمام
+Push outwards	دفع إلى الخارج
+Push sideways	دفع جانبي
 Put a scene in the game	وضع مشهد في اللعبة
 Put a tile in a layer	وضع بلاطة في طبقة
 Put it in the open scene	ضعه في المشهد المفتوح
@@ -645,6 +676,7 @@ Search (Ctrl+F)	بحث (Ctrl+F)
 Search nodes	بحث في العقد
 Secondary Diagonal Resize	تغيير الحجم على القطر الثانوي
 Seconds since the game began	الثواني منذ بدء اللعبة
+See-through	شفاف
 Segment	مقطع
 Segments	المقاطع
 Select a node beside the player to key it	حدّد عقدة بجانب المشغّل لإنشاء مفتاح لها
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	حدّد عقدة�
 Self	الذات
 Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
 Shadow Atlas	أطلس الظلال
+Shadow softness	نعومة الظل
 Shadows	الظلال
 Shadows Only	الظلال فقط
 Shape	الشكل
@@ -673,8 +706,6 @@ Skip parent	تخطي الأصل
 Sky Only	السماء فقط
 SliderJoint	SliderJoint
 Slow at both ends	بطيء في الطرفين
-Slowest	الأبطأ
-Smallest	الأصغر
 Smart	ذكي
 Smooth	ناعم
 Smooth curve	منحنى أملس
@@ -690,6 +721,8 @@ Speed	السرعة
 Sphere	كرة
 Sphere Surface	سطح الكرة
 Spin	دوران
+Spin (°/s)	الدوران (°/ث)
+Spin over life	الدوران خلال العمر
 SpotLight3D Cluster	عنقود SpotLight3D
 Spread	الانتشار
 Spring	نابض
@@ -734,6 +767,7 @@ The function {} is written twice	الدالة {} مكتوبة مرتين
 The game's language	لغة اللعبة
 The host is gone	لم يعد المضيف موجودًا
 The layer holds no more tiles	الطبقة لا تحتوي على بلاطات أخرى
+The main scene is outside the project	المشهد الرئيسي خارج المشروع
 The model's name cannot be used in a project	لا يمكن استخدام اسم النموذج في مشروع
 The navigation agent arrives	يصل وكيل الملاحة
 The nodes inside a node	العقد داخل عقدة
@@ -756,6 +790,7 @@ There is no node to paste	لا توجد عقدة للصق
 This button is pressed	يُضغط هذا الزر
 This button is switched	يُبدَّل هذا الزر
 This folder has more files than are shown	يحتوي هذا المجلد على ملفات أكثر مما هو معروض
+This folder has no project with a main scene	لا يحتوي هذا المجلد على مشروع له مشهد رئيسي
 This game has joined the host	انضمت هذه اللعبة إلى المضيف
 This node	هذه العقدة
 This node is in no group	هذه العقدة ليست في أي مجموعة
@@ -787,13 +822,17 @@ Top radius	نصف القطر العلوي
 Top to Bottom	من الأعلى إلى الأسفل
 Touch button	زر لمس
 TouchScreen Only	شاشة اللمس فقط
+Trail	الأثر
+Trail time (s)	مدة الأثر (ث)
 Trails	الآثار
 Transform	التحويل
 Translations	الترجمات
+Transparency	الشفافية
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات
 Turn a node to face a point	أدر عقدة لتواجه نقطة
+Turned (°)	الميل (°)
 Turns from	يدور من
 Turns to	يدور إلى
 Turns with the path	يدور مع المسار
@@ -813,6 +852,7 @@ Use Add node to start building your game.	استخدم «إضافة عقدة» �
 User Data	بيانات المستخدم
 VCenter Wide	منتصف عمودي عريض
 Value	القيمة
+Vanishes	تختفي
 Velocity	السرعة الموجّهة
 Version {}	الإصدار {}
 Vertical	عمودي

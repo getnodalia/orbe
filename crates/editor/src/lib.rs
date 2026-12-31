@@ -92,6 +92,10 @@ pub const NODE_KINDS: &[&str] = &[
     "CPUParticles3D",
     "GPUParticles2D",
     "GPUParticles3D",
+    "GPUParticlesCollisionBox3D",
+    "GPUParticlesCollisionSphere3D",
+    "GPUParticlesAttractorBox3D",
+    "GPUParticlesAttractorSphere3D",
     "Sprite3D",
     "AnimatedSprite3D",
     "Label3D",
@@ -752,7 +756,7 @@ impl Editor {
         Ok(copy)
     }
 
-    /// The scene as `.orbe` text.
+    /// The scene as `.orb` text.
     pub fn to_text(&self) -> String {
         self.tree.to_text()
     }
@@ -810,7 +814,7 @@ impl Editor {
         Ok(true)
     }
 
-    /// Replaces the scene with one read from `.orbe` text. History starts over.
+    /// Replaces the scene with one read from `.orb` text. History starts over.
     pub fn open_text(&mut self, text: &str) -> Result<(), EditError> {
         let tree = SceneTree::from_text(text).map_err(EditError::Format)?;
         *self = Editor::from_tree(tree);

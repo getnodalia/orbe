@@ -20,6 +20,7 @@ A body or area comes into this area	Een lichaam of gebied komt dit gebied binnen
 A body or area leaves this area	Een lichaam of gebied verlaat dit gebied
 A direction from four actions	Een richting uit vier acties
 A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
+A link of this text is clicked	Er wordt op een link in deze tekst geklikt
 A number at random between two	Een willekeurig getal tussen twee
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
@@ -41,6 +42,7 @@ Add node	Node toevoegen
 Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
 Added {}	{} toegevoegd
+Adds light	Voegt licht toe
 Align	Uitlijnen
 Align to Velocity	Uitlijnen op snelheid
 All	Alle
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfa-randmenging
 Alpha Edge Clip	Alfa-randknipping
 Alpha Hash	Alfa-hash
+Already running (s)	Al bezig (s)
 Always	Altijd
 Always (Slow)	Altijd (traag)
 Always Show	Altijd tonen
@@ -83,6 +86,7 @@ Attenuation	Demping
 Audio buses	Audiobussen
 Auto	Auto
 Autoloads	Autoloads
+Automatic	Automatisch
 Autoplay	Automatisch afspelen
 Autostart	Automatisch starten
 Back	Terug
@@ -102,6 +106,7 @@ Block	Blok
 Blue	Blauw
 Body A	Lichaam A
 Body B	Lichaam B
+Born in	Ontstaan in
 Both	Beide
 Both sides	Beide zijden
 Bottom	Onder
@@ -113,10 +118,13 @@ Bottom edge	Onderrand
 Bottom margin	Ondermarge
 Bottom to Top	Van onder naar boven
 Bounce	Stuiteren
+Bounces	Stuitert
 Boundary	Grens
 Boundless ground	Grenzeloze grond
 Box	Doos
 Box (Local)	Doos (lokaal)
+Braking	Afremming
+Braking over life	Afremming tijdens het leven
 Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
@@ -165,6 +173,7 @@ Close	Sluiten
 Closed	Gesloten
 Collision	Botsing
 Colour	Kleur
+Colour and size	Kleur en grootte
 Colour at the end	Kleur aan het einde
 Colours at birth	Kleuren bij geboorte
 Colours over life	Kleuren tijdens het leven
@@ -177,6 +186,8 @@ Conform to controller	Aanpassen aan controller
 Connect	Verbinden
 Connect…	Verbinden…
 Constant Color	Constante kleur
+Contact shadows	Contactschaduwen
+Contact size	Contactgrootte
 Container	Container
 Continue	Doorgaan
 Convex solid	Convexe massieve vorm
@@ -196,10 +207,13 @@ Custom	Aangepast
 Custom Color	Aangepaste kleur
 Custom Sky	Aangepaste lucht
 Cut	Knippen
+Cut below	Uitsnijden onder
+Cut out	Uitgesneden
 Cylinder	Cilinder
 Cylinder (Local)	Cilinder (lokaal)
 Damping	Demping
 Dark	Donker
+Darken corners	Hoeken donkerder maken
 Dead zone	Dode zone
 Decal Atlas	Decal-atlas
 Decal Cluster	Decal-cluster
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Snel)
 FSR 2.2 (Slow)	FSR 2.2 (Traag)
 FXAA (Fast)	FXAA (Snel)
+Fades with distance	Neemt af met de afstand
 Far	Ver
-Fastest	Snelst
 Field of view	Gezichtsveld
 File	Bestand
 File System	Bestandssysteem
@@ -334,6 +348,7 @@ Grounded	Op de grond
 Group name	Groepsnaam
 Groups	Groepen
 HCenter Wide	Midden breed horizontaal
+Half size	Halve grootte
 Hears here	Luistert hier
 Height	Hoogte
 Height Controls Width	Hoogte bepaalt breedte
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontaal formaat wijzigen
 Horizontal Split	Horizontaal splitsen
 Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
+Hue turn	Tintdraaiing
 Humanoid	Humanoïde
 I-Beam	I-balk
 Idle	Inactief
 Ignore	Negeren
 Ignore Size	Grootte negeren
+Ignores the light	Negeert het licht
 Image	Afbeelding
 Image offset	Verschuiving van afbeelding
 Image tiling	Herhaling van afbeelding
@@ -362,6 +379,7 @@ InOut	In-uit
 Index	Index
 Inherit	Overerven
 Inherited	Overgeërfd
+Inner radius	Binnenstraal
 Inputs	Invoer
 Inspector	Inspecteur
 Integer	Geheel getal
@@ -391,11 +409,10 @@ Keyboard shortcuts	Sneltoetsen
 Kind	Soort
 Kinematic	Kinematisch
 Landscape	Liggend
-Largest	Grootst
 Last frame	Laatste frame
 Layer	Laag
-Least braking	Minste remming
 Leave the network game	Het netwerkspel verlaten
+Leaves a trail	Laat een spoor na
 Left	Links
 Left Hand	Linkerhand
 Left Wide	Links breed
@@ -408,6 +425,7 @@ Lifetime	Levensduur
 Light	Licht
 Light Only	Alleen licht
 Light and Sky	Licht en lucht
+Light from the sky	Licht uit de lucht
 Lighting	Verlichting
 Limited	Beperkt
 Line	Lijn
@@ -451,7 +469,6 @@ Mirrored Repeat	Spiegelherhaling
 Mix	Mengen
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
-Most braking	Maximale remming
 Motion Vectors	Bewegingsvectoren
 Motor	Motor
 Move	Verplaatsen
@@ -461,7 +478,9 @@ Move a tile layer	Een tegellaag verplaatsen
 Move to	Verplaatsen naar
 Move until something is hit	Verplaatsen tot iets geraakt wordt
 Moved; {} scenes updated	Verplaatst; {} scènes bijgewerkt
+Movement	Beweging
 Moves	Verplaatst
+Moves with the emitter	Bewegen mee met de emitter
 Multi	Meerdere
 Multiline	Meerregelig
 Name	Naam
@@ -497,12 +516,14 @@ Offset	Verschuiving
 OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
 On Hover	Bij aanwijzen
+On contact	Bij contact
 Once	Eenmaal
 Once (Fast)	Eenmaal (snel)
 One	Eén
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only the view	Alleen de weergave
+Opaque	Dekkend
 Opaque Pre-Pass	Ondoorzichtige voorpas
 Open	Openen
 Open Any	Alles openen
@@ -511,11 +532,13 @@ Open Files	Bestanden openen
 Open Folder	Map openen
 Opened {}	{} geopend
 Orbe scene	Orbe-scène
+Orbit (turns/s)	Baan (omwentelingen/s)
 Oriented	Georiënteerd
 Orthogonal	Orthogonaal
 Orthogonal (Fast)	Orthogonaal (snel)
 Out	Uit
 OutIn	Uit-in
+Outer radius	Buitenstraal
 Output	Uitvoer
 Overdraw	Overtekening
 Overlay	Overlay
@@ -529,6 +552,8 @@ Painting with the layer's colour	Schilderen met de kleur van de laag
 Panorama	Panorama
 Parent	Ouder
 Part of Nodalia · Creator	Onderdeel van Nodalia · Creator
+Particle attractor	Deeltjesaantrekker
+Particle obstacle	Deeltjesobstakel
 Particles	Deeltjes
 Pass (Propagate Up)	Doorgeven (omhoog verspreiden)
 Pass through	Doorlaten
@@ -542,6 +567,7 @@ Perspective	Perspectief
 Phone	Telefoon
 Physics	Natuurkunde
 Pick a node in the scene or in the view	Kies een node in de scène of in het beeld
+Pieces	Stukken
 PinJoint	PinJoint
 Pixels	Pixels
 Plane	Vlak
@@ -554,6 +580,7 @@ Plays	Speelt af
 Point	Punt
 Pointing Hand	Wijzende hand
 Points	Punten
+Points where it goes	Wijst waar het heen gaat
 Polite	Beleefd
 Polygon	Veelhoek
 Position	Positie
@@ -564,7 +591,11 @@ Project	Project
 Project name	Projectnaam
 Project settings	Projectinstellingen
 Properties	Eigenschappen
+Pulled by attractors	Aangetrokken door aantrekkers
 Push a rigid body	Een star lichaam duwen
+Push ahead	Duw vooruit
+Push outwards	Duw naar buiten
+Push sideways	Duw opzij
 Put a scene in the game	Een scène in het spel plaatsen
 Put a tile in a layer	Een tegel in een laag plaatsen
 Put it in the open scene	Plaats het in de open scène
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Zoeken (Ctrl+F)
 Search nodes	Nodes zoeken
 Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds since the game began	Seconden sinds het spel startte
+See-through	Doorzichtig
 Segment	Segment
 Segments	Segmenten
 Select a node beside the player to key it	Selecteer een node naast de speler om er een sleutel voor in te stellen
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Selecteer een node
 Self	Zelf
 Send a value to the others, or to one	Een waarde naar de anderen of naar één sturen
 Shadow Atlas	Schaduwatlas
+Shadow softness	Zachtheid van de schaduw
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
 Shape	Vorm
@@ -673,8 +706,6 @@ Skip parent	Ouder overslaan
 Sky Only	Alleen lucht
 SliderJoint	SliderJoint
 Slow at both ends	Traag aan beide uiteinden
-Slowest	Traagst
-Smallest	Kleinst
 Smart	Slim
 Smooth	Glad
 Smooth curve	Vloeiende kromme
@@ -690,6 +721,8 @@ Speed	Snelheid
 Sphere	Bol
 Sphere Surface	Boloppervlak
 Spin	Draaien
+Spin (°/s)	Draaiing (°/s)
+Spin over life	Draaiing tijdens het leven
 SpotLight3D Cluster	SpotLight3D-cluster
 Spread	Spreiding
 Spring	Veer
@@ -734,6 +767,7 @@ The function {} is written twice	De functie {} is twee keer geschreven
 The game's language	De taal van het spel
 The host is gone	De host is weg
 The layer holds no more tiles	De laag bevat geen tegels meer
+The main scene is outside the project	De hoofdscène ligt buiten het project
 The model's name cannot be used in a project	De naam van het model kan niet in een project worden gebruikt
 The navigation agent arrives	De navigatie-agent arriveert
 The nodes inside a node	De knopen binnen een knoop
@@ -756,6 +790,7 @@ There is no node to paste	Er is geen node om te plakken
 This button is pressed	Deze knop is ingedrukt
 This button is switched	Deze knop is ingeschakeld
 This folder has more files than are shown	Deze map heeft meer bestanden dan er worden getoond
+This folder has no project with a main scene	Deze map bevat geen project met een hoofdscène
 This game has joined the host	Dit spel doet mee bij de host
 This node	Deze node
 This node is in no group	Deze node zit in geen enkele groep
@@ -787,13 +822,17 @@ Top radius	Bovenste straal
 Top to Bottom	Van boven naar onder
 Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
+Trail	Spoor
+Trail time (s)	Duur van het spoor (s)
 Trails	Sporen
 Transform	Transformeren
 Translations	Vertalingen
+Transparency	Transparantie
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
 Turn a node to face a point	Een knoop naar een punt draaien
+Turned (°)	Gedraaid (°)
 Turns from	Draait van
 Turns to	Draait naar
 Turns with the path	Draait met het pad
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Gebruik Node toevoegen om je spel te g
 User Data	Gebruikersgegevens
 VCenter Wide	Midden breed verticaal
 Value	Waarde
+Vanishes	Verdwijnt
 Velocity	Snelheid
 Version {}	Versie {}
 Vertical	Verticaal

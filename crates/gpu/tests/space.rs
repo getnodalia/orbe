@@ -12,8 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d, Skin,
-    Sky, Tonemap, MAX_LIGHTS,
+    render3d, Blend, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d,
+    Skin, Sky, Tonemap, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -46,6 +46,7 @@ fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
         },
         skin,
         source: None,
+        facing: None,
     }
 }
 
@@ -192,6 +193,102 @@ fn a_panorama_sky_looks_the_same_on_the_card_as_on_the_processor() {
 }
 
 #[test]
+fn see_through_things_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let texels: Vec<u8> = (0..16_u8)
+        .flat_map(|i| [255, 200, 90, [0, 90, 170, 255][usize::from(i % 4)]])
+        .collect();
+    let puff = Skin {
+        texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
+        double_sided: true,
+        ..Skin::default()
+    };
+    let mut full = scene();
+    full.lights[0].shadows = true;
+    full.environment.fog = Some(Fog {
+        color: Color::new(0.5, 0.6, 0.7, 1.0),
+        density: 0.05,
+    });
+    full.environment.contact = Some(orbe_render3d::ContactShadow {
+        radius: 0.6,
+        strength: 1.5,
+    });
+    let bare = full.clone();
+    let quad = |at, color, blend, skin: &Skin| {
+        let mesh = Mesh::plane(1.4, 1.4).unwrap();
+        let uvs = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let mut o = object(
+            mesh.with_uvs(uvs).unwrap(),
+            at,
+            color,
+            Skin {
+                blend,
+                ..skin.clone()
+            },
+        );
+        o.world =
+            o.world * Mat4::from_quat(orbe_math::Quat::from_axis_angle(Vec3::X, 1.3).unwrap());
+        o
+    };
+    let white = |a| Color::new(1.0, 1.0, 1.0, a);
+    full.objects.insert(
+        0,
+        quad(Vec3::new(0.2, 0.3, -2.5), white(0.9), Blend::Add, &puff),
+    );
+    full.objects.insert(
+        1,
+        quad(Vec3::new(-0.6, 0.2, -3.0), white(0.8), Blend::Mix, &puff),
+    );
+    full.objects.push(object(
+        Mesh::sphere(0.7, 24, 12).unwrap(),
+        Vec3::new(0.3, 0.2, -3.2),
+        Color::new(0.2, 0.7, 0.9, 0.6),
+        Skin {
+            blend: Blend::Mix,
+            ..Skin::default()
+        },
+    ));
+    for clear in [CLEAR, Color::new(0.0, 0.0, 0.0, 0.0)] {
+        let reference = render3d(&full, 160, 120, clear).unwrap();
+        let drawn = gpu.render3d(&full, 160, 120, clear).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.02, "{share} of the pixels differ");
+        let without = render3d(&bare, 160, 120, clear).unwrap();
+        assert!(differing(&reference, &without, 8) > 0.1);
+    }
+}
+
+/// Two shapes taking turns, some see-through, so that objects drawn in one go are not neighbours
+/// and those that must keep their order are.
+#[test]
+fn a_crowd_that_shares_its_shapes_looks_the_same_as_one_by_one() {
+    let Some(gpu) = gpu() else { return };
+    let mut crowd = scene();
+    crowd.objects.clear();
+    crowd.lights[0].shadows = true;
+    let ball = Arc::new(Mesh::sphere(0.3, 16, 8).unwrap());
+    let block = Arc::new(Mesh::cuboid(Vec3::new(0.4, 0.4, 0.4)).unwrap());
+    for i in 0..255_usize {
+        let (x, z) = ((i % 20) as f32, (i / 20) as f32);
+        let mut one = object(
+            Mesh::cuboid(Vec3::ONE).unwrap(),
+            Vec3::new(x * 0.6 - 6.0, (i % 3) as f32 * 0.4 - 1.0, -z * 0.7 - 2.0),
+            Color::new(x / 20.0, z / 15.0, 0.5, if i % 5 == 0 { 0.5 } else { 1.0 }),
+            Skin {
+                blend: [Blend::Mix, Blend::Opaque][usize::from(i % 5 != 0)],
+                ..Skin::default()
+            },
+        );
+        one.mesh = Arc::clone([&ball, &block][i % 2]);
+        crowd.objects.push(one);
+    }
+    let reference = render3d(&crowd, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&crowd, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 4);
+    assert!(share < 0.02, "{share} of the pixels differ");
+}
+
+#[test]
 fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
     let Some(gpu) = gpu() else { return };
     let scene = scene();
@@ -206,6 +303,9 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
     let mut outdoors = scene.clone();
     outdoors.environment = Environment {
         background: None,
+        sky_light: 0.7,
+        sky_energy: 1.5,
+        contact: None,
         glow: Some(orbe_render3d::Glow {
             intensity: 1.0,
             threshold: 0.5,
@@ -294,6 +394,7 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             energy: 6.0,
             shadows: true,
+            blur: 2.0,
         };
         scene.lights = vec![light];
         let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
@@ -303,6 +404,7 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
         // And the shadow really is there.
         scene.lights = vec![Light {
             shadows: false,
+            blur: 1.0,
             ..light
         }];
         let open = render3d(&scene, 160, 120, CLEAR).unwrap();
@@ -310,6 +412,69 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
     }
     // A scene that stops casting after one that did still draws.
     gpu.render3d(&scene, 64, 48, CLEAR).unwrap();
+}
+
+/// A sun over a scene that reaches far, which takes several views, over shiny things that show
+/// the sky in different sharpness.
+#[test]
+fn far_reaching_shadows_and_reflections_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    scene.objects[2] = object(
+        Mesh::plane(8.0, 8.0).unwrap(),
+        Vec3::new(0.0, -1.2, -4.0),
+        Color::new(0.6, 0.6, 0.6, 1.0),
+        Skin::default(),
+    );
+    let far = Object {
+        world: Mat4::from_translation(Vec3::new(0.0, 0.0, -200.0)),
+        ..scene.objects[1].clone()
+    };
+    scene.objects.push(far);
+    scene.environment.sky = Some(Sky {
+        top: Color::new(0.1, 0.2, 0.8, 1.0),
+        horizon: Color::new(0.8, 0.7, 0.6, 1.0),
+        ground: Color::new(0.2, 0.15, 0.1, 1.0),
+    });
+    scene.lights = vec![Light {
+        kind: LightKind::Directional {
+            direction: Vec3::new(-0.5, -1.0, -0.3),
+        },
+        color: Color::new(1.0, 1.0, 1.0, 1.0),
+        energy: 2.0,
+        shadows: true,
+        blur: 1.0,
+    }];
+    assert!(orbe_render3d::rig(&scene, 4.0 / 3.0).views.len() > 1);
+    for roughness in [0.0, 0.1, 0.4, 0.75, 1.0] {
+        for object in &mut scene.objects {
+            object.material.metallic = 1.0;
+            object.material.roughness = roughness;
+        }
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.01, "{roughness}: {share} of the pixels differ");
+    }
+}
+
+#[test]
+fn contact_shadows_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    scene.ambient = Color::new(0.5, 0.5, 0.5, 1.0);
+    scene.lights.clear();
+    let plain = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    scene.environment.contact = Some(orbe_render3d::ContactShadow {
+        radius: 0.8,
+        strength: 2.0,
+    });
+    let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    // A look at the very edge of a thing may find it or miss it, which is a small part of a pixel.
+    let share = differing(&reference, &drawn, 8);
+    assert!(share < 0.01, "{share} of the pixels differ");
+    assert!(differing(&plain, &drawn, 8) > 0.01);
 }
 
 /// Not a check: prints how long each renderer takes. Run with
@@ -333,4 +498,43 @@ fn timing() {
         let processor = start.elapsed() / 5;
         eprintln!("{w}x{h}: card {card:?}, processor {processor:?}");
     }
+}
+
+/// The largest difference between two pictures of the same size, in stored bytes.
+fn apart(a: &orbe_render::Image, b: &orbe_render::Image) -> u8 {
+    assert_eq!((a.width(), a.height()), (b.width(), b.height()));
+    let pairs = a.pixels().iter().zip(b.pixels());
+    pairs.map(|(a, b)| a.abs_diff(*b)).max().unwrap()
+}
+
+#[test]
+fn a_picture_left_on_the_card_is_the_one_that_is_read_back() {
+    use orbe_gpu::Subject;
+    let Some(gpu) = gpu() else { return };
+    let pale = Color::new(0.9, 0.9, 0.95, 1.0);
+    let mut onto = None;
+    for (clear, glow) in [(CLEAR, None), (CLEAR, Some(0.4)), (pale, Some(0.4))] {
+        let mut lit = scene();
+        lit.environment.glow = glow.map(|threshold| orbe_render3d::Glow {
+            intensity: 0.8,
+            threshold,
+        });
+        // An odd size, so the small pictures of the glow end in part of a block.
+        let reference = gpu.render3d(&lit, 163, 121, clear).unwrap();
+        let first = onto.is_none();
+        let fresh = gpu.draw_onto(Subject::Space(&lit), 163, 121, clear, &mut onto);
+        assert_eq!(fresh.unwrap(), first, "the texture is used again");
+        let shown = gpu.read(onto.as_ref().unwrap()).unwrap();
+        let worst = apart(&reference, &shown);
+        assert!(worst <= 3, "{glow:?}: {worst}");
+        assert!(shown.pixels().iter().any(|b| *b > 60 && *b < 255));
+    }
+    let scene = scene();
+    assert!(gpu
+        .draw_onto(Subject::Space(&scene), 0, 5, CLEAR, &mut onto)
+        .is_err());
+    assert!(gpu
+        .draw_onto(Subject::Space(&scene), 40, 30, CLEAR, &mut onto)
+        .unwrap());
+    assert_eq!(onto.unwrap().size(), (40, 30));
 }

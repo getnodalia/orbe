@@ -11,6 +11,16 @@ mod instance;
 mod signals;
 mod tree;
 
+/// What scene files end in.
+pub const EXTENSION: &str = "orb";
+/// What earlier versions saved them as; those still open.
+pub const OLDER_EXTENSION: &str = "orbe";
+
+/// Whether `extension` (no dot, any case) is a scene file's, current or older.
+pub fn is_scene_extension(extension: &str) -> bool {
+    extension.eq_ignore_ascii_case(EXTENSION) || extension.eq_ignore_ascii_case(OLDER_EXTENSION)
+}
+
 pub use error::{FormatError, SceneError};
 pub use format::{FORMAT_VERSION, MAX_FILE_BYTES};
 pub use instance::{

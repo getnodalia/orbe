@@ -78,13 +78,10 @@ pub fn resources_to_properties(tree: &mut SceneTree, resources: &Resources) -> V
         }
         if kind.starts_with("CPUParticles") {
             let given = node.properties();
-            for key in ["color_ramp", "color_initial_ramp", "scale_amount_curve"] {
-                let resource = given.get(key).and_then(|v| used(v, resources));
-                let read = resource.and_then(|r| ramps::gradient(r).or_else(|| ramps::curve(r)));
-                if let Some(value) = read {
-                    set.push((key, value));
-                }
-            }
+            set.extend(ramps::KEYS.into_iter().filter_map(|key| {
+                let resource = used(given.get(key)?, resources)?;
+                Some((key, ramps::read(resource, resources)?))
+            }));
         }
         if kind == "TileMapLayer" {
             let given = node.properties();

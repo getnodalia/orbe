@@ -90,6 +90,7 @@ pub fn node_icon(kind: &str) -> (&'static str, Category) {
         k if k.starts_with("CSG") => "cube",
         "DirectionalLight3D" => "sun",
         "LightOccluder2D" => "square",
+        _ if kind.contains("Particles") => "sparkle",
         _ if kind.contains("Light") => "bulb",
         _ if kind.contains("Camera") => "camera",
         _ if kind.contains("Body") => "disc",
@@ -323,6 +324,7 @@ mod tests {
             "Body",
             "Mesh",
             "Sprite",
+            "Particles",
             "Audio",
             "Animation",
             "Timer",
@@ -349,6 +351,7 @@ mod tests {
         assert_eq!(node_icon("Label").1, Category::Interface);
         assert_eq!(node_icon("Node").1, Category::Plain);
         assert_eq!(node_icon("DirectionalLight3D").0, "sun");
+        assert_eq!(node_icon("CPUParticles3D").0, "sparkle");
         assert_eq!(node_icon("MyLight").0, "bulb");
         assert!(Category::Plain.ink().is_none());
     }

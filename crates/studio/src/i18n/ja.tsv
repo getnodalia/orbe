@@ -20,6 +20,7 @@ A body or area comes into this area	このエリアに物体または領域が�
 A body or area leaves this area	このエリアから物体または領域が出る
 A direction from four actions	4つのアクションからの方向
 A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
+A link of this text is clicked	このテキストのリンクがクリックされたとき
 A number at random between two	2つの間のランダムな数
 A scene cannot hold itself	シーンは自分自身を含めることができません
 A script can call	スクリプトから呼び出せるもの
@@ -41,6 +42,7 @@ Add node	ノードを追加
 Add property	プロパティを追加
 Add to group	グループに追加
 Added {}	{}を追加しました
+Adds light	光を加える
 Align	整列
 Align to Velocity	速度に合わせる
 All	すべて
@@ -49,6 +51,7 @@ Alpha	アルファ
 Alpha Edge Blend	アルファ縁ブレンド
 Alpha Edge Clip	アルファ縁クリップ
 Alpha Hash	アルファハッシュ
+Already running (s)	開始前の経過 (秒)
 Always	常に
 Always (Slow)	常に（低速）
 Always Show	常に表示
@@ -83,6 +86,7 @@ Attenuation	減衰
 Audio buses	オーディオバス
 Auto	自動
 Autoloads	オートロード
+Automatic	自動
 Autoplay	自動再生
 Autostart	自動開始
 Back	戻る
@@ -102,6 +106,7 @@ Block	ブロック
 Blue	青
 Body A	物体A
 Body B	物体B
+Born in	発生場所
 Both	両方
 Both sides	両面
 Bottom	下
@@ -113,10 +118,13 @@ Bottom edge	下端
 Bottom margin	下余白
 Bottom to Top	下から上
 Bounce	バウンス
+Bounces	跳ね返る
 Boundary	境界
 Boundless ground	無限の地面
 Box	ボックス
 Box (Local)	ボックス（ローカル）
+Braking	減速
+Braking over life	寿命中の減速
 Busy	使用中
 Button Press	ボタン押下
 Button Release	ボタン解放
@@ -165,6 +173,7 @@ Close	閉じる
 Closed	閉
 Collision	衝突
 Colour	色
+Colour and size	色とサイズ
 Colour at the end	終了時の色
 Colours at birth	生成時の色
 Colours over life	寿命中の色
@@ -177,6 +186,8 @@ Conform to controller	コントローラーに合わせる
 Connect	接続
 Connect…	接続…
 Constant Color	定数カラー
+Contact shadows	接触シャドウ
+Contact size	接触サイズ
 Container	コンテナ
 Continue	続行
 Convex solid	凸形状
@@ -196,10 +207,13 @@ Custom	カスタム
 Custom Color	カスタムカラー
 Custom Sky	カスタム空
 Cut	切り取り
+Cut below	これ未満を切り抜き
+Cut out	切り抜き
 Cylinder	円柱
 Cylinder (Local)	円柱（ローカル）
 Damping	減衰
 Dark	ダーク
+Darken corners	隅を暗くする
 Dead zone	デッドゾーン
 Decal Atlas	デカールアトラス
 Decal Cluster	デカールクラスター
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0（高速）
 FSR 2.2 (Slow)	FSR 2.2（低速）
 FXAA (Fast)	FXAA（高速）
+Fades with distance	距離で弱まる
 Far	遠方
-Fastest	最速
 Field of view	視野角
 File	ファイル
 File System	ファイルシステム
@@ -334,6 +348,7 @@ Grounded	接地
 Group name	グループ名
 Groups	グループ
 HCenter Wide	水平中央（幅いっぱい）
+Half size	半分のサイズ
 Hears here	ここで聞く
 Height	高さ
 Height Controls Width	高さで幅を制御
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	水平方向のサイズ変更
 Horizontal Split	水平分割
 Host a game that others can join	他の人が参加できるゲームを開く
+Hue turn	色相の回転
 Humanoid	ヒューマノイド
 I-Beam	Iビーム
 Idle	アイドル
 Ignore	無視
 Ignore Size	サイズを無視
+Ignores the light	光を無視
 Image	画像
 Image offset	画像のオフセット
 Image tiling	画像の繰り返し
@@ -362,6 +379,7 @@ InOut	入出
 Index	インデックス
 Inherit	継承
 Inherited	継承済み
+Inner radius	内側の半径
 Inputs	入力
 Inspector	インスペクター
 Integer	整数
@@ -391,11 +409,10 @@ Keyboard shortcuts	キーボードショートカット
 Kind	種類
 Kinematic	キネマティック
 Landscape	横向き
-Largest	最大
 Last frame	最後のフレーム
 Layer	レイヤー
-Least braking	最小ブレーキ
 Leave the network game	ネットワークゲームから抜ける
+Leaves a trail	軌跡を残す
 Left	左
 Left Hand	左手
 Left Wide	左（幅いっぱい）
@@ -408,6 +425,7 @@ Lifetime	寿命
 Light	ライト
 Light Only	ライトのみ
 Light and Sky	ライトと空
+Light from the sky	空からの光
 Lighting	ライティング
 Limited	制限あり
 Line	線
@@ -451,7 +469,6 @@ Mirrored Repeat	ミラーリピート
 Mix	ミックス
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
-Most braking	最大ブレーキ
 Motion Vectors	モーションベクトル
 Motor	モーター
 Move	移動
@@ -461,7 +478,9 @@ Move a tile layer	タイルレイヤーを移動
 Move to	移動先
 Move until something is hit	何かに当たるまで移動
 Moved; {} scenes updated	移動しました。{}個のシーンを更新
+Movement	動き
 Moves	移動
+Moves with the emitter	エミッターと一緒に動く
 Multi	複数
 Multiline	複数行
 Name	名前
@@ -497,12 +516,14 @@ Offset	オフセット
 OmniLight3D Cluster	OmniLight3D クラスター
 On	オン
 On Hover	ホバー時
+On contact	接触時
 Once	一度
 Once (Fast)	一度（高速）
 One	1
 One shot	ワンショット
 One way	一方向
 Only the view	ビューのみ
+Opaque	不透明
 Opaque Pre-Pass	不透明プリパス
 Open	開く
 Open Any	任意を開く
@@ -511,11 +532,13 @@ Open Files	ファイルを開く
 Open Folder	フォルダーを開く
 Opened {}	{}を開きました
 Orbe scene	Orbeシーン
+Orbit (turns/s)	軌道 (回転/秒)
 Oriented	向き付き
 Orthogonal	正投影
 Orthogonal (Fast)	正投影（高速）
 Out	出
 OutIn	出入
+Outer radius	外側の半径
 Output	出力
 Overdraw	オーバードロー
 Overlay	オーバーレイ
@@ -529,6 +552,8 @@ Painting with the layer's colour	レイヤーの色で描画
 Panorama	パノラマ
 Parent	親
 Part of Nodalia · Creator	Nodalia · Creator の一部
+Particle attractor	パーティクルのアトラクター
+Particle obstacle	パーティクルの障害物
 Particles	パーティクル
 Pass (Propagate Up)	パス（上へ伝播）
 Pass through	通過
@@ -542,6 +567,7 @@ Perspective	透視投影
 Phone	電話
 Physics	物理
 Pick a node in the scene or in the view	シーンまたはビューでノードを選択
+Pieces	分割数
 PinJoint	PinJoint
 Pixels	ピクセル
 Plane	平面
@@ -554,6 +580,7 @@ Plays	再生する
 Point	点
 Pointing Hand	ポインティングハンド
 Points	点
+Points where it goes	進む方向を向く
 Polite	丁寧
 Polygon	ポリゴン
 Position	位置
@@ -564,7 +591,11 @@ Project	プロジェクト
 Project name	プロジェクト名
 Project settings	プロジェクト設定
 Properties	プロパティ
+Pulled by attractors	アトラクターに引かれる
 Push a rigid body	剛体を押す
+Push ahead	前方への力
+Push outwards	外側への力
+Push sideways	横方向への力
 Put a scene in the game	ゲームにシーンを配置
 Put a tile in a layer	レイヤーにタイルを配置
 Put it in the open scene	開いているシーンに配置
@@ -645,6 +676,7 @@ Search (Ctrl+F)	検索 (Ctrl+F)
 Search nodes	ノードを検索
 Secondary Diagonal Resize	副対角線方向のサイズ変更
 Seconds since the game began	ゲーム開始からの秒数
+See-through	半透明
 Segment	セグメント
 Segments	セグメント
 Select a node beside the player to key it	プレーヤーの横にあるノードを選んでキーを打つ
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	ノードを選び
 Self	自身
 Send a value to the others, or to one	他の全員または一人に値を送る
 Shadow Atlas	影アトラス
+Shadow softness	影の柔らかさ
 Shadows	影
 Shadows Only	影のみ
 Shape	形状
@@ -673,8 +706,6 @@ Skip parent	親をスキップ
 Sky Only	空のみ
 SliderJoint	SliderJoint
 Slow at both ends	両端で低速
-Slowest	最低速
-Smallest	最小
 Smart	スマート
 Smooth	滑らか
 Smooth curve	滑らかな曲線
@@ -690,6 +721,8 @@ Speed	速度
 Sphere	球
 Sphere Surface	球面
 Spin	回転
+Spin (°/s)	回転 (°/秒)
+Spin over life	寿命中の回転
 SpotLight3D Cluster	SpotLight3D クラスター
 Spread	広がり
 Spring	スプリング
@@ -734,6 +767,7 @@ The function {} is written twice	関数 {} が2回定義されています
 The game's language	ゲームの言語
 The host is gone	ホストがいなくなった
 The layer holds no more tiles	レイヤーにこれ以上タイルを置けません
+The main scene is outside the project	メインシーンがプロジェクトの外にあります
 The model's name cannot be used in a project	このモデル名はプロジェクトでは使用できません
 The navigation agent arrives	ナビゲーションエージェントが到着する
 The nodes inside a node	ノードの中にあるノード
@@ -756,6 +790,7 @@ There is no node to paste	貼り付けるノードがありません
 This button is pressed	このボタンが押された
 This button is switched	このボタンが切り替えられた
 This folder has more files than are shown	このフォルダーには表示しきれないほど多くのファイルがあります
+This folder has no project with a main scene	このフォルダーにはメインシーンのあるプロジェクトがありません
 This game has joined the host	このゲームがホストに参加した
 This node	このノード
 This node is in no group	このノードはどのグループにも属していません
@@ -787,13 +822,17 @@ Top radius	上部の半径
 Top to Bottom	上から下
 Touch button	タッチボタン
 TouchScreen Only	タッチスクリーンのみ
+Trail	軌跡
+Trail time (s)	軌跡の時間 (秒)
 Trails	軌跡
 Transform	変形
 Translations	翻訳
+Transparency	透明度
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
 Turn a node to face a point	ノードを点の方向へ向ける
+Turned (°)	傾き (°)
 Turns from	回転の開始
 Turns to	回転の終了
 Turns with the path	パスに沿って回転
@@ -813,6 +852,7 @@ Use Add node to start building your game.	「ノードを追加」を使って�
 User Data	ユーザーデータ
 VCenter Wide	垂直中央（幅いっぱい）
 Value	値
+Vanishes	消える
 Velocity	速度
 Version {}	バージョン {}
 Vertical	垂直

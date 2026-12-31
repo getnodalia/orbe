@@ -9,6 +9,7 @@ every copyright notice:
   Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
   Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
 
-Permission notices of the MIT licence apply to all of it, as LICENSE.txt states. The copyright and
-licence of each third-party component under thirdparty/ are in COPYRIGHT.txt and in the About
-window. The upstream engine's name and logo are its authors' and are not used by Orbe.
+Permission notices of the MIT licence apply to all of it, as LICENSE.txt states. COPYRIGHT.txt
+records the copyright and licences of that engine and of the third-party components it carried; its
+C++ sources are no longer in this tree and remain in git history. The upstream engine's name and
+logo are its authors' and are not used by Orbe.

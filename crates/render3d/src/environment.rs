@@ -122,6 +122,13 @@ pub struct Environment {
     pub background: Option<Color>,
     /// The sky, drawn in place of the background.
     pub sky: Option<Sky>,
+    /// How much of the soft light on surfaces is the sky's own, from 0 to 1, rather than the
+    /// scene's ambient colour. Nothing without a sky.
+    pub sky_light: f32,
+    /// How bright the soft light of the sky is.
+    pub sky_energy: f32,
+    /// The dark where things meet, if it is to be drawn.
+    pub contact: Option<ContactShadow>,
     /// The fog.
     pub fog: Option<Fog>,
     /// What the light on surfaces is multiplied by.
@@ -137,6 +144,9 @@ impl Default for Environment {
         Environment {
             background: None,
             sky: None,
+            sky_light: 1.0,
+            sky_energy: 1.0,
+            contact: None,
             fog: None,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
@@ -156,6 +166,15 @@ fn mix(a: Color, b: Color, t: f32) -> Color {
 
 fn on(tree: &SceneTree, h: Handle<Node>, key: &str) -> bool {
     matches!(tree.property(h, key), Some(Variant::Bool(true)))
+}
+
+/// How the dark where things meet is drawn.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContactShadow {
+    /// How far from a corner it reaches.
+    pub radius: f32,
+    /// How dark it is: 0 is not at all.
+    pub strength: f32,
 }
 
 /// Reads the `WorldEnvironment` node `h`: the environment, and the ambient light if it says one.
@@ -182,6 +201,12 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
     let environment = Environment {
         background: color(tree, h, "background_color"),
         sky,
+        sky_light: at_least_zero("ambient_light_sky_contribution", 1.0).min(1.0),
+        sky_energy: at_least_zero("ambient_light_energy", 1.0),
+        contact: on(tree, h, "ssao_enabled").then(|| ContactShadow {
+            radius: at_least_zero("ssao_radius", 1.0).clamp(0.001, 1.0e3),
+            strength: at_least_zero("ssao_intensity", 2.0).min(16.0),
+        }),
         fog,
         exposure: at_least_zero("tonemap_exposure", 1.0),
         tonemap: match tree.property(h, "tonemap_mode") {

@@ -73,7 +73,7 @@ pub use controls::{
     is_dialog, is_popup, shown, Range, ARROWS, CHECK_GAP, DIALOG_TITLE, FIELD_PADDING, GRABBER,
 };
 pub use picker::{from_hsv, picker, picker_color, picker_hsv, to_hsv, Picker};
-pub use rich::{Look, Rich};
+pub use rich::{link_at, shown_characters, Line, Look, Rich};
 pub use text::{shorten, wrap, Wrap, MAX_WRAP_CHARS};
 pub use theme::{font, font_size, theme_color, theme_style, Style};
 pub use views::{

@@ -20,6 +20,7 @@ A body or area comes into this area	Тело или област улази у �
 A body or area leaves this area	Тело или област напушта ову област
 A direction from four actions	Смер из четири радње
 A filter, echo or reverb on a bus	Филтер, ехо или реверб на сабирници
+A link of this text is clicked	Клик на везу у овом тексту
 A number at random between two	Насумични број између два
 A scene cannot hold itself	Сцена не може да садржи саму себе
 A script can call	Скрипта може да позове
@@ -41,6 +42,7 @@ Add node	Додај чвор
 Add property	Додај својство
 Add to group	Додај у групу
 Added {}	Додато: {}
+Adds light	Додаје светлост
 Align	Поравнај
 Align to Velocity	Поравнај по брзини
 All	Све
@@ -49,6 +51,7 @@ Alpha	Алфа
 Alpha Edge Blend	Стапање алфа ивица
 Alpha Edge Clip	Одсецање алфа ивица
 Alpha Hash	Алфа хеш
+Already running (s)	Већ ради (с)
 Always	Увек
 Always (Slow)	Увек (споро)
 Always Show	Увек прикажи
@@ -83,6 +86,7 @@ Attenuation	Слабљење
 Audio buses	Аудио магистрале
 Auto	Аутоматски
 Autoloads	Аутоучитавања
+Automatic	Аутоматски
 Autoplay	Аутоматска репродукција
 Autostart	Аутоматско покретање
 Back	Назад
@@ -102,6 +106,7 @@ Block	Блок
 Blue	Плава
 Body A	Тело A
 Body B	Тело B
+Born in	Настају у
 Both	Оба
 Both sides	Обе стране
 Bottom	Доле
@@ -113,10 +118,13 @@ Bottom edge	Доња ивица
 Bottom margin	Доња маргина
 Bottom to Top	Одоздо нагоре
 Bounce	Одбој
+Bounces	Одбија се
 Boundary	Граница
 Boundless ground	Бескрајно тло
 Box	Кутија
 Box (Local)	Кутија (локално)
+Braking	Кочење
+Braking over life	Кочење током живота
 Busy	Заузето
 Button Press	Притисак на дугме
 Button Release	Отпуштање дугмета
@@ -165,6 +173,7 @@ Close	Затвори
 Closed	Затворено
 Collision	Судар
 Colour	Боја
+Colour and size	Боја и величина
 Colour at the end	Боја на крају
 Colours at birth	Боје при рођењу
 Colours over life	Боје током живота
@@ -177,6 +186,8 @@ Conform to controller	Прилагоди контролеру
 Connect	Повежи
 Connect…	Повежи…
 Constant Color	Константна боја
+Contact shadows	Контактне сенке
+Contact size	Величина додира
 Container	Контејнер
 Continue	Настави
 Convex solid	Конвексно тело
@@ -196,10 +207,13 @@ Custom	Прилагођено
 Custom Color	Прилагођена боја
 Custom Sky	Прилагођено небо
 Cut	Исеци
+Cut below	Исеци испод
+Cut out	Исечено
 Cylinder	Ваљак
 Cylinder (Local)	Ваљак (локално)
 Damping	Пригушење
 Dark	Тамно
+Darken corners	Затамни углове
 Dead zone	Мртва зона
 Decal Atlas	Атлас налепница
 Decal Cluster	Кластер налепница
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (брзо)
 FSR 2.2 (Slow)	FSR 2.2 (споро)
 FXAA (Fast)	FXAA (брзо)
+Fades with distance	Слаби са удаљеношћу
 Far	Далеко
-Fastest	Најбрже
 Field of view	Видно поље
 File	Датотека
 File System	Систем датотека
@@ -334,6 +348,7 @@ Grounded	На поду
 Group name	Назив групе
 Groups	Групе
 HCenter Wide	Централно водоравно, широко
+Half size	Половина величине
 Hears here	Слуша одавде
 Height	Висина
 Height Controls Width	Висина одређује ширину
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Промена величине водоравно
 Horizontal Split	Водоравна подела
 Host a game that others can join	Покрените игру којој други могу да се придруже
+Hue turn	Закрет нијансе
 Humanoid	Хуманоидни
 I-Beam	I-греда
 Idle	Мирује
 Ignore	Занемари
 Ignore Size	Занемари величину
+Ignores the light	Занемарује светлост
 Image	Слика
 Image offset	Померај слике
 Image tiling	Понављање слике
@@ -362,6 +379,7 @@ InOut	InOut
 Index	Индекс
 Inherit	Наслеђује
 Inherited	Наслеђено
+Inner radius	Унутрашњи полупречник
 Inputs	Улази
 Inspector	Инспектор
 Integer	Цео број
@@ -391,11 +409,10 @@ Keyboard shortcuts	Пречице на тастатури
 Kind	Врста
 Kinematic	Кинематички
 Landscape	Пејзаж
-Largest	Највећи
 Last frame	Последњи кадар
 Layer	Слој
-Least braking	Најмање кочење
 Leave the network game	Напусти мрежну игру
+Leaves a trail	Оставља траг
 Left	Лево
 Left Hand	Лева рука
 Left Wide	Лево, широко
@@ -408,6 +425,7 @@ Lifetime	Трајање
 Light	Светло
 Light Only	Само светло
 Light and Sky	Светло и небо
+Light from the sky	Светлост са неба
 Lighting	Осветљење
 Limited	Ограничено
 Line	Линија
@@ -451,7 +469,6 @@ Mirrored Repeat	Огледало са понављањем
 Mix	Мешај
 Moment (s)	Тренутак (s)
 More properties	Више својстава
-Most braking	Највеће кочење
 Motion Vectors	Вектори кретања
 Motor	Мотор
 Move	Помери
@@ -461,7 +478,9 @@ Move a tile layer	Помери слој плочица
 Move to	Помери на
 Move until something is hit	Крећи се док нешто не погоди
 Moved; {} scenes updated	Померено; ажурирано сцена: {}
+Movement	Кретање
 Moves	Кретања
+Moves with the emitter	Крећу се са емитером
 Multi	Више
 Multiline	Више редова
 Name	Назив
@@ -497,12 +516,14 @@ Offset	Помак
 OmniLight3D Cluster	Кластер OmniLight3D
 On	Укључено
 On Hover	При преласку мишем
+On contact	При додиру
 Once	Једном
 Once (Fast)	Једном (брзо)
 One	Један
 One shot	Појединачни
 One way	Једносмерно
 Only the view	Само приказ
+Opaque	Непровидно
 Opaque Pre-Pass	Непрозирни предпролаз
 Open	Отвори
 Open Any	Отвори било који
@@ -511,11 +532,13 @@ Open Files	Отвори датотеке
 Open Folder	Отвори фасциклу
 Opened {}	Отворено: {}
 Orbe scene	Orbe сцена
+Orbit (turns/s)	Орбита (обртаја/с)
 Oriented	Оријентисано
 Orthogonal	Ортогонално
 Orthogonal (Fast)	Ортогонално (брзо)
 Out	Напољу
 OutIn	OutIn
+Outer radius	Спољни полупречник
 Output	Излаз
 Overdraw	Прекомерно цртање
 Overlay	Преклапање
@@ -529,6 +552,8 @@ Painting with the layer's colour	Сликање бојом слоја
 Panorama	Панорама
 Parent	Родитељ
 Part of Nodalia · Creator	Део Nodalia · Creator
+Particle attractor	Привлачилац честица
+Particle obstacle	Препрека за честице
 Particles	Честице
 Pass (Propagate Up)	Пролази (шири нагоре)
 Pass through	Прођи кроз
@@ -542,6 +567,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Физика
 Pick a node in the scene or in the view	Изаберите чвор у сцени или у приказу
+Pieces	Делови
 PinJoint	PinJoint
 Pixels	Пиксели
 Plane	Раван
@@ -554,6 +580,7 @@ Plays	Пушта
 Point	Тачка
 Pointing Hand	Шака са показивачем
 Points	Тачке
+Points where it goes	Показује куда иде
 Polite	Учтиво
 Polygon	Полигон
 Position	Положај
@@ -564,7 +591,11 @@ Project	Пројекат
 Project name	Назив пројекта
 Project settings	Подешавања пројекта
 Properties	Својства
+Pulled by attractors	Привлаче их привлачиоци
 Push a rigid body	Гурни тело у покрету
+Push ahead	Потисак напред
+Push outwards	Потисак ка споља
+Push sideways	Потисак у страну
 Put a scene in the game	Стави сцену у игру
 Put a tile in a layer	Стави плочицу у слој
 Put it in the open scene	Стави у отворену сцену
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Претрага (Ctrl+F)
 Search nodes	Претражи чворове
 Secondary Diagonal Resize	Промена величине споредном дијагоналом
 Seconds since the game began	Секунди од почетка игре
+See-through	Провидно
 Segment	Дуж
 Segments	Дужи
 Select a node beside the player to key it	Изаберите чвор поред плејера да бисте му поставили кључ
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Изаберите
 Self	Сопствени
 Send a value to the others, or to one	Пошаљи вредност осталима или једном
 Shadow Atlas	Атлас сенки
+Shadow softness	Мекоћа сенке
 Shadows	Сенке
 Shadows Only	Само сенке
 Shape	Облик
@@ -673,8 +706,6 @@ Skip parent	Прескочи родитеља
 Sky Only	Само небо
 SliderJoint	SliderJoint
 Slow at both ends	Споро на оба краја
-Slowest	Најспорије
-Smallest	Најмање
 Smart	Паметно
 Smooth	Глатко
 Smooth curve	Глатка крива
@@ -690,6 +721,8 @@ Speed	Брзина
 Sphere	Сфера
 Sphere Surface	Површина сфере
 Spin	Окретање
+Spin (°/s)	Обртање (°/с)
+Spin over life	Обртање током живота
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Ширење
 Spring	Опруга
@@ -734,6 +767,7 @@ The function {} is written twice	Функција {} је написана дв�
 The game's language	Језик игре
 The host is gone	Домаћина више нема
 The layer holds no more tiles	Слој више нема плочица
+The main scene is outside the project	Главна сцена је изван пројекта
 The model's name cannot be used in a project	Име модела не може да се користи у пројекту
 The navigation agent arrives	Агент навигације стиже
 The nodes inside a node	Чворови унутар чвора
@@ -756,6 +790,7 @@ There is no node to paste	Нема чвора за лепљење
 This button is pressed	Ово дугме је притиснуто
 This button is switched	Ово дугме је укључено
 This folder has more files than are shown	Ова фасцикла има више датотека него што је приказано
+This folder has no project with a main scene	Ова фасцикла нема пројекат са главном сценом
 This game has joined the host	Ова игра се придружила домаћину
 This node	Овај чвор
 This node is in no group	Овај чвор није ни у једној групи
@@ -787,13 +822,17 @@ Top radius	Горњи полупречник
 Top to Bottom	Одозго надоле
 Touch button	Дугме на додир
 TouchScreen Only	Само додирни екран
+Trail	Траг
+Trail time (s)	Трајање трага (с)
 Trails	Трагови
 Transform	Трансформација
 Translations	Преводи
+Transparency	Провидност
 Trim Characters	Скрати знакове
 Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи
 Turn a node to face a point	Окрени чвор према тачки
+Turned (°)	Закрет (°)
 Turns from	Окреће се од
 Turns to	Окреће се ка
 Turns with the path	Окреће се са путањом
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Користите „Додај чв�
 User Data	Кориснички подаци
 VCenter Wide	Централно усправно, широко
 Value	Вредност
+Vanishes	Нестаје
 Velocity	Брзина
 Version {}	Верзија {}
 Vertical	Усправно

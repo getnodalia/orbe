@@ -41,7 +41,7 @@ fn below(root: &Path, path: &Path) -> Option<String> {
     Some(parts?.join("/"))
 }
 
-/// The `.orbe` files of the project, the hidden ones left out.
+/// The scene and project files of the project, the hidden ones left out.
 fn scenes(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
     let Ok(read) = std::fs::read_dir(folder) else {
         return;
@@ -59,7 +59,12 @@ fn scenes(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
         let path = entry.path();
         if kind.is_dir() && depth < MAX_DEPTH {
             scenes(&path, depth + 1, found);
-        } else if kind.is_file() && path.extension().is_some_and(|e| e == "orbe") {
+        } else if kind.is_file()
+            && path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(orbe_scene::is_scene_extension)
+        {
             found.push(path);
         }
     }
@@ -189,7 +194,11 @@ fn relocate(root: &Path, from: &Path, to: &Path, old: &str) -> Result<Renamed, S
     scenes(root, 0, &mut found);
     let mut updated = 0;
     let mut failed = Vec::new();
-    if moved && !is_folder && to.extension().is_some_and(|e| e == "orbe") {
+    let is_scene = to
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(orbe_scene::is_scene_extension);
+    if moved && !is_folder && is_scene {
         match keep_neighbours(root, &to, folder) {
             Ok(true) => updated += 1,
             Ok(false) => {}
@@ -302,6 +311,20 @@ mod tests {
         let all = folders(&root);
         assert_eq!(all[0], root);
         assert!(all.contains(&levels.join("deep")), "{all:?}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_moved_scene_with_the_current_extension_finds_its_neighbours() {
+        let root = project("move-orb");
+        std::fs::create_dir_all(root.join("levels")).unwrap();
+        std::fs::write(root.join("art/near.orb"), "texture = \"hero.png\"\n").unwrap();
+
+        move_into(&root, &root.join("art/near.orb"), &root.join("levels")).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(root.join("levels/near.orb")).unwrap(),
+            "texture = \"res://art/hero.png\"\n"
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 

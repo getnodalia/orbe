@@ -31,7 +31,15 @@ impl Kind {
             .and_then(|e| e.to_str())
             .map(str::to_ascii_lowercase);
         match extension.as_deref() {
-            Some("orbe") if !path.ends_with(orbe_project::FILE_NAME) => Kind::Scene,
+            Some(e)
+                if orbe_scene::is_scene_extension(e)
+                    && !path
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .is_some_and(orbe_project::is_file_name) =>
+            {
+                Kind::Scene
+            }
             Some("tscn" | "scn") => Kind::Scene,
             Some("png" | "jpg" | "jpeg" | "webp" | "svg") => Kind::Image,
             _ if crate::models::is_model(path) => Kind::Model,
@@ -556,6 +564,12 @@ fn file_row(
             let size = picture.size_vec2();
             let side = icon_rect.width() + 4.0;
             let size = size * (side / size.x.max(size.y).max(1.0));
+            // On a grey of its own, so a white picture is seen on a white panel.
+            ui.painter().rect_filled(
+                Rect::from_center_size(icon_rect.center(), egui::Vec2::splat(side)),
+                egui::CornerRadius::same(5),
+                egui::Color32::from_gray(128).gamma_multiply(0.45),
+            );
             ui.painter().image(
                 picture.id(),
                 Rect::from_center_size(icon_rect.center(), size),

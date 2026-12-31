@@ -21,6 +21,24 @@ pub fn node_at(
     scene.objects.get(hit.object)?.source
 }
 
+/// Most boxes drawn around the pieces of one node; with more, one goes around them all.
+const MOST_BOXES: usize = 8;
+
+/// The corners of the upright box that holds all of `boxes`.
+fn around(boxes: &[[Vec3; 8]]) -> [Vec3; 8] {
+    let ends = |of: fn(&Vec3) -> f32| {
+        let all = boxes.iter().flatten().map(of);
+        all.fold((f32::MAX, f32::MIN), |(low, high), n| {
+            (low.min(n), high.max(n))
+        })
+    };
+    let (x, y, z) = (ends(|p| p.x), ends(|p| p.y), ends(|p| p.z));
+    std::array::from_fn(|i| {
+        let side = |bit: usize, (low, high): (f32, f32)| if i & bit == 0 { low } else { high };
+        Vec3::new(side(1, x), side(2, y), side(4, z))
+    })
+}
+
 /// The edges of the box around `node`'s mesh as pairs of `(u, v)` points of the picture. What
 /// is behind the camera is left out.
 pub fn outline(
@@ -33,8 +51,18 @@ pub fn outline(
     let Some(view) = camera.view(aspect) else {
         return edges;
     };
-    for object in scene.objects.iter().filter(|o| o.source == Some(node)) {
-        let corners = object.box_corners();
+    let boxes: Vec<[Vec3; 8]> = scene
+        .objects
+        .iter()
+        .filter(|o| o.source == Some(node))
+        .map(|o| o.box_corners())
+        .collect();
+    let boxes = if boxes.len() > MOST_BOXES {
+        vec![around(&boxes)]
+    } else {
+        boxes
+    };
+    for corners in &boxes {
         for from in 0..8usize {
             for bit in [1usize, 2, 4] {
                 if from & bit != 0 {
@@ -207,6 +235,19 @@ mod tests {
         }
         assert_eq!(node_at(&scene, &camera, 0.99, 0.01, 1.5), None);
         assert!(outline(&scene, &camera, root, 1.5).is_empty());
+    }
+
+    #[test]
+    fn a_node_of_many_pieces_has_one_box_around_them_all() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let grid = t.add_child(t.root(), "Floor", "GridMap").unwrap();
+        let cells = (0..20).map(|x| Variant::Vec3(Vec3::new(x as f32, 0.0, 0.0)));
+        t.set_property(grid, "cells", Variant::Array(cells.collect()))
+            .unwrap();
+        let scene = build_scene3d(&t);
+        let mut orbit = Orbit::default();
+        orbit.frame(&scene);
+        assert_eq!(outline(&scene, &orbit.camera(), grid, 1.5).len(), 12);
     }
 
     #[test]

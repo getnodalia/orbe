@@ -20,6 +20,7 @@ A body or area comes into this area	Kappale tai alue tulee tälle alueelle
 A body or area leaves this area	Kappale tai alue poistuu tältä alueelta
 A direction from four actions	Suunta neljästä toiminnosta
 A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
+A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
 A number at random between two	Satunnaisluku kahden välillä
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
@@ -41,6 +42,7 @@ Add node	Lisää solmu
 Add property	Lisää ominaisuus
 Add to group	Lisää ryhmään
 Added {}	Lisätty: {}
+Adds light	Lisää valoa
 Align	Tasaa
 Align to Velocity	Tasaa nopeuden mukaan
 All	Kaikki
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfareunan sekoitus
 Alpha Edge Clip	Alfareunan leikkaus
 Alpha Hash	Alfa-hajautus
+Already running (s)	Jo käynnissä (s)
 Always	Aina
 Always (Slow)	Aina (hidas)
 Always Show	Näytä aina
@@ -83,6 +86,7 @@ Attenuation	Vaimennus
 Audio buses	Ääniväylät
 Auto	Automaattinen
 Autoloads	Automaattilataukset
+Automatic	Automaattinen
 Autoplay	Automaattinen toisto
 Autostart	Automaattinen käynnistys
 Back	Takaisin
@@ -102,6 +106,7 @@ Block	Lohko
 Blue	Sininen
 Body A	Kappale A
 Body B	Kappale B
+Born in	Syntyvät kohteessa
 Both	Molemmat
 Both sides	Molemmat puolet
 Bottom	Alhaalla
@@ -113,10 +118,13 @@ Bottom edge	Alareuna
 Bottom margin	Alareuna
 Bottom to Top	Alhaalta ylös
 Bounce	Pomppu
+Bounces	Kimpoaa
 Boundary	Raja
 Boundless ground	Rajaton maa
 Box	Laatikko
 Box (Local)	Laatikko (paikallinen)
+Braking	Jarrutus
+Braking over life	Jarrutus eliniän aikana
 Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
@@ -165,6 +173,7 @@ Close	Sulje
 Closed	Suljettu
 Collision	Törmäys
 Colour	Väri
+Colour and size	Väri ja koko
 Colour at the end	Väri lopussa
 Colours at birth	Värit syntyessä
 Colours over life	Värit eliniän aikana
@@ -177,6 +186,8 @@ Conform to controller	Mukauta ohjaimeen
 Connect	Yhdistä
 Connect…	Yhdistä…
 Constant Color	Vakioväri
+Contact shadows	Kosketusvarjot
+Contact size	Kosketuskoko
 Container	Säiliö
 Continue	Jatka
 Convex solid	Kupera runko
@@ -196,10 +207,13 @@ Custom	Mukautettu
 Custom Color	Mukautettu väri
 Custom Sky	Mukautettu taivas
 Cut	Leikkaa
+Cut below	Leikkaa alle
+Cut out	Leikattu
 Cylinder	Sylinteri
 Cylinder (Local)	Sylinteri (paikallinen)
 Damping	Vaimennus
 Dark	Tumma
+Darken corners	Tummenna kulmat
 Dead zone	Kuollut alue
 Decal Atlas	Tarra-atlas
 Decal Cluster	Tarra-klusteri
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (nopea)
 FSR 2.2 (Slow)	FSR 2.2 (hidas)
 FXAA (Fast)	FXAA (nopea)
+Fades with distance	Heikkenee etäisyyden mukaan
 Far	Kaukainen
-Fastest	Nopein
 Field of view	Näkökenttä
 File	Tiedosto
 File System	Tiedostojärjestelmä
@@ -334,6 +348,7 @@ Grounded	Maassa
 Group name	Ryhmän nimi
 Groups	Ryhmät
 HCenter Wide	Keskitetty vaakasuunnassa leveä
+Half size	Puolikas koko
 Hears here	Kuulee täältä
 Height	Korkeus
 Height Controls Width	Korkeus määrää leveyden
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Vaakasuuntainen koon muutos
 Horizontal Split	Vaakasuuntainen jako
 Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
+Hue turn	Sävyn kierto
 Humanoid	Ihmismäinen
 I-Beam	I-palkki
 Idle	Lepotila
 Ignore	Ohita
 Ignore Size	Ohita koko
+Ignores the light	Ohittaa valon
 Image	Kuva
 Image offset	Kuvan siirtymä
 Image tiling	Kuvan toisto
@@ -362,6 +379,7 @@ InOut	Sisään ja ulos
 Index	Indeksi
 Inherit	Peri
 Inherited	Peritty
+Inner radius	Sisäsäde
 Inputs	Syötteet
 Inspector	Tarkastaja
 Integer	Kokonaisluku
@@ -391,11 +409,10 @@ Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
 Kinematic	Kinemaattinen
 Landscape	Vaaka
-Largest	Suurin
 Last frame	Viimeinen kehys
 Layer	Taso
-Least braking	Vähiten jarrutus
 Leave the network game	Poistu verkkopelistä
+Leaves a trail	Jättää vanan
 Left	Vasen
 Left Hand	Vasen käsi
 Left Wide	Leveä vasen
@@ -408,6 +425,7 @@ Lifetime	Elinikä
 Light	Valo
 Light Only	Vain valo
 Light and Sky	Valo ja taivas
+Light from the sky	Valo taivaalta
 Lighting	Valaistus
 Limited	Rajoitettu
 Line	Viiva
@@ -451,7 +469,6 @@ Mirrored Repeat	Peili toistettuna
 Mix	Sekoitus
 Moment (s)	Hetki (s)
 More properties	Lisää ominaisuuksia
-Most braking	Eniten jarrutus
 Motion Vectors	Liikevektorit
 Motor	Moottori
 Move	Siirrä
@@ -461,7 +478,9 @@ Move a tile layer	Siirrä laattatasoa
 Move to	Siirry kohteeseen
 Move until something is hit	Siirrä, kunnes jokin osuu
 Moved; {} scenes updated	Siirretty; {} kohtausta päivitetty
+Movement	Liike
 Moves	Siirtyy
+Moves with the emitter	Liikkuvat lähteen mukana
 Multi	Moni
 Multiline	Monirivinen
 Name	Nimi
@@ -497,12 +516,14 @@ Offset	Siirtymä
 OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
 On Hover	Osoittaessa
+On contact	Kosketuksessa
 Once	Kerran
 Once (Fast)	Kerran (nopea)
 One	Yksi
 One shot	Yksittäinen
 One way	Yksisuuntainen
 Only the view	Vain näkymä
+Opaque	Peittävä
 Opaque Pre-Pass	Peittävien esiohitus
 Open	Avaa
 Open Any	Avaa mikä tahansa
@@ -511,11 +532,13 @@ Open Files	Avaa tiedostot
 Open Folder	Avaa kansio
 Opened {}	Avattu: {}
 Orbe scene	Orbe-kohtaus
+Orbit (turns/s)	Kiertorata (kierrosta/s)
 Oriented	Suunnattu
 Orthogonal	Ortogonaalinen
 Orthogonal (Fast)	Ortogonaalinen (nopea)
 Out	Ulos
 OutIn	Ulos ja sisään
+Outer radius	Ulkosäde
 Output	Tulos
 Overdraw	Ylipiirto
 Overlay	Peitto
@@ -529,6 +552,8 @@ Painting with the layer's colour	Maalaus tason värillä
 Panorama	Panoraama
 Parent	Vanhempi
 Part of Nodalia · Creator	Osa Nodaliaa · Creator
+Particle attractor	Hiukkasvetäjä
+Particle obstacle	Hiukkaseste
 Particles	Hiukkaset
 Pass (Propagate Up)	Läpäisy (levitä ylös)
 Pass through	Läpäisevä
@@ -542,6 +567,7 @@ Perspective	Perspektiivi
 Phone	Puhelin
 Physics	Fysiikka
 Pick a node in the scene or in the view	Valitse solmu kohtauksesta tai näkymästä
+Pieces	Palat
 PinJoint	PinJoint
 Pixels	Pikselit
 Plane	Taso
@@ -554,6 +580,7 @@ Plays	Toistaa
 Point	Piste
 Pointing Hand	Osoittava käsi
 Points	Pisteet
+Points where it goes	Osoittaa kulkusuuntaan
 Polite	Kohtelias
 Polygon	Monikulmio
 Position	Sijainti
@@ -564,7 +591,11 @@ Project	Projekti
 Project name	Projektin nimi
 Project settings	Projektiasetukset
 Properties	Ominaisuudet
+Pulled by attractors	Vetäjät liikuttavat
 Push a rigid body	Työnnä jäykkä kappale
+Push ahead	Työntö eteenpäin
+Push outwards	Työntö ulospäin
+Push sideways	Työntö sivulle
 Put a scene in the game	Lisää kohtaus peliin
 Put a tile in a layer	Lisää laatta tasoon
 Put it in the open scene	Laita se avoimeen kohtaukseen
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Haku (Ctrl+F)
 Search nodes	Hae solmuja
 Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
 Seconds since the game began	Sekuntia pelin alusta
+See-through	Läpinäkyvä
 Segment	Jana
 Segments	Janat
 Select a node beside the player to key it	Valitse solmu soittimen vierestä ja lisää avain
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Valitse solmu, ase
 Self	Itse
 Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
 Shadow Atlas	Varjoatlas
+Shadow softness	Varjon pehmeys
 Shadows	Varjot
 Shadows Only	Vain varjot
 Shape	Muoto
@@ -673,8 +706,6 @@ Skip parent	Ohita vanhempi
 Sky Only	Vain taivas
 SliderJoint	SliderJoint
 Slow at both ends	Hidas molemmissa päissä
-Slowest	Hitain
-Smallest	Pienin
 Smart	Älykäs
 Smooth	Sileä
 Smooth curve	Sulava käyrä
@@ -690,6 +721,8 @@ Speed	Nopeus
 Sphere	Pallo
 Sphere Surface	Pallon pinta
 Spin	Pyörähdys
+Spin (°/s)	Pyöriminen (°/s)
+Spin over life	Pyöriminen eliniän aikana
 SpotLight3D Cluster	SpotLight3D-klusteri
 Spread	Levitys
 Spring	Jousi
@@ -734,6 +767,7 @@ The function {} is written twice	Funktio {} on kirjoitettu kahdesti
 The game's language	Pelin kieli
 The host is gone	Isäntä on poissa
 The layer holds no more tiles	Tasolla ei ole enää laattoja
+The main scene is outside the project	Pääkohtaus on projektin ulkopuolella
 The model's name cannot be used in a project	Mallin nimeä ei voi käyttää projektissa
 The navigation agent arrives	Navigointiagentti saapuu
 The nodes inside a node	Solmun sisällä olevat solmut
@@ -756,6 +790,7 @@ There is no node to paste	Ei solmua liitettäväksi
 This button is pressed	Tätä painiketta painetaan
 This button is switched	Tämä painike on kytketty
 This folder has more files than are shown	Tässä kansiossa on enemmän tiedostoja kuin näytetään
+This folder has no project with a main scene	Tässä kansiossa ei ole projektia, jossa on pääkohtaus
 This game has joined the host	Tämä peli on liittynyt isäntään
 This node	Tämä solmu
 This node is in no group	Tämä solmu ei kuulu mihinkään ryhmään
@@ -787,13 +822,17 @@ Top radius	Yläsäde
 Top to Bottom	Ylhäältä alas
 Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
+Trail	Vana
+Trail time (s)	Vanan kesto (s)
 Trails	Jäljet
 Transform	Muunnos
 Translations	Käännökset
+Transparency	Läpinäkyvyys
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
 Turn a node to face a point	Käännä solmu kohti pistettä
+Turned (°)	Käännetty (°)
 Turns from	Kääntyy alkaen
 Turns to	Kääntyy kohteeseen
 Turns with the path	Kääntyy polun mukana
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Aloita pelin rakentaminen valitsemalla
 User Data	Käyttäjän tiedot
 VCenter Wide	Keskitetty pystysuunnassa leveä
 Value	Arvo
+Vanishes	Katoaa
 Velocity	Nopeus
 Version {}	Versio {}
 Vertical	Pysty

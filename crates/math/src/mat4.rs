@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-use crate::{Quat, Vec3};
+use crate::{Quat, Transform2D, Vec2, Vec3};
 use core::ops::Mul;
 
 /// A 4×4 matrix, column-major: `cols[c][r]`.
@@ -68,6 +68,21 @@ impl Mat4 {
                 [0.0, 0.0, 0.0, 1.0],
             ],
         }
+    }
+
+    /// A 2D transform as one that leaves Z alone.
+    pub fn from_flat(t: Transform2D) -> Mat4 {
+        let mut m = Mat4::IDENTITY;
+        m.cols[0] = [t.x.x, t.x.y, 0.0, 0.0];
+        m.cols[1] = [t.y.x, t.y.y, 0.0, 0.0];
+        m.cols[3] = [t.origin.x, t.origin.y, 0.0, 1.0];
+        m
+    }
+
+    /// What this does to X and Y alone: the other way round from [`Mat4::from_flat`].
+    pub fn to_flat(&self) -> Transform2D {
+        let [x, y, _, origin] = self.axes().map(|v| Vec2::new(v.x, v.y));
+        Transform2D { x, y, origin }
     }
 
     /// Transforms a point (w = 1, no perspective divide).

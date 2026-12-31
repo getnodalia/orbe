@@ -18,10 +18,11 @@
 //!
 //! This is the reference renderer, the oracle a GPU backend will be tested against. It is correct
 //! rather than fast. A light whose node has `shadow_enabled` leaves shadows, from one depth map
-//! for a sun or a narrow spotlight and six for a bulb; a sun's map covers the whole scene, so its
-//! shadows soften and lose detail as the scene grows.
+//! for a narrow spotlight and six for a bulb. A sun has one that covers the whole scene and, when
+//! the scene is large, up to three finer ones for what is near the camera.
 
 mod bloom;
+mod contact;
 mod csg;
 mod csg_scene;
 mod environment;
@@ -29,19 +30,27 @@ mod light;
 mod mesh;
 mod model;
 mod orbit;
+mod particles;
 mod pick;
 mod raster;
 mod scene;
 mod shadow;
+mod shape;
+mod skylight;
 
-pub use environment::{panorama_uv, Environment, Fog, Glow, Sky, Tonemap};
-pub use light::{rig, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
+pub use contact::view_projection;
+pub use environment::{panorama_uv, ContactShadow, Environment, Fog, Glow, Sky, Tonemap};
+pub use light::{
+    rig, Light, LightKind, Rig, RigLight, MAX_LIGHTS, MAX_SHADOW_BLUR, MAX_SHADOW_VIEWS,
+    SHADOW_SIZE,
+};
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
-pub use model::{is_model_path, Model3d, ModelPart, Models, Skin};
+pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
-pub use raster::{finish, render3d};
+pub use raster::{finish, glow_of, render3d};
 pub use scene::{
-    build_scene3d, build_scene3d_with, model_paths, node_triangles, Camera3d, Material, Object,
-    Scene3d, MAX_OBJECTS,
+    build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, Camera3d,
+    Facing, Material, Object, Scene3d, MAX_OBJECTS,
 };
+pub use skylight::{SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};

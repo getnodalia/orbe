@@ -261,7 +261,7 @@ fn the_file_dialog_opens_and_saves_without_blocking() {
     s.set_launcher(answering(Some(dir.join("level"))));
     s.apply(Action::SaveOrAsk);
     frame(&ctx, &mut s);
-    let saved = dir.join("level.orbe");
+    let saved = dir.join("level.orb");
     assert!(saved.is_file(), "{:?}", s.status());
     // Opening another scene through the dialog replaces the current one.
     let (ctx2, mut other) = studio();
@@ -1026,10 +1026,10 @@ fn a_scene_made_for_another_engine_opens_as_a_new_scene_beside_it() {
     assert!(matches!(s.status(), Some((_, false))), "{:?}", s.status());
     assert!(s.editor.tree().len() >= 2, "the nodes were read");
     // The converted scene is saved beside the original and never over it.
-    assert_eq!(s.path_text, folder.join("level.orbe").to_string_lossy());
+    assert_eq!(s.path_text, folder.join("level.orb").to_string_lossy());
 
     // A scene already there is not overwritten without asking.
-    std::fs::write(folder.join("level.orbe"), "keep").unwrap();
+    std::fs::write(folder.join("level.orb"), "keep").unwrap();
     s.open_path(&file.to_string_lossy());
     assert!(s.path_text.is_empty());
 
@@ -1615,7 +1615,7 @@ fn a_scene_goes_inside_another_and_plays() {
     s.apply(Action::Save);
     s.apply(Action::DeriveScene(dir.join("enemies/enemy.orbe")));
     frame(&ctx, &mut s);
-    assert!(s.path_text.ends_with("enemy_2.orbe"), "{:?}", s.status());
+    assert!(s.path_text.ends_with("enemy_2.orb"), "{:?}", s.status());
     let copy = s.filled().unwrap();
     assert!(copy.find(copy.root(), "Body").is_some());
     assert_eq!(s.editor.tree().len(), 1);
@@ -1843,4 +1843,53 @@ fn a_mesh_is_made_solid_with_a_still_body_of_its_shape() {
     s.apply(Action::SetProperty("mesh".into(), "\"\"".into()));
     s.apply(Action::MakeSolid(bare));
     assert!(s.status().is_some_and(|(_, error)| error));
+}
+
+#[test]
+fn a_project_or_its_folder_opens_the_main_scene() {
+    let folder = std::env::temp_dir().join(format!("orbe-main-scene-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let project = folder.join("project.orbe");
+    std::fs::write(
+        &project,
+        "orbe_project 1\nmain_scene = \"res://level.orbe\"\n",
+    )
+    .unwrap();
+    let level = folder.join("level.orbe");
+    assert_eq!(crate::app::main_scene_of(&folder), Ok(Some(level.clone())));
+    assert_eq!(crate::app::main_scene_of(&project), Ok(Some(level.clone())));
+    assert_eq!(crate::app::main_scene_of(&level), Ok(None));
+    // The current project file opens the same way, and wins over the older one.
+    let current = folder.join("project.orb");
+    std::fs::write(
+        &current,
+        "orbe_project 1\nmain_scene = \"res://start.orb\"\n",
+    )
+    .unwrap();
+    let start = folder.join("start.orb");
+    assert_eq!(crate::app::main_scene_of(&current), Ok(Some(start.clone())));
+    assert_eq!(crate::app::main_scene_of(&folder), Ok(Some(start)));
+    std::fs::remove_file(&current).unwrap();
+    std::fs::write(
+        &project,
+        "orbe_project 1\nmain_scene = \"res://../x.orbe\"\n",
+    )
+    .unwrap();
+    assert!(crate::app::main_scene_of(&folder).is_err());
+    std::fs::write(&project, "orbe_project 1\n").unwrap();
+    assert!(crate::app::main_scene_of(&folder).is_err());
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_portable_copy_keeps_its_settings_beside_itself() {
+    let folder = std::env::temp_dir().join(format!("orbe-portable-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    assert_eq!(crate::settings::portable_folder(&folder), None);
+    std::fs::write(folder.join("_sc_"), "").unwrap();
+    assert_eq!(
+        crate::settings::portable_folder(&folder),
+        Some(folder.join("data"))
+    );
+    std::fs::remove_dir_all(&folder).unwrap();
 }

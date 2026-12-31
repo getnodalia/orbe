@@ -73,15 +73,6 @@ skip = [
     "CONTRIBUTING.md",
 ]
 
-# Lines that keep this app's value when `apply --pin-from` rebrands a tree.
-[[pin]]
-file = "version.py"
-pattern = '^website = "[^"]*"'
-
-[[pin]]
-file = "version.py"
-pattern = '^docs = "[^"]*"'
-
 # Identity: application id, binary, desktop entry.
 [[replace]]
 from = "org.godotengine.Godot"

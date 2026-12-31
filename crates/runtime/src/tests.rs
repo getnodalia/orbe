@@ -684,6 +684,26 @@ fn disabled_buttons_and_focus_mode_zero_are_skipped_and_a_click_focuses() {
 }
 
 #[test]
+fn particles_stay_behind_an_emitter_that_moves() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let r = t.root();
+    let ship = t.add_child(r, "Ship", "Node2D").unwrap();
+    let p = t.add_child(ship, "Smoke", "CPUParticles2D").unwrap();
+    t.set_property(p, "amount", Variant::Int(1)).unwrap();
+    t.set_property(p, "gravity", Variant::Vec2(Vec2::ZERO))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    g.update(0.1);
+    let away = Variant::Vec2(Vec2::new(300.0, 0.0));
+    g.tree_mut().set_property(ship, "position", away).unwrap();
+    g.update(0.1);
+    let far = orbe_math::Mat4::from_translation(orbe_math::Vec3::new(300.0, 0.0, 0.0));
+    let all = orbe_particles::live(g.tree(), p, &far, &Default::default());
+    assert_eq!(all.len(), 1);
+    assert!(all[0].position.x.abs() < 1.0e-3, "{:?}", all[0].position);
+}
+
+#[test]
 fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
     let mut t = SceneTree::new("Root", "Node2D").unwrap();
     let r = t.root();
@@ -698,7 +718,10 @@ fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
         g.tree().property(p, "emitter_time"),
         Some(&Variant::Float(0.5))
     );
-    assert_eq!(orbe_particles::live(g.tree(), p).len(), 6);
+    assert_eq!(
+        orbe_particles::live(g.tree(), p, &orbe_math::Mat4::IDENTITY, &Default::default()).len(),
+        6
+    );
     for _ in 0..20 {
         g.update(0.5);
     }
@@ -706,7 +729,10 @@ fn an_emitter_runs_on_game_time_and_a_one_shot_ends() {
         g.tree().property(p, "emitting"),
         Some(&Variant::Bool(false))
     );
-    assert!(orbe_particles::live(g.tree(), p).is_empty());
+    assert!(
+        orbe_particles::live(g.tree(), p, &orbe_math::Mat4::IDENTITY, &Default::default())
+            .is_empty()
+    );
 }
 
 #[test]
@@ -2674,6 +2700,33 @@ fn a_button_in_a_sized_canvas_layer_is_pressed_where_it_shows() {
     assert!(g.log().is_empty(), "{:?}", g.log());
     click_at(&mut g, 170.0, 30.0);
     assert_eq!(g.log(), ["pressed"]);
+}
+
+#[test]
+fn a_link_of_a_rich_text_is_clicked_and_the_rest_lets_through() {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let size = Variant::Vec2(Vec2::new(200.0, 40.0));
+    let button = t.add_child(root, "Go", "Button").unwrap();
+    t.set_property(button, "size", size.clone()).unwrap();
+    let pressed = "fn _pressed() { print(\"under\") }";
+    t.set_property(button, "script", Variant::from(pressed))
+        .unwrap();
+    let text = t.add_child(root, "Text", "RichTextLabel").unwrap();
+    t.set_property(text, "size", size).unwrap();
+    t.set_property(text, "font_size", Variant::Int(16)).unwrap();
+    t.set_property(text, "bbcode_enabled", Variant::Bool(true))
+        .unwrap();
+    t.set_property(text, "text", Variant::from("[url=map]map[/url] rest"))
+        .unwrap();
+    let clicked = "fn _meta_clicked(meta) { print(meta) }";
+    t.set_property(text, "script", Variant::from(clicked))
+        .unwrap();
+    let mut g = Game::new(t, InputMap::new());
+    click_at(&mut g, 5.0, 5.0);
+    assert_eq!(g.log(), ["map"], "{:?}", g.failures());
+    click_at(&mut g, 80.0, 5.0);
+    assert_eq!(g.log(), ["map", "under"]);
 }
 
 #[test]

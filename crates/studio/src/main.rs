@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Orbe's Rust editor. Early: it opens, edits and saves `.orbe` scenes and draws them with Orbe's
-//! own renderer. It does not replace the C++ editor yet.
+//! Orbe's editor: it opens, edits, plays and exports games, drawn with Orbe's own renderer.
 #![deny(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -18,6 +17,7 @@ mod assistant;
 mod chrome;
 mod curves;
 mod dialogs;
+mod emitters;
 mod export;
 mod foreign;
 mod gizmo;
@@ -60,11 +60,11 @@ fn main() -> ExitCode {
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "--version" | "-V" => {
-                println!("orbe-studio {}", env!("CARGO_PKG_VERSION"));
+                println!("Orbe {}", orbe_core::VERSION);
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" => {
-                println!("Usage: orbe-studio [scene.orbe]\n       orbe-studio --mcp   connect an AI agent to the open window (turn it on in Preferences)");
+                println!("Usage: orbe [scene.orb | project.orb | project folder]\n       orbe --mcp   connect an AI agent to the open window (turn it on in Preferences)");
                 return ExitCode::SUCCESS;
             }
             path => open = Some(path.to_string()),
@@ -75,51 +75,46 @@ fn main() -> ExitCode {
         .as_deref()
         .map_or_else(settings::Settings::default, settings::Settings::load);
     let icon = app_icon();
-    let options = eframe::NativeOptions {
-        viewport: chrome::frame(
-            egui::ViewportBuilder::default()
-                .with_title("Orbe")
-                .with_app_id("dev.danielmiguelt.Orbe")
-                .with_icon(icon.window_icon())
-                .with_inner_size([1280.0, 800.0])
-                .with_min_inner_size([800.0, 500.0]),
-            chrome::NDL_CONTROLS_POSSIBLE && settings.ndl_controls,
-        ),
-        ..Default::default()
-    };
-    let result = eframe::run_native(
-        "Orbe",
-        options,
-        Box::new(move |cc| {
-            let mut fonts = egui::FontDefinitions::default();
-            nodalia_arco::install!(egui, fonts, UI);
-            cc.egui_ctx.set_fonts(fonts);
-            // Number fields and sliders follow the system's decimal mark.
-            cc.egui_ctx
-                .options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
-            let banner = splash::banner(&cc.egui_ctx, &settings);
-            if let Err(e) = icon.install(&cc.egui_ctx) {
-                eprintln!("orbe-studio: the chosen icon could not be shown: {e}");
-            }
-            let load = move |ctx: &egui::Context, ()| {
-                Window(app::Studio::new(ctx).map(|mut studio| {
-                    studio.configure(settings, settings_path);
-                    studio.install_global_menu();
-                    studio.enable_assistant();
-                    if let Some(path) = &open {
-                        studio.open_path(path);
-                    }
-                    studio
-                }))
-            };
-            Ok(Box::new(nodalia_splash::Boot::start(
-                &cc.egui_ctx,
-                banner,
-                |_| (),
-                load,
-            )))
-        }),
+    let viewport = chrome::frame(
+        egui::ViewportBuilder::default()
+            .with_title("Orbe")
+            .with_app_id("dev.danielmiguelt.Orbe")
+            .with_icon(icon.window_icon())
+            .with_inner_size([1280.0, 800.0])
+            .with_min_inner_size([800.0, 500.0]),
+        chrome::NDL_CONTROLS_POSSIBLE && settings.ndl_controls,
     );
+    let renderer = orbe_gpu::Renderer::from_env();
+    let result = orbe_screen::run("Orbe", renderer, viewport, move |cc| {
+        // Before the splash, which writes in them too.
+        cc.egui_ctx.set_fonts(app::fonts());
+        // Number fields and sliders follow the system's decimal mark.
+        cc.egui_ctx
+            .options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
+        let banner = splash::banner(&cc.egui_ctx, &settings);
+        if let Err(e) = icon.install(&cc.egui_ctx) {
+            eprintln!("orbe-studio: the chosen icon could not be shown: {e}");
+        }
+        let window = cc.wgpu_render_state.clone();
+        let load = move |ctx: &egui::Context, ()| {
+            Window(app::Studio::new(ctx).map(|mut studio| {
+                studio.show_on(orbe_screen::Screen::new(renderer, window));
+                studio.configure(settings, settings_path);
+                studio.install_global_menu();
+                studio.enable_assistant();
+                if let Some(path) = &open {
+                    studio.open_path(path);
+                }
+                studio
+            }))
+        };
+        Ok(Box::new(nodalia_splash::Boot::start(
+            &cc.egui_ctx,
+            banner,
+            |_| (),
+            load,
+        )))
+    });
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {

@@ -106,7 +106,7 @@ pub enum Action {
     Save,
     /// Save, asking where first when the scene has no file yet.
     SaveOrAsk,
-    /// Write the project settings being edited to the project's `project.orbe`.
+    /// Write the project settings being edited to the project's project file.
     SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
@@ -278,7 +278,7 @@ pub struct Studio {
     space_framed: bool,
     /// The 3D scene as of an editor revision, for picking and outlining.
     space_scene: Option<((u64, u64), orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
-    /// The game's settings: those of the `project.orbe` above the open scene, or the defaults.
+    /// The game's settings: those of the project file above the open scene, or the defaults.
     pub(crate) project: Project,
     /// The project settings window's fields.
     pub(crate) draft: crate::project_page::Draft,
@@ -383,9 +383,18 @@ fn mode_of(ctx: &Context) -> Mode {
     }
 }
 
+/// The interface's fonts: Nodalia Arco (Arco Mono for code), with egui's own behind them for the
+/// signs they lack.
+pub fn fonts() -> egui::FontDefinitions {
+    let mut fonts = egui::FontDefinitions::default();
+    nodalia_arco::install!(egui, fonts, UI);
+    fonts
+}
+
 impl Studio {
     /// A new, empty scene.
     pub fn new(ctx: &Context) -> Result<Studio, orbe_editor::EditError> {
+        ctx.set_fonts(fonts());
         for_egui::apply_system(
             ctx,
             &Appearance {
@@ -1058,7 +1067,18 @@ impl Studio {
             Action::Open => {
                 self.play = None;
                 self.speaker = None;
-                let path = PathBuf::from(self.path_text.trim());
+                let mut path = PathBuf::from(self.path_text.trim());
+                match main_scene_of(&path) {
+                    Ok(Some(scene)) => {
+                        self.path_text = scene.display().to_string();
+                        path = scene;
+                    }
+                    Ok(None) => {}
+                    Err(e) => {
+                        self.status = Some((e, true));
+                        return;
+                    }
+                }
                 if crate::foreign::is_foreign(&path) {
                     self.import_scene(&path);
                     return;
@@ -1630,11 +1650,17 @@ impl Studio {
         self.status.as_ref().map(|(m, e)| (m.as_str(), *e))
     }
 
+    /// Shows the game view on `screen`, which knows the window it is in.
+    pub fn show_on(&mut self, screen: orbe_screen::Screen) {
+        self.viewport = Viewport::new(screen);
+    }
+
     fn top_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         let p = &look.palette;
         let ndl = self.ndl_controls;
         let mode = mode_of(ui.ctx());
         egui::Panel::top("top-bar")
+            .show_separator_line(false)
             .exact_size(BAR_HEIGHT)
             .frame(Frame::NONE.fill(color(p.surface_window)))
             .show(ui, |ui| {
@@ -1684,6 +1710,7 @@ impl Studio {
     /// the hamburger menu.
     fn menu_bar(&mut self, ui: &mut Ui, look: &Look, actions: &mut Vec<Action>) {
         egui::Panel::top("menu-bar")
+            .show_separator_line(false)
             .exact_size(MENU_BAR_HEIGHT)
             .frame(
                 Frame::NONE
@@ -1802,13 +1829,13 @@ impl Studio {
         }
     }
 
-    /// "level.orbe — My game", or "Untitled" before the scene has a file.
+    /// "level.orb — My game", or "Untitled" before the scene has a file.
     pub(crate) fn document_title(&self) -> String {
         let file = Path::new(self.path_text.trim())
             .file_name()
             .and_then(|n| n.to_str())
             .map_or_else(|| tr("Untitled scene"), str::to_string);
-        // A scene with no project.orbe has only the default name, which says nothing.
+        // A scene with no project file has only the default name, which says nothing.
         let unnamed = Project::default().name;
         match self.project.name.trim() {
             name if name.is_empty() || name == unnamed => file,
@@ -2428,7 +2455,7 @@ impl Studio {
                         self.space_framed = !self.assets.loading();
                         let scene = orbe_render3d::build_scene3d_with(tree, self.assets.models());
                         let shapes = guides3d::points(&guides3d::guides(tree));
-                        self.orbit.frame_with(&scene, shapes);
+                        self.orbit.open(&scene, shapes);
                     }
                     let scene = Scene {
                         tree,
@@ -2450,6 +2477,7 @@ impl Studio {
                     };
                     let response = ui.add(
                         egui::Image::new(texture)
+                            .corner_radius(10.0)
                             .fit_to_exact_size(size)
                             .sense(egui::Sense::click_and_drag()),
                     );
@@ -3100,6 +3128,41 @@ fn menu_button(ui: &mut Ui, look: &Look, label: &str) -> egui::Response {
     }
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     response.on_hover_text(label)
+}
+
+/// The scene to open for a project: `path` is its `project.orb` (or `project.orbe`) or the
+/// folder holding it.
+/// `None` when `path` is something else, to be opened as it is.
+pub(crate) fn main_scene_of(path: &Path) -> Result<Option<PathBuf>, String> {
+    let folder = if path.is_dir() {
+        path
+    } else if path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(orbe_project::is_file_name)
+    {
+        path.parent().unwrap_or(path)
+    } else {
+        return Ok(None);
+    };
+    // A bare file name has an empty parent: the folder is the current one.
+    let folder = if folder.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        folder
+    };
+    let project = orbe_project::Project::load(folder).map_err(|e| e.to_string())?;
+    let scene = project
+        .and_then(|p| p.main_scene)
+        .ok_or_else(|| tr("This folder has no project with a main scene"))?;
+    let relative = Path::new(scene.strip_prefix("res://").unwrap_or(&scene));
+    if !relative
+        .components()
+        .all(|c| matches!(c, std::path::Component::Normal(_)))
+    {
+        return Err(tr("The main scene is outside the project"));
+    }
+    Ok(Some(folder.join(relative)))
 }
 
 #[cfg(test)]

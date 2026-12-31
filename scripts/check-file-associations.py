@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Fails when the installers disagree about which files Orbe opens.
 
-Orbe opens projects (`project.godot`) and scenes (`.scn`, `.tscn`, `.escn`). Three installers say
-so, each in its own format, and they must say the same thing:
+Orbe opens its projects and scenes (`.orb`, and `.orbe` from earlier versions) and imports `.scn` and `.tscn` scenes. Three
+installers say so, each in its own format, and they must say the same thing:
 
     packaging/macos/Info.plist.in      the document types the bundle opens, and the extensions
                                        each type is exported with
@@ -13,9 +13,6 @@ so, each in its own format, and they must say the same thing:
 
     scripts/check-file-associations.py       check the repository
     scripts/check-file-associations.py DIR   check the packaging folder of another checkout
-
-The editor side (that the engine reads each of these extensions) is the unit test
-`tests/scene/test_file_associations.cpp`, which `--test` runs.
 """
 import plistlib
 import re
@@ -93,7 +90,7 @@ def main():
 
     for mime, extensions in sorted(opened.items()):
         for extension in extensions:
-            wanted = f"project.{extension}" if extension == "godot" else f"*.{extension}"
+            wanted = f"*.{extension}"
             if wanted not in patterns.get(mime, []):
                 problems.append(f"macOS opens .{extension} as {mime}, but Linux detects no {wanted} for it")
 

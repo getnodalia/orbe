@@ -2,12 +2,13 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::environment::panorama_uv;
-use crate::environment::{Environment, Sky, Tonemap};
+use crate::contact::Contact;
+use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
-use crate::model::Skin;
-use crate::scene::{Camera3d, Material, Object, Scene3d};
+use crate::model::{Blend, Skin};
+use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
 use crate::shadow::Maps;
+use crate::skylight::{seen, thrown_back, Surroundings};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
 use orbe_render::{check_size, Filter, Image, RenderError, MAX_PIXELS};
@@ -93,14 +94,19 @@ fn mul(a: Vec3, b: Vec3) -> Vec3 {
     Vec3::new(a.x * b.x, a.y * b.y, a.z * b.z)
 }
 
-/// Metallic/roughness shading with a GGX specular lobe and a Lambert diffuse lobe.
+fn vec3([x, y, z]: [f32; 3]) -> Vec3 {
+    Vec3::new(x, y, z)
+}
+
+/// Metallic/roughness shading with a GGX specular lobe and a Lambert diffuse lobe. `open` is how
+/// much of the light from all around gets there.
 fn shade(
     position: Vec3,
     normal: Vec3,
     eye: Vec3,
     material: &Material,
     lighting: &Lighting,
-    ambient: Color,
+    open: f32,
 ) -> [f32; 3] {
     if material.unlit {
         let c = material.albedo;
@@ -126,7 +132,12 @@ fn shade(
     let n_dot_v = n.dot(v).max(1e-4);
     let g1 = |x: f32| x / (x * (1.0 - k) + k);
 
-    let mut out = mul(diffuse_color, Vec3::new(ambient.r, ambient.g, ambient.b));
+    let soft = vec3(lighting.around.soft(n));
+    let mirrored = n * (2.0 * n.dot(v)) - v;
+    let shown = vec3(lighting.around.reflected(mirrored, roughness));
+    let (tinted, white) = thrown_back(roughness, n_dot_v);
+    let back = f0 * tinted + Vec3::ONE * white;
+    let mut out = (mul(diffuse_color, soft) + mul(back, shown)) * open;
     for light in &lighting.rig.lights {
         let Some((l, part, distance)) = light.reach(position) else {
             continue;
@@ -181,6 +192,10 @@ fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
 struct Lighting {
     rig: Rig,
     maps: Maps,
+    /// The light from all around.
+    around: Surroundings,
+    /// The dark where things meet.
+    contact: Option<Contact>,
     /// What the light on surfaces is multiplied by.
     exposure: f32,
     /// How what is brighter than white is brought into the picture.
@@ -321,18 +336,15 @@ fn fill(
             let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
             let wrap = |v: f32| v - v.floor();
             let texel = |t: &orbe_render::Texture| t.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
+            let mut alpha = material.albedo.a;
             if let Some(texture) = &skin.texture {
                 let texel = texel(texture);
-                if skin
-                    .cutoff
-                    .is_some_and(|c| texel[3] * material.albedo.a < c)
-                {
-                    continue;
-                }
+                alpha *= texel[3];
                 surface.albedo.r *= texel[0];
                 surface.albedo.g *= texel[1];
                 surface.albedo.b *= texel[2];
-            } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
+            }
+            if skin.cutoff.is_some_and(|c| alpha < c) || (skin.see_through() && alpha <= 0.0) {
                 continue;
             }
             if let Some(map) = &skin.metal_rough {
@@ -346,27 +358,50 @@ fn fill(
                 surface.emission.g *= light[1];
                 surface.emission.b *= light[2];
             }
+            let open = match &view.lighting.contact {
+                Some(contact) if !surface.unlit => contact.open(world, normal, (x, y)),
+                _ => 1.0,
+            };
             if let (Some((map, strength)), Some(frame)) = (&skin.normal, frame) {
                 normal = bend(normal, frame, texel(map), *strength);
             }
-            let mut rgb = shade(
-                world,
-                normal,
-                view.eye,
-                &surface,
-                &view.lighting,
-                scene.ambient,
-            );
+            let mut rgb = shade(world, normal, view.eye, &surface, &view.lighting, open);
             if let Some(fog) = &scene.environment.fog {
                 let part = fog.amount((world - view.eye).length());
-                let into = [fog.color.r, fog.color.g, fog.color.b];
+                // Light that is added sinks into the fog, which what is behind already wears.
+                let into = match skin.blend {
+                    Blend::Add => [0.0; 3],
+                    _ => [fog.color.r, fog.color.g, fog.color.b],
+                };
                 for (c, f) in rgb.iter_mut().zip(into) {
                     *c += (finite_or_zero(f).clamp(0.0, 1.0) - *c) * part;
                 }
             }
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
-                *d = depth;
-                *px = [rgb[0], rgb[1], rgb[2], 1.0];
+                let [r, g, b] = rgb;
+                if skin.blend == Blend::Opaque {
+                    *d = depth;
+                    *px = [r, g, b, 1.0];
+                } else {
+                    // What is see-through leaves the depth as it was, for what comes over it.
+                    let a = if alpha.is_finite() {
+                        alpha.min(1.0)
+                    } else {
+                        1.0
+                    };
+                    let kept = if skin.blend == Blend::Add {
+                        1.0
+                    } else {
+                        1.0 - a
+                    };
+                    let [r0, g0, b0, a0] = *px;
+                    *px = [
+                        r * a + r0 * kept,
+                        g * a + g0 * kept,
+                        b * a + b0 * kept,
+                        a + a0 * (1.0 - a),
+                    ];
+                }
             }
         }
     }
@@ -444,15 +479,8 @@ fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Tar
         let x = ((i % width) as f32 + 0.5) / width as f32 * 2.0 - 1.0;
         let y = 1.0 - ((i / width) as f32 + 0.5) / height * 2.0;
         let towards = right * (x * across) + up * (y / view.focal) + forward;
-        let seen = match panorama {
-            Some(picture) => {
-                let (u, v) = panorama_uv(towards);
-                let [r, g, b, _] = picture.sample(u, v, Filter::Linear);
-                Color::new(r, g, b, 1.0)
-            }
-            None => sky.at(towards),
-        };
-        *px = opaque(seen);
+        let [r, g, b] = seen(sky, panorama, towards);
+        *px = [r, g, b, 1.0];
     }
 }
 
@@ -504,25 +532,35 @@ pub fn render3d(
             && camera.far.is_finite()
             && camera.far > camera.near;
         if let (true, Some(view_matrix)) = (ok, camera.world.inverse()) {
-            let rig = rig(scene);
+            let aspect = width as f32 / height as f32;
+            let rig = rig(scene, aspect);
             let maps = Maps::new(scene, &rig);
             let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
             let view = View {
                 lighting: Lighting {
                     rig,
                     maps,
+                    around: Surroundings::new(
+                        scene.ambient,
+                        scene.environment.sky_light,
+                        scene.environment.sky_energy,
+                        scene.environment.sky,
+                        scene.panorama.clone(),
+                    ),
+                    contact: Contact::new(scene, camera, aspect, (w, h)),
                     exposure,
                     tonemap: scene.environment.tonemap,
                 },
                 camera,
                 focal: 1.0 / (camera.fov_y / 2.0).tan(),
-                aspect: width as f32 / height as f32,
+                aspect,
                 eye: camera.world.transform_point(Vec3::ZERO),
             };
             if let Some(sky) = &scene.environment.sky {
                 draw_sky(sky, scene.panorama.as_deref(), &view, &mut target);
             }
-            for object in &scene.objects {
+            let order = drawing_order(scene);
+            for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
                 draw_object(object, scene, &view, &view_matrix, &mut target);
             }
         }
@@ -552,17 +590,21 @@ pub fn render3d(
 
 /// What is done to the finished picture, by this renderer and by the card's one.
 pub fn finish(image: Image, environment: &Environment, clear: Color) -> Image {
-    match &environment.glow {
-        Some(glow) => {
-            // The backdrop the caller chose is not a light: a pale one would fog everything over.
-            // A background or sky of the scene's own glows like anything else.
-            let backdrop = (environment.background.is_none() && environment.sky.is_none())
-                .then(|| encoded(clear))
-                .flatten();
-            add_glow(image, glow, backdrop)
-        }
+    match glow_of(environment, clear) {
+        Some((glow, backdrop)) => add_glow(image, &glow, backdrop),
         None => image,
     }
+}
+
+/// The glow of a picture over `clear`, if it has any, and the bytes of the backdrop that gives off
+/// none: one the caller chose is not a light, and a pale one would fog everything over. A
+/// background or sky of the scene's own glows like anything else.
+pub fn glow_of(environment: &Environment, clear: Color) -> Option<(Glow, Option<[u8; 4]>)> {
+    let glow = environment.glow.as_ref().filter(|g| g.intensity > 0.0)?;
+    let backdrop = (environment.background.is_none() && environment.sky.is_none())
+        .then(|| encoded(clear))
+        .flatten();
+    Some((*glow, backdrop))
 }
 
 /// The bytes a pixel of `clear` ends up as.
@@ -602,6 +644,7 @@ mod tests {
             },
             skin: Skin::default(),
             source: None,
+            facing: None,
         }
     }
 
@@ -614,6 +657,70 @@ mod tests {
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
             environment: Environment::default(),
         }
+    }
+
+    #[test]
+    fn see_through_things_are_laid_from_far_to_near_over_what_is_behind() {
+        let layer = |z: f32, color: Color, blend| {
+            let mut cube = cube_at(z, 2.0, color);
+            cube.material.unlit = true;
+            cube.skin.blend = blend;
+            cube
+        };
+        let red = layer(-4.0, Color::new(1.0, 0.0, 0.0, 0.5), Blend::Mix);
+        let green = layer(-8.0, Color::new(0.0, 1.0, 0.0, 0.5), Blend::Mix);
+        let blue = layer(-12.0, Color::new(0.0, 0.0, 1.0, 1.0), Blend::Opaque);
+        let spark = layer(-6.0, Color::new(0.0, 0.0, 1.0, 0.25), Blend::Add);
+        let middle = |objects: Vec<Object>, clear| {
+            let image = render3d(&scene(objects), 32, 32, clear).unwrap();
+            image.pixel(16, 16).unwrap()
+        };
+        let encode = |rgb: [f32; 3], a: f32| {
+            let [r, g, b] = rgb;
+            let image = Image::from_premultiplied_linear(1, 1, &[[r, g, b, a]]).unwrap();
+            image.pixel(0, 0).unwrap()
+        };
+        // Whatever the order they come in.
+        for order in [
+            vec![red.clone(), green.clone(), blue.clone()],
+            vec![blue.clone(), red.clone(), green.clone()],
+        ] {
+            assert_eq!(middle(order, CLEAR), encode([0.5, 0.25, 0.25], 1.0));
+        }
+        assert_eq!(
+            middle(vec![green.clone(), spark], CLEAR),
+            encode([0.0, 0.5, 0.25], 1.0)
+        );
+        // Over nothing, the picture keeps their alpha.
+        let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+        assert_eq!(middle(vec![green], nothing), encode([0.0, 0.5, 0.0], 0.5));
+        // What hides them is in front of them, wherever it comes in the list.
+        let wall = layer(-1.6, Color::new(1.0, 1.0, 1.0, 1.0), Blend::Opaque);
+        assert_eq!(middle(vec![red, wall], CLEAR), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn glass_throws_a_shadow_only_when_it_is_half_there() {
+        let floor = |blend, alpha: f32| {
+            let mut pane = cube_at(0.0, 1.0, Color::new(1.0, 1.0, 1.0, alpha));
+            pane.world = Mat4::from_translation(Vec3::new(0.0, 5.0, -4.0));
+            pane.skin.blend = blend;
+            let mut ground = cube_at(0.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0));
+            ground.world = Mat4::from_translation(Vec3::new(0.0, -2.0, -4.0))
+                * Mat4::from_scale(Vec3::new(8.0, 1.0, 8.0));
+            let mut s = scene(vec![ground, pane]);
+            s.lights = vec![Light::directional(
+                -Vec3::Y,
+                Color::new(1.0, 1.0, 1.0, 1.0),
+                3.0,
+            )];
+            s.lights[0].shadows = true;
+            render3d(&s, 64, 64, CLEAR).unwrap().pixel(32, 48).unwrap()[0]
+        };
+        assert!(floor(Blend::Opaque, 1.0) < 10);
+        assert!(floor(Blend::Mix, 0.8) < 10);
+        assert!(floor(Blend::Mix, 0.3) > 100);
+        assert!(floor(Blend::Add, 1.0) > 100);
     }
 
     #[test]
@@ -728,6 +835,7 @@ mod tests {
             },
             skin: Default::default(),
             source: None,
+            facing: None,
         };
         let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
         ball.material.metallic = 1.0;
@@ -763,6 +871,7 @@ mod tests {
             material: Material::default(),
             skin: Default::default(),
             source: None,
+            facing: None,
         };
         let mut s = scene(vec![floor]);
         s.lights[0].kind = LightKind::Directional {
@@ -832,6 +941,7 @@ mod tests {
             material: Material::default(),
             skin: Default::default(),
             source: None,
+            facing: None,
         };
         let mut s = scene(vec![big]);
         s.lights[0].kind = LightKind::Directional {
@@ -849,6 +959,7 @@ mod tests {
             material: Material::default(),
             skin: Skin::default(),
             source: None,
+            facing: None,
         };
         let plate = Object {
             mesh: Arc::new(Mesh::cuboid(Vec3::new(1.0, 0.1, 1.0)).unwrap()),
@@ -873,6 +984,7 @@ mod tests {
                     12.0
                 },
                 shadows,
+                blur: 1.0,
             }],
             camera: Some(Camera3d {
                 world,
@@ -981,26 +1093,139 @@ mod tests {
             },
             true,
         );
-        assert!(rig(&s).lights.is_empty());
+        assert!(rig(&s, 1.0).lights.is_empty());
         render3d(&s, 16, 16, CLEAR).unwrap();
         let [_, point, _, _] = kinds();
         let bulb = shaded_floor(point, true).lights[0];
-        s.lights = vec![bulb; 3];
-        let ready = rig(&s);
-        // Two bulbs take twelve views; the third shines without a shadow.
-        assert_eq!(ready.views.len(), 12);
-        assert_eq!(ready.lights.len(), 3);
-        assert_eq!(ready.lights[2].view, None);
+        s.lights = vec![bulb; 6];
+        let ready = rig(&s, 1.0);
+        // Five bulbs take thirty views; the sixth shines without a shadow.
+        assert_eq!(ready.views.len(), 30);
+        assert_eq!(ready.lights.len(), 6);
+        assert_eq!(ready.lights[5].view, None);
         s.lights = vec![bulb; 500];
-        assert_eq!(rig(&s).lights.len(), MAX_LIGHTS);
+        assert_eq!(rig(&s, 1.0).lights.len(), MAX_LIGHTS);
         // Shadows with nothing to cast them on.
         s.objects.clear();
         s.lights = vec![Light {
             shadows: true,
             ..sun_from_front()
         }];
-        assert!(rig(&s).views.is_empty());
+        assert!(rig(&s, 1.0).views.is_empty());
         render3d(&s, 16, 16, CLEAR).unwrap();
+    }
+
+    /// The plate on its floor, with the end of the world 300 units away.
+    fn wide_floor(blur: f32) -> Scene3d {
+        let mut s = shaded_floor(kinds()[0], true);
+        let far = Object {
+            world: Mat4::from_translation(Vec3::new(0.0, 0.0, -300.0)),
+            ..s.objects[1].clone()
+        };
+        s.objects.push(far);
+        s.lights[0].blur = blur;
+        s
+    }
+
+    #[test]
+    fn a_sun_over_a_large_scene_keeps_the_near_shadows_sharp() {
+        let s = wide_floor(1.0);
+        let ready = rig(&s, 1.0);
+        let sun = ready.lights[0];
+        assert!(sun.cascades > 1 && sun.cascades == ready.views.len());
+        let widths: Vec<f32> = ready.views.iter().map(crate::light::flat_texel).collect();
+        assert!(widths.windows(2).all(|w| w[0] < w[1]), "{widths:?}");
+        // The shadow ends where the plate does, to a tenth of a unit.
+        let img = render3d(&s, 256, 256, CLEAR).unwrap();
+        assert!(brightness(&img, &s, Vec3::new(0.35, 0.0, 0.3)) < 10);
+        assert!(brightness(&img, &s, Vec3::new(0.62, 0.0, 0.3)) > 30);
+        // A small scene has nothing to gain from more views.
+        let near = shaded_floor(kinds()[0], true);
+        assert!(rig(&near, 1.0).views.len() <= 2);
+    }
+
+    #[test]
+    fn the_views_of_a_sun_move_by_whole_texels_with_the_camera() {
+        let mut s = wide_floor(1.0);
+        let first = rig(&s, 1.0).views[0];
+        s.camera.as_mut().unwrap().world.cols[3][0] += 0.0137;
+        let moved = rig(&s, 1.0).views[0];
+        assert_eq!(first.cols[0], moved.cols[0]);
+        for (a, b) in first.cols[3].iter().zip(moved.cols[3]).take(2) {
+            let texels = (a - b) * crate::SHADOW_SIZE as f32 / 2.0;
+            assert!((texels - texels.round()).abs() < 0.02, "{texels}");
+        }
+    }
+
+    #[test]
+    fn blur_widens_the_edge_of_a_shadow_and_hostile_values_do_no_harm() {
+        let edge = |blur: f32| {
+            let mut s = shaded_floor(kinds()[2], true);
+            s.lights[0].blur = blur;
+            s.camera.as_mut().unwrap().fov_y = 0.4;
+            let img = render3d(&s, 256, 256, CLEAR).unwrap();
+            let lit = |i: i32| brightness(&img, &s, Vec3::new(i as f32 * 0.005, 0.0, 0.0));
+            let full = lit(200);
+            assert!(full > 30);
+            (100..200)
+                .filter(|&i| (10..full - 20).contains(&lit(i)))
+                .count()
+        };
+        assert!(edge(4.0) > edge(0.0), "{} {}", edge(4.0), edge(0.0));
+        for blur in [f32::NAN, f32::INFINITY, -3.0] {
+            edge(blur);
+        }
+    }
+
+    #[test]
+    fn contact_shadows_darken_where_things_meet_and_nowhere_else() {
+        let mut s = shaded_floor(kinds()[0], false);
+        s.lights.clear();
+        s.ambient = Color::new(0.5, 0.5, 0.5, 1.0);
+        // Standing on the floor.
+        s.objects[1].world = Mat4::IDENTITY;
+        s.objects[1].mesh = Arc::new(Mesh::cuboid(Vec3::new(1.0, 1.5, 1.0)).unwrap());
+        let plain = render3d(&s, 128, 128, CLEAR).unwrap();
+        s.environment.contact = Some(crate::ContactShadow {
+            radius: 0.6,
+            strength: 2.0,
+        });
+        let dark = render3d(&s, 128, 128, CLEAR).unwrap();
+        let (corner, away) = (Vec3::new(0.0, 0.0, 0.6), Vec3::new(1.6, 0.0, 1.4));
+        let drop =
+            |at| i32::from(brightness(&plain, &s, at)) - i32::from(brightness(&dark, &s, at));
+        assert!(drop(corner) > 20, "{}", drop(corner));
+        assert!(drop(away).abs() <= 2, "{}", drop(away));
+        s.environment.contact = Some(crate::ContactShadow {
+            radius: f32::NAN,
+            strength: f32::NAN,
+        });
+        render3d(&s, 16, 16, CLEAR).unwrap();
+    }
+
+    #[test]
+    fn metal_shows_the_sky_and_a_dull_thing_is_lit_by_it() {
+        let mut s = scene(vec![cube_at(-3.0, 1.5, Color::new(1.0, 1.0, 1.0, 1.0))]);
+        s.lights.clear();
+        s.ambient = Color::new(0.0, 0.0, 0.0, 1.0);
+        let middle = |s: &Scene3d| render3d(s, 33, 33, CLEAR).unwrap().pixel(16, 16).unwrap();
+        assert_eq!(middle(&s)[..3], [0, 0, 0]);
+        let red = Color::new(0.8, 0.0, 0.0, 1.0);
+        s.environment.sky = Some(Sky {
+            top: red,
+            horizon: red,
+            ground: red,
+        });
+        let dull = middle(&s);
+        assert!(dull[0] > 200 && dull[1] < 5, "{dull:?}");
+        s.objects[0].material.metallic = 1.0;
+        s.objects[0].material.roughness = 0.1;
+        // The share is of the soft light only: metal still shows the sky.
+        s.environment.sky_light = 0.0;
+        let metal = middle(&s);
+        assert!(metal[0] > 200 && metal[1] < 5, "{metal:?}");
+        s.objects[0].material.metallic = 0.0;
+        assert!(middle(&s)[0] < 80);
     }
 
     #[test]
@@ -1011,22 +1236,24 @@ mod tests {
             ..Material::default()
         };
         let rig = Rig::default();
+        let black = Color::new(0.0, 0.0, 0.0, 1.0);
         let maps = Maps::new(&Scene3d::default(), &rig);
         let lighting = Lighting {
             rig,
             maps,
+            around: Surroundings::new(black, 1.0, 1.0, None, None),
+            contact: None,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
         };
         let eye = Vec3::new(0.0, 0.0, 2.0);
-        let black = Color::new(0.0, 0.0, 0.0, 1.0);
         let [r, g, b] = shade(
             Vec3::ZERO,
             Vec3::new(0.0, 0.0, 1.0),
             eye,
             &material,
             &lighting,
-            black,
+            1.0,
         );
         assert!((r - 0.5).abs() < 1e-6 && (g - 0.25).abs() < 1e-6 && b == 0.0);
     }

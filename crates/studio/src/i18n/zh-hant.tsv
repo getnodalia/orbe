@@ -20,6 +20,7 @@ A body or area comes into this area	物體或區域進入此區域
 A body or area leaves this area	物體或區域離開此區域
 A direction from four actions	四個動作中的一個方向
 A filter, echo or reverb on a bus	匯流排上的濾波、回音或殘響
+A link of this text is clicked	按下此文字中的連結
 A number at random between two	兩個數值之間的隨機數
 A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
@@ -41,6 +42,7 @@ Add node	新增節點
 Add property	新增屬性
 Add to group	加入群組
 Added {}	已新增 {}
+Adds light	增加光亮
 Align	對齊
 Align to Velocity	依速度對齊
 All	全部
@@ -49,6 +51,7 @@ Alpha	Alpha
 Alpha Edge Blend	Alpha 邊緣混合
 Alpha Edge Clip	Alpha 邊緣裁切
 Alpha Hash	Alpha 雜湊
+Already running (s)	已執行（秒）
 Always	總是
 Always (Slow)	總是（慢）
 Always Show	總是顯示
@@ -83,6 +86,7 @@ Attenuation	衰減
 Audio buses	音訊匯流排
 Auto	自動
 Autoloads	自動載入
+Automatic	自動
 Autoplay	自動播放
 Autostart	自動啟動
 Back	返回
@@ -102,6 +106,7 @@ Block	區塊
 Blue	藍色
 Body A	物體 A
 Body B	物體 B
+Born in	產生於
 Both	兩者
 Both sides	雙面
 Bottom	底部
@@ -113,10 +118,13 @@ Bottom edge	底緣
 Bottom margin	下邊界
 Bottom to Top	由下至上
 Bounce	彈跳
+Bounces	反彈
 Boundary	邊界
 Boundless ground	無限地面
 Box	方塊
 Box (Local)	方塊（區域）
+Braking	減速
+Braking over life	隨生命減速
 Busy	忙碌
 Button Press	按鈕按下
 Button Release	按鈕放開
@@ -165,6 +173,7 @@ Close	關閉
 Closed	已關閉
 Collision	碰撞
 Colour	顏色
+Colour and size	顏色和大小
 Colour at the end	結尾顏色
 Colours at birth	出生時顏色
 Colours over life	生命週期顏色
@@ -177,6 +186,8 @@ Conform to controller	符合控制器
 Connect	連接
 Connect…	連接…
 Constant Color	固定顏色
+Contact shadows	接觸陰影
+Contact size	接觸大小
 Container	容器
 Continue	繼續
 Convex solid	凸面實體
@@ -196,10 +207,13 @@ Custom	自訂
 Custom Color	自訂顏色
 Custom Sky	自訂天空
 Cut	剪下
+Cut below	低於此值裁切
+Cut out	裁切
 Cylinder	圓柱
 Cylinder (Local)	圓柱（區域）
 Damping	阻尼
 Dark	深色
+Darken corners	使角落變暗
 Dead zone	死區
 Decal Atlas	貼花圖集
 Decal Cluster	貼花叢集
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0（快）
 FSR 2.2 (Slow)	FSR 2.2（慢）
 FXAA (Fast)	FXAA（快）
+Fades with distance	隨距離減弱
 Far	遠
-Fastest	最快
 Field of view	視野
 File	檔案
 File System	檔案系統
@@ -334,6 +348,7 @@ Grounded	落地
 Group name	群組名稱
 Groups	群組
 HCenter Wide	水平置中，寬
+Half size	一半大小
 Hears here	在此收聽
 Height	高度
 Height Controls Width	高度決定寬度
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	水平調整大小
 Horizontal Split	水平分割
 Host a game that others can join	建立可供他人加入的遊戲
+Hue turn	色相旋轉
 Humanoid	人形
 I-Beam	I 型游標
 Idle	閒置
 Ignore	忽略
 Ignore Size	忽略大小
+Ignores the light	忽略光照
 Image	圖片
 Image offset	影像偏移
 Image tiling	影像並排
@@ -362,6 +379,7 @@ InOut	InOut
 Index	索引
 Inherit	繼承
 Inherited	已繼承
+Inner radius	內半徑
 Inputs	輸入
 Inspector	檢查器
 Integer	整數
@@ -391,11 +409,10 @@ Keyboard shortcuts	鍵盤快速鍵
 Kind	類型
 Kinematic	運動學
 Landscape	橫向
-Largest	最大
 Last frame	最後一個影格
 Layer	圖層
-Least braking	最小煞車
 Leave the network game	離開連線遊戲
+Leaves a trail	留下拖尾
 Left	左
 Left Hand	左手
 Left Wide	左側，寬
@@ -408,6 +425,7 @@ Lifetime	生命週期
 Light	光源
 Light Only	僅光源
 Light and Sky	光源與天空
+Light from the sky	來自天空的光
 Lighting	照明
 Limited	受限
 Line	線
@@ -451,7 +469,6 @@ Mirrored Repeat	重複鏡像
 Mix	混合
 Moment (s)	時刻（秒）
 More properties	更多屬性
-Most braking	最大煞車
 Motion Vectors	運動向量
 Motor	馬達
 Move	移動
@@ -461,7 +478,9 @@ Move a tile layer	移動圖塊圖層
 Move to	移動到
 Move until something is hit	移動直到碰到東西
 Moved; {} scenes updated	已移動；已更新 {} 個場景
+Movement	移動
 Moves	移動
+Moves with the emitter	隨發射器移動
 Multi	多個
 Multiline	多行
 Name	名稱
@@ -497,12 +516,14 @@ Offset	位移
 OmniLight3D Cluster	OmniLight3D 叢集
 On	開
 On Hover	滑鼠懸停時
+On contact	接觸時
 Once	一次
 Once (Fast)	一次（快）
 One	一
 One shot	單次
 One way	單向
 Only the view	僅檢視
+Opaque	不透明
 Opaque Pre-Pass	不透明預通道
 Open	開啟
 Open Any	開啟任意
@@ -511,11 +532,13 @@ Open Files	開啟檔案
 Open Folder	開啟資料夾
 Opened {}	已開啟 {}
 Orbe scene	Orbe 場景
+Orbit (turns/s)	環繞（圈/秒）
 Oriented	定向
 Orthogonal	正交
 Orthogonal (Fast)	正交（快）
 Out	向外
 OutIn	OutIn
+Outer radius	外半徑
 Output	輸出
 Overdraw	過度繪製
 Overlay	疊加
@@ -529,6 +552,8 @@ Painting with the layer's colour	使用圖層顏色繪製
 Panorama	全景圖
 Parent	父層
 Part of Nodalia · Creator	Nodalia · Creator 的一部分
+Particle attractor	粒子吸引體
+Particle obstacle	粒子障礙物
 Particles	粒子
 Pass (Propagate Up)	穿透（向上傳遞）
 Pass through	穿過
@@ -542,6 +567,7 @@ Perspective	透視
 Phone	手機
 Physics	物理
 Pick a node in the scene or in the view	在場景或檢視中選取一個節點
+Pieces	段數
 PinJoint	PinJoint
 Pixels	像素
 Plane	平面
@@ -554,6 +580,7 @@ Plays	播放
 Point	點
 Pointing Hand	指標手形
 Points	點
+Points where it goes	朝向移動方向
 Polite	禮貌
 Polygon	多邊形
 Position	位置
@@ -564,7 +591,11 @@ Project	專案
 Project name	專案名稱
 Project settings	專案設定
 Properties	屬性
+Pulled by attractors	受吸引體牽引
 Push a rigid body	推動剛體
+Push ahead	向前推力
+Push outwards	向外推力
+Push sideways	側向推力
 Put a scene in the game	將場景放入遊戲
 Put a tile in a layer	將圖塊放入圖層
 Put it in the open scene	放入目前開啟的場景
@@ -645,6 +676,7 @@ Search (Ctrl+F)	搜尋 (Ctrl+F)
 Search nodes	搜尋節點
 Secondary Diagonal Resize	沿副對角線調整大小
 Seconds since the game began	遊戲開始後經過的秒數
+See-through	半透明
 Segment	線段
 Segments	線段
 Select a node beside the player to key it	選取播放器旁的節點以設定關鍵影格
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	選取一個節點
 Self	自己
 Send a value to the others, or to one	向其他人或某一人傳送值
 Shadow Atlas	陰影圖集
+Shadow softness	陰影柔和度
 Shadows	陰影
 Shadows Only	僅陰影
 Shape	形狀
@@ -673,8 +706,6 @@ Skip parent	跳過父層
 Sky Only	僅天空
 SliderJoint	SliderJoint
 Slow at both ends	兩端緩和
-Slowest	最慢
-Smallest	最小
 Smart	智慧
 Smooth	平滑
 Smooth curve	平滑曲線
@@ -690,6 +721,8 @@ Speed	速度
 Sphere	球體
 Sphere Surface	球面
 Spin	旋轉
+Spin (°/s)	旋轉 (°/秒)
+Spin over life	隨生命旋轉
 SpotLight3D Cluster	SpotLight3D 叢集
 Spread	擴散
 Spring	彈簧
@@ -734,6 +767,7 @@ The function {} is written twice	函式 {} 被寫了兩次
 The game's language	遊戲語言
 The host is gone	主機已離開
 The layer holds no more tiles	該圖層已沒有圖塊
+The main scene is outside the project	主場景位於專案之外
 The model's name cannot be used in a project	模型名稱不能在專案中使用
 The navigation agent arrives	導覽代理抵達
 The nodes inside a node	節點內部的節點
@@ -756,6 +790,7 @@ There is no node to paste	沒有可貼上的節點
 This button is pressed	此按鈕已按下
 This button is switched	此按鈕已切換
 This folder has more files than are shown	此資料夾的檔案比顯示的多
+This folder has no project with a main scene	此資料夾中沒有含主場景的專案
 This game has joined the host	本遊戲已加入主機
 This node	此節點
 This node is in no group	此節點不屬於任何群組
@@ -787,13 +822,17 @@ Top radius	頂部半徑
 Top to Bottom	由上至下
 Touch button	觸控按鈕
 TouchScreen Only	僅觸控螢幕
+Trail	拖尾
+Trail time (s)	拖尾時間（秒）
 Trails	軌跡
 Transform	變形
 Translations	翻譯
+Transparency	透明度
 Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字
 Turn a node to face a point	讓節點朝向某個點
+Turned (°)	傾斜 (°)
 Turns from	轉向自
 Turns to	轉向至
 Turns with the path	隨路徑轉向
@@ -813,6 +852,7 @@ Use Add node to start building your game.	使用「新增節點」開始建構�
 User Data	使用者資料
 VCenter Wide	垂直置中，寬
 Value	數值
+Vanishes	消失
 Velocity	速度
 Version {}	版本 {}
 Vertical	垂直

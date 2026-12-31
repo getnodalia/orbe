@@ -20,6 +20,7 @@ A body or area comes into this area	Těleso nebo oblast vstupuje do této oblast
 A body or area leaves this area	Těleso nebo oblast opouští tuto oblast
 A direction from four actions	Směr ze čtyř akcí
 A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
+A link of this text is clicked	Klikne se na odkaz v tomto textu
 A number at random between two	Náhodné číslo mezi dvěma
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
@@ -41,6 +42,7 @@ Add node	Přidat uzel
 Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
 Added {}	Přidáno: {}
+Adds light	Přidává světlo
 Align	Zarovnat
 Align to Velocity	Zarovnat podle rychlosti
 All	Vše
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Prolnutí alfa hran
 Alpha Edge Clip	Oříznutí alfa hran
 Alpha Hash	Alfa hash
+Already running (s)	Už běží (s)
 Always	Vždy
 Always (Slow)	Vždy (pomalé)
 Always Show	Vždy zobrazit
@@ -83,6 +86,7 @@ Attenuation	Útlum
 Audio buses	Zvukové sběrnice
 Auto	Automaticky
 Autoloads	Automatická načtení
+Automatic	Automaticky
 Autoplay	Automatické přehrávání
 Autostart	Automatické spuštění
 Back	Zpět
@@ -102,6 +106,7 @@ Block	Blok
 Blue	Modrá
 Body A	Těleso A
 Body B	Těleso B
+Born in	Vznikají v
 Both	Obě
 Both sides	Obě strany
 Bottom	Dole
@@ -113,10 +118,13 @@ Bottom edge	Dolní hrana
 Bottom margin	Dolní okraj
 Bottom to Top	Zdola nahoru
 Bounce	Odraz
+Bounces	Odrazí se
 Boundary	Hranice
 Boundless ground	Nekonečná zem
 Box	Krabice
 Box (Local)	Krabice (lokální)
+Braking	Brzdění
+Braking over life	Brzdění během života
 Busy	Zaneprázdněno
 Button Press	Stisk tlačítka
 Button Release	Uvolnění tlačítka
@@ -165,6 +173,7 @@ Close	Zavřít
 Closed	Zavřeno
 Collision	Kolize
 Colour	Barva
+Colour and size	Barva a velikost
 Colour at the end	Barva na konci
 Colours at birth	Barvy při zrození
 Colours over life	Barvy během života
@@ -177,6 +186,8 @@ Conform to controller	Přizpůsobit ovladači
 Connect	Připojit
 Connect…	Připojit…
 Constant Color	Konstantní barva
+Contact shadows	Kontaktní stíny
+Contact size	Velikost dotyku
 Container	Kontejner
 Continue	Pokračovat
 Convex solid	Konvexní těleso
@@ -196,10 +207,13 @@ Custom	Vlastní
 Custom Color	Vlastní barva
 Custom Sky	Vlastní obloha
 Cut	Vyjmout
+Cut below	Oříznout pod
+Cut out	Vyříznuté
 Cylinder	Válec
 Cylinder (Local)	Válec (lokální)
 Damping	Tlumení
 Dark	Tmavé
+Darken corners	Ztmavit rohy
 Dead zone	Mrtvá zóna
 Decal Atlas	Atlas nálepek
 Decal Cluster	Shluk nálepek
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rychlé)
 FSR 2.2 (Slow)	FSR 2.2 (pomalé)
 FXAA (Fast)	FXAA (rychlé)
+Fades with distance	Slábne se vzdáleností
 Far	Daleko
-Fastest	Nejrychlejší
 Field of view	Zorné pole
 File	Soubor
 File System	Souborový systém
@@ -334,6 +348,7 @@ Grounded	Na zemi
 Group name	Název skupiny
 Groups	Skupiny
 HCenter Wide	Vodorovně uprostřed široké
+Half size	Poloviční velikost
 Hears here	Slyší odsud
 Height	Výška
 Height Controls Width	Výška určuje šířku
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Změna velikosti vodorovně
 Horizontal Split	Vodorovné rozdělení
 Host a game that others can join	Založit hru, ke které se mohou připojit ostatní
+Hue turn	Posun odstínu
 Humanoid	Humanoid
 I-Beam	Textový kurzor
 Idle	Nečinný
 Ignore	Ignorovat
 Ignore Size	Ignorovat velikost
+Ignores the light	Ignoruje světlo
 Image	Obrázek
 Image offset	Posun obrázku
 Image tiling	Opakování obrázku
@@ -362,6 +379,7 @@ InOut	Dovnitř a ven
 Index	Index
 Inherit	Zdědit
 Inherited	Zděděné
+Inner radius	Vnitřní poloměr
 Inputs	Vstupy
 Inspector	Inspektor
 Integer	Celé číslo
@@ -391,11 +409,10 @@ Keyboard shortcuts	Klávesové zkratky
 Kind	Druh
 Kinematic	Kinematické
 Landscape	Na šířku
-Largest	Největší
 Last frame	Poslední snímek
 Layer	Vrstva
-Least braking	Nejmenší brzdění
 Leave the network game	Opustit síťovou hru
+Leaves a trail	Zanechává stopu
 Left	Vlevo
 Left Hand	Levá ruka
 Left Wide	Široké vlevo
@@ -408,6 +425,7 @@ Lifetime	Životnost
 Light	Světlo
 Light Only	Pouze světlo
 Light and Sky	Světlo a obloha
+Light from the sky	Světlo z oblohy
 Lighting	Osvětlení
 Limited	Omezené
 Line	Čára
@@ -451,7 +469,6 @@ Mirrored Repeat	Zrcadlově opakovat
 Mix	Směs
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
-Most braking	Největší brzdění
 Motion Vectors	Vektory pohybu
 Motor	Motor
 Move	Přesunout
@@ -461,7 +478,9 @@ Move a tile layer	Přesunout vrstvu dlaždic
 Move to	Přesunout do
 Move until something is hit	Pohybovat, dokud něco nenarazí
 Moved; {} scenes updated	Přesunuto; aktualizováno scén: {}
+Movement	Pohyb
 Moves	Pohybuje se
+Moves with the emitter	Pohybují se s emitorem
 Multi	Více
 Multiline	Víceřádkové
 Name	Název
@@ -497,12 +516,14 @@ Offset	Posun
 OmniLight3D Cluster	Shluk OmniLight3D
 On	Zapnuto
 On Hover	Při přejetí myší
+On contact	Při dotyku
 Once	Jednou
 Once (Fast)	Jednou (rychlé)
 One	Jedna
 One shot	Jednorázové
 One way	Jednosměrné
 Only the view	Jen pohled
+Opaque	Neprůhledné
 Opaque Pre-Pass	Předběžný průchod neprůhledných
 Open	Otevřít
 Open Any	Otevřít jakýkoli
@@ -511,11 +532,13 @@ Open Files	Otevřít soubory
 Open Folder	Otevřít složku
 Opened {}	Otevřeno: {}
 Orbe scene	Scéna Orbe
+Orbit (turns/s)	Oběh (otáčky/s)
 Oriented	Orientované
 Orthogonal	Ortogonální
 Orthogonal (Fast)	Ortogonální (rychlé)
 Out	Ven
 OutIn	Ven a pak dovnitř
+Outer radius	Vnější poloměr
 Output	Výstup
 Overdraw	Překreslení
 Overlay	Překrytí
@@ -529,6 +552,8 @@ Painting with the layer's colour	Malování barvou vrstvy
 Panorama	Panorama
 Parent	Rodič
 Part of Nodalia · Creator	Součást Nodalia · Creator
+Particle attractor	Atraktor částic
+Particle obstacle	Překážka pro částice
 Particles	Částice
 Pass (Propagate Up)	Průchod (šířit nahoru)
 Pass through	Průchozí
@@ -542,6 +567,7 @@ Perspective	Perspektiva
 Phone	Telefon
 Physics	Fyzika
 Pick a node in the scene or in the view	Vyberte uzel ve scéně nebo v náhledu
+Pieces	Dílky
 PinJoint	PinJoint
 Pixels	Pixely
 Plane	Rovina
@@ -554,6 +580,7 @@ Plays	Přehrává
 Point	Bod
 Pointing Hand	Ukazující ruka
 Points	Body
+Points where it goes	Míří tam, kam letí
 Polite	Zdvořilé
 Polygon	Mnohoúhelník
 Position	Pozice
@@ -564,7 +591,11 @@ Project	Projekt
 Project name	Název projektu
 Project settings	Nastavení projektu
 Properties	Vlastnosti
+Pulled by attractors	Přitahují je atraktory
 Push a rigid body	Odstrčit tuhé těleso
+Push ahead	Tah vpřed
+Push outwards	Tah ven
+Push sideways	Tah do strany
 Put a scene in the game	Umístit scénu do hry
 Put a tile in a layer	Umístit dlaždici do vrstvy
 Put it in the open scene	Vložit do otevřené scény
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Hledat (Ctrl+F)
 Search nodes	Hledat uzly
 Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds since the game began	Sekund od začátku hry
+See-through	Průhledné
 Segment	Úsečka
 Segments	Úsečky
 Select a node beside the player to key it	Vyberte uzel vedle přehrávače a vytvořte pro něj klíč
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nast
 Self	Sám sebe
 Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
 Shadow Atlas	Atlas stínů
+Shadow softness	Měkkost stínu
 Shadows	Stíny
 Shadows Only	Pouze stíny
 Shape	Tvar
@@ -673,8 +706,6 @@ Skip parent	Přeskočit rodiče
 Sky Only	Pouze obloha
 SliderJoint	SliderJoint
 Slow at both ends	Na obou koncích pomalu
-Slowest	Nejpomalejší
-Smallest	Nejmenší
 Smart	Chytré
 Smooth	Hladké
 Smooth curve	Hladká křivka
@@ -690,6 +721,8 @@ Speed	Rychlost
 Sphere	Koule
 Sphere Surface	Povrch koule
 Spin	Otáčení
+Spin (°/s)	Otáčení (°/s)
+Spin over life	Otáčení během života
 SpotLight3D Cluster	Shluk SpotLight3D
 Spread	Rozptyl
 Spring	Pružina
@@ -734,6 +767,7 @@ The function {} is written twice	Funkce {} je napsána dvakrát
 The game's language	Jazyk hry
 The host is gone	Hostitel je pryč
 The layer holds no more tiles	Vrstva už nemá žádné dlaždice
+The main scene is outside the project	Hlavní scéna je mimo projekt
 The model's name cannot be used in a project	Název modelu nelze v projektu použít
 The navigation agent arrives	Navigační agent dorazí
 The nodes inside a node	Uzly uvnitř uzlu
@@ -756,6 +790,7 @@ There is no node to paste	Není žádný uzel k vložení
 This button is pressed	Toto tlačítko je stisknuto
 This button is switched	Toto tlačítko je přepnuto
 This folder has more files than are shown	Tato složka má více souborů, než je zobrazeno
+This folder has no project with a main scene	V této složce není projekt s hlavní scénou
 This game has joined the host	Tato hra se připojila k hostiteli
 This node	Tento uzel
 This node is in no group	Tento uzel není v žádné skupině
@@ -787,13 +822,17 @@ Top radius	Horní poloměr
 Top to Bottom	Shora dolů
 Touch button	Dotykové tlačítko
 TouchScreen Only	Pouze dotykový displej
+Trail	Stopa
+Trail time (s)	Doba stopy (s)
 Trails	Stopy
 Transform	Transformace
 Translations	Překlady
+Transparency	Průhlednost
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
 Turn a node to face a point	Otočí uzel čelem k bodu
+Turned (°)	Natočení (°)
 Turns from	Otáčí se z
 Turns to	Otáčí se do
 Turns with the path	Otáčí se s cestou
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Pomocí Přidat uzel začněte stavět
 User Data	Uživatelská data
 VCenter Wide	Svisle uprostřed široké
 Value	Hodnota
+Vanishes	Zmizí
 Velocity	Rychlost
 Version {}	Verze {}
 Vertical	Svisle

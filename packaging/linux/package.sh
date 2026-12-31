@@ -9,7 +9,7 @@
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"]
 #
-# Needs: scons and the engine's Linux build dependencies; nfpm for deb/rpm
+# Needs: a stable Rust toolchain (cargo); nfpm for deb/rpm
 # (https://nfpm.goreleaser.com); appimagetool for the AppImage (downloaded if missing). Build on
 # an old distro (CI: Ubuntu 22.04, glibc 2.35) so the binary runs on newer ones.
 set -euo pipefail
@@ -39,13 +39,14 @@ BASENAME="orbe-$VERSION-linux-$ARCH"
 
 echo "==> Orbe $VERSION for Linux $ARCH ($FORMATS)"
 
-BIN="$ROOT/bin/orbe.linuxbsd.editor.$ARCH"
+# The editor is installed as `orbe`, with the player that exported games carry beside it.
+BIN="$ROOT/target/release/orbe-studio"
+PLAYER="$ROOT/target/release/orbe-player"
 if [[ "$SKIP_BUILD" = 0 ]]; then
-  (cd "$ROOT" && scons platform=linuxbsd target=editor arch="$ARCH" accesskit=no \
-    module_mono_enabled=no optimize=speed lto=none debug_symbols=no \
-    -j"$(nproc)")
+  (cd "$ROOT" && cargo build --release --locked -p orbe-studio -p orbe-player)
 fi
 test -x "$BIN" || { echo "error: $BIN is missing" >&2; exit 1; }
+test -x "$PLAYER" || { echo "error: $PLAYER is missing" >&2; exit 1; }
 
 WORK="$ROOT/dist-work/linux-package"
 STAGE="$WORK/root"
@@ -53,7 +54,7 @@ rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 install -Dm755 "$BIN" "$STAGE/usr/bin/orbe"
-strip "$STAGE/usr/bin/orbe" 2>/dev/null || true
+install -Dm755 "$PLAYER" "$STAGE/usr/bin/orbe-player"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$HERE/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 mkdir -p "$STAGE/usr/share/metainfo"

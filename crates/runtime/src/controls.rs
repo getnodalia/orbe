@@ -43,7 +43,7 @@
 //!
 //! What happened is reported to the control's own script: `_pressed()`, `_toggled(on)`,
 //! `_value_changed(value)`, `_text_changed(text)`, `_item_collapsed(row)` (folded or unfolded), `_text_submitted(text)` (`Enter`),
-//! `_id_pressed(id)` (a `MenuButton`, or the `PopupMenu` of the submenu when it has a script), `_tab_changed(tab)`, `_dragged(offset)`, `_folding_changed(folded)`, `_item_selected(row)` and `_item_activated(row)` (`Enter`). A value a
+//! `_id_pressed(id)` (a `MenuButton`, or the `PopupMenu` of the submenu when it has a script), `_tab_changed(tab)`, `_dragged(offset)`, `_folding_changed(folded)`, `_item_selected(row)`, `_meta_clicked(meta)` (a `[url]` of a `RichTextLabel`) and `_item_activated(row)` (`Enter`). A value a
 //! script sets itself is not reported. The place of a control is its laid-out one (see `orbe-ui`)
 //! shifted by its ancestors, so it answers where it is drawn; an ancestor's rotation and scale are
 //! not considered. A text's caret, selection and history are in `fields` and `writing`.
@@ -156,6 +156,8 @@ pub(crate) struct Controls {
     clicks: Option<Clicks>,
     /// Where the selection being dragged started.
     grab: Option<usize>,
+    /// The link the click started on.
+    link: Option<String>,
     /// What can be undone in the text written last.
     history: History,
 }
@@ -163,18 +165,26 @@ pub(crate) struct Controls {
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
     Button,
-    Slider { vertical: bool },
-    Bar { vertical: bool },
+    Slider {
+        vertical: bool,
+    },
+    Bar {
+        vertical: bool,
+    },
     Field,
     Number,
     Scroll,
     Tabs,
-    List { folds: bool },
+    List {
+        folds: bool,
+    },
     Area,
     Split,
     Dialog,
     Fold,
     Picker,
+    /// A text with links.
+    Rich,
 }
 
 fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
@@ -194,6 +204,7 @@ fn kind_of(tree: &SceneTree, h: Handle<Node>) -> Option<Kind> {
         "AcceptDialog" | "ConfirmationDialog" | "Popup" | "PopupPanel" => Some(Kind::Dialog),
         "FoldableContainer" => Some(Kind::Fold),
         "ColorPicker" => Some(Kind::Picker),
+        "RichTextLabel" => (!orbe_ui::Rich::read(tree, h).links.is_empty()).then_some(Kind::Rich),
         // Its titles press like buttons.
         "MenuBar" => Some(Kind::Button),
         _ if orbe_classes::is_a(kind, "SplitContainer") => Some(Kind::Split),
@@ -212,7 +223,8 @@ fn enabled(tree: &SceneTree, h: Handle<Node>) -> bool {
             | Kind::Area
             | Kind::Bar { .. }
             | Kind::Dialog
-            | Kind::Fold,
+            | Kind::Fold
+            | Kind::Rich,
         ) => true,
         Some(Kind::Split) => {
             !flag(tree, h, "collapsed")
@@ -332,7 +344,7 @@ fn focusable(tree: &SceneTree, h: Handle<Node>) -> bool {
     enabled(tree, h)
         && !matches!(
             kind_of(tree, h),
-            Some(Kind::Scroll | Kind::Split | Kind::Dialog)
+            Some(Kind::Scroll | Kind::Split | Kind::Dialog | Kind::Rich)
         )
         && !hidden(tree, h)
         && !matches!(tree.property(h, "focus_mode"), Some(Variant::Int(0)))
@@ -821,6 +833,11 @@ impl Controls {
                     p.x >= 0.0 && p.y >= 0.0 && p.x < size.x && p.y < size.y
                 })
         };
+        // The link under the pointer in a text with links.
+        let link = |tree: &SceneTree, h: Handle<Node>| -> Option<String> {
+            let (p, size) = local(tree, h)?;
+            orbe_ui::link_at(tree, h, size, p, &|text| (frame.measure)(tree, h, text))
+        };
         let mut topmost = None;
         let mut views = Vec::new();
         for h in controls {
@@ -841,6 +858,10 @@ impl Controls {
                     let _ = tree.set_property(*h, "grip_hovered", Variant::Bool(lit));
                 }
             }
+            if kind_of(tree, *h) == Some(Kind::Rich) {
+                // Only its links answer.
+                hit = hit && link(tree, *h).is_some();
+            }
             if hit {
                 topmost = Some(*h);
                 if matches!(
@@ -855,6 +876,7 @@ impl Controls {
             self.pressing = topmost;
             self.bar = None;
             self.grab = None;
+            self.link = topmost.and_then(|h| link(tree, h));
             let before = self.focus;
             match topmost {
                 Some(h) => {
@@ -1056,6 +1078,17 @@ impl Controls {
                 }
                 if over(tree, h) && enabled(tree, h) {
                     self.click(tree, h, frame, out);
+                }
+            }
+            Some(Kind::Rich) if released => {
+                // Let go on the same link it was pressed on.
+                let pressed = self.link.take();
+                if pressed.is_some() && over(tree, h) && link(tree, h) == pressed {
+                    out.push(Signal {
+                        node: h,
+                        name: "_meta_clicked",
+                        arg: pressed.map(Variant::Str),
+                    });
                 }
             }
             _ => {}

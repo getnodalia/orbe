@@ -20,6 +20,7 @@ A body or area comes into this area	Тіло або область входит�
 A body or area leaves this area	Тіло або область виходить із цієї області
 A direction from four actions	Напрямок з чотирьох дій
 A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
+A link of this text is clicked	Натиснуто посилання в цьому тексті
 A number at random between two	Випадкове число між двома
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
@@ -41,6 +42,7 @@ Add node	Додати вузол
 Add property	Додати властивість
 Add to group	Додати до групи
 Added {}	Додано: {}
+Adds light	Додає світло
 Align	Вирівняти
 Align to Velocity	Вирівняти за швидкістю
 All	Усі
@@ -49,6 +51,7 @@ Alpha	Альфа
 Alpha Edge Blend	Змішування країв альфа
 Alpha Edge Clip	Обрізання країв альфа
 Alpha Hash	Альфа-хеш
+Already running (s)	Уже працює (с)
 Always	Завжди
 Always (Slow)	Завжди (повільно)
 Always Show	Завжди показувати
@@ -83,6 +86,7 @@ Attenuation	Загасання
 Audio buses	Аудіошини
 Auto	Авто
 Autoloads	Автозавантаження
+Automatic	Автоматично
 Autoplay	Автовідтворення
 Autostart	Автозапуск
 Back	Назад
@@ -102,6 +106,7 @@ Block	Блок
 Blue	Синій
 Body A	Тіло A
 Body B	Тіло B
+Born in	З’являються в
 Both	Обидва
 Both sides	Обидві сторони
 Bottom	Унизу
@@ -113,10 +118,13 @@ Bottom edge	Нижній край
 Bottom margin	Нижнє поле
 Bottom to Top	Знизу вгору
 Bounce	Відскок
+Bounces	Відскакує
 Boundary	Межа
 Boundless ground	Нескінченна земля
 Box	Коробка
 Box (Local)	Коробка (локальна)
+Braking	Гальмування
+Braking over life	Гальмування протягом життя
 Busy	Зайнято
 Button Press	Натискання кнопки
 Button Release	Відпускання кнопки
@@ -165,6 +173,7 @@ Close	Закрити
 Closed	Закрито
 Collision	Зіткнення
 Colour	Колір
+Colour and size	Колір і розмір
 Colour at the end	Колір наприкінці
 Colours at birth	Кольори при народженні
 Colours over life	Кольори протягом життя
@@ -177,6 +186,8 @@ Conform to controller	Пристосувати до контролера
 Connect	Під'єднати
 Connect…	Під'єднати…
 Constant Color	Сталий колір
+Contact shadows	Контактні тіні
+Contact size	Розмір дотику
 Container	Контейнер
 Continue	Продовжити
 Convex solid	Опуклий суцільний
@@ -196,10 +207,13 @@ Custom	Власний
 Custom Color	Власний колір
 Custom Sky	Власне небо
 Cut	Вирізати
+Cut below	Вирізати нижче
+Cut out	Вирізано
 Cylinder	Циліндр
 Cylinder (Local)	Циліндр (локальний)
 Damping	Демпфірування
 Dark	Темна
+Darken corners	Затемнювати кути
 Dead zone	Мертва зона
 Decal Atlas	Атлас наліпок
 Decal Cluster	Кластер наліпок
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (швидко)
 FSR 2.2 (Slow)	FSR 2.2 (повільно)
 FXAA (Fast)	FXAA (швидко)
+Fades with distance	Слабшає з відстанню
 Far	Далекий
-Fastest	Найшвидше
 Field of view	Поле зору
 File	Файл
 File System	Файлова система
@@ -334,6 +348,7 @@ Grounded	На землі
 Group name	Назва групи
 Groups	Групи
 HCenter Wide	По центру горизонтально, широко
+Half size	Половина розміру
 Hears here	Чує звідси
 Height	Висота
 Height Controls Width	Висота визначає ширину
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Зміна розміру по горизонталі
 Horizontal Split	Горизонтальний поділ
 Host a game that others can join	Створити гру, до якої можуть приєднатися інші
+Hue turn	Зсув відтінку
 Humanoid	Гуманоїд
 I-Beam	Текстовий курсор
 Idle	Бездіяльність
 Ignore	Ігнорувати
 Ignore Size	Ігнорувати розмір
+Ignores the light	Не зважає на світло
 Image	Зображення
 Image offset	Зсув зображення
 Image tiling	Повторення зображення
@@ -362,6 +379,7 @@ InOut	InOut
 Index	Індекс
 Inherit	Успадкувати
 Inherited	Успадковано
+Inner radius	Внутрішній радіус
 Inputs	Входи
 Inspector	Інспектор
 Integer	Ціле
@@ -391,11 +409,10 @@ Keyboard shortcuts	Комбінації клавіш
 Kind	Вид
 Kinematic	Кінематичний
 Landscape	Альбомна
-Largest	Найбільший
 Last frame	Останній кадр
 Layer	Шар
-Least braking	Найменше гальмування
 Leave the network game	Вийти з мережевої гри
+Leaves a trail	Залишає слід
 Left	Ліворуч
 Left Hand	Ліва рука
 Left Wide	Ліворуч, широко
@@ -408,6 +425,7 @@ Lifetime	Час життя
 Light	Світло
 Light Only	Лише світло
 Light and Sky	Світло і небо
+Light from the sky	Світло від неба
 Lighting	Освітлення
 Limited	Обмежено
 Line	Лінія
@@ -451,7 +469,6 @@ Mirrored Repeat	Дзеркало з повторенням
 Mix	Змішати
 Moment (s)	Момент (с)
 More properties	Більше властивостей
-Most braking	Найсильніше гальмування
 Motion Vectors	Вектори руху
 Motor	Мотор
 Move	Перемістити
@@ -461,7 +478,9 @@ Move a tile layer	Перемістити шар плиток
 Move to	Перемістити до
 Move until something is hit	Рухатися, доки щось не буде зачеплено
 Moved; {} scenes updated	Переміщено; оновлено сцен: {}
+Movement	Рух
 Moves	Рухи
+Moves with the emitter	Рухаються з випромінювачем
 Multi	Багато
 Multiline	Багаторядковий
 Name	Назва
@@ -497,12 +516,14 @@ Offset	Зміщення
 OmniLight3D Cluster	Кластер OmniLight3D
 On	Увімкнено
 On Hover	Під час наведення
+On contact	При дотику
 Once	Один раз
 Once (Fast)	Один раз (швидко)
 One	Один
 One shot	Одноразовий
 One way	Одностороннє
 Only the view	Лише перегляд
+Opaque	Непрозоре
 Opaque Pre-Pass	Непрозорий попередній прохід
 Open	Відкрити
 Open Any	Відкрити будь-який
@@ -511,11 +532,13 @@ Open Files	Відкрити файли
 Open Folder	Відкрити папку
 Opened {}	Відкрито: {}
 Orbe scene	Сцена Orbe
+Orbit (turns/s)	Орбіта (об/с)
 Oriented	Орієнтований
 Orthogonal	Ортогональний
 Orthogonal (Fast)	Ортогональний (швидко)
 Out	Назовні
 OutIn	OutIn
+Outer radius	Зовнішній радіус
 Output	Вивід
 Overdraw	Перемальовування
 Overlay	Накладання
@@ -529,6 +552,8 @@ Painting with the layer's colour	Малювання кольором шару
 Panorama	Панорама
 Parent	Батько
 Part of Nodalia · Creator	Частина Nodalia · Creator
+Particle attractor	Атрактор частинок
+Particle obstacle	Перешкода для частинок
 Particles	Частинки
 Pass (Propagate Up)	Передати (поширити вгору)
 Pass through	Пропускати
@@ -542,6 +567,7 @@ Perspective	Перспектива
 Phone	Телефон
 Physics	Фізика
 Pick a node in the scene or in the view	Оберіть вузол у сцені або у вікні перегляду
+Pieces	Частини
 PinJoint	PinJoint
 Pixels	Пікселі
 Plane	Площина
@@ -554,6 +580,7 @@ Plays	Відтворює
 Point	Точка
 Pointing Hand	Рука з вказівним пальцем
 Points	Точки
+Points where it goes	Дивиться туди, куди летить
 Polite	Ввічливий
 Polygon	Многокутник
 Position	Положення
@@ -564,7 +591,11 @@ Project	Проєкт
 Project name	Назва проєкту
 Project settings	Налаштування проєкту
 Properties	Властивості
+Pulled by attractors	Притягуються атракторами
 Push a rigid body	Штовхнути жорстке тіло
+Push ahead	Поштовх уперед
+Push outwards	Поштовх назовні
+Push sideways	Поштовх убік
 Put a scene in the game	Помістити сцену в гру
 Put a tile in a layer	Помістити плитку в шар
 Put it in the open scene	Помістити у відкриту сцену
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Пошук (Ctrl+F)
 Search nodes	Пошук вузлів
 Secondary Diagonal Resize	Зміна розміру побічною діагоналлю
 Seconds since the game began	Секунд від початку гри
+See-through	Просвічує
 Segment	Відрізок
 Segments	Відрізки
 Select a node beside the player to key it	Оберіть вузол поруч із програвачем, щоб задати ключ
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Оберіть в�
 Self	Сам
 Send a value to the others, or to one	Надіслати значення іншим або одному
 Shadow Atlas	Атлас тіней
+Shadow softness	М’якість тіні
 Shadows	Тіні
 Shadows Only	Лише тіні
 Shape	Форма
@@ -673,8 +706,6 @@ Skip parent	Пропустити батька
 Sky Only	Лише небо
 SliderJoint	SliderJoint
 Slow at both ends	Повільно на обох кінцях
-Slowest	Найповільніше
-Smallest	Найменший
 Smart	Розумний
 Smooth	Плавний
 Smooth curve	Плавна крива
@@ -690,6 +721,8 @@ Speed	Швидкість
 Sphere	Сфера
 Sphere Surface	Поверхня сфери
 Spin	Обертання
+Spin (°/s)	Обертання (°/с)
+Spin over life	Обертання протягом життя
 SpotLight3D Cluster	Кластер SpotLight3D
 Spread	Розкид
 Spring	Пружина
@@ -734,6 +767,7 @@ The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
 The host is gone	Хоста більше немає
 The layer holds no more tiles	У шарі більше немає плиток
+The main scene is outside the project	Головна сцена поза проєктом
 The model's name cannot be used in a project	Назву моделі не можна використати в проєкті
 The navigation agent arrives	Агент навігації прибуває
 The nodes inside a node	Вузли всередині вузла
@@ -756,6 +790,7 @@ There is no node to paste	Немає вузла для вставлення
 This button is pressed	Цю кнопку натиснуто
 This button is switched	Цю кнопку перемкнуто
 This folder has more files than are shown	У цій папці більше файлів, ніж показано
+This folder has no project with a main scene	У цій теці немає проєкту з головною сценою
 This game has joined the host	Ця гра приєдналася до хоста
 This node	Цей вузол
 This node is in no group	Цей вузол не входить до жодної групи
@@ -787,13 +822,17 @@ Top radius	Верхній радіус
 Top to Bottom	Зверху вниз
 Touch button	Сенсорна кнопка
 TouchScreen Only	Лише сенсорний екран
+Trail	Слід
+Trail time (s)	Час сліду (с)
 Trails	Сліди
 Transform	Перетворення
 Translations	Переклади
+Transparency	Прозорість
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
 Turn a node to face a point	Повернути вузол обличчям до точки
+Turned (°)	Поворот (°)
 Turns from	Повертається від
 Turns to	Повертається до
 Turns with the path	Повертається разом зі шляхом
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Щоб почати створюват
 User Data	Користувацькі дані
 VCenter Wide	По центру вертикально, широко
 Value	Значення
+Vanishes	Зникає
 Velocity	Швидкість
 Version {}	Версія {}
 Vertical	Вертикально

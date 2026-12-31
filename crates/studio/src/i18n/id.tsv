@@ -20,6 +20,7 @@ A body or area comes into this area	Sebuah benda atau area masuk ke area ini
 A body or area leaves this area	Sebuah benda atau area keluar dari area ini
 A direction from four actions	Sebuah arah dari empat aksi
 A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
+A link of this text is clicked	Tautan pada teks ini diklik
 A number at random between two	Sebuah angka acak di antara dua
 A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
 A script can call	Sebuah skrip dapat memanggil
@@ -41,6 +42,7 @@ Add node	Tambah node
 Add property	Tambah properti
 Add to group	Tambah ke grup
 Added {}	{} ditambahkan
+Adds light	Menambah cahaya
 Align	Rata
 Align to Velocity	Rata dengan kecepatan
 All	Semua
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Campuran tepi alfa
 Alpha Edge Clip	Potongan tepi alfa
 Alpha Hash	Hash alfa
+Already running (s)	Sudah berjalan (d)
 Always	Selalu
 Always (Slow)	Selalu (Lambat)
 Always Show	Selalu tampilkan
@@ -83,6 +86,7 @@ Attenuation	Redaman
 Audio buses	Bus audio
 Auto	Otomatis
 Autoloads	Autoload
+Automatic	Otomatis
 Autoplay	Putar otomatis
 Autostart	Mulai otomatis
 Back	Kembali
@@ -102,6 +106,7 @@ Block	Blok
 Blue	Biru
 Body A	Benda A
 Body B	Benda B
+Born in	Lahir di
 Both	Keduanya
 Both sides	Kedua sisi
 Bottom	Bawah
@@ -113,10 +118,13 @@ Bottom edge	Tepi bawah
 Bottom margin	Margin bawah
 Bottom to Top	Bawah ke atas
 Bounce	Memantul
+Bounces	Memantul
 Boundary	Batas
 Boundless ground	Tanah tanpa batas
 Box	Kotak
 Box (Local)	Kotak (Lokal)
+Braking	Pengereman
+Braking over life	Pengereman sepanjang umur
 Busy	Sibuk
 Button Press	Tekan tombol
 Button Release	Lepas tombol
@@ -165,6 +173,7 @@ Close	Tutup
 Closed	Tertutup
 Collision	Tabrakan
 Colour	Warna
+Colour and size	Warna dan ukuran
 Colour at the end	Warna di akhir
 Colours at birth	Warna saat lahir
 Colours over life	Warna selama hidup
@@ -177,6 +186,8 @@ Conform to controller	Sesuaikan dengan pengontrol
 Connect	Hubungkan
 Connect…	Hubungkan…
 Constant Color	Warna konstan
+Contact shadows	Bayangan kontak
+Contact size	Ukuran sentuh
 Container	Kontainer
 Continue	Lanjutkan
 Convex solid	Padat cembung
@@ -196,10 +207,13 @@ Custom	Kustom
 Custom Color	Warna kustom
 Custom Sky	Langit kustom
 Cut	Potong
+Cut below	Potong di bawah
+Cut out	Terpotong
 Cylinder	Silinder
 Cylinder (Local)	Silinder (Lokal)
 Damping	Redaman
 Dark	Gelap
+Darken corners	Gelapkan sudut
 Dead zone	Zona mati
 Decal Atlas	Atlas dekal
 Decal Cluster	Kluster dekal
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Cepat)
 FSR 2.2 (Slow)	FSR 2.2 (Lambat)
 FXAA (Fast)	FXAA (Cepat)
+Fades with distance	Memudar menurut jarak
 Far	Jauh
-Fastest	Tercepat
 Field of view	Sudut pandang
 File	Berkas
 File System	Sistem Berkas
@@ -334,6 +348,7 @@ Grounded	Menapak
 Group name	Nama grup
 Groups	Grup
 HCenter Wide	Tengah horizontal lebar
+Half size	Setengah ukuran
 Hears here	Mendengar dari sini
 Height	Tinggi
 Height Controls Width	Tinggi mengatur lebar
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Ubah ukuran horizontal
 Horizontal Split	Pisah horizontal
 Host a game that others can join	Buat game yang bisa diikuti orang lain
+Hue turn	Putaran rona
 Humanoid	Humanoid
 I-Beam	Kursor teks
 Idle	Diam
 Ignore	Abaikan
 Ignore Size	Abaikan ukuran
+Ignores the light	Mengabaikan cahaya
 Image	Gambar
 Image offset	Geser gambar
 Image tiling	Pengulangan gambar
@@ -362,6 +379,7 @@ InOut	Masuk-Keluar
 Index	Indeks
 Inherit	Warisi
 Inherited	Diwarisi
+Inner radius	Radius dalam
 Inputs	Masukan
 Inspector	Inspektor
 Integer	Bilangan bulat
@@ -391,11 +409,10 @@ Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
 Kinematic	Kinematik
 Landscape	Lanskap
-Largest	Terbesar
 Last frame	Bingkai terakhir
 Layer	Lapisan
-Least braking	Pengereman terkecil
 Leave the network game	Keluar dari game jaringan
+Leaves a trail	Meninggalkan jejak
 Left	Kiri
 Left Hand	Tangan kiri
 Left Wide	Kiri lebar
@@ -408,6 +425,7 @@ Lifetime	Masa hidup
 Light	Cahaya
 Light Only	Cahaya saja
 Light and Sky	Cahaya dan langit
+Light from the sky	Cahaya dari langit
 Lighting	Pencahayaan
 Limited	Terbatas
 Line	Garis
@@ -451,7 +469,6 @@ Mirrored Repeat	Ulang cermin
 Mix	Campur
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
-Most braking	Pengereman terbesar
 Motion Vectors	Vektor gerak
 Motor	Motor
 Move	Pindahkan
@@ -461,7 +478,9 @@ Move a tile layer	Pindahkan lapisan tile
 Move to	Pindah ke
 Move until something is hit	Bergerak sampai mengenai sesuatu
 Moved; {} scenes updated	Dipindahkan; {} adegan diperbarui
+Movement	Gerakan
 Moves	Bergerak
+Moves with the emitter	Bergerak bersama pemancar
 Multi	Multi
 Multiline	Multibaris
 Name	Nama
@@ -497,12 +516,14 @@ Offset	Offset
 OmniLight3D Cluster	Kluster OmniLight3D
 On	Nyala
 On Hover	Saat disorot
+On contact	Saat bersentuhan
 Once	Sekali
 Once (Fast)	Sekali (Cepat)
 One	Satu
 One shot	Sekali jalan
 One way	Satu arah
 Only the view	Hanya tampilan
+Opaque	Buram
 Opaque Pre-Pass	Pra-pass buram
 Open	Buka
 Open Any	Buka apa pun
@@ -511,11 +532,13 @@ Open Files	Buka berkas
 Open Folder	Buka folder
 Opened {}	{} dibuka
 Orbe scene	Adegan Orbe
+Orbit (turns/s)	Orbit (putaran/d)
 Oriented	Berorientasi
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (Cepat)
 Out	Keluar
 OutIn	Keluar-Masuk
+Outer radius	Radius luar
 Output	Keluaran
 Overdraw	Overdraw
 Overlay	Tumpang tindih
@@ -529,6 +552,8 @@ Painting with the layer's colour	Mengecat dengan warna lapisan
 Panorama	Panorama
 Parent	Induk
 Part of Nodalia · Creator	Bagian dari Nodalia · Creator
+Particle attractor	Penarik partikel
+Particle obstacle	Penghalang partikel
 Particles	Partikel
 Pass (Propagate Up)	Lewatkan (Sebarkan ke atas)
 Pass through	Tembus
@@ -542,6 +567,7 @@ Perspective	Perspektif
 Phone	Ponsel
 Physics	Fisika
 Pick a node in the scene or in the view	Pilih node di adegan atau di tampilan
+Pieces	Potongan
 PinJoint	PinJoint
 Pixels	Piksel
 Plane	Bidang
@@ -554,6 +580,7 @@ Plays	Memutar
 Point	Titik
 Pointing Hand	Tangan menunjuk
 Points	Titik
+Points where it goes	Mengarah ke tujuannya
 Polite	Sopan
 Polygon	Poligon
 Position	Posisi
@@ -564,7 +591,11 @@ Project	Proyek
 Project name	Nama proyek
 Project settings	Pengaturan proyek
 Properties	Properti
+Pulled by attractors	Ditarik penarik
 Push a rigid body	Dorong benda kaku
+Push ahead	Dorongan ke depan
+Push outwards	Dorongan ke luar
+Push sideways	Dorongan ke samping
 Put a scene in the game	Taruh adegan di dalam game
 Put a tile in a layer	Taruh tile di dalam lapisan
 Put it in the open scene	Taruh di adegan yang terbuka
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Cari (Ctrl+F)
 Search nodes	Cari node
 Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds since the game began	Detik sejak game dimulai
+See-through	Tembus pandang
 Segment	Segmen
 Segments	Segmen
 Select a node beside the player to key it	Pilih node di samping pemutar untuk memberinya kunci
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Pilih node, letakk
 Self	Diri sendiri
 Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
 Shadow Atlas	Atlas bayangan
+Shadow softness	Kelembutan bayangan
 Shadows	Bayangan
 Shadows Only	Bayangan saja
 Shape	Bentuk
@@ -673,8 +706,6 @@ Skip parent	Lewati induk
 Sky Only	Langit saja
 SliderJoint	SliderJoint
 Slow at both ends	Lambat di kedua ujung
-Slowest	Paling lambat
-Smallest	Terkecil
 Smart	Pintar
 Smooth	Halus
 Smooth curve	Kurva halus
@@ -690,6 +721,8 @@ Speed	Kecepatan
 Sphere	Bola
 Sphere Surface	Permukaan bola
 Spin	Putar
+Spin (°/s)	Putaran (°/d)
+Spin over life	Putaran sepanjang umur
 SpotLight3D Cluster	Kluster SpotLight3D
 Spread	Sebaran
 Spring	Pegas
@@ -734,6 +767,7 @@ The function {} is written twice	Fungsi {} ditulis dua kali
 The game's language	Bahasa gim
 The host is gone	Tuan rumah sudah tidak ada
 The layer holds no more tiles	Lapisan tidak memuat tile lagi
+The main scene is outside the project	Adegan utama berada di luar proyek
 The model's name cannot be used in a project	Nama model tidak dapat digunakan dalam proyek
 The navigation agent arrives	Agen navigasi tiba
 The nodes inside a node	Simpul di dalam sebuah simpul
@@ -756,6 +790,7 @@ There is no node to paste	Tidak ada node untuk ditempel
 This button is pressed	Tombol ini ditekan
 This button is switched	Tombol ini dihidupkan
 This folder has more files than are shown	Folder ini memiliki lebih banyak berkas daripada yang ditampilkan
+This folder has no project with a main scene	Folder ini tidak berisi proyek dengan adegan utama
 This game has joined the host	Game ini telah bergabung dengan tuan rumah
 This node	Node ini
 This node is in no group	Node ini tidak ada di grup mana pun
@@ -787,13 +822,17 @@ Top radius	Radius atas
 Top to Bottom	Atas ke bawah
 Touch button	Tombol sentuh
 TouchScreen Only	Layar sentuh saja
+Trail	Jejak
+Trail time (s)	Waktu jejak (d)
 Trails	Jejak
 Transform	Transformasi
 Translations	Terjemahan
+Transparency	Transparansi
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata
 Turn a node to face a point	Putar simpul agar menghadap ke suatu titik
+Turned (°)	Kemiringan (°)
 Turns from	Berputar dari
 Turns to	Berputar ke
 Turns with the path	Berputar mengikuti jalur
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Gunakan Tambah node untuk mulai memban
 User Data	Data pengguna
 VCenter Wide	Tengah vertikal lebar
 Value	Nilai
+Vanishes	Menghilang
 Velocity	Kecepatan
 Version {}	Versi {}
 Vertical	Vertikal

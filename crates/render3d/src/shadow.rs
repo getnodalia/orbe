@@ -2,7 +2,8 @@
 //! Shadows on the processor: depth maps seen from the lights, and how much of a light they let
 //! through to a point.
 
-use crate::light::{Rig, RigLight, SHADOW_SIZE};
+use crate::light::{flat_texel, Rig, RigLight, SHADOW_SIZE};
+use crate::model::Blend;
 use crate::scene::{Object, Scene3d};
 use orbe_math::{Mat4, Vec3};
 use orbe_render::Filter;
@@ -28,7 +29,7 @@ impl Clip {
     }
 }
 
-fn clip_space(m: &Mat4, v: Vec3) -> [f32; 4] {
+pub(crate) fn clip_space(m: &Mat4, v: Vec3) -> [f32; 4] {
     let [a, b, c, d] = m.cols;
     let mut out = [0.0; 4];
     for (((o, a), b), (c, d)) in out.iter_mut().zip(a).zip(b).zip(c.into_iter().zip(d)) {
@@ -37,9 +38,46 @@ fn clip_space(m: &Mat4, v: Vec3) -> [f32; 4] {
     out
 }
 
+/// The nearest depth of a scene in each texel of one view.
+pub(crate) struct DepthMap {
+    pub(crate) width: usize,
+    pub(crate) height: usize,
+    depth: Vec<f32>,
+}
+
+impl DepthMap {
+    /// Draws what of the scene `view` sees and `wanted` picks.
+    pub(crate) fn new(
+        scene: &Scene3d,
+        view: &Mat4,
+        (width, height): (usize, usize),
+        wanted: impl Fn(&Object) -> bool,
+    ) -> DepthMap {
+        let mut map = DepthMap {
+            width,
+            height,
+            depth: vec![1.0; width * height],
+        };
+        for object in scene.objects.iter().filter(|o| wanted(o)) {
+            draw(object, view, &mut map);
+        }
+        map
+    }
+
+    /// The depth of the texel that holds a place, counted in texels from the top left.
+    pub(crate) fn at(&self, x: f32, y: f32) -> Option<f32> {
+        if !(x >= 0.0 && x < self.width as f32 && y >= 0.0 && y < self.height as f32) {
+            return None;
+        }
+        self.depth
+            .get(y as usize * self.width + x as usize)
+            .copied()
+    }
+}
+
 /// The depth maps of a rig's views.
 pub(crate) struct Maps {
-    maps: Vec<Vec<f32>>,
+    maps: Vec<DepthMap>,
 }
 
 /// Cuts a polygon to what lies beyond the view's near plane (`z >= 0`).
@@ -66,13 +104,13 @@ fn edge(a: (f32, f32), b: (f32, f32), p: (f32, f32)) -> f32 {
 }
 
 /// Writes the nearest depth of one triangle. Both faces cast.
-fn fill(tri: [Clip; 3], map: &mut [f32], object: &Object) {
-    let size = SHADOW_SIZE as f32;
+fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object) {
+    let (width, height) = (map.width as f32, map.height as f32);
     let at = |c: &Clip| {
         let w = c.p[3];
         (
-            (c.p[0] / w * 0.5 + 0.5) * size,
-            (0.5 - c.p[1] / w * 0.5) * size,
+            (c.p[0] / w * 0.5 + 0.5) * width,
+            (0.5 - c.p[1] / w * 0.5) * height,
         )
     };
     if tri.iter().any(|c| c.p[3].is_nan() || c.p[3] <= 0.0) {
@@ -85,9 +123,9 @@ fn fill(tri: [Clip; 3], map: &mut [f32], object: &Object) {
         return;
     }
     let min_x = pa.0.min(pb.0).min(pc.0).floor().max(0.0) as usize;
-    let max_x = (pa.0.max(pb.0).max(pc.0).ceil().max(0.0) as usize).min(SHADOW_SIZE as usize);
+    let max_x = (pa.0.max(pb.0).max(pc.0).ceil().max(0.0) as usize).min(map.width);
     let min_y = pa.1.min(pb.1).min(pc.1).floor().max(0.0) as usize;
-    let max_y = (pa.1.max(pb.1).max(pc.1).ceil().max(0.0) as usize).min(SHADOW_SIZE as usize);
+    let max_y = (pa.1.max(pb.1).max(pc.1).ceil().max(0.0) as usize).min(map.height);
     let skin = &object.skin;
     for y in min_y..max_y {
         for x in min_x..max_x {
@@ -101,14 +139,14 @@ fn fill(tri: [Clip; 3], map: &mut [f32], object: &Object) {
                 continue;
             }
             let depth = l0 * a.p[2] / a.p[3] + l1 * b.p[2] / b.p[3] + l2 * c.p[2] / c.p[3];
-            let Some(stored) = map.get_mut(y * SHADOW_SIZE as usize + x) else {
+            let Some(stored) = map.depth.get_mut(y * map.width + x) else {
                 continue;
             };
             if !(depth >= 0.0 && depth < *stored) {
                 continue;
             }
             // Holes cut out of a picture let the light through.
-            if let Some(cutoff) = skin.cutoff {
+            if let Some(cutoff) = skin.shadow_cutoff() {
                 let mut alpha = object.material.albedo.a;
                 if let Some(texture) = &skin.texture {
                     let (w0, w1, w2) = (l0 / a.p[3], l1 / b.p[3], l2 / c.p[3]);
@@ -129,7 +167,7 @@ fn fill(tri: [Clip; 3], map: &mut [f32], object: &Object) {
     }
 }
 
-fn draw(object: &Object, view: &Mat4, map: &mut [f32]) {
+fn draw(object: &Object, view: &Mat4, map: &mut DepthMap) {
     // An object too flat to be drawn casts nothing either.
     let mut linear = object.world;
     linear.cols[3] = [0.0, 0.0, 0.0, 1.0];
@@ -163,16 +201,11 @@ fn draw(object: &Object, view: &Mat4, map: &mut [f32]) {
 
 impl Maps {
     pub(crate) fn new(scene: &Scene3d, rig: &Rig) -> Maps {
+        let size = (SHADOW_SIZE as usize, SHADOW_SIZE as usize);
         let maps = rig
             .views
             .iter()
-            .map(|view| {
-                let mut map = vec![1.0; (SHADOW_SIZE * SHADOW_SIZE) as usize];
-                for object in &scene.objects {
-                    draw(object, view, &mut map);
-                }
-                map
-            })
+            .map(|view| DepthMap::new(scene, view, size, |o| o.skin.blend != Blend::Add))
             .collect();
         Maps { maps }
     }
@@ -190,8 +223,9 @@ impl Maps {
     ) -> f32 {
         let Some(first) = light.view else { return 1.0 };
         // Step off the surface by about a texel, so it does not shade itself.
-        let texel = light.texel[0] + light.texel[1] * distance;
-        let p = position + normal * (texel * 1.5) + towards * texel;
+        let blur = light.blur as f32;
+        let off = |texel: f32| position + normal * (texel * (blur + 0.5)) + towards * texel;
+        let mut p = off(light.texel * distance);
         let side = if light.cube {
             let d = p - light.vector;
             let (x, y, z) = (d.x.abs(), d.y.abs(), d.z.abs());
@@ -203,7 +237,21 @@ impl Maps {
                 4 + usize::from(d.z < 0.0)
             }
         } else {
-            0
+            // The first of a sun's views that holds the point with room for the smoothing.
+            let room = 1.0 - 2.0 * (blur + 2.0) / SHADOW_SIZE as f32;
+            let mut pick = 0;
+            for i in 0..light.cascades {
+                let Some(view) = rig.views.get(first + i) else {
+                    break;
+                };
+                pick = i;
+                p = off(flat_texel(view));
+                let c = clip_space(view, p);
+                if c[0].abs() <= room && c[1].abs() <= room {
+                    break;
+                }
+            }
+            pick
         };
         let (Some(view), Some(map)) = (rig.views.get(first + side), self.maps.get(first + side))
         else {
@@ -220,27 +268,35 @@ impl Maps {
         let size = SHADOW_SIZE as f32;
         let s = (x * 0.5 + 0.5) * size - 0.5;
         let t = (0.5 - y * 0.5) * size - 0.5;
-        if !(s >= -1.0 && s <= size && t >= -1.0 && t <= size) {
+        if !(s >= -blur && s <= size - 1.0 + blur && t >= -blur && t <= size - 1.0 + blur) {
             return 1.0;
         }
         let (bs, bt) = (s.floor(), t.floor());
         let (fs, ft) = (s - bs, t - bt);
-        // Nine smoothed comparisons, which is sixteen texels with these weights.
-        let weights = |f: f32| [1.0 - f, 1.0, 1.0, f];
+        // A square of smoothed comparisons, `blur` to each side, which is one texel more across
+        // with these weights.
+        let across = 2 * i64::from(light.blur) + 2;
+        let weight = |i: i64, f: f32| match i {
+            0 => 1.0 - f,
+            i if i == across - 1 => f,
+            _ => 1.0,
+        };
+        let start = |b: f32| b as i64 - i64::from(light.blur);
         let last = SHADOW_SIZE as i64 - 1;
         let mut lit = 0.0;
-        for (j, wy) in weights(ft).into_iter().enumerate() {
-            let row = (bt as i64 + j as i64 - 1).clamp(0, last) as usize;
-            for (i, wx) in weights(fs).into_iter().enumerate() {
-                let col = (bs as i64 + i as i64 - 1).clamp(0, last) as usize;
+        for j in 0..across {
+            let row = (start(bt) + j).clamp(0, last) as usize;
+            for i in 0..across {
+                let col = (start(bs) + i).clamp(0, last) as usize;
                 if map
+                    .depth
                     .get(row * SHADOW_SIZE as usize + col)
                     .is_none_or(|&stored| depth <= stored)
                 {
-                    lit += wx * wy;
+                    lit += weight(i, fs) * weight(j, ft);
                 }
             }
         }
-        lit / 9.0
+        lit / ((across - 1) * (across - 1)) as f32
     }
 }

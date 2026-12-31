@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 //! The game view: the scene drawn by Orbe's own renderer into a texture.
 
-use egui::{ColorImage, Context, TextureHandle, TextureOptions};
-use orbe_gpu::Gpu;
-pub use orbe_gpu::Renderer;
+use egui::Context;
+use orbe_gpu::{Renderer, Subject};
 use orbe_math::Color;
-use orbe_render::{build_draw_list_with, render, Image, Textures, MAX_DIMENSION};
-use orbe_render3d::{render3d, Models};
+use orbe_render::{build_draw_list_with, Textures, MAX_DIMENSION};
+use orbe_render3d::Models;
 use orbe_scene::SceneTree;
+use orbe_screen::Screen;
 
 use crate::view3d::{self, Orbit};
 
@@ -46,55 +46,22 @@ pub struct Scene<'a> {
 
 /// A cached picture of the scene.
 pub struct Viewport {
-    texture: Option<TextureHandle>,
+    screen: Screen,
     drawn: Option<Key>,
-    renderer: Renderer,
-    /// The graphics device, opened the first time it is wanted; `Some(None)` when there is none.
-    gpu: Option<Option<Gpu>>,
 }
 
 impl Default for Viewport {
     fn default() -> Self {
-        Viewport::new(Renderer::from_env())
+        Viewport::new(Screen::new(Renderer::from_env(), None))
     }
 }
 
 impl Viewport {
-    /// A viewport that draws with `renderer`.
-    pub fn new(renderer: Renderer) -> Viewport {
+    /// A viewport shown on `screen`.
+    pub fn new(screen: Screen) -> Viewport {
         Viewport {
-            texture: None,
+            screen,
             drawn: None,
-            renderer,
-            gpu: None,
-        }
-    }
-
-    /// The graphics device, opened on first use; `None` when the processor draws.
-    fn device(&mut self) -> Option<&Gpu> {
-        let renderer = self.renderer;
-        self.gpu.get_or_insert_with(|| renderer.open()).as_ref()
-    }
-
-    /// The flat view as an image. A graphics error falls back to the processor, which draws the
-    /// same draw list.
-    fn flat(
-        &mut self,
-        tree: &SceneTree,
-        textures: &Textures,
-        width: u32,
-        height: u32,
-        clear: Color,
-    ) -> Option<Image> {
-        let list = build_draw_list_with(tree, textures);
-        // Lit scenes are drawn by the processor.
-        let on_gpu = self
-            .device()
-            .filter(|_| list.lighting.is_none())
-            .and_then(|g| g.render(&list, width, height, clear).ok());
-        match on_gpu {
-            Some(image) => Some(image),
-            None => render(&list, width, height, clear).ok(),
         }
     }
 
@@ -107,7 +74,7 @@ impl Viewport {
         width: u32,
         height: u32,
         clear: Color,
-    ) -> Option<&TextureHandle> {
+    ) -> Option<egui::load::SizedTexture> {
         let Scene {
             tree,
             revision,
@@ -135,33 +102,24 @@ impl Viewport {
             },
         );
         if self.drawn != Some(key) {
-            let image = match view {
-                View::Flat => self.flat(tree, textures, width, height, clear)?,
+            let drawn = match view {
+                View::Flat => {
+                    let list = build_draw_list_with(tree, textures);
+                    let what = Subject::Flat(&list);
+                    self.screen.draw(ctx, what, width, height, clear)
+                }
                 View::Space { orbit, free } => {
                     let scene = view3d::prepare_with(tree, models, orbit, free);
-                    let on_gpu = self
-                        .device()
-                        .and_then(|g| g.render3d(&scene, width, height, clear).ok());
-                    match on_gpu {
-                        Some(image) => image,
-                        None => render3d(&scene, width, height, clear).ok()?,
-                    }
+                    let what = Subject::Space(&scene);
+                    self.screen.draw(ctx, what, width, height, clear)
                 }
             };
-            let pixels = ColorImage::from_rgba_unmultiplied(
-                [image.width() as usize, image.height() as usize],
-                image.pixels(),
-            );
-            match &mut self.texture {
-                Some(t) => t.set(pixels, TextureOptions::LINEAR),
-                None => {
-                    self.texture =
-                        Some(ctx.load_texture("game-view", pixels, TextureOptions::LINEAR));
-                }
+            if !drawn {
+                return None;
             }
             self.drawn = Some(key);
         }
-        self.texture.as_ref()
+        self.screen.picture()
     }
 
     /// Forgets the picture, so the next one is drawn whatever the revision.
@@ -173,60 +131,5 @@ impl Viewport {
     #[cfg(test)]
     pub fn key(&self) -> Option<Key> {
         self.drawn
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use orbe_core::Variant;
-    use orbe_math::Vec2;
-
-    fn scene() -> SceneTree {
-        let mut t = SceneTree::new("Root", "Node2D").unwrap();
-        let root = t.root();
-        let r = t.add_child(root, "Box", "ColorRect").unwrap();
-        t.set_property(r, "position", Variant::Vec2(Vec2::new(8.0, 4.0)))
-            .unwrap();
-        t.set_property(r, "size", Variant::Vec2(Vec2::new(16.0, 12.0)))
-            .unwrap();
-        t.set_property(r, "color", Variant::Color(Color::new(1.0, 0.25, 0.0, 1.0)))
-            .unwrap();
-        t
-    }
-
-    #[test]
-    fn the_processor_is_used_when_asked_for_and_the_graphics_card_draws_the_same_picture() {
-        let tree = scene();
-        let textures = Textures::default();
-        let clear = Color::new(0.0, 0.0, 0.0, 1.0);
-        let mut cpu = Viewport::new(Renderer::Cpu);
-        assert!(cpu.device().is_none());
-        let reference = cpu.flat(&tree, &textures, 32, 24, clear).unwrap();
-        let mut gpu = Viewport::new(Renderer::Gpu);
-        if gpu.device().is_none() {
-            eprintln!("skipped: no graphics adapter");
-            return;
-        }
-        let drawn = gpu.flat(&tree, &textures, 32, 24, clear).unwrap();
-        assert_eq!((drawn.width(), drawn.height()), (32, 24));
-        // A rectangle on whole pixels has no antialiased edge, so the pictures agree to rounding.
-        let worst = reference
-            .pixels()
-            .iter()
-            .zip(drawn.pixels())
-            .map(|(a, b)| a.abs_diff(*b))
-            .max()
-            .unwrap();
-        assert!(worst <= 2, "the pictures differ by {worst}");
-    }
-
-    #[test]
-    fn a_software_adapter_is_left_to_the_processor_unless_forced() {
-        let mut auto = Viewport::new(Renderer::Auto);
-        let mut forced = Viewport::new(Renderer::Gpu);
-        if let Some(g) = forced.device() {
-            assert_eq!(auto.device().is_some(), !g.is_software());
-        }
     }
 }

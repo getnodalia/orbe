@@ -286,7 +286,9 @@ impl Reader<'_> {
             .get("doubleSided")
             .and_then(Value::as_bool)
             .unwrap_or(false);
-        if m.get("alphaMode").and_then(Value::as_str) == Some("MASK") {
+        let alpha = m.get("alphaMode").and_then(Value::as_str);
+        out.blend = alpha == Some("BLEND");
+        if alpha == Some("MASK") {
             let cutoff = m.get("alphaCutoff").and_then(Value::as_f64).unwrap_or(0.5);
             out.cutoff = Some(cutoff as f32);
         }

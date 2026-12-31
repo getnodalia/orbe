@@ -20,6 +20,7 @@ A body or area comes into this area	Một vật thể hoặc vùng đi vào vùn
 A body or area leaves this area	Một vật thể hoặc vùng rời khỏi vùng này
 A direction from four actions	Một hướng từ bốn hành động
 A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
+A link of this text is clicked	Một liên kết trong văn bản này được bấm
 A number at random between two	Một số ngẫu nhiên giữa hai số
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
 A script can call	Một script có thể gọi
@@ -41,6 +42,7 @@ Add node	Thêm nút
 Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
 Added {}	Đã thêm {}
+Adds light	Thêm ánh sáng
 Align	Căn chỉnh
 Align to Velocity	Căn theo vận tốc
 All	Tất cả
@@ -49,6 +51,7 @@ Alpha	Alpha
 Alpha Edge Blend	Hòa trộn viền alpha
 Alpha Edge Clip	Cắt viền alpha
 Alpha Hash	Băm alpha
+Already running (s)	Đã chạy sẵn (s)
 Always	Luôn luôn
 Always (Slow)	Luôn luôn (Chậm)
 Always Show	Luôn hiển thị
@@ -83,6 +86,7 @@ Attenuation	Suy giảm
 Audio buses	Bus âm thanh
 Auto	Tự động
 Autoloads	Autoload
+Automatic	Tự động
 Autoplay	Tự động phát
 Autostart	Tự động khởi chạy
 Back	Quay lại
@@ -102,6 +106,7 @@ Block	Khối
 Blue	Xanh dương
 Body A	Vật thể A
 Body B	Vật thể B
+Born in	Sinh ra trong
 Both	Cả hai
 Both sides	Cả hai mặt
 Bottom	Dưới
@@ -113,10 +118,13 @@ Bottom edge	Cạnh dưới
 Bottom margin	Lề dưới
 Bottom to Top	Từ dưới lên trên
 Bounce	Nảy
+Bounces	Nảy lại
 Boundary	Ranh giới
 Boundless ground	Mặt đất vô hạn
 Box	Hộp
 Box (Local)	Hộp (Cục bộ)
+Braking	Hãm
+Braking over life	Hãm theo vòng đời
 Busy	Bận
 Button Press	Nhấn nút
 Button Release	Nhả nút
@@ -165,6 +173,7 @@ Close	Đóng
 Closed	Đã đóng
 Collision	Va chạm
 Colour	Màu
+Colour and size	Màu và kích thước
 Colour at the end	Màu ở cuối
 Colours at birth	Màu khi sinh ra
 Colours over life	Màu trong suốt vòng đời
@@ -177,6 +186,8 @@ Conform to controller	Khớp với bộ điều khiển
 Connect	Kết nối
 Connect…	Kết nối…
 Constant Color	Màu không đổi
+Contact shadows	Bóng tiếp xúc
+Contact size	Kích thước tiếp xúc
 Container	Vùng chứa
 Continue	Tiếp tục
 Convex solid	Khối lồi
@@ -196,10 +207,13 @@ Custom	Tùy chỉnh
 Custom Color	Màu tùy chỉnh
 Custom Sky	Bầu trời tùy chỉnh
 Cut	Cắt
+Cut below	Cắt dưới
+Cut out	Cắt rời
 Cylinder	Hình trụ
 Cylinder (Local)	Hình trụ (Cục bộ)
 Damping	Giảm chấn
 Dark	Tối
+Darken corners	Làm tối các góc
 Dead zone	Vùng chết
 Decal Atlas	Atlas decal
 Decal Cluster	Cụm decal
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Nhanh)
 FSR 2.2 (Slow)	FSR 2.2 (Chậm)
 FXAA (Fast)	FXAA (Nhanh)
+Fades with distance	Yếu dần theo khoảng cách
 Far	Xa
-Fastest	Nhanh nhất
 Field of view	Góc nhìn
 File	Tệp
 File System	Hệ thống tệp
@@ -334,6 +348,7 @@ Grounded	Trên mặt đất
 Group name	Tên nhóm
 Groups	Nhóm
 HCenter Wide	Giữa ngang, rộng
+Half size	Nửa kích thước
 Hears here	Nghe tại đây
 Height	Chiều cao
 Height Controls Width	Chiều cao quyết định chiều rộng
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Đổi kích thước theo chiều ngang
 Horizontal Split	Chia ngang
 Host a game that others can join	Mở ván chơi để người khác tham gia
+Hue turn	Xoay sắc độ
 Humanoid	Hình người
 I-Beam	Con trỏ văn bản
 Idle	Nhàn rỗi
 Ignore	Bỏ qua
 Ignore Size	Bỏ qua kích thước
+Ignores the light	Bỏ qua ánh sáng
 Image	Hình ảnh
 Image offset	Độ lệch ảnh
 Image tiling	Lặp ảnh
@@ -362,6 +379,7 @@ InOut	InOut
 Index	Chỉ mục
 Inherit	Kế thừa
 Inherited	Đã kế thừa
+Inner radius	Bán kính trong
 Inputs	Đầu vào
 Inspector	Trình kiểm tra
 Integer	Số nguyên
@@ -391,11 +409,10 @@ Keyboard shortcuts	Phím tắt
 Kind	Loại
 Kinematic	Động học
 Landscape	Ngang
-Largest	Lớn nhất
 Last frame	Khung hình cuối
 Layer	Lớp
-Least braking	Phanh ít nhất
 Leave the network game	Rời ván chơi mạng
+Leaves a trail	Để lại vệt
 Left	Trái
 Left Hand	Tay trái
 Left Wide	Trái rộng
@@ -408,6 +425,7 @@ Lifetime	Vòng đời
 Light	Ánh sáng
 Light Only	Chỉ ánh sáng
 Light and Sky	Ánh sáng và bầu trời
+Light from the sky	Ánh sáng từ bầu trời
 Lighting	Chiếu sáng
 Limited	Giới hạn
 Line	Đường
@@ -451,7 +469,6 @@ Mirrored Repeat	Gương lặp lại
 Mix	Trộn
 Moment (s)	Thời điểm (s)
 More properties	Thêm thuộc tính
-Most braking	Phanh mạnh nhất
 Motion Vectors	Vectơ chuyển động
 Motor	Động cơ
 Move	Di chuyển
@@ -461,7 +478,9 @@ Move a tile layer	Di chuyển một lớp ô
 Move to	Di chuyển đến
 Move until something is hit	Di chuyển cho đến khi va vào thứ gì đó
 Moved; {} scenes updated	Đã di chuyển; đã cập nhật {} cảnh
+Movement	Chuyển động
 Moves	Chuyển động
+Moves with the emitter	Di chuyển cùng nguồn phát
 Multi	Đa
 Multiline	Nhiều dòng
 Name	Tên
@@ -497,12 +516,14 @@ Offset	Độ lệch
 OmniLight3D Cluster	Cụm OmniLight3D
 On	Bật
 On Hover	Khi rê chuột
+On contact	Khi chạm
 Once	Một lần
 Once (Fast)	Một lần (Nhanh)
 One	Một
 One shot	Phát một lần
 One way	Một chiều
 Only the view	Chỉ khung nhìn
+Opaque	Đục
 Opaque Pre-Pass	Pre-pass không trong suốt
 Open	Mở
 Open Any	Mở bất kỳ
@@ -511,11 +532,13 @@ Open Files	Mở các tệp
 Open Folder	Mở thư mục
 Opened {}	Đã mở {}
 Orbe scene	Cảnh Orbe
+Orbit (turns/s)	Quỹ đạo (vòng/s)
 Oriented	Theo hướng
 Orthogonal	Trực giao
 Orthogonal (Fast)	Trực giao (Nhanh)
 Out	Ra
 OutIn	OutIn
+Outer radius	Bán kính ngoài
 Output	Đầu ra
 Overdraw	Vẽ đè
 Overlay	Lớp phủ
@@ -529,6 +552,8 @@ Painting with the layer's colour	Tô bằng màu của lớp
 Panorama	Toàn cảnh
 Parent	Cha
 Part of Nodalia · Creator	Một phần của Nodalia · Creator
+Particle attractor	Vật hút hạt
+Particle obstacle	Vật cản hạt
 Particles	Hạt
 Pass (Propagate Up)	Truyền (lan lên trên)
 Pass through	Xuyên qua
@@ -542,6 +567,7 @@ Perspective	Phối cảnh
 Phone	Điện thoại
 Physics	Vật lý
 Pick a node in the scene or in the view	Chọn một nút trong cảnh hoặc trong khung nhìn
+Pieces	Số mảnh
 PinJoint	PinJoint
 Pixels	Pixel
 Plane	Mặt phẳng
@@ -554,6 +580,7 @@ Plays	Phát
 Point	Điểm
 Pointing Hand	Bàn tay chỉ
 Points	Các điểm
+Points where it goes	Hướng theo đường bay
 Polite	Lịch sự
 Polygon	Đa giác
 Position	Vị trí
@@ -564,7 +591,11 @@ Project	Dự án
 Project name	Tên dự án
 Project settings	Cài đặt dự án
 Properties	Thuộc tính
+Pulled by attractors	Bị vật hút kéo
 Push a rigid body	Đẩy một vật thể cứng
+Push ahead	Đẩy về trước
+Push outwards	Đẩy ra ngoài
+Push sideways	Đẩy sang bên
 Put a scene in the game	Đưa một cảnh vào trò chơi
 Put a tile in a layer	Đặt một ô vào một lớp
 Put it in the open scene	Đặt vào cảnh đang mở
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Tìm kiếm (Ctrl+F)
 Search nodes	Tìm nút
 Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
 Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
+See-through	Trong suốt
 Segment	Đoạn
 Segments	Các đoạn
 Select a node beside the player to key it	Chọn một nút bên cạnh trình phát để đặt khóa
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Chọn một nút,
 Self	Chính nó
 Send a value to the others, or to one	Gửi giá trị cho người khác, hoặc cho một người
 Shadow Atlas	Atlas bóng
+Shadow softness	Độ mềm của bóng
 Shadows	Bóng
 Shadows Only	Chỉ bóng
 Shape	Hình
@@ -673,8 +706,6 @@ Skip parent	Bỏ qua cha
 Sky Only	Chỉ bầu trời
 SliderJoint	SliderJoint
 Slow at both ends	Chậm ở cả hai đầu
-Slowest	Chậm nhất
-Smallest	Nhỏ nhất
 Smart	Thông minh
 Smooth	Mượt
 Smooth curve	Đường cong mượt
@@ -690,6 +721,8 @@ Speed	Tốc độ
 Sphere	Hình cầu
 Sphere Surface	Bề mặt hình cầu
 Spin	Quay
+Spin (°/s)	Xoay (°/s)
+Spin over life	Xoay theo vòng đời
 SpotLight3D Cluster	Cụm SpotLight3D
 Spread	Lan rộng
 Spring	Lò xo
@@ -734,6 +767,7 @@ The function {} is written twice	Hàm {} được viết hai lần
 The game's language	Ngôn ngữ của trò chơi
 The host is gone	Chủ phòng không còn nữa
 The layer holds no more tiles	Lớp không còn ô nào nữa
+The main scene is outside the project	Cảnh chính nằm ngoài dự án
 The model's name cannot be used in a project	Tên mô hình không thể dùng trong dự án
 The navigation agent arrives	Tác nhân điều hướng đến nơi
 The nodes inside a node	Các nút bên trong một nút
@@ -756,6 +790,7 @@ There is no node to paste	Không có nút nào để dán
 This button is pressed	Nút này đang được nhấn
 This button is switched	Nút này đang được bật
 This folder has more files than are shown	Thư mục này có nhiều tệp hơn số được hiển thị
+This folder has no project with a main scene	Thư mục này không có dự án nào có cảnh chính
 This game has joined the host	Trò chơi này đã vào máy chủ phòng
 This node	Nút này
 This node is in no group	Nút này không thuộc nhóm nào
@@ -787,13 +822,17 @@ Top radius	Bán kính trên
 Top to Bottom	Từ trên xuống dưới
 Touch button	Nút cảm ứng
 TouchScreen Only	Chỉ màn hình cảm ứng
+Trail	Vệt
+Trail time (s)	Thời gian vệt (s)
 Trails	Vệt
 Transform	Biến đổi
 Translations	Bản dịch
+Transparency	Độ trong suốt
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ
 Turn a node to face a point	Xoay một nút hướng về một điểm
+Turned (°)	Độ nghiêng (°)
 Turns from	Quay từ
 Turns to	Quay đến
 Turns with the path	Quay theo đường dẫn
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Dùng Thêm nút để bắt đầu x�
 User Data	Dữ liệu người dùng
 VCenter Wide	Giữa dọc, rộng
 Value	Giá trị
+Vanishes	Biến mất
 Velocity	Vận tốc
 Version {}	Phiên bản {}
 Vertical	Dọc

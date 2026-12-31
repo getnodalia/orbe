@@ -20,6 +20,7 @@ A body or area comes into this area	Ein Körper oder Bereich betritt diesen Bere
 A body or area leaves this area	Ein Körper oder Bereich verlässt diesen Bereich
 A direction from four actions	Eine Richtung aus vier Aktionen
 A filter, echo or reverb on a bus	Ein Filter, Echo oder Hall auf einem Bus
+A link of this text is clicked	Ein Link dieses Texts wird angeklickt
 A number at random between two	Eine Zufallszahl zwischen zwei Werten
 A scene cannot hold itself	Eine Szene kann sich nicht selbst enthalten
 A script can call	Ein Skript kann aufrufen
@@ -41,6 +42,7 @@ Add node	Knoten hinzufügen
 Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
 Added {}	{} hinzugefügt
+Adds light	Fügt Licht hinzu
 Align	Ausrichten
 Align to Velocity	An Geschwindigkeit ausrichten
 All	Alle
@@ -49,6 +51,7 @@ Alpha	Alpha
 Alpha Edge Blend	Alpha-Kantenmischung
 Alpha Edge Clip	Alpha-Kantenbeschnitt
 Alpha Hash	Alpha-Hash
+Already running (s)	Läuft bereits (s)
 Always	Immer
 Always (Slow)	Immer (langsam)
 Always Show	Immer anzeigen
@@ -83,6 +86,7 @@ Attenuation	Dämpfung
 Audio buses	Audiobusse
 Auto	Automatisch
 Autoloads	Autoloads
+Automatic	Automatisch
 Autoplay	Automatische Wiedergabe
 Autostart	Automatisch starten
 Back	Zurück
@@ -102,6 +106,7 @@ Block	Block
 Blue	Blau
 Body A	Körper A
 Body B	Körper B
+Born in	Entstehen in
 Both	Beide
 Both sides	Beide Seiten
 Bottom	Unten
@@ -113,10 +118,13 @@ Bottom edge	Untere Kante
 Bottom margin	Unterer Rand
 Bottom to Top	Von unten nach oben
 Bounce	Abprallen
+Bounces	Prallt ab
 Boundary	Grenze
 Boundless ground	Grenzenloser Boden
 Box	Quader
 Box (Local)	Quader (lokal)
+Braking	Bremsung
+Braking over life	Bremsung über die Lebensdauer
 Busy	Beschäftigt
 Button Press	Tastendruck
 Button Release	Tastenloslassen
@@ -165,6 +173,7 @@ Close	Schließen
 Closed	Geschlossen
 Collision	Kollision
 Colour	Farbe
+Colour and size	Farbe und Größe
 Colour at the end	Farbe am Ende
 Colours at birth	Farben bei der Geburt
 Colours over life	Farben über die Lebenszeit
@@ -177,6 +186,8 @@ Conform to controller	An Controller anpassen
 Connect	Verbinden
 Connect…	Verbinden…
 Constant Color	Konstante Farbe
+Contact shadows	Kontaktschatten
+Contact size	Kontaktgröße
 Container	Container
 Continue	Weiter
 Convex solid	Konvexer Körper
@@ -196,10 +207,13 @@ Custom	Benutzerdefiniert
 Custom Color	Benutzerdefinierte Farbe
 Custom Sky	Benutzerdefinierter Himmel
 Cut	Ausschneiden
+Cut below	Abschneiden unter
+Cut out	Ausgeschnitten
 Cylinder	Zylinder
 Cylinder (Local)	Zylinder (lokal)
 Damping	Dämpfung
 Dark	Dunkel
+Darken corners	Ecken abdunkeln
 Dead zone	Totzone
 Decal Atlas	Decal-Atlas
 Decal Cluster	Decal-Cluster
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (schnell)
 FSR 2.2 (Slow)	FSR 2.2 (langsam)
 FXAA (Fast)	FXAA (schnell)
+Fades with distance	Nimmt mit dem Abstand ab
 Far	Fern
-Fastest	Am schnellsten
 Field of view	Sichtfeld
 File	Datei
 File System	Dateisystem
@@ -334,6 +348,7 @@ Grounded	Am Boden
 Group name	Gruppenname
 Groups	Gruppen
 HCenter Wide	Horizontal mittig breit
+Half size	Halbe Größe
 Hears here	Hört von hier
 Height	Höhe
 Height Controls Width	Höhe bestimmt Breite
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horizontale Größenänderung
 Horizontal Split	Horizontale Teilung
 Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten können
+Hue turn	Farbtondrehung
 Humanoid	Humanoid
 I-Beam	I-Balken
 Idle	Inaktiv
 Ignore	Ignorieren
 Ignore Size	Größe ignorieren
+Ignores the light	Ignoriert das Licht
 Image	Bild
 Image offset	Bildversatz
 Image tiling	Bildwiederholung
@@ -362,6 +379,7 @@ InOut	Ein und aus
 Index	Index
 Inherit	Erben
 Inherited	Geerbt
+Inner radius	Innerer Radius
 Inputs	Eingaben
 Inspector	Inspektor
 Integer	Ganzzahl
@@ -391,11 +409,10 @@ Keyboard shortcuts	Tastenkürzel
 Kind	Art
 Kinematic	Kinematisch
 Landscape	Querformat
-Largest	Größte
 Last frame	Letztes Bild
 Layer	Ebene
-Least braking	Geringste Bremsung
 Leave the network game	Das Netzwerkspiel verlassen
+Leaves a trail	Hinterlässt eine Spur
 Left	Links
 Left Hand	Linke Hand
 Left Wide	Links breit
@@ -408,6 +425,7 @@ Lifetime	Lebensdauer
 Light	Licht
 Light Only	Nur Licht
 Light and Sky	Licht und Himmel
+Light from the sky	Licht vom Himmel
 Lighting	Beleuchtung
 Limited	Begrenzt
 Line	Linie
@@ -451,7 +469,6 @@ Mirrored Repeat	Spiegel wiederholt
 Mix	Mischen
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
-Most braking	Stärkste Bremsung
 Motion Vectors	Bewegungsvektoren
 Motor	Motor
 Move	Bewegen
@@ -461,7 +478,9 @@ Move a tile layer	Eine Kachelebene verschieben
 Move to	Verschieben nach
 Move until something is hit	Bewegen, bis etwas getroffen wird
 Moved; {} scenes updated	Verschoben; {} Szenen aktualisiert
+Movement	Bewegung
 Moves	Bewegt sich
+Moves with the emitter	Bewegen sich mit dem Emitter
 Multi	Mehrfach
 Multiline	Mehrzeilig
 Name	Name
@@ -497,12 +516,14 @@ Offset	Versatz
 OmniLight3D Cluster	OmniLight3D-Cluster
 On	An
 On Hover	Beim Überfahren
+On contact	Bei Berührung
 Once	Einmal
 Once (Fast)	Einmal (schnell)
 One	Eins
 One shot	Einzelschuss
 One way	Einseitig
 Only the view	Nur die Ansicht
+Opaque	Deckend
 Opaque Pre-Pass	Vor-Durchgang für Deckendes
 Open	Öffnen
 Open Any	Beliebiges öffnen
@@ -511,11 +532,13 @@ Open Files	Dateien öffnen
 Open Folder	Ordner öffnen
 Opened {}	{} geöffnet
 Orbe scene	Orbe-Szene
+Orbit (turns/s)	Umlauf (Umdrehungen/s)
 Oriented	Ausgerichtet
 Orthogonal	Orthogonal
 Orthogonal (Fast)	Orthogonal (schnell)
 Out	Aus
 OutIn	Aus und ein
+Outer radius	Äußerer Radius
 Output	Ausgabe
 Overdraw	Überzeichnung
 Overlay	Überlagerung
@@ -529,6 +552,8 @@ Painting with the layer's colour	Mit der Farbe der Ebene malen
 Panorama	Panorama
 Parent	Übergeordnet
 Part of Nodalia · Creator	Teil von Nodalia · Creator
+Particle attractor	Partikelanzieher
+Particle obstacle	Partikelhindernis
 Particles	Partikel
 Pass (Propagate Up)	Durchreichen (nach oben weitergeben)
 Pass through	Durchlassen
@@ -542,6 +567,7 @@ Perspective	Perspektive
 Phone	Telefon
 Physics	Physik
 Pick a node in the scene or in the view	Wähle einen Knoten in der Szene oder in der Ansicht
+Pieces	Teile
 PinJoint	PinJoint
 Pixels	Pixel
 Plane	Ebene
@@ -554,6 +580,7 @@ Plays	Spielt ab
 Point	Punkt
 Pointing Hand	Zeigende Hand
 Points	Punkte
+Points where it goes	Zeigt in Flugrichtung
 Polite	Höflich
 Polygon	Polygon
 Position	Position
@@ -564,7 +591,11 @@ Project	Projekt
 Project name	Projektname
 Project settings	Projekteinstellungen
 Properties	Eigenschaften
+Pulled by attractors	Von Anziehern bewegt
 Push a rigid body	Einen starren Körper anstoßen
+Push ahead	Schub nach vorn
+Push outwards	Schub nach außen
+Push sideways	Schub zur Seite
 Put a scene in the game	Eine Szene ins Spiel bringen
 Put a tile in a layer	Eine Kachel in eine Ebene setzen
 Put it in the open scene	In die geöffnete Szene einfügen
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Suchen (Ctrl+F)
 Search nodes	Knoten suchen
 Secondary Diagonal Resize	Größenänderung entlang der Nebendiagonale
 Seconds since the game began	Sekunden seit Spielbeginn
+See-through	Durchsichtig
 Segment	Segment
 Segments	Segmente
 Select a node beside the player to key it	Wähle einen Knoten neben dem Player, um einen Schlüssel zu setzen
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Wähle einen Knote
 Self	Selbst
 Send a value to the others, or to one	Einen Wert an die anderen oder an einen senden
 Shadow Atlas	Schattenatlas
+Shadow softness	Weichheit des Schattens
 Shadows	Schatten
 Shadows Only	Nur Schatten
 Shape	Form
@@ -673,8 +706,6 @@ Skip parent	Übergeordneten überspringen
 Sky Only	Nur Himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsam an beiden Enden
-Slowest	Langsamste
-Smallest	Kleinste
 Smart	Intelligent
 Smooth	Glatt
 Smooth curve	Glatte Kurve
@@ -690,6 +721,8 @@ Speed	Geschwindigkeit
 Sphere	Kugel
 Sphere Surface	Kugeloberfläche
 Spin	Drehen
+Spin (°/s)	Drehung (°/s)
+Spin over life	Drehung über die Lebensdauer
 SpotLight3D Cluster	SpotLight3D-Cluster
 Spread	Streuung
 Spring	Feder
@@ -734,6 +767,7 @@ The function {} is written twice	Die Funktion {} ist zweimal geschrieben
 The game's language	Die Sprache des Spiels
 The host is gone	Der Host ist weg
 The layer holds no more tiles	Die Ebene enthält keine Kacheln mehr
+The main scene is outside the project	Die Hauptszene liegt außerhalb des Projekts
 The model's name cannot be used in a project	Der Name des Modells kann nicht in einem Projekt verwendet werden
 The navigation agent arrives	Der Navigationsagent kommt an
 The nodes inside a node	Die Knoten in einem Knoten
@@ -756,6 +790,7 @@ There is no node to paste	Es ist kein Knoten zum Einfügen vorhanden
 This button is pressed	Diese Schaltfläche ist gedrückt
 This button is switched	Diese Schaltfläche ist umgeschaltet
 This folder has more files than are shown	Dieser Ordner enthält mehr Dateien, als angezeigt werden
+This folder has no project with a main scene	Dieser Ordner enthält kein Projekt mit Hauptszene
 This game has joined the host	Dieses Spiel ist dem Host beigetreten
 This node	Dieser Knoten
 This node is in no group	Dieser Knoten ist in keiner Gruppe
@@ -787,13 +822,17 @@ Top radius	Oberer Radius
 Top to Bottom	Von oben nach unten
 Touch button	Touch-Taste
 TouchScreen Only	Nur Touchscreen
+Trail	Spur
+Trail time (s)	Spurdauer (s)
 Trails	Spuren
 Transform	Transformation
 Translations	Übersetzungen
+Transparency	Transparenz
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden
 Turn a node to face a point	Einen Knoten zu einem Punkt drehen
+Turned (°)	Gedreht (°)
 Turns from	Dreht sich von
 Turns to	Dreht sich nach
 Turns with the path	Dreht sich mit dem Pfad
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Verwende Knoten hinzufügen, um dein S
 User Data	Benutzerdaten
 VCenter Wide	Vertikal mittig breit
 Value	Wert
+Vanishes	Verschwindet
 Velocity	Geschwindigkeit
 Version {}	Version {}
 Vertical	Vertikal

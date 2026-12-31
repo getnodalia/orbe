@@ -20,6 +20,7 @@ A body or area comes into this area	Et legeme eller område kommer inn i dette o
 A body or area leaves this area	Et legeme eller område forlater dette området
 A direction from four actions	En retning fra fire handlinger
 A filter, echo or reverb on a bus	Et filter, ekko eller romklang på en buss
+A link of this text is clicked	En lenke i denne teksten klikkes
 A number at random between two	Et tilfeldig tall mellom to
 A scene cannot hold itself	En scene kan ikke inneholde seg selv
 A script can call	Et skript kan kalle
@@ -41,6 +42,7 @@ Add node	Legg til node
 Add property	Legg til egenskap
 Add to group	Legg til i gruppe
 Added {}	Lagt til {}
+Adds light	Legger til lys
 Align	Juster
 Align to Velocity	Juster til fart
 All	Alle
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfa-kantblanding
 Alpha Edge Clip	Alfa-kantklipp
 Alpha Hash	Alfa-hash
+Already running (s)	Kjører allerede (s)
 Always	Alltid
 Always (Slow)	Alltid (langsom)
 Always Show	Vis alltid
@@ -83,6 +86,7 @@ Attenuation	Dempning
 Audio buses	Lydbusser
 Auto	Auto
 Autoloads	Autoloads
+Automatic	Automatisk
 Autoplay	Autospill
 Autostart	Autostart
 Back	Tilbake
@@ -102,6 +106,7 @@ Block	Blokk
 Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
+Born in	Fødes i
 Both	Begge
 Both sides	Begge sider
 Bottom	Bunn
@@ -113,10 +118,13 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marg
 Bottom to Top	Nedenfra og opp
 Bounce	Sprett
+Bounces	Spretter
 Boundary	Grense
 Boundless ground	Grenseløs bakke
 Box	Boks
 Box (Local)	Boks (lokal)
+Braking	Bremsing
+Braking over life	Bremsing gjennom livet
 Busy	Opptatt
 Button Press	Knapp trykket
 Button Release	Knapp sluppet
@@ -165,6 +173,7 @@ Close	Lukk
 Closed	Lukket
 Collision	Kollisjon
 Colour	Farge
+Colour and size	Farge og størrelse
 Colour at the end	Farge til slutt
 Colours at birth	Farger ved fødsel
 Colours over life	Farger gjennom levetiden
@@ -177,6 +186,8 @@ Conform to controller	Tilpass til kontroller
 Connect	Koble til
 Connect…	Koble til…
 Constant Color	Konstant farge
+Contact shadows	Kontaktskygger
+Contact size	Kontaktstørrelse
 Container	Beholder
 Continue	Fortsett
 Convex solid	Konveks solid
@@ -196,10 +207,13 @@ Custom	Egendefinert
 Custom Color	Egendefinert farge
 Custom Sky	Egendefinert himmel
 Cut	Klipp ut
+Cut below	Kutt under
+Cut out	Utskåret
 Cylinder	Sylinder
 Cylinder (Local)	Sylinder (lokal)
 Damping	Dempning
 Dark	Mørk
+Darken corners	Gjør hjørner mørkere
 Dead zone	Dødsone
 Decal Atlas	Dekal-atlas
 Decal Cluster	Dekal-klynge
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (rask)
 FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (rask)
+Fades with distance	Avtar med avstanden
 Far	Langt
-Fastest	Raskest
 Field of view	Synsfelt
 File	Fil
 File System	Filsystem
@@ -334,6 +348,7 @@ Grounded	På bakken
 Group name	Gruppenavn
 Groups	Grupper
 HCenter Wide	Midten bred horisontalt
+Half size	Halv størrelse
 Hears here	Hører herfra
 Height	Høyde
 Height Controls Width	Høyde styrer bredde
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Horisontal endring av størrelse
 Horizontal Split	Horisontal deling
 Host a game that others can join	Vær vert for et spill andre kan bli med i
+Hue turn	Fargetonedreining
 Humanoid	Humanoid
 I-Beam	I-stråle
 Idle	Inaktiv
 Ignore	Ignorer
 Ignore Size	Ignorer størrelse
+Ignores the light	Ignorerer lyset
 Image	Bilde
 Image offset	Bildeforskyvning
 Image tiling	Bildegjentakelse
@@ -362,6 +379,7 @@ InOut	Inn-ut
 Index	Indeks
 Inherit	Arv
 Inherited	Arvet
+Inner radius	Indre radius
 Inputs	Innganger
 Inspector	Inspektør
 Integer	Heltall
@@ -391,11 +409,10 @@ Keyboard shortcuts	Tastatursnarveier
 Kind	Type
 Kinematic	Kinematisk
 Landscape	Liggende
-Largest	Størst
 Last frame	Siste ramme
 Layer	Lag
-Least braking	Minst bremsing
 Leave the network game	Forlat nettverksspillet
+Leaves a trail	Etterlater et spor
 Left	Venstre
 Left Hand	Venstre hånd
 Left Wide	Venstre bred
@@ -408,6 +425,7 @@ Lifetime	Levetid
 Light	Lys
 Light Only	Kun lys
 Light and Sky	Lys og himmel
+Light from the sky	Lys fra himmelen
 Lighting	Belysning
 Limited	Begrenset
 Line	Linje
@@ -451,7 +469,6 @@ Mirrored Repeat	Speil gjentakelse
 Mix	Miks
 Moment (s)	Moment (s)
 More properties	Flere egenskaper
-Most braking	Mest bremsing
 Motion Vectors	Bevegelsesvektorer
 Motor	Motor
 Move	Flytt
@@ -461,7 +478,9 @@ Move a tile layer	Flytt et flislag
 Move to	Flytt til
 Move until something is hit	Flytt til noe treffes
 Moved; {} scenes updated	Flyttet; {} scener oppdatert
+Movement	Bevegelse
 Moves	Flytter
+Moves with the emitter	Flytter seg med kilden
 Multi	Flere
 Multiline	Flerlinje
 Name	Navn
@@ -497,12 +516,14 @@ Offset	Forskyvning
 OmniLight3D Cluster	OmniLight3D-klynge
 On	På
 On Hover	Ved sveving
+On contact	Ved kontakt
 Once	En gang
 Once (Fast)	En gang (rask)
 One	Én
 One shot	Enkeltskudd
 One way	Enveis
 Only the view	Bare visningen
+Opaque	Ugjennomsiktig
 Opaque Pre-Pass	Ugjennomsiktig forpass
 Open	Åpne
 Open Any	Åpne hva som helst
@@ -511,11 +532,13 @@ Open Files	Åpne filer
 Open Folder	Åpne mappe
 Opened {}	{} åpnet
 Orbe scene	Orbe-scene
+Orbit (turns/s)	Bane (omdr./s)
 Oriented	Orientert
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (rask)
 Out	Ut
 OutIn	Ut-inn
+Outer radius	Ytre radius
 Output	Utdata
 Overdraw	Overtegning
 Overlay	Overlegg
@@ -529,6 +552,8 @@ Painting with the layer's colour	Maling med lagets farge
 Panorama	Panorama
 Parent	Forelder
 Part of Nodalia · Creator	Del av Nodalia · Creator
+Particle attractor	Partikkeltiltrekker
+Particle obstacle	Partikkelhindring
 Particles	Partikler
 Pass (Propagate Up)	Pass (spre oppover)
 Pass through	Gå gjennom
@@ -542,6 +567,7 @@ Perspective	Perspektiv
 Phone	Telefon
 Physics	Fysikk
 Pick a node in the scene or in the view	Velg en node i scenen eller i visningen
+Pieces	Biter
 PinJoint	PinJoint
 Pixels	Piksler
 Plane	Plan
@@ -554,6 +580,7 @@ Plays	Spiller
 Point	Punkt
 Pointing Hand	Pekende hånd
 Points	Punkter
+Points where it goes	Peker dit den går
 Polite	Høflig
 Polygon	Polygon
 Position	Posisjon
@@ -564,7 +591,11 @@ Project	Prosjekt
 Project name	Prosjektnavn
 Project settings	Prosjektinnstillinger
 Properties	Egenskaper
+Pulled by attractors	Trekkes av tiltrekkere
 Push a rigid body	Skyv et stivt legeme
+Push ahead	Skyv fremover
+Push outwards	Skyv utover
+Push sideways	Skyv sidelengs
 Put a scene in the game	Legg en scene inn i spillet
 Put a tile in a layer	Legg en flis i et lag
 Put it in the open scene	Legg den i den åpne scenen
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Søk (Ctrl+F)
 Search nodes	Søk etter noder
 Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
 Seconds since the game began	Sekunder siden spillet startet
+See-through	Gjennomsiktig
 Segment	Segment
 Segments	Segmenter
 Select a node beside the player to key it	Velg en node ved siden av spilleren for å sette en nøkkel på den
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Velg en node, sett
 Self	Selv
 Send a value to the others, or to one	Send en verdi til de andre, eller til én
 Shadow Atlas	Skyggeatlas
+Shadow softness	Skyggens mykhet
 Shadows	Skygger
 Shadows Only	Bare skygger
 Shape	Form
@@ -673,8 +706,6 @@ Skip parent	Hopp over forelder
 Sky Only	Bare himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsom i begge ender
-Slowest	Langsomst
-Smallest	Minst
 Smart	Smart
 Smooth	Jevn
 Smooth curve	Jevn kurve
@@ -690,6 +721,8 @@ Speed	Hastighet
 Sphere	Kule
 Sphere Surface	Kuleoverflate
 Spin	Snurr
+Spin (°/s)	Rotasjon (°/s)
+Spin over life	Rotasjon gjennom livet
 SpotLight3D Cluster	SpotLight3D-klynge
 Spread	Spredning
 Spring	Fjær
@@ -734,6 +767,7 @@ The function {} is written twice	Funksjonen {} er skrevet to ganger
 The game's language	Spillets språk
 The host is gone	Verten er borte
 The layer holds no more tiles	Laget kan ikke holde flere fliser
+The main scene is outside the project	Hovedscenen er utenfor prosjektet
 The model's name cannot be used in a project	Modellens navn kan ikke brukes i et prosjekt
 The navigation agent arrives	Navigasjonsagenten ankommer
 The nodes inside a node	Nodene inne i en node
@@ -756,6 +790,7 @@ There is no node to paste	Det finnes ingen node å lime inn
 This button is pressed	Denne knappen er trykket
 This button is switched	Denne knappen er slått
 This folder has more files than are shown	Denne mappen har flere filer enn det som vises
+This folder has no project with a main scene	Denne mappen har ikke noe prosjekt med en hovedscene
 This game has joined the host	Dette spillet har koblet seg til verten
 This node	Denne noden
 This node is in no group	Denne noden er i ingen gruppe
@@ -787,13 +822,17 @@ Top radius	Øvre radius
 Top to Bottom	Topp til bunn
 Touch button	Berøringsknapp
 TouchScreen Only	Bare berøringsskjerm
+Trail	Spor
+Trail time (s)	Sportid (s)
 Trails	Spor
 Transform	Transformer
 Translations	Oversettelser
+Transparency	Gjennomsiktighet
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
 Turn a node to face a point	Vri en node mot et punkt
+Turned (°)	Dreid (°)
 Turns from	Snur fra
 Turns to	Snur til
 Turns with the path	Snur med stien
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Bruk Legg til node for å begynne å b
 User Data	Brukerdata
 VCenter Wide	Midten bred vertikalt
 Value	Verdi
+Vanishes	Forsvinner
 Velocity	Fart
 Version {}	Versjon {}
 Vertical	Vertikal

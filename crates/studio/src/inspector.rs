@@ -9,6 +9,7 @@
 
 use crate::app::Action;
 use crate::curves;
+use crate::emitters;
 use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::physical;
@@ -31,6 +32,13 @@ pub enum Field {
     Int,
     /// A number: dragged by `speed` per pixel, kept inside `min..=max`.
     Float {
+        min: f64,
+        max: f64,
+        speed: f64,
+    },
+    /// Two numbers, the least and the most of what is picked at random; the most is kept in `high`.
+    Span {
+        high: &'static str,
         min: f64,
         max: f64,
         speed: f64,
@@ -139,6 +147,17 @@ pub struct Spec {
     pub default: Variant,
 }
 
+impl Spec {
+    /// The properties it edits.
+    fn keys(&self) -> impl Iterator<Item = &'static str> {
+        let other = match self.field {
+            Field::Span { high, .. } => Some(high),
+            _ => None,
+        };
+        std::iter::once(self.key).chain(other)
+    }
+}
+
 /// A titled group of properties.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Section {
@@ -201,6 +220,7 @@ fn light_section(kind: &str) -> Section {
         Field::Bool,
         Variant::Bool(false),
     ));
+    specs.push(number("shadow_blur", "Shadow softness", 0.0, 4.0, 1.0, 1.0));
     Section {
         title: "Lighting",
         specs,
@@ -297,6 +317,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         });
     }
     out.extend(physical::sections(kind));
+    out.extend(emitters::sections(kind));
     match kind {
         "TouchScreenButton" => out.push(Section {
             title: "Touch button",
@@ -396,199 +417,6 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     "Animations",
                     Field::Runs,
                     Variant::Dict(BTreeMap::new()),
-                ),
-            ],
-        }),
-        orbe_particles::KIND | orbe_particles::GPU_KIND => out.push(Section {
-            title: "Particles",
-            specs: vec![
-                spec("emitting", "Emitting", Field::Bool, Variant::Bool(true)),
-                spec("amount", "Amount", Field::Int, Variant::Int(8)),
-                spec(
-                    "lifetime",
-                    "Lifetime",
-                    between(0.01, 600.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec("one_shot", "Once", Field::Bool, Variant::Bool(false)),
-                spec(
-                    "explosiveness",
-                    "All at once",
-                    between(0.0, 1.0, 0.01),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "direction",
-                    "Direction",
-                    Field::Vec2,
-                    Variant::Vec2(orbe_math::Vec2::new(1.0, 0.0)),
-                ),
-                spec(
-                    "spread",
-                    "Spread",
-                    between(0.0, 180.0, 1.0),
-                    Variant::Float(45.0),
-                ),
-                spec(
-                    "initial_velocity_min",
-                    "Slowest",
-                    between(0.0, 100_000.0, 1.0),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "initial_velocity_max",
-                    "Fastest",
-                    between(0.0, 100_000.0, 1.0),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "damping_min",
-                    "Least braking",
-                    between(0.0, 100_000.0, 1.0),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "damping_max",
-                    "Most braking",
-                    between(0.0, 100_000.0, 1.0),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "scale_amount_min",
-                    "Smallest",
-                    between(0.0, 1000.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec(
-                    "scale_amount_max",
-                    "Largest",
-                    between(0.0, 1000.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec(
-                    "scale_end",
-                    "Size at the end",
-                    between(0.0, 1000.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec(
-                    "color_end",
-                    "Colour at the end",
-                    Field::Color,
-                    Variant::Color(WHITE),
-                ),
-                spec(
-                    "color_ramp",
-                    "Colours over life",
-                    Field::Ramp,
-                    Variant::Array(Vec::new()),
-                ),
-                spec(
-                    "color_initial_ramp",
-                    "Colours at birth",
-                    Field::Ramp,
-                    Variant::Array(Vec::new()),
-                ),
-                spec(
-                    "scale_amount_curve",
-                    "Size over life",
-                    Field::Curve,
-                    Variant::Array(Vec::new()),
-                ),
-                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-            ],
-        }),
-        orbe_particles::KIND_3D | orbe_particles::GPU_KIND_3D => out.push(Section {
-            title: "Particles",
-            specs: vec![
-                spec("emitting", "Emitting", Field::Bool, Variant::Bool(true)),
-                spec("amount", "Amount", Field::Int, Variant::Int(8)),
-                spec(
-                    "lifetime",
-                    "Lifetime",
-                    between(0.01, 600.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec("one_shot", "Once", Field::Bool, Variant::Bool(false)),
-                spec(
-                    "explosiveness",
-                    "All at once",
-                    between(0.0, 1.0, 0.01),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "direction",
-                    "Direction",
-                    Field::Vec3,
-                    Variant::Vec3(orbe_math::Vec3::new(0.0, 1.0, 0.0)),
-                ),
-                spec(
-                    "spread",
-                    "Spread",
-                    between(0.0, 180.0, 1.0),
-                    Variant::Float(45.0),
-                ),
-                spec(
-                    "gravity",
-                    "Gravity",
-                    Field::Vec3,
-                    Variant::Vec3(orbe_math::Vec3::new(0.0, -9.8, 0.0)),
-                ),
-                spec(
-                    "initial_velocity_min",
-                    "Slowest",
-                    between(0.0, 100_000.0, 0.1),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "initial_velocity_max",
-                    "Fastest",
-                    between(0.0, 100_000.0, 0.1),
-                    Variant::Float(0.0),
-                ),
-                spec(
-                    "scale_amount_min",
-                    "Smallest",
-                    between(0.0, 1000.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec(
-                    "scale_amount_max",
-                    "Largest",
-                    between(0.0, 1000.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec(
-                    "scale_end",
-                    "Size at the end",
-                    between(0.0, 1000.0, 0.05),
-                    Variant::Float(1.0),
-                ),
-                spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
-                spec(
-                    "color_end",
-                    "Colour at the end",
-                    Field::Color,
-                    Variant::Color(WHITE),
-                ),
-                spec(
-                    "color_ramp",
-                    "Colours over life",
-                    Field::Ramp,
-                    Variant::Array(Vec::new()),
-                ),
-                spec(
-                    "color_initial_ramp",
-                    "Colours at birth",
-                    Field::Ramp,
-                    Variant::Array(Vec::new()),
-                ),
-                spec(
-                    "scale_amount_curve",
-                    "Size over life",
-                    Field::Curve,
-                    Variant::Array(Vec::new()),
                 ),
             ],
         }),
@@ -895,60 +723,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         "WorldEnvironment" => out.extend(environment_sections()),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
-            out.push(Section {
-                title: "Material",
-                specs: vec![
-                    spec(
-                        "albedo",
-                        "Base colour",
-                        Field::Color,
-                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
-                    ),
-                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-                    spec(
-                        "normal_map",
-                        "Relief map",
-                        Field::Text,
-                        Variant::Str(String::new()),
-                    ),
-                    spec(
-                        "uv_scale",
-                        "Image tiling",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::new(1.0, 1.0)),
-                    ),
-                    spec(
-                        "uv_offset",
-                        "Image offset",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::ZERO),
-                    ),
-                    spec(
-                        "metallic",
-                        "Metallic",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.0),
-                    ),
-                    spec(
-                        "emission",
-                        "Glow",
-                        Field::Color,
-                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
-                    ),
-                    spec(
-                        "emission_energy",
-                        "Glow strength",
-                        between(0.0, 16.0, 0.05),
-                        Variant::Float(1.0),
-                    ),
-                    spec(
-                        "roughness",
-                        "Roughness",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                ],
-            });
+            out.push(material_3d());
         }
         "MeshInstance3D" => {
             out.push(Section {
@@ -961,6 +736,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                             ("cube", "Cube"),
                             ("sphere", "Sphere"),
                             ("plane", "Plane"),
+                            ("quad", "Rectangle"),
                             ("capsule", "Capsule"),
                             ("cylinder", "Cylinder"),
                         ]),
@@ -1024,60 +800,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     ),
                 ],
             });
-            out.push(Section {
-                title: "Material",
-                specs: vec![
-                    spec(
-                        "albedo",
-                        "Base colour",
-                        Field::Color,
-                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
-                    ),
-                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-                    spec(
-                        "normal_map",
-                        "Relief map",
-                        Field::Text,
-                        Variant::Str(String::new()),
-                    ),
-                    spec(
-                        "uv_scale",
-                        "Image tiling",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::new(1.0, 1.0)),
-                    ),
-                    spec(
-                        "uv_offset",
-                        "Image offset",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::ZERO),
-                    ),
-                    spec(
-                        "metallic",
-                        "Metallic",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.0),
-                    ),
-                    spec(
-                        "emission",
-                        "Glow",
-                        Field::Color,
-                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
-                    ),
-                    spec(
-                        "emission_energy",
-                        "Glow strength",
-                        between(0.0, 16.0, 0.05),
-                        Variant::Float(1.0),
-                    ),
-                    spec(
-                        "roughness",
-                        "Roughness",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                ],
-            });
+            out.push(material_3d());
         }
         "Camera3D" => out.push(Section {
             title: "Camera",
@@ -1218,7 +941,8 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             )],
         });
     }
-    if root && flat {
+    // An emitter's `gravity` is what pulls its particles.
+    if root && flat && !orbe_particles::is_2d(kind) {
         out.push(Section {
             title: "Scene settings",
             specs: vec![spec(
@@ -1233,7 +957,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
 }
 
 /// What a `WorldEnvironment` says of its sky, light and fog.
-fn environment_sections() -> [Section; 4] {
+fn environment_sections() -> [Section; 5] {
     let tint = |key, title, r, g, b| {
         spec(
             key,
@@ -1244,6 +968,24 @@ fn environment_sections() -> [Section; 4] {
     };
     let flag = |key, title| spec(key, title, Field::Bool, Variant::Bool(false));
     [
+        Section {
+            title: "Contact shadows",
+            specs: vec![
+                flag("ssao_enabled", "Darken corners"),
+                spec(
+                    "ssao_radius",
+                    "Reach",
+                    between(0.01, 16.0, 0.01),
+                    Variant::Float(1.0),
+                ),
+                spec(
+                    "ssao_intensity",
+                    "Strength",
+                    between(0.0, 16.0, 0.05),
+                    Variant::Float(2.0),
+                ),
+            ],
+        },
         Section {
             title: "Sky",
             specs: vec![
@@ -1263,6 +1005,12 @@ fn environment_sections() -> [Section; 4] {
         Section {
             title: "Lighting",
             specs: vec![
+                spec(
+                    "ambient_light_sky_contribution",
+                    "Light from the sky",
+                    between(0.0, 1.0, 0.01),
+                    Variant::Float(1.0),
+                ),
                 tint("ambient_light_color", "Ambient light", 0.1, 0.1, 0.1),
                 spec(
                     "ambient_light_energy",
@@ -1335,6 +1083,103 @@ fn is_layer_set(name: &str) -> bool {
         || (name.ends_with("_mask") && name != "button_mask")
 }
 
+/// How a surface goes over what is behind it.
+pub(crate) fn alpha_mode() -> Spec {
+    spec(
+        "alpha_mode",
+        "Transparency",
+        Field::Pick(&[
+            ("auto", "Automatic"),
+            ("opaque", "Opaque"),
+            ("cut", "Cut out"),
+            ("mix", "See-through"),
+            ("add", "Adds light"),
+        ]),
+        Variant::Str("auto".into()),
+    )
+}
+
+pub(crate) fn alpha_cutoff() -> Spec {
+    spec(
+        "alpha_cutoff",
+        "Cut below",
+        between(0.0, 1.0, 0.01),
+        Variant::Float(0.5),
+    )
+}
+
+/// The surface of a shape in space.
+fn material_3d() -> Section {
+    Section {
+        title: "Material",
+        specs: vec![
+            spec(
+                "albedo",
+                "Base colour",
+                Field::Color,
+                Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
+            ),
+            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            alpha_mode(),
+            alpha_cutoff(),
+            spec(
+                "normal_map",
+                "Relief map",
+                Field::Text,
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "uv_scale",
+                "Image tiling",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(1.0, 1.0)),
+            ),
+            spec(
+                "uv_offset",
+                "Image offset",
+                Field::Vec2,
+                Variant::Vec2(Vec2::ZERO),
+            ),
+            spec(
+                "metallic",
+                "Metallic",
+                between(0.0, 1.0, 0.01),
+                Variant::Float(0.0),
+            ),
+            spec(
+                "emission",
+                "Glow",
+                Field::Color,
+                Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+            ),
+            spec(
+                "emission_energy",
+                "Glow strength",
+                between(0.0, 16.0, 0.05),
+                Variant::Float(1.0),
+            ),
+            spec(
+                "roughness",
+                "Roughness",
+                between(0.0, 1.0, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "unlit",
+                "Ignores the light",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec(
+                "double_sided",
+                "Both sides",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+        ],
+    }
+}
+
 fn light_2d_section(kind: &str) -> Section {
     let mut specs = vec![
         spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
@@ -1379,7 +1224,7 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
     use orbe_classes::PropKind;
     let taken: Vec<&str> = sections(kind, root)
         .iter()
-        .flat_map(|s| s.specs.iter().map(|p| p.key))
+        .flat_map(|s| s.specs.iter().flat_map(Spec::keys))
         .collect();
     let mut seen: Vec<&str> = taken.clone();
     if taken.contains(&"shadow_enabled") {
@@ -1442,7 +1287,7 @@ pub fn known(kind: &str, root: bool) -> Vec<&'static str> {
     sections(kind, root)
         .iter()
         .chain(generic_sections(kind, root).iter())
-        .flat_map(|s| s.specs.iter().map(|p| p.key))
+        .flat_map(|s| s.specs.iter().flat_map(Spec::keys))
         .collect()
 }
 
@@ -1476,7 +1321,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
     let fits = match field {
         Field::Bool => matches!(value, Variant::Bool(_)),
         Field::Int | Field::Enum(_) => matches!(value, Variant::Int(_)),
-        Field::Float { .. } | Field::Angle => number(value).is_some(),
+        Field::Float { .. } | Field::Span { .. } | Field::Angle => number(value).is_some(),
         Field::Vec2 => pair(value).is_some(),
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
@@ -1498,7 +1343,7 @@ fn shown(field: Field, value: &Variant, default: &Variant) -> Variant {
 /// What a drag changed: the new stored value, or nothing.
 type Edit = Option<Variant>;
 
-const LABEL_WIDTH: f32 = 96.0;
+const LABEL_WIDTH: f32 = 106.0;
 const ROW_HEIGHT: f32 = 28.0;
 const FIELD_HEIGHT: f32 = 26.0;
 const RESET_WIDTH: f32 = 22.0;
@@ -1544,7 +1389,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (
             "MeshInstance3D",
             "size" | "albedo" | "texture" | "normal_map" | "uv_scale" | "uv_offset" | "metallic"
-            | "roughness" | "emission" | "emission_energy",
+            | "roughness" | "emission" | "emission_energy" | "alpha_mode" | "alpha_cutoff"
+            | "unlit" | "double_sided",
         ) if is_model_path(&text("mesh")) => false,
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
@@ -1559,6 +1405,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
         ),
+        (_, "alpha_cutoff") => text("alpha_mode") == "cut",
         ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
         (
             "MeshInstance3D",
@@ -1572,7 +1419,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         }
         ("MeshInstance3D", "height") => matches!(text("mesh").as_str(), "capsule" | "cylinder"),
         ("MeshInstance3D", "top_radius") => text("mesh") == "cylinder",
-        _ => physical::relevant(key, tree, h),
+        _ => emitters::relevant(kind, key, tree, h) && physical::relevant(key, tree, h),
     }
 }
 
@@ -1636,7 +1483,7 @@ fn property(
     let p = &look.palette;
     let current = tree.property(h, spec.key);
     // A value a held scene brings is shown, and is not one this scene set.
-    let set = own.property(h, spec.key).is_some();
+    let set = spec.keys().any(|key| own.property(h, key).is_some());
     let value = shown(spec.field, current.unwrap_or(&spec.default), &spec.default);
     let lines = match spec.field {
         Field::Rect => 2.0,
@@ -1701,7 +1548,53 @@ fn property(
         ),
     );
     let id = salt.with(spec.key);
-    let (edit, ended) = if spec.field == Field::Body {
+    let (edit, ended) = if let Field::Span {
+        high,
+        min,
+        max,
+        speed,
+    } = spec.field
+    {
+        let least = number(&value).unwrap_or(0.0);
+        let most = tree.property(h, high).and_then(number);
+        let was = [least, most.or(number(&spec.default)).unwrap_or(0.0)];
+        let mut now = was;
+        let each = (field.width() - 6.0) / 2.0;
+        let mut ended = false;
+        for (i, n) in now.iter_mut().enumerate() {
+            let left = field.left() + (each + 6.0) * i as f32;
+            let cell = Rect::from_min_size(pos2(left, field.top()), vec2(each, field.height()));
+            let (_, e) = drag(
+                &mut aside(ui, if i == 0 { "least" } else { "most" }),
+                look,
+                n,
+                speed,
+                (min, max),
+                cell,
+                None,
+                set,
+                "",
+                false,
+            );
+            ended |= e;
+        }
+        let mut change = |key: &str, n: f64| {
+            actions.push(Action::SetValue(key.to_string(), Variant::Float(n)));
+        };
+        // Either end takes the other along when it goes past it.
+        if now[0] != was[0] {
+            change(spec.key, now[0]);
+            if now[0] > now[1] {
+                change(high, now[0]);
+            }
+        } else if now[1] != was[1] {
+            change(high, now[1]);
+            if now[1] < now[0] {
+                change(spec.key, now[1]);
+            }
+        }
+        (None, ended)
+    } else if spec.field == Field::Body {
         let bodies = physical::bodies(tree, h);
         let named = match &value {
             Variant::Str(path) => path.as_str(),
@@ -1743,7 +1636,8 @@ fn property(
             ink,
         );
         if response.on_hover_text(tr("Reset")).clicked() {
-            actions.push(Action::RemoveProperty(spec.key.to_string()));
+            let all = spec.keys().filter(|key| own.property(h, key).is_some());
+            actions.extend(all.map(|key| Action::RemoveProperty(key.to_string())));
         }
     }
     if let Some(v) = edit {
@@ -1898,7 +1792,7 @@ fn editor(
             )
         }
         // Drawn by `property`, which knows the scene and the model.
-        Field::Body | Field::Clip => (None, false),
+        Field::Body | Field::Clip | Field::Span { .. } => (None, false),
         Field::List(item) => match value {
             Variant::Array(items) => list(ui, look, item, items, set, rect, id),
             _ => (None, false),
@@ -2811,7 +2705,7 @@ mod tests {
                                 matches!(s.default, Variant::Int(_))
                             }
                             Field::Int | Field::Enum(_) => matches!(s.default, Variant::Int(_)),
-                            Field::Float { .. } | Field::Angle => {
+                            Field::Float { .. } | Field::Span { .. } | Field::Angle => {
                                 matches!(s.default, Variant::Float(_))
                             }
                             Field::Vec2 => matches!(s.default, Variant::Vec2(_)),
@@ -2890,7 +2784,7 @@ mod tests {
                         Field::Rect => s.default.as_rect().is_some(),
                         Field::Bool => matches!(s.default, Variant::Bool(_)),
                         Field::Int | Field::Enum(_) => matches!(s.default, Variant::Int(_)),
-                        Field::Float { .. } | Field::Angle => {
+                        Field::Float { .. } | Field::Span { .. } | Field::Angle => {
                             matches!(s.default, Variant::Float(_))
                         }
                         Field::Vec2 => matches!(s.default, Variant::Vec2(_)),

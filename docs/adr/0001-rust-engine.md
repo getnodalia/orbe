@@ -28,8 +28,16 @@ Rules for the Rust engine:
 - The editor UI is egui with `nodalia-theme`; NDL's rules (window controls, hamburger menu, no
   decorative gradients) apply unchanged.
 - Everything is a command, and programmatic calls never open dialogs.
-- Orbe's own formats are the destination: `.orbe` scenes and `project.orbe` projects. Scenes and
+- Orbe's own formats are the destination: `.orb` scenes and `project.orb` projects (`.orbe` and
+  `project.orbe` from earlier versions still open). Scenes and
   resources made for the upstream engine are read by the importer (`orbe-import`) into them.
+
+## Amendment (2026-12-30, decided by the project lead)
+
+The next version of Orbe ships only the Rust engine and editor. The C++ tree was removed without
+waiting for parity (R9); `docs/parity.md` lists what is missing. It remains in git history (last
+commit of `main` that carries it: `885c0e56`). Where this record speaks of the two living side by
+side, this amendment replaces it.
 
 ## Phases
 

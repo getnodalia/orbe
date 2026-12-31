@@ -20,6 +20,7 @@ A body or area comes into this area	Ciało lub obszar wchodzi do tego obszaru
 A body or area leaves this area	Ciało lub obszar opuszcza ten obszar
 A direction from four actions	Kierunek z czterech akcji
 A filter, echo or reverb on a bus	Filtr, echo lub pogłos na szynie
+A link of this text is clicked	Kliknięto odnośnik w tym tekście
 A number at random between two	Losowa liczba między dwiema
 A scene cannot hold itself	Scena nie może zawierać samej siebie
 A script can call	Skrypt może wywołać
@@ -41,6 +42,7 @@ Add node	Dodaj węzeł
 Add property	Dodaj właściwość
 Add to group	Dodaj do grupy
 Added {}	Dodano {}
+Adds light	Dodaje światło
 Align	Wyrównaj
 Align to Velocity	Wyrównaj do prędkości
 All	Wszystkie
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Mieszanie krawędzi alfa
 Alpha Edge Clip	Przycinanie krawędzi alfa
 Alpha Hash	Skrót alfa
+Already running (s)	Już działa (s)
 Always	Zawsze
 Always (Slow)	Zawsze (wolno)
 Always Show	Zawsze pokazuj
@@ -83,6 +86,7 @@ Attenuation	Tłumienie
 Audio buses	Szyny audio
 Auto	Auto
 Autoloads	Autoloady
+Automatic	Automatycznie
 Autoplay	Autoodtwarzanie
 Autostart	Autostart
 Back	Wstecz
@@ -102,6 +106,7 @@ Block	Blok
 Blue	Niebieski
 Body A	Ciało A
 Body B	Ciało B
+Born in	Powstają w
 Both	Oba
 Both sides	Obie strony
 Bottom	Dół
@@ -113,10 +118,13 @@ Bottom edge	Dolna krawędź
 Bottom margin	Dolny margines
 Bottom to Top	Od dołu do góry
 Bounce	Odbicie
+Bounces	Odbija się
 Boundary	Granica
 Boundless ground	Nieskończone podłoże
 Box	Pudełko
 Box (Local)	Pudełko (lokalnie)
+Braking	Hamowanie
+Braking over life	Hamowanie w czasie życia
 Busy	Zajęty
 Button Press	Naciśnięcie przycisku
 Button Release	Zwolnienie przycisku
@@ -165,6 +173,7 @@ Close	Zamknij
 Closed	Zamknięty
 Collision	Kolizja
 Colour	Kolor
+Colour and size	Kolor i rozmiar
 Colour at the end	Kolor na końcu
 Colours at birth	Kolory przy narodzinach
 Colours over life	Kolory w trakcie życia
@@ -177,6 +186,8 @@ Conform to controller	Dopasuj do kontrolera
 Connect	Połącz
 Connect…	Połącz…
 Constant Color	Stały kolor
+Contact shadows	Cienie kontaktowe
+Contact size	Rozmiar styku
 Container	Kontener
 Continue	Kontynuuj
 Convex solid	Wypukła bryła
@@ -196,10 +207,13 @@ Custom	Niestandardowy
 Custom Color	Niestandardowy kolor
 Custom Sky	Niestandardowe niebo
 Cut	Wytnij
+Cut below	Wytnij poniżej
+Cut out	Wycięte
 Cylinder	Walec
 Cylinder (Local)	Walec (lokalnie)
 Damping	Tłumienie
 Dark	Ciemny
+Darken corners	Przyciemnij narożniki
 Dead zone	Martwa strefa
 Decal Atlas	Atlas naklejek
 Decal Cluster	Klaster naklejek
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (szybki)
 FSR 2.2 (Slow)	FSR 2.2 (wolny)
 FXAA (Fast)	FXAA (szybki)
+Fades with distance	Słabnie z odległością
 Far	Daleko
-Fastest	Najszybszy
 Field of view	Pole widzenia
 File	Plik
 File System	System plików
@@ -334,6 +348,7 @@ Grounded	Na ziemi
 Group name	Nazwa grupy
 Groups	Grupy
 HCenter Wide	Środek szeroki poziomo
+Half size	Połowa rozmiaru
 Hears here	Słyszy stąd
 Height	Wysokość
 Height Controls Width	Wysokość steruje szerokością
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Zmiana rozmiaru w poziomie
 Horizontal Split	Podział poziomy
 Host a game that others can join	Załóż grę, do której inni mogą dołączyć
+Hue turn	Obrót barwy
 Humanoid	Humanoidalny
 I-Beam	Kursor tekstowy
 Idle	Bezczynny
 Ignore	Ignoruj
 Ignore Size	Ignoruj rozmiar
+Ignores the light	Ignoruje światło
 Image	Obraz
 Image offset	Przesunięcie obrazu
 Image tiling	Powtarzanie obrazu
@@ -362,6 +379,7 @@ InOut	Wejście-wyjście
 Index	Indeks
 Inherit	Dziedzicz
 Inherited	Odziedziczony
+Inner radius	Promień wewnętrzny
 Inputs	Wejścia
 Inspector	Inspektor
 Integer	Liczba całkowita
@@ -391,11 +409,10 @@ Keyboard shortcuts	Skróty klawiaturowe
 Kind	Rodzaj
 Kinematic	Kinematyczny
 Landscape	Pozioma
-Largest	Największy
 Last frame	Ostatnia klatka
 Layer	Warstwa
-Least braking	Najmniejsze hamowanie
 Leave the network game	Opuść grę sieciową
+Leaves a trail	Zostawia smugę
 Left	Lewy
 Left Hand	Lewa ręka
 Left Wide	Lewy szeroki
@@ -408,6 +425,7 @@ Lifetime	Czas życia
 Light	Światło
 Light Only	Tylko światło
 Light and Sky	Światło i niebo
+Light from the sky	Światło z nieba
 Lighting	Oświetlenie
 Limited	Ograniczony
 Line	Linia
@@ -451,7 +469,6 @@ Mirrored Repeat	Lustrzane powtarzanie
 Mix	Mieszanie
 Moment (s)	Moment (s)
 More properties	Więcej właściwości
-Most braking	Największe hamowanie
 Motion Vectors	Wektory ruchu
 Motor	Silnik
 Move	Przesuń
@@ -461,7 +478,9 @@ Move a tile layer	Przesuń warstwę kafelków
 Move to	Przesuń do
 Move until something is hit	Przesuwaj, aż coś zostanie trafione
 Moved; {} scenes updated	Przeniesiono; zaktualizowano sceny: {}
+Movement	Ruch
 Moves	Przesuwa
+Moves with the emitter	Poruszają się z emiterem
 Multi	Wiele
 Multiline	Wieloliniowe
 Name	Nazwa
@@ -497,12 +516,14 @@ Offset	Przesunięcie
 OmniLight3D Cluster	Klaster OmniLight3D
 On	Włączony
 On Hover	Po najechaniu
+On contact	Przy zetknięciu
 Once	Raz
 Once (Fast)	Raz (szybki)
 One	Jeden
 One shot	Jednorazowo
 One way	Jednokierunkowy
 Only the view	Tylko widok
+Opaque	Kryjące
 Opaque Pre-Pass	Nieprzezroczyste przejście wstępne
 Open	Otwórz
 Open Any	Otwórz dowolny
@@ -511,11 +532,13 @@ Open Files	Otwórz pliki
 Open Folder	Otwórz folder
 Opened {}	Otwarto {}
 Orbe scene	Scena Orbe
+Orbit (turns/s)	Orbita (obroty/s)
 Oriented	Zorientowany
 Orthogonal	Ortogonalny
 Orthogonal (Fast)	Ortogonalny (szybki)
 Out	Wyjście
 OutIn	Wyjście-wejście
+Outer radius	Promień zewnętrzny
 Output	Wyjście
 Overdraw	Nadmierne rysowanie
 Overlay	Nakładka
@@ -529,6 +552,8 @@ Painting with the layer's colour	Malowanie kolorem warstwy
 Panorama	Panorama
 Parent	Rodzic
 Part of Nodalia · Creator	Część Nodalia · Creator
+Particle attractor	Atraktor cząstek
+Particle obstacle	Przeszkoda dla cząstek
 Particles	Cząsteczki
 Pass (Propagate Up)	Przejście (propaguj w górę)
 Pass through	Przenikaj
@@ -542,6 +567,7 @@ Perspective	Perspektywa
 Phone	Telefon
 Physics	Fizyka
 Pick a node in the scene or in the view	Wybierz węzeł w scenie lub w widoku
+Pieces	Części
 PinJoint	PinJoint
 Pixels	Piksele
 Plane	Płaszczyzna
@@ -554,6 +580,7 @@ Plays	Odtwarza
 Point	Punkt
 Pointing Hand	Dłoń wskazująca
 Points	Punkty
+Points where it goes	Wskazuje, dokąd leci
 Polite	Uprzejmy
 Polygon	Wielokąt
 Position	Pozycja
@@ -564,7 +591,11 @@ Project	Projekt
 Project name	Nazwa projektu
 Project settings	Ustawienia projektu
 Properties	Właściwości
+Pulled by attractors	Przyciągane przez atraktory
 Push a rigid body	Pchnij ciało sztywne
+Push ahead	Pchnięcie do przodu
+Push outwards	Pchnięcie na zewnątrz
+Push sideways	Pchnięcie w bok
 Put a scene in the game	Umieść scenę w grze
 Put a tile in a layer	Umieść kafelek w warstwie
 Put it in the open scene	Umieść w otwartej scenie
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Szukaj (Ctrl+F)
 Search nodes	Szukaj węzłów
 Secondary Diagonal Resize	Zmiana rozmiaru przekątnej pobocznej
 Seconds since the game began	Sekundy od rozpoczęcia gry
+See-through	Prześwitujące
 Segment	Segment
 Segments	Segmenty
 Select a node beside the player to key it	Zaznacz węzeł obok odtwarzacza, aby dodać mu klucz
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Zaznacz węzeł, u
 Self	Samego siebie
 Send a value to the others, or to one	Wyślij wartość do pozostałych lub do jednego
 Shadow Atlas	Atlas cieni
+Shadow softness	Miękkość cienia
 Shadows	Cienie
 Shadows Only	Tylko cienie
 Shape	Kształt
@@ -673,8 +706,6 @@ Skip parent	Pomiń rodzica
 Sky Only	Tylko niebo
 SliderJoint	SliderJoint
 Slow at both ends	Wolno na obu końcach
-Slowest	Najwolniej
-Smallest	Najmniejszy
 Smart	Inteligentny
 Smooth	Gładki
 Smooth curve	Gładka krzywa
@@ -690,6 +721,8 @@ Speed	Prędkość
 Sphere	Kula
 Sphere Surface	Powierzchnia kuli
 Spin	Obrót wokół osi
+Spin (°/s)	Wirowanie (°/s)
+Spin over life	Wirowanie w czasie życia
 SpotLight3D Cluster	Klaster SpotLight3D
 Spread	Rozproszenie
 Spring	Sprężyna
@@ -734,6 +767,7 @@ The function {} is written twice	Funkcja {} jest zapisana dwa razy
 The game's language	Język gry
 The host is gone	Gospodarza już nie ma
 The layer holds no more tiles	Warstwa nie mieści już kafelków
+The main scene is outside the project	Scena główna jest poza projektem
 The model's name cannot be used in a project	Nazwy modelu nie można użyć w projekcie
 The navigation agent arrives	Agent nawigacji dociera
 The nodes inside a node	Węzły wewnątrz węzła
@@ -756,6 +790,7 @@ There is no node to paste	Brak węzła do wklejenia
 This button is pressed	Ten przycisk jest wciśnięty
 This button is switched	Ten przycisk jest przełączony
 This folder has more files than are shown	Ten folder ma więcej plików, niż jest pokazanych
+This folder has no project with a main scene	Ten folder nie zawiera projektu ze sceną główną
 This game has joined the host	Ta gra dołączyła do gospodarza
 This node	Ten węzeł
 This node is in no group	Ten węzeł nie należy do żadnej grupy
@@ -787,13 +822,17 @@ Top radius	Górny promień
 Top to Bottom	Od góry do dołu
 Touch button	Przycisk dotykowy
 TouchScreen Only	Tylko ekran dotykowy
+Trail	Smuga
+Trail time (s)	Czas smugi (s)
 Trails	Ślady
 Transform	Transformacja
 Translations	Tłumaczenia
+Transparency	Przezroczystość
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa
 Turn a node to face a point	Obraca węzeł w stronę punktu
+Turned (°)	Obrót (°)
 Turns from	Obraca się od
 Turns to	Obraca się do
 Turns with the path	Obraca się wraz ze ścieżką
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Użyj opcji Dodaj węzeł, aby zaczą�
 User Data	Dane użytkownika
 VCenter Wide	Środek szeroki pionowo
 Value	Wartość
+Vanishes	Znika
 Velocity	Prędkość
 Version {}	Wersja {}
 Vertical	Pionowy

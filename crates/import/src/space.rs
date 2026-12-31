@@ -4,6 +4,7 @@
 
 use crate::bodies::{number, used, Resources, Values};
 use crate::import::SubResource;
+use crate::ramps;
 use orbe_core::Variant;
 use orbe_math::{Quat, Vec2, Vec3};
 use orbe_scene::Node;
@@ -49,15 +50,23 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
             let flat = node.kind() == "GPUParticles2D";
             if let Some(m) = resource("process_material") {
                 if m.kind == "ParticleProcessMaterial" {
-                    set.extend(particle_values(m, flat));
+                    set.extend(particle_values(m, flat, resources));
                     gone.push("process_material");
                 }
             }
-            if let Some(mesh) = resource("draw_pass_1") {
-                set.extend(mesh_values(mesh));
+            if !flat {
+                set.extend(particle_look(
+                    resource("draw_pass_1"),
+                    resource("material_override"),
+                    resources,
+                ));
             }
         }
-        "CPUParticles3D" => set.extend(resource("mesh").map(mesh_values).unwrap_or_default()),
+        "CPUParticles3D" => set.extend(particle_look(
+            resource("mesh"),
+            resource("material_override"),
+            resources,
+        )),
         "WorldEnvironment" => {
             if let Some(environment) = resource("environment") {
                 set.extend(environment_values(environment, resources));
@@ -78,9 +87,46 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
     (set, gone)
 }
 
+/// The mesh of a 3D emitter's particles and the material on it, which is that of the node or that
+/// of the mesh.
+fn particle_look(
+    mesh: Option<&SubResource>,
+    over: Option<&SubResource>,
+    resources: &Resources,
+) -> Values {
+    let mut set = mesh.map(mesh_values).unwrap_or_default();
+    let of_mesh = mesh.and_then(|m| used(m.properties.get("material")?, resources));
+    let material = over.or(of_mesh);
+    set.extend(material.map(material_values).unwrap_or_default());
+    let number_of = |key: &str| {
+        material
+            .and_then(|m| number(m.properties.get(key)?))
+            .unwrap_or(0.0) as i64
+    };
+    // Which way it turns: 1 to the camera, 2 upright, 3 to the camera as particles do.
+    let turns = match number_of("billboard_mode") {
+        1 | 3 => 1,
+        2 => 2,
+        _ => 0,
+    };
+    set.push(("billboard", Variant::Int(turns)));
+    if !set.iter().any(|(key, _)| *key == "unlit") {
+        set.push(("unlit", Variant::Bool(false)));
+    }
+    for (from, to) in [
+        ("particles_anim_h_frames", "hframes"),
+        ("particles_anim_v_frames", "vframes"),
+    ] {
+        if number_of(from) > 1 {
+            set.push((to, Variant::Int(number_of(from))));
+        }
+    }
+    set
+}
+
 /// What a `ParticleProcessMaterial` says, as the settings of the emitter that uses it. It keeps
 /// directions in three dimensions and pulls up to down, also for a 2D emitter.
-fn particle_values(material: &SubResource, flat: bool) -> Values {
+fn particle_values(material: &SubResource, flat: bool, resources: &Resources) -> Values {
     let vector = |key: &str, default: Vec3| match material.properties.get(key) {
         Some(Variant::Vec3(v)) => *v,
         _ => default,
@@ -124,6 +170,37 @@ fn particle_values(material: &SubResource, flat: bool) -> Values {
             Variant::Color(orbe_math::Color::new(1.0, 1.0, 1.0, 1.0)),
         ),
     ];
+    for key in [
+        "linear_accel_min",
+        "linear_accel_max",
+        "radial_accel_min",
+        "radial_accel_max",
+        "tangential_accel_min",
+        "tangential_accel_max",
+        "orbit_velocity_min",
+        "orbit_velocity_max",
+        "hue_variation_min",
+        "hue_variation_max",
+        "collision_mode",
+        "collision_friction",
+        "collision_bounce",
+        "attractor_interaction_enabled",
+        "particle_flag_align_y",
+        "emission_ring_axis",
+        "emission_ring_height",
+        "lifetime_randomness",
+    ] {
+        set.extend(material.properties.get(key).map(|v| (key, v.clone())));
+    }
+    set.extend(ramps::KEYS.into_iter().filter_map(|key| {
+        let from = if key == "scale_amount_curve" {
+            "scale_curve"
+        } else {
+            key
+        };
+        let resource = used(material.properties.get(from)?, resources)?;
+        Some((key, ramps::read(resource, resources)?))
+    }));
     let extents = vector("emission_box_extents", Vec3::ONE);
     set.push(if flat {
         ("emission_rect_extents", in_place(extents))
@@ -174,10 +251,25 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
         }
         _ => {}
     }
-    set.extend(colour(environment, "ambient_light_color").map(|c| ("ambient_light_color", c)));
+    // A light of one colour, or none, takes nothing from the sky.
+    let (share, ambient) = match number_of("ambient_light_source").map(|m| m as i64) {
+        Some(1) => (
+            Some(0.0),
+            Some(Variant::Color(orbe_math::Color::new(0.0, 0.0, 0.0, 1.0))),
+        ),
+        Some(2) => (Some(0.0), colour(environment, "ambient_light_color")),
+        _ => (
+            number_of("ambient_light_sky_contribution"),
+            colour(environment, "ambient_light_color"),
+        ),
+    };
+    set.extend(share.map(|n| ("ambient_light_sky_contribution", Variant::Float(n))));
+    set.extend(ambient.map(|c| ("ambient_light_color", c)));
     set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
     for key in [
         "ambient_light_energy",
+        "ssao_radius",
+        "ssao_intensity",
         "fog_density",
         "tonemap_exposure",
         "glow_intensity",
@@ -188,7 +280,7 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
         set.push(("tonemap_mode", mode.clone()));
     }
-    for key in ["fog_enabled", "glow_enabled"] {
+    for key in ["fog_enabled", "glow_enabled", "ssao_enabled"] {
         if let Some(Variant::Bool(on)) = properties.get(key) {
             set.push((key, Variant::Bool(*on)));
         }
@@ -339,6 +431,16 @@ fn mesh_values(mesh: &SubResource) -> Values {
             ("size", or(mesh, "size", Variant::Vec3(Vec3::ONE))),
         ],
         "SphereMesh" => vec![named("sphere"), ("radius", of("radius", 0.5))],
+        "QuadMesh" => {
+            let size = match mesh.properties.get("size") {
+                Some(Variant::Vec2(s)) => *s,
+                _ => Vec2::new(1.0, 1.0),
+            };
+            vec![
+                named("quad"),
+                ("size", Variant::Vec3(Vec3::new(size.x, size.y, 1.0))),
+            ]
+        }
         "PlaneMesh" => {
             let size = match mesh.properties.get("size") {
                 Some(Variant::Vec2(s)) => *s,
@@ -380,6 +482,39 @@ fn material_values(material: &SubResource) -> Values {
         ("metallic", or(material, "metallic", Variant::Float(0.0))),
         ("roughness", or(material, "roughness", Variant::Float(1.0))),
     ];
+    let choice = |key: &str| {
+        let read = material.properties.get(key).and_then(number);
+        read.map_or(0, |n| n as i64)
+    };
+    // Whether it is seen through: 1 by its alpha, 2 cut, 3 and 4 in between, which blending is.
+    let through = choice("transparency");
+    if choice("blend_mode") == 1 {
+        values.push(("alpha_mode", text("add")));
+    } else if through == 2 {
+        values.push(("alpha_mode", text("cut")));
+        values.push((
+            "alpha_cutoff",
+            or(material, "alpha_scissor_threshold", Variant::Float(0.5)),
+        ));
+    } else if through > 0 {
+        values.push(("alpha_mode", text("mix")));
+    } else if albedo.a < 1.0 || material.properties.contains_key("albedo_texture") {
+        values.push(("alpha_mode", text("opaque")));
+    }
+    if material.properties.get("shading_mode").and_then(number) == Some(0.0) {
+        values.push(("unlit", Variant::Bool(true)));
+    }
+    if choice("cull_mode") == 2 {
+        values.push(("double_sided", Variant::Bool(true)));
+    }
+    if material.properties.get("emission_enabled") == Some(&Variant::Bool(true)) {
+        if let Some(Variant::Color(c)) = material.properties.get("emission") {
+            values.push(("emission", Variant::Color(c.to_linear())));
+        }
+        if let Some(energy) = material.properties.get("emission_energy_multiplier") {
+            values.push(("emission_energy", energy.clone()));
+        }
+    }
     // The first two of its three numbers tile and move the pictures.
     for (from, to) in [("uv1_scale", "uv_scale"), ("uv1_offset", "uv_offset")] {
         if let Some(Variant::Vec3(v)) = material.properties.get(from) {
@@ -626,6 +761,10 @@ mod tests {
              sky = SubResource(\"s\")\n\
              fog_enabled = true\n\
              fog_density = 0.05\n\
+             ambient_light_source = 1\n\
+             ambient_light_color = Color(1, 1, 1, 1)\n\
+             ssao_enabled = true\n\
+             ssao_radius = 0.5\n\
              [node name=\"Root\" type=\"Node3D\"]\n\
              [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
              environment = SubResource(\"e\")\n",
@@ -641,6 +780,17 @@ mod tests {
             Some(Variant::Color(Color::new(0.0, 1.0, 0.0, 1.0)))
         );
         assert_eq!(got(&t, "World", "fog_density"), Some(Variant::Float(0.05)));
+        assert_eq!(got(&t, "World", "ssao_enabled"), Some(Variant::Bool(true)));
+        assert_eq!(got(&t, "World", "ssao_radius"), Some(Variant::Float(0.5)));
+        // Its light from all around is switched off, whatever colour is left written.
+        assert_eq!(
+            colour("ambient_light_color"),
+            Some(Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)))
+        );
+        assert_eq!(
+            got(&t, "World", "ambient_light_sky_contribution"),
+            Some(Variant::Float(0.0))
+        );
     }
 
     #[test]
@@ -663,9 +813,52 @@ mod tests {
     }
 
     #[test]
+    fn a_see_through_material_and_the_look_of_particles_come_along() {
+        let t = scene(
+            "[ext_resource type=\"Texture2D\" path=\"res://puff.png\" id=\"1\"]\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"smoke\"]\ntransparency = 1\n\
+             shading_mode = 0\nbillboard_mode = 3\nparticles_anim_h_frames = 4\n\
+             particles_anim_v_frames = 2\nalbedo_texture = ExtResource(\"1\")\n\
+             [sub_resource type=\"QuadMesh\" id=\"q\"]\nmaterial = SubResource(\"smoke\")\n\
+             size = Vector2(0.5, 0.25)\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"leaf\"]\ntransparency = 2\n\
+             alpha_scissor_threshold = 0.3\ncull_mode = 2\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"ray\"]\nblend_mode = 1\n\
+             [sub_resource type=\"BoxMesh\" id=\"b\"]\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Smoke\" type=\"GPUParticles3D\" parent=\".\"]\n\
+             draw_pass_1 = SubResource(\"q\")\n\
+             [node name=\"Leaf\" type=\"MeshInstance3D\" parent=\".\"]\n\
+             mesh = SubResource(\"b\")\nmaterial_override = SubResource(\"leaf\")\n\
+             [node name=\"Ray\" type=\"MeshInstance3D\" parent=\".\"]\n\
+             mesh = SubResource(\"b\")\nmaterial_override = SubResource(\"ray\")\n",
+        );
+        for (path, key, value) in [
+            ("Smoke", "mesh", Variant::from("quad")),
+            ("Smoke", "size", Variant::Vec3(Vec3::new(0.5, 0.25, 1.0))),
+            ("Smoke", "texture", Variant::from("res://puff.png")),
+            ("Smoke", "alpha_mode", Variant::from("mix")),
+            ("Smoke", "unlit", Variant::Bool(true)),
+            ("Smoke", "billboard", Variant::Int(1)),
+            ("Smoke", "hframes", Variant::Int(4)),
+            ("Smoke", "vframes", Variant::Int(2)),
+            ("Leaf", "alpha_mode", Variant::from("cut")),
+            ("Leaf", "alpha_cutoff", Variant::Float(0.3)),
+            ("Leaf", "double_sided", Variant::Bool(true)),
+            ("Ray", "alpha_mode", Variant::from("add")),
+        ] {
+            assert_eq!(got(&t, path, key), Some(value), "{path} {key}");
+        }
+    }
+
+    #[test]
     fn a_particle_material_becomes_the_settings_of_its_emitter() {
         let scene = scene(
-            "[sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+            "[sub_resource type=\"Curve\" id=\"c\"]\n\
+             _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]\n\
+             [sub_resource type=\"CurveTexture\" id=\"t\"]\ncurve = SubResource(\"c\")\n\
+             [sub_resource type=\"ParticleProcessMaterial\" id=\"p\"]\n\
+             radial_accel_min = -4.0\ncollision_mode = 1\nscale_curve = SubResource(\"t\")\n\
              direction = Vector3(0, -1, 0)\ngravity = Vector3(0, 98, 0)\nspread = 10.0\n\
              initial_velocity_min = 5.0\nscale_min = 2.0\nemission_shape = 3\n\
              emission_box_extents = Vector3(4, 5, 6)\n\
@@ -685,5 +878,8 @@ mod tests {
             Some(Variant::Vec2(Vec2::new(4.0, 5.0)))
         );
         assert_eq!(got("process_material"), None);
+        assert_eq!(got("radial_accel_min"), Some(Variant::Float(-4.0)));
+        assert_eq!(got("collision_mode"), Some(Variant::Int(1)));
+        assert!(matches!(got("scale_amount_curve"), Some(Variant::Array(a)) if a.len() == 9));
     }
 }

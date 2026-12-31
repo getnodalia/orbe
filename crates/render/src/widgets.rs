@@ -378,22 +378,8 @@ impl Painter<'_> {
     /// Lines that start below the box are not drawn.
     fn rich(&mut self) {
         let size = self.at.size;
-        let source = self.tree.said(self.at.node, self.string("text"));
-        let mut rich = if self.on("bbcode_enabled") {
-            Rich::parse(source)
-        } else {
-            Rich::plain(source)
-        };
-        // How much shows yet, as when it is typed out.
-        let shown = match self.tree.property(self.at.node, "visible_characters") {
-            Some(Variant::Int(n)) => usize::try_from(*n).ok(),
-            _ => match self.tree.property(self.at.node, "visible_ratio") {
-                Some(Variant::Float(r)) if *r < 1.0 => {
-                    Some((r.max(0.0) * rich.looks.len() as f64) as usize)
-                }
-                _ => None,
-            },
-        };
+        let mut rich = Rich::read(self.tree, self.at.node);
+        let shown = orbe_ui::shown_characters(self.tree, self.at.node, rich.looks.len());
         let fs = self.font_size();
         let (advances, _) = self.advances(&rich.text);
         let widths: HashMap<char, f32> = rich.text.chars().zip(advances).collect();
@@ -402,37 +388,31 @@ impl Painter<'_> {
             None => Wrap::WordSmart,
             value => Wrap::from_value(value),
         };
-        let lines = wrap(&rich.text, size.x, mode, &advance);
+        let align = self.int("horizontal_alignment", 0);
+        let lines = rich.place(size.x, mode, align, &advance);
         let characters: Vec<char> = rich.text.chars().collect();
         if let Some(shown) = shown {
             rich.looks.truncate(shown);
         }
-        let align = self.int("horizontal_alignment", 0);
         let band = fs * 1.25;
         let plain = self.ink("default_color", WHITE);
-        // Where the next line starts in the text; wrapping drops spaces and newlines.
-        let mut at = 0;
-        for (row, line) in lines.iter().enumerate() {
+        let underlined = !matches!(
+            self.tree.property(self.at.node, "meta_underlined"),
+            Some(Variant::Bool(false))
+        );
+        for (row, placed) in lines.iter().enumerate() {
             let top = row as f32 * band;
             if top >= size.y && !self.on("fit_content") {
                 break;
             }
-            let line: Vec<char> = line.chars().collect();
-            while at < characters.len()
-                && !characters.get(at..).is_some_and(|r| r.starts_with(&line))
-            {
-                at += 1;
-            }
-            let Some(looks) = rich.looks.get(at..(at + line.len()).min(rich.looks.len())) else {
+            let end = (placed.start + placed.len).min(rich.looks.len());
+            let Some(looks) = rich.looks.get(placed.start..end) else {
                 break;
             };
-            let width: f32 = line.iter().map(|c| advance(*c)).sum();
-            let side = looks.iter().find_map(|l| l.align).map_or(align, i64::from);
-            let mut x = match side {
-                1 => (size.x - width) / 2.0,
-                2 => size.x - width,
-                _ => 0.0,
-            };
+            let line = characters
+                .get(placed.start..placed.start + placed.len)
+                .unwrap_or_default();
+            let mut x = placed.x;
             let mut start = 0;
             while let Some(look) = looks.get(start).copied() {
                 let length = looks.iter().skip(start).take_while(|l| **l == look).count();
@@ -445,7 +425,7 @@ impl Painter<'_> {
                     self.text_leaning(x + (fs / 16.0).max(1.0), top, band, &run, ink, lean);
                 }
                 let thick = (fs / 16.0).max(1.0);
-                if look.underline {
+                if look.underline || (underlined && look.link.is_some()) {
                     self.rect(x, top + band - thick * 2.0, wide, thick, ink);
                 }
                 if look.strike {
@@ -454,7 +434,6 @@ impl Painter<'_> {
                 x += wide;
                 start += length;
             }
-            at += line.len();
         }
     }
 
@@ -546,7 +525,63 @@ impl Painter<'_> {
             .tree
             .said(self.at.node, self.string("text"))
             .to_string();
-        self.centred(&text, self.button_ink());
+        let ink = self.button_ink();
+        let Some(texture) = self.image("icon") else {
+            self.centred(&text, ink);
+            return;
+        };
+        self.icon_and_text(&texture, &text, ink);
+    }
+
+    /// A button's `icon` beside its text: at the left, the middle or the right as
+    /// `icon_alignment` says, at its own size made to fit, or as tall as the button with
+    /// `expand_icon`. A button without text shows it in the middle.
+    fn icon_and_text(&mut self, texture: &Arc<Texture>, text: &str, ink: Color) {
+        let size = self.at.size;
+        let natural = Vec2::new(texture.width() as f32, texture.height() as f32);
+        let room = Vec2::new(
+            (size.x - FIELD_PADDING * 2.0).max(0.0),
+            (size.y - FIELD_PADDING * 2.0).max(0.0),
+        );
+        let fit = (room.x / natural.x.max(1.0)).min(room.y / natural.y.max(1.0));
+        let scale = if self.on("expand_icon") {
+            fit
+        } else {
+            fit.min(1.0)
+        };
+        let icon = Vec2::new(natural.x * scale, natural.y * scale);
+        let side = if text.is_empty() {
+            1
+        } else {
+            self.int("icon_alignment", 0)
+        };
+        let x = match side {
+            1 => (size.x - icon.x) / 2.0,
+            2 => size.x - FIELD_PADDING - icon.x,
+            _ => FIELD_PADDING,
+        };
+        let mut pieces = stretched(natural, icon, 0);
+        for p in &mut pieces {
+            p.to[0] += x;
+            p.to[1] += (size.y - icon.y) / 2.0;
+        }
+        let shade = if self.on("disabled") { 0.4 } else { 1.0 };
+        self.tinted(texture, pieces, Color::new(1.0, 1.0, 1.0, shade));
+        if text.is_empty() {
+            return;
+        }
+        // The words are centred in what the icon leaves.
+        let taken = icon.x + FIELD_PADDING;
+        let (left, width) = match side {
+            1 => (0.0, size.x),
+            2 => (0.0, size.x - taken),
+            _ => (taken, size.x - taken),
+        };
+        let (advances, real) = self.advances(text);
+        // The built-in letters end with an empty column.
+        let last = if real { 0.0 } else { self.font_size() * 0.125 };
+        let wide = advances.iter().sum::<f32>() - last;
+        self.text(left + (width - wide) / 2.0, text, ink);
     }
 
     /// The colour of a button's text in the state it is in.
@@ -1652,6 +1687,39 @@ mod tests {
             }
         }
         n
+    }
+
+    #[test]
+    fn a_button_draws_its_icon_where_it_is_told() {
+        use crate::{build_draw_list_with, Texture, Textures};
+
+        let mut t = SceneTree::new("Control", "Button").unwrap();
+        let b = t.root();
+        let size = Variant::Vec2(Vec2::new(80.0, 40.0));
+        t.set_property(b, "size", size).unwrap();
+        t.set_property(b, "icon", Variant::from("red.png")).unwrap();
+        assert_eq!(crate::picture_paths(&t, b), ["red.png"]);
+        let mut images = Textures::new();
+        let red = [255, 0, 0, 255].repeat(64);
+        images.insert("red.png", Texture::from_rgba8(8, 8, &red).unwrap());
+        let reds = |t: &SceneTree, x| {
+            let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+            let p = render(&build_draw_list_with(t, &images), 80, 40, clear).unwrap();
+            p.pixel(x, 20).is_some_and(|c| c[0] > 200 && c[1] < 60)
+        };
+        // Alone, in the middle; beside text, at the left.
+        assert!(reds(&t, 40) && !reds(&t, 10));
+        t.set_property(b, "text", Variant::from("Go")).unwrap();
+        assert!(reds(&t, 10) && !reds(&t, 68));
+        t.set_property(b, "icon_alignment", Variant::Int(2))
+            .unwrap();
+        assert!(reds(&t, 68) && !reds(&t, 10));
+        // As tall as the button leaves, once it may grow.
+        t.set_property(b, "text", Variant::from("")).unwrap();
+        assert!(!reds(&t, 30));
+        t.set_property(b, "expand_icon", Variant::Bool(true))
+            .unwrap();
+        assert!(reds(&t, 30));
     }
 
     #[test]

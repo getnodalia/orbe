@@ -20,6 +20,7 @@ A body or area comes into this area	Bir gövde veya alan bu alana giriyor
 A body or area leaves this area	Bir gövde veya alan bu alandan çıkıyor
 A direction from four actions	Dört eylemden bir yön
 A filter, echo or reverb on a bus	Bir veri yolunda filtre, yankı veya reverb
+A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
 A number at random between two	İki sayı arasında rastgele bir sayı
 A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
@@ -41,6 +42,7 @@ Add node	Düğüm ekle
 Add property	Özellik ekle
 Add to group	Gruba ekle
 Added {}	Eklendi: {}
+Adds light	Işık ekler
 Align	Hizala
 Align to Velocity	Hıza göre hizala
 All	Tümü
@@ -49,6 +51,7 @@ Alpha	Alfa
 Alpha Edge Blend	Alfa kenar karıştırma
 Alpha Edge Clip	Alfa kenar kırpma
 Alpha Hash	Alfa karma
+Already running (s)	Önceden çalışıyor (sn)
 Always	Her zaman
 Always (Slow)	Her zaman (Yavaş)
 Always Show	Her zaman göster
@@ -83,6 +86,7 @@ Attenuation	Zayıflama
 Audio buses	Ses veri yolları
 Auto	Otomatik
 Autoloads	Otomatik yüklemeler
+Automatic	Otomatik
 Autoplay	Otomatik oynat
 Autostart	Otomatik başlat
 Back	Geri
@@ -102,6 +106,7 @@ Block	Blok
 Blue	Mavi
 Body A	Gövde A
 Body B	Gövde B
+Born in	Doğduğu yer
 Both	İkisi de
 Both sides	Her iki yüz
 Bottom	Alt
@@ -113,10 +118,13 @@ Bottom edge	Alt kenar
 Bottom margin	Alt kenar boşluğu
 Bottom to Top	Alttan üste
 Bounce	Zıplama
+Bounces	Seker
 Boundary	Sınır
 Boundless ground	Sınırsız zemin
 Box	Kutu
 Box (Local)	Kutu (Yerel)
+Braking	Frenleme
+Braking over life	Ömür boyunca frenleme
 Busy	Meşgul
 Button Press	Düğmeye basma
 Button Release	Düğmeden çekilme
@@ -165,6 +173,7 @@ Close	Kapat
 Closed	Kapalı
 Collision	Çarpışma
 Colour	Renk
+Colour and size	Renk ve boyut
 Colour at the end	Sonundaki renk
 Colours at birth	Doğumdaki renkler
 Colours over life	Ömür boyunca renkler
@@ -177,6 +186,8 @@ Conform to controller	Denetleyiciye uydur
 Connect	Bağlan
 Connect…	Bağlan…
 Constant Color	Sabit renk
+Contact shadows	Temas gölgeleri
+Contact size	Temas boyutu
 Container	Kapsayıcı
 Continue	Devam et
 Convex solid	Dışbükey katı
@@ -196,10 +207,13 @@ Custom	Özel
 Custom Color	Özel renk
 Custom Sky	Özel gökyüzü
 Cut	Kes
+Cut below	Bunun altını kes
+Cut out	Kesilmiş
 Cylinder	Silindir
 Cylinder (Local)	Silindir (Yerel)
 Damping	Sönümleme
 Dark	Koyu
+Darken corners	Köşeleri karart
 Dead zone	Ölü bölge
 Decal Atlas	Çıkartma Atlası
 Decal Cluster	Çıkartma Kümesi
@@ -270,8 +284,8 @@ ExternalNode	ExternalNode
 FSR 1.0 (Fast)	FSR 1.0 (Hızlı)
 FSR 2.2 (Slow)	FSR 2.2 (Yavaş)
 FXAA (Fast)	FXAA (Hızlı)
+Fades with distance	Uzaklıkla azalır
 Far	Uzak
-Fastest	En hızlı
 Field of view	Görüş alanı
 File	Dosya
 File System	Dosya sistemi
@@ -334,6 +348,7 @@ Grounded	Zeminde
 Group name	Grup adı
 Groups	Gruplar
 HCenter Wide	Ortada yatay, geniş
+Half size	Yarım boyut
 Hears here	Buradan duyar
 Height	Yükseklik
 Height Controls Width	Yükseklik genişliği belirler
@@ -347,11 +362,13 @@ HingeJoint	HingeJoint
 Horizontal Resize	Yatay yeniden boyutlandırma
 Horizontal Split	Yatay bölme
 Host a game that others can join	Başkalarının katılabileceği bir oyun aç
+Hue turn	Renk tonu dönüşü
 Humanoid	İnsansı
 I-Beam	Metin imleci
 Idle	Boşta
 Ignore	Yoksay
 Ignore Size	Boyutu yoksay
+Ignores the light	Işığı yok sayar
 Image	Resim
 Image offset	Görüntü kaydırma
 Image tiling	Görüntü yineleme
@@ -362,6 +379,7 @@ InOut	InOut
 Index	Dizin
 Inherit	Miras al
 Inherited	Miras alınmış
+Inner radius	İç yarıçap
 Inputs	Girdiler
 Inspector	Denetçi
 Integer	Tam sayı
@@ -391,11 +409,10 @@ Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
 Kinematic	Kinematik
 Landscape	Yatay
-Largest	En büyük
 Last frame	Son kare
 Layer	Katman
-Least braking	En az frenleme
 Leave the network game	Ağ oyunundan ayrıl
+Leaves a trail	İz bırakır
 Left	Sol
 Left Hand	Sol el
 Left Wide	Sol geniş
@@ -408,6 +425,7 @@ Lifetime	Ömür
 Light	Işık
 Light Only	Yalnızca ışık
 Light and Sky	Işık ve gökyüzü
+Light from the sky	Gökyüzünden gelen ışık
 Lighting	Aydınlatma
 Limited	Sınırlı
 Line	Çizgi
@@ -451,7 +469,6 @@ Mirrored Repeat	Tekrarlanan ayna
 Mix	Karıştır
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
-Most braking	En fazla frenleme
 Motion Vectors	Hareket vektörleri
 Motor	Motor
 Move	Taşı
@@ -461,7 +478,9 @@ Move a tile layer	Bir kiremit katmanını taşı
 Move to	Şuraya taşı
 Move until something is hit	Bir şeye çarpana kadar hareket et
 Moved; {} scenes updated	Taşındı; {} sahne güncellendi
+Movement	Hareket
 Moves	Hareketler
+Moves with the emitter	Yayıcıyla birlikte hareket eder
 Multi	Çoklu
 Multiline	Çok satırlı
 Name	Ad
@@ -497,12 +516,14 @@ Offset	Ofset
 OmniLight3D Cluster	OmniLight3D Kümesi
 On	Açık
 On Hover	Üzerine gelince
+On contact	Temas edince
 Once	Bir kez
 Once (Fast)	Bir kez (Hızlı)
 One	Bir
 One shot	Tek atımlık
 One way	Tek yönlü
 Only the view	Yalnızca görünüm
+Opaque	Opak
 Opaque Pre-Pass	Opak ön geçiş
 Open	Aç
 Open Any	Herhangi birini aç
@@ -511,11 +532,13 @@ Open Files	Dosyaları aç
 Open Folder	Klasör aç
 Opened {}	{} açıldı
 Orbe scene	Orbe sahnesi
+Orbit (turns/s)	Yörünge (tur/sn)
 Oriented	Yönlendirilmiş
 Orthogonal	Ortogonal
 Orthogonal (Fast)	Ortogonal (Hızlı)
 Out	Dışarı
 OutIn	OutIn
+Outer radius	Dış yarıçap
 Output	Çıktı
 Overdraw	Aşırı çizim
 Overlay	Kaplama
@@ -529,6 +552,8 @@ Painting with the layer's colour	Katmanın rengiyle boyama
 Panorama	Panorama
 Parent	Üst
 Part of Nodalia · Creator	Nodalia · Creator'ın parçası
+Particle attractor	Parçacık çekici
+Particle obstacle	Parçacık engeli
 Particles	Parçacıklar
 Pass (Propagate Up)	Geç (yukarı yay)
 Pass through	Geçir
@@ -542,6 +567,7 @@ Perspective	Perspektif
 Phone	Telefon
 Physics	Fizik
 Pick a node in the scene or in the view	Sahnede veya görünümde bir düğüm seçin
+Pieces	Parçalar
 PinJoint	PinJoint
 Pixels	Piksel
 Plane	Düzlem
@@ -554,6 +580,7 @@ Plays	Oynatır
 Point	Nokta
 Pointing Hand	İşaret eden el
 Points	Noktalar
+Points where it goes	Gittiği yöne bakar
 Polite	Kibar
 Polygon	Çokgen
 Position	Konum
@@ -564,7 +591,11 @@ Project	Proje
 Project name	Proje adı
 Project settings	Proje ayarları
 Properties	Özellikler
+Pulled by attractors	Çekiciler tarafından çekilir
 Push a rigid body	Katı bir gövdeyi it
+Push ahead	İleri itme
+Push outwards	Dışa itme
+Push sideways	Yana itme
 Put a scene in the game	Oyuna bir sahne koy
 Put a tile in a layer	Bir katmana bir kiremit koy
 Put it in the open scene	Açık sahneye koy
@@ -645,6 +676,7 @@ Search (Ctrl+F)	Ara (Ctrl+F)
 Search nodes	Düğümleri ara
 Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds since the game began	Oyun başladığından beri geçen saniye
+See-through	Yarı saydam
 Segment	Parça
 Segments	Parçalar
 Select a node beside the player to key it	Anahtar koymak için oynatıcının yanındaki bir düğümü seçin
@@ -653,6 +685,7 @@ Select a node, put the playhead on a moment and press Add key	Bir düğüm seçi
 Self	Kendisi
 Send a value to the others, or to one	Diğerlerine ya da birine bir değer gönder
 Shadow Atlas	Gölge Atlası
+Shadow softness	Gölge yumuşaklığı
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
 Shape	Şekil
@@ -673,8 +706,6 @@ Skip parent	Üstü atla
 Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
 Slow at both ends	İki uçta yavaş
-Slowest	En yavaş
-Smallest	En küçük
 Smart	Akıllı
 Smooth	Pürüzsüz
 Smooth curve	Yumuşak eğri
@@ -690,6 +721,8 @@ Speed	Hız
 Sphere	Küre
 Sphere Surface	Küre yüzeyi
 Spin	Dönme
+Spin (°/s)	Dönüş (°/sn)
+Spin over life	Ömür boyunca dönüş
 SpotLight3D Cluster	SpotLight3D Kümesi
 Spread	Yayılma
 Spring	Yay
@@ -734,6 +767,7 @@ The function {} is written twice	{} işlevi iki kez yazılmış
 The game's language	Oyunun dili
 The host is gone	Ana bilgisayar artık yok
 The layer holds no more tiles	Katmanda daha fazla kiremit yok
+The main scene is outside the project	Ana sahne projenin dışında
 The model's name cannot be used in a project	Modelin adı projede kullanılamaz
 The navigation agent arrives	Gezinme ajanı varır
 The nodes inside a node	Bir düğümün içindeki düğümler
@@ -756,6 +790,7 @@ There is no node to paste	Yapıştırılacak düğüm yok
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
 This folder has more files than are shown	Bu klasörde gösterilenden fazla dosya var
+This folder has no project with a main scene	Bu klasörde ana sahnesi olan bir proje yok
 This game has joined the host	Bu oyun ana bilgisayara katıldı
 This node	Bu düğüm
 This node is in no group	Bu düğüm hiçbir grupta değil
@@ -787,13 +822,17 @@ Top radius	Üst yarıçap
 Top to Bottom	Yukarıdan aşağı
 Touch button	Dokunmatik düğme
 TouchScreen Only	Yalnızca dokunmatik ekran
+Trail	İz
+Trail time (s)	İz süresi (sn)
 Trails	İzler
 Transform	Dönüşüm
 Translations	Çeviriler
+Transparency	Saydamlık
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp
 Turn a node to face a point	Bir düğümü bir noktaya doğru çevir
+Turned (°)	Dönüklük (°)
 Turns from	Şundan döner
 Turns to	Şuna döner
 Turns with the path	Yolla birlikte döner
@@ -813,6 +852,7 @@ Use Add node to start building your game.	Oyununuzu oluşturmaya başlamak için
 User Data	Kullanıcı verisi
 VCenter Wide	Dikeyde ortada, geniş
 Value	Değer
+Vanishes	Kaybolur
 Velocity	Hız
 Version {}	Sürüm {}
 Vertical	Dikey

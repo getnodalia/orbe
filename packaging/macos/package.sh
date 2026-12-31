@@ -5,7 +5,7 @@
 #
 # Usage: packaging/macos/package.sh [--arch universal|arm64|x86_64] [--skip-build]
 #
-# The binaries come from packaging/macos/build.sh (bin/orbe.macos.editor.<arch>); without
+# The binaries come from packaging/macos/build.sh (target/<triple>/release/); without
 # --skip-build this builds them first. Orbe.app is signed ad hoc: there is no Developer ID, so a
 # person opens it the first time with right click > Open. Needs a Mac (lipo, codesign, hdiutil).
 set -euo pipefail
@@ -44,19 +44,26 @@ if [[ "$SKIP_BUILD" = 0 ]]; then
 fi
 rm -rf "$WORK"
 mkdir -p "$WORK"
-inputs=()
-for a in "${ARCHES[@]}"; do
-  test -f "$ROOT/bin/orbe.macos.editor.$a" || { echo "error: bin/orbe.macos.editor.$a is missing" >&2; exit 1; }
-  inputs+=("$ROOT/bin/orbe.macos.editor.$a")
+# One universal binary each for the editor (Orbe) and the player exported games carry.
+for pair in orbe-studio:Orbe orbe-player:orbe-player; do
+  from="${pair%:*}"
+  to="${pair#*:}"
+  inputs=()
+  for a in "${ARCHES[@]}"; do
+    triple=x86_64-apple-darwin
+    [[ "$a" = arm64 ]] && triple=aarch64-apple-darwin
+    bin="$ROOT/target/$triple/release/$from"
+    test -f "$bin" || { echo "error: $bin is missing" >&2; exit 1; }
+    inputs+=("$bin")
+  done
+  lipo -create -output "$WORK/$to" "${inputs[@]}"
+  lipo -info "$WORK/$to"
 done
-lipo -create -output "$WORK/Orbe" "${inputs[@]}"
-lipo -info "$WORK/Orbe"
-strip -x "$WORK/Orbe" 2>/dev/null || true
 
 # ---- Orbe.app ----------------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$WORK/Orbe" "$APP/Contents/MacOS/Orbe"
+cp "$WORK/Orbe" "$WORK/orbe-player" "$APP/Contents/MacOS/"
 cp "$HERE/Orbe.icns" "$APP/Contents/Resources/Orbe.icns"
 cp "$ROOT/LICENSE.txt" "$ROOT/COPYRIGHT.txt" "$ROOT/NOTICE" "$APP/Contents/Resources/"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
@@ -70,6 +77,7 @@ sign() {
   [[ "$IDENTITY" = "-" ]] && ts=(--timestamp=none)
   codesign --force --sign "$IDENTITY" "${ts[@]}" "$@"
 }
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/orbe-player"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/Orbe"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"

@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant, SystemTime};
 
+const SCENE_EXTENSIONS: &[&str] = &[orbe_scene::EXTENSION, orbe_scene::OLDER_EXTENSION];
+
 /// Largest scene file read for another scene.
 const MAX_SCENE_BYTES: u64 = 16 * 1024 * 1024;
 /// How often the scenes on show are looked at for changes.
@@ -32,7 +34,7 @@ fn read(scene: &Path, value: &str) -> Result<(PathBuf, SceneTree), String> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let file = locate_as(&root, folder, value, &["orbe"], "Orbe scenes")?;
+    let file = locate_as(&root, folder, value, SCENE_EXTENSIONS, "Orbe scenes")?;
     let meta = std::fs::metadata(&file).map_err(|e| e.to_string())?;
     if meta.len() > MAX_SCENE_BYTES {
         return Err("the file is too large".into());
@@ -51,7 +53,7 @@ pub fn file_of(scene: &Path, value: &str) -> Option<PathBuf> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    locate_as(&root, folder, value, &["orbe"], "Orbe scenes")
+    locate_as(&root, folder, value, SCENE_EXTENSIONS, "Orbe scenes")
         .ok()
         .filter(|f| f.is_file())
 }
@@ -107,7 +109,7 @@ pub fn derive(base: &Path) -> Result<PathBuf, String> {
         .map_err(|e| e.to_string())?;
     let stem = full.file_stem().and_then(|s| s.to_str()).unwrap_or("scene");
     for n in 2..1000 {
-        let file = full.with_file_name(format!("{stem}_{n}.orbe"));
+        let file = full.with_file_name(format!("{stem}_{n}.{}", orbe_scene::EXTENSION));
         let made = std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)

@@ -39,7 +39,12 @@ pub fn system() -> Launcher {
                         dialog =
                             dialog.add_filter(crate::i18n::tr("3D model"), &["glb", "gltf", "obj"]);
                     } else if kind != Browse::Export {
-                        dialog = dialog.add_filter(crate::i18n::tr("Orbe scene"), &["orbe"]);
+                        let extensions: &[&str] = if kind == Browse::Save {
+                            &[orbe_scene::EXTENSION]
+                        } else {
+                            &[orbe_scene::EXTENSION, orbe_scene::OLDER_EXTENSION]
+                        };
+                        dialog = dialog.add_filter(crate::i18n::tr("Orbe scene"), extensions);
                     }
                     if matches!(kind, Browse::Open | Browse::Instance) {
                         dialog = dialog
@@ -52,7 +57,7 @@ pub fn system() -> Launcher {
                     }
                     let chosen = match kind {
                         Browse::Open | Browse::Model | Browse::Instance => dialog.pick_file(),
-                        Browse::Save => dialog.set_file_name("scene.orbe").save_file(),
+                        Browse::Save => dialog.set_file_name("scene.orb").save_file(),
                         Browse::Export => {
                             let root = near.as_deref().and_then(crate::assets::project_root);
                             let name = root.map_or_else(
@@ -78,7 +83,7 @@ pub fn with_scene_extension(path: PathBuf) -> PathBuf {
     if path.extension().is_some() {
         path
     } else {
-        path.with_extension("orbe")
+        path.with_extension(orbe_scene::EXTENSION)
     }
 }
 
@@ -90,7 +95,7 @@ mod tests {
     fn a_chosen_name_gets_the_scene_extension() {
         assert_eq!(
             with_scene_extension(PathBuf::from("/a/level")),
-            PathBuf::from("/a/level.orbe")
+            PathBuf::from("/a/level.orb")
         );
         assert_eq!(
             with_scene_extension(PathBuf::from("/a/level.tscn")),

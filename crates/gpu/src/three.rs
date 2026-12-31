@@ -6,10 +6,11 @@
 //! triangle's edge falls exactly on a sample. Meshes and pictures stay on the card between
 //! frames.
 
-use crate::{Gpu, GpuError, COLOR_FORMAT};
+use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
-use orbe_render3d::{finish, rig, Mesh, Object, RigLight, Scene3d};
+use orbe_render3d::{drawing_order, finish, rig, Blend, Mesh, Object, RigLight, Scene3d};
+use orbe_render3d::{view_projection, Sky, SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
 use orbe_render3d::{MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError};
@@ -22,33 +23,46 @@ const LIGHT_FLOATS: usize = 20;
 /// Floats in the frame's uniform: view matrix, projection, eye, ambient, count, fog, sky, the
 /// camera's axes, the shadow views and the lights.
 const FRAME_FLOATS: usize = 16 + 4 * 11 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS;
-/// Floats in one object's uniform: two matrices, colour and settings.
-const OBJECT_FLOATS: usize = 16 + 16 + 4 + 4 + 4;
+/// Floats that say where an object is and what it looks like: two matrices, colour and settings.
+const OBJECT_FLOATS: usize = 16 + 12 + 4 + 4 + 4;
 
 /// What the scene's and the shadows' shaders know of one object.
 const OBJECT_SHADER: &str = r#"
 struct Object {
-    model: mat4x4<f32>,
-    normal: mat4x4<f32>,
     albedo: vec4<f32>,
     // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit,
     // 8 has a normal map, 16 has a glow picture,
-    // 32 has a roughness and metal map
+    // 32 has a roughness and metal map, 64 see-through, 128 adds its light
     surface: vec4<f32>,
     // The light the surface gives off; w: how strongly the normal map tilts.
     emission: vec4<f32>,
 };
-@group(1) @binding(0) var<uniform> object: Object;
-@group(1) @binding(1) var picture: texture_2d<f32>;
-@group(1) @binding(2) var normals: texture_2d<f32>;
-@group(1) @binding(3) var glow: texture_2d<f32>;
-@group(1) @binding(4) var metal_rough: texture_2d<f32>;
+@group(1) @binding(0) var picture: texture_2d<f32>;
+@group(1) @binding(1) var normals: texture_2d<f32>;
+@group(1) @binding(2) var glow: texture_2d<f32>;
+@group(1) @binding(3) var metal_rough: texture_2d<f32>;
 
 struct VertexIn {
     @location(0) position: vec3<f32>,
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
+    // The rest is the object's, the same for all its vertices.
+    @location(3) model_x: vec4<f32>,
+    @location(4) model_y: vec4<f32>,
+    @location(5) model_z: vec4<f32>,
+    @location(6) model_w: vec4<f32>,
+    @location(7) normal_x: vec4<f32>,
+    @location(8) normal_y: vec4<f32>,
+    @location(9) normal_z: vec4<f32>,
+    @location(10) albedo: vec4<f32>,
+    @location(11) surface: vec4<f32>,
+    @location(12) emission: vec4<f32>,
 };
+
+fn placed(v: VertexIn) -> vec4<f32> {
+    let model = mat4x4<f32>(v.model_x, v.model_y, v.model_z, v.model_w);
+    return model * vec4<f32>(v.position, 1.0);
+}
 
 fn texel(map: texture_2d<f32>, p: vec2<i32>, dims: vec2<i32>) -> vec4<f32> {
     return textureLoad(map, clamp(p, vec2<i32>(0, 0), dims - vec2<i32>(1, 1)), 0);
@@ -74,23 +88,30 @@ const SHADOW_SHADER: &str = r#"
 struct ShadowOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) uv: vec2<f32>,
+    @location(1) @interpolate(flat) albedo: vec4<f32>,
+    @location(2) @interpolate(flat) surface: vec4<f32>,
 };
 
 @vertex
 fn vs_main(v: VertexIn) -> ShadowOut {
     var out: ShadowOut;
-    out.clip = light * (object.model * vec4<f32>(v.position, 1.0));
+    out.clip = light * placed(v);
     out.uv = v.uv;
+    out.albedo = v.albedo;
+    out.surface = v.surface;
     return out;
 }
 
 // Holes cut out of a picture let the light through.
 @fragment
 fn fs_main(v: ShadowOut) {
-    if (object.surface.z < 0.0) { return; }
-    var alpha = object.albedo.a;
-    if ((u32(object.surface.w) & 1u) != 0u) { alpha = alpha * sample(picture, v.uv).a; }
-    if (alpha < object.surface.z) { discard; }
+    var least = v.surface.z;
+    // See-through surfaces stop the light where at least half of them is there.
+    if ((u32(v.surface.w) & 64u) != 0u) { least = max(least, 0.5); }
+    if (least < 0.0) { return; }
+    var alpha = v.albedo.a;
+    if ((u32(v.surface.w) & 1u) != 0u) { alpha = alpha * sample(picture, v.uv).a; }
+    if (alpha < least) { discard; }
 }
 "#;
 
@@ -102,15 +123,18 @@ struct Light {
     radiance: vec4<f32>,
     // A spotlight's axis and the cosine of its half angle.
     axis: vec4<f32>,
-    // Fade with distance, fade to the rim, first shadow view (negative for none), six views.
+    // Fade with distance, fade to the rim, first shadow view (negative for none), how many
+    // views it has.
     fade: vec4<f32>,
-    // The width of a shadow texel: x + y * distance.
+    // The width of a shadow texel for each unit of distance, and the blur of its edge.
     texel: vec4<f32>,
 };
 struct Frame {
     view: mat4x4<f32>,
     projection: vec4<f32>,
+    // w: the share of the soft light that is the sky's.
     eye: vec4<f32>,
+    // w: 1 when there is a sky.
     ambient: vec4<f32>,
     // Lights, exposure, tone curve.
     count: vec4<f32>,
@@ -119,33 +143,44 @@ struct Frame {
     sky_top: vec4<f32>,
     sky_horizon: vec4<f32>,
     sky_ground: vec4<f32>,
-    // The camera's right, up and forward, each scaled to reach the edge of the picture.
+    // The camera's right, up and forward, each scaled to reach the edge of the picture. w of
+    // the first two: how far contact shadows reach (nothing for none) and how dark they are.
     right: vec4<f32>,
     up: vec4<f32>,
     forward: vec4<f32>,
-    shadows: array<mat4x4<f32>, 16>,
+    shadows: array<mat4x4<f32>, 32>,
     lights: array<Light, 128>,
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var shadow_maps: texture_depth_2d_array;
+@group(0) @binding(2) var panorama: texture_2d<f32>;
+@group(0) @binding(3) var sky_light: texture_2d<f32>;
+@group(0) @binding(4) var seen: texture_depth_2d;
 
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) world: vec3<f32>,
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
+    @location(3) @interpolate(flat) albedo: vec4<f32>,
+    @location(4) @interpolate(flat) surface: vec4<f32>,
+    @location(5) @interpolate(flat) emission: vec4<f32>,
 };
 
 @vertex
 fn vs_main(v: VertexIn) -> VertexOut {
     var out: VertexOut;
-    let world = object.model * vec4<f32>(v.position, 1.0);
+    let world = placed(v);
     let view = frame.view * world;
     let p = frame.projection;
     out.clip = vec4<f32>(p.x * view.x, p.y * view.y, p.z * view.z + p.w, -view.z);
     out.world = world.xyz;
-    out.normal = (object.normal * vec4<f32>(v.normal, 0.0)).xyz;
+    let n = v.normal;
+    out.normal = (v.normal_x * n.x + v.normal_y * n.y + v.normal_z * n.z).xyz;
     out.uv = v.uv;
+    out.albedo = v.albedo;
+    out.surface = v.surface;
+    out.emission = v.emission;
     return out;
 }
 
@@ -153,10 +188,25 @@ fn vs_main(v: VertexIn) -> VertexOut {
 fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, distance: f32) -> f32 {
     let first = frame.lights[i].fade.z;
     if (first < 0.0) { return 1.0; }
-    let width = frame.lights[i].texel.x + frame.lights[i].texel.y * distance;
-    let p = position + normal * (width * 1.5) + towards * width;
+    let blur = frame.lights[i].texel.y;
+    let dims = vec2<i32>(textureDimensions(shadow_maps));
+    let size = f32(dims.x);
+    let width = frame.lights[i].texel.x * distance;
+    var p = position + normal * (width * (blur + 0.5)) + towards * width;
     var side = 0;
-    if (frame.lights[i].fade.w > 0.0) {
+    let views = i32(frame.lights[i].fade.w);
+    if (frame.lights[i].vector.w == 0.0) {
+        // The first of a sun's views that holds the point with room for the smoothing.
+        let room = 1.0 - 2.0 * (blur + 2.0) / size;
+        for (var k = 0; k < views; k = k + 1) {
+            side = k;
+            let m = frame.shadows[i32(first) + k];
+            let texel = 2.0 / (length(vec3<f32>(m[0][0], m[1][0], m[2][0])) * size);
+            p = position + normal * (texel * (blur + 0.5)) + towards * texel;
+            let at = m * vec4<f32>(p, 1.0);
+            if (abs(at.x) <= room && abs(at.y) <= room) { break; }
+        }
+    } else if (views == 6) {
         let d = p - frame.lights[i].vector.xyz;
         let a = abs(d);
         if (a.x >= a.y && a.x >= a.z) {
@@ -172,28 +222,128 @@ fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, d
     if (!(c.w > 0.0)) { return 1.0; }
     let ndc = c.xyz / c.w;
     if (!(ndc.z >= 0.0 && ndc.z <= 1.0)) { return 1.0; }
-    let dims = vec2<i32>(textureDimensions(shadow_maps));
-    let size = f32(dims.x);
     let s = (ndc.x * 0.5 + 0.5) * size - 0.5;
     let t = (0.5 - ndc.y * 0.5) * size - 0.5;
-    if (!(s >= -1.0 && s <= size && t >= -1.0 && t <= size)) { return 1.0; }
+    let end = size - 1.0 + blur;
+    if (!(s >= -blur && s <= end && t >= -blur && t <= end)) { return 1.0; }
     let base = vec2<f32>(floor(s), floor(t));
     let f = vec2<f32>(s, t) - base;
-    var wx = array<f32, 4>(1.0 - f.x, 1.0, 1.0, f.x);
-    var wy = array<f32, 4>(1.0 - f.y, 1.0, 1.0, f.y);
+    let reach = i32(blur);
+    let last = 2 * reach + 1;
     var lit = 0.0;
-    for (var y = 0; y < 4; y = y + 1) {
-        for (var x = 0; x < 4; x = x + 1) {
-            let at = clamp(vec2<i32>(base) + vec2<i32>(x - 1, y - 1), vec2<i32>(0, 0), dims - vec2<i32>(1, 1));
+    for (var y = 0; y <= last; y = y + 1) {
+        let wy = select(select(1.0, f.y, y == last), 1.0 - f.y, y == 0);
+        for (var x = 0; x <= last; x = x + 1) {
+            let wx = select(select(1.0, f.x, x == last), 1.0 - f.x, x == 0);
+            let at = clamp(vec2<i32>(base) + vec2<i32>(x - reach, y - reach), vec2<i32>(0, 0), dims - vec2<i32>(1, 1));
             if (ndc.z <= textureLoad(shadow_maps, at, layer, 0)) {
-                lit = lit + wx[x] * wy[y];
+                lit = lit + wx * wy;
             }
         }
     }
-    return lit / 9.0;
+    return lit / f32(last * last);
 }
 
 const PI: f32 = 3.14159265358979;
+
+// Where a picture of the whole sky, or a table of its light, is looked at towards `way`.
+fn sky_uv(way: vec3<f32>) -> vec2<f32> {
+    var d = vec3<f32>(0.0, 0.0, -1.0);
+    if (dot(way, way) > 0.0) { d = normalize(way); }
+    // Straight up and down have no side; the quotient of two zeros is not to be trusted.
+    var turn = 0.0;
+    if (abs(d.x) + abs(d.z) > 1e-7) { turn = atan2(d.x, -d.z); }
+    return vec2<f32>(0.5 + turn / (2.0 * PI), acos(clamp(d.y, -1.0, 1.0)) / PI);
+}
+
+fn sky_seen(way: vec3<f32>) -> vec3<f32> {
+    // count.w: there is a picture of the sky.
+    if (frame.count.w > 0.5) {
+        let uv = clamp(sky_uv(way), vec2<f32>(0.0), vec2<f32>(0.99999));
+        return clamp(sample(panorama, uv).rgb, vec3<f32>(0.0), vec3<f32>(1.0));
+    }
+    var up = 0.0;
+    if (dot(way, way) > 0.0) { up = normalize(way).y; }
+    var other = frame.sky_top.rgb;
+    if (up < 0.0) { other = frame.sky_ground.rgb; }
+    let rgb = mix(frame.sky_horizon.rgb, other, sqrt(clamp(abs(up), 0.0, 1.0)));
+    return clamp(rgb, vec3<f32>(0.0), vec3<f32>(1.0));
+}
+
+// The tables of `orbe_render3d::SkyLight`, one under the other.
+const SKY_COLUMNS: i32 = 32;
+const SKY_ROWS: i32 = 16;
+const SKY_LEVELS: i32 = 5;
+fn sky_place(level: i32, x: i32, y: i32) -> vec3<f32> {
+    let column = (x + SKY_COLUMNS) % SKY_COLUMNS;
+    let row = clamp(y, 0, SKY_ROWS - 1);
+    return textureLoad(sky_light, vec2<i32>(column, level * SKY_ROWS + row), 0).rgb;
+}
+fn sky_table(level: i32, way: vec3<f32>) -> vec3<f32> {
+    let at = sky_uv(way) * vec2<f32>(f32(SKY_COLUMNS), f32(SKY_ROWS)) - vec2<f32>(0.5);
+    let base = floor(at);
+    let f = at - base;
+    let x = i32(base.x);
+    let y = i32(base.y);
+    let top = mix(sky_place(level, x, y), sky_place(level, x + 1, y), f.x);
+    let low = mix(sky_place(level, x, y + 1), sky_place(level, x + 1, y + 1), f.x);
+    return mix(top, low, f.y);
+}
+
+// What a surface of `roughness` shows of its surroundings.
+fn reflected(way: vec3<f32>, roughness: f32) -> vec3<f32> {
+    if (frame.ambient.w < 0.5) { return frame.ambient.rgb; }
+    let level = clamp(roughness, 0.0, 1.0) * f32(SKY_LEVELS - 1);
+    let low = min(i32(level), SKY_LEVELS - 2);
+    var sharp: vec3<f32>;
+    if (low == 0) { sharp = sky_seen(way); } else { sharp = sky_table(low, way); }
+    return mix(sharp, sky_table(low + 1, way), level - f32(low));
+}
+
+// The fit of `orbe_render3d`'s `thrown_back`: a part its colour tints and a white one.
+fn thrown_back(roughness: f32, n_dot_v: f32) -> vec2<f32> {
+    let r = roughness * vec4<f32>(-1.0, -0.0275, -0.572, 0.022) + vec4<f32>(1.0, 0.0425, 1.04, -0.04);
+    let a = min(r.x * r.x, exp2(-9.28 * n_dot_v)) * r.x + r.y;
+    return clamp(vec2<f32>(-1.04, 1.04) * a + r.zw, vec2<f32>(0.0), vec2<f32>(1.0));
+}
+
+// How much of the light from all around reaches a point, as `orbe_render3d`'s `Contact::open`.
+const GOLDEN: f32 = 0.618034;
+fn open_to_light(position: vec3<f32>, n: vec3<f32>, pixel: vec2<i32>) -> f32 {
+    let reach = frame.right.w;
+    if (!(reach > 0.0)) { return 1.0; }
+    var helper = vec3<f32>(0.0, 1.0, 0.0);
+    if (abs(n.y) >= 0.99) { helper = vec3<f32>(1.0, 0.0, 0.0); }
+    let right = normalize(cross(n, helper));
+    let up = cross(right, n);
+    let turn = f32((pixel.x & 1) + (pixel.y & 1) * 2);
+    let dims = vec2<f32>(textureDimensions(seen));
+    let p = frame.projection;
+    let near = p.w / p.z;
+    var dark = 0.0;
+    for (var k = 0; k < 16; k = k + 1) {
+        let i = f32(k);
+        let high = 1.0 - (i + 0.5) / 16.0 * 0.95;
+        let flat_part = sqrt(1.0 - high * high);
+        let angle = (i * GOLDEN * 4.0 + turn * GOLDEN) * (PI / 2.0);
+        let spread = fract(i * GOLDEN * GOLDEN + turn * 0.25);
+        let way = right * (cos(angle) * flat_part) + up * (sin(angle) * flat_part) + n * high;
+        let q = position + way * (reach * (0.1 + 0.9 * spread * spread));
+        let view = frame.view * vec4<f32>(q, 1.0);
+        let far_off = -view.z;
+        if (!(far_off > near)) { continue; }
+        let at = vec2<f32>(p.x * view.x / far_off * 0.5 + 0.5, 0.5 - p.y * view.y / far_off * 0.5) * dims;
+        if (!(at.x >= 0.0 && at.x < dims.x && at.y >= 0.0 && at.y < dims.y)) { continue; }
+        let depth = textureLoad(seen, vec2<i32>(at), 0);
+        if (depth >= 1.0) { continue; }
+        let behind = far_off - p.w / (depth + p.z);
+        if (behind > reach * 0.02 + far_off * 0.001) {
+            let close = min(reach / behind, 1.0);
+            dark = dark + close * close;
+        }
+    }
+    return pow(clamp(1.0 - dark / 16.0, 0.0, 1.0), frame.up.w);
+}
 
 // The colour thickened by the fog between it and the eye.
 fn fogged(rgb: vec3<f32>, position: vec3<f32>) -> vec3<f32> {
@@ -213,6 +363,16 @@ fn tonemap(x: vec3<f32>) -> vec3<f32> {
     return x;
 }
 
+// A surface's light in the fog, times its alpha when it is see-through.
+fn laid(rgb: vec3<f32>, position: vec3<f32>, alpha: f32, flags: u32) -> vec4<f32> {
+    if ((flags & 64u) == 0u) { return vec4<f32>(fogged(rgb, position), 1.0); }
+    let a = clamp(alpha, 0.0, 1.0);
+    if ((flags & 128u) == 0u) { return vec4<f32>(fogged(rgb, position) * a, a); }
+    // Light that is added sinks into the fog, which what is behind already wears.
+    let sunk = fogged(rgb, position) - fogged(vec3<f32>(0.0), position);
+    return vec4<f32>(sunk * a, a);
+}
+
 @fragment
 fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
     // Read before anything can be discarded, as they compare neighbouring pixels.
@@ -220,6 +380,7 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     let dp2 = dpdy(v.world);
     let duv1 = dpdx(v.uv);
     let duv2 = dpdy(v.uv);
+    let object = Object(v.albedo, v.surface, v.emission);
     let flags = u32(object.surface.w);
     if (!front && (flags & 2u) == 0u) { discard; }
     var albedo = object.albedo.rgb;
@@ -230,15 +391,17 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         alpha = alpha * t.a;
     }
     if (object.surface.z >= 0.0 && alpha < object.surface.z) { discard; }
+    if ((flags & 64u) != 0u && alpha <= 0.0) { discard; }
     if ((flags & 4u) != 0u) {
         let plain = clamp(albedo, vec3<f32>(0.0), vec3<f32>(1.0));
-        return vec4<f32>(fogged(plain, v.world), 1.0);
+        return laid(plain, v.world, alpha, flags);
     }
     var n = v.normal;
     if (!front) { n = -n; }
     let length_squared = dot(n, n);
-    if (!(length_squared > 0.0)) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
+    if (!(length_squared > 0.0)) { return laid(vec3<f32>(0.0), v.world, alpha, flags); }
     n = n / sqrt(length_squared);
+    let open = open_to_light(v.world, n, vec2<i32>(v.clip.xy));
     let det = duv1.x * duv2.y - duv2.x * duv1.y;
     if ((flags & 8u) != 0u && det != 0.0) {
         let along_u = (dp1 * duv2.y - dp2 * duv1.y) * sign(det);
@@ -269,7 +432,13 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     let f0 = mix(vec3<f32>(0.04), albedo, metallic);
     let diffuse_color = albedo * (1.0 - metallic);
     let n_dot_v = max(dot(n, view), 1e-4);
-    var out = diffuse_color * frame.ambient.rgb;
+    var soft = frame.ambient.rgb;
+    if (frame.ambient.w > 0.5 && frame.eye.w > 0.0) {
+        soft = mix(soft, sky_table(SKY_LEVELS, n), frame.eye.w);
+    }
+    let back = thrown_back(roughness, n_dot_v);
+    let shown = reflected(n * (2.0 * dot(n, view)) - view, roughness);
+    var out = (diffuse_color * soft + (f0 * back.x + vec3<f32>(back.y)) * shown) * open;
     let count = u32(frame.count.x);
     for (var i = 0u; i < count; i = i + 1u) {
         let kind = frame.lights[i].vector.w;
@@ -311,7 +480,7 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     var light = object.emission.rgb;
     if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
     out = tonemap(max((out + light) * frame.count.y, vec3<f32>(0.0)));
-    return vec4<f32>(fogged(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world), 1.0);
+    return laid(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world, alpha, flags);
 }
 
 struct SkyOut {
@@ -331,20 +500,7 @@ fn vs_sky(@builtin(vertex_index) i: u32) -> SkyOut {
 @fragment
 fn fs_sky(v: SkyOut) -> @location(0) vec4<f32> {
     let towards = frame.right.xyz * v.at.x + frame.up.xyz * v.at.y + frame.forward.xyz;
-    // count.w: a picture of the sky is bound.
-    if (frame.count.w > 0.5 && dot(towards, towards) > 0.0) {
-        let d = normalize(towards);
-        let u = 0.5 + atan2(d.x, -d.z) / (2.0 * PI);
-        let down = acos(clamp(d.y, -1.0, 1.0)) / PI;
-        let seen = sample(picture, vec2<f32>(u, clamp(down, 0.0, 0.99999)));
-        return vec4<f32>(clamp(seen.rgb, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
-    }
-    var up = 0.0;
-    if (dot(towards, towards) > 0.0) { up = normalize(towards).y; }
-    var other = frame.sky_top.rgb;
-    if (up < 0.0) { other = frame.sky_ground.rgb; }
-    let rgb = mix(frame.sky_horizon.rgb, other, sqrt(clamp(abs(up), 0.0, 1.0)));
-    return vec4<f32>(clamp(rgb, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+    return vec4<f32>(sky_seen(towards), 1.0);
 }
 "#;
 
@@ -389,7 +545,16 @@ pub(crate) struct Cache {
     meshes: HashMap<usize, MeshBuffers>,
     pictures: HashMap<usize, Picture>,
     shadows: Option<ShadowMaps>,
+    sky: Option<SkyTables>,
     frame: u64,
+}
+
+/// The light of the last sky drawn, and which sky that was.
+struct SkyTables {
+    sky: Sky,
+    energy: f32,
+    panorama: Option<Arc<Texture>>,
+    view: wgpu::TextureView,
 }
 
 /// The depth maps the lights draw into: one layer for each view.
@@ -402,6 +567,8 @@ struct ShadowMaps {
 
 pub(crate) struct Pipelines {
     scene: wgpu::RenderPipeline,
+    mix: wgpu::RenderPipeline,
+    add: wgpu::RenderPipeline,
     sky: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     resolve: wgpu::RenderPipeline,
@@ -463,20 +630,6 @@ impl Pipelines {
                         wgpu::TextureViewDimension::D2Array,
                     ),
                 ),
-            ],
-        );
-        let object_layout = group(
-            "orbe 3d object",
-            &[
-                entry(0, both, uniform),
-                entry(
-                    1,
-                    wgpu::ShaderStages::FRAGMENT,
-                    texture(
-                        wgpu::TextureSampleType::Float { filterable: false },
-                        wgpu::TextureViewDimension::D2,
-                    ),
-                ),
                 entry(
                     2,
                     wgpu::ShaderStages::FRAGMENT,
@@ -497,12 +650,23 @@ impl Pipelines {
                     4,
                     wgpu::ShaderStages::FRAGMENT,
                     texture(
-                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureSampleType::Depth,
                         wgpu::TextureViewDimension::D2,
                     ),
                 ),
             ],
         );
+        let picture = |binding| {
+            entry(
+                binding,
+                wgpu::ShaderStages::FRAGMENT,
+                texture(
+                    wgpu::TextureSampleType::Float { filterable: false },
+                    wgpu::TextureViewDimension::D2,
+                ),
+            )
+        };
+        let object_layout = group("orbe 3d object", &[0, 1, 2, 3].map(picture));
         let view_layout = group(
             "orbe 3d light view",
             &[entry(0, wgpu::ShaderStages::VERTEX, uniform)],
@@ -519,18 +683,24 @@ impl Pipelines {
             offset,
             shader_location,
         };
-        use wgpu::VertexFormat::{Float32x2, Float32x3};
+        use wgpu::VertexFormat::{Float32x2, Float32x3, Float32x4};
         let attributes = [
             attr(Float32x3, 0, 0),
             attr(Float32x3, 12, 1),
             attr(Float32x2, 24, 2),
         ];
-        let target = [Some(wgpu::ColorTargetState {
-            format: COLOR_FORMAT,
-            blend: None,
-            write_mask: wgpu::ColorWrites::ALL,
-        })];
-        let drawing = |label, first, module: &wgpu::ShaderModule, targets| {
+        let each: Vec<_> = (0..OBJECT_FLOATS as u32 / 4)
+            .map(|i| attr(Float32x4, u64::from(i) * 16, 3 + i))
+            .collect();
+        let onto = |blend| {
+            [Some(wgpu::ColorTargetState {
+                format: COLOR_FORMAT,
+                blend,
+                write_mask: wgpu::ColorWrites::ALL,
+            })]
+        };
+        let target = onto(None);
+        let drawing = |label, first, module: &wgpu::ShaderModule, targets, solid: bool| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some(label),
                 layout: Some(&layout(first)),
@@ -538,17 +708,24 @@ impl Pipelines {
                     module,
                     entry_point: Some("vs_main"),
                     compilation_options: wgpu::PipelineCompilationOptions::default(),
-                    buffers: &[Some(wgpu::VertexBufferLayout {
-                        array_stride: STRIDE,
-                        step_mode: wgpu::VertexStepMode::Vertex,
-                        attributes: &attributes,
-                    })],
+                    buffers: &[
+                        Some(wgpu::VertexBufferLayout {
+                            array_stride: STRIDE,
+                            step_mode: wgpu::VertexStepMode::Vertex,
+                            attributes: &attributes,
+                        }),
+                        Some(wgpu::VertexBufferLayout {
+                            array_stride: OBJECT_FLOATS as u64 * 4,
+                            step_mode: wgpu::VertexStepMode::Instance,
+                            attributes: &each,
+                        }),
+                    ],
                 },
                 // Back faces are dropped in the shader, so one pipeline serves both kinds.
                 primitive: wgpu::PrimitiveState::default(),
                 depth_stencil: Some(wgpu::DepthStencilState {
                     format: DEPTH_FORMAT,
-                    depth_write_enabled: Some(true),
+                    depth_write_enabled: Some(solid),
                     depth_compare: Some(wgpu::CompareFunction::Less),
                     stencil: wgpu::StencilState::default(),
                     bias: wgpu::DepthBiasState::default(),
@@ -564,8 +741,21 @@ impl Pipelines {
                 cache: None,
             })
         };
-        let scene = drawing("orbe 3d", &frame_layout, &module, &target);
-        let shadow = drawing("orbe 3d shadow", &view_layout, &shadow_module, &[]);
+        let scene = drawing("orbe 3d", &frame_layout, &module, &target, true);
+        // The shader has multiplied the colour by its alpha.
+        let mix = wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING;
+        let add = wgpu::BlendState {
+            color: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::One,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            },
+            alpha: mix.alpha,
+        };
+        let (mix, add) = (onto(Some(mix)), onto(Some(add)));
+        let mix = drawing("orbe 3d mix", &frame_layout, &module, &mix, false);
+        let add = drawing("orbe 3d add", &frame_layout, &module, &add, false);
+        let shadow = drawing("orbe 3d shadow", &view_layout, &shadow_module, &[], true);
         let resolve = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("orbe 3d resolve"),
             layout: None,
@@ -590,7 +780,13 @@ impl Pipelines {
         // A triangle over the whole picture, behind everything that is drawn after it.
         let sky = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("orbe 3d sky"),
-            layout: Some(&layout(&frame_layout)),
+            layout: Some(
+                &device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                    label: Some("orbe 3d sky"),
+                    bind_group_layouts: &[Some(&frame_layout)],
+                    immediate_size: 0,
+                }),
+            ),
             vertex: wgpu::VertexState {
                 module: &module,
                 entry_point: Some("vs_sky"),
@@ -617,6 +813,8 @@ impl Pipelines {
         });
         Pipelines {
             scene,
+            mix,
+            add,
             sky,
             shadow,
             resolve,
@@ -667,6 +865,25 @@ fn normal_matrix(model: &Mat4) -> Option<Mat4> {
     Some(out)
 }
 
+/// Whether a box lies wholly to one side of what `view` sees, so nothing in it can show.
+fn out_of_sight(view: &Mat4, corners: &[Vec3; 8]) -> bool {
+    let clip = corners.map(|v| {
+        let [a, b, c, d] = view.cols;
+        let row = |i: usize| {
+            let part = |col: [f32; 4]| col.get(i).copied().unwrap_or(0.0);
+            part(a) * v.x + part(b) * v.y + part(c) * v.z + part(d)
+        };
+        [row(0), row(1), row(2), row(3)]
+    });
+    let all = |past: fn([f32; 4]) -> bool| clip.iter().all(|c| past(*c));
+    all(|[x, _, _, w]| x < -w)
+        || all(|[x, _, _, w]| x > w)
+        || all(|[_, y, _, w]| y < -w)
+        || all(|[_, y, _, w]| y > w)
+        || all(|[_, _, z, _]| z < 0.0)
+        || all(|[_, _, z, w]| z > w)
+}
+
 /// The frame's uniform, or `None` when the scene has no camera that can see.
 fn frame_uniform(
     scene: &Scene3d,
@@ -697,10 +914,15 @@ fn frame_uniform(
         far / (near - far),
         near * far / (near - far),
     ]);
-    out.extend([eye.x, eye.y, eye.z, 0.0]);
-    let a = scene.ambient;
-    out.extend([finite(a.r, 0.0), finite(a.g, 0.0), finite(a.b, 0.0), 0.0]);
     let env = &scene.environment;
+    out.extend([eye.x, eye.y, eye.z, unit(env.sky_light)]);
+    let a = scene.ambient;
+    out.extend([
+        finite(a.r, 0.0),
+        finite(a.g, 0.0),
+        finite(a.b, 0.0),
+        f32::from(u8::from(env.sky.is_some())),
+    ]);
     out.extend([
         lights.len() as f32,
         finite(env.exposure, 0.0).max(0.0),
@@ -716,12 +938,19 @@ fn frame_uniform(
     });
     out.extend(sky.iter().flat_map(|[r, g, b]| [*r, *g, *b, 0.0]));
     let axis = |v: Vec3| camera.world.transform_point(v) - eye;
-    for v in [
-        axis(Vec3::X) * (aspect / focal),
-        axis(Vec3::Y) * (1.0 / focal),
-        axis(-Vec3::Z),
+    let contact = env.contact.map_or([0.0; 2], |c| {
+        [
+            finite(c.radius, 0.0).max(0.0),
+            finite(c.strength, 0.0).max(0.0),
+        ]
+    });
+    let [reach, strength] = contact;
+    for (v, w) in [
+        (axis(Vec3::X) * (aspect / focal), reach),
+        (axis(Vec3::Y) * (1.0 / focal), strength),
+        (axis(-Vec3::Z), 0.0),
     ] {
-        out.extend([v.x, v.y, v.z, 0.0]);
+        out.extend([v.x, v.y, v.z, w]);
     }
     let start = out.len();
     out.extend(views.iter().take(MAX_SHADOW_VIEWS).flat_map(columns));
@@ -735,7 +964,11 @@ fn frame_uniform(
 fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
     let (v, c, a) = (l.vector, l.radiance, l.axis);
     let view = l.view.map_or(-1.0, |view| view as f32);
-    let cube = if l.cube { 1.0 } else { 0.0 };
+    let views = match (l.kind, l.cube) {
+        (0, _) => l.cascades as f32,
+        (_, true) => 6.0,
+        _ => 1.0,
+    };
     [
         v.x,
         v.y,
@@ -752,18 +985,20 @@ fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
         l.attenuation,
         l.angle_attenuation,
         view,
-        cube,
-        l.texel[0],
-        l.texel[1],
+        views,
+        l.texel,
+        l.blur as f32,
         0.0,
         0.0,
     ]
 }
 
-/// One object's uniform, or `None` when its transform flattens it or is not a number.
-fn object_uniform(object: &Object) -> Option<Vec<f32>> {
+/// What the card is told of one object, or `None` when its transform flattens it or is not a number.
+fn object_floats(object: &Object) -> Option<Vec<f32>> {
     let normal = normal_matrix(&object.world)?;
-    let mut out: Vec<f32> = columns(&object.world).chain(columns(&normal)).collect();
+    let mut out: Vec<f32> = columns(&object.world)
+        .chain(columns(&normal).take(12))
+        .collect();
     if !out.iter().all(|v| v.is_finite()) {
         return None;
     }
@@ -779,7 +1014,12 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
         + 4 * u32::from(m.unlit)
         + 8 * u32::from(object.skin.normal.is_some())
         + 16 * u32::from(object.skin.glow.is_some())
-        + 32 * u32::from(object.skin.metal_rough.is_some());
+        + 32 * u32::from(object.skin.metal_rough.is_some())
+        + match object.skin.blend {
+            Blend::Opaque => 0,
+            Blend::Mix => 64,
+            Blend::Add => 64 + 128,
+        };
     out.extend([
         finite(m.metallic, 0.0).clamp(0.0, 1.0),
         finite(m.roughness, 1.0).clamp(0.04, 1.0),
@@ -797,6 +1037,59 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
             .map_or(0.0, |(_, s)| finite(*s, 1.0)),
     ]);
     Some(out)
+}
+
+/// What objects must share to be drawn in one go: their mesh and pictures, by their addresses,
+/// and how they go over what is behind them.
+type BatchKey = ([usize; 5], Blend);
+
+fn batch_key(object: &Object) -> BatchKey {
+    let of = |map: Option<&Arc<Texture>>| map.map_or(0, |t| Arc::as_ptr(t) as usize);
+    let skin = &object.skin;
+    let key = [
+        Arc::as_ptr(&object.mesh) as usize,
+        of(skin.texture.as_ref()),
+        of(skin.normal.as_ref().map(|(map, _)| map)),
+        of(skin.glow.as_ref()),
+        of(skin.metal_rough.as_ref()),
+    ];
+    (key, skin.blend)
+}
+
+/// Objects the card draws in one go.
+struct Batch {
+    vertices: wgpu::Buffer,
+    indices: wgpu::Buffer,
+    count: u32,
+    group: wgpu::BindGroup,
+    blend: Blend,
+    /// Where its objects begin among those of the picture.
+    first: u32,
+    /// The box around each of its objects.
+    corners: Vec<[Vec3; 8]>,
+}
+
+impl Batch {
+    /// Draws the objects that `view` can see, each run of them at once.
+    fn draw(&self, pass: &mut wgpu::RenderPass<'_>, view: Option<&Mat4>) {
+        let mut ready = false;
+        let mut at = self.first;
+        let seen = |c: &[Vec3; 8]| !view.is_some_and(|view| out_of_sight(view, c));
+        for run in self.corners.chunk_by(|a, b| seen(a) == seen(b)) {
+            let from = at;
+            at += run.len() as u32;
+            if !run.first().is_some_and(seen) {
+                continue;
+            }
+            if !ready {
+                pass.set_bind_group(1, &self.group, &[]);
+                pass.set_vertex_buffer(0, self.vertices.slice(..));
+                pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
+                ready = true;
+            }
+            pass.draw_indexed(0..self.count, 0, from..at);
+        }
+    }
 }
 
 impl Gpu {
@@ -924,6 +1217,64 @@ impl Gpu {
         maps
     }
 
+    /// The tables of the sky's light, worked out again only when the sky changes. A scene without
+    /// a sky gets the white dot, which the shader never reads.
+    fn sky_light(&self, cache: &mut Cache, scene: &Scene3d) -> Result<wgpu::TextureView, GpuError> {
+        let Some(sky) = scene.environment.sky else {
+            return self.picture(cache, None);
+        };
+        let energy = finite(scene.environment.sky_energy, 0.0);
+        let same = |a: &Option<Arc<Texture>>| match (a, &scene.panorama) {
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            (None, None) => true,
+            _ => false,
+        };
+        if let Some(tables) = &cache.sky {
+            if tables.sky == sky && tables.energy == energy && same(&tables.panorama) {
+                return Ok(tables.view.clone());
+            }
+        }
+        let light = SkyLight::new(&sky, scene.panorama.as_deref(), energy);
+        let floats: Vec<f32> = light
+            .texels()
+            .iter()
+            .flat_map(|[r, g, b]| [*r, *g, *b, 1.0])
+            .collect();
+        let size = wgpu::Extent3d {
+            width: SKY_COLUMNS as u32,
+            height: (SKY_ROWS * (SKY_LEVELS + 1)) as u32,
+            depth_or_array_layers: 1,
+        };
+        let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("orbe 3d sky light"),
+            size,
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba32Float,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[],
+        });
+        self.queue.write_texture(
+            texture.as_image_copy(),
+            &bytes(&floats),
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(size.width * 16),
+                rows_per_image: Some(size.height),
+            },
+            size,
+        );
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        cache.sky = Some(SkyTables {
+            sky,
+            energy,
+            panorama: scene.panorama.clone(),
+            view: view.clone(),
+        });
+        Ok(view)
+    }
+
     /// Draws `scene` into a new `width` x `height` image on a background of `clear`, as
     /// [`orbe_render3d::render3d`] does.
     pub fn render3d(
@@ -933,29 +1284,19 @@ impl Gpu {
         height: u32,
         clear: Color,
     ) -> Result<Image, GpuError> {
-        check_size(width, height)?;
-        // A device that refuses something must not take the program with it.
-        let invalid = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let memory = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
-        let drawn = self.draw3d(scene, width, height, clear);
-        let failed = [
-            pollster::block_on(memory.pop()),
-            pollster::block_on(invalid.pop()),
-        ];
-        if let Some(error) = failed.into_iter().flatten().next() {
-            *self.cache.lock().unwrap_or_else(PoisonError::into_inner) = Cache::default();
-            return Err(GpuError::Device(error.to_string()));
-        }
-        drawn.map(|image| finish(image, &scene.environment, clear))
+        let drawn = self.guarded(|| self.draw3d(scene, width, height, clear))?;
+        let image = self.read_back(drawn)?;
+        Ok(finish(image, &scene.environment, clear))
     }
 
-    fn draw3d(
+    pub(crate) fn draw3d(
         &self,
         scene: &Scene3d,
         width: u32,
         height: u32,
         clear: Color,
-    ) -> Result<Image, GpuError> {
+    ) -> Result<Drawn, GpuError> {
+        check_size(width, height)?;
         let device = &self.device;
         let max_side = device.limits().max_texture_dimension_2d;
         if width > max_side || height > max_side {
@@ -982,11 +1323,8 @@ impl Gpu {
             })
         };
         let drawn_usage = wgpu::TextureUsages::RENDER_ATTACHMENT
-            | if twice {
-                wgpu::TextureUsages::TEXTURE_BINDING
-            } else {
-                wgpu::TextureUsages::COPY_SRC
-            };
+            | wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_SRC;
         let color = target(width * samples, height * samples, COLOR_FORMAT, drawn_usage);
         let depth = target(
             width * samples,
@@ -997,8 +1335,9 @@ impl Gpu {
         let color_view = color.create_view(&wgpu::TextureViewDescriptor::default());
         let depth_view = depth.create_view(&wgpu::TextureViewDescriptor::default());
 
-        let rig = rig(scene);
-        let frame = frame_uniform(scene, &rig.lights, &rig.views, width as f32 / height as f32);
+        let aspect = width as f32 / height as f32;
+        let rig = rig(scene, aspect);
+        let frame = frame_uniform(scene, &rig.lights, &rig.views, aspect);
         let views = if frame.is_some() {
             rig.views.as_slice()
         } else {
@@ -1006,8 +1345,24 @@ impl Gpu {
         };
         let mut cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
         cache.frame = cache.frame.wrapping_add(1);
-        let mut draws = Vec::new();
+        let mut draws: Vec<Batch> = Vec::new();
         let maps = self.shadow_maps(&mut cache, views.len());
+        let panorama = self.picture(&mut cache, scene.panorama.as_ref())?;
+        let sky_light = self.sky_light(&mut cache, scene)?;
+        // The depth of the picture itself, which contact shadows are found from.
+        let to_clip = scene
+            .camera
+            .as_ref()
+            .and_then(|c| view_projection(c, aspect));
+        let contact = to_clip.filter(|_| frame.is_some() && scene.environment.contact.is_some());
+        let (w, h) = contact.map_or((1, 1), |_| (width * samples, height * samples));
+        let seen = target(
+            w,
+            h,
+            DEPTH_FORMAT,
+            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+        );
+        let seen = seen.create_view(&wgpu::TextureViewDescriptor::default());
         let frame_group = frame.map(|floats| {
             let uniform = self.buffer(
                 "orbe 3d frame",
@@ -1026,89 +1381,96 @@ impl Gpu {
                         binding: 1,
                         resource: wgpu::BindingResource::TextureView(&maps.all),
                     },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: wgpu::BindingResource::TextureView(&panorama),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 3,
+                        resource: wgpu::BindingResource::TextureView(&sky_light),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 4,
+                        resource: wgpu::BindingResource::TextureView(&seen),
+                    },
                 ],
             })
         });
+        let mut each: Vec<Vec<f32>> = Vec::new();
         if frame_group.is_some() {
-            for object in &scene.objects {
-                let Some(floats) = object_uniform(object) else {
+            let mut known: HashMap<BatchKey, usize> = HashMap::new();
+            let order = drawing_order(scene);
+            for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
+                let Some(floats) = object_floats(object) else {
                     continue;
                 };
                 debug_assert_eq!(floats.len(), OBJECT_FLOATS);
-                let view = self.picture(&mut cache, object.skin.texture.as_ref())?;
-                let normal = object.skin.normal.as_ref().map(|(map, _)| map);
-                let normal = self.picture(&mut cache, normal)?;
-                let glow = self.picture(&mut cache, object.skin.glow.as_ref())?;
-                let metal_rough = self.picture(&mut cache, object.skin.metal_rough.as_ref())?;
-                let uniform = self.buffer(
-                    "orbe 3d object",
-                    wgpu::BufferUsages::UNIFORM,
-                    &bytes(&floats),
-                );
-                let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("orbe 3d object"),
-                    layout: &self.space.object_layout,
-                    entries: &[
-                        wgpu::BindGroupEntry {
-                            binding: 0,
-                            resource: uniform.as_entire_binding(),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 1,
-                            resource: wgpu::BindingResource::TextureView(&view),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 2,
-                            resource: wgpu::BindingResource::TextureView(&normal),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 3,
-                            resource: wgpu::BindingResource::TextureView(&glow),
-                        },
-                        wgpu::BindGroupEntry {
-                            binding: 4,
-                            resource: wgpu::BindingResource::TextureView(&metal_rough),
-                        },
-                    ],
-                });
-                let mesh = self.mesh(&mut cache, &object.mesh);
-                draws.push((
-                    mesh.vertices.clone(),
-                    mesh.indices.clone(),
-                    mesh.count,
-                    group,
-                ));
+                let (key, skin) = (batch_key(object), &object.skin);
+                // See-through things keep their order, so only neighbours go together.
+                let last = draws.len().wrapping_sub(1);
+                let found = known
+                    .get(&key)
+                    .copied()
+                    .filter(|&i| skin.blend == Blend::Opaque || i == last);
+                let batch = match found.and_then(|i| draws.get_mut(i)) {
+                    Some(batch) => batch,
+                    None => {
+                        let normal = skin.normal.as_ref().map(|(map, _)| map);
+                        let maps = [
+                            skin.texture.as_ref(),
+                            normal,
+                            skin.glow.as_ref(),
+                            skin.metal_rough.as_ref(),
+                        ];
+                        let mut views = Vec::with_capacity(maps.len());
+                        for map in maps {
+                            views.push(self.picture(&mut cache, map)?);
+                        }
+                        let entries: Vec<_> = (0..)
+                            .zip(&views)
+                            .map(|(binding, view)| wgpu::BindGroupEntry {
+                                binding,
+                                resource: wgpu::BindingResource::TextureView(view),
+                            })
+                            .collect();
+                        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                            label: Some("orbe 3d object"),
+                            layout: &self.space.object_layout,
+                            entries: &entries,
+                        });
+                        let mesh = self.mesh(&mut cache, &object.mesh);
+                        known.insert(key, draws.len());
+                        each.push(Vec::new());
+                        draws.push(Batch {
+                            vertices: mesh.vertices.clone(),
+                            indices: mesh.indices.clone(),
+                            count: mesh.count,
+                            group,
+                            blend: skin.blend,
+                            first: 0,
+                            corners: Vec::new(),
+                        });
+                        let Some(batch) = draws.last_mut() else {
+                            continue;
+                        };
+                        batch
+                    }
+                };
+                batch.corners.push(object.box_corners());
+                if let Some(all) = each.get_mut(found.unwrap_or(last.wrapping_add(1))) {
+                    all.extend(floats);
+                }
             }
         }
-        let sky_group = if frame_group.is_some() && scene.environment.sky.is_some() {
-            let panorama = self.picture(&mut cache, scene.panorama.as_ref())?;
-            let white = self.picture(&mut cache, None)?;
-            let uniform = self.buffer(
-                "orbe 3d sky",
-                wgpu::BufferUsages::UNIFORM,
-                &bytes(&[0.0; OBJECT_FLOATS]),
-            );
-            let view = |binding, view| wgpu::BindGroupEntry {
-                binding,
-                resource: wgpu::BindingResource::TextureView(view),
-            };
-            Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("orbe 3d sky"),
-                layout: &self.space.object_layout,
-                entries: &[
-                    wgpu::BindGroupEntry {
-                        binding: 0,
-                        resource: uniform.as_entire_binding(),
-                    },
-                    view(1, &panorama),
-                    view(2, &white),
-                    view(3, &white),
-                    view(4, &white),
-                ],
-            }))
-        } else {
-            None
-        };
+        // Every object of the picture, batch after batch.
+        let mut first = 0;
+        for batch in &mut draws {
+            batch.first = first;
+            first += batch.corners.len() as u32;
+        }
+        let each: Vec<f32> = each.into_iter().flatten().collect();
+        let each = (!each.is_empty())
+            .then(|| self.buffer("orbe 3d objects", wgpu::BufferUsages::VERTEX, &bytes(&each)));
         // What this picture did not use leaves the card.
         let now = cache.frame;
         cache.meshes.retain(|_, m| m.frame == now);
@@ -1122,7 +1484,8 @@ impl Gpu {
         let alpha = unit(clear.a);
         let premul = |v: f32| f64::from(unit(v) * alpha);
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        for (view, layer) in views.iter().zip(&maps.layers) {
+        let own = contact.as_ref().map(|view| (view, &seen));
+        for (view, layer) in views.iter().zip(&maps.layers).chain(own) {
             let floats: Vec<f32> = columns(view).collect();
             let uniform = self.buffer(
                 "orbe 3d light view",
@@ -1154,11 +1517,15 @@ impl Gpu {
             });
             pass.set_pipeline(&self.space.shadow);
             pass.set_bind_group(0, &light, &[]);
-            for (vertices, indices, count, group) in &draws {
-                pass.set_bind_group(1, group, &[]);
-                pass.set_vertex_buffer(0, vertices.slice(..));
-                pass.set_index_buffer(indices.slice(..), wgpu::IndexFormat::Uint32);
-                pass.draw_indexed(0..*count, 0, 0..1);
+            let own = std::ptr::eq(layer, &seen);
+            let Some(each) = &each else { continue };
+            pass.set_vertex_buffer(1, each.slice(..));
+            for batch in &draws {
+                // See-through things darken no corners, and what adds light throws no shadow.
+                let blend = batch.blend;
+                if blend != Blend::Add && (blend == Blend::Opaque || !own) {
+                    batch.draw(&mut pass, Some(view));
+                }
             }
         }
         {
@@ -1191,30 +1558,42 @@ impl Gpu {
                 multiview_mask: None,
             });
             if let Some(frame_group) = &frame_group {
-                if let Some(sky_group) = &sky_group {
+                if scene.environment.sky.is_some() {
                     pass.set_pipeline(&self.space.sky);
                     pass.set_bind_group(0, frame_group, &[]);
-                    pass.set_bind_group(1, sky_group, &[]);
                     pass.draw(0..3, 0..1);
                 }
-                pass.set_pipeline(&self.space.scene);
-                pass.set_bind_group(0, frame_group, &[]);
-                for (vertices, indices, count, group) in &draws {
-                    pass.set_bind_group(1, group, &[]);
-                    pass.set_vertex_buffer(0, vertices.slice(..));
-                    pass.set_index_buffer(indices.slice(..), wgpu::IndexFormat::Uint32);
-                    pass.draw_indexed(0..*count, 0, 0..1);
+                if let Some(each) = &each {
+                    pass.set_bind_group(0, frame_group, &[]);
+                    pass.set_vertex_buffer(1, each.slice(..));
+                }
+                let mut now = None;
+                for batch in &draws {
+                    if now != Some(batch.blend) {
+                        now = Some(batch.blend);
+                        pass.set_pipeline(match batch.blend {
+                            Blend::Opaque => &self.space.scene,
+                            Blend::Mix => &self.space.mix,
+                            Blend::Add => &self.space.add,
+                        });
+                    }
+                    batch.draw(&mut pass, to_clip.as_ref());
                 }
             }
         }
         if !twice {
-            return self.read_back(encoder, &color, width, height);
+            return Ok(Drawn {
+                encoder,
+                texture: color,
+            });
         }
         let resolved = target(
             width,
             height,
             COLOR_FORMAT,
-            wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            wgpu::TextureUsages::RENDER_ATTACHMENT
+                | wgpu::TextureUsages::COPY_SRC
+                | wgpu::TextureUsages::TEXTURE_BINDING,
         );
         let resolved_view = resolved.create_view(&wgpu::TextureViewDescriptor::default());
         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -1246,6 +1625,9 @@ impl Gpu {
             pass.set_bind_group(0, &group, &[]);
             pass.draw(0..3, 0..1);
         }
-        self.read_back(encoder, &resolved, width, height)
+        Ok(Drawn {
+            encoder,
+            texture: resolved,
+        })
     }
 }

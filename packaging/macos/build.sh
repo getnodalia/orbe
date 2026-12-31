@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
-# Build the Orbe editor for one macOS architecture: bin/orbe.macos.editor.<arch>
+# Build the Orbe editor and player for one macOS architecture, into
+# target/<triple>/release/{orbe-studio,orbe-player}.
 #
 # Usage: packaging/macos/build.sh arm64|x86_64
 #
-# Metal draws on Apple silicon; Intel Macs run the Compatibility renderer, so the build needs no
-# Vulkan SDK and no prebuilt ANGLE (vulkan=no angle=no): nothing here comes from outside this
-# repository or Xcode. Needs scons 4.4 or newer.
+# Needs a stable Rust toolchain with the target installed (rustup target add <triple>).
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 
-ARCH="${1:-}"
-case "$ARCH" in
-  arm64 | x86_64) ;;
+case "${1:-}" in
+  arm64) TRIPLE=aarch64-apple-darwin ;;
+  x86_64) TRIPLE=x86_64-apple-darwin ;;
   *) echo "usage: $0 arm64|x86_64" >&2; exit 2 ;;
 esac
 
 cd "$ROOT"
-scons platform=macos target=editor arch="$ARCH" vulkan=no angle=no accesskit=no \
-  module_mono_enabled=no optimize=speed lto=none debug_symbols=no \
-  -j"$(sysctl -n hw.ncpu)"
-test -f "bin/orbe.macos.editor.$ARCH" || { echo "error: bin/orbe.macos.editor.$ARCH is missing" >&2; exit 1; }
-echo "==> built bin/orbe.macos.editor.$ARCH"
+# The floor Info.plist declares.
+export MACOSX_DEPLOYMENT_TARGET=11.0
+cargo build --release --locked --target "$TRIPLE" -p orbe-studio -p orbe-player
+for bin in orbe-studio orbe-player; do
+  test -x "target/$TRIPLE/release/$bin" || { echo "error: $bin was not built" >&2; exit 1; }
+done
+echo "==> built target/$TRIPLE/release"

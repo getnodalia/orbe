@@ -113,11 +113,13 @@ fn materials_of(
             "d" => {
                 if let Some([d]) = numbers::<1>(&mut words) {
                     surface.base_color[3] = unit(d);
+                    surface.blend = surface.base_color[3] < 1.0;
                 }
             }
             "Tr" => {
                 if let Some([t]) = numbers::<1>(&mut words) {
                     surface.base_color[3] = unit(1.0 - t);
+                    surface.blend = surface.base_color[3] < 1.0;
                 }
             }
             "Ns" => {
