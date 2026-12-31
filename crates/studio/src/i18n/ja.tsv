@@ -37,7 +37,7 @@ A colour from its place in the rainbow	虹の中の位置で決まる色
 A colour that each node has in the inspector	各ノードがインスペクターで持つ色
 A direction from four actions	4つのアクションからの方向
 A link of this text is clicked	このテキストのリンクがクリックされたとき
-A material goes on something with a surface in 3D	マテリアルは3Dの面を持つものに付けます
+A material goes on something that is drawn	マテリアルは描画されるものに付けます
 A node	ノード
 A node's shape	ノードの形
 A number at random between two	2つの間のランダムな数
@@ -414,6 +414,7 @@ Fit to Text	テキストに合わせる
 Fits the walls	壁に合わせる
 Fixed	固定
 Fixed Top Left	左上に固定
+Flash	フラッシュ
 Flies outwards	外側へ飛ぶ
 Flip horizontally	左右反転
 Flip vertically	上下反転
@@ -722,6 +723,7 @@ One floor down (Page Down)	1 階下へ (Page Down)
 One floor up (Page Up)	1 階上へ (Page Up)
 One of a script…	スクリプトの値…
 One page for any browser	どのブラウザーでも開ける 1 ページ
+One pixel of what is drawn, as a part of uv	描かれるものの 1 ピクセル（uv に対する割合）
 One raised to the other	一方をもう一方で累乗
 One shot	ワンショット
 One way	一方向
@@ -745,6 +747,7 @@ Orthogonal (Fast)	正投影（高速）
 Out	出
 OutIn	出入
 Outer radius	外側の半径
+Outline	輪郭線
 Output	出力
 Overdraw	オーバードロー
 Overlay	オーバーレイ
@@ -875,6 +878,7 @@ Right margin	右余白
 Right to Left	右から左
 Right-to-Left	右から左
 Ring	リング
+Ripples	さざ波
 Rolling drag	転がり抵抗
 Rotation	回転
 Rotation Only	回転のみ
@@ -1213,6 +1217,7 @@ Web	ウェブ
 Web page	ウェブページ
 Website	ウェブサイト
 Weight centre	重心
+What is drawn there without the paint, with how much of it there is	マテリアルなしでそこに描かれるものと、その濃さ
 What is in a cell	セルの中身
 What is over the whole number	整数を超えた部分
 What is square to both	両方に垂直な向き

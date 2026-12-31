@@ -670,6 +670,7 @@ fn menus_lie_over_a_scene_as_the_processor_lays_them() {
         shape: Shape::Rect(orbe_math::Vec2::new(40.0, 90.0)),
         color,
         fixed: true,
+        coat: None,
     };
     let list = DrawList {
         items: vec![

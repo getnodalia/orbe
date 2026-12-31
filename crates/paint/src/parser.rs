@@ -322,7 +322,10 @@ impl Parser {
             let Some(step) = self.read.steps.get(i as usize) else {
                 continue;
             };
-            if matches!(step.op, Op::Input(_) | Op::Param(_) | Op::Picture(..)) {
+            if matches!(
+                step.op,
+                Op::Input(_) | Op::Param(_) | Op::Picture(..) | Op::Own(_)
+            ) {
                 self.at = from;
                 return self.fail(
                     "a setting begins with a value that is the same everywhere",
@@ -708,6 +711,10 @@ impl Parser {
                 let back = self.two(Two::Mul, normal, twice)?;
                 self.two(Two::Sub, way, back)?
             }
+            ("drawn", &[at]) => {
+                self.exactly(at, Kind::Numbers(2), line, name)?;
+                self.push(Op::Own(at), Kind::Numbers(4))?
+            }
             ("turn", &[at, angle]) => {
                 self.exactly(at, Kind::Numbers(2), line, name)?;
                 self.exactly(angle, NUMBER, line, name)?;
@@ -910,11 +917,14 @@ impl Parser {
     fn check_move(&self) -> Result<()> {
         let to = self.read.outputs.first().copied().flatten();
         for r in needed(&self.read.steps, to.into_iter()) {
-            if let Some(Op::Input(input)) = self.read.steps.get(r as usize).map(|s| s.op) {
-                if !input.early() {
-                    let message = "\"move\" can only use uv, time, place, world, origin and normal";
-                    return Err(PaintError::new(0, message, ""));
-                }
+            let known = match self.read.steps.get(r as usize).map(|s| s.op) {
+                Some(Op::Input(input)) => input.early(),
+                Some(Op::Own(_)) => false,
+                _ => true,
+            };
+            if !known {
+                let message = "\"move\" can only use uv, time, place, world, origin and normal";
+                return Err(PaintError::new(0, message, ""));
             }
         }
         Ok(())

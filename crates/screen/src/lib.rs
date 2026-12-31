@@ -294,6 +294,7 @@ mod tests {
             items: Vec::new(),
             camera: None,
             lighting: None,
+            time: 0.0,
         }
     }
 
@@ -319,6 +320,7 @@ mod tests {
             shape: orbe_render::Shape::Rect(orbe_math::Vec2::new(8.0, 24.0)),
             color: Color::new(1.0, 0.0, 0.0, 1.0),
             fixed: true,
+            coat: None,
         });
         let scene = orbe_render3d::Scene3d::default();
         let bare = screen.image(Subject::Space(&scene), 32, 24, CLEAR).unwrap();

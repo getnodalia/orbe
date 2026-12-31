@@ -37,7 +37,7 @@ A colour from its place in the rainbow	O culoare după locul ei în curcubeu
 A colour that each node has in the inspector	O culoare pe care fiecare nod o are în inspector
 A direction from four actions	O direcție din patru acțiuni
 A link of this text is clicked	Se face clic pe un link din acest text
-A material goes on something with a surface in 3D	Un material se pune pe ceva cu suprafață în 3D
+A material goes on something that is drawn	Un material se pune pe ceva care se desenează
 A node	Un nod
 A node's shape	Forma unui nod
 A number at random between two	Un număr aleatoriu între două valori
@@ -414,6 +414,7 @@ Fit to Text	Potrivire la text
 Fits the walls	După pereți
 Fixed	Fix
 Fixed Top Left	Fix sus stânga
+Flash	Sclipire
 Flies outwards	Zboară spre exterior
 Flip horizontally	Oglindește orizontal
 Flip vertically	Oglindește vertical
@@ -722,6 +723,7 @@ One floor down (Page Down)	Un etaj mai jos (Page Down)
 One floor up (Page Up)	Un etaj mai sus (Page Up)
 One of a script…	O valoare dintr-un script…
 One page for any browser	O pagină pentru orice browser
+One pixel of what is drawn, as a part of uv	Un pixel din ce se desenează, ca parte din uv
 One raised to the other	Unul ridicat la celălalt
 One shot	Lovitură unică
 One way	Sens unic
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonal (rapid)
 Out	Afară
 OutIn	OutIn
 Outer radius	Rază exterioară
+Outline	Contur
 Output	Ieșire
 Overdraw	Desenare multiplă
 Overlay	Suprapunere
@@ -875,6 +878,7 @@ Right margin	Margine dreaptă
 Right to Left	De la dreapta la stânga
 Right-to-Left	Dreapta-stânga
 Ring	Inel
+Ripples	Unduiri
 Rolling drag	Rezistență la rulare
 Rotation	Rotație
 Rotation Only	Doar rotație
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Pagină web
 Website	Site web
 Weight centre	Centrul de greutate
+What is drawn there without the paint, with how much of it there is	Ce se desenează acolo fără material și cât este din el
 What is in a cell	Ce este într-o celulă
 What is over the whole number	Ce trece peste numărul întreg
 What is square to both	Ce este perpendicular pe ambele

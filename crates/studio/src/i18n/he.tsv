@@ -37,7 +37,7 @@ A colour from its place in the rainbow	צבע לפי מקומו בקשת
 A colour that each node has in the inspector	צבע שיש לכל צומת במפקח
 A direction from four actions	כיוון משילוב של ארבע פעולות
 A link of this text is clicked	נלחץ קישור בטקסט הזה
-A material goes on something with a surface in 3D	חומר מונח על משהו עם משטח בתלת־ממד
+A material goes on something that is drawn	חומר מונח על משהו שמצויר
 A node	צומת
 A node's shape	צורה של צומת
 A number at random between two	מספר אקראי בין שניים
@@ -414,6 +414,7 @@ Fit to Text	התאמה לטקסט
 Fits the walls	לפי הקירות
 Fixed	קבוע
 Fixed Top Left	קבוע שמאלה למעלה
+Flash	הבזק
 Flies outwards	עף החוצה
 Flip horizontally	הפיכה אופקית
 Flip vertically	הפיכה אנכית
@@ -722,6 +723,7 @@ One floor down (Page Down)	קומה למטה (Page Down)
 One floor up (Page Up)	קומה למעלה (Page Up)
 One of a script…	ערך של סקריפט…
 One page for any browser	דף אחד לכל דפדפן
+One pixel of what is drawn, as a part of uv	פיקסל אחד ממה שמצויר, כחלק מ־uv
 One raised to the other	האחד בחזקת השני
 One shot	ירייה בודדת
 One way	חד־כיווני
@@ -745,6 +747,7 @@ Orthogonal (Fast)	אורתוגונלי (מהיר)
 Out	יציאה
 OutIn	יציאה ואז כניסה
 Outer radius	רדיוס חיצוני
+Outline	קו מתאר
 Output	פלט
 Overdraw	ציור כפול
 Overlay	שכבת-על
@@ -875,6 +878,7 @@ Right margin	שוליים ימניים
 Right to Left	מימין לשמאל
 Right-to-Left	מימין לשמאל
 Ring	טבעת
+Ripples	אדוות
 Rolling drag	התנגדות גלגול
 Rotation	סיבוב
 Rotation Only	סיבוב בלבד
@@ -1213,6 +1217,7 @@ Web	אינטרנט
 Web page	דף אינטרנט
 Website	אתר אינטרנט
 Weight centre	מרכז הכובד
+What is drawn there without the paint, with how much of it there is	מה שמצויר שם בלי החומר, וכמה ממנו יש
 What is in a cell	מה יש בתא
 What is over the whole number	מה שמעבר למספר השלם
 What is square to both	מה שמאונך לשניהם

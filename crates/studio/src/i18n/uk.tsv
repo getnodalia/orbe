@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Колір за його місцем у 
 A colour that each node has in the inspector	Колір кожного вузла в інспекторі
 A direction from four actions	Напрямок з чотирьох дій
 A link of this text is clicked	Натиснуто посилання в цьому тексті
-A material goes on something with a surface in 3D	Матеріал кладуть на те, що має поверхню в 3D
+A material goes on something that is drawn	Матеріал кладеться на те, що малюється
 A node	Вузол
 A node's shape	Форма вузла
 A number at random between two	Випадкове число між двома
@@ -414,6 +414,7 @@ Fit to Text	Підігнати до тексту
 Fits the walls	За стінами
 Fixed	Фіксовано
 Fixed Top Left	Фіксовано вгорі ліворуч
+Flash	Спалах
 Flies outwards	Летить назовні
 Flip horizontally	Віддзеркалити горизонтально
 Flip vertically	Віддзеркалити вертикально
@@ -722,6 +723,7 @@ One floor down (Page Down)	На поверх нижче (Page Down)
 One floor up (Page Up)	На поверх вище (Page Up)
 One of a script…	Значення зі скрипта…
 One page for any browser	Одна сторінка для будь-якого браузера
+One pixel of what is drawn, as a part of uv	Один піксель намальованого як частка uv
 One raised to the other	Одне в степені іншого
 One shot	Одноразовий
 One way	Одностороннє
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ортогональний (швидко)
 Out	Назовні
 OutIn	OutIn
 Outer radius	Зовнішній радіус
+Outline	Контур
 Output	Вивід
 Overdraw	Перемальовування
 Overlay	Накладання
@@ -875,6 +878,7 @@ Right margin	Праве поле
 Right to Left	Справа наліво
 Right-to-Left	Справа наліво
 Ring	Кільце
+Ripples	Брижі
 Rolling drag	Опір коченню
 Rotation	Обертання
 Rotation Only	Лише обертання
@@ -1213,6 +1217,7 @@ Web	Веб
 Web page	Вебсторінка
 Website	Вебсайт
 Weight centre	Центр мас
+What is drawn there without the paint, with how much of it there is	Що малюється там без матеріалу і скільки його
 What is in a cell	Що є в клітинці
 What is over the whole number	Залишок понад ціле число
 What is square to both	Те, що перпендикулярне до обох

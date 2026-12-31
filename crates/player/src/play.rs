@@ -323,7 +323,8 @@ impl Running {
         self.content.textures.set_density(density);
         let tree = self.game.tree();
         let camera = orbe_render::scene_camera(tree, &self.content.textures);
-        let list = build_draw_list_with(tree, &self.content.textures).magnified(w, h, density);
+        let mut list = build_draw_list_with(tree, &self.content.textures).magnified(w, h, density);
+        list.time = self.game.time() as f32;
         if is_space(tree) {
             let mut scene = prepare_with(tree, &self.content.models, &self.orbit, false);
             scene.time = self.game.time() as f32;

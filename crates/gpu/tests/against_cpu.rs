@@ -141,6 +141,7 @@ fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D
                 shape: Shape::Rect(Vec2::new(32.0, 32.0)),
                 color: Color::new(0.0, 0.0, 0.5, 1.0),
                 fixed: false,
+                coat: None,
             },
             DrawItem {
                 world,
@@ -153,10 +154,12 @@ fn sprite_list(texture: Texture, filter: Filter, tint: Color, world: Transform2D
                 },
                 color: tint,
                 fixed: false,
+                coat: None,
             },
         ],
         camera: None,
         lighting: None,
+        time: 0.0,
     }
 }
 
@@ -306,12 +309,14 @@ fn many_sprites_and_degenerate_ones_do_not_fail() {
             },
             color: Color::new(1.0, 1.0, 1.0, if i % 11 == 0 { f32::NAN } else { 1.0 }),
             fixed: false,
+            coat: None,
         });
     }
     let list = DrawList {
         items,
         camera: None,
         lighting: None,
+        time: 0.0,
     };
     let img = gpu.render(&list, 40, 40, Color::default()).unwrap();
     assert_eq!((img.width(), img.height()), (40, 40));
@@ -446,9 +451,11 @@ fn a_shape_that_crosses_itself_is_refused_rather_than_left_out() {
             shape: Shape::Polygon(corners.iter().map(|(x, y)| Vec2::new(*x, *y)).collect()),
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             fixed: false,
+            coat: None,
         }],
         camera: None,
         lighting: None,
+        time: 0.0,
     };
     let refused = gpu.render(&list, 8, 8, Color::default());
     assert!(matches!(refused, Err(GpuError::Shape)));
@@ -466,4 +473,126 @@ fn a_flat_picture_left_on_the_card_is_the_one_that_is_read_back() {
     let pairs = reference.pixels().iter().zip(shown.pixels());
     let worst = pairs.map(|(a, b)| a.abs_diff(*b)).max().unwrap();
     assert!(worst <= 1, "{worst}");
+}
+
+/// Sprites, shapes and text that wear `source`: a sheet's frame, one flipped, one turned, in the
+/// view of a camera and beside a light.
+fn painted_room(source: &str) -> DrawList {
+    use orbe_render::{build_draw_list_with, Coat, Textures};
+    let mut tree = SceneTree::new("Root", "Node2D").unwrap();
+    let root = tree.root();
+    let v2 = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+    let text = |s: &str| Variant::Str(s.to_owned());
+    let mut add = |name: &str, class: &str, props: Vec<(&str, Variant)>| {
+        let h = tree.add_child(root, name, class).unwrap();
+        for (key, value) in props {
+            tree.set_property(h, key, value).unwrap();
+        }
+    };
+    let worn = || ("paint", text("a.paint"));
+    let sprite = |x: f32, y: f32| {
+        vec![
+            worn(),
+            ("texture", text("sheet.png")),
+            ("position", v2(x, y)),
+            ("scale", v2(2.0, 2.0)),
+        ]
+    };
+    let mut frame = sprite(24.0, 24.0);
+    frame.extend([("hframes", Variant::Int(2)), ("frame", Variant::Int(1))]);
+    add("Frame", "Sprite2D", frame);
+    let mut flipped = sprite(72.0, 24.0);
+    flipped.push(("flip_h", Variant::Bool(true)));
+    add("Flipped", "Sprite2D", flipped);
+    let mut turned = sprite(28.0, 72.0);
+    turned.extend([
+        ("rotation", Variant::Float(0.6)),
+        ("modulate", Variant::Color(Color::new(1.0, 0.7, 0.5, 0.8))),
+        ("texture_filter", text("nearest")),
+    ]);
+    add("Turned", "Sprite2D", turned);
+    let round = (0..12).flat_map(|i| {
+        let (sin, cos) = (i as f32 * std::f32::consts::TAU / 12.0).sin_cos();
+        [cos * 18.0, sin * 18.0].map(|v| Variant::Float(f64::from(v)))
+    });
+    let shape = vec![
+        worn(),
+        ("polygon", Variant::Array(round.collect())),
+        ("position", v2(74.0, 72.0)),
+        ("color", Variant::Color(Color::new(0.3, 0.6, 0.9, 1.0))),
+    ];
+    add("Shape", "Polygon2D", shape);
+    let lamp = vec![
+        ("position", v2(48.0, 48.0)),
+        ("color", Variant::Color(Color::new(1.0, 0.9, 0.7, 1.0))),
+    ];
+    add("Lamp", "PointLight2D", lamp);
+    let night = Variant::Color(Color::new(0.4, 0.4, 0.6, 1.0));
+    add("Night", "CanvasModulate", vec![("color", night)]);
+    let bytes: Vec<u8> = (0..16 * 16)
+        .flat_map(|i| {
+            let (x, y) = (i % 16, i / 16);
+            let inside = (2..14).contains(&x) && (2..14).contains(&y);
+            [
+                if x % 4 < 2 { 40 } else { 220 },
+                200,
+                60 + y as u8 * 10,
+                u8::from(inside) * 255,
+            ]
+        })
+        .collect();
+    let mut textures = Textures::default();
+    textures.insert("sheet.png", Texture::from_rgba8(16, 16, &bytes).unwrap());
+    let paint = orbe_paint::Paint::parse(source).unwrap();
+    let picture = Arc::new(checker());
+    let pictures = std::array::from_fn(|_| Some(Arc::clone(&picture)));
+    textures.insert_coat("a.paint", Arc::new(Coat::new(paint, pictures)));
+    let mut list = build_draw_list_with(&tree, &textures);
+    assert!(list.items.iter().all(|i| i.coat.is_some()));
+    assert!(list.lighting.is_some());
+    list.time = 1.25;
+    list
+}
+
+/// How far apart two pictures are: the mean difference of a channel, and the part of the pixels
+/// that are more than `far` apart.
+fn apart(a: &Image, b: &Image, far: u8) -> (f32, f32) {
+    let all = a.pixels().iter().zip(b.pixels());
+    let sum: f32 = all.map(|(x, y)| f32::from(x.abs_diff(*y))).sum();
+    let count = a
+        .pixels()
+        .chunks(4)
+        .zip(b.pixels().chunks(4))
+        .filter(|(p, q)| p.iter().zip(*q).any(|(x, y)| x.abs_diff(*y) > far))
+        .count();
+    let pixels = a.pixels().len() as f32;
+    (sum / pixels, count as f32 * 4.0 / pixels)
+}
+
+#[test]
+fn paints_match_the_cpu_rasteriser() {
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.05, 0.05, 0.08, 1.0);
+    let bent = "orbe_paint 1
+picture cloth = \"cloth.png\"
+let there = drawn(uv + vec2(0.05, 0.1) * sin(time + uv.y * 6))
+move = vec3(sin(place.y * 0.2 + time) * 4, cos(origin.x), 0)
+color = there.xyz * cloth(uv * 2).rgb + vec3(pixel, 0) * 0.5
+glow = vec3(0, 0, fract(world.x / 40)) * 0.3
+alpha = there.w
+";
+    let examples = orbe_paint::EXAMPLES;
+    let all = examples.iter().copied().chain([("Bent", bent)]);
+    for (name, source) in all {
+        let list = painted_room(source);
+        let cpu = render(&list, 96, 96, clear).unwrap();
+        let card = gpu.render(&list, 96, 96, clear).unwrap();
+        let (mean, far) = apart(&cpu, &card, 40);
+        eprintln!("{name}: {mean} on average, {far} far apart");
+        assert!(mean < 1.5 && far < 0.03, "{name}: {mean} {far}");
+        // And it shows.
+        let bare = painted_room("orbe_paint 1\n");
+        let bare = render(&bare, 96, 96, clear).unwrap();
+        assert!(apart(&cpu, &bare, 3).0 > 0.2, "{name} changes nothing");
+    }
 }

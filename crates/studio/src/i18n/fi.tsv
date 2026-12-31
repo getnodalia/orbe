@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Väri sen paikasta sateenkaaressa
 A colour that each node has in the inspector	Väri, joka jokaisella solmulla on tarkastimessa
 A direction from four actions	Suunta neljästä toiminnosta
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
-A material goes on something with a surface in 3D	Materiaali asetetaan johonkin, jolla on 3D-pinta
+A material goes on something that is drawn	Materiaali kuuluu johonkin, joka piirretään
 A node	Solmu
 A node's shape	Solmun muoto
 A number at random between two	Satunnaisluku kahden välillä
@@ -414,6 +414,7 @@ Fit to Text	Sovita tekstiin
 Fits the walls	Seinien mukaan
 Fixed	Kiinteä
 Fixed Top Left	Kiinteä vasemmalle ylös
+Flash	Välähdys
 Flies outwards	Lentää ulospäin
 Flip horizontally	Käännä vaakasuunnassa
 Flip vertically	Käännä pystysuunnassa
@@ -722,6 +723,7 @@ One floor down (Page Down)	Kerros alas (Page Down)
 One floor up (Page Up)	Kerros ylös (Page Up)
 One of a script…	Skriptin arvo…
 One page for any browser	Yksi sivu mille tahansa selaimelle
+One pixel of what is drawn, as a part of uv	Yksi pikseli piirretystä uv:n osana
 One raised to the other	Toinen korotettuna toiseen
 One shot	Yksittäinen
 One way	Yksisuuntainen
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonaalinen (nopea)
 Out	Ulos
 OutIn	Ulos ja sisään
 Outer radius	Ulkosäde
+Outline	Ääriviiva
 Output	Tulos
 Overdraw	Ylipiirto
 Overlay	Peitto
@@ -875,6 +878,7 @@ Right margin	Oikea reuna
 Right to Left	Oikealta vasemmalle
 Right-to-Left	Oikealta vasemmalle
 Ring	Rengas
+Ripples	Väreet
 Rolling drag	Vierintävastus
 Rotation	Kierto
 Rotation Only	Vain kierto
@@ -1213,6 +1217,7 @@ Web	Verkko
 Web page	Verkkosivu
 Website	Verkkosivusto
 Weight centre	Painopiste
+What is drawn there without the paint, with how much of it there is	Mitä siihen piirretään ilman materiaalia ja kuinka paljon sitä on
 What is in a cell	Mitä ruudussa on
 What is over the whole number	Kokonaisluvun ylittävä osa
 What is square to both	Kumpaankin kohtisuora

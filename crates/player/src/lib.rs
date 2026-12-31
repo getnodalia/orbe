@@ -169,6 +169,7 @@ impl Content {
             match load_model(pack, &folder, value) {
                 Ok(model) => {
                     problems.extend(model.warnings.iter().map(|w| format!("{value}: {w}")));
+                    model.lend_flat(value, &mut textures);
                     models.insert(value, model);
                 }
                 Err(e) => problems.push(format!("{value}: {e}")),

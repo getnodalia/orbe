@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Một màu theo vị trí trên cầu v�
 A colour that each node has in the inspector	Một màu mà mỗi nút có trong trình kiểm tra
 A direction from four actions	Một hướng từ bốn hành động
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
-A material goes on something with a surface in 3D	Vật liệu được đặt lên thứ có bề mặt 3D
+A material goes on something that is drawn	Vật liệu đặt lên thứ được vẽ ra
 A node	Một nút
 A node's shape	Hình dạng của một nút
 A number at random between two	Một số ngẫu nhiên giữa hai số
@@ -414,6 +414,7 @@ Fit to Text	Vừa với văn bản
 Fits the walls	Khớp với tường
 Fixed	Cố định
 Fixed Top Left	Cố định trên trái
+Flash	Lóe sáng
 Flies outwards	Bay ra ngoài
 Flip horizontally	Lật ngang
 Flip vertically	Lật dọc
@@ -722,6 +723,7 @@ One floor down (Page Down)	Xuống một tầng (Page Down)
 One floor up (Page Up)	Lên một tầng (Page Up)
 One of a script…	Một giá trị của tập lệnh…
 One page for any browser	Một trang cho mọi trình duyệt
+One pixel of what is drawn, as a part of uv	Một điểm ảnh của thứ được vẽ, tính theo phần của uv
 One raised to the other	Số này lũy thừa số kia
 One shot	Phát một lần
 One way	Một chiều
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Trực giao (Nhanh)
 Out	Ra
 OutIn	OutIn
 Outer radius	Bán kính ngoài
+Outline	Đường viền
 Output	Đầu ra
 Overdraw	Vẽ đè
 Overlay	Lớp phủ
@@ -875,6 +878,7 @@ Right margin	Lề phải
 Right to Left	Từ phải sang trái
 Right-to-Left	Phải sang trái
 Ring	Vòng
+Ripples	Gợn sóng
 Rolling drag	Lực cản lăn
 Rotation	Xoay
 Rotation Only	Chỉ xoay
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Trang web
 Website	Trang web
 Weight centre	Trọng tâm
+What is drawn there without the paint, with how much of it there is	Thứ được vẽ ở đó khi không có vật liệu, và có bao nhiêu
 What is in a cell	Có gì trong một ô
 What is over the whole number	Phần vượt quá số nguyên
 What is square to both	Hướng vuông góc với cả hai

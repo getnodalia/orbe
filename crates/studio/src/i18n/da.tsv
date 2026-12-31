@@ -37,7 +37,7 @@ A colour from its place in the rainbow	En farve efter dens plads i regnbuen
 A colour that each node has in the inspector	En farve, som hver node har i inspektøren
 A direction from four actions	En retning fra fire handlinger
 A link of this text is clicked	Der klikkes på et link i denne tekst
-A material goes on something with a surface in 3D	Et materiale lægges på noget med en overflade i 3D
+A material goes on something that is drawn	Et materiale skal på noget, der tegnes
 A node	En node
 A node's shape	En nodes form
 A number at random between two	Et tilfældigt tal mellem to
@@ -414,6 +414,7 @@ Fit to Text	Tilpas til tekst
 Fits the walls	Følger vægge
 Fixed	Fast
 Fixed Top Left	Fast øverst til venstre
+Flash	Glimt
 Flies outwards	Flyver udad
 Flip horizontally	Vend vandret
 Flip vertically	Vend lodret
@@ -722,6 +723,7 @@ One floor down (Page Down)	En etage ned (Page Down)
 One floor up (Page Up)	En etage op (Page Up)
 One of a script…	En værdi fra et script…
 One page for any browser	Én side til enhver browser
+One pixel of what is drawn, as a part of uv	Én pixel af det tegnede, som en del af uv
 One raised to the other	Den ene opløftet i den anden
 One shot	Enkelt
 One way	Envejs
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonal (hurtig)
 Out	Ud
 OutIn	Ud og ind
 Outer radius	Ydre radius
+Outline	Kontur
 Output	Udgang
 Overdraw	Overtegning
 Overlay	Overlejring
@@ -875,6 +878,7 @@ Right margin	Højre margen
 Right to Left	Højre mod venstre
 Right-to-Left	Højre-til-venstre
 Ring	Ring
+Ripples	Krusninger
 Rolling drag	Rullemodstand
 Rotation	Rotation
 Rotation Only	Kun rotation
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Webside
 Website	Websted
 Weight centre	Tyngdepunkt
+What is drawn there without the paint, with how much of it there is	Hvad der tegnes dér uden materialet, og hvor meget af det der er
 What is in a cell	Hvad der er i en celle
 What is over the whole number	Det, der er over det hele tal
 What is square to both	Det, der er vinkelret på begge

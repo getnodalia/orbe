@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 //! The CPU reference rasteriser.
 
+use crate::coat::Worn;
 use crate::draw::{DrawItem, DrawList, Shape};
+use crate::mesh::{painted_triangles, tint};
 use orbe_math::{Color, Vec2};
 use std::fmt;
 
@@ -207,32 +209,134 @@ pub(crate) fn screen_polygon(
     width: u32,
     height: u32,
 ) -> Option<Vec<Vec2>> {
-    let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
-    let (center, zoom) = match list.camera {
-        Some(c) => (c.eye(width, height), c.zoom),
-        None => (half, Vec2::ONE),
-    };
-    let local: Vec<Vec2> = match &item.shape {
-        Shape::Rect(s) | Shape::Sprite { size: s, .. } => {
-            vec![Vec2::ZERO, Vec2::new(s.x, 0.0), *s, Vec2::new(0.0, s.y)]
-        }
-        Shape::Polygon(p) => p.clone(),
-    };
-    let pts: Vec<Vec2> = local
-        .iter()
-        .map(|&p| {
-            let w = item.world.apply(p);
-            match list.camera.filter(|_| !item.fixed) {
-                // The camera centre maps to the image centre, scaled by the zoom.
-                Some(_) => Vec2::new(
-                    (w.x - center.x) * zoom.x + half.x,
-                    (w.y - center.y) * zoom.y + half.y,
-                ),
-                None => w,
-            }
-        })
-        .collect();
+    let seen = seen_at(list, item, width, height);
+    let corners = item.shape.corners();
+    let pts: Vec<Vec2> = corners.iter().map(|&p| seen(item.world.apply(p))).collect();
     (pts.len() >= 3 && pts.iter().all(|p| p.is_finite())).then_some(pts)
+}
+
+/// Where in the image is what `item` draws at a point.
+pub(crate) fn seen_at(
+    list: &DrawList,
+    item: &DrawItem,
+    width: u32,
+    height: u32,
+) -> impl Fn(Vec2) -> Vec2 {
+    let half = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
+    let view = list
+        .camera
+        .filter(|_| !item.fixed)
+        .map(|c| (c.eye(width, height), c.zoom));
+    move |w| match view {
+        // The camera centre maps to the image centre, scaled by the zoom.
+        Some((center, zoom)) => Vec2::new(
+            (w.x - center.x) * zoom.x + half.x,
+            (w.y - center.y) * zoom.y + half.y,
+        ),
+        None => w,
+    }
+}
+
+/// The pixels of an image of `width` x `height` that a shape with these corners may touch, as
+/// `(x0, x1, y0, y1)`.
+fn touched(
+    pts: impl Iterator<Item = Vec2>,
+    width: u32,
+    height: u32,
+) -> Option<(usize, usize, usize, usize)> {
+    let far = Vec2::new(f32::INFINITY, f32::INFINITY);
+    let (low, high) = pts.fold((far, -far), |(low, high), p| {
+        (
+            Vec2::new(low.x.min(p.x), low.y.min(p.y)),
+            Vec2::new(high.x.max(p.x), high.y.max(p.y)),
+        )
+    });
+    let (x0, y0) = (low.x.floor().max(0.0), low.y.floor().max(0.0));
+    let (x1, y1) = (
+        high.x.ceil().min(width as f32),
+        high.y.ceil().min(height as f32),
+    );
+    (x0 < x1 && y0 < y1).then_some((x0 as usize, x1 as usize, y0 as usize, y1 as usize))
+}
+
+/// Draws an item that wears a paint: each pixel is asked once how it looks, in the middle of
+/// what the item covers of it.
+fn draw_painted(
+    list: &DrawList,
+    item: &DrawItem,
+    worn: &Worn,
+    (width, height): (u32, u32),
+    lit: &dyn Fn(usize) -> [f32; 3],
+    buf: &mut [[f32; 4]],
+) -> bool {
+    let Some(triangles) = painted_triangles(list, item, worn, (width, height)) else {
+        return false;
+    };
+    let Some([r, g, b, left]) = tint(item) else {
+        return true;
+    };
+    let corners = triangles.iter().flatten().map(|c| c.seen);
+    let Some((x0, x1, y0, y1)) = touched(corners, width, height) else {
+        return true;
+    };
+    // Where each pixel is in what is drawn, added up over the samples of it that are covered.
+    let across = x1 - x0;
+    let mut covered = vec![(Vec2::ZERO, 0u32); across * (y1 - y0)];
+    for triangle in &triangles {
+        let [p, q, r] = triangle.map(|c| c.seen);
+        let det = (q - p).cross(r - p);
+        if !det.is_finite() || det.abs() <= f32::EPSILON {
+            continue;
+        }
+        let Some((tx0, tx1, ty0, ty1)) = touched([p, q, r].into_iter(), width, height) else {
+            continue;
+        };
+        let [dp, dq, dr] = triangle.map(|c| c.drawn);
+        for y in ty0..ty1 {
+            for x in tx0..tx1 {
+                let Some((sum, hits)) = covered.get_mut((y - y0) * across + x - x0) else {
+                    continue;
+                };
+                for sample in 0..SAMPLES * SAMPLES {
+                    let at = Vec2::new(
+                        x as f32 + ((sample % SAMPLES) as f32 + 0.5) / SAMPLES as f32,
+                        y as f32 + ((sample / SAMPLES) as f32 + 0.5) / SAMPLES as f32,
+                    );
+                    if inside(&[p, q, r], at) {
+                        let v = (at - p).cross(r - p) / det;
+                        let w = (q - p).cross(at - p) / det;
+                        *sum = *sum + dp + (dq - dp) * v + (dr - dp) * w;
+                        *hits += 1;
+                    }
+                }
+            }
+        }
+    }
+    let texture = |at: Vec2| match &item.shape {
+        Shape::Sprite {
+            texture, filter, ..
+        } => texture.sample(at.x, at.y, *filter),
+        _ => [1.0; 4],
+    };
+    for (i, (sum, hits)) in covered.iter().enumerate() {
+        if *hits == 0 {
+            continue;
+        }
+        let at = (y0 + i / across) * width as usize + x0 + i % across;
+        let told = worn.told(*sum * (1.0 / *hits as f32));
+        let look = worn.look(&told, list.time, &texture, [r, g, b]);
+        let part = (*hits as f32 / (SAMPLES * SAMPLES) as f32).min(1.0);
+        let cov = look.alpha.clamp(0.0, 1.0) * left * part;
+        let Some([red, green, blue, alpha]) = buf.get_mut(at) else {
+            continue;
+        };
+        let all = look.color.iter().zip(look.glow).zip(lit(at));
+        for (d, ((color, glow), light)) in [red, green, blue].into_iter().zip(all) {
+            *d = (color * light + glow).max(0.0) * cov + *d * (1.0 - cov);
+        }
+        *alpha = cov + *alpha * (1.0 - cov);
+    }
+    true
 }
 
 /// Maps a point in a quad's plane to texture coordinates: `(u, v)` with `p = p0 + u*e1 + v*e2`.
@@ -314,39 +418,14 @@ pub fn render(
         if !a.is_finite() || a <= 0.0 {
             continue;
         }
-        let min_x = pts
-            .iter()
-            .map(|p| p.x)
-            .fold(f32::INFINITY, f32::min)
-            .floor()
-            .max(0.0);
-        let max_x = pts
-            .iter()
-            .map(|p| p.x)
-            .fold(f32::NEG_INFINITY, f32::max)
-            .ceil()
-            .min(width as f32);
-        let min_y = pts
-            .iter()
-            .map(|p| p.y)
-            .fold(f32::INFINITY, f32::min)
-            .floor()
-            .max(0.0);
-        let max_y = pts
-            .iter()
-            .map(|p| p.y)
-            .fold(f32::NEG_INFINITY, f32::max)
-            .ceil()
-            .min(height as f32);
-        if min_x >= max_x || min_y >= max_y {
-            continue;
+        if let Some(worn) = &item.coat {
+            if draw_painted(list, item, worn, (width, height), &lit, &mut buf) {
+                continue;
+            }
         }
-        let (x0, x1, y0, y1) = (
-            min_x as usize,
-            max_x as usize,
-            min_y as usize,
-            max_y as usize,
-        );
+        let Some((x0, x1, y0, y1)) = touched(pts.iter().copied(), width, height) else {
+            continue;
+        };
         let src = [item.color.r, item.color.g, item.color.b].map(|v| {
             if v.is_finite() {
                 v.clamp(0.0, 1.0)
@@ -447,6 +526,7 @@ mod tests {
             shape: Shape::Rect(Vec2::new(w, h)),
             color,
             fixed: false,
+            coat: None,
         }
     }
 
@@ -517,6 +597,7 @@ mod tests {
             )],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let img = render(&l, 8, 4, BLACK).unwrap();
         assert_eq!(img.pixel(0, 0), Some([0, 0, 0, 255]));
@@ -534,6 +615,7 @@ mod tests {
             items: vec![rect_item(0.0, 0.0, 0.5, 1.0, WHITE)],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let img = render(&l, 1, 1, BLACK).unwrap();
         // Half the pixel is white in linear light: 0.5 linear encodes to 188 in sRGB.
@@ -547,6 +629,7 @@ mod tests {
             items: vec![rect_item(0.0, 0.0, 1.0, 1.0, half)],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let img = render(&l, 1, 1, BLACK).unwrap();
         assert_eq!(img.pixel(0, 0), Some([188, 188, 188, 255]));
@@ -587,12 +670,14 @@ mod tests {
             ]),
             color: WHITE,
             fixed: false,
+            coat: None,
         };
         let img = render(
             &DrawList {
                 items: vec![tri],
                 camera: None,
                 lighting: None,
+                time: 0.0,
             },
             8,
             8,
@@ -612,6 +697,7 @@ mod tests {
                 items: vec![spin],
                 camera: None,
                 lighting: None,
+                time: 0.0,
             },
             8,
             8,
@@ -634,6 +720,7 @@ mod tests {
                     items: vec![item],
                     camera: None,
                     lighting: None,
+                    time: 0.0,
                 };
                 let _ = render(&l, 4, 4, Color::new(a, b, a, b));
             }
@@ -657,11 +744,13 @@ mod tests {
             },
             color: WHITE,
             fixed: false,
+            coat: None,
         };
         let list = DrawList {
             items: vec![item],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         let img = render(&list, 6, 4, BLACK).unwrap();
         assert_eq!(img.pixel(1, 1), Some([255, 0, 0, 255]));
@@ -729,11 +818,13 @@ mod tests {
             },
             color: WHITE,
             fixed: false,
+            coat: None,
         };
         let list = DrawList {
             items: vec![item],
             camera: None,
             lighting: None,
+            time: 0.0,
         };
         assert!(render(&list, 4, 4, BLACK).is_ok());
     }

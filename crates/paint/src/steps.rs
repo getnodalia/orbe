@@ -24,6 +24,7 @@ pub(crate) enum Input {
     Place,
     World,
     Origin,
+    Pixel,
     Normal,
     View,
     Color,
@@ -35,18 +36,19 @@ pub(crate) enum Input {
 
 impl Input {
     /// Those a paint reads by name. The others are what an output is before it is set.
-    pub(crate) const NAMED: [(&'static str, Input); 6] = [
+    pub(crate) const NAMED: [(&'static str, Input); 7] = [
         ("uv", Input::Uv),
         ("time", Input::Time),
         ("place", Input::Place),
         ("world", Input::World),
         ("origin", Input::Origin),
+        ("pixel", Input::Pixel),
         ("view", Input::View),
     ];
 
     pub(crate) fn kind(self) -> Kind {
         match self {
-            Input::Uv => Kind::Numbers(2),
+            Input::Uv | Input::Pixel => Kind::Numbers(2),
             Input::Time | Input::Alpha | Input::Metallic | Input::Roughness => NUMBER,
             _ => THREE,
         }
@@ -219,6 +221,8 @@ pub(crate) enum Op {
     Hue(Reg),
     /// A picture at a place.
     Picture(u8, Reg),
+    /// What is drawn without the paint, at a place.
+    Own(Reg),
 }
 
 /// Everything a step reads, at most four others.
@@ -233,6 +237,7 @@ pub(crate) fn reads(op: &Op) -> [Option<Reg>; 4] {
         | Op::Random(a)
         | Op::Cells(a, _)
         | Op::Hue(a)
+        | Op::Own(a)
         | Op::Picture(_, a) => [Some(a), None, None, None],
         Op::Two(_, a, b) | Op::Dot(a, b) | Op::Cross(a, b) => [Some(a), Some(b), None, None],
         Op::Pick(a, b, c) => [Some(a), Some(b), Some(c), None],
@@ -247,7 +252,7 @@ pub(crate) fn cost(op: &Op) -> usize {
         Op::Clouds(_) => 64,
         Op::Cells(_, true) => 16,
         Op::Cells(_, false) => 48,
-        Op::Picture(..) => 8,
+        Op::Picture(..) | Op::Own(_) => 8,
         _ => 1,
     }
 }

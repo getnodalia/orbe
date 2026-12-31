@@ -16,6 +16,7 @@
 
 mod coat;
 mod flat;
+mod flat_coat;
 mod present;
 mod three;
 

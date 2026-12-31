@@ -21,6 +21,8 @@ pub struct Spot {
     pub world: [f32; 3],
     /// Where its node is in the world.
     pub origin: [f32; 3],
+    /// How much of `uv` one pixel of its own picture takes.
+    pub pixel: [f32; 2],
     /// Which way it faces.
     pub normal: [f32; 3],
     /// Towards the eye.
@@ -85,6 +87,9 @@ impl Values {
         &self.0
     }
 }
+
+/// Asked for in place of a picture's number, what is drawn without the paint.
+pub const OWN: usize = usize::MAX;
 
 /// The colour of a picture at a place, as light, or as it is written when it has numbers.
 pub(crate) type Pictures<'a> = &'a dyn Fn(usize, [f32; 2]) -> [f32; 4];
@@ -190,6 +195,10 @@ pub(crate) fn run_step(
                 let [u, v] = spot.uv;
                 [u, v, 0.0, 0.0]
             }
+            Input::Pixel => {
+                let [u, v] = spot.pixel;
+                [u, v, 0.0, 0.0]
+            }
             Input::Time => number(spot.time),
             Input::Place => four(spot.place),
             Input::World => four(spot.world),
@@ -242,6 +251,10 @@ pub(crate) fn run_step(
         Op::Picture(i, at) => {
             let [u, v, ..] = reg(at);
             pictures(usize::from(i), [finite(u), finite(v)])
+        }
+        Op::Own(at) => {
+            let [u, v, ..] = reg(at);
+            pictures(OWN, [finite(u), finite(v)])
         }
     };
     // What a value does not have counts for nothing in a length.

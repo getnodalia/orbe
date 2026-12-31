@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Warna menurut tempatnya di pelangi
 A colour that each node has in the inspector	Warna yang dimiliki tiap node di inspektur
 A direction from four actions	Sebuah arah dari empat aksi
 A link of this text is clicked	Tautan pada teks ini diklik
-A material goes on something with a surface in 3D	Material dipasang pada sesuatu yang punya permukaan 3D
+A material goes on something that is drawn	Material dipasang pada sesuatu yang digambar
 A node	Sebuah node
 A node's shape	Bentuk sebuah node
 A number at random between two	Sebuah angka acak di antara dua
@@ -414,6 +414,7 @@ Fit to Text	Sesuaikan dengan teks
 Fits the walls	Ikuti dinding
 Fixed	Tetap
 Fixed Top Left	Kiri atas tetap
+Flash	Kilat
 Flies outwards	Terbang ke luar
 Flip horizontally	Balik horizontal
 Flip vertically	Balik vertikal
@@ -722,6 +723,7 @@ One floor down (Page Down)	Turun satu lantai (Page Down)
 One floor up (Page Up)	Naik satu lantai (Page Up)
 One of a script…	Nilai dari skrip…
 One page for any browser	Satu halaman untuk peramban apa pun
+One pixel of what is drawn, as a part of uv	Satu piksel dari yang digambar, sebagai bagian dari uv
 One raised to the other	Satu dipangkatkan yang lain
 One shot	Sekali jalan
 One way	Satu arah
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonal (Cepat)
 Out	Keluar
 OutIn	Keluar-Masuk
 Outer radius	Radius luar
+Outline	Garis luar
 Output	Keluaran
 Overdraw	Overdraw
 Overlay	Tumpang tindih
@@ -875,6 +878,7 @@ Right margin	Margin kanan
 Right to Left	Kanan ke kiri
 Right-to-Left	Kanan ke kiri
 Ring	Cincin
+Ripples	Riak
 Rolling drag	Hambatan gulir
 Rotation	Rotasi
 Rotation Only	Rotasi saja
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Halaman web
 Website	Situs web
 Weight centre	Pusat massa
+What is drawn there without the paint, with how much of it there is	Yang digambar di sana tanpa material, beserta seberapa banyak
 What is in a cell	Isi sebuah sel
 What is over the whole number	Sisa di atas bilangan bulat
 What is square to both	Yang tegak lurus pada keduanya

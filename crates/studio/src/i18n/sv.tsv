@@ -37,7 +37,7 @@ A colour from its place in the rainbow	En färg efter sin plats i regnbågen
 A colour that each node has in the inspector	En färg som varje nod har i inspektören
 A direction from four actions	En riktning från fyra åtgärder
 A link of this text is clicked	En länk i texten klickas
-A material goes on something with a surface in 3D	Ett material läggs på något med en yta i 3D
+A material goes on something that is drawn	Ett material ska på något som ritas
 A node	En nod
 A node's shape	En nods form
 A number at random between two	Ett slumpmässigt tal mellan två
@@ -414,6 +414,7 @@ Fit to Text	Passa till text
 Fits the walls	Följer väggar
 Fixed	Fast
 Fixed Top Left	Fast uppe till vänster
+Flash	Blixt
 Flies outwards	Flyger utåt
 Flip horizontally	Vänd horisontellt
 Flip vertically	Vänd vertikalt
@@ -722,6 +723,7 @@ One floor down (Page Down)	En våning ned (Page Down)
 One floor up (Page Up)	En våning upp (Page Up)
 One of a script…	Ett värde från ett skript…
 One page for any browser	En sida för alla webbläsare
+One pixel of what is drawn, as a part of uv	En pixel av det ritade, som en del av uv
 One raised to the other	Den ena upphöjd till den andra
 One shot	Engångs
 One way	Enkelriktad
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonal (snabb)
 Out	Ut
 OutIn	OutIn
 Outer radius	Yttre radie
+Outline	Kontur
 Output	Utdata
 Overdraw	Överritning
 Overlay	Överlägg
@@ -875,6 +878,7 @@ Right margin	Höger marginal
 Right to Left	Höger till vänster
 Right-to-Left	Höger-till-vänster
 Ring	Ring
+Ripples	Krusningar
 Rolling drag	Rullmotstånd
 Rotation	Rotation
 Rotation Only	Endast rotation
@@ -1213,6 +1217,7 @@ Web	Webb
 Web page	Webbsida
 Website	Webbplats
 Weight centre	Tyngdpunkt
+What is drawn there without the paint, with how much of it there is	Vad som ritas där utan materialet, och hur mycket det finns av det
 What is in a cell	Vad som finns i en cell
 What is over the whole number	Det som är över heltalet
 What is square to both	Det som är vinkelrätt mot båda

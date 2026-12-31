@@ -17,6 +17,7 @@ fn spot() -> Spot {
         place: [1.0, 2.0, 3.0],
         world: [4.0, 5.0, 6.0],
         origin: [3.0, 3.0, 3.0],
+        pixel: [0.125, 0.25],
         normal: [0.0, 0.0, 1.0],
         view: [0.0, 0.6, 0.8],
         look: Look {
@@ -292,4 +293,19 @@ fn every_example_is_a_paint_that_shows() {
         assert!(shows.into_iter().any(|o| paint.sets(o)), "{name}");
         assert!(!paint.params().is_empty(), "{name}");
     }
+}
+
+#[test]
+fn what_is_drawn_without_the_paint_can_be_read_elsewhere() {
+    let p = paint("let there = drawn(uv + pixel)\ncolor = there.xyz\nalpha = there.w");
+    let own = |i: usize, [u, v]: [f32; 2]| {
+        assert_eq!(i, OWN);
+        [u, v, 0.5, 0.25]
+    };
+    let look = p.look(&spot(), &Values::of(&p), &own);
+    assert_eq!((look.color, look.alpha), ([0.375, 1.0, 0.5], 0.25));
+    assert!(p.wgsl().contains("coat_own(r"));
+    // Where a point goes is asked before anything is drawn.
+    assert_eq!(fails("move = drawn(uv).xyz").0, 0);
+    assert_eq!(fails("move = vec3(pixel, 0)").0, 0);
 }

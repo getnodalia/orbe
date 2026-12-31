@@ -292,10 +292,18 @@ impl Studio {
         let Some((name, source)) = EXAMPLES.get(example) else {
             return;
         };
+        let picked = self.editor.selection();
+        let kind = picked.and_then(|h| Some(self.editor.tree().node(h)?.kind()));
+        let space = kind.is_none_or(|k| k.ends_with("3D") || k == "GridMap");
+        let source = if space {
+            (*source).to_owned()
+        } else {
+            orbe_paint::in_pixels(source)
+        };
         let folder = root.join(FOLDER);
         let file = free(&folder, name);
         let written = std::fs::create_dir_all(&folder)
-            .and_then(|()| crate::rename::write_whole(&file, source))
+            .and_then(|()| crate::rename::write_whole(&file, &source))
             .map_err(|e| format!("{}: {e}", file.display()))
             .map(|()| self.files.listed = None);
         match written {
@@ -312,7 +320,7 @@ impl Studio {
         let picked = self.editor.selection();
         let kind = picked.and_then(|h| Some(self.editor.tree().node(h)?.kind()));
         if !kind.is_some_and(crate::inspector::takes_paint) {
-            let why = tr("A material goes on something with a surface in 3D");
+            let why = tr("A material goes on something that is drawn");
             self.status = Some((why, true));
             return;
         }

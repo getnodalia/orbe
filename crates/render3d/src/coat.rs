@@ -4,109 +4,41 @@
 use crate::model::{Blend, Model3d, Models};
 use crate::scene::{alpha_of, is_on, string_of, Object};
 use orbe_core::{Handle, Variant};
-use orbe_math::{Mat4, Vec3};
-use orbe_paint::{Look, Output, Paint, Spot, Values, MAX_PICTURES};
-use orbe_render::{Filter, Texture};
+use orbe_math::{Color, Mat4, Vec3};
+use orbe_paint::{Look, Output, Spot, OWN};
+use orbe_render::{paint_of, paint_settings, Coat, Filter, Texture};
 use orbe_scene::{Node, SceneTree};
-use std::collections::BTreeMap;
 use std::sync::Arc;
-
-/// The property of a node that names its paint.
-pub const PAINT: &str = "paint";
-/// The property of a node with what it sets of its paint, by name.
-pub const PAINT_VALUES: &str = "paint_values";
 
 /// How far apart the points are that say which way a moved surface faces.
 pub const COAT_STEP: f32 = 0.004;
 
-/// A paint with everything it needs to be laid on a surface.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Coat {
-    /// What it does.
-    pub paint: Arc<Paint>,
-    /// What is set of it.
-    pub values: Values,
-    /// Its pictures; one that is not there is white.
-    pub pictures: [Option<Arc<Texture>>; MAX_PICTURES],
-    /// How much of the surface is left once its node has faded it.
-    pub left: f32,
-}
-
-/// Whether the bytes and the name are those of a paint.
-pub fn is_paint_path(value: &str) -> bool {
-    value.to_ascii_lowercase().ends_with(".paint")
-}
-
-/// A colour or numbers of a node as a paint takes them.
-pub fn paint_value(value: &Variant) -> Option<[f32; 4]> {
-    let number = |v: &Variant| match v {
-        Variant::Int(i) => Some(*i as f32),
-        Variant::Float(f) => Some(*f as f32),
-        _ => None,
-    };
-    Some(match value {
-        Variant::Color(c) => [c.r, c.g, c.b, c.a],
-        Variant::Vec2(v) => [v.x, v.y, 0.0, 0.0],
-        Variant::Vec3(v) => [v.x, v.y, v.z, 0.0],
-        Variant::Array(list) => {
-            let mut out = [0.0; 4];
-            for (to, from) in out.iter_mut().zip(list) {
-                *to = number(from)?;
-            }
-            out
-        }
-        Variant::Bool(on) => [f32::from(*on), 0.0, 0.0, 0.0],
-        other => [number(other)?, 0.0, 0.0, 0.0],
-    })
-}
-
 /// Whether anything in `tree` wears a paint that goes on by itself.
 pub fn flows(tree: &SceneTree, models: &Models) -> bool {
     tree.subtree(tree.root()).into_iter().any(|h| {
-        string_of(tree, h, PAINT)
+        paint_of(tree, h)
             .and_then(|file| models.get(file)?.coat.as_ref())
             .is_some_and(|coat| coat.paint.is_alive())
     })
 }
 
-/// What a node sets of its paint.
-fn own_values(tree: &SceneTree, h: Handle<Node>) -> Option<&BTreeMap<String, Variant>> {
-    match tree.property(h, PAINT_VALUES) {
-        Some(Variant::Dict(set)) if !set.is_empty() => Some(set),
-        _ => None,
-    }
-}
-
 /// The paint a node wears, with what it sets.
 fn coat_of(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Option<Arc<Coat>> {
-    let coat = models.get(string_of(tree, h, PAINT)?)?.coat.as_ref()?;
-    let Some(set) = own_values(tree, h) else {
-        return Some(Arc::clone(coat));
-    };
-    let mut own = Coat::clone(coat);
-    for (name, value) in set {
-        if let Some(value) = paint_value(value) {
-            own.values.set(&own.paint, name, value);
-        }
-    }
-    for (picture, to) in own.paint.pictures().iter().zip(&mut own.pictures) {
-        let Some(Variant::Str(file)) = set.get(&picture.name) else {
-            continue;
-        };
+    let coat = models.get(paint_of(tree, h)?)?.coat.as_ref()?;
+    Some(coat.worn_by(tree, h, &|file, numbers| {
         let model = models.get(file);
-        *to = if picture.numbers {
+        if numbers {
             model.and_then(Model3d::picture_data)
         } else {
             model.and_then(Model3d::picture_texture).cloned()
-        };
-    }
-    Some(Arc::new(own))
+        }
+    }))
 }
 
 /// The paint of a node and the pictures it gives it, by their files.
 pub(crate) fn paint_paths(tree: &SceneTree, h: Handle<Node>) -> impl Iterator<Item = &str> {
-    let paint = string_of(tree, h, PAINT);
-    let set = paint.and_then(|_| own_values(tree, h));
+    let paint = paint_of(tree, h);
+    let set = paint.and_then(|_| paint_settings(tree, h));
     let pictures = set.into_iter().flatten().filter_map(|(_, v)| match v {
         Variant::Str(file) if !file.is_empty() => Some(file.as_str()),
         _ => None,
@@ -155,69 +87,97 @@ pub(crate) struct Point {
     pub(crate) view: Vec3,
 }
 
-impl Coat {
-    /// The paint on its own, with the pictures its file names.
-    pub(crate) fn new(paint: Paint, pictures: [Option<Arc<Texture>>; MAX_PICTURES]) -> Coat {
-        Coat {
-            values: Values::of(&paint),
-            paint: Arc::new(paint),
-            pictures,
-            left: 1.0,
-        }
-    }
+/// What is under a paint: the picture of the surface and the colour that dyes it.
+#[derive(Clone, Copy)]
+pub(crate) struct Under<'a> {
+    pub(crate) texture: Option<&'a Texture>,
+    pub(crate) color: Color,
+}
 
-    /// Whether it moves the surface.
-    pub fn moves(&self) -> bool {
-        self.paint.sets(Output::Move)
-    }
+impl Under<'_> {
+    /// Nothing but white.
+    const NONE: Under<'static> = Under {
+        texture: None,
+        color: Color::new(1.0, 1.0, 1.0, 1.0),
+    };
 
-    fn picture(&self, i: usize, [u, v]: [f32; 2]) -> [f32; 4] {
+    fn at(&self, [u, v]: [f32; 2]) -> [f32; 4] {
         let wrap = |v: f32| v - v.floor();
-        match self.pictures.get(i) {
-            Some(Some(t)) => t.sample(wrap(u), wrap(v), Filter::Linear),
-            _ => [1.0; 4],
+        let [r, g, b, a] = match self.texture {
+            Some(t) => t.sample(wrap(u), wrap(v), Filter::Linear),
+            None => [1.0; 4],
+        };
+        let c = self.color;
+        [r * c.r, g * c.g, b * c.b, a * c.a]
+    }
+
+    fn pixel(&self) -> [f32; 2] {
+        match self.texture {
+            Some(t) => [1.0 / t.width() as f32, 1.0 / t.height() as f32],
+            None => [0.0; 2],
         }
     }
 
-    fn spot(point: &Point, origin: Vec3, time: f32, look: Look) -> Spot {
+    fn pictures<'a>(&'a self, coat: &'a Coat) -> impl Fn(usize, [f32; 2]) -> [f32; 4] + 'a {
+        move |i, uv| match i {
+            OWN => self.at(uv),
+            i => coat.picture(i, uv),
+        }
+    }
+
+    fn spot(&self, point: &Point, origin: Vec3, time: f32, look: Look) -> Spot {
         Spot {
             uv: point.uv,
             time,
             place: three(point.place),
             world: three(point.still),
             origin: three(origin),
+            pixel: self.pixel(),
             normal: three(point.normal.normalized().unwrap_or(Vec3::Y)),
             view: three(point.view),
             look,
         }
     }
 
-    /// How a point looks, from how it would without the paint.
-    pub(crate) fn look(&self, point: &Point, origin: Vec3, time: f32, look: Look) -> Look {
-        let spot = Coat::spot(point, origin, time, look);
-        let mut out = self
-            .paint
-            .look(&spot, &self.values, &|i, uv| self.picture(i, uv));
-        out.alpha *= self.left;
+    /// How a point looks with a paint, from how it would without it.
+    pub(crate) fn look(
+        &self,
+        coat: &Coat,
+        point: &Point,
+        origin: Vec3,
+        time: f32,
+        look: Look,
+    ) -> Look {
+        let spot = self.spot(point, origin, time, look);
+        let mut out = coat.paint.look(&spot, &coat.values, &self.pictures(coat));
+        out.alpha *= coat.left;
         out
     }
 
-    /// How much of a point there is.
-    pub(crate) fn alpha(&self, point: &Point, origin: Vec3, time: f32, alpha: f32) -> f32 {
+    /// How much of a point there is with a paint.
+    pub(crate) fn alpha(
+        &self,
+        coat: &Coat,
+        point: &Point,
+        origin: Vec3,
+        time: f32,
+        alpha: f32,
+    ) -> f32 {
         let look = Look {
             alpha,
             ..Look::default()
         };
-        let spot = Coat::spot(point, origin, time, look);
-        let pictures = |i, uv| self.picture(i, uv);
-        self.paint.alpha(&spot, &self.values, &pictures) * self.left
+        let spot = self.spot(point, origin, time, look);
+        coat.paint.alpha(&spot, &coat.values, &self.pictures(coat)) * coat.left
     }
+}
 
-    fn moved(&self, point: &Point, origin: Vec3, time: f32) -> Vec3 {
-        let spot = Coat::spot(point, origin, time, Look::default());
-        let pictures = |i, uv| self.picture(i, uv);
-        vector(self.paint.moved(&spot, &self.values, &pictures))
-    }
+/// How far a paint takes a point.
+fn pushed(coat: &Coat, point: &Point, origin: Vec3, time: f32) -> Vec3 {
+    let under = Under::NONE;
+    let spot = under.spot(point, origin, time, Look::default());
+    let pictures = under.pictures(coat);
+    vector(coat.paint.moved(&spot, &coat.values, &pictures))
 }
 
 /// Where the corners of a mesh end up in the world and which way they face there, when its paint
@@ -248,7 +208,7 @@ pub(crate) fn moved(object: &Object, normals: &Mat4, time: f32) -> Option<Vec<(V
                         normal: facing,
                         view: facing,
                     };
-                    coat.moved(&point, origin, time)
+                    pushed(coat, &point, origin, time)
                 };
                 let (right, up) = sides_of(facing);
                 let here = at(Vec3::ZERO);
@@ -289,7 +249,7 @@ pub(crate) fn sway(object: &Object, time: f32) -> f32 {
             normal,
             view: normal,
         };
-        most = most.max(coat.moved(&point, origin, time).length());
+        most = most.max(pushed(coat, &point, origin, time).length());
     }
     // The corners looked at may not be those that go farthest.
     most * 1.5

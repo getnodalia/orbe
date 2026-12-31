@@ -153,6 +153,7 @@ mod tests {
             shape,
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             fixed: false,
+            coat: None,
         }
     }
 

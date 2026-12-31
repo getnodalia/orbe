@@ -160,6 +160,7 @@ fn cut(v: ShadowOut) {
     var alpha = v.albedo.a;
     if ((u32(v.surface.w) & 1u) != 0u) { alpha = alpha * sample(picture, v.uv).a; }
     //+ let n = coat_unit(v.normal);
+    //+ coat_lay(v.albedo, u32(v.surface.w));
     //+ alpha = coat.clock.y * coat_alpha(CoatIn(v.uv, v.place, v.still, v.origin, n, n,
     //+     vec3<f32>(1.0), alpha, 0.0, 1.0, vec3<f32>(0.0)));
     if (alpha < least) { discard; }
@@ -942,6 +943,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     }
     var light = object.emission.rgb;
     if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
+    //+ coat_lay(object.albedo, flags);
     //+ let look = coat_look(CoatIn(v.uv, v.place, v.still, v.origin, n, view, albedo, alpha,
     //+     metallic, roughness, light));
     //+ albedo = look.color;
@@ -1187,7 +1189,7 @@ pub(crate) struct Layouts {
     frame: wgpu::BindGroupLayout,
     object: wgpu::BindGroupLayout,
     view: wgpu::BindGroupLayout,
-    coat: wgpu::BindGroupLayout,
+    pub(crate) coat: wgpu::BindGroupLayout,
 }
 
 pub(crate) struct Pipelines {
@@ -1199,7 +1201,7 @@ pub(crate) struct Pipelines {
     own: wgpu::RenderPipeline,
     bare: wgpu::RenderPipeline,
     resolve: wgpu::RenderPipeline,
-    layouts: Layouts,
+    pub(crate) layouts: Layouts,
     /// Reads a dot of a picture as it is, blended with nothing.
     exact: wgpu::Sampler,
 }

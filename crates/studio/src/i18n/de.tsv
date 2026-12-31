@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Eine Farbe nach ihrem Platz im Regenbogen
 A colour that each node has in the inspector	Eine Farbe, die jeder Knoten im Inspektor hat
 A direction from four actions	Eine Richtung aus vier Aktionen
 A link of this text is clicked	Ein Link dieses Texts wird angeklickt
-A material goes on something with a surface in 3D	Ein Material gehört auf etwas mit einer Oberfläche in 3D
+A material goes on something that is drawn	Ein Material gehört auf etwas, das gezeichnet wird
 A node	Ein Knoten
 A node's shape	Form eines Knotens
 A number at random between two	Eine Zufallszahl zwischen zwei Werten
@@ -414,6 +414,7 @@ Fit to Text	An Text anpassen
 Fits the walls	An Wände anpassen
 Fixed	Fest
 Fixed Top Left	Fest oben links
+Flash	Aufblitzen
 Flies outwards	Fliegt nach außen
 Flip horizontally	Horizontal spiegeln
 Flip vertically	Vertikal spiegeln
@@ -722,6 +723,7 @@ One floor down (Page Down)	Eine Etage tiefer (Bild ab)
 One floor up (Page Up)	Eine Etage höher (Bild auf)
 One of a script…	Wert eines Skripts…
 One page for any browser	Eine Seite für jeden Browser
+One pixel of what is drawn, as a part of uv	Ein Pixel des Gezeichneten als Teil von uv
 One raised to the other	Eins hoch das andere
 One shot	Einzelschuss
 One way	Einseitig
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Orthogonal (schnell)
 Out	Aus
 OutIn	Aus und ein
 Outer radius	Äußerer Radius
+Outline	Umriss
 Output	Ausgabe
 Overdraw	Überzeichnung
 Overlay	Überlagerung
@@ -875,6 +878,7 @@ Right margin	Rechter Rand
 Right to Left	Von rechts nach links
 Right-to-Left	Von rechts nach links
 Ring	Ring
+Ripples	Kräuselung
 Rolling drag	Rollwiderstand
 Rotation	Rotation
 Rotation Only	Nur Rotation
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Webseite
 Website	Webseite
 Weight centre	Schwerpunkt
+What is drawn there without the paint, with how much of it there is	Was dort ohne das Material gezeichnet wird und wie viel davon da ist
 What is in a cell	Was in einer Zelle ist
 What is over the whole number	Was über die ganze Zahl hinausgeht
 What is square to both	Was senkrecht auf beiden steht

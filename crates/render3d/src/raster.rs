@@ -2,7 +2,7 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::coat::{moved, Point};
+use crate::coat::{moved, Point, Under};
 use crate::contact::{view_projection, Contact};
 use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
@@ -469,7 +469,11 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                     glow: [glow.r, glow.g, glow.b],
                     normal: [normal_before.x, normal_before.y, normal_before.z],
                 };
-                let look = coat.look(&point, origin, scene.time, look);
+                let under = Under {
+                    texture: skin.texture.as_deref(),
+                    color: material.albedo,
+                };
+                let look = under.look(coat, &point, origin, scene.time, look);
                 let light = |[r, g, b]: [f32; 3]| Color::new(r, g, b, 1.0);
                 surface.albedo = light(look.color);
                 surface.emission = light(look.glow);

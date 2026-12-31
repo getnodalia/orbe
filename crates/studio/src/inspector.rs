@@ -337,7 +337,7 @@ fn probe_sections() -> Vec<Section> {
     ]
 }
 
-/// The paint over what a node draws in space.
+/// The paint over what a node draws.
 fn paint_section() -> Section {
     Section {
         title: "Custom material",
@@ -345,7 +345,7 @@ fn paint_section() -> Section {
     }
 }
 
-/// Whether nodes of `kind` draw something in space that a paint can go over.
+/// Whether nodes of `kind` draw something, flat or in space, that a paint can go over.
 pub(crate) fn takes_paint(kind: &str) -> bool {
     matches!(
         kind,
@@ -362,6 +362,25 @@ pub(crate) fn takes_paint(kind: &str) -> bool {
             | "AnimatedSprite3D"
             | "GPUParticles3D"
             | "CPUParticles3D"
+            | "Sprite2D"
+            | "AnimatedSprite2D"
+            | "Polygon2D"
+            | "Line2D"
+            | "MultiMeshInstance2D"
+            | "CPUParticles2D"
+            | "GPUParticles2D"
+            | "TileMapLayer"
+            | "ColorRect"
+            | "TextureRect"
+            | "NinePatchRect"
+            | "Panel"
+            | "PanelContainer"
+            | "Label"
+            | "RichTextLabel"
+            | "Button"
+            | "TextureButton"
+            | "ProgressBar"
+            | "TextureProgressBar"
     )
 }
 

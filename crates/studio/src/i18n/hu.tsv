@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Egy szín a szivárványban elfoglalt hel
 A colour that each node has in the inspector	Szín, amely minden csomópontnál ott van a vizsgálóban
 A direction from four actions	Irány négy műveletből
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
-A material goes on something with a surface in 3D	Az anyag olyasmire kerül, aminek 3D felülete van
+A material goes on something that is drawn	Anyag olyasmire kerül, ami kirajzolódik
 A node	Egy csomópont
 A node's shape	Egy csomópont alakja
 A number at random between two	Véletlen szám két érték között
@@ -414,6 +414,7 @@ Fit to Text	Illesztés szöveghez
 Fits the walls	Falakhoz igazul
 Fixed	Rögzített
 Fixed Top Left	Rögzített bal felső
+Flash	Villanás
 Flies outwards	Kifelé repül
 Flip horizontally	Vízszintes tükrözés
 Flip vertically	Függőleges tükrözés
@@ -722,6 +723,7 @@ One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
 One floor up (Page Up)	Egy szinttel feljebb (Page Up)
 One of a script…	Egy szkript értéke…
 One page for any browser	Egy oldal bármely böngészőhöz
+One pixel of what is drawn, as a part of uv	A rajzolat egy képpontja az uv részeként
 One raised to the other	Egyik a másik hatványára emelve
 One shot	Egylövetes
 One way	Egyirányú
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonális (gyors)
 Out	Ki
 OutIn	Ki, majd be
 Outer radius	Külső sugár
+Outline	Körvonal
 Output	Kimenet
 Overdraw	Túlrajzolás
 Overlay	Átfedés
@@ -875,6 +878,7 @@ Right margin	Jobb margó
 Right to Left	Jobbról balra
 Right-to-Left	Jobbról balra
 Ring	Gyűrű
+Ripples	Fodrok
 Rolling drag	Gördülési ellenállás
 Rotation	Forgatás
 Rotation Only	Csak forgatás
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Weboldal
 Website	Weboldal
 Weight centre	Súlypont
+What is drawn there without the paint, with how much of it there is	Amit az anyag nélkül oda rajzol, és hogy mennyi van belőle
 What is in a cell	Mi van egy cellában
 What is over the whole number	Ami az egész számon felül marad
 What is square to both	Ami mindkettőre merőleges

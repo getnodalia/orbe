@@ -15,4 +15,4 @@ color = vec3(0, 0, 0)
 roughness = 1
 metallic = 0
 glow = tint * strength * flicker * (edge + band * 0.35 + sweep)
-alpha = clamp(edge + band * 0.25 + sweep * 0.5 + 0.06)
+alpha = alpha * clamp(edge + band * 0.25 + sweep * 0.5 + 0.06)

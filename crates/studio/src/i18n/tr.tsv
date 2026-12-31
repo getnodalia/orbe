@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Gökkuşağındaki yerine göre bir renk
 A colour that each node has in the inspector	Her düğümün denetçide sahip olduğu bir renk
 A direction from four actions	Dört eylemden bir yön
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
-A material goes on something with a surface in 3D	Malzeme, 3B yüzeyi olan bir şeye uygulanır
+A material goes on something that is drawn	Malzeme, çizilen bir şeye uygulanır
 A node	Bir düğüm
 A node's shape	Bir düğümün şekli
 A number at random between two	İki sayı arasında rastgele bir sayı
@@ -414,6 +414,7 @@ Fit to Text	Metne sığdır
 Fits the walls	Duvarlara uyar
 Fixed	Sabit
 Fixed Top Left	Sabit sol üst
+Flash	Parlama
 Flies outwards	Dışarı doğru uçar
 Flip horizontally	Yatay çevir
 Flip vertically	Dikey çevir
@@ -722,6 +723,7 @@ One floor down (Page Down)	Bir kat aşağı (Page Down)
 One floor up (Page Up)	Bir kat yukarı (Page Up)
 One of a script…	Bir betik değeri…
 One page for any browser	Her tarayıcı için tek sayfa
+One pixel of what is drawn, as a part of uv	Çizilenin bir pikseli, uv’nin parçası olarak
 One raised to the other	Birinin diğeri kadar kuvveti
 One shot	Tek atımlık
 One way	Tek yönlü
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonal (Hızlı)
 Out	Dışarı
 OutIn	OutIn
 Outer radius	Dış yarıçap
+Outline	Dış çizgi
 Output	Çıktı
 Overdraw	Aşırı çizim
 Overlay	Kaplama
@@ -875,6 +878,7 @@ Right margin	Sağ kenar boşluğu
 Right to Left	Sağdan sola
 Right-to-Left	Sağdan sola
 Ring	Halka
+Ripples	Dalgacıklar
 Rolling drag	Yuvarlanma direnci
 Rotation	Döndürme
 Rotation Only	Yalnızca döndürme
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Web sayfası
 Website	Web sitesi
 Weight centre	Ağırlık merkezi
+What is drawn there without the paint, with how much of it there is	Malzeme olmadan orada çizilen ve ne kadar olduğu
 What is in a cell	Bir hücrede ne olduğu
 What is over the whole number	Tam sayının üstünde kalan
 What is square to both	İkisine de dik olan

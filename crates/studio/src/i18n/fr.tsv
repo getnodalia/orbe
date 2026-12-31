@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Une couleur par sa place dans l’arc-en-
 A colour that each node has in the inspector	Une couleur que chaque nœud a dans l’inspecteur
 A direction from four actions	Une direction à partir de quatre actions
 A link of this text is clicked	On clique sur un lien de ce texte
-A material goes on something with a surface in 3D	Un matériau va sur quelque chose qui a une surface en 3D
+A material goes on something that is drawn	Un matériau va sur quelque chose qui se dessine
 A node	Un nœud
 A node's shape	La forme d’un nœud
 A number at random between two	Un nombre aléatoire entre deux bornes
@@ -414,6 +414,7 @@ Fit to Text	Ajuster au texte
 Fits the walls	Suit les murs
 Fixed	Fixe
 Fixed Top Left	Fixe en haut à gauche
+Flash	Éclair
 Flies outwards	Part vers l’extérieur
 Flip horizontally	Retourner horizontalement
 Flip vertically	Retourner verticalement
@@ -722,6 +723,7 @@ One floor down (Page Down)	Descendre d’un étage (Page suiv.)
 One floor up (Page Up)	Monter d’un étage (Page préc.)
 One of a script…	Une valeur d’un script…
 One page for any browser	Une page pour tout navigateur
+One pixel of what is drawn, as a part of uv	Un pixel de ce qui est dessiné, en part de uv
 One raised to the other	L’un élevé à la puissance de l’autre
 One shot	Ponctuel
 One way	Sens unique
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Orthogonal (rapide)
 Out	Sortie
 OutIn	Sortie puis entrée
 Outer radius	Rayon extérieur
+Outline	Contour
 Output	Sortie
 Overdraw	Surdessin
 Overlay	Superposition
@@ -875,6 +878,7 @@ Right margin	Marge droite
 Right to Left	De droite à gauche
 Right-to-Left	De droite à gauche
 Ring	Anneau
+Ripples	Ondulations
 Rolling drag	Résist. au roulement
 Rotation	Rotation
 Rotation Only	Rotation seule
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Page web
 Website	Site web
 Weight centre	Centre de masse
+What is drawn there without the paint, with how much of it there is	Ce qui est dessiné là sans le matériau, et combien il y en a
 What is in a cell	Ce que contient une cellule
 What is over the whole number	Ce qui dépasse du nombre entier
 What is square to both	Ce qui est perpendiculaire aux deux

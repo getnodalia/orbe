@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Kolor według miejsca w tęczy
 A colour that each node has in the inspector	Kolor, który każdy węzeł ma w inspektorze
 A direction from four actions	Kierunek z czterech akcji
 A link of this text is clicked	Kliknięto odnośnik w tym tekście
-A material goes on something with a surface in 3D	Materiał kładzie się na czymś z powierzchnią 3D
+A material goes on something that is drawn	Materiał nakłada się na coś, co jest rysowane
 A node	Węzeł
 A node's shape	Kształt węzła
 A number at random between two	Losowa liczba między dwiema
@@ -414,6 +414,7 @@ Fit to Text	Dopasuj do tekstu
 Fits the walls	Według ścian
 Fixed	Stałe
 Fixed Top Left	Stałe lewy górny
+Flash	Błysk
 Flies outwards	Leci na zewnątrz
 Flip horizontally	Odbij poziomo
 Flip vertically	Odbij pionowo
@@ -722,6 +723,7 @@ One floor down (Page Down)	Piętro niżej (Page Down)
 One floor up (Page Up)	Piętro wyżej (Page Up)
 One of a script…	Wartość ze skryptu…
 One page for any browser	Jedna strona dla każdej przeglądarki
+One pixel of what is drawn, as a part of uv	Jeden piksel rysunku jako część uv
 One raised to the other	Jedno podniesione do drugiego
 One shot	Jednorazowo
 One way	Jednokierunkowy
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonalny (szybki)
 Out	Wyjście
 OutIn	Wyjście-wejście
 Outer radius	Promień zewnętrzny
+Outline	Kontur
 Output	Wyjście
 Overdraw	Nadmierne rysowanie
 Overlay	Nakładka
@@ -875,6 +878,7 @@ Right margin	Prawy margines
 Right to Left	Od prawej do lewej
 Right-to-Left	Od prawej do lewej
 Ring	Pierścień
+Ripples	Zmarszczki
 Rolling drag	Opór toczenia
 Rotation	Obrót
 Rotation Only	Tylko obrót
@@ -1213,6 +1217,7 @@ Web	Sieć
 Web page	Strona internetowa
 Website	Strona internetowa
 Weight centre	Środek masy
+What is drawn there without the paint, with how much of it there is	Co jest tam rysowane bez materiału i ile tego jest
 What is in a cell	Co jest w komórce
 What is over the whole number	Reszta ponad liczbę całkowitą
 What is square to both	Co jest prostopadłe do obu

@@ -17,9 +17,10 @@
 //! parent), `visible` and `modulate` on every node (they inherit down the tree); `size` and
 //! `color` on `ColorRect`; `polygon` and `color` on `Polygon2D`; `points`, `width`, `closed` and `color` on `Line2D`; `text`, `font_size` (the height of eight font pixels, default 16) and `color` on `Label`, drawn with the font named by `font` (a path in the [`Textures`] store) at `font_size` pixels per em, smoothed, or with the store's plain font when there is none, or with built-in pixel letters when that is not set either or `font` is `pixel`; `texture` (a path in the [`Textures`] store given to [`build_draw_list_with`]), `size`,
 //! `centered`, `texture_filter` (`"nearest"` or `"linear"`) and `color` on `Sprite2D`; `position`
-//! and `zoom` on `Camera2D`. The CPU rasteriser draws sprites; the GPU backend does not yet.
+//! and `zoom` on `Camera2D`.
 
 mod clip;
+mod coat;
 mod draw;
 mod font;
 mod lights;
@@ -35,6 +36,7 @@ mod viewport;
 mod widgets;
 pub use widgets::letter_widths;
 
+pub use coat::{paint_of, paint_settings, paint_value, Coat, Told, Worn, PAINT, PAINT_VALUES};
 pub use draw::{
     build_draw_list, build_draw_list_with, Camera, DrawItem, DrawList, Shape, FULL_UV,
     MAX_POLYGON_POINTS,
@@ -42,7 +44,8 @@ pub use draw::{
 pub use font::{Font, TextBitmap, MAX_FONT_BYTES, MAX_FONT_PIXELS};
 pub use lights::{Light, Lighting, MAX_LIGHTS, MAX_WALLS, PLAIN_RADIUS};
 pub use mesh::{
-    build_batches, build_mesh, triangulate, Batch, TexVertex, Vertex, MAX_TRIANGULATED_POINTS,
+    build_batches, build_mesh, triangulate, Batch, CoatVertex, TexVertex, Vertex,
+    MAX_TRIANGULATED_POINTS,
 };
 
 /// The font file a control's text is drawn with; `None` when it has none of its own.

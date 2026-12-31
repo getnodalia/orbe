@@ -24,6 +24,7 @@
 //! computed with as light.
 
 mod card;
+mod flat;
 mod lexer;
 mod messages;
 mod noise;
@@ -32,8 +33,9 @@ mod run;
 mod steps;
 
 pub use card::{FUNCTIONS, GROUP, LINES, NAMES};
+pub use flat::in_pixels;
 pub use messages::MESSAGES;
-pub use run::{Look, Spot, Values};
+pub use run::{Look, Spot, Values, OWN};
 pub use steps::{Output, Param, ParamKind, Picture};
 
 use std::fmt;
@@ -153,7 +155,8 @@ impl Paint {
     }
 
     /// Its functions for the graphics card: `coat_move`, `coat_alpha` and `coat_look`, each from
-    /// a `CoatIn`. They use the `sample` of a picture that the shader around them has.
+    /// a `CoatIn`. They use what the shader around them has: the
+    /// `sample` of a picture, and `coat_own`, what is drawn at a place without the paint.
     pub fn wgsl(&self) -> &str {
         &self.wgsl
     }
@@ -178,7 +181,7 @@ glow = tint * fresnel(3)
 ";
 
 /// Paints to begin with, each with its name.
-pub const EXAMPLES: [(&str, &str); 7] = [
+pub const EXAMPLES: [(&str, &str); 10] = [
     ("Clouds", STARTER),
     ("Water", include_str!("examples/water.paint")),
     ("Lava", include_str!("examples/lava.paint")),
@@ -186,6 +189,9 @@ pub const EXAMPLES: [(&str, &str); 7] = [
     ("Dissolve", include_str!("examples/dissolve.paint")),
     ("Leaves in the wind", include_str!("examples/leaves.paint")),
     ("Drawing", include_str!("examples/toon.paint")),
+    ("Outline", include_str!("examples/outline.paint")),
+    ("Ripples", include_str!("examples/ripples.paint")),
+    ("Flash", include_str!("examples/flash.paint")),
 ];
 
 #[cfg(test)]

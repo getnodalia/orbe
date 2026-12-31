@@ -17,6 +17,22 @@ struct Put {
     normal: vec3<f32>,
 };
 
+// What the surface is without the paint, wherever it is asked: its colour, and whether a picture
+// is dyed with it.
+var<private> coat_under: vec4<f32> = vec4<f32>(1.0, 1.0, 1.0, 1.0);
+var<private> coat_pictured: bool = false;
+
+fn coat_lay(color: vec4<f32>, flags: u32) {
+    coat_under = color;
+    coat_pictured = (flags & 1u) != 0u;
+    if (coat_pictured) { coat_pixel = 1.0 / vec2<f32>(textureDimensions(picture)); }
+}
+
+fn coat_own(uv: vec2<f32>) -> vec4<f32> {
+    if (coat_pictured) { return coat_under * sample(picture, uv); }
+    return coat_under;
+}
+
 fn coat_step(v: VertexIn, still: vec3<f32>, facing: vec3<f32>, way: vec3<f32>) -> vec3<f32> {
     let off = vec3<f32>(dot(v.normal_x.xyz, way), dot(v.normal_y.xyz, way), dot(v.normal_z.xyz, way));
     let uv = v.uv + vec2<f32>(dot(v.along_u, off), dot(v.along_v, off));
@@ -159,7 +175,8 @@ param c = color(\"#3aa5b8\")
 picture one = \"a.png\"
 picture two = \"b.png\" as numbers
 let p = vec3(uv, time) + place * origin - normal
-let far = distance(p, world) / length(p) + dot(uv, b) % 3
+let own = drawn(uv + pixel) * drawn(uv * a).w
+let far = own.x + distance(p, world) / length(p) + dot(uv, b) % 3
 let odd = pick(not (a > 0.2) or far < 2 and a != 1, 1, 0)
 let wave = sin(far) + cos(far) * tan(a) - asin(a) + acos(a) - atan(a, far)
 let steps = floor(far) + ceil(far) + round(far) + fract(far) + sign(wave) + abs(wave)
@@ -177,6 +194,11 @@ normal = normalize(normal + bent * 0.2)
     let examples = orbe_paint::EXAMPLES.map(|(_, source)| source);
     std::iter::once(all)
         .chain(examples)
-        .flat_map(|source| sources(&Paint::parse(source).expect("a paint that parses")))
+        .flat_map(|source| {
+            let paint = Paint::parse(source).expect("a paint that parses");
+            let [scene, shadow] = sources(&paint);
+            let [sharp, smooth] = crate::flat_coat::sources(&paint);
+            [scene, shadow, sharp, smooth]
+        })
         .collect()
 }

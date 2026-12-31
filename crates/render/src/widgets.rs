@@ -188,6 +188,7 @@ impl Painter<'_> {
             shape,
             color: multiply(c, self.at.modulate),
             fixed: false,
+            coat: None,
         });
         self.nodes.push(self.at.node);
     }

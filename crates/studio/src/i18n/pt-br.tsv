@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Uma cor pelo seu lugar no arco-íris
 A colour that each node has in the inspector	Uma cor que cada nó tem no inspetor
 A direction from four actions	Uma direção a partir de quatro ações
 A link of this text is clicked	Um link deste texto é clicado
-A material goes on something with a surface in 3D	Um material vai em algo com superfície em 3D
+A material goes on something that is drawn	Um material vai em algo que é desenhado
 A node	Um nó
 A node's shape	A forma de um nó
 A number at random between two	Um número aleatório entre dois
@@ -414,6 +414,7 @@ Fit to Text	Ajustar ao texto
 Fits the walls	Segue as paredes
 Fixed	Fixo
 Fixed Top Left	Fixo no canto superior esquerdo
+Flash	Clarão
 Flies outwards	Voa para fora
 Flip horizontally	Inverter horizontalmente
 Flip vertically	Inverter verticalmente
@@ -722,6 +723,7 @@ One floor down (Page Down)	Descer um andar (Page Down)
 One floor up (Page Up)	Subir um andar (Page Up)
 One of a script…	Um valor de um script…
 One page for any browser	Uma página para qualquer navegador
+One pixel of what is drawn, as a part of uv	Um pixel do que é desenhado, como parte de uv
 One raised to the other	Um elevado ao outro
 One shot	Disparo único
 One way	Mão única
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonal (rápido)
 Out	Saída
 OutIn	Saída-entrada
 Outer radius	Raio externo
+Outline	Contorno
 Output	Saída
 Overdraw	Overdraw
 Overlay	Sobreposição
@@ -875,6 +878,7 @@ Right margin	Margem direita
 Right to Left	Da direita para a esquerda
 Right-to-Left	Da direita para a esquerda
 Ring	Anel
+Ripples	Ondulações
 Rolling drag	Resistência ao rolar
 Rotation	Rotação
 Rotation Only	Somente rotação
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Página web
 Website	Site
 Weight centre	Centro de massa
+What is drawn there without the paint, with how much of it there is	O que é desenhado ali sem o material, e quanto há disso
 What is in a cell	O que há em uma célula
 What is over the whole number	O que passa do número inteiro
 What is square to both	O que é perpendicular aos dois

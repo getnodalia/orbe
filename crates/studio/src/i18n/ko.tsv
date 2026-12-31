@@ -37,7 +37,7 @@ A colour from its place in the rainbow	무지개에서의 위치로 정한 색
 A colour that each node has in the inspector	각 노드가 검사기에서 갖는 색
 A direction from four actions	네 가지 동작으로 정해지는 방향
 A link of this text is clicked	이 텍스트의 링크를 클릭할 때
-A material goes on something with a surface in 3D	재질은 3D 표면이 있는 것에 입힙니다
+A material goes on something that is drawn	재질은 그려지는 것에 입힙니다
 A node	노드
 A node's shape	노드의 모양
 A number at random between two	두 값 사이의 임의의 숫자
@@ -414,6 +414,7 @@ Fit to Text	텍스트에 맞춤
 Fits the walls	벽에 맞춤
 Fixed	고정
 Fixed Top Left	왼쪽 위 고정
+Flash	번쩍임
 Flies outwards	바깥으로 날아감
 Flip horizontally	가로로 뒤집기
 Flip vertically	세로로 뒤집기
@@ -722,6 +723,7 @@ One floor down (Page Down)	한 층 아래로 (Page Down)
 One floor up (Page Up)	한 층 위로 (Page Up)
 One of a script…	스크립트의 값…
 One page for any browser	어떤 브라우저에서도 열리는 한 페이지
+One pixel of what is drawn, as a part of uv	그려지는 것의 한 픽셀, uv의 일부로
 One raised to the other	하나를 다른 하나로 거듭제곱
 One shot	한 번 재생
 One way	단방향
@@ -745,6 +747,7 @@ Orthogonal (Fast)	직교 (빠름)
 Out	나감
 OutIn	나감-들어옴
 Outer radius	바깥 반지름
+Outline	윤곽선
 Output	출력
 Overdraw	오버드로
 Overlay	오버레이
@@ -875,6 +878,7 @@ Right margin	오른쪽 여백
 Right to Left	오른쪽에서 왼쪽
 Right-to-Left	오른쪽에서 왼쪽
 Ring	고리
+Ripples	잔물결
 Rolling drag	구름 저항
 Rotation	회전
 Rotation Only	회전만
@@ -1213,6 +1217,7 @@ Web	웹
 Web page	웹 페이지
 Website	웹사이트
 Weight centre	무게중심
+What is drawn there without the paint, with how much of it there is	재질 없이 그곳에 그려지는 것과 그 정도
 What is in a cell	칸에 있는 것
 What is over the whole number	정수를 넘는 부분
 What is square to both	둘 모두에 수직인 방향

@@ -363,6 +363,7 @@ impl Assets {
                 }
                 Ok(Loaded::Model(model)) => {
                     problems.extend(model.warnings.iter().map(|w| format!("{}: {w}", done.key)));
+                    model.lend_flat(&done.key, &mut self.textures);
                     self.models.insert(&done.key, model);
                     arrived = true;
                     self.generation += 1;

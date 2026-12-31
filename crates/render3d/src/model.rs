@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! Model files (`.glb`, `.gltf`) ready to draw, and the store a scene's meshes look them up in.
 
-use crate::coat::Coat;
 use crate::projector::Slide;
 use crate::scene::Material;
 use crate::spring::Memory;
@@ -10,7 +9,7 @@ use orbe_core::{Handle, Variant};
 use orbe_gltf::{Borrowed, Root};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_paint::{Paint, MAX_PICTURES};
-use orbe_render::Texture;
+use orbe_render::{Coat, Texture, Textures};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
@@ -201,6 +200,16 @@ impl Model3d {
         let picture = self.picture_texture()?;
         let made = self.slide.get_or_init(|| Arc::new(Slide::new(picture)));
         Some(Arc::clone(made))
+    }
+
+    /// Gives what flat nodes may wear of it, a paint or a picture for one, to those that draw
+    /// them. `file` is how the scene names it. Says whether there was anything to give.
+    pub fn lend_flat(&self, file: &str, textures: &mut Textures) -> bool {
+        match (&self.coat, self.picture_texture()) {
+            (Some(coat), _) => textures.insert_coat(file, Arc::clone(coat)),
+            (None, Some(picture)) => textures.insert_coat_picture(file, Arc::clone(picture)),
+            (None, None) => false,
+        }
     }
 
     /// The file of a paint, with the pictures it names.

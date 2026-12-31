@@ -49,7 +49,7 @@ mod skylight;
 mod soft;
 mod spring;
 
-pub use coat::{flows, is_paint_path, paint_value, Coat, COAT_STEP, PAINT, PAINT_VALUES};
+pub use coat::{flows, COAT_STEP};
 pub use contact::view_projection;
 pub use environment::{
     panorama_uv, ContactShadow, Environment, Fog, Glow, Reflections, Sky, Tonemap,
@@ -60,6 +60,7 @@ pub use light::{
 };
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin, LENDERS};
+pub use orbe_render::{paint_value, Coat, PAINT, PAINT_VALUES};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
 pub use probe::{

@@ -2,11 +2,13 @@
 //! Turns a scene tree into a painting-ordered list of shapes.
 
 use crate::clip::Clip;
+use crate::coat::{self, Worn};
 use crate::lights::{self, Lighting, MAX_LIGHTS};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Transform2D, Vec2};
 use orbe_scene::{Node, SceneTree};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -37,6 +39,21 @@ pub enum Shape {
         /// ends.
         uv: [f32; 4],
     },
+}
+
+impl Shape {
+    /// Its corners, in local coordinates.
+    pub(crate) fn corners(&self) -> Cow<'_, [Vec2]> {
+        match self {
+            Shape::Rect(s) | Shape::Sprite { size: s, .. } => Cow::Owned(vec![
+                Vec2::ZERO,
+                Vec2::new(s.x, 0.0),
+                *s,
+                Vec2::new(0.0, s.y),
+            ]),
+            Shape::Polygon(p) => Cow::Borrowed(p),
+        }
+    }
 }
 
 /// A circle as the polygon that draws it.
@@ -157,6 +174,17 @@ pub struct DrawItem {
     /// Whether `world` is in pixels of the picture, which the camera does not move: an item of a
     /// `CanvasLayer`.
     pub fixed: bool,
+    /// The paint its node wears.
+    pub coat: Option<Arc<Worn>>,
+}
+
+impl DrawItem {
+    /// Keeps its paint as it was once `world` has been put through `step`.
+    fn wear_on(&mut self, step: Transform2D) {
+        if let Some(worn) = &self.coat {
+            self.coat = worn.after(step).map(Arc::new);
+        }
+    }
 }
 
 /// The view onto the world.
@@ -220,6 +248,8 @@ pub struct DrawList {
     pub camera: Option<Camera>,
     /// How the world is lit, or `None` while no 2D light is on.
     pub lighting: Option<Lighting>,
+    /// Seconds, for the paints that go on by themselves.
+    pub time: f32,
 }
 
 impl DrawList {
@@ -233,6 +263,7 @@ impl DrawList {
             Transform2D::from_rotation_scale_origin(0.0, Vec2::new(density, density), Vec2::ZERO);
         for item in self.items.iter_mut().filter(|i| i.fixed) {
             item.world = larger.then(item.world);
+            item.wear_on(larger);
         }
         let mut camera = self.camera.unwrap_or_else(|| {
             let middle = Vec2::new(width as f32 / 2.0, height as f32 / 2.0);
@@ -356,6 +387,7 @@ pub(crate) fn text_items(
             },
             color: c,
             fixed: false,
+            coat: None,
         });
         nodes.push(node);
     } else if size.is_finite() && size > 0.0 {
@@ -371,6 +403,7 @@ pub(crate) fn text_items(
                 shape: Shape::Rect(Vec2::new(n as f32 * px, px)),
                 color: c,
                 fixed: false,
+                coat: None,
             });
             nodes.push(node);
         }
@@ -554,6 +587,7 @@ fn tile_items(
             shape,
             color: tint,
             fixed: false,
+            coat: None,
         });
         nodes.push(node);
     }
@@ -715,6 +749,7 @@ pub(crate) fn build_with_nodes(
                             shape: Shape::Rect(size),
                             color: multiply(c, modulate),
                             fixed: false,
+                            coat: None,
                         });
                         nodes.push(f.node);
                     }
@@ -730,6 +765,7 @@ pub(crate) fn build_with_nodes(
                             shape: Shape::Polygon(points),
                             color: multiply(c, modulate),
                             fixed: false,
+                            coat: None,
                         });
                         nodes.push(f.node);
                     }
@@ -760,6 +796,7 @@ pub(crate) fn build_with_nodes(
                                 shape: Shape::Polygon(quad),
                                 color: multiply(c, modulate),
                                 fixed: false,
+                                coat: None,
                             });
                             nodes.push(f.node);
                         }
@@ -824,6 +861,7 @@ pub(crate) fn build_with_nodes(
                             shape,
                             color: multiply(c, modulate),
                             fixed: false,
+                            coat: None,
                         });
                         nodes.push(f.node);
                     }
@@ -871,6 +909,7 @@ pub(crate) fn build_with_nodes(
                         z,
                         shape,
                         fixed: false,
+                        coat: None,
                     });
                     nodes.push(f.node);
                 }
@@ -907,6 +946,7 @@ pub(crate) fn build_with_nodes(
                             z,
                             shape: Shape::Polygon(disc(middle, radius)),
                             fixed: false,
+                            coat: None,
                         });
                         nodes.push(f.node);
                     }
@@ -944,6 +984,7 @@ pub(crate) fn build_with_nodes(
                                 },
                                 color: multiply(c, modulate),
                                 fixed: false,
+                                coat: None,
                             });
                             nodes.push(f.node);
                         }
@@ -996,6 +1037,9 @@ pub(crate) fn build_with_nodes(
                     item.fixed = true;
                 }
             }
+            if let Some(drawn) = list.items.get_mut(first..) {
+                coat::wear(tree, f.node, textures, world, drawn);
+            }
             let mut clip = f.clip;
             if let Some(clip) = &clip {
                 let drawn = list.items.split_off(first);
@@ -1026,6 +1070,7 @@ pub(crate) fn build_with_nodes(
                         shape: Shape::Rect(shown.size),
                         color: multiply(crate::viewport::BACKGROUND, modulate),
                         fixed: f.fixed,
+                        coat: None,
                     };
                     if let Some(back) = picture.apply(back) {
                         list.items.push(back);
@@ -1070,7 +1115,9 @@ pub(crate) fn build_with_nodes(
             Some(Variant::Color(c)) => Some(*c),
             _ => None,
         });
-    if !lights.is_empty() || sun.is_some() {
+    // Nor can the tint be left to the colour of an item whose paint may give it another.
+    let painted = list.items.iter().any(|i| i.coat.is_some() && !i.fixed);
+    if !lights.is_empty() || sun.is_some() || (tint.is_some() && painted) {
         // Lights add to the darkness, so the tint is applied with them rather than to the items.
         let dark = tint.unwrap_or(Color::new(1.0, 1.0, 1.0, 1.0));
         let mut ambient = [dark.r, dark.g, dark.b];
@@ -1129,6 +1176,11 @@ fn repeated(tree: &SceneTree, pairs: &mut Vec<(DrawItem, Handle<Node>)>) {
                 pairs.extend(originals.iter().map(|(item, node)| {
                     let mut item = item.clone();
                     item.world.origin = item.world.origin + step;
+                    item.wear_on(Transform2D::from_rotation_scale_origin(
+                        0.0,
+                        Vec2::ONE,
+                        step,
+                    ));
                     (item, *node)
                 }));
             }

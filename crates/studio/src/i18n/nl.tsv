@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Een kleur naar zijn plaats in de regenboo
 A colour that each node has in the inspector	Een kleur die elke node in de inspector heeft
 A direction from four actions	Een richting uit vier acties
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
-A material goes on something with a surface in 3D	Een materiaal gaat op iets met een oppervlak in 3D
+A material goes on something that is drawn	Een materiaal hoort op iets dat wordt getekend
 A node	Een node
 A node's shape	De vorm van een node
 A number at random between two	Een willekeurig getal tussen twee
@@ -414,6 +414,7 @@ Fit to Text	Passend maken voor tekst
 Fits the walls	Volgt muren
 Fixed	Vast
 Fixed Top Left	Vast linksboven
+Flash	Flits
 Flies outwards	Vliegt naar buiten
 Flip horizontally	Horizontaal spiegelen
 Flip vertically	Verticaal spiegelen
@@ -722,6 +723,7 @@ One floor down (Page Down)	Een verdieping omlaag (Page Down)
 One floor up (Page Up)	Een verdieping omhoog (Page Up)
 One of a script…	Een waarde van een script…
 One page for any browser	Eén pagina voor elke browser
+One pixel of what is drawn, as a part of uv	Eén pixel van het getekende, als deel van uv
 One raised to the other	De een tot de macht van de ander
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Orthogonaal (snel)
 Out	Uit
 OutIn	Uit-in
 Outer radius	Buitenstraal
+Outline	Omtrek
 Output	Uitvoer
 Overdraw	Overtekening
 Overlay	Overlay
@@ -875,6 +878,7 @@ Right margin	Rechtermarge
 Right to Left	Rechts naar links
 Right-to-Left	Rechts-naar-links
 Ring	Ring
+Ripples	Rimpels
 Rolling drag	Rolweerstand
 Rotation	Rotatie
 Rotation Only	Alleen rotatie
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Webpagina
 Website	Website
 Weight centre	Zwaartepunt
+What is drawn there without the paint, with how much of it there is	Wat daar zonder het materiaal wordt getekend, en hoeveel ervan
 What is in a cell	Wat er in een cel zit
 What is over the whole number	Wat boven het gehele getal uitkomt
 What is square to both	Wat loodrecht op beide staat

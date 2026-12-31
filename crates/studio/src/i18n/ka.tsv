@@ -37,7 +37,7 @@ A colour from its place in the rainbow	ფერი ცისარტყელ�
 A colour that each node has in the inspector	ფერი, რომელიც ყოველ კვანძს აქვს ინსპექტორში
 A direction from four actions	მიმართულება ოთხი მოქმედებიდან
 A link of this text is clicked	ამ ტექსტის ბმულზე აწკაპუნებენ
-A material goes on something with a surface in 3D	მასალა იდება რაღაცაზე, რასაც 3D ზედაპირი აქვს
+A material goes on something that is drawn	მასალა იდება იმაზე, რაც იხატება
 A node	კვანძი
 A node's shape	კვანძის ფორმა
 A number at random between two	შემთხვევითი რიცხვი ორს შორის
@@ -414,6 +414,7 @@ Fit to Text	ტექსტზე მორგება
 Fits the walls	კედლებზე მორგება
 Fixed	ფიქსირებული
 Fixed Top Left	ფიქსირებული ზედა მარცხენა
+Flash	გაელვება
 Flies outwards	გარეთ მიფრინავს
 Flip horizontally	ჰორიზონტალურად შებრუნება
 Flip vertically	ვერტიკალურად შებრუნება
@@ -722,6 +723,7 @@ One floor down (Page Down)	სართულით ქვემოთ (Page Dow
 One floor up (Page Up)	სართულით ზემოთ (Page Up)
 One of a script…	სკრიპტის მნიშვნელობა…
 One page for any browser	ერთი გვერდი ნებისმიერი ბრაუზერისთვის
+One pixel of what is drawn, as a part of uv	დახატულის ერთი პიქსელი, uv-ის ნაწილად
 One raised to the other	ერთი მეორის ხარისხში
 One shot	ერთჯერადი
 One way	ცალმხრივი
@@ -745,6 +747,7 @@ Orthogonal (Fast)	ორთოგონალური (სწრაფი)
 Out	გასვლა
 OutIn	გასვლა-შესვლა
 Outer radius	გარე რადიუსი
+Outline	კონტური
 Output	გამოსავალი
 Overdraw	გადახატვა
 Overlay	გადაფარვა
@@ -875,6 +878,7 @@ Right margin	მარჯვენა ველი
 Right to Left	მარჯვნიდან მარცხნივ
 Right-to-Left	მარჯვნიდან მარცხნივ
 Ring	რგოლი
+Ripples	ჭავლები
 Rolling drag	გორვის წინაღობა
 Rotation	ბრუნვა
 Rotation Only	მხოლოდ ბრუნვა
@@ -1213,6 +1217,7 @@ Web	ვები
 Web page	ვებგვერდი
 Website	ვებსაიტი
 Weight centre	სიმძიმის ცენტრი
+What is drawn there without the paint, with how much of it there is	რა იხატება იქ მასალის გარეშე და რამდენია
 What is in a cell	რა არის უჯრაში
 What is over the whole number	რაც მთელ რიცხვს აღემატება
 What is square to both	ორივეს მართობული

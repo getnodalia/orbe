@@ -37,7 +37,7 @@ A colour from its place in the rainbow	按彩虹中的位置取的颜色
 A colour that each node has in the inspector	每个节点在检查器中拥有的颜色
 A direction from four actions	四个动作中的一个方向
 A link of this text is clicked	点击此文本中的链接
-A material goes on something with a surface in 3D	材质要放在有三维表面的物体上
+A material goes on something that is drawn	材质要放在会被绘制的东西上
 A node	节点
 A node's shape	节点的形状
 A number at random between two	两个数之间的随机数
@@ -414,6 +414,7 @@ Fit to Text	适应文本
 Fits the walls	贴合墙面
 Fixed	固定
 Fixed Top Left	固定在左上角
+Flash	闪白
 Flies outwards	向外飞
 Flip horizontally	水平翻转
 Flip vertically	垂直翻转
@@ -722,6 +723,7 @@ One floor down (Page Down)	下一层 (Page Down)
 One floor up (Page Up)	上一层 (Page Up)
 One of a script…	脚本中的值…
 One page for any browser	一个页面，任何浏览器都能打开
+One pixel of what is drawn, as a part of uv	所绘内容的一个像素，以 uv 的份额表示
 One raised to the other	一个的另一个次幂
 One shot	单次
 One way	单向
@@ -745,6 +747,7 @@ Orthogonal (Fast)	正交（快）
 Out	向外
 OutIn	OutIn
 Outer radius	外半径
+Outline	轮廓
 Output	输出
 Overdraw	过度绘制
 Overlay	叠加
@@ -875,6 +878,7 @@ Right margin	右边距
 Right to Left	从右到左
 Right-to-Left	从右到左
 Ring	圆环
+Ripples	涟漪
 Rolling drag	滚动阻力
 Rotation	旋转
 Rotation Only	仅旋转
@@ -1213,6 +1217,7 @@ Web	网页
 Web page	网页
 Website	网站
 Weight centre	重心
+What is drawn there without the paint, with how much of it there is	不带材质时此处所绘的内容及其多少
 What is in a cell	单元格中的内容
 What is over the whole number	超出整数的部分
 What is square to both	与两者垂直的方向

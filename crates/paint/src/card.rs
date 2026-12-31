@@ -7,7 +7,7 @@ use crate::Paint;
 use std::fmt::Write;
 
 /// Every function of the language and what it gives.
-pub const FUNCTIONS: [(&str, &str); 40] = [
+pub const FUNCTIONS: [(&str, &str); 41] = [
     ("abs(x)", "How far from zero"),
     ("acos(x)", "The angle that has this cosine"),
     ("asin(x)", "The angle that has this sine"),
@@ -27,6 +27,10 @@ pub const FUNCTIONS: [(&str, &str); 40] = [
     ("cross(a, b)", "What is square to both"),
     ("distance(a, b)", "How far one is from the other"),
     ("dot(a, b)", "How much both go the same way"),
+    (
+        "drawn(uv)",
+        "What is drawn there without the paint, with how much of it there is",
+    ),
     ("exp(x)", "The exponential"),
     ("floor(x)", "The whole number below"),
     ("fract(x)", "What is over the whole number"),
@@ -86,7 +90,7 @@ pub const LINES: [(&str, &str); 4] = [
 ];
 
 /// Every value a paint can read, and what it is.
-pub const NAMES: [(&str, &str); 8] = [
+pub const NAMES: [(&str, &str); 9] = [
     ("uv", "The place in the pictures"),
     ("time", "Seconds"),
     ("world", "The place in the world"),
@@ -94,6 +98,7 @@ pub const NAMES: [(&str, &str); 8] = [
     ("origin", "Where the node is"),
     ("normal", "Which way the surface faces"),
     ("view", "Towards the eye"),
+    ("pixel", "One pixel of what is drawn, as a part of uv"),
     ("pi", "Half a turn"),
 ];
 
@@ -122,6 +127,8 @@ struct CoatIn {
     roughness: f32,
     glow: vec3<f32>,
 };
+// Set before a paint is asked: how much of uv one pixel of the surface's own picture takes.
+var<private> coat_pixel: vec2<f32> = vec2<f32>(0.0, 0.0);
 ";
 
 const HELP: &str = "
@@ -182,6 +189,7 @@ fn step(steps: &[Step], step: &Step) -> String {
             Input::Place => "v.place".to_string(),
             Input::World => "v.world".to_string(),
             Input::Origin => "v.origin".to_string(),
+            Input::Pixel => "coat_pixel".to_string(),
             Input::Normal => "v.normal".to_string(),
             Input::View => "v.view".to_string(),
             Input::Color => "v.color".to_string(),
@@ -273,6 +281,7 @@ fn step(steps: &[Step], step: &Step) -> String {
         Op::Cells(a, flat) => format!("coat_cells(r{a}, {flat})"),
         Op::Hue(a) => format!("coat_hue(r{a})"),
         Op::Picture(i, a) => format!("sample(coat_picture{i}, r{a})"),
+        Op::Own(a) => format!("coat_own(r{a})"),
     }
 }
 

@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Boja prema mjestu u dugi
 A colour that each node has in the inspector	Boja koju svaki čvor ima u inspektoru
 A direction from four actions	Smjer iz četiri radnje
 A link of this text is clicked	Klikne se veza u ovom tekstu
-A material goes on something with a surface in 3D	Materijal ide na nešto s površinom u 3D
+A material goes on something that is drawn	Materijal ide na nešto što se crta
 A node	Čvor
 A node's shape	Oblik čvora
 A number at random between two	Nasumičan broj između dva
@@ -414,6 +414,7 @@ Fit to Text	Uklopi u tekst
 Fits the walls	Prati zidove
 Fixed	Fiksno
 Fixed Top Left	Fiksno gore lijevo
+Flash	Bljesak
 Flies outwards	Leti prema van
 Flip horizontally	Okreni horizontalno
 Flip vertically	Okreni vertikalno
@@ -722,6 +723,7 @@ One floor down (Page Down)	Sprat niže (Page Down)
 One floor up (Page Up)	Sprat više (Page Up)
 One of a script…	Vrijednost iz skripte…
 One page for any browser	Jedna stranica za svaki preglednik
+One pixel of what is drawn, as a part of uv	Jedan piksel nacrtanog, kao dio uv
 One raised to the other	Jedno na stepen drugog
 One shot	Jednokratno
 One way	Jednosmjerno
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonalno (brzo)
 Out	Izlaz
 OutIn	Izlaz pa ulaz
 Outer radius	Vanjski poluprečnik
+Outline	Obris
 Output	Izlaz
 Overdraw	Preuzorkovanje (overdraw)
 Overlay	Preklapanje
@@ -875,6 +878,7 @@ Right margin	Desna margina
 Right to Left	Desno prema lijevo
 Right-to-Left	Desno prema lijevo
 Ring	Prsten
+Ripples	Talasići
 Rolling drag	Otpor kotrljanja
 Rotation	Rotacija
 Rotation Only	Samo rotacija
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Web stranica
 Website	Web-sajt
 Weight centre	Težište
+What is drawn there without the paint, with how much of it there is	Ono što se tu crta bez materijala, i koliko ga ima
 What is in a cell	Šta je u ćeliji
 What is over the whole number	Ostatak iznad cijelog broja
 What is square to both	Ono što je okomito na oba

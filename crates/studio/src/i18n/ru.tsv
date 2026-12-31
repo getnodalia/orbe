@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Цвет по его месту в рад
 A colour that each node has in the inspector	Цвет каждого узла в инспекторе
 A direction from four actions	Направление из четырёх действий
 A link of this text is clicked	Нажата ссылка в этом тексте
-A material goes on something with a surface in 3D	Материал кладут на то, у чего есть поверхность в 3D
+A material goes on something that is drawn	Материал кладётся на то, что рисуется
 A node	Узел
 A node's shape	Форма узла
 A number at random between two	Случайное число между двумя значениями
@@ -414,6 +414,7 @@ Fit to Text	По размеру текста
 Fits the walls	По стенам
 Fixed	Фиксированный
 Fixed Top Left	Фиксировано вверху слева
+Flash	Вспышка
 Flies outwards	Летит наружу
 Flip horizontally	Отразить по горизонтали
 Flip vertically	Отразить по вертикали
@@ -722,6 +723,7 @@ One floor down (Page Down)	На этаж ниже (Page Down)
 One floor up (Page Up)	На этаж выше (Page Up)
 One of a script…	Значение из скрипта…
 One page for any browser	Одна страница для любого браузера
+One pixel of what is drawn, as a part of uv	Один пиксель нарисованного как доля uv
 One raised to the other	Одно в степени другого
 One shot	Одиночный
 One way	Односторонний
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ортогональный (быстро)
 Out	Наружу
 OutIn	OutIn
 Outer radius	Внешний радиус
+Outline	Контур
 Output	Вывод
 Overdraw	Перерисовка
 Overlay	Наложение
@@ -875,6 +878,7 @@ Right margin	Правое поле
 Right to Left	Справа налево
 Right-to-Left	Справа налево
 Ring	Кольцо
+Ripples	Рябь
 Rolling drag	Сопротивление качению
 Rotation	Поворот
 Rotation Only	Только поворот
@@ -1213,6 +1217,7 @@ Web	Веб
 Web page	Веб-страница
 Website	Сайт
 Weight centre	Центр масс
+What is drawn there without the paint, with how much of it there is	Что рисуется там без материала и сколько его
 What is in a cell	Что находится в ячейке
 What is over the whole number	Остаток сверх целого числа
 What is square to both	То, что перпендикулярно обоим

@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Un colore dal suo posto nell’arcobaleno
 A colour that each node has in the inspector	Un colore che ogni nodo ha nell’ispettore
 A direction from four actions	Una direzione da quattro azioni
 A link of this text is clicked	Si fa clic su un link di questo testo
-A material goes on something with a surface in 3D	Un materiale va su qualcosa con una superficie in 3D
+A material goes on something that is drawn	Un materiale va su qualcosa che si disegna
 A node	Un nodo
 A node's shape	La forma di un nodo
 A number at random between two	Un numero casuale tra due
@@ -414,6 +414,7 @@ Fit to Text	Adatta al testo
 Fits the walls	Segue i muri
 Fixed	Fisso
 Fixed Top Left	Fisso in alto a sinistra
+Flash	Lampo
 Flies outwards	Vola verso l’esterno
 Flip horizontally	Capovolgi orizzontalmente
 Flip vertically	Capovolgi verticalmente
@@ -722,6 +723,7 @@ One floor down (Page Down)	Scendi di un piano (Pag giù)
 One floor up (Page Up)	Sali di un piano (Pag su)
 One of a script…	Un valore di uno script…
 One page for any browser	Una pagina per qualsiasi browser
+One pixel of what is drawn, as a part of uv	Un pixel di ciò che è disegnato, come parte di uv
 One raised to the other	Uno elevato all’altro
 One shot	Colpo singolo
 One way	Senso unico
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonale (veloce)
 Out	Fuori
 OutIn	Fuori-dentro
 Outer radius	Raggio esterno
+Outline	Contorno
 Output	Output
 Overdraw	Overdraw
 Overlay	Sovrapposizione
@@ -875,6 +878,7 @@ Right margin	Margine destro
 Right to Left	Da destra a sinistra
 Right-to-Left	Da destra a sinistra
 Ring	Anello
+Ripples	Increspature
 Rolling drag	Attrito di rotolamento
 Rotation	Rotazione
 Rotation Only	Solo rotazione
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Pagina web
 Website	Sito web
 Weight centre	Centro di massa
+What is drawn there without the paint, with how much of it there is	Ciò che è disegnato lì senza il materiale, e quanto ce n’è
 What is in a cell	Che cosa c’è in una cella
 What is over the whole number	Ciò che supera il numero intero
 What is square to both	Ciò che è perpendicolare a entrambi

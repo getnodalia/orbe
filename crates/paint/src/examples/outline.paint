@@ -1,0 +1,16 @@
+orbe_paint 1
+
+# A line around a sprite, where its picture leaves room for it.
+param line = color("#ffd35c")
+param width = 2 from 0 to 8
+
+let step_x = vec2(pixel.x * width, 0)
+let step_y = vec2(0, pixel.y * width)
+let step_a = vec2(pixel.x, pixel.y) * width * 0.7
+let step_b = vec2(pixel.x, -pixel.y) * width * 0.7
+
+let sides = max(max(drawn(uv + step_x).w, drawn(uv - step_x).w), max(drawn(uv + step_y).w, drawn(uv - step_y).w))
+let corners = max(max(drawn(uv + step_a).w, drawn(uv - step_a).w), max(drawn(uv + step_b).w, drawn(uv - step_b).w))
+
+color = mix(line, color, alpha)
+alpha = max(alpha, max(sides, corners))

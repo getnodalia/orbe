@@ -37,7 +37,7 @@ A colour from its place in the rainbow	لون حسب موضعه في قوس قز
 A colour that each node has in the inspector	لون لكل عقدة في المفتش
 A direction from four actions	اتجاه من أربعة إجراءات
 A link of this text is clicked	يُنقر رابط في هذا النص
-A material goes on something with a surface in 3D	توضع المادة على شيء له سطح ثلاثي الأبعاد
+A material goes on something that is drawn	توضع المادة على شيء يُرسم
 A node	عقدة
 A node's shape	شكل عقدة
 A number at random between two	رقم عشوائي بين اثنين
@@ -414,6 +414,7 @@ Fit to Text	ملاءمة مع النص
 Fits the walls	يلائم الجدران
 Fixed	ثابت
 Fixed Top Left	ثابت أعلى اليسار
+Flash	وميض
 Flies outwards	يطير إلى الخارج
 Flip horizontally	قلب أفقي
 Flip vertically	قلب عمودي
@@ -722,6 +723,7 @@ One floor down (Page Down)	طابق إلى الأسفل (Page Down)
 One floor up (Page Up)	طابق إلى الأعلى (Page Up)
 One of a script…	قيمة من نص برمجي…
 One page for any browser	صفحة واحدة لأي متصفح
+One pixel of what is drawn, as a part of uv	بكسل واحد مما يُرسم، كجزء من uv
 One raised to the other	أحدهما مرفوعًا إلى الآخر
 One shot	لقطة واحدة
 One way	اتجاه واحد
@@ -745,6 +747,7 @@ Orthogonal (Fast)	متعامد (سريع)
 Out	خروج
 OutIn	خروج ثم دخول
 Outer radius	نصف القطر الخارجي
+Outline	حدّ خارجي
 Output	المخرجات
 Overdraw	إعادة الرسم
 Overlay	تراكب
@@ -875,6 +878,7 @@ Right margin	الهامش الأيمن
 Right to Left	من اليمين إلى اليسار
 Right-to-Left	من اليمين إلى اليسار
 Ring	حلقة
+Ripples	تموّجات
 Rolling drag	مقاومة التدحرج
 Rotation	الدوران
 Rotation Only	الدوران فقط
@@ -1213,6 +1217,7 @@ Web	الويب
 Web page	صفحة ويب
 Website	موقع إلكتروني
 Weight centre	مركز الثقل
+What is drawn there without the paint, with how much of it there is	ما يُرسم هناك من دون المادة، مع مقدار ما يوجد منه
 What is in a cell	ما يوجد في الخلية
 What is over the whole number	ما يزيد على العدد الصحيح
 What is square to both	العمودي على كليهما

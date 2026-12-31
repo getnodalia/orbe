@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 //! Textures: images a sprite is painted with.
 
+use crate::coat::Coat;
 use crate::font::Font;
 use crate::raster::{RenderError, MAX_DIMENSION, MAX_PIXELS};
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 /// How a texture is sampled between texels.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -225,6 +226,17 @@ pub struct Textures {
     text: Arc<Mutex<TextCache>>,
     /// Pixels of the picture for each of the scene's, when not one.
     density: Option<f32>,
+    /// The paints nodes can wear, by their file.
+    coats: BTreeMap<String, Arc<Coat>>,
+    /// The pictures nodes can give them.
+    coat_pictures: BTreeMap<String, CoatPicture>,
+}
+
+/// A picture for a paint, as it is seen and, once it has been asked for, as numbers.
+#[derive(Clone, Debug)]
+struct CoatPicture {
+    seen: Arc<Texture>,
+    data: OnceLock<Arc<Texture>>,
 }
 
 /// The `font` of text drawn with the built-in letters made of square pixels.
@@ -252,6 +264,45 @@ impl Textures {
         }
         self.map.insert(path.to_string(), Arc::new(texture));
         true
+    }
+
+    /// Adds or replaces the paint at `path`. Returns `false` when the store is full.
+    pub fn insert_coat(&mut self, path: &str, coat: Arc<Coat>) -> bool {
+        if self.coats.len() >= MAX_TEXTURES && !self.coats.contains_key(path) {
+            return false;
+        }
+        self.coats.insert(path.to_string(), coat);
+        true
+    }
+
+    /// The paint at `path`.
+    pub fn coat(&self, path: &str) -> Option<&Arc<Coat>> {
+        self.coats.get(path)
+    }
+
+    /// Adds or replaces the picture at `path` that nodes can give a paint. Returns `false` when
+    /// the store is full.
+    pub fn insert_coat_picture(&mut self, path: &str, seen: Arc<Texture>) -> bool {
+        if self.coat_pictures.len() >= MAX_TEXTURES && !self.coat_pictures.contains_key(path) {
+            return false;
+        }
+        let data = OnceLock::new();
+        self.coat_pictures
+            .insert(path.to_string(), CoatPicture { seen, data });
+        true
+    }
+
+    /// The picture at `path` for a paint, as it is seen or as `numbers`.
+    pub(crate) fn coat_picture(&self, path: &str, numbers: bool) -> Option<Arc<Texture>> {
+        let picture = self.coat_pictures.get(path)?;
+        if !numbers {
+            return Some(Arc::clone(&picture.seen));
+        }
+        if let Some(known) = picture.data.get() {
+            return Some(Arc::clone(known));
+        }
+        let made = Arc::new(picture.seen.as_data().ok()?);
+        Some(Arc::clone(picture.data.get_or_init(|| made)))
     }
 
     /// Adds or replaces the font at `path`. Returns `false` when the store is full.

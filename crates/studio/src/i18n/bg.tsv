@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Цвят по мястото му в дъ
 A colour that each node has in the inspector	Цвят на всеки възел в инспектора
 A direction from four actions	Посока от четири действия
 A link of this text is clicked	Щракнат е линк в този текст
-A material goes on something with a surface in 3D	Материалът се слага на нещо с повърхност в 3D
+A material goes on something that is drawn	Материал се поставя върху нещо, което се рисува
 A node	Възел
 A node's shape	Формата на възел
 A number at random between two	Случайно число между две
@@ -414,6 +414,7 @@ Fit to Text	Побиране към текста
 Fits the walls	По стените
 Fixed	Фиксиран
 Fixed Top Left	Фиксиран горе вляво
+Flash	Проблясък
 Flies outwards	Лети навън
 Flip horizontally	Обърни хоризонтално
 Flip vertically	Обърни вертикално
@@ -722,6 +723,7 @@ One floor down (Page Down)	Етаж надолу (Page Down)
 One floor up (Page Up)	Етаж нагоре (Page Up)
 One of a script…	Стойност от скрипт…
 One page for any browser	Една страница за всеки браузър
+One pixel of what is drawn, as a part of uv	Един пиксел от нарисуваното като част от uv
 One raised to the other	Едното на степен другото
 One shot	Еднократно
 One way	Една посока
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ортогонален (бързо)
 Out	Изход
 OutIn	Изход и вход
 Outer radius	Външен радиус
+Outline	Контур
 Output	Изход
 Overdraw	Презапис на пиксели
 Overlay	Наслагване
@@ -875,6 +878,7 @@ Right margin	Дясно поле
 Right to Left	Отдясно наляво
 Right-to-Left	Отдясно наляво
 Ring	Пръстен
+Ripples	Вълнички
 Rolling drag	Съпротивление
 Rotation	Завъртане
 Rotation Only	Само завъртане
@@ -1213,6 +1217,7 @@ Web	Уеб
 Web page	Уеб страница
 Website	Уебсайт
 Weight centre	Център на тежестта
+What is drawn there without the paint, with how much of it there is	Какво се рисува там без материала и колко от него има
 What is in a cell	Какво има в клетката
 What is over the whole number	Остатъкът над цялото число
 What is square to both	Перпендикулярното на двете

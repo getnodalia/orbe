@@ -37,7 +37,7 @@ A colour from its place in the rainbow	Barva podle místa v duze
 A colour that each node has in the inspector	Barva, kterou má každý uzel v inspektoru
 A direction from four actions	Směr ze čtyř akcí
 A link of this text is clicked	Klikne se na odkaz v tomto textu
-A material goes on something with a surface in 3D	Materiál patří na něco s povrchem ve 3D
+A material goes on something that is drawn	Materiál patří na něco, co se kreslí
 A node	Uzel
 A node's shape	Tvar uzlu
 A number at random between two	Náhodné číslo mezi dvěma
@@ -414,6 +414,7 @@ Fit to Text	Přizpůsobit textu
 Fits the walls	Podle stěn
 Fixed	Pevné
 Fixed Top Left	Pevně vlevo nahoře
+Flash	Záblesk
 Flies outwards	Letí ven
 Flip horizontally	Překlopit vodorovně
 Flip vertically	Překlopit svisle
@@ -722,6 +723,7 @@ One floor down (Page Down)	O patro níž (Page Down)
 One floor up (Page Up)	O patro výš (Page Up)
 One of a script…	Hodnota ze skriptu…
 One page for any browser	Jedna stránka pro každý prohlížeč
+One pixel of what is drawn, as a part of uv	Jeden pixel kresby jako část uv
 One raised to the other	Jedno umocněné druhým
 One shot	Jednorázové
 One way	Jednosměrné
@@ -745,6 +747,7 @@ Orthogonal (Fast)	Ortogonální (rychlé)
 Out	Ven
 OutIn	Ven a pak dovnitř
 Outer radius	Vnější poloměr
+Outline	Obrys
 Output	Výstup
 Overdraw	Překreslení
 Overlay	Překrytí
@@ -875,6 +878,7 @@ Right margin	Pravý okraj
 Right to Left	Zprava doleva
 Right-to-Left	Zprava doleva
 Ring	Prstenec
+Ripples	Vlnky
 Rolling drag	Valivý odpor
 Rotation	Otočení
 Rotation Only	Pouze otočení
@@ -1213,6 +1217,7 @@ Web	Web
 Web page	Webová stránka
 Website	Webová stránka
 Weight centre	Těžiště
+What is drawn there without the paint, with how much of it there is	Co se tam kreslí bez materiálu a kolik toho je
 What is in a cell	Co je v buňce
 What is over the whole number	Co přebývá nad celé číslo
 What is square to both	Co je kolmé na oba

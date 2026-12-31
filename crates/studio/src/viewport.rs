@@ -128,7 +128,10 @@ impl Viewport {
             let list = || {
                 let mut textures = textures.clone();
                 textures.set_density(density);
-                build_draw_list_with(tree, &textures).magnified(width, height, density)
+                let mut list =
+                    build_draw_list_with(tree, &textures).magnified(width, height, density);
+                list.time = time;
+                list
             };
             let drawn = match view {
                 View::Flat => {

@@ -11,6 +11,7 @@ use orbe_render::{
     RenderError, TexVertex, Texture, Vertex, MAX_WALLS,
 };
 
+use crate::flat_coat::{corner_floats, Paints};
 use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT, MAX_VERTICES, SAMPLES};
 
 /// Pictures drawn without a texture before it leaves the card. A label that changes often makes a
@@ -184,11 +185,11 @@ fn fs_main(@builtin(position) at: vec4<f32>) -> @location(0) vec4<f32> {
 "#;
 
 /// A texture on the card, and the last picture that used it.
-struct Picture {
+pub(crate) struct Picture {
     /// Held so that no other texture takes its address while it is a key.
     _source: Option<Arc<Texture>>,
     group: wgpu::BindGroup,
-    view: wgpu::TextureView,
+    pub(crate) view: wgpu::TextureView,
     frame: u64,
 }
 
@@ -196,7 +197,8 @@ struct Picture {
 #[derive(Default)]
 pub(crate) struct Pictures {
     held: HashMap<usize, Picture>,
-    frame: u64,
+    pub(crate) paints: Paints,
+    pub(crate) frame: u64,
 }
 
 pub(crate) struct Pipelines {
@@ -204,8 +206,8 @@ pub(crate) struct Pipelines {
     nearest: wgpu::RenderPipeline,
     linear: wgpu::RenderPipeline,
     light: wgpu::RenderPipeline,
-    frame_layout: wgpu::BindGroupLayout,
-    texture_layout: wgpu::BindGroupLayout,
+    pub(crate) frame_layout: wgpu::BindGroupLayout,
+    pub(crate) texture_layout: wgpu::BindGroupLayout,
     light_layout: wgpu::BindGroupLayout,
 }
 
@@ -249,6 +251,98 @@ fn picture(binding: u32) -> wgpu::BindGroupLayoutEntry {
     }
 }
 
+/// Source over, producing premultiplied colour like the CPU rasteriser.
+pub(crate) fn over() -> wgpu::BlendState {
+    wgpu::BlendState {
+        color: wgpu::BlendComponent {
+            src_factor: wgpu::BlendFactor::SrcAlpha,
+            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+            operation: wgpu::BlendOperation::Add,
+        },
+        alpha: wgpu::BlendComponent {
+            src_factor: wgpu::BlendFactor::One,
+            dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
+            operation: wgpu::BlendOperation::Add,
+        },
+    }
+}
+
+/// One number or several of a vertex.
+pub(crate) fn attribute(
+    format: wgpu::VertexFormat,
+    offset: u64,
+    shader_location: u32,
+) -> wgpu::VertexAttribute {
+    wgpu::VertexAttribute {
+        format,
+        offset,
+        shader_location,
+    }
+}
+
+/// What a pipeline of the plane is made of.
+pub(crate) struct Recipe<'a> {
+    pub(crate) label: &'a str,
+    pub(crate) module: &'a wgpu::ShaderModule,
+    /// What paints the pixels.
+    pub(crate) entry: &'a str,
+    pub(crate) groups: &'a [Option<&'a wgpu::BindGroupLayout>],
+    /// How many bytes a vertex takes, and what is in them.
+    pub(crate) vertices: Option<(u64, &'a [wgpu::VertexAttribute])>,
+    pub(crate) blend: wgpu::BlendState,
+    /// Samples for each pixel.
+    pub(crate) count: u32,
+}
+
+/// Makes a pipeline that draws triangles.
+pub(crate) fn pipeline(device: &wgpu::Device, recipe: Recipe) -> wgpu::RenderPipeline {
+    let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some(recipe.label),
+        bind_group_layouts: recipe.groups,
+        immediate_size: 0,
+    });
+    let buffers: Vec<_> = recipe
+        .vertices
+        .into_iter()
+        .map(|(array_stride, attributes)| {
+            Some(wgpu::VertexBufferLayout {
+                array_stride,
+                step_mode: wgpu::VertexStepMode::Vertex,
+                attributes,
+            })
+        })
+        .collect();
+    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        label: Some(recipe.label),
+        layout: Some(&layout),
+        vertex: wgpu::VertexState {
+            module: recipe.module,
+            entry_point: Some("vs_main"),
+            compilation_options: wgpu::PipelineCompilationOptions::default(),
+            buffers: &buffers,
+        },
+        primitive: wgpu::PrimitiveState::default(),
+        depth_stencil: None,
+        multisample: wgpu::MultisampleState {
+            count: recipe.count,
+            mask: !0,
+            alpha_to_coverage_enabled: false,
+        },
+        fragment: Some(wgpu::FragmentState {
+            module: recipe.module,
+            entry_point: Some(recipe.entry),
+            compilation_options: wgpu::PipelineCompilationOptions::default(),
+            targets: &[Some(wgpu::ColorTargetState {
+                format: COLOR_FORMAT,
+                blend: Some(recipe.blend),
+                write_mask: wgpu::ColorWrites::ALL,
+            })],
+        }),
+        multiview_mask: None,
+        cache: None,
+    })
+}
+
 impl Pipelines {
     pub(crate) fn new(device: &wgpu::Device) -> Pipelines {
         let module = |label: &str, source: String| {
@@ -276,121 +370,61 @@ impl Pipelines {
                 picture(2),
             ],
         );
-        // Source over, producing premultiplied colour like the CPU rasteriser.
-        let over = wgpu::BlendState {
-            color: wgpu::BlendComponent {
-                src_factor: wgpu::BlendFactor::SrcAlpha,
-                dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
-                operation: wgpu::BlendOperation::Add,
-            },
-            alpha: wgpu::BlendComponent {
-                src_factor: wgpu::BlendFactor::One,
-                dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
-                operation: wgpu::BlendOperation::Add,
-            },
-        };
         let add = wgpu::BlendComponent {
             src_factor: wgpu::BlendFactor::One,
             dst_factor: wgpu::BlendFactor::One,
             operation: wgpu::BlendOperation::Add,
         };
-        let make = |label: &str,
-                    module: &wgpu::ShaderModule,
-                    entry: &str,
-                    groups: &[Option<&wgpu::BindGroupLayout>],
-                    vertices: Option<wgpu::VertexBufferLayout>,
-                    blend: wgpu::BlendState,
-                    count: u32| {
-            let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some(label),
-                bind_group_layouts: groups,
-                immediate_size: 0,
-            });
-            let buffers: Vec<_> = vertices.into_iter().map(Some).collect();
-            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some(label),
-                layout: Some(&layout),
-                vertex: wgpu::VertexState {
-                    module,
-                    entry_point: Some("vs_main"),
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
-                    buffers: &buffers,
-                },
-                primitive: wgpu::PrimitiveState::default(),
-                depth_stencil: None,
-                multisample: wgpu::MultisampleState {
-                    count,
-                    mask: !0,
-                    alpha_to_coverage_enabled: false,
-                },
-                fragment: Some(wgpu::FragmentState {
-                    module,
-                    entry_point: Some(entry),
-                    compilation_options: wgpu::PipelineCompilationOptions::default(),
-                    targets: &[Some(wgpu::ColorTargetState {
-                        format: COLOR_FORMAT,
-                        blend: Some(blend),
-                        write_mask: wgpu::ColorWrites::ALL,
-                    })],
-                }),
-                multiview_mask: None,
-                cache: None,
-            })
-        };
-        let attr = |format, offset, shader_location| wgpu::VertexAttribute {
-            format,
-            offset,
-            shader_location,
-        };
         use wgpu::VertexFormat::{Float32x2, Float32x4};
         let shape = module("orbe 2d", SHADER.to_owned());
-        let shape_attributes = [attr(Float32x2, 0, 0), attr(Float32x4, 8, 1)];
-        let flat = make(
-            "orbe 2d",
-            &shape,
-            "fs_main",
-            &[Some(&frame_layout)],
-            Some(wgpu::VertexBufferLayout {
-                array_stride: std::mem::size_of::<Vertex>() as u64,
-                step_mode: wgpu::VertexStepMode::Vertex,
-                attributes: &shape_attributes,
-            }),
-            over,
-            SAMPLES,
+        let shape_attributes = [attribute(Float32x2, 0, 0), attribute(Float32x4, 8, 1)];
+        let flat = pipeline(
+            device,
+            Recipe {
+                label: "orbe 2d",
+                module: &shape,
+                entry: "fs_main",
+                groups: &[Some(&frame_layout)],
+                vertices: Some((std::mem::size_of::<Vertex>() as u64, &shape_attributes)),
+                blend: over(),
+                count: SAMPLES,
+            },
         );
         let sprite = module("orbe 2d textured", TEXTURED_SHADER.to_owned());
         let sprite_attributes = [
-            attr(Float32x2, 0, 0),
-            attr(Float32x2, 8, 1),
-            attr(Float32x4, 16, 2),
+            attribute(Float32x2, 0, 0),
+            attribute(Float32x2, 8, 1),
+            attribute(Float32x4, 16, 2),
         ];
         let textured = |entry: &str| {
-            make(
-                "orbe 2d textured",
-                &sprite,
-                entry,
-                &[Some(&frame_layout), Some(&texture_layout)],
-                Some(wgpu::VertexBufferLayout {
-                    array_stride: std::mem::size_of::<TexVertex>() as u64,
-                    step_mode: wgpu::VertexStepMode::Vertex,
-                    attributes: &sprite_attributes,
-                }),
-                over,
-                SAMPLES,
+            pipeline(
+                device,
+                Recipe {
+                    label: "orbe 2d textured",
+                    module: &sprite,
+                    entry,
+                    groups: &[Some(&frame_layout), Some(&texture_layout)],
+                    vertices: Some((std::mem::size_of::<TexVertex>() as u64, &sprite_attributes)),
+                    blend: over(),
+                    count: SAMPLES,
+                },
             )
         };
         let (nearest, linear) = (textured("fs_nearest"), textured("fs_linear"));
-        let light = make(
-            "orbe 2d light",
-            &module("orbe 2d light", light_shader()),
-            "fs_main",
-            &[Some(&light_layout)],
-            None,
-            wgpu::BlendState {
-                color: add,
-                alpha: add,
+        let light = pipeline(
+            device,
+            Recipe {
+                label: "orbe 2d light",
+                module: &module("orbe 2d light", light_shader()),
+                entry: "fs_main",
+                groups: &[Some(&light_layout)],
+                vertices: None,
+                blend: wgpu::BlendState {
+                    color: add,
+                    alpha: add,
+                },
+                count: 1,
             },
-            1,
         );
         Pipelines {
             flat,
@@ -408,6 +442,8 @@ impl Pipelines {
 enum Paint {
     Flat,
     Sprite(wgpu::BindGroup, Filter),
+    /// The picture under it, the paint, and what it is told.
+    Coat(wgpu::BindGroup, wgpu::RenderPipeline, wgpu::BindGroup),
 }
 
 struct Draw {
@@ -466,7 +502,7 @@ fn reach(light: &Light, camera: Option<Camera>, width: u32, height: u32) -> Opti
 
 impl Gpu {
     /// The texture on the card, sent the first time it is used; a white dot for `None`.
-    fn held<'p>(
+    pub(crate) fn held<'p>(
         &self,
         pictures: &'p mut Pictures,
         texture: Option<&Arc<Texture>>,
@@ -672,6 +708,7 @@ impl Gpu {
             .map(|b| match b {
                 Batch::Colored { vertices, .. } => vertices.len(),
                 Batch::Textured { vertices, .. } => vertices.len(),
+                Batch::Painted { vertices, .. } => vertices.len(),
             })
             .sum();
         if total > MAX_VERTICES {
@@ -681,9 +718,9 @@ impl Gpu {
         let pictures = &mut *pictures;
         pictures.frame = pictures.frame.wrapping_add(1);
 
-        // Everything goes in two buffers, one for each kind of corner.
-        let (mut flat, mut sprites) = (Vec::new(), Vec::new());
-        let (mut flat_count, mut sprite_count) = (0u32, 0u32);
+        // Everything goes in three buffers, one for each kind of corner.
+        let (mut flat, mut sprites, mut coated) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut flat_count, mut sprite_count, mut coated_count) = (0u32, 0u32, 0u32);
         let mut draws: Vec<Draw> = Vec::with_capacity(batches.len());
         for batch in &batches {
             match batch {
@@ -718,12 +755,35 @@ impl Gpu {
                         range: first..sprite_count,
                     });
                 }
+                Batch::Painted {
+                    coat,
+                    texture,
+                    filter,
+                    lit,
+                    vertices,
+                } => {
+                    for v in vertices {
+                        floats(&mut coated, corner_floats(v));
+                    }
+                    let first = coated_count;
+                    coated_count += vertices.len() as u32;
+                    let group = self.held(pictures, texture.as_ref())?.group.clone();
+                    let pipeline = self.flat_paint(pictures, &coat.paint, *filter);
+                    let told = self.flat_coat(pictures, coat, list.time)?;
+                    draws.push(Draw {
+                        paint: Paint::Coat(group, pipeline, told),
+                        lit: *lit,
+                        range: first..coated_count,
+                    });
+                }
             }
         }
         let vertex = wgpu::BufferUsages::VERTEX;
         let flat = (flat_count > 0).then(|| self.filled("orbe 2d vertices", &flat, vertex));
         let sprites =
             (sprite_count > 0).then(|| self.filled("orbe 2d sprite vertices", &sprites, vertex));
+        let coated =
+            (coated_count > 0).then(|| self.filled("orbe 2d painted vertices", &coated, vertex));
 
         let device = &self.device;
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
@@ -811,6 +871,11 @@ impl Gpu {
                         };
                         (pipeline, &sprites)
                     }
+                    Paint::Coat(group, pipeline, told) => {
+                        pass.set_bind_group(1, group, &[]);
+                        pass.set_bind_group(2, told, &[]);
+                        (pipeline, &coated)
+                    }
                 };
                 let Some(buffer) = buffer else { continue };
                 pass.set_pipeline(pipeline);
@@ -823,6 +888,7 @@ impl Gpu {
         pictures
             .held
             .retain(|_, p| now.wrapping_sub(p.frame) < KEEP);
+        pictures.paints.tidy(now);
         Ok(Drawn {
             encoder,
             texture: resolved,
