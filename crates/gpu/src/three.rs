@@ -9,7 +9,7 @@
 use crate::{Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
-use orbe_render3d::{finish, rig, Mesh, Object, RigLight, Scene3d};
+use orbe_render3d::{drawing_order, finish, rig, Blend, Mesh, Object, RigLight, Scene3d};
 use orbe_render3d::{view_projection, Sky, SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
 use orbe_render3d::{MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
@@ -34,7 +34,7 @@ struct Object {
     albedo: vec4<f32>,
     // metallic, roughness, cutoff (negative for none), flags: 1 textured, 2 double sided, 4 unlit,
     // 8 has a normal map, 16 has a glow picture,
-    // 32 has a roughness and metal map
+    // 32 has a roughness and metal map, 64 see-through, 128 adds its light
     surface: vec4<f32>,
     // The light the surface gives off; w: how strongly the normal map tilts.
     emission: vec4<f32>,
@@ -88,10 +88,13 @@ fn vs_main(v: VertexIn) -> ShadowOut {
 // Holes cut out of a picture let the light through.
 @fragment
 fn fs_main(v: ShadowOut) {
-    if (object.surface.z < 0.0) { return; }
+    var least = object.surface.z;
+    // See-through surfaces stop the light where at least half of them is there.
+    if ((u32(object.surface.w) & 64u) != 0u) { least = max(least, 0.5); }
+    if (least < 0.0) { return; }
     var alpha = object.albedo.a;
     if ((u32(object.surface.w) & 1u) != 0u) { alpha = alpha * sample(picture, v.uv).a; }
-    if (alpha < object.surface.z) { discard; }
+    if (alpha < least) { discard; }
 }
 "#;
 
@@ -336,6 +339,16 @@ fn tonemap(x: vec3<f32>) -> vec3<f32> {
     return x;
 }
 
+// A surface's light in the fog, times its alpha when it is see-through.
+fn laid(rgb: vec3<f32>, position: vec3<f32>, alpha: f32, flags: u32) -> vec4<f32> {
+    if ((flags & 64u) == 0u) { return vec4<f32>(fogged(rgb, position), 1.0); }
+    let a = clamp(alpha, 0.0, 1.0);
+    if ((flags & 128u) == 0u) { return vec4<f32>(fogged(rgb, position) * a, a); }
+    // Light that is added sinks into the fog, which what is behind already wears.
+    let sunk = fogged(rgb, position) - fogged(vec3<f32>(0.0), position);
+    return vec4<f32>(sunk * a, a);
+}
+
 @fragment
 fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
     // Read before anything can be discarded, as they compare neighbouring pixels.
@@ -353,14 +366,15 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
         alpha = alpha * t.a;
     }
     if (object.surface.z >= 0.0 && alpha < object.surface.z) { discard; }
+    if ((flags & 64u) != 0u && alpha <= 0.0) { discard; }
     if ((flags & 4u) != 0u) {
         let plain = clamp(albedo, vec3<f32>(0.0), vec3<f32>(1.0));
-        return vec4<f32>(fogged(plain, v.world), 1.0);
+        return laid(plain, v.world, alpha, flags);
     }
     var n = v.normal;
     if (!front) { n = -n; }
     let length_squared = dot(n, n);
-    if (!(length_squared > 0.0)) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
+    if (!(length_squared > 0.0)) { return laid(vec3<f32>(0.0), v.world, alpha, flags); }
     n = n / sqrt(length_squared);
     let open = open_to_light(v.world, n, vec2<i32>(v.clip.xy));
     let det = duv1.x * duv2.y - duv2.x * duv1.y;
@@ -441,7 +455,7 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     var light = object.emission.rgb;
     if ((flags & 16u) != 0u) { light = light * sample(glow, v.uv).rgb; }
     out = tonemap(max((out + light) * frame.count.y, vec3<f32>(0.0)));
-    return vec4<f32>(fogged(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world), 1.0);
+    return laid(clamp(out, vec3<f32>(0.0), vec3<f32>(1.0)), v.world, alpha, flags);
 }
 
 struct SkyOut {
@@ -528,6 +542,8 @@ struct ShadowMaps {
 
 pub(crate) struct Pipelines {
     scene: wgpu::RenderPipeline,
+    mix: wgpu::RenderPipeline,
+    add: wgpu::RenderPipeline,
     sky: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     resolve: wgpu::RenderPipeline,
@@ -675,12 +691,15 @@ impl Pipelines {
             attr(Float32x3, 12, 1),
             attr(Float32x2, 24, 2),
         ];
-        let target = [Some(wgpu::ColorTargetState {
-            format: COLOR_FORMAT,
-            blend: None,
-            write_mask: wgpu::ColorWrites::ALL,
-        })];
-        let drawing = |label, first, module: &wgpu::ShaderModule, targets| {
+        let onto = |blend| {
+            [Some(wgpu::ColorTargetState {
+                format: COLOR_FORMAT,
+                blend,
+                write_mask: wgpu::ColorWrites::ALL,
+            })]
+        };
+        let target = onto(None);
+        let drawing = |label, first, module: &wgpu::ShaderModule, targets, solid: bool| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some(label),
                 layout: Some(&layout(first)),
@@ -698,7 +717,7 @@ impl Pipelines {
                 primitive: wgpu::PrimitiveState::default(),
                 depth_stencil: Some(wgpu::DepthStencilState {
                     format: DEPTH_FORMAT,
-                    depth_write_enabled: Some(true),
+                    depth_write_enabled: Some(solid),
                     depth_compare: Some(wgpu::CompareFunction::Less),
                     stencil: wgpu::StencilState::default(),
                     bias: wgpu::DepthBiasState::default(),
@@ -714,8 +733,21 @@ impl Pipelines {
                 cache: None,
             })
         };
-        let scene = drawing("orbe 3d", &frame_layout, &module, &target);
-        let shadow = drawing("orbe 3d shadow", &view_layout, &shadow_module, &[]);
+        let scene = drawing("orbe 3d", &frame_layout, &module, &target, true);
+        // The shader has multiplied the colour by its alpha.
+        let mix = wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING;
+        let add = wgpu::BlendState {
+            color: wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::One,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            },
+            alpha: mix.alpha,
+        };
+        let (mix, add) = (onto(Some(mix)), onto(Some(add)));
+        let mix = drawing("orbe 3d mix", &frame_layout, &module, &mix, false);
+        let add = drawing("orbe 3d add", &frame_layout, &module, &add, false);
+        let shadow = drawing("orbe 3d shadow", &view_layout, &shadow_module, &[], true);
         let resolve = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("orbe 3d resolve"),
             layout: None,
@@ -767,6 +799,8 @@ impl Pipelines {
         });
         Pipelines {
             scene,
+            mix,
+            add,
             sky,
             shadow,
             resolve,
@@ -964,7 +998,12 @@ fn object_uniform(object: &Object) -> Option<Vec<f32>> {
         + 4 * u32::from(m.unlit)
         + 8 * u32::from(object.skin.normal.is_some())
         + 16 * u32::from(object.skin.glow.is_some())
-        + 32 * u32::from(object.skin.metal_rough.is_some());
+        + 32 * u32::from(object.skin.metal_rough.is_some())
+        + match object.skin.blend {
+            Blend::Opaque => 0,
+            Blend::Mix => 64,
+            Blend::Add => 64 + 128,
+        };
     out.extend([
         finite(m.metallic, 0.0).clamp(0.0, 1.0),
         finite(m.roughness, 1.0).clamp(0.04, 1.0),
@@ -1302,7 +1341,8 @@ impl Gpu {
             })
         });
         if frame_group.is_some() {
-            for object in &scene.objects {
+            let order = drawing_order(scene);
+            for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
                 let Some(floats) = object_uniform(object) else {
                     continue;
                 };
@@ -1350,6 +1390,7 @@ impl Gpu {
                     mesh.count,
                     group,
                     object.box_corners(),
+                    object.skin.blend,
                 ));
             }
         }
@@ -1427,8 +1468,11 @@ impl Gpu {
             });
             pass.set_pipeline(&self.space.shadow);
             pass.set_bind_group(0, &light, &[]);
-            for (vertices, indices, count, group, corners) in &draws {
-                if out_of_sight(view, corners) {
+            let own = std::ptr::eq(layer, &seen);
+            for (vertices, indices, count, group, corners, blend) in &draws {
+                // See-through things darken no corners, and what adds light throws no shadow.
+                let left_out = *blend == Blend::Add || (own && *blend != Blend::Opaque);
+                if left_out || out_of_sight(view, corners) {
                     continue;
                 }
                 pass.set_bind_group(1, group, &[]);
@@ -1475,9 +1519,18 @@ impl Gpu {
                 }
                 pass.set_pipeline(&self.space.scene);
                 pass.set_bind_group(0, frame_group, &[]);
-                for (vertices, indices, count, group, corners) in &draws {
+                let mut now = Blend::Opaque;
+                for (vertices, indices, count, group, corners, blend) in &draws {
                     if to_clip.is_some_and(|view| out_of_sight(&view, corners)) {
                         continue;
+                    }
+                    if *blend != now {
+                        now = *blend;
+                        pass.set_pipeline(match now {
+                            Blend::Opaque => &self.space.scene,
+                            Blend::Mix => &self.space.mix,
+                            Blend::Add => &self.space.add,
+                        });
                     }
                     pass.set_bind_group(1, group, &[]);
                     pass.set_vertex_buffer(0, vertices.slice(..));

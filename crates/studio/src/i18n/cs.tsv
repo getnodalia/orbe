@@ -42,6 +42,7 @@ Add node	Přidat uzel
 Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
 Added {}	Přidáno: {}
+Adds light	Přidává světlo
 Align	Zarovnat
 Align to Velocity	Zarovnat podle rychlosti
 All	Vše
@@ -84,6 +85,7 @@ Attenuation	Útlum
 Audio buses	Zvukové sběrnice
 Auto	Automaticky
 Autoloads	Automatická načtení
+Automatic	Automaticky
 Autoplay	Automatické přehrávání
 Autostart	Automatické spuštění
 Back	Zpět
@@ -198,6 +200,8 @@ Custom	Vlastní
 Custom Color	Vlastní barva
 Custom Sky	Vlastní obloha
 Cut	Vyjmout
+Cut below	Oříznout pod
+Cut out	Vyříznuté
 Cylinder	Válec
 Cylinder (Local)	Válec (lokální)
 Damping	Tlumení
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (pomalé)
 FXAA (Fast)	FXAA (rychlé)
 Far	Daleko
 Fastest	Nejrychlejší
+Fastest spin (°/s)	Nejrychlejší otáčení (°/s)
 Field of view	Zorné pole
 File	Soubor
 File System	Souborový systém
@@ -355,6 +360,7 @@ I-Beam	Textový kurzor
 Idle	Nečinný
 Ignore	Ignorovat
 Ignore Size	Ignorovat velikost
+Ignores the light	Ignoruje světlo
 Image	Obrázek
 Image offset	Posun obrázku
 Image tiling	Opakování obrázku
@@ -398,6 +404,7 @@ Largest	Největší
 Last frame	Poslední snímek
 Layer	Vrstva
 Least braking	Nejmenší brzdění
+Least turned (°)	Nejmenší natočení (°)
 Leave the network game	Opustit síťovou hru
 Left	Vlevo
 Left Hand	Levá ruka
@@ -456,6 +463,7 @@ Mix	Směs
 Moment (s)	Moment (s)
 More properties	Další vlastnosti
 Most braking	Největší brzdění
+Most turned (°)	Největší natočení (°)
 Motion Vectors	Vektory pohybu
 Motor	Motor
 Move	Přesunout
@@ -507,6 +515,7 @@ One	Jedna
 One shot	Jednorázové
 One way	Jednosměrné
 Only the view	Jen pohled
+Opaque	Neprůhledné
 Opaque Pre-Pass	Předběžný průchod neprůhledných
 Open	Otevřít
 Open Any	Otevřít jakýkoli
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Hledat (Ctrl+F)
 Search nodes	Hledat uzly
 Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds since the game began	Sekund od začátku hry
+See-through	Průhledné
 Segment	Úsečka
 Segments	Úsečky
 Select a node beside the player to key it	Vyberte uzel vedle přehrávače a vytvořte pro něj klíč
@@ -679,6 +689,7 @@ Sky Only	Pouze obloha
 SliderJoint	SliderJoint
 Slow at both ends	Na obou koncích pomalu
 Slowest	Nejpomalejší
+Slowest spin (°/s)	Nejpomalejší otáčení (°/s)
 Smallest	Nejmenší
 Smart	Chytré
 Smooth	Hladké
@@ -797,6 +808,7 @@ TouchScreen Only	Pouze dotykový displej
 Trails	Stopy
 Transform	Transformace
 Translations	Překlady
+Transparency	Průhlednost
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova

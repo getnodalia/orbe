@@ -42,6 +42,7 @@ Add node	Tambah node
 Add property	Tambah properti
 Add to group	Tambah ke grup
 Added {}	{} ditambahkan
+Adds light	Menambah cahaya
 Align	Rata
 Align to Velocity	Rata dengan kecepatan
 All	Semua
@@ -84,6 +85,7 @@ Attenuation	Redaman
 Audio buses	Bus audio
 Auto	Otomatis
 Autoloads	Autoload
+Automatic	Otomatis
 Autoplay	Putar otomatis
 Autostart	Mulai otomatis
 Back	Kembali
@@ -198,6 +200,8 @@ Custom	Kustom
 Custom Color	Warna kustom
 Custom Sky	Langit kustom
 Cut	Potong
+Cut below	Potong di bawah
+Cut out	Terpotong
 Cylinder	Silinder
 Cylinder (Local)	Silinder (Lokal)
 Damping	Redaman
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (Lambat)
 FXAA (Fast)	FXAA (Cepat)
 Far	Jauh
 Fastest	Tercepat
+Fastest spin (°/s)	Putaran tercepat (°/dtk)
 Field of view	Sudut pandang
 File	Berkas
 File System	Sistem Berkas
@@ -355,6 +360,7 @@ I-Beam	Kursor teks
 Idle	Diam
 Ignore	Abaikan
 Ignore Size	Abaikan ukuran
+Ignores the light	Mengabaikan cahaya
 Image	Gambar
 Image offset	Geser gambar
 Image tiling	Pengulangan gambar
@@ -398,6 +404,7 @@ Largest	Terbesar
 Last frame	Bingkai terakhir
 Layer	Lapisan
 Least braking	Pengereman terkecil
+Least turned (°)	Kemiringan terkecil (°)
 Leave the network game	Keluar dari game jaringan
 Left	Kiri
 Left Hand	Tangan kiri
@@ -456,6 +463,7 @@ Mix	Campur
 Moment (s)	Momen (dtk)
 More properties	Properti lainnya
 Most braking	Pengereman terbesar
+Most turned (°)	Kemiringan terbesar (°)
 Motion Vectors	Vektor gerak
 Motor	Motor
 Move	Pindahkan
@@ -507,6 +515,7 @@ One	Satu
 One shot	Sekali jalan
 One way	Satu arah
 Only the view	Hanya tampilan
+Opaque	Buram
 Opaque Pre-Pass	Pra-pass buram
 Open	Buka
 Open Any	Buka apa pun
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Cari (Ctrl+F)
 Search nodes	Cari node
 Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds since the game began	Detik sejak game dimulai
+See-through	Tembus pandang
 Segment	Segmen
 Segments	Segmen
 Select a node beside the player to key it	Pilih node di samping pemutar untuk memberinya kunci
@@ -679,6 +689,7 @@ Sky Only	Langit saja
 SliderJoint	SliderJoint
 Slow at both ends	Lambat di kedua ujung
 Slowest	Paling lambat
+Slowest spin (°/s)	Putaran terlambat (°/dtk)
 Smallest	Terkecil
 Smart	Pintar
 Smooth	Halus
@@ -797,6 +808,7 @@ TouchScreen Only	Layar sentuh saja
 Trails	Jejak
 Transform	Transformasi
 Translations	Terjemahan
+Transparency	Transparansi
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata

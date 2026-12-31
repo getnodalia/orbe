@@ -42,6 +42,7 @@ Add node	Ajouter un nœud
 Add property	Ajouter une propriété
 Add to group	Ajouter au groupe
 Added {}	{} ajouté
+Adds light	Ajoute de la lumière
 Align	Aligner
 Align to Velocity	Aligner sur la vitesse
 All	Tous
@@ -84,6 +85,7 @@ Attenuation	Atténuation
 Audio buses	Bus audio
 Auto	Auto
 Autoloads	Autoloads
+Automatic	Automatique
 Autoplay	Lecture automatique
 Autostart	Démarrage automatique
 Back	Retour
@@ -198,6 +200,8 @@ Custom	Personnalisé
 Custom Color	Couleur personnalisée
 Custom Sky	Ciel personnalisé
 Cut	Couper
+Cut below	Découper sous
+Cut out	Découpé
 Cylinder	Cylindre
 Cylinder (Local)	Cylindre (local)
 Damping	Amortissement
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapide)
 Far	Lointain
 Fastest	Le plus rapide
+Fastest spin (°/s)	Rotation la plus rapide (°/s)
 Field of view	Champ de vision
 File	Fichier
 File System	Système de fichiers
@@ -355,6 +360,7 @@ I-Beam	Curseur I
 Idle	Inactif
 Ignore	Ignorer
 Ignore Size	Ignorer la taille
+Ignores the light	Ignore la lumière
 Image	Image
 Image offset	Décalage de l'image
 Image tiling	Répétition de l'image
@@ -398,6 +404,7 @@ Largest	Le plus grand
 Last frame	Dernière image
 Layer	Calque
 Least braking	Freinage minimal
+Least turned (°)	Inclinaison minimale (°)
 Leave the network game	Quitter la partie en réseau
 Left	Gauche
 Left Hand	Main gauche
@@ -456,6 +463,7 @@ Mix	Mélange
 Moment (s)	Moment (s)
 More properties	Plus de propriétés
 Most braking	Freinage maximal
+Most turned (°)	Inclinaison maximale (°)
 Motion Vectors	Vecteurs de mouvement
 Motor	Moteur
 Move	Déplacer
@@ -507,6 +515,7 @@ One	Un
 One shot	Ponctuel
 One way	Sens unique
 Only the view	La vue seule
+Opaque	Opaque
 Opaque Pre-Pass	Pré-passe des opaques
 Open	Ouvrir
 Open Any	Ouvrir n'importe lequel
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Rechercher (Ctrl+F)
 Search nodes	Rechercher des nœuds
 Secondary Diagonal Resize	Redimensionnement sur la diagonale secondaire
 Seconds since the game began	Secondes depuis le lancement du jeu
+See-through	Translucide
 Segment	Segment
 Segments	Segments
 Select a node beside the player to key it	Sélectionnez un nœud à côté du lecteur pour y créer une clé
@@ -679,6 +689,7 @@ Sky Only	Ciel seulement
 SliderJoint	SliderJoint
 Slow at both ends	Lent aux deux extrémités
 Slowest	Le plus lent
+Slowest spin (°/s)	Rotation la plus lente (°/s)
 Smallest	Le plus petit
 Smart	Intelligent
 Smooth	Lisse
@@ -797,6 +808,7 @@ TouchScreen Only	Écran tactile uniquement
 Trails	Traînées
 Transform	Transformation
 Translations	Traductions
+Transparency	Transparence
 Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots

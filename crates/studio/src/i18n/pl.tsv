@@ -42,6 +42,7 @@ Add node	Dodaj węzeł
 Add property	Dodaj właściwość
 Add to group	Dodaj do grupy
 Added {}	Dodano {}
+Adds light	Dodaje światło
 Align	Wyrównaj
 Align to Velocity	Wyrównaj do prędkości
 All	Wszystkie
@@ -84,6 +85,7 @@ Attenuation	Tłumienie
 Audio buses	Szyny audio
 Auto	Auto
 Autoloads	Autoloady
+Automatic	Automatycznie
 Autoplay	Autoodtwarzanie
 Autostart	Autostart
 Back	Wstecz
@@ -198,6 +200,8 @@ Custom	Niestandardowy
 Custom Color	Niestandardowy kolor
 Custom Sky	Niestandardowe niebo
 Cut	Wytnij
+Cut below	Wytnij poniżej
+Cut out	Wycięte
 Cylinder	Walec
 Cylinder (Local)	Walec (lokalnie)
 Damping	Tłumienie
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (wolny)
 FXAA (Fast)	FXAA (szybki)
 Far	Daleko
 Fastest	Najszybszy
+Fastest spin (°/s)	Najszybszy obrót (°/s)
 Field of view	Pole widzenia
 File	Plik
 File System	System plików
@@ -355,6 +360,7 @@ I-Beam	Kursor tekstowy
 Idle	Bezczynny
 Ignore	Ignoruj
 Ignore Size	Ignoruj rozmiar
+Ignores the light	Ignoruje światło
 Image	Obraz
 Image offset	Przesunięcie obrazu
 Image tiling	Powtarzanie obrazu
@@ -398,6 +404,7 @@ Largest	Największy
 Last frame	Ostatnia klatka
 Layer	Warstwa
 Least braking	Najmniejsze hamowanie
+Least turned (°)	Najmniejsze obrócenie (°)
 Leave the network game	Opuść grę sieciową
 Left	Lewy
 Left Hand	Lewa ręka
@@ -456,6 +463,7 @@ Mix	Mieszanie
 Moment (s)	Moment (s)
 More properties	Więcej właściwości
 Most braking	Największe hamowanie
+Most turned (°)	Największe obrócenie (°)
 Motion Vectors	Wektory ruchu
 Motor	Silnik
 Move	Przesuń
@@ -507,6 +515,7 @@ One	Jeden
 One shot	Jednorazowo
 One way	Jednokierunkowy
 Only the view	Tylko widok
+Opaque	Kryjące
 Opaque Pre-Pass	Nieprzezroczyste przejście wstępne
 Open	Otwórz
 Open Any	Otwórz dowolny
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Szukaj (Ctrl+F)
 Search nodes	Szukaj węzłów
 Secondary Diagonal Resize	Zmiana rozmiaru przekątnej pobocznej
 Seconds since the game began	Sekundy od rozpoczęcia gry
+See-through	Prześwitujące
 Segment	Segment
 Segments	Segmenty
 Select a node beside the player to key it	Zaznacz węzeł obok odtwarzacza, aby dodać mu klucz
@@ -679,6 +689,7 @@ Sky Only	Tylko niebo
 SliderJoint	SliderJoint
 Slow at both ends	Wolno na obu końcach
 Slowest	Najwolniej
+Slowest spin (°/s)	Najwolniejszy obrót (°/s)
 Smallest	Najmniejszy
 Smart	Inteligentny
 Smooth	Gładki
@@ -797,6 +808,7 @@ TouchScreen Only	Tylko ekran dotykowy
 Trails	Ślady
 Transform	Transformacja
 Translations	Tłumaczenia
+Transparency	Przezroczystość
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa

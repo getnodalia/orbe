@@ -5,8 +5,8 @@ use crate::bloom::add_glow;
 use crate::contact::Contact;
 use crate::environment::{Environment, Sky, Tonemap};
 use crate::light::{rig, Rig};
-use crate::model::Skin;
-use crate::scene::{Camera3d, Material, Object, Scene3d};
+use crate::model::{Blend, Skin};
+use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
 use crate::shadow::Maps;
 use crate::skylight::{seen, thrown_back, Surroundings};
 use orbe_math::{Color, Mat4, Vec3};
@@ -336,18 +336,15 @@ fn fill(
             let uv = a.uv * w0 + b.uv * w1 + c.uv * w2;
             let wrap = |v: f32| v - v.floor();
             let texel = |t: &orbe_render::Texture| t.sample(wrap(uv.x), wrap(uv.y), Filter::Linear);
+            let mut alpha = material.albedo.a;
             if let Some(texture) = &skin.texture {
                 let texel = texel(texture);
-                if skin
-                    .cutoff
-                    .is_some_and(|c| texel[3] * material.albedo.a < c)
-                {
-                    continue;
-                }
+                alpha *= texel[3];
                 surface.albedo.r *= texel[0];
                 surface.albedo.g *= texel[1];
                 surface.albedo.b *= texel[2];
-            } else if skin.cutoff.is_some_and(|c| material.albedo.a < c) {
+            }
+            if skin.cutoff.is_some_and(|c| alpha < c) || (skin.see_through() && alpha <= 0.0) {
                 continue;
             }
             if let Some(map) = &skin.metal_rough {
@@ -371,14 +368,40 @@ fn fill(
             let mut rgb = shade(world, normal, view.eye, &surface, &view.lighting, open);
             if let Some(fog) = &scene.environment.fog {
                 let part = fog.amount((world - view.eye).length());
-                let into = [fog.color.r, fog.color.g, fog.color.b];
+                // Light that is added sinks into the fog, which what is behind already wears.
+                let into = match skin.blend {
+                    Blend::Add => [0.0; 3],
+                    _ => [fog.color.r, fog.color.g, fog.color.b],
+                };
                 for (c, f) in rgb.iter_mut().zip(into) {
                     *c += (finite_or_zero(f).clamp(0.0, 1.0) - *c) * part;
                 }
             }
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
-                *d = depth;
-                *px = [rgb[0], rgb[1], rgb[2], 1.0];
+                let [r, g, b] = rgb;
+                if skin.blend == Blend::Opaque {
+                    *d = depth;
+                    *px = [r, g, b, 1.0];
+                } else {
+                    // What is see-through leaves the depth as it was, for what comes over it.
+                    let a = if alpha.is_finite() {
+                        alpha.min(1.0)
+                    } else {
+                        1.0
+                    };
+                    let kept = if skin.blend == Blend::Add {
+                        1.0
+                    } else {
+                        1.0 - a
+                    };
+                    let [r0, g0, b0, a0] = *px;
+                    *px = [
+                        r * a + r0 * kept,
+                        g * a + g0 * kept,
+                        b * a + b0 * kept,
+                        a + a0 * (1.0 - a),
+                    ];
+                }
             }
         }
     }
@@ -536,7 +559,8 @@ pub fn render3d(
             if let Some(sky) = &scene.environment.sky {
                 draw_sky(sky, scene.panorama.as_deref(), &view, &mut target);
             }
-            for object in &scene.objects {
+            let order = drawing_order(scene);
+            for object in order.iter().filter_map(|&i| scene.objects.get(i)) {
                 draw_object(object, scene, &view, &view_matrix, &mut target);
             }
         }
@@ -616,6 +640,7 @@ mod tests {
             },
             skin: Skin::default(),
             source: None,
+            facing: None,
         }
     }
 
@@ -628,6 +653,70 @@ mod tests {
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
             environment: Environment::default(),
         }
+    }
+
+    #[test]
+    fn see_through_things_are_laid_from_far_to_near_over_what_is_behind() {
+        let layer = |z: f32, color: Color, blend| {
+            let mut cube = cube_at(z, 2.0, color);
+            cube.material.unlit = true;
+            cube.skin.blend = blend;
+            cube
+        };
+        let red = layer(-4.0, Color::new(1.0, 0.0, 0.0, 0.5), Blend::Mix);
+        let green = layer(-8.0, Color::new(0.0, 1.0, 0.0, 0.5), Blend::Mix);
+        let blue = layer(-12.0, Color::new(0.0, 0.0, 1.0, 1.0), Blend::Opaque);
+        let spark = layer(-6.0, Color::new(0.0, 0.0, 1.0, 0.25), Blend::Add);
+        let middle = |objects: Vec<Object>, clear| {
+            let image = render3d(&scene(objects), 32, 32, clear).unwrap();
+            image.pixel(16, 16).unwrap()
+        };
+        let encode = |rgb: [f32; 3], a: f32| {
+            let [r, g, b] = rgb;
+            let image = Image::from_premultiplied_linear(1, 1, &[[r, g, b, a]]).unwrap();
+            image.pixel(0, 0).unwrap()
+        };
+        // Whatever the order they come in.
+        for order in [
+            vec![red.clone(), green.clone(), blue.clone()],
+            vec![blue.clone(), red.clone(), green.clone()],
+        ] {
+            assert_eq!(middle(order, CLEAR), encode([0.5, 0.25, 0.25], 1.0));
+        }
+        assert_eq!(
+            middle(vec![green.clone(), spark], CLEAR),
+            encode([0.0, 0.5, 0.25], 1.0)
+        );
+        // Over nothing, the picture keeps their alpha.
+        let nothing = Color::new(0.0, 0.0, 0.0, 0.0);
+        assert_eq!(middle(vec![green], nothing), encode([0.0, 0.5, 0.0], 0.5));
+        // What hides them is in front of them, wherever it comes in the list.
+        let wall = layer(-1.6, Color::new(1.0, 1.0, 1.0, 1.0), Blend::Opaque);
+        assert_eq!(middle(vec![red, wall], CLEAR), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn glass_throws_a_shadow_only_when_it_is_half_there() {
+        let floor = |blend, alpha: f32| {
+            let mut pane = cube_at(0.0, 1.0, Color::new(1.0, 1.0, 1.0, alpha));
+            pane.world = Mat4::from_translation(Vec3::new(0.0, 5.0, -4.0));
+            pane.skin.blend = blend;
+            let mut ground = cube_at(0.0, 1.0, Color::new(1.0, 1.0, 1.0, 1.0));
+            ground.world = Mat4::from_translation(Vec3::new(0.0, -2.0, -4.0))
+                * Mat4::from_scale(Vec3::new(8.0, 1.0, 8.0));
+            let mut s = scene(vec![ground, pane]);
+            s.lights = vec![Light::directional(
+                -Vec3::Y,
+                Color::new(1.0, 1.0, 1.0, 1.0),
+                3.0,
+            )];
+            s.lights[0].shadows = true;
+            render3d(&s, 64, 64, CLEAR).unwrap().pixel(32, 48).unwrap()[0]
+        };
+        assert!(floor(Blend::Opaque, 1.0) < 10);
+        assert!(floor(Blend::Mix, 0.8) < 10);
+        assert!(floor(Blend::Mix, 0.3) > 100);
+        assert!(floor(Blend::Add, 1.0) > 100);
     }
 
     #[test]
@@ -742,6 +831,7 @@ mod tests {
             },
             skin: Default::default(),
             source: None,
+            facing: None,
         };
         let plastic = render3d(&scene(vec![ball.clone()]), 32, 32, CLEAR).unwrap();
         ball.material.metallic = 1.0;
@@ -777,6 +867,7 @@ mod tests {
             material: Material::default(),
             skin: Default::default(),
             source: None,
+            facing: None,
         };
         let mut s = scene(vec![floor]);
         s.lights[0].kind = LightKind::Directional {
@@ -846,6 +937,7 @@ mod tests {
             material: Material::default(),
             skin: Default::default(),
             source: None,
+            facing: None,
         };
         let mut s = scene(vec![big]);
         s.lights[0].kind = LightKind::Directional {
@@ -863,6 +955,7 @@ mod tests {
             material: Material::default(),
             skin: Skin::default(),
             source: None,
+            facing: None,
         };
         let plate = Object {
             mesh: Arc::new(Mesh::cuboid(Vec3::new(1.0, 0.1, 1.0)).unwrap()),

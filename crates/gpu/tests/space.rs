@@ -12,8 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d, Skin,
-    Sky, Tonemap, MAX_LIGHTS,
+    render3d, Blend, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d,
+    Skin, Sky, Tonemap, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -46,6 +46,7 @@ fn object(mesh: Mesh, at: Vec3, albedo: Color, skin: Skin) -> Object {
         },
         skin,
         source: None,
+        facing: None,
     }
 }
 
@@ -189,6 +190,72 @@ fn a_panorama_sky_looks_the_same_on_the_card_as_on_the_processor() {
     let drawn = gpu.render3d(&outdoors, 160, 120, CLEAR).unwrap();
     let share = differing(&reference, &drawn, 4);
     assert!(share < 0.02, "{share} of the pixels differ");
+}
+
+#[test]
+fn see_through_things_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let texels: Vec<u8> = (0..16_u8)
+        .flat_map(|i| [255, 200, 90, [0, 90, 170, 255][usize::from(i % 4)]])
+        .collect();
+    let puff = Skin {
+        texture: Some(Arc::new(Texture::from_rgba8(4, 4, &texels).unwrap())),
+        double_sided: true,
+        ..Skin::default()
+    };
+    let mut full = scene();
+    full.lights[0].shadows = true;
+    full.environment.fog = Some(Fog {
+        color: Color::new(0.5, 0.6, 0.7, 1.0),
+        density: 0.05,
+    });
+    full.environment.contact = Some(orbe_render3d::ContactShadow {
+        radius: 0.6,
+        strength: 1.5,
+    });
+    let bare = full.clone();
+    let quad = |at, color, blend, skin: &Skin| {
+        let mesh = Mesh::plane(1.4, 1.4).unwrap();
+        let uvs = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let mut o = object(
+            mesh.with_uvs(uvs).unwrap(),
+            at,
+            color,
+            Skin {
+                blend,
+                ..skin.clone()
+            },
+        );
+        o.world =
+            o.world * Mat4::from_quat(orbe_math::Quat::from_axis_angle(Vec3::X, 1.3).unwrap());
+        o
+    };
+    let white = |a| Color::new(1.0, 1.0, 1.0, a);
+    full.objects.insert(
+        0,
+        quad(Vec3::new(0.2, 0.3, -2.5), white(0.9), Blend::Add, &puff),
+    );
+    full.objects.insert(
+        1,
+        quad(Vec3::new(-0.6, 0.2, -3.0), white(0.8), Blend::Mix, &puff),
+    );
+    full.objects.push(object(
+        Mesh::sphere(0.7, 24, 12).unwrap(),
+        Vec3::new(0.3, 0.2, -3.2),
+        Color::new(0.2, 0.7, 0.9, 0.6),
+        Skin {
+            blend: Blend::Mix,
+            ..Skin::default()
+        },
+    ));
+    for clear in [CLEAR, Color::new(0.0, 0.0, 0.0, 0.0)] {
+        let reference = render3d(&full, 160, 120, clear).unwrap();
+        let drawn = gpu.render3d(&full, 160, 120, clear).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.02, "{share} of the pixels differ");
+        let without = render3d(&bare, 160, 120, clear).unwrap();
+        assert!(differing(&reference, &without, 8) > 0.1);
+    }
 }
 
 #[test]

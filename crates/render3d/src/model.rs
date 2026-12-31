@@ -14,6 +14,21 @@ pub fn is_model_path(value: &str) -> bool {
     [".glb", ".gltf", ".obj"].iter().any(|e| lower.ends_with(e))
 }
 
+/// How a surface goes over what is behind it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Blend {
+    /// It hides what is behind it, whatever its alpha.
+    #[default]
+    Opaque,
+    /// Its alpha says how much of it is seen: glass, smoke, the soft edge of a picture.
+    Mix,
+    /// It adds its light to what is behind it: fire, sparks, rays.
+    Add,
+}
+
+/// The least alpha with which a see-through surface throws a shadow.
+const SHADOW_ALPHA: f32 = 0.5;
+
 /// How a surface takes its colour picture.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Skin {
@@ -29,6 +44,24 @@ pub struct Skin {
     pub cutoff: Option<f32>,
     /// Both sides of the triangles are drawn.
     pub double_sided: bool,
+    /// How it goes over what is behind it.
+    pub blend: Blend,
+}
+
+impl Skin {
+    /// Whether what is behind it shows through.
+    pub fn see_through(&self) -> bool {
+        self.blend != Blend::Opaque
+    }
+
+    /// The least alpha that stops the light. A surface that adds light never does.
+    pub(crate) fn shadow_cutoff(&self) -> Option<f32> {
+        match self.blend {
+            Blend::Opaque => self.cutoff,
+            Blend::Mix => Some(self.cutoff.unwrap_or(0.0).max(SHADOW_ALPHA)),
+            Blend::Add => Some(f32::INFINITY),
+        }
+    }
 }
 
 /// One mesh of a model with its material, placed in the model's own space.
@@ -138,6 +171,7 @@ impl Model3d {
                     normal: None,
                     cutoff: Some(0.5),
                     double_sided: true,
+                    blend: Blend::Opaque,
                 },
             }],
             ..Model3d::default()
@@ -209,6 +243,7 @@ impl Model3d {
                     texture: s.image.and_then(|i| textures.get(i).cloned().flatten()),
                     cutoff: s.cutoff,
                     double_sided: s.double_sided,
+                    blend: if s.blend { Blend::Mix } else { Blend::Opaque },
                     glow: s
                         .emissive_image
                         .and_then(|i| textures.get(i).cloned().flatten()),

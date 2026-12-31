@@ -42,6 +42,7 @@ Add node	Thêm nút
 Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
 Added {}	Đã thêm {}
+Adds light	Thêm ánh sáng
 Align	Căn chỉnh
 Align to Velocity	Căn theo vận tốc
 All	Tất cả
@@ -84,6 +85,7 @@ Attenuation	Suy giảm
 Audio buses	Bus âm thanh
 Auto	Tự động
 Autoloads	Autoload
+Automatic	Tự động
 Autoplay	Tự động phát
 Autostart	Tự động khởi chạy
 Back	Quay lại
@@ -198,6 +200,8 @@ Custom	Tùy chỉnh
 Custom Color	Màu tùy chỉnh
 Custom Sky	Bầu trời tùy chỉnh
 Cut	Cắt
+Cut below	Cắt dưới
+Cut out	Cắt rời
 Cylinder	Hình trụ
 Cylinder (Local)	Hình trụ (Cục bộ)
 Damping	Giảm chấn
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (Chậm)
 FXAA (Fast)	FXAA (Nhanh)
 Far	Xa
 Fastest	Nhanh nhất
+Fastest spin (°/s)	Xoay nhanh nhất (°/s)
 Field of view	Góc nhìn
 File	Tệp
 File System	Hệ thống tệp
@@ -355,6 +360,7 @@ I-Beam	Con trỏ văn bản
 Idle	Nhàn rỗi
 Ignore	Bỏ qua
 Ignore Size	Bỏ qua kích thước
+Ignores the light	Bỏ qua ánh sáng
 Image	Hình ảnh
 Image offset	Độ lệch ảnh
 Image tiling	Lặp ảnh
@@ -398,6 +404,7 @@ Largest	Lớn nhất
 Last frame	Khung hình cuối
 Layer	Lớp
 Least braking	Phanh ít nhất
+Least turned (°)	Nghiêng ít nhất (°)
 Leave the network game	Rời ván chơi mạng
 Left	Trái
 Left Hand	Tay trái
@@ -456,6 +463,7 @@ Mix	Trộn
 Moment (s)	Thời điểm (s)
 More properties	Thêm thuộc tính
 Most braking	Phanh mạnh nhất
+Most turned (°)	Nghiêng nhiều nhất (°)
 Motion Vectors	Vectơ chuyển động
 Motor	Động cơ
 Move	Di chuyển
@@ -507,6 +515,7 @@ One	Một
 One shot	Phát một lần
 One way	Một chiều
 Only the view	Chỉ khung nhìn
+Opaque	Đục
 Opaque Pre-Pass	Pre-pass không trong suốt
 Open	Mở
 Open Any	Mở bất kỳ
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Tìm kiếm (Ctrl+F)
 Search nodes	Tìm nút
 Secondary Diagonal Resize	Đổi kích thước theo đường chéo phụ
 Seconds since the game began	Số giây kể từ khi trò chơi bắt đầu
+See-through	Trong suốt
 Segment	Đoạn
 Segments	Các đoạn
 Select a node beside the player to key it	Chọn một nút bên cạnh trình phát để đặt khóa
@@ -679,6 +689,7 @@ Sky Only	Chỉ bầu trời
 SliderJoint	SliderJoint
 Slow at both ends	Chậm ở cả hai đầu
 Slowest	Chậm nhất
+Slowest spin (°/s)	Xoay chậm nhất (°/s)
 Smallest	Nhỏ nhất
 Smart	Thông minh
 Smooth	Mượt
@@ -797,6 +808,7 @@ TouchScreen Only	Chỉ màn hình cảm ứng
 Trails	Vệt
 Transform	Biến đổi
 Translations	Bản dịch
+Transparency	Độ trong suốt
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ

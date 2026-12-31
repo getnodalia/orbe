@@ -42,6 +42,7 @@ Add node	Tilføj node
 Add property	Tilføj egenskab
 Add to group	Tilføj til gruppe
 Added {}	Tilføjet {}
+Adds light	Tilføjer lys
 Align	Justér
 Align to Velocity	Justér efter hastighed
 All	Alle
@@ -84,6 +85,7 @@ Attenuation	Dæmpning
 Audio buses	Lydbusser
 Auto	Auto
 Autoloads	Autoloads
+Automatic	Automatisk
 Autoplay	Automatisk afspilning
 Autostart	Automatisk start
 Back	Tilbage
@@ -198,6 +200,8 @@ Custom	Brugerdefineret
 Custom Color	Brugerdefineret farve
 Custom Sky	Brugerdefineret himmel
 Cut	Klip
+Cut below	Skær under
+Cut out	Udskåret
 Cylinder	Cylinder
 Cylinder (Local)	Cylinder (lokal)
 Damping	Dæmpning
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (langsom)
 FXAA (Fast)	FXAA (hurtig)
 Far	Fjern
 Fastest	Hurtigst
+Fastest spin (°/s)	Hurtigste drejning (°/s)
 Field of view	Synsfelt
 File	Fil
 File System	Filsystem
@@ -355,6 +360,7 @@ I-Beam	I-bjælke
 Idle	Inaktiv
 Ignore	Ignorér
 Ignore Size	Ignorér størrelse
+Ignores the light	Ignorerer lyset
 Image	Billede
 Image offset	Forskydning af billede
 Image tiling	Gentagelse af billede
@@ -398,6 +404,7 @@ Largest	Største
 Last frame	Sidste billedramme
 Layer	Lag
 Least braking	Mindste opbremsning
+Least turned (°)	Mindst drejet (°)
 Leave the network game	Forlad netværksspillet
 Left	Venstre
 Left Hand	Venstre hånd
@@ -456,6 +463,7 @@ Mix	Blanding
 Moment (s)	Moment (s)
 More properties	Flere egenskaber
 Most braking	Størst opbremsning
+Most turned (°)	Mest drejet (°)
 Motion Vectors	Bevægelsesvektorer
 Motor	Motor
 Move	Flyt
@@ -507,6 +515,7 @@ One	Én
 One shot	Enkelt
 One way	Envejs
 Only the view	Kun visningen
+Opaque	Ugennemsigtig
 Opaque Pre-Pass	Forpas for uigennemsigtige
 Open	Åbn
 Open Any	Åbn hvilken som helst
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Søg (Ctrl+F)
 Search nodes	Søg i noder
 Secondary Diagonal Resize	Størrelsesændring ad sekundær diagonal
 Seconds since the game began	Sekunder siden spillet startede
+See-through	Gennemsigtig
 Segment	Segment
 Segments	Segmenter
 Select a node beside the player to key it	Vælg en node ved siden af afspilleren for at tilføje en nøgle
@@ -679,6 +689,7 @@ Sky Only	Kun himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsom i begge ender
 Slowest	Langsomst
+Slowest spin (°/s)	Langsomste drejning (°/s)
 Smallest	Mindst
 Smart	Smart
 Smooth	Glat
@@ -797,6 +808,7 @@ TouchScreen Only	Kun berøringsskærm
 Trails	Spor
 Transform	Transformation
 Translations	Oversættelser
+Transparency	Gennemsigtighed
 Trim Characters	Trim tegn
 Trim Nothing	Trim intet
 Trim Words	Trim ord

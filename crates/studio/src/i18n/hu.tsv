@@ -42,6 +42,7 @@ Add node	Csomópont hozzáadása
 Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
 Added {}	Hozzáadva: {}
+Adds light	Fényt ad hozzá
 Align	Igazítás
 Align to Velocity	Igazítás a sebességhez
 All	Mind
@@ -84,6 +85,7 @@ Attenuation	Csillapítás
 Audio buses	Hangbuszok
 Auto	Automatikus
 Autoloads	Automatikus betöltések
+Automatic	Automatikus
 Autoplay	Automatikus lejátszás
 Autostart	Automatikus indítás
 Back	Vissza
@@ -198,6 +200,8 @@ Custom	Egyéni
 Custom Color	Egyéni szín
 Custom Sky	Egyéni égbolt
 Cut	Kivágás
+Cut below	Kivágás ez alatt
+Cut out	Kivágott
 Cylinder	Henger
 Cylinder (Local)	Henger (helyi)
 Damping	Csillapítás
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (lassú)
 FXAA (Fast)	FXAA (gyors)
 Far	Távoli
 Fastest	Leggyorsabb
+Fastest spin (°/s)	Leggyorsabb forgás (°/s)
 Field of view	Látómező
 File	Fájl
 File System	Fájlrendszer
@@ -355,6 +360,7 @@ I-Beam	I-nyaláb
 Idle	Tétlen
 Ignore	Figyelmen kívül hagyás
 Ignore Size	Méret figyelmen kívül hagyása
+Ignores the light	Figyelmen kívül hagyja a fényt
 Image	Kép
 Image offset	Kép eltolása
 Image tiling	Kép ismétlése
@@ -398,6 +404,7 @@ Largest	Legnagyobb
 Last frame	Utolsó képkocka
 Layer	Réteg
 Least braking	Legkisebb fékezés
+Least turned (°)	Legkisebb elfordulás (°)
 Leave the network game	Kilépés a hálózati játékból
 Left	Bal
 Left Hand	Bal kéz
@@ -456,6 +463,7 @@ Mix	Keverés
 Moment (s)	Pillanat (s)
 More properties	További tulajdonságok
 Most braking	Legnagyobb fékezés
+Most turned (°)	Legnagyobb elfordulás (°)
 Motion Vectors	Mozgásvektorok
 Motor	Motor
 Move	Mozgatás
@@ -507,6 +515,7 @@ One	Egy
 One shot	Egylövetes
 One way	Egyirányú
 Only the view	Csak a nézet
+Opaque	Átlátszatlan
 Opaque Pre-Pass	Átlátszatlanok előzetes áthaladása
 Open	Megnyitás
 Open Any	Bármelyik megnyitása
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Keresés (Ctrl+F)
 Search nodes	Csomópontok keresése
 Secondary Diagonal Resize	Átméretezés a mellékátló mentén
 Seconds since the game began	Másodpercek a játék indulása óta
+See-through	Átlátszó
 Segment	Szakasz
 Segments	Szakaszok
 Select a node beside the player to key it	Válassz egy csomópontot a lejátszó mellett a kulcs létrehozásához
@@ -679,6 +689,7 @@ Sky Only	Csak égbolt
 SliderJoint	SliderJoint
 Slow at both ends	Lassú mindkét végén
 Slowest	Leglassabb
+Slowest spin (°/s)	Leglassabb forgás (°/s)
 Smallest	Legkisebb
 Smart	Okos
 Smooth	Sima
@@ -797,6 +808,7 @@ TouchScreen Only	Csak érintőképernyő
 Trails	Nyomok
 Transform	Transzformáció
 Translations	Fordítások
+Transparency	Átlátszóság
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása

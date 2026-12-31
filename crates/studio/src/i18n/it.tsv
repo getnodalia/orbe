@@ -42,6 +42,7 @@ Add node	Aggiungi nodo
 Add property	Aggiungi proprietà
 Add to group	Aggiungi al gruppo
 Added {}	{} aggiunto
+Adds light	Aggiunge luce
 Align	Allinea
 Align to Velocity	Allinea alla velocità
 All	Tutti
@@ -84,6 +85,7 @@ Attenuation	Attenuazione
 Audio buses	Bus audio
 Auto	Automatico
 Autoloads	Autoload
+Automatic	Automatico
 Autoplay	Riproduzione automatica
 Autostart	Avvio automatico
 Back	Indietro
@@ -198,6 +200,8 @@ Custom	Personalizzato
 Custom Color	Colore personalizzato
 Custom Sky	Cielo personalizzato
 Cut	Taglia
+Cut below	Ritaglia sotto
+Cut out	Ritagliato
 Cylinder	Cilindro
 Cylinder (Local)	Cilindro (locale)
 Damping	Smorzamento
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (Lento)
 FXAA (Fast)	FXAA (Veloce)
 Far	Lontano
 Fastest	Il più veloce
+Fastest spin (°/s)	Rotazione più veloce (°/s)
 Field of view	Campo visivo
 File	File
 File System	File system
@@ -355,6 +360,7 @@ I-Beam	Cursore a I
 Idle	Inattivo
 Ignore	Ignora
 Ignore Size	Ignora dimensione
+Ignores the light	Ignora la luce
 Image	Immagine
 Image offset	Scostamento immagine
 Image tiling	Ripetizione immagine
@@ -398,6 +404,7 @@ Largest	Il più grande
 Last frame	Ultimo fotogramma
 Layer	Livello
 Least braking	Frenata minima
+Least turned (°)	Inclinazione minima (°)
 Leave the network game	Esci dalla partita in rete
 Left	Sinistra
 Left Hand	Mano sinistra
@@ -456,6 +463,7 @@ Mix	Mix
 Moment (s)	Momento (s)
 More properties	Altre proprietà
 Most braking	Frenata massima
+Most turned (°)	Inclinazione massima (°)
 Motion Vectors	Vettori di movimento
 Motor	Motore
 Move	Sposta
@@ -507,6 +515,7 @@ One	Uno
 One shot	Colpo singolo
 One way	Senso unico
 Only the view	Solo la vista
+Opaque	Opaco
 Opaque Pre-Pass	Pre-passaggio opaco
 Open	Apri
 Open Any	Apri qualsiasi
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Cerca (Ctrl+F)
 Search nodes	Cerca nodi
 Secondary Diagonal Resize	Ridimensiona diagonale secondaria
 Seconds since the game began	Secondi dall'avvio del gioco
+See-through	Trasparente
 Segment	Segmento
 Segments	Segmenti
 Select a node beside the player to key it	Seleziona un nodo accanto al lettore per impostarne una chiave
@@ -679,6 +689,7 @@ Sky Only	Solo cielo
 SliderJoint	SliderJoint
 Slow at both ends	Lento ai due estremi
 Slowest	Il più lento
+Slowest spin (°/s)	Rotazione più lenta (°/s)
 Smallest	Il più piccolo
 Smart	Intelligente
 Smooth	Liscio
@@ -797,6 +808,7 @@ TouchScreen Only	Solo schermo tattile
 Trails	Scie
 Transform	Trasformazione
 Translations	Traduzioni
+Transparency	Trasparenza
 Trim Characters	Taglia caratteri
 Trim Nothing	Non tagliare
 Trim Words	Taglia parole

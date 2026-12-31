@@ -42,6 +42,7 @@ Add node	노드 추가
 Add property	속성 추가
 Add to group	그룹에 추가
 Added {}	{} 추가됨
+Adds light	빛을 더함
 Align	정렬
 Align to Velocity	속도에 맞춤
 All	전체
@@ -84,6 +85,7 @@ Attenuation	감쇠
 Audio buses	오디오 버스
 Auto	자동
 Autoloads	자동 로드
+Automatic	자동
 Autoplay	자동 재생
 Autostart	자동 시작
 Back	뒤로
@@ -198,6 +200,8 @@ Custom	사용자 지정
 Custom Color	사용자 지정 색상
 Custom Sky	사용자 지정 하늘
 Cut	잘라내기
+Cut below	이보다 작으면 자름
+Cut out	잘라내기
 Cylinder	원기둥
 Cylinder (Local)	원기둥 (로컬)
 Damping	감쇠
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (느림)
 FXAA (Fast)	FXAA (빠름)
 Far	먼
 Fastest	가장 빠름
+Fastest spin (°/s)	가장 빠른 회전 (°/초)
 Field of view	시야각
 File	파일
 File System	파일 시스템
@@ -355,6 +360,7 @@ I-Beam	I-빔
 Idle	대기
 Ignore	무시
 Ignore Size	크기 무시
+Ignores the light	빛 무시
 Image	이미지
 Image offset	이미지 오프셋
 Image tiling	이미지 반복
@@ -398,6 +404,7 @@ Largest	가장 큼
 Last frame	마지막 프레임
 Layer	레이어
 Least braking	제동 최소
+Least turned (°)	최소 기울기 (°)
 Leave the network game	네트워크 게임 나가기
 Left	왼쪽
 Left Hand	왼손
@@ -456,6 +463,7 @@ Mix	혼합
 Moment (s)	모멘트 (초)
 More properties	더 많은 속성
 Most braking	최대 제동
+Most turned (°)	최대 기울기 (°)
 Motion Vectors	모션 벡터
 Motor	모터
 Move	이동
@@ -507,6 +515,7 @@ One	하나
 One shot	한 번 재생
 One way	단방향
 Only the view	뷰만 보기
+Opaque	불투명
 Opaque Pre-Pass	불투명 사전 패스
 Open	열기
 Open Any	아무거나 열기
@@ -649,6 +658,7 @@ Search (Ctrl+F)	검색 (Ctrl+F)
 Search nodes	노드 검색
 Secondary Diagonal Resize	보조 대각선 크기 조절
 Seconds since the game began	게임 시작 후 경과 초
+See-through	반투명
 Segment	세그먼트
 Segments	세그먼트
 Select a node beside the player to key it	재생기 옆의 노드를 선택해 키를 지정하세요
@@ -679,6 +689,7 @@ Sky Only	하늘만
 SliderJoint	SliderJoint
 Slow at both ends	양 끝에서 느리게
 Slowest	가장 느림
+Slowest spin (°/s)	가장 느린 회전 (°/초)
 Smallest	가장 작게
 Smart	스마트
 Smooth	부드럽게
@@ -797,6 +808,7 @@ TouchScreen Only	터치스크린 전용
 Trails	궤적
 Transform	변형
 Translations	번역
+Transparency	투명도
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기

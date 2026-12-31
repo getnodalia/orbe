@@ -42,6 +42,7 @@ Add node	Lägg till nod
 Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
 Added {}	Lade till {}
+Adds light	Lägger till ljus
 Align	Justera
 Align to Velocity	Justera efter hastighet
 All	Alla
@@ -84,6 +85,7 @@ Attenuation	Dämpning
 Audio buses	Ljudbussar
 Auto	Auto
 Autoloads	Autoloads
+Automatic	Automatiskt
 Autoplay	Automatisk uppspelning
 Autostart	Starta automatiskt
 Back	Bakåt
@@ -198,6 +200,8 @@ Custom	Anpassad
 Custom Color	Anpassad färg
 Custom Sky	Anpassad himmel
 Cut	Klipp ut
+Cut below	Klipp under
+Cut out	Utklippt
 Cylinder	Cylinder
 Cylinder (Local)	Cylinder (lokal)
 Damping	Dämpning
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (långsam)
 FXAA (Fast)	FXAA (snabb)
 Far	Avlägsen
 Fastest	Snabbast
+Fastest spin (°/s)	Snabbaste rotation (°/s)
 Field of view	Synfält
 File	Fil
 File System	Filsystem
@@ -355,6 +360,7 @@ I-Beam	Textmarkör
 Idle	Vilande
 Ignore	Ignorera
 Ignore Size	Ignorera storlek
+Ignores the light	Ignorerar ljuset
 Image	Bild
 Image offset	Förskjutning av bild
 Image tiling	Upprepning av bild
@@ -398,6 +404,7 @@ Largest	Största
 Last frame	Sista bildrutan
 Layer	Lager
 Least braking	Minst bromsning
+Least turned (°)	Minst vriden (°)
 Leave the network game	Lämna nätverksspelet
 Left	Vänster
 Left Hand	Vänster hand
@@ -456,6 +463,7 @@ Mix	Blanda
 Moment (s)	Ögonblick (s)
 More properties	Fler egenskaper
 Most braking	Mest bromsning
+Most turned (°)	Mest vriden (°)
 Motion Vectors	Rörelsevektorer
 Motor	Motor
 Move	Flytta
@@ -507,6 +515,7 @@ One	En
 One shot	Engångs
 One way	Enkelriktad
 Only the view	Endast vyn
+Opaque	Ogenomskinlig
 Opaque Pre-Pass	Opak förpass
 Open	Öppna
 Open Any	Öppna valfri
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Sök (Ctrl+F)
 Search nodes	Sök noder
 Secondary Diagonal Resize	Storleksändra längs sekundärdiagonalen
 Seconds since the game began	Sekunder sedan spelet startade
+See-through	Genomskinlig
 Segment	Segment
 Segments	Segment
 Select a node beside the player to key it	Välj en nod bredvid spelaren för att sätta en nyckel
@@ -679,6 +689,7 @@ Sky Only	Endast himmel
 SliderJoint	SliderJoint
 Slow at both ends	Långsam i båda ändar
 Slowest	Långsammast
+Slowest spin (°/s)	Långsammaste rotation (°/s)
 Smallest	Minsta
 Smart	Smart
 Smooth	Jämn
@@ -797,6 +808,7 @@ TouchScreen Only	Endast pekskärm
 Trails	Spår
 Transform	Transformera
 Translations	Översättningar
+Transparency	Genomskinlighet
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord

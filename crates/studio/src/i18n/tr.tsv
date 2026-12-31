@@ -42,6 +42,7 @@ Add node	Düğüm ekle
 Add property	Özellik ekle
 Add to group	Gruba ekle
 Added {}	Eklendi: {}
+Adds light	Işık ekler
 Align	Hizala
 Align to Velocity	Hıza göre hizala
 All	Tümü
@@ -84,6 +85,7 @@ Attenuation	Zayıflama
 Audio buses	Ses veri yolları
 Auto	Otomatik
 Autoloads	Otomatik yüklemeler
+Automatic	Otomatik
 Autoplay	Otomatik oynat
 Autostart	Otomatik başlat
 Back	Geri
@@ -198,6 +200,8 @@ Custom	Özel
 Custom Color	Özel renk
 Custom Sky	Özel gökyüzü
 Cut	Kes
+Cut below	Bunun altını kes
+Cut out	Kesilmiş
 Cylinder	Silindir
 Cylinder (Local)	Silindir (Yerel)
 Damping	Sönümleme
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (Yavaş)
 FXAA (Fast)	FXAA (Hızlı)
 Far	Uzak
 Fastest	En hızlı
+Fastest spin (°/s)	En hızlı dönüş (°/sn)
 Field of view	Görüş alanı
 File	Dosya
 File System	Dosya sistemi
@@ -355,6 +360,7 @@ I-Beam	Metin imleci
 Idle	Boşta
 Ignore	Yoksay
 Ignore Size	Boyutu yoksay
+Ignores the light	Işığı yok sayar
 Image	Resim
 Image offset	Görüntü kaydırma
 Image tiling	Görüntü yineleme
@@ -398,6 +404,7 @@ Largest	En büyük
 Last frame	Son kare
 Layer	Katman
 Least braking	En az frenleme
+Least turned (°)	En az eğim (°)
 Leave the network game	Ağ oyunundan ayrıl
 Left	Sol
 Left Hand	Sol el
@@ -456,6 +463,7 @@ Mix	Karıştır
 Moment (s)	An (sn)
 More properties	Daha fazla özellik
 Most braking	En fazla frenleme
+Most turned (°)	En çok eğim (°)
 Motion Vectors	Hareket vektörleri
 Motor	Motor
 Move	Taşı
@@ -507,6 +515,7 @@ One	Bir
 One shot	Tek atımlık
 One way	Tek yönlü
 Only the view	Yalnızca görünüm
+Opaque	Opak
 Opaque Pre-Pass	Opak ön geçiş
 Open	Aç
 Open Any	Herhangi birini aç
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Ara (Ctrl+F)
 Search nodes	Düğümleri ara
 Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds since the game began	Oyun başladığından beri geçen saniye
+See-through	Yarı saydam
 Segment	Parça
 Segments	Parçalar
 Select a node beside the player to key it	Anahtar koymak için oynatıcının yanındaki bir düğümü seçin
@@ -679,6 +689,7 @@ Sky Only	Yalnızca gökyüzü
 SliderJoint	SliderJoint
 Slow at both ends	İki uçta yavaş
 Slowest	En yavaş
+Slowest spin (°/s)	En yavaş dönüş (°/sn)
 Smallest	En küçük
 Smart	Akıllı
 Smooth	Pürüzsüz
@@ -797,6 +808,7 @@ TouchScreen Only	Yalnızca dokunmatik ekran
 Trails	İzler
 Transform	Dönüşüm
 Translations	Çeviriler
+Transparency	Saydamlık
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp

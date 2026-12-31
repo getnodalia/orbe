@@ -42,6 +42,7 @@ Add node	Node toevoegen
 Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
 Added {}	{} toegevoegd
+Adds light	Voegt licht toe
 Align	Uitlijnen
 Align to Velocity	Uitlijnen op snelheid
 All	Alle
@@ -84,6 +85,7 @@ Attenuation	Demping
 Audio buses	Audiobussen
 Auto	Auto
 Autoloads	Autoloads
+Automatic	Automatisch
 Autoplay	Automatisch afspelen
 Autostart	Automatisch starten
 Back	Terug
@@ -198,6 +200,8 @@ Custom	Aangepast
 Custom Color	Aangepaste kleur
 Custom Sky	Aangepaste lucht
 Cut	Knippen
+Cut below	Uitsnijden onder
+Cut out	Uitgesneden
 Cylinder	Cilinder
 Cylinder (Local)	Cilinder (lokaal)
 Damping	Demping
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (Traag)
 FXAA (Fast)	FXAA (Snel)
 Far	Ver
 Fastest	Snelst
+Fastest spin (°/s)	Snelste draaiing (°/s)
 Field of view	Gezichtsveld
 File	Bestand
 File System	Bestandssysteem
@@ -355,6 +360,7 @@ I-Beam	I-balk
 Idle	Inactief
 Ignore	Negeren
 Ignore Size	Grootte negeren
+Ignores the light	Negeert het licht
 Image	Afbeelding
 Image offset	Verschuiving van afbeelding
 Image tiling	Herhaling van afbeelding
@@ -398,6 +404,7 @@ Largest	Grootst
 Last frame	Laatste frame
 Layer	Laag
 Least braking	Minste remming
+Least turned (°)	Minst gedraaid (°)
 Leave the network game	Het netwerkspel verlaten
 Left	Links
 Left Hand	Linkerhand
@@ -456,6 +463,7 @@ Mix	Mengen
 Moment (s)	Moment (s)
 More properties	Meer eigenschappen
 Most braking	Maximale remming
+Most turned (°)	Meest gedraaid (°)
 Motion Vectors	Bewegingsvectoren
 Motor	Motor
 Move	Verplaatsen
@@ -507,6 +515,7 @@ One	Eén
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only the view	Alleen de weergave
+Opaque	Dekkend
 Opaque Pre-Pass	Ondoorzichtige voorpas
 Open	Openen
 Open Any	Alles openen
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Zoeken (Ctrl+F)
 Search nodes	Nodes zoeken
 Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds since the game began	Seconden sinds het spel startte
+See-through	Doorzichtig
 Segment	Segment
 Segments	Segmenten
 Select a node beside the player to key it	Selecteer een node naast de speler om er een sleutel voor in te stellen
@@ -679,6 +689,7 @@ Sky Only	Alleen lucht
 SliderJoint	SliderJoint
 Slow at both ends	Traag aan beide uiteinden
 Slowest	Traagst
+Slowest spin (°/s)	Langzaamste draaiing (°/s)
 Smallest	Kleinst
 Smart	Slim
 Smooth	Glad
@@ -797,6 +808,7 @@ TouchScreen Only	Alleen aanraakscherm
 Trails	Sporen
 Transform	Transformeren
 Translations	Vertalingen
+Transparency	Transparantie
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen

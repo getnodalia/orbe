@@ -42,6 +42,7 @@ Add node	Knoten hinzufügen
 Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
 Added {}	{} hinzugefügt
+Adds light	Fügt Licht hinzu
 Align	Ausrichten
 Align to Velocity	An Geschwindigkeit ausrichten
 All	Alle
@@ -84,6 +85,7 @@ Attenuation	Dämpfung
 Audio buses	Audiobusse
 Auto	Automatisch
 Autoloads	Autoloads
+Automatic	Automatisch
 Autoplay	Automatische Wiedergabe
 Autostart	Automatisch starten
 Back	Zurück
@@ -198,6 +200,8 @@ Custom	Benutzerdefiniert
 Custom Color	Benutzerdefinierte Farbe
 Custom Sky	Benutzerdefinierter Himmel
 Cut	Ausschneiden
+Cut below	Abschneiden unter
+Cut out	Ausgeschnitten
 Cylinder	Zylinder
 Cylinder (Local)	Zylinder (lokal)
 Damping	Dämpfung
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (langsam)
 FXAA (Fast)	FXAA (schnell)
 Far	Fern
 Fastest	Am schnellsten
+Fastest spin (°/s)	Schnellste Drehung (°/s)
 Field of view	Sichtfeld
 File	Datei
 File System	Dateisystem
@@ -355,6 +360,7 @@ I-Beam	I-Balken
 Idle	Inaktiv
 Ignore	Ignorieren
 Ignore Size	Größe ignorieren
+Ignores the light	Ignoriert das Licht
 Image	Bild
 Image offset	Bildversatz
 Image tiling	Bildwiederholung
@@ -398,6 +404,7 @@ Largest	Größte
 Last frame	Letztes Bild
 Layer	Ebene
 Least braking	Geringste Bremsung
+Least turned (°)	Kleinste Neigung (°)
 Leave the network game	Das Netzwerkspiel verlassen
 Left	Links
 Left Hand	Linke Hand
@@ -456,6 +463,7 @@ Mix	Mischen
 Moment (s)	Moment (s)
 More properties	Weitere Eigenschaften
 Most braking	Stärkste Bremsung
+Most turned (°)	Größte Neigung (°)
 Motion Vectors	Bewegungsvektoren
 Motor	Motor
 Move	Bewegen
@@ -507,6 +515,7 @@ One	Eins
 One shot	Einzelschuss
 One way	Einseitig
 Only the view	Nur die Ansicht
+Opaque	Deckend
 Opaque Pre-Pass	Vor-Durchgang für Deckendes
 Open	Öffnen
 Open Any	Beliebiges öffnen
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Suchen (Ctrl+F)
 Search nodes	Knoten suchen
 Secondary Diagonal Resize	Größenänderung entlang der Nebendiagonale
 Seconds since the game began	Sekunden seit Spielbeginn
+See-through	Durchsichtig
 Segment	Segment
 Segments	Segmente
 Select a node beside the player to key it	Wähle einen Knoten neben dem Player, um einen Schlüssel zu setzen
@@ -679,6 +689,7 @@ Sky Only	Nur Himmel
 SliderJoint	SliderJoint
 Slow at both ends	Langsam an beiden Enden
 Slowest	Langsamste
+Slowest spin (°/s)	Langsamste Drehung (°/s)
 Smallest	Kleinste
 Smart	Intelligent
 Smooth	Glatt
@@ -797,6 +808,7 @@ TouchScreen Only	Nur Touchscreen
 Trails	Spuren
 Transform	Transformation
 Translations	Übersetzungen
+Transparency	Transparenz
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden

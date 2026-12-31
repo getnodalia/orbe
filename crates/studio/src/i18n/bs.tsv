@@ -42,6 +42,7 @@ Add node	Dodaj čvor
 Add property	Dodaj svojstvo
 Add to group	Dodaj u grupu
 Added {}	Dodano: {}
+Adds light	Dodaje svjetlo
 Align	Poravnaj
 Align to Velocity	Poravnaj s brzinom
 All	Sve
@@ -84,6 +85,7 @@ Attenuation	Slabljenje
 Audio buses	Audio sabirnice
 Auto	Automatski
 Autoloads	Automatska učitavanja
+Automatic	Automatski
 Autoplay	Automatska reprodukcija
 Autostart	Automatsko pokretanje
 Back	Nazad
@@ -198,6 +200,8 @@ Custom	Prilagođeno
 Custom Color	Prilagođena boja
 Custom Sky	Prilagođeno nebo
 Cut	Izreži
+Cut below	Izreži ispod
+Cut out	Izrezano
 Cylinder	Cilindar
 Cylinder (Local)	Cilindar (lokalno)
 Damping	Prigušenje
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (sporo)
 FXAA (Fast)	FXAA (brzo)
 Far	Daleko
 Fastest	Najbrže
+Fastest spin (°/s)	Najbrža vrtnja (°/s)
 Field of view	Vidno polje
 File	Datoteka
 File System	Datotečni sistem
@@ -355,6 +360,7 @@ I-Beam	I-greda
 Idle	Mirovanje
 Ignore	Zanemari
 Ignore Size	Zanemari veličinu
+Ignores the light	Zanemaruje svjetlo
 Image	Slika
 Image offset	Pomak slike
 Image tiling	Ponavljanje slike
@@ -398,6 +404,7 @@ Largest	Najveće
 Last frame	Posljednji kadar
 Layer	Sloj
 Least braking	Najmanje kočenje
+Least turned (°)	Najmanji zakret (°)
 Leave the network game	Napusti mrežnu igru
 Left	Lijevo
 Left Hand	Lijeva ruka
@@ -456,6 +463,7 @@ Mix	Miješanje
 Moment (s)	Moment (s)
 More properties	Više svojstava
 Most braking	Najjače kočenje
+Most turned (°)	Najveći zakret (°)
 Motion Vectors	Vektori kretanja
 Motor	Motor
 Move	Pomjeri
@@ -507,6 +515,7 @@ One	Jedan
 One shot	Jednokratno
 One way	Jednosmjerno
 Only the view	Samo prikaz
+Opaque	Neprozirno
 Opaque Pre-Pass	Pretprolaz neprozirnih
 Open	Otvori
 Open Any	Otvori bilo koji
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Pretraga (Ctrl+F)
 Search nodes	Pretraži čvorove
 Secondary Diagonal Resize	Promjena veličine po sporednoj dijagonali
 Seconds since the game began	Sekundi od početka igre
+See-through	Prozirno
 Segment	Segment
 Segments	Segmenti
 Select a node beside the player to key it	Odaberi čvor pored igrača da mu dodaš ključ
@@ -679,6 +689,7 @@ Sky Only	Samo nebo
 SliderJoint	SliderJoint
 Slow at both ends	Sporo na oba kraja
 Slowest	Najsporije
+Slowest spin (°/s)	Najsporija vrtnja (°/s)
 Smallest	Najmanje
 Smart	Pametno
 Smooth	Glatko
@@ -797,6 +808,7 @@ TouchScreen Only	Samo ekran osjetljiv na dodir
 Trails	Tragovi
 Transform	Transformacija
 Translations	Prijevodi
+Transparency	Prozirnost
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi

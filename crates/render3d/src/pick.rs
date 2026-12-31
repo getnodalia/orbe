@@ -206,6 +206,7 @@ mod tests {
             material: Material::default(),
             skin: Default::default(),
             source: None,
+            facing: None,
         }
     }
 

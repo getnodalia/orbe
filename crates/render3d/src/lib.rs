@@ -43,12 +43,12 @@ pub use light::{
     SHADOW_SIZE,
 };
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
-pub use model::{is_model_path, Model3d, ModelPart, Models, Skin};
+pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
 pub use raster::{finish, render3d};
 pub use scene::{
-    build_scene3d, build_scene3d_with, model_paths, node_triangles, Camera3d, Material, Object,
-    Scene3d, MAX_OBJECTS,
+    build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, Camera3d,
+    Facing, Material, Object, Scene3d, MAX_OBJECTS,
 };
 pub use skylight::{SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};

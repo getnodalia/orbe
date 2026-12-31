@@ -42,6 +42,7 @@ Add node	הוספת צומת
 Add property	הוספת מאפיין
 Add to group	הוספה לקבוצה
 Added {}	נוסף: {}
+Adds light	מוסיף אור
 Align	יישור
 Align to Velocity	יישור למהירות
 All	הכול
@@ -84,6 +85,7 @@ Attenuation	הנחתה
 Audio buses	ערוצי שמע
 Auto	אוטומטי
 Autoloads	טעינות אוטומטיות
+Automatic	אוטומטי
 Autoplay	ניגון אוטומטי
 Autostart	הפעלה אוטומטית
 Back	אחורה
@@ -198,6 +200,8 @@ Custom	מותאם אישית
 Custom Color	צבע מותאם אישית
 Custom Sky	שמיים מותאמים אישית
 Cut	גזירה
+Cut below	חיתוך מתחת ל
+Cut out	חתוך
 Cylinder	גליל
 Cylinder (Local)	גליל (מקומי)
 Damping	שיכוך
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (איטי)
 FXAA (Fast)	FXAA (מהיר)
 Far	רחוק
 Fastest	הכי מהיר
+Fastest spin (°/s)	הסיבוב המהיר ביותר (°/ש׳)
 Field of view	שדה ראייה
 File	קובץ
 File System	מערכת קבצים
@@ -355,6 +360,7 @@ I-Beam	סמן טקסט
 Idle	ממתין
 Ignore	התעלמות
 Ignore Size	התעלמות מהגודל
+Ignores the light	מתעלם מהאור
 Image	תמונה
 Image offset	היסט התמונה
 Image tiling	ריצוף התמונה
@@ -398,6 +404,7 @@ Largest	הגדול ביותר
 Last frame	פריים אחרון
 Layer	שכבה
 Least braking	הבלימה הקטנה ביותר
+Least turned (°)	הטיה מזערית (°)
 Leave the network game	עזיבת המשחק ברשת
 Left	שמאל
 Left Hand	יד שמאל
@@ -456,6 +463,7 @@ Mix	מיזוג
 Moment (s)	רגע (s)
 More properties	מאפיינים נוספים
 Most braking	הבלימה החזקה ביותר
+Most turned (°)	הטיה מרבית (°)
 Motion Vectors	וקטורי תנועה
 Motor	מנוע
 Move	הזזה
@@ -507,6 +515,7 @@ One	אחד
 One shot	ירייה בודדת
 One way	חד־כיווני
 Only the view	רק התצוגה
+Opaque	אטום
 Opaque Pre-Pass	מעבר מקדים של אטומים
 Open	פתיחה
 Open Any	פתיחת כל אחד
@@ -649,6 +658,7 @@ Search (Ctrl+F)	חיפוש (Ctrl+F)
 Search nodes	חיפוש צמתים
 Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשני
 Seconds since the game began	שניות מאז תחילת המשחק
+See-through	שקוף
 Segment	קטע
 Segments	קטעים
 Select a node beside the player to key it	בחרו צומת ליד הנגן כדי ליצור לו מפתח
@@ -679,6 +689,7 @@ Sky Only	שמיים בלבד
 SliderJoint	SliderJoint
 Slow at both ends	איטי בשני הקצוות
 Slowest	האיטי ביותר
+Slowest spin (°/s)	הסיבוב האיטי ביותר (°/ש׳)
 Smallest	הקטן ביותר
 Smart	חכם
 Smooth	חלק
@@ -797,6 +808,7 @@ TouchScreen Only	מסך מגע בלבד
 Trails	עקבות
 Transform	טרנספורמציה
 Translations	תרגומים
+Transparency	שקיפות
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים

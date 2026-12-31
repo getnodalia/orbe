@@ -64,6 +64,8 @@ pub struct Surface {
     pub image: Option<usize>,
     /// Texels with less alpha than this are left out (`alphaMode` `MASK`).
     pub cutoff: Option<f32>,
+    /// What is behind it shows through, as much as its alpha leaves (`alphaMode` `BLEND`).
+    pub blend: bool,
     /// Both sides of each triangle are seen.
     pub double_sided: bool,
     /// Light the surface gives off, in linear light.
@@ -88,6 +90,7 @@ impl Default for Surface {
             roughness: 1.0,
             image: None,
             cutoff: None,
+            blend: false,
             double_sided: false,
             emissive: [0.0; 3],
             metal_rough_image: None,

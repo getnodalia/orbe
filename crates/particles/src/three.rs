@@ -4,8 +4,8 @@
 //! Supported properties: `emitting`, `amount`, `lifetime`, `one_shot`, `preprocess`, `speed_scale`,
 //! `explosiveness`, `lifetime_randomness`, `seed`, `emission_shape` (point, sphere, sphere surface,
 //! box), `emission_sphere_radius`, `emission_box_extents`, `direction`, `spread`, `gravity`,
-//! `initial_velocity_min/max`, `damping_min/max`, `scale_amount_min/max`, `scale_end`, `color` and
-//! `color_end`. Not yet: rotation, textures, emission from meshes or rings, and
+//! `initial_velocity_min/max`, `damping_min/max`, `angle_min/max`, `angular_velocity_min/max`, `scale_amount_min/max`, `scale_end`, `color` and
+//! `color_end`. Not yet: emission from meshes or rings, and
 //! world-space trails.
 
 use orbe_core::{Handle, Variant};
@@ -25,6 +25,10 @@ pub struct Particle3d {
     pub position: Vec3,
     /// Scale factor (1 is the default size).
     pub scale: f32,
+    /// How far it is turned, in radians.
+    pub rotation: f32,
+    /// How much of its life has gone by, from 0 to 1.
+    pub lived: f32,
     /// Colour.
     pub color: Color,
 }
@@ -94,6 +98,8 @@ pub fn live_3d(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle3d> {
     let spread = (num(tree, h, "spread", 45.0).clamp(0.0, 180.0) as f32).to_radians();
     let gravity = vec3(tree, h, "gravity", Vec3::new(0.0, -9.8, 0.0));
     let velocity = pair(tree, h, "initial_velocity_min", "initial_velocity_max", 0.0);
+    let angle = pair(tree, h, "angle_min", "angle_max", 0.0);
+    let angular = pair(tree, h, "angular_velocity_min", "angular_velocity_max", 0.0);
     let damping = pair(tree, h, "damping_min", "damping_max", 0.0);
     let scale = pair(tree, h, "scale_amount_min", "scale_amount_max", 1.0);
     let scale_end = num(tree, h, "scale_end", 1.0).clamp(0.0, 1000.0) as f32;
@@ -155,12 +161,16 @@ pub fn live_3d(tree: &SceneTree, h: Handle<Node>) -> Vec<Particle3d> {
                 start.y + way.y * travel + gravity.y * fall,
                 start.z + way.z * travel + gravity.z * fall,
             );
-            if [position.x, position.y, position.z]
+            let rotation = lerp(angle.0, angle.1, u(4)).to_radians()
+                + lerp(angular.0, angular.1, u(5)).to_radians() * age;
+            if [position.x, position.y, position.z, rotation]
                 .iter()
                 .all(|x| x.is_finite())
             {
                 out.push(Particle3d {
                     position,
+                    rotation,
+                    lived,
                     scale: lerp(scale.0, scale.1, u(6)).max(0.0)
                         * lerp(1.0, scale_end, lived)
                         * curve.at(lived),

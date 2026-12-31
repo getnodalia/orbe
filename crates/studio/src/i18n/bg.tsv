@@ -42,6 +42,7 @@ Add node	Добави възел
 Add property	Добави свойство
 Add to group	Добави към група
 Added {}	Добавено: {}
+Adds light	Добавя светлина
 Align	Подравняване
 Align to Velocity	Подравни по скоростта
 All	Всички
@@ -84,6 +85,7 @@ Attenuation	Затихване
 Audio buses	Аудио шини
 Auto	Автоматично
 Autoloads	Автозареждания
+Automatic	Автоматично
 Autoplay	Автоматично възпроизвеждане
 Autostart	Автоматично стартиране
 Back	Назад
@@ -198,6 +200,8 @@ Custom	Персонализиран
 Custom Color	Персонализиран цвят
 Custom Sky	Персонализирано небе
 Cut	Изрежи
+Cut below	Изрязване под
+Cut out	Изрязано
 Cylinder	Цилиндър
 Cylinder (Local)	Цилиндър (локално)
 Damping	Демпфиране
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (бавно)
 FXAA (Fast)	FXAA (бързо)
 Far	Далечно
 Fastest	Най-бързо
+Fastest spin (°/s)	Най-бързо въртене (°/s)
 Field of view	Зрително поле
 File	Файл
 File System	Файлова система
@@ -355,6 +360,7 @@ I-Beam	Текстов курсор
 Idle	Бездействие
 Ignore	Игнорирай
 Ignore Size	Игнорирай размера
+Ignores the light	Пренебрегва светлината
 Image	Изображение
 Image offset	Отместване на изображението
 Image tiling	Повторение на изображението
@@ -398,6 +404,7 @@ Largest	Най-големият
 Last frame	Последен кадър
 Layer	Слой
 Least braking	Най-малко спиране
+Least turned (°)	Най-малко завъртане (°)
 Leave the network game	Напускане на мрежовата игра
 Left	Ляво
 Left Hand	Лява ръка
@@ -456,6 +463,7 @@ Mix	Смесване
 Moment (s)	Момент (s)
 More properties	Още свойства
 Most braking	Най-силно спиране
+Most turned (°)	Най-голямо завъртане (°)
 Motion Vectors	Вектори на движението
 Motor	Мотор
 Move	Преместване
@@ -507,6 +515,7 @@ One	Едно
 One shot	Еднократно
 One way	Една посока
 Only the view	Само изгледът
+Opaque	Непрозрачно
 Opaque Pre-Pass	Предварителен проход на непрозрачното
 Open	Отвори
 Open Any	Отвори всеки
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Търсене (Ctrl+F)
 Search nodes	Търси възли
 Secondary Diagonal Resize	Промяна на размера по вторичния диагонал
 Seconds since the game began	Секунди от началото на играта
+See-through	Прозрачно
 Segment	Сегмент
 Segments	Сегменти
 Select a node beside the player to key it	Избери възел до плейъра, за да му зададеш ключ
@@ -679,6 +689,7 @@ Sky Only	Само небе
 SliderJoint	SliderJoint
 Slow at both ends	Бавно в двата края
 Slowest	Най-бавно
+Slowest spin (°/s)	Най-бавно въртене (°/s)
 Smallest	Най-малко
 Smart	Умно
 Smooth	Гладко
@@ -797,6 +808,7 @@ TouchScreen Only	Само сензорен екран
 Trails	Следи
 Transform	Трансформация
 Translations	Преводи
+Transparency	Прозрачност
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите

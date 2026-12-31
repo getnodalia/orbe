@@ -27,6 +27,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             },
             skin: Default::default(),
             source: None,
+            facing: None,
         });
     };
     let stone = [0.55, 0.5, 0.44];

@@ -566,6 +566,30 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     between(0.0, 1000.0, 0.05),
                     Variant::Float(1.0),
                 ),
+                spec(
+                    "angle_min",
+                    "Least turned (°)",
+                    degrees(),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "angle_max",
+                    "Most turned (°)",
+                    degrees(),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "angular_velocity_min",
+                    "Slowest spin (°/s)",
+                    degrees(),
+                    Variant::Float(0.0),
+                ),
+                spec(
+                    "angular_velocity_max",
+                    "Fastest spin (°/s)",
+                    degrees(),
+                    Variant::Float(0.0),
+                ),
                 spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
                 spec(
                     "color_end",
@@ -591,6 +615,11 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Curve,
                     Variant::Array(Vec::new()),
                 ),
+                spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+                spec("hframes", "Columns", Field::Int, Variant::Int(1)),
+                spec("vframes", "Rows", Field::Int, Variant::Int(1)),
+                alpha_mode(),
+                alpha_cutoff(),
             ],
         }),
         "Sprite3D" => out.push(sprite_3d()),
@@ -896,60 +925,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         "WorldEnvironment" => out.extend(environment_sections()),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
-            out.push(Section {
-                title: "Material",
-                specs: vec![
-                    spec(
-                        "albedo",
-                        "Base colour",
-                        Field::Color,
-                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
-                    ),
-                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-                    spec(
-                        "normal_map",
-                        "Relief map",
-                        Field::Text,
-                        Variant::Str(String::new()),
-                    ),
-                    spec(
-                        "uv_scale",
-                        "Image tiling",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::new(1.0, 1.0)),
-                    ),
-                    spec(
-                        "uv_offset",
-                        "Image offset",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::ZERO),
-                    ),
-                    spec(
-                        "metallic",
-                        "Metallic",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.0),
-                    ),
-                    spec(
-                        "emission",
-                        "Glow",
-                        Field::Color,
-                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
-                    ),
-                    spec(
-                        "emission_energy",
-                        "Glow strength",
-                        between(0.0, 16.0, 0.05),
-                        Variant::Float(1.0),
-                    ),
-                    spec(
-                        "roughness",
-                        "Roughness",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                ],
-            });
+            out.push(material_3d());
         }
         "MeshInstance3D" => {
             out.push(Section {
@@ -962,6 +938,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                             ("cube", "Cube"),
                             ("sphere", "Sphere"),
                             ("plane", "Plane"),
+                            ("quad", "Rectangle"),
                             ("capsule", "Capsule"),
                             ("cylinder", "Cylinder"),
                         ]),
@@ -1025,60 +1002,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     ),
                 ],
             });
-            out.push(Section {
-                title: "Material",
-                specs: vec![
-                    spec(
-                        "albedo",
-                        "Base colour",
-                        Field::Color,
-                        Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
-                    ),
-                    spec("texture", "Image", Field::Text, Variant::Str(String::new())),
-                    spec(
-                        "normal_map",
-                        "Relief map",
-                        Field::Text,
-                        Variant::Str(String::new()),
-                    ),
-                    spec(
-                        "uv_scale",
-                        "Image tiling",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::new(1.0, 1.0)),
-                    ),
-                    spec(
-                        "uv_offset",
-                        "Image offset",
-                        Field::Vec2,
-                        Variant::Vec2(Vec2::ZERO),
-                    ),
-                    spec(
-                        "metallic",
-                        "Metallic",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.0),
-                    ),
-                    spec(
-                        "emission",
-                        "Glow",
-                        Field::Color,
-                        Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
-                    ),
-                    spec(
-                        "emission_energy",
-                        "Glow strength",
-                        between(0.0, 16.0, 0.05),
-                        Variant::Float(1.0),
-                    ),
-                    spec(
-                        "roughness",
-                        "Roughness",
-                        between(0.0, 1.0, 0.01),
-                        Variant::Float(0.5),
-                    ),
-                ],
-            });
+            out.push(material_3d());
         }
         "Camera3D" => out.push(Section {
             title: "Camera",
@@ -1360,6 +1284,108 @@ fn is_layer_set(name: &str) -> bool {
         || (name.ends_with("_mask") && name != "button_mask")
 }
 
+/// A turn written in degrees, backwards when negative.
+fn degrees() -> Field {
+    between(-100_000.0, 100_000.0, 1.0)
+}
+
+/// How a surface goes over what is behind it.
+fn alpha_mode() -> Spec {
+    spec(
+        "alpha_mode",
+        "Transparency",
+        Field::Pick(&[
+            ("auto", "Automatic"),
+            ("opaque", "Opaque"),
+            ("cut", "Cut out"),
+            ("mix", "See-through"),
+            ("add", "Adds light"),
+        ]),
+        Variant::Str("auto".into()),
+    )
+}
+
+fn alpha_cutoff() -> Spec {
+    spec(
+        "alpha_cutoff",
+        "Cut below",
+        between(0.0, 1.0, 0.01),
+        Variant::Float(0.5),
+    )
+}
+
+/// The surface of a shape in space.
+fn material_3d() -> Section {
+    Section {
+        title: "Material",
+        specs: vec![
+            spec(
+                "albedo",
+                "Base colour",
+                Field::Color,
+                Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
+            ),
+            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            alpha_mode(),
+            alpha_cutoff(),
+            spec(
+                "normal_map",
+                "Relief map",
+                Field::Text,
+                Variant::Str(String::new()),
+            ),
+            spec(
+                "uv_scale",
+                "Image tiling",
+                Field::Vec2,
+                Variant::Vec2(Vec2::new(1.0, 1.0)),
+            ),
+            spec(
+                "uv_offset",
+                "Image offset",
+                Field::Vec2,
+                Variant::Vec2(Vec2::ZERO),
+            ),
+            spec(
+                "metallic",
+                "Metallic",
+                between(0.0, 1.0, 0.01),
+                Variant::Float(0.0),
+            ),
+            spec(
+                "emission",
+                "Glow",
+                Field::Color,
+                Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+            ),
+            spec(
+                "emission_energy",
+                "Glow strength",
+                between(0.0, 16.0, 0.05),
+                Variant::Float(1.0),
+            ),
+            spec(
+                "roughness",
+                "Roughness",
+                between(0.0, 1.0, 0.01),
+                Variant::Float(0.5),
+            ),
+            spec(
+                "unlit",
+                "Ignores the light",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+            spec(
+                "double_sided",
+                "Both sides",
+                Field::Bool,
+                Variant::Bool(false),
+            ),
+        ],
+    }
+}
+
 fn light_2d_section(kind: &str) -> Section {
     let mut specs = vec![
         spec("color", "Colour", Field::Color, Variant::Color(WHITE)),
@@ -1569,7 +1595,8 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         (
             "MeshInstance3D",
             "size" | "albedo" | "texture" | "normal_map" | "uv_scale" | "uv_offset" | "metallic"
-            | "roughness" | "emission" | "emission_energy",
+            | "roughness" | "emission" | "emission_energy" | "alpha_mode" | "alpha_cutoff"
+            | "unlit" | "double_sided",
         ) if is_model_path(&text("mesh")) => false,
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
@@ -1584,6 +1611,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
             tree.property(h, "region_enabled"),
             Some(Variant::Bool(true))
         ),
+        (_, "alpha_cutoff") => text("alpha_mode") == "cut",
         ("MeshInstance3D", "model_animation" | "shape_weights") => is_model_path(&text("mesh")),
         (
             "MeshInstance3D",

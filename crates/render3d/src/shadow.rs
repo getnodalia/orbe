@@ -3,6 +3,7 @@
 //! through to a point.
 
 use crate::light::{flat_texel, Rig, RigLight, SHADOW_SIZE};
+use crate::model::Blend;
 use crate::scene::{Object, Scene3d};
 use orbe_math::{Mat4, Vec3};
 use orbe_render::Filter;
@@ -45,14 +46,19 @@ pub(crate) struct DepthMap {
 }
 
 impl DepthMap {
-    /// Draws the scene as `view` sees it.
-    pub(crate) fn new(scene: &Scene3d, view: &Mat4, width: usize, height: usize) -> DepthMap {
+    /// Draws what of the scene `view` sees and `wanted` picks.
+    pub(crate) fn new(
+        scene: &Scene3d,
+        view: &Mat4,
+        (width, height): (usize, usize),
+        wanted: impl Fn(&Object) -> bool,
+    ) -> DepthMap {
         let mut map = DepthMap {
             width,
             height,
             depth: vec![1.0; width * height],
         };
-        for object in &scene.objects {
+        for object in scene.objects.iter().filter(|o| wanted(o)) {
             draw(object, view, &mut map);
         }
         map
@@ -140,7 +146,7 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object) {
                 continue;
             }
             // Holes cut out of a picture let the light through.
-            if let Some(cutoff) = skin.cutoff {
+            if let Some(cutoff) = skin.shadow_cutoff() {
                 let mut alpha = object.material.albedo.a;
                 if let Some(texture) = &skin.texture {
                     let (w0, w1, w2) = (l0 / a.p[3], l1 / b.p[3], l2 / c.p[3]);
@@ -195,10 +201,11 @@ fn draw(object: &Object, view: &Mat4, map: &mut DepthMap) {
 
 impl Maps {
     pub(crate) fn new(scene: &Scene3d, rig: &Rig) -> Maps {
+        let size = (SHADOW_SIZE as usize, SHADOW_SIZE as usize);
         let maps = rig
             .views
             .iter()
-            .map(|view| DepthMap::new(scene, view, SHADOW_SIZE as usize, SHADOW_SIZE as usize))
+            .map(|view| DepthMap::new(scene, view, size, |o| o.skin.blend != Blend::Add))
             .collect();
         Maps { maps }
     }

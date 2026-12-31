@@ -42,6 +42,7 @@ Add node	Adaugă nod
 Add property	Adaugă proprietate
 Add to group	Adaugă în grup
 Added {}	Adăugat: {}
+Adds light	Adaugă lumină
 Align	Aliniere
 Align to Velocity	Aliniere la viteză
 All	Toate
@@ -84,6 +85,7 @@ Attenuation	Atenuare
 Audio buses	Magistrale audio
 Auto	Automat
 Autoloads	Autoload-uri
+Automatic	Automat
 Autoplay	Redare automată
 Autostart	Pornire automată
 Back	Înapoi
@@ -198,6 +200,8 @@ Custom	Personalizat
 Custom Color	Culoare personalizată
 Custom Sky	Cer personalizat
 Cut	Taie
+Cut below	Decupează sub
+Cut out	Decupat
 Cylinder	Cilindru
 Cylinder (Local)	Cilindru (local)
 Damping	Amortizare
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (lent)
 FXAA (Fast)	FXAA (rapid)
 Far	Îndepărtat
 Fastest	Cel mai rapid
+Fastest spin (°/s)	Cea mai rapidă rotire (°/s)
 Field of view	Câmp vizual
 File	Fișier
 File System	Sistem de fișiere
@@ -355,6 +360,7 @@ I-Beam	Cursor de text
 Idle	Inactiv
 Ignore	Ignoră
 Ignore Size	Ignoră dimensiunea
+Ignores the light	Ignoră lumina
 Image	Imagine
 Image offset	Decalaj imagine
 Image tiling	Repetare imagine
@@ -398,6 +404,7 @@ Largest	Cel mai mare
 Last frame	Ultimul cadru
 Layer	Strat
 Least braking	Cea mai slabă frânare
+Least turned (°)	Cea mai mică înclinare (°)
 Leave the network game	Părăsește jocul în rețea
 Left	Stânga
 Left Hand	Mâna stângă
@@ -456,6 +463,7 @@ Mix	Amestecă
 Moment (s)	Moment (s)
 More properties	Mai multe proprietăți
 Most braking	Cea mai puternică frânare
+Most turned (°)	Cea mai mare înclinare (°)
 Motion Vectors	Vectori de mișcare
 Motor	Motor
 Move	Mută
@@ -507,6 +515,7 @@ One	Unu
 One shot	Lovitură unică
 One way	Sens unic
 Only the view	Doar vederea
+Opaque	Opac
 Opaque Pre-Pass	Pre-pas opac
 Open	Deschide
 Open Any	Deschide oricare
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Caută (Ctrl+F)
 Search nodes	Caută noduri
 Secondary Diagonal Resize	Redimensionare pe cealaltă diagonală
 Seconds since the game began	Secunde de la începerea jocului
+See-through	Translucid
 Segment	Segment
 Segments	Segmente
 Select a node beside the player to key it	Selectează un nod lângă player pentru a-i pune o cheie
@@ -679,6 +689,7 @@ Sky Only	Doar cer
 SliderJoint	SliderJoint
 Slow at both ends	Lent la ambele capete
 Slowest	Cel mai lent
+Slowest spin (°/s)	Cea mai lentă rotire (°/s)
 Smallest	Cel mai mic
 Smart	Inteligent
 Smooth	Neted
@@ -797,6 +808,7 @@ TouchScreen Only	Doar ecran tactil
 Trails	Urme
 Transform	Transformare
 Translations	Traduceri
+Transparency	Transparență
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele

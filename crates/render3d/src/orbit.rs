@@ -3,9 +3,8 @@
 //! scene with, and what a game falls back to when its scene has no camera of its own.
 
 use crate::{build_scene3d_with, Camera3d, Light, Models, Scene3d};
-use orbe_core::Variant;
 use orbe_math::{Color, Mat4, Quat, Vec3};
-use orbe_scene::{Node, SceneTree};
+use orbe_scene::SceneTree;
 
 /// Radians of turn per pixel dragged.
 const TURN_PER_PIXEL: f32 = 0.008;
@@ -173,28 +172,20 @@ pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool
         scene.camera = Some(orbit.camera());
     }
     if let Some(camera) = scene.camera {
-        face_camera(&mut scene, tree, &camera);
+        face_camera(&mut scene, &camera);
     }
     scene
 }
 
-/// Turns the pictures and words of `scene` whose node asks for it with `billboard` towards
-/// `camera`: fully (1), or only about the vertical (2). Calling it again with another camera
-/// turns them anew.
-pub fn face_camera(scene: &mut Scene3d, tree: &SceneTree, camera: &Camera3d) {
+/// Turns the objects of `scene` that ask for it (see [`crate::Facing`]) towards `camera`: fully,
+/// or only about the vertical. Calling it again with another camera turns them anew.
+pub fn face_camera(scene: &mut Scene3d, camera: &Camera3d) {
     for object in &mut scene.objects {
-        let Some(h) = object.source else { continue };
-        let kind = tree.node(h).map(Node::kind);
-        if !matches!(kind, Some("Sprite3D" | "Label3D")) {
+        let Some(facing) = object.facing else {
             continue;
-        }
-        let upright = match tree.property(h, "billboard") {
-            Some(Variant::Int(1)) => false,
-            Some(Variant::Int(2)) => true,
-            _ => continue,
         };
         let back = camera.world.transform_vector(Vec3::Z);
-        let turned = if upright {
+        let turned = if facing.upright {
             let level = Vec3::new(back.x, 0.0, back.z);
             level
                 .normalized()
@@ -204,10 +195,13 @@ pub fn face_camera(scene: &mut Scene3d, tree: &SceneTree, camera: &Camera3d) {
             Quat::from_axes(axis(Vec3::X), axis(Vec3::Y))
         };
         let Some(turned) = turned else { continue };
+        let spin =
+            Quat::from_axis_angle(Vec3::Z, facing.turn).map_or(Mat4::IDENTITY, Mat4::from_quat);
         let world = object.world;
         let size = |v| world.transform_vector(v).length();
         object.world = Mat4::from_translation(world.transform_point(Vec3::ZERO))
             * Mat4::from_quat(turned)
+            * spin
             * Mat4::from_scale(Vec3::new(size(Vec3::X), size(Vec3::Y), size(Vec3::Z)));
     }
 }

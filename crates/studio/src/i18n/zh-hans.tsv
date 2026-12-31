@@ -42,6 +42,7 @@ Add node	添加节点
 Add property	添加属性
 Add to group	添加到分组
 Added {}	已添加 {}
+Adds light	增加光亮
 Align	对齐
 Align to Velocity	沿速度对齐
 All	全部
@@ -84,6 +85,7 @@ Attenuation	衰减
 Audio buses	音频总线
 Auto	自动
 Autoloads	自动加载
+Automatic	自动
 Autoplay	自动播放
 Autostart	自动启动
 Back	后退
@@ -198,6 +200,8 @@ Custom	自定义
 Custom Color	自定义颜色
 Custom Sky	自定义天空
 Cut	剪切
+Cut below	低于此值裁切
+Cut out	裁切
 Cylinder	圆柱体
 Cylinder (Local)	圆柱体（局部）
 Damping	阻尼
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2（慢）
 FXAA (Fast)	FXAA（快）
 Far	远
 Fastest	最快
+Fastest spin (°/s)	最快旋转 (°/秒)
 Field of view	视野
 File	文件
 File System	文件系统
@@ -355,6 +360,7 @@ I-Beam	工字形光标
 Idle	空闲
 Ignore	忽略
 Ignore Size	忽略大小
+Ignores the light	忽略光照
 Image	图像
 Image offset	图像偏移
 Image tiling	图像平铺
@@ -398,6 +404,7 @@ Largest	最大
 Last frame	最后一帧
 Layer	图层
 Least braking	最小制动
+Least turned (°)	最小倾斜 (°)
 Leave the network game	退出联网游戏
 Left	左
 Left Hand	左手
@@ -456,6 +463,7 @@ Mix	混合
 Moment (s)	时刻（秒）
 More properties	更多属性
 Most braking	最大制动
+Most turned (°)	最大倾斜 (°)
 Motion Vectors	运动矢量
 Motor	电机
 Move	移动
@@ -507,6 +515,7 @@ One	一
 One shot	单次
 One way	单向
 Only the view	仅视图
+Opaque	不透明
 Opaque Pre-Pass	不透明预通道
 Open	打开
 Open Any	打开任意
@@ -649,6 +658,7 @@ Search (Ctrl+F)	搜索 (Ctrl+F)
 Search nodes	搜索节点
 Secondary Diagonal Resize	沿副对角线调整大小
 Seconds since the game began	游戏开始后经过的秒数
+See-through	半透明
 Segment	线段
 Segments	线段
 Select a node beside the player to key it	选择播放器旁边的节点以为其设置关键帧
@@ -679,6 +689,7 @@ Sky Only	仅天空
 SliderJoint	SliderJoint
 Slow at both ends	两端缓动
 Slowest	最慢
+Slowest spin (°/s)	最慢旋转 (°/秒)
 Smallest	最小
 Smart	智能
 Smooth	平滑
@@ -797,6 +808,7 @@ TouchScreen Only	仅触摸屏
 Trails	轨迹
 Transform	变换
 Translations	翻译
+Transparency	透明度
 Trim Characters	修剪字符
 Trim Nothing	不修剪
 Trim Words	修剪单词

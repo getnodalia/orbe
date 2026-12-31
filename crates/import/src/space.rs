@@ -53,11 +53,19 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                     gone.push("process_material");
                 }
             }
-            if let Some(mesh) = resource("draw_pass_1") {
-                set.extend(mesh_values(mesh));
+            if !flat {
+                set.extend(particle_look(
+                    resource("draw_pass_1"),
+                    resource("material_override"),
+                    resources,
+                ));
             }
         }
-        "CPUParticles3D" => set.extend(resource("mesh").map(mesh_values).unwrap_or_default()),
+        "CPUParticles3D" => set.extend(particle_look(
+            resource("mesh"),
+            resource("material_override"),
+            resources,
+        )),
         "WorldEnvironment" => {
             if let Some(environment) = resource("environment") {
                 set.extend(environment_values(environment, resources));
@@ -76,6 +84,43 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
         _ => {}
     }
     (set, gone)
+}
+
+/// The mesh of a 3D emitter's particles and the material on it, which is that of the node or that
+/// of the mesh.
+fn particle_look(
+    mesh: Option<&SubResource>,
+    over: Option<&SubResource>,
+    resources: &Resources,
+) -> Values {
+    let mut set = mesh.map(mesh_values).unwrap_or_default();
+    let of_mesh = mesh.and_then(|m| used(m.properties.get("material")?, resources));
+    let material = over.or(of_mesh);
+    set.extend(material.map(material_values).unwrap_or_default());
+    let number_of = |key: &str| {
+        material
+            .and_then(|m| number(m.properties.get(key)?))
+            .unwrap_or(0.0) as i64
+    };
+    // Which way it turns: 1 to the camera, 2 upright, 3 to the camera as particles do.
+    let turns = match number_of("billboard_mode") {
+        1 | 3 => 1,
+        2 => 2,
+        _ => 0,
+    };
+    set.push(("billboard", Variant::Int(turns)));
+    if !set.iter().any(|(key, _)| *key == "unlit") {
+        set.push(("unlit", Variant::Bool(false)));
+    }
+    for (from, to) in [
+        ("particles_anim_h_frames", "hframes"),
+        ("particles_anim_v_frames", "vframes"),
+    ] {
+        if number_of(from) > 1 {
+            set.push((to, Variant::Int(number_of(from))));
+        }
+    }
+    set
 }
 
 /// What a `ParticleProcessMaterial` says, as the settings of the emitter that uses it. It keeps
@@ -354,6 +399,16 @@ fn mesh_values(mesh: &SubResource) -> Values {
             ("size", or(mesh, "size", Variant::Vec3(Vec3::ONE))),
         ],
         "SphereMesh" => vec![named("sphere"), ("radius", of("radius", 0.5))],
+        "QuadMesh" => {
+            let size = match mesh.properties.get("size") {
+                Some(Variant::Vec2(s)) => *s,
+                _ => Vec2::new(1.0, 1.0),
+            };
+            vec![
+                named("quad"),
+                ("size", Variant::Vec3(Vec3::new(size.x, size.y, 1.0))),
+            ]
+        }
         "PlaneMesh" => {
             let size = match mesh.properties.get("size") {
                 Some(Variant::Vec2(s)) => *s,
@@ -395,6 +450,39 @@ fn material_values(material: &SubResource) -> Values {
         ("metallic", or(material, "metallic", Variant::Float(0.0))),
         ("roughness", or(material, "roughness", Variant::Float(1.0))),
     ];
+    let choice = |key: &str| {
+        let read = material.properties.get(key).and_then(number);
+        read.map_or(0, |n| n as i64)
+    };
+    // Whether it is seen through: 1 by its alpha, 2 cut, 3 and 4 in between, which blending is.
+    let through = choice("transparency");
+    if choice("blend_mode") == 1 {
+        values.push(("alpha_mode", text("add")));
+    } else if through == 2 {
+        values.push(("alpha_mode", text("cut")));
+        values.push((
+            "alpha_cutoff",
+            or(material, "alpha_scissor_threshold", Variant::Float(0.5)),
+        ));
+    } else if through > 0 {
+        values.push(("alpha_mode", text("mix")));
+    } else if albedo.a < 1.0 || material.properties.contains_key("albedo_texture") {
+        values.push(("alpha_mode", text("opaque")));
+    }
+    if material.properties.get("shading_mode").and_then(number) == Some(0.0) {
+        values.push(("unlit", Variant::Bool(true)));
+    }
+    if choice("cull_mode") == 2 {
+        values.push(("double_sided", Variant::Bool(true)));
+    }
+    if material.properties.get("emission_enabled") == Some(&Variant::Bool(true)) {
+        if let Some(Variant::Color(c)) = material.properties.get("emission") {
+            values.push(("emission", Variant::Color(c.to_linear())));
+        }
+        if let Some(energy) = material.properties.get("emission_energy_multiplier") {
+            values.push(("emission_energy", energy.clone()));
+        }
+    }
     // The first two of its three numbers tile and move the pictures.
     for (from, to) in [("uv1_scale", "uv_scale"), ("uv1_offset", "uv_offset")] {
         if let Some(Variant::Vec3(v)) = material.properties.get(from) {
@@ -690,6 +778,45 @@ mod tests {
         );
         let picture = Variant::Str("res://sky.png".into());
         assert_eq!(got(&t, "World", "sky_panorama"), Some(picture));
+    }
+
+    #[test]
+    fn a_see_through_material_and_the_look_of_particles_come_along() {
+        let t = scene(
+            "[ext_resource type=\"Texture2D\" path=\"res://puff.png\" id=\"1\"]\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"smoke\"]\ntransparency = 1\n\
+             shading_mode = 0\nbillboard_mode = 3\nparticles_anim_h_frames = 4\n\
+             particles_anim_v_frames = 2\nalbedo_texture = ExtResource(\"1\")\n\
+             [sub_resource type=\"QuadMesh\" id=\"q\"]\nmaterial = SubResource(\"smoke\")\n\
+             size = Vector2(0.5, 0.25)\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"leaf\"]\ntransparency = 2\n\
+             alpha_scissor_threshold = 0.3\ncull_mode = 2\n\
+             [sub_resource type=\"StandardMaterial3D\" id=\"ray\"]\nblend_mode = 1\n\
+             [sub_resource type=\"BoxMesh\" id=\"b\"]\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Smoke\" type=\"GPUParticles3D\" parent=\".\"]\n\
+             draw_pass_1 = SubResource(\"q\")\n\
+             [node name=\"Leaf\" type=\"MeshInstance3D\" parent=\".\"]\n\
+             mesh = SubResource(\"b\")\nmaterial_override = SubResource(\"leaf\")\n\
+             [node name=\"Ray\" type=\"MeshInstance3D\" parent=\".\"]\n\
+             mesh = SubResource(\"b\")\nmaterial_override = SubResource(\"ray\")\n",
+        );
+        for (path, key, value) in [
+            ("Smoke", "mesh", Variant::from("quad")),
+            ("Smoke", "size", Variant::Vec3(Vec3::new(0.5, 0.25, 1.0))),
+            ("Smoke", "texture", Variant::from("res://puff.png")),
+            ("Smoke", "alpha_mode", Variant::from("mix")),
+            ("Smoke", "unlit", Variant::Bool(true)),
+            ("Smoke", "billboard", Variant::Int(1)),
+            ("Smoke", "hframes", Variant::Int(4)),
+            ("Smoke", "vframes", Variant::Int(2)),
+            ("Leaf", "alpha_mode", Variant::from("cut")),
+            ("Leaf", "alpha_cutoff", Variant::Float(0.3)),
+            ("Leaf", "double_sided", Variant::Bool(true)),
+            ("Ray", "alpha_mode", Variant::from("add")),
+        ] {
+            assert_eq!(got(&t, path, key), Some(value), "{path} {key}");
+        }
     }
 
     #[test]

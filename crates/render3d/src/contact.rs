@@ -63,7 +63,7 @@ impl Contact {
         let to_clip = view_projection(camera, aspect)?;
         Some(Contact {
             settings,
-            seen: DepthMap::new(scene, &to_clip, size.0, size.1),
+            seen: DepthMap::new(scene, &to_clip, size, |o| !o.skin.see_through()),
             to_clip,
             near: camera.near,
             far: camera.far,

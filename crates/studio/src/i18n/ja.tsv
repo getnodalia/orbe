@@ -42,6 +42,7 @@ Add node	ノードを追加
 Add property	プロパティを追加
 Add to group	グループに追加
 Added {}	{}を追加しました
+Adds light	光を加える
 Align	整列
 Align to Velocity	速度に合わせる
 All	すべて
@@ -84,6 +85,7 @@ Attenuation	減衰
 Audio buses	オーディオバス
 Auto	自動
 Autoloads	オートロード
+Automatic	自動
 Autoplay	自動再生
 Autostart	自動開始
 Back	戻る
@@ -198,6 +200,8 @@ Custom	カスタム
 Custom Color	カスタムカラー
 Custom Sky	カスタム空
 Cut	切り取り
+Cut below	これ未満を切り抜き
+Cut out	切り抜き
 Cylinder	円柱
 Cylinder (Local)	円柱（ローカル）
 Damping	減衰
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2（低速）
 FXAA (Fast)	FXAA（高速）
 Far	遠方
 Fastest	最速
+Fastest spin (°/s)	最速の回転 (°/秒)
 Field of view	視野角
 File	ファイル
 File System	ファイルシステム
@@ -355,6 +360,7 @@ I-Beam	Iビーム
 Idle	アイドル
 Ignore	無視
 Ignore Size	サイズを無視
+Ignores the light	光を無視
 Image	画像
 Image offset	画像のオフセット
 Image tiling	画像の繰り返し
@@ -398,6 +404,7 @@ Largest	最大
 Last frame	最後のフレーム
 Layer	レイヤー
 Least braking	最小ブレーキ
+Least turned (°)	最小の傾き (°)
 Leave the network game	ネットワークゲームから抜ける
 Left	左
 Left Hand	左手
@@ -456,6 +463,7 @@ Mix	ミックス
 Moment (s)	モーメント (s)
 More properties	その他のプロパティ
 Most braking	最大ブレーキ
+Most turned (°)	最大の傾き (°)
 Motion Vectors	モーションベクトル
 Motor	モーター
 Move	移動
@@ -507,6 +515,7 @@ One	1
 One shot	ワンショット
 One way	一方向
 Only the view	ビューのみ
+Opaque	不透明
 Opaque Pre-Pass	不透明プリパス
 Open	開く
 Open Any	任意を開く
@@ -649,6 +658,7 @@ Search (Ctrl+F)	検索 (Ctrl+F)
 Search nodes	ノードを検索
 Secondary Diagonal Resize	副対角線方向のサイズ変更
 Seconds since the game began	ゲーム開始からの秒数
+See-through	半透明
 Segment	セグメント
 Segments	セグメント
 Select a node beside the player to key it	プレーヤーの横にあるノードを選んでキーを打つ
@@ -679,6 +689,7 @@ Sky Only	空のみ
 SliderJoint	SliderJoint
 Slow at both ends	両端で低速
 Slowest	最低速
+Slowest spin (°/s)	最遅の回転 (°/秒)
 Smallest	最小
 Smart	スマート
 Smooth	滑らか
@@ -797,6 +808,7 @@ TouchScreen Only	タッチスクリーンのみ
 Trails	軌跡
 Transform	変形
 Translations	翻訳
+Transparency	透明度
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略

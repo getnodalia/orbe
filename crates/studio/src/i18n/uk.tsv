@@ -42,6 +42,7 @@ Add node	Додати вузол
 Add property	Додати властивість
 Add to group	Додати до групи
 Added {}	Додано: {}
+Adds light	Додає світло
 Align	Вирівняти
 Align to Velocity	Вирівняти за швидкістю
 All	Усі
@@ -84,6 +85,7 @@ Attenuation	Загасання
 Audio buses	Аудіошини
 Auto	Авто
 Autoloads	Автозавантаження
+Automatic	Автоматично
 Autoplay	Автовідтворення
 Autostart	Автозапуск
 Back	Назад
@@ -198,6 +200,8 @@ Custom	Власний
 Custom Color	Власний колір
 Custom Sky	Власне небо
 Cut	Вирізати
+Cut below	Вирізати нижче
+Cut out	Вирізано
 Cylinder	Циліндр
 Cylinder (Local)	Циліндр (локальний)
 Damping	Демпфірування
@@ -275,6 +279,7 @@ FSR 2.2 (Slow)	FSR 2.2 (повільно)
 FXAA (Fast)	FXAA (швидко)
 Far	Далекий
 Fastest	Найшвидше
+Fastest spin (°/s)	Найшвидше обертання (°/с)
 Field of view	Поле зору
 File	Файл
 File System	Файлова система
@@ -355,6 +360,7 @@ I-Beam	Текстовий курсор
 Idle	Бездіяльність
 Ignore	Ігнорувати
 Ignore Size	Ігнорувати розмір
+Ignores the light	Не зважає на світло
 Image	Зображення
 Image offset	Зсув зображення
 Image tiling	Повторення зображення
@@ -398,6 +404,7 @@ Largest	Найбільший
 Last frame	Останній кадр
 Layer	Шар
 Least braking	Найменше гальмування
+Least turned (°)	Найменший поворот (°)
 Leave the network game	Вийти з мережевої гри
 Left	Ліворуч
 Left Hand	Ліва рука
@@ -456,6 +463,7 @@ Mix	Змішати
 Moment (s)	Момент (с)
 More properties	Більше властивостей
 Most braking	Найсильніше гальмування
+Most turned (°)	Найбільший поворот (°)
 Motion Vectors	Вектори руху
 Motor	Мотор
 Move	Перемістити
@@ -507,6 +515,7 @@ One	Один
 One shot	Одноразовий
 One way	Одностороннє
 Only the view	Лише перегляд
+Opaque	Непрозоре
 Opaque Pre-Pass	Непрозорий попередній прохід
 Open	Відкрити
 Open Any	Відкрити будь-який
@@ -649,6 +658,7 @@ Search (Ctrl+F)	Пошук (Ctrl+F)
 Search nodes	Пошук вузлів
 Secondary Diagonal Resize	Зміна розміру побічною діагоналлю
 Seconds since the game began	Секунд від початку гри
+See-through	Просвічує
 Segment	Відрізок
 Segments	Відрізки
 Select a node beside the player to key it	Оберіть вузол поруч із програвачем, щоб задати ключ
@@ -679,6 +689,7 @@ Sky Only	Лише небо
 SliderJoint	SliderJoint
 Slow at both ends	Повільно на обох кінцях
 Slowest	Найповільніше
+Slowest spin (°/s)	Найповільніше обертання (°/с)
 Smallest	Найменший
 Smart	Розумний
 Smooth	Плавний
@@ -797,6 +808,7 @@ TouchScreen Only	Лише сенсорний екран
 Trails	Сліди
 Transform	Перетворення
 Translations	Переклади
+Transparency	Прозорість
 Trim Characters	Обрізати символи
 Trim Nothing	Не обрізати
 Trim Words	Обрізати слова
