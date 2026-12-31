@@ -46,6 +46,7 @@ Add key	Anahtar ekle
 Add node	Düğüm ekle
 Add property	Özellik ekle
 Add to group	Gruba ekle
+Add wheels	Tekerlek ekle
 Added {}	Eklendi: {}
 Adds light	Işık ekler
 Air	Hava
@@ -121,6 +122,7 @@ Block	Blok
 Blue	Mavi
 Body A	Gövde A
 Body B	Gövde B
+Body roll	Gövde yatması
 Bone	Kemik
 Border	Kenar
 Born from	Doğduğu yer
@@ -143,6 +145,7 @@ Boundary	Sınır
 Boundless ground	Sınırsız zemin
 Box	Kutu
 Box (Local)	Kutu (Yerel)
+Brake	Fren
 Braking	Frenleme
 Braking over life	Ömür boyunca frenleme
 Bringing the player: {} %	Oynatıcı getiriliyor: %{}
@@ -244,6 +247,8 @@ Cut out	Kesilmiş
 Cylinder	Silindir
 Cylinder (Local)	Silindir (Yerel)
 Damping	Sönümleme
+Damps going in	Sıkışırken sönüm
+Damps going out	Açılırken sönüm
 Dark	Koyu
 Darken corners	Köşeleri karart
 Dead zone	Ölü bölge
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Boyamak için sürükleyin, d�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Döndürmek için sürükle, Shift ile kaydır, Ctrl ile seç, yakınlaştırmak için tekerleği çevir
 Drags sideways	Yana doğru sürüklenir
 Drags up and down	Yukarı ve aşağı sürüklenir
+Driven	Çekişli
 Dual Paraboloid	Çift paraboloid
 Duplicate	Çoğalt
 Dynamic	Dinamik
@@ -304,6 +310,7 @@ End	Son
 End to Begin	Sondan başa
 Ends slowly	Yavaşça biter
 Energy	Enerji
+Engine	Motor
 Enter is pressed in this field	Bu alanda Enter tuşuna basıldı
 Environment	Ortam
 Eraser (X)	Silgi (X)
@@ -398,6 +405,7 @@ Goes to…	Şuna geçer…
 Gravity	Yerçekimi
 Green	Yeşil
 Grid	Izgara
+Grip	Tutuş
 Grounded	Zeminde
 Group name	Grup adı
 Groups	Gruplar
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D Kümesi
 On	Açık
 On Hover	Üzerine gelince
 On contact	Temas edince
+On its own	Kendi başına
 On the floor	Yerde
 On top	Üstünde
 Once	Bir kez
@@ -853,6 +862,8 @@ Starts slowly	Yavaş başlar
 State	Durum
 Static	Durağan
 Steepest	En dik
+Steering	Direksiyon
+Steers	Yönlenir
 Step into	Fonksiyona gir
 Step out	Fonksiyondan çık
 Step over	Çağrıyı atla
@@ -874,6 +885,7 @@ Subtract	Çıkar
 Subtraction	Çıkarma
 Surface	Yüzey
 Surround	Çevre
+Suspension	Süspansiyon
 Swap the docks	Panelleri yer değiştir
 Swells and fades	Büyür ve söner
 Swing	Salınım
@@ -969,6 +981,7 @@ Trails	İzler
 Transform	Dönüşüm
 Translations	Çeviriler
 Transparency	Saydamlık
+Travel	Hareket payı
 Trim Characters	Karakterleri kırp
 Trim Nothing	Hiçbir şeyi kırpma
 Trim Words	Kelimeleri kırp
@@ -1000,6 +1013,7 @@ VCenter Wide	Dikeyde ortada, geniş
 Value	Değer
 Vanishes	Kaybolur
 Variables	Değişkenler
+Vehicle	Araç
 Velocity	Hız
 Version {}	Sürüm {}
 Vertical	Dikey
@@ -1026,6 +1040,7 @@ Website	Web sitesi
 Weight centre	Ağırlık merkezi
 What is in a cell	Bir hücrede ne olduğu
 What the game prints appears here	Oyunun yazdırdıkları burada görünür
+Wheel	Tekerlek
 When Moved (Fast)	Taşınınca (Hızlı)
 When Parent Visible	Üst görünür olduğunda
 When Paused	Duraklatıldığında

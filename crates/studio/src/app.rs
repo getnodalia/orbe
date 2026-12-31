@@ -19,6 +19,7 @@ use crate::play::{self, Play};
 use crate::settings::Settings;
 use crate::solid;
 use crate::together;
+use crate::vehicle;
 use crate::view3d::{self, Orbit};
 use crate::viewport::{Scene, View, Viewport};
 use egui::{
@@ -94,6 +95,8 @@ pub enum Action {
     Add(&'static str),
     /// Give a mesh a still body of its own shape, which things stand on and bump into.
     MakeSolid(Handle<Node>),
+    /// Four wheels for a vehicle.
+    AddWheels(Handle<Node>),
     Delete,
     Duplicate,
     Undo,
@@ -260,6 +263,7 @@ impl Action {
                 | Action::ArrowTo(_)
                 | Action::Add(_)
                 | Action::MakeSolid(_)
+                | Action::AddWheels(_)
                 | Action::Override(_)
                 | Action::AddModel(_)
                 | Action::AddScene(_)
@@ -1158,6 +1162,10 @@ impl Studio {
             }
             Action::MakeSolid(mesh) => {
                 self.make_solid(mesh);
+                Ok(())
+            }
+            Action::AddWheels(body) => {
+                self.add_wheels(body);
                 Ok(())
             }
             Action::AddImage(file) => {
@@ -2371,7 +2379,10 @@ impl Studio {
         ui.horizontal_wrapped(|ui| {
             if glyph::button(ui, look, "code", &label, "", self.play.is_none(), false).clicked() {
                 if !scripted {
-                    actions.push(Action::SetScript(h, script::NEW_SCRIPT.to_string()));
+                    actions.push(Action::SetScript(
+                        h,
+                        script::starter(node.kind()).to_string(),
+                    ));
                 }
                 actions.push(Action::ShowScript(true));
             }
@@ -2391,6 +2402,21 @@ impl Studio {
             .clicked()
             {
                 actions.push(Action::MakeSolid(h));
+            }
+            if node.kind() == vehicle::BODY
+                && !vehicle::rolls(tree, h)
+                && glyph::button(
+                    ui,
+                    look,
+                    "plus",
+                    &tr("Add wheels"),
+                    "",
+                    self.play.is_none(),
+                    false,
+                )
+                .clicked()
+            {
+                actions.push(Action::AddWheels(h));
             }
             if node.kind() == "AnimationPlayer"
                 && glyph::button(ui, look, "play", &tr("Timeline"), "", true, false).clicked()

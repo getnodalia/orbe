@@ -46,6 +46,7 @@ Add key	新增關鍵影格
 Add node	新增節點
 Add property	新增屬性
 Add to group	加入群組
+Add wheels	新增車輪
 Added {}	已新增 {}
 Adds light	增加光亮
 Air	空氣
@@ -121,6 +122,7 @@ Block	區塊
 Blue	藍色
 Body A	物體 A
 Body B	物體 B
+Body roll	車身側傾
 Bone	骨骼
 Border	邊緣
 Born from	產生自
@@ -143,6 +145,7 @@ Boundary	邊界
 Boundless ground	無限地面
 Box	方塊
 Box (Local)	方塊（區域）
+Brake	煞車
 Braking	減速
 Braking over life	隨生命減速
 Bringing the player: {} %	正在取得播放器：{} %
@@ -244,6 +247,8 @@ Cut out	裁切
 Cylinder	圓柱
 Cylinder (Local)	圓柱（區域）
 Damping	阻尼
+Damps going in	壓縮阻尼
+Damps going out	回彈阻尼
 Dark	深色
 Darken corners	使角落變暗
 Dead zone	死區
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	拖曳繪製，右鍵拖曳旋
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖曳以旋轉，Shift + 拖曳以平移，Ctrl + 拖曳以選取，捲動以縮放
 Drags sideways	左右拖曳
 Drags up and down	上下拖曳
+Driven	驅動輪
 Dual Paraboloid	雙拋物面
 Duplicate	複製
 Dynamic	動態
@@ -304,6 +310,7 @@ End	結束
 End to Begin	從結束到開始
 Ends slowly	緩慢結束
 Energy	能量
+Engine	引擎
 Enter is pressed in this field	在此欄位按下 Enter
 Environment	環境
 Eraser (X)	橡皮擦 (X)
@@ -398,6 +405,7 @@ Goes to…	轉到…
 Gravity	重力
 Green	綠色
 Grid	網格
+Grip	抓地力
 Grounded	落地
 Group name	群組名稱
 Groups	群組
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D 叢集
 On	開
 On Hover	滑鼠懸停時
 On contact	接觸時
+On its own	個別設定
 On the floor	在地面上
 On top	疊加在上
 Once	一次
@@ -853,6 +862,8 @@ Starts slowly	緩慢開始
 State	狀態
 Static	靜態
 Steepest	最陡
+Steering	轉向
+Steers	轉向輪
 Step into	進入函式
 Step out	跳出函式
 Step over	跳過呼叫
@@ -874,6 +885,7 @@ Subtract	減去
 Subtraction	減法
 Surface	表面
 Surround	環境
+Suspension	懸吊
 Swap the docks	交換兩側面板
 Swells and fades	變大後淡出
 Swing	擺動
@@ -969,6 +981,7 @@ Trails	軌跡
 Transform	變形
 Translations	翻譯
 Transparency	透明度
+Travel	行程
 Trim Characters	修剪字元
 Trim Nothing	不修剪
 Trim Words	修剪單字
@@ -1000,6 +1013,7 @@ VCenter Wide	垂直置中，寬
 Value	數值
 Vanishes	消失
 Variables	變數
+Vehicle	車輛
 Velocity	速度
 Version {}	版本 {}
 Vertical	垂直
@@ -1026,6 +1040,7 @@ Website	網站
 Weight centre	重心
 What is in a cell	儲存格中的內容
 What the game prints appears here	遊戲輸出的內容會顯示在這裡
+Wheel	車輪
 When Moved (Fast)	移動時（快）
 When Parent Visible	父層可見時
 When Paused	暫停時

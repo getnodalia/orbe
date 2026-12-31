@@ -46,6 +46,7 @@ Add key	Legg til nøkkel
 Add node	Legg til node
 Add property	Legg til egenskap
 Add to group	Legg til i gruppe
+Add wheels	Legg til hjul
 Added {}	Lagt til {}
 Adds light	Legger til lys
 Air	Luft
@@ -121,6 +122,7 @@ Block	Blokk
 Blue	Blå
 Body A	Legeme A
 Body B	Legeme B
+Body roll	Krenging
 Bone	Bein
 Border	Kant
 Born from	Fødes av
@@ -143,6 +145,7 @@ Boundary	Grense
 Boundless ground	Grenseløs bakke
 Box	Boks
 Box (Local)	Boks (lokal)
+Brake	Brems
 Braking	Bremsing
 Braking over life	Bremsing gjennom livet
 Bringing the player: {} %	Henter spilleren: {} %
@@ -244,6 +247,8 @@ Cut out	Utskåret
 Cylinder	Sylinder
 Cylinder (Local)	Sylinder (lokal)
 Damping	Dempning
+Damps going in	Demping inn
+Damps going out	Demping ut
 Dark	Mørk
 Darken corners	Gjør hjørner mørkere
 Dead zone	Dødsone
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra for å male, høyredra for
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra for å snu, Shift-dra for å flytte, Ctrl-dra for å velge, rull for å zoome
 Drags sideways	Dras sideveis
 Drags up and down	Dras opp og ned
+Driven	Drevet
 Dual Paraboloid	Dual paraboloid
 Duplicate	Dupliser
 Dynamic	Dynamisk
@@ -304,6 +310,7 @@ End	Slutt
 End to Begin	Slutt til start
 Ends slowly	Slutter langsomt
 Energy	Energi
+Engine	Motor
 Enter is pressed in this field	Enter trykkes i dette feltet
 Environment	Miljø
 Eraser (X)	Viskelær (X)
@@ -398,6 +405,7 @@ Goes to…	Går til…
 Gravity	Tyngdekraft
 Green	Grønn
 Grid	Rutenett
+Grip	Veigrep
 Grounded	På bakken
 Group name	Gruppenavn
 Groups	Grupper
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D-klynge
 On	På
 On Hover	Ved sveving
 On contact	Ved kontakt
+On its own	For seg selv
 On the floor	På bakken
 On top	Oppå
 Once	En gang
@@ -853,6 +862,8 @@ Starts slowly	Starter langsomt
 State	Tilstand
 Static	Statisk
 Steepest	Brattest
+Steering	Styring
+Steers	Svinger
 Step into	Gå inn i funksjonen
 Step out	Gå ut av funksjonen
 Step over	Hopp over kallet
@@ -874,6 +885,7 @@ Subtract	Trekk fra
 Subtraction	Subtraksjon
 Surface	Overflate
 Surround	Surround
+Suspension	Fjæring
 Swap the docks	Bytt om panelene
 Swells and fades	Vokser og toner ut
 Swing	Sving
@@ -969,6 +981,7 @@ Trails	Spor
 Transform	Transformer
 Translations	Oversettelser
 Transparency	Gjennomsiktighet
+Travel	Vandring
 Trim Characters	Kutt tegn
 Trim Nothing	Kutt ingenting
 Trim Words	Kutt ord
@@ -1000,6 +1013,7 @@ VCenter Wide	Midten bred vertikalt
 Value	Verdi
 Vanishes	Forsvinner
 Variables	Variabler
+Vehicle	Kjøretøy
 Velocity	Fart
 Version {}	Versjon {}
 Vertical	Vertikal
@@ -1026,6 +1040,7 @@ Website	Nettsted
 Weight centre	Tyngdepunkt
 What is in a cell	Hva som er i en celle
 What the game prints appears here	Det spillet skriver ut vises her
+Wheel	Hjul
 When Moved (Fast)	Ved flytting (rask)
 When Parent Visible	Når forelderen er synlig
 When Paused	Når satt på pause

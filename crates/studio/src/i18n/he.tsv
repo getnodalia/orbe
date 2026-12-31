@@ -46,6 +46,7 @@ Add key	הוספת מפתח
 Add node	הוספת צומת
 Add property	הוספת מאפיין
 Add to group	הוספה לקבוצה
+Add wheels	הוספת גלגלים
 Added {}	נוסף: {}
 Adds light	מוסיף אור
 Air	אוויר
@@ -121,6 +122,7 @@ Block	בלוק
 Blue	כחול
 Body A	גוף A
 Body B	גוף B
+Body roll	נטיית הגוף
 Bone	עצם
 Border	שוליים
 Born from	נולד מ
@@ -143,6 +145,7 @@ Boundary	גבול
 Boundless ground	קרקע אינסופית
 Box	קופסה
 Box (Local)	קופסה (מקומי)
+Brake	בלם
 Braking	בלימה
 Braking over life	בלימה לאורך החיים
 Bringing the player: {} %	הנגן בדרך: {} %
@@ -244,6 +247,8 @@ Cut out	חתוך
 Cylinder	גליל
 Cylinder (Local)	גליל (מקומי)
 Damping	שיכוך
+Damps going in	שיכוך בכיווץ
+Damps going out	שיכוך בהתרחבות
 Dark	כהה
 Darken corners	הכהיית פינות
 Dead zone	אזור מת
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	גרירה לציור, גרי�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	גררו לסיבוב, Shift+גרירה להזזה, Ctrl+גרירה לבחירה, גלגלת לזום
 Drags sideways	נגרר הצידה
 Drags up and down	נגרר למעלה ולמטה
+Driven	מונע
 Dual Paraboloid	פרבולואיד כפול
 Duplicate	שכפול
 Dynamic	דינמי
@@ -304,6 +310,7 @@ End	סוף
 End to Begin	מהסוף להתחלה
 Ends slowly	מסתיים לאט
 Energy	אנרגיה
+Engine	מנוע
 Enter is pressed in this field	הוקש Enter בשדה הזה
 Environment	סביבה
 Eraser (X)	מחק (X)
@@ -398,6 +405,7 @@ Goes to…	עובר אל…
 Gravity	כוח משיכה
 Green	ירוק
 Grid	רשת
+Grip	אחיזה
 Grounded	על הקרקע
 Group name	שם הקבוצה
 Groups	קבוצות
@@ -598,6 +606,7 @@ OmniLight3D Cluster	אשכול OmniLight3D
 On	מופעל
 On Hover	במעבר עכבר
 On contact	במגע
+On its own	בנפרד
 On the floor	על הקרקע
 On top	מעל
 Once	פעם אחת
@@ -853,6 +862,8 @@ Starts slowly	מתחיל לאט
 State	מצב
 Static	סטטי
 Steepest	התלול ביותר
+Steering	היגוי
+Steers	פונה
 Step into	היכנס לפונקציה
 Step out	צא מהפונקציה
 Step over	דלג על הקריאה
@@ -874,6 +885,7 @@ Subtract	חיסור
 Subtraction	חיסור
 Surface	משטח
 Surround	הקפה
+Suspension	מתלים
 Swap the docks	החלפת צדדים בין הלוחות
 Swells and fades	גדל ודועך
 Swing	נדנוד
@@ -969,6 +981,7 @@ Trails	עקבות
 Transform	טרנספורמציה
 Translations	תרגומים
 Transparency	שקיפות
+Travel	מהלך
 Trim Characters	קיצוץ תווים
 Trim Nothing	ללא קיצוץ
 Trim Words	קיצוץ מילים
@@ -1000,6 +1013,7 @@ VCenter Wide	ממורכז אנכית רחב
 Value	ערך
 Vanishes	נעלם
 Variables	משתנים
+Vehicle	רכב
 Velocity	מהירות
 Version {}	גרסה {}
 Vertical	אנכי
@@ -1026,6 +1040,7 @@ Website	אתר אינטרנט
 Weight centre	מרכז הכובד
 What is in a cell	מה יש בתא
 What the game prints appears here	מה שהמשחק מדפיס מופיע כאן
+Wheel	גלגל
 When Moved (Fast)	בזמן הזזה (מהיר)
 When Parent Visible	כשההורה גלוי
 When Paused	במצב השהיה

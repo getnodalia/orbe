@@ -46,6 +46,7 @@ Add key	إضافة مفتاح
 Add node	إضافة عقدة
 Add property	إضافة خاصية
 Add to group	إضافة إلى مجموعة
+Add wheels	إضافة عجلات
 Added {}	أُضيف {}
 Adds light	يضيف ضوءًا
 Air	الهواء
@@ -121,6 +122,7 @@ Block	كتلة
 Blue	أزرق
 Body A	الجسم A
 Body B	الجسم B
+Body roll	ميل الهيكل
 Bone	عظمة
 Border	الحد
 Born from	يولد من
@@ -143,6 +145,7 @@ Boundary	الحد
 Boundless ground	أرض بلا حدود
 Box	صندوق
 Box (Local)	صندوق (محلي)
+Brake	المكابح
 Braking	الكبح
 Braking over life	الكبح خلال العمر
 Bringing the player: {} %	جارٍ جلب المشغّل: {} %
@@ -244,6 +247,8 @@ Cut out	مقصوص
 Cylinder	أسطوانة
 Cylinder (Local)	أسطوانة (محلية)
 Damping	التخميد
+Damps going in	التخميد عند الانضغاط
+Damps going out	التخميد عند الارتداد
 Dark	داكن
 Darken corners	تعتيم الزوايا
 Dead zone	المنطقة الميتة
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	اسحب للرسم، واسح
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	اسحب للتدوير، ومع Shift للانزلاق، ومع Ctrl للتحديد، ومرّر للتكبير
 Drags sideways	يُسحب أفقياً
 Drags up and down	يُسحب لأعلى ولأسفل
+Driven	تُدار بالمحرك
 Dual Paraboloid	مكافئ مزدوج
 Duplicate	تكرار
 Dynamic	ديناميكي
@@ -304,6 +310,7 @@ End	النهاية
 End to Begin	من النهاية إلى البداية
 Ends slowly	ينتهي ببطء
 Energy	الطاقة
+Engine	المحرك
 Enter is pressed in this field	يُضغط Enter في هذا الحقل
 Environment	البيئة
 Eraser (X)	ممحاة (X)
@@ -398,6 +405,7 @@ Goes to…	ينتقل إلى…
 Gravity	الجاذبية
 Green	أخضر
 Grid	شبكة
+Grip	التماسك
 Grounded	على الأرض
 Group name	اسم المجموعة
 Groups	المجموعات
@@ -598,6 +606,7 @@ OmniLight3D Cluster	عنقود OmniLight3D
 On	تشغيل
 On Hover	عند التمرير
 On contact	عند التلامس
+On its own	بمفردها
 On the floor	على الأرض
 On top	في الأعلى
 Once	مرة واحدة
@@ -853,6 +862,8 @@ Starts slowly	يبدأ ببطء
 State	حالة
 Static	ثابت
 Steepest	الأشد انحدارًا
+Steering	التوجيه
+Steers	توجّه
 Step into	ادخل الدالة
 Step out	اخرج من الدالة
 Step over	تخطَّ الاستدعاء
@@ -874,6 +885,7 @@ Subtract	طرح
 Subtraction	الطرح
 Surface	السطح
 Surround	محيط
+Suspension	نظام التعليق
 Swap the docks	تبديل اللوحتين
 Swells and fades	ينمو ثم يتلاشى
 Swing	تأرجح
@@ -969,6 +981,7 @@ Trails	الآثار
 Transform	التحويل
 Translations	الترجمات
 Transparency	الشفافية
+Travel	المدى
 Trim Characters	قص الأحرف
 Trim Nothing	بلا قص
 Trim Words	قص الكلمات
@@ -1000,6 +1013,7 @@ VCenter Wide	منتصف عمودي عريض
 Value	القيمة
 Vanishes	تختفي
 Variables	المتغيرات
+Vehicle	المركبة
 Velocity	السرعة الموجّهة
 Version {}	الإصدار {}
 Vertical	عمودي
@@ -1026,6 +1040,7 @@ Website	موقع إلكتروني
 Weight centre	مركز الثقل
 What is in a cell	ما يوجد في الخلية
 What the game prints appears here	يظهر هنا ما تطبعه اللعبة
+Wheel	العجلة
 When Moved (Fast)	عند التحريك (سريع)
 When Parent Visible	عند ظهور الأصل
 When Paused	عند الإيقاف المؤقت

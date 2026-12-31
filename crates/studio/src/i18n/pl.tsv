@@ -46,6 +46,7 @@ Add key	Dodaj klucz
 Add node	Dodaj węzeł
 Add property	Dodaj właściwość
 Add to group	Dodaj do grupy
+Add wheels	Dodaj koła
 Added {}	Dodano {}
 Adds light	Dodaje światło
 Air	Powietrze
@@ -121,6 +122,7 @@ Block	Blok
 Blue	Niebieski
 Body A	Ciało A
 Body B	Ciało B
+Body roll	Przechył
 Bone	Kość
 Border	Brzeg
 Born from	Powstaje z
@@ -143,6 +145,7 @@ Boundary	Granica
 Boundless ground	Nieskończone podłoże
 Box	Pudełko
 Box (Local)	Pudełko (lokalnie)
+Brake	Hamulec
 Braking	Hamowanie
 Braking over life	Hamowanie w czasie życia
 Bringing the player: {} %	Pobieranie odtwarzacza: {} %
@@ -244,6 +247,8 @@ Cut out	Wycięte
 Cylinder	Walec
 Cylinder (Local)	Walec (lokalnie)
 Damping	Tłumienie
+Damps going in	Tłumienie przy ściskaniu
+Damps going out	Tłumienie przy rozprężaniu
 Dark	Ciemny
 Darken corners	Przyciemnij narożniki
 Dead zone	Martwa strefa
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Przeciągnij, aby malować, pr
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Przeciągnij, aby obracać, z Shift – przesuwać, z Ctrl – wybierać, kółko przybliża
 Drags sideways	Przeciąganie w bok
 Drags up and down	Przeciąganie w górę i w dół
+Driven	Napędzane
 Dual Paraboloid	Podwójny paraboloid
 Duplicate	Duplikuj
 Dynamic	Dynamiczny
@@ -304,6 +310,7 @@ End	Koniec
 End to Begin	Koniec do początku
 Ends slowly	Kończy się powoli
 Energy	Energia
+Engine	Silnik
 Enter is pressed in this field	Naciśnięto Enter w tym polu
 Environment	Środowisko
 Eraser (X)	Gumka (X)
@@ -398,6 +405,7 @@ Goes to…	Przechodzi do…
 Gravity	Grawitacja
 Green	Zielony
 Grid	Siatka
+Grip	Przyczepność
 Grounded	Na ziemi
 Group name	Nazwa grupy
 Groups	Grupy
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Klaster OmniLight3D
 On	Włączony
 On Hover	Po najechaniu
 On contact	Przy zetknięciu
+On its own	Osobno
 On the floor	Na ziemi
 On top	Na wierzchu
 Once	Raz
@@ -853,6 +862,8 @@ Starts slowly	Zaczyna wolno
 State	Stan
 Static	Statyczny
 Steepest	Najbardziej stromy
+Steering	Kierowanie
+Steers	Skręca
 Step into	Wejdź do funkcji
 Step out	Wyjdź z funkcji
 Step over	Przeskocz wywołanie
@@ -874,6 +885,7 @@ Subtract	Odejmij
 Subtraction	Odejmowanie
 Surface	Powierzchnia
 Surround	Dźwięk przestrzenny
+Suspension	Zawieszenie
 Swap the docks	Zamień panele
 Swells and fades	Rośnie i zanika
 Swing	Wahadło
@@ -969,6 +981,7 @@ Trails	Ślady
 Transform	Transformacja
 Translations	Tłumaczenia
 Transparency	Przezroczystość
+Travel	Skok
 Trim Characters	Przycinaj znaki
 Trim Nothing	Nie przycinaj
 Trim Words	Przycinaj słowa
@@ -1000,6 +1013,7 @@ VCenter Wide	Środek szeroki pionowo
 Value	Wartość
 Vanishes	Znika
 Variables	Zmienne
+Vehicle	Pojazd
 Velocity	Prędkość
 Version {}	Wersja {}
 Vertical	Pionowy
@@ -1026,6 +1040,7 @@ Website	Strona internetowa
 Weight centre	Środek masy
 What is in a cell	Co jest w komórce
 What the game prints appears here	Tutaj pojawia się to, co drukuje gra
+Wheel	Koło
 When Moved (Fast)	Po przesunięciu (szybki)
 When Parent Visible	Gdy rodzic jest widoczny
 When Paused	Po wstrzymaniu

@@ -46,6 +46,7 @@ Add key	Přidat klíč
 Add node	Přidat uzel
 Add property	Přidat vlastnost
 Add to group	Přidat do skupiny
+Add wheels	Přidat kola
 Added {}	Přidáno: {}
 Adds light	Přidává světlo
 Air	Vzduch
@@ -121,6 +122,7 @@ Block	Blok
 Blue	Modrá
 Body A	Těleso A
 Body B	Těleso B
+Body roll	Náklon
 Bone	Kost
 Border	Okraj
 Born from	Vzniká z
@@ -143,6 +145,7 @@ Boundary	Hranice
 Boundless ground	Nekonečná zem
 Box	Krabice
 Box (Local)	Krabice (lokální)
+Brake	Brzda
 Braking	Brzdění
 Braking over life	Brzdění během života
 Bringing the player: {} %	Stahování přehrávače: {} %
@@ -244,6 +247,8 @@ Cut out	Vyříznuté
 Cylinder	Válec
 Cylinder (Local)	Válec (lokální)
 Damping	Tlumení
+Damps going in	Tlumení při stlačení
+Damps going out	Tlumení při roztažení
 Dark	Tmavé
 Darken corners	Ztmavit rohy
 Dead zone	Mrtvá zóna
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Tažením kreslíte, pravým t
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Tažením otáčíte, s Shift posouváte, s Ctrl vybíráte, kolečkem přibližujete
 Drags sideways	Tažení do stran
 Drags up and down	Tažení nahoru a dolů
+Driven	Poháněné
 Dual Paraboloid	Duální paraboloid
 Duplicate	Duplikovat
 Dynamic	Dynamické
@@ -304,6 +310,7 @@ End	Konec
 End to Begin	Od konce na začátek
 Ends slowly	Končí pomalu
 Energy	Energie
+Engine	Motor
 Enter is pressed in this field	Stisknut Enter v tomto poli
 Environment	Prostředí
 Eraser (X)	Guma (X)
@@ -398,6 +405,7 @@ Goes to…	Přejde do…
 Gravity	Gravitace
 Green	Zelená
 Grid	Mřížka
+Grip	Přilnavost
 Grounded	Na zemi
 Group name	Název skupiny
 Groups	Skupiny
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Shluk OmniLight3D
 On	Zapnuto
 On Hover	Při přejetí myší
 On contact	Při dotyku
+On its own	Samostatně
 On the floor	Na zemi
 On top	Navrch
 Once	Jednou
@@ -853,6 +862,8 @@ Starts slowly	Začíná pomalu
 State	Stav
 Static	Statické
 Steepest	Nejstrmější
+Steering	Řízení
+Steers	Zatáčí
 Step into	Vstoupit do funkce
 Step out	Vystoupit z funkce
 Step over	Překročit volání
@@ -874,6 +885,7 @@ Subtract	Odečíst
 Subtraction	Odečítání
 Surface	Povrch
 Surround	Obklopit
+Suspension	Odpružení
 Swap the docks	Prohodit panely
 Swells and fades	Roste a mizí
 Swing	Kývání
@@ -969,6 +981,7 @@ Trails	Stopy
 Transform	Transformace
 Translations	Překlady
 Transparency	Průhlednost
+Travel	Zdvih
 Trim Characters	Oříznout znaky
 Trim Nothing	Neořezávat
 Trim Words	Oříznout slova
@@ -1000,6 +1013,7 @@ VCenter Wide	Svisle uprostřed široké
 Value	Hodnota
 Vanishes	Zmizí
 Variables	Proměnné
+Vehicle	Vozidlo
 Velocity	Rychlost
 Version {}	Verze {}
 Vertical	Svisle
@@ -1026,6 +1040,7 @@ Website	Webová stránka
 Weight centre	Těžiště
 What is in a cell	Co je v buňce
 What the game prints appears here	Zde se zobrazí, co hra vypisuje
+Wheel	Kolo
 When Moved (Fast)	Při pohybu (rychlé)
 When Parent Visible	Když je rodič viditelný
 When Paused	Při pozastavení

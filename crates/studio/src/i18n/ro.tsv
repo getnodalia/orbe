@@ -46,6 +46,7 @@ Add key	Adaugă cheie
 Add node	Adaugă nod
 Add property	Adaugă proprietate
 Add to group	Adaugă în grup
+Add wheels	Adaugă roți
 Added {}	Adăugat: {}
 Adds light	Adaugă lumină
 Air	Aer
@@ -121,6 +122,7 @@ Block	Bloc
 Blue	Albastru
 Body A	Corpul A
 Body B	Corpul B
+Body roll	Ruliu
 Bone	Os
 Border	Margine
 Born from	Se naște din
@@ -143,6 +145,7 @@ Boundary	Limită
 Boundless ground	Sol infinit
 Box	Cutie
 Box (Local)	Cutie (locală)
+Brake	Frână
 Braking	Frânare
 Braking over life	Frânare pe durata vieții
 Bringing the player: {} %	Se aduce playerul: {} %
@@ -244,6 +247,8 @@ Cut out	Decupat
 Cylinder	Cilindru
 Cylinder (Local)	Cilindru (local)
 Damping	Amortizare
+Damps going in	Amortizare la comprimare
+Damps going out	Amortizare la destindere
 Dark	Întunecat
 Darken corners	Întunecă colțurile
 Dead zone	Zonă moartă
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Trage pentru a picta, cu buton
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trage pentru a roti, Shift+trage pentru a deplasa, Ctrl+trage pentru a alege, derulează pentru zoom
 Drags sideways	Se trage lateral
 Drags up and down	Se trage în sus și în jos
+Driven	Motoare
 Dual Paraboloid	Paraboloid dual
 Duplicate	Duplică
 Dynamic	Dinamic
@@ -304,6 +310,7 @@ End	Sfârșit
 End to Begin	Sfârșit până la început
 Ends slowly	Se termină lent
 Energy	Energie
+Engine	Motor
 Enter is pressed in this field	Se apasă Enter în acest câmp
 Environment	Mediu
 Eraser (X)	Radieră (X)
@@ -398,6 +405,7 @@ Goes to…	Trece la…
 Gravity	Gravitație
 Green	Verde
 Grid	Grilă
+Grip	Aderență
 Grounded	La sol
 Group name	Nume de grup
 Groups	Grupuri
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Pornit
 On Hover	La trecerea cursorului
 On contact	La contact
+On its own	Separat
 On the floor	Pe sol
 On top	Deasupra
 Once	Odată
@@ -853,6 +862,8 @@ Starts slowly	Începe lent
 State	Stare
 Static	Static
 Steepest	Cel mai abrupt
+Steering	Direcție
+Steers	Virează
 Step into	Intră în funcție
 Step out	Ieși din funcție
 Step over	Treci peste apel
@@ -874,6 +885,7 @@ Subtract	Scade
 Subtraction	Scădere
 Surface	Suprafață
 Surround	Înconjurător
+Suspension	Suspensie
 Swap the docks	Inversează panourile
 Swells and fades	Crește și se stinge
 Swing	Balansare
@@ -969,6 +981,7 @@ Trails	Urme
 Transform	Transformare
 Translations	Traduceri
 Transparency	Transparență
+Travel	Cursă
 Trim Characters	Taie caracterele
 Trim Nothing	Nu tăia nimic
 Trim Words	Taie cuvintele
@@ -1000,6 +1013,7 @@ VCenter Wide	Centrat vertical, lat
 Value	Valoare
 Vanishes	Dispare
 Variables	Variabile
+Vehicle	Vehicul
 Velocity	Viteză
 Version {}	Versiunea {}
 Vertical	Vertical
@@ -1026,6 +1040,7 @@ Website	Site web
 Weight centre	Centrul de greutate
 What is in a cell	Ce este într-o celulă
 What the game prints appears here	Aici apare ce afișează jocul
+Wheel	Roată
 When Moved (Fast)	La mutare (rapid)
 When Parent Visible	Când părintele este vizibil
 When Paused	Când este pus pe pauză

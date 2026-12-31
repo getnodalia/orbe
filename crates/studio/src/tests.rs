@@ -2241,6 +2241,72 @@ fn a_mesh_is_made_solid_with_a_still_body_of_its_shape() {
 }
 
 #[test]
+fn a_vehicle_gets_four_wheels_its_size_and_a_script_that_drives_it() {
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("VehicleBody3D"));
+    let car = s.editor.selection().unwrap();
+    s.apply(Action::SetProperty(
+        "size".into(),
+        "vec3(1.6, 0.6, 3.2)".into(),
+    ));
+    s.apply(Action::SetProperty("mass".into(), "800.0".into()));
+    s.apply(Action::SetProperty(
+        "position".into(),
+        "vec3(0, 1.5, 0)".into(),
+    ));
+    let code = crate::app::script::starter("VehicleBody3D").to_string();
+    s.apply(Action::SetScript(car, code));
+    s.apply(Action::AddWheels(car));
+    assert_eq!(s.editor.selection(), Some(car));
+    assert!(crate::vehicle::rolls(s.editor.tree(), car));
+    frame(&ctx, &mut s);
+    let tree = s.editor.tree();
+    let wheels = tree.node(car).unwrap().children().to_vec();
+    assert_eq!(wheels.len(), 4);
+    let guides = crate::guides3d::guides(tree);
+    assert!(wheels.iter().all(|w| guides.iter().any(|g| g.node == *w)));
+
+    let mut game = tree.clone();
+    let floor = game
+        .add_child(game.root(), "Floor", "StaticBody3D")
+        .unwrap();
+    for (key, value) in [
+        ("size", "vec3(200, 1, 200)"),
+        ("position", "vec3(0, -0.5, 0)"),
+    ] {
+        let value = orbe_core::Variant::parse(value).unwrap();
+        game.set_property(floor, key, value).unwrap();
+    }
+    let input = orbe_project::default_input();
+    let mut game = orbe_runtime::Game::new(game, input);
+    let place = |g: &orbe_runtime::Game| match g.tree().property(car, "position") {
+        Some(orbe_core::Variant::Vec3(v)) => *v,
+        other => panic!("{other:?}"),
+    };
+    for _ in 0..180 {
+        game.update(1.0 / 60.0);
+    }
+    let rest = place(&game);
+    assert!(
+        rest.y > 0.4 && rest.y < 1.2 && rest.z.abs() < 0.05,
+        "{rest:?}"
+    );
+    let up = orbe_input::key_code("ArrowUp").unwrap();
+    game.handle(orbe_input::Event::Button {
+        input: orbe_input::Input::Key(up),
+        down: true,
+    });
+    for _ in 0..120 {
+        game.update(1.0 / 60.0);
+    }
+    assert!(game.failures().is_empty(), "{:?}", game.failures());
+    let driven = place(&game);
+    assert!(driven.z > 3.0 && driven.x.abs() < 0.2, "{driven:?}");
+    s.apply(Action::Undo);
+    assert!(!crate::vehicle::rolls(s.editor.tree(), car));
+}
+
+#[test]
 fn a_project_or_its_folder_opens_the_main_scene() {
     let folder = std::env::temp_dir().join(format!("orbe-main-scene-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();

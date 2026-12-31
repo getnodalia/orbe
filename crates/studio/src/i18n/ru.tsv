@@ -46,6 +46,7 @@ Add key	Добавить ключ
 Add node	Добавить узел
 Add property	Добавить свойство
 Add to group	Добавить в группу
+Add wheels	Добавить колёса
 Added {}	Добавлено: {}
 Adds light	Добавляет свет
 Air	Воздух
@@ -121,6 +122,7 @@ Block	Блок
 Blue	Синий
 Body A	Тело A
 Body B	Тело B
+Body roll	Крен
 Bone	Кость
 Border	Кромка
 Born from	Рождается из
@@ -143,6 +145,7 @@ Boundary	Граница
 Boundless ground	Бесконечная земля
 Box	Коробка
 Box (Local)	Коробка (локальная)
+Brake	Тормоз
 Braking	Торможение
 Braking over life	Торможение в течение жизни
 Bringing the player: {} %	Загрузка проигрывателя: {} %
@@ -244,6 +247,8 @@ Cut out	Вырезано
 Cylinder	Цилиндр
 Cylinder (Local)	Цилиндр (локальный)
 Damping	Демпфирование
+Damps going in	Гашение при сжатии
+Damps going out	Гашение при отбое
 Dark	Тёмная
 Darken corners	Затемнять углы
 Dead zone	Мёртвая зона
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Тяните, чтобы ри�
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Тяните, чтобы повернуть, с Shift — сдвинуть, с Ctrl — выбрать, колесо — масштаб
 Drags sideways	Перетаскивается по горизонтали
 Drags up and down	Перетаскивается вверх и вниз
+Driven	Ведущее
 Dual Paraboloid	Двойной параболоид
 Duplicate	Дублировать
 Dynamic	Динамический
@@ -304,6 +310,7 @@ End	Конец
 End to Begin	Конец к началу
 Ends slowly	Замедляется к концу
 Energy	Энергия
+Engine	Двигатель
 Enter is pressed in this field	Нажат Enter в этом поле
 Environment	Окружение
 Eraser (X)	Ластик (X)
@@ -398,6 +405,7 @@ Goes to…	Переходит в…
 Gravity	Гравитация
 Green	Зелёный
 Grid	Сетка
+Grip	Сцепление
 Grounded	На земле
 Group name	Имя группы
 Groups	Группы
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Кластер OmniLight3D
 On	Вкл.
 On Hover	При наведении
 On contact	При касании
+On its own	Отдельно
 On the floor	На земле
 On top	Поверх
 Once	Один раз
@@ -853,6 +862,8 @@ Starts slowly	Начинается медленно
 State	Состояние
 Static	Статичный
 Steepest	Самый крутой
+Steering	Рулевое управление
+Steers	Поворачивает
 Step into	Войти в функцию
 Step out	Выйти из функции
 Step over	Перешагнуть вызов
@@ -874,6 +885,7 @@ Subtract	Вычесть
 Subtraction	Вычитание
 Surface	Поверхность
 Surround	Окружение
+Suspension	Подвеска
 Swap the docks	Поменять панели местами
 Swells and fades	Растёт и затухает
 Swing	Качание
@@ -969,6 +981,7 @@ Trails	Следы
 Transform	Трансформация
 Translations	Переводы
 Transparency	Прозрачность
+Travel	Ход
 Trim Characters	Обрезать символы
 Trim Nothing	Не обрезать
 Trim Words	Обрезать слова
@@ -1000,6 +1013,7 @@ VCenter Wide	Широко по центру по вертикали
 Value	Значение
 Vanishes	Исчезает
 Variables	Переменные
+Vehicle	Транспортное средство
 Velocity	Скорость
 Version {}	Версия {}
 Vertical	Вертикально
@@ -1026,6 +1040,7 @@ Website	Сайт
 Weight centre	Центр масс
 What is in a cell	Что находится в ячейке
 What the game prints appears here	Здесь появляется то, что печатает игра
+Wheel	Колесо
 When Moved (Fast)	При перемещении (быстро)
 When Parent Visible	Когда родитель видим
 When Paused	Когда на паузе

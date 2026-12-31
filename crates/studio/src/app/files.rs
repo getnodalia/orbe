@@ -503,6 +503,17 @@ impl Studio {
         }
     }
 
+    /// Puts four wheels on the vehicle `body`, and leaves it picked.
+    pub(super) fn add_wheels(&mut self, body: Handle<Node>) {
+        let added = crate::vehicle::wheels(self.editor.tree(), body)
+            .map_err(Into::into)
+            .and_then(|set| self.editor.add_branches(body, &set));
+        self.editor.select(Some(body));
+        if let Err(e) = added {
+            self.status = Some((e.to_string(), true));
+        }
+    }
+
     /// Makes a scene that takes after `base` and opens it, unless that would lose unsaved work.
     pub(super) fn derive_scene(&mut self, base: &Path) {
         if self.editor.is_modified() {

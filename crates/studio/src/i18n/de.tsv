@@ -46,6 +46,7 @@ Add key	Schlüssel hinzufügen
 Add node	Knoten hinzufügen
 Add property	Eigenschaft hinzufügen
 Add to group	Zur Gruppe hinzufügen
+Add wheels	Räder hinzufügen
 Added {}	{} hinzugefügt
 Adds light	Fügt Licht hinzu
 Air	Luft
@@ -121,6 +122,7 @@ Block	Block
 Blue	Blau
 Body A	Körper A
 Body B	Körper B
+Body roll	Wankneigung
 Bone	Knochen
 Border	Rand
 Born from	Entsteht aus
@@ -143,6 +145,7 @@ Boundary	Grenze
 Boundless ground	Grenzenloser Boden
 Box	Quader
 Box (Local)	Quader (lokal)
+Brake	Bremse
 Braking	Bremsung
 Braking over life	Bremsung über die Lebensdauer
 Bringing the player: {} %	Player wird geholt: {} %
@@ -244,6 +247,8 @@ Cut out	Ausgeschnitten
 Cylinder	Zylinder
 Cylinder (Local)	Zylinder (lokal)
 Damping	Dämpfung
+Damps going in	Dämpfung einfedernd
+Damps going out	Dämpfung ausfedernd
 Dark	Dunkel
 Darken corners	Ecken abdunkeln
 Dead zone	Totzone
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Zum Malen ziehen, mit der rech
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Ziehen zum Drehen, Umschalt+Ziehen zum Verschieben, Strg+Ziehen zum Auswählen, Scrollen zum Zoomen
 Drags sideways	Zieht seitwärts
 Drags up and down	Zieht auf und ab
+Driven	Angetrieben
 Dual Paraboloid	Dualer Paraboloid
 Duplicate	Duplizieren
 Dynamic	Dynamisch
@@ -304,6 +310,7 @@ End	Ende
 End to Begin	Vom Ende zum Anfang
 Ends slowly	Endet langsam
 Energy	Energie
+Engine	Motor
 Enter is pressed in this field	Enter wird in diesem Feld gedrückt
 Environment	Umgebung
 Eraser (X)	Radierer (X)
@@ -398,6 +405,7 @@ Goes to…	Wechselt zu…
 Gravity	Schwerkraft
 Green	Grün
 Grid	Raster
+Grip	Haftung
 Grounded	Am Boden
 Group name	Gruppenname
 Groups	Gruppen
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D-Cluster
 On	An
 On Hover	Beim Überfahren
 On contact	Bei Berührung
+On its own	Für sich
 On the floor	Am Boden
 On top	Darüber
 Once	Einmal
@@ -853,6 +862,8 @@ Starts slowly	Beginnt langsam
 State	Zustand
 Static	Statisch
 Steepest	Steilste
+Steering	Lenkung
+Steers	Lenkt
 Step into	In die Funktion hinein
 Step out	Aus der Funktion heraus
 Step over	Aufruf überspringen
@@ -874,6 +885,7 @@ Subtract	Subtrahieren
 Subtraction	Subtraktion
 Surface	Oberfläche
 Surround	Umgeben
+Suspension	Federung
 Swap the docks	Bereiche tauschen
 Swells and fades	Wächst und verblasst
 Swing	Schwung
@@ -969,6 +981,7 @@ Trails	Spuren
 Transform	Transformation
 Translations	Übersetzungen
 Transparency	Transparenz
+Travel	Federweg
 Trim Characters	Zeichen abschneiden
 Trim Nothing	Nichts abschneiden
 Trim Words	Wörter abschneiden
@@ -1000,6 +1013,7 @@ VCenter Wide	Vertikal mittig breit
 Value	Wert
 Vanishes	Verschwindet
 Variables	Variablen
+Vehicle	Fahrzeug
 Velocity	Geschwindigkeit
 Version {}	Version {}
 Vertical	Vertikal
@@ -1026,6 +1040,7 @@ Website	Webseite
 Weight centre	Schwerpunkt
 What is in a cell	Was in einer Zelle ist
 What the game prints appears here	Was das Spiel ausgibt, erscheint hier
+Wheel	Rad
 When Moved (Fast)	Bei Bewegung (schnell)
 When Parent Visible	Wenn übergeordnet sichtbar
 When Paused	Bei Pause

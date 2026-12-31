@@ -46,6 +46,7 @@ Add key	გასაღების დამატება
 Add node	კვანძის დამატება
 Add property	თვისების დამატება
 Add to group	ჯგუფში დამატება
+Add wheels	თვლების დამატება
 Added {}	დამატებულია {}
 Adds light	სინათლის დამატება
 Air	ჰაერი
@@ -121,6 +122,7 @@ Block	ბლოკი
 Blue	ლურჯი
 Body A	სხეული A
 Body B	სხეული B
+Body roll	ძარის გადახრა
 Bone	ძვალი
 Border	კიდე
 Born from	იბადება აქედან
@@ -143,6 +145,7 @@ Boundary	საზღვარი
 Boundless ground	უსასრულო მიწა
 Box	ყუთი
 Box (Local)	ყუთი (ლოკალური)
+Brake	მუხრუჭი
 Braking	დამუხრუჭება
 Braking over life	დამუხრუჭება სიცოცხლის განმავლობაში
 Bringing the player: {} %	დამკვრელის მოტანა: {} %
@@ -244,6 +247,8 @@ Cut out	ამოჭრილი
 Cylinder	ცილინდრი
 Cylinder (Local)	ცილინდრი (ლოკალური)
 Damping	ჩაქრობა
+Damps going in	დემპფირება შეკუმშვისას
+Damps going out	დემპფირება გაშლისას
 Dark	მუქი
 Darken corners	კუთხეების ჩაბნელება
 Dead zone	მკვდარი ზონა
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	გადაათრიეთ
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	გადაათრიეთ მოსაბრუნებლად, Shift-ით გადასაწევად, Ctrl-ით ასარჩევად, გორგოლაჭი მასშტაბისთვის
 Drags sideways	იგლება გვერდულად
 Drags up and down	იგლება ზემოთ და ქვემოთ
+Driven	წამყვანი
 Dual Paraboloid	ორმაგი პარაბოლოიდი
 Duplicate	დუბლირება
 Dynamic	დინამიური
@@ -304,6 +310,7 @@ End	დასასრული
 End to Begin	დასასრულიდან დასაწყისამდე
 Ends slowly	ნელა სრულდება
 Energy	ენერგია
+Engine	ძრავა
 Enter is pressed in this field	ამ ველში Enter დაჭერილია
 Environment	გარემო
 Eraser (X)	საშლელი (X)
@@ -398,6 +405,7 @@ Goes to…	გადადის…
 Gravity	გრავიტაცია
 Green	მწვანე
 Grid	ბადე
+Grip	მოჭიდება
 Grounded	მიწაზე მდგარი
 Group name	ჯგუფის სახელი
 Groups	ჯგუფები
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D კლასტერი
 On	ჩართული
 On Hover	მაუსის მოტანისას
 On contact	შეხებისას
+On its own	ცალკე
 On the floor	მიწაზე
 On top	ზემოდან
 Once	ერთხელ
@@ -853,6 +862,8 @@ Starts slowly	ნელა იწყება
 State	მდგომარეობა
 Static	სტატიკური
 Steepest	ყველაზე ციცაბო
+Steering	საჭე
+Steers	უხვევს
 Step into	ფუნქციაში შესვლა
 Step out	ფუნქციიდან გამოსვლა
 Step over	გამოძახების გამოტოვება
@@ -874,6 +885,7 @@ Subtract	გამოკლება
 Subtraction	გამოკლება
 Surface	ზედაპირი
 Surround	გარშემო
+Suspension	საკიდარი
 Swap the docks	პანელების გაცვლა
 Swells and fades	იზრდება და ქრება
 Swing	ქანაობა
@@ -969,6 +981,7 @@ Trails	კვალი
 Transform	გარდაქმნა
 Translations	თარგმანები
 Transparency	გამჭვირვალობა
+Travel	სვლა
 Trim Characters	სიმბოლოებით მოკვეთა
 Trim Nothing	არაფრის მოკვეთა
 Trim Words	სიტყვებით მოკვეთა
@@ -1000,6 +1013,7 @@ VCenter Wide	ვერტიკალურად ცენტრში, გა�
 Value	მნიშვნელობა
 Vanishes	ქრება
 Variables	ცვლადები
+Vehicle	სატრანსპორტო საშუალება
 Velocity	სიჩქარე
 Version {}	ვერსია {}
 Vertical	ვერტიკალური
@@ -1026,6 +1040,7 @@ Website	ვებსაიტი
 Weight centre	სიმძიმის ცენტრი
 What is in a cell	რა არის უჯრაში
 What the game prints appears here	აქ გამოჩნდება თამაშის მიერ დაბეჭდილი
+Wheel	თვალი
 When Moved (Fast)	გადატანისას (სწრაფი)
 When Parent Visible	როცა მშობელი ჩანს
 When Paused	შეჩერებისას

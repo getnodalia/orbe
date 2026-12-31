@@ -510,11 +510,6 @@ fn a_car_rides_on_its_wheels_drives_and_steers() {
     let rest = vec_of(&g, car, "position");
     // Its box is half a unit under its middle: the springs keep it off the floor.
     assert!(rest.y > 0.8 && rest.y < 1.2, "{rest:?}");
-    eprintln!(
-        "REST {rest:?} {:?} {:?}",
-        vec_of(&g, car, "velocity"),
-        vec_of(&g, car, "rotation")
-    );
     assert!(vec_of(&g, car, "velocity").length() < 0.1);
     let hung = vec_of(&g, wheels[0], "position");
     assert!(hung.y < -0.3 && hung.x == -0.6, "{hung:?}");
@@ -541,6 +536,129 @@ fn a_car_rides_on_its_wheels_drives_and_steers() {
         .unwrap();
     go(&mut g, 180);
     assert!(vec_of(&g, car, "velocity").length() < 0.3, "it stops");
+}
+
+/// A cart of 40 units of mass that drives on its back wheels, at rest on the floor.
+fn cart(grip: f64) -> (Game, Handle<Node>, Vec<Handle<Node>>) {
+    let mut t = world();
+    floor(&mut t);
+    let mass = ("mass", Variant::Float(40.0));
+    let car = add(
+        &mut t,
+        "Car",
+        "VehicleBody3D",
+        &[("position", v(0.0, 1.0, 0.0)), mass],
+    );
+    let mut wheels = Vec::new();
+    for (i, (x, z)) in [(-0.6, 0.8), (0.6, 0.8), (-0.6, -0.8), (0.6, -0.8)]
+        .into_iter()
+        .enumerate()
+    {
+        let name = format!("Wheel{i}");
+        let w = t.add_child(car, &name, "VehicleWheel3D").unwrap();
+        for (key, value) in [
+            ("position", v(x, -0.3, z)),
+            ("suspension_stiffness", Variant::Float(60.0)),
+            ("damping_compression", Variant::Float(6.0)),
+            ("damping_relaxation", Variant::Float(7.0)),
+            ("wheel_friction_slip", Variant::Float(grip)),
+            ("use_as_traction", Variant::Bool(z < 0.0)),
+        ] {
+            t.set_property(w, key, value).unwrap();
+        }
+        wheels.push(w);
+    }
+    let mut g = run(t);
+    go(&mut g, 120);
+    (g, car, wheels)
+}
+
+fn ask(g: &mut Game, h: Handle<Node>, key: &str, value: f64) {
+    let value = Variant::Float(value);
+    g.tree_mut().set_property(h, key, value).unwrap();
+}
+
+fn told(g: &Game, h: Handle<Node>, key: &str) -> f64 {
+    match g.tree().property(h, key) {
+        Some(Variant::Float(v)) => *v,
+        Some(Variant::Bool(on)) => f64::from(u8::from(*on)),
+        other => panic!("{key}: {other:?}"),
+    }
+}
+
+#[test]
+fn wheels_roll_as_fast_as_the_ground_goes_by() {
+    let (mut g, car, wheels) = cart(10.5);
+    let still = vec_of(&g, wheels[0], "rotation").x;
+    go(&mut g, 60);
+    assert!((vec_of(&g, wheels[0], "rotation").x - still).abs() < 0.02);
+    ask(&mut g, car, "engine_force", 80.0);
+    go(&mut g, 120);
+    let speed = f64::from(vec_of(&g, car, "velocity").z);
+    assert!(speed > 2.0, "{speed}");
+    for w in &wheels {
+        assert_eq!(told(&g, *w, "on_ground"), 1.0);
+        assert_eq!(told(&g, *w, "skid"), 0.0);
+        let rolled = told(&g, *w, "rpm") / 60.0 * std::f64::consts::TAU * 0.5;
+        assert!((rolled - speed).abs() < speed * 0.05, "{rolled} {speed}");
+        let turn = vec_of(&g, *w, "rotation");
+        assert!(turn.x.abs() <= std::f32::consts::PI + 1.0e-4 && turn.y == 0.0);
+    }
+    // One step turns the front of the wheel down and its top ahead.
+    let before = vec_of(&g, wheels[0], "rotation").x;
+    go(&mut g, 1);
+    let by = (vec_of(&g, wheels[0], "rotation").x - before).rem_euclid(std::f32::consts::TAU);
+    assert!(by > 0.02 && by < 1.0, "{by}");
+}
+
+#[test]
+fn a_wheel_without_grip_spins_and_a_braked_one_locks() {
+    let (mut g, car, wheels) = cart(0.1);
+    ask(&mut g, car, "engine_force", 200.0);
+    go(&mut g, 60);
+    let speed = f64::from(vec_of(&g, car, "velocity").z);
+    let rim = |g: &Game, w| told(g, w, "rpm") / 60.0 * std::f64::consts::TAU * 0.5;
+    assert!(rim(&g, wheels[2]) > speed * 3.0, "the driven ones spin");
+    assert!(told(&g, wheels[2], "skid") > 0.5);
+    assert!((rim(&g, wheels[0]) - speed).abs() < 0.1 + speed * 0.1);
+
+    let (mut g, car, wheels) = cart(0.4);
+    g.tree_mut()
+        .set_property(car, "velocity", v(0.0, 0.0, 12.0))
+        .unwrap();
+    go(&mut g, 20);
+    assert!(told(&g, wheels[0], "rpm") > 150.0);
+    ask(&mut g, car, "brake", 40.0);
+    go(&mut g, 10);
+    assert!(vec_of(&g, car, "velocity").z > 4.0, "it still slides");
+    assert!(
+        told(&g, wheels[0], "rpm").abs() < 5.0,
+        "with its wheels locked"
+    );
+    assert!(told(&g, wheels[0], "skid") > 0.3);
+}
+
+#[test]
+fn a_wheel_in_the_air_keeps_its_spin_and_the_brake_stops_it() {
+    let (mut g, car, wheels) = cart(10.5);
+    g.tree_mut()
+        .set_property(car, "velocity", v(0.0, 0.0, 6.0))
+        .unwrap();
+    go(&mut g, 20);
+    g.tree_mut()
+        .set_property(car, "velocity", v(0.0, 12.0, 6.0))
+        .unwrap();
+    go(&mut g, 30);
+    assert_eq!(told(&g, wheels[0], "on_ground"), 0.0);
+    assert!(told(&g, wheels[0], "rpm") > 80.0);
+    ask(&mut g, car, "engine_force", 400.0);
+    go(&mut g, 20);
+    let (front, back) = (told(&g, wheels[0], "rpm"), told(&g, wheels[2], "rpm"));
+    assert!(back > front * 2.0 && back < 1200.0, "{front} {back}");
+    ask(&mut g, car, "engine_force", 0.0);
+    ask(&mut g, car, "brake", 5.0);
+    go(&mut g, 20);
+    assert_eq!(told(&g, wheels[2], "rpm"), 0.0);
 }
 
 #[test]

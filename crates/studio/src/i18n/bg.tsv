@@ -46,6 +46,7 @@ Add key	Добави ключ
 Add node	Добави възел
 Add property	Добави свойство
 Add to group	Добави към група
+Add wheels	Добавяне на колела
 Added {}	Добавено: {}
 Adds light	Добавя светлина
 Air	Въздух
@@ -121,6 +122,7 @@ Block	Блок
 Blue	Син
 Body A	Тяло A
 Body B	Тяло B
+Body roll	Накланяне
 Bone	Кост
 Border	Ръб
 Born from	Ражда се от
@@ -143,6 +145,7 @@ Boundary	Граница
 Boundless ground	Безкрайна земя
 Box	Кутия
 Box (Local)	Кутия (локално)
+Brake	Спирачка
 Braking	Спиране
 Braking over life	Спиране през живота
 Bringing the player: {} %	Изтегляне на плейъра: {} %
@@ -244,6 +247,8 @@ Cut out	Изрязано
 Cylinder	Цилиндър
 Cylinder (Local)	Цилиндър (локално)
 Damping	Демпфиране
+Damps going in	Гаси при свиване
+Damps going out	Гаси при отпускане
 Dark	Тъмен
 Darken corners	Затъмняване на ъглите
 Dead zone	Мъртва зона
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Влачене за рисув
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Влачи за завъртане, Shift + влачи за плъзгане, Ctrl + влачи за избор, превърти за мащаб
 Drags sideways	Влачене хоризонтално
 Drags up and down	Влачене нагоре и надолу
+Driven	Задвижва се
 Dual Paraboloid	Двоен параболоид
 Duplicate	Дублирай
 Dynamic	Динамичен
@@ -304,6 +310,7 @@ End	Край
 End to Begin	От края към началото
 Ends slowly	Завършва бавно
 Energy	Енергия
+Engine	Двигател
 Enter is pressed in this field	Натисни Enter в това поле
 Environment	Среда
 Eraser (X)	Гума (X)
@@ -398,6 +405,7 @@ Goes to…	Минава към…
 Gravity	Гравитация
 Green	Зелен
 Grid	Мрежа
+Grip	Сцепление
 Grounded	На земята
 Group name	Име на група
 Groups	Групи
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Клъстер на OmniLight3D
 On	Включено
 On Hover	При задържане с курсора
 On contact	При допир
+On its own	Самостоятелно
 On the floor	На земята
 On top	Отгоре
 Once	Веднъж
@@ -853,6 +862,8 @@ Starts slowly	Започва бавно
 State	Състояние
 Static	Статичен
 Steepest	Най-стръмен
+Steering	Управление
+Steers	Завива
 Step into	Влез във функцията
 Step out	Излез от функцията
 Step over	Прескочи извикването
@@ -874,6 +885,7 @@ Subtract	Изваждане
 Subtraction	Изваждане
 Surface	Повърхност
 Surround	Заобикаляне
+Suspension	Окачване
 Swap the docks	Размяна на панелите
 Swells and fades	Расте и затихва
 Swing	Люлеене
@@ -969,6 +981,7 @@ Trails	Следи
 Transform	Трансформация
 Translations	Преводи
 Transparency	Прозрачност
+Travel	Ход
 Trim Characters	Отрязване на знаците
 Trim Nothing	Без отрязване
 Trim Words	Отрязване на думите
@@ -1000,6 +1013,7 @@ VCenter Wide	Централно вертикално широко
 Value	Стойност
 Vanishes	Изчезва
 Variables	Променливи
+Vehicle	Превозно средство
 Velocity	Скорост
 Version {}	Версия {}
 Vertical	Вертикално
@@ -1026,6 +1040,7 @@ Website	Уебсайт
 Weight centre	Център на тежестта
 What is in a cell	Какво има в клетката
 What the game prints appears here	Тук се показва това, което играта извежда
+Wheel	Колело
 When Moved (Fast)	При преместване (бързо)
 When Parent Visible	Когато родителят е видим
 When Paused	При пауза

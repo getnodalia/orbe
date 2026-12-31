@@ -46,6 +46,7 @@ Add key	Lisää avain
 Add node	Lisää solmu
 Add property	Lisää ominaisuus
 Add to group	Lisää ryhmään
+Add wheels	Lisää pyörät
 Added {}	Lisätty: {}
 Adds light	Lisää valoa
 Air	Ilma
@@ -121,6 +122,7 @@ Block	Lohko
 Blue	Sininen
 Body A	Kappale A
 Body B	Kappale B
+Body roll	Kallistelu
 Bone	Luu
 Border	Reuna
 Born from	Syntyy
@@ -143,6 +145,7 @@ Boundary	Raja
 Boundless ground	Rajaton maa
 Box	Laatikko
 Box (Local)	Laatikko (paikallinen)
+Brake	Jarru
 Braking	Jarrutus
 Braking over life	Jarrutus eliniän aikana
 Bringing the player: {} %	Haetaan soitinta: {} %
@@ -244,6 +247,8 @@ Cut out	Leikattu
 Cylinder	Sylinteri
 Cylinder (Local)	Sylinteri (paikallinen)
 Damping	Vaimennus
+Damps going in	Vaimennus sisään
+Damps going out	Vaimennus ulos
 Dark	Tumma
 Darken corners	Tummenna kulmat
 Dead zone	Kuollut alue
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Maalaa vetämällä, käännä
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Käännä vetämällä, siirrä Shift+vedolla, valitse Ctrl+vedolla, zoomaa rullalla
 Drags sideways	Vetää sivusuunnassa
 Drags up and down	Vetää ylös ja alas
+Driven	Vetävä
 Dual Paraboloid	Kaksoisparaboloidi
 Duplicate	Monista
 Dynamic	Dynaaminen
@@ -304,6 +310,7 @@ End	Loppu
 End to Begin	Lopusta alkuun
 Ends slowly	Päättyy hitaasti
 Energy	Energia
+Engine	Moottori
 Enter is pressed in this field	Enter painettu tässä kentässä
 Environment	Ympäristö
 Eraser (X)	Pyyhekumi (X)
@@ -398,6 +405,7 @@ Goes to…	Siirtyy tilaan…
 Gravity	Painovoima
 Green	Vihreä
 Grid	Ruudukko
+Grip	Pito
 Grounded	Maassa
 Group name	Ryhmän nimi
 Groups	Ryhmät
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D-klusteri
 On	Päällä
 On Hover	Osoittaessa
 On contact	Kosketuksessa
+On its own	Itsenäisesti
 On the floor	Maassa
 On top	Päällä
 Once	Kerran
@@ -853,6 +862,8 @@ Starts slowly	Alkaa hitaasti
 State	Tila
 Static	Staattinen
 Steepest	Jyrkin
+Steering	Ohjaus
+Steers	Kääntyy
 Step into	Astu funktioon
 Step out	Poistu funktiosta
 Step over	Ohita kutsu
@@ -874,6 +885,7 @@ Subtract	Vähennä
 Subtraction	Vähennyslasku
 Surface	Pinta
 Surround	Ympäröi
+Suspension	Jousitus
 Swap the docks	Vaihda paneelit päittäin
 Swells and fades	Kasvaa ja häipyy
 Swing	Heilahdus
@@ -969,6 +981,7 @@ Trails	Jäljet
 Transform	Muunnos
 Translations	Käännökset
 Transparency	Läpinäkyvyys
+Travel	Liikevara
 Trim Characters	Katkaise merkit
 Trim Nothing	Älä katkaise
 Trim Words	Katkaise sanat
@@ -1000,6 +1013,7 @@ VCenter Wide	Keskitetty pystysuunnassa leveä
 Value	Arvo
 Vanishes	Katoaa
 Variables	Muuttujat
+Vehicle	Ajoneuvo
 Velocity	Nopeus
 Version {}	Versio {}
 Vertical	Pysty
@@ -1026,6 +1040,7 @@ Website	Verkkosivusto
 Weight centre	Painopiste
 What is in a cell	Mitä ruudussa on
 What the game prints appears here	Pelin tulostus näkyy tässä
+Wheel	Pyörä
 When Moved (Fast)	Liikkuessa (nopea)
 When Parent Visible	Kun vanhempi näkyy
 When Paused	Tauolla

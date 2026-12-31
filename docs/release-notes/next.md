@@ -28,6 +28,7 @@ Novedades para la próxima versión de Orbe.
 - **Reflejos y luz de toda la sala.** Un nodo `ReflectionProbe` mira a su alrededor: el metal refleja también lo que queda fuera de la imagen, y una pared roja tiñe de rojo lo que tiene cerca. Su caja se ajusta arrastrando en la vista.
 - **Luces que proyectan una imagen.** Un foco o una bombilla lanza la imagen que elijas en «Proyecta»: una vidriera, una linterna o la sombra de una reja.
 - **Telas y gelatinas.** Un nodo `SoftBody3D` cede como lo que es: una bandera que ondea con el viento, un mantel que cae sobre una mesa, una pelota blanda o una cama elástica que devuelve lo que le cae. Se elige por dónde se sujeta, cuánto se dobla y cuánta presión tiene.
+- **Coches listos para conducir.** En un `VehicleBody3D`, «Añadir ruedas» pone cuatro a su medida, y su primer guion ya lo conduce con las flechas o WASD. Las ruedas giran con el suelo, patinan si aceleras de más y se bloquean al frenar, y el guion puede saberlo para poner humo o un chirrido.
 - **Curvas con tiradores.** El tamaño, el giro y el frenado de las partículas a lo largo de su vida siguen curvas suaves: se doblan con dos tiradores, o se empieza por una hecha, como «Crece y se apaga», con el botón secundario.
 - **Curvas de movimiento.** El editor de animaciones enseña cómo cambia cada número con el tiempo: arrastra los puntos para mover un fotograma y los tiradores para que arranque, frene o rebote a tu gusto. Se abre con «Curvas».
 - **Humo y agua sin cortes.** Con «Contacto suave», las partículas y las superficies transparentes se desvanecen donde tocan el suelo o un objeto.
@@ -62,6 +63,7 @@ Novedades para la próxima versión de Orbe.
 - **Reflections and light of the whole room.** A `ReflectionProbe` node looks around itself: metal also reflects what is out of the picture, and a red wall tints what stands by it. Its box is fitted by dragging in the view.
 - **Lights that throw a picture.** A spotlight or a bulb throws the image chosen in “Projects”: a stained glass window, a torch or the shadow of a grille.
 - **Cloth and jelly.** A `SoftBody3D` node gives way as the real thing does: a flag in the wind, a tablecloth that falls over a table, a soft ball or a trampoline that throws back what lands on it. You choose what holds it, how it folds and how full it is.
+- **Cars ready to drive.** On a `VehicleBody3D`, Add wheels puts four made to its size, and its first script already drives it with the arrows or WASD. Wheels roll with the ground, spin when you push too hard and lock when you brake, and a script can tell, to add smoke or a screech.
 - **Curves with handles.** The size, the spin and the braking of particles over their life follow smooth curves: two handles bend them, or the secondary button starts from a ready one, such as "Swells and fades".
 - **Motion curves.** The animation editor shows how each number changes over time: drag the points to move a key and the handles to make it start, brake or bounce as you like. It opens with Curves.
 - **Smoke and water without hard cuts.** With Soft contact, particles and see-through surfaces fade where they touch the ground or an object.

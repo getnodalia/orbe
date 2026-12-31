@@ -46,6 +46,7 @@ Add key	Aggiungi chiave
 Add node	Aggiungi nodo
 Add property	Aggiungi proprietà
 Add to group	Aggiungi al gruppo
+Add wheels	Aggiungi ruote
 Added {}	{} aggiunto
 Adds light	Aggiunge luce
 Air	Aria
@@ -121,6 +122,7 @@ Block	Blocco
 Blue	Blu
 Body A	Corpo A
 Body B	Corpo B
+Body roll	Rollio
 Bone	Osso
 Border	Contorno
 Born from	Nasce da
@@ -143,6 +145,7 @@ Boundary	Confine
 Boundless ground	Terreno senza confini
 Box	Scatola
 Box (Local)	Scatola (locale)
+Brake	Freno
 Braking	Frenata
 Braking over life	Frenata durante la vita
 Bringing the player: {} %	Recupero del lettore: {} %
@@ -244,6 +247,8 @@ Cut out	Ritagliato
 Cylinder	Cilindro
 Cylinder (Local)	Cilindro (locale)
 Damping	Smorzamento
+Damps going in	Smorza in compressione
+Damps going out	Smorza in estensione
 Dark	Scuro
 Darken corners	Scurisci gli angoli
 Dead zone	Zona morta
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Trascina per dipingere, con il
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Trascina per ruotare, Maiusc+trascina per spostare, Ctrl+trascina per scegliere, rotella per ingrandire
 Drags sideways	Trascina lateralmente
 Drags up and down	Trascina su e giù
+Driven	Motrice
 Dual Paraboloid	Paraboloide doppio
 Duplicate	Duplica
 Dynamic	Dinamico
@@ -304,6 +310,7 @@ End	Fine
 End to Begin	Dalla fine all'inizio
 Ends slowly	Termina lentamente
 Energy	Energia
+Engine	Motore
 Enter is pressed in this field	Invio premuto in questo campo
 Environment	Ambiente
 Eraser (X)	Gomma (X)
@@ -398,6 +405,7 @@ Goes to…	Passa a…
 Gravity	Gravità
 Green	Verde
 Grid	Griglia
+Grip	Aderenza
 Grounded	A terra
 Group name	Nome del gruppo
 Groups	Gruppi
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Attivo
 On Hover	Al passaggio del mouse
 On contact	Al contatto
+On its own	Per conto suo
 On the floor	A terra
 On top	Sopra
 Once	Una volta
@@ -853,6 +862,8 @@ Starts slowly	Inizia lentamente
 State	Stato
 Static	Statico
 Steepest	Più ripido
+Steering	Sterzo
+Steers	Sterza
 Step into	Entra nella funzione
 Step out	Esci dalla funzione
 Step over	Salta la chiamata
@@ -874,6 +885,7 @@ Subtract	Sottrai
 Subtraction	Sottrazione
 Surface	Superficie
 Surround	Surround
+Suspension	Sospensione
 Swap the docks	Scambia i pannelli
 Swells and fades	Cresce e svanisce
 Swing	Oscillazione
@@ -969,6 +981,7 @@ Trails	Scie
 Transform	Trasformazione
 Translations	Traduzioni
 Transparency	Trasparenza
+Travel	Escursione
 Trim Characters	Taglia caratteri
 Trim Nothing	Non tagliare
 Trim Words	Taglia parole
@@ -1000,6 +1013,7 @@ VCenter Wide	Centro verticale largo
 Value	Valore
 Vanishes	Scompare
 Variables	Variabili
+Vehicle	Veicolo
 Velocity	Velocità
 Version {}	Versione {}
 Vertical	Verticale
@@ -1026,6 +1040,7 @@ Website	Sito web
 Weight centre	Centro di massa
 What is in a cell	Che cosa c’è in una cella
 What the game prints appears here	Qui appare ciò che il gioco stampa
+Wheel	Ruota
 When Moved (Fast)	Quando spostato (veloce)
 When Parent Visible	Quando il genitore è visibile
 When Paused	Quando in pausa

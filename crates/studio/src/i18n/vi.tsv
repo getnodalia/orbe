@@ -46,6 +46,7 @@ Add key	Thêm khóa
 Add node	Thêm nút
 Add property	Thêm thuộc tính
 Add to group	Thêm vào nhóm
+Add wheels	Thêm bánh xe
 Added {}	Đã thêm {}
 Adds light	Thêm ánh sáng
 Air	Không khí
@@ -121,6 +122,7 @@ Block	Khối
 Blue	Xanh dương
 Body A	Vật thể A
 Body B	Vật thể B
+Body roll	Độ nghiêng thân
 Bone	Xương
 Border	Viền
 Born from	Sinh ra từ
@@ -143,6 +145,7 @@ Boundary	Ranh giới
 Boundless ground	Mặt đất vô hạn
 Box	Hộp
 Box (Local)	Hộp (Cục bộ)
+Brake	Phanh
 Braking	Hãm
 Braking over life	Hãm theo vòng đời
 Bringing the player: {} %	Đang lấy trình phát: {} %
@@ -244,6 +247,8 @@ Cut out	Cắt rời
 Cylinder	Hình trụ
 Cylinder (Local)	Hình trụ (Cục bộ)
 Damping	Giảm chấn
+Damps going in	Giảm chấn khi nén
+Damps going out	Giảm chấn khi giãn
 Dark	Tối
 Darken corners	Làm tối các góc
 Dead zone	Vùng chết
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Kéo để tô, kéo chuột p
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Kéo để xoay, Shift+kéo để trượt, Ctrl+kéo để chọn, cuộn để thu phóng
 Drags sideways	Kéo sang ngang
 Drags up and down	Kéo lên và xuống
+Driven	Dẫn động
 Dual Paraboloid	Paraboloid kép
 Duplicate	Nhân bản
 Dynamic	Động
@@ -304,6 +310,7 @@ End	Kết thúc
 End to Begin	Từ cuối đến đầu
 Ends slowly	Kết thúc chậm
 Energy	Năng lượng
+Engine	Động cơ
 Enter is pressed in this field	Nhấn Enter trong trường này
 Environment	Môi trường
 Eraser (X)	Tẩy (X)
@@ -398,6 +405,7 @@ Goes to…	Chuyển sang…
 Gravity	Trọng lực
 Green	Xanh lá
 Grid	Lưới
+Grip	Độ bám
 Grounded	Trên mặt đất
 Group name	Tên nhóm
 Groups	Nhóm
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Cụm OmniLight3D
 On	Bật
 On Hover	Khi rê chuột
 On contact	Khi chạm
+On its own	Riêng lẻ
 On the floor	Trên mặt đất
 On top	Phủ lên
 Once	Một lần
@@ -853,6 +862,8 @@ Starts slowly	Bắt đầu chậm
 State	Trạng thái
 Static	Tĩnh
 Steepest	Dốc nhất
+Steering	Đánh lái
+Steers	Bẻ lái
 Step into	Vào trong hàm
 Step out	Ra khỏi hàm
 Step over	Bước qua lời gọi
@@ -874,6 +885,7 @@ Subtract	Trừ
 Subtraction	Phép trừ
 Surface	Bề mặt
 Surround	Xung quanh
+Suspension	Hệ thống treo
 Swap the docks	Đổi chỗ hai bảng
 Swells and fades	Lớn dần rồi mờ dần
 Swing	Đung đưa
@@ -969,6 +981,7 @@ Trails	Vệt
 Transform	Biến đổi
 Translations	Bản dịch
 Transparency	Độ trong suốt
+Travel	Hành trình
 Trim Characters	Cắt bớt ký tự
 Trim Nothing	Không cắt
 Trim Words	Cắt bớt từ
@@ -1000,6 +1013,7 @@ VCenter Wide	Giữa dọc, rộng
 Value	Giá trị
 Vanishes	Biến mất
 Variables	Biến
+Vehicle	Xe
 Velocity	Vận tốc
 Version {}	Phiên bản {}
 Vertical	Dọc
@@ -1026,6 +1040,7 @@ Website	Trang web
 Weight centre	Trọng tâm
 What is in a cell	Có gì trong một ô
 What the game prints appears here	Nội dung trò chơi in ra hiển thị ở đây
+Wheel	Bánh xe
 When Moved (Fast)	Khi di chuyển (Nhanh)
 When Parent Visible	Khi cha hiển thị
 When Paused	Khi tạm dừng

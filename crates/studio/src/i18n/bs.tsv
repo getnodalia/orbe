@@ -46,6 +46,7 @@ Add key	Dodaj ključ
 Add node	Dodaj čvor
 Add property	Dodaj svojstvo
 Add to group	Dodaj u grupu
+Add wheels	Dodaj točkove
 Added {}	Dodano: {}
 Adds light	Dodaje svjetlo
 Air	Zrak
@@ -121,6 +122,7 @@ Block	Blok
 Blue	Plava
 Body A	Tijelo A
 Body B	Tijelo B
+Body roll	Naginjanje
 Bone	Kost
 Border	Rub
 Born from	Nastaje iz
@@ -143,6 +145,7 @@ Boundary	Granica
 Boundless ground	Beskonačno tlo
 Box	Kutija
 Box (Local)	Kutija (lokalno)
+Brake	Kočnica
 Braking	Kočenje
 Braking over life	Kočenje tokom života
 Bringing the player: {} %	Preuzimanje plejera: {} %
@@ -244,6 +247,8 @@ Cut out	Izrezano
 Cylinder	Cilindar
 Cylinder (Local)	Cilindar (lokalno)
 Damping	Prigušenje
+Damps going in	Prigušenje pri sabijanju
+Damps going out	Prigušenje pri širenju
 Dark	Tamno
 Darken corners	Zatamni uglove
 Dead zone	Mrtva zona
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Povuci za crtanje, desnim dugm
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Prevuci za okretanje, Shift + prevuci za pomicanje, Ctrl + prevuci za odabir, točkić za zumiranje
 Drags sideways	Prevlači se u stranu
 Drags up and down	Prevlači se gore i dolje
+Driven	Pogonski
 Dual Paraboloid	Dvostruki paraboloid
 Duplicate	Dupliraj
 Dynamic	Dinamično
@@ -304,6 +310,7 @@ End	Kraj
 End to Begin	Od kraja do početka
 Ends slowly	Završava sporo
 Energy	Energija
+Engine	Motor
 Enter is pressed in this field	Pritisnuto je Enter u ovom polju
 Environment	Okruženje
 Eraser (X)	Gumica (X)
@@ -398,6 +405,7 @@ Goes to…	Prelazi u…
 Gravity	Gravitacija
 Green	Zelena
 Grid	Mreža
+Grip	Prianjanje
 Grounded	Na tlu
 Group name	Naziv grupe
 Groups	Grupe
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Klaster za OmniLight3D
 On	Uključeno
 On Hover	Pri lebdenju
 On contact	Pri dodiru
+On its own	Zasebno
 On the floor	Na tlu
 On top	Preko
 Once	Jednom
@@ -853,6 +862,8 @@ Starts slowly	Počinje sporo
 State	Stanje
 Static	Statično
 Steepest	Najstrmije
+Steering	Upravljanje
+Steers	Skreće
 Step into	Uđi u funkciju
 Step out	Izađi iz funkcije
 Step over	Preskoči poziv
@@ -874,6 +885,7 @@ Subtract	Oduzmi
 Subtraction	Oduzimanje
 Surface	Površina
 Surround	Okruži
+Suspension	Ovjes
 Swap the docks	Zamijeni panele
 Swells and fades	Raste pa nestaje
 Swing	Njihanje
@@ -969,6 +981,7 @@ Trails	Tragovi
 Transform	Transformacija
 Translations	Prijevodi
 Transparency	Prozirnost
+Travel	Hod
 Trim Characters	Skrati znakove
 Trim Nothing	Ne skraćuj
 Trim Words	Skrati riječi
@@ -1000,6 +1013,7 @@ VCenter Wide	Centrirano vertikalno široko
 Value	Vrijednost
 Vanishes	Nestaje
 Variables	Varijable
+Vehicle	Vozilo
 Velocity	Brzina
 Version {}	Verzija {}
 Vertical	Vertikalno
@@ -1026,6 +1040,7 @@ Website	Web-sajt
 Weight centre	Težište
 What is in a cell	Šta je u ćeliji
 What the game prints appears here	Ovdje se prikazuje ono što igra ispisuje
+Wheel	Točak
 When Moved (Fast)	Pri pomjeranju (brzo)
 When Parent Visible	Kad je roditelj vidljiv
 When Paused	Pri pauzi

@@ -46,6 +46,7 @@ Add key	Lägg till nyckel
 Add node	Lägg till nod
 Add property	Lägg till egenskap
 Add to group	Lägg till i grupp
+Add wheels	Lägg till hjul
 Added {}	Lade till {}
 Adds light	Lägger till ljus
 Air	Luft
@@ -121,6 +122,7 @@ Block	Block
 Blue	Blå
 Body A	Kropp A
 Body B	Kropp B
+Body roll	Krängning
 Bone	Ben
 Border	Kant
 Born from	Föds ur
@@ -143,6 +145,7 @@ Boundary	Gräns
 Boundless ground	Obegränsad mark
 Box	Låda
 Box (Local)	Låda (lokal)
+Brake	Broms
 Braking	Bromsning
 Braking over life	Bromsning under livet
 Bringing the player: {} %	Hämtar spelaren: {} %
@@ -244,6 +247,8 @@ Cut out	Utklippt
 Cylinder	Cylinder
 Cylinder (Local)	Cylinder (lokal)
 Damping	Dämpning
+Damps going in	Dämpning in
+Damps going out	Dämpning ut
 Dark	Mörk
 Darken corners	Gör hörn mörkare
 Dead zone	Dödzon
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Dra för att måla, högerdra 
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Dra för att vrida, Skift-dra för att flytta, Ctrl-dra för att välja, rulla för att zooma
 Drags sideways	Dras åt sidan
 Drags up and down	Dras upp och ner
+Driven	Drivande
 Dual Paraboloid	Dubbel paraboloid
 Duplicate	Duplicera
 Dynamic	Dynamisk
@@ -304,6 +310,7 @@ End	Slut
 End to Begin	Slut till början
 Ends slowly	Slutar långsamt
 Energy	Energi
+Engine	Motor
 Enter is pressed in this field	Enter trycks i detta fält
 Environment	Miljö
 Eraser (X)	Suddgummi (X)
@@ -398,6 +405,7 @@ Goes to…	Går till…
 Gravity	Gravitation
 Green	Grön
 Grid	Rutnät
+Grip	Väggrepp
 Grounded	På marken
 Group name	Gruppnamn
 Groups	Grupper
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D-kluster
 On	På
 On Hover	Vid hovring
 On contact	Vid kontakt
+On its own	För sig
 On the floor	På marken
 On top	Ovanpå
 Once	En gång
@@ -853,6 +862,8 @@ Starts slowly	Startar långsamt
 State	Tillstånd
 Static	Statisk
 Steepest	Brantast
+Steering	Styrning
+Steers	Svänger
 Step into	Gå in i funktionen
 Step out	Gå ut ur funktionen
 Step over	Hoppa över anropet
@@ -874,6 +885,7 @@ Subtract	Subtrahera
 Subtraction	Subtraktion
 Surface	Yta
 Surround	Omgivning
+Suspension	Fjädring
 Swap the docks	Byt plats på panelerna
 Swells and fades	Växer och tonar ut
 Swing	Gunga
@@ -969,6 +981,7 @@ Trails	Spår
 Transform	Transformera
 Translations	Översättningar
 Transparency	Genomskinlighet
+Travel	Slaglängd
 Trim Characters	Trimma tecken
 Trim Nothing	Trimma inget
 Trim Words	Trimma ord
@@ -1000,6 +1013,7 @@ VCenter Wide	Mitten vertikalt, bred
 Value	Värde
 Vanishes	Försvinner
 Variables	Variabler
+Vehicle	Fordon
 Velocity	Hastighet
 Version {}	Version {}
 Vertical	Vertikal
@@ -1026,6 +1040,7 @@ Website	Webbplats
 Weight centre	Tyngdpunkt
 What is in a cell	Vad som finns i en cell
 What the game prints appears here	Det spelet skriver ut visas här
+Wheel	Hjul
 When Moved (Fast)	Vid flyttning (snabb)
 When Parent Visible	När föräldern är synlig
 When Paused	När pausad

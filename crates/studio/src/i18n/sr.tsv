@@ -46,6 +46,7 @@ Add key	Додај кључ
 Add node	Додај чвор
 Add property	Додај својство
 Add to group	Додај у групу
+Add wheels	Додај точкове
 Added {}	Додато: {}
 Adds light	Додаје светлост
 Air	Ваздух
@@ -121,6 +122,7 @@ Block	Блок
 Blue	Плава
 Body A	Тело A
 Body B	Тело B
+Body roll	Нагињање
 Bone	Кост
 Border	Ивица
 Born from	Настаје из
@@ -143,6 +145,7 @@ Boundary	Граница
 Boundless ground	Бескрајно тло
 Box	Кутија
 Box (Local)	Кутија (локално)
+Brake	Кочница
 Braking	Кочење
 Braking over life	Кочење током живота
 Bringing the player: {} %	Преузимање плејера: {} %
@@ -244,6 +247,8 @@ Cut out	Исечено
 Cylinder	Ваљак
 Cylinder (Local)	Ваљак (локално)
 Damping	Пригушење
+Damps going in	Пригушење при сабијању
+Damps going out	Пригушење при ширењу
 Dark	Тамно
 Darken corners	Затамни углове
 Dead zone	Мртва зона
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Превуци за цртањ
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Превуци за окретање, Shift + превуци за померање, Ctrl + превуци за избор, точкић за зумирање
 Drags sideways	Вуче се бочно
 Drags up and down	Вуче се горе и доле
+Driven	Погонски
 Dual Paraboloid	Дуални параболоид
 Duplicate	Дупликат
 Dynamic	Динамички
@@ -304,6 +310,7 @@ End	Крај
 End to Begin	Крај до почетка
 Ends slowly	Завршава се споро
 Energy	Енергија
+Engine	Мотор
 Enter is pressed in this field	Притиснут је Enter у овом пољу
 Environment	Окружење
 Eraser (X)	Гумица (X)
@@ -398,6 +405,7 @@ Goes to…	Прелази у…
 Gravity	Гравитација
 Green	Зелена
 Grid	Мрежа
+Grip	Пријањање
 Grounded	На поду
 Group name	Назив групе
 Groups	Групе
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Кластер OmniLight3D
 On	Укључено
 On Hover	При преласку мишем
 On contact	При додиру
+On its own	Засебно
 On the floor	На тлу
 On top	Преко
 Once	Једном
@@ -853,6 +862,8 @@ Starts slowly	Почиње споро
 State	Стање
 Static	Статично
 Steepest	Најстрмије
+Steering	Управљање
+Steers	Скреће
 Step into	Уђи у функцију
 Step out	Изађи из функције
 Step over	Прескочи позив
@@ -874,6 +885,7 @@ Subtract	Одузми
 Subtraction	Одузимање
 Surface	Површина
 Surround	Окружење
+Suspension	Вешање
 Swap the docks	Замени панеле
 Swells and fades	Расте па нестаје
 Swing	Љуљање
@@ -969,6 +981,7 @@ Trails	Трагови
 Transform	Трансформација
 Translations	Преводи
 Transparency	Провидност
+Travel	Ход
 Trim Characters	Скрати знакове
 Trim Nothing	Ништа не скраћуј
 Trim Words	Скрати речи
@@ -1000,6 +1013,7 @@ VCenter Wide	Централно усправно, широко
 Value	Вредност
 Vanishes	Нестаје
 Variables	Променљиве
+Vehicle	Возило
 Velocity	Брзина
 Version {}	Верзија {}
 Vertical	Усправно
@@ -1026,6 +1040,7 @@ Website	Веб-сајт
 Weight centre	Тежиште
 What is in a cell	Шта је у ћелији
 What the game prints appears here	Овде се приказује оно што игра исписује
+Wheel	Точак
 When Moved (Fast)	При померању (брзо)
 When Parent Visible	Када је родитељ видљив
 When Paused	Када је паузирано

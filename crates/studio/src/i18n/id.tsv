@@ -46,6 +46,7 @@ Add key	Tambah kunci
 Add node	Tambah node
 Add property	Tambah properti
 Add to group	Tambah ke grup
+Add wheels	Tambahkan roda
 Added {}	{} ditambahkan
 Adds light	Menambah cahaya
 Air	Udara
@@ -121,6 +122,7 @@ Block	Blok
 Blue	Biru
 Body A	Benda A
 Body B	Benda B
+Body roll	Kemiringan bodi
 Bone	Tulang
 Border	Tepi
 Born from	Lahir dari
@@ -143,6 +145,7 @@ Boundary	Batas
 Boundless ground	Tanah tanpa batas
 Box	Kotak
 Box (Local)	Kotak (Lokal)
+Brake	Rem
 Braking	Pengereman
 Braking over life	Pengereman sepanjang umur
 Bringing the player: {} %	Mengambil pemutar: {} %
@@ -244,6 +247,8 @@ Cut out	Terpotong
 Cylinder	Silinder
 Cylinder (Local)	Silinder (Lokal)
 Damping	Redaman
+Damps going in	Redaman saat menekan
+Damps going out	Redaman saat melepas
 Dark	Gelap
 Darken corners	Gelapkan sudut
 Dead zone	Zona mati
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Seret untuk melukis, seret den
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Seret untuk memutar, Shift+seret untuk menggeser, Ctrl+seret untuk memilih, gulir untuk zoom
 Drags sideways	Diseret ke samping
 Drags up and down	Diseret naik dan turun
+Driven	Digerakkan mesin
 Dual Paraboloid	Paraboloid Ganda
 Duplicate	Duplikat
 Dynamic	Dinamis
@@ -304,6 +310,7 @@ End	Akhir
 End to Begin	Akhir ke awal
 Ends slowly	Berakhir perlahan
 Energy	Energi
+Engine	Mesin
 Enter is pressed in this field	Enter ditekan di kolom ini
 Environment	Lingkungan
 Eraser (X)	Penghapus (X)
@@ -398,6 +405,7 @@ Goes to…	Pindah ke…
 Gravity	Gravitasi
 Green	Hijau
 Grid	Kisi
+Grip	Cengkeraman
 Grounded	Menapak
 Group name	Nama grup
 Groups	Grup
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Kluster OmniLight3D
 On	Nyala
 On Hover	Saat disorot
 On contact	Saat bersentuhan
+On its own	Tersendiri
 On the floor	Di tanah
 On top	Di atasnya
 Once	Sekali
@@ -853,6 +862,8 @@ Starts slowly	Mulai perlahan
 State	Status
 Static	Statis
 Steepest	Paling curam
+Steering	Kemudi
+Steers	Membelok
 Step into	Masuk ke fungsi
 Step out	Keluar dari fungsi
 Step over	Lewati pemanggilan
@@ -874,6 +885,7 @@ Subtract	Kurangi
 Subtraction	Pengurangan
 Surface	Permukaan
 Surround	Surround
+Suspension	Suspensi
 Swap the docks	Tukar panel
 Swells and fades	Membesar lalu memudar
 Swing	Ayun
@@ -969,6 +981,7 @@ Trails	Jejak
 Transform	Transformasi
 Translations	Terjemahan
 Transparency	Transparansi
+Travel	Jarak gerak
 Trim Characters	Potong karakter
 Trim Nothing	Jangan potong
 Trim Words	Potong kata
@@ -1000,6 +1013,7 @@ VCenter Wide	Tengah vertikal lebar
 Value	Nilai
 Vanishes	Menghilang
 Variables	Variabel
+Vehicle	Kendaraan
 Velocity	Kecepatan
 Version {}	Versi {}
 Vertical	Vertikal
@@ -1026,6 +1040,7 @@ Website	Situs web
 Weight centre	Pusat massa
 What is in a cell	Isi sebuah sel
 What the game prints appears here	Yang dicetak game muncul di sini
+Wheel	Roda
 When Moved (Fast)	Saat dipindahkan (Cepat)
 When Parent Visible	Saat induk terlihat
 When Paused	Saat dijeda

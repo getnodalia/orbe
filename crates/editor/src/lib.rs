@@ -854,21 +854,32 @@ impl Editor {
         let Some(root) = clip.node(clip.root()).filter(|n| n.name() == CLIPBOARD) else {
             return Ok(false);
         };
-        let held = root.children().to_vec();
-        if held.is_empty() {
+        if root.children().is_empty() {
             return Ok(false);
         }
+        self.add_branches(parent, &clip)?;
+        Ok(true)
+    }
+
+    /// Puts what hangs from the root of `clip` inside `parent`, as one step, and picks it.
+    pub fn add_branches(
+        &mut self,
+        parent: Handle<Node>,
+        clip: &SceneTree,
+    ) -> Result<(), EditError> {
+        let root = clip.node(clip.root()).ok_or(SceneError::UnknownNode)?;
+        let held = root.children().to_vec();
         let mut copies = Vec::new();
         self.edit(Last::Other, |t| {
             for &node in &held {
                 let base = clip.node(node).map(Node::name).unwrap_or_default();
                 let name = free_name(t, parent, base);
-                copies.push(copy_subtree(&clip, node, t, parent, &name)?);
+                copies.push(copy_subtree(clip, node, t, parent, &name)?);
             }
             Ok(())
         })?;
         self.select_all_of(&copies);
-        Ok(true)
+        Ok(())
     }
 
     /// Replaces the scene with one read from `.orb` text. History starts over.

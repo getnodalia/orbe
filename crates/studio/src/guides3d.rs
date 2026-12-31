@@ -224,6 +224,12 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
                 lines: way(tree, h),
                 active: true,
             }
+        } else if kind == crate::vehicle::WHEEL {
+            let parent = node.parent().and_then(|p| tree.node(p)).map(Node::kind);
+            Looks::Lines {
+                lines: crate::vehicle::lines(tree, h),
+                active: parent == Some(crate::vehicle::BODY),
+            }
         } else if matches!(kind, "RayCast3D" | "ShapeCast3D") {
             let world = world_transform(tree, h);
             let target = vector(tree, h, "target_position").unwrap_or(-Vec3::Y);

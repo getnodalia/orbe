@@ -46,6 +46,7 @@ Add key	キーを追加
 Add node	ノードを追加
 Add property	プロパティを追加
 Add to group	グループに追加
+Add wheels	車輪を追加
 Added {}	{}を追加しました
 Adds light	光を加える
 Air	空気
@@ -121,6 +122,7 @@ Block	ブロック
 Blue	青
 Body A	物体A
 Body B	物体B
+Body roll	車体の傾き
 Bone	ボーン
 Border	ふち
 Born from	生まれる元
@@ -143,6 +145,7 @@ Boundary	境界
 Boundless ground	無限の地面
 Box	ボックス
 Box (Local)	ボックス（ローカル）
+Brake	ブレーキ
 Braking	減速
 Braking over life	寿命中の減速
 Bringing the player: {} %	プレーヤーを取得中: {} %
@@ -244,6 +247,8 @@ Cut out	切り抜き
 Cylinder	円柱
 Cylinder (Local)	円柱（ローカル）
 Damping	減衰
+Damps going in	縮むときの減衰
+Damps going out	伸びるときの減衰
 Dark	ダーク
 Darken corners	隅を暗くする
 Dead zone	デッドゾーン
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	ドラッグで塗る、右ド
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	ドラッグで回転、Shift+ドラッグで移動、Ctrl+ドラッグで選択、スクロールで拡大縮小
 Drags sideways	横方向にドラッグ
 Drags up and down	上下にドラッグ
+Driven	駆動輪
 Dual Paraboloid	デュアル放物面
 Duplicate	複製
 Dynamic	動的
@@ -304,6 +310,7 @@ End	終了
 End to Begin	終点から始点
 Ends slowly	ゆっくり終わる
 Energy	エネルギー
+Engine	エンジン
 Enter is pressed in this field	このフィールドでEnterが押された
 Environment	環境
 Eraser (X)	消しゴム (X)
@@ -398,6 +405,7 @@ Goes to…	移る先…
 Gravity	重力
 Green	緑
 Grid	グリッド
+Grip	グリップ
 Grounded	接地
 Group name	グループ名
 Groups	グループ
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D クラスター
 On	オン
 On Hover	ホバー時
 On contact	接触時
+On its own	個別
 On the floor	地面の上
 On top	上に重ねる
 Once	一度
@@ -853,6 +862,8 @@ Starts slowly	ゆっくり開始
 State	状態
 Static	静的
 Steepest	最急
+Steering	ステアリング
+Steers	操舵輪
 Step into	関数に入る
 Step out	関数から出る
 Step over	呼び出しを飛ばす
@@ -874,6 +885,7 @@ Subtract	減算
 Subtraction	減算
 Surface	面
 Surround	サラウンド
+Suspension	サスペンション
 Swap the docks	パネルを入れ替える
 Swells and fades	膨らんで消える
 Swing	揺れ
@@ -969,6 +981,7 @@ Trails	軌跡
 Transform	変形
 Translations	翻訳
 Transparency	透明度
+Travel	ストローク
 Trim Characters	文字単位で省略
 Trim Nothing	省略しない
 Trim Words	単語単位で省略
@@ -1000,6 +1013,7 @@ VCenter Wide	垂直中央（幅いっぱい）
 Value	値
 Vanishes	消える
 Variables	変数
+Vehicle	乗り物
 Velocity	速度
 Version {}	バージョン {}
 Vertical	垂直
@@ -1026,6 +1040,7 @@ Website	ウェブサイト
 Weight centre	重心
 What is in a cell	セルの中身
 What the game prints appears here	ゲームの出力がここに表示されます
+Wheel	車輪
 When Moved (Fast)	移動時（高速）
 When Parent Visible	親が表示されているとき
 When Paused	一時停止時

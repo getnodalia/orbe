@@ -46,6 +46,7 @@ Add key	添加关键帧
 Add node	添加节点
 Add property	添加属性
 Add to group	添加到分组
+Add wheels	添加车轮
 Added {}	已添加 {}
 Adds light	增加光亮
 Air	空气
@@ -121,6 +122,7 @@ Block	块
 Blue	蓝色
 Body A	物体 A
 Body B	物体 B
+Body roll	车身侧倾
 Bone	骨骼
 Border	边缘
 Born from	产生自
@@ -143,6 +145,7 @@ Boundary	边界
 Boundless ground	无限地面
 Box	盒体
 Box (Local)	盒体（局部）
+Brake	刹车
 Braking	减速
 Braking over life	随生命减速
 Bringing the player: {} %	正在获取播放器：{} %
@@ -244,6 +247,8 @@ Cut out	裁切
 Cylinder	圆柱体
 Cylinder (Local)	圆柱体（局部）
 Damping	阻尼
+Damps going in	压缩阻尼
+Damps going out	回弹阻尼
 Dark	深色
 Darken corners	使角落变暗
 Dead zone	死区
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	拖动绘制，右键拖动旋
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	拖动以旋转，Shift + 拖动以平移，Ctrl + 拖动以选择，滚动以缩放
 Drags sideways	左右拖动
 Drags up and down	上下拖动
+Driven	驱动轮
 Dual Paraboloid	双抛物面
 Duplicate	复制
 Dynamic	动态
@@ -304,6 +310,7 @@ End	结束
 End to Begin	从结束到开始
 Ends slowly	缓慢结束
 Energy	能量
+Engine	引擎
 Enter is pressed in this field	在此字段中按下了 Enter
 Environment	环境
 Eraser (X)	橡皮擦 (X)
@@ -398,6 +405,7 @@ Goes to…	转到…
 Gravity	重力
 Green	绿色
 Grid	网格
+Grip	抓地力
 Grounded	落地
 Group name	分组名称
 Groups	分组
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D 簇
 On	开
 On Hover	悬停时
 On contact	接触时
+On its own	单独设置
 On the floor	在地面上
 On top	叠加在上
 Once	一次
@@ -853,6 +862,8 @@ Starts slowly	缓慢开始
 State	状态
 Static	静态
 Steepest	最陡
+Steering	转向
+Steers	转向轮
 Step into	进入函数
 Step out	跳出函数
 Step over	跳过调用
@@ -874,6 +885,7 @@ Subtract	减去
 Subtraction	减法
 Surface	表面
 Surround	环绕
+Suspension	悬挂
 Swap the docks	交换两侧面板
 Swells and fades	变大后淡出
 Swing	摆动
@@ -969,6 +981,7 @@ Trails	轨迹
 Transform	变换
 Translations	翻译
 Transparency	透明度
+Travel	行程
 Trim Characters	修剪字符
 Trim Nothing	不修剪
 Trim Words	修剪单词
@@ -1000,6 +1013,7 @@ VCenter Wide	垂直居中，宽
 Value	值
 Vanishes	消失
 Variables	变量
+Vehicle	车辆
 Velocity	速度
 Version {}	版本 {}
 Vertical	垂直
@@ -1026,6 +1040,7 @@ Website	网站
 Weight centre	重心
 What is in a cell	单元格中的内容
 What the game prints appears here	游戏输出的内容显示在这里
+Wheel	车轮
 When Moved (Fast)	移动时（快）
 When Parent Visible	父级可见时
 When Paused	暂停时

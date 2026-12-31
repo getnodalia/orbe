@@ -46,6 +46,7 @@ Add key	Sleutel toevoegen
 Add node	Node toevoegen
 Add property	Eigenschap toevoegen
 Add to group	Toevoegen aan groep
+Add wheels	Wielen toevoegen
 Added {}	{} toegevoegd
 Adds light	Voegt licht toe
 Air	Lucht
@@ -121,6 +122,7 @@ Block	Blok
 Blue	Blauw
 Body A	Lichaam A
 Body B	Lichaam B
+Body roll	Overhellen
 Bone	Bot
 Border	Rand
 Born from	Ontstaat uit
@@ -143,6 +145,7 @@ Boundary	Grens
 Boundless ground	Grenzeloze grond
 Box	Doos
 Box (Local)	Doos (lokaal)
+Brake	Rem
 Braking	Afremming
 Braking over life	Afremming tijdens het leven
 Bringing the player: {} %	Speler ophalen: {} %
@@ -244,6 +247,8 @@ Cut out	Uitgesneden
 Cylinder	Cilinder
 Cylinder (Local)	Cilinder (lokaal)
 Damping	Demping
+Damps going in	Demping bij indrukken
+Damps going out	Demping bij uitveren
 Dark	Donker
 Darken corners	Hoeken donkerder maken
 Dead zone	Dode zone
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Sleep om te schilderen, rechts
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Sleep om te draaien, Shift+slepen om te schuiven, Ctrl+slepen om te kiezen, scroll om te zoomen
 Drags sideways	Sleept zijwaarts
 Drags up and down	Sleept omhoog en omlaag
+Driven	Aangedreven
 Dual Paraboloid	Dubbele paraboloïde
 Duplicate	Dupliceren
 Dynamic	Dynamisch
@@ -304,6 +310,7 @@ End	Einde
 End to Begin	Einde tot begin
 Ends slowly	Eindigt langzaam
 Energy	Energie
+Engine	Motor
 Enter is pressed in this field	Enter is ingedrukt in dit veld
 Environment	Omgeving
 Eraser (X)	Gum (X)
@@ -398,6 +405,7 @@ Goes to…	Gaat naar…
 Gravity	Zwaartekracht
 Green	Groen
 Grid	Raster
+Grip	Grip
 Grounded	Op de grond
 Group name	Groepsnaam
 Groups	Groepen
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D-cluster
 On	Aan
 On Hover	Bij aanwijzen
 On contact	Bij contact
+On its own	Afzonderlijk
 On the floor	Op de grond
 On top	Eroverheen
 Once	Eenmaal
@@ -853,6 +862,8 @@ Starts slowly	Start langzaam
 State	Toestand
 Static	Statisch
 Steepest	Steilst
+Steering	Besturing
+Steers	Stuurt
 Step into	De functie in
 Step out	De functie uit
 Step over	Aanroep overslaan
@@ -874,6 +885,7 @@ Subtract	Aftrekken
 Subtraction	Aftrekking
 Surface	Oppervlak
 Surround	Surround
+Suspension	Vering
 Swap the docks	Panelen verwisselen
 Swells and fades	Groeit en vervaagt
 Swing	Zwaaien
@@ -969,6 +981,7 @@ Trails	Sporen
 Transform	Transformeren
 Translations	Vertalingen
 Transparency	Transparantie
+Travel	Veerweg
 Trim Characters	Tekens afkappen
 Trim Nothing	Niets afkappen
 Trim Words	Woorden afkappen
@@ -1000,6 +1013,7 @@ VCenter Wide	Midden breed verticaal
 Value	Waarde
 Vanishes	Verdwijnt
 Variables	Variabelen
+Vehicle	Voertuig
 Velocity	Snelheid
 Version {}	Versie {}
 Vertical	Verticaal
@@ -1026,6 +1040,7 @@ Website	Website
 Weight centre	Zwaartepunt
 What is in a cell	Wat er in een cel zit
 What the game prints appears here	Wat het spel afdrukt, verschijnt hier
+Wheel	Wiel
 When Moved (Fast)	Bij verplaatsing (snel)
 When Parent Visible	Wanneer ouder zichtbaar is
 When Paused	Bij pauze

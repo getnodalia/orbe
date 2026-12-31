@@ -17,6 +17,14 @@ pub(crate) const SCRIPT_KEY: &str = "script";
 pub(crate) const NEW_SCRIPT: &str =
     "# Runs once, when the game starts.\nfn _ready() {\n}\n\n# Runs every frame.\nfn _process(delta) {\n}\n";
 
+/// What the first script of a node of `kind` starts with.
+pub(crate) fn starter(kind: &str) -> &'static str {
+    match kind {
+        crate::vehicle::BODY => crate::vehicle::SCRIPT,
+        _ => NEW_SCRIPT,
+    }
+}
+
 /// Above this many bytes the code is drawn in one colour, to keep typing quick.
 const COLOURED_UP_TO: usize = 100_000;
 
@@ -1152,7 +1160,7 @@ impl Studio {
                 }
                 ui.add_space(6.0);
                 if glyph::button(ui, look, "plus", &tr("New script"), "", true, true).clicked() {
-                    actions.push(Action::SetScript(h, NEW_SCRIPT.to_string()));
+                    actions.push(Action::SetScript(h, starter(node.kind()).to_string()));
                 }
                 return;
             }
@@ -1800,6 +1808,7 @@ mod tests {
             assert!(is_translated(what), "{signature}: {what}");
         }
         assert!(Script::parse(NEW_SCRIPT).is_ok());
+        assert!(Script::parse(starter("VehicleBody3D")).is_ok());
         for (signature, _) in CALLBACKS {
             assert!(Script::parse(&format!("fn {signature} {{\n}}\n")).is_ok());
         }

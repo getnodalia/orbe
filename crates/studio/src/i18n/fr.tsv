@@ -46,6 +46,7 @@ Add key	Ajouter une clé
 Add node	Ajouter un nœud
 Add property	Ajouter une propriété
 Add to group	Ajouter au groupe
+Add wheels	Ajouter des roues
 Added {}	{} ajouté
 Adds light	Ajoute de la lumière
 Air	Air
@@ -121,6 +122,7 @@ Block	Bloc
 Blue	Bleu
 Body A	Corps A
 Body B	Corps B
+Body roll	Roulis
 Bone	Os
 Border	Contour
 Born from	Naît de
@@ -143,6 +145,7 @@ Boundary	Limite
 Boundless ground	Sol infini
 Box	Boîte
 Box (Local)	Boîte (local)
+Brake	Frein
 Braking	Freinage
 Braking over life	Freinage au cours de la vie
 Bringing the player: {} %	Récupération du lecteur : {} %
@@ -244,6 +247,8 @@ Cut out	Découpé
 Cylinder	Cylindre
 Cylinder (Local)	Cylindre (local)
 Damping	Amortissement
+Damps going in	Amortit à l’enfoncement
+Damps going out	Amortit à la détente
 Dark	Sombre
 Darken corners	Assombrir les angles
 Dead zone	Zone morte
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Glisser pour peindre, clic dro
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Glisser pour tourner, Maj+glisser pour déplacer, Ctrl+glisser pour choisir, molette pour zoomer
 Drags sideways	Glisse latéralement
 Drags up and down	Glisse de haut en bas
+Driven	Motrice
 Dual Paraboloid	Paraboloïde double
 Duplicate	Dupliquer
 Dynamic	Dynamique
@@ -304,6 +310,7 @@ End	Fin
 End to Begin	De la fin au début
 Ends slowly	Se termine lentement
 Energy	Énergie
+Engine	Moteur
 Enter is pressed in this field	Enter est pressé dans ce champ
 Environment	Environnement
 Eraser (X)	Gomme (X)
@@ -398,6 +405,7 @@ Goes to…	Passe à…
 Gravity	Gravité
 Green	Vert
 Grid	Grille
+Grip	Adhérence
 Grounded	Au sol
 Group name	Nom du groupe
 Groups	Groupes
@@ -598,6 +606,7 @@ OmniLight3D Cluster	Cluster OmniLight3D
 On	Activé
 On Hover	Au survol
 On contact	Au contact
+On its own	À part
 On the floor	Au sol
 On top	Par-dessus
 Once	Une fois
@@ -853,6 +862,8 @@ Starts slowly	Démarre lentement
 State	État
 Static	Statique
 Steepest	Le plus raide
+Steering	Direction
+Steers	Braque
 Step into	Entrer dans la fonction
 Step out	Sortir de la fonction
 Step over	Passer l’appel
@@ -874,6 +885,7 @@ Subtract	Soustraire
 Subtraction	Soustraction
 Surface	Surface
 Surround	Entourer
+Suspension	Suspension
 Swap the docks	Échanger les panneaux
 Swells and fades	Grandit puis s’estompe
 Swing	Balancement
@@ -969,6 +981,7 @@ Trails	Traînées
 Transform	Transformation
 Translations	Traductions
 Transparency	Transparence
+Travel	Débattement
 Trim Characters	Tronquer les caractères
 Trim Nothing	Ne rien tronquer
 Trim Words	Tronquer les mots
@@ -1000,6 +1013,7 @@ VCenter Wide	Centré verticalement large
 Value	Valeur
 Vanishes	Disparaît
 Variables	Variables
+Vehicle	Véhicule
 Velocity	Vitesse
 Version {}	Version {}
 Vertical	Vertical
@@ -1026,6 +1040,7 @@ Website	Site web
 Weight centre	Centre de masse
 What is in a cell	Ce que contient une cellule
 What the game prints appears here	Ce que le jeu affiche apparaît ici
+Wheel	Roue
 When Moved (Fast)	Lors du déplacement (rapide)
 When Parent Visible	Quand le parent est visible
 When Paused	En pause

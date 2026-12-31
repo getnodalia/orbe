@@ -4,6 +4,7 @@
 
 use crate::inspector::{spec, Field, Section, Spec};
 use crate::physical::{angle, body, layers, number, reach, signed, surface, switch, titled};
+use crate::vehicle;
 use orbe_collision::{flag, space};
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec3;
@@ -177,8 +178,13 @@ pub fn sections(kind: &str) -> Vec<Section> {
                 switch("lock_rotation", "Upright", false),
                 switch("freeze", "Frozen", false),
             ]);
-            vec![shape(), titled("Physics", specs), reach()]
+            let driven = (kind == vehicle::BODY).then(vehicle::driving);
+            let mut all = vec![shape()];
+            all.extend(driven);
+            all.extend([titled("Physics", specs), reach()]);
+            all
         }
+        vehicle::WHEEL => vehicle::wheel(),
         "StaticBody3D" | "AnimatableBody3D" => {
             let mut specs = Vec::from(surface());
             specs.push(place("constant_linear_velocity", "Conveyor", Vec3::ZERO));
@@ -310,6 +316,7 @@ mod tests {
         for kind in orbe_editor::NODE_KINDS {
             let physical = space::has_shapes(kind)
                 || space::is_shape(kind)
+                || *kind == vehicle::WHEEL
                 || kind.ends_with("Cast3D")
                 || kind.ends_with("Joint3D");
             assert_eq!(!sections(kind).is_empty(), physical, "{kind}");

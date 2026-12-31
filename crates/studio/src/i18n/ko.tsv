@@ -46,6 +46,7 @@ Add key	키 추가
 Add node	노드 추가
 Add property	속성 추가
 Add to group	그룹에 추가
+Add wheels	바퀴 추가
 Added {}	{} 추가됨
 Adds light	빛을 더함
 Air	공기
@@ -121,6 +122,7 @@ Block	블록
 Blue	파랑
 Body A	물체 A
 Body B	물체 B
+Body roll	차체 기울기
 Bone	뼈
 Border	테두리
 Born from	생성 원본
@@ -143,6 +145,7 @@ Boundary	경계
 Boundless ground	무한 바닥
 Box	상자
 Box (Local)	상자 (로컬)
+Brake	브레이크
 Braking	감속
 Braking over life	수명 동안의 감속
 Bringing the player: {} %	플레이어 가져오는 중: {} %
@@ -244,6 +247,8 @@ Cut out	잘라내기
 Cylinder	원기둥
 Cylinder (Local)	원기둥 (로컬)
 Damping	감쇠
+Damps going in	압축 감쇠
+Damps going out	이완 감쇠
 Dark	어둡게
 Darken corners	모서리 어둡게
 Dead zone	데드존
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	드래그하여 칠하기, 오
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	드래그로 회전, Shift+드래그로 이동, Ctrl+드래그로 선택, 스크롤로 확대/축소
 Drags sideways	좌우로 드래그
 Drags up and down	위아래로 드래그
+Driven	구동 바퀴
 Dual Paraboloid	이중 파라볼로이드
 Duplicate	복제
 Dynamic	동적
@@ -304,6 +310,7 @@ End	끝
 End to Begin	끝에서 시작으로
 Ends slowly	천천히 끝남
 Energy	에너지
+Engine	엔진
 Enter is pressed in this field	이 필드에서 Enter를 누름
 Environment	환경
 Eraser (X)	지우개 (X)
@@ -398,6 +405,7 @@ Goes to…	다음으로…
 Gravity	중력
 Green	녹색
 Grid	격자
+Grip	접지력
 Grounded	바닥에 닿음
 Group name	그룹 이름
 Groups	그룹
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D 클러스터
 On	켬
 On Hover	마우스 올렸을 때
 On contact	접촉 시
+On its own	개별 설정
 On the floor	바닥 위
 On top	위에 겹치기
 Once	한 번
@@ -853,6 +862,8 @@ Starts slowly	천천히 시작
 State	상태
 Static	정적
 Steepest	가장 가파름
+Steering	조향
+Steers	조향 바퀴
 Step into	함수로 들어가기
 Step out	함수에서 나가기
 Step over	호출 건너뛰기
@@ -874,6 +885,7 @@ Subtract	빼기
 Subtraction	빼기
 Surface	표면
 Surround	서라운드
+Suspension	서스펜션
 Swap the docks	패널 좌우 바꾸기
 Swells and fades	커졌다가 사라짐
 Swing	흔들기
@@ -969,6 +981,7 @@ Trails	궤적
 Transform	변형
 Translations	번역
 Transparency	투명도
+Travel	이동 거리
 Trim Characters	문자 단위로 줄이기
 Trim Nothing	자르지 않음
 Trim Words	단어 단위로 줄이기
@@ -1000,6 +1013,7 @@ VCenter Wide	세로 가운데 넓게
 Value	값
 Vanishes	사라짐
 Variables	변수
+Vehicle	차량
 Velocity	속도
 Version {}	버전 {}
 Vertical	세로
@@ -1026,6 +1040,7 @@ Website	웹사이트
 Weight centre	무게중심
 What is in a cell	칸에 있는 것
 What the game prints appears here	게임이 출력하는 내용이 여기에 표시됩니다
+Wheel	바퀴
 When Moved (Fast)	이동 시 (빠름)
 When Parent Visible	부모가 보일 때
 When Paused	일시 정지 시

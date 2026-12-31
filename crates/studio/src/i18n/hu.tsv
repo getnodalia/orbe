@@ -46,6 +46,7 @@ Add key	Kulcs hozzáadása
 Add node	Csomópont hozzáadása
 Add property	Tulajdonság hozzáadása
 Add to group	Hozzáadás csoporthoz
+Add wheels	Kerekek hozzáadása
 Added {}	Hozzáadva: {}
 Adds light	Fényt ad hozzá
 Air	Levegő
@@ -121,6 +122,7 @@ Block	Blokk
 Blue	Kék
 Body A	A test
 Body B	B test
+Body roll	Dőlés
 Bone	Csont
 Border	Szegély
 Born from	Ebből születik
@@ -143,6 +145,7 @@ Boundary	Határ
 Boundless ground	Határtalan talaj
 Box	Doboz
 Box (Local)	Doboz (helyi)
+Brake	Fék
 Braking	Fékezés
 Braking over life	Fékezés az élettartam során
 Bringing the player: {} %	A lejátszó letöltése: {} %
@@ -244,6 +247,8 @@ Cut out	Kivágott
 Cylinder	Henger
 Cylinder (Local)	Henger (helyi)
 Damping	Csillapítás
+Damps going in	Csillapítás befelé
+Damps going out	Csillapítás kifelé
 Dark	Sötét
 Darken corners	Sarkok sötétítése
 Dead zone	Holt zóna
@@ -282,6 +287,7 @@ Drag to paint, right-drag to turn, scroll to zoom	Húzás a festéshez, jobb gom
 Drag to turn, Shift-drag to slide, Ctrl-drag to pick, scroll to zoom	Húzás: forgatás, Shift+húzás: eltolás, Ctrl+húzás: kijelölés, görgetés: nagyítás
 Drags sideways	Oldalirányban húzható
 Drags up and down	Fel-le húzható
+Driven	Hajtott
 Dual Paraboloid	Kettős paraboloid
 Duplicate	Duplikálás
 Dynamic	Dinamikus
@@ -304,6 +310,7 @@ End	Vég
 End to Begin	A végétől az elejéig
 Ends slowly	Lassan ér véget
 Energy	Energia
+Engine	Motor
 Enter is pressed in this field	Az Enter le lett nyomva ebben a mezőben
 Environment	Környezet
 Eraser (X)	Radír (X)
@@ -398,6 +405,7 @@ Goes to…	Átmegy ide…
 Gravity	Gravitáció
 Green	Zöld
 Grid	Rács
+Grip	Tapadás
 Grounded	A földön
 Group name	Csoport neve
 Groups	Csoportok
@@ -598,6 +606,7 @@ OmniLight3D Cluster	OmniLight3D-klaszter
 On	Be
 On Hover	Egérrávitelkor
 On contact	Érintkezéskor
+On its own	Önállóan
 On the floor	A földön
 On top	Ráadásként
 Once	Egyszer
@@ -853,6 +862,8 @@ Starts slowly	Lassan indul
 State	Állapot
 Static	Statikus
 Steepest	Legmeredekebb
+Steering	Kormányzás
+Steers	Kormányzott
 Step into	Belépés a függvénybe
 Step out	Kilépés a függvényből
 Step over	Hívás átlépése
@@ -874,6 +885,7 @@ Subtract	Kivonás
 Subtraction	Kivonás
 Surface	Felület
 Surround	Körülvétel
+Suspension	Felfüggesztés
 Swap the docks	Panelek felcserélése
 Swells and fades	Nő, majd elhalványul
 Swing	Lendítés
@@ -969,6 +981,7 @@ Trails	Nyomok
 Transform	Transzformáció
 Translations	Fordítások
 Transparency	Átlátszóság
+Travel	Rugóút
 Trim Characters	Karakterek levágása
 Trim Nothing	Ne vágj
 Trim Words	Szavak levágása
@@ -1000,6 +1013,7 @@ VCenter Wide	Függőlegesen középre igazítva, szélesen
 Value	Érték
 Vanishes	Eltűnik
 Variables	Változók
+Vehicle	Jármű
 Velocity	Sebesség
 Version {}	{}. verzió
 Vertical	Függőleges
@@ -1026,6 +1040,7 @@ Website	Weboldal
 Weight centre	Súlypont
 What is in a cell	Mi van egy cellában
 What the game prints appears here	Ide kerül, amit a játék kiír
+Wheel	Kerék
 When Moved (Fast)	Mozgatáskor (gyors)
 When Parent Visible	Ha a szülő látható
 When Paused	Szüneteltetéskor
