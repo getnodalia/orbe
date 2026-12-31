@@ -4,6 +4,7 @@
 
 use super::thumbs::Thumbs;
 use super::*;
+use std::rc::Rc;
 use std::time::{Duration, Instant, SystemTime};
 
 /// The most entries a folder shows; a folder with more says so.
@@ -18,6 +19,8 @@ pub(crate) enum Kind {
     Scene,
     Model,
     Image,
+    Sound,
+    Font,
     Other,
 }
 
@@ -42,17 +45,21 @@ impl Kind {
             }
             Some("tscn" | "scn") => Kind::Scene,
             Some("png" | "jpg" | "jpeg" | "webp" | "svg") => Kind::Image,
+            Some("wav" | "ogg" | "mp3") => Kind::Sound,
+            Some("ttf" | "otf") => Kind::Font,
             _ if crate::models::is_model(path) => Kind::Model,
             _ => Kind::Other,
         }
     }
 
-    fn icon(self) -> &'static str {
+    pub(crate) fn icon(self) -> &'static str {
         match self {
             Kind::Folder => "folder",
             Kind::Scene => "layers",
             Kind::Model => "cube",
             Kind::Image => "image",
+            Kind::Sound => "volume",
+            Kind::Font => "text",
             Kind::Other => "file",
         }
     }
@@ -68,16 +75,21 @@ pub(crate) struct Entry {
     written: Option<SystemTime>,
 }
 
-/// Most images offered to pick one from, and most folders looked in for them.
+/// Most files offered to pick one from, and most folders looked in for them.
 const PICTURES: usize = 300;
 
 /// The images of the project at `root` as `res://` paths, in order of their paths.
 pub(crate) fn pictures(root: &Path) -> Vec<String> {
+    of_kind(root, Kind::Image)
+}
+
+/// The files of `kind` of the project at `root` as `res://` paths, in order of their paths.
+fn of_kind(root: &Path, kind: Kind) -> Vec<String> {
     let mut found: Vec<String> = crate::rename::folders(root)
         .iter()
         .take(PICTURES)
         .flat_map(|folder| list(folder).0)
-        .filter(|entry| entry.kind == Kind::Image)
+        .filter(|entry| entry.kind == kind)
         .filter_map(|entry| {
             let below = entry.path.strip_prefix(root).ok()?;
             let parts: Option<Vec<&str>> = below.iter().map(|part| part.to_str()).collect();
@@ -98,9 +110,23 @@ pub(crate) struct Files {
     /// The file being given another name, and what has been typed.
     renaming: Option<Naming>,
     thumbs: Thumbs,
+    /// The files last offered to pick from, and when the project was looked through for them.
+    offered: Option<(Kind, PathBuf, Instant, Rc<[String]>)>,
 }
 
 impl Files {
+    /// The files of `kind` of the project at `root` as `res://` paths, looked for now and then.
+    pub(crate) fn offer(&mut self, root: &Path, kind: Kind) -> Rc<[String]> {
+        if let Some((of, at, when, found)) = &self.offered {
+            if *of == kind && at == root && when.elapsed() < FRESH {
+                return found.clone();
+            }
+        }
+        let found: Rc<[String]> = of_kind(root, kind).into();
+        self.offered = Some((kind, root.to_path_buf(), Instant::now(), found.clone()));
+        found
+    }
+
     /// The small picture of the image at `path`, once it is made.
     pub(crate) fn thumbnail(&mut self, ctx: &egui::Context, path: &Path) -> Option<TextureHandle> {
         let written = std::fs::metadata(path).ok()?.modified().ok()?;
@@ -275,10 +301,10 @@ impl Studio {
                     }
                     let row = match entry.kind {
                         Kind::Scene => row.on_hover_text(tr("Double-click to open")),
-                        Kind::Model | Kind::Image => {
+                        Kind::Model | Kind::Image | Kind::Sound => {
                             row.on_hover_text(tr("Double-click to add to the scene"))
                         }
-                        Kind::Folder | Kind::Other => row,
+                        Kind::Folder | Kind::Font | Kind::Other => row,
                     };
                     row.context_menu(|ui| {
                         if entry.kind == Kind::Scene
@@ -334,6 +360,9 @@ impl Studio {
                         }
                         Kind::Image if row.double_clicked() => {
                             actions.push(Action::AddImage(entry.path.clone()));
+                        }
+                        Kind::Sound if row.double_clicked() => {
+                            actions.push(Action::AddSound(entry.path.clone()));
                         }
                         _ => {}
                     }
@@ -408,6 +437,16 @@ impl Studio {
 
     /// Adds a sprite that shows the picture in `file`.
     pub(super) fn add_image(&mut self, file: &Path) {
+        self.add_with(file, "Sprite2D", "texture");
+    }
+
+    /// Adds a player of the sound in `file`.
+    pub(super) fn add_sound(&mut self, file: &Path) {
+        self.add_with(file, "AudioStreamPlayer", "stream");
+    }
+
+    /// Adds a node of `kind`, named after `file`, whose property `key` names the file.
+    pub(super) fn add_with(&mut self, file: &Path, kind: &'static str, key: &str) {
         let value = match self.assets.root() {
             Some(root) => crate::models::bring(root, file),
             None => Err(tr("Save the scene to see its project's files")),
@@ -416,17 +455,14 @@ impl Studio {
             .editor
             .selection()
             .unwrap_or_else(|| self.editor.tree().root());
-        let base = file
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("Sprite");
+        let base = file.file_stem().and_then(|s| s.to_str()).unwrap_or(kind);
         let added = value.and_then(|value| {
             let node = self
                 .editor
-                .add_named(parent, "Sprite2D", base)
+                .add_named(parent, kind, base)
                 .map_err(|e| e.to_string())?;
             self.editor
-                .begin_with(node, "texture", Variant::Str(value.clone()))
+                .begin_with(node, key, Variant::Str(value.clone()))
                 .map_err(|e| e.to_string())?;
             Ok(value)
         });
@@ -492,7 +528,7 @@ impl Studio {
         let file = row.dnd_hover_payload::<PathBuf>()?;
         if !matches!(
             Kind::of(&file, file.is_dir()),
-            Kind::Scene | Kind::Model | Kind::Image
+            Kind::Scene | Kind::Model | Kind::Image | Kind::Sound
         ) {
             return None;
         }
@@ -518,7 +554,7 @@ fn movable(file: &Path, folder: &Path, project: &Path) -> bool {
 }
 
 /// Marks the row a dragged thing would go into.
-pub(super) fn outline(ui: &Ui, look: &Look, rect: Rect) {
+pub(crate) fn outline(ui: &Ui, look: &Look, rect: Rect) {
     ui.painter().rect_stroke(
         rect.shrink(1.0),
         egui::CornerRadius::same(layout::CONTROL_RADIUS),

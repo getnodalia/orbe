@@ -1601,6 +1601,8 @@ fn the_files_panel_lists_folders_first_and_hides_dot_files() {
         "a.png",
         "ship.glb",
         "notes.txt",
+        "step.OGG",
+        "title.ttf",
         ".hidden",
         "b.bak",
     ] {
@@ -1616,6 +1618,8 @@ fn the_files_panel_lists_folders_first_and_hides_dot_files() {
             ("b.orbe", Kind::Scene),
             ("notes.txt", Kind::Other),
             ("ship.glb", Kind::Model),
+            ("step.OGG", Kind::Sound),
+            ("title.ttf", Kind::Font),
         ]
     );
     assert!(!more);
@@ -2208,4 +2212,72 @@ fn a_change_in_the_inspector_reaches_every_picked_node_that_has_it() {
     assert_eq!((place(&s, a), place(&s, b)), (None, None));
     s.apply(Action::Undo);
     assert_eq!(place(&s, b), Some(at(30.0, 40.0)));
+}
+
+#[test]
+fn a_file_let_go_on_the_view_goes_in_the_scene_at_that_place_in_one_step() {
+    use crate::app::placing::Spot;
+    use orbe_core::Variant;
+    let (ctx, mut s) = studio();
+    let folder = std::env::temp_dir().join(format!("orbe-studio-place-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).unwrap();
+    for name in ["hero.png", "step.wav", "notes.txt"] {
+        std::fs::write(folder.join(name), b"x").unwrap();
+    }
+    s.path_text = folder.join("level.orb").to_string_lossy().into_owned();
+    s.apply(Action::Save);
+
+    let at = orbe_math::Vec2::new(120.0, 80.0);
+    s.apply(Action::PlaceFile(folder.join("hero.png"), Spot::Flat(at)));
+    let sprite = s.editor.selection().unwrap();
+    let tree = s.editor.tree();
+    assert_eq!(tree.node(sprite).unwrap().kind(), "Sprite2D");
+    assert_eq!(tree.property(sprite, "position"), Some(&Variant::Vec2(at)));
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), 1, "one step takes it all back");
+
+    let there = orbe_math::Vec3::new(1.0, 0.0, -2.0);
+    s.apply(Action::PlaceFile(
+        folder.join("step.wav"),
+        Spot::Space(there),
+    ));
+    let sound = s.editor.selection().unwrap();
+    let tree = s.editor.tree();
+    assert_eq!(tree.node(sound).unwrap().kind(), "AudioStreamPlayer3D");
+    assert_eq!(
+        tree.property(sound, "position"),
+        Some(&Variant::Vec3(there))
+    );
+
+    // A picture stands on the floor instead of sinking to its middle.
+    std::fs::write(
+        folder.join("card.svg"),
+        "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100'/></svg>",
+    )
+    .unwrap();
+    s.apply(Action::PlaceFile(
+        folder.join("card.svg"),
+        Spot::Floor(there),
+    ));
+    let card = s.editor.selection().unwrap();
+    let nodes = s.editor.tree().len();
+    for _ in 0..200 {
+        frame(&ctx, &mut s);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        if s.editor.tree().property(card, "position") != Some(&Variant::Vec3(there)) {
+            break;
+        }
+    }
+    match s.editor.tree().property(card, "position") {
+        Some(Variant::Vec3(at)) => assert!((at.y - 0.5).abs() < 0.02 && at.x == 1.0, "{at:?}"),
+        other => panic!("{other:?}"),
+    }
+    s.apply(Action::Undo);
+    assert_eq!(s.editor.tree().len(), nodes - 1, "still one step");
+
+    let before = s.editor.tree().len();
+    s.apply(Action::PlaceFile(folder.join("notes.txt"), Spot::Flat(at)));
+    assert_eq!(s.editor.tree().len(), before);
+    let _ = std::fs::remove_dir_all(folder);
 }

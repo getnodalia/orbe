@@ -474,6 +474,7 @@ Linear Mipmap	Doğrusal mipmap
 Linear Mipmap Anisotropic	Doğrusal anizotropik mipmap
 Lines	Çizgiler
 List	Liste
+Listen	Dinle
 Listen to a signal of a node	Bir düğümün sinyalini dinle
 Loading banner	Yükleme afişi
 Local Billboard	Yerel billboard
@@ -552,6 +553,7 @@ None	Hiçbiri
 None (Fast)	Hiçbiri (Hızlı)
 None set	Ayarlanmamış
 Normal Buffer	Normal arabellek
+Nothing	Hiçbiri
 Nothing closes this space in	Hiçbir şey bu alanı kapatmıyor
 Nothing is connected to this node's signals	Bu düğümün sinyallerine hiçbir şey bağlı değil
 Nothing is selected	Hiçbir şey seçilmedi
@@ -861,6 +863,7 @@ The player is missing: {}	Oynatıcı eksik: {}
 The player that arrived is damaged; try again	Oynatıcı bozuk geldi; yeniden deneyin
 The project file keeps its name	Proje dosyası adını korur
 The project file stays where it is	Proje dosyası olduğu yerde kalır
+The project has no files of this kind	Projede bu türden dosya yok
 The scene	Sahne
 The text of this field changes	Bu alanın metni değişir
 The tile sheet is not loaded	Kiremit sayfası yüklenmedi
@@ -1035,5 +1038,6 @@ unterminated string	sonlandırılmamış dize
 yes	evet
 yes, once	evet, bir kez
 {} has no script yet	{} henüz bir betiğe sahip değil
+{} is not in the project	{} projede değil
 {} nodes picked: a change reaches all that have it	{} düğüm seçildi: değişiklik bu özelliği olan hepsine ulaşır
 {}: the file is too large	{}: dosya çok büyük

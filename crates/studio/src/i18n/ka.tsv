@@ -474,6 +474,7 @@ Linear Mipmap	წრფივი მიპმაპი
 Linear Mipmap Anisotropic	წრფივი მიპმაპი ანიზოტროპული
 Lines	ხაზები
 List	სია
+Listen	მოსმენა
 Listen to a signal of a node	კვანძის სიგნალის მოსმენა
 Loading banner	ჩატვირთვის ბანერი
 Local Billboard	ლოკალური ბილბორდი
@@ -552,6 +553,7 @@ None	არცერთი
 None (Fast)	არცერთი (სწრაფი)
 None set	არაა დაყენებული
 Normal Buffer	ნორმალების ბუფერი
+Nothing	არაფერი
 Nothing closes this space in	ამ სივრცეს არაფერი არ ხურავს
 Nothing is connected to this node's signals	ამ კვანძის სიგნალებზე არაფერია მიერთებული
 Nothing is selected	არაფერია არჩეული
@@ -861,6 +863,7 @@ The player is missing: {}	დამკვრელი აკლია: {}
 The player that arrived is damaged; try again	დამკვრელი დაზიანებული მოვიდა; სცადეთ ხელახლა
 The project file keeps its name	პროექტის ფაილი თავის სახელს ინარჩუნებს
 The project file stays where it is	პროექტის ფაილი რჩება თავის ადგილას
+The project has no files of this kind	პროექტს ამ ტიპის ფაილები არ აქვს
 The scene	სცენა
 The text of this field changes	ამ ველის ტექსტი იცვლება
 The tile sheet is not loaded	ტაილების ფურცელი არ არის ჩატვირთული
@@ -1035,5 +1038,6 @@ unterminated string	დაუსრულებელი სტრიქონ�
 yes	კი
 yes, once	კი, ერთხელ
 {} has no script yet	{}-ს ჯერ სკრიპტი არ აქვს
+{} is not in the project	{} პროექტში არ არის
 {} nodes picked: a change reaches all that have it	არჩეულია {} კვანძი: ცვლილება ყველას ეხება, ვისაც ეს თვისება აქვს
 {}: the file is too large	{}: ფაილი ძალიან დიდია

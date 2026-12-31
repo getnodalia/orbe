@@ -474,6 +474,7 @@ Linear Mipmap	線形ミップマップ
 Linear Mipmap Anisotropic	線形ミップマップ（異方性）
 Lines	行
 List	リスト
+Listen	聴く
 Listen to a signal of a node	ノードのシグナルを受け取る
 Loading banner	読み込み中のバナー
 Local Billboard	ローカルビルボード
@@ -552,6 +553,7 @@ None	なし
 None (Fast)	なし（高速）
 None set	未設定
 Normal Buffer	法線バッファー
+Nothing	なし
 Nothing closes this space in	この空間を閉じるものがない
 Nothing is connected to this node's signals	このノードのシグナルには何も接続されていません
 Nothing is selected	何も選択されていません
@@ -861,6 +863,7 @@ The player is missing: {}	プレーヤーが見つかりません: {}
 The player that arrived is damaged; try again	届いたプレーヤーが壊れています。もう一度お試しください
 The project file keeps its name	プロジェクトファイルは名前を維持する
 The project file stays where it is	プロジェクトファイルはその場所に残る
+The project has no files of this kind	この種類のファイルはプロジェクトにありません
 The scene	シーン
 The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
@@ -1035,5 +1038,6 @@ unterminated string	文字列が閉じられていません
 yes	はい
 yes, once	はい、一度だけ
 {} has no script yet	{} にはまだスクリプトがありません
+{} is not in the project	{} はプロジェクトにありません
 {} nodes picked: a change reaches all that have it	{} 個のノードを選択中：変更は同じ項目を持つすべてに反映されます
 {}: the file is too large	{}: ファイルが大きすぎます

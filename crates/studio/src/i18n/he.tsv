@@ -474,6 +474,7 @@ Linear Mipmap	מיפמאפ ליניארי
 Linear Mipmap Anisotropic	מיפמאפ ליניארי אניזוטרופי
 Lines	קווים
 List	רשימה
+Listen	האזנה
 Listen to a signal of a node	האזנה לאות של צומת
 Loading banner	באנר טעינה
 Local Billboard	שלט פרסומת מקומי
@@ -552,6 +553,7 @@ None	ללא
 None (Fast)	ללא (מהיר)
 None set	לא הוגדר
 Normal Buffer	מאגר נורמלים
+Nothing	כלום
 Nothing closes this space in	שום דבר לא סוגר את החלל הזה
 Nothing is connected to this node's signals	שום דבר לא מחובר לאותות של הצומת הזה
 Nothing is selected	לא נבחר דבר
@@ -861,6 +863,7 @@ The player is missing: {}	הנגן חסר: {}
 The player that arrived is damaged; try again	הנגן הגיע פגום; נסו שוב
 The project file keeps its name	קובץ הפרויקט שומר על שמו
 The project file stays where it is	קובץ הפרויקט נשאר במקומו
+The project has no files of this kind	אין בפרויקט קבצים מסוג זה
 The scene	הסצנה
 The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
@@ -1035,5 +1038,6 @@ unterminated string	מחרוזת לא סגורה
 yes	כן
 yes, once	כן, פעם אחת
 {} has no script yet	ל־{} אין עדיין סקריפט
+{} is not in the project	{} אינו בפרויקט
 {} nodes picked: a change reaches all that have it	{} צמתים נבחרו: שינוי מגיע לכל מי שיש לו את המאפיין
 {}: the file is too large	{}: הקובץ גדול מדי

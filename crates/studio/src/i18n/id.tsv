@@ -474,6 +474,7 @@ Linear Mipmap	Mipmap linear
 Linear Mipmap Anisotropic	Mipmap linear anisotropik
 Lines	Garis
 List	Daftar
+Listen	Dengarkan
 Listen to a signal of a node	Dengarkan sinyal sebuah node
 Loading banner	Banner pemuatan
 Local Billboard	Papan iklan lokal
@@ -552,6 +553,7 @@ None	Tidak ada
 None (Fast)	Tidak ada (Cepat)
 None set	Belum diatur
 Normal Buffer	Buffer normal
+Nothing	Tidak ada
 Nothing closes this space in	Tidak ada yang menutup ruang ini
 Nothing is connected to this node's signals	Tidak ada yang terhubung ke sinyal node ini
 Nothing is selected	Tidak ada yang dipilih
@@ -861,6 +863,7 @@ The player is missing: {}	Pemutar hilang: {}
 The player that arrived is damaged; try again	Pemutar tiba dalam keadaan rusak; coba lagi
 The project file keeps its name	Berkas proyek mempertahankan namanya
 The project file stays where it is	Berkas proyek tetap di tempatnya
+The project has no files of this kind	Proyek tidak punya berkas jenis ini
 The scene	Adegan
 The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
@@ -1035,5 +1038,6 @@ unterminated string	string tidak ditutup
 yes	ya
 yes, once	ya, sekali
 {} has no script yet	{} belum memiliki skrip
+{} is not in the project	{} tidak ada di proyek
 {} nodes picked: a change reaches all that have it	{} simpul dipilih: perubahan berlaku untuk semua yang memilikinya
 {}: the file is too large	{}: berkas terlalu besar

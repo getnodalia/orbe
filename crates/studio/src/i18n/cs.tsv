@@ -474,6 +474,7 @@ Linear Mipmap	Lineární mipmapa
 Linear Mipmap Anisotropic	Lineární mipmapa anizotropní
 Lines	Čáry
 List	Seznam
+Listen	Poslechnout
 Listen to a signal of a node	Poslouchat signál uzlu
 Loading banner	Banner načítání
 Local Billboard	Lokální billboard
@@ -552,6 +553,7 @@ None	Žádné
 None (Fast)	Žádné (rychlé)
 None set	Nenastaveno
 Normal Buffer	Vyrovnávací paměť normál
+Nothing	Nic
 Nothing closes this space in	Nic tento prostor neuzavírá
 Nothing is connected to this node's signals	K signálům tohoto uzlu není nic připojeno
 Nothing is selected	Nic není vybráno
@@ -861,6 +863,7 @@ The player is missing: {}	Chybí přehrávač: {}
 The player that arrived is damaged; try again	Přehrávač dorazil poškozený; zkuste to znovu
 The project file keeps its name	Soubor projektu si zachová název
 The project file stays where it is	Soubor projektu zůstane, kde je
+The project has no files of this kind	Projekt nemá soubory tohoto druhu
 The scene	Scéna
 The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
@@ -1035,5 +1038,6 @@ unterminated string	neukončený řetězec
 yes	ano
 yes, once	ano, jednou
 {} has no script yet	{} zatím nemá skript
+{} is not in the project	{} není v projektu
 {} nodes picked: a change reaches all that have it	Vybrané uzly: {}. Změna se projeví u všech, které vlastnost mají
 {}: the file is too large	{}: soubor je příliš velký

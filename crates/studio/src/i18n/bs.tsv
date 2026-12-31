@@ -474,6 +474,7 @@ Linear Mipmap	Linearni mipmap
 Linear Mipmap Anisotropic	Linearni mipmap anizotropni
 Lines	Linije
 List	Lista
+Listen	Slušaj
 Listen to a signal of a node	Slušaj signal čvora
 Loading banner	Baner učitavanja
 Local Billboard	Lokalni billboard
@@ -552,6 +553,7 @@ None	Nijedno
 None (Fast)	Nijedno (brzo)
 None set	Nije postavljeno
 Normal Buffer	Bafer normala
+Nothing	Ništa
 Nothing closes this space in	Ništa ne zatvara ovaj prostor
 Nothing is connected to this node's signals	Ništa nije povezano sa signalima ovog čvora
 Nothing is selected	Ništa nije odabrano
@@ -861,6 +863,7 @@ The player is missing: {}	Nedostaje igrač: {}
 The player that arrived is damaged; try again	Plejer je stigao oštećen; pokušajte ponovo
 The project file keeps its name	Datoteka projekta zadržava naziv
 The project file stays where it is	Datoteka projekta ostaje gdje jeste
+The project has no files of this kind	Projekt nema datoteka ove vrste
 The scene	Scena
 The text of this field changes	Tekst ovog polja se mijenja
 The tile sheet is not loaded	List s pločicama nije učitan
@@ -1035,5 +1038,6 @@ unterminated string	nezatvoren string
 yes	da
 yes, once	da, jednom
 {} has no script yet	{} još nema skriptu
+{} is not in the project	{} nije u projektu
 {} nodes picked: a change reaches all that have it	Odabrano čvorova: {}. Promjena stiže do svih koji imaju to svojstvo
 {}: the file is too large	{}: datoteka je prevelika

@@ -474,6 +474,7 @@ Linear Mipmap	Lineaire mipmap
 Linear Mipmap Anisotropic	Anisotrope lineaire mipmap
 Lines	Lijnen
 List	Lijst
+Listen	Beluisteren
 Listen to a signal of a node	Luisteren naar een signaal van een node
 Loading banner	Laadbanner
 Local Billboard	Lokale billboard
@@ -552,6 +553,7 @@ None	Geen
 None (Fast)	Geen (snel)
 None set	Niet ingesteld
 Normal Buffer	Normaalbuffer
+Nothing	Niets
 Nothing closes this space in	Niets sluit deze ruimte af
 Nothing is connected to this node's signals	Niets is verbonden met de signalen van deze node
 Nothing is selected	Niets is geselecteerd
@@ -861,6 +863,7 @@ The player is missing: {}	De speler ontbreekt: {}
 The player that arrived is damaged; try again	De speler is beschadigd aangekomen; probeer het opnieuw
 The project file keeps its name	Het projectbestand behoudt zijn naam
 The project file stays where it is	Het projectbestand blijft waar het is
+The project has no files of this kind	Het project heeft geen bestanden van deze soort
 The scene	De scène
 The text of this field changes	De tekst van dit veld verandert
 The tile sheet is not loaded	Het tegelblad is niet geladen
@@ -1035,5 +1038,6 @@ unterminated string	niet-afgesloten string
 yes	ja
 yes, once	ja, één keer
 {} has no script yet	{} heeft nog geen script
+{} is not in the project	{} zit niet in het project
 {} nodes picked: a change reaches all that have it	{} knopen gekozen: een wijziging bereikt alle die het hebben
 {}: the file is too large	{}: het bestand is te groot

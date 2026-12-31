@@ -474,6 +474,7 @@ Linear Mipmap	Mipmap liniar
 Linear Mipmap Anisotropic	Mipmap liniar anizotrop
 Lines	Linii
 List	Listă
+Listen	Ascultă
 Listen to a signal of a node	Ascultă un semnal al unui nod
 Loading banner	Banner de încărcare
 Local Billboard	Billboard local
@@ -552,6 +553,7 @@ None	Niciunul
 None (Fast)	Niciunul (rapid)
 None set	Nimic setat
 Normal Buffer	Buffer de normale
+Nothing	Nimic
 Nothing closes this space in	Nimic nu închide acest spațiu în
 Nothing is connected to this node's signals	Niciun semnal al acestui nod nu este conectat
 Nothing is selected	Nimic selectat
@@ -861,6 +863,7 @@ The player is missing: {}	Lipsește playerul: {}
 The player that arrived is damaged; try again	Playerul a ajuns deteriorat; încearcă din nou
 The project file keeps its name	Fișierul proiectului își păstrează numele
 The project file stays where it is	Fișierul proiectului rămâne unde este
+The project has no files of this kind	Proiectul nu are fișiere de acest fel
 The scene	Scena
 The text of this field changes	Textul acestui câmp se schimbă
 The tile sheet is not loaded	Foaia de dale nu este încărcată
@@ -1035,5 +1038,6 @@ unterminated string	șir de caractere neterminat
 yes	da
 yes, once	da, o dată
 {} has no script yet	{} nu are încă niciun script
+{} is not in the project	{} nu este în proiect
 {} nodes picked: a change reaches all that have it	{} noduri alese: o schimbare ajunge la toate care o au
 {}: the file is too large	{}: fișierul este prea mare

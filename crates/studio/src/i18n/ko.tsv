@@ -474,6 +474,7 @@ Linear Mipmap	선형 밉맵
 Linear Mipmap Anisotropic	선형 이방성 밉맵
 Lines	줄
 List	목록
+Listen	듣기
 Listen to a signal of a node	노드의 시그널 듣기
 Loading banner	로딩 배너
 Local Billboard	로컬 빌보드
@@ -552,6 +553,7 @@ None	없음
 None (Fast)	없음 (빠름)
 None set	설정 안 됨
 Normal Buffer	노멀 버퍼
+Nothing	없음
 Nothing closes this space in	이 공간을 닫는 것이 없음
 Nothing is connected to this node's signals	이 노드의 시그널에 연결된 것이 없음
 Nothing is selected	선택된 항목 없음
@@ -861,6 +863,7 @@ The player is missing: {}	재생기가 없습니다: {}
 The player that arrived is damaged; try again	플레이어가 손상된 채 도착했습니다. 다시 시도하세요
 The project file keeps its name	프로젝트 파일은 이름을 유지함
 The project file stays where it is	프로젝트 파일은 제자리에 남음
+The project has no files of this kind	프로젝트에 이 종류의 파일이 없습니다
 The scene	씬
 The text of this field changes	이 필드의 텍스트가 바뀜
 The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
@@ -1035,5 +1038,6 @@ unterminated string	닫히지 않은 문자열
 yes	예
 yes, once	예, 한 번
 {} has no script yet	{}에 아직 스크립트가 없습니다
+{} is not in the project	{} 이(가) 프로젝트에 없습니다
 {} nodes picked: a change reaches all that have it	노드 {}개 선택됨: 변경은 그 속성이 있는 모든 노드에 적용됩니다
 {}: the file is too large	{}: 파일이 너무 큽니다

@@ -14,6 +14,7 @@ use crate::guides3d;
 use crate::i18n::{tr, tr_with};
 use crate::inspector;
 use crate::picker::{self, Browse, Launcher};
+use crate::pickers;
 use crate::play::{self, Play};
 use crate::settings::Settings;
 use crate::solid;
@@ -49,6 +50,7 @@ mod mixpad;
 pub(crate) mod outline;
 mod output;
 pub(crate) mod pieces;
+pub(crate) mod placing;
 mod profiler;
 pub(crate) mod script;
 mod signals;
@@ -198,10 +200,16 @@ pub enum Action {
     AddScene(PathBuf),
     /// Add a scene, model or picture of the Files panel under a node.
     DropFile(PathBuf, Handle<Node>),
+    /// Put a file of the Files panel in the scene where it was let go on the view.
+    PlaceFile(PathBuf, placing::Spot),
     /// Make a scene that takes after this one, and open it.
     DeriveScene(PathBuf),
     /// Put the picture file in the scene as a new sprite.
     AddImage(PathBuf),
+    /// Put a player of the sound file in the scene.
+    AddSound(PathBuf),
+    /// Hear the sound that a property names, from its start.
+    Listen(String),
     /// Open a scene picked among the project's files.
     /// Give a file of the project another name.
     RenameFile(PathBuf, String),
@@ -252,7 +260,9 @@ impl Action {
                 | Action::AddModel(_)
                 | Action::AddScene(_)
                 | Action::AddImage(_)
+                | Action::AddSound(_)
                 | Action::DropFile(..)
+                | Action::PlaceFile(..)
                 | Action::OpenFile(_)
                 | Action::RenameFile(..)
                 | Action::MoveFile(..)
@@ -316,6 +326,8 @@ pub struct Studio {
     /// the node that was picked when that was last decided.
     menus: bool,
     menus_for: Option<Handle<Node>>,
+    /// What was let go on the floor of the view and has yet to stand on it.
+    landing: Option<placing::Landing>,
     /// The 3D scene as of an editor revision, for picking and outlining.
     space_scene: Option<((u64, u64), orbe_render3d::Scene3d, Vec<guides3d::Guide>)>,
     /// The game's settings: those of the project file above the open scene, or the defaults.
@@ -465,6 +477,7 @@ impl Studio {
             space_framed: false,
             menus: false,
             menus_for: None,
+            landing: None,
             space_scene: None,
             name_buf: String::new(),
             clipboard: None,
@@ -714,6 +727,7 @@ impl Studio {
         self.snapping = ctx.input(|i| i.modifiers.command);
         self.node_keys(ctx, &mut actions);
         self.run_play(ctx);
+        self.land();
         self.tick_assistant(ctx);
         self.top_bar(ui, &look, &mut actions);
         if self.wants_menu_bar() {
@@ -1132,6 +1146,14 @@ impl Studio {
                 self.add_image(&file);
                 return;
             }
+            Action::AddSound(file) => {
+                self.add_sound(&file);
+                return;
+            }
+            Action::Listen(stream) => {
+                self.listen(stream);
+                return;
+            }
             Action::OpenFile(file) => {
                 self.open_file(&file);
                 return;
@@ -1158,8 +1180,13 @@ impl Studio {
                     files::Kind::Scene => self.add_scene(&file),
                     files::Kind::Model => self.add_model(&file),
                     files::Kind::Image => self.add_image(&file),
+                    files::Kind::Sound => self.add_sound(&file),
                     _ => {}
                 }
+                return;
+            }
+            Action::PlaceFile(file, spot) => {
+                self.place_file(&file, spot);
                 return;
             }
             Action::AddModel(file) => {
@@ -1519,6 +1546,10 @@ impl Studio {
 
     /// Feeds the keyboard and the mouse buttons to the running game and advances it one frame.
     fn run_play(&mut self, ctx: &Context) {
+        if self.play.is_none() && self.speaker.is_some() {
+            // A sound heard from the inspector may turn out not to be readable.
+            self.play_sounds(Vec::new());
+        }
         let Some(game) = &mut self.play else { return };
         // Held at a breakpoint until told to go on.
         if self.stopped.is_some() {
@@ -1689,6 +1720,24 @@ impl Studio {
             }
             None => self.bus_effects.extend(effects),
         }
+    }
+
+    /// Plays the sound `stream` names once, in place of the one that was being heard. A game that
+    /// is being played keeps the sound output for itself.
+    fn listen(&mut self, stream: String) {
+        if self.play.is_some() {
+            return;
+        }
+        self.speaker = None;
+        self.play_sounds(vec![orbe_runtime::SoundRequest {
+            node: tr("Listen"),
+            stream,
+            volume: 1.0,
+            pan: 0.0,
+            pitch: 1.0,
+            looping: false,
+            bus: String::new(),
+        }]);
     }
 
     /// Starts the sounds a game asked for, opening the sound output the first time; whatever
@@ -2336,10 +2385,23 @@ impl Studio {
                 let others = self.editor.also_picked();
                 let names = model.map_or_else(Default::default, |m| inspector::Names {
                     others: Vec::new(),
+                    project: None,
                     clips: m.rig.clips.iter().map(|c| c.name.as_str()).collect(),
                     bones: m.rig.node_names().filter(|n| !n.is_empty()).collect(),
                 });
-                let names = inspector::Names { others, ..names };
+                let project = match (self.assets.root(), self.assets.folder()) {
+                    (Some(root), Some(folder)) => Some(pickers::Project {
+                        root,
+                        folder,
+                        files: std::cell::RefCell::new(&mut self.files),
+                    }),
+                    _ => None,
+                };
+                let names = inspector::Names {
+                    others,
+                    project,
+                    ..names
+                };
                 inspector::show(ui, look, (own, tree), h, node.kind(), &names, actions);
                 signals::show(
                     ui,
@@ -2812,6 +2874,14 @@ impl Studio {
                     let to_world = |pos: egui::Pos2| {
                         orbe_render::image_to_world(camera, w, h, to_pixel(pos))
                     };
+                    if let Some((file, true)) = self.file_over_view(ui, look, &response) {
+                        if let Some(pos) = ui.input(|i| i.pointer.interact_pos()) {
+                            let at = orbe_render::image_to_world(scene_camera, w, h, to_pixel(pos));
+                            let rounds = ui.input(|i| i.modifiers.command);
+                            let at = if rounds { snap::place(at) } else { at };
+                            actions.push(Action::PlaceFile(file, placing::Spot::Flat(at)));
+                        }
+                    }
                     let live_guides = if playing {
                         orbe_render::bare_guides(tree, textures)
                     } else {

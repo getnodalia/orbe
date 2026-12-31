@@ -13,6 +13,7 @@ use crate::emitters;
 use crate::glyph;
 use crate::i18n::{tr, tr_with};
 use crate::physical;
+use crate::pickers::{self, Project, Sort};
 use egui::{
     pos2, vec2, Color32, CornerRadius, DragValue, FontId, Id, Layout, Rect, Sense, StrokeKind, Ui,
     UiBuilder,
@@ -51,6 +52,10 @@ pub enum Field {
     Euler,
     Color,
     Text,
+    /// A file of the project.
+    File(Sort),
+    /// One of a few shapes, as in `Pick`, or a model file of the project.
+    Model(&'static [(&'static str, &'static str)]),
     /// One of a few values: the stored text and the English name shown.
     Choice(&'static [(&'static str, &'static str)]),
     /// One of a few values stored as a number: its digits and the English name shown.
@@ -241,7 +246,12 @@ fn sprite_3d() -> Section {
     Section {
         title: "Sprite",
         specs: vec![
-            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            spec(
+                "texture",
+                "Image",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
             spec(
                 "pixel_size",
                 "Pixel size",
@@ -364,7 +374,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "texture",
                     "Texture",
-                    Field::Text,
+                    Field::File(Sort::Image),
                     Variant::Str(String::new()),
                 ),
                 spec("centered", "Centered", Field::Bool, Variant::Bool(true)),
@@ -552,7 +562,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                 spec(
                     "texture",
                     "Texture",
-                    Field::Text,
+                    Field::File(Sort::Image),
                     Variant::Str(String::new()),
                 ),
                 spec(
@@ -585,7 +595,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Text",
             specs: vec![
                 spec("text", "Text", Field::Text, Variant::Str(String::new())),
-                spec("font", "Font", Field::Text, Variant::Str(String::new())),
+                spec(
+                    "font",
+                    "Font",
+                    Field::File(Sort::Font),
+                    Variant::Str(String::new()),
+                ),
                 spec(
                     "font_size",
                     "Size",
@@ -756,7 +771,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
                     spec(
                         "mesh",
                         "Shape",
-                        Field::Pick(&[
+                        Field::Model(&[
                             ("cube", "Cube"),
                             ("sphere", "Sphere"),
                             ("plane", "Plane"),
@@ -956,7 +971,12 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             title: "Sound",
             specs: [
                 vec![
-                    spec("stream", "Stream", Field::Text, Variant::Str(String::new())),
+                    spec(
+                        "stream",
+                        "Stream",
+                        Field::File(Sort::Sound),
+                        Variant::Str(String::new()),
+                    ),
                     spec(
                         "volume",
                         "Volume",
@@ -1109,7 +1129,7 @@ fn environment_sections() -> [Section; 6] {
                 spec(
                     "sky_panorama",
                     "Panorama",
-                    Field::Text,
+                    Field::File(Sort::Image),
                     Variant::Str(String::new()),
                 ),
             ],
@@ -1241,14 +1261,19 @@ fn material_3d() -> Section {
                 Field::Color,
                 Variant::Color(Color::new(0.8, 0.8, 0.8, 1.0)),
             ),
-            spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+            spec(
+                "texture",
+                "Image",
+                Field::File(Sort::Image),
+                Variant::Str(String::new()),
+            ),
             alpha_mode(),
             alpha_cutoff(),
             soft_distance(),
             spec(
                 "normal_map",
                 "Relief map",
-                Field::Text,
+                Field::File(Sort::Image),
                 Variant::Str(String::new()),
             ),
             spec(
@@ -1319,7 +1344,7 @@ fn light_2d_section(kind: &str) -> Section {
             spec(
                 "texture",
                 "Texture",
-                Field::Text,
+                Field::File(Sort::Image),
                 Variant::Str(String::new()),
             ),
             spec(
@@ -1382,7 +1407,10 @@ fn generic_sections(kind: &str, root: bool) -> Vec<Section> {
                     Field::Text,
                     p.default_value().or(Some(Variant::Str(String::new()))),
                 ),
-                PropKind::Resource => (Field::Text, Some(Variant::Str(String::new()))),
+                PropKind::Resource => (
+                    Sort::of(p.name).map_or(Field::Text, Field::File),
+                    Some(Variant::Str(String::new())),
+                ),
                 PropKind::Other if p.default.starts_with("Rect2(") => {
                     (Field::Rect, Some(Variant::rect([0.0; 4])))
                 }
@@ -1449,6 +1477,8 @@ pub(crate) fn shown(field: Field, value: &Variant, default: &Variant) -> Variant
         Field::Vec3 | Field::Euler => triple(value).is_some(),
         Field::Color => matches!(value, Variant::Color(_)),
         Field::Text
+        | Field::File(_)
+        | Field::Model(_)
         | Field::Choice(_)
         | Field::Pick(_)
         | Field::Body
@@ -1599,6 +1629,8 @@ pub struct Names<'a> {
     pub bones: Vec<&'a str>,
     /// The other picked nodes, which get the changes too.
     pub others: Vec<Handle<Node>>,
+    /// The project's files, once the scene is in one.
+    pub project: Option<Project<'a>>,
 }
 
 /// Draws the typed sections of the node `h` and pushes what the person changes.
@@ -1942,6 +1974,30 @@ fn property(
         let picked = pick_one(ui, look, &rows, named, field, id);
         let changed = picked.is_some();
         (picked.map(Variant::Str), changed)
+    } else if let (Field::File(_) | Field::Model(_), Some(project)) = (spec.field, &names.project) {
+        let (sort, fixed) = match spec.field {
+            Field::Model(shapes) => {
+                let shapes = shapes.iter().map(|(key, name)| (key.to_string(), tr(name)));
+                (Sort::Model, shapes.collect())
+            }
+            Field::File(sort) => (sort, vec![(String::new(), tr("Nothing"))]),
+            _ => (Sort::Image, Vec::new()),
+        };
+        let named = match &value {
+            Variant::Str(path) => path.as_str(),
+            _ => "",
+        };
+        let mut place = aside(ui, "file");
+        if says.mixed != 0 {
+            place.multiply_opacity(0.45);
+        }
+        let of = (sort, fixed.as_slice());
+        let did = pickers::field(&mut place, look, of, named, project, (field, id));
+        if did.listen {
+            actions.push(Action::Listen(named.to_string()));
+        }
+        let changed = did.chose.is_some();
+        (did.chose.map(Variant::Str), changed)
     } else if says.mixed != 0 && !spec.field.is_numbers() {
         // What is not a number is shown faint: it is what only one of them has.
         let mut faint = aside(ui, "mixed");
@@ -2092,7 +2148,8 @@ fn editor(
             let changed = swatch(ui, look, &mut rgba, rect, id);
             (changed.then(|| Variant::Color(stored(rgba))), changed)
         }
-        Field::Text => text(ui, look, value, set, rect, id),
+        // Files are picked by `property` once the scene is in a project.
+        Field::Text | Field::File(_) => text(ui, look, value, set, rect, id),
         Field::Choice(options) => {
             let current = match value {
                 Variant::Str(s) => s.as_str(),
@@ -2102,7 +2159,7 @@ fn editor(
             let changed = picked.is_some();
             (picked.map(|s| Variant::Str(s.to_string())), changed)
         }
-        Field::Pick(options) => {
+        Field::Pick(options) | Field::Model(options) => {
             let current = match value {
                 Variant::Str(s) => s.as_str(),
                 _ => "",
@@ -3057,6 +3114,8 @@ mod tests {
                             }
                             Field::Runs => matches!(s.default, Variant::Dict(_)),
                             Field::Text
+                            | Field::File(_)
+                            | Field::Model(_)
                             | Field::Choice(_)
                             | Field::Pick(_)
                             | Field::Body
@@ -3134,6 +3193,8 @@ mod tests {
                         Field::Vec3 | Field::Euler => matches!(s.default, Variant::Vec3(_)),
                         Field::Color => matches!(s.default, Variant::Color(_)),
                         Field::Text
+                        | Field::File(_)
+                        | Field::Model(_)
                         | Field::Choice(_)
                         | Field::Pick(_)
                         | Field::Body

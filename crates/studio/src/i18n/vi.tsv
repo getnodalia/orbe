@@ -474,6 +474,7 @@ Linear Mipmap	Mipmap tuyến tính
 Linear Mipmap Anisotropic	Mipmap dị hướng tuyến tính
 Lines	Các đường
 List	Danh sách
+Listen	Nghe
 Listen to a signal of a node	Lắng nghe một tín hiệu của nút
 Loading banner	Biểu ngữ tải
 Local Billboard	Billboard cục bộ
@@ -552,6 +553,7 @@ None	Không có
 None (Fast)	Không có (Nhanh)
 None set	Chưa đặt
 Normal Buffer	Bộ đệm pháp tuyến
+Nothing	Không có
 Nothing closes this space in	Không có gì đóng khoảng không này trong
 Nothing is connected to this node's signals	Chưa có gì được kết nối với tín hiệu của nút này
 Nothing is selected	Chưa chọn gì
@@ -861,6 +863,7 @@ The player is missing: {}	Thiếu trình phát: {}
 The player that arrived is damaged; try again	Trình phát đến nơi bị hỏng; hãy thử lại
 The project file keeps its name	Tệp dự án giữ nguyên tên
 The project file stays where it is	Tệp dự án vẫn ở nguyên vị trí
+The project has no files of this kind	Dự án không có tệp loại này
 The scene	Cảnh
 The text of this field changes	Văn bản của trường này thay đổi
 The tile sheet is not loaded	Bảng ô chưa được tải
@@ -1035,5 +1038,6 @@ unterminated string	chuỗi chưa đóng
 yes	có
 yes, once	có, một lần
 {} has no script yet	{} chưa có script
+{} is not in the project	{} không có trong dự án
 {} nodes picked: a change reaches all that have it	Đã chọn {} nút: thay đổi áp dụng cho mọi nút có thuộc tính đó
 {}: the file is too large	{}: tệp quá lớn

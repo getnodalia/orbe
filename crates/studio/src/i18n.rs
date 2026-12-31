@@ -620,6 +620,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Linear Mipmap Anisotropic", "Lineal anisótropo"),
     ("Lines", "Líneas"),
     ("List", "Lista"),
+    ("Listen", "Escuchar"),
     (
         "Listen to a signal of a node",
         "Escucha una señal de un nodo",
@@ -711,6 +712,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("None (Fast)", "Ninguno (rápido)"),
     ("None set", "Sin definir"),
     ("Normal Buffer", "Búfer de normales"),
+    ("Nothing", "Nada"),
     (
         "Nothing closes this space in",
         "No hay nada que cierre este hueco",
@@ -1125,6 +1127,7 @@ const SPANISH: &[(&str, &str)] = &[
         "The project file stays where it is",
         "El archivo del proyecto no se mueve",
     ),
+    ("The project has no files of this kind", "El proyecto no tiene archivos de este tipo"),
     ("The scene", "La escena"),
     (
         "The text of this field changes",
@@ -1393,6 +1396,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("yes, once", "sí, una vez"),
     ("{} animations", "{} animaciones"),
     ("{} has no script yet", "{} aún no tiene guion"),
+    ("{} is not in the project", "{} no está en el proyecto"),
     ("{} items", "{} elementos"),
     ("{} nodes picked: a change reaches all that have it", "{} nodos elegidos: un cambio llega a todos los que lo tienen"),
     (

@@ -474,6 +474,7 @@ Linear Mipmap	线性 mipmap
 Linear Mipmap Anisotropic	线性各向异性 mipmap
 Lines	线条
 List	列表
+Listen	试听
 Listen to a signal of a node	监听节点的信号
 Loading banner	加载横幅
 Local Billboard	局部公告板
@@ -552,6 +553,7 @@ None	无
 None (Fast)	无（快）
 None set	未设置
 Normal Buffer	法线缓冲区
+Nothing	无
 Nothing closes this space in	没有东西能封闭此空间
 Nothing is connected to this node's signals	此节点的信号未连接任何内容
 Nothing is selected	未选择任何内容
@@ -861,6 +863,7 @@ The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已损坏，请重试
 The project file keeps its name	项目文件保留其名称
 The project file stays where it is	项目文件保持原位
+The project has no files of this kind	项目中没有此类文件
 The scene	场景
 The text of this field changes	此字段的文本发生了变化
 The tile sheet is not loaded	瓦片集未加载
@@ -1035,5 +1038,6 @@ unterminated string	字符串未闭合
 yes	是
 yes, once	是，一次
 {} has no script yet	{} 还没有脚本
+{} is not in the project	{} 不在项目中
 {} nodes picked: a change reaches all that have it	已选择 {} 个节点：更改会应用到所有具有该属性的节点
 {}: the file is too large	{}：文件太大

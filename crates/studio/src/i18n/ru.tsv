@@ -474,6 +474,7 @@ Linear Mipmap	Линейный mipmap
 Linear Mipmap Anisotropic	Линейный анизотропный mipmap
 Lines	Линии
 List	Список
+Listen	Прослушать
 Listen to a signal of a node	Слушать сигнал узла
 Loading banner	Баннер загрузки
 Local Billboard	Билборд (локальный)
@@ -552,6 +553,7 @@ None	Нет
 None (Fast)	Нет (быстро)
 None set	Не задано
 Normal Buffer	Буфер нормалей
+Nothing	Ничего
 Nothing closes this space in	Ничто не закрывает это пространство
 Nothing is connected to this node's signals	К сигналам этого узла ничего не подключено
 Nothing is selected	Ничего не выбрано
@@ -861,6 +863,7 @@ The player is missing: {}	Проигрыватель отсутствует: {}
 The player that arrived is damaged; try again	Проигрыватель пришёл повреждённым; попробуйте ещё раз
 The project file keeps its name	Файл проекта сохраняет своё имя
 The project file stays where it is	Файл проекта остаётся на месте
+The project has no files of this kind	В проекте нет файлов этого вида
 The scene	Сцена
 The text of this field changes	Текст этого поля меняется
 The tile sheet is not loaded	Набор тайлов не загружен
@@ -1035,5 +1038,6 @@ unterminated string	незавершённая строка
 yes	да
 yes, once	да, один раз
 {} has no script yet	у {} пока нет скрипта
+{} is not in the project	{} нет в проекте
 {} nodes picked: a change reaches all that have it	Выбрано узлов: {}. Изменение получат все, у кого есть это свойство
 {}: the file is too large	{}: файл слишком большой

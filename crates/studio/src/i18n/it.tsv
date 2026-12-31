@@ -474,6 +474,7 @@ Linear Mipmap	Mipmap lineare
 Linear Mipmap Anisotropic	Mipmap lineare anisotropo
 Lines	Linee
 List	Elenco
+Listen	Ascolta
 Listen to a signal of a node	Ascolta un segnale di un nodo
 Loading banner	Banner di caricamento
 Local Billboard	Billboard locale
@@ -552,6 +553,7 @@ None	Nessuno
 None (Fast)	Nessuno (veloce)
 None set	Nessuno impostato
 Normal Buffer	Buffer delle normali
+Nothing	Niente
 Nothing closes this space in	Niente chiude questo spazio
 Nothing is connected to this node's signals	Nulla è collegato ai segnali di questo nodo
 Nothing is selected	Nulla è selezionato
@@ -861,6 +863,7 @@ The player is missing: {}	Manca il lettore: {}
 The player that arrived is damaged; try again	Il lettore è arrivato danneggiato; riprova
 The project file keeps its name	Il file del progetto mantiene il suo nome
 The project file stays where it is	Il file del progetto resta dov'è
+The project has no files of this kind	Il progetto non ha file di questo tipo
 The scene	La scena
 The text of this field changes	Il testo di questo campo cambia
 The tile sheet is not loaded	Il foglio di tile non è caricato
@@ -1035,5 +1038,6 @@ unterminated string	stringa non terminata
 yes	sì
 yes, once	sì, una volta
 {} has no script yet	{} non ha ancora uno script
+{} is not in the project	{} non è nel progetto
 {} nodes picked: a change reaches all that have it	{} nodi scelti: una modifica raggiunge tutti quelli che la hanno
 {}: the file is too large	{}: il file è troppo grande

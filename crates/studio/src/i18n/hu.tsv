@@ -474,6 +474,7 @@ Linear Mipmap	Lineáris mipmap
 Linear Mipmap Anisotropic	Lineáris anizotróp mipmap
 Lines	Vonalak
 List	Lista
+Listen	Meghallgatás
 Listen to a signal of a node	Egy csomópont jelére figyelés
 Loading banner	Betöltési banner
 Local Billboard	Helyi billboard
@@ -552,6 +553,7 @@ None	Nincs
 None (Fast)	Nincs (gyors)
 None set	Nincs beállítva
 Normal Buffer	Normálpuffer
+Nothing	Semmi
 Nothing closes this space in	Semmi sem zárja le ezt a teret
 Nothing is connected to this node's signals	A csomópont jelei nincsenek összekötve
 Nothing is selected	Nincs kijelölve semmi
@@ -861,6 +863,7 @@ The player is missing: {}	Hiányzik a lejátszó: {}
 The player that arrived is damaged; try again	A lejátszó sérülten érkezett; próbálja újra
 The project file keeps its name	A projektfájl megtartja a nevét
 The project file stays where it is	A projektfájl a helyén marad
+The project has no files of this kind	A projektben nincs ilyen fájl
 The scene	A jelenet
 The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
@@ -1035,5 +1038,6 @@ unterminated string	le nem zárt szöveg
 yes	igen
 yes, once	igen, egyszer
 {} has no script yet	{}-nak még nincs szkriptje
+{} is not in the project	{} nincs a projektben
 {} nodes picked: a change reaches all that have it	{} csomópont kijelölve: a változás mindet eléri, amelyikben megvan
 {}: the file is too large	{}: a fájl túl nagy

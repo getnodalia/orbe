@@ -2,6 +2,7 @@
 //! What the pointer does in the 3D view while a scene is being edited: turn, slide and zoom the
 //! camera, pick a mesh, and drag the handles that move, turn or scale the selection.
 
+use super::{placing, snap};
 use super::{Action, Studio};
 use crate::gizmo3d::{self, Axis, Tool};
 use crate::glyph;
@@ -12,6 +13,8 @@ use crate::view3d::{self, Orbit};
 use egui::{Ui, Vec2};
 use nodalia_theme::creator::Look;
 use nodalia_theme::for_egui::color;
+use orbe_core::Variant;
+use orbe_math::Vec3;
 use orbe_render3d::{Ray, View};
 use orbe_scene::SceneTree;
 
@@ -256,6 +259,21 @@ impl Studio {
         }
         if let Some((_, objects, _)) = &mut self.space_scene {
             view3d::face_camera(objects, &camera);
+        }
+        if let Some((file, true)) = self.file_over_view(ui, look, response) {
+            let ray = ui.input(|i| i.pointer.interact_pos()).and_then(ray_at);
+            if let Some(ray) = ray {
+                let scene = self.space_scene.as_ref().map(|(_, scene, _)| scene);
+                let mut spot = placing::under(scene, &ray, self.orbit.distance());
+                if let (true, placing::Spot::Space(at) | placing::Spot::Floor(at)) =
+                    (command, &mut spot)
+                {
+                    if let Variant::Vec3(near) = snap::rounded("position", Variant::Vec3(*at)) {
+                        *at = Vec3 { y: at.y, ..near };
+                    }
+                }
+                actions.push(Action::PlaceFile(file, spot));
+            }
         }
         let Some((_, objects, guides)) = &self.space_scene else {
             return;

@@ -474,6 +474,7 @@ Linear Mipmap	Mipmap خطي
 Linear Mipmap Anisotropic	Mipmap خطي غير متماثل الاتجاه
 Lines	الخطوط
 List	القائمة
+Listen	استماع
 Listen to a signal of a node	الاستماع إلى إشارة من عقدة
 Loading banner	لافتة التحميل
 Local Billboard	لوحة إعلانية محلية
@@ -552,6 +553,7 @@ None	بلا
 None (Fast)	بلا (سريع)
 None set	غير محدد
 Normal Buffer	المخزن المؤقت للأسطح العادية
+Nothing	لا شيء
 Nothing closes this space in	لا شيء يغلق هذه المساحة
 Nothing is connected to this node's signals	لا شيء متصل بإشارات هذه العقدة
 Nothing is selected	لم يُحدَّد شيء
@@ -861,6 +863,7 @@ The player is missing: {}	المشغّل مفقود: {}
 The player that arrived is damaged; try again	وصل المشغّل تالفًا؛ حاول مرة أخرى
 The project file keeps its name	يحتفظ ملف المشروع باسمه
 The project file stays where it is	يبقى ملف المشروع في مكانه
+The project has no files of this kind	لا توجد في المشروع ملفات من هذا النوع
 The scene	المشهد
 The text of this field changes	يتغير نص هذا الحقل
 The tile sheet is not loaded	ورقة البلاطات غير محمّلة
@@ -1035,5 +1038,6 @@ unterminated string	نص غير مغلق
 yes	نعم
 yes, once	نعم، مرة واحدة
 {} has no script yet	{} ليس لديه سكربت بعد
+{} is not in the project	{} غير موجود في المشروع
 {} nodes picked: a change reaches all that have it	{} عقد محددة: يصل التغيير إلى كل ما يملك الخاصية
 {}: the file is too large	{}: الملف كبير جدًا

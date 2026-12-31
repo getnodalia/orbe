@@ -474,6 +474,7 @@ Linear Mipmap	Lineær mipmap
 Linear Mipmap Anisotropic	Lineær anisotropisk mipmap
 Lines	Linjer
 List	Liste
+Listen	Lyt
 Listen to a signal of a node	Lyt til et signal fra en node
 Loading banner	Indlæsningsbanner
 Local Billboard	Lokal billboard
@@ -552,6 +553,7 @@ None	Ingen
 None (Fast)	Ingen (hurtig)
 None set	Ingen angivet
 Normal Buffer	Normalbuffer
+Nothing	Intet
 Nothing closes this space in	Intet lukker dette rum
 Nothing is connected to this node's signals	Intet er forbundet til denne nodes signaler
 Nothing is selected	Intet er valgt
@@ -861,6 +863,7 @@ The player is missing: {}	Afspilleren mangler: {}
 The player that arrived is damaged; try again	Afspilleren kom beskadiget frem; prøv igen
 The project file keeps its name	Projektfilen beholder sit navn
 The project file stays where it is	Projektfilen bliver, hvor den er
+The project has no files of this kind	Projektet har ingen filer af denne slags
 The scene	Scenen
 The text of this field changes	Teksten i dette felt ændres
 The tile sheet is not loaded	Flisearket er ikke indlæst
@@ -1035,5 +1038,6 @@ unterminated string	ikke-afsluttet streng
 yes	ja
 yes, once	ja, én gang
 {} has no script yet	{} har endnu intet script
+{} is not in the project	{} er ikke i projektet
 {} nodes picked: a change reaches all that have it	{} knuder valgt: en ændring når alle, der har egenskaben
 {}: the file is too large	{}: filen er for stor

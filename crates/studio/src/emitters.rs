@@ -8,6 +8,7 @@ use orbe_scene::{Node, SceneTree};
 use crate::inspector::{
     alpha_cutoff, alpha_mode, between, soft_distance, spec, Field, Section, Spec,
 };
+use crate::pickers::Sort;
 
 const WHITE: Color = Color {
     r: 1.0,
@@ -221,7 +222,12 @@ fn movement(flat: bool) -> Section {
 fn looks(flat: bool) -> Section {
     let sizes = (0.0, 1000.0, 0.05);
     let mut specs = vec![
-        spec("texture", "Image", Field::Text, Variant::Str(String::new())),
+        spec(
+            "texture",
+            "Image",
+            Field::File(Sort::Image),
+            Variant::Str(String::new()),
+        ),
         span("scale_amount_min", "scale_amount_max", "Size", sizes, 1.0),
         number(
             "scale_end",

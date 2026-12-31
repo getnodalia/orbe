@@ -38,6 +38,7 @@ mod menu;
 mod models;
 mod physical;
 mod picker;
+mod pickers;
 mod play;
 mod players;
 mod project_page;

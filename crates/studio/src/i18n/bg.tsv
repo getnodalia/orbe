@@ -474,6 +474,7 @@ Linear Mipmap	Линейно Mipmap
 Linear Mipmap Anisotropic	Линейно Mipmap анизотропно
 Lines	Редове
 List	Списък
+Listen	Чуй
 Listen to a signal of a node	Слушай сигнал на възел
 Loading banner	Банер за зареждане
 Local Billboard	Локален билборд
@@ -552,6 +553,7 @@ None	Няма
 None (Fast)	Няма (бързо)
 None set	Не е зададено
 Normal Buffer	Буфер на нормалите
+Nothing	Нищо
 Nothing closes this space in	Нищо не затваря това пространство
 Nothing is connected to this node's signals	Нищо не е свързано със сигналите на този възел
 Nothing is selected	Нищо не е избрано
@@ -861,6 +863,7 @@ The player is missing: {}	Липсва плейърът: {}
 The player that arrived is damaged; try again	Плейърът пристигна повреден; опитайте отново
 The project file keeps its name	Файлът на проекта запазва името си
 The project file stays where it is	Файлът на проекта остава където е
+The project has no files of this kind	В проекта няма файлове от този вид
 The scene	Сцената
 The text of this field changes	Текстът на полето се променя
 The tile sheet is not loaded	Листът с плочки не е зареден
@@ -1035,5 +1038,6 @@ unterminated string	незатворен низ
 yes	да
 yes, once	да, веднъж
 {} has no script yet	{} още няма скрипт
+{} is not in the project	{} не е в проекта
 {} nodes picked: a change reaches all that have it	Избрани възли: {}. Промяната стига до всички, които имат свойството
 {}: the file is too large	{}: файлът е твърде голям

@@ -292,6 +292,11 @@ impl Assets {
         }
     }
 
+    /// The folder of the scene file, where plain paths start.
+    pub fn folder(&self) -> Option<&Path> {
+        self.folder.as_deref()
+    }
+
     /// The file a `value` of the scene names, with the extension `extension` (`what` names such
     /// files in errors); `Err` while the scene has no file or when the path is not allowed.
     pub fn resolve(&self, value: &str, extension: &str, what: &str) -> Result<PathBuf, String> {

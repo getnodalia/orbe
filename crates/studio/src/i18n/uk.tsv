@@ -474,6 +474,7 @@ Linear Mipmap	Лінійний mipmap
 Linear Mipmap Anisotropic	Лінійний анізотропний mipmap
 Lines	Лінії
 List	Список
+Listen	Прослухати
 Listen to a signal of a node	Слухати сигнал вузла
 Loading banner	Банер завантаження
 Local Billboard	Локальний білборд
@@ -552,6 +553,7 @@ None	Немає
 None (Fast)	Немає (швидко)
 None set	Не задано
 Normal Buffer	Буфер нормалей
+Nothing	Нічого
 Nothing closes this space in	Ніщо не закриває цей простір у
 Nothing is connected to this node's signals	До сигналів цього вузла ніщо не під'єднано
 Nothing is selected	Нічого не вибрано
@@ -861,6 +863,7 @@ The player is missing: {}	Програвач відсутній: {}
 The player that arrived is damaged; try again	Програвач надійшов пошкодженим; спробуйте ще раз
 The project file keeps its name	Файл проєкту зберігає назву
 The project file stays where it is	Файл проєкту залишається на місці
+The project has no files of this kind	У проєкті немає файлів цього виду
 The scene	Сцена
 The text of this field changes	Текст цього поля змінюється
 The tile sheet is not loaded	Набір плиток не завантажено
@@ -1035,5 +1038,6 @@ unterminated string	незавершений рядок
 yes	так
 yes, once	так, один раз
 {} has no script yet	{} ще не має скрипта
+{} is not in the project	{} немає в проєкті
 {} nodes picked: a change reaches all that have it	Вибрано вузлів: {}. Зміну отримають усі, хто має цю властивість
 {}: the file is too large	{}: файл завеликий

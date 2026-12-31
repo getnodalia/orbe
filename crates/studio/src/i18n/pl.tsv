@@ -474,6 +474,7 @@ Linear Mipmap	Liniowy mipmap
 Linear Mipmap Anisotropic	Liniowy mipmap anizotropowy
 Lines	Linie
 List	Lista
+Listen	Posłuchaj
 Listen to a signal of a node	Nasłuchuj sygnału węzła
 Loading banner	Baner ładowania
 Local Billboard	Lokalny billboard
@@ -552,6 +553,7 @@ None	Brak
 None (Fast)	Brak (szybki)
 None set	Nie ustawiono
 Normal Buffer	Bufor normalnych
+Nothing	Nic
 Nothing closes this space in	Nic nie zamyka tej przestrzeni
 Nothing is connected to this node's signals	Żadne sygnały tego węzła nie są połączone
 Nothing is selected	Nic nie jest zaznaczone
@@ -861,6 +863,7 @@ The player is missing: {}	Brak odtwarzacza: {}
 The player that arrived is damaged; try again	Odtwarzacz dotarł uszkodzony; spróbuj ponownie
 The project file keeps its name	Plik projektu zachowuje nazwę
 The project file stays where it is	Plik projektu pozostaje tam, gdzie jest
+The project has no files of this kind	Projekt nie ma plików tego rodzaju
 The scene	Scena
 The text of this field changes	Tekst w tym polu się zmienia
 The tile sheet is not loaded	Arkusz kafelków nie jest wczytany
@@ -1035,5 +1038,6 @@ unterminated string	niezakończony ciąg znaków
 yes	tak
 yes, once	tak, raz
 {} has no script yet	{} nie ma jeszcze skryptu
+{} is not in the project	{} nie ma w projekcie
 {} nodes picked: a change reaches all that have it	Wybrane węzły: {}. Zmiana trafia do wszystkich, które mają tę właściwość
 {}: the file is too large	{}: plik jest za duży

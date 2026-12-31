@@ -474,6 +474,7 @@ Linear Mipmap	線性 mipmap
 Linear Mipmap Anisotropic	線性非等向性 mipmap
 Lines	線條
 List	清單
+Listen	試聽
 Listen to a signal of a node	監聽節點的訊號
 Loading banner	載入橫幅
 Local Billboard	區域看板
@@ -552,6 +553,7 @@ None	無
 None (Fast)	無（快）
 None set	未設定
 Normal Buffer	法線緩衝區
+Nothing	無
 Nothing closes this space in	沒有任何東西能封閉此空間
 Nothing is connected to this node's signals	此節點的訊號沒有連接任何東西
 Nothing is selected	未選取任何項目
@@ -861,6 +863,7 @@ The player is missing: {}	缺少播放器：{}
 The player that arrived is damaged; try again	收到的播放器已損壞，請重試
 The project file keeps its name	專案檔案保留其名稱
 The project file stays where it is	專案檔案維持原位
+The project has no files of this kind	專案中沒有此類檔案
 The scene	場景
 The text of this field changes	此欄位的文字有變動
 The tile sheet is not loaded	圖塊集未載入
@@ -1035,5 +1038,6 @@ unterminated string	字串未結束
 yes	是
 yes, once	是，一次
 {} has no script yet	{} 尚無腳本
+{} is not in the project	{} 不在專案中
 {} nodes picked: a change reaches all that have it	已選擇 {} 個節點：變更會套用到所有具有該屬性的節點
 {}: the file is too large	{}：檔案太大

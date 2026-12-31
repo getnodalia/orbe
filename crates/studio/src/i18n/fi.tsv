@@ -474,6 +474,7 @@ Linear Mipmap	Lineaarinen mipmap
 Linear Mipmap Anisotropic	Lineaarinen anisotrooppinen mipmap
 Lines	Viivat
 List	Luettelo
+Listen	Kuuntele
 Listen to a signal of a node	Kuuntele solmun signaalia
 Loading banner	Latausbanneri
 Local Billboard	Paikallinen billboard
@@ -552,6 +553,7 @@ None	Ei mitään
 None (Fast)	Ei mitään (nopea)
 None set	Ei asetettu
 Normal Buffer	Normaalipuskuri
+Nothing	Ei mitään
 Nothing closes this space in	Mikään ei sulje tätä tilaa
 Nothing is connected to this node's signals	Mikään ei ole yhdistetty tämän solmun signaaleihin
 Nothing is selected	Mitään ei ole valittu
@@ -861,6 +863,7 @@ The player is missing: {}	Soitin puuttuu: {}
 The player that arrived is damaged; try again	Soitin saapui vioittuneena; yritä uudelleen
 The project file keeps its name	Projektitiedosto säilyttää nimensä
 The project file stays where it is	Projektitiedosto pysyy paikallaan
+The project has no files of this kind	Projektissa ei ole tämänlaisia tiedostoja
 The scene	Kohtaus
 The text of this field changes	Tämän kentän teksti muuttuu
 The tile sheet is not loaded	Laattalevy ei ole ladattu
@@ -1035,5 +1038,6 @@ unterminated string	päättymätön merkkijono
 yes	kyllä
 yes, once	kyllä, kerran
 {} has no script yet	{}:llä ei ole vielä skriptiä
+{} is not in the project	{} ei ole projektissa
 {} nodes picked: a change reaches all that have it	{} solmua valittu: muutos koskee kaikkia, joilla ominaisuus on
 {}: the file is too large	{}: tiedosto on liian suuri
