@@ -178,6 +178,7 @@ Conform to controller	符合控制器
 Connect	連接
 Connect…	連接…
 Constant Color	固定顏色
+Contact shadows	接觸陰影
 Container	容器
 Continue	繼續
 Convex solid	凸面實體
@@ -201,6 +202,7 @@ Cylinder	圓柱
 Cylinder (Local)	圓柱（區域）
 Damping	阻尼
 Dark	深色
+Darken corners	使角落變暗
 Dead zone	死區
 Decal Atlas	貼花圖集
 Decal Cluster	貼花叢集
@@ -409,6 +411,7 @@ Lifetime	生命週期
 Light	光源
 Light Only	僅光源
 Light and Sky	光源與天空
+Light from the sky	來自天空的光
 Lighting	照明
 Limited	受限
 Line	線
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	選取一個節點
 Self	自己
 Send a value to the others, or to one	向其他人或某一人傳送值
 Shadow Atlas	陰影圖集
+Shadow softness	陰影柔和度
 Shadows	陰影
 Shadows Only	僅陰影
 Shape	形狀

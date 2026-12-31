@@ -178,6 +178,7 @@ Conform to controller	Съобразяване с контролера
 Connect	Свържи
 Connect…	Свържи…
 Constant Color	Постоянен цвят
+Contact shadows	Контактни сенки
 Container	Контейнер
 Continue	Продължи
 Convex solid	Изпъкнало тяло
@@ -201,6 +202,7 @@ Cylinder	Цилиндър
 Cylinder (Local)	Цилиндър (локално)
 Damping	Демпфиране
 Dark	Тъмен
+Darken corners	Затъмняване на ъглите
 Dead zone	Мъртва зона
 Decal Atlas	Атлас на декали
 Decal Cluster	Клъстер на декали
@@ -409,6 +411,7 @@ Lifetime	Продължителност
 Light	Светлина
 Light Only	Само светлина
 Light and Sky	Светлина и небе
+Light from the sky	Светлина от небето
 Lighting	Осветление
 Limited	Ограничен
 Line	Линия
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Избери въ�
 Self	Себе си
 Send a value to the others, or to one	Изпращане на стойност до другите или до един
 Shadow Atlas	Атлас на сенките
+Shadow softness	Мекота на сянката
 Shadows	Сенки
 Shadows Only	Само сенки
 Shape	Форма

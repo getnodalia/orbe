@@ -114,9 +114,10 @@ fn every_part_of_a_model_is_placed_by_each_node_that_names_it() {
 
 #[test]
 fn the_picture_colours_the_surface_and_cuts_it() {
+    // A little of the white light around shows on any surface.
     let [left, right] = seen(picture_square(None, false), 2.5);
-    assert!(left[0] > 200 && left[1] < 40, "{left:?}");
-    assert!(right[1] > 200 && right[0] < 40, "{right:?}");
+    assert!(left[0] > 200 && left[1] < 60, "{left:?}");
+    assert!(right[1] > 200 && right[0] < 60, "{right:?}");
     // With a cutoff the clear half shows what is behind.
     let [left, right] = seen(picture_square(Some(0.5), false), 2.5);
     assert!(left[0] > 200, "{left:?}");
@@ -128,7 +129,7 @@ fn only_a_two_sided_surface_shows_its_back() {
     let [a, b] = seen(picture_square(None, false), -2.5);
     assert!(a[2] > 200 && b[2] > 200, "{a:?} {b:?}");
     let [a, b] = seen(picture_square(None, true), -2.5);
-    assert!(a[2] < 40 && b[2] < 40, "{a:?} {b:?}");
+    assert!(a[2] < 60 && b[2] < 60, "{a:?} {b:?}");
 }
 
 #[test]

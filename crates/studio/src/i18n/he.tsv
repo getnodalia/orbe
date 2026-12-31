@@ -178,6 +178,7 @@ Conform to controller	התאמה לבקר
 Connect	חיבור
 Connect…	חיבור…
 Constant Color	צבע קבוע
+Contact shadows	צללי מגע
 Container	מיכל
 Continue	המשך
 Convex solid	גוף קמור
@@ -201,6 +202,7 @@ Cylinder	גליל
 Cylinder (Local)	גליל (מקומי)
 Damping	שיכוך
 Dark	כהה
+Darken corners	הכהיית פינות
 Dead zone	אזור מת
 Decal Atlas	אטלס מדבקות
 Decal Cluster	אשכול מדבקות
@@ -409,6 +411,7 @@ Lifetime	משך חיים
 Light	אור
 Light Only	אור בלבד
 Light and Sky	אור ושמיים
+Light from the sky	אור מהשמיים
 Lighting	תאורה
 Limited	מוגבל
 Line	קו
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	בחרו צומת,
 Self	עצמו
 Send a value to the others, or to one	שליחת ערך לאחרים או לאחד
 Shadow Atlas	אטלס צללים
+Shadow softness	רכות הצל
 Shadows	צללים
 Shadows Only	צללים בלבד
 Shape	צורה

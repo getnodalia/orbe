@@ -30,15 +30,15 @@ pub const MAX_WALLS: usize = 512;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Light {
     /// From world points to the light's own, with the light's middle at zero.
-    to_local: Transform2D,
+    pub to_local: Transform2D,
     /// Half the width and height of what it lights, in its own pixels.
-    half: Vec2,
+    pub half: Vec2,
     /// Colour times energy, in linear light.
-    color: [f32; 3],
+    pub color: [f32; 3],
     /// The picture that shapes it; without one it fades evenly from the middle.
-    texture: Option<Arc<Texture>>,
+    pub texture: Option<Arc<Texture>>,
     /// Where its shadows are cast from, if it casts any.
-    shadows_from: Option<Vec2>,
+    pub shadows_from: Option<Vec2>,
 }
 
 /// How a lit scene is shaded.

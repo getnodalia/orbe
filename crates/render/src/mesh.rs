@@ -34,16 +34,77 @@ pub struct TexVertex {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Batch {
     /// Flat colour triangles.
-    Colored(Vec<Vertex>),
+    Colored {
+        /// Whether the lights of the scene reach it.
+        lit: bool,
+        /// The triangles.
+        vertices: Vec<Vertex>,
+    },
     /// Triangles painted with one texture.
     Textured {
         /// The image.
         texture: Arc<Texture>,
         /// How texels are sampled.
         filter: Filter,
+        /// Whether the lights of the scene reach it.
+        lit: bool,
         /// The triangles.
         vertices: Vec<TexVertex>,
     },
+}
+
+/// Whether every corner of `poly` turns the same way and it goes round only once.
+fn is_convex(poly: &[Vec2]) -> bool {
+    let n = poly.len();
+    let at = |i: usize| poly.get(i % n).copied().unwrap_or(Vec2::ZERO);
+    let (mut left, mut right, mut flips) = (false, false, 0);
+    let mut heading = 0.0f32;
+    for i in 0..n {
+        let turn = (at(i + 1) - at(i)).cross(at(i + 2) - at(i + 1));
+        left |= turn > 0.0;
+        right |= turn < 0.0;
+    }
+    // Once more past the start, so that the first change of heading is counted too.
+    for i in 0..=n {
+        let dx = at(i + 1).x - at(i).x;
+        if dx != 0.0 {
+            if heading * dx < 0.0 {
+                flips += 1;
+            }
+            heading = dx.signum();
+        }
+    }
+    left != right && flips <= 3
+}
+
+/// Whether two edges of `poly` that are not neighbours cross.
+fn crosses_itself(poly: &[Vec2]) -> bool {
+    let n = poly.len();
+    let edge = |i: usize| Some((*poly.get(i)?, *poly.get((i + 1) % n)?));
+    (0..n).any(|i| {
+        let Some((a, b)) = edge(i) else { return false };
+        (i + 2..n).filter(|j| (j + 1) % n != i).any(|j| {
+            edge(j).is_some_and(|(c, d)| {
+                (b - a).cross(c - a) * (b - a).cross(d - a) < 0.0
+                    && (d - c).cross(a - c) * (d - c).cross(b - c) < 0.0
+            })
+        })
+    })
+}
+
+/// Whether `poly` covers no area whatever its corners do: all of them stand on one line.
+fn is_flat(poly: &[Vec2]) -> bool {
+    let Some(&first) = poly.first() else {
+        return true;
+    };
+    let far = poly.iter().copied().fold(first, |far, p| {
+        if (p - first).length() > (far - first).length() {
+            p
+        } else {
+            far
+        }
+    });
+    poly.iter().all(|p| (far - first).cross(*p - first) == 0.0)
 }
 
 fn area2(poly: &[Vec2]) -> f32 {
@@ -74,6 +135,12 @@ pub fn triangulate(poly: &[Vec2]) -> Option<Vec<[usize; 3]>> {
     }
     let area = area2(poly);
     if !area.is_finite() || area == 0.0 {
+        return None;
+    }
+    if is_convex(poly) {
+        return Some((1..n - 1).map(|i| [0, i, i + 1]).collect());
+    }
+    if crosses_itself(poly) {
         return None;
     }
     let sign = if area > 0.0 { 1.0 } else { -1.0 };
@@ -164,14 +231,20 @@ pub fn build_mesh(list: &DrawList, width: u32, height: u32) -> Vec<Vertex> {
 
 /// Like [`build_mesh`], but sprites are included: the items become batches in painting order,
 /// with neighbouring items of the same kind (and texture) merged. Sprites whose quad is
-/// degenerate are skipped, as the CPU rasteriser does.
-pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
+/// degenerate are skipped, as the CPU rasteriser does, and so is what is wholly out of the image.
+/// `None` when a polygon cannot be split into triangles (it crosses itself or has more than
+/// [`MAX_TRIANGULATED_POINTS`] corners): only the CPU rasteriser draws those.
+pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Option<Vec<Batch>> {
     let mut out: Vec<Batch> = Vec::new();
     for item in &list.items {
         let Some(color) = tint(item) else { continue };
         let Some(pts) = screen_polygon(list, item, width, height) else {
             continue;
         };
+        if out_of_image(&pts, width, height) {
+            continue;
+        }
+        let shone = list.lighting.is_some() && !item.fixed;
         if let Shape::Sprite {
             texture,
             filter,
@@ -204,10 +277,11 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
             if let Some(Batch::Textured {
                 texture: t,
                 filter: f,
+                lit,
                 vertices,
             }) = out.last_mut()
             {
-                if Arc::ptr_eq(t, texture) && f == filter {
+                if Arc::ptr_eq(t, texture) && f == filter && *lit == shone {
                     vertices.extend(quad);
                     continue;
                 }
@@ -215,12 +289,16 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
             out.push(Batch::Textured {
                 texture: Arc::clone(texture),
                 filter: *filter,
+                lit: shone,
                 vertices: quad.to_vec(),
             });
             continue;
         }
         let Some(tris) = triangulate(&pts) else {
-            continue;
+            if is_flat(&pts) {
+                continue;
+            }
+            return None;
         };
         let mut verts = Vec::with_capacity(tris.len() * 3);
         for [a, b, c3] in tris {
@@ -233,13 +311,23 @@ pub fn build_batches(list: &DrawList, width: u32, height: u32) -> Vec<Batch> {
                 }
             }
         }
-        if let Some(Batch::Colored(last)) = out.last_mut() {
-            last.extend(verts);
-        } else {
-            out.push(Batch::Colored(verts));
+        match out.last_mut() {
+            Some(Batch::Colored { lit, vertices }) if *lit == shone => vertices.extend(verts),
+            _ => out.push(Batch::Colored {
+                lit: shone,
+                vertices: verts,
+            }),
         }
     }
-    out
+    Some(out)
+}
+
+/// Whether the shape with these corners has nothing to show in an image of `width` x `height`.
+fn out_of_image(pts: &[Vec2], width: u32, height: u32) -> bool {
+    pts.iter().all(|p| p.x <= 0.0)
+        || pts.iter().all(|p| p.y <= 0.0)
+        || pts.iter().all(|p| p.x >= width as f32)
+        || pts.iter().all(|p| p.y >= height as f32)
 }
 
 #[cfg(test)]
@@ -354,12 +442,12 @@ mod tests {
             camera: None,
             lighting: None,
         };
-        let b = build_batches(&list, 32, 32);
+        let b = build_batches(&list, 32, 32).unwrap();
         assert_eq!(b.len(), 4);
-        assert!(matches!(&b[0], Batch::Colored(v) if v.len() == 12));
+        assert!(matches!(&b[0], Batch::Colored { vertices, .. } if vertices.len() == 12));
         assert!(matches!(&b[1], Batch::Textured { vertices, .. } if vertices.len() == 12));
         assert!(matches!(&b[2], Batch::Textured { vertices, .. } if vertices.len() == 6));
-        assert!(matches!(&b[3], Batch::Colored(v) if v.len() == 6));
+        assert!(matches!(&b[3], Batch::Colored { vertices, .. } if vertices.len() == 6));
         if let Batch::Textured { vertices, .. } = &b[2] {
             assert_eq!(vertices[0].uv, [0.0, 0.0]);
             assert_eq!(vertices[2].uv, [1.0, 1.0]);
@@ -385,6 +473,45 @@ mod tests {
             camera: None,
             lighting: None,
         };
-        assert!(build_batches(&list, 8, 8).is_empty());
+        assert!(build_batches(&list, 8, 8).unwrap().is_empty());
+    }
+
+    #[test]
+    fn shapes_that_cross_themselves_are_left_to_the_processor() {
+        let list = |points: Vec<Vec2>| DrawList {
+            items: vec![DrawItem {
+                world: Transform2D::from_rotation_scale_origin(0.0, Vec2::ONE, v(1.0, 1.0)),
+                z: 0,
+                shape: Shape::Polygon(points),
+                color: Color::new(1.0, 1.0, 1.0, 1.0),
+                fixed: false,
+            }],
+            camera: None,
+            lighting: None,
+        };
+        let bow = vec![v(0.0, 0.0), v(6.0, 6.0), v(6.0, 0.0), v(0.0, 6.0)];
+        assert!(build_batches(&list(bow), 8, 8).is_none());
+        // A five-pointed star drawn in one stroke turns the same way at each corner.
+        let star: Vec<Vec2> = (0..5)
+            .map(|i| {
+                let a = i as f32 * 2.0 * std::f32::consts::TAU / 5.0;
+                v(3.0 + 3.0 * a.sin(), 3.0 - 3.0 * a.cos())
+            })
+            .collect();
+        assert!(build_batches(&list(star), 8, 8).is_none());
+        // A line covers nothing, and neither does what is out of sight.
+        let line = vec![v(0.0, 0.0), v(3.0, 3.0), v(6.0, 6.0)];
+        assert_eq!(build_batches(&list(line), 8, 8), Some(Vec::new()));
+        let away = vec![v(20.0, 0.0), v(26.0, 0.0), v(26.0, 6.0)];
+        assert_eq!(build_batches(&list(away), 8, 8), Some(Vec::new()));
+        // A long round shape is split at once.
+        let round: Vec<Vec2> = (0..1000)
+            .map(|i| {
+                let a = i as f32 * std::f32::consts::TAU / 1000.0;
+                v(300.0 * a.cos(), 300.0 * a.sin())
+            })
+            .collect();
+        assert!(is_convex(&round));
+        assert_eq!(triangulate(&round).unwrap().len(), 998);
     }
 }

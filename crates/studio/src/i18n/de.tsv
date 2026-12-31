@@ -178,6 +178,7 @@ Conform to controller	An Controller anpassen
 Connect	Verbinden
 Connect…	Verbinden…
 Constant Color	Konstante Farbe
+Contact shadows	Kontaktschatten
 Container	Container
 Continue	Weiter
 Convex solid	Konvexer Körper
@@ -201,6 +202,7 @@ Cylinder	Zylinder
 Cylinder (Local)	Zylinder (lokal)
 Damping	Dämpfung
 Dark	Dunkel
+Darken corners	Ecken abdunkeln
 Dead zone	Totzone
 Decal Atlas	Decal-Atlas
 Decal Cluster	Decal-Cluster
@@ -409,6 +411,7 @@ Lifetime	Lebensdauer
 Light	Licht
 Light Only	Nur Licht
 Light and Sky	Licht und Himmel
+Light from the sky	Licht vom Himmel
 Lighting	Beleuchtung
 Limited	Begrenzt
 Line	Linie
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Wähle einen Knote
 Self	Selbst
 Send a value to the others, or to one	Einen Wert an die anderen oder an einen senden
 Shadow Atlas	Schattenatlas
+Shadow softness	Weichheit des Schattens
 Shadows	Schatten
 Shadows Only	Nur Schatten
 Shape	Form

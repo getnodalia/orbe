@@ -178,6 +178,7 @@ Conform to controller	Tilpass til kontroller
 Connect	Koble til
 Connect…	Koble til…
 Constant Color	Konstant farge
+Contact shadows	Kontaktskygger
 Container	Beholder
 Continue	Fortsett
 Convex solid	Konveks solid
@@ -201,6 +202,7 @@ Cylinder	Sylinder
 Cylinder (Local)	Sylinder (lokal)
 Damping	Dempning
 Dark	Mørk
+Darken corners	Gjør hjørner mørkere
 Dead zone	Dødsone
 Decal Atlas	Dekal-atlas
 Decal Cluster	Dekal-klynge
@@ -409,6 +411,7 @@ Lifetime	Levetid
 Light	Lys
 Light Only	Kun lys
 Light and Sky	Lys og himmel
+Light from the sky	Lys fra himmelen
 Lighting	Belysning
 Limited	Begrenset
 Line	Linje
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Velg en node, sett
 Self	Selv
 Send a value to the others, or to one	Send en verdi til de andre, eller til én
 Shadow Atlas	Skyggeatlas
+Shadow softness	Skyggens mykhet
 Shadows	Skygger
 Shadows Only	Bare skygger
 Shape	Form

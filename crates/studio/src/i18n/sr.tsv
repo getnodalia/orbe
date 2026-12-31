@@ -178,6 +178,7 @@ Conform to controller	Прилагоди контролеру
 Connect	Повежи
 Connect…	Повежи…
 Constant Color	Константна боја
+Contact shadows	Контактне сенке
 Container	Контејнер
 Continue	Настави
 Convex solid	Конвексно тело
@@ -201,6 +202,7 @@ Cylinder	Ваљак
 Cylinder (Local)	Ваљак (локално)
 Damping	Пригушење
 Dark	Тамно
+Darken corners	Затамни углове
 Dead zone	Мртва зона
 Decal Atlas	Атлас налепница
 Decal Cluster	Кластер налепница
@@ -409,6 +411,7 @@ Lifetime	Трајање
 Light	Светло
 Light Only	Само светло
 Light and Sky	Светло и небо
+Light from the sky	Светлост са неба
 Lighting	Осветљење
 Limited	Ограничено
 Line	Линија
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Изаберите
 Self	Сопствени
 Send a value to the others, or to one	Пошаљи вредност осталима или једном
 Shadow Atlas	Атлас сенки
+Shadow softness	Мекоћа сенке
 Shadows	Сенке
 Shadows Only	Само сенке
 Shape	Облик

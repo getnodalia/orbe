@@ -178,6 +178,7 @@ Conform to controller	Přizpůsobit ovladači
 Connect	Připojit
 Connect…	Připojit…
 Constant Color	Konstantní barva
+Contact shadows	Kontaktní stíny
 Container	Kontejner
 Continue	Pokračovat
 Convex solid	Konvexní těleso
@@ -201,6 +202,7 @@ Cylinder	Válec
 Cylinder (Local)	Válec (lokální)
 Damping	Tlumení
 Dark	Tmavé
+Darken corners	Ztmavit rohy
 Dead zone	Mrtvá zóna
 Decal Atlas	Atlas nálepek
 Decal Cluster	Shluk nálepek
@@ -409,6 +411,7 @@ Lifetime	Životnost
 Light	Světlo
 Light Only	Pouze světlo
 Light and Sky	Světlo a obloha
+Light from the sky	Světlo z oblohy
 Lighting	Osvětlení
 Limited	Omezené
 Line	Čára
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Vyberte uzel, nast
 Self	Sám sebe
 Send a value to the others, or to one	Poslat hodnotu ostatním, nebo jednomu
 Shadow Atlas	Atlas stínů
+Shadow softness	Měkkost stínu
 Shadows	Stíny
 Shadows Only	Pouze stíny
 Shape	Tvar

@@ -178,6 +178,7 @@ Conform to controller	Mukauta ohjaimeen
 Connect	Yhdistä
 Connect…	Yhdistä…
 Constant Color	Vakioväri
+Contact shadows	Kosketusvarjot
 Container	Säiliö
 Continue	Jatka
 Convex solid	Kupera runko
@@ -201,6 +202,7 @@ Cylinder	Sylinteri
 Cylinder (Local)	Sylinteri (paikallinen)
 Damping	Vaimennus
 Dark	Tumma
+Darken corners	Tummenna kulmat
 Dead zone	Kuollut alue
 Decal Atlas	Tarra-atlas
 Decal Cluster	Tarra-klusteri
@@ -409,6 +411,7 @@ Lifetime	Elinikä
 Light	Valo
 Light Only	Vain valo
 Light and Sky	Valo ja taivas
+Light from the sky	Valo taivaalta
 Lighting	Valaistus
 Limited	Rajoitettu
 Line	Viiva
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Valitse solmu, ase
 Self	Itse
 Send a value to the others, or to one	Lähetä arvo muille tai yhdelle
 Shadow Atlas	Varjoatlas
+Shadow softness	Varjon pehmeys
 Shadows	Varjot
 Shadows Only	Vain varjot
 Shape	Muoto

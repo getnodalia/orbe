@@ -178,6 +178,7 @@ Conform to controller	مطابقة وحدة التحكم
 Connect	توصيل
 Connect…	توصيل…
 Constant Color	لون ثابت
+Contact shadows	ظلال التلامس
 Container	حاوية
 Continue	متابعة
 Convex solid	مجسم محدب
@@ -201,6 +202,7 @@ Cylinder	أسطوانة
 Cylinder (Local)	أسطوانة (محلية)
 Damping	التخميد
 Dark	داكن
+Darken corners	تعتيم الزوايا
 Dead zone	المنطقة الميتة
 Decal Atlas	أطلس الملصقات
 Decal Cluster	عنقود الملصقات
@@ -409,6 +411,7 @@ Lifetime	مدة الحياة
 Light	ضوء
 Light Only	الضوء فقط
 Light and Sky	الضوء والسماء
+Light from the sky	ضوء من السماء
 Lighting	الإضاءة
 Limited	محدود
 Line	خط
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	حدّد عقدة�
 Self	الذات
 Send a value to the others, or to one	أرسل قيمة إلى الآخرين أو إلى واحد
 Shadow Atlas	أطلس الظلال
+Shadow softness	نعومة الظل
 Shadows	الظلال
 Shadows Only	الظلال فقط
 Shape	الشكل

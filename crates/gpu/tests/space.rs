@@ -206,6 +206,9 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
     let mut outdoors = scene.clone();
     outdoors.environment = Environment {
         background: None,
+        sky_light: 0.7,
+        sky_energy: 1.5,
+        contact: None,
         glow: Some(orbe_render3d::Glow {
             intensity: 1.0,
             threshold: 0.5,
@@ -294,6 +297,7 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             energy: 6.0,
             shadows: true,
+            blur: 2.0,
         };
         scene.lights = vec![light];
         let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
@@ -303,6 +307,7 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
         // And the shadow really is there.
         scene.lights = vec![Light {
             shadows: false,
+            blur: 1.0,
             ..light
         }];
         let open = render3d(&scene, 160, 120, CLEAR).unwrap();
@@ -310,6 +315,69 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
     }
     // A scene that stops casting after one that did still draws.
     gpu.render3d(&scene, 64, 48, CLEAR).unwrap();
+}
+
+/// A sun over a scene that reaches far, which takes several views, over shiny things that show
+/// the sky in different sharpness.
+#[test]
+fn far_reaching_shadows_and_reflections_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    scene.objects[2] = object(
+        Mesh::plane(8.0, 8.0).unwrap(),
+        Vec3::new(0.0, -1.2, -4.0),
+        Color::new(0.6, 0.6, 0.6, 1.0),
+        Skin::default(),
+    );
+    let far = Object {
+        world: Mat4::from_translation(Vec3::new(0.0, 0.0, -200.0)),
+        ..scene.objects[1].clone()
+    };
+    scene.objects.push(far);
+    scene.environment.sky = Some(Sky {
+        top: Color::new(0.1, 0.2, 0.8, 1.0),
+        horizon: Color::new(0.8, 0.7, 0.6, 1.0),
+        ground: Color::new(0.2, 0.15, 0.1, 1.0),
+    });
+    scene.lights = vec![Light {
+        kind: LightKind::Directional {
+            direction: Vec3::new(-0.5, -1.0, -0.3),
+        },
+        color: Color::new(1.0, 1.0, 1.0, 1.0),
+        energy: 2.0,
+        shadows: true,
+        blur: 1.0,
+    }];
+    assert!(orbe_render3d::rig(&scene, 4.0 / 3.0).views.len() > 1);
+    for roughness in [0.0, 0.1, 0.4, 0.75, 1.0] {
+        for object in &mut scene.objects {
+            object.material.metallic = 1.0;
+            object.material.roughness = roughness;
+        }
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 4);
+        assert!(share < 0.01, "{roughness}: {share} of the pixels differ");
+    }
+}
+
+#[test]
+fn contact_shadows_match_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    scene.ambient = Color::new(0.5, 0.5, 0.5, 1.0);
+    scene.lights.clear();
+    let plain = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    scene.environment.contact = Some(orbe_render3d::ContactShadow {
+        radius: 0.8,
+        strength: 2.0,
+    });
+    let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    // A look at the very edge of a thing may find it or miss it, which is a small part of a pixel.
+    let share = differing(&reference, &drawn, 8);
+    assert!(share < 0.01, "{share} of the pixels differ");
+    assert!(differing(&plain, &drawn, 8) > 0.01);
 }
 
 /// Not a check: prints how long each renderer takes. Run with

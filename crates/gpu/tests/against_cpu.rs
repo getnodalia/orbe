@@ -316,3 +316,140 @@ fn many_sprites_and_degenerate_ones_do_not_fail() {
     let img = gpu.render(&list, 40, 40, Color::default()).unwrap();
     assert_eq!((img.width(), img.height()), (40, 40));
 }
+
+/// A sprite, shapes, a label-like fixed box and the lights of a dark room, one with a picture.
+fn dark_room() -> DrawList {
+    let mut t = SceneTree::new("Root", "Node2D").unwrap();
+    let root = t.root();
+    let v2 = |x: f32, y: f32| Variant::Vec2(Vec2::new(x, y));
+    let mut add = |parent, name: &str, class: &str, props: Vec<(&str, Variant)>| {
+        let h = t.add_child(parent, name, class).unwrap();
+        for (key, value) in props {
+            t.set_property(h, key, value).unwrap();
+        }
+        h
+    };
+    let color = |r, g, b| Variant::Color(Color::new(r, g, b, 1.0));
+    add(
+        root,
+        "Floor",
+        "ColorRect",
+        vec![
+            ("position", v2(-100.0, -80.0)),
+            ("size", v2(200.0, 160.0)),
+            ("color", color(0.8, 0.7, 0.6)),
+        ],
+    );
+    add(
+        root,
+        "Dark",
+        "CanvasModulate",
+        vec![("color", color(0.1, 0.1, 0.2))],
+    );
+    add(
+        root,
+        "Camera",
+        "Camera2D",
+        vec![("position", v2(5.0, -3.0)), ("zoom", v2(1.5, 1.5))],
+    );
+    add(
+        root,
+        "Lamp",
+        "PointLight2D",
+        vec![
+            ("position", v2(-20.0, 0.0)),
+            ("color", color(1.0, 0.7, 0.3)),
+            ("energy", Variant::Float(1.5)),
+            ("texture_scale", Variant::Float(0.4)),
+            ("shadow_enabled", Variant::Bool(true)),
+        ],
+    );
+    add(
+        root,
+        "Shaped",
+        "PointLight2D",
+        vec![
+            ("position", v2(30.0, 10.0)),
+            ("rotation", Variant::Float(0.4)),
+            ("texture", Variant::Str("res://glow.png".into())),
+            ("texture_scale", Variant::Float(16.0)),
+            ("color", color(0.2, 0.5, 1.0)),
+        ],
+    );
+    let corners = [0.0, -14.0, 6.0, -14.0, 6.0, 10.0, 0.0, 10.0];
+    let outline = Variant::Array(corners.iter().map(|f| Variant::Float(*f)).collect());
+    add(root, "Wall", "LightOccluder2D", vec![("polygon", outline)]);
+    let layer = add(root, "Hud", "CanvasLayer", vec![]);
+    add(
+        layer,
+        "Bar",
+        "ColorRect",
+        vec![
+            ("position", v2(4.0, 4.0)),
+            ("size", v2(40.0, 8.0)),
+            ("color", color(0.9, 0.9, 0.9)),
+        ],
+    );
+    let mut textures = orbe_render::Textures::default();
+    let glow = [
+        [255, 255, 255, 255],
+        [255, 120, 60, 200],
+        [60, 255, 90, 120],
+        [255, 255, 255, 30],
+    ];
+    let glow = Texture::from_rgba8(2, 2, &glow.concat()).unwrap();
+    assert!(textures.insert("res://glow.png", glow));
+    orbe_render::build_draw_list_with(&t, &textures)
+}
+
+#[test]
+fn lights_and_their_shadows_match_the_cpu_rasteriser() {
+    let list = dark_room();
+    let lighting = list.lighting.as_ref().unwrap();
+    assert_eq!((lighting.lights.len(), lighting.walls.len()), (2, 4));
+    let Some(gpu) = gpu() else { return };
+    let clear = Color::new(0.0, 0.0, 0.0, 1.0);
+    let (w, h) = (160, 120);
+    let cpu = render(&list, w, h, clear).unwrap();
+    // Twice: the second picture uses the textures that are already on the card.
+    for _ in 0..2 {
+        let on_gpu = gpu.render(&list, w, h, clear).unwrap();
+        let differing = cpu
+            .pixels()
+            .chunks(4)
+            .zip(on_gpu.pixels().chunks(4))
+            .filter(|(a, b)| a.iter().zip(*b).any(|(x, y)| x.abs_diff(*y) > 2))
+            .count();
+        assert!(differing <= 12, "{differing} pixels differ");
+    }
+    // The picture has light, darkness and a shadow behind the wall.
+    let brightness = |x, y| {
+        let p = cpu.pixel(x, y).unwrap();
+        u32::from(p[0]) + u32::from(p[1]) + u32::from(p[2])
+    };
+    assert!(brightness(45, 64) > 2 * brightness(2, 118));
+    // What a canvas layer holds is not darkened.
+    assert_eq!(
+        gpu.render(&list, w, h, clear).unwrap().pixel(20, 8),
+        cpu.pixel(20, 8)
+    );
+}
+
+#[test]
+fn a_shape_that_crosses_itself_is_refused_rather_than_left_out() {
+    let Some(gpu) = gpu() else { return };
+    let corners = [(0.0, 0.0), (8.0, 8.0), (8.0, 0.0), (0.0, 8.0)];
+    let list = DrawList {
+        items: vec![DrawItem {
+            world: Transform2D::default(),
+            z: 0,
+            shape: Shape::Polygon(corners.iter().map(|(x, y)| Vec2::new(*x, *y)).collect()),
+            color: Color::new(1.0, 1.0, 1.0, 1.0),
+            fixed: false,
+        }],
+        camera: None,
+        lighting: None,
+    };
+    let refused = gpu.render(&list, 8, 8, Color::default());
+    assert!(matches!(refused, Err(GpuError::Shape)));
+}

@@ -61,12 +61,7 @@ pub struct Object {
 impl Object {
     /// The eight corners of the box around the mesh, in world space.
     pub fn box_corners(&self) -> [Vec3; 8] {
-        let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
-        let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
-        for p in self.mesh.positions() {
-            low = Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z));
-            high = Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z));
-        }
+        let (low, high) = self.mesh.bounds();
         let at = |i: usize| {
             self.world.transform_point(Vec3::new(
                 if i & 1 == 0 { low.x } else { high.x },
@@ -240,6 +235,7 @@ fn light_of(tree: &SceneTree, h: Handle<Node>, kind: &str, world: &Mat4) -> Opti
             tree.property(h, "shadow_enabled"),
             Some(Variant::Bool(true))
         ),
+        blur: or("shadow_blur", 1.0),
     })
 }
 

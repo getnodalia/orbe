@@ -178,6 +178,7 @@ Conform to controller	Sesuaikan dengan pengontrol
 Connect	Hubungkan
 Connect…	Hubungkan…
 Constant Color	Warna konstan
+Contact shadows	Bayangan kontak
 Container	Kontainer
 Continue	Lanjutkan
 Convex solid	Padat cembung
@@ -201,6 +202,7 @@ Cylinder	Silinder
 Cylinder (Local)	Silinder (Lokal)
 Damping	Redaman
 Dark	Gelap
+Darken corners	Gelapkan sudut
 Dead zone	Zona mati
 Decal Atlas	Atlas dekal
 Decal Cluster	Kluster dekal
@@ -409,6 +411,7 @@ Lifetime	Masa hidup
 Light	Cahaya
 Light Only	Cahaya saja
 Light and Sky	Cahaya dan langit
+Light from the sky	Cahaya dari langit
 Lighting	Pencahayaan
 Limited	Terbatas
 Line	Garis
@@ -654,6 +657,7 @@ Select a node, put the playhead on a moment and press Add key	Pilih node, letakk
 Self	Diri sendiri
 Send a value to the others, or to one	Kirim nilai ke yang lain, atau ke satu pemain
 Shadow Atlas	Atlas bayangan
+Shadow softness	Kelembutan bayangan
 Shadows	Bayangan
 Shadows Only	Bayangan saja
 Shape	Bentuk

@@ -44,6 +44,8 @@ pub struct Mesh {
     indices: Vec<u32>,
     /// Picture coordinates, one per position, or empty.
     uvs: Vec<[f32; 2]>,
+    /// The lowest and the highest corner of the box around it.
+    bounds: (Vec3, Vec3),
 }
 
 impl Mesh {
@@ -68,7 +70,14 @@ impl Mesh {
         if !positions.iter().chain(&normals).all(|v| v.is_finite()) {
             return Err(MeshError::NotFinite);
         }
+        let mut low = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
+        let mut high = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
+        for p in &positions {
+            low = Vec3::new(low.x.min(p.x), low.y.min(p.y), low.z.min(p.z));
+            high = Vec3::new(high.x.max(p.x), high.y.max(p.y), high.z.max(p.z));
+        }
         Ok(Mesh {
+            bounds: (low, high),
             positions,
             normals,
             indices,
@@ -91,6 +100,11 @@ impl Mesh {
     /// Picture coordinates, one per position, or empty when the mesh has none.
     pub fn uvs(&self) -> &[[f32; 2]] {
         &self.uvs
+    }
+
+    /// The lowest and the highest corner of the box around the mesh.
+    pub fn bounds(&self) -> (Vec3, Vec3) {
+        self.bounds
     }
 
     /// Vertex positions.
