@@ -16,7 +16,7 @@ Assets Orbe adds. The upstream engine's authors are credited in `NOTICE`.
 | `crates/import/tests/data/{t.scn,t.res,g.res,big.scn}` | Orbe contributors | original work: four small files (a scene, a resource, a compressed resource and a compressed scene of 401 nodes) saved by the C++ editor from a generated scene | MIT | tests of the binary importer |
 | `crates/audio/tests/data/{mono,stereo}.{ogg,s16}` | Orbe contributors | original work: generated tones and noise, encoded and decoded back with ffmpeg | MIT | tests of the Ogg Vorbis decoder |
 
-## Nodalia Arco 1.250, Arco Mono 1.310
+## Nodalia Arco 1.250, Arco Mono 1.320
 
 Interface typefaces by The Nodalia Project Authors. [Foundation](https://github.com/getnodalia/foundation/tree/0c41421d1a217f16a18f9a32880b49d112cf9420/fonts) supplies the static UI and monospace fonts under SIL OFL 1.1. Include the following licence with redistributed application assets.
 
@@ -116,7 +116,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Nodalia Emoji 1.0
 
-Nodalia Emoji 1.0 by The Nodalia Project Authors uses the same SIL OFL 1.1 licence as Arco. The [Nodalia Design adapter](https://github.com/getnodalia/nodalia-design/tree/e115cb22e4e54606663efa1d3e023f11930dbf6b/packages/gtk/crate/fonts/nodalia-emoji) bundles the Foundation colour font. Keep the OFL and Unicode data notices with the distributed fonts.
+Nodalia Emoji 1.0 by The Nodalia Project Authors uses the same SIL OFL 1.1 licence as Arco. The [Nodalia Design adapter](https://github.com/getnodalia/nodalia-design/tree/9b0cbafc101ee15a931d1e24282c58ba44459e0b/packages/gtk/crate/fonts/nodalia-emoji) bundles the Foundation colour font. Keep the OFL and Unicode data notices with the distributed fonts.
 
 UNICODE LICENSE V3
 
