@@ -23,8 +23,10 @@ A direction from four actions	Een richting uit vier acties
 A filter, echo or reverb on a bus	Een filter, echo of galm op een bus
 A link of this text is clicked	Er wordt op een link in deze tekst geklikt
 A number at random between two	Een willekeurig getal tussen twee
+A program, in a zip	Een programma, in een zip
 A scene cannot hold itself	Een scène kan zichzelf niet bevatten
 A script can call	Een script kan aanroepen
+A single program	Eén programma
 A value arrives from another player	Er komt een waarde van een andere speler
 ACES	ACES
 About {}	Over {}
@@ -59,6 +61,7 @@ Always (Slow)	Altijd (traag)
 Always Show	Altijd tonen
 Ambient light	Omgevingslicht
 Amount	Hoeveelheid
+An app, in a zip	Een app, in een zip
 An item of a list of several is picked or left	Een item van een meervoudige lijst wordt gekozen of losgelaten
 An item of this list is chosen	Een item uit deze lijst wordt gekozen
 Anchors	Ankers
@@ -131,6 +134,7 @@ Box	Doos
 Box (Local)	Doos (lokaal)
 Braking	Afremming
 Braking over life	Afremming tijdens het leven
+Bringing the player: {} %	Speler ophalen: {} %
 Busy	Bezig
 Button Press	Knop ingedrukt
 Button Release	Knop losgelaten
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Exclusief volledig scherm
 Expand	Uitbreiden
 Expected {}	Verwacht {}
 Expo	Exponentieel
-Export for the web	Exporteren voor het web
+Export	Exporteren
+Export for {}	Exporteren voor {}
 Export game	Spel exporteren
 Export the model as a .glb file, or move it into the project	Exporteer het model als .glb-bestand, of verplaats het naar het project
 Exported {}	{} geëxporteerd
@@ -559,6 +564,7 @@ One	Eén
 One floor down (Page Down)	Een verdieping omlaag (Page Down)
 One floor up (Page Up)	Een verdieping omhoog (Page Up)
 One of a script…	Een waarde van een script…
+One page for any browser	Eén pagina voor elke browser
 One shot	Eenmalig
 One way	Eenrichtingsverkeer
 Only the view	Alleen de weergave
@@ -824,6 +830,7 @@ That file is not in the project	Dat bestand staat niet in het project
 That name cannot be used	Die naam kan niet worden gebruikt
 The engine calls	De engine roept aan
 The export stopped	De export is gestopt
+The first game for another system downloads what it needs.	Het eerste spel voor een ander systeem downloadt wat het nodig heeft.
 The first thing between two points	Het eerste tussen twee punten
 The function {} is written twice	De functie {} is twee keer geschreven
 The game's language	De taal van het spel
@@ -837,7 +844,9 @@ The nodes inside a node	De knopen binnen een knoop
 The nodes of a group	De nodes van een groep
 The numbers of the other players	De nummers van de andere spelers
 The picked nodes differ here	De gekozen knopen verschillen hier
+The player could not be downloaded: {}	De speler kon niet worden gedownload: {}
 The player is missing: {}	De speler ontbreekt: {}
+The player that arrived is damaged; try again	De speler is beschadigd aangekomen; probeer het opnieuw
 The project file keeps its name	Het projectbestand behoudt zijn naam
 The project file stays where it is	Het projectbestand blijft waar het is
 The scene	De scène
@@ -845,11 +854,13 @@ The text of this field changes	De tekst van dit veld verandert
 The tile sheet is not loaded	Het tegelblad is niet geladen
 The tile sheet is smaller than one tile	Het tegelblad is kleiner dan één tegel
 The tile sheet is too large to show	Het tegelblad is te groot om te tonen
+The whole game goes in one file; nobody needs Orbe to play it.	Het hele spel zit in één bestand; niemand heeft Orbe nodig om het te spelen.
 The words of a key for a number of things	De woorden van een sleutel voor een aantal
 The words of a key in the game's language	De woorden van een sleutel in de taal van het spel
 Theme	Thema
 There are too many models with that name	Er zijn te veel modellen met die naam
 There is already a file with that name	Er bestaat al een bestand met die naam
+There is no folder to keep the player in	Er is geen map om de speler in te bewaren
 There is no node to paste	Er is geen node om te plakken
 Thickness	Dikte
 This button is pressed	Deze knop is ingedrukt
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Deze map bevat geen project met een
 This game has joined the host	Dit spel doet mee bij de host
 This node	Deze node
 This node is in no group	Deze node zit in geen enkele groep
-This platform has no player to export with	Dit platform heeft geen speler om mee te exporteren
 This player's number	Het nummer van deze speler
 This script comes from another engine and does not run here	Dit script komt uit een andere engine en wordt hier niet uitgevoerd
 This slider or bar changes	Deze schuifregelaar of balk verandert
 This timer runs out	Deze timer loopt af
+This version of Orbe has no player for that system	Deze versie van Orbe heeft geen speler voor dat systeem
 Thumbnails	Miniaturen
 Tile	Tegel
 Tile Fit	Tegel passend maken
@@ -939,6 +950,7 @@ Wait	Wachten
 Wait time	Wachttijd
 Walks	Loopt
 Way out	Uitweg
+Web	Web
 Web page	Webpagina
 Website	Website
 What is in a cell	Wat er in een cel zit

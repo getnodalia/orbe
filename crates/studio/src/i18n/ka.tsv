@@ -23,8 +23,10 @@ A direction from four actions	მიმართულება ოთხი მ
 A filter, echo or reverb on a bus	ფილტრი, ექო ან რევერბერაცია სალტეზე
 A link of this text is clicked	ამ ტექსტის ბმულზე აწკაპუნებენ
 A number at random between two	შემთხვევითი რიცხვი ორს შორის
+A program, in a zip	პროგრამა zip-ში
 A scene cannot hold itself	სცენა ვერ შეიცავს საკუთარ თავს
 A script can call	სკრიპტს შეუძლია გამოიძახოს
+A single program	ერთი პროგრამა
 A value arrives from another player	სხვა მოთამაშისგან მნიშვნელობა მოდის
 ACES	ACES
 About {}	{}-ს შესახებ
@@ -59,6 +61,7 @@ Always (Slow)	ყოველთვის (ნელი)
 Always Show	ყოველთვის ჩვენება
 Ambient light	გარემო განათება
 Amount	რაოდენობა
+An app, in a zip	აპი zip-ში
 An item of a list of several is picked or left	მრავალარჩევანიანი სიის ელემენტი მოინიშნება ან მოიხსნება
 An item of this list is chosen	ამ სიიდან ერთი ელემენტი შეირჩევა
 Anchors	ღუზები
@@ -131,6 +134,7 @@ Box	ყუთი
 Box (Local)	ყუთი (ლოკალური)
 Braking	დამუხრუჭება
 Braking over life	დამუხრუჭება სიცოცხლის განმავლობაში
+Bringing the player: {} %	დამკვრელის მოტანა: {} %
 Busy	დაკავებული
 Button Press	ღილაკის დაჭერა
 Button Release	ღილაკის გაშვება
@@ -291,7 +295,8 @@ Exclusive Fullscreen	ექსკლუზიური სრული ეკრ
 Expand	გაფართოება
 Expected {}	მოსალოდნელია {}
 Expo	ექსპონენციალური
-Export for the web	ექსპორტი ვებისთვის
+Export	ექსპორტი
+Export for {}	ექსპორტი: {}
 Export game	თამაშის ექსპორტი
 Export the model as a .glb file, or move it into the project	მოდელის ექსპორტი .glb ფაილად ან პროექტში გადატანა
 Exported {}	ექსპორტირებულია {}
@@ -559,6 +564,7 @@ One	ერთი
 One floor down (Page Down)	სართულით ქვემოთ (Page Down)
 One floor up (Page Up)	სართულით ზემოთ (Page Up)
 One of a script…	სკრიპტის მნიშვნელობა…
+One page for any browser	ერთი გვერდი ნებისმიერი ბრაუზერისთვის
 One shot	ერთჯერადი
 One way	ცალმხრივი
 Only the view	მხოლოდ ხედი
@@ -824,6 +830,7 @@ That file is not in the project	ეს ფაილი პროექტში 
 That name cannot be used	ეს სახელი ვერ გამოიყენება
 The engine calls	ძრავა იძახებს
 The export stopped	ექსპორტი შეწყდა
+The first game for another system downloads what it needs.	სხვა სისტემისთვის პირველი თამაში ჩამოტვირთავს იმას, რაც სჭირდება.
 The first thing between two points	პირველი, რაც ორ წერტილს შორისაა
 The function {} is written twice	ფუნქცია {} ორჯერ არის დაწერილი
 The game's language	თამაშის ენა
@@ -837,7 +844,9 @@ The nodes inside a node	კვანძის შიგნით მყოფი
 The nodes of a group	ჯგუფის კვანძები
 The numbers of the other players	სხვა მოთამაშეების ნომრები
 The picked nodes differ here	არჩეული კვანძები აქ განსხვავდება
+The player could not be downloaded: {}	დამკვრელის ჩამოტვირთვა ვერ მოხერხდა: {}
 The player is missing: {}	დამკვრელი აკლია: {}
+The player that arrived is damaged; try again	დამკვრელი დაზიანებული მოვიდა; სცადეთ ხელახლა
 The project file keeps its name	პროექტის ფაილი თავის სახელს ინარჩუნებს
 The project file stays where it is	პროექტის ფაილი რჩება თავის ადგილას
 The scene	სცენა
@@ -845,11 +854,13 @@ The text of this field changes	ამ ველის ტექსტი იც�
 The tile sheet is not loaded	ტაილების ფურცელი არ არის ჩატვირთული
 The tile sheet is smaller than one tile	ტაილების ფურცელი ერთ ტაილზე პატარაა
 The tile sheet is too large to show	ტაილების ფურცელი ძალიან დიდია საჩვენებლად
+The whole game goes in one file; nobody needs Orbe to play it.	მთელი თამაში ერთ ფაილშია; სათამაშოდ Orbe არავის სჭირდება.
 The words of a key for a number of things	გასაღების სიტყვები რაოდენობის მიხედვით
 The words of a key in the game's language	გასაღების ტექსტი თამაშის ენაზე
 Theme	თემა
 There are too many models with that name	ამ სახელით მოდელები ძალიან ბევრია
 There is already a file with that name	ამ სახელით ფაილი უკვე არსებობს
+There is no folder to keep the player in	დამკვრელის შესანახი საქაღალდე არ არის
 There is no node to paste	ჩასასმელი კვანძი არ არის
 Thickness	სისქე
 This button is pressed	ეს ღილაკი დაჭერილია
@@ -859,11 +870,11 @@ This folder has no project with a main scene	ამ საქაღალდე�
 This game has joined the host	ეს თამაში მასპინძელს შეუერთდა
 This node	ეს კვანძი
 This node is in no group	ეს კვანძი არცერთ ჯგუფში არ შედის
-This platform has no player to export with	ამ პლატფორმას ექსპორტისთვის დამკვრელი არ აქვს
 This player's number	ამ მოთამაშის ნომერი
 This script comes from another engine and does not run here	ეს სკრიპტი სხვა ძრავიდანაა და აქ არ გაეშვება
 This slider or bar changes	ეს სლაიდერი ან ზოლი იცვლება
 This timer runs out	ეს ტაიმერი ამოიწურება
+This version of Orbe has no player for that system	Orbe-ს ამ ვერსიას არ აქვს დამკვრელი ამ სისტემისთვის
 Thumbnails	მინიატურები
 Tile	ტაილი
 Tile Fit	ტაილის მორგება
@@ -939,6 +950,7 @@ Wait	ლოდინი
 Wait time	ლოდინის დრო
 Walks	დადის
 Way out	გასასვლელი
+Web	ვები
 Web page	ვებგვერდი
 Website	ვებსაიტი
 What is in a cell	რა არის უჯრაში

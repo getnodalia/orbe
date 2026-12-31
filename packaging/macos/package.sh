@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Package the macOS editor:
 #
-#   $DIST/orbe-<version>-macos-<arch>.dmg   Orbe.app on a drag-to-Applications DMG
+#   $DIST/orbe-<version>-macos-<arch>.dmg         Orbe.app on a drag-to-Applications DMG
+#   $DIST/orbe-<version>-player-macos-<arch>.gz   the player alone, which the editor brings on
+#                                                 the other systems to export games for this one
 #
 # Usage: packaging/macos/package.sh [--arch universal|arm64|x86_64] [--skip-build]
 #
@@ -19,7 +21,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --arch) ARCH="$2"; shift 2 ;;
     --skip-build) SKIP_BUILD=1; shift ;;
-    -h | --help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -86,6 +88,8 @@ sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/Orbe"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
+# Signed already, as a game carries it. The name crates/studio/src/players.rs asks for.
+gzip -9 -n -c "$APP/Contents/MacOS/orbe-player" >"$DIST/orbe-$VERSION-player-macos-$ARCH.gz"
 
 # ---- DMG ---------------------------------------------------------------------------------------
 echo "==> building $DMG"

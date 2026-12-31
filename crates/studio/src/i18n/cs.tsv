@@ -23,8 +23,10 @@ A direction from four actions	Směr ze čtyř akcí
 A filter, echo or reverb on a bus	Filtr, ozvěna nebo dozvuk na sběrnici
 A link of this text is clicked	Klikne se na odkaz v tomto textu
 A number at random between two	Náhodné číslo mezi dvěma
+A program, in a zip	Program v zipu
 A scene cannot hold itself	Scéna nemůže obsahovat sama sebe
 A script can call	Skript může zavolat
+A single program	Jediný program
 A value arrives from another player	Přijde hodnota od jiného hráče
 ACES	ACES
 About {}	O aplikaci {}
@@ -59,6 +61,7 @@ Always (Slow)	Vždy (pomalé)
 Always Show	Vždy zobrazit
 Ambient light	Ambientní světlo
 Amount	Množství
+An app, in a zip	Aplikace v zipu
 An item of a list of several is picked or left	Položka seznamu s vícenásobným výběrem se označí nebo odznačí
 An item of this list is chosen	Vybrána položka z tohoto seznamu
 Anchors	Kotvy
@@ -131,6 +134,7 @@ Box	Krabice
 Box (Local)	Krabice (lokální)
 Braking	Brzdění
 Braking over life	Brzdění během života
+Bringing the player: {} %	Stahování přehrávače: {} %
 Busy	Zaneprázdněno
 Button Press	Stisk tlačítka
 Button Release	Uvolnění tlačítka
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Výhradní celá obrazovka
 Expand	Roztáhnout
 Expected {}	Očekáváno: {}
 Expo	Exponenciální
-Export for the web	Exportovat pro web
+Export	Exportovat
+Export for {}	Exportovat pro {}
 Export game	Exportovat hru
 Export the model as a .glb file, or move it into the project	Exportujte model jako soubor .glb, nebo jej přesuňte do projektu
 Exported {}	Exportováno: {}
@@ -559,6 +564,7 @@ One	Jedna
 One floor down (Page Down)	O patro níž (Page Down)
 One floor up (Page Up)	O patro výš (Page Up)
 One of a script…	Hodnota ze skriptu…
+One page for any browser	Jedna stránka pro každý prohlížeč
 One shot	Jednorázové
 One way	Jednosměrné
 Only the view	Jen pohled
@@ -824,6 +830,7 @@ That file is not in the project	Tento soubor není v projektu
 That name cannot be used	Tento název nelze použít
 The engine calls	Engine volá
 The export stopped	Export byl zastaven
+The first game for another system downloads what it needs.	První hra pro jiný systém stáhne, co potřebuje.
 The first thing between two points	První věc mezi dvěma body
 The function {} is written twice	Funkce {} je napsána dvakrát
 The game's language	Jazyk hry
@@ -837,7 +844,9 @@ The nodes inside a node	Uzly uvnitř uzlu
 The nodes of a group	Uzly skupiny
 The numbers of the other players	Čísla ostatních hráčů
 The picked nodes differ here	Vybrané uzly se zde liší
+The player could not be downloaded: {}	Přehrávač se nepodařilo stáhnout: {}
 The player is missing: {}	Chybí přehrávač: {}
+The player that arrived is damaged; try again	Přehrávač dorazil poškozený; zkuste to znovu
 The project file keeps its name	Soubor projektu si zachová název
 The project file stays where it is	Soubor projektu zůstane, kde je
 The scene	Scéna
@@ -845,11 +854,13 @@ The text of this field changes	Text tohoto pole se změní
 The tile sheet is not loaded	Mřížka dlaždic není načtena
 The tile sheet is smaller than one tile	Mřížka dlaždic je menší než jedna dlaždice
 The tile sheet is too large to show	Mřížka dlaždic je příliš velká na zobrazení
+The whole game goes in one file; nobody needs Orbe to play it.	Celá hra je v jednom souboru; k hraní nikdo nepotřebuje Orbe.
 The words of a key for a number of things	Slova klíče podle počtu
 The words of a key in the game's language	Slova klíče v jazyce hry
 Theme	Motiv
 There are too many models with that name	Modelů s tímto názvem je příliš mnoho
 There is already a file with that name	Soubor s tímto názvem už existuje
+There is no folder to keep the player in	Není složka, kam přehrávač uložit
 There is no node to paste	Není žádný uzel k vložení
 Thickness	Tloušťka
 This button is pressed	Toto tlačítko je stisknuto
@@ -859,11 +870,11 @@ This folder has no project with a main scene	V této složce není projekt s hla
 This game has joined the host	Tato hra se připojila k hostiteli
 This node	Tento uzel
 This node is in no group	Tento uzel není v žádné skupině
-This platform has no player to export with	Tato platforma nemá přehrávač, pomocí kterého by se dal exportovat
 This player's number	Číslo tohoto hráče
 This script comes from another engine and does not run here	Tento skript pochází z jiného enginu a zde neběží
 This slider or bar changes	Tento posuvník nebo lišta se mění
 This timer runs out	Tento časovač doběhne
+This version of Orbe has no player for that system	Tato verze Orbe nemá přehrávač pro tento systém
 Thumbnails	Náhledy
 Tile	Dlaždice
 Tile Fit	Přizpůsobení dlaždic
@@ -939,6 +950,7 @@ Wait	Čekat
 Wait time	Doba čekání
 Walks	Chodí
 Way out	Východ
+Web	Web
 Web page	Webová stránka
 Website	Webová stránka
 What is in a cell	Co je v buňce

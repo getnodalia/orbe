@@ -13,7 +13,7 @@ pub enum Browse {
     Open,
     /// Pick where to save the scene.
     Save,
-    /// Pick where to write the game exported for this platform.
+    /// Pick where to write the game exported for a system.
     Export(Target),
     /// Pick a 3D model to put in the scene.
     Model,
@@ -41,7 +41,11 @@ pub fn system() -> Launcher {
                             dialog.add_filter(crate::i18n::tr("3D model"), &["glb", "gltf", "obj"]);
                     } else if kind == Browse::Export(Target::Web) {
                         dialog = dialog.add_filter(crate::i18n::tr("Web page"), &["html"]);
-                    } else if !matches!(kind, Browse::Export(_)) {
+                    } else if let Browse::Export(target) = kind {
+                        if target.zipped() {
+                            dialog = dialog.add_filter("Zip", &["zip"]);
+                        }
+                    } else {
                         let extensions: &[&str] = if kind == Browse::Save {
                             &[orbe_scene::EXTENSION]
                         } else {

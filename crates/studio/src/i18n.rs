@@ -54,11 +54,13 @@ const SPANISH: &[(&str, &str)] = &[
         "A number at random between two",
         "Un número al azar entre dos",
     ),
+    ("A program, in a zip", "Un programa, dentro de un zip"),
     (
         "A scene cannot hold itself",
         "Una escena no puede contenerse a sí misma",
     ),
     ("A script can call", "Un guion puede llamar a"),
+    ("A single program", "Un solo programa"),
     (
         "A value arrives from another player",
         "Llega un valor de otro jugador",
@@ -100,6 +102,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Always Show", "Mostrar siempre"),
     ("Ambient light", "Luz ambiente"),
     ("Amount", "Cantidad"),
+    ("An app, in a zip", "Una app, dentro de un zip"),
     (
         "An item of a list of several is picked or left",
         "Se marca o se desmarca un elemento de una lista múltiple",
@@ -190,6 +193,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Box (Local)", "Caja (local)"),
     ("Braking", "Frenado"),
     ("Braking over life", "Curva de freno"),
+    ("Bringing the player: {} %", "Trayendo el reproductor: {} %"),
     ("Bus", "Bus"),
     ("Busy", "Ocupado"),
     ("Button Press", "Al pulsar"),
@@ -389,7 +393,8 @@ const SPANISH: &[(&str, &str)] = &[
     ("Expand", "Expandir"),
     ("Expected {}", "Se esperaba {}"),
     ("Expo", "Exponencial"),
-    ("Export for the web", "Exportar para la web"),
+    ("Export", "Exportar"),
+    ("Export for {}", "Exportar para {}"),
     ("Export game", "Exportar juego"),
     (
         "Export the model as a .glb file, or move it into the project",
@@ -724,6 +729,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("One floor down (Page Down)", "Bajar un piso (Av Pág)"),
     ("One floor up (Page Up)", "Subir un piso (Re Pág)"),
     ("One of a script…", "Uno de un guion…"),
+    ("One page for any browser", "Una página para cualquier navegador"),
     ("One shot", "Una sola vez"),
     ("One way", "Un solo sentido"),
     ("Only the view", "Solo la vista"),
@@ -1055,6 +1061,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("That name cannot be used", "Ese nombre no se puede usar"),
     ("The engine calls", "El motor llama a"),
     ("The export stopped", "La exportación se detuvo"),
+    ("The first game for another system downloads what it needs.", "El primer juego para otro sistema descarga lo que necesita."),
     (
         "The first thing between two points",
         "Lo primero que hay entre dos puntos",
@@ -1095,7 +1102,9 @@ const SPANISH: &[(&str, &str)] = &[
         "Los números de los otros jugadores",
     ),
     ("The picked nodes differ here", "Aquí los nodos elegidos no coinciden"),
+    ("The player could not be downloaded: {}", "No se ha podido descargar el reproductor: {}"),
     ("The player is missing: {}", "Falta el reproductor: {}"),
+    ("The player that arrived is damaged; try again", "El reproductor ha llegado dañado; prueba otra vez"),
     (
         "The project file keeps its name",
         "El archivo del proyecto conserva su nombre",
@@ -1122,6 +1131,7 @@ const SPANISH: &[(&str, &str)] = &[
         "La hoja de casillas es demasiado grande para mostrarla",
     ),
     ("The volume of a bus", "El volumen de un bus"),
+    ("The whole game goes in one file; nobody needs Orbe to play it.", "El juego entero va en un archivo; nadie necesita Orbe para jugarlo."),
     (
         "The words of a key for a number of things",
         "El texto de una clave según la cantidad",
@@ -1139,6 +1149,7 @@ const SPANISH: &[(&str, &str)] = &[
         "There is already a file with that name",
         "Ya hay un archivo con ese nombre",
     ),
+    ("There is no folder to keep the player in", "No hay carpeta donde guardar el reproductor"),
     ("There is no node to paste", "No hay ningún nodo que pegar"),
     ("Thickness", "Grosor"),
     ("This button is pressed", "Se pulsa este botón"),
@@ -1171,10 +1182,6 @@ const SPANISH: &[(&str, &str)] = &[
         "This node is in no group",
         "Este nodo no está en ningún grupo",
     ),
-    (
-        "This platform has no player to export with",
-        "Esta plataforma no tiene reproductor para exportar",
-    ),
     ("This player's number", "El número de este jugador"),
     (
         "This script comes from another engine and does not run here",
@@ -1185,6 +1192,7 @@ const SPANISH: &[(&str, &str)] = &[
         "Cambia este deslizador o barra",
     ),
     ("This timer runs out", "Este temporizador termina"),
+    ("This version of Orbe has no player for that system", "Esta versión de Orbe no tiene reproductor para ese sistema"),
     ("Threshold", "Umbral"),
     ("Thumbnails", "Miniaturas"),
     ("Tile", "Mosaico"),
@@ -1268,6 +1276,7 @@ const SPANISH: &[(&str, &str)] = &[
     ("Wait time", "Tiempo de espera"),
     ("Walks", "Camina"),
     ("Way out", "Salida"),
+    ("Web", "Web"),
     ("Web page", "Página web"),
     ("Website", "Sitio web"),
     ("What is in a cell", "Lo que hay en una celda"),

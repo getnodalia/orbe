@@ -23,8 +23,10 @@ A direction from four actions	Irány négy műveletből
 A filter, echo or reverb on a bus	Szűrő, visszhang vagy zengés egy buszon
 A link of this text is clicked	A szöveg egy hivatkozására kattintanak
 A number at random between two	Véletlen szám két érték között
+A program, in a zip	Egy program zipben
 A scene cannot hold itself	Egy jelenet nem tartalmazhatja önmagát
 A script can call	Egy szkript meghívhatja
+A single program	Egyetlen program
 A value arrives from another player	Érték érkezik egy másik játékostól
 ACES	ACES
 About {}	Névjegy: {}
@@ -59,6 +61,7 @@ Always (Slow)	Mindig (lassú)
 Always Show	Mindig mutat
 Ambient light	Környezeti fény
 Amount	Mennyiség
+An app, in a zip	Egy alkalmazás zipben
 An item of a list of several is picked or left	Egy többválasztós lista eleme kijelölődik vagy megszűnik a kijelölése
 An item of this list is chosen	A lista egyik eleme kiválasztódik
 Anchors	Horgonyok
@@ -131,6 +134,7 @@ Box	Doboz
 Box (Local)	Doboz (helyi)
 Braking	Fékezés
 Braking over life	Fékezés az élettartam során
+Bringing the player: {} %	A lejátszó letöltése: {} %
 Busy	Foglalt
 Button Press	Gombnyomás
 Button Release	Gomb felengedése
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Kizárólagos teljes képernyő
 Expand	Kibontás
 Expected {}	Várt: {}
 Expo	Exponenciális
-Export for the web	Exportálás webre
+Export	Exportálás
+Export for {}	Exportálás ide: {}
 Export game	Játék exportálása
 Export the model as a .glb file, or move it into the project	Exportáld a modellt .glb fájlként, vagy helyezd át a projektbe
 Exported {}	Exportálva: {}
@@ -559,6 +564,7 @@ One	Egy
 One floor down (Page Down)	Egy szinttel lejjebb (Page Down)
 One floor up (Page Up)	Egy szinttel feljebb (Page Up)
 One of a script…	Egy szkript értéke…
+One page for any browser	Egy oldal bármely böngészőhöz
 One shot	Egylövetes
 One way	Egyirányú
 Only the view	Csak a nézet
@@ -824,6 +830,7 @@ That file is not in the project	Ez a fájl nincs a projektben
 That name cannot be used	Ez a név nem használható
 The engine calls	A motor meghívja
 The export stopped	Az exportálás leállt
+The first game for another system downloads what it needs.	Az első játék egy másik rendszerre letölti, amire szüksége van.
 The first thing between two points	Az első dolog két pont között
 The function {} is written twice	A(z) {} függvény kétszer van megírva
 The game's language	A játék nyelve
@@ -837,7 +844,9 @@ The nodes inside a node	Egy csomóponton belüli csomópontok
 The nodes of a group	Egy csoport csomópontjai
 The numbers of the other players	A többi játékos száma
 The picked nodes differ here	A kijelölt csomópontok itt eltérnek
+The player could not be downloaded: {}	A lejátszó nem tölthető le: {}
 The player is missing: {}	Hiányzik a lejátszó: {}
+The player that arrived is damaged; try again	A lejátszó sérülten érkezett; próbálja újra
 The project file keeps its name	A projektfájl megtartja a nevét
 The project file stays where it is	A projektfájl a helyén marad
 The scene	A jelenet
@@ -845,11 +854,13 @@ The text of this field changes	Ennek a mezőnek a szövege megváltozik
 The tile sheet is not loaded	A csempelap nincs betöltve
 The tile sheet is smaller than one tile	A csempelap kisebb egy csempénél
 The tile sheet is too large to show	A csempelap túl nagy a megjelenítéshez
+The whole game goes in one file; nobody needs Orbe to play it.	Az egész játék egy fájlba kerül; a játékhoz senkinek sem kell az Orbe.
 The words of a key for a number of things	Egy kulcs szövege a darabszám szerint
 The words of a key in the game's language	Egy kulcs szövege a játék nyelvén
 Theme	Téma
 There are too many models with that name	Túl sok modell van ezzel a névvel
 There is already a file with that name	Már van fájl ezzel a névvel
+There is no folder to keep the player in	Nincs mappa a lejátszó tárolására
 There is no node to paste	Nincs beillesztendő csomópont
 Thickness	Vastagság
 This button is pressed	Ez a gomb le van nyomva
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Ebben a mappában nincs fő jelenet
 This game has joined the host	Ez a játék csatlakozott a gazdához
 This node	Ez a csomópont
 This node is in no group	Ez a csomópont nincs csoportban
-This platform has no player to export with	Ez a platform nem rendelkezik exportáláshoz használható lejátszóval
 This player's number	E játékos száma
 This script comes from another engine and does not run here	Ez a szkript másik motorból származik, és itt nem fut
 This slider or bar changes	Ez a csúszka vagy sáv változik
 This timer runs out	Ez az időzítő lejár
+This version of Orbe has no player for that system	Az Orbe e verziójának nincs lejátszója ehhez a rendszerhez
 Thumbnails	Bélyegképek
 Tile	Csempe
 Tile Fit	Csempe-illesztés
@@ -939,6 +950,7 @@ Wait	Várakozás
 Wait time	Várakozási idő
 Walks	Sétál
 Way out	Kijárat
+Web	Web
 Web page	Weboldal
 Website	Weboldal
 What is in a cell	Mi van egy cellában

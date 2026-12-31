@@ -23,8 +23,10 @@ A direction from four actions	En retning fra fire handlinger
 A filter, echo or reverb on a bus	Et filter, ekko eller rumklang på en bus
 A link of this text is clicked	Der klikkes på et link i denne tekst
 A number at random between two	Et tilfældigt tal mellem to
+A program, in a zip	Et program i en zip
 A scene cannot hold itself	En scene kan ikke indeholde sig selv
 A script can call	Et script kan kalde
+A single program	Et enkelt program
 A value arrives from another player	En værdi ankommer fra en anden spiller
 ACES	ACES
 About {}	Om {}
@@ -59,6 +61,7 @@ Always (Slow)	Altid (langsom)
 Always Show	Vis altid
 Ambient light	Omgivende lys
 Amount	Mængde
+An app, in a zip	En app i en zip
 An item of a list of several is picked or left	Et element på en liste med flere valg markeres eller fravælges
 An item of this list is chosen	Et element fra denne liste vælges
 Anchors	Ankre
@@ -131,6 +134,7 @@ Box	Boks
 Box (Local)	Boks (lokal)
 Braking	Bremsning
 Braking over life	Bremsning gennem livet
+Bringing the player: {} %	Henter afspilleren: {} %
 Busy	Optaget
 Button Press	Knaptryk
 Button Release	Knapslip
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Eksklusiv fuldskærm
 Expand	Udvid
 Expected {}	Forventede {}
 Expo	Eksponentiel
-Export for the web	Eksportér til web
+Export	Eksportér
+Export for {}	Eksportér til {}
 Export game	Eksportér spil
 Export the model as a .glb file, or move it into the project	Eksportér modellen som en .glb-fil, eller flyt den ind i projektet
 Exported {}	Eksporteret {}
@@ -559,6 +564,7 @@ One	Én
 One floor down (Page Down)	En etage ned (Page Down)
 One floor up (Page Up)	En etage op (Page Up)
 One of a script…	En værdi fra et script…
+One page for any browser	Én side til enhver browser
 One shot	Enkelt
 One way	Envejs
 Only the view	Kun visningen
@@ -824,6 +830,7 @@ That file is not in the project	Den fil er ikke i projektet
 That name cannot be used	Det navn kan ikke bruges
 The engine calls	Motoren kalder
 The export stopped	Eksporten stoppede
+The first game for another system downloads what it needs.	Det første spil til et andet system henter det, det skal bruge.
 The first thing between two points	Det første mellem to punkter
 The function {} is written twice	Funktionen {} er skrevet to gange
 The game's language	Spillets sprog
@@ -837,7 +844,9 @@ The nodes inside a node	Noderne inde i en node
 The nodes of a group	Noderne i en gruppe
 The numbers of the other players	De andre spilleres numre
 The picked nodes differ here	De valgte knuder er forskellige her
+The player could not be downloaded: {}	Afspilleren kunne ikke hentes: {}
 The player is missing: {}	Afspilleren mangler: {}
+The player that arrived is damaged; try again	Afspilleren kom beskadiget frem; prøv igen
 The project file keeps its name	Projektfilen beholder sit navn
 The project file stays where it is	Projektfilen bliver, hvor den er
 The scene	Scenen
@@ -845,11 +854,13 @@ The text of this field changes	Teksten i dette felt ændres
 The tile sheet is not loaded	Flisearket er ikke indlæst
 The tile sheet is smaller than one tile	Flisearket er mindre end én flise
 The tile sheet is too large to show	Flisearket er for stort til at vise
+The whole game goes in one file; nobody needs Orbe to play it.	Hele spillet er i én fil; ingen behøver Orbe for at spille det.
 The words of a key for a number of things	En nøgles ord for et antal
 The words of a key in the game's language	Ordene for en nøgle på spillets sprog
 Theme	Tema
 There are too many models with that name	Der er for mange modeller med det navn
 There is already a file with that name	Der findes allerede en fil med det navn
+There is no folder to keep the player in	Der er ingen mappe at gemme afspilleren i
 There is no node to paste	Der er ingen node at indsætte
 Thickness	Tykkelse
 This button is pressed	Denne knap er trykket ned
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Denne mappe har intet projekt med e
 This game has joined the host	Dette spil er koblet på værten
 This node	Denne node
 This node is in no group	Denne node er i ingen gruppe
-This platform has no player to export with	Denne platform har ingen afspiller at eksportere med
 This player's number	Denne spillers nummer
 This script comes from another engine and does not run here	Dette script kommer fra en anden motor og kører ikke her
 This slider or bar changes	Denne skyder eller bjælke ændrer sig
 This timer runs out	Denne timer løber ud
+This version of Orbe has no player for that system	Denne version af Orbe har ingen afspiller til det system
 Thumbnails	Miniaturer
 Tile	Flise
 Tile Fit	Flisetilpasning
@@ -939,6 +950,7 @@ Wait	Vent
 Wait time	Ventetid
 Walks	Går
 Way out	Udvej
+Web	Web
 Web page	Webside
 Website	Websted
 What is in a cell	Hvad der er i en celle

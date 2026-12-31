@@ -316,6 +316,11 @@ mod tests {
             "chevron-down",
             "list",
             "search",
+            "export",
+            "terminal",
+            "window",
+            "monitor",
+            "globe",
         ];
         for kind in NODE_KINDS {
             names.push(node_icon(kind).0);

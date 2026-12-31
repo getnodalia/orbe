@@ -71,9 +71,8 @@ impl Target {
             .find(|p| p.is_file())
     }
 
-    /// The file name an exported game gets: the game's name made safe for a file name, with `.exe`
-    /// on Windows and `.html` on the web. A name with nothing usable in it becomes `game`.
-    pub fn game_file(self, name: &str) -> String {
+    /// `name` made safe for a file name. One with nothing usable in it becomes `game`.
+    pub fn safe_name(name: &str) -> String {
         let mut stem: String = name
             .chars()
             .map(|c| {
@@ -91,11 +90,58 @@ impl Target {
             stem = "game".to_string();
         }
         stem.truncate(stem.char_indices().nth(64).map_or(stem.len(), |(i, _)| i));
+        stem
+    }
+
+    /// The name of the program a game becomes on Linux and Windows.
+    pub fn program_file(self, name: &str) -> String {
+        let stem = Target::safe_name(name);
         match self {
             Target::Windows => format!("{stem}.exe"),
-            Target::Web => format!("{stem}.html"),
             _ => stem,
         }
+    }
+
+    /// Whether a game for this target is written in a zip, from the system this program runs on.
+    /// A Mac app is a folder, and Windows cannot mark a file as a program for Linux.
+    pub fn zipped(self) -> bool {
+        match self {
+            Target::MacOs => true,
+            Target::Linux => cfg!(windows),
+            Target::Windows | Target::Web => false,
+        }
+    }
+
+    /// The file name an exported game gets: the game's name made safe, with what its target needs
+    /// after it.
+    pub fn game_file(self, name: &str) -> String {
+        match self {
+            Target::Web => format!("{}.html", Target::safe_name(name)),
+            _ if self.zipped() => format!("{}.zip", Target::safe_name(name)),
+            _ => self.program_file(name),
+        }
+    }
+
+    /// `out` with the extension this target's file needs, when it has another or none: a system
+    /// decides by it how to open the file.
+    pub fn with_extension(self, out: PathBuf) -> PathBuf {
+        let has = |all: &[&str]| {
+            out.extension()
+                .is_some_and(|e| all.iter().any(|a| e.eq_ignore_ascii_case(a)))
+        };
+        let (known, usual): (&[&str], &str) = match self {
+            Target::Web => (&["html", "htm"], "html"),
+            Target::Windows => (&["exe", "zip"], "exe"),
+            _ if self.zipped() => (&["zip"], "zip"),
+            _ => return out,
+        };
+        if has(known) {
+            return out;
+        }
+        let mut name = out.into_os_string();
+        name.push(".");
+        name.push(usual);
+        PathBuf::from(name)
     }
 }
 
@@ -140,5 +186,21 @@ mod tests {
         );
         assert_eq!(Target::Windows.player_file(), "orbe-player.exe");
         assert_eq!(Target::Web.game_file("Mi juego"), "Mi juego.html");
+        assert_eq!(Target::MacOs.game_file("Mi juego"), "Mi juego.zip");
+    }
+
+    #[test]
+    fn a_file_gets_the_extension_its_system_opens() {
+        let named = |target: Target, name: &str| target.with_extension(PathBuf::from(name));
+        for (target, given, wanted) in [
+            (Target::Web, "a/game", "a/game.html"),
+            (Target::Web, "a/game.htm", "a/game.htm"),
+            (Target::Windows, "a/game 1.2", "a/game 1.2.exe"),
+            (Target::Windows, "a/game.zip", "a/game.zip"),
+            (Target::MacOs, "a/game", "a/game.zip"),
+            (Target::MacOs, "a/game.ZIP", "a/game.ZIP"),
+        ] {
+            assert_eq!(named(target, given), PathBuf::from(wanted));
+        }
     }
 }

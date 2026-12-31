@@ -23,8 +23,10 @@ A direction from four actions	네 가지 동작으로 정해지는 방향
 A filter, echo or reverb on a bus	버스에 거는 필터, 에코 또는 리버브
 A link of this text is clicked	이 텍스트의 링크를 클릭할 때
 A number at random between two	두 값 사이의 임의의 숫자
+A program, in a zip	zip에 든 프로그램
 A scene cannot hold itself	씬은 자기 자신을 포함할 수 없습니다
 A script can call	스크립트에서 호출할 수 있음
+A single program	프로그램 하나
 A value arrives from another player	다른 플레이어로부터 값이 도착함
 ACES	ACES
 About {}	{} 정보
@@ -59,6 +61,7 @@ Always (Slow)	항상 (느림)
 Always Show	항상 표시
 Ambient light	환경광
 Amount	양
+An app, in a zip	zip에 든 앱
 An item of a list of several is picked or left	다중 선택 목록의 항목이 선택되거나 해제됨
 An item of this list is chosen	이 목록에서 항목 하나가 선택됨
 Anchors	앵커
@@ -131,6 +134,7 @@ Box	상자
 Box (Local)	상자 (로컬)
 Braking	감속
 Braking over life	수명 동안의 감속
+Bringing the player: {} %	플레이어 가져오는 중: {} %
 Busy	바쁨
 Button Press	버튼 누름
 Button Release	버튼 놓음
@@ -291,7 +295,8 @@ Exclusive Fullscreen	배타적 전체 화면
 Expand	확장
 Expected {}	{} 예상됨
 Expo	지수
-Export for the web	웹용으로 내보내기
+Export	내보내기
+Export for {}	{}용으로 내보내기
 Export game	게임 내보내기
 Export the model as a .glb file, or move it into the project	모델을 .glb 파일로 내보내거나 프로젝트로 옮기기
 Exported {}	{} 내보냄
@@ -559,6 +564,7 @@ One	하나
 One floor down (Page Down)	한 층 아래로 (Page Down)
 One floor up (Page Up)	한 층 위로 (Page Up)
 One of a script…	스크립트의 값…
+One page for any browser	어떤 브라우저에서도 열리는 한 페이지
 One shot	한 번 재생
 One way	단방향
 Only the view	뷰만 보기
@@ -824,6 +830,7 @@ That file is not in the project	해당 파일은 프로젝트에 없습니다
 That name cannot be used	해당 이름은 사용할 수 없습니다
 The engine calls	엔진이 호출함
 The export stopped	내보내기가 중지됨
+The first game for another system downloads what it needs.	다른 시스템용 첫 게임은 필요한 것을 내려받습니다.
 The first thing between two points	두 점 사이에서 먼저 만나는 것
 The function {} is written twice	함수 {}이(가) 두 번 작성되었습니다
 The game's language	게임 언어
@@ -837,7 +844,9 @@ The nodes inside a node	노드 안에 있는 노드
 The nodes of a group	그룹의 노드들
 The numbers of the other players	다른 플레이어들의 번호
 The picked nodes differ here	선택한 노드의 값이 서로 다릅니다
+The player could not be downloaded: {}	플레이어를 내려받지 못했습니다: {}
 The player is missing: {}	재생기가 없습니다: {}
+The player that arrived is damaged; try again	플레이어가 손상된 채 도착했습니다. 다시 시도하세요
 The project file keeps its name	프로젝트 파일은 이름을 유지함
 The project file stays where it is	프로젝트 파일은 제자리에 남음
 The scene	씬
@@ -845,11 +854,13 @@ The text of this field changes	이 필드의 텍스트가 바뀜
 The tile sheet is not loaded	타일 시트가 로드되지 않았습니다
 The tile sheet is smaller than one tile	타일 시트가 타일 하나보다 작습니다
 The tile sheet is too large to show	타일 시트가 너무 커서 표시할 수 없습니다
+The whole game goes in one file; nobody needs Orbe to play it.	게임 전체가 파일 하나에 들어갑니다. 플레이하는 데 Orbe는 필요 없습니다.
 The words of a key for a number of things	개수에 따른 키의 문구
 The words of a key in the game's language	게임 언어로 된 키의 문구
 Theme	테마
 There are too many models with that name	그 이름의 모델이 너무 많습니다
 There is already a file with that name	그 이름의 파일이 이미 있습니다
+There is no folder to keep the player in	플레이어를 보관할 폴더가 없습니다
 There is no node to paste	붙여넣을 노드가 없습니다
 Thickness	두께
 This button is pressed	이 버튼이 눌림
@@ -859,11 +870,11 @@ This folder has no project with a main scene	이 폴더에는 메인 장면이 �
 This game has joined the host	이 게임이 호스트에 참가함
 This node	이 노드
 This node is in no group	이 노드는 어떤 그룹에도 속하지 않습니다
-This platform has no player to export with	이 플랫폼에는 내보낼 때 쓸 재생기가 없습니다
 This player's number	이 플레이어의 번호
 This script comes from another engine and does not run here	이 스크립트는 다른 엔진에서 왔으며 여기서는 실행되지 않습니다
 This slider or bar changes	이 슬라이더 또는 막대가 바뀜
 This timer runs out	이 타이머가 끝남
+This version of Orbe has no player for that system	이 버전의 Orbe에는 그 시스템용 플레이어가 없습니다
 Thumbnails	미리보기
 Tile	타일
 Tile Fit	타일 맞춤
@@ -939,6 +950,7 @@ Wait	대기
 Wait time	대기 시간
 Walks	걷기
 Way out	출구
+Web	웹
 Web page	웹 페이지
 Website	웹사이트
 What is in a cell	칸에 있는 것

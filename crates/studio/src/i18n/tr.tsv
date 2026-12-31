@@ -23,8 +23,10 @@ A direction from four actions	Dört eylemden bir yön
 A filter, echo or reverb on a bus	Bir veri yolunda filtre, yankı veya reverb
 A link of this text is clicked	Bu metindeki bir bağlantıya tıklanır
 A number at random between two	İki sayı arasında rastgele bir sayı
+A program, in a zip	Zip içinde bir program
 A scene cannot hold itself	Bir sahne kendini içeremez
 A script can call	Bir betik çağırabilir
+A single program	Tek bir program
 A value arrives from another player	Başka bir oyuncudan bir değer gelir
 ACES	ACES
 About {}	{} hakkında
@@ -59,6 +61,7 @@ Always (Slow)	Her zaman (Yavaş)
 Always Show	Her zaman göster
 Ambient light	Ortam ışığı
 Amount	Miktar
+An app, in a zip	Zip içinde bir uygulama
 An item of a list of several is picked or left	Çoklu listenin bir öğesi seçilir ya da bırakılır
 An item of this list is chosen	Bu listedeki bir öğe seçilir
 Anchors	Çapalar
@@ -131,6 +134,7 @@ Box	Kutu
 Box (Local)	Kutu (Yerel)
 Braking	Frenleme
 Braking over life	Ömür boyunca frenleme
+Bringing the player: {} %	Oynatıcı getiriliyor: %{}
 Busy	Meşgul
 Button Press	Düğmeye basma
 Button Release	Düğmeden çekilme
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Özel tam ekran
 Expand	Genişlet
 Expected {}	{} bekleniyordu
 Expo	Üstel
-Export for the web	Web için dışa aktar
+Export	Dışa aktar
+Export for {}	{} için dışa aktar
 Export game	Oyunu dışa aktar
 Export the model as a .glb file, or move it into the project	Modeli .glb dosyası olarak dışa aktar veya projeye taşı
 Exported {}	{} dışa aktarıldı
@@ -559,6 +564,7 @@ One	Bir
 One floor down (Page Down)	Bir kat aşağı (Page Down)
 One floor up (Page Up)	Bir kat yukarı (Page Up)
 One of a script…	Bir betik değeri…
+One page for any browser	Her tarayıcı için tek sayfa
 One shot	Tek atımlık
 One way	Tek yönlü
 Only the view	Yalnızca görünüm
@@ -824,6 +830,7 @@ That file is not in the project	Bu dosya projede değil
 That name cannot be used	Bu ad kullanılamaz
 The engine calls	Motor çağırır
 The export stopped	Dışa aktarma durdu
+The first game for another system downloads what it needs.	Başka bir sistem için ilk oyun gerekenleri indirir.
 The first thing between two points	İki nokta arasındaki ilk şey
 The function {} is written twice	{} işlevi iki kez yazılmış
 The game's language	Oyunun dili
@@ -837,7 +844,9 @@ The nodes inside a node	Bir düğümün içindeki düğümler
 The nodes of a group	Bir grubun düğümleri
 The numbers of the other players	Diğer oyuncuların numaraları
 The picked nodes differ here	Seçilen düğümler burada farklı
+The player could not be downloaded: {}	Oynatıcı indirilemedi: {}
 The player is missing: {}	Oynatıcı eksik: {}
+The player that arrived is damaged; try again	Oynatıcı bozuk geldi; yeniden deneyin
 The project file keeps its name	Proje dosyası adını korur
 The project file stays where it is	Proje dosyası olduğu yerde kalır
 The scene	Sahne
@@ -845,11 +854,13 @@ The text of this field changes	Bu alanın metni değişir
 The tile sheet is not loaded	Kiremit sayfası yüklenmedi
 The tile sheet is smaller than one tile	Kiremit sayfası tek bir kiremitten küçük
 The tile sheet is too large to show	Kiremit sayfası göstermek için çok büyük
+The whole game goes in one file; nobody needs Orbe to play it.	Oyunun tamamı tek dosyada; oynamak için kimseye Orbe gerekmez.
 The words of a key for a number of things	Bir anahtarın sayıya göre metni
 The words of a key in the game's language	Bir anahtarın oyun dilindeki metni
 Theme	Tema
 There are too many models with that name	Bu adla çok fazla model var
 There is already a file with that name	Bu adla zaten bir dosya var
+There is no folder to keep the player in	Oynatıcının tutulacağı bir klasör yok
 There is no node to paste	Yapıştırılacak düğüm yok
 Thickness	Kalınlık
 This button is pressed	Bu düğmeye basıldı
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Bu klasörde ana sahnesi olan bir p
 This game has joined the host	Bu oyun ana bilgisayara katıldı
 This node	Bu düğüm
 This node is in no group	Bu düğüm hiçbir grupta değil
-This platform has no player to export with	Bu platformda dışa aktarmak için oynatıcı yok
 This player's number	Bu oyuncunun numarası
 This script comes from another engine and does not run here	Bu betik başka bir motordan geliyor ve burada çalışmaz
 This slider or bar changes	Bu kaydırıcı veya çubuk değişir
 This timer runs out	Bu zamanlayıcı bitiyor
+This version of Orbe has no player for that system	Orbe’nin bu sürümünde o sistem için oynatıcı yok
 Thumbnails	Küçük resimler
 Tile	Kiremit
 Tile Fit	Kiremit sığdır
@@ -939,6 +950,7 @@ Wait	Bekle
 Wait time	Bekleme süresi
 Walks	Yürür
 Way out	Çıkış
+Web	Web
 Web page	Web sayfası
 Website	Web sitesi
 What is in a cell	Bir hücrede ne olduğu

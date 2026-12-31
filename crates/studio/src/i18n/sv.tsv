@@ -23,8 +23,10 @@ A direction from four actions	En riktning från fyra åtgärder
 A filter, echo or reverb on a bus	Ett filter, eko eller efterklang på en buss
 A link of this text is clicked	En länk i texten klickas
 A number at random between two	Ett slumpmässigt tal mellan två
+A program, in a zip	Ett program i en zip
 A scene cannot hold itself	En scen kan inte innehålla sig själv
 A script can call	Ett skript kan anropa
+A single program	Ett enda program
 A value arrives from another player	Ett värde kommer från en annan spelare
 ACES	ACES
 About {}	Om {}
@@ -59,6 +61,7 @@ Always (Slow)	Alltid (långsam)
 Always Show	Visa alltid
 Ambient light	Omgivningsljus
 Amount	Mängd
+An app, in a zip	En app i en zip
 An item of a list of several is picked or left	En post i en flervalslista markeras eller avmarkeras
 An item of this list is chosen	Ett objekt i listan väljs
 Anchors	Ankare
@@ -131,6 +134,7 @@ Box	Låda
 Box (Local)	Låda (lokal)
 Braking	Bromsning
 Braking over life	Bromsning under livet
+Bringing the player: {} %	Hämtar spelaren: {} %
 Busy	Upptagen
 Button Press	Knapp nedtryckt
 Button Release	Knapp uppsläppt
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Exklusiv helskärm
 Expand	Expandera
 Expected {}	Förväntade {}
 Expo	Exponentiell
-Export for the web	Exportera för webben
+Export	Exportera
+Export for {}	Exportera för {}
 Export game	Exportera spel
 Export the model as a .glb file, or move it into the project	Exportera modellen som en .glb-fil eller flytta den till projektet
 Exported {}	Exporterade {}
@@ -559,6 +564,7 @@ One	En
 One floor down (Page Down)	En våning ned (Page Down)
 One floor up (Page Up)	En våning upp (Page Up)
 One of a script…	Ett värde från ett skript…
+One page for any browser	En sida för alla webbläsare
 One shot	Engångs
 One way	Enkelriktad
 Only the view	Endast vyn
@@ -824,6 +830,7 @@ That file is not in the project	Den filen finns inte i projektet
 That name cannot be used	Det namnet kan inte användas
 The engine calls	Motorn anropar
 The export stopped	Exporten stoppades
+The first game for another system downloads what it needs.	Det första spelet för ett annat system hämtar det som behövs.
 The first thing between two points	Det första mellan två punkter
 The function {} is written twice	Funktionen {} är skriven två gånger
 The game's language	Spelets språk
@@ -837,7 +844,9 @@ The nodes inside a node	Noderna inuti en nod
 The nodes of a group	Noderna i en grupp
 The numbers of the other players	De andra spelarnas nummer
 The picked nodes differ here	De valda noderna skiljer sig här
+The player could not be downloaded: {}	Spelaren kunde inte hämtas: {}
 The player is missing: {}	Spelaren saknas: {}
+The player that arrived is damaged; try again	Spelaren kom fram skadad; försök igen
 The project file keeps its name	Projektfilen behåller sitt namn
 The project file stays where it is	Projektfilen ligger kvar där den är
 The scene	Scenen
@@ -845,11 +854,13 @@ The text of this field changes	Den här fältets text ändras
 The tile sheet is not loaded	Kakelbladet är inte laddat
 The tile sheet is smaller than one tile	Kakelbladet är mindre än ett kakel
 The tile sheet is too large to show	Kakelbladet är för stort för att visas
+The whole game goes in one file; nobody needs Orbe to play it.	Hela spelet ryms i en fil; ingen behöver Orbe för att spela det.
 The words of a key for a number of things	En nyckels ord för ett antal
 The words of a key in the game's language	Orden för en nyckel på spelets språk
 Theme	Tema
 There are too many models with that name	Det finns för många modeller med det namnet
 There is already a file with that name	Det finns redan en fil med det namnet
+There is no folder to keep the player in	Det finns ingen mapp att ha spelaren i
 There is no node to paste	Det finns ingen nod att klistra in
 Thickness	Tjocklek
 This button is pressed	Den här knappen är nedtryckt
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Den här mappen har inget projekt m
 This game has joined the host	Det här spelet har anslutit till värden
 This node	Den här noden
 This node is in no group	Den här noden ingår i ingen grupp
-This platform has no player to export with	Den här plattformen har ingen spelare att exportera med
 This player's number	Den här spelarens nummer
 This script comes from another engine and does not run here	Det här skriptet kommer från en annan motor och körs inte här
 This slider or bar changes	Det här reglaget eller stapeln ändras
 This timer runs out	Den här timern går ut
+This version of Orbe has no player for that system	Den här versionen av Orbe har ingen spelare för det systemet
 Thumbnails	Miniatyrer
 Tile	Kakel
 Tile Fit	Anpassa kakel
@@ -939,6 +950,7 @@ Wait	Vänta
 Wait time	Väntetid
 Walks	Går
 Way out	Utväg
+Web	Webb
 Web page	Webbsida
 Website	Webbplats
 What is in a cell	Vad som finns i en cell

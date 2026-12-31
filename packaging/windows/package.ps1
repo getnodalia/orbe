@@ -6,6 +6,8 @@
   Produces, in $env:DIST (default: dist):
     orbe-<version>-windows-<arch>.msi            per-user installer with a setup wizard (WiX v5)
     orbe-<version>-windows-<arch>-portable.zip   orbe.exe + orbe-player.exe + a `_sc_` file
+    orbe-<version>-player-windows-x64.gz         the player alone, which the editor brings on the
+                                                 other systems to export games for this one
 
   Both programs link the C runtime statically, so neither the MSI nor the portable zip needs the
   Visual C++ redistributable. Signing is delegated to sign.ps1 (skipped with a warning when no
@@ -94,6 +96,14 @@ Copy-Item $Page (Join-Path $Stage 'orbe-player.html')
 foreach ($f in 'LICENSE.txt', 'COPYRIGHT.txt', 'NOTICE') { Copy-Item (Join-Path $Root $f) $Stage }
 
 & (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'orbe.exe') (Join-Path $Stage 'orbe-player.exe')
+
+# The player alone, signed already. The name crates/studio/src/players.rs asks for.
+if ($Arch -eq 'x64') {
+  $from = [System.IO.File]::OpenRead((Join-Path $Stage 'orbe-player.exe'))
+  $to = [System.IO.File]::Create((Join-Path $Dist "orbe-$Version-player-windows-$Arch.gz"))
+  $gz = New-Object System.IO.Compression.GZipStream $to, ([System.IO.Compression.CompressionLevel]::Optimal)
+  try { $from.CopyTo($gz) } finally { $gz.Dispose(); $to.Dispose(); $from.Dispose() }
+}
 
 # ---- MSI ---------------------------------------------------------------------------------------
 # The setup wizard's art, drawn here (System.Drawing) in Orbe's colours so the MSI shows Orbe

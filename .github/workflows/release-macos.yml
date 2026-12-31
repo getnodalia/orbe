@@ -12,6 +12,7 @@ on:
       - ".github/workflows/release-macos.yml"
       - "packaging/macos/**"
       - "packaging/env.sh"
+      - "packaging/check-export.sh"
       - "Cargo.toml"
       - "crates/studio/build.rs"
   workflow_dispatch:
@@ -137,6 +138,12 @@ jobs:
         run: |
           chmod +x target/*/release/orbe-studio target/*/release/orbe-player
           packaging/macos/package.sh --arch universal --skip-build
+
+      - name: Export a game with the packaged player
+        run: |
+          player=dist-work/macos-package/Orbe.app/Contents/MacOS/orbe-player
+          packaging/check-export.sh "$player"
+          packaging/check-export.sh "$player" "$DIST"/orbe-*-player-macos-universal.gz
 
       - name: Check the DMG
         env:

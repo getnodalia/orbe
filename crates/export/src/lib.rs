@@ -12,18 +12,42 @@
     clippy::unreachable
 )]
 
+mod bundle;
 mod crc;
 pub mod embed;
 pub mod pack;
 pub mod page;
 mod target;
+mod zip;
 
+pub use bundle::{export_mac, export_zipped, game_of};
 pub use embed::{embedded_pack, export_executable};
 pub use pack::Pack;
 pub use page::export_page;
 pub use target::Target;
 
 use std::fmt;
+use std::path::Path;
+
+/// Writes the game in `pack`, called `name`, to `out` for `target`, whose player is `player`: a
+/// web page, a Mac app in a zip, or one program, itself in a zip when `out` ends in `.zip`.
+pub fn export(
+    target: Target,
+    player: &Path,
+    pack: &Pack,
+    name: &str,
+    out: &Path,
+) -> Result<(), ExportError> {
+    let zipped = out
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("zip"));
+    match target {
+        Target::Web => export_page(player, pack, name, out),
+        Target::MacOs => export_mac(player, pack, &Target::safe_name(name), out),
+        _ if zipped => export_zipped(player, pack, &target.program_file(name), out),
+        _ => export_executable(player, pack, out),
+    }
+}
 
 /// Why packing or exporting failed.
 #[derive(Clone, Debug, PartialEq, Eq)]

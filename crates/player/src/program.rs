@@ -30,14 +30,25 @@ pub fn main() -> ExitCode {
             }
             "--help" | "-h" => {
                 println!("Usage: orbe-player [--check] [game.orbepack | project-folder]");
-                println!("       orbe-player --export project-folder output-file");
-                println!("       An output file that ends in .html is a web page");
+                println!(
+                    "       orbe-player --export project-folder output-file [system [player]]"
+                );
+                println!(
+                    "       The system is linux, macos, windows or web. Without one, an output"
+                );
+                println!("       file that ends in .html is a web page, one that ends in .exe a");
+                println!("       program for Windows, and any other a program for this system.");
+                println!("       A game for another system needs the player of that system.");
                 return ExitCode::SUCCESS;
             }
             "--export" => {
-                return match (args.next(), args.next(), args.next()) {
-                    (Some(folder), Some(out), None) => export(Path::new(&folder), Path::new(&out)),
-                    _ => fail("--export takes a project folder and an output file", true),
+                let rest: Vec<String> = args.collect();
+                return match export(&rest) {
+                    Ok(done) => {
+                        println!("{done}");
+                        ExitCode::SUCCESS
+                    }
+                    Err(e) => fail(&e, true),
                 };
             }
             "--check" => check = true,
@@ -87,39 +98,71 @@ pub fn main() -> ExitCode {
     }
 }
 
-/// Makes a game of the project in `folder`: a web page when `out` ends in `.html`, made from the
-/// player's page beside this program, and otherwise a program for the platform this player runs
-/// on, a copy of it with the game's pack appended.
-fn export(folder: &Path, out: &Path) -> ExitCode {
-    let result = (|| -> Result<usize, String> {
-        let pack = Pack::from_folder(folder).map_err(|e| e.to_string())?;
-        let me = std::env::current_exe().map_err(|e| e.to_string())?;
-        if out
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("html"))
-        {
-            let page = me
-                .parent()
-                .and_then(|folder| Target::Web.player_in(folder))
-                .ok_or("the player's web page, orbe-player.html, is not beside this program")?;
-            let name = orbe_project::Project::load(folder)
-                .ok()
-                .flatten()
-                .map(|p| p.name)
-                .unwrap_or_default();
-            orbe_export::export_page(&page, &pack, &name, out).map_err(|e| e.to_string())?;
-        } else {
-            orbe_export::export_executable(&me, &pack, out).map_err(|e| e.to_string())?;
-        }
-        Ok(pack.len())
-    })();
-    match result {
-        Ok(files) => {
-            println!("{}: {files} files", out.display());
-            ExitCode::SUCCESS
-        }
-        Err(e) => fail(&e, true),
+/// Makes a game of a project, from what follows `--export`: the project's folder, the file to
+/// write, the system it is for and the player to use. Says what it wrote.
+fn export(args: &[String]) -> Result<String, String> {
+    let (folder, out, system, player) = match args {
+        [folder, out] => (folder, out, None, None),
+        [folder, out, system] => (folder, out, Some(system), None),
+        [folder, out, system, player] => (folder, out, Some(system), Some(player)),
+        _ => return Err("--export takes a project folder and an output file".into()),
+    };
+    let out = PathBuf::from(out);
+    let target = target_for(&out, system.map(String::as_str))?;
+    let out = target.with_extension(out);
+    let player = match player {
+        Some(player) => PathBuf::from(player),
+        None => own_player(target)?,
+    };
+    let folder = Path::new(folder);
+    let pack = Pack::from_folder(folder).map_err(|e| e.to_string())?;
+    let name = orbe_project::Project::load(folder)
+        .ok()
+        .flatten()
+        .map(|p| p.name)
+        .unwrap_or_default();
+    orbe_export::export(target, &player, &pack, &name, &out).map_err(|e| e.to_string())?;
+    Ok(format!("{}: {} files", out.display(), pack.len()))
+}
+
+/// The system a game written to `out` is for: the one named, or the one its ending says.
+fn target_for(out: &Path, system: Option<&str>) -> Result<Target, String> {
+    if let Some(id) = system {
+        return Target::from_id(id)
+            .ok_or_else(|| format!("{id} is not a system; use linux, macos, windows or web"));
     }
+    let ends = |with: &str| {
+        out.extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case(with))
+    };
+    if ends("html") {
+        Ok(Target::Web)
+    } else if ends("exe") {
+        Ok(Target::Windows)
+    } else {
+        Target::host().ok_or_else(|| "name the system the game is for".into())
+    }
+}
+
+/// The player for `target` that is at hand: this program for its own system, and the page beside
+/// it for the web.
+fn own_player(target: Target) -> Result<PathBuf, String> {
+    let me = std::env::current_exe().map_err(|e| e.to_string())?;
+    if Target::host() == Some(target) {
+        return Ok(me);
+    }
+    if target == Target::Web {
+        return me
+            .parent()
+            .and_then(|folder| Target::Web.player_in(folder))
+            .ok_or_else(|| {
+                "the player's web page, orbe-player.html, is not beside this program".into()
+            });
+    }
+    Err(format!(
+        "give the player for {} too: it is published with each release of Orbe",
+        target.id()
+    ))
 }
 
 fn fail(message: &str, print: bool) -> ExitCode {
@@ -134,7 +177,7 @@ fn find_source(given: Option<PathBuf>) -> Result<Source, String> {
         return Ok(Source::Given(path));
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    match orbe_export::embedded_pack(&exe).map_err(|e| e.to_string())? {
+    match orbe_export::game_of(&exe).map_err(|e| e.to_string())? {
         Some(pack) => Ok(Source::Embedded(pack)),
         None => Err("this player carries no game; give it a pack file or a project folder".into()),
     }
@@ -162,10 +205,33 @@ fn pack_from(path: &Path) -> Result<Pack, String> {
         Pack::from_folder(path).map_err(|e| e.to_string())
     } else {
         // A pack file, or a program that carries one.
-        if let Some(pack) = orbe_export::embedded_pack(path).map_err(|e| e.to_string())? {
+        if let Some(pack) = orbe_export::game_of(path).map_err(|e| e.to_string())? {
             return Ok(pack);
         }
         let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         Pack::from_bytes(&bytes).map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_file_or_the_name_says_the_system() {
+        let of = |out: &str, system| target_for(Path::new(out), system);
+        assert_eq!(of("a.html", None), Ok(Target::Web));
+        assert_eq!(of("a.EXE", None), Ok(Target::Windows));
+        assert_eq!(of("a", None).ok(), Target::host());
+        assert_eq!(of("a", Some("macos")), Ok(Target::MacOs));
+        assert!(of("a", Some("amiga")).is_err());
+    }
+
+    #[test]
+    fn another_system_needs_its_player() {
+        for target in [Target::Linux, Target::MacOs, Target::Windows] {
+            assert_eq!(own_player(target).is_ok(), Target::host() == Some(target));
+        }
+        assert!(export(&["only".to_string()]).is_err());
     }
 }

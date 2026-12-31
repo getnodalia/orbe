@@ -23,8 +23,10 @@ A direction from four actions	כיוון משילוב של ארבע פעולות
 A filter, echo or reverb on a bus	מסנן, הד או תהודה על ערוץ
 A link of this text is clicked	נלחץ קישור בטקסט הזה
 A number at random between two	מספר אקראי בין שניים
+A program, in a zip	תוכנית בתוך zip
 A scene cannot hold itself	סצנה לא יכולה להכיל את עצמה
 A script can call	סקריפט יכול לקרוא ל
+A single program	תוכנית אחת
 A value arrives from another player	ערך מגיע משחקן אחר
 ACES	ACES
 About {}	אודות {}
@@ -59,6 +61,7 @@ Always (Slow)	תמיד (איטי)
 Always Show	הצג תמיד
 Ambient light	אור סביבתי
 Amount	כמות
+An app, in a zip	אפליקציה בתוך zip
 An item of a list of several is picked or left	פריט ברשימה מרובה נבחר או מבוטל
 An item of this list is chosen	נבחר פריט מהרשימה הזו
 Anchors	עוגנים
@@ -131,6 +134,7 @@ Box	קופסה
 Box (Local)	קופסה (מקומי)
 Braking	בלימה
 Braking over life	בלימה לאורך החיים
+Bringing the player: {} %	הנגן בדרך: {} %
 Busy	עסוק
 Button Press	לחיצת כפתור
 Button Release	שחרור כפתור
@@ -291,7 +295,8 @@ Exclusive Fullscreen	מסך מלא בלעדי
 Expand	הרחבה
 Expected {}	צפוי: {}
 Expo	מעריכי
-Export for the web	ייצוא לאינטרנט
+Export	ייצוא
+Export for {}	ייצוא עבור {}
 Export game	ייצוא המשחק
 Export the model as a .glb file, or move it into the project	ייצוא המודל כקובץ .glb, או העברה אליו לתוך הפרויקט
 Exported {}	יוצא: {}
@@ -559,6 +564,7 @@ One	אחד
 One floor down (Page Down)	קומה למטה (Page Down)
 One floor up (Page Up)	קומה למעלה (Page Up)
 One of a script…	ערך של סקריפט…
+One page for any browser	דף אחד לכל דפדפן
 One shot	ירייה בודדת
 One way	חד־כיווני
 Only the view	רק התצוגה
@@ -824,6 +830,7 @@ That file is not in the project	הקובץ הזה אינו בפרויקט
 That name cannot be used	אי אפשר להשתמש בשם הזה
 The engine calls	המנוע קורא ל
 The export stopped	הייצוא נעצר
+The first game for another system downloads what it needs.	המשחק הראשון למערכת אחרת מוריד את מה שהוא צריך.
 The first thing between two points	הראשון בין שתי נקודות
 The function {} is written twice	הפונקציה {} כתובה פעמיים
 The game's language	שפת המשחק
@@ -837,7 +844,9 @@ The nodes inside a node	הצמתים שבתוך צומת
 The nodes of a group	הצמתים של קבוצה
 The numbers of the other players	המספרים של השחקנים האחרים
 The picked nodes differ here	הצמתים שנבחרו שונים כאן
+The player could not be downloaded: {}	לא ניתן להוריד את הנגן: {}
 The player is missing: {}	הנגן חסר: {}
+The player that arrived is damaged; try again	הנגן הגיע פגום; נסו שוב
 The project file keeps its name	קובץ הפרויקט שומר על שמו
 The project file stays where it is	קובץ הפרויקט נשאר במקומו
 The scene	הסצנה
@@ -845,11 +854,13 @@ The text of this field changes	הטקסט בשדה הזה משתנה
 The tile sheet is not loaded	גיליון האריחים לא נטען
 The tile sheet is smaller than one tile	גיליון האריחים קטן מאריח אחד
 The tile sheet is too large to show	גיליון האריחים גדול מכדי להציג
+The whole game goes in one file; nobody needs Orbe to play it.	כל המשחק בקובץ אחד; אף אחד לא צריך את Orbe כדי לשחק בו.
 The words of a key for a number of things	המילים של מפתח לפי כמות
 The words of a key in the game's language	המילים של מפתח בשפת המשחק
 Theme	ערכת נושא
 There are too many models with that name	יש יותר מדי מודלים בשם הזה
 There is already a file with that name	כבר יש קובץ בשם הזה
+There is no folder to keep the player in	אין תיקייה לשמור בה את הנגן
 There is no node to paste	אין צומת להדביק
 Thickness	עובי
 This button is pressed	הכפתור הזה לחוץ
@@ -859,11 +870,11 @@ This folder has no project with a main scene	בתיקייה זו אין פרוי
 This game has joined the host	המשחק הזה הצטרף למארח
 This node	הצומת הזה
 This node is in no group	הצומת הזה לא נמצא באף קבוצה
-This platform has no player to export with	לפלטפורמה הזו אין נגן לייצוא באמצעותו
 This player's number	המספר של השחקן הזה
 This script comes from another engine and does not run here	הסקריפט הזה מגיע ממנוע אחר ולא פועל כאן
 This slider or bar changes	המחוון או הפס הזה משתנים
 This timer runs out	הטיימר הזה מסתיים
+This version of Orbe has no player for that system	בגרסה הזו של Orbe אין נגן למערכת הזו
 Thumbnails	תמונות מוקטנות
 Tile	אריח
 Tile Fit	התאמת אריחים
@@ -939,6 +950,7 @@ Wait	המתנה
 Wait time	זמן המתנה
 Walks	הולך
 Way out	מוצא
+Web	אינטרנט
 Web page	דף אינטרנט
 Website	אתר אינטרנט
 What is in a cell	מה יש בתא

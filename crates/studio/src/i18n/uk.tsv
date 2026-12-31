@@ -23,8 +23,10 @@ A direction from four actions	Напрямок з чотирьох дій
 A filter, echo or reverb on a bus	Фільтр, відлуння чи реверберація на шині
 A link of this text is clicked	Натиснуто посилання в цьому тексті
 A number at random between two	Випадкове число між двома
+A program, in a zip	Програма у zip
 A scene cannot hold itself	Сцена не може містити саму себе
 A script can call	Скрипт може викликати
+A single program	Одна програма
 A value arrives from another player	Надходить значення від іншого гравця
 ACES	ACES
 About {}	Про {}
@@ -59,6 +61,7 @@ Always (Slow)	Завжди (повільно)
 Always Show	Завжди показувати
 Ambient light	Фонове світло
 Amount	Кількість
+An app, in a zip	Застосунок у zip
 An item of a list of several is picked or left	Пункт списку з множинним вибором позначається або знімається
 An item of this list is chosen	Обирається один елемент цього списку
 Anchors	Якорі
@@ -131,6 +134,7 @@ Box	Коробка
 Box (Local)	Коробка (локальна)
 Braking	Гальмування
 Braking over life	Гальмування протягом життя
+Bringing the player: {} %	Завантаження програвача: {} %
 Busy	Зайнято
 Button Press	Натискання кнопки
 Button Release	Відпускання кнопки
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Ексклюзивний повноекранний реж�
 Expand	Розтягнути
 Expected {}	Очікувалося {}
 Expo	Експоненціальний
-Export for the web	Експортувати для вебу
+Export	Експорт
+Export for {}	Експорт для {}
 Export game	Експортувати гру
 Export the model as a .glb file, or move it into the project	Експортувати модель як файл .glb або перемістити її до проєкту
 Exported {}	Експортовано: {}
@@ -559,6 +564,7 @@ One	Один
 One floor down (Page Down)	На поверх нижче (Page Down)
 One floor up (Page Up)	На поверх вище (Page Up)
 One of a script…	Значення зі скрипта…
+One page for any browser	Одна сторінка для будь-якого браузера
 One shot	Одноразовий
 One way	Одностороннє
 Only the view	Лише перегляд
@@ -824,6 +830,7 @@ That file is not in the project	Цього файлу немає в проєкт
 That name cannot be used	Цю назву не можна використати
 The engine calls	Рушій викликає
 The export stopped	Експорт зупинено
+The first game for another system downloads what it needs.	Перша гра для іншої системи завантажує все потрібне.
 The first thing between two points	Перше між двома точками
 The function {} is written twice	Функцію {} написано двічі
 The game's language	Мова гри
@@ -837,7 +844,9 @@ The nodes inside a node	Вузли всередині вузла
 The nodes of a group	Вузли групи
 The numbers of the other players	Номери інших гравців
 The picked nodes differ here	Вибрані вузли тут відрізняються
+The player could not be downloaded: {}	Не вдалося завантажити програвач: {}
 The player is missing: {}	Програвач відсутній: {}
+The player that arrived is damaged; try again	Програвач надійшов пошкодженим; спробуйте ще раз
 The project file keeps its name	Файл проєкту зберігає назву
 The project file stays where it is	Файл проєкту залишається на місці
 The scene	Сцена
@@ -845,11 +854,13 @@ The text of this field changes	Текст цього поля змінюєтьс
 The tile sheet is not loaded	Набір плиток не завантажено
 The tile sheet is smaller than one tile	Набір плиток менший за одну плитку
 The tile sheet is too large to show	Набір плиток завеликий для показу
+The whole game goes in one file; nobody needs Orbe to play it.	Уся гра в одному файлі; щоб грати, Orbe не потрібен.
 The words of a key for a number of things	Слова ключа для кількості
 The words of a key in the game's language	Текст ключа мовою гри
 Theme	Тема
 There are too many models with that name	Забагато моделей із такою назвою
 There is already a file with that name	Файл із такою назвою вже є
+There is no folder to keep the player in	Немає теки, де зберігати програвач
 There is no node to paste	Немає вузла для вставлення
 Thickness	Товщина
 This button is pressed	Цю кнопку натиснуто
@@ -859,11 +870,11 @@ This folder has no project with a main scene	У цій теці немає пр�
 This game has joined the host	Ця гра приєдналася до хоста
 This node	Цей вузол
 This node is in no group	Цей вузол не входить до жодної групи
-This platform has no player to export with	Ця платформа не має програвача для експорту
 This player's number	Номер цього гравця
 This script comes from another engine and does not run here	Цей скрипт з іншого рушія й тут не працює
 This slider or bar changes	Цей повзунок або смуга змінюються
 This timer runs out	Цей таймер спливає
+This version of Orbe has no player for that system	Ця версія Orbe не має програвача для цієї системи
 Thumbnails	Мініатюри
 Tile	Плитка
 Tile Fit	Вписати плитку
@@ -939,6 +950,7 @@ Wait	Очікувати
 Wait time	Час очікування
 Walks	Ходить
 Way out	Вихід
+Web	Веб
 Web page	Вебсторінка
 Website	Вебсайт
 What is in a cell	Що є в клітинці

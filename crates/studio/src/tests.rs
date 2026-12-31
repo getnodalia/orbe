@@ -76,7 +76,12 @@ fn a_scene_with_many_nodes_draws() {
 fn every_window_of_the_menu_draws_and_closes() {
     use crate::app::Dialog;
     let (ctx, mut s) = studio();
-    for dialog in [Dialog::About, Dialog::Preferences, Dialog::Shortcuts] {
+    for dialog in [
+        Dialog::About,
+        Dialog::Preferences,
+        Dialog::Shortcuts,
+        Dialog::Export,
+    ] {
         s.apply(Action::ShowDialog(Some(dialog)));
         frame(&ctx, &mut s);
         frame(&ctx, &mut s);
@@ -1023,26 +1028,34 @@ fn every_node_class_can_be_added_drawn_in_the_inspector_saved_and_read_back() {
 
 #[test]
 fn exporting_needs_a_saved_scene_and_the_player_and_says_which_is_missing() {
-    let (_ctx, mut s) = studio();
+    use crate::app::Dialog;
+    use orbe_export::Target;
+    let (ctx, mut s) = studio();
     s.apply(Action::ExportGame);
     let (message, is_error) = s.status().unwrap();
     assert!(is_error);
     assert_eq!(message, "Save the scene before exporting the game");
-    // With a scene file named but no player beside the test program, the player is what is missing.
+    assert_eq!(s.dialog, None);
+    // With a scene file named the systems are offered. There is no player beside the test
+    // program, and that is what is said to be missing.
     s.path_text = "/tmp/some/level.orbe".into();
     s.apply(Action::ExportGame);
+    assert_eq!(s.dialog, Some(Dialog::Export));
+    s.apply(Action::ExportFor(Target::host().unwrap()));
     let (message, is_error) = s.status().unwrap();
     assert!(
         is_error && message.starts_with("The player is missing"),
         "{message}"
     );
     // The same for a web page, whose player is a page of its own.
-    s.apply(Action::ExportWeb);
+    s.apply(Action::ExportFor(Target::Web));
     let (message, is_error) = s.status().unwrap();
     assert!(
         is_error && message.ends_with("orbe-player.html"),
         "{message}"
     );
+    assert!(matches!(s.export_note, Some((Target::Web, _, true))));
+    frame(&ctx, &mut s);
 }
 
 #[test]

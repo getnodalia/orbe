@@ -53,7 +53,7 @@ impl Studio {
         let id = egui::Id::unique("orbe-dialog");
         let response = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
             ui.set_width(match dialog {
-                Dialog::Preferences => PREFERENCES_WIDTH,
+                Dialog::Preferences | Dialog::Export => WIDE,
                 _ => about::measures::WIDTH,
             });
             let close_id = id.with("close");
@@ -62,6 +62,7 @@ impl Studio {
                 Dialog::Preferences => tr("Preferences"),
                 Dialog::Shortcuts => tr("Keyboard shortcuts"),
                 Dialog::Project => tr("Project settings"),
+                Dialog::Export => tr("Export game"),
             };
             let closed = about::heading(ui, look, &title, close_id).closed;
             ui.add_space(8.0);
@@ -70,6 +71,7 @@ impl Studio {
                 Dialog::Preferences => scrolling(ui, |ui| self.preferences_page(ui, look, actions)),
                 Dialog::Shortcuts => shortcuts_page(ui, look),
                 Dialog::Project => self.project_page(ui, look, actions),
+                Dialog::Export => self.export_page(ui, look, actions),
             }
             closed
         });
@@ -174,8 +176,9 @@ impl Studio {
     }
 }
 
-/// The width of Preferences: the three drawings of the app icon fit on one line.
-const PREFERENCES_WIDTH: f32 = 540.0;
+/// The width of Preferences, where the three drawings of the app icon fit on one line, and of the
+/// exports, where what is said of each does.
+const WIDE: f32 = 540.0;
 
 /// The width of the label column of a settings row.
 pub const LABEL_WIDTH: f32 = 170.0;

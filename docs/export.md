@@ -1,7 +1,7 @@
 # Exporting a game
 
-Maturity: works for the platform the editor runs on and for the web; phones and the other desktop
-platforms are missing.
+Maturity: works for Linux, macOS and Windows, from any of them, and for the web; phones are
+missing.
 
 ## What exists
 
@@ -9,10 +9,17 @@ platforms are missing.
   each with a CRC-32; hidden entries, `target`, `export` and links are left out). The project must
   name a main scene that exists. Reading a pack is bounds-checked and refuses escaping paths,
   duplicates, absurd sizes and damaged contents.
-- **Game ▸ Export game** packs the project of the open scene and writes one program for the
-  platform the editor runs on, using the `orbe-player` that sits beside the editor. The program's
-  bytes come first, then the pack, then a 16-byte trailer.
-- **Game ▸ Export for the web** writes one `.html` page with the player and the game inside.
+- **Game ▸ Export game** offers a row for each system and packs the project of the open scene with
+  that system's player:
+  - Linux and Windows: one program. The player's bytes come first, then the pack, then a 16-byte
+    trailer. From Windows the one for Linux goes in a zip, which keeps it marked as a program.
+  - macOS: an app in a zip, for Intel and Apple silicon. The game sits among the app's resources and
+    the player is left as it was, so its signature stays good.
+  - Web: one `.html` page with the player and the game inside.
+- **The players.** The editor's package brings its own system's and the web's. Another system's is
+  published with each release (`orbe-<version>-player-<system>.gz`) and is downloaded the first time
+  a game is exported for it, checked against the release's `SHA256SUMS`, and kept in the editor's
+  settings folder under `players/<version>`.
 - **`orbe-player`** runs a game. Its source is the pack carried by its own executable, or a pack
   file, or a project folder given on the command line.
 
@@ -21,6 +28,7 @@ orbe-player my-game/                        # try a project folder
 orbe-player --check my-game/                # load it and report problems, without a window
 orbe-player --export my-game/ out/my-game   # a single runnable file for this platform
 orbe-player --export my-game/ out/game.html # a web page
+orbe-player --export my-game/ out/game.zip macos player-for-macos  # another system, with its player
 ```
 
 ## The web page
@@ -44,7 +52,9 @@ checked: Firefox, Safari, phones, a real graphics card, a gamepad in hand.
 
 ## What is not there yet
 
-- Another desktop platform from the one the editor runs on (each package carries only its own
-  player), Android and iOS.
+- Android and iOS, Windows and Linux on ARM.
+- An icon and a version of the game's own: a program has none and a Mac app shows the system's.
+- Signing with a developer's certificate: macOS asks for right click ▸ Open the first time a
+  downloaded game starts, and Windows for "More info ▸ Run anyway".
 - Multiplayer in a web page: a page cannot open TCP connections.
 - WebGPU, and touches as anything but a mouse, in a web page.

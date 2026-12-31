@@ -89,7 +89,7 @@ cargo xtask ci   # format, lints, tests and layers
 |---|---|
 | Engine and editor | Early. Built and tested on Linux; the macOS and Windows builds are made by CI and not yet tried on a machine |
 | What is missing | [`docs/parity.md`](docs/parity.md) |
-| Export | For the system the editor runs on and for the web (checked in Chromium only) |
+| Export | For Linux, macOS and Windows from any of them, and for the web (checked in Chromium only) |
 | App icon | The face of John von Neumann |
 
 ## App icon

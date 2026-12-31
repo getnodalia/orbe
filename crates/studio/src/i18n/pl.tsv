@@ -23,8 +23,10 @@ A direction from four actions	Kierunek z czterech akcji
 A filter, echo or reverb on a bus	Filtr, echo lub pogłos na szynie
 A link of this text is clicked	Kliknięto odnośnik w tym tekście
 A number at random between two	Losowa liczba między dwiema
+A program, in a zip	Program w pliku zip
 A scene cannot hold itself	Scena nie może zawierać samej siebie
 A script can call	Skrypt może wywołać
+A single program	Jeden program
 A value arrives from another player	Przychodzi wartość od innego gracza
 ACES	ACES
 About {}	O {}
@@ -59,6 +61,7 @@ Always (Slow)	Zawsze (wolno)
 Always Show	Zawsze pokazuj
 Ambient light	Światło otoczenia
 Amount	Ilość
+An app, in a zip	Aplikacja w pliku zip
 An item of a list of several is picked or left	Element listy wielokrotnego wyboru zostaje zaznaczony lub odznaczony
 An item of this list is chosen	Wybierany jest element tej listy
 Anchors	Kotwice
@@ -131,6 +134,7 @@ Box	Pudełko
 Box (Local)	Pudełko (lokalnie)
 Braking	Hamowanie
 Braking over life	Hamowanie w czasie życia
+Bringing the player: {} %	Pobieranie odtwarzacza: {} %
 Busy	Zajęty
 Button Press	Naciśnięcie przycisku
 Button Release	Zwolnienie przycisku
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Wyłączny tryb pełnoekranowy
 Expand	Rozwiń
 Expected {}	Oczekiwano {}
 Expo	Wykładniczy
-Export for the web	Eksportuj do sieci
+Export	Eksportuj
+Export for {}	Eksportuj dla {}
 Export game	Eksportuj grę
 Export the model as a .glb file, or move it into the project	Wyeksportuj model jako plik .glb lub przenieś go do projektu
 Exported {}	Wyeksportowano {}
@@ -559,6 +564,7 @@ One	Jeden
 One floor down (Page Down)	Piętro niżej (Page Down)
 One floor up (Page Up)	Piętro wyżej (Page Up)
 One of a script…	Wartość ze skryptu…
+One page for any browser	Jedna strona dla każdej przeglądarki
 One shot	Jednorazowo
 One way	Jednokierunkowy
 Only the view	Tylko widok
@@ -824,6 +830,7 @@ That file is not in the project	Tego pliku nie ma w projekcie
 That name cannot be used	Tej nazwy nie można użyć
 The engine calls	Silnik wywołuje
 The export stopped	Eksport został zatrzymany
+The first game for another system downloads what it needs.	Pierwsza gra dla innego systemu pobiera to, czego potrzebuje.
 The first thing between two points	Pierwsza rzecz między dwoma punktami
 The function {} is written twice	Funkcja {} jest zapisana dwa razy
 The game's language	Język gry
@@ -837,7 +844,9 @@ The nodes inside a node	Węzły wewnątrz węzła
 The nodes of a group	Węzły grupy
 The numbers of the other players	Numery pozostałych graczy
 The picked nodes differ here	Wybrane węzły różnią się tutaj
+The player could not be downloaded: {}	Nie udało się pobrać odtwarzacza: {}
 The player is missing: {}	Brak odtwarzacza: {}
+The player that arrived is damaged; try again	Odtwarzacz dotarł uszkodzony; spróbuj ponownie
 The project file keeps its name	Plik projektu zachowuje nazwę
 The project file stays where it is	Plik projektu pozostaje tam, gdzie jest
 The scene	Scena
@@ -845,11 +854,13 @@ The text of this field changes	Tekst w tym polu się zmienia
 The tile sheet is not loaded	Arkusz kafelków nie jest wczytany
 The tile sheet is smaller than one tile	Arkusz kafelków jest mniejszy niż jeden kafelek
 The tile sheet is too large to show	Arkusz kafelków jest za duży, by go pokazać
+The whole game goes in one file; nobody needs Orbe to play it.	Cała gra mieści się w jednym pliku; nikt nie potrzebuje Orbe, by w nią zagrać.
 The words of a key for a number of things	Słowa klucza dla danej liczby
 The words of a key in the game's language	Tekst klucza w języku gry
 Theme	Motyw
 There are too many models with that name	Jest zbyt wiele modeli o tej nazwie
 There is already a file with that name	Plik o tej nazwie już istnieje
+There is no folder to keep the player in	Nie ma folderu, w którym można trzymać odtwarzacz
 There is no node to paste	Brak węzła do wklejenia
 Thickness	Grubość
 This button is pressed	Ten przycisk jest wciśnięty
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Ten folder nie zawiera projektu ze 
 This game has joined the host	Ta gra dołączyła do gospodarza
 This node	Ten węzeł
 This node is in no group	Ten węzeł nie należy do żadnej grupy
-This platform has no player to export with	Ta platforma nie ma odtwarzacza do eksportu
 This player's number	Numer tego gracza
 This script comes from another engine and does not run here	Ten skrypt pochodzi z innego silnika i tutaj nie działa
 This slider or bar changes	Ten suwak lub pasek się zmienia
 This timer runs out	Ten licznik się kończy
+This version of Orbe has no player for that system	Ta wersja Orbe nie ma odtwarzacza dla tego systemu
 Thumbnails	Miniatury
 Tile	Kafelek
 Tile Fit	Dopasowanie kafelka
@@ -939,6 +950,7 @@ Wait	Czekaj
 Wait time	Czas oczekiwania
 Walks	Chodzi
 Way out	Wyjście
+Web	Sieć
 Web page	Strona internetowa
 Website	Strona internetowa
 What is in a cell	Co jest w komórce

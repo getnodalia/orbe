@@ -44,27 +44,32 @@ pub fn embedded_pack(program: &Path) -> Result<Option<Pack>, ExportError> {
     Pack::from_bytes(&bytes).map(Some)
 }
 
-/// Writes `player` followed by `pack` and the trailer to `out`, making it runnable on Unix.
-/// A player that already carries a pack is refused, so exporting twice never stacks packs.
-pub fn export_executable(player: &Path, pack: &Pack, out: &Path) -> Result<(), ExportError> {
+/// The bytes of `player` followed by `pack` and the trailer.
+pub(crate) fn game_bytes(player: &Path, pack: &Pack) -> Result<Vec<u8>, ExportError> {
     if embedded_pack(player)?.is_some() {
         return Err(ExportError::new(format!(
             "{} already carries a game",
             player.display()
         )));
     }
-    let bytes = pack.to_bytes()?;
+    let mut bytes = std::fs::read(player)
+        .map_err(|e| ExportError::new(format!("{}: {e}", player.display())))?;
+    let game = pack.to_bytes()?;
+    bytes.extend_from_slice(&game);
+    bytes.extend_from_slice(&(game.len() as u64).to_le_bytes());
+    bytes.extend_from_slice(TRAILER_MAGIC);
+    Ok(bytes)
+}
+
+/// Writes `player` followed by `pack` and the trailer to `out`, making it runnable on Unix.
+/// A player that already carries a pack is refused, so exporting twice never stacks packs.
+pub fn export_executable(player: &Path, pack: &Pack, out: &Path) -> Result<(), ExportError> {
+    let bytes = game_bytes(player, pack)?;
     let io = |e: std::io::Error| ExportError::new(format!("{}: {e}", out.display()));
     let tmp = out.with_extension("part");
     let result = (|| {
-        let mut src = File::open(player)
-            .map_err(|e| ExportError::new(format!("{}: {e}", player.display())))?;
         let mut dst = File::create(&tmp).map_err(io)?;
-        std::io::copy(&mut src, &mut dst).map_err(io)?;
         dst.write_all(&bytes).map_err(io)?;
-        dst.write_all(&(bytes.len() as u64).to_le_bytes())
-            .map_err(io)?;
-        dst.write_all(TRAILER_MAGIC).map_err(io)?;
         dst.flush().map_err(io)?;
         drop(dst);
         make_runnable(&tmp).map_err(io)?;

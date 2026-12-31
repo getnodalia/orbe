@@ -23,8 +23,10 @@ A direction from four actions	Suunta neljästä toiminnosta
 A filter, echo or reverb on a bus	Suodatin, kaiku tai jälkikaiunta väylälle
 A link of this text is clicked	Tämän tekstin linkkiä napsautetaan
 A number at random between two	Satunnaisluku kahden välillä
+A program, in a zip	Ohjelma zip-tiedostossa
 A scene cannot hold itself	Kohtaus ei voi sisältää itseään
 A script can call	Skripti voi kutsua
+A single program	Yksi ohjelma
 A value arrives from another player	Arvo saapuu toiselta pelaajalta
 ACES	ACES
 About {}	Tietoja: {}
@@ -59,6 +61,7 @@ Always (Slow)	Aina (hidas)
 Always Show	Näytä aina
 Ambient light	Ympäristövalo
 Amount	Määrä
+An app, in a zip	Sovellus zip-tiedostossa
 An item of a list of several is picked or left	Monivalintaluettelon kohta valitaan tai jätetään
 An item of this list is chosen	Tästä luettelosta valitaan kohde
 Anchors	Ankkurit
@@ -131,6 +134,7 @@ Box	Laatikko
 Box (Local)	Laatikko (paikallinen)
 Braking	Jarrutus
 Braking over life	Jarrutus eliniän aikana
+Bringing the player: {} %	Haetaan soitinta: {} %
 Busy	Varattu
 Button Press	Painikkeen painallus
 Button Release	Painikkeen vapautus
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Yksinoikeudella kokoruutu
 Expand	Laajenna
 Expected {}	Odotettiin: {}
 Expo	Eksponentiaalinen
-Export for the web	Vie verkkoon
+Export	Vie
+Export for {}	Vie: {}
 Export game	Vie peli
 Export the model as a .glb file, or move it into the project	Vie malli .glb-tiedostona tai siirrä se projektiin
 Exported {}	Viety: {}
@@ -559,6 +564,7 @@ One	Yksi
 One floor down (Page Down)	Kerros alas (Page Down)
 One floor up (Page Up)	Kerros ylös (Page Up)
 One of a script…	Skriptin arvo…
+One page for any browser	Yksi sivu mille tahansa selaimelle
 One shot	Yksittäinen
 One way	Yksisuuntainen
 Only the view	Vain näkymä
@@ -824,6 +830,7 @@ That file is not in the project	Tiedosto ei ole projektissa
 That name cannot be used	Tätä nimeä ei voi käyttää
 The engine calls	Moottori kutsuu
 The export stopped	Vienti pysähtyi
+The first game for another system downloads what it needs.	Ensimmäinen peli toiselle järjestelmälle lataa tarvitsemansa.
 The first thing between two points	Ensimmäinen asia kahden pisteen välillä
 The function {} is written twice	Funktio {} on kirjoitettu kahdesti
 The game's language	Pelin kieli
@@ -837,7 +844,9 @@ The nodes inside a node	Solmun sisällä olevat solmut
 The nodes of a group	Ryhmän solmut
 The numbers of the other players	Muiden pelaajien numerot
 The picked nodes differ here	Valitut solmut eroavat tässä
+The player could not be downloaded: {}	Soitinta ei voitu ladata: {}
 The player is missing: {}	Soitin puuttuu: {}
+The player that arrived is damaged; try again	Soitin saapui vioittuneena; yritä uudelleen
 The project file keeps its name	Projektitiedosto säilyttää nimensä
 The project file stays where it is	Projektitiedosto pysyy paikallaan
 The scene	Kohtaus
@@ -845,11 +854,13 @@ The text of this field changes	Tämän kentän teksti muuttuu
 The tile sheet is not loaded	Laattalevy ei ole ladattu
 The tile sheet is smaller than one tile	Laattalevy on pienempi kuin yksi laatta
 The tile sheet is too large to show	Laattalevy on liian suuri näytettäväksi
+The whole game goes in one file; nobody needs Orbe to play it.	Koko peli on yhdessä tiedostossa; kukaan ei tarvitse Orbea pelatakseen.
 The words of a key for a number of things	Avaimen sanat lukumäärän mukaan
 The words of a key in the game's language	Avaimen teksti pelin kielellä
 Theme	Teema
 There are too many models with that name	Samalla nimellä on liian monta mallia
 There is already a file with that name	Samanniminen tiedosto on jo olemassa
+There is no folder to keep the player in	Soittimelle ei ole kansiota
 There is no node to paste	Ei solmua liitettäväksi
 Thickness	Paksuus
 This button is pressed	Tätä painiketta painetaan
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Tässä kansiossa ei ole projektia,
 This game has joined the host	Tämä peli on liittynyt isäntään
 This node	Tämä solmu
 This node is in no group	Tämä solmu ei kuulu mihinkään ryhmään
-This platform has no player to export with	Tällä alustalla ei ole soitinta, jolla viedä
 This player's number	Tämän pelaajan numero
 This script comes from another engine and does not run here	Tämä skripti on peräisin toisesta moottorista eikä toimi täällä
 This slider or bar changes	Tämä liukusäädin tai palkki muuttuu
 This timer runs out	Tämä ajastin päättyy
+This version of Orbe has no player for that system	Tässä Orben versiossa ei ole soitinta tälle järjestelmälle
 Thumbnails	Pikkukuvat
 Tile	Laatta
 Tile Fit	Laatan sovitus
@@ -939,6 +950,7 @@ Wait	Odota
 Wait time	Odotusaika
 Walks	Kävelee
 Way out	Ulospääsy
+Web	Verkko
 Web page	Verkkosivu
 Website	Verkkosivusto
 What is in a cell	Mitä ruudussa on

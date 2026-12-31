@@ -23,8 +23,10 @@ A direction from four actions	O direcție din patru acțiuni
 A filter, echo or reverb on a bus	Un filtru, ecou sau reverberație pe o magistrală
 A link of this text is clicked	Se face clic pe un link din acest text
 A number at random between two	Un număr aleatoriu între două valori
+A program, in a zip	Un program, într-un zip
 A scene cannot hold itself	O scenă nu se poate conține pe sine
 A script can call	Un script poate apela
+A single program	Un singur program
 A value arrives from another player	Sosește o valoare de la alt jucător
 ACES	ACES
 About {}	Despre {}
@@ -59,6 +61,7 @@ Always (Slow)	Întotdeauna (lent)
 Always Show	Afișează întotdeauna
 Ambient light	Lumină ambientală
 Amount	Cantitate
+An app, in a zip	O aplicație, într-un zip
 An item of a list of several is picked or left	Un element dintr-o listă multiplă este ales sau lăsat
 An item of this list is chosen	Un element din această listă este ales
 Anchors	Ancore
@@ -131,6 +134,7 @@ Box	Cutie
 Box (Local)	Cutie (locală)
 Braking	Frânare
 Braking over life	Frânare pe durata vieții
+Bringing the player: {} %	Se aduce playerul: {} %
 Busy	Ocupat
 Button Press	Apăsare buton
 Button Release	Eliberare buton
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Ecran complet exclusiv
 Expand	Extinde
 Expected {}	Se aștepta {}
 Expo	Exponențială
-Export for the web	Exportă pentru web
+Export	Exportă
+Export for {}	Exportă pentru {}
 Export game	Exportă jocul
 Export the model as a .glb file, or move it into the project	Exportă modelul ca fișier .glb sau mută-l în proiect
 Exported {}	Exportat: {}
@@ -559,6 +564,7 @@ One	Unu
 One floor down (Page Down)	Un etaj mai jos (Page Down)
 One floor up (Page Up)	Un etaj mai sus (Page Up)
 One of a script…	O valoare dintr-un script…
+One page for any browser	O pagină pentru orice browser
 One shot	Lovitură unică
 One way	Sens unic
 Only the view	Doar vederea
@@ -824,6 +830,7 @@ That file is not in the project	Fișierul nu se află în proiect
 That name cannot be used	Numele nu poate fi folosit
 The engine calls	Motorul apelează
 The export stopped	Exportul s-a oprit
+The first game for another system downloads what it needs.	Primul joc pentru alt sistem descarcă ce îi trebuie.
 The first thing between two points	Primul lucru dintre două puncte
 The function {} is written twice	Funcția {} este scrisă de două ori
 The game's language	Limba jocului
@@ -837,7 +844,9 @@ The nodes inside a node	Nodurile dintr-un nod
 The nodes of a group	Nodurile unui grup
 The numbers of the other players	Numerele celorlalți jucători
 The picked nodes differ here	Nodurile alese diferă aici
+The player could not be downloaded: {}	Playerul nu a putut fi descărcat: {}
 The player is missing: {}	Lipsește playerul: {}
+The player that arrived is damaged; try again	Playerul a ajuns deteriorat; încearcă din nou
 The project file keeps its name	Fișierul proiectului își păstrează numele
 The project file stays where it is	Fișierul proiectului rămâne unde este
 The scene	Scena
@@ -845,11 +854,13 @@ The text of this field changes	Textul acestui câmp se schimbă
 The tile sheet is not loaded	Foaia de dale nu este încărcată
 The tile sheet is smaller than one tile	Foaia de dale este mai mică decât o dală
 The tile sheet is too large to show	Foaia de dale este prea mare pentru a fi afișată
+The whole game goes in one file; nobody needs Orbe to play it.	Tot jocul stă într-un fișier; nimeni nu are nevoie de Orbe ca să-l joace.
 The words of a key for a number of things	Cuvintele unei chei pentru un număr
 The words of a key in the game's language	Cuvintele unei chei în limba jocului
 Theme	Temă
 There are too many models with that name	Există prea multe modele cu acest nume
 There is already a file with that name	Există deja un fișier cu acest nume
+There is no folder to keep the player in	Nu există un dosar în care să fie păstrat playerul
 There is no node to paste	Nu există niciun nod de lipit
 Thickness	Grosime
 This button is pressed	Acest buton este apăsat
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Acest dosar nu are un proiect cu sc
 This game has joined the host	Acest joc s-a alăturat gazdei
 This node	Acest nod
 This node is in no group	Acest nod nu este în niciun grup
-This platform has no player to export with	Această platformă nu are player cu care să exporte
 This player's number	Numărul acestui jucător
 This script comes from another engine and does not run here	Acest script vine dintr-un alt motor și nu rulează aici
 This slider or bar changes	Acest glisor sau această bară se schimbă
 This timer runs out	Acest cronometru expiră
+This version of Orbe has no player for that system	Această versiune de Orbe nu are player pentru acel sistem
 Thumbnails	Miniaturi
 Tile	Dală
 Tile Fit	Potrivire dală
@@ -939,6 +950,7 @@ Wait	Așteaptă
 Wait time	Timp de așteptare
 Walks	Merge
 Way out	Ieșire
+Web	Web
 Web page	Pagină web
 Website	Site web
 What is in a cell	Ce este într-o celulă

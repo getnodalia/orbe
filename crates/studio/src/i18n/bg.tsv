@@ -23,8 +23,10 @@ A direction from four actions	Посока от четири действия
 A filter, echo or reverb on a bus	Филтър, ехо или реверберация на шина
 A link of this text is clicked	Щракнат е линк в този текст
 A number at random between two	Случайно число между две
+A program, in a zip	Програма в zip
 A scene cannot hold itself	Сцената не може да съдържа себе си
 A script can call	Скриптът може да извика
+A single program	Една програма
 A value arrives from another player	Пристига стойност от друг играч
 ACES	ACES
 About {}	Относно {}
@@ -59,6 +61,7 @@ Always (Slow)	Винаги (бавно)
 Always Show	Винаги показвай
 Ambient light	Амбиентна светлина
 Amount	Количество
+An app, in a zip	Приложение в zip
 An item of a list of several is picked or left	Елемент от списък с множествен избор се маркира или отмаркира
 An item of this list is chosen	Избира се елемент от този списък
 Anchors	Котви
@@ -131,6 +134,7 @@ Box	Кутия
 Box (Local)	Кутия (локално)
 Braking	Спиране
 Braking over life	Спиране през живота
+Bringing the player: {} %	Изтегляне на плейъра: {} %
 Busy	Зает
 Button Press	Натискане на бутон
 Button Release	Пускане на бутон
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Изключителен цял екран
 Expand	Разширяване
 Expected {}	Очаквано: {}
 Expo	Експоненциално
-Export for the web	Експорт за уеб
+Export	Експортиране
+Export for {}	Експортиране за {}
 Export game	Експорт на играта
 Export the model as a .glb file, or move it into the project	Експортирай модела като .glb файл или го премести в проекта
 Exported {}	Експортирано: {}
@@ -559,6 +564,7 @@ One	Едно
 One floor down (Page Down)	Етаж надолу (Page Down)
 One floor up (Page Up)	Етаж нагоре (Page Up)
 One of a script…	Стойност от скрипт…
+One page for any browser	Една страница за всеки браузър
 One shot	Еднократно
 One way	Една посока
 Only the view	Само изгледът
@@ -824,6 +830,7 @@ That file is not in the project	Този файл не е в проекта
 That name cannot be used	Това име не може да се използва
 The engine calls	Двигателят извиква
 The export stopped	Експортът спря
+The first game for another system downloads what it needs.	Първата игра за друга система изтегля каквото ѝ трябва.
 The first thing between two points	Първото между две точки
 The function {} is written twice	Функцията {} е записана два пъти
 The game's language	Езикът на играта
@@ -837,7 +844,9 @@ The nodes inside a node	Възлите във възел
 The nodes of a group	Възлите на група
 The numbers of the other players	Номерата на другите играчи
 The picked nodes differ here	Избраните възли се различават тук
+The player could not be downloaded: {}	Плейърът не можа да бъде изтеглен: {}
 The player is missing: {}	Липсва плейърът: {}
+The player that arrived is damaged; try again	Плейърът пристигна повреден; опитайте отново
 The project file keeps its name	Файлът на проекта запазва името си
 The project file stays where it is	Файлът на проекта остава където е
 The scene	Сцената
@@ -845,11 +854,13 @@ The text of this field changes	Текстът на полето се проме�
 The tile sheet is not loaded	Листът с плочки не е зареден
 The tile sheet is smaller than one tile	Листът с плочки е по-малък от една плочка
 The tile sheet is too large to show	Листът с плочки е твърде голям за показване
+The whole game goes in one file; nobody needs Orbe to play it.	Цялата игра е в един файл; никой не се нуждае от Orbe, за да я играе.
 The words of a key for a number of things	Думите на ключ според броя
 The words of a key in the game's language	Думите на ключ на езика на играта
 Theme	Тема
 There are too many models with that name	Има твърде много модели с това име
 There is already a file with that name	Вече има файл с това име
+There is no folder to keep the player in	Няма папка, в която да се пази плейърът
 There is no node to paste	Няма възел за поставяне
 Thickness	Дебелина
 This button is pressed	Този бутон е натиснат
@@ -859,11 +870,11 @@ This folder has no project with a main scene	В тази папка няма п�
 This game has joined the host	Тази игра се присъедини към домакина
 This node	Този възел
 This node is in no group	Този възел не е в група
-This platform has no player to export with	Тази платформа няма плейър, с който да се експортира
 This player's number	Номерът на този играч
 This script comes from another engine and does not run here	Този скрипт е от друг двигател и тук не работи
 This slider or bar changes	Този плъзгач или лента се променя
 This timer runs out	Този таймер изтича
+This version of Orbe has no player for that system	Тази версия на Orbe няма плейър за тази система
 Thumbnails	Миниатюри
 Tile	Плочка
 Tile Fit	Побиране на плочките
@@ -939,6 +950,7 @@ Wait	Изчакай
 Wait time	Време на изчакване
 Walks	Ходи
 Way out	Изход
+Web	Уеб
 Web page	Уеб страница
 Website	Уебсайт
 What is in a cell	Какво има в клетката

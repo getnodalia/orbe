@@ -130,12 +130,11 @@ pub enum Action {
     SaveProject,
     /// Ask for a file with the system's dialog, then open or save there.
     Browse(Browse),
-    /// Export the game for the platform the editor runs on: checks it can be, then asks where to
-    /// write it.
+    /// Show the systems the game can be exported for, once it can be.
     ExportGame,
-    /// Export the game as a web page, the same way.
-    ExportWeb,
-    /// Write the game exported for this platform to this file.
+    /// Export the game for a system: checks it can be, then asks where to write it.
+    ExportFor(Target),
+    /// Write the game exported for a system to this file.
     ExportTo(Target, PathBuf),
     Rename(String),
     SetProperty(String, String),
@@ -288,6 +287,7 @@ pub enum Dialog {
     Preferences,
     Shortcuts,
     Project,
+    Export,
 }
 
 /// The editor.
@@ -374,9 +374,11 @@ pub struct Studio {
     ctx: Context,
     settings_path: Option<PathBuf>,
     launcher: Launcher,
-    waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
+    pub(crate) waiting: Option<(Browse, Receiver<Option<PathBuf>>)>,
     /// An export in progress, and where its answer will arrive.
-    exporting: Option<Receiver<crate::export::Outcome>>,
+    pub(crate) exporting: Option<crate::export::Exporting>,
+    /// How the last export ended, for its window to say.
+    pub(crate) export_note: Option<crate::export_page::Note>,
     /// The game running in the game view, if any.
     pub(crate) play: Option<Play>,
     /// The breakpoint the running game is held at.
@@ -499,6 +501,7 @@ impl Studio {
             launcher: picker::system(),
             waiting: None,
             exporting: None,
+            export_note: None,
             play: None,
             stopped: None,
             stop_step: 0,
@@ -640,25 +643,40 @@ impl Studio {
         }
     }
 
+    /// The folder with the editor's settings, when it has one.
+    pub(crate) fn settings_folder(&self) -> Option<&Path> {
+        self.settings_path.as_deref().and_then(Path::parent)
+    }
+
     /// Reports how the export in progress ended, once it has.
     fn poll_export(&mut self) {
-        let Some(receiver) = &self.exporting else {
+        let Some(exporting) = &self.exporting else {
             return;
         };
-        let outcome = match receiver.try_recv() {
+        let outcome = match exporting.outcome.try_recv() {
             Ok(outcome) => outcome,
             Err(std::sync::mpsc::TryRecvError::Empty) => return,
             Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(tr("The export stopped")),
         };
+        let target = exporting.target;
         self.exporting = None;
-        self.status = Some(match outcome {
-            Ok((file, files)) => (
-                tr_with("Exported {}", &file.display().to_string())
-                    + &format!(" ({} {})", files, tr("files")),
-                false,
-            ),
-            Err(e) => (e, true),
-        });
+        match outcome {
+            Ok((file, files)) => {
+                let size = format!(" ({files} {})", tr("files"));
+                let all = tr_with("Exported {}", &file.display().to_string());
+                // The window is narrow, and the folder is the one just chosen in it.
+                let name = file.file_name().unwrap_or_default().to_string_lossy();
+                self.say_export(target, tr_with("Exported {}", &name), false);
+                self.status = Some((all + &size, false));
+            }
+            Err(e) => self.say_export(target, e, true),
+        }
+    }
+
+    /// Says how an export went, in the status bar and in the window of the exports.
+    fn say_export(&mut self, target: Target, text: String, failed: bool) {
+        self.status = Some((text.clone(), failed));
+        self.export_note = Some((target, text, failed));
     }
 
     /// Opens `path` at start-up.
@@ -1210,37 +1228,36 @@ impl Studio {
                 }
                 Ok(())
             }
-            action @ (Action::ExportGame | Action::ExportWeb) => {
-                let scene = self.path_text.trim();
-                if scene.is_empty() {
+            Action::ExportGame => {
+                if self.path_text.trim().is_empty() {
                     self.status = Some((tr("Save the scene before exporting the game"), true));
                     return;
                 }
-                let target = if matches!(action, Action::ExportWeb) {
-                    Ok(Target::Web)
-                } else {
-                    crate::export::host()
-                };
-                match target.and_then(|t| crate::export::player_beside_editor(t).map(|_| t)) {
-                    Ok(target) => return self.apply(Action::Browse(Browse::Export(target))),
-                    Err(e) => self.status = Some((e, true)),
+                self.export_note = None;
+                return self.apply(Action::ShowDialog(Some(Dialog::Export)));
+            }
+            Action::ExportFor(target) => {
+                match crate::export::player_for(target, self.settings_folder()) {
+                    Ok(_) => return self.apply(Action::Browse(Browse::Export(target))),
+                    Err(e) => self.say_export(target, e, true),
                 }
                 return;
             }
             Action::ExportTo(target, out) => {
-                let out = crate::export::with_extension(target, out);
+                let out = target.with_extension(out);
                 let scene = PathBuf::from(self.path_text.trim());
                 let Some(root) = assets::project_root(&scene) else {
                     self.status = Some((tr("Save the scene before exporting the game"), true));
                     return;
                 };
-                match crate::export::player_beside_editor(target) {
+                match crate::export::player_for(target, self.settings_folder()) {
                     Ok(player) => {
                         self.exporting =
                             Some(crate::export::start(target, root, player, out, &self.ctx));
+                        self.export_note = None;
                         self.status = Some((tr("Exporting the game"), false));
                     }
-                    Err(e) => self.status = Some((e, true)),
+                    Err(e) => self.say_export(target, e, true),
                 }
                 return;
             }

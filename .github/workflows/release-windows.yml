@@ -19,6 +19,7 @@ on:
       - ".github/workflows/release-windows.yml"
       - "packaging/windows/**"
       - "packaging/env.sh"
+      - "packaging/check-export.sh"
       - "Cargo.toml"
       - "crates/studio/build.rs"
   workflow_dispatch:
@@ -112,6 +113,14 @@ jobs:
           AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
           AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
         run: pwsh packaging/windows/package.ps1 -Arch ${{ matrix.arch }}
+
+      - name: Export a game with the packaged player
+        if: matrix.arch == 'x64'
+        shell: bash
+        run: |
+          player=target/x86_64-pc-windows-msvc/release/orbe-player.exe
+          packaging/check-export.sh "$player"
+          packaging/check-export.sh "$player" dist/orbe-*-player-windows-x64.gz
 
       - name: Checksums
         shell: pwsh

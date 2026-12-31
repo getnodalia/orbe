@@ -23,8 +23,10 @@ A direction from four actions	Một hướng từ bốn hành động
 A filter, echo or reverb on a bus	Bộ lọc, tiếng vọng hoặc hồi âm trên một bus
 A link of this text is clicked	Một liên kết trong văn bản này được bấm
 A number at random between two	Một số ngẫu nhiên giữa hai số
+A program, in a zip	Một chương trình trong tệp zip
 A scene cannot hold itself	Một cảnh không thể chứa chính nó
 A script can call	Một script có thể gọi
+A single program	Một chương trình duy nhất
 A value arrives from another player	Một giá trị đến từ người chơi khác
 ACES	ACES
 About {}	Giới thiệu về {}
@@ -59,6 +61,7 @@ Always (Slow)	Luôn luôn (Chậm)
 Always Show	Luôn hiển thị
 Ambient light	Ánh sáng môi trường
 Amount	Số lượng
+An app, in a zip	Một ứng dụng trong tệp zip
 An item of a list of several is picked or left	Một mục trong danh sách chọn nhiều được chọn hoặc bỏ
 An item of this list is chosen	Một mục trong danh sách này được chọn
 Anchors	Neo
@@ -131,6 +134,7 @@ Box	Hộp
 Box (Local)	Hộp (Cục bộ)
 Braking	Hãm
 Braking over life	Hãm theo vòng đời
+Bringing the player: {} %	Đang lấy trình phát: {} %
 Busy	Bận
 Button Press	Nhấn nút
 Button Release	Nhả nút
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Toàn màn hình độc quyền
 Expand	Mở rộng
 Expected {}	Mong đợi {}
 Expo	Mũ
-Export for the web	Xuất cho web
+Export	Xuất
+Export for {}	Xuất cho {}
 Export game	Xuất trò chơi
 Export the model as a .glb file, or move it into the project	Xuất mô hình thành tệp .glb hoặc chuyển vào dự án
 Exported {}	Đã xuất {}
@@ -559,6 +564,7 @@ One	Một
 One floor down (Page Down)	Xuống một tầng (Page Down)
 One floor up (Page Up)	Lên một tầng (Page Up)
 One of a script…	Một giá trị của tập lệnh…
+One page for any browser	Một trang cho mọi trình duyệt
 One shot	Phát một lần
 One way	Một chiều
 Only the view	Chỉ khung nhìn
@@ -824,6 +830,7 @@ That file is not in the project	Tệp đó không có trong dự án
 That name cannot be used	Tên đó không thể dùng
 The engine calls	Động cơ gọi
 The export stopped	Xuất đã dừng
+The first game for another system downloads what it needs.	Trò chơi đầu tiên cho hệ thống khác sẽ tải những gì cần.
 The first thing between two points	Điều đầu tiên giữa hai điểm
 The function {} is written twice	Hàm {} được viết hai lần
 The game's language	Ngôn ngữ của trò chơi
@@ -837,7 +844,9 @@ The nodes inside a node	Các nút bên trong một nút
 The nodes of a group	Các nút của một nhóm
 The numbers of the other players	Số của những người chơi khác
 The picked nodes differ here	Các nút đã chọn khác nhau ở đây
+The player could not be downloaded: {}	Không tải được trình phát: {}
 The player is missing: {}	Thiếu trình phát: {}
+The player that arrived is damaged; try again	Trình phát đến nơi bị hỏng; hãy thử lại
 The project file keeps its name	Tệp dự án giữ nguyên tên
 The project file stays where it is	Tệp dự án vẫn ở nguyên vị trí
 The scene	Cảnh
@@ -845,11 +854,13 @@ The text of this field changes	Văn bản của trường này thay đổi
 The tile sheet is not loaded	Bảng ô chưa được tải
 The tile sheet is smaller than one tile	Bảng ô nhỏ hơn một ô
 The tile sheet is too large to show	Bảng ô quá lớn để hiển thị
+The whole game goes in one file; nobody needs Orbe to play it.	Cả trò chơi nằm trong một tệp; không ai cần Orbe để chơi.
 The words of a key for a number of things	Lời của một khóa theo số lượng
 The words of a key in the game's language	Lời của một khóa theo ngôn ngữ trò chơi
 Theme	Chủ đề
 There are too many models with that name	Có quá nhiều mô hình với tên đó
 There is already a file with that name	Đã có tệp với tên đó
+There is no folder to keep the player in	Không có thư mục để giữ trình phát
 There is no node to paste	Không có nút nào để dán
 Thickness	Độ dày
 This button is pressed	Nút này đang được nhấn
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Thư mục này không có dự án
 This game has joined the host	Trò chơi này đã vào máy chủ phòng
 This node	Nút này
 This node is in no group	Nút này không thuộc nhóm nào
-This platform has no player to export with	Nền tảng này không có trình phát để xuất
 This player's number	Số của người chơi này
 This script comes from another engine and does not run here	Script này đến từ một động cơ khác và không chạy ở đây
 This slider or bar changes	Thanh trượt hoặc thanh này thay đổi
 This timer runs out	Bộ hẹn giờ này hết giờ
+This version of Orbe has no player for that system	Phiên bản Orbe này không có trình phát cho hệ thống đó
 Thumbnails	Ảnh thu nhỏ
 Tile	Ô
 Tile Fit	Vừa ô
@@ -939,6 +950,7 @@ Wait	Chờ
 Wait time	Thời gian chờ
 Walks	Đi bộ
 Way out	Lối thoát
+Web	Web
 Web page	Trang web
 Website	Trang web
 What is in a cell	Có gì trong một ô

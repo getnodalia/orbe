@@ -6,6 +6,8 @@
 #   $DIST/orbe-<version>-linux-x86_64.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
 #   $DIST/orbe-<version>-linux-x86_64.rpm       Fedora, openSUSE, RHEL, ...
 #   $DIST/orbe-<version>-linux-x86_64.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/orbe-<version>-player-linux-x86_64.gz the player alone, which the editor brings on the
+#                                               other systems to export games for this one
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"]
 #
@@ -24,7 +26,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --skip-build) SKIP_BUILD=1; shift ;;
     --formats) FORMATS="$2"; shift 2 ;;
-    -h | --help) sed -n '2,15p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -138,6 +140,9 @@ if has appimage; then
     warn "zsyncmake not found, so $OUT.zsync was not written; AppImage delta updates need it"
   fi
 fi
+
+# The name crates/studio/src/players.rs asks for.
+gzip -9 -n -c "$PLAYER" >"$DIST/orbe-$VERSION-player-linux-$ARCH.gz"
 
 "$STAGE/usr/bin/orbe" --version
 echo "==> done"

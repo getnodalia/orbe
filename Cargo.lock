@@ -3163,6 +3163,7 @@ dependencies = [
  "eframe",
  "egui",
  "embed-resource",
+ "flate2",
  "nodalia-app-icon",
  "nodalia-arco",
  "nodalia-assistant",
@@ -3197,6 +3198,8 @@ dependencies = [
  "png",
  "rfd",
  "serde_json",
+ "sha2",
+ "ureq",
 ]
 
 [[package]]

@@ -23,8 +23,10 @@ A direction from four actions	اتجاه من أربعة إجراءات
 A filter, echo or reverb on a bus	مرشّح أو صدى أو ارتداد على ناقل صوت
 A link of this text is clicked	يُنقر رابط في هذا النص
 A number at random between two	رقم عشوائي بين اثنين
+A program, in a zip	برنامج داخل ملف zip
 A scene cannot hold itself	لا يمكن للمشهد أن يحتوي على نفسه
 A script can call	يمكن لسكربت أن يستدعي
+A single program	برنامج واحد
 A value arrives from another player	تصل قيمة من لاعب آخر
 ACES	ACES
 About {}	حول {}
@@ -59,6 +61,7 @@ Always (Slow)	دائمًا (بطيء)
 Always Show	عرض دائمًا
 Ambient light	الإضاءة المحيطة
 Amount	المقدار
+An app, in a zip	تطبيق داخل ملف zip
 An item of a list of several is picked or left	يُحدَّد عنصر في قائمة متعددة أو يُلغى تحديده
 An item of this list is chosen	يُختار عنصر من هذه القائمة
 Anchors	المراسي
@@ -131,6 +134,7 @@ Box	صندوق
 Box (Local)	صندوق (محلي)
 Braking	الكبح
 Braking over life	الكبح خلال العمر
+Bringing the player: {} %	جارٍ جلب المشغّل: {} %
 Busy	مشغول
 Button Press	ضغط الزر
 Button Release	إفلات الزر
@@ -291,7 +295,8 @@ Exclusive Fullscreen	ملء الشاشة الحصري
 Expand	توسيع
 Expected {}	متوقع {}
 Expo	أسّي
-Export for the web	تصدير للويب
+Export	تصدير
+Export for {}	تصدير إلى {}
 Export game	تصدير اللعبة
 Export the model as a .glb file, or move it into the project	صدّر النموذج كملف .glb، أو انقله إلى المشروع
 Exported {}	صُدِّر {}
@@ -559,6 +564,7 @@ One	واحد
 One floor down (Page Down)	طابق إلى الأسفل (Page Down)
 One floor up (Page Up)	طابق إلى الأعلى (Page Up)
 One of a script…	قيمة من نص برمجي…
+One page for any browser	صفحة واحدة لأي متصفح
 One shot	لقطة واحدة
 One way	اتجاه واحد
 Only the view	العرض فقط
@@ -824,6 +830,7 @@ That file is not in the project	هذا الملف ليس في المشروع
 That name cannot be used	لا يمكن استخدام هذا الاسم
 The engine calls	يستدعي المحرك
 The export stopped	توقف التصدير
+The first game for another system downloads what it needs.	أول لعبة لنظام آخر تُنزّل ما تحتاج إليه.
 The first thing between two points	أول شيء بين نقطتين
 The function {} is written twice	الدالة {} مكتوبة مرتين
 The game's language	لغة اللعبة
@@ -837,7 +844,9 @@ The nodes inside a node	العقد داخل عقدة
 The nodes of a group	عقد المجموعة
 The numbers of the other players	أرقام اللاعبين الآخرين
 The picked nodes differ here	العقد المحددة مختلفة هنا
+The player could not be downloaded: {}	تعذّر تنزيل المشغّل: {}
 The player is missing: {}	المشغّل مفقود: {}
+The player that arrived is damaged; try again	وصل المشغّل تالفًا؛ حاول مرة أخرى
 The project file keeps its name	يحتفظ ملف المشروع باسمه
 The project file stays where it is	يبقى ملف المشروع في مكانه
 The scene	المشهد
@@ -845,11 +854,13 @@ The text of this field changes	يتغير نص هذا الحقل
 The tile sheet is not loaded	ورقة البلاطات غير محمّلة
 The tile sheet is smaller than one tile	ورقة البلاطات أصغر من بلاطة واحدة
 The tile sheet is too large to show	ورقة البلاطات كبيرة جدًا للعرض
+The whole game goes in one file; nobody needs Orbe to play it.	اللعبة كاملة في ملف واحد؛ لا يحتاج أحد إلى Orbe ليلعبها.
 The words of a key for a number of things	كلمات المفتاح حسب العدد
 The words of a key in the game's language	نص المفتاح بلغة اللعبة
 Theme	السمة
 There are too many models with that name	توجد نماذج كثيرة جدًا بهذا الاسم
 There is already a file with that name	يوجد ملف بهذا الاسم بالفعل
+There is no folder to keep the player in	لا يوجد مجلد لحفظ المشغّل
 There is no node to paste	لا توجد عقدة للصق
 Thickness	السُمك
 This button is pressed	يُضغط هذا الزر
@@ -859,11 +870,11 @@ This folder has no project with a main scene	لا يحتوي هذا المجلد
 This game has joined the host	انضمت هذه اللعبة إلى المضيف
 This node	هذه العقدة
 This node is in no group	هذه العقدة ليست في أي مجموعة
-This platform has no player to export with	لا يوجد مشغّل لهذه المنصة للتصدير به
 This player's number	رقم هذا اللاعب
 This script comes from another engine and does not run here	هذا السكربت من محرك آخر ولا يعمل هنا
 This slider or bar changes	يتغير هذا المنزلق أو الشريط
 This timer runs out	ينتهي هذا المؤقت
+This version of Orbe has no player for that system	لا يوجد مشغّل لهذا النظام في هذا الإصدار من Orbe
 Thumbnails	الصور المصغّرة
 Tile	بلاطة
 Tile Fit	ملاءمة البلاطات
@@ -939,6 +950,7 @@ Wait	انتظار
 Wait time	وقت الانتظار
 Walks	يمشي
 Way out	المخرج
+Web	الويب
 Web page	صفحة ويب
 Website	موقع إلكتروني
 What is in a cell	ما يوجد في الخلية

@@ -23,8 +23,10 @@ A direction from four actions	四个动作中的一个方向
 A filter, echo or reverb on a bus	总线上的滤波、回声或混响
 A link of this text is clicked	点击此文本中的链接
 A number at random between two	两个数之间的随机数
+A program, in a zip	zip 中的程序
 A scene cannot hold itself	场景不能包含它自己
 A script can call	脚本可以调用
+A single program	单个程序
 A value arrives from another player	收到另一名玩家发来的值
 ACES	ACES
 About {}	关于 {}
@@ -59,6 +61,7 @@ Always (Slow)	始终（慢）
 Always Show	始终显示
 Ambient light	环境光
 Amount	数量
+An app, in a zip	zip 中的应用
 An item of a list of several is picked or left	多选列表中的项目被选中或取消
 An item of this list is chosen	从此列表中随机选择一项
 Anchors	锚点
@@ -131,6 +134,7 @@ Box	盒体
 Box (Local)	盒体（局部）
 Braking	减速
 Braking over life	随生命减速
+Bringing the player: {} %	正在获取播放器：{} %
 Busy	忙碌
 Button Press	按钮按下
 Button Release	按钮释放
@@ -291,7 +295,8 @@ Exclusive Fullscreen	独占全屏
 Expand	展开
 Expected {}	应为 {}
 Expo	指数
-Export for the web	导出为网页版
+Export	导出
+Export for {}	导出到 {}
 Export game	导出游戏
 Export the model as a .glb file, or move it into the project	将模型导出为 .glb 文件，或将其移入项目
 Exported {}	已导出 {}
@@ -559,6 +564,7 @@ One	一
 One floor down (Page Down)	下一层 (Page Down)
 One floor up (Page Up)	上一层 (Page Up)
 One of a script…	脚本中的值…
+One page for any browser	一个页面，任何浏览器都能打开
 One shot	单次
 One way	单向
 Only the view	仅视图
@@ -824,6 +830,7 @@ That file is not in the project	该文件不在项目中
 That name cannot be used	无法使用该名称
 The engine calls	引擎调用
 The export stopped	导出已停止
+The first game for another system downloads what it needs.	第一次为其他系统导出时，会下载所需的内容。
 The first thing between two points	两点之间的第一个相交
 The function {} is written twice	函数 {} 被写了两次
 The game's language	游戏语言
@@ -837,7 +844,9 @@ The nodes inside a node	节点内部的节点
 The nodes of a group	分组中的节点
 The numbers of the other players	其他玩家的编号
 The picked nodes differ here	所选节点在此处不同
+The player could not be downloaded: {}	无法下载播放器：{}
 The player is missing: {}	缺少播放器：{}
+The player that arrived is damaged; try again	收到的播放器已损坏，请重试
 The project file keeps its name	项目文件保留其名称
 The project file stays where it is	项目文件保持原位
 The scene	场景
@@ -845,11 +854,13 @@ The text of this field changes	此字段的文本发生了变化
 The tile sheet is not loaded	瓦片集未加载
 The tile sheet is smaller than one tile	瓦片集小于一个瓦片
 The tile sheet is too large to show	瓦片集太大，无法显示
+The whole game goes in one file; nobody needs Orbe to play it.	整个游戏都在一个文件里；玩游戏不需要 Orbe。
 The words of a key for a number of things	按数量取键的文字
 The words of a key in the game's language	键在游戏语言中的文字
 Theme	主题
 There are too many models with that name	同名模型太多
 There is already a file with that name	已存在同名文件
+There is no folder to keep the player in	没有存放播放器的文件夹
 There is no node to paste	没有可粘贴的节点
 Thickness	厚度
 This button is pressed	此按钮被按下
@@ -859,11 +870,11 @@ This folder has no project with a main scene	此文件夹中没有带主场景�
 This game has joined the host	本游戏已加入主机
 This node	此节点
 This node is in no group	此节点不属于任何分组
-This platform has no player to export with	此平台没有可用于导出的播放器
 This player's number	本玩家的编号
 This script comes from another engine and does not run here	此脚本来自其他引擎，在此无法运行
 This slider or bar changes	此滑块或进度条发生变化
 This timer runs out	此计时器到时
+This version of Orbe has no player for that system	此版本的 Orbe 没有适用于该系统的播放器
 Thumbnails	缩略图
 Tile	瓦片
 Tile Fit	适应瓦片
@@ -939,6 +950,7 @@ Wait	等待
 Wait time	等待时间
 Walks	行走
 Way out	出口
+Web	网页
 Web page	网页
 Website	网站
 What is in a cell	单元格中的内容

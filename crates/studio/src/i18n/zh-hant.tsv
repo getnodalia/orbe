@@ -23,8 +23,10 @@ A direction from four actions	四個動作中的一個方向
 A filter, echo or reverb on a bus	匯流排上的濾波、回音或殘響
 A link of this text is clicked	按下此文字中的連結
 A number at random between two	兩個數值之間的隨機數
+A program, in a zip	zip 中的程式
 A scene cannot hold itself	場景不能包含它自己
 A script can call	腳本可以呼叫
+A single program	單一程式
 A value arrives from another player	收到另一名玩家傳來的值
 ACES	ACES
 About {}	關於 {}
@@ -59,6 +61,7 @@ Always (Slow)	總是（慢）
 Always Show	總是顯示
 Ambient light	環境光
 Amount	數量
+An app, in a zip	zip 中的應用程式
 An item of a list of several is picked or left	多選清單中的項目被選取或取消
 An item of this list is chosen	從此清單中隨機選取一項
 Anchors	錨點
@@ -131,6 +134,7 @@ Box	方塊
 Box (Local)	方塊（區域）
 Braking	減速
 Braking over life	隨生命減速
+Bringing the player: {} %	正在取得播放器：{} %
 Busy	忙碌
 Button Press	按鈕按下
 Button Release	按鈕放開
@@ -291,7 +295,8 @@ Exclusive Fullscreen	獨佔全螢幕
 Expand	展開
 Expected {}	預期為 {}
 Expo	指數
-Export for the web	匯出為網頁版
+Export	匯出
+Export for {}	匯出到 {}
 Export game	匯出遊戲
 Export the model as a .glb file, or move it into the project	將模型匯出為 .glb 檔案，或將其移入專案
 Exported {}	已匯出 {}
@@ -559,6 +564,7 @@ One	一
 One floor down (Page Down)	下一層 (Page Down)
 One floor up (Page Up)	上一層 (Page Up)
 One of a script…	腳本中的值…
+One page for any browser	一個頁面，任何瀏覽器都能開啟
 One shot	單次
 One way	單向
 Only the view	僅檢視
@@ -824,6 +830,7 @@ That file is not in the project	該檔案不在專案中
 That name cannot be used	無法使用該名稱
 The engine calls	引擎呼叫
 The export stopped	匯出已停止
+The first game for another system downloads what it needs.	第一次為其他系統匯出時，會下載所需的內容。
 The first thing between two points	兩點之間的第一個交點
 The function {} is written twice	函式 {} 被寫了兩次
 The game's language	遊戲語言
@@ -837,7 +844,9 @@ The nodes inside a node	節點內部的節點
 The nodes of a group	群組中的節點
 The numbers of the other players	其他玩家的編號
 The picked nodes differ here	所選節點在此處不同
+The player could not be downloaded: {}	無法下載播放器：{}
 The player is missing: {}	缺少播放器：{}
+The player that arrived is damaged; try again	收到的播放器已損壞，請重試
 The project file keeps its name	專案檔案保留其名稱
 The project file stays where it is	專案檔案維持原位
 The scene	場景
@@ -845,11 +854,13 @@ The text of this field changes	此欄位的文字有變動
 The tile sheet is not loaded	圖塊集未載入
 The tile sheet is smaller than one tile	圖塊集小於一個圖塊
 The tile sheet is too large to show	圖塊集太大，無法顯示
+The whole game goes in one file; nobody needs Orbe to play it.	整個遊戲都在一個檔案裡；玩遊戲不需要 Orbe。
 The words of a key for a number of things	依數量取鍵的文字
 The words of a key in the game's language	鍵在遊戲語言中的文字
 Theme	主題
 There are too many models with that name	同名模型太多
 There is already a file with that name	已有同名檔案
+There is no folder to keep the player in	沒有存放播放器的資料夾
 There is no node to paste	沒有可貼上的節點
 Thickness	厚度
 This button is pressed	此按鈕已按下
@@ -859,11 +870,11 @@ This folder has no project with a main scene	此資料夾中沒有含主場景�
 This game has joined the host	本遊戲已加入主機
 This node	此節點
 This node is in no group	此節點不屬於任何群組
-This platform has no player to export with	此平台沒有可用於匯出的播放器
 This player's number	本玩家的編號
 This script comes from another engine and does not run here	此腳本來自其他引擎，在這裡無法執行
 This slider or bar changes	此滑桿或進度列有變動
 This timer runs out	此計時器已逾時
+This version of Orbe has no player for that system	此版本的 Orbe 沒有適用於該系統的播放器
 Thumbnails	縮圖
 Tile	圖塊
 Tile Fit	符合圖塊
@@ -939,6 +950,7 @@ Wait	等待
 Wait time	等待時間
 Walks	行走
 Way out	出口
+Web	網頁
 Web page	網頁
 Website	網站
 What is in a cell	儲存格中的內容

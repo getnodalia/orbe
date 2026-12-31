@@ -23,8 +23,10 @@ A direction from four actions	4つのアクションからの方向
 A filter, echo or reverb on a bus	バスにかけるフィルター、エコー、リバーブ
 A link of this text is clicked	このテキストのリンクがクリックされたとき
 A number at random between two	2つの間のランダムな数
+A program, in a zip	zip に入ったプログラム
 A scene cannot hold itself	シーンは自分自身を含めることができません
 A script can call	スクリプトから呼び出せるもの
+A single program	1 つのプログラム
 A value arrives from another player	別のプレイヤーから値が届く
 ACES	ACES
 About {}	{}について
@@ -59,6 +61,7 @@ Always (Slow)	常に（低速）
 Always Show	常に表示
 Ambient light	環境光
 Amount	量
+An app, in a zip	zip に入ったアプリ
 An item of a list of several is picked or left	複数選択リストの項目が選択または解除される
 An item of this list is chosen	このリストの項目が選ばれる
 Anchors	アンカー
@@ -131,6 +134,7 @@ Box	ボックス
 Box (Local)	ボックス（ローカル）
 Braking	減速
 Braking over life	寿命中の減速
+Bringing the player: {} %	プレーヤーを取得中: {} %
 Busy	使用中
 Button Press	ボタン押下
 Button Release	ボタン解放
@@ -291,7 +295,8 @@ Exclusive Fullscreen	排他的フルスクリーン
 Expand	展開
 Expected {}	{}が必要です
 Expo	指数
-Export for the web	ウェブ用にエクスポート
+Export	書き出す
+Export for {}	{} 向けに書き出す
 Export game	ゲームをエクスポート
 Export the model as a .glb file, or move it into the project	モデルを.glbファイルとしてエクスポートするか、プロジェクトに移動
 Exported {}	{}をエクスポートしました
@@ -559,6 +564,7 @@ One	1
 One floor down (Page Down)	1 階下へ (Page Down)
 One floor up (Page Up)	1 階上へ (Page Up)
 One of a script…	スクリプトの値…
+One page for any browser	どのブラウザーでも開ける 1 ページ
 One shot	ワンショット
 One way	一方向
 Only the view	ビューのみ
@@ -824,6 +830,7 @@ That file is not in the project	そのファイルはプロジェクトにあり
 That name cannot be used	その名前は使用できません
 The engine calls	エンジンが呼び出す
 The export stopped	エクスポートが停止しました
+The first game for another system downloads what it needs.	別のシステム向けの最初のゲームでは、必要なものをダウンロードします。
 The first thing between two points	2点の間で最初に現れるもの
 The function {} is written twice	関数 {} が2回定義されています
 The game's language	ゲームの言語
@@ -837,7 +844,9 @@ The nodes inside a node	ノードの中にあるノード
 The nodes of a group	グループのノード
 The numbers of the other players	他のプレイヤーの番号
 The picked nodes differ here	選んだノードで値が異なります
+The player could not be downloaded: {}	プレーヤーをダウンロードできませんでした: {}
 The player is missing: {}	プレーヤーが見つかりません: {}
+The player that arrived is damaged; try again	届いたプレーヤーが壊れています。もう一度お試しください
 The project file keeps its name	プロジェクトファイルは名前を維持する
 The project file stays where it is	プロジェクトファイルはその場所に残る
 The scene	シーン
@@ -845,11 +854,13 @@ The text of this field changes	このフィールドのテキストが変わる
 The tile sheet is not loaded	タイルシートが読み込まれていません
 The tile sheet is smaller than one tile	タイルシートが1タイルより小さいです
 The tile sheet is too large to show	タイルシートが大きすぎて表示できません
+The whole game goes in one file; nobody needs Orbe to play it.	ゲーム全体が 1 つのファイルに入ります。遊ぶのに Orbe は要りません。
 The words of a key for a number of things	個数に応じたキーの言葉
 The words of a key in the game's language	ゲームの言語でのキーの文章
 Theme	テーマ
 There are too many models with that name	その名前のモデルが多すぎます
 There is already a file with that name	その名前のファイルは既にあります
+There is no folder to keep the player in	プレーヤーを置くフォルダーがありません
 There is no node to paste	貼り付けるノードがありません
 Thickness	厚み
 This button is pressed	このボタンが押された
@@ -859,11 +870,11 @@ This folder has no project with a main scene	このフォルダーにはメイ�
 This game has joined the host	このゲームがホストに参加した
 This node	このノード
 This node is in no group	このノードはどのグループにも属していません
-This platform has no player to export with	このプラットフォームにはエクスポート用のプレーヤーがありません
 This player's number	このプレイヤーの番号
 This script comes from another engine and does not run here	このスクリプトは別のエンジン由来のため、ここでは実行されません
 This slider or bar changes	このスライダーまたはバーが変わる
 This timer runs out	このタイマーが終了する
+This version of Orbe has no player for that system	この版の Orbe には、そのシステム用のプレーヤーがありません
 Thumbnails	サムネイル
 Tile	タイル
 Tile Fit	タイルに合わせる
@@ -939,6 +950,7 @@ Wait	待機
 Wait time	待ち時間
 Walks	歩行
 Way out	出口
+Web	ウェブ
 Web page	ウェブページ
 Website	ウェブサイト
 What is in a cell	セルの中身

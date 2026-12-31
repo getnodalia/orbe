@@ -1,24 +1,62 @@
 // SPDX-License-Identifier: MIT
-//! Exporting the open game: its project folder packed and carried by a copy of the player that
-//! sits beside the editor, written as one file: a program for the platform the editor runs on, or a
-//! web page.
+//! Exporting the open game: its project folder packed and carried by a copy of the player of the
+//! system it is for, written as one file: a program, a Mac app in a zip or a web page.
 
 use crate::i18n::{tr, tr_with};
+use crate::players;
 use egui::Context;
 use orbe_export::{Pack, Target};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::mpsc::{channel, Receiver};
+use std::sync::Arc;
 
 /// How an export ended: the file written and how many files it carries, or why it failed.
 pub type Outcome = Result<(PathBuf, usize), String>;
 
-/// The platform the editor runs on, when games can be exported for it.
-pub fn host() -> Result<Target, String> {
-    Target::host().ok_or_else(|| tr("This platform has no player to export with"))
+/// An export that has not ended.
+pub struct Exporting {
+    pub target: Target,
+    pub outcome: Receiver<Outcome>,
+    /// How much of the player has come, from 0 to 100; [`HERE`] once there is one.
+    share: Arc<AtomicU8>,
+}
+
+/// What an export's share says when its player is not on its way.
+const HERE: u8 = u8::MAX;
+
+impl Exporting {
+    /// How much of the player has come, while it is being brought.
+    pub fn bringing(&self) -> Option<u8> {
+        Some(self.share.load(Ordering::Relaxed)).filter(|s| *s != HERE)
+    }
+}
+
+/// The player a game is exported with.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Player {
+    /// It is on this computer.
+    Here(PathBuf),
+    /// It is brought from Orbe's release, to be kept here.
+    ToBring(PathBuf),
+}
+
+/// The player for `target`: the one that came with the editor, or for another system the one kept
+/// in `folder`, where the editor's settings are.
+pub fn player_for(target: Target, folder: Option<&Path>) -> Result<Player, String> {
+    if target == Target::Web || Some(target) == Target::host() {
+        return player_beside_editor(target).map(Player::Here);
+    }
+    let folder = folder.ok_or_else(|| tr("There is no folder to keep the player in"))?;
+    let file = players::kept(folder, target);
+    Ok(match file.is_file() {
+        true => Player::Here(file),
+        false => Player::ToBring(file),
+    })
 }
 
 /// The player for `target` that came with the editor, beside it.
-pub fn player_beside_editor(target: Target) -> Result<PathBuf, String> {
+fn player_beside_editor(target: Target) -> Result<PathBuf, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let folder = exe
         .parent()
@@ -43,45 +81,39 @@ pub fn suggested_name(root: &Path, target: Target) -> String {
     target.game_file(&project_name(root))
 }
 
-/// `out`, or the same with `.html` when it is for a web page and has no extension: a browser would
-/// not open it otherwise.
-pub fn with_extension(target: Target, out: PathBuf) -> PathBuf {
-    if target == Target::Web && out.extension().is_none() {
-        out.with_extension("html")
-    } else {
-        out
-    }
-}
-
 /// Packs the game in `root` and writes it to `out` carried by `player`, the one for `target`;
 /// returns how many files it holds.
 pub fn run(target: Target, root: &Path, player: &Path, out: &Path) -> Result<usize, String> {
     let pack = Pack::from_folder(root).map_err(|e| e.to_string())?;
-    match target {
-        Target::Web => orbe_export::export_page(player, &pack, &project_name(root), out),
-        _ => orbe_export::export_executable(player, &pack, out),
-    }
-    .map_err(|e| e.to_string())?;
+    orbe_export::export(target, player, &pack, &project_name(root), out)
+        .map_err(|e| e.to_string())?;
     Ok(pack.len())
 }
 
-/// Runs [`run`] on its own thread so a large game does not freeze the editor, and wakes `ctx`
-/// when it is done.
+/// Brings the player if it has to and does [`run`], on a thread of their own so that neither the
+/// network nor a large game freezes the editor, and wakes `ctx` as it goes.
 pub fn start(
     target: Target,
     root: PathBuf,
-    player: PathBuf,
+    player: Player,
     out: PathBuf,
     ctx: &Context,
-) -> Receiver<Outcome> {
-    let (sender, receiver) = channel();
+) -> Exporting {
+    let (sender, outcome) = channel();
+    let share = Arc::new(AtomicU8::new(match player {
+        Player::Here(_) => HERE,
+        Player::ToBring(_) => 0,
+    }));
     let ctx = ctx.clone();
     let spawned = std::thread::Builder::new()
         .name("orbe-export".into())
         .spawn({
             let sender = sender.clone();
+            let share = share.clone();
             move || {
-                let outcome = run(target, &root, &player, &out).map(|files| (out, files));
+                let outcome = with_player(target, &player, &share, &ctx)
+                    .and_then(|player| run(target, &root, player, &out))
+                    .map(|files| (out, files));
                 let _ = sender.send(outcome);
                 ctx.request_repaint();
             }
@@ -89,7 +121,32 @@ pub fn start(
     if spawned.is_err() {
         let _ = sender.send(Err(tr("Could not start the export")));
     }
-    receiver
+    Exporting {
+        target,
+        outcome,
+        share,
+    }
+}
+
+/// Where the player is, once it is on this computer.
+fn with_player<'a>(
+    target: Target,
+    player: &'a Player,
+    share: &AtomicU8,
+    ctx: &Context,
+) -> Result<&'a Path, String> {
+    let file = match player {
+        Player::Here(file) => file,
+        Player::ToBring(file) => {
+            players::bring(target, file, &players::from_network, &|part| {
+                share.store(part.min(100), Ordering::Relaxed);
+                ctx.request_repaint();
+            })?;
+            share.store(HERE, Ordering::Relaxed);
+            file
+        }
+    };
+    Ok(file)
 }
 
 #[cfg(test)]
@@ -97,14 +154,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_web_page_gets_the_extension_browsers_open() {
-        let named = |target, name: &str| with_extension(target, PathBuf::from(name));
-        assert_eq!(named(Target::Web, "a/game"), PathBuf::from("a/game.html"));
-        assert_eq!(
-            named(Target::Web, "a/game.htm"),
-            PathBuf::from("a/game.htm")
-        );
-        assert_eq!(named(Target::Linux, "a/game"), PathBuf::from("a/game"));
+    fn a_player_of_another_system_is_brought_once() {
+        let folder =
+            std::env::temp_dir().join(format!("orbe-studio-players-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let other = Target::ALL
+            .into_iter()
+            .find(|t| *t != Target::Web && Some(*t) != Target::host())
+            .unwrap();
+        let Player::ToBring(file) = player_for(other, Some(&folder)).unwrap() else {
+            panic!("there is none yet");
+        };
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, b"player").unwrap();
+        assert_eq!(player_for(other, Some(&folder)), Ok(Player::Here(file)));
+        assert!(player_for(other, None).is_err());
+        // The web's comes with the editor: it is never brought.
+        assert!(player_for(Target::Web, Some(&folder)).is_err());
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     fn game_folder(tag: &str) -> PathBuf {

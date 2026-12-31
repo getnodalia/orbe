@@ -23,8 +23,10 @@ A direction from four actions	Sebuah arah dari empat aksi
 A filter, echo or reverb on a bus	Filter, gema, atau gaung pada bus
 A link of this text is clicked	Tautan pada teks ini diklik
 A number at random between two	Sebuah angka acak di antara dua
+A program, in a zip	Program, dalam zip
 A scene cannot hold itself	Sebuah adegan tidak dapat memuat dirinya sendiri
 A script can call	Sebuah skrip dapat memanggil
+A single program	Satu program
 A value arrives from another player	Nilai tiba dari pemain lain
 ACES	ACES
 About {}	Tentang {}
@@ -59,6 +61,7 @@ Always (Slow)	Selalu (Lambat)
 Always Show	Selalu tampilkan
 Ambient light	Cahaya ambien
 Amount	Jumlah
+An app, in a zip	Aplikasi, dalam zip
 An item of a list of several is picked or left	Butir daftar pilihan ganda dipilih atau dilepas
 An item of this list is chosen	Sebuah item dari daftar ini dipilih
 Anchors	Jangkar
@@ -131,6 +134,7 @@ Box	Kotak
 Box (Local)	Kotak (Lokal)
 Braking	Pengereman
 Braking over life	Pengereman sepanjang umur
+Bringing the player: {} %	Mengambil pemutar: {} %
 Busy	Sibuk
 Button Press	Tekan tombol
 Button Release	Lepas tombol
@@ -291,7 +295,8 @@ Exclusive Fullscreen	Layar penuh eksklusif
 Expand	Perluas
 Expected {}	Diharapkan {}
 Expo	Eksponensial
-Export for the web	Ekspor untuk web
+Export	Ekspor
+Export for {}	Ekspor untuk {}
 Export game	Ekspor game
 Export the model as a .glb file, or move it into the project	Ekspor model sebagai berkas .glb, atau pindahkan ke dalam proyek
 Exported {}	{} diekspor
@@ -559,6 +564,7 @@ One	Satu
 One floor down (Page Down)	Turun satu lantai (Page Down)
 One floor up (Page Up)	Naik satu lantai (Page Up)
 One of a script…	Nilai dari skrip…
+One page for any browser	Satu halaman untuk peramban apa pun
 One shot	Sekali jalan
 One way	Satu arah
 Only the view	Hanya tampilan
@@ -824,6 +830,7 @@ That file is not in the project	Berkas itu tidak ada di proyek
 That name cannot be used	Nama itu tidak dapat digunakan
 The engine calls	Mesin memanggil
 The export stopped	Ekspor dihentikan
+The first game for another system downloads what it needs.	Permainan pertama untuk sistem lain mengunduh yang diperlukannya.
 The first thing between two points	Hal pertama di antara dua titik
 The function {} is written twice	Fungsi {} ditulis dua kali
 The game's language	Bahasa gim
@@ -837,7 +844,9 @@ The nodes inside a node	Simpul di dalam sebuah simpul
 The nodes of a group	Node-node dalam grup
 The numbers of the other players	Nomor pemain lain
 The picked nodes differ here	Simpul yang dipilih berbeda di sini
+The player could not be downloaded: {}	Pemutar tidak dapat diunduh: {}
 The player is missing: {}	Pemutar hilang: {}
+The player that arrived is damaged; try again	Pemutar tiba dalam keadaan rusak; coba lagi
 The project file keeps its name	Berkas proyek mempertahankan namanya
 The project file stays where it is	Berkas proyek tetap di tempatnya
 The scene	Adegan
@@ -845,11 +854,13 @@ The text of this field changes	Teks di kolom ini berubah
 The tile sheet is not loaded	Lembar tile belum dimuat
 The tile sheet is smaller than one tile	Lembar tile lebih kecil dari satu tile
 The tile sheet is too large to show	Lembar tile terlalu besar untuk ditampilkan
+The whole game goes in one file; nobody needs Orbe to play it.	Seluruh permainan ada dalam satu berkas; tak ada yang perlu Orbe untuk memainkannya.
 The words of a key for a number of things	Kata-kata sebuah kunci menurut jumlah
 The words of a key in the game's language	Kata dari sebuah kunci dalam bahasa gim
 Theme	Tema
 There are too many models with that name	Terlalu banyak model dengan nama itu
 There is already a file with that name	Sudah ada berkas dengan nama itu
+There is no folder to keep the player in	Tidak ada folder untuk menyimpan pemutar
 There is no node to paste	Tidak ada node untuk ditempel
 Thickness	Ketebalan
 This button is pressed	Tombol ini ditekan
@@ -859,11 +870,11 @@ This folder has no project with a main scene	Folder ini tidak berisi proyek deng
 This game has joined the host	Game ini telah bergabung dengan tuan rumah
 This node	Node ini
 This node is in no group	Node ini tidak ada di grup mana pun
-This platform has no player to export with	Platform ini tidak memiliki pemutar untuk diekspor
 This player's number	Nomor pemain ini
 This script comes from another engine and does not run here	Skrip ini berasal dari mesin lain dan tidak berjalan di sini
 This slider or bar changes	Penggeser atau bilah ini berubah
 This timer runs out	Pengatur waktu ini habis
+This version of Orbe has no player for that system	Versi Orbe ini tidak punya pemutar untuk sistem itu
 Thumbnails	Miniatur
 Tile	Tile
 Tile Fit	Sesuaikan tile
@@ -939,6 +950,7 @@ Wait	Tunggu
 Wait time	Waktu tunggu
 Walks	Berjalan
 Way out	Jalan keluar
+Web	Web
 Web page	Halaman web
 Website	Situs web
 What is in a cell	Isi sebuah sel
