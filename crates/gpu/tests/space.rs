@@ -12,8 +12,8 @@ use orbe_gpu::{Gpu, GpuError};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{Image, Texture};
 use orbe_render3d::{
-    render3d, Blend, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Scene3d,
-    Skin, Sky, Tonemap, MAX_LIGHTS,
+    render3d, Blend, Camera3d, Environment, Fog, Light, LightKind, Material, Mesh, Object, Probe,
+    Probes, Scene3d, Skin, Sky, Tonemap, When, MAX_LIGHTS,
 };
 use std::sync::Arc;
 
@@ -113,6 +113,7 @@ fn scene() -> Scene3d {
         ambient: Color::new(0.1, 0.1, 0.1, 1.0),
         environment: Environment::default(),
         panorama: None,
+        probes: Vec::new(),
     }
 }
 
@@ -616,4 +617,54 @@ fn reflections_of_the_scene_match_the_processor() {
             "only {changed} of the picture shows a reflection"
         );
     }
+}
+
+/// Two probes over the scene, one of them turned and with its walls in place, in front of a sky.
+#[test]
+fn probes_look_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let mut scene = scene();
+    scene.environment.sky = Some(Sky {
+        top: Color::new(0.1, 0.3, 0.8, 1.0),
+        horizon: Color::new(0.7, 0.8, 0.9, 1.0),
+        ground: Color::new(0.2, 0.2, 0.15, 1.0),
+    });
+    scene.environment.sky_light = 1.0;
+    for object in &mut scene.objects {
+        object.material.metallic = 0.8;
+        object.material.roughness = 0.15;
+    }
+    let turn = orbe_math::Quat::from_axis_angle(Vec3::Y, 0.5).unwrap();
+    let at = |x: f32, y: f32| Mat4::from_translation(Vec3::new(x, y, -3.0));
+    let plain = render3d(&scene, 160, 120, CLEAR).unwrap();
+    scene.probes = vec![
+        Probe {
+            world: at(-1.0, 1.0) * Mat4::from_quat(turn),
+            size: Vec3::new(5.0, 6.0, 5.0),
+            boxed: true,
+            ..Probe::default()
+        },
+        Probe {
+            world: at(2.0, 0.8),
+            size: Vec3::new(4.0, 6.0, 7.0),
+            intensity: 1.5,
+            blend: 2.0,
+            ..Probe::default()
+        },
+    ];
+    // Nodes tell probes apart, and these have none.
+    let mut first = scene.clone();
+    first.probes.truncate(1);
+    let mut second = scene.clone();
+    second.probes.remove(0);
+    for s in [&mut first, &mut second] {
+        Probes::default().look(s, When::Now);
+    }
+    scene.probes = [first.probes, second.probes].concat();
+    let cpu = render3d(&scene, 160, 120, CLEAR).unwrap();
+    let card = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+    let off = differing(&cpu, &card, 3);
+    assert!(off < 0.01, "{off}");
+    let changed = differing(&cpu, &plain, 8);
+    assert!(changed > 0.2, "{changed}");
 }

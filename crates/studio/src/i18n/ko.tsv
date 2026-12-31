@@ -83,6 +83,7 @@ Arbitrary	임의
 Area	영역
 AreaLight3D Atlas	AreaLight3D 아틀라스
 AreaLight3D Cluster	AreaLight3D 클러스터
+Around	주변
 Arrow	화살표
 Ask a web server from an HTTPRequest	HTTPRequest에서 웹 서버에 요청
 Assertive	적극적
@@ -131,6 +132,7 @@ Bottom edge	아래쪽 가장자리
 Bottom margin	아래 여백
 Bottom to Top	아래에서 위로
 Bounce	튕기기
+Bounced light	반사된 빛
 Bounces	튕김
 Boundary	경계
 Boundless ground	무한 바닥
@@ -332,6 +334,7 @@ Fit Width	너비 맞춤
 Fit Width Proportional	비율 유지 너비 맞춤
 Fit to LineEdit	LineEdit에 맞춤
 Fit to Text	텍스트에 맞춤
+Fits the walls	벽에 맞춤
 Fixed	고정
 Fixed Top Left	왼쪽 위 고정
 Flies outwards	바깥으로 날아감
@@ -473,6 +476,7 @@ Light	빛
 Light Only	빛만
 Light and Sky	빛과 하늘
 Light from the sky	하늘에서 오는 빛
+Light kind	빛 종류
 Lighting	조명
 Limited	제한됨
 Line	선
@@ -488,7 +492,9 @@ Loading banner	로딩 배너
 Local Billboard	로컬 빌보드
 Logarithmic	로그
 Look at what is picked	선택한 것 보기
+Looks	보기
 Looks at	바라보는 곳
+Looks from	보는 위치
 Loop	루프
 Low	낮음
 Made of	구성 요소
@@ -754,6 +760,7 @@ Search nodes	노드 검색
 Secondary Diagonal Resize	보조 대각선 크기 조절
 Seconds since the game began	게임 시작 후 경과 초
 See-through	반투명
+Sees up to	보이는 거리
 Segment	세그먼트
 Segments	세그먼트
 Select a node beside the player to key it	재생기 옆의 노드를 선택해 키를 지정하세요
@@ -789,6 +796,7 @@ Smooth	부드럽게
 Smooth curve	부드러운 곡선
 Snap to the grid while dragging	드래그하는 동안 격자에 맞춤
 Soft contact	부드러운 접촉
+Soft edges	부드러운 가장자리
 Softness	부드러움
 Solid	솔리드
 Solids	솔리드
@@ -1010,6 +1018,7 @@ Window Menu	창 메뉴
 Window controls	창 컨트롤
 Windowed	창 모드
 Wireframe	와이어프레임
+Without sky	하늘 제외
 Word	단어
 Word (Smart)	단어 (스마트)
 Word Ellipsis	단어 생략 부호

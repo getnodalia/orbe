@@ -10,6 +10,9 @@ use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, Image, RenderError, Texture, MAX_PIXELS};
 use orbe_render3d::{drawing_order, finish, rig, Blend, Mesh, Object, RigLight, Scene3d};
+use orbe_render3d::{
+    out_of_sight, placed, Placed, ProbeLight, MAX_PROBES, PROBE_COLUMNS, PROBE_ROWS,
+};
 use orbe_render3d::{view_projection, Sky, SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY_ROWS};
 use orbe_render3d::{MAX_LIGHTS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
@@ -20,9 +23,14 @@ const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 const STRIDE: u64 = 32;
 /// Floats one light takes in the frame's uniform.
 const LIGHT_FLOATS: usize = 20;
+/// Floats one probe takes in the frame's uniform.
+const PROBE_FLOATS: usize = 20;
+/// Probes one under the other on their picture; the rest go beside them.
+const PROBES_DOWN: usize = 8;
 /// Floats in the frame's uniform: view matrix, projection, eye, ambient, count, fog, sky, the
-/// camera's axes, the shadow views and the lights.
-const FRAME_FLOATS: usize = 16 + 4 * 11 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS;
+/// camera's axes, the shadow views, the lights and the probes.
+const FRAME_FLOATS: usize =
+    16 + 4 * 11 + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS + MAX_PROBES * PROBE_FLOATS;
 /// Floats that say where an object is and what it looks like: two matrices, colour and settings.
 const OBJECT_FLOATS: usize = 16 + 12 + 4 + 4 + 4;
 
@@ -139,6 +147,17 @@ struct Light {
     // The width of a shadow texel for each unit of distance, and the blur of its edge.
     texel: vec4<f32>,
 };
+// A box whose surfaces show what is seen from its middle.
+struct Probe {
+    // Rows that bring a place to the box, whose sides are at -1 and 1.
+    x: vec4<f32>,
+    y: vec4<f32>,
+    z: vec4<f32>,
+    // Where it looks from; w: what it sees is on the sides of the box.
+    origin: vec4<f32>,
+    // Half its sides; w: how far inside it takes to count in full.
+    half_size: vec4<f32>,
+};
 struct Frame {
     view: mat4x4<f32>,
     projection: vec4<f32>,
@@ -152,6 +171,7 @@ struct Frame {
     fog: vec4<f32>,
     // w: how thick things are taken to be when reflected.
     sky_top: vec4<f32>,
+    // w: how many probes there are.
     sky_horizon: vec4<f32>,
     sky_ground: vec4<f32>,
     // The camera's right, up and forward, each scaled to reach the edge of the picture. w of
@@ -162,6 +182,7 @@ struct Frame {
     forward: vec4<f32>,
     shadows: array<mat4x4<f32>, 32>,
     lights: array<Light, 128>,
+    probes: array<Probe, 16>,
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 // Depths are read as plain numbers: WebGL cannot fetch from a depth texture that is typed so.
@@ -170,6 +191,7 @@ struct Frame {
 @group(0) @binding(3) var sky_light: texture_2d<f32>;
 @group(0) @binding(4) var seen: texture_2d<f32>;
 @group(0) @binding(5) var plain: texture_2d<f32>;
+@group(0) @binding(6) var probe_light: texture_2d<f32>;
 
 struct VertexOut {
     @builtin(position) clip: vec4<f32>,
@@ -314,6 +336,74 @@ fn reflected(way: vec3<f32>, roughness: f32) -> vec3<f32> {
     var sharp: vec3<f32>;
     if (low == 0) { sharp = sky_seen(way); } else { sharp = sky_table(low, way); }
     return mix(sharp, sky_table(low + 1, way), level - f32(low));
+}
+
+// What the probes saw: for each a sharp table, and beside it those of its `SkyLight`.
+const PROBE_COLUMNS: i32 = 512;
+const PROBE_ROWS: i32 = 256;
+const PROBES_DOWN: i32 = 8;
+fn probe_place(corner: vec2<i32>, size: vec2<i32>, x: i32, y: i32) -> vec3<f32> {
+    let at = vec2<i32>((x + size.x) % size.x, clamp(y, 0, size.y - 1));
+    return textureLoad(probe_light, corner + at, 0).rgb;
+}
+fn probe_table(corner: vec2<i32>, size: vec2<i32>, way: vec3<f32>) -> vec3<f32> {
+    let at = sky_uv(way) * vec2<f32>(size) - vec2<f32>(0.5);
+    let base = floor(at);
+    let f = at - base;
+    let x = i32(base.x);
+    let y = i32(base.y);
+    let top = mix(probe_place(corner, size, x, y), probe_place(corner, size, x + 1, y), f.x);
+    let low = mix(probe_place(corner, size, x, y + 1), probe_place(corner, size, x + 1, y + 1), f.x);
+    return mix(top, low, f.y);
+}
+fn probe_level(i: i32, level: i32, way: vec3<f32>) -> vec3<f32> {
+    let corner = vec2<i32>(i / PROBES_DOWN * (PROBE_COLUMNS + SKY_COLUMNS), i % PROBES_DOWN * PROBE_ROWS);
+    // Below the first there is the sharp one.
+    if (level < 0) { return probe_table(corner, vec2<i32>(PROBE_COLUMNS, PROBE_ROWS), way); }
+    let beside = corner + vec2<i32>(PROBE_COLUMNS, level * SKY_ROWS);
+    return probe_table(beside, vec2<i32>(SKY_COLUMNS, SKY_ROWS), way);
+}
+fn in_box(i: i32, v: vec4<f32>) -> vec3<f32> {
+    return vec3<f32>(dot(frame.probes[i].x, v), dot(frame.probes[i].y, v), dot(frame.probes[i].z, v));
+}
+fn until_side(p: f32, d: f32) -> f32 {
+    if (abs(d) > 1e-6) { return (sign(d) - p) / d; }
+    return 1e30;
+}
+
+// The soft light and what is reflected, where probes reach: `orbe_render3d`'s `blended`.
+struct Around {
+    soft: vec3<f32>,
+    shown: vec3<f32>,
+};
+fn probed(wide: Around, position: vec3<f32>, n: vec3<f32>, way: vec3<f32>, roughness: f32) -> Around {
+    var soft = vec3<f32>(0.0);
+    var shown = vec3<f32>(0.0);
+    var total = 0.0;
+    let level = clamp(roughness, 0.0, 1.0) * f32(SKY_LEVELS - 1);
+    let low = min(i32(level), SKY_LEVELS - 2);
+    let count = i32(frame.sky_horizon.w);
+    for (var i = 0; i < count; i = i + 1) {
+        let p = in_box(i, vec4<f32>(position, 1.0));
+        let gap = (vec3<f32>(1.0) - abs(p)) * frame.probes[i].half_size.xyz;
+        let inside = min(gap.x, min(gap.y, gap.z));
+        if (!(inside > 0.0)) { continue; }
+        var share = 1.0;
+        if (frame.probes[i].half_size.w > 0.0) { share = min(inside / frame.probes[i].half_size.w, 1.0); }
+        var to = way;
+        if (frame.probes[i].origin.w > 0.5) {
+            let d = in_box(i, vec4<f32>(way, 0.0));
+            let far = min(until_side(p.x, d.x), min(until_side(p.y, d.y), until_side(p.z, d.z)));
+            if (far < 1e29) { to = position + way * max(far, 0.0) - frame.probes[i].origin.xyz; }
+        }
+        let sharp = probe_level(i, select(low, -1, low == 0), to);
+        shown = shown + mix(sharp, probe_level(i, low + 1, to), level - f32(low)) * share;
+        soft = soft + probe_level(i, SKY_LEVELS, n) * share;
+        total = total + share;
+    }
+    let left = max(1.0 - total, 0.0);
+    let all = max(total, 1.0);
+    return Around(wide.soft * left + soft / all, wide.shown * left + shown / all);
 }
 
 // The fit of `orbe_render3d`'s `thrown_back`: a part its colour tints and a white one.
@@ -580,6 +670,11 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     let back = thrown_back(roughness, n_dot_v);
     let mirror_way = n * (2.0 * dot(n, view)) - view;
     var shown = reflected(mirror_way, roughness);
+    if (frame.sky_horizon.w > 0.5) {
+        let near = probed(Around(soft, shown), v.world, n, mirror_way, roughness);
+        soft = near.soft;
+        shown = near.shown;
+    }
     if (!bare) {
         let own = mirrored(v.world, n, -view, mirror_way, roughness, vec2<i32>(v.clip.xy));
         shown = mix(shown, own.rgb, own.a);
@@ -693,6 +788,7 @@ pub(crate) struct Cache {
     pictures: HashMap<usize, Picture>,
     shadows: Option<ShadowMaps>,
     sky: Option<SkyTables>,
+    probes: Option<ProbePicture>,
     frame: u64,
 }
 
@@ -701,6 +797,12 @@ struct SkyTables {
     sky: Sky,
     energy: f32,
     panorama: Option<Arc<Texture>>,
+    view: wgpu::TextureView,
+}
+
+/// What the probes of the last picture saw, all on one picture.
+struct ProbePicture {
+    lights: Vec<Arc<ProbeLight>>,
     view: wgpu::TextureView,
 }
 
@@ -807,6 +909,14 @@ impl Pipelines {
                 ),
                 entry(
                     5,
+                    wgpu::ShaderStages::FRAGMENT,
+                    texture(
+                        wgpu::TextureSampleType::Float { filterable: false },
+                        wgpu::TextureViewDimension::D2,
+                    ),
+                ),
+                entry(
+                    6,
                     wgpu::ShaderStages::FRAGMENT,
                     texture(
                         wgpu::TextureSampleType::Float { filterable: false },
@@ -1032,30 +1142,12 @@ fn normal_matrix(model: &Mat4) -> Option<Mat4> {
     Some(out)
 }
 
-/// Whether a box lies wholly to one side of what `view` sees, so nothing in it can show.
-fn out_of_sight(view: &Mat4, corners: &[Vec3; 8]) -> bool {
-    let clip = corners.map(|v| {
-        let [a, b, c, d] = view.cols;
-        let row = |i: usize| {
-            let part = |col: [f32; 4]| col.get(i).copied().unwrap_or(0.0);
-            part(a) * v.x + part(b) * v.y + part(c) * v.z + part(d)
-        };
-        [row(0), row(1), row(2), row(3)]
-    });
-    let all = |past: fn([f32; 4]) -> bool| clip.iter().all(|c| past(*c));
-    all(|[x, _, _, w]| x < -w)
-        || all(|[x, _, _, w]| x > w)
-        || all(|[_, y, _, w]| y < -w)
-        || all(|[_, y, _, w]| y > w)
-        || all(|[_, _, z, _]| z < 0.0)
-        || all(|[_, _, z, w]| z > w)
-}
-
 /// The frame's uniform, or `None` when the scene has no camera that can see.
 fn frame_uniform(
     scene: &Scene3d,
     lights: &[RigLight],
     views: &[Mat4],
+    probes: &[Placed],
     aspect: f32,
 ) -> Option<Vec<f32>> {
     let Some(camera) = &scene.camera else {
@@ -1107,7 +1199,12 @@ fn frame_uniform(
         [finite(m.reach, 0.0).max(0.0), finite(m.thickness, 0.0)]
     });
     let [far_reach, thickness] = mirror;
-    out.extend(sky.iter().flat_map(|[r, g, b]| [*r, *g, *b, thickness]));
+    let beside = [thickness, probes.len().min(MAX_PROBES) as f32, 0.0];
+    out.extend(
+        sky.iter()
+            .zip(beside)
+            .flat_map(|([r, g, b], w)| [*r, *g, *b, w]),
+    );
     let axis = |v: Vec3| camera.world.transform_point(v) - eye;
     let contact = env.contact.map_or([0.0; 2], |c| {
         [
@@ -1127,8 +1224,27 @@ fn frame_uniform(
     out.extend(views.iter().take(MAX_SHADOW_VIEWS).flat_map(columns));
     out.resize(start + MAX_SHADOW_VIEWS * 16, 0.0);
     out.extend(lights.iter().take(MAX_LIGHTS).flat_map(light_floats));
+    out.resize(
+        start + MAX_SHADOW_VIEWS * 16 + MAX_LIGHTS * LIGHT_FLOATS,
+        0.0,
+    );
+    out.extend(probes.iter().take(MAX_PROBES).flat_map(probe_floats));
     out.resize(FRAME_FLOATS, 0.0);
     Some(out)
+}
+
+/// One probe as the shader's `Probe`.
+fn probe_floats(p: &Placed) -> [f32; PROBE_FLOATS] {
+    let [a, b, c, d] = p.to_box.cols;
+    let (from, half) = (p.from, p.half);
+    let boxed = f32::from(u8::from(p.boxed));
+    [
+        a[0], b[0], c[0], d[0], //
+        a[1], b[1], c[1], d[1], //
+        a[2], b[2], c[2], d[2], //
+        from.x, from.y, from.z, boxed, //
+        half.x, half.y, half.z, p.blend,
+    ]
 }
 
 /// One light as the shader's `Light`.
@@ -1415,13 +1531,29 @@ impl Gpu {
             .iter()
             .flat_map(|[r, g, b]| [*r, *g, *b, 1.0])
             .collect();
+        let view = self.floats(
+            "orbe 3d sky light",
+            (SKY_COLUMNS, SKY_ROWS * (SKY_LEVELS + 1)),
+            &floats,
+        );
+        cache.sky = Some(SkyTables {
+            sky,
+            energy,
+            panorama: scene.panorama.clone(),
+            view: view.clone(),
+        });
+        Ok(view)
+    }
+
+    /// A picture of four numbers a dot.
+    fn floats(&self, label: &str, (across, down): (usize, usize), of: &[f32]) -> wgpu::TextureView {
         let size = wgpu::Extent3d {
-            width: SKY_COLUMNS as u32,
-            height: (SKY_ROWS * (SKY_LEVELS + 1)) as u32,
+            width: across as u32,
+            height: down as u32,
             depth_or_array_layers: 1,
         };
         let texture = self.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("orbe 3d sky light"),
+            label: Some(label),
             size,
             mip_level_count: 1,
             sample_count: 1,
@@ -1432,7 +1564,7 @@ impl Gpu {
         });
         self.queue.write_texture(
             texture.as_image_copy(),
-            &bytes(&floats),
+            &bytes(of),
             wgpu::TexelCopyBufferLayout {
                 offset: 0,
                 bytes_per_row: Some(size.width * 16),
@@ -1440,11 +1572,50 @@ impl Gpu {
             },
             size,
         );
-        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-        cache.sky = Some(SkyTables {
-            sky,
-            energy,
-            panorama: scene.panorama.clone(),
+        texture.create_view(&wgpu::TextureViewDescriptor::default())
+    }
+
+    /// What the probes saw, put together again only when one of them has looked. A scene without
+    /// probes gets the white dot, which the shader never reads.
+    fn probe_light(
+        &self,
+        cache: &mut Cache,
+        probes: &[Placed],
+    ) -> Result<wgpu::TextureView, GpuError> {
+        if probes.is_empty() {
+            cache.probes = None;
+            return self.picture(cache, None);
+        }
+        let probes = probes.get(..MAX_PROBES).unwrap_or(probes);
+        if let Some(kept) = &cache.probes {
+            let same = |(a, b): (&Arc<ProbeLight>, &Placed)| Arc::ptr_eq(a, &b.light);
+            if kept.lights.len() == probes.len() && kept.lights.iter().zip(probes).all(same) {
+                return Ok(kept.view.clone());
+            }
+        }
+        let own = PROBE_COLUMNS + SKY_COLUMNS;
+        let across = own * probes.len().div_ceil(PROBES_DOWN);
+        let down = PROBE_ROWS * probes.len().min(PROBES_DOWN);
+        let mut floats = vec![0.0; across * down * 4];
+        let mut lay = |left: usize, top: usize, columns: usize, table: &[[f32; 3]]| {
+            for (row, colours) in table.chunks(columns).enumerate() {
+                let from = ((top + row) * across + left) * 4;
+                let to = floats.get_mut(from..).unwrap_or(&mut []);
+                for (to, colour) in to.as_chunks_mut::<4>().0.iter_mut().zip(colours) {
+                    let [r, g, b] = *colour;
+                    *to = [r, g, b, 1.0];
+                }
+            }
+        };
+        for (i, probe) in probes.iter().enumerate() {
+            let (left, top) = (i / PROBES_DOWN * own, i % PROBES_DOWN * PROBE_ROWS);
+            lay(left, top, PROBE_COLUMNS, probe.light.sharp());
+            let blurred = probe.light.blurred().texels();
+            lay(left + PROBE_COLUMNS, top, SKY_COLUMNS, blurred);
+        }
+        let view = self.floats("orbe 3d probes", (across, down), &floats);
+        cache.probes = Some(ProbePicture {
+            lights: probes.iter().map(|p| Arc::clone(&p.light)).collect(),
             view: view.clone(),
         });
         Ok(view)
@@ -1512,7 +1683,8 @@ impl Gpu {
 
         let aspect = width as f32 / height as f32;
         let rig = rig(scene, aspect);
-        let frame = frame_uniform(scene, &rig.lights, &rig.views, aspect);
+        let probes = placed(scene);
+        let frame = frame_uniform(scene, &rig.lights, &rig.views, &probes, aspect);
         let views = if frame.is_some() {
             rig.views.as_slice()
         } else {
@@ -1524,6 +1696,7 @@ impl Gpu {
         let maps = self.shadow_maps(&mut cache, views.len());
         let panorama = self.picture(&mut cache, scene.panorama.as_ref())?;
         let sky_light = self.sky_light(&mut cache, scene)?;
+        let probe_light = self.probe_light(&mut cache, &probes)?;
         // The depth of the picture itself, which contact shadows are found from and soft surfaces
         // fade by.
         let to_clip = scene
@@ -1583,6 +1756,10 @@ impl Gpu {
                         wgpu::BindGroupEntry {
                             binding: 5,
                             resource: wgpu::BindingResource::TextureView(plain),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 6,
+                            resource: wgpu::BindingResource::TextureView(&probe_light),
                         },
                     ],
                 })

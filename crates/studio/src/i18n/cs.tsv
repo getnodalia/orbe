@@ -83,6 +83,7 @@ Arbitrary	Libovolný
 Area	Oblast
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Shluk AreaLight3D
+Around	Okolí
 Arrow	Šipka
 Ask a web server from an HTTPRequest	Zeptat se webového serveru z HTTPRequest
 Assertive	Důrazné
@@ -131,6 +132,7 @@ Bottom edge	Dolní hrana
 Bottom margin	Dolní okraj
 Bottom to Top	Zdola nahoru
 Bounce	Odraz
+Bounced light	Odražené světlo
 Bounces	Odrazí se
 Boundary	Hranice
 Boundless ground	Nekonečná zem
@@ -332,6 +334,7 @@ Fit Width	Přizpůsobit šířce
 Fit Width Proportional	Přizpůsobit šířce poměrem
 Fit to LineEdit	Přizpůsobit poli LineEdit
 Fit to Text	Přizpůsobit textu
+Fits the walls	Podle stěn
 Fixed	Pevné
 Fixed Top Left	Pevně vlevo nahoře
 Flies outwards	Letí ven
@@ -473,6 +476,7 @@ Light	Světlo
 Light Only	Pouze světlo
 Light and Sky	Světlo a obloha
 Light from the sky	Světlo z oblohy
+Light kind	Druh světla
 Lighting	Osvětlení
 Limited	Omezené
 Line	Čára
@@ -488,7 +492,9 @@ Loading banner	Banner načítání
 Local Billboard	Lokální billboard
 Logarithmic	Logaritmické
 Look at what is picked	Podívat se na výběr
+Looks	Dívá se
 Looks at	Dívá se na
+Looks from	Dívá se z
 Loop	Smyčka
 Low	Nízké
 Made of	Vyrobeno z
@@ -754,6 +760,7 @@ Search nodes	Hledat uzly
 Secondary Diagonal Resize	Změna velikosti vedlejší úhlopříčkou
 Seconds since the game began	Sekund od začátku hry
 See-through	Průhledné
+Sees up to	Vidí do
 Segment	Úsečka
 Segments	Úsečky
 Select a node beside the player to key it	Vyberte uzel vedle přehrávače a vytvořte pro něj klíč
@@ -789,6 +796,7 @@ Smooth	Hladké
 Smooth curve	Hladká křivka
 Snap to the grid while dragging	Při tažení přichytávat k mřížce
 Soft contact	Měkký dotyk
+Soft edges	Měkké okraje
 Softness	Měkkost
 Solid	Plné
 Solids	Plná tělesa
@@ -1010,6 +1018,7 @@ Window Menu	Nabídka Okno
 Window controls	Ovládací prvky okna
 Windowed	V okně
 Wireframe	Drátový model
+Without sky	Bez oblohy
 Word	Slovo
 Word (Smart)	Slovo (chytře)
 Word Ellipsis	Výpustka slov

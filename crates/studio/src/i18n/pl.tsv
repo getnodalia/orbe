@@ -83,6 +83,7 @@ Arbitrary	Dowolny
 Area	Obszar
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Klaster AreaLight3D
+Around	Otoczenie
 Arrow	Strzałka
 Ask a web server from an HTTPRequest	Zapytaj serwer WWW przez HTTPRequest
 Assertive	Asertywny
@@ -131,6 +132,7 @@ Bottom edge	Dolna krawędź
 Bottom margin	Dolny margines
 Bottom to Top	Od dołu do góry
 Bounce	Odbicie
+Bounced light	Światło odbite
 Bounces	Odbija się
 Boundary	Granica
 Boundless ground	Nieskończone podłoże
@@ -332,6 +334,7 @@ Fit Width	Dopasuj szerokość
 Fit Width Proportional	Dopasuj szerokość proporcjonalnie
 Fit to LineEdit	Dopasuj do LineEdit
 Fit to Text	Dopasuj do tekstu
+Fits the walls	Według ścian
 Fixed	Stałe
 Fixed Top Left	Stałe lewy górny
 Flies outwards	Leci na zewnątrz
@@ -473,6 +476,7 @@ Light	Światło
 Light Only	Tylko światło
 Light and Sky	Światło i niebo
 Light from the sky	Światło z nieba
+Light kind	Rodzaj światła
 Lighting	Oświetlenie
 Limited	Ograniczony
 Line	Linia
@@ -488,7 +492,9 @@ Loading banner	Baner ładowania
 Local Billboard	Lokalny billboard
 Logarithmic	Logarytmiczny
 Look at what is picked	Spójrz na wybrane
+Looks	Patrzy
 Looks at	Patrzy na
+Looks from	Patrzy z
 Loop	Pętla
 Low	Niski
 Made of	Składa się z
@@ -754,6 +760,7 @@ Search nodes	Szukaj węzłów
 Secondary Diagonal Resize	Zmiana rozmiaru przekątnej pobocznej
 Seconds since the game began	Sekundy od rozpoczęcia gry
 See-through	Prześwitujące
+Sees up to	Widzi do
 Segment	Segment
 Segments	Segmenty
 Select a node beside the player to key it	Zaznacz węzeł obok odtwarzacza, aby dodać mu klucz
@@ -789,6 +796,7 @@ Smooth	Gładki
 Smooth curve	Gładka krzywa
 Snap to the grid while dragging	Przyciągaj do siatki podczas przeciągania
 Soft contact	Miękki styk
+Soft edges	Miękkie brzegi
 Softness	Miękkość
 Solid	Bryła
 Solids	Bryły
@@ -1010,6 +1018,7 @@ Window Menu	Menu okna
 Window controls	Przyciski okna
 Windowed	W oknie
 Wireframe	Siatka krawędzi
+Without sky	Bez nieba
 Word	Słowo
 Word (Smart)	Słowo (inteligentne)
 Word Ellipsis	Wielokropek słów

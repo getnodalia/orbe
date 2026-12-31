@@ -106,7 +106,9 @@ fn around(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Option<Figure> {
 }
 
 fn has_sign(kind: &str) -> bool {
-    kind == "Camera3D" || kind.ends_with("Light3D") || kind.ends_with("Joint3D")
+    matches!(kind, "Camera3D" | "ReflectionProbe")
+        || kind.ends_with("Light3D")
+        || kind.ends_with("Joint3D")
 }
 
 /// How far a light reaches and which way it shines.
@@ -146,6 +148,18 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
             lines.extend(circle(centre, x, y, radius));
             for side in [x, -x, y, -y] {
                 lines.push((at, centre + side * radius));
+            }
+        }
+        // The room it is for, and a cross where it looks from when that is not the middle.
+        "ReflectionProbe" => {
+            let half = vector(tree, h, "size").unwrap_or(Vec3::new(20.0, 20.0, 20.0)) * 0.5;
+            lines.extend(placed(&Figure::Box { half }, world));
+            let from = vector(tree, h, "origin_offset").unwrap_or(Vec3::ZERO);
+            if from != Vec3::ZERO {
+                let from = world.transform_point(from);
+                for side in [Vec3::X, Vec3::Y, Vec3::Z] {
+                    lines.push((from - side * 0.2, from + side * 0.2));
+                }
             }
         }
         "DirectionalLight3D" => {
@@ -472,6 +486,20 @@ mod tests {
         assert_eq!(take(edge, true), Some(shape));
         assert_eq!(take(edge, false), None);
         assert_eq!(take(egui::pos2(5.0, 5.0), true), None);
+    }
+
+    #[test]
+    fn a_probe_shows_its_room_and_where_it_looks_from() {
+        let mut t = SceneTree::new("World", "Node3D").unwrap();
+        let root = t.root();
+        let probe = t.add_child(root, "Probe", "ReflectionProbe").unwrap();
+        let lines = reach(&t, probe, "ReflectionProbe");
+        assert_eq!(lines.len(), 12);
+        assert!(lines.iter().all(|(a, _)| (a.x.abs() - 10.0).abs() < 1e-4));
+        let up = Variant::Vec3(Vec3::Y * 2.0);
+        t.set_property(probe, "origin_offset", up).unwrap();
+        assert_eq!(reach(&t, probe, "ReflectionProbe").len(), 15);
+        assert!(matches!(&guides(&t)[0].look, Looks::Sign { .. }));
     }
 
     #[test]

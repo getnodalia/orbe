@@ -1912,7 +1912,7 @@ pub(crate) const CLASSES: &[Class] = &[
         Prop { name: "editor_only", kind: Bool, default: "true", options: "" },
     ] },
     Class { name: "ReflectionProbe", parent: "VisualInstance3D", instantiable: true, props: &[
-        Prop { name: "update_mode", kind: Int, default: "0", options: "Once (Fast),Always (Slow)" },
+        Prop { name: "update_mode", kind: Int, default: "0", options: "Once,Always" },
         Prop { name: "intensity", kind: Float, default: "1.0", options: "" },
         Prop { name: "blend_distance", kind: Float, default: "1.0", options: "" },
         Prop { name: "max_distance", kind: Float, default: "0.0", options: "" },
@@ -1920,7 +1920,7 @@ pub(crate) const CLASSES: &[Class] = &[
         Prop { name: "origin_offset", kind: Vector3, default: "Vector3(0, 0, 0)", options: "" },
         Prop { name: "box_projection", kind: Bool, default: "false", options: "" },
         Prop { name: "interior", kind: Bool, default: "false", options: "" },
-        Prop { name: "enable_shadows", kind: Bool, default: "false", options: "" },
+        Prop { name: "enable_shadows", kind: Bool, default: "true", options: "" },
         Prop { name: "cull_mask", kind: Int, default: "1048575", options: "" },
         Prop { name: "reflection_mask", kind: Int, default: "1048575", options: "" },
         Prop { name: "mesh_lod_threshold", kind: Float, default: "1.0", options: "" },

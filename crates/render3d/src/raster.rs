@@ -7,8 +7,9 @@ use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::light::{rig, Rig};
 use crate::mirror::Mirror;
 use crate::model::{Blend, Skin};
+use crate::probe::placed;
 use crate::scene::{drawing_order, Camera3d, Material, Object, Scene3d};
-use crate::shadow::Maps;
+use crate::shadow::{clip_space, Maps};
 use crate::skylight::{seen, thrown_back, Surroundings};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::Texture;
@@ -137,9 +138,9 @@ fn shade(
     let n_dot_v = n.dot(v).max(1e-4);
     let g1 = |x: f32| x / (x * (1.0 - k) + k);
 
-    let soft = vec3(lighting.around.soft(n));
+    let soft = vec3(lighting.around.soft(position, n));
     let mirrored = n * (2.0 * n.dot(v)) - v;
-    let mut shown = vec3(lighting.around.reflected(mirrored, roughness));
+    let mut shown = vec3(lighting.around.reflected(position, mirrored, roughness));
     if let Some(mirror) = &lighting.mirror {
         let (light, part) = mirror.look(position, n, -v, mirrored, roughness, at);
         shown = shown.lerp(light, part);
@@ -202,9 +203,9 @@ fn clip_near(poly: &[Corner], near: f32) -> Vec<Corner> {
 }
 
 /// The scene's lights and their shadow maps.
-struct Lighting {
-    rig: Rig,
-    maps: Maps,
+pub(crate) struct Lighting {
+    pub(crate) rig: Rig,
+    pub(crate) maps: Maps,
     /// The light from all around.
     around: Surroundings,
     /// The dark where things meet.
@@ -217,6 +218,22 @@ struct Lighting {
     exposure: f32,
     /// How what is brighter than white is brought into the picture.
     tonemap: Tonemap,
+}
+
+impl Lighting {
+    /// Only the light itself, with nothing found from a picture.
+    pub(crate) fn for_probe(rig: Rig, maps: Maps, around: Surroundings) -> Lighting {
+        Lighting {
+            rig,
+            maps,
+            around,
+            contact: None,
+            mirror: None,
+            bare: true,
+            exposure: 1.0,
+            tonemap: Tonemap::Linear,
+        }
+    }
 }
 
 /// Some rows of the picture being drawn, and how large the whole of it is.
@@ -590,13 +607,7 @@ pub fn render3d(
                 lighting: Lighting {
                     rig,
                     maps,
-                    around: Surroundings::new(
-                        scene.ambient,
-                        scene.environment.sky_light,
-                        scene.environment.sky_energy,
-                        scene.environment.sky,
-                        scene.panorama.clone(),
-                    ),
+                    around: Surroundings::of(scene).with(placed(scene)),
                     contact: Contact::new(scene, camera, aspect, (w, h)),
                     mirror: None,
                     bare: scene.environment.reflections.is_some(),
@@ -696,6 +707,81 @@ pub fn render3d(
     Ok(finish(image, &scene.environment, clear))
 }
 
+/// One of the pictures a probe draws.
+pub(crate) struct Side {
+    pub(crate) camera: Camera3d,
+    /// The scene with what faces the camera turned to this one, when there is any.
+    pub(crate) turned: Option<Scene3d>,
+}
+
+/// The light a scene shows on six square pictures of `size` samples a side, from one place, and
+/// the lights it was drawn with.
+pub(crate) fn sides(
+    scene: &Scene3d,
+    all: [Side; 6],
+    lighting: Lighting,
+    size: usize,
+) -> (Vec<Vec<[f32; 3]>>, Lighting) {
+    let [first, ..] = &all;
+    let view = View {
+        lighting,
+        camera: &first.camera,
+        focal: 1.0 / (first.camera.fov_y / 2.0).tan(),
+        aspect: 1.0,
+        eye: first.camera.world.transform_point(Vec3::ZERO),
+    };
+    let mut out = vec![Vec::new(); all.len()];
+    let jobs = out.iter_mut().zip(&all).collect();
+    share(jobs, |(picture, side): (&mut Vec<[f32; 3]>, &Side)| {
+        let mut target = Target {
+            width: size,
+            height: size,
+            top: 0,
+            rows: size,
+            color: vec![[0.0; 4]; size * size],
+            depth: vec![f32::INFINITY; size * size],
+        };
+        let scene = side.turned.as_ref().unwrap_or(scene);
+        let to_view = side.camera.world.inverse();
+        let to_clip = view_projection(&side.camera, 1.0);
+        if let (Some(to_view), Some(to_clip)) = (to_view, to_clip) {
+            for object in &scene.objects {
+                if !out_of_sight(&to_clip, &object.box_corners()) {
+                    draw_object(object, scene, &view, &to_view, &mut target);
+                }
+            }
+        }
+        let axis = |v| side.camera.world.transform_vector(v);
+        let (right, up, ahead) = (axis(Vec3::X), axis(Vec3::Y), axis(-Vec3::Z));
+        let span = 1.0 / view.focal;
+        *picture = (target.color.iter().zip(&target.depth))
+            .enumerate()
+            .map(|(i, ([r, g, b, _], depth))| {
+                if depth.is_finite() {
+                    return [*r, *g, *b];
+                }
+                let x = ((i % size) as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+                let y = 1.0 - ((i / size) as f32 + 0.5) / size as f32 * 2.0;
+                let way = right * (x * span) + up * (y * span) + ahead;
+                view.lighting.around.behind(way)
+            })
+            .collect();
+    });
+    (out, view.lighting)
+}
+
+/// Whether a box lies wholly to one side of what `view` sees, so nothing in it can show.
+pub fn out_of_sight(view: &Mat4, corners: &[Vec3; 8]) -> bool {
+    let clip = corners.map(|v| clip_space(view, v));
+    let all = |past: fn([f32; 4]) -> bool| clip.iter().all(|c| past(*c));
+    all(|[x, _, _, w]| x < -w)
+        || all(|[x, _, _, w]| x > w)
+        || all(|[_, y, _, w]| y < -w)
+        || all(|[_, y, _, w]| y > w)
+        || all(|[_, _, z, _]| z < 0.0)
+        || all(|[_, _, z, w]| z > w)
+}
+
 /// What is done to the finished picture, by this renderer and by the card's one.
 pub fn finish(image: Image, environment: &Environment, clear: Color) -> Image {
     match glow_of(environment, clear) {
@@ -759,6 +845,7 @@ mod tests {
     fn scene(objects: Vec<Object>) -> Scene3d {
         Scene3d {
             panorama: None,
+            probes: Vec::new(),
             objects,
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
@@ -1149,6 +1236,7 @@ mod tests {
         world.cols[2] = [0.0, -sin, cos, 0.0];
         Scene3d {
             panorama: None,
+            probes: Vec::new(),
             objects: vec![floor, plate],
             lights: vec![Light {
                 kind,

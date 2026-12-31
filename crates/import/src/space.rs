@@ -72,6 +72,15 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 set.extend(environment_values(environment, resources));
             }
         }
+        "ReflectionProbe" => {
+            // Upstream a probe sees no shadows unless told to, and Orbe's sees them.
+            if !node.properties().contains_key("enable_shadows") {
+                set.push(("enable_shadows", Variant::Bool(false)));
+            }
+            if let Some(Variant::Color(c)) = node.properties().get("ambient_color") {
+                set.push(("ambient_color", Variant::Color(c.to_linear())));
+            }
+        }
         "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D" => {
             if let Some(Variant::Color(c)) = node.properties().get("light_color") {
                 set.push(("color", Variant::Color(c.to_linear())));
@@ -834,6 +843,23 @@ mod tests {
         assert_eq!(got(&t, "Bulb", "light_energy"), None);
         assert_eq!(got(&t, "Bulb", "omni_range"), Some(Variant::Float(7.0)));
         assert_eq!(got(&t, "Bulb", "shadow_enabled"), Some(Variant::Bool(true)));
+    }
+
+    #[test]
+    fn a_probe_sees_no_shadows_unless_its_file_says_so() {
+        let t = scene(
+            "[node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"Plain\" type=\"ReflectionProbe\" parent=\".\"]\n\
+             ambient_color = Color(0.5, 0, 0, 1)\n\
+             [node name=\"Full\" type=\"ReflectionProbe\" parent=\".\"]\n\
+             enable_shadows = true\n",
+        );
+        let shadows = |node| got(&t, node, "enable_shadows");
+        assert_eq!(shadows("Plain"), Some(Variant::Bool(false)));
+        assert_eq!(shadows("Full"), Some(Variant::Bool(true)));
+        let colour = Color::new(0.5, 0.0, 0.0, 1.0).to_linear();
+        let kept = got(&t, "Plain", "ambient_color");
+        assert_eq!(kept, Some(Variant::Color(colour)));
     }
 
     #[test]

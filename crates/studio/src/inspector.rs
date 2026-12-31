@@ -243,6 +243,62 @@ fn light_section(kind: &str) -> Section {
     }
 }
 
+/// What a probe shows of what is around it, and the light it gives back.
+fn probe_sections() -> Vec<Section> {
+    let number =
+        |key, label, high, value| spec(key, label, between(0.0, high, 0.02), Variant::Float(value));
+    let tick = |key, label, on| spec(key, label, Field::Bool, Variant::Bool(on));
+    vec![
+        Section {
+            title: "Reflections",
+            specs: vec![
+                spec(
+                    "size",
+                    "Size",
+                    Field::Vec3,
+                    Variant::Vec3(Vec3::new(20.0, 20.0, 20.0)),
+                ),
+                spec(
+                    "origin_offset",
+                    "Looks from",
+                    Field::Vec3,
+                    Variant::Vec3(Vec3::ZERO),
+                ),
+                spec(
+                    "update_mode",
+                    "Looks",
+                    Field::IntChoice(&[("0", "Once"), ("1", "Always")]),
+                    Variant::Int(0),
+                ),
+                number("intensity", "Intensity", 16.0, 1.0),
+                number("blend_distance", "Soft edges", 1.0e4, 1.0),
+                number("max_distance", "Sees up to", 1.0e5, 0.0),
+                tick("box_projection", "Fits the walls", false),
+                tick("interior", "Without sky", false),
+                tick("enable_shadows", "Shadows", true),
+            ],
+        },
+        Section {
+            title: "Bounced light",
+            specs: vec![
+                spec(
+                    "ambient_mode",
+                    "Light kind",
+                    Field::IntChoice(&[("0", "None"), ("1", "Around"), ("2", "Colour")]),
+                    Variant::Int(1),
+                ),
+                spec(
+                    "ambient_color",
+                    "Colour",
+                    Field::Color,
+                    Variant::Color(Color::new(0.0, 0.0, 0.0, 1.0)),
+                ),
+                number("ambient_color_energy", "Energy", 16.0, 1.0),
+            ],
+        },
+    ]
+}
+
 /// The settings of a picture standing in space.
 fn sprite_3d() -> Section {
     Section {
@@ -278,7 +334,7 @@ fn sprite_3d() -> Section {
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
     let flat = kind.ends_with("2D") || kind == "ColorRect" || kind == "Label";
-    let space = kind.ends_with("3D") || kind == "GridMap";
+    let space = kind.ends_with("3D") || matches!(kind, "GridMap" | "ReflectionProbe");
     let mut out = Vec::new();
     if flat {
         out.push(Section {
@@ -747,6 +803,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
             ],
         }),
         "WorldEnvironment" => out.extend(environment_sections()),
+        "ReflectionProbe" => out.extend(probe_sections()),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
             out.push(material_3d());
@@ -1697,6 +1754,9 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         ) if is_model_path(&text("mesh")) => false,
         ("WorldEnvironment", "sky_top_color" | "sky_horizon_color" | "ground_color") => {
             matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))
+        }
+        ("ReflectionProbe", "ambient_color" | "ambient_color_energy") => {
+            matches!(tree.property(h, "ambient_mode"), Some(Variant::Int(2)))
         }
         ("WorldEnvironment", "background_color") => {
             !matches!(tree.property(h, "sky_enabled"), Some(Variant::Bool(true)))

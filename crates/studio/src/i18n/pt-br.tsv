@@ -83,6 +83,7 @@ Arbitrary	Arbitrário
 Area	Área
 AreaLight3D Atlas	Atlas de AreaLight3D
 AreaLight3D Cluster	Cluster de AreaLight3D
+Around	Entorno
 Arrow	Seta
 Ask a web server from an HTTPRequest	Consultar um servidor web a partir de um HTTPRequest
 Assertive	Assertivo
@@ -131,6 +132,7 @@ Bottom edge	Borda inferior
 Bottom margin	Margem inferior
 Bottom to Top	De baixo para cima
 Bounce	Quicar
+Bounced light	Luz rebatida
 Bounces	Quica
 Boundary	Limite
 Boundless ground	Chão sem limites
@@ -332,6 +334,7 @@ Fit Width	Ajustar largura
 Fit Width Proportional	Ajustar largura proporcionalmente
 Fit to LineEdit	Ajustar ao LineEdit
 Fit to Text	Ajustar ao texto
+Fits the walls	Segue as paredes
 Fixed	Fixo
 Fixed Top Left	Fixo no canto superior esquerdo
 Flies outwards	Voa para fora
@@ -473,6 +476,7 @@ Light	Luz
 Light Only	Somente luz
 Light and Sky	Luz e céu
 Light from the sky	Luz do céu
+Light kind	Tipo de luz
 Lighting	Iluminação
 Limited	Limitado
 Line	Linha
@@ -488,7 +492,9 @@ Loading banner	Banner de carregamento
 Local Billboard	Billboard local
 Logarithmic	Logarítmico
 Look at what is picked	Olhar o que está escolhido
+Looks	Olha
 Looks at	Olha para
+Looks from	Olha de
 Loop	Loop
 Low	Baixo
 Made of	Feito de
@@ -754,6 +760,7 @@ Search nodes	Pesquisar nós
 Secondary Diagonal Resize	Redimensionar diagonal secundária
 Seconds since the game began	Segundos desde o início do jogo
 See-through	Translúcido
+Sees up to	Vê até
 Segment	Segmento
 Segments	Segmentos
 Select a node beside the player to key it	Selecione um nó ao lado do player para criar uma chave nele
@@ -789,6 +796,7 @@ Smooth	Suave
 Smooth curve	Curva suave
 Snap to the grid while dragging	Encaixar na grade ao arrastar
 Soft contact	Contato suave
+Soft edges	Bordas suaves
 Softness	Maciez
 Solid	Sólido
 Solids	Sólidos
@@ -1010,6 +1018,7 @@ Window Menu	Menu Janela
 Window controls	Controles da janela
 Windowed	Em janela
 Wireframe	Wireframe
+Without sky	Sem o céu
 Word	Palavra
 Word (Smart)	Palavra (inteligente)
 Word Ellipsis	Reticências de palavra

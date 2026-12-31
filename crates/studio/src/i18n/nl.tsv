@@ -83,6 +83,7 @@ Arbitrary	Willekeurig
 Area	Gebied
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-cluster
+Around	Omgeving
 Arrow	Pijl
 Ask a web server from an HTTPRequest	Een webserver bevragen vanuit een HTTPRequest
 Assertive	Assertief
@@ -131,6 +132,7 @@ Bottom edge	Onderrand
 Bottom margin	Ondermarge
 Bottom to Top	Van onder naar boven
 Bounce	Stuiteren
+Bounced light	Weerkaatst licht
 Bounces	Stuitert
 Boundary	Grens
 Boundless ground	Grenzeloze grond
@@ -332,6 +334,7 @@ Fit Width	Breedte passend maken
 Fit Width Proportional	Breedte passend maken, proportioneel
 Fit to LineEdit	Passend maken voor LineEdit
 Fit to Text	Passend maken voor tekst
+Fits the walls	Volgt muren
 Fixed	Vast
 Fixed Top Left	Vast linksboven
 Flies outwards	Vliegt naar buiten
@@ -473,6 +476,7 @@ Light	Licht
 Light Only	Alleen licht
 Light and Sky	Licht en lucht
 Light from the sky	Licht uit de lucht
+Light kind	Soort licht
 Lighting	Verlichting
 Limited	Beperkt
 Line	Lijn
@@ -488,7 +492,9 @@ Loading banner	Laadbanner
 Local Billboard	Lokale billboard
 Logarithmic	Logaritmisch
 Look at what is picked	Kijk naar wat gekozen is
+Looks	Kijkt
 Looks at	Kijkt naar
+Looks from	Kijkt vanaf
 Loop	Lus
 Low	Laag
 Made of	Bestaat uit
@@ -754,6 +760,7 @@ Search nodes	Nodes zoeken
 Secondary Diagonal Resize	Secundaire diagonaal formaat wijzigen
 Seconds since the game began	Seconden sinds het spel startte
 See-through	Doorzichtig
+Sees up to	Ziet tot
 Segment	Segment
 Segments	Segmenten
 Select a node beside the player to key it	Selecteer een node naast de speler om er een sleutel voor in te stellen
@@ -789,6 +796,7 @@ Smooth	Glad
 Smooth curve	Vloeiende kromme
 Snap to the grid while dragging	Vastklikken aan het raster tijdens slepen
 Soft contact	Zacht contact
+Soft edges	Zachte randen
 Softness	Zachtheid
 Solid	Massief
 Solids	Massieve vormen
@@ -1010,6 +1018,7 @@ Window Menu	Vensermenu
 Window controls	Vensterbediening
 Windowed	In venster
 Wireframe	Draadmodel
+Without sky	Zonder lucht
 Word	Woord
 Word (Smart)	Woord (slim)
 Word Ellipsis	Woordweglatingsteken

@@ -33,6 +33,7 @@ use orbe_editor::Editor;
 use orbe_export::Target;
 use orbe_math::{Color, Vec2};
 use orbe_project::Project;
+use orbe_render3d::When;
 use orbe_runtime::{ModelClips, States};
 use orbe_scene::{Node, SceneTree};
 use std::path::{Path, PathBuf};
@@ -2843,6 +2844,10 @@ impl Studio {
                                 orbit: &self.orbit,
                                 free: !playing && !menus,
                                 over: playing || menus,
+                                when: match &self.play {
+                                    Some(play) => When::Playing(play.scene_number()),
+                                    None => When::Editing,
+                                },
                             }
                         } else {
                             View::Flat
@@ -3623,6 +3628,11 @@ pub(crate) fn main_scene_of(path: &Path) -> Result<Option<PathBuf>, String> {
 
 #[cfg(test)]
 impl Studio {
+    /// Whether the view waits for what its probes see.
+    pub(crate) fn view_waits_for_probes(&self) -> bool {
+        self.viewport.looking()
+    }
+
     /// What the game view was last drawn for.
     pub(crate) fn viewport_key(&self) -> Option<crate::viewport::Key> {
         self.viewport.key()

@@ -83,6 +83,7 @@ Arbitrary	Tetszőleges
 Area	Terület
 AreaLight3D Atlas	AreaLight3D-atlasz
 AreaLight3D Cluster	AreaLight3D-klaszter
+Around	Környezet
 Arrow	Nyíl
 Ask a web server from an HTTPRequest	Webszerver lekérdezése HTTPRequest csomópontról
 Assertive	Határozott
@@ -131,6 +132,7 @@ Bottom edge	Alsó szegély
 Bottom margin	Alsó margó
 Bottom to Top	Alulról felfelé
 Bounce	Visszapattanás
+Bounced light	Visszavert fény
 Bounces	Visszapattan
 Boundary	Határ
 Boundless ground	Határtalan talaj
@@ -332,6 +334,7 @@ Fit Width	Illesztés szélességhez
 Fit Width Proportional	Illesztés szélességhez arányosan
 Fit to LineEdit	Illesztés LineEdit-hez
 Fit to Text	Illesztés szöveghez
+Fits the walls	Falakhoz igazul
 Fixed	Rögzített
 Fixed Top Left	Rögzített bal felső
 Flies outwards	Kifelé repül
@@ -473,6 +476,7 @@ Light	Fény
 Light Only	Csak fény
 Light and Sky	Fény és égbolt
 Light from the sky	Fény az égből
+Light kind	Fény fajtája
 Lighting	Világítás
 Limited	Korlátozott
 Line	Vonal
@@ -488,7 +492,9 @@ Loading banner	Betöltési banner
 Local Billboard	Helyi billboard
 Logarithmic	Logaritmikus
 Look at what is picked	Ugrás a kijelöltekre
+Looks	Néz
 Looks at	Erre néz
+Looks from	Innen néz
 Loop	Ciklus
 Low	Alacsony
 Made of	Ebből készült
@@ -754,6 +760,7 @@ Search nodes	Csomópontok keresése
 Secondary Diagonal Resize	Átméretezés a mellékátló mentén
 Seconds since the game began	Másodpercek a játék indulása óta
 See-through	Átlátszó
+Sees up to	Eddig lát
 Segment	Szakasz
 Segments	Szakaszok
 Select a node beside the player to key it	Válassz egy csomópontot a lejátszó mellett a kulcs létrehozásához
@@ -789,6 +796,7 @@ Smooth	Sima
 Smooth curve	Sima görbe
 Snap to the grid while dragging	Illesztés a rácshoz húzás közben
 Soft contact	Lágy érintkezés
+Soft edges	Lágy szélek
 Softness	Lágyság
 Solid	Tömör
 Solids	Tömör testek
@@ -1010,6 +1018,7 @@ Window Menu	Ablak menü
 Window controls	Ablakvezérlők
 Windowed	Ablakban
 Wireframe	Drótváz
+Without sky	Égbolt nélkül
 Word	Szó
 Word (Smart)	Szó (okos)
 Word Ellipsis	Szó három pontja

@@ -83,6 +83,7 @@ Arbitrary	Sembarang
 Area	Area
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Kluster AreaLight3D
+Around	Sekitar
 Arrow	Panah
 Ask a web server from an HTTPRequest	Meminta ke server web dari HTTPRequest
 Assertive	Tegas
@@ -131,6 +132,7 @@ Bottom edge	Tepi bawah
 Bottom margin	Margin bawah
 Bottom to Top	Bawah ke atas
 Bounce	Memantul
+Bounced light	Cahaya pantulan
 Bounces	Memantul
 Boundary	Batas
 Boundless ground	Tanah tanpa batas
@@ -332,6 +334,7 @@ Fit Width	Sesuaikan lebar
 Fit Width Proportional	Sesuaikan lebar proporsional
 Fit to LineEdit	Sesuaikan dengan LineEdit
 Fit to Text	Sesuaikan dengan teks
+Fits the walls	Ikuti dinding
 Fixed	Tetap
 Fixed Top Left	Kiri atas tetap
 Flies outwards	Terbang ke luar
@@ -473,6 +476,7 @@ Light	Cahaya
 Light Only	Cahaya saja
 Light and Sky	Cahaya dan langit
 Light from the sky	Cahaya dari langit
+Light kind	Jenis cahaya
 Lighting	Pencahayaan
 Limited	Terbatas
 Line	Garis
@@ -488,7 +492,9 @@ Loading banner	Banner pemuatan
 Local Billboard	Papan iklan lokal
 Logarithmic	Logaritmik
 Look at what is picked	Lihat yang dipilih
+Looks	Melihat
 Looks at	Melihat ke
+Looks from	Melihat dari
 Loop	Loop
 Low	Rendah
 Made of	Terbuat dari
@@ -754,6 +760,7 @@ Search nodes	Cari node
 Secondary Diagonal Resize	Ubah ukuran diagonal sekunder
 Seconds since the game began	Detik sejak game dimulai
 See-through	Tembus pandang
+Sees up to	Melihat hingga
 Segment	Segmen
 Segments	Segmen
 Select a node beside the player to key it	Pilih node di samping pemutar untuk memberinya kunci
@@ -789,6 +796,7 @@ Smooth	Halus
 Smooth curve	Kurva halus
 Snap to the grid while dragging	Tempel ke kisi saat diseret
 Soft contact	Kontak lembut
+Soft edges	Tepi lembut
 Softness	Kelembutan
 Solid	Padat
 Solids	Benda padat
@@ -1010,6 +1018,7 @@ Window Menu	Menu Jendela
 Window controls	Kontrol jendela
 Windowed	Dalam jendela
 Wireframe	Kerangka kawat
+Without sky	Tanpa langit
 Word	Kata
 Word (Smart)	Kata (Pintar)
 Word Ellipsis	Elipsis kata

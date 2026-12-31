@@ -10,7 +10,7 @@
 //! Orbe's 3D renderer.
 //!
 //! [`build_scene3d`] reads a scene tree (`Node3D`, `MeshInstance3D`, `Camera3D`,
-//! `DirectionalLight3D`, `OmniLight3D`, `SpotLight3D`, `WorldEnvironment`) into a [`Scene3d`]; [`render3d`] draws it with a CPU rasteriser: a depth
+//! `DirectionalLight3D`, `OmniLight3D`, `SpotLight3D`, `WorldEnvironment`, `ReflectionProbe`) into a [`Scene3d`]; [`render3d`] draws it with a CPU rasteriser: a depth
 //! buffer, near-plane clipping, perspective-correct interpolation and metallic/roughness shading
 //! (GGX specular, Lambert diffuse). A mesh may also be a `.glb` or `.gltf` model file, drawn with
 //! its own materials and colour pictures. Coordinates are right-handed with Y up, and a camera or light
@@ -33,6 +33,7 @@ mod model;
 mod orbit;
 mod particles;
 mod pick;
+mod probe;
 mod raster;
 mod scene;
 mod shadow;
@@ -51,7 +52,10 @@ pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
 pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit};
 pub use pick::{pick, Hit, Ray, View};
-pub use raster::{finish, glow_of, render3d};
+pub use probe::{
+    placed, Placed, Probe, ProbeLight, Probes, Soft, When, MAX_PROBES, PROBE_COLUMNS, PROBE_ROWS,
+};
+pub use raster::{finish, glow_of, out_of_sight, render3d};
 pub use scene::{
     build_scene3d, build_scene3d_with, drawing_order, model_paths, node_triangles, piece_objects,
     Camera3d, Facing, Material, Object, Scene3d, MAX_OBJECTS,

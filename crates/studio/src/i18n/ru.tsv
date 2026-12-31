@@ -83,6 +83,7 @@ Arbitrary	Произвольный
 Area	Область
 AreaLight3D Atlas	Атлас AreaLight3D
 AreaLight3D Cluster	Кластер AreaLight3D
+Around	Окружение
 Arrow	Стрелка
 Ask a web server from an HTTPRequest	Запрос к веб-серверу из HTTPRequest
 Assertive	Настойчивый
@@ -131,6 +132,7 @@ Bottom edge	Нижний край
 Bottom margin	Нижнее поле
 Bottom to Top	Снизу вверх
 Bounce	Отскок
+Bounced light	Отражённый свет
 Bounces	Отскакивает
 Boundary	Граница
 Boundless ground	Бесконечная земля
@@ -332,6 +334,7 @@ Fit Width	По ширине
 Fit Width Proportional	По ширине пропорционально
 Fit to LineEdit	По размеру LineEdit
 Fit to Text	По размеру текста
+Fits the walls	По стенам
 Fixed	Фиксированный
 Fixed Top Left	Фиксировано вверху слева
 Flies outwards	Летит наружу
@@ -473,6 +476,7 @@ Light	Свет
 Light Only	Только свет
 Light and Sky	Свет и небо
 Light from the sky	Свет от неба
+Light kind	Вид света
 Lighting	Освещение
 Limited	Ограничено
 Line	Линия
@@ -488,7 +492,9 @@ Loading banner	Баннер загрузки
 Local Billboard	Билборд (локальный)
 Logarithmic	Логарифмический
 Look at what is picked	Показать выбранное
+Looks	Смотрит
 Looks at	Смотрит на
+Looks from	Смотрит из
 Loop	Цикл
 Low	Низкий
 Made of	Состоит из
@@ -754,6 +760,7 @@ Search nodes	Поиск узлов
 Secondary Diagonal Resize	Изменение размера по побочной диагонали
 Seconds since the game began	Секунд с начала игры
 See-through	Просвечивает
+Sees up to	Видит до
 Segment	Отрезок
 Segments	Отрезки
 Select a node beside the player to key it	Выберите узел рядом с проигрывателем, чтобы задать ключ
@@ -789,6 +796,7 @@ Smooth	Гладкий
 Smooth curve	Плавная кривая
 Snap to the grid while dragging	Привязка к сетке при перетаскивании
 Soft contact	Мягкий контакт
+Soft edges	Мягкие края
 Softness	Мягкость
 Solid	Твёрдый
 Solids	Твёрдые тела
@@ -1010,6 +1018,7 @@ Window Menu	Меню «Окно»
 Window controls	Элементы управления окном
 Windowed	В окне
 Wireframe	Каркас
+Without sky	Без неба
 Word	Слово
 Word (Smart)	Слово (умно)
 Word Ellipsis	Многоточие по словам

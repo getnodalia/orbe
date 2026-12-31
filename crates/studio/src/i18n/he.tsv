@@ -83,6 +83,7 @@ Arbitrary	שרירותי
 Area	אזור
 AreaLight3D Atlas	אטלס AreaLight3D
 AreaLight3D Cluster	אשכול AreaLight3D
+Around	סביבה
 Arrow	חץ
 Ask a web server from an HTTPRequest	בקשה משרת אינטרנט דרך HTTPRequest
 Assertive	נחרץ
@@ -131,6 +132,7 @@ Bottom edge	קצה תחתון
 Bottom margin	שוליים תחתונים
 Bottom to Top	מלמטה למעלה
 Bounce	קפיצה
+Bounced light	אור מוחזר
 Bounces	קופץ
 Boundary	גבול
 Boundless ground	קרקע אינסופית
@@ -332,6 +334,7 @@ Fit Width	התאמה לרוחב
 Fit Width Proportional	התאמה לרוחב יחסית
 Fit to LineEdit	התאמה ל-LineEdit
 Fit to Text	התאמה לטקסט
+Fits the walls	לפי הקירות
 Fixed	קבוע
 Fixed Top Left	קבוע שמאלה למעלה
 Flies outwards	עף החוצה
@@ -473,6 +476,7 @@ Light	אור
 Light Only	אור בלבד
 Light and Sky	אור ושמיים
 Light from the sky	אור מהשמיים
+Light kind	סוג האור
 Lighting	תאורה
 Limited	מוגבל
 Line	קו
@@ -488,7 +492,9 @@ Loading banner	באנר טעינה
 Local Billboard	שלט פרסומת מקומי
 Logarithmic	לוגריתמי
 Look at what is picked	הצגת הנבחרים
+Looks	מביט
 Looks at	מביט אל
+Looks from	מביט מ־
 Loop	לולאה
 Low	נמוך
 Made of	עשוי מ
@@ -754,6 +760,7 @@ Search nodes	חיפוש צמתים
 Secondary Diagonal Resize	שינוי גודל לאורך האלכסון המשני
 Seconds since the game began	שניות מאז תחילת המשחק
 See-through	שקוף
+Sees up to	רואה עד
 Segment	קטע
 Segments	קטעים
 Select a node beside the player to key it	בחרו צומת ליד הנגן כדי ליצור לו מפתח
@@ -789,6 +796,7 @@ Smooth	חלק
 Smooth curve	עקומה חלקה
 Snap to the grid while dragging	הצמדה לרשת בזמן גרירה
 Soft contact	מגע רך
+Soft edges	קצוות רכים
 Softness	רכות
 Solid	מלא
 Solids	גופים מלאים
@@ -1010,6 +1018,7 @@ Window Menu	תפריט חלון
 Window controls	פקדי חלון
 Windowed	בחלון
 Wireframe	מסגרת חוטים
+Without sky	בלי השמיים
 Word	מילה
 Word (Smart)	מילה (חכם)
 Word Ellipsis	אליפסיס למילים

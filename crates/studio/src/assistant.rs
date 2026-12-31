@@ -8,6 +8,7 @@
 //! the game for a while to read what it printed. They never open, save or export a file, and a
 //! running game keeps nothing on disk. Each change is one step of Undo.
 
+use orbe_render3d::{Probes, When};
 use std::sync::Arc;
 
 use nodalia_assistant::{Assistant, Host, Image, Lang, ToolOutput, ToolSpec};
@@ -388,7 +389,8 @@ impl Studio {
         let clear = Color::new(0.02, 0.02, 0.025, 1.0);
         let list = orbe_render::build_draw_list_with(tree, self.assets.textures());
         let image = if view3d::is_space(tree) {
-            let scene = view3d::prepare_with(tree, self.assets.models(), &self.orbit, false);
+            let mut scene = view3d::prepare_with(tree, self.assets.models(), &self.orbit, false);
+            Probes::default().look(&mut scene, When::Now);
             let mut image =
                 orbe_render3d::render3d(&scene, width, height, clear).map_err(|e| e.to_string())?;
             let nothing = Color::new(0.0, 0.0, 0.0, 0.0);

@@ -83,6 +83,7 @@ Arbitrary	Godtycklig
 Area	Område
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-kluster
+Around	Omgivning
 Arrow	Pil
 Ask a web server from an HTTPRequest	Fråga en webbserver från en HTTPRequest
 Assertive	Bestämd
@@ -131,6 +132,7 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marginal
 Bottom to Top	Nedifrån och upp
 Bounce	Studs
+Bounced light	Studsat ljus
 Bounces	Studsar
 Boundary	Gräns
 Boundless ground	Obegränsad mark
@@ -332,6 +334,7 @@ Fit Width	Passa bredd
 Fit Width Proportional	Passa bredd proportionellt
 Fit to LineEdit	Passa till LineEdit
 Fit to Text	Passa till text
+Fits the walls	Följer väggar
 Fixed	Fast
 Fixed Top Left	Fast uppe till vänster
 Flies outwards	Flyger utåt
@@ -473,6 +476,7 @@ Light	Ljus
 Light Only	Endast ljus
 Light and Sky	Ljus och himmel
 Light from the sky	Ljus från himlen
+Light kind	Ljustyp
 Lighting	Belysning
 Limited	Begränsad
 Line	Linje
@@ -488,7 +492,9 @@ Loading banner	Laddningsbanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
 Look at what is picked	Titta på det valda
+Looks	Ser
 Looks at	Tittar på
+Looks from	Ser från
 Loop	Slinga
 Low	Låg
 Made of	Gjord av
@@ -754,6 +760,7 @@ Search nodes	Sök noder
 Secondary Diagonal Resize	Storleksändra längs sekundärdiagonalen
 Seconds since the game began	Sekunder sedan spelet startade
 See-through	Genomskinlig
+Sees up to	Ser till
 Segment	Segment
 Segments	Segment
 Select a node beside the player to key it	Välj en nod bredvid spelaren för att sätta en nyckel
@@ -789,6 +796,7 @@ Smooth	Jämn
 Smooth curve	Mjuk kurva
 Snap to the grid while dragging	Fäst vid rutnätet vid dragning
 Soft contact	Mjuk kontakt
+Soft edges	Mjuka kanter
 Softness	Mjukhet
 Solid	Fast
 Solids	Fasta ämnen
@@ -1010,6 +1018,7 @@ Window Menu	Fönstermeny
 Window controls	Fönsterkontroller
 Windowed	Fönsterläge
 Wireframe	Tråd
+Without sky	Utan himmel
 Word	Ord
 Word (Smart)	Ord (smart)
 Word Ellipsis	Ellips efter ord

@@ -83,6 +83,7 @@ Arbitrary	Arbitrario
 Area	Area
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
+Around	Dintorni
 Arrow	Freccia
 Ask a web server from an HTTPRequest	Interroga un server web da un HTTPRequest
 Assertive	Assertivo
@@ -131,6 +132,7 @@ Bottom edge	Bordo inferiore
 Bottom margin	Margine inferiore
 Bottom to Top	Dal basso verso l'alto
 Bounce	Rimbalzo
+Bounced light	Luce riflessa
 Bounces	Rimbalza
 Boundary	Confine
 Boundless ground	Terreno senza confini
@@ -332,6 +334,7 @@ Fit Width	Adatta larghezza
 Fit Width Proportional	Adatta larghezza proporzionale
 Fit to LineEdit	Adatta a LineEdit
 Fit to Text	Adatta al testo
+Fits the walls	Segue i muri
 Fixed	Fisso
 Fixed Top Left	Fisso in alto a sinistra
 Flies outwards	Vola verso l’esterno
@@ -473,6 +476,7 @@ Light	Luce
 Light Only	Solo luce
 Light and Sky	Luce e cielo
 Light from the sky	Luce dal cielo
+Light kind	Tipo di luce
 Lighting	Illuminazione
 Limited	Limitato
 Line	Linea
@@ -488,7 +492,9 @@ Loading banner	Banner di caricamento
 Local Billboard	Billboard locale
 Logarithmic	Logaritmico
 Look at what is picked	Guardare ciò che è scelto
+Looks	Guarda
 Looks at	Guarda verso
+Looks from	Guarda da
 Loop	Ciclo
 Low	Basso
 Made of	Composto di
@@ -754,6 +760,7 @@ Search nodes	Cerca nodi
 Secondary Diagonal Resize	Ridimensiona diagonale secondaria
 Seconds since the game began	Secondi dall'avvio del gioco
 See-through	Trasparente
+Sees up to	Vede fino a
 Segment	Segmento
 Segments	Segmenti
 Select a node beside the player to key it	Seleziona un nodo accanto al lettore per impostarne una chiave
@@ -789,6 +796,7 @@ Smooth	Liscio
 Smooth curve	Curva morbida
 Snap to the grid while dragging	Aggancia alla griglia durante il trascinamento
 Soft contact	Contatto morbido
+Soft edges	Bordi morbidi
 Softness	Morbidezza
 Solid	Solido
 Solids	Solidi
@@ -1010,6 +1018,7 @@ Window Menu	Menu Finestra
 Window controls	Controlli della finestra
 Windowed	In finestra
 Wireframe	Wireframe
+Without sky	Senza cielo
 Word	Parola
 Word (Smart)	Parola (intelligente)
 Word Ellipsis	Puntini di sospensione per parola

@@ -109,6 +109,11 @@ impl Play {
         self.game.tree()
     }
 
+    /// The number of the scene being played.
+    pub fn scene_number(&self) -> u64 {
+        self.game.scene_number()
+    }
+
     /// How many frames have run; the picture is redrawn whenever it changes.
     pub fn frames(&self) -> u64 {
         self.frames

@@ -103,6 +103,7 @@ fn measure(tree: &SceneTree, h: Handle<Node>) -> Option<Measure> {
         "CSGBox3D" | "GPUParticlesCollisionBox3D" | "GPUParticlesAttractorBox3D" => {
             Some(Measure::Box(size(Vec3::ONE), all))
         }
+        "ReflectionProbe" => Some(Measure::Box(size(Vec3::new(20.0, 20.0, 20.0)), all)),
         "CSGSphere3D" => Some(round(0.5, false)),
         "CSGCylinder3D" => Some(round(0.5, true)),
         "GPUParticlesCollisionSphere3D" | "GPUParticlesAttractorSphere3D" => {
@@ -170,6 +171,10 @@ pub fn grips(tree: &SceneTree, node: Handle<Node>) -> Vec<Place> {
                 plain: true,
                 ..slides(Grip::Reach("spot_range"), -Vec3::Z * reach, -Vec3::Z)
             });
+        }
+        "ReflectionProbe" => {
+            let from = vector(tree, node, "origin_offset").unwrap_or(Vec3::ZERO);
+            out.push(free(Grip::Place("origin_offset"), from));
         }
         "RayCast3D" | "ShapeCast3D" => {
             let to = vector(tree, node, "target_position").unwrap_or(-Vec3::Y);
@@ -461,6 +466,17 @@ mod tests {
         );
         drag(&mut t, n, Grip::Reach("omni_range"), &ray(6.0, 0.0), false);
         assert!((number(&t, n, "omni_range", 0.0) - 6.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn the_room_of_a_probe_and_where_it_looks_from_are_dragged() {
+        let (mut t, n) = scene("node \"N\" \"ReflectionProbe\" parent \".\"");
+        assert_eq!(grips(&t, n).len(), 7);
+        let from = Grip::Place("origin_offset");
+        drag(&mut t, n, from, &ray(1.0, 2.0), false);
+        near(t.property(n, "origin_offset"), Vec3::new(1.0, 2.0, 0.0));
+        drag(&mut t, n, Grip::Side(0, true), &ray(14.0, 0.0), true);
+        near(t.property(n, "size"), Vec3::new(24.0, 20.0, 20.0));
     }
 
     #[test]

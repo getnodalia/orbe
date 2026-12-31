@@ -83,6 +83,7 @@ Arbitrary	Arbitrar
 Area	Zonă
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
+Around	Împrejurimi
 Arrow	Săgeată
 Ask a web server from an HTTPRequest	Întreabă un server web dintr-un HTTPRequest
 Assertive	Asertiv
@@ -131,6 +132,7 @@ Bottom edge	Margine inferioară
 Bottom margin	Margine inferioară
 Bottom to Top	De jos în sus
 Bounce	Rebotare
+Bounced light	Lumină reflectată
 Bounces	Ricoșează
 Boundary	Limită
 Boundless ground	Sol infinit
@@ -332,6 +334,7 @@ Fit Width	Potrivire la lățime
 Fit Width Proportional	Potrivire la lățime proporțional
 Fit to LineEdit	Potrivire la LineEdit
 Fit to Text	Potrivire la text
+Fits the walls	După pereți
 Fixed	Fix
 Fixed Top Left	Fix sus stânga
 Flies outwards	Zboară spre exterior
@@ -473,6 +476,7 @@ Light	Lumină
 Light Only	Doar lumină
 Light and Sky	Lumină și cer
 Light from the sky	Lumină din cer
+Light kind	Tip de lumină
 Lighting	Iluminare
 Limited	Limitat
 Line	Linie
@@ -488,7 +492,9 @@ Loading banner	Banner de încărcare
 Local Billboard	Billboard local
 Logarithmic	Logaritmic
 Look at what is picked	Privește ce este ales
+Looks	Privește
 Looks at	Privește spre
+Looks from	Privește din
 Loop	Buclă
 Low	Scăzut
 Made of	Format din
@@ -754,6 +760,7 @@ Search nodes	Caută noduri
 Secondary Diagonal Resize	Redimensionare pe cealaltă diagonală
 Seconds since the game began	Secunde de la începerea jocului
 See-through	Translucid
+Sees up to	Vede până la
 Segment	Segment
 Segments	Segmente
 Select a node beside the player to key it	Selectează un nod lângă player pentru a-i pune o cheie
@@ -789,6 +796,7 @@ Smooth	Neted
 Smooth curve	Curbă netedă
 Snap to the grid while dragging	Aliniază la grilă la trage
 Soft contact	Contact fin
+Soft edges	Margini moi
 Softness	Moliciune
 Solid	Solid
 Solids	Solide
@@ -1010,6 +1018,7 @@ Window Menu	Meniul Fereastră
 Window controls	Comenzi ale ferestrei
 Windowed	În fereastră
 Wireframe	Structură de sârmă
+Without sky	Fără cer
 Word	Cuvânt
 Word (Smart)	Cuvânt (inteligent)
 Word Ellipsis	Puncte de suspensie după cuvânt

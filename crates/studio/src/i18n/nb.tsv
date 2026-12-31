@@ -83,6 +83,7 @@ Arbitrary	Vilkårlig
 Area	Område
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klynge
+Around	Omgivelser
 Arrow	Pil
 Ask a web server from an HTTPRequest	Spør en webserver fra en HTTPRequest
 Assertive	Bestemt
@@ -131,6 +132,7 @@ Bottom edge	Nedre kant
 Bottom margin	Nedre marg
 Bottom to Top	Nedenfra og opp
 Bounce	Sprett
+Bounced light	Kastet lys
 Bounces	Spretter
 Boundary	Grense
 Boundless ground	Grenseløs bakke
@@ -332,6 +334,7 @@ Fit Width	Tilpass bredde
 Fit Width Proportional	Tilpass bredde proporsjonalt
 Fit to LineEdit	Tilpass til LineEdit
 Fit to Text	Tilpass til tekst
+Fits the walls	Følger vegger
 Fixed	Fast
 Fixed Top Left	Fast øvre venstre
 Flies outwards	Flyr utover
@@ -473,6 +476,7 @@ Light	Lys
 Light Only	Kun lys
 Light and Sky	Lys og himmel
 Light from the sky	Lys fra himmelen
+Light kind	Lystype
 Lighting	Belysning
 Limited	Begrenset
 Line	Linje
@@ -488,7 +492,9 @@ Loading banner	Lastebanner
 Local Billboard	Lokal billboard
 Logarithmic	Logaritmisk
 Look at what is picked	Se på det valgte
+Looks	Ser
 Looks at	Ser på
+Looks from	Ser fra
 Loop	Løkke
 Low	Lav
 Made of	Laget av
@@ -754,6 +760,7 @@ Search nodes	Søk etter noder
 Secondary Diagonal Resize	Sekundær diagonal endring av størrelse
 Seconds since the game began	Sekunder siden spillet startet
 See-through	Gjennomsiktig
+Sees up to	Ser opptil
 Segment	Segment
 Segments	Segmenter
 Select a node beside the player to key it	Velg en node ved siden av spilleren for å sette en nøkkel på den
@@ -789,6 +796,7 @@ Smooth	Jevn
 Smooth curve	Jevn kurve
 Snap to the grid while dragging	Fest til rutenettet mens du drar
 Soft contact	Myk kontakt
+Soft edges	Myke kanter
 Softness	Mykhet
 Solid	Solid
 Solids	Solide
@@ -1010,6 +1018,7 @@ Window Menu	Vindusmeny
 Window controls	Vindureskontroller
 Windowed	I vindu
 Wireframe	Trådmodell
+Without sky	Uten himmel
 Word	Ord
 Word (Smart)	Ord (smart)
 Word Ellipsis	Ordellipse

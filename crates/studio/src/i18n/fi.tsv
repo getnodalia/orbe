@@ -83,6 +83,7 @@ Arbitrary	Mielivaltainen
 Area	Alue
 AreaLight3D Atlas	AreaLight3D-atlas
 AreaLight3D Cluster	AreaLight3D-klusteri
+Around	Ympäristö
 Arrow	Nuoli
 Ask a web server from an HTTPRequest	Kysy verkkopalvelimelta HTTPRequest-solmulla
 Assertive	Vahva
@@ -131,6 +132,7 @@ Bottom edge	Alareuna
 Bottom margin	Alareuna
 Bottom to Top	Alhaalta ylös
 Bounce	Pomppu
+Bounced light	Kimpoava valo
 Bounces	Kimpoaa
 Boundary	Raja
 Boundless ground	Rajaton maa
@@ -332,6 +334,7 @@ Fit Width	Sovita leveyteen
 Fit Width Proportional	Sovita leveyteen suhteellisesti
 Fit to LineEdit	Sovita LineEdit-kenttään
 Fit to Text	Sovita tekstiin
+Fits the walls	Seinien mukaan
 Fixed	Kiinteä
 Fixed Top Left	Kiinteä vasemmalle ylös
 Flies outwards	Lentää ulospäin
@@ -473,6 +476,7 @@ Light	Valo
 Light Only	Vain valo
 Light and Sky	Valo ja taivas
 Light from the sky	Valo taivaalta
+Light kind	Valon laji
 Lighting	Valaistus
 Limited	Rajoitettu
 Line	Viiva
@@ -488,7 +492,9 @@ Loading banner	Latausbanneri
 Local Billboard	Paikallinen billboard
 Logarithmic	Logaritminen
 Look at what is picked	Katso valittua
+Looks	Katsoo
 Looks at	Katsoo kohti
+Looks from	Katsoo kohdasta
 Loop	Silmukka
 Low	Matala
 Made of	Valmistettu materiaalista
@@ -754,6 +760,7 @@ Search nodes	Hae solmuja
 Secondary Diagonal Resize	Koon muutos sivudiagonaalia pitkin
 Seconds since the game began	Sekuntia pelin alusta
 See-through	Läpinäkyvä
+Sees up to	Näkee asti
 Segment	Jana
 Segments	Janat
 Select a node beside the player to key it	Valitse solmu soittimen vierestä ja lisää avain
@@ -789,6 +796,7 @@ Smooth	Sileä
 Smooth curve	Sulava käyrä
 Snap to the grid while dragging	Tartu ruudukkoon vedettäessä
 Soft contact	Pehmeä kosketus
+Soft edges	Pehmeät reunat
 Softness	Pehmeys
 Solid	Kiinteä
 Solids	Kiinteät kappaleet
@@ -1010,6 +1018,7 @@ Window Menu	Ikkuna-valikko
 Window controls	Ikkunan ohjaimet
 Windowed	Ikkunassa
 Wireframe	Lankamalli
+Without sky	Ilman taivasta
 Word	Sana
 Word (Smart)	Sana (älykäs)
 Word Ellipsis	Sanan katkaisu ellipsillä

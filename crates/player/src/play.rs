@@ -8,7 +8,7 @@ use orbe_gpu::Subject;
 use orbe_input::{Event, Input};
 use orbe_math::{Color, Vec2};
 use orbe_render::{build_draw_list_with, MAX_DIMENSION};
-use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit};
+use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit, Probes, When};
 use orbe_runtime::Game;
 use orbe_screen::Screen;
 use std::collections::HashMap;
@@ -57,6 +57,8 @@ struct Running {
     orbit: Orbit,
     /// What draws the game and shows it.
     screen: Screen,
+    /// What the reflection probes of the scene saw.
+    probes: Probes,
     frames: u64,
     reported: usize,
     speaker: Option<orbe_speaker::Speaker>,
@@ -96,6 +98,7 @@ impl Player {
                 content,
                 orbit,
                 screen,
+                probes: Probes::default(),
                 frames: 0,
                 reported: 0,
                 speaker: None,
@@ -308,7 +311,9 @@ impl Running {
         let camera = orbe_render::scene_camera(tree, &self.content.textures);
         let list = build_draw_list_with(tree, &self.content.textures).magnified(w, h, density);
         if is_space(tree) {
-            let scene = prepare_with(tree, &self.content.models, &self.orbit, false);
+            let mut scene = prepare_with(tree, &self.content.models, &self.orbit, false);
+            let when = When::Playing(self.game.scene_number());
+            self.probes.look(&mut scene, when);
             let subject = if list.items.is_empty() {
                 Subject::Space(&scene)
             } else {

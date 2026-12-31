@@ -83,6 +83,7 @@ Arbitrary	Arbitraire
 Area	Zone
 AreaLight3D Atlas	Atlas AreaLight3D
 AreaLight3D Cluster	Cluster AreaLight3D
+Around	Alentours
 Arrow	Flèche
 Ask a web server from an HTTPRequest	Interroger un serveur web depuis un HTTPRequest
 Assertive	Assertif
@@ -131,6 +132,7 @@ Bottom edge	Bord inférieur
 Bottom margin	Marge inférieure
 Bottom to Top	Du bas vers le haut
 Bounce	Rebond
+Bounced light	Lumière renvoyée
 Bounces	Rebondit
 Boundary	Limite
 Boundless ground	Sol infini
@@ -332,6 +334,7 @@ Fit Width	Ajuster à la largeur
 Fit Width Proportional	Ajuster à la largeur proportionnellement
 Fit to LineEdit	Ajuster à LineEdit
 Fit to Text	Ajuster au texte
+Fits the walls	Suit les murs
 Fixed	Fixe
 Fixed Top Left	Fixe en haut à gauche
 Flies outwards	Part vers l’extérieur
@@ -473,6 +476,7 @@ Light	Lumière
 Light Only	Lumière seule
 Light and Sky	Lumière et ciel
 Light from the sky	Lumière du ciel
+Light kind	Type de lumière
 Lighting	Éclairage
 Limited	Limité
 Line	Ligne
@@ -488,7 +492,9 @@ Loading banner	Bannière de chargement
 Local Billboard	Panneau local
 Logarithmic	Logarithmique
 Look at what is picked	Regarder ce qui est choisi
+Looks	Regarde
 Looks at	Regarde vers
+Looks from	Regarde depuis
 Loop	Boucle
 Low	Bas
 Made of	Constitué de
@@ -754,6 +760,7 @@ Search nodes	Rechercher des nœuds
 Secondary Diagonal Resize	Redimensionnement sur la diagonale secondaire
 Seconds since the game began	Secondes depuis le lancement du jeu
 See-through	Translucide
+Sees up to	Voit jusqu’à
 Segment	Segment
 Segments	Segments
 Select a node beside the player to key it	Sélectionnez un nœud à côté du lecteur pour y créer une clé
@@ -789,6 +796,7 @@ Smooth	Lisse
 Smooth curve	Courbe lisse
 Snap to the grid while dragging	Aimanter à la grille pendant le glissement
 Soft contact	Contact doux
+Soft edges	Bords doux
 Softness	Douceur
 Solid	Plein
 Solids	Corps pleins
@@ -1010,6 +1018,7 @@ Window Menu	Menu Fenêtre
 Window controls	Commandes de fenêtre
 Windowed	Fenêtré
 Wireframe	Fil de fer
+Without sky	Sans le ciel
 Word	Mot
 Word (Smart)	Mot (intelligent)
 Word Ellipsis	Points de suspension sur les mots

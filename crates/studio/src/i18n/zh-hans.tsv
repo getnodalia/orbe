@@ -83,6 +83,7 @@ Arbitrary	任意
 Area	区域
 AreaLight3D Atlas	AreaLight3D 图集
 AreaLight3D Cluster	AreaLight3D 簇
+Around	周围
 Arrow	箭头
 Ask a web server from an HTTPRequest	通过 HTTPRequest 请求网络服务器
 Assertive	强势
@@ -131,6 +132,7 @@ Bottom edge	底边
 Bottom margin	下边距
 Bottom to Top	从下到上
 Bounce	弹跳
+Bounced light	反弹光
 Bounces	反弹
 Boundary	边界
 Boundless ground	无限地面
@@ -332,6 +334,7 @@ Fit Width	适应宽度
 Fit Width Proportional	按比例适应宽度
 Fit to LineEdit	适应 LineEdit
 Fit to Text	适应文本
+Fits the walls	贴合墙面
 Fixed	固定
 Fixed Top Left	固定在左上角
 Flies outwards	向外飞
@@ -473,6 +476,7 @@ Light	光照
 Light Only	仅光照
 Light and Sky	光照和天空
 Light from the sky	来自天空的光
+Light kind	光的类型
 Lighting	照明
 Limited	受限
 Line	线
@@ -488,7 +492,9 @@ Loading banner	加载横幅
 Local Billboard	局部公告板
 Logarithmic	对数
 Look at what is picked	查看所选内容
+Looks	观察
 Looks at	注视
+Looks from	观察位置
 Loop	循环
 Low	低
 Made of	由…组成
@@ -754,6 +760,7 @@ Search nodes	搜索节点
 Secondary Diagonal Resize	沿副对角线调整大小
 Seconds since the game began	游戏开始后经过的秒数
 See-through	半透明
+Sees up to	可见距离
 Segment	线段
 Segments	线段
 Select a node beside the player to key it	选择播放器旁边的节点以为其设置关键帧
@@ -789,6 +796,7 @@ Smooth	平滑
 Smooth curve	平滑曲线
 Snap to the grid while dragging	拖动时对齐网格
 Soft contact	柔和接触
+Soft edges	柔和边缘
 Softness	柔软度
 Solid	实体
 Solids	实体
@@ -1010,6 +1018,7 @@ Window Menu	窗口菜单
 Window controls	窗口控件
 Windowed	窗口化
 Wireframe	线框
+Without sky	不含天空
 Word	单词
 Word (Smart)	单词（智能）
 Word Ellipsis	按单词省略

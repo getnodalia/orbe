@@ -83,6 +83,7 @@ Arbitrary	თვითნებური
 Area	არე
 AreaLight3D Atlas	AreaLight3D ატლასი
 AreaLight3D Cluster	AreaLight3D კლასტერი
+Around	გარემო
 Arrow	ისარი
 Ask a web server from an HTTPRequest	ვებსერვერისთვის მოთხოვნა HTTPRequest-იდან
 Assertive	მკაცრი
@@ -131,6 +132,7 @@ Bottom edge	ქვედა კიდე
 Bottom margin	ქვედა ველი
 Bottom to Top	ქვევიდან ზევით
 Bounce	ნახტომი
+Bounced light	არეკლილი სინათლე
 Bounces	აირეკლება
 Boundary	საზღვარი
 Boundless ground	უსასრულო მიწა
@@ -332,6 +334,7 @@ Fit Width	სიგანის მორგება
 Fit Width Proportional	სიგანის მორგება პროპორციულად
 Fit to LineEdit	LineEdit-ზე მორგება
 Fit to Text	ტექსტზე მორგება
+Fits the walls	კედლებზე მორგება
 Fixed	ფიქსირებული
 Fixed Top Left	ფიქსირებული ზედა მარცხენა
 Flies outwards	გარეთ მიფრინავს
@@ -473,6 +476,7 @@ Light	სინათლე
 Light Only	მხოლოდ სინათლე
 Light and Sky	სინათლე და ცა
 Light from the sky	სინათლე ციდან
+Light kind	სინათლის სახე
 Lighting	განათება
 Limited	შეზღუდული
 Line	ხაზი
@@ -488,7 +492,9 @@ Loading banner	ჩატვირთვის ბანერი
 Local Billboard	ლოკალური ბილბორდი
 Logarithmic	ლოგარითმული
 Look at what is picked	არჩეულის ნახვა
+Looks	უყურებს
 Looks at	შეხედავს
+Looks from	საიდან უყურებს
 Loop	ციკლი
 Low	დაბალი
 Made of	შედგება
@@ -754,6 +760,7 @@ Search nodes	კვანძების ძებნა
 Secondary Diagonal Resize	მეორადი დიაგონალის ზომის შეცვლა
 Seconds since the game began	წამები თამაშის დაწყებიდან
 See-through	გამჭვირვალე
+Sees up to	ხედავს მდე
 Segment	სეგმენტი
 Segments	სეგმენტები
 Select a node beside the player to key it	აირჩიეთ კვანძი დამკვრელის გვერდით, რომ მისთვის გასაღები დააყენოთ
@@ -789,6 +796,7 @@ Smooth	გლუვი
 Smooth curve	გლუვი მრუდი
 Snap to the grid while dragging	გადათრევისას ბადეზე მიბმა
 Soft contact	რბილი შეხება
+Soft edges	რბილი კიდეები
 Softness	სირბილე
 Solid	მყარი
 Solids	მყარი სხეულები
@@ -1010,6 +1018,7 @@ Window Menu	ფანჯრის მენიუ
 Window controls	ფანჯრის მართვის ღილაკები
 Windowed	ფანჯრიანი
 Wireframe	მავთულჩარჩო
+Without sky	ცის გარეშე
 Word	სიტყვა
 Word (Smart)	სიტყვა (ჭკვიანი)
 Word Ellipsis	სიტყვის მრავალწერტილი

@@ -83,6 +83,7 @@ Arbitrary	Beliebig
 Area	Bereich
 AreaLight3D Atlas	AreaLight3D-Atlas
 AreaLight3D Cluster	AreaLight3D-Cluster
+Around	Umgebung
 Arrow	Pfeil
 Ask a web server from an HTTPRequest	Einen Webserver über ein HTTPRequest fragen
 Assertive	Nachdrücklich
@@ -131,6 +132,7 @@ Bottom edge	Untere Kante
 Bottom margin	Unterer Rand
 Bottom to Top	Von unten nach oben
 Bounce	Abprallen
+Bounced light	Indirektes Licht
 Bounces	Prallt ab
 Boundary	Grenze
 Boundless ground	Grenzenloser Boden
@@ -332,6 +334,7 @@ Fit Width	Breite einpassen
 Fit Width Proportional	Breite proportional einpassen
 Fit to LineEdit	An LineEdit anpassen
 Fit to Text	An Text anpassen
+Fits the walls	An Wände anpassen
 Fixed	Fest
 Fixed Top Left	Fest oben links
 Flies outwards	Fliegt nach außen
@@ -473,6 +476,7 @@ Light	Licht
 Light Only	Nur Licht
 Light and Sky	Licht und Himmel
 Light from the sky	Licht vom Himmel
+Light kind	Lichtart
 Lighting	Beleuchtung
 Limited	Begrenzt
 Line	Linie
@@ -488,7 +492,9 @@ Loading banner	Ladebanner
 Local Billboard	Lokales Billboard
 Logarithmic	Logarithmisch
 Look at what is picked	Auswahl ansehen
+Looks	Blickt
 Looks at	Schaut auf
+Looks from	Blickt von
 Loop	Schleife
 Low	Niedrig
 Made of	Bestehend aus
@@ -754,6 +760,7 @@ Search nodes	Knoten suchen
 Secondary Diagonal Resize	Größenänderung entlang der Nebendiagonale
 Seconds since the game began	Sekunden seit Spielbeginn
 See-through	Durchsichtig
+Sees up to	Sieht bis
 Segment	Segment
 Segments	Segmente
 Select a node beside the player to key it	Wähle einen Knoten neben dem Player, um einen Schlüssel zu setzen
@@ -789,6 +796,7 @@ Smooth	Glatt
 Smooth curve	Glatte Kurve
 Snap to the grid while dragging	Beim Ziehen am Raster einrasten
 Soft contact	Weicher Kontakt
+Soft edges	Weiche Ränder
 Softness	Weichheit
 Solid	Massiv
 Solids	Massive Körper
@@ -1010,6 +1018,7 @@ Window Menu	Fenstermenü
 Window controls	Fenstersteuerung
 Windowed	Fenster
 Wireframe	Drahtgitter
+Without sky	Ohne Himmel
 Word	Wort
 Word (Smart)	Wort (intelligent)
 Word Ellipsis	Wort-Auslassung

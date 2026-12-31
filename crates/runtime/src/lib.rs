@@ -102,6 +102,7 @@ pub use states::{
     state_value, Ask, Change, MixSpace, State, States, Test, GIVEN, MAX_STATES, STATE, STATES,
 };
 use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use timers::Timers;
 pub use translations::Translations;
@@ -183,6 +184,8 @@ pub struct Game {
     /// How long the animations of the models last.
     clips: ModelClips,
     /// The top node of each autoload.
+    /// Tells the scene being played from any other played by this program.
+    scene_number: u64,
     globals: Vec<Handle<Node>>,
     /// What the autoloads' scripts declare for every other script.
     shared: Script,
@@ -817,6 +820,11 @@ impl Host for NodeHost<'_> {
     }
 }
 
+fn next_scene_number() -> u64 {
+    static SCENES: AtomicU64 = AtomicU64::new(1);
+    SCENES.fetch_add(1, Ordering::Relaxed)
+}
+
 impl Game {
     /// Starts a game from a scene. Every node with a string `script` property gets a script;
     /// a script that does not parse is recorded in [`Game::failures`] and skipped.
@@ -943,6 +951,7 @@ impl Game {
             shaper: None,
             net: orbe_net::Net::default(),
             links: Vec::new(),
+            scene_number: 0,
             web: web::Web::default(),
         };
         let root = game.tree.root();
@@ -967,6 +976,7 @@ impl Game {
 
     /// Starts the whole tree, the autoloads first so the scene finds them ready.
     fn start_scene(&mut self) {
+        self.scene_number = next_scene_number();
         let mut nodes: Vec<Handle<Node>> = self
             .globals
             .iter()
@@ -1088,6 +1098,7 @@ impl Game {
         self.animations = Animations::default();
         self.area_events = Vec::new();
         self.players = Vec::new();
+        self.scene_number = next_scene_number();
         self.scripts.retain_mut(|s| match moved.get(&s.node) {
             Some(new) => {
                 s.node = *new;
@@ -1162,6 +1173,11 @@ impl Game {
     /// Seconds simulated so far.
     pub fn time(&self) -> f64 {
         self.time
+    }
+
+    /// A number for the scene being played, which no other scene played by this program has.
+    pub fn scene_number(&self) -> u64 {
+        self.scene_number
     }
 
     /// What scripts printed, oldest first.

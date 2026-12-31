@@ -2428,3 +2428,26 @@ fn a_file_let_go_on_the_view_goes_in_the_scene_at_that_place_in_one_step() {
     assert_eq!(s.editor.tree().len(), before);
     let _ = std::fs::remove_dir_all(folder);
 }
+
+#[test]
+fn what_a_probe_sees_comes_into_the_view_by_itself() {
+    let (ctx, mut s) = space_studio();
+    s.apply(Action::Select(s.editor.tree().root()));
+    s.apply(Action::Add("ReflectionProbe"));
+    frame(&ctx, &mut s);
+    assert!(s.view_waits_for_probes());
+    for _ in 0..2000 {
+        if !s.view_waits_for_probes() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        frame(&ctx, &mut s);
+    }
+    assert!(!s.view_waits_for_probes());
+    // Nothing has changed since, so none looks again, and a game starts with what it saw.
+    frame(&ctx, &mut s);
+    assert!(!s.view_waits_for_probes());
+    s.apply(Action::Play);
+    frame(&ctx, &mut s);
+    assert!(!s.view_waits_for_probes());
+}

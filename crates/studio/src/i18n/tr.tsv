@@ -83,6 +83,7 @@ Arbitrary	Keyfi
 Area	Alan
 AreaLight3D Atlas	AreaLight3D Atlası
 AreaLight3D Cluster	AreaLight3D Kümesi
+Around	Çevre
 Arrow	Ok
 Ask a web server from an HTTPRequest	HTTPRequest ile bir web sunucusuna sor
 Assertive	Kararlı
@@ -131,6 +132,7 @@ Bottom edge	Alt kenar
 Bottom margin	Alt kenar boşluğu
 Bottom to Top	Alttan üste
 Bounce	Zıplama
+Bounced light	Yansıyan ışık
 Bounces	Seker
 Boundary	Sınır
 Boundless ground	Sınırsız zemin
@@ -332,6 +334,7 @@ Fit Width	Genişliğe sığdır
 Fit Width Proportional	Genişliğe oranlı sığdır
 Fit to LineEdit	LineEdit'e sığdır
 Fit to Text	Metne sığdır
+Fits the walls	Duvarlara uyar
 Fixed	Sabit
 Fixed Top Left	Sabit sol üst
 Flies outwards	Dışarı doğru uçar
@@ -473,6 +476,7 @@ Light	Işık
 Light Only	Yalnızca ışık
 Light and Sky	Işık ve gökyüzü
 Light from the sky	Gökyüzünden gelen ışık
+Light kind	Işık türü
 Lighting	Aydınlatma
 Limited	Sınırlı
 Line	Çizgi
@@ -488,7 +492,9 @@ Loading banner	Yükleme afişi
 Local Billboard	Yerel billboard
 Logarithmic	Logaritmik
 Look at what is picked	Seçilene bak
+Looks	Bakar
 Looks at	Bakıyor
+Looks from	Baktığı yer
 Loop	Döngü
 Low	Düşük
 Made of	Yapıldığı malzeme
@@ -754,6 +760,7 @@ Search nodes	Düğümleri ara
 Secondary Diagonal Resize	İkincil köşegende yeniden boyutlandırma
 Seconds since the game began	Oyun başladığından beri geçen saniye
 See-through	Yarı saydam
+Sees up to	Gördüğü uzaklık
 Segment	Parça
 Segments	Parçalar
 Select a node beside the player to key it	Anahtar koymak için oynatıcının yanındaki bir düğümü seçin
@@ -789,6 +796,7 @@ Smooth	Pürüzsüz
 Smooth curve	Yumuşak eğri
 Snap to the grid while dragging	Sürüklerken ızgaraya yapıştır
 Soft contact	Yumuşak temas
+Soft edges	Yumuşak kenar
 Softness	Yumuşaklık
 Solid	Katı
 Solids	Katılar
@@ -1010,6 +1018,7 @@ Window Menu	Pencere menüsü
 Window controls	Pencere denetimleri
 Windowed	Pencere modu
 Wireframe	Tel kafes
+Without sky	Gökyüzü olmadan
 Word	Kelime
 Word (Smart)	Kelime (Akıllı)
 Word Ellipsis	Kelime üç noktası

@@ -83,6 +83,7 @@ Arbitrary	Proizvoljan
 Area	Područje
 AreaLight3D Atlas	Atlas za AreaLight3D
 AreaLight3D Cluster	Klaster za AreaLight3D
+Around	Okolina
 Arrow	Strelica
 Ask a web server from an HTTPRequest	Pitajte web server iz HTTPRequest
 Assertive	Asertivno
@@ -131,6 +132,7 @@ Bottom edge	Donja ivica
 Bottom margin	Donja margina
 Bottom to Top	Od dolje prema gore
 Bounce	Odskok
+Bounced light	Odbijena svjetlost
 Bounces	Odbija se
 Boundary	Granica
 Boundless ground	Beskonačno tlo
@@ -332,6 +334,7 @@ Fit Width	Uklopi širinu
 Fit Width Proportional	Uklopi širinu proporcionalno
 Fit to LineEdit	Uklopi u LineEdit
 Fit to Text	Uklopi u tekst
+Fits the walls	Prati zidove
 Fixed	Fiksno
 Fixed Top Left	Fiksno gore lijevo
 Flies outwards	Leti prema van
@@ -473,6 +476,7 @@ Light	Svjetlo
 Light Only	Samo svjetlo
 Light and Sky	Svjetlo i nebo
 Light from the sky	Svjetlo s neba
+Light kind	Vrsta svjetla
 Lighting	Osvjetljenje
 Limited	Ograničeno
 Line	Linija
@@ -488,7 +492,9 @@ Loading banner	Baner učitavanja
 Local Billboard	Lokalni billboard
 Logarithmic	Logaritamsko
 Look at what is picked	Pogledaj odabrano
+Looks	Gleda
 Looks at	Gleda u
+Looks from	Gleda iz
 Loop	Petlja
 Low	Nisko
 Made of	Napravljeno od
@@ -754,6 +760,7 @@ Search nodes	Pretraži čvorove
 Secondary Diagonal Resize	Promjena veličine po sporednoj dijagonali
 Seconds since the game began	Sekundi od početka igre
 See-through	Prozirno
+Sees up to	Vidi do
 Segment	Segment
 Segments	Segmenti
 Select a node beside the player to key it	Odaberi čvor pored igrača da mu dodaš ključ
@@ -789,6 +796,7 @@ Smooth	Glatko
 Smooth curve	Glatka kriva
 Snap to the grid while dragging	Pri prevlačenju hvataj za mrežu
 Soft contact	Mekan dodir
+Soft edges	Meke ivice
 Softness	Mekoća
 Solid	Čvrsto
 Solids	Čvrsta tijela
@@ -1010,6 +1018,7 @@ Window Menu	Meni Prozor
 Window controls	Kontrole prozora
 Windowed	Prozor
 Wireframe	Žičani model
+Without sky	Bez neba
 Word	Riječ
 Word (Smart)	Riječ (pametno)
 Word Ellipsis	Elipsa za riječi

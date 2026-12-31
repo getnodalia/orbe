@@ -6,6 +6,7 @@ use crate::environment::{self, Environment};
 use crate::light::{Light, LightKind, MAX_LIGHTS};
 use crate::mesh::Mesh;
 use crate::model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin};
+use crate::probe::{self, Probe, MAX_PROBES};
 use crate::shape::{laid_out, Shape};
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
@@ -129,6 +130,9 @@ pub struct Scene3d {
     pub environment: Environment,
     /// An equirectangular picture drawn in place of the sky's colours, when it shows one.
     pub panorama: Option<Arc<Texture>>,
+    /// Where it is looked at from all around, for what shiny things show and the light that
+    /// surfaces throw at one another. They do nothing until [`crate::Probes`] has looked.
+    pub probes: Vec<Probe>,
 }
 
 impl Default for Scene3d {
@@ -140,6 +144,7 @@ impl Default for Scene3d {
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
             environment: Environment::default(),
             panorama: None,
+            probes: Vec::new(),
         }
     }
 }
@@ -1061,6 +1066,9 @@ pub fn build_scene3d_with(tree: &SceneTree, models: &Models) -> Scene3d {
                     near,
                     far,
                 });
+            }
+            probe::KIND if scene.probes.len() < MAX_PROBES => {
+                scene.probes.push(probe::read(tree, h, world));
             }
             "DirectionalLight3D" | "OmniLight3D" | "SpotLight3D"
                 if scene.lights.len() < MAX_LIGHTS =>

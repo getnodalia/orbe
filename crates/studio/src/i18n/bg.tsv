@@ -83,6 +83,7 @@ Arbitrary	Произволен
 Area	Област
 AreaLight3D Atlas	Атлас на AreaLight3D
 AreaLight3D Cluster	Клъстер на AreaLight3D
+Around	Околност
 Arrow	Стрелка
 Ask a web server from an HTTPRequest	Заявка към уеб сървър от HTTPRequest
 Assertive	Настоятелен
@@ -131,6 +132,7 @@ Bottom edge	Долен ръб
 Bottom margin	Долно поле
 Bottom to Top	Отдолу нагоре
 Bounce	Отскок
+Bounced light	Отразена светлина
 Bounces	Отскача
 Boundary	Граница
 Boundless ground	Безкрайна земя
@@ -332,6 +334,7 @@ Fit Width	Побиране по ширина
 Fit Width Proportional	Побиране по ширина пропорционално
 Fit to LineEdit	Побиране към LineEdit
 Fit to Text	Побиране към текста
+Fits the walls	По стените
 Fixed	Фиксиран
 Fixed Top Left	Фиксиран горе вляво
 Flies outwards	Лети навън
@@ -473,6 +476,7 @@ Light	Светлина
 Light Only	Само светлина
 Light and Sky	Светлина и небе
 Light from the sky	Светлина от небето
+Light kind	Вид светлина
 Lighting	Осветление
 Limited	Ограничен
 Line	Линия
@@ -488,7 +492,9 @@ Loading banner	Банер за зареждане
 Local Billboard	Локален билборд
 Logarithmic	Логаритмичен
 Look at what is picked	Поглед към избраното
+Looks	Гледа
 Looks at	Гледа към
+Looks from	Гледа от
 Loop	Цикъл
 Low	Ниско
 Made of	Направен от
@@ -754,6 +760,7 @@ Search nodes	Търси възли
 Secondary Diagonal Resize	Промяна на размера по вторичния диагонал
 Seconds since the game began	Секунди от началото на играта
 See-through	Прозрачно
+Sees up to	Вижда до
 Segment	Сегмент
 Segments	Сегменти
 Select a node beside the player to key it	Избери възел до плейъра, за да му зададеш ключ
@@ -789,6 +796,7 @@ Smooth	Гладко
 Smooth curve	Гладка крива
 Snap to the grid while dragging	Прилепване към мрежата при влачене
 Soft contact	Мек контакт
+Soft edges	Меки краища
 Softness	Мекота
 Solid	Плътен
 Solids	Плътни тела
@@ -1010,6 +1018,7 @@ Window Menu	Меню Прозорец
 Window controls	Контроли на прозореца
 Windowed	Прозорец
 Wireframe	Тел (wireframe)
+Without sky	Без небето
 Word	Дума
 Word (Smart)	Дума (умно)
 Word Ellipsis	Многоточие за думи
