@@ -161,6 +161,7 @@ Behind parent	Di belakang induk
 Behind walls	Di balik dinding
 Below	Di bawah
 Bend	Lengkungkan
+Bends light	Membias
 Bends towards	Menekuk ke
 Beside	Di samping
 Bevel	Pelengkung
@@ -261,6 +262,7 @@ Circle	Lingkaran
 Clamp to Border	Jepit ke batas
 Clamp to Edge	Jepit ke tepi
 Clear button	Tombol hapus
+Clear up to	Jernih hingga
 Click	Klik
 Clip + Draw	Potong + Gambar
 Clip Only	Potong saja
@@ -309,10 +311,12 @@ Covers colour	Menutup warna
 Create	Buat
 Create an animation to move the nodes beside this player	Buat animasi untuk memindahkan node di samping pemutar ini
 Create landscape	Buat lanskap
+Crests	Puncak
 Cross	Silang
 Cross-fade (s)	Peralihan (d)
 Cube	Kubus
 Cubic	Kubik
+Current	Arus
 Cursor	Kursor
 Curve graph	Grafik kurva
 Curves	Kurva
@@ -334,6 +338,7 @@ Dead zone	Zona mati
 Decal	Stiker
 Decal Atlas	Atlas dekal
 Decal Cluster	Kluster dekal
+Deep	Dalam
 Default	Standar
 Deferred	Tertunda
 Delete	Hapus
@@ -475,6 +480,7 @@ Floats	Mengapung
 Floor hold	Tahan di lantai
 Floor {}	Lantai {}
 Flowers	Bunga
+Foam	Buih
 Focus	Fokus
 Following	Mengikuti
 Following a path	Mengikuti jalur
@@ -582,12 +588,15 @@ Host a game that others can join	Buat game yang bisa diikuti orang lain
 Hot air	Udara panas
 How big the screen of the game is	Seberapa besar layar permainan
 How far along a path the nearest place is	Seberapa jauh di sepanjang jalur tempat terdekat berada
+How far behind this point what is drawn there is	Seberapa jauh di belakang titik ini apa yang digambar di sana
+How far from the eye it is	Seberapa jauh dari mata
 How far from zero	Seberapa jauh dari nol
 How far one is from the other	Seberapa jauh satu dari yang lain
 How far the mouse has gone	Seberapa jauh tetikus bergerak
 How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
 How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
 How high the ground of a terrain is there	Tinggi tanah medan di sana
+How high the water is there	Seberapa tinggi air di sana
 How long a path is	Panjang sebuah jalur
 How long it is	Seberapa panjang
 How loud a bus is right now	Seberapa keras bus saat ini
@@ -671,6 +680,7 @@ Keyboard focus	Fokus papan ketik
 Keyboard shortcuts	Pintasan keyboard
 Kind	Jenis
 Kinematic	Kinematik
+Lake	Danau
 Landscape	Lanskap
 Last frame	Bingkai terakhir
 Lava	Lava
@@ -701,6 +711,7 @@ Letter size	Ukuran huruf
 Level	Datar
 Lies on layers	Pada lapisan
 Lifetime	Masa hidup
+Lifts	Mengangkat
 Light	Cahaya
 Light Only	Cahaya saja
 Light and Sky	Cahaya dan langit
@@ -965,6 +976,7 @@ Points	Titik
 Points where it goes	Mengarah ke tujuannya
 Polite	Sopan
 Polygon	Poligon
+Pool	Kolam
 Position	Posisi
 Precision	Presisi
 Preferences	Preferensi
@@ -1052,6 +1064,7 @@ Right to Left	Kanan ke kiri
 Right-to-Left	Kanan ke kiri
 Ring	Cincin
 Ripples	Riak
+River	Sungai
 Rock	Batu
 Rock from	Batu mulai
 Rolling drag	Hambatan gulir
@@ -1094,6 +1107,7 @@ Screen filter	Filter layar
 Script	Skrip
 Scroll Pans	Gulir menggeser
 Scroll Zooms	Gulir memperbesar
+Sea	Laut
 Search	Cari
 Search (Ctrl+F)	Cari (Ctrl+F)
 Search nodes	Cari node
@@ -1129,6 +1143,7 @@ Shadow up to	Bayangan sampai
 Shadows	Bayangan
 Shadows Only	Bayangan saja
 Shake the gamepads, or one of them	Menggetarkan gamepad, atau salah satunya
+Shallow	Dangkal
 Shape	Bentuk
 Shape keys	Kunci bentuk
 Share of room	Bagian ruang
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Lereng hingga
 Slow at both ends	Lambat di kedua ujung
 Slowly	Lambat
+Slows	Memperlambat
 Smart	Pintar
 Smooth	Halus
 Smooth (M)	Haluskan (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Berhenti mendengarkannya
 Stop only when	Berhenti hanya jika
 Stopped at line {}	Berhenti di baris {}
 Stops the mouse	Menghentikan tetikus
+Storm	Badai
 Straight	Lurus
 Straighten	Luruskan
 Stream	Aliran
@@ -1239,6 +1256,7 @@ Surface	Permukaan
 Surface map	Peta permukaan
 Surround	Surround
 Suspension	Suspensi
+Swamp	Rawa
 Swap the docks	Tukar panel
 Swells and fades	Membesar lalu memudar
 Swing	Ayun
@@ -1473,11 +1491,13 @@ Walks	Berjalan
 Warmth (K)	Kehangatan (K)
 Watched	Dipantau
 Water	Air
+Waves	Ombak
 Way out	Jalan keluar
 Web	Web
 Web page	Halaman web
 Website	Situs web
 Weight centre	Pusat massa
+What floats	Yang mengapung
 What is done	Yang selesai
 What is drawn there without the paint, with how much of it there is	Yang digambar di sana tanpa material, beserta seberapa banyak
 What is in a cell	Isi sebuah sel

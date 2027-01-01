@@ -19,6 +19,7 @@ fn spot() -> Spot {
         origin: [3.0, 3.0, 3.0],
         pixel: [0.125, 0.25],
         screen: [0.5, 0.25],
+        away: 5.0,
         screen_size: [320.0, 200.0],
         normal: [0.0, 0.0, 1.0],
         view: [0.0, 0.6, 0.8],
@@ -331,4 +332,27 @@ fn what_is_behind_can_be_read_at_any_place_of_the_screen() {
     assert_eq!(fails("move = behind(uv)").0, 0);
     assert_eq!(fails("move = vec3(screen, 0)").0, 0);
     assert_eq!(fails("color = behind(world)").0, 2);
+}
+
+#[test]
+fn how_far_what_is_behind_is_can_be_asked() {
+    let p = paint("color = vec3(gap(screen) / 10, away / 10, 0)");
+    let far = |i: usize, [x, _]: [f32; 2]| {
+        assert_eq!(i, GAP);
+        [x * 10.0, 7.0, 7.0, 7.0]
+    };
+    let from = Spot {
+        screen: [0.4, 0.2],
+        away: 3.0,
+        ..spot()
+    };
+    let [r, g, _] = p.look(&from, &Values::of(&p), &far).color;
+    near(r, 0.4);
+    near(g, 0.3);
+    assert!(p.sees_behind() && p.measures_behind());
+    assert!(!paint("color = behind(screen)").measures_behind());
+    assert!(p.wgsl().contains("coat_gap(r"));
+    assert_eq!(fails("move = vec3(0, gap(screen), 0)").0, 0);
+    assert_eq!(fails("move = vec3(0, away, 0)").0, 0);
+    assert_eq!(fails("param a = gap(vec2(0, 0))").0, 2);
 }

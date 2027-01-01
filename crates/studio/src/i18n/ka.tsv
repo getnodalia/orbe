@@ -161,6 +161,7 @@ Behind parent	მშობლის უკან
 Behind walls	კედლების მიღმა
 Below	ქვემოთ
 Bend	მოღუნვა
+Bends light	ტეხს სინათლეს
 Bends towards	იხრება მხარეს
 Beside	გვერდით
 Bevel	ფასკუნჯი
@@ -261,6 +262,7 @@ Circle	წრე
 Clamp to Border	საზღვარზე შეზღუდვა
 Clamp to Edge	კიდეზე შეზღუდვა
 Clear button	გასუფთავების ღილაკი
+Clear up to	გამჭვირვალეა
 Click	დაწკაპუნება
 Clip + Draw	ამოჭრა + ხატვა
 Clip Only	მხოლოდ ამოჭრა
@@ -309,10 +311,12 @@ Covers colour	ფარავს ფერს
 Create	შექმნა
 Create an animation to move the nodes beside this player	შექმენით ანიმაცია ამ დამკვრელის გვერდით კვანძების გადასატანად
 Create landscape	პეიზაჟის შექმნა
+Crests	ქიმები
 Cross	ჯვარი
 Cross-fade (s)	გადასვლა (წმ)
 Cube	კუბი
 Cubic	კუბური
+Current	დინება
 Cursor	კურსორი
 Curve graph	მრუდის გრაფიკი
 Curves	მრუდები
@@ -334,6 +338,7 @@ Dead zone	მკვდარი ზონა
 Decal	სტიკერი
 Decal Atlas	დეკალების ატლასი
 Decal Cluster	დეკალების კლასტერი
+Deep	ღრმა
 Default	ნაგულისხმევი
 Deferred	გადავადებული
 Delete	წაშლა
@@ -475,6 +480,7 @@ Floats	ცურავს
 Floor hold	იატაკზე დაჭერა
 Floor {}	სართული {}
 Flowers	ყვავილები
+Foam	ქაფი
 Focus	ფოკუსი
 Following	მიყოლა
 Following a path	გზის მიყოლა
@@ -582,12 +588,15 @@ Host a game that others can join	გახსენი თამაში, რ�
 Hot air	ცხელი ჰაერი
 How big the screen of the game is	რამხელაა თამაშის ეკრანი
 How far along a path the nearest place is	ბილიკის რა მანძილზეა უახლოესი ადგილი
+How far behind this point what is drawn there is	რა მანძილზეა ამ წერტილის უკან ის, რაც იქ არის დახატული
+How far from the eye it is	რა მანძილზეა თვალიდან
 How far from zero	რამდენად შორსაა ნულიდან
 How far one is from the other	რამდენად შორსაა ერთი მეორისგან
 How far the mouse has gone	რამდენით გადაადგილდა თაგვი
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
 How far the surface goes from its place	რამდენად სცილდება ზედაპირი თავის ადგილს
 How high the ground of a terrain is there	რა სიმაღლეზეა იქ რელიეფის მიწა
+How high the water is there	რა სიმაღლეზეა იქ წყალი
 How long a path is	რა სიგრძისაა ბილიკი
 How long it is	რამდენად გრძელია
 How loud a bus is right now	რამდენად ხმამაღალია სალტე ახლა
@@ -671,6 +680,7 @@ Keyboard focus	კლავიატურის ფოკუსი
 Keyboard shortcuts	კლავიატურის მალსახმობები
 Kind	სახეობა
 Kinematic	კინემატიკური
+Lake	ტბა
 Landscape	პეიზაჟი
 Last frame	ბოლო კადრი
 Lava	ლავა
@@ -701,6 +711,7 @@ Letter size	ასოების ზომა
 Level	ჰორიზონტალური
 Lies on layers	ფენებზე
 Lifetime	სიცოცხლის ხანგრძლივობა
+Lifts	წევს
 Light	სინათლე
 Light Only	მხოლოდ სინათლე
 Light and Sky	სინათლე და ცა
@@ -965,6 +976,7 @@ Points	წერტილები
 Points where it goes	მიმართულია სვლისკენ
 Polite	თავაზიანი
 Polygon	მრავალკუთხედი
+Pool	აუზი
 Position	პოზიცია
 Precision	სიზუსტე
 Preferences	პარამეტრები
@@ -1052,6 +1064,7 @@ Right to Left	მარჯვნიდან მარცხნივ
 Right-to-Left	მარჯვნიდან მარცხნივ
 Ring	რგოლი
 Ripples	ჭავლები
+River	მდინარე
 Rock	კლდე
 Rock from	კლდე საიდან
 Rolling drag	გორვის წინაღობა
@@ -1094,6 +1107,7 @@ Screen filter	ეკრანის ფილტრი
 Script	სკრიპტი
 Scroll Pans	გადახვევა აადგილებს
 Scroll Zooms	გადახვევა ზოომავს
+Sea	ზღვა
 Search	ძებნა
 Search (Ctrl+F)	ძებნა (Ctrl+F)
 Search nodes	კვანძების ძებნა
@@ -1129,6 +1143,7 @@ Shadow up to	ჩრდილი აქამდე
 Shadows	ჩრდილები
 Shadows Only	მხოლოდ ჩრდილები
 Shake the gamepads, or one of them	აკანკალებს გეიმპადებს ან ერთ-ერთ მათგანს
+Shallow	თხელი
 Shape	ფორმა
 Shape keys	ფორმის გასაღებები
 Share of room	ადგილის წილი
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	ფერდობი მდე
 Slow at both ends	ნელი ორივე ბოლოში
 Slowly	ნელა
+Slows	ანელებს
 Smart	ჭკვიანი
 Smooth	გლუვი
 Smooth (M)	გასწორება (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	მისი მოსმენის შეწყვეტ
 Stop only when	გაჩერდეს მხოლოდ მაშინ, როცა
 Stopped at line {}	შეჩერდა {} სტრიქონზე
 Stops the mouse	აჩერებს თაგვს
+Storm	ქარიშხალი
 Straight	სწორი
 Straighten	გასწორება
 Stream	ნაკადი
@@ -1239,6 +1256,7 @@ Surface	ზედაპირი
 Surface map	ზედაპირის რუკა
 Surround	გარშემო
 Suspension	საკიდარი
+Swamp	ჭაობი
 Swap the docks	პანელების გაცვლა
 Swells and fades	იზრდება და ქრება
 Swing	ქანაობა
@@ -1473,11 +1491,13 @@ Walks	დადის
 Warmth (K)	სითბო (K)
 Watched	დაკვირვებული
 Water	წყალი
+Waves	ტალღები
 Way out	გასასვლელი
 Web	ვები
 Web page	ვებგვერდი
 Website	ვებსაიტი
 Weight centre	სიმძიმის ცენტრი
+What floats	რა ტივტივებს
 What is done	შესრულებული
 What is drawn there without the paint, with how much of it there is	რა იხატება იქ მასალის გარეშე და რამდენია
 What is in a cell	რა არის უჯრაში

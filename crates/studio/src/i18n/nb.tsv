@@ -161,6 +161,7 @@ Behind parent	Bak forelder
 Behind walls	Bak vegger
 Below	Under
 Bend	Bøy
+Bends light	Bryter lyset
 Bends towards	Bøyer mot
 Beside	Ved siden av
 Bevel	Skråkant
@@ -261,6 +262,7 @@ Circle	Sirkel
 Clamp to Border	Lås til kanten
 Clamp to Edge	Lås til kant
 Clear button	Tøm-knapp
+Clear up to	Klart til
 Click	Klikk
 Clip + Draw	Klipp + tegn
 Clip Only	Bare klipp
@@ -309,10 +311,12 @@ Covers colour	Dekker fargen
 Create	Opprett
 Create an animation to move the nodes beside this player	Lag en animasjon for å flytte nodene ved siden av denne spilleren
 Create landscape	Lag landskap
+Crests	Topper
 Cross	Kors
 Cross-fade (s)	Overtoning (s)
 Cube	Kube
 Cubic	Kubisk
+Current	Strøm
 Cursor	Peker
 Curve graph	Kurvegraf
 Curves	Kurver
@@ -334,6 +338,7 @@ Dead zone	Dødsone
 Decal	Klistremerke
 Decal Atlas	Dekal-atlas
 Decal Cluster	Dekal-klynge
+Deep	Dypt
 Default	Standard
 Deferred	Utsatt
 Delete	Slett
@@ -475,6 +480,7 @@ Floats	Flyter
 Floor hold	Hold på gulvet
 Floor {}	Etasje {}
 Flowers	Blomster
+Foam	Skum
 Focus	Fokus
 Following	Følger
 Following a path	Følger en sti
@@ -582,12 +588,15 @@ Host a game that others can join	Vær vert for et spill andre kan bli med i
 Hot air	Varm luft
 How big the screen of the game is	Hvor stor skjermen til spillet er
 How far along a path the nearest place is	Hvor langt langs en sti det nærmeste stedet er
+How far behind this point what is drawn there is	Hvor langt bak dette punktet det som er tegnet der, er
+How far from the eye it is	Hvor langt det er fra øyet
 How far from zero	Hvor langt fra null
 How far one is from the other	Hvor langt den ene er fra den andre
 How far the mouse has gone	Hvor langt musen har flyttet seg
 How far the nearest of some strewn points is, from 0 to 1	Avstanden til det nærmeste av noen spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overflaten går fra sin plass
 How high the ground of a terrain is there	Hvor høyt terrengets bakke er der
+How high the water is there	Hvor høyt vannet står der
 How long a path is	Hvor lang en sti er
 How long it is	Hvor lang den er
 How loud a bus is right now	Hvor høyt en buss lyder akkurat nå
@@ -671,6 +680,7 @@ Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastatursnarveier
 Kind	Type
 Kinematic	Kinematisk
+Lake	Innsjø
 Landscape	Liggende
 Last frame	Siste ramme
 Lava	Lava
@@ -701,6 +711,7 @@ Letter size	Bokstavstørrelse
 Level	Vannrett
 Lies on layers	På lag
 Lifetime	Levetid
+Lifts	Løfter
 Light	Lys
 Light Only	Kun lys
 Light and Sky	Lys og himmel
@@ -965,6 +976,7 @@ Points	Punkter
 Points where it goes	Peker dit den går
 Polite	Høflig
 Polygon	Polygon
+Pool	Basseng
 Position	Posisjon
 Precision	Presisjon
 Preferences	Innstillinger
@@ -1052,6 +1064,7 @@ Right to Left	Høyre til venstre
 Right-to-Left	Høyre-til-venstre
 Ring	Ring
 Ripples	Krusninger
+River	Elv
 Rock	Berg
 Rock from	Berg fra
 Rolling drag	Rullemotstand
@@ -1094,6 +1107,7 @@ Screen filter	Skjermfilter
 Script	Skript
 Scroll Pans	Rulling panorerer
 Scroll Zooms	Rulling zoomer
+Sea	Hav
 Search	Søk
 Search (Ctrl+F)	Søk (Ctrl+F)
 Search nodes	Søk etter noder
@@ -1129,6 +1143,7 @@ Shadow up to	Skygge til
 Shadows	Skygger
 Shadows Only	Bare skygger
 Shake the gamepads, or one of them	Får kontrollerne, eller én av dem, til å vibrere
+Shallow	Grunt
 Shape	Form
 Shape keys	Formnøkler
 Share of room	Andel av plassen
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Skråning til
 Slow at both ends	Langsom i begge ender
 Slowly	Sakte
+Slows	Bremser
 Smart	Smart
 Smooth	Jevn
 Smooth (M)	Jevn ut (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Slutt å lytte til den
 Stop only when	Stopp bare når
 Stopped at line {}	Stoppet på linje {}
 Stops the mouse	Stopper musen
+Storm	Storm
 Straight	Rett
 Straighten	Rett ut
 Stream	Strøm
@@ -1239,6 +1256,7 @@ Surface	Overflate
 Surface map	Overflatekart
 Surround	Surround
 Suspension	Fjæring
+Swamp	Sump
 Swap the docks	Bytt om panelene
 Swells and fades	Vokser og toner ut
 Swing	Sving
@@ -1473,11 +1491,13 @@ Walks	Går
 Warmth (K)	Varme (K)
 Watched	Overvåket
 Water	Vann
+Waves	Bølger
 Way out	Utgang
 Web	Nett
 Web page	Nettside
 Website	Nettsted
 Weight centre	Tyngdepunkt
+What floats	Det som flyter
 What is done	Det som er gjort
 What is drawn there without the paint, with how much of it there is	Det som tegnes der uten materialet, og hvor mye det er av det
 What is in a cell	Hva som er i en celle

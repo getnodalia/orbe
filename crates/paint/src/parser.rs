@@ -324,7 +324,12 @@ impl Parser {
             };
             if matches!(
                 step.op,
-                Op::Input(_) | Op::Param(_) | Op::Picture(..) | Op::Own(_) | Op::Behind(_)
+                Op::Input(_)
+                    | Op::Param(_)
+                    | Op::Picture(..)
+                    | Op::Own(_)
+                    | Op::Behind(_)
+                    | Op::Gap(_)
             ) {
                 self.at = from;
                 return self.fail(
@@ -719,6 +724,10 @@ impl Parser {
                 self.exactly(at, Kind::Numbers(2), line, name)?;
                 self.push(Op::Behind(at), THREE)?
             }
+            ("gap", &[at]) => {
+                self.exactly(at, Kind::Numbers(2), line, name)?;
+                self.push(Op::Gap(at), NUMBER)?
+            }
             ("turn", &[at, angle]) => {
                 self.exactly(at, Kind::Numbers(2), line, name)?;
                 self.exactly(angle, NUMBER, line, name)?;
@@ -923,7 +932,7 @@ impl Parser {
         for r in needed(&self.read.steps, to.into_iter()) {
             let known = match self.read.steps.get(r as usize).map(|s| s.op) {
                 Some(Op::Input(input)) => input.early(),
-                Some(Op::Own(_) | Op::Behind(_)) => false,
+                Some(Op::Own(_) | Op::Behind(_) | Op::Gap(_)) => false,
                 _ => true,
             };
             if !known {

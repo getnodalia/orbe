@@ -144,6 +144,7 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
         "ground_layer(path, place)",
         "The layer of a terrain there, from 1 to 4",
     ),
+    ("water_height(place)", "How high the water is there"),
     (
         "shape_ground(path, place, radius, metres)",
         "Raise the ground of a terrain, or dig",

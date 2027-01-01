@@ -11,9 +11,11 @@
 mod code;
 mod shape;
 mod sow;
+mod water;
 
 pub use shape::{Form, Stroke, Tool};
 pub use sow::{is_seed, seeds, sown_on, Plant, Scatter, Sown, DENSEST, SCATTER};
+pub use water::{Water, Waves, WATER, WAVES, WIDEST};
 
 use orbe_core::{Handle, Variant};
 use orbe_math::Vec3;

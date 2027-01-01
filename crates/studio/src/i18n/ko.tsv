@@ -161,6 +161,7 @@ Behind parent	부모 뒤
 Behind walls	벽 뒤
 Below	아래
 Bend	구부리기
+Bends light	빛 굴절
 Bends towards	굽히는 방향
 Beside	옆으로
 Bevel	베벨
@@ -261,6 +262,7 @@ Circle	원
 Clamp to Border	테두리에 고정
 Clamp to Edge	가장자리에 고정
 Clear button	지우기 버튼
+Clear up to	투명 거리
 Click	클릭
 Clip + Draw	자르기 + 그리기
 Clip Only	자르기만
@@ -309,10 +311,12 @@ Covers colour	색 덮기
 Create	만들기
 Create an animation to move the nodes beside this player	이 플레이어 옆의 노드를 움직이는 애니메이션 만들기
 Create landscape	지형 만들기
+Crests	물마루
 Cross	십자
 Cross-fade (s)	크로스페이드(초)
 Cube	큐브
 Cubic	3차
+Current	물살
 Cursor	커서
 Curve graph	곡선 그래프
 Curves	곡선
@@ -334,6 +338,7 @@ Dead zone	데드존
 Decal	데칼
 Decal Atlas	데칼 아틀라스
 Decal Cluster	데칼 클러스터
+Deep	깊은 곳
 Default	기본값
 Deferred	지연
 Delete	삭제
@@ -475,6 +480,7 @@ Floats	떠다님
 Floor hold	바닥에서 유지
 Floor {}	{}층
 Flowers	꽃
+Foam	거품
 Focus	포커스
 Following	따라가는 중
 Following a path	경로를 따라가기
@@ -582,12 +588,15 @@ Host a game that others can join	다른 사람이 참가할 수 있는 게임 �
 Hot air	뜨거운 공기
 How big the screen of the game is	게임 화면의 크기
 How far along a path the nearest place is	가장 가까운 위치까지 경로를 따라간 거리
+How far behind this point what is drawn there is	이 점 뒤로 그곳에 그려진 것까지의 거리
+How far from the eye it is	눈에서 떨어진 거리
 How far from zero	0에서 떨어진 거리
 How far one is from the other	둘 사이의 거리
 How far the mouse has gone	마우스가 움직인 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
 How far the surface goes from its place	표면이 제자리에서 움직이는 거리
 How high the ground of a terrain is there	그곳의 지형 높이
+How high the water is there	그곳의 수면 높이
 How long a path is	경로의 길이
 How long it is	길이
 How loud a bus is right now	지금 버스의 소리 크기
@@ -671,6 +680,7 @@ Keyboard focus	키보드 포커스
 Keyboard shortcuts	키보드 단축키
 Kind	종류
 Kinematic	키네마틱
+Lake	호수
 Landscape	가로 방향
 Last frame	마지막 프레임
 Lava	용암
@@ -701,6 +711,7 @@ Letter size	글자 크기
 Level	수평
 Lies on layers	적용 레이어
 Lifetime	수명
+Lifts	띄우기
 Light	빛
 Light Only	빛만
 Light and Sky	빛과 하늘
@@ -965,6 +976,7 @@ Points	점
 Points where it goes	이동 방향을 향함
 Polite	정중함
 Polygon	다각형
+Pool	수영장
 Position	위치
 Precision	정밀도
 Preferences	환경설정
@@ -1052,6 +1064,7 @@ Right to Left	오른쪽에서 왼쪽
 Right-to-Left	오른쪽에서 왼쪽
 Ring	고리
 Ripples	잔물결
+River	강
 Rock	바위
 Rock from	바위 시작
 Rolling drag	구름 저항
@@ -1094,6 +1107,7 @@ Screen filter	화면 필터
 Script	스크립트
 Scroll Pans	스크롤은 이동
 Scroll Zooms	스크롤은 확대/축소
+Sea	바다
 Search	검색
 Search (Ctrl+F)	검색 (Ctrl+F)
 Search nodes	노드 검색
@@ -1129,6 +1143,7 @@ Shadow up to	그림자 거리
 Shadows	그림자
 Shadows Only	그림자만
 Shake the gamepads, or one of them	게임패드 전부 또는 하나를 진동시킵니다
+Shallow	얕은 곳
 Shape	형태
 Shape keys	셰이프 키
 Share of room	공간 비율
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	경사 한도
 Slow at both ends	양 끝에서 느리게
 Slowly	천천히
+Slows	저항
 Smart	스마트
 Smooth	부드럽게
 Smooth (M)	매끄럽게 (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	듣기 중지
 Stop only when	다음일 때만 멈춤
 Stopped at line {}	{}번째 줄에서 멈춤
 Stops the mouse	마우스를 막음
+Storm	폭풍
 Straight	직선
 Straighten	펴기
 Stream	스트림
@@ -1239,6 +1256,7 @@ Surface	표면
 Surface map	표면 맵
 Surround	서라운드
 Suspension	서스펜션
+Swamp	늪
 Swap the docks	패널 좌우 바꾸기
 Swells and fades	커졌다가 사라짐
 Swing	흔들기
@@ -1473,11 +1491,13 @@ Walks	걷기
 Warmth (K)	색온도 (K)
 Watched	지켜보는 값
 Water	물
+Waves	파도
 Way out	출구
 Web	웹
 Web page	웹 페이지
 Website	웹사이트
 Weight centre	무게중심
+What floats	뜨는 것
 What is done	완료된 부분
 What is drawn there without the paint, with how much of it there is	재질 없이 그곳에 그려지는 것과 그 정도
 What is in a cell	칸에 있는 것

@@ -272,6 +272,15 @@ pub fn guides(tree: &SceneTree) -> Vec<Guide> {
                 lines: placed(&figure, world_transform(tree, h)),
                 active: true,
             }
+        } else if kind == orbe_land::WATER {
+            // All the room it takes, from its surface down.
+            let water = orbe_land::Water::of(tree, h);
+            let half = Vec3::new(water.size.x, water.depth, water.size.y) * 0.5;
+            let down = Mat4::from_translation(Vec3::new(0.0, -half.y, 0.0));
+            Looks::Lines {
+                lines: placed(&Figure::Box { half }, world_transform(tree, h) * down),
+                active: true,
+            }
         } else if kind == "Path3D" {
             Looks::Lines {
                 lines: way(tree, h),
@@ -387,6 +396,7 @@ pub fn bare(tree: &SceneTree) -> Vec<Guide> {
                             | "GridMap"
                             | "Terrain3D"
                             | "Scatter3D"
+                            | "Water3D"
                             | "Sprite3D"
                             | "AnimatedSprite3D"
                             | "Label3D"

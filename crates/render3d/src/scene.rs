@@ -16,6 +16,7 @@ use crate::scatter;
 use crate::shape::{laid_out, Shape};
 use crate::soft;
 use crate::terrain;
+use crate::water;
 use crate::words;
 use orbe_collision::space::{local_transform, vector};
 use orbe_core::{Handle, Variant};
@@ -1162,6 +1163,9 @@ pub fn node_triangles(tree: &SceneTree, h: Handle<Node>, models: &Models) -> Vec
     if tree.node(h).is_some_and(|n| n.kind() == terrain::KIND) {
         return terrain::triangles(tree, h);
     }
+    if tree.node(h).is_some_and(|n| n.kind() == orbe_land::WATER) {
+        return water::triangles(tree, h);
+    }
     if tree.node(h).is_some_and(|n| n.kind() == grid::KIND) {
         // A grid's triangles are those of the piece in every cell.
         return in_cells(tree, h, |piece, place| {
@@ -1283,6 +1287,14 @@ pub(crate) fn read(tree: &SceneTree, models: &Models) -> (Scene3d, Vec<scatter::
                 let room = MAX_OBJECTS - scene.objects.len();
                 let drawn = terrain::objects(tree, h, world, models);
                 scene.objects.extend(drawn.into_iter().take(room));
+            }
+            orbe_land::WATER if scene.objects.len() < MAX_OBJECTS => {
+                let first = scene.objects.len();
+                let drawn = water::objects(tree, h, world, layers(tree, h, "layers", 1));
+                scene.objects.extend(drawn);
+                if let Some(drawn) = scene.objects.get_mut(first..) {
+                    coat::wear(tree, h, models, drawn);
+                }
             }
             crate::skid::KIND if scene.objects.len() < MAX_OBJECTS => {
                 scene.objects.extend(crate::skid::marks(tree, h));

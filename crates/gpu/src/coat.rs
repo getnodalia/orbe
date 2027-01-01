@@ -40,7 +40,7 @@ fn coat_step(v: VertexIn, still: vec3<f32>, facing: vec3<f32>, way: vec3<f32>) -
     let off = vec3<f32>(dot(v.normal_x.xyz, way), dot(v.normal_y.xyz, way), dot(v.normal_z.xyz, way));
     let uv = v.uv + vec2<f32>(dot(v.along_u, off), dot(v.along_v, off));
     return coat_move(CoatIn(uv, v.position + off, still + way, v.model_w.xyz, facing, facing,
-        vec3<f32>(1.0), 1.0, 0.0, 1.0, vec3<f32>(0.0)));
+        vec3<f32>(1.0), 1.0, 0.0, 1.0, vec3<f32>(0.0), 0.0));
 }
 
 fn put(v: VertexIn) -> Put {
@@ -192,7 +192,7 @@ color = mix(color * c, hue(a, 1, 1), smooth(0, 1, wave)) + one(turn(uv, time)).r
 alpha = clamp(alpha * step(0.5, a) + odd)
 metallic = two(uv).b * metallic + steps
 roughness = clamp(more + kinds, 0, 1) * roughness
-glow = glow + c * fresnel(3) + vec4(p, 1).xyz * dot(view, bent) + behind(screen + uv / screen_size)
+glow = glow + c * fresnel(3) + vec4(p, 1).xyz * dot(view, bent) + behind(screen + uv / screen_size) / (1 + gap(screen) + away)
 normal = normalize(normal + bent * 0.2)
 ";
     let examples = orbe_paint::EXAMPLES.map(|(_, source)| source);

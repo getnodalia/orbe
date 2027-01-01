@@ -181,6 +181,7 @@ fn fill(tri: [Clip; 3], map: &mut DepthMap, object: &Object, time: f32, backs: b
                         still: own(|c| c.own[1]),
                         normal,
                         view: normal.normalized().unwrap_or(Vec3::Y),
+                        away: 0.0,
                     };
                     let origin = object.world.transform_point(Vec3::ZERO);
                     let under = Under {

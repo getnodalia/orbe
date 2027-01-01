@@ -161,6 +161,7 @@ Behind parent	מאחורי ההורה
 Behind walls	מאחורי קירות
 Below	מתחת
 Bend	כיפוף
+Bends light	שובר אור
 Bends towards	מתכופף אל
 Beside	לצד
 Bevel	שיפוע
@@ -261,6 +262,7 @@ Circle	מעגל
 Clamp to Border	הידוק לגבול
 Clamp to Edge	הידוק לקצה
 Clear button	כפתור ניקוי
+Clear up to	צלול עד
 Click	לחיצה
 Clip + Draw	חיתוך + ציור
 Clip Only	חיתוך בלבד
@@ -309,10 +311,12 @@ Covers colour	מכסה צבע
 Create	יצירה
 Create an animation to move the nodes beside this player	יצירת אנימציה שמזיזה את הצמתים ליד הנגן הזה
 Create landscape	יצירת נוף
+Crests	פסגות
 Cross	צלב
 Cross-fade (s)	מעבר הדרגתי (שנ׳)
 Cube	קובייה
 Cubic	מעוקב
+Current	זרם
 Cursor	סמן
 Curve graph	גרף העקומה
 Curves	עקומות
@@ -334,6 +338,7 @@ Dead zone	אזור מת
 Decal	מדבקה
 Decal Atlas	אטלס מדבקות
 Decal Cluster	אשכול מדבקות
+Deep	עמוק
 Default	ברירת מחדל
 Deferred	נדחה
 Delete	מחיקה
@@ -475,6 +480,7 @@ Floats	מספרים עשרוניים
 Floor hold	החזקה על הקרקע
 Floor {}	קומה {}
 Flowers	פרחים
+Foam	קצף
 Focus	מיקוד
 Following	עוקב
 Following a path	עוקב אחרי נתיב
@@ -582,12 +588,15 @@ Host a game that others can join	אירוח משחק שאחרים יכולים �
 Hot air	אוויר חם
 How big the screen of the game is	מה גודל המסך של המשחק
 How far along a path the nearest place is	באיזה מרחק לאורך מסלול נמצא המקום הקרוב ביותר
+How far behind this point what is drawn there is	כמה רחוק מאחורי הנקודה הזו נמצא מה שמצויר שם
+How far from the eye it is	כמה הוא רחוק מהעין
 How far from zero	המרחק מאפס
 How far one is from the other	המרחק של האחד מהשני
 How far the mouse has gone	כמה העכבר זז
 How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
 How far the surface goes from its place	כמה המשטח זז ממקומו
 How high the ground of a terrain is there	גובה הקרקע של השטח שם
+How high the water is there	כמה גבוהים המים שם
 How long a path is	מה אורך המסלול
 How long it is	האורך שלו
 How loud a bus is right now	עוצמת הערוץ כרגע
@@ -671,6 +680,7 @@ Keyboard focus	מיקוד מקלדת
 Keyboard shortcuts	קיצורי מקלדת
 Kind	סוג
 Kinematic	קינמטי
+Lake	אגם
 Landscape	לרוחב
 Last frame	פריים אחרון
 Lava	לבה
@@ -701,6 +711,7 @@ Letter size	גודל האותיות
 Level	מאוזן
 Lies on layers	על שכבות
 Lifetime	משך חיים
+Lifts	מרים
 Light	אור
 Light Only	אור בלבד
 Light and Sky	אור ושמיים
@@ -965,6 +976,7 @@ Points	נקודות
 Points where it goes	פונה לכיוון תנועתו
 Polite	מנומס
 Polygon	מצולע
+Pool	בריכה
 Position	מיקום
 Precision	דיוק
 Preferences	העדפות
@@ -1052,6 +1064,7 @@ Right to Left	מימין לשמאל
 Right-to-Left	מימין לשמאל
 Ring	טבעת
 Ripples	אדוות
+River	נהר
 Rock	סלע
 Rock from	סלע מ
 Rolling drag	התנגדות גלגול
@@ -1094,6 +1107,7 @@ Screen filter	מסנן מסך
 Script	סקריפט
 Scroll Pans	גלילה מזיזה את התצוגה
 Scroll Zooms	גלילה מגדילה
+Sea	ים
 Search	חיפוש
 Search (Ctrl+F)	חיפוש (Ctrl+F)
 Search nodes	חיפוש צמתים
@@ -1129,6 +1143,7 @@ Shadow up to	צל עד
 Shadows	צללים
 Shadows Only	צללים בלבד
 Shake the gamepads, or one of them	מרעיד את בקרי המשחק, או אחד מהם
+Shallow	רדוד
 Shape	צורה
 Shape keys	מפתחות צורה
 Share of room	חלק מהמקום
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	שיפוע עד
 Slow at both ends	איטי בשני הקצוות
 Slowly	לאט
+Slows	מאט
 Smart	חכם
 Smooth	חלק
 Smooth (M)	החלקה (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	הפסק להאזין לו
 Stop only when	עצור רק כאשר
 Stopped at line {}	נעצר בשורה {}
 Stops the mouse	עוצר את העכבר
+Storm	סערה
 Straight	ישר
 Straighten	יישור
 Stream	זרם
@@ -1239,6 +1256,7 @@ Surface	משטח
 Surface map	מפת משטח
 Surround	הקפה
 Suspension	מתלים
+Swamp	ביצה
 Swap the docks	החלפת צדדים בין הלוחות
 Swells and fades	גדל ודועך
 Swing	נדנוד
@@ -1473,11 +1491,13 @@ Walks	הולך
 Warmth (K)	חמימות (K)
 Watched	במעקב
 Water	מים
+Waves	גלים
 Way out	מוצא
 Web	אינטרנט
 Web page	דף אינטרנט
 Website	אתר אינטרנט
 Weight centre	מרכז הכובד
+What floats	מה שצף
 What is done	מה שהושלם
 What is drawn there without the paint, with how much of it there is	מה שמצויר שם בלי החומר, וכמה ממנו יש
 What is in a cell	מה יש בתא

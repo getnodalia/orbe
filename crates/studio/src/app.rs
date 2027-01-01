@@ -1516,6 +1516,7 @@ impl Studio {
                                 grips::reshaped(tree, h, shape).into_iter().collect()
                             }
                             Variant::Int(n) if key == "plant" => crate::plants::turned(tree, h, *n),
+                            Variant::Int(n) if key == "water" => crate::water::turned(tree, h, *n),
                             _ => Vec::new(),
                         };
                         values.push((h, key.as_str(), value));

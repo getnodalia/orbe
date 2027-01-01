@@ -2,7 +2,7 @@
 //! The CPU reference rasteriser.
 
 use crate::bloom::add_glow;
-use crate::coat::{is_out_of, Moves, Point, Sight, Under};
+use crate::coat::{is_out_of, Beyond, Moves, Point, Sight, Under};
 use crate::contact::{view_projection, Contact};
 use crate::decal::Ground;
 use crate::environment::{Environment, Glow, Sky, Tonemap};
@@ -268,6 +268,8 @@ pub(crate) struct Lighting {
     tonemap: Tonemap,
     /// What is drawn before the see-through things, for the paints that see it.
     behind: Option<Backdrop>,
+    /// How far what they see is, for those that ask.
+    beyond: Option<Beyond>,
 }
 
 impl Lighting {
@@ -283,6 +285,7 @@ impl Lighting {
             exposure: 1.0,
             tonemap: Tonemap::Linear,
             behind: None,
+            beyond: None,
         }
     }
 }
@@ -467,6 +470,7 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                     still: a.still * w0 + b.still * w1 + c.still * w2,
                     normal,
                     view: (eye - world).normalized().unwrap_or(normal_before),
+                    away: finite_or_zero((eye - world).length()),
                 };
                 let part = |v: f32| finite_or_zero(v).clamp(0.0, 1.0);
                 let (own, glow) = (&surface.albedo, &surface.emission);
@@ -485,6 +489,8 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                         screen: [p.0 / target.width as f32, p.1 / target.height as f32],
                         size: view.size,
                         behind: view.lighting.behind.as_ref(),
+                        beyond: (view.lighting.beyond.as_ref())
+                            .map(|beyond| (beyond, view.lens.away(depth))),
                         shown: (!material.unlit)
                             .then_some((view.lighting.exposure, view.lighting.tonemap)),
                     },
@@ -735,6 +741,7 @@ pub fn render3d(
                     exposure,
                     tonemap: scene.environment.tonemap,
                     behind: None,
+                    beyond: None,
                 },
                 camera,
                 lens,
@@ -823,16 +830,34 @@ pub fn render3d(
     if looks {
         let across = width as usize;
         let mut pixels = vec![[0.0f32; 4]; across * height as usize];
-        let jobs = pixels.chunks_mut(across * tall).enumerate().collect();
-        share(jobs, |(i, out): (usize, &mut [[f32; 4]])| {
+        let asks = |o: &Object| {
+            let coat = o.skin.coat.as_ref();
+            o.showing.seen_by(layers) && coat.is_some_and(|c| c.measures_behind())
+        };
+        let measured = scene.objects.iter().any(asks);
+        let mut away = vec![f32::INFINITY; if measured { w * h } else { 0 }];
+        let lens = eye.as_ref().map(|(view, _)| view.lens);
+        let parts = pixels.chunks_mut(across * tall);
+        // None of them when nobody asks.
+        let deep = away.chunks_mut(w * tall * s).map(Some);
+        let jobs = parts.zip(deep.chain(std::iter::repeat_with(|| None)));
+        share(jobs.enumerate().collect(), |(i, (out, away))| {
             let mut target = band(i, out.len() / across * s, background);
             paint(&eye, &mut target, true);
+            if let (Some(away), Some(lens)) = (away, lens) {
+                for (to, depth) in away.iter_mut().zip(&target.depth) {
+                    if *depth < 1.0 {
+                        *to = lens.away(*depth);
+                    }
+                }
+            }
             for (to, from) in out.iter_mut().zip(halved(&target.color, w, s)) {
                 *to = from;
             }
         });
         if let Some((view, _)) = &mut eye {
             view.lighting.behind = Some(Backdrop::new(across, height as usize, pixels));
+            view.lighting.beyond = measured.then_some(Beyond { size: (w, h), away });
         }
     }
     let row = width as usize * 4;
@@ -1929,6 +1954,7 @@ mod tests {
             exposure: 1.0,
             tonemap: Tonemap::Linear,
             behind: None,
+            beyond: None,
         };
         let eye = Vec3::new(0.0, 0.0, 2.0);
         let [r, g, b] = shade(

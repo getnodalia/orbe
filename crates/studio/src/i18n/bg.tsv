@@ -161,6 +161,7 @@ Behind parent	Зад родителя
 Behind walls	Зад стени
 Below	Отдолу
 Bend	Огъни
+Bends light	Пречупва
 Bends towards	Сгъва се към
 Beside	Встрани
 Bevel	Фасета
@@ -261,6 +262,7 @@ Circle	Кръг
 Clamp to Border	Ограничи до границата
 Clamp to Edge	Ограничи до ръба
 Clear button	Бутон за изчистване
+Clear up to	Бистра до
 Click	Щракване
 Clip + Draw	Изрязване + рисуване
 Clip Only	Само изрязване
@@ -309,10 +311,12 @@ Covers colour	Покрива цвета
 Create	Създаване
 Create an animation to move the nodes beside this player	Създай анимация, която да премества възлите до този плейър
 Create landscape	Създай пейзаж
+Crests	Гребени
 Cross	Кръст
 Cross-fade (s)	Плавен преход (с)
 Cube	Куб
 Cubic	Кубичен
+Current	Течение
 Cursor	Курсор
 Curve graph	Графика на кривата
 Curves	Криви
@@ -334,6 +338,7 @@ Dead zone	Мъртва зона
 Decal	Лепенка
 Decal Atlas	Атлас на декали
 Decal Cluster	Клъстер на декали
+Deep	Дълбоко
 Default	По подразбиране
 Deferred	Отложен
 Delete	Изтрий
@@ -475,6 +480,7 @@ Floats	Числа с плаваща запетая
 Floor hold	Задържане на пода
 Floor {}	Етаж {}
 Flowers	Цветя
+Foam	Пяна
 Focus	Фокус
 Following	Следване
 Following a path	Следване на път
@@ -582,12 +588,15 @@ Host a game that others can join	Домакинствайте игра, към �
 Hot air	Горещ въздух
 How big the screen of the game is	Колко голям е екранът на играта
 How far along a path the nearest place is	На какво разстояние по пътя е най-близкото място
+How far behind this point what is drawn there is	Колко зад тази точка е нарисуваното там
+How far from the eye it is	Колко е далеч от окото
 How far from zero	Колко е далеч от нулата
 How far one is from the other	Разстоянието между двете
 How far the mouse has gone	Колко се е преместила мишката
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
 How far the surface goes from its place	Колко се отмества повърхността от мястото си
 How high the ground of a terrain is there	Колко висока е земята на терена там
+How high the water is there	Колко високо е водата там
 How long a path is	Колко е дълъг пътят
 How long it is	Колко е дълго
 How loud a bus is right now	Колко силно звучи шината сега
@@ -671,6 +680,7 @@ Keyboard focus	Фокус на клавиатурата
 Keyboard shortcuts	Клавишни комбинации
 Kind	Вид
 Kinematic	Кинематичен
+Lake	Езеро
 Landscape	Пейзаж
 Last frame	Последен кадър
 Lava	Лава
@@ -701,6 +711,7 @@ Letter size	Размер на буквите
 Level	Равно
 Lies on layers	Върху слоеве
 Lifetime	Продължителност
+Lifts	Повдига
 Light	Светлина
 Light Only	Само светлина
 Light and Sky	Светлина и небе
@@ -965,6 +976,7 @@ Points	Точки
 Points where it goes	Сочи накъдето отива
 Polite	Учтив
 Polygon	Многоъгълник
+Pool	Басейн
 Position	Позиция
 Precision	Точност
 Preferences	Предпочитания
@@ -1052,6 +1064,7 @@ Right to Left	Отдясно наляво
 Right-to-Left	Отдясно наляво
 Ring	Пръстен
 Ripples	Вълнички
+River	Река
 Rock	Скала
 Rock from	Скала от
 Rolling drag	Съпротивление
@@ -1094,6 +1107,7 @@ Screen filter	Филтър на екрана
 Script	Скрипт
 Scroll Pans	Превъртането измества
 Scroll Zooms	Превъртането мащабира
+Sea	Море
 Search	Търсене
 Search (Ctrl+F)	Търсене (Ctrl+F)
 Search nodes	Търси възли
@@ -1129,6 +1143,7 @@ Shadow up to	Сянка до
 Shadows	Сенки
 Shadows Only	Само сенки
 Shake the gamepads, or one of them	Разтърсва геймпадите или един от тях
+Shallow	Плитко
 Shape	Форма
 Shape keys	Ключове за форма
 Share of room	Дял от мястото
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Склон до
 Slow at both ends	Бавно в двата края
 Slowly	Бавно
+Slows	Забавя
 Smart	Умно
 Smooth	Гладко
 Smooth (M)	Заглаждане (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Спри да го слушаш
 Stop only when	Спри само когато
 Stopped at line {}	Спряно на ред {}
 Stops the mouse	Спира мишката
+Storm	Буря
 Straight	Направо
 Straighten	Изправи
 Stream	Поток
@@ -1239,6 +1256,7 @@ Surface	Повърхност
 Surface map	Карта повърхност
 Surround	Заобикаляне
 Suspension	Окачване
+Swamp	Блато
 Swap the docks	Размяна на панелите
 Swells and fades	Расте и затихва
 Swing	Люлеене
@@ -1473,11 +1491,13 @@ Walks	Ходи
 Warmth (K)	Топлина (K)
 Watched	Наблюдавани
 Water	Вода
+Waves	Вълни
 Way out	Изход
 Web	Уеб
 Web page	Уеб страница
 Website	Уебсайт
 Weight centre	Център на тежестта
+What floats	Какво плава
 What is done	Готовото
 What is drawn there without the paint, with how much of it there is	Какво се рисува там без материала и колко от него има
 What is in a cell	Какво има в клетката

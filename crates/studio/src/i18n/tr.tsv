@@ -161,6 +161,7 @@ Behind parent	Üst düğümün arkasında
 Behind walls	Duvar arkası
 Below	Altında
 Bend	Bük
+Bends light	Işığı kırar
 Bends towards	Büküldüğü yön
 Beside	Yanında
 Bevel	Eğim
@@ -261,6 +262,7 @@ Circle	Daire
 Clamp to Border	Kenara sabitle
 Clamp to Edge	Kenara sabitle
 Clear button	Temizle düğmesi
+Clear up to	Berrak mesafe
 Click	Tıklama
 Clip + Draw	Kırp + çiz
 Clip Only	Yalnızca kırp
@@ -309,10 +311,12 @@ Covers colour	Rengi kaplar
 Create	Oluştur
 Create an animation to move the nodes beside this player	Bu oynatıcının yanındaki düğümleri taşıyan bir canlandırma oluştur
 Create landscape	Manzara oluştur
+Crests	Tepeler
 Cross	Çapraz
 Cross-fade (s)	Çapraz geçiş (sn)
 Cube	Küp
 Cubic	Kübik
+Current	Akıntı
 Cursor	İmleç
 Curve graph	Eğri grafiği
 Curves	Eğriler
@@ -334,6 +338,7 @@ Dead zone	Ölü bölge
 Decal	Çıkartma
 Decal Atlas	Çıkartma Atlası
 Decal Cluster	Çıkartma Kümesi
+Deep	Derin
 Default	Varsayılan
 Deferred	Ertelenmiş
 Delete	Sil
@@ -475,6 +480,7 @@ Floats	Yüzer
 Floor hold	Zeminde tut
 Floor {}	Kat {}
 Flowers	Çiçekler
+Foam	Köpük
 Focus	Odak
 Following	Takip ediyor
 Following a path	Bir yolu takip ediyor
@@ -582,12 +588,15 @@ Host a game that others can join	Başkalarının katılabileceği bir oyun aç
 Hot air	Sıcak hava
 How big the screen of the game is	Oyun ekranının ne kadar büyük olduğu
 How far along a path the nearest place is	En yakın yerin yol boyunca uzaklığı
+How far behind this point what is drawn there is	Orada çizili olanın bu noktanın ne kadar arkasında olduğu
+How far from the eye it is	Gözden ne kadar uzakta olduğu
 How far from zero	Sıfırdan ne kadar uzak
 How far one is from the other	Birinin diğerinden uzaklığı
 How far the mouse has gone	Farenin ne kadar gittiği
 How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
 How far the surface goes from its place	Yüzeyin yerinden ne kadar uzaklaştığı
 How high the ground of a terrain is there	Arazinin o noktadaki yüksekliği
+How high the water is there	Orada suyun ne kadar yüksek olduğu
 How long a path is	Bir yolun uzunluğu
 How long it is	Ne kadar uzun
 How loud a bus is right now	Bir veri yolunun şu anki ses düzeyi
@@ -671,6 +680,7 @@ Keyboard focus	Klavye odağı
 Keyboard shortcuts	Klavye kısayolları
 Kind	Tür
 Kinematic	Kinematik
+Lake	Göl
 Landscape	Yatay
 Last frame	Son kare
 Lava	Lav
@@ -701,6 +711,7 @@ Letter size	Harf boyutu
 Level	Yatay
 Lies on layers	Katmanlarda
 Lifetime	Ömür
+Lifts	Kaldırır
 Light	Işık
 Light Only	Yalnızca ışık
 Light and Sky	Işık ve gökyüzü
@@ -965,6 +976,7 @@ Points	Noktalar
 Points where it goes	Gittiği yöne bakar
 Polite	Kibar
 Polygon	Çokgen
+Pool	Havuz
 Position	Konum
 Precision	Hassasiyet
 Preferences	Tercihler
@@ -1052,6 +1064,7 @@ Right to Left	Sağdan sola
 Right-to-Left	Sağdan sola
 Ring	Halka
 Ripples	Dalgacıklar
+River	Nehir
 Rock	Kaya
 Rock from	Kaya başlangıcı
 Rolling drag	Yuvarlanma direnci
@@ -1094,6 +1107,7 @@ Screen filter	Ekran filtresi
 Script	Betik
 Scroll Pans	Kaydırma ile kaydır
 Scroll Zooms	Kaydırma ile yakınlaştır
+Sea	Deniz
 Search	Ara
 Search (Ctrl+F)	Ara (Ctrl+F)
 Search nodes	Düğümleri ara
@@ -1129,6 +1143,7 @@ Shadow up to	Gölge sınırı
 Shadows	Gölgeler
 Shadows Only	Yalnızca gölgeler
 Shake the gamepads, or one of them	Oyun kollarını veya birini titreştirir
+Shallow	Sığ
 Shape	Şekil
 Shape keys	Şekil anahtarları
 Share of room	Yer payı
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	En çok eğim
 Slow at both ends	İki uçta yavaş
 Slowly	Yavaş
+Slows	Yavaşlatır
 Smart	Akıllı
 Smooth	Pürüzsüz
 Smooth (M)	Yumuşat (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Dinlemeyi bırak
 Stop only when	Yalnızca şu durumda dur
 Stopped at line {}	{}. satırda durduruldu
 Stops the mouse	Fareyi durdurur
+Storm	Fırtına
 Straight	Düz
 Straighten	Düzleştir
 Stream	Akış
@@ -1239,6 +1256,7 @@ Surface	Yüzey
 Surface map	Yüzey haritası
 Surround	Çevre
 Suspension	Süspansiyon
+Swamp	Bataklık
 Swap the docks	Panelleri yer değiştir
 Swells and fades	Büyür ve söner
 Swing	Salınım
@@ -1473,11 +1491,13 @@ Walks	Yürür
 Warmth (K)	Sıcaklık (K)
 Watched	İzlenenler
 Water	Su
+Waves	Dalgalar
 Way out	Çıkış
 Web	Web
 Web page	Web sayfası
 Website	Web sitesi
 Weight centre	Ağırlık merkezi
+What floats	Ne yüzer
 What is done	Tamamlanan kısım
 What is drawn there without the paint, with how much of it there is	Malzeme olmadan orada çizilen ve ne kadar olduğu
 What is in a cell	Bir hücrede ne olduğu

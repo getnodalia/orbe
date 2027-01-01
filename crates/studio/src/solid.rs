@@ -163,6 +163,7 @@ pub fn sections(kind: &str) -> Vec<Section> {
             let mut specs = vec![
                 number("mass", "Mass", 1.0e6, 0.05, 1.0),
                 signed("gravity_scale", "Gravity", 0.01, 1.0),
+                number("buoyancy", "Floats", 100.0, 0.01, 1.0),
             ];
             specs.extend(surface());
             specs.extend([

@@ -24,6 +24,7 @@
 //! | `get_cell(path, cell)`, `set_cell(path, cell, piece)`, `set_cell(path, cell, piece, turns)`, `erase_cell(path, cell)` | The same for a `GridMap`, with a `vec3` for the cell and the name of a piece |
 //! | `ground_height(path, place)` | How high the ground of a `Terrain3D` is at a place of the scene, or `nil` outside it |
 //! | `ground_layer(path, place)` | The layer there is most of there, from 1 to 4, or `nil` |
+//! | `water_height(place)` | How high the waves of a `Water3D` are over or under a place of the scene, or `nil` where there is no water |
 //! | `shape_ground(path, place, radius, metres)` | Raises the ground around a place by these metres in the middle, or digs when they are less than 0 |
 //! | `paint_ground(path, place, radius, layer)` | Lays a layer of the ground over the others around a place |
 //! | `pressed(action)`, `just_pressed(action)`, `just_released(action)` | Action state |
@@ -93,6 +94,7 @@ mod touch;
 mod translations;
 mod tweens;
 mod vehicles;
+mod water;
 mod way;
 mod web;
 mod writing;
@@ -939,6 +941,10 @@ impl Host for NodeHost<'_> {
                     };
                     Some(told(self.tree, self.node, path, *place))
                 }
+                _ => bad(),
+            },
+            ("water_height", 1) => match args.first() {
+                Some(Variant::Vec3(place)) => Some(Ok(water::height(self.tree, *place, self.time))),
                 _ => bad(),
             },
             ("shape_ground" | "paint_ground", 4) => {
@@ -1854,7 +1860,10 @@ impl Game {
             Ok(())
         });
         let mut touched = Vec::new();
-        for _ in 0..self.due(dt) {
+        let steps = self.due(dt);
+        // When each step happens: the last one is as late as what is left over.
+        let end = self.time - self.carry;
+        for left in (0..steps).rev() {
             self.each_script(STEP, |node, _, vm, host| {
                 if vm.has_function("_physics_process") && !still.contains(&node) {
                     vm.call("_physics_process", &[Variant::Float(STEP)], host)?;
@@ -1865,6 +1874,8 @@ impl Game {
             if !self.paused {
                 touched.extend(self.flat.step(&mut self.tree));
                 vehicles::drive(&mut self.deep.bodies, &mut self.tree);
+                let now = end - f64::from(left) * STEP;
+                water::lift(&mut self.deep.bodies, &mut self.tree, now);
                 touched.extend(self.deep.step(&mut self.tree));
                 let (deep, shaper) = (&mut self.deep.bodies, self.shaper.as_ref());
                 self.softs.step(deep, &mut self.tree, shaper);

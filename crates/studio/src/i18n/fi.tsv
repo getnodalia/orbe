@@ -161,6 +161,7 @@ Behind parent	Isännän takana
 Behind walls	Seinien takana
 Below	Alla
 Bend	Taivuta
+Bends light	Taittaa valoa
 Bends towards	Taipuu kohti
 Beside	Sivulla
 Bevel	Viiste
@@ -261,6 +262,7 @@ Circle	Ympyrä
 Clamp to Border	Rajoita reunaan
 Clamp to Edge	Rajoita reunaan
 Clear button	Tyhjennyspainike
+Clear up to	Kirkas asti
 Click	Napsautus
 Clip + Draw	Leikkaa + piirrä
 Clip Only	Vain leikkaus
@@ -309,10 +311,12 @@ Covers colour	Peittää värin
 Create	Luo
 Create an animation to move the nodes beside this player	Luo animaatio, joka siirtää solmuja tämän soittimen vierellä
 Create landscape	Luo maisema
+Crests	Harjat
 Cross	Risti
 Cross-fade (s)	Ristihäivytys (s)
 Cube	Kuutio
 Cubic	Kuutiollinen
+Current	Virtaus
 Cursor	Osoitin
 Curve graph	Käyrän kaavio
 Curves	Käyrät
@@ -334,6 +338,7 @@ Dead zone	Kuollut alue
 Decal	Siirtokuva
 Decal Atlas	Tarra-atlas
 Decal Cluster	Tarra-klusteri
+Deep	Syvä
 Default	Oletus
 Deferred	Viivästetty
 Delete	Poista
@@ -475,6 +480,7 @@ Floats	Liukuluvut
 Floor hold	Pitäminen maassa
 Floor {}	Kerros {}
 Flowers	Kukat
+Foam	Vaahto
 Focus	Kohdistus
 Following	Seuraaminen
 Following a path	Polun seuraaminen
@@ -582,12 +588,15 @@ Host a game that others can join	Isännöi peliä, johon muut voivat liittyä
 Hot air	Kuuma ilma
 How big the screen of the game is	Kuinka suuri pelin näyttö on
 How far along a path the nearest place is	Kuinka pitkällä polulla lähin paikka on
+How far behind this point what is drawn there is	Kuinka kaukana tämän pisteen takana sinne piirretty on
+How far from the eye it is	Kuinka kaukana silmästä se on
 How far from zero	Etäisyys nollasta
 How far one is from the other	Kuinka kaukana toinen on toisesta
 How far the mouse has gone	Kuinka paljon hiiri on liikkunut
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
 How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
 How high the ground of a terrain is there	Kuinka korkealla maaston pinta on siinä
+How high the water is there	Kuinka korkealla vesi siellä on
 How long a path is	Kuinka pitkä polku on
 How long it is	Kuinka pitkä se on
 How loud a bus is right now	Kuinka kovaa väylä soi juuri nyt
@@ -671,6 +680,7 @@ Keyboard focus	Näppäimistön kohdistus
 Keyboard shortcuts	Pikanäppäimet
 Kind	Tyyppi
 Kinematic	Kinemaattinen
+Lake	Järvi
 Landscape	Vaaka
 Last frame	Viimeinen kehys
 Lava	Laava
@@ -701,6 +711,7 @@ Letter size	Kirjainkoko
 Level	Vaaka
 Lies on layers	Tasoilla
 Lifetime	Elinikä
+Lifts	Nostaa
 Light	Valo
 Light Only	Vain valo
 Light and Sky	Valo ja taivas
@@ -965,6 +976,7 @@ Points	Pisteet
 Points where it goes	Osoittaa kulkusuuntaan
 Polite	Kohtelias
 Polygon	Monikulmio
+Pool	Allas
 Position	Sijainti
 Precision	Tarkkuus
 Preferences	Asetukset
@@ -1052,6 +1064,7 @@ Right to Left	Oikealta vasemmalle
 Right-to-Left	Oikealta vasemmalle
 Ring	Rengas
 Ripples	Väreet
+River	Joki
 Rock	Kallio
 Rock from	Kalliota alkaen
 Rolling drag	Vierintävastus
@@ -1094,6 +1107,7 @@ Screen filter	Näyttösuodatin
 Script	Skripti
 Scroll Pans	Vieritys siirtää näkymää
 Scroll Zooms	Vieritys zoomaa
+Sea	Meri
 Search	Haku
 Search (Ctrl+F)	Haku (Ctrl+F)
 Search nodes	Hae solmuja
@@ -1129,6 +1143,7 @@ Shadow up to	Varjo asti
 Shadows	Varjot
 Shadows Only	Vain varjot
 Shake the gamepads, or one of them	Värisyttää ohjaimia tai yhtä niistä
+Shallow	Matala
 Shape	Muoto
 Shape keys	Muotoavaimet
 Share of room	Osuus tilasta
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Rinne enintään
 Slow at both ends	Hidas molemmissa päissä
 Slowly	Hitaasti
+Slows	Hidastaa
 Smart	Älykäs
 Smooth	Sileä
 Smooth (M)	Tasoita (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Lopeta sen kuuntelu
 Stop only when	Pysähdy vain kun
 Stopped at line {}	Pysähtyi riville {}
 Stops the mouse	Pysäyttää hiiren
+Storm	Myrsky
 Straight	Suora
 Straighten	Suorista
 Stream	Virta
@@ -1239,6 +1256,7 @@ Surface	Pinta
 Surface map	Pintakartta
 Surround	Ympäröi
 Suspension	Jousitus
+Swamp	Suo
 Swap the docks	Vaihda paneelit päittäin
 Swells and fades	Kasvaa ja häipyy
 Swing	Heilahdus
@@ -1473,11 +1491,13 @@ Walks	Kävelee
 Warmth (K)	Lämpö (K)
 Watched	Seuratut
 Water	Vesi
+Waves	Aallot
 Way out	Ulospääsy
 Web	Verkko
 Web page	Verkkosivu
 Website	Verkkosivusto
 Weight centre	Painopiste
+What floats	Mikä kelluu
 What is done	Valmis osuus
 What is drawn there without the paint, with how much of it there is	Mitä siihen piirretään ilman materiaalia ja kuinka paljon sitä on
 What is in a cell	Mitä ruudussa on

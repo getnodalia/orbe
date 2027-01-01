@@ -161,6 +161,7 @@ Behind parent	Позаду батька
 Behind walls	За стінами
 Below	Нижче
 Bend	Зігнути
+Bends light	Заломлення
 Bends towards	Згинається до
 Beside	Збоку
 Bevel	Фаска
@@ -261,6 +262,7 @@ Circle	Коло
 Clamp to Border	Прив'язати до межі
 Clamp to Edge	Прив'язати до краю
 Clear button	Кнопка очищення
+Clear up to	Прозора до
 Click	Клацання
 Clip + Draw	Обрізання + малювання
 Clip Only	Лише обрізання
@@ -309,10 +311,12 @@ Covers colour	Криє колір
 Create	Створити
 Create an animation to move the nodes beside this player	Створити анімацію, яка переміщує вузли поруч із цим програвачем
 Create landscape	Створити краєвид
+Crests	Гребені
 Cross	Хрест
 Cross-fade (s)	Плавний перехід (с)
 Cube	Куб
 Cubic	Кубічний
+Current	Течія
 Cursor	Курсор
 Curve graph	Графік кривої
 Curves	Криві
@@ -334,6 +338,7 @@ Dead zone	Мертва зона
 Decal	Наліпка
 Decal Atlas	Атлас наліпок
 Decal Cluster	Кластер наліпок
+Deep	Глибоко
 Default	Типовий
 Deferred	Відкладений
 Delete	Видалити
@@ -475,6 +480,7 @@ Floats	Плаває
 Floor hold	Утримання на землі
 Floor {}	Поверх {}
 Flowers	Квіти
+Foam	Піна
 Focus	Фокус
 Following	Слідує
 Following a path	Слідує шляхом
@@ -582,12 +588,15 @@ Host a game that others can join	Створити гру, до якої можу
 Hot air	Гаряче повітря
 How big the screen of the game is	Наскільки великий екран гри
 How far along a path the nearest place is	Як далеко вздовж шляху найближче місце
+How far behind this point what is drawn there is	Як далеко за цією точкою те, що там намальовано
+How far from the eye it is	Як далеко це від ока
 How far from zero	Відстань до нуля
 How far one is from the other	Відстань між ними
 How far the mouse has gone	Наскільки зсунулася миша
 How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
 How far the surface goes from its place	Наскільки поверхня відходить від свого місця
 How high the ground of a terrain is there	Висота землі рельєфу в цьому місці
+How high the water is there	Як високо там вода
 How long a path is	Якої довжини шлях
 How long it is	Довжина
 How loud a bus is right now	Наскільки гучна шина зараз
@@ -671,6 +680,7 @@ Keyboard focus	Фокус клавіатури
 Keyboard shortcuts	Комбінації клавіш
 Kind	Вид
 Kinematic	Кінематичний
+Lake	Озеро
 Landscape	Альбомна
 Last frame	Останній кадр
 Lava	Лава
@@ -701,6 +711,7 @@ Letter size	Розмір літер
 Level	Рівно
 Lies on layers	На шарах
 Lifetime	Час життя
+Lifts	Підіймає
 Light	Світло
 Light Only	Лише світло
 Light and Sky	Світло і небо
@@ -965,6 +976,7 @@ Points	Точки
 Points where it goes	Дивиться туди, куди летить
 Polite	Ввічливий
 Polygon	Многокутник
+Pool	Басейн
 Position	Положення
 Precision	Точність
 Preferences	Налаштування
@@ -1052,6 +1064,7 @@ Right to Left	Справа наліво
 Right-to-Left	Справа наліво
 Ring	Кільце
 Ripples	Брижі
+River	Річка
 Rock	Скеля
 Rock from	Скеля від
 Rolling drag	Опір коченню
@@ -1094,6 +1107,7 @@ Screen filter	Фільтр екрана
 Script	Скрипт
 Scroll Pans	Прокручування переміщує
 Scroll Zooms	Прокручування масштабує
+Sea	Море
 Search	Пошук
 Search (Ctrl+F)	Пошук (Ctrl+F)
 Search nodes	Пошук вузлів
@@ -1129,6 +1143,7 @@ Shadow up to	Тінь до
 Shadows	Тіні
 Shadows Only	Лише тіні
 Shake the gamepads, or one of them	Змушує вібрувати геймпади або один із них
+Shallow	Мілко
 Shape	Форма
 Shape keys	Ключі форми
 Share of room	Частка місця
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Схил до
 Slow at both ends	Повільно на обох кінцях
 Slowly	Повільно
+Slows	Сповільнює
 Smart	Розумний
 Smooth	Плавний
 Smooth (M)	Згладити (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Припинити слухати
 Stop only when	Зупиняти, лише якщо
 Stopped at line {}	Зупинено на рядку {}
 Stops the mouse	Зупиняє мишу
+Storm	Шторм
 Straight	Прямий
 Straighten	Випрямити
 Stream	Потік
@@ -1239,6 +1256,7 @@ Surface	Поверхня
 Surface map	Карта поверхні
 Surround	Оточення
 Suspension	Підвіска
+Swamp	Болото
 Swap the docks	Поміняти панелі місцями
 Swells and fades	Росте й згасає
 Swing	Гойдання
@@ -1473,11 +1491,13 @@ Walks	Ходить
 Warmth (K)	Теплота (K)
 Watched	Спостережувані
 Water	Вода
+Waves	Хвилі
 Way out	Вихід
 Web	Веб
 Web page	Вебсторінка
 Website	Вебсайт
 Weight centre	Центр мас
+What floats	Що плаває
 What is done	Готова частина
 What is drawn there without the paint, with how much of it there is	Що малюється там без матеріалу і скільки його
 What is in a cell	Що є в клітинці

@@ -7,7 +7,7 @@ use crate::Paint;
 use std::fmt::Write;
 
 /// Every function of the language and what it gives.
-pub const FUNCTIONS: [(&str, &str); 42] = [
+pub const FUNCTIONS: [(&str, &str); 43] = [
     ("abs(x)", "How far from zero"),
     ("acos(x)", "The angle that has this cosine"),
     ("asin(x)", "The angle that has this sine"),
@@ -39,6 +39,10 @@ pub const FUNCTIONS: [(&str, &str); 42] = [
     ("floor(x)", "The whole number below"),
     ("fract(x)", "What is over the whole number"),
     ("fresnel(power)", "0 seen from the front, 1 at the edges"),
+    (
+        "gap(screen)",
+        "How far behind this point what is drawn there is",
+    ),
     (
         "hue(hue, strength, brightness)",
         "A colour from its place in the rainbow",
@@ -94,7 +98,7 @@ pub const LINES: [(&str, &str); 4] = [
 ];
 
 /// Every value a paint can read, and what it is.
-pub const NAMES: [(&str, &str); 11] = [
+pub const NAMES: [(&str, &str); 12] = [
     ("uv", "The place in the pictures"),
     ("time", "Seconds"),
     ("world", "The place in the world"),
@@ -108,6 +112,7 @@ pub const NAMES: [(&str, &str); 11] = [
         "The place on the screen, from 0 to 1 from the top left",
     ),
     ("screen_size", "How many pixels the screen has"),
+    ("away", "How far from the eye it is"),
     ("pi", "Half a turn"),
 ];
 
@@ -135,6 +140,7 @@ struct CoatIn {
     metallic: f32,
     roughness: f32,
     glow: vec3<f32>,
+    away: f32,
 };
 // Set before a paint is asked: how much of uv one pixel of the surface's own picture takes.
 var<private> coat_pixel: vec2<f32> = vec2<f32>(0.0, 0.0);
@@ -206,6 +212,7 @@ fn step(steps: &[Step], step: &Step) -> String {
             Input::ScreenSize => "coat_screen_size".to_string(),
             Input::Normal => "v.normal".to_string(),
             Input::View => "v.view".to_string(),
+            Input::Away => "v.away".to_string(),
             Input::Color => "v.color".to_string(),
             Input::Alpha => "v.alpha".to_string(),
             Input::Metallic => "v.metallic".to_string(),
@@ -297,6 +304,7 @@ fn step(steps: &[Step], step: &Step) -> String {
         Op::Picture(i, a) => format!("sample(coat_picture{i}, r{a})"),
         Op::Own(a) => format!("coat_own(r{a})"),
         Op::Behind(a) => format!("coat_behind(r{a})"),
+        Op::Gap(a) => format!("coat_gap(r{a})"),
     }
 }
 

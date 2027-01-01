@@ -191,6 +191,10 @@ impl Viewport {
                 } => {
                     let mut scene = view3d::prepare_with(tree, models, orbit, free);
                     scene.time = time;
+                    // Whoever edits sees through the water.
+                    if !free {
+                        orbe_render3d::dive(tree, &mut scene);
+                    }
                     self.probes.look(&mut scene, when);
                     let list = if over { list() } else { Default::default() };
                     let what = if list.items.is_empty() {

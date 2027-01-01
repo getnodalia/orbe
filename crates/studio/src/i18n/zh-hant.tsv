@@ -161,6 +161,7 @@ Behind parent	在父節點後面
 Behind walls	隔牆
 Below	下方
 Bend	彎曲
+Bends light	折射
 Bends towards	彎曲朝向
 Beside	旁邊
 Bevel	斜角
@@ -261,6 +262,7 @@ Circle	圓形
 Clamp to Border	夾至邊界
 Clamp to Edge	夾至邊緣
 Clear button	清除按鈕
+Clear up to	清澈距離
 Click	點擊
 Clip + Draw	裁切 + 繪製
 Clip Only	僅裁切
@@ -309,10 +311,12 @@ Covers colour	覆蓋顏色
 Create	建立
 Create an animation to move the nodes beside this player	建立動畫，讓節點隨此播放器一起移動
 Create landscape	產生地貌
+Crests	浪尖
 Cross	十字
 Cross-fade (s)	交叉淡化（秒）
 Cube	立方體
 Cubic	三次方
+Current	水流
 Cursor	游標
 Curve graph	曲線圖
 Curves	曲線
@@ -334,6 +338,7 @@ Dead zone	死區
 Decal	貼花
 Decal Atlas	貼花圖集
 Decal Cluster	貼花叢集
+Deep	深處
 Default	預設
 Deferred	延遲
 Delete	刪除
@@ -475,6 +480,7 @@ Floats	浮動
 Floor hold	保持在地面上
 Floor {}	第 {} 層
 Flowers	花
+Foam	泡沫
 Focus	焦點
 Following	跟隨
 Following a path	沿路徑跟隨
@@ -582,12 +588,15 @@ Host a game that others can join	建立可供他人加入的遊戲
 Hot air	熱氣
 How big the screen of the game is	遊戲螢幕有多大
 How far along a path the nearest place is	最近位置沿路徑有多遠
+How far behind this point what is drawn there is	那裡所畫之物在此點後方多遠
+How far from the eye it is	離眼睛有多遠
 How far from zero	離零有多遠
 How far one is from the other	兩者之間的距離
 How far the mouse has gone	滑鼠移動了多遠
 How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
 How far the surface goes from its place	表面離開原位的距離
 How high the ground of a terrain is there	地形在該處的高度
+How high the water is there	那裡的水面有多高
 How long a path is	路徑有多長
 How long it is	長度
 How loud a bus is right now	匯流排此刻的響度
@@ -671,6 +680,7 @@ Keyboard focus	鍵盤焦點
 Keyboard shortcuts	鍵盤快速鍵
 Kind	類型
 Kinematic	運動學
+Lake	湖泊
 Landscape	橫向
 Last frame	最後一個影格
 Lava	熔岩
@@ -701,6 +711,7 @@ Letter size	字級
 Level	水平
 Lies on layers	作用圖層
 Lifetime	生命週期
+Lifts	浮力
 Light	光源
 Light Only	僅光源
 Light and Sky	光源與天空
@@ -965,6 +976,7 @@ Points	點
 Points where it goes	朝向移動方向
 Polite	禮貌
 Polygon	多邊形
+Pool	泳池
 Position	位置
 Precision	精度
 Preferences	偏好設定
@@ -1052,6 +1064,7 @@ Right to Left	由右至左
 Right-to-Left	由右至左
 Ring	環
 Ripples	漣漪
+River	河流
 Rock	岩石
 Rock from	岩石起點
 Rolling drag	滾動阻力
@@ -1094,6 +1107,7 @@ Screen filter	螢幕濾鏡
 Script	腳本
 Scroll Pans	捲動平移
 Scroll Zooms	捲動縮放
+Sea	大海
 Search	搜尋
 Search (Ctrl+F)	搜尋 (Ctrl+F)
 Search nodes	搜尋節點
@@ -1129,6 +1143,7 @@ Shadow up to	陰影距離
 Shadows	陰影
 Shadows Only	僅陰影
 Shake the gamepads, or one of them	讓所有手把或其中一個震動
+Shallow	淺處
 Shape	形狀
 Shape keys	形狀鍵
 Share of room	空間份額
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	坡度上限
 Slow at both ends	兩端緩和
 Slowly	慢
+Slows	阻力
 Smart	智慧
 Smooth	平滑
 Smooth (M)	平滑 (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	停止監聽
 Stop only when	僅在此時停止
 Stopped at line {}	停在第 {} 行
 Stops the mouse	擋住滑鼠
+Storm	風暴
 Straight	直線
 Straighten	拉直
 Stream	串流
@@ -1239,6 +1256,7 @@ Surface	表面
 Surface map	表面貼圖
 Surround	環境
 Suspension	懸吊
+Swamp	沼澤
 Swap the docks	交換兩側面板
 Swells and fades	變大後淡出
 Swing	擺動
@@ -1473,11 +1491,13 @@ Walks	行走
 Warmth (K)	色溫 (K)
 Watched	監看
 Water	水
+Waves	波浪
 Way out	出口
 Web	網頁
 Web page	網頁
 Website	網站
 Weight centre	重心
+What floats	什麼會浮
 What is done	已完成部分
 What is drawn there without the paint, with how much of it there is	不帶材質時此處所繪的內容及其多少
 What is in a cell	儲存格中的內容

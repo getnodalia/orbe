@@ -161,6 +161,7 @@ Behind parent	خلف الأصل
 Behind walls	خلف الجدران
 Below	أسفل
 Bend	ثني
+Bends light	يكسر الضوء
 Bends towards	ينثني نحو
 Beside	إلى الجانب
 Bevel	شطب
@@ -261,6 +262,7 @@ Circle	دائرة
 Clamp to Border	تثبيت عند الحد
 Clamp to Edge	تثبيت عند الحافة
 Clear button	زر المسح
+Clear up to	صافٍ حتى
 Click	نقرة
 Clip + Draw	قص + رسم
 Clip Only	قص فقط
@@ -309,10 +311,12 @@ Covers colour	يغطي اللون
 Create	إنشاء
 Create an animation to move the nodes beside this player	أنشئ حركة لتحريك العقد بجانب هذا المشغّل
 Create landscape	إنشاء منظر طبيعي
+Crests	القمم
 Cross	صليب
 Cross-fade (s)	مزج متدرج (ث)
 Cube	مكعب
 Cubic	تكعيبي
+Current	التيار
 Cursor	المؤشر
 Curve graph	رسم المنحنى
 Curves	المنحنيات
@@ -334,6 +338,7 @@ Dead zone	المنطقة الميتة
 Decal	ملصق
 Decal Atlas	أطلس الملصقات
 Decal Cluster	عنقود الملصقات
+Deep	عميق
 Default	افتراضي
 Deferred	مؤجَّل
 Delete	حذف
@@ -475,6 +480,7 @@ Floats	أعداد عشرية
 Floor hold	تثبيت على الأرض
 Floor {}	الطابق {}
 Flowers	زهور
+Foam	الرغوة
 Focus	التركيز
 Following	متابعة
 Following a path	متابعة مسار
@@ -582,12 +588,15 @@ Host a game that others can join	استضف لعبة يمكن للآخرين ا�
 Hot air	هواء ساخن
 How big the screen of the game is	حجم شاشة اللعبة
 How far along a path the nearest place is	المسافة على المسار إلى أقرب موضع
+How far behind this point what is drawn there is	كم يبعد خلف هذه النقطة ما هو مرسوم هناك
+How far from the eye it is	كم يبعد عن العين
 How far from zero	البعد عن الصفر
 How far one is from the other	بعد أحدهما عن الآخر
 How far the mouse has gone	المسافة التي تحركها الفأرة
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
 How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
 How high the ground of a terrain is there	ارتفاع أرض التضاريس هناك
+How high the water is there	ارتفاع الماء هناك
 How long a path is	طول المسار
 How long it is	طوله
 How loud a bus is right now	شدة صوت الناقل الآن
@@ -671,6 +680,7 @@ Keyboard focus	تركيز لوحة المفاتيح
 Keyboard shortcuts	اختصارات لوحة المفاتيح
 Kind	النوع
 Kinematic	حركي
+Lake	بحيرة
 Landscape	أفقي
 Last frame	الإطار الأخير
 Lava	حمم
@@ -701,6 +711,7 @@ Letter size	حجم الخط
 Level	مستوٍ
 Lies on layers	على الطبقات
 Lifetime	مدة الحياة
+Lifts	يرفع
 Light	ضوء
 Light Only	الضوء فقط
 Light and Sky	الضوء والسماء
@@ -965,6 +976,7 @@ Points	نقاط
 Points where it goes	تتجه حيث تذهب
 Polite	مهذّب
 Polygon	مضلع
+Pool	مسبح
 Position	الموضع
 Precision	الدقة
 Preferences	التفضيلات
@@ -1052,6 +1064,7 @@ Right to Left	من اليمين إلى اليسار
 Right-to-Left	من اليمين إلى اليسار
 Ring	حلقة
 Ripples	تموّجات
+River	نهر
 Rock	صخر
 Rock from	صخر من
 Rolling drag	مقاومة التدحرج
@@ -1094,6 +1107,7 @@ Screen filter	مرشّح الشاشة
 Script	السكربت
 Scroll Pans	التمرير يحرّك العرض
 Scroll Zooms	التمرير يكبّر
+Sea	بحر
 Search	بحث
 Search (Ctrl+F)	بحث (Ctrl+F)
 Search nodes	بحث في العقد
@@ -1129,6 +1143,7 @@ Shadow up to	الظل حتى
 Shadows	الظلال
 Shadows Only	الظلال فقط
 Shake the gamepads, or one of them	يهزّ أذرع التحكم أو واحدة منها
+Shallow	ضحل
 Shape	الشكل
 Shape keys	مفاتيح الشكل
 Share of room	حصة المساحة
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	أقصى انحدار
 Slow at both ends	بطيء في الطرفين
 Slowly	ببطء
+Slows	يبطئ
 Smart	ذكي
 Smooth	ناعم
 Smooth (M)	نعّم (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	إيقاف الاستماع إليها
 Stop only when	توقَّف فقط عندما
 Stopped at line {}	توقف عند السطر {}
 Stops the mouse	يوقف الفأرة
+Storm	عاصفة
 Straight	مستقيم
 Straighten	تقويم
 Stream	تيار
@@ -1239,6 +1256,7 @@ Surface	السطح
 Surface map	خريطة السطح
 Surround	محيط
 Suspension	نظام التعليق
+Swamp	مستنقع
 Swap the docks	تبديل اللوحتين
 Swells and fades	ينمو ثم يتلاشى
 Swing	تأرجح
@@ -1473,11 +1491,13 @@ Walks	يمشي
 Warmth (K)	الدفء (K)
 Watched	تحت المراقبة
 Water	ماء
+Waves	أمواج
 Way out	المخرج
 Web	الويب
 Web page	صفحة ويب
 Website	موقع إلكتروني
 Weight centre	مركز الثقل
+What floats	ما يطفو
 What is done	ما اكتمل
 What is drawn there without the paint, with how much of it there is	ما يُرسم هناك من دون المادة، مع مقدار ما يوجد منه
 What is in a cell	ما يوجد في الخلية

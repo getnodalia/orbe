@@ -161,6 +161,7 @@ Behind parent	Hinter Elternteil
 Behind walls	Hinter Wänden
 Below	Darunter
 Bend	Biegen
+Bends light	Lichtbrechung
 Bends towards	Beugt sich zu
 Beside	Daneben
 Bevel	Fase
@@ -261,6 +262,7 @@ Circle	Kreis
 Clamp to Border	Auf Rand begrenzen
 Clamp to Edge	Auf Kante begrenzen
 Clear button	Löschknopf
+Clear up to	Klar bis
 Click	Klick
 Clip + Draw	Ausschneiden + Zeichnen
 Clip Only	Nur ausschneiden
@@ -309,10 +311,12 @@ Covers colour	Deckt Farbe
 Create	Erstellen
 Create an animation to move the nodes beside this player	Erstelle eine Animation, die die Knoten neben diesem Player bewegt
 Create landscape	Landschaft erzeugen
+Crests	Kämme
 Cross	Kreuz
 Cross-fade (s)	Überblenden (s)
 Cube	Würfel
 Cubic	Kubisch
+Current	Strömung
 Cursor	Zeiger
 Curve graph	Kurvendiagramm
 Curves	Kurven
@@ -334,6 +338,7 @@ Dead zone	Totzone
 Decal	Aufkleber
 Decal Atlas	Decal-Atlas
 Decal Cluster	Decal-Cluster
+Deep	Tief
 Default	Standard
 Deferred	Verzögert
 Delete	Löschen
@@ -475,6 +480,7 @@ Floats	Gleitkommazahlen
 Floor hold	Am Boden halten
 Floor {}	Etage {}
 Flowers	Blumen
+Foam	Schaum
 Focus	Fokus
 Following	Folgen
 Following a path	Einem Pfad folgen
@@ -582,12 +588,15 @@ Host a game that others can join	Ein Spiel eröffnen, dem andere beitreten könn
 Hot air	Heiße Luft
 How big the screen of the game is	Wie groß der Bildschirm des Spiels ist
 How far along a path the nearest place is	Wie weit auf einem Pfad der nächste Ort liegt
+How far behind this point what is drawn there is	Wie weit hinter diesem Punkt liegt, was dort gezeichnet ist
+How far from the eye it is	Wie weit es vom Auge entfernt ist
 How far from zero	Der Abstand von null
 How far one is from the other	Der Abstand zwischen beiden
 How far the mouse has gone	Wie weit sich die Maus bewegt hat
 How far the nearest of some strewn points is, from 0 to 1	Der Abstand zum nächsten von verstreuten Punkten, von 0 bis 1
 How far the surface goes from its place	Wie weit die Oberfläche sich von ihrer Stelle entfernt
 How high the ground of a terrain is there	Wie hoch der Boden eines Geländes dort ist
+How high the water is there	Wie hoch das Wasser dort steht
 How long a path is	Wie lang ein Pfad ist
 How long it is	Wie lang es ist
 How loud a bus is right now	Wie laut ein Bus gerade ist
@@ -671,6 +680,7 @@ Keyboard focus	Tastaturfokus
 Keyboard shortcuts	Tastenkürzel
 Kind	Art
 Kinematic	Kinematisch
+Lake	See
 Landscape	Querformat
 Last frame	Letztes Bild
 Lava	Lava
@@ -701,6 +711,7 @@ Letter size	Schriftgröße
 Level	Waagerecht
 Lies on layers	Auf Ebenen
 Lifetime	Lebensdauer
+Lifts	Hebt
 Light	Licht
 Light Only	Nur Licht
 Light and Sky	Licht und Himmel
@@ -965,6 +976,7 @@ Points	Punkte
 Points where it goes	Zeigt in Flugrichtung
 Polite	Höflich
 Polygon	Polygon
+Pool	Becken
 Position	Position
 Precision	Genauigkeit
 Preferences	Einstellungen
@@ -1052,6 +1064,7 @@ Right to Left	Von rechts nach links
 Right-to-Left	Von rechts nach links
 Ring	Ring
 Ripples	Kräuselung
+River	Fluss
 Rock	Fels
 Rock from	Fels ab
 Rolling drag	Rollwiderstand
@@ -1094,6 +1107,7 @@ Screen filter	Bildschirmfilter
 Script	Skript
 Scroll Pans	Scrollen verschiebt
 Scroll Zooms	Scrollen zoomt
+Sea	Meer
 Search	Suchen
 Search (Ctrl+F)	Suchen (Ctrl+F)
 Search nodes	Knoten suchen
@@ -1129,6 +1143,7 @@ Shadow up to	Schatten bis
 Shadows	Schatten
 Shadows Only	Nur Schatten
 Shake the gamepads, or one of them	Lässt die Gamepads oder eines davon vibrieren
+Shallow	Flach
 Shape	Form
 Shape keys	Formschlüssel
 Share of room	Anteil am Platz
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Hang bis
 Slow at both ends	Langsam an beiden Enden
 Slowly	Langsam
+Slows	Bremst
 Smart	Intelligent
 Smooth	Glatt
 Smooth (M)	Glätten (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Nicht mehr darauf hören
 Stop only when	Nur anhalten, wenn
 Stopped at line {}	Angehalten bei Zeile {}
 Stops the mouse	Hält die Maus auf
+Storm	Sturm
 Straight	Gerade
 Straighten	Begradigen
 Stream	Strom
@@ -1239,6 +1256,7 @@ Surface	Oberfläche
 Surface map	Oberflächenkarte
 Surround	Umgeben
 Suspension	Federung
+Swamp	Sumpf
 Swap the docks	Bereiche tauschen
 Swells and fades	Wächst und verblasst
 Swing	Schwung
@@ -1473,11 +1491,13 @@ Walks	Geht
 Warmth (K)	Farbtemp. (K)
 Watched	Beobachtet
 Water	Wasser
+Waves	Wellen
 Way out	Ausweg
 Web	Web
 Web page	Webseite
 Website	Webseite
 Weight centre	Schwerpunkt
+What floats	Was schwimmt
 What is done	Erledigter Teil
 What is drawn there without the paint, with how much of it there is	Was dort ohne das Material gezeichnet wird und wie viel davon da ist
 What is in a cell	Was in einer Zelle ist

@@ -35,7 +35,7 @@ mod steps;
 pub use card::{FUNCTIONS, GROUP, LINES, NAMES};
 pub use flat::in_pixels;
 pub use messages::MESSAGES;
-pub use run::{Look, Spot, Values, BEHIND, OWN};
+pub use run::{Look, Spot, Values, BEHIND, GAP, NOTHING_BEHIND, OWN};
 pub use steps::{Output, Param, ParamKind, Picture};
 
 use std::fmt;
@@ -159,13 +159,22 @@ impl Paint {
         self.looking
             .iter()
             .filter_map(|r| self.steps.get(*r as usize))
-            .any(|s| matches!(s.op, steps::Op::Behind(_)))
+            .any(|s| matches!(s.op, steps::Op::Behind(_) | steps::Op::Gap(_)))
+    }
+
+    /// Whether it asks how far what is behind it is.
+    pub fn measures_behind(&self) -> bool {
+        self.looking
+            .iter()
+            .filter_map(|r| self.steps.get(*r as usize))
+            .any(|s| matches!(s.op, steps::Op::Gap(_)))
     }
 
     /// Its functions for the graphics card: `coat_move`, `coat_alpha` and `coat_look`, each from
     /// a `CoatIn`. They use what the shader around them has: the
-    /// `sample` of a picture, `coat_own`, what is drawn at a place without the paint, and
-    /// `coat_behind`, the light behind a place of the screen.
+    /// `sample` of a picture and its `sample_seen`, as fine as it is seen; `coat_own`, what is
+    /// drawn at a place without the paint; and `coat_behind` and `coat_gap`, the light behind a
+    /// place of the screen and how far it is.
     pub fn wgsl(&self) -> &str {
         &self.wgsl
     }

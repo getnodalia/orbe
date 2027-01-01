@@ -58,6 +58,7 @@ mod together;
 mod vehicle;
 mod view3d;
 mod viewport;
+mod water;
 
 use std::process::ExitCode;
 

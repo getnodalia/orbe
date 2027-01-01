@@ -564,6 +564,7 @@ pub(crate) fn takes_paint(kind: &str) -> bool {
             | "GridMap"
             | "Terrain3D"
             | "Scatter3D"
+            | "Water3D"
             | "MeshInstance3D"
             | "SoftBody3D"
             | "Sprite3D"
@@ -1303,6 +1304,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }
         "Terrain3D" => out.extend(terrain_sections()),
         orbe_land::SCATTER => out.extend(crate::plants::sections()),
+        orbe_land::WATER => out.extend(crate::water::sections()),
         "MeshInstance3D" => {
             let mut mesh = mesh_3d();
             mesh.specs.push(spec(
@@ -2658,6 +2660,7 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         // The cells of a grid are painted in the view.
         ("GridMap", "cells") => false,
         (orbe_land::SCATTER, _) => crate::plants::relevant(key, tree, h),
+        (orbe_land::WATER, _) => crate::water::relevant(key, tree, h),
         // The ground is shaped in the view.
         ("Terrain3D", "land") => false,
         ("MeshInstance3D", "model_animation" | "model_over" | "shape_weights" | LENDERS) => {

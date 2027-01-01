@@ -161,6 +161,7 @@ Behind parent	A szülő mögött
 Behind walls	Falak mögött
 Below	Alatta
 Bend	Hajlítás
+Bends light	Fénytörés
 Bends towards	Erre hajlik
 Beside	Mellette
 Bevel	Letörés
@@ -261,6 +262,7 @@ Circle	Kör
 Clamp to Border	Szorítás a szegélyre
 Clamp to Edge	Szorítás a szélre
 Clear button	Törlés gomb
+Clear up to	Tiszta eddig
 Click	Kattintás
 Clip + Draw	Vágás + rajzolás
 Clip Only	Csak vágás
@@ -309,10 +311,12 @@ Covers colour	Fedi a színt
 Create	Létrehozás
 Create an animation to move the nodes beside this player	Animáció létrehozása, amely a csomópontokat a lejátszó mellé mozgatja
 Create landscape	Táj létrehozása
+Crests	Tarajok
 Cross	Kereszt
 Cross-fade (s)	Átúsztatás (mp)
 Cube	Kocka
 Cubic	Köbös
+Current	Áramlat
 Cursor	Mutató
 Curve graph	Görbe grafikonja
 Curves	Görbék
@@ -334,6 +338,7 @@ Dead zone	Holt zóna
 Decal	Matrica
 Decal Atlas	Matricaatlasz
 Decal Cluster	Matricaklaszter
+Deep	Mély
 Default	Alapértelmezett
 Deferred	Késleltetett
 Delete	Törlés
@@ -475,6 +480,7 @@ Floats	Lebegőpontos számok
 Floor hold	Földön tartás
 Floor {}	{}. szint
 Flowers	Virágok
+Foam	Hab
 Focus	Fókusz
 Following	Követés
 Following a path	Útvonal követése
@@ -582,12 +588,15 @@ Host a game that others can join	Játék indítása, amelyhez mások csatlakozha
 Hot air	Forró levegő
 How big the screen of the game is	Mekkora a játék képernyője
 How far along a path the nearest place is	Milyen messze van az útvonalon a legközelebbi hely
+How far behind this point what is drawn there is	Milyen messze van e pont mögött az, ami oda van rajzolva
+How far from the eye it is	Milyen messze van a szemtől
 How far from zero	Milyen messze van a nullától
 How far one is from the other	Milyen messze van egyik a másiktól
 How far the mouse has gone	Mennyit mozdult az egér
 How far the nearest of some strewn points is, from 0 to 1	A szétszórt pontok közül a legközelebbi távolsága, 0 és 1 között
 How far the surface goes from its place	Mennyire mozdul el a felület a helyéről
 How high the ground of a terrain is there	Milyen magas ott a terep talaja
+How high the water is there	Milyen magasan van ott a víz
 How long a path is	Milyen hosszú egy útvonal
 How long it is	Milyen hosszú
 How loud a bus is right now	Milyen hangos most egy busz
@@ -671,6 +680,7 @@ Keyboard focus	Billentyűzetfókusz
 Keyboard shortcuts	Billentyűparancsok
 Kind	Típus
 Kinematic	Kinematikus
+Lake	Tó
 Landscape	Fekvő
 Last frame	Utolsó képkocka
 Lava	Láva
@@ -701,6 +711,7 @@ Letter size	Betűméret
 Level	Vízszintes
 Lies on layers	Ezeken a rétegeken
 Lifetime	Élettartam
+Lifts	Emel
 Light	Fény
 Light Only	Csak fény
 Light and Sky	Fény és égbolt
@@ -965,6 +976,7 @@ Points	Pontok
 Points where it goes	Arra mutat, amerre halad
 Polite	Udvarias
 Polygon	Sokszög
+Pool	Medence
 Position	Pozíció
 Precision	Pontosság
 Preferences	Beállítások
@@ -1052,6 +1064,7 @@ Right to Left	Jobbról balra
 Right-to-Left	Jobbról balra
 Ring	Gyűrű
 Ripples	Fodrok
+River	Folyó
 Rock	Szikla
 Rock from	Szikla ettől
 Rolling drag	Gördülési ellenállás
@@ -1094,6 +1107,7 @@ Screen filter	Képernyőszűrő
 Script	Szkript
 Scroll Pans	A görgetés mozgatja a nézetet
 Scroll Zooms	A görgetés nagyít
+Sea	Tenger
 Search	Keresés
 Search (Ctrl+F)	Keresés (Ctrl+F)
 Search nodes	Csomópontok keresése
@@ -1129,6 +1143,7 @@ Shadow up to	Árnyék eddig
 Shadows	Árnyékok
 Shadows Only	Csak árnyékok
 Shake the gamepads, or one of them	Megrezegteti a kontrollereket vagy az egyiket
+Shallow	Sekély
 Shape	Alakzat
 Shape keys	Alakkulcsok
 Share of room	Rész a helyből
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Lejtő eddig
 Slow at both ends	Lassú mindkét végén
 Slowly	Lassan
+Slows	Lassít
 Smart	Okos
 Smooth	Sima
 Smooth (M)	Simítás (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Hallgatás leállítása
 Stop only when	Csak akkor álljon meg, ha
 Stopped at line {}	Megállt a(z) {}. sornál
 Stops the mouse	Megállítja az egeret
+Storm	Vihar
 Straight	Egyenes
 Straighten	Kiegyenesítés
 Stream	Folyam
@@ -1239,6 +1256,7 @@ Surface	Felület
 Surface map	Felülettérkép
 Surround	Körülvétel
 Suspension	Felfüggesztés
+Swamp	Mocsár
 Swap the docks	Panelek felcserélése
 Swells and fades	Nő, majd elhalványul
 Swing	Lendítés
@@ -1473,11 +1491,13 @@ Walks	Sétál
 Warmth (K)	Színhő (K)
 Watched	Figyelt
 Water	Víz
+Waves	Hullámok
 Way out	Kijárat
 Web	Web
 Web page	Weboldal
 Website	Weboldal
 Weight centre	Súlypont
+What floats	Ami úszik
 What is done	A kész rész
 What is drawn there without the paint, with how much of it there is	Amit az anyag nélkül oda rajzol, és hogy mennyi van belőle
 What is in a cell	Mi van egy cellában

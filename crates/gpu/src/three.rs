@@ -161,6 +161,7 @@ fn fs_main(v: ShadowOut) { cut(v); }
 
 // A light sees nothing behind.
 //+ fn coat_behind(at: vec2<f32>) -> vec3<f32> { return vec3<f32>(0.0); }
+//+ fn coat_gap(at: vec2<f32>) -> f32 { return 10000.0; }
 
 // Holes cut out of a picture let the light through.
 fn cut(v: ShadowOut) {
@@ -173,7 +174,7 @@ fn cut(v: ShadowOut) {
     //+ let n = coat_unit(v.normal);
     //+ coat_lay(v.albedo, u32(v.surface.w));
     //+ alpha = coat.clock.y * coat_alpha(CoatIn(v.uv, v.place, v.still, v.origin, n, n,
-    //+     vec3<f32>(1.0), alpha, 0.0, 1.0, vec3<f32>(0.0)));
+    //+     vec3<f32>(1.0), alpha, 0.0, 1.0, vec3<f32>(0.0), 0.0));
     if (alpha < least) { discard; }
 }
 "#;
@@ -1040,6 +1041,14 @@ fn tonemap_undone(shown: vec3<f32>) -> vec3<f32> {
 //+     if (!(frame.count.y > 0.0)) { return vec3<f32>(0.0); }
 //+     return tonemap_undone(light) / frame.count.y;
 //+ }
+// How far ahead of the camera the painted point is, and how far behind it what is solid is.
+//+ var<private> behind_from: f32 = 0.0;
+//+ fn coat_gap(at: vec2<f32>) -> f32 {
+//+     let dims = vec2<f32>(textureDimensions(seen));
+//+     let depth = depth_seen(min(clamp(at, vec2<f32>(0.0), vec2<f32>(1.0)) * dims, dims - 1.0));
+//+     if (depth >= 1.0) { return 10000.0; }
+//+     return min(away_of(depth) - behind_from, 10000.0);
+//+ }
 
 // A surface's light in the fog, times its alpha when it is see-through.
 fn laid(rgb: vec3<f32>, position: vec3<f32>, alpha: f32, flags: u32) -> vec4<f32> {
@@ -1151,8 +1160,9 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     //+ let p = frame.projection;
     //+ coat_screen_size = vec2<f32>(coat.clock.z, round(coat.clock.z * p.x / p.y));
     //+ coat_screen = v.clip.xy / (coat_screen_size * coat.clock.w);
+    //+ behind_from = away_of(v.clip.z);
     //+ let look = coat_look(CoatIn(v.uv, v.place, v.still, v.origin, n, view, albedo, alpha,
-    //+     metallic, roughness, light));
+    //+     metallic, roughness, light, length(to_eye)));
     //+ albedo = look.color;
     //+ metallic = look.metallic;
     //+ roughness = look.roughness;
@@ -2681,8 +2691,13 @@ impl Gpu {
             .and_then(|c| view_projection(c, aspect));
         let soft = |o: &Object| o.skin.soft > 0.0 && o.skin.see_through();
         let mirrors = frame.is_some() && scene.environment.reflections.is_some();
-        let wanted =
-            mirrors || scene.environment.contact.is_some() || scene.objects.iter().any(soft);
+        let measured = |o: &Object| {
+            let coat = o.skin.coat.as_ref();
+            coat.is_some_and(|coat| coat.measures_behind())
+        };
+        let wanted = mirrors
+            || scene.environment.contact.is_some()
+            || scene.objects.iter().any(|o| soft(o) || measured(o));
         let contact = to_clip.filter(|_| frame.is_some() && wanted);
         let (w, h) = contact.map_or((1, 1), |_| (width * samples, height * samples));
         let seen = target(

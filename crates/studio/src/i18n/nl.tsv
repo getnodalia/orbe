@@ -161,6 +161,7 @@ Behind parent	Achter ouder
 Behind walls	Achter muren
 Below	Eronder
 Bend	Buigen
+Bends light	Breekt licht
 Bends towards	Buigt naar
 Beside	Ernaast
 Bevel	Afschuining
@@ -261,6 +262,7 @@ Circle	Cirkel
 Clamp to Border	Vastklemmen aan rand
 Clamp to Edge	Vastklemmen aan kant
 Clear button	Wisknop
+Clear up to	Helder tot
 Click	Klik
 Clip + Draw	Knippen + tekenen
 Clip Only	Alleen knippen
@@ -309,10 +311,12 @@ Covers colour	Dekt kleur
 Create	Maken
 Create an animation to move the nodes beside this player	Maak een animatie om de nodes naast deze speler te verplaatsen
 Create landscape	Landschap maken
+Crests	Toppen
 Cross	Kruis
 Cross-fade (s)	Overvloeien (s)
 Cube	Kubus
 Cubic	Kubisch
+Current	Stroming
 Cursor	Aanwijzer
 Curve graph	Curvegrafiek
 Curves	Curven
@@ -334,6 +338,7 @@ Dead zone	Dode zone
 Decal	Sticker
 Decal Atlas	Decal-atlas
 Decal Cluster	Decal-cluster
+Deep	Diep
 Default	Standaard
 Deferred	Uitgesteld
 Delete	Verwijderen
@@ -475,6 +480,7 @@ Floats	Zweeft
 Floor hold	Op de grond houden
 Floor {}	Verdieping {}
 Flowers	Bloemen
+Foam	Schuim
 Focus	Focus
 Following	Volgend
 Following a path	Een pad volgen
@@ -582,12 +588,15 @@ Host a game that others can join	Een spel hosten waaraan anderen kunnen meedoen
 Hot air	Hete lucht
 How big the screen of the game is	Hoe groot het scherm van het spel is
 How far along a path the nearest place is	Hoe ver langs een pad de dichtstbijzijnde plek ligt
+How far behind this point what is drawn there is	Hoe ver achter dit punt ligt wat daar getekend is
+How far from the eye it is	Hoe ver het van het oog is
 How far from zero	Hoe ver van nul
 How far one is from the other	Hoe ver de een van de ander is
 How far the mouse has gone	Hoe ver de muis is bewogen
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
 How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
 How high the ground of a terrain is there	Hoe hoog de grond van een terrein daar is
+How high the water is there	Hoe hoog het water daar staat
 How long a path is	Hoe lang een pad is
 How long it is	Hoe lang het is
 How loud a bus is right now	Hoe luid een bus nu is
@@ -671,6 +680,7 @@ Keyboard focus	Toetsenbordfocus
 Keyboard shortcuts	Sneltoetsen
 Kind	Soort
 Kinematic	Kinematisch
+Lake	Meer
 Landscape	Liggend
 Last frame	Laatste frame
 Lava	Lava
@@ -701,6 +711,7 @@ Letter size	Lettergrootte
 Level	Vlak
 Lies on layers	Op lagen
 Lifetime	Levensduur
+Lifts	Tilt op
 Light	Licht
 Light Only	Alleen licht
 Light and Sky	Licht en lucht
@@ -965,6 +976,7 @@ Points	Punten
 Points where it goes	Wijst waar het heen gaat
 Polite	Beleefd
 Polygon	Veelhoek
+Pool	Zwembad
 Position	Positie
 Precision	Precisie
 Preferences	Voorkeuren
@@ -1052,6 +1064,7 @@ Right to Left	Rechts naar links
 Right-to-Left	Rechts-naar-links
 Ring	Ring
 Ripples	Rimpels
+River	Rivier
 Rock	Rots
 Rock from	Rots vanaf
 Rolling drag	Rolweerstand
@@ -1094,6 +1107,7 @@ Screen filter	Schermfilter
 Script	Script
 Scroll Pans	Scrollen verschuift
 Scroll Zooms	Scrollen zoomt
+Sea	Zee
 Search	Zoeken
 Search (Ctrl+F)	Zoeken (Ctrl+F)
 Search nodes	Nodes zoeken
@@ -1129,6 +1143,7 @@ Shadow up to	Schaduw tot
 Shadows	Schaduwen
 Shadows Only	Alleen schaduwen
 Shake the gamepads, or one of them	Laat de gamepads, of een ervan, trillen
+Shallow	Ondiep
 Shape	Vorm
 Shape keys	Vormsleutels
 Share of room	Deel van de ruimte
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Helling tot
 Slow at both ends	Traag aan beide uiteinden
 Slowly	Langzaam
+Slows	Remt af
 Smart	Slim
 Smooth	Glad
 Smooth (M)	Gladmaken (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Stop met luisteren ernaar
 Stop only when	Alleen stoppen als
 Stopped at line {}	Gestopt bij regel {}
 Stops the mouse	Houdt de muis tegen
+Storm	Storm
 Straight	Recht
 Straighten	Rechtmaken
 Stream	Stroom
@@ -1239,6 +1256,7 @@ Surface	Oppervlak
 Surface map	Oppervlakkaart
 Surround	Surround
 Suspension	Vering
+Swamp	Moeras
 Swap the docks	Panelen verwisselen
 Swells and fades	Groeit en vervaagt
 Swing	Zwaaien
@@ -1473,11 +1491,13 @@ Walks	Loopt
 Warmth (K)	Warmte (K)
 Watched	Gevolgd
 Water	Water
+Waves	Golven
 Way out	Uitweg
 Web	Web
 Web page	Webpagina
 Website	Website
 Weight centre	Zwaartepunt
+What floats	Wat drijft
 What is done	Wat klaar is
 What is drawn there without the paint, with how much of it there is	Wat daar zonder het materiaal wordt getekend, en hoeveel ervan
 What is in a cell	Wat er in een cel zit

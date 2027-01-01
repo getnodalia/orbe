@@ -3041,6 +3041,49 @@ fn plants_are_sown_over_a_terrain_and_changed_with_all_that_goes_with_them() {
 }
 
 #[test]
+fn water_turns_into_another_kind_in_one_step_and_keeps_its_size() {
+    use orbe_land::Water;
+    let (ctx, mut s) = studio();
+    s.apply(Action::Add("Water3D"));
+    let h = s.editor.selection().unwrap();
+    let now = |s: &Studio| Water::of(s.editor.tree(), h);
+    assert_eq!(now(&s), Water::default());
+    let size = orbe_math::Vec2::new(30.0, 12.0);
+    s.apply(Action::SetValue(
+        "size".into(),
+        orbe_core::Variant::Vec2(size),
+    ));
+    s.editor.end_gesture();
+    let lake = now(&s);
+    let mut seen = vec![lake];
+    for kind in 1..6_i64 {
+        s.apply(Action::SetValue("water".into(), kind.into()));
+        s.editor.end_gesture();
+        let turned = now(&s);
+        assert_eq!((turned.size, turned.depth), (size, 10.0));
+        assert!(!seen.contains(&turned), "{kind}");
+        seen.push(turned);
+        frame(&ctx, &mut s);
+    }
+    s.apply(Action::Undo);
+    assert_eq!(now(&s), seen[4]);
+    // Back to a lake, all is as it was.
+    s.apply(Action::SetValue("water".into(), 0_i64.into()));
+    assert_eq!(now(&s), lake);
+    assert!(!s.status().is_some_and(|(_, error)| error));
+
+    // Its guide goes from the surface to the bottom.
+    let guides = crate::guides3d::guides(s.editor.tree());
+    let ends = crate::guides3d::points(&guides);
+    let low = ends.iter().map(|p| p.y).fold(f32::MAX, f32::min);
+    let high = ends.iter().map(|p| p.y).fold(f32::MIN, f32::max);
+    assert!(
+        (low + 10.0).abs() < 1e-3 && high.abs() < 1e-3,
+        "{low} {high}"
+    );
+}
+
+#[test]
 fn every_plant_has_a_picture_of_itself() {
     use orbe_land::Plant;
     let none = orbe_math::Color::new(0.0, 0.0, 0.0, 0.0);

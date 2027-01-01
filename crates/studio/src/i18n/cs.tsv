@@ -161,6 +161,7 @@ Behind parent	Za rodičem
 Behind walls	Za zdmi
 Below	Dole
 Bend	Ohnout
+Bends light	Láme světlo
 Bends towards	Ohýbá se k
 Beside	Stranou
 Bevel	Zkosení
@@ -261,6 +262,7 @@ Circle	Kruh
 Clamp to Border	Ořezat na okraj
 Clamp to Edge	Ořezat k hraně
 Clear button	Tlačítko vymazání
+Clear up to	Čirá do
 Click	Kliknutí
 Clip + Draw	Oříznout + kreslit
 Clip Only	Pouze oříznout
@@ -309,10 +311,12 @@ Covers colour	Kryje barvu
 Create	Vytvořit
 Create an animation to move the nodes beside this player	Vytvořte animaci, která přesune uzly vedle tohoto přehrávače
 Create landscape	Vytvořit krajinu
+Crests	Hřebeny
 Cross	Kříž
 Cross-fade (s)	Prolínání (s)
 Cube	Krychle
 Cubic	Kubické
+Current	Proud
 Cursor	Kurzor
 Curve graph	Graf křivky
 Curves	Křivky
@@ -334,6 +338,7 @@ Dead zone	Mrtvá zóna
 Decal	Obtisk
 Decal Atlas	Atlas nálepek
 Decal Cluster	Shluk nálepek
+Deep	Hloubka
 Default	Výchozí
 Deferred	Odložené
 Delete	Smazat
@@ -475,6 +480,7 @@ Floats	Čísla s pohyblivou řádovou čárkou
 Floor hold	Držet na zemi
 Floor {}	Patro {}
 Flowers	Květiny
+Foam	Pěna
 Focus	Fokus
 Following	Následování
 Following a path	Následování cesty
@@ -582,12 +588,15 @@ Host a game that others can join	Založit hru, ke které se mohou připojit osta
 Hot air	Horký vzduch
 How big the screen of the game is	Jak velká je obrazovka hry
 How far along a path the nearest place is	Jak daleko po cestě je nejbližší místo
+How far behind this point what is drawn there is	Jak daleko za tímto bodem je to, co je tam nakresleno
+How far from the eye it is	Jak daleko je od oka
 How far from zero	Jak daleko od nuly
 How far one is from the other	Jak daleko je jeden od druhého
 How far the mouse has gone	Jak daleko se myš posunula
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
 How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
 How high the ground of a terrain is there	Jak vysoko je tam povrch terénu
+How high the water is there	Jak vysoko je tam voda
 How long a path is	Jak dlouhá je cesta
 How long it is	Jak je dlouhý
 How loud a bus is right now	Jak hlasitá je sběrnice právě teď
@@ -671,6 +680,7 @@ Keyboard focus	Fokus klávesnice
 Keyboard shortcuts	Klávesové zkratky
 Kind	Druh
 Kinematic	Kinematické
+Lake	Jezero
 Landscape	Na šířku
 Last frame	Poslední snímek
 Lava	Láva
@@ -701,6 +711,7 @@ Letter size	Velikost písma
 Level	Vodorovně
 Lies on layers	Na vrstvách
 Lifetime	Životnost
+Lifts	Nadnáší
 Light	Světlo
 Light Only	Pouze světlo
 Light and Sky	Světlo a obloha
@@ -965,6 +976,7 @@ Points	Body
 Points where it goes	Míří tam, kam letí
 Polite	Zdvořilé
 Polygon	Mnohoúhelník
+Pool	Bazén
 Position	Pozice
 Precision	Přesnost
 Preferences	Předvolby
@@ -1052,6 +1064,7 @@ Right to Left	Zprava doleva
 Right-to-Left	Zprava doleva
 Ring	Prstenec
 Ripples	Vlnky
+River	Řeka
 Rock	Skála
 Rock from	Skála od
 Rolling drag	Valivý odpor
@@ -1094,6 +1107,7 @@ Screen filter	Filtr obrazovky
 Script	Skript
 Scroll Pans	Posouvání kolečkem posouvá pohled
 Scroll Zooms	Posouvání kolečkem přibližuje
+Sea	Moře
 Search	Hledat
 Search (Ctrl+F)	Hledat (Ctrl+F)
 Search nodes	Hledat uzly
@@ -1129,6 +1143,7 @@ Shadow up to	Stín do
 Shadows	Stíny
 Shadows Only	Pouze stíny
 Shake the gamepads, or one of them	Rozvibruje ovladače, nebo jeden z nich
+Shallow	Mělčina
 Shape	Tvar
 Shape keys	Tvarové klíče
 Share of room	Podíl místa
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Svah do
 Slow at both ends	Na obou koncích pomalu
 Slowly	Pomalu
+Slows	Zpomaluje
 Smart	Chytré
 Smooth	Hladké
 Smooth (M)	Vyhladit (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Přestat poslouchat
 Stop only when	Zastavit jen když
 Stopped at line {}	Zastaveno na řádku {}
 Stops the mouse	Zastaví myš
+Storm	Bouře
 Straight	Přímka
 Straighten	Narovnat
 Stream	Proud
@@ -1239,6 +1256,7 @@ Surface	Povrch
 Surface map	Mapa povrchu
 Surround	Obklopit
 Suspension	Odpružení
+Swamp	Bažina
 Swap the docks	Prohodit panely
 Swells and fades	Roste a mizí
 Swing	Kývání
@@ -1473,11 +1491,13 @@ Walks	Chodí
 Warmth (K)	Teplota (K)
 Watched	Sledované
 Water	Voda
+Waves	Vlny
 Way out	Východ
 Web	Web
 Web page	Webová stránka
 Website	Webová stránka
 Weight centre	Těžiště
+What floats	Co plave
 What is done	Hotová část
 What is drawn there without the paint, with how much of it there is	Co se tam kreslí bez materiálu a kolik toho je
 What is in a cell	Co je v buňce

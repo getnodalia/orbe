@@ -1120,6 +1120,14 @@ fn paints_that_see_behind_look_the_same_on_the_card_as_on_the_processor() {
         });
         cases.push((name, scene));
     }
+    let fading = "let deep = exp(-gap(screen) * 0.4)\n\
+        color = vec3(0, 0, away / 12)\nglow = behind(screen) * deep + vec3(1 - deep, 0, 0) * 0.3";
+    cases.push(("Deep", seeing(fading)));
+    let mut flat = seeing(fading);
+    if let Some(camera) = &mut flat.camera {
+        camera.tall = Some(4.0);
+    }
+    cases.push(("Deep and flat", flat));
     for (name, scene) in cases {
         let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
         let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
@@ -1242,4 +1250,64 @@ fn a_flat_camera_sees_the_same_on_the_card_as_on_the_processor() {
     }
     let mirrored = close(&scene, "reflections", 6, 0.03);
     assert!(differing(&before, &mirrored, 8) > 0.01);
+}
+
+#[test]
+fn water_looks_the_same_on_the_card_as_on_the_processor() {
+    use orbe_core::Variant;
+    use orbe_math::Vec2;
+    let Some(gpu) = gpu() else { return };
+    let mut tree = orbe_scene::SceneTree::new("World", "Node3D").unwrap();
+    let root = tree.root();
+    let mut add = |name: &str, kind: &str, set: &[(&str, Variant)]| {
+        let h = tree.add_child(root, name, kind).unwrap();
+        for (key, value) in set {
+            tree.set_property(h, key, value.clone()).unwrap();
+        }
+        h
+    };
+    let three = |x, y, z| Variant::Vec3(Vec3::new(x, y, z));
+    add(
+        "Water",
+        "Water3D",
+        &[
+            ("size", Variant::Vec2(Vec2::new(300.0, 300.0))),
+            ("wave_height", Variant::Float(0.8)),
+        ],
+    );
+    add(
+        "Rock",
+        "MeshInstance3D",
+        &[
+            ("mesh", Variant::from("sphere")),
+            ("position", three(0.5, -0.4, -4.0)),
+            ("scale", three(3.0, 3.0, 3.0)),
+        ],
+    );
+    add(
+        "World",
+        "WorldEnvironment",
+        &[("sky_enabled", Variant::Bool(true))],
+    );
+    let eye = add(
+        "Eye",
+        "Camera3D",
+        &[
+            ("position", three(0.0, 2.0, 2.0)),
+            ("rotation", three(-0.3, 0.0, 0.0)),
+        ],
+    );
+    for y in [2.0, -0.9] {
+        tree.set_property(eye, "position", three(0.0, y, 2.0))
+            .unwrap();
+        let orbit = orbe_render3d::Orbit::default();
+        let mut scene = orbe_render3d::prepare(&tree, &orbit, false);
+        scene.time = 2.5;
+        orbe_render3d::dive(&tree, &mut scene);
+        let reference = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&reference, &drawn, 10);
+        eprintln!("{y}: {share}");
+        assert!(share < 0.02, "{y}: {share} of the pixels differ");
+    }
 }

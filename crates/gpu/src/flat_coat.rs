@@ -93,6 +93,9 @@ fn coat_behind(at: vec2<f32>) -> vec3<f32> {
     return smooth_at(behind_map, f, dims).rgb;
 }
 
+// Everything drawn flat is at one place.
+fn coat_gap(at: vec2<f32>) -> f32 { return 10000.0; }
+
 // What is under the paint, there.
 var<private> coat_here: VertexOut;
 
@@ -122,7 +125,7 @@ fn fs_main(v: VertexOut) -> @location(0) vec4<f32> {
     let own = under(v.own);
     let up = vec3<f32>(0.0, 0.0, 1.0);
     let look = coat_look(CoatIn(v.uv, vec3<f32>(v.at.xy, 0.0), vec3<f32>(v.at.zw, 0.0),
-        vec3<f32>(v.node.xy, 0.0), up, up, own.rgb, own.a, 0.0, 1.0, vec3<f32>(0.0, 0.0, 0.0)));
+        vec3<f32>(v.node.xy, 0.0), up, up, own.rgb, own.a, 0.0, 1.0, vec3<f32>(0.0, 0.0, 0.0), 0.0));
     let shone = max(look.color * light_at(v.clip.xy) + look.glow, vec3<f32>(0.0, 0.0, 0.0));
     return vec4<f32>(shone, clamp(look.alpha, 0.0, 1.0) * v.color.a);
 }

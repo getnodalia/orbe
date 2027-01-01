@@ -161,6 +161,7 @@ Behind parent	În spatele părintelui
 Behind walls	După pereți
 Below	Dedesubt
 Bend	Curbează
+Bends light	Refractă
 Bends towards	Se îndoaie spre
 Beside	Alături
 Bevel	Teșitură
@@ -261,6 +262,7 @@ Circle	Cerc
 Clamp to Border	Fixare la bordură
 Clamp to Edge	Fixare la margine
 Clear button	Buton de ștergere
+Clear up to	Limpede până la
 Click	Clic
 Clip + Draw	Decupare + desenare
 Clip Only	Doar decupare
@@ -309,10 +311,12 @@ Covers colour	Acoperă culoarea
 Create	Creează
 Create an animation to move the nodes beside this player	Creează o animație care mută nodurile de lângă acest player de animație
 Create landscape	Creează peisaj
+Crests	Creste
 Cross	Cruce
 Cross-fade (s)	Tranziție lină (s)
 Cube	Cub
 Cubic	Cubic
+Current	Curent
 Cursor	Cursor
 Curve graph	Graficul curbei
 Curves	Curbe
@@ -334,6 +338,7 @@ Dead zone	Zonă moartă
 Decal	Abțibild
 Decal Atlas	Atlas de decalcomanii
 Decal Cluster	Cluster de decalcomanii
+Deep	Adânc
 Default	Implicit
 Deferred	Amânat
 Delete	Șterge
@@ -475,6 +480,7 @@ Floats	Plutește
 Floor hold	Menținere la sol
 Floor {}	Etajul {}
 Flowers	Flori
+Foam	Spumă
 Focus	Focalizare
 Following	Urmează
 Following a path	Urmează o cale
@@ -582,12 +588,15 @@ Host a game that others can join	Găzduiește un joc la care se pot alătura al�
 Hot air	Aer fierbinte
 How big the screen of the game is	Cât de mare este ecranul jocului
 How far along a path the nearest place is	La ce distanță pe un traseu este cel mai apropiat loc
+How far behind this point what is drawn there is	Cât de departe în spatele acestui punct este ce e desenat acolo
+How far from the eye it is	Cât de departe este de ochi
 How far from zero	Cât de departe e de zero
 How far one is from the other	Cât de departe e unul de celălalt
 How far the mouse has gone	Cât s-a mișcat mouse-ul
 How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
 How far the surface goes from its place	Cât se îndepărtează suprafața de locul ei
 How high the ground of a terrain is there	Cât de înalt e acolo solul unui teren
+How high the water is there	Cât de sus este apa acolo
 How long a path is	Cât de lung este un traseu
 How long it is	Cât de lung este
 How loud a bus is right now	Cât de tare se aude o magistrală acum
@@ -671,6 +680,7 @@ Keyboard focus	Focalizarea tastaturii
 Keyboard shortcuts	Scurtături de tastatură
 Kind	Tip
 Kinematic	Cinematic
+Lake	Lac
 Landscape	Peisaj
 Last frame	Ultimul cadru
 Lava	Lavă
@@ -701,6 +711,7 @@ Letter size	Mărimea literelor
 Level	Orizontal
 Lies on layers	Pe straturi
 Lifetime	Durată de viață
+Lifts	Ridică
 Light	Lumină
 Light Only	Doar lumină
 Light and Sky	Lumină și cer
@@ -965,6 +976,7 @@ Points	Puncte
 Points where it goes	Arată încotro merge
 Polite	Politicos
 Polygon	Poligon
+Pool	Piscină
 Position	Poziție
 Precision	Precizie
 Preferences	Preferințe
@@ -1052,6 +1064,7 @@ Right to Left	De la dreapta la stânga
 Right-to-Left	Dreapta-stânga
 Ring	Inel
 Ripples	Unduiri
+River	Râu
 Rock	Stâncă
 Rock from	Stâncă de la
 Rolling drag	Rezistență la rulare
@@ -1094,6 +1107,7 @@ Screen filter	Filtru de ecran
 Script	Script
 Scroll Pans	Derularea mută vizualizarea
 Scroll Zooms	Derularea face zoom
+Sea	Mare
 Search	Caută
 Search (Ctrl+F)	Caută (Ctrl+F)
 Search nodes	Caută noduri
@@ -1129,6 +1143,7 @@ Shadow up to	Umbră până la
 Shadows	Umbre
 Shadows Only	Doar umbre
 Shake the gamepads, or one of them	Face gamepadurile, sau unul dintre ele, să vibreze
+Shallow	Puțin adânc
 Shape	Formă
 Shape keys	Chei de formă
 Share of room	Parte din spațiu
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Pantă până la
 Slow at both ends	Lent la ambele capete
 Slowly	Încet
+Slows	Încetinește
 Smart	Inteligent
 Smooth	Neted
 Smooth (M)	Netezește (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Nu mai asculta
 Stop only when	Oprește doar când
 Stopped at line {}	Oprit la linia {}
 Stops the mouse	Oprește mouse-ul
+Storm	Furtună
 Straight	Drept
 Straighten	Îndreaptă
 Stream	Flux
@@ -1239,6 +1256,7 @@ Surface	Suprafață
 Surface map	Hartă suprafață
 Surround	Înconjurător
 Suspension	Suspensie
+Swamp	Mlaștină
 Swap the docks	Inversează panourile
 Swells and fades	Crește și se stinge
 Swing	Balansare
@@ -1473,11 +1491,13 @@ Walks	Merge
 Warmth (K)	Căldură (K)
 Watched	Urmărite
 Water	Apă
+Waves	Valuri
 Way out	Ieșire
 Web	Web
 Web page	Pagină web
 Website	Site web
 Weight centre	Centrul de greutate
+What floats	Ce plutește
 What is done	Partea făcută
 What is drawn there without the paint, with how much of it there is	Ce se desenează acolo fără material și cât este din el
 What is in a cell	Ce este într-o celulă

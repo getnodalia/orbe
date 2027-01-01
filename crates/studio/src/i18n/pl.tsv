@@ -161,6 +161,7 @@ Behind parent	Za rodzicem
 Behind walls	Za ścianami
 Below	Poniżej
 Bend	Zegnij
+Bends light	Załamuje światło
 Bends towards	Zgina się ku
 Beside	Obok
 Bevel	Fazowanie
@@ -261,6 +262,7 @@ Circle	Okrąg
 Clamp to Border	Przytnij do ramki
 Clamp to Edge	Przytnij do krawędzi
 Clear button	Przycisk czyszczenia
+Clear up to	Czysta do
 Click	Kliknięcie
 Clip + Draw	Przytnij + rysuj
 Clip Only	Tylko przytnij
@@ -309,10 +311,12 @@ Covers colour	Kryje kolor
 Create	Utwórz
 Create an animation to move the nodes beside this player	Utwórz animację przesuwającą węzły obok tego odtwarzacza
 Create landscape	Utwórz krajobraz
+Crests	Grzbiety
 Cross	Krzyż
 Cross-fade (s)	Przenikanie (s)
 Cube	Sześcian
 Cubic	Sześcienny
+Current	Prąd
 Cursor	Kursor
 Curve graph	Wykres krzywej
 Curves	Krzywe
@@ -334,6 +338,7 @@ Dead zone	Martwa strefa
 Decal	Naklejka
 Decal Atlas	Atlas naklejek
 Decal Cluster	Klaster naklejek
+Deep	Głęboko
 Default	Domyślny
 Deferred	Odroczony
 Delete	Usuń
@@ -475,6 +480,7 @@ Floats	Unosi się
 Floor hold	Trzymaj na podłodze
 Floor {}	Piętro {}
 Flowers	Kwiaty
+Foam	Piana
 Focus	Fokus
 Following	Podąża
 Following a path	Podąża za ścieżką
@@ -582,12 +588,15 @@ Host a game that others can join	Załóż grę, do której inni mogą dołączy�
 Hot air	Gorące powietrze
 How big the screen of the game is	Jak duży jest ekran gry
 How far along a path the nearest place is	Jak daleko na ścieżce jest najbliższe miejsce
+How far behind this point what is drawn there is	Jak daleko za tym punktem jest to, co tam narysowano
+How far from the eye it is	Jak daleko jest od oka
 How far from zero	Jak daleko od zera
 How far one is from the other	Jak daleko jedno jest od drugiego
 How far the mouse has gone	Jak daleko przesunęła się mysz
 How far the nearest of some strewn points is, from 0 to 1	Odległość do najbliższego z rozrzuconych punktów, od 0 do 1
 How far the surface goes from its place	Jak daleko powierzchnia odchodzi od swojego miejsca
 How high the ground of a terrain is there	Jak wysoko jest tam grunt terenu
+How high the water is there	Jak wysoko jest tam woda
 How long a path is	Jak długa jest ścieżka
 How long it is	Jaka jest długość
 How loud a bus is right now	Jak głośna jest teraz szyna
@@ -671,6 +680,7 @@ Keyboard focus	Fokus klawiatury
 Keyboard shortcuts	Skróty klawiaturowe
 Kind	Rodzaj
 Kinematic	Kinematyczny
+Lake	Jezioro
 Landscape	Pozioma
 Last frame	Ostatnia klatka
 Lava	Lawa
@@ -701,6 +711,7 @@ Letter size	Rozmiar liter
 Level	Poziomo
 Lies on layers	Na warstwach
 Lifetime	Czas życia
+Lifts	Unosi
 Light	Światło
 Light Only	Tylko światło
 Light and Sky	Światło i niebo
@@ -965,6 +976,7 @@ Points	Punkty
 Points where it goes	Wskazuje, dokąd leci
 Polite	Uprzejmy
 Polygon	Wielokąt
+Pool	Basen
 Position	Pozycja
 Precision	Dokładność
 Preferences	Ustawienia
@@ -1052,6 +1064,7 @@ Right to Left	Od prawej do lewej
 Right-to-Left	Od prawej do lewej
 Ring	Pierścień
 Ripples	Zmarszczki
+River	Rzeka
 Rock	Skała
 Rock from	Skała od
 Rolling drag	Opór toczenia
@@ -1094,6 +1107,7 @@ Screen filter	Filtr ekranu
 Script	Skrypt
 Scroll Pans	Przewijanie przesuwa
 Scroll Zooms	Przewijanie przybliża
+Sea	Morze
 Search	Szukaj
 Search (Ctrl+F)	Szukaj (Ctrl+F)
 Search nodes	Szukaj węzłów
@@ -1129,6 +1143,7 @@ Shadow up to	Cień do
 Shadows	Cienie
 Shadows Only	Tylko cienie
 Shake the gamepads, or one of them	Wprawia w wibracje pady lub jeden z nich
+Shallow	Płytko
 Shape	Kształt
 Shape keys	Klucze kształtu
 Share of room	Część miejsca
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Zbocze do
 Slow at both ends	Wolno na obu końcach
 Slowly	Powoli
+Slows	Spowalnia
 Smart	Inteligentny
 Smooth	Gładki
 Smooth (M)	Wygładź (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Przestań nasłuchiwać
 Stop only when	Zatrzymaj tylko, gdy
 Stopped at line {}	Zatrzymano w wierszu {}
 Stops the mouse	Zatrzymuje mysz
+Storm	Sztorm
 Straight	Prosty
 Straighten	Wyprostuj
 Stream	Strumień
@@ -1239,6 +1256,7 @@ Surface	Powierzchnia
 Surface map	Mapa powierzchni
 Surround	Dźwięk przestrzenny
 Suspension	Zawieszenie
+Swamp	Bagno
 Swap the docks	Zamień panele
 Swells and fades	Rośnie i zanika
 Swing	Wahadło
@@ -1473,11 +1491,13 @@ Walks	Chodzi
 Warmth (K)	Ciepło (K)
 Watched	Obserwowane
 Water	Woda
+Waves	Fale
 Way out	Wyjście
 Web	Sieć
 Web page	Strona internetowa
 Website	Strona internetowa
 Weight centre	Środek masy
+What floats	Co pływa
 What is done	Część wykonana
 What is drawn there without the paint, with how much of it there is	Co jest tam rysowane bez materiału i ile tego jest
 What is in a cell	Co jest w komórce

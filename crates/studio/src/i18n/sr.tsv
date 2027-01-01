@@ -161,6 +161,7 @@ Behind parent	Иза родитеља
 Behind walls	Иза зидова
 Below	Испод
 Bend	Савиј
+Bends light	Прелама светло
 Bends towards	Савија се ка
 Beside	Са стране
 Bevel	Закошење
@@ -261,6 +262,7 @@ Circle	Круг
 Clamp to Border	Закључај на ивици
 Clamp to Edge	Закључај на ивици
 Clear button	Дугме за брисање
+Clear up to	Бистра до
 Click	Клик
 Clip + Draw	Одсецање + цртање
 Clip Only	Само одсецање
@@ -309,10 +311,12 @@ Covers colour	Прекрива боју
 Create	Направи
 Create an animation to move the nodes beside this player	Направи анимацију која помера чворове поред овог плејера
 Create landscape	Направи пејзаж
+Crests	Кресте
 Cross	Крст
 Cross-fade (s)	Претапање (с)
 Cube	Коцка
 Cubic	Кубично
+Current	Струја
 Cursor	Курсор
 Curve graph	Графикон криве
 Curves	Криве
@@ -334,6 +338,7 @@ Dead zone	Мртва зона
 Decal	Налепница
 Decal Atlas	Атлас налепница
 Decal Cluster	Кластер налепница
+Deep	Дубоко
 Default	Подразумевано
 Deferred	Одложено
 Delete	Обриши
@@ -475,6 +480,7 @@ Floats	Лебди
 Floor hold	Задржавање на поду
 Floor {}	Спрат {}
 Flowers	Цвеће
+Foam	Пена
 Focus	Фокус
 Following	Прати
 Following a path	Прати путању
@@ -582,12 +588,15 @@ Host a game that others can join	Покрените игру којој друг
 Hot air	Врео ваздух
 How big the screen of the game is	Колики је екран игре
 How far along a path the nearest place is	Колико далеко дуж путање је најближе место
+How far behind this point what is drawn there is	Колико је иза ове тачке оно што је тамо нацртано
+How far from the eye it is	Колико је далеко од ока
 How far from zero	Колико је далеко од нуле
 How far one is from the other	Колико је једно удаљено од другог
 How far the mouse has gone	Колико се миш померио
 How far the nearest of some strewn points is, from 0 to 1	Удаљеност до најближе од расутих тачака, од 0 до 1
 How far the surface goes from its place	Колико се површина одмиче од свог места
 How high the ground of a terrain is there	Колико је тло терена ту високо
+How high the water is there	Колико је висока вода тамо
 How long a path is	Колико је путања дуга
 How long it is	Колико је дуго
 How loud a bus is right now	Колико је магистрала сада гласна
@@ -671,6 +680,7 @@ Keyboard focus	Фокус тастатуре
 Keyboard shortcuts	Пречице на тастатури
 Kind	Врста
 Kinematic	Кинематички
+Lake	Језеро
 Landscape	Пејзаж
 Last frame	Последњи кадар
 Lava	Лава
@@ -701,6 +711,7 @@ Letter size	Величина слова
 Level	Равно
 Lies on layers	На слојевима
 Lifetime	Трајање
+Lifts	Подиже
 Light	Светло
 Light Only	Само светло
 Light and Sky	Светло и небо
@@ -965,6 +976,7 @@ Points	Тачке
 Points where it goes	Показује куда иде
 Polite	Учтиво
 Polygon	Полигон
+Pool	Базен
 Position	Положај
 Precision	Прецизност
 Preferences	Подешавања
@@ -1052,6 +1064,7 @@ Right to Left	Здесна налево
 Right-to-Left	Здесна налево
 Ring	Прстен
 Ripples	Таласићи
+River	Река
 Rock	Стена
 Rock from	Стена од
 Rolling drag	Отпор котрљања
@@ -1094,6 +1107,7 @@ Screen filter	Филтер екрана
 Script	Скрипта
 Scroll Pans	Точкић помера приказ
 Scroll Zooms	Точкић зумира
+Sea	Море
 Search	Претрага
 Search (Ctrl+F)	Претрага (Ctrl+F)
 Search nodes	Претражи чворове
@@ -1129,6 +1143,7 @@ Shadow up to	Сенка до
 Shadows	Сенке
 Shadows Only	Само сенке
 Shake the gamepads, or one of them	Затресе гејмпадове или један од њих
+Shallow	Плитко
 Shape	Облик
 Shape keys	Кључеви облика
 Share of room	Удео простора
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Нагиб до
 Slow at both ends	Споро на оба краја
 Slowly	Споро
+Slows	Успорава
 Smart	Паметно
 Smooth	Глатко
 Smooth (M)	Заглади (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Престани да слушаш
 Stop only when	Стани само када
 Stopped at line {}	Заустављено на реду {}
 Stops the mouse	Зауставља миша
+Storm	Олуја
 Straight	Право
 Straighten	Исправи
 Stream	Ток
@@ -1239,6 +1256,7 @@ Surface	Површина
 Surface map	Мапа површине
 Surround	Окружење
 Suspension	Вешање
+Swamp	Мочвара
 Swap the docks	Замени панеле
 Swells and fades	Расте па нестаје
 Swing	Љуљање
@@ -1473,11 +1491,13 @@ Walks	Хода
 Warmth (K)	Топлина (K)
 Watched	Праћено
 Water	Вода
+Waves	Таласи
 Way out	Излаз
 Web	Веб
 Web page	Веб страница
 Website	Веб-сајт
 Weight centre	Тежиште
+What floats	Шта плута
 What is done	Урађено
 What is drawn there without the paint, with how much of it there is	Оно што се ту црта без материјала, и колико га има
 What is in a cell	Шта је у ћелији

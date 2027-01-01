@@ -29,7 +29,7 @@ pub(crate) fn name(plant: Plant) -> &'static str {
 }
 
 /// The colour `#rrggbb` as nodes keep it.
-fn shade(hex: u32) -> Color {
+pub(crate) fn shade(hex: u32) -> Color {
     let part = |by: u32| f64::from((hex >> by) & 255) / 255.0;
     let linear = |v: f64| match v <= 0.040_45 {
         true => v / 12.92,

@@ -339,6 +339,7 @@ pub fn prepare_with(tree: &SceneTree, models: &Models, orbit: &Orbit, free: bool
         scene.camera = Some(orbit.camera());
     }
     crate::terrain::thin(tree, &mut scene);
+    crate::water::lay_out(tree, &mut scene);
     if let Some(eye) = scene
         .camera
         .map(|c| c.stand())

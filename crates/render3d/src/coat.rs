@@ -7,7 +7,7 @@ use crate::raster::{normal_matrix, out_of_sight};
 use crate::scene::{alpha_of, is_on, string_of, Object, Scene3d};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Color, Mat4, Vec3};
-use orbe_paint::{Look, Output, Spot, BEHIND, OWN};
+use orbe_paint::{Look, Output, Spot, BEHIND, GAP, NOTHING_BEHIND, OWN};
 use orbe_render::{paint_of, paint_settings, share, Backdrop, Coat, Filter, Texture};
 use orbe_scene::{Node, SceneTree};
 use std::sync::Arc;
@@ -18,7 +18,8 @@ pub const COAT_STEP: f32 = 0.004;
 /// Whether anything in `tree` wears a paint that goes on by itself.
 pub fn flows(tree: &SceneTree, models: &Models) -> bool {
     tree.subtree(tree.root()).into_iter().any(|h| {
-        if crate::scatter::is_windy(tree, h) {
+        let water = tree.node(h).is_some_and(|n| n.kind() == orbe_land::WATER);
+        if water || crate::scatter::is_windy(tree, h) {
             return true;
         }
         paint_of(tree, h)
@@ -94,6 +95,8 @@ pub(crate) struct Point {
     pub(crate) still: Vec3,
     pub(crate) normal: Vec3,
     pub(crate) view: Vec3,
+    /// How far from the eye it is.
+    pub(crate) away: f32,
 }
 
 /// Where on the screen a painted point is, and what is drawn behind it.
@@ -104,12 +107,39 @@ pub(crate) struct Sight<'a> {
     /// How many pixels the screen has.
     pub(crate) size: [f32; 2],
     pub(crate) behind: Option<&'a Backdrop>,
+    /// How far what is behind is, and the point itself, along the way the camera looks.
+    pub(crate) beyond: Option<(&'a Beyond, f32)>,
     /// What will be made of the light of the surface, so what is behind comes out as it was:
     /// nothing for one that is not lit.
     pub(crate) shown: Option<(f32, Tonemap)>,
 }
 
+/// How far the solid things are, a number for each sample of a picture by rows from the top.
+pub(crate) struct Beyond {
+    pub(crate) size: (usize, usize),
+    pub(crate) away: Vec<f32>,
+}
+
+impl Beyond {
+    /// That at a place from 0 to 1, without end where there is nothing.
+    fn at(&self, [x, y]: [f32; 2]) -> f32 {
+        let (wide, tall) = self.size;
+        let on = |v: f32, size: usize| {
+            ((v.clamp(0.0, 1.0) * size as f32) as usize).min(size.saturating_sub(1))
+        };
+        let at = on(y, tall) * wide + on(x, wide);
+        self.away.get(at).copied().unwrap_or(f32::INFINITY)
+    }
+}
+
 impl Sight<'_> {
+    fn gap(&self, place: [f32; 2]) -> f32 {
+        let gap = self
+            .beyond
+            .map_or(f32::INFINITY, |(b, own)| b.at(place) - own);
+        gap.min(NOTHING_BEHIND)
+    }
+
     fn light(&self, place: [f32; 2]) -> [f32; 4] {
         let [r, g, b, a] = self.behind.map_or([0.0; 4], |b| b.light(place));
         let [r, g, b] = [r, g, b].map(|v| match self.shown {
@@ -138,6 +168,7 @@ impl Under<'_> {
             screen: [0.0; 2],
             size: [0.0; 2],
             behind: None,
+            beyond: None,
             shown: None,
         },
     };
@@ -163,6 +194,7 @@ impl Under<'_> {
         move |i, uv| match i {
             OWN => self.at(uv),
             BEHIND => self.sight.light(uv),
+            GAP => [self.sight.gap(uv), 0.0, 0.0, 0.0],
             i => coat.picture(i, uv),
         }
     }
@@ -179,6 +211,7 @@ impl Under<'_> {
             screen_size: self.sight.size,
             normal: three(point.normal.normalized().unwrap_or(Vec3::Y)),
             view: three(point.view),
+            away: point.away,
             look,
         }
     }
@@ -251,6 +284,7 @@ fn moved(object: &Object, normals: &Mat4, time: f32) -> Option<Vec<(Vec3, Vec3)>
                         still: still + way,
                         normal: facing,
                         view: facing,
+                        away: 0.0,
                     };
                     pushed(coat, &point, origin, time)
                 };
@@ -330,6 +364,7 @@ pub(crate) fn sway(object: &Object, time: f32) -> f32 {
             still: object.world.transform_point(place),
             normal,
             view: normal,
+            away: 0.0,
         };
         most = most.max(pushed(coat, &point, origin, time).length());
     }

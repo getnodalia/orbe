@@ -161,6 +161,7 @@ Behind parent	Iza roditelja
 Behind walls	Iza zidova
 Below	Ispod
 Bend	Savij
+Bends light	Lomi svjetlo
 Bends towards	Savija se prema
 Beside	Sa strane
 Bevel	Kosina
@@ -261,6 +262,7 @@ Circle	Krug
 Clamp to Border	Stegni do ruba
 Clamp to Edge	Stegni do ivice
 Clear button	Dugme za brisanje
+Clear up to	Bistra do
 Click	Klik
 Clip + Draw	Isijecanje + crtanje
 Clip Only	Samo isijecanje
@@ -309,10 +311,12 @@ Covers colour	Prekriva boju
 Create	Napravi
 Create an animation to move the nodes beside this player	Napravi animaciju za pomjeranje čvorova pored ovog igrača
 Create landscape	Napravi pejzaž
+Crests	Kreste
 Cross	Krst
 Cross-fade (s)	Pretapanje (s)
 Cube	Kocka
 Cubic	Kubno
+Current	Struja
 Cursor	Kursor
 Curve graph	Grafikon krive
 Curves	Krive
@@ -334,6 +338,7 @@ Dead zone	Mrtva zona
 Decal	Naljepnica
 Decal Atlas	Atlas nalijepnica
 Decal Cluster	Klaster nalijepnica
+Deep	Duboko
 Default	Podrazumijevano
 Deferred	Odgođeno
 Delete	Obriši
@@ -475,6 +480,7 @@ Floats	Brojevi s pomičnim zarezom
 Floor hold	Zadržavanje poda
 Floor {}	Sprat {}
 Flowers	Cvijeće
+Foam	Pjena
 Focus	Fokus
 Following	Praćenje
 Following a path	Praćenje putanje
@@ -582,12 +588,15 @@ Host a game that others can join	Pokrenite igru kojoj se drugi mogu pridružiti
 Hot air	Vreli zrak
 How big the screen of the game is	Koliki je ekran igre
 How far along a path the nearest place is	Koliko daleko duž putanje je najbliže mjesto
+How far behind this point what is drawn there is	Koliko je iza ove tačke ono što je tamo nacrtano
+How far from the eye it is	Koliko je daleko od oka
 How far from zero	Koliko je daleko od nule
 How far one is from the other	Koliko je jedno udaljeno od drugog
 How far the mouse has gone	Koliko se miš pomjerio
 How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
 How far the surface goes from its place	Koliko se površina odmiče od svog mjesta
 How high the ground of a terrain is there	Koliko je tlo terena tu visoko
+How high the water is there	Koliko je visoka voda tamo
 How long a path is	Koliko je putanja duga
 How long it is	Koliko je dugo
 How loud a bus is right now	Koliko je sabirnica sada glasna
@@ -671,6 +680,7 @@ Keyboard focus	Fokus tastature
 Keyboard shortcuts	Tastaturne prečice
 Kind	Vrsta
 Kinematic	Kinematičko
+Lake	Jezero
 Landscape	Pejzaž
 Last frame	Posljednji kadar
 Lava	Lava
@@ -701,6 +711,7 @@ Letter size	Veličina slova
 Level	Ravno
 Lies on layers	Na slojevima
 Lifetime	Trajanje
+Lifts	Podiže
 Light	Svjetlo
 Light Only	Samo svjetlo
 Light and Sky	Svjetlo i nebo
@@ -965,6 +976,7 @@ Points	Tačke
 Points where it goes	Pokazuje kuda ide
 Polite	Uljudno
 Polygon	Poligon
+Pool	Bazen
 Position	Pozicija
 Precision	Preciznost
 Preferences	Postavke
@@ -1052,6 +1064,7 @@ Right to Left	Desno prema lijevo
 Right-to-Left	Desno prema lijevo
 Ring	Prsten
 Ripples	Talasići
+River	Rijeka
 Rock	Stijena
 Rock from	Stijena od
 Rolling drag	Otpor kotrljanja
@@ -1094,6 +1107,7 @@ Screen filter	Filter ekrana
 Script	Skripta
 Scroll Pans	Točkić pomjera prikaz
 Scroll Zooms	Točkić zumira
+Sea	More
 Search	Pretraga
 Search (Ctrl+F)	Pretraga (Ctrl+F)
 Search nodes	Pretraži čvorove
@@ -1129,6 +1143,7 @@ Shadow up to	Sjena do
 Shadows	Sjene
 Shadows Only	Samo sjene
 Shake the gamepads, or one of them	Zatrese gamepadove ili jedan od njih
+Shallow	Plitko
 Shape	Oblik
 Shape keys	Ključevi oblika
 Share of room	Udio prostora
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Nagib do
 Slow at both ends	Sporo na oba kraja
 Slowly	Sporo
+Slows	Usporava
 Smart	Pametno
 Smooth	Glatko
 Smooth (M)	Zagladi (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Prestani slušati
 Stop only when	Stani samo kad
 Stopped at line {}	Zaustavljeno na redu {}
 Stops the mouse	Zaustavlja miša
+Storm	Oluja
 Straight	Pravo
 Straighten	Ispravi
 Stream	Tok
@@ -1239,6 +1256,7 @@ Surface	Površina
 Surface map	Mapa površine
 Surround	Okruži
 Suspension	Ovjes
+Swamp	Močvara
 Swap the docks	Zamijeni panele
 Swells and fades	Raste pa nestaje
 Swing	Njihanje
@@ -1473,11 +1491,13 @@ Walks	Hoda
 Warmth (K)	Toplina (K)
 Watched	Praćeno
 Water	Voda
+Waves	Valovi
 Way out	Izlaz
 Web	Web
 Web page	Web stranica
 Website	Web-sajt
 Weight centre	Težište
+What floats	Što pluta
 What is done	Urađeno
 What is drawn there without the paint, with how much of it there is	Ono što se tu crta bez materijala, i koliko ga ima
 What is in a cell	Šta je u ćeliji

@@ -6,7 +6,9 @@ use crate::draw::{DrawItem, Shape};
 use crate::texture::{Filter, Texture, Textures};
 use orbe_core::{Handle, Variant};
 use orbe_math::{Transform2D, Vec2};
-use orbe_paint::{Look, Output, Paint, Spot, Values, BEHIND, MAX_PICTURES, OWN};
+use orbe_paint::{
+    Look, Output, Paint, Spot, Values, BEHIND, GAP, MAX_PICTURES, NOTHING_BEHIND, OWN,
+};
 use orbe_scene::{Node, SceneTree};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -153,6 +155,11 @@ impl Coat {
     /// Whether it sees what is drawn behind it.
     pub fn sees_behind(&self) -> bool {
         self.paint.sees_behind()
+    }
+
+    /// Whether it asks how far what is behind it is.
+    pub fn measures_behind(&self) -> bool {
+        self.paint.measures_behind()
     }
 
     /// The paint with what the node `h` sets of it. `find` gives the picture of a file, as it is
@@ -395,6 +402,7 @@ impl Worn {
 
     fn spot(&self, told: &Told, time: f32, look: Look, sight: Sight) -> Spot {
         Spot {
+            away: 0.0,
             uv: [told.uv.x, told.uv.y],
             time,
             place: [told.place.x, told.place.y, 0.0],
@@ -451,6 +459,10 @@ impl Worn {
         let [along_u, along_v] = self.slope();
         let [low_u, low_v, high_u, high_v] = self.shown;
         let pictures = |i: usize, uv: [f32; 2]| {
+            if i == GAP {
+                // Everything drawn flat is at one place.
+                return [NOTHING_BEHIND, 0.0, 0.0, 0.0];
+            }
             if i == BEHIND {
                 return sight.behind.map_or([0.0; 4], |b| b.light(uv));
             }

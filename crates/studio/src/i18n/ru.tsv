@@ -161,6 +161,7 @@ Behind parent	Позади родителя
 Behind walls	За стенами
 Below	Ниже
 Bend	Изогнуть
+Bends light	Преломление
 Bends towards	Сгибается к
 Beside	Сбоку
 Bevel	Фаска
@@ -261,6 +262,7 @@ Circle	Круг
 Clamp to Border	Прижать к границе
 Clamp to Edge	Прижать к краю
 Clear button	Кнопка очистки
+Clear up to	Прозрачна до
 Click	Щелчок
 Clip + Draw	Обрезка + рисование
 Clip Only	Только обрезка
@@ -309,10 +311,12 @@ Covers colour	Кроет цвет
 Create	Создать
 Create an animation to move the nodes beside this player	Создать анимацию, которая перемещает узлы рядом с этим проигрывателем
 Create landscape	Создать ландшафт
+Crests	Гребни
 Cross	Крест
 Cross-fade (s)	Плавный переход (с)
 Cube	Куб
 Cubic	Кубический
+Current	Течение
 Cursor	Курсор
 Curve graph	График кривой
 Curves	Кривые
@@ -334,6 +338,7 @@ Dead zone	Мёртвая зона
 Decal	Наклейка
 Decal Atlas	Атлас декалей
 Decal Cluster	Кластер декалей
+Deep	Глубоко
 Default	По умолчанию
 Deferred	Отложенный
 Delete	Удалить
@@ -475,6 +480,7 @@ Floats	Плавает
 Floor hold	Удержание на полу
 Floor {}	Этаж {}
 Flowers	Цветы
+Foam	Пена
 Focus	Фокус
 Following	Следует
 Following a path	Следует по пути
@@ -582,12 +588,15 @@ Host a game that others can join	Создать игру, к которой мо
 Hot air	Горячий воздух
 How big the screen of the game is	Насколько велик экран игры
 How far along a path the nearest place is	Как далеко вдоль пути ближайшее место
+How far behind this point what is drawn there is	Как далеко за этой точкой то, что там нарисовано
+How far from the eye it is	Как далеко это от глаза
 How far from zero	Расстояние до нуля
 How far one is from the other	Расстояние между ними
 How far the mouse has gone	Насколько сдвинулась мышь
 How far the nearest of some strewn points is, from 0 to 1	Расстояние до ближайшей из разбросанных точек, от 0 до 1
 How far the surface goes from its place	Насколько поверхность отходит от своего места
 How high the ground of a terrain is there	Высота земли ландшафта в этом месте
+How high the water is there	Как высоко там вода
 How long a path is	Какой длины путь
 How long it is	Длина
 How loud a bus is right now	Насколько громка шина сейчас
@@ -671,6 +680,7 @@ Keyboard focus	Фокус клавиатуры
 Keyboard shortcuts	Сочетания клавиш
 Kind	Вид
 Kinematic	Кинематический
+Lake	Озеро
 Landscape	Альбомная
 Last frame	Последний кадр
 Lava	Лава
@@ -701,6 +711,7 @@ Letter size	Размер букв
 Level	Ровно
 Lies on layers	На слоях
 Lifetime	Время жизни
+Lifts	Поднимает
 Light	Свет
 Light Only	Только свет
 Light and Sky	Свет и небо
@@ -965,6 +976,7 @@ Points	Точки
 Points where it goes	Смотрит туда, куда летит
 Polite	Вежливый
 Polygon	Многоугольник
+Pool	Бассейн
 Position	Позиция
 Precision	Точность
 Preferences	Настройки
@@ -1052,6 +1064,7 @@ Right to Left	Справа налево
 Right-to-Left	Справа налево
 Ring	Кольцо
 Ripples	Рябь
+River	Река
 Rock	Скала
 Rock from	Скала от
 Rolling drag	Сопротивление качению
@@ -1094,6 +1107,7 @@ Screen filter	Фильтр экрана
 Script	Скрипт
 Scroll Pans	Прокрутка двигает
 Scroll Zooms	Прокрутка масштабирует
+Sea	Море
 Search	Поиск
 Search (Ctrl+F)	Поиск (Ctrl+F)
 Search nodes	Поиск узлов
@@ -1129,6 +1143,7 @@ Shadow up to	Тень до
 Shadows	Тени
 Shadows Only	Только тени
 Shake the gamepads, or one of them	Заставляет вибрировать геймпады или один из них
+Shallow	Мелко
 Shape	Форма
 Shape keys	Ключи формы
 Share of room	Доля места
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Склон до
 Slow at both ends	Медленно на обоих концах
 Slowly	Медленно
+Slows	Замедляет
 Smart	Умный
 Smooth	Гладкий
 Smooth (M)	Сгладить (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Перестать слушать
 Stop only when	Остановить, только если
 Stopped at line {}	Остановлено на строке {}
 Stops the mouse	Останавливает мышь
+Storm	Шторм
 Straight	Прямой
 Straighten	Выпрямить
 Stream	Поток
@@ -1239,6 +1256,7 @@ Surface	Поверхность
 Surface map	Карта поверхности
 Surround	Окружение
 Suspension	Подвеска
+Swamp	Болото
 Swap the docks	Поменять панели местами
 Swells and fades	Растёт и затухает
 Swing	Качание
@@ -1473,11 +1491,13 @@ Walks	Идёт
 Warmth (K)	Теплота (K)
 Watched	Наблюдаемые
 Water	Вода
+Waves	Волны
 Way out	Выход
 Web	Веб
 Web page	Веб-страница
 Website	Сайт
 Weight centre	Центр масс
+What floats	Что плавает
 What is done	Готовая часть
 What is drawn there without the paint, with how much of it there is	Что рисуется там без материала и сколько его
 What is in a cell	Что находится в ячейке

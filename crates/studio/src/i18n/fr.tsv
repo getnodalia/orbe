@@ -161,6 +161,7 @@ Behind parent	Derrière le parent
 Behind walls	Derrière un mur
 Below	En dessous
 Bend	Courber
+Bends light	Dévie la lumière
 Bends towards	Se plie vers
 Beside	À côté
 Bevel	Biseau
@@ -261,6 +262,7 @@ Circle	Cercle
 Clamp to Border	Serrer sur la bordure
 Clamp to Edge	Serrer sur le bord
 Clear button	Bouton effacer
+Clear up to	Claire jusqu’à
 Click	Clic
 Clip + Draw	Découper + dessiner
 Clip Only	Découper uniquement
@@ -309,10 +311,12 @@ Covers colour	Couvre la couleur
 Create	Créer
 Create an animation to move the nodes beside this player	Créer une animation pour déplacer les nœuds à côté de ce lecteur
 Create landscape	Créer un paysage
+Crests	Crêtes
 Cross	Croix
 Cross-fade (s)	Fondu enchaîné (s)
 Cube	Cube
 Cubic	Cubique
+Current	Courant
 Cursor	Curseur
 Curve graph	Graphe de la courbe
 Curves	Courbes
@@ -334,6 +338,7 @@ Dead zone	Zone morte
 Decal	Décalcomanie
 Decal Atlas	Atlas de décalcomanies
 Decal Cluster	Cluster de décalcomanies
+Deep	Profond
 Default	Par défaut
 Deferred	Différé
 Delete	Supprimer
@@ -475,6 +480,7 @@ Floats	Flottants
 Floor hold	Maintien au sol
 Floor {}	Étage {}
 Flowers	Fleurs
+Foam	Écume
 Focus	Focus
 Following	Suivi
 Following a path	Suivre un chemin
@@ -582,12 +588,15 @@ Host a game that others can join	Héberger une partie que d'autres peuvent rejoi
 Hot air	Air chaud
 How big the screen of the game is	La taille de l’écran du jeu
 How far along a path the nearest place is	À quelle distance sur un chemin se trouve l’endroit le plus proche
+How far behind this point what is drawn there is	À quelle distance derrière ce point est ce qui y est dessiné
+How far from the eye it is	À quelle distance de l’œil il est
 How far from zero	La distance à zéro
 How far one is from the other	La distance de l’un à l’autre
 How far the mouse has gone	De combien la souris a bougé
 How far the nearest of some strewn points is, from 0 to 1	La distance au plus proche de points éparpillés, de 0 à 1
 How far the surface goes from its place	De combien la surface s’écarte de sa place
 How high the ground of a terrain is there	La hauteur du sol d’un terrain à cet endroit
+How high the water is there	À quelle hauteur est l’eau à cet endroit
 How long a path is	La longueur d’un chemin
 How long it is	Sa longueur
 How loud a bus is right now	Le niveau actuel d’un bus
@@ -671,6 +680,7 @@ Keyboard focus	Focus du clavier
 Keyboard shortcuts	Raccourcis clavier
 Kind	Genre
 Kinematic	Cinématique
+Lake	Lac
 Landscape	Paysage
 Last frame	Dernière image
 Lava	Lave
@@ -701,6 +711,7 @@ Letter size	Taille des lettres
 Level	À plat
 Lies on layers	Sur les couches
 Lifetime	Durée de vie
+Lifts	Porte
 Light	Lumière
 Light Only	Lumière seule
 Light and Sky	Lumière et ciel
@@ -965,6 +976,7 @@ Points	Points
 Points where it goes	Pointe où elle va
 Polite	Poli
 Polygon	Polygone
+Pool	Piscine
 Position	Position
 Precision	Précision
 Preferences	Préférences
@@ -1052,6 +1064,7 @@ Right to Left	De droite à gauche
 Right-to-Left	De droite à gauche
 Ring	Anneau
 Ripples	Ondulations
+River	Rivière
 Rock	Roche
 Rock from	Roche dès
 Rolling drag	Résist. au roulement
@@ -1094,6 +1107,7 @@ Screen filter	Filtre d’écran
 Script	Script
 Scroll Pans	La molette déplace la vue
 Scroll Zooms	La molette zoome
+Sea	Mer
 Search	Rechercher
 Search (Ctrl+F)	Rechercher (Ctrl+F)
 Search nodes	Rechercher des nœuds
@@ -1129,6 +1143,7 @@ Shadow up to	Ombre jusqu’à
 Shadows	Ombres
 Shadows Only	Ombres seulement
 Shake the gamepads, or one of them	Fait vibrer les manettes, ou l’une d’elles
+Shallow	Peu profond
 Shape	Forme
 Shape keys	Clés de forme
 Share of room	Part de la place
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Pente jusqu’à
 Slow at both ends	Lent aux deux extrémités
 Slowly	Lentement
+Slows	Freine
 Smart	Intelligent
 Smooth	Lisse
 Smooth (M)	Lisser (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Arrêter de l'écouter
 Stop only when	S’arrêter seulement si
 Stopped at line {}	Arrêté à la ligne {}
 Stops the mouse	Arrête la souris
+Storm	Tempête
 Straight	Droit
 Straighten	Redresser
 Stream	Flux
@@ -1239,6 +1256,7 @@ Surface	Surface
 Surface map	Carte de surface
 Surround	Entourer
 Suspension	Suspension
+Swamp	Marais
 Swap the docks	Échanger les panneaux
 Swells and fades	Grandit puis s’estompe
 Swing	Balancement
@@ -1473,11 +1491,13 @@ Walks	Marche
 Warmth (K)	Chaleur (K)
 Watched	Surveillées
 Water	Eau
+Waves	Vagues
 Way out	Sortie
 Web	Web
 Web page	Page web
 Website	Site web
 Weight centre	Centre de masse
+What floats	Ce qui flotte
 What is done	Partie faite
 What is drawn there without the paint, with how much of it there is	Ce qui est dessiné là sans le matériau, et combien il y en a
 What is in a cell	Ce que contient une cellule

@@ -161,6 +161,7 @@ Behind parent	Sau nút cha
 Behind walls	Sau tường
 Below	Bên dưới
 Bend	Uốn cong
+Bends light	Bẻ cong sáng
 Bends towards	Gập về phía
 Beside	Bên cạnh
 Bevel	Vát cạnh
@@ -261,6 +262,7 @@ Circle	Hình tròn
 Clamp to Border	Kẹp vào viền
 Clamp to Edge	Kẹp vào cạnh
 Clear button	Nút xóa
+Clear up to	Trong đến
 Click	Nhấp
 Clip + Draw	Cắt + vẽ
 Clip Only	Chỉ cắt
@@ -309,10 +311,12 @@ Covers colour	Phủ màu
 Create	Tạo
 Create an animation to move the nodes beside this player	Tạo một hoạt ảnh để di chuyển các nút bên cạnh trình phát này
 Create landscape	Tạo phong cảnh
+Crests	Ngọn sóng
 Cross	Chữ thập
 Cross-fade (s)	Chuyển tiếp (giây)
 Cube	Khối lập phương
 Cubic	Bậc ba
+Current	Dòng chảy
 Cursor	Con trỏ
 Curve graph	Đồ thị đường cong
 Curves	Đường cong
@@ -334,6 +338,7 @@ Dead zone	Vùng chết
 Decal	Hình dán
 Decal Atlas	Atlas decal
 Decal Cluster	Cụm decal
+Deep	Sâu
 Default	Mặc định
 Deferred	Hoãn
 Delete	Xóa
@@ -475,6 +480,7 @@ Floats	Trôi nổi
 Floor hold	Giữ trên mặt đất
 Floor {}	Tầng {}
 Flowers	Hoa
+Foam	Bọt
 Focus	Tiêu điểm
 Following	Theo sau
 Following a path	Theo một đường dẫn
@@ -582,12 +588,15 @@ Host a game that others can join	Mở ván chơi để người khác tham gia
 Hot air	Khí nóng
 How big the screen of the game is	Màn hình trò chơi lớn bao nhiêu
 How far along a path the nearest place is	Vị trí gần nhất cách bao xa dọc theo đường đi
+How far behind this point what is drawn there is	Thứ được vẽ ở đó nằm cách bao xa sau điểm này
+How far from the eye it is	Nó cách mắt bao xa
 How far from zero	Cách số không bao xa
 How far one is from the other	Khoảng cách giữa hai điểm
 How far the mouse has gone	Chuột đã đi bao xa
 How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
 How far the surface goes from its place	Bề mặt rời khỏi chỗ của nó bao xa
 How high the ground of a terrain is there	Độ cao mặt đất của địa hình tại đó
+How high the water is there	Mặt nước ở đó cao bao nhiêu
 How long a path is	Độ dài của một đường đi
 How long it is	Độ dài
 How loud a bus is right now	Bus đang to đến mức nào
@@ -671,6 +680,7 @@ Keyboard focus	Tiêu điểm bàn phím
 Keyboard shortcuts	Phím tắt
 Kind	Loại
 Kinematic	Động học
+Lake	Hồ
 Landscape	Ngang
 Last frame	Khung hình cuối
 Lava	Dung nham
@@ -701,6 +711,7 @@ Letter size	Cỡ chữ
 Level	Nằm ngang
 Lies on layers	Trên lớp
 Lifetime	Vòng đời
+Lifts	Nâng lên
 Light	Ánh sáng
 Light Only	Chỉ ánh sáng
 Light and Sky	Ánh sáng và bầu trời
@@ -965,6 +976,7 @@ Points	Các điểm
 Points where it goes	Hướng theo đường bay
 Polite	Lịch sự
 Polygon	Đa giác
+Pool	Hồ bơi
 Position	Vị trí
 Precision	Độ chính xác
 Preferences	Tùy chọn
@@ -1052,6 +1064,7 @@ Right to Left	Từ phải sang trái
 Right-to-Left	Phải sang trái
 Ring	Vòng
 Ripples	Gợn sóng
+River	Sông
 Rock	Đá
 Rock from	Đá từ
 Rolling drag	Lực cản lăn
@@ -1094,6 +1107,7 @@ Screen filter	Bộ lọc màn hình
 Script	Script
 Scroll Pans	Cuộn để di chuyển khung nhìn
 Scroll Zooms	Cuộn để thu phóng
+Sea	Biển
 Search	Tìm kiếm
 Search (Ctrl+F)	Tìm kiếm (Ctrl+F)
 Search nodes	Tìm nút
@@ -1129,6 +1143,7 @@ Shadow up to	Bóng đến
 Shadows	Bóng
 Shadows Only	Chỉ bóng
 Shake the gamepads, or one of them	Làm rung các tay cầm, hoặc một trong số đó
+Shallow	Nông
 Shape	Hình
 Shape keys	Khóa hình dạng
 Share of room	Phần chỗ trống
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Dốc tối đa
 Slow at both ends	Chậm ở cả hai đầu
 Slowly	Chậm
+Slows	Làm chậm
 Smart	Thông minh
 Smooth	Mượt
 Smooth (M)	Làm mượt (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Ngừng lắng nghe
 Stop only when	Chỉ dừng khi
 Stopped at line {}	Đã dừng ở dòng {}
 Stops the mouse	Chặn chuột
+Storm	Bão
 Straight	Thẳng
 Straighten	Làm thẳng
 Stream	Luồng
@@ -1239,6 +1256,7 @@ Surface	Bề mặt
 Surface map	Bản đồ bề mặt
 Surround	Xung quanh
 Suspension	Hệ thống treo
+Swamp	Đầm lầy
 Swap the docks	Đổi chỗ hai bảng
 Swells and fades	Lớn dần rồi mờ dần
 Swing	Đung đưa
@@ -1473,11 +1491,13 @@ Walks	Đi bộ
 Warmth (K)	Độ ấm (K)
 Watched	Đang theo dõi
 Water	Nước
+Waves	Sóng
 Way out	Lối thoát
 Web	Web
 Web page	Trang web
 Website	Trang web
 Weight centre	Trọng tâm
+What floats	Vật nổi
 What is done	Phần đã xong
 What is drawn there without the paint, with how much of it there is	Thứ được vẽ ở đó khi không có vật liệu, và có bao nhiêu
 What is in a cell	Có gì trong một ô

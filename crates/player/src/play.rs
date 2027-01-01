@@ -8,7 +8,7 @@ use orbe_gpu::Subject;
 use orbe_input::{Event, Input, MouseMode};
 use orbe_math::{Color, Vec2};
 use orbe_render::{build_draw_list_at, MAX_DIMENSION};
-use orbe_render3d::{build_scene3d_with, is_space, prepare_with, Orbit, Probes, When};
+use orbe_render3d::{build_scene3d_with, dive, is_space, prepare_with, Orbit, Probes, When};
 use orbe_runtime::{Game, SoundChange};
 use orbe_screen::Screen;
 use std::collections::HashMap;
@@ -357,6 +357,7 @@ impl Running {
         if is_space(tree) {
             let mut scene = prepare_with(tree, &self.content.models, &self.orbit, false);
             scene.time = time;
+            dive(tree, &mut scene);
             let when = When::Playing(self.game.scene_number());
             self.probes.look(&mut scene, when);
             let subject = if list.items.is_empty() {

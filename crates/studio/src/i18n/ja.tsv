@@ -161,6 +161,7 @@ Behind parent	親の後ろ
 Behind walls	壁の向こう
 Below	下
 Bend	曲げる
+Bends light	光の屈折
 Bends towards	曲げる向き
 Beside	横
 Bevel	ベベル
@@ -261,6 +262,7 @@ Circle	円
 Clamp to Border	境界で固定
 Clamp to Edge	端で固定
 Clear button	消去ボタン
+Clear up to	透明な距離
 Click	クリック
 Clip + Draw	クリップ＋描画
 Clip Only	クリップのみ
@@ -309,10 +311,12 @@ Covers colour	色を覆う
 Create	作成
 Create an animation to move the nodes beside this player	このプレーヤーの横にあるノードを動かすアニメーションを作成
 Create landscape	地形を作る
+Crests	波頭
 Cross	十字
 Cross-fade (s)	クロスフェード（秒）
 Cube	立方体
 Cubic	三次
+Current	流れ
 Cursor	カーソル
 Curve graph	カーブのグラフ
 Curves	カーブ
@@ -334,6 +338,7 @@ Dead zone	デッドゾーン
 Decal	デカール
 Decal Atlas	デカールアトラス
 Decal Cluster	デカールクラスター
+Deep	深い所
 Default	既定
 Deferred	遅延
 Delete	削除
@@ -475,6 +480,7 @@ Floats	浮く
 Floor hold	床で保持
 Floor {}	{} 階
 Flowers	花
+Foam	泡
 Focus	フォーカス
 Following	追従
 Following a path	パスに沿って追従
@@ -582,12 +588,15 @@ Host a game that others can join	他の人が参加できるゲームを開く
 Hot air	熱気
 How big the screen of the game is	ゲームの画面の大きさ
 How far along a path the nearest place is	最も近い位置までのパス上の距離
+How far behind this point what is drawn there is	この点の後ろに描かれているものまでの距離
+How far from the eye it is	目からの距離
 How far from zero	0からの距離
 How far one is from the other	2つの間の距離
 How far the mouse has gone	マウスが動いた距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
 How far the surface goes from its place	面を元の位置から動かす量
 How high the ground of a terrain is there	その場所の地形の高さ
+How high the water is there	そこの水面の高さ
 How long a path is	パスの長さ
 How long it is	長さ
 How loud a bus is right now	今のバスの音の大きさ
@@ -671,6 +680,7 @@ Keyboard focus	キーボードフォーカス
 Keyboard shortcuts	キーボードショートカット
 Kind	種類
 Kinematic	キネマティック
+Lake	湖
 Landscape	横向き
 Last frame	最後のフレーム
 Lava	溶岩
@@ -701,6 +711,7 @@ Letter size	文字の大きさ
 Level	水平
 Lies on layers	対象レイヤー
 Lifetime	寿命
+Lifts	浮力
 Light	ライト
 Light Only	ライトのみ
 Light and Sky	ライトと空
@@ -965,6 +976,7 @@ Points	点
 Points where it goes	進む方向を向く
 Polite	丁寧
 Polygon	ポリゴン
+Pool	プール
 Position	位置
 Precision	精度
 Preferences	環境設定
@@ -1052,6 +1064,7 @@ Right to Left	右から左
 Right-to-Left	右から左
 Ring	リング
 Ripples	さざ波
+River	川
 Rock	岩
 Rock from	岩の始まり
 Rolling drag	転がり抵抗
@@ -1094,6 +1107,7 @@ Screen filter	画面フィルター
 Script	スクリプト
 Scroll Pans	スクロールで移動
 Scroll Zooms	スクロールでズーム
+Sea	海
 Search	検索
 Search (Ctrl+F)	検索 (Ctrl+F)
 Search nodes	ノードを検索
@@ -1129,6 +1143,7 @@ Shadow up to	影の範囲
 Shadows	影
 Shadows Only	影のみ
 Shake the gamepads, or one of them	ゲームパッド（またはその 1 台）を振動させる
+Shallow	浅い所
 Shape	形状
 Shape keys	シェイプキー
 Share of room	空きの割合
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	斜面の上限
 Slow at both ends	両端で低速
 Slowly	ゆっくり
+Slows	抵抗
 Smart	スマート
 Smooth	滑らか
 Smooth (M)	滑らかにする (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	受信をやめる
 Stop only when	この条件のときだけ止める
 Stopped at line {}	{} 行目で停止
 Stops the mouse	マウスを止める
+Storm	嵐
 Straight	直線
 Straighten	まっすぐに
 Stream	ストリーム
@@ -1239,6 +1256,7 @@ Surface	面
 Surface map	表面マップ
 Surround	サラウンド
 Suspension	サスペンション
+Swamp	沼
 Swap the docks	パネルを入れ替える
 Swells and fades	膨らんで消える
 Swing	揺れ
@@ -1473,11 +1491,13 @@ Walks	歩行
 Warmth (K)	色温度 (K)
 Watched	監視中
 Water	水
+Waves	波
 Way out	出口
 Web	ウェブ
 Web page	ウェブページ
 Website	ウェブサイト
 Weight centre	重心
+What floats	浮くもの
 What is done	進んだ部分
 What is drawn there without the paint, with how much of it there is	マテリアルなしでそこに描かれるものと、その濃さ
 What is in a cell	セルの中身

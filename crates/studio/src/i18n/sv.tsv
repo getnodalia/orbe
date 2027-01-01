@@ -161,6 +161,7 @@ Behind parent	Bakom förälder
 Behind walls	Bakom väggar
 Below	Nedanför
 Bend	Böj
+Bends light	Bryter ljuset
 Bends towards	Böjs mot
 Beside	Bredvid
 Bevel	Fas
@@ -261,6 +262,7 @@ Circle	Cirkel
 Clamp to Border	Fäst vid kant
 Clamp to Edge	Fäst vid kant
 Clear button	Rensa-knapp
+Clear up to	Klart till
 Click	Klick
 Clip + Draw	Klipp + rita
 Clip Only	Endast klipp
@@ -309,10 +311,12 @@ Covers colour	Täcker färgen
 Create	Skapa
 Create an animation to move the nodes beside this player	Skapa en animation som flyttar noderna bredvid den här spelaren
 Create landscape	Skapa landskap
+Crests	Kammar
 Cross	Kors
 Cross-fade (s)	Övertoning (s)
 Cube	Kub
 Cubic	Kubisk
+Current	Ström
 Cursor	Pekare
 Curve graph	Kurvdiagram
 Curves	Kurvor
@@ -334,6 +338,7 @@ Dead zone	Dödzon
 Decal	Dekal
 Decal Atlas	Dekalatlas
 Decal Cluster	Dekalkluster
+Deep	Djupt
 Default	Standard
 Deferred	Uppskjuten
 Delete	Ta bort
@@ -475,6 +480,7 @@ Floats	Flyter
 Floor hold	Håll kvar på marken
 Floor {}	Våning {}
 Flowers	Blommor
+Foam	Skum
 Focus	Fokus
 Following	Följer
 Following a path	Följer en väg
@@ -582,12 +588,15 @@ Host a game that others can join	Var värd för ett spel som andra kan gå med i
 Hot air	Het luft
 How big the screen of the game is	Hur stor spelets skärm är
 How far along a path the nearest place is	Hur långt längs en bana den närmaste platsen är
+How far behind this point what is drawn there is	Hur långt bakom den här punkten det som är ritat där ligger
+How far from the eye it is	Hur långt det är från ögat
 How far from zero	Hur långt från noll
 How far one is from the other	Hur långt den ena är från den andra
 How far the mouse has gone	Hur långt musen har rört sig
 How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
 How far the surface goes from its place	Hur långt ytan går från sin plats
 How high the ground of a terrain is there	Hur hög terrängens mark är där
+How high the water is there	Hur högt vattnet står där
 How long a path is	Hur lång en bana är
 How long it is	Hur lång den är
 How loud a bus is right now	Hur högt en buss låter just nu
@@ -671,6 +680,7 @@ Keyboard focus	Tangentbordsfokus
 Keyboard shortcuts	Kortkommandon
 Kind	Typ
 Kinematic	Kinematisk
+Lake	Sjö
 Landscape	Liggande
 Last frame	Sista bildrutan
 Lava	Lava
@@ -701,6 +711,7 @@ Letter size	Bokstavsstorlek
 Level	Vågrät
 Lies on layers	På lager
 Lifetime	Livslängd
+Lifts	Lyfter
 Light	Ljus
 Light Only	Endast ljus
 Light and Sky	Ljus och himmel
@@ -965,6 +976,7 @@ Points	Punkter
 Points where it goes	Pekar dit den går
 Polite	Artig
 Polygon	Polygon
+Pool	Bassäng
 Position	Position
 Precision	Precision
 Preferences	Inställningar
@@ -1052,6 +1064,7 @@ Right to Left	Höger till vänster
 Right-to-Left	Höger-till-vänster
 Ring	Ring
 Ripples	Krusningar
+River	Flod
 Rock	Klippa
 Rock from	Klippa från
 Rolling drag	Rullmotstånd
@@ -1094,6 +1107,7 @@ Screen filter	Skärmfilter
 Script	Skript
 Scroll Pans	Rullning panorerar
 Scroll Zooms	Rullning zoomar
+Sea	Hav
 Search	Sök
 Search (Ctrl+F)	Sök (Ctrl+F)
 Search nodes	Sök noder
@@ -1129,6 +1143,7 @@ Shadow up to	Skugga till
 Shadows	Skuggor
 Shadows Only	Endast skuggor
 Shake the gamepads, or one of them	Får handkontrollerna, eller en av dem, att vibrera
+Shallow	Grunt
 Shape	Form
 Shape keys	Formnycklar
 Share of room	Andel av utrymmet
@@ -1159,6 +1174,7 @@ SliderJoint	SliderJoint
 Slope up to	Sluttning till
 Slow at both ends	Långsam i båda ändar
 Slowly	Långsamt
+Slows	Bromsar
 Smart	Smart
 Smooth	Jämn
 Smooth (M)	Jämna ut (M)
@@ -1224,6 +1240,7 @@ Stop listening to it	Sluta lyssna på den
 Stop only when	Stanna bara när
 Stopped at line {}	Stoppad på rad {}
 Stops the mouse	Stoppar musen
+Storm	Storm
 Straight	Rak
 Straighten	Räta ut
 Stream	Ström
@@ -1239,6 +1256,7 @@ Surface	Yta
 Surface map	Ytkarta
 Surround	Omgivning
 Suspension	Fjädring
+Swamp	Träsk
 Swap the docks	Byt plats på panelerna
 Swells and fades	Växer och tonar ut
 Swing	Gunga
@@ -1473,11 +1491,13 @@ Walks	Går
 Warmth (K)	Värme (K)
 Watched	Bevakade
 Water	Vatten
+Waves	Vågor
 Way out	Utväg
 Web	Webb
 Web page	Webbsida
 Website	Webbplats
 Weight centre	Tyngdpunkt
+What floats	Det som flyter
 What is done	Det som är klart
 What is drawn there without the paint, with how much of it there is	Vad som ritas där utan materialet, och hur mycket det finns av det
 What is in a cell	Vad som finns i en cell

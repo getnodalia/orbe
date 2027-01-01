@@ -984,3 +984,104 @@ fn _process(dt) {
     let said = &g.failures()[0].error.message;
     assert!(said.contains("1 to 4"), "{said}");
 }
+
+/// Still water of 40 by 40 metres with a box of half a metre each way around its middle over it.
+fn afloat(water: &[(&str, Variant)], set: &[(&str, Variant)]) -> (Game, Handle<Node>) {
+    let mut t = world();
+    let sea = add(&mut t, "Sea", "Water3D", &[("wave_height", num(0.0))]);
+    let size = Variant::Vec2(orbe_math::Vec2::new(40.0, 40.0));
+    t.set_property(sea, "size", size).unwrap();
+    for (key, value) in water {
+        t.set_property(sea, key, value.clone()).unwrap();
+    }
+    let body = add(
+        &mut t,
+        "Crate",
+        "RigidBody3D",
+        &[("position", v(0.0, 1.5, 0.0)), ("mass", num(300.0))],
+    );
+    for (key, value) in set {
+        t.set_property(body, key, value.clone()).unwrap();
+    }
+    let shape = t.add_child(body, "Shape", "CollisionShape3D").unwrap();
+    t.set_property(shape, "shape", text("box")).unwrap();
+    t.set_property(shape, "size", v(1.0, 1.0, 1.0)).unwrap();
+    (run(t), body)
+}
+
+#[test]
+fn bodies_float_half_sunk_and_as_well_as_they_say() {
+    let (mut g, body) = afloat(&[], &[]);
+    go(&mut g, 600);
+    let y = vec_of(&g, body, "position").y;
+    assert!(y.abs() < 0.03, "{y}");
+    // Twice as light, twice as much of it is over the water.
+    let (mut g, body) = afloat(&[], &[("buoyancy", num(2.0))]);
+    go(&mut g, 600);
+    let y = vec_of(&g, body, "position").y;
+    assert!((y - 0.25).abs() < 0.03, "{y}");
+    let none: [(&str, Variant); 3] = [
+        ("buoyancy", num(0.0)),
+        ("collision_layer", Variant::Int(2)),
+        ("position", v(30.0, 1.5, 0.0)),
+    ];
+    for set in none {
+        let (mut g, body) = afloat(&[], std::slice::from_ref(&set));
+        go(&mut g, 300);
+        let y = vec_of(&g, body, "position").y;
+        assert!(y < -4.0, "{set:?}: {y}");
+    }
+    let (mut g, body) = afloat(&[("floats", Variant::Bool(false))], &[]);
+    go(&mut g, 300);
+    assert!(vec_of(&g, body, "position").y < -4.0);
+}
+
+#[test]
+fn a_current_takes_what_floats_along() {
+    let (mut g, body) = afloat(&[("flow", v(2.0, 0.0, 0.0))], &[]);
+    go(&mut g, 900);
+    let speed = vec_of(&g, body, "velocity");
+    assert!(
+        (speed.x - 2.0).abs() < 0.1 && speed.z.abs() < 0.05,
+        "{speed:?}"
+    );
+}
+
+#[test]
+fn a_raft_that_falls_on_its_edge_comes_to_float_flat() {
+    let (mut g, body) = afloat(&[], &[("rotation", v(0.9, 0.0, 0.4))]);
+    let shape = g.tree().find(body, "Shape").unwrap();
+    let flat = v(3.0, 0.4, 2.0);
+    g.tree_mut().set_property(shape, "size", flat).unwrap();
+    go(&mut g, 900);
+    let turn = vec_of(&g, body, "rotation");
+    let turn = orbe_math::Quat::from_euler(turn).unwrap();
+    let up = turn.rotate(Vec3::Y).y.abs();
+    assert!(up > 0.99, "{up}");
+    assert!(vec_of(&g, body, "position").y.abs() < 0.1);
+}
+
+#[test]
+fn bodies_ride_the_waves_that_scripts_read() {
+    let waves = [("wave_height", num(1.2)), ("wave_length", num(18.0))];
+    let reads = "fn _process(dt) { print([water_height(vec3(3, 9, 2)), water_height(vec3(3, -99, 2)), water_height(vec3(33, 0, 2))]) }";
+    let (mut g, body) = afloat(&waves, &[("script", text(reads))]);
+    let root = g.tree().root();
+    go(&mut g, 300);
+    let water = orbe_land::Water::of(g.tree(), g.tree().find(root, "Sea").unwrap());
+    let (mut apart, mut least, mut most) = (0.0f32, 0.0f32, 0.0f32);
+    for _ in 0..600 {
+        go(&mut g, 1);
+        let at = vec_of(&g, body, "position");
+        let high = water.waves().height(at.x, at.z, g.time() as f32);
+        apart = apart.max((at.y - high).abs());
+        (least, most) = (least.min(at.y), most.max(at.y));
+    }
+    assert!(apart < 0.4, "{apart}");
+    assert!(most - least > 0.5, "{least} {most}");
+    let said = g.log().last().cloned().unwrap_or_default();
+    let high = water.waves().height(3.0, 2.0, g.time() as f32);
+    let told: f32 = said[1..].split(',').next().unwrap().parse().unwrap();
+    assert!((told - high).abs() < 1e-3, "{said} {high}");
+    assert!(said.ends_with("nil, nil]"), "{said}");
+}

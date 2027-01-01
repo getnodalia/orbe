@@ -89,6 +89,7 @@ pub const NODE_KINDS: &[&str] = &[
     "GridMap",
     "Terrain3D",
     "Scatter3D",
+    "Water3D",
     "Camera3D",
     "DirectionalLight3D",
     "OmniLight3D",
