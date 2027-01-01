@@ -271,8 +271,10 @@ Clip the text	Cắt văn bản
 Clockwise	Theo chiều kim đồng hồ
 Clockwise and Counter Clockwise	Theo và ngược chiều kim đồng hồ
 Close	Đóng
+Close the game	Đóng trò chơi
 Close the holes of a terrain	Đóng các lỗ của địa hình
 Closed	Đã đóng
+Cloud	Đám mây
 Clouds	Mây
 Collision	Va chạm
 Colour	Màu
@@ -400,6 +402,7 @@ Elastic	Đàn hồi
 Ellipsis	Dấu ba chấm
 Ellipsis (6+ Characters)	Dấu ba chấm (từ 6 ký tự)
 Ellipsis (Always)	Dấu ba chấm (luôn luôn)
+Ellipsoid	Hình elipxoit
 Ellipsoid (Local)	Ellipsoid (Cục bộ)
 Email	Email
 Emitting	Đang phát xạ
@@ -420,6 +423,7 @@ Eraser (X)	Tẩy (X)
 Even	Chẵn
 Every control	Mọi điều khiển
 Every frame	Mỗi khung hình
+Everywhere	Khắp nơi
 Exclusive Fullscreen	Toàn màn hình độc quyền
 Expand	Mở rộng
 Expected {}	Mong đợi {}
@@ -450,6 +454,8 @@ Files	Tệp
 Fill	Tô đầy
 Fill (F)	Tô đầy (F)
 Fill and expand	Tô đầy và mở rộng
+Fill the screen with the game, or stop	Lấp đầy màn hình bằng trò chơi, hoặc thôi
+Fills the air	Lấp đầy không khí
 Filmic	Điện ảnh
 Filter	Bộ lọc
 Final drive	Truyền động cuối
@@ -596,6 +602,7 @@ How far one is from the other	Khoảng cách giữa hai điểm
 How far the mouse has gone	Chuột đã đi bao xa
 How far the nearest of some strewn points is, from 0 to 1	Khoảng cách tới điểm gần nhất trong các điểm rải rác, từ 0 đến 1
 How far the surface goes from its place	Bề mặt rời khỏi chỗ của nó bao xa
+How fast the game goes, as in slow motion	Trò chơi chạy nhanh đến đâu, như khi quay chậm
 How high the ground of a terrain is there	Độ cao mặt đất của địa hình tại đó
 How high the water is there	Mặt nước ở đó cao bao nhiêu
 How long a path is	Độ dài của một đường đi
@@ -630,6 +637,7 @@ In groups	Theo nhóm
 In its container	Trong vùng chứa
 In layers	Trong các lớp
 In other windows	Trong cửa sổ khác
+In the fog	Trong sương mù
 InOut	InOut
 Index	Chỉ mục
 Inherit	Kế thừa
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Không có thư mục để giữ trìn
 There is no function {}	Không có hàm {}
 There is no node to paste	Không có nút nào để dán
 Thickness	Độ dày
+Thins upwards	Loãng dần lên
 This button is pressed	Nút này đang được nhấn
 This button is switched	Nút này đang được bật
 This control loses the keyboard	Điều khiển này mất bàn phím
@@ -1416,6 +1425,7 @@ Top to Bottom	Từ trên xuống dưới
 Torque	Mô-men xoắn
 Touch button	Nút cảm ứng
 TouchScreen Only	Chỉ màn hình cảm ứng
+Towards lights	Về phía ánh sáng
 Towards the eye	Hướng về mắt
 Trail	Vệt
 Trail time (s)	Thời gian vệt (s)
@@ -1490,6 +1500,7 @@ Visible	Hiển thị
 Visible letters	Chữ hiển thị
 Visible part	Phần hiển thị
 Volume	Âm lượng
+Volumetric fog	Sương mù khối
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting

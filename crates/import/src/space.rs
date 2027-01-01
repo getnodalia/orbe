@@ -80,6 +80,26 @@ pub(crate) fn values(node: &Node, resources: &Resources) -> (Values, Vec<&'stati
                 set.extend(environment_values(environment, resources));
             }
         }
+        // What the cloud is like is in its material, and without one there is none.
+        "FogVolume" => match resource("material") {
+            Some(material) => {
+                let given = |key: &str| material.properties.get(key);
+                for key in ["albedo", "emission"] {
+                    if let Some(Variant::Color(c)) = given(key) {
+                        set.push((key, Variant::Color(c.to_linear())));
+                    }
+                }
+                for key in ["density", "height_falloff", "edge_fade"] {
+                    set.extend(
+                        given(key)
+                            .and_then(number)
+                            .map(|n| (key, Variant::Float(n))),
+                    );
+                }
+                gone.push("material");
+            }
+            None => set.push(("density", Variant::Float(0.0))),
+        },
         "Camera3D" => {
             // What it says nothing of, where Orbe would take another number.
             let own = |key: &str| node.properties().contains_key(key);
@@ -359,13 +379,24 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     };
     set.extend(share.map(|n| ("ambient_light_sky_contribution", Variant::Float(n))));
     set.extend(ambient.map(|c| ("ambient_light_color", c)));
-    set.extend(colour(environment, "fog_light_color").map(|c| ("fog_light_color", c)));
+    for key in [
+        "fog_light_color",
+        "volumetric_fog_albedo",
+        "volumetric_fog_emission",
+    ] {
+        set.extend(colour(environment, key).map(|c| (key, c)));
+    }
     for key in [
         "ambient_light_energy",
         "ssr_depth_tolerance",
         "ssao_radius",
         "ssao_intensity",
         "fog_density",
+        "volumetric_fog_density",
+        "volumetric_fog_emission_energy",
+        "volumetric_fog_anisotropy",
+        "volumetric_fog_length",
+        "volumetric_fog_ambient_inject",
         "tonemap_exposure",
         "glow_intensity",
         "glow_hdr_threshold",
@@ -375,7 +406,13 @@ fn environment_values(environment: &SubResource, resources: &Resources) -> Value
     if let Some(mode @ Variant::Int(_)) = properties.get("tonemap_mode") {
         set.push(("tonemap_mode", mode.clone()));
     }
-    for key in ["fog_enabled", "glow_enabled", "ssao_enabled", "ssr_enabled"] {
+    for key in [
+        "fog_enabled",
+        "volumetric_fog_enabled",
+        "glow_enabled",
+        "ssao_enabled",
+        "ssr_enabled",
+    ] {
         if let Some(Variant::Bool(on)) = properties.get(key) {
             set.push((key, Variant::Bool(*on)));
         }
@@ -927,6 +964,46 @@ mod tests {
         let colour = Color::new(0.5, 0.0, 0.0, 1.0).to_linear();
         let kept = got(&t, "Plain", "ambient_color");
         assert_eq!(kept, Some(Variant::Color(colour)));
+    }
+
+    #[test]
+    fn fog_with_a_body_comes_with_its_clouds() {
+        let t = scene(
+            "[sub_resource type=\"FogMaterial\" id=\"m\"]\n\
+             density = 3.0\n\
+             albedo = Color(0.5, 1, 1, 1)\n\
+             height_falloff = 0.5\n\
+             [sub_resource type=\"Environment\" id=\"e\"]\n\
+             volumetric_fog_enabled = true\n\
+             volumetric_fog_density = 0.02\n\
+             volumetric_fog_albedo = Color(0.5, 1, 1, 1)\n\
+             volumetric_fog_length = 30.0\n\
+             [node name=\"Root\" type=\"Node3D\"]\n\
+             [node name=\"World\" type=\"WorldEnvironment\" parent=\".\"]\n\
+             environment = SubResource(\"e\")\n\
+             [node name=\"Cloud\" type=\"FogVolume\" parent=\".\"]\n\
+             size = Vector3(4, 1, 4)\n\
+             material = SubResource(\"m\")\n\
+             [node name=\"Bare\" type=\"FogVolume\" parent=\".\"]\n",
+        );
+        let colour = Some(Variant::Color(Color::new(0.5, 1.0, 1.0, 1.0).to_linear()));
+        for (node, key, value) in [
+            ("World", "volumetric_fog_enabled", Some(Variant::Bool(true))),
+            (
+                "World",
+                "volumetric_fog_density",
+                Some(Variant::Float(0.02)),
+            ),
+            ("World", "volumetric_fog_albedo", colour.clone()),
+            ("World", "volumetric_fog_length", Some(Variant::Float(30.0))),
+            ("Cloud", "density", Some(Variant::Float(3.0))),
+            ("Cloud", "albedo", colour),
+            ("Cloud", "height_falloff", Some(Variant::Float(0.5))),
+            ("Cloud", "material", None),
+            ("Bare", "density", Some(Variant::Float(0.0))),
+        ] {
+            assert_eq!(got(&t, node, key), value, "{node} {key}");
+        }
     }
 
     #[test]

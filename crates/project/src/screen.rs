@@ -43,6 +43,8 @@ pub struct Screen {
     pub height: u32,
     /// What happens in a window of another size.
     pub grows: Grows,
+    /// Whether the game fills the screen from the start.
+    pub full: bool,
 }
 
 impl Default for Screen {
@@ -51,6 +53,7 @@ impl Default for Screen {
             width: 1152,
             height: 648,
             grows: Grows::Expand,
+            full: false,
         }
     }
 }
@@ -144,6 +147,13 @@ impl Screen {
                     .find(|g| g.name() == value)
                     .ok_or_else(|| "grows must be expand, fit or free".to_string())?;
             }
+            "fullscreen" => {
+                to.full = match value {
+                    "true" => true,
+                    "false" => false,
+                    _ => return Err("fullscreen must be true or false".to_string()),
+                };
+            }
             _ => return Err(format!("unknown setting `{key}`")),
         }
         to.check()?;
@@ -152,8 +162,9 @@ impl Screen {
     }
 
     pub(crate) fn to_text(self) -> String {
+        let full = if self.full { "fullscreen = true\n" } else { "" };
         format!(
-            "\n[screen]\nwidth = {}\nheight = {}\ngrows = {}\n",
+            "\n[screen]\nwidth = {}\nheight = {}\ngrows = {}\n{full}",
             self.width,
             self.height,
             self.grows.name()
@@ -171,6 +182,7 @@ mod tests {
             width: 800,
             height: 400,
             grows,
+            full: false,
         }
     }
 
@@ -204,11 +216,16 @@ mod tests {
 
     #[test]
     fn the_screen_is_kept_in_the_project() {
-        let project = Project {
-            screen: screen(Grows::Fit),
-            ..Project::default()
-        };
-        assert_eq!(Project::from_text(&project.to_text()), Ok(project));
+        for full in [false, true] {
+            let project = Project {
+                screen: Screen {
+                    full,
+                    ..screen(Grows::Fit)
+                },
+                ..Project::default()
+            };
+            assert_eq!(Project::from_text(&project.to_text()), Ok(project));
+        }
         // A project from before there were screens stays as it was.
         let older = Project::from_text("orbe_project 1\n").unwrap();
         assert_eq!(older.screen.grows, Grows::Free);
@@ -217,6 +234,7 @@ mod tests {
             "height = 9000",
             "width = a",
             "grows = up",
+            "fullscreen = 1",
             "a = 1",
         ] {
             let text = format!("orbe_project 1\n[screen]\n{bad}\n");

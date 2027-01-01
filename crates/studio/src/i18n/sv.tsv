@@ -271,8 +271,10 @@ Clip the text	Klipp texten
 Clockwise	Medsols
 Clockwise and Counter Clockwise	Medsols och motsols
 Close	Stäng
+Close the game	Stäng spelet
 Close the holes of a terrain	Stänger hålen i en terräng
 Closed	Stängd
+Cloud	Moln
 Clouds	Moln
 Collision	Kollision
 Colour	Färg
@@ -400,6 +402,7 @@ Elastic	Elastisk
 Ellipsis	Ellips
 Ellipsis (6+ Characters)	Ellips (från 6 tecken)
 Ellipsis (Always)	Ellips (alltid)
+Ellipsoid	Ellipsoid
 Ellipsoid (Local)	Ellipsoid (lokal)
 Email	E-post
 Emitting	Sänder ut
@@ -420,6 +423,7 @@ Eraser (X)	Suddgummi (X)
 Even	Jämna
 Every control	Alla kontroller
 Every frame	Varje bildruta
+Everywhere	Överallt
 Exclusive Fullscreen	Exklusiv helskärm
 Expand	Expandera
 Expected {}	Förväntade {}
@@ -450,6 +454,8 @@ Files	Filer
 Fill	Fyll
 Fill (F)	Fyll (F)
 Fill and expand	Fyll och expandera
+Fill the screen with the game, or stop	Fyll skärmen med spelet, eller sluta
+Fills the air	Fyller luften
 Filmic	Filmisk
 Filter	Filter
 Final drive	Slutväxel
@@ -596,6 +602,7 @@ How far one is from the other	Hur långt den ena är från den andra
 How far the mouse has gone	Hur långt musen har rört sig
 How far the nearest of some strewn points is, from 0 to 1	Avståndet till den närmaste av några utspridda punkter, från 0 till 1
 How far the surface goes from its place	Hur långt ytan går från sin plats
+How fast the game goes, as in slow motion	Hur fort spelet går, som i slow motion
 How high the ground of a terrain is there	Hur hög terrängens mark är där
 How high the water is there	Hur högt vattnet står där
 How long a path is	Hur lång en bana är
@@ -630,6 +637,7 @@ In groups	I grupper
 In its container	I sin behållare
 In layers	I lagren
 In other windows	I andra fönster
+In the fog	I dimman
 InOut	InOut
 Index	Index
 Inherit	Ärv
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Det finns ingen mapp att ha spelaren i
 There is no function {}	Funktionen {} finns inte
 There is no node to paste	Det finns ingen nod att klistra in
 Thickness	Tjocklek
+Thins upwards	Tunnare uppåt
 This button is pressed	Den här knappen är nedtryckt
 This button is switched	Den här knappen är påslagen
 This control loses the keyboard	Kontrollen förlorar tangentbordet
@@ -1416,6 +1425,7 @@ Top to Bottom	Uppifrån och ned
 Torque	Vridmoment
 Touch button	Pekknapp
 TouchScreen Only	Endast pekskärm
+Towards lights	Mot ljuset
 Towards the eye	Mot ögat
 Trail	Spår
 Trail time (s)	Spårets tid (s)
@@ -1490,6 +1500,7 @@ Visible	Synlig
 Visible letters	Synliga bokstäver
 Visible part	Synlig del
 Volume	Volym
+Volumetric fog	Volymetrisk dimma
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting

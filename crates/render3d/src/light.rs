@@ -6,6 +6,7 @@
 
 use crate::coat::sway;
 use crate::decal::RigDecal;
+use crate::mist::{RigCloud, RigMist};
 use crate::projector::{Projector, RigProjector, Slide, MAX_PROJECTORS, MAX_SLIDES};
 use crate::scene::{Camera3d, Scene3d, ALL_LAYERS};
 use orbe_math::{Color, Mat4, Vec3};
@@ -85,6 +86,8 @@ pub struct Light {
     pub shine: f32,
     /// How much of its light its shadow keeps away, from 0 to 1.
     pub darkness: f32,
+    /// How much of it shows in fog with a body: 1 the usual.
+    pub mist: f32,
     /// Whether things in its way leave a shadow.
     pub shadows: bool,
     /// How soft the edge of the shadow is: 0 is sharp, 1 the usual, up to [`MAX_SHADOW_BLUR`].
@@ -108,6 +111,7 @@ impl Light {
             energy,
             shine: 1.0,
             darkness: 1.0,
+            mist: 1.0,
             shadows: false,
             blur: 1.0,
             layers: ALL_LAYERS,
@@ -149,6 +153,8 @@ pub struct RigLight {
     pub shine: f32,
     /// How much of its light its shadow keeps away, from 0 to 1.
     pub darkness: f32,
+    /// How much of it shows in fog with a body, up to [`MOST_SHINE`].
+    pub mist: f32,
     /// One over the range; zero for a sun.
     pub inv_range: f32,
     /// Cosine of a spotlight's half angle.
@@ -189,6 +195,11 @@ pub struct Rig {
     pub slides: Vec<Arc<Slide>>,
     /// What is laid on the surfaces, one over the other.
     pub decals: Vec<RigDecal>,
+    /// The fog with a body, if there is any to see: that of the air, which may have none, and that
+    /// of the clouds.
+    pub mist: Option<RigMist>,
+    /// The clouds in it.
+    pub clouds: Vec<RigCloud>,
 }
 
 impl Rig {
@@ -350,6 +361,7 @@ impl RigLight {
             ) * sign,
             shine: within(light.shine, 0.0, MOST_SHINE),
             darkness: within(light.darkness, 0.0, 1.0),
+            mist: within(light.mist, 0.0, MOST_SHINE),
             inv_range: 0.0,
             cos_angle: -1.0,
             attenuation: 0.0,
@@ -606,6 +618,7 @@ pub fn rig(scene: &Scene3d, aspect: f32) -> Rig {
         out.lights.push(ready);
     }
     crate::decal::lay(&scene.decals, scene.camera.as_ref(), &mut out);
+    crate::mist::fill(scene, &mut out);
     out
 }
 

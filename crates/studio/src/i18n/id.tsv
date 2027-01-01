@@ -271,8 +271,10 @@ Clip the text	Potong teks
 Clockwise	Searah jarum jam
 Clockwise and Counter Clockwise	Searah dan berlawanan jarum jam
 Close	Tutup
+Close the game	Tutup permainan
 Close the holes of a terrain	Menutup lubang-lubang medan
 Closed	Tertutup
+Cloud	Awan
 Clouds	Awan
 Collision	Tabrakan
 Colour	Warna
@@ -400,6 +402,7 @@ Elastic	Elastis
 Ellipsis	Elipsis
 Ellipsis (6+ Characters)	Elipsis (6+ Karakter)
 Ellipsis (Always)	Elipsis (Selalu)
+Ellipsoid	Elipsoid
 Ellipsoid (Local)	Elipsoid (Lokal)
 Email	Email
 Emitting	Memancarkan
@@ -420,6 +423,7 @@ Eraser (X)	Penghapus (X)
 Even	Genap
 Every control	Semua kontrol
 Every frame	Setiap bingkai
+Everywhere	Di mana-mana
 Exclusive Fullscreen	Layar penuh eksklusif
 Expand	Perluas
 Expected {}	Diharapkan {}
@@ -450,6 +454,8 @@ Files	Berkas
 Fill	Isi
 Fill (F)	Isi (F)
 Fill and expand	Isi dan perluas
+Fill the screen with the game, or stop	Penuhi layar dengan permainan, atau berhenti
+Fills the air	Mengisi udara
 Filmic	Sinematik
 Filter	Filter
 Final drive	Gigi akhir
@@ -596,6 +602,7 @@ How far one is from the other	Seberapa jauh satu dari yang lain
 How far the mouse has gone	Seberapa jauh tetikus bergerak
 How far the nearest of some strewn points is, from 0 to 1	Jarak ke titik terdekat dari titik-titik yang tersebar, dari 0 sampai 1
 How far the surface goes from its place	Seberapa jauh permukaan bergeser dari tempatnya
+How fast the game goes, as in slow motion	Seberapa cepat permainan berjalan, seperti gerak lambat
 How high the ground of a terrain is there	Tinggi tanah medan di sana
 How high the water is there	Seberapa tinggi air di sana
 How long a path is	Panjang sebuah jalur
@@ -630,6 +637,7 @@ In groups	Berkelompok
 In its container	Di wadahnya
 In layers	Di lapisan
 In other windows	Di jendela lain
+In the fog	Dalam kabut
 InOut	Masuk-Keluar
 Index	Indeks
 Inherit	Warisi
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Tidak ada folder untuk menyimpan pemuta
 There is no function {}	Tidak ada fungsi {}
 There is no node to paste	Tidak ada node untuk ditempel
 Thickness	Ketebalan
+Thins upwards	Menipis ke atas
 This button is pressed	Tombol ini ditekan
 This button is switched	Tombol ini dihidupkan
 This control loses the keyboard	Kontrol ini kehilangan papan ketik
@@ -1416,6 +1425,7 @@ Top to Bottom	Atas ke bawah
 Torque	Torsi
 Touch button	Tombol sentuh
 TouchScreen Only	Layar sentuh saja
+Towards lights	Ke arah cahaya
 Towards the eye	Ke arah mata
 Trail	Jejak
 Trail time (s)	Waktu jejak (d)
@@ -1490,6 +1500,7 @@ Visible	Terlihat
 Visible letters	Huruf terlihat
 Visible part	Bagian terlihat
 Volume	Volume
+Volumetric fog	Kabut volumetrik
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emisi VoxelGI
 VoxelGI Lighting	Pencahayaan VoxelGI

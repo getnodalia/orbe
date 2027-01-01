@@ -267,15 +267,21 @@ impl Surroundings {
         }
     }
 
-    /// The soft light on a dull surface at `position` that faces `normal`.
-    pub(crate) fn soft(&self, position: Vec3, normal: Vec3) -> [f32; 3] {
-        let wide = match &self.sky {
+    /// The soft light on a dull surface that faces `normal`, whatever probes there are.
+    pub(crate) fn wide_soft(&self, normal: Vec3) -> [f32; 3] {
+        match &self.sky {
             Some((_, _, light)) if self.share > 0.0 => {
                 between(self.ambient, light.soft(normal), self.share)
             }
             _ => self.ambient,
-        };
-        blended(&self.probes, position, wide, |p| p.soft(normal))
+        }
+    }
+
+    /// The soft light on a dull surface at `position` that faces `normal`.
+    pub(crate) fn soft(&self, position: Vec3, normal: Vec3) -> [f32; 3] {
+        blended(&self.probes, position, self.wide_soft(normal), |p| {
+            p.soft(normal)
+        })
     }
 
     /// What a surface of `roughness` at `position` shows of its surroundings towards `way`.

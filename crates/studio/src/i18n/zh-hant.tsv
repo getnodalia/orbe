@@ -271,8 +271,10 @@ Clip the text	截斷文字
 Clockwise	順時針
 Clockwise and Counter Clockwise	順時針和逆時針
 Close	關閉
+Close the game	關閉遊戲
 Close the holes of a terrain	封閉地形的洞
 Closed	已關閉
+Cloud	雲
 Clouds	雲
 Collision	碰撞
 Colour	顏色
@@ -400,6 +402,7 @@ Elastic	彈性
 Ellipsis	省略號
 Ellipsis (6+ Characters)	省略號（6 個字元以上）
 Ellipsis (Always)	省略號（總是）
+Ellipsoid	橢球體
 Ellipsoid (Local)	橢球（區域）
 Email	電子郵件
 Emitting	發射中
@@ -420,6 +423,7 @@ Eraser (X)	橡皮擦 (X)
 Even	偶數
 Every control	所有控制項
 Every frame	每個影格
+Everywhere	所有地方
 Exclusive Fullscreen	獨佔全螢幕
 Expand	展開
 Expected {}	預期為 {}
@@ -450,6 +454,8 @@ Files	檔案
 Fill	填滿
 Fill (F)	填滿 (F)
 Fill and expand	填滿並展開
+Fill the screen with the game, or stop	讓遊戲占滿螢幕，或恢復
+Fills the air	充滿空氣
 Filmic	電影感
 Filter	篩選
 Final drive	主減速比
@@ -596,6 +602,7 @@ How far one is from the other	兩者之間的距離
 How far the mouse has gone	滑鼠移動了多遠
 How far the nearest of some strewn points is, from 0 to 1	到散布點中最近一點的距離，0 到 1
 How far the surface goes from its place	表面離開原位的距離
+How fast the game goes, as in slow motion	遊戲進行的快慢，例如慢動作
 How high the ground of a terrain is there	地形在該處的高度
 How high the water is there	那裡的水面有多高
 How long a path is	路徑有多長
@@ -630,6 +637,7 @@ In groups	成群
 In its container	在容器中
 In layers	所在圖層
 In other windows	在其他視窗中
+In the fog	在霧中
 InOut	InOut
 Index	索引
 Inherit	繼承
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	沒有存放播放器的資料夾
 There is no function {}	沒有函式 {}
 There is no node to paste	沒有可貼上的節點
 Thickness	厚度
+Thins upwards	向上變薄
 This button is pressed	此按鈕已按下
 This button is switched	此按鈕已切換
 This control loses the keyboard	此控制項失去鍵盤
@@ -1416,6 +1425,7 @@ Top to Bottom	由上至下
 Torque	扭矩
 Touch button	觸控按鈕
 TouchScreen Only	僅觸控螢幕
+Towards lights	朝向光源
 Towards the eye	朝向眼睛
 Trail	拖尾
 Trail time (s)	拖尾時間（秒）
@@ -1490,6 +1500,7 @@ Visible	可見
 Visible letters	可見字數
 Visible part	可見部分
 Volume	音量
+Volumetric fog	體積霧
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting

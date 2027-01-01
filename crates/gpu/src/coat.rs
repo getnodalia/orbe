@@ -4,6 +4,7 @@
 //!
 //! The lines of the shaders that begin with `//+` are only there in the painted ones.
 
+use crate::mist::misty;
 use crate::three::{pipeline, Layouts, Part, OBJECT_SHADER, SHADER, SHADOW_SHADER};
 use orbe_paint::{Output, Paint, GROUP, MAX_PARAMS};
 use orbe_render3d::{Coat, Mesh, COAT_STEP};
@@ -87,6 +88,8 @@ pub(crate) fn sources(paint: &Paint) -> [String; 2] {
 struct Painted {
     paint: Arc<Paint>,
     modules: [wgpu::ShaderModule; 2],
+    /// That of the scene in fog that has a body.
+    foggy: Option<wgpu::ShaderModule>,
     parts: Vec<(Part, wgpu::RenderPipeline)>,
     frame: u64,
 }
@@ -124,6 +127,7 @@ impl Paints {
                 self.all.push(Painted {
                     paint: Arc::clone(paint),
                     modules,
+                    foggy: None,
                     parts: Vec::new(),
                     frame,
                 });
@@ -136,7 +140,20 @@ impl Paints {
             return Some(ready.clone());
         }
         let [scene, shadow] = &painted.modules;
-        let module = if part.is_depth() { shadow } else { scene };
+        let module = if part.is_depth() {
+            shadow
+        } else if part.in_fog() {
+            let paint = &painted.paint;
+            painted.foggy.get_or_insert_with(|| {
+                let [scene, _] = sources(paint);
+                device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("orbe 3d paint in fog"),
+                    source: wgpu::ShaderSource::Wgsl(misty(&scene).into()),
+                })
+            })
+        } else {
+            scene
+        };
         let made = pipeline(device, layouts, module, part, true);
         painted.parts.push((part, made.clone()));
         Some(made)
@@ -171,7 +188,7 @@ pub(crate) fn slope_floats(mesh: &Mesh) -> Vec<f32> {
 
 /// Paints that between them use everything, for the tests.
 #[cfg(test)]
-pub(crate) fn shaders() -> Vec<String> {
+fn paints() -> Vec<Paint> {
     let all = "orbe_paint 1
 param a = 0.5 from 0 to 1
 param b = vec2(1, 2)
@@ -198,11 +215,28 @@ normal = normalize(normal + bent * 0.2)
     let examples = orbe_paint::EXAMPLES.map(|(_, source)| source);
     std::iter::once(all)
         .chain(examples)
-        .flat_map(|source| {
-            let paint = Paint::parse(source).expect("a paint that parses");
-            let [scene, shadow] = sources(&paint);
-            let [sharp, smooth] = crate::flat_coat::sources(&paint);
+        .map(|source| Paint::parse(source).expect("a paint that parses"))
+        .collect()
+}
+
+/// Every shader here, for the tests.
+#[cfg(test)]
+pub(crate) fn shaders() -> Vec<String> {
+    (paints().iter())
+        .flat_map(|paint| {
+            let [scene, shadow] = sources(paint);
+            let [sharp, smooth] = crate::flat_coat::sources(paint);
             [scene, shadow, sharp, smooth]
         })
         .collect()
+}
+
+/// The shaders that draw the scene, for the tests.
+#[cfg(test)]
+pub(crate) fn scenes() -> Vec<String> {
+    let scene = |paint| {
+        let [scene, _] = sources(paint);
+        scene
+    };
+    paints().iter().map(scene).collect()
 }

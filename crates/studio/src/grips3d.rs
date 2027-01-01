@@ -106,7 +106,8 @@ fn measure(tree: &SceneTree, h: Handle<Node>) -> Option<Measure> {
             Some(Measure::Box(size(Vec3::ONE), all))
         }
         "ReflectionProbe" => Some(Measure::Box(size(Vec3::new(20.0, 20.0, 20.0)), all)),
-        "Decal" => Some(Measure::Box(size(Vec3::new(2.0, 2.0, 2.0)), all)),
+        "FogVolume" if matches!(tree.property(h, "shape"), Some(Variant::Int(4))) => None,
+        "Decal" | "FogVolume" => Some(Measure::Box(size(Vec3::new(2.0, 2.0, 2.0)), all)),
         "AreaLight3D" => {
             let size = match tree.property(h, "area_size") {
                 Some(Variant::Vec2(v)) => Vec3::new(v.x, v.y, 0.0),

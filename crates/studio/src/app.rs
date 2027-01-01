@@ -1888,6 +1888,7 @@ impl Studio {
         let changes = game.take_sound_changes();
         let held = game.held_sounds();
         game.vibrate();
+        let quits = game.quits();
         for link in game.take_links() {
             ctx.open_url(egui::OpenUrl::new_tab(link));
         }
@@ -1910,6 +1911,9 @@ impl Studio {
                 }
                 game.hear_buses(speaker.levels());
             }
+        }
+        if quits {
+            self.apply(Action::Stop);
         }
         ctx.request_repaint();
     }

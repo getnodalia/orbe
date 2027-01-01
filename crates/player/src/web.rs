@@ -82,6 +82,8 @@ async fn run(document: &Document) -> Result<(), String> {
 thread_local! {
     /// How far the mouse has gone since it was last asked, while the page holds it.
     static MOVED: Cell<Vec2> = const { Cell::new(Vec2::ZERO) };
+    /// Whether the page is to fill the screen and does not yet.
+    static FILLS: Cell<bool> = const { Cell::new(false) };
     /// Whether the page is told of every movement, and whether the game wanted the mouse last.
     static LISTENS: Cell<(bool, bool)> = const { Cell::new((false, false)) };
 }
@@ -122,6 +124,29 @@ pub(crate) fn moved(captured: bool, clicked: bool) -> Option<Vec2> {
     }
     let by = MOVED.replace(Vec2::ZERO);
     holds.then_some(by)
+}
+
+/// Has the page fill the screen or not when `asked`, and says whether it does. A browser lets it
+/// only after a click or a key, so what it did not let waits for the next one.
+pub(crate) fn fill_screen(asked: Option<bool>, clicked: bool) -> bool {
+    let Some(document) = web_sys::window().and_then(|w| w.document()) else {
+        return false;
+    };
+    let full = document.fullscreen_element().is_some();
+    let waits = asked.unwrap_or(FILLS.get() && !full);
+    FILLS.set(waits);
+    if asked == Some(false) && full {
+        document.exit_fullscreen();
+    }
+    if waits && !full && (clicked || asked.is_some()) {
+        if let Some(canvas) = document.get_element_by_id(CANVAS) {
+            // The browser says no to the console on its own.
+            if let Err(e) = canvas.request_fullscreen() {
+                web_sys::console::warn_1(&e);
+            }
+        }
+    }
+    full
 }
 
 /// The browser's language, such as `es-ES`, or nothing.

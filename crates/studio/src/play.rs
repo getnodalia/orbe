@@ -153,6 +153,12 @@ impl Play {
         }
     }
 
+    /// Whether the game asked to close. There is no window of its own to fill the screen with.
+    pub fn quits(&mut self) -> bool {
+        self.game.take_fullscreen();
+        self.game.quits()
+    }
+
     /// Feeds one input event to the game.
     pub fn handle(&mut self, event: Event) {
         self.game.handle(event);

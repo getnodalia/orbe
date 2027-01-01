@@ -180,6 +180,18 @@ impl Lens {
         ((point - self.eye_of(point)).length() - self.drawn_back).max(0.0)
     }
 
+    /// Where the ray through the place `across` and `up` of the picture, both from -1 to 1, starts
+    /// and how far it goes for each unit ahead. `axes` are the camera's [`Camera3d::sky_axes`].
+    pub(crate) fn ray(&self, axes: [Vec3; 3], (across, up): (f32, f32)) -> (Vec3, Vec3) {
+        let [right, above, middle] = axes;
+        if !self.flat {
+            return (self.eye, right * across + above * up + middle);
+        }
+        let side = |axis: Vec3, by: f32| axis.normalized().unwrap_or(Vec3::ZERO) * by;
+        let from = self.eye + side(right, across / self.across) + side(above, up / self.up);
+        (from, self.ahead)
+    }
+
     /// The place `point` is seen from: the camera's, or the one on its plane straight behind it.
     pub fn eye_of(&self, point: Vec3) -> Vec3 {
         if self.flat {

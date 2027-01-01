@@ -9,6 +9,7 @@ use crate::environment::{Environment, Glow, Sky, Tonemap};
 use crate::lens::Lens;
 use crate::light::{rig, Rig};
 use crate::mirror::Mirror;
+use crate::mist::Haze;
 use crate::model::Blend;
 use crate::probe::placed;
 use crate::scene::{drawing_order, Camera3d, Casts, Material, Object, Scene3d};
@@ -270,6 +271,8 @@ pub(crate) struct Lighting {
     behind: Option<Backdrop>,
     /// How far what they see is, for those that ask.
     beyond: Option<Beyond>,
+    /// The fog with a body.
+    haze: Option<Haze>,
 }
 
 impl Lighting {
@@ -286,6 +289,7 @@ impl Lighting {
             tonemap: Tonemap::Linear,
             behind: None,
             beyond: None,
+            haze: None,
         }
     }
 }
@@ -555,6 +559,27 @@ fn fill(tri: [Screen; 3], target: &mut Target, object: &Object, scene: &Scene3d,
                     *c += (finite_or_zero(f).clamp(0.0, 1.0) - *c) * part;
                 }
             }
+            let haze = (view.lighting.haze.as_ref())
+                .filter(|_| skin.blend != Blend::Opaque && !view.lighting.bare);
+            if let Some(haze) = haze {
+                let lighting = &view.lighting;
+                let (light, left) = haze.before(
+                    world,
+                    eye,
+                    &view.lens,
+                    (x, y),
+                    (&lighting.rig, &lighting.maps),
+                    (lighting.exposure, lighting.tonemap),
+                );
+                let over = if skin.blend == Blend::Add {
+                    [0.0; 3]
+                } else {
+                    light
+                };
+                for (c, light) in rgb.iter_mut().zip(over) {
+                    *c = *c * left + light;
+                }
+            }
             if let (Some(d), Some(px)) = (target.depth.get_mut(idx), target.color.get_mut(idx)) {
                 let [r, g, b] = rgb;
                 if skin.blend == Blend::Opaque {
@@ -656,6 +681,18 @@ fn draw_sky(sky: &Sky, panorama: Option<&Texture>, view: &View, target: &mut Tar
     }
 }
 
+/// Lays the fog over what is drawn in the target.
+fn lay(haze: &Haze, view: &View, target: &mut Target) {
+    let (width, shown) = (
+        target.width.max(1),
+        (view.lighting.exposure, view.lighting.tonemap),
+    );
+    for (i, (px, depth)) in target.color.iter_mut().zip(&target.depth).enumerate() {
+        let at = (i % width, target.top + i / width);
+        haze.lay(px, at, *depth, &view.lens, shown);
+    }
+}
+
 /// Rows of `w` samples as pixels, each the mean of `s` by `s` of them.
 fn halved(color: &[[f32; 4]], w: usize, s: usize) -> Vec<[f32; 4]> {
     let (across, n) = (w / s, (s * s) as f32);
@@ -724,12 +761,21 @@ pub fn render3d(
         if let (Some(lens), Some(view_matrix)) = (camera.lens(aspect), camera.inside()) {
             let rig = rig(scene, aspect);
             let maps = Maps::new(scene, &moves, &rig);
+            let around = Surroundings::of(scene).with(placed(scene));
+            let haze = Haze::new(
+                (scene, &moves),
+                camera,
+                &lens,
+                (w, h),
+                2 * samples as usize,
+                (&rig, &maps, &around),
+            );
             let exposure = finite_or_zero(scene.environment.exposure).max(0.0);
             let view = View {
                 lighting: Lighting {
                     rig,
                     maps,
-                    around: Surroundings::of(scene).with(placed(scene)),
+                    around,
                     contact: Contact::new((scene, &moves), camera, aspect, (w, h)),
                     mirror: None,
                     bare: scene.environment.reflections.is_some(),
@@ -737,6 +783,7 @@ pub fn render3d(
                     tonemap: scene.environment.tonemap,
                     behind: None,
                     beyond: None,
+                    haze,
                 },
                 camera,
                 lens,
@@ -757,15 +804,25 @@ pub fn render3d(
             draw_sky(sky, scene.panorama.as_deref(), view, target);
         }
         let strip = to_clip.map(|all| strip(&all, target));
+        let mut haze = view.lighting.haze.as_ref().filter(|_| !bare);
         for &i in &order {
             let Some(object) = scene.objects.get(i) else {
                 continue;
             };
             let seen = object.showing.seen_by(view.camera.layers)
                 && !strip.is_some_and(|strip| is_out_of(&strip, object));
+            if object.skin.see_through() {
+                // The fog goes over what is solid, and each of the others wears its own.
+                if let Some(haze) = haze.take() {
+                    lay(haze, view, target);
+                }
+            }
             if seen && !(solid && object.skin.see_through()) {
                 draw_object((object, moves.at(i)), scene, view, view_matrix, target);
             }
+        }
+        if let Some(haze) = haze {
+            lay(haze, view, target);
         }
     };
 
@@ -1035,6 +1092,7 @@ mod tests {
             time: 0.0,
             objects,
             decals: Vec::new(),
+            clouds: Vec::new(),
             lights: vec![sun_from_front()],
             camera: Some(Camera3d::default()),
             ambient: Color::new(0.0, 0.0, 0.0, 1.0),
@@ -1458,6 +1516,7 @@ mod tests {
             time: 0.0,
             objects: vec![floor, plate],
             decals: Vec::new(),
+            clouds: Vec::new(),
             lights: vec![Light {
                 kind,
                 color: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -1468,6 +1527,7 @@ mod tests {
                 },
                 shine: 1.0,
                 darkness: 1.0,
+                mist: 1.0,
                 shadows,
                 blur: 1.0,
                 layers: crate::ALL_LAYERS,
@@ -1950,6 +2010,7 @@ mod tests {
             tonemap: Tonemap::Linear,
             behind: None,
             beyond: None,
+            haze: None,
         };
         let eye = Vec3::new(0.0, 0.0, 2.0);
         let [r, g, b] = shade(

@@ -92,6 +92,9 @@ pub fn main() -> ExitCode {
         .with_title(title.clone())
         .with_inner_size(window)
         .with_min_inner_size([320.0, 200.0]);
+    if matches!(&loaded, Ok((c, _)) if c.project.screen.full) {
+        viewport = viewport.with_fullscreen(true);
+    }
     let (loaded, icon) = match loaded {
         Ok((content, icon)) => (Ok(content), icon),
         Err(e) => (Err(e), None),

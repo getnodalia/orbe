@@ -94,7 +94,7 @@ fn around(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Option<Figure> {
 }
 
 fn has_sign(kind: &str) -> bool {
-    matches!(kind, "Camera3D" | "ReflectionProbe" | "Decal")
+    matches!(kind, "Camera3D" | "ReflectionProbe" | "Decal" | "FogVolume")
         || kind.ends_with("Light3D")
         || kind.ends_with("Joint3D")
 }
@@ -181,6 +181,36 @@ fn reach(tree: &SceneTree, h: Handle<Node>, kind: &str) -> Vec<(Vec3, Vec3)> {
             lines.push((point(0.0, 1.0), tip));
             lines.push((point(wing, -0.7), tip));
             lines.push((point(-wing, -0.7), tip));
+        }
+        // The room its cloud takes, which has no end when it is everywhere.
+        "FogVolume" => {
+            let size = vector(tree, h, "size").unwrap_or(Vec3::new(2.0, 2.0, 2.0));
+            let half = size * 0.5;
+            match tree.property(h, "shape") {
+                Some(Variant::Int(4)) => {}
+                Some(Variant::Int(0)) => {
+                    let steps = (0..=32_u8).map(|i| f32::from(i) / 32.0 * std::f32::consts::TAU);
+                    let points: Vec<(f32, f32)> = steps.map(|t| (t.cos(), t.sin())).collect();
+                    let rings: [fn(f32, f32) -> Vec3; 3] = [
+                        |c, s| Vec3::new(c, s, 0.0),
+                        |c, s| Vec3::new(0.0, c, s),
+                        |c, s| Vec3::new(c, 0.0, s),
+                    ];
+                    for ring in rings {
+                        let place = |&(c, s): &(f32, f32)| {
+                            let p = ring(c, s);
+                            world.transform_point(Vec3::new(
+                                p.x * half.x,
+                                p.y * half.y,
+                                p.z * half.z,
+                            ))
+                        };
+                        let next = points.iter().skip(1);
+                        lines.extend(points.iter().zip(next).map(|(a, b)| (place(a), place(b))));
+                    }
+                }
+                _ => lines.extend(placed(&Figure::Box { half }, world)),
+            }
         }
         // What it sees, as far as the first few units of it.
         "Camera3D" => {

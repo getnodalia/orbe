@@ -271,8 +271,10 @@ Clip the text	Beskær teksten
 Clockwise	Med uret
 Clockwise and Counter Clockwise	Med og mod uret
 Close	Luk
+Close the game	Luk spillet
 Close the holes of a terrain	Lukker hullerne i et terræn
 Closed	Lukket
+Cloud	Sky
 Clouds	Skyer
 Collision	Kollision
 Colour	Farve
@@ -400,6 +402,7 @@ Elastic	Elastisk
 Ellipsis	Ellipse
 Ellipsis (6+ Characters)	Ellipse (6+ tegn)
 Ellipsis (Always)	Ellipse (altid)
+Ellipsoid	Ellipsoide
 Ellipsoid (Local)	Ellipsoide (lokal)
 Email	E-mail
 Emitting	Udsender
@@ -420,6 +423,7 @@ Eraser (X)	Viskelæder (X)
 Even	Lige
 Every control	Alle kontrolelementer
 Every frame	Hver billedramme
+Everywhere	Overalt
 Exclusive Fullscreen	Eksklusiv fuldskærm
 Expand	Udvid
 Expected {}	Forventede {}
@@ -450,6 +454,8 @@ Files	Filer
 Fill	Udfyld
 Fill (F)	Udfyld (F)
 Fill and expand	Udfyld og udvid
+Fill the screen with the game, or stop	Fyld skærmen med spillet, eller stop
+Fills the air	Fylder luften
 Filmic	Filmisk
 Filter	Filter
 Final drive	Slutgear
@@ -596,6 +602,7 @@ How far one is from the other	Hvor langt den ene er fra den anden
 How far the mouse has gone	Hvor langt musen er flyttet
 How far the nearest of some strewn points is, from 0 to 1	Afstanden til det nærmeste af nogle spredte punkter, fra 0 til 1
 How far the surface goes from its place	Hvor langt overfladen går fra sit sted
+How fast the game goes, as in slow motion	Hvor hurtigt spillet går, som i slowmotion
 How high the ground of a terrain is there	Hvor højt terrænets jord er der
 How high the water is there	Hvor højt vandet står dér
 How long a path is	Hvor lang en sti er
@@ -630,6 +637,7 @@ In groups	I grupper
 In its container	I sin beholder
 In layers	I lagene
 In other windows	I andre vinduer
+In the fog	I tågen
 InOut	Ind og ud
 Index	Indeks
 Inherit	Arv
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Der er ingen mappe at gemme afspilleren
 There is no function {}	Funktionen {} findes ikke
 There is no node to paste	Der er ingen node at indsætte
 Thickness	Tykkelse
+Thins upwards	Tyndere opad
 This button is pressed	Denne knap er trykket ned
 This button is switched	Denne knap er slået til
 This control loses the keyboard	Dette element mister tastaturet
@@ -1416,6 +1425,7 @@ Top to Bottom	Top til bund
 Torque	Moment
 Touch button	Berøringsknap
 TouchScreen Only	Kun berøringsskærm
+Towards lights	Mod lyset
 Towards the eye	Mod øjet
 Trail	Spor
 Trail time (s)	Sporets tid (s)
@@ -1490,6 +1500,7 @@ Visible	Synlig
 Visible letters	Synlige bogstaver
 Visible part	Synlig del
 Volume	Lydstyrke
+Volumetric fog	Volumetrisk tåge
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-emission
 VoxelGI Lighting	VoxelGI-belysning

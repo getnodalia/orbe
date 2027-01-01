@@ -271,8 +271,10 @@ Clip the text	Одсеци текст
 Clockwise	У смеру казаљке на сату
 Clockwise and Counter Clockwise	У смеру и супротно од казаљке
 Close	Затвори
+Close the game	Затвори игру
 Close the holes of a terrain	Затвара рупе у терену
 Closed	Затворено
+Cloud	Облак
 Clouds	Облаци
 Collision	Судар
 Colour	Боја
@@ -400,6 +402,7 @@ Elastic	Еластично
 Ellipsis	Три тачке
 Ellipsis (6+ Characters)	Три тачке (од 6 знакова)
 Ellipsis (Always)	Три тачке (увек)
+Ellipsoid	Елипсоид
 Ellipsoid (Local)	Елипсоид (локално)
 Email	Е-пошта
 Emitting	Емитује
@@ -420,6 +423,7 @@ Eraser (X)	Гумица (X)
 Even	Парно
 Every control	Све контроле
 Every frame	Сваки кадар
+Everywhere	Свуда
 Exclusive Fullscreen	Ексклузивни цео екран
 Expand	Прошири
 Expected {}	Очекивано {}
@@ -450,6 +454,8 @@ Files	Датотеке
 Fill	Попуни
 Fill (F)	Попуни (F)
 Fill and expand	Попуни и прошири
+Fill the screen with the game, or stop	Испуни екран игром или престани
+Fills the air	Испуњава ваздух
 Filmic	Филмска
 Filter	Филтер
 Final drive	Завршни пренос
@@ -596,6 +602,7 @@ How far one is from the other	Колико је једно удаљено од �
 How far the mouse has gone	Колико се миш померио
 How far the nearest of some strewn points is, from 0 to 1	Удаљеност до најближе од расутих тачака, од 0 до 1
 How far the surface goes from its place	Колико се површина одмиче од свог места
+How fast the game goes, as in slow motion	Колико брзо иде игра, као успорени снимак
 How high the ground of a terrain is there	Колико је тло терена ту високо
 How high the water is there	Колико је висока вода тамо
 How long a path is	Колико је путања дуга
@@ -630,6 +637,7 @@ In groups	У групама
 In its container	У свом контејнеру
 In layers	У слојевима
 In other windows	У другим прозорима
+In the fog	У магли
 InOut	InOut
 Index	Индекс
 Inherit	Наслеђује
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Нема фасцикле у којој
 There is no function {}	Нема функције {}
 There is no node to paste	Нема чвора за лепљење
 Thickness	Дебљина
+Thins upwards	Ређа навише
 This button is pressed	Ово дугме је притиснуто
 This button is switched	Ово дугме је укључено
 This control loses the keyboard	Ова контрола губи тастатуру
@@ -1416,6 +1425,7 @@ Top to Bottom	Одозго надоле
 Torque	Обртни момент
 Touch button	Дугме на додир
 TouchScreen Only	Само додирни екран
+Towards lights	Ка светлу
 Towards the eye	Ка оку
 Trail	Траг
 Trail time (s)	Трајање трага (с)
@@ -1490,6 +1500,7 @@ Visible	Видљиво
 Visible letters	Видљива слова
 Visible part	Видљиви део
 Volume	Јачина
+Volumetric fog	Запреминска магла
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting

@@ -271,8 +271,10 @@ Clip the text	Oříznout text
 Clockwise	Ve směru hodinových ručiček
 Clockwise and Counter Clockwise	Po i proti směru hodinových ručiček
 Close	Zavřít
+Close the game	Zavřít hru
 Close the holes of a terrain	Zavře díry v terénu
 Closed	Zavřeno
+Cloud	Mrak
 Clouds	Mraky
 Collision	Kolize
 Colour	Barva
@@ -400,6 +402,7 @@ Elastic	Pružné
 Ellipsis	Výpustka
 Ellipsis (6+ Characters)	Výpustka (6+ znaků)
 Ellipsis (Always)	Výpustka (vždy)
+Ellipsoid	Elipsoid
 Ellipsoid (Local)	Elipsoid (lokální)
 Email	E-mail
 Emitting	Vysílá
@@ -420,6 +423,7 @@ Eraser (X)	Guma (X)
 Even	Sudé
 Every control	Všechny ovládací prvky
 Every frame	Každý snímek
+Everywhere	Všude
 Exclusive Fullscreen	Výhradní celá obrazovka
 Expand	Roztáhnout
 Expected {}	Očekáváno: {}
@@ -450,6 +454,8 @@ Files	Soubory
 Fill	Výplň
 Fill (F)	Výplň (F)
 Fill and expand	Výplň a roztáhnout
+Fill the screen with the game, or stop	Vyplnit obrazovku hrou, nebo přestat
+Fills the air	Vyplňuje vzduch
 Filmic	Filmová
 Filter	Filtr
 Final drive	Stálý převod
@@ -596,6 +602,7 @@ How far one is from the other	Jak daleko je jeden od druhého
 How far the mouse has gone	Jak daleko se myš posunula
 How far the nearest of some strewn points is, from 0 to 1	Vzdálenost k nejbližšímu z rozházených bodů, od 0 do 1
 How far the surface goes from its place	Jak daleko se povrch posune ze svého místa
+How fast the game goes, as in slow motion	Jak rychle hra běží, třeba zpomaleně
 How high the ground of a terrain is there	Jak vysoko je tam povrch terénu
 How high the water is there	Jak vysoko je tam voda
 How long a path is	Jak dlouhá je cesta
@@ -630,6 +637,7 @@ In groups	Ve skupinách
 In its container	Ve svém kontejneru
 In layers	Ve vrstvách
 In other windows	V jiných oknech
+In the fog	V mlze
 InOut	Dovnitř a ven
 Index	Index
 Inherit	Zdědit
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Není složka, kam přehrávač uložit
 There is no function {}	Funkce {} neexistuje
 There is no node to paste	Není žádný uzel k vložení
 Thickness	Tloušťka
+Thins upwards	Nahoru řidší
 This button is pressed	Toto tlačítko je stisknuto
 This button is switched	Toto tlačítko je přepnuto
 This control loses the keyboard	Tento prvek ztratí klávesnici
@@ -1416,6 +1425,7 @@ Top to Bottom	Shora dolů
 Torque	Točivý moment
 Touch button	Dotykové tlačítko
 TouchScreen Only	Pouze dotykový displej
+Towards lights	Ke světlu
 Towards the eye	Směrem k oku
 Trail	Stopa
 Trail time (s)	Doba stopy (s)
@@ -1490,6 +1500,7 @@ Visible	Viditelné
 Visible letters	Viditelná písmena
 Visible part	Viditelná část
 Volume	Hlasitost
+Volumetric fog	Objemová mlha
 VoxelGI Albedo	VoxelGI albedo
 VoxelGI Emission	VoxelGI emise
 VoxelGI Lighting	VoxelGI osvětlení

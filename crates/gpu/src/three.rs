@@ -7,6 +7,7 @@
 //! frames.
 
 use crate::coat::{coat_floats, slope_floats, Paints};
+use crate::mist::{mist_floats, MistPipelines, MIST_FLOATS};
 use crate::{Drawn, Gpu, GpuError, COLOR_FORMAT};
 use orbe_math::{Color, Mat4, Vec3};
 use orbe_render::{check_size, srgb_byte, Image, RenderError, Texture, MAX_PIXELS};
@@ -21,7 +22,7 @@ use orbe_render3d::{view_projection, Sky, SkyLight, SKY_COLUMNS, SKY_LEVELS, SKY
 use orbe_render3d::{MAX_DECALS, MAX_LAID};
 use orbe_render3d::{MAX_LIGHTS, MAX_PROJECTORS, MAX_SHADOW_VIEWS, SHADOW_SIZE};
 use std::collections::HashMap;
-use std::sync::{Arc, PoisonError};
+use std::sync::{Arc, OnceLock, PoisonError};
 
 const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 /// Bytes of one vertex: position, normal and picture coordinates.
@@ -37,14 +38,15 @@ const PROBES_DOWN: usize = 8;
 /// Thrown pictures one under the other on the picture of them all; the rest go beside them.
 const SLIDES_DOWN: usize = 4;
 /// Floats in the frame's uniform: view matrix, projection, eye, ambient, count, fog, sky, the
-/// camera's axes, the shadow views, the lights, the probes and the pictures the lights
-/// throw.
+/// camera's axes, the shadow views, the lights, the probes, the pictures the lights throw and
+/// the fog.
 const FRAME_FLOATS: usize = 16
     + 4 * 11
     + MAX_SHADOW_VIEWS * 16
     + MAX_LIGHTS * LIGHT_FLOATS
     + MAX_PROBES * PROBE_FLOATS
-    + MAX_PROJECTORS * PROJECTOR_FLOATS;
+    + MAX_PROJECTORS * PROJECTOR_FLOATS
+    + MIST_FLOATS;
 /// Floats one decal takes in their uniform.
 const DECAL_FLOATS: usize = 28;
 /// Floats in the decals' uniform: how many there are, the decals and where their pictures are.
@@ -193,7 +195,8 @@ struct Light {
     // views it has with 16 times the thousandths of its shine that are seen.
     fade: vec4<f32>,
     // The width of a shadow texel for each unit of distance, the blur of its edge with 16 times
-    // the thousandths of light it keeps away, and the picture it throws (negative for none).
+    // the thousandths of light it keeps away, and one more than the picture it throws (0 for
+    // none) with 32 times the thousandths of it that show in fog.
     texel: vec4<f32>,
 };
 // A box whose surfaces show what is seen from its middle.
@@ -214,6 +217,21 @@ struct Projector {
     up: vec4<f32>,
     // Its corner and its size on the picture of them all.
     place: vec4<f32>,
+};
+// As `orbe_render3d::RigCloud`.
+struct Cloud {
+    // The rows of the matrix from the world to its box.
+    x: vec4<f32>,
+    y: vec4<f32>,
+    z: vec4<f32>,
+    // w: its density.
+    tint: vec4<f32>,
+    // w: its shape and 8 times the thousandths of its fade.
+    glow: vec4<f32>,
+    // Its sides in parts of the shortest; w: how quickly it thins out upwards.
+    more: vec4<f32>,
+    // x: how high that is measured from.
+    base: vec4<f32>,
 };
 struct Frame {
     view: mat4x4<f32>,
@@ -243,6 +261,13 @@ struct Frame {
     lights: array<Light, 128>,
     probes: array<Probe, 16>,
     projectors: array<Projector, 16>,
+    // Fog with a body, as `orbe_render3d::RigMist`: its colour and density, its own light and
+    // lean, and how far it reaches, how many clouds there are, how much of the soft light it
+    // throws and how many dots each of its own covers.
+    mist: vec4<f32>,
+    mist_glow: vec4<f32>,
+    mist_more: vec4<f32>,
+    clouds: array<Cloud, 12>,
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 // Depths are read as plain numbers: WebGL cannot fetch from a depth texture that is typed so.
@@ -486,11 +511,24 @@ fn moved(look: Look, k: i32, wide: f32) -> vec3<f32> {
 }
 fn blur_of(i: u32) -> f32 { return f32(u32(frame.lights[i].texel.y) & 15u); }
 fn views_of(i: u32) -> i32 { return i32(u32(frame.lights[i].fade.w) & 15u); }
+fn slide_of(i: u32) -> i32 { return i32(u32(frame.lights[i].texel.z) & 31u) - 1; }
+fn mist_of(i: u32) -> f32 { return f32(u32(frame.lights[i].texel.z) >> 5u) * 0.001; }
 fn shine_of(i: u32) -> f32 { return f32(u32(frame.lights[i].fade.w) >> 4u) * 0.001; }
 
 // What a shadow leaves of a light that is `seen` this much.
 fn left_of(i: u32, seen: f32) -> f32 {
     return 1.0 - f32(u32(frame.lights[i].texel.y) >> 4u) * 0.001 * (1.0 - seen);
+}
+
+// What is known of a rectangle's views before a place is looked at.
+fn depths_of(i: u32) -> Look {
+    let range = 1.0 / frame.lights[i].radiance.w;
+    let first = clamp(range * 0.002, 0.001, 0.1);
+    let last = max(range, first * 2.0);
+    var look: Look;
+    look.map = vec3<f32>(1.0 / frame.lights[i].texel.x, f32(textureDimensions(shadow_maps).x), frame.lights[i].fade.z);
+    look.depths = vec3<f32>(first, last, last / (last - first));
+    return look;
 }
 
 // How much of a rectangle is seen past what is in its way.
@@ -504,16 +542,11 @@ fn visible_area(i: u32, position: vec3<f32>, normal: vec3<f32>) -> f32 {
     let least = texel * blur_of(i);
     let right = frame.lights[i].axis.xyz;
     let up = upward(i);
-    let range = 1.0 / frame.lights[i].radiance.w;
-    let first = clamp(range * 0.002, 0.001, 0.1);
-    let last = max(range, first * 2.0);
-    var look: Look;
+    var look = depths_of(i);
     look.off = vec4<f32>(off, dot(normal, off));
     look.normal = normal;
     look.right = vec4<f32>(right, least / max(length(right), 1e-6));
     look.up = vec4<f32>(up, least / max(length(up), 1e-6));
-    look.map = vec3<f32>(1.0 / wide_texel, f32(textureDimensions(shadow_maps).x), frame.lights[i].fade.z);
-    look.depths = vec3<f32>(first, last, last / (last - first));
     var found = 0.0;
     var sum = 0.0;
     for (var k = 0; k < SEARCH_TAPS; k = k + 1) {
@@ -539,9 +572,11 @@ fn visible_area(i: u32, position: vec3<f32>, normal: vec3<f32>) -> f32 {
 
 // How much of a light gets past what is in its way, from the depth it saw.
 fn visible(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, distance: f32) -> f32 {
+    return visible_by(i, position, normal, towards, distance, blur_of(i));
+}
+fn visible_by(i: u32, position: vec3<f32>, normal: vec3<f32>, towards: vec3<f32>, distance: f32, blur: f32) -> f32 {
     let first = frame.lights[i].fade.z;
     if (first < 0.0) { return 1.0; }
-    let blur = blur_of(i);
     let dims = vec2<i32>(textureDimensions(shadow_maps));
     let size = f32(dims.x);
     let width = frame.lights[i].texel.x * distance;
@@ -1054,9 +1089,15 @@ fn tonemap_undone(shown: vec3<f32>) -> vec3<f32> {
 fn laid(rgb: vec3<f32>, position: vec3<f32>, alpha: f32, flags: u32) -> vec4<f32> {
     if ((flags & 64u) == 0u) { return vec4<f32>(fogged(rgb, position), 1.0); }
     let a = clamp(alpha, 0.0, 1.0);
-    if ((flags & 128u) == 0u) { return vec4<f32>(fogged(rgb, position) * a, a); }
+    //~ let haze = mist_before(position);
+    if ((flags & 128u) == 0u) {
+        var own = fogged(rgb, position);
+        //~ own = own * (1.0 - haze.a) + haze.rgb;
+        return vec4<f32>(own * a, a);
+    }
     // Light that is added sinks into the fog, which what is behind already wears.
-    let sunk = fogged(rgb, position) - fogged(vec3<f32>(0.0), position);
+    var sunk = fogged(rgb, position) - fogged(vec3<f32>(0.0), position);
+    //~ sunk = sunk * (1.0 - haze.a);
     return vec4<f32>(sunk * a, a);
 }
 
@@ -1100,6 +1141,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
     let duv2 = dpdy(v.uv);
     near_x = duv1;
     near_y = duv2;
+    //~ mist_at = v.clip.xy;
     let object = Object(v.albedo, v.surface, v.emission);
     let flags = u32(object.surface.w);
     if (!front && (flags & 2u) == 0u) { discard; }
@@ -1271,7 +1313,7 @@ fn surface(v: VertexOut, front: bool, bare: bool) -> vec4<f32> {
         let diffuse = (vec3<f32>(1.0) - f) * (1.0 / PI) * diffuse_color;
         let seen = left_of(i, visible(i, v.world, n, l, distance));
         var radiance = frame.lights[i].radiance.rgb * (part * seen * n_dot_l);
-        let slide = i32(frame.lights[i].texel.z);
+        let slide = slide_of(i);
         if (slide >= 0) { radiance = radiance * thrown(slide, -l); }
         out = out + (diffuse + specular * shine_of(i)) * radiance;
     }
@@ -1388,6 +1430,10 @@ pub(crate) enum Part {
     Mix,
     /// What adds its light.
     Add,
+    /// [`Part::Mix`] in a picture with fog that has a body.
+    MixInFog,
+    /// [`Part::Add`] in a picture with fog that has a body.
+    AddInFog,
     /// The light of what is reflected.
     Bare,
     /// The depth a light sees.
@@ -1402,18 +1448,25 @@ impl Part {
         matches!(self, Part::Shadow | Part::Own)
     }
 
-    fn of(blend: Blend) -> Part {
-        match blend {
-            Blend::Opaque => Part::Scene,
-            Blend::Mix => Part::Mix,
-            Blend::Add => Part::Add,
+    /// Whether it looks through fog that has a body.
+    pub(crate) fn in_fog(self) -> bool {
+        matches!(self, Part::MixInFog | Part::AddInFog)
+    }
+
+    fn of(blend: Blend, foggy: bool) -> Part {
+        match (blend, foggy) {
+            (Blend::Opaque, _) => Part::Scene,
+            (Blend::Mix, false) => Part::Mix,
+            (Blend::Add, false) => Part::Add,
+            (Blend::Mix, true) => Part::MixInFog,
+            (Blend::Add, true) => Part::AddInFog,
         }
     }
 }
 
 /// What the shaders of the scene are given.
 pub(crate) struct Layouts {
-    frame: wgpu::BindGroupLayout,
+    pub(crate) frame: wgpu::BindGroupLayout,
     object: wgpu::BindGroupLayout,
     view: wgpu::BindGroupLayout,
     coat: wgpu::BindGroupLayout,
@@ -1430,6 +1483,8 @@ pub(crate) struct Pipelines {
     own: wgpu::RenderPipeline,
     bare: wgpu::RenderPipeline,
     resolve: wgpu::RenderPipeline,
+    /// Made for the first picture with fog that has a body.
+    mist: OnceLock<MistPipelines>,
     pub(crate) layouts: Layouts,
     /// Reads a dot of a picture as it is, blended with nothing.
     exact: wgpu::Sampler,
@@ -1437,8 +1492,15 @@ pub(crate) struct Pipelines {
 }
 
 impl Pipelines {
+    fn mist(&self, device: &wgpu::Device) -> &MistPipelines {
+        self.mist
+            .get_or_init(|| MistPipelines::new(device, &self.layouts))
+    }
+
     fn of(&self, part: Part) -> &wgpu::RenderPipeline {
         match part {
+            Part::MixInFog => self.mist.get().map_or(&self.mix, |m| &m.mix),
+            Part::AddInFog => self.mist.get().map_or(&self.add, |m| &m.add),
             Part::Scene => &self.scene,
             Part::Mix => &self.mix,
             Part::Add => &self.add,
@@ -1512,8 +1574,8 @@ pub(crate) fn pipeline(
     };
     let (label, entry_point, blend) = match part {
         Part::Scene => ("orbe 3d", "fs_main", None),
-        Part::Mix => ("orbe 3d mix", "fs_main", Some(mix)),
-        Part::Add => ("orbe 3d add", "fs_main", Some(add)),
+        Part::Mix | Part::MixInFog => ("orbe 3d mix", "fs_main", Some(mix)),
+        Part::Add | Part::AddInFog => ("orbe 3d add", "fs_main", Some(add)),
         Part::Bare => ("orbe 3d bare", "fs_bare", None),
         Part::Shadow => ("orbe 3d shadow", "fs_main", None),
         Part::Own => ("orbe 3d depth", "fs_seen", None),
@@ -1538,7 +1600,7 @@ pub(crate) fn pipeline(
         primitive: wgpu::PrimitiveState::default(),
         depth_stencil: Some(wgpu::DepthStencilState {
             format: DEPTH_FORMAT,
-            depth_write_enabled: Some(!matches!(part, Part::Mix | Part::Add)),
+            depth_write_enabled: Some(!(part.in_fog() || matches!(part, Part::Mix | Part::Add))),
             depth_compare: Some(wgpu::CompareFunction::Less),
             stencil: wgpu::StencilState::default(),
             bias: wgpu::DepthBiasState::default(),
@@ -1814,6 +1876,7 @@ impl Pipelines {
             own,
             bare,
             resolve,
+            mist: OnceLock::new(),
             layouts,
             exact: device.create_sampler(&wgpu::SamplerDescriptor::default()),
             fine: device.create_sampler(&wgpu::SamplerDescriptor {
@@ -1869,7 +1932,12 @@ fn normal_matrix(model: &Mat4) -> Option<Mat4> {
 }
 
 /// The frame's uniform, or `None` when the scene has no camera that can see.
-fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> Option<Vec<f32>> {
+fn frame_uniform(
+    scene: &Scene3d,
+    rig: &Rig,
+    probes: &[Placed],
+    (aspect, coarse): (f32, u32),
+) -> Option<Vec<f32>> {
     let Some(camera) = &scene.camera else {
         return None;
     };
@@ -1939,7 +2007,8 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
         0.0,
     );
     out.extend(probes.iter().take(MAX_PROBES).flat_map(probe_floats));
-    out.resize(FRAME_FLOATS - MAX_PROJECTORS * PROJECTOR_FLOATS, 0.0);
+    let thrown = FRAME_FLOATS - MIST_FLOATS;
+    out.resize(thrown - MAX_PROJECTORS * PROJECTOR_FLOATS, 0.0);
     let cell = slide_cell(&rig.slides);
     out.extend(rig.projectors.iter().take(MAX_PROJECTORS).flat_map(|p| {
         let (left, top) = slide_corner(p.slide, cell);
@@ -1959,6 +2028,8 @@ fn frame_uniform(scene: &Scene3d, rig: &Rig, probes: &[Placed], aspect: f32) -> 
             down as f32,
         ]
     }));
+    out.resize(thrown, 0.0);
+    out.extend(mist_floats(rig, coarse));
     out.resize(FRAME_FLOATS, 0.0);
     Some(out)
 }
@@ -2049,7 +2120,7 @@ fn light_floats(l: &RigLight) -> [f32; LIGHT_FLOATS] {
         views + 16.0 * (l.shine * 1000.0).round(),
         l.texel,
         l.blur as f32 + 16.0 * (l.darkness * 1000.0).round(),
-        l.projector.map_or(-1.0, |p| p as f32),
+        l.projector.map_or(0.0, |p| p as f32 + 1.0) + 32.0 * (l.mist.min(16.0) * 1000.0).round(),
         up.z,
     ]
 }
@@ -2172,6 +2243,38 @@ struct Batch {
     first: u32,
     /// The box around each of its objects, and who takes them into account.
     objects: Vec<([Vec3; 8], Showing)>,
+}
+
+/// Draws one triangle over all of a picture, on top of what it has or instead of it.
+fn lay(
+    encoder: &mut wgpu::CommandEncoder,
+    pipeline: &wgpu::RenderPipeline,
+    group: &wgpu::BindGroup,
+    (view, over): (&wgpu::TextureView, bool),
+) {
+    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+        label: Some("orbe 3d mist"),
+        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+            view,
+            depth_slice: None,
+            resolve_target: None,
+            ops: wgpu::Operations {
+                load: if over {
+                    wgpu::LoadOp::Load
+                } else {
+                    wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT)
+                },
+                store: wgpu::StoreOp::Store,
+            },
+        })],
+        depth_stencil_attachment: None,
+        timestamp_writes: None,
+        occlusion_query_set: None,
+        multiview_mask: None,
+    });
+    pass.set_pipeline(pipeline);
+    pass.set_bind_group(0, group, &[]);
+    pass.draw(0..3, 0..1);
 }
 
 /// A pass and the pipeline it has, which is slow to set again.
@@ -2663,7 +2766,11 @@ impl Gpu {
         let aspect = width as f32 / height as f32;
         let rig = rig(scene, aspect);
         let probes = placed(scene);
-        let frame = frame_uniform(scene, &rig, &probes, aspect);
+        // The fog is looked through in a smaller picture.
+        let coarse = 2 * samples;
+        let frame = frame_uniform(scene, &rig, &probes, (aspect, coarse));
+        let mist = (rig.mist.is_some() && frame.is_some()).then(|| self.space.mist(device));
+        let foggy = mist.is_some();
         let rig_views = if frame.is_some() {
             rig.views.as_slice()
         } else {
@@ -2690,6 +2797,7 @@ impl Gpu {
             coat.is_some_and(|coat| coat.measures_behind())
         };
         let wanted = mirrors
+            || foggy
             || scene.environment.contact.is_some()
             || scene.objects.iter().any(|o| soft(o) || measured(o));
         let contact = to_clip.filter(|_| frame.is_some() && wanted);
@@ -2719,6 +2827,13 @@ impl Gpu {
             || nothing.clone(),
             |t| t.create_view(&wgpu::TextureViewDescriptor::default()),
         );
+        // The fog as it is looked through, and evened out.
+        let [hazy, even] = [(); 2].map(|()| {
+            let (w, h) = (width * samples, height * samples);
+            let small = |v: u32| if foggy { v.div_ceil(coarse) } else { 1 };
+            target(small(w), small(h), COLOR_FORMAT, drawn_usage)
+                .create_view(&wgpu::TextureViewDescriptor::default())
+        });
         let frame_groups = frame.map(|floats| {
             let uniform = self.buffer(
                 "orbe 3d frame",
@@ -2734,6 +2849,8 @@ impl Gpu {
                 (&plain, &nothing),
                 (&nothing, &nothing),
                 (&plain, &behind_view),
+                (&nothing, &hazy),
+                (&nothing, &even),
             ];
             seen_by.map(|(plain, behind)| {
                 device.create_bind_group(&wgpu::BindGroupDescriptor {
@@ -2836,7 +2953,7 @@ impl Gpu {
                         });
                         let coat = match &skin.coat {
                             Some(coat) => {
-                                let mut parts = vec![Part::of(skin.blend)];
+                                let mut parts = vec![Part::of(skin.blend, foggy)];
                                 let solid = skin.blend == Blend::Opaque;
                                 if !rig_views.is_empty() && skin.blend != Blend::Add {
                                     parts.push(Part::Shadow);
@@ -2961,7 +3078,7 @@ impl Gpu {
                 }
             }
         }
-        if let (true, Some([_, group, _]), Some(each)) = (mirrors, &frame_groups, &each) {
+        if let (true, Some([_, group, ..]), Some(each)) = (mirrors, &frame_groups, &each) {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("orbe 3d bare"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -2993,9 +3110,11 @@ impl Gpu {
                 batch.draw(&mut pass, pipeline, to_clip.as_ref(), |o| o.seen_by(sees));
             }
         }
-        // What sees behind it is drawn once the solid things are, so the work is cut there.
+        // What sees behind it, or wears the fog before it, is drawn once the solid things are, so
+        // the work is cut there.
         let solid = draws.partition_point(|b| b.blend == Blend::Opaque);
-        let (first, last) = draws.split_at(if looks { solid } else { draws.len() });
+        let halved = looks || foggy;
+        let (first, last) = draws.split_at(if halved { solid } else { draws.len() });
         let background = wgpu::Color {
             r: premul(clear.r),
             g: premul(clear.g),
@@ -3004,12 +3123,23 @@ impl Gpu {
         };
         for (batches, again) in [(first, false), (last, true)] {
             if again {
-                let Some(behind) = &behind else { break };
-                if twice {
-                    self.halve(&mut encoder, &color_view, &behind_view);
-                } else {
-                    let (from, to) = (color.as_image_copy(), behind.as_image_copy());
-                    encoder.copy_texture_to_texture(from, to, color.size());
+                if let (Some(mist), Some([bare, .., hazy_group, even_group])) =
+                    (mist, &frame_groups)
+                {
+                    lay(&mut encoder, &mist.small, bare, (&hazy, false));
+                    lay(&mut encoder, &mist.even, hazy_group, (&even, false));
+                    lay(&mut encoder, &mist.laid, even_group, (&color_view, true));
+                }
+                if batches.is_empty() {
+                    break;
+                }
+                match &behind {
+                    Some(_) if twice => self.halve(&mut encoder, &color_view, &behind_view),
+                    Some(behind) => {
+                        let (from, to) = (color.as_image_copy(), behind.as_image_copy());
+                        encoder.copy_texture_to_texture(from, to, color.size());
+                    }
+                    None => {}
                 }
             }
             let (load, load_depth) = if again {
@@ -3032,7 +3162,7 @@ impl Gpu {
                     view: &depth_view,
                     depth_ops: Some(wgpu::Operations {
                         load: load_depth,
-                        store: if looks && !again {
+                        store: if halved && !again {
                             wgpu::StoreOp::Store
                         } else {
                             wgpu::StoreOp::Discard
@@ -3044,7 +3174,7 @@ impl Gpu {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            if let Some([frame_group, _, seeing]) = &frame_groups {
+            if let Some([frame_group, _, seeing, ..]) = &frame_groups {
                 let frame_group = if again { seeing } else { frame_group };
                 if scene.environment.sky.is_some() && !again {
                     pass.set_pipeline(&self.space.sky);
@@ -3057,7 +3187,7 @@ impl Gpu {
                 }
                 let mut pass = Pass { pass, now: None };
                 for batch in batches {
-                    let pipeline = batch.pipeline(&self.space, Part::of(batch.blend));
+                    let pipeline = batch.pipeline(&self.space, Part::of(batch.blend, foggy));
                     batch.draw(&mut pass, pipeline, to_clip.as_ref(), |o| o.seen_by(sees));
                 }
             }

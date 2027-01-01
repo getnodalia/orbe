@@ -271,8 +271,10 @@ Clip the text	Utnij tekst
 Clockwise	Zgodnie z ruchem wskazówek zegara
 Clockwise and Counter Clockwise	Zgodnie i przeciwnie do ruchu wskazówek zegara
 Close	Zamknij
+Close the game	Zamknij grę
 Close the holes of a terrain	Zamyka dziury w terenie
 Closed	Zamknięty
+Cloud	Chmura
 Clouds	Chmury
 Collision	Kolizja
 Colour	Kolor
@@ -400,6 +402,7 @@ Elastic	Sprężysty
 Ellipsis	Wielokropek
 Ellipsis (6+ Characters)	Wielokropek (6+ znaków)
 Ellipsis (Always)	Wielokropek (zawsze)
+Ellipsoid	Elipsoida
 Ellipsoid (Local)	Elipsoida (lokalnie)
 Email	E-mail
 Emitting	Emituje
@@ -420,6 +423,7 @@ Eraser (X)	Gumka (X)
 Even	Parzysta
 Every control	Wszystkie kontrolki
 Every frame	Każda klatka
+Everywhere	Wszędzie
 Exclusive Fullscreen	Wyłączny tryb pełnoekranowy
 Expand	Rozwiń
 Expected {}	Oczekiwano {}
@@ -450,6 +454,8 @@ Files	Pliki
 Fill	Wypełnij
 Fill (F)	Wypełnij (F)
 Fill and expand	Wypełnij i rozwiń
+Fill the screen with the game, or stop	Wypełnij ekran grą albo przestań
+Fills the air	Wypełnia powietrze
 Filmic	Filmowa
 Filter	Filtr
 Final drive	Przekładnia główna
@@ -596,6 +602,7 @@ How far one is from the other	Jak daleko jedno jest od drugiego
 How far the mouse has gone	Jak daleko przesunęła się mysz
 How far the nearest of some strewn points is, from 0 to 1	Odległość do najbliższego z rozrzuconych punktów, od 0 do 1
 How far the surface goes from its place	Jak daleko powierzchnia odchodzi od swojego miejsca
+How fast the game goes, as in slow motion	Jak szybko toczy się gra, np. w zwolnionym tempie
 How high the ground of a terrain is there	Jak wysoko jest tam grunt terenu
 How high the water is there	Jak wysoko jest tam woda
 How long a path is	Jak długa jest ścieżka
@@ -630,6 +637,7 @@ In groups	W grupach
 In its container	W swoim kontenerze
 In layers	Na warstwach
 In other windows	W innych oknach
+In the fog	We mgle
 InOut	Wejście-wyjście
 Index	Indeks
 Inherit	Dziedzicz
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Nie ma folderu, w którym można trzyma
 There is no function {}	Nie ma funkcji {}
 There is no node to paste	Brak węzła do wklejenia
 Thickness	Grubość
+Thins upwards	Rzadsza w górę
 This button is pressed	Ten przycisk jest wciśnięty
 This button is switched	Ten przycisk jest przełączony
 This control loses the keyboard	Ta kontrolka traci klawiaturę
@@ -1416,6 +1425,7 @@ Top to Bottom	Od góry do dołu
 Torque	Moment obrotowy
 Touch button	Przycisk dotykowy
 TouchScreen Only	Tylko ekran dotykowy
+Towards lights	Ku światłu
 Towards the eye	W stronę oka
 Trail	Smuga
 Trail time (s)	Czas smugi (s)
@@ -1490,6 +1500,7 @@ Visible	Widoczny
 Visible letters	Widoczne litery
 Visible part	Widoczna część
 Volume	Głośność
+Volumetric fog	Mgła objętościowa
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emisja VoxelGI
 VoxelGI Lighting	Oświetlenie VoxelGI

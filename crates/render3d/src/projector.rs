@@ -216,6 +216,7 @@ mod tests {
             energy: 1.0,
             shine: 1.0,
             darkness: 1.0,
+            mist: 1.0,
             shadows: false,
             blur: 1.0,
             layers: crate::ALL_LAYERS,

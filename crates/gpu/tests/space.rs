@@ -15,7 +15,7 @@ use orbe_render3d::{
     render3d, Blend, Camera3d, Casts, Coat, Environment, Fog, Light, LightKind, Material, Mesh,
     Object, Probe, Probes, Projector, Scene3d, Skin, Sky, Slide, Tonemap, When, MAX_LIGHTS,
 };
-use orbe_render3d::{Decal, Laid};
+use orbe_render3d::{Cloud, CloudShape, Decal, Laid, Mist};
 use std::sync::Arc;
 
 const CLEAR: Color = Color::new(0.1, 0.1, 0.15, 1.0);
@@ -87,6 +87,7 @@ fn scene() -> Scene3d {
         turned.world * Mat4::from_quat(orbe_math::Quat::from_axis_angle(Vec3::Y, 0.6).unwrap());
     Scene3d {
         decals: Vec::new(),
+        clouds: Vec::new(),
         objects: vec![
             object(
                 Mesh::sphere(0.8, 24, 12).unwrap(),
@@ -381,6 +382,7 @@ fn a_scene_looks_the_same_on_the_card_as_on_the_processor() {
         sky_energy: 1.5,
         contact: None,
         reflections: None,
+        mist: None,
         glow: Some(orbe_render3d::Glow {
             intensity: 1.0,
             threshold: 0.5,
@@ -482,6 +484,7 @@ fn shadows_bulbs_and_spotlights_match_the_processor() {
         let light = Light {
             shine: 1.0,
             darkness: 1.0,
+            mist: 1.0,
             kind,
             color: Color::new(1.0, 1.0, 1.0, 1.0),
             energy: 6.0,
@@ -568,6 +571,7 @@ fn thrown_pictures_match_the_processor() {
     let light = |kind, slide: &Arc<Slide>, (right, up)| Light {
         shine: 1.0,
         darkness: 1.0,
+        mist: 1.0,
         kind,
         color: Color::new(1.0, 1.0, 1.0, 1.0),
         energy: 6.0,
@@ -723,6 +727,7 @@ fn far_reaching_shadows_and_reflections_match_the_processor() {
     scene.lights = vec![Light {
         shine: 1.0,
         darkness: 1.0,
+        mist: 1.0,
         kind: LightKind::Directional {
             direction: Vec3::new(-0.5, -1.0, -0.3),
         },
@@ -1309,5 +1314,131 @@ fn water_looks_the_same_on_the_card_as_on_the_processor() {
         let share = differing(&reference, &drawn, 10);
         eprintln!("{y}: {share}");
         assert!(share < 0.02, "{y}: {share} of the pixels differ");
+        // Water is painted and see-through, and wears the fog before it.
+        scene.environment.mist = Some(Mist {
+            density: 0.08,
+            soft: 1.0,
+            ..Mist::default()
+        });
+        let hazy = render3d(&scene, 160, 120, CLEAR).unwrap();
+        let drawn = gpu.render3d(&scene, 160, 120, CLEAR).unwrap();
+        let share = differing(&hazy, &drawn, 10);
+        assert!(share < 0.02, "in fog {y}: {share} of the pixels differ");
+        assert!(differing(&reference, &hazy, 10) > 0.3);
     }
+}
+
+#[test]
+fn fog_with_a_body_looks_the_same_on_the_card_as_on_the_processor() {
+    let Some(gpu) = gpu() else { return };
+    let cloud = |x: f32, shape, fade| Cloud {
+        world: Mat4::from_translation(Vec3::new(x, 0.2, -5.0)),
+        size: Vec3::new(1.4, 2.0, 1.4),
+        shape,
+        density: 2.0,
+        color: Color::new(0.9, 0.7, 0.5, 1.0),
+        glow: Color::new(0.0, 0.05, 0.1, 1.0),
+        falloff: 0.5,
+        fade,
+    };
+    let clouds = vec![
+        cloud(-2.0, CloudShape::Ellipsoid, 0.5),
+        cloud(-0.6, CloudShape::Cone, 0.3),
+        cloud(0.8, CloudShape::Cylinder, 0.1),
+        cloud(2.2, CloudShape::Box, 0.0),
+        Cloud {
+            density: 0.02,
+            ..cloud(0.0, CloudShape::World, 0.0)
+        },
+        Cloud {
+            density: -3.0,
+            ..cloud(0.1, CloudShape::Ellipsoid, 0.0)
+        },
+    ];
+    let air = Mist {
+        density: 0.06,
+        lean: 0.5,
+        reach: 30.0,
+        soft: 0.5,
+        ..Mist::default()
+    };
+    let light = |kind, energy| Light {
+        kind,
+        energy,
+        shadows: true,
+        mist: 1.5,
+        ..Light::directional(Vec3::Y, Color::new(1.0, 0.8, 0.6, 1.0), 1.0)
+    };
+    let mut full = scene();
+    full.lights.truncate(1);
+    full.lights[0].shadows = true;
+    full.lights.extend([
+        light(
+            LightKind::Point {
+                position: Vec3::new(0.0, 1.0, -3.0),
+                range: 6.0,
+                attenuation: 1.0,
+            },
+            3.0,
+        ),
+        light(
+            LightKind::Spot {
+                position: Vec3::new(-2.0, 2.5, -3.0),
+                direction: Vec3::new(0.4, -1.0, -0.3),
+                range: 8.0,
+                attenuation: 1.0,
+                angle: 0.5,
+                angle_attenuation: 1.0,
+            },
+            12.0,
+        ),
+        light(
+            LightKind::Area {
+                position: Vec3::new(2.0, 2.5, -4.0),
+                right: Vec3::X,
+                up: -Vec3::Z,
+                range: 8.0,
+                attenuation: 1.0,
+            },
+            8.0,
+        ),
+    ]);
+    for (at, blend) in [(-0.4, Blend::Mix), (0.9, Blend::Add)] {
+        full.objects.push(object(
+            Mesh::sphere(0.6, 24, 12).unwrap(),
+            Vec3::new(at, 0.3, -2.8),
+            Color::new(0.2, 0.7, 0.9, 0.5),
+            Skin {
+                blend,
+                ..Skin::default()
+            },
+        ));
+    }
+    let clear = render3d(&full, 160, 120, CLEAR).unwrap();
+    for (name, mist, clouds) in [
+        ("air", Some(air), vec![]),
+        ("clouds", None, clouds.clone()),
+        ("both", Some(air), clouds),
+    ] {
+        full.environment.mist = mist;
+        full.clouds = clouds;
+        for (w, h) in [(160, 120), (97, 131)] {
+            let reference = render3d(&full, w, h, CLEAR).unwrap();
+            let drawn = gpu.render3d(&full, w, h, CLEAR).unwrap();
+            let share = differing(&reference, &drawn, 5);
+            eprintln!("{name}: {share}");
+            assert!(share < 0.02, "{name} {w}x{h}: {share} of the pixels differ");
+            if w == 160 {
+                assert!(differing(&reference, &clear, 8) > 0.1, "{name}");
+            }
+        }
+    }
+    // A flat camera, which has no eye to look from.
+    if let Some(camera) = &mut full.camera {
+        camera.tall = Some(6.0);
+    }
+    let reference = render3d(&full, 160, 120, CLEAR).unwrap();
+    let drawn = gpu.render3d(&full, 160, 120, CLEAR).unwrap();
+    let share = differing(&reference, &drawn, 5);
+    assert!(share < 0.02, "flat: {share} of the pixels differ");
 }

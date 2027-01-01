@@ -271,8 +271,10 @@ Clip the text	Text abschneiden
 Clockwise	Im Uhrzeigersinn
 Clockwise and Counter Clockwise	Im und gegen den Uhrzeigersinn
 Close	Schließen
+Close the game	Das Spiel schließen
 Close the holes of a terrain	Schließt die Löcher eines Geländes
 Closed	Geschlossen
+Cloud	Wolke
 Clouds	Wolken
 Collision	Kollision
 Colour	Farbe
@@ -400,6 +402,7 @@ Elastic	Elastisch
 Ellipsis	Auslassung
 Ellipsis (6+ Characters)	Auslassung (6+ Zeichen)
 Ellipsis (Always)	Auslassung (immer)
+Ellipsoid	Ellipsoid
 Ellipsoid (Local)	Ellipsoid (lokal)
 Email	E-Mail
 Emitting	Sendet
@@ -420,6 +423,7 @@ Eraser (X)	Radierer (X)
 Even	Gerade
 Every control	Alle Steuerelemente
 Every frame	Jedes Bild
+Everywhere	Überall
 Exclusive Fullscreen	Exklusiver Vollbildmodus
 Expand	Erweitern
 Expected {}	Erwartet: {}
@@ -450,6 +454,8 @@ Files	Dateien
 Fill	Füllen
 Fill (F)	Füllen (F)
 Fill and expand	Füllen und erweitern
+Fill the screen with the game, or stop	Den Bildschirm mit dem Spiel füllen oder nicht mehr
+Fills the air	Füllt die Luft
 Filmic	Filmisch
 Filter	Filter
 Final drive	Achsantrieb
@@ -596,6 +602,7 @@ How far one is from the other	Der Abstand zwischen beiden
 How far the mouse has gone	Wie weit sich die Maus bewegt hat
 How far the nearest of some strewn points is, from 0 to 1	Der Abstand zum nächsten von verstreuten Punkten, von 0 bis 1
 How far the surface goes from its place	Wie weit die Oberfläche sich von ihrer Stelle entfernt
+How fast the game goes, as in slow motion	Wie schnell das Spiel läuft, etwa in Zeitlupe
 How high the ground of a terrain is there	Wie hoch der Boden eines Geländes dort ist
 How high the water is there	Wie hoch das Wasser dort steht
 How long a path is	Wie lang ein Pfad ist
@@ -630,6 +637,7 @@ In groups	In Gruppen
 In its container	In seinem Container
 In layers	In Ebenen
 In other windows	In anderen Fenstern
+In the fog	Im Nebel
 InOut	Ein und aus
 Index	Index
 Inherit	Erben
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Es gibt keinen Ordner für den Player
 There is no function {}	Die Funktion {} gibt es nicht
 There is no node to paste	Es ist kein Knoten zum Einfügen vorhanden
 Thickness	Dicke
+Thins upwards	Oben dünner
 This button is pressed	Diese Schaltfläche ist gedrückt
 This button is switched	Diese Schaltfläche ist umgeschaltet
 This control loses the keyboard	Dieses Steuerelement verliert die Tastatur
@@ -1416,6 +1425,7 @@ Top to Bottom	Von oben nach unten
 Torque	Drehmoment
 Touch button	Touch-Taste
 TouchScreen Only	Nur Touchscreen
+Towards lights	Zum Licht hin
 Towards the eye	Zum Auge hin
 Trail	Spur
 Trail time (s)	Spurdauer (s)
@@ -1490,6 +1500,7 @@ Visible	Sichtbar
 Visible letters	Sichtbare Zeichen
 Visible part	Sichtbarer Teil
 Volume	Lautstärke
+Volumetric fog	Volumetrischer Nebel
 VoxelGI Albedo	VoxelGI-Albedo
 VoxelGI Emission	VoxelGI-Emission
 VoxelGI Lighting	VoxelGI-Beleuchtung

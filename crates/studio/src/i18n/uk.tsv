@@ -271,8 +271,10 @@ Clip the text	Обрізати текст
 Clockwise	За годинниковою стрілкою
 Clockwise and Counter Clockwise	За годинниковою та проти годинникової стрілки
 Close	Закрити
+Close the game	Закрити гру
 Close the holes of a terrain	Закриває діри рельєфу
 Closed	Закрито
+Cloud	Хмара
 Clouds	Хмари
 Collision	Зіткнення
 Colour	Колір
@@ -400,6 +402,7 @@ Elastic	Пружний
 Ellipsis	Многокрапка
 Ellipsis (6+ Characters)	Многокрапка (від 6 символів)
 Ellipsis (Always)	Многокрапка (завжди)
+Ellipsoid	Еліпсоїд
 Ellipsoid (Local)	Еліпсоїд (локальний)
 Email	Ел. пошта
 Emitting	Випромінює
@@ -420,6 +423,7 @@ Eraser (X)	Гумка (X)
 Even	Парні
 Every control	Усі елементи
 Every frame	Кожен кадр
+Everywhere	Усюди
 Exclusive Fullscreen	Ексклюзивний повноекранний режим
 Expand	Розтягнути
 Expected {}	Очікувалося {}
@@ -450,6 +454,8 @@ Files	Файли
 Fill	Заливка
 Fill (F)	Заливка (F)
 Fill and expand	Заливка та розтягнення
+Fill the screen with the game, or stop	Розгорнути гру на весь екран або повернути
+Fills the air	Заповнює повітря
 Filmic	Плівкова
 Filter	Фільтр
 Final drive	Головна передача
@@ -596,6 +602,7 @@ How far one is from the other	Відстань між ними
 How far the mouse has gone	Наскільки зсунулася миша
 How far the nearest of some strewn points is, from 0 to 1	Відстань до найближчої з розкиданих точок, від 0 до 1
 How far the surface goes from its place	Наскільки поверхня відходить від свого місця
+How fast the game goes, as in slow motion	Як швидко йде гра, наприклад у сповільненні
 How high the ground of a terrain is there	Висота землі рельєфу в цьому місці
 How high the water is there	Як високо там вода
 How long a path is	Якої довжини шлях
@@ -630,6 +637,7 @@ In groups	Групами
 In its container	У своєму контейнері
 In layers	У шарах
 In other windows	В інших вікнах
+In the fog	У тумані
 InOut	InOut
 Index	Індекс
 Inherit	Успадкувати
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Немає теки, де зберіг�
 There is no function {}	Функції {} немає
 There is no node to paste	Немає вузла для вставлення
 Thickness	Товщина
+Thins upwards	Рідшає вгору
 This button is pressed	Цю кнопку натиснуто
 This button is switched	Цю кнопку перемкнуто
 This control loses the keyboard	Цей елемент втрачає клавіатуру
@@ -1416,6 +1425,7 @@ Top to Bottom	Зверху вниз
 Torque	Крутний момент
 Touch button	Сенсорна кнопка
 TouchScreen Only	Лише сенсорний екран
+Towards lights	До світла
 Towards the eye	У бік ока
 Trail	Слід
 Trail time (s)	Час сліду (с)
@@ -1490,6 +1500,7 @@ Visible	Видимий
 Visible letters	Видимі літери
 Visible part	Видима частина
 Volume	Гучність
+Volumetric fog	Об'ємний туман
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emission
 VoxelGI Lighting	VoxelGI Lighting

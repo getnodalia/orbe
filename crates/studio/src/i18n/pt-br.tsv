@@ -271,8 +271,10 @@ Clip the text	Cortar o texto
 Clockwise	Sentido horário
 Clockwise and Counter Clockwise	Sentido horário e anti-horário
 Close	Fechar
+Close the game	Fechar o jogo
 Close the holes of a terrain	Fecha os buracos de um terreno
 Closed	Fechado
+Cloud	Nuvem
 Clouds	Nuvens
 Collision	Colisão
 Colour	Cor
@@ -400,6 +402,7 @@ Elastic	Elástico
 Ellipsis	Reticências
 Ellipsis (6+ Characters)	Reticências (6+ caracteres)
 Ellipsis (Always)	Reticências (sempre)
+Ellipsoid	Elipsoide
 Ellipsoid (Local)	Elipsoide (local)
 Email	E-mail
 Emitting	Emitindo
@@ -420,6 +423,7 @@ Eraser (X)	Borracha (X)
 Even	Par
 Every control	Todos os controles
 Every frame	Todo quadro
+Everywhere	Em todo lugar
 Exclusive Fullscreen	Tela cheia exclusiva
 Expand	Expandir
 Expected {}	Esperado {}
@@ -450,6 +454,8 @@ Files	Arquivos
 Fill	Preencher
 Fill (F)	Preencher (F)
 Fill and expand	Preencher e expandir
+Fill the screen with the game, or stop	Encher a tela com o jogo, ou parar
+Fills the air	Preenche o ar
 Filmic	Fílmica
 Filter	Filtro
 Final drive	Relação final
@@ -596,6 +602,7 @@ How far one is from the other	A distância de um ao outro
 How far the mouse has gone	Quanto o mouse se moveu
 How far the nearest of some strewn points is, from 0 to 1	A distância até o mais próximo de alguns pontos espalhados, de 0 a 1
 How far the surface goes from its place	Quanto a superfície se afasta do seu lugar
+How fast the game goes, as in slow motion	A velocidade do jogo, como em câmera lenta
 How high the ground of a terrain is there	A altura do chão de um terreno ali
 How high the water is there	Que altura a água tem ali
 How long a path is	O comprimento de um caminho
@@ -630,6 +637,7 @@ In groups	Em grupos
 In its container	No seu contêiner
 In layers	Nas camadas
 In other windows	Em outras janelas
+In the fog	Na névoa
 InOut	Entrada-saída
 Index	Índice
 Inherit	Herdar
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Não há pasta onde guardar o reproduto
 There is no function {}	A função {} não existe
 There is no node to paste	Não há nenhum nó para colar
 Thickness	Espessura
+Thins upwards	Menos em cima
 This button is pressed	Este botão está pressionado
 This button is switched	Este botão está alternado
 This control loses the keyboard	Este controle perde o teclado
@@ -1416,6 +1425,7 @@ Top to Bottom	De cima para baixo
 Torque	Torque
 Touch button	Botão de toque
 TouchScreen Only	Somente tela de toque
+Towards lights	Em direção à luz
 Towards the eye	Em direção ao olho
 Trail	Rastro
 Trail time (s)	Duração do rastro (s)
@@ -1490,6 +1500,7 @@ Visible	Visível
 Visible letters	Letras visíveis
 Visible part	Parte visível
 Volume	Volume
+Volumetric fog	Névoa volumétrica
 VoxelGI Albedo	Albedo do VoxelGI
 VoxelGI Emission	Emissão do VoxelGI
 VoxelGI Lighting	Iluminação do VoxelGI

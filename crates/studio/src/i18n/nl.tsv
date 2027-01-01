@@ -271,8 +271,10 @@ Clip the text	Tekst afkappen
 Clockwise	Met de klok mee
 Clockwise and Counter Clockwise	Met en tegen de klok in
 Close	Sluiten
+Close the game	Het spel sluiten
 Close the holes of a terrain	Sluit de gaten van een terrein
 Closed	Gesloten
+Cloud	Wolk
 Clouds	Wolken
 Collision	Botsing
 Colour	Kleur
@@ -400,6 +402,7 @@ Elastic	Elastisch
 Ellipsis	Weglatingsteken
 Ellipsis (6+ Characters)	Weglatingsteken (6+ tekens)
 Ellipsis (Always)	Weglatingsteken (altijd)
+Ellipsoid	Ellipsoïde
 Ellipsoid (Local)	Ellipsoïde (lokaal)
 Email	E-mail
 Emitting	Zendt uit
@@ -420,6 +423,7 @@ Eraser (X)	Gum (X)
 Even	Even
 Every control	Alle besturingselementen
 Every frame	Elk frame
+Everywhere	Overal
 Exclusive Fullscreen	Exclusief volledig scherm
 Expand	Uitbreiden
 Expected {}	Verwacht {}
@@ -450,6 +454,8 @@ Files	Bestanden
 Fill	Vullen
 Fill (F)	Vullen (F)
 Fill and expand	Vullen en uitbreiden
+Fill the screen with the game, or stop	Het scherm vullen met het spel, of stoppen
+Fills the air	Vult de lucht
 Filmic	Filmisch
 Filter	Filter
 Final drive	Eindoverbrenging
@@ -596,6 +602,7 @@ How far one is from the other	Hoe ver de een van de ander is
 How far the mouse has gone	Hoe ver de muis is bewogen
 How far the nearest of some strewn points is, from 0 to 1	De afstand tot het dichtstbijzijnde van verstrooide punten, van 0 tot 1
 How far the surface goes from its place	Hoe ver het oppervlak van zijn plek gaat
+How fast the game goes, as in slow motion	Hoe snel het spel gaat, zoals in slow motion
 How high the ground of a terrain is there	Hoe hoog de grond van een terrein daar is
 How high the water is there	Hoe hoog het water daar staat
 How long a path is	Hoe lang een pad is
@@ -630,6 +637,7 @@ In groups	In groepen
 In its container	In zijn container
 In layers	In de lagen
 In other windows	In andere vensters
+In the fog	In de mist
 InOut	In-uit
 Index	Index
 Inherit	Overerven
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Er is geen map om de speler in te bewar
 There is no function {}	De functie {} bestaat niet
 There is no node to paste	Er is geen node om te plakken
 Thickness	Dikte
+Thins upwards	Dunner omhoog
 This button is pressed	Deze knop is ingedrukt
 This button is switched	Deze knop is ingeschakeld
 This control loses the keyboard	Dit element verliest het toetsenbord
@@ -1416,6 +1425,7 @@ Top to Bottom	Van boven naar onder
 Torque	Koppel
 Touch button	Aanraakknop
 TouchScreen Only	Alleen aanraakscherm
+Towards lights	Naar het licht
 Towards the eye	Naar het oog toe
 Trail	Spoor
 Trail time (s)	Duur van het spoor (s)
@@ -1490,6 +1500,7 @@ Visible	Zichtbaar
 Visible letters	Zichtbare letters
 Visible part	Zichtbaar deel
 Volume	Volume
+Volumetric fog	Volumetrische mist
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-emissie
 VoxelGI Lighting	VoxelGI-verlichting

@@ -382,6 +382,20 @@ fn the_game_runs_on_a_copy_and_the_scene_stays_as_it_was() {
 }
 
 #[test]
+fn a_game_that_closes_itself_gives_the_editor_back() {
+    let (ctx, mut s) = studio();
+    let root = s.editor.tree().root();
+    let script = orbe_core::Variant::from("fn _process(dt) {\n  print(\"bye\")\n  quit()\n}\n");
+    s.editor.set_property(root, "script", script).unwrap();
+    s.apply(Action::Play);
+    for _ in 0..3 {
+        frame(&ctx, &mut s);
+    }
+    assert!(s.play.is_none());
+    assert_eq!(s.last_log(), ["bye"]);
+}
+
+#[test]
 fn releasing_the_key_stops_the_walk() {
     let (ctx, mut s) = walker();
     s.apply(Action::Play);
@@ -2917,6 +2931,7 @@ fn a_game_that_adds_bars_is_played_whole_with_its_shape() {
         width: 320,
         height: 320,
         grows: orbe_project::Grows::Fit,
+        full: false,
     };
     s.apply(Action::Play);
     frame(&ctx, &mut s);

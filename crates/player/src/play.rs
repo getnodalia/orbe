@@ -210,6 +210,26 @@ impl Running {
         }
     }
 
+    /// Has the window fill the screen or not as the scripts ask, and tells them how it is.
+    fn fill_screen(&mut self, ctx: &egui::Context) {
+        let asked = self.game.take_fullscreen();
+        #[cfg(not(target_arch = "wasm32"))]
+        let full = {
+            if let Some(on) = asked {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(on));
+            }
+            let now = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+            asked.unwrap_or(now)
+        };
+        #[cfg(target_arch = "wasm32")]
+        let full = {
+            let clicked = ctx.input(|i| i.pointer.any_released() || i.any_touches());
+            let first = (self.frames <= 1 && self.content.project.screen.full).then_some(true);
+            crate::web::fill_screen(asked.or(first), clicked)
+        };
+        self.game.fills_screen(full);
+    }
+
     fn frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let size = ui.available_size();
         let fitted = self.content.project.screen.fitted(size.x, size.y);
@@ -318,6 +338,12 @@ impl Running {
             self.reported = failures.len();
         }
         self.play_sounds();
+        self.fill_screen(ctx);
+        // A page cannot be closed from inside, so there the game goes on.
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.game.quits() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
         for asked in self.game.take_vibrations() {
             self.pads.vibrate(asked);
         }

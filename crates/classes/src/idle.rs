@@ -587,7 +587,6 @@ pub(crate) const IDLE: &[(&str, &[&str])] = &[
             "light_color",
             "light_energy",
             "light_indirect_energy",
-            "light_volumetric_fog_energy",
             "light_size",
             "light_angular_distance",
             "light_bake_mode",

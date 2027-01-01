@@ -86,6 +86,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             energy: 3.0,
             shine: 1.0,
             darkness: 1.0,
+            mist: 1.0,
             shadows: true,
             blur: 1.0,
             layers: orbe_render3d::ALL_LAYERS,

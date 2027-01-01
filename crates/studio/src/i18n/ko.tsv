@@ -271,8 +271,10 @@ Clip the text	텍스트 자르기
 Clockwise	시계 방향
 Clockwise and Counter Clockwise	시계 방향 및 반시계 방향
 Close	닫기
+Close the game	게임 닫기
 Close the holes of a terrain	지형의 구멍을 막습니다
 Closed	닫힘
+Cloud	구름
 Clouds	구름
 Collision	충돌
 Colour	색
@@ -400,6 +402,7 @@ Elastic	탄성
 Ellipsis	생략 부호
 Ellipsis (6+ Characters)	생략 부호 (6자 이상)
 Ellipsis (Always)	생략 부호 (항상)
+Ellipsoid	타원체
 Ellipsoid (Local)	타원체 (로컬)
 Email	이메일
 Emitting	방출 중
@@ -420,6 +423,7 @@ Eraser (X)	지우개 (X)
 Even	짝수
 Every control	모든 컨트롤
 Every frame	매 프레임
+Everywhere	모든 곳
 Exclusive Fullscreen	배타적 전체 화면
 Expand	확장
 Expected {}	{} 예상됨
@@ -450,6 +454,8 @@ Files	파일
 Fill	채우기
 Fill (F)	채우기 (F)
 Fill and expand	채우고 확장
+Fill the screen with the game, or stop	게임으로 화면을 채우거나 그만두기
+Fills the air	공기를 채움
 Filmic	필름
 Filter	필터
 Final drive	최종 감속비
@@ -596,6 +602,7 @@ How far one is from the other	둘 사이의 거리
 How far the mouse has gone	마우스가 움직인 거리
 How far the nearest of some strewn points is, from 0 to 1	흩어진 점 중 가장 가까운 점까지의 거리, 0~1
 How far the surface goes from its place	표면이 제자리에서 움직이는 거리
+How fast the game goes, as in slow motion	슬로 모션처럼 게임이 흐르는 속도
 How high the ground of a terrain is there	그곳의 지형 높이
 How high the water is there	그곳의 수면 높이
 How long a path is	경로의 길이
@@ -630,6 +637,7 @@ In groups	무리 짓기
 In its container	컨테이너 안에서
 In layers	속한 레이어
 In other windows	다른 창에서는
+In the fog	안개 속
 InOut	들어옴-나감
 Index	인덱스
 Inherit	상속
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	플레이어를 보관할 폴더가 없
 There is no function {}	{} 함수가 없습니다
 There is no node to paste	붙여넣을 노드가 없습니다
 Thickness	두께
+Thins upwards	위로 옅어짐
 This button is pressed	이 버튼이 눌림
 This button is switched	이 버튼이 전환됨
 This control loses the keyboard	이 컨트롤이 키보드를 잃음
@@ -1416,6 +1425,7 @@ Top to Bottom	위에서 아래로
 Torque	토크
 Touch button	터치 버튼
 TouchScreen Only	터치스크린 전용
+Towards lights	빛 쪽으로
 Towards the eye	눈을 향한 방향
 Trail	궤적
 Trail time (s)	궤적 시간 (초)
@@ -1490,6 +1500,7 @@ Visible	보임
 Visible letters	보이는 글자
 Visible part	보이는 부분
 Volume	볼륨
+Volumetric fog	볼류메트릭 안개
 VoxelGI Albedo	VoxelGI 알베도
 VoxelGI Emission	VoxelGI 방출
 VoxelGI Lighting	VoxelGI 조명

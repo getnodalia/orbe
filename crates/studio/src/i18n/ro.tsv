@@ -271,8 +271,10 @@ Clip the text	Taie textul
 Clockwise	În sensul acelor de ceas
 Clockwise and Counter Clockwise	În sensul acelor și invers
 Close	Închide
+Close the game	Închide jocul
 Close the holes of a terrain	Închide găurile unui teren
 Closed	Închis
+Cloud	Nor
 Clouds	Nori
 Collision	Coliziune
 Colour	Culoare
@@ -400,6 +402,7 @@ Elastic	Elastic
 Ellipsis	Puncte de suspensie
 Ellipsis (6+ Characters)	Puncte de suspensie (de la 6 caractere)
 Ellipsis (Always)	Puncte de suspensie (întotdeauna)
+Ellipsoid	Elipsoid
 Ellipsoid (Local)	Elipsoid (local)
 Email	E-mail
 Emitting	Emite
@@ -420,6 +423,7 @@ Eraser (X)	Radieră (X)
 Even	Par
 Every control	Toate controalele
 Every frame	La fiecare cadru
+Everywhere	Peste tot
 Exclusive Fullscreen	Ecran complet exclusiv
 Expand	Extinde
 Expected {}	Se aștepta {}
@@ -450,6 +454,8 @@ Files	Fișiere
 Fill	Umple
 Fill (F)	Umple (F)
 Fill and expand	Umple și extinde
+Fill the screen with the game, or stop	Umple ecranul cu jocul sau oprește
+Fills the air	Umple aerul
 Filmic	Cinematografică
 Filter	Filtru
 Final drive	Transmisie finală
@@ -596,6 +602,7 @@ How far one is from the other	Cât de departe e unul de celălalt
 How far the mouse has gone	Cât s-a mișcat mouse-ul
 How far the nearest of some strewn points is, from 0 to 1	Distanța până la cel mai apropiat dintre niște puncte răspândite, de la 0 la 1
 How far the surface goes from its place	Cât se îndepărtează suprafața de locul ei
+How fast the game goes, as in slow motion	Cât de repede merge jocul, ca în reluare lentă
 How high the ground of a terrain is there	Cât de înalt e acolo solul unui teren
 How high the water is there	Cât de sus este apa acolo
 How long a path is	Cât de lung este un traseu
@@ -630,6 +637,7 @@ In groups	În grupuri
 In its container	În containerul său
 In layers	În straturile
 In other windows	În alte ferestre
+In the fog	În ceață
 InOut	InOut
 Index	Index
 Inherit	Moștenește
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Nu există un dosar în care să fie p�
 There is no function {}	Funcția {} nu există
 There is no node to paste	Nu există niciun nod de lipit
 Thickness	Grosime
+Thins upwards	Mai rară sus
 This button is pressed	Acest buton este apăsat
 This button is switched	Acest buton este comutat
 This control loses the keyboard	Acest control pierde tastatura
@@ -1416,6 +1425,7 @@ Top to Bottom	De sus în jos
 Torque	Cuplu
 Touch button	Buton tactil
 TouchScreen Only	Doar ecran tactil
+Towards lights	Spre lumină
 Towards the eye	Spre ochi
 Trail	Dâră
 Trail time (s)	Durata dârei (s)
@@ -1490,6 +1500,7 @@ Visible	Vizibil
 Visible letters	Litere vizibile
 Visible part	Parte vizibilă
 Volume	Volum
+Volumetric fog	Ceață volumetrică
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emisie VoxelGI
 VoxelGI Lighting	Iluminare VoxelGI

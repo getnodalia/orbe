@@ -47,6 +47,9 @@
 //! | `focused()`, `mouse_over()` | The path of the control with the keyboard, and of the one that answers the pointer, or `nil` |
 //! | `screen_size()` | How big the screen of the game is, as a `vec2`, in its own units |
 //! | `time()` | Seconds since the game started |
+//! | `time_scale(speed)`, `time_scale()` | How fast the game goes: 1 as it was made, 0.5 in slow motion, up to 10; the controls and the sounds keep their pace |
+//! | `fullscreen(on)`, `fullscreen()` | Whether the window of the game fills the screen |
+//! | `quit()` | Closes the game once this update ends; a page stays open |
 //! | `print(value)` | Appends to [`Game::log`] |
 //!
 //! Nodes of kind `AudioStreamPlayer` ask for sounds (see the `sound` module for their properties;
@@ -103,6 +106,7 @@ mod vehicles;
 mod water;
 mod way;
 mod web;
+mod whole;
 mod writing;
 
 pub use animation::decode_animation;
@@ -269,6 +273,8 @@ struct Wants {
     focused: Option<Handle<Node>>,
     /// Which control answers the pointer.
     under: Option<Handle<Node>>,
+    /// What they want of the game as a whole.
+    whole: whole::Whole,
 }
 
 /// The view of the game a running script gets.
@@ -1195,7 +1201,9 @@ impl Host for NodeHost<'_> {
                 self.log.push(line.chars().take(1_000).collect());
                 Some(Ok(Variant::Nil))
             }
-            _ => spawning::call(name, args, self.tree, self.node, self.scenes, self.orders),
+            _ => whole::call(name, args, &mut self.wants.whole).or_else(|| {
+                spawning::call(name, args, self.tree, self.node, self.scenes, self.orders)
+            }),
         }
     }
 }
@@ -1618,6 +1626,22 @@ impl Game {
         self.scripts.len()
     }
 
+    /// Whether a script asked the game to close.
+    pub fn quits(&self) -> bool {
+        self.wants.whole.quit
+    }
+
+    /// Whether the scripts want the window to fill the screen or not, if they said since the last
+    /// call.
+    pub fn take_fullscreen(&mut self) -> Option<bool> {
+        self.wants.whole.asked.take()
+    }
+
+    /// Tells the game whether its window fills the screen.
+    pub fn fills_screen(&mut self, full: bool) {
+        self.wants.whole.full = full;
+    }
+
     /// What the scripts want the pointer to do.
     pub fn mouse_mode(&self) -> MouseMode {
         self.wants.mouse
@@ -1713,7 +1737,9 @@ impl Game {
     /// The same as [`Game::update`], for a front end that draws with other letters: `measure` gives
     /// the width of each letter of a text in a control's font.
     pub fn update_with(&mut self, dt: f64, measure: Measure) {
-        let dt = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
+        // What the person does goes at their pace; the game, at its own.
+        let real = if dt.is_finite() && dt > 0.0 { dt } else { 0.0 };
+        let dt = real * self.wants.whole.speed;
         self.time += dt;
         let step = dt as f32;
         for h in std::mem::take(&mut self.orders.born) {
@@ -1771,7 +1797,7 @@ impl Game {
                 screen: place(self.input.mouse_position()),
                 typed: &typed,
                 wheel: std::mem::replace(&mut self.wheel, Vec2::ZERO),
-                dt,
+                dt: real,
                 cut: std::mem::take(&mut self.cut),
                 chord: self.chord.take(),
                 seen: self.seen,
@@ -1949,14 +1975,14 @@ impl Game {
             deep: &self.deep,
         };
         self.sounds
-            .step(&mut self.tree, self.seen, &still, &walls, dt);
+            .step(&mut self.tree, self.seen, &still, &walls, real);
         self.area_events = self.flat.settle(&mut self.tree);
         self.area_events.extend(self.deep.settle(&mut self.tree));
         touched.truncate(MAX_AREA_EVENTS);
         self.area_events.append(&mut touched);
         // "Just pressed" lasts one update: clear it once scripts have seen it.
         self.input.begin_frame();
-        network::share(&mut self.net, &mut self.tree, dt);
+        network::share(&mut self.net, &mut self.tree, real);
         self.obey();
         self.speak();
     }
@@ -1965,9 +1991,10 @@ impl Game {
     fn due(&mut self, dt: f64) -> u32 {
         self.carry += dt;
         let steps = (self.carry / STEP + 1e-6).floor();
-        if steps >= f64::from(MAX_STEPS) {
+        let most = MAX_STEPS * self.wants.whole.speed.ceil().max(1.0) as u32;
+        if steps >= f64::from(most) {
             self.carry = 0.0;
-            return MAX_STEPS;
+            return most;
         }
         self.carry = (self.carry - steps * STEP).max(0.0);
         steps as u32

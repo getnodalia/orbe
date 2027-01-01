@@ -271,8 +271,10 @@ Clip the text	Изрязване на текста
 Clockwise	По часовниковата стрелка
 Clockwise and Counter Clockwise	По и обратно на часовниковата стрелка
 Close	Затвори
+Close the game	Затваря играта
 Close the holes of a terrain	Затваря дупките в терена
 Closed	Затворено
+Cloud	Облак
 Clouds	Облаци
 Collision	Сблъсък
 Colour	Цвят
@@ -400,6 +402,7 @@ Elastic	Еластичен
 Ellipsis	Многоточие
 Ellipsis (6+ Characters)	Многоточие (6+ знака)
 Ellipsis (Always)	Многоточие (винаги)
+Ellipsoid	Елипсоид
 Ellipsoid (Local)	Елипсоид (локално)
 Email	Имейл
 Emitting	Излъчва
@@ -420,6 +423,7 @@ Eraser (X)	Гума (X)
 Even	Четен
 Every control	Всички контроли
 Every frame	Всеки кадър
+Everywhere	Навсякъде
 Exclusive Fullscreen	Изключителен цял екран
 Expand	Разширяване
 Expected {}	Очаквано: {}
@@ -450,6 +454,8 @@ Files	Файлове
 Fill	Запълване
 Fill (F)	Запълване (F)
 Fill and expand	Запълни и разшири
+Fill the screen with the game, or stop	Запълва екрана с играта или спира
+Fills the air	Изпълва въздуха
 Filmic	Филмова
 Filter	Филтър
 Final drive	Главно предаване
@@ -596,6 +602,7 @@ How far one is from the other	Разстоянието между двете
 How far the mouse has gone	Колко се е преместила мишката
 How far the nearest of some strewn points is, from 0 to 1	Разстоянието до най-близката от разпръснати точки, от 0 до 1
 How far the surface goes from its place	Колко се отмества повърхността от мястото си
+How fast the game goes, as in slow motion	Колко бързо върви играта, като на забавен кадър
 How high the ground of a terrain is there	Колко висока е земята на терена там
 How high the water is there	Колко високо е водата там
 How long a path is	Колко е дълъг пътят
@@ -630,6 +637,7 @@ In groups	На групи
 In its container	В контейнера си
 In layers	В слоеве
 In other windows	В други прозорци
+In the fog	В мъглата
 InOut	Вход и изход
 Index	Индекс
 Inherit	Наследяване
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Няма папка, в която да
 There is no function {}	Няма функция {}
 There is no node to paste	Няма възел за поставяне
 Thickness	Дебелина
+Thins upwards	Рядка нагоре
 This button is pressed	Този бутон е натиснат
 This button is switched	Този бутон е превключен
 This control loses the keyboard	Тази контрола губи клавиатурата
@@ -1416,6 +1425,7 @@ Top to Bottom	Отгоре надолу
 Torque	Въртящ момент
 Touch button	Сензорен бутон
 TouchScreen Only	Само сензорен екран
+Towards lights	Към светлината
 Towards the eye	Към окото
 Trail	Следа
 Trail time (s)	Време на следата (с)
@@ -1490,6 +1500,7 @@ Visible	Видим
 Visible letters	Видими букви
 Visible part	Видима част
 Volume	Сила на звука
+Volumetric fog	Обемна мъгла
 VoxelGI Albedo	Албедо на VoxelGI
 VoxelGI Emission	Емисия на VoxelGI
 VoxelGI Lighting	Осветление на VoxelGI

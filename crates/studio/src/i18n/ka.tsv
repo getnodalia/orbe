@@ -271,8 +271,10 @@ Clip the text	ტექსტის მოჭრა
 Clockwise	საათის ისრის მიმართულებით
 Clockwise and Counter Clockwise	საათის ისრის მიმართულებით და საწინააღმდეგოდ
 Close	დახურვა
+Close the game	თამაშის დახურვა
 Close the holes of a terrain	ხურავს რელიეფის ხვრელებს
 Closed	დახურული
+Cloud	ღრუბელი
 Clouds	ღრუბლები
 Collision	შეჯახება
 Colour	ფერი
@@ -400,6 +402,7 @@ Elastic	ელასტიკური
 Ellipsis	მრავალწერტილი
 Ellipsis (6+ Characters)	მრავალწერტილი (6+ სიმბოლო)
 Ellipsis (Always)	მრავალწერტილი (ყოველთვის)
+Ellipsoid	ელიფსოიდი
 Ellipsoid (Local)	ელიფსოიდი (ლოკალური)
 Email	ელფოსტა
 Emitting	გამოსხივება
@@ -420,6 +423,7 @@ Eraser (X)	საშლელი (X)
 Even	ლუწი
 Every control	ყველა ელემენტი
 Every frame	ყოველი კადრი
+Everywhere	ყველგან
 Exclusive Fullscreen	ექსკლუზიური სრული ეკრანი
 Expand	გაფართოება
 Expected {}	მოსალოდნელია {}
@@ -450,6 +454,8 @@ Files	ფაილები
 Fill	შევსება
 Fill (F)	შევსება (F)
 Fill and expand	შევსება და გაფართოება
+Fill the screen with the game, or stop	ეკრანის შევსება თამაშით, ან შეწყვეტა
+Fills the air	ავსებს ჰაერს
 Filmic	კინემატოგრაფიული
 Filter	ფილტრი
 Final drive	მთავარი გადაცემა
@@ -596,6 +602,7 @@ How far one is from the other	რამდენად შორსაა ერ
 How far the mouse has gone	რამდენით გადაადგილდა თაგვი
 How far the nearest of some strewn points is, from 0 to 1	მანძილი გაფანტული წერტილებიდან უახლოესამდე, 0-დან 1-მდე
 How far the surface goes from its place	რამდენად სცილდება ზედაპირი თავის ადგილს
+How fast the game goes, as in slow motion	რა სისწრაფით მიდის თამაში, მაგალითად შენელებულად
 How high the ground of a terrain is there	რა სიმაღლეზეა იქ რელიეფის მიწა
 How high the water is there	რა სიმაღლეზეა იქ წყალი
 How long a path is	რა სიგრძისაა ბილიკი
@@ -630,6 +637,7 @@ In groups	ჯგუფებად
 In its container	თავის კონტეინერში
 In layers	ფენებში
 In other windows	სხვა ფანჯრებში
+In the fog	ნისლში
 InOut	შესვლა-გასვლა
 Index	ინდექსი
 Inherit	მემკვიდრეობა
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	დამკვრელის შე�
 There is no function {}	ფუნქცია {} არ არსებობს
 There is no node to paste	ჩასასმელი კვანძი არ არის
 Thickness	სისქე
+Thins upwards	ზემოთ თხელდება
 This button is pressed	ეს ღილაკი დაჭერილია
 This button is switched	ეს ღილაკი გადართულია
 This control loses the keyboard	ეს ელემენტი კარგავს კლავიატურას
@@ -1416,6 +1425,7 @@ Top to Bottom	ზევიდან ქვევით
 Torque	ბრუნვის მომენტი
 Touch button	სენსორული ღილაკი
 TouchScreen Only	მხოლოდ სენსორული ეკრანი
+Towards lights	სინათლისკენ
 Towards the eye	თვალისკენ
 Trail	კვალი
 Trail time (s)	კვალის დრო (წმ)
@@ -1490,6 +1500,7 @@ Visible	ხილული
 Visible letters	ხილული ასოები
 Visible part	ხილული ნაწილი
 Volume	ხმის დონე
+Volumetric fog	მოცულობითი ნისლი
 VoxelGI Albedo	VoxelGI ალბედო
 VoxelGI Emission	VoxelGI გამოსხივება
 VoxelGI Lighting	VoxelGI განათება

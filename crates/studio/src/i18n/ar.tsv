@@ -271,8 +271,10 @@ Clip the text	قص النص
 Clockwise	باتجاه عقارب الساعة
 Clockwise and Counter Clockwise	باتجاه عقارب الساعة وعكسه
 Close	إغلاق
+Close the game	إغلاق اللعبة
 Close the holes of a terrain	يغلق ثقوب التضاريس
 Closed	مغلق
+Cloud	سحابة
 Clouds	غيوم
 Collision	تصادم
 Colour	اللون
@@ -400,6 +402,7 @@ Elastic	مرن
 Ellipsis	قطع بالنقاط
 Ellipsis (6+ Characters)	قطع بالنقاط (6 أحرف فأكثر)
 Ellipsis (Always)	قطع بالنقاط (دائمًا)
+Ellipsoid	مجسم إهليلجي
 Ellipsoid (Local)	قطع ناقص دوراني (محلي)
 Email	البريد الإلكتروني
 Emitting	يُصدر
@@ -420,6 +423,7 @@ Eraser (X)	ممحاة (X)
 Even	زوجي
 Every control	كل عناصر التحكم
 Every frame	كل إطار
+Everywhere	في كل مكان
 Exclusive Fullscreen	ملء الشاشة الحصري
 Expand	توسيع
 Expected {}	متوقع {}
@@ -450,6 +454,8 @@ Files	الملفات
 Fill	ملء
 Fill (F)	ملء (F)
 Fill and expand	ملء وتوسيع
+Fill the screen with the game, or stop	ملء الشاشة باللعبة أو التوقف عن ذلك
+Fills the air	يملأ الهواء
 Filmic	سينمائي
 Filter	تصفية
 Final drive	النقل النهائي
@@ -596,6 +602,7 @@ How far one is from the other	بعد أحدهما عن الآخر
 How far the mouse has gone	المسافة التي تحركها الفأرة
 How far the nearest of some strewn points is, from 0 to 1	البعد عن أقرب نقطة من نقاط متناثرة، من 0 إلى 1
 How far the surface goes from its place	مدى ابتعاد السطح عن مكانه
+How fast the game goes, as in slow motion	مدى سرعة اللعبة، كما في الحركة البطيئة
 How high the ground of a terrain is there	ارتفاع أرض التضاريس هناك
 How high the water is there	ارتفاع الماء هناك
 How long a path is	طول المسار
@@ -630,6 +637,7 @@ In groups	في مجموعات
 In its container	في حاويته
 In layers	في الطبقات
 In other windows	في النوافذ الأخرى
+In the fog	في الضباب
 InOut	دخول وخروج
 Index	الفهرس
 Inherit	وراثة
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	لا يوجد مجلد لحفظ الم�
 There is no function {}	لا توجد دالة {}
 There is no node to paste	لا توجد عقدة للصق
 Thickness	السُمك
+Thins upwards	يخف للأعلى
 This button is pressed	يُضغط هذا الزر
 This button is switched	يُبدَّل هذا الزر
 This control loses the keyboard	عنصر التحكم هذا يفقد لوحة المفاتيح
@@ -1416,6 +1425,7 @@ Top to Bottom	من الأعلى إلى الأسفل
 Torque	العزم
 Touch button	زر لمس
 TouchScreen Only	شاشة اللمس فقط
+Towards lights	نحو الضوء
 Towards the eye	نحو العين
 Trail	الأثر
 Trail time (s)	مدة الأثر (ث)
@@ -1490,6 +1500,7 @@ Visible	مرئي
 Visible letters	الأحرف الظاهرة
 Visible part	الجزء الظاهر
 Volume	مستوى الصوت
+Volumetric fog	ضباب حجمي
 VoxelGI Albedo	VoxelGI الألبيدو
 VoxelGI Emission	انبعاث VoxelGI
 VoxelGI Lighting	إضاءة VoxelGI

@@ -271,8 +271,10 @@ Clip the text	חיתוך הטקסט
 Clockwise	בכיוון השעון
 Clockwise and Counter Clockwise	בכיוון השעון ונגדו
 Close	סגור
+Close the game	סגירת המשחק
 Close the holes of a terrain	סוגר את החורים בשטח
 Closed	סגור
+Cloud	ענן
 Clouds	עננים
 Collision	התנגשות
 Colour	צבע
@@ -400,6 +402,7 @@ Elastic	אלסטי
 Ellipsis	אליפסיס
 Ellipsis (6+ Characters)	אליפסיס (6+ תווים)
 Ellipsis (Always)	אליפסיס (תמיד)
+Ellipsoid	אליפסואיד
 Ellipsoid (Local)	אליפסואיד (מקומי)
 Email	דוא"ל
 Emitting	פולט
@@ -420,6 +423,7 @@ Eraser (X)	מחק (X)
 Even	זוגי
 Every control	כל הפקדים
 Every frame	כל פריים
+Everywhere	בכל מקום
 Exclusive Fullscreen	מסך מלא בלעדי
 Expand	הרחבה
 Expected {}	צפוי: {}
@@ -450,6 +454,8 @@ Files	קבצים
 Fill	מילוי
 Fill (F)	מילוי (F)
 Fill and expand	מילוי והרחבה
+Fill the screen with the game, or stop	למלא את המסך במשחק, או להפסיק
+Fills the air	ממלא את האוויר
 Filmic	קולנועית
 Filter	מסנן
 Final drive	תמסורת סופית
@@ -596,6 +602,7 @@ How far one is from the other	המרחק של האחד מהשני
 How far the mouse has gone	כמה העכבר זז
 How far the nearest of some strewn points is, from 0 to 1	המרחק לקרובה ביותר מנקודות מפוזרות, מ-0 עד 1
 How far the surface goes from its place	כמה המשטח זז ממקומו
+How fast the game goes, as in slow motion	כמה מהר המשחק רץ, כמו בהילוך איטי
 How high the ground of a terrain is there	גובה הקרקע של השטח שם
 How high the water is there	כמה גבוהים המים שם
 How long a path is	מה אורך המסלול
@@ -630,6 +637,7 @@ In groups	בקבוצות
 In its container	במכל שלו
 In layers	בשכבות
 In other windows	בחלונות אחרים
+In the fog	בערפל
 InOut	פנימה והחוצה
 Index	אינדקס
 Inherit	ירושה
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	אין תיקייה לשמור בה א�
 There is no function {}	אין פונקציה {}
 There is no node to paste	אין צומת להדביק
 Thickness	עובי
+Thins upwards	דליל למעלה
 This button is pressed	הכפתור הזה לחוץ
 This button is switched	הכפתור הזה הוחלף
 This control loses the keyboard	הפקד הזה מאבד את המקלדת
@@ -1416,6 +1425,7 @@ Top to Bottom	מלמעלה למטה
 Torque	מומנט
 Touch button	לחצן מגע
 TouchScreen Only	מסך מגע בלבד
+Towards lights	לעבר האור
 Towards the eye	לכיוון העין
 Trail	שובל
 Trail time (s)	משך השובל (שנ׳)
@@ -1490,6 +1500,7 @@ Visible	גלוי
 Visible letters	אותיות נראות
 Visible part	החלק הנראה
 Volume	עוצמה
+Volumetric fog	ערפל נפחי
 VoxelGI Albedo	אלבדו של VoxelGI
 VoxelGI Emission	פליטה של VoxelGI
 VoxelGI Lighting	תאורה של VoxelGI

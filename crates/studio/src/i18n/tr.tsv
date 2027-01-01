@@ -271,8 +271,10 @@ Clip the text	Metni kırp
 Clockwise	Saat yönünde
 Clockwise and Counter Clockwise	Saat yönünde ve saat yönünün tersine
 Close	Kapat
+Close the game	Oyunu kapat
 Close the holes of a terrain	Arazideki delikleri kapatır
 Closed	Kapalı
+Cloud	Bulut
 Clouds	Bulutlar
 Collision	Çarpışma
 Colour	Renk
@@ -400,6 +402,7 @@ Elastic	Esnek
 Ellipsis	Üç nokta
 Ellipsis (6+ Characters)	Üç nokta (6+ karakterde)
 Ellipsis (Always)	Üç nokta (her zaman)
+Ellipsoid	Elipsoit
 Ellipsoid (Local)	Elipsoit (Yerel)
 Email	E-posta
 Emitting	Yayıyor
@@ -420,6 +423,7 @@ Eraser (X)	Silgi (X)
 Even	Çift
 Every control	Tüm denetimler
 Every frame	Her kare
+Everywhere	Her yerde
 Exclusive Fullscreen	Özel tam ekran
 Expand	Genişlet
 Expected {}	{} bekleniyordu
@@ -450,6 +454,8 @@ Files	Dosyalar
 Fill	Doldur
 Fill (F)	Doldur (F)
 Fill and expand	Doldur ve genişlet
+Fill the screen with the game, or stop	Ekranı oyunla doldur ya da bırak
+Fills the air	Havayı doldurur
 Filmic	Sinematik
 Filter	Filtre
 Final drive	Son dişli
@@ -596,6 +602,7 @@ How far one is from the other	Birinin diğerinden uzaklığı
 How far the mouse has gone	Farenin ne kadar gittiği
 How far the nearest of some strewn points is, from 0 to 1	Dağınık noktalardan en yakınına uzaklık, 0 ile 1 arası
 How far the surface goes from its place	Yüzeyin yerinden ne kadar uzaklaştığı
+How fast the game goes, as in slow motion	Oyunun ne hızda gittiği, ağır çekimdeki gibi
 How high the ground of a terrain is there	Arazinin o noktadaki yüksekliği
 How high the water is there	Orada suyun ne kadar yüksek olduğu
 How long a path is	Bir yolun uzunluğu
@@ -630,6 +637,7 @@ In groups	Gruplar hâlinde
 In its container	Kapsayıcısında
 In layers	Katmanlarda
 In other windows	Diğer pencerelerde
+In the fog	Sisin içinde
 InOut	InOut
 Index	Dizin
 Inherit	Miras al
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Oynatıcının tutulacağı bir klasör
 There is no function {}	{} fonksiyonu yok
 There is no node to paste	Yapıştırılacak düğüm yok
 Thickness	Kalınlık
+Thins upwards	Yukarıda seyrek
 This button is pressed	Bu düğmeye basıldı
 This button is switched	Bu düğme açık
 This control loses the keyboard	Bu denetim klavyeyi kaybeder
@@ -1416,6 +1425,7 @@ Top to Bottom	Yukarıdan aşağı
 Torque	Tork
 Touch button	Dokunmatik düğme
 TouchScreen Only	Yalnızca dokunmatik ekran
+Towards lights	Işığa doğru
 Towards the eye	Göze doğru
 Trail	İz
 Trail time (s)	İz süresi (sn)
@@ -1490,6 +1500,7 @@ Visible	Görünür
 Visible letters	Görünen harfler
 Visible part	Görünen kısım
 Volume	Hacim
+Volumetric fog	Hacimsel sis
 VoxelGI Albedo	VoxelGI Albedo
 VoxelGI Emission	VoxelGI Emisyon
 VoxelGI Lighting	VoxelGI Aydınlatma

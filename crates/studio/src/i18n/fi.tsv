@@ -271,8 +271,10 @@ Clip the text	Leikkaa teksti
 Clockwise	Myötäpäivään
 Clockwise and Counter Clockwise	Myötä- ja vastapäivään
 Close	Sulje
+Close the game	Sulje peli
 Close the holes of a terrain	Sulkee maaston reiät
 Closed	Suljettu
+Cloud	Pilvi
 Clouds	Pilvet
 Collision	Törmäys
 Colour	Väri
@@ -400,6 +402,7 @@ Elastic	Joustava
 Ellipsis	Ellipsi
 Ellipsis (6+ Characters)	Ellipsi (6+ merkkiä)
 Ellipsis (Always)	Ellipsi (aina)
+Ellipsoid	Ellipsoidi
 Ellipsoid (Local)	Ellipsoidi (paikallinen)
 Email	Sähköposti
 Emitting	Lähettää
@@ -420,6 +423,7 @@ Eraser (X)	Pyyhekumi (X)
 Even	Parillinen
 Every control	Kaikki ohjaimet
 Every frame	Joka kehys
+Everywhere	Kaikkialla
 Exclusive Fullscreen	Yksinoikeudella kokoruutu
 Expand	Laajenna
 Expected {}	Odotettiin: {}
@@ -450,6 +454,8 @@ Files	Tiedostot
 Fill	Täyttö
 Fill (F)	Täyttö (F)
 Fill and expand	Täytä ja laajenna
+Fill the screen with the game, or stop	Täytä ruutu pelillä tai lopeta
+Fills the air	Täyttää ilman
 Filmic	Elokuvamainen
 Filter	Suodatin
 Final drive	Loppuvälitys
@@ -596,6 +602,7 @@ How far one is from the other	Kuinka kaukana toinen on toisesta
 How far the mouse has gone	Kuinka paljon hiiri on liikkunut
 How far the nearest of some strewn points is, from 0 to 1	Etäisyys lähimpään hajallaan olevista pisteistä, 0–1
 How far the surface goes from its place	Kuinka kauas pinta siirtyy paikaltaan
+How fast the game goes, as in slow motion	Kuinka nopeasti peli kulkee, kuten hidastuksessa
 How high the ground of a terrain is there	Kuinka korkealla maaston pinta on siinä
 How high the water is there	Kuinka korkealla vesi siellä on
 How long a path is	Kuinka pitkä polku on
@@ -630,6 +637,7 @@ In groups	Ryhmissä
 In its container	Säiliössään
 In layers	Tasoilla
 In other windows	Muissa ikkunoissa
+In the fog	Sumussa
 InOut	Sisään ja ulos
 Index	Indeksi
 Inherit	Peri
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Soittimelle ei ole kansiota
 There is no function {}	Funktiota {} ei ole
 There is no node to paste	Ei solmua liitettäväksi
 Thickness	Paksuus
+Thins upwards	Ohenee ylös
 This button is pressed	Tätä painiketta painetaan
 This button is switched	Tämä painike on kytketty
 This control loses the keyboard	Tämä ohjain menettää näppäimistön
@@ -1416,6 +1425,7 @@ Top to Bottom	Ylhäältä alas
 Torque	Vääntö
 Touch button	Kosketuspainike
 TouchScreen Only	Vain kosketusnäyttö
+Towards lights	Valoa kohti
 Towards the eye	Kohti silmää
 Trail	Vana
 Trail time (s)	Vanan kesto (s)
@@ -1490,6 +1500,7 @@ Visible	Näkyvissä
 Visible letters	Näkyvät kirjaimet
 Visible part	Näkyvä osa
 Volume	Äänenvoimakkuus
+Volumetric fog	Tilavuussumu
 VoxelGI Albedo	VoxelGI-albedo
 VoxelGI Emission	VoxelGI-emissio
 VoxelGI Lighting	VoxelGI-valaistus

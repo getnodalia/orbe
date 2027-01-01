@@ -272,6 +272,14 @@ fn light_section(kind: &str) -> Section {
         ));
     }
     specs.push(number("light_specular", "Highlights", 0.0, 16.0, 0.01, 1.0));
+    specs.push(number(
+        "light_volumetric_fog_energy",
+        "In the fog",
+        0.0,
+        16.0,
+        0.01,
+        1.0,
+    ));
     specs.push(spec(
         "light_negative",
         "Takes light away",
@@ -482,6 +490,43 @@ fn decal_section() -> Section {
             number("lower_fade", "Fades downwards", 16.0, 0.3),
             number("normal_fade", "Only facing", 0.999, 0.0),
             layer_set("cull_mask", "Lies on layers", orbe_render3d::ALL_LAYERS),
+        ],
+    }
+}
+
+/// The cloud of a `FogVolume`.
+fn cloud_section() -> Section {
+    let number = |key, label, range: [f64; 3], value| {
+        let [low, high, step] = range;
+        spec(key, label, between(low, high, step), Variant::Float(value))
+    };
+    let black = Color::new(0.0, 0.0, 0.0, 1.0);
+    Section {
+        title: "Cloud",
+        specs: vec![
+            spec(
+                "shape",
+                "Shape",
+                Field::IntChoice(&[
+                    ("3", "Box"),
+                    ("0", "Ellipsoid"),
+                    ("1", "Cone"),
+                    ("2", "Cylinder"),
+                    ("4", "Everywhere"),
+                ]),
+                Variant::Int(3),
+            ),
+            spec(
+                "size",
+                "Size",
+                Field::Vec3,
+                Variant::Vec3(Vec3::new(2.0, 2.0, 2.0)),
+            ),
+            number("density", "Density", [-8.0, 8.0, 0.01], 1.0),
+            spec("albedo", "Color", Field::Color, Variant::Color(WHITE)),
+            spec("emission", "Glow", Field::Color, Variant::Color(black)),
+            number("height_falloff", "Thins upwards", [0.0, 32.0, 0.01], 0.0),
+            number("edge_fade", "Soft edges", [0.0, 1.0, 0.005], 0.1),
         ],
     }
 }
@@ -751,7 +796,8 @@ fn label_3d() -> Section {
 pub fn sections(kind: &str, root: bool) -> Vec<Section> {
     // A ColorRect or a Label is drawn in the flat world like the 2D kinds, though its name does not say so.
     let flat = kind.ends_with("2D") || kind == "ColorRect" || kind == "Label";
-    let space = kind.ends_with("3D") || matches!(kind, "GridMap" | "ReflectionProbe" | "Decal");
+    let space = kind.ends_with("3D")
+        || matches!(kind, "GridMap" | "ReflectionProbe" | "Decal" | "FogVolume");
     let mut out = Vec::new();
     if flat {
         out.push(Section {
@@ -1283,6 +1329,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
         }),
         "WorldEnvironment" => out.extend(environment_sections()),
         "ReflectionProbe" => out.extend(probe_sections()),
+        "FogVolume" => out.push(cloud_section()),
         "Decal" => out.extend([decal_section(), faraway_section(false)]),
         "CSGBox3D" | "CSGSphere3D" | "CSGCylinder3D" | "CSGTorus3D" | "CSGPolygon3D"
         | "CSGMesh3D" => {
@@ -1693,7 +1740,7 @@ pub fn sections(kind: &str, root: bool) -> Vec<Section> {
 }
 
 /// What a `WorldEnvironment` says of its sky, light and fog.
-fn environment_sections() -> [Section; 6] {
+fn environment_sections() -> [Section; 7] {
     let tint = |key, title, r, g, b| {
         spec(
             key,
@@ -1819,6 +1866,44 @@ fn environment_sections() -> [Section; 6] {
                     "Density",
                     between(0.0, 4.0, 0.001),
                     Variant::Float(0.01),
+                ),
+            ],
+        },
+        Section {
+            title: "Volumetric fog",
+            specs: vec![
+                flag("volumetric_fog_enabled", "Fills the air"),
+                spec(
+                    "volumetric_fog_density",
+                    "Density",
+                    between(0.0, 1.0, 0.001),
+                    Variant::Float(0.05),
+                ),
+                tint("volumetric_fog_albedo", "Color", 1.0, 1.0, 1.0),
+                spec(
+                    "volumetric_fog_anisotropy",
+                    "Towards lights",
+                    between(-0.9, 0.9, 0.01),
+                    Variant::Float(0.2),
+                ),
+                spec(
+                    "volumetric_fog_length",
+                    "Reach",
+                    between(0.1, 1024.0, 0.5),
+                    Variant::Float(64.0),
+                ),
+                spec(
+                    "volumetric_fog_ambient_inject",
+                    "Ambient light",
+                    between(0.0, 16.0, 0.01),
+                    Variant::Float(0.0),
+                ),
+                tint("volumetric_fog_emission", "Glow", 0.0, 0.0, 0.0),
+                spec(
+                    "volumetric_fog_emission_energy",
+                    "Glow strength",
+                    between(0.0, 64.0, 0.05),
+                    Variant::Float(1.0),
                 ),
             ],
         },
@@ -2672,6 +2757,23 @@ fn relevant(kind: &str, key: &str, tree: &SceneTree, h: Handle<Node>) -> bool {
         }
         ("WorldEnvironment", "fog_light_color" | "fog_density") => {
             matches!(tree.property(h, "fog_enabled"), Some(Variant::Bool(true)))
+        }
+        (
+            "WorldEnvironment",
+            "volumetric_fog_density"
+            | "volumetric_fog_albedo"
+            | "volumetric_fog_anisotropy"
+            | "volumetric_fog_length"
+            | "volumetric_fog_ambient_inject"
+            | "volumetric_fog_emission"
+            | "volumetric_fog_emission_energy",
+        ) => matches!(
+            tree.property(h, "volumetric_fog_enabled"),
+            Some(Variant::Bool(true))
+        ),
+        // One that is everywhere has no size and no edges.
+        ("FogVolume", "size" | "edge_fade") => {
+            !matches!(tree.property(h, "shape"), Some(Variant::Int(4)))
         }
         // A gradient takes the place of the colour.
         ("Line2D", "color") => orbe_core::Ramp::read(tree.property(h, "gradient")).is_empty(),

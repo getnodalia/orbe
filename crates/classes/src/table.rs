@@ -816,7 +816,11 @@ pub(crate) const CLASSES: &[Class] = &[
     Class { name: "FogVolume", parent: "VisualInstance3D", instantiable: true, props: &[
         Prop { name: "size", kind: Vector3, default: "Vector3(2, 2, 2)", options: "" },
         Prop { name: "shape", kind: Int, default: "3", options: "Ellipsoid (Local),Cone (Local),Cylinder (Local),Box (Local),World (Global)" },
-        Prop { name: "material", kind: Resource, default: "null", options: "" },
+        Prop { name: "density", kind: Float, default: "1.0", options: "" },
+        Prop { name: "albedo", kind: Color, default: "Color(1, 1, 1, 1)", options: "" },
+        Prop { name: "emission", kind: Color, default: "Color(0, 0, 0, 1)", options: "" },
+        Prop { name: "height_falloff", kind: Float, default: "0.0", options: "" },
+        Prop { name: "edge_fade", kind: Float, default: "0.1", options: "" },
     ] },
     Class { name: "FoldableContainer", parent: "Container", instantiable: true, props: &[
         Prop { name: "folded", kind: Bool, default: "false", options: "" },

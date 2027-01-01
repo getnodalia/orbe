@@ -8,6 +8,7 @@ use crate::environment::{self, Environment};
 use crate::land::Land;
 use crate::light::{warmth, FarLight, Light, LightKind};
 use crate::mesh::Mesh;
+use crate::mist::Cloud;
 use crate::model::{is_model_path, lenders, Blend, Model3d, ModelPart, Models, Skin};
 use crate::probe::{self, Probe, MAX_PROBES};
 use crate::projector::Projector;
@@ -242,6 +243,8 @@ pub struct Scene3d {
     pub lights: Vec<Light>,
     /// What is laid on the surfaces, the later ones over the earlier ones.
     pub decals: Vec<Decal>,
+    /// The clouds, of which the nearest [`crate::MAX_CLOUDS`] show.
+    pub clouds: Vec<Cloud>,
     /// The active camera; without one nothing is drawn.
     pub camera: Option<Camera3d>,
     /// Light that reaches every surface from every direction.
@@ -263,6 +266,7 @@ impl Default for Scene3d {
             objects: Vec::new(),
             lights: Vec::new(),
             decals: Vec::new(),
+            clouds: Vec::new(),
             camera: None,
             ambient: Color::new(0.1, 0.1, 0.1, 1.0),
             environment: Environment::default(),
@@ -591,6 +595,7 @@ fn light_of(
         energy: sign * or("energy", 1.0).max(0.0) / over,
         shine: or("light_specular", 1.0),
         darkness: or("shadow_opacity", 1.0),
+        mist: or("light_volumetric_fog_energy", 1.0),
         shadows: matches!(
             tree.property(h, "shadow_enabled"),
             Some(Variant::Bool(true))
@@ -1433,6 +1438,7 @@ pub(crate) fn read(tree: &SceneTree, models: &Models) -> (Scene3d, Vec<scatter::
                     .lights
                     .extend(light_of(tree, h, node.kind(), &world, models));
             }
+            Cloud::KIND => scene.clouds.push(Cloud::of(tree, h, world)),
             "Decal" => scene.decals.extend(Decal::of(tree, h, world, models)),
             _ => {}
         }

@@ -38,6 +38,7 @@ mod lens;
 mod light;
 mod mesh;
 mod mirror;
+mod mist;
 mod model;
 mod orbit;
 mod particles;
@@ -71,6 +72,7 @@ pub use light::{
     MOST_SHINE, SHADOW_SIZE,
 };
 pub use mesh::{Mesh, MeshError, MAX_MESH_VERTICES};
+pub use mist::{Cloud, CloudShape, Mist, RigCloud, RigMist, MAX_CLOUDS};
 pub use model::{is_model_path, Blend, Model3d, ModelPart, Models, Skin, LENDERS};
 pub use orbe_render::{paint_value, Coat, PAINT, PAINT_VALUES};
 pub use orbit::{face_camera, is_space, prepare, prepare_with, Orbit, Side};

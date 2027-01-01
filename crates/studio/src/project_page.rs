@@ -7,6 +7,7 @@ use crate::app::{Action, Studio};
 use crate::dialogs::{row, section_title};
 use crate::glyph;
 use crate::i18n::tr;
+use crate::inspector::toggle;
 use egui::{TextEdit, Ui};
 use nodalia_theme::creator::{self as cr, layout, Look};
 use nodalia_theme::for_egui::color;
@@ -189,6 +190,11 @@ impl Studio {
                             draft.screen.grows = grows;
                         }
                     }
+                });
+                row(ui, look, &tr("Fullscreen"), |ui| {
+                    let id = ui.scope_id().with("full");
+                    let (_, rect) = ui.allocate_space(egui::vec2(36.0, layout::BUTTON_HEIGHT));
+                    toggle(ui, look, &mut draft.screen.full, rect, id);
                 });
                 row(ui, look, &tr("Dead zone"), |ui| {
                     ui.add(
@@ -403,6 +409,7 @@ mod tests {
                 width: 640,
                 height: 360,
                 grows: Grows::Fit,
+                full: true,
             },
             ..Project::default()
         };

@@ -17,6 +17,7 @@
 mod coat;
 mod flat;
 mod flat_coat;
+mod mist;
 mod present;
 mod three;
 
@@ -551,7 +552,14 @@ mod tests {
 
     #[test]
     fn every_shader_suits_webgl() {
-        for source in [flat::shaders(), three::shaders(), coat::shaders()].concat() {
+        for source in [
+            flat::shaders(),
+            three::shaders(),
+            coat::shaders(),
+            mist::shaders(),
+        ]
+        .concat()
+        {
             let module = naga::front::wgsl::parse_str(&source).expect("a shader that parses");
             for (_, global) in module.global_variables.iter() {
                 let name = global.name.as_deref().unwrap_or("?");

@@ -271,8 +271,10 @@ Clip the text	Taglia il testo
 Clockwise	In senso orario
 Clockwise and Counter Clockwise	In senso orario e antiorario
 Close	Chiudi
+Close the game	Chiudere il gioco
 Close the holes of a terrain	Chiude i buchi di un terreno
 Closed	Chiuso
+Cloud	Nuvola
 Clouds	Nuvole
 Collision	Collisione
 Colour	Colore
@@ -400,6 +402,7 @@ Elastic	Elastico
 Ellipsis	Puntini di sospensione
 Ellipsis (6+ Characters)	Puntini (6+ caratteri)
 Ellipsis (Always)	Puntini (sempre)
+Ellipsoid	Ellissoide
 Ellipsoid (Local)	Ellissoide (locale)
 Email	Email
 Emitting	In emissione
@@ -420,6 +423,7 @@ Eraser (X)	Gomma (X)
 Even	Pari
 Every control	Tutti i controlli
 Every frame	Ogni fotogramma
+Everywhere	Ovunque
 Exclusive Fullscreen	Schermo intero esclusivo
 Expand	Espandi
 Expected {}	Previsto {}
@@ -450,6 +454,8 @@ Files	File
 Fill	Riempi
 Fill (F)	Riempi (F)
 Fill and expand	Riempi ed espandi
+Fill the screen with the game, or stop	Riempire lo schermo con il gioco, o smettere
+Fills the air	Riempie l'aria
 Filmic	Cinematografica
 Filter	Filtro
 Final drive	Rapporto finale
@@ -596,6 +602,7 @@ How far one is from the other	La distanza dell’uno dall’altro
 How far the mouse has gone	Di quanto si è mosso il mouse
 How far the nearest of some strewn points is, from 0 to 1	La distanza dal più vicino di alcuni punti sparsi, da 0 a 1
 How far the surface goes from its place	Quanto la superficie si sposta dal suo posto
+How fast the game goes, as in slow motion	Quanto va veloce il gioco, come al rallentatore
 How high the ground of a terrain is there	Quanto è alto lì il suolo di un terreno
 How high the water is there	Quanto è alta l’acqua lì
 How long a path is	Quanto è lungo un percorso
@@ -630,6 +637,7 @@ In groups	A gruppi
 In its container	Nel suo contenitore
 In layers	Nei livelli
 In other windows	In altre finestre
+In the fog	Nella nebbia
 InOut	Dentro-fuori
 Index	Indice
 Inherit	Eredita
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Non c’è una cartella in cui tenere i
 There is no function {}	La funzione {} non esiste
 There is no node to paste	Non c'è nessun nodo da incollare
 Thickness	Spessore
+Thins upwards	Meno in alto
 This button is pressed	Questo pulsante è premuto
 This button is switched	Questo pulsante è attivato
 This control loses the keyboard	Questo controllo perde la tastiera
@@ -1416,6 +1425,7 @@ Top to Bottom	Dall'alto verso il basso
 Torque	Coppia
 Touch button	Pulsante a sfioramento
 TouchScreen Only	Solo schermo tattile
+Towards lights	Verso la luce
 Towards the eye	Verso l’occhio
 Trail	Scia
 Trail time (s)	Durata della scia (s)
@@ -1490,6 +1500,7 @@ Visible	Visibile
 Visible letters	Lettere visibili
 Visible part	Parte visibile
 Volume	Volume
+Volumetric fog	Nebbia volumetrica
 VoxelGI Albedo	Albedo VoxelGI
 VoxelGI Emission	Emissione VoxelGI
 VoxelGI Lighting	Illuminazione VoxelGI

@@ -192,6 +192,12 @@ pub(crate) const FUNCTIONS: &[(&str, &str)] = &[
     ("pause(on)", "Pause or resume the game"),
     ("paused()", "Whether the game is paused"),
     (
+        "time_scale(speed)",
+        "How fast the game goes, as in slow motion",
+    ),
+    ("fullscreen(on)", "Fill the screen with the game, or stop"),
+    ("quit()", "Close the game"),
+    (
         "request(path, url, body)",
         "Ask a web server from an HTTPRequest",
     ),

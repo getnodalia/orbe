@@ -271,8 +271,10 @@ Clip the text	Odsijeci tekst
 Clockwise	U smjeru kazaljke na satu
 Clockwise and Counter Clockwise	U smjeru i suprotno od kazaljke
 Close	Zatvori
+Close the game	Zatvori igru
 Close the holes of a terrain	Zatvara rupe u terenu
 Closed	Zatvoreno
+Cloud	Oblak
 Clouds	Oblaci
 Collision	Sudar
 Colour	Boja
@@ -400,6 +402,7 @@ Elastic	Elastično
 Ellipsis	Elipsa
 Ellipsis (6+ Characters)	Elipsa (6+ znakova)
 Ellipsis (Always)	Elipsa (uvijek)
+Ellipsoid	Elipsoid
 Ellipsoid (Local)	Elipsoid (lokalno)
 Email	E-pošta
 Emitting	Emituje
@@ -420,6 +423,7 @@ Eraser (X)	Gumica (X)
 Even	Parno
 Every control	Sve kontrole
 Every frame	Svaki kadar
+Everywhere	Svuda
 Exclusive Fullscreen	Ekskluzivni cijeli ekran
 Expand	Proširi
 Expected {}	Očekivano: {}
@@ -450,6 +454,8 @@ Files	Datoteke
 Fill	Popuni
 Fill (F)	Popuni (F)
 Fill and expand	Popuni i proširi
+Fill the screen with the game, or stop	Ispuni ekran igrom ili prestani
+Fills the air	Ispunjava zrak
 Filmic	Filmska
 Filter	Filter
 Final drive	Završni prenos
@@ -596,6 +602,7 @@ How far one is from the other	Koliko je jedno udaljeno od drugog
 How far the mouse has gone	Koliko se miš pomjerio
 How far the nearest of some strewn points is, from 0 to 1	Udaljenost do najbliže od rasutih tačaka, od 0 do 1
 How far the surface goes from its place	Koliko se površina odmiče od svog mjesta
+How fast the game goes, as in slow motion	Koliko brzo ide igra, kao usporeni snimak
 How high the ground of a terrain is there	Koliko je tlo terena tu visoko
 How high the water is there	Koliko je visoka voda tamo
 How long a path is	Koliko je putanja duga
@@ -630,6 +637,7 @@ In groups	U grupama
 In its container	U svom kontejneru
 In layers	U slojevima
 In other windows	U drugim prozorima
+In the fog	U magli
 InOut	Ulaz i izlaz
 Index	Indeks
 Inherit	Naslijedi
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	Nema mape u kojoj bi se čuvao plejer
 There is no function {}	Nema funkcije {}
 There is no node to paste	Nema čvora za lijepljenje
 Thickness	Debljina
+Thins upwards	Rjeđa uvis
 This button is pressed	Ovo dugme je pritisnuto
 This button is switched	Ovo dugme je prebačeno
 This control loses the keyboard	Ova kontrola gubi tastaturu
@@ -1416,6 +1425,7 @@ Top to Bottom	Od vrha do dna
 Torque	Obrtni moment
 Touch button	Dugme na dodir
 TouchScreen Only	Samo ekran osjetljiv na dodir
+Towards lights	Prema svjetlu
 Towards the eye	Prema oku
 Trail	Trag
 Trail time (s)	Trajanje traga (s)
@@ -1490,6 +1500,7 @@ Visible	Vidljivo
 Visible letters	Vidljiva slova
 Visible part	Vidljivi dio
 Volume	Glasnoća
+Volumetric fog	Volumetrijska magla
 VoxelGI Albedo	VoxelGI albedo
 VoxelGI Emission	VoxelGI emisija
 VoxelGI Lighting	VoxelGI osvjetljenje

@@ -271,8 +271,10 @@ Clip the text	テキストを切る
 Clockwise	時計回り
 Clockwise and Counter Clockwise	時計回りと反時計回り
 Close	閉じる
+Close the game	ゲームを閉じる
 Close the holes of a terrain	地形の穴を閉じる
 Closed	閉
+Cloud	雲
 Clouds	雲
 Collision	衝突
 Colour	色
@@ -400,6 +402,7 @@ Elastic	弾性
 Ellipsis	省略記号
 Ellipsis (6+ Characters)	省略記号（6文字以上）
 Ellipsis (Always)	省略記号（常に）
+Ellipsoid	楕円体
 Ellipsoid (Local)	楕円体（ローカル）
 Email	メール
 Emitting	放出中
@@ -420,6 +423,7 @@ Eraser (X)	消しゴム (X)
 Even	偶数
 Every control	すべてのコントロール
 Every frame	毎フレーム
+Everywhere	全体
 Exclusive Fullscreen	排他的フルスクリーン
 Expand	展開
 Expected {}	{}が必要です
@@ -450,6 +454,8 @@ Files	ファイル
 Fill	塗りつぶし
 Fill (F)	塗りつぶし (F)
 Fill and expand	塗りつぶして広げる
+Fill the screen with the game, or stop	ゲームを全画面にする、またはやめる
+Fills the air	空気を満たす
 Filmic	フィルミック
 Filter	フィルター
 Final drive	最終減速比
@@ -596,6 +602,7 @@ How far one is from the other	2つの間の距離
 How far the mouse has gone	マウスが動いた距離
 How far the nearest of some strewn points is, from 0 to 1	散らばった点のうち最も近い点までの距離(0〜1)
 How far the surface goes from its place	面を元の位置から動かす量
+How fast the game goes, as in slow motion	スローモーションなど、ゲームの進む速さ
 How high the ground of a terrain is there	その場所の地形の高さ
 How high the water is there	そこの水面の高さ
 How long a path is	パスの長さ
@@ -630,6 +637,7 @@ In groups	まとまり
 In its container	コンテナの中で
 In layers	属するレイヤー
 In other windows	他のウィンドウでは
+In the fog	霧の中
 InOut	入出
 Index	インデックス
 Inherit	継承
@@ -1364,6 +1372,7 @@ There is no folder to keep the player in	プレーヤーを置くフォルダー
 There is no function {}	関数 {} はありません
 There is no node to paste	貼り付けるノードがありません
 Thickness	厚み
+Thins upwards	上ほど薄い
 This button is pressed	このボタンが押された
 This button is switched	このボタンが切り替えられた
 This control loses the keyboard	このコントロールがキーボードを失う
@@ -1416,6 +1425,7 @@ Top to Bottom	上から下
 Torque	トルク
 Touch button	タッチボタン
 TouchScreen Only	タッチスクリーンのみ
+Towards lights	光の方向へ
 Towards the eye	視点への向き
 Trail	軌跡
 Trail time (s)	軌跡の時間 (秒)
@@ -1490,6 +1500,7 @@ Visible	表示
 Visible letters	見える文字数
 Visible part	見える割合
 Volume	音量
+Volumetric fog	ボリュームフォグ
 VoxelGI Albedo	VoxelGI アルベド
 VoxelGI Emission	VoxelGI 放射
 VoxelGI Lighting	VoxelGI ライティング

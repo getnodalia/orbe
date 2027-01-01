@@ -6,6 +6,7 @@ use orbe_core::Handle;
 use orbe_math::{Color, Vec3};
 use orbe_scene::{Node, SceneTree};
 
+use crate::mist::Mist;
 use crate::scene::{color, float};
 use orbe_core::Variant;
 
@@ -155,6 +156,8 @@ pub struct Environment {
     pub reflections: Option<Reflections>,
     /// The fog.
     pub fog: Option<Fog>,
+    /// The fog with a body, which the lights show in.
+    pub mist: Option<Mist>,
     /// What the light on surfaces is multiplied by.
     pub exposure: f32,
     /// How bright light on surfaces is brought into the picture.
@@ -173,6 +176,7 @@ impl Default for Environment {
             contact: None,
             reflections: None,
             fog: None,
+            mist: None,
             exposure: 1.0,
             tonemap: Tonemap::Linear,
             glow: None,
@@ -246,6 +250,7 @@ pub(crate) fn read(tree: &SceneTree, h: Handle<Node>) -> (Environment, Option<Co
             thickness: at_least_zero("ssr_depth_tolerance", 0.2).clamp(0.001, 1.0e3),
         }),
         fog,
+        mist: Mist::of(tree, h),
         exposure: at_least_zero("tonemap_exposure", 1.0),
         tonemap: match tree.property(h, "tonemap_mode") {
             Some(Variant::Int(1)) => Tonemap::Reinhard,

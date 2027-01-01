@@ -356,7 +356,7 @@ impl Maps {
 
     /// How far what a rectangle's middle sees towards `p` is, in distances to `p`; `None` where
     /// nothing is nearer than `p`.
-    fn in_the_way(&self, rig: &Rig, light: &RigLight, p: Vec3) -> Option<f32> {
+    pub(crate) fn in_the_way(&self, rig: &Rig, light: &RigLight, p: Vec3) -> Option<f32> {
         let layer = light.view? + side_of(p - light.vector);
         let (view, map) = (rig.views.get(layer)?, self.maps.get(layer)?);
         let c = clip_space(view, p);
